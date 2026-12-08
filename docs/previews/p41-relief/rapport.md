@@ -36,6 +36,8 @@ Aucun fichier de l'application, du journal, du plan, des décisions ni `version.
 6. **Mesuré**, après le deuxième essai de la session maître, les parades au sommet arrondi par le relief (depuis le
    Brévent, l'outil cachait Chamonix) ; retenu l'altitude connue du point de départ ; aperçus 11, 12 et 14 refaits,
    question 8 ajoutée ; voir le § 12.
+7. **Aligné** les nombres des aperçus sur ceux de l'application (troisième retour de la session maître), refait le
+   rendu 13 en français et comparé les aperçus de l'état actuel aux captures de l'application réelle ; voir le § 13.
 
 ## 2. Sources consultées
 
@@ -99,7 +101,8 @@ Aucun fichier de l'application, du journal, du plan, des décisions ni `version.
 - **Hors ligne** : le comportement avec des altitudes en partie téléchargées (prévu en § 9 de la spécification, pas
   essayé).
 - Les écrans proposés sont des reconstitutions HTML, pas des rendus Compose (aucun code d'application dans une
-  session de conception).
+  session de conception). Les aperçus de la carte ne montrent pas les boîtes de la position, de l'échelle et du GPS,
+  qui restent à l'écran quand l'outil est ouvert (spécification § 1).
 - Les heures sont à l'heure d'hiver de la France (UTC+1) ; un point d'un autre fuseau n'a pas été essayé.
 
 ## 6. Découpage proposé en tâches
@@ -292,9 +295,41 @@ s'applique de la même façon aux deux. Les temps des parades sont dans le bruit
 
 **Refait avec la parade** : aperçus 11, 12 et 14, depuis un waypoint au sommet du Brévent qui porte 2 525 m (le relief
 y dit 2 466 m) : 63 % de la partie montrée visible (13 % avec le relief seul), Chamonix vu ; le panneau de la vue dit
-« Altitude du waypoint ; celle du relief : 2 466 m », celui de la ligne de vue « A : Le Brévent (2 525 m, altitude du
-waypoint) » ; la ligne de vue vers B reste coupée, par un relief à 3,3 km (1 824 m) qui la dépasse de 67 m (72 m avec
-le relief seul). Spécification § 7.1, 7.2, 10 et 12 ; question 8.
+« Altitude du waypoint ; celle du relief : 2466 m », celui de la ligne de vue « A : Le Brévent (2525 m, altitude du
+waypoint) » ; la ligne de vue vers B reste coupée : « un relief à 3,29 km (1824 m) dépasse la ligne de vue de 67 m »
+(72 m avec le relief seul). Spécification § 7.1, 7.2, 10 et 12 ; question 8.
+
+## 13. Les nombres à l'écran (troisième retour de la session maître, 2026-12-08)
+
+L'application écrit les altitudes sans espace des milliers (« ↑ 2247 m », « alt. 2247 m », « 1013,25 hPa ») ; mes
+aperçus en mettaient (« 2 525 m »). Relevé dans son code (`TrackFormat` dans `:core`, `Formats` dans `:app`), ce
+que l'outil reprend :
+
+| Nombre | Fonction de l'application | Exemple | Dans les aperçus |
+|---|---|---|---|
+| Altitude | `fmt.elevation` (`%d m`) | 2525 m | aligné (09 à 12, 14) |
+| Distance | `fmt.distance` : en mètres sous 1 km, deux décimales sous 10 km, une au-delà | 3,29 km | aligné : « 3,3 km » et « 3,6 km » deviennent « 3,29 km » et « 3,57 km » (14), comme dans l'outil Mesure |
+| Rayon rond | `fmt.size` | 5 km | déjà juste (11, 12) |
+| Azimut | `fmt.bearing` (`%d°`, ou mil, gon selon les réglages) | 153° | déjà juste (07, 08) |
+| Durée | `TrackFormat.duration` | 3 h 57 | déjà juste (09, 10) |
+| Pourcentage | `%d %%` | 63 % | déjà juste |
+| Heure | HH:mm | 17:22 | déjà juste |
+
+- Une seule exception dans l'application : l'échelle « 1:42,071 » (`ScaleBar.ratioText`), séparée par une virgule
+  quelle que soit la langue, à dessein (`ScaleRatioTest`). L'outil n'affiche pas d'échelle.
+- **Le rendu 13** (l'outil Mesure, « Aujourd'hui ») écrivait « 2.83 km » : Robolectric rendait l'écran en anglais.
+  Refait en français (qualificatif `fr-rFR` ajouté dans `ToolsRenderTest` le temps du rendu, changement non gardé) :
+  « 2,83 km », « 1,47 km, cap 127° SE », comme sur un téléphone réglé en français. Les rendus 01 et 04 n'ont pas de
+  nombre qui dépende de la langue.
+- **Captures de l'application réelle** (`docs/previews/p41-captures/`, 0.4.293) : le Menu (`menu.jpg`) est celui du
+  rendu 04 ; la carte (`carte.jpg`) a en haut à gauche les boîtes de la position, de l'échelle et du GPS, que mes
+  aperçus de la carte ne montrent pas. Elles restent à l'écran quand l'outil est ouvert, comme avec Mesure : la
+  spécification le dit maintenant (§ 1), pour que le code ne s'écarte pas des aperçus. Je n'ai pas pris la carte
+  réelle comme fond : à l'échelle de la capture (1:42,071, environ 2,7 km de large), le disque de 5 km du champ de
+  vision et l'ombre des versants ne tiennent pas dans l'écran.
+- La spécification fixe ces formats pour l'outil (§ 1, « Nombres à l'écran ») ; ses textes cités (§ 7.2), les
+  questions (« Sans question », question 8, légendes 11, 13 et 14) et ce rapport (§ 12) suivent l'application. La
+  prose des documents garde l'espace des milliers.
 
 2026-12-08, après l'essai de la session maître : champ de vision et ligne de vue lus au mètre sur les 100 premiers
 mètres (le champ de vision manquait le haut arrondi du sommet), test `tools/relief/test_view.py` ajouté (orientation,
@@ -312,5 +347,11 @@ même verdict que le relief fin sur 91 % des points au lieu de 85 % ; aperçus 1
 du Brévent (2 525 m ; 63 % visible au lieu de 13 % ; B caché de 67 m par un relief à 3,3 km, 1 824 m) ; question 8
 ajoutée, recommandation en premier et limite en une phrase ; `test_view.py` (partie 4), spécification (§ 7.1, 7.2,
 10, 12) et rapport (§ 12) mis à jour.
+
+2026-12-08, après le troisième retour de la session maître : nombres des aperçus écrits comme dans l'application
+(altitudes sans espace des milliers, distances « 3,29 km » et « 3,57 km ») ; aperçus 09 à 12 et 14 refaits ; rendu 13
+refait en français (« 2,83 km ») ; règle des nombres et boîtes de la carte dans la spécification (§ 1) ; textes cités
+alignés (spécification § 7.2, questions, rapport § 12) ; aperçus de l'état actuel comparés aux captures de
+l'application réelle (§ 13).
 
 Conception prête, en attente des choix

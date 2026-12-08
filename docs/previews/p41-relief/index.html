@@ -380,7 +380,7 @@
 
 <!-- 13. Today: measure tool (render) -->
 <section id="s13">
-  <div class="cap">13 · Aujourd'hui : l'outil Mesure entre deux points<small>Rendu de l'application (ToolsRenderTest) : distance et cap, pas de relief</small></div>
+  <div class="cap">13 · Aujourd'hui : l'outil Mesure entre deux points<small>Rendu de l'application en français (ToolsRenderTest) : distance et cap, pas de relief</small></div>
   <div class="screen" style="background:#E4EBCF"><img class="render" style="bottom:0" src="rendus/mesurer.png" alt=""></div>
 </section>
 
@@ -406,6 +406,10 @@
 const R = window.RELIEF;
 const NS = "http://www.w3.org/2000/svg";
 const fr = (x, d = 1) => x.toFixed(d).replace(".", ",");
+// Numbers as the app writes them (TrackFormat): altitudes without a thousands separator (« 2525 m »), distances in
+// metres under 1 km, then with two decimals under 10 km (« 3,29 km »), one above.
+const alt = m => `${Math.round(m)} m`;
+const dist = m => m < 1000 ? `${Math.round(m)} m` : `${fr(m / 1000, m < 10000 ? 2 : 1)} km`;
 const minutes = hhmm => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
 const dur = m => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`;
 const ev = R.card.events;
@@ -523,7 +527,7 @@ function dome() {
 function card(el, kind) {
   const c = R.card, [d0, d1] = c.direct[0];
   const golden = `<span class="hid">${ev.blue_rise}–${ev.golden_rise} caché</span> · ${ev.golden_set}–${d1}`;
-  el.innerHTML = band("i-sun", "Soleil ici · mar. 8 déc.", `${c.ground.toLocaleString("fr-FR")} m · relief pris en compte jusqu'à 60 km`) +
+  el.innerHTML = band("i-sun", "Soleil ici · mar. 8 déc.", `${alt(c.ground)} · relief pris en compte jusqu'à 60 km`) +
     `<div class="body" style="padding-top:8px">
       <div class="big"><span class="h">${d0} → ${d1}</span><span class="r">${dur(minutes(d1) - minutes(d0))} de soleil</span></div>
       <div class="line dim" style="margin:-2px 0 6px">Soleil direct ici, derrière les crêtes</div>
@@ -553,9 +557,9 @@ document.querySelectorAll("[data-view]").forEach(s => {
 });
 function viewPanel(el, variant) {
   const v = R.view;
-  el.innerHTML = band("i-relief", "Soleil et vue", `Depuis ${v.name} · ${v.ground.toLocaleString("fr-FR")} m`) + seg("Vue") +
+  el.innerHTML = band("i-relief", "Soleil et vue", `Depuis ${v.name} · ${alt(v.ground)}`) + seg("Vue") +
     `<div class="body">
-      <div class="line dim">Altitude du waypoint ; celle du relief : ${v.relief.toLocaleString("fr-FR")} m</div>
+      <div class="line dim">Altitude du waypoint ; celle du relief : ${alt(v.relief)}</div>
       <div class="setrow"><span>Hauteur d'œil</span><div class="stepper"><span class="b">−</span><span class="v">${fr(v.eye)} m</span><span class="b">+</span></div></div>
       <div class="setrow"><span>Voir</span><div class="chips"><span class="chip">le sol</span><span class="chip on">${icon("i-check")}une personne</span></div></div>
       <div class="setrow"><span>Rayon</span><div class="chips"><span class="chip">2 km</span><span class="chip on">${icon("i-check")}5 km</span><span class="chip">10 km</span><span class="chip">20 km</span></div></div>
@@ -593,19 +597,19 @@ function profile() {
     <circle cx="${x(L.block_d)}" cy="${y(L.block_z)}" r="4.5" fill="#C8423B"/>
     ${[["A", x(0), ya], ["B", x(L.length_m), yb]].map(([n, px, py]) => `<circle cx="${px}" cy="${py}" r="9" fill="#163A4A"/><text x="${px}" y="${py + 4}" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">${n}</text>`).join("")}
     <text x="${x(0)}" y="${H - 6}" font-size="11" fill="#4F6169">0</text>
-    <text x="${x(L.length_m)}" y="${H - 6}" font-size="11" text-anchor="end" fill="#4F6169">${fr(L.length_m / 1000)} km</text>
-    <text x="${x(L.block_d) - 6}" y="${y(L.block_z) - 16}" font-size="11" text-anchor="end" fill="#C8423B">${L.block_z.toLocaleString("fr-FR")} m</text>
-    <text x="26" y="${ya + 4}" font-size="11" fill="#4F6169">${L.a_ground.toLocaleString("fr-FR")} m</text>
+    <text x="${x(L.length_m)}" y="${H - 6}" font-size="11" text-anchor="end" fill="#4F6169">${dist(L.length_m)}</text>
+    <text x="${x(L.block_d) - 6}" y="${y(L.block_z) - 16}" font-size="11" text-anchor="end" fill="#C8423B">${alt(L.block_z)}</text>
+    <text x="26" y="${ya + 4}" font-size="11" fill="#4F6169">${alt(L.a_ground)}</text>
   </svg>`;
 }
 document.querySelectorAll("[data-lospanel]").forEach(el => {
   const L = R.los;
-  el.innerHTML = band("i-relief", "Soleil et vue", `De A à B · ${fr(L.length_m / 1000)} km`) + seg("Ligne de vue") +
+  el.innerHTML = band("i-relief", "Soleil et vue", `De A à B · ${dist(L.length_m)}`) + seg("Ligne de vue") +
     `<div class="body">
       <div class="verdict">${icon("i-eyeoff")}<div><div class="t">B n'est pas visible depuis A</div>
-        <div class="s">Un relief à ${fr(L.block_d / 1000)} km (${L.block_z.toLocaleString("fr-FR")} m) dépasse la ligne de vue de ${Math.round(L.block_gap)} m.</div></div></div>
+        <div class="s">Un relief à ${dist(L.block_d)} (${alt(L.block_z)}) dépasse la ligne de vue de ${Math.round(L.block_gap)} m.</div></div></div>
       <div style="margin-top:8px">${profile()}</div>
-      <div class="line dim">A : ${L.name} (${L.a_ground.toLocaleString("fr-FR")} m, altitude du waypoint), œil à ${fr(L.eye)} m<br>B : une personne (${fr(L.target)} m)</div>
+      <div class="line dim">A : ${L.name} (${alt(L.a_ground)}, altitude du waypoint), œil à ${fr(L.eye)} m<br>B : une personne (${fr(L.target)} m)</div>
       <div class="btns"><div class="btn main">${icon("i-pin")}Viser B ici</div><div class="btn">${icon("i-swap")}Échanger A et B</div></div>
     </div>`;
 });

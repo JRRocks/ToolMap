@@ -23,6 +23,19 @@ D comme A, mais caché tant qu'un réglage ne l'a pas activé.
 Limites, dites dans l'aide de l'outil : relief au pas d'environ 30 m (§ 4.2), **sans arbres ni bâtiments** (un point
 « au soleil » ou « visible » en forêt peut ne pas l'être), heures affichées dans le fuseau du téléphone.
 
+**Nombres à l'écran** : écrits comme dans le reste de l'application, par ses fonctions (`Formats`, `TrackFormat`) :
+altitudes sans espace des milliers (`fmt.elevation` : « 2525 m »), distances en mètres sous 1 km puis avec deux
+décimales sous 10 km et une au-delà (`fmt.distance` : « 850 m », « 3,29 km », « 12,4 km », comme l'outil Mesure),
+rayons ronds (`fmt.size` : « 5 km »), azimut du soleil en degrés entiers ou dans l'unité choisie dans les réglages
+(`fmt.bearing` : « 153° »), hauteur du soleil au degré (« 17° »), durées `TrackFormat.duration` (« 3 h 57 »), heures
+« 17:22 », virgule décimale (« 1,7 m »). La prose de cette spécification garde l'espace des milliers ; les textes
+d'écran cités entre guillemets suivent l'application.
+
+**Habillage de la carte** : les boîtes d'informations (position, échelle, GPS ; elles sont sur la capture de
+l'application réelle `docs/previews/p41-captures/carte.jpg`, branche `conception/groupes-hierarchiques`) restent
+affichées quand l'outil est ouvert, comme avec l'outil Mesure. Les aperçus de la carte ne les montrent pas, pour
+laisser voir le relief.
+
 ## 2. Une brique, trois calculs
 
 | Couche | Contenu proposé | Pourquoi là |
@@ -167,7 +180,7 @@ les ondes radio (« 4/3 de la Terre », pour P41.12).
 **Horizon** (`Horizon.of(relief, lat, lon, eyeM = 1.7, maxDistanceM = 60 km, stepDeg = 0.5)`) : 720 rayons (un par
 demi-degré) ; sur chaque rayon, les distances des bandes du § 4.1 (721 échantillons jusqu'à 60 km) ; pour chacun,
 la pente apparente `(z − chute(d) − (sol + œil)) / d` ; l'horizon est l'angle de la plus forte. On garde aussi la
-distance et l'altitude du point qui fait l'horizon (« crête à 8,1 km, 4 002 m » au sud de Chamonix).
+distance et l'altitude du point qui fait l'horizon (au sud de Chamonix, une crête à 8,1 km et 4 002 m).
 
 Portée mesurée (§ 10) : 5 km ne suffisent pas (les heures changent), à partir de 15 km plus rien ne bouge à Chamonix ;
 60 km par défaut couvrent les grands massifs vus de loin. Un pas de 0,5° donne les mêmes heures qu'un pas de 0,25°.
@@ -281,10 +294,10 @@ verdict. Le champ de vision en B et la ligne de vue de A à B sont la même iné
 ils donnent le même verdict, sauf à quelques mètres de la limite où leurs échantillons diffèrent (§ 10).
 
 L'écran réutilise le graphique du profil d'altitude existant (`ElevationProfile`) avec, en plus, la ligne de vue en
-tirets, l'obstacle en rouge, A et B. Verdict en une phrase : « B n'est pas visible depuis A : un relief à 3,3 km
-(1 824 m) dépasse la ligne de vue de 67 m » ou « A et B se voient, avec 12 m de marge ». B se vise avec la croix du
+tirets, l'obstacle en rouge, A et B. Verdict en une phrase : « B n'est pas visible depuis A : un relief à 3,29 km
+(1824 m) dépasse la ligne de vue de 67 m » ou « A et B se voient, avec 12 m de marge ». B se vise avec la croix du
 centre de la carte, comme « Ajouter ici » de l'outil Mesure ; ce qui est visé est une personne (1,7 m) par défaut.
-Sous le profil, l'altitude de A et sa source (« 2 525 m, altitude du waypoint »).
+Sous le profil, l'altitude de A et sa source (« 2525 m, altitude du waypoint »).
 
 ## 8. Moteur natif et référence Kotlin (ADR-119)
 
