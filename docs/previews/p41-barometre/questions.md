@@ -1,0 +1,104 @@
+# Questions : baromètre qui annonce la dégradation (P41.3)
+
+> Session cloud `p41-barometre`, 2026-12-08. Aperçus : `index.html` de ce dossier (images dans `img/`, une par numéro).
+> Spec : `docs/specs/barometer-weather.md`. Rapport : `rapport.md`. Pour chaque question, ma recommandation est la
+> première (A). Réponse possible : « Q1 A, Q2 B, … », ou en quelques mots.
+>
+> L'histoire des images : départ à 9 h à 1 200 m, bivouac à 2 300 m à 16 h 30, enregistrement arrêté à 17 h, la nuit
+> sans GPS ; un front arrive vers 2 h 30, l'alerte part à 4 h 25 (−3,2 hPa en 3 h) ; à 6 h 30, la pression a perdu
+> 4,4 hPa en 3 h. Les courbes sont simulées.
+
+## Q1. Le rythme des mesures quand le GPS est éteint
+
+Votre demande : caler les mesures sur le GPS pour la batterie, « sauf si peu énergivore ». Quand le GPS est allumé
+(carte qui suit la position, enregistrement, partage, alertes), le baromètre mesure en continu, **sans coût** : le
+téléphone est déjà réveillé. La question ne porte que sur les moments où le GPS est éteint, par exemple la nuit au
+bivouac. Le capteur ne coûte presque rien (quelques millionièmes d'ampère) ; ce qui coûte, c'est de réveiller le
+téléphone. Chiffres estimés, à mesurer sur un vrai téléphone (rapport § 3) :
+
+- **A (recommandé)** : une mesure de 2 s toutes les 10 min, GPS éteint. Environ 80 mesures la nuit, 3 à 20 mAh (moins
+  de 0,5 % de la batterie), moins de 1 % par jour : c'est le cas « peu énergivore », et la seule façon de voir un front
+  arriver la nuit sans enregistrer. Réglage « Mesurer aussi GPS éteint », allumé d'office, qu'on peut éteindre ; la
+  veille s'arrête d'elle-même quand ToolMap n'a pas été ouvert depuis 48 h. Autre cadence possible, à dire avec la
+  réponse : toutes les 15 ou 30 min (deux ou trois fois moins de réveils, l'alerte arrive 5 à 15 min plus tard).
+- **B** : calé strictement sur le GPS : aucune mesure GPS éteint, aucun coût ; au bivouac sans enregistrement, ni
+  courbe ni alerte de la nuit.
+- **C** : veille seulement sur demande (« Surveiller la pression cette nuit », pour 24 h) : le coût de A pendant la
+  surveillance, rien le reste du temps ; il faut y penser chaque soir.
+- **D** : un service qui tient le processeur réveillé toute la nuit : environ 680 mAh la nuit (15 % de la batterie).
+  Déconseillé.
+
+Images : **12** (le rythme des mesures et son coût, une journée de l'histoire), **09** (le réglage).
+
+## Q2. Le seuil d'alerte par défaut
+
+Il reste réglable de 2 à 6 hPa dans Réglages ▸ Alertes. Chiffres de la simulation (100 nuits ou randonnées par cas,
+rapport § 4) :
+
+- **A (recommandé)** : **3 hPa en 3 h**. Au bivouac, un front de 6 hPa en 4 h est vu 99 fois sur 99, 5 min après un
+  baromètre parfait ; aucune fausse alerte par temps stable ; en marchant, 0 à 3 fausses alertes pour 100 randonnées
+  selon la justesse du relief et du GPS.
+- **B** : **4 hPa en 3 h**, le seuil de l'« alarme orage » des montres Suunto : aucune fausse alerte dans les cas
+  simulés, mais le même front ne déclenche l'alerte qu'environ 6 fois sur 10 (un baromètre parfait aussi : 63 sur 100).
+- **C** : **2 hPa en 3 h** : plus tôt, mais l'alerte part aussi par temps ordinaire (environ 3 nuits « stables » sur
+  10 : une vraie baisse de 2 hPa, sans dégradation), et 16 fausses alertes pour 100 randonnées quand le relief et le GPS
+  sont médiocres.
+
+Image : **09** (le curseur « Baisse qui déclenche l'alerte »).
+
+## Q3. Où voir la pression au quotidien
+
+- **A (recommandé)** : une ligne « Pression · 1 010 hPa » dans le panneau Positionnement, sous « Caler l'altitude… »,
+  avec la tendance dessous (en rouge pendant une alerte, en gris sinon) ; un appui ouvre l'écran « Baromètre ».
+  Image **04**.
+- **B** : A, et en plus une boîte « 1 010 hPa ↘ −4,4 » sur la carte, sous celle du GPS, toujours visible. Plus
+  visible, mais une boîte de plus sur la carte. Image **10**.
+- **C** : rien dans le panneau ; une tuile « Baromètre » dans Menu ▸ Plus…, à côté de « Mesurer ». Pas d'image : le
+  menu actuel avec une tuile de plus.
+
+Pour comparer, l'état actuel : images **01** (panneau) et **02** (boîte GPS).
+
+## Q4. L'écran « Baromètre »
+
+- **A (recommandé)** : la pression et sa tendance en grand ; la courbe des 24 h d'une seule couleur, les 3 dernières
+  heures en bande rose, une cloche à l'heure de l'alerte ; un appui sur la courbe donne l'heure et la valeur.
+  Image **05**.
+- **B** : la même, avec la courbe colorée selon la tendance (stable, en baisse, baisse rapide) et une bande dessous qui
+  dit quand on marchait, quand on était au repos (la mesure la plus sûre) et quand rien n'a été mesuré. Plus complète,
+  plus chargée. Image **06**.
+- **C** : pas d'écran à part : une petite courbe des 24 h dans le panneau Positionnement. Un geste de moins, mais ni
+  « 3 jours » ni valeur au doigt, et moins de carte visible. Image **07**.
+
+## Q5. L'alerte pendant la marche
+
+En marchant, la pression change surtout avec l'altitude ; ToolMap la corrige par le relief des cartes et par le GPS.
+Les montres de montagne, elles, n'alertent qu'à l'arrêt.
+
+- **A (recommandé)** : le même seuil en marchant qu'au repos. Simulation : un front qui arrive pendant la marche est vu
+  100 fois sur 100, 35 min (médiane) après un baromètre parfait ; 0 à 3 fausses alertes pour 100 randonnées.
+- **B** : plus prudente en marchant : 1 hPa de plus que le seuil tant qu'on n'a pas été au repos les deux tiers des
+  3 h. Aucune fausse alerte, mais le front n'est vu que 97 à 98 fois sur 100, 70 à 75 min après.
+- **C** : à l'arrêt seulement, comme les montres : aucune fausse alerte, mais rien pendant la marche ; l'alerte ne
+  vient qu'après près de 3 h de repos.
+
+Pas d'image : la règle ne change pas les écrans (chiffres : spec § 6.4).
+
+## Q6. L'alerte la nuit : son et vibration
+
+- **A (recommandé)** : comme les autres alertes de ToolMap : son et vibration selon Réglages ▸ Alertes (« Vibration »,
+  « Son »), et le mode « Ne pas déranger » du téléphone respecté. Une seule alerte par épisode de baisse. Image **08**.
+- **B** : silencieuse de 22 h à 7 h : la notification attend sur l'écran verrouillé, sans réveiller.
+- **C** : toujours silencieuse.
+
+## Q7. L'alerte allumée d'office
+
+- **A (recommandé)** : oui, sur un téléphone qui a un baromètre (coût : moins de 1 % de batterie par jour avec la
+  veille de Q1 A). Image **09**. Un téléphone sans baromètre montre la ligne grisée de l'image **11**.
+- **B** : non : éteinte tant qu'on ne l'allume pas dans Réglages ▸ Alertes. La ligne « Pression » et la courbe restent,
+  remplie quand le GPS est allumé (sans coût), mais rien n'est mesuré GPS éteint.
+
+## Q8. La durée de l'historique
+
+- **A (recommandé)** : 72 h gardées (un fichier de 14 Ko), la courbe des 24 h et « 3 jours » d'un appui. Image **05**
+  (le bouton « 24 h | 3 jours »).
+- **B** : 24 h seulement, sans le bouton « 3 jours ».

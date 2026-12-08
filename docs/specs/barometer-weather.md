@@ -227,8 +227,8 @@ quelques secondes.
 
 ### 7.2 GPS allumé : mesure continue
 
-- Le capteur tourne dès que des positions sont écoutées, comme aujourd'hui ; fonction météo allumée, aussi en mode
-  d'altitude « GPS seulement » (la météo en a besoin, l'altitude affichée reste celle du GPS).
+- Le capteur tourne dès que des positions sont écoutées, comme aujourd'hui ; alerte de chute de pression allumée,
+  aussi en mode d'altitude « GPS seulement » (la météo en a besoin, l'altitude affichée reste celle du GPS).
 - Écran éteint, un enregistrement garde le processeur réveillé (`RecordingService`) : les mesures arrivent. Un point
   toutes les 5 min.
 
@@ -245,10 +245,11 @@ quelques secondes.
   sert en ce moment, 10 par heure (« working set »), 2 (« frequent »), 1 (« rare »), 1 par jour (« restricted ») : une
   application qu'on n'ouvre plus mesure moins souvent, ce qui est voulu. L'économiseur de batterie et les réglages
   propres aux fabricants peuvent espacer davantage : l'écran Baromètre le montre (trous dans la courbe).
-- **Quand** (Q1 A) : fonction météo allumée, et ToolMap ouvert dans les dernières 48 h ou un service de ToolMap en
-  marche (enregistrement, partage, opération, alertes). Remise en route au démarrage du téléphone et après une mise à
-  jour (`BOOT_COMPLETED`, `MY_PACKAGE_REPLACED` ; `RECEIVE_BOOT_COMPLETED` est déjà déclaré). Annulée quand des
-  positions sont écoutées (mesure continue), reprise quand elles cessent.
+- **Quand** (Q1 A) : alerte de chute de pression et « Mesurer aussi GPS éteint » allumées (§ 9.4), et ToolMap ouvert
+  dans les dernières 48 h ou un service de ToolMap en marche (enregistrement, partage, opération, alertes) ; sinon la
+  veille s'arrête d'elle-même. Remise en route au démarrage du téléphone et après une mise à jour (`BOOT_COMPLETED`,
+  `MY_PACKAGE_REPLACED` ; `RECEIVE_BOOT_COMPLETED` est déjà déclaré). Annulée quand des positions sont écoutées (mesure
+  continue), reprise quand elles cessent.
 - Variantes (Q1) : **B** calé sur le GPS seulement (aucune veille) ; **C** veille sur demande (« Surveiller la pression
   cette nuit », 24 h) ; **D** service permanent (déconseillé, § 7.4).
 
@@ -288,28 +289,32 @@ Aperçus : `docs/previews/p41-barometre/index.html` et ses images `img/`.
 
 ### 9.1 Panneau Positionnement (Q3 A, aperçu 04)
 
-Une ligne **« Pression »** sous « Baromètre » et « Caler l'altitude… », sur un téléphone qui a un baromètre, fonction
-météo allumée : à gauche l'icône, au milieu « 1 008 hPa · baisse rapide : −3,4 hPa en 3 h » (en rouge pendant une
-alerte, « stable » ou « en baisse » sinon), à droite une petite courbe des 24 h et un chevron. Un appui ouvre l'écran
-« Baromètre ». Sans mesure encore : « Pas encore de mesure ». Variantes : une boîte sur la carte (Q3 B, aperçu 10) ;
-dans le menu des outils seulement (Q3 C).
+Une ligne **« Pression · 1 010 hPa »** sous « Caler l'altitude… », sur tout téléphone qui a un baromètre : à gauche un
+nuage, à droite un chevron ; dessous, la tendance : « Baisse rapide : −4,4 hPa en 3 h » en rouge avec sa flèche quand la
+baisse atteint le seuil, sinon en gris (« Stable sur 3 h », « En baisse : −1,8 hPa en 3 h », « En hausse : +1,2 hPa en
+3 h »…). Un appui ouvre l'écran « Baromètre ». Sans mesure encore : « Pas encore de mesure » ; moins de 3 h de
+mesures : « Tendance après 3 h de mesures ». Variantes : la même ligne et une boîte sur la carte, sous celle du GPS
+(Q3 B, aperçu 10) ; pas de ligne, une tuile « Baromètre » dans Menu ▸ Plus… (Q3 C, sans aperçu).
 
 ### 9.2 Écran « Baromètre » (Q4, Q8 ; aperçus 05 à 07)
 
 - Barre du haut pétrole : « Baromètre », retour, aide.
-- En grand : la pression au niveau de la mer (« 1 008 hPa ») et la tendance (« ↘ −3,4 hPa en 3 h · baisse rapide »,
-  pastille rouge au-delà du seuil).
+- En grand, sous « Pression au niveau de la mer » : la pression (« 1 010 hPa ») et la tendance (« ↘ −4,4 hPa en 3 h ·
+  baisse rapide », pastille rouge au-delà du seuil).
 - La courbe des 24 h (« 3 jours » d'un appui, Q8) : heures en abscisse (repères toutes les 6 h), hectopascals en
   ordonnée (au moins 10 hPa d'écart pour ne pas grossir le bruit), les 3 dernières heures en bande claire, un trou là
-  où rien n'a été mesuré. Variante B : la courbe colorée selon la tendance, et une bande sous la courbe qui dit
-  « repos », « marche » ou « sans position » ; variante C : pas d'écran, la courbe dans le panneau.
-- Sous la courbe : « Dernière mesure : il y a 4 min · au repos » ; « Pression mesurée : 768,2 hPa à 2 310 m » ;
-  « Seuil d'alerte : 3 hPa en 3 h » (ouvre Réglages ▸ Alertes) ; et la phrase : « Une tendance, pas une prévision :
-  une baisse rapide annonce souvent une dégradation dans les heures qui suivent. »
+  où rien n'a été mesuré, une cloche à l'heure de l'alerte ; un appui sur la courbe donne l'heure, la pression et la
+  tendance de ce moment. Variante B (aperçu 06) : la courbe colorée selon la tendance, et une bande sous la courbe qui
+  dit « marche », « repos » ou « pas de mesure » (et « en mouvement, sans position » quand c'est le cas) ; variante C
+  (aperçu 07) : pas d'écran, une petite courbe des 24 h dans le panneau, sous la ligne « Pression ».
+- Sous la courbe, des lignes à deux niveaux : « Dernière mesure » / « il y a 4 min · au repos » ; « Pression
+  mesurée » / « 763,4 hPa à 2 300 m » ; « Seuil d'alerte » / « 3 hPa en 3 h » (ouvre Réglages ▸ Alertes) ; et la
+  phrase : « Une tendance, pas une prévision : une baisse rapide annonce souvent une dégradation dans les heures qui
+  suivent. »
 
 ### 9.3 Notification (Q6, aperçu 08)
 
-- Titre : « Pression en baisse rapide » ; texte : « −3,4 hPa en 3 h (1 008 hPa). Le temps peut se dégrader : c'est une
+- Titre : « Pression en baisse rapide » ; texte : « −3,2 hPa en 3 h (1 014 hPa). Le temps peut se dégrader : c'est une
   tendance, pas une prévision. » ; bouton « Voir la courbe » ; un appui ouvre l'écran Baromètre.
 - Canal des alertes existant (`alerts`, `AndroidAlertNotifier`) : son et vibration selon Réglages ▸ Alertes
   (« Vibration », « Son ») ; « Ne pas déranger » du téléphone respecté (Q6). Rien de privé : visible sur l'écran
@@ -328,12 +333,18 @@ Après « Écart toléré », avant « Vibration » :
 Les deux dernières lignes ne se montrent que si l'alerte est allumée. Nouveaux champs de `AlertSettings` (valeurs par
 défaut, donc sans migration) : `pressureDropEnabled`, `pressureDropHpa`, `pressureWatchWithoutGps`.
 
+Ce que règlent ces lignes : alerte allumée, la notification et la veille GPS éteint (si « Mesurer aussi GPS éteint »)
+fonctionnent ; alerte éteinte, ni notification ni veille, mais la ligne « Pression » et l'écran restent, et la courbe se
+remplit quand le GPS est allumé (c'est gratuit), sauf en mode d'altitude « GPS seulement », où le capteur reste éteint
+comme aujourd'hui. L'interrupteur « Baromètre » du panneau ne règle que l'altitude affichée (ADR-053) : il n'arrête pas
+la courbe.
+
 ### 9.5 Textes nouveaux
 
 | Où | Texte |
 |---|---|
-| Panneau | « Pression » ; « 1 008 hPa · stable » ; « 1 008 hPa · en baisse : −1,8 hPa en 3 h » ; « 1 008 hPa · baisse rapide : −3,4 hPa en 3 h » ; « Pas encore de mesure » |
-| Écran | « Baromètre » ; « 24 h » ; « 3 jours » ; « Dernière mesure : il y a %s · au repos / en marche / sans position » ; « Pression mesurée : %1$s à %2$s » ; « Seuil d'alerte : %s en 3 h » ; « Pas de mesure entre %1$s et %2$s : Android a mis ToolMap en pause » ; « Une tendance, pas une prévision : une baisse rapide annonce souvent une dégradation dans les heures qui suivent. » |
+| Panneau | « Pression · %s » ; « Stable sur 3 h » ; « En baisse : %s en 3 h » ; « En hausse : %s en 3 h » ; « Baisse rapide : %s en 3 h » ; « Hausse rapide : %s en 3 h » ; « Tendance après 3 h de mesures » ; « Pas encore de mesure » |
+| Écran | « Baromètre » ; « Pression au niveau de la mer » ; « %1$s en 3 h · %2$s » (stable, en baisse, baisse rapide…) ; « Dernières 24 h » ; « Derniers 3 jours » ; « 24 h » ; « 3 jours » ; « Dernière mesure » ; « il y a %s · au repos / en marche / en mouvement, sans position » ; « Pression mesurée » ; « %1$s à %2$s » ; « Seuil d'alerte » ; « %s en 3 h » ; « Pas de mesure entre %1$s et %2$s : Android a mis ToolMap en pause » ; « Une tendance, pas une prévision : une baisse rapide annonce souvent une dégradation dans les heures qui suivent. » |
 | Notification | « Pression en baisse rapide » ; « %1$s en 3 h (%2$s). Le temps peut se dégrader : c'est une tendance, pas une prévision. » ; « Voir la courbe » |
 | Réglages | « Alerte de chute de pression » ; « Baromètre : prévient quand la pression baisse vite » ; « Baisse qui déclenche l'alerte » ; « %s en 3 h » ; « Mesurer aussi GPS éteint » ; « Toutes les 10 min : moins de 1 % de batterie par jour » ; « Ce téléphone n'a pas de baromètre » |
 
