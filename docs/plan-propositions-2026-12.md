@@ -325,6 +325,7 @@ Mots de l'utilisateur sur A10 : « Et pouvoir partager le waypoints la photo ».
 #### Proposition A10 — Photos sur les waypoints
 
 - **Aujourd'hui** : Un waypoint n’a ni photo ni note ; les liens d’un GPX sont gardés mais jamais montrés.
+  - Correction du Master, 2026-12-08 : la note existe déjà, c'est la description du waypoint (« + Ajouter une description » dans « Modifier le waypoint », affichée par sa fiche) ; il ne lui manque que les photos.
 - **Proposition** : Joindre des photos (appareil photo ou galerie) à un waypoint, avec la direction de prise de vue dessinée en cône sur la carte.
 - **Exemple** : Repérer un passage, signaler un arbre tombé, montrer le point de rendez-vous.
 - **Effort estimé** : moyen
