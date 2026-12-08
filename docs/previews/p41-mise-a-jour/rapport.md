@@ -13,12 +13,12 @@ P41.20 seulement, `docs/specs/ui-index.md` et `docs/RECETTE.md`.
 
 | Livrable | Où | Commits |
 |---|---|---|
-| Spec de la mise à jour sans accrocs (A1) et de l'APK plus léger (A2) : parcours actuel et ses accrocs, comparaison avec la Library, conception, mesures, options, textes, décisions | `docs/specs/app-update.md` | 5a154a0, a683dd5, dernier commit |
+| Spec de la mise à jour sans accrocs (A1) et de l'APK plus léger (A2) : parcours actuel et ses accrocs, comparaison avec la Library, conception, mesures, options, textes, décisions | `docs/specs/app-update.md` | 5a154a0, a683dd5, 72dfb51 |
 | 19 aperçus, HTML et PNG (412 px CSS, facteur 2) : 5 de l'état actuel, 13 du proposé et de ses variantes, le graphique des tailles | `index.html`, `img/` | a683dd5 |
 | 7 questions numérotées, recommandation en premier, images à regarder | `questions.md` | 5f47c3c |
-| Index de l'interface remis d'accord avec le code (P41.20) | `docs/specs/ui-index.md` | dernier commit |
+| Index de l'interface remis d'accord avec le code, avec les lignes du plan que le code contredit (P41.20) | `docs/specs/ui-index.md` | 935c991, dernier commit |
 | 63 essais sur téléphone R13 à R75, repris des lignes « à voir sur téléphone » de P1 à P16 (P41.20) | `docs/RECETTE.md` | 4f259bf |
-| Ce rapport | `rapport.md` | dernier commit |
+| Ce rapport | `rapport.md` | 72dfb51, dernier commit |
 
 **Les aperçus de l'état actuel** sont des reconstitutions fidèles du code de la 0.4.292 (`UpdateViews.kt`,
 `MapScreen.kt`, `strings.xml`), dans le thème de nuit « Crête » des aperçus `docs/previews/partager-app/` ; l'écran
@@ -228,7 +228,7 @@ essais sur téléphone (P41.18.8, P41.19.4) avant toute version publiée ainsi.
   impression PDF, sauvegarde et restauration, import et export GPX, la mise à jour) faites avec l'APK de release réduit,
   toutes « bon » avant la première version publique ainsi (`main`).
 
-**P41.20.1 ✅ — L'index de l'interface remis d'accord avec le code** (§ 9.1 ; dernier commit).
+**P41.20.1 ✅ — L'index de l'interface remis d'accord avec le code** (§ 9.1 ; commits 935c991 et le dernier).
 
 **P41.20.2 ✅ — Les vérifications de P1 à P16 dans `docs/RECETTE.md`** (§ 9.2 ; commit 4f259bf).
 
@@ -371,7 +371,31 @@ Sans numéro : le Master les numérote dans `docs/DECISIONS.md` une fois les ré
 
 ### 9.1 `docs/specs/ui-index.md`
 
-(à compléter au retour du sous-agent)
+Remis d'accord avec le code de la 0.4.293 par lecture (rien n'a tourné sur un émulateur : la session cloud n'en a pas) ;
+l'en-tête le date. Ce qui change :
+
+- **§ 1, navigation** récrite : l'`enum Screen` de 17 écrans de `MainActivity.kt`, la pile des écrans ouverts
+  (`ui/BackStack.kt`), la navigation propre au mode « Opération » (`operation/OperationNav.kt`) et un tableau des modes
+  posés sur la carte (panneaux et outils, avec ce que fait Retour dans chacun).
+- **§ 2 à § 8** mis à jour écran par écran (barre du bas, pastilles, panneaux, fiche d'un élément, menu principal et
+  ligne « Plus », Positionnement, Cartes et calques, traces, croquis, autres écrans) ; **§ 7.1 nouveau**, le mode
+  « Opération » (P39, dans tous les APK depuis ADR-146) ; **§ 8** recompté : 65 réglages dans `SettingsEntries.kt`.
+- **§ 0 et § 9** : nouveaux identifiants. **O1** (haute) : aucune couche de l'opération sur la carte, ni positions, ni
+  noms, ni croquis, ni waypoints, alors que des textes du mode parlent déjà de la carte ; **O5** (moyenne) : envoi,
+  messages, alerte, « Réglages » et « Aide » du ⋮ de l'opération pas encore codés ; **O2 à O4** (basses) : « Aucun
+  groupe » dans Positionnement pendant une opération, « Quitter ToolMap ? » qui ne nomme pas son partage, pas de
+  pastille du partage sur la carte. **V4** (moyenne) : l'aide « Vie privée et données » dit qu'aucun rapport de
+  plantage n'est envoyé et que le partage va de téléphone à téléphone, alors que les rapports automatiques partent par
+  le serveur de coordination (P36) et que les positions passent par ce serveur ; « Prise en main ▸ Cartes » cite deux
+  entrées qui n'existent plus. **V5** (basse) : l'ancien nom « Sélectionner et enregistrer une zone » (§ 9.4).
+- **§ 10** (vérification sur émulateur du 2026-10-15) gardé tel quel, avec une phrase qui le dit historique.
+- **§ 11 nouveau** : les 32 lignes du plan que le code contredit, chacune avec sa preuve (fichier et ligne) ; voir
+  § 9.3.
+- Cinq lignes de tableau mal formées (une colonne de trop : T1b, T2, T3, C12 et la ligne de BACKUP) réparées ; tous
+  les tableaux ont désormais le même nombre de colonnes à chaque ligne.
+
+Non vérifié : ce qui dépend de la console Firebase (secrets, envoi réel des rapports, en attente de P36.5) ; les
+réglages ajoutés depuis le 2026-10-21 ne sont pas suivis un à un dans leur historique (seul le compte de § 8 l'est).
 
 ### 9.2 `docs/RECETTE.md` : des lignes du plan aux essais R13 à R75
 
@@ -420,32 +444,25 @@ P36.10, P39.7, P41.8), non relues ici. Le partage par le serveur a déjà été 
 
 ### 9.3 Lignes du plan que le code contredit
 
-À corriger dans `docs/PLAN.md` (au Master) ; les essais de `RECETTE.md` suivent déjà le code.
+À corriger dans `docs/PLAN.md` (au Master) : la liste complète est le **§ 11 de `docs/specs/ui-index.md`**, 32 lignes
+dans l'ordre du plan (de P0.3 à P39.8), chacune avec ce que dit le plan, ce que fait le code et sa preuve (fichier et
+ligne de la 0.4.293). Elle réunit ce qu'ont relevé les deux sous-agents : celui de l'index en lisant le code écran par
+écran, celui de `RECETTE.md` en récrivant chaque essai ; les six lignes trouvées par le second seul (P1.4, P2.4, P3.3,
+P8.3, P8.4, P8.8) y ont été ajoutées avec leur preuve. Les essais R13 à R75 suivent déjà le code.
 
-| Ligne | Ce que dit le plan | Ce que fait le code |
-|---|---|---|
-| P1.4 | Terrarium parmi les cartes montrées | caché de « Cartes disponibles », sert seulement aux altitudes |
-| P1.8 | réglage « Netteté des cartes », pastille « z 14 » | « Résolution d'affichage de la carte » ▸ « Nette, comme AlpineQuest » ; la pastille de l'échelle montre « zoom 14/18 » une fois touchée |
-| P2.4 | « rectangle, polygone ou tampon, calques et zooms », zooms 10 à 16 | la bande vient de la fiche d'une trace (« Télécharger autour », 50 m à 5 km), le polygone de Mesure ▸ Surface ▸ « Télécharger cette zone… » ; seul un « Zoom maximal » se choisit |
-| P2.5 | « purge par zone » | par carte : « Effacer les tuiles de plus de 30 j » et « Tout effacer » |
-| P3.3 | préréglage « IGN Topo 8–16, Plan 1–7, Pentes » | n'est plus fourni ; les favoris fournis sont « Rando été » et « Rando Hiver » (ADR-107) |
-| P7.2 | « Ajuster le zoom » ; « le cadre change de taille à l'écran quand l'échelle change » | pas d'« Ajuster le zoom » ; le cadre garde sa taille, la carte se rezoome dessous ; marges et dpi dans « Qualité et marges » |
-| P7.6 | aperçu et modèles de mise en page enregistrés | retirés par P17.1 ; reste l'enregistrement d'Android à « Créer le PDF », puis « Ouvrir » et « Partager » |
-| P8.3 | « réponse en QR » | pas de code de réponse : une invitation par le serveur marche seule, 7 jours |
-| P8.4 | maillage avec signalisation relayée | pas de maillage dans la version publique : le serveur relaie |
-| P8.6 | plage « 5 s → 30 min », SOS | valeurs de 5 s à 30 min et valeurs tapées (P23, 1 s à 24 h) ; le SOS est devenu « Envoyer une alerte au groupe » (P22) |
-| P8.7 | SOS ; « pas d'étiquette de texte » | alerte au groupe (P22) ; les noms sont écrits à côté des jetons (P18.1) |
-| P8.8 | pings et renégociation WebRTC | le serveur se reconnecte seul (P13.8, ADR-051) |
-| P10.4 | « version actuelle 0.4.45 » ; titre de la pré-version d'un push vert | 0.4.293 dans `version.properties` ; plus de pré-version de debug (ADR-121) |
-| P11.2 | sous-sections du panneau, « ⋮ d'un calque » | une liste et une fiche par carte (P34) ; le hors-ligne sous « Hors ligne… » |
-| P11.3 | jauge de stockage | ⋮ ▸ « Stockage hors ligne… » (« … de tuiles · … libres ») |
-| P11.4 | titre du panneau | « Enregistrer une zone » |
-| P11.6 | « Quitter » (ADR-053) | « Partager l'app » (ADR-137) |
-| P11.10 | « Plus… » en catégories | une ligne « Plus » qui se déplie dans le menu |
+Les plus visibles : « Quitter » remplacé par « Partager l'app » (P11.6, ADR-137) ; le favori fourni « IGN Topo 8–16,
+Plan 1–7, Pentes » devenu « Rando été » et « Rando Hiver » (P3.3, P12.3, ADR-107) ; plus de maillage ni de code de
+réponse dans la version publique, le serveur relaie (P8.3, P8.4, P8.8, ADR-033) ; plus de pré-version de debug
+(P0.3, P10.4, P31.2 à P31.4, ADR-121) ; le « SOS » devenu « Envoyer une alerte au groupe » (P8.6, P8.7, P10.2, P17.5, P18.3 ; P22.1) ;
+l'impression sans aperçu ni modèle, ni « Ajuster le zoom » (P7.2, P7.6, ADR-061).
+
+Hors du plan, même genre d'écart : `docs/specs/group-hierarchy.md`, ligne 1608, dit encore les types `release` et
+`benchmark` compilés « sans le mode », ce qu'ADR-146 a changé (le mode est dans tous les APK). Et deux défauts de forme
+du plan : P11.4 et P11.6 collées à la ligne 203, P13.5 et P13.7 à la ligne 227 (`||`).
 
 ### 9.4 Trouvés en passant (changements visibles : aperçu d'abord)
 
-- **Ancien nom de la zone encore à l'écran** : « Sélectionner et enregistrer une zone » (`maps_save_area`) reste le
+- **Ancien nom de la zone encore à l'écran** (V5 de l'index) : « Sélectionner et enregistrer une zone » (`maps_save_area`) reste le
   texte du bouton des pages vides « Téléchargements » et « Stockage hors ligne », et de l'avertissement d'impression
   `print_missing_hatched`, alors que le panneau s'appelle « Enregistrer une zone ».
 - **Mauvais nom de bouton** : `watch_note`, sous « Alerte de proximité », dit que « Tout arrêter » retire l'alerte ; le
@@ -474,9 +491,11 @@ P36.10, P39.7, P41.8), non relues ici. Le partage par le serveur a déjà été 
 
 - Montrer `questions.md` et les images, puis transmettre les réponses mot pour mot.
 - `docs/PLAN.md` : lignes P41.18.1 à P41.18.8 et P41.19.1 à P41.19.4 (§ 7), P41.20 ✅, renvois R (§ 9.2), lignes
-  contredites (§ 9.3).
+  contredites (§ 9.3, soit le § 11 de l'index).
 - `docs/DECISIONS.md` : numéroter les quatre décisions du § 8 une fois les réponses connues.
 - `docs/JOURNAL.md` : l'entrée de cette session (non écrite ici, consigne § 2).
 - La « page d'essais » (hors du dépôt) : la régénérer depuis `docs/RECETTE.md` (R1 à R75).
 - La Library : enrichir la fiche `maj-auto-github` une fois le code vu sur un téléphone (§ 5).
 - `docs/BRIEF-p41-mise-a-jour.md` est à supprimer à la fin de la conception P41 (sa propre consigne).
+
+Conception prête, en attente des choix
