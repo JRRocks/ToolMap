@@ -1,6 +1,8 @@
 # Soleil, ombre du relief et ce qu'on voit d'ici (P41.4, P41.5) : questions
 
-**En attente des choix de l'utilisateur** (session de conception `p41-relief`, 2026-12-08).
+**Choix de l'utilisateur du 2026-12-08** (page de choix, transmis par la session maître), écrits mot pour mot sous
+chaque question : questions 1 à 6 et 8 tranchées ; **la question 7 est restée sans réponse** et lui est reposée
+(session de conception `p41-relief`).
 
 Mots de l'utilisateur sur N3, le 2026-12-08 :
 
@@ -56,10 +58,14 @@ quatre outils en tuiles ; l'outil Mesure (13) donne la distance et le cap entre 
 - d : comme a, mais l'icône n'apparaît qu'après avoir activé « Outils soleil et vue » dans Réglages (désactivé au
   départ) : un randonneur qui ne l'active pas ne voit rien de nouveau (image 02, une fois le réglage activé).
 
+**Réponse de l'utilisateur (2026-12-08)** : « b, ligne dans le menu d’un point ».
+
 **2. L'ombre sur la carte**
 - **a (recommandé) : l'ombre seule, en bleu-gris** (image 07) : la carte reste lisible au soleil.
 - b : l'ombre, et les pentes au soleil teintées d'orange d'autant plus fort que le soleil les frappe de face (image
   08) : utile pour la neige de printemps (où elle ramollit d'abord) et la lumière d'une photo, mais plus chargé.
+
+**Réponse de l'utilisateur (2026-12-08)** : « b, ombre et pentes au soleil en orange ».
 
 **3. La fiche du soleil d'un point**
 - **a (recommandé) : une bande d'horizon**, de l'est à l'ouest en passant par le sud, avec le relief et la course du
@@ -67,15 +73,24 @@ quatre outils en tuiles ; l'outil Mesure (13) donne la distance et le cap entre 
 - b : un dôme du ciel, vu à plat avec le nord en haut comme la carte (image 10) : tout l'horizon d'un coup, mais le
   soleil d'hiver se tasse au bord.
 
+**Réponse de l'utilisateur (2026-12-08)** : « a, bande d’horizon — Je ne comprend pas l'intérêt du relief depuis ce
+menu, étaye, si aucun intérêt par pour le b ». Ce que le relief apporte à cette fiche : `rapport.md` § 14. Il y donne
+les vraies heures de soleil du point (au centre de Chamonix le 8 décembre, 3 h 57 de soleil sur 8 h 47 de jour) : la
+bande d'horizon (a) est gardée. Le dôme (b) dessine le même relief, autrement.
+
 **4. Le champ de vision sur la carte**
 - **a (recommandé) : le visible coloré** (image 11), comme le dit la proposition N6 (« colorer tout ce qui est
   visible ») : on lit d'un coup d'œil où l'on voit.
 - b : le caché assombri (image 12) : le visible garde la carte intacte, mais l'écran s'assombrit beaucoup en montagne.
 
+**Réponse de l'utilisateur (2026-12-08)** : « a, visible coloré ».
+
 **5. Ce que le champ de vision cherche à voir, au départ**
 - **a (recommandé) : une personne debout (1,7 m)** : « est-ce qu'on me voit d'ici », un guetteur, un talkie-walkie
   tenu à la main. Le choix reste dans l'onglet (image 11, « Voir »).
 - b : le sol (0 m) : la surface du terrain qu'on voit, pour une photo. Il y a moins de visible.
+
+**Réponse de l'utilisateur (2026-12-08)** : « a, une personne debout ».
 
 **6. L'heure de la nuit pour l'alerte de demi-tour (P41.6, session `p41-sortie`)**
 - **a (recommandé) : la fin du crépuscule civil** (soleil à 6° sous l'horizon ; 17:22 au centre de Chamonix le 8
@@ -85,12 +100,22 @@ quatre outils en tuiles ; l'outil Mesure (13) donne la distance et le cap entre 
 - c : le dernier soleil derrière les crêtes au point d'arrivée (16:06 au centre de Chamonix) : c'est « rentrer au
   soleil » (froid, neige qui regèle), pas « rentrer de jour » ; il faut les altitudes autour de ce point.
 
+**Réponse de l'utilisateur (2026-12-08)** : « c, dernier soleil derrière les crêtes ». Quand les altitudes autour du
+point d'arrivée manquent, l'alerte donne une heure « au plus tard », calculée avec le relief qu'elle connaît (au pire
+le coucher du soleil sans relief), et le dit : spécification § 11.1.
+
 **7. Les altitudes d'une zone hors ligne**
 - **a (recommandé) : « Enregistrer une zone » propose une ligne « Altitudes (soleil, vue) »**, cochée quand l'outil a
   déjà servi : les altitudes autour de la zone jusqu'à 60 km, environ 14 Mo pour une zone de 10 × 10 km (23 Mo pour
   20 × 20 km). La ligne existe déjà pour les cartes selon l'altitude ; son aperçu se fera avec la tâche P41.4.6.
 - b : pas de ligne en plus : hors ligne, les outils ne marchent que là où des altitudes sont déjà enregistrées (par
   les cartes selon l'altitude), et l'outil dit « Altitudes manquantes ici ».
+
+**Réponse de l'utilisateur (2026-12-08)** : « pas de choix » : question restée sans réponse, reposée par la session
+maître. À savoir pour y répondre : avec la réponse c de la question 6, l'alerte de demi-tour a besoin des altitudes
+autour du point d'arrivée (environ 60 tuiles et 8 Mo pour un point). Avec a, elles s'enregistrent avec la zone ; avec
+b, hors réseau, elle n'a que les altitudes déjà enregistrées (par les cartes selon l'altitude) ; sans elles, elle
+donne une heure « au plus tard », au pire le coucher du soleil, et le dit.
 
 **8. L'altitude d'où part la vue, sur un sommet**
 - **a (recommandé) : l'altitude connue du point, quand elle dépasse celle du relief** : l'altitude d'un waypoint
@@ -107,6 +132,8 @@ quatre outils en tuiles ; l'outil Mesure (13) donne la distance et le cap entre 
 
 Limite : sans altitude connue (un point touché sur la carte), le relief à 30 m abaisse et arrondit les sommets, et la
 vue depuis un sommet en montre à peu près la moitié (13 % au lieu de 23 % sur ces 9 sommets).
+
+**Réponse de l'utilisateur (2026-12-08)** : « a, altitude connue du point ».
 
 ## Ce que montre chaque image
 

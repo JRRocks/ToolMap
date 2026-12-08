@@ -9,7 +9,7 @@ Livré :
 |---|---|
 | `docs/specs/relief-soleil-vue.md` | La spécification : soleil, altitudes par bandes, horizon et soleil derrière les crêtes, ombre en calque, champ de vision, ligne de vue, moteur natif, hors ligne, mesures, interfaces pour P41.6 et P41.12. |
 | `docs/previews/p41-relief/index.html`, `img/` | 14 aperçus (PNG de 412 px CSS à l'échelle 2, et leur HTML) : 4 écrans d'aujourd'hui (rendus de l'application), 10 proposés. |
-| `docs/previews/p41-relief/questions.md` | 8 questions numérotées, réponse recommandée en premier, image à regarder. |
+| `docs/previews/p41-relief/questions.md` | 8 questions numérotées, réponse recommandée en premier, image à regarder ; sous chacune, la réponse de l'utilisateur du 2026-12-08, mot pour mot. |
 | `docs/previews/p41-relief/carte/`, `rendus/` | Fonds des aperçus calculés (`make_previews.py`) et rendus Robolectric des écrans actuels. |
 | `tools/relief/` | Le prototype (Python, Rust, Java) et son mode d'emploi, hors du build. |
 
@@ -38,6 +38,9 @@ Aucun fichier de l'application, du journal, du plan, des décisions ni `version.
    question 8 ajoutée ; voir le § 12.
 7. **Aligné** les nombres des aperçus sur ceux de l'application (troisième retour de la session maître), refait le
    rendu 13 en français et comparé les aperçus de l'état actuel aux captures de l'application réelle ; voir le § 13.
+8. **Reçu les choix de l'utilisateur** (2026-12-08), écrits mot pour mot sous chaque question ; la spécification
+   décrit maintenant la conception retenue ; la question 3 est étayée, le repli de l'alerte de demi-tour (6 c) quand
+   des altitudes manquent est écrit, la question 7 reste ouverte ; voir le § 14.
 
 ## 2. Sources consultées
 
@@ -98,8 +101,8 @@ Aucun fichier de l'application, du journal, du plan, des décisions ni `version.
   du proxy, 403) ; la vue depuis le Brévent n'a pas été comparée à un relief à 1 ou 5 m. Le contrôle a été fait sur le
   relief à 10 m de l'Autriche, lissé comme le nôtre (spécification § 10). L'altitude de la position (GPS, baromètre)
   et son incertitude n'ont pas été essayées sur un sommet.
-- **Hors ligne** : le comportement avec des altitudes en partie téléchargées (prévu en § 9 de la spécification, pas
-  essayé).
+- **Hors ligne** : le comportement avec des altitudes en partie téléchargées (prévu aux § 9 et 11.1 de la
+  spécification, pas essayé).
 - Les écrans proposés sont des reconstitutions HTML, pas des rendus Compose (aucun code d'application dans une
   session de conception). Les aperçus de la carte ne montrent pas les boîtes de la position, de l'échelle et du GPS,
   qui restent à l'écran quand l'outil est ouvert (spécification § 1).
@@ -113,14 +116,14 @@ l'écran (les aperçus de cette session, une fois choisis, en tiennent lieu).
 | ID | Tâche | Critères d'acceptation |
 |---|---|---|
 | P41.4.1 | `:core` `fr.toolmap.core.sun` : `Sun.position`, `Sun.refractionDeg`, `SunDay` (NOAA de la Library, itéré), tests. | Contre une table de référence SPA gardée en test (6 lieux, 2026–2030) : hauteur ≤ 0,02°, azimut ≤ 0,1° ; lever, coucher, crépuscules ≤ 10 s aux latitudes moyennes ; jour et nuit polaires rendent `null` et `polar` juste ; `./gradlew :core:test` vert. |
-| P41.4.2 | `:core` `fr.toolmap.core.relief` : `ReliefSampler`, bandes de distance, courbure et réfraction, `Horizon`, `TerrainSun` ; `:data` : cache de tuiles décodées partagé avec le masque d'altitude. | Sur relief synthétique : un mur de hauteur et distance connues donne l'angle attendu à 0,01° ; la chute à 10 km vaut 6,8 m (k = 0,13) ; un horizon incomplet le dit ; soleil direct d'un point au relief connu à 5 s près ; aucune tuile lue deux fois (cache). |
-| P41.4.3 | Ombre : `ShadowSweep` en Kotlin (référence), noyau Rust `reliefShadow`, parité, mesure sur l'émulateur. | `EngineParityTest` au bit près sur grilles et soleils tirés au hasard ; ≥ 99,5 % de pixels identiques au lancer de rayons de référence ; temps par tuile mesuré sur l'émulateur (Kotlin et Rust) et consigné ; le noyau qui refuse retombe sur Kotlin et le signale. |
-| P41.4.4 | `:data` : calque `relief-shadow` servi par `TileInterceptor` (soleil dans l'adresse), calcul par tuile d'altitude, découpe aux zooms 14 à 17, altitudes manquantes. | Tuile identique à la référence pour une position du soleil ; hors ligne, aucune requête réseau ; altitudes absentes : tuile non dessinée et `Problems.expected` ; tests d'adresse et de découpe. |
-| P41.4.5 | `:app` : l'outil « Soleil et vue » (onglets), onglet Soleil (date, curseur, légende), calque d'ombre, fiche du point, entrée dans les menus (questions 1, 2, 3). | Rendus Robolectric conformes aux aperçus validés ; capture de l'émulateur à côté de l'aperçu ; ombre recalculée au lâcher du curseur ; `docs/specs/ui-index.md` à jour. |
-| P41.4.6 | Hors ligne : la ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » (question 7), après son aperçu. | Taille annoncée à 20 % près de la taille téléchargée ; l'outil marche hors ligne sur la zone enregistrée et dit « Altitudes manquantes » ailleurs. |
+| P41.4.2 | `:core` `fr.toolmap.core.relief` : `ReliefSampler`, bandes de distance, courbure et réfraction, `Horizon`, `TerrainSun` ; `:data` : cache de tuiles décodées partagé avec le masque d'altitude. | Sur relief synthétique : un mur de hauteur et distance connues donne l'angle attendu à 0,01° ; la chute à 10 km vaut 6,8 m (k = 0,13) ; un horizon incomplet le dit, rayon par rayon ; soleil direct d'un point au relief connu à 5 s près ; avec des altitudes retirées, `lastDirectSun` n'est jamais plus tôt qu'avec le relief complet et se dit incomplet quand il en manque dans les directions utiles (spécification § 11.1) ; aucune tuile lue deux fois (cache). |
+| P41.4.3 | Ombre et pentes au soleil (question 2 b) : `ShadowSweep` en Kotlin (référence), avec l'éclairement des pentes pour l'orange, noyau Rust `reliefShadow`, parité, mesure sur l'émulateur. | `EngineParityTest` au bit près sur grilles et soleils tirés au hasard, ombre et orange ; ≥ 99,5 % de pixels identiques au lancer de rayons de référence ; une pente plane face au soleil reçoit l'orange attendu (formule de la spécification § 6.2) ; temps par tuile mesuré sur l'émulateur (Kotlin et Rust), ombre et orange ensemble, et consigné ; le noyau qui refuse retombe sur Kotlin et le signale. |
+| P41.4.4 | `:data` : calque `relief-shadow` (ombre et orange) servi par `TileInterceptor` (soleil dans l'adresse), calcul par tuile d'altitude, découpe aux zooms 14 à 17, altitudes manquantes. | Tuile identique à la référence pour une position du soleil ; hors ligne, aucune requête réseau ; altitudes absentes : tuile non dessinée et `Problems.expected` ; tests d'adresse et de découpe. |
+| P41.4.5 | `:app` : l'outil « Soleil et vue » (onglets), onglet Soleil (date, curseur, légende « Ombre du relief » et « Soleil de face »), calque de l'ombre et de l'orange (2 b, aperçu 8), fiche du point avec la bande d'horizon (3 a, aperçu 9), ligne « Soleil et vue d'ici » du menu d'un point sous « Mesurer depuis ici » (1 b, aperçu 3) ; l'outil part du waypoint ou de la position sous le point central (spécification § 1). | Rendus Robolectric conformes aux aperçus validés le 2026-12-08 (3, 8, 9) ; capture de l'émulateur à côté de l'aperçu ; bande d'un jour d'été rendue et comparée à l'aperçu 9 (écart : nouvel aperçu) ; couleurs sur les couches de pentes réglées avec `p41-pente-zone` et passées par un aperçu (spécification § 6.2) ; ombre recalculée au lâcher du curseur ; `docs/specs/ui-index.md` à jour. |
+| P41.4.6 | Hors ligne : la ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone », si la question 7 (encore ouverte) la retient, après son aperçu. | Taille annoncée à 20 % près de la taille téléchargée ; l'outil marche hors ligne sur la zone enregistrée et dit « Altitudes manquantes » ailleurs. |
 | P41.5.1 | `:core` : `Viewshed` (résultat polaire, dégagement en mètres, réfraction lumière ou radio) et `LineOfSight`, le sol lu au mètre sur les 100 premiers mètres, l'œil sur `max(relief, altitude connue)` (question 8) ; noyau Rust `viewshedRays` et parité. | Sur un plan, l'horizon visible est à `√(2Rh / (1 − k))` à 1 % près ; un mur cache ce qu'il doit, dans toutes les directions ; A voit B si et seulement si B voit A à hauteurs égales ; bandes ≥ 98 % identiques au zoom 13 partout ; pour des points P tirés au hasard autour d'un sommet, d'un fond de vallée et d'une pente, le champ de vision en P et `LineOfSight(A, P)` donnent le même verdict, sauf à quelques mètres de la limite (comme `tools/relief/test_view.py`) ; depuis des sommets abaissés par le relief, avec leur altitude connue, même verdict qu'un relief plus fin sur au moins 5 points de pourcentage de plus qu'avec le relief seul (`tools/relief/near_field.py` : 90,8 % au lieu de 84,7 %) ; une altitude connue plus basse que le relief ne change rien ; l'altitude de la position n'est prise qu'une fois son incertitude retranchée ; parité au bit près. |
 | P41.5.2 | `:data` : calque `relief-view`, du résultat polaire aux tuiles sans trigonométrie. | Tuile conforme au résultat polaire ; parité ; cache par observateur et réglages. |
-| P41.5.3 | `:app` : onglets Vue et Ligne de vue (questions 4, 5, 8), profil d'altitude existant avec la ligne de vue. | Rendus conformes aux aperçus validés, capture de l'émulateur ; verdict et dégagement justes sur un cas de test ; le panneau dit l'altitude de départ et sa source (waypoint, position, relief). |
+| P41.5.3 | `:app` : onglets Vue et Ligne de vue : visible coloré (4 a), une personne visée au départ (5 a), altitude connue du point (8 a) ; profil d'altitude existant avec la ligne de vue (aperçus 11 et 14). | Rendus conformes aux aperçus validés, capture de l'émulateur ; verdict et dégagement justes sur un cas de test ; le panneau dit l'altitude de départ et sa source (waypoint, position, relief). |
 | P41.5.4 | Pour P41.12 : hauteur de mât, réfraction radio, union de plusieurs antennes (meilleur dégagement), résultats gardés par antenne. | Test : l'union vaut le maximum des dégagements ; coût mesuré pour 10 antennes à 20 km ; interface relue avec la session `p41-couches`. |
 
 Ordre conseillé : P41.4.1 et P41.4.2 (sans écran, débloquent P41.6), puis P41.4.3 et P41.5.1 (calculs et mesures sur
@@ -142,8 +145,11 @@ l'émulateur), puis P41.4.4, P41.5.2, P41.4.5, P41.5.3, P41.4.6 ; P41.5.4 avec P
    avec leur référence Kotlin, parité au bit près (pas de trigonométrie dans les noyaux, `f64`, même ordre) ; le
    noyau Rust ne devient le chemin par défaut que si la mesure sur l'émulateur montre un gain (proposé : au moins 1,3
    fois) ; sinon un ADR nuance l'ADR-119 pour ces calculs.
-5. **L'heure de la nuit des alertes est la fin du crépuscule civil** (`SunDay.civilDusk`), pas le soleil derrière les
-   crêtes (question 6, à confirmer avec la session `p41-sortie`).
+5. **L'heure limite de l'alerte de demi-tour est le dernier soleil derrière les crêtes au point d'arrivée**
+   (`TerrainSun.lastDirectSun`, question 6 c, choix de l'utilisateur du 2026-12-08) : horizon du point calculé dès
+   qu'il est connu et gardé avec la sortie ; quand des altitudes manquent dans les directions utiles, le plus tôt de
+   ce dernier soleil avec le relief connu et du coucher du soleil sans relief, donné comme une heure « au plus tard »
+   et dit dans l'alerte (spécification § 11.1). Les mots et la marge sont à la session `p41-sortie`.
 
 ## 8. Domaines réseau
 
@@ -156,13 +162,19 @@ l'ai placé dans `~/.m2` depuis `maven-central.storage-download.googleapis.com`,
 
 ## 9. Pour les autres sessions
 
-- **`p41-sortie` (P41.6)** : l'heure de la nuit est `SunDay.civilDusk` (recommandé), `sunset` ou
-  `TerrainSun.lastDirectSun` (spécification § 11.1, question 6). P41.4.1 suffit, sans altitudes.
+- **`p41-sortie` (P41.6)** : l'utilisateur a choisi le dernier soleil derrière les crêtes au point d'arrivée (6 c),
+  transmis par la session maître. Il faut P41.4.1 et P41.4.2 (`Horizon`, `TerrainSun.lastDirectSun`) et les altitudes
+  autour de ce point (environ 60 tuiles et 8 Mo). Leur spécification prévoit, sans altitudes, un repli sur le coucher
+  dit dans la feuille de départ (tâche P41.6.8) : la spécification § 11.1 le garde quand aucune altitude n'est là et
+  le précise pour un horizon incomplet (heure « au plus tard », le plus tôt du dernier soleil avec le relief connu et
+  du coucher), pour un point d'arrivée à l'ombre tout le jour (coucher) et pour les jours polaires.
 - **`p41-couches` (P41.12, mode antennes)** : `Viewshed.compute` avec hauteur de mât, cible à 1,5 m, réfraction radio,
   dégagement en mètres et union des antennes (spécification § 11.2, tâche P41.5.4). Le modèle radio reste à eux.
-- **`p41-pente-zone` (P41.1, pente et orientation)** : la carte des pentes lit les mêmes altitudes. `ReliefSampler`, le
-  cache de tuiles décodées et le principe du calque calculé peuvent être communs ; la variante B de l'ombre (pentes
-  face au soleil) recoupe leur carte d'orientation : à accorder pour ne pas avoir deux couleurs pour la même idée.
+- **`p41-pente-zone` (P41.1, pente et orientation)** : la carte des pentes lit les mêmes altitudes. `ReliefSampler`,
+  le cache de tuiles décodées et le calcul de la pente et de l'orientation par pixel peuvent être communs.
+  L'utilisateur a retenu l'orange des pentes au soleil (2 b) : posé sur leurs couches (IGN Pentes, niveaux de risque,
+  jaune, orange, rouge), il en change le sens des couleurs, et l'ombre aussi. À accorder avec eux avant P41.4.5,
+  aperçu à l'appui (spécification § 6.2 ; § 14.3 ci-dessous).
 
 ## 10. Idées pour plus tard (à classer par le Master dans `docs/idees-futur.md`)
 
@@ -331,6 +343,68 @@ que l'outil reprend :
   questions (« Sans question », question 8, légendes 11, 13 et 14) et ce rapport (§ 12) suivent l'application. La
   prose des documents garde l'espace des milliers.
 
+## 14. Les choix de l'utilisateur (page de choix du 2026-12-08, quatrième message de la session maître)
+
+Réponses écrites mot pour mot sous chaque question (`questions.md`). La spécification décrit maintenant la conception
+retenue (statut en tête, § 1, 2, 5, 6.2, 6.3, 7.1, 8, 9 et 11.1).
+
+| Question | Choix | Ce que cela devient | Aperçu retenu |
+|---|---|---|---|
+| 1. Où ouvrir l'outil | b | Ligne « Soleil et vue d'ici » du menu d'un point, sous « Mesurer depuis ici » | 03 |
+| 2. L'ombre sur la carte | b | Ombre bleu-gris et pentes au soleil en orange, légende « Soleil de face » | 08 |
+| 3. La fiche du soleil d'un point | a, à étayer | Bande d'horizon : le relief y apporte l'essentiel (§ 14.1), elle est gardée | 09 |
+| 4. Le champ de vision | a | Visible coloré en sarcelle | 11 |
+| 5. Ce que la vue cherche à voir | a | Une personne debout (1,7 m) au départ, le sol au choix | 11 |
+| 6. L'heure limite du demi-tour | c | Dernier soleil derrière les crêtes au point d'arrivée, repli écrit (§ 14.2) | aucun : écrans de `p41-sortie` |
+| 7. Les altitudes hors ligne | sans réponse | Reposée par la session maître ; spécification § 9 inchangée | — |
+| 8. L'altitude d'où part la vue | a | Altitude connue du point : waypoint, ou position moins son incertitude | 11 et 14 |
+
+L'aperçu 14 (ligne de vue, sans question) accompagne les aperçus retenus. Les images n'ont pas été refaites : la
+légende de l'aperçu 09 parle encore de « l'icône du menu d'un point » (variante 1 a) ; avec le choix 1 b, la fiche
+s'ouvre par la ligne « Soleil et vue d'ici ».
+
+### 14.1 Question 3 : ce que le relief apporte à la fiche du soleil d'un point (texte pour l'utilisateur)
+
+- Sans relief, la fiche ne donnerait que le lever et le coucher du soleil, comme la plupart des applications, pas
+  l'heure où il arrive vraiment au point.
+- Image 09, centre de Chamonix, 8 décembre : levé à 08:01, le soleil reste caché par les crêtes jusqu'à 12:09, et
+  repart derrière elles à 16:06, 42 min avant son coucher.
+- Au point : 3 h 57 de soleil sur 8 h 47 de jour ; pour une photo, l'heure dorée du matin est toute cachée, celle du
+  soir ne dure que 8 min (15:58 à 16:06).
+- La bande montre pourquoi : la crête qui cache le soleil et l'heure où il passe derrière.
+- Le dôme (b) dessine le même relief autrement, il ne l'enlève pas : le relief apporte l'essentiel, la bande (a) est
+  gardée.
+
+### 14.2 Question 6 c : l'alerte quand les altitudes autour du point d'arrivée manquent
+
+Une altitude manquante ne cache jamais le soleil : le dernier soleil calculé avec le relief connu ne peut être que
+trop tard, jamais trop tôt. L'alerte prend donc le plus tôt de ce dernier soleil et du coucher du soleil sans relief,
+le donne comme une heure « au plus tard » et dit que des altitudes manquent ; sans aucune altitude, c'est le coucher
+(16:48 au centre de Chamonix le 8 décembre). Un point d'arrivée à l'ombre tout le jour prend aussi le coucher, et le
+dit ; un jour ou une nuit polaires n'ont pas d'heure du soleil. L'horizon du point se calcule dès que le point est
+connu (en ligne, ses altitudes se lisent à ce moment-là : environ 60 tuiles et 8 Mo) et se garde avec la sortie : il
+sert ensuite tous les jours, sans altitudes ni réseau. Détail : spécification § 11.1. La question 7 dit si ces
+altitudes peuvent s'enregistrer avec une zone pour le hors-réseau ; ce lien est écrit sous la question 7, pour
+l'utilisateur.
+
+### 14.3 Points nouveaux pour la session maître
+
+1. **L'orange, l'ombre et la sarcelle sur les couches de pentes.** Le favori « Rando Hiver » a la couche IGN Pentes
+   (jaune, orange, rouge et violet de 30° à plus de 45°, capture `rando-hiver-z14-ign-pentes-100.jpg`), et
+   `p41-pente-zone` propose des niveaux de risque en jaune, orange et rouge. Posés dessus, l'orange des pentes au
+   soleil fait tirer un jaune de 30 à 35° vers l'orange de 35 à 40°, l'ombre rend un jaune olive, la sarcelle le rend
+   vert : les couleurs de la pente perdent leur sens. Piste proposée (spécification § 6.2) : ces couches restent
+   au-dessus de l'ombre, de l'orange et de la sarcelle, qui ne se voient que là où elles laissent la carte sans
+   couleur, et le panneau le dit. À accorder avec `p41-pente-zone` et à montrer en aperçu avant P41.4.5 ; à vous de
+   voir s'il faut en faire une question pour l'utilisateur.
+2. **D'où part l'outil**, conséquence de 1 b et 8 a : le menu d'un point s'ouvre sur le point central ; l'outil part
+   du waypoint qui est sous lui, ou de la position quand la carte la suit, sinon du point central (spécification
+   § 1). Rien de nouveau à l'écran : l'en-tête de l'aperçu 11 montre déjà le nom du waypoint et la source de
+   l'altitude.
+3. **La bande d'horizon en été**, conséquence de 3 a : l'aperçu 09 couvre 95° à 265° ; en juin, le soleil se lève
+   vers 55° et se couche vers 305°. La bande s'élargit à la course du jour (spécification § 5) ; son rendu d'été est
+   à comparer à l'aperçu avec P41.4.5.
+
 2026-12-08, après l'essai de la session maître : champ de vision et ligne de vue lus au mètre sur les 100 premiers
 mètres (le champ de vision manquait le haut arrondi du sommet), test `tools/relief/test_view.py` ajouté (orientation,
 tuiles, même verdict sur des points tirés au hasard), aperçus 11, 12 et 14 refaits (17 % visible au lieu de 19 % ; B,
@@ -353,5 +427,11 @@ ajoutée, recommandation en premier et limite en une phrase ; `test_view.py` (pa
 refait en français (« 2,83 km ») ; règle des nombres et boîtes de la carte dans la spécification (§ 1) ; textes cités
 alignés (spécification § 7.2, questions, rapport § 12) ; aperçus de l'état actuel comparés aux captures de
 l'application réelle (§ 13).
+
+2026-12-08, après les choix de l'utilisateur (quatrième message de la session maître) : réponses écrites mot pour
+mot sous chaque question ; spécification passée à la conception retenue (statut, § 1, 2, 5, 6.2, 6.3, 7.1, 8, 9 et
+11.1) ; question 3 étayée (§ 14.1), bande d'horizon gardée ; alerte de demi-tour quand des altitudes manquent
+(spécification § 11.1, § 14.2) ; tâches, décision proposée 5 et autres sessions mises à jour (§ 6, 7 et 9) ; points
+nouveaux pour la session maître (§ 14.3) ; question 7 toujours ouverte. Rien n'est codé.
 
 Conception prête, en attente des choix

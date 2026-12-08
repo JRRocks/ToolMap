@@ -1,9 +1,13 @@
 # Soleil, ombre du relief et ce qu'on voit d'ici (P41.4, P41.5)
 
-> **Statut : conception** (session cloud `p41-relief`, 2026-12-08), en attente des choix de l'utilisateur
-> (`docs/previews/p41-relief/questions.md`). Rien n'est codé dans l'application. Le prototype qui a servi aux mesures
-> est dans `tools/relief/` (Python, Rust et Java, hors du build). Propositions N3 et N6 de
-> `docs/plan-propositions-2026-12.md` § 3.3.
+> **Statut : conception retenue**, sauf la question 7 (session cloud `p41-relief`, 2026-12-08). Les choix de
+> l'utilisateur du 2026-12-08 (`docs/previews/p41-relief/questions.md`, réponses écrites sous chaque question) sont
+> la conception décrite ici : ligne « Soleil et vue d'ici » du menu d'un point (1 b), ombre et pentes au soleil en
+> orange (2 b), bande d'horizon (3 a), visible coloré (4 a), une personne visée (5 a), dernier soleil derrière les
+> crêtes pour l'alerte de demi-tour (6 c), altitude connue du point (8 a). La ligne « Altitudes (soleil, vue) »
+> d'« Enregistrer une zone » (question 7, § 9) attend sa réponse. Rien n'est codé dans l'application : le code attend
+> le feu vert de la session maître. Le prototype qui a servi aux mesures est dans `tools/relief/` (Python, Rust et
+> Java, hors du build). Propositions N3 et N6 de `docs/plan-propositions-2026-12.md` § 3.3.
 
 ## 1. Ce que l'utilisateur obtient
 
@@ -11,14 +15,20 @@ Un seul outil, **« Soleil et vue »**, ouvert sur un point de la carte, avec tr
 
 | Onglet | Ce qu'il montre | Réglages |
 |---|---|---|
-| **Soleil** | La carte s'assombrit là où le relief cache le soleil, à la date et à l'heure choisies (aperçus 7, 8). Toucher la carte ouvre la **fiche du point** : l'heure où le soleil arrive et repart derrière les crêtes, le lever et le coucher sans relief, le midi solaire, l'heure dorée, l'heure bleue, la nuit, et l'horizon du point avec la course du soleil (aperçus 9, 10). | Date (jour précédent, suivant, « Maintenant ») et heure (curseur sur la journée, marques du lever, du midi et du coucher). |
-| **Vue** | Depuis le point et une hauteur d'œil, tout ce qui est visible à la ronde (aperçus 11, 12). Depuis un waypoint ou sa position, l'œil part de leur altitude quand elle dépasse celle du relief (sommets, § 7.1, question 8). | Hauteur d'œil (1,7 m par défaut), ce qu'on cherche à voir (le sol, ou une personne de 1,7 m), rayon (2, 5, 10 ou 20 km). |
+| **Soleil** | À la date et à l'heure choisies, la carte s'assombrit là où le relief cache le soleil, et les pentes au soleil se teintent d'orange, d'autant plus fort qu'il les frappe de face (aperçu 8, question 2 b). Toucher la carte ouvre la **fiche du point** : l'heure où le soleil arrive et repart derrière les crêtes, le lever et le coucher sans relief, le midi solaire, l'heure dorée, l'heure bleue, la nuit, et la **bande d'horizon** : le relief et la course du soleil, en trait plein quand il éclaire le point, en pointillé quand une crête le cache (aperçu 9, question 3 a). | Date (jour précédent, suivant, « Maintenant ») et heure (curseur sur la journée, marques du lever, du midi et du coucher). |
+| **Vue** | Depuis le point et une hauteur d'œil, tout ce qui est visible à la ronde, coloré en sarcelle (aperçu 11, question 4 a). Depuis un waypoint ou sa position, l'œil part de leur altitude quand elle dépasse celle du relief (sommets, § 7.1, question 8 a). | Hauteur d'œil (1,7 m par défaut), ce qu'on cherche à voir (une personne de 1,7 m au départ, question 5 a, ou le sol), rayon (2, 5, 10 ou 20 km). |
 | **Ligne de vue** | Entre le point A et un point B visé avec la croix : se voient-ils ? Profil d'altitude avec la ligne de vue, l'obstacle et ce qui manque, en mètres (aperçu 14). | B (« Viser B ici »), « Échanger A et B ». |
 
-Ce qui ouvre l'outil (où il vit sans encombrer les menus) est la question 1 de `questions.md` : variante A
-recommandée, une icône « Soleil, vue » dans la rangée d'icônes du menu d'un point (aperçu 2), qui n'ajoute aucune
-ligne ; B une ligne du même menu (aperçu 3) ; C une cinquième tuile « Relief » dans le menu principal (aperçu 5) ;
-D comme A, mais caché tant qu'un réglage ne l'a pas activé.
+**Ce qui ouvre l'outil** (question 1 b) : une ligne « Soleil et vue d'ici », avec une flèche, dans le menu d'un point
+(le menu rapide du point central, G12 de `docs/specs/ui-index.md`), sous « Mesurer depuis ici » (aperçu 3). Elle ouvre
+l'outil sur ce point, dans l'onglet Soleil, la fiche du point ouverte (aperçu 9) ; les onglets Vue et Ligne de vue
+partent du même point. Ce point est le point central de la carte, sauf dans deux cas :
+
+- un waypoint sous le point central (là où un appui l'ouvrirait) : l'outil part du waypoint, avec son nom, sa position
+  et son altitude (aperçus 11 et 14) ;
+- la carte qui suit la position : l'outil part de la position, avec son altitude moins son incertitude (§ 7.1).
+
+Rien d'autre n'entre dans les menus : ni icône, ni tuile du menu principal, ni réglage.
 
 Limites, dites dans l'aide de l'outil : relief au pas d'environ 30 m (§ 4.2), **sans arbres ni bâtiments** (un point
 « au soleil » ou « visible » en forêt peut ne pas l'être), heures affichées dans le fuseau du téléphone.
@@ -44,7 +54,7 @@ laisser voir le relief.
 | `:core` `fr.toolmap.core.relief` | `ReliefSampler` (altitudes à plusieurs zooms), `Horizon`, `TerrainSun`, `ShadowSweep`, `Viewshed`, `LineOfSight`, et leurs versions `…Reference` en Kotlin (§ 4 à 7). | Une seule brique pour l'ombre, l'horizon, la vue, la ligne de vue et, plus tard, les antennes (P41.12). |
 | `:engine` (Rust) | Les boucles par cellule : le balayage de l'ombre et les rayons du champ de vision (§ 8). | ADR-119 : le calcul par pixel des tuiles dessinées par l'application va dans le moteur natif. |
 | `:data` | Lecture des tuiles Terrarium décodées (cache partagé), tuiles d'ombre et de vue servies par `TileInterceptor`, altitudes de la zone hors ligne (§ 6.3, § 9). | Même chemin que les cartes selon l'altitude (ADR-068). |
-| `:app` | L'outil « Soleil et vue » (panneau à onglets), la fiche du soleil, les calques de la carte, l'entrée dans les menus. | Écrans des aperçus. |
+| `:app` | L'outil « Soleil et vue » (panneau à onglets), la fiche du soleil, les calques de la carte, la ligne du menu d'un point. | Écrans des aperçus retenus (3, 8, 9, 11, 14). |
 
 Toutes les distances au sol sont en mètres sur la sphère de rayon moyen `R = 6 371 008,8 m`, les positions en pixels
 Web Mercator du zoom lu (comme `TerrariumTile` et `ElevationMask`).
@@ -180,7 +190,9 @@ les ondes radio (« 4/3 de la Terre », pour P41.12).
 **Horizon** (`Horizon.of(relief, lat, lon, eyeM = 1.7, maxDistanceM = 60 km, stepDeg = 0.5)`) : 720 rayons (un par
 demi-degré) ; sur chaque rayon, les distances des bandes du § 4.1 (721 échantillons jusqu'à 60 km) ; pour chacun,
 la pente apparente `(z − chute(d) − (sol + œil)) / d` ; l'horizon est l'angle de la plus forte. On garde aussi la
-distance et l'altitude du point qui fait l'horizon (au sud de Chamonix, une crête à 8,1 km et 4 002 m).
+distance et l'altitude du point qui fait l'horizon (au sud de Chamonix, une crête à 8,1 km et 4 002 m). Une
+altitude manquante ne relève jamais l'horizon (§ 9) : un rayon où il en manque une est marqué **incomplet**, et son
+horizon ne peut être que trop bas, jamais trop haut.
 
 Portée mesurée (§ 10) : 5 km ne suffisent pas (les heures changent), à partir de 15 km plus rien ne bouge à Chamonix ;
 60 km par défaut couvrent les grands massifs vus de loin. Un pas de 0,5° donne les mêmes heures qu'un pas de 0,25°.
@@ -189,11 +201,23 @@ Portée mesurée (§ 10) : 5 km ne suffisent pas (les heures changent), à parti
 supérieur** du soleil (centre + 0,266°) est au-dessus de l'horizon dans sa direction. On échantillonne la journée
 chaque minute, puis on affine chaque passage par dichotomie à 5 s. Le résultat est une **liste d'intervalles** : le
 soleil peut réapparaître dans une brèche. `TerrainSun.firstDirectSun` et `lastDirectSun` en donnent le premier et le
-dernier instant.
+dernier instant. `lastDirectSun` dit aussi si l'horizon était complet dans les directions où passe le soleil entre cet
+instant et son coucher : s'il ne l'est pas, le vrai dernier soleil peut être plus tôt, jamais plus tard (§ 11.1).
 
 Coût : ≈ 520 000 altitudes lues et comparées, 28 à 36 ms en Python vectorisé sur le conteneur, quelques millisecondes
-attendues en Kotlin ou en Rust ; la course du soleil (1 440 positions) est négligeable. La fiche (bande d'horizon ou dôme du ciel, question 3) reste juste quand on
+attendues en Kotlin ou en Rust ; la course du soleil (1 440 positions) est négligeable. La fiche reste juste quand on
 change de jour : l'horizon ne dépend pas de la date, seule la course du soleil est recalculée.
+
+**Bande d'horizon de la fiche** (question 3 a, aperçu 9) : l'horizon du point déroulé de l'est à l'ouest en passant
+par le sud, en gris, sous un ciel clair ; la course du soleil du jour par-dessus, en trait plein orange quand il
+éclaire le point, en pointillé quand une crête le cache, une marque toutes les deux heures (blanche cachée, orange au
+soleil) ; une ligne de hauteur tous les 10°, SE, S et SO sous la bande. Elle couvre au moins de 95° à 265° et
+s'élargit à la course du jour, du lever au coucher plus 10° de chaque côté (environ 45° à 315° le 21 juin à
+Chamonix) : la largeur à l'écran reste la même, les degrés s'y serrent en été. Le haut suit le relief (au moins 30°,
+le plus haut de l'horizon dans la bande plus 4°). L'aperçu 9 montre décembre ; le rendu d'un jour d'été est à comparer
+à l'aperçu avec la tâche P41.4.5, et un écart repasse par un aperçu. Ce que le relief y apporte : les vraies heures de
+soleil du point, et la crête qui le cache (au centre de Chamonix le 8 décembre, soleil direct de 12:09 à 16:06,
+3 h 57 sur 8 h 47 de jour ; `docs/previews/p41-relief/rapport.md` § 14).
 
 ## 6. L'ombre sur la carte
 
@@ -217,15 +241,32 @@ plus vite, et les bandes de distance n'y changent presque rien (99,94 à 100 %).
 
 ### 6.2 Affichage
 
-- Les tuiles d'ombre sont **un calque** posé au-dessus des cartes et sous les traces (pas une recette d'une carte),
-  servi par `TileInterceptor` comme les tuiles calculées de P20 et P26 : adresse
+- Les tuiles du soleil (ombre et pentes au soleil) sont **un calque** posé au-dessus des cartes et sous les traces
+  (pas une recette d'une carte), servi par `TileInterceptor` comme les tuiles calculées de P20 et P26 : adresse
   `https://tiles.toolmap.local/relief-shadow/{z}/{x}/{y}?sun=<azimut>,<hauteur>` (dixièmes de degré). Jamais
   enregistrées.
-- L'ombre se calcule par **tuile d'altitude** (zoom ≤ 13) et se garde en mémoire pour la position du soleil ; les
-  tuiles de la carte aux zooms 14 à 17 en sont découpées (interpolées), sans nouveau calcul.
-- Couleur : variante A (recommandée) un bleu-gris `#23395B` à 46 % d'opacité, adouci sur les 6 premiers mètres de
-  profondeur ; variante B, en plus, les pentes face au soleil teintées d'orange selon le cosinus de l'angle
-  d'incidence (aperçus 7 et 8, question 2).
+- L'ombre et l'éclairement des pentes se calculent par **tuile d'altitude** (zoom ≤ 13) et se gardent en mémoire pour
+  la position du soleil ; les tuiles de la carte aux zooms 14 à 17 en sont découpées (interpolées), sans nouveau
+  calcul.
+- Couleurs (question 2 b, aperçu 8) :
+  - l'**ombre** en bleu-gris `#23395B`, à 46 % d'opacité dès 6 m de profondeur, moins en deçà (46 % × profondeur /
+    6 m) ;
+  - les **pentes au soleil** en orange `#F5B041`, d'autant plus fort que le soleil les frappe de face : opacité
+    `0,34 × (cos i − 0,30) / 0,60`, bornée entre 0 et 0,34, puis multipliée par `1 − ombre` (l'orange s'efface où
+    l'ombre commence). `cos i` est le cosinus de l'angle entre la direction du soleil et la perpendiculaire au
+    terrain : pas d'orange quand le soleil rase la pente (à plus de 72° de la perpendiculaire), le plus fort quand il
+    arrive à moins de 26° d'elle. La perpendiculaire vient de la pente et de l'orientation de chaque pixel, lues par
+    différences centrées sur la grille des altitudes (en mètres), comme l'ombrage du fond de l'aperçu
+    (`tools/relief/make_previews.py`) ;
+  - légende du panneau : « Ombre du relief » et « Soleil de face ».
+- **À accorder avant le code de l'écran (P41.4.5), avec la session `p41-pente-zone`** : l'ombre et l'orange se posent
+  sur les cartes, donc aussi sur une couche dont les couleurs ont un sens : IGN Pentes du favori « Rando Hiver »
+  (jaune, orange, rouge et violet de 30° à plus de 45° ; capture
+  `docs/previews/p41-captures/rando-hiver-z14-ign-pentes-100.jpg` de la branche `conception/groupes-hierarchiques`),
+  ou les niveaux de risque proposés par `p41-pente-zone`. Ils en changent les couleurs : teinté d'orange, un jaune de
+  30 à 35° tire vers l'orange de 35 à 40°, un rouge de 40 à 45° aussi ; à l'ombre, un jaune devient olive et un
+  orange brun. Piste proposée, à montrer en aperçu : ces couches restent au-dessus de l'ombre et de l'orange, qui ne
+  se voient alors que là où elles laissent la carte sans couleur ; le panneau le dit.
 - Le curseur d'heure se déplace par pas de 5 minutes ; l'ombre se recalcule **au lâcher** du curseur (pendant le
   glissement, l'ombre précédente reste, comme l'anti-clignotement `BandSwap` de P20). Le soleil bouge de 1,25° en
   azimut par pas de 5 minutes : deux positions voisines ne partagent pas leurs tuiles.
@@ -237,7 +278,9 @@ Rust, conteneur Xeon 2,1 GHz, un cœur, tuile de 256 × 256 au zoom 13, contexte
 plus cher) : **2,6 à 8,1 ms par tuile** ; même code sur la JVM (HotSpot) : 2,1 à 8,3 ms. Un écran de téléphone montre
 de 12 à 20 tuiles : 50 à 160 ms sur ce processeur, sans doute 1,5 à 3 fois plus sur un téléphone moyen, d'où le calcul
 au lâcher du curseur. Avec les bandes de distance, la partie lointaine se lit à des zooms plus grossiers, donc sur
-moins de cellules (gain estimé, pas encore mesuré). **À mesurer sur l'émulateur** avant de fixer le pas du curseur (tâche P41.4.3).
+moins de cellules (gain estimé, pas encore mesuré). L'orange ajoute par pixel deux différences, une racine et un
+produit avec la direction du soleil : peu de chose à côté du balayage (non mesuré à part). **À mesurer sur
+l'émulateur**, ombre et orange ensemble, avant de fixer le pas du curseur (tâche P41.4.3).
 
 ## 7. Ce qu'on voit d'ici
 
@@ -254,7 +297,7 @@ moins de cellules (gain estimé, pas encore mesuré). **À mesurer sur l'émulat
   (le Brévent : 2 466 m au point du sommet, 2 474 m au plus haut du relief, 2 525 m en vrai) ; l'œil posé sur ce dôme,
   1,7 m au-dessus, ne voit plus les pentes ni la vallée en contrebas, qu'on voit du vrai sommet. Avec l'altitude
   connue, il retrouve la vue : depuis le Brévent, 52,9 % du disque de 5 km au lieu de 15,4 %, et Chamonix vu (§ 10,
-  question 8). Une altitude connue plus basse que le relief (une saisie fausse, un GPS imprécis) n'est pas prise :
+  question 8 a). Une altitude connue plus basse que le relief (une saisie fausse, un GPS imprécis) n'est pas prise :
   l'œil ne s'enterre jamais. Le panneau dit d'où vient l'altitude (« altitude du waypoint », « de la position »,
   « du relief ») et donne aussi celle du relief.
 - Rayons depuis l'observateur, en nombre assez grand pour ne laisser aucun trou d'un pixel au bord de chaque bande
@@ -275,13 +318,14 @@ moins de cellules (gain estimé, pas encore mesuré). **À mesurer sur l'émulat
 - Le résultat polaire (`PolarViewshed` : rayons × distances, dégagements) se découpe en tuiles de calque, comme
   l'ombre (`/relief-view/{z}/{x}/{y}?from=…`). Le rayon d'un pixel se trouve **sans trigonométrie** (rayons vers les
   cellules du bord d'un carré : une division et un arrondi), ce qui garde la parité au bit près (§ 8).
-- Réglages : hauteur d'œil 1,7 m ; ce qu'on cherche à voir, « une personne » (1,7 m, recommandé) ou « le sol »
-  (question 5) ; rayon 2, 5, 10 ou 20 km, 5 km au départ. Mesuré : 4,4 ms (2,5 km), 21,5 ms (5 km), 82 ms (10 km) en Rust au zoom 13 seul ;
-  le premier hectomètre au mètre ajoute 100 échantillons par rayon, 2 à 20 ms (§ 10) ; avec les bandes, 486
-  échantillons par rayon au lieu de 844 à 10 km.
-- Affichage : variante A (recommandée, le mot de la proposition N6 est « colorer tout ce qui est visible ») le visible
-  en sarcelle `#14918C` à 40 % ; variante B le caché assombri (question 4). Le cercle du rayon en tirets, l'observateur
-  marqué d'un œil, la part visible en pour cent dans le panneau.
+- Réglages : hauteur d'œil 1,7 m ; ce qu'on cherche à voir, « une personne » (1,7 m) au départ (question 5 a), ou
+  « le sol » ; rayon 2, 5, 10 ou 20 km, 5 km au départ. Mesuré : 4,4 ms (2,5 km), 21,5 ms (5 km), 82 ms (10 km) en
+  Rust au zoom 13 seul ; le premier hectomètre au mètre ajoute 100 échantillons par rayon, 2 à 20 ms (§ 10) ; avec
+  les bandes, 486 échantillons par rayon au lieu de 844 à 10 km.
+- Affichage (question 4 a, aperçu 11 ; la proposition N6 dit « colorer tout ce qui est visible ») : le visible en
+  sarcelle `#14918C` à 40 %, le caché laissé tel quel ; le cercle du rayon en tirets, l'observateur marqué d'un œil ;
+  dans le panneau, la légende « Visible depuis ce point » et la part visible en pour cent. La question de l'orange
+  sur les couches de pentes (§ 6.2) se pose aussi pour la sarcelle : à régler de la même façon.
 
 ### 7.2 Ligne de vue
 
@@ -302,12 +346,13 @@ Sous le profil, l'altitude de A et sa source (« 2525 m, altitude du waypoint »
 ## 8. Moteur natif et référence Kotlin (ADR-119)
 
 - **Dans le moteur** (`:engine`, Rust), deux noyaux : `reliefShadow` (remplissage de la grille tournée, balayage,
-  retour aux pixels) et `viewshedRays` (rayons, dégagements). Le découpage en tuiles du résultat polaire du champ de
-  vision aussi, s'il est mesuré lent.
+  retour aux pixels, et l'éclairement des pentes pour l'orange, § 6.2) et `viewshedRays` (rayons, dégagements). Le
+  découpage en tuiles du résultat polaire du champ de vision aussi, s'il est mesuré lent.
 - **Hors du moteur** (Kotlin seul) : le soleil, l'horizon d'un point (720 rayons, quelques millisecondes), la ligne de
   vue (quelques milliers d'échantillons), le choix des bandes.
 - **Parité au bit près** (`EngineParityTest`) : aucune fonction trigonométrique dans les noyaux ; Kotlin calcule une
-  fois `sin`, `cos` et `tan` de la direction du soleil, la constante de courbure `(1 − k) / (2R) × pas²`, et les passe.
+  fois `sin`, `cos` et `tan` de la direction du soleil (et, pour l'orange, les trois composantes de cette direction),
+  la constante de courbure `(1 − k) / (2R) × pas²`, et les passe.
   Restent `+ − × /`, `floor`, comparaisons et `sqrt` (exacts au bit près en IEEE 754 des deux côtés), en `f64`, sans
   contraction en `fma`, dans le même ordre ; sorties en `f32`. `NaN` (altitude inconnue) traité explicitement : il ne
   fait jamais d'ombre et n'arrête jamais un rayon.
@@ -329,7 +374,10 @@ Sous le profil, l'altitude de A et sa source (« 2525 m, altitude du waypoint »
 - Le panneau « Enregistrer une zone » a déjà une ligne « Altitudes (pour …) » quand une carte selon l'altitude en a
   besoin (P20). Proposé : la même ligne, cochée quand l'outil « Soleil et vue » a servi, avec le libellé « Altitudes
   (soleil, vue) » et la taille ci-dessus. C'est un changement visible : à faire passer par un aperçu avec la tâche
-  P41.4.6 (question 7).
+  P41.4.6 (question 7, restée sans réponse le 2026-12-08 et reposée à l'utilisateur). Avec la réponse c de la
+  question 6, cette ligne sert aussi à l'alerte de demi-tour hors réseau (§ 11.1).
+- **Pour un point seul** (l'horizon de la fiche, le point d'arrivée de l'alerte de demi-tour) : zoom 13 jusqu'à 3 km,
+  puis les mêmes bandes jusqu'à 60 km, soit environ 60 tuiles et **8 Mo**.
 - **Altitudes manquantes** : rien n'est inventé. L'horizon s'arrête à la dernière bande lue et la fiche le dit (« relief
   pris en compte jusqu'à 12 km : altitudes manquantes au-delà ») ; une tuile d'ombre ou de vue dont les altitudes
   proches manquent n'est pas dessinée (la carte reste nette à cet endroit) et le panneau affiche « Altitudes
@@ -448,21 +496,44 @@ par un relief à 3,3 km (1 824 m) qui dépasse la ligne de 67 m (72 m avec le re
 
 ## 11. Pour les autres sessions
 
-### 11.1 L'heure de la nuit pour P41.6 (session `p41-sortie`)
+### 11.1 L'heure limite de l'alerte de demi-tour (P41.6, session `p41-sortie`)
 
-Le relief avance **l'ombre**, pas **la nuit** : quand le soleil passe derrière une crête, le ciel reste clair ; la
-lumière baisse avec la hauteur du soleil sous l'horizon astronomique. Donc :
+**Choix de l'utilisateur (question 6 c, 2026-12-08)** : l'heure limite est le **dernier soleil derrière les crêtes au
+point d'arrivée** de la sortie, `TerrainSun.lastDirectSun(Horizon.of(relief, lat, lon), …)` le jour de l'arrivée
+prévue : 16:06 au centre de Chamonix le 8 décembre, 42 min avant le coucher du soleil sans relief (16:48) et 1 h 16
+avant la fin du crépuscule civil (17:22). C'est « rentrer au soleil » (froid, neige qui regèle), plus tôt que
+« rentrer de jour » : quand le soleil passe derrière une crête, le ciel reste clair. Choix transmis à `p41-sortie`
+par la session maître le jour même.
 
-- **Heure de la nuit recommandée : `SunDay.of(jour, lat, lon).civilDusk`**, la fin du crépuscule civil (soleil à −6°) :
-  au-delà, la lampe frontale devient nécessaire. Elle ne dépend pas du relief, se calcule partout et hors ligne, sans
-  altitudes.
-- `SunDay.sunset` (−0,833°) si l'on veut « rentrer avant le coucher du soleil » (plus prudent de 30 à 45 min).
-- `TerrainSun.lastDirectSun(horizon, …)` sert à autre chose : « rentrer **au soleil** » (froid, neige qui regèle,
-  photo). Il demande les altitudes et l'horizon d'**un** point (la destination ou le retour), pas de toute la trace.
-- Ce que le plan appelle « coucher astronomique » se lit ici comme le coucher sans relief (`sunset`) ; si c'est le
-  crépuscule astronomique (−18°) qui est visé, c'est `astronomicalDusk`, trop tardif pour « rentrer de jour ».
+- **Le point d'arrivée** est celui de `p41-sortie` : le départ pour un aller et retour ou une boucle, la cible pour un
+  aller seulement (sa spécification, `docs/specs/sortie.md` sur sa branche). L'œil est à 1,7 m au-dessus de
+  `max(relief, altitude connue)`, comme pour la vue (§ 7.1).
+- **L'horizon de ce point** se calcule dès que le point est connu (720 rayons, quelques millisecondes, § 5) et se
+  garde avec la sortie (720 angles et l'état de chaque rayon, moins de 3 Ko). Il ne dépend pas de la date : il sert
+  tous les jours, sans altitudes ni réseau ; seule la course du soleil se recalcule.
+- **Il faut les altitudes autour du point**, jusqu'à 60 km (environ 60 tuiles et 8 Mo, § 9). En ligne, elles se
+  lisent à ce moment-là. Hors réseau, elles ne sont là que si elles ont été enregistrées : avec la zone (question 7,
+  encore ouverte) ou pour les cartes selon l'altitude.
 
-Question 6 de `questions.md` (à transmettre aussi à `p41-sortie`).
+**Quand des altitudes manquent.** Une altitude manquante ne relève jamais l'horizon (§ 5) : le dernier soleil calculé
+avec le relief connu ne peut être que trop tard, jamais trop tôt. L'alerte fait donc ceci :
+
+| Cas | Heure limite | Ce que l'alerte dit |
+|---|---|---|
+| Horizon complet dans les directions où passe le soleil, de son dernier instant à son coucher | Le dernier soleil derrière les crêtes (16:06) | L'heure et sa source, le dernier soleil derrière les crêtes |
+| Horizon incomplet dans ces directions | Le plus tôt du dernier soleil calculé avec le relief connu et du coucher du soleil sans relief | Une heure « au plus tard » : des altitudes manquent autour du point d'arrivée, le soleil peut y partir plus tôt |
+| Aucune altitude autour du point (cas extrême du précédent) | Le coucher du soleil sans relief (16:48) | Que le relief n'est pas pris en compte, faute d'altitudes |
+| Horizon complet, mais aucun soleil direct au point ce jour-là (fond de vallée à l'ombre tout le jour) | Le coucher du soleil sans relief | Que le point d'arrivée reste à l'ombre ce jour-là |
+| Jour ou nuit polaires (`SunDay.polar`) | Aucune heure tirée du soleil | Qu'il n'y a pas d'heure du soleil ce jour-là ; `p41-sortie` décide s'il reste une autre limite |
+
+- Les altitudes manquantes se signalent par `Problems.expected("relief.dem.missing", …)` (journal et logcat, jamais
+  de ticket, ADR-116), sans autre texte que ce que dit l'alerte.
+- Les mots exacts et leur place (feuille de départ, pastille, alerte) sont à `p41-sortie`, qui les fait passer par ses
+  aperçus, avec sa marge avant l'heure limite (sa question 2). Sa spécification prévoit déjà, sans altitudes, un
+  repli sur le coucher dit dans la feuille de départ (sa tâche P41.6.8) : la règle ci-dessus le garde quand aucune
+  altitude n'est là, et donne une heure plus tôt, donc plus sûre, quand une partie du relief est connue.
+- Les deux autres heures restent calculées sans altitudes (`SunDay.sunset`, `SunDay.civilDusk`) : la fiche du soleil
+  les montre (aperçu 9, « Lever · coucher sans relief » et « Nuit (crépuscule civil) »).
 
 ### 11.2 Le champ de vision pour le mode « antennes » de P41.12 (session `p41-couches`)
 
