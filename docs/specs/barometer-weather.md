@@ -10,7 +10,8 @@
 >
 > Mise à jour du 2026-12-08, après l'essai de la session maître : aperçus refaits à 411 × 914 dp sur les captures de
 > l'application (0.4.293, `docs/previews/p41-captures/`), unités, formats, thème sombre, notification d'Android 16,
-> bandeau, Q3 C (§ 2, § 6.2, § 9).
+> bandeau, Q3 C (§ 2, § 6.2, § 9). Puis après son contre-essai : marge de la boîte B (§ 9.1), exemple d'unités (§ 2),
+> notification dessinée comme Android 16 (§ 9.4).
 >
 > Chiffres : simulation `tools/baro-sim/sim.py` (100 tirages par cas ; tableaux complets dans
 > `tools/baro-sim/results.md`). Énergie et sources : `docs/previews/p41-barometre/rapport.md` § 3 et § 5.
@@ -48,8 +49,9 @@
   niveau de la mer, sans historique ni tendance.
 - **Unités et formats** : Réglages ▸ Unités, « Unité de pression » : hPa (défaut), mmHg ou inHg, en boutons segmentés
   (`PressureUnit`, capture `reglages-unites.jpg`) ; `PressureFormat.format` écrit toujours deux décimales, sans
-  séparateur de milliers (« 1013,25 hPa », « 572,58 mmHg », « 28,15 inHg ») ; les altitudes n'en ont pas non plus
-  (« 2247 m ») ; heures en HH:mm (« Sortie du 8 déc. 2026 à 16:13 »).
+  séparateur de milliers : « 1013,25 hPa », soit « 760,00 mmHg » ou « 29,92 inHg » ; au bivouac de l'histoire,
+  « 763,38 hPa », « 572,58 mmHg » ou « 22,54 inHg ». Les altitudes n'en ont pas non plus (« 2247 m ») ; heures en
+  HH:mm (« Sortie du 8 déc. 2026 à 16:13 »).
 - **Alertes** : `AndroidAlertNotifier` publie sur le canal `alerts` (« Alertes de proximité et de suivi »), muet : le son
   (`RingtoneManager`, son de notification par défaut) et la vibration sont joués par ToolMap selon Réglages ▸ Alertes ;
   petite icône `android.R.drawable.ic_dialog_map`, catégorie « alarme ». ToolMap à l'écran, les alertes de suivi ont
@@ -341,17 +343,20 @@ alerte à 04:25 (−3,2 hPa en 3 h, 1014 hPa) ; à 06:30, la position allumée d
   `InfoBoxBackground`), même ombre (2 dp), même rayon (12 dp), 32 dp de haut ; icône nuage de 16 dp à 10 dp du bord de
   la boîte (22 dp du bord de l'écran), texte à 32 dp du bord de la boîte (44 dp de l'écran) ; « 1010 hPa » puis
   « −4,4 en 3 h », tous deux dans le style des valeurs (13 sp, medium), la tendance en rouge pendant une alerte, en gris
-  sinon, absente avant 3 h de mesures. Elle se place 8,4 dp sous la boîte du dessus : sous la boîte GPS, fermée ou
-  ouverte ; position éteinte, la boîte GPS disparaît et elle monte à sa place. Elle suit « Informations à l'écran »
-  (Menu) comme les autres boîtes. Un appui ouvre l'écran « Baromètre ». Boîte GPS ouverte, deux pressions se suivent
-  (763,38 hPa mesurée, 1010 hPa ramenée au niveau de la mer) : c'est la principale raison de préférer A.
+  sinon, absente avant 3 h de mesures. Elle se place 6 dp sous la boîte du dessus, comme les autres boîtes
+  (`Arrangement.spacedBy(6.dp)` de `MapInfoBoxes`) : sous la boîte GPS, fermée ou ouverte ; position éteinte, la
+  boîte GPS disparaît et elle monte à sa place. Elle suit « Informations à l'écran » (Menu) comme les autres boîtes.
+  Un appui ouvre l'écran « Baromètre ». Boîte GPS ouverte, deux pressions se suivent (763,38 hPa mesurée, 1010 hPa
+  ramenée au niveau de la mer) : c'est la principale raison de préférer A.
 - **C : pas de ligne dans le panneau, le baromètre dans le Menu (aperçu 05).** Le Menu finit par quatre tuiles
   (Masquer, Verrouiller, Imprimer, Mesurer) : la rangée est pleine. Deux façons : **C1**, une tuile « Baromètre » sur
   une 2e rangée (le panneau du Menu monte de 84 dp) ; **C2**, une ligne « Baromètre » en tête de « Plus » (avant
   Nouveautés, Signaler une erreur, Mises à jour, Diagnostic des tuiles), avec la pression et la tendance en second
   (« 1010 hPa · baisse rapide : −4,4 hPa en 3 h », en rouge pendant une alerte) ; le texte de la ligne « Plus »
-  deviendrait « Baromètre, nouveautés, signaler une erreur ». Dans les deux cas, deux appuis au lieu d'un pour voir la
-  pression, et rien ne la montre sans y penser.
+  deviendrait « Baromètre, nouveautés, signaler une erreur ». « Plus » se replie à chaque ouverture du Menu
+  (`moreOpen`, faux au départ) : C1 ouvre l'écran en deux appuis ; C2 montre la pression en deux (Menu, Plus) et
+  l'écran en trois. Entre les deux, C2 si C est choisi : le Menu garde sa taille et sa rangée de tuiles, et la ligne
+  donne la pression et la tendance sans ouvrir l'écran. Dans les deux cas, rien ne montre la pression sans y penser.
 
 ### 9.2 Écran « Baromètre » (Q4, Q8 ; aperçus 06 à 09)
 
@@ -408,14 +413,17 @@ Celles de `Theme.kt` ; le thème sombre suit le réglage de l'application (aper�
 ### 9.4 L'alerte : notification et bandeau (Q6 ; aperçus 10 et 11)
 
 - **Notification** : titre « Pression en baisse rapide » ; texte « −3,2 hPa en 3 h (1014 hPa). Le temps peut se
-  dégrader : c'est une tendance, pas une prévision. » ; bouton « Voir la courbe » ; un appui ouvre l'écran
+  dégrader : c'est une tendance, pas une prévision. » ; action « Voir la courbe » ; un appui ouvre l'écran
   « Baromètre ». Une par épisode de baisse (§ 6.3), qui remplace la précédente (même numéro).
-- **Ce que montre Android 16** (aperçu 10) : sur la notification, l'**icône de l'application** (le logo de ToolMap),
-  quelle que soit la petite icône, qui ne paraît que dans la barre d'état ; proposé : `ic_stat_toolmap` (celle de la
-  notification d'arrière-plan) plutôt que `android.R.drawable.ic_dialog_map`. La nuit, sans enregistrement ni partage,
-  aucun service ne tourne : l'alerte est seule sur l'écran verrouillé. Pendant un enregistrement, Android la range avec
-  « ToolMap est actif en arrière-plan » (« ToolMap · 2 notifications »). Rien de privé : elle peut se lire écran
-  verrouillé.
+- **Ce que montre Android 16** (aperçu 10, **dessin approché** : ni l'écran verrouillé ni le volet n'ont de capture,
+  la disposition exacte reste à vérifier sur un téléphone) : sur la notification, l'**icône de l'application** (le
+  logo de ToolMap), quelle que soit la petite icône, qui ne paraît que dans la barre d'état ; proposé :
+  `ic_stat_toolmap` (celle de la notification d'arrière-plan) plutôt que `android.R.drawable.ic_dialog_map`. En tête,
+  « ToolMap • maintenant » ; les actions sont des mots à la couleur de ToolMap, sans fond (« Voir la courbe », comme
+  « Arrêter l'enregistrement » aujourd'hui). La nuit, sans enregistrement ni partage, aucun service ne tourne : l'alerte
+  est seule sur l'écran verrouillé. Pendant un enregistrement, Android la range avec « ToolMap est actif en
+  arrière-plan », sous « ToolMap • maintenant » et le nombre de notifications du groupe (« 2 ⌄ »). Rien de privé :
+  elle peut se lire écran verrouillé.
 - **Canal** : un canal à elle, « Chute de pression » (`pressure`), importance haute et muet comme `alerts`, qu'on peut
   régler à part dans Android (le nom « Alertes de proximité et de suivi » ne lui irait pas). Sans la catégorie
   « alarme » des alertes d'aujourd'hui : « Ne pas déranger » laisse passer les alarmes par défaut, et ce n'en est pas

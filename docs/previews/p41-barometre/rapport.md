@@ -11,7 +11,7 @@
 > Livré : spec `docs/specs/barometer-weather.md` ; dans ce dossier, `index.html` et ses images `img/` (aperçus 01 à 14,
 > fonds de carte dans `img/fonds/`), `questions.md` (Q1 à Q8) et ce rapport ; simulation `tools/baro-sim/` ; rendu des
 > images `tools/previews/render-p41-barometre.mjs` et des fonds `tools/previews/p41-barometre-fonds.py`. Les retours
-> de l'essai de la session maître et ce qui a changé : § 11.
+> de l'essai et du contre-essai de la session maître, et ce qui a changé : § 11.
 
 ## 1. En bref
 
@@ -58,13 +58,15 @@
    français, 1080 × 2400 px soit 411 × 914 dp). Pas d'émulateur dans le conteneur cloud (pas de KVM).
 5. **Dessiné les aperçus** : `index.html`, quatorze bandes, un téléphone de 411 × 914 dp par écran (1 px CSS = 1 dp),
    posé sur les captures, et leurs PNG (échelle 2, Playwright, `tools/previews/render-p41-barometre.mjs`). Les fonds de
-   carte (`img/fonds/`, `tools/previews/p41-barometre-fonds.py`) sont `carte.jpg` sans la boîte GPS ni le repère, pour
-   les redessiner selon le cas. 01 le panneau et sa ligne « Pression » (actuel, Q3 A, sombre) ; 02 la carte et la boîte
-   GPS aujourd'hui (fermée, ouverte, position éteinte) ; 03 et 04 la boîte de Q3 B (clair, sombre) ; 05 le Menu et
-   « Plus » (Q3 C1, C2) ; 06 l'écran « Baromètre » (Q4 A : clair, sombre, mmHg) ; 07 et 08 ses variantes B et C ; 09
-   « 3 jours » ou 24 h (Q8) ; 10 la notification d'Android 16 (écran verrouillé, regroupée) ; 11 le bandeau ; 12
-   Réglages ▸ Alertes (actuel, Q7 A, Q7 B) ; 13 le téléphone sans baromètre ; 14 le rythme des mesures et son coût.
-   Chaque bande dit ce qui vient d'une capture et ce qui est dessiné ; les valeurs suivent l'histoire (questions.md).
+   carte (`img/fonds/`, `tools/previews/p41-barometre-fonds.py`) sont `carte.jpg` sans la boîte GPS (position éteinte,
+   sans le repère non plus, le nom de la ville recomposé dessous), et en sombre avec les boîtes, les + −, la barre du
+   bas et le repère de `carte-sombre.jpg`. 01 le panneau et sa ligne « Pression » (actuel, Q3 A, sombre) ; 02 la carte
+   et la boîte GPS aujourd'hui (fermée, ouverte, position éteinte) ; 03 et 04 la boîte de Q3 B (clair, sombre) ; 05 le
+   Menu et « Plus » (Q3 C1, C2) ; 06 l'écran « Baromètre » (Q4 A : clair, sombre, mmHg) ; 07 et 08 ses variantes B et
+   C ; 09 « 3 jours » ou 24 h (Q8) ; 10 la notification d'Android 16, dessin approché (écran verrouillé, regroupée) ; 11
+   le bandeau ; 12 Réglages ▸ Alertes (actuel, Q7 A, Q7 B) ; 13 le téléphone sans baromètre ; 14 le rythme des mesures
+   et son coût. Chaque bande dit ce qui vient d'une capture et ce qui est dessiné ; les valeurs suivent l'histoire
+   (questions.md).
 6. **Posé huit questions** (`questions.md`) et écrit ce rapport.
 7. **Commits** : `7df045b` (spec et simulation), `ee3dffa` (aperçus), `7cae765` (questions), `e4b495c` (rapport) ;
    après l'essai de la session maître : `7539ebe` (fusion), `8fb6f15` (aperçus refaits), `ba798bc` (fusion), puis
@@ -310,5 +312,22 @@ Relevé en relisant le code pour ces points, hors de P41.3 : les alertes d'aujou
 catégorie « alarme », que « Ne pas déranger » laisse passer par défaut, et un son joué par ToolMap sur un canal muet,
 qu'Android ne coupe donc peut-être pas de lui-même. La spec propose, pour la seule alerte de pression, de lire le mode
 du téléphone avant de jouer le son ; faire de même pour les autres alertes est à décider à part.
+
+### Contre-essai de la session maître (sur e936557)
+
+Quatorze des quinze points étaient corrigés ; le contre-essai a relevé trois retouches et quelques détails, tous repris
+ci-dessous. « 1:42,071 » reste : c'est le texte de l'échelle de l'application (`ScaleBar.ratioText`).
+
+| # | Relevé | Ce qui a été fait |
+|---|---|---|
+| 1 | Image 04 (thème sombre) : + − et barre du bas aux couleurs du thème clair ; `fonds/carte-sombre.jpg` faux | fonds sombres refaits d'après la capture `carte-sombre.jpg` : boîtes des coordonnées et de l'échelle, + − (fond #11222A, signe #7FD6D1), barre du bas (#133442) et repère sombre (anneau #5CC9C2) pris d'elle, posés sur la carte claire, identique pixel pour pixel ; sa trace et sa pastille d'enregistrement laissées de côté (pas d'enregistrement dans l'histoire) |
+| 2 | Image 10, à droite : « mardi 8 décembre », 14:10, contredit l'histoire | le volet est daté du samedi 21 novembre, hors des 72 h montrées, toujours 14:10, pendant un enregistrement commencé à 09:02 |
+| 3 | Images 02 (3e), 03 (3e), 04 (2e), 11 (à droite) : une tache grise floue sur « Cham » à la place du repère | retouche refaite (`tools/previews/p41-barometre-fonds.py`) : seul l'anneau du repère est repeint ; la carte sous lui est refaite avec des morceaux de la carte voisine (remplissage par motifs, texte exclu), puis « Chamonix- » est recomposé en Noto Sans, la police des tuiles OSM, avec taille, position, flou, halo et couleur ajustés sur la capture (la ligne « Mont-Blanc » entière, puis les lettres visibles de « Chamonix- ») ; une vraie capture « position éteinte », claire et sombre, resterait la meilleure source |
+| 4 | Image 10 : le volet ne ressemble pas à celui d'Android 16 | redessiné comme le volet de l'émulateur : cartes claires, en tête « ToolMap • maintenant » et la pastille « 2 ⌄ », actions en mots couleur pétrole, sans fond (« Voir la courbe », « Arrêter l'enregistrement ») ; la légende et la spec § 9.4 disent que c'est un dessin approché, à vérifier sur un téléphone ; l'écran verrouillé suit les mêmes règles |
+| 5 | Une seule convention d'heure : 24 h, d'un téléphone en français | barres d'état « 06:30 » (06, 07, 09) et « 16:16 » (12, 13, au lieu du « 4:16 » de la capture), écran verrouillé « 04:25 » ; au bivouac, ni wifi ni charge : l'icône de ToolMap (l'alerte de 04:25 est encore là), la position, peu de réseau, batterie à 64 % ; coins des téléphones réduits à 16 dp, qui rognaient le premier chiffre de l'heure |
+| 6 | Les boîtes disent 2300 m, la capture de la carte « ↑ 984 m » | introduction de la page et légende de chaque image posée sur la carte : « fond : capture au centre de Chamonix (984 m) ; les boîtes portent les valeurs de l'histoire (2300 m) » |
+| 7 | Textes : marge de 8,4 dp, « (3 hPa) » manquant, « 28,15 inHg », Q3 C sans recommandation | spec § 9.1 B : 6 dp (`Arrangement.spacedBy(6.dp)` de `MapInfoBoxes`) ; légende de l'image 12 : « 2,3 mmHg en 3 h (3 hPa) » ; spec § 2 : « 1013,25 hPa », soit « 760,00 mmHg » ou « 29,92 inHg », et au bivouac 763,38 hPa = 572,58 mmHg = 22,54 inHg ; Q3 C, spec § 9.1 et image 05 : **C2** si C est choisi (le Menu garde sa taille, la ligne donne la pression sans ouvrir l'écran), et le compte des appuis corrigé : « Plus » se replie à chaque ouverture du Menu, C1 ouvre l'écran en deux appuis, C2 montre la pression en deux et l'écran en trois |
+
+Toutes les images (01 à 13) ont été refaites ; la 14 ne change pas. Toujours aucun code de l'application.
 
 Conception prête, en attente des choix

@@ -62,9 +62,12 @@ Image : **12** (le curseur « Baisse qui déclenche l'alerte », 2e téléphone)
   pressions qui se suivent quand la boîte GPS est ouverte. Images **03** (boîte GPS fermée, ouverte, position éteinte)
   et **04** (thème sombre) ; l'état actuel : **02**.
 - **C** : rien dans le panneau ; le baromètre dans le Menu, où la rangée de quatre tuiles (Masquer, Verrouiller,
-  Imprimer, Mesurer) est pleine : **C1** une tuile « Baromètre » sur une 2e rangée, ou **C2** une ligne « Baromètre »
-  en tête de « Plus », avec la pression et la tendance. Deux appuis au lieu d'un, et rien ne montre la pression sans y
-  penser. Image **05** (le Menu et « Plus », actuels et proposés).
+  Imprimer, Mesurer) est pleine : **C1** une tuile « Baromètre » sur une 2e rangée (le Menu monte de 84 dp ; l'écran
+  en deux appuis), ou **C2** une ligne « Baromètre » en tête de « Plus », avec la pression et la tendance (le Menu ne
+  change pas ; « Plus » se replie à chaque ouverture du Menu : la pression en deux appuis, l'écran en trois). Entre
+  les deux, **C2**, si C est choisi : le Menu garde sa taille et sa rangée de tuiles, et la ligne donne la pression et
+  la tendance sans ouvrir l'écran. Dans les deux cas, rien ne montre la pression sans y penser. Image **05** (le Menu
+  et « Plus », actuels et proposés).
 
 ## Q4. L'écran « Baromètre »
 
