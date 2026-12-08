@@ -519,11 +519,16 @@ Sur les captures de l'émulateur, comme le reste ; les fenêtres d'Android sont 
   radio : à quoi elle sert, ce qu'il faut (radio Meshtastic 868 MHz, micrologiciel 2.7 ou plus récent, région
   « EU_868 », la radio déconnectée de l'application Meshtastic), « Associer une radio ». Une fois la radio associée, la
   ligne dit son nom et son état (« T1000-E · connectée ») et ouvre la page « Radio LoRa ».
-- `img/i1-2.png` : la page « Associer une radio » de ToolMap, qui garde le code en vue (« 123456 », « Radio sans écran ;
+- `img/i1-2.png` : la page « Associer une radio » de ToolMap, qui montre le code (« 123456 », « Radio sans écran ;
   sinon, celui qu'elle affiche ») et les trois étapes, sous la liste d'Android (association d'un appareil compagnon) :
   seulement les radios Meshtastic proches, par leur nom Bluetooth (« Meshtastic_3f2a »).
 - `img/i1-3.png` : la fenêtre du code et le clavier d'Android ; leur aide « Généralement 0000 ou 1234 » ne vaut pas pour
-  Meshtastic, d'où le rappel de ToolMap, resté visible au-dessus.
+  Meshtastic, d'où le rappel de ToolMap, en haut de la page.
+- Sous les fenêtres d'Android (`i1-2`, `i1-3`), le rappel reste à sa place, non caché, mais **voilé par Android** : avec
+  le voile des fenêtres de ToolMap (60 % de noir), le seul qu'on ait mesuré, « 123456 » se lit à 3,0:1 (tout juste le
+  minimum pour un texte de 24 sp) et ses deux lignes grises à 2,25:1 (sous le minimum). Le rappel ne se lit bien que
+  quand aucune fenêtre d'Android n'est ouverte par-dessus ; le voile qu'Android met sous ses fenêtres d'association est à
+  vérifier sur un téléphone (§ 7).
 - `img/i1-4.png` : la page « Radio LoRa » : « T1000-E · Meshtastic_3f2a », « Connectée · batterie 82 % · EU_868 ·
   LongFast » ; canal « ToolMap » du groupe ; radios du groupe entendues ; « Envoyer ma position par la radio » :
   « Toujours » (par défaut) ou « Sans serveur » (question 13, A), « Toutes les 2 min », la phrase du temps d'antenne
@@ -635,7 +640,9 @@ l'essai P41.11.2, qui décide de la suite.
 - **Radio (I1)** : le code d'association de la radio achetée, l'association par la liste d'Android, la tenue de la
   connexion écran éteint, la batterie du téléphone et de la radio, la portée à la main en montagne, la latence,
   l'administration locale de la radio (canal « ToolMap ») sans clé de session, le comportement en 2.7 et en 2.8 (signature,
-  « Traffic Management »), la coexistence avec l'application Meshtastic.
+  « Traffic Management »), la coexistence avec l'application Meshtastic ; le voile qu'Android met sous ses fenêtres
+  d'association (liste des appareils compagnons, code) et ce qu'on lit dessous du rappel du code (les aperçus prennent
+  le voile des fenêtres de ToolMap, 60 % de noir : « 123456 » à 3,0:1, ses deux lignes à 2,25:1).
 - L'émulateur ne fait ni Bluetooth ni GPS réel ; il sait recevoir un SMS (`adb emu sms send`) et ouvrir des intentions.
 
 ## 8. Décisions d'architecture proposées (sans numéro, à numéroter par la session maître)

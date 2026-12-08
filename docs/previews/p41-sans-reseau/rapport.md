@@ -558,11 +558,11 @@ près) sauf mention contraire :
    commence à 190 dp. La légende (« le rappel de ToolMap, en haut, reste visible au-dessus de la fenêtre ») est
    vraie. La fenêtre n'est plus au milieu de ce que laisse le pavé numérique (§ 11) : c'est un schéma de la fenêtre
    d'Android, dont la forme varie d'un téléphone à l'autre, comme le dit l'image.
-6. **« Membres » remonté** (`n12-7b`, `n12-7c`, `i1-5`, `i1-5c` et les versions sombres) : la carte de la batterie est
-   copiée de `partage-groupe-serveur-injoignable.jpg` avec sa hauteur exacte (252,65 à 393,1 dp), puis la ligne de
-   « Membres », copiée elle aussi, à la même distance que dans la capture (`spacedBy(12.dp)`). Mesuré : 16,0 dp du bas
-   de la carte au haut des lettres (16,7 dp dans l'application) ; dans `n12-7b`, « Membres » commence à 561,5 dp au lieu
-   de 564,8 dp, et l'étiquette rouge, les membres et Messages remontent d'autant.
+6. **« Membres » remonté** (`n12-7a`, `n12-7b`, `n12-7c`, `i1-5`, `i1-5c` et les versions sombres) : la carte de la
+   batterie est copiée de `partage-groupe-serveur-injoignable.jpg` avec sa hauteur exacte (252,65 à 393,1 dp), puis la
+   ligne de « Membres », copiée elle aussi, à la même distance que dans la capture (`spacedBy(12.dp)`). Mesuré : 16,0 dp
+   du bas de la carte au haut des lettres (16,7 dp dans l'application) ; dans `n12-7b`, « Membres » commence à 561,5 dp
+   au lieu de 564,8 dp, et l'étiquette rouge, les membres et Messages remontent d'autant.
 7. **Écrans sombres du partage** (`n12-7b-sombre`, `i1-5-sombre`) : le navigateur ne redessine plus ce que la version
    claire copie de la capture. Les titres, les textes de la carte de la batterie et de son bouton, « Membres »,
    l'étiquette rouge, Messages et « Partager dans le groupe » sont découpés dans la capture claire, posés aux places
@@ -586,10 +586,10 @@ près) sauf mention contraire :
     « Gardien du refuge » garde « 04 •• •• •• 80 ».
 12. **Espacement des lettres.**
     - Phrase de « Recherche » (`actuel-recherche-phrase`, `a4-2d`) : 16 sp, lettres espacées de 0,5 sp, comme le
-      champ (`bodyLarge`) : « 45.0921, 6.0703 » fait 121 dp, comme dans `recherche-coordonnees.jpg`. La phrase entière
-      (275,4 dp) dépasse d'un rien le champ (275 dp) : elle défile de 3,5 dp, comme un champ d'une ligne de Compose qui
-      garde visible le curseur au bout du texte (le défilement reste quand le menu de `a4-2d` est ouvert), et le « R »
-      est un peu coupé à gauche ; les légendes le disent.
+      champ (`bodyLarge`) : « 45.0921, 6.0703 » fait 120,5 dp d'encre, 120,0 dp dans `recherche-coordonnees.jpg`.
+      La phrase entière (275,4 dp) dépasse d'un rien le champ (275 dp) : elle défile de 3,5 dp, comme un champ d'une
+      ligne de Compose qui garde visible le curseur au bout du texte (le défilement reste quand le menu de `a4-2d` est
+      ouvert), et le « R » est un peu coupé à gauche ; les légendes le disent.
     - Bloc de `a4-3b` : refait comme `PositionSummary` (`WaypointDialog.kt`) : coins de 12 dp, marge de 12 dp à gauche,
       4 dp en haut et en bas, deux rangées de 48 dp, icônes de 18 dp puis 8 dp avant le texte, « DD ▾ » en bouton texte
       contre le bord droit. Texte et icônes en gris (#506169), la couleur du texte d'une fenêtre, comme dans la capture
@@ -613,5 +613,66 @@ et des autres applications (feuille de partage, messages, navigateur) ; l'autori
 APK installé à la main ; le Bluetooth et les radios ; les écrans sombres du partage, faits de morceaux de la capture
 claire aux couleurs de nuit de `Theme.kt`, qu'aucune capture sombre de cet écran ne confirme ; ce que la spec range
 au § 7.
+
+## 13. Quatrième contre-essai : corrections
+
+La session principale a refait l'essai sur le commit `68a6dd0` : six points et trois phrases. Point par point, mesures
+faites sur les images exportées (2 px par dp) sauf mention contraire :
+
+1. **Rouge de l'alerte en thème sombre** (`n12-7b-sombre`, `i1-5-sombre`). Deux causes. La recoloration du § 12
+   (point 7) était une fonction linéaire du pixel de la capture claire : elle amplifiait le bruit du JPEG (pente jusqu'à
+   4,4) et ne tombait pas sur la couleur du thème. Et l'export réduisait chaque image à 256 couleurs (pngquant), ce qui
+   déplaçait les couleurs justes (#D32F2F devenait #D32E2E, #F2B8B5 devenait #F0B6B4) et ajoutait des points de tramage.
+   Désormais chaque morceau de la capture claire ne sert que de masque : pour chaque pixel, sa place entre le fond et
+   l'encre de la capture (les deux mesurés sur elle) donne l'opacité d'une couleur exacte, posée sur un fond uni de
+   la nuit ; et les trois écrans sombres sont exportés en couleurs pleines (attribut `data-exact-colours`, lu par
+   `tools/sans-reseau/apercus.cjs`, qui le dit en tête). Mesuré : 1488 pixels exactement #D32F2F dans chacun des deux
+   écrans, texte et icône de « Envoyer une alerte au groupe ». Les trois images pèsent 0,28 à 0,92 Mo au lieu de 0,06
+   à 0,35 Mo.
+2. **Morceaux recolorés** (mêmes images) : même méthode pour les 13 morceaux de chaque écran (barre de titre,
+   « Partager ma position », l'alerte, la carte de la batterie et son bouton, « Membres », l'étiquette rouge, Messages
+   coupé à 518 dp en titre et sous-titre, la flèche de Messages, « Partager dans le groupe »), chacun dans sa couleur
+   exacte (#FFFFFF, #DDE7EA, #A9BAC1, #D32F2F, #F2B8B5, #FAC775, #3D2E00, #7FD6D1) sur un fond uni : le panneau, la
+   carte ou la page (#133442, #11222A, #3D2E00, #FAC775, #0C1A20). « Serveur injoignable (réseau coupé ?) » : 533 pixels
+   exactement #F2B8B5. Contrôle : dans chacun des 26 morceaux, chaque pixel à plus de 1,5 dp des lettres est
+   exactement la couleur du fond (0 pixel d'écart).
+3. **Poignée de gestes en sombre** (`n12-5-sombre`, `n12-7b-sombre`, `i1-5-sombre`) : #ECEEF0, la couleur des
+   captures (#ECEDEF à #EEEDEF sur #0C191F), à la même place et à la même taille ; mesuré : 1212 pixels #ECEEF0 au
+   cœur de la poignée dans chacune des trois.
+4. **Flèche de `a4-3b`** : la ligne « 112,0 km, flèche, cap 211° SW » est maintenant celle de la fiche, telle quelle
+   (`TappedItemSheet.kt`) : distance en 28 sp, flèche fine `TracksIcons.Arrow` de 32 dp en pétrole (#163A4A), tournée
+   de 211°, écarts de 12 dp, cap en 16 sp ; la même que dans `a4-3a` et `n12-5`. La pointe pleine d'« Aller vers »
+   n'est plus dans la page. La ligne fait 36 dp au lieu de 28 : la fenêtre grandit de 8 dp et remonte de 4 dp pour
+   rester centrée (280 à 634 dp, milieu à 457 dp, celui de l'écran). Les deux légendes le disent.
+5. **Rappel du code voilé** (`i1-2`, `i1-3`) : les légendes disent que le rappel reste à sa place, non caché, mais
+   voilé par Android : « 123456 » à 3,0:1 (tout juste le minimum pour un texte de 24 sp), ses deux lignes grises à
+   2,25:1 (sous le minimum), mesures de la session principale sur l'image (2,98:1 et 2,31:1 calculés sur les
+   couleurs) ; le voile dessiné est celui des fenêtres de ToolMap (60 % de noir), faute de connaître celui d'Android.
+   Spec : § 4.6, la page « montre le code » (au lieu de « garde le code en vue ») et un paragraphe sur le rappel voilé ;
+   § 7, le voile qu'Android met sous ses fenêtres d'association et ce qu'on lit dessous, à vérifier sur un téléphone.
+   Les images ne changent pas.
+6. **Surlignages de `a4-2`** : `a4-2a`, plus de fond ni de gras sous « Voir la position » (la légende dit que rien n'y
+   est mis en avant, et qu'Android range les applications à sa façon) ; `a4-2c`, « Voir dans ToolMap » est une entrée
+   comme « Traduire », sans fond, couleur, gras ni icône ; `a4-2b`, le surlignage reste, puisque c'est la ligne qu'on
+   vient de toucher, et la légende le dit, mais dans le bleu du système (#D3E3FD, celui des bulles envoyées de
+   `a4-2a`) au lieu du vert d'eau de ToolMap, et sans gras.
+
+Les trois phrases :
+
+- § 12, point 6 : il cite maintenant `n12-7a`.
+- § 12, point 12 : « 45.0921, 6.0703 » fait 120,5 dp d'encre dans l'aperçu et 120,0 dp dans
+  `recherche-coordonnees.jpg` (120,8 dp en comptant les pixels à peine teintés) ; les 121 dp écrits d'abord étaient la
+  chasse du texte (121,97 dp, espacement après le dernier chiffre compris), pas l'encre.
+- `index.html`, en tête du thème sombre : les écrans nouveaux n'ont pas de capture sombre, mais
+  `waypoint-fiche-sombre.jpg` existe et confirme les couleurs de `n12-5-sombre` : fond #11222A, bouton #7FD6D0, tuiles
+  #213742, poignée de la fiche #A9BAC1 (`Theme.kt` dit #7FD6D1 et #213842, à une unité près). La page la cite.
+
+Contrôles : `python3 tools/sans-reseau/fonds.py && node tools/sans-reseau/apercus.cjs` (les 43 images, dont 3 en
+couleurs pleines) ; la page charge ses 17 fonds et toutes ses images sans erreur ; `fonds/` ne change pas ; aucun nom,
+adresse, chemin du poste ni position réelle dans les fichiers modifiés. Les captures de `docs/previews/p41-captures/`
+ne changent pas.
+
+Non vérifié, à ne pas lire comme vérifié : le voile qu'Android met sous ses fenêtres d'association, donc ce qu'on lit
+vraiment du rappel du code (spec § 7) ; le reste comme au § 12.
 
 Conception prête, en attente des choix

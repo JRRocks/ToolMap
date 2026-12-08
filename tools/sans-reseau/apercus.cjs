@@ -1,7 +1,9 @@
 // Exports every drawn screen of docs/previews/p41-sans-reseau/index.html (each `.ph` with an id) to
 // docs/previews/p41-sans-reseau/img/<id>.png: 411 × 914 CSS px, the dp of the emulator captures
 // (docs/previews/p41-captures, 1080 × 2400 px at 420 dpi), at twice the density (822 × 1828 px), then reduced to 256
-// colours by pngquant when it is installed (a screen over a map capture weighs ≈ 4 times less).
+// colours by pngquant when it is installed (a screen over a map capture weighs ≈ 4 times less). A screen marked
+// `data-exact-colours` stays at full colour: its colours are compared with the theme, and the reduction would move them
+// (#D32F2F of the alerts became #D32E2E, #F2B8B5 became #F0B6B4) and add dithering dots.
 // Run from the repository root, after `python3 tools/sans-reseau/fonds.py`: node tools/sans-reseau/apercus.cjs [id …]
 // Fonts: Roboto, the font of the application, must be installed (Debian or Ubuntu: apt-get install fonts-roboto);
 // without it the screens fall back to the system sans-serif.
@@ -21,9 +23,11 @@ const H = 914;
   await page.evaluate(() => document.fonts.ready);
   // The frames of the page have rounded corners and a border: the exported screens have neither.
   await page.addStyleTag({ content: ".frame{border-radius:0!important;border:0!important}" });
-  const ids = await page.$$eval(".ph[id]", (els) => els.map((e) => e.id));
+  const screens = await page.$$eval(".ph[id]", (els) =>
+    els.map((e) => ({ id: e.id, exact: e.hasAttribute("data-exact-colours") })),
+  );
   const written = [];
-  for (const id of ids) {
+  for (const { id, exact } of screens) {
     if (only.size && !only.has(id)) continue;
     // Each screen is lifted to the corner of the window, so that a frame placed at half a pixel does not give a PNG
     // one pixel too tall: always exactly 822 × 1828.
@@ -40,10 +44,11 @@ const H = 914;
     const file = path.join(dir, "img", id + ".png");
     await page.screenshot({ path: file, clip: { x: 0, y: 0, width: W, height: H } });
     await page.$eval("#" + id, (el, before) => (el.style.cssText = before), saved);
-    written.push(file);
-    console.log("img/" + id + ".png");
+    if (!exact) written.push(file);
+    console.log("img/" + id + ".png" + (exact ? " (couleurs exactes)" : ""));
   }
   await browser.close();
+  if (!written.length) return;
   try {
     execFileSync("pngquant", ["--force", "--ext", ".png", "--quality", "70-95", "--speed", "1", ...written]);
   } catch (e) {
