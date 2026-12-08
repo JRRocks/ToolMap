@@ -3,16 +3,18 @@
 Session cloud `p41-pente-zone` du 2026-12-08, consigne `docs/BRIEF-p41-pente-zone.md`. Conception seulement : aucun
 code de l'application, ni journal, ni plan, ni `version.properties` ; `.conception-privee` gardé à la racine.
 
-**Quatrième version.** La première (26 écrans dessinés à main levée, 13 questions) a reçu 12 remarques de la session
+**Cinquième version.** La première (26 écrans dessinés à main levée, 13 questions) a reçu 12 remarques de la session
 maître (§ 3). La deuxième (37e6069 : 42 écrans sur 16 captures de l'application 0.4.293, 16 questions) a été essayée
 à son tour : 6 remarques corrigées, 6 en partie, 22 points nouveaux ; les captures que demandait son rapport sont
 arrivées avec ce contre-essai (41 captures, 6052442). La troisième (7ad682b) a repris chaque point (§ 2) : 48 écrans,
 où tout ce qui ne change pas est pris dans une capture avec son opacité exacte, et un contrôle des renvois entre
 écrans, questions, spec et rapport (`preview_screens.py check`). Son contre-essai : 20 points sur 22 corrigés, 2 en
-partie, 13 défauts nouveaux, dont 5 qui comptent. Cette quatrième version corrige les 13 et les 2 (§ 15) : voile
-des dialogues, dialogues de saison, nouveautés marquées en vert, unités, bandeau sous les feuilles, séparateurs de la
-fiche, turquoise du favori modifié, barre du bas sombre, étiquettes, préréglages, PNG sans tramage, contour du
-secteur, largeur de `18`.
+partie, 13 défauts nouveaux, dont 5 qui comptent. La quatrième (e90cb1d) a corrigé les 13 et les 2 (§ 15). Son
+contre-essai : 11 défauts nouveaux, dont 4 qui comptent. Cette cinquième version les corrige (§ 16) : PNG en couleurs
+vraies (la palette de 256 couleurs de la quatrième perdait des teintes), coins des dialogues à 18 dp, barres du
+système sous le voile de `16`, couleurs du bandeau prises dans le thème, contour violet plein de Q11 D, un seul sens
+pour « Détails », vrai texte du bandeau de `08-B`, hauteur du bandeau qui suit son texte, `10-massifs` rangé avec la
+couche de risque, pourcents dans les légendes, formulation du bandeau sous les feuilles.
 
 ## 1. Ce que j'ai fait
 
@@ -30,7 +32,8 @@ secteur, largeur de `18`.
    couleurs du risque, masque de zone, en Python (images), Java (comme la référence Kotlin) et Rust (comme le moteur) ;
    mesuré les coûts et vérifié la parité au bit près entre Java et Rust.
 4. Écrit la spécification `docs/specs/slope-zone-maps.md`, mise à jour à chaque version (pour la troisième : § 4.4,
-   4.5, 5.3, 5.6, 5.10, 5.11, 6.1, 6.2 et 7 ; pour la quatrième : § 5.6, 5.9, 5.11, 7 et 8).
+   4.5, 5.3, 5.6, 5.10, 5.11, 6.1, 6.2 et 7 ; pour la quatrième : § 5.6, 5.9, 5.11, 7 et 8 ; pour la cinquième :
+   § 5.6 et 5.11).
 5. Refait les aperçus : **48 écrans** (7 groupes, de « Aujourd'hui » aux petites décisions) sur les captures de
    `docs/previews/p41-captures/` (les 16 premières, les 41 du deuxième envoi et 3 des 32 du troisième, § 9), un PNG
    par écran dans ce dossier, son HTML
@@ -138,14 +141,16 @@ clé, les noms des régions suisses, une légende officielle d'IGN Pentes, la li
   sont posés sur leurs captures, et ce qui est nouveau est écrit en HTML aux places, tailles et couleurs relevées au
   pixel (par exemple les barres du panneau vont de 154,1 à 341,1 dp, le texte des pastilles fait 13,1 dp, la feuille
   « Cartes et calques » commence à 327,2 dp). Pièces découpées des captures : barre du bas, + − ⇄, clavier, barre
-  d'état et barre du haut des Réglages, barre de gestes, vignettes, puces et boutons du favori.
+  d'état et barre du haut des Réglages, barre de gestes, vignettes, puces et boutons du favori ; sous le voile d'un
+  dialogue (`16`), les barres du système, séparées en fond et icônes d'après `stockage-tout-effacer-confirmation`.
 - **Contrôles** : `preview_screens.py calibrate` redessine en HTML trois écrans réels (conditions de SnowBase Map,
   « Cartes et calques », fiche d'IGN Pentes) ; `capture.js --phone 2.625` les capture à l'échelle des captures ;
   `compare` les met côte à côte et soustrait : textes et contrôles tombent au dp près. `preview_screens.py check`
   vérifie les renvois et les unités (§ 2.2).
-- **PNG** : Chromium (Playwright) à l'échelle 2, puis 256 couleurs sans tramage : la palette garde exactes les couleurs
-  de l'interface (tirées du CSS) et celles des aplats, une coupe médiane fait le reste (cartes, captures), et chaque
-  pixel prend la couleur la plus proche (mesures : § 15, défaut 11).
+- **PNG** : Chromium (Playwright) à l'échelle 2, enregistré en couleurs vraies (24 bits, sans perte ; Pillow ne fait
+  que recompresser) : chaque pixel est celui que Chromium dessine, et une nouvelle capture des 48 écrans est
+  identique au pixel près aux PNG livrés. La quatrième version les réduisait à 256 couleurs, ce qui perdait des
+  teintes (§ 16, point 1).
 - **Marquage du nouveau** : sur un écran d'aujourd'hui, ce qui est nouveau est marqué en vert pour l'aperçu
   seulement (fond #DDF2E3 et filet #2E9E6B de 4 dp à gauche d'une ligne ; contour vert d'un bouton, d'une puce ou
   d'un mot) ; un écran entièrement nouveau ne l'est pas (règle dans l'en-tête de `questions.md`).
@@ -250,6 +255,12 @@ Toutes sur le conteneur de la session ; détail et méthode dans la spec (§ 3.1
   bandeau sous une feuille haute (`MapScreen.kt` dessine `MapsRootPanel` après `MapTopChrome` et la hauteur d'une
   feuille ne dépend pas des bandeaux : `06-fiche-risque`, `15-fiche`, `15-calques-A-modifie`) ; la place du dialogue
   « Saison du calque », centré comme les dialogues sans clavier de l'application (mesurés sur deux captures).
+- **Déduit d'une autre capture ou du code** (cinquième version) : les barres du système sous le voile de `16` viennent
+  du catalogue, assombries comme sous le dialogue de `stockage-tout-effacer-confirmation` (même voile, autre page) ;
+  le bandeau en thème sombre a les couleurs du thème lues dans `Theme.kt` et `FollowHud.kt`, sans capture d'un
+  bandeau d'alerte sombre ; le trait de la zone tracée à la main (`12-Q11D-sans-pays`) a la couleur violette de
+  Croquis (`Sketch.kt`) et l'épaisseur du contour de `13-zone-forme`, pas vu sur l'émulateur pour une zone de
+  212 points.
 - **À vérifier sur un vrai téléphone** : coût réel des tuiles découpées par pente et orientation et défilement sans
   clignotement ; lisibilité des couleurs au soleil, avec et sans IGN Pentes, de jour et en mode nuit ; clé
   Météo-France réelle (compte, abonnement, premier bulletin, refus, hors saison) ; bulletins hors ligne en montagne
@@ -337,14 +348,15 @@ Joignables : `gitlab.com` (contours EAWS), `s3.amazonaws.com` (altitudes Terrari
 
 ## 14. Fichiers livrés
 
-- `docs/specs/slope-zone-maps.md` : la spécification (quatrième version).
-- `docs/previews/p41-pente-zone/` : `index.html`, 48 PNG, leur HTML dans `ecrans/` (avec `ecran.css` et les images
-  dans `ecrans/img/` : pièces des captures, cartes calculées en JPEG), `questions.md`, ce rapport.
+- `docs/specs/slope-zone-maps.md` : la spécification (cinquième version).
+- `docs/previews/p41-pente-zone/` : `index.html`, 48 PNG en couleurs vraies (71,9 Mo), leur HTML dans `ecrans/` (avec
+  `ecran.css` et les images dans `ecrans/img/` : pièces des captures, cartes calculées en JPEG), `questions.md`, ce
+  rapport.
 - `docs/previews/p41-captures/` : les 89 captures de l'émulateur (16 de la première demande, 41 du contre-essai de
   la deuxième version, 32 de celui de la troisième) et leur `README.md`, poussées par la session maître.
 - `tools/p41-pente/` : prototype, mesures Java et Rust, générateurs des cartes (`real_maps.py`) et des écrans
-  (`preview_screens.py` : `write`, `pack`, `calibrate`, `compare`, `check` ; `capture.js`) ; mode d'emploi dans
-  `README.md`.
+  (`preview_screens.py` : `write`, `pack`, `calibrate`, `compare`, `check` ; `capture.js`, dont `--boxes` qui relève
+  la place des bandeaux et des feuilles) ; mode d'emploi dans `README.md`.
 
 ## 15. Le contre-essai de la troisième version et ce que j'en ai fait
 
@@ -357,13 +369,13 @@ les 5 premiers comptent. Tous sont repris ; mesures faites sur les PNG livrés (
 | 2 | Dialogues de saison trop hauts | Centrés à 456,8 dp, comme les dialogues sans clavier de l'application (457 dp) et comme `16` : `14-saison` de 287,5 à 626 dp, `14-B-mois` de 301,5 à 612 dp, `14-C-prereglages` de 274 à 639,5 dp. |
 | 3 | Nouveautés non marquées, vert pâle à 1,02:1 | Un vert qui se voit : fond #DDF2E3 (1,13:1 sur le fond du panneau) et surtout un filet #2E9E6B de 4 dp à gauche de chaque ligne nouvelle (3,24:1, au-dessus du seuil de 3:1 des éléments graphiques) ; fond vert et contour vert de 1,5 dp pour « + Ajouter une condition » (`02-A-ajout`, `02-A-panneau`, `02-A-pourcents`, `09-neige-propose`, les `14-*` sous le voile), les puces nouvelles de `04-C` et le texte nouveau du menu rapide (`19`) ; le groupe « Calculées par ToolMap » marqué comme une ligne dans `17` et sous le voile de `16`. L'en-tête de `questions.md` dit la règle (le vert est celui de l'aperçu, pas de l'application) et ce qui n'est pas marqué parce que tout y est nouveau : bandeaux, feuille du bulletin, onglet Avalanche, feuilles Zone, dialogues Pente, Saison et Risque d'avalanche, liste d'« Ajouter une condition ». |
 | 4 | Images en degrés sans pourcents | Quatorze images en pourcents, le réglage par défaut : `02-A-pourcents`, toute la couche de risque (`05-A`, `05-B`, `05-C`, `05-Q4B`, `05-Q5B`, `05-Q5C`, `06-bulletin`, `06-fiche-risque` avec « Pente minimale 58 % », `10-massifs`, `15-calques-B`, `15-calques-A-modifie`), `16` et `19`. Restent en degrés, chacune avec ses pentes redonnées en pourcents dans sa légende : le panneau (`02-A-ajout`, `02-A-panneau`, `02-A-dialogue`, `03-B`, `04-C` : « dès 35° », soit 70 %), IGN Pentes et la légende d'IGN (`08-ign-bulletin`, `15-calques-A`, `15-fiche` : 58-70 %, 70-84 %, 84-100 %, 100 % et plus), `05-E` (35°, 40° et 45° : 70 %, 84 % et 100 %) et les exemples en degrés de Q13 (`06-sans-bulletin`, `20-nuit`, `20-sombre`). `check` le vérifie : une pente en degrés sur un écran sans son équivalent en pourcents dans la légende est une erreur. Corrigés aussi : `questions.md` (Q2, et Q4 C : 47 % à 70 %), ce rapport (§ 2.1, point 16), la spec (§ 5.6, 5.9 ; § 8 : l'impression suit l'unité). |
-| 5 | Bandeau absent de `06-bulletin` et de `06-fiche-risque` ; spec muette | Règle décidée d'après le code, écrite dans la spec (§ 5.6, 5.11) et dans Q3 : une feuille se dessine par-dessus le haut de la carte, comme aujourd'hui (`MapScreen.kt` compose `MapsRootPanel` après `MapTopChrome`, et la hauteur d'une feuille ne dépend pas des bandeaux) ; rien ne déplace ni ne cache le bandeau. Plus basse que lui, la feuille le laisse voir en entier : `06-bulletin` (haut de la feuille à 370 dp), `15-calques-A` (326 dp), `15-calques-B` (270 dp) ; plus haute, elle passe dessus et n'en laisse voir que le haut : `06-fiche-risque` (183 dp : titre et chiffres), `15-calques-A-modifie` (218 dp), `15-fiche` (251 dp) ; il revient en entier quand elle se ferme. Un seul bandeau quand deux couches en ont un, celui de la plus haute dans la pile (`15-calques-B`, `15-calques-A-modifie`). Bandeau de 129,5 à 256,5 dp (259 dp pour celui d'IGN Pentes). |
+| 5 | Bandeau absent de `06-bulletin` et de `06-fiche-risque` ; spec muette | Règle décidée d'après le code, écrite dans la spec (§ 5.6, 5.11) et dans Q3 : une feuille se dessine par-dessus le haut de la carte, comme aujourd'hui (`MapScreen.kt` compose `MapsRootPanel` après `MapTopChrome`, et la hauteur d'une feuille ne dépend pas des bandeaux) ; aucune feuille ne déplace le bandeau. Plus basse que lui, la feuille le laisse voir en entier : `06-bulletin` (haut de la feuille à 370 dp), `15-calques-A` (326 dp), `15-calques-B` (270 dp) ; plus haute, elle passe dessus et n'en laisse voir que le haut : `06-fiche-risque` (183 dp : titre et chiffres), `15-calques-A-modifie` (218 dp), `15-fiche` (251 dp) ; il revient en entier quand elle se ferme. Un seul bandeau quand deux couches en ont un, celui de la plus haute dans la pile (`15-calques-B`, `15-calques-A-modifie`). Bandeau de 129,5 à 256,5 dp (259 dp pour celui d'IGN Pentes). |
 | 6 | Séparateurs de la fiche jusqu'au bord | Comme `fiche-ign-pentes` : d'un bord à l'autre de la carte (12 à 399 dp) sous la ligne du haut et sous l'opacité, à 16 dp du bord (dès 28 dp) entre deux lignes d'un même bloc ; couleur #D5DEE2 (`outlineVariant` du thème) ; `06-fiche-risque` et `15-fiche`. |
 | 7 | « Ajoutée depuis le favori » en #0B5B57 | Le turquoise de l'application, #14918C en demi-gras (`changedStateLine` de `StackRows.kt`, `MaterialTheme.toolMap.accent` ; médiane #2E8F8A dans le JPEG de la capture). Les sous-titres nouveaux (« selon le bulletin », « au-dessus de la neige du bulletin ») sont gris #506169, comme « inactif à ce zoom » : le turquoise garde son seul sens, « diffère du favori ». |
 | 8 | Barre du bas claire en thème sombre | Barre de `carte-sombre` (#133443, même disposition, aucun onglet allumé ; la même dans `alpe-carte-sombre` et `carte-position-eteinte-sombre`) ; légende de `20-sombre` et en-tête de `questions.md` corrigés. |
 | 9 | Étiquettes incohérentes | Une règle, écrite en tête de `questions.md` et vérifiée par `check` : « Aujourd'hui » ou « Proposé » ; puis chaque choix montré, toujours avec sa lettre, derrière « Recommandé » (le premier choix de sa question) ou « Variante » ; puis la façon dont l'image est faite. Les choix d'une image sont ceux des questions qui la nomment (liste « Images » ou ligne d'un choix) ; une capture d'aujourd'hui ne porte que des choix « comme aujourd'hui » (Q6-C, Q7-B, Q8-C, Q15-B). 55 étiquettes de choix sur les 48 images. |
 | 10 | Deux ordres des préréglages | Un seul : Hiver, Été, Saison des bulletins, Toute l'année (spec § 7, Q12 A, `14-saison`, `14-C`). |
-| 11 | Taches du tramage | PNG sans tramage (§ 4). Sur les 48 images, 99,98 % des pixels d'aplat (égaux à leurs 8 voisins avant la réduction) gardent leur couleur exacte ; ailleurs, écart moyen de 3,3 / 255 par canal (4,7 au pire, `08-ign-bulletin`). Les cases éteintes des niveaux sont des aplats calculés (Chromium tramait leur dégradé CSS). Plus de points sur l'anneau, l'icône GPS et les cases de `20-sombre`. 26,3 Mo en tout. |
+| 11 | Taches du tramage | PNG en 256 couleurs sans tramage. Les aplats gardaient leur couleur exacte, mais la mesure donnée ici, un écart moyen de 3,3 / 255 par canal sur tous les pixels, cachait des teintes perdues sur de petites surfaces : anneau, icône GPS, pistes bleues, contours violets, vignettes (contre-essai de la quatrième version). Repris dans la cinquième, en couleurs vraies : § 16, point 1. Les cases éteintes des niveaux sont des aplats calculés (Chromium tramait leur dégradé CSS). 26,3 Mo en tout. |
 | 12 | Contour du secteur SW inégal | Tracé après les huit secteurs et leurs séparateurs blancs : même épaisseur sur ses quatre côtés (`02-A-panneau`, `02-A-pourcents`, `02-A-dialogue`, `03-B`, `04-C`, vu à l'agrandissement). |
 | 13 | `18-points-cardinaux` deux fois trop large | 902 × 826 px, comme les autres ; les deux roses centrées. |
 
@@ -386,5 +398,95 @@ problem » ; le HTML des 48 écrans, régénéré après les dernières retouche
 Reste non vérifié (§ 8) : le panneau au-dessus du clavier, le bandeau sous une feuille haute et la place du dialogue
 « Saison du calque », déduits du code ou des captures et pas vus sur l'émulateur ; le rendu sur un téléphone ; les
 cartes calculées, le calendrier, les sources et les poids, inchangés depuis la troisième version.
+
+## 16. Le contre-essai de la quatrième version et ce que j'en ai fait
+
+Contre-essai de e90cb1d : 11 défauts, dont les 4 premiers comptent. Chacun est repris ci-dessous. Mesures faites sur
+les PNG livrés, à 2 px par dp ; un « carré » est un carré de 2 × 2 dp, compté quand sa couleur moyenne s'écarte de
+36 / 255 ou plus sur un canal.
+
+1. **Palette de 256 couleurs.** Les PNG sont maintenant en couleurs vraies (24 bits, sans perte) : chaque pixel est
+   celui que Chromium dessine, et une nouvelle capture des 48 écrans est identique au pixel près aux PNG livrés
+   (48 sur 48). Ce que la palette de la quatrième version perdait, mesuré entre ses PNG et les captures de Chromium
+   d'avant la réduction : 3 037 carrés sur 34 images (les plus touchées : `01-actuel-fiche` 345, `09-neige-propose`
+   304, `15-fiche` 234, `06-fiche-risque` 214, `15-calques-B` 202, `15-calques-A-modifie` 188). Zone par zone, en
+   couleur moyenne des pixels de la zone (rendu de Chromium → quatrième version → cinquième) :
+   - anneau du centre : `19-menu-rapide-actuel` #389D99 → #639097 → #389D99 ; `11-pays-actuel` #42A09C → #6A8087 →
+     #42A09C ;
+   - icône GPS de la 3e pastille : `19-menu-rapide-actuel` #48A39E → #69959C → #48A39E ; `11-pays-actuel` #4DA19D →
+     #70868C → #4DA19D ; `12-zone-massif` #51A3A0 → #559CA2 → #51A3A0 ;
+   - pistes bleues (210 à 300 dp × 65 à 135 dp) : `01-actuel-carte` #7D94DB → #9394C7 → #7D94DB ; de même
+     `12-zone-massif` #7B94D8 → #8199BF, `13-zone-forme` #7C94D8 → #899DBC, `05-B-couleurs` #7C96D8 → #8A93C9 et
+     `08-ign-bulletin` #7C96D8 → #8C96C7, chacun revenu à sa couleur rendue ;
+   - contours violets (pixels dont le rouge et le bleu passent le vert de 40 ou plus) : `11-pays-propose` 4 535 → 0 →
+     4 535 ; `12-zone-pays` 907 → 0 → 907 ; `13-zone-forme` 5 089 → 1 248 → 5 089 ; `12-zone-massif` 5 051 →
+     1 688 → 5 051 ;
+   - vignettes de `17-catalogue` (groupes du catalogue et couche nouvelle) : 108 carrés écartés → 0.
+
+   Contre les captures de l'émulateur, réduites à 2 px par dp, les six écrans « Aujourd'hui » qui en sont une
+   (troisième version / quatrième / cinquième ; hors des quatre coins arrondis du cadre du téléphone, qui ne sont pas
+   dans la capture) : `01-actuel-carte` 19 / 95 / 0, `01-actuel-conditions` 26 / 19 / 0, `01-actuel-calques`
+   11 / 61 / 0, `01-actuel-fiche` 12 / 384 / 0, `09-neige-actuel` 16 / 24 / 0, `19-menu-rapide-actuel` 0 / 57 / 0.
+   La phrase de la quatrième version, « écart moyen de 3,3 / 255 », était une moyenne sur tous les pixels : elle
+   cachait ces pertes, concentrées sur de petites surfaces. Elle est retirée du § 4 et corrigée au § 15. Poids :
+   72,0 Mo pour les 48 PNG (26,3 Mo en 256 couleurs).
+2. **Coins des dialogues.** 18 dp, ceux de l'application (`Theme.kt` : `extraLarge = RoundedCornerShape(18.dp)`,
+   la forme des `AlertDialog` de `Controls.kt`), au lieu de 28 dp : `02-A-dialogue`, `14-saison`, `14-B-mois`,
+   `14-C-prereglages`, `16-premiere-fois`.
+3. **Barres du système sous le voile de `16`.** Relevées sur `stockage-tout-effacer-confirmation`, un dialogue de
+   l'application sur une page à barres du système : le voile assombrit le fond de la barre d'état (#163A4A × 0,40)
+   mais ni l'heure ni les icônes, que le système dessine au-dessus de la fenêtre de l'application ; la poignée de la
+   barre de gestes, sombre sur la page claire, y est claire (#F4F4F4 sur #616362). `real_maps.py` en tire deux
+   bandes posées au-dessus du voile, à partir des barres de la capture du catalogue : chaque pixel y est séparé en
+   fond et en icône (blanche, ou verte pour la batterie), et seul le fond est assombri. Dans `16` : fond de la barre
+   d'état #09171E, heure #FFFFFF, batterie #18CC47 comme dans la capture ; poignée #F4F4F4 sur #606262.
+4. **Bandeau sombre.** #1F3A44 n'était pas une couleur du thème : c'était une teinte de panneau sombre approchée,
+   comme ses textes (#E1ECF2, #D3E2E8, #A9BCC4), le gris sans bulletin (#E6EBED) et, en clair, #D4EEED, #26363D et
+   #3D5058. Le bandeau prend maintenant les rôles du thème, comme le bandeau d'alerte (`FollowHud.kt` : `MapPill`
+   sur `secondaryContainer`, texte `onSurface`, action en `primary`). Thème sombre : fond #0E4F4B, titre et niveaux
+   #DDE7EA (7,46:1), source #A9BAC1 (`onSurfaceVariant`, 4,68:1), « Détails » #7FD6D1 (5,56:1). Thème clair :
+   fond #D3EEEC, #122027 (13,64:1), #506169 (5,29:1), « Détails » #163A4A (9,90:1). Sans bulletin valable : fond
+   #E2ECEF (`surfaceVariant` ; 13,85:1 et 5,37:1). En sombre, les cases des niveaux absents sont mêlées à 20 % du
+   nouveau fond : leur chiffre #DDE7EA reste à 4,6:1 au moins (échelle B). Règle écrite dans la spec (§ 5.6).
+5. **Contour violet de `12-Q11D-sans-pays`.** Un trait violet plein, #8E24AA (le violet de Croquis, `Sketch.kt`), de
+   2,6 dp, comme le contour bleu de `13-zone-forme`. Le tracé est la frontière suisse simplifiée comme on la
+   tracerait à la main (Douglas-Peucker, 212 points, le nombre que dit la liste) ; la carte suisse s'arrête au tracé
+   (carte nouvelle `syn-pays-croquis.jpg`), sans les pointillés d'aperçu de `11-pays-propose` et `12-zone-pays`. La
+   légende le dit.
+6. **« Détails ».** Un seul comportement, écrit dans la spec (§ 5.6) : l'action « Détails » du bandeau ouvre le
+   bulletin du massif du centre (`06-bulletin`), comme toucher un massif ou la ligne « Bulletin du Mont-Blanc » de la
+   fiche ; dans le bulletin, ← revient d'où l'on vient (la carte, ou la fiche). « Plus ▸ Détails » de la fiche garde
+   son sens d'aujourd'hui (les détails de la carte). Légendes de `05-B-couleurs` (« « Détails » ouvre le bulletin du
+   massif ») et de `06-bulletin` alignées, et Q3.
+7. **Texte du bandeau de `08-B-ign-niveaux`.** Celui que l'application écrirait : « IGN Pentes · bulletin
+   Mont-Blanc », les chiffres 1 à 5, « 3 au-dessus de 2200 m, 2 en dessous · surtout NW à E », « Météo-France, 8 déc.
+   à 16:00 · les couleurs disent le niveau, non la pente ». Les opacités, celles de A (75 %, 55 %, 30 %), sont dans la
+   légende.
+8. **Hauteur du bandeau.** Relevée dans le navigateur sur chaque écran (`capture.js --boxes`) : il commence toujours
+   à 129,5 dp, et sa hauteur suit son texte : 127 dp pour la légende de la couche (bas à 256,5 dp ; douze écrans),
+   129 dp pour celui d'IGN Pentes selon le bulletin (258,5 dp : `08-ign-bulletin`, `15-calques-A`, `15-fiche`),
+   147 et 165 dp pour `05-Q5B-heure` et `05-Q5C-matin` (une ligne de plus), 99 dp pour `05-E-couleurs` et 101 dp
+   pour `06-sans-bulletin` (sans chiffres). `08-B-ign-niveaux` passe de 131 à 127 dp avec son nouveau texte. La spec
+   (§ 5.6) dit la règle, le moins (le titre et une ligne : 61 dp) et le plus (170 dp, bas à 299,5 dp : au-delà, la
+   dernière ligne se coupe par « … » et le bulletin la donne en entier). Légendes alignées : `06-fiche-risque` et
+   `06-bulletin` (129,5 à 256,5 dp), `15-fiche` (129,5 à 258,5 dp, au lieu de 259).
+9. **`10-massifs` dans l'index.** Rangé dans le groupe de la couche de risque, après `20-sombre` : le générateur
+   range les écrans par groupe.
+10. **Degrés sans pourcents.** `01-actuel-carte` : « une pente de 70 % (35°) tournée au SW » ; `08-B-ign-niveaux` :
+    « ses quatre classes (58-70 %, 70-84 %, 84-100 %, 100 % et plus ; en degrés 30-35°, 35-40°, 40-45°, 45° et
+    plus) ». Revus aussi : `05-E-couleurs` (la règle de la méthode avec ses pourcents), `06-sans-bulletin` (bandeau en
+    pourcents, le réglage par défaut, et « en degrés : 30° » dans la légende), Q3 E. `check` vérifie maintenant les
+    légendes elles-mêmes : chaque pente qu'une légende écrit en degrés doit y être redonnée en pourcents (un écart
+    « 5° de plus » n'est pas une pente).
+11. **« Rien ne le déplace ni ne le cache ».** Retiré de la spec (§ 5.6, 5.11), de Q3 et du § 15. La règle dit
+    maintenant : aucune feuille ne déplace le bandeau ; une feuille qui reste sous lui le laisse voir en entier ; une
+    feuille qui monte plus haut se dessine par-dessus et n'en laisse voir que le haut ; il revient en entier quand
+    elle se ferme.
+
+Contrôle final : `preview_screens.py check` → « 48 images, 45 options, 55 choice tags, 24 slopes in ° and %, no
+problem » ; nouvelle capture des 48 écrans identique au pixel près aux PNG livrés. Reste non vérifié (§ 8), comme la
+session maître le note : le rendu sur un téléphone, le bandeau d'alerte en thème sombre (aucune capture), l'ordre de
+dessin des feuilles et du bandeau et le panneau au-dessus du clavier (déduits du code), le tracé d'une zone dans
+Croquis, les cartes calculées, le calendrier, les sources et les poids.
 
 Conception prête, en attente des choix

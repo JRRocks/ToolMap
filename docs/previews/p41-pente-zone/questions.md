@@ -3,11 +3,13 @@
 Aperçus : `index.html` (toutes les images, à ouvrir dans un navigateur), une image PNG par écran dans ce dossier et
 son HTML dans `ecrans/`. Spécification : `docs/specs/slope-zone-maps.md`. Rapport : `rapport.md`.
 
-**Quatrième version** (2026-12-08), après le contre-essai de la troisième (7ad682b) : voile des dialogues à 60 %,
-dialogues de saison centrés, nouveautés marquées en vert, chaque pente écrite en degrés redonnée en pourcents,
-bandeau de la carte dans `06-bulletin` et `15-calques`, séparateurs de la fiche, « Ajoutée depuis le favori » en
-turquoise, barre du bas sombre dans `20-sombre`, une seule règle d'étiquettes, un seul ordre des préréglages, PNG
-sans tramage (détail : `rapport.md`, § 15). Captures de l'application 0.4.293, 411 × 914 dp.
+**Cinquième version** (2026-12-08), après le contre-essai de la quatrième (e90cb1d) : PNG en couleurs vraies (la
+palette de la quatrième perdait des teintes : anneau, icône GPS, pistes bleues, contours violets, vignettes), coins
+des dialogues à 18 dp comme dans l'application, barres du système sous le voile de `16` comme sous un dialogue de
+l'application, bandeau aux couleurs du thème en clair et en sombre, frontière tracée à la main en violet plein dans
+`12-Q11D-sans-pays`, « Détails » qui ouvre le bulletin, vrai texte du bandeau de `08-B-ign-niveaux`, hauteur du
+bandeau qui suit son texte, `10-massifs` rangé avec la couche de risque, légendes en pourcents (détail :
+`rapport.md`, § 16 ; la quatrième version : § 15). Captures de l'application 0.4.293, 411 × 914 dp.
 
 Les étiquettes de chaque image suivent une seule règle, dans cet ordre (`preview_screens.py check` la vérifie) :
 
@@ -99,15 +101,18 @@ leur chiffre lisible.
   vert se lit « sans danger » ; le jaune pur se voit mal sur la neige.
 - **C. Une seule couleur** : un rouge de plus en plus fort. Deux niveaux voisins se distinguent mal.
 - **D. Pas de couche : IGN Pentes selon le bulletin** (question 6). Le niveau n'est que dans la légende.
-- **E. Méthode de réduction** : rouge seulement au-delà de la pente limite du niveau (2 : 40°, 3 : 35°, 4 : 30° sur
-  les versants signalés, 5° de plus ailleurs). Déconseillé : tout ce qui n'est pas rouge paraît permis.
+- **E. Méthode de réduction** : rouge seulement au-delà de la pente limite du niveau (2 : 40° (84 %), 3 : 35°
+  (70 %), 4 : 30° (58 %) sur les versants signalés, 5° de plus ailleurs). Déconseillé : tout ce qui n'est pas rouge
+  paraît permis.
 
 Où va la légende : **sous les trois pastilles**, à la place et dans le style du bandeau d'alerte (« Arrivée …
-Compris »), avec le résumé du bulletin ; + − ⇄ et le bas de la carte restent libres (images `05-…`). Rien ne le
-déplace ni ne le cache : une feuille qui monte jusqu'à lui (la fiche de la couche, une longue liste de « Cartes et
-calques ») passe dessus, comme l'application le fait aujourd'hui avec les bandeaux du haut de la carte, et n'en
-laisse voir que le haut ; il revient en entier quand elle se ferme (`06-bulletin`, `15-calques-A` et `15-calques-B`
-le laissent voir en entier, `06-fiche-risque`, `15-fiche` et `15-calques-A-modifie` en partie). Avec la couche de
+Compris »), avec le résumé du bulletin ; + − ⇄ et le bas de la carte restent libres (images `05-…`). Sa hauteur
+suit son texte (127 dp le plus souvent) ; son action « Détails » ouvre le bulletin du massif (`06-bulletin`).
+Aucune feuille ne le déplace. Une feuille qui reste sous lui le laisse voir en entier (`06-bulletin`,
+`15-calques-A`, `15-calques-B`) ; une feuille qui monte plus haut (la fiche de la couche, une longue liste de
+« Cartes et calques ») se dessine par-dessus, comme l'application le fait aujourd'hui avec les bandeaux du haut de
+la carte, et n'en laisse voir que le haut (`06-fiche-risque`, `15-fiche`, `15-calques-A-modifie`) ; il revient en
+entier quand elle se ferme. Avec la couche de
 risque et IGN Pentes selon le bulletin, un seul bandeau : celui de la plus haute des deux dans la pile
 (`15-calques-B`). Sous le zoom 12, la couche montre le niveau de chaque massif, teinte et chiffre (`10-massifs`).
 

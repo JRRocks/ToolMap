@@ -49,6 +49,11 @@ BULLETIN = {"altitude": 2200, "above": 3, "below": 2, "exposed": sp.bits("NO", "
 
 IGN_OPACITY = 0.30
 
+# The scrim of the app's dialogs (Android's dim amount: the page × 0.40), and a capture of a dialog over a page
+# with system bars (its gesture handle, light under the scrim).
+SCRIM = 0.60
+DIALOG_SHOT = "stockage-tout-effacer-confirmation.jpg"
+
 
 # ---------------------------------------------------------------------------------------------------------------
 # Capture, terrain, chrome
@@ -527,11 +532,76 @@ def catalogue_base(out):
     clear(274, top + 20, 336, top + 60, card_bg)  # switch
     save_png(img, out, "catalogue-base.png")
     print(f"  new group: title at {400 + shift:.1f} dp, card {top + 2.1:.1f} to {top + 77.1:.1f} dp")
+    system_bars_under_dialog(cap, out)
+
+
+def system_bars_under_dialog(cap, out):
+    """The system bars of a page under a dialog, laid above the scrim (round 5, defect 3). The app dims the page
+    (× 0.40) but not the time and icons of the status bar, which stay white; the gesture handle, dark on the light
+    page, turns light (capture stockage-tout-effacer-confirmation). Each pixel's share of glyph or handle comes from
+    the page's capture: c = a·glyph + (1 − a)·background."""
+    weights = np.array([0.299, 0.587, 0.114], np.float32)
+    status = cap[:63]  # 24 dp; the time and icons from row 14 to row 48
+    bg = np.median(status[52:].reshape(-1, 3), axis=0)
+    # Each pixel: background + a·(icon − background), the icon white (time, signal, wifi, battery's bolt) or the
+    # battery's green, the one that explains the pixel best; the icons keep their colour, only the background dims.
+    green = np.median(status[(status[..., 1] > 150) & (status[..., 0] < 80)], axis=0)
+    best_a, best_r = None, None
+    for icon in (np.array([255.0, 255.0, 255.0]), green):
+        v = icon - bg
+        a = np.clip(((status - bg) @ v) / (v @ v), 0, 1)
+        r = np.linalg.norm(status - bg - a[..., None] * v, axis=2)
+        if best_a is None:
+            best_a, best_r = a, r
+        else:
+            best_a, best_r = np.where(r < best_r, a, best_a), np.minimum(r, best_r)
+    save_png(status - SCRIM * (1 - best_a[..., None]) * bg, out, "barre-etat-voile.png")
+    gestures = cap[-63:]  # 24 dp; the handle from row 2364 to row 2373
+    page = np.median(gestures[:, :300].reshape(-1, 3), axis=0)
+    dark = gestures.reshape(-1, 3)[gestures.reshape(-1, 3) @ weights < 160]
+    handle = np.median(dark, axis=0)
+    shot = capture(DIALOG_SHOT)
+    light = np.median(shot[2364:2374, 420:660].reshape(-1, 3), axis=0)
+    a = np.clip((page @ weights - gestures @ weights) / (page @ weights - handle @ weights), 0, 1)[..., None]
+    save_png(a * light + (1 - a) * (1 - SCRIM) * page, out, "barre-gestes-voile.png")
+    print(f"  under a dialog: status bar {bg.round()} → × {1 - SCRIM:.2f}, glyphs kept; handle {handle.round()} → "
+          f"{light.round()} on {(page * (1 - SCRIM)).round()}")
 
 
 # ---------------------------------------------------------------------------------------------------------------
 # Zoom 11 and 10: their own shots; the example's Swiss and Italian maps drawn from the elevations
 # ---------------------------------------------------------------------------------------------------------------
+
+def simplify_ring(ring, keep):
+    """Douglas-Peucker on a closed ring of (lon, lat), with the tolerance that leaves at most [keep] points (the last
+    one repeats the first); in metres, on the plane tangent at the ring's mean latitude."""
+    pts = np.array(ring, dtype=float)
+    lat0 = math.radians(pts[:, 1].mean())
+    xy = np.c_[pts[:, 0] * math.cos(lat0), pts[:, 1]] * 111_320.0
+    far = int(np.argmax(np.hypot(*(xy - xy[0]).T)))
+
+    def kept(tol):
+        mask = np.zeros(len(xy), bool)
+        mask[[0, far, len(xy) - 1]] = True
+        stack = [(0, far), (far, len(xy) - 1)]
+        while stack:
+            a, b = stack.pop()
+            if b - a < 2:
+                continue
+            seg, rel = xy[b] - xy[a], xy[a + 1:b] - xy[a]
+            d = np.abs(seg[0] * rel[:, 1] - seg[1] * rel[:, 0]) / max(np.hypot(*seg), 1e-9)
+            i = int(np.argmax(d))
+            if d[i] > tol:
+                mask[a + 1 + i] = True
+                stack += [(a, a + 1 + i), (a + 1 + i, b)]
+        return mask
+
+    lo, hi = 1.0, 100_000.0
+    for _ in range(50):
+        mid = math.sqrt(lo * hi)
+        lo, hi = (mid, hi) if kept(mid).sum() - 1 > keep else (lo, mid)
+    return [tuple(p) for p in pts[kept(hi)]]
+
 
 def app_zoom_to_tiles(app_zoom):
     """The capture: app zoom 14 = 13.3 m per dp = 256 px tiles of zoom 13 at 2.625 px per dp."""
@@ -615,6 +685,20 @@ def draw_synthetic(out):
     for code in ("FRA", "CHE", "ITA"):
         pi.draw_outline(img, countries[code], s3.zoom, s3.x0, s3.y0, (120, 40, 140, 150), width=4, dash=(18, 14))
     save_jpeg(z10.with_map(np.asarray(img).astype(np.float32)), out, "syn-pays-propose.jpg")
+    # Q11 D, no country outlines: the Swiss map stops where its user traced the border by hand in Croquis (Forme ▸
+    # Zone, « Contour », violet), here the Swiss outline simplified as a hand would trace it, point by point; inside
+    # Switzerland but outside the tracing, no map (as outside a map's coverage today); the tracing is drawn by the
+    # HTML, solid, as the zone of 13.
+    hand = simplify_ring(max(countries["CHE"], key=len), 212)
+    in_hand = s3.mask([hand], supersample=3)
+    others = masks["FRA"] + masks["ITA"]
+    rgb = (ch * in_hand[..., None] + (fr * masks["FRA"][..., None] + it * masks["ITA"][..., None])
+           * (1 - in_hand)[..., None] + blank * np.clip(1 - in_hand - others * (1 - in_hand), 0, 1)[..., None])
+    save_jpeg(z10.with_map(np.asarray(sp.to_image(rgb)).astype(np.float32)), out, "syn-pays-croquis.jpg")
+    pts = pi.project([hand], s3.zoom, s3.x0, s3.y0)[0]
+    labels["hand"] = {"points": len(hand) - 1,
+                      "dp": [[round(x / PX_PER_DP, 1), round(y / PX_PER_DP, 1)] for x, y in pts[:-1]]}
+    print(f"  syn-pays-croquis.jpg: Swiss border traced in {len(hand) - 1} points")
     towns = {}
     for name, (lat, lon) in {"Chamonix": (45.923, 6.869), "Zermatt": (46.020, 7.749), "Martigny": (46.102, 7.072),
                              "Aoste": (45.737, 7.320), "Sion": (46.233, 7.360)}.items():

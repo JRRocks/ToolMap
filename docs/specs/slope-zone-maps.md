@@ -19,6 +19,11 @@
 > qui montent jusqu'à lui, un seul bandeau quand deux couches en ont un (§ 5.6, 5.11) ; les classes d'IGN Pentes en
 > pourcents (§ 5.9) ; la pente minimale en pourcents (§ 5.6) ; l'ordre des préréglages de la saison, celui des
 > aperçus (§ 7) ; l'impression suit l'unité de pente (§ 8).
+>
+> **Cinquième version** (même jour) : après le contre-essai de la quatrième (e90cb1d). Ce que fait « Détails » et où
+> ramène ← du bulletin, la hauteur du bandeau (elle suit son texte, avec un plus et un moins) et ses couleurs, celles
+> du thème comme le bandeau d'alerte (§ 5.6) ; une formulation moins ambiguë du bandeau sous les feuilles (§ 5.6,
+> 5.11).
 
 ## 1. La demande
 
@@ -367,24 +372,42 @@ Aucune clé dans le dépôt, aucun serveur de ToolMap entre l'utilisateur et Mé
   ni le bandeau ni + − ⇄ ne le cachent ; le bandeau reste et dit le bulletin du massif du centre. Massifs voisins et
   frontière : aperçu `10`, au zoom 11 (capture `rando-hiver-z11-chamonix`).
 - Toucher un massif sur la carte (couche affichée) ouvre le bulletin (aperçu `06-bulletin`).
+- **« Détails »**, l'action du bandeau, ouvre le bulletin du massif du centre (aperçu `06-bulletin`), comme toucher
+  ce massif ou la ligne « Bulletin du Mont-Blanc » de la fiche de la couche. Dans le bulletin, ← revient d'où l'on
+  vient : à la carte s'il a été ouvert par « Détails » ou par un massif, à la fiche s'il l'a été par sa ligne. Rien à
+  voir avec « Plus ▸ Détails » de la fiche, qui garde son sens d'aujourd'hui (les détails de la carte).
 - **Légende** : un bandeau **sous les trois pastilles** (haut à 129,5 dp), à la place et dans le style du bandeau
   d'alerte (« Arrivée … Compris », capture `alerte-bandeau`) : « Risque d'avalanche · Mont-Blanc », les chiffres 1 à 5
   (ceux du massif cerclés), « 3 au-dessus de 2200 m, 2 en dessous · surtout NW à E », « Météo-France, 8 déc. à
   16:00 · Pentes de 58 % et plus. Une pente sans couleur n'est pas sûre. » (« 30° » en degrés), action « Détails ». + − ⇄ et le bas de la
   carte restent libres (aperçus `05`).
-- **Le bandeau et les feuilles** : le bandeau occupe 129,5 à 256,5 dp. Une feuille du bas (bulletin, fiche, « Cartes
-  et calques ») se dessine par-dessus le haut de la carte, comme aujourd'hui (`MapScreen.kt` compose
-  `MapsRootPanel` après `MapTopChrome`, et la hauteur d'une feuille ne dépend pas des bandeaux) : tant que son haut
-  reste sous le bandeau, celui-ci se voit en entier (feuille du bulletin, haut à 370 dp : `06-bulletin` ; liste de
-  « Rando Hiver », 326 dp : `15-calques-A` ; 270 dp : `15-calques-B`) ; une feuille plus haute passe dessus et n'en
-  laisse voir que le haut (fiche de la couche, 183 dp : `06-fiche-risque` ; liste de « Rando Hiver (modifié) »,
+- **Hauteur du bandeau** : il commence toujours à 129,5 dp, sous les pastilles ; sa hauteur suit son texte : le
+  titre, les chiffres quand il y en a, puis ses lignes, chacune sur une ou deux lignes selon sa longueur. Dans les
+  aperçus : 127 dp pour la légende de la couche (129,5 à 256,5 dp : `05-A`, `05-B`, `05-C`, `05-Q4B`, `06-bulletin`,
+  `06-fiche-risque`, `08-B-ign-niveaux`, `10-massifs`, `15-calques-B`, `15-calques-A-modifie`, `20-nuit`,
+  `20-sombre`) ; 129 dp pour celui d'IGN Pentes selon le bulletin (129,5 à 258,5 dp : `08-ign-bulletin`,
+  `15-calques-A`, `15-fiche`) ; 147 et 165 dp quand le niveau change dans la journée (`05-Q5B-heure`,
+  `05-Q5C-matin`) ; 99 et 101 dp sans chiffres (`05-E-couleurs`, `06-sans-bulletin`). Au moins le titre et une ligne
+  (61 dp) ; au plus 170 dp (bas à 299,5 dp) : au-delà, la dernière ligne se coupe par « … » et le bulletin
+  (« Détails ») la donne en entier.
+- **Le bandeau et les feuilles** : une feuille du bas (bulletin, fiche, « Cartes et calques ») se dessine par-dessus
+  le haut de la carte, comme aujourd'hui (`MapScreen.kt` compose `MapsRootPanel` après `MapTopChrome`, et la hauteur
+  d'une feuille ne dépend pas des bandeaux) ; aucune ne déplace le bandeau. Une feuille dont le haut reste sous le
+  bandeau le laisse voir en entier (feuille du bulletin, haut à 370 dp : `06-bulletin` ; liste de « Rando Hiver »,
+  326 dp : `15-calques-A` ; 270 dp : `15-calques-B`). Une feuille qui monte plus haut se dessine par-dessus lui et
+  n'en laisse voir que le haut (fiche de la couche, 183 dp : `06-fiche-risque` ; liste de « Rando Hiver (modifié) »,
   218 dp : `15-calques-A-modifie` ; fiche d'IGN Pentes, 251 dp : `15-fiche`) ; il revient en entier quand elle se
-  ferme. Rien ne le déplace ni ne le cache.
+  ferme.
 - **Un seul bandeau** : la couche de risque et IGN Pentes « selon le bulletin » (§ 5.9) ont chacune le leur ; quand
   les deux sont affichées, seul se montre celui de la plus haute des deux dans la pile (`15-calques-B` : la couche
   de risque) ; l'autre revient si elle se cache.
-- **Thème sombre et mode nuit** : en thème sombre, le bandeau prend les couleurs des pastilles et des panneaux sombres
-  (aperçu `20-sombre`) ; sous Menu ▸ Mode nuit, la couche s'assombrit avec les autres cartes, la légende non
+- **Couleurs du bandeau** : celles du thème, comme le bandeau d'alerte (`FollowHud.kt` : `MapPill` sur
+  `secondaryContainer`, texte `onSurface`, action en `primary`, `Theme.kt`). Thème clair : fond #D3EEEC, titre et
+  ligne du niveau #122027, ligne de la source #506169 (`onSurfaceVariant`), « Détails » #163A4A (aperçus `05`) ;
+  thème sombre : fond #0E4F4B, titre et ligne du niveau #DDE7EA, source #A9BAC1, « Détails » #7FD6D1 (aperçu
+  `20-sombre`) ; sans bulletin valable, fond #E2ECEF (`surfaceVariant`, aperçu `06-sans-bulletin`).
+- **Thème sombre et mode nuit** : en thème sombre, le bandeau prend les couleurs du thème sombre (ci-dessus, aperçu
+  `20-sombre`) ; sous Menu ▸ Mode nuit, la couche s'assombrit avec les autres cartes, la légende non
   (aperçu `20-nuit`).
 - **Fiche de la couche** (aperçu `06-fiche-risque`) : comme la fiche d'un calque, avec le jeu de couleurs (Q3) et,
   selon Q4, la pente minimale (« 58 % » par défaut, de 47 % à 70 % ; en degrés 30°, de 25° à 35°). Séparateurs de
@@ -454,7 +477,8 @@ dans le bulletin. Les niveaux absents du bulletin : fond pâli, chiffre lisible.
 Textes soumis à la question 13. Chaque pente suit Réglages ▸ Unités ▸ Unité de pente (Q2) : en pourcents par
 défaut (« 58 % »), en degrés sinon (« 30° »).
 
-- Bandeau de la couche, affiché tant qu'elle l'est (une feuille qui monte jusqu'à lui passe dessus, § 5.6) :
+- Bandeau de la couche, affiché tant qu'elle l'est (une feuille qui monte plus haut que lui se dessine par-dessus,
+  § 5.6) :
   « Météo-France, 8 déc. à 16:00 · Pentes de 58 % et plus. Une pente sans couleur n'est pas sûre. » (en degrés :
   « Pentes de 30° et plus. »)
 - Première activation (interrupteur du catalogue), une seule fois, dialogue centré « Risque d'avalanche » : « Cette
