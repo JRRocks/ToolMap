@@ -30,7 +30,7 @@ section.shot h2{font-size:17px;line-height:23px;font-weight:500;margin:0 0 10px;
 .phones{display:flex;gap:16px;align-items:flex-start}
 .ph{width:413.43px;flex:none}
 .ph .lab{display:flex;align-items:center;gap:8px;height:26px;margin-bottom:6px;font-size:14px;font-weight:500;color:var(--petrol);white-space:nowrap}
-.scr{position:relative;width:413.43px;height:916.29px;border:1px solid #9FB1B8;border-radius:28px;overflow:hidden;background:#fff}
+.scr{position:relative;width:413.43px;height:916.29px;border:1px solid #9FB1B8;border-radius:16px;overflow:hidden;background:#fff}
 .inner{position:absolute;left:0;top:0;width:411.4286px;height:914.2857px;overflow:hidden;font-family:Roboto,sans-serif}
 .inner .a{position:absolute}
 .cap{font-size:14px;line-height:20px;color:var(--on2);margin:12px 0 0;min-width:413px}
@@ -49,7 +49,7 @@ body.one section.shot.on{display:block;margin:0;border-radius:0}
 <div class="intro">
   <h1>Baromètre qui annonce la dégradation (P41.3) : aperçus, 2e version</h1>
   <p>La pression ramenée au niveau de la mer, gardée 72 h, sa courbe et une alerte quand elle baisse vite (3 hPa en 3 h par défaut). Rien n'est codé : ces images attendent vos choix (<b>questions.md</b>, Q1 à Q8). La spec est dans <b>docs/specs/barometer-weather.md</b>, le rapport à côté de cette page.</p>
-  <p><b>Les écrans</b> sont ceux de l'application 0.4.293 (captures de l'émulateur, Android 16, 411 × 914 dp, <b>docs/previews/p41-captures</b>) : les éléments nouveaux et les valeurs de l'histoire sont posés dessus, à la taille réelle. Un écran nouveau (« Baromètre ») est dessiné avec les mesures et les couleurs relevées sur ces captures.</p>
+  <p><b>Les écrans</b> sont ceux de l'application 0.4.293 (captures de l'émulateur, Android 16, 411 × 914 dp, <b>docs/previews/p41-captures</b>) : les éléments nouveaux et les valeurs de l'histoire sont posés dessus, à la taille réelle. Un écran nouveau (« Baromètre ») est dessiné avec les mesures et les couleurs relevées sur ces captures. Le fond de carte est celui des captures, au centre de Chamonix (984 m) : les boîtes et le panneau portent les valeurs de l'histoire (2300 m).</p>
   <ul>
     <li>01 · panneau Positionnement : actuel, ligne « Pression » (Q3 A), thème sombre</li>
     <li>02 · la carte aujourd'hui : boîte GPS fermée, ouverte, position éteinte ; 03 et 04 · la boîte « pression » de Q3 B (clair, sombre)</li>
@@ -330,9 +330,31 @@ body.one section.shot.on{display:block;margin:0;border-radius:0}
 
   // ================= Full screens: status bar, top bar, gesture bar =================
   const RG = CAP + 'reglages-alertes.jpg';
-  function statusBar(th, time) {
-    if (!th.dark) return crop(RG, 0, 0, SW, 24) + box(0, 0, 36, 24, `background:${th.shell}`) + svg(t(4.0, 16.4, time, 'sb', '#FFFFFF'));
-    return box(0, 0, SW, 24, `background:${th.shell}`) + crop(RG, 36, 0, SW - 36, 24, 36, 0, 'filter:brightness(.885)') + svg(t(4.0, 16.4, time, 'sb', '#FFFFFF'));
+  // Position, signal (two bars of four) and battery (not charging, 64 %), right-aligned at xEnd, drawn after the
+  // icons of the captures (Android 16): no wifi and no charging at the bivouac.
+  function sysIcons(xEnd, c, pin = true) {
+    const bx = xEnd - 24.6, sx = bx - 6.1 - 17.14;
+    let g = `<rect x="${r2(bx)}" y="6.3" width="22" height="11.4" rx="3.4" fill="${c}" opacity=".38"/>`;
+    g += `<path d="M${r2(bx + 3.4)},6.3H${r2(bx + 14.1)}V17.7H${r2(bx + 3.4)}A3.4,3.4 0 0 1 ${r2(bx)},14.3V9.7A3.4,3.4 0 0 1 ${r2(bx + 3.4)},6.3Z" fill="${c}"/>`;
+    g += `<rect x="${r2(bx + 22.8)}" y="9.8" width="1.7" height="4.4" rx=".85" fill="${c}" opacity=".38"/>`;
+    [12.95, 10.29, 7.62, 5.71].forEach((top, i) => {
+      g += `<rect x="${r2(sx + i * 4.82)}" y="${top}" width="2.67" height="${r2(17.9 - top)}" rx="1" fill="${c}"${i > 1 ? ' opacity=".38"' : ''}/>`;
+    });
+    if (pin) g += ic('pin', sx - 10.7 - 9.14 - 3.25, 4.03, 15.6, c);
+    return g;
+  }
+  // The status bar of a French phone: 24 h. 'home': the icons of the capture (at home, 16:16); 'bivouac' (06:30):
+  // ToolMap's icon (the alert of 04:25 is still there), position, weak signal, no wifi, battery not charging.
+  function statusBar(th, time, mode = 'bivouac') {
+    const f = th.dark ? 'filter:brightness(.885)' : '';
+    const dx = tw(time, 'sb') - tw('4:16', 'sb'); // the capture's notification icons follow the time
+    let s = box(0, 0, SW, 24, `background:${th.shell}`);
+    if (mode === 'home') {
+      s += crop(RG, 36, 0, 40, 24, 36 + dx, 0, f) + crop(RG, 280, 0, SW - 280, 24, 280, 0, f);
+      return s + svg(t(4.0, 16.4, time, 'sb', '#FFFFFF'));
+    }
+    s += crop(RG, 36, 0, 18, 24, 36 + dx, 0, f);
+    return s + svg(t(4.0, 16.4, time, 'sb', '#FFFFFF') + sysIcons(382.9, th.dark ? '#E2E2E2' : '#FFFFFF'));
   }
   function appBar(th, title) {
     return box(0, 24, SW, 64, `background:${th.shell}`) + svg(ic('back', 16.57, 44, 24, '#FFFFFF') + t(56.5, 63.9, title, 'tl', '#FFFFFF'));
@@ -346,7 +368,7 @@ body.one section.shot.on{display:block;margin:0;border-radius:0}
   function baroScreen(th, { variant = 'A', unit = 'hPa', range = '24h', toggle = true } = {}) {
     const U = UNIT[unit];
     const hp = unit === 'hPa';
-    let s = box(0, 0, SW, SH, `background:${th.panel}`) + statusBar(th, '6:30') + appBar(th, 'Baromètre');
+    let s = box(0, 0, SW, SH, `background:${th.panel}`) + statusBar(th, '06:30') + appBar(th, 'Baromètre');
     // the figure and its tendency
     const now = hp ? '1010' : '758', tend = hp ? '−4,4 hPa en 3 h' : '−3,3 mmHg en 3 h';
     let g = t(16, 120, 'Pression au niveau de la mer', 'bm', th.onSurfaceVariant);
@@ -416,45 +438,48 @@ body.one section.shot.on{display:block;margin:0;border-radius:0}
   }
 
   // ================= Notifications (Android 16) =================
+  // Light system theme, as on the emulator: light cards, actions as text in the app's colour (petrol), no button.
+  const N = { card: 'rgba(250,251,252,.96)', title: '#1B1D1F', text: '#45494C', head: '#5D6367', action: '#163A4A',
+    pill: '#E3E9EB', line: '#DCE2E5' };
   function lockScreen() {
     let s = box(0, 0, SW, SH, 'background:linear-gradient(180deg,#26343A 0%,#161F23 55%,#0E1417 100%)');
-    let g = ic('signal', 330, 4, 14, '#E8EDEF') + ic('wifi', 348, 4, 15, '#E8EDEF') + ic('battery', 382, 3, 17, '#E8EDEF');
-    g += t(SW / 2, 160, '4:25', 'lock', '#EEF2F3', 'text-anchor="middle"') + t(SW / 2, 196, 'mercredi 9 décembre', 'lockD', '#C5CED2', 'text-anchor="middle"');
-    // the notification: the app's icon (Android 16), the app, the time; title, text, action
+    let g = sysIcons(382.9, '#E8EDEF', false);
+    g += t(SW / 2, 160, '04:25', 'lock', '#EEF2F3', 'text-anchor="middle"') + t(SW / 2, 196, 'mercredi 9 décembre', 'lockD', '#C5CED2', 'text-anchor="middle"');
+    // the notification: the app's icon (Android 16), the app and « maintenant »; title, text, action
     const y = 240, body = wrap("−3,2 hPa en 3 h (1014 hPa). Le temps peut se dégrader : c'est une tendance, pas une prévision.", 'nB', 300);
-    const bt = y + 72 + (body.length - 1) * 20 + 14, h = bt - y + 32 + 16;
-    s += box(12, y, SW - 24, h, 'background:rgba(44,50,54,.92);border-radius:26px');
+    const at = y + 72 + (body.length - 1) * 20 + 30, h = at - y + 22;
+    s += box(12, y, SW - 24, h, `background:${N.card};border-radius:24px`);
     s += launcher(26, y + 16, 38);
-    g += t(76, y + 30, 'ToolMap · 04:25', 'nH', '#AEB9BE') + t(76, y + 50, 'Pression en baisse rapide', 'nT', '#F1F4F5');
-    g += body.map((ln, i) => t(76, y + 72 + i * 20, ln, 'nB', '#C9D2D6')).join('');
-    s += box(76, bt, 128, 32, 'background:#3B484E;border-radius:16px');
-    g += t(140, bt + 21, 'Voir la courbe', 'll', '#BDE9E5', 'text-anchor="middle"');
+    g += t(76, y + 30, 'ToolMap • maintenant', 'nH', N.head) + t(76, y + 50, 'Pression en baisse rapide', 'nT', N.title);
+    g += body.map((ln, i) => t(76, y + 72 + i * 20, ln, 'nB', N.text)).join('');
+    g += t(76, at, 'Voir la courbe', 'll', N.action);
     g += ic('lock', SW / 2 - 12, 800, 24, '#C5CED2');
     return s + svg(g);
   }
   function shade() {
-    let s = box(0, 0, SW, SH, 'background:#0F1416');
-    let g = t(16, 19, '14:10', 'nH', '#E8EDEF') + ic('signal', 330, 4, 14, '#E8EDEF') + ic('wifi', 348, 4, 15, '#E8EDEF') + ic('battery', 382, 3, 17, '#E8EDEF');
-    g += t(20, 64, '14:10', 'lock', '#EEF2F3', 'style="font-size:40px"') + t(20, 92, 'mardi 8 décembre', 'lockD', '#C5CED2');
-    const y = 120;
-    const a = wrap('−3,0 hPa en 3 h (1012 hPa). Le temps peut se dégrader : c\'est une tendance, pas une prévision.', 'nB', 296);
-    const h = 64 + 26 + a.length * 20 + 50 + 1 + 96;
-    s += box(12, y, SW - 24, h, 'background:#262E32;border-radius:26px');
+    let s = box(0, 0, SW, SH, 'background:#DDE3E6');
+    let g = sysIcons(382.9, '#1B1D1F');
+    g += t(20, 66, '14:10', 'lock', '#1B1D1F', 'style="font-size:40px"') + t(20, 92, 'sam. 21 nov.', 'lockD', '#45494C');
+    const y = 116;
+    const a = wrap("−3,0 hPa en 3 h (1012 hPa). Le temps peut se dégrader : c'est une tendance, pas une prévision.", 'nB', 296);
+    const h = 64 + 22 + a.length * 20 + 34 + 1 + 24 + 22 + 34 + 12;
+    s += box(12, y, SW - 24, h, `background:${N.card};border-radius:24px`);
     s += launcher(26, y + 14, 38);
-    g += t(76, y + 38, 'ToolMap', 'nT', '#F1F4F5') + t(76 + tw('ToolMap', 'nT') + 6, y + 38, '· 2 notifications', 'nH', '#AEB9BE');
-    let yy = y + 66;
-    g += t(76, yy, 'Pression en baisse rapide', 'nT', '#F1F4F5') + t(SW - 32, yy, 'maintenant', 'nH', '#AEB9BE', 'text-anchor="end"');
-    g += a.map((ln, i) => t(76, yy + 22 + i * 20, ln, 'nB', '#C9D2D6')).join('');
-    yy += 22 + a.length * 20 + 4;
-    s += box(76, yy, 128, 32, 'background:#3B484E;border-radius:16px');
-    g += t(140, yy + 21, 'Voir la courbe', 'll', '#BDE9E5', 'text-anchor="middle"');
-    yy += 46;
-    s += box(76, yy, SW - 76 - 28, 1, 'background:#3A454A');
+    // the group: « ToolMap • maintenant » and the count of its notifications, « 2 ⌄ »
+    g += t(76, y + 30, 'ToolMap • maintenant', 'nH', N.head);
+    s += box(SW - 32 - 44, y + 13, 44, 24, `background:${N.pill};border-radius:12px`);
+    g += t(SW - 32 - 44 + 12, y + 30, '2', 'lm', N.title) + `<path d="M${r2(SW - 32 - 22)},${y + 22.5}l4.5,4.5 4.5,-4.5" fill="none" stroke="${N.title}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+    let yy = y + 56;
+    g += t(76, yy, 'Pression en baisse rapide', 'nT', N.title);
+    g += a.map((ln, i) => t(76, yy + 22 + i * 20, ln, 'nB', N.text)).join('');
+    yy += 22 + (a.length - 1) * 20 + 32;
+    g += t(76, yy, 'Voir la courbe', 'll', N.action);
+    yy += 16;
+    s += box(76, yy, SW - 76 - 28, 1, `background:${N.line}`);
     yy += 26;
-    g += t(76, yy, 'ToolMap est actif en arrière-plan', 'nT', '#F1F4F5') + t(SW - 32, yy, '09:02', 'nH', '#AEB9BE', 'text-anchor="end"');
-    g += t(76, yy + 22, 'Enregistrement · 5 h 08 · 9,84 km', 'nB', '#C9D2D6');
-    s += box(76, yy + 36, 196, 32, 'background:#3B484E;border-radius:16px');
-    g += t(174, yy + 57, "Arrêter l'enregistrement", 'll', '#BDE9E5', 'text-anchor="middle"');
+    g += t(76, yy, 'ToolMap est actif en arrière-plan', 'nT', N.title) + t(SW - 32, yy, '09:02', 'nH', N.head, 'text-anchor="end"');
+    g += t(76, yy + 22, 'Enregistrement · 5 h 08 · 9,84 km', 'nB', N.text);
+    g += t(76, yy + 56, "Arrêter l'enregistrement", 'll', N.action);
     return s + svg(g);
   }
 
@@ -503,7 +528,7 @@ body.one section.shot.on{display:block;margin:0;border-radius:0}
     s += crop(RG, 0, 497.3, SW, 112, 0, y);
     y += 112;
     s += box(0, y, SW, 890.29 - y, 'background:#FFFFFF') + crop(RG, 0, 890.29, SW, 24);
-    return s;
+    return s + statusBar(LIGHT, '16:16', 'home');
   }
 
   // ================= The menu (Q3 C) =================
@@ -606,27 +631,27 @@ body.one section.shot.on{display:block;margin:0;border-radius:0}
     { id: 's01', tags: [tag('cur', 'Actuel'), tag('reco', 'Proposé · recommandé')], q: 'Q3 A', title: '01 · Le panneau Positionnement et sa ligne « Pression »',
       phones: [[tag('cur', 'Actuel'), 'pos-now'], [tag('reco', 'Q3 A'), 'pos-A'], [tag('reco', 'Q3 A') + ' thème sombre', 'pos-A-dark']],
       cap: 'À 06:30, position allumée, enregistreur arrêté depuis 17:00. La ligne nouvelle vient sous « Caler l\'altitude… » : le panneau monte d\'une ligne (56 dp). <b>« Pression · 1010 hPa »</b> est la pression ramenée au niveau de la mer, celle des cartes météo ; la boîte GPS, au-dessus, garde la pression <b>mesurée</b> à 2300 m (763,38 hPa). Pendant une alerte, la tendance est en rouge (couleur d\'erreur du thème) ; sinon en gris : « Stable sur 3 h », « En baisse : −1,8 hPa en 3 h ». Un appui ouvre l\'écran « Baromètre » (06).',
-      kind: 'Captures de l\'application (0.4.293, clair et sombre) : valeurs de l\'histoire posées dessus (boîte GPS, « ± 4 m · alt. 2300 m », enregistreur « Arrêté »), ligne nouvelle dessinée.' },
+      kind: 'Captures de l\'application (0.4.293, clair et sombre) : valeurs de l\'histoire posées dessus (boîte GPS, « ± 4 m · alt. 2300 m », enregistreur « Arrêté »), ligne nouvelle dessinée. Fond : capture au centre de Chamonix (984 m).' },
     { id: 's02', tags: [tag('cur', 'Actuel')], q: 'Q3', title: '02 · La carte aujourd\'hui : boîte GPS fermée, ouverte, position éteinte',
       phones: [['Boîte GPS fermée', 'map-closed'], ['Boîte GPS ouverte (un appui)', 'map-open'], ['Position éteinte', 'map-off']],
       cap: 'Fermée, la boîte GPS donne la précision et l\'altitude. Ouverte, elle ajoute les satellites et la ligne du baromètre : la pression <b>mesurée</b> (763,38 hPa à 2300 m, celle de l\'altitude où l\'on est) et l\'altitude qu\'il en tire ; un appui sur cette ligne ouvre le calage. Position éteinte, la boîte GPS et le repère disparaissent : <b>aucune pression n\'est visible sur la carte</b>.',
-      kind: 'Capture de la carte (0.4.293) ; la boîte GPS est redessinée à ses mesures (MapInfoBoxes.kt) avec les valeurs de l\'histoire.' },
+      kind: 'Capture de la carte (0.4.293), au centre de Chamonix (984 m) ; la boîte GPS est redessinée à ses mesures (MapInfoBoxes.kt) avec les valeurs de l\'histoire (2300 m). Position éteinte : le repère est retiré par retouche, le nom de la ville recomposé dessous (tools/previews/p41-barometre-fonds.py).' },
     { id: 's03', tags: [tag('alt', 'Variante B')], q: 'Q3 B', title: '03 · Q3 B : une boîte « pression » sur la carte',
       phones: [['Boîte GPS fermée', 'mapB-closed'], ['Boîte GPS ouverte', 'mapB-open'], ['Position éteinte : la boîte monte', 'mapB-off']],
       cap: 'En plus de la ligne du panneau (Q3 A) : une boîte sous celle du GPS, faite comme la ligne du baromètre (icône de 16 dp, texte à 32 dp du bord) : la pression au niveau de la mer et la tendance sur 3 h, en rouge pendant une alerte. Un appui ouvre l\'écran « Baromètre ». Position éteinte, elle prend la place de la boîte GPS. <b>Boîte GPS ouverte, deux pressions se suivent</b> (763,38 hPa mesurée, 1010 hPa ramenée au niveau de la mer) : c\'est la principale raison de préférer A.',
-      kind: 'Capture de la carte ; boîtes redessinées à leurs mesures.' },
+      kind: 'Capture de la carte ; boîtes redessinées à leurs mesures. Fond : capture au centre de Chamonix (984 m) ; les boîtes portent les valeurs de l\'histoire (2300 m).' },
     { id: 's04', tags: [tag('alt', 'Variante B')], q: 'Q3 B', title: '04 · Q3 B en thème sombre',
       phones: [['Boîte GPS fermée', 'mapB-closed-dark'], ['Position éteinte', 'mapB-off-dark']],
       cap: 'Mêmes boîtes, couleurs du thème sombre : fond des boîtes #11222A à 94 %, chiffres #DDE7EA, tendance d\'alerte #F2B8B5.',
-      kind: 'Capture de la carte ; boîtes des coordonnées et de l\'échelle prises de la capture sombre du panneau.' },
+      kind: 'Capture de la carte en thème sombre (carte-sombre.jpg) : boîtes des coordonnées et de l\'échelle, + − (fond #11222A, signe #7FD6D1), barre du bas (#133442) et repère pris d\'elle ; sa trace et sa pastille d\'enregistrement retirées. Fond : capture au centre de Chamonix (984 m) ; les boîtes portent les valeurs de l\'histoire (2300 m).' },
     { id: 's05', tags: [tag('cur', 'Actuel'), tag('alt', 'Variante C')], q: 'Q3 C', title: '05 · Q3 C : le baromètre dans le Menu, pas dans le panneau',
       phones: [[tag('cur', 'Actuel') + ' Menu', 'menu-now'], [tag('alt', 'C1') + ' une 2e rangée de tuiles', 'menu-tile'], [tag('cur', 'Actuel') + ' Menu ▸ Plus', 'plus-now'], [tag('alt', 'C2') + ' une ligne dans « Plus »', 'plus-line']],
       cap: 'Le Menu finit par quatre tuiles (Masquer, Verrouiller, Imprimer, Mesurer) : la rangée est pleine. <b>C1</b> : une tuile « Baromètre » sur une 2e rangée, le panneau monte de 84 dp. <b>C2</b> : une ligne « Baromètre » en tête de « Plus » (qui deviendrait « Baromètre, nouveautés, signaler une erreur »), avec la pression et la tendance. Dans les deux cas, deux appuis au lieu d\'un pour voir la pression, et rien ne la montre sans y penser.',
-      kind: 'Captures du Menu (0.4.293) ; boîte GPS aux valeurs de l\'histoire, pastille d\'enregistrement retirée (enregistreur arrêté).' },
+      kind: 'Captures du Menu (0.4.293) ; boîte GPS aux valeurs de l\'histoire, pastille d\'enregistrement retirée (enregistreur arrêté). Fond : capture au centre de Chamonix (984 m).' },
     { id: 's06', tags: [tag('reco', 'Proposé · recommandé')], q: 'Q4 A · Q8 A', title: '06 · L\'écran « Baromètre », courbe simple',
       phones: [['Thème clair', 'baro-A'], ['Thème sombre', 'baro-A-dark'], ['Unité : mmHg (Réglages ▸ Unités)', 'baro-A-mmHg']],
       cap: 'La pression au niveau de la mer et sa tendance en grand ; la courbe des 24 h d\'une seule couleur (#163A4A en clair, #7FD6D1 en sombre), les 3 dernières heures en bande rose, la cloche à l\'heure de l\'alerte (04:25) ; « 3 jours » montre les 72 h gardées (09). Un appui sur la courbe donne l\'heure et la valeur (comme en 07). « Pression mesurée » rappelle d\'où vient le chiffre. En mmHg, tout suit l\'unité choisie, la courbe comprise ; le seuil reste réglé en hPa.',
-      kind: 'Écran nouveau, dessiné aux mesures des captures (barres d\'état, de titre et de gestes, boutons segmentés de 40 dp) ; courbe simulée.' },
+      kind: 'Écran nouveau, dessiné aux mesures des captures (barres d\'état, de titre et de gestes, boutons segmentés de 40 dp) ; courbe simulée. Barre d\'état du bivouac à 06:30 : l\'icône de ToolMap (l\'alerte de 04:25 est encore là), position, peu de réseau, ni wifi ni charge.' },
     { id: 's07', tags: [tag('alt', 'Variante B')], q: 'Q4 B', title: '07 · Q4 B : la courbe détaillée',
       phones: [['Le doigt posé sur la courbe à 05:30', 'baro-B']],
       cap: 'Comme A, avec la courbe colorée selon la tendance (stable, en baisse, baisse rapide) et une bande dessous : marche, repos (la mesure la plus sûre), en mouvement sans position (07:30 à 08:50, la route vers le départ : la pression est gardée telle quelle). Les trois lignes, la cloche et la note restent ; la courbe perd 20 dp de hauteur. Plus complète, plus chargée.',
@@ -634,27 +659,27 @@ body.one section.shot.on{display:block;margin:0;border-radius:0}
     { id: 's08', tags: [tag('alt', 'Variante C')], q: 'Q4 C', title: '08 · Q4 C : la courbe dans le panneau, sans écran',
       phones: [['Panneau Positionnement', 'pos-C']],
       cap: 'Pas d\'écran à part : la ligne « Pression » et une petite courbe des 24 h prennent 168 dp dans le panneau, qui monte jusqu\'à 147 dp du haut <b>et couvre la boîte GPS ouverte</b> (sa ligne du baromètre disparaît). Un geste de moins, mais ni « 3 jours », ni valeur au doigt, ni ligne vers le seuil, et moins de carte.',
-      kind: 'Capture du panneau (0.4.293) ; ligne et courbe dessinées ; courbe simulée.' },
+      kind: 'Capture du panneau (0.4.293) ; ligne et courbe dessinées ; courbe simulée. Fond : capture au centre de Chamonix (984 m).' },
     { id: 's09', tags: [tag('reco', 'A · recommandé'), tag('alt', 'B')], q: 'Q8', title: '09 · Q8 : « 3 jours » ou 24 h seulement',
       phones: [[tag('reco', 'Q8 A') + ' « 3 jours » choisi', 'baro-3j'], [tag('alt', 'Q8 B') + ' 24 h, sans bouton', 'baro-24h-only']],
       cap: '<b>A</b> : 72 h gardées (14 Ko) ; « 3 jours » montre les deux jours d\'avant à la maison (la veille mesurait, ToolMap avait été ouvert), la route du matin (pression gardée) et le front de la nuit. <b>B</b> : 24 h seulement, sans le bouton ; le titre « Dernières 24 h » le remplace.',
       kind: 'Écran nouveau ; courbes simulées (tools/baro-sim/preview_series.py, 6 au 9 décembre 2026).' },
     { id: 's10', tags: [tag('reco', 'Proposé · recommandé')], q: 'Q6 A', title: '10 · La notification d\'alerte (Android 16)',
       phones: [['04:25, écran verrouillé : seule', 'lock'], ['Pendant un enregistrement : regroupée', 'shade']],
-      cap: 'Android 16 montre l\'<b>icône de l\'application</b> (le logo de ToolMap) sur la notification. La nuit, sans enregistrement ni partage, aucun service ne tourne : l\'alerte est seule. Pendant un enregistrement, Android la range avec « ToolMap est actif en arrière-plan » (exemple d\'un autre jour, 14:10). Son et vibration selon Réglages ▸ Alertes (Q6 A), sauf en « Ne pas déranger ». « Voir la courbe » ouvre l\'écran « Baromètre ».',
-      kind: 'Reconstitution (pas de capture d\'écran verrouillé ni de volet : à vérifier sur un téléphone, rapport § 3). Valeurs de la notification 14:10 inventées.' },
+      cap: 'Android 16 montre l\'<b>icône de l\'application</b> (le logo de ToolMap) sur la notification. La nuit, sans enregistrement ni partage, aucun service ne tourne : l\'alerte est seule. Pendant un enregistrement, Android la range avec « ToolMap est actif en arrière-plan », sous « ToolMap • maintenant » et le nombre « 2 ⌄ » (exemple d\'un autre jour : samedi 21 novembre, 14:10). Les actions sont des mots à la couleur de ToolMap, sans fond. Son et vibration selon Réglages ▸ Alertes (Q6 A), sauf en « Ne pas déranger ». « Voir la courbe » ouvre l\'écran « Baromètre ».',
+      kind: '<b>Dessin approché</b> d\'Android 16 en thème clair, d\'après le volet de l\'émulateur, pas une capture : la disposition exacte peut différer (à vérifier sur un téléphone, rapport § 3). Valeurs de la notification du 21 novembre inventées.' },
     { id: 's11', tags: [tag('cur', 'Actuel'), tag('reco', 'Proposé')], q: 'Q6', title: '11 · L\'alerte quand ToolMap est ouvert : le bandeau',
       phones: [[tag('cur', 'Actuel') + ' arrivée en fin de trace', 'banner-now'], [tag('reco', 'Proposé') + ' chute de pression, 04:25', 'banner-pressure']],
       cap: 'Oui, l\'alerte de pression a aussi son bandeau, le même que celui des alertes de suivi : titre, texte, « Compris », sur le fond secondaire (#D3EEEC ; l\'écart de trace seul est sur fond d\'erreur). Il se place sous les boîtes, ici sous l\'échelle (position éteinte). La notification part quand même si l\'écran s\'éteint.',
-      kind: 'Capture du bandeau (0.4.293) ; bandeau nouveau dessiné à ses mesures, sur la carte position éteinte.' },
+      kind: 'Capture du bandeau (0.4.293) ; bandeau nouveau dessiné à ses mesures, sur la carte position éteinte. Fond : capture au centre de Chamonix (984 m).' },
     { id: 's12', tags: [tag('cur', 'Actuel'), tag('reco', 'A · recommandé'), tag('alt', 'B')], q: 'Q1 · Q2 · Q7', title: '12 · Réglages ▸ Alertes',
       phones: [[tag('cur', 'Actuel'), 'set-now'], [tag('reco', 'Q7 A') + ' allumée d\'office', 'set-A'], [tag('alt', 'Q7 B') + ' éteinte d\'office', 'set-B']],
-      cap: 'Trois lignes après « Écart toléré » : l\'alerte (Q7), le seuil (curseur de 2 à 6 hPa par demi-hectopascal, <b>3 hPa en 3 h</b>, Q2 ; en mmHg l\'étiquette dit « 2,3 mmHg en 3 h ») et la mesure GPS éteint (Q1). Comme les autres alertes, le seuil et la veille disparaissent quand l\'alerte est éteinte (B) : alors rien n\'est mesuré GPS éteint.',
-      kind: 'Capture de Réglages ▸ Alertes (0.4.293) ; lignes nouvelles faites des lignes existantes (mêmes hauteurs), textes et curseur redessinés.' },
+      cap: 'Trois lignes après « Écart toléré » : l\'alerte (Q7), le seuil (curseur de 2 à 6 hPa par demi-hectopascal, <b>3 hPa en 3 h</b>, Q2 ; en mmHg l\'étiquette dit « 2,3 mmHg en 3 h (3 hPa) ») et la mesure GPS éteint (Q1). Comme les autres alertes, le seuil et la veille disparaissent quand l\'alerte est éteinte (B) : alors rien n\'est mesuré GPS éteint.',
+      kind: 'Capture de Réglages ▸ Alertes (0.4.293) ; lignes nouvelles faites des lignes existantes (mêmes hauteurs), textes et curseur redessinés ; heure de la barre d\'état sur 24 h (16:16), comme sur un téléphone en français.' },
     { id: 's13', tags: [tag('new', 'Proposé')], q: '', title: '13 · Un téléphone sans baromètre',
       phones: [['Réglages ▸ Alertes', 'set-none']],
       cap: 'Ni ligne « Pression » dans le panneau, ni écran, ni veille : une ligne grisée (titre, texte, icône et interrupteur à 38 %) dit pourquoi l\'alerte n\'existe pas sur ce téléphone.',
-      kind: 'Capture retouchée (à vérifier sur un téléphone sans baromètre : l\'émulateur en a un).' },
+      kind: 'Capture retouchée (à vérifier sur un téléphone sans baromètre : l\'émulateur en a un) ; heure de la barre d\'état sur 24 h.' },
   ];
 
   const bands = document.getElementById('bands');
