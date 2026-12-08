@@ -217,8 +217,9 @@ enregistrement est proposé à la reprise à la réouverture (`RecordingRecovery
   plus le numéro de version** (ADR à écrire, qui remplace ce point d'ADR-059 et le fonctionnement de P16.3).
 - **Dans l'application** (« Plus ▸ Nouveautés ») : les 5 dernières dates, une date en clair par groupe (« 15 décembre
   2026 »), « Version installée : 0.4.293 » en tête. **Question 5** : A, une page entière comme « Partager l'app »
-  (aperçu `15` ; aujourd'hui : `14`) ; B, une fenêtre comme aujourd'hui (aperçu `16`). Sous « Nouveautés » dans le menu : « Ce qui a changé
-  récemment » au lieu de « Les 5 dernières mises à jour ».
+  (aperçu `15` ; aujourd'hui : `14`) ; B, la fenêtre d'aujourd'hui, presque aussi haute que l'écran, avec « Fermer »
+  (aperçu `16`) ; les deux montrent les mêmes phrases et défilent quand le texte dépasse. Sous « Nouveautés » dans le
+  menu : « Ce qui a changé récemment » au lieu de « Les 5 dernières mises à jour ».
 - **Dans la release** : l'étape « Publish the Android release » de `ci.yml` écrit en tête de la note de la release
   `android-<version>` les 10 dernières dates du fichier, entre `<!-- nouveautes -->` et `<!-- /nouveautes -->`, puis le
   paragraphe technique d'aujourd'hui (commit, signature, contrôle sur émulateur). La page de la release sur GitHub

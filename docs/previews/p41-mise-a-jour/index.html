@@ -77,6 +77,11 @@
   .new { outline: 2px dashed #F0B784; outline-offset: 5px; border-radius: 8px; }
   .scroll { max-height: 430px; overflow: hidden; position: relative; white-space: pre-wrap; font-size: 14px; line-height: 1.43; color: var(--onv); }
   .scroll::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: linear-gradient(transparent, var(--popup)); }
+  /* Today's « Nouveautés » window (Material 3 AlertDialog, platform width), as seen on the emulator on 2026-12-08:
+     24 dp from the sides, as tall as its text up to nearly the whole screen, the text scrolling inside. */
+  .dialog.tall { left: 24px; right: 24px; max-height: 808px; display: flex; flex-direction: column; }
+  .dialog.tall .scroll { flex: 0 1 auto; min-height: 0; max-height: none; }
+  .dialog.tall .scroll.fits::after { display: none; }
 
   /* Android's own dialog (package installer, Material You, night). */
   .sysdlg { position: absolute; left: 26px; right: 26px; top: 50%; transform: translateY(-50%); background: #2B2C31; border-radius: 28px; padding: 24px; box-sizing: border-box; }
@@ -350,19 +355,25 @@
 <!-- ========================= Nouveautés et « Mises à jour » ========================= -->
 
 <section id="14-actuel-nouveautes">
-  <div class="cap">Actuel · « Nouveautés » de la 0.4.292<small>Titres et objectifs du journal de bord : des notes de développeur.</small></div>
+  <div class="cap">Actuel · « Nouveautés » de la 0.4.292<small>Notes de développeur (journal de bord), dans une fenêtre presque aussi haute que l'écran, qui défile.</small></div>
   <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar"></div>
     <div class="scrim"></div>
-    <div class="dialog" style="top:46%">
+    <div class="dialog tall">
       <div class="dt">Nouveautés</div>
       <div class="scroll">2026-11-25 — [P39.19] Nouveau : le mode « Opération », pour une sortie à plusieurs groupes
 le mode « Opération » arrive dans ToolMap, pour une sortie à plusieurs groupes avec un chef et des administrateurs : dans « Partage de position », touchez « Créer une opération », puis invitez les autres par un code ou par un lien. Le partage « Entre amis » ne change pas. Après la mise à jour, vos traces, points, cartes et réglages sont gardés.
 
 2026-11-24 — Session 126 (suite) — [P39.18] Nouvelle version publique : « Partager l'app » remplace « Quitter » dans le menu
-depuis la 0.4.235, « Partager l'app » remplace « Quitter » dans le menu : un QR code à faire scanner et un lien à envoyer, pour installer ToolMap sur un autre téléphone.
+depuis la 0.4.235, « Partager l'app » remplace « Quitter » dans le menu : un QR code à faire scanner et un lien à envoyer, pour installer ToolMap sur un autre téléphone. Pour fermer ToolMap : Retour sur la carte. Dans « Partage de position », « Scanner un code » passe sur deux lignes s'il ne tient pas, et les valeurs sous le curseur de fréquence restent lisibles sur un petit écran.
 
 2026-11-24 — Session 126 (suite) — [P39.14.7, P39.14.9] Règle S et notification d'attente décidées, reprises après les essais sur le terrain
-consigner les deux réponses de l'utilisateur à la septième série (règle S : choix 1 ; notification d'un téléphone qui attend sa place : aperçu à préparer) …</div>
+consigner les deux réponses de l'utilisateur à la septième série (règle S : choix 1 ; notification d'un téléphone qui attend sa place : aperçu à préparer), et laisser le travail en ordre avant ses essais sur le terrain ; documents seulement, rien de visible ne change.
+
+2026-11-24 — Session 126 (suite) — [P39.14.8] Opération : le service de la position est redemandé quand ToolMap revient à l'écran
+P39.14.8, correctif de L4 (livrée en 0.4.285), sans effet visible (demande de la session principale du 2026-11-24) : un membre placé pendant que ToolMap est en arrière-plan ou l'écran éteint voyait Android refuser le service de sa position, qui n'était plus redemandé ; il l'est désormais dès que ToolMap revient à l'écran, et la position continue de partir une fois l'application de nouveau en arriè
+
+2026-11-23 — Session 126 (suite) — [P39.14.5] Opération : le départ d'un téléphone est gardé jusqu'à ce qu'un autre l'ait reçu
+P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4-A.png` et `16-M4-fin.png`, validés le 2026-11-23) : « Quitter l'opération » hors réseau ne perd plus le départ ; le téléphone attend qu'un autre l'ait reçu, une semaine au plus, sur la carte « En train de partir… » et dans la notification, puis le dit.</div>
       <div class="acts"><span class="tb">Fermer</span></div>
     </div>
   </div>
@@ -384,24 +395,34 @@ consigner les deux réponses de l'utilisateur à la septième série (règle S :
       <div class="group"><h3>24 novembre 2026</h3><ul>
         <li>« Partager l'app » remplace « Quitter » dans le menu : un QR code et un lien pour installer ToolMap sur un autre téléphone. Pour fermer ToolMap : Retour sur la carte.</li>
         <li>« Scanner un code » passe sur deux lignes s'il ne tient pas sur une.</li></ul></div>
+      <div class="group"><h3>10 novembre 2026</h3><ul>
+        <li>Impression : « PDF géoréférencé », dans « Qualité et marges », pour ouvrir le PDF à sa place dans QGIS ou Global Mapper (désactivé au départ).</li>
+        <li>« Rando été » change de carte au zoom affiché : OpenStreetMap au zoom 18, les photos aériennes à partir du 19.</li></ul></div>
+      <div class="group"><h3>5 novembre 2026</h3><ul>
+        <li>Nouvelle icône : trois cartes empilées aux coins arrondis, sur fond clair.</li>
+        <li>« Cartes et calques » : une ligne courte par carte, et une fiche par carte pour ses réglages.</li></ul></div>
     </div>
   </div>
 </section>
 
 <section id="16-nouveautes-B-fenetre">
-  <div class="cap">Question 5 B · « Nouveautés » dans une fenêtre<small>Les mêmes phrases, dans la fenêtre d'aujourd'hui (elle défile).</small></div>
+  <div class="cap">Question 5 B · « Nouveautés » dans une fenêtre<small>Les mêmes phrases dans la fenêtre d'aujourd'hui : presque aussi haute que l'écran, elle défile ; « Fermer » en bas.</small></div>
   <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar"></div>
     <div class="scrim"></div>
-    <div class="dialog" style="top:47%">
+    <div class="dialog tall">
       <div class="dt">Nouveautés</div>
-      <div class="db" style="font-size:14px">Version installée : <b>0.4.293</b></div>
-      <div class="scroll" style="white-space:normal;max-height:470px">
+      <div class="scroll" style="white-space:normal">
+        <div class="db" style="font-size:14px">Version installée : <b>0.4.293</b></div>
         <div class="label" style="color:var(--primary);margin-top:12px">15 décembre 2026</div>
         <ul class="changes" style="margin-top:6px"><li>Mises à jour : ToolMap demande l'autorisation d'Android avant de télécharger, une seule fois.</li><li>Un téléchargement coupé reprend là où il s'était arrêté.</li><li>ToolMap pèse 34 Mo au lieu de 83.</li></ul>
         <div class="label" style="color:var(--primary)">25 novembre 2026</div>
         <ul class="changes" style="margin-top:6px"><li>Nouveau : le mode « Opération », pour une sortie à plusieurs groupes avec un chef et des administrateurs. Dans « Partage de position », touchez « Créer une opération ».</li><li>Le partage « Entre amis » ne change pas.</li></ul>
         <div class="label" style="color:var(--primary)">24 novembre 2026</div>
-        <ul class="changes" style="margin-top:6px"><li>« Partager l'app » remplace « Quitter » dans le menu : un QR code et un lien pour installer ToolMap sur un autre téléphone.</li></ul>
+        <ul class="changes" style="margin-top:6px"><li>« Partager l'app » remplace « Quitter » dans le menu : un QR code et un lien pour installer ToolMap sur un autre téléphone. Pour fermer ToolMap : Retour sur la carte.</li><li>« Scanner un code » passe sur deux lignes s'il ne tient pas sur une.</li></ul>
+        <div class="label" style="color:var(--primary)">10 novembre 2026</div>
+        <ul class="changes" style="margin-top:6px"><li>Impression : « PDF géoréférencé », dans « Qualité et marges », pour ouvrir le PDF à sa place dans QGIS ou Global Mapper (désactivé au départ).</li><li>« Rando été » change de carte au zoom affiché : OpenStreetMap au zoom 18, les photos aériennes à partir du 19.</li></ul>
+        <div class="label" style="color:var(--primary)">5 novembre 2026</div>
+        <ul class="changes" style="margin-top:6px"><li>Nouvelle icône : trois cartes empilées aux coins arrondis, sur fond clair.</li><li>« Cartes et calques » : une ligne courte par carte, et une fiche par carte pour ses réglages.</li></ul>
       </div>
       <div class="acts"><span class="tb">Fermer</span></div>
     </div>

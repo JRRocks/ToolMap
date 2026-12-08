@@ -498,4 +498,10 @@ du plan : P11.4 et P11.6 collées à la ligne 203, P13.5 et P13.7 à la ligne 22
 - La Library : enrichir la fiche `maj-auto-github` une fois le code vu sur un téléphone (§ 5).
 - `docs/BRIEF-p41-mise-a-jour.md` est à supprimer à la fin de la conception P41 (sa propre consigne).
 
+2026-12-08, après l'essai de la session maître sur l'émulateur : aperçus 14 et 16 refaits à la taille réelle de la
+fenêtre « Nouveautés » (presque toute la hauteur, 24 dp sur les côtés, la carte assombrie visible sur les bords
+seulement, le texte qui défile) ; 15 et 16 montrent les mêmes cinq dates, comme le prévoit la spec (deux dates réelles
+ajoutées : 10 et 5 novembre) ; question 5 récrite (seul le contenant change : une page avec la flèche de retour, ou une
+fenêtre haute avec « Fermer »), tableau des images et spec § 3.5 alignés.
+
 Conception prête, en attente des choix
