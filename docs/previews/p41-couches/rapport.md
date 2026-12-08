@@ -9,9 +9,9 @@ resté à la racine ; ni le code de l'application, ni `version.properties`, ni l
 | Livré | Contenu |
 |---|---|
 | `docs/specs/calques-donnees.md` | La spec : calque de données (nouveau genre de calque), réseau mobile (mode Calculé, mode Carte ARCEP), zones de quiétude, téléchargement avec la zone, impression, vérifications, calage |
-| `docs/previews/p41-couches/index.html` | Les aperçus : 11 bandes, « Aujourd'hui » puis « Proposé » avec les variantes ; bouton Jour / Nuit |
-| `docs/previews/p41-couches/img/` | 33 PNG, un par téléphone, 800 px de large (400 px CSS à l'échelle 2), 6,6 Mo en tout |
-| `docs/previews/p41-couches/assets/` | Rendus « Aujourd'hui », fond de relief, calques calculés, images du calage (1,3 Mo) |
+| `docs/previews/p41-couches/index.html` | Les aperçus, refaits sur les captures réelles (§ 10) : 12 bandes, chacune « Aujourd'hui » (captures, clair et sombre) puis « Proposé » et ses variantes ; les questions concernées dans le titre de chaque bande |
+| `docs/previews/p41-couches/img/` | 36 PNG, un par écran proposé, 800 px de large (400 px CSS à l'échelle 2), 13,6 Mo en tout |
+| `docs/previews/p41-couches/assets/` | Captures composées (réseau calculé dessiné sous les boîtes, les boutons et les panneaux de l'application), vignettes des calques, images du calage (9,3 Mo) |
 | `docs/previews/p41-couches/questions.md` | 15 questions, la réponse A recommandée, l'image à regarder pour chacune |
 | `docs/previews/p41-couches/rapport.md` | Ce rapport |
 | `tools/p41-couches/` | Prototypes et scripts de mesure, avec leur mode d'emploi (`README.md`) |
@@ -27,20 +27,23 @@ resté à la racine ; ni le code de l'application, ni `version.properties`, ni l
    la Suisse et les méthodes de calcul de portée. Presque tous les serveurs officiels étaient fermés à la session
    (§ 8) : les mesures sont faites sur des copies publiques des fichiers officiels (GitHub), et chaque fois dit.
 3. **Prototype du mode Calculé** (Python et numpy, `tools/p41-couches/reseau2.py`) sur les **antennes réelles** du
-   fichier de l'ANFR du 03/12/2026 et le relief Terrarium, sur trois fenêtres (Chartreuse, Vercors, Cervières) : temps,
-   poids, grille (§ 4).
+   fichier de l'ANFR du 03/12/2026 et le relief Terrarium, sur trois fenêtres (Chartreuse, Vercors, Cervières), puis
+   sur les deux vues des captures (Argentière et Le Tour, Chamonix) : temps, poids, grille (§ 4).
 4. **Calage contre la carte de l'ARCEP** à Cervières (Hautes-Alpes), seule carte réelle de l'ARCEP disponible ici
    (§ 4.4).
-5. **Aperçus** : « Aujourd'hui » vient des tests de rendu Robolectric de l'application
-   (`./gradlew :app:testDebugUnitTest --tests '*MapsPanelRenderTest*' --tests '*OfflineRenderTest*'
-   --tests '*AvailableMapsRenderTest*' -Ptoolmap.renders=<dossier>` : 24 rendus, 4 retenus) ; « Proposé » est dessiné
-   en HTML aux couleurs de ToolMap, sur un fond de relief calculé à partir des altitudes (les cartes IGN n'étaient pas
-   joignables). Le menu du point central est reconstitué d'après `CenterQuickMenu.kt`. Le réseau des aperçus est
-   **calculé pour de vrai** (antennes de l'ANFR, Hauts-Plateaux du Vercors) ; les zones de quiétude, l'itinéraire,
-   les noms de zones et les positions de personnes sont **inventés**. PNG faits avec Playwright, un par téléphone.
+5. **Aperçus**, refaits le même jour après le contrôle sur émulateur de la session principale (§ 10) : chaque écran
+   part d'une **capture réelle** de l'application (`docs/previews/p41-captures`, émulateur 1080 × 2400 à 420 dpi,
+   version 0.4.293). « Aujourd'hui » montre la capture telle quelle, en clair et en sombre ; « Proposé » la retouche :
+   ce qui change est dessiné en HTML dans les pixels de la capture (Roboto aux tailles de Material 3, icônes Material
+   Symbols, couleurs prélevées sur les captures), le reste est la capture, entière ou découpée. Le réseau est
+   **calculé pour de vrai** sur les vues des captures, géoréférencées par leurs boîtes de coordonnées et d'échelle :
+   « Rando Hiver » au zoom 14 au-dessus d'Argentière et OpenStreetMap à Chamonix (antennes de l'ANFR, relief
+   Terrarium, carte SIM Free), dessiné sous les boîtes, les boutons et les panneaux. Les zones de quiétude,
+   l'itinéraire et les membres du groupe sont **inventés**. PNG faits avec Playwright, un par écran.
 6. **Spec** `docs/specs/calques-donnees.md`, **questions** `questions.md`.
-7. **Prototypes** rangés sous `tools/p41-couches/`, chemins relatifs : relancés depuis là, ils redonnent
-   `index.html` et `assets/` à l'octet près (vérifié avant le push).
+7. **Prototypes** rangés sous `tools/p41-couches/` (`README.md`) : relancés, ils redonnent `index.html`, `assets/`
+   et les 36 PNG de `img/` à l'octet près (vérifié avant le push ; seul le temps de calcul noté dans les grilles
+   change).
 
 ## 2. Sources vérifiées
 
@@ -180,7 +183,7 @@ officiel, fichier ou rapport d'un tiers) ; **S** supposé ou extrapolé. Les num
 | Antennes ANFR | Fichier France préparé chaque mois par la CI, publié en release, téléchargé une fois | Licence Ouverte 2.0, « ANFR » et la date | 2,5 Mo pour la France | Mensuel (source hebdomadaire) |
 | Cartes ARCEP | Tuiles de classes au zoom 12 préparées chaque trimestre par la CI, prises avec la zone | Licence Ouverte, « Arcep, Mon Réseau Mobile » et le trimestre | Source 1,3 Go pour la 4G ; ≈ 0,5 à 1 Mo pour 9 couches d'une zone de 20 × 20 km (S) | Trimestriel |
 | Biodiv'Sports | API, par rectangle, depuis l'application | **Aucune trouvée** (Q 15) | Quelques dizaines de Ko par massif (S) | Continu |
-| Altitudes du calcul | Tuiles Terrarium, la source d'altitudes que ToolMap utilise déjà | Données ouvertes (Terrain Tiles) | 128 Ko par tuile (R) ; 3,7 Mo pour une zone, effacés après le calcul | — |
+| Altitudes du calcul | Tuiles Terrarium, la source d'altitudes que ToolMap utilise déjà | Données ouvertes (Terrain Tiles) | 128 à 147 Ko par tuile (R) ; ≈ 5 Mo pour une petite zone ou un écran (la marge de 30 km domine), effacés après le calcul (§ 4.5) | — |
 
 ### 2.7 Liste des sources
 
@@ -264,13 +267,16 @@ plus de 5 W la donnerait, P41.12.2).
 |---|---|---|---|---|---|
 | Chartreuse et Grésivaudan, antennes réelles, espace libre | fenêtre d'essai | 730 | 75,4 M | 377 M | 113,8 s |
 | idem, Okumura-Hata | idem | 730 | 75,4 M | 377 M | 137,6 s |
-| Vercors, un écran des aperçus (360 × 760 dp au zoom 13) | ≈ 4,9 × 10,3 km | 268 | 17,5 M | 145 M | **57 s** |
+| Vercors, un écran des premiers aperçus (360 × 760 dp au zoom 13) | ≈ 4,9 × 10,3 km | 268 | 17,5 M | 145 M | **57 s** |
+| Argentière et Le Tour, vue « Rando Hiver » des aperçus (1080 × 2400 px au 1:84 059) | ≈ 5,5 × 12,2 km | 169 | 22,9 M | 130 M | **72 s** |
+| Chamonix, vue OpenStreetMap des aperçus (1:21 036) | ≈ 1,4 × 3,1 km | 171 | 2,1 M | 30,6 M | 18,5 s |
 | Cervières, calage | 226 km² | 116 | 65,3 M | 180 M | **164 s** |
 
 - Un site seul, portée de 20 km : 0,35 à 0,54 s, ≈ 3,3 M échantillons (R).
 - **Altitudes** : 128 Ko par tuile Terrarium au zoom 12 (2 050 848 o pour 16 tuiles, R) ; mosaïque du Vercors
-  110 tuiles, 14,2 Mo ; de Cervières, 144 tuiles, 19,5 Mo (marge de 30 km au zoom 12 dans le prototype ; la spec la
-  prend au zoom 11, spec § 4.4, d'après la mesure du § 4.3 ci-dessous).
+  110 tuiles, 14,2 Mo ; de Cervières, 144 tuiles, 19,5 Mo ; d'Argentière et du Tour, 121 tuiles, 16,4 Mo ; de
+  Chamonix, 110 tuiles, 14,9 Mo (marge de 30 km au zoom 12 dans le prototype ; la spec la prend au zoom 11,
+  spec § 4.4, d'après la mesure du § 4.3 ci-dessous).
 - **Sur un téléphone** (S) : la boucle par pas de rayon fait quelques dizaines d'opérations ; 180 M pas en Rust sur
   quatre cœurs d'un téléphone récent donneraient **de l'ordre de 10 à 30 s** pour une zone de randonnée. À mesurer
   (P41.12.4), sur l'émulateur puis sur le téléphone de l'utilisateur.
@@ -317,30 +323,35 @@ carte), 116 sites de l'ANFR du 03/12/2026, seuils de départ. Images : `img/13-c
 
 ### 4.5 Poids d'une zone (aperçu `img/10-enregistrer-zone-A.png`)
 
-Cadre d'exemple : 3,8 × 2,6 km sur les Hauts-Plateaux du Vercors (5,506–5,554 E, 44,891–44,915 N).
+Cadre d'exemple : celui de la capture `enregistrer-zone-cartes-depliees-clair.jpg`, 0,96 × 1,05 km au centre de
+Chamonix (6,8632–6,8756 E, 45,9234–45,9329 N, retrouvé à partir des comptes de tuiles de la capture : 576 pour
+OpenStreetMap aux zooms 0 à 19, 30 pour IGN Pentes aux zooms 1 à 16).
 
 | Poste | Calcul | Poids | Statut |
 |---|---|---|---|
-| Carte (zooms 8 à 16) | 108 tuiles × 20 Ko | ≈ 2,2 Mo | S (taille de tuile supposée) |
-| Antennes dans la marge de 30 km | 364 sites ; ≈ 40 o par site et 24 o par système | ≈ 114 Ko | S (format à définir) |
-| Altitudes du calcul (zoom 12 dans la zone, 11 dans la marge) | 29 tuiles × 128 Ko | 3,7 Mo, effacés après le calcul | R (128 Ko par tuile) |
-| Niveaux calculés gardés | 4 tuiles au zoom 12 × 9 couches × 16 Ko | ≈ 576 Ko | Mesuré ensuite : 19 Ko par tuile et couche au pas de 1 dB, 14,5 Ko au pas de 2 dB (R, Cervières, deflate après différence horizontale), soit 0,5 à 0,7 Mo |
-| Zones de quiétude | 4 zones | ≈ 9 Ko | S |
-| **Total gardé** | | **≈ 2,9 Mo** | |
+| Cartes (IGN Pentes, OpenStreetMap) | 562 tuiles à télécharger, 44 déjà stockées | 15,1 Mo | R (capture de l'application) |
+| Altitudes du calcul (zoom 12 dans le cadre, 11 dans la marge de 30 km) | 1 + 36 tuiles Terrarium | **5,3 Mo**, effacés après le calcul | R (tailles réelles des 37 tuiles) |
+| Niveaux calculés gardés | 41 × 40 cases × 9 couches, deflate après différence horizontale | **≈ 5 Ko** (4,4 Ko au pas de 2 dB, 5,9 Ko au pas de 1 dB) | R (niveaux du prototype sur le cadre) |
+| Zones de quiétude | aucune dans le cadre (zones inventées, ailleurs) | ≈ 0 | S |
+| Fichier des antennes de France | n'appartient à aucune zone : téléchargé une fois à l'ajout du calque (spec § 3.3, § 3.5) | 0 (2,5 Mo une seule fois) | R |
+| **Total téléchargé** (total du panneau) | | **20,4 Mo** : 15,1 + 5,3 ; gardé : ≈ 15,1 Mo | |
 
-- « Calculer ici » pour un écran, hors zone enregistrée (Q 7) : 36 tuiles d'altitudes, **≈ 4,6 Mo** téléchargés puis
-  effacés.
+- Correction du premier rapport : le cadre du Vercors comptait dans la zone « 364 sites (114 Ko) » du fichier des
+  antennes, qui n'appartient à aucune zone (relevé par la session principale, § 10).
+- La marge de 30 km fait presque tout le poids des altitudes : « Calculer ici » pour l'écran « Rando Hiver » (Q 7) :
+  35 tuiles, **5,0 Mo** (R) ; une petite zone ou un écran demandent ≈ 5 Mo, une grande zone un peu plus.
 - Mode Carte ARCEP, zone de 20 × 20 km : 9 à 16 tuiles au zoom 12 par couche, presque uniformes : de l'ordre de 0,5 à
   1 Mo pour les 9 couches (S ; à mesurer par le workflow). Ordre de grandeur réel : 46 Ko pour l'union « aucun réseau »
   de Cervières en 1 bit, z8 à z14 (R, § 2.2).
 
 ### 4.6 L'itinéraire de l'aperçu
 
-L'itinéraire des aperçus `img/09-itineraire-*.png` n'est pas calculé par BRouter (absent du conteneur) : c'est le plus
-court chemin en temps de marche sur le relief (DIN 33466 pas à pas : 4 km/h, 300 m/h en montée, 500 m/h en descente,
-falaises refusées), puis le même avec la zone active pesée comme un polygone BRouter. Il traverse la zone sur 31 points ;
-contourné : 4,6 km et 3 h 45 au lieu de 4,4 km et 3 h 45. Il illustre le panneau ; le comportement réel de BRouter
-avec `polygons` et un poids est à vérifier au codage (P41.13.4).
+L'itinéraire des aperçus `img/09-itineraire-*.png` n'est pas calculé par BRouter (absent du conteneur) : il est tracé à
+la main sur la capture « Rando Hiver », du fond de la vallée (1236 m) à 2002 m, puis mesuré sur le relief Terrarium,
+avec le temps de marche DIN 33466 (4 km/h, 300 m/h en montée, 500 m/h en descente) : 2,59 km, ↑ 759 m, 2 h 51 ; il
+traverse la zone de tétras-lyre (inventée) sur 793 m et la réserve sur 234 m. Le détour, tracé de même autour de la
+zone : 2,67 km, ↑ 797 m, ↓ 37 m, 3 h 04, encore 285 m dans la réserve. Il illustre le panneau ; le comportement réel
+de BRouter avec `polygons` et un poids est à vérifier au codage (P41.13.4).
 
 ## 5. Ce qui n'a pas pu être vérifié
 
@@ -422,7 +433,8 @@ réseau mobile.
   api.camptocamp.org, geotrek.fr, www.visorando.com, www.skitourenguru.ch, en.wikipedia.org, fr.wikipedia.org,
   www.itu.int.
 - **Fermés aussi**, essayés pour le fond des aperçus : tile.opentopomap.org, tile.openstreetmap.org (et les cartes
-  IGN, par data.geopf.fr) ; d'où le fond de relief dessiné à partir des altitudes.
+  IGN, par data.geopf.fr) ; d'où, d'abord, un fond de relief dessiné à partir des altitudes. Les aperçus refaits
+  partent des captures réelles de la session principale (§ 10), qui portent les vraies cartes.
 - **Non sondés** : api3.geo.admin.ch, api.ensg.eu, neogeo-arcep.ataraxie.fr.
 - **Joignables** : github.com, raw.githubusercontent.com, s3.amazonaws.com (altitudes Terrarium), PyPI,
   fonts.googleapis.com, recherche web.
@@ -436,11 +448,39 @@ CI (runners GitHub, accès libre) et depuis le téléphone ; dans une session cl
 le balayage du relief ou les zones protégées. L'index liste en candidats des pièces de ToolMap que la conception
 reprend : `TerrariumTile` et `PngDecoder` (altitudes du calcul), `TileMath`, `TilePlanner` et `TileInterceptor` (tuiles
 des calques de données, zones), `TrackStats` (temps de marche de l'itinéraire). La méthode
-`docs/methodes/captures-compose-robolectric.md` correspond aux tests de rendu de ToolMap, qui ont donné les écrans
-« Aujourd'hui » sans émulateur (24 rendus, 4 retenus). Brique nouvelle à proposer à la Library une
-fois codée : `RayHorizon` (horizon et visibilité sur un relief en tuiles).
+`docs/methodes/captures-compose-robolectric.md` correspond aux tests de rendu de ToolMap, qui avaient donné les
+premiers écrans « Aujourd'hui » sans émulateur ; ils sont remplacés par les captures réelles (§ 10). Brique nouvelle
+à proposer à la Library une fois codée : `RayHorizon` (horizon et visibilité sur un relief en tuiles).
 
-## 10. Après les réponses
+## 10. Contrôle sur émulateur de la session principale, et corrections
+
+La session principale a comparé les aperçus du commit `0010de6` à l'application (émulateur Android 16, 1080 × 2400,
+APK de debug 0.4.293, thèmes clair et sombre) et relevé 12 défauts, avec 11 captures nouvelles (commit `e1f3ddf`).
+Le dossier `docs/previews/p41-captures` est repris tel quel sur cette branche, dans sa version du commit `41cde6e` de
+`conception/groupes-hierarchiques`. Tous les aperçus ont été refaits sur ces captures (§ 1, point 5) ; les images
+« Aujourd'hui » sont les captures elles-mêmes.
+
+| # | Défaut relevé | Correction |
+|---|---|---|
+| 1 | Itinéraire : la variante C annonçait « évitées d'office », contre la question 6 C ; après « Éviter », la réserve traversée n'était plus dite | C ne dit rien de la zone de tétras-lyre, ni en haut ni dans le panneau ; seule la réserve reste signalée, comme en A. Après « Éviter », l'encart dit toujours la réserve (290 m du détour). Spec § 5.4, Q 6 |
+| 2 | Éditeur d'itinéraire inventé, onglet « Cartes » allumé, outil « Zone à éviter » oublié | Aperçus 09 sur le panneau réel (`itineraire-vide.jpg`), BRouter actif comme sur les captures de P30 (profil, « Étape », « Étapes (2) ») ; aucun onglet allumé. « Éviter » crée une « Zone à éviter » de l'outil existant (P30.4, ADR-091), au contour de la zone et sans poignée de taille ; « Retirer la zone » revient au tracé d'avant (spec § 5.4, Q 6 A) |
+| 3 | Membre sans réseau dessiné hors de la vraie page de partage | Aperçus 11 sur la page « Partage de position » réelle (`partage-groupe-serveur-injoignable.jpg`) et ses mots (« En ligne », « Hors ligne · il y a 47 minutes », « Synchronisation perdue »). Ce que la ligne ajoute : « Hors ligne » et « Injoignable » disent que le membre ne répond pas, « Serveur injoignable » parle du réseau de ce téléphone ; « Dernière position sans réseau (calcul) » dit la raison probable, sans rien envoyer (spec § 4.8, Q 11) |
+| 4 | Fiches de calque incomplètes (« Ordre », pastille à crayon, curseur, sous-titre coupé) ; trois versions de « Plus » ; fiche des zones de quiétude discordante ; alerte sans Réglages ▸ Alertes | Fiches 04 et 08 sur `fiche-ign-pentes.jpg`, avec toutes les lignes de la fiche réelle (état, « Opacité » et sa pastille, « Conditions d'affichage », « Couleurs », « Ordre », « Plus ») et le nom complet « Zones de quiétude de la faune ». Une ligne propre au calque (« Réseau affiché », « Zones affichées ») ouvre un panneau sur le modèle de « Conditions d'affichage » (04-reseau-affiche, 08-zones-affichees), chaque choix avec son libellé. « Plus » est le menu réel, inchangé (04-plus-donnees) : « Détails » dit les sources, leurs dates et leurs licences, « Forcer la mise à jour » reprend les données ; spec § 3.1 alignée. Vibration et son de l'alerte suivent Réglages ▸ Alertes (spec § 5.2, Q 12) |
+| 5 | Bandeau d'alerte inventé | 12-alerte-entree reprend le bandeau réel (`alerte-bandeau.jpg`) : tonal, sous les boîtes, « Compris » |
+| 6 | Fiche d'antenne hors du modèle du waypoint ; « 22 m » lu comme une distance | 06-fiche-antenne est la fiche réelle d'un waypoint (`fiche-waypoint.jpg`) : distance et cap, « Aller vers ce point », « Alerte de proximité », « Créer un waypoint » à la place de « Modifier » ; « hauteur 24 m » (celle du support) |
+| 7 | État actuel faux : formats, icônes au lieu des vignettes, largeur de 360 dp, pas de thème sombre | Les rendus Robolectric (`01-actuel-*`) sont retirés : « Aujourd'hui » montre les captures réelles, en clair et en sombre |
+| 8 | Habillage de la carte faux : barre d'état, boîte des coordonnées absente, échelle sur deux lignes, + − carrés, onglet allumé, relief de synthèse, « Aucune » plein dans la légende | Cartes composées sur les captures (`rando-hiver-z14-sans-snowbase.jpg`, `carte-position-eteinte.jpg` et `-sombre`) : leur habillage réel reste (pas de barre d'état, boîtes, échelle sur une ligne, + − ronds, aucun onglet allumé), le réseau passe dessous. Q 2 A se juge sur le SCAN 25 de l'IGN (glaciers, lacs, traces bleues) ; « aucun » est en hachures rouges dans la pastille comme sur la carte |
+| 9 | Point central : formats inventés ; origine de « Réseau le plus proche » ambiguë | 05 sur le menu réel (`menu-point-central.jpg`) : « 45.97860, 6.95670 » et « DD ▾ », « 1854 m · relief », icônes réelles. La recherche part du point central, pas de la position (spec § 4.8, Q 10) : la ligne du menu dit « Free moyen à 137 m, cap 42° NE, +113 m » ; l'aperçu à part `05-reseau-le-plus-proche` est retiré |
+| 10 | « Enregistrer une zone » : poids et ligne réécrits, curseur plein, ni extérieur voilé ni poignées réelles, fichier des antennes compté dans la zone | 10-enregistrer-zone-A sur la capture réelle (`enregistrer-zone-cartes-depliees-clair.jpg`, et sombre) : curseur à points, extérieur voilé, poignées, puce « © OSM · IGN » ; « Cartes » replié, « Données » déplié, une ligne par calque écrite comme celle d'une carte ; total « 20,4 Mo », « 599 tuiles à télécharger · 44 déjà stockées ». Le fichier des antennes n'est plus compté (§ 4.5, spec § 6) |
+| 11 | Cartes disponibles : pas de barre d'état, icône au lieu de la vignette, pastille « nouveau », « 4 calques » contre trois interrupteurs allumés | 02 sur les captures (`cartes-disponibles-calques.jpg` et `-sombre`) : barres et vignettes réelles, plus de pastille « nouveau » ; A garde les quatre calques allumés (« 4 calques ») ; B part de la page sombre (« 1 calque », IGN Pentes) |
+| 12 | Petits écarts : « orange » dans la légende de 08-fiche-zone ; −14,3 dB contre −14 dB ; pastille de légende sur « © OSM · IGN » ; titres de groupe gris en sombre | Légende de 08-fiche-zone en vert ; −14,3 dB dans la légende, la spec § 9 et ce rapport ; pastille sous les boîtes, jamais en bas à gauche (spec § 4.7) ; aperçus sombres faits sur les captures sombres (titres sarcelle) ; le bouton Jour / Nuit, qui ne changeait que le HTML, est retiré |
+
+- Ce que le contrôle n'a pas pu voir reste à vérifier au codage : l'éditeur avec BRouter installé (les aperçus 09 en
+  reprennent le panneau d'après les captures de P30), les lignes des autres membres (un seul appareil), l'opérateur
+  de la carte SIM, le GPS réel, le son et la vibration.
+- Contre-essai : à refaire par la session principale sur le commit qui porte ce paragraphe.
+
+## 11. Après les réponses
 
 Une fois les réponses de l'utilisateur transmises : la spec suit les choix (les variantes écartées en sortent), les
 aperçus retenus deviennent la référence des tâches, et le Master reporte les tâches du § 6 dans le plan et les

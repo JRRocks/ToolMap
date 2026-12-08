@@ -7,12 +7,15 @@ données ouvertes et enregistrés avec les zones hors ligne :
 - **N16** (P41.13) : **zones de quiétude de la faune** (Biodiv'Sports), affichées selon le mois, et signalées quand
   un itinéraire en traverse une.
 
-Aperçus : `index.html` (à ouvrir dans un navigateur ; bouton Jour / Nuit) et `img/` (un PNG par écran, téléphone de
-360 × 760 dp). « Aujourd'hui » : rendu du code actuel (version 0.4.293) par les tests Robolectric. « Proposé » :
-dessin en HTML aux couleurs de ToolMap, sur un fond de relief dessiné à partir des altitudes (les cartes IGN ne sont
-pas joignables depuis la session). Le réseau des aperçus est **calculé pour de vrai** à partir des antennes réelles
-de l'ANFR (Hauts-Plateaux du Vercors) ; les zones de quiétude, l'itinéraire, les noms et les positions de personnes
-sont **inventés**. Spec : `docs/specs/calques-donnees.md`. Sources, mesures, tâches : `rapport.md`.
+Aperçus : `index.html` (à ouvrir dans un navigateur) et `img/` (un PNG par écran proposé). Ils ont été **refaits le
+même jour** après le contrôle sur émulateur de la session principale : chaque écran part d'une **capture réelle** de
+l'application (dossier `docs/previews/p41-captures`, émulateur 1080 × 2400, version 0.4.293). « Aujourd'hui » montre
+la capture telle quelle, en clair et en sombre ; « Proposé » la retouche : ce qui change est dessiné à la taille
+réelle, le reste est la capture. Le réseau est **calculé pour de vrai** à partir des antennes réelles de l'ANFR et du
+relief, pour une carte SIM Free, sur les vraies cartes : « Rando Hiver » au zoom 14 au-dessus d'Argentière (SCAN 25 de
+l'IGN, IGN Pentes, traces, glaciers) et OpenStreetMap à Chamonix. Les zones de quiétude, l'itinéraire et les membres
+du groupe sont **inventés**. Spec : `docs/specs/calques-donnees.md`. Sources, mesures, tâches et corrections :
+`rapport.md`.
 
 Pour chaque question, la réponse **A** est ma recommandation. Répondre par exemple « 1 A, 2 A, 3 B… », ou « tout
 comme recommandé » ; une réponse libre est possible.
@@ -22,20 +25,22 @@ comme recommandé » ; une réponse libre est possible.
 ### 1. Un calque « Réseau mobile » avec deux modes, ou deux calques ?
 
 Images : `img/02-cartes-disponibles-A.png`, `img/02-cartes-disponibles-B.png`, `img/04-fiche-reseau-A.png`,
-`img/04-fiche-reseau-arcep.png` ; mesure : `img/13-calage-accord.png`.
+`img/04-reseau-affiche.png`, `img/04-reseau-affiche-arcep.png` ; mesure : `img/13-calage-accord.png`.
 
-- **A (recommandé)** : un seul calque « Réseau mobile » ; sa fiche a un choix **Calculé / Carte ARCEP**, avec le même
-  opérateur, le même usage et la même légende : on compare les deux d'un geste.
+- **A (recommandé)** : un seul calque « Réseau mobile » ; la ligne « Réseau affiché » de sa fiche ouvre un panneau avec
+  le choix **Calculé / Carte ARCEP**, le même opérateur, le même usage et la même légende : on compare les deux d'un
+  geste.
 - **B** : deux calques, « Réseau mobile calculé » et « Couverture ARCEP », chacun sa ligne, sa fiche et son œil ; on
   peut les superposer (avec l'opacité).
 
 ### 2. Les couleurs du réseau sur la carte
 
-Images : `img/03-reseau-carte-A.png`, `img/03-reseau-carte-B.png`, `img/03-reseau-carte-C.png`.
+Images : `img/03-reseau-carte-A.png`, `img/03-reseau-carte-B.png`, `img/03-reseau-carte-C.png` ; A sur OpenStreetMap :
+`img/03-reseau-carte-A-osm.png`, `img/03-reseau-carte-A-osm-sombre.png`.
 
 - **A (recommandé)** : des bleus, du plus foncé (bon) au plus clair (faible), et des hachures rouges là où rien ne passe
-  (le motif « Interdit » des croquis). Se lit sur une carte en couleurs sans se confondre avec les forêts ni les
-  itinéraires.
+  (le motif « Interdit » des croquis). Sur la carte « Rando Hiver », où les glaciers, l'eau et les traces sont déjà
+  bleus : à juger sur l'image ; il ne se confond ni avec les forêts ni avec les pentes de l'IGN.
 - **B** : feu tricolore (vert, jaune, orange, rouge) : plus parlant seul, mais il se confond avec les forêts, les
   pentes de l'IGN et les tracés.
 - **C** : rien là où l'on capte ; hachures orange (faible) et rouges (aucun) seulement. Carte nette, mais on ne voit
@@ -43,11 +48,12 @@ Images : `img/03-reseau-carte-A.png`, `img/03-reseau-carte-B.png`, `img/03-resea
 
 ### 3. L'opérateur affiché d'office
 
-Image : `img/04-fiche-reseau-operateur.png`.
+Image : `img/04-reseau-operateur.png`.
 
-- **A (recommandé)** : celui de la carte SIM du téléphone (lu sans permission) ; sans carte SIM ou à l'étranger :
-  « Tous les réseaux ». Les autres se choisissent dans le menu « Opérateur » de la fiche.
-- **B** : toujours « Tous les réseaux (appel d'urgence 112) » d'abord.
+- **A (recommandé)** : celui de la carte SIM du téléphone (lu sans permission : « Free · votre carte SIM ») ; sans
+  carte SIM ou à l'étranger : « Tous les réseaux · 112 ». Les autres se choisissent dans le menu « Opérateur » du
+  panneau « Réseau affiché ».
+- **B** : toujours « Tous les réseaux · 112 » (l'appel d'urgence) d'abord.
 - **C** : ToolMap demande l'opérateur la première fois qu'on ajoute le calque.
 
 ### 4. Les zones de quiétude hors de leur période
@@ -62,10 +68,10 @@ Images : `img/07-quietude-carte-A.png`, `img/07-quietude-carte-B.png`, `img/07-q
 
 ### 5. Le mois des zones de quiétude
 
-Image : `img/08-fiche-calque-quietude.png`.
+Images : `img/08-zones-affichees.png`, `img/08-fiche-calque-quietude.png`.
 
-- **A (recommandé)** : le mois en cours d'office, et un choix « Mois » dans la fiche du calque pour préparer une sortie
-  à une autre saison ; la pastille de légende rappelle le mois.
+- **A (recommandé)** : le mois en cours d'office, et un choix « Mois » dans le panneau « Zones affichées » de la fiche
+  du calque pour préparer une sortie à une autre saison ; la pastille de légende rappelle le mois.
 - **B** : toujours le mois en cours.
 
 ### 6. Quand un itinéraire traverse une zone de quiétude active
@@ -73,25 +79,30 @@ Image : `img/08-fiche-calque-quietude.png`.
 Images : `img/09-itineraire-A.png`, `img/09-itineraire-A-evite.png`, `img/09-itineraire-B.png`,
 `img/09-itineraire-C.png`.
 
-- **A (recommandé)** : le panneau de l'itinéraire le dit, avec « Voir » et « Éviter » ; « Éviter » recalcule avec la
-  zone comme zone à éviter (BRouter la contourne s'il existe un autre chemin) ; « Annuler » revient au tracé d'avant.
-  L'avertissement vient même si le calque est caché, dès que les zones sont sur le téléphone.
-- **B** : l'avertissement seul ; on modifie l'itinéraire à la main.
-- **C** : les zones actives sont toujours évitées, sans le dire.
+- **A (recommandé)** : l'encart des alertes du panneau « Itinéraire » le dit, avec « Éviter » et « Voir ». « Éviter »
+  fait de la zone une **« Zone à éviter » de l'éditeur**, la même que « Outils ▸ Éviter une zone », à son contour, et
+  recalcule (BRouter la contourne s'il existe un autre chemin) ; « Retirer la zone » revient au tracé d'avant. Une
+  réserve traversée reste dite après « Éviter ». L'avertissement vient même si le calque est caché, dès que les zones
+  sont sur le téléphone.
+- **B** : l'avertissement seul (« Voir ») ; on contourne à la main (Outils ▸ Éviter une zone).
+- **C** : les zones actives sont toujours contournées, sans le dire ; seule une réserve traversée est signalée.
 
 ### 7. Le calcul du réseau hors des zones enregistrées
 
-Image : `img/04-fiche-reseau-calculer-ici.png`.
+Images : `img/04-fiche-reseau-calculer-ici.png`, `img/10-enregistrer-zone-A.png`.
 
-Le calcul demande les altitudes de l'écran et de 30 km autour (≈ 4,6 Mo, effacées après le calcul).
+Le calcul demande les altitudes de l'écran et de 30 km autour (≈ 5,0 Mo pour l'écran de l'image, effacées après le
+calcul).
 - **A (recommandé)** : rien ne se télécharge tout seul ; la fiche du calque et le point central proposent « Calculer
-  ici · ≈ 4,6 Mo ». Dans une zone enregistrée, le calcul se fait au téléchargement de la zone.
+  ici » avec le poids. Dans une zone enregistrée, le calcul se fait au téléchargement de la zone (ligne « Données »
+  d'« Enregistrer une zone »).
 - **B** : en ligne, le calcul se lance tout seul pour l'écran (plus simple, mais des Mo à chaque déplacement).
 - **C** : seulement dans les zones enregistrées.
 
 ### 8. Où l'on ajoute ces calques
 
-Images : `img/02-cartes-disponibles-A.png` ; aujourd'hui : `img/01-actuel-cartes-disponibles.png`.
+Images : `img/02-cartes-disponibles-A.png`, `img/02-cartes-disponibles-A-sombre.png` ; aujourd'hui :
+`../p41-captures/cartes-disponibles-calques.jpg`.
 
 - **A (recommandé)** : dans « Cartes disponibles ▸ Calques », un groupe « Données ouvertes » après les cartes IGN, comme
   n'importe quel calque.
@@ -101,41 +112,45 @@ Images : `img/02-cartes-disponibles-A.png` ; aujourd'hui : `img/01-actuel-cartes
 
 Images : `img/03-reseau-carte-A.png` (avec), `img/03-reseau-sans-legende.png` (sans).
 
-- **A (recommandé)** : une pastille en bas à gauche (« Réseau SFR · appels » et les quatre couleurs ; « Quiétude ·
-  décembre » pour l'autre calque) ; un appui ouvre la fiche du calque.
+- **A (recommandé)** : une pastille sous les boîtes de la carte, là où l'application empile déjà ses pastilles
+  (« Réseau Free · appels » et les quatre couleurs ; « Quiétude · décembre » pour l'autre calque) ; un appui ouvre la
+  fiche du calque.
 - **B** : pas de pastille ; la légende et l'opérateur se lisent dans la fiche du calque.
 
 ### 10. « Réseau le plus proche » au point central
 
-Images : `img/05-point-central-A.png`, `img/05-reseau-le-plus-proche.png`, `img/05-point-central-B.png`.
+Images : `img/05-point-central-A.png`, `img/05-point-central-B.png`.
 
-- **A (recommandé)** : le menu du point central dit le réseau au point (« SFR : bon · tous réseaux : bon ») et propose
-  « Réseau le plus proche » : la case la plus proche où l'opérateur passe au moins « moyen », avec distance, direction,
-  dénivelé et « Cible ».
+- **A (recommandé)** : le menu du point central dit le réseau au point (« Free : faible · tous réseaux : bon ») et
+  propose « Réseau le plus proche » : **à partir du point central** (le centre de l'écran, pas la position GPS), la
+  case la plus proche où l'opérateur passe au moins « moyen », avec distance, cap et dénivelé (« Free moyen à 137 m,
+  cap 42° NE, +113 m ») ; un appui en fait la cible du guidage existant.
 - **B** : seulement la ligne du réseau au point.
 
 ### 11. Un membre du groupe silencieux dans une zone sans réseau
 
-Image : `img/11-membre-sans-reseau.png`.
+Images : `img/11-membre-sans-reseau.png`, `img/11-membre-sans-reseau-B.png`.
 
-- **A (recommandé)** : dans la liste des membres du partage, « Dernière position sans réseau (calcul) » sous un membre
-  dont la dernière position tombe là où aucun réseau ne passe (« Tous les réseaux ») : on comprend pourquoi il ne
-  répond pas.
-- **B** : rien.
+- **A (recommandé)** : dans la liste des membres de la page Partage, sous un membre « Hors ligne », « Dernière
+  position sans réseau (calcul) » quand sa dernière position tombe là où aucun réseau ne passe (« Tous les
+  réseaux ») : on comprend pourquoi il ne répond plus. Aujourd'hui, « Hors ligne · il y a 47 minutes » dit l'état,
+  pas la raison.
+- **B** : rien ; « Hors ligne » seul.
 
 ### 12. Alerte à l'entrée d'une zone de quiétude active
 
-Image : `img/12-alerte-entree.png`.
+Images : `img/12-alerte-entree.png`, `img/08-zones-affichees.png`.
 
-- **A (recommandé)** : une option de la fiche du calque, éteinte d'office : pendant l'enregistrement ou le suivi d'une
-  trace, une alerte comme celles du suivi existant quand on entre dans une zone active.
+- **A (recommandé)** : une option du panneau « Zones affichées », éteinte d'office : pendant l'enregistrement ou le
+  suivi d'une trace, le bandeau d'alerte de l'application (« Compris ») quand on entre dans une zone active ;
+  vibration et son suivent Réglages ▸ Alertes.
 - **B** : pas d'alerte.
 
 ## Les données
 
 ### 13. D'où ToolMap prend les données du réseau
 
-Images : `img/04-fiche-reseau-arcep.png`, `img/13-calage-arcep.png`.
+Images : `img/04-reseau-affiche-arcep.png`, `img/13-calage-arcep.png`.
 
 L'ARCEP ne publie ses cartes qu'en gros fichiers (4G seule : 1,3 Go compressés), sans service de tuiles ; le
 fichier des antennes de l'ANFR fait 192 Mo pour la France, mais 2,5 Mo une fois réduit à ce qui sert.

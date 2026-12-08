@@ -5,7 +5,9 @@
 > aperçus `docs/previews/p41-couches/index.html` (PNG dans `docs/previews/p41-couches/img/`), questions
 > `docs/previews/p41-couches/questions.md`, sources, mesures et découpage en tâches
 > `docs/previews/p41-couches/rapport.md`. Les points marqués **Q n** attendent la réponse de l'utilisateur ; la
-> spec suit la recommandation en attendant.
+> spec suit la recommandation en attendant. Aperçus refaits le même jour sur les captures réelles de l'application,
+> après le contrôle sur émulateur de la session principale (rapport § 10) : les textes, formats et chiffres de cette
+> spec sont ceux des aperçus.
 
 Mots de l'utilisateur sur N15 (2026-12-08) : « 1 mode calculé selon la position des antennes, 1 mode calque des
 carte déjà créé par des services en ligne ».
@@ -82,12 +84,19 @@ de tuiles (il n'en existe pas aujourd'hui). Variante C : comme B, sans mode Cart
 - **Ce qui marche sans rien ajouter** : œil, opacité, conditions d'affichage (zoom ; la bande d'altitude aussi, sans
   intérêt ici mais sans danger), couleurs et fusion (ADR-111 : la tuile dessinée passe dans la même recette),
   ordre, favoris, partage d'un favori (les réglages voyagent avec), impression (§ 7).
-- **Ce qui change dans la fiche du calque** (P34, ADR-076) : sous la ligne d'état, un bloc « Ce que montre le
-  calque » propre au jeu (§ 4.6, § 5.2) ; « Plus › » montre la source des données, leur date, « Mettre à jour les
-  données » et « Supprimer les données stockées ». Pas de « Détails » d'AQX.
+- **Ce qui change dans la fiche du calque** (P34, ADR-076) : une ligne de plus, propre au jeu, entre l'opacité et
+  « Conditions d'affichage » : « Réseau affiché » (§ 4.6) ou « Zones affichées » (§ 5.2), qui ouvre un panneau sur
+  le modèle de « Conditions d'affichage » (barre ⇄ + − au-dessus, en-tête, ×). Les autres lignes ne changent pas
+  (état et vignette, « Opacité » et sa pastille, « Conditions d'affichage », « Couleurs », « Ordre », « Plus »).
+  « Plus » garde ses quatre entrées : « Détails » montre, pour un calque de données, les sources, leurs dates et
+  leurs licences (pas d'AQX) ; « Forcer la mise à jour » retélécharge les données (et refait le calcul du réseau) ;
+  « Ne plus afficher les autres », « Ne plus afficher » comme pour une carte.
 - **Où on les ajoute** : « Cartes disponibles ▸ Calques », dans un groupe nouveau **« Données ouvertes »**
-  (`MapCatalog.GroupKind.DATA`, après les cartes IGN), deux lignes : « Réseau mobile » et « Zones de quiétude de la
-  faune » (**Q 8**). L'interrupteur l'ajoute en haut de la pile, comme un autre calque.
+  (`MapCatalog.GroupKind.DATA`, après les cartes IGN ; sous le titre, « ANFR · ARCEP · Biodiv'Sports · dessinées par
+  ToolMap »), deux lignes : « Réseau mobile » et « Zones de quiétude de la faune » (**Q 8**), faites comme les
+  autres : vignette dessinée à partir des données, nom, « Zooms 0 à 19 », interrupteur, ⋮. Tant que rien n'est
+  stocké, ni poids à droite du groupe ni ligne « … sur l'appareil », comme pour une carte. L'interrupteur l'ajoute en
+  haut de la pile, comme un autre calque ; l'en-tête compte les calques allumés.
 
 ### 3.2 Pourquoi des tuiles dessinées plutôt que des couches vectorielles MapLibre
 
@@ -130,7 +139,7 @@ quiétude qui contient le point. La fiche s'ouvre comme celle d'un waypoint (feu
   (2,5 Mo) : les pylônes et leur fiche marchent partout, hors ligne compris.
 - **Hors des zones, en ligne** : les zones de quiétude se téléchargent pour l'écran à la demande (dès que le calque
   est visible, par cases de l'index, au plus une requête par case et par jour) ; la carte ARCEP aussi, par tuiles ;
-  le **calcul** du réseau, lui, demande des altitudes sur 30 km autour (≈ 4,6 Mo pour un écran) : il ne se lance pas
+  le **calcul** du réseau, lui, demande des altitudes sur 30 km autour (≈ 5 Mo pour un écran) : il ne se lance pas
   seul, la fiche et le point central proposent « Calculer ici » avec le poids à télécharger (**Q 7**).
 - **Hors ligne, sans données** : rien n'est dessiné ; le point central et la fiche du calque le disent (« Pas de
   données ici : enregistrez la zone »).
@@ -225,10 +234,13 @@ reprend ; l'inverse si P41.5 passe d'abord.
   2 dB (deflate après différence horizontale) ; le pas de 2 dB suffit, l'erreur du modèle se compte en 6 à 10 dB.
 - **Antennes partagées** : le balayage du relief se fait une fois par site ; seules les lignes de budget (bande,
   opérateur, azimuts) diffèrent. Un site de quatre opérateurs ne coûte guère plus qu'un site d'un seul.
-- **Poids d'une zone** (cadre de l'aperçu 10, 3,8 × 2,6 km sur le Vercors) : 364 sites dans la marge (≈ 114 Ko du
-  fichier France), 3,7 Mo d'altitudes pour le calcul, effacées ensuite, ≈ 576 Ko de niveaux gardés. Pour un écran
-  (« Calculer ici ») : ≈ 4,6 Mo d'altitudes.
-- **Temps** (prototype Python et numpy, un cœur ; rapport § 4.2) : 268 sites pour un écran du Vercors en 57 s ;
+- **Poids d'une zone** (cadre de l'aperçu 10, 0,96 × 1,05 km à Chamonix) : 37 tuiles d'altitudes (une au zoom 12
+  pour le cadre, 36 au zoom 11 pour la marge), 5,3 Mo, effacées après le calcul ; ≈ 5 Ko de niveaux gardés (une tuile
+  de calcul au zoom 12, remplie sur le cadre seulement, 9 couches, pas de 2 dB). La marge de 30 km fait presque tout
+  le poids : une petite zone ou un écran demandent ≈ 5 Mo d'altitudes (« Calculer ici » : 35 tuiles, 5,0 Mo pour
+  l'écran de l'aperçu 04). Le fichier des antennes de France n'entre dans le poids d'aucune zone (§ 3.3, § 3.5).
+- **Temps** (prototype Python et numpy, un cœur ; rapport § 4.2) : 169 sites pour l'écran « Rando Hiver » des aperçus
+  (5,5 × 12,2 km au-dessus d'Argentière) en 72 s ; 268 sites pour un écran du Vercors en 57 s ;
   116 sites pour 226 km² à Cervières en 164 s. En Rust sur le téléphone, attendu de l'ordre de 10 à 30 s pour une zone
   de randonnée (à mesurer, P41.12.4). Le calcul tourne après le téléchargement de la zone, dans le même travail en
   arrière-plan, avec sa ligne dans « Téléchargements » (« Calcul du réseau mobile · 116 sites »).
@@ -247,7 +259,7 @@ reprend ; l'inverse si P41.5 passe d'abord.
   3 très bonne), une couche par opérateur et usage, plus « Tous les réseaux » ; tuiles compressées dans un fichier
   par couche, publiées en release. Le téléphone ne lit jamais un GeoPackage.
 - **Dessin et appui** : comme les niveaux du mode Calculé (§ 4.4) mais sans seuils : une classe par case. Le point
-  central dit « SFR : bonne (ARCEP) ».
+  central dit « Free : bonne (ARCEP) ».
 - **Poids** : une zone de 20 × 20 km = 9 à 16 tuiles au zoom 12 par couche ; tuiles presque uniformes (quelques Ko) :
   de l'ordre de 0,5 à 1 Mo pour les 9 couches (estimation à mesurer par le workflow ; mesure d'un tiers : 46 Ko en
   PNG 1 bit pour l'union « aucun réseau » de Cervières, 174 tuiles de z8 à z14).
@@ -261,9 +273,11 @@ reprend ; l'inverse si P41.5 passe d'abord.
 - Par défaut, l'opérateur de la carte SIM (`TelephonyManager.getSimOperator()`, code pays et réseau : 208 01 Orange,
   208 10 SFR, 208 15 Free, 208 20 Bouygues Telecom ; les opérateurs virtuels se ramènent à leur réseau hôte quand le
   code le permet), sans permission ; sans carte SIM ou hors de France : « Tous les réseaux (112) » (**Q 3**).
-- Bloc de la fiche : « Calculé / Carte ARCEP », menus « Opérateur » (les quatre réseaux, puis « Tous les réseaux ·
-  appel d'urgence 112 ») et « Usage » (« Appels et SMS », « Internet 4G »), légende, date des données ; « Antennes
-  sur la carte » (interrupteur).
+- **Ligne de la fiche** « Réseau affiché » (« Calculé · Free · appels et SMS ») ; elle ouvre le panneau « Réseau
+  affiché » : « Mode » (Calculé / Carte ARCEP), « Opérateur » (menu : « Free · votre carte SIM » d'abord, puis Orange,
+  SFR, Bouygues Telecom et « Tous les réseaux · 112 »), « Usage » (« Appels et SMS » / « Internet »), « Antennes sur
+  la carte » (interrupteur, « À partir du zoom 13 »), la légende et la source (« Calculé d'après les antennes de
+  l'ANFR (fichier du 03/12/2026) et le relief : une estimation, pas une mesure »). La carte reste visible au-dessus.
 
 ### 4.7 Affichage et légende
 
@@ -271,21 +285,26 @@ reprend ; l'inverse si P41.5 passe d'abord.
   aucun réseau (le motif « Interdit » des croquis) ; B, feu tricolore vert, jaune, orange, rouge ; C, rien là où l'on
   capte, hachures orange (faible) et rouges (aucun) seulement. Recommandée : A, qui se lit sur une carte en couleurs
   (le rouge plein et le vert se confondent avec les forêts, les pentes et les itinéraires).
-- **Légende** (**Q 9**) : une pastille en bas à gauche de la carte, au-dessus de la barre, dit ce qui est dessiné
-  (« Réseau SFR · appels » et les quatre couleurs) ; un appui ouvre la fiche du calque. Sans elle, l'opérateur
+- **Légende** (**Q 9**) : une pastille **sous les boîtes** de la carte, là où l'application empile déjà ses pastilles
+  (enregistrement, partage), dit ce qui est dessiné (« Réseau Free · appels » et les quatre couleurs avec leurs mots) ;
+  un appui ouvre la fiche du calque. Pas en bas à gauche : le mode zone y met « © OSM · IGN ». Sans elle, l'opérateur
   affiché ne se lirait que dans la fiche.
 - **Antennes** : à partir du zoom 13, un petit pylône par site (gris s'il n'a pas l'opérateur choisi) ; un appui ouvre
-  sa fiche : opérateurs, technologies et bandes, hauteur, secteurs, date de mise en service, numéro de support
-  ANFR, date du fichier. Elles se cachent par l'interrupteur de la fiche du calque (cachées d'office en mode Carte
-  ARCEP).
+  sa fiche, celle d'un waypoint (feuille du bas) : « Antenne · <lieu-dit> », coordonnées, distance et cap depuis la
+  position, « Aller vers ce point », « Alerte de proximité », « Créer un waypoint » (à la place de « Modifier » : une
+  antenne de l'ANFR ne se modifie pas) ; puis opérateurs et générations (« Free : 4G, 5G · Orange : 3G, 4G, 5G »),
+  « hauteur 24 m » (celle du support), secteurs, dates de mise en service, numéro du support et date du fichier.
+  Elles se cachent par l'interrupteur du panneau « Réseau affiché » (cachées d'office en mode Carte ARCEP).
 
 ### 4.8 Au point central et pour le groupe
 
 - **Réseau ici** : quand le calque est dans la pile, le bloc teinté du menu du point central (G12) gagne une ligne,
-  sous l'altitude : « SFR : faible · tous réseaux : bon » (icône de pylône) ; « Pas calculé ici » s'il n'y a rien.
-- **Réseau le plus proche** (**Q 10**) : une ligne du même menu, « Réseau le plus proche », cherche dans la grille la
-  case de classe Moyen ou mieux la plus proche du point (à vol d'oiseau, 5 km au plus) et la montre : repère sur la
-  carte, « 310 m à l'est, 50 m plus haut », « Cible » (le guidage existant).
+  sous « 1854 m · relief » : « Free : faible · tous réseaux : bon » (icône de pylône) ; « Pas calculé ici » s'il n'y
+  a rien.
+- **Réseau le plus proche** (**Q 10**) : une ligne du même menu, sous « Mesurer depuis ici ». La recherche part **du
+  point central** (le centre de l'écran, celui que le menu décrit), pas de la position GPS : la case de classe Moyen
+  ou mieux la plus proche (à vol d'oiseau, 5 km au plus), dite par sa distance, son cap et son dénivelé (« Free moyen
+  à 137 m, cap 42° NE, +113 m »). Un appui en fait la cible du guidage existant, comme « Définir comme cible ».
 - **Membre silencieux** (option, **Q 11**) : dans la liste des membres du partage, un membre dont la dernière position
   tombe dans une case « Aucun » pour tous les réseaux porte « Dernière position sans réseau (calcul) » : on comprend
   pourquoi il ne donne plus de nouvelles, sans rien savoir de son opérateur.
@@ -326,29 +345,40 @@ reprend ; l'inverse si P41.5 passe d'abord.
   les actives (C).
 - **Zones réglementaires** (arrêté de protection de biotope, réserve naturelle…) : contour violet et hachures
   violettes, toujours dessinées : ce sont des règles, pas des recommandations.
-- **Mois** : le mois en cours par défaut ; la fiche du calque a un choix « Mois » pour préparer une sortie à une autre
-  saison (**Q 5**) ; la pastille de légende le rappelle (« Quiétude · décembre »).
-- **Pratiques** : « Toutes » par défaut ; la fiche permet de ne garder que celles qui comptent (terrestre, vertical,
-  aérien), selon la liste de Biodiv'Sports.
+- **Ligne de la fiche** « Zones affichées » (« Toutes les pratiques · décembre · alerte éteinte ») ; elle ouvre le
+  panneau « Zones affichées », sur le modèle de « Conditions d'affichage » :
+  - **Mois** : le mois en cours par défaut (« Décembre (ce mois-ci) »), un autre pour préparer une sortie à une autre
+    saison (**Q 5**) ; la pastille de légende le rappelle (« Quiétude · décembre »).
+  - **Pratiques** : puces, « Toutes » d'office ; les autres (randonnée, ski de rando, raquettes, escalade,
+    parapente…) suivent la liste des pratiques de Biodiv'Sports et ne gardent que les zones qui les concernent.
+  - **Alerte à l'entrée d'une zone** (**Q 12**), éteinte d'office ; vibration et son suivent Réglages ▸ Alertes.
+  - La légende (en vigueur, autre saison, règle) et la source.
 
 ### 5.3 Fiche d'une zone
 
-Feuille du bas (appui sur la zone) : nom ; espèce et son pictogramme ; **barre des douze mois** avec la période (vert)
-et le mois en cours cerclé ; pratiques concernées ; recommandations (texte de Biodiv'Sports, sans HTML) ; structure
-qui a saisi la zone et date de mise à jour ; « En savoir plus » (page de la zone, en ligne) ; « Éviter » (même effet
-que dans le panneau de l'itinéraire) ; mention « Données Biodiv'Sports ».
+La fiche d'un waypoint (feuille du bas, appui sur la zone) : pastille verte et pictogramme, nom, « Zone de quiétude ·
+<espèce> » ; distance et cap jusqu'au bord le plus proche, depuis la position ; la période en clair (« À préserver du
+1er décembre au 30 juin ») et la **barre des douze mois**, la période en vert comme la zone sur la carte, le mois en
+cours marqué ; pratiques concernées ; recommandations (texte de Biodiv'Sports, sans HTML) ; structure qui a saisi la
+zone et date de mise à jour (Q 15). Pas d'« Aller vers ce point » ni de tuiles : une zone à préserver ne se rejoint
+pas. Le ⋮ de l'en-tête donne « Page de la zone » (en ligne). « Éviter » est dans le panneau de l'itinéraire (§ 5.4).
 
 ### 5.4 En préparant un itinéraire
 
 - Quand un itinéraire calculé ou dessiné (P19, P30) **traverse une zone active** au mois choisi (le mois en cours par
-  défaut), son panneau le dit : « Traverse 1 zone de quiétude active : tétras-lyre, jusqu'au 30 juin », avec « Voir »
-  (cadre la carte sur la première) et « Éviter » (**Q 6**, variante A). Une zone réglementaire traversée s'ajoute au
-  message (« ; entre dans 1 réserve naturelle ») sans « Éviter » : ses règles se lisent dans sa fiche.
-- **Éviter** recalcule avec les zones en zones à éviter : BRouter accepte des polygones (`polygons` =
-  `lon,lat,lon,lat,…,poids|…`, interface AIDL de BRouter, vérifiée sur la branche principale) ; avec un poids, la zone
-  devient un détour fortement conseillé plutôt qu'une interdiction : l'itinéraire passe quand même s'il n'y a pas
-  d'autre chemin, et le dit. Exemple de l'aperçu : 4,4 km et 3 h 45 en traversant, 4,6 km et 3 h 45 en contournant.
-  Les cercles à éviter existants (ADR-091) ne changent pas.
+  défaut), l'encart des alertes du panneau « Itinéraire » (sable, celui des alertes de la page Partage) le dit :
+  « Traverse 1 zone de quiétude active », « Tétras-lyre, à préserver jusqu'au 30 juin (790 m). Entre aussi dans 1
+  réserve naturelle (230 m). », avec « Éviter » et « Voir » (cadre la carte sur la zone) (**Q 6**, variante A). Une
+  zone réglementaire traversée s'y ajoute sans « Éviter » : ses règles se lisent dans sa fiche ; seule, elle donne
+  « Entre dans 1 réserve naturelle », « 290 m du trajet : ses règles sont dans sa fiche. », « Voir ».
+- **Éviter** fait de la zone une **« Zone à éviter » de l'éditeur**, la même que « Outils ▸ Éviter une zone »
+  (ADR-091 : rouge pâle, bord pointillé, sens interdit), mais au contour de la zone (polygone) et sans poignée de
+  taille ; « 1 zone évitée » s'ajoute aux chiffres du haut ; le viseur dedans donne « Retirer la zone », qui revient au
+  tracé d'avant. Le calcul passe les zones à BRouter en polygones (`polygons` = `lon,lat,lon,lat,…,poids|…`,
+  interface AIDL de BRouter, vérifiée sur la branche principale) ; avec un poids, la zone devient un détour fortement
+  conseillé plutôt qu'une interdiction : l'itinéraire passe quand même s'il n'y a pas d'autre chemin, et l'encart le
+  dit. Exemple de l'aperçu : 2,59 km, ↑ 759 m, 2 h 51 en traversant ; 2,67 km, ↑ 797 m, ↓ 37 m, 3 h 04 en
+  contournant. Les cercles à éviter existants (ADR-091) ne changent pas.
 - Le calque n'a pas besoin d'être visible pour l'avertissement : il suffit que les données soient sur le téléphone
   (**Q 6** dit si l'avertissement est permanent ou suit l'œil du calque).
 - **Sur le terrain** (**Q 12**) : alerte facultative à l'entrée dans une zone active pendant l'enregistrement ou le
@@ -356,13 +386,19 @@ que dans le panneau de l'itinéraire) ; mention « Données Biodiv'Sports ».
 
 ## 6. Téléchargement avec la zone
 
-- **« Enregistrer une zone »** (ADR-080) : sous « Cartes », une ligne repliable **« Données »** (« Réseau mobile, Zones
-  de quiétude · 2 sur 2 ») avec une ligne par calque de données de la pile, cochée quand le calque y est :
-  - « Réseau mobile · calculé » : « 364 sites (114 Ko) · 3,7 Mo d'altitudes pour le calcul, effacées ensuite ·
-    résultat 576 Ko » ; « Réseau mobile · carte ARCEP » : « 9 couches · 0,6 Mo · ARCEP du 30/06/2026 » ;
-  - « Zones de quiétude de la faune » : « 4 zones · 9 Ko · Biodiv'Sports du 08/12/2026 ».
-  Ce qui est gardé entre dans le total en tête du panneau, comme les cartes ; les altitudes du calcul sont
-  dites à part (téléchargées, pas gardées).
+- **« Enregistrer une zone »** (ADR-080) : sous « Cartes », une ligne repliable **« Données »** (« Réseau mobile,
+  Zones de quiétude de la faune · 2 sur 2 ») avec une ligne par calque de données de la pile, cochée d'office, écrite
+  comme celle d'une carte (ce qui sera téléchargé, puis le poids), sans barre de zooms : les données ne dépendent pas
+  du zoom.
+  - « Réseau mobile · calculé » : « 37 tuiles d'altitudes à télécharger · 5,3 Mo, effacées après le calcul · 5 Ko
+    gardés » ; « Réseau mobile · carte ARCEP » : « 9 tuiles à télécharger · 0,6 Mo · ARCEP du 30/06/2026 » ;
+  - « Zones de quiétude de la faune » : « 4 zones · 9 Ko · Biodiv'Sports du 08/12/2026 », ou « Aucune zone ici ·
+    Biodiv'Sports du 08/12/2026 » (la zone garde alors qu'il n'y en a pas : hors ligne, « aucune zone » et « pas de
+    données » ne se confondent pas).
+  Le total en tête du panneau compte, comme aujourd'hui, ce qui sera téléchargé, altitudes du calcul comprises
+  (« 20,4 Mo », « 599 tuiles à télécharger · 44 déjà stockées » pour le cadre de l'aperçu 10 : 15,1 Mo de cartes et
+  5,3 Mo d'altitudes) ; la ligne du réseau dit ce qui est effacé et ce qui est gardé. Le fichier des antennes de France
+  (2,5 Mo) n'y entre pas : il est sur le téléphone depuis l'ajout du calque et n'appartient à aucune zone (§ 3.3).
 - **Téléchargements** : la zone montre une étape de plus, « Calcul du réseau mobile », avec son avancement.
 - **Stockage** : une ligne « Données ouvertes » (poids par jeu) ; « Mettre à jour » retélécharge les données des
   zones et recalcule si le fichier des antennes a changé.
@@ -409,7 +445,7 @@ extraite par un projet tiers.
 
 - Les deux cartes classent pareil (réseau ou pas) **80 %** de la zone ; des 53 km² sans réseau de l'ARCEP, le calcul en
   trouve 45 % ; 61 % de ce qu'il dit sans réseau l'est aussi pour l'ARCEP.
-- Le calcul est **optimiste** : il faudrait placer le seuil « Aucun » à −14 dB au lieu de −20 dB pour retrouver la
+- Le calcul est **optimiste** : il faudrait placer le seuil « Aucun » à −14,3 dB au lieu de −20 dB pour retrouver la
   surface de l'ARCEP. L'accord point par point n'en progresse pas (78 % au lieu de 80 %) : les écarts tiennent surtout
   à **l'endroit** (vallons, forêt, sites que le calcul voit trop bien), pas au niveau moyen ; un seuil seul ne suffit
   pas à caler. L'écart d'Orange vient surtout de la 3G (sa 2G est éteinte) : les paramètres de la 3G sont trop
