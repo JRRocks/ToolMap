@@ -371,7 +371,7 @@ def scene_block(lat, lon, w, h, zoom=SCENE_ZOOM):
 
 
 def terrain_for(zoom, x0, y0, w, h):
-    dz = min(zoom, DEM_MAX_ZOOM)
+    dz = min(int(math.floor(zoom)), DEM_MAX_ZOOM)  # tiles exist at whole zooms; a screen may be at 14.39
     s = 2 ** (zoom - dz)
     tx0 = int((x0 / s) // TILE) - 1; ty0 = int((y0 / s) // TILE) - 1
     tx1 = int(((x0 + w) / s) // TILE) + 1; ty1 = int(((y0 + h) / s) // TILE) + 1
