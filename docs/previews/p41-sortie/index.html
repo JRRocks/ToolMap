@@ -5,925 +5,427 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>P41.6 à P41.8 — Sortie : heure de demi-tour, retour par le même chemin, veilleur</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400&display=swap');
-:root{
-  --petrol:#163A4A;--teal:#14918C;--nav:#7FD6D1;--onnav:#06302E;
-  --bg:#F2F5F6;--on:#122027;--on2:#506169;--line:#D5DEE2;--outline:#B7C6CC;--tile:#E2ECEF;
-  --err:#BA1A1A;--errc:#FFDAD6;--onerrc:#410002;
-  --amb:#FCEFD6;--onamb:#3F2E00;--amb2:#7A5600;
-  --sec:#D3EEEC;--onsec:#0B5B57;--pc:#D3E6EC;--onpc:#0B2A36;
-  --target:#C2185B;--me:#1E88E5;--rec:#2E9E5B;
-}
+:root{--petrol:#163A4A;--teal:#14918C;--new:#00A99D;--bg:#DDE5E8;--card:#fff;--on:#122027;--on2:#4A5A62;--line:#D5DEE2}
 *{box-sizing:border-box}
-body{margin:0;background:#DDE5E8;font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--on);-webkit-font-smoothing:antialiased}
-main{max-width:920px;margin:0 auto;padding:16px}
-.intro{background:#fff;border-radius:16px;padding:18px 20px;margin:0 0 16px}
-.intro h1{font-size:22px;line-height:28px;font-weight:500;color:var(--petrol);margin:0 0 8px}
+body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--on);-webkit-font-smoothing:antialiased}
+main{max-width:1180px;margin:0 auto;padding:16px}
+.intro{background:var(--card);border-radius:16px;padding:18px 22px;margin:0 0 16px}
+h1{font-size:22px;line-height:28px;font-weight:600;color:var(--petrol);margin:0 0 10px}
 .intro p,.intro li{font-size:14.5px;line-height:21px;color:var(--on2);margin:6px 0}
 .intro ul{margin:4px 0;padding-left:20px}
-.intro b,.txt b{color:var(--on);font-weight:500}
-h2.part{font-size:20px;line-height:26px;color:var(--petrol);margin:26px 4px 10px;font-weight:500}
-section.shot{display:flex;gap:22px;align-items:flex-start;background:#fff;border-radius:16px;padding:16px;margin:0 0 14px}
-.card{width:402px;flex:none;margin:0;background:#fff}
-.tag{display:inline-flex;align-items:center;height:26px;padding:0 12px;border-radius:13px;font-size:13.5px;font-weight:500;margin:0 0 8px;white-space:nowrap}
-.tag.cur{background:#E2ECEF;color:#163A4A}
-.tag.reco{background:#163A4A;color:#fff}
-.tag.alt{background:#14918C;color:#fff}
-.src{font-size:12px;line-height:16px;color:#5F6E74;margin:6px 2px 0}
-.txt{flex:1;min-width:0;font-size:14.5px;line-height:21px;color:var(--on2)}
-.txt h3{font-size:17px;line-height:23px;color:var(--petrol);margin:2px 0 8px;font-weight:500}
-.txt p{margin:0 0 9px}
-.txt ul{margin:0 0 9px;padding-left:18px}
-.q{display:inline-block;background:var(--petrol);color:#fff;border-radius:10px;padding:0 8px;font-size:12.5px;line-height:20px;font-weight:500}
-@media (max-width:780px){section.shot{flex-direction:column}}
-
-/* ---- phone: a 360 × 760 dp screen drawn at 400 × 844 px ---- */
-.ph{position:relative;width:402px;height:846px;border-radius:28px;overflow:hidden;border:1px solid #9FB1B8;background:#fff}
-.scr{position:absolute;left:0;top:0;width:360px;height:760px;transform:scale(1.1111111);transform-origin:0 0;overflow:hidden;font-size:14px;line-height:20px;color:var(--on)}
-.scr>*{position:absolute}
-.tl{font-size:22px;line-height:28px}
-.tm{font-size:16px;line-height:24px;font-weight:500;letter-spacing:.15px}
-.ts{font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px}
-.bl{font-size:16px;line-height:24px;letter-spacing:.3px}
-.bm{font-size:14px;line-height:20px;letter-spacing:.2px}
-.bs{font-size:12px;line-height:16px;letter-spacing:.3px}
-.ll{font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px}
-.v2{color:var(--on2)}
-.map{left:0;top:0;width:360px;height:760px;background:url(carte.svg) no-repeat 0 -320px/360px 1100px}
-.ov{left:0;top:0;width:360px;height:760px}
-.scrim{left:0;top:0;width:360px;height:760px;background:rgba(0,0,0,.32)}
-.pill{left:10px;width:340px;background:rgba(255,255,255,.96);border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.3),0 1px 3px 1px rgba(0,0,0,.12)}
-.pill.err{background:var(--errc);color:var(--onerrc)}
-.pill.amb{background:var(--amb);color:var(--onamb)}
-.render{background-repeat:no-repeat;background-size:360px auto}
-.btn-t{color:var(--petrol);font-weight:500;font-size:14px;line-height:20px;padding:10px 12px;white-space:nowrap}
-.btn-o{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 20px;border:1px solid var(--outline);border-radius:20px;color:var(--petrol);font-weight:500;font-size:14px;white-space:nowrap}
-.btn-f{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 22px;border-radius:20px;background:var(--petrol);color:#fff;font-weight:500;font-size:14px;white-space:nowrap}
-.btn-tonal{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 20px;border-radius:20px;background:var(--sec);color:var(--onsec);font-weight:500;font-size:14px;white-space:nowrap}
-.new{outline:2px dashed var(--teal);outline-offset:1px}
-.newtag{display:inline-block;background:var(--teal);color:#fff;font-size:10px;line-height:14px;font-weight:700;border-radius:7px;padding:0 6px;letter-spacing:.4px;vertical-align:2px}
-.bar{left:0;top:680px;width:360px;height:80px;background:var(--petrol)}
-.bar .it{position:absolute;top:0;width:90px;height:80px;color:#fff;text-align:center}
-.bar .it svg{position:absolute;left:33px;top:16px}
-.bar .it span{position:absolute;left:0;right:0;top:46px;font-size:12.5px;line-height:16px;font-weight:500;letter-spacing:.3px}
-.zoom{width:40px;height:40px;border-radius:20px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center}
-.sheet{left:0;width:360px;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -1px 4px rgba(0,0,0,.15)}
-.handle{position:absolute;left:164px;top:10px;width:32px;height:4px;border-radius:2px;background:#79747E;opacity:.55}
-.row{position:relative;display:flex;align-items:center;gap:16px;padding:8px 16px;min-height:56px}
-.row .tx{flex:1;min-width:0}
-.sw{flex:none;width:52px;height:32px;border-radius:16px;background:var(--teal);position:relative}
-.sw::after{content:"";position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:12px;background:#fff}
-.sw.off{background:#E2ECEF;border:2px solid #72858C}
-.sw.off::after{left:6px;right:auto;top:6px;width:16px;height:16px;background:#72858C}
-.chev{flex:none;width:24px;height:24px}
-.seg{display:flex;border:1px solid var(--outline);border-radius:20px;overflow:hidden;height:40px}
-.seg>div{flex:1;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;color:var(--on);border-left:1px solid var(--outline);white-space:nowrap;padding:0 4px}
-.seg>div:first-child{border-left:0}
-.seg>div.on{background:var(--sec);color:var(--onsec)}
-.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--outline);border-radius:8px;font-size:14px;font-weight:500;color:var(--on);white-space:nowrap}
-.chip.on{background:var(--sec);border-color:var(--sec);color:var(--onsec)}
-.chip.dis{color:#9AA8AE;border-style:dashed}
-.notif{left:8px;width:344px;background:#F4F7F8;border-radius:22px;box-shadow:0 2px 6px rgba(0,0,0,.25);padding:12px 14px 10px}
-.notif .app{display:flex;align-items:center;gap:6px;font-size:12px;line-height:16px;color:var(--on2)}
-.notif .ico{width:18px;height:18px;border-radius:9px;background:var(--petrol);display:flex;align-items:center;justify-content:center}
-.notif .t{font-size:15px;line-height:20px;font-weight:500;margin-top:6px}
-.notif .b{font-size:14px;line-height:19px;color:#3D4D54;margin-top:2px}
-.notif .acts{display:flex;gap:6px;margin-top:8px}
-.notif .acts span{font-size:14px;font-weight:500;color:var(--petrol);padding:6px 8px}
-.top{left:0;top:0;width:360px;height:64px;background:var(--petrol);color:#fff}
-.av{border-radius:50%;background-repeat:no-repeat;background-size:360px auto}
-.sp-wolf{background-image:url(rendus/group-day.png);background-position:-28px -88px;width:48px;height:48px}
-.sp-octo{background-image:url(rendus/group-day.png);background-position:-28px -418px;width:40px;height:40px}
-.sp-robot{background-image:url(rendus/group-day.png);background-position:-28px -485px;width:40px;height:40px}
-.sp-uni{background-image:url(rendus/group-day.png);background-position:-28px -552px;width:40px;height:40px}
-.sp-hiker{mix-blend-mode:multiply;background-image:url(rendus/goto-day.png);background-position:-240px -84px;width:21px;height:20px;background-size:360px auto;flex:none;margin:0 6px}
-.sp-arrow{mix-blend-mode:multiply;background-image:url(rendus/goto-day.png);background-size:360px auto;background-position:-22px -50px;width:32px;height:32px;flex:none}
-/* parts of a render, cut and moved to make room for a new row */
-.stack{left:10px;width:340px;display:flex;flex-direction:column;gap:4px}
-.stack>*{position:relative}
-.stack>.pill{left:0}
-.cut{left:0;width:360px;background-repeat:no-repeat;background-size:360px auto}
-/* the guidance pills, as TargetHud and FollowHud lay them out */
-.hud{display:flex;align-items:center;gap:10px;padding:6px 4px 6px 12px}
-.hud .col{flex:1;min-width:0}
-.hud .st{display:flex;align-items:center}
-.strip{display:flex;align-items:center;gap:8px;margin:0 8px 8px;padding:6px 10px;border-radius:8px;background:#E2ECEF;color:var(--petrol)}
-.strip.red{background:var(--errc);color:#8C1D18}
-.strip.amb{background:var(--amb);color:var(--amb2)}
-.ut{width:18px;height:18px;flex:none}
-.cv{width:18px;height:18px;flex:none;margin-left:auto}
-.prog{display:flex;align-items:center;gap:4px;height:12px}
-.prog i{display:block;height:4px;border-radius:2px;background:var(--petrol)}
-.prog b{display:block;flex:1;height:4px;border-radius:2px;background:var(--sec);position:relative}
-.prog b::after{content:"";position:absolute;right:0;top:0;width:4px;height:4px;border-radius:2px;background:var(--petrol)}
-/* recording chip of the top right corner (RecordingChip) */
-.rchip{right:10px;top:12px;height:32px;padding:0 12px;border-radius:16px;background:var(--teal);color:#fff;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;letter-spacing:.1px;box-shadow:0 1px 3px rgba(0,0,0,.3);white-space:nowrap}
-.rchip i{width:9px;height:9px;border-radius:50%;background:#E53935;border:1.5px solid #fff}
-/* settings */
-.tabs{left:0;width:360px;height:48px;background:var(--petrol);display:flex;padding-left:4px;color:#A9C1C9;overflow:hidden}
-.tabs span{position:relative;padding:14px 14px;font-size:14px;line-height:20px;font-weight:500;white-space:nowrap}
-.tabs span.on{color:#fff}
-.tabs span.on::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--nav)}
-.row .ic{width:24px;height:24px;flex:none}
-.slider{position:relative;height:4px;border-radius:2px;background:#C9D8DD;margin:12px 0 6px}
-.slider i{position:absolute;left:0;top:0;height:4px;border-radius:2px;background:var(--teal)}
-.slider i::after{content:"";position:absolute;right:-2px;top:-8px;width:4px;height:20px;border-radius:2px;background:var(--teal)}
-/* cards of the sharing screen (ShareScreen) */
-.card2{left:12px;width:336px;background:#fff;border-radius:16px}
-.sec{font-size:12px;line-height:16px;font-weight:500;letter-spacing:.5px;color:var(--on2)}
-.fld{position:relative;border:1px solid var(--outline);border-radius:8px;padding:10px 12px;font-size:15px;line-height:20px}
-.fld>.lab{position:absolute;left:8px;top:-8px;background:#fff;padding:0 4px;font-size:12px;line-height:16px;color:var(--on2)}
-.dlg{left:24px;width:312px;background:#F3F7F8;border-radius:28px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
-.menu{background:#F3F7F8;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.2)}
-.dot{display:inline-block;width:8px;height:8px;border-radius:4px;background:#2E7D32;vertical-align:1px}
-.ok{color:#1E6B34}
+.intro b{color:var(--on);font-weight:600}
+code{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-size:13px;background:#EEF3F5;border-radius:4px;padding:0 4px}
+table{border-collapse:collapse;font-size:13.5px;line-height:19px;margin:8px 0 4px}
+th,td{border-bottom:1px solid var(--line);padding:4px 10px 4px 0;text-align:left;vertical-align:top}
+th{color:var(--petrol);font-weight:600}
+td a{color:var(--petrol)}
+h2{font-size:20px;line-height:26px;color:var(--petrol);margin:28px 4px 10px;font-weight:600}
+.grid{display:block}
+.fig{display:flex;gap:22px;align-items:flex-start;background:var(--card);border-radius:16px;padding:16px;margin:0 0 14px}
+.shots{display:flex;gap:10px;flex:none}
+.shots a{display:block;width:340px}
+.shots img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #9FB1B8}
+.shots span{display:block;font-size:12px;line-height:16px;color:var(--on2);margin:4px 2px 0}
+.txt{flex:1;min-width:0}
+.txt h3{font-size:17px;line-height:23px;color:var(--petrol);margin:2px 0 8px;font-weight:600}
+.tag{display:inline-block;height:22px;line-height:22px;padding:0 10px;border-radius:11px;font-size:12.5px;font-weight:600;margin:0 6px 6px 0;white-space:nowrap}
+.tag.cur{background:#E2ECEF;color:var(--petrol)}
+.tag.reco{background:var(--petrol);color:#fff}
+.tag.alt{background:var(--teal);color:#fff}
+.tag.q{background:#FCEFD6;color:#5C4200}
+.txt p{font-size:14.5px;line-height:21px;color:var(--on2);margin:0}
+.txt p b{color:var(--on);font-weight:600}
+@media (max-width:900px){.fig{flex-direction:column}.shots{width:100%}.shots a{width:auto;flex:1 1 0;min-width:0;max-width:340px}}
 </style>
 </head>
 <body>
 <main>
 
 <div class="intro">
-  <h1>Sortie&nbsp;: heure de demi-tour, retour par le même chemin, veilleur (P41.6, P41.7, P41.8)</h1>
-  <p>Conception de la session cloud <b>p41-sortie</b>, le 2026-12-08. Rien n'est codé&nbsp;: ces aperçus attendent vos choix (<code>questions.md</code>). Spécification&nbsp;: <code>docs/specs/sortie.md</code>.</p>
-  <ul>
-    <li><b>1 à 9</b> · P41.6, l'heure limite de demi-tour (N4)</li>
-    <li><b>10 à 14</b> · P41.7, «&nbsp;Revenir par le même chemin&nbsp;» (A8)</li>
-    <li><b>15 à 25</b> · P41.8, l'heure de retour confiée à un veilleur (N8)</li>
-  </ul>
-  <p>Sous chaque téléphone, d'où vient l'image&nbsp;: <b>rendu du code</b> (test de rendu Robolectric du code d'aujourd'hui, dans <code>rendus/</code>), <b>reconstitution</b> (dessin d'après le code Compose), <b>proposé</b> (dessin de ce qui changerait). La carte, les lieux, les heures et les noms sont inventés (le 8 décembre, coucher du soleil à 16:54). Les noms des membres sont ceux des tests de l'application («&nbsp;Pixel 7&nbsp;», «&nbsp;Galaxy A54&nbsp;»). Les rendus du code sont faits en français (<code>OutingBeforeRenderTest</code>, <code>GuidanceRenderTest</code>) ; seule l'heure du nom proposé dans la fenêtre «&nbsp;Enregistrer une trace&nbsp;» (image 18) est celle du rendu.</p>
-  <p>Un contour pointillé turquoise <span class="newtag">NOUVEAU</span> marque ce qui change.</p>
+<h1>Sortie : heure de demi-tour (P41.6), retour par le même chemin (P41.7), heure de retour confiée à un veilleur (P41.8)</h1>
+<p><b>Toutes les images sont des rendus du code de l'application</b>, en français, à la taille du téléphone du contrôle
+sur émulateur (411 × 914 dp ; images de 822 × 1828 px), en thème clair, et en thème sombre pour 3 à 7 et 21 à 23.</p>
+<ul>
+<li><span class="tag cur">Aujourd'hui</span> : l'écran tel que le code d'aujourd'hui le dessine (mêmes composants que
+l'application : pastilles, panneaux, réglages, partage).</li>
+<li><span class="tag reco">Proposé</span> <span class="tag alt">Variante</span> : le même écran, où ce qui est nouveau
+est dessiné avec les pièces de l'application et entouré d'un pointillé vert marqué « NOUVEAU ». Les variantes répondent
+aux questions de <code>questions.md</code> ; la recommandée est toujours la A.</li>
+<li>Les rendus viennent de <code>app/src/test/kotlin/fr/toolmap/outing/OutingSceneRenderTest.kt</code> (Robolectric)
+et sont assemblés par <code>tools/sortie/assemble.py</code> ; tout se refait avec
+<code>bash tools/sortie/rendus.sh</code> (rapport, § 8). La carte est inventée (<code>carte.svg</code>).</li>
+<li><b>L'exemple est inventé</b>, sur Chamonix. Mardi 8 décembre 2026 : départ du parking des Granges (1041 m) à 09:07
+vers la Pointe de la Combe (1932 m) ; coucher du soleil 16:48, fin du crépuscule civil 17:22 (la nuit retenue, selon la
+question 6 de <code>p41-relief</code>) ; à votre allure, demi-tour avant 13:40. Samedi 12 décembre pour P41.8 :
+« Pixel 7 » part, retour prévu 17:00 ; « Galaxy A54 » veille, alarme à 17:30.</li>
+</ul>
+<table>
+<tr><th>Question</th><th>Images</th></tr>
+<tr><td>1. Voir l'heure de demi-tour</td><td><a href="#i03">3</a>, <a href="#i04">4</a>, <a href="#i05">5</a>, <a href="#i05b">5b</a> ; <a href="#i06">6</a> pour les trois ; aujourd'hui <a href="#i01">1</a>, <a href="#i02">2</a></td></tr>
+<tr><td>2. Marge avant la nuit</td><td><a href="#i07">7</a>, <a href="#i09">9</a></td></tr>
+<tr><td>3. Compter le retour</td><td><a href="#i07">7</a>, <a href="#i01c">1c</a></td></tr>
+<tr><td>4. Votre allure</td><td><a href="#i01c">1c</a>, <a href="#i03">3</a>, <a href="#i07">7</a>, <a href="#i09c">9c</a> ; aujourd'hui <a href="#i01b">1b</a>, <a href="#i01">1</a>, <a href="#i09b">9b</a></td></tr>
+<tr><td>5. Lancer le retour</td><td><a href="#i11">11</a>, <a href="#i13">13</a> ; aujourd'hui <a href="#i10">10</a>, <a href="#i12">12</a></td></tr>
+<tr><td>6. Le crochet de l'aller</td><td><a href="#i14a">14a</a>, <a href="#i14b">14b</a></td></tr>
+<tr><td>7. Où confier sa sortie</td><td><a href="#i16">16</a>, <a href="#i17">17</a>, <a href="#i18">18</a> ; aujourd'hui <a href="#i15">15</a>, <a href="#i10">10</a></td></tr>
+<tr><td>8. Marge avant l'alarme</td><td><a href="#i19">19</a></td></tr>
+<tr><td>9. Position pendant la sortie</td><td><a href="#i20">20</a></td></tr>
+<tr><td>10. L'alarme du veilleur</td><td><a href="#i23">23</a>, <a href="#i24">24</a> (et <a href="#i22b">22b</a>)</td></tr>
+<tr><td>11. Si le veilleur ne réagit pas</td><td><a href="#i20">20</a>, <a href="#i25">25</a></td></tr>
+<tr><td>12. « Terminer la sortie » à la main</td><td><a href="#i21">21</a></td></tr>
+<tr><td>13. Les mots</td><td><a href="#i16">16</a>, <a href="#i19">19</a>, <a href="#i21">21</a>, <a href="#i22">22</a>, <a href="#i22b">22b</a>, <a href="#i23">23</a>, <a href="#i24">24</a></td></tr>
+<tr><td>14. Active d'office</td><td><a href="#i09">9</a> ; aujourd'hui <a href="#i08">8</a></td></tr>
+</table>
 </div>
 
-<h2 class="part">P41.6 · Heure limite de demi-tour</h2>
+<h2>P41.6 — L'heure limite de demi-tour</h2>
+<div class="grid">
 
-<!-- 01 ======================================================================================== -->
-<section class="shot" id="01-vers-actuel">
-  <figure class="card">
-    <div class="tag cur">1 · Aujourd'hui : « Aller vers »</div>
-    <div class="ph"><div class="scr" data-map data-shift="100" data-rec="7" data-way="7" data-me="7" data-chip="2 h 25 · 5,20 km" data-zoom data-bar>
-      <div class="pill render" style="top:52px;height:104px;background-image:url(rendus/goto-day.png);background-position:-10px -12px"></div>
-    </div></div>
-    <p class="src">Pastille : rendu du code (<code>GuidanceRenderTest</code>, test de rendu de <code>TargetHud</code>) · puce d'enregistrement : d'après le rendu de <code>RecordingChip</code> · carte et barre : reconstitution, lieux inventés · il est 12:05.</p>
-  </figure>
-  <div class="txt">
-    <h3>Aujourd'hui, « Aller vers » donne une durée, pas d'heure de demi-tour</h3>
-    <p>«&nbsp;3,06 km par les chemins · ↑ 421 m · 1 h 47&nbsp;», «&nbsp;arrivée 13:52&nbsp;» : la durée vient de la <b>règle DIN 33466</b> (4 km/h, 300 m/h en montée, 500 m/h en descente), la même pour tout le monde, sans pauses.</p>
-    <p>Rien ne dit s'il reste assez de jour pour revenir. Dans l'exemple (8 décembre, coucher 16:54), la règle dit qu'on serait de retour au parking à 16:52 : de justesse.</p>
-    <p>En vert, la trace en cours d'enregistrement depuis le parking ; en rouge framboise, le chemin calculé jusqu'à la cible.</p>
-  </div>
+<section class="fig" id="i01">
+<div class="shots"><a href="img/01-vers-actuel.png"><img src="img/01-vers-actuel.png" alt="Image 1" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag cur">Aujourd'hui</span>
+<h3>1 — « Aller vers » à 12:05</h3>
+<p>La pastille « Vers Pointe de la Combe » : 3,06 km par les chemins, ↑ 421 m, <b>1 h 47</b> (règle DIN), arrivée
+13:52. Rien sur la nuit.</p>
+</div>
 </section>
 
-<!-- 02 ======================================================================================== -->
-<section class="shot" id="02-suivi-actuel">
-  <figure class="card">
-    <div class="tag cur">2 · Aujourd'hui : « Suivre cette trace »</div>
-    <div class="ph"><div class="scr" data-map data-follow data-me="7" data-zoom data-bar>
-      <div class="pill render" style="top:12px;height:132px;background-image:url(rendus/follow-day.png);background-position:-10px -12px"></div>
-    </div></div>
-    <p class="src">Pastille : rendu du code (<code>GuidanceRenderTest</code>, test de rendu de <code>FollowHud</code>) · carte et barre : reconstitution.</p>
-  </figure>
-  <div class="txt">
-    <h3>Aujourd'hui, le suivi d'une trace ne donne aucun temps</h3>
-    <p>«&nbsp;6,30 km parcourus · 8,10 km restants&nbsp;», «&nbsp;Écart : 12 m&nbsp;», «&nbsp;Sens inverse&nbsp;», «&nbsp;Arrêter&nbsp;» : des distances seulement.</p>
-    <p>La proposition N4 ajoute à ces deux pastilles l'heure de demi-tour, et au suivi une heure d'arrivée.</p>
-  </div>
+<section class="fig" id="i01b">
+<div class="shots"><a href="img/01b-depart-actuel.png"><img src="img/01b-depart-actuel.png" alt="Image 1b" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag cur">Aujourd'hui</span>
+<h3>1b — La feuille de départ, 09:07 au parking</h3>
+<p>Ouverte par « Y aller » (fiche d'un waypoint) ou « Définir comme cible » : 8,26 km, ↑ 941 m, <b>4 h 16</b>,
+arrivée 13:23 ; « Par les chemins », profils, « Recalculer toutes les », « Partir ».</p>
+</div>
 </section>
 
-<!-- 03 ======================================================================================== -->
-<section class="shot" id="03-demi-tour-A">
-  <figure class="card">
-    <div class="tag reco">3 · Proposé A, recommandé : une ligne dans la pastille</div>
-    <div class="ph"><div class="scr" data-map data-shift="100" data-rec="7" data-way="7" data-me="7" data-chip="2 h 25 · 5,20 km" data-zoom data-bar>
-      <div class="stack" style="top:52px">
-      <div class="pill">
-        <div class="hud" style="padding-bottom:2px">
-          <div class="sp-arrow"></div>
-          <div class="col">
-            <div class="ts">Vers Pointe de la Combe</div>
-            <div class="bm">3,06 km par les chemins · ↑ 421 m · <span class="new">2 h 07</span></div>
-            <div class="st"><span class="bs v2">arrivée <span class="new">14:12</span> · recalcul dans 1 min 40</span><span class="sp-hiker"></span></div>
-          </div>
-          <div class="btn-t">Arrêter</div>
-        </div>
-        <div class="strip new"><svg class="ut" viewBox="0 0 24 24"><path d="M17 20 V10.5 a5 5 0 0 0 -10 0 V16" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3.5 13 L7 16.8 L10.5 13" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span class="ts">Demi-tour avant 13:30</span><span class="bs">· coucher 16:54</span><svg class="cv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
-      </div>
-      </div>
-    </div></div>
-    <p class="src">Proposé : pastille dessinée d'après <code>TargetHud</code> ; il est 12:05.</p>
-  </figure>
-  <div class="txt">
-    <h3>Variante A : l'heure de demi-tour sous les chiffres d'« Aller vers » <span class="q">Question 1</span></h3>
-    <p>Une bande en bas de la pastille : «&nbsp;<b>Demi-tour avant 13:30</b> · coucher 16:54&nbsp;». La toucher ouvre le détail (image 7). Même bande sous la pastille «&nbsp;Suivi : …&nbsp;».</p>
-    <p>La durée et l'arrivée passent à <b>votre allure</b>, apprise sur vos traces : 2 h 07 et 14:12 au lieu de 1 h 47 et 13:52 (marcheur plus lent en montée, pauses comptées, et 15 % plus lent que d'habitude aujourd'hui).</p>
-    <p>13:30 : la dernière heure à laquelle, en faisant demi-tour, on est au parking avant le coucher. Le sommet n'est plus atteignable de jour : par lui, retour vers 18:00.</p>
-    <p>La bande change de couleur : grise tant qu'il reste plus de 30 min, ambre dans les 30 dernières minutes, rouge à l'heure (image 6).</p>
-  </div>
+<section class="fig" id="i01c">
+<div class="shots"><a href="img/01c-depart-propose.png"><img src="img/01c-depart-propose.png" alt="Image 1c" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag reco">Proposé</span><span class="tag q">Q3, Q4</span>
+<h3>1c — La même, à votre allure, avec le retour</h3>
+<p>4 h 25, arrivée 13:32 (allure apprise) ; une ligne avant « Partir » : <b>« Aller et retour : au parking vers 17:00 ·
+nuit 17:22 »</b>, grise ; ambre si le retour passe la nuit. C'est le premier endroit où la nuit se dit.</p>
+</div>
 </section>
 
-<!-- 04 ======================================================================================== -->
-<section class="shot" id="04-demi-tour-B">
-  <figure class="card">
-    <div class="tag alt">4 · Proposé B : une puce à part</div>
-    <div class="ph"><div class="scr" data-map data-shift="100" data-rec="7" data-way="7" data-me="7" data-chip="2 h 25 · 5,20 km" data-zoom data-bar>
-      <div class="stack" style="top:52px">
-      <div class="pill">
-        <div class="hud">
-          <div class="sp-arrow"></div>
-          <div class="col">
-            <div class="ts">Vers Pointe de la Combe</div>
-            <div class="bm">3,06 km par les chemins · ↑ 421 m · <span class="new">2 h 07</span></div>
-            <div class="st"><span class="bs v2">arrivée <span class="new">14:12</span> · recalcul dans 1 min 40</span><span class="sp-hiker"></span></div>
-          </div>
-          <div class="btn-t">Arrêter</div>
-        </div>
-      </div>
-      <div class="pill new" style="align-self:flex-start;width:auto;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 12px;color:var(--petrol)"><svg class="ut" viewBox="0 0 24 24"><path d="M17 20 V10.5 a5 5 0 0 0 -10 0 V16" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3.5 13 L7 16.8 L10.5 13" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span class="ts">Demi-tour 13:30</span><span class="bs v2">· coucher 16:54</span><svg class="cv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
-      </div>
-    </div></div>
-    <p class="src">Proposé : pastille d'après <code>TargetHud</code>, puce d'après <code>MapPill</code> ; il est 12:05.</p>
-  </figure>
-  <div class="txt">
-    <h3>Variante B : une petite puce sous la pastille <span class="q">Question 1</span></h3>
-    <p>La pastille d'«&nbsp;Aller vers&nbsp;» ne change que par sa durée (votre allure). L'heure de demi-tour a sa propre puce, «&nbsp;Demi-tour 13:30 · coucher 16:54&nbsp;», qui prend les mêmes couleurs que la bande de A et ouvre le même détail.</p>
-    <p>Plus visible quand la pastille est repliée ou que d'autres bandeaux s'empilent ; une ligne de plus sur la carte.</p>
-  </div>
+<section class="fig" id="i02">
+<div class="shots"><a href="img/02-suivi-actuel.png"><img src="img/02-suivi-actuel.png" alt="Image 2" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag cur">Aujourd'hui</span>
+<h3>2 — Suivi d'une trace préparée, 12:05</h3>
+<p>« Suivi : Pointe de la Combe », 5,20 km parcourus, 3,06 km restants, « Écart : 12 m », « Sens inverse »,
+« Arrêter ». La trace suivie garde sa couleur (bleue). Aucun temps.</p>
+</div>
 </section>
 
-<!-- 05 ======================================================================================== -->
-<section class="shot" id="05-demi-tour-C">
-  <figure class="card">
-    <div class="tag alt">5 · Proposé C : seulement les alertes</div>
-    <div class="ph"><div class="scr" data-map data-shift="100" data-rec="10.12" data-way="10.12" data-me="10.12" data-chip="3 h 20 · 6,53 km" data-zoom data-bar>
-      <div class="stack" style="top:52px">
-      <div class="pill">
-        <div class="hud">
-          <div class="sp-arrow"></div>
-          <div class="col">
-            <div class="ts">Vers Pointe de la Combe</div>
-            <div class="bm">1,73 km par les chemins · ↑ 238 m · <span class="new">1 h 12</span></div>
-            <div class="st"><span class="bs v2">arrivée <span class="new">14:12</span> · recalcul dans 40 s</span><span class="sp-hiker"></span></div>
-          </div>
-          <div class="btn-t">Arrêter</div>
-        </div>
-      </div>
-      </div>
-      <div class="notif new" style="top:8px">
-        <div class="app"><span class="ico"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M2 19 L9 8 L13 14 L15.5 11 L22 19Z" fill="#fff"/></svg></span>ToolMap · maintenant</div>
-        <div class="t">Demi-tour dans 30 min (13:30)</div>
-        <div class="b">Pour être au départ avant le coucher du soleil (16:54). Par Pointe de la Combe (vers 14:12), retour vers 18:00.</div>
-        <div class="acts"><span>Revenir par le même chemin</span><span>Détails</span></div>
-      </div>
-    </div></div>
-    <p class="src">Proposé : notification d'Android dessinée ; il est 13:00.</p>
-  </figure>
-  <div class="txt">
-    <h3>Variante C : rien en permanence, une alerte au bon moment <span class="q">Question 1</span></h3>
-    <p>La carte reste comme aujourd'hui (seule la durée suit votre allure). ToolMap prévient <b>30 min avant</b> l'heure de demi-tour, puis <b>à l'heure</b> (image 6), et une fois si même un demi-tour immédiat rentrerait après la nuit.</p>
-    <p>Le moins encombrant ; mais on ne voit l'heure qu'en ouvrant le détail.</p>
-    <p>Dans les trois variantes : notification avec vibration et son selon Réglages ▸ Alertes, et la ligne d'«&nbsp;Aller vers&nbsp;» de la notification écran éteint gagne «&nbsp;demi-tour 13:30&nbsp;».</p>
-  </div>
+<section class="fig" id="i03">
+<div class="shots"><a href="img/03-demi-tour-A.png"><img src="img/03-demi-tour-A.png" alt="Image 3" loading="lazy"><span>Clair</span></a><a href="img/03-demi-tour-A-nuit.png"><img src="img/03-demi-tour-A-nuit.png" alt="Image 3, sombre" loading="lazy"><span>Sombre</span></a></div>
+<div class="txt">
+<span class="tag reco">Variante A</span><span class="tag q">Q1</span>
+<h3>3 — Une bande en bas de la pastille, 12:05</h3>
+<p><b>« Demi-tour avant 13:40 · nuit 17:22 »</b>, grise ; ambre dans les 30 dernières minutes, rouge à l'heure. La
+pastille passe à votre allure : 2 h 07, arrivée 14:12 (au lieu de 1 h 47 et 13:52).</p>
+</div>
 </section>
 
-<!-- 06 ======================================================================================== -->
-<section class="shot" id="06-demi-tour-maintenant">
-  <figure class="card">
-    <div class="tag reco">6 · Proposé : à l'heure du demi-tour</div>
-    <div class="ph"><div class="scr" data-map data-shift="260" data-rec="11.89" data-way="11.89" data-me="11.89" data-chip="3 h 50 · 7,30 km" data-zoom data-bar>
-      <div class="stack" style="top:52px">
-      <div class="pill err new" style="padding:8px 12px 6px 12px">
-        <div class="ts">Il est 13:30 : faites demi-tour</div>
-        <div class="bs" style="margin-top:2px">En revenant maintenant, vous êtes au départ vers 16:50, avant le coucher (16:54). Par Pointe de la Combe (vers 14:10), retour vers 18:00.</div>
-        <div style="display:flex;gap:4px;justify-content:flex-end;align-items:center;margin-top:6px"><span class="btn-t" style="color:#8C1D18">Continuer</span><span class="btn-f" style="background:#8C1D18">Revenir par le même chemin</span></div>
-      </div>
-      <div class="pill">
-        <div class="hud" style="padding-bottom:2px">
-          <div class="sp-arrow"></div>
-          <div class="col">
-            <div class="ts">Vers Pointe de la Combe</div>
-            <div class="bm">0,96 km par les chemins · ↑ 132 m · 40 min</div>
-            <div class="st"><span class="bs v2">arrivée 14:10 · recalcul dans 1 min 10</span><span class="sp-hiker"></span></div>
-          </div>
-          <div class="btn-t">Arrêter</div>
-        </div>
-        <div class="strip red"><svg class="ut" viewBox="0 0 24 24"><path d="M17 20 V10.5 a5 5 0 0 0 -10 0 V16" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3.5 13 L7 16.8 L10.5 13" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span class="ts">Demi-tour maintenant</span><span class="bs">· coucher 16:54</span><svg class="cv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
-      </div>
-      </div>
-    </div></div>
-    <p class="src">Proposé : bandeau d'après celui de l'écart de trace (<code>FollowHud</code>, rouge des alertes) ; il est 13:30.</p>
-  </figure>
-  <div class="txt">
-    <h3>À 13:30 : le bandeau rouge, avec le retour en un geste</h3>
-    <p>Comme le bandeau «&nbsp;Hors de la trace&nbsp;» : rouge, au-dessus de la pastille, avec une notification qui vibre et sonne (mêmes boutons).</p>
-    <ul>
-      <li><b>Revenir par le même chemin</b> : arrête «&nbsp;Aller vers&nbsp;» et lance le guidage à l'envers sur la trace en cours (P41.7, image 14).</li>
-      <li><b>Continuer</b> : plus d'alerte pour cette sortie ; la bande reste rouge, «&nbsp;Retour vers 18:00, après le coucher&nbsp;».</li>
-    </ul>
-    <p>Même bandeau dans les variantes B et C. Sans enregistrement en cours, le bouton devient «&nbsp;Suivre le chemin du retour&nbsp;» : le premier chemin calculé depuis le départ, à l'envers.</p>
-  </div>
+<section class="fig" id="i04">
+<div class="shots"><a href="img/04-demi-tour-B.png"><img src="img/04-demi-tour-B.png" alt="Image 4" loading="lazy"><span>Clair</span></a><a href="img/04-demi-tour-B-nuit.png"><img src="img/04-demi-tour-B-nuit.png" alt="Image 4, sombre" loading="lazy"><span>Sombre</span></a></div>
+<div class="txt">
+<span class="tag alt">Variante B</span><span class="tag q">Q1</span>
+<h3>4 — Une puce sous la pastille, 12:05</h3>
+<p><b>« Demi-tour 13:40 · nuit 17:22 »</b>, là où « Hors du chemin » s'affiche aujourd'hui (il viendrait dessous). La
+pastille reste telle qu'aujourd'hui ; une ligne de plus sur la carte.</p>
+</div>
 </section>
 
-<!-- 07 ======================================================================================== -->
-<section class="shot" id="07-feuille-demi-tour">
-  <figure class="card">
-    <div class="tag reco">7 · Proposé : le détail de l'heure de demi-tour</div>
-    <div class="ph"><div class="scr" data-map data-shift="100" data-rec="7" data-way="7" data-me="7" data-chip="2 h 25 · 5,20 km" data-zoom data-bar>
-      <div class="scrim"></div>
-      <div class="sheet new" style="top:58px;height:702px">
-        <div class="handle"></div>
-        <div style="position:absolute;left:20px;right:20px;top:30px">
-          <div class="tl">Demi-tour avant 13:30</div>
-          <div class="bm v2">pour être au départ avant le coucher du soleil (16:54)</div>
-          <svg width="320" height="112" viewBox="0 0 320 112" style="display:block;margin-top:10px">
-            <rect x="241.3" y="0" width="78.7" height="96" fill="#1F3550" opacity=".14"/>
-            <g font-family="Roboto, sans-serif" font-size="10.5" fill="#506169">
-              <text x="0" y="110">12:00</text><text x="82" y="110">14:00</text><text x="164" y="110">16:00</text><text x="246" y="110">18:00</text>
-            </g>
-            <path d="M0 96 H320" stroke="#B7C6CC"/>
-            <path d="M0 96 v4 M98.5 96 v4 M197 96 v4 M295.4 96 v4" stroke="#B7C6CC"/>
-            <text x="2" y="16" font-family="Roboto, sans-serif" font-size="11.5" fill="#122027" font-weight="500">Demi-tour à 13:30</text>
-            <rect x="4.1" y="22" width="69.8" height="10" rx="5" fill="#163A4A"/>
-            <rect x="73.9" y="22" width="164.3" height="10" rx="5" fill="#14918C"/>
-            <circle cx="73.9" cy="27" r="6.5" fill="#fff" stroke="#163A4A" stroke-width="2.5"/>
-            <text x="2" y="58" font-family="Roboto, sans-serif" font-size="11.5" fill="#122027" font-weight="500">Par le sommet</text>
-            <rect x="4.1" y="64" width="104.3" height="10" rx="5" fill="#163A4A"/>
-            <rect x="108.4" y="64" width="132.9" height="10" rx="0" fill="#14918C"/>
-            <rect x="241.3" y="64" width="54.1" height="10" rx="5" fill="#BA1A1A"/>
-            <path d="M108.4 60 v18" stroke="#163A4A" stroke-width="2"/>
-            <text x="246" y="16" font-family="Roboto, sans-serif" font-size="10.5" fill="#506169">nuit 16:54</text>
-            <text x="295" y="88" text-anchor="end" font-family="Roboto, sans-serif" font-size="10.5" fill="#BA1A1A">retour 18:00</text>
-            <text x="238" y="46" text-anchor="end" font-family="Roboto, sans-serif" font-size="10.5" fill="#0B5B57">retour 16:50</text>
-          </svg>
-          <div style="display:flex;justify-content:space-between;margin-top:8px"><span class="bm">Arrivée à Pointe de la Combe</span><span class="ts">vers 14:12 · 2 h 07</span></div>
-          <div style="display:flex;justify-content:space-between;margin-top:4px"><span class="bm">Du sommet au départ</span><span class="ts">3 h 48</span></div>
-          <div style="height:1px;background:var(--line);margin:12px 0 10px"></div>
-          <div class="ts">Nuit</div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><span class="chip on">✓ Coucher 16:54</span><span class="chip">Fin du crépuscule 17:27</span><span class="chip">Heure choisie</span><span class="chip dis">Derrière les crêtes</span></div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="ts">Marge</span><span class="bm">aucune ▾</span></div>
-          <div class="ts" style="margin-top:10px">Compter le retour</div>
-          <div class="seg" style="margin-top:6px"><div class="on">✓ Aller et retour</div><div>Aller seulement</div></div>
-          <div style="height:1px;background:var(--line);margin:12px 0 10px"></div>
-          <div class="ts">Votre allure · randonnée</div>
-          <div class="bm" style="margin-top:2px">plat 4,2 km/h · montée 330 m/h · descente 480 m/h · pauses 12 %</div>
-          <div class="bs v2" style="margin-top:2px">Apprise sur 8 traces (règle DIN : 4 km/h · 300 · 500 m/h). Aujourd'hui, 15 % plus lent que d'habitude.</div>
-          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><span class="btn-t">Fermer</span><span class="btn-o">Revenir par le même chemin</span></div>
-        </div>
-      </div>
-    </div></div>
-    <p class="src">Proposé : feuille dessinée dans le style de la feuille de départ d'« Aller vers » ; il est 12:05.</p>
-  </figure>
-  <div class="txt">
-    <h3>Le détail : d'où vient 13:30, et les réglages de la sortie</h3>
-    <p>Ouvert en touchant la bande (A), la puce (B) ou la notification (C).</p>
-    <ul>
-      <li><b>La frise</b> : en haut, faire demi-tour à 13:30 ramène au départ à 16:50 ; en bas, passer par le sommet ramène à 18:00, après la nuit (zone sombre).</li>
-      <li><b>Nuit</b> <span class="q">Question 2</span> : coucher du soleil (par défaut), fin du crépuscule civil (on y voit encore sans lampe), une heure choisie (dernier bus), et le dernier soleil derrière les crêtes, pour «&nbsp;rentrer au soleil&nbsp;» (en pointillé : il viendra avec P41.4, session <code>p41-relief</code>, et n'apparaît pas avant ; le ciel reste clair après). Si une sortie est confiée à un veilleur (P41.8), son heure de retour compte aussi.</li>
-      <li><b>Compter le retour</b> <span class="q">Question 3</span> : aller et retour par le même chemin (par défaut pour «&nbsp;Aller vers&nbsp;»), ou aller seulement (refuge, autre voiture). Une trace en boucle compte la fin de la boucle.</li>
-      <li><b>Votre allure</b> <span class="q">Question 4</span> : apprise sur vos 10 dernières traces de la même activité, avec vos pauses habituelles et le rythme du jour.</li>
-    </ul>
-    <p>Les choix sont retenus pour les sorties suivantes, comme ceux de la feuille de départ d'«&nbsp;Aller vers&nbsp;».</p>
-  </div>
+<section class="fig" id="i05">
+<div class="shots"><a href="img/05-demi-tour-C.png"><img src="img/05-demi-tour-C.png" alt="Image 5" loading="lazy"><span>Clair</span></a><a href="img/05-demi-tour-C-nuit.png"><img src="img/05-demi-tour-C-nuit.png" alt="Image 5, sombre" loading="lazy"><span>Sombre</span></a></div>
+<div class="txt">
+<span class="tag alt">Variante C</span><span class="tag q">Q1</span>
+<h3>5 — Les alertes seulement : 13:10, une demi-heure avant</h3>
+<p>Un bandeau sous la pastille : <b>« Demi-tour dans 30 min (13:40) »</b>, « Pour être au parking avant la nuit
+(17:22). » Sommet à 1,49 km, ↑ 205 m, 1 h 02.</p>
+</div>
 </section>
 
-<!-- 08 ======================================================================================== -->
-<section class="shot" id="08-reglages-actuel">
-  <figure class="card">
-    <div class="tag cur">8 · Aujourd'hui : Réglages ▸ Alertes</div>
-    <div class="ph"><div class="scr" style="background:#fff url(rendus/alerts-day.png) 0 0/360px auto no-repeat"></div></div>
-    <p class="src">Rendu du code (<code>OutingBeforeRenderTest</code>, test de rendu de <code>SettingsScreen</code> ouvert sur «&nbsp;Alertes&nbsp;», réglages par défaut).</p>
-  </figure>
-  <div class="txt">
-    <h3>Aujourd'hui : les alertes de proximité et d'écart</h3>
-    <p>Six lignes : alerte de proximité et son rayon, alerte d'écart de trace et l'écart toléré, vibration, son.</p>
-  </div>
+<section class="fig" id="i05b">
+<div class="shots"><a href="img/05b-demi-tour-C-notification.png"><img src="img/05b-demi-tour-C-notification.png" alt="Image 5b" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag alt">Variante C</span><span class="tag q">Q1</span>
+<h3>5b — Le même moment, téléphone verrouillé</h3>
+<p>La notification : « Pour être au parking avant la nuit (17:22). Par le sommet (14:12), au parking vers 18:11. »,
+<b>« Revenir par le même chemin »</b> et « Détails ». La même vaut pour A et B.</p>
+</div>
 </section>
 
-<!-- 09 ======================================================================================== -->
-<section class="shot" id="09-reglages-propose">
-  <figure class="card">
-    <div class="tag reco">9 · Proposé : l'heure de demi-tour dans les alertes</div>
-    <div class="ph"><div class="scr" style="background:#fff">
-      <div class="cut" style="top:0;height:112px;background-image:url(rendus/alerts-day.png);background-position:0 0"></div>
-      <div class="cut" style="top:112px;height:192px;background-image:url(rendus/alerts-day.png);background-position:0 -302px"></div>
-      <div class="new" style="left:0;top:304px;width:360px;height:300px;background:#fff">
-        <div class="row" style="min-height:80px"><svg class="ic" viewBox="0 0 24 24"><path d="M17 20 V10.5 a5 5 0 0 0 -10 0 V16" fill="none" stroke="#4F6168" stroke-width="2.2"/><path d="M3.5 13 L7 16.8 L10.5 13" fill="none" stroke="#4F6168" stroke-width="2.2"/></svg><div class="tx"><div class="bl">Heure de demi-tour <span class="newtag">NOUVEAU</span></div><div class="bm v2">Prévient quand il faut revenir pour rentrer avant la nuit</div></div><div class="sw"></div></div>
-        <div class="row" style="min-height:44px;padding:8px 16px 6px"><svg class="ic" viewBox="0 0 24 24"><path d="M2.5 18.5h19" stroke="#4F6168" stroke-width="2" stroke-linecap="round"/><path d="M6.5 18.5a5.5 5.5 0 0 1 11 0" fill="#4F6168"/><path d="M12 6.5v3M4.6 9.6l2 2M19.4 9.6l-2 2" stroke="#4F6168" stroke-width="2" stroke-linecap="round"/></svg><div class="tx"><div class="bl">Nuit</div><div class="bm v2">Coucher du soleil</div></div></div>
-        <div class="seg" style="margin:0 16px 12px"><div class="on">Coucher</div><div>Crépuscule</div><div style="color:#A3B0B5">Crêtes</div></div>
-        <div class="row" style="min-height:44px;padding:8px 16px 6px"><svg class="ic" viewBox="0 0 24 24"><circle cx="13.5" cy="4" r="2" fill="#4F6168"/><path d="M13 7.5l-2.2 6.2 3.2 3.3v4.5M10.8 13.7L8 21M12.6 9l3.6 2.3 2.3-.8M12.4 8.6L9 10.5l-1 3" fill="none" stroke="#4F6168" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="tx"><div class="bl">Allure de marche</div><div class="bm v2">Apprise sur mes traces</div></div></div>
-        <div class="seg" style="margin:0 16px 12px"><div class="on">Apprise</div><div>Règle DIN</div></div>
-      </div>
-      <div class="cut" style="top:604px;height:116px;background-image:url(rendus/alerts-day.png);background-position:0 -494px"></div>
-    </div></div>
-    <p class="src">Proposé, composé sur le rendu de l'image 8 : la page a défilé (la proximité est au-dessus), trois lignes nouvelles entre «&nbsp;Écart toléré&nbsp;» et «&nbsp;Vibration&nbsp;».</p>
-  </figure>
-  <div class="txt">
-    <h3>Un interrupteur et deux choix dans Réglages ▸ Alertes</h3>
-    <ul>
-      <li><b>Heure de demi-tour</b> : actif par défaut ; coupé, ni bande, ni puce, ni alerte, et les deux lignes suivantes disparaissent (comme le rayon sous la proximité).</li>
-      <li><b>Nuit</b> : le choix par défaut de la feuille (image 7) <span class="q">Question 2</span>. «&nbsp;Crêtes&nbsp;», grisé ici, n'apparaîtra qu'avec P41.4 (session <code>p41-relief</code>).</li>
-      <li><b>Allure de marche</b> : apprise sur mes traces, ou la règle DIN pour tout <span class="q">Question 4</span>.</li>
-    </ul>
-    <p>Placé après l'écart de trace, avant «&nbsp;Vibration&nbsp;» et «&nbsp;Son&nbsp;», qui valent pour toutes les alertes.</p>
-  </div>
+<section class="fig" id="i06">
+<div class="shots"><a href="img/06-demi-tour-maintenant.png"><img src="img/06-demi-tour-maintenant.png" alt="Image 6" loading="lazy"><span>Clair</span></a><a href="img/06-demi-tour-maintenant-nuit.png"><img src="img/06-demi-tour-maintenant-nuit.png" alt="Image 6, sombre" loading="lazy"><span>Sombre</span></a></div>
+<div class="txt">
+<span class="tag reco">Proposé</span><span class="tag q">Q1 : les trois</span>
+<h3>6 — 13:40 : faites demi-tour</h3>
+<p>La bande rouge « Demi-tour maintenant · nuit 17:22 », et sous la pastille un bandeau dans le style de ceux du
+suivi : « Il est 13:40 : faites demi-tour », « En revenant maintenant, au parking vers 17:15. » Seule sa rangée de
+boutons est nouvelle : <b>« Continuer »</b> et <b>« Revenir par le même chemin »</b>.</p>
+</div>
 </section>
 
-<h2 class="part">P41.7 · Revenir par le même chemin</h2>
-
-<!-- 10 ======================================================================================== -->
-<section class="shot" id="10-position-actuel">
-  <figure class="card">
-    <div class="tag cur">10 · Aujourd'hui : le menu Position</div>
-    <div class="ph"><div class="scr" style="background:#E4EBCF url(rendus/walking-day.png) 0 0/360px auto no-repeat"></div></div>
-    <p class="src">Rendu du code (<code>OutingBeforeRenderTest.walkingDay</code> : le menu Position avec les chiffres de test du test de rendu existant <code>PositionRenderTest</code>, en français).</p>
-  </figure>
-  <div class="txt">
-    <h3>Aujourd'hui, rien pour revenir sur ses pas</h3>
-    <p>Pendant un enregistrement, le menu Position montre l'enregistreur («&nbsp;● En cours · 1 h 12 · 4,82 km&nbsp;»), mais aucun guidage pour rentrer par le même chemin.</p>
-    <p>Il faut aller chercher la trace en cours dans Traces, «&nbsp;Suivre cette trace&nbsp;», puis «&nbsp;Sens inverse&nbsp;». La traînée de position ne garde que 30 min : trop court pour un retour.</p>
-  </div>
+<section class="fig" id="i07">
+<div class="shots"><a href="img/07-feuille-demi-tour.png"><img src="img/07-feuille-demi-tour.png" alt="Image 7" loading="lazy"><span>Clair</span></a><a href="img/07-feuille-demi-tour-nuit.png"><img src="img/07-feuille-demi-tour-nuit.png" alt="Image 7, sombre" loading="lazy"><span>Sombre</span></a></div>
+<div class="txt">
+<span class="tag reco">Proposé</span><span class="tag q">Q2, Q3, Q4</span>
+<h3>7 — La feuille « Heure de demi-tour », 12:05</h3>
+<p>Ouverte par la bande, la puce ou la notification. La frise : demi-tour à 13:40, au parking à 17:15 ; par le sommet
+(14:12), au parking à 18:11, dans la nuit. Puis « Nuit » (fin du crépuscule · 17:22), <b>« Marge avant la nuit »</b>,
+« Compter le retour », « Votre allure ».</p>
+</div>
 </section>
 
-<!-- 11 ======================================================================================== -->
-<section class="shot" id="11-position-propose">
-  <figure class="card">
-    <div class="tag reco">11 · Proposé A, recommandé : dans le menu Position</div>
-    <div class="ph"><div class="scr" style="background:#E4EBCF">
-      <div class="cut" style="top:0;height:442px;background-image:url(rendus/walking-day.png);background-position:0 -56px"></div>
-      <div class="new" style="left:10px;top:442px;width:340px;height:56px;background:#fff;display:flex;align-items:center;padding:0 12px 0 64px">
-        <div style="flex:1;min-width:0"><div class="bl">Revenir par le même chemin</div><div class="bm v2">Vers le départ · 4,82 km · ≈ 1 h 05</div></div>
-        <svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="#3D4D54" stroke-width="2"/></svg>
-      </div>
-      <div class="cut" style="top:498px;height:262px;background-image:url(rendus/walking-day.png);background-position:0 -498px"></div>
-    </div></div>
-    <p class="src">Proposé, composé sur le rendu de l'image 10 : une ligne de plus sous «&nbsp;Enregistreur de trace&nbsp;», le menu monte d'autant.</p>
-  </figure>
-  <div class="txt">
-    <h3>Variante A : une ligne fille sous l'enregistreur <span class="q">Question 5</span></h3>
-    <p>Comme «&nbsp;Caler l'altitude…&nbsp;» sous «&nbsp;Baromètre&nbsp;» : sans icône, avec la distance du retour et sa durée à votre allure (P41.6).</p>
-    <p>Elle n'apparaît que pendant un enregistrement (en cours ou en pause) d'au moins 50 m. La toucher ferme le menu et lance le guidage à l'envers sur la trace enregistrée jusqu'ici (image 14).</p>
-    <p>Le même retour se lance depuis l'alerte de demi-tour (image 6). «&nbsp;Aller vers&nbsp;» en cours est arrêté : un seul guidage à la fois.</p>
-  </div>
+<section class="fig" id="i08">
+<div class="shots"><a href="img/08-reglages-actuel.png"><img src="img/08-reglages-actuel.png" alt="Image 8" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag cur">Aujourd'hui</span>
+<h3>8 — Réglages ▸ Alertes</h3>
+<p>Les six lignes, réglages d'office : « Alerte de proximité », « Rayon par défaut », « Alerte d'écart de trace »,
+« Écart toléré », « Vibration », « Son ».</p>
+</div>
 </section>
 
-<!-- 12 ======================================================================================== -->
-<section class="shot" id="12-enregistrement-actuel">
-  <figure class="card">
-    <div class="tag cur">12 · Aujourd'hui : la puce d'enregistrement ouverte</div>
-    <div class="ph"><div class="scr" data-map data-rec="7" data-me="7" data-chip="2 h 25 · 5,20 km" data-zoom data-bar>
-      <div style="left:45px;top:44px;width:305px;height:128px;border-radius:12px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.3);background:url(rendus/recording-open-day.png) 0 0/305px 128px"></div>
-    </div></div>
-    <p class="src">Menu : rendu du code (<code>OutingBeforeRenderTest</code>, <code>RecordingChip</code> touchée) · puce d'après le même rendu · carte : reconstitution · il est 12:05.</p>
-  </figure>
-  <div class="txt">
-    <h3>Aujourd'hui : les chiffres, «&nbsp;Pause&nbsp;» et «&nbsp;Arrêter&nbsp;»</h3>
-    <p>La puce turquoise en haut à droite s'ouvre sur la durée, la distance, la vitesse et le dénivelé, avec deux boutons.</p>
-  </div>
+<section class="fig" id="i09">
+<div class="shots"><a href="img/09-reglages-propose.png"><img src="img/09-reglages-propose.png" alt="Image 9" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag reco">Proposé</span><span class="tag q">Q2, Q14</span>
+<h3>9 — Réglages ▸ Alertes, deux lignes de plus</h3>
+<p>Entre « Écart toléré » et « Vibration » : <b>« Heure de demi-tour »</b> (active d'office, question 14), puis
+« Nuit » (« Fin du crépuscule · 17:22 aujourd'hui »), aux mêmes mots que la feuille. Les alertes vibrent et sonnent
+selon « Vibration » et « Son ».</p>
+</div>
 </section>
 
-<!-- 13 ======================================================================================== -->
-<section class="shot" id="13-enregistrement-propose">
-  <figure class="card">
-    <div class="tag alt">13 · Proposé B : dans la puce d'enregistrement</div>
-    <div class="ph"><div class="scr" data-map data-rec="7" data-me="7" data-chip="2 h 25 · 5,20 km" data-zoom data-bar>
-      <div style="left:45px;top:44px;width:305px;height:176px;border-radius:12px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.3);background:#fff">
-        <div style="position:absolute;left:0;top:0;width:305px;height:112px;background:url(rendus/recording-open-day.png) 0 0/305px 128px"></div>
-        <div class="new" style="position:absolute;left:16px;top:116px;width:273px;height:40px;border-radius:12px;background:var(--sec);color:var(--onsec);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:500;font-size:14px"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M17 20 V10.5 a5 5 0 0 0 -10 0 V16" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3.5 13 L7 16.8 L10.5 13" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>Revenir par le même chemin</div>
-        <div style="position:absolute;left:0;top:160px;width:305px;height:16px;background:url(rendus/recording-open-day.png) 0 -112px/305px 128px"></div>
-      </div>
-    </div></div>
-    <p class="src">Proposé, composé sur le rendu de l'image 12 : un bouton de plus sous «&nbsp;Pause&nbsp;» et «&nbsp;Arrêter&nbsp;».</p>
-  </figure>
-  <div class="txt">
-    <h3>Variante B : un bouton dans la puce d'enregistrement <span class="q">Question 5</span></h3>
-    <p>Le retour est rangé avec l'enregistrement qu'il utilise. Plus près de la main que le menu Position (un geste de moins), mais caché tant qu'on n'ouvre pas la puce.</p>
-    <p>Variante C : les deux, ligne du menu Position et bouton de la puce.</p>
-  </div>
+<section class="fig" id="i09b">
+<div class="shots"><a href="img/09b-reperes-actuel.png"><img src="img/09b-reperes-actuel.png" alt="Image 9b" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag cur">Aujourd'hui</span>
+<h3>9b — Réglages ▸ Repères ▸ Aller vers un point</h3>
+<p>« Par les chemins (BRouter) », « Profil », « Recalculer toutes les », « Recalculer si je m'écarte de plus de »,
+« Vibrer en quittant le chemin » (celui de « Hors du chemin », pas du demi-tour).</p>
+</div>
 </section>
 
-<!-- 14 ======================================================================================== -->
-<section class="shot" id="14-retour-pastille">
-  <figure class="card">
-    <div class="tag reco">14 · Proposé : le guidage du retour</div>
-    <div class="ph"><div class="scr" data-map data-back="11.89" data-turn="11.89" data-me="9.9" data-chip="4 h 12 · 8,15 km" data-zoom data-bar>
-      <div class="stack" style="top:52px">
-      <div class="pill new" style="padding:8px 12px 2px">
-        <div class="ts">Retour au départ</div>
-        <div class="prog" style="margin:4px 0"><i style="width:12%"></i><b></b></div>
-        <div class="bm">0,85 km parcourus · 6,45 km restants</div>
-        <div class="bs">Écart : 6 m</div>
-        <div class="strip" style="margin:6px 0 2px"><svg class="ut" viewBox="0 0 24 24"><path d="M2.5 18.5h19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6.5 18.5a5.5 5.5 0 0 1 11 0" fill="currentColor"/><path d="M12 6.5v3M4.6 9.6l2 2M19.4 9.6l-2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="ts">Retour vers 16:50</span><span class="bs">· coucher 16:54</span><svg class="cv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
-        <div style="display:flex"><span class="btn-t">Arrêter</span></div>
-      </div>
-      </div>
-    </div></div>
-    <p class="src">Proposé : pastille d'après <code>FollowHud</code> (image 2) ; après «&nbsp;Revenir par le même chemin&nbsp;» à 13:30 (image 6) ; il est 13:52.</p>
-  </figure>
-  <div class="txt">
-    <h3>Le retour : le suivi de trace d'aujourd'hui, sur la trace de l'aller</h3>
-    <p>En bleu, la trace enregistrée <b>jusqu'au moment du demi-tour</b> (rond blanc), suivie à l'envers. Elle est figée : l'enregistrement continue (le retour fait partie de la sortie), mais le chemin à suivre ne bouge plus.</p>
-    <ul>
-      <li>«&nbsp;Retour au départ&nbsp;» au lieu de «&nbsp;Suivi : …&nbsp;», la barre et les distances du suivi, l'alerte d'écart avec ses réglages (image 9).</li>
-      <li>Avec P41.6, l'heure de retour à votre allure : «&nbsp;Retour vers 16:50 · coucher 16:54&nbsp;», en ambre si elle passe la nuit.</li>
-      <li>Pas de «&nbsp;Sens inverse&nbsp;» : il ramènerait vers le point de demi-tour. «&nbsp;Arrêter&nbsp;» arrête le guidage, pas l'enregistrement.</li>
-    </ul>
-    <p>Une trace qui fait un détour (aller-retour vers un point de vue, boucle dans le brouillard) est suivie telle quelle <span class="q">Question 6</span>.</p>
-  </div>
+<section class="fig" id="i09c">
+<div class="shots"><a href="img/09c-reperes-propose.png"><img src="img/09c-reperes-propose.png" alt="Image 9c" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag reco">Proposé</span><span class="tag q">Q4</span>
+<h3>9c — « Allure de marche » sous « Profil »</h3>
+<p><b>« Allure de marche · Apprise sur mes traces »</b> (ou « Règle DIN ») : le profil choisit le chemin, l'allure
+donne les temps.</p>
+</div>
 </section>
 
-<h2 class="part">P41.8 · Heure de retour confiée à un veilleur</h2>
+</div>
 
-<!-- 15 ======================================================================================== -->
-<section class="shot" id="15-partage-actuel">
-  <figure class="card">
-    <div class="tag cur">15 · Aujourd'hui : le partage de position</div>
-    <div class="ph"><div class="scr" style="background:#F2F5F6 url(rendus/group-day.png) 0 0/360px auto no-repeat"></div></div>
-    <p class="src">Rendu du code (<code>OutingBeforeRenderTest.groupDay</code> : l'écran du partage avec les exemples du test de rendu existant <code>ShareRenderTest</code>, en français ; membres de test).</p>
-  </figure>
-  <div class="txt">
-    <h3>Aujourd'hui : partager sa position, alerter le groupe, les membres</h3>
-    <p>«&nbsp;Envoyer une alerte au groupe&nbsp;» sert quand on peut encore toucher son téléphone. Rien ne prévient quelqu'un si l'on ne rentre pas et que l'on ne peut plus rien envoyer (chute, plus de batterie, plus de réseau).</p>
-    <p>Dans ces exemples, «&nbsp;Pixel 7&nbsp;» part en randonnée et «&nbsp;Galaxy A54&nbsp;», resté en bas, veille sur son retour.</p>
-  </div>
+<h2>P41.7 — Revenir par le même chemin</h2>
+<div class="grid">
+
+<section class="fig" id="i10">
+<div class="shots"><a href="img/10-position-actuel.png"><img src="img/10-position-actuel.png" alt="Image 10" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag cur">Aujourd'hui</span>
+<h3>10 — Le menu Position pendant l'enregistrement, 12:05</h3>
+<p>« Position en temps réel », « La carte suit », « Enregistreur de trace » (● En cours · 2 h 58 · 5,20 km),
+« Baromètre » et « Caler l'altitude… », « Partage de position ».</p>
+</div>
 </section>
 
-<!-- 16 ======================================================================================== -->
-<section class="shot" id="16-confier-entree-A">
-  <figure class="card">
-    <div class="tag reco">16 · Proposé A, recommandé : sur l'écran du partage</div>
-    <div class="ph"><div class="scr" style="background:#F2F5F6">
-      <div class="cut" style="top:0;height:222px;background-image:url(rendus/group-day.png);background-position:0 0"></div>
-      <div class="card2 new" style="top:228px;height:76px;display:flex;align-items:center;gap:20px;padding:0 12px 0 16px">
-        <svg width="24" height="24" viewBox="0 0 24 24" style="flex:none;color:var(--petrol)"><circle cx="12" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4.5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3.5 6.5l3-3M20.5 6.5l-3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <div style="flex:1;min-width:0"><div class="bl">Confier ma sortie</div><div class="bm v2">Un membre veille sur votre retour</div></div>
-        <svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="#3D4D54" stroke-width="2"/></svg>
-      </div>
-      <div class="cut" style="top:310px;height:370px;background-image:url(rendus/group-day.png);background-position:0 -222px"></div>
-      <div class="cut" style="top:680px;height:80px;background-image:url(rendus/group-day.png);background-position:0 -680px"></div>
-    </div></div>
-    <p class="src">Proposé, composé sur le rendu de l'image 15 : une carte de plus sous l'alerte au groupe ; la liste défile sous les boutons du bas.</p>
-  </figure>
-  <div class="txt">
-    <h3>Variante A : «&nbsp;Confier ma sortie&nbsp;», à côté de l'alerte au groupe <span class="q">Question 7</span></h3>
-    <p>Le veilleur est un membre du groupe : l'entrée est là où sont les membres et l'alerte. Elle n'apparaît que dans un groupe «&nbsp;Entre amis&nbsp;» d'au moins deux membres.</p>
-    <p>Une fois la sortie confiée, la carte devient «&nbsp;Ma sortie&nbsp;» (image 21).</p>
-  </div>
+<section class="fig" id="i11">
+<div class="shots"><a href="img/11-position-propose.png"><img src="img/11-position-propose.png" alt="Image 11" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag reco">Variante A</span><span class="tag q">Q5</span>
+<h3>11 — Une ligne sous « Enregistreur de trace »</h3>
+<p><b>« Revenir par le même chemin »</b>, « Vers le départ · 5,20 km · 2 h 23 », comme « Caler l'altitude… » sous
+« Baromètre » ; le panneau grandit d'une ligne vers le haut.</p>
+</div>
 </section>
 
-<!-- 17 ======================================================================================== -->
-<section class="shot" id="17-confier-entree-B">
-  <figure class="card">
-    <div class="tag alt">17 · Proposé B : dans le menu Position</div>
-    <div class="ph"><div class="scr" style="background:#E4EBCF">
-      <div class="cut" style="top:0;height:610px;background-image:url(rendus/walking-day.png);background-position:0 -56px"></div>
-      <div class="new" style="left:10px;top:610px;width:340px;height:56px;background:#fff;display:flex;align-items:center;gap:24px;padding:0 12px 0 16px">
-        <svg width="24" height="24" viewBox="0 0 24 24" style="flex:none;color:#122027"><circle cx="12" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4.5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3.5 6.5l3-3M20.5 6.5l-3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <div style="flex:1;min-width:0"><div class="bl">Confier ma sortie</div><div class="bm v2">Un membre veille sur votre retour</div></div>
-        <svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="#3D4D54" stroke-width="2"/></svg>
-      </div>
-      <div class="cut" style="top:666px;height:94px;background-image:url(rendus/walking-day.png);background-position:0 -666px"></div>
-    </div></div>
-    <p class="src">Proposé, composé sur le rendu de l'image 10 : une ligne de plus sous «&nbsp;Partage de position&nbsp;».</p>
-  </figure>
-  <div class="txt">
-    <h3>Variante B : une ligne du menu Position <span class="q">Question 7</span></h3>
-    <p>Sous «&nbsp;Partage de position&nbsp;», au bout du pouce sur la carte, sans passer par l'écran du partage. Un menu déjà long s'allonge encore d'une ligne.</p>
-  </div>
+<section class="fig" id="i12">
+<div class="shots"><a href="img/12-enregistrement-actuel.png"><img src="img/12-enregistrement-actuel.png" alt="Image 12" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag cur">Aujourd'hui</span>
+<h3>12 — La puce d'enregistrement ouverte</h3>
+<p>Le détail de l'enregistrement en cours, « Pause » et « Arrêter ».</p>
+</div>
 </section>
 
-<!-- 18 ======================================================================================== -->
-<section class="shot" id="18-confier-entree-C">
-  <figure class="card">
-    <div class="tag alt">18 · Proposé C : au départ d'un enregistrement</div>
-    <div class="ph"><div class="scr" data-map data-me="0.2" data-zoom data-bar>
-      <div class="scrim"></div>
-      <div style="left:0;top:41px;width:360px;height:306px;background:url(rendus/record-start-day.png) 0 0/360px auto no-repeat"></div>
-      <div class="new" style="left:0;top:347px;width:360px;height:56px;background:#fff;display:flex;align-items:center;gap:16px;padding:0 20px 0 24px">
-        <svg width="24" height="24" viewBox="0 0 24 24" style="flex:none;color:#4F6168"><circle cx="12" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4.5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3.5 6.5l3-3M20.5 6.5l-3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <div style="flex:1;min-width:0"><div class="bl">Veilleur : aucun</div><div class="bs v2">Un membre veille sur votre retour</div></div>
-        <svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="#3D4D54" stroke-width="2"/></svg>
-      </div>
-      <div style="left:0;top:403px;width:360px;height:316px;background:url(rendus/record-start-day.png) 0 -306px/360px auto no-repeat"></div>
-    </div></div>
-    <p class="src">Fenêtre : rendu du code (<code>OutingBeforeRenderTest</code>, <code>RecordStartDialog</code>, rendue à la largeur de l'écran du test) avec une ligne de plus sous le nom ; l'heure du nom proposé est celle du rendu · carte : reconstitution.</p>
-  </figure>
-  <div class="txt">
-    <h3>Variante C : «&nbsp;Veilleur&nbsp;» dans la fenêtre «&nbsp;Enregistrer une trace&nbsp;» <span class="q">Question 7</span></h3>
-    <p>Au moment exact où l'on part. La ligne ouvre la même feuille (images 19 et 20). Elle n'apparaît que dans un groupe «&nbsp;Entre amis&nbsp;».</p>
-    <p>Mais on ne confie pas toujours sa sortie en enregistrant, et la fenêtre est déjà chargée.</p>
-  </div>
+<section class="fig" id="i13">
+<div class="shots"><a href="img/13-enregistrement-propose.png"><img src="img/13-enregistrement-propose.png" alt="Image 13" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag alt">Variante B</span><span class="tag q">Q5</span>
+<h3>13 — Un bouton dans la puce</h3>
+<p><b>« Revenir par le même chemin »</b>, pleine largeur, sous « Pause » et « Arrêter ». Variante C : 11 et 13.</p>
+</div>
 </section>
 
-<!-- 19 ======================================================================================== -->
-<section class="shot" id="19-confier-feuille">
-  <figure class="card">
-    <div class="tag reco">19 · Proposé : confier sa sortie (haut)</div>
-    <div class="ph"><div class="scr" style="background:#F2F5F6 url(rendus/group-day.png) 0 0/360px auto no-repeat">
-      <div class="scrim"></div>
-      <div class="sheet new" style="top:40px;height:720px;overflow:hidden">
-        <div class="handle"></div>
-        <div style="position:absolute;left:20px;right:20px;top:28px">
-          <div class="tl">Confier ma sortie</div>
-          <div class="bm v2" style="margin-top:4px">Si vous n'avez pas dit «&nbsp;Je suis de retour&nbsp;» à temps, le téléphone de votre veilleur sonne, même si le vôtre n'a plus de réseau ni de batterie.</div>
-          <div class="sec" style="margin-top:14px">VEILLEUR</div>
-          <div style="display:flex;align-items:center;gap:12px;margin-top:6px"><div class="sp-octo av" style="border-radius:50%"></div><div style="flex:1"><div class="bl">Galaxy A54</div><div class="bs ok"><span class="dot"></span> En ligne</div></div><span class="btn-t">Changer</span></div>
-          <div class="sec" style="margin-top:14px">RETOUR PRÉVU</div>
-          <div style="display:flex;gap:10px;margin-top:10px"><div class="fld" style="flex:1"><span class="lab">Jour</span>Aujourd'hui ▾</div><div class="fld" style="width:110px"><span class="lab">Heure</span>18:00</div></div>
-          <div class="bs v2" style="margin-top:4px">D'après «&nbsp;Aller vers&nbsp;» Pointe de la Combe et votre allure.</div>
-          <div class="sec" style="margin-top:14px">MARGE AVANT L'ALARME</div>
-          <div style="display:flex;gap:8px;margin-top:6px"><span class="chip">15 min</span><span class="chip on">✓ 30 min</span><span class="chip">1 h</span><span class="chip">2 h</span></div>
-          <div class="bs v2" style="margin-top:4px">Son téléphone sonnera à 18:30.</div>
-          <div class="sec" style="margin-top:14px">ITINÉRAIRE</div>
-          <div style="display:flex;gap:10px;margin-top:8px">
-            <div style="position:relative;flex:none;width:132px;height:196px;border-radius:12px;overflow:hidden;background:url(carte.svg) 0 -164.3px/132px 403.3px no-repeat">
-              <svg width="132" height="196" viewBox="0 128 360 534" style="position:absolute;left:0;top:0"><polyline points="70,646 92,612 84,580 110,548 104,512 132,480 142,446 150,420 170,388 186,356 205,312 222,272 232,236 246,200 256,172 262,152" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".9"/><polyline points="70,646 92,612 84,580 110,548 104,512 132,480 142,446 150,420 170,388 186,356 205,312 222,272 232,236 246,200 256,172 262,152" fill="none" stroke="#C2185B" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><circle cx="262" cy="152" r="9" fill="#C2185B" stroke="#fff" stroke-width="4"/></svg>
-            </div>
-            <div class="fld" style="flex:1;margin-top:6px"><span class="lab">Description</span>Aller-retour à la Pointe de la Combe par le Col du Plan ; voiture au parking des Granges.</div>
-          </div>
-        </div>
-        <div style="position:absolute;left:0;right:0;bottom:0;height:64px;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:0 16px"><span class="btn-t">Annuler</span><span class="btn-f">Confier à Galaxy A54</span></div>
-      </div>
-    </div></div>
-    <p class="src">Proposé : feuille dessinée dans le style des feuilles de ToolMap, ouverte depuis l'image 16 ; il est 09:38.</p>
-  </figure>
-  <div class="txt">
-    <h3>Le veilleur, l'heure, la marge, l'itinéraire</h3>
-    <ul>
-      <li><b>Veilleur</b> : un membre du groupe, avec son état. Hors ligne depuis plus de 10 min, la feuille le dit : il ne recevra la sortie qu'en revenant en ligne.</li>
-      <li><b>Retour prévu</b> : proposé d'après «&nbsp;Aller vers&nbsp;» ou la trace suivie et votre allure (P41.6), arrondi au quart d'heure ; aujourd'hui ou demain.</li>
-      <li><b>Marge</b> <span class="q">Question 8</span> : le temps laissé avant que son téléphone sonne. 30 min par défaut.</li>
-      <li><b>Itinéraire</b> : ce que ToolMap connaît (cible, trace suivie, itinéraire), dessiné, et un texte libre.</li>
-    </ul>
-    <p>«&nbsp;Confier à Galaxy A54&nbsp;» reste en bas de la feuille ; la suite est sur l'image 20.</p>
-  </div>
+<section class="fig" id="i14">
+<div class="shots"><a href="img/14-retour-pastille.png"><img src="img/14-retour-pastille.png" alt="Image 14" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag reco">Proposé</span>
+<h3>14 — Sur le chemin du retour, 14:30</h3>
+<p>Le suivi d'aujourd'hui, à l'envers, sur la trace en cours figée à 13:40 : <b>« Retour au départ »</b>, 1,59 km
+parcourus, 5,90 km restants, « Écart : 6 m », « Au parking vers 17:15 · nuit 17:22 ». Pas de « Sens inverse ».
+L'enregistrement continue (5 h 23 · 9,08 km).</p>
+</div>
 </section>
 
-<!-- 20 ======================================================================================== -->
-<section class="shot" id="20-confier-feuille-suite">
-  <figure class="card">
-    <div class="tag reco">20 · Proposé : confier sa sortie (bas)</div>
-    <div class="ph"><div class="scr" style="background:#F2F5F6 url(rendus/group-day.png) 0 0/360px auto no-repeat">
-      <div class="scrim"></div>
-      <div class="sheet new" style="top:40px;height:720px;overflow:hidden">
-        <div class="handle"></div>
-        <div style="position:absolute;left:20px;right:20px;top:26px">
-          <div class="sec">POUR LES SECOURS · FACULTATIF</div>
-          <div style="display:flex;gap:10px;margin-top:12px"><div class="fld" style="width:110px"><span class="lab">Personnes</span>2</div><div class="fld" style="flex:1"><span class="lab">Activité</span>Randonnée ▾</div></div>
-          <div class="fld" style="margin-top:14px;color:#8A989E"><span class="lab">Téléphone pour me joindre</span>Facultatif</div>
-          <div class="fld" style="margin-top:14px"><span class="lab">Véhicule</span>Voiture grise, parking des Granges</div>
-          <div class="fld" style="margin-top:14px"><span class="lab">Équipement</span>Frontales, couverture de survie</div>
-          <div class="bs v2" style="margin-top:4px">Retenu pour vos prochaines sorties.</div>
-          <div class="sec" style="margin-top:16px">MA POSITION PENDANT LA SORTIE</div>
-          <div style="display:flex;align-items:center;gap:12px;margin-top:6px"><div style="flex:1"><div class="bl">Toutes les 5 min</div><div class="bm v2">même si «&nbsp;Partager ma position&nbsp;» est coupé</div></div><div class="sw"></div></div>
-          <div class="sec" style="margin-top:16px">SI GALAXY A54 NE RÉAGIT PAS</div>
-          <div style="display:flex;align-items:center;gap:12px;margin-top:6px"><div style="flex:1"><div class="bl">Faire sonner le groupe aussi</div><div class="bm v2">15 min après son alarme, si personne n'a répondu</div></div><div class="sw"></div></div>
-          <div style="margin-top:16px;background:var(--pc);color:var(--onpc);border-radius:12px;padding:10px 12px" class="bm">Son téléphone sonnera à <b style="color:inherit">18:30</b> si vous n'avez pas dit «&nbsp;Je suis de retour&nbsp;». Les membres du groupe peuvent lire votre position, cet itinéraire et les informations pour les secours.</div>
-        </div>
-        <div style="position:absolute;left:0;right:0;bottom:0;height:64px;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:0 16px"><span class="btn-t">Annuler</span><span class="btn-f">Confier à Galaxy A54</span></div>
-      </div>
-    </div></div>
-    <p class="src">Proposé : la même feuille, défilée jusqu'en bas.</p>
-  </figure>
-  <div class="txt">
-    <h3>Pour les secours, la position, le groupe</h3>
-    <ul>
-      <li><b>Pour les secours</b> : nombre de personnes, activité, téléphone, véhicule, équipement. Tout est facultatif, gardé d'une sortie à l'autre, et lu au veilleur s'il doit appeler le 112 (image 25).</li>
-      <li><b>Ma position</b> <span class="q">Question 9</span> : pendant une sortie confiée, la position part toutes les 5 min même si le partage est coupé, pour que le veilleur ait une dernière position récente.</li>
-      <li><b>Si le veilleur ne réagit pas</b> <span class="q">Question 11</span> : les autres membres sonnent 15 min après lui, sauf s'il a répondu.</li>
-    </ul>
-    <p>Après l'envoi : «&nbsp;Envoyé · en attente de son téléphone&nbsp;», puis «&nbsp;✓ Alarme réglée chez Galaxy A54 pour 18:30&nbsp;».</p>
-  </div>
+<section class="fig" id="i14a">
+<div class="shots"><a href="img/14a-detour-saute.png"><img src="img/14a-detour-saute.png" alt="Image 14a" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag reco">Variante A</span><span class="tag q">Q6</span>
+<h3>14a — Le crochet du Lac Vert sauté</h3>
+<p>Le retour saute l'aller-retour de 0,64 km jusqu'au lac (un cul-de-sac fait dans les deux sens) : 5,90 km restants,
+<b>au parking vers 17:15</b>, avant la nuit. Lacets et boucles ne sont jamais coupés.</p>
+</div>
 </section>
 
-<!-- 21 ======================================================================================== -->
-<section class="shot" id="21-randonneur-pendant">
-  <figure class="card">
-    <div class="tag reco">21 · Proposé : chez le randonneur, pendant la sortie</div>
-    <div class="ph"><div class="scr" style="background:#F2F5F6">
-      <div class="cut" style="top:0;height:222px;background-image:url(rendus/group-day.png);background-position:0 0"></div>
-      <div class="card2 new" style="top:228px;height:140px;padding:12px 8px 12px 16px">
-        <div style="display:flex;align-items:center;gap:20px">
-          <svg width="24" height="24" viewBox="0 0 24 24" style="flex:none;color:var(--petrol)"><circle cx="12" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4.5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3.5 6.5l3-3M20.5 6.5l-3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <div style="flex:1;min-width:0"><div class="bl" style="font-weight:500">Ma sortie · retour prévu 18:00</div><div class="bs ok" style="margin-top:2px">✓ Alarme réglée chez Galaxy A54</div><div class="bs v2">pour 18:30 · reçue à 09:41</div></div>
-          <svg width="24" height="24" viewBox="0 0 24 24" style="flex:none"><circle cx="12" cy="5" r="2" fill="#3D4D54"/><circle cx="12" cy="12" r="2" fill="#3D4D54"/><circle cx="12" cy="19" r="2" fill="#3D4D54"/></svg>
-        </div>
-        <div style="display:flex;gap:8px;margin:12px 8px 0 0;justify-content:flex-end"><span class="btn-f">Je suis de retour</span><span class="btn-o">Changer l'heure</span></div>
-      </div>
-      <div class="cut" style="top:374px;height:306px;background-image:url(rendus/group-day.png);background-position:0 -222px"></div>
-      <div class="cut" style="top:680px;height:80px;background-image:url(rendus/group-day.png);background-position:0 -680px"></div>
-    </div></div>
-    <p class="src">Proposé, composé sur le rendu de l'image 15 ; il est 12:05.</p>
-  </figure>
-  <div class="txt">
-    <h3>«&nbsp;Ma sortie&nbsp;» : l'alarme est réglée, «&nbsp;Je suis de retour&nbsp;» à portée</h3>
-    <ul>
-      <li>Le «&nbsp;✓&nbsp;» dit que l'alarme est <b>dans le téléphone du veilleur</b> : à partir de là, rien ne dépend plus du vôtre.</li>
-      <li><b>Je suis de retour</b> : la sortie est close pour tous, l'alarme est retirée. Aussi dans la notification de ToolMap («&nbsp;Sortie confiée · retour 18:00&nbsp;»).</li>
-      <li><b>Changer l'heure</b> : tant que son téléphone n'a pas répondu, la carte dit «&nbsp;Pas encore reçu : il sonnera à l'ancienne heure (18:30)&nbsp;».</li>
-      <li>⋮ : «&nbsp;Annuler la sortie&nbsp;».</li>
-    </ul>
-    <p>Rappels sur votre téléphone, sans réseau : à 18:00 «&nbsp;Êtes-vous de retour ?&nbsp;» (avec «&nbsp;+1 h&nbsp;»), et en revenant près du départ. Jamais de retour annoncé tout seul.</p>
-  </div>
+<section class="fig" id="i14b">
+<div class="shots"><a href="img/14b-detour-suivi.png"><img src="img/14b-detour-suivi.png" alt="Image 14b" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag alt">Variante B</span><span class="tag q">Q6</span>
+<h3>14b — Le chemin de l'aller, crochet compris</h3>
+<p>6,54 km restants, <b>au parking vers 17:27</b>, après la nuit (ligne ambre) ; sauter le crochet quand même ferait
+annoncer « Hors de la trace » à tort.</p>
+</div>
 </section>
 
-<!-- 22 ======================================================================================== -->
-<section class="shot" id="22-veilleur-reception">
-  <figure class="card">
-    <div class="tag reco">22 · Proposé : chez le veilleur, à la réception</div>
-    <div class="ph"><div class="scr" style="background:#F2F5F6">
-      <div class="top"><svg style="position:absolute;left:16px;top:20px" width="24" height="24" viewBox="0 0 24 24"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="2.2"/></svg><div class="tl" style="position:absolute;left:56px;top:6px;color:#fff">Partage de position</div><div class="bm" style="position:absolute;left:56px;top:36px;color:#C9D9DE">Partage actif · 2 connecté(s)</div><svg style="position:absolute;right:14px;top:20px" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2" fill="#fff"/><circle cx="12" cy="12" r="2" fill="#fff"/><circle cx="12" cy="19" r="2" fill="#fff"/></svg></div>
-      <div class="card2" style="top:76px;height:72px;display:flex;align-items:center;gap:16px;padding:0 12px 0 14px"><div class="av" style="width:48px;height:48px;background-image:url(rendus/group-day.png);background-size:432px auto;background-position:-33.6px -501.6px"></div><div style="flex:1"><div class="bl">Partager ma position</div><div class="bm v2">Galaxy A54 (vous) · En ligne</div></div><div class="sw"></div></div>
-      <div class="card2 new" style="top:160px;height:148px;padding:12px 8px 10px 14px">
-        <div style="display:flex;align-items:center;gap:14px"><div class="av" style="width:40px;height:40px;background-image:url(rendus/group-day.png);background-size:300px auto;background-position:-23.33px -73.33px"></div><div style="flex:1;min-width:0"><div class="bl" style="font-weight:500">Vous veillez sur Pixel 7</div><div class="bm v2">Retour prévu 18:00 · alarme à 18:30</div></div></div>
-        <div class="bs ok" style="margin:8px 0 0 54px">✓ Alarme réglée sur ce téléphone</div>
-        <div class="bs v2" style="margin:0 0 0 54px">Dernière position reçue à 09:41</div>
-        <div style="display:flex;gap:4px;margin:8px 0 0 46px"><span class="btn-o">De retour</span><span class="btn-t">Voir sur la carte</span></div>
-      </div>
-      <div class="card2" style="top:320px;height:56px;display:flex;align-items:center;gap:20px;padding:0 16px"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 21s-5-5.3-5-9a5 5 0 0 1 10 0c0 3.7-5 9-5 9z" fill="#D32F2F"/><circle cx="12" cy="12" r="1.8" fill="#fff"/><path d="M7.5 5.5a7 7 0 0 1 9 0M5.3 3.3a10 10 0 0 1 13.4 0" fill="none" stroke="#D32F2F" stroke-width="1.8" stroke-linecap="round"/></svg><div class="bl" style="color:#D32F2F">Envoyer une alerte au groupe</div></div>
-      <div class="ts" style="left:16px;top:392px;font-size:15px">Membres</div><div class="bm v2" style="right:16px;top:392px">Serveur joignable</div>
-      <div class="card2" style="top:420px;height:64px;border-radius:16px 16px 0 0;display:flex;align-items:center;gap:16px;padding:0 0 0 16px"><div class="av" style="width:40px;height:40px;background-image:url(rendus/group-day.png);background-size:300px auto;background-position:-23.33px -73.33px"></div><div style="flex:1"><div class="bl">Pixel 7</div><div class="bm v2">En ligne · Il y a 1 minute</div></div><div style="width:94px;height:40px;background:url(rendus/group-day.png) -252px -418px/360px auto no-repeat"></div></div>
-      <div class="cut" style="top:484px;height:133px;background-image:url(rendus/group-day.png);background-position:0 -470px"></div>
-      <div class="cut" style="top:680px;height:80px;background-image:url(rendus/group-day.png);background-position:0 -680px"></div>
-      <div class="notif new" style="top:8px">
-        <div class="app"><span class="ico"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M2 19 L9 8 L13 14 L15.5 11 L22 19Z" fill="#fff"/></svg></span>ToolMap · maintenant</div>
-        <div class="t">Pixel 7 vous confie sa sortie</div>
-        <div class="b">Retour prévu 18:00. Sans «&nbsp;Je suis de retour&nbsp;» à 18:30, ce téléphone sonnera.</div>
-        <div class="acts"><span>Voir</span><span>Je ne peux pas</span></div>
-      </div>
-    </div></div>
-    <p class="src">Reconstitution de l'écran du partage vu du «&nbsp;Galaxy A54&nbsp;» (avatars, deux membres et boutons du bas repris du rendu de l'image 15) · carte «&nbsp;Vous veillez&nbsp;» et notification : proposé ; il est 09:42.</p>
-  </figure>
-  <div class="txt">
-    <h3>L'alarme est réglée sans rien toucher</h3>
-    <p>Dès que la sortie arrive, le téléphone du veilleur règle une <b>alarme</b> pour 18:30 (comme un réveil : elle sonne même en veille profonde, et Android affiche le réveil dans la barre d'état) et répond «&nbsp;alarme réglée&nbsp;» au randonneur.</p>
-    <ul>
-      <li>Une notification discrète le dit : «&nbsp;Voir&nbsp;» ouvre l'écran du partage, «&nbsp;Je ne peux pas&nbsp;» prévient le randonneur, qui choisit un autre veilleur.</li>
-      <li>La carte «&nbsp;Vous veillez sur Pixel 7&nbsp;» reste là jusqu'à la fin de la sortie ; «&nbsp;De retour&nbsp;» sert si le randonneur a prévenu autrement (appel, SMS).</li>
-      <li>À 18:00, sans nouvelles : une simple notification «&nbsp;Pixel 7 devait rentrer à 18:00 · alarme à 18:30&nbsp;».</li>
-    </ul>
-    <p>Android 14 et plus : la première fois, la notification demande l'autorisation «&nbsp;Alarmes et rappels&nbsp;» (rapport, § autorisations).</p>
-  </div>
+</div>
+
+<h2>P41.8 — L'heure de retour confiée à un veilleur</h2>
+<div class="grid">
+
+<section class="fig" id="i15">
+<div class="shots"><a href="img/15-partage-actuel.png"><img src="img/15-partage-actuel.png" alt="Image 15" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag cur">Aujourd'hui</span>
+<h3>15 — L'écran du partage, samedi 09:05</h3>
+<p>« Partager ma position », « Envoyer une alerte au groupe », les membres, « Messages », « Partager dans le groupe » :
+la page défile en entier ; seul « Inviter » flotte.</p>
+</div>
 </section>
 
-<!-- 23 ======================================================================================== -->
-<section class="shot" id="23-alarme-plein-ecran">
-  <figure class="card">
-    <div class="tag reco">23 · Proposé A, recommandé : l'alarme en plein écran</div>
-    <div class="ph"><div class="scr new" style="background:linear-gradient(#0E2A35,#163A4A 55%,#1C4A5A)">
-      <div class="bm" style="left:0;top:36px;width:360px;text-align:center;color:#BFD5DC">ToolMap · Veille des sorties</div>
-      <div style="left:0;top:58px;width:360px;text-align:center;color:#fff;font-size:64px;line-height:76px;font-weight:300">18:30</div>
-      <svg style="left:120px;top:150px" width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="58" fill="#FFB4AB" opacity=".10"/><circle cx="60" cy="60" r="46" fill="#FFB4AB" opacity=".18"/><circle cx="60" cy="60" r="34" fill="#BA1A1A"/><g transform="translate(42 42) scale(1.5)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.5l3 2"/><path d="M3.5 6.5l3-3M20.5 6.5l-3-3"/></g></svg>
-      <div style="left:24px;top:288px;width:312px;text-align:center;color:#fff;font-size:26px;line-height:32px;font-weight:500">Pixel 7 n'est pas de retour</div>
-      <div class="bl" style="left:24px;top:326px;width:312px;text-align:center;color:#CFE0E5">Retour prévu 18:00 · 30 min de marge dépassées</div>
-      <div style="left:24px;top:386px;width:312px;background:rgba(255,255,255,.10);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;color:#fff"><div class="av" style="width:40px;height:40px;flex:none;background-image:url(rendus/group-day.png);background-size:300px auto;background-position:-23.33px -73.33px"></div><div><div class="ts">Dernière position reçue à 16:42</div><div class="bs" style="color:#CFE0E5">il y a 1 h 48 · 1 935 m · batterie 23 %</div></div></div>
-      <div style="left:24px;top:560px;width:312px;height:56px;border-radius:28px;background:#FFB4AB;color:#690005;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500">Je m'en occupe</div>
-      <div style="left:24px;top:628px;width:312px;height:48px;border-radius:24px;border:1px solid #8FB0BA;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:500">De retour</div>
-      <div style="left:24px;top:688px;width:312px;height:40px;color:#BFD5DC;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500">Reporter de 30 min</div>
-    </div></div>
-    <p class="src">Proposé : écran d'alarme dessiné (sur l'écran verrouillé du veilleur) ; il est 18:30.</p>
-  </figure>
-  <div class="txt">
-    <h3>À 18:30, sans «&nbsp;Je suis de retour&nbsp;» : le téléphone du veilleur sonne <span class="q">Question 10</span></h3>
-    <p>Comme un réveil : écran plein, même verrouillé, sonnerie d'alarme en boucle (elle passe le mode silencieux et, sur la plupart des téléphones, «&nbsp;Ne pas déranger&nbsp;»), vibration.</p>
-    <ul>
-      <li><b>Je m'en occupe</b> : coupe la sonnerie, prévient le groupe, ouvre «&nbsp;Que faire&nbsp;» (image 25).</li>
-      <li><b>De retour</b> : le randonneur a appelé ; la sortie est close pour tous.</li>
-      <li><b>Reporter de 30 min</b> : nouvelle sonnerie à 19:00.</li>
-    </ul>
-    <p>Android 14 et plus réserve le plein écran aux réveils et aux téléphones : ToolMap le demande, et sans lui l'alarme prend la forme de l'image 24.</p>
-  </div>
+<section class="fig" id="i16">
+<div class="shots"><a href="img/16-confier-entree-A.png"><img src="img/16-confier-entree-A.png" alt="Image 16" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag reco">Variante A</span><span class="tag q">Q7, Q13</span>
+<h3>16 — « Confier ma sortie » sur l'écran du partage</h3>
+<p>Un bloc sous « Envoyer une alerte au groupe » : <b>« Confier ma sortie · Un membre du groupe est prévenu si vous ne
+rentrez pas »</b>. La page défile comme aujourd'hui : les membres, « Messages » et « Partager dans le groupe » viennent
+dessous ; seul « Inviter » flotte.</p>
+</div>
 </section>
 
-<!-- 24 ======================================================================================== -->
-<section class="shot" id="24-alarme-notification">
-  <figure class="card">
-    <div class="tag alt">24 · Proposé B : une notification qui sonne en boucle</div>
-    <div class="ph"><div class="scr" style="background:linear-gradient(165deg,#2B4A5C,#10202B 70%)">
-      <div style="left:0;top:70px;width:360px;text-align:center;color:#fff;font-size:72px;line-height:80px;font-weight:300">18:30</div>
-      <div class="bm" style="left:0;top:154px;width:360px;text-align:center;color:#D6E2E6">mardi 8 décembre</div>
-      <div class="notif new" style="top:206px;background:rgba(244,247,248,.96)">
-        <div class="app"><span class="ico" style="background:#BA1A1A"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="13" r="7"/><path d="M12 9.5v3.5"/></svg></span>ToolMap · Veille des sorties · maintenant</div>
-        <div class="t">Pixel 7 n'est pas de retour</div>
-        <div class="b">Retour prévu 18:00, 30 min de marge dépassées. Dernière position reçue à 16:42.</div>
-        <div class="acts"><span style="color:#BA1A1A">Je m'en occupe</span><span>De retour</span><span>+30 min</span></div>
-      </div>
-      <div class="bs" style="left:24px;top:378px;width:312px;text-align:center;color:#C9D6DB">La sonnerie se répète jusqu'à ce que vous touchiez la notification.</div>
-      <svg style="left:168px;top:700px" width="24" height="24" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="#C9D6DB" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#C9D6DB" stroke-width="2"/></svg>
-    </div></div>
-    <p class="src">Proposé : écran verrouillé et notification d'Android dessinés ; il est 18:30.</p>
-  </figure>
-  <div class="txt">
-    <h3>Sans plein écran : la notification insistante <span class="q">Question 10</span></h3>
-    <p>La même alarme, en tête de l'écran verrouillé, avec les mêmes boutons ; la sonnerie se répète jusqu'à ce qu'on la touche. Aucune autorisation spéciale.</p>
-    <p>A (recommandé) : le plein écran de l'image 23 quand Android l'accorde, cette notification sinon. B : toujours cette notification. C : une notification ordinaire, comme l'alerte au groupe d'aujourd'hui (une seule sonnerie).</p>
-  </div>
+<section class="fig" id="i17">
+<div class="shots"><a href="img/17-confier-entree-B.png"><img src="img/17-confier-entree-B.png" alt="Image 17" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag alt">Variante B</span><span class="tag q">Q7</span>
+<h3>17 — Dans le menu Position</h3>
+<p>Au parking, samedi 09:05 : une ligne <b>« Confier ma sortie »</b> sous « Partage de position ».</p>
+</div>
 </section>
 
-<!-- 25 ======================================================================================== -->
-<section class="shot" id="25-que-faire">
-  <figure class="card">
-    <div class="tag reco">25 · Proposé : que faire</div>
-    <div class="ph"><div class="scr new" style="background:#fff">
-      <div class="top"><svg style="position:absolute;left:16px;top:20px" width="24" height="24" viewBox="0 0 24 24"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="2.2"/></svg><div style="position:absolute;left:56px;top:8px;color:#fff;font-size:19px;line-height:26px">Pixel 7 n'est pas de retour</div><div class="bm" style="position:absolute;left:56px;top:36px;color:#C9D9DE">Retour prévu 18:00 · alarme 18:30</div></div>
-      <div style="left:0;top:64px;width:360px;height:44px;background:var(--sec);color:var(--onsec);display:flex;align-items:center;padding:0 4px 0 16px"><div style="flex:1"><div class="bm" style="font-weight:500;line-height:18px">Vous vous en occupez</div><div class="bs" style="line-height:16px">Groupe prévenu à 18:31</div></div><span class="btn-t" style="color:var(--onsec)">De retour</span></div>
-      <div style="left:0;top:108px;width:360px;height:140px;background:url(carte.svg) 0 -470px/360px 1100px no-repeat"></div>
-      <svg style="left:0;top:108px" width="360" height="140" viewBox="0 150 360 140"><polyline points="186,356 205,312 222,272 232,236 246,200 256,172 262,152" fill="none" stroke="#fff" stroke-width="6.5" stroke-linejoin="round" opacity=".9"/><polyline points="186,356 205,312 222,272 232,236 246,200 256,172 262,152" fill="none" stroke="#1E63C4" stroke-width="3.5" stroke-dasharray="7 5" stroke-linejoin="round"/><g transform="translate(225 262)"><circle r="16" fill="#BA1A1A" opacity=".18"/><circle r="7.5" fill="#BA1A1A" stroke="#fff" stroke-width="2.5"/></g><g font-family="Roboto, sans-serif" font-size="11" font-weight="500"><rect x="234" y="266" width="38" height="17" rx="8.5" fill="#fff"/><text x="241" y="278.5" fill="#BA1A1A">16:42</text></g></svg>
-      <div style="left:0;top:248px;width:360px">
-        <div class="row" style="min-height:60px"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.4-6.5-11.5a6.5 6.5 0 0 1 13 0C18.5 14.6 12 21 12 21z" fill="#4F6168"/><circle cx="12" cy="9.5" r="2.4" fill="#fff"/></svg><div class="tx"><div class="bl">Dernière position à 16:42</div><div class="bm v2">il y a 1 h 49 · ± 8 m · 1 935 m · batterie 23 %</div></div></div>
-        <div class="row" style="min-height:60px;align-items:flex-start"><svg class="ic" viewBox="0 0 24 24" style="margin-top:2px"><circle cx="6" cy="18" r="2.5" fill="#4F6168"/><circle cx="18" cy="6" r="2.5" fill="#4F6168"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" fill="none" stroke="#4F6168" stroke-width="2"/></svg><div class="tx"><div class="bl">Itinéraire</div><div class="bm v2">Aller-retour à la Pointe de la Combe par le Col du Plan ; voiture au parking des Granges.</div></div></div>
-        <div style="display:flex;gap:8px;padding:4px 16px 10px"><span class="btn-f" style="background:#BA1A1A;flex:1"><svg width="18" height="18" viewBox="0 0 24 24" style="margin-right:8px"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="#fff"/></svg>Appeler le 112</span></div>
-        <div style="margin:0 12px;background:#F2F5F6;border-radius:16px;padding:10px 12px 8px">
-          <div style="display:flex;align-items:center"><span class="sec" style="flex:1">QUOI DIRE AU 112</span><span class="btn-t" style="padding:4px 8px">Copier</span></div>
-          <ol class="bs" style="margin:2px 0 0;padding-left:16px;color:#22323A">
-            <li>J'appelle pour signaler le retard d'une sortie en montagne : Pixel 7, 2 personnes, randonnée.</li>
-            <li>Départ à 09:40 de 44,9741° N, 5,9622° E (44° 58′ 27″ N, 5° 57′ 44″ E).</li>
-            <li>Itinéraire prévu : aller-retour à la Pointe de la Combe par le Col du Plan ; voiture au parking des Granges. Retour prévu à 18:00, sans nouvelles depuis 16:42.</li>
-            <li>Dernière position reçue à 16:42 : 44,9968° N, 5,9947° E (44° 59′ 48″ N, 5° 59′ 41″ E), altitude 1 935 m, précision 8 m. Batterie 23 %.</li>
-            <li>Véhicule : voiture grise, parking des Granges. Équipement : frontales, couverture de survie.</li>
-            <li>Mon numéro pour vous rappeler : …</li>
-          </ol>
-        </div>
-        <div class="bs v2" style="margin:8px 16px 0">Après l'appel : restez joignable, gardez la ligne libre.</div>
-      </div>
-    </div></div>
-    <p class="src">Proposé : écran dessiné, ouvert par «&nbsp;Je m'en occupe&nbsp;» ; coordonnées inventées ; il est 18:31.</p>
-  </figure>
-  <div class="txt">
-    <h3>Tout ce qu'il faut pour appeler les secours</h3>
-    <ul>
-      <li>La <b>dernière position reçue</b>, son heure et son âge, sa précision, l'altitude et la batterie à ce moment ; l'<b>itinéraire</b> prévu.</li>
-      <li><b>Appeler le 112</b> ouvre le composeur, rien n'est appelé sans vous. «&nbsp;Appeler Pixel 7&nbsp;» s'y ajoute si un numéro a été donné.</li>
-      <li><b>Quoi dire au 112</b> : le texte prêt à lire, rempli avec ce qui a été reçu ; «&nbsp;Copier&nbsp;» pour le coller dans un message. Les coordonnées sont en degrés décimaux et en degrés, minutes, secondes, quel que soit le format choisi dans ToolMap.</li>
-    </ul>
-    <p>Hors réseau, l'écran marche quand même avec ce que le téléphone a reçu, et se met à jour au retour du réseau.</p>
-  </div>
+<section class="fig" id="i18">
+<div class="shots"><a href="img/18-confier-entree-C.png"><img src="img/18-confier-entree-C.png" alt="Image 18" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag alt">Variante C</span><span class="tag q">Q7</span>
+<h3>18 — Au départ de l'enregistrement</h3>
+<p>La fenêtre « Enregistrer une trace » (320 dp, au-dessus du menu Position assombri), une ligne <b>« Veilleur :
+aucun »</b> sous le nom.</p>
+</div>
 </section>
+
+<section class="fig" id="i19">
+<div class="shots"><a href="img/19-confier-feuille.png"><img src="img/19-confier-feuille.png" alt="Image 19" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag reco">Proposé</span><span class="tag q">Q8, Q13</span>
+<h3>19 — La feuille « Confier ma sortie »</h3>
+<p>Veilleur Galaxy A54 ; retour prévu aujourd'hui à 17:00 (d'après « Aller vers » et votre allure, avant la nuit) ;
+<b>marge avant l'alarme 30 min</b>, « Son téléphone sonnera à 17:30. » ; l'itinéraire.</p>
+</div>
+</section>
+
+<section class="fig" id="i20">
+<div class="shots"><a href="img/20-confier-feuille-suite.png"><img src="img/20-confier-feuille-suite.png" alt="Image 20" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag reco">Proposé</span><span class="tag q">Q9, Q11</span>
+<h3>20 — La même, plus bas</h3>
+<p>« Pour les secours », <b>« Ma position pendant la sortie »</b>, <b>« Si Galaxy A54 ne réagit pas »</b>, et « Confier
+à Galaxy A54 ».</p>
+</div>
+</section>
+
+<section class="fig" id="i21">
+<div class="shots"><a href="img/21-randonneur-pendant.png"><img src="img/21-randonneur-pendant.png" alt="Image 21" loading="lazy"><span>Clair</span></a><a href="img/21-randonneur-pendant-nuit.png"><img src="img/21-randonneur-pendant-nuit.png" alt="Image 21, sombre" loading="lazy"><span>Sombre</span></a></div>
+<div class="txt">
+<span class="tag reco">Proposé</span><span class="tag q">Q12, Q13</span>
+<h3>21 — Chez le randonneur, pendant la sortie</h3>
+<p>« Ma sortie · retour prévu 17:00 », « ✓ Confiée à Galaxy A54, reçue à 09:08 », « Son téléphone sonnera à 17:30
+sans nouvelles », <b>« Terminer la sortie »</b> et « Changer l'heure ».</p>
+</div>
+</section>
+
+<section class="fig" id="i22">
+<div class="shots"><a href="img/22-veilleur-reception.png"><img src="img/22-veilleur-reception.png" alt="Image 22" loading="lazy"><span>Clair</span></a><a href="img/22-veilleur-reception-nuit.png"><img src="img/22-veilleur-reception-nuit.png" alt="Image 22, sombre" loading="lazy"><span>Sombre</span></a></div>
+<div class="txt">
+<span class="tag reco">Proposé</span><span class="tag q">Q13</span>
+<h3>22 — Chez le veilleur, à la réception, 09:08</h3>
+<p><b>« Vous veillez sur Pixel 7 »</b>, à la place de « Ma sortie » : « Retour prévu 17:00 · alarme à 17:30 »,
+« ✓ Alarme réglée sur ce téléphone », « Dernière position reçue à 09:08 », « Sortie terminée », « Voir sur la
+carte ».</p>
+</div>
+</section>
+
+<section class="fig" id="i22b">
+<div class="shots"><a href="img/22b-veilleur-notification.png"><img src="img/22b-veilleur-notification.png" alt="Image 22b" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag reco">Proposé</span><span class="tag q">Q10, Q13</span>
+<h3>22b — La notification reçue, téléphone verrouillé</h3>
+<p><b>« Pixel 7 vous confie sa sortie »</b>, « Retour prévu 17:00. Sans nouvelles à 17:30, ce téléphone sonnera. »
+L'alarme est déjà réglée ; la toucher ouvre l'image 22.</p>
+</div>
+</section>
+
+<section class="fig" id="i23">
+<div class="shots"><a href="img/23-alarme-plein-ecran.png"><img src="img/23-alarme-plein-ecran.png" alt="Image 23" loading="lazy"><span>Clair</span></a><a href="img/23-alarme-plein-ecran-nuit.png"><img src="img/23-alarme-plein-ecran-nuit.png" alt="Image 23, sombre" loading="lazy"><span>Sombre</span></a></div>
+<div class="txt">
+<span class="tag reco">Variante A</span><span class="tag q">Q10, Q13</span>
+<h3>23 — 17:30, sans nouvelles : l'alarme en plein écran</h3>
+<p><b>« Pixel 7 n'est pas de retour »</b> ; dernière position reçue à 16:42, à 0,74 km du parking. « Je m'en occupe »,
+« Sortie terminée », « Reporter 30 min ».</p>
+</div>
+</section>
+
+<section class="fig" id="i24">
+<div class="shots"><a href="img/24-alarme-notification.png"><img src="img/24-alarme-notification.png" alt="Image 24" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag alt">Variante B</span><span class="tag q">Q10</span>
+<h3>24 — Sans plein écran : la notification qui sonne</h3>
+<p>Sur le téléphone verrouillé, la sonnerie continue jusqu'à ce qu'on la touche ; « Je m'en occupe », « Sortie
+terminée ». C'est aussi la A quand Android refuse le plein écran.</p>
+</div>
+</section>
+
+<section class="fig" id="i25">
+<div class="shots"><a href="img/25-que-faire.png"><img src="img/25-que-faire.png" alt="Image 25" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag reco">Proposé</span><span class="tag q">Q11</span>
+<h3>25 — « Que faire », 17:31</h3>
+<p>La dernière position reçue (16:42, il y a 49 min ; 45.92824, 6.87491 ; altitude 1108 m, batterie 4 %),
+l'itinéraire, « Appeler le 112 », « Appeler Pixel 7 », et <b>« Quoi dire au 112 »</b>, prêt à lire, avec les
+coordonnées aux deux formats.</p>
+</div>
+</section>
+
+</div>
 </main>
-
-<script>
-// Draws the made-up map, the lines and the chrome of every phone marked data-map (positions along the trail of
-// carte.svg, as fractional indexes of TRAIL: 7 is 12:05, 10.12 is 13:00, 11.89 is 13:30). data-shift moves the map
-// down, as the map follows the walker: carte.svg goes 320 px above the summit (tools/sortie/carte.py).
-(() => {
-  const TRAIL = [[70,646],[92,612],[84,580],[110,548],[104,512],[132,480],[142,446],[150,420],[170,388],[186,356],
-    [205,312],[222,272],[232,236],[246,200],[256,172],[262,152]];
-  const END = TRAIL.length - 1;
-  const P = (f) => {
-    const i = Math.min(Math.floor(f), END - 1), t = f - i, a = TRAIL[i], b = TRAIL[i + 1];
-    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-  };
-  const sub = (f0, f1) => {
-    const pts = [P(f0)];
-    for (let i = Math.floor(f0) + 1; i < f1; i++) pts.push(TRAIL[i]);
-    pts.push(P(f1));
-    return pts;
-  };
-  const curve = (pts) => {
-    let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-    for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-      d += ` C${c1.map((v) => v.toFixed(1)).join(' ')} ${c2.map((v) => v.toFixed(1)).join(' ')} ${p2.map((v) => v.toFixed(1)).join(' ')}`;
-    }
-    return d;
-  };
-  const line = (pts, color, width) =>
-    `<path d="${curve(pts)}" fill="none" stroke="#fff" stroke-width="${width + 3}" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>` +
-    `<path d="${curve(pts)}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const flag = ([x, y]) =>
-    `<g transform="translate(${x} ${y})"><path d="M0 0V-24" stroke="#5E0B2C" stroke-width="2"/><path d="M0 -24L15 -19L0 -13Z" fill="#C2185B" stroke="#5E0B2C" stroke-width="1"/><circle r="3.5" fill="#C2185B" stroke="#fff" stroke-width="1.5"/></g>`;
-  const ICONS = {
-    Menu: '<path d="M2.5 19 L9.5 7.5 L13.5 13.5 L16 10.2 L21.5 19Z" fill="currentColor"/>',
-    Cartes: '<path d="M8.5 4.3 L3.3 6.2 V19.8 L8.5 17.9Z M9.7 4.3 L14.3 6.2 V19.8 L9.7 17.9Z M15.5 6.2 L20.7 4.3 V17.9 L15.5 19.8Z" fill="currentColor"/>',
-    Traces: '<path d="M6 21.5V3.5h9.2l-1 3H19v8.8h-6.4l1-3H8.2v9.2Z" fill="currentColor"/>',
-    Position: '<circle cx="12" cy="12" r="6.6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" stroke="currentColor" stroke-width="2.2"/>',
-  };
-  const bar = (selected) =>
-    '<div class="bar">' +
-    Object.keys(ICONS).map((name, i) => {
-      const on = name === selected;
-      return `<div class="it" style="left:${i * 90}px">` +
-        (on ? '<div style="position:absolute;left:13px;top:12px;width:64px;height:32px;border-radius:16px;background:var(--nav)"></div>' : '') +
-        `<svg width="24" height="24" viewBox="0 0 24 24" style="color:${on ? 'var(--onnav)' : '#fff'}">${ICONS[name]}</svg><span>${name}</span></div>`;
-    }).join('') + '</div>';
-  const zoom = '<div class="zoom" style="left:310px;top:572px"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="#163A4A" stroke-width="2.4"/></svg></div>' +
-    '<div class="zoom" style="left:310px;top:620px"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M5 12h14" stroke="#163A4A" stroke-width="2.4"/></svg></div>';
-  for (const scr of document.querySelectorAll('.scr[data-map]')) {
-    const d = scr.dataset;
-    let svg = '';
-    if (d.follow !== undefined) svg += line(sub(0, END), '#1E63C4', 4.5);
-    if (d.rec) svg += line(sub(0, +d.rec), '#2E9E5B', 4.5);
-    if (d.back) svg += line(sub(0, +d.back), '#1E63C4', 4.5);
-    if (d.way) svg += line(sub(+d.way, END), '#C2185B', 4.5) + flag(TRAIL[END]);
-    if (d.turn) { const [x, y] = P(+d.turn); svg += `<circle cx="${x}" cy="${y}" r="5.5" fill="#fff" stroke="#163A4A" stroke-width="2.5"/>`; }
-    if (d.me) { const [x, y] = P(+d.me); svg += `<circle cx="${x}" cy="${y}" r="17" fill="#1E88E5" opacity=".16"/><circle cx="${x}" cy="${y}" r="7.5" fill="#1E88E5" stroke="#fff" stroke-width="2.5"/>`; }
-    const shift = +(d.shift || 0);
-    let html = `<div class="map" style="background-position:0 ${shift - 320}px"></div><svg class="ov" width="360" height="760" viewBox="0 ${-shift} 360 760">${svg}</svg>`;
-    if (d.zoom !== undefined) html += zoom;
-    if (d.bar !== undefined) html += bar(d.bar);
-    if (d.chip) html += `<div class="rchip"><i></i>${d.chip}</div>`;
-    scr.insertAdjacentHTML('afterbegin', html);
-  }
-})();
-</script>
 </body>
 </html>

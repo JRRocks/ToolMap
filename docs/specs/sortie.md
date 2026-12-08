@@ -65,7 +65,7 @@ veilleur peut servir d'heure limite au demi-tour (§ 2.3).
 - **Partage « Entre amis »** (`docs/specs/p2p-sharing.md`, `docs/specs/firebase-relay.md`) : trames scellées
   AES-256-GCM, types 1 à 16 (`MsgType`) ; le type est en clair dans l'en-tête, une version qui ne le connaît pas jette
   la trame sans ticket (`Problems.expected("mesh.frame.decode")`) ; les points du groupe (P27) sont gardés sur le
-  serveur sous `rooms/<pièce>/b/w/p<16 hex>` (trame de 17 000 caractères au plus, règles déjà publiées) et rejoués à
+  serveur sous `rooms/<pièce>/b/w/p<16 hex>` (trame de 17000 caractères au plus, règles déjà publiées) et rejoués à
   chaque nouvelle liaison ; la dernière position de chaque membre est gardée dans `b/m<id>/p` (avec la batterie).
   Un membre peut être **« À l'écoute »** (P22.3 : son téléphone écoute le groupe sans envoyer sa position). Un point
   envoyé au groupe part **« Silencieux »** ou en **« Alerte »** (feuille « Envoyer au groupe »). L'alerte au groupe
@@ -457,7 +457,7 @@ décider avec la reproduction.
 
 - **Nouveau type de trame `OUTING` (17)**, propagé comme un texte (`ctrl`), rejoué à chaque nouvelle liaison comme un
   point du groupe, et **gardé sur le serveur** sous `rooms/<pièce>/b/w/p<id de la sortie>` : les règles publiées le
-  permettent déjà (`p` + 16 hexadécimaux, 17 000 caractères au plus), rien à republier dans la console. Une version
+  permettent déjà (`p` + 16 hexadécimaux, 17000 caractères au plus), rien à republier dans la console. Une version
   sans P41.8 jette la trame sans ticket (`mesh.frame.decode` ou `mesh.kept.decode`, problèmes prévus) et ne la relaie
   pas.
   - Pas un nouveau genre de point (`GroupItemKind`) : une version plus ancienne montrerait la sortie comme un waypoint.
@@ -485,7 +485,7 @@ décider avec la reproduction.
   86 octets de champs fixes (longueurs et genre du tracé compris), plus les textes et le tracé : **247 octets** avant
   scellement pour la sortie de l'exemple (86 + 54 de description + 99 d'informations pour les secours + 8 pour la
   cible d'« Aller vers », un point), 894 au plus avec un point ; une trace suivie ajoute quelques kilo-octets, et une
-  ligne trop longue est simplifiée par `GroupShape` jusqu'à tenir dans la case (17 000 caractères).
+  ligne trop longue est simplifiée par `GroupShape` jusqu'à tenir dans la case (17000 caractères).
 - **Deux auteurs, une fusion** : chacun ne réécrit que ses champs et augmente sa révision ; à la réception, chaque
   moitié est prise à la plus grande révision (pas de conflit possible entre eux). « Terminée » (de l'un ou de
   l'autre) et « annulée » sont définitifs. Un téléphone qui reçoit un état moins avancé que le sien réécrit la case du

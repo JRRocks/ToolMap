@@ -175,7 +175,13 @@ def main():
     print(f"Départ {clock(START)} du parking ({START_ELE:.0f} m) ; à {clock(NOW)} : {WALKED_KM} km, "
           f"↑ {WALKED_UP_M:.0f} m, ↓ {WALKED_DOWN_M:.0f} m faits, {HERE_ELE:.0f} m ; sommet à {LEFT_KM} km, "
           f"↑ {LEFT_UP_M:.0f} m, {SUMMIT_ELE:.0f} m")
-    nights = (("fin du crépuscule civil", dusk), ("coucher", sunset), ("derrière les crêtes", RIDGES))
+    nights = (
+        ("fin du crépuscule civil", dusk),
+        ("fin du crépuscule, marge 15 min,", dusk - datetime.timedelta(minutes=15)),
+        ("fin du crépuscule, marge 30 min,", dusk - datetime.timedelta(minutes=30)),
+        ("coucher", sunset),
+        ("derrière les crêtes", RIDGES),
+    )
     for name, pace in (("règle DIN 33466", DIN), ("allure apprise", LEARNED)):
         up = ahead_hours(pace, LEFT_KM)
         down = back_hours(pace, LEFT_KM)
