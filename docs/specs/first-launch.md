@@ -45,7 +45,11 @@ Dans chaque forme :
 
 Pays trouvé **sans autorisation**, dans cet ordre : pays du réseau mobile (`TelephonyManager.getNetworkCountryIso()`),
 pays de la carte SIM (`getSimCountryIso()`), pays de la langue du téléphone (`Locale.getDefault().country`). « Changer »
-ouvre une courte liste de pays. Table dans `:core` (`RecommendedMaps`), la première carte est « Conseillée » :
+ouvre une courte liste de pays. Piège : `getNetworkCountryIso()` lève `UnsupportedOperationException` sur un appareil
+sans `FEATURE_TELEPHONY_RADIO_ACCESS` (tablette en Wi-Fi seul, par exemple ; référence Android), et `getSimCountryIso()`
+demande `FEATURE_TELEPHONY_SUBSCRIPTION` : tester `PackageManager.hasSystemFeature` avant chaque appel (`FEATURE_TELEPHONY`
+avant Android 13) et passer sinon à l'étape suivante, sans exception. Table dans `:core` (`RecommendedMaps`), la première
+carte est « Conseillée » :
 
 | Pays | Conseillée | Autres choix |
 |---|---|---|
@@ -98,7 +102,7 @@ Comptes de tuiles (carré centré à 45,2° N, calcul de cette session) et poids
 
 - Seulement après une **première installation** : `PackageInfo.firstInstallTime == lastUpdateTime` au premier
   démarrage d'une version qui a l'accueil, et le drapeau `welcomeSeen` des réglages encore faux. Une mise à jour ne le
-  montre pas ; une réinstallation (données effacées) le montre.
+  montre pas ; une désinstallation suivie d'une nouvelle installation le montre de nouveau.
 - Une fois fermé (par « Passer » ou à la fin), `welcomeSeen` passe à vrai et l'accueil ne revient plus de lui-même.
 - « Revoir l'accueil » dans « Plus », sous « Nouveautés » (aperçu `q11-a`).
 
@@ -124,7 +128,7 @@ de la zone hors ligne de l'étape 3, que l'utilisateur choisit et voit avant de 
 | Tâche | Contenu | Critères d'acceptation |
 |---|---|---|
 | P41.17.1 | `:core` : `RecommendedMaps` (table du § 3.2), choix du pays (réseau, SIM, langue), plan de zone « ce que montre le favori » (plages d'affichage ∩ zooms 6 à 16), drapeau `welcomeSeen` | Tests JVM : France → « Rando été » d'abord, Suisse → swisstopo, pays inconnu → OpenTopoMap ; plan de « Rando été » sur 10 km à 45,2° N = 1 698 tuiles ; un ancien fichier de réglages se relit |
-| P41.17.2 | `:app` : accueil dans la forme choisie (question 6), étape 1, « Passer », Retour, glissement | Montré après une première installation, pas après une mise à jour (test Robolectric des deux cas) ; « Passer » ferme tout d'un toucher depuis chaque étape ; captures de l'émulateur à côté des aperçus validés |
+| P41.17.2 | `:app` : accueil dans la forme choisie (question 6), étape 1 (lecture du pays sur le téléphone), « Passer », Retour, glissement | Montré après une première installation, pas après une mise à jour (test Robolectric des deux cas) ; appareil sans téléphonie (test Robolectric) : pays de la langue, aucune exception ; « Passer » ferme tout d'un toucher depuis chaque étape ; captures de l'émulateur à côté des aperçus validés |
 | P41.17.3 | Étape 2 : boutons qui lancent les demandes existantes, états « Accordée » et « Réglages », ligne Notifications cachée sous Android 13 | Sur l'émulateur (API 34) : chaque bouton ouvre la fenêtre du système, l'état suit au retour |
 | P41.17.4 | Étape 3 : carte sur la position, carré, tailles, estimation, lancement du téléchargement existant, cas sans position | Le travail de téléchargement est créé avec le plan attendu (test) ; sur l'émulateur, une zone de 1 km se télécharge et s'affiche hors ligne |
 | P41.17.5 | « Revoir l'accueil » dans « Plus » (question 11), `ui-index.md`, texte des Nouveautés | Capture à côté de l'aperçu validé |

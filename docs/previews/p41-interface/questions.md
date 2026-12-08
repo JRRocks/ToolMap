@@ -43,9 +43,10 @@ Aujourd'hui : images `q2-actuel` et `rendu-menu-nuit` (menu), `q2-reglages-actue
 (Réglages).
 
 **3. Sortir du rouge tout seul**
-- **a (recommandé) : le rouge s'éteint quand le soleil se lève là où vous êtes ; réglage « Couleurs au lever du soleil »,
-  allumé d'office** (image `q2-reglages`). Sinon, un rouge oublié la veille donne au matin un écran rouge et sombre,
-  illisible en plein jour.
+- **a (recommandé) : le rouge s'éteint au lever du soleil qui suit son allumage, là où vous êtes ; réglage « Couleurs au
+  lever du soleil », allumé d'office** (image `q2-reglages`). Sinon, un rouge oublié la veille donne au matin un écran
+  rouge et sombre, illisible en plein jour. Un rouge allumé en plein jour (dans une tente, par exemple) reste allumé
+  jusqu'au lever suivant.
 - b : la même chose, mais le réglage est éteint d'office.
 - c : en plus, le rouge s'allume tout seul au coucher du soleil (s'il était choisi la veille).
 - d : jamais d'automatisme.
@@ -154,8 +155,8 @@ ligne « Revoir l'accueil » rangée dans « Plus » (question 11).
 | `q2-actuel` | Aujourd'hui : le menu, « Mode nuit » allumé. |
 | `q2-a` | 2 a : le même menu, rouge allumé (le cadre orange en pointillés ne sert qu'à l'aperçu : il montre ce qui change). |
 | `q2-a-off` | 2 a : le même menu, rouge éteint (sous-titre « Met tout l'écran en rouge »). |
-| `q2-b` | 2 b : trois choix dans la ligne « Mode nuit ». |
-| `q2-c` | 2 c : une deuxième ligne « Écran rouge ». |
+| `q2-b` | 2 b : trois choix dans la ligne « Mode nuit », rouge éteint. |
+| `q2-c` | 2 c : une deuxième ligne « Écran rouge », rouge éteint. |
 | `q2-reglages` | 2 a, 3 a, 5 a : Réglages ▸ Affichage, bloc « Mode nuit » proposé. |
 | `q2-reglages-actuel` | Aujourd'hui : Réglages ▸ Affichage (reconstitution ; rendu réel : `rendu-reglages-affichage-nuit`). |
 | `q4-a` | 4 a : Réglages en rouge, barres du téléphone masquées. |

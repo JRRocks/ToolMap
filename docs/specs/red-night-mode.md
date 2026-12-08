@@ -48,7 +48,7 @@ exactement cette matrice (`feColorMatrix`, `color-interpolation-filters="sRGB"`)
 
 | | Comment | Ce qui passe en rouge | Travail | Risques |
 |---|---|---|---|---|
-| **T1 (conseillée)** | Un filtre de couleur sur chaque fenêtre de l'application : vue racine en couche matérielle avec un `Paint` qui porte la matrice (`View.setLayerType(LAYER_TYPE_HARDWARE, paint)`) ; la carte en **TextureView** pendant le rouge (`MapLibreMapOptions.textureMode(true)` et `MapView(Context, MapLibreMapOptions)`, présents dans MapLibre 13.6.1 : vérifié dans l'AAR du cache Gradle) | Tout ce que dessine l'application : carte, traces, point de position, icônes, images, les 49 couleurs écrites en dur (20 fichiers hors du thème), les 367 dessins vectoriels, le logo et l'attribution de MapLibre | Petit : un point d'entrée par sorte de fenêtre (§ 3.3) ; la `MapView` recréée quand le rouge change | Coût de la TextureView et de la couche hors écran (à mesurer, P41.16.7) ; carte rechargée (≈ 1 s) à l'allumage et à l'extinction |
+| **T1 (conseillée)** | Un filtre de couleur sur chaque fenêtre de l'application : vue racine en couche matérielle avec un `Paint` qui porte la matrice (`View.setLayerType(LAYER_TYPE_HARDWARE, paint)`) ; la carte en **TextureView** pendant le rouge (`MapLibreMapOptions.textureMode(true)` et `MapView(Context, MapLibreMapOptions)`, présents dans MapLibre 13.6.1 : vérifié dans l'AAR du cache Gradle) | Tout ce que dessine l'application : carte, traces, point de position, icônes, images, les 49 couleurs écrites en dur (20 fichiers hors du thème), les 367 dessins vectoriels (le logo et l'attribution de MapLibre sont déjà masqués : `map/MapController.kt:187`) | Petit : un point d'entrée par sorte de fenêtre (§ 3.3) ; la `MapView` recréée quand le rouge change | Coût de la TextureView et de la couche hors écran (à mesurer, P41.16.7) ; carte rechargée (≈ 1 s) à l'allumage et à l'extinction |
 | T2 | Un thème Compose rouge, les tuiles recolorées par l'intercepteur, le style MapLibre recoloré (traces, symboles, textes), des copies rouges des icônes, le point de position teinté | Ce qu'on a pensé à recolorer | Gros : chaque couleur en dur, chaque image, chaque couche du style | Oublis : un seul pixel vert suffit à gêner |
 | T3 (repli de T1) | Le filtre de T1 pour les fenêtres, mais la carte reste en SurfaceView : tuiles recolorées par l'intercepteur avec la matrice du moteur natif (0,31 ms la tuile, PNG 0,6 à 0,8 ms : `native-engine.md` § 4.3 ter), style vectoriel recoloré par des expressions | Tout, si le style est complet | Moyen | Tuiles recomposées en changeant de mode (recette dans l'adresse, comme les modes de fusion, ADR-111) |
 | T4 (écartée) | Un post-traitement OpenGL dans MapLibre (calque personnalisé) | La carte seulement | Gros (code natif C++) | Un code natif de plus à entretenir |
@@ -122,10 +122,14 @@ Les waypoints gardent leur anneau blanc, qui suffit. Les couleurs des traces ne 
   allumé. Le menu ne grandit pas (l'utilisateur tient à ne pas encombrer les menus : sa remarque sur N3). Genre par
   défaut proposé : « Tout en rouge », ce que demande A7 ; l'assombrissement seul reste à un choix de là.
 - 2 b : trois choix dans la ligne du menu (« Non · Rouge · Sombre ») ; 2 c : une deuxième ligne « Écran rouge ».
-- Question 3 : le rouge s'éteint seul quand le soleil se lève là où l'on est (dernière position connue, sinon centre de la
-  carte), vérifié au lancement, au retour dans l'application et chaque minute ensuite. Sans cela, qui oublie le rouge
-  retrouve au matin un écran rouge et sombre, illisible en plein jour. Calcul du lever : brique `astro-soleil-lune` de la
-  Library (Kotlin pur, NOAA, 13 tests ; 🟡), à reprendre dans `:core`.
+- Question 3 : le rouge s'éteint seul au **premier lever du soleil qui suit son allumage**, là où l'on est (dernière
+  position connue, sinon centre de la carte). L'instant d'allumage est gardé (`redSince`) ; la règle est vérifiée au
+  lancement, au retour dans l'application et chaque minute ensuite : « un lever a-t-il eu lieu entre `redSince` et
+  maintenant ? ». Un rouge allumé en plein jour (tente, abri) reste donc allumé jusqu'au lever suivant ; pendant la nuit
+  polaire, il reste allumé. Sans cette sortie, qui oublie le rouge retrouve au matin un écran rouge et sombre, illisible
+  en plein jour. Calcul du lever : brique `astro-soleil-lune` de la Library (Kotlin pur, NOAA, 13 tests ; 🟡), à reprendre
+  dans `:core` (seuls `SolarCalculator` et `SunTimes`, package renommé). Sa précision vérifiée est de 4 à 6 minutes contre
+  les éphémérides publiées : assez pour cet usage.
 
 ### 3.8 Réglages
 
@@ -138,6 +142,7 @@ Les waypoints gardent leur anneau blanc, qui suffit. Les couleurs des traces ne 
 | `nightPercent` | inchangé (60) | assombrissement de la carte, dans les deux genres |
 | `redBrightness` (nouveau, `null` ou 0 à 100) | `null` = celle du téléphone | luminosité de la fenêtre pendant le rouge |
 | `redOffAtSunrise` (nouveau) | `true` (3 a) | sortie au lever du soleil |
+| `redSince` (nouveau, instant ou `null`) | `null` | instant d'allumage du rouge, pour la sortie au lever qui suit (§ 3.7) |
 
 Barres du téléphone (4 a) : masquées sur tous les écrans pendant le rouge, sans réglage de plus (les réglages actuels
 « Masquer la barre d'état » et « … de navigation » valent pour la carte, hors du rouge).
@@ -157,12 +162,12 @@ seulement), interrupteur « Couleurs au lever du soleil ». `docs/specs/ui-index
 
 | Tâche | Contenu | Critères d'acceptation |
 |---|---|---|
-| P41.16.1 | `:core` : réglages du § 3.8, matrice rouge, règle des traces en rouge, « le soleil est-il levé ? » (brique `astro-soleil-lune`) | Tests JVM verts ; un ancien fichier de réglages se relit (genre par défaut) ; lever et coucher justes à la minute sur 3 cas (45° N au solstice d'été, à l'équinoxe, nuit polaire à 70° N en décembre) |
+| P41.16.1 | `:core` : réglages du § 3.8, matrice rouge, règle des traces en rouge, « un lever du soleil a-t-il eu lieu depuis l'allumage ? » (brique `astro-soleil-lune`) | Tests JVM verts ; un ancien fichier de réglages se relit (genre par défaut) ; lever et coucher à 6 minutes près des éphémérides publiées (tolérance des tests de la brique) sur 3 cas (45° N au solstice d'été, à l'équinoxe, nuit polaire à 70° N en décembre) |
 | P41.16.2 | `:app` : filtre de la fenêtre de l'activité, `MapView` en TextureView pendant le rouge (recréée au changement, caméra et style gardés), luminosité de la fenêtre, barres masquées | Capture de l'émulateur en rouge : dans la zone de l'application, aucun pixel avec un vert ou un bleu au-dessus de 8 ; 20 allers-retours du rouge sans plantage ni carte vide ; `smoke.sh` vert |
 | P41.16.3 | Fenêtres secondaires (§ 3.3) : `AlertDialog`, `DropdownMenu`, enveloppe des `ModalBottomSheet` (17 fichiers), `Dialog`, `Popup`, aperçu de l'appareil photo, `Toast` de `PointApps` | Captures de l'émulateur d'une boîte de dialogue, d'un menu déroulant et d'une feuille en rouge (même contrôle des pixels) ; test qui refuse un `ModalBottomSheet`, `Dialog` ou `Popup` hors enveloppe |
 | P41.16.4 | Traces éclaircies pendant le rouge (§ 3.5), rendu de la carte choisi (question 1) | Capture : trait de la trace au moins deux fois plus lumineux que le fond de carte qui l'entoure |
 | P41.16.5 | Menu et Réglages ▸ Affichage selon les choix 2, 3, 5, après aperçu validé ; aide du mode ; `ui-index.md` | Captures de l'émulateur à côté des aperçus validés |
-| P41.16.6 | Sortie au lever du soleil (question 3) | Test à horloge simulée ; sur l'émulateur, position et heure simulées : le rouge s'éteint au lever |
+| P41.16.6 | Sortie au lever du soleil (question 3) | Tests à horloge simulée : rouge allumé à 22 h, éteint au lever du lendemain ; allumé à 10 h, encore allumé à 18 h et éteint au lever suivant ; nuit polaire, toujours allumé ; sur l'émulateur, position et heure simulées : le rouge s'éteint au lever |
 | P41.16.7 | Mesures : images par seconde en déplaçant la carte avec et sans rouge (émulateur, `tools/perf`), puis essai de nuit par l'utilisateur sur son téléphone (lisibilité, éblouissement, luminosité minimale, batterie sur 30 min) | Écarts consignés au journal ; si la TextureView coûte trop (seuil à fixer avec l'utilisateur), passage à T3 par un nouvel ADR |
 
 ## 5. Décisions d'architecture proposées (à numéroter par la session principale)

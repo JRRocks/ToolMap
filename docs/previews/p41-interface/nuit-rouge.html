@@ -29,6 +29,7 @@
   .screen { width: 412px; height: 892px; position: relative; overflow: hidden; background: var(--panel); color: var(--on); }
   .layer { position: absolute; inset: 0; }
   .red { filter: url(#rouge); }
+  .layer.red { background: inherit; } /* the screen's background goes through the filter too */
   svg.ic { width: 24px; height: 24px; fill: var(--on); flex: none; }
 
   /* The map and what is drawn on it. */
@@ -257,12 +258,12 @@
 <template id="row-nuit-b">
   <div class="row new" style="align-items:flex-start;padding-top:10px;padding-bottom:12px"><svg class="ic" style="margin-top:4px"><use href="#i-moon"/></svg>
     <div class="txt" style="padding:4px 9px 0 0"><div class="t">Mode nuit</div>
-      <div class="seg"><span>Non</span><span class="sel">Rouge</span><span>Sombre</span></div></div></div>
+      <div class="seg"><span class="sel">Non</span><span>Rouge</span><span>Sombre</span></div></div></div>
 </template>
 <!-- 2 c: a second row. -->
 <template id="row-nuit-c">
   <div class="row"><svg class="ic"><use href="#i-moon"/></svg><div class="txt"><div class="t">Mode nuit</div><div class="s">Assombrit la carte à 60 %</div></div><span class="sw off"></span></div>
-  <div class="row new"><svg class="ic"><use href="#i-eye"/></svg><div class="txt"><div class="t">Écran rouge</div><div class="s">Garde la vision de nuit</div></div><span class="sw on"></span></div>
+  <div class="row new"><svg class="ic"><use href="#i-eye"/></svg><div class="txt"><div class="t">Écran rouge</div><div class="s">Garde la vision de nuit</div></div><span class="sw off"></span></div>
 </template>
 
 <!-- Réglages ▸ Affichage. data-row replaces the night block (.slot). -->
@@ -346,12 +347,12 @@
 </section>
 
 <section id="q2-b">
-  <div class="cap">2 b · trois choix dans la ligne du menu<small>Non · Rouge · Sombre, d'un toucher, sans passer par Réglages ; la ligne grandit d'environ un tiers.</small></div>
+  <div class="cap">2 b · trois choix dans la ligne du menu, rouge éteint<small>Non · Rouge · Sombre, d'un toucher, sans passer par Réglages ; la ligne grandit d'environ un tiers.</small></div>
   <div class="screen"><div class="map"></div><div data-use="track-rouge"></div><div data-use="chips"></div><div data-use="menu" data-row="row-nuit-b"></div><div data-use="bar-menu"></div></div>
 </section>
 
 <section id="q2-c">
-  <div class="cap">2 c · une deuxième ligne « Écran rouge »<small>Deux interrupteurs indépendants (rouge et carte assombrie se cumulent) ; le menu s'allonge d'une ligne.</small></div>
+  <div class="cap">2 c · une deuxième ligne « Écran rouge », rouge éteint<small>Deux interrupteurs indépendants (rouge et carte assombrie se cumulent) ; le menu s'allonge d'une ligne.</small></div>
   <div class="screen"><div class="map"></div><div data-use="track-rouge"></div><div data-use="chips"></div><div data-use="menu" data-row="row-nuit-c"></div><div data-use="bar-menu"></div></div>
 </section>
 
