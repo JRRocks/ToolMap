@@ -6,7 +6,9 @@
 <title>P41.17 · Premier lancement guidé — aperçus</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
 <!--
-  Previews of the guided first launch (P41.17, A12). One section = one image (img/<id>.png, 411 CSS px wide, rendered at
+  Previews of the guided first launch (P41.17, A12). Answers of 2026-12-08: no form retained (questions 6, 7, 8 without
+  choice): the welcome became the tour of tuto.html; 11 a chosen (the subtitle of its row is that of tuto.html, t7).
+  Old design below. One section = one image (img/<id>.png, 411 CSS px wide, rendered at
   2x). Built on captures of the real app (0.4.293, emulator 1080 x 2400 px at 420 dpi = 411 x 914 dp, so 1 dp = 1 CSS px):
   docs/previews/p41-captures/ of the branch conception/groupes-hierarchiques.
   - « Actuel »: the two captures of a fresh install (premier-lancement-clair, premier-lancement-sombre), untouched.
@@ -160,17 +162,17 @@
 <!-- ================================================== 6 a: a sheet over the map ================================================== -->
 
 <section id="q6-a-1">
-  <div class="cap">6 a (conseillé) · panneau sur la carte, 1 sur 3<small>Thème sombre. Le panneau prend la place de la barre du bas, comme « Enregistrer une zone » ; boîtes et anneau restent. Derrière : la carte choisie (pentes de « Rando été » non dessinées).</small></div>
+  <div class="cap">6 a · non retenu · panneau sur la carte, 1 sur 3<small>Thème sombre. Le panneau prend la place de la barre du bas, comme « Enregistrer une zone » ; boîtes et anneau restent. Derrière : la carte choisie (pentes de « Rando été » non dessinées).</small></div>
   <div class="screen dark"><div class="full" style="background-image:url(../p41-captures/premier-lancement-sombre.jpg)"></div><div data-use="etape-1"></div></div>
 </section>
 
 <section id="q6-a-1-clair">
-  <div class="cap">6 a · 1 sur 3 (thème clair)<small>Le même panneau quand le téléphone est en thème clair : bandeau pétrole, fond blanc, comme « Enregistrer une zone ».</small></div>
+  <div class="cap">6 a · non retenu · 1 sur 3 (thème clair)<small>Le même panneau quand le téléphone est en thème clair : bandeau pétrole, fond blanc, comme « Enregistrer une zone ».</small></div>
   <div class="screen light"><div class="full" style="background-image:url(../p41-captures/premier-lancement-clair.jpg)"></div><div data-use="etape-1"></div></div>
 </section>
 
 <section id="q6-a-2">
-  <div class="cap">6 a · 2 sur 3 · les autorisations expliquées<small>Chaque « Autoriser » ouvre la fenêtre du téléphone qui existe déjà ; au retour, la ligne dit « Accordée ». Rien n'est demandé sans toucher, et tout reste demandé au besoin, comme aujourd'hui.</small></div>
+  <div class="cap">6 a · non retenu · 2 sur 3 · autorisations<small>Chaque « Autoriser » ouvre la fenêtre du téléphone qui existe déjà ; au retour, la ligne dit « Accordée ». Rien n'est demandé sans toucher, et tout reste demandé au besoin, comme aujourd'hui.</small></div>
   <div class="screen dark"><div class="full" style="background-image:url(../p41-captures/premier-lancement-sombre.jpg)"></div>
     <div class="sheet">
       <div class="band"><div class="tt"><div class="t">Bienvenue</div><div class="s">2 sur 3 · Autorisations</div></div><span class="tbtn">Passer</span></div>
@@ -186,7 +188,7 @@
 </section>
 
 <section id="q6-a-3">
-  <div class="cap">6 a · 3 sur 3 · la zone autour de vous<small>Exemple : « OpenStreetMap » choisi à l'étape 1 (seul fond capturé à ce zoom) ; 20 km grisé, 3172 tuiles, plus que sa limite. Avec « Rando été » : 34,0 Mo, 1698 tuiles, et 20 km permis.</small></div>
+  <div class="cap">6 a · non retenu · 3 sur 3 · la zone<small>Exemple : « OpenStreetMap » choisi à l'étape 1 (seul fond capturé à ce zoom) ; 20 km grisé, 3172 tuiles, plus que sa limite. Avec « Rando été » : 34,0 Mo, 1698 tuiles, et 20 km permis.</small></div>
   <div class="screen dark">
     <img class="pc" src="img/z11-carte.jpg" style="left:0;top:0;width:411.43px">
     <svg class="ov" viewBox="0 0 411 914">
@@ -217,7 +219,7 @@
 </template>
 
 <section id="q6-b-1">
-  <div class="cap">6 b · pages entières — 1 sur 3<small>Comme beaucoup d'applications : une page par sujet, un glissement pour passer à la suivante. La carte n'apparaît qu'à la fin.</small></div>
+  <div class="cap">6 b · non retenu · pages entières, 1 sur 3<small>Comme beaucoup d'applications : une page par sujet, un glissement pour passer à la suivante. La carte n'apparaît qu'à la fin.</small></div>
   <div class="screen dark"><div class="page"><div class="pbody">
       <div class="ptop"><span class="tbtn">Passer</span></div>
       <div class="hero"><svg class="ic"><use href="#i-layers"/></svg></div>
@@ -234,7 +236,7 @@
 </section>
 
 <section id="q6-b-2">
-  <div class="cap">6 b · 2 sur 3<small>Le contenu de 6 a, en page entière.</small></div>
+  <div class="cap">6 b · non retenu · 2 sur 3<small>Le contenu de 6 a, en page entière.</small></div>
   <div class="screen dark"><div class="page"><div class="pbody">
       <div class="ptop"><span class="tbtn">Passer</span></div>
       <div class="hero"><svg class="ic"><use href="#i-shield"/></svg></div>
@@ -250,7 +252,7 @@
 </section>
 
 <section id="q6-b-3">
-  <div class="cap">6 b · 3 sur 3<small>La zone ne se voit pas : on choisit une taille sans voir ce qu'elle couvre. Exemple avec « Rando été », la carte conseillée.</small></div>
+  <div class="cap">6 b · non retenu · 3 sur 3<small>La zone ne se voit pas : on choisit une taille sans voir ce qu'elle couvre. Exemple avec « Rando été », la carte conseillée.</small></div>
   <div class="screen dark"><div class="page"><div class="pbody">
       <div class="ptop"><span class="tbtn">Passer</span></div>
       <div class="hero"><svg class="ic"><use href="#i-download"/></svg></div>
@@ -269,7 +271,7 @@
 <!-- ================================================== 6 c: one page ================================================== -->
 
 <section id="q6-c">
-  <div class="cap">6 c · une seule page<small>Tout d'un coup d'œil, un seul bouton ; plus dense (textes raccourcis), et la zone ne se voit pas non plus.</small></div>
+  <div class="cap">6 c · non retenu · une seule page<small>Tout d'un coup d'œil, un seul bouton ; plus dense (textes raccourcis), et la zone ne se voit pas non plus.</small></div>
   <div class="screen dark"><div class="page"><div class="pbody">
       <div class="ptop"><span class="h">Bienvenue</span><span class="tbtn">Passer</span></div>
       <div class="card" style="margin-top:12px"><h3>Votre carte</h3>
@@ -287,7 +289,7 @@
 <!-- ================================================== 11: see the welcome again ================================================== -->
 
 <section id="q11-a">
-  <div class="cap">11 a (conseillé) · « Revoir l'accueil » dans « Plus »<small>Capture du menu, « Plus » déplié : une ligne sous « Nouveautés » (cadre orange). « Diagnostic des tuiles », propre à l'APK de debug, n'y est pas, comme dans l'APK de release : le menu garde sa hauteur.</small></div>
+  <div class="cap">11 a · choisi le 2026-12-08 · « Revoir l'accueil »<small>Capture du menu, « Plus » déplié : une ligne sous « Nouveautés » (cadre orange). Son sous-titre change avec le tuto (image t7 de tuto.html) ; sans « Diagnostic des tuiles », propre à l'APK de debug.</small></div>
   <div class="screen">
     <div class="full" style="background-image:url(../p41-captures/menu-plus.jpg)"></div>
     <!-- « Signaler une erreur » and « Mises à jour » (316.5-428.5) moved down over « Diagnostic des tuiles » (428.5-484.5). -->

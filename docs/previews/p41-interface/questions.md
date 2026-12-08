@@ -1,12 +1,13 @@
 # Mode nuit rouge (A7) et premier lancement guidé (A12) : vos choix
 
-Conception du 2026-12-08, **en attente de vos choix**. Rien n'est codé.
+Conception du 2026-12-08. Vos réponses du 2026-12-08 aux questions 1 à 12 sont écrites sous chacune, mot pour mot ;
+**les questions 13 à 15 (le tuto) attendent vos choix**. Rien n'est codé.
 
 Vos mots du 2026-12-08 : « A7 Mode nuit rouge : à faire » ; « A12 Premier lancement guidé : à faire — Avec auto
 suppressions du tuto poir garder de la place ».
 
-Aperçus : `nuit-rouge.html` et `accueil.html` (à ouvrir dans un navigateur ; `#q1-a`, `#q6-a-3`… à la fin de l'adresse
-n'en montrent qu'un) et les images de `img/`. Les écrans « actuel » sont des **captures de l'application réelle** (0.4.293
+Aperçus : `nuit-rouge.html`, `accueil.html` (l'ancien accueil, non retenu) et `tuto.html` (le tuto, questions 13 à 15)
+(à ouvrir dans un navigateur ; `#q1-a`, `#t1-a`… à la fin de l'adresse n'en montrent qu'un) et les images de `img/`. Les écrans « actuel » sont des **captures de l'application réelle** (0.4.293
 sur l'émulateur, 411 dp de large, à Chamonix ou au centre de la France par défaut, selon la capture : liste dans
 `rapport.md`, § 13, point 15) ; les écrans proposés sont posés sur ces captures, à la même taille. Seule
 la trace d'exemple des images `q1-*` est ajoutée, dessinée comme ToolMap dessine une trace. Les images `rendu-*` sont des
@@ -24,8 +25,15 @@ Pour chaque question, la réponse recommandée est la première (a). Répondre �
   Le rouge éteint, votre thème revient.
 - « Garder l'écran allumé sur la carte » et « Afficher par-dessus l'écran verrouillé » (Réglages ▸ Affichage) restent
   tels quels ; ils servent aussi la nuit, et l'aide du mode les cite.
-- L'accueil ne s'impose jamais : « Passer » le ferme d'un toucher à chaque étape, et chaque étape peut rester sans choix.
-  Les autorisations restent aussi demandées au moment où une fonction en a besoin, comme aujourd'hui.
+- Le tuto ne s'impose jamais : « Passer », sur chaque bulle, le ferme d'un toucher ; Retour revient à l'étape d'avant.
+  Il ouvre lui-même les panneaux : on lit, puis on touche « Suivant » (toucher l'endroit mis en avant fait de même).
+- « Passer » dès l'accueil garde la carte affichée derrière : « Rando été », conseillée d'office (réponse 9 c), ou
+  celle que vous avez touchée. Pour retrouver le départ d'aujourd'hui, toucher « OpenStreetMap ».
+- Le tuto ne demande aucune autorisation (elles restent demandées au moment où une fonction en a besoin, comme
+  aujourd'hui) et n'enregistre aucune zone (réponse 8).
+- Les six illustrations (≈ 396 Ko en tout, en WebP) se téléchargent dès l'accueil, depuis une publication fixe du dépôt
+  GitHub, et sont effacées à la fin du tuto, à « Passer », ou au lancement suivant si ToolMap a été fermé avant.
+  Sans réseau, le tuto se fait sans images (image `g-b`). Le petit guide n'en a jamais (réponse 10).
 
 ## Mode nuit rouge
 
@@ -129,7 +137,7 @@ France sur OpenStreetMap, sans un mot.
 
 > **Votre réponse du 2026-12-08, mot pour mot :** la forme de l’accueil : pas de choix — Prépare plutôt un petit tuto guider des grandes fonctionnalité, toujours avec l'option skip tout. Descriptif simple, juste de simple surbrillance/ flèche ou surlignement de où est quoi. L'impression de carte, le partage de position, les cartes selon l'altitude. Tout ce qui est unique à notre app
 
-Aucune forme retenue : l'accueil devient un tuto guidé des fonctions propres à ToolMap (`tuto.html`, questions 13 à 16).
+Aucune forme retenue : l'accueil devient un tuto guidé des fonctions propres à ToolMap (`tuto.html`, questions 13 à 15).
 
 **7. L'ordre des écrans**
 - **a (recommandé) : la carte, puis les autorisations, puis la zone autour de vous** (images `q6-a-1`, `q6-a-2`,
@@ -215,7 +223,7 @@ ligne « Revoir l'accueil » rangée dans « Plus » (question 11).
 
 > **Votre réponse du 2026-12-08, mot pour mot :** l’accueil qui s’efface : C, illustrations téléchargées puis effacées — Fait un tuto plus élaborer au lancement de l'app puisque l'application est générallement lancé juste après avoir été télécharger (soit pendant qu'on est dans une zone couvert de réseau). Et garde la réponse A pour un petit guide permanent comme rappel pour ceux qui aurait oublié
 
-Retenu : **c** pour le tuto du premier lancement (illustrations téléchargées, puis effacées), **a** pour le petit guide permanent (dessiné par le code, sans image) : `tuto.html`, questions 13 à 16.
+Retenu : **c** pour le tuto du premier lancement (illustrations téléchargées, puis effacées), **a** pour le petit guide permanent (dessiné par le code, sans image) : `tuto.html`, questions 13 à 15.
 
 **11. Qui voit l'accueil**
 - **a (recommandé) : seulement après une première installation (par exemple par « Partager l'app ») ; une ligne « Revoir
@@ -226,6 +234,69 @@ Retenu : **c** pour le tuto du premier lancement (illustrations téléchargées,
 > **Votre réponse du 2026-12-08, mot pour mot :** qui voit l’accueil : A, première installation, avec « Revoir l’accueil »
 
 Retenu : **a** : le tuto après une première installation, et « Revoir l'accueil » dans « Plus » rouvre le petit guide (image `t7`).
+
+## Le tuto du premier lancement et le petit guide (nouvelles questions)
+
+Vos mots du 2026-12-08 (question 6) : « Prépare plutôt un petit tuto guider des grandes fonctionnalité, toujours avec
+l'option skip tout. Descriptif simple, juste de simple surbrillance/ flèche ou surlignement de où est quoi. »
+
+Le tuto proposé (`tuto.html`, thème clair, sur des captures de l'application) :
+
+1. **Accueil** (image `t0`) : « Bienvenue dans ToolMap », la carte conseillée pour la France (réponse 9 c), « Passer »
+   ou « Faire le tour ».
+2. **Six étapes** (images `t1-a` à `t6`) : à chaque étape, ToolMap ouvre lui-même le bon panneau et montre où toucher,
+   l'onglet du bas puis la ligne ou la tuile, numérotés dans l'ordre. Une bulle en haut donne le nom de la fonction, une
+   phrase et le chemin (« Menu ▸ Imprimer »), avec son illustration téléchargée ; « Passer » et « Suivant » au pied.
+3. **Fin** (image `t7`) : où retrouver le guide, Menu ▸ Plus ▸ Revoir l'accueil ; « Terminer ».
+
+Aujourd'hui : image `q6-actuel` (capture d'une installation neuve : la carte de France, sans un mot).
+
+**13. Les fonctions du tuto**
+
+Fonctions faites pour ToolMap, au-delà d'AlpineQuest qu'il recrée, et utiles dès le premier jour. L'impression, le
+partage et les plages de zoom sont dans les « Nouveautés absentes d'AlpineQuest » de `docs/PLAN.md` ; pour l'altitude,
+la fusion, le croquis et le rouge, venus ensuite, l'absence dans AlpineQuest n'a pas pu être vérifiée ici (pas
+d'AlpineQuest dans la session) : à confirmer par vous.
+
+- imprimer à l'échelle : un PDF à 1:25 000 qui se lit à la règle, comme une carte papier (P17, P37) ;
+- partager sa position : un groupe chiffré de bout en bout, sans compte, avec alertes et partages du groupe (P13, P22,
+  P27) ;
+- cartes selon l'altitude : une carte qui ne s'affiche qu'au-dessus d'une altitude, ou qu'à certains zooms (P20) ;
+- mélanger les cartes : modes de fusion, teinte, contraste des calques (P26) ;
+- croquis : dessiner à main levée sur la carte (P28) ;
+- mode nuit rouge : tout l'écran en rouge, menus compris (P41.16, pas encore codé : l'étape n'est là que s'il l'est
+  avant le tuto).
+
+Laissées de côté : ce que d'autres applications font aussi (itinéraires calculés avec BRouter, cartes hors ligne,
+traces GPX, grilles UTM et MGRS, baromètre, recherche), ou ce qui sert peu au premier contact (assistant d'ajout de
+carte, cartes multi-zoom, menu du point central, mode gants). Raisons, une par une : `rapport.md`, § 16.
+
+- **a (recommandé) : les six, dans cet ordre (images `t1-a` à `t6`), soit environ une minute.**
+- b : les trois que vous avez nommées : impression, partage, cartes selon l'altitude.
+- c : les six, plus l'assistant d'ajout de carte (« n'importe quelle carte, sans fichier à écrire ») : sept étapes.
+
+**14. Comment montrer « où est quoi »**
+
+Les trois formes que vous avez citées, sur la même étape (imprimer) :
+
+- **a (recommandé) : surbrillance : le reste de l'écran s'assombrit ; l'onglet du bas et la tuile restent clairs,
+  cerclés de turquoise et numérotés dans l'ordre des touchers** (image `t1-a` ; les étapes `t2` à `t7` sont faites
+  ainsi). La bulle et l'endroit à toucher se lisent d'un coup d'œil.
+- b : flèches : rien ne s'assombrit ; deux flèches numérotées partent de la bulle, l'une vers l'onglet, l'autre vers
+  la tuile (image `t1-b`). Plus léger, mais les flèches passent sur le menu.
+- c : surlignement : une bande jaune sur le nom de la tuile et un trait jaune sous l'onglet, comme au surligneur
+  (image `t1-c`). Le plus discret : sur un menu chargé, l'œil le trouve moins vite.
+
+**15. Le petit guide permanent**
+
+Votre réponse A de la question 10 : dessiné par le code, sans image ; rouvert par « Revoir l'accueil » (réponse 11 a,
+image `t7`).
+
+- **a (recommandé) : une page « Où est quoi » : les six fonctions avec leur chemin ; une ligne touchée ouvre le bon
+  panneau et montre l'endroit, comme le tuto** (images `g-a`, `g-a-2`). On retrouve d'un coup d'œil la fonction
+  oubliée.
+- b : le tour du premier lancement, refait sans illustrations (image `g-b`) : pour retrouver une fonction, il faut
+  passer les étapes une à une.
 
 ## Ce que montre chaque image
 
@@ -250,10 +321,17 @@ Retenu : **a** : le tuto après une première installation, et « Revoir l'accue
 | `q4-b` | 4 b, non retenu : Réglages en rouge, barres visibles (l'heure, les icônes et le trait du bas gardent leurs couleurs). |
 | `q12-a` | 12 a, non retenu : le menu en rouge, textes éclaircis (titres 4,96:1, deuxièmes lignes 4,51:1, « Version » 4,28:1). Enregistrée sans palette, pour la mesure. |
 | `q12-b` | 12 b, **choisi** : le même menu, couleurs du thème sombre telles quelles (titres 4,10:1, deuxièmes lignes 2,85:1), comme les autres images en rouge ; la carte en négatif au-dessus (1 b). Enregistrée sans palette. |
-| `q6-actuel`, `q6-actuel-sombre` | Aujourd'hui (captures) : le premier lancement, thème clair et thème sombre. |
-| `q6-a-1`, `q6-a-1-clair` | 6 a, 1 sur 3 : la carte conseillée, thème sombre et thème clair. |
-| `q6-a-2`, `q6-a-3` | 6 a, 2 et 3 sur 3 : les autorisations, la zone autour de vous. |
-| `q6-b-1`, `q6-b-2`, `q6-b-3` | 6 b : les trois pages entières. |
-| `q6-c` | 6 c : la page unique. |
-| `q11-a` | 11 a : « Revoir l'accueil » dans « Plus » (capture du menu, une ligne de plus). |
+| `q6-actuel`, `q6-actuel-sombre` | Aujourd'hui (captures) : le premier lancement, thème clair et thème sombre (`q6-actuel` est aussi dans `tuto.html`). |
+| `q6-a-1`, `q6-a-1-clair` | 6 a, non retenu : 1 sur 3, la carte conseillée, thème sombre et thème clair. |
+| `q6-a-2`, `q6-a-3` | 6 a, non retenu : 2 et 3 sur 3, les autorisations, la zone autour de vous. |
+| `q6-b-1`, `q6-b-2`, `q6-b-3` | 6 b, non retenu : les trois pages entières. |
+| `q6-c` | 6 c, non retenu : la page unique. |
+| `q11-a` | 11 a, **choisi** : « Revoir l'accueil » dans « Plus » (capture du menu, une ligne de plus) ; son sous-titre est maintenant celui de `t7`. |
+| `t0` | Tuto, accueil : la carte conseillée pour la France, « Passer » ou « Faire le tour ». Toutes les images du tuto sont en thème clair. |
+| `t1-a`, `t1-b`, `t1-c` | Tuto, étape 1 (imprimer) : en surbrillance, en flèches, en surlignement (question 14). |
+| `t2`, `t3`, `t4`, `t5`, `t6` | Tuto, étapes 2 à 6 en surbrillance : partage, altitude, couleurs, croquis (sur une capture plus ancienne), mode nuit rouge. |
+| `t7` | Tuto, fin : Menu ▸ Plus ▸ Revoir l'accueil, numérotés. |
+| `g-a`, `g-a-2` | 15 a : la page « Où est quoi », puis une ligne touchée. |
+| `g-b` | 15 b : le tour sans illustrations (c'est aussi le tuto quand les illustrations n'ont pas pu se télécharger). |
+| `illus-imprimer`, `illus-partage`, `illus-altitude`, `illus-couleurs`, `illus-croquis`, `illus-rouge` (`.webp`) | Les six illustrations du tuto, 1080 × 480 px : faites pour l'aperçu à partir d'images du dépôt (un PDF fait par ToolMap, des captures) ; les vraies seront refaites sur l'application codée. |
 | `rendu-menu-sombre`, `rendu-menu-clair`, `rendu-reglages-affichage-sombre` | Rendus du code de la 0.4.293 (tests Robolectric du dépôt) : 360 dp de large, sans carte, « Mode nuit » éteint. Gardés pour mémoire : les captures font foi. |
