@@ -20,6 +20,63 @@
 
 ---
 
+## 2026-12-08 — Session 128 — [P41] Prochaines fonctions choisies : leur conception commence
+- **Branche / commit** : `conception/groupes-hierarchiques` (`.conception-privee` présent : la CI ne publie rien), commit de cette entrée.
+- **Objectif** : parmi 33 propositions, retenir les fonctions qui viendront dans ToolMap (en tête : la carte selon la pente et le risque d'avalanche du jour, la carte selon la zone ou la saison, le baromètre qui annonce la dégradation du temps) et lancer leur conception ; chaque écran sera montré en aperçu avant d'être codé.
+- **Agent** : Claude (session principale « ToolMap (Master) »).
+- **Réalisé** :
+  - 2026-12-07 : analyse du projet (code, plan, idées, revue de novembre) et recherche d'outils peu connus utiles en montagne ; page de 33 propositions envoyée à l'utilisateur (artefact privé, hors dépôt), chacune avec « À faire », « Plus tard » ou « Non ». Constat : en mode « Opération », les positions et les messages reçus sont gardés par `OperationController`, mais aucun écran ne les montre ; R1 et R11 de `docs/RECETTE.md` ne peuvent pas être observés tels qu'ils sont écrits.
+  - 2026-12-08 : réponse de l'utilisateur, recopiée telle quelle :
+
+    ```text
+    Propositions ToolMap du 07/12/2026 (version 0.4.292) : mes choix
+    0 Opération : positions reçues : c, laisser tel quel — A garder pour plus tard, opérations n'est pas ma priorité
+    A1 Mise à jour sans accrocs : à faire
+    A2 APK plus léger : à faire
+    A3 Fiabilité et batterie : plus tard
+    A4 Ouvrir une position reçue : à faire
+    A5 Raccourcis Android : plus tard
+    A6 Touches de volume : plus tard
+    A7 Mode nuit rouge : à faire
+    A8 Revenir par le même chemin : à faire
+    A9 Entre amis : finitions : plus tard
+    A10 Photos sur les waypoints : à faire — Et pouvoir partager le waypoints la photo
+    A11 Noms de lieux sans réseau : plus tard
+    A12 Premier lancement guidé : à faire — Avec auto suppressions du tuto poir garder de la place
+    A13 Bibliothèque : écarts AlpineQuest : à faire
+    A14 Entretien de la documentation : à faire
+    N1 Carte selon la pente et l’orientation : à faire — Ceci est ma P1 des ajouts intéressant, vois même pour inclure récupérer les données du BERA https://meteofrance.com/meteo-montagne/alpes-du-nord/risques-avalanche et adapter la OpenSnowMap et IGN pente en fonction des calculs du BERA. Donc taux de risque selon versan avec jeux de couleur pour les risques de 1 à 5 ou
+    N2 Carte selon la zone, le pays ou la saison : à faire — Idée très intéressante ce sera ma P2
+    N3 Soleil et ombre du relief : à faire — Fonctionnalité pratique pour un photographe pas pour un randonneur, il faudra travail sur les menus pour ne pas encombré les options
+    N4 Heure limite de demi-tour : à faire
+    N5 Viser un lieu avec le téléphone : non
+    N6 Ce qu’on voit d’ici : à faire
+    N7 Baromètre qui annonce la dégradation : à faire — Ce sera ma P3, le rythm de prise de mesure devra se calé sur le rythm GPS pour la préservation de la batterie, sauf si peu energivor
+    N8 Heure de retour prévue : à faire
+    N9 Alarme d’immobilité : plus tard — Cela peut signifié une pause, à revoir l'idée différemment
+    N10 Laisse et zones : plus tard
+    N11 Secteurs et terrain couvert : plus tard
+    N12 Position par SMS : à faire
+    N13 Jusqu’où en une heure : plus tard
+    N14 Fiche secours : non
+    N15 Couverture mobile hors ligne : à faire — 1 mode calculé selon la position des antennes, 1 mode calque des carte déjà créé par des services en ligne
+    N16 Zones de quiétude de la faune : à faire
+    I1 Radios LoRa (Meshtastic) : remonter
+    I2 Caler une photo de plan : laisser dans les idées
+    ```
+
+    puis : « Lance des nested cloud session pour concevoir les différentes fonctionnalités ».
+  - Retenu (« à faire », et I1 « remonter ») : phase **P41** de `docs/PLAN.md`, 20 tâches, les priorités 1, 2 et 3 de l'utilisateur (N1, N2, N7) en tête ; plan détaillé, texte complet des propositions retenues et règles communes des sessions de conception dans `docs/plan-propositions-2026-12.md`.
+  - « Plus tard » (point 0, A3, A5, A6, A9, A11, N9, N10, N11, N13) et I2 « laisser dans les idées » : `docs/idees-futur.md`, où Meshtastic quitte « Transports alternatifs » (devenu P41.11). « Non » (N5, N14) : notées dans `docs/idees-futur.md`, § « Écartées », pour ne pas les reproposer.
+  - Point 0 laissé tel quel : R1 et R11 de `docs/RECETTE.md` restent écrits comme avant ; leur résultat attendu ne se voit pas tant que l'affichage des positions reçues n'existe pas.
+  - Sessions cloud de conception : une par groupe de tâches (§ 3 du plan détaillé), lancées après le push de ce commit. Chacune part de cette branche (fusion en avance rapide, `.conception-privee` gardé), écrit seulement dans `docs/previews/p41-<sujet>/` et dans ses specs, sans toucher au code de l'application, à ce journal, au plan ni à `version.properties` ; ses questions remontent par `questions.md`, la session principale les pose à l'utilisateur et lui transmet ses réponses.
+- **Décisions (ADR)** : aucune (choix de produit, consignés ici et dans le plan).
+- **Tests / vérifications** :
+  - Copies (§ « Copie la plus récente d'abord ») : GitHub `main` et `conception/groupes-hierarchiques` à 0.4.292 ; les branches `claude/…` restantes sont plus anciennes (0.4.102 à 0.4.254) ; local 0.4.292, sans changement. Drive non vérifié : lecteur G: absent (Google Drive pour ordinateur arrêté).
+  - `./gradlew spotlessApply`, puis `./gradlew assembleDebug` : vert, version 0.4.292 → 0.4.293 (le titre et l'objectif de cette entrée entrent dans « Nouveautés ») ; `CI=true ./gradlew help` : vert, l'empreinte des sources correspond à `version.properties`. Aucun code de l'application modifié.
+- **Problèmes / dette technique** : la note de l'utilisateur sur N1 s'arrête sur « … pour les risques de 1 à 5 ou » : la suite lui est demandée.
+- **Prochaine étape recommandée** : lire sur la branche de chaque session `docs/previews/p41-<sujet>/questions.md`, `rapport.md` et les aperçus ; les montrer à l'utilisateur (PNG), puis transmettre ses choix à la session par message. Aucun code avant son « oui ».
+
 ## 2026-11-25 — Session 127 — [P39.19] Nouveau : le mode « Opération », pour une sortie à plusieurs groupes
 - **Branche / commit** : `conception/groupes-hierarchiques` (privée, `.conception-privee` présent) : 676e78f, d979713, e9256b8, puis ce journal ; après ed5d0cc. Rien de publié.
 - **Objectif** : le mode « Opération » arrive dans ToolMap, pour une sortie à plusieurs groupes avec un chef et des administrateurs : dans « Partage de position », touchez « Créer une opération », puis invitez les autres par un code ou par un lien. Le partage « Entre amis » ne change pas. Après la mise à jour, vos traces, points, cartes et réglages sont gardés.

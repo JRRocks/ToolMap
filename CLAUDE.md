@@ -130,6 +130,7 @@ Google Drive est le **miroir des fichiers locaux** du poste Windows (2e sauvegar
 | `docs/specs/live-test.md` | Test en direct du partage de position : préparation, rôles, scénarios T0 à T19, analyse (`tools/livetest/`) |
 | `docs/plan-fonctions-2026-10.md` | **Plan détaillé de P22 à P28** (alerte et écoute du groupe, saisie des valeurs, grilles MGRS / UTM, partage des favoris, couleurs et fusion, waypoints du groupe, dessin) : décisions de l'utilisateur, tâches, critères |
 | `docs/plan-design-2026-10.md` | **Refonte de l'interface (P29)** : constats de l'audit, règles communes, étapes onglet par onglet ; 5 variantes à chaque changement et notification pour demander le choix (demande du 2026-10-26) |
+| `docs/plan-propositions-2026-12.md` | **Propositions du 2026-12-07, retenues le 2026-12-08 (P41)** : priorités de l'utilisateur, texte complet des propositions, règles des sessions cloud de conception (`docs/previews/p41-<sujet>/`), une section par session |
 | `docs/idees-futur.md` | Idées pour plus tard : **à ne lire que sur demande de l'utilisateur** |
 | `docs/plan-partage.md` | Plan de travail des tests en direct du partage de position (P21, **clos le 2026-10-24**) : règles, état, ordre des tests, problèmes notés pendant le test ; à relire seulement pour un nouveau test en direct |
 | `docs/specs/p21-corrections.md` | Défauts trouvés au premier test en direct (2026-10-24) : preuves, causes dans le code, corrections proposées, vérifications, ordre conseillé (P21.5, P21.6) |

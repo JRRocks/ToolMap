@@ -1,0 +1,378 @@
+# Propositions du 7 décembre 2026 : plan de conception (P41)
+
+> Plan détaillé de la phase P41 de `docs/PLAN.md`. Origine : page de 33 propositions envoyée à l'utilisateur le
+> 2026-12-07 ; sa réponse du 2026-12-08 est recopiée telle quelle dans `docs/JOURNAL.md` (session 128). Les
+> propositions « plus tard » et « non » sont dans `docs/idees-futur.md`. Document de travail : à supprimer quand
+> toutes les tâches P41 ont leur aperçu validé et leur spec.
+
+## 1. La demande
+
+- « Lance des nested cloud session pour concevoir les différentes fonctionnalités » (2026-12-08).
+- Ses priorités parmi les ajouts : N1 « ma P1 », N2 « ma P2 », N7 « ma P3 ».
+- Concevoir, ici : étudier le code et les données, écrire la spec, dessiner les aperçus (état actuel, état proposé,
+  variantes), lister les questions. **Aucun code avant le « oui » de l'utilisateur sur l'aperçu** (`CLAUDE.md`,
+  « Modifications UI/UX »). Une partie sans effet visible se conçoit de même (spec, rapport), sans aperçu.
+
+## 2. Règles communes aux sessions de conception
+
+1. **Base.** Une session cloud démarre sur `main`. Avant tout travail :
+   `git fetch origin conception/groupes-hierarchiques && git merge --ff-only origin/conception/groupes-hierarchiques`
+   (avance rapide : `main` en est l'ancêtre ; si la fusion refuse, ta branche est neuve :
+   `git reset --hard origin/conception/groupes-hierarchiques`). Le fichier `.conception-privee` reste à la racine :
+   sans lui, chaque push de ta branche publierait une release que la mise à jour intégrée proposerait aux téléphones
+   des utilisateurs de la version publique (ADR-124). Ne pousse que sur ta branche `claude/…`, jamais sur `main` ni
+   sur `conception/groupes-hierarchiques`.
+2. **Ce que tu ne modifies pas** : `docs/JOURNAL.md`, `docs/PLAN.md`, `docs/DECISIONS.md`, `docs/idees-futur.md`,
+   `docs/RECETTE.md` et `docs/specs/ui-index.md` (sauf la session `p41-mise-a-jour`, pour P41.20), `CLAUDE.md`,
+   `version.properties`, et rien de ce qui entre dans l'empreinte de version (`app/build.gradle.kts`,
+   `appSourceFingerprint`) : les fichiers Gradle et les dossiers `app/`, `core/`, `data/`, `p2p/`, `engine/`, hors
+   `src/test…`. Sinon la CI échoue (`version.properties` ne correspond plus) et les sessions se marchent dessus. Un
+   prototype ou une mesure va dans un test (`src/test…`) ou sous `tools/`.
+3. **Où tu écris** : `docs/previews/p41-<sujet>/` (aperçus HTML et PNG, `questions.md`, `rapport.md`) et tes specs
+   (`docs/specs/<nom>.md`, nouvelle, ou une section ajoutée à la spec existante de ton domaine).
+4. **Aperçus.** Pour chaque écran touché : l'état actuel et l'état proposé, plusieurs variantes quand un choix se pose.
+   En PNG à la largeur d'un téléphone (environ 400 px CSS), avec leur HTML. L'état actuel vient d'un test de rendu
+   (`app/src/test/kotlin/…/*RenderTest.kt`, Robolectric, `captureToImage`), d'une capture déjà dans `docs/previews/`,
+   ou d'une reconstitution fidèle du code Compose (dis laquelle). Textes en français, avec les accents ; style des
+   aperçus existants (`docs/previews/design-*.html`, `docs/previews/p39-groupes/`). Sans navigateur sans tête pour
+   faire les PNG, pousse le HTML seul : le Master fera les images.
+5. **Questions** : `questions.md`, numérotées, chacune avec ses choix (lettres), ta recommandation en premier et l'image
+   à regarder. Tu ne poses aucune question à l'utilisateur : la session principale (le Master) les lui pose et te
+   transmet ses réponses mot pour mot, par message.
+6. **Rapport** : `rapport.md` : ce que tu as fait, sources consultées (liens), mesures, ce que tu n'as pas pu vérifier
+   (dont ce qui demande un vrai téléphone), découpage proposé en tâches (`P41.x.y`) avec critères d'acceptation,
+   décisions d'architecture proposées (sans numéro : le Master les numérote dans `docs/DECISIONS.md`), domaines
+   réseau qui t'ont été fermés.
+7. **Library** : avant de concevoir une brique, regarde l'`INDEX.md` de https://github.com/JRRocks/Library (public) ;
+   une brique reprise se signale dans le rapport, avec ce qu'elle a donné.
+8. **Rien de privé** (dépôt public) : ni adresse, ni nom de personne, ni chemin de poste, ni position réelle, ni lien
+   d'invitation. Aucune clé d'API dans le dépôt, et aucune demandée dans une conversation. Commits signés
+   `JRRocks <314636139+JRRocks@users.noreply.github.com>`, en français, préfixés par l'ID de tâche (`[P41.1] …`).
+9. **Pousse** à chaque étape utile (aperçus prêts, questions prêtes), pas seulement à la fin.
+10. **Fin de la conception** : une fois les aperçus, `questions.md` et `rapport.md` poussés, écris en dernière ligne de
+    `rapport.md` « Conception prête, en attente des choix », pousse, et arrête-toi. La suite viendra par message du
+    Master.
+
+## 3. Les sessions et leurs tâches
+
+### 3.1 `p41-pente-zone` : P41.1 (N1, priorité 1) et P41.2 (N2, priorité 2)
+
+Mots de l'utilisateur :
+- N1 : « Ceci est ma P1 des ajouts intéressant, vois même pour inclure récupérer les données du BERA
+  https://meteofrance.com/meteo-montagne/alpes-du-nord/risques-avalanche et adapter la OpenSnowMap et IGN pente en
+  fonction des calculs du BERA. Donc taux de risque selon versan avec jeux de couleur pour les risques de 1 à 5 ou »
+  (la note s'arrête là : le Master lui demande la suite et te la transmettra).
+- N2 : « Idée très intéressante ce sera ma P2 ».
+
+À étudier :
+- Pente et orientation tirées des altitudes déjà stockées (tuiles Terrarium) : méthode (par exemple Horn, 3 × 3),
+  résolution réelle selon la latitude et le zoom, bords de tuiles ; place dans le moteur natif (`:engine`, Rust) avec
+  sa référence Kotlin, parité au bit près (ADR-119, `docs/specs/native-engine.md`) ; coût mesuré par tuile, comme
+  `docs/specs/elevation-maps.md` l'a fait pour l'altitude.
+- Les « Conditions d'affichage » existantes (bande d'altitude, plage de zoom, ET / OU : `docs/specs/elevation-maps.md`,
+  `LayerConfig`) : y ajouter pente, orientation, zone et saison sans alourdir le panneau.
+- Le bulletin d'avalanche (BERA) : d'où ToolMap peut tirer les données (API publique de Météo-France
+  « DonneesPubliquesBRA », avec une clé gratuite ; bulletins de l'EAWS au format CAAML ; autre source), leur contenu
+  (risque de 1 à 5 par massif, limite d'altitude, orientations les plus exposées, évolution dans la journée, validité),
+  leur licence, les contours des massifs ; comment les récupérer sans secret dans le dépôt (si une clé est
+  nécessaire, comment l'utilisateur la saisit dans ToolMap) ; le bulletin du jour gardé pour le hors-ligne.
+- Les couleurs des pentes selon le risque du versant (1 à 5) appliquées aux calques « IGN Pentes » et OpenSnowMap déjà
+  proposés, ou à un calque calculé par ToolMap : plusieurs jeux de couleurs en variantes.
+- Ce que l'écran dit pour ne jamais passer pour un feu vert : une aide à la décision, ni le bulletin ni le terrain.
+- N2 : contours des pays (source, licence, poids), zone dessinée, saison (dates) ; coût par pixel ; l'exemple d'une
+  traversée Chamonix–Zermatt sur une seule carte continue.
+- Aperçus : le panneau « Conditions d'affichage » avec les nouvelles conditions, la carte teintée selon le risque, où
+  l'on lit le bulletin (massif, date, risque, orientations), la zone et la saison.
+
+#### Proposition N1 — Carte selon la pente et l’orientation
+
+- **Proposition** : Deux nouvelles conditions dans « Conditions d’affichage » : la pente (ex. plus de 30°) et l’orientation (ex. de nord-ouest à est), combinables avec l’altitude et le zoom. ToolMap calcule pente et orientation lui-même, hors ligne, avec les altitudes qu’il stocke déjà, partout dans le monde.
+- **Exemple** : En ski de randonnée : teinter en rouge les pentes de plus de 30° orientées comme le bulletin d’avalanche du jour (nord à est, au-dessus de 2 200 m) ; ou n’afficher « IGN Pentes » que sur les versants nord.
+- **Ce qui existe ailleurs** : Yéti (camptocamp) et Skitourenguru croisent déjà bulletin et pentes, en ligne ; White Risk le fait pour la Suisse. Le faire hors ligne, sur n’importe quelle carte, avec tes propres réglages, est rare.
+- **Ce qui existe déjà dans ToolMap** : Le masque d’altitude du moteur Rust et les altitudes déjà stockées.
+- **Limites** : Altitudes au pas d’environ 30 m : bon pour les grands versants, pas pour juger un couloir. Ne remplace ni le bulletin ni le terrain.
+- **Note** : Option : préremplir l’altitude et les orientations d’après le bulletin du massif (données publiques de Météo-France, avec une clé gratuite à saisir dans ToolMap ; le fichier européen, sans clé, ne donne que le niveau de danger). Une aide à la décision, jamais un feu vert.
+- **Effort estimé** : moyen
+
+#### Proposition N2 — Carte selon la zone, le pays ou la saison
+
+- **Proposition** : Une condition « zone » : un calque ne s’affiche que dans un pays ou dans une zone dessinée. Les meilleures cartes officielles de chaque côté d’une frontière forment alors une seule carte continue (IGN en France, swisstopo en Suisse…). En option, une condition « saison » : un calque seulement l’hiver.
+- **Exemple** : Une traversée Chamonix–Zermatt sans changer de carte ; les itinéraires hivernaux affichés de décembre à avril.
+- **Ce qui existe ailleurs** : AlpineQuest et la plupart des applications obligent à changer de carte à la frontière.
+- **Ce qui existe déjà dans ToolMap** : « Conditions d’affichage » et le masque par pixel ; les contours des pays pèsent quelques centaines de Ko.
+- **Effort estimé** : moyen
+
+### 3.2 `p41-barometre` : P41.3 (N7, priorité 3)
+
+Mots de l'utilisateur : « Ce sera ma P3, le rythm de prise de mesure devra se calé sur le rythm GPS pour la
+préservation de la batterie, sauf si peu energivor ».
+
+À étudier :
+- L'existant : baromètre, filtre de Kalman sur la pression ramenée au niveau de la mer, calage par les altitudes
+  stockées (trouver le code et sa spec) ; il manque l'historique.
+- Le coût en énergie d'un capteur de pression (mesures groupées par le capteur, `maxReportLatencyUs`, capteurs
+  « wake-up », documentation des fabricants) contre celui du GPS ; le rythme proposé, avec et sans enregistrement de
+  trace, écran éteint. Dire ce qui ne se vérifie que sur un vrai téléphone.
+- Historique de 24 h (stockage, taille), courbe, alerte de chute rapide (seuil réglable, par exemple 3 hPa en 3 h),
+  écran éteint et hors ligne, téléphones sans baromètre.
+- Aperçus : la courbe, l'alerte (notification), les réglages.
+
+#### Proposition N7 — Baromètre qui annonce la dégradation
+
+- **Proposition** : Garder 24 h de pression ramenée au niveau de la mer, corrigée par l’altitude du relief sous tes pieds pour rester juste même en marchant ; courbe sur 24 h et alerte si la pression chute vite (seuil réglable, ex. 3 hPa en 3 h).
+- **Exemple** : Un bivouac ou une longue course sans réseau : l’arrivée d’une perturbation se voit avant les nuages.
+- **Ce qui existe ailleurs** : L’« alarme orage » des montres de montagne n’est fiable qu’à l’arrêt ; la correction par le relief la rend utilisable en marchant.
+- **Ce qui existe déjà dans ToolMap** : Le baromètre et son calage par le relief existent déjà ; il manque l’historique.
+- **Limites** : Seulement les téléphones qui ont un baromètre ; une tendance, pas une prévision.
+- **Effort estimé** : petit à moyen
+
+### 3.3 `p41-relief` : P41.4 (N3) et P41.5 (N6)
+
+Mots de l'utilisateur sur N3 : « Fonctionnalité pratique pour un photographe pas pour un randonneur, il faudra travail
+sur les menus pour ne pas encombré les options ».
+
+À étudier :
+- Position du soleil : la Library a le moteur `astro-soleil-lune` (lever, coucher, midi solaire, hors ligne),
+  https://github.com/JRRocks/Library/blob/main/moteurs/astro-soleil-lune/README.md ; le reprendre ou l'étendre
+  (hauteur et azimut à toute heure).
+- Ombre du relief : horizon local par lancer de rayons sur les altitudes stockées, dans le moteur natif avec sa
+  référence Kotlin (ADR-119) ; portée de la recherche (crêtes lointaines hors de la tuile), coût, précision (pas
+  d'environ 30 m). Sur un point : heures réelles d'arrivée et de départ du soleil derrière les crêtes.
+- Ce qu'on voit d'ici : champ de vision depuis un point et une hauteur d'œil (même calcul d'horizon), ligne de vue
+  entre deux points avec le profil d'altitude existant. Une seule brique pour les deux outils.
+- Où vivent ces outils sans encombrer les menus (par exemple un outil « Relief » dans « Outils ») : en variantes.
+- L'heure de la nuit dont P41.6 a besoin (session `p41-sortie`) : dire dans la spec quelle fonction de `:core` la
+  donnera (coucher astronomique, ou soleil derrière les crêtes).
+- Le calcul de vue peut aussi servir au mode « antennes » de P41.12 (session `p41-couches`) : le prévoir.
+- Aperçus : la carte ombrée à une date et une heure (réglage du temps), la fiche d'un point (heures du soleil), le
+  champ de vision, la ligne de vue, l'entrée dans les menus.
+
+#### Proposition N3 — Soleil et ombre du relief
+
+- **Proposition** : À une date et une heure choisies, la carte s’assombrit là où le relief cache le soleil. Sur un point : l’heure réelle où le soleil arrive et repart derrière les crêtes, plus le lever, le coucher et le crépuscule.
+- **Exemple** : Choisir un bivouac au soleil du matin ; savoir quand une pente de printemps ramollit ou reste gelée ; une via ferrata à l’ombre l’après-midi ; une photo.
+- **Ce qui existe ailleurs** : CalTopo, Shadowmap et ShadeMap le font en ligne, souvent en payant ; hors ligne, seules des applications de panorama ou de photo (PeakFinder, Planit) tiennent compte du relief. Sur une carte hors ligne Android, presque rien. ToolMap n’a encore aucun calcul de soleil.
+- **Ce qui existe déjà dans ToolMap** : Altitudes stockées et moteur Rust (calcul par pixel).
+- **Limites** : Relief au pas d’environ 30 m, sans arbres ni bâtiments.
+- **Effort estimé** : moyen à gros
+
+#### Proposition N6 — Ce qu’on voit d’ici
+
+- **Proposition** : Depuis un point et une hauteur d’œil, colorer tout ce qui est visible à la ronde ; entre deux points, dire s’ils se voient (profil avec la ligne de vue).
+- **Exemple** : Placer un guetteur ou un relais radio (la portée d’un talkie-walkie suit souvent la vue directe) ; choisir un point photo ; savoir si l’on est visible depuis la station ou le refuge.
+- **Ce qui existe ailleurs** : CalTopo et ATAK le font, en ligne ou en version professionnelle ; presque absent des applications de randonnée.
+- **Ce qui existe déjà dans ToolMap** : Altitudes stockées, moteur Rust, profil d’altitude existant.
+- **Limites** : Ni arbres ni bâtiments : un point « visible » en forêt peut être caché.
+- **Effort estimé** : moyen
+
+### 3.4 `p41-sortie` : P41.6 (N4), P41.7 (A8) et P41.8 (N8)
+
+À étudier :
+- N4 : le temps restant existe déjà (règle DIN 33466 : 4 km/h, 300 m/h en montée, 500 m/h en descente) ; apprendre
+  l'allure sur les traces enregistrées (montée, descente, plat) ; l'heure de la nuit : coucher astronomique d'abord
+  (Library `astro-soleil-lune`), soleil derrière les crêtes ensuite (session `p41-relief`) ; où et quand l'alerte
+  apparaît.
+- A8 : « Revenir par le même chemin » dans le menu Position pendant un enregistrement : guidage sur la trace en cours à
+  l'envers, avec l'alerte d'écart existante. L'alerte de demi-tour peut le proposer.
+- N8 : le « veilleur » est un membre d'un groupe « Entre amis » (relais Firebase existant) ; son téléphone tient le
+  minuteur, sans serveur en plus ; « Je suis rentré » ; ce que son téléphone montre et fait sonner à l'échéance plus la
+  marge (dernière position, itinéraire, quoi dire au 112) ; cas limites (veilleur hors réseau, heure changée en route,
+  retour annoncé autrement). Différent de l'idée « prévenir la permanence d'un membre perdu » (`docs/idees-futur.md`).
+- Aperçus : l'alerte de demi-tour, « Revenir par le même chemin », la préparation d'une sortie avec veilleur, l'alarme
+  chez le veilleur.
+
+#### Proposition N4 — Heure limite de demi-tour
+
+- **Proposition** : Pendant « Aller vers » ou « Suivre cette trace », ToolMap compare le temps restant (aller, et retour si on le veut) à l’heure de la nuit ou à une heure choisie, et prévient : « Demi-tour avant 14 h 40 pour rentrer de jour ». Il apprend ton allure sur tes traces enregistrées (montée, descente, plat) au lieu de la règle fixe actuelle (4 km/h, 300 m/h en montée, 500 m/h en descente).
+- **Exemple** : Une course d’hiver qui traîne ; un groupe plus lent que prévu.
+- **Ce qui existe ailleurs** : Les applications donnent une heure d’arrivée, rarement une heure de demi-tour qui tient compte de la nuit et de ta propre allure.
+- **Ce qui existe déjà dans ToolMap** : Le temps restant déjà calculé et tes traces ; l’heure de la nuit vient de N3 (sinon, le coucher astronomique).
+- **Effort estimé** : petit à moyen
+
+#### Proposition A8 — Revenir par le même chemin, en un geste
+
+- **Aujourd'hui** : On peut suivre une trace à l’envers, mais aucun bouton ne lance le retour par le chemin de l’aller pendant un enregistrement.
+- **Proposition** : « Revenir par le même chemin » dans le menu Position pendant l’enregistrement : guidage sur la trace en cours, à l’envers, avec l’alerte d’écart qui existe déjà.
+- **Exemple** : Le brouillard tombe, la neige efface les traces de montée.
+- **Effort estimé** : petit
+
+#### Proposition N8 — Heure de retour prévue
+
+- **Proposition** : Avant de partir, on confie son itinéraire et son heure de retour à un « veilleur » du groupe (un proche, la permanence du refuge). Sans « Je suis rentré » à l’heure, plus une marge, c’est le téléphone du veilleur qui sonne, avec la dernière position connue, l’itinéraire et quoi dire au 112.
+- **Exemple** : Une sortie seul en hiver ; un proche qui attend en bas sans savoir quand s’inquiéter.
+- **Ce qui existe ailleurs** : Cairn (iPhone, payant), AllTrails (abonnement) et « Check In » d’Apple le font par leurs serveurs ; le « contrôle de sécurité » des Pixel ne prévient que si le téléphone a encore du réseau. Ici, c’est le téléphone du veilleur qui tient le minuteur : pas de serveur en plus, et l’alerte part même si le randonneur n’a plus ni batterie ni réseau.
+- **Ce qui existe déjà dans ToolMap** : Groupes « Entre amis », relais Firebase, dernière position reçue.
+- **Note** : Différent de l’idée déjà notée « prévenir la base quand un membre se tait » : ici, c’est l’heure de retour qui compte.
+- **Effort estimé** : moyen
+
+### 3.5 `p41-sans-reseau` : P41.9 (N12), P41.10 (A4) et P41.11 (I1)
+
+À étudier :
+- A4 : liens `geo:` et textes partagés vers ToolMap ; formats déjà lus par ToolMap (degrés, DMS, UTM, MGRS, Lambert 93 :
+  trouver le code de saisie des coordonnées) ; reconnaissance dans un texte libre ; écran du point reçu (« Aller vers »,
+  « Enregistrer comme waypoint »).
+- N12 : version simple (lien ToolMap envoyé par l'application SMS, sans autorisation) et version automatique
+  (autorisation SMS, rythme, chiffrement entre membres d'un groupe, réception) ; un lien assez court pour un SMS de
+  160 caractères ; coût ; ce que voit un destinataire sans ToolMap.
+- I1 (« remonter ») : l'état actuel de Meshtastic (l'application Android n'offrirait plus d'accès aux autres
+  applications depuis mi-2026 : à confirmer, avec la source) ; le protocole des radios en Bluetooth ; la licence de ce
+  qu'il faudrait reprendre et sa compatibilité avec celle de ToolMap ; taille des messages, rythme permis,
+  chiffrement ; place derrière une interface de transport (`PeerTransport`, ancienne idée P8.9) à côté du relais et
+  de WebRTC ; le matériel nécessaire pour essayer (question pour l'utilisateur).
+- Aperçus : l'écran d'un point reçu, l'envoi par SMS, l'appairage d'une radio.
+
+#### Proposition N12 — Position par SMS, sans données
+
+- **Proposition** : Quand les données mobiles ne passent plus mais qu’un SMS passe encore (fréquent en montagne), envoyer sa position par SMS sous forme de lien ToolMap ; chez le destinataire, le lien ouvre le point sur la carte. Version simple : par l’application SMS du téléphone, sans autorisation spéciale. Version complète : envoi automatique au rythme choisi, chiffré entre membres d’un groupe.
+- **Exemple** : Un membre hors couverture 4G qui garde une barre de réseau.
+- **Ce qui existe ailleurs** : Les balises satellite le font ; entre téléphones, presque aucune application.
+- **Ce qui existe déjà dans ToolMap** : Liens toolmap:// existants et l’ouverture d’une position reçue (A4).
+- **Limites** : Coût des SMS sans forfait illimité. La version automatique demande l’autorisation SMS.
+- **Effort estimé** : petit à moyen
+
+#### Proposition A4 — Ouvrir une position reçue
+
+- **Aujourd'hui** : ToolMap n’accepte ni les liens « geo: » ni un texte contenant des coordonnées : il faut les recopier à la main.
+- **Proposition** : « Ouvrir avec ToolMap » et « Partager vers ToolMap » pour un lien « geo: » ou un message contenant des coordonnées dans un format que ToolMap lit déjà (degrés, DMS, UTM, MGRS, Lambert 93) : le point s’affiche, avec « Aller vers » et « Enregistrer comme waypoint ».
+- **Exemple** : Un ami envoie « 45.0921, 6.0703 » par SMS ; un message donne un point de rendez-vous.
+- **Effort estimé** : petit
+
+#### Proposition I1 — Radios LoRa (Meshtastic) : partager sans aucun réseau
+
+- **Proposition** : Positions et messages passent par de petites radios LoRa reliées en Bluetooth (quelques dizaines d’euros, plusieurs km en vue directe), quand il n’y a plus du tout de réseau.
+- **Ce qui existe ailleurs** : L’« Opération » vise la montagne sans réseau ; « Ce qu’on voit d’ici » (N6) aiderait à placer un relais.
+- **Limites** : Depuis juin 2026, l’application Meshtastic n’offre plus d’accès aux autres applications : ToolMap devrait parler lui-même aux radios en Bluetooth. Gros chantier, à reprendre après les essais terrain.
+- **Effort estimé** : gros
+
+### 3.6 `p41-couches` : P41.12 (N15) et P41.13 (N16)
+
+Mots de l'utilisateur sur N15 : « 1 mode calculé selon la position des antennes, 1 mode calque des carte déjà créé par
+des services en ligne ».
+
+À étudier :
+- N15, mode « antennes » : positions des antennes (données ouvertes de l'ANFR ; opérateur, technologie) et portée
+  calculée avec le relief : le calcul de vue de la session `p41-relief` (P41.5) peut servir, à coordonner par la spec.
+- N15, mode « calque » : cartes de couverture déjà publiées (ARCEP, « Mon réseau mobile », par opérateur et
+  technologie) : sous quelle forme elles se téléchargent (tuiles, polygones), licence, poids d'une zone.
+- N16 : Biodiv'Sports (zones sensibles, espèces, périodes) : accès aux données, licence, mises à jour, affichage
+  pendant la préparation d'un itinéraire.
+- Les deux : téléchargement avec la zone hors ligne existante, place dans la liste des calques, date des données
+  affichée.
+- Aperçus : les deux calques sur la carte, leur légende, leur téléchargement.
+
+#### Proposition N15 — Couverture mobile, hors ligne
+
+- **Proposition** : Un calque des zones couvertes par chaque opérateur (appel, 4G), tiré des données ouvertes de l’ARCEP (« Mon réseau mobile », mises à jour chaque trimestre), à enregistrer avec une zone hors ligne.
+- **Exemple** : Savoir où le partage de position marchera, où remonter pour appeler, pourquoi un membre ne donne plus de nouvelles.
+- **Ce qui existe ailleurs** : Gaia GPS, onX et CalTopo l’ont pour les États-Unis ; pour la France, les données sont sur le site de l’ARCEP, en ligne, et je ne connais pas d’application de carte hors ligne qui les montre.
+- **Ce qui existe déjà dans ToolMap** : Les calques et le téléchargement de zone existants.
+- **Limites** : Couverture théorique, déclarée par les opérateurs et vérifiée par sondage : au fond d’une vallée encaissée, elle peut être optimiste.
+- **Effort estimé** : moyen
+
+#### Proposition N16 — Zones de quiétude de la faune
+
+- **Proposition** : Un calque des zones sensibles pour la faune (tétras-lyre, chamois…) tiré de Biodiv’Sports, avec leurs périodes, enregistrable hors ligne et visible pendant la préparation d’un itinéraire.
+- **Exemple** : Une sortie hors piste en ski de randonnée ou en raquettes, l’hiver, en forêt d’altitude.
+- **Ce qui existe ailleurs** : Camptocamp, Visorando et Geotrek les affichent en ligne ; les applications de carte hors ligne les montrent rarement.
+- **Ce qui existe déjà dans ToolMap** : Les calques et le téléchargement de zone existants.
+- **Limites** : Couvre surtout les massifs français où des partenaires ont saisi les zones.
+- **Effort estimé** : petit à moyen
+
+### 3.7 `p41-waypoints` : P41.14 (A10) et P41.15 (A13)
+
+Mots de l'utilisateur sur A10 : « Et pouvoir partager le waypoints la photo ».
+
+À étudier :
+- A10 : photos de l'appareil photo ou de la galerie jointes à un waypoint ; direction de prise de vue (boussole au
+  moment de la photo) en cône sur la carte ; stockage (taille), sauvegarde (`docs/specs/backup-format.md`), export
+  GPX / KMZ ; partage d'un waypoint avec sa photo (partage Android, partage des favoris et waypoints du groupe :
+  P25, P27 ; poids d'une photo sur le relais).
+- A13 : créer une trace, un itinéraire ou un waypoint depuis la bibliothèque ; purger les tuiles stockées d'une zone
+  précise (`docs/comparaison-alpinequest-toolmap.md`).
+- Aperçus : la fiche d'un waypoint avec ses photos, le cône sur la carte, le partage, les deux gestes de la
+  bibliothèque.
+
+#### Proposition A10 — Photos sur les waypoints
+
+- **Aujourd'hui** : Un waypoint n’a ni photo ni note ; les liens d’un GPX sont gardés mais jamais montrés.
+- **Proposition** : Joindre des photos (appareil photo ou galerie) à un waypoint, avec la direction de prise de vue dessinée en cône sur la carte.
+- **Exemple** : Repérer un passage, signaler un arbre tombé, montrer le point de rendez-vous.
+- **Effort estimé** : moyen
+
+#### Proposition A13 — Bibliothèque : les deux écarts restants avec AlpineQuest
+
+- **Aujourd'hui** : On ne peut pas créer une trace, un itinéraire ou un waypoint depuis la bibliothèque, ni purger les tuiles stockées d’une zone précise.
+- **Proposition** : Ajouter ces deux gestes.
+- **Effort estimé** : petit
+
+### 3.8 `p41-interface` : P41.16 (A7) et P41.17 (A12)
+
+Mots de l'utilisateur sur A12 : « Avec auto suppressions du tuto poir garder de la place ».
+
+À étudier :
+- A7 : tout l'écran en rouge sombre, cartes et menus : comment (matrice de couleur sur les tuiles, que le moteur sait
+  déjà faire ; thème Compose ; filtre sur toute la fenêtre), luminosité, comment on l'active et on en sort.
+- A12 : trois écrans au premier lancement, passables d'un geste. « Auto suppression du tuto » : le contenu d'un APK
+  installé ne s'efface pas ; proposer des options (écrans dessinés sans images, contenu téléchargé puis effacé…), avec
+  la place en jeu mesurée.
+- Aperçus : la carte et un menu en rouge (variantes), les trois écrans d'accueil (variantes).
+
+#### Proposition A7 — Mode nuit rouge
+
+- **Aujourd'hui** : Le mode nuit assombrit seulement les cartes.
+- **Proposition** : Tout l’écran en rouge sombre, cartes et menus, pour garder la vision de nuit : départ de nuit en ski de randonnée, bivouac, observation.
+- **Limites** : Les couleurs des calques ne se distinguent plus : c’est voulu, on lit le relief et les traces.
+- **Effort estimé** : petit
+
+#### Proposition A12 — Premier lancement guidé
+
+- **Aujourd'hui** : Aucun accueil : quelqu’un qui installe ToolMap par « Partager l’app » arrive directement sur l’interface complète.
+- **Proposition** : Trois écrans au premier lancement, passables d’un geste : les cartes conseillées selon le pays, « Enregistrer la zone autour de moi » pour le hors ligne, et les autorisations expliquées (position, notifications, batterie).
+- **Effort estimé** : petit à moyen
+
+### 3.9 `p41-mise-a-jour` : P41.18 (A1), P41.19 (A2) et P41.20 (A14)
+
+À étudier :
+- A1 : la mise à jour intégrée (ADR-104, `docs/specs/release.md` § 1) ; la Library a le moteur `maj-auto-github`
+  (https://github.com/JRRocks/Library/blob/main/moteurs/maj-auto-github/README.md) : comparer. Autorisation
+  d'installer demandée avant le téléchargement ; reprise d'un téléchargement coupé ; notification « ToolMap est à
+  jour · Ouvrir » ; « Nouveautés » écrites pour l'utilisateur (aujourd'hui les titres et objectifs du journal, pris
+  dans l'empreinte de version : ADR-059) ; installation sans nouvelle confirmation sur Android 12 et plus, à vérifier.
+- A2 : 83 Mo aujourd'hui, dont environ 61 Mo de bibliothèques natives (arm64-v8a, armeabi-v7a, x86_64) ; un APK par
+  famille de processeurs et le code compacté (R8) comme le build `benchmark`. Contraintes : la mise à jour intégrée
+  choisit le bon APK ; le lien fixe de « Partager l'app » (`releases/latest/download/ToolMap.apk`, ADR-137) reste
+  valable ; la version passerelle 0.4.231 (ADR-122) ; l'émulateur de la CI (x86_64) contrôle toujours ce qui est
+  publié ; l'archive du Drive (`scripts/drive-mirror.ps1`). Tailles mesurées dans le rapport.
+- A14 (sans effet visible) : `docs/specs/ui-index.md` remis d'accord avec le code et le plan ; les 56 vérifications sur
+  téléphone de P1 à P16 reprises dans `docs/RECETTE.md`. Cette session seule modifie ces deux fichiers ; les
+  changements de `CLAUDE.md` qui lui sembleraient utiles vont dans son rapport (le Master les fait).
+- Aperçus : la mise à jour (avant, après), les « Nouveautés ».
+
+#### Proposition A1 — Mise à jour intégrée sans accrocs
+
+- **Aujourd'hui** : Android demande l’autorisation d’installer après le téléchargement : il faut retoucher « Mettre à jour » et les 83 Mo repartent de zéro. Un téléchargement coupé recommence du début. Après l’installation, ToolMap ne se rouvre pas. « Nouveautés » montre des notes de développeur (« [P39.19] », « Session 126 (suite) »).
+- **Proposition** : Demander l’autorisation avant de télécharger ; reprendre un téléchargement coupé là où il s’est arrêté ; après l’installation, une notification « ToolMap est à jour · Ouvrir » ; des « Nouveautés » écrites pour l’utilisateur. Sur Android 12 et plus, les mises à jour suivantes pourraient même s’installer sans nouvelle confirmation (à vérifier).
+- **Limites** : L’offre d’analyse de Play Protect reste : Android la fait pour toute application installée hors du Play Store.
+- **Effort estimé** : petit
+
+#### Proposition A2 — Un APK deux fois plus léger
+
+- **Aujourd'hui** : 83 Mo, dont environ 61 Mo de bibliothèques compilées pour trois types de processeur ; celle des émulateurs (environ 24 Mo) ne sert à aucun téléphone, et le code n’est pas compacté dans l’APK de release.
+- **Proposition** : Un APK pour presque tous les téléphones récents, un autre pour les anciens et les émulateurs ; la mise à jour intégrée prend le bon, et le lien de « Partager l’app » reste valable. Code compacté comme dans le build de mesure. Estimation à vérifier : 35 à 45 Mo.
+- **Exemple** : Une mise à jour en 4G faible au refuge ; un ami qui installe ToolMap depuis le QR code.
+- **Note** : Prolonge l’idée PF7 (APK de debug arm64).
+- **Effort estimé** : moyen
+
+#### Proposition A14 — Entretien de la documentation (invisible)
+
+- **Aujourd'hui** : L’index de l’interface date de la session 49 et contredit le plan sur plusieurs lignes ; 56 vérifications sur téléphone de P1 à P16 ne sont pas dans la liste d’essais.
+- **Proposition** : Remettre l’index à jour, et reprendre les 56 vérifications dans « RECETTE » et la page d’essais : une seule liste pour toi.
+- **Effort estimé** : petit
+
+## 4. Après la conception
+
+- Le Master lit `questions.md`, `rapport.md` et les aperçus de chaque branche, les montre à l'utilisateur et transmet
+  ses réponses mot pour mot à la session, par message.
+- Le code commence après le « oui » sur l'aperçu, sur la branche de la session, `.conception-privee` gardé. Une seule
+  session à la fois monte le numéro de version : le Master donne l'ordre. Rien n'est publié sans le feu vert de
+  l'utilisateur pour cette version (`main` seulement).
