@@ -399,8 +399,9 @@ fait celui de l'aller.
 | état du veilleur | u8 : 0 rien, 1 a sonné, 2 « je m'en occupe », 3 « de retour », 4 « je ne peux pas » | veilleur |
 | heure de l'état du veilleur | u32, secondes | veilleur |
 
-  ≈ 120 octets sans tracé, quelques kilo-octets avec ; une ligne trop longue est simplifiée par `GroupShape` jusqu'à
-  tenir.
+  86 octets de champs fixes (longueurs comprises), plus les textes : ≈ 245 octets pour la sortie de l'exemple
+  (image 25), 886 au plus sans tracé ; un tracé ajoute quelques kilo-octets, et une ligne trop longue est simplifiée
+  par `GroupShape` jusqu'à tenir dans la case (17 000 caractères).
 - **Deux auteurs, une fusion** : chacun ne réécrit que ses champs et augmente sa révision ; à la réception, chaque
   moitié est prise à la plus grande révision (pas de conflit possible entre eux). « De retour » (de l'un ou de
   l'autre) et « annulée » sont définitifs. Un téléphone qui reçoit un état moins avancé que le sien réécrit la case du
