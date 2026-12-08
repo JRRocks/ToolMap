@@ -9,11 +9,17 @@ docs/previews/p41-sans-reseau/fonds/:
   and the green battery stay as they are (stockage-tout-effacer-confirmation.jpg: petrol 9,24,31, battery 24,204,71).
   Its time and its two notification icons are taken out; icones-notification.png keeps the icons, white on a
   transparent background, for the previews to put after their own time.
+- barre-etat-sombre.png: the same status bar on the top bar of the dark theme (shell 0xFF133442, Theme.kt): the
+  icons stay white, as in reglages-affichage-sombre.jpg; time and notification icons taken out as above.
 - barre-fiche-claire.png: the status bar of fiche-waypoint.jpg (24 dp) without its time and its shield, the map under
   them filled from the pixels around each stroke; the previews write their own time over it, then the shield.
 - barre-fiche-sombre.png: the same, its system icons turned white, as Android draws them over a dark theme
   (waypoint-fiche-sombre.jpg); the green battery does not change.
 - bouclier-noir.png, bouclier-blanc.png: the shield of that status bar, alone on a transparent background.
+- heure-<hhmm>-blanc.png, heure-<hhmm>-noir.png: the time of a preview's status bar, made of the digits of the clocks
+  of the captures (white on the petrol bar), cut out and set side by side the way Android sets them: each digit 21 px
+  (8 dp) wide, the colon 9 px, the first digit at the place of the captures' own. 48 x 24 dp, transparent around the
+  digits, white or black (the clock of the sheets over a light map, fiche-waypoint.jpg, is pure black).
 
 The maps centred on the point (alpe-carte.jpg and the others of 41cde6e) need no reworking: the previews use them
 as they are, and copy the few pixels they change from other captures of the same phone (« 1067 », the « 3 »).
@@ -42,8 +48,11 @@ def px(dp: float) -> int:
 
 
 # The mountain and the shield after the time of reglages-partage-ce-que-voient.jpg, in pixels (x0, x1, y0, y1), ends
-# excluded: 35.8 to 72 dp across, 1.9 to 22.1 dp down.
-NOTIFICATION_ICONS = (94, 189, 5, 58)
+# excluded: 35.8 to 73.1 dp across, 1.9 to 22.1 dp down (the shield ends at x 190).
+NOTIFICATION_ICONS = (94, 192, 5, 58)
+
+
+DARK_SHELL = np.array([19.0, 52.0, 66.0])  # 0xFF133442, the top bar of the dark theme (Theme.kt)
 
 
 def dimmed_status_bar() -> None:
@@ -55,12 +64,13 @@ def dimmed_status_bar() -> None:
     greenish = strip[..., 1] - np.maximum(strip[..., 0], strip[..., 2]) > 40
     full = np.where(greenish, np.linalg.norm(BATTERY - PETROL), np.linalg.norm(WHITE - PETROL))
     cover = np.clip(distance / full, 0, 1)
-    # Only the petrol under the icons dims, by the scrim.
-    dimmed = strip - PETROL * SCRIM * (1 - cover)[..., None]
-    # The previews write their own time: the time and the two notification icons go (the bar is flat there), the icons
-    # are kept apart, white on a transparent background, to follow the time wherever it ends.
-    dimmed[:, : px(92)] = PETROL * (1 - SCRIM)
-    Image.fromarray(dimmed.round().clip(0, 255).astype(np.uint8)).save(OUT / "barre-etat-voilee.png", optimize=True)
+    # Only the petrol under the icons changes: dimmed by the scrim, or the top bar of the dark theme.
+    for name, bar in (("barre-etat-voilee.png", PETROL * (1 - SCRIM)), ("barre-etat-sombre.png", DARK_SHELL)):
+        recoloured = strip + (bar - PETROL) * (1 - cover)[..., None]
+        # The previews write their own time: the time and the two notification icons go (the bar is flat there), the
+        # icons are kept apart, white on a transparent background, to follow the time wherever it ends.
+        recoloured[:, : px(92)] = bar
+        Image.fromarray(recoloured.round().clip(0, 255).astype(np.uint8)).save(OUT / name, optimize=True)
     x0, x1, y0, y1 = NOTIFICATION_ICONS
     icons = np.zeros((y1 - y0, x1 - x0, 4), dtype=np.uint8)
     icons[..., :3] = 255
@@ -138,10 +148,96 @@ def sheet_status_bars() -> None:
         Image.fromarray(shield, "RGBA").save(OUT / name, optimize=True)
 
 
+# Where each character of a clock is taken: capture, its time, the place of the character in it. Every capture keeps
+# its clock at the same place (reglages-*, partage-*, recherche-*...), except stockage-tout-effacer-confirmation.jpg,
+# taken on a phone whose clock starts 32 px further right: its « 3 » is the only one of the white clocks.
+DIGIT_ADVANCE = 21  # px: 8 dp, the same for every digit (the clock uses tabular figures)
+COLON_ADVANCE = 9  # px
+GLYPHS = {
+    "0": ("bibliotheque-dossier-menu", "6:06", 2, 0),
+    "1": ("recherche-coordonnees", "5:16", 2, 0),
+    "2": ("partage-groupe-serveur-injoignable", "5:24", 2, 0),
+    "3": ("stockage-tout-effacer-confirmation", "6:35", 2, 32),
+    "4": ("partage-groupe-serveur-injoignable", "5:24", 3, 0),
+    "5": ("partage-groupe-serveur-injoignable", "5:24", 0, 0),
+    "6": ("recherche-coordonnees", "5:16", 3, 0),
+    "7": ("recherche-menu-actions", "5:17", 3, 0),
+    "8": ("cartes-disponibles-calques", "4:58", 3, 0),
+    "9": ("reglages-onglets-fin", "6:59", 3, 0),
+    ":": ("partage-groupe-serveur-injoignable", "5:24", 1, 0),
+}
+# The times of the previews, with the colour of their clock.
+CLOCKS = (
+    ("08:05", "blanc"),
+    ("08:06", "blanc"),
+    ("08:07", "blanc"),
+    ("08:09", "blanc"),
+    ("14:32", "blanc"),
+    ("14:34", "blanc"),
+    ("14:39", "blanc"),
+    ("14:40", "noir"),
+    ("14:41", "blanc"),
+    ("14:41", "noir"),
+    ("21:20", "blanc"),
+    ("21:20", "noir"),
+)
+
+
+def cells(text: str) -> list[int]:
+    """Where each character of [text] starts, in px from the first."""
+    starts, x = [], 0
+    for char in text:
+        starts.append(x)
+        x += COLON_ADVANCE if char == ":" else DIGIT_ADVANCE
+    return starts
+
+
+def glyph(char: str) -> tuple[np.ndarray, int]:
+    """How much the character covers each pixel of the bar (white on the bar of its capture), and the x of its cell
+    in the capture, counted from the first character of a clock at the usual place."""
+    name, time, index, offset = GLYPHS[char]
+    strip = np.asarray(Image.open(CAPTURES / f"{name}.jpg").convert("RGB"))[: px(24), :200].astype(np.float64)
+    luminance = strip @ LUMA
+    background = np.median(luminance)
+    cover = np.clip((luminance - background) / (255 - background), 0, 1)
+    cover[cover < 0.05] = 0  # the noise of the JPEG
+    cover[: px(4.5)] = 0
+    cover[px(17.8) :] = 0
+    # The columns of the character: the runs of inked columns, the n-th one for the n-th character.
+    inked = np.flatnonzero(cover.max(axis=0) > 0.35)
+    runs = np.split(inked, np.flatnonzero(np.diff(inked) > 2) + 1)
+    run = runs[index]
+    alone = np.zeros_like(cover)
+    alone[:, run[0] - 2 : run[-1] + 3] = cover[:, run[0] - 2 : run[-1] + 3]
+    return alone, offset + cells(time)[index]
+
+
+def status_clocks() -> None:
+    glyphs = {char: glyph(char) for char in GLYPHS}
+    for time, colour in CLOCKS:
+        cover = np.zeros((px(24), px(48)))
+        for char, start in zip(time, cells(time)):
+            source, cell = glyphs[char]
+            shift = start - cell
+            moved = np.zeros_like(source)
+            if shift >= 0:
+                moved[:, shift:] = source[:, : source.shape[1] - shift]
+            else:
+                moved[:, :shift] = source[:, -shift:]
+            cover = np.maximum(cover, moved[:, : cover.shape[1]])
+        image = np.zeros((*cover.shape, 4), dtype=np.uint8)
+        image[..., :3] = 255 if colour == "blanc" else 0
+        image[..., 3] = (cover * 255).round().astype(np.uint8)
+        Image.fromarray(image, "RGBA").save(OUT / f"heure-{time.replace(':', '')}-{colour}.png", optimize=True)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+    for old in OUT.glob("heure-*.png"):
+        old.unlink()
     dimmed_status_bar()
     sheet_status_bars()
+    status_clocks()
     for path in sorted(OUT.iterdir()):
         print(path.relative_to(ROOT), path.stat().st_size, "octets")
 

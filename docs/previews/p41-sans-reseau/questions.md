@@ -63,7 +63,8 @@ liens `toolmap://` : d'où plusieurs portes.
 
 Images : `img/a4-4a.png` (plusieurs positions), `img/a4-4b.png` (aucune, ou un lien raccourci).
 - **A (recommandé)** : une liste numérotée comme les repères de la carte ; toucher une ligne ouvre la fiche du point ;
-  « Tout enregistrer » crée un waypoint par position, nommé par le mot qui la précède (« parking », « refuge »).
+  « Tout enregistrer » crée un waypoint par position, nommé par le mot qui la précède (dans l'image : « Parking »,
+  « télésiège », « lac »).
 - **B** : la même liste, sans « Tout enregistrer ».
 - **C** : la première position seulement.
 
@@ -101,7 +102,8 @@ Images : `img/n12-4.png` (la page), `img/n12-5.png` (la fiche de ToolMap, ouvert
 Les réponses A et B de la question 4 demandent une petite page publiée par GitHub Pages
 (`https://jrrocks.github.io/ToolMap/p`, et `/g` pour le secours par SMS). GitHub Pages n'est pas activé sur le dépôt : il
 faudra l'activer (Réglages du dépôt ▸ Pages ▸ source « GitHub Actions »). Seule la page serait publiée, pas le dossier
-`docs/`. La page et la fiche montrent les mêmes informations, dans le même ordre.
+`docs/`. La page et la fiche montrent les mêmes informations ; la fiche met l'altitude devant les coordonnées, comme la
+fiche d'un waypoint.
 - **A (recommandé)** : la page, avec son bouton « Ouvrir dans ToolMap » ; ToolMap propose en plus, une fois, d'ouvrir ces
   liens directement (Réglages d'Android ▸ Applications ▸ ToolMap ▸ « Ouvrir par défaut » ▸ « Ajouter un lien ») : rien
   d'autre à publier.

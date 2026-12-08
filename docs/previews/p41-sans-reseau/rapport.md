@@ -387,8 +387,8 @@ français, Android 16, 411 × 914 dp) et relevé 13 défauts. Tous les aperçus 
 10. **Alerte par SMS.** « Alerte au groupe aussi par SMS » est une ligne à part du bloc « SMS et radio », hors de
     « Secours par SMS » (`n12-6b`) : elle ne dépend pas du secours, comme le dit la question 10, A.
 11. **Heures.** « 14h32 » dans le texte d'un SMS, « 14:32 » dans ToolMap, sur la page, les cartes et la notification
-    (spec § 3.2). La page `n12-4` reprend les lignes de la fiche `n12-5`, dans le même ordre (« 1824 m · relevée à
-    14:32 · ± 5 m »). Les heures des barres d'état sont celles de l'histoire (21:20 le soir pour A4, 14:32 à 14:41 pour
+    (spec § 3.2). La page `n12-4` donne les mêmes informations que la fiche `n12-5`, avec la même heure (« 1824 m ·
+    relevée à 14:32 · ± 5 m ») ; la fiche les range autrement (corrigé au § 12, point 9). Les heures des barres d'état sont celles de l'histoire (21:20 le soir pour A4, 14:32 à 14:41 pour
     le SMS, 08:05 à 08:09 pour les réglages et l'association).
 12. **Écrans d'Android schématiques.** Chaque écran d'Android ou d'une autre application porte sur l'image « Schéma… »
     (l'aspect dépend du téléphone) : `a4-2a` (feuille de partage d'Android 16 : texte avec un bouton pour le copier, puis
@@ -517,5 +517,101 @@ pas encore montrée ainsi) ; le bas des réglages `n12-6b` et `n12-6c` sous la b
 gestes ; les écrans d'Android et des autres applications (feuille de partage, messages, navigateur) ; l'autorisation
 SMS depuis Android 15 pour un APK installé à la main ; le Bluetooth et les radios ; les écrans sombres du partage
 (reconstitués) ; ce que la spec range au § 7.
+
+
+## 12. Troisième contre-essai : corrections
+
+La session principale a refait l'essai sur le commit `158095e` : 12 points. Le § 11 ne citait pas les défauts 1, 4 et
+6 : je n'avais mesuré ni la taille des heures dessinées, ni la poignée de la barre de gestes sous un voile, ni l'écart
+au-dessus de « Membres ». Il rangeait aussi le bas des réglages parmi le « non vérifié », alors que les captures de
+Réglages le montrent (point 3). Point par point, mesures faites sur les images exportées (2 px par dp, donc à 0,5 dp
+près) sauf mention contraire :
+
+1. **Heures de la barre d'état à la taille des captures.** Le navigateur n'écrit plus aucune heure :
+   `tools/sans-reseau/fonds.py` les compose avec des chiffres découpés dans l'horloge des captures (« 0 » de
+   `bibliotheque-dossier-menu.jpg`, « 1 » et « 6 » de `recherche-coordonnees.jpg`, « 2 », « 4 », « 5 » et « : » de
+   `partage-groupe-serveur-injoignable.jpg`, « 3 » de `stockage-tout-effacer-confirmation.jpg`, « 7 » de
+   `recherche-menu-actions.jpg`, « 8 » de `cartes-disponibles-calques.jpg`, « 9 » de `reglages-onglets-fin.jpg`), à
+   leur chasse (21 px, soit 8 dp, par chiffre ; 9 px pour « : »), en blanc et en noir (`fonds/heure-<hhmm>-blanc.png`,
+   `fonds/heure-<hhmm>-noir.png`). Les icônes qui suivent l'heure se décalent de 8 dp par chiffre en plus. 27 aperçus :
+   `actuel-recherche-phrase`, `a4-2a` à `a4-2d`, `a4-3a`, `a4-4a`, `n12-2` à `n12-5`, `n12-6b`, `n12-6c`, `n12-7a`,
+   `n12-7b`, `n12-7c`, `n12-8a`, `n12-8b`, `i1-1` à `i1-5c`, `n12-5-sombre`, `n12-7b-sombre`, `i1-5-sombre`.
+   Mesuré : chiffres de 10,0 à 10,5 dp de haut (10,28 dp dans les captures). `actuel-recherche-phrase` affiche 21:20,
+   l'heure de l'histoire, et sa légende le dit (« 21:20 au lieu de 5:16, faite des chiffres de l'horloge des
+   captures »).
+2. **`a4-2d` sans clavier.** Refait sur `recherche-menu-actions.jpg`, la capture du menu ⋮ ouvert : ni clavier ni
+   curseur, comme dans la capture. Pour « Enregistrer comme waypoint… », le menu s'élargit de 10 dp vers la gauche (bord
+   gauche à 147,0 dp au lieu de 156,95 ; bord droit sous le ⋮, à 395 dp, comme dans la capture) : sa partie gauche est
+   recopiée 10 dp plus loin, ses coins arrondis de droite restent ceux de la capture. La spec (§ 2.3) dit « ≈ 10 dp »
+   au lieu de « ≈ 11 dp ».
+3. **Bas des réglages** (`n12-6b`, `n12-6c`, `n12-8a`, `n12-8b`, `i1-1`, `i1-4`) : le contenu s'arrête à 890 dp ;
+   dessous, une bande #F1F5F6 et la poignée de la barre de gestes, comme les captures claires de Réglages
+   (`reglages-alertes.jpg`, `reglages-onglets-fin.jpg`, `reglages-stockage.jpg`… : (241, 245, 246) à 893 dp, poignée
+   (97, 99, 98)). Mesuré : bande (241, 245, 246) de 890 à 914 dp, poignée de 151 à 260 dp en largeur et
+   de 900 à 904 dp en hauteur (151,6 à 259,8 et 900,7 à 904,5 dp dans les captures), cœur (93, 98, 99). Ce n'est plus du
+   « non vérifié ».
+4. **Poignée sous une fenêtre** (`n12-8a`, `n12-8b`, `i1-2`) : elle reste claire sous le voile, comme dans
+   `stockage-tout-effacer-confirmation.jpg` (244, 244, 244) ; mesuré : (242, 243, 243) à (243, 244, 244), aux mêmes
+   places qu'au point 3. Elle était voilée avec le reste.
+5. **`i1-3`** : la fenêtre descend de 171 à 190 dp. Toute la tuile du rappel (« Code d'association de la radio »,
+   « 123456 », « Radio sans écran ; sinon, celui qu'elle affiche ») reste visible : elle finit à 187,5 dp, la fenêtre
+   commence à 190 dp. La légende (« le rappel de ToolMap, en haut, reste visible au-dessus de la fenêtre ») est
+   vraie. La fenêtre n'est plus au milieu de ce que laisse le pavé numérique (§ 11) : c'est un schéma de la fenêtre
+   d'Android, dont la forme varie d'un téléphone à l'autre, comme le dit l'image.
+6. **« Membres » remonté** (`n12-7b`, `n12-7c`, `i1-5`, `i1-5c` et les versions sombres) : la carte de la batterie est
+   copiée de `partage-groupe-serveur-injoignable.jpg` avec sa hauteur exacte (252,65 à 393,1 dp), puis la ligne de
+   « Membres », copiée elle aussi, à la même distance que dans la capture (`spacedBy(12.dp)`). Mesuré : 16,0 dp du bas
+   de la carte au haut des lettres (16,7 dp dans l'application) ; dans `n12-7b`, « Membres » commence à 561,5 dp au lieu
+   de 564,8 dp, et l'étiquette rouge, les membres et Messages remontent d'autant.
+7. **Écrans sombres du partage** (`n12-7b-sombre`, `i1-5-sombre`) : le navigateur ne redessine plus ce que la version
+   claire copie de la capture. Les titres, les textes de la carte de la batterie et de son bouton, « Membres »,
+   l'étiquette rouge, Messages et « Partager dans le groupe » sont découpés dans la capture claire, posés aux places
+   qu'ils ont dans la version claire, puis recolorés par un filtre SVG (une fonction linéaire par canal, qui porte le
+   fond et l'encre du thème clair sur ceux du thème sombre de `Theme.kt`) ; les fonds des cartes et des boutons sont des
+   aplats aux mêmes places et aux mêmes tailles ; la barre d'état sombre vient de `fonds/barre-etat-sombre.png`. Ce que
+   la version claire dessine déjà (bandeau du secours, membres, sous-titres) est dessiné de la même façon. Mesuré en
+   clair et en sombre : « Partager ma position » 157,0 dp, titre « Partage de position » 185,5 dp, « Membres » à
+   561,5 dp, ligne de Paul à 598,0 dp, Messages à 805,0 dp, dans les deux.
+8. **« 1824 m · relief », sans parenthèses** : spec § 2.2, point 6, corrigée. Elle ajoute que la fiche (§ 2.3, `a4-3a`,
+   `n12-5`) n'écrit pas « relief » (« 1824 m · 45.09210, 6.07030 », comme la fiche d'un waypoint), et le § 2.3 le redit.
+9. **La page du lien et la fiche** : la légende de `n12-4`, la spec § 3.3, la question 4 et le § 10, point 11, disent
+   « les mêmes informations », plus « le même ordre » : la page écrit les coordonnées, puis « 1824 m · relevée à 14:32 ·
+   ± 5 m » ; la fiche met l'altitude devant les coordonnées (« 1824 m · 45.09210, 6.07030 », puis « relevée à 14:32 ·
+   ± 5 m »), comme `waypoint-fiche-sombre.jpg`.
+10. **Noms de `a4-4a`** : la question 3 cite « Parking », « télésiège » et « lac », les noms de l'image ; la spec
+    (§ 2.2, point 4) aussi. Elle précise la règle de l'étiquette : jusqu'à trois mots juste avant la position, en
+    s'arrêtant à un petit mot ou à une ponctuation ; « Rdv au parking 45.0921, 6.0703 » donne « parking », comme
+    `a4-2d` et `a4-3c`.
+11. **Numéros masqués** : « Maison » a le « 06 •• •• •• 78 » qu'annonce l'introduction (`n12-2`, spec § 3.2). Le
+    « Gardien du refuge » garde « 04 •• •• •• 80 ».
+12. **Espacement des lettres.**
+    - Phrase de « Recherche » (`actuel-recherche-phrase`, `a4-2d`) : 16 sp, lettres espacées de 0,5 sp, comme le
+      champ (`bodyLarge`) : « 45.0921, 6.0703 » fait 121 dp, comme dans `recherche-coordonnees.jpg`. La phrase entière
+      (275,4 dp) dépasse d'un rien le champ (275 dp) : elle défile de 3,5 dp, comme un champ d'une ligne de Compose qui
+      garde visible le curseur au bout du texte (le défilement reste quand le menu de `a4-2d` est ouvert), et le « R »
+      est un peu coupé à gauche ; les légendes le disent.
+    - Bloc de `a4-3b` : refait comme `PositionSummary` (`WaypointDialog.kt`) : coins de 12 dp, marge de 12 dp à gauche,
+      4 dp en haut et en bas, deux rangées de 48 dp, icônes de 18 dp puis 8 dp avant le texte, « DD ▾ » en bouton texte
+      contre le bord droit. Texte et icônes en gris (#506169), la couleur du texte d'une fenêtre, comme dans la capture
+      ((72, 86, 92) au plus sombre, JPEG compris) ; ils étaient en #122027, avec une épingle pétrole. Roboto 14, sans
+      espacement des lettres : `bodyMedium` vaut 0,2 sp dans Material 3 1.4.0 (`TypeScaleTokens`), mais la capture
+      montre 20 px par chiffre (7,62 dp), la chasse propre de Roboto, quand le navigateur en dessinerait 8,06 dp avec
+      0,2 sp ; chaque espace prend 1 pixel de plus (0,38 dp), comme dans la capture. Mesuré contre
+      `alpe-nouveau-waypoint-clavier.jpg` au pixel de l'écran (2,625 px par dp) : « 1824 m · relief » fait 88,76 dp
+      dans les deux (91,4 dp avant), chaque lettre à 1 pixel près ; « 45.0921 », commun aux deux textes, a ses chiffres
+      aux mêmes places à 1 pixel près ; les deux lignes, les deux icônes et « DD » sont à leur hauteur à 1 pixel près.
+      La légende de `a4-3b` le dit.
+
+Contrôles : `python3 tools/sans-reseau/fonds.py && node tools/sans-reseau/apercus.cjs` (les 43 images) ;
+la page charge ses 17 fonds et toutes ses images sans erreur ; chaque fichier de `fonds/` sert ; aucun nom, adresse,
+chemin du poste ni position réelle dans les fichiers modifiés. Les captures de `docs/previews/p41-captures/` ne
+changent pas.
+
+Non vérifié, à ne pas lire comme vérifié : la fenêtre `a4-3c` avec une description déjà remplie (sa hauteur vient du
+code, `WaypointDialog`, et sa place de la règle des fenêtres centrées mesurée sur les captures) ; les écrans d'Android
+et des autres applications (feuille de partage, messages, navigateur) ; l'autorisation SMS depuis Android 15 pour un
+APK installé à la main ; le Bluetooth et les radios ; les écrans sombres du partage, faits de morceaux de la capture
+claire aux couleurs de nuit de `Theme.kt`, qu'aucune capture sombre de cet écran ne confirme ; ce que la spec range
+au § 7.
 
 Conception prête, en attente des choix

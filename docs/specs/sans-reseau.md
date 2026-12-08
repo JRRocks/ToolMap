@@ -124,11 +124,14 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
    `08.12.2026`, version `2.4.1`, adresse IP) ne compte pas ; latitude ≤ 90, longitude ≤ 180, (0, 0) refusé. Ainsi
    « 14.30 », « 12,50 € », un numéro de téléphone (« 06 •• •• •• 78 ») ou « 1.5, 2.5 » ne donnent rien. Les expressions régulières sont écrites
    sans répétitions imbriquées (durée linéaire) et échappent toutes les accolades (`RegexPortabilityTest`).
-4. **Étiquette** : jusqu'à trois mots avant la position, sans les petits mots (« au », « le », « à ») : « parking »,
-   « refuge » ; pour un lien, son nom (`(Parking)`, `q=`).
+4. **Étiquette** : jusqu'à trois mots juste avant la position, en s'arrêtant à un petit mot (« au », « le », « à ») ou
+   à une ponctuation : « Rdv au parking 45.0921, 6.0703 » donne « parking » (`img/a4-2d.png`, `img/a4-3c.png`) ; le
+   texte de `img/a4-4a.png` donne « Parking », « télésiège » et « lac » ; pour un lien, son nom (`(Parking)`, `q=`).
 5. **Doublons** : deux résultats à moins de 2 m (le texte et le lien d'un même SMS) n'en font qu'un.
-6. **Altitude** : celle du texte (`geo:` à trois nombres, page ToolMap), sinon le relief hors ligne (`TerrainElevation`),
-   affiché « (relief) » comme dans « Nouveau waypoint ».
+6. **Altitude** : celle du texte (`geo:` à trois nombres, page ToolMap), sinon le relief hors ligne (`TerrainElevation`).
+   Celle du relief s'écrit « 1824 m · relief », sans parenthèses, comme dans « Nouveau waypoint » (fenêtres B et C,
+   `img/a4-3b.png`, `img/a4-3c.png`). La fiche (§ 2.3, `img/a4-3a.png`, `img/n12-5.png`) n'ajoute pas « relief » :
+   « 1824 m · 45.09210, 6.07030 », comme la fiche d'un waypoint.
 7. Au plus 20 positions par texte.
 
 ### 2.3 Les écrans
@@ -137,7 +140,8 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
   demande. Trois variantes (question 1) : A, une fiche en bas de la carte comme celle d'un waypoint (`img/a4-3a.png`,
   recommandée) ; B, une fenêtre (`img/a4-3b.png`) ; C, la fenêtre « Nouveau waypoint » remplie (`img/a4-3c.png`).
   Fiche A : icône, « Position reçue » (ou l'étiquette), sous-titre altitude puis coordonnées dans le format choisi
-  (« 1824 m · 45.09210, 6.07030 », comme la fiche d'un waypoint ; l'altitude vient du texte ou du relief), extrait du
+  (« 1824 m · 45.09210, 6.07030 », comme la fiche d'un waypoint ; l'altitude vient du texte ou du relief, sans le mot
+  « relief »), extrait du
   texte, distance et cap depuis ma position (« 112,0 km », « cap 211° SW », dans les unités de Réglages ▸ Unités,
   comme la fiche d'un waypoint), « Aller vers ce point » (le même guidage que pour un waypoint), « Enregistrer comme
   waypoint » (ouvre « Nouveau waypoint » rempli : nom tiré du texte, altitude, le texte en description), « Copier les
@@ -153,7 +157,7 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
   parking · à 112,0 km » (`img/a4-2d.png`). Son ⋮ garde ses trois actions ; « Enregistrer comme waypoint… » ouvre
   « Nouveau waypoint » rempli, comme la fiche (question 16, A), au lieu d'enregistrer tout de suite un « Sans nom » sans
   altitude. Les points de suspension disent qu'une fenêtre s'ouvre, comme « Créer un waypoint… » dans l'application ;
-  le menu s'élargit d'autant (≈ 11 dp).
+  le menu s'élargit d'autant (≈ 10 dp).
 - **Thème sombre** : la fiche prend les couleurs de nuit de `Theme.kt` (`img/n12-5-sombre.png`) ; la carte ne change
   pas.
 
@@ -197,7 +201,7 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
   SMS se choisissant dans le partage d'Android (`img/n12-1b.png`), en plus de la ligne (B) ou à sa place (C).
 - **Écran** (`img/n12-2.png`) : la position du moment (« 45.09210, 6.07030 », « ± 5 m · alt. 1824 m · GPS + baromètre ·
   il y a 20 s ») ; le message tel qu'il partira, avec « 140 caractères · 1 SMS » et « Lien ToolMap ▾ » (forme du lien,
-  question 4) ; les destinataires déjà utilisés (nom, numéro masqué « 06 •• •• •• 12 », gardés sur ce téléphone
+  question 4) ; les destinataires déjà utilisés (nom, numéro masqué « 06 •• •• •• 78 », gardés sur ce téléphone
   seulement, oubliables par appui long) et « Choisir dans les contacts » ; « Ouvrir l'application SMS » ; le rappel du
   coût.
   - Sans position récente (plus de 2 min) : « Position en attente… », puis « Envoyer la dernière position connue (il y a
@@ -245,7 +249,9 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
   position est dans le **fragment** (`#45.09210,6.07030`) : un navigateur n'envoie jamais le fragment au serveur (RFC 3986,
   § 3.5) ; GitHub ne voit qu'une visite de `/ToolMap/p`. La page lit le fragment en JavaScript, sans requête.
 - Contenu (`img/n12-4.png`) : coordonnées, puis altitude, heure du relevé et précision quand le lien les porte
-  (« 1824 m · relevée à 14:32 · ± 5 m »), dans le même ordre et la même forme que la fiche de ToolMap (`img/n12-5.png`) ;
+  (« 1824 m · relevée à 14:32 · ± 5 m ») : les mêmes informations que la fiche de ToolMap (`img/n12-5.png`), avec la même
+  heure ; la fiche les range autrement, l'altitude devant les coordonnées comme sur la fiche d'un waypoint (« 1824 m ·
+  45.09210, 6.07030 », puis « relevée à 14:32 · ± 5 m ») ;
   « Ouvrir dans une application de cartes » (lien `geo:`, qui marche depuis le navigateur au toucher) ; « Ouvrir dans
   ToolMap » ;
   « Copier les coordonnées » ; « Voir sur OpenStreetMap » (lien explicite : la position part alors à OSM). **Pas de
