@@ -2124,3 +2124,55 @@
   - relancer le run : le 429 revient tant que plusieurs branches compilent ensemble ;
   - les réglages de reprise de Gradle : plusieurs minutes d'attente par artefact (ADR-009) ;
   - écrire le cache Gradle depuis chaque branche : le stockage des caches est limité à 10 Go et déjà partagé avec le NDK, Rust et l'émulateur, et les branches `claude/…` n'en profiteraient pas.
+
+## ADR-150 — Baromètre météo : un second filtre de Kalman et une référence « repos »
+
+- **Date / statut** : 2026-12-08 — Accepté (session 129). Conception P41.3 retenue par l'utilisateur le 2026-12-08 (`docs/previews/p41-barometre/`, spec `docs/specs/barometer-weather.md`) ; code : P41.3.2. **Complète ADR-025 sans le remplacer** : le filtre de l'altitude et l'altitude affichée ne changent pas.
+- **Contexte** : le filtre de l'altitude (ADR-025) suit les erreurs du GPS et du relief, qui durent plusieurs minutes : en marchant, la pression au niveau de la mer qu'il estime bouge avec elles. Simulé (`tools/baro-sim/sim.py`), sa tendance sur 3 h se trompe de 0,76 hPa (bonnes références) à 1,58 hPa (médiocres) : 157 fausses alertes à 3 hPa pour 100 randonnées.
+- **Décision** :
+  1. **Un second filtre**, de la même classe `BarometricAltimeter`, réglé pour la météo : `WeatherBarometer` (`:core`, paquet `fr.toolmap.core.weather`) ; dérive 0,7 hPa/h, une référence d'une même source toutes les 2 min au plus, altitude GPS à max(précision verticale, 15 m), le relevé du relief de l'altitude partagé (σ 20 m), calage à la main **non** transmis (il ferait une marche prise pour de la météo).
+  2. **Une source nouvelle, `ReferenceSource.REST`** (± 1,5 m) : au début d'un repos, l'altitude du filtre météo est retenue, puis redonnée au filtre à chaque mesure ; toute variation de pression va alors à la météo. Après plus de 30 min sans mesure, le repos repart de l'altitude du moment.
+  3. **Quatre états** : repos (GPS allumé : les positions des 3 dernières minutes à moins de max(30 m, 2 × précision) de la dernière ; GPS éteint : aucun mouvement vu par l'accéléromètre, ADR-154 ; dans les deux cas, pas de saut de pression de plus de 1 hPa en 10 min : ascenseur, voiture, télécabine), marche (GPS allumé, références du GPS et du relief), « aveugle » (GPS éteint et mouvement vu, ou positions écoutées mais aucune reçue depuis 3 min : rien, la pression au niveau de la mer est gardée) et sans mesure (plus de 15 min).
+  4. **État gardé entre deux processus** : `BarometricAltimeter` gagne `state()` et `restore()` (`BaroState` : estimation, variance, heure, refus, dernière référence de chaque source ; pas la pression, périmée en 30 s) et `pressureHpa()` ; `WeatherSnapshot` les porte dans `state.json` (ADR-152) avec le repos, la dernière mesure et l'épisode d'alerte.
+  5. **`WeatherMonitor`** (`:core`, pur) réunit le filtre, l'historique, la tendance et l'alerte (ADR-153) : `WeatherService` (`:data`, P41.3.3) n'y ajoute que les fichiers, les capteurs et l'horloge.
+- **Conséquences** : 0 à 4 fausses alertes pour 100 randonnées simulées, une baisse vue 35 à 40 min après un baromètre parfait en marchant, 5 min au bivouac (médianes ; simulation Python puis son portage en Kotlin, `WeatherSimulationTest`, spec § 6.4) ; aucune formule nouvelle hors d'`Atmosphere`, rien à porter dans le moteur natif (ADR-119) ; `BarometricAltimeterTest` inchangé et vert. Le saut de pression GPS allumé (l'ascenseur, au repos pour les positions) a été ajouté en écrivant le code (spec § 4.3).
+- **Alternatives rejetées** : la pression au niveau de la mer du filtre de l'altitude (157 fausses alertes) ; régler plus lent le filtre de l'altitude lui-même (l'altitude affichée suivrait moins bien les calages) ; une pression venue d'Internet (ToolMap marche hors ligne, sans clé d'API).
+
+## ADR-151 — Rythme des mesures : continu avec le GPS, veille par alarme inexacte sans lui
+
+- **Date / statut** : 2026-12-08 — Accepté (session 129). Conception retenue le 2026-12-08 (Q1 A, et l'option B par le réglage « Mesurer aussi GPS éteint ») ; code : P41.3.3 et P41.3.4 ; coût réel à mesurer sur un vrai téléphone (P41.3.8).
+- **Contexte** : le capteur de pression ne coûte presque rien (3,2 µA, Bosch BMP390) ; réveiller le téléphone coûte (+50 mA d'après les valeurs d'exemple d'Android). Avec le GPS, le téléphone est déjà réveillé ; sans lui, il dort, et le capteur ordinaire ne le réveille pas.
+- **Décision** :
+  1. **Positions écoutées** : mesure continue, sans coût ajouté, aussi en mode d'altitude « GPS seulement » quand l'alerte est allumée ; un point toutes les 5 min.
+  2. **Sinon, la veille** : `AlarmManager.setAndAllowWhileIdle(ELAPSED_REALTIME_WAKEUP, dans 10 min)` → `BarometerAlarmReceiver` (`goAsync`, 10 s au plus) : 2 s de baromètre et d'accéléromètre, un point, l'alerte, l'état écrit, l'alarme suivante. Armée quand l'alerte de chute de pression et « Mesurer aussi GPS éteint » sont allumés, le téléphone a un baromètre, aucune position n'est écoutée, et ToolMap a été ouvert dans les 48 h (ou un de ses services tourne) ; remise en route au démarrage et après une mise à jour.
+  3. **L'option B** : « Mesurer aussi GPS éteint » éteint annule l'alarme ; plus rien n'est mesuré GPS éteint.
+  4. Ni service au premier plan, ni WorkManager, ni alarme exacte, ni permission nouvelle.
+- **Conséquences** : coût estimé de 0,1 à 0,8 % de batterie par jour ; cadence soumise au sommeil (une alarme toutes les 9 min au plus) et aux seaux d'usage (une par heure en « rare ») : les trous se voient dans la courbe ; une application qu'on n'ouvre plus cesse de mesurer.
+- **Alternatives rejetées** : calé sur le GPS d'office (Q1 B : aucune mesure la nuit au bivouac ; gardé en option, point 3) ; veille sur demande (Q1 C) ; service au premier plan (Q1 D : ≈ 15 % de batterie pour une nuit) ; WorkManager (15 min au mieux, repoussé en sommeil) ; alarme exacte (permission « Alarmes et rappels ») ; mesures groupées par le capteur (capteur « non-wake-up », file de taille inconnue : à revoir après le relevé sur un vrai téléphone).
+
+## ADR-152 — Historique de la pression : fichier binaire à ajout seul, hors sauvegarde
+
+- **Date / statut** : 2026-12-08 — Accepté (session 129). Conception retenue le 2026-12-08 (Q8 : 72 h) ; code : P41.3.1 (format, `PressureHistoryCodec`) et P41.3.3 (fichiers).
+- **Contexte** : un point toutes les 5 min (ou à chaque mesure de la veille), gardé 72 h ; écrit en arrière-plan par un processus qu'Android peut tuer à tout moment ; sans valeur au-delà de quelques jours.
+- **Décision** : `noBackupFilesDir/barometer/history.bin` : en-tête `TMBH` de 8 octets, points de 16 octets en petit-boutiste (minute, pression au niveau de la mer et pression lue au dixième de pascal, état, drapeaux), ajoutés en fin de fichier ; un dernier point incomplet est ignoré à la lecture ; au-delà du double de 72 h, réécrit dans un fichier temporaire puis renommé. L'état du filtre et de l'alerte va dans `state.json` (`WeatherSnapshotCodec`), écrit de façon atomique. Ni Room, ni sauvegarde de ToolMap (ADR-026), ni transfert d'un téléphone à l'autre.
+- **Conséquences** : aucune migration de base ; 13,8 Ko pour 72 h ; l'historique se perd à la réinstallation, sans gravité ; un fichier illisible passe par `Problems` (ADR-116) et l'historique repart de zéro.
+- **Alternatives rejetées** : une table Room (migration, et elle partirait dans la sauvegarde) ; un fichier JSON (réécrit en entier à chaque point, quatre fois plus gros).
+
+## ADR-153 — Tendance sur 3 h et alerte de chute de pression
+
+- **Date / statut** : 2026-12-08 — Accepté (session 129). Conception retenue le 2026-12-08 (Q2 A : 3 hPa ; Q5 A : le même seuil en marchant ; Q6 A : son et vibration comme les autres alertes) ; code : P41.3.1 (`PressureTendency`, `DropAlert`), P41.3.2 (`WeatherMonitor`), P41.3.6 (notification et bandeau).
+- **Contexte** : une baisse rapide de la pression annonce le mauvais temps ; un téléphone n'est juste qu'à 0,5 à 1 hPa près, et l'alerte ne doit pas réveiller pour rien.
+- **Décision** :
+  1. **Tendance** : médiane des points de ]t − 15 min ; t] moins médiane de ceux de ]t − 3 h 15 ; t − 3 h] ; aucune si une fenêtre est vide ou si les 3 h comptent plus de 30 min « aveugles ». Mots : stable sous 1 hPa, en baisse ou en hausse jusqu'au seuil, baisse ou hausse rapide au-delà.
+  2. **Alerte** : tendance ≤ −s, s = 3 hPa par défaut, réglable de 2 à 6 hPa par demi-hectopascal ; une par épisode, réarmée quand la tendance remonte au-dessus de −s/2 (règle R2 de la simulation).
+  3. **Notification** sur un canal à elle (« Chute de pression »), muet comme celui des alertes : ToolMap joue le son et la vibration lui-même, seulement hors « Ne pas déranger » ; bandeau quand ToolMap est à l'écran. Hors ligne seulement : aucune pression venue d'Internet.
+- **Conséquences** : 0 fausse alerte au bivouac et pour 100 randonnées aux bonnes références ; une baisse vue 5 min (bivouac) à 35 ou 40 min (marche) après un baromètre parfait (médianes, spec § 6.4) ; une baisse qui atteint à peine le seuil peut être vue tard ou manquée (la simulation en manque 4 sur 63 à 4 hPa).
+- **Alternatives rejetées** : la règle prudente (Q5 B, R3 : 2 à 3 % de baisses manquées en marchant, +75 min) ; l'alerte à l'arrêt seulement, comme les montres (Q5 C, R4 : aucune baisse vue en marchant) ; le « stable » du Met Office à 0,1 hPa (plus fin que ce que mesure un téléphone) ; une alerte à chaque point sous le seuil (une notification toutes les 10 min pendant une tempête).
+
+## ADR-154 — Mouvement GPS éteint : l'accéléromètre pendant la mesure
+
+- **Date / statut** : 2026-12-08 — Accepté (session 129). Conception retenue le 2026-12-08 ; code : P41.3.2 (`MotionTest`, `WeatherBarometer.onWatchMeasure`) et P41.3.4 (lecture de l'accéléromètre dans le récepteur de la veille) ; seuil à régler sur un vrai téléphone (P41.3.8).
+- **Contexte** : GPS éteint, rien ne dit si le téléphone a bougé entre deux mesures de la veille ; le repos (ADR-150) donnerait alors un changement d'altitude à la météo : une montée lente, une fausse baisse.
+- **Décision** : pendant les 2 s de chaque mesure, l'écart type de la norme de l'accélération (pesanteur comprise) au-dessus de 0,3 m/s² environ dit que le téléphone est porté ; s'y ajoute le saut de pression (plus de 1 hPa par tranche de 10 min depuis la mesure d'avant, 1 hPa au moins) ; trop peu de mesures de l'accéléromètre (moins de 20), ou pas d'accéléromètre : pris comme un mouvement (état « aveugle »). Pas de podomètre.
+- **Conséquences** : aucune permission ; 0 fausse alerte au lieu de 7 pour 100 sur une montée lente GPS éteint (simulation, cas D) ; un mouvement que les 2 s ne voient pas (téléphone posé dans une voiture à l'arrêt au moment de la mesure) n'est vu que par le saut de pression, au-delà d'environ 8 m de dénivelé.
+- **Alternatives rejetées** : le podomètre (`TYPE_STEP_COUNTER` : permission « Activité physique », et il doit rester inscrit pour compter) ; le baromètre seul (7 fausses alertes pour 100 sur une montée lente, et une chute très rapide prise pour un mouvement).

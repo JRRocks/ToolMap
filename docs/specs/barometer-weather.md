@@ -121,17 +121,23 @@ l'altitude du moment : le téléphone a pu bouger sans qu'on le voie.
 
 | État | Quand | Ce que reçoit le filtre météo |
 |---|---|---|
-| **Au repos** | GPS allumé : toutes les positions des 3 dernières minutes à moins de max(30 m, 2 × précision) de la dernière. GPS éteint : aucun mouvement vu depuis la mesure précédente | la référence « repos » |
+| **Au repos** | GPS allumé : toutes les positions des 3 dernières minutes à moins de max(30 m, 2 × précision) de la dernière, et pas de saut de pression dans ces 3 minutes. GPS éteint : aucun mouvement vu depuis la mesure précédente | la référence « repos » |
 | **En marche** | GPS allumé, et pas au repos | altitude GPS et relief |
-| **Aveugle** | GPS éteint, et mouvement vu | rien : la pression au niveau de la mer est gardée telle quelle, l'altitude suit la pression lue |
+| **Aveugle** | GPS éteint, et mouvement vu ; ou positions écoutées, mais aucune reçue depuis 3 min | rien : la pression au niveau de la mer est gardée telle quelle, l'altitude suit la pression lue |
 | **Sans mesure** | aucune mesure depuis plus de 15 min | rien (trou dans la courbe) |
 
 **Mouvement vu, GPS éteint** (aucune permission nouvelle) : pendant les 2 s de chaque mesure de la veille,
 l'accéléromètre dit si le téléphone est porté (écart type de la norme de l'accélération au-dessus d'un seuil de
-l'ordre de 0,3 m/s², à régler sur un vrai téléphone) ; ou bien la pression a changé de plus de 1 hPa en 10 min (≈ 8 m
-de dénivelé : voiture, télécabine, ascenseur ; la météo ne va jamais aussi vite). L'accéléromètre seul ne demande
-aucune permission : Android ne la demande (« Activité physique ») que pour le podomètre et la reconnaissance
-d'activité.
+l'ordre de 0,3 m/s², à régler sur un vrai téléphone ; `MotionTest`) ; ou bien la pression a changé de plus de 1 hPa en
+10 min (≈ 8 m de dénivelé : voiture, télécabine, ascenseur ; la météo ne va jamais aussi vite) : plus de 1 hPa par
+tranche de 10 min depuis la mesure d'avant, 1 hPa au moins. Trop peu de mesures de l'accéléromètre (moins de 20) ou pas
+d'accéléromètre : pris comme un mouvement. L'accéléromètre seul ne demande aucune permission : Android ne la demande
+(« Activité physique ») que pour le podomètre et la reconnaissance d'activité.
+
+**Saut de pression, GPS allumé** (ajouté en écrivant le code, P41.3.2) : dans un ascenseur, les positions ne bougent
+pas ; 30 m de montée font 3,4 hPa que le repos donnerait à la météo. Plus de 1 hPa d'écart entre la pression du moment
+et l'une de celles des 3 dernières minutes (une toutes les 10 s) : pas de repos ; il reprend 3 min après, à la nouvelle
+altitude.
 
 Écartés : le podomètre (`TYPE_STEP_COUNTER`) demande la permission « Activité physique » et doit rester inscrit pour
 compter ; le baromètre seul (plus de 0,35 hPa en 10 min) prend une montée lente pour de la météo : 7 fausses alertes
@@ -248,6 +254,15 @@ hPa) ; `format` ne change pas.
 À 4 hPa, aucune fausse alerte dans ces cas, mais un front de 6 hPa en 4 h n'atteint le seuil qu'une fois sur 1,6 (le
 baromètre parfait lui-même ne s'y déclenche que dans 63 tirages sur 100). Seuils de 2 et 2,5 hPa : section E de
 `tools/baro-sim/results.md`.
+
+**Le même calcul en Kotlin** (`WeatherSimulation` et `WeatherSimulationTest`, P41.3.2 : le code de l'application,
+d'autres tirages, 100 par ligne) : bivouac, temps stable : 0 ; front, toutes les 10 min : 0 fausse alerte, 97 sur 98,
++5 min (90 % ≤ +15) ; toutes les 15 min : 98 sur 98, +5 (≤ +15) ; toutes les 30 min : 97 sur 98, +10 (≤ +25) ;
+randonnée, temps stable : 0 (bonnes références) et 4 (médiocres) ; front pendant la marche : 0 et 2 fausses alertes,
+100 sur 100, +40 et +35 min (≤ +65 et ≤ +75) ; marche position coupée, mouvement vu : 0 (45 m en 3 h, 600 m en 2 h).
+L'alerte n'est jugée qu'à chaque mesure de la veille, toutes les 10 min, quand le script la jugeait toutes les 5 min :
+d'où 90 % ≤ +15 au lieu de +10. Les baisses vues tard (35 à 50 min) ou manquées sont celles dont la vraie baisse
+atteint à peine le seuil.
 
 **Limites de la simulation** : météo inventée (marée, lente dérive, fronts réguliers) ; erreurs du relief et du GPS
 tirées au hasard avec des durées plausibles, non mesurées ; ni voiture, ni télécabine, ni vent qui fait varier la
@@ -473,9 +488,11 @@ et deux lignes de texte, curseur de 102 dp) :
 ## 10. Architecture
 
 - **`:core`, paquet `fr.toolmap.core.weather`** (JVM pur, testé sans Android) : `WeatherBarometer` (filtre météo,
-  états, référence « repos », points ; horloge injectée), `MotionTest` (2 s d'accéléromètre → porté ou non),
-  `PressureHistory` et `PressureHistoryCodec` (format du § 5.2), `PressureTendency` (§ 6.1, 6.2), `DropAlert`
-  (épisodes, § 6.3). `ReferenceSource.REST` s'ajoute à `fr.toolmap.core.altitude`, `AlertEvent.PressureDrop` (baisse,
+  états, référence « repos », points ; les heures données par l'appelant), `MotionTest` (2 s d'accéléromètre → porté
+  ou non), `PressureHistory` et `PressureHistoryCodec` (format du § 5.2), `PressureTendency` (§ 6.1, 6.2), `DropAlert`
+  (épisodes, § 6.3), `WeatherSnapshot` et `WeatherSnapshotCodec` (`state.json`, § 5.3), `WeatherMonitor` (le filtre,
+  l'historique, la tendance et l'alerte ensemble : ce que `WeatherService` appelle). `BarometricAltimeter` gagne
+  `state()`, `restore()` (`BaroState`) et `pressureHpa()`. `ReferenceSource.REST` s'ajoute à `fr.toolmap.core.altitude`, `AlertEvent.PressureDrop` (baisse,
   pression) à `fr.toolmap.core.alert`, `seaLevel`, `change` et `threshold` à `PressureFormat` (§ 6.2). Aucune formule
   nouvelle hors de `Atmosphere` : rien à porter dans le moteur natif (ADR-119).
 - **`:data`, paquet `fr.toolmap.data.weather`** : `PressureHistoryStore` (fichier, compaction), `WeatherStateStore`
@@ -496,9 +513,13 @@ et deux lignes de texte, curseur de 102 dp) :
 - `PressureHistoryCodecTest` : aller-retour, dernier point incomplet, compaction, valeurs inconnues.
 - `PressureTendencyTest` : médianes, fenêtres vides, limite des 30 min aveugles, mots.
 - `DropAlertTest` : une alerte par épisode, réarmée à −s/2.
-- `WeatherBarometerTest` : les cas de la simulation portés en Kotlin, tirages fixes : au bivouac, un front vu au plus
-  15 min après un baromètre parfait et aucune fausse alerte par temps stable ; en randonnée avec de bonnes références,
-  aucune fausse alerte à 3 hPa sur 100 tirages ; position coupée et mouvement vu, aucune fausse alerte.
+- `WeatherSimulationTest` : les cas de la simulation portés en Kotlin (`WeatherSimulation`), tirages fixes : au
+  bivouac, un front vu au plus 15 min après un baromètre parfait (90 % des tirages, médiane +5 min, comme la colonne
+  « 90 % » de la simulation) et aucune fausse alerte par temps stable ; en randonnée avec de bonnes références, aucune
+  fausse alerte à 3 hPa sur 100 tirages ; position coupée et mouvement vu, aucune fausse alerte (§ 6.4).
+- `WeatherBarometerTest`, `WeatherMonitorTest`, `MotionTestTest`, `WeatherSnapshotCodecTest`, `BaroStateTest` : états,
+  repos, ascenseur, saut de pression, trou de plus de 30 min, cadence des points, état relu après la mort du processus
+  (même suite de points), une alerte par épisode, accéléromètre.
 
 ### 11.2 Sur l'émulateur (CI et poste Windows)
 
