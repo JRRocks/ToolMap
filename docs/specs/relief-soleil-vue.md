@@ -179,7 +179,7 @@ soleil peut réapparaître dans une brèche. `TerrainSun.firstDirectSun` et `las
 dernier instant.
 
 Coût : ≈ 520 000 altitudes lues et comparées, 28 à 36 ms en Python vectorisé sur le conteneur, quelques millisecondes
-attendues en Kotlin ou en Rust ; la course du soleil (1 440 positions) est négligeable. La fiche reste juste quand on
+attendues en Kotlin ou en Rust ; la course du soleil (1 440 positions) est négligeable. La fiche (bande d'horizon ou dôme du ciel, question 3) reste juste quand on
 change de jour : l'horizon ne dépend pas de la date, seule la course du soleil est recalculée.
 
 ## 6. L'ombre sur la carte
@@ -240,11 +240,11 @@ moins de cellules (gain estimé, pas encore mesuré). **À mesurer sur l'émulat
 - Le résultat polaire (`PolarViewshed` : rayons × distances, dégagements) se découpe en tuiles de calque, comme
   l'ombre (`/relief-view/{z}/{x}/{y}?from=…`). Le rayon d'un pixel se trouve **sans trigonométrie** (rayons vers les
   cellules du bord d'un carré : une division et un arrondi), ce qui garde la parité au bit près (§ 8).
-- Réglages : hauteur d'œil 1,7 m ; ce qu'on cherche à voir, « une personne » (1,7 m, recommandé) ou « le sol » ;
-  rayon 2, 5, 10 ou 20 km (question 4). Mesuré : 4,4 ms (2,5 km), 21,5 ms (5 km), 82 ms (10 km) en Rust au zoom 13 seul ;
+- Réglages : hauteur d'œil 1,7 m ; ce qu'on cherche à voir, « une personne » (1,7 m, recommandé) ou « le sol »
+  (question 5) ; rayon 2, 5, 10 ou 20 km, 5 km au départ. Mesuré : 4,4 ms (2,5 km), 21,5 ms (5 km), 82 ms (10 km) en Rust au zoom 13 seul ;
   avec les bandes, 395 échantillons par rayon au lieu de 752 à 10 km.
 - Affichage : variante A (recommandée, le mot de la proposition N6 est « colorer tout ce qui est visible ») le visible
-  en sarcelle `#14918C` à 40 % ; variante B le caché assombri (question 3). Le cercle du rayon en tirets, l'observateur
+  en sarcelle `#14918C` à 40 % ; variante B le caché assombri (question 4). Le cercle du rayon en tirets, l'observateur
   marqué d'un œil, la part visible en pour cent dans le panneau.
 
 ### 7.2 Ligne de vue
@@ -288,7 +288,7 @@ centre de la carte, comme « Ajouter ici » de l'outil Mesure ; ce qui est visé
 - Le panneau « Enregistrer une zone » a déjà une ligne « Altitudes (pour …) » quand une carte selon l'altitude en a
   besoin (P20). Proposé : la même ligne, cochée quand l'outil « Soleil et vue » a servi, avec le libellé « Altitudes
   (soleil, vue) » et la taille ci-dessus. C'est un changement visible : à faire passer par un aperçu avec la tâche
-  P41.4.6 (question 6).
+  P41.4.6 (question 7).
 - **Altitudes manquantes** : rien n'est inventé. L'horizon s'arrête à la dernière bande lue et la fiche le dit (« relief
   pris en compte jusqu'à 12 km : altitudes manquantes au-delà ») ; une tuile d'ombre ou de vue dont les altitudes
   proches manquent n'est pas dessinée (la carte reste nette à cet endroit) et le panneau affiche « Altitudes
@@ -353,7 +353,7 @@ lumière baisse avec la hauteur du soleil sous l'horizon astronomique. Donc :
 - Ce que le plan appelle « coucher astronomique » se lit ici comme le coucher sans relief (`sunset`) ; si c'est le
   crépuscule astronomique (−18°) qui est visé, c'est `astronomicalDusk`, trop tardif pour « rentrer de jour ».
 
-Question 5 de `questions.md` (à transmettre aussi à `p41-sortie`).
+Question 6 de `questions.md` (à transmettre aussi à `p41-sortie`).
 
 ### 11.2 Le champ de vision pour le mode « antennes » de P41.12 (session `p41-couches`)
 
