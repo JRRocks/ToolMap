@@ -74,3 +74,21 @@ Waypoints, bibliothèque, partage dans le groupe, stockage et sauvegarde (0.4.29
 | `stockage-menu.jpg` | « Stockage hors ligne » : « 2,6 Go utilisés sur 8,3 Go », « Tuiles de ToolMap : 7,9 Mo · 4 cartes », cartes de la plus lourde à la plus légère, le ⋮ d'une carte (Exporter, Effacer les tuiles de plus de 30 j, Tout effacer), environ 222 dp de large. Les nombres décimaux s'écrivent avec une virgule. |
 | `stockage-tout-effacer-confirmation.jpg` | La confirmation de « Tout effacer » : le nom de la carte en titre (« SnowBase Map »), aligné à gauche, sans icône, « Elles ne seront plus disponibles hors ligne. », Annuler / Confirmer en pétrole. |
 | `sauvegarde-carte-cochee.jpg` | « Sauvegarde et restauration » ▸ Sauvegarder : « 7,0 Mo fichier .zip », jauge Données / Cartes hors ligne (turquoise), rubriques cochées, cartes hors ligne avec leurs vignettes, OpenStreetMap cochée (6,9 Mo). |
+
+« Rando Hiver » et réglages, pour la pente, l'avalanche, la zone et la saison (0.4.293, émulateur, 411 × 914 dp, 2026-12-08 ; position simulée au Tour, 45.97860, 6.95670). Les cartes au zoom 14 ont toutes le même cadrage, les mêmes boîtes et les mêmes boutons que `rando-hiver-z14-reference.jpg` : une seule chose change de l'une à l'autre.
+
+| Fichier | Ce qu'il montre |
+|---|---|
+| `rando-hiver-z14-reference.jpg` | Le même état que `rando-hiver-z14.jpg`, toutes les tuiles chargées : « 1:84,059 », boîte GPS « ±5 m ↑ 1802 m » (baromètre actif), anneau du centre, ⇄ + −, barre du bas, onglet Cartes éteint. Base des comparaisons au pixel. |
+| `rando-hiver-z14-sans-ign-pentes.jpg` | IGN Pentes (montagne) masquée (« Rando Hiver (modifié) · 4 dessinées au zoom 14 ») : le relief gris de SnowBase au-dessus de 1550 m, le SCAN 25 en dessous, traces bleues et pistes. |
+| `rando-hiver-z14-ign-pentes-100.jpg` | IGN Pentes à 100 % (curseur de sa fiche au bout) : classes jaune, orange, rouge et violet pleines ; en haut à droite, un carré grossier de la couche, tel quel dans l'application. |
+| `rando-hiver-z14-sans-snowbase.jpg` | SnowBase Map masquée : le SCAN 25 Touristique partout, IGN Pentes à 30 % dessus, traces et pistes. |
+| `rando-hiver-z14-snowbase-toutes-altitudes.jpg` | SnowBase Map à toutes les altitudes (« Tous les zooms · toutes altitudes ») : la vallée dessinée par SnowBase au lieu du SCAN 25. |
+| `rando-hiver-z14-mode-nuit.jpg` | Menu ▸ « Mode nuit » (« Carte assombrie à 60 % ») : seule la carte s'assombrit ; boîtes, ⇄ + −, anneau et barre du bas gardent leur éclat. |
+| `rando-hiver-z11-chamonix.jpg` | Zoom 11 centré sur Chamonix (45.92370, 6.86940), « 1:673,139 », barre « 5 km » : 2 cartes dessinées à ce zoom (SnowBase Map et IGN SCAN 25 Touristique) ; IGN Pentes, Traces_ski_yeti_api et Pistes Layer « inactif à ce zoom ». En Suisse et en Italie, fonds de vallée blancs sous 1550 m. |
+| `rando-hiver-z10-chamonix-zermatt.jpg` | Zoom 10 entre Chamonix et Zermatt (45.97000, 7.31000), « 1:1,345,154 », barre « 10 km » : relief SnowBase, vallées blanches, SCAN 25 au bord gauche seulement. |
+| `reglages-onglets-fin.jpg` | Réglages, barre d'onglets défilée au bout : « …pères | Position | Enregistreur | Alertes | Stockage » (9 onglets, d'Unités à Stockage) ; page Unités dessous, avec la barre d'état. |
+| `reglages-stockage.jpg` | L'onglet « Stockage » : « Emplacement de stockage — Mémoire du téléphone », puis « Sauvegarde et restauration… ». |
+| `cartes-disponibles-calques.jpg` | Cartes disponibles ▸ « ✓ Calques » : groupes ouverts avec leur crédit et leur taille (« Cartes OpenStreetMap » 4,3 Mo, « France · Cartes officielles IGN » 3,8 Mo, « Autres cartes » 686 Ko), interrupteurs et ⋮, « Ajouter une carte ». |
+| `cartes-et-calques-rando-hiver-modifie.jpg` | « Cartes et calques » avec le favori modifié : « Rando Hiver (modifié) · 5 cartes », puce en pointillé avec un point, « Ajoutée depuis le favori », « Mettre à jour » et « + Nouveau… ». |
+| `conditions-zoom-altitude-sombre.jpg` | Le panneau « Conditions d'affichage » d'IGN Pentes en thème sombre : « dès 13 », « toutes », « 0 m / centre 1854 m / 4800 m et + ». |
