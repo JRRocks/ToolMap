@@ -33,6 +33,12 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # Maven Central through Google's copy of it, as in the cloud sessions (ADR-147): on 2026-12-08, with ten branches
+      # building at once and no Gradle cache left on main, repo.maven.apache.org answered 429 Too Many Requests and Gradle
+      # gave up on it (run 48093540610).
+      - name: Maven Central through Google's mirror
+        run: mkdir -p ~/.gradle/init.d && cp scripts/gradle-init/cloud-mirror.init.gradle ~/.gradle/init.d/
+
       # Robolectric fetches its Android jars from Maven Central into ~/.m2 on first use (ADR-013), outside Gradle and its
       # cache: on 2026-10-28 a failed download failed 16 test classes of :data before they ran. Kept between runs, the
       # jars are fetched once per Robolectric version.
