@@ -74,6 +74,9 @@ Waypoints, bibliothèque, partage dans le groupe, stockage et sauvegarde (0.4.29
 | `stockage-menu.jpg` | « Stockage hors ligne » : « 2,6 Go utilisés sur 8,3 Go », « Tuiles de ToolMap : 7,9 Mo · 4 cartes », cartes de la plus lourde à la plus légère, le ⋮ d'une carte (Exporter, Effacer les tuiles de plus de 30 j, Tout effacer), environ 222 dp de large. Les nombres décimaux s'écrivent avec une virgule. |
 | `stockage-tout-effacer-confirmation.jpg` | La confirmation de « Tout effacer » : le nom de la carte en titre (« SnowBase Map »), aligné à gauche, sans icône, « Elles ne seront plus disponibles hors ligne. », Annuler / Confirmer en pétrole. |
 | `sauvegarde-carte-cochee.jpg` | « Sauvegarde et restauration » ▸ Sauvegarder : « 7,0 Mo fichier .zip », jauge Données / Cartes hors ligne (turquoise), rubriques cochées, cartes hors ligne avec leurs vignettes, OpenStreetMap cochée (6,9 Mo). |
+| `hors-ligne-clair.jpg` | Le panneau « Hors ligne » (« Tuiles stockées sur ce téléphone ») en thème clair, sur la carte à Chamonix : interrupteurs « Mode hors ligne » et « Couverture » éteints (pouce et contour gris foncé), puis « Enregistrer une zone », « Téléchargements — Aucun en cours », « Stockage — 7,9 Mo de tuiles ». |
+| `telechargements.jpg` | « Téléchargements » : barre de titre sans aucune action, « Terminés », une zone au nom donné par l'application (« Zone du 8 déc. 2026 à 18:11 », « 19 tuiles · 299 Ko · OpenStreetMap · le 8 déc. »), bouton « Nouvelle zone ». |
+| `telechargements-menu.jpg` | Le ⋮ d'une zone terminée : une seule ligne, « Retirer de la liste — Les tuiles restent sur le téléphone ». |
 
 « Rando Hiver » et réglages, pour la pente, l'avalanche, la zone et la saison (0.4.293, émulateur, 411 × 914 dp, 2026-12-08 ; position simulée au Tour, 45.97860, 6.95670). Les cartes au zoom 14 ont toutes le même cadrage, les mêmes boîtes et les mêmes boutons que `rando-hiver-z14-reference.jpg` : une seule chose change de l'une à l'autre.
 
