@@ -1,0 +1,40 @@
+# Prototype : soleil, ombre du relief et champ de vision (P41.4, P41.5)
+
+Prototype de conception de la session `p41-relief` (2026-12-08). Il a servi à choisir les calculs décrits dans
+`docs/specs/relief-soleil-vue.md` et à mesurer leur précision et leur coût. **Ce n'est pas du code de
+l'application** : rien ici n'est compilé par Gradle ni livré dans l'APK.
+
+| Fichier | Rôle |
+|---|---|
+| `sun.py` | Position du soleil à tout instant (élévation, azimut, réfraction) et heures du jour (lever, coucher, crépuscules, heure dorée, heure bleue) : l'algorithme NOAA de la brique `astro-soleil-lune` de la Library, étendu. Écrit pour être porté tel quel en Kotlin. |
+| `dem.py` | Lecture des tuiles d'altitude Terrarium (plusieurs zooms), interpolation bilinéaire, chute apparente due à la courbure de la Terre et à la réfraction. |
+| `horizon.py` | Horizon d'un point par rayons (pas de 0,5°, bandes de distance : z13 jusqu'à 2,5 km, puis z12, z11, z10, z9 jusqu'à 60 km) et heures de soleil direct derrière les crêtes. |
+| `shadow.py` | Ombre portée du relief pour une direction du soleil : balayage sur une grille tournée (référence : lancer de rayons par pixel). |
+| `bench/` | Les mêmes calculs en Rust, sans dépendance, pour le coût (le langage du moteur natif, ADR-119). |
+| `jbench/Bench.java` | Les mêmes calculs sur la JVM, pour approcher le coût du repli Kotlin. |
+| `validate_sun.py`, `validate_library.py` | Comparaison avec l'algorithme SPA du NREL (bibliothèque `pvlib`). |
+| `run_horizon.py`, `run_shadow.py`, `measure_multires.py` | Les mesures reprises dans la spécification. |
+| `fetch_dem.py`, `export_grid.py` | Téléchargement des tuiles Terrarium (données ouvertes AWS) et export d'une grille pour les bancs d'essai. |
+
+## Lancer
+
+Aucune tuile d'altitude n'est dans le dépôt : `fetch_dem.py` les télécharge (≈ 18 Mo pour la zone d'essai de
+Chamonix, lieu public choisi pour son relief) depuis `s3.amazonaws.com/elevation-tiles-prod/terrarium`.
+
+```bash
+python3 -m venv venv && venv/bin/pip install numpy pillow pvlib pandas
+venv/bin/python -I tools/relief/fetch_dem.py 45.9237 6.8694 cache/cham 13:3 12:2 11:2 10:2 9:1
+venv/bin/python -I tools/relief/validate_sun.py tools/relief
+venv/bin/python -I tools/relief/run_horizon.py tools/relief cache/cham hor.npy
+venv/bin/python -I tools/relief/run_shadow.py tools/relief cache/cham
+venv/bin/python -I tools/relief/measure_multires.py cache/cham
+venv/bin/python -I tools/relief/export_grid.py tools/relief cache/cham 45.9237 6.8694 768 cham_z13.f32
+cargo run --release --manifest-path tools/relief/bench/Cargo.toml -- cham_z13.f32 1536 13.2927
+java tools/relief/jbench/Bench.java cham_z13.f32 1536 13.2927
+```
+
+`validate_library.py` prend en premier argument le dossier de `sun.py` (comme les autres) ; il refait le calcul
+de la brique de la Library (déclinaison prise à midi) pour mesurer son écart.
+
+Les résultats obtenus le 2026-12-08 (conteneur cloud, Xeon 2,1 GHz, un cœur) sont dans
+`docs/specs/relief-soleil-vue.md` § 9 et dans `docs/previews/p41-relief/rapport.md`.
