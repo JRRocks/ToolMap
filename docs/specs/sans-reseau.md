@@ -32,6 +32,13 @@ limités.
   Aller vers, Enregistrer comme waypoint (`SearchScreen`, `SearchViewModel`). « Enregistrer comme waypoint » enregistre
   **tout de suite** (`SearchViewModel.saveAsWaypoint`) : nom du résultat (« Sans nom » pour des coordonnées), sans
   altitude, message « Waypoint enregistré. » (`img/actuel-recherche-coordonnees.png` ; question 16).
+- **« Waypoint ici »** (P29.4 ; onglet Traces) : enregistre **tout de suite** un waypoint au centre de la carte, nommé
+  « Waypoint N » (`WaypointNames.nextNumber`), avec l'altitude du relief, puis le message « « Waypoint 1 » enregistré ·
+  1843 m » (`waypoint_quick_saved`) avec « Modifier », qui ouvre la fenêtre du waypoint (`MapScreen`,
+  `MenuAction.WAYPOINT` ; capture `p41-captures/waypoint-ici-message.jpg`). C'est déjà la façon B de la question 16 ;
+  la façon A ne le change pas.
+- **Fiche d'un waypoint** (`TappedItemSheet`) : sous-titre altitude d'abord, puis la position dans le format choisi
+  (« 3842 m · 45.87861, 6.88750 », `p41-captures/waypoint-fiche-sombre.jpg`).
 - **Coordonnées partagées en texte** (`img/actuel-pastille-coordonnees.png`, `img/actuel-menu-point-central.png`) : la
   boîte des coordonnées (en haut à gauche de la carte) a un menu « Copier les coordonnées », « Partager cette position »
   et « Format suivant » (« DD ▸ DM ») (`MapInfoBoxes`, `MapScreen`) ; « Partager cette position » envoie le texte
@@ -128,10 +135,11 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
 - **Une position** : la carte s'ouvre centrée sur le point, avec un **repère provisoire** ; rien n'est enregistré sans
   demande. Trois variantes (question 1) : A, une fiche en bas de la carte comme celle d'un waypoint (`img/a4-3a.png`,
   recommandée) ; B, une fenêtre (`img/a4-3b.png`) ; C, la fenêtre « Nouveau waypoint » remplie (`img/a4-3c.png`).
-  Fiche A : icône, « Position reçue » (ou l'étiquette), altitude et coordonnées dans le format choisi, extrait du texte,
-  distance et cap depuis ma position (« 112,0 km », « cap 211° SW », dans les unités de Réglages ▸ Unités, comme la
-  fiche d'un waypoint), « Aller vers ce point » (le même guidage que pour un waypoint), « Enregistrer comme waypoint »
-  (ouvre « Nouveau waypoint » rempli : nom tiré du texte, altitude, le texte en description), « Copier les
+  Fiche A : icône, « Position reçue » (ou l'étiquette), sous-titre altitude puis coordonnées dans le format choisi
+  (« 1844 m · 45.09210, 6.07030 », comme la fiche d'un waypoint ; l'altitude vient du texte ou du relief), extrait du
+  texte, distance et cap depuis ma position (« 112,0 km », « cap 211° SW », dans les unités de Réglages ▸ Unités,
+  comme la fiche d'un waypoint), « Aller vers ce point » (le même guidage que pour un waypoint), « Enregistrer comme
+  waypoint » (ouvre « Nouveau waypoint » rempli : nom tiré du texte, altitude, le texte en description), « Copier les
   coordonnées » ; ⋮ : Partager, Ouvrir avec une autre application (`PointLinks.geo`). Glisser la fiche vers le bas
   retire le repère. Le repère provisoire est un disque sarcelle cerclé de blanc avec un halo clair (pas encore un
   waypoint).
@@ -143,7 +151,8 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
 - **Recherche** : la position trouvée dans une phrase apparaît sous « Sur mon téléphone », sous-titre « Dans le texte :
   parking · à 112,0 km » (`img/a4-2d.png`). Son ⋮ garde ses trois actions ; « Enregistrer comme waypoint… » ouvre
   « Nouveau waypoint » rempli, comme la fiche (question 16, A), au lieu d'enregistrer tout de suite un « Sans nom » sans
-  altitude.
+  altitude. Les points de suspension disent qu'une fenêtre s'ouvre, comme « Créer un waypoint… » dans l'application ;
+  le menu s'élargit d'autant (≈ 11 dp).
 - **Thème sombre** : la fiche prend les couleurs de nuit de `Theme.kt` (`img/n12-5-sombre.png`) ; la carte ne change
   pas.
 

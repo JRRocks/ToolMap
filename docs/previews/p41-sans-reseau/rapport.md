@@ -41,7 +41,7 @@ version), ni journal, plan, décisions, `version.properties` ou fichiers Gradle.
 | `docs/specs/sans-reseau.md` | la spec : A4 (§ 2), N12 (§ 3), I1 (§ 4), liaisons lentes de `MeshNode` (§ 5), découpage (§ 6), vérifications sur téléphone (§ 7), décisions proposées (§ 8), sources (§ 9) |
 | `docs/previews/p41-sans-reseau/index.html` | les aperçus et leurs explications |
 | `docs/previews/p41-sans-reseau/img/` | 43 PNG de 822 × 1828 px : `actuel-*` (11, captures de l'émulateur), `a4-*`, `n12-*`, `i1-*` (proposés), `*-sombre` (thème sombre) |
-| `docs/previews/p41-sans-reseau/fonds/` | deux fonds tirés des captures par `fonds.py` : la carte de L'Alpe d'Huez sans la pastille du partage, la barre d'état sous le voile d'une fenêtre |
+| `docs/previews/p41-sans-reseau/fonds/` | les fonds tirés des captures par `fonds.py` : la carte de L'Alpe d'Huez sans la pastille du partage ; la barre d'état sous le voile d'une fenêtre, sans son heure, et ses deux icônes de notification à part ; la barre d'état de la fiche d'un waypoint sans son heure, en clair et en sombre, et son bouclier noir et blanc |
 | `docs/previews/p41-sans-reseau/questions.md` | 17 questions, choix en lettres, recommandation en premier, images à regarder |
 | `docs/previews/p41-sans-reseau/rapport.md` | ce rapport |
 | `tools/sans-reseau/longueurs.py` | longueur des SMS proposés, taille des trames scellées, coût d'une sortie |
@@ -164,6 +164,17 @@ Version corrigée (après l'essai sur émulateur) :
   ci-dessus.
 - CI de la branche : chaque push lance « CI », qui annule le run du push précédent ; le run du dernier push était en
   cours quand je me suis arrêté. Aucune release possible : `.conception-privee` est à la racine.
+
+Deuxième contre-essai (§ 11) :
+- `python3 tools/sans-reseau/fonds.py` : 7 fichiers dans `fonds/` (dont 5 nouveaux : `barre-fiche-claire.png`,
+  `barre-fiche-sombre.png`, `bouclier-noir.png`, `bouclier-blanc.png`, `icones-notification.png`) ; deux lancements de
+  suite donnent les mêmes octets.
+- `node tools/sans-reseau/apercus.cjs` : 43 PNG, 822 × 1828 px ; même contrôle des renvois que ci-dessus, résultat vide.
+- Mesures sur les captures (2,625 px par dp), avant et après chaque retouche, sur des rendus à la même échelle : pastille
+  de la carte (192,8 à 225,1 dp, `carte-pastille-partage.jpg`), lignes de « (vous) », champ et menu de « Recherche »
+  (texte à 68,6 dp, menu de 157,0 à 395,4 dp, lignes de 48 dp), coins du panneau « Positionnement » (arrondis à partir
+  de 798 dp), couleurs de la barre d'état sous une fenêtre (pétrole 9, 24, 31 ; batterie 24, 204, 71) ; contraste de
+  « Envoyer une alerte au groupe » calculé selon WCAG (3,28:1 sur #11222A).
 
 ## 5. Ce que je n'ai pas pu vérifier
 
@@ -337,8 +348,9 @@ français, Android 16, 411 × 914 dp) et relevé 13 défauts. Tous les aperçus 
    connecté ») et présente la carte comme nouvelle. Ajoutés : la carte de la version simple (`n12-7a`, question 6, A, et
    question 7, C), la carte « à la demande » (`n12-7c`, question 7, B), la pastille et la notification pendant le
    secours (`n12-7d`). Spec § 3.4 et questions 6 et 7 réécrites.
-5. **Altitude.** 1844 m partout (l'altitude du relief que donne l'application à 45.09210, 6.07030, « 1844 m ·
-   relief »), sans espace des milliers, « · relief » quand elle vient du relief ; le SMS garde 140 caractères.
+5. **Altitude.** 1844 m partout, sans espace des milliers, « · relief » quand elle vient du relief ; le SMS garde
+   140 caractères. (J'avais écrit ici que 1844 m était « l'altitude du relief que donne l'application à 45.09210,
+   6.07030 » : ce n'était pas prouvé, voir § 11, point 15.)
 6. **Deux distances pour le même point.** Une seule position de l'utilisateur dans tous les aperçus, celle des
    captures : le point est à « 112,0 km », « cap 211° SW ».
 7. **Lettres de `n12-3`.** Les bulles suivent les lettres de la question 4 (A à E), avec la bulle B ajoutée (page,
@@ -382,4 +394,81 @@ claires.
 Retirés : `img/n12-6a.png` (reconstitution remplacée par la capture), `img/n12-7.png` (remplacé par `n12-7a` à
 `n12-7d`), `carte.svg` (fond de carte inventé, plus utilisé).
 
-Conception prête, en attente des choix
+
+## 11. Deuxième contre-essai : corrections
+
+La session principale a refait l'essai sur le commit `b4fcbef` : 7 défauts du § 10 corrigés, 6 en partie, 20 points
+nouveaux. Les points 3, 5, 6 et 15 attendent les fonds qu'elle prépare (carte centrée sur 45.09210, 6.07030 sans la
+pastille, en clair et en sombre, panneau « Positionnement », « Nouveau waypoint » avec le clavier) et l'altitude
+qu'y donne l'application. Le reste est fait, point par point :
+
+1. **Barre d'état du thème sombre** (`n12-5-sombre`) : heure, bouclier et icônes du système en blanc, batterie verte,
+   comme `waypoint-fiche-sombre.jpg` (l'application passe ses icônes en blanc la nuit, `MainActivity`). Fait par
+   `tools/sans-reseau/fonds.py` à partir de la capture claire : chaque pixel noir devient blanc selon sa part de noir
+   (`fonds/barre-fiche-sombre.png`, `fonds/bouclier-blanc.png`) ; un point de la ligne pointillée de la carte qui
+   touche l'icône de position reste noir.
+2. **Sous-titre de la fiche** : altitude d'abord, « 1844 m · 45.09210, 6.07030 » (`a4-3a`, `n12-5`, `n12-5-sombre`),
+   comme `TappedItemSheet` ; « · relief » n'est plus sur la fiche (« Nouveau waypoint » le garde, comme
+   l'application). Spec § 1 (fiche d'un waypoint) et § 2.3.
+3. *En attente des fonds* : `n12-1` (le téléphone de Camille, à L'Alpe d'Huez) sera refait sur le panneau
+   « Positionnement » centré sur le point, sans chiffres repeints.
+4. **Raccord de `n12-1`** : la découpe du panneau s'arrêtait 7 dp dans ses coins arrondis (ils s'arrondissent à partir
+   de 798 dp sur la capture) ; ses bords droits (12,2 et 398,9 dp) continuent en blanc jusqu'à la ligne ajoutée.
+5. *En attente des fonds* : `a4-3b`, `a4-3c`, `n12-1b` (et `a4-4b`), sur la carte centrée sur le point, sans
+   coordonnées repeintes.
+6. *En attente des fonds* : `fonds/carte-alpe.jpg` (la pastille effacée par un dégradé) sera remplacé par la capture
+   sans pastille (`a4-3b`, `a4-4b`, `n12-1b`, `n12-7d`).
+7. **Heure de la barre d'état sur la carte, sans aplat** (`a4-3a`, `a4-4a`, `n12-5`, `n12-5-sombre`) : l'heure « 5:17 »
+   et le bouclier de `fiche-waypoint.jpg` sont effacés trait par trait, chaque pixel rempli par ceux de la carte autour
+   (`fonds/barre-fiche-claire.png`) ; l'heure de l'histoire et le bouclier (`fonds/bouclier-noir.png`, fond
+   transparent) sont posés dessus, en noir comme dans la capture.
+8. **Champ de « Recherche »** (`actuel-recherche-phrase`, `a4-2d`) : fond #F1F5F6, phrase alignée à gauche, à 68 dp
+   comme « 45.0921, 6.0703 » dans `recherche-coordonnees.jpg` (chiffres à 0,4 dp près en hauteur).
+9. **Barre d'état sous une fenêtre** (`n12-8a`, `n12-8b`, `i1-2`, `i1-3`) : seul le pétrole s'assombrit (9, 24, 31) ;
+   heure, icônes et batterie (24, 204, 71) gardent leurs couleurs, comme `stockage-tout-effacer-confirmation.jpg`.
+   L'heure de l'écran du dessous passe sous le voile : elle laissait un liseré d'un pixel autour des icônes.
+10. **Ligne « (vous) »** repeinte, descendue de 4 dp (`n12-7b`, `i1-5`, `i1-5c`, `n12-7b-sombre`, `i1-5-sombre`) : ses
+    deux lignes sont à 0,4 dp de celles de la capture.
+11. **Étiquette de `n12-7d`** posée sur la carte, sous la notification ; toutes les étiquettes « Schéma… » sont
+    opaques.
+12. **Pas de numéro d'écran dans l'application** : `n12-7c` dit « À un contact : en clair, comme « Ma position par
+    SMS ». » (la carte passe à trois lignes, 156 dp ; la suite de l'écran descend de 16 dp) ; `n12-8b` dit « … le
+    secours par SMS reste alors indisponible ; « Ma position par SMS » marche toujours. »
+13. **E · texte seul** : 69 caractères dans le texte de l'écran 7 (comme `longueurs.py` et la question 4).
+14. **« Waypoint ici »** : la question 16 le dit : l'application a déjà la façon B (enregistrement tout de suite, nom
+    numéroté, altitude, « « Waypoint 1 » enregistré · 1843 m » avec « Modifier », `waypoint-ici-message.jpg`) ; la
+    façon A ne change pas « Waypoint ici ». Spec § 1 : une ligne « Waypoint ici ».
+15. *En partie* : la phrase du § 10, point 5, est corrigée (1844 m n'est pas prouvé : les captures donnent 1844 m au
+    centre 45.09524, 6.07193 et 1843 m à 45.09428, 6.07030). L'altitude qu'affiche l'application à 45.09210, 6.07030
+    sera reportée partout (aperçus, SMS et lien, `longueurs.py`, questions, spec) quand elle arrivera avec les fonds.
+16. **Étape et bouton du même nom** (`n12-8b`) : « « Ouvrir les infos » ci-dessous », sans coupure dans
+    « ci-dessous ».
+17. **Interrupteurs sous la demande d'autorisation** (`n12-8a`, `n12-8b`) : « Envoyer ma position par SMS… » et
+    « Alerte au groupe aussi par SMS » sont éteints, « Secours par SMS » dit « Désactivé » : les deux dépendent de
+    l'autorisation et ne s'allument qu'après elle. La légende de `n12-8a` le dit.
+18. **Menu ⋮ de `a4-2d`** : à la place, aux marges et aux tailles de celui de l'application (`recherche-menu-actions.jpg`
+    : bord droit à 395,4 dp, lignes de 48 dp, icône à 12 dp du bord, texte à 14 dp), sans ligne en surbrillance. Il
+    mesure 248 dp au lieu de 238 : « Enregistrer comme waypoint… » prend des points de suspension, parce que la ligne
+    ouvre désormais une fenêtre, comme « Créer un waypoint… » dans l'application. La légende et la spec (§ 2.3) le
+    disent.
+19. **Pastille de `n12-7d`** remontée : de 192,7 à 225,1 dp, comme dans `carte-pastille-partage.jpg` (bords à 0,4 dp,
+    texte à 0,4 dp).
+20. **« il y a 1 minute »** (`i1-4`) : « Paul il y a 1 minute · Galaxy A54 il y a 3 minutes », comme
+    `DateUtils.getRelativeTimeSpanString` dans les lignes des membres.
+
+Des défauts du § 10 corrigés en partie : 1 (`n12-1` : points 3 et 4 ; `actuel-recherche-phrase` : point 8), 2
+(batterie : point 9), 3 (point 10), 5 (point 15), 7 (point 13), 8 (points 2 et 14).
+
+Pour information, non corrigé (hors de cette conception) : dans l'application, « Envoyer une alerte au groupe » est
+rouge #D32F2F dans les deux thèmes (`GroupAlert.kt`, l. 88 à 92) ; la nuit, sur #11222A, le contraste n'est que de
+3,3:1 (4,5:1 demandés pour un texte ; 5,0:1 sur fond blanc). C'est sans doute un défaut de l'application, à traiter à
+part ; les aperçus sombres le montrent tel quel.
+
+Non vérifié, à ne pas lire comme vérifié : la place de la fenêtre `a4-3c` quand le clavier s'ouvre (la capture la
+montre centrée au-dessus du clavier, centre ≈ 289 dp ; si l'application la recentre en s'allongeant, elle monte
+d'environ 20 dp au lieu de grandir vers le bas de 40 dp) ; le bas des réglages `n12-6b` et `n12-6c` sous la barre de
+gestes ; les écrans d'Android et des autres applications (feuille de partage, messages, navigateur) ; l'autorisation
+SMS depuis Android 15 pour un APK installé à la main ; le Bluetooth et les radios ; les écrans sombres du partage
+(reconstitués) ; ce que la spec range au § 7.
+
+En attente des fonds de la session principale pour les points 3, 5, 6 et 15.

@@ -264,16 +264,22 @@ Pas d'image.
 ### 16. (A4) « Enregistrer comme waypoint » : le même geste partout
 
 Images : `img/actuel-recherche-coordonnees.png` (aujourd'hui), `img/a4-2d.png` (proposé), `img/a4-3c.png` (la fenêtre
-remplie).
+remplie) ; capture `p41-captures/waypoint-ici-message.jpg` (« Waypoint ici » aujourd'hui).
 
-Aujourd'hui, dans « Recherche », le ⋮ d'une position ▸ « Enregistrer comme waypoint » enregistre tout de suite un
-waypoint « Sans nom », sans altitude (message « Waypoint enregistré. »). La fiche proposée pour une position reçue
-(question 1) ouvre au contraire « Nouveau waypoint » rempli.
-- **A (recommandé)** : partout, « Enregistrer comme waypoint… » ouvre « Nouveau waypoint » rempli : nom tiré du texte
-  (« parking ») ou du résultat, altitude du texte ou du relief (« 1844 m · relief »), texte en description. Un toucher
-  de plus dans « Recherche », mais le nom et l'altitude y sont.
-- **B** : partout, enregistrement tout de suite, mais avec le nom et l'altitude, et un message « Waypoint enregistré »
-  avec « Modifier ».
+Aujourd'hui, l'application enregistre déjà un point de deux façons différentes :
+- Traces ▸ « Waypoint ici » enregistre tout de suite le centre de la carte, avec un nom numéroté et l'altitude du
+  relief, puis le dit dans un message avec « Modifier » : « « Waypoint 1 » enregistré · 1843 m » (`MapScreen`,
+  `waypoint_quick_saved`). C'est déjà la façon B ci-dessous.
+- dans « Recherche », le ⋮ d'une position ▸ « Enregistrer comme waypoint » enregistre tout de suite un waypoint « Sans
+  nom », sans altitude, avec le message « Waypoint enregistré. », sans « Modifier ».
+
+La fiche proposée pour une position reçue (question 1) ouvre au contraire « Nouveau waypoint » rempli.
+- **A (recommandé)** : « Enregistrer comme waypoint… » ouvre « Nouveau waypoint » rempli, dans « Recherche » comme sur la
+  fiche : nom tiré du texte (« parking ») ou du résultat, altitude du texte ou du relief (« 1844 m · relief »), texte en
+  description. Un toucher de plus dans « Recherche », mais le nom et l'altitude se vérifient avant d'enregistrer.
+  « Waypoint ici » ne change pas : c'est le geste rapide, pour marquer l'endroit où l'on est.
+- **B** : partout comme « Waypoint ici » : enregistrement tout de suite, avec le nom et l'altitude, et le message
+  « « parking » enregistré · 1844 m » avec « Modifier ».
 - **C** : ne rien changer à « Recherche » ; seule la fiche d'une position reçue ouvre « Nouveau waypoint ».
 
 ### 17. (N12) Les unités dans le SMS

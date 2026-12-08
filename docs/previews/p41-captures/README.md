@@ -40,3 +40,68 @@ Série du même jour, prise pendant l'essai de la conception « Sans réseau » 
 | `partage-groupe-serveur-injoignable.jpg` | Partage de position dans un groupe, réseau coupé : « Partage actif · 0 connecté(s) », « Serveur injoignable (réseau coupé ?) » en rouge, « Envoyer une alerte au groupe », « Batterie de ToolMap optimisée », Messages, « Partager dans le groupe », « Inviter » flottant. |
 | `reglages-partage-ce-que-voient.jpg` | Réglages du partage ▸ « Ce que les autres voient » déplié : « Votre nom », les avatars, « Importer une image… », « Couleur de l'icône… ». |
 | `carte-pastille-partage.jpg` | La carte pendant ce partage : pastille « ⚠ Partage actif · 0 connecté(s) » sous les boîtes ; boîte GPS avec la ligne du baromètre (« 1013,25 hPa »). |
+
+Série prise pendant l'essai de la conception « Interface » : premier lancement d'une installation neuve (centre de la
+France, position par défaut), puis Chamonix (lieu public).
+
+| Fichier | Ce qu'il montre |
+|---|---|
+| `premier-lancement-clair.jpg` | Le premier lancement, thème clair : la France sur OpenStreetMap au zoom 5, « 46.50000, 2.50000 », échelle, anneau du centre, + −, barre du bas ; aucune demande d'autorisation, barres du système masquées. |
+| `premier-lancement-sombre.jpg` | Le même premier lancement, thème sombre. |
+| `carte-mode-nuit-60.jpg` | « Mode nuit » à 60 %, thème sombre, zoom 11 : seule la carte s'assombrit ; boîtes, anneau, + − et barre gardent leur éclat. |
+| `menu-mode-nuit-sombre.jpg` | Le Menu, thème sombre, « Mode nuit » allumé (« Carte assombrie à 60 % »). |
+| `menu-mode-nuit-clair.jpg` | Le Menu, thème clair, « Mode nuit » allumé. |
+| `reglages-affichage-sombre.jpg` | Réglages ▸ Affichage, thème sombre, avec la barre d'état : Thème (Système / Clair / Sombre, sans coche), « Mode nuit de la carte » et son curseur à pas de 10 % (60 %), Couleurs du fond d'écran, Mode gants, Fond opaque des menus, Masquer la barre d'état, Masquer la barre de navigation, Afficher par-dessus l'écran verrouillé, Garder l'écran allumé sur la carte. |
+| `enregistrer-une-zone.jpg` | « Enregistrer une zone », thème clair : extérieur voilé, quatre poignées rondes, « 17,6 Mo », « 529 tuiles à télécharger · 37 déjà stockées », « 5,7 Go libres », zoom maximal, cartes, « Enregistrer la zone ». |
+
+| Fichier | Ce qu'il montre |
+|---|---|
+| `carte-sombre.jpg` | La carte en thème sombre au centre de Chamonix, pendant un enregistrement (trace rouge, pastille « 2 min · 0 m ») : boîtes sombres, boîte GPS avec la ligne du baromètre, + − sombres à signe turquoise, barre du bas. |
+
+Waypoints, bibliothèque, partage dans le groupe, stockage et sauvegarde (0.4.293, émulateur, 411 × 914 dp, 2026-12-08 ; fichier d'essai `fixtures/gpx/cerknicko-jezero.gpx`, waypoint « Aiguille du Midi » créé pour l'essai) :
+
+| Fichier | Ce qu'il montre |
+|---|---|
+| `waypoint-fiche-menu.jpg` | La fiche d'un waypoint (« Aiguille du Midi », 3842 m) sur la carte voilée, barre d'état et boîtes visibles ; le ⋮ s'ouvre **vers le haut**, collé au bord droit : Partager, Exporter, Masquer, Supprimer. |
+| `waypoint-modifier-dialogue.jpg` | « Modifier le waypoint », centré, carte et barre du bas voilées : icône, Nom, coordonnées en DD à 6 décimales, altitude et crayon, Description, Annuler / Y aller / Enregistrer (clavier rentré ; clavier sorti : `nouveau-waypoint-clavier.jpg`). |
+| `waypoint-sur-la-carte.jpg` | Le même waypoint sur la carte, fiche fermée, à 1:10,527 : un disque rouge d'environ 24 dp, sans nom affiché à côté. |
+| `waypoint-fiche-sombre.jpg` | La fiche du waypoint en thème sombre. |
+| `groupe-partager-dans-le-groupe.jpg` | « Partage de position » d'un groupe d'essai (1 membre, « Serveur injoignable (réseau coupé ?) ») et la feuille « Partager dans le groupe » : Nouveau waypoint · Au centre de la carte, Nouveau tracé · Dessiné sur la carte, Nouveau croquis · Au stylo, Un favori…, Partager un des miens… |
+| `groupe-envoyer-un-waypoint.jpg` | « Partager dans le groupe » ▸ Waypoints, « Aiguille du Midi » cochée, et le dialogue « Envoyer au groupe » : Nom, « Waypoint · 2 h · Silencieux », Annuler / Envoyer. |
+| `bibliotheque-ligne-menu.jpg` | « Traces et waypoints » et le ⋮ d'un waypoint : Modifier…, Afficher sur la carte, Renommer, Déplacer vers…, Exporter en GPX…, Partager, Supprimer. |
+| `bibliotheque-dossier-menu.jpg` | Le ⋮ d'un dossier : Renommer, Nouveau sous-dossier, Déplacer vers…, Exporter en GPX…, Partager, Supprimer. |
+| `bibliotheque-sombre.jpg` | « Traces et waypoints » en thème sombre. |
+| `stockage-menu.jpg` | « Stockage hors ligne » : « 2,6 Go utilisés sur 8,3 Go », « Tuiles de ToolMap : 7,9 Mo · 4 cartes », cartes de la plus lourde à la plus légère, le ⋮ d'une carte (Exporter, Effacer les tuiles de plus de 30 j, Tout effacer), environ 222 dp de large. Les nombres décimaux s'écrivent avec une virgule. |
+| `stockage-tout-effacer-confirmation.jpg` | La confirmation de « Tout effacer » : le nom de la carte en titre (« SnowBase Map »), aligné à gauche, sans icône, « Elles ne seront plus disponibles hors ligne. », Annuler / Confirmer en pétrole. |
+| `sauvegarde-carte-cochee.jpg` | « Sauvegarde et restauration » ▸ Sauvegarder : « 7,0 Mo fichier .zip », jauge Données / Cartes hors ligne (turquoise), rubriques cochées, cartes hors ligne avec leurs vignettes, OpenStreetMap cochée (6,9 Mo). |
+
+« Rando Hiver » et réglages, pour la pente, l'avalanche, la zone et la saison (0.4.293, émulateur, 411 × 914 dp, 2026-12-08 ; position simulée au Tour, 45.97860, 6.95670). Les cartes au zoom 14 ont toutes le même cadrage, les mêmes boîtes et les mêmes boutons que `rando-hiver-z14-reference.jpg` : une seule chose change de l'une à l'autre.
+
+| Fichier | Ce qu'il montre |
+|---|---|
+| `rando-hiver-z14-reference.jpg` | Le même état que `rando-hiver-z14.jpg`, toutes les tuiles chargées : « 1:84,059 », boîte GPS « ±5 m ↑ 1802 m » (baromètre actif), anneau du centre, ⇄ + −, barre du bas, onglet Cartes éteint. Base des comparaisons au pixel. |
+| `rando-hiver-z14-sans-ign-pentes.jpg` | IGN Pentes (montagne) masquée (« Rando Hiver (modifié) · 4 dessinées au zoom 14 ») : le relief gris de SnowBase au-dessus de 1550 m, le SCAN 25 en dessous, traces bleues et pistes. |
+| `rando-hiver-z14-ign-pentes-100.jpg` | IGN Pentes à 100 % (curseur de sa fiche au bout) : classes jaune, orange, rouge et violet pleines ; en haut à droite, un carré grossier de la couche, tel quel dans l'application. |
+| `rando-hiver-z14-sans-snowbase.jpg` | SnowBase Map masquée : le SCAN 25 Touristique partout, IGN Pentes à 30 % dessus, traces et pistes. |
+| `rando-hiver-z14-snowbase-toutes-altitudes.jpg` | SnowBase Map à toutes les altitudes (« Tous les zooms · toutes altitudes ») : la vallée dessinée par SnowBase au lieu du SCAN 25. |
+| `rando-hiver-z14-mode-nuit.jpg` | Menu ▸ « Mode nuit » (« Carte assombrie à 60 % ») : seule la carte s'assombrit ; boîtes, ⇄ + −, anneau et barre du bas gardent leur éclat. |
+| `rando-hiver-z11-chamonix.jpg` | Zoom 11 centré sur Chamonix (45.92370, 6.86940), « 1:673,139 », barre « 5 km » : 2 cartes dessinées à ce zoom (SnowBase Map et IGN SCAN 25 Touristique) ; IGN Pentes, Traces_ski_yeti_api et Pistes Layer « inactif à ce zoom ». En Suisse et en Italie, fonds de vallée blancs sous 1550 m. |
+| `rando-hiver-z10-chamonix-zermatt.jpg` | Zoom 10 entre Chamonix et Zermatt (45.97000, 7.31000), « 1:1,345,154 », barre « 10 km » : relief SnowBase, vallées blanches, SCAN 25 au bord gauche seulement. |
+| `reglages-onglets-fin.jpg` | Réglages, barre d'onglets défilée au bout : « …pères | Position | Enregistreur | Alertes | Stockage » (9 onglets, d'Unités à Stockage) ; page Unités dessous, avec la barre d'état. |
+| `reglages-stockage.jpg` | L'onglet « Stockage » : « Emplacement de stockage — Mémoire du téléphone », puis « Sauvegarde et restauration… ». |
+| `cartes-disponibles-calques.jpg` | Cartes disponibles ▸ « ✓ Calques » : groupes ouverts avec leur crédit et leur taille (« Cartes OpenStreetMap » 4,3 Mo, « France · Cartes officielles IGN » 3,8 Mo, « Autres cartes » 686 Ko), interrupteurs et ⋮, « Ajouter une carte ». |
+| `cartes-et-calques-rando-hiver-modifie.jpg` | « Cartes et calques » avec le favori modifié : « Rando Hiver (modifié) · 5 cartes », puce en pointillé avec un point, « Ajoutée depuis le favori », « Mettre à jour » et « + Nouveau… ». |
+| `conditions-zoom-altitude-sombre.jpg` | Le panneau « Conditions d'affichage » d'IGN Pentes en thème sombre : « dès 13 », « toutes », « 0 m / centre 1854 m / 4800 m et + ». |
+| `carte-position-eteinte.jpg` | La carte en thème clair, GPS éteint, à Chamonix (45.92370, 6.86940), « 1:21,036 », barre « 200 m » : deux boîtes blanches seulement (coordonnées, échelle), + − ronds blancs en bas à droite, barre du bas sombre ; ni boîte GPS ni pastille d'enregistrement. |
+| `carte-position-eteinte-sombre.jpg` | La même carte en thème sombre : boîtes et + − sombres. |
+| `cartes-disponibles-calques-sombre.jpg` | Cartes disponibles ▸ « ✓ Calques » en thème sombre, installation neuve : « Fond : OpenStreetMap · 1 calque » ; trois groupes (« Cartes OpenStreetMap » 164 Ko, « France · Cartes officielles IGN » 259 Ko, « Autres cartes » 135 Ko), IGN Pentes allumé, « Ajouter une carte ». |
+| `cartes-et-calques-sombre.jpg` | « Cartes et calques » en thème sombre, sur la France entière (46.50000, 2.50000), zoom 7 : « 2 cartes · 2 dessinées au zoom 7 », favoris « Rando été » et « Rando Hiver », « Du dessus vers le dessous » : IGN Pentes (montagne) puis OpenStreetMap, chacun avec poignée, œil et › ; « Enregistrer comme favori… », « Cartes disponibles », « Hors ligne… ». |
+| `fiche-calque-sombre.jpg` | La fiche du calque « IGN Pentes (montagne) » en thème sombre : « 1re carte sur 2 », « Actif au zoom 7 — Visible à tous les zooms », opacité « 50 % », lignes « Conditions d'affichage », « Couleurs », « Ordre » (↑ ↓), « Plus ». |
+| `fiche-calque-plus-sombre.jpg` | La même fiche, menu « Plus » ouvert : « Détails », « Forcer la mise à jour », « Ne plus afficher les autres », « Ne plus afficher » (en rouge). |
+| `hors-ligne-sombre.jpg` | Le panneau « Hors ligne » (« Tuiles stockées sur ce téléphone ») en thème sombre, sur IGN Pentes à Chamonix : interrupteurs « Mode hors ligne » et « Couverture », puis « Enregistrer une zone », « Téléchargements — Aucun en cours », « Stockage — 11,8 Mo de tuiles ». |
+| `enregistrer-zone-cartes-depliees-clair.jpg` | « Enregistrer une zone » en thème clair, liste des cartes dépliée : « 15,1 Mo », « 562 tuiles à télécharger · 44 déjà stockées », « 5,7 Go libres », zoom maximal 19 ; IGN Pentes (montagne) et OpenStreetMap cochées, chacune avec ses zooms, ses tuiles et sa barre de 0 à 19 ; « Enregistrer la zone ». |
+| `enregistrer-zone-cartes-depliees-sombre.jpg` | Le même écran en thème sombre. |
+| `cartes-et-calques-calque-masque.jpg` | « Cartes et calques » en thème clair à Chamonix, zoom 16 : IGN Pentes masqué (œil barré, ligne grisée), OpenStreetMap visible, « 1 dessinée au zoom 16 ». |
+| `itineraire-vide.jpg` | L'éditeur d'itinéraire réel, vide : « Itinéraire · Points : 0 · 0 m », interrupteur « Suivre les chemins (BRouter) » avec « BRouter n'est pas installé » et « Installer », consigne, quatre boutons carrés « Ajouter ici », « Déplacer ici », « Supprimer le point », « Main levée », puis ↶ ↷, « Outils ▾ » et « Enregistrer » (grisé). |
+| `waypoint-ici-message.jpg` | Traces ▸ « Waypoint ici » à L'Alpe d'Huez (45.09428, 6.07030), « 1:10,674 », barre « 100 m » : le waypoint est enregistré tout de suite, message « « Waypoint 1 » enregistré · 1843 m » avec « Modifier » au-dessus de la barre du bas. |
+| `recherche-menu-actions.jpg` | Recherche de « 45.0921, 6.0703 » : « Sur mon téléphone », la ligne « 45.09210, 6.07030 — Position · à 112,0 km » et son menu ⋮ ouvert : « Voir sur la carte », « Aller vers », « Enregistrer comme waypoint ». |
