@@ -43,7 +43,8 @@ dans `./gradlew check`, il ne fait que compiler.
 
 **Commits** (préfixe `[P41.6–8]`) de cette version : aperçus refaits à 411 dp avec le vrai code de l'écran (11c8fdd) ;
 spécification refaite sur l'exemple de Chamonix et marge avant la nuit (65502b1) ; questions, galerie et rapport
-(0b5e813, 88542a5) ; mise d'accord avec le dernier soleil derrière les crêtes (§ 5 bis et § 11).
+(0b5e813, 88542a5) ; mise d'accord avec le dernier soleil derrière les crêtes (e93ddb6, § 5 bis) ; résultat de la CI et
+fin du rapport (dernier commit, `[skip ci]`, § 11).
 
 ## 2. Sources consultées
 
@@ -337,11 +338,17 @@ tâches `Test` les propriétés `robolectric.offline=true` et `robolectric.depen
 
 ## 11. Pour l'essai sur l'émulateur (session maître)
 
-**CI** : run 48160529526 (commit 65502b1, tout le code de la branche : `OutingSceneRenderTest` et `OutingParts`) en
-cours au moment d'écrire. Les commits suivants ne changent que la documentation (`[skip ci]`). Le run 48098011706 de
-la première version (c671569, rapport seulement) avait échoué en 28 s avant toute compilation : le plugin Kotlin
-2.4.20 introuvable dans les dépôts depuis le runner (incident de réseau) ; le run d'avant, même code, était vert
-(48091510808).
+**CI** : deux runs verts pour cette version, chacun avec le style, Lint, les tests, les APK de debug et de release,
+puis le contrôle sur émulateur ; aucune release publiée (`.conception-privee`, étape « Publish the Android release »
+sautée) :
+
+- run 48160529526, commit 65502b1 (`OutingSceneRenderTest` et `OutingParts` à 411 dp), 32 min ;
+- run 48168955538, commit e93ddb6 (mise d'accord avec le dernier soleil : `OutingParts`, `OutingSceneRenderTest`,
+  prototype), 32 min.
+
+Les autres commits ne changent que la documentation (`[skip ci]`). Le run 48098011706 de la première version
+(c671569, rapport seulement) avait échoué en 28 s avant toute compilation : le plugin Kotlin 2.4.20 introuvable dans
+les dépôts depuis le runner (incident de réseau) ; le run d'avant, même code, était vert (48091510808).
 
 **État actuel à comparer aux écrans de l'application** (`docs/plan-propositions-2026-12.md` § 4) : la carte, les
 chiffres, les noms et les heures sont ceux de l'exemple ; la disposition et les textes fixes doivent correspondre.
@@ -360,3 +367,5 @@ chiffres, les noms et les heures sont ceux de l'exemple ; la disposition et les 
 
 Les autres images sont des propositions : rien à comparer avant le code, sinon le haut de l'écran, les panneaux et la
 barre du bas qui les entourent.
+
+Conception prête, en attente des choix
