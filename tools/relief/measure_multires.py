@@ -30,6 +30,14 @@ t = time.time()
 L = {z: layer(z) for z in (13, 12, 11, 10)}
 print(f"layers built in {time.time()-t:.1f} s")
 
+def banded():
+    """The schedule proposed by the spec: z13 up to 3 km from the tile, z12 up to 6 km, z11 up to 12 km, z10 beyond."""
+    out = L[10].copy()
+    for z, limit in ((11, 12000), (12, 6000), (13, 3000)):
+        out = np.where((dist <= limit) & ~np.isnan(L[z]), L[z], out)
+    return out
+
+
 def composite(fine_m, coarse):
     out = np.where(np.isnan(L[coarse]), np.nan, L[coarse])
     for z in (12, 11, 10):           # fill holes of the coarse layer with the next coarser
@@ -48,15 +56,21 @@ for az, el in cases:
     d, _ = SH.sweep(ref, cell, win, az, math.tan(math.radians(el)), max_len=30000.0)
     refs[(az, el)] = d
 print("reference: z13 where present (about 10 km around), z12/z11/z10 beyond")
-for fine_m, coarse in ((1000, 10), (2000, 10), (3000, 10), (3000, 11), (5000, 10)):
-    g = np.nan_to_num(composite(fine_m, coarse), nan=-1e9)
+shadow_only = len(sys.argv) > 2 and sys.argv[2] == "shadow-only"   # only the proposed bands, then stop
+for fine_m, coarse in ((1000, 10), (2000, 10), (3000, 10), (3000, 11), (5000, 10), ("bands", None)):
+    if shadow_only and fine_m != "bands":
+        continue
+    g = np.nan_to_num(banded() if fine_m == "bands" else composite(fine_m, coarse), nan=-1e9)
     rows = []
     for az, el in cases:
         d, _ = SH.sweep(g, cell, win, az, math.tan(math.radians(el)), max_len=30000.0)
         r = refs[(az, el)]
         agree = np.mean((d > 0) == (r > 0)) * 100
         rows.append(f"{az:.0f}/{el:.0f}: {agree:.2f}%")
-    print(f"fine z13 <= {fine_m/1000:.0f} km, z{coarse} beyond -> agreement " + ", ".join(rows))
+    label = "bands z13 <= 3 km, z12 <= 6, z11 <= 12, z10 beyond" if fine_m == "bands" else f"fine z13 <= {fine_m/1000:.0f} km, z{coarse} beyond"
+    print(f"{label} -> agreement " + ", ".join(rows))
+if shadow_only:
+    sys.exit(0)
 
 # Viewshed along rays: z13 every step (reference) against the distance bands.
 def ray_compare(olat, olon, radius, eye=1.7, target=1.7, k=0.13, nrays=720):

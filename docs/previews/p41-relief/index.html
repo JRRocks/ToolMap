@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P41.4 et P41.5 — soleil, ombre du relief, ce qu'on voit d'ici — aperçus</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="carte/data.js"></script>
+<style>
+  :root {
+    --band: #163A4A; --panel: #FFFFFF; --tile: #E2ECEF; --tile-on: #D3EEEC; --on-tile: #0B4A47; --pill: #7FD6D1;
+    --on: #122027; --onv: #4F6169; --div: #D5DEE2; --on-band-v: #B4C7CF; --switch: #14918C; --new: #E07B2E;
+    --shadow: #23395B; --sun: #F2B33D; --seen: #14918C; --hidden: #1B2A33; --bad: #C8423B;
+  }
+  body { margin: 0; background: #F2F5F6; font-family: Roboto, "Segoe UI", Arial, sans-serif; color: var(--on); }
+  .intro { max-width: 860px; margin: 24px auto 30px; padding: 0 16px; font-size: 15px; line-height: 1.5; }
+  .intro h1 { font-size: 22px; font-weight: 500; margin: 0 0 8px; }
+  .intro table { border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+  .intro td { padding: 3px 10px 3px 0; vertical-align: top; }
+  .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 28px; }
+  section { width: 412px; margin: 0 0 28px; }
+  .cap { height: 64px; box-sizing: border-box; padding: 9px 4px 0; color: #122027; font-size: 15px; font-weight: 500; line-height: 1.3; }
+  .cap small { display: block; font-size: 12.5px; font-weight: 400; color: #506169; }
+  .screen { width: 412px; height: 892px; position: relative; overflow: hidden; background: #E6E1D3; }
+  .render { position: absolute; left: 0; width: 412px; }
+  .map { position: absolute; inset: 0; background-size: 412px 892px; background-repeat: no-repeat; }
+  svg.ic { width: 24px; height: 24px; fill: var(--on); flex: none; }
+  .new { outline: 2px dashed var(--new); outline-offset: -3px; border-radius: 12px; }
+  .note { position: absolute; left: 12px; right: 12px; top: 10px; background: rgba(255, 255, 255, .88); border-radius: 10px;
+          padding: 6px 10px; font-size: 12.5px; color: var(--onv); line-height: 1.35; }
+
+  /* Bottom navigation bar (light theme, as in the renders). */
+  .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 87px; background: var(--band); display: flex; }
+  .it { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 14px; color: #fff; }
+  .it svg.ic { fill: #fff; width: 24px; height: 24px; margin: 4px 0; }
+  .it .pill { width: 60px; height: 32px; border-radius: 16px; background: var(--pill); display: flex; align-items: center; justify-content: center; }
+  .it .pill svg.ic { fill: #06302E; margin: 0; }
+
+  /* Point menu (CenterQuickMenu), measured on the render. */
+  .pop { position: absolute; left: 46px; width: 320px; background: #fff; border-radius: 22px; box-shadow: 0 6px 22px rgba(0, 0, 0, .16); }
+  .pop::after { content: ""; position: absolute; left: 152px; bottom: -9px; border: 8px solid transparent; border-top: 9px solid #fff; border-bottom: 0; }
+  .coord { margin: 8px; height: 80px; background: var(--tile); border-radius: 16px; box-sizing: border-box; padding: 11px 12px 0 13px; }
+  .coord .l1 { display: flex; align-items: center; gap: 12px; font-size: 15px; height: 30px; }
+  .coord .l1 b { margin-left: auto; font-weight: 500; font-size: 14px; display: flex; align-items: center; }
+  .coord .l2 { display: flex; align-items: center; gap: 12px; font-size: 14.5px; color: var(--onv); height: 30px; margin-top: 3px; }
+  .coord svg.ic { width: 20px; height: 20px; }
+  .prow { height: 57px; display: flex; align-items: center; gap: 22px; padding: 0 14px 0 15px; font-size: 16px; }
+  .prow .grow { flex: 1; }
+  .prow svg.trail { fill: var(--onv); }
+  .pop hr { border: 0; border-top: 1px solid var(--div); margin: 2px 14px 0; }
+  .icons { display: flex; height: 76px; padding: 0 4px; }
+  .icons .ib { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 500; }
+
+  /* Main menu (MainMenu), measured on the render. */
+  .menu { position: absolute; left: 14px; right: 14px; top: 284px; background: #fff; border-radius: 20px; overflow: hidden;
+          box-shadow: 0 4px 18px rgba(0, 0, 0, .16); }
+  .mband { height: 61px; background: var(--band); display: flex; align-items: center; gap: 14px; padding: 0 12px 0 17px; color: #fff; }
+  .mband svg.ic { fill: #fff; width: 30px; height: 30px; }
+  .mt { font-size: 20px; line-height: 1.15; } .ms { font-size: 13.5px; color: var(--on-band-v); }
+  .mrow { display: flex; align-items: center; min-height: 60px; padding: 0 16px 0 18px; gap: 26px; box-sizing: border-box; }
+  .mrow .txt { flex: 1; } .mrow .t { font-size: 17px; } .mrow .s { font-size: 13px; color: var(--onv); margin-top: 1px; }
+  .mrow svg.trail { fill: var(--on); }
+  .menu hr { border: 0; border-top: 1px solid var(--div); margin: 0; }
+  .sw { width: 52px; height: 32px; border-radius: 16px; box-sizing: border-box; position: relative; flex: none; }
+  .sw.on { background: var(--switch); } .sw.on::after { content: ""; position: absolute; right: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; }
+  .sw.off { border: 2px solid #5B6E76; background: #fff; } .sw.off::after { content: ""; position: absolute; left: 6px; top: 6px; width: 16px; height: 16px; border-radius: 50%; background: #5B6E76; }
+  .tiles { display: flex; gap: 9px; padding: 9px 13px 12px; border-top: 1px solid var(--div); }
+  .tile { flex: 1; height: 80px; background: var(--tile); border-radius: 14px; display: flex; flex-direction: column; align-items: center;
+          justify-content: center; gap: 8px; font-size: 14px; font-weight: 500; }
+  .tiles.five { gap: 6px; padding: 9px 10px 12px; } .tiles.five .tile { font-size: 12.5px; }
+
+  /* Tool panel (ToolPanel), as in the Mesure render. */
+  .panel { position: absolute; left: 11px; right: 11px; bottom: 100px; background: #fff; border-radius: 20px; overflow: hidden;
+           box-shadow: 0 4px 18px rgba(0, 0, 0, .18); }
+  .pband { height: 62px; background: var(--band); display: flex; align-items: center; gap: 12px; padding: 0 6px 0 16px; color: #fff; }
+  .pband svg.ic { fill: #fff; }
+  .pt { font-size: 20px; font-weight: 500; line-height: 1.2; } .ps { font-size: 13.5px; color: var(--on-band-v); }
+  .x { margin-left: auto; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; }
+  .seg { display: flex; margin: 12px 13px 4px; border: 1px solid #A9BAC1; border-radius: 22px; height: 40px; overflow: hidden; }
+  .seg div { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; font-weight: 500; }
+  .seg div + div { border-left: 1px solid #A9BAC1; }
+  .seg .on { background: var(--tile-on); color: var(--on-tile); }
+  .seg .on svg.ic { width: 18px; height: 18px; fill: var(--on-tile); }
+  .body { padding: 6px 15px 12px; }
+  .daterow { display: flex; align-items: center; gap: 6px; height: 44px; }
+  .daterow .d { flex: 1; text-align: center; font-size: 16px; font-weight: 500; }
+  .daterow .chev { width: 40px; height: 40px; border-radius: 20px; background: var(--tile); display: flex; align-items: center; justify-content: center; }
+  .chip { height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid #A9BAC1; display: inline-flex; align-items: center; gap: 6px;
+          font-size: 14px; font-weight: 500; box-sizing: border-box; }
+  .chip.on { background: var(--tile-on); border-color: var(--tile-on); color: var(--on-tile); }
+  .chip.on svg.ic { width: 16px; height: 16px; fill: var(--on-tile); }
+  .fig { display: block; margin: 0 auto; }
+  .line { font-size: 14.5px; line-height: 1.4; } .line.dim { color: var(--onv); font-size: 13.5px; }
+  .legend { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--onv); }
+  .sq { width: 16px; height: 16px; border-radius: 4px; flex: none; }
+  .setrow { display: flex; align-items: center; justify-content: space-between; min-height: 50px; gap: 8px; font-size: 15px; }
+  .setrow .chips { display: flex; gap: 6px; }
+  .stepper { display: flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 500; }
+  .stepper span.b { width: 36px; height: 34px; border-radius: 10px; background: var(--tile); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .stepper span.v { min-width: 58px; text-align: center; }
+  .big { display: flex; align-items: baseline; gap: 10px; }
+  .big .h { font-size: 26px; font-weight: 500; letter-spacing: .2px; }
+  .big .r { margin-left: auto; font-size: 15px; font-weight: 500; color: var(--on-tile); background: var(--tile-on); border-radius: 10px; padding: 3px 9px; }
+  table.times { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 4px; }
+  table.times td { padding: 4px 0; border-top: 1px solid var(--div); }
+  table.times td.v { text-align: right; font-weight: 500; white-space: nowrap; }
+  table.times td.k { color: var(--onv); }
+  table.times .hid { color: #8A989E; font-weight: 400; }
+  .verdict { display: flex; gap: 12px; align-items: flex-start; background: #FBE9E7; border-radius: 14px; padding: 10px 12px; }
+  .verdict svg.ic { fill: var(--bad); margin-top: 2px; }
+  .verdict .t { font-size: 16px; font-weight: 500; } .verdict .s { font-size: 13.5px; color: #5A3A36; margin-top: 2px; }
+  .btns { display: flex; gap: 9px; margin-top: 10px; }
+  .btn { flex: 1; height: 44px; border-radius: 14px; background: var(--tile); display: flex; align-items: center; justify-content: center; gap: 8px;
+         font-size: 14.5px; font-weight: 500; }
+  .btn.main { background: var(--tile-on); color: var(--on-tile); }
+  .btn svg.ic { width: 20px; height: 20px; } .btn.main svg.ic { fill: var(--on-tile); }
+  .lbl { position: absolute; font-size: 13px; font-weight: 500; color: #1B2328; transform: translate(-50%, -50%);
+         text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; white-space: nowrap; }
+  svg.over { position: absolute; left: 0; top: 0; width: 412px; height: 892px; pointer-events: none; }
+  .scale { position: absolute; left: 12px; font-size: 12px; font-weight: 500; color: #1B2328; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+  .scale i { display: block; height: 5px; border: 2px solid #1B2328; border-top: 0; margin-top: 2px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></symbol>
+  <symbol id="i-terrain" viewBox="0 0 24 24"><path d="M14 6l-3.75 5 2.85 3.8-1.6 1.2C9.81 13.75 7 10 7 10l-6 8h22L14 6z"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"/></symbol>
+  <symbol id="i-addpin" viewBox="0 0 24 24"><path d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7zm4 8h-3v3h-2v-3H8V8h3V5h2v3h3v2z"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 10H3V8h2v4h2V8h2v4h2V8h2v4h2V8h2v4h2V8h2v8z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0 0 21 5a3 3 0 1 0-5.91.7L8.04 9.81A2.99 2.99 0 0 0 3 12a2.99 2.99 0 0 0 5.04 2.19l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08z"/></symbol>
+  <symbol id="i-openwith" viewBox="0 0 24 24"><path d="M21 3.01H3c-1.1 0-2 .9-2 2V9h2V4.99h18v14.03H3V15H1v4.01c0 1.1.9 1.98 2 1.98h18c1.1 0 2-.88 2-1.98v-14c0-1.11-.9-2-2-2zM11 16l4-4-4-4v3H1v2h10v3z"/></symbol>
+  <symbol id="i-relief" viewBox="0 0 24 24"><circle cx="17" cy="6.5" r="2.6"/><path d="M17 1.2v1.6M17 10.2v1.6M11.7 6.5h1.6M20.7 6.5h1.6M13.25 2.75l1.1 1.1M19.65 9.15l1.1 1.1M13.25 10.25l1.1-1.1M19.65 3.85l1.1-1.1" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M1 20.5l6.5-9.5 3.6 5 2.4-3.1 7.5 7.6z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></symbol>
+  <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5c0 .65-.13 1.26-.36 1.83l2.92 2.92A11.82 11.82 0 0 0 23 12c-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46A11.8 11.8 0 0 0 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65a3 3 0 0 0 3 3c.22 0 .44-.03.65-.08l1.55 1.55A4.97 4.97 0 0 1 7 12c0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16a3 3 0 0 0-3-3l-.17.01z"/></symbol>
+  <symbol id="i-line" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.6"/><circle cx="19" cy="6" r="2.6"/><path d="M6.6 16.6l10.8-9.2" stroke="currentColor" stroke-width="2" stroke-dasharray="2.4 2"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></symbol>
+  <symbol id="i-chevl" viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm12 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></symbol>
+  <symbol id="i-hide" viewBox="0 0 24 24"><path d="M3 5v4h2V5h4V3H5c-1.1 0-2 .9-2 2zm2 10H3v4c0 1.1.9 2 2 2h4v-2H5v-4zm14 4h-4v2h4c1.1 0 2-.9 2-2v-4h-2v4zm0-16h-4v2h4v4h2V5c0-1.1-.9-2-2-2z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M18 8h-1V6A5 5 0 0 0 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2z"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm-1-9H6v4h12V3z"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z"/></symbol>
+  <symbol id="i-loc" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.94 3A8.99 8.99 0 0 0 13 3.06V1h-2v2.06A8.99 8.99 0 0 0 3.06 11H1v2h2.06A8.99 8.99 0 0 0 11 20.94V23h2v-2.06A8.99 8.99 0 0 0 20.94 13H23v-2h-2.06zM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></symbol>
+</svg>
+
+<div class="intro">
+  <h1>P41.4 et P41.5 — soleil, ombre du relief, ce qu'on voit d'ici</h1>
+  Aperçus de la session de conception <code>p41-relief</code> (2026-12-08). Les écrans « Aujourd'hui » sont les
+  rendus de l'application (tests Robolectric), les autres des reconstitutions fidèles du code Compose avec le
+  changement proposé (encadré orange pointillé). <b>Le fond de carte est simulé</b> : relief ombré et courbes de niveau
+  calculés à partir des altitudes Terrarium, sans les cartes réelles. En revanche <b>les ombres, les heures et le champ de
+  vision sont réellement calculés</b> par le prototype (<code>tools/relief/make_previews.py</code>) sur le relief de la vallée de
+  Chamonix (lieu public choisi pour son relief), le mardi 8 décembre 2026.
+  <table>
+    <tr><td><b>1 à 5</b></td><td>Où vivent les outils : aujourd'hui, puis les variantes A (icône dans le menu d'un point, recommandée), B (ligne), C (tuile du menu principal).</td></tr>
+    <tr><td><b>6 à 8</b></td><td>La carte ombrée à une date et une heure, avec le réglage du temps : A ombre seule (recommandée), B ombre et pentes au soleil.</td></tr>
+    <tr><td><b>9, 10</b></td><td>La fiche d'un point (heures du soleil) : A bande d'horizon (recommandée), B dôme du ciel.</td></tr>
+    <tr><td><b>11, 12</b></td><td>Le champ de vision : A le visible coloré (recommandée), B le caché assombri.</td></tr>
+    <tr><td><b>13, 14</b></td><td>La ligne de vue : aujourd'hui l'outil Mesure, puis la ligne de vue avec le profil.</td></tr>
+  </table>
+</div>
+
+<div class="grid">
+
+<!-- 1. Today: point menu (render) -->
+<section id="s01">
+  <div class="cap">1 · Aujourd'hui : le menu d'un point<small>Rendu de l'application (CenterQuickMenuRenderTest), sans carte</small></div>
+  <div class="screen"><img class="render" style="top:0" src="rendus/menu-point.png" alt=""></div>
+</section>
+
+<!-- 2. Variant A: an icon in the point menu -->
+<section id="s02">
+  <div class="cap">2 · Variante A (recommandée) : une icône « Soleil, vue »<small>Dans la rangée d'icônes du menu d'un point : aucune ligne de plus</small></div>
+  <div class="screen">
+    <div class="pop" style="top:289px">
+      <div class="coord">
+        <div class="l1"><svg class="ic"><use href="#i-pin"/></svg>45.83200, 6.86500<b>DD<svg class="ic" style="width:22px;height:22px"><use href="#i-drop"/></svg></b></div>
+        <div class="l2"><svg class="ic" style="fill:var(--onv)"><use href="#i-terrain"/></svg>282 m · relief</div>
+      </div>
+      <div class="prow"><svg class="ic"><use href="#i-target"/></svg>Définir comme cible</div>
+      <div class="prow"><svg class="ic"><use href="#i-addpin"/></svg>Créer un waypoint…</div>
+      <div class="prow"><svg class="ic"><use href="#i-ruler"/></svg>Mesurer depuis ici</div>
+      <hr>
+      <div class="icons">
+        <div class="ib"><svg class="ic"><use href="#i-copy"/></svg>Copier</div>
+        <div class="ib"><svg class="ic"><use href="#i-share"/></svg>Partager</div>
+        <div class="ib"><svg class="ic"><use href="#i-openwith"/></svg>Ouvrir avec</div>
+        <div class="ib new"><svg class="ic" style="color:var(--on)"><use href="#i-relief"/></svg>Soleil, vue</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Variant B: a line in the point menu -->
+<section id="s03">
+  <div class="cap">3 · Variante B : une ligne « Soleil et vue d'ici »<small>Dans le menu d'un point, sous « Mesurer depuis ici » : le menu grandit d'une ligne</small></div>
+  <div class="screen">
+    <div class="pop" style="top:232px">
+      <div class="coord">
+        <div class="l1"><svg class="ic"><use href="#i-pin"/></svg>45.83200, 6.86500<b>DD<svg class="ic" style="width:22px;height:22px"><use href="#i-drop"/></svg></b></div>
+        <div class="l2"><svg class="ic" style="fill:var(--onv)"><use href="#i-terrain"/></svg>282 m · relief</div>
+      </div>
+      <div class="prow"><svg class="ic"><use href="#i-target"/></svg>Définir comme cible</div>
+      <div class="prow"><svg class="ic"><use href="#i-addpin"/></svg>Créer un waypoint…</div>
+      <div class="prow"><svg class="ic"><use href="#i-ruler"/></svg>Mesurer depuis ici</div>
+      <div class="prow new"><svg class="ic" style="color:var(--on)"><use href="#i-relief"/></svg><span class="grow">Soleil et vue d'ici</span><svg class="ic trail"><use href="#i-chev"/></svg></div>
+      <hr>
+      <div class="icons">
+        <div class="ib"><svg class="ic"><use href="#i-copy"/></svg>Copier</div>
+        <div class="ib"><svg class="ic"><use href="#i-share"/></svg>Partager</div>
+        <div class="ib"><svg class="ic"><use href="#i-openwith"/></svg>Ouvrir avec</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Today: main menu (render) -->
+<section id="s04">
+  <div class="cap">4 · Aujourd'hui : le menu principal<small>Rendu de l'application (MainMenuRenderTest)</small></div>
+  <div class="screen" style="background:#E4EBCF"><img class="render" style="bottom:0" src="rendus/menu-principal.png" alt=""></div>
+</section>
+
+<!-- 5. Variant C: a fifth tile in the main menu -->
+<section id="s05">
+  <div class="cap">5 · Variante C : une tuile « Relief » dans le menu principal<small>Cinquième outil à côté de Mesurer ; l'outil s'ouvre sur le centre de la carte</small></div>
+  <div class="screen" style="background:#E4EBCF">
+    <div class="menu">
+      <div class="mband"><svg class="ic"><use href="#i-terrain"/></svg><div><div class="mt">ToolMap</div><div class="ms">Version 0.4.293</div></div>
+        <svg class="ic" style="margin-left:auto;fill:#fff;width:27px;height:27px"><use href="#i-help"/></svg></div>
+      <div class="mrow"><svg class="ic"><use href="#i-more"/></svg><div class="txt"><div class="t">Plus</div><div class="s">Nouveautés, signaler une erreur</div></div><svg class="ic trail"><use href="#i-down"/></svg></div>
+      <div class="mrow"><svg class="ic"><use href="#i-share"/></svg><div class="txt"><div class="t">Partager l'app</div></div><svg class="ic trail"><use href="#i-chev"/></svg></div>
+      <hr>
+      <div class="mrow"><svg class="ic"><use href="#i-settings"/></svg><div class="txt"><div class="t">Réglages…</div></div><svg class="ic trail"><use href="#i-chev"/></svg></div>
+      <div class="mrow"><svg class="ic"><use href="#i-dash"/></svg><div class="txt"><div class="t">Informations à l'écran</div><div class="s">Position, échelle, GPS</div></div><div class="sw on"></div></div>
+      <div class="mrow"><svg class="ic"><use href="#i-moon"/></svg><div class="txt"><div class="t">Mode nuit</div><div class="s">Assombrit la carte à 60 %</div></div><div class="sw off"></div></div>
+      <div class="tiles five">
+        <div class="tile"><svg class="ic"><use href="#i-hide"/></svg>Masquer</div>
+        <div class="tile"><svg class="ic"><use href="#i-lock"/></svg>Verrouiller</div>
+        <div class="tile"><svg class="ic"><use href="#i-print"/></svg>Imprimer</div>
+        <div class="tile"><svg class="ic"><use href="#i-ruler"/></svg>Mesurer</div>
+        <div class="tile new"><svg class="ic" style="color:var(--on)"><use href="#i-relief"/></svg>Relief</div>
+      </div>
+    </div>
+    <div class="bar">
+      <div class="it"><div class="pill"><svg class="ic"><use href="#i-terrain"/></svg></div>Menu</div>
+      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
+      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
+      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Today: the map, no sun -->
+<section id="s06">
+  <div class="cap">6 · Aujourd'hui : la carte, sans soleil<small>Aucun calcul de soleil ni d'ombre dans ToolMap (fond simulé)</small></div>
+  <div class="screen">
+    <div class="map" style="background-image:url(carte/carte.jpg)"></div>
+    <div class="lbl town">Chamonix</div>
+    <div class="scale" style="bottom:100px"><span>1 km</span><i style="width:50px"></i></div>
+    <div class="bar">
+      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
+      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
+      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
+      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Shadow map, variant A -->
+<section id="s07">
+  <div class="cap">7 · Carte ombrée, variante A (recommandée) : l'ombre seule<small>Outil « Soleil et vue », onglet Soleil : date, heure (curseur), ombre du relief calculée</small></div>
+  <div class="screen">
+    <div class="map" style="background-image:url(carte/carte-ombre-a.jpg)"></div>
+    <div class="lbl town">Chamonix</div>
+    <div class="panel new" data-sunpanel>
+    </div>
+    <div class="bar">
+      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
+      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
+      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
+      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Shadow map, variant B -->
+<section id="s08">
+  <div class="cap">8 · Carte ombrée, variante B : l'ombre et les pentes au soleil<small>En plus de l'ombre, les pentes face au soleil se teintent d'orange (plus fort quand le soleil les frappe de face)</small></div>
+  <div class="screen">
+    <div class="map" style="background-image:url(carte/carte-ombre-b.jpg)"></div>
+    <div class="lbl town">Chamonix</div>
+    <div class="panel new" data-sunpanel="b">
+    </div>
+    <div class="bar">
+      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
+      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
+      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
+      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Point card, variant A -->
+<section id="s09">
+  <div class="cap">9 · Fiche d'un point, variante A (recommandée) : bande d'horizon<small>Toucher la carte dans l'onglet Soleil (ou l'icône du menu d'un point) : heures du soleil ici</small></div>
+  <div class="screen">
+    <div class="map" style="background-image:url(carte/carte-ombre-a.jpg)"></div>
+    <svg class="over" data-pin="town"></svg>
+    <div class="panel new" data-card="strip"></div>
+    <div class="bar">
+      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
+      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
+      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
+      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
+    </div>
+  </div>
+</section>
+
+<!-- 10. Point card, variant B -->
+<section id="s10">
+  <div class="cap">10 · Fiche d'un point, variante B : dôme du ciel<small>Le ciel à plat, nord en haut comme sur la carte : relief tout autour, course du soleil, heures</small></div>
+  <div class="screen">
+    <div class="map" style="background-image:url(carte/carte-ombre-a.jpg)"></div>
+    <svg class="over" data-pin="town"></svg>
+    <div class="panel new" data-card="dome"></div>
+    <div class="bar">
+      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
+      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
+      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
+      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
+    </div>
+  </div>
+</section>
+
+<!-- 11. Viewshed, variant A -->
+<section id="s11">
+  <div class="cap">11 · Champ de vision, variante A (recommandée) : le visible coloré<small>Onglet Vue : depuis le point, ce qui est visible à la ronde (hauteur d'œil, ce qu'on cherche à voir, rayon)</small></div>
+  <div class="screen">
+    <div class="map" style="background-image:url(carte/carte-vue-a.jpg)"></div>
+    <svg class="over" data-view></svg>
+    <div class="panel new" data-viewpanel="a"></div>
+    <div class="bar">
+      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
+      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
+      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
+      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
+    </div>
+  </div>
+</section>
+
+<!-- 12. Viewshed, variant B -->
+<section id="s12">
+  <div class="cap">12 · Champ de vision, variante B : le caché assombri<small>Même calcul ; ce qu'on ne voit pas est assombri, le visible garde la carte intacte</small></div>
+  <div class="screen">
+    <div class="map" style="background-image:url(carte/carte-vue-b.jpg)"></div>
+    <svg class="over" data-view></svg>
+    <div class="panel new" data-viewpanel="b"></div>
+    <div class="bar">
+      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
+      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
+      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
+      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
+    </div>
+  </div>
+</section>
+
+<!-- 13. Today: measure tool (render) -->
+<section id="s13">
+  <div class="cap">13 · Aujourd'hui : l'outil Mesure entre deux points<small>Rendu de l'application (MeasureRenderTest) : distance et cap, pas de relief</small></div>
+  <div class="screen" style="background:#E4EBCF"><img class="render" style="bottom:0" src="rendus/mesurer.png" alt=""></div>
+</section>
+
+<!-- 14. Line of sight -->
+<section id="s14">
+  <div class="cap">14 · Ligne de vue entre deux points<small>Onglet Ligne de vue : A est le point de départ, B se vise avec la croix ; profil d'altitude existant et ligne de vue</small></div>
+  <div class="screen">
+    <div class="map" style="background-image:url(carte/carte.jpg)"></div>
+    <svg class="over" data-los></svg>
+    <div class="panel new" data-lospanel></div>
+    <div class="bar">
+      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
+      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
+      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
+      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<script>
+const R = window.RELIEF;
+const NS = "http://www.w3.org/2000/svg";
+const fr = (x, d = 1) => x.toFixed(d).replace(".", ",");
+const minutes = hhmm => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
+const dur = m => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`;
+const ev = R.card.events;
+const compass = az => ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"][Math.round(az / 22.5) % 16];
+const icon = (id, style = "") => `<svg class="ic" style="${style}"><use href="#${id}"/></svg>`;
+
+document.querySelectorAll(".lbl.town").forEach(l => { l.style.left = R.town_css[0] + "px"; l.style.top = (R.town_css[1] - 14) + "px"; });
+
+function band(iconId, title, sub) {
+  return `<div class="pband">${icon(iconId, "width:26px;height:26px;color:#fff")}<div><div class="pt">${title}</div><div class="ps">${sub}</div></div>
+    <div class="x">${icon("i-close", "fill:#fff")}</div></div>`;
+}
+function seg(active) {
+  const s = ["Soleil", "Vue", "Ligne de vue"];
+  return `<div class="seg">${s.map(x => `<div class="${x === active ? "on" : ""}">${x === active ? icon("i-check") : ""}${x}</div>`).join("")}</div>`;
+}
+
+// Day bar: night, twilights and day along 0-24 h, with the cursor.
+function dayBar(cursor) {
+  const W = 352, H = 58, x = m => 6 + (W - 12) * m / 1440;
+  let g = `<defs><linearGradient id="dg" x1="0" x2="1">`;
+  const seq = [[0, "#22313A"], [minutes(ev.astro_rise), "#2A3943"], [minutes(ev.nautical_rise), "#3B5060"], [minutes(ev.civil_rise), "#6C8296"],
+               [minutes(ev.sun_rise), "#F0C36E"], [minutes(ev.sun_rise) + 50, "#F7E3A3"], [minutes(ev.sun_set) - 50, "#F7E3A3"],
+               [minutes(ev.sun_set), "#F0C36E"], [minutes(ev.civil_set), "#6C8296"], [minutes(ev.nautical_set), "#3B5060"],
+               [minutes(ev.astro_set), "#2A3943"], [1440, "#22313A"]];
+  for (const [m, c] of seq) g += `<stop offset="${(m / 1440).toFixed(4)}" stop-color="${c}"/>`;
+  g += `</linearGradient></defs>`;
+  const cx = x(minutes(cursor));
+  let ticks = "";
+  for (const [m, t] of [[minutes(ev.sun_rise), ev.sun_rise], [minutes(R.card.noon), R.card.noon], [minutes(ev.sun_set), ev.sun_set]]) {
+    ticks += `<line x1="${x(m)}" x2="${x(m)}" y1="30" y2="38" stroke="#4F6169" stroke-width="1.2"/>
+      <text x="${x(m)}" y="52" font-size="11.5" text-anchor="middle" fill="#4F6169">${t}</text>`;
+  }
+  for (const h of [0, 24]) ticks += `<text x="${x(h * 60)}" y="52" font-size="11" text-anchor="${h === 0 ? "start" : h === 24 ? "end" : "middle"}" fill="#8A989E">${String(h).padStart(2, "0")}:00</text>`;
+  return `<svg class="fig" width="${W}" height="${H}">${g}
+    <rect x="6" y="16" width="${W - 12}" height="14" rx="7" fill="url(#dg)"/>${ticks}
+    <circle cx="${cx}" cy="23" r="11" fill="#163A4A" stroke="#fff" stroke-width="2.5"/>
+  </svg>`;
+}
+
+function sunPanel(el, variant) {
+  const t = R.shadow_time;
+  el.innerHTML = band("i-relief", "Soleil et vue", "Ombre du relief · mar. 8 déc. 2026") + seg("Soleil") +
+    `<div class="body">
+      <div class="daterow"><div class="chev">${icon("i-chevl")}</div><div class="d">mardi 8 décembre</div><div class="chev">${icon("i-chev")}</div>
+        <span class="chip" style="margin-left:6px">Maintenant</span></div>
+      <div style="position:relative;margin-top:30px">
+        <div style="position:absolute;left:${6 + (352 - 12) * minutes(t) / 1440 - 28}px;top:-22px;width:56px;height:24px;line-height:24px;border-radius:12px;
+             background:#163A4A;color:#fff;text-align:center;font-weight:500;font-size:14.5px">${t}</div>
+        ${dayBar(t)}
+      </div>
+      <div class="line" style="margin-top:6px">Soleil à ${Math.round(R.sun.el)}° de hauteur, azimut ${Math.round(R.sun.az)}° (${compass(R.sun.az)})</div>
+      <div class="legend" style="margin-top:6px"><span class="sq" style="background:rgba(35,57,91,.46)"></span>Ombre du relief
+        ${variant === "b" ? `<span class="sq" style="background:rgba(245,176,65,.6);margin-left:10px"></span>Soleil de face` : ""}</div>
+      <div class="line dim" style="margin-top:6px">Touchez la carte : heures du soleil de ce point.</div>
+    </div>`;
+}
+document.querySelectorAll("[data-sunpanel]").forEach(el => sunPanel(el, el.dataset.sunpanel));
+
+// Point card: the horizon strip (azimuth across, elevation up) or the sky dome.
+function horizonAt(az) {
+  const h = R.card.horizon, step = h[1][0] - h[0][0];
+  const i = Math.floor(((az % 360) + 360) % 360 / step), f = (az - h[i % h.length][0]) / step;
+  return h[i % h.length][1] * (1 - f) + h[(i + 1) % h.length][1] * f;
+}
+function strip() {
+  const W = 352, H = 150, a0 = 95, a1 = 265;
+  const hmax = Math.max(...R.card.horizon.filter(p => p[0] >= a0 && p[0] <= a1).map(p => p[1]));
+  const e0 = -3, e1 = Math.max(30, Math.ceil(hmax + 4));
+  const x = a => (a - a0) / (a1 - a0) * W, y = e => H - 18 - (e - e0) / (e1 - e0) * (H - 22);
+  let s = `<svg class="fig" width="${W}" height="${H}"><rect width="${W}" height="${H - 18}" fill="#EAF2F6"/>`;
+  for (let e = 0; e <= e1; e += 10) s += `<line x1="0" x2="${W}" y1="${y(e)}" y2="${y(e)}" stroke="#C9D7DD" stroke-width="${e ? 0.8 : 1.4}"/>
+     <text x="3" y="${y(e) - 3}" font-size="10" fill="#7E8F96">${e}°</text>`;
+  let d = `M0 ${H - 18}`;
+  for (let a = a0; a <= a1; a += 0.5) d += ` L${x(a).toFixed(1)} ${y(horizonAt(a)).toFixed(1)}`;
+  s += `<path d="${d} L${W} ${H - 18} Z" fill="#7F8F86"/>`;
+  const p = R.card.path.filter(q => q[0] >= a0 && q[0] <= a1 && q[1] > e0);
+  let lit = "", hid = "";
+  for (let i = 1; i < p.length; i++) {
+    const seg = `M${x(p[i - 1][0]).toFixed(1)} ${y(p[i - 1][1]).toFixed(1)} L${x(p[i][0]).toFixed(1)} ${y(p[i][1]).toFixed(1)} `;
+    if (p[i][2] && p[i - 1][2]) lit += seg; else hid += seg;
+  }
+  s += `<path d="${hid}" stroke="#E0A23A" stroke-width="2" stroke-dasharray="3 4" fill="none"/>
+        <path d="${lit}" stroke="#F2A81D" stroke-width="4" stroke-linecap="round" fill="none"/>`;
+  for (const q of p) if (q[3].endsWith(":00") && Number(q[3].slice(0, 2)) % 2 === 0) {
+    s += `<circle cx="${x(q[0])}" cy="${y(q[1])}" r="3" fill="${q[2] ? "#F2A81D" : "#fff"}" stroke="#B5781A" stroke-width="1"/>
+      <text x="${x(q[0])}" y="${y(q[1]) - 7}" font-size="10.5" text-anchor="middle" fill="#3B4A50">${Number(q[3].slice(0, 2))} h</text>`;
+  }
+  for (const [a, n] of [[135, "SE"], [180, "S"], [225, "SO"]]) s += `<text x="${x(a)}" y="${H - 4}" font-size="11" text-anchor="middle" fill="#4F6169">${n}</text>`;
+  return s + `</svg>`;
+}
+function dome() {
+  const W = 352, H = 268, cx = W / 2, cy = 136, r0 = 114, rr = e => r0 * (90 - e) / 90;
+  const P = (az, e) => [cx + rr(e) * Math.sin(az * Math.PI / 180), cy - rr(e) * Math.cos(az * Math.PI / 180)];
+  let s = `<svg class="fig" width="${W}" height="${H}"><circle cx="${cx}" cy="${cy}" r="${r0}" fill="#EAF2F6" stroke="#C9D7DD"/>`;
+  for (const e of [30, 60]) s += `<circle cx="${cx}" cy="${cy}" r="${rr(e)}" fill="none" stroke="#C9D7DD" stroke-width="0.8"/>`;
+  let d = "";
+  for (let a = 0; a < 360; a += 0.5) { const [px, py] = P(a, Math.max(0, horizonAt(a))); d += (a ? " L" : "M") + px.toFixed(1) + " " + py.toFixed(1); }
+  s += `<path d="M${cx + r0} ${cy} A${r0} ${r0} 0 1 0 ${cx - r0} ${cy} A${r0} ${r0} 0 1 0 ${cx + r0} ${cy} Z ${d} Z" fill="#7F8F86" fill-rule="evenodd"/>`;
+  const p = R.card.path.filter(q => q[1] > -1);
+  let lit = "", hid = "";
+  for (let i = 1; i < p.length; i++) {
+    const [x1, y1] = P(p[i - 1][0], p[i - 1][1]), [x2, y2] = P(p[i][0], p[i][1]);
+    const sg = `M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} `;
+    if (p[i][2] && p[i - 1][2]) lit += sg; else hid += sg;
+  }
+  s += `<path d="${hid}" stroke="#E0A23A" stroke-width="2" stroke-dasharray="3 4" fill="none"/><path d="${lit}" stroke="#F2A81D" stroke-width="4" stroke-linecap="round" fill="none"/>`;
+  for (const q of p) if (q[3].endsWith(":00") && Number(q[3].slice(0, 2)) % 2 === 0) {
+    const [px, py] = P(q[0], q[1]);
+    s += `<circle cx="${px}" cy="${py}" r="3" fill="${q[2] ? "#F2A81D" : "#fff"}" stroke="#B5781A"/><text x="${px}" y="${py - 7}" font-size="10.5" text-anchor="middle" fill="#3B4A50">${Number(q[3].slice(0, 2))} h</text>`;
+  }
+  for (const [a, n] of [[0, "N"], [90, "E"], [180, "S"], [270, "O"]]) { const [px, py] = P(a, -9); s += `<text x="${px}" y="${py + 4}" font-size="12" font-weight="500" text-anchor="middle" fill="#4F6169">${n}</text>`; }
+  return s + `</svg>`;
+}
+function card(el, kind) {
+  const c = R.card, [d0, d1] = c.direct[0];
+  const golden = `<span class="hid">${ev.blue_rise}–${ev.golden_rise} caché</span> · ${ev.golden_set}–${d1}`;
+  el.innerHTML = band("i-sun", "Soleil ici · mar. 8 déc.", `${c.ground.toLocaleString("fr-FR")} m · relief pris en compte jusqu'à 60 km`) +
+    `<div class="body" style="padding-top:8px">
+      <div class="big"><span class="h">${d0} → ${d1}</span><span class="r">${dur(minutes(d1) - minutes(d0))} de soleil</span></div>
+      <div class="line dim" style="margin:-2px 0 6px">Soleil direct ici, derrière les crêtes</div>
+      ${kind === "strip" ? strip() : dome()}
+      <table class="times">
+        <tr><td class="k">Lever · coucher sans relief</td><td class="v">${ev.sun_rise} · ${ev.sun_set}</td></tr>
+        <tr><td class="k">Midi solaire</td><td class="v">${c.noon} · ${Math.round(c.noon_el)}°</td></tr>
+        <tr><td class="k">Heure dorée</td><td class="v">${golden}</td></tr>
+        <tr><td class="k">Heure bleue</td><td class="v">${ev.civil_rise}–${ev.blue_rise} · ${ev.blue_set}–${ev.civil_set}</td></tr>
+        <tr><td class="k">Nuit (crépuscule civil)</td><td class="v">${ev.civil_set}</td></tr>
+      </table>
+    </div>`;
+}
+document.querySelectorAll("[data-card]").forEach(el => card(el, el.dataset.card));
+document.querySelectorAll("[data-pin=town]").forEach(s => {
+  const [x, y] = R.town_css;
+  s.innerHTML = `<g transform="translate(${x - 14} ${y - 34})"><path d="M14 0C6.3 0 0 6.1 0 13.7 0 24 14 36 14 36s14-12 14-22.3C28 6.1 21.7 0 14 0z" fill="#C8423B" stroke="#fff" stroke-width="2"/>
+    <circle cx="14" cy="13.5" r="5" fill="#fff"/></g>`;
+});
+
+// Viewshed: observer, circle of the radius, panel.
+document.querySelectorAll("[data-view]").forEach(s => {
+  const [x, y] = R.view.observer_css, r = R.view.radius_css;
+  s.innerHTML = `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#163A4A" stroke-width="2" stroke-dasharray="7 5"/>
+    <circle cx="${x}" cy="${y}" r="15" fill="#163A4A" stroke="#fff" stroke-width="2.5"/>
+    <g transform="translate(${x - 10} ${y - 10}) scale(0.833)" fill="#fff"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></g>`;
+});
+function viewPanel(el, variant) {
+  const v = R.view;
+  el.innerHTML = band("i-relief", "Soleil et vue", `Depuis ce point · ${v.ground.toLocaleString("fr-FR")} m`) + seg("Vue") +
+    `<div class="body">
+      <div class="setrow"><span>Hauteur d'œil</span><div class="stepper"><span class="b">−</span><span class="v">${fr(v.eye)} m</span><span class="b">+</span></div></div>
+      <div class="setrow"><span>Voir</span><div class="chips"><span class="chip">le sol</span><span class="chip on">${icon("i-check")}une personne</span></div></div>
+      <div class="setrow"><span>Rayon</span><div class="chips"><span class="chip">2 km</span><span class="chip on">${icon("i-check")}5 km</span><span class="chip">10 km</span><span class="chip">20 km</span></div></div>
+      <div class="legend" style="margin-top:4px">${variant === "a"
+        ? `<span class="sq" style="background:rgba(20,145,140,.55)"></span>Visible depuis ce point`
+        : `<span class="sq" style="background:rgba(27,42,51,.5)"></span>Caché depuis ce point`}
+        <span style="margin-left:auto;font-weight:500;color:var(--on)">${v.visible_pct} % visible</span></div>
+    </div>`;
+}
+document.querySelectorAll("[data-viewpanel]").forEach(el => viewPanel(el, el.dataset.viewpanel));
+
+// Line of sight: A-B on the map, profile in the panel.
+document.querySelectorAll("[data-los]").forEach(s => {
+  const L = R.los, [ax, ay] = L.a_css, [bx, by] = L.b_css, f = L.block_d / L.length_m;
+  const kx = ax + (bx - ax) * f, ky = ay + (by - ay) * f;
+  s.innerHTML = `<line x1="${ax}" y1="${ay}" x2="${kx}" y2="${ky}" stroke="#14918C" stroke-width="4" stroke-linecap="round"/>
+    <line x1="${kx}" y1="${ky}" x2="${bx}" y2="${by}" stroke="#C8423B" stroke-width="4" stroke-dasharray="6 5"/>
+    <g stroke="#C8423B" stroke-width="3"><line x1="${kx - 6}" y1="${ky - 6}" x2="${kx + 6}" y2="${ky + 6}"/><line x1="${kx - 6}" y1="${ky + 6}" x2="${kx + 6}" y2="${ky - 6}"/></g>
+    ${[["A", ax, ay], ["B", bx, by]].map(([n, x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="#163A4A" stroke="#fff" stroke-width="2.5"/>
+      <text x="${x}" y="${y + 5}" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">${n}</text>`).join("")}
+    <g stroke="#163A4A" stroke-width="2"><line x1="206" y1="232" x2="206" y2="244"/><line x1="206" y1="256" x2="206" y2="268"/><line x1="188" y1="250" x2="200" y2="250"/><line x1="212" y1="250" x2="224" y2="250"/></g>`;
+});
+function profile() {
+  const L = R.los, W = 352, H = 150, pad = 8, P = L.profile;
+  const zs = P.map(p => p[1]), zmin = Math.min(...zs) - 40, zmax = Math.max(...zs, L.a_ground + L.eye) + 40;
+  const x = d => pad + d / L.length_m * (W - 2 * pad), y = z => 8 + (zmax - z) / (zmax - zmin) * (H - 30);
+  let d = `M${x(0)} ${H - 22}`;
+  for (const [dd, z] of P) d += ` L${x(dd).toFixed(1)} ${y(z).toFixed(1)}`;
+  const ya = y(L.a_ground + L.eye), yb = y(L.b_ground + L.target);
+  const f = L.block_d / L.length_m, ky = ya + (yb - ya) * f;
+  return `<svg class="fig" width="${W}" height="${H}"><rect x="0" y="0" width="${W}" height="${H - 22}" fill="#F3F6F7"/>
+    <path d="${d} L${x(L.length_m)} ${H - 22} Z" fill="#B9CBB4" stroke="#6E8A68" stroke-width="1.5"/>
+    <line x1="${x(0)}" y1="${ya}" x2="${x(L.length_m)}" y2="${yb}" stroke="#163A4A" stroke-width="2" stroke-dasharray="7 5"/>
+    <line x1="${x(L.block_d)}" y1="${ky}" x2="${x(L.block_d)}" y2="${y(L.block_z)}" stroke="#C8423B" stroke-width="3"/>
+    <circle cx="${x(L.block_d)}" cy="${y(L.block_z)}" r="4.5" fill="#C8423B"/>
+    ${[["A", x(0), ya], ["B", x(L.length_m), yb]].map(([n, px, py]) => `<circle cx="${px}" cy="${py}" r="9" fill="#163A4A"/><text x="${px}" y="${py + 4}" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">${n}</text>`).join("")}
+    <text x="${x(0)}" y="${H - 6}" font-size="11" fill="#4F6169">0</text>
+    <text x="${x(L.length_m)}" y="${H - 6}" font-size="11" text-anchor="end" fill="#4F6169">${fr(L.length_m / 1000)} km</text>
+    <text x="${x(L.block_d) - 6}" y="${y(L.block_z) - 16}" font-size="11" text-anchor="end" fill="#C8423B">${L.block_z.toLocaleString("fr-FR")} m</text>
+    <text x="26" y="${ya + 4}" font-size="11" fill="#4F6169">${L.a_ground.toLocaleString("fr-FR")} m</text>
+  </svg>`;
+}
+document.querySelectorAll("[data-lospanel]").forEach(el => {
+  const L = R.los;
+  el.innerHTML = band("i-relief", "Soleil et vue", `De A à B · ${fr(L.length_m / 1000)} km`) + seg("Ligne de vue") +
+    `<div class="body">
+      <div class="verdict">${icon("i-eyeoff")}<div><div class="t">B n'est pas visible depuis A</div>
+        <div class="s">Un relief à ${fr(L.block_d / 1000)} km (${L.block_z.toLocaleString("fr-FR")} m) dépasse la ligne de vue de ${Math.round(L.block_gap)} m.</div></div></div>
+      <div style="margin-top:8px">${profile()}</div>
+      <div class="line dim">A : œil à ${fr(L.eye)} m · B : une personne (${fr(L.target)} m)</div>
+      <div class="btns"><div class="btn main">${icon("i-pin")}Viser B ici</div><div class="btn">${icon("i-swap")}Échanger A et B</div></div>
+    </div>`;
+});
+</script>
+</body>
+</html>
