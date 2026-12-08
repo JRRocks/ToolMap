@@ -80,7 +80,7 @@ body.one .row{margin:0;display:block}
       ['04-origine-A', 'reco', 'Q6 · A · recommandée', "Photo du sommet prise depuis la vallée : le cône part du lieu de la prise de vue, un pointillé le relie au waypoint."],
       ['04-origine-B', 'var', 'Q6 · B', "Le cône part toujours du waypoint : ici il pointe loin de ce que montre la photo."],
     ] },
-    { n: 5, title: 'Partager hors de ToolMap', q: 'Q7, Q8', intro: "Aujourd'hui « Partager » envoie un fichier GPX par la feuille d'Android. Variante C de Q7, sans image : un seul envoi qui contient tout (photos, GPX, texte) ; chaque application en garde ce qu'elle veut, d'une façon qui change de l'une à l'autre.", shots: [
+    { n: 5, title: 'Partager hors de ToolMap', q: 'Q7, Q8, Q12', intro: "Aujourd'hui « Partager » envoie un fichier GPX par la feuille d'Android. Variante C de Q7, sans image : un seul envoi qui contient tout (photos, GPX, texte) ; chaque application en garde ce qu'elle veut, d'une façon qui change de l'une à l'autre.", shots: [
       ['05-partage-actuel', 'cur', 'Actuel', "Capture retouchée : le menu ⋮ ajouté sur le rendu de la fiche. « Partager » ouvre la feuille d'Android avec un GPX."],
       ['05-partage-A', 'reco', 'A · recommandée', "Une feuille : photos et position pour une messagerie, KMZ avec les photos (Q8), GPX sans, ou le groupe."],
       ['05-partage-B', 'var', 'B', "Deux entrées dans le ⋮ : « Partager (GPX) » et « Partager les photos »."],
@@ -99,7 +99,7 @@ body.one .row{margin:0;display:block}
       ['08-sauvegarde-actuel', 'cur', 'Actuel', "Rendu Robolectric de « Sauvegarde et restauration »."],
       ['08-sauvegarde-A', 'reco', 'A · recommandée', "Capture retouchée : une rubrique « Photos des waypoints », cochée, qu'on décoche pour une sauvegarde légère. B : les photos comptent dans « Traces et waypoints »."],
     ] },
-    { n: 9, title: 'Créer depuis la bibliothèque', q: 'Q12', intro: "Aujourd'hui on ne crée que depuis la carte. Les trois variantes ouvrent la même feuille « Créer ».", shots: [
+    { n: 9, title: 'Créer depuis la bibliothèque', q: 'Q13', intro: "Aujourd'hui on ne crée que depuis la carte. Les trois variantes ouvrent la même feuille « Créer ».", shots: [
       ['09-bibliotheque-actuel', 'cur', 'Actuel', "Rendu Robolectric de « Traces et waypoints »."],
       ['09-bibliotheque-A', 'reco', 'A · recommandée', "Capture retouchée : un bouton « Nouveau » comme « Nouvelle zone » des Téléchargements ; « + Nouveau dossier » passe dans la feuille."],
       ['09-bibliotheque-A-menu', 'reco', 'A · la feuille', "« Créer » : waypoint, trace dessinée, itinéraire, dossier."],
@@ -107,20 +107,20 @@ body.one .row{margin:0;display:block}
       ['09-bibliotheque-B', 'var', 'B', "Un « + » dans la barre du haut : le titre se coupe."],
       ['09-bibliotheque-C', 'var', 'C', "« + Nouveau dossier » devient « + Nouveau… » : rien ne bouge, mais il disparaît quand on fait défiler la liste."],
     ] },
-    { n: 10, title: 'Un waypoint créé depuis la liste', q: 'Q13', intro: "Le dialogue du waypoint s'ouvre sur la liste.", shots: [
+    { n: 10, title: 'Un waypoint créé depuis la liste', q: 'Q14', intro: "Le dialogue du waypoint s'ouvre sur la liste.", shots: [
       ['10-waypoint-liste', 'reco', 'A · recommandée', "Votre position si le GPS en a une récente, sinon le centre de la carte ; la pastille passe de l'une à l'autre."],
     ] },
-    { n: 11, title: 'Effacer les tuiles d\'une zone : depuis le stockage', q: 'Q14', intro: "La fonction existe dans le code (<code>StorageManager.purgeArea</code>, testée) sans aucun bouton.", shots: [
+    { n: 11, title: 'Effacer les tuiles d\'une zone : depuis le stockage', q: 'Q15', intro: "La fonction existe dans le code (<code>StorageManager.purgeArea</code>, testée) sans aucun bouton.", shots: [
       ['11-stockage-actuel', 'cur', 'Actuel', "Rendu Robolectric de « Stockage hors ligne »."],
       ['11-stockage-menu', 'reco', 'A · recommandée', "Capture retouchée : « Effacer une zone… » dans le ⋮ d'une carte ; sous la jauge, le poids des photos des waypoints."],
     ] },
-    { n: 12, title: 'Effacer les tuiles d\'une zone : le cadre', q: 'Q14', intro: "Le même cadre qu'« Enregistrer une zone ». Zooms par défaut : à partir de celui où le cadre couvre au moins 2 × 2 tuiles (plus bas, une tuile déborde largement du cadre).", shots: [
+    { n: 12, title: 'Effacer les tuiles d\'une zone : le cadre', q: 'Q15', intro: "Le même cadre qu'« Enregistrer une zone ». Zooms par défaut : à partir de celui où le cadre couvre au moins 2 × 2 tuiles (plus bas, une tuile déborde largement du cadre).", shots: [
       ['12-zone-actuel', 'cur', 'Actuel', "« Enregistrer une zone » aujourd'hui (rendu Robolectric, sans la carte)."],
       ['12-purge-A', 'reco', 'A · recommandée', "« Effacer une zone » : poids et tuiles, zooms, cartes (un stockage partagé le dit), bouton rouge."],
       ['12-purge-confirmation', 'reco', 'A · confirmation', "Ce qui part, et la carte qui partage ces tuiles."],
       ['12-purge-B', 'var', 'B', "Un seul outil « Zone hors ligne » : Enregistrer | Effacer."],
     ] },
-    { n: 13, title: "Effacer les tuiles d'une zone : depuis les téléchargements", q: 'Q14', intro: "La zone est connue : pas de cadre à régler. Les tuiles d'une autre zone terminée de la liste restent.", shots: [
+    { n: 13, title: "Effacer les tuiles d'une zone : depuis les téléchargements", q: 'Q15', intro: "La zone est connue : pas de cadre à régler. Les tuiles d'une autre zone terminée de la liste restent.", shots: [
       ['13-telechargements-actuel', 'cur', 'Actuel', "Rendu Robolectric de « Téléchargements »."],
       ['13-telechargements-menu', 'reco', 'A · recommandée', "Capture retouchée : « Effacer ses tuiles » dans le ⋮ d'une zone terminée."],
     ] },

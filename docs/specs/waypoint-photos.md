@@ -75,8 +75,9 @@ par waypoint pour la liste et la carte.
 - Photo gardée : **JPEG, grand côté 2048 px, qualité 85** (Q3), pixels tournés droits (EXIF `Orientation` = 1). Poids
   estimé 0,3 à 0,9 Mo (à mesurer sur téléphone : photos de 12 à 50 Mpx, 3 à 12 Mo à l'origine). 100 photos ≈ 50 Mo.
 - EXIF écrit par ToolMap pour une photo de l'appareil photo : date, position (`GPSLatitude`…), altitude, direction
-  (`GPSImgDirection`, `GPSImgDirectionRef = T`). Ces données partent avec la photo quand on la partage ou l'exporte (un
-  waypoint partagé dit déjà où il est) ; jamais dans le groupe (§ 10 : la photo y est réencodée, sans EXIF).
+  (`GPSImgDirection`, `GPSImgDirectionRef = T`). Ces données partent avec la photo quand on la partage ou l'exporte (Q12,
+  variante A : un waypoint partagé dit déjà où il est ; variante B : position retirée des copies qui sortent de
+  ToolMap) ; jamais dans le groupe (§ 10 : la photo y est réencodée, sans EXIF).
 - Vignettes : pas de fichier en plus ; décodage réduit (`inSampleSize` 8 : 256 px) et cache mémoire (`LruCache`, 8 Mo).
 - Limites : 20 photos par waypoint ; une photo de plus de 64 Mpx ou illisible est refusée avec un message (« Cette image
   n'a pas pu être lue. »), comme pour la photo du profil.
@@ -192,8 +193,8 @@ groupe.
   avec cette règle, une photo ordinaire part à 450 ou 480 px (qualité 20 à 60), une photo d'herbe ou de gravier
   à 240 px seulement (aperçu `07-qualite.png`). L'AVIF ferait mieux (512 px pour l'herbe), mais `Bitmap.CompressFormat`
   n'a pas d'AVIF et Android ne le décode qu'à partir de la version 12.
-- Une photo par point : la première, ou celle choisie dans le dialogue d'envoi (aperçu `06-groupe-A.png` : vignette,
-  « Photo réduite pour le groupe · 480 × 360 · 11 Ko », interrupteur « Joindre la photo », toucher pour choisir).
+- Une photo par point : la première, ou celle choisie dans le dialogue d'envoi (aperçu `06-groupe-A.png` : interrupteur
+  « Joindre la photo », vignette, « Réduite pour le groupe · 480 × 360 · 11 Ko », « Choisir une autre photo »).
 - **Compatibilité** : une version d'avant lit le point et ignore la forme d'un waypoint (§ 1) ; elle montre le
   waypoint sans photo. Aucune nouvelle règle du serveur (17 000 caractères suffisent). Un bloc illisible reçu donne un
   waypoint sans photo (`Problems.expected("group.point.photo", e)`).
@@ -211,8 +212,10 @@ groupe.
 ## 11. Sauvegarde (Q11)
 
 - Rubrique nouvelle **`photos`** : chemins `photos/*.jpg` et `photos/*.webp` (un niveau de dossier, règle actuelle),
-  emplacement `filesDir/photos/`, entrées non compressées (déjà du JPEG). Ligne à part dans « Données et réglages »
-  (« Photos des waypoints · 48 Mo », aperçu `08-sauvegarde-A.png`), cochée par défaut.
+  emplacement `filesDir/photos/`, entrées non compressées (déjà du JPEG). Ligne à part dans « Données et réglages »,
+  sous « Traces et waypoints » : « Photos · 48.0 Mo », cochée par défaut (aperçu `08-sauvegarde-A.png` ; « Photos des
+  waypoints » ne tient pas sur une ligne à côté du poids). La jauge et le total comptent les photos (« Données 3.3 Mo ·
+  Photos 48.0 Mo »).
 - **Format 3** pour une sauvegarde qui couvre `photos` : une version d'avant lit une rubrique inconnue comme « Ce fichier
   n'est pas une sauvegarde ToolMap » ; le format 3 lui fait dire « … mettez l'application à jour ». Sans photos, le
   format reste 1 ou 2.
