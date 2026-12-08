@@ -39,6 +39,10 @@ Pour chaque question, la réponse recommandée est la première (a). Répondre �
 
 Aujourd'hui : image `q1-actuel` (capture, « Mode nuit » à 60 %, avec la trace d'exemple).
 
+> **Votre réponse du 2026-12-08, mot pour mot :** la carte en rouge : B, carte en négatif
+
+Retenu : **b**, la carte en négatif. La spec et les aperçus suivent ce choix ; `q1-a` et `q1-c` restent, marqués « non retenu ».
+
 **2. Comment allumer et éteindre le rouge**
 - **a (recommandé) : le même interrupteur « Mode nuit » du menu ; ce qu'il fait (« Carte sombre » ou « Tout en rouge »)
   se choisit une fois dans Réglages ▸ Affichage, « Tout en rouge » par défaut.** Le menu ne grandit pas (images `q2-a`
@@ -51,6 +55,10 @@ Aujourd'hui : image `q1-actuel` (capture, « Mode nuit » à 60 %, avec la trace
 Aujourd'hui, captures : `q2-actuel` (le menu, « Mode nuit » allumé, thème sombre), `q2-actuel-clair` (le même menu en
 thème clair) et `q2-reglages-actuel` (Réglages ▸ Affichage).
 
+> **Votre réponse du 2026-12-08, mot pour mot :** allumer et éteindre le rouge : A, le même interrupteur, choix dans Réglages
+
+Retenu : **a**. L'image `q2-reglages` est refaite selon les réponses 1 et 3 : sans la sortie au lever du soleil, et un seul curseur à la fois (§ « Ce que montre chaque image »).
+
 **3. Sortir du rouge tout seul**
 - **a (recommandé) : le rouge s'éteint au lever du soleil qui suit son allumage, là où vous êtes ; réglage « Quitter le
   rouge au lever du soleil », allumé d'office** (image `q2-reglages`). Sinon, un rouge oublié la veille donne au matin un
@@ -60,6 +68,10 @@ thème clair) et `q2-reglages-actuel` (Réglages ▸ Affichage).
 - c : en plus, le rouge s'allume tout seul au coucher du soleil (s'il était choisi la veille).
 - d : jamais d'automatisme.
 
+> **Votre réponse du 2026-12-08, mot pour mot :** sortir du rouge tout seul : D, jamais d’automatisme
+
+Retenu : **d**. Le rouge ne s'allume ni ne s'éteint jamais seul ; le réglage « Quitter le rouge au lever du soleil » est retiré de la conception.
+
 **4. Les barres du téléphone (heure, batterie en haut, trait ou boutons en bas)**
 ToolMap ne peut pas les mettre en rouge : leurs icônes gardent leurs couleurs.
 - **a (recommandé) : elles sont masquées sur tous les écrans tant que le rouge est allumé** (aujourd'hui, seulement sur la
@@ -67,11 +79,19 @@ ToolMap ne peut pas les mettre en rouge : leurs icônes gardent leurs couleurs.
 - b : laissées comme aujourd'hui : sur Réglages, les listes, etc., l'heure, les icônes et le trait du bas gardent leurs
   couleurs (image `q4-b`).
 
+> **Votre réponse du 2026-12-08, mot pour mot :** les barres du téléphone : A, masquées pendant le rouge
+
+Retenu : **a**.
+
 **5. La luminosité de l'écran pendant le rouge**
 - **a (recommandé) : celle du téléphone par défaut, avec un curseur dans Réglages ▸ Affichage pour la baisser jusqu'au
   minimum du téléphone** (image `q2-reglages`).
 - b : toujours au minimum du téléphone pendant le rouge.
 - c : pas de réglage : celle du téléphone.
+
+> **Votre réponse du 2026-12-08, mot pour mot :** la luminosité pendant le rouge : A, celle du téléphone, curseur pour baisser
+
+Retenu : **a**.
 
 **12. Les textes pendant le rouge** (ajoutée après coup : elle garde son numéro pour ne pas changer les autres)
 Sous le rouge, un texte ne garde que sa luminosité : sur le fond sombre des menus, le rouge le plus vif plafonne à
@@ -88,6 +108,10 @@ le bandeau du haut, à 3,0:1 ; les tuiles à 3,8:1 ; dans les boîtes de la cart
 - c : tout en blanc : au moins 4,59:1 partout (les tuiles), bandeau et boîtes compris, mais plus de différence entre
   titres et deuxièmes lignes (pas d'aperçu).
 
+> **Votre réponse du 2026-12-08, mot pour mot :** les textes pendant le rouge : B, couleurs telles quelles
+
+Retenu : **b**. Rien n'est éclairci pendant le rouge : les textes gardent les couleurs du thème sombre (contrastes ci-dessus).
+
 ## Premier lancement guidé
 
 **6. La forme de l'accueil**
@@ -103,11 +127,19 @@ le bandeau du haut, à 3,0:1 ; les tuiles à 3,8:1 ; dans les boîtes de la cart
 Aujourd'hui, captures d'une installation neuve : `q6-actuel` (thème clair) et `q6-actuel-sombre` (thème sombre) : la
 France sur OpenStreetMap, sans un mot.
 
+> **Votre réponse du 2026-12-08, mot pour mot :** la forme de l’accueil : pas de choix — Prépare plutôt un petit tuto guider des grandes fonctionnalité, toujours avec l'option skip tout. Descriptif simple, juste de simple surbrillance/ flèche ou surlignement de où est quoi. L'impression de carte, le partage de position, les cartes selon l'altitude. Tout ce qui est unique à notre app
+
+Aucune forme retenue : l'accueil devient un tuto guidé des fonctions propres à ToolMap (`tuto.html`, questions 13 à 16).
+
 **7. L'ordre des écrans**
 - **a (recommandé) : la carte, puis les autorisations, puis la zone autour de vous** (images `q6-a-1`, `q6-a-2`,
   `q6-a-3`, dans cet ordre). La zone se place sur votre position, qu'on vient d'autoriser.
 - b : la carte, la zone, puis les autorisations (l'ordre de la proposition) : la position serait demandée au moment de
   la zone. Pas d'aperçu : les mêmes panneaux, le deuxième et le troisième échangés.
+
+> **Votre réponse du 2026-12-08, mot pour mot :** l’ordre des écrans : pas de choix
+
+Sans objet : le tuto ne demande aucune autorisation et n'enregistre aucune zone.
 
 **8. La zone autour de vous**
 - **a (recommandé) : un carré de 10 km de côté par défaut (5, 10 ou 20 km au choix), la carte choisie telle qu'elle
@@ -128,6 +160,10 @@ ToolMap) : une taille qui dépasse cette limite est grisée, avec la raison écr
 n'y donnent que les petits zooms (9 tuiles), et l'IGN n'a pas de limite. Hors de France, la carte conseillée est souvent
 OpenTopoMap (question 9) : 20 km y est grisé, 5 et 10 km restent permis.
 
+> **Votre réponse du 2026-12-08, mot pour mot :** la zone autour de toi : pas de choix — A passer
+
+Sans objet : le tuto n'enregistre aucune zone ; la question n'est donc pas reposée.
+
 **9. Les cartes conseillées selon le pays**
 - **a (recommandé) : le pays du réseau mobile, sinon de la carte SIM, sinon de la langue du téléphone, sans aucune
   autorisation ; « Changer » toujours visible** (image `q6-a-1`).
@@ -144,6 +180,10 @@ Cartes conseillées proposées :
 | États-Unis | USGS Topo | OpenTopoMap, OpenStreetMap |
 | Royaume-Uni | OpenTopoMap | Ordnance Survey Outdoor (clé à saisir), OpenStreetMap |
 | Autres pays | OpenTopoMap | OpenStreetMap, CyclOSM |
+
+> **Votre réponse du 2026-12-08, mot pour mot :** les cartes conseillées selon le pays : C, la France d’office
+
+Retenu : **c**. La première étape du tuto pose « Rando été », la carte conseillée pour la France, avec « Changer » pour un autre pays (image `t0`).
 
 **10. « Auto-suppression du tuto » pour garder de la place**
 
@@ -173,34 +213,43 @@ Ce qui est en jeu, mesuré le 2026-12-08 :
 Si « garder de la place » voulait dire la place à l'écran : l'accueil ne laisse rien dans les menus, sauf, au choix, une
 ligne « Revoir l'accueil » rangée dans « Plus » (question 11).
 
+> **Votre réponse du 2026-12-08, mot pour mot :** l’accueil qui s’efface : C, illustrations téléchargées puis effacées — Fait un tuto plus élaborer au lancement de l'app puisque l'application est générallement lancé juste après avoir été télécharger (soit pendant qu'on est dans une zone couvert de réseau). Et garde la réponse A pour un petit guide permanent comme rappel pour ceux qui aurait oublié
+
+Retenu : **c** pour le tuto du premier lancement (illustrations téléchargées, puis effacées), **a** pour le petit guide permanent (dessiné par le code, sans image) : `tuto.html`, questions 13 à 16.
+
 **11. Qui voit l'accueil**
 - **a (recommandé) : seulement après une première installation (par exemple par « Partager l'app ») ; une ligne « Revoir
   l'accueil » dans « Plus », sous « Nouveautés »** (image `q11-a`).
 - b : aussi une fois aux personnes qui ont déjà ToolMap, à la prochaine mise à jour.
 - c : seulement après une première installation, sans « Revoir l'accueil ».
 
+> **Votre réponse du 2026-12-08, mot pour mot :** qui voit l’accueil : A, première installation, avec « Revoir l’accueil »
+
+Retenu : **a** : le tuto après une première installation, et « Revoir l'accueil » dans « Plus » rouvre le petit guide (image `t7`).
+
 ## Ce que montre chaque image
 
 | Image | Ce qu'elle montre |
 |---|---|
 | `q1-actuel` | Aujourd'hui (capture, thème sombre, zoom 11 à Chamonix, et la trace d'exemple) : « Mode nuit » à 60 % ; seules les cartes s'assombrissent (trace, boîtes, anneau, + − et barre gardent leur éclat). |
-| `q1-a` | 1 a : tout en rouge, carte assombrie dessous, trace en trait clair bordé de noir. |
-| `q1-b` | 1 b : tout en rouge, carte en négatif. |
-| `q1-c` | 1 c : tout en rouge, carte pleine. |
-| `q1-piege` | Pourquoi éclaircir les traces : la trace rouge par défaut, sous le rouge, sur la carte assombrie. |
+| `q1-a` | 1 a, non retenu : tout en rouge, carte assombrie dessous, trace en trait clair bordé de noir. |
+| `q1-b` | 1 b, **choisi le 2026-12-08** : tout en rouge, carte en négatif, trace en trait clair bordé de noir. |
+| `q1-c` | 1 c, non retenu : tout en rouge, carte pleine. |
+| `q1-piege` | Pourquoi éclaircir les traces : la trace rouge par défaut, sous le rouge, sur la carte assombrie de 1 a ; la règle reste en 1 b. |
 | `q2-actuel` | Aujourd'hui (capture) : le menu, « Mode nuit » allumé, thème sombre. |
 | `q2-actuel-clair` | Aujourd'hui (capture) : le même menu en thème clair. |
 | `q2-piege-clair` | Ce que ferait le rouge seul sur le thème clair : des aplats rouge vif. D'où la palette sombre pendant le rouge. |
-| `q2-a` | 2 a : le même menu, rouge allumé (le cadre orange en pointillés ne sert qu'à l'aperçu : il montre ce qui change). |
-| `q2-a-off` | 2 a : le même menu, rouge éteint (sous-titre « Met tout l'écran en rouge »). |
-| `q2-b` | 2 b : trois choix dans la ligne « Mode nuit », rouge éteint. |
-| `q2-c` | 2 c : une deuxième ligne « Écran rouge », rouge éteint. |
+| `q2-a` | 2 a, **choisi** : le même menu, rouge allumé, la carte en négatif au-dessus (1 b) ; le cadre orange en pointillés ne sert qu'à l'aperçu : il montre ce qui change. |
+| `q2-a-off` | 2 a, **choisi** : le même menu, rouge éteint (sous-titre « Met tout l'écran en rouge »). |
+| `q2-b` | 2 b, non retenu : trois choix dans la ligne « Mode nuit », rouge éteint. |
+| `q2-c` | 2 c, non retenu : une deuxième ligne « Écran rouge », rouge éteint. |
 | `q2-reglages-actuel` | Aujourd'hui (capture) : Réglages ▸ Affichage, thème sombre. |
-| `q2-reglages` | 2 a, 3 a, 5 a : Réglages ▸ Affichage, bloc « Mode nuit » proposé (interrupteur « Quitter le rouge au lever du soleil » allumé d'office). |
-| `q4-a` | 4 a : Réglages en rouge, barres du téléphone masquées. |
-| `q4-b` | 4 b : Réglages en rouge, barres visibles (l'heure, les icônes et le trait du bas gardent leurs couleurs). |
-| `q12-a` | 12 a : le menu en rouge, textes éclaircis (titres 4,96:1, deuxièmes lignes 4,51:1, « Version » 4,28:1). Enregistrée sans palette, pour la mesure. |
-| `q12-b` | 12 b : le même menu, couleurs du thème sombre telles quelles (titres 4,10:1, deuxièmes lignes 2,85:1), comme les autres images en rouge. Enregistrée sans palette. |
+| `q2-reglages` | 2 a et 5 a, **choisis** : Réglages ▸ Affichage, bloc « Mode nuit » retenu, « Tout en rouge » choisi. **Refaite après vos réponses 1 b et 3 d** : plus d'interrupteur « Quitter le rouge au lever du soleil », et un seul curseur, celui de la luminosité (en rouge, la carte en négatif n'est pas assombrie). |
+| `q2-reglages-carte-sombre` | Nouvelle : le même bloc avec « Carte sombre » choisi : le curseur de l'assombrissement (réglage actuel, 60 %) à la place de celui de la luminosité. |
+| `q4-a` | 4 a, **choisi** : Réglages en rouge, barres du téléphone masquées. |
+| `q4-b` | 4 b, non retenu : Réglages en rouge, barres visibles (l'heure, les icônes et le trait du bas gardent leurs couleurs). |
+| `q12-a` | 12 a, non retenu : le menu en rouge, textes éclaircis (titres 4,96:1, deuxièmes lignes 4,51:1, « Version » 4,28:1). Enregistrée sans palette, pour la mesure. |
+| `q12-b` | 12 b, **choisi** : le même menu, couleurs du thème sombre telles quelles (titres 4,10:1, deuxièmes lignes 2,85:1), comme les autres images en rouge ; la carte en négatif au-dessus (1 b). Enregistrée sans palette. |
 | `q6-actuel`, `q6-actuel-sombre` | Aujourd'hui (captures) : le premier lancement, thème clair et thème sombre. |
 | `q6-a-1`, `q6-a-1-clair` | 6 a, 1 sur 3 : la carte conseillée, thème sombre et thème clair. |
 | `q6-a-2`, `q6-a-3` | 6 a, 2 et 3 sur 3 : les autorisations, la zone autour de vous. |
