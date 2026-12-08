@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P41.14 et P41.15 — Photos des waypoints, gestes de la bibliothèque : aperçus</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+:root{--on:#122027;--on2:#506169;--petrol:#163A4A;--teal:#14918C}
+*{box-sizing:border-box}
+body{font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:#DDE5E8;color:var(--on);-webkit-font-smoothing:antialiased}
+main{max-width:1220px;margin:0 auto;padding:18px 16px 40px}
+.intro,section{background:#fff;border-radius:16px;padding:18px 20px 22px;margin:0 0 16px}
+h1{font-size:24px;line-height:30px;font-weight:500;margin:0 0 10px;color:var(--petrol)}
+h2{font-size:20px;line-height:26px;font-weight:500;margin:0 0 4px;color:var(--petrol)}
+.intro p,.intro li,section>p{font-size:15px;line-height:22px;color:var(--on2);margin:6px 0}
+.intro ul{margin:4px 0;padding-left:20px}
+b{color:var(--on);font-weight:500}
+code{font-size:13px;background:#EEF3F5;padding:1px 5px;border-radius:5px}
+.q{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:11px;background:#163A4A;color:#fff;font-size:13px;font-weight:500;vertical-align:3px}
+.row{display:flex;flex-wrap:wrap;gap:22px 18px;margin-top:14px}
+figure{margin:0;width:362px}
+.ph{width:362px;border:1px solid #9FB1B8;border-radius:20px;overflow:hidden;background:#000;position:relative}
+.scr{position:relative;width:360px;height:760px;overflow:hidden;font-family:Roboto,sans-serif;background:#F2F5F6}
+.scr.small{width:320px;height:700px}
+.scr>img{display:block}
+.tag{display:inline-flex;align-items:center;height:26px;padding:0 12px;border-radius:13px;font-size:13.5px;font-weight:500;margin-bottom:8px;white-space:nowrap}
+.tag.cur{background:#E2ECEF;color:#163A4A}
+.tag.reco{background:#163A4A;color:#fff}
+.tag.var{background:#fff;color:#163A4A;border:1.5px solid #163A4A}
+.tag.new{background:#14918C;color:#fff}
+figcaption{font-size:14px;line-height:20px;color:var(--on2);margin-top:8px}
+.file{display:block;font-size:12px;line-height:16px;color:#6F8790;margin-top:4px}
+.note{margin-top:14px;padding:12px 14px;border-radius:14px;background:#F2F5F6;font-size:14.5px;line-height:21px;color:var(--on2)}
+.note.reco{background:#D3EEEC;color:#0B5B57}
+.note.reco b{color:#06302E}
+/* One screen alone, for its PNG (?shot=<file>). */
+body.one{background:#fff}
+body.one main{padding:0;max-width:none}
+body.one .intro,body.one section>h2,body.one section>p,body.one .note,body.one figcaption,body.one .tag{display:none}
+body.one section{padding:0;margin:0;border-radius:0;background:none}
+body.one figure{display:none}
+body.one figure.on{display:block;width:auto}
+body.one .ph{border:0;border-radius:0;width:auto}
+body.one .row{margin:0;display:block}
+</style>
+</head>
+<body>
+<main id="root"></main>
+<script src="assets/icones.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/p41.js"></script>
+<script>
+(function () {
+  'use strict';
+  // kind: cur (today's code), reco (recommended), var (other variant), new (new screen, no choice).
+  const SECTIONS = [
+    { n: 1, title: "La fiche d'un waypoint et ses photos", q: 'Q1', intro: "Aujourd'hui un waypoint n'a pas de photo ; sa description existe déjà (« Ajouter une description »). Les liens d'un GPX sont gardés mais jamais montrés : ils le sont dans les variantes.", shots: [
+      ['01-fiche-actuel', 'cur', 'Actuel', "Rendu Robolectric de la fiche (<code>TappedItemSheet</code>) : la carte n'y est pas dessinée."],
+      ['01-fiche-A', 'reco', 'A · recommandée', "Une bande de vignettes sous le nom, la direction sur chaque photo, « Ajouter » au bout. Les cônes des photos sont sur la carte."],
+      ['01-fiche-A-sans-photo', 'reco', 'A · sans photo', "Le cas le plus courant : une 3e tuile « Photo », la fiche garde sa hauteur. Un lien d'un GPX, enfin montré."],
+      ['01-fiche-B', 'var', 'B', "Une grande photo en tête, « 1 / 3 », glisser pour la suivante : la fiche monte jusqu'au tiers de l'écran."],
+      ['01-fiche-C', 'var', 'C', "Une tuile « Photos · 3 » seulement : la fiche ne grandit pas, mais on ne voit les photos qu'en la touchant."],
+    ] },
+    { n: 2, title: 'Ajouter une photo', q: 'Q2, Q3', intro: "Depuis la fiche (« Ajouter », tuile « Photo ») ou le dialogue du waypoint. Variante A de Q2 : l'appareil photo est dans ToolMap (CameraX, déjà là pour lire les QR codes) et note la direction au déclenchement. Variante B : l'appareil photo du téléphone, sans direction (elle ne pourrait être lue qu'au retour, une fois le téléphone baissé).", shots: [
+      ['02-dialogue-actuel', 'cur', 'Actuel', "Rendu Robolectric du dialogue, dans une fenêtre de 320 dp.", 'small'],
+      ['02-dialogue', 'new', 'Proposé', "Une ligne « Photos » sous la position : vignettes et « Ajouter une photo »."],
+      ['02-ajout', 'new', 'Proposé', "Le choix : appareil photo ou galerie (sélecteur de photos d'Android, sans permission)."],
+      ['02-viseur', 'reco', 'A · recommandée', "L'appareil photo de ToolMap : la direction lue en continu (« 146° SE »), notée au déclenchement ; « Boussole à calibrer » si elle est imprécise."],
+    ] },
+    { n: 3, title: 'La visionneuse', q: 'Q4', intro: "Plein écran, glisser pour passer d'une photo à l'autre. Les photos restent dans ToolMap (dossier privé) ; Q4 : la copie dans la galerie du téléphone se fait à la demande (A) ou toujours (B).", shots: [
+      ['03-visionneuse', 'new', 'Proposé', "Date, direction et sa fiabilité, « Voir sur la carte » qui ferme la visionneuse sur le cône de la photo."],
+      ['03-visionneuse-menu', 'reco', 'A · recommandée', "Le ⋮ : partager cette photo, l'enregistrer dans la galerie, la mettre en premier, régler sa direction, la supprimer."],
+    ] },
+    { n: 4, title: 'La direction en cône sur la carte', q: 'Q5, Q6', intro: "Le cône garde la même taille à l'écran à tous les zooms (icône tournée avec la carte, comme les flèches des traces). Son angle est celui de l'objectif.", shots: [
+      ['04-cone-A', 'reco', 'Q5 · A · recommandée', "Une pastille d'appareil photo sur les waypoints qui ont des photos ; aucun cône tant qu'on n'en touche pas un."],
+      ['04-cone-A-choisi', 'reco', 'Q5 · A · waypoint touché', "Ses cônes apparaissent, celui de la première photo plus foncé ; toucher une autre vignette fonce le sien."],
+      ['04-cone-B', 'var', 'Q5 · B', "Les cônes toujours dessinés : tout se voit d'un coup d'œil, la carte se charge."],
+      ['04-cone-C', 'var', 'Q5 · C', "Rien tant qu'on ne touche pas le waypoint : rien ne dit qu'il a des photos."],
+      ['04-origine-A', 'reco', 'Q6 · A · recommandée', "Photo du sommet prise depuis la vallée : le cône part du lieu de la prise de vue, un pointillé le relie au waypoint."],
+      ['04-origine-B', 'var', 'Q6 · B', "Le cône part toujours du waypoint : ici il pointe loin de ce que montre la photo."],
+    ] },
+    { n: 5, title: 'Partager hors de ToolMap', q: 'Q7, Q8', intro: "Aujourd'hui « Partager » envoie un fichier GPX par la feuille d'Android. Variante C de Q7, sans image : un seul envoi qui contient tout (photos, GPX, texte) ; chaque application en garde ce qu'elle veut, d'une façon qui change de l'une à l'autre.", shots: [
+      ['05-partage-actuel', 'cur', 'Actuel', "Capture retouchée : le menu ⋮ ajouté sur le rendu de la fiche. « Partager » ouvre la feuille d'Android avec un GPX."],
+      ['05-partage-A', 'reco', 'A · recommandée', "Une feuille : photos et position pour une messagerie, KMZ avec les photos (Q8), GPX sans, ou le groupe."],
+      ['05-partage-B', 'var', 'B', "Deux entrées dans le ⋮ : « Partager (GPX) » et « Partager les photos »."],
+    ] },
+    { n: 6, title: 'Avec le groupe', q: 'Q9, Q10', intro: "Un point du groupe porte au plus 12 Kio de forme (P27). La photo réduite y tient (11,5 Kio), sans rien changer au serveur ; une version d'avant montre le waypoint sans sa photo.", shots: [
+      ['06-groupe-actuel', 'cur', 'Actuel', "Rendu Robolectric de « Envoyer au groupe » (fenêtre de 320 dp).", 'small'],
+      ['06-groupe-A', 'reco', 'A · recommandée', "« Joindre la photo » : 480 × 360, 11 Ko, la première par défaut ; toucher pour en choisir une autre."],
+      ['06-groupe-B', 'var', 'B', "Une photo de bonne qualité (≈ 120 Ko) en plusieurs messages : nouveau message, invisible pour les versions d'avant, dix fois plus de données à chaque connexion."],
+      ['06-groupe-recu-actuel', 'cur', 'Actuel', "Rendu Robolectric de la feuille d'un point reçu."],
+      ['06-groupe-recu', 'new', 'Proposé', "La photo en tête, son cône sur la carte ; « Garder dans mes waypoints » garde la photo (et le symbole)."],
+    ] },
+    { n: 7, title: 'Ce que le groupe reçoit', q: 'Q9', intro: "Deux vraies photos réduites par la règle de la spécification (WebP, 480 px puis moins, qualité 60 à 20) : mesure de <code>tools/photos/group-photo-size.py</code>.", shots: [
+      ['07-qualite', 'new', 'Mesure', "Une photo ordinaire garde 480 px ; de l'herbe ou du feuillage tombe à 240 px."],
+    ] },
+    { n: 8, title: 'Sauvegarde', q: 'Q11', intro: "Les photos entrent dans la sauvegarde (format 3, qu'une version d'avant refuse en demandant une mise à jour).", shots: [
+      ['08-sauvegarde-actuel', 'cur', 'Actuel', "Rendu Robolectric de « Sauvegarde et restauration »."],
+      ['08-sauvegarde-A', 'reco', 'A · recommandée', "Capture retouchée : une rubrique « Photos des waypoints », cochée, qu'on décoche pour une sauvegarde légère. B : les photos comptent dans « Traces et waypoints »."],
+    ] },
+    { n: 9, title: 'Créer depuis la bibliothèque', q: 'Q12', intro: "Aujourd'hui on ne crée que depuis la carte. Les trois variantes ouvrent la même feuille « Créer ».", shots: [
+      ['09-bibliotheque-actuel', 'cur', 'Actuel', "Rendu Robolectric de « Traces et waypoints »."],
+      ['09-bibliotheque-A', 'reco', 'A · recommandée', "Capture retouchée : un bouton « Nouveau » comme « Nouvelle zone » des Téléchargements ; « + Nouveau dossier » passe dans la feuille."],
+      ['09-bibliotheque-A-menu', 'reco', 'A · la feuille', "« Créer » : waypoint, trace dessinée, itinéraire, dossier."],
+      ['09-bibliotheque-dossier', 'reco', 'A · dans un dossier', "Le ⋮ d'un dossier : « Créer dans ce dossier… » à la place de « Nouveau sous-dossier »."],
+      ['09-bibliotheque-B', 'var', 'B', "Un « + » dans la barre du haut : le titre se coupe."],
+      ['09-bibliotheque-C', 'var', 'C', "« + Nouveau dossier » devient « + Nouveau… » : rien ne bouge, mais il disparaît quand on fait défiler la liste."],
+    ] },
+    { n: 10, title: 'Un waypoint créé depuis la liste', q: 'Q13', intro: "Le dialogue du waypoint s'ouvre sur la liste.", shots: [
+      ['10-waypoint-liste', 'reco', 'A · recommandée', "Votre position si le GPS en a une récente, sinon le centre de la carte ; la pastille passe de l'une à l'autre."],
+    ] },
+    { n: 11, title: 'Effacer les tuiles d\'une zone : depuis le stockage', q: 'Q14', intro: "La fonction existe dans le code (<code>StorageManager.purgeArea</code>, testée) sans aucun bouton.", shots: [
+      ['11-stockage-actuel', 'cur', 'Actuel', "Rendu Robolectric de « Stockage hors ligne »."],
+      ['11-stockage-menu', 'reco', 'A · recommandée', "Capture retouchée : « Effacer une zone… » dans le ⋮ d'une carte ; sous la jauge, le poids des photos des waypoints."],
+    ] },
+    { n: 12, title: 'Effacer les tuiles d\'une zone : le cadre', q: 'Q14', intro: "Le même cadre qu'« Enregistrer une zone ». Zooms par défaut : à partir de celui où le cadre couvre au moins 2 × 2 tuiles (plus bas, une tuile déborde largement du cadre).", shots: [
+      ['12-zone-actuel', 'cur', 'Actuel', "« Enregistrer une zone » aujourd'hui (rendu Robolectric, sans la carte)."],
+      ['12-purge-A', 'reco', 'A · recommandée', "« Effacer une zone » : poids et tuiles, zooms, cartes (un stockage partagé le dit), bouton rouge."],
+      ['12-purge-confirmation', 'reco', 'A · confirmation', "Ce qui part, et la carte qui partage ces tuiles."],
+      ['12-purge-B', 'var', 'B', "Un seul outil « Zone hors ligne » : Enregistrer | Effacer."],
+    ] },
+    { n: 13, title: "Effacer les tuiles d'une zone : depuis les téléchargements", q: 'Q14', intro: "La zone est connue : pas de cadre à régler. Les tuiles d'une autre zone terminée de la liste restent.", shots: [
+      ['13-telechargements-actuel', 'cur', 'Actuel', "Rendu Robolectric de « Téléchargements »."],
+      ['13-telechargements-menu', 'reco', 'A · recommandée', "Capture retouchée : « Effacer ses tuiles » dans le ⋮ d'une zone terminée."],
+    ] },
+  ];
+  const root = document.getElementById('root');
+  const S = window.P41.S;
+  let html = `<div class="intro"><h1>P41.14 et P41.15 — Photos des waypoints, deux gestes de la bibliothèque</h1>
+    <p>Conception du 8 décembre 2026, <b>rien n'est codé</b>. Spécifications : <code>docs/specs/waypoint-photos.md</code> (A10) et <code>docs/specs/library-create-purge.md</code> (A13). Questions numérotées : <code>questions.md</code> ; rapport : <code>rapport.md</code>.</p>
+    <ul><li><b>Actuel</b> : rendu Robolectric du code d'aujourd'hui (la carte n'y est pas dessinée : fond uni) ; <b>capture retouchée</b> quand un menu ou une ligne est posé sur ce rendu.</li>
+    <li><b>Proposé</b>, <b>A · recommandée</b>, <b>B</b>, <b>C</b> : reconstitution HTML dans le style « Crête » (outils des aperçus P29), fond de carte IGN de l'émulateur.</li>
+    <li>Les photos des waypoints sont des <b>dessins</b> (ni lieu ni personne réels) ; la section 7 montre deux vraies photos libres de droits.</li>
+    <li>Chaque écran existe aussi en PNG dans <code>img/</code> (nom sous l'image).</li></ul></div>`;
+  for (const s of SECTIONS) {
+    html += `<section id="s${s.n}"><h2>${s.n}. ${s.title}<span class="q">${s.q}</span></h2><p>${s.intro}</p><div class="row">`;
+    for (const [file, kind, tag, cap, size] of s.shots) {
+      // A render of today's code is shown as is; a retouched one (menu laid on a render) is built like the proposals.
+      const built = kind !== 'cur' || Boolean(S[file]);
+      const inner = built ? '' : `<img src="img/${file}.png" width="${size ? 320 : 360}" height="${size ? 700 : 760}" alt="">`;
+      html += `<figure id="f-${file}"><span class="tag ${kind}">${tag}</span><div class="ph"><div class="scr${size ? ' small' : ''}" ${built ? `data-shot="${file}"` : ''}>${inner}</div></div><figcaption>${cap}<span class="file">img/${file}.png</span></figcaption></figure>`;
+    }
+    html += '</div></section>';
+  }
+  root.innerHTML = html;
+  document.querySelectorAll('[data-shot]').forEach((el) => {
+    const fn = S[el.dataset.shot];
+    el.innerHTML = fn ? fn() : `<div style="padding:20px;color:#BA1A1A">écran manquant : ${el.dataset.shot}</div>`;
+  });
+  const one = /[?&]shot=([\w-]+)/.exec(location.search);
+  if (one) {
+    document.body.classList.add('one');
+    const f = document.getElementById('f-' + one[1]);
+    if (f) f.classList.add('on');
+  }
+  window.P41_READY = true;
+})();
+</script>
+</body>
+</html>

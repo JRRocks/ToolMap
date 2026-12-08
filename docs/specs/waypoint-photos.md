@@ -117,18 +117,20 @@ position des images passées par le sélecteur** : à vérifier sur téléphone.
 
 ## 7. Fiche, dialogue, visionneuse
 
-- **Fiche** (Q1, variante A, aperçu `01-fiche-A.png`) : sous la ligne du nom, une **bande de vignettes** de 88 dp
-  (coins de 12 dp), la première à gauche, la direction en petit sur chaque vignette (« 146° »), une vignette « + » en
-  dernier ; toucher une vignette ouvre la visionneuse. Sans photo, la fiche gagne une 3e tuile « Photo » à côté
+- **Fiche** (Q1, variante A, aperçu `01-fiche-A.png`) : sous la ligne du nom, une **bande de vignettes** de 76 dp
+  (coins de 12 dp ; trois photos et « + » tiennent sur un écran de 360 dp, la bande défile au-delà), la première à
+  gauche, la direction en petit sur chaque vignette (« 146° »), une vignette « + » en dernier ; toucher une vignette
+  ouvre la visionneuse. Sans photo, la fiche gagne une 3e tuile « Photo » à côté
   d'« Alerte de proximité » et « Modifier » : sa hauteur ne change pas.
 - **Liens** (GPX) : sous la description, une ligne par lien `http(s)` (texte du lien, sinon adresse ; domaine en
   dessous) ; le toucher ouvre le navigateur. Les autres schémas ne sont pas montrés.
-- **Dialogue du waypoint** (aperçu `02-dialogue.png`) : ligne « Photos » sous la description : vignettes de 56 dp et
-  « + Ajouter une photo », qui ouvre la feuille « Ajouter une photo » (Prendre une photo · Choisir dans la galerie).
+- **Dialogue du waypoint** (aperçu `02-dialogue.png`) : ligne « Photos » sous la position, au-dessus de la
+  description : vignettes de 56 dp et « + Ajouter une photo », qui ouvre la feuille « Ajouter une photo » (Prendre une
+  photo · Choisir dans la galerie).
 - **Visionneuse** (aperçu `03-visionneuse.png`) : fond noir, photo entière, glisser pour passer à la suivante, pincer
-  pour zoomer ; en haut ← et « Les Trois Têtes · 1/3 », ⋮ (Partager cette photo, Enregistrer dans la galerie, Mettre en
-  premier, Régler la direction, Supprimer la photo) ; en bas la date et la direction (« 21 oct. 2026 à 10:42 · direction
-  146° SE ») et **Voir sur la carte**, qui ferme la visionneuse sur le cône de cette photo.
+  pour zoomer ; en haut ←, le nom du waypoint et « Photo 1 sur 3 » dessous, ⋮ (Partager cette photo, Enregistrer dans
+  la galerie, Mettre en premier, Régler la direction, Supprimer la photo) ; en bas la date et la direction (« 21 oct.
+  2026 à 10:42 · direction 146° SE ») et **Voir sur la carte**, qui ferme la visionneuse sur le cône de cette photo.
 - « Régler la direction » : la carte centrée sur l'origine de la photo, le cône à faire tourner d'un doigt, ✓ pour
   garder (`bearingQuality = SET_BY_HAND`). **À montrer en aperçu avant d'être codé** (pas dessiné ici).
 - Suppression d'un waypoint : la question existante dit aussi « et ses 3 photos ».
