@@ -40,3 +40,16 @@ Série du même jour, prise pendant l'essai de la conception « Sans réseau » 
 | `partage-groupe-serveur-injoignable.jpg` | Partage de position dans un groupe, réseau coupé : « Partage actif · 0 connecté(s) », « Serveur injoignable (réseau coupé ?) » en rouge, « Envoyer une alerte au groupe », « Batterie de ToolMap optimisée », Messages, « Partager dans le groupe », « Inviter » flottant. |
 | `reglages-partage-ce-que-voient.jpg` | Réglages du partage ▸ « Ce que les autres voient » déplié : « Votre nom », les avatars, « Importer une image… », « Couleur de l'icône… ». |
 | `carte-pastille-partage.jpg` | La carte pendant ce partage : pastille « ⚠ Partage actif · 0 connecté(s) » sous les boîtes ; boîte GPS avec la ligne du baromètre (« 1013,25 hPa »). |
+
+Série prise pendant l'essai de la conception « Interface » : premier lancement d'une installation neuve (centre de la
+France, position par défaut), puis Chamonix (lieu public).
+
+| Fichier | Ce qu'il montre |
+|---|---|
+| `premier-lancement-clair.jpg` | Le premier lancement, thème clair : la France sur OpenStreetMap au zoom 5, « 46.50000, 2.50000 », échelle, anneau du centre, + −, barre du bas ; aucune demande d'autorisation, barres du système masquées. |
+| `premier-lancement-sombre.jpg` | Le même premier lancement, thème sombre. |
+| `carte-mode-nuit-60.jpg` | « Mode nuit » à 60 %, thème sombre, zoom 11 : seule la carte s'assombrit ; boîtes, anneau, + − et barre gardent leur éclat. |
+| `menu-mode-nuit-sombre.jpg` | Le Menu, thème sombre, « Mode nuit » allumé (« Carte assombrie à 60 % »). |
+| `menu-mode-nuit-clair.jpg` | Le Menu, thème clair, « Mode nuit » allumé. |
+| `reglages-affichage-sombre.jpg` | Réglages ▸ Affichage, thème sombre, avec la barre d'état : Thème (Système / Clair / Sombre, sans coche), « Mode nuit de la carte » et son curseur à pas de 10 % (60 %), Couleurs du fond d'écran, Mode gants, Fond opaque des menus, Masquer la barre d'état, Masquer la barre de navigation, Afficher par-dessus l'écran verrouillé, Garder l'écran allumé sur la carte. |
+| `enregistrer-une-zone.jpg` | « Enregistrer une zone », thème clair : extérieur voilé, quatre poignées rondes, « 17,6 Mo », « 529 tuiles à télécharger · 37 déjà stockées », « 5,7 Go libres », zoom maximal, cartes, « Enregistrer la zone ». |
