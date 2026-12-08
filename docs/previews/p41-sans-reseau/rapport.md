@@ -575,9 +575,9 @@ près) sauf mention contraire :
 8. **« 1824 m · relief », sans parenthèses** : spec § 2.2, point 6, corrigée. Elle ajoute que la fiche (§ 2.3, `a4-3a`,
    `n12-5`) n'écrit pas « relief » (« 1824 m · 45.09210, 6.07030 », comme la fiche d'un waypoint), et le § 2.3 le redit.
 9. **La page du lien et la fiche** : la légende de `n12-4`, la spec § 3.3, la question 4 et le § 10, point 11, disent
-   « les mêmes informations », plus « le même ordre » : la page écrit les coordonnées, puis « 1824 m · relevée à 14:32 ·
-   ± 5 m » ; la fiche met l'altitude devant les coordonnées (« 1824 m · 45.09210, 6.07030 », puis « relevée à 14:32 ·
-   ± 5 m »), comme `waypoint-fiche-sombre.jpg`.
+   « les mêmes informations » et ne parlent plus d'ordre : la page écrit les coordonnées, puis « 1824 m · relevée à
+   14:32 · ± 5 m » ; la fiche met l'altitude devant les coordonnées (« 1824 m · 45.09210, 6.07030 », puis « relevée à
+   14:32 · ± 5 m »), comme `waypoint-fiche-sombre.jpg`.
 10. **Noms de `a4-4a`** : la question 3 cite « Parking », « télésiège » et « lac », les noms de l'image ; la spec
     (§ 2.2, point 4) aussi. Elle précise la règle de l'étiquette : jusqu'à trois mots juste avant la position, en
     s'arrêtant à un petit mot ou à une ponctuation ; « Rdv au parking 45.0921, 6.0703 » donne « parking », comme
