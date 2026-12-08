@@ -26,3 +26,17 @@ un élément nouveau à sa vraie taille, sur la vraie carte. Pour les récupére
 | `reglages-unites.jpg` | Réglages ▸ Unités : format de position, distance, surface, cap, pente (pourcents par défaut), pression ; barre d'état et onglets. |
 | `dialogue-zoom-du-calque.jpg` | La fenêtre « Zoom du calque » : champs De / À, aide, Annuler / OK. |
 | `croquis-forme-zone.jpg` | Traces ▸ Croquis, outil Forme : Ligne / Zone, motifs et couleurs (« Hachures rouges : Interdit »). |
+
+Série du même jour, prise pendant l'essai de la conception « Sans réseau » : position simulée à L'Alpe d'Huez
+(lieu public), groupe de partage d'un seul membre créé réseau coupé, nom de l'appareil « sdk_gphone64_x86_64 ».
+
+| Fichier | Ce qu'il montre |
+|---|---|
+| `fiche-waypoint.jpg` | La fiche d'un waypoint sur la carte voilée, barre d'état visible : « Sans nom », « 112,0 km », flèche, « cap 211° SW », « depuis votre position », « Aller vers ce point », « Alerte de proximité », « Modifier ». |
+| `nouveau-waypoint-clavier.jpg` | « Nouveau waypoint » (point central ▸ « Créer un waypoint… ») : fenêtre de 320 dp centrée, carte et barre du bas voilées, clavier ouvert sur « Nom ». |
+| `menu-point-central.jpg` | Le menu du point central : coordonnées et « DD ▾ », « 1844 m · relief », trois lignes, Copier / Partager / Ouvrir avec. |
+| `pastille-coordonnees-menu.jpg` | Le menu de la boîte des coordonnées : « Copier les coordonnées », « Partager cette position », « Format suivant DD ▸ DM ». |
+| `recherche-coordonnees.jpg` | « Recherche » (onglet Traces ▸ champ du haut) avec des coordonnées tapées : aide, « Sur mon téléphone », « Position · à 112,0 km », clavier. |
+| `partage-groupe-serveur-injoignable.jpg` | Partage de position dans un groupe, réseau coupé : « Partage actif · 0 connecté(s) », « Serveur injoignable (réseau coupé ?) » en rouge, « Envoyer une alerte au groupe », « Batterie de ToolMap optimisée », Messages, « Partager dans le groupe », « Inviter » flottant. |
+| `reglages-partage-ce-que-voient.jpg` | Réglages du partage ▸ « Ce que les autres voient » déplié : « Votre nom », les avatars, « Importer une image… », « Couleur de l'icône… ». |
+| `carte-pastille-partage.jpg` | La carte pendant ce partage : pastille « ⚠ Partage actif · 0 connecté(s) » sous les boîtes ; boîte GPS avec la ligne du baromètre (« 1013,25 hPa »). |
