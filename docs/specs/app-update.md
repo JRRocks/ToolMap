@@ -233,14 +233,16 @@ utilise plus d'émoji et dit des choses simple, exemple ''Un nouveau mode opéra
   s'ouvrent dans QGIS » ; ni le comment, ni la cause technique, ni le nom d'une tâche ;
 - **une phrase de 70 caractères au plus** après l'émoji, sans point final, au vouvoiement ; pas de formule creuse
   (« désormais », « vous permet de », « afin de », « amélioré », « optimisé ») ;
-- **un émoji qu'Android 8 affiche** (Emoji 5.0, 2017, ou plus ancien) : la page, les notifications et la note de la
-  release se lisent aussi sur les plus vieux téléphones de ToolMap ; 🧭 (Emoji 11) ou 🪶 (Emoji 13), par exemple,
-  n'y sont pas.
+- **un émoji qu'Android 8 affiche** (Emoji 5.0, 2017, au plus ; à confirmer sur un téléphone en Android 8, § 5) : la
+  page, les notifications et la note de la release se lisent aussi sur les plus vieux téléphones de ToolMap ; 🧭
+  (Emoji 11) ou 🪶 (Emoji 13), par exemple, n'y sont pas. Ceux de cette spec et des aperçus sont tous d'Emoji 1.0
+  (2015) ou plus anciens : vérifié un par un le 2026-12-08 dans la liste d'Unicode (`emoji-test.txt` 15.1, miroir
+  https://github.com/unicode-org/unicodetools, `unicodetools/data/emoji/15.1/`).
 
 **Vérification** : un test JVM (`WhatsNewFileTest`, dans `./gradlew check`) lit le fichier : dates en `## AAAA-MM-JJ`,
 de la plus récente à la plus ancienne ; quatre lignes au plus par date ; chaque ligne `- <émoji> <texte>`, l'émoji pris
-dans la liste des émojis permis que tient le test (vérifiés Emoji 5.0 ou plus anciens ; en ajouter un demande de vérifier
-sa version), le texte de 70 caractères au plus, sans `[P`, « session », « ADR » ni nom de fichier.
+dans la liste des émojis permis que tient le test (version vérifiée dans `emoji-test.txt` ; en ajouter un demande la
+même vérification), le texte de 70 caractères au plus, sans `[P`, « session », « ADR » ni nom de fichier.
 
 - **Pas de numéro de version dans le fichier** : le numéro change à chaque build (ADR-059) et ne peut pas être écrit à
   l'avance ; les dates suffisent à l'utilisateur, et la comparaison se fait sur le texte (ci-dessous).

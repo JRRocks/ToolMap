@@ -26,7 +26,7 @@ ensuite de confirmer à chaque mise à jour, ferme ToolMap et revient à l'écra
 ## Sans question
 
 - L'autorisation d'Android est demandée **avant** le téléchargement, par une fenêtre de ToolMap qui dit quoi activer,
-  une seule fois (image 04).
+  une seule fois (image 04 ; textes revus : image 34).
 - Après une coupure, ce qui a été reçu est **gardé** et la suite reprend là où elle s'était arrêtée (quelle que soit la
   réponse à la question 2). Avant d'installer, ToolMap vérifie que le fichier reçu est bien celui publié.
 - Les « Nouveautés » deviennent **des phrases écrites pour vous**, rangées par date, sans numéro de tâche ni de session
@@ -142,7 +142,7 @@ qu'elle va sur le téléphone : version d'Android, processeur, clé de signature
 - **A (recommandé) : comme sur les images 20 à 26 et 34 à 37.**
 - B : à reprendre : dites ce qui ne va pas.
 
-Les émojis choisis existent depuis Android 8 : ils s'affichent aussi sur un vieux téléphone.
+Les émojis choisis datent de 2015 ou d'avant (vérifié dans la liste d'Unicode) : un téléphone en Android 8 les affiche.
 
 Images : 20-nouveautes-apres, 21-bandeau-offre-apres, 22-mises-a-jour-apres, 23-notification-prete-apres,
 24-notification-a-jour-apres, 25-bandeau-installee-apres, 26-installer-maintenant-apres, 33-nouveautes-avant-apres,
