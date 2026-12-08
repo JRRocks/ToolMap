@@ -6,369 +6,308 @@
 <title>P41.17 · Premier lancement guidé — aperçus</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
 <!--
-  Previews of the guided first launch (P41.17, A12). One section = one image (img/<id>.png, 412 CSS px wide, at 2x).
-  « Actuel » is rebuilt from the code: WorkState() opens on OpenStreetMap over France (46.5 N, 2.5 E, zoom 5), the
-  information chips are on (decimal degrees), and nothing else happens until a function asks for a permission.
-  img/fond-france-z5.svg draws that view from Natural Earth (public domain) in OpenStreetMap's colours; the zone screen
-  uses a capture already in the repository (docs/previews/p24-images/emulateur-0.4.74-dezoom.jpg, reticle removed).
-  Sizes of the zone: tiles counted for a square at 45.2 N (tools of this session, see rapport.md), 20 kB per tile
-  (TilePlanner.DEFAULT_TILE_BYTES, the app's own estimate when no tile of the map is stored yet).
+  Previews of the guided first launch (P41.17, A12). One section = one image (img/<id>.png, 411 CSS px wide, rendered at
+  2x). Built on captures of the real app (0.4.293, emulator 1080 x 2400 px at 420 dpi = 411 x 914 dp, so 1 dp = 1 CSS px):
+  docs/previews/p41-captures/ of the branch conception/groupes-hierarchiques.
+  - « Actuel »: the two captures of a fresh install (premier-lancement-clair, premier-lancement-sombre), untouched.
+  - 6 a: the welcome sheet is laid over those captures the way SaveAreaPanel (« Enregistrer une zone ») is laid over the
+    map: full width, top corners 18 dp (shapes.extraLarge), colour toolMap.panel, PanelBand of 56 dp (title 18 sp,
+    subtitle bodySmall), filled buttons of 40 dp; it covers the + - buttons and the bottom bar, the boxes and the centre
+    ring stay. Colours: Theme.kt (dark and light schemes). Texts flow with the line heights of the M3 type scale, so their
+    baselines fall where Compose puts them (checked on the zone sheet capture: title 618.4, size 679.8, tiles 703.0).
+  - Step 3 is on carte-mode-nuit-60 (OpenStreetMap at zoom 11, Chamonix, map darkened to 40 %): brightness(2.5) gives the
+    map back, img/z11-dessus.png (what the app draws over the map: boxes, ring and arrow, + -, bar) is laid back on top.
+    The square is drawn as SaveAreaOverlay draws its frame: black veil at 45 % outside, 2 dp edge in colorScheme.primary,
+    no handles. Scale of the capture: 1:168,285, 26.715 m per dp, so 10 km = 374.3 dp, centred on the ring (205.9, 457.5).
+  - Tile counts: square of 5, 10, 20 km centred on the capture's position (Chamonix, public place), Web Mercator tiles of
+    zooms 6 to 16; weights at TilePlanner.DEFAULT_TILE_BYTES (20 kB), written as formatBytes() writes them.
+  - 6 b, 6 c: full pages with the system's status icons and gesture handle (img/barre-etat.png, img/barre-gestes.png,
+    taken from the Réglages capture).
+  - 11 a: menu-plus (« Plus » unfolded, debug APK): the rows « Signaler une erreur » and « Mises à jour » moved down over
+    « Diagnostic des tuiles » (debug APK only), the new row put in their place.
 -->
 <style>
-  :root {
-    --shell: #133442; --panel: #11222A; --tile: #213842; --popup: #1A2F38; --on: #DDE7EA; --onv: #A9BAC1;
-    --div: #2C4049; --primary: #7FD6D1; --accent: #5CC9C2; --on-shell-v: #B4C7CF; --on-tile: #CDEBF3; --seg: #0E4F4B;
-    --on-seg: #BFEFEB; --on-primary: #003734;
-  }
   body { margin: 0; background: #F2F5F6; font-family: Roboto, "Segoe UI", Arial, sans-serif; }
-  section { width: 412px; margin: 0 auto 28px; }
+  section { width: 411px; margin: 0 auto 28px; }
   .cap { height: 78px; box-sizing: border-box; padding: 9px 4px 0; color: #122027; font-size: 15px; font-weight: 500; line-height: 1.3; }
   .cap small { display: block; font-size: 12.5px; font-weight: 400; color: #506169; }
-  .screen { width: 412px; height: 892px; position: relative; overflow: hidden; background: var(--panel); color: var(--on); }
-  svg.ic { width: 24px; height: 24px; fill: var(--on); flex: none; }
+  .screen { width: 411px; height: 914px; position: relative; overflow: hidden; background: #000; }
+  .full, .cb { position: absolute; background-size: 411.43px 914.29px; background-repeat: no-repeat; }
+  .full { left: 0; top: 0; width: 411.43px; height: 914.29px; }
+  .bright { filter: brightness(2.5); }
+  .fill { position: absolute; }
+  img.pc { position: absolute; }
+  svg.ov { position: absolute; left: 0; top: 0; width: 411px; height: 914px; }
+  svg.ic { width: 24px; height: 24px; flex: none; }
+  .tx { position: absolute; top: calc(var(--b) - var(--k)); line-height: 1; white-space: nowrap; }
+  .b16 { font-size: 16px; letter-spacing: .5px; --k: 13.469px; }
+  .b12 { font-size: 12px; letter-spacing: .35px; --k: 10.102px; }
+  .new { position: absolute; box-sizing: border-box; border: 2px dashed #F0B784; border-radius: 10px; }
 
-  .map { position: absolute; inset: 0; background: url(img/fond-france-z5.svg) 0 0 / 412px 892px no-repeat; }
-  .map.zone { background: url(img/carte-ign-large.jpg) 0 0 / 412px 892px no-repeat; }
-  svg.ov { position: absolute; left: 0; top: 0; width: 412px; height: 892px; }
-  .chips { position: absolute; left: 14px; top: 14px; display: flex; flex-direction: column; gap: 7px; align-items: flex-start; }
-  .chip { min-height: 37px; box-sizing: border-box; padding: 0 12px 0 10px; border-radius: 14px; background: rgba(17, 34, 42, .92);
-          display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 500; color: var(--on); box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
-  .chip svg.ic { width: 18px; height: 18px; fill: var(--primary); }
-  .scalebar { display: inline-block; height: 6px; border: 2px solid var(--on); border-top: 0; }
-  .zoom { position: absolute; right: 14px; bottom: 106px; display: flex; flex-direction: column; gap: 12px; }
-  .zoom span { width: 50px; height: 50px; border-radius: 50%; background: var(--panel); display: flex; align-items: center; justify-content: center;
-               box-shadow: 0 2px 5px rgba(0, 0, 0, .45); }
-  .zoom svg.ic { fill: var(--primary); width: 27px; height: 27px; }
-  .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: var(--shell); display: flex; }
-  .it { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 15px; font-weight: 500; color: #fff; }
-  .it svg.ic { width: 26px; height: 26px; fill: #fff; margin: 4px 0; }
-  .pill { width: 64px; height: 34px; border-radius: 17px; background: var(--primary); display: flex; align-items: center; justify-content: center; }
-  .pill svg.ic { fill: #06302E; margin: 0; }
+  /* Theme colours (Theme.kt): dark and light schemes, and the ToolMap colours of the shell and panels. */
+  .dark { --bg: #11222A; --on: #DDE7EA; --onv: #A9BAC1; --prim: #7FD6D1; --onprim: #003734; --shell: #133442; --onshellv: #B4C7CF;
+          --sc: #0E4F4B; --onsc: #BFEFEB; --outline: #6F8790; --outv: #2C4049; --card: #1A2F38; --off: rgba(221, 231, 234, .38); }
+  .light { --bg: #FFFFFF; --on: #122027; --onv: #506169; --prim: #163A4A; --onprim: #FFFFFF; --shell: #163A4A; --onshellv: #C9D6DC;
+           --sc: #D3EEEC; --onsc: #0B5B57; --outline: #B7C6CC; --outv: #D5DEE2; --card: #EEF3F5; --off: rgba(18, 32, 39, .38); }
 
-  /* The welcome panel over the map (variant a): the frame of BarPanel, the band of the menu. */
-  .wpanel { position: absolute; left: 14px; right: 14px; bottom: 14px; background: var(--panel); border-radius: 21px; overflow: hidden;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, .45); }
-  .wband { min-height: 64px; background: var(--shell); display: flex; align-items: center; gap: 14px; padding: 6px 6px 6px 20px; box-sizing: border-box; }
-  .wband svg.ic { width: 28px; height: 28px; fill: #fff; }
-  .wband .tt { flex: 1; }
-  .pt { font-size: 21px; font-weight: 500; color: #fff; line-height: 1.15; }
-  .ps { font-size: 14.5px; color: var(--on-shell-v); margin-top: 2px; }
-  .skip { padding: 10px 14px; font-size: 15.5px; font-weight: 500; color: #fff; }
-  .wbody { padding: 10px 0 6px; }
-  .lead { padding: 4px 20px 8px; font-size: 16px; line-height: 1.38; color: var(--onv); }
-  .lead b { color: var(--on); font-weight: 500; }
-  .lnk { color: var(--primary); font-weight: 500; }
-  .wfoot { border-top: 1px solid var(--div); display: flex; align-items: center; gap: 8px; padding: 12px 14px 14px 22px; }
-  .dots { display: flex; gap: 8px; flex: 1; }
-  .dots i { width: 9px; height: 9px; border-radius: 50%; background: #3A5560; }
-  .dots i.on { background: var(--primary); width: 24px; border-radius: 5px; }
-  .btn { height: 46px; border-radius: 23px; padding: 0 24px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 500;
-         box-sizing: border-box; flex: none; }
-  .btn.fill { background: var(--primary); color: var(--on-primary); }
-  .btn.text { color: var(--primary); padding: 0 14px; }
-  .btn.tonal { background: var(--seg); color: var(--on-seg); height: 40px; padding: 0 16px; font-size: 15px; }
-  .btn.wide { width: 100%; }
+  /* The welcome sheet (6 a), as SaveAreaPanel. */
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--bg); color: var(--on); border-radius: 18px 18px 0 0;
+           overflow: hidden; box-shadow: 0 -2px 10px rgba(0, 0, 0, .32); }
+  .band { background: var(--shell); min-height: 56px; box-sizing: border-box; padding: 4px 4px 4px 16px; display: flex; align-items: center; }
+  .band .tt { flex: 1; padding-right: 8px; }
+  .band .t { font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: .23px; color: #fff; }
+  .band .s { font-size: 12px; line-height: 16px; letter-spacing: .35px; color: var(--onshellv); }
+  .band .tbtn { color: #fff; }
+  .tbtn { height: 40px; padding: 0 12px; display: flex; align-items: center; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; color: var(--prim); flex: none; }
+  .lead { padding: 12px 16px 0; font-size: 14px; line-height: 20px; letter-spacing: .1px; color: var(--onv); }
+  .lead b { font-weight: 400; color: var(--on); }
+  .lnk { color: var(--prim); font-weight: 500; }
+  .list { padding-top: 4px; }
+  .ro { display: flex; align-items: center; padding: 8px 16px; }
+  .ro .txt { margin-left: 18.67px; flex: 1; min-width: 0; }
+  .t16 { font-size: 16px; line-height: 24px; letter-spacing: .35px; color: var(--on); display: flex; align-items: center; gap: 8px; }
+  .s14 { font-size: 14px; line-height: 20px; letter-spacing: 0; color: var(--onv); }
+  .radio { width: 20px; height: 20px; margin: 2px; border-radius: 50%; border: 2px solid var(--onv); box-sizing: border-box; flex: none; position: relative; }
+  .radio.on { border-color: var(--prim); }
+  .radio.on::after { content: ""; position: absolute; left: 3px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: var(--prim); }
+  .badge { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .3px; padding: 2px 8px; border-radius: 6px; background: var(--sc); color: var(--onsc); }
+  .pe { display: flex; align-items: center; padding: 10px 16px; }
+  .pe > svg.ic { fill: var(--onv); }
+  .pe .txt { margin-left: 18.67px; margin-right: 12px; flex: 1; }
+  .btn { height: 40px; border-radius: 20px; padding: 0 24px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500;
+         letter-spacing: 0; background: var(--prim); color: var(--onprim); flex: none; box-sizing: border-box; }
+  .btn.tonal { background: var(--sc); color: var(--onsc); padding: 0 16px; }
+  .btn.wide { width: 100%; height: 48px; border-radius: 24px; }
+  .foot { display: flex; align-items: center; padding: 8px 16px 12px; gap: 4px; }
+  .dots { flex: 1; display: flex; gap: 8px; }
+  .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--outline); }
+  .dots i.on { background: var(--prim); }
+  .weight { padding: 12px 16px 6px; }
+  .weight .row { display: flex; align-items: flex-end; }
+  .weight .big { flex: 1; font-size: 28px; line-height: 36px; font-weight: 500; letter-spacing: -.25px; color: var(--on); }
+  .weight .free { display: flex; align-items: center; padding: 0 0 6px 8px; font-size: 12px; line-height: 16px; letter-spacing: .35px; color: var(--onv); }
+  .weight .free svg { width: 18px; height: 18px; fill: var(--onv); margin-right: 4px; }
+  .weight .sub { font-size: 14px; line-height: 20px; letter-spacing: .1px; color: var(--onv); }
+  .segrow { padding: 4px 16px 0; }
+  .seg { display: flex; height: 40px; box-sizing: border-box; border: 1px solid var(--outline); border-radius: 20px; overflow: hidden; }
+  .seg span { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; letter-spacing: .1px; color: var(--on); }
+  .seg span + span { border-left: 1px solid var(--outline); }
+  .seg span.sel { background: var(--sc); color: var(--onsc); }
+  .seg span.off { color: var(--off); }
+  .note { padding: 6px 16px 0; font-size: 12px; line-height: 16px; letter-spacing: .35px; color: var(--onv); }
+  /* The label of the square, as an information box of the map. */
+  .pill { position: absolute; height: 32px; box-sizing: border-box; padding: 0 12px; border-radius: 16px; background: rgba(17, 34, 42, .92);
+          display: flex; align-items: center; font-size: 13px; font-weight: 500; color: #DDE7EA; transform: translateX(-50%); white-space: nowrap; }
 
-  /* Choices. */
-  .opt { display: flex; align-items: center; gap: 18px; padding: 9px 16px 9px 20px; }
-  .opt .txt { flex: 1; }
-  .opt .t { font-size: 18px; color: var(--on); display: flex; align-items: center; gap: 8px; }
-  .opt .s { font-size: 14.5px; color: var(--onv); margin-top: 2px; line-height: 1.3; }
-  .radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--onv); box-sizing: border-box; flex: none; position: relative; }
-  .radio.on { border-color: var(--primary); }
-  .radio.on::after { content: ""; position: absolute; left: 4px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }
-  .badge { font-size: 12.5px; font-weight: 500; color: var(--on-seg); background: var(--seg); border-radius: 8px; padding: 3px 8px; }
-  .perm { display: flex; align-items: center; gap: 16px; padding: 10px 14px 10px 20px; }
-  .perm > svg.ic { fill: var(--onv); width: 26px; height: 26px; }
-  .perm .txt { flex: 1; }
-  .perm .t { font-size: 17.5px; color: var(--on); }
-  .perm .s { font-size: 14.5px; color: var(--onv); margin-top: 2px; line-height: 1.3; }
-  .granted { display: flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 500; color: var(--primary); padding: 0 6px; }
-  .granted svg.ic { width: 20px; height: 20px; fill: var(--primary); }
-  .sizes { display: flex; gap: 8px; padding: 4px 16px 10px; }
-  .sizes span { flex: 1; border: 1.5px solid #6F8790; border-radius: 14px; padding: 9px 4px; text-align: center; font-size: 17px; font-weight: 500; color: var(--on); }
-  .sizes span small { display: block; font-size: 13.5px; font-weight: 400; color: var(--onv); margin-top: 2px; }
-  .sizes span.sel { background: var(--seg); border-color: var(--seg); color: var(--on-seg); }
-  .sizes span.sel small { color: var(--on-seg); }
-  .facts { padding: 2px 20px 6px; font-size: 14.5px; line-height: 1.55; color: var(--onv); }
-  .facts b { color: var(--on); font-weight: 500; }
-  .new { outline: 2px dashed #F0B784; outline-offset: -3px; border-radius: 10px; }
-
-  /* Full pages (variants b and c): the system bars are shown outside the map. */
-  .status { height: 28px; display: flex; align-items: center; padding: 0 16px; font-size: 14px; font-weight: 500; color: #fff; gap: 5px; background: var(--panel); }
-  .status svg { width: 16px; height: 16px; fill: #fff; }
-  .status .sp { flex: 1; }
-  .page { position: absolute; left: 0; right: 0; top: 28px; bottom: 0; display: flex; flex-direction: column; }
-  .ptop { display: flex; justify-content: flex-end; padding: 6px 8px 0; min-height: 44px; }
-  .ptop .skip { color: var(--primary); }
-  .hero { width: 112px; height: 112px; border-radius: 50%; background: var(--seg); display: flex; align-items: center; justify-content: center; margin: 4px auto 18px; }
-  .hero svg.ic { width: 58px; height: 58px; fill: var(--primary); }
-  .ptitle { font-size: 27px; color: var(--on); text-align: center; padding: 0 24px; }
-  .ptext { font-size: 16.5px; line-height: 1.4; color: var(--onv); text-align: center; padding: 10px 28px 14px; }
-  .pfoot { margin-top: auto; display: flex; align-items: center; padding: 16px 20px 34px; gap: 12px; }
-  .pfoot .dots { justify-content: center; }
-  .card { margin: 0 14px 12px; background: var(--popup); border-radius: 18px; padding: 6px 0 8px; }
-  .card h3 { margin: 0; padding: 10px 20px 4px; font-size: 14px; font-weight: 500; color: var(--primary); letter-spacing: .3px; }
-  .gesture { position: absolute; left: 0; right: 0; bottom: 0; height: 24px; display: flex; align-items: center; justify-content: center; }
-  .gesture span { width: 108px; height: 5px; border-radius: 3px; background: #fff; opacity: .9; }
-
-  /* The main menu, for « Revoir l'accueil ». */
-  .panel { position: absolute; left: 14px; right: 14px; bottom: 102px; background: var(--panel); border-radius: 21px; overflow: hidden;
-           box-shadow: 0 4px 18px rgba(0, 0, 0, .4); }
-  .pband { height: 64px; background: var(--shell); display: flex; align-items: center; gap: 16px; padding: 0 8px 0 20px; }
-  .pband svg.ic { width: 28px; height: 28px; fill: #fff; }
-  .help { margin-left: auto; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; }
-  .help svg.ic { fill: #fff; width: 27px; height: 27px; }
-  .pbody { padding: 9px 0; }
-  .row { display: flex; align-items: center; min-height: 66px; padding: 0 12px 0 21px; gap: 25px; box-sizing: border-box; }
-  .row.short { min-height: 58px; }
-  .row.in { padding-left: 52px; gap: 24px; min-height: 64px; }
-  .row .txt { flex: 1; padding: 6px 0; }
-  .row .t { font-size: 18.3px; color: var(--on); }
-  .row .s { font-size: 14.5px; color: var(--onv); margin-top: 3px; }
-  .row svg.trail { fill: var(--onv); }
-  hr { border: 0; border-top: 1px solid var(--div); margin: 4px 0; }
-  .tiles { border-top: 1px solid var(--div); display: flex; gap: 9px; padding: 10px 14px 12px; }
-  .tile { flex: 1; height: 88px; background: var(--tile); border-radius: 15px; display: flex; flex-direction: column; align-items: center;
-          justify-content: center; gap: 9px; font-size: 15px; font-weight: 500; color: var(--on-tile); }
-  .tile svg.ic { width: 27px; height: 27px; fill: var(--on-tile); }
+  /* Full pages (6 b, 6 c). */
+  .page { position: absolute; inset: 0; background: var(--bg); color: var(--on); }
+  .pbody { position: absolute; left: 0; right: 0; top: 24.8px; bottom: 24px; display: flex; flex-direction: column; }
+  .ptop { display: flex; justify-content: flex-end; align-items: center; height: 48px; padding: 0 4px 0 24px; }
+  .ptop .h { flex: 1; font-size: 24px; line-height: 32px; color: var(--on); }
+  .hero { width: 96px; height: 96px; border-radius: 50%; background: var(--sc); display: flex; align-items: center; justify-content: center; margin: 16px auto 20px; }
+  .hero svg.ic { width: 48px; height: 48px; fill: var(--prim); }
+  .ptitle { font-size: 24px; line-height: 32px; text-align: center; color: var(--on); padding: 0 24px; }
+  .ptext { font-size: 16px; line-height: 24px; letter-spacing: .5px; text-align: center; color: var(--onv); padding: 8px 24px 12px; }
+  .ptext b { font-weight: 400; color: var(--on); }
+  .pfoot { margin-top: auto; display: flex; align-items: center; padding: 8px 16px 16px; gap: 4px; }
+  .card { margin: 0 16px 12px; background: var(--card); border-radius: 14px; padding: 4px 0; }
+  .card h3 { margin: 0; padding: 10px 16px 2px; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; color: var(--prim); }
+  .check { width: 18px; height: 18px; margin: 3px; border-radius: 2px; background: var(--prim); flex: none; display: flex; align-items: center; justify-content: center; }
+  .check svg { width: 16px; height: 16px; fill: var(--onprim); }
 </style>
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
-  <symbol id="i-mountain" viewBox="0 0 24 24"><path d="M2,20L9,8L13,14L16,10L22,20Z"/></symbol>
-  <symbol id="i-help" viewBox="0 0 24 24"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></symbol>
-  <symbol id="i-more" viewBox="0 0 24 24"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></symbol>
-  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z"/></symbol>
-  <symbol id="i-right" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></symbol>
-  <symbol id="i-share" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></symbol>
-  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></symbol>
-  <symbol id="i-full" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></symbol>
-  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></symbol>
-  <symbol id="i-print" viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></symbol>
-  <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 10H3V8h2v4h2V8h2v4h2V8h2v4h2V8h2v4h2V8h2v8z"/></symbol>
-  <symbol id="i-map" viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></symbol>
-  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3c-.46-4.17-3.77-7.48-7.94-7.94V1h-2v2.06C6.83 3.52 3.52 6.83 3.06 11H1v2h2.06c.46 4.17 3.77 7.48 7.94 7.94V23h2v-2.06c4.17-.46 7.48-3.77 7.94-7.94H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></symbol>
-  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></symbol>
-  <symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
-  <symbol id="i-remove" viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></symbol>
   <symbol id="i-battery" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
-  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z"/></symbol>
   <symbol id="i-replay" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></symbol>
-  <symbol id="i-news" viewBox="0 0 24 24"><path d="M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9H4zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z"/></symbol>
-  <symbol id="i-bug" viewBox="0 0 24 24"><path d="M20 8h-2.81c-.45-.78-1.07-1.45-1.82-1.96L17 4.41 15.59 3l-2.17 2.17C12.96 5.06 12.49 5 12 5c-.49 0-.96.06-1.41.17L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8zm-6 8h-4v-2h4v2zm0-4h-4v-2h4v2z"/></symbol>
-  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></symbol>
-  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></symbol>
-  <symbol id="i-signal" viewBox="0 0 24 24"><path d="M2 22h20V2z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M16 1H8C6.34 1 5 2.34 5 4v16c0 1.66 1.34 3 3 3h8c1.66 0 3-1.34 3-3V4c0-1.66-1.34-3-3-3zm-2 20h-4v-1h4v1zm3.25-3H6.75V4h10.5v14z"/></symbol>
 </svg>
 
-<template id="status">
-  <div class="status">10:12<span class="sp"></span><svg><use href="#i-wifi"/></svg><svg><use href="#i-signal"/></svg><svg><use href="#i-battery"/></svg> 92 %</div>
-</template>
-
-<template id="bar">
-  <nav class="bar">
-    <div class="it"><svg class="ic"><use href="#i-mountain"/></svg>Menu</div>
-    <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
-    <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
-    <div class="it"><svg class="ic"><use href="#i-target"/></svg>Position</div>
-  </nav>
-</template>
-
-<!-- The zone around the walker on the large-scale capture: 10 km = 257 px at this scale (5 km scale bar = 128.5 px). -->
-<template id="zone-10">
-  <svg class="ov" viewBox="0 0 412 892">
-    <path fill="#000" fill-opacity=".38" fill-rule="evenodd" d="M0 0H412V892H0Z M11.5 140H268.5V397H11.5Z"/>
-    <rect x="11.5" y="140" width="257" height="257" fill="none" stroke="#7FD6D1" stroke-width="3"/>
-    <rect x="96" y="148" width="88" height="26" rx="13" fill="#11222A" fill-opacity=".92"/>
-    <text x="140" y="166" text-anchor="middle" font-family="Roboto, Arial" font-size="15" font-weight="500" fill="#DDE7EA">10 km</text>
-    <circle cx="140" cy="268.5" r="24" fill="#4264FB" fill-opacity=".15" stroke="#4264FB" stroke-opacity=".45"/>
-    <circle cx="140" cy="268.5" r="9.5" fill="#1E6FE8" stroke="#fff" stroke-width="3.2"/>
-  </svg>
+<!-- The sheet of step 1 (the same in both themes: the theme is given by the class of the screen). -->
+<template id="etape-1">
+  <div class="sheet">
+    <div class="band"><div class="tt"><div class="t">Bienvenue</div><div class="s">1 sur 3 · Votre carte</div></div><span class="tbtn">Passer</span></div>
+    <div class="lead">Cartes conseillées pour <b>la France</b> · <span class="lnk">Changer</span></div>
+    <div class="list">
+      <div class="ro"><span class="radio on"></span><div class="txt"><div class="t16">Rando été <span class="badge">Conseillée</span></div><div class="s14">IGN de près, OpenTopoMap de loin, pentes</div></div></div>
+      <div class="ro"><span class="radio"></span><div class="txt"><div class="t16">Rando Hiver</div><div class="s14">IGN, neige, pistes de ski, itinéraires d'hiver</div></div></div>
+      <div class="ro"><span class="radio"></span><div class="txt"><div class="t16">IGN Cartes</div><div class="s14">La carte IGN à toutes les échelles</div></div></div>
+      <div class="ro"><span class="radio"></span><div class="txt"><div class="t16">OpenStreetMap</div><div class="s14">Le monde entier, sans relief</div></div></div>
+    </div>
+    <div class="foot"><div class="dots"><i class="on"></i><i></i><i></i></div><span class="btn">Suivant</span></div>
+  </div>
 </template>
 
 <!-- ================================================== Today ================================================== -->
 
 <section id="q6-actuel">
-  <div class="cap">Actuel · premier lancement<small>La France entière sur OpenStreetMap, sans un mot. Les autorisations ne sont demandées qu'au moment où une fonction en a besoin.</small></div>
-  <div class="screen"><div class="map"></div>
-    <div class="chips">
-      <div class="chip"><svg class="ic"><use href="#i-pin"/></svg>46.50000, 2.50000</div>
-      <div class="chip"><svg class="ic"><use href="#i-map"/></svg>1:10,606,015 <span class="scalebar" style="width:68px"></span> 100 km</div>
-    </div>
-    <div class="zoom"><span><svg class="ic"><use href="#i-add"/></svg></span><span><svg class="ic"><use href="#i-remove"/></svg></span></div>
-    <div data-use="bar"></div>
-  </div>
+  <div class="cap">Actuel · premier lancement (thème clair)<small>Capture de l'émulateur, installation neuve de la 0.4.293 : la France sur OpenStreetMap au zoom 5, sans un mot ; aucune autorisation demandée, barres du téléphone masquées.</small></div>
+  <div class="screen"><div class="full" style="background-image:url(../p41-captures/premier-lancement-clair.jpg)"></div></div>
 </section>
 
-<!-- ================================================== 6 a: panels over the map ================================================== -->
+<section id="q6-actuel-sombre">
+  <div class="cap">Actuel · premier lancement (thème sombre)<small>Le même premier lancement, téléphone en thème sombre : seules les boîtes et + − changent ; la carte reste claire.</small></div>
+  <div class="screen"><div class="full" style="background-image:url(../p41-captures/premier-lancement-sombre.jpg)"></div></div>
+</section>
+
+<!-- ================================================== 6 a: a sheet over the map ================================================== -->
 
 <section id="q6-a-1">
-  <div class="cap">6 a (conseillé) · panneaux sur la carte — 1 sur 3<small>La carte choisie s'affiche aussitôt derrière. Pays trouvé sans autorisation (réseau mobile, puis langue du téléphone).</small></div>
-  <div class="screen"><div class="map"></div>
-    <div class="wpanel">
-      <div class="wband"><svg class="ic"><use href="#i-mountain"/></svg><div class="tt"><div class="pt">Bienvenue</div><div class="ps">1 sur 3 · Votre carte</div></div><span class="skip">Passer</span></div>
-      <div class="wbody">
-        <div class="lead">Cartes conseillées pour <b>la France</b> · <span class="lnk">Changer</span></div>
-        <div class="opt"><span class="radio on"></span><div class="txt"><div class="t">Rando été <span class="badge">Conseillée</span></div><div class="s">IGN au 1:25 000 de près, OpenTopoMap de loin, pentes</div></div></div>
-        <div class="opt"><span class="radio"></span><div class="txt"><div class="t">Rando Hiver</div><div class="s">IGN, neige, pistes de ski et itinéraires d'hiver</div></div></div>
-        <div class="opt"><span class="radio"></span><div class="txt"><div class="t">IGN Cartes</div><div class="s">La carte IGN à toutes les échelles</div></div></div>
-        <div class="opt"><span class="radio"></span><div class="txt"><div class="t">OpenStreetMap</div><div class="s">Le monde entier</div></div></div>
-        <div class="lead" style="padding-top:6px;font-size:14.5px">D'autres cartes vous attendent dans « Cartes ».</div>
-      </div>
-      <div class="wfoot"><div class="dots"><i class="on"></i><i></i><i></i></div><span class="btn fill">Suivant</span></div>
-    </div>
-  </div>
+  <div class="cap">6 a (conseillé) · panneau sur la carte, 1 sur 3<small>Thème sombre. Le panneau prend la place de la barre du bas, comme « Enregistrer une zone » ; boîtes et anneau restent. Derrière : la carte choisie (pentes de « Rando été » non dessinées).</small></div>
+  <div class="screen dark"><div class="full" style="background-image:url(../p41-captures/premier-lancement-sombre.jpg)"></div><div data-use="etape-1"></div></div>
+</section>
+
+<section id="q6-a-1-clair">
+  <div class="cap">6 a · 1 sur 3 (thème clair)<small>Le même panneau quand le téléphone est en thème clair : bandeau pétrole, fond blanc, comme « Enregistrer une zone ».</small></div>
+  <div class="screen light"><div class="full" style="background-image:url(../p41-captures/premier-lancement-clair.jpg)"></div><div data-use="etape-1"></div></div>
 </section>
 
 <section id="q6-a-2">
-  <div class="cap">6 a · 2 sur 3 · les autorisations expliquées<small>Chacune se demande d'un toucher ici, ou plus tard quand une fonction en a besoin (comme aujourd'hui). Position déjà accordée dans cet exemple.</small></div>
-  <div class="screen"><div class="map"></div>
-    <div class="wpanel">
-      <div class="wband"><svg class="ic"><use href="#i-mountain"/></svg><div class="tt"><div class="pt">Bienvenue</div><div class="ps">2 sur 3 · Autorisations</div></div><span class="skip">Passer</span></div>
-      <div class="wbody">
-        <div class="lead">ToolMap ne demande que ce qui sert. Vous pourrez changer d'avis dans les réglages du téléphone.</div>
-        <div class="perm"><svg class="ic"><use href="#i-target"/></svg><div class="txt"><div class="t">Position</div><div class="s">Vous placer sur la carte, enregistrer vos traces, partager votre position.</div></div><span class="granted"><svg class="ic"><use href="#i-check"/></svg>Accordée</span></div>
-        <div class="perm"><svg class="ic"><use href="#i-bell"/></svg><div class="txt"><div class="t">Notifications</div><div class="s">Suivre un enregistrement ou un téléchargement, recevoir les alertes du groupe.</div></div><span class="btn tonal">Autoriser</span></div>
-        <div class="perm"><svg class="ic"><use href="#i-battery"/></svg><div class="txt"><div class="t">Batterie sans restriction</div><div class="s">Facultatif : pour que le partage de position continue écran éteint.</div></div><span class="btn tonal">Autoriser</span></div>
+  <div class="cap">6 a · 2 sur 3 · les autorisations expliquées<small>Chaque « Autoriser » ouvre la fenêtre du téléphone qui existe déjà ; au retour, la ligne dit « Accordée ». Rien n'est demandé sans toucher, et tout reste demandé au besoin, comme aujourd'hui.</small></div>
+  <div class="screen dark"><div class="full" style="background-image:url(../p41-captures/premier-lancement-sombre.jpg)"></div>
+    <div class="sheet">
+      <div class="band"><div class="tt"><div class="t">Bienvenue</div><div class="s">2 sur 3 · Autorisations</div></div><span class="tbtn">Passer</span></div>
+      <div class="lead">ToolMap ne demande que ce qui sert.</div>
+      <div class="list">
+        <div class="pe"><svg class="ic"><use href="#i-target"/></svg><div class="txt"><div class="t16">Position</div><div class="s14">Vous voir sur la carte, enregistrer vos traces.</div></div><span class="btn tonal">Autoriser</span></div>
+        <div class="pe"><svg class="ic"><use href="#i-bell"/></svg><div class="txt"><div class="t16">Notifications</div><div class="s14">Enregistrements, téléchargements, alertes du groupe.</div></div><span class="btn tonal">Autoriser</span></div>
+        <div class="pe"><svg class="ic"><use href="#i-battery"/></svg><div class="txt"><div class="t16">Batterie sans restriction</div><div class="s14">Facultatif : le partage de position continue écran éteint.</div></div><span class="btn tonal">Autoriser</span></div>
       </div>
-      <div class="wfoot"><div class="dots"><i></i><i class="on"></i><i></i></div><span class="btn fill">Suivant</span></div>
+      <div class="foot"><div class="dots"><i></i><i class="on"></i><i></i></div><span class="btn">Suivant</span></div>
     </div>
   </div>
 </section>
 
 <section id="q6-a-3">
-  <div class="cap">6 a · 3 sur 3 · la zone autour de vous<small>La carte vient sur votre position et montre la zone ; la taille se change d'un toucher. Fond : capture IGN (à ce zoom, « Rando été » montre OpenTopoMap).</small></div>
-  <div class="screen"><div class="map zone"></div><div data-use="zone-10"></div>
-    <div class="wpanel">
-      <div class="wband"><svg class="ic"><use href="#i-mountain"/></svg><div class="tt"><div class="pt">Bienvenue</div><div class="ps">3 sur 3 · Hors ligne</div></div><span class="skip">Passer</span></div>
-      <div class="wbody">
-        <div class="lead">Enregistrez la carte autour de vous pour l'avoir <b>sans réseau</b>.</div>
-        <div class="sizes"><span>5 km<small>≈ 10 Mo</small></span><span class="sel">10 km<small>≈ 34 Mo</small></span><span>20 km<small>≈ 120 Mo</small></span></div>
-        <div class="facts"><b>Rando été</b>, zooms 6 à 16 (le détail du 1:25 000), pentes comprises · 1 700 tuiles<br>Place libre sur le téléphone : 23,4 Go · mieux en Wi-Fi</div>
+  <div class="cap">6 a · 3 sur 3 · la zone autour de vous<small>Exemple : « OpenStreetMap » choisi à l'étape 1 (seul fond capturé à ce zoom) ; 20 km grisé, 3172 tuiles, plus que sa limite. Avec « Rando été » : 34,0 Mo, 1698 tuiles, et 20 km permis.</small></div>
+  <div class="screen dark">
+    <div class="full bright" style="background-image:url(../p41-captures/carte-mode-nuit-60.jpg)"></div>
+    <svg class="ov" viewBox="0 0 411 914">
+      <path fill="#000" fill-opacity=".45" fill-rule="evenodd" d="M0 0H411V914H0Z M18.75 270.35H393.05V644.65H18.75Z"/>
+      <rect x="18.75" y="270.35" width="374.3" height="374.3" fill="none" stroke="#7FD6D1" stroke-width="2"/>
+    </svg>
+    <img class="pc" src="img/z11-dessus.png" style="left:0;top:0;width:411.43px">
+    <div class="pill" style="left:205.9px;top:280.35px">10 km de côté</div>
+    <div class="sheet">
+      <div class="band"><div class="tt"><div class="t">Bienvenue</div><div class="s">3 sur 3 · Hors ligne</div></div><span class="tbtn">Passer</span></div>
+      <div class="weight">
+        <div class="row"><div class="big">17,0 Mo</div><div class="free"><svg><use href="#i-phone"/></svg>5,7 Go libres</div></div>
+        <div class="sub">849 tuiles à télécharger · OpenStreetMap, zooms 6 à 16</div>
       </div>
-      <div class="wfoot"><div class="dots"><i></i><i></i><i class="on"></i></div><span class="btn text">Plus tard</span><span class="btn fill">Enregistrer</span></div>
+      <div class="segrow"><div class="seg"><span>5 km</span><span class="sel">10 km</span><span class="off">20 km</span></div></div>
+      <div class="note">20 km : plus que la limite d'OpenStreetMap, 1500 tuiles.</div>
+      <div class="foot"><div class="dots"><i></i><i></i><i class="on"></i></div><span class="tbtn">Plus tard</span><span class="btn">Enregistrer</span></div>
     </div>
   </div>
 </section>
 
 <!-- ================================================== 6 b: full pages ================================================== -->
 
+<template id="systeme">
+  <img class="pc" src="img/barre-etat.png" style="left:0;top:0;width:411.43px">
+  <img class="pc" src="img/barre-gestes.png" style="left:149.333px;top:898.3px;width:112.76px">
+</template>
+
 <section id="q6-b-1">
-  <div class="cap">6 b · pages entières — 1 sur 3<small>Comme beaucoup d'applications : une page par sujet, glisser pour passer à la suivante. La carte n'apparaît qu'à la fin.</small></div>
-  <div class="screen"><div data-use="status"></div>
-    <div class="page">
-      <div class="ptop"><span class="skip">Passer</span></div>
+  <div class="cap">6 b · pages entières — 1 sur 3<small>Comme beaucoup d'applications : une page par sujet, un glissement pour passer à la suivante. La carte n'apparaît qu'à la fin.</small></div>
+  <div class="screen dark"><div class="page"><div class="pbody">
+      <div class="ptop"><span class="tbtn">Passer</span></div>
       <div class="hero"><svg class="ic"><use href="#i-layers"/></svg></div>
       <div class="ptitle">Votre carte</div>
-      <div class="ptext">Conseillées pour <b style="color:var(--on);font-weight:500">la France</b> · <span class="lnk">Changer</span></div>
-      <div class="opt"><span class="radio on"></span><div class="txt"><div class="t">Rando été <span class="badge">Conseillée</span></div><div class="s">IGN au 1:25 000 de près, OpenTopoMap de loin, pentes</div></div></div>
-      <div class="opt"><span class="radio"></span><div class="txt"><div class="t">Rando Hiver</div><div class="s">IGN, neige, pistes de ski et itinéraires d'hiver</div></div></div>
-      <div class="opt"><span class="radio"></span><div class="txt"><div class="t">IGN Cartes</div><div class="s">La carte IGN à toutes les échelles</div></div></div>
-      <div class="opt"><span class="radio"></span><div class="txt"><div class="t">OpenStreetMap</div><div class="s">Le monde entier</div></div></div>
-      <div class="pfoot"><div class="dots"><i class="on"></i><i></i><i></i></div><span class="btn fill">Suivant</span></div>
-    </div>
-    <div class="gesture"><span></span></div>
-  </div>
+      <div class="ptext">Cartes conseillées pour <b>la France</b> · <span class="lnk">Changer</span></div>
+      <div class="list">
+        <div class="ro"><span class="radio on"></span><div class="txt"><div class="t16">Rando été <span class="badge">Conseillée</span></div><div class="s14">IGN de près, OpenTopoMap de loin, pentes</div></div></div>
+        <div class="ro"><span class="radio"></span><div class="txt"><div class="t16">Rando Hiver</div><div class="s14">IGN, neige, pistes de ski, itinéraires d'hiver</div></div></div>
+        <div class="ro"><span class="radio"></span><div class="txt"><div class="t16">IGN Cartes</div><div class="s14">La carte IGN à toutes les échelles</div></div></div>
+        <div class="ro"><span class="radio"></span><div class="txt"><div class="t16">OpenStreetMap</div><div class="s14">Le monde entier, sans relief</div></div></div>
+      </div>
+      <div class="pfoot"><div class="dots"><i class="on"></i><i></i><i></i></div><span class="btn">Suivant</span></div>
+    </div></div><div data-use="systeme"></div></div>
 </section>
 
 <section id="q6-b-2">
-  <div class="cap">6 b · 2 sur 3<small>Même contenu que 6 a, en page entière.</small></div>
-  <div class="screen"><div data-use="status"></div>
-    <div class="page">
-      <div class="ptop"><span class="skip">Passer</span></div>
+  <div class="cap">6 b · 2 sur 3<small>Le contenu de 6 a, en page entière.</small></div>
+  <div class="screen dark"><div class="page"><div class="pbody">
+      <div class="ptop"><span class="tbtn">Passer</span></div>
       <div class="hero"><svg class="ic"><use href="#i-shield"/></svg></div>
       <div class="ptitle">Autorisations</div>
       <div class="ptext">ToolMap ne demande que ce qui sert. Vous pourrez changer d'avis dans les réglages du téléphone.</div>
-      <div class="perm"><svg class="ic"><use href="#i-target"/></svg><div class="txt"><div class="t">Position</div><div class="s">Vous placer sur la carte, enregistrer vos traces, partager votre position.</div></div><span class="granted"><svg class="ic"><use href="#i-check"/></svg>Accordée</span></div>
-      <div class="perm"><svg class="ic"><use href="#i-bell"/></svg><div class="txt"><div class="t">Notifications</div><div class="s">Suivre un enregistrement ou un téléchargement, recevoir les alertes du groupe.</div></div><span class="btn tonal">Autoriser</span></div>
-      <div class="perm"><svg class="ic"><use href="#i-battery"/></svg><div class="txt"><div class="t">Batterie sans restriction</div><div class="s">Facultatif : pour que le partage de position continue écran éteint.</div></div><span class="btn tonal">Autoriser</span></div>
-      <div class="pfoot"><div class="dots"><i></i><i class="on"></i><i></i></div><span class="btn fill">Suivant</span></div>
-    </div>
-    <div class="gesture"><span></span></div>
-  </div>
+      <div class="list">
+        <div class="pe"><svg class="ic"><use href="#i-target"/></svg><div class="txt"><div class="t16">Position</div><div class="s14">Vous voir sur la carte, enregistrer vos traces.</div></div><span class="btn tonal">Autoriser</span></div>
+        <div class="pe"><svg class="ic"><use href="#i-bell"/></svg><div class="txt"><div class="t16">Notifications</div><div class="s14">Enregistrements, téléchargements, alertes du groupe.</div></div><span class="btn tonal">Autoriser</span></div>
+        <div class="pe"><svg class="ic"><use href="#i-battery"/></svg><div class="txt"><div class="t16">Batterie sans restriction</div><div class="s14">Facultatif : le partage de position continue écran éteint.</div></div><span class="btn tonal">Autoriser</span></div>
+      </div>
+      <div class="pfoot"><div class="dots"><i></i><i class="on"></i><i></i></div><span class="btn">Suivant</span></div>
+    </div></div><div data-use="systeme"></div></div>
 </section>
 
 <section id="q6-b-3">
-  <div class="cap">6 b · 3 sur 3<small>La zone ne se voit pas : on choisit une taille sans voir ce qu'elle couvre.</small></div>
-  <div class="screen"><div data-use="status"></div>
-    <div class="page">
-      <div class="ptop"><span class="skip">Passer</span></div>
+  <div class="cap">6 b · 3 sur 3<small>La zone ne se voit pas : on choisit une taille sans voir ce qu'elle couvre. Exemple avec « Rando été », la carte conseillée.</small></div>
+  <div class="screen dark"><div class="page"><div class="pbody">
+      <div class="ptop"><span class="tbtn">Passer</span></div>
       <div class="hero"><svg class="ic"><use href="#i-download"/></svg></div>
       <div class="ptitle">Hors ligne</div>
-      <div class="ptext">Enregistrez la carte autour de vous pour l'avoir sans réseau.</div>
-      <div class="opt"><span class="radio"></span><div class="txt"><div class="t">5 km autour de moi</div><div class="s">≈ 10 Mo</div></div></div>
-      <div class="opt"><span class="radio on"></span><div class="txt"><div class="t">10 km autour de moi</div><div class="s">≈ 34 Mo</div></div></div>
-      <div class="opt"><span class="radio"></span><div class="txt"><div class="t">20 km autour de moi</div><div class="s">≈ 120 Mo</div></div></div>
-      <div class="facts" style="padding-top:10px">Rando été, zooms 6 à 16, pentes comprises · place libre : 23,4 Go · mieux en Wi-Fi</div>
-      <div class="pfoot"><div class="dots"><i></i><i></i><i class="on"></i></div><span class="btn text">Plus tard</span><span class="btn fill">Enregistrer</span></div>
-    </div>
-    <div class="gesture"><span></span></div>
-  </div>
+      <div class="ptext">Gardez la carte autour de vous, pour l'avoir sans réseau.</div>
+      <div class="list">
+        <div class="ro"><span class="radio"></span><div class="txt"><div class="t16">5 km de côté</div><div class="s14">10,0 Mo · 498 tuiles</div></div></div>
+        <div class="ro"><span class="radio on"></span><div class="txt"><div class="t16">10 km de côté</div><div class="s14">34,0 Mo · 1698 tuiles</div></div></div>
+        <div class="ro"><span class="radio"></span><div class="txt"><div class="t16">20 km de côté</div><div class="s14">126,9 Mo · 6344 tuiles</div></div></div>
+      </div>
+      <div class="note" style="padding-top:12px">Rando été, zooms 6 à 16, pentes comprises · 5,7 Go libres</div>
+      <div class="pfoot"><div class="dots"><i></i><i></i><i class="on"></i></div><span class="tbtn">Plus tard</span><span class="btn">Enregistrer</span></div>
+    </div></div><div data-use="systeme"></div></div>
 </section>
 
 <!-- ================================================== 6 c: one page ================================================== -->
 
 <section id="q6-c">
   <div class="cap">6 c · une seule page<small>Tout d'un coup d'œil, un seul bouton ; plus dense, et la zone ne se voit pas non plus.</small></div>
-  <div class="screen"><div data-use="status"></div>
-    <div class="page">
-      <div class="ptop" style="justify-content:space-between;align-items:center;padding-left:22px"><span style="font-size:25px;color:var(--on)">Bienvenue</span><span class="skip">Passer</span></div>
-      <div class="card" style="margin-top:8px"><h3>VOTRE CARTE</h3>
-        <div class="opt"><svg class="ic" style="fill:var(--onv)"><use href="#i-layers"/></svg><div class="txt"><div class="t">Rando été <span class="badge">Conseillée</span></div><div class="s">Pour la France · <span class="lnk">Changer</span></div></div></div></div>
-      <div class="card"><h3>AUTORISATIONS</h3>
-        <div class="perm"><svg class="ic"><use href="#i-target"/></svg><div class="txt"><div class="t">Position</div><div class="s">Vous placer, enregistrer vos traces.</div></div><span class="granted"><svg class="ic"><use href="#i-check"/></svg>Accordée</span></div>
-        <div class="perm"><svg class="ic"><use href="#i-bell"/></svg><div class="txt"><div class="t">Notifications</div><div class="s">Enregistrements, téléchargements, alertes.</div></div><span class="btn tonal">Autoriser</span></div>
-        <div class="perm"><svg class="ic"><use href="#i-battery"/></svg><div class="txt"><div class="t">Batterie</div><div class="s">Facultatif, pour le partage.</div></div><span class="btn tonal">Autoriser</span></div></div>
-      <div class="card"><h3>HORS LIGNE</h3>
-        <div class="opt"><span class="radio on" style="border-radius:5px"></span><div class="txt"><div class="t">Enregistrer 10 km autour de moi</div><div class="s">≈ 34 Mo · mieux en Wi-Fi</div></div></div></div>
-      <div class="pfoot" style="padding-top:6px"><span class="btn fill wide">Commencer</span></div>
-    </div>
-    <div class="gesture"><span></span></div>
-  </div>
+  <div class="screen dark"><div class="page"><div class="pbody">
+      <div class="ptop"><span class="h">Bienvenue</span><span class="tbtn">Passer</span></div>
+      <div class="card" style="margin-top:12px"><h3>Votre carte</h3>
+        <div class="pe"><svg class="ic"><use href="#i-layers"/></svg><div class="txt"><div class="t16">Rando été <span class="badge">Conseillée</span></div><div class="s14">Pour la France · <span class="lnk">Changer</span></div></div></div></div>
+      <div class="card"><h3>Autorisations</h3>
+        <div class="pe"><svg class="ic"><use href="#i-target"/></svg><div class="txt"><div class="t16">Position</div><div class="s14">Vous voir, enregistrer vos traces.</div></div><span class="btn tonal">Autoriser</span></div>
+        <div class="pe"><svg class="ic"><use href="#i-bell"/></svg><div class="txt"><div class="t16">Notifications</div><div class="s14">Enregistrements, alertes.</div></div><span class="btn tonal">Autoriser</span></div>
+        <div class="pe"><svg class="ic"><use href="#i-battery"/></svg><div class="txt"><div class="t16">Batterie</div><div class="s14">Facultatif, pour le partage.</div></div><span class="btn tonal">Autoriser</span></div></div>
+      <div class="card"><h3>Hors ligne</h3>
+        <div class="pe"><span class="check"><svg><use href="#i-check"/></svg></span><div class="txt" style="margin-left:21.67px"><div class="t16">Enregistrer autour de moi</div><div class="s14">10 km de côté · 34,0 Mo · 1698 tuiles</div></div></div></div>
+      <div class="pfoot"><span class="btn wide">Commencer</span></div>
+    </div></div><div data-use="systeme"></div></div>
 </section>
 
 <!-- ================================================== 11: see the welcome again ================================================== -->
 
 <section id="q11-a">
-  <div class="cap">11 a (conseillé) · « Revoir l'accueil » dans « Plus »<small>Une ligne de plus, rangée dans « Plus » replié (cadre orange : ce qui change). Rien d'autre ne reste de l'accueil.</small></div>
-  <div class="screen"><div class="map"></div>
-    <div class="panel">
-      <div class="pband"><svg class="ic"><use href="#i-mountain"/></svg><div><div class="pt">ToolMap</div><div class="ps">Version 0.4.293</div></div><span class="help"><svg class="ic"><use href="#i-help"/></svg></span></div>
-      <div class="pbody">
-        <div class="row"><svg class="ic"><use href="#i-more"/></svg><div class="txt"><div class="t">Plus</div></div><svg class="ic trail"><use href="#i-up"/></svg></div>
-        <div class="row in"><svg class="ic"><use href="#i-news"/></svg><div class="txt"><div class="t">Nouveautés</div><div class="s">Les 5 dernières mises à jour</div></div></div>
-        <div class="row in new"><svg class="ic"><use href="#i-replay"/></svg><div class="txt"><div class="t">Revoir l'accueil</div><div class="s">Carte conseillée, autorisations, hors ligne</div></div></div>
-        <div class="row in"><svg class="ic"><use href="#i-bug"/></svg><div class="txt"><div class="t">Signaler une erreur</div><div class="s">Vous choisissez à qui l'envoyer</div></div></div>
-        <div class="row in"><svg class="ic"><use href="#i-cloud"/></svg><div class="txt"><div class="t">Mises à jour</div></div></div>
-        <div class="row short"><svg class="ic"><use href="#i-share"/></svg><div class="txt"><div class="t">Partager l'app</div></div><svg class="ic trail"><use href="#i-right"/></svg></div>
-      </div>
-      <div class="tiles">
-        <div class="tile"><svg class="ic"><use href="#i-full"/></svg>Masquer</div>
-        <div class="tile"><svg class="ic"><use href="#i-lock"/></svg>Verrouiller</div>
-        <div class="tile"><svg class="ic"><use href="#i-print"/></svg>Imprimer</div>
-        <div class="tile"><svg class="ic"><use href="#i-ruler"/></svg>Mesurer</div>
-      </div>
-    </div>
-    <nav class="bar">
-      <div class="it"><span class="pill"><svg class="ic"><use href="#i-mountain"/></svg></span>Menu</div>
-      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
-      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
-      <div class="it"><svg class="ic"><use href="#i-target"/></svg>Position</div>
-    </nav>
+  <div class="cap">11 a (conseillé) · « Revoir l'accueil » dans « Plus »<small>Capture du menu, « Plus » déplié : une ligne sous « Nouveautés » (cadre orange). « Diagnostic des tuiles », propre à l'APK de debug, n'y est pas, comme dans l'APK de release : le menu garde sa hauteur.</small></div>
+  <div class="screen">
+    <div class="full" style="background-image:url(../p41-captures/menu-plus.jpg)"></div>
+    <!-- « Signaler une erreur » and « Mises à jour » (316.5-428.5) moved down over « Diagnostic des tuiles » (428.5-484.5). -->
+    <div class="cb" style="left:12.19px;top:372.5px;width:387.05px;height:112px;background-image:url(../p41-captures/menu-plus.jpg);background-position:-12.19px -316.5px"></div>
+    <div class="fill" style="left:12.19px;top:316.5px;width:387.05px;height:56px;background:#fff"></div>
+    <svg class="fill" style="left:49.9px;top:332.5px;width:24px;height:24px;fill:#122027"><use href="#i-replay"/></svg>
+    <span class="tx b16" style="left:101px;--b:342.2px;color:#122027">Revoir l'accueil</span>
+    <span class="tx b12" style="left:101px;--b:360.2px;color:#506169">Carte conseillée, autorisations, hors ligne</span>
+    <div class="new" style="left:16px;top:318.5px;width:379px;height:52px"></div>
   </div>
 </section>
 
 <script>
-  // Fill the placeholders from the templates, then keep only the section named by the hash (one image per section).
+  // Fill the placeholders from the templates; French spacing (no-break space before : ; ? ! » % and after «); then keep
+  // only the section named by the hash (one image per section).
   document.querySelectorAll("[data-use]").forEach((slot) => {
     slot.replaceWith(document.getElementById(slot.dataset.use).content.cloneNode(true));
   });
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    n.nodeValue = n.nodeValue.replace(/ ([:;?!»%])/g, " $1").replace(/« /g, "« ");
+  }
   const only = location.hash.slice(1);
   if (only) document.querySelectorAll("section").forEach((s) => { if (s.id !== only) s.remove(); else s.style.margin = "0"; });
 </script>
