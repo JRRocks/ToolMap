@@ -361,7 +361,7 @@ hectomètre au mètre (§ 7.1) ajoute 100 échantillons par rayon ; mesuré dans
 (machine partagée, mesures à ± 20 % près).
 
 **Champ de vision contre ligne de vue** (`test_view.py`, 1 500 points tirés au hasard à moins de 5 km, depuis le
-sommet des aperçus, le centre de Chamonix et une pente) : avec les réglages des aperçus, même verdict sur 98,7 à
+haut du relief au Brévent, le centre de Chamonix et une pente) : avec les réglages des aperçus, même verdict sur 98,7 à
 99,3 % des points ; les autres sont à la limite pour les deux calculs (moins de 6 m), parce qu'au-delà de 2,5 km le champ
 de vision lit le zoom 12 et qu'un pixel prend le rayon le plus proche. Avec le zoom 13 partout, deux échantillons par
 pixel et 5 760 rayons : 99,8 % et moins de 1 m. Avant la correction (le champ de vision lisait le sol dès 6,6 m puis
@@ -386,10 +386,11 @@ moins de 700 m du centre et sous 1 100 m ; ligne de vue sur 1 500 points tirés 
 | **Altitude connue, 2 525 m (recommandée)** | **52,9 %** | **97 %** | **vu, 10 m de marge** | 1 489 sur 1 500 | 97 ms |
 
 Chaque règle s'applique de la même façon au champ de vision et à la ligne de vue : les points en désaccord sont à
-moins de 3,4 m de la limite pour les deux. Depuis le waypoint du Brévent (le point du sommet officiel, où le relief
-dit 2 466 m), avec 2 525 m : 51,1 % du disque visible, Chamonix vu (96 % de la ville, centre à 9 m de marge), même
-verdict que la ligne de vue sur 1 494 points sur 1 500 (les autres à moins de 1,5 m de la limite) ; avec le relief
-seul : 13 % de la partie montrée dans l'aperçu 11, au lieu de 63 %.
+moins de 3,4 m de la limite pour les deux. Les temps Python, d'une exécution, varient de ± 30 % de l'une à l'autre ;
+le coût qui compte est celui de Rust (ci-dessous). Depuis le waypoint du Brévent (le point du sommet officiel, où le
+relief dit 2 466 m), avec 2 525 m : 51,1 % du disque visible, Chamonix vu (96 % de la ville, centre à 9 m de marge),
+même verdict que la ligne de vue sur 1 494 points sur 1 500 (les autres à moins de 1,5 m de la limite) ; avec le
+relief seul : 13 % de la partie montrée dans l'aperçu 11, au lieu de 63 %.
 
 En Rust (`bench/`, rayon de 5 km, médiane de 9 passes où les règles alternent, plusieurs lancers ; machine partagée,
 ± 20 %) : sol tous les mètres 25 à 28 ms, **altitude connue 24 à 31 ms** (un `max` de plus : aucun coût), nœuds 26 à

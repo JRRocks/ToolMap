@@ -6,8 +6,8 @@
    from the polar result to the map.
 2. Elevation tiles: the highest elevation within 300 m of known summits is close to their official altitude (a tile
    read with its rows upside down, or shifted, would put the summits elsewhere).
-3. Same verdict: for random points P around the summit A (and two more, in the town and on a slope), the
-   viewshed at P and the line of sight from A to P say the same thing (visible or not). Their samples differ (nearest
+3. Same verdict: for random points P around the summit A, the top of the relief at the Brévent (and two more, in the
+   town and on a slope), the viewshed at P and the line of sight from A to P say the same thing (visible or not). Their samples differ (nearest
    ray, coarser zoom beyond 2.5 km, one sample per pixel instead of every 5 m), so a point that one sees and the other
    does not is accepted only when its margin is under TOLERANCE_M, which also stays under the precision of the
    elevations (SRTM, a few metres).
@@ -106,14 +106,15 @@ check(abs(town - 1035.0) <= 25.0, f"Chamonix town centre: {town:.0f} m, official
 
 # --- 3. Same verdict from the viewshed and the line of sight, random points.
 def summit_observer():
-    """The previews' observer: the highest z13 pixel near (6.835, 45.934), as make_previews.py picks it."""
+    """The top of the relief at the Brévent: the highest z13 pixel near (6.835, 45.934). The observer of the first
+    previews; they now start from the Brévent waypoint (part 4)."""
     bx, by = D.lonlat_to_px(6.835, 45.934, 13)
     g = dem.levels[13].grid(int(bx) - 110, int(by) - 110, 220, 220)
     j, i = np.unravel_index(np.nanargmax(g), g.shape)
     return int(bx) - 110 + i + 0.5, int(by) - 110 + j + 0.5
 
 
-OBSERVERS = (("summit A of the previews", summit_observer()),
+OBSERVERS = (("top of the relief at the Brévent (A)", summit_observer()),
              ("town centre", D.lonlat_to_px(6.8694, 45.9237, 13)),
              ("slope south-west of the town", D.lonlat_to_px(6.852, 45.915, 13)))
 SETTINGS = (("previews' settings", {}, TOLERANCE_M),
