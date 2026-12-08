@@ -57,7 +57,7 @@ On **reprend ses formules** (mêmes constantes NOAA, même découpage : siècle 
 3. **Événements du jour par itération** : l'instant où le centre du soleil est à la hauteur `h0` se calcule avec la
    déclinaison à l'instant estimé, quatre passes. Mesuré : ± 3 à 4 s du SPA aux latitudes moyennes (Chamonix, Paris,
    Quito, Ushuaia), midi solaire ± 3 s ; près des jours polaires (Tromsø, Longyearbyen) l'écart peut atteindre
-   quelques minutes, le soleil rasant l'horizon.
+   16 min (990 s), le soleil rasant alors l'horizon.
 4. **Hauteurs de référence** : lever et coucher `h0 = −0,833°` (bord supérieur, réfraction standard), crépuscule civil
    −6°, nautique −12°, astronomique −18°, heure bleue entre −6° et −4°, heure dorée entre −4° et +6° (définition des
    applications de photographie).
