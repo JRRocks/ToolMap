@@ -1,0 +1,269 @@
+# Rapport : baromètre qui annonce la dégradation (P41.3)
+
+> Session cloud `p41-barometre` (proposition N7, priorité 3 de l'utilisateur), 2026-12-08. Branche
+> `claude/laughing-babbage-4z941r`, partie de `conception/groupes-hierarchiques` au commit `c28eaa1` (version 0.4.293 ;
+> `main` : 0.4.292). Depuis, `conception/groupes-hierarchiques` a reçu `d37caa6` (essai sur émulateur du travail des
+> sessions cloud : `CLAUDE.md`, journal, plan, `tools/emulator/branch-check.sh`) : pas fusionné ici, aucun fichier en
+> commun. `.conception-privee` est gardé. Aucun fichier interdit n'a été touché (journal, plan, décisions,
+> `CLAUDE.md`, `version.properties`, Gradle, code de l'application).
+>
+> Livré : spec `docs/specs/barometer-weather.md` ; dans ce dossier, `index.html` et ses images `img/` (aperçus),
+> `questions.md` (Q1 à Q8) et ce rapport ; simulation `tools/baro-sim/` ; rendu des images
+> `tools/previews/render-p41-barometre.mjs`.
+
+## 1. En bref
+
+- **Ce qui existe** : le baromètre du téléphone sert déjà à l'altitude (filtre de Kalman sur la pression ramenée au
+  niveau de la mer, calé par le relief et le GPS, ADR-025). Il manque l'historique, la tendance, l'alerte, et une
+  mesure quand rien n'écoute les positions : le soir au bivouac, le capteur est éteint.
+- **Proposé** : garder 72 h de pression au niveau de la mer (un fichier de 14 Ko) ; une ligne « Pression » dans le
+  panneau Positionnement ; un écran « Baromètre » avec la courbe des 24 h ; une notification quand la pression baisse
+  de 3 hPa en 3 h (réglable de 2 à 6) ; trois lignes dans Réglages ▸ Alertes. Rien sur un téléphone sans baromètre ;
+  rien ne dépend du réseau.
+- **Le rythme, la demande de l'utilisateur** : GPS allumé, la mesure suit le GPS en continu et ne coûte rien de plus
+  (le téléphone est déjà réveillé) : c'est le calage demandé. GPS éteint, une mesure de 2 s toutes les 10 min, estimée
+  à 0,1 à 0,8 % de batterie par jour et moins de 0,5 % pour une nuit : c'est le cas « sauf si peu énergivore ».
+  Recommandé (Q1 A), à mesurer sur un vrai téléphone (§ 3.4) avant d'écrire « moins de 1 % » dans l'application.
+- **La justesse en marchant** : 10 m d'erreur d'altitude font 1,2 hPa d'erreur sur la pression au niveau de la mer.
+  Le filtre de l'altitude tel qu'il est donnerait jusqu'à 157 fausses alertes pour 100 randonnées simulées (références
+  médiocres). Un second filtre, plus lent, réservé à la météo, et une référence « repos » ramènent ce chiffre à 0 à 3,
+  pour un front vu 100 fois sur 100, 35 min après un baromètre parfait ; au bivouac, 5 min.
+- **Attendu** : les réponses aux questions Q1 à Q8 (`questions.md`).
+
+## 2. Ce que j'ai fait
+
+1. **Lu** : `CLAUDE.md` ; `docs/plan-propositions-2026-12.md` § 2 et § 3.2 ; `docs/PLAN.md` (P9.5, altimètre, 🔄 :
+   jamais vu sur un téléphone) ; `docs/DECISIONS.md` (ADR-025 baromètre, ADR-026 sauvegarde, ADR-053 interrupteur
+   Baromètre, ADR-116 aucune erreur silencieuse, ADR-119 moteur natif) ; le code :
+   `core/…/altitude/{BarometricAltimeter,Atmosphere,AltitudeSelector}.kt`, `data/…/altitude/AltitudeService.kt`,
+   `app/…/altitude/AndroidPressureSource.kt`, `app/…/record/RecordingService.kt`, `app/…/alert/AndroidAlertNotifier.kt`,
+   `core/…/settings/AppSettings.kt` (`AlertSettings`), le manifeste (`RECEIVE_BOOT_COMPLETED`, `ShareBootReceiver`),
+   les écrans du panneau Positionnement et de Réglages ▸ Alertes.
+2. **Simulé** (`tools/baro-sim/sim.py`, Python et numpy) : le filtre de l'altitude porté tel quel (mêmes équations,
+   mêmes réglages), le filtre météo proposé, une météo inventée (marée, dérive lente, fronts), des erreurs de relief et
+   de GPS qui durent, une randonnée enregistrée, un bivouac avec la veille, une marche GPS éteint, quatre règles
+   d'alerte (R1 à R4). 100 tirages par cas ; résultats dans `tools/baro-sim/results.md`
+   (`python3 -I tools/baro-sim/sim.py --seeds 100`). `tools/baro-sim/preview_series.py` donne la journée dessinée
+   dans les aperçus.
+3. **Écrit la spec** `docs/specs/barometer-weather.md` : grandeur suivie, filtre météo, états (repos, marche,
+   aveugle), historique et son format, tendance, alerte, rythme et énergie, écran éteint, hors ligne, sans baromètre,
+   interface, architecture, vérification.
+4. **Capturé l'état actuel** (images 01 à 03) par un test Robolectric écrit pour l'occasion sous `app/src/test`
+   (`captureToImage`, 360 × 760 dp), lancé puis supprimé : rien de l'application n'a changé. Pas d'émulateur dans le
+   conteneur cloud (pas de KVM).
+5. **Dessiné les aperçus** : `index.html`, douze bandes à la largeur d'un téléphone, et leurs PNG (400 px CSS, échelle
+   2, Playwright, `tools/previews/render-p41-barometre.mjs`). Actuel : 01 panneau Positionnement, 02 boîte GPS,
+   03 Réglages ▸ Alertes. Proposé : 04 ligne « Pression » du panneau, 05 écran « Baromètre » (A), 06 et 07 ses
+   variantes B et C, 08 la notification, 09 les réglages, 10 la boîte sur la carte (variante), 11 le téléphone sans
+   baromètre, 12 le rythme des mesures et son coût. 04, 07, 09, 10 et 11 sont des captures retouchées ; 05, 06 et 08
+   des reconstitutions d'après le code Compose et les couleurs relevées sur les captures.
+6. **Posé huit questions** (`questions.md`) et écrit ce rapport.
+7. **Commits** : `7df045b` (spec et simulation), `ee3dffa` (aperçus), `7cae765` (questions), puis celui de ce rapport.
+
+## 3. Énergie : ce que coûte le baromètre
+
+### 3.1 Les chiffres de départ
+
+| Poste | Valeur | D'où |
+|---|---|---|
+| Capteur de pression (Bosch BMP390), une mesure par seconde | 3,2 µA, soit 0,08 mAh par jour | fiche du fabricant (extrait du moteur de recherche, site non joignable, § 5) |
+| GPS qui capte | +50 mA (valeur d'exemple) ; 232 et 318 mJ par position sur deux téléphones mesurés | AOSP (exemple, pas une mesure) ; Karki et Won (2019) |
+| Téléphone en veille profonde (suspend), tout compris | 3 mA (valeur d'exemple) | AOSP |
+| Processeur réveillé sans calcul | +50 mA (valeur d'exemple) | AOSP |
+| Alarme « permise en sommeil » (Doze) | au plus une toutes les 9 min par application ; 7 par heure | developer.android.com (deux pages) |
+| Alarmes selon le seau d'usage | sans limite (« active »), 10 par heure (« working set »), 2 (« frequent »), 1 (« rare »), 1 par jour (« restricted ») | developer.android.com |
+| Capteur ordinaire (« non-wake-up ») | ne livre ses mesures que téléphone réveillé ; file du capteur pleine pendant le sommeil : les plus anciennes perdues | developer.android.com (`Sensor`, `SensorManager`) |
+
+### 3.2 Le calcul
+
+- **Une mesure de la veille** : environ 3 s réveillé (2 s de capteurs, le réveil et le retour au sommeil) à +50 mA, soit
+  150 mA·s = **0,04 mAh**. Si Android a tué le processus de ToolMap entre deux mesures (cas courant la nuit), il
+  redémarre : hypothèse d'environ 1,5 s à 500 mA de plus, soit **0,25 mAh** au pire.
+- **Toutes les 10 min, 144 mesures par jour** : **6 à 36 mAh, 0,13 à 0,8 %** d'une batterie de 4 500 mAh.
+- **La nuit de l'histoire** (17 h à 6 h 30, 13,5 h) : environ 80 mesures, **3 à 20 mAh, moins de 0,5 %**.
+- **Pour comparer** : GPS allumé 24 h, 50 mA × 24 h = 1 200 mAh (27 %) ; processeur tenu réveillé la nuit par un
+  service, 50 mA × 13,5 h ≈ 680 mAh (15 %) ; enregistrer toute la nuit (GPS et processeur), ≈ 100 mA × 13,5 h
+  ≈ 1 350 mAh (30 %).
+- **Le capteur seul**, une mesure par seconde jour et nuit : 0,08 mAh par jour, négligeable. Ce qui coûte, c'est de
+  réveiller le téléphone, pas le capteur.
+
+### 3.3 Ce qu'on en tire
+
+- **GPS allumé** (carte qui suit la position, enregistrement, partage, « Aller vers », alertes) : le baromètre mesure en
+  continu comme aujourd'hui, sans coût ajouté. Le rythme est celui du GPS, comme demandé.
+- **GPS éteint** : la veille toutes les 10 min reste sous 1 % par jour d'après ces estimations : « peu énergivore ».
+  Sans elle, aucune mesure la nuit au bivouac sans enregistrement, ce qui est l'exemple même de la proposition. D'où la
+  recommandation Q1 A, avec un réglage pour l'éteindre et un arrêt automatique quand ToolMap n'a pas servi depuis 48 h.
+- **En sommeil profond**, la cadence peut s'allonger : 9 min au moins entre deux alarmes d'après la page Doze, « par
+  exemple 15 minutes » d'après la page de `AlarmManagerCompat`. À 15 min, l'alerte arrive 10 min après un baromètre
+  parfait au lieu de 5 (simulation) : sans conséquence.
+- **Les mesures groupées par le capteur** (`maxReportLatencyUs`) sont écartées pour l'instant : un baromètre ordinaire
+  ne réveille pas le téléphone et perd ses plus anciennes mesures quand sa file est pleine ; la version « wake-up » est
+  rare et la taille de la file dépend du téléphone. Si un vrai téléphone montre un baromètre « wake-up » avec une grande
+  file (`isWakeUpSensor()`, `getFifoMaxEventCount()`), la question pourra être rouverte.
+
+### 3.4 Ce qui ne se vérifie que sur un vrai téléphone
+
+- **Le coût réel de la veille** : deux nuits comparables (ou deux fois 8 h écran éteint, débranché), veille allumée
+  puis éteinte ; `adb shell dumpsys batterystats --reset` avant, `adb shell dumpsys batterystats fr.toolmap` après
+  (réveils par alarme, consommation estimée) et le pourcentage de batterie. Au-delà de 1 % par jour : cadence de 15 min
+  ou autre texte pour le réglage « Mesurer aussi GPS éteint ».
+- **La cadence réelle en sommeil** et selon le seau d'usage (`adb shell dumpsys alarm`, points écrits dans
+  l'historique), et ce que font les surcouches des fabricants (mise en veille des applications peu utilisées).
+- **Le capteur du téléphone** : modèle (Bosch, ST…), `Sensor.getPower()`, `isWakeUpSensor()`,
+  `getFifoMaxEventCount()`, résolution, bruit sur 2 s au repos, décalage quand le téléphone refroidit la nuit dehors.
+- **Le seuil de l'accéléromètre** qui dit « porté » (0,3 m/s² supposé) : poche, sac, tente, table, voiture.
+- **La justesse de la tendance** sur une vraie sortie, comparée à une station météo proche ; c'est aussi le premier
+  essai réel de l'altimètre (P9.5).
+- **La notification la nuit** : son, vibration, « Ne pas déranger », écran verrouillé.
+
+## 4. Mesures : la simulation
+
+Filtre météo, seuil de 3 hPa, règle proposée (R2), 100 tirages par ligne ; tableaux complets dans
+`tools/baro-sim/results.md`.
+
+| Cas | Erreur de tendance (moyenne quadratique) | Fausses alertes | Baisses vues | Délai après un baromètre parfait (médiane) |
+|---|---|---|---|---|
+| Bivouac, veille toutes les 10 min, temps stable | 0,13 hPa | 0 | — | — |
+| Bivouac, front de 1,5 hPa/h pendant 4 h, veille 10 / 15 / 30 min | 0,14 / 0,19 / 0,31 hPa | 0 | 99 sur 99 | +5 / +10 / +20 min |
+| Randonnée enregistrée, temps stable, bonnes / médiocres références | 0,50 / 0,77 hPa | 0 / 3 | — | — |
+| Randonnée, front pendant la marche, bonnes / médiocres références | 1,06 / 1,23 hPa | 0 / 1 | 100 sur 100 | +35 min |
+| Même randonnée, filtre de l'altitude tel quel, temps stable, bonnes / médiocres références | 0,76 / 1,58 hPa | 6 / 157 | — | — |
+| Règle prudente (R3), front pendant la marche, bonnes / médiocres références | — | 0 / 0 | 98 / 97 sur 100 | +75 / +70 min |
+| Règle « à l'arrêt seulement » (R4), front pendant la marche | — | 0 | 0 sur 100 | — |
+| Marche GPS éteint, 45 m de montée en 3 h, mouvement vu / baromètre seul | — | 0 / 7 | — | — |
+
+- **Autres seuils** : à 4 hPa, aucune fausse alerte, mais le front de 6 hPa en 4 h ne déclenche que 6 fois sur 10 (un
+  baromètre parfait : 63 sur 100). À 2 hPa, une alerte environ 3 nuits « stables » sur 10 (vraie baisse de 2 hPa, sans
+  dégradation) et 16 fausses alertes pour 100 randonnées aux références médiocres.
+- **Bonnes références** : relief à ± 10 m, GPS à ± 8 m ; **médiocres** : ± 20 m et ± 15 m. **Fausse alerte** : la vraie
+  baisse était inférieure au seuil moins 1 hPa.
+- **Limites** : météo inventée (marée d'environ 0,5 hPa, dérive lente, fronts réguliers) ; erreurs du relief et du GPS
+  tirées au hasard avec des durées plausibles, non mesurées ; ni voiture, ni télécabine, ni vent dans la tente, ni
+  capteur réel. Ces chiffres comparent les variantes entre elles ; les vrais se mesurent dehors (§ 3.4).
+- **Taille de l'historique** : 16 octets par point, 864 points pour 72 h à un point toutes les 5 min, soit 13,8 Ko.
+
+## 5. Sources consultées
+
+Pages lues (outil de lecture du web) :
+
+- Doze et App Standby : <https://developer.android.com/training/monitoring-device-state/doze-standby> (« Neither
+  setAndAllowWhileIdle() nor setExactAndAllowWhileIdle() can fire alarms more than once per nine minutes, per app » ;
+  verrous de réveil ignorés en sommeil ; liste des applications exemptées).
+- Limites par seau d'usage : <https://developer.android.com/topic/performance/power/power-details> (alarmes : « Limited
+  to 10 per hour », « 2 per hour », « 1 per hour », « One alarm per day » ; en sommeil : « While-idle alarms: Limited to
+  7 per hour »).
+- Capteurs : <https://developer.android.com/reference/android/hardware/Sensor> (`isWakeUpSensor()` : en sommeil, file
+  pleine, « the oldest data is dropped » ; `getPower()` ; `getFifoMaxEventCount()`) et
+  <https://developer.android.com/reference/android/hardware/SensorManager> (`maxReportLatencyUs` ; un capteur ordinaire
+  ne livre ses mesures que processeur réveillé).
+- Index de la Library : <https://github.com/JRRocks/Library/blob/main/INDEX.md> (§ 8).
+
+Vues dans les extraits du moteur de recherche (page elle-même non lue ou non joignable) :
+
+- Valeurs d'exemple d'énergie d'Android : <https://source.android.com/docs/core/power/values> (`gps.on` 50 mA,
+  `cpu.idle` 3 mA en suspend, `cpu.awake` 50 mA ; ce sont des exemples, chaque fabricant mesure les siens).
+- Mesures groupées des capteurs : <https://source.android.com/docs/core/interaction/sensors/batching>.
+- Bosch BMP390 : <https://www.bosch-sensortec.com/products/environmental-sensors/pressure-sensors/bmp390/> (3,2 µA à
+  1 Hz ; même valeur chez un distributeur : <https://www.mouser.ca/new/bosch/bosch-bmp390-pressure-sensor>).
+- GNSS d'un téléphone : Karki et Won, « Characterizing Power Consumption of Dual-Frequency GNSS of a Smartphone »,
+  <https://arxiv.org/abs/1910.13041> (232 et 318 mJ par position).
+- Alarmes : <https://developer.android.com/reference/androidx/core/app/AlarmManagerCompat> (en sommeil, l'écart entre
+  deux alarmes peut atteindre « 15 minutes ») et <https://developer.android.com/training/scheduling/alarms>.
+- Permission « Activité physique » : <https://android-developers.googleblog.com/2019/11/privacy-protections-for-physical.html>
+  (les données brutes de l'accéléromètre ne la demandent pas).
+- Météo : glossaire marin du Met Office, <https://weather.metoffice.gov.uk/guides/coast-and-sea/glossary> (tendance sur
+  3 h : 0,1 à 1,5 ; 1,6 à 3,5 ; 3,6 à 6,0 ; plus de 6,0 hPa) ; alarme orage des montres Suunto,
+  <https://www.suunto.com/Support/Product-support/suunto_9_peak/suunto_9_peak/settings/storm-alarm/> (4 hPa en 3 h).
+- Console de l'émulateur : <https://developer.android.com/studio/run/emulator-console> et un guide tiers,
+  <https://docs.qawolf.com/qawolf/android-sensor-mocking> (`adb emu sensor set pressure …`).
+
+De mémoire, sans source relue pendant la session : la marée barométrique d'environ 0,5 hPa (utilisée seulement dans la
+simulation) ; la permission « Activité physique » exigée par le podomètre depuis Android 10 ; l'alarme exacte refusée
+par défaut aux applications installées sur Android 14.
+
+## 6. Ce que je n'ai pas pu vérifier
+
+- **Tout ce qui demande un vrai téléphone** : § 3.4.
+- **Sur un émulateur** : rien, faute d'émulateur dans le conteneur cloud. Les images de l'état actuel (01 à 03) sont des
+  rendus Robolectric du code de `c28eaa1`, pas des captures d'émulateur : à comparer avec les écrans de l'application
+  sur l'émulateur du poste, comme le prévoit le Master pour une conception. La syntaxe et l'unité de
+  `adb emu sensor set pressure` viennent d'un guide tiers : à confirmer sur l'émulateur de la CI (API 34).
+- **Les pages non joignables** (§ 7) : les valeurs d'exemple d'Android et le chiffre du BMP390 viennent d'extraits de
+  recherche ; les fiches des baromètres de ST (LPS22DF, LPS22HH), courants dans les téléphones, n'ont pas pu être lues.
+  Le baromètre d'un téléphone donné reste inconnu : `Sensor.getPower()` le dira.
+- **La simulation** n'est pas une mesure (§ 4, limites).
+- **Les polices des aperçus** : `index.html` charge Roboto depuis Google Fonts ; les PNG ont été rendus avec une copie
+  locale de ces polices. Ouvert sans réseau, le HTML retombe sur une police voisine.
+
+## 7. Domaines réseau fermés et accès refusés
+
+- `source.android.com`, `www.st.com`, `www.bosch-sensortec.com` : nom introuvable depuis la session (« getaddrinfo
+  ENOTFOUND ») ; contournés par les extraits du moteur de recherche (§ 5).
+- `add_repo` de `JRRocks/Library` : refusé par la vérification automatique des permissions de la session (pas un domaine
+  réseau) ; l'`INDEX.md` a été lu par sa page publique sur github.com.
+- `repo1.maven.org` a répondu « 429 Too Many Requests » au téléchargement que Robolectric fait lui-même de sa
+  bibliothèque Android (`android-all-instrumented`, hors de Gradle, donc hors du miroir que pose le hook de session,
+  ADR-009) : contourné en donnant à Robolectric ce même miroir
+  (`-Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2`, par
+  `JAVA_TOOL_OPTIONS`). Le hook pourrait le poser aussi pour les prochaines sessions cloud qui font des rendus.
+
+## 8. Library
+
+`INDEX.md` lu le 2026-12-08 (mise à jour du 2026-11-25). Aucun moteur catalogué pour un baromètre, une tendance ou une
+alerte météo. Parmi les candidats repérés :
+
+- **ToolMap** lui-même, son altimètre barométrique (`BarometricAltimeter`, `Atmosphere`) : c'est la base de cette
+  conception.
+- **Android-Suntrack**, rafraîchissement d'un widget (`work/{TickScheduler,RefreshWorker,BootReceiver}.kt` : alarme
+  inexacte, WorkManager, remise en route au démarrage ; « no test ») : le même schéma que la veille. Non repris : dépôt
+  non lisible depuis la session, et code sans test. À regarder en codant P41.3.4.
+- **Android-Suntrack**, météo Open-Meteo sans clé : écartée, elle demande le réseau ; la conception reste hors ligne.
+
+Aucune brique reprise.
+
+## 9. Découpage proposé en tâches
+
+Ordre conseillé : P41.3.1 à P41.3.8. Effort d'ensemble : moyen.
+
+| ID | Tâche | Critères d'acceptation |
+|---|---|---|
+| P41.3.1 | `:core`, paquet `fr.toolmap.core.weather` : `PressureHistoryCodec` (format du § 5.2 de la spec), `PressureTendency`, `DropAlert` | tests JVM verts dans `./gradlew check` : aller-retour du format, dernier point incomplet ignoré, compaction, valeurs inconnues ; médianes, fenêtres vides, limite des 30 min aveugles, mots (stable, en baisse, baisse rapide…) ; une alerte par épisode, réarmée à −s/2 ; `SilentFailureTest` vert |
+| P41.3.2 | `:core` : `WeatherBarometer` (second filtre, `ReferenceSource.REST`, états repos / marche / aveugle / sans mesure, points) et `MotionTest` | cas de la simulation portés en Kotlin à tirages fixes : au bivouac, front vu au plus 15 min après un baromètre parfait et aucune fausse alerte par temps stable ; randonnée aux bonnes références, aucune fausse alerte à 3 hPa sur 100 tirages ; marche GPS éteint avec mouvement vu, aucune fausse alerte ; tests de `BarometricAltimeter` inchangés et verts (l'altitude affichée ne change pas) |
+| P41.3.3 | `:data`, paquet `fr.toolmap.data.weather` : `PressureHistoryStore`, `WeatherStateStore`, `WeatherService` nourri par `AltitudeService` | tests : 72 h gardées, compaction atomique, état relu après la mort du processus ; mêmes mesures et même relevé du relief que l'altitude ; capteur allumé en mode d'altitude « GPS seulement » quand l'alerte est allumée ; fichiers dans `noBackupFilesDir`, hors sauvegarde (ADR-026) ; échecs de lecture et d'écriture par `Problems` |
+| P41.3.4 | `:app` : la veille (`BarometerWatch`, `BarometerAlarmReceiver`, remise en route au démarrage et après une mise à jour) | aucune permission nouvelle (manifeste) ; tests de la logique : armée, annulée quand des positions sont écoutées, arrêtée après 48 h sans ouverture ; émulateur : `dumpsys alarm` montre l'alarme ; en sommeil forcé (`dumpsys deviceidle force-idle`), un point au moins toutes les 15 min pendant 1 h ; en seau « rare », un par heure ; après un redémarrage, l'alarme revient |
+| P41.3.5 | `:app` : interface (ligne du panneau, écran « Baromètre » et `PressureChart`, lignes de Réglages ▸ Alertes, téléphone sans baromètre), une fois les aperçus validés | captures de l'émulateur fidèles aux aperçus validés, montrées côte à côte ; textes du § 9.5 de la spec dans `strings.xml` ; courbe décrite à TalkBack (pression, tendance, heure de l'alerte) ; tests de rendu Robolectric ; `docs/specs/ui-index.md` à jour |
+| P41.3.6 | Notification d'alerte par `AndroidAlertNotifier` (canal des alertes) | une notification par épisode ; un appui et « Voir la courbe » ouvrent l'écran ; son et vibration selon la réponse à Q6 ; émulateur : une baisse injectée donne une notification (`dumpsys notification`), une seule, puis une autre après remontée et nouvelle baisse |
+| P41.3.7 | `tools/emulator/baro.sh` et un outil d'essai (`BuildConfig.DEV_TOOLS`, commande `dumpsys`) qui pose une pression et injecte un historique | le script tourne sur le poste Windows et sur l'émulateur de la CI ; captures de l'écran Baromètre, du panneau et des réglages ; consigné au journal |
+| P41.3.8 | Essai sur un vrai téléphone (utilisateur), protocole du § 3.4 | coût de la veille mesuré sur deux nuits ; au-delà de 1 % par jour, cadence ou texte du réglage revus ; caractéristiques du capteur relevées ; seuil de l'accéléromètre réglé ; une sortie comparée à une station météo ; notification de nuit vue ; P9.5 vérifiée du même coup |
+
+## 10. Décisions d'architecture proposées (sans numéro)
+
+1. **Baromètre météo : un second filtre de Kalman et une référence « repos »**. Contexte : le filtre de l'altitude
+   suit les erreurs du GPS et du relief, trop vite pour la météo (157 fausses alertes pour 100 randonnées aux
+   références médiocres). Décision : une seconde instance de `BarometricAltimeter`, réglée pour la météo (dérive
+   0,7 hPa/h, une référence d'une même source toutes les 2 min au plus, GPS à ± 15 m au mieux, relevé du relief
+   partagé, calage à la main ignoré), et une nouvelle source `ReferenceSource.REST` (± 1,5 m) au repos ; le filtre de
+   l'altitude et l'altitude affichée ne changent pas. Conséquences : 0 à 3 fausses alertes pour 100 randonnées ; une
+   baisse vue 35 min plus tard en marchant ; aucune formule nouvelle hors d'`Atmosphere`, rien à porter dans le moteur
+   natif (ADR-119). Complète ADR-025 sans le remplacer.
+2. **Rythme des mesures : continu avec le GPS, veille par alarme inexacte sans lui**. Décision : tant que des positions
+   sont écoutées, mesure continue (sans coût ajouté) ; sinon `AlarmManager.setAndAllowWhileIdle` toutes les 10 min et
+   2 s de mesure dans un récepteur (`goAsync`) ; ni service au premier plan, ni WorkManager, ni alarme exacte, ni
+   permission nouvelle ; mesures groupées par le capteur écartées jusqu'à ce qu'un vrai téléphone montre un baromètre
+   « wake-up ». Conséquences : coût estimé de 0,1 à 0,8 % par jour ; cadence soumise à Doze et aux seaux d'usage ; les
+   trous éventuels se voient dans la courbe.
+3. **Historique de la pression : fichier binaire à ajout seul, hors sauvegarde**. Décision :
+   `noBackupFilesDir/barometer/history.bin` (16 octets par point, 72 h, compaction atomique) et `state.json` ; ni Room,
+   ni sauvegarde (ADR-026), ni transfert d'un téléphone à l'autre. Conséquences : aucune migration de base ; l'historique
+   se perd à la réinstallation, sans gravité pour 72 h de données.
+4. **Tendance et alerte**. Décision : tendance = différence des médianes de deux fenêtres de 15 min à 3 h d'écart, pas
+   de tendance si les 3 h comptent plus de 30 min sans position en mouvement ; alerte au seuil s (3 hPa par défaut,
+   réglable de 2 à 6), une par épisode, réarmée à −s/2, par le canal des alertes existant ; hors ligne seulement, aucune
+   pression venue d'Internet.
+5. **Mouvement GPS éteint : l'accéléromètre pendant la mesure**. Décision : l'écart type de l'accélération pendant les
+   2 s de mesure dit si le téléphone est porté (seuil réglé sur un vrai téléphone), avec en secours un saut de pression
+   de plus de 1 hPa en 10 min ; pas de podomètre (permission « Activité physique », inscription permanente).
+   Conséquences : aucune permission ; 0 fausse alerte au lieu de 7 pour 100 sur une montée lente GPS éteint.
+
+Conception prête, en attente des choix

@@ -9,7 +9,7 @@
 > préservation de la batterie, sauf si peu energivor ».
 >
 > Chiffres : simulation `tools/baro-sim/sim.py` (100 tirages par cas ; tableaux complets dans
-> `tools/baro-sim/results.md`). Sources de l'énergie et de la météo : `docs/previews/p41-barometre/rapport.md` § 3.
+> `tools/baro-sim/results.md`). Énergie et sources : `docs/previews/p41-barometre/rapport.md` § 3 et § 5.
 
 ## 1. Ce que fait la fonction
 
