@@ -69,3 +69,36 @@ def raymarch(g, cell, window, sun_az, tan_e, max_len=30000.0, k=0.13, r_earth=63
         zt = bilinear(g, wx + s * sx, wy + s * sy) - d * d / (2.0 * r_earth) * (1.0 - k)
         best = np.maximum(best, zt - ray)
     return best
+
+
+def depth_at(dem, X, Y, e_min, az, el, cell13, max_len=30000.0, top=4810.0):
+    """Shadow depth (m, > 0 in shadow, -1 where unknown) at global zoom-13 pixel positions X, Y (arrays of one shape),
+    for the sun at azimuth az and elevation el (degrees): the sweep on a composite grid around the points, zoom 13 up
+    to 3 km away, then 12, 11 and 10 farther (the zooms of the horizon bands). e_min is the lowest elevation of the
+    points and top the highest summit around (Mont Blanc), which bound how far a shadow can come from.
+    Returns (depth, swept cells, reach in metres)."""
+    tan_e = math.tan(math.radians(el))
+    gx0, gy0 = int(math.floor(X.min())) - 2, int(math.floor(Y.min())) - 2
+    gw, gh = int(math.ceil(X.max())) + 3 - gx0, int(math.ceil(Y.max())) + 3 - gy0
+    reach = min(max_len, (top - float(e_min)) / tan_e)
+    m = int(math.ceil(reach / cell13)) + 4
+    cgx0, cgy0, cgw, cgh = gx0 - m, gy0 - m, gw + 2 * m, gh + 2 * m
+    grid = np.full((cgh, cgw), np.nan, np.float32)
+    for r0 in range(0, cgh, 400):
+        rows = slice(r0, min(cgh, r0 + 400))
+        yy, xx = np.mgrid[cgy0 + r0:cgy0 + rows.stop, cgx0:cgx0 + cgw].astype(np.float64)
+        dxw = np.maximum(0, np.maximum(gx0 - xx, xx - (gx0 + gw - 1)))
+        dyw = np.maximum(0, np.maximum(gy0 - yy, yy - (gy0 + gh - 1)))
+        dist = np.maximum(dxw, dyw) * cell13
+        block = np.full(xx.shape, np.nan, np.float32)
+        for z, limit in ((13, 3000.0), (12, 6000.0), (11, 12000.0), (10, 1e9)):
+            sel = np.isnan(block) & (dist <= limit)
+            if sel.any():
+                f = 2.0 ** (13 - z)
+                block[sel] = dem.sample(z, (xx[sel] + 0.5) / f, (yy[sel] + 0.5) / f)
+        grid[rows] = block
+    grid = np.nan_to_num(grid, nan=-1e9)
+    depth, cells = sweep(grid, cell13, (m, m, gw, gh), az, tan_e, max_len=max_len)
+    # depth[i, j] is the cell whose centre is global (gx0 + j + 0.5, gy0 + i + 0.5)
+    dd = bilinear(depth.astype(np.float64), X - gx0 - 0.5, Y - gy0 - 0.5)
+    return np.where(np.isfinite(dd), dd, -1.0), cells, reach

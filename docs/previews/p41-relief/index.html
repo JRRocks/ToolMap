@@ -6,6 +6,7 @@
 <title>P41.4 et P41.5 — soleil, ombre du relief, ce qu'on voit d'ici — aperçus</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="carte/data.js"></script>
+<script src="carte/pentes.js"></script>
 <style>
   :root {
     --band: #163A4A; --panel: #FFFFFF; --tile: #E2ECEF; --tile-on: #D3EEEC; --on-tile: #0B4A47; --pill: #7FD6D1;
@@ -13,7 +14,7 @@
     --shadow: #23395B; --sun: #F2B33D; --seen: #14918C; --hidden: #1B2A33; --bad: #C8423B;
   }
   body { margin: 0; background: #F2F5F6; font-family: Roboto, "Segoe UI", Arial, sans-serif; color: var(--on); }
-  .intro { max-width: 860px; margin: 24px auto 30px; padding: 0 16px; font-size: 15px; line-height: 1.5; }
+  .intro { max-width: 860px; margin: 24px auto 30px; padding: 0 16px; font-size: 15px; line-height: 22px; }  /* whole pixels: the screenshots stay aligned */
   .intro h1 { font-size: 22px; font-weight: 500; margin: 0 0 8px; }
   .intro table { border-collapse: collapse; margin-top: 8px; font-size: 14px; }
   .intro td { padding: 3px 10px 3px 0; vertical-align: top; }
@@ -119,6 +120,8 @@
   svg.over { position: absolute; left: 0; top: 0; width: 412px; height: 892px; pointer-events: none; }
   .scale { position: absolute; left: 12px; font-size: 12px; font-weight: 500; color: #1B2328; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
   .scale i { display: block; height: 5px; border: 2px solid #1B2328; border-top: 0; margin-top: 2px; }
+  .slopenote { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13.5px; line-height: 1.3; color: var(--onv); }
+  .slopenote .chip { flex: none; }
 </style>
 </head>
 <body>
@@ -154,6 +157,7 @@
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z"/></symbol>
   <symbol id="i-loc" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.94 3A8.99 8.99 0 0 0 13 3.06V1h-2v2.06A8.99 8.99 0 0 0 3.06 11H1v2h2.06A8.99 8.99 0 0 0 11 20.94V23h2v-2.06A8.99 8.99 0 0 0 20.94 13H23v-2h-2.06zM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z"/></symbol>
   <symbol id="i-swap" viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></symbol>
 </svg>
 
@@ -164,13 +168,18 @@
   changement proposé (encadré orange pointillé). <b>Le fond de carte est simulé</b> : relief ombré et courbes de niveau
   calculés à partir des altitudes Terrarium, sans les cartes réelles. En revanche <b>les ombres, les heures et le champ de
   vision sont réellement calculés</b> par le prototype (<code>tools/relief/make_previews.py</code>) sur le relief de la vallée de
-  Chamonix (lieu public choisi pour son relief), le mardi 8 décembre 2026.
+  Chamonix (lieu public choisi pour son relief), le mardi 8 décembre 2026. Les aperçus 16 à 25 sont posés sur des
+  captures de l'application (<code>tools/relief/slope_layers.py</code>). Les légendes disent la variante <b>retenue</b> par l'utilisateur le 2026-12-08
+  (choix 1 b, 2 b, 3 a, 4 a).
   <table>
-    <tr><td><b>1 à 5</b></td><td>Où vivent les outils : aujourd'hui, puis les variantes A (icône dans le menu d'un point, recommandée), B (ligne), C (tuile du menu principal).</td></tr>
-    <tr><td><b>6 à 8</b></td><td>La carte ombrée à une date et une heure, avec le réglage du temps : A ombre seule (recommandée), B ombre et pentes au soleil.</td></tr>
-    <tr><td><b>9, 10</b></td><td>La fiche d'un point (heures du soleil) : A bande d'horizon (recommandée), B dôme du ciel.</td></tr>
-    <tr><td><b>11, 12</b></td><td>Le champ de vision : A le visible coloré (recommandée), B le caché assombri.</td></tr>
+    <tr><td><b>1 à 5</b></td><td>Où vivent les outils : aujourd'hui, puis les variantes A (icône dans le menu d'un point), B (ligne « Soleil et vue d'ici », retenue), C (tuile du menu principal).</td></tr>
+    <tr><td><b>6 à 8</b></td><td>La carte ombrée à une date et une heure, avec le réglage du temps : A ombre seule, B ombre et pentes au soleil (retenue).</td></tr>
+    <tr><td><b>9, 10</b></td><td>La fiche d'un point (heures du soleil) : A bande d'horizon (retenue), B dôme du ciel.</td></tr>
+    <tr><td><b>11, 12</b></td><td>Le champ de vision : A le visible coloré (retenue), B le caché assombri.</td></tr>
     <tr><td><b>13, 14</b></td><td>La ligne de vue : aujourd'hui l'outil Mesure, puis la ligne de vue avec le profil.</td></tr>
+    <tr><td><b>15</b></td><td>La fiche du même point un jour de juin : la bande d'horizon s'élargit au lever et au coucher, et monte avec le soleil de midi.</td></tr>
+    <tr><td><b>16 à 22</b></td><td>Question 9 : l'ombre, le soleil de face et le visible sur une couche de pentes (capture d'IGN Pentes à 100 %, favori « Rando Hiver ») : A les pentes au-dessus (recommandée), B tout au-dessus comme validé, C l'ombre ou le visible hachurés sur les pentes.</td></tr>
+    <tr><td><b>23 à 25</b></td><td>La même question au réglage du favori, IGN Pentes à 30 % : aujourd'hui, A, B (onglet Soleil).</td></tr>
   </table>
 </div>
 
@@ -184,7 +193,7 @@
 
 <!-- 2. Variant A: an icon in the point menu -->
 <section id="s02">
-  <div class="cap">2 · Variante A (recommandée) : une icône « Soleil, vue »<small>Dans la rangée d'icônes du menu d'un point : aucune ligne de plus ; mêmes valeurs d'exemple qu'en 1</small></div>
+  <div class="cap">2 · Variante A, non retenue : une icône « Soleil, vue »<small>Dans la rangée d'icônes du menu d'un point : aucune ligne de plus ; mêmes valeurs d'exemple qu'en 1</small></div>
   <div class="screen">
     <div class="pop" style="top:289px">
       <div class="coord">
@@ -207,7 +216,7 @@
 
 <!-- 3. Variant B: a line in the point menu -->
 <section id="s03">
-  <div class="cap">3 · Variante B : une ligne « Soleil et vue d'ici »<small>Dans le menu d'un point, sous « Mesurer depuis ici » : le menu grandit d'une ligne ; mêmes valeurs d'exemple qu'en 1</small></div>
+  <div class="cap">3 · Variante B, retenue : une ligne « Soleil et vue d'ici »<small>Dans le menu d'un point, sous « Mesurer depuis ici » : le menu grandit d'une ligne ; mêmes valeurs d'exemple qu'en 1</small></div>
   <div class="screen">
     <div class="pop" style="top:232px">
       <div class="coord">
@@ -236,7 +245,7 @@
 
 <!-- 5. Variant C: a fifth tile in the main menu -->
 <section id="s05">
-  <div class="cap">5 · Variante C : une tuile « Relief » dans le menu principal<small>Cinquième outil à côté de Mesurer ; l'outil s'ouvre sur le centre de la carte</small></div>
+  <div class="cap">5 · Variante C, non retenue : une tuile « Relief »<small>Cinquième outil à côté de Mesurer ; l'outil s'ouvre sur le centre de la carte</small></div>
   <div class="screen" style="background:#E4EBCF">
     <div class="menu">
       <div class="mband"><svg class="ic"><use href="#i-terrain"/></svg><div><div class="mt">ToolMap</div><div class="ms">Version 0.4.293</div></div>
@@ -282,7 +291,7 @@
 
 <!-- 7. Shadow map, variant A -->
 <section id="s07">
-  <div class="cap">7 · Carte ombrée, variante A (recommandée) : l'ombre seule<small>Outil « Soleil et vue », onglet Soleil : date, heure (curseur), ombre du relief calculée</small></div>
+  <div class="cap">7 · Carte ombrée, A non retenue : l'ombre seule<small>Outil « Soleil et vue », onglet Soleil : date, heure (curseur), ombre du relief calculée</small></div>
   <div class="screen">
     <div class="map" style="background-image:url(carte/carte-ombre-a.jpg)"></div>
     <div class="lbl town">Chamonix</div>
@@ -299,7 +308,7 @@
 
 <!-- 8. Shadow map, variant B -->
 <section id="s08">
-  <div class="cap">8 · Carte ombrée, variante B : l'ombre et les pentes au soleil<small>En plus de l'ombre, les pentes face au soleil se teintent d'orange (plus fort quand le soleil les frappe de face)</small></div>
+  <div class="cap">8 · Carte ombrée, B retenue : l'ombre et le soleil de face<small>En plus de l'ombre, les pentes face au soleil se teintent d'orange (plus fort quand le soleil les frappe de face)</small></div>
   <div class="screen">
     <div class="map" style="background-image:url(carte/carte-ombre-b.jpg)"></div>
     <div class="lbl town">Chamonix</div>
@@ -316,7 +325,7 @@
 
 <!-- 9. Point card, variant A -->
 <section id="s09">
-  <div class="cap">9 · Fiche d'un point A (recommandée) : bande d'horizon<small>Toucher la carte dans l'onglet Soleil (ou l'icône du menu d'un point) : heures du soleil ici</small></div>
+  <div class="cap">9 · Fiche d'un point, A retenue : bande d'horizon<small>Toucher la carte dans l'onglet Soleil, ou la ligne « Soleil et vue d'ici » du menu d'un point : heures du soleil ici</small></div>
   <div class="screen">
     <div class="map" style="background-image:url(carte/carte-ombre-a.jpg)"></div>
     <svg class="over" data-pin="town"></svg>
@@ -332,7 +341,7 @@
 
 <!-- 10. Point card, variant B -->
 <section id="s10">
-  <div class="cap">10 · Fiche d'un point, variante B : dôme du ciel<small>Le ciel à plat, nord en haut comme sur la carte : relief tout autour, course du soleil, heures</small></div>
+  <div class="cap">10 · Fiche d'un point, B non retenue : dôme du ciel<small>Le ciel à plat, nord en haut comme sur la carte : relief tout autour, course du soleil, heures</small></div>
   <div class="screen">
     <div class="map" style="background-image:url(carte/carte-ombre-a.jpg)"></div>
     <svg class="over" data-pin="town"></svg>
@@ -348,7 +357,7 @@
 
 <!-- 11. Viewshed, variant A -->
 <section id="s11">
-  <div class="cap">11 · Champ de vision A (recommandée) : le visible coloré<small>Onglet Vue : depuis le point, ce qui est visible à la ronde (hauteur d'œil, ce qu'on cherche à voir, rayon)</small></div>
+  <div class="cap">11 · Champ de vision, A retenue : le visible coloré<small>Onglet Vue : depuis le point, ce qui est visible à la ronde (hauteur d'œil, ce qu'on cherche à voir, rayon)</small></div>
   <div class="screen">
     <div class="map" style="background-image:url(carte/carte-vue-a.jpg)"></div>
     <svg class="over" data-view></svg>
@@ -364,7 +373,7 @@
 
 <!-- 12. Viewshed, variant B -->
 <section id="s12">
-  <div class="cap">12 · Champ de vision, variante B : le caché assombri<small>Même calcul ; ce qu'on ne voit pas est assombri, le visible garde la carte intacte</small></div>
+  <div class="cap">12 · Champ de vision, B non retenue : le caché assombri<small>Même calcul ; ce qu'on ne voit pas est assombri, le visible garde la carte intacte</small></div>
   <div class="screen">
     <div class="map" style="background-image:url(carte/carte-vue-b.jpg)"></div>
     <svg class="over" data-view></svg>
@@ -400,6 +409,173 @@
   </div>
 </section>
 
+<!-- 15. Point card in summer (strip widened) -->
+<section id="s15">
+  <div class="cap">15 · La même fiche un jour de juin<small>Lundi 21 juin 2027 : lever au NE, coucher au NO, midi à 68° ; la bande s'élargit et monte (carte ombrée à 10:30)</small></div>
+  <div class="screen">
+    <div class="map" style="background-image:url(carte/carte-ete-ombre-b.jpg)"></div>
+    <svg class="over" data-pin="town"></svg>
+    <div class="panel new" data-card="strip" data-when="ete"></div>
+    <div class="bar">
+      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
+      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
+      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
+      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
+    </div>
+  </div>
+</section>
+
+<!-- 16. Question 9, today: IGN Pentes in the favourite (capture) -->
+<section id="s16">
+  <div class="cap">16 · Aujourd'hui : IGN Pentes, favori « Rando Hiver »<small>Capture de l'application, sans l'outil : pentes de 30–35° en jaune, 35–40° orange, 40–45° rouge, plus de 45° violet</small></div>
+  <div class="screen">
+    <div class="map" style="background-image:url(carte/pentes.jpg)"></div>
+    <div class="bar">
+      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
+      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
+      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
+      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
+    </div>
+  </div>
+</section>
+
+<!-- 17. Question 9, Soleil tab, variant A -->
+<section id="s17">
+  <div class="cap">17 · Soleil sur les pentes, A (recommandée)<small>L'ombre et le soleil de face passent sous IGN Pentes : les couleurs des pentes ne changent pas ; le panneau le dit</small></div>
+  <div class="screen">
+    <div class="map" style="background-image:url(carte/pentes-soleil-a.jpg)"></div>
+    <div class="panel" data-sunpanel="b" data-q9="a"></div>
+    <div class="bar">
+      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
+      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
+      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
+      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
+    </div>
+  </div>
+</section>
+
+<!-- 18. Question 9, Soleil tab, variant B -->
+<section id="s18">
+  <div class="cap">18 · Soleil sur les pentes, B : tout au-dessus<small>Comme validé : l'ombre et l'orange recouvrent les pentes ; le jaune ombré vire à l'olive, le rouge éclairé à l'orange</small></div>
+  <div class="screen">
+    <div class="map" style="background-image:url(carte/pentes-soleil-b.jpg)"></div>
+    <div class="panel" data-sunpanel="b" data-q9="b"></div>
+    <div class="bar">
+      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
+      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
+      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
+      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
+    </div>
+  </div>
+</section>
+
+<!-- 19. Question 9, Soleil tab, variant C -->
+<section id="s19">
+  <div class="cap">19 · Soleil sur les pentes, C : hachures<small>Comme A, et l'ombre hachurée au-dessus des pentes : entre les traits, la couleur de la pente reste</small></div>
+  <div class="screen">
+    <div class="map" style="background-image:url(carte/pentes-soleil-c.jpg)"></div>
+    <div class="panel" data-sunpanel="b" data-q9="c"></div>
+    <div class="bar">
+      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
+      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
+      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
+      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
+    </div>
+  </div>
+</section>
+
+<!-- 20. Question 9, Vue tab, variant A -->
+<section id="s20">
+  <div class="cap">20 · Vue sur les pentes, A (recommandée)<small>Le visible (sarcelle) passe sous IGN Pentes : les couleurs des pentes ne changent pas ; le panneau le dit</small></div>
+  <div class="screen">
+    <div class="map" style="background-image:url(carte/pentes-vue-a.jpg)"></div>
+    <svg class="over" data-view="pentes"></svg>
+    <div class="panel" data-q9view="a"></div>
+    <div class="bar">
+      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
+      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
+      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
+      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
+    </div>
+  </div>
+</section>
+
+<!-- 21. Question 9, Vue tab, variant B -->
+<section id="s21">
+  <div class="cap">21 · Vue sur les pentes, B : tout au-dessus<small>Comme validé : la sarcelle recouvre les pentes visibles, qui virent au vert et au gris</small></div>
+  <div class="screen">
+    <div class="map" style="background-image:url(carte/pentes-vue-b.jpg)"></div>
+    <svg class="over" data-view="pentes"></svg>
+    <div class="panel" data-q9view="b"></div>
+    <div class="bar">
+      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
+      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
+      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
+      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
+    </div>
+  </div>
+</section>
+
+<!-- 22. Question 9, Vue tab, variant C -->
+<section id="s22">
+  <div class="cap">22 · Vue sur les pentes, C : hachures<small>Comme A, et le visible hachuré au-dessus des pentes : entre les traits, la couleur de la pente reste</small></div>
+  <div class="screen">
+    <div class="map" style="background-image:url(carte/pentes-vue-c.jpg)"></div>
+    <svg class="over" data-view="pentes"></svg>
+    <div class="panel" data-q9view="c"></div>
+    <div class="bar">
+      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
+      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
+      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
+      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
+    </div>
+  </div>
+</section>
+
+<!-- 23. Question 9 at the favourite's own opacity: IGN Pentes at 30 % (capture) -->
+<section id="s23">
+  <div class="cap">23 · Aujourd'hui : IGN Pentes à 30 %<small>Son réglage dans « Rando Hiver » ; capture de l'application, sans l'outil : le voile des pentes sur la carte</small></div>
+  <div class="screen">
+    <div class="map" style="background-image:url(carte/pentes30.jpg)"></div>
+    <div class="bar">
+      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
+      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
+      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
+      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
+    </div>
+  </div>
+</section>
+
+<!-- 24. Question 9 at 30 %, Soleil tab, variant A -->
+<section id="s24">
+  <div class="cap">24 · À 30 %, A (recommandée)<small>IGN Pentes reste au-dessus : l'ombre se voit à travers son voile, les plages voisines restent aussi distinctes qu'en 23</small></div>
+  <div class="screen">
+    <div class="map" style="background-image:url(carte/pentes30-soleil-a.jpg)"></div>
+    <div class="panel" data-sunpanel="b" data-q9="a"></div>
+    <div class="bar">
+      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
+      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
+      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
+      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
+    </div>
+  </div>
+</section>
+
+<!-- 25. Question 9 at 30 %, Soleil tab, variant B -->
+<section id="s25">
+  <div class="cap">25 · À 30 %, B : tout au-dessus<small>L'ombre et l'orange par-dessus le voile : les plages voisines se distinguent moins (35–40° et 40–45° surtout)</small></div>
+  <div class="screen">
+    <div class="map" style="background-image:url(carte/pentes30-soleil-b.jpg)"></div>
+    <div class="panel" data-sunpanel="b" data-q9="b"></div>
+    <div class="bar">
+      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
+      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
+      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
+      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
+    </div>
+  </div>
+</section>
+
 </div>
 
 <script>
@@ -412,6 +588,7 @@ const alt = m => `${Math.round(m)} m`;
 const dist = m => m < 1000 ? `${Math.round(m)} m` : `${fr(m / 1000, m < 10000 ? 2 : 1)} km`;
 const minutes = hhmm => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
 const dur = m => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`;
+const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 const ev = R.card.events;
 const compass = az => ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"][Math.round(az / 22.5) % 16];
 const icon = (id, style = "") => `<svg class="ic" style="${style}"><use href="#${id}"/></svg>`;
@@ -450,8 +627,25 @@ function dayBar(cursor) {
   </svg>`;
 }
 
-function sunPanel(el, variant) {
-  const t = R.shadow_time;
+// Question 9 (16 to 22): the overlays over a slope layer, on a capture of the app (carte/pentes.js).
+const P = window.PENTES;
+const hatched = rgb => `background:repeating-linear-gradient(135deg, rgba(${rgb},.85) 0 1.4px, transparent 1.4px 5px), rgba(${rgb},.42)`;
+function slopeNote(q9, tab) {
+  const ic = icon("i-layers", "width:20px;height:20px;fill:#4F6169");
+  if (q9 === "a") {
+    const what = tab === "Soleil" ? "de l'ombre et du soleil de face" : "du visible coloré";
+    return `<div class="slopenote new" style="margin:8px -6px 0;padding:5px 6px">${ic}<span>IGN Pentes reste au-dessus ${what}.</span>
+      <span class="chip">${icon("i-eyeoff", "width:16px;height:16px")}Masquer</span></div>`;
+  }
+  if (q9 === "c") {
+    const what = tab === "Soleil" ? "l'ombre est hachurée" : "le visible est hachuré";
+    return `<div class="slopenote new" style="margin:8px -6px 0;padding:5px 6px">${ic}<span>Sur IGN Pentes, ${what} : la pente reste lisible entre les traits.</span></div>`;
+  }
+  return "";
+}
+
+function sunPanel(el, variant, q9) {
+  const t = q9 ? P.time : R.shadow_time, sun = q9 ? P.sun : R.sun;
   el.innerHTML = band("i-relief", "Soleil et vue", "Ombre du relief · mar. 8 déc. 2026") + seg("Soleil") +
     `<div class="body">
       <div class="daterow"><div class="chev">${icon("i-chevl")}</div><div class="d">mardi 8 décembre</div><div class="chev">${icon("i-chev")}</div>
@@ -461,32 +655,35 @@ function sunPanel(el, variant) {
              background:#163A4A;color:#fff;text-align:center;font-weight:500;font-size:14.5px">${t}</div>
         ${dayBar(t)}
       </div>
-      <div class="line" style="margin-top:6px">Soleil à ${Math.round(R.sun.el)}° de hauteur, azimut ${Math.round(R.sun.az)}° (${compass(R.sun.az)})</div>
-      <div class="legend" style="margin-top:6px"><span class="sq" style="background:rgba(35,57,91,.46)"></span>Ombre du relief
+      <div class="line" style="margin-top:6px">Soleil à ${Math.round(sun.el)}° de hauteur, azimut ${Math.round(sun.az)}° (${compass(sun.az)})</div>
+      <div class="legend" style="margin-top:6px"><span class="sq" style="${q9 === "c" ? hatched("35,57,91") : "background:rgba(35,57,91,.46)"}"></span>Ombre du relief
         ${variant === "b" ? `<span class="sq" style="background:rgba(245,176,65,.6);margin-left:10px"></span>Soleil de face` : ""}</div>
+      ${slopeNote(q9, "Soleil")}
       <div class="line dim" style="margin-top:6px">Touchez la carte : heures du soleil de ce point.</div>
     </div>`;
 }
-document.querySelectorAll("[data-sunpanel]").forEach(el => sunPanel(el, el.dataset.sunpanel));
+document.querySelectorAll("[data-sunpanel]").forEach(el => sunPanel(el, el.dataset.sunpanel, el.dataset.q9));
 
 // Point card: the horizon strip (azimuth across, elevation up) or the sky dome.
-function horizonAt(az) {
-  const h = R.card.horizon, step = h[1][0] - h[0][0];
+function horizonAt(az, c = R.card) {
+  const h = c.horizon, step = h[1][0] - h[0][0];
   const i = Math.floor(((az % 360) + 360) % 360 / step), f = (az - h[i % h.length][0]) / step;
   return h[i % h.length][1] * (1 - f) + h[(i + 1) % h.length][1] * f;
 }
-function strip() {
-  const W = 352, H = 150, a0 = 95, a1 = 265;
-  const hmax = Math.max(...R.card.horizon.filter(p => p[0] >= a0 && p[0] <= a1).map(p => p[1]));
-  const e0 = -3, e1 = Math.max(30, Math.ceil(hmax + 4));
+// Strip bounds (spec § 5): azimuths from the south-east to the south-west at least, widened to the sunrise and the
+// sunset ± 10°; top at 30° at least and 4° above the highest horizon of the band and the noon sun.
+function strip(c = R.card) {
+  const W = 352, H = 150, a0 = Math.min(95, Math.floor(c.rise_az - 10)), a1 = Math.max(265, Math.ceil(c.set_az + 10));
+  const hmax = Math.max(...c.horizon.filter(p => p[0] >= a0 && p[0] <= a1).map(p => p[1]));
+  const e0 = -3, e1 = Math.max(30, Math.ceil(hmax + 4), Math.ceil(c.noon_el + 4));
   const x = a => (a - a0) / (a1 - a0) * W, y = e => H - 18 - (e - e0) / (e1 - e0) * (H - 22);
   let s = `<svg class="fig" width="${W}" height="${H}"><rect width="${W}" height="${H - 18}" fill="#EAF2F6"/>`;
   for (let e = 0; e <= e1; e += 10) s += `<line x1="0" x2="${W}" y1="${y(e)}" y2="${y(e)}" stroke="#C9D7DD" stroke-width="${e ? 0.8 : 1.4}"/>
-     <text x="3" y="${y(e) - 3}" font-size="10" fill="#7E8F96">${e}°</text>`;
+     ${y(e) - 3 >= 10 ? `<text x="3" y="${y(e) - 3}" font-size="10" fill="#7E8F96">${e}°</text>` : ""}`;
   let d = `M0 ${H - 18}`;
-  for (let a = a0; a <= a1; a += 0.5) d += ` L${x(a).toFixed(1)} ${y(horizonAt(a)).toFixed(1)}`;
+  for (let a = a0; a <= a1; a += 0.5) d += ` L${x(a).toFixed(1)} ${y(horizonAt(a, c)).toFixed(1)}`;
   s += `<path d="${d} L${W} ${H - 18} Z" fill="#7F8F86"/>`;
-  const p = R.card.path.filter(q => q[0] >= a0 && q[0] <= a1 && q[1] > e0);
+  const p = c.path.filter(q => q[0] >= a0 && q[0] <= a1 && q[1] > e0);
   let lit = "", hid = "";
   for (let i = 1; i < p.length; i++) {
     const seg = `M${x(p[i - 1][0]).toFixed(1)} ${y(p[i - 1][1]).toFixed(1)} L${x(p[i][0]).toFixed(1)} ${y(p[i][1]).toFixed(1)} `;
@@ -495,10 +692,13 @@ function strip() {
   s += `<path d="${hid}" stroke="#E0A23A" stroke-width="2" stroke-dasharray="3 4" fill="none"/>
         <path d="${lit}" stroke="#F2A81D" stroke-width="4" stroke-linecap="round" fill="none"/>`;
   for (const q of p) if (q[3].endsWith(":00") && Number(q[3].slice(0, 2)) % 2 === 0) {
+    const ty = y(q[1]) - 7 < 10 ? y(q[1]) + 16 : y(q[1]) - 7;   // under the point when the top of the strip is too close
     s += `<circle cx="${x(q[0])}" cy="${y(q[1])}" r="3" fill="${q[2] ? "#F2A81D" : "#fff"}" stroke="#B5781A" stroke-width="1"/>
-      <text x="${x(q[0])}" y="${y(q[1]) - 7}" font-size="10.5" text-anchor="middle" fill="#3B4A50">${Number(q[3].slice(0, 2))} h</text>`;
+      <text x="${x(q[0])}" y="${ty}" font-size="10.5" text-anchor="middle" fill="#3B4A50">${Number(q[3].slice(0, 2))} h</text>`;
   }
-  for (const [a, n] of [[135, "SE"], [180, "S"], [225, "SO"]]) s += `<text x="${x(a)}" y="${H - 4}" font-size="11" text-anchor="middle" fill="#4F6169">${n}</text>`;
+  for (const [a, n] of [[45, "NE"], [90, "E"], [135, "SE"], [180, "S"], [225, "SO"], [270, "O"], [315, "NO"]]) {
+    if (a > a0 + 4 && a < a1 - 4) s += `<text x="${x(a)}" y="${H - 4}" font-size="11" text-anchor="middle" fill="#4F6169">${n}</text>`;
+  }
   return s + `</svg>`;
 }
 function dome() {
@@ -524,24 +724,33 @@ function dome() {
   for (const [a, n] of [[0, "N"], [90, "E"], [180, "S"], [270, "O"]]) { const [px, py] = P(a, -9); s += `<text x="${px}" y="${py + 4}" font-size="12" font-weight="500" text-anchor="middle" fill="#4F6169">${n}</text>`; }
   return s + `</svg>`;
 }
-function card(el, kind) {
-  const c = R.card, [d0, d1] = c.direct[0];
-  const golden = `<span class="hid">${ev.blue_rise}–${ev.golden_rise} caché</span> · ${ev.golden_set}–${d1}`;
-  el.innerHTML = band("i-sun", "Soleil ici · mar. 8 déc.", `${alt(c.ground)} · relief pris en compte jusqu'à 60 km`) +
+// Golden hours here: the parts in direct sun; a period wholly in the shade of the relief is greyed, « caché ».
+function golden(c) {
+  const ev = c.events, sun = c.direct.map(([a, b]) => [minutes(a), minutes(b)]);
+  const part = (from, to) => {
+    const lit = sun.map(([a, b]) => [Math.max(a, minutes(from)), Math.min(b, minutes(to))]).filter(([a, b]) => b > a);
+    return lit.length ? lit.map(([a, b]) => `${hhmm(a)}–${hhmm(b)}`).join(", ") : `<span class="hid">${from}–${to} caché</span>`;
+  };
+  return `${part(ev.blue_rise, ev.golden_rise)} · ${part(ev.golden_set, ev.blue_set)}`;
+}
+function card(el, kind, c = R.card) {
+  const ev = c.events, d0 = c.direct[0][0], d1 = c.direct[c.direct.length - 1][1];
+  const lit = c.direct.reduce((sum, [a, b]) => sum + minutes(b) - minutes(a), 0);
+  el.innerHTML = band("i-sun", `Soleil ici · ${c.date}`, `${alt(c.ground)} · relief pris en compte jusqu'à 60 km`) +
     `<div class="body" style="padding-top:8px">
-      <div class="big"><span class="h">${d0} → ${d1}</span><span class="r">${dur(minutes(d1) - minutes(d0))} de soleil</span></div>
+      <div class="big"><span class="h">${d0} → ${d1}</span><span class="r">${dur(lit)} de soleil</span></div>
       <div class="line dim" style="margin:-2px 0 6px">Soleil direct ici, derrière les crêtes</div>
-      ${kind === "strip" ? strip() : dome()}
+      ${kind === "strip" ? strip(c) : dome()}
       <table class="times">
         <tr><td class="k">Lever · coucher sans relief</td><td class="v">${ev.sun_rise} · ${ev.sun_set}</td></tr>
         <tr><td class="k">Midi solaire</td><td class="v">${c.noon} · ${Math.round(c.noon_el)}°</td></tr>
-        <tr><td class="k">Heure dorée</td><td class="v">${golden}</td></tr>
+        <tr><td class="k">Heure dorée</td><td class="v">${golden(c)}</td></tr>
         <tr><td class="k">Heure bleue</td><td class="v">${ev.civil_rise}–${ev.blue_rise} · ${ev.blue_set}–${ev.civil_set}</td></tr>
         <tr><td class="k">Nuit (crépuscule civil)</td><td class="v">${ev.civil_set}</td></tr>
       </table>
     </div>`;
 }
-document.querySelectorAll("[data-card]").forEach(el => card(el, el.dataset.card));
+document.querySelectorAll("[data-card]").forEach(el => card(el, el.dataset.card, el.dataset.when === "ete" ? R.card_summer : R.card));
 document.querySelectorAll("[data-pin=town]").forEach(s => {
   const [x, y] = R.town_css;
   s.innerHTML = `<g transform="translate(${x - 14} ${y - 34})"><path d="M14 0C6.3 0 0 6.1 0 13.7 0 24 14 36 14 36s14-12 14-22.3C28 6.1 21.7 0 14 0z" fill="#C8423B" stroke="#fff" stroke-width="2"/>
@@ -550,8 +759,12 @@ document.querySelectorAll("[data-pin=town]").forEach(s => {
 
 // Viewshed: observer, circle of the radius, panel.
 document.querySelectorAll("[data-view]").forEach(s => {
-  const [x, y] = R.view.observer_css, r = R.view.radius_css;
-  s.innerHTML = `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#163A4A" stroke-width="2" stroke-dasharray="7 5"/>
+  const v = s.dataset.view === "pentes" ? P : R.view, [x, y] = v.observer_css, r = v.radius_css;
+  // On the capture, the info boxes stay above the circle, as in the app.
+  const boxes = (v.boxes_css || []).map(([x0, y0, x1, y1, br]) => `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="${br}" fill="#000"/>`).join("");
+  const id = "mk-" + s.closest("section").id;
+  s.innerHTML = (boxes ? `<mask id="${id}"><rect width="412" height="892" fill="#fff"/>${boxes}</mask>` : "") +
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#163A4A" stroke-width="2" stroke-dasharray="7 5"${boxes ? ` mask="url(#${id})"` : ""}/>
     <circle cx="${x}" cy="${y}" r="15" fill="#163A4A" stroke="#fff" stroke-width="2.5"/>
     <g transform="translate(${x - 10} ${y - 10}) scale(0.833)" fill="#fff"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></g>`;
 });
@@ -570,6 +783,19 @@ function viewPanel(el, variant) {
     </div>`;
 }
 document.querySelectorAll("[data-viewpanel]").forEach(el => viewPanel(el, el.dataset.viewpanel));
+function viewPanelSlope(el, q9) {
+  el.innerHTML = band("i-relief", "Soleil et vue", `Depuis ce point · ${alt(P.observer_ground)}`) + seg("Vue") +
+    `<div class="body">
+      <div class="line dim">Altitude du relief : aucun waypoint à ce point</div>
+      <div class="setrow"><span>Hauteur d'œil</span><div class="stepper"><span class="b">−</span><span class="v">${fr(1.7)} m</span><span class="b">+</span></div></div>
+      <div class="setrow"><span>Voir</span><div class="chips"><span class="chip">le sol</span><span class="chip on">${icon("i-check")}une personne</span></div></div>
+      <div class="setrow"><span>Rayon</span><div class="chips"><span class="chip on">${icon("i-check")}2 km</span><span class="chip">5 km</span><span class="chip">10 km</span><span class="chip">20 km</span></div></div>
+      <div class="legend" style="margin-top:4px"><span class="sq" style="${q9 === "c" ? hatched("20,145,140") : "background:rgba(20,145,140,.55)"}"></span>Visible depuis ce point
+        <span style="margin-left:auto;font-weight:500;color:var(--on)">${P.visible_pct} % visible</span></div>
+      ${slopeNote(q9, "Vue")}
+    </div>`;
+}
+document.querySelectorAll("[data-q9view]").forEach(el => viewPanelSlope(el, el.dataset.q9view));
 
 // Line of sight: A-B on the map, profile in the panel.
 document.querySelectorAll("[data-los]").forEach(s => {

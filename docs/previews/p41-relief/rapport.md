@@ -94,7 +94,8 @@ Aucun fichier de l'application, du journal, du plan, des décisions ni `version.
   en général plus lent que celui de la JVM du conteneur), donc le gain réel du moteur Rust, le pas du curseur d'heure
   et le nombre de tuiles d'ombre calculables pendant un glissement ; la chaleur et la batterie pendant l'usage.
 - **Sur la vraie carte** : la lisibilité de l'ombre et du champ de vision au-dessus des cartes réelles (IGN, OSM), en
-  plein soleil et en mode nuit ; les aperçus ont un fond simulé.
+  plein soleil et en mode nuit ; les aperçus ont un fond simulé, sauf ceux de la question 9, posés sur des captures de
+  « Rando Hiver » (§ 15.2).
 - **Sur le terrain** : l'heure réelle d'arrivée du soleil derrière une crête comparée au calcul (erreurs du SRTM dans
   les falaises, arbres) ; un point visible annoncé et vraiment vu.
 - **Sur un relief fin en France** : le service d'altitudes de l'IGN (`data.geopf.fr`) est fermé à ce conteneur (refus
@@ -119,11 +120,11 @@ l'écran (les aperçus de cette session, une fois choisis, en tiennent lieu).
 | P41.4.2 | `:core` `fr.toolmap.core.relief` : `ReliefSampler`, bandes de distance, courbure et réfraction, `Horizon`, `TerrainSun` ; `:data` : cache de tuiles décodées partagé avec le masque d'altitude. | Sur relief synthétique : un mur de hauteur et distance connues donne l'angle attendu à 0,01° ; la chute à 10 km vaut 6,8 m (k = 0,13) ; un horizon incomplet le dit, rayon par rayon ; soleil direct d'un point au relief connu à 5 s près ; avec des altitudes retirées, `lastDirectSun` n'est jamais plus tôt qu'avec le relief complet et se dit incomplet quand il en manque dans les directions utiles (spécification § 11.1) ; aucune tuile lue deux fois (cache). |
 | P41.4.3 | Ombre et pentes au soleil (question 2 b) : `ShadowSweep` en Kotlin (référence), avec l'éclairement des pentes pour l'orange, noyau Rust `reliefShadow`, parité, mesure sur l'émulateur. | `EngineParityTest` au bit près sur grilles et soleils tirés au hasard, ombre et orange ; ≥ 99,5 % de pixels identiques au lancer de rayons de référence ; une pente plane face au soleil reçoit l'orange attendu (formule de la spécification § 6.2) ; temps par tuile mesuré sur l'émulateur (Kotlin et Rust), ombre et orange ensemble, et consigné ; le noyau qui refuse retombe sur Kotlin et le signale. |
 | P41.4.4 | `:data` : calque `relief-shadow` (ombre et orange) servi par `TileInterceptor` (soleil dans l'adresse), calcul par tuile d'altitude, découpe aux zooms 14 à 17, altitudes manquantes. | Tuile identique à la référence pour une position du soleil ; hors ligne, aucune requête réseau ; altitudes absentes : tuile non dessinée et `Problems.expected` ; tests d'adresse et de découpe. |
-| P41.4.5 | `:app` : l'outil « Soleil et vue » (onglets), onglet Soleil (date, curseur, légende « Ombre du relief » et « Soleil de face »), calque de l'ombre et de l'orange (2 b, aperçu 8), fiche du point avec la bande d'horizon (3 a, aperçu 9), ligne « Soleil et vue d'ici » du menu d'un point sous « Mesurer depuis ici » (1 b, aperçu 3) ; l'outil part du waypoint ou de la position sous le point central (spécification § 1). | Rendus Robolectric conformes aux aperçus validés le 2026-12-08 (3, 8, 9) ; capture de l'émulateur à côté de l'aperçu ; bande d'un jour d'été rendue et comparée à l'aperçu 9 (écart : nouvel aperçu) ; couleurs sur les couches de pentes réglées avec `p41-pente-zone` et passées par un aperçu (spécification § 6.2) ; ombre recalculée au lâcher du curseur ; `docs/specs/ui-index.md` à jour. |
+| P41.4.5 | `:app` : l'outil « Soleil et vue » (onglets), onglet Soleil (date, curseur, légende « Ombre du relief » et « Soleil de face »), calque de l'ombre et de l'orange (2 b, aperçu 8), fiche du point avec la bande d'horizon (3 a, aperçu 9), ligne « Soleil et vue d'ici » du menu d'un point sous « Mesurer depuis ici » (1 b, aperçu 3) ; l'outil part du waypoint ou de la position sous le point central (spécification § 1). | Rendus Robolectric conformes aux aperçus validés le 2026-12-08 (3, 8, 9) ; capture de l'émulateur à côté de l'aperçu ; bande d'un jour d'été conforme à l'aperçu 15 (écart : nouvel aperçu) ; ombre et orange sur une couche de pentes selon la réponse à la question 9 (aperçus 16 à 25, spécification § 6.2) ; ombre recalculée au lâcher du curseur ; `docs/specs/ui-index.md` à jour. |
 | P41.4.6 | Hors ligne : la ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone », si la question 7 (encore ouverte) la retient, après son aperçu. | Taille annoncée à 20 % près de la taille téléchargée ; l'outil marche hors ligne sur la zone enregistrée et dit « Altitudes manquantes » ailleurs. |
 | P41.5.1 | `:core` : `Viewshed` (résultat polaire, dégagement en mètres, réfraction lumière ou radio) et `LineOfSight`, le sol lu au mètre sur les 100 premiers mètres, l'œil sur `max(relief, altitude connue)` (question 8) ; noyau Rust `viewshedRays` et parité. | Sur un plan, l'horizon visible est à `√(2Rh / (1 − k))` à 1 % près ; un mur cache ce qu'il doit, dans toutes les directions ; A voit B si et seulement si B voit A à hauteurs égales ; bandes ≥ 98 % identiques au zoom 13 partout ; pour des points P tirés au hasard autour d'un sommet, d'un fond de vallée et d'une pente, le champ de vision en P et `LineOfSight(A, P)` donnent le même verdict, sauf à quelques mètres de la limite (comme `tools/relief/test_view.py`) ; depuis des sommets abaissés par le relief, avec leur altitude connue, même verdict qu'un relief plus fin sur au moins 5 points de pourcentage de plus qu'avec le relief seul (`tools/relief/near_field.py` : 90,8 % au lieu de 84,7 %) ; une altitude connue plus basse que le relief ne change rien ; l'altitude de la position n'est prise qu'une fois son incertitude retranchée ; parité au bit près. |
 | P41.5.2 | `:data` : calque `relief-view`, du résultat polaire aux tuiles sans trigonométrie. | Tuile conforme au résultat polaire ; parité ; cache par observateur et réglages. |
-| P41.5.3 | `:app` : onglets Vue et Ligne de vue : visible coloré (4 a), une personne visée au départ (5 a), altitude connue du point (8 a) ; profil d'altitude existant avec la ligne de vue (aperçus 11 et 14). | Rendus conformes aux aperçus validés, capture de l'émulateur ; verdict et dégagement justes sur un cas de test ; le panneau dit l'altitude de départ et sa source (waypoint, position, relief). |
+| P41.5.3 | `:app` : onglets Vue et Ligne de vue : visible coloré (4 a), une personne visée au départ (5 a), altitude connue du point (8 a), sur une couche de pentes selon la question 9 (aperçus 20 à 22) ; profil d'altitude existant avec la ligne de vue (aperçus 11 et 14). | Rendus conformes aux aperçus validés, capture de l'émulateur ; verdict et dégagement justes sur un cas de test ; le panneau dit l'altitude de départ et sa source (waypoint, position, relief). |
 | P41.5.4 | Pour P41.12 : hauteur de mât, réfraction radio, union de plusieurs antennes (meilleur dégagement), résultats gardés par antenne. | Test : l'union vaut le maximum des dégagements ; coût mesuré pour 10 antennes à 20 km ; interface relue avec la session `p41-couches`. |
 
 Ordre conseillé : P41.4.1 et P41.4.2 (sans écran, débloquent P41.6), puis P41.4.3 et P41.5.1 (calculs et mesures sur
@@ -173,8 +174,8 @@ l'ai placé dans `~/.m2` depuis `maven-central.storage-download.googleapis.com`,
 - **`p41-pente-zone` (P41.1, pente et orientation)** : la carte des pentes lit les mêmes altitudes. `ReliefSampler`,
   le cache de tuiles décodées et le calcul de la pente et de l'orientation par pixel peuvent être communs.
   L'utilisateur a retenu l'orange des pentes au soleil (2 b) : posé sur leurs couches (IGN Pentes, niveaux de risque,
-  jaune, orange, rouge), il en change le sens des couleurs, et l'ombre aussi. À accorder avec eux avant P41.4.5,
-  aperçu à l'appui (spécification § 6.2 ; § 14.3 ci-dessous).
+  jaune, orange, rouge), il en change le sens des couleurs, et l'ombre aussi. C'est la question 9 (§ 15.2) ; la règle
+  retenue, à leur transmettre, et ce qu'elle leur demande : spécification § 11.3.
 
 ## 10. Idées pour plus tard (à classer par le Master dans `docs/idees-futur.md`)
 
@@ -361,7 +362,7 @@ retenue (statut en tête, § 1, 2, 5, 6.2, 6.3, 7.1, 8, 9 et 11.1).
 
 L'aperçu 14 (ligne de vue, sans question) accompagne les aperçus retenus. Les images n'ont pas été refaites : la
 légende de l'aperçu 09 parle encore de « l'icône du menu d'un point » (variante 1 a) ; avec le choix 1 b, la fiche
-s'ouvre par la ligne « Soleil et vue d'ici ».
+s'ouvre par la ligne « Soleil et vue d'ici » (corrigé depuis : § 15.1).
 
 ### 14.1 Question 3 : ce que le relief apporte à la fiche du soleil d'un point (texte pour l'utilisateur)
 
@@ -396,14 +397,77 @@ l'utilisateur.
    vert : les couleurs de la pente perdent leur sens. Piste proposée (spécification § 6.2) : ces couches restent
    au-dessus de l'ombre, de l'orange et de la sarcelle, qui ne se voient que là où elles laissent la carte sans
    couleur, et le panneau le dit. À accorder avec `p41-pente-zone` et à montrer en aperçu avant P41.4.5 ; à vous de
-   voir s'il faut en faire une question pour l'utilisateur.
+   voir s'il faut en faire une question pour l'utilisateur. Devenu la question 9 (§ 15.2).
 2. **D'où part l'outil**, conséquence de 1 b et 8 a : le menu d'un point s'ouvre sur le point central ; l'outil part
    du waypoint qui est sous lui, ou de la position quand la carte la suit, sinon du point central (spécification
    § 1). Rien de nouveau à l'écran : l'en-tête de l'aperçu 11 montre déjà le nom du waypoint et la source de
    l'altitude.
 3. **La bande d'horizon en été**, conséquence de 3 a : l'aperçu 09 couvre 95° à 265° d'azimut et monte à 33° ; en
    juin, le soleil se lève vers 55°, se couche vers 305° et monte à 67° à midi. La bande s'élargit à la course du
-   jour et monte avec elle (spécification § 5) ; son rendu d'été est à comparer à l'aperçu avec P41.4.5.
+   jour et monte avec elle (spécification § 5) ; son rendu d'été est à comparer à l'aperçu avec P41.4.5. Rendu
+   depuis : aperçu 15 (§ 15.3).
+
+## 15. Le cinquième message de la session maître : légendes, question 9, la fiche en été
+
+### 15.1 Légendes
+
+- Aperçu 09 : « Toucher la carte dans l'onglet Soleil, ou la ligne « Soleil et vue d'ici » du menu d'un point :
+  heures du soleil ici », au lieu de l'icône du menu d'un point (1 a). Aucune autre légende ne supposait 1 a ; elles
+  disent maintenant la variante retenue (2, 5, 7, 10 et 12 « non retenue » ; 3, 8, 9 et 11 « retenue »), et
+  l'introduction de la page les choix du 2026-12-08. `questions.md` : la ligne de l'image 09 dit comment la fiche
+  s'ouvre.
+- Les 25 rendus sont refaits (824 × 1912 px). Hors légendes, les anciens ne changent qu'au bord de quelques traits
+  (anticrénelage) : la page est maintenant à des positions entières (lignes de 22 px dans l'introduction).
+
+### 15.2 Question 9 : l'ombre, l'orange et le visible sur une couche de pentes
+
+- **Captures** : `rando-hiver-z14-ign-pentes-100.jpg` (demandée) et, pour le réglage du favori,
+  `rando-hiver-z14-reference.jpg` (IGN Pentes à 30 %) et `rando-hiver-z14-sans-ign-pentes.jpg` (sans la couche), même
+  cadrage, de `docs/previews/p41-captures/` (branche `conception/groupes-hierarchiques`). Elles ne sont pas copiées sur
+  cette branche : seuls les montages (`carte/pentes*.jpg`) le sont.
+- **Recalage** : le centre (première boîte, 45.97860, 6.95670) et l'échelle (1:84,059 sur un écran de densité 2,625)
+  donnent 5,08 m par pixel, zoom affiché 14,385, nord en haut. Vérifié sur le relief : la pente du relief corrèle le
+  mieux avec les pixels colorés sans décalage (0,53 ; 0,527 à 4 px), et sa moyenne croît d'une classe à la suivante
+  (21,4° hors classe, puis 29,2°, 31,6°, 34,4° et 39,0°).
+- **Scène** : le 8 décembre à 11:00 (soleil à 18,7°, azimut 159,6°), l'ombre couvre 67 % de la carte et 52 % de la
+  partie au-dessus du panneau ; la vue part d'un point à 1 570 m au-dessus du Tour, rayon 2 km, œil et cible à 1,7 m :
+  54 % visible. Mêmes formules que la spécification (§ 6.2, § 7.1).
+- **Variantes** (aperçus 17 à 22 à 100 %, 24 et 25 à 30 %) : a, les couches de pentes au-dessus, recommandée (le
+  point 14.3.1) ; b, tout au-dessus, comme validé ; c, comme a, et l'ombre ou le visible hachurés par-dessus les
+  pentes. Le panneau de a et de c le dit (note sous la légende ; « Masquer » dans a).
+- **Mesures** (spécification § 10 ; tableau pour l'utilisateur sous la question 9) : avec a, aucun écart ; avec b, à
+  100 %, plus aucune pente à l'ombre ou dans le visible ne se lit comme sa plage (écart 18 à 24), et au soleil de face
+  22,7 % des points de 40–45° se lisent 35–40° ; avec c, un quart des points (les traits) change.
+- **Ce que la mesure à 30 % a appris** : à 100 %, « au-dessus » par l'ordre des calques et un masque (aucune ombre
+  sous les couleurs des pentes) reviennent au même ; à 30 %, non. Le masque garde les couleurs exactes mais découpe
+  l'ombre en dentelle sur toute la carte ; l'ordre des calques laisse voir l'ombre à travers le voile et garde l'écart
+  entre plages voisines (35–40° et 40–45° à l'ombre : 13,4 sans l'outil, 14,2 avec a, 9,2 avec b). La règle proposée
+  est donc l'ordre des calques (spécification § 6.2).
+- **Pour la session « Pente, avalanche, zone et saison »** : la règle, et ce qu'elle lui demande (déclarer ses calques
+  de risque comme couches de pentes) : spécification § 11.3.
+- **Rien de privé** : les captures viennent de l'émulateur, position simulée au Tour (lieu public), et sont déjà
+  publiées sur la branche de conception ; les montages en gardent les boîtes (coordonnées du centre, échelle,
+  « ±5 m ↑ 1802 m », simulés). Images JPEG sans métadonnées EXIF (vérifié).
+
+### 15.3 La fiche un jour d'été (aperçu 15)
+
+L'outil le permettait : même point (centre de Chamonix, 1041 m), lundi 21 juin 2027, heure d'été. Soleil direct de
+07:37 à 18:48 (11 h 11) ; lever sans relief à 05:42 (azimut 54°), coucher à 21:27 (306°) ; midi solaire à 13:34, soleil
+à 67,5° ; heures dorées 05:19–06:28 et 20:40–21:50, toutes deux cachées par le relief ; heure bleue 05:03–05:19 et
+21:50–22:05 ; nuit à 22:05. La bande va de 44° à 316° (de E à O écrits dessous) et monte à 72°. Deux règles ajoutées
+pour le haut de la bande : l'heure s'écrit sous sa marque (« 14 h »), et la graduation de 70°, qui serait coupée,
+n'est pas écrite ; le rendu de décembre n'en change pas (spécification § 5). La carte derrière est ombrée à 10:30
+(soleil à 46,8°, azimut 105°) : 3 % d'ombre.
+
+### 15.4 Outils
+
+- `tools/relief/slope_layers.py` (nouveau) : recalage, classes, variantes, mesures et montages de la question 9 ;
+  `tools/relief/colour.py` (nouveau) : sRGB vers Lab et CIEDE2000, vérifié sur les paires de Sharma et contre
+  scikit-image 0.26.
+- `tools/relief/shadow.py` : `depth_at`, le balayage des aperçus sorti de `make_previews.py` pour servir aux deux ; les
+  images de `carte/` déjà publiées en sortent identiques à l'octet.
+- `make_previews.py` : la fiche et la carte ombrée du 21 juin ; `shoot.js` : rendus 15 à 25, ceux posés sur une
+  capture en JPEG (qualité 85 : une photo de carte pèse 2 à 3 Mo en PNG).
 
 2026-12-08, après l'essai de la session maître : champ de vision et ligne de vue lus au mètre sur les 100 premiers
 mètres (le champ de vision manquait le haut arrondi du sommet), test `tools/relief/test_view.py` ajouté (orientation,
@@ -433,5 +497,12 @@ mot sous chaque question ; spécification passée à la conception retenue (stat
 11.1) ; question 3 étayée (§ 14.1), bande d'horizon gardée ; alerte de demi-tour quand des altitudes manquent
 (spécification § 11.1, § 14.2) ; tâches, décision proposée 5 et autres sessions mises à jour (§ 6, 7 et 9) ; points
 nouveaux pour la session maître (§ 14.3) ; question 7 toujours ouverte. Rien n'est codé.
+
+2026-12-08, après le cinquième message de la session maître : légende de l'aperçu 09 (ligne « Soleil et vue d'ici »,
+choix 1 b) et légendes des variantes retenues ; question 9 (l'ombre, l'orange et le visible sur une couche de pentes)
+posée avec ses aperçus sur les captures d'IGN Pentes à 100 % (16 à 22) et à 30 % (23 à 25), et mesurée (écart de
+couleur et écart entre plages voisines ; la règle recommandée suit l'ordre des calques, un masque découpant l'ombre
+en dentelle à 30 %) ; fiche d'un jour d'été (aperçu 15) ; spécification (statut, § 5, 6.2, 7.1, 10 et 11.3), tâches
+(§ 6) et autres sessions (§ 9) mis à jour (§ 15). Rien n'est codé.
 
 Conception prête, en attente des choix

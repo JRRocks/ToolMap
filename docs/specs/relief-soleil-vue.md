@@ -5,7 +5,8 @@
 > la conception décrite ici : ligne « Soleil et vue d'ici » du menu d'un point (1 b), ombre et pentes au soleil en
 > orange (2 b), bande d'horizon (3 a), visible coloré (4 a), une personne visée (5 a), dernier soleil derrière les
 > crêtes pour l'alerte de demi-tour (6 c), altitude connue du point (8 a). La ligne « Altitudes (soleil, vue) »
-> d'« Enregistrer une zone » (question 7, § 9) attend sa réponse. Rien n'est codé dans l'application : le code attend
+> d'« Enregistrer une zone » (question 7, § 9) attend sa réponse, comme l'ombre, l'orange et le visible sur une couche
+> de pentes (question 9, § 6.2, posée le 2026-12-08). Rien n'est codé dans l'application : le code attend
 > le feu vert de la session maître. Le prototype qui a servi aux mesures est dans `tools/relief/` (Python, Rust et
 > Java, hors du build). Propositions N3 et N6 de `docs/plan-propositions-2026-12.md` § 3.3.
 
@@ -211,13 +212,16 @@ change de jour : l'horizon ne dépend pas de la date, seule la course du soleil 
 **Bande d'horizon de la fiche** (question 3 a, aperçu 9) : l'horizon du point déroulé de l'est à l'ouest en passant
 par le sud, en gris, sous un ciel clair ; la course du soleil du jour par-dessus, en trait plein orange quand il
 éclaire le point, en pointillé quand une crête le cache, une marque toutes les deux heures (blanche cachée, orange au
-soleil) ; une ligne de hauteur tous les 10°, SE, S et SO sous la bande. Elle couvre au moins de 95° à 265° et
-s'élargit à la course du jour, du lever au coucher plus 10° de chaque côté (environ 45° à 315° le 21 juin à
-Chamonix) : la largeur à l'écran reste la même, les degrés s'y serrent en été. Le haut suit le relief et le soleil :
-au moins 30°, et 4° au-dessus du plus haut de l'horizon dans la bande comme de la hauteur du soleil à midi (33° le 8
-décembre au centre de Chamonix ; vers 72° le 21 juin, où le soleil monte à 67° et où le relief n'occupe plus que le
-bas de la bande). L'aperçu 9 montre décembre ; le rendu d'un jour d'été est à comparer à l'aperçu avec la tâche
-P41.4.5, et un écart repasse par un aperçu. Ce que le relief y apporte : les vraies heures de soleil du point, et la
+soleil) ; une ligne de hauteur tous les 10° ; sous la bande, les directions de 45° en 45° (NE, E, SE, S, SO, O, NO)
+qui y tombent à plus de 4° des bords. Elle couvre au moins de 95° à 265° et s'élargit à la course du jour, du lever
+au coucher plus 10° de chaque côté (44° à 316° le 21 juin au centre de Chamonix, de E à O sous la bande) : la largeur
+à l'écran reste la même, les degrés s'y serrent en été. Le haut suit le relief et le soleil : au moins 30°, et 4°
+au-dessus du plus haut de l'horizon dans la bande comme de la hauteur du soleil à midi (33° le 8 décembre au centre
+de Chamonix ; 72° le 21 juin, où le soleil monte à 67,5° et où le relief n'occupe plus que le bas de la bande). Près
+du haut, l'heure s'écrit sous sa marque, et une graduation de hauteur qui serait coupée par le bord n'est pas
+écrite. L'aperçu 9 montre le 8 décembre, l'aperçu 15 le 21 juin (soleil direct de 07:37 à 18:48, 11 h 11 ; lever au
+NE à 05:42, coucher au NO à 21:27 ; les deux heures dorées cachées par le relief) ; un écart du rendu codé repasse
+par un aperçu. Ce que le relief y apporte : les vraies heures de soleil du point, et la
 crête qui le cache (au centre de Chamonix le 8 décembre, soleil direct de 12:09 à 16:06, 3 h 57 sur 8 h 47 de jour ;
 `docs/previews/p41-relief/rapport.md` § 14).
 
@@ -244,7 +248,7 @@ plus vite, et les bandes de distance n'y changent presque rien (99,94 à 100 %).
 ### 6.2 Affichage
 
 - Les tuiles du soleil (ombre et pentes au soleil) sont **un calque** posé au-dessus des cartes et sous les traces
-  (pas une recette d'une carte), servi par `TileInterceptor` comme les tuiles calculées de P20 et P26 : adresse
+  (sous une couche de pentes, selon la question 9 : ci-dessous ; pas une recette d'une carte), servi par `TileInterceptor` comme les tuiles calculées de P20 et P26 : adresse
   `https://tiles.toolmap.local/relief-shadow/{z}/{x}/{y}?sun=<azimut>,<hauteur>` (dixièmes de degré). Jamais
   enregistrées.
 - L'ombre et l'éclairement des pentes se calculent par **tuile d'altitude** (zoom ≤ 13) et se gardent en mémoire pour
@@ -261,14 +265,31 @@ plus vite, et les bandes de distance n'y changent presque rien (99,94 à 100 %).
     différences centrées sur la grille des altitudes (en mètres), comme l'ombrage du fond de l'aperçu
     (`tools/relief/make_previews.py`) ;
   - légende du panneau : « Ombre du relief » et « Soleil de face ».
-- **À accorder avant le code de l'écran (P41.4.5), avec la session `p41-pente-zone`** : l'ombre et l'orange se posent
-  sur les cartes, donc aussi sur une couche dont les couleurs ont un sens : IGN Pentes du favori « Rando Hiver »
-  (jaune, orange, rouge et violet de 30° à plus de 45° ; capture
-  `docs/previews/p41-captures/rando-hiver-z14-ign-pentes-100.jpg` de la branche `conception/groupes-hierarchiques`),
-  ou les niveaux de risque proposés par `p41-pente-zone`. Ils en changent les couleurs : teinté d'orange, un jaune de
-  30 à 35° tire vers l'orange de 35 à 40°, un rouge de 40 à 45° aussi ; à l'ombre, un jaune devient olive et un
-  orange brun. Piste proposée, à montrer en aperçu : ces couches restent au-dessus de l'ombre et de l'orange, qui ne
-  se voient alors que là où elles laissent la carte sans couleur ; le panneau le dit.
+- **Sur une couche de pentes (question 9, posée le 2026-12-08, réponse attendue ; aperçus 16 à 25)** : l'ombre et
+  l'orange se posent sur les cartes, donc aussi sur une couche dont les couleurs ont un sens : IGN Pentes du favori
+  « Rando Hiver » (jaune, orange, rouge et violet de 30° à plus de 45°, à 30 % d'opacité dans le favori ; captures
+  `rando-hiver-z14-*.jpg` de `docs/previews/p41-captures/`, branche `conception/groupes-hierarchiques`), ou les
+  niveaux de risque proposés par `p41-pente-zone` (§ 11.3). Par-dessus, ils en changent le sens (mesures, § 10) : à
+  100 %, plus aucune pente à l'ombre ne ressemble à la légende (un jaune devient olive, un orange brun), et au soleil
+  de face 23 % du rouge (40–45°) se lit comme l'orange (35–40°) : la pente paraît moins raide qu'elle n'est.
+  - **Recommandé (9 a) : les couches de pentes restent au-dessus** de l'ombre, de l'orange et du visible (§ 7.1),
+    **par l'ordre des calques** : le calque du soleil (et celui du champ de vision) se glisse juste sous la plus basse
+    couche de pentes affichée, au lieu d'aller au-dessus de toutes les cartes ; chaque couche garde son opacité. À
+    100 %, l'ombre ne se voit que là où la couche laisse la carte sans couleur, et les couleurs des pentes ne changent
+    pas. À 30 %, l'ombre se voit à travers leur voile, et deux plages voisines restent aussi distinctes qu'avant (écart
+    entre 35–40° et 40–45° à l'ombre : 13,4 sans l'outil, 14,2). Un masque (aucune ombre sous les couleurs des pentes)
+    garderait leurs couleurs exactes à toute opacité, mais à 30 % il découpe l'ombre en dentelle : non retenu.
+  - Le panneau le dit, sous la légende, tant qu'une couche de pentes est affichée : « IGN Pentes reste au-dessus de
+    l'ombre et du soleil de face. » (onglet Vue : « IGN Pentes reste au-dessus du visible coloré. » ; le nom est celui
+    de la couche), avec un bouton « Masquer » qui cache la couche tant que l'outil est ouvert, sans changer le favori
+    (il devient alors « Afficher »).
+  - Variantes : b, tout au-dessus (la conception validée avant la question 9, aperçus 18, 21 et 25) ; c, comme a, et
+    l'ombre hachurée par-dessus les couches de pentes (traits de 1,2 dp tous les 6 dp, à 80 %, en `#23395B` ; en
+    sarcelle pour le visible ; aperçus 19 et 22), avec la note « Sur IGN Pentes, l'ombre est hachurée : la pente
+    reste lisible entre les traits. ».
+  - Ce qu'est une couche de pentes, à accorder avec `p41-pente-zone` : IGN Pentes, reconnue à sa source (`ign-pentes`
+    des sources intégrées, ou toute source dont l'adresse demande la couche WMTS
+    `GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN`), et les calques de risque de `p41-pente-zone`, qui se déclarent tels.
 - Le curseur d'heure se déplace par pas de 5 minutes ; l'ombre se recalcule **au lâcher** du curseur (pendant le
   glissement, l'ombre précédente reste, comme l'anti-clignotement `BandSwap` de P20). Le soleil bouge de 1,25° en
   azimut par pas de 5 minutes : deux positions voisines ne partagent pas leurs tuiles.
@@ -326,8 +347,8 @@ l'émulateur**, ombre et orange ensemble, avant de fixer le pas du curseur (tâc
   les bandes, 486 échantillons par rayon au lieu de 844 à 10 km.
 - Affichage (question 4 a, aperçu 11 ; la proposition N6 dit « colorer tout ce qui est visible ») : le visible en
   sarcelle `#14918C` à 40 %, le caché laissé tel quel ; le cercle du rayon en tirets, l'observateur marqué d'un œil ;
-  dans le panneau, la légende « Visible depuis ce point » et la part visible en pour cent. La question de l'orange
-  sur les couches de pentes (§ 6.2) se pose aussi pour la sarcelle : à régler de la même façon.
+  dans le panneau, la légende « Visible depuis ce point » et la part visible en pour cent. Sur une couche de pentes,
+  la sarcelle suit la même règle que l'ombre (question 9, § 6.2 ; aperçus 20 à 22).
 
 ### 7.2 Ligne de vue
 
@@ -496,6 +517,30 @@ Le 20 mars 2027 : 09:25 → 17:22 ; le 21 juin 2027 : 07:37 → 18:48 (heure d'�
 5 km est visible (13 % avec le relief seul) ; ligne de vue sur 3,6 km de ce waypoint vers un point à 1 690 m, cachée
 par un relief à 3,3 km (1 824 m) qui dépasse la ligne de 67 m (72 m avec le relief seul).
 
+**Couches de pentes** (`slope_layers.py`, question 9 ; `colour.py` : CIEDE2000, vérifié sur les paires de Sharma et
+contre scikit-image). Captures de l'application (« Rando Hiver » au zoom 14,4, au-dessus du Tour ; IGN Pentes à
+100 %, à 30 % et masquée, même cadrage) recalées sur le relief : le centre et l'échelle des boîtes d'information
+donnent 5,08 m par pixel ; la pente du relief corrèle le mieux avec les pixels colorés sans décalage (0,53), et sa
+moyenne croît d'une classe IGN à la suivante (21,4° hors classe, puis 29,2°, 31,6°, 34,4° et 39,0° : le relief à 30 m
+adoucit les pentes). Le 8 décembre à 11:00 (soleil à 18,7°, azimut 159,6°), l'ombre couvre 67 % de la carte ; depuis
+1 570 m, 54 % du disque de 2 km est visible. Un point se lit comme une classe si la couleur de sa légende est à moins
+de 12 ; un écart au-delà de 2 se voit. Sur les points de chaque classe (30–35°, 35–40°, 40–45°, > 45°) que l'outil
+recouvre, écart avant / après et part lue comme une autre classe ou aucune, à 100 % :
+
+| Variante | Ombre | Soleil de face | Visible |
+|---|---|---|---|
+| a | 0 | 0 | 0 |
+| b | 23,8, 22,4, 20,9, 19,7 ; 100 % | 2,5, 3,2, 3,8, 7,7 ; 5, 6, 23 (lus 35–40°) et 32 % | 18,8, 22,4, 18,1, 20,8 ; 100 % |
+| c | 9,7, 8,6, 7,7, 7,3 ; 22 à 23 % (les traits) | 0 | 7,0, 9,4, 10,2, 8,8 ; 22 à 24 % |
+
+Écart entre deux classes voisines (30–35 | 35–40, 35–40 | 40–45, 40–45 | > 45) sur un même point, avant et après :
+à 100 %, 41,3, 17,1 et 34,8 ; b à l'ombre 32,9, 16,5 et 26,8 (elles restent distinctes entre elles, mais aucune ne
+ressemble plus à la légende) ; b dans le visible 26,9, 26,7 et 33,4. À 30 %, la capture vaut 0,30 de celle à 100 %
+posée sur celle sans la couche (opacité ajustée par classe : 0,295 à 0,303) ; à l'ombre, sans l'outil 18,2, 13,4 et
+15,5 ; a (ordre des calques) 22,4, 14,2 et 17,5 ; b 15,9, 9,2 et 11,4 ; le masque les garde (18,2, 13,4 et 15,5) mais
+découpe l'ombre en dentelle. Dans le visible : sans l'outil 18,8, 13,2 et 15,5 ; a 15,2, 19,0 et 21,6 ; b 9,2, 8,9
+et 10,4 ; c 12,8, 15,5 et 17,6.
+
 ## 11. Pour les autres sessions
 
 ### 11.1 L'heure limite de l'alerte de demi-tour (P41.6, session `p41-sortie`)
@@ -555,6 +600,23 @@ avec le relief connu ne peut être que trop tard, jamais trop tôt. L'alerte fai
 
 Ce que `p41-relief` ne décide pas : le modèle radio (pertes, diffraction derrière une crête, puissance), la liste des
 antennes et leur affichage.
+
+### 11.3 Les couches de pentes de `p41-pente-zone` (question 9)
+
+L'ombre, l'orange du soleil de face et la sarcelle du visible changent le sens des couleurs d'une couche de pentes
+posée dessous (§ 6.2, mesures § 10). La question 9 (posée le 2026-12-08) en décide ; la règle vaut pour les niveaux de
+risque que propose `p41-pente-zone` (jaune, orange, rouge) comme pour IGN Pentes :
+
+- **a (recommandé)** : les couches de pentes restent au-dessus, par l'ordre des calques ; le calque du soleil et celui
+  du champ de vision passent juste sous la plus basse couche de pentes affichée, et chacune garde son opacité. Pour
+  `p41-pente-zone` : déclarer ses calques de risque comme couches de pentes (une propriété du calque, que l'outil lit)
+  et les garder transparents là où ils ne disent rien. Le panneau de l'outil les nomme (« … reste au-dessus de l'ombre
+  et du soleil de face ») et « Masquer » les cache tant que l'outil est ouvert.
+- b : l'ombre, l'orange et la sarcelle par-dessus ; leurs légendes ne valent plus à l'ombre ni dans le visible.
+- c : comme a, et l'ombre ou le visible hachurés par-dessus leurs calques (traits de 1,2 dp tous les 6 dp, à 80 %).
+
+`tools/relief/slope_layers.py` mesure une capture de leurs couleurs de la même façon (les teintes de la légende y sont
+lues sur la capture ; les seuils qui les trouvent sont ceux d'IGN Pentes, à adapter).
 
 ## 12. Limites
 

@@ -26,6 +26,11 @@ LAT, LON = 45.9237, 6.8694                    # town centre, a public place
 TZ = dt.timezone(dt.timedelta(hours=1))       # CET in December
 DAY = dt.date(2026, 12, 8)
 SHADOW_TIME = dt.datetime(2026, 12, 8, 10, 30, tzinfo=TZ)
+TZ_SUMMER = dt.timezone(dt.timedelta(hours=2))  # CEST
+SUMMER_DAY = dt.date(2027, 6, 21)                # the next June solstice, a Monday
+SUMMER_TIME = dt.datetime(2027, 6, 21, 10, 30, tzinfo=TZ_SUMMER)
+DAYS_FR = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."]
+MONTHS_FR = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 W_CSS, H_CSS, DPR = 412, 892, 2
 S13 = 1.505                                   # z13 pixels per CSS pixel (about 20 m per CSS pixel)
 ANCHOR = (206.0, 250.0)                       # where the town centre sits on the screen (CSS px)
@@ -38,9 +43,9 @@ def ms(t):
     return t.timestamp() * 1000.0
 
 
-def hm(epoch_ms):
+def hm(epoch_ms, tz=None):
     """Local time rounded to the nearest minute, as the app shows it."""
-    return dt.datetime.fromtimestamp((epoch_ms + 30000.0) / 1000.0, TZ).strftime("%H:%M")
+    return dt.datetime.fromtimestamp((epoch_ms + 30000.0) / 1000.0, tz or TZ).strftime("%H:%M")
 
 
 # Device pixel centres -> global z13 pixel coordinates.
@@ -99,31 +104,7 @@ save(base, "carte.jpg")
 
 # --- Shadow of the relief at SHADOW_TIME: sweep on a composite grid (z13 near, coarser zooms far away).
 el, az = S.position(ms(SHADOW_TIME), LAT, LON)
-tan_e = math.tan(math.radians(el))
-gx0, gy0 = int(math.floor(X.min())) - 2, int(math.floor(Y.min())) - 2
-gw, gh = int(math.ceil(X.max())) + 3 - gx0, int(math.ceil(Y.max())) + 3 - gy0
-reach = min(30000.0, (4810.0 - float(E.min())) / tan_e)
-m = int(math.ceil(reach / cell13)) + 4
-cgx0, cgy0, cgw, cgh = gx0 - m, gy0 - m, gw + 2 * m, gh + 2 * m
-grid = np.full((cgh, cgw), np.nan, np.float32)
-for r0 in range(0, cgh, 400):
-    rows = slice(r0, min(cgh, r0 + 400))
-    yy, xx = np.mgrid[cgy0 + r0:cgy0 + rows.stop, cgx0:cgx0 + cgw].astype(np.float64)
-    dxw = np.maximum(0, np.maximum(gx0 - xx, xx - (gx0 + gw - 1)))
-    dyw = np.maximum(0, np.maximum(gy0 - yy, yy - (gy0 + gh - 1)))
-    dist = np.maximum(dxw, dyw) * cell13
-    block = np.full(xx.shape, np.nan, np.float32)
-    for z, limit in ((13, 3000.0), (12, 6000.0), (11, 12000.0), (10, 1e9)):
-        sel = np.isnan(block) & (dist <= limit)
-        if sel.any():
-            f = 2.0 ** (13 - z)
-            block[sel] = dem.sample(z, (xx[sel] + 0.5) / f, (yy[sel] + 0.5) / f)
-    grid[rows] = block
-grid = np.nan_to_num(grid, nan=-1e9)
-depth, cells = SH.sweep(grid, cell13, (m, m, gw, gh), az, tan_e, max_len=30000.0)
-# depth[i, j] is the window cell whose centre is global (gx0 + j + 0.5, gy0 + i + 0.5)
-dd = SH.bilinear(depth.astype(np.float64), X - gx0 - 0.5, Y - gy0 - 0.5)
-dd = np.where(np.isfinite(dd), dd, -1.0)
+dd, cells, reach = SH.depth_at(dem, X, Y, float(E.min()), az, el, cell13)
 shade = np.clip(dd / 6.0, 0.0, 1.0)
 sun_vec = (math.sin(math.radians(az)) * math.cos(math.radians(el)),
            math.cos(math.radians(az)) * math.cos(math.radians(el)), math.sin(math.radians(el)))
@@ -137,29 +118,52 @@ visible_rows = slice(0, 470 * DPR)
 print(f"shadow {SHADOW_TIME:%H:%M}: sun az {az:.1f} el {el:.1f}, reach {reach / 1000:.1f} km, sweep {cells} cells, "
       f"shadowed {np.mean(dd[visible_rows] > 0) * 100:.0f}% of the visible map, town centre depth {dd[town_i, town_j]:.0f} m")
 
-# --- Sun card for the town centre: horizon, sun path, times.
-day_utc = ms(dt.datetime(DAY.year, DAY.month, DAY.day, tzinfo=dt.timezone.utc))
-local_midnight = ms(dt.datetime(DAY.year, DAY.month, DAY.day, tzinfo=TZ))
+# --- Sun card for the town centre: horizon, sun path, times; on the previews' day and on the next June solstice, when
+# the sun rises in the north-east and climbs to 67 degrees (the strip widens, spec § 5).
 haz, hor, hdist, helev, ground = H.horizon(dem, LAT, LON, step_deg=0.5, max_dist=60000.0)
-ev = S.day_events(day_utc, LAT, LON)
-direct = H.direct_sun(haz, hor, LAT, LON, local_midnight)
-path = []
-for k in range(0, 13 * 60 + 1, 4):
-    t = local_midnight + (6 * 60 + k) * 60000.0
-    e, a = S.position(t, LAT, LON)
-    h = float(np.interp(a, np.append(haz, 360.0), np.append(hor, hor[0])))
-    path.append([round(a, 2), round(e, 2), bool(e + 0.266 > h), hm(t)])
-noon_el, noon_az = S.position(ev["noon"], LAT, LON)
-card = {
-    "ground": round(ground), "horizon": [[float(a), round(float(h), 2)] for a, h in zip(haz, hor)],
-    "path": path, "direct": [[hm(a), hm(b)] for a, b in direct],
-    "direct_minutes": round(sum(b - a for a, b in direct) / 60000.0),
-    "noon": hm(ev["noon"]), "noon_el": round(noon_el, 1),
-    "events": {k: hm(v) for k, v in ev.items() if v is not None and k != "noon"},
-    "south_horizon": round(float(hor[int(180 / 0.5)]), 1), "south_dist_km": round(float(hdist[int(180 / 0.5)]) / 1000, 1),
-}
-print(f"card: ground {ground:.0f} m, direct sun {card['direct']}, noon {card['noon']} ({card['noon_el']} deg), "
-      f"events {card['events']}")
+
+
+def sun_card(day, tz, first_hour, last_hour):
+    day_utc = ms(dt.datetime(day.year, day.month, day.day, tzinfo=dt.timezone.utc))
+    local_midnight = ms(dt.datetime(day.year, day.month, day.day, tzinfo=tz))
+    ev = S.day_events(day_utc, LAT, LON)
+    direct = H.direct_sun(haz, hor, LAT, LON, local_midnight)
+    path = []
+    for k in range(0, (last_hour - first_hour) * 60 + 1, 4):
+        t = local_midnight + (first_hour * 60 + k) * 60000.0
+        e, a = S.position(t, LAT, LON)
+        h = float(np.interp(a, np.append(haz, 360.0), np.append(hor, hor[0])))
+        path.append([round(a, 2), round(e, 2), bool(e + 0.266 > h), hm(t, tz)])
+    noon_el, noon_az = S.position(ev["noon"], LAT, LON)
+    return {
+        "ground": round(ground), "horizon": [[float(a), round(float(h), 2)] for a, h in zip(haz, hor)],
+        "path": path, "direct": [[hm(a, tz), hm(b, tz)] for a, b in direct],
+        "direct_minutes": round(sum(b - a for a, b in direct) / 60000.0),
+        "noon": hm(ev["noon"], tz), "noon_el": round(noon_el, 1),
+        "events": {k: hm(v, tz) for k, v in ev.items() if v is not None and k != "noon"},
+        "south_horizon": round(float(hor[int(180 / 0.5)]), 1), "south_dist_km": round(float(hdist[int(180 / 0.5)]) / 1000, 1),
+        "rise_az": round(S.position(ev["sun_rise"], LAT, LON)[1], 1), "set_az": round(S.position(ev["sun_set"], LAT, LON)[1], 1),
+        "date": f"{DAYS_FR[day.weekday()]} {day.day} {MONTHS_FR[day.month - 1]}",
+    }
+
+
+card = sun_card(DAY, TZ, 6, 19)
+card_summer = sun_card(SUMMER_DAY, TZ_SUMMER, 4, 23)
+for name, c in (("card", card), ("summer card", card_summer)):
+    print(f"{name} {c['date']}: ground {c['ground']} m, direct sun {c['direct']}, noon {c['noon']} ({c['noon_el']} deg), "
+          f"rise az {c['rise_az']}, set az {c['set_az']}, events {c['events']}")
+
+# Shadow and sun-facing slopes on the summer morning (choice 2 b), behind the summer card.
+el_s, az_s = S.position(ms(SUMMER_TIME), LAT, LON)
+dd_s, cells_s, reach_s = SH.depth_at(dem, X, Y, float(E.min()), az_s, el_s, cell13)
+shade_s = np.clip(dd_s / 6.0, 0.0, 1.0)
+sun_s = (math.sin(math.radians(az_s)) * math.cos(math.radians(el_s)),
+         math.cos(math.radians(az_s)) * math.cos(math.radians(el_s)), math.sin(math.radians(el_s)))
+cos_s = (-dzx * sun_s[0] - dzn * sun_s[1] + sun_s[2]) / norm
+warm_s = 0.34 * np.clip((cos_s - 0.30) / 0.60, 0.0, 1.0) * (1.0 - shade_s)
+save(over(over(base, (245, 176, 65), warm_s), (35, 57, 91), 0.46 * shade_s), "carte-ete-ombre-b.jpg")
+print(f"summer shadow {SUMMER_TIME:%H:%M}: sun az {az_s:.1f} el {el_s:.1f}, reach {reach_s / 1000:.1f} km, "
+      f"shadowed {np.mean(dd_s[visible_rows] > 0) * 100:.0f}% of the visible map")
 
 # --- Viewshed from the Brévent, a summit north-west of the town, opened from a waypoint at its summit that carries the
 # official altitude: the 30 m relief puts the summit lower and rounder, so the eye stands on the known altitude
@@ -206,7 +210,9 @@ print(f"line of sight: {L:.0f} m, A {sight['a_ground']:.0f} m (relief {prof[0]:.
       f"{-sight['clearance']:.1f} m, the viewshed {-float(V.clearance(polar, [bxg], [byg], [prof[-1]], TARGET)[0]):.1f} m")
 
 data = {"day": DAY.isoformat(), "shadow_time": SHADOW_TIME.strftime("%H:%M"), "sun": {"az": round(az, 1), "el": round(el, 1)},
-        "town_css": list(ANCHOR), "card": card, "view": view, "los": los_data,
+        "town_css": list(ANCHOR), "card": card, "card_summer": card_summer,
+        "summer": {"time": SUMMER_TIME.strftime("%H:%M"), "az": round(az_s, 1), "el": round(el_s, 1)},
+        "view": view, "los": los_data,
         "map_km": [round(W_CSS * S13 * cell13 / 1000, 1), round(H_CSS * S13 * cell13 / 1000, 1)],
         "metres_per_css_px": round(S13 * cell13, 2)}
 with open(os.path.join(out, "data.js"), "w") as f:
