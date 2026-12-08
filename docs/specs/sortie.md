@@ -111,17 +111,20 @@ temps prévu          = déplacement × rythme du jour × (1 + pauses)
 
 ### 2.3 L'heure de la nuit (`NightClock`)
 
-Une interface de `:core` (`fr.toolmap.core.sun`), plusieurs sources (question 2) :
+Une petite classe de `:core` (`fr.toolmap.core.sortie.NightClock`) qui choisit l'heure à ne pas dépasser parmi
+plusieurs sources (question 2). Le soleil vient de la brique `fr.toolmap.core.sun` que pose **P41.4.1** (session
+`p41-relief`, `docs/specs/relief-soleil-vue.md` sur sa branche : `Sun`, `SunDay.of(dayStartMs, lat, lon)`, NOAA de la
+Library itérée, sans altitudes) ; si P41.6 passe avant, il pose cette brique selon la même spécification.
 
 | Source | Calcul | Disponible |
 |---|---|---|
-| **Coucher du soleil** (par défaut) | `SolarCalculator` de la Library, repris dans `fr.toolmap.core.sun` (NOAA, zénith 90,833°) au point d'arrivée (`S` en aller et retour ou en boucle, `T` en aller seulement), le jour de la sortie | tout de suite |
-| **Fin du crépuscule civil** | la même brique, étendue au zénith de 96° (soleil à 6° sous l'horizon : on y voit encore sans lampe en terrain découvert) | tout de suite (extension de quelques lignes, testée contre les tables de la NOAA) |
-| **Soleil derrière les crêtes** | l'heure où le soleil passe derrière le relief vu depuis le point d'arrivée, **fournie par `p41-relief`** (P41.4) : `RidgeSun.sunsetBehindRidges(lat, lon, date): Instant?` sur les altitudes stockées ; plus tôt que le coucher au fond d'une vallée | quand P41.4 existe ; sans altitudes stockées autour du point, repli sur le coucher, dit dans la feuille |
+| **Coucher du soleil** (par défaut) | `SunDay.sunset` (soleil à −0,833°) au point d'arrivée (`S` en aller et retour ou en boucle, `T` en aller seulement), le jour de la sortie | avec P41.4.1 (sans altitudes) |
+| **Fin du crépuscule civil** | `SunDay.civilDusk` (soleil à −6° : on y voit encore sans lampe en terrain découvert, pas en forêt) | avec P41.4.1 |
+| **Dernier soleil, derrière les crêtes** | `TerrainSun.lastDirectSun(Horizon.of(relief, lat, lon), lat, lon, …)` (P41.4) : le dernier instant de soleil direct au point d'arrivée. C'est « rentrer au soleil » (froid, neige qui regèle), pas « rentrer de jour » : le ciel reste clair quand le soleil passe derrière une crête. Plus tôt que le coucher au fond d'une vallée | quand P41.4 existe ; il faut les altitudes autour du point (jusqu'à 60 km) ; sans elles, repli sur le coucher, dit dans la feuille |
 | **Heure choisie** | une heure donnée par l'utilisateur (dernier bus, fermeture du refuge) | tout de suite |
 | **Heure de retour confiée au veilleur** | si une sortie est confiée (P41.8), son heure de retour : on vise la plus tôt des deux | avec P41.8 |
 
-- Jour ou nuit polaire (`polarDay`, `polarNight`) : pas d'heure de nuit, la ligne dit « Pas de nuit aujourd'hui » ou
+- Jour ou nuit polaire (`SunDay.polar`) : pas d'heure de nuit, la ligne dit « Pas de nuit aujourd'hui » ou
   « Nuit polaire » et seule l'heure choisie compte.
 - Le jour de la sortie est celui de l'heure prévue d'arrivée (une sortie qui passe minuit vise le coucher du lendemain).
 - Marge (aucune, 15, 30 ou 60 min) : retirée de `D`. Avec le coucher, le crépuscule laisse déjà une demi-heure environ.
@@ -454,11 +457,12 @@ Aucun journal ni ticket ne contient ces textes (`ProblemScrubber`).
 
 ## 5. Liens avec les autres sessions
 
-- **`p41-relief` (P41.4)** : la source « Soleil derrière les crêtes » de `NightClock` attend de P41.4 une fonction de
-  `:core` du genre `RidgeSun.sunsetBehindRidges(lat, lon, date): Instant?` (heure où le soleil passe sous l'horizon
-  local vu depuis le point, `null` sans altitudes autour). Tant qu'elle n'existe pas, la source n'est pas proposée.
-  La brique `fr.toolmap.core.sun` (soleil de la Library) est commune aux deux sessions : la première à la coder la
-  pose, l'autre la reprend.
+- **`p41-relief` (P41.4)**, lu sur sa branche le 2026-12-08 (`docs/specs/relief-soleil-vue.md` § 11.1) : le coucher
+  et le crépuscule viennent de `SunDay` (P41.4.1, sans altitudes) ; la source « Dernier soleil, derrière les crêtes »
+  attend `Horizon` et `TerrainSun.lastDirectSun` (P41.4) et n'est pas proposée avant. La brique `fr.toolmap.core.sun`
+  est commune : la première session à la coder la pose, l'autre la reprend. **Sa question 6 et ma question 2 sont la
+  même** : elle recommande la fin du crépuscule civil, je recommande le coucher (marge pour une fin de retour en forêt
+  et pour l'erreur de l'allure) ; une seule réponse vaut pour les deux.
 - **`p41-sans-reseau` (P41.9)** : le SMS chiffré entre membres pourra porter l'état court d'une sortie (« de retour »,
   « nouvelle heure ») et la dernière position (§ 4.5).
 - **`p41-interface` (P41.16, mode nuit rouge)** : l'écran d'alarme du veilleur suit le thème ; en mode nuit rouge, le
@@ -468,11 +472,12 @@ Aucun journal ni ticket ne contient ces textes (`ProblemScrubber`).
 
 - **JVM (`:core`)** : `PaceLearnerTest` (traces synthétiques à allure connue : vitesses retrouvées à 2 % près ;
   pauses sorties du temps de déplacement ; classe sans données → DIN ; tronçon en voiture sans effet sur la médiane) ;
-  `NightClockTest` (coucher et crépuscule contre les tables de la NOAA à la minute, jour et nuit polaires, passage
-  de minuit) ; `TurnaroundTest` (l'exemple du § 2.4 au mètre et à la minute, les trois modes, « trop tard », sans
-  altitude, hystérésis) ; `FollowRefTest` (`untilMillis` lu et écrit, ancien JSON sans le champ) ; `OutingWireTest`
-  (aller-retour binaire, fusion des deux moitiés dans tous les ordres, états définitifs, version ancienne qui jette la
-  trame) ; `MeshNodeOutingTest` (rejeu à une nouvelle liaison, case du serveur réparée, clôture et effacement).
+  `NightClockTest` (choix de la source, marge, la plus tôt de la nuit et de l'heure confiée, jour et nuit polaires,
+  passage de minuit ; le soleil lui-même est testé par P41.4.1) ; `TurnaroundTest` (l'exemple du § 2.4 au mètre et à
+  la minute, les trois modes, « trop tard », sans altitude, hystérésis) ; `FollowRefTest` (`untilMillis` lu et
+  écrit, ancien JSON sans le champ) ; `OutingWireTest` (aller-retour binaire, fusion des deux moitiés dans tous les
+  ordres, états définitifs, version ancienne qui jette la trame) ; `MeshNodeOutingTest` (rejeu à une nouvelle liaison,
+  case du serveur réparée, clôture et effacement) ; `RescueScriptTest` (texte du 112, degrés-minutes-secondes).
 - **Robolectric** : rendus des écrans à côté des aperçus validés (`GuidanceRenderTest` pour les pastilles et
   `OutingBeforeRenderTest` pour Réglages ▸ Alertes, la puce d'enregistrement, la fenêtre « Enregistrer une trace », le
   menu Position et l'écran du partage, déjà écrits pour l'état actuel) ; `OutingAlarmTest` (alarme réglée, relancée au

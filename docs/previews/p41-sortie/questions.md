@@ -35,8 +35,14 @@ notification qui vibre et sonne selon Réglages ▸ Alertes ; la durée de la pa
   demi-heure de crépuscule, comme une marge.
 - **B** : la fin du crépuscule civil (17:27). On y voit encore sans lampe en terrain découvert, mais pas en forêt ni
   au fond d'une combe.
-- **C** : l'heure où le soleil passe derrière les crêtes, dès qu'elle existe (P41.4, session `p41-relief`) ; le
-  coucher du soleil en attendant, et là où les altitudes manquent.
+- **C** : le dernier soleil derrière les crêtes au point où l'on rentre, dès qu'il existe (P41.4, session
+  `p41-relief`) ; le coucher du soleil en attendant, et là où les altitudes manquent. C'est « rentrer au soleil »
+  (froid, neige qui regèle) plutôt que « rentrer de jour » : le ciel reste clair quand le soleil passe derrière une
+  crête.
+
+**C'est aussi la question 6 de la session `p41-relief`** : une seule réponse vaut pour les deux. Elle recommande la
+fin du crépuscule civil (après, il faut une lampe) ; je recommande le coucher, pour garder une marge quand la fin du
+retour passe en forêt (le bois des Fayes de l'exemple) et pour l'erreur de l'allure prévue.
 
 Dans les trois, le détail (image 7) permet de changer pour une sortie : coucher, crépuscule, heure choisie (dernier
 bus, fermeture du refuge), crêtes quand elles existent, avec une marge (aucune, 15, 30 ou 60 min). Si une sortie est
