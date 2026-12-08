@@ -41,7 +41,7 @@ version), ni journal, plan, décisions, `version.properties` ou fichiers Gradle.
 | `docs/specs/sans-reseau.md` | la spec : A4 (§ 2), N12 (§ 3), I1 (§ 4), liaisons lentes de `MeshNode` (§ 5), découpage (§ 6), vérifications sur téléphone (§ 7), décisions proposées (§ 8), sources (§ 9) |
 | `docs/previews/p41-sans-reseau/index.html` | les aperçus et leurs explications |
 | `docs/previews/p41-sans-reseau/img/` | 43 PNG de 822 × 1828 px : `actuel-*` (11, captures de l'émulateur), `a4-*`, `n12-*`, `i1-*` (proposés), `*-sombre` (thème sombre) |
-| `docs/previews/p41-sans-reseau/fonds/` | les fonds tirés des captures par `fonds.py` : la carte de L'Alpe d'Huez sans la pastille du partage ; la barre d'état sous le voile d'une fenêtre, sans son heure, et ses deux icônes de notification à part ; la barre d'état de la fiche d'un waypoint sans son heure, en clair et en sombre, et son bouclier noir et blanc |
+| `docs/previews/p41-sans-reseau/fonds/` | les fonds tirés des captures par `fonds.py` : la barre d'état sous le voile d'une fenêtre, sans son heure, et ses deux icônes de notification à part ; la barre d'état de la fiche d'un waypoint sans son heure, en clair et en sombre, et son bouclier noir et blanc (les captures centrées sur le point, `p41-captures/alpe-*.jpg`, servent telles quelles) |
 | `docs/previews/p41-sans-reseau/questions.md` | 17 questions, choix en lettres, recommandation en premier, images à regarder |
 | `docs/previews/p41-sans-reseau/rapport.md` | ce rapport |
 | `tools/sans-reseau/longueurs.py` | longueur des SMS proposés, taille des trames scellées, coût d'une sortie |
@@ -110,7 +110,7 @@ Version simple, unités GSM 7 bits (cas courant / pire cas : position au sud-oue
 
 Unités du SMS (question 17), cas courant avec le lien A : degrés décimaux et mètres 140 unités, 1 SMS ; degrés et
 minutes (« 45° 05.526' N, 6° 04.218' E ») 150 caractères en Unicode, 3 SMS ; UTM (« 32T 269465 E 4997358 N ») 145,
-1 SMS ; pieds (« alt. 6050 ft, précision 16 ft ») 143, 1 SMS ; degrés décimaux plus UTM 169, 2 SMS. Le calcul UTM de
+1 SMS ; pieds (« alt. 5984 ft, précision 16 ft ») 143, 1 SMS ; degrés décimaux plus UTM 169, 2 SMS. Le calcul UTM de
 `longueurs.py` (série de Snyder) donne le même résultat au mètre près que la série de Krüger, calculée à part.
 
 Un seul « ° », « ± », « · », « ’ », « ç », « ê », « â », « î », « ô », « û » ou « œ » fait passer tout le SMS en
@@ -175,6 +175,21 @@ Deuxième contre-essai (§ 11) :
   (texte à 68,6 dp, menu de 157,0 à 395,4 dp, lignes de 48 dp), coins du panneau « Positionnement » (arrondis à partir
   de 798 dp), couleurs de la barre d'état sous une fenêtre (pétrole 9, 24, 31 ; batterie 24, 204, 71) ; contraste de
   « Envoyer une alerte au groupe » calculé selon WCAG (3,28:1 sur #11222A).
+
+Fonds centrés sur le point (§ 11, points 3, 5, 6 et 15 ; captures du commit `41cde6e`) :
+- `python3 tools/sans-reseau/fonds.py` : 6 fichiers dans `fonds/` (`carte-alpe.jpg` retiré) ; deux lancements de suite
+  donnent les mêmes octets. `python3 tools/sans-reseau/longueurs.py` : mêmes longueurs qu'avant (140 pour le SMS A) ;
+  seuls changent les textes d'exemple (1824 m) et les pieds (5984 ft au lieu de 6050).
+- `node tools/sans-reseau/apercus.cjs` : 43 PNG, 822 × 1828 px ; même contrôle des renvois, résultat vide.
+- Mesures sur les captures (2,625 px par dp) : fenêtres d'Android sans clavier centrées à 457 dp (centres à 456,95,
+  457,14 et 457,14 dp dans `waypoint-modifier-dialogue.jpg`, `stockage-tout-effacer-confirmation.jpg`,
+  `enregistrer-une-trace-dialogue.jpg`) ; « Nouveau waypoint » au point de 84,57 à 493,33 dp (centre 288,95, au milieu
+  de ce que laisse le clavier, qui commence à 578 dp) ; texte des champs en Roboto 14 sans espacement (capitales de
+  9,9 dp ; « Waypoint 1 », « 45.092100, 6.070298 » et « Gare du telepherique » à moins de 1 dp de la largeur de Roboto
+  14), étiquette « Description » en Roboto 12 (espacement 0,4), bord du champ #B7C6CC (`outline` de `Theme.kt`), coins
+  de 12 dp (`ToolMapShapes`) ; chasse des chiffres 7,81 dp ; chiffres des boîtes du GPS aux mêmes pixels dans
+  `alpe-carte.jpg` et `carte-pastille-partage.jpg`. Rendus de `a4-3c`, `n12-1`, `a4-3b`, `a4-4b`, `n12-1b` et `n12-7d`
+  comparés à leurs captures sur des planches à la même échelle.
 
 ## 5. Ce que je n'ai pas pu vérifier
 
@@ -331,12 +346,12 @@ français, Android 16, 411 × 914 dp) et relevé 13 défauts. Tous les aperçus 
 
 1. **États actuels en anglais, à 360 dp, carte plate.** Les images « actuel » sont maintenant les captures de
    l'émulateur, en français (11 écrans, dont « Réglages du partage » à la place de la reconstitution `n12-6a`, retirée).
-   `n12-1` est refait sur `position-panneau.jpg` : le panneau monte de 56 dp, une ligne est ajoutée (copie de « Partage
-   de position », textes et icône changés).
-2. **Fenêtres et voiles.** Fenêtres de 320 dp centrées ; voile de 60 % mesuré sur `nouveau-waypoint-clavier.jpg`, sur
+   `n12-1` est refait sur le panneau « Positionnement » (au point depuis le § 11, `alpe-position-panneau.jpg`) : le
+   panneau monte de 56 dp, une ligne est ajoutée (copie de « Partage de position », textes et icône changés).
+2. **Fenêtres et voiles.** Fenêtres de 320 dp centrées (en hauteur aussi depuis le § 11) ; voile de 60 % mesuré sur `nouveau-waypoint-clavier.jpg`, sur
    la carte **et** la barre du bas (`a4-3b`, `a4-4b`), et sur la barre du haut (`n12-8a`, `n12-8b`) ; la barre d'état
    voilée garde ses icônes claires (`fonds/barre-etat-voilee.png`). `a4-3c` est refait sur la capture de « Nouveau
-   waypoint » : fenêtre de 320 dp, clavier sur « Nom », icône à crayon (« Changer le symbole »), boutons de la capture.
+   waypoint » (au point depuis le § 11) : fenêtre de 320 dp, clavier sur « Nom », icône à crayon (« Changer le symbole »), boutons de la capture.
    Le chemin d'aujourd'hui est écrit : point central ▸ « Créer un waypoint… ».
 3. **Écran du partage.** `n12-7a`, `n12-7b`, `n12-7c` et `i1-5` sont la capture `partage-groupe-serveur-injoignable.jpg`
    retouchée : initiales des membres comme dans l'application, « Envoyer une alerte au groupe », icônes d'état, icône
@@ -348,9 +363,10 @@ français, Android 16, 411 × 914 dp) et relevé 13 défauts. Tous les aperçus 
    connecté ») et présente la carte comme nouvelle. Ajoutés : la carte de la version simple (`n12-7a`, question 6, A, et
    question 7, C), la carte « à la demande » (`n12-7c`, question 7, B), la pastille et la notification pendant le
    secours (`n12-7d`). Spec § 3.4 et questions 6 et 7 réécrites.
-5. **Altitude.** 1844 m partout, sans espace des milliers, « · relief » quand elle vient du relief ; le SMS garde
-   140 caractères. (J'avais écrit ici que 1844 m était « l'altitude du relief que donne l'application à 45.09210,
-   6.07030 » : ce n'était pas prouvé, voir § 11, point 15.)
+5. **Altitude.** 1824 m partout, l'altitude du relief que donne l'application à 45.09210, 6.07030
+   (`alpe-menu-point-central.jpg`, `alpe-nouveau-waypoint-clavier.jpg`), sans espace des milliers, « · relief » quand
+   elle vient du relief ; le SMS garde 140 caractères. (J'avais d'abord écrit 1844 m, la valeur d'un autre point,
+   présentée à tort comme celle-là : § 11, point 15.)
 6. **Deux distances pour le même point.** Une seule position de l'utilisateur dans tous les aperçus, celle des
    captures : le point est à « 112,0 km », « cap 211° SW ».
 7. **Lettres de `n12-3`.** Les bulles suivent les lettres de la question 4 (A à E), avec la bulle B ajoutée (page,
@@ -371,7 +387,7 @@ français, Android 16, 411 × 914 dp) et relevé 13 défauts. Tous les aperçus 
 10. **Alerte par SMS.** « Alerte au groupe aussi par SMS » est une ligne à part du bloc « SMS et radio », hors de
     « Secours par SMS » (`n12-6b`) : elle ne dépend pas du secours, comme le dit la question 10, A.
 11. **Heures.** « 14h32 » dans le texte d'un SMS, « 14:32 » dans ToolMap, sur la page, les cartes et la notification
-    (spec § 3.2). La page `n12-4` reprend les lignes de la fiche `n12-5`, dans le même ordre (« 1844 m · relevée à
+    (spec § 3.2). La page `n12-4` reprend les lignes de la fiche `n12-5`, dans le même ordre (« 1824 m · relevée à
     14:32 · ± 5 m »). Les heures des barres d'état sont celles de l'histoire (21:20 le soir pour A4, 14:32 à 14:41 pour
     le SMS, 08:05 à 08:09 pour les réglages et l'association).
 12. **Écrans d'Android schématiques.** Chaque écran d'Android ou d'une autre application porte sur l'image « Schéma… »
@@ -398,26 +414,41 @@ Retirés : `img/n12-6a.png` (reconstitution remplacée par la capture), `img/n12
 ## 11. Deuxième contre-essai : corrections
 
 La session principale a refait l'essai sur le commit `b4fcbef` : 7 défauts du § 10 corrigés, 6 en partie, 20 points
-nouveaux. Les points 3, 5, 6 et 15 attendent les fonds qu'elle prépare (carte centrée sur 45.09210, 6.07030 sans la
-pastille, en clair et en sombre, panneau « Positionnement », « Nouveau waypoint » avec le clavier) et l'altitude
-qu'y donne l'application. Le reste est fait, point par point :
+nouveaux. Les points 3, 5, 6 et 15 attendaient ses fonds centrés sur 45.09210, 6.07030 ; ils sont arrivés au commit
+`41cde6e` (carte sans pastille en clair et en sombre, panneau « Positionnement » en clair et en sombre, menu du point
+central, « Nouveau waypoint » avec le clavier), avec l'altitude qu'y donne l'application : 1824 m. Point par point :
 
 1. **Barre d'état du thème sombre** (`n12-5-sombre`) : heure, bouclier et icônes du système en blanc, batterie verte,
    comme `waypoint-fiche-sombre.jpg` (l'application passe ses icônes en blanc la nuit, `MainActivity`). Fait par
    `tools/sans-reseau/fonds.py` à partir de la capture claire : chaque pixel noir devient blanc selon sa part de noir
    (`fonds/barre-fiche-sombre.png`, `fonds/bouclier-blanc.png`) ; un point de la ligne pointillée de la carte qui
    touche l'icône de position reste noir.
-2. **Sous-titre de la fiche** : altitude d'abord, « 1844 m · 45.09210, 6.07030 » (`a4-3a`, `n12-5`, `n12-5-sombre`),
+2. **Sous-titre de la fiche** : altitude d'abord, « 1824 m · 45.09210, 6.07030 » (`a4-3a`, `n12-5`, `n12-5-sombre`),
    comme `TappedItemSheet` ; « · relief » n'est plus sur la fiche (« Nouveau waypoint » le garde, comme
    l'application). Spec § 1 (fiche d'un waypoint) et § 2.3.
-3. *En attente des fonds* : `n12-1` (le téléphone de Camille, à L'Alpe d'Huez) sera refait sur le panneau
-   « Positionnement » centré sur le point, sans chiffres repeints.
+3. **`n12-1`, le téléphone de Camille** : refait sur `alpe-position-panneau.jpg`, le panneau au point ; plus aucun
+   chiffre repeint (boîte des coordonnées, boîte du GPS et ligne du baromètre sont celles de la capture). L'état actuel
+   (`actuel-positionnement`, et `actuel-positionnement-sombre`) passe sur la même capture : on compare le même
+   téléphone au même moment. Le panneau affiche 1823 m : le baromètre, calé à 1824 m, bouge d'un mètre (point 15).
 4. **Raccord de `n12-1`** : la découpe du panneau s'arrêtait 7 dp dans ses coins arrondis (ils s'arrondissent à partir
    de 798 dp sur la capture) ; ses bords droits (12,2 et 398,9 dp) continuent en blanc jusqu'à la ligne ajoutée.
-5. *En attente des fonds* : `a4-3b`, `a4-3c`, `n12-1b` (et `a4-4b`), sur la carte centrée sur le point, sans
-   coordonnées repeintes.
-6. *En attente des fonds* : `fonds/carte-alpe.jpg` (la pastille effacée par un dégradé) sera remplacé par la capture
-   sans pastille (`a4-3b`, `a4-4b`, `n12-1b`, `n12-7d`).
+5. **Fonds centrés sur le point, coordonnées de la capture** : `a4-3b`, `a4-4b` et `n12-1b` sont sur
+   `alpe-carte.jpg`, dont la boîte écrit « 45.09210, 6.07030 » dans sa police et à sa taille ; plus rien n'y est repeint.
+   Le téléphone du destinataire (`a4-3b`, `a4-4b`) garde l'altitude de son GPS, 1067 m (il est à Chamonix) : les
+   quatre chiffres « 1067 » de la boîte du GPS et de la ligne du baromètre sont copiés de `carte-pastille-partage.jpg`,
+   le même téléphone, aux mêmes pixels (les boîtes sont aux mêmes places et les chiffres de Roboto ont tous la même
+   chasse) ; le repère de position de la capture (Camille est au point) est caché par la fenêtre, au centre.
+   `a4-3c` est sur `alpe-nouveau-waypoint-clavier.jpg` : la fenêtre du point, recentrée au-dessus du clavier et 16 dp
+   plus haute (le champ « Description », 8 dp pour son étiquette et 56 dp, au lieu du bouton « Ajouter une
+   description » de 48 dp avec sa zone de toucher) ; elle s'allonge de 8 dp vers le haut et de 8 dp vers le bas, comme
+   une fenêtre d'Android, toujours centrée (§ 4.3). Le haut et les boutons sont ceux de la capture ; le nom
+   « parking » (sélectionné, couleur de sélection de l'application : pétrole à 40 %) et la description sont dessinés en
+   Roboto 14, la taille mesurée des champs ; « 6.070298 » (le point touché) devient « 6.070300 » (le point reçu) avec
+   des chiffres copiés des captures : les « 0 » de la même ligne et le « 3 » de `nouveau-waypoint-clavier.jpg`, même
+   fenêtre, même place.
+6. **`fonds/carte-alpe.jpg` retiré**, et sa fonction dans `fonds.py` : `a4-3b`, `a4-4b`, `n12-1b` et `n12-7d` sont
+   sur `alpe-carte.jpg`, sans traînée. La pastille de `n12-7d` reste dessinée à la place et aux couleurs de celle de
+   `carte-pastille-partage.jpg` (point 19), les boîtes étant aux mêmes places dans les deux captures.
 7. **Heure de la barre d'état sur la carte, sans aplat** (`a4-3a`, `a4-4a`, `n12-5`, `n12-5-sombre`) : l'heure « 5:17 »
    et le bouclier de `fiche-waypoint.jpg` sont effacés trait par trait, chaque pixel rempli par ceux de la carte autour
    (`fonds/barre-fiche-claire.png`) ; l'heure de l'histoire et le bouclier (`fonds/bouclier-noir.png`, fond
@@ -438,9 +469,14 @@ qu'y donne l'application. Le reste est fait, point par point :
 14. **« Waypoint ici »** : la question 16 le dit : l'application a déjà la façon B (enregistrement tout de suite, nom
     numéroté, altitude, « « Waypoint 1 » enregistré · 1843 m » avec « Modifier », `waypoint-ici-message.jpg`) ; la
     façon A ne change pas « Waypoint ici ». Spec § 1 : une ligne « Waypoint ici ».
-15. *En partie* : la phrase du § 10, point 5, est corrigée (1844 m n'est pas prouvé : les captures donnent 1844 m au
-    centre 45.09524, 6.07193 et 1843 m à 45.09428, 6.07030). L'altitude qu'affiche l'application à 45.09210, 6.07030
-    sera reportée partout (aperçus, SMS et lien, `longueurs.py`, questions, spec) quand elle arrivera avec les fonds.
+15. **1824 m partout**, l'altitude du relief que donne l'application à 45.09210, 6.07030 (`alpe-menu-point-central.jpg`,
+    `alpe-nouveau-waypoint-clavier.jpg`) : fiches, fenêtres, page du lien, SMS et liens
+    (`…/p#45.09210,6.07030,1824,5,1796736720`, toujours 140 caractères), `longueurs.py` (en pieds, 5984 ft au lieu de
+    6050), questions 4, 16 et 17, spec, et la phrase du § 10, point 5. Sur les captures de Camille, la boîte du GPS et
+    le panneau disent 1823 m (baromètre calé à 1824 m, qui bouge d'un mètre) ; l'écran 6 (`n12-2`), à 14:32, montre
+    1824 m, la valeur que le message emporte, et l'introduction de l'écran 5 l'explique. « Waypoint ici » garde 1843 m
+    (sa capture est à 45.09428, 6.07030). Les états actuels `actuel-menu-point-central` et `actuel-nouveau-waypoint`
+    passent sur les captures du point : « 1824 m · relief ».
 16. **Étape et bouton du même nom** (`n12-8b`) : « « Ouvrir les infos » ci-dessous », sans coupure dans
     « ci-dessous ».
 17. **Interrupteurs sous la demande d'autorisation** (`n12-8a`, `n12-8b`) : « Envoyer ma position par SMS… » et
@@ -456,6 +492,17 @@ qu'y donne l'application. Le reste est fait, point par point :
 20. **« il y a 1 minute »** (`i1-4`) : « Paul il y a 1 minute · Galaxy A54 il y a 3 minutes », comme
     `DateUtils.getRelativeTimeSpanString` dans les lignes des membres.
 
+Vu en mesurant les fonds du point, corrigé aussi :
+- **Fenêtres dessinées centrées en hauteur.** Une fenêtre d'Android sans clavier est centrée à 457 dp (trois captures,
+  § 4.3) ; avec un clavier, au milieu de ce qui reste au-dessus (`alpe-nouveau-waypoint-clavier.jpg`). Les fenêtres
+  dessinées étaient de 22 à 71 dp trop hautes : `a4-3b`, `a4-4b`, `n12-8a` et `n12-8b` sont maintenant centrées à
+  457 dp, et le schéma de la fenêtre d'Android de `i1-3` au milieu de ce que laisse son pavé numérique (320 dp).
+- **Barre d'état sur la carte.** ToolMap la masque sur la carte (réglage « Masquer la barre d'état », vrai par défaut ;
+  `MainActivity`, `AppSettings`) ; une fenêtre ne la fait pas revenir (`alpe-nouveau-waypoint-clavier.jpg`), une fiche
+  si (`fiche-waypoint.jpg`, `waypoint-fiche-sombre.jpg`). Les aperçus suivent les captures : pas d'heure sur `a4-3b`,
+  `a4-3c`, `a4-4b`, `n12-1`, `n12-1b` et `n12-7d` ; l'heure de l'histoire sur les fiches (`a4-3a`, `a4-4a`, `n12-5`,
+  `n12-5-sombre`). La légende de `a4-3b` le dit.
+
 Des défauts du § 10 corrigés en partie : 1 (`n12-1` : points 3 et 4 ; `actuel-recherche-phrase` : point 8), 2
 (batterie : point 9), 3 (point 10), 5 (point 15), 7 (point 13), 8 (points 2 et 14).
 
@@ -464,11 +511,11 @@ rouge #D32F2F dans les deux thèmes (`GroupAlert.kt`, l. 88 à 92) ; la nuit, su
 3,3:1 (4,5:1 demandés pour un texte ; 5,0:1 sur fond blanc). C'est sans doute un défaut de l'application, à traiter à
 part ; les aperçus sombres le montrent tel quel.
 
-Non vérifié, à ne pas lire comme vérifié : la place de la fenêtre `a4-3c` quand le clavier s'ouvre (la capture la
-montre centrée au-dessus du clavier, centre ≈ 289 dp ; si l'application la recentre en s'allongeant, elle monte
-d'environ 20 dp au lieu de grandir vers le bas de 40 dp) ; le bas des réglages `n12-6b` et `n12-6c` sous la barre de
+Non vérifié, à ne pas lire comme vérifié : la fenêtre `a4-3c` avec une description déjà remplie (sa hauteur vient du
+code, `WaypointDialog`, et sa place de la règle des fenêtres centrées mesurée sur les captures ; l'application ne l'a
+pas encore montrée ainsi) ; le bas des réglages `n12-6b` et `n12-6c` sous la barre de
 gestes ; les écrans d'Android et des autres applications (feuille de partage, messages, navigateur) ; l'autorisation
 SMS depuis Android 15 pour un APK installé à la main ; le Bluetooth et les radios ; les écrans sombres du partage
 (reconstitués) ; ce que la spec range au § 7.
 
-En attente des fonds de la session principale pour les points 3, 5, 6 et 15.
+Conception prête, en attente des choix

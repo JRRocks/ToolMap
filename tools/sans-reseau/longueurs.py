@@ -120,7 +120,7 @@ def main():
     print("| Format | Cas | Caractères | Codage | Unités | SMS | Hors GSM-7 |")
     print("|---|---|---:|---|---:|---:|---|")
     cases = {
-        "courant": ("45.09210", "6.07030", 1844, 5, "14h32"),
+        "courant": ("45.09210", "6.07030", 1824, 5, "14h32"),
         "pire": ("-89.99999", "-179.99999", 4808, 999, "23h59"),
     }
     for case, values in cases.items():

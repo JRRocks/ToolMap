@@ -4,20 +4,19 @@
 Reads docs/previews/p41-captures/*.jpg (1080 × 2400 px, 411 × 914 dp at 420 dpi) and writes
 docs/previews/p41-sans-reseau/fonds/:
 
-- carte-alpe.jpg: the map of carte-pastille-partage.jpg (L'Alpe d'Huez, centre 45.09524, 6.07193) without the amber
-  chip « Partage actif · 0 connecté(s) », filled column by column between the rows just above and just below it. The
-  filling is never seen bare: under the scrim of a dialog (60 % black, a4-3b, a4-4b), under Android's share sheet
-  (n12-1b), or under the chip redrawn in its place (n12-7d).
-- barre-etat-voilee.png: the status bar of reglages-partage-ce-que-voient.jpg (24 dp) under the same scrim. Android
-  draws the status bar above a dialog's scrim: only the petrol under the icons dims, the white icons and the green
-  battery stay as they are (stockage-tout-effacer-confirmation.jpg: petrol 9,24,31, battery 24,204,71). Its time and
-  its two notification icons are taken out; icones-notification.png keeps the icons, white on a transparent
-  background, for the previews to put after their own time.
+- barre-etat-voilee.png: the status bar of reglages-partage-ce-que-voient.jpg (24 dp) under a dialog's scrim (60 %
+  black). Android draws the status bar above a dialog's scrim: only the petrol under the icons dims, the white icons
+  and the green battery stay as they are (stockage-tout-effacer-confirmation.jpg: petrol 9,24,31, battery 24,204,71).
+  Its time and its two notification icons are taken out; icones-notification.png keeps the icons, white on a
+  transparent background, for the previews to put after their own time.
 - barre-fiche-claire.png: the status bar of fiche-waypoint.jpg (24 dp) without its time and its shield, the map under
   them filled from the pixels around each stroke; the previews write their own time over it, then the shield.
 - barre-fiche-sombre.png: the same, its system icons turned white, as Android draws them over a dark theme
   (waypoint-fiche-sombre.jpg); the green battery does not change.
 - bouclier-noir.png, bouclier-blanc.png: the shield of that status bar, alone on a transparent background.
+
+The maps centred on the point (alpe-carte.jpg and the others of 41cde6e) need no reworking: the previews use them
+as they are, and copy the few pixels they change from other captures of the same phone (« 1067 », the « 3 »).
 
 Run from the repository root: python3 tools/sans-reseau/fonds.py (Pillow and numpy).
 """
@@ -40,27 +39,6 @@ WHITE = np.array([255.0, 255.0, 255.0])
 
 def px(dp: float) -> int:
     return round(dp * DENSITY)
-
-
-def smooth(row: np.ndarray, width: int = 31) -> np.ndarray:
-    """A moving average of [row] (pixels × 3 channels) over [width] pixels, the ends padded with their own value."""
-    padded = np.pad(row, ((width // 2, width // 2), (0, 0)), mode="edge")
-    kernel = np.ones(width) / width
-    return np.stack([np.convolve(padded[:, c], kernel, mode="valid") for c in range(3)], axis=1)
-
-
-def map_without_chip() -> None:
-    image = np.asarray(Image.open(CAPTURES / "carte-pastille-partage.jpg").convert("RGB")).astype(np.float64)
-    # The chip spans 12..234 dp across and 193..226 dp down; a margin of 2 dp hides its shadow.
-    left, right = px(10), px(236)
-    top, bottom = px(190), px(229)
-    # Medians of a band of rows on each side, smoothed across: the dotted lines of the map leave no streak.
-    above = smooth(np.median(image[top - 12 : top, left:right], axis=0))
-    below = smooth(np.median(image[bottom : bottom + 12, left:right], axis=0))
-    for row in range(top, bottom):
-        weight = (row - top + 1) / (bottom - top + 1)
-        image[row, left:right] = above * (1 - weight) + below * weight
-    Image.fromarray(image.round().astype(np.uint8)).save(OUT / "carte-alpe.jpg", quality=88)
 
 
 # The mountain and the shield after the time of reglages-partage-ce-que-voient.jpg, in pixels (x0, x1, y0, y1), ends
@@ -162,7 +140,6 @@ def sheet_status_bars() -> None:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    map_without_chip()
     dimmed_status_bar()
     sheet_status_bars()
     for path in sorted(OUT.iterdir()):

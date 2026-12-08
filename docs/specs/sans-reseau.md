@@ -60,7 +60,8 @@ limités.
   `PROCESS_TEXT`.** `MainActivity` est `singleTask` ; `handleIntent` ignore une intention rejouée depuis l'historique
   (`IncomingIntent.isReplay`).
 - **Altitude du relief** : `TerrainElevation.at(…)` (`:data`, tuiles Terrarium hors ligne), déjà utilisée par la fenêtre
-  « Nouveau waypoint » (« 1844 m · relief », `img/actuel-nouveau-waypoint.png`).
+  « Nouveau waypoint » (« 1824 m · relief » à 45.09210, 6.07030, `img/actuel-nouveau-waypoint.png`, capture
+  `alpe-nouveau-waypoint-clavier.jpg` ; le menu du point central l'écrit de même, `alpe-menu-point-central.jpg`).
 - **Partage de position** (`docs/specs/p2p-sharing.md`) : trames `type(1)|ttl(1)|nonce(12)|AES-256-GCM(charge)|tag(16)`,
   clé dérivée par HKDF-SHA256 de la clé du groupe ; une position (`POS`) fait **63 octets** scellée. `MeshNode` parle à
   des `MeshLink` (`send`, `close`, `isBroadcastMedium`) ; `relay()` repasse une trame reçue à tous les voisins **sauf aux
@@ -136,7 +137,7 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
   demande. Trois variantes (question 1) : A, une fiche en bas de la carte comme celle d'un waypoint (`img/a4-3a.png`,
   recommandée) ; B, une fenêtre (`img/a4-3b.png`) ; C, la fenêtre « Nouveau waypoint » remplie (`img/a4-3c.png`).
   Fiche A : icône, « Position reçue » (ou l'étiquette), sous-titre altitude puis coordonnées dans le format choisi
-  (« 1844 m · 45.09210, 6.07030 », comme la fiche d'un waypoint ; l'altitude vient du texte ou du relief), extrait du
+  (« 1824 m · 45.09210, 6.07030 », comme la fiche d'un waypoint ; l'altitude vient du texte ou du relief), extrait du
   texte, distance et cap depuis ma position (« 112,0 km », « cap 211° SW », dans les unités de Réglages ▸ Unités,
   comme la fiche d'un waypoint), « Aller vers ce point » (le même guidage que pour un waypoint), « Enregistrer comme
   waypoint » (ouvre « Nouveau waypoint » rempli : nom tiré du texte, altitude, le texte en description), « Copier les
@@ -194,7 +195,7 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
   position par SMS » (`img/n12-7a.png`). Variantes : « Partager cette position » (boîte des coordonnées) et « Partager »
   (point central) envoient le message complet (coordonnées, altitude, lien) au lieu des coordonnées seules, l'application
   SMS se choisissant dans le partage d'Android (`img/n12-1b.png`), en plus de la ligne (B) ou à sa place (C).
-- **Écran** (`img/n12-2.png`) : la position du moment (« 45.09210, 6.07030 », « ± 5 m · alt. 1844 m · GPS + baromètre ·
+- **Écran** (`img/n12-2.png`) : la position du moment (« 45.09210, 6.07030 », « ± 5 m · alt. 1824 m · GPS + baromètre ·
   il y a 20 s ») ; le message tel qu'il partira, avec « 140 caractères · 1 SMS » et « Lien ToolMap ▾ » (forme du lien,
   question 4) ; les destinataires déjà utilisés (nom, numéro masqué « 06 •• •• •• 12 », gardés sur ce téléphone
   seulement, oubliables par appui long) et « Choisir dans les contacts » ; « Ouvrir l'application SMS » ; le rappel du
@@ -206,7 +207,7 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
   - L'envoi : `ACTION_SENDTO`, `smsto:<numéros séparés par « ; »>`, avec `sms_body` ; l'application SMS s'ouvre, texte
     prêt, et l'utilisateur appuie sur « Envoyer ». Sans application SMS (tablette) : « Partager » d'Android.
   - Les destinataires récents ne vont pas dans la sauvegarde (P9.6) : ce sont des numéros de tiers.
-- **Le message** (`SmsText`, `:core`) : `Ma position à 14h32 : 45.09210, 6.07030 (alt. 1844 m, précision 5 m). <lien>`
+- **Le message** (`SmsText`, `:core`) : `Ma position à 14h32 : 45.09210, 6.07030 (alt. 1824 m, précision 5 m). <lien>`
   (140 unités avec le lien A, `img/n12-2.png`).
   L'heure dit de quand date la position (la date s'y ajoute si elle n'est pas du jour : « le 08/12 à 14h32 ») ;
   altitude et précision s'omettent quand elles manquent ; 5 décimales (≈ 1 m). `SmsText` compte les unités GSM 7 bits
@@ -217,14 +218,14 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
 - **Unités** (question 17) : recommandé, le SMS est toujours en degrés décimaux et en mètres, quels que soient les
   réglages de l'expéditeur ; la fiche du destinataire suit ses propres réglages. Le texte dans le format choisi
   coûterait : degrés et minutes « 45° 05.526' N, 6° 04.218' E », 150 unités en Unicode à cause du « ° », 3 SMS ; UTM
-  « 32T 269465 E 4997358 N », 145, 1 SMS ; pieds « alt. 6050 ft, précision 16 ft », 143, 1 SMS ; degrés décimaux plus
+  « 32T 269465 E 4997358 N », 145, 1 SMS ; pieds « alt. 5984 ft, précision 16 ft », 143, 1 SMS ; degrés décimaux plus
   UTM, 169, 2 SMS (`longueurs.py`).
 - **La forme du lien** (question 4), mesurée par `tools/sans-reseau/longueurs.py` (cas courant / pire cas : position au
   sud-ouest, altitude à 4 chiffres, précision à 3 chiffres) :
 
 | Forme (lettres de la question 4 et de `img/n12-3.png`) | Exemple de lien | Unités (courant / pire) | SMS | Cliquable dans un SMS | Sans ToolMap |
 |---|---|---|---|---|---|
-| **A · page, avec altitude, précision et heure** | `…/p#45.09210,6.07030,1844,5,1796736720` | 140 / 152 | 1 | oui | page : application de cartes, copier, OpenStreetMap ; avec l'heure et la précision |
+| **A · page, avec altitude, précision et heure** | `…/p#45.09210,6.07030,1824,5,1796736720` | 140 / 152 | 1 | oui | page : application de cartes, copier, OpenStreetMap ; avec l'heure et la précision |
 | B · page ToolMap, coordonnées seules | `https://jrrocks.github.io/ToolMap/p#45.09210,6.07030` | 122 / 132 | 1 | oui | idem, sans heure ni précision |
 | C · `geo:` | `geo:45.09210,6.07030` | 90 / 100 | 1 | **non** | texte à copier |
 | D · OpenStreetMap | `https://www.openstreetmap.org/?mlat=…&mlon=…#map=15/…` | 151 / 165 | 1 ou **2** | oui | carte OpenStreetMap (la position part au serveur d'OSM) |
@@ -244,7 +245,7 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
   position est dans le **fragment** (`#45.09210,6.07030`) : un navigateur n'envoie jamais le fragment au serveur (RFC 3986,
   § 3.5) ; GitHub ne voit qu'une visite de `/ToolMap/p`. La page lit le fragment en JavaScript, sans requête.
 - Contenu (`img/n12-4.png`) : coordonnées, puis altitude, heure du relevé et précision quand le lien les porte
-  (« 1844 m · relevée à 14:32 · ± 5 m »), dans le même ordre et la même forme que la fiche de ToolMap (`img/n12-5.png`) ;
+  (« 1824 m · relevée à 14:32 · ± 5 m »), dans le même ordre et la même forme que la fiche de ToolMap (`img/n12-5.png`) ;
   « Ouvrir dans une application de cartes » (lien `geo:`, qui marche depuis le navigateur au toucher) ; « Ouvrir dans
   ToolMap » ;
   « Copier les coordonnées » ; « Voir sur OpenStreetMap » (lien explicite : la position part alors à OSM). **Pas de

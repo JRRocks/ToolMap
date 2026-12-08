@@ -18,7 +18,7 @@ Aperçus : `index.html` (à ouvrir dans un navigateur) et `img/` (une image par 
   téléphone.
 - Thème sombre : écran 15 de `index.html` (`img/*-sombre.png`), en fin de fichier.
 - Les noms, numéros (masqués) et positions des aperçus sont inventés ; les positions sont des lieux publics. Dans les
-  aperçus N12, la position envoyée est à L'Alpe d'Huez (45.09210, 6.07030, 1844 m), à 112,0 km de celui qui la
+  aperçus N12, la position envoyée est à L'Alpe d'Huez (45.09210, 6.07030, 1824 m), à 112,0 km de celui qui la
   reçoit.
 
 Détails : `docs/specs/sans-reseau.md`. Pour chaque question, la réponse **A** est ma recommandation. Une réponse libre
@@ -77,12 +77,12 @@ ligne avant « Valider ») et, pour un lien raccourci de Google Maps, de l'ouvri
 Images : `img/n12-2.png` (le SMS préparé), `img/n12-3.png` (les cinq formes ci-dessous, lettres A à E, telles que les
 reçoit le destinataire), `img/n12-4.png` (la page du lien).
 
-Le message : « Ma position à 14h32 : 45.09210, 6.07030 (alt. 1844 m, précision 5 m). », puis le lien. L'heure s'écrit
+Le message : « Ma position à 14h32 : 45.09210, 6.07030 (alt. 1824 m, précision 5 m). », puis le lien. L'heure s'écrit
 « 14h32 » dans le SMS (un texte qu'on lit) et « 14:32 » dans ToolMap et sur la page, comme les autres heures de
 l'application ; les unités du SMS : question 17. Longueurs mesurées par `tools/sans-reseau/longueurs.py` (un SMS :
 160 caractères).
 - **A (recommandé)** : une page ToolMap, le lien portant aussi l'altitude, la précision et l'heure :
-  `https://jrrocks.github.io/ToolMap/p#45.09210,6.07030,1844,5,1796736720`. 140 caractères, 1 SMS. Un lien `https://`
+  `https://jrrocks.github.io/ToolMap/p#45.09210,6.07030,1824,5,1796736720`. 140 caractères, 1 SMS. Un lien `https://`
   est cliquable dans les messageries (pratique constante, pas documentée ni vérifiée ici) ; la page propose « Ouvrir
   dans une application de cartes », « Ouvrir dans ToolMap », « Copier les coordonnées ». La position ne part à aucun
   serveur (elle est après le « # », qu'un navigateur n'envoie jamais).
@@ -275,11 +275,11 @@ Aujourd'hui, l'application enregistre déjà un point de deux façons différent
 
 La fiche proposée pour une position reçue (question 1) ouvre au contraire « Nouveau waypoint » rempli.
 - **A (recommandé)** : « Enregistrer comme waypoint… » ouvre « Nouveau waypoint » rempli, dans « Recherche » comme sur la
-  fiche : nom tiré du texte (« parking ») ou du résultat, altitude du texte ou du relief (« 1844 m · relief »), texte en
+  fiche : nom tiré du texte (« parking ») ou du résultat, altitude du texte ou du relief (« 1824 m · relief »), texte en
   description. Un toucher de plus dans « Recherche », mais le nom et l'altitude se vérifient avant d'enregistrer.
   « Waypoint ici » ne change pas : c'est le geste rapide, pour marquer l'endroit où l'on est.
 - **B** : partout comme « Waypoint ici » : enregistrement tout de suite, avec le nom et l'altitude, et le message
-  « « parking » enregistré · 1844 m » avec « Modifier ».
+  « « parking » enregistré · 1824 m » avec « Modifier ».
 - **C** : ne rien changer à « Recherche » ; seule la fiche d'une position reçue ouvre « Nouveau waypoint ».
 
 ### 17. (N12) Les unités dans le SMS
@@ -295,7 +295,7 @@ mesurées par `tools/sans-reseau/longueurs.py`.
   ToolMap du destinataire, elle, suit ses propres réglages.
 - **B** : le texte suit « Format de position » et « Unité de distance » de l'expéditeur, le lien ne change pas. En
   degrés et minutes (« 45° 05.526' N, 6° 04.218' E »), le « ° » fait passer le SMS en Unicode : 3 SMS (150 caractères,
-  70 par SMS) ; en UTM (« 32T 269465 E 4997358 N ») ou en pieds (« alt. 6050 ft »), 1 SMS.
+  70 par SMS) ; en UTM (« 32T 269465 E 4997358 N ») ou en pieds (« alt. 5984 ft »), 1 SMS.
 - **C** : degrés décimaux, plus le format choisi s'il est autre (« (UTM 32T 269465 E 4997358 N) ») : 169 caractères,
   2 SMS.
 
