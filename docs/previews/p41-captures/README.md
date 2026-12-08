@@ -53,3 +53,7 @@ France, position par défaut), puis Chamonix (lieu public).
 | `menu-mode-nuit-clair.jpg` | Le Menu, thème clair, « Mode nuit » allumé. |
 | `reglages-affichage-sombre.jpg` | Réglages ▸ Affichage, thème sombre, avec la barre d'état : Thème (Système / Clair / Sombre, sans coche), « Mode nuit de la carte » et son curseur à pas de 10 % (60 %), Couleurs du fond d'écran, Mode gants, Fond opaque des menus, Masquer la barre d'état, Masquer la barre de navigation, Afficher par-dessus l'écran verrouillé, Garder l'écran allumé sur la carte. |
 | `enregistrer-une-zone.jpg` | « Enregistrer une zone », thème clair : extérieur voilé, quatre poignées rondes, « 17,6 Mo », « 529 tuiles à télécharger · 37 déjà stockées », « 5,7 Go libres », zoom maximal, cartes, « Enregistrer la zone ». |
+
+| Fichier | Ce qu'il montre |
+|---|---|
+| `carte-sombre.jpg` | La carte en thème sombre au centre de Chamonix, pendant un enregistrement (trace rouge, pastille « 2 min · 0 m ») : boîtes sombres, boîte GPS avec la ligne du baromètre, + − sombres à signe turquoise, barre du bas. |
