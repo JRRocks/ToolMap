@@ -213,11 +213,13 @@ par le sud, en gris, sous un ciel clair ; la course du soleil du jour par-dessus
 éclaire le point, en pointillé quand une crête le cache, une marque toutes les deux heures (blanche cachée, orange au
 soleil) ; une ligne de hauteur tous les 10°, SE, S et SO sous la bande. Elle couvre au moins de 95° à 265° et
 s'élargit à la course du jour, du lever au coucher plus 10° de chaque côté (environ 45° à 315° le 21 juin à
-Chamonix) : la largeur à l'écran reste la même, les degrés s'y serrent en été. Le haut suit le relief (au moins 30°,
-le plus haut de l'horizon dans la bande plus 4°). L'aperçu 9 montre décembre ; le rendu d'un jour d'été est à comparer
-à l'aperçu avec la tâche P41.4.5, et un écart repasse par un aperçu. Ce que le relief y apporte : les vraies heures de
-soleil du point, et la crête qui le cache (au centre de Chamonix le 8 décembre, soleil direct de 12:09 à 16:06,
-3 h 57 sur 8 h 47 de jour ; `docs/previews/p41-relief/rapport.md` § 14).
+Chamonix) : la largeur à l'écran reste la même, les degrés s'y serrent en été. Le haut suit le relief et le soleil :
+au moins 30°, et 4° au-dessus du plus haut de l'horizon dans la bande comme de la hauteur du soleil à midi (33° le 8
+décembre au centre de Chamonix ; vers 72° le 21 juin, où le soleil monte à 67° et où le relief n'occupe plus que le
+bas de la bande). L'aperçu 9 montre décembre ; le rendu d'un jour d'été est à comparer à l'aperçu avec la tâche
+P41.4.5, et un écart repasse par un aperçu. Ce que le relief y apporte : les vraies heures de soleil du point, et la
+crête qui le cache (au centre de Chamonix le 8 décembre, soleil direct de 12:09 à 16:06, 3 h 57 sur 8 h 47 de jour ;
+`docs/previews/p41-relief/rapport.md` § 14).
 
 ## 6. L'ombre sur la carte
 

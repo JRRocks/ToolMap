@@ -401,9 +401,9 @@ l'utilisateur.
    du waypoint qui est sous lui, ou de la position quand la carte la suit, sinon du point central (spécification
    § 1). Rien de nouveau à l'écran : l'en-tête de l'aperçu 11 montre déjà le nom du waypoint et la source de
    l'altitude.
-3. **La bande d'horizon en été**, conséquence de 3 a : l'aperçu 09 couvre 95° à 265° ; en juin, le soleil se lève
-   vers 55° et se couche vers 305°. La bande s'élargit à la course du jour (spécification § 5) ; son rendu d'été est
-   à comparer à l'aperçu avec P41.4.5.
+3. **La bande d'horizon en été**, conséquence de 3 a : l'aperçu 09 couvre 95° à 265° d'azimut et monte à 33° ; en
+   juin, le soleil se lève vers 55°, se couche vers 305° et monte à 67° à midi. La bande s'élargit à la course du
+   jour et monte avec elle (spécification § 5) ; son rendu d'été est à comparer à l'aperçu avec P41.4.5.
 
 2026-12-08, après l'essai de la session maître : champ de vision et ligne de vue lus au mètre sur les 100 premiers
 mètres (le champ de vision manquait le haut arrondi du sommet), test `tools/relief/test_view.py` ajouté (orientation,
