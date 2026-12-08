@@ -133,6 +133,32 @@
   .group li { position: relative; padding-left: 18px; margin: 0 0 9px; font-size: 16px; line-height: 1.42; color: var(--on); }
   .group li::before { content: ""; position: absolute; left: 3px; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 
+  /* Emojis of the new texts (question 8): the colour font of Android, Noto Color Emoji. */
+  .e { font-family: "Noto Color Emoji"; font-weight: 400; }
+  .emo { font-family: "Noto Color Emoji"; font-size: 21px; line-height: 1; width: 24px; text-align: center; flex: none; }
+  .elist { margin: 0; padding: 0; list-style: none; }
+  .elist li { position: relative; padding-left: 30px; margin: 0 0 9px; font-size: 16px; line-height: 1.42; color: var(--on); }
+  .group .elist li::before, .changes.elist li::before { display: none; }
+  .elist li .e { position: absolute; left: 0; top: 0; font-size: 17px; }
+  .changes.elist li { padding-left: 26px; font-size: 14.5px; color: var(--onv); }
+  .changes.elist li .e { font-size: 15px; }
+  /* « Partager l'app » (ShareAppScreen.kt), as in docs/previews/partager-app/ (validated on 2026-11-19). */
+  .pagebody { padding: 30px 24px; display: flex; flex-direction: column; align-items: center; }
+  .hint { margin: 0 0 22px; font-size: 16px; line-height: 1.35; color: var(--onv); text-align: center; }
+  .qrbox { background: #fff; border-radius: 20px; overflow: hidden; flex: none; width: 320px; height: 320px; }
+  .qrbox svg { width: 100%; height: 100%; display: block; }
+  .link { width: 100%; box-sizing: border-box; background: var(--popup); border-radius: 16px; display: flex; align-items: center; gap: 10px;
+          padding: 10px 8px 10px 16px; margin-top: 26px; }
+  .link span { flex: 1; font-size: 15px; line-height: 1.38; color: var(--primary); overflow-wrap: anywhere; }
+  .link .sh { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #1E4D5E; display: flex; align-items: center; justify-content: center; }
+  .link .sh svg.ic { width: 22px; height: 22px; fill: #CDEBF3; }
+  .req { margin-top: 18px; font-size: 15px; line-height: 1.4; color: var(--onv); text-align: center; }
+  .mine { margin-top: 16px; width: 100%; box-sizing: border-box; border: 1px solid var(--div); border-radius: 16px; padding: 12px 16px;
+          display: flex; align-items: center; gap: 14px; }
+  .mine .emo { font-size: 24px; width: 28px; }
+  .mine .t { font-size: 16px; color: var(--on); font-weight: 500; }
+  .mine .s { font-size: 13.5px; line-height: 1.35; color: var(--onv); margin-top: 2px; }
+
   /* Size chart (question 7): one series, the recommended option highlighted, the others gray. */
   .chart { background: #fff; border-radius: 14px; padding: 16px 16px 14px; box-sizing: border-box; width: 412px; }
   .chart h2 { margin: 0; font-size: 16px; font-weight: 500; color: #122027; }
@@ -154,6 +180,7 @@
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></symbol>
   <symbol id="i-wifioff" viewBox="0 0 24 24"><path d="M23.64 7c-.45-.34-4.93-4-11.64-4-1.5 0-2.89.19-4.15.48L18.18 13.8 23.64 7zm-6.6 8.22L3.27 1.44 2 2.72l2.05 2.06C1.91 5.76.59 6.82.36 7l11.63 14.49.01.01.01-.01 3.9-4.86 3.32 3.32 1.27-1.27-3.46-3.46z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></symbol>
   <symbol id="i-rec" viewBox="0 0 24 24"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0-5C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></symbol>
   <!-- The launcher icon of ToolMap (the one in the QR code of « Partager l'app »). -->
   <symbol id="i-app" viewBox="21 21 66 66">
@@ -164,6 +191,26 @@
     <path d="M40.5,46 L48,40 L52.5,43 L58,37.5 L67.5,44.5" fill="none" stroke="#F2F5F6" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
   </symbol>
 </svg>
+
+<!-- The QR code of the fixed link of « Partager l'app » (zxing 3.5.4, the app's encoder, level H, 49 modules), copied
+     from docs/previews/partager-app/index.html. -->
+<template id="qr">
+  <svg viewBox="-4 -4 57 57" xmlns="http://www.w3.org/2000/svg">
+    <rect x="-4" y="-4" width="57" height="57" fill="#fff"/>
+    <path shape-rendering="crispEdges" fill="#000" d="M0 0h7v1h-7zM9 0h1v1h-1zM13 0h2v1h-2zM16 0h1v1h-1zM18 0h4v1h-4zM23 0h4v1h-4zM30 0h2v1h-2zM34 0h1v1h-1zM37 0h1v1h-1zM40 0h1v1h-1zM42 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM15 1h4v1h-4zM20 1h1v1h-1zM23 1h5v1h-5zM29 1h2v1h-2zM34 1h1v1h-1zM38 1h3v1h-3zM42 1h1v1h-1zM48 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h2v1h-2zM12 2h4v1h-4zM19 2h1v1h-1zM21 2h6v1h-6zM28 2h1v1h-1zM37 2h1v1h-1zM39 2h2v1h-2zM42 2h1v1h-1zM44 2h3v1h-3zM48 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h4v1h-4zM13 3h1v1h-1zM15 3h1v1h-1zM17 3h3v1h-3zM24 3h1v1h-1zM26 3h2v1h-2zM32 3h1v1h-1zM35 3h1v1h-1zM39 3h1v1h-1zM42 3h1v1h-1zM44 3h3v1h-3zM48 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM11 4h3v1h-3zM17 4h1v1h-1zM19 4h2v1h-2zM22 4h5v1h-5zM29 4h2v1h-2zM32 4h1v1h-1zM34 4h1v1h-1zM36 4h1v1h-1zM42 4h1v1h-1zM44 4h3v1h-3zM48 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h2v1h-2zM11 5h3v1h-3zM15 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM26 5h1v1h-1zM28 5h5v1h-5zM34 5h1v1h-1zM36 5h1v1h-1zM38 5h1v1h-1zM42 5h1v1h-1zM48 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM40 6h1v1h-1zM42 6h7v1h-7zM9 7h1v1h-1zM11 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h4v1h-4zM26 7h1v1h-1zM28 7h3v1h-3zM33 7h1v1h-1zM37 7h1v1h-1zM2 8h1v1h-1zM5 8h8v1h-8zM14 8h3v1h-3zM18 8h1v1h-1zM21 8h6v1h-6zM30 8h1v1h-1zM32 8h3v1h-3zM38 8h1v1h-1zM40 8h2v1h-2zM43 8h5v1h-5zM1 9h2v1h-2zM4 9h2v1h-2zM7 9h1v1h-1zM11 9h1v1h-1zM14 9h3v1h-3zM18 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM27 9h2v1h-2zM30 9h4v1h-4zM36 9h2v1h-2zM39 9h1v1h-1zM41 9h1v1h-1zM45 9h4v1h-4zM0 10h1v1h-1zM3 10h1v1h-1zM5 10h2v1h-2zM11 10h2v1h-2zM14 10h1v1h-1zM18 10h1v1h-1zM22 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM31 10h3v1h-3zM39 10h1v1h-1zM41 10h1v1h-1zM45 10h2v1h-2zM48 10h1v1h-1zM0 11h1v1h-1zM4 11h1v1h-1zM7 11h2v1h-2zM11 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM19 11h4v1h-4zM25 11h1v1h-1zM27 11h1v1h-1zM30 11h3v1h-3zM36 11h3v1h-3zM40 11h2v1h-2zM45 11h1v1h-1zM47 11h1v1h-1zM0 12h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM8 12h2v1h-2zM13 12h2v1h-2zM16 12h1v1h-1zM22 12h1v1h-1zM26 12h2v1h-2zM29 12h1v1h-1zM31 12h2v1h-2zM34 12h1v1h-1zM36 12h1v1h-1zM39 12h1v1h-1zM41 12h2v1h-2zM44 12h2v1h-2zM48 12h1v1h-1zM0 13h1v1h-1zM4 13h1v1h-1zM7 13h2v1h-2zM10 13h3v1h-3zM16 13h1v1h-1zM20 13h2v1h-2zM23 13h1v1h-1zM26 13h2v1h-2zM32 13h2v1h-2zM35 13h1v1h-1zM37 13h1v1h-1zM46 13h1v1h-1zM48 13h1v1h-1zM0 14h1v1h-1zM2 14h2v1h-2zM6 14h1v1h-1zM8 14h2v1h-2zM14 14h1v1h-1zM18 14h1v1h-1zM23 14h2v1h-2zM26 14h2v1h-2zM29 14h2v1h-2zM32 14h1v1h-1zM37 14h1v1h-1zM39 14h1v1h-1zM41 14h1v1h-1zM48 14h1v1h-1zM0 15h1v1h-1zM2 15h1v1h-1zM4 15h2v1h-2zM7 15h4v1h-4zM12 15h3v1h-3zM16 15h2v1h-2zM20 15h2v1h-2zM26 15h1v1h-1zM29 15h4v1h-4zM36 15h1v1h-1zM40 15h3v1h-3zM44 15h1v1h-1zM2 16h2v1h-2zM6 16h1v1h-1zM10 16h1v1h-1zM13 16h1v1h-1zM15 16h2v1h-2zM19 16h2v1h-2zM22 16h1v1h-1zM25 16h2v1h-2zM28 16h4v1h-4zM34 16h1v1h-1zM36 16h1v1h-1zM38 16h4v1h-4zM44 16h3v1h-3zM48 16h1v1h-1zM1 17h2v1h-2zM4 17h2v1h-2zM7 17h2v1h-2zM11 17h1v1h-1zM20 17h4v1h-4zM25 17h2v1h-2zM31 17h1v1h-1zM35 17h2v1h-2zM39 17h6v1h-6zM46 17h1v1h-1zM48 17h1v1h-1zM1 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM9 18h1v1h-1zM11 18h1v1h-1zM13 18h1v1h-1zM15 18h2v1h-2zM21 18h2v1h-2zM26 18h1v1h-1zM31 18h2v1h-2zM34 18h1v1h-1zM38 18h2v1h-2zM41 18h2v1h-2zM45 18h4v1h-4zM1 19h4v1h-4zM9 19h1v1h-1zM12 19h3v1h-3zM16 19h1v1h-1zM20 19h1v1h-1zM22 19h5v1h-5zM30 19h4v1h-4zM36 19h5v1h-5zM43 19h3v1h-3zM48 19h1v1h-1zM0 20h3v1h-3zM4 20h3v1h-3zM9 20h1v1h-1zM11 20h1v1h-1zM15 20h1v1h-1zM17 20h3v1h-3zM21 20h3v1h-3zM25 20h1v1h-1zM27 20h1v1h-1zM29 20h2v1h-2zM33 20h2v1h-2zM36 20h1v1h-1zM39 20h1v1h-1zM41 20h2v1h-2zM44 20h1v1h-1zM47 20h2v1h-2zM2 21h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM12 21h2v1h-2zM16 21h1v1h-1zM18 21h4v1h-4zM23 21h2v1h-2zM26 21h2v1h-2zM29 21h5v1h-5zM35 21h1v1h-1zM39 21h1v1h-1zM41 21h1v1h-1zM45 21h2v1h-2zM48 21h1v1h-1zM1 22h2v1h-2zM4 22h6v1h-6zM12 22h1v1h-1zM14 22h1v1h-1zM16 22h1v1h-1zM20 22h1v1h-1zM22 22h5v1h-5zM28 22h2v1h-2zM33 22h1v1h-1zM36 22h2v1h-2zM39 22h7v1h-7zM48 22h1v1h-1zM1 23h1v1h-1zM3 23h2v1h-2zM8 23h3v1h-3zM12 23h2v1h-2zM16 23h2v1h-2zM19 23h1v1h-1zM21 23h2v1h-2zM26 23h1v1h-1zM29 23h2v1h-2zM34 23h1v1h-1zM36 23h1v1h-1zM40 23h1v1h-1zM44 23h2v1h-2zM47 23h2v1h-2zM0 24h3v1h-3zM4 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM20 24h1v1h-1zM22 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM28 24h2v1h-2zM36 24h2v1h-2zM40 24h1v1h-1zM42 24h1v1h-1zM44 24h2v1h-2zM48 24h1v1h-1zM1 25h2v1h-2zM4 25h1v1h-1zM8 25h2v1h-2zM12 25h1v1h-1zM14 25h3v1h-3zM22 25h1v1h-1zM26 25h1v1h-1zM28 25h1v1h-1zM32 25h2v1h-2zM35 25h3v1h-3zM40 25h1v1h-1zM44 25h3v1h-3zM48 25h1v1h-1zM0 26h2v1h-2zM4 26h6v1h-6zM11 26h1v1h-1zM14 26h1v1h-1zM16 26h3v1h-3zM21 26h7v1h-7zM29 26h1v1h-1zM38 26h7v1h-7zM48 26h1v1h-1zM0 27h2v1h-2zM4 27h1v1h-1zM9 27h1v1h-1zM11 27h3v1h-3zM16 27h4v1h-4zM22 27h1v1h-1zM25 27h1v1h-1zM28 27h1v1h-1zM31 27h3v1h-3zM36 27h8v1h-8zM45 27h1v1h-1zM0 28h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM10 28h2v1h-2zM13 28h4v1h-4zM22 28h2v1h-2zM26 28h3v1h-3zM32 28h1v1h-1zM34 28h1v1h-1zM36 28h1v1h-1zM39 28h2v1h-2zM44 28h2v1h-2zM47 28h2v1h-2zM0 29h1v1h-1zM2 29h1v1h-1zM5 29h1v1h-1zM8 29h1v1h-1zM11 29h1v1h-1zM14 29h2v1h-2zM17 29h1v1h-1zM20 29h8v1h-8zM30 29h2v1h-2zM33 29h1v1h-1zM35 29h3v1h-3zM40 29h2v1h-2zM48 29h1v1h-1zM1 30h1v1h-1zM6 30h4v1h-4zM12 30h2v1h-2zM18 30h16v1h-16zM36 30h1v1h-1zM39 30h1v1h-1zM41 30h2v1h-2zM44 30h1v1h-1zM48 30h1v1h-1zM0 31h1v1h-1zM2 31h2v1h-2zM5 31h1v1h-1zM7 31h1v1h-1zM9 31h6v1h-6zM16 31h1v1h-1zM18 31h1v1h-1zM23 31h2v1h-2zM26 31h3v1h-3zM30 31h2v1h-2zM33 31h3v1h-3zM39 31h2v1h-2zM42 31h1v1h-1zM48 31h1v1h-1zM0 32h1v1h-1zM3 32h2v1h-2zM6 32h1v1h-1zM8 32h3v1h-3zM13 32h4v1h-4zM18 32h3v1h-3zM22 32h1v1h-1zM24 32h3v1h-3zM31 32h2v1h-2zM35 32h2v1h-2zM39 32h1v1h-1zM43 32h1v1h-1zM45 32h1v1h-1zM0 33h3v1h-3zM7 33h1v1h-1zM9 33h1v1h-1zM11 33h1v1h-1zM13 33h1v1h-1zM15 33h2v1h-2zM18 33h2v1h-2zM21 33h1v1h-1zM25 33h1v1h-1zM30 33h2v1h-2zM33 33h1v1h-1zM35 33h1v1h-1zM37 33h1v1h-1zM41 33h1v1h-1zM43 33h1v1h-1zM45 33h2v1h-2zM48 33h1v1h-1zM2 34h3v1h-3zM6 34h1v1h-1zM8 34h1v1h-1zM12 34h3v1h-3zM17 34h2v1h-2zM20 34h1v1h-1zM23 34h1v1h-1zM28 34h5v1h-5zM35 34h2v1h-2zM39 34h2v1h-2zM42 34h1v1h-1zM44 34h1v1h-1zM48 34h1v1h-1zM0 35h2v1h-2zM3 35h1v1h-1zM7 35h3v1h-3zM11 35h1v1h-1zM13 35h3v1h-3zM18 35h1v1h-1zM21 35h2v1h-2zM25 35h2v1h-2zM32 35h1v1h-1zM37 35h2v1h-2zM40 35h1v1h-1zM42 35h1v1h-1zM45 35h1v1h-1zM47 35h2v1h-2zM0 36h2v1h-2zM4 36h1v1h-1zM6 36h1v1h-1zM8 36h1v1h-1zM12 36h1v1h-1zM14 36h1v1h-1zM16 36h2v1h-2zM20 36h2v1h-2zM23 36h7v1h-7zM32 36h3v1h-3zM36 36h1v1h-1zM39 36h1v1h-1zM41 36h3v1h-3zM45 36h1v1h-1zM47 36h2v1h-2zM0 37h2v1h-2zM7 37h2v1h-2zM10 37h1v1h-1zM12 37h1v1h-1zM15 37h2v1h-2zM18 37h1v1h-1zM20 37h1v1h-1zM22 37h2v1h-2zM30 37h1v1h-1zM32 37h1v1h-1zM37 37h1v1h-1zM39 37h3v1h-3zM43 37h1v1h-1zM45 37h3v1h-3zM1 38h1v1h-1zM5 38h3v1h-3zM9 38h2v1h-2zM12 38h1v1h-1zM14 38h2v1h-2zM19 38h2v1h-2zM22 38h1v1h-1zM24 38h3v1h-3zM28 38h2v1h-2zM33 38h1v1h-1zM37 38h1v1h-1zM42 38h1v1h-1zM45 38h1v1h-1zM48 38h1v1h-1zM1 39h3v1h-3zM7 39h1v1h-1zM11 39h1v1h-1zM13 39h3v1h-3zM17 39h4v1h-4zM29 39h1v1h-1zM32 39h3v1h-3zM36 39h4v1h-4zM41 39h8v1h-8zM0 40h3v1h-3zM6 40h4v1h-4zM14 40h2v1h-2zM17 40h1v1h-1zM20 40h8v1h-8zM32 40h2v1h-2zM35 40h3v1h-3zM39 40h8v1h-8zM8 41h2v1h-2zM12 41h1v1h-1zM14 41h1v1h-1zM16 41h1v1h-1zM19 41h2v1h-2zM22 41h1v1h-1zM26 41h1v1h-1zM29 41h1v1h-1zM31 41h4v1h-4zM37 41h4v1h-4zM44 41h2v1h-2zM48 41h1v1h-1zM0 42h7v1h-7zM8 42h1v1h-1zM10 42h3v1h-3zM16 42h1v1h-1zM20 42h3v1h-3zM24 42h1v1h-1zM26 42h2v1h-2zM29 42h1v1h-1zM32 42h3v1h-3zM36 42h3v1h-3zM40 42h1v1h-1zM42 42h1v1h-1zM44 42h3v1h-3zM48 42h1v1h-1zM0 43h1v1h-1zM6 43h1v1h-1zM8 43h2v1h-2zM11 43h2v1h-2zM15 43h3v1h-3zM19 43h1v1h-1zM22 43h1v1h-1zM26 43h1v1h-1zM29 43h1v1h-1zM31 43h2v1h-2zM34 43h1v1h-1zM36 43h3v1h-3zM40 43h1v1h-1zM44 43h2v1h-2zM47 43h1v1h-1zM0 44h1v1h-1zM2 44h3v1h-3zM6 44h1v1h-1zM9 44h1v1h-1zM12 44h1v1h-1zM14 44h1v1h-1zM16 44h1v1h-1zM18 44h2v1h-2zM22 44h5v1h-5zM30 44h1v1h-1zM32 44h3v1h-3zM36 44h1v1h-1zM39 44h6v1h-6zM48 44h1v1h-1zM0 45h1v1h-1zM2 45h3v1h-3zM6 45h1v1h-1zM9 45h1v1h-1zM13 45h2v1h-2zM17 45h1v1h-1zM19 45h1v1h-1zM22 45h5v1h-5zM28 45h1v1h-1zM30 45h2v1h-2zM33 45h1v1h-1zM36 45h2v1h-2zM39 45h1v1h-1zM41 45h2v1h-2zM44 45h1v1h-1zM0 46h1v1h-1zM2 46h3v1h-3zM6 46h1v1h-1zM8 46h1v1h-1zM10 46h2v1h-2zM13 46h1v1h-1zM16 46h1v1h-1zM18 46h3v1h-3zM24 46h1v1h-1zM27 46h1v1h-1zM30 46h3v1h-3zM35 46h3v1h-3zM39 46h2v1h-2zM44 46h1v1h-1zM48 46h1v1h-1zM0 47h1v1h-1zM6 47h1v1h-1zM9 47h1v1h-1zM11 47h7v1h-7zM19 47h1v1h-1zM22 47h1v1h-1zM26 47h1v1h-1zM29 47h2v1h-2zM32 47h1v1h-1zM36 47h1v1h-1zM39 47h1v1h-1zM41 47h1v1h-1zM43 47h3v1h-3zM0 48h7v1h-7zM9 48h1v1h-1zM12 48h1v1h-1zM15 48h1v1h-1zM17 48h2v1h-2zM23 48h1v1h-1zM25 48h8v1h-8zM36 48h2v1h-2zM39 48h2v1h-2zM42 48h1v1h-1zM45 48h1v1h-1zM48 48h1v1h-1z"/>
+    <rect x="18" y="18" width="13" height="13" rx="2.6" fill="#fff"/>
+    <g transform="translate(15.5 15.5) scale(.1666667)">
+      <rect x="21" y="21" width="66" height="66" rx="16" fill="#F2F5F6" stroke="#C9D6DC" stroke-width="1.6"/>
+      <path d="M30,66 L54,78 L78,66" fill="none" stroke="#9DB0B7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M30,55 L54,67 L78,55" fill="none" stroke="#163A4A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M54,32 L78,44 L54,56 L30,44 Z" fill="#14918C" stroke="#14918C" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M40.5,46 L48,40 L52.5,43 L58,37.5 L67.5,44.5" fill="none" stroke="#F2F5F6" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </svg>
+</template>
+<template id="link">
+  <div class="link"><span>https://github.com/<wbr>JRRocks/<wbr>ToolMap/<wbr>releases/<wbr>latest/<wbr>download/<wbr>ToolMap.apk</span><div class="sh"><svg class="ic"><use href="#i-share"/></svg></div></div>
+</template>
 
 <template id="chips">
   <div class="chip" style="top:48px"><svg class="ic"><use href="#i-pin"/></svg>45.12345, 6.12345</div>
@@ -467,6 +514,196 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
   <div class="chart" id="chart">
     <h2>Taille de l'APK à télécharger, en Mo</h2>
     <div class="sub">Plus court = plus léger. Tous les téléphones, sauf B et C (arm64 : presque tous les téléphones récents).</div>
+  </div>
+</section>
+
+<!-- ========================= Après les réponses du 2026-12-08 : textes courts (question 8) ========================= -->
+
+<section id="20-nouveautes-apres">
+  <div class="cap">Question 8 · « Nouveautés », textes revus<small>Une ligne courte par changement, un émoji devant (exemple ; avant : image 15).</small></div>
+  <div class="screen">
+    <div class="topbar"><svg class="ic"><use href="#i-back"/></svg><span>Nouveautés</span></div>
+    <div class="page">
+      <div class="ver"><span class="e">📱</span> Vous avez la <b>0.4.293</b></div>
+      <div class="group" style="border-top:0;margin-top:4px;padding-top:6px"><h3>15 décembre 2026</h3><ul class="elist">
+        <li><span class="e">⏯️</span>Une mise à jour coupée reprend où elle s'était arrêtée</li>
+        <li><span class="e">📲</span>Les mises à jour s'installent seules (Android 12 et plus)</li>
+        <li><span class="e">🛡️</span>ToolMap vérifie qu'une mise à jour va sur votre téléphone</li>
+        <li><span class="e">📦</span>ToolMap pèse 34 Mo au lieu de 83</li>
+      </ul></div>
+      <div class="group"><h3>25 novembre 2026</h3><ul class="elist">
+        <li><span class="e">👥</span>Nouveau mode Opération : allez le tester en groupe !</li>
+      </ul></div>
+      <div class="group"><h3>24 novembre 2026</h3><ul class="elist">
+        <li><span class="e">📤</span>« Partager l'app » : un QR code pour installer ToolMap chez un ami</li>
+        <li><span class="e">↩️</span>Pour fermer ToolMap : Retour sur la carte</li>
+      </ul></div>
+      <div class="group"><h3>10 novembre 2026</h3><ul class="elist">
+        <li><span class="e">🗺️</span>PDF géoréférencé : vos impressions s'ouvrent dans QGIS</li>
+        <li><span class="e">🔍</span>« Rando été » change de carte au bon zoom</li>
+      </ul></div>
+      <div class="group"><h3>5 novembre 2026</h3><ul class="elist">
+        <li><span class="e">🎨</span>Nouvelle icône</li>
+        <li><span class="e">🗂️</span>« Cartes et calques » plus simple : une fiche par carte</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="21-bandeau-offre-apres">
+  <div class="cap">Question 8 · le bandeau de l'offre<small>Avant : image 01 (« ToolMap 0.4.292 disponible · Vous avez la 0.4.291 · 83 Mo »).</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div>
+    <div class="banner"><span class="emo">🎁</span>
+      <div class="txt"><div class="t">ToolMap 0.4.293 est là</div><div class="s">34 Mo · vous avez la 0.4.292</div></div>
+      <span class="tb">Mettre à jour</span><span class="xbtn"><svg class="ic"><use href="#i-close"/></svg></span></div>
+    <div data-use="bar" data-dot="1"></div>
+  </div>
+</section>
+
+<section id="22-mises-a-jour-apres">
+  <div class="cap">Question 8 · « Mises à jour » et « Ce qui change »<small>Avant : image 18. Rien de visible : « 🔧 Petites corrections, rien ne change à l'écran ».</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar" data-dot="1"></div>
+    <div class="scrim"></div>
+    <div class="dialog">
+      <div class="dt">Mises à jour</div>
+      <div class="db" style="color:var(--on)"><span class="e">📱</span> Vous avez la <b>0.4.292</b><br><span class="e">🎁</span> La <b>0.4.293</b> est là · 34 Mo</div>
+      <div class="label">Ce qui change</div>
+      <ul class="changes elist" style="margin-top:8px"><li><span class="e">⏯️</span>Une mise à jour coupée reprend où elle s'était arrêtée</li><li><span class="e">📲</span>Les mises à jour s'installent seules (Android 12 et plus)</li><li><span class="e">🛡️</span>ToolMap vérifie qu'une mise à jour va sur votre téléphone</li><li><span class="e">📦</span>ToolMap pèse 34 Mo au lieu de 83</li></ul>
+      <div class="swrow"><span>Rechercher au lancement</span><span class="sw on"></span></div>
+      <div class="acts"><span class="tb">Fermer</span><span class="fb">Mettre à jour</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="23-notification-prete-apres">
+  <div class="cap">Question 8 · « prête à installer »<small>Quand Android doit confirmer (Android 8 à 11). Avant : « ToolMap 0.4.293 prête à installer ».</small></div>
+  <div class="screen">
+    <div class="shade"><div class="bigclock">10:43</div><div class="sdate">lun. 15 déc.</div>
+      <div class="tiles"><i class="on"></i><i></i><i></i><i class="on"></i></div></div>
+    <div class="notif" style="top:222px">
+      <div class="nhead"><span class="small"><svg><use href="#i-mountain"/></svg></span>ToolMap · Mises à jour de ToolMap</div>
+      <div class="nbody"><div class="txt"><div class="nt"><span class="e">📦</span> ToolMap 0.4.293 est prête</div><div class="nx">Touchez pour l'installer</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="24-notification-a-jour-apres">
+  <div class="cap">Question 8 · après l'installation<small>Avant : image 12 (« Version 0.4.293. Touchez pour ouvrir. »).</small></div>
+  <div class="screen">
+    <div class="home"></div>
+    <div class="statusbar"><span>10:44</span><span>4G ▮▮▮ 82 %</span></div>
+    <div class="clock">10:44</div><div class="date">lundi 15 décembre</div>
+    <div class="dock">
+      <div class="app"><i style="background:#3F7D58"></i>Téléphone</div>
+      <div class="app"><i style="background:#3D6F9E"></i>Messages</div>
+      <div class="app"><i style="background:#9A6A3C"></i>Photos</div>
+      <div class="app"><svg><use href="#i-app"/></svg>ToolMap</div>
+    </div>
+    <div class="notif" style="top:40px">
+      <div class="nhead"><span class="small"><svg><use href="#i-mountain"/></svg></span>ToolMap · maintenant</div>
+      <div class="nbody"><div class="txt"><div class="nt"><span class="e">✅</span> ToolMap est à jour</div><div class="nx">Version 0.4.293 · touchez pour ouvrir</div></div><svg class="big"><use href="#i-app"/></svg></div>
+      <div class="nacts"><span>Ouvrir</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="25-bandeau-installee-apres">
+  <div class="cap">Question 8 · à la réouverture<small>Avant : image 13 (une coche à la place de l'émoji).</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div>
+    <div class="banner"><span class="emo">🎉</span>
+      <div class="txt"><div class="t">ToolMap 0.4.293 installée</div><div class="s">Voir ce qui a changé</div></div>
+      <span class="tb">Nouveautés</span><span class="xbtn"><svg class="ic"><use href="#i-close"/></svg></span></div>
+    <div data-use="bar"></div>
+  </div>
+</section>
+
+<section id="26-installer-maintenant-apres">
+  <div class="cap">Question 8 · pendant un enregistrement<small>Avant : image 11 (« Installer maintenant ? »).</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar" data-dot="1"></div>
+    <div class="scrim"></div>
+    <div class="dialog">
+      <div class="dt"><span class="e">📦</span> La 0.4.293 est prête</div>
+      <div class="db">Vous enregistrez une trace : l'installation va l'arrêter. Rouvrez ToolMap ensuite pour la reprendre.</div>
+      <div class="acts"><span class="tb">Après l'enregistrement</span><span class="tb">Installer</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= Un téléphone qui ne peut pas prendre la version (questions 9 et 10) ========================= -->
+
+<section id="27-ancien-telephone-bandeau">
+  <div class="cap">Question 9 A · un bandeau, une fois<small>Exemple : une future 0.5.0 qui demande Android 9, sur un téléphone en Android 8.1.</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div>
+    <div class="banner"><span class="emo">📵</span>
+      <div class="txt"><div class="t">La 0.5.0 ne va pas sur ce téléphone</div><div class="s">Il faut Android 9 · vous gardez la 0.4.293</div></div>
+      <span class="xbtn"><svg class="ic"><use href="#i-close"/></svg></span></div>
+    <div data-use="bar"></div>
+  </div>
+</section>
+
+<section id="28-ancien-telephone-mises-a-jour">
+  <div class="cap">Question 9 · « Mises à jour » sur ce téléphone<small>Pas de bouton « Mettre à jour » ; pas de point rouge sur « Menu ».</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar"></div>
+    <div class="scrim"></div>
+    <div class="dialog">
+      <div class="dt">Mises à jour</div>
+      <div class="db" style="color:var(--on)"><span class="e">📱</span> Vous avez la <b>0.4.293</b></div>
+      <div class="db" style="margin-top:12px"><span class="e">📵</span> La 0.5.0 demande Android 9. Ce téléphone a Android 8.1 : il garde la 0.4.293, qui marche toujours.</div>
+      <div class="swrow"><span>Rechercher au lancement</span><span class="sw on"></span></div>
+      <div class="acts"><span class="tb">Fermer</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="29-refusee-par-android">
+  <div class="cap">Question 9 · Android a refusé l'installation<small>Sans la vérification d'avant (ancienne release). Aujourd'hui : un message faux sur la clé.</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar"></div>
+    <div class="scrim"></div>
+    <div class="dialog">
+      <div class="dt"><span class="e">📵</span> Pas pour ce téléphone</div>
+      <div class="db">Android a refusé la 0.5.0 : elle ne va pas sur ce téléphone. Vous gardez la 0.4.293, qui marche toujours.</div>
+      <div class="acts"><span class="tb">Fermer</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="30-partager-app">
+  <div class="cap">Question 10 · « Partager l'app », téléphone récent<small>Nouveau : la ligne du bas. Message envoyé avec le lien : « 🗺️ ToolMap (Android 8 ou plus) : lien ».</small></div>
+  <div class="screen">
+    <div class="topbar"><svg class="ic"><use href="#i-back"/></svg><span>Partager l'app</span></div>
+    <div class="pagebody">
+      <p class="hint">À scanner avec l'appareil photo<br>de l'autre téléphone</p>
+      <div class="qrbox" data-use="qr"></div>
+      <div data-use="link" style="width:100%"></div>
+      <div class="req new"><span class="e">📱</span> Pour Android 8 ou plus</div>
+    </div>
+  </div>
+</section>
+
+<section id="31-partager-ancien-A">
+  <div class="cap">Question 10 A · sur le téléphone ancien<small>Le lien donne toujours la dernière version ; « Envoyer ma version » envoie celle du téléphone.</small></div>
+  <div class="screen">
+    <div class="topbar"><svg class="ic"><use href="#i-back"/></svg><span>Partager l'app</span></div>
+    <div class="pagebody">
+      <p class="hint">À scanner avec l'appareil photo<br>de l'autre téléphone</p>
+      <div class="qrbox" data-use="qr"></div>
+      <div data-use="link" style="width:100%"></div>
+      <div class="req new"><span class="e">📱</span> Ce lien donne la 0.5.0, pour Android 9 ou plus</div>
+      <div class="mine new"><span class="emo">📲</span><div><div class="t">Envoyer ma version (0.4.293)</div><div class="s">Le fichier de l'app, 34 Mo, par Quick Share ou Bluetooth</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="32-partager-ancien-B">
+  <div class="cap">Question 10 B · sur le téléphone ancien<small>La ligne seulement.</small></div>
+  <div class="screen">
+    <div class="topbar"><svg class="ic"><use href="#i-back"/></svg><span>Partager l'app</span></div>
+    <div class="pagebody">
+      <p class="hint">À scanner avec l'appareil photo<br>de l'autre téléphone</p>
+      <div class="qrbox" data-use="qr"></div>
+      <div data-use="link" style="width:100%"></div>
+      <div class="req new"><span class="e">📱</span> Ce lien donne la 0.5.0, pour Android 9 ou plus</div>
+    </div>
   </div>
 </section>
 
