@@ -134,9 +134,12 @@ Image : 19-tailles.
 ## Nouvelles questions (2026-12-08, après vos réponses)
 
 Les textes qui annoncent une mise à jour, et ceux des autres écrans de la mise à jour, sont récrits comme vous l'avez
-demandé : courts, simples, un émoji devant (images 20 à 26 et 34 à 37 ; avant : 15, 01, 18, 12, 13, 11, 04, 07, 09 et
-10 ; la page « Nouveautés » avant / après côte à côte : image 33). Et avant de proposer une version, ToolMap vérifie
-qu'elle va sur le téléphone : version d'Android, processeur, clé de signature, place libre.
+demandé : courts, simples, un émoji devant (images 20 à 26 et 34 à 37 ; avant : 15, 01, 18 et 17, 38, 12, 13, 11, 04,
+07, 09 et 10 ; la page « Nouveautés » avant / après côte à côte : image 33). Et avant de proposer une version, ToolMap
+vérifie qu'elle va sur le téléphone : version d'Android, processeur, clé de signature, place libre.
+
+Les écrans d'Android (volet des notifications, écran d'accueil, fenêtre d'Android) sont dessinés : ce sont des
+schémas, pas des captures, et c'est écrit sur l'image.
 
 **8. Les nouveaux textes**
 - **A (recommandé) : comme sur les images 20 à 26 et 34 à 37.**
@@ -154,15 +157,20 @@ ToolMap ne la télécharge pas et garde la version installée, qui marche toujou
 - **A (recommandé) : il le dit une fois par un bandeau sur la carte** (image 27), puis dans « Mises à jour » (image 28).
 - B : seulement dans « Mises à jour » (image 28), rien sur la carte.
 
-Si la vérification n'a pas pu se faire avant (ancienne release), Android refuse l'installation et ToolMap le dit
-simplement (image 29), au lieu du message d'aujourd'hui sur la clé de signature, faux dans ce cas.
+Dans « Mises à jour », pas de bouton « Mettre à jour » : « Rechercher », comme quand aucune version n'est proposée.
+Aujourd'hui, la version y serait proposée quand même (image 17).
 
-Images : 27-ancien-telephone-bandeau, 28-ancien-telephone-mises-a-jour, 29-refusee-par-android.
+Si la vérification n'a pas pu se faire avant (ancienne release), Android refuse l'installation et ToolMap le dit
+simplement (image 29), au lieu du message d'aujourd'hui sur la clé de signature, faux dans ce cas (image 39).
+
+Images : 27-ancien-telephone-bandeau, 28-ancien-telephone-mises-a-jour, 29-refusee-par-android ; aujourd'hui :
+17-actuel-mises-a-jour, 39-actuel-installation-refusee.
 
 **10. « Partager l'app » sur ce téléphone**
 
 Le QR code et le lien donnent toujours la dernière version. La page dit maintenant pour quels téléphones elle est
-(image 30).
+(image 30 ; la page d'aujourd'hui est celle de l'aperçu « Partager l'app » validé le 19 novembre,
+`docs/previews/partager-app/img/03-A-page.png`).
 - **A (recommandé) : en plus, « Envoyer ma version »** (image 31) : le fichier de l'app installée, par Quick Share ou
   Bluetooth, même sans réseau, pour un ami au téléphone aussi ancien. GitHub ne garde que les deux dernières versions :
   sans ce bouton, la version de ce téléphone disparaît vite.
@@ -176,16 +184,16 @@ Images : 30-partager-app (téléphone récent), 31-partager-ancien-A, 32-partage
 |---|---|
 | 01-actuel-bandeau | Aujourd'hui : le bandeau de l'offre au lancement, 15 s, et le point rouge sur « Menu » ; 83 Mo. |
 | 02-actuel-coupure | Aujourd'hui : « Téléchargement interrompu » ; « Réessayer » repart de zéro. |
-| 03-actuel-autorisation-android | Aujourd'hui : l'écran d'Android « Autorisation requise », la première fois, après les 83 Mo. |
+| 03-actuel-autorisation-android | Aujourd'hui : l'écran d'Android « Autorisation requise », la première fois, après les 83 Mo (schéma, pas une capture). |
 | 04-autorisation | Proposé : la fenêtre de ToolMap avant le téléchargement, « Autoriser les mises à jour » ; « Ouvrir les réglages » ouvre la page d'Android où activer « Autoriser depuis cette source ». |
 | 05-autorisation-donnee-B | 1 B : au retour des réglages, « Autorisation donnée », le téléchargement attend un toucher. |
 | 06-telechargement | Le téléchargement, 34 Mo (1 A : il démarre seul au retour des réglages). |
 | 07-coupure-A | 2 A : coupure à 21 Mo sur 34 ; la suite (13 Mo) se télécharge dès que le réseau revient. |
 | 08-coupure-B | 2 B : coupure ; « Reprendre » continue là où le téléchargement s'est arrêté. |
-| 09-attente-reseau-notification | 2 A : la notification pendant l'attente du réseau, avec « Annuler ». |
+| 09-attente-reseau-notification | 2 A : la notification pendant l'attente du réseau, avec « Annuler » (schéma du volet d'Android). |
 | 10-installation | L'installation sans confirmation d'Android : « ToolMap se ferme quelques secondes ». |
 | 11-installer-maintenant-A | 3 A : pendant un enregistrement, « Installer maintenant ? ». |
-| 12-a-jour-notification | 4 A : « ToolMap est à jour · Ouvrir », en haut de l'écran d'accueil. |
+| 12-a-jour-notification | 4 A : « ToolMap est à jour · Ouvrir », en haut de l'écran d'accueil (schéma). |
 | 13-bandeau-installee | 4 A : à la réouverture, le bandeau « ToolMap 0.4.293 installée · Nouveautés ». |
 | 14-actuel-nouveautes | Aujourd'hui : les « Nouveautés » de la 0.4.292, texte réel (titres du journal de bord), dans une fenêtre aussi haute que l'écran. |
 | 15-nouveautes-A-page | 5 A : les « Nouveautés » en page, par date (les cinq dernières dates). |
@@ -194,20 +202,22 @@ Images : 30-partager-app (téléphone récent), 31-partager-ancien-A, 32-partage
 | 18-mises-a-jour-ce-qui-change | 6 A : la même fenêtre avec la taille et « Ce qui change ». |
 | 19-tailles | 7 : la taille de l'APK selon l'option, mesurée le 2026-12-08 ; A en vert. |
 | 20-nouveautes-apres | 8 : la page « Nouveautés » avec les textes courts et les émojis (avant : image 15). |
-| 21-bandeau-offre-apres | 8 : le bandeau de l'offre (avant : image 01). |
-| 22-mises-a-jour-apres | 8 : « Mises à jour » et « Ce qui change » (avant : image 18). |
-| 23-notification-prete-apres | 8 : la notification « prête à installer », quand Android doit confirmer (Android 8 à 11). |
-| 24-notification-a-jour-apres | 8 : « ToolMap est à jour » (avant : image 12). |
+| 21-bandeau-offre-apres | 8 : le bandeau de l'offre ; l'émoji remplace l'icône du nuage (avant : image 01). |
+| 22-mises-a-jour-apres | 8 : « Mises à jour » et « Ce qui change », la date de la version gardée (avant : images 18 et 17). |
+| 23-notification-prete-apres | 8 : la notification « prête » : quand Android doit confirmer (Android 8 à 11, ou une condition de la spec § 3.3 non tenue), ou quand ToolMap n'est pas à l'écran au moment d'installer (installation retenue pendant un enregistrement) ; schéma du volet d'Android (avant : image 38). |
+| 24-notification-a-jour-apres | 8 : « ToolMap est à jour » (avant : image 12) ; schéma de l'écran d'accueil. |
 | 25-bandeau-installee-apres | 8 : le bandeau à la réouverture (avant : image 13). |
 | 26-installer-maintenant-apres | 8 : pendant un enregistrement (avant : image 11). |
 | 27-ancien-telephone-bandeau | 9 A : la nouvelle version demande Android 9, le téléphone a Android 8.1 (exemple) : un bandeau, une fois. |
-| 28-ancien-telephone-mises-a-jour | 9 : « Mises à jour » sur ce téléphone : pas de bouton « Mettre à jour ». |
-| 29-refusee-par-android | 9 : Android a refusé l'installation (ancienne release, sans la vérification d'avant). |
-| 30-partager-app | 10 : « Partager l'app » sur un téléphone récent : pour quels téléphones est la version. |
-| 31-partager-ancien-A | 10 A : sur le téléphone ancien, « Envoyer ma version ». |
-| 32-partager-ancien-B | 10 B : sur le téléphone ancien, la ligne seulement. |
-| 33-nouveautes-avant-apres | 8 : la page « Nouveautés » avant (image 15, vue avec vos réponses) et après (image 20), côte à côte. |
+| 28-ancien-telephone-mises-a-jour | 9 : « Mises à jour » sur ce téléphone : « Rechercher » au lieu de « Mettre à jour » (avant : image 17, la version proposée quand même). |
+| 29-refusee-par-android | 9 : Android a refusé l'installation (ancienne release, sans la vérification d'avant) ; l'émoji à la place de l'icône (avant : image 39). |
+| 30-partager-app | 10 : « Partager l'app » sur un téléphone récent : pour quels téléphones est la version (avant : `docs/previews/partager-app/img/03-A-page.png`). |
+| 31-partager-ancien-A | 10 A : sur le téléphone ancien, « Envoyer ma version » (avant : la même image 03-A-page de « Partager l'app »). |
+| 32-partager-ancien-B | 10 B : sur le téléphone ancien, la ligne seulement (avant : la même image 03-A-page). |
+| 33-nouveautes-avant-apres | 8 : la page « Nouveautés » avant (image 15, vue avec vos réponses) et après (image 20), côte à côte ; un montage des deux images, pas un écran de la page. |
 | 34-autorisation-apres | 8 : la fenêtre d'autorisation, une seule fois (avant : image 04). |
 | 35-coupure-apres | 8 : une coupure de réseau pendant le téléchargement (avant : image 07). |
-| 36-attente-reseau-apres | 8 : la notification pendant l'attente du réseau (avant : image 09). |
-| 37-installation-apres | 8 : l'installation, « ToolMap se ferme quelques secondes » (avant : image 10). |
+| 36-attente-reseau-apres | 8 : la notification pendant l'attente du réseau (avant : image 09) ; schéma du volet d'Android. |
+| 37-installation-apres | 8 : l'installation, « ToolMap va se fermer pour s'installer. Rouvrez-le ensuite. » (avant : image 10). |
+| 38-actuel-notification-prete | Aujourd'hui : la notification « ToolMap 0.4.293 prête à installer » (schéma du volet d'Android). |
+| 39-actuel-installation-refusee | Aujourd'hui : « Installation refusée », montrée pour tout refus d'Android, même celui d'un téléphone trop ancien : elle parle de clé et conseille de désinstaller. |

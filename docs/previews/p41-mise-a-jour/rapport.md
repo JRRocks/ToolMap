@@ -21,11 +21,13 @@ P41.20 seulement, `docs/specs/ui-index.md` et `docs/RECETTE.md`.
 | Réponses de l'utilisateur du 2026-12-08 (A aux questions 1 à 7), écrites mot pour mot sous chaque question ; trois questions nouvelles (8 à 10) | `questions.md` | 0b34358, 849fff3 |
 | 18 aperçus de plus (20 à 37) : textes courts avec émojis, téléphone trop ancien, « Partager l'app » ; la page « Nouveautés » avant / après (33, assemblée à partir des images 15 et 20) | `index.html`, `img/` | 0b34358, 849fff3 |
 | Spec : variantes A retenues ; § 3.8, vérifier que la version va sur le téléphone ; § 3.9, « Partager l'app » ; règles d'écriture des « Nouveautés » ; textes récrits (§ 6) | `docs/specs/app-update.md` | 849fff3, dernier commit |
+| Contre-essai de la session maître sur la 3ᵉ version (20 points, fin du rapport) : 16 aperçus refaits (03, 09, 12, 20 à 24, 28 à 32, 35 à 37), 2 de l'état actuel ajoutés (38, 39), le montage 33 refait et décrit dans la page ; spec, questions et rapport accordés | `index.html`, `img/`, `questions.md`, `docs/specs/app-update.md` | 1d9f3a0, dernier commit |
 | Ce rapport | `rapport.md` | 72dfb51, dernier commit |
 
 **Les aperçus de l'état actuel** sont des reconstitutions fidèles du code de la 0.4.292 (`UpdateViews.kt`,
 `MapScreen.kt`, `strings.xml`), dans le thème de nuit « Crête » des aperçus `docs/previews/partager-app/` ; l'écran
-d'Android de l'aperçu 03 reprend les textes français de l'installateur d'AOSP ; l'aperçu 14 montre le vrai texte de
+d'Android de l'aperçu 03 reprend les textes français de l'installateur d'AOSP, et chaque écran d'Android dessiné (03,
+09, 12, 23, 24, 36, 38) porte sur l'image « Schéma…, pas une capture » ; l'aperçu 14 montre le vrai texte de
 `whats-new.txt` de l'APK 0.4.292 publié. Les captures de l'émulateur du même parcours (2026-10-29, 0.4.130 à 0.4.133)
 sont dans `docs/previews/p31-mise-a-jour-emulateur.html`. Rendu par le Chromium du conteneur (Playwright), police
 Roboto servie localement ; chaque image a été regardée après le dernier rendu.
@@ -216,9 +218,9 @@ et 23)
 **P41.18.6 — Les « Nouveautés » pour l'utilisateur, en page** (spec § 3.5 ; réponse 5 : A ; aperçus 20 et 33)
 - Critères : `app/src/main/assets/nouveautes.md` (premier contenu : les changements visibles des dernières versions
   publiques, écrits selon les règles du § 3.5) ; `WhatsNewFileTest` (format, quatre lignes par date, émojis permis,
-  70 caractères au plus, ni numéro de tâche ni nom de fichier) ; son lecteur dans `:core` (test JVM : sections datées,
+  70 caractères au plus, sans ponctuation finale, ni numéro de tâche ni nom de fichier) ; son lecteur dans `:core` (test JVM : sections datées,
   5 dernières, fichier vide ou mal formé sans plantage, signalé par `Problems.expected`) ; page conforme à l'aperçu 20
-  (émoji en tête de ligne, retrait suspendu), sous-titre du menu « Ce qui a changé récemment » ; `WhatsNewTask` retiré
+  (émoji en tête de ligne, retrait suspendu, aussi dans les fenêtres des aperçus 22, 28 et 35), sous-titre du menu « Ce qui a changé récemment » ; `WhatsNewTask` retiré
   et le journal hors de l'empreinte : `CI=true ./gradlew help` donne le même numéro avant et après une retouche de
   `docs/JOURNAL.md` seul. `CLAUDE.md` mis à jour (§ 10, point 1).
 
@@ -246,7 +248,7 @@ et 23)
   plus haute proposée ensuite ; table des versions d'Android (API 26 à 37) testée ; `STATUS_FAILURE_INCOMPATIBLE`
   séparé de `STATUS_FAILURE_CONFLICT` (test). Sur l'émulateur : une note de release d'essai qui dit `minSdk=99`
   (réglage d'essai de l'APK de debug, comme `installed_override`) donne le bandeau (réponse 9) et la ligne de « Mises à
-  jour » (captures à côté des aperçus 27 et 28) ; un APK d'essai de `minSdk` 35 sur l'émulateur API 34 donne
+  jour », avec « Rechercher » et sans « Mettre à jour » (captures à côté des aperçus 27 et 28) ; un APK d'essai de `minSdk` 35 sur l'émulateur API 34 donne
   « 📵 Pas pour ce téléphone » (capture à côté de l'aperçu 29), jamais le message de la clé.
 
 **P41.18.10 — « Partager l'app » dit pour quels téléphones** (spec § 3.9 ; question 10 ; aperçus 30, 31 et 32)
@@ -586,8 +588,9 @@ du plan : P11.4 et P11.6 collées à la ligne 203, P13.5 et P13.7 à la ligne 22
 - Je n'ai pas pu répondre à vos messages : `SendMessage` répond 401, et `send_message` demande une confirmation de
   l'utilisateur sur un appareil approuvé (une question à l'utilisateur, que la consigne exclut). Ce rapport et les
   commits poussés sont ma réponse ; les lignes datées du bas disent ce qui a changé à chaque tour.
-- Montrer à l'utilisateur les questions 8 à 10 de `questions.md` et leurs images (20 à 37 ; 33 : la page
-  « Nouveautés » avant / après, côte à côte), puis transmettre ses réponses mot pour mot.
+- Montrer à l'utilisateur les questions 8 à 10 de `questions.md` et leurs images (20 à 39 ; 33 : la page
+  « Nouveautés » avant / après, côte à côte ; 38 et 39 : l'état d'aujourd'hui, avant de 23 et de 29), puis transmettre
+  ses réponses mot pour mot.
 - `docs/PLAN.md` : lignes P41.18.1 à P41.18.10 et P41.19.1 à P41.19.4 (§ 7 ; P41.19.3 retirée), P41.20 ✅, renvois R
   (§ 9.2), lignes contredites (§ 9.3, soit le § 11 de l'index).
 - `docs/DECISIONS.md` : numéroter les cinq décisions du § 8 (les quatre premières ont leurs réponses ; la cinquième
@@ -624,5 +627,72 @@ version d'Android et `minSdk`, famille de processeur ; clé, numéro, place et e
 vérifie pas les `uses-feature`), avec ce que voit un téléphone trop ancien (27 à 29) et « Partager l'app » (§ 3.9, 30 à
 32). Trois questions nouvelles, 8 à 10. Découpage (§ 7 : P41.18.9 et P41.18.10 ajoutées, P41.19.3 retirée) et
 décisions (§ 8 : une cinquième) mis à jour. Les 19 premières images sont identiques à l'octet près.
+
+2026-12-08, contre-essai de la session maître sur la 3ᵉ version (aa27fb2) : ses 20 points, corrigés dans 1d9f3a0
+(aperçus) et dans le commit de ce paragraphe (spec, questions, rapport).
+
+1. **Installation (37 ; spec § 3.3, § 6).** « ToolMap va se fermer pour s'installer. Rouvrez-le ensuite. », le même
+   texte dans la fenêtre d'installation et dans la fenêtre « prête » d'après une activité ; rien ne promet de retour, et
+   la spec dit pourquoi : Android ne rouvre pas ToolMap, et sans notifications (Android 13 et plus) rien d'autre ne le
+   dit.
+2. **PDF géoréférencé (20, 33 ; spec § 3.5).** « 🖨️ PDF géoréférencé pour QGIS : à activer dans « Qualité et
+   marges » ». La règle d'écriture dit maintenant qu'une option désactivée au départ se dit « à activer » ; l'exemple
+   « vos impressions s'ouvrent dans QGIS » est retiré.
+3. **Confirmation d'Android (20, 22).** « 📲 Android 12 et plus ne demande plus de confirmer chaque mise à jour » :
+   c'est la seule chose qui disparaît, l'utilisateur touche toujours « Mettre à jour » ; les cas où Android demande
+   encore restent dans la spec (§ 3.3). La règle dit aussi qu'on n'écrit pas « tout seul » ce que l'utilisateur fait.
+4. **Mardi 15 décembre.** « mar. 15 déc. » et « mardi 15 décembre » dans 09, 12, 23, 24, 36 et dans la nouvelle 38.
+5. **« Rechercher » (28).** Rendu à côté de « Fermer », comme aujourd'hui sans offre (`UpdateViews.kt:163-169`) ; dit
+   dans la légende, la question 9, la spec (§ 3.6, § 3.8, § 6) et les critères de P41.18.9.
+6. **Date de la version (22 ; spec § 6).** Gardée : « 🎁 La 0.4.293 est là (15 déc.) · 34 Mo ».
+7. **Taille (20, 22 ; spec § 3.5).** « 📦 34 Mo à télécharger au lieu de 83 ».
+8. **QR de « Partager l'app » (30 à 32).** Le script de la page ajoute le QR dans sa boîte au lieu de la remplacer, comme
+   `docs/previews/partager-app/index.html` : boîte blanche de 320 dp aux coins arrondis, et tout le dessous remonte de
+   88 px (44 dp). Comparées à `03-A-page.png` : boîte du QR (lignes 446 à 1085, colonnes 92 à 731 de l'image) et cadre
+   du lien (lignes 1146 à 1257) aux mêmes pixels. Au-dessus de la ligne nouvelle, 30 est identique au pixel près à la
+   section « a » de l'aperçu validé rendue dans ce conteneur ; le PNG validé, rendu ailleurs, n'en diffère que par le
+   lissage des lettres.
+9. **Refus d'Android (29).** 📵 à la place de l'icône, au-dessus du titre centré, comme 34 et comme l'icône ambre de la
+   fenêtre de refus d'aujourd'hui (spec § 3.8).
+10. **Notification « prête » (23).** (a) L'avant est dessiné : image 38, « ToolMap 0.4.293 prête à installer » ·
+    « Touchez pour installer la mise à jour ». (b) En-tête « ToolMap · maintenant » et petite icône réelle, la flèche de
+    téléchargement d'Android (`stat_sys_download_done` ; `stat_sys_download` pour la progression et l'attente), dans 23,
+    36, 38 et 09, qui avait le même en-tête ; 24 garde les deux sommets, la petite icône de la notification de fond
+    de ToolMap (`ic_stat_toolmap`), dit dans sa légende et la spec § 3.4. L'en-tête réel reste à voir sur un téléphone
+    (spec § 5). (c) La légende du tableau des images donne les trois cas : Android 8 à 11, une condition du § 3.3 non
+    tenue, ToolMap pas à l'écran au moment d'installer.
+11. **Avants cités.** 28 : image 17 (la version proposée quand même) ; 29 : image 39, nouvelle, la vraie fenêtre
+    « Installation refusée » (`UpdateViews.kt:243-268`, textes de `strings.xml`, exemple de la 0.5.0) ; 30 à 32 :
+    `docs/previews/partager-app/img/03-A-page.png`. Dans les légendes, le tableau des images et la spec (§ 6, § 3.9).
+12. **Icône du bandeau (21).** « l'émoji remplace l'icône du nuage » dans la légende ; spec § 6 : « 🎁 à la place de
+    l'icône du nuage (`CloudDownload`) », et de même pour 🎉 (25) et 📵 (27).
+13. **Retrait suspendu.** La règle vaut pour la page et pour les fenêtres de ToolMap, pas pour les bandeaux ni les
+    notifications, où chaque texte tient sur une ligne ; appliquée à 22, 28 et 35, et à « 📱 Vous avez la 0.4.293 »
+    dans 20 (spec § 3.5 et § 6).
+14. **Cadres de 31.** 30 px entre la ligne et la carte au lieu de 16, et 8 px de marge dans le cadre de la ligne : les
+    pointillés ne se touchent plus, « plus » est à distance de son cadre.
+15. **« Schéma… ».** Sur chaque écran d'Android dessiné : 03, 09, 12, 23, 24, 36 et 38, avec l'étiquette de la session
+    p41-sans-reseau (« Schéma …, pas une capture : son aspect dépend du téléphone et de la version d'Android »).
+16. **Petites corrections.** Un seul texte : « 🔧 Petites corrections : rien ne change à l'écran » (légende de 22
+    corrigée ; spec et rapport l'avaient déjà).
+17. **Émojis des « Nouveautés » (spec § 3.5).** C'est une règle : un émoji qui montre ce qui change, et une liste fermée
+    d'émojis fixes pour les sujets qui reviennent (👥 partage de position et groupes, 🗺️ cartes et calques, 📍 points,
+    🚶 traces, 🖨️ impression, 📦 taille, 🔧 petites corrections) ; ni point final ni « ! ». L'image 20 suit : 🖨️ pour le
+    PDF, 🗺️ pour « Rando été » et « Cartes et calques », « ! » retiré ; ⏯️, 📲, 🛡️, 📤, ↩️ et 🎨 montrent ce qui change
+    sur des sujets hors de la liste. `WhatsNewFileTest` vérifiera la ponctuation finale ; le choix de l'émoji se relit.
+    Dans les fenêtres, bandeaux et notifications, l'émoji dit l'état, toujours le même (spec § 6).
+18. **Image 33.** Une note dans la page, entre 32 et 34, dit que c'est un montage et le montre. Méthode : 15 et 20
+    rendues depuis leur section, coupées sous leur légende (à la première ligne sombre de l'image), posées côte à côte à
+    28 px d'écart sous « Avant (image 15) » et « Après (image 20) » (Pillow, Liberation Sans gras de 40 px) ; refaite
+    après le changement de 20.
+19. **Spec § 3.8.** « Les deux refus sont à séparer », avec la raison : `UpdateController.kt:219` traite aujourd'hui
+    ensemble `STATUS_FAILURE_CONFLICT` et `STATUS_FAILURE_INCOMPATIBLE`, d'où la fenêtre de l'image 39.
+20. **Carte « Envoyer ma version » (31).** Bordée du contour `outline` du thème (#6F8790 : 4,7:1 sur #0C1A20) au lieu
+    d'`outlineVariant` (#2C4049 : 1,6:1) ; spec § 3.9.
+
+En plus : le cadre orange du titre de 09 ne couvre plus « 21 / 34 Mo ». Identiques à l'octet près à aa27fb2 : 01, 02,
+04 à 08, 10, 11, 13 à 19, 25 à 27 et 34. Tous les émojis restent d'Emoji 1.0 au plus (vérifiés dans `emoji-test.txt`),
+et les lignes des « Nouveautés » font 70 caractères au plus (66 pour la plus longue). Chaque image changée a été
+regardée après le dernier rendu.
 
 Conception prête, en attente des choix
