@@ -139,6 +139,18 @@ data class AlertSettings(
     val offTrackEnabled: Boolean = true,
     /** Distance from the followed track beyond which the alert fires, in meters. */
     val offTrackMeters: Int = 50,
+    /**
+     * The barometer's alert when the pressure falls fast (P41.3, `docs/specs/barometer-weather.md` § 6.3, § 9.5): on by
+     * default. Off: no alert and no watch with the GPS off, but the curve still fills while the barometer runs.
+     */
+    val pressureDropEnabled: Boolean = true,
+    /** The 3-hour fall that fires it, in hPa: 2 to 6 by 0.5 ([fr.toolmap.core.weather.DropAlert.clampThreshold]). */
+    val pressureDropHpa: Double = 3.0,
+    /**
+     * « Mesurer aussi GPS éteint »: a measure of 2 s every 10 min while no position is listened to (spec § 7.3). Off,
+     * the barometer only measures with the GPS on (option B of the design).
+     */
+    val pressureWatchWithoutGps: Boolean = true,
     val vibrate: Boolean = true,
     val sound: Boolean = true,
 )

@@ -181,8 +181,9 @@ la pression au niveau de la mer du filtre météo, la pression lue, l'état (§ 
 
 ### 5.3 État du filtre
 
-`noBackupFilesDir/barometer/state.json` (≈ 300 octets), écrit de façon atomique après chaque mesure de la veille et à
-chaque point : le filtre météo (pression au niveau de la mer, variance, heure, refus, heure de la dernière référence de
+`noBackupFilesDir/barometer/state.json` (≈ 300 octets), écrit de façon atomique après chaque mesure de la veille, à
+chaque point et quand le capteur s'arrête (plus aucune position écoutée : la veille prend la suite d'où en était la
+mesure continue, même si Android tue le processus entre les deux) : le filtre météo (pression au niveau de la mer, variance, heure, refus, heure de la dernière référence de
 chaque source), le repos (altitude, depuis quand), la dernière mesure (heure, pression), l'épisode d'alerte (réarmé ou
 non, heure de la dernière alerte). Android tue le processus de ToolMap entre deux mesures de la veille : chaque mesure
 repart de ce fichier.
@@ -288,7 +289,12 @@ quelques secondes.
 ### 7.2 GPS allumé : mesure continue
 
 - Le capteur tourne dès que des positions sont écoutées, comme aujourd'hui ; alerte de chute de pression allumée,
-  aussi en mode d'altitude « GPS seulement » (la météo en a besoin, l'altitude affichée reste celle du GPS).
+  aussi en mode d'altitude « GPS seulement » (la météo en a besoin, l'altitude affichée reste celle du GPS, et le
+  relief est relevé pour la météo comme dans les autres modes : à la première position précise, puis toutes les 5 min
+  ou tous les 500 m).
+- Le filtre météo reçoit tout ce que reçoit le filtre de l'altitude, tant que le capteur tourne : chaque mesure du
+  capteur, chaque position avec l'altitude du GPS lui-même (au-dessus du niveau de la mer une fois le géoïde appliqué,
+  jamais l'altitude barométrique), chaque réponse du relief.
 - Écran éteint, un enregistrement garde le processeur réveillé (`RecordingService`) : les mesures arrivent. Un point
   toutes les 5 min.
 
@@ -497,7 +503,10 @@ et deux lignes de texte, curseur de 102 dp) :
   nouvelle hors de `Atmosphere` : rien à porter dans le moteur natif (ADR-119).
 - **`:data`, paquet `fr.toolmap.data.weather`** : `PressureHistoryStore` (fichier, compaction), `WeatherStateStore`
   (`state.json`), `WeatherService`, nourri par `AltitudeService` (mêmes mesures, mêmes positions, même relevé du
-  relief) et par la veille.
+  relief, par l'interface `WeatherFeed` : `onStart`, `onPressure`, `onFix`, `onTerrain`, `onStop`) et par la veille
+  (`onWatchMeasure`, qui rend la main une fois le point et l'état écrits). Les appelants ne font que déposer leurs
+  événements dans une file ; une seule coroutine les traite dans l'ordre, lit les fichiers au premier et les écrit.
+  `measuring` dit si le capteur tourne (la veille n'a alors rien à faire), `status` donne l'historique à l'écran.
 - **`:app`** : `BarometerWatch` (alarmes), `BarometerAlarmReceiver`, remise en route au démarrage (récepteur existant
   ou nouveau), `BarometerScreen` et `PressureChart` (Compose, `Canvas`), ligne du panneau Positionnement (Q3 A), lignes
   des réglages ; notification par `AndroidAlertNotifier`

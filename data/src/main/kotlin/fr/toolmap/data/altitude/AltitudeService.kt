@@ -12,6 +12,7 @@ import fr.toolmap.core.record.Fix
 import fr.toolmap.core.settings.AltitudeMode
 import fr.toolmap.core.settings.AppSettings
 import fr.toolmap.core.track.Geodesy
+import fr.toolmap.data.weather.WeatherFeed
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -60,7 +61,11 @@ data class AltitudeStatus(
  * Positions go through [enrich], which also feeds the barometer's calibration with what is known about the altitude
  * (the GPS when it says it is above sea level, the elevation model at the position, the user's own value).
  *
- * The sensor runs only while something is [attach]ed (a position is being listened to) and the mode is not "GPS only".
+ * The sensor runs only while something is [attach]ed (a position is being listened to) and the mode is not "GPS only",
+ * or, with the [weather] barometer (P41.3), its drop alert is on. The weather barometer gets the same readings, the
+ * same positions (with the receiver's own altitude) and the same answers of the elevation model, for as long as the
+ * sensor runs (`docs/specs/barometer-weather.md` § 7.2, § 9.5).
+ *
  * Thread-safe: positions, pressure readings and terrain answers arrive on different threads.
  */
 class AltitudeService(
@@ -71,6 +76,7 @@ class AltitudeService(
     private val clock: () -> Long = System::currentTimeMillis,
     config: BaroConfig = BaroConfig(),
     private val geoid: GeoidModel = GeoidModel.NONE,
+    private val weather: WeatherFeed? = null,
 ) {
     private val lock = Any()
     private val altimeter = BarometricAltimeter(config)
@@ -115,26 +121,50 @@ class AltitudeService(
 
     private suspend fun runSensor() {
         settings
-            .map { it.altitude != AltitudeMode.GPS }
+            .map { sensorWanted(it) }
             .distinctUntilChanged()
             .collectLatest { wanted ->
-                if (wanted && pressure.available) {
-                    pressure.pressures().collect { hpa ->
-                        synchronized(lock) {
-                            altimeter.onPressure(hpa, clock())
-                            lastPressure = hpa
+                if (wanted) {
+                    weather?.onStart()
+                    try {
+                        pressure.pressures().collect { hpa ->
+                            val now = clock()
+                            synchronized(lock) {
+                                altimeter.onPressure(hpa, now)
+                                lastPressure = hpa
+                            }
+                            weather?.onPressure(hpa, now)
                         }
+                    } finally {
+                        weather?.onStop()
                     }
                 }
             }
     }
 
+    /**
+     * Whether the sensor runs while positions are listened to: for the altitude unless it is GPS only, and for the
+     * weather barometer in GPS only too while its drop alert is on (spec § 9.5).
+     */
+    private fun sensorWanted(settings: AppSettings): Boolean =
+        pressure.available &&
+            (settings.altitude != AltitudeMode.GPS || (weather != null && settings.alerts.pressureDropEnabled))
+
+    /** The weather barometer, while the sensor runs for it: it gets nothing when it would have no reading. */
+    private fun weatherFeed(): WeatherFeed? = weather?.takeIf { sensorWanted(settings.value) }
+
     /** The position with the altitude the settings ask for (`null` when there is none to give). */
     fun enrich(received: Fix): Fix {
         val fix = withGeoidHeight(received)
         val mode = effectiveMode()
+        val now = clock()
+        val weatherFeed = weatherFeed()
+        // The receiver's own altitude: the weather barometer calibrates on it, never on the barometer's.
+        weatherFeed?.onFix(fix, now)
         if (mode == AltitudeMode.GPS) {
             synchronized(lock) { lastFix = fix }
+            // The altitude shown is the GPS's, but the weather barometer needs the elevation model all the same.
+            if (weatherFeed != null) maybeLookUpTerrain(fix, now)
             published.value =
                 AltitudeStatus(
                     altitude = fix.ele?.let { Altitude(it, AltitudeSource.GPS, fix.verticalAccuracyMeters) },
@@ -144,7 +174,6 @@ class AltitudeService(
                 )
             return fix
         }
-        val now = clock()
         synchronized(lock) {
             lastFix = fix
             feedFromGps(fix, now)
@@ -259,6 +288,7 @@ class AltitudeService(
                 null
             }
         val now = clock()
+        if (ele != null) weatherFeed()?.onTerrain(ele, now)
         synchronized(lock) {
             if (ele == null) {
                 lookupRetryAtMillis = now + TERRAIN_RETRY_MILLIS

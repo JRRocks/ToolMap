@@ -3,9 +3,11 @@ package fr.toolmap.data.altitude
 import fr.toolmap.core.altitude.AltitudeSource
 import fr.toolmap.core.altitude.Atmosphere
 import fr.toolmap.core.record.Fix
+import fr.toolmap.core.settings.AlertSettings
 import fr.toolmap.core.settings.AltitudeMode
 import fr.toolmap.core.settings.AppSettings
 import fr.toolmap.core.settings.PositionSettings
+import fr.toolmap.data.weather.WeatherFeed
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -46,6 +48,43 @@ class AltitudeServiceTest {
         }
     }
 
+    /** What the weather barometer was given. */
+    private class FakeWeather : WeatherFeed {
+        val pressures = mutableListOf<Pair<Double, Long>>()
+        val fixes = mutableListOf<Fix>()
+        val terrains = mutableListOf<Double>()
+        val runs = mutableListOf<String>()
+
+        override fun onStart() {
+            runs.add("start")
+        }
+
+        override fun onStop() {
+            runs.add("stop")
+        }
+
+        override fun onPressure(
+            hpa: Double,
+            timeMillis: Long,
+        ) {
+            pressures.add(hpa to timeMillis)
+        }
+
+        override fun onFix(
+            fix: Fix,
+            timeMillis: Long,
+        ) {
+            fixes.add(fix)
+        }
+
+        override fun onTerrain(
+            altitudeMeters: Double,
+            timeMillis: Long,
+        ) {
+            terrains.add(altitudeMeters)
+        }
+    }
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     private val settings = MutableStateFlow(AppSettings(altitude = AltitudeMode.AUTO))
     private var now = 1_000_000L
@@ -55,7 +94,8 @@ class AltitudeServiceTest {
     private fun service(
         pressure: PressureSource = barometer,
         geoid: GeoidModel = GeoidModel.NONE,
-    ) = AltitudeService(settings, pressure, terrain, scope, clock = { now }, geoid = geoid)
+        weather: WeatherFeed? = null,
+    ) = AltitudeService(settings, pressure, terrain, scope, clock = { now }, geoid = geoid, weather = weather)
 
     @After
     fun tearDown() {
@@ -289,5 +329,88 @@ class AltitudeServiceTest {
         service.detach()
         service.attach()
         assertTrue(barometer.listening)
+    }
+
+    @Test
+    fun `the weather barometer gets the same readings, the receiver's own altitude and the same terrain answers`() {
+        terrain.answer = 500.0
+        val weather = FakeWeather()
+        val service = service(weather = weather).apply { attach() }
+        settle(pressureAt(500.0))
+        assertEquals(30, weather.pressures.size)
+        assertEquals(pressureAt(500.0) to now, weather.pressures.last())
+        service.enrich(fix(ele = 530.0))
+        assertEquals(1, terrain.calls)
+        assertEquals(listOf(500.0), weather.terrains, "the same lookup")
+        // A position without a GPS altitude: the altitude given back is the barometer's, the weather's stays none.
+        settle(pressureAt(500.0), seconds = 5)
+        val out = service.enrich(fix(ele = null))
+        assertNotNull(out.ele)
+        assertEquals(listOf(530.0, null), weather.fixes.map { it.ele })
+        // The geoid applies before: the weather gets the height above the sea level.
+        settings.value = AppSettings(altitude = AltitudeMode.AUTO)
+        val withGeoid = service(geoid = GeoidModel { _, _ -> 40.0 }, weather = weather).apply { attach() }
+        withGeoid.enrich(fix(ele = 570.0, msl = false))
+        assertEquals(530.0, weather.fixes.last().ele)
+        assertTrue(weather.fixes.last().eleIsMsl)
+    }
+
+    @Test
+    fun `in GPS only the sensor runs for the weather while its alert is on, and the fix is left alone`() {
+        settings.value = AppSettings(altitude = AltitudeMode.GPS)
+        terrain.answer = 812.0
+        val weather = FakeWeather()
+        val service = service(weather = weather).apply { attach() }
+        assertTrue(barometer.listening)
+        settle(pressureAt(800.0), seconds = 10)
+        assertEquals(10, weather.pressures.size)
+        val given = fix(ele = 812.0)
+        assertEquals(given, service.enrich(given))
+        assertEquals(AltitudeSource.GPS, service.status.value.altitude?.source)
+        assertEquals(listOf(given), weather.fixes)
+        assertEquals(1, terrain.calls, "the weather needs the elevation model")
+        assertEquals(listOf(812.0), weather.terrains)
+        // The alert off: GPS only turns the sensor off again, and the weather gets nothing more.
+        settings.value = AppSettings(altitude = AltitudeMode.GPS, alerts = AlertSettings(pressureDropEnabled = false))
+        assertFalse(barometer.listening)
+        service.enrich(fix(ele = 812.0))
+        assertEquals(1, weather.fixes.size)
+    }
+
+    @Test
+    fun `with the alert off the weather still gets everything while the barometer runs for the altitude`() {
+        settings.value = AppSettings(altitude = AltitudeMode.AUTO, alerts = AlertSettings(pressureDropEnabled = false))
+        val weather = FakeWeather()
+        val service = service(weather = weather).apply { attach() }
+        assertTrue(barometer.listening)
+        settle(pressureAt(300.0), seconds = 5)
+        service.enrich(fix(ele = 310.0))
+        assertEquals(5, weather.pressures.size)
+        assertEquals(1, weather.fixes.size)
+    }
+
+    @Test
+    fun `the weather knows when the sensor starts and stops`() {
+        val weather = FakeWeather()
+        val service = service(weather = weather)
+        service.attach()
+        service.attach()
+        assertEquals(listOf("start"), weather.runs)
+        service.detach()
+        assertEquals(listOf("start"), weather.runs, "one listener is left")
+        settings.value = AppSettings(altitude = AltitudeMode.GPS, alerts = AlertSettings(pressureDropEnabled = false))
+        assertEquals(listOf("start", "stop"), weather.runs)
+        settings.value = AppSettings(altitude = AltitudeMode.AUTO)
+        service.detach()
+        assertEquals(listOf("start", "stop", "start", "stop"), weather.runs)
+    }
+
+    @Test
+    fun `a phone without a barometer gives the weather nothing`() {
+        val weather = FakeWeather()
+        val service = service(pressure = NoPressureSource, weather = weather).apply { attach() }
+        service.enrich(fix(ele = 640.0))
+        assertTrue(weather.fixes.isEmpty())
+        assertEquals(0, terrain.calls)
     }
 }
