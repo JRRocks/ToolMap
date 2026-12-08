@@ -98,12 +98,13 @@
 
   /* ---------- small parts ---------- */
   /** A dropdown menu of text items (Material 3, as the app's ⋮ menus). */
+  /** The ⋮ menu of the app (ui/theme/Controls.kt): white, 12 dp corners, labels in Medium 14 sp (M3 labelLarge). */
   function menu(items, x, y, w) {
-    return `<div style="${at(x, y, `width:${w}px;background:#fff;border-radius:6px;${K.SH3}padding:8px 0;color:#122027`)}">${items.map((it) => {
+    return `<div style="${at(x, y, `width:${w}px;background:#fff;border-radius:12px;${K.SH3}padding:8px 0;color:#122027`)}">${items.map((it) => {
       if (it === '-') return '<div style="height:1px;background:#D5DEE2;margin:8px 0"></div>';
       const o = typeof it === 'string' ? { l: it } : it;
       const col = o.danger ? '#BA1A1A' : '#122027';
-      return `<div style="min-height:48px;display:flex;align-items:center;gap:12px;padding:4px 12px;${o.hi ? 'background:#D3EEEC;' : ''}">${o.i ? ic(o.i, o.danger ? '#BA1A1A' : '#506169', 24) : ''}<div style="flex:1;min-width:0;padding-left:${o.i ? 0 : 4}px"><div style="font-size:14px;line-height:20px;color:${col};${o.hi ? 'font-weight:500;' : ''}">${o.l}</div>${o.s ? `<div style="font-size:12px;line-height:16px;color:#506169">${o.s}</div>` : ''}</div>${o.badge ? `<span style="font-size:11px;font-weight:500;color:#0B5B57">${o.badge}</span>` : ''}</div>`;
+      return `<div style="min-height:48px;display:flex;align-items:center;gap:12px;padding:4px 12px;${o.hi ? 'background:#D3EEEC;' : ''}">${o.i ? ic(o.i, o.danger ? '#BA1A1A' : '#506169', 24) : ''}<div style="flex:1;min-width:0;padding-left:${o.i ? 0 : 4}px"><div style="font-size:14px;line-height:20px;letter-spacing:.1px;font-weight:500;color:${col}">${o.l}</div>${o.s ? `<div style="font-size:12px;line-height:16px;color:#506169">${o.s}</div>` : ''}</div>${o.badge ? `<span style="font-size:11px;font-weight:500;color:#0B5B57">${o.badge}</span>` : ''}</div>`;
     }).join('')}</div>`;
   }
   /** A row of a sheet (share/GroupShares.kt SheetRow): icon, title, subtitle. */
@@ -202,7 +203,7 @@
     const zoom = (src, h) => `<div style="width:${W}px;height:84px;overflow:hidden;border-radius:8px;position:relative"><img src="${src}" alt="" style="position:absolute;width:${W * 2.4}px;left:${-W * 0.7}px;top:${-h * 0.5}px"></div>`;
     const pair = (orig, small, h, title, a, b, note) => `<div style="margin:0 12px 12px;padding:10px 12px 10px;border-radius:14px;background:#fff"><div style="font-size:14px;font-weight:500;color:#122027;margin-bottom:6px">${title}</div><div style="display:flex;gap:8px">${shot(orig, h, a)}${shot(small, h, b)}</div><div style="display:flex;gap:8px;margin-top:6px">${zoom(orig, h)}${zoom(small, h)}</div>${note ? `<div style="font-size:11px;line-height:15px;color:#6F8790;margin-top:4px">${note}</div>` : ''}</div>`;
     // The content is positioned so that it paints above the absolute background.
-    return `<div style="position:absolute;inset:0;background:#F2F5F6"></div><div style="position:relative"><div style="padding:12px 16px 8px"><div style="font-size:18px;line-height:24px;font-weight:500;color:${PETROL}">Ce que le groupe reçoit</div><div style="font-size:13px;line-height:18px;color:#506169;margin-top:2px">À gauche la photo gardée par le téléphone, à droite celle qui tient dans un point du groupe (11,5 Kio au plus).</div></div>${pair('assets/fusee-origine.jpg', 'assets/fusee-groupe.webp', 99, 'Photo ordinaire (paysage, ciel)', 'Gardée : 640 × 427', 'Groupe : 480 × 320 · 9 Ko', 'Dessous : le même détail agrandi.')}${pair('assets/herbe-origine.jpg', 'assets/herbe-groupe.webp', 112, 'Pire cas : herbe, feuillage', 'Gardée : 512 × 512', 'Groupe : 240 × 240 · 10,6 Ko')}<div style="padding:0 16px;font-size:11px;line-height:15px;color:#6F8790">Photos : lancement de DSCOVR, SpaceX (domaine public) ; herbe, linolafett (CC0) ; échantillons de scikit-image.</div></div>`;
+    return `<div style="position:absolute;inset:0;background:#F2F5F6"></div><div style="position:relative"><div style="padding:12px 16px 8px"><div style="font-size:18px;line-height:24px;font-weight:500;color:${PETROL}">Ce que le groupe reçoit</div><div style="font-size:13px;line-height:18px;color:#506169;margin-top:2px">À gauche la photo gardée par le téléphone, à droite celle qui tient dans un point du groupe (11,5 Kio au plus).</div></div>${pair('assets/fusee-origine.jpg', 'assets/fusee-groupe.webp', 99, 'Photo ordinaire (paysage, ciel)', 'Gardée : 640 × 427', 'Groupe : 480 × 320 · 9 Ko', 'Dessous : le même détail agrandi.')}${pair('assets/herbe-origine.jpg', 'assets/herbe-groupe.webp', 112, 'Pire cas : herbe, feuillage', 'Gardée : 512 × 512', 'Groupe : 240 × 240 · 10,6 Ko')}<div style="padding:0 16px;font-size:11px;line-height:15px;color:#6F8790">Photos libres : lancement de DSCOVR par SpaceX (domaine public) et herbe (CC0), échantillons de scikit-image.</div></div>`;
   };
 
   // 8. Backup
@@ -213,25 +214,26 @@
     const GREY = '#506169';
     const base = render('08-sauvegarde-actuel.png', [[0, 331, 0], [331, 380, 331], [331, 642, 380], [691, 760, 691]]);
     const newRow = cover(30, 340, 270, 30, '#fff') + textAt(32, 343, ic('photo_library', GREY, 24)) +
-      textAt(72, 344.5, 'Photos', 'font-size:16px;line-height:20px;letter-spacing:.5px;font-weight:300;color:#122027') +
-      textAt(0, 345.2, '48.0 Mo', `width:291px;text-align:right;font-size:14px;line-height:20px;letter-spacing:.25px;font-weight:300;color:${GREY}`);
+      textAt(72, 344.5, 'Photos', 'font-size:16px;line-height:20px;letter-spacing:.5px;font-weight:400;color:#122027') +
+      textAt(0, 345.2, '48.0 Mo', `width:291px;text-align:right;font-size:14px;line-height:20px;letter-spacing:.25px;font-weight:400;color:${GREY}`);
     // the size card: the total and its gauge count the photos
     const card = cover(18, 150, 323, 88, '#fff') +
-      `<div style="${at(31.5, 153.4, 'display:flex;align-items:baseline;gap:8px;line-height:36px;white-space:nowrap')}"><span style="font-size:28px;font-weight:700;color:#122027">51.3 Mo</span><span style="font-size:14px;font-weight:300;color:${GREY}">fichier .zip</span></div>` +
+      `<div style="${at(31.5, 153.4, 'display:flex;align-items:baseline;gap:8px;line-height:36px;white-space:nowrap')}"><span style="font-size:28px;font-weight:700;color:#122027">51.3 Mo</span><span style="font-size:14px;font-weight:400;color:${GREY}">fichier .zip</span></div>` +
       `<div style="${at(32, 200, 'width:295.5px;height:10px;border-radius:5px;overflow:hidden;display:flex;gap:2px')}"><div style="width:19px;background:${PETROL}"></div><div style="flex:1;background:${TEAL}"></div></div>` +
-      `<div style="${at(32, 218.5, `display:flex;gap:16px;font-size:13px;line-height:16px;font-weight:300;color:${GREY};white-space:nowrap`)}"><span style="display:flex;align-items:center;gap:7px"><span style="width:10px;height:10px;border-radius:2px;background:${PETROL}"></span>Données 3.3 Mo</span><span style="display:flex;align-items:center;gap:7px"><span style="width:10px;height:10px;border-radius:2px;background:${TEAL}"></span>Photos 48.0 Mo</span></div>`;
-    const bottom = cover(14, 700, 128, 50, '#fff') + textAt(16, 709, 'Sans les cartes hors<br>ligne : 51.3 Mo', `font-size:13px;line-height:16px;font-weight:300;color:${GREY};white-space:nowrap`);
+      `<div style="${at(32, 218.5, `display:flex;gap:16px;font-size:13px;line-height:16px;font-weight:400;color:${GREY};white-space:nowrap`)}"><span style="display:flex;align-items:center;gap:7px"><span style="width:10px;height:10px;border-radius:2px;background:${PETROL}"></span>Données 3.3 Mo</span><span style="display:flex;align-items:center;gap:7px"><span style="width:10px;height:10px;border-radius:2px;background:${TEAL}"></span>Photos 48.0 Mo</span></div>`;
+    const bottom = cover(14, 700, 128, 50, '#fff') + textAt(16, 709, 'Sans les cartes hors<br>ligne : 51.3 Mo', `font-size:13px;line-height:16px;font-weight:400;color:${GREY};white-space:nowrap`);
     return base + newRow + card + bottom;
   };
 
   // 9. Library: create from the list (« + Nouveau dossier » row cut out: y 112 → 156)
   const LIST_CUT = [[0, 112, 0], [156, 760, 112]];
   /** The list moved up by the 44 dp of « + Nouveau dossier »: the row of the 5th waypoint, under it, comes into view.
-   *  The « Les Trois Têtes » row (651 to 708 on the render) is copied as a template, icon and texts replaced. */
-  const listUp = () => render('09-bibliotheque-actuel.png', LIST_CUT) + render('09-bibliotheque-actuel.png', [[651, 708, 721]]) +
+   *  The « Les Trois Têtes » row (651 to 708 on the render) is copied as a template, icon and texts replaced. The last
+   *  5 dp of « Fort Barraux », under the bottom of the render, are its white card (x 12 to 348). */
+  const listUp = () => render('09-bibliotheque-actuel.png', LIST_CUT) + cover(12, 716, 336, 5, '#fff') + render('09-bibliotheque-actuel.png', [[651, 708, 721]]) +
     cover(24, 730, 40, 38, '#fff') + `<div style="${at(28, 733.5, 'width:32px;height:32px;border-radius:50%;background:#E53935;display:flex;align-items:center;justify-content:center')}">${ic('flag', '#fff', 18)}</div>` +
-    cover(70, 731, 190, 36, '#fff') + textAt(73, 731, 'Point de vue', 'font-size:16px;line-height:20px;letter-spacing:.5px;font-weight:300;color:#122027') +
-    textAt(73, 752.9, '342 m · 21 oct.', 'font-size:12px;line-height:16px;letter-spacing:.4px;font-weight:300;color:#506169');
+    cover(70, 731, 190, 36, '#fff') + textAt(73, 731, 'Point de vue', 'font-size:16px;line-height:20px;letter-spacing:.5px;font-weight:400;color:#122027') +
+    textAt(73, 752.9, '342 m · 21 oct.', 'font-size:12px;line-height:16px;letter-spacing:.4px;font-weight:400;color:#506169');
   S['09-bibliotheque-A'] = () => listUp() + K.fab('Nouveau', 'add', { right: 16, bottom: 20 });
   S['09-bibliotheque-A-menu'] = () => listUp() + sheet(`<div style="padding:0 16px 2px;font-size:16px;font-weight:500">Créer</div><div style="padding:0 16px 8px;font-size:13px;color:#506169">En haut de la bibliothèque</div>${sheetRow('add_location_alt', 'Waypoint', 'À votre position ou au centre de la carte')}${sheetRow('gesture', 'Trace dessinée', 'Tracée à la main sur la carte')}${sheetRow('directions', 'Itinéraire', 'Calculé sur les chemins, étape par étape')}${sheetRow('create_new_folder', 'Dossier', 'Pour ranger vos traces et waypoints')}`);
   S['09-bibliotheque-dossier'] = () => listUp() + menu(['Renommer', { l: 'Créer dans ce dossier…', hi: true }, 'Déplacer vers…', 'Exporter en GPX…', 'Partager', 'Supprimer'], 148, 172, 200);
@@ -242,7 +244,7 @@
   S['10-waypoint-liste'] = () => listUp() + scrim() + `<div style="${at(20, 120, `width:320px;background:#fff;border-radius:28px;${K.SH3}padding:24px 24px 16px;box-sizing:border-box;color:#122027`)}"><div style="font-size:24px;line-height:32px;margin-bottom:18px">Nouveau waypoint</div><div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">${flagBadge}${field('Nom', '<span style="background:#A9BAC1;color:#122027;padding:2px 0">Waypoint 6</span>', '212px')}</div>${posBox('45.457210, 5.972140', `<div style="display:flex;align-items:center;gap:8px;margin:2px 0 4px 36px"><div style="height:32px;padding:0 10px 0 8px;border-radius:10px;background:#D3EEEC;color:#0B5B57;display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500">${ic('my_location', '#0B5B57', 18)}Votre position · ± 8 m${ic('swap_horiz', '#0B5B57', 18)}</div></div>`)}<div style="font-size:12.5px;line-height:17px;color:#506169;margin:8px 4px 0">Touchez la pastille pour prendre le centre de la carte.</div><div style="display:flex;align-items:center;gap:10px;height:44px;margin-top:4px;padding-left:12px;color:${PETROL};font-size:15px;font-weight:500">${ic('add_a_photo', PETROL, 22)}Ajouter une photo</div><div style="display:flex;align-items:center;gap:10px;height:40px;padding-left:12px;color:${PETROL};font-size:15px;font-weight:500">${ic('add', PETROL, 22)}Ajouter une description</div>${dialogBtns()}</div>`;
 
   // 11. Offline storage: the menu of a storage, the weight of the photos under the gauge
-  S['11-stockage-menu'] = () => render('11-stockage-actuel.png', [[0, 156, 0], [156, 760, 180]]) + `<div style="${at(16, 154, 'display:flex;align-items:center;gap:10px;font-size:14.5px;letter-spacing:.25px;font-weight:300;color:#506169')}"><span style="width:10px;height:10px;border-radius:2px;background:#9A5B1E"></span>Photos des waypoints : 48 Mo · 96 photos</div>` + cover(25, 114, 5, 10, '#9A5B1E') + menu(['Exporter', 'Effacer les tuiles de plus de 30 j', { l: 'Effacer une zone…', hi: true }, 'Tout effacer'], 96, 281, 252);
+  S['11-stockage-menu'] = () => render('11-stockage-actuel.png', [[0, 156, 0], [156, 760, 180]]) + `<div style="${at(16, 154, 'display:flex;align-items:center;gap:8px;font-size:14px;letter-spacing:.25px;font-weight:400;color:#506169')}"><span style="width:10px;height:10px;border-radius:2px;background:#9A5B1E"></span>Photos des waypoints : 48.0 Mo · 96 photos</div>` + cover(25, 114, 5, 10, '#9A5B1E') + menu(['Exporter', 'Effacer les tuiles de plus de 30 j', { l: 'Effacer une zone…', hi: true }, 'Tout effacer'], 96, 281, 252);
 
   // 12. Erasing the tiles of an area
   const frame = (x, y, w, h) => `<div style="${at(0, 0, 'width:360px;height:760px;background:rgba(10,30,38,.28)')};clip-path:polygon(0 0,360px 0,360px 760px,0 760px,0 ${y}px,${x}px ${y}px,${x}px ${y + h}px,${x + w}px ${y + h}px,${x + w}px ${y}px,0 ${y}px)"></div><div style="${at(x, y, `width:${w}px;height:${h}px;border:2px solid #BA1A1A;box-sizing:border-box`)}"></div>${[[x, y], [x + w, y], [x, y + h], [x + w, y + h]].map(([cx, cy]) => `<div style="${at(cx - 6, cy - 6, 'width:12px;height:12px;border-radius:3px;background:#fff;border:2px solid #BA1A1A;box-sizing:border-box')}"></div>`).join('')}<div style="${at(x + w - 18, y + h - 18, `width:36px;height:36px;border-radius:18px;background:#BA1A1A;display:flex;align-items:center;justify-content:center;${K.SH2}`)}">${ic('open_in_full', '#fff', 20)}</div>`;

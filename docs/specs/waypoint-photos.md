@@ -81,7 +81,7 @@ par waypoint pour la liste et la carte.
 - Vignettes : pas de fichier en plus ; décodage réduit (`inSampleSize` 8 : 256 px) et cache mémoire (`LruCache`, 8 Mo).
 - Limites : 20 photos par waypoint ; une photo de plus de 64 Mpx ou illisible est refusée avec un message (« Cette image
   n'a pas pu être lue. »), comme pour la photo du profil.
-- Le poids des photos s'affiche dans « Stockage hors ligne », sous la jauge (« Photos des waypoints : 48 Mo · 96 photos »,
+- Le poids des photos s'affiche dans « Stockage hors ligne », sous la jauge (« Photos des waypoints : 48.0 Mo · 96 photos »,
   aperçu `11-stockage-menu.png`) ; pas de gestion à cet endroit.
 
 ## 5. Prendre une photo (Q2 : appareil photo dans ToolMap)
@@ -130,8 +130,9 @@ position des images passées par le sélecteur** : à vérifier sur téléphone.
   photo · Choisir dans la galerie).
 - **Visionneuse** (aperçu `03-visionneuse.png`) : fond noir, photo entière, glisser pour passer à la suivante, pincer
   pour zoomer ; en haut ←, le nom du waypoint et « Photo 1 sur 3 » dessous, ⋮ (Partager cette photo, Enregistrer dans
-  la galerie, Mettre en premier, Régler la direction, Supprimer la photo) ; en bas la date et la direction (« 21 oct.
-  2026 à 10:42 · direction 146° SE ») et **Voir sur la carte**, qui ferme la visionneuse sur le cône de cette photo.
+  la galerie, Mettre en premier, Régler la direction, Supprimer la photo) ; en bas la date (« 21 oct. 2026 à
+  10:42 »), la direction (« Direction 146° SE », « Notée par la boussole · fiable ») et **Voir sur la carte**, qui
+  ferme la visionneuse sur le cône de cette photo.
 - « Régler la direction » : la carte centrée sur l'origine de la photo, le cône à faire tourner d'un doigt, ✓ pour
   garder (`bearingQuality = SET_BY_HAND`). **À montrer en aperçu avant d'être codé** (pas dessiné ici).
 - Suppression d'un waypoint : la question existante dit aussi « et ses 3 photos ».
