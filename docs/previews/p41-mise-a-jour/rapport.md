@@ -1,0 +1,482 @@
+# Rapport : mise à jour sans accrocs, APK plus léger, documentation (P41.18, P41.19, P41.20)
+
+Session cloud de conception `p41-mise-a-jour`, 2026-12-08, consigne `docs/BRIEF-p41-mise-a-jour.md` (propositions A1,
+A2 et A14 du 2026-12-07, `docs/plan-propositions-2026-12.md` § 3.9). Branche `claude/practical-babbage-4ltzo4`, partie
+de `conception/groupes-hierarchiques` (c28eaa1, version 0.4.293), marqueur `.conception-privee` gardé.
+
+**Rien de l'application n'est modifié** : ni code, ni `strings.xml`, ni ressources, ni fichiers Gradle, ni
+`version.properties` ; ni journal, ni plan, ni décisions, ni `CLAUDE.md`. Les fichiers touchés : la spec
+`docs/specs/app-update.md` (nouvelle), `docs/previews/p41-mise-a-jour/` (aperçus, questions, ce rapport) et, pour
+P41.20 seulement, `docs/specs/ui-index.md` et `docs/RECETTE.md`.
+
+## 1. Ce qui a été fait
+
+| Livrable | Où | Commits |
+|---|---|---|
+| Spec de la mise à jour sans accrocs (A1) et de l'APK plus léger (A2) : parcours actuel et ses accrocs, comparaison avec la Library, conception, mesures, options, textes, décisions | `docs/specs/app-update.md` | 5a154a0, a683dd5, dernier commit |
+| 19 aperçus, HTML et PNG (412 px CSS, facteur 2) : 5 de l'état actuel, 13 du proposé et de ses variantes, le graphique des tailles | `index.html`, `img/` | a683dd5 |
+| 7 questions numérotées, recommandation en premier, images à regarder | `questions.md` | 5f47c3c |
+| Index de l'interface remis d'accord avec le code (P41.20) | `docs/specs/ui-index.md` | dernier commit |
+| 63 essais sur téléphone R13 à R75, repris des lignes « à voir sur téléphone » de P1 à P16 (P41.20) | `docs/RECETTE.md` | 4f259bf |
+| Ce rapport | `rapport.md` | dernier commit |
+
+**Les aperçus de l'état actuel** sont des reconstitutions fidèles du code de la 0.4.292 (`UpdateViews.kt`,
+`MapScreen.kt`, `strings.xml`), dans le thème de nuit « Crête » des aperçus `docs/previews/partager-app/` ; l'écran
+d'Android de l'aperçu 03 reprend les textes français de l'installateur d'AOSP ; l'aperçu 14 montre le vrai texte de
+`whats-new.txt` de l'APK 0.4.292 publié. Les captures de l'émulateur du même parcours (2026-10-29, 0.4.130 à 0.4.133)
+sont dans `docs/previews/p31-mise-a-jour-emulateur.html`. Rendu par le Chromium du conteneur (Playwright), police
+Roboto servie localement ; chaque image a été regardée après le dernier rendu.
+
+**P41.20** a été fait par deux sous-agents de cette session (un par fichier), dont j'ai relu les modifications
+(exactitude des libellés vérifiée par sondage dans `strings.xml`, rien de privé).
+
+## 2. Sources consultées
+
+**Dans le dépôt** : `app/src/main/kotlin/fr/toolmap/update/` (`UpdateController.kt`, `UpdateViews.kt`,
+`UpdateNotifications.kt`), `GitHubReleases` et `AppUpdate` de `:core`, `MapScreen.kt` (« Nouveautés »),
+`MainActivity.kt`, `ShareBootReceiver.kt`, `Theme.kt`, `Controls.kt`, `MapPill.kt`, `app/build.gradle.kts`
+(`WhatsNewTask`, `appSourceFingerprint`, R8), `.github/workflows/ci.yml` (étape « Publish the Android release »),
+`tools/emulator/smoke.sh`, `scripts/drive-mirror.ps1`, `docs/specs/release.md`, ADR-027, 057, 059, 094, 099, 104, 116,
+117, 119, 121, 122, 124 et 137, `docs/PLAN.md`, les dernières entrées de `docs/JOURNAL.md`, `docs/RECETTE.md`.
+
+**Library** : https://github.com/JRRocks/Library/blob/main/INDEX.md ; fiche du moteur `maj-auto-github` :
+https://github.com/JRRocks/Library/blob/main/moteurs/maj-auto-github/README.md.
+
+**Android (AOSP, miroir GitHub ; `android.googlesource.com` était fermé, § 6)**, branche `android14-release` :
+- `PackageInstallerSession.java` : `computeUserActionRequirement` (quand Android installe sans rien demander) et
+  `doWriteInternal` (écriture à un décalage, `Os.lseek`) :
+  https://github.com/aosp-mirror/platform_frameworks_base/blob/android14-release/services/core/java/com/android/server/pm/PackageInstallerSession.java
+  (comparé aux branches `android12-release` et `android13-release`) ;
+- `PackageInstallerService.java` : `MAX_AGE_MILLIS = 3 * DAY_IN_MILLIS` (session non finie retirée au bout de 3 jours) :
+  https://github.com/aosp-mirror/platform_frameworks_base/blob/android14-release/services/core/java/com/android/server/pm/PackageInstallerService.java ;
+- `SilentUpdatePolicy.java` : une installation sans confirmation par 30 s :
+  https://github.com/aosp-mirror/platform_frameworks_base/blob/android14-release/services/core/java/com/android/server/pm/SilentUpdatePolicy.java ;
+- `ComputerEngine.java` : `isInstallDisabledForPackage` (sources inconnues non autorisées : confirmation forcée) :
+  https://github.com/aosp-mirror/platform_frameworks_base/blob/android14-release/services/core/java/com/android/server/pm/ComputerEngine.java ;
+- textes français de l'installateur (aperçu 03) :
+  https://github.com/aosp-mirror/platform_frameworks_base/blob/android14-release/packages/PackageInstaller/res/values-fr/strings.xml ;
+- textes français des Paramètres (« Autoriser depuis cette source ») :
+  https://github.com/aosp-mirror/platform_packages_apps_settings/blob/android14-release/res/values-fr/strings.xml.
+
+**Documentation Android** : `SessionParams.setRequireUserAction`, avec le SDK cible demandé à chaque version d'Android
+jusqu'à Android 17 (API 37) :
+https://developer.android.com/reference/android/content/pm/PackageInstaller.SessionParams#setRequireUserAction(int).
+
+**GitHub** : API `GET /repos/JRRocks/ToolMap/releases` (champ `digest` de chaque fichier et `body` de chaque release,
+lus sur `android-0.4.292`, `android-0.4.291` et `android-0.4.231`) ; requête `Range: bytes=1000-1999` sur l'APK de la
+release 0.4.292 (§ 3.2).
+
+## 3. Mesures
+
+### 3.1 Tailles d'APK (2026-12-08, sources 0.4.293 de la branche de conception)
+
+Builds de ce conteneur : `CI=true ./gradlew :app:assembleRelease` (3 min 58 s à froid), puis avec
+`-Ptoolmap.minify=true` (2 min 08 s), puis avec R8 sans renommage (`-dontobfuscate` ajouté par un script d'init Gradle
+hors du dépôt, 1 min 55 s). Sans la clé de publication, les APK sortent non signés (ADR-027) : quelques Ko de moins.
+
+| APK | Octets | Mo |
+|---|---|---|
+| Publié : `ToolMap-release-0.4.292.apk` | 83 175 838 | 83,2 |
+| Compilé ici, sans R8 (même contenu, partie par partie, que le publié) | 83 163 506 | 83,2 |
+| R8 avec renommage | 70 230 876 | 70,2 |
+| R8 sans renommage | 70 296 678 | 70,3 |
+
+Variantes reconstituées en réécrivant le zip de l'APK (Python `zipfile`, deflate niveau 6, sans signature ni
+alignement : ± 0,2 Mo) :
+
+| Variante | Octets | Mo |
+|---|---|---|
+| Sans R8, bibliothèques compressées, 3 familles | 47 214 057 | 47,2 |
+| **R8 sans renommage, bibliothèques compressées, 3 familles (option A)** | **34 263 554** | **34,3** |
+| R8 sans renommage, compressées, arm64-v8a seul (option B) | 17 370 450 | 17,4 |
+| R8, compressées, armeabi-v7a seul | 15 298 447 | 15,3 |
+| R8, compressées, x86_64 seul | 17 391 473 | 17,4 |
+| R8 sans renommage, compressées, arm64-v8a + armeabi-v7a | 24 770 745 | 24,8 |
+| R8 sans renommage, non compressées, arm64-v8a seul (option C) | 30 750 510 | 30,8 |
+| R8, non compressées, armeabi-v7a + x86_64 (second APK de l'option C) | 47 407 478 | 47,4 |
+
+Les lignes « R8 » (avec renommage) viennent de l'APK renommé, plus petit de 65 Ko. Détail par partie : spec § 1.3 et
+§ 4.1. Fichier de correspondance de R8 : 106,6 Mo avec renommage, 114,1 Mo sans.
+
+### 3.2 Réseau et fichiers
+
+- **Plages HTTP** : le lien de la release renvoie (302) vers `release-assets.githubusercontent.com`, qui répond `206
+  Partial Content`, `Accept-Ranges: bytes`, `Content-Range: bytes 1000-1999/83175838` et un `ETag` : la reprise est
+  possible.
+- **Empreinte** : le champ `digest` (`sha256:…`) est présent sur les fichiers des trois releases lues.
+- **Pages de 16 Ko** : toutes les bibliothèques 64 bits de l'APK ont des segments alignés sur 16 Ko (en-têtes ELF).
+- **Non mesuré** : la durée du SHA-256 de 34 Mo relus dans la session (≈ 0,2 s dans la spec : une estimation), et le
+  temps de décompression des bibliothèques à l'installation.
+
+## 4. Ce qui n'a pas pu être vérifié
+
+- **Aucun émulateur** dans le conteneur cloud (pas de KVM) : rien du parcours proposé n'a tourné ; les variantes
+  « compressées » et « par famille » sont des reconstitutions, jamais installées ; l'APK réduit par R8 n'a jamais été
+  lancé. Le premier build avec R8 passera par le contrôle sur émulateur de la CI (ADR-117).
+- **Sur un vrai téléphone seulement** (spec § 5) :
+  - l'installation sans confirmation sur Android 12 et plus, et l'endroit où Play Protect s'en mêle ;
+  - le retour des réglages « Autoriser depuis cette source » : retour à ToolMap, ou ToolMap arrêté par Android ;
+  - la reprise sur un vrai réseau faible (4G qui coupe, passage Wi-Fi ↔ 4G), écran éteint, et la reprise
+    automatique (question 2 A) ;
+  - la notification « ToolMap est à jour » : qu'elle passe bien en haut de l'écran sans son (importance haute, sans
+    son), selon la marque et la version d'Android ;
+  - l'APK réduit par R8 sur ce que l'émulateur ne fait pas : QR code (CameraX), partage de position, itinéraire
+    (BRouter), impression PDF, sauvegarde et restauration, GPX, la mise à jour elle-même.
+- **Android 15 à 17** : les seuils de SDK cible viennent de la documentation, pas d'un essai.
+- **La « page d'essais »** que nomme A14 n'est pas dans le dépôt (sans doute tenue par le skill `recette-telephone`
+  de la session principale) : elle n'est pas mise à jour ici (§ 11).
+
+## 5. La Library
+
+L'`INDEX.md` lu, la brique `maj-auto-github` est comparée point par point dans la spec (§ 2). **Repris** : la
+vérification de l'autorisation d'installer **avant** le téléchargement (`canRequestPackageInstalls()`) et l'ouverture
+de la page d'Android (`Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES`, `package:fr.toolmap`), et l'idée de montrer les
+notes de la version dans l'offre. **Pas repris** : le fichier `.part` du stockage privé et l'installation par
+`ACTION_VIEW` (ToolMap écrit déjà dans la session de l'installateur : une seule copie, place vérifiée). **En retour**,
+une fois codés et vus sur un téléphone : la reprise dans la session, l'installation sans confirmation, la notification
+d'après et le fichier des nouveautés pourront enrichir la fiche de la Library (au Master).
+
+## 6. Domaines réseau fermés
+
+- `android.googlesource.com` : refusé par le proxy (`CONNECT` 403). Remplacé par le miroir GitHub d'AOSP
+  (`github.com/aosp-mirror`, fichiers bruts par `raw.githubusercontent.com`), qui a suffi.
+
+## 7. Découpage proposé en tâches
+
+Un build par tâche ; chaque changement visible est codé fidèlement à l'aperçu validé, puis comparé à une capture de
+l'émulateur. Ordre conseillé : P41.19.1, P41.18.1 à P41.18.7, P41.19.2 (et P41.19.3 selon la question 7), puis les
+essais sur téléphone (P41.18.8, P41.19.4) avant toute version publiée ainsi.
+
+**P41.18.1 — L'autorisation avant le téléchargement** (spec § 3.1, question 1, aperçus 04, 05, 06)
+- Critères : un test JVM de la décision (offre et autorisation absente : fenêtre, aucun téléchargement ; retour avec
+  l'autorisation et la même version : démarrage seul (1 A) ou fenêtre « Autorisation donnée » (1 B) ; version changée
+  entre-temps : rien ; `pending_permission` relu au lancement suivant). Sur l'émulateur, autorisation retirée
+  (`adb shell appops set fr.toolmap REQUEST_INSTALL_PACKAGES deny`) et offre d'essai (`installed_override`, ADR-094) :
+  « Mettre à jour » montre la fenêtre (capture à côté de l'aperçu 04) ; « Ouvrir les réglages » ouvre la page d'Android
+  de ToolMap ; autorisation rendue, retour : la suite de la réponse 1. `./gradlew check` vert.
+
+**P41.18.2 — La reprise dans la même session** (spec § 3.2, points 1 à 6 et 8)
+- Critères : tests JVM avec un serveur HTTP local : `206` (suite écrite au bon décalage, total égal à la taille),
+  `200` (réécriture depuis 0), `416` ou `Content-Range` d'une autre taille (session neuve), empreinte différente (un
+  nouvel essai, puis échec signalé `update.digest`). Sur l'émulateur : mode avion à mi-téléchargement puis retour
+  (`adb shell cmd connectivity airplane-mode enable|disable`) : l'APK s'installe, le journal d'événements montre
+  `update.resume` avec un décalage non nul, et le total reçu ne dépasse pas la taille du fichier de plus d'un palier.
+  ToolMap tué en arrière-plan pendant le téléchargement (`adb shell am kill fr.toolmap`) puis rouvert : la session est
+  retrouvée et reprise. Fenêtre de coupure conforme à l'aperçu 07 ou 08.
+
+**P41.18.3 — Quand reprendre** (spec § 3.2 point 7, question 2)
+- Critères, 2 A : un seul `Worker` à la fois (travail unique), contrainte « réseau » ; sur l'émulateur, ToolMap en
+  arrière-plan, réseau coupé puis rendu : la suite se télécharge sans toucher ; notification d'attente conforme à
+  l'aperçu 09 ; « Annuler » de la notification abandonne la session. 2 B : « Reprendre » de la fenêtre (aperçu 08) et
+  de la notification continue au bon décalage.
+
+**P41.18.4 — L'installation sans confirmation** (spec § 3.3, question 3, aperçus 10, 11)
+- Critères : `setRequireUserAction(USER_ACTION_NOT_REQUIRED)` (API 31 et plus) et la permission
+  `UPDATE_PACKAGES_WITHOUT_USER_ACTION` (sauf 3 C) ; sur l'émulateur Android 14, mise à jour d'une version d'essai signée
+  par la même clé, sans écran d'Android (`STATUS_SUCCESS` sans `STATUS_PENDING_USER_ACTION`, événement `update.silent`) ;
+  le chemin `STATUS_PENDING_USER_ACTION` reste (test). 3 A : pendant un enregistrement, un partage de position ou un
+  guidage, « Installer maintenant ? » (capture à côté de l'aperçu 11) ; « Après l'enregistrement » garde la session, et
+  la fenêtre (ou une notification) revient à l'arrêt de l'enregistrement.
+
+**P41.18.5 — Après l'installation** (spec § 3.4, question 4, aperçus 12, 13)
+- Critères : test JVM de la règle (version installée égale à la note et note de moins de 24 h : notification, note
+  effacée ; sinon rien). Sur l'émulateur, après la mise à jour de P41.18.4 : `dumpsys notification` montre « ToolMap est
+  à jour » ; « Ouvrir » ouvre la carte ; installation par `adb install -r` : pas de notification, mais le bandeau
+  (4 A, 4 C) ; captures à côté des aperçus 12 et 13. Notifications refusées : pas de plantage, le bandeau seul.
+
+**P41.18.6 — Les « Nouveautés » pour l'utilisateur** (spec § 3.5, question 5, aperçus 15, 16)
+- Critères : `app/src/main/assets/nouveautes.md` (premier contenu : les changements visibles des dernières versions
+  publiques), son lecteur dans `:core` (test JVM : sections datées, 5 dernières, fichier vide ou mal formé sans
+  plantage, signalé par `Problems.expected`) ; écran conforme à l'aperçu 15 (ou 16), sous-titre du menu « Ce qui a
+  changé récemment » ; `WhatsNewTask` retiré et le journal hors de l'empreinte : `CI=true ./gradlew help` donne le même
+  numéro avant et après une retouche de `docs/JOURNAL.md` seul. `CLAUDE.md` mis à jour (§ 10, point 1).
+
+**P41.18.7 — La note de release et « Ce qui change »** (spec § 3.5, question 6, aperçu 18)
+- Critères : l'étape « Publish the Android release » écrit le bloc `<!-- nouveautes -->…<!-- /nouveautes -->` (10
+  dernières dates) en tête de la note ; le texte est produit par un script essayé hors CI sur le fichier du dépôt (la
+  publication elle-même ne se voit qu'à la première release depuis `main`, `.conception-privee` l'empêchant ici). Côté
+  application, tests JVM : bloc extrait du champ `body` déjà lu ; lignes absentes du fichier installé ; six au plus
+  puis « et d'autres changements » ; aucune : « Corrections internes : rien ne change à l'écran. » ; note sans bloc
+  (anciennes releases) : rien de montré. Capture à côté de l'aperçu 18.
+
+**P41.18.8 — Essais sur téléphone de la mise à jour**
+- Critères : lignes ajoutées à `docs/RECETTE.md` avec le code (autorisation et retour des réglages, reprise sur
+  réseau réel, installation sans confirmation et Play Protect, notification et bandeau, « Nouveautés ») ; le plan y
+  renvoie par leur numéro R.
+
+**P41.19.1 — Les bibliothèques natives compressées** (spec § 4.4)
+- Critères : `packaging.jniLibs.useLegacyPackaging = true` ; manifeste fusionné avec `extractNativeLibs="true"` ; APK
+  de release sans R8 d'environ 47 Mo ; place demandée par la mise à jour : deux fois la taille de l'APK ; CI verte,
+  contrôle sur émulateur compris (carte, moteur natif aux commandes et mesuré) ; la 0.4.292 publique se met à jour
+  vers cet APK sur l'émulateur (même clé) ; segments des bibliothèques 64 bits toujours alignés sur 16 Ko.
+
+**P41.19.2 — R8 sans renommage pour `release`** (spec § 4.3, question 7)
+- Critères : `isMinifyEnabled` et `isShrinkResources` à vrai, `-dontobfuscate` dans `app/proguard-rules.pro`, la
+  propriété `toolmap.minify` retirée ; APK de release de 35 Mo au plus ; CI verte, contrôle sur émulateur compris ;
+  les classes de `fr.toolmap` gardent leur nom dans l'APK (`apkanalyzer dex packages`) ; `docs/specs/release.md` § 4
+  réécrit ; décision numérotée.
+
+**P41.19.3 — APK par famille de processeurs** (seulement si la réponse 7 est B)
+- Critères : `splits.abi` (arm64-v8a, armeabi-v7a, x86_64) et l'APK pour tous ; 5 fichiers par release ;
+  `GitHubReleases.latestApk` choisit `ToolMap-release-<v>-<famille>.apk` selon `Build.SUPPORTED_ABIS`, sinon l'APK
+  pour tous (tests JVM, dont les versions installées qui ne lisent que l'ancien nom) ; `drive-mirror.ps1` n'archive que
+  l'APK pour tous ; `smoke.sh` choisit l'APK pour tous, puis celui de x86_64 ; sur l'émulateur, la mise à jour intégrée
+  télécharge l'APK x86_64.
+
+**P41.19.4 — Essais sur téléphone de l'APK réduit**
+- Critères : lignes de `docs/RECETTE.md` (scan d'un QR code, partage de position par le serveur, itinéraire BRouter,
+  impression PDF, sauvegarde et restauration, import et export GPX, la mise à jour) faites avec l'APK de release réduit,
+  toutes « bon » avant la première version publique ainsi (`main`).
+
+**P41.20.1 ✅ — L'index de l'interface remis d'accord avec le code** (§ 9.1 ; dernier commit).
+
+**P41.20.2 ✅ — Les vérifications de P1 à P16 dans `docs/RECETTE.md`** (§ 9.2 ; commit 4f259bf).
+
+**P41.20.3 — Au Master** : renvois R des lignes P1 à P16 du plan (§ 9.2), lignes du plan contredites par le code
+(§ 9.3), page d'essais régénérée depuis `docs/RECETTE.md`, entrée du journal.
+
+## 8. Décisions d'architecture proposées
+
+Sans numéro : le Master les numérote dans `docs/DECISIONS.md` une fois les réponses connues.
+
+### ADR-… — Mise à jour : l'autorisation d'installer avant le téléchargement, et un téléchargement coupé repris dans la même session de l'installateur
+
+- **Date / statut** : 2026-12-08 — Proposé (P41.18, conception `p41-mise-a-jour` ; `docs/specs/app-update.md` § 3.1 et
+  § 3.2, aperçus 04 à 09), en attente des réponses 1 et 2. Complète le point 5 d'ADR-094 et ADR-104 ; reprend une
+  brique de la Library (`maj-auto-github` : l'autorisation vérifiée avant le téléchargement).
+- **Contexte** : proposition A1, retenue le 2026-12-08 : « Demander l'autorisation avant de télécharger ; reprendre un
+  téléchargement coupé là où il s'est arrêté ». En 0.4.292, Android demande l'autorisation « Installer des applications
+  inconnues » après les 83 Mo, et le retour des réglages finit parfois la session (`STATUS_FAILURE_ABORTED`) : tout est
+  à retélécharger. Toute `IOException` abandonne la session : « Réessayer » repart de zéro.
+- **Décision** :
+  1. Avant tout téléchargement, si `canRequestPackageInstalls()` est faux : la fenêtre « Autoriser les mises à jour »
+     (aperçu 04) ; « Ouvrir les réglages » note la version voulue (`pending_permission`) et ouvre
+     `ACTION_MANAGE_UNKNOWN_APP_SOURCES` pour `package:fr.toolmap`. Au retour, l'autorisation donnée et la même version
+     proposée : le téléchargement démarre seul (réponse 1 A) ou après « Télécharger » (1 B).
+  2. Une coupure n'abandonne plus la session de l'installateur : seuls « Annuler », une erreur qui n'est pas une coupure
+     (place, fichier refusé) ou une version plus récente l'abandonnent.
+  3. Reprise : la session retrouvée (`getSessionInfo`), les octets déjà écrits relus (`openRead`), une requête
+     `Range: bytes=<écrits>-` et l'écriture de la suite à ce décalage (`openWrite(nom, écrits, reste)`). `206` : la
+     suite ; `200` : réécriture depuis 0 ; `416` ou une autre taille totale : session neuve.
+  4. Avant l'installation, le SHA-256 du fichier écrit est comparé au `digest` que l'API de GitHub donne pour ce
+     fichier ; différent : un nouvel essai depuis zéro, puis « Téléchargement interrompu » (`Problems.expected`).
+  5. Quand reprendre : dès que le réseau revient, par un travail unique de WorkManager avec la contrainte « réseau » et
+     une notification d'attente avec « Annuler » (réponse 2 A) ; ou au toucher de « Reprendre » (2 B).
+  6. Ce qui est retenu (préférences `updates`) : numéro de session, version, adresse, taille, empreinte.
+- **Conséquences** : toujours une seule copie de l'APK ; une session non finie dure au plus 3 jours (Android la retire
+  ensuite) ; avec 2 A, une mise à jour peut se finir en arrière-plan sur le réseau mobile, seulement ce qui manque ;
+  l'empreinte s'ajoute à la signature (ADR-094 n'en vérifiait pas) ; événements `update.permission`, `update.resume`,
+  `update.digest`.
+- **Alternatives rejetées** : un fichier `.part` dans le stockage privé, copié ensuite dans la session (la brique de la
+  Library : deux copies, deux fois la place) ; le `DownloadManager` d'Android (il n'écrit pas dans une session de
+  l'installateur) ; `If-Range` avec l'`ETag` (la taille et l'empreinte suffisent à reconnaître le fichier).
+
+### ADR-… — Mise à jour : installation sans confirmation sur Android 12 et plus, et notification « ToolMap est à jour » posée par la nouvelle version
+
+- **Date / statut** : 2026-12-08 — Proposé (P41.18 ; spec § 3.3 et § 3.4, aperçus 10 à 13), en attente des réponses 3
+  et 4. Remplace, au point 5 d'ADR-094, « Android demande lui-même la confirmation », sur Android 12 et plus quand les
+  conditions d'Android tiennent.
+- **Contexte** : A1 : « après l'installation, une notification « ToolMap est à jour · Ouvrir » […] Sur Android 12 et
+  plus, les mises à jour suivantes pourraient même s'installer sans nouvelle confirmation (à vérifier) ». Vérifié dans
+  le code d'Android 14 (`computeUserActionRequirement`) et la documentation de `setRequireUserAction` : sans
+  confirmation quand la session le demande, que l'application se met à jour elle-même, déclare
+  `UPDATE_PACKAGES_WITHOUT_USER_ACTION`, est autorisée comme source, qu'aucun magasin n'a réclamé ses mises à jour,
+  que le nouvel APK vise un SDK assez récent (29 sur Android 12 … 35 sur Android 17 ; ToolMap vise 36) et qu'il n'y a
+  pas eu d'autre installation silencieuse depuis 30 s. Aujourd'hui, l'installation arrête ToolMap et rien ne dit que
+  c'est fait.
+- **Décision** :
+  1. La session demande `USER_ACTION_NOT_REQUIRED` (API 31 et plus) et le manifeste déclare
+     `UPDATE_PACKAGES_WITHOUT_USER_ACTION` (permission normale). Le chemin `STATUS_PENDING_USER_ACTION` (écrans
+     d'Android) reste pour tous les autres cas.
+  2. Selon la réponse 3 : sans confirmation seulement quand ni enregistrement, ni partage de position, ni guidage ne
+     tourne, sinon « Installer maintenant ? » d'abord (A) ; toujours (B) ; jamais (C).
+  3. Avant de remettre la session à Android, ToolMap note `update_started` (version, heure). Un récepteur de
+     `ACTION_MY_PACKAGE_REPLACED`, dans la nouvelle version, poste « ToolMap est à jour · Version … Touchez pour
+     ouvrir. » avec « Ouvrir » si la version est celle notée et la note de moins de 24 h, puis l'efface.
+  4. Selon la réponse 4 : un canal « ToolMap mis à jour », importance haute sans son, et à la réouverture un bandeau de
+     15 s réglé sur la dernière version vue (A) ; le canal actuel, sans bandeau (B) ; comme A, avec les « Nouveautés »
+     ouvertes une fois (C).
+- **Conséquences** : plus d'écran d'Android à chaque mise à jour sur Android 12 et plus quand les conditions tiennent ;
+  Android 8 à 11 gardent la confirmation ; Play Protect peut encore intervenir ; la marche du SDK cible monte à chaque
+  version d'Android (à surveiller) ; un enregistrement arrêté par l'installation est proposé à la reprise à la
+  réouverture, avec un trou ; une installation faite à la main n'a pas de notification (pas de note), mais a le
+  bandeau (A, C) ; événements `update.silent`, `update.done`.
+- **Alternatives rejetées** : rouvrir ToolMap tout seul après l'installation (Android refuse qu'une application lance
+  son écran depuis l'arrière-plan) ; une notification posée par l'ancienne version (son processus est arrêté avant la
+  fin de l'installation).
+
+### ADR-… — Les « Nouveautés » viennent d'un fichier écrit pour l'utilisateur ; le journal de bord sort de l'APK et de l'empreinte de version
+
+- **Date / statut** : 2026-12-08 — Proposé (P41.18 ; spec § 3.5, aperçus 14 à 18), en attente des réponses 5 et 6.
+  Remplace, au point 2 d'ADR-059, « et des lignes de `docs/JOURNAL.md` que « Nouveautés » copie dans l'APK » et la
+  phrase « Une nouvelle entrée du journal change donc le numéro » ; remplace le fonctionnement de P16.3
+  (`WhatsNewTask`).
+- **Contexte** : A1 : « des « Nouveautés » écrites pour l'utilisateur ». Aujourd'hui, « Nouveautés » montre les titres
+  et objectifs des 5 dernières entrées du journal (« [P39.19] », « Session 126 (suite) ») ; parce qu'ils entrent dans
+  l'APK, ils entrent dans l'empreinte de version : une retouche d'un titre du journal change le numéro, d'où la règle
+  « écrire l'entrée du journal avant le dernier build ».
+- **Décision** :
+  1. `app/src/main/assets/nouveautes.md`, écrit à la main : une section `## AAAA-MM-JJ` par date, la plus récente en
+     haut ; au plus quatre lignes, au vouvoiement, sans numéro de tâche, de session ni de fichier ; rien pour un
+     changement invisible ; pas de numéro de version (il n'est pas connu à l'avance, ADR-059).
+  2. La session qui fait un changement visible écrit sa ligne dans le même commit, avant le dernier build ; le Master
+     relit les lignes au passage dans `main`.
+  3. `WhatsNewTask` et la lecture du journal par `appSourceFingerprint` disparaissent ; le fichier, dans `app/src/main`,
+     entre dans l'empreinte comme le reste.
+  4. « Plus ▸ Nouveautés » : les 5 dernières dates, en clair, la version installée en tête ; page entière (réponse 5 A)
+     ou fenêtre (5 B).
+  5. La CI écrit en tête de la note de chaque release `android-<version>` les 10 dernières dates du fichier, entre
+     `<!-- nouveautes -->` et `<!-- /nouveautes -->`, puis le paragraphe technique.
+  6. Réponse 6 A : la fenêtre « Mises à jour » montre les lignes de la note de la release proposée qui ne sont pas dans
+     le fichier installé, six au plus ; aucune : « Corrections internes : rien ne change à l'écran. »
+- **Conséquences** : retoucher le journal ne change plus le numéro de version ; la règle de `CLAUDE.md` devient
+  « écrire la ligne de `nouveautes.md` avant le dernier build » ; une ligne oubliée ne se voit pas dans l'application
+  (relecture du Master) ; une ligne reformulée d'une version à l'autre paraît comme nouvelle dans « Ce qui change » ;
+  aucune requête de plus (le champ `body` est déjà dans la réponse de l'API) ; la page de la release sur GitHub devient
+  lisible par une personne qui arrive par le lien.
+- **Alternatives rejetées** : filtrer le journal (ses titres restent des notes de développement) ; un numéro de version
+  par section (inconnu à l'avance) ; une page web des nouveautés (réseau nécessaire).
+
+### ADR-… — APK de release : R8 sans renommage et bibliothèques natives compressées, un seul APK pour tous (34 Mo)
+
+- **Date / statut** : 2026-12-08 — Proposé (P41.19 ; spec § 4, aperçu 19), en attente de la réponse 7 ; essais sur
+  téléphone avant la première version publiée ainsi. Remplace le point 3 d'ADR-027 (« R8 désactivé par défaut ») et
+  `docs/specs/release.md` § 4 ; avec la réponse 7 B, remplace aussi « pas de `splits.abi` » au point 2 d'ADR-027.
+- **Contexte** : A2, « Un APK deux fois plus léger ». L'APK publié de la 0.4.292 fait 83,2 Mo : 62,3 Mo de
+  bibliothèques natives non compressées (trois familles de processeurs) et 16,4 Mo de code non compacté. R8 tourne déjà
+  dans le type de build `benchmark` (ADR-057). Contraintes : le lien fixe de « Partager l'app » (ADR-137), la version
+  passerelle 0.4.231 (ADR-122), le contrôle sur émulateur de ce qui est publié (ADR-117), l'archive du Drive.
+- **Décision** :
+  1. Type de build `release` : `isMinifyEnabled` et `isShrinkResources` à vrai, `-dontobfuscate` dans
+     `app/proguard-rules.pro` ; la propriété `toolmap.minify` disparaît.
+  2. Tous les types de build : `packaging.jniLibs.useLegacyPackaging = true` (bibliothèques compressées dans l'APK,
+     décompressées à l'installation).
+  3. Un seul APK publié pour tous les téléphones (`ToolMap-release-<version>.apk` et sa copie `ToolMap.apk`), x86_64
+     compris pour que l'émulateur de la CI lance l'APK publié lui-même. Réponse 7 B : en plus, un APK par famille pour
+     la mise à jour intégrée, choisi selon `Build.SUPPORTED_ABIS`.
+  4. La mise à jour demande deux fois la taille de l'APK en place libre (les bibliothèques sont décompressées à
+     l'installation).
+- **Conséquences** : 34,3 Mo à télécharger au lieu de 83,2 (−59 %), par la mise à jour comme par le lien de « Partager
+  l'app » ; 57 Mo occupés sur le téléphone au lieu de 83 ; l'APK de debug passe à environ 47 Mo ; les traces de pile
+  gardent les noms (des numéros de ligne peuvent être décalés), le fichier de correspondance n'est pas gardé ; le risque
+  propre à R8 porte sur ce que l'émulateur ne fait pas : essais sur téléphone avant de publier ; avec A, rien ne change
+  dans `ci.yml`, `smoke.sh`, `drive-mirror.ps1` ni `GitHubReleases`.
+- **Alternatives rejetées** : l'idée d'origine, un APK arm64 et un autre pour les anciens téléphones et les émulateurs
+  (réponse 7 C : le lien fixe devrait choisir, l'APK le plus téléchargé ne serait jamais lancé par l'émulateur, et les
+  versions installées ne lisent que le nom actuel) ; retirer x86_64 de l'APK publié (9,5 Mo de moins, mais plus de
+  contrôle sur émulateur de l'APK publié) ; un AAB (pas de magasin) ; R8 avec renommage (65 Ko de moins, traces
+  illisibles sans un fichier de 107 Mo par build).
+
+## 9. P41.20 : l'entretien de la documentation
+
+### 9.1 `docs/specs/ui-index.md`
+
+(à compléter au retour du sous-agent)
+
+### 9.2 `docs/RECETTE.md` : des lignes du plan aux essais R13 à R75
+
+Nouvelle section « Reprises de P1 à P16 (2026-12-08) », onze tableaux par thème au format de R1 à R12 (depuis la
+version 0.4.292, état « à essayer ») ; chaque libellé vient de `strings.xml` après lecture du code, chaque geste part de
+la carte. Aucune coordonnée ni nom de lieu. La section « Pas encore repris ici » disparaît ; la ligne 3 ajoute « GPS et
+capteurs, batterie, carte SD, gestes au doigt ». Les 56 lignes du plan en font 58 (deux lignes portent chacune deux
+tâches collées : P11.4 et P11.6 à la ligne 203, P13.5 et P13.7 à la ligne 227 de `docs/PLAN.md`), 60 avec P2.1 et P2.5
+(marquées ⚑) ; 59 deviennent les 63 essais.
+
+Renvois à écrire dans `docs/PLAN.md` (au Master) :
+
+| Plan | R | Plan | R | Plan | R |
+|---|---|---|---|---|---|
+| P1.1 | R13 | P5.2 | R33, R34 | P9.6 | R56 |
+| P1.4 | R14 | P5.3 | R35 | P9.7 | R57 |
+| P1.5 | R15, R16 | P5.5 | R36 | P10.1 | R58 |
+| P1.6 | R17, R18 | P6.1 | R37 | P10.2 | R59 |
+| P1.7 | R19 | P6.2 | R38 | P10.4 | R60 |
+| P1.8 | R20 | P6.3 | R39 | P11.2 | R61 |
+| P2.1 ⚑ | R21 (avec un ordinateur et QGIS) | P6.4 | R40 | P11.3 | R62 |
+| P2.2 | R22 | P7.2 | R41 | P11.4 | R63 |
+| P2.3 | R23 | P7.3 | R42 | P11.6 | R64 |
+| P2.4 | R24 | P7.6 | R43 | P11.7 | R65 |
+| P2.5 ⚑ | R25 (avec un second appareil) | P8.3 | R44, R45 | P11.8 | R66, R67 |
+| P3.1 | R26 | P8.4 ⚑ | R46 (trois téléphones par le serveur) | P11.9 | R68 |
+| P3.2 | R27 | P8.6 | R47 | P11.10, P11.11 | R69 |
+| P3.3 | R28 | P8.7 | R48, R49 | P12.3 | R70 |
+| P4.1 | R29 | P8.8 | R74 (avec P13.8) | P13.2, P13.5 | R71 |
+| P4.2 | R30 | P9.1 | R50 | P13.4 | R72 |
+| P4.5 | R31 | P9.2 | R51 | P13.7 | R73 |
+| P4.6 | R32 | P9.3 | R52 | P13.8 | R74 |
+| | | P9.4 | R53, R54 | P14.2 | R75 |
+| | | P9.5 | R55 | | |
+
+**Non repris** : P8.1 (mode direct WebRTC à deux téléphones sur le même Wi-Fi) : inaccessible dans la version
+publique, où les groupes « Entre amis » passent toujours par le serveur intégré (ADR-033) ; l'échange d'un message est
+couvert par R71. P4.3 et P4.4 (étapes de l'assistant, sans critère sur téléphone) servent en chemin dans R29 à R31.
+P10.3 (clé, licence, release) n'est pas un essai sur téléphone.
+
+**Hors de la consigne, à trancher par le Master** : des lignes ✅ du plan qui parlent encore du téléphone (P12.2,
+P14.3, P14.9, P15.5, P16.1, P16.4) ; le critère global de P7 (10 km = 200 mm ± 0,5 % au 1:50 000, imprimé à 100 %,
+vérifiable seulement sur papier) ; des lignes 🔄 après P16 qui parlent du téléphone sans renvoi R (P17.11, P30.3,
+P36.10, P39.7, P41.8), non relues ici. Le partage par le serveur a déjà été essayé sur téléphone (journal, sessions 53,
+54, 84 et 89) : R71 et R72 sont peut-être en partie faits ; à demander à l'utilisateur avant de les marquer.
+
+### 9.3 Lignes du plan que le code contredit
+
+À corriger dans `docs/PLAN.md` (au Master) ; les essais de `RECETTE.md` suivent déjà le code.
+
+| Ligne | Ce que dit le plan | Ce que fait le code |
+|---|---|---|
+| P1.4 | Terrarium parmi les cartes montrées | caché de « Cartes disponibles », sert seulement aux altitudes |
+| P1.8 | réglage « Netteté des cartes », pastille « z 14 » | « Résolution d'affichage de la carte » ▸ « Nette, comme AlpineQuest » ; la pastille de l'échelle montre « zoom 14/18 » une fois touchée |
+| P2.4 | « rectangle, polygone ou tampon, calques et zooms », zooms 10 à 16 | la bande vient de la fiche d'une trace (« Télécharger autour », 50 m à 5 km), le polygone de Mesure ▸ Surface ▸ « Télécharger cette zone… » ; seul un « Zoom maximal » se choisit |
+| P2.5 | « purge par zone » | par carte : « Effacer les tuiles de plus de 30 j » et « Tout effacer » |
+| P3.3 | préréglage « IGN Topo 8–16, Plan 1–7, Pentes » | n'est plus fourni ; les favoris fournis sont « Rando été » et « Rando Hiver » (ADR-107) |
+| P7.2 | « Ajuster le zoom » ; « le cadre change de taille à l'écran quand l'échelle change » | pas d'« Ajuster le zoom » ; le cadre garde sa taille, la carte se rezoome dessous ; marges et dpi dans « Qualité et marges » |
+| P7.6 | aperçu et modèles de mise en page enregistrés | retirés par P17.1 ; reste l'enregistrement d'Android à « Créer le PDF », puis « Ouvrir » et « Partager » |
+| P8.3 | « réponse en QR » | pas de code de réponse : une invitation par le serveur marche seule, 7 jours |
+| P8.4 | maillage avec signalisation relayée | pas de maillage dans la version publique : le serveur relaie |
+| P8.6 | plage « 5 s → 30 min », SOS | valeurs de 5 s à 30 min et valeurs tapées (P23, 1 s à 24 h) ; le SOS est devenu « Envoyer une alerte au groupe » (P22) |
+| P8.7 | SOS ; « pas d'étiquette de texte » | alerte au groupe (P22) ; les noms sont écrits à côté des jetons (P18.1) |
+| P8.8 | pings et renégociation WebRTC | le serveur se reconnecte seul (P13.8, ADR-051) |
+| P10.4 | « version actuelle 0.4.45 » ; titre de la pré-version d'un push vert | 0.4.293 dans `version.properties` ; plus de pré-version de debug (ADR-121) |
+| P11.2 | sous-sections du panneau, « ⋮ d'un calque » | une liste et une fiche par carte (P34) ; le hors-ligne sous « Hors ligne… » |
+| P11.3 | jauge de stockage | ⋮ ▸ « Stockage hors ligne… » (« … de tuiles · … libres ») |
+| P11.4 | titre du panneau | « Enregistrer une zone » |
+| P11.6 | « Quitter » (ADR-053) | « Partager l'app » (ADR-137) |
+| P11.10 | « Plus… » en catégories | une ligne « Plus » qui se déplie dans le menu |
+
+### 9.4 Trouvés en passant (changements visibles : aperçu d'abord)
+
+- **Ancien nom de la zone encore à l'écran** : « Sélectionner et enregistrer une zone » (`maps_save_area`) reste le
+  texte du bouton des pages vides « Téléchargements » et « Stockage hors ligne », et de l'avertissement d'impression
+  `print_missing_hatched`, alors que le panneau s'appelle « Enregistrer une zone ».
+- **Mauvais nom de bouton** : `watch_note`, sous « Alerte de proximité », dit que « Tout arrêter » retire l'alerte ; le
+  bouton de la notification s'appelle « Arrêter les alertes ».
+- R49 répond aussi à la première moitié de P22.4 (alerte reçue écran éteint, sans partager sa position) ; R19
+  rappelle que les cartes du fichier de test peuvent arriver décochées (« Déjà présente », ADR-031) ; R69 signale
+  l'entrée « Diagnostic des tuiles » de l'APK de debug.
+
+## 10. Suggestions pour `CLAUDE.md` (au Master)
+
+1. **§ « Numéro de version »**, si la décision des « Nouveautés » est prise : remplacer « Le titre et l'objectif d'une
+   entrée du journal entrent dans l'APK (« Nouveautés ») : **écrire l'entrée du journal avant le dernier build** » par
+   « Un changement visible s'écrit en une ligne pour l'utilisateur dans `app/src/main/assets/nouveautes.md`, dans le
+   même commit, **avant le dernier build** ; le journal n'entre plus dans l'APK ni dans le numéro ».
+2. **Tableau « Documents de référence »** : ajouter `docs/specs/app-update.md` (« Mise à jour intégrée : autorisation
+   avant le téléchargement, reprise, installation sans confirmation, notification, Nouveautés ; APK plus léger (P41.18,
+   P41.19) ») et `docs/RECETTE.md` (« Liste unique des essais sur téléphone, R1 à R75 : à tenir à jour, skill
+   `recette-telephone` »), qui n'y est pas.
+3. **§ « Stack technique », types de build** : « `release` (pas avant la fin du test QGIS, P38.6) » est dépassé (la
+   release est publiée depuis P38.6, ADR-121) ; avec la décision de l'APK : « `release` (l'APK publié : R8 sans
+   renommage, bibliothèques compressées, environ 34 Mo) ».
+4. **§ « Commandes »** : ajouter `./gradlew :app:assembleRelease` (APK de release non signé sans les variables de la
+   clé ; mesure de taille).
+
+## 11. Pour le Master
+
+- Montrer `questions.md` et les images, puis transmettre les réponses mot pour mot.
+- `docs/PLAN.md` : lignes P41.18.1 à P41.18.8 et P41.19.1 à P41.19.4 (§ 7), P41.20 ✅, renvois R (§ 9.2), lignes
+  contredites (§ 9.3).
+- `docs/DECISIONS.md` : numéroter les quatre décisions du § 8 une fois les réponses connues.
+- `docs/JOURNAL.md` : l'entrée de cette session (non écrite ici, consigne § 2).
+- La « page d'essais » (hors du dépôt) : la régénérer depuis `docs/RECETTE.md` (R1 à R75).
+- La Library : enrichir la fiche `maj-auto-github` une fois le code vu sur un téléphone (§ 5).
+- `docs/BRIEF-p41-mise-a-jour.md` est à supprimer à la fin de la conception P41 (sa propre consigne).

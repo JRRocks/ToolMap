@@ -311,8 +311,9 @@ dans l'APK pour tous coûte 9,5 Mo, mais c'est ce qui permet à l'émulateur de 
 - **Activé pour `release`** (`isMinifyEnabled` et `isShrinkResources` à vrai, `-Ptoolmap.minify` retiré), **sans
   renommage** : `-dontobfuscate` dans `app/proguard-rules.pro`. Coût mesuré : 65 Ko (70 296 678 contre 70 230 876
   octets). Gain : les tickets des bogues (`Problems`, ADR-116) et les plantages gardent les vrais noms de classes et de
-  méthodes, sans le fichier de correspondance (106 Mo à chaque build, jamais gardé). Le code est public : renommer ne
-  cache rien.
+  méthodes sans le fichier de correspondance ; seuls des numéros de ligne peuvent être décalés là où R8 a fusionné du
+  code. Ce fichier (`mapping.txt`, 114 Mo à chaque build sans renommage, 107 Mo avec) n'est pas gardé. Le code est
+  public : renommer ne cache rien.
 - **Règles** : WebRTC (`-keep class org.webrtc.** { *; }`) et MapLibre fournissent les leurs ; kotlinx.serialization
   aussi ; le JNI du moteur (`:engine`) est couvert par la règle `native` de `proguard-android-optimize.txt` et par
   l'absence de renommage. Aucune réflexion trouvée dans le code de ToolMap (`Class.forName`, `getDeclaredMethod`).
@@ -330,6 +331,12 @@ Dans `app/build.gradle.kts` : R8 comme ci-dessus, et
 manifeste fusionné). Pour tous les types de build : l'APK de debug (artefact `toolmap-debug-apk`, dossier Drive « APK
 debug ») passe aussi d'environ 83 à 47 Mo (bibliothèques compressées, sans R8). Rien dans `ci.yml`, `smoke.sh`,
 `drive-mirror.ps1` ni `GitHubReleases`.
+
+Dans la mise à jour : la place vérifiée avant le téléchargement (`lacksRoomFor`, `UpdateController.kt:347`) ne compte
+aujourd'hui que la taille de l'APK. Android décompresse ensuite les bibliothèques de la famille du téléphone (≈ 23 Mo
+pour arm64) : la place demandée devient **deux fois la taille de l'APK** (69 Mo pour 34 Mo, moins que les 83 Mo
+demandés aujourd'hui), pour que « Pas assez de place » paraisse avant le téléchargement plutôt qu'un refus d'Android
+après.
 
 ## 5. Ce que seul un vrai téléphone dira
 
