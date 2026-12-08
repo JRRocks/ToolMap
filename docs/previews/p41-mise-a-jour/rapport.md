@@ -500,8 +500,11 @@ du plan : P11.4 et P11.6 collées à la ligne 203, P13.5 et P13.7 à la ligne 22
 
 2026-12-08, après l'essai de la session maître sur l'émulateur : aperçus 14 et 16 refaits à la taille réelle de la
 fenêtre « Nouveautés » (presque toute la hauteur, 24 dp sur les côtés, la carte assombrie visible sur les bords
-seulement, le texte qui défile) ; 15 et 16 montrent les mêmes cinq dates, comme le prévoit la spec (deux dates réelles
-ajoutées : 10 et 5 novembre) ; question 5 récrite (seul le contenant change : une page avec la flèche de retour, ou une
-fenêtre haute avec « Fermer »), tableau des images et spec § 3.5 alignés.
+seulement, le texte qui défile ; marges prises de la description de l'essai, sans la capture). Une fenêtre de Material 3
+n'est haute que si son texte est long : avec les trois dates de l'exemple, la 16 restait à mi-hauteur. 15 et 16
+montrent donc les cinq dernières dates, comme le prévoit la spec (deux dates réelles ajoutées, 10 et 5 novembre) : **la
+15 change aussi**, son contenu seulement. Question 5 récrite (seul le contenant change : une page avec la flèche de
+retour, ou une fenêtre haute avec « Fermer ») ; tableau des images et spec § 3.5 alignés ; les 16 autres images sont
+identiques à l'octet près.
 
 Conception prête, en attente des choix
