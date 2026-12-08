@@ -14,9 +14,10 @@
   carte-mode-nuit-60: img/z11-dessus.png (what the app draws over the map: boxes, ring and arrow, + -, bar; edges
   anti-aliased from the fitted shapes, in the element's own colour), img/z11-ombres.png (the shadow of + and -, measured
   on premier-lancement-sombre, where they sit on a plain sea) and img/z11-carte.jpg (the map alone at full brightness:
-  capture x 2.5, the shadow divided out, the map under the cut-out and 1 dp around it filled in from the map nearby);
-  img/menu-textes-eclaircis.jpg (menu-mode-nuit-sombre with the texts and icons of the dark palette lifted, variant
-  12 a); img/barre-etat.png and img/barre-gestes.png (the system's status icons and gesture handle, unblended from
+  capture x 2.5, the shadow divided out, the map under the cut-out and 1 dp around it filled in from the map nearby,
+  except in the hole of the ring, where the capture's own map is kept); img/q12-textes-a.png and img/q12-textes-b.png
+  (the texts and icons of menu-mode-nuit-sombre laid again in exact colours, lifted for 12 a, the theme's own for 12 b,
+  at 2 px per dp, opaque only around them); img/barre-etat.png and img/barre-gestes.png (the system's status icons and gesture handle, unblended from
   reglages-affichage-sombre). Layers of a map screen: map, track, shadow, what the app draws.
   How the phone does it, and how this page imitates it:
   - today's night mode multiplies the raster layers by 1 - 60 % (raster-brightness-max): the capture carte-mode-nuit-60
@@ -40,6 +41,8 @@
   /* A capture, whole (.full) or a band of it (.cb: left/top/width/height where it goes, background-position where it comes from). */
   .full, .cb { position: absolute; background-size: 411.43px 914.29px; background-repeat: no-repeat; }
   .full { left: 0; top: 0; width: 411.43px; height: 914.29px; }
+  /* An overlay at 2 px per dp, drawn 1:1 at 2x (no resampling): the texts of question 12. */
+  .ov { position: absolute; left: 0; top: 0; width: 411px; height: 914px; background-size: 411px 914px; background-repeat: no-repeat; }
   .inv { filter: invert(1); }
   .fill { position: absolute; }
   img.pc { position: absolute; }
@@ -96,7 +99,9 @@
        title baseline 284.1, second line 305.5, texts from x 56 (16 + icon 24 + 16), like every row of the page;
      - the segmented buttons as in SegmentedRow: the width of the row (x 16 to 395.43), 40 dp in a 48 dp row, 12 below;
      - two sliders in the text column, each with its value under it, as in SliderRow (Slider 48 dp, then a line of
-       20 dp): the first is the capture's own slider (60 %), the second is at its maximum (« celle du téléphone »);
+       20 dp): the first is the capture's own slider (60 %), the second is at its maximum (« celle du téléphone »):
+       its thumb centred on the last stop of the first (x 385.1: that slider's thumb sits on a stop, and the stops are
+       every 45.6 dp from 65.9 to 385.1, so at its maximum it would stand there), 6 dp of gap before it;
      - bottom padding 8, then a SwitchRow (60 dp: two lines), its switch on, cut from « Masquer la barre d'état ». -->
 <template id="reglages-propose">
   <div class="full" style="background-image:url(../p41-captures/reglages-affichage-sombre.jpg)"></div>
@@ -108,8 +113,8 @@
   <div class="seg dark" style="left:16px;top:320.67px;width:379.43px"><span>Carte sombre</span><span class="sel">Tout en rouge</span></div>
   <div class="cb" style="left:50px;top:376.67px;width:350px;height:48px;background-image:url(../p41-captures/reglages-affichage-sombre.jpg);background-position:-50px -310.67px"></div>
   <span class="tx b14" style="left:56px;--b:439.5px;color:#AEBFC7">Carte assombrie à 60 %</span>
-  <div class="fill" style="left:57.9px;top:461.1px;width:325px;height:16px;border-radius:8px 2px 2px 8px;background:#7FD6D0"></div>
-  <div class="fill" style="left:389px;top:446.67px;width:4px;height:44px;border-radius:2px;background:#83D4D2"></div>
+  <div class="fill" style="left:57.9px;top:461.1px;width:319.3px;height:16px;border-radius:8px 2px 2px 8px;background:#7FD6D0"></div>
+  <div class="fill" style="left:383.1px;top:446.67px;width:4px;height:44px;border-radius:2px;background:#83D4D2"></div>
   <span class="tx b14" style="left:56px;--b:507.5px;color:#AEBFC7">Luminosité de l'écran en rouge : celle du téléphone</span>
   <svg class="fill" style="left:16px;top:538.67px;width:24px;height:24px;fill:#B5C6CD"><use href="#i-sunrise"/></svg>
   <span class="tx s16" style="left:56px;--b:546.1px;color:#E0ECF1">Quitter le rouge au lever du soleil</span>
@@ -245,25 +250,32 @@
 
 <!-- ================================================== Question 12: the texts in red ================================================== -->
 
-<!-- 12 a: img/menu-textes-eclaircis.jpg is menu-mode-nuit-sombre where, inside the menu, the bar and the two boxes only,
-     every pixel of a text or an icon went from « background + t x (ink - background) » to « background + t x (new ink -
-     background) »: onSurface (titles) to white, onSurfaceVariant (second lines, icons) to #F2F2F2; turquoise, fills of
-     the tiles and dividers untouched. -->
+<!-- Question 12. Both images are menu-mode-nuit-sombre with an overlay (img/q12-textes-a.png, img/q12-textes-b.png,
+     made by a tool of the session) where each text and icon is laid again in one zone, on its plain background (panel,
+     band, tile, box), in the colour its code gives it (MenuRow: title and icon onSurface, second line and chevron
+     onSurfaceVariant; PanelBand: version onShellVariant; ActionTile: onTile; InfoChip: value onSurface, chipText
+     onSurfaceVariant): each capture pixel is « background + a x (ink - background) », a its projection on the ink,
+     clipped to 0..1 (no JPEG overshoot), averaged down to 2 px per dp, then « background + a x (new ink - background) ».
+     12 b: the theme's own inks. 12 a: titles, icons and tiles in white, second lines in #F2F2F2. Turquoise, switches,
+     dividers, the bar and the map are the capture's. The two images are saved without a palette (all 256 levels of
+     red), so that the contrasts can be measured on them. -->
 <section id="q12-a">
-  <div class="cap">12 a (conseillé) · textes éclaircis pendant le rouge<small>Avant la matrice, titres en blanc et deuxièmes lignes en gris très clair : 4,9:1 et 4,5:1 sur le fond du menu. Seuls les textes et les icônes changent ; la carte, le turquoise et les fonds restent.</small></div>
+  <div class="cap">12 a (conseillé) · textes éclaircis pendant le rouge<small>Avant la matrice, titres et icônes en blanc, deuxièmes lignes en #F2F2F2 : 4,96:1 et 4,51:1 sur le fond du menu ; « Version », sur le bandeau plus clair : 4,28:1. Fonds, turquoise et carte ne changent pas.</small></div>
   <div class="screen"><div class="layer red">
-    <div class="full" style="background-image:url(img/menu-textes-eclaircis.jpg)"></div>
+    <div class="full" style="background-image:url(../p41-captures/menu-mode-nuit-sombre.jpg)"></div>
+    <div class="ov" style="background-image:url(img/q12-textes-a.png)"></div>
     <div class="fill" style="left:75px;top:686px;width:150px;height:15px;background:#11222A"></div>
     <span class="tx b12" style="left:76.5px;--b:697.2px;color:#F2F2F2">Tout l'écran en rouge</span>
   </div></div>
 </section>
 
 <section id="q12-b">
-  <div class="cap">12 b · les couleurs du thème sombre, telles quelles<small>La matrice seule, comme en 2 a et sur toutes les images en rouge. Sur le fond du menu : titres à 4,2:1, deuxièmes lignes à 2,9:1, quand le repère d'un texte courant est 4,5:1.</small></div>
+  <div class="cap">12 b · les couleurs du thème sombre, telles quelles<small>La matrice seule, comme sur les autres images en rouge. Sur le fond du menu : titres à 4,10:1, deuxièmes lignes à 2,85:1, quand le repère d'un texte courant est 4,5:1.</small></div>
   <div class="screen"><div class="layer red">
     <div class="full" style="background-image:url(../p41-captures/menu-mode-nuit-sombre.jpg)"></div>
+    <div class="ov" style="background-image:url(img/q12-textes-b.png)"></div>
     <div class="fill" style="left:75px;top:686px;width:150px;height:15px;background:#11222A"></div>
-    <span class="tx b12" style="left:76.5px;--b:697.2px;color:#ADBEC6">Tout l'écran en rouge</span>
+    <span class="tx b12" style="left:76.5px;--b:697.2px;color:#A9BAC1">Tout l'écran en rouge</span>
   </div></div>
 </section>
 

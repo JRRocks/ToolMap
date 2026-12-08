@@ -1,9 +1,10 @@
 # Mode nuit rouge (P41.16, proposition A7)
 
 > Conception du 2026-12-08, session cloud (branche `claude/wonderful-sagan-hkhxqz`), **en attente des choix de l'utilisateur** :
-> `docs/previews/p41-interface/questions.md`, questions 1 à 5. Aperçus : `docs/previews/p41-interface/nuit-rouge.html`
-> (images `img/q1-*`, `img/q2-*`, `img/q4-*`). Rien n'est codé ; chaque écran repasse par un aperçu validé avant le code
-> (CLAUDE.md, « aperçu validé AVANT le code »). Rapport de la session : `docs/previews/p41-interface/rapport.md`.
+> `docs/previews/p41-interface/questions.md`, questions 1 à 5 et 12. Aperçus :
+> `docs/previews/p41-interface/nuit-rouge.html` (images `img/q1-*`, `img/q2-*`, `img/q4-*`, `img/q12-*`). Rien n'est
+> codé ; chaque écran repasse par un aperçu validé avant le code (CLAUDE.md, « aperçu validé AVANT le code »). Rapport
+> de la session : `docs/previews/p41-interface/rapport.md`.
 
 ## 1. Le besoin
 
@@ -122,29 +123,37 @@ restent comme aujourd'hui.
 
 ### 3.6 La luminosité (questions 5 et 12)
 
-- **Lisibilité des textes (question 12).** Sous la matrice, un texte ne garde que sa luminosité. Sur le fond des menus
-  (17, 34, 42, soit un rouge de 31), le rouge le plus vif plafonne à 5,0:1. Mesures au cœur des lettres, sur les aperçus
-  à 822 px de large, couleurs du thème sombre telles quelles (12 b, comme toutes les autres images en rouge) :
+- **Lisibilité des textes (question 12).** Sous la matrice, un texte ne garde que sa luminosité R' ; son contraste se
+  calcule sur ce rouge seul (luminance WCAG : 0,2126 × lin(R')). Sur le fond des menus (`panel` #11222A, un rouge de 31),
+  le rouge le plus vif plafonne à 4,96:1. Chiffres **calculés** depuis les couleurs du thème sombre (`Theme.kt`) et les
+  fonds mesurés sur les captures (boîtes de la carte : `panel` à 94 % sur la carte assombrie, un rouge de 32 à 34) :
 
-  | Texte | Contraste en rouge |
-  |---|---|
-  | titres (`onSurface` : « Réglages… », « Mode nuit ») | 4,2:1 |
-  | deuxièmes lignes (`onSurfaceVariant` : « Position, échelle, GPS », « Tout l'écran en rouge ») | 2,9:1 |
-  | « Version 0.4.293 », sur le bandeau du haut du menu | 3,1:1 |
-  | libellés des tuiles (« Masquer ») | 3,9:1 |
-  | barre du bas (« Cartes ») | 4,6:1 |
-  | boîtes de la carte (« 45.92370, 6.86940 ») ; leur deuxième texte « ↑ 990 m » | 4,2:1 ; 2,9:1 |
+  | Texte (rôle de couleur) | Fond (rouge) | 12 b, tel quel | 12 a, éclairci |
+  |---|---|---|---|
+  | titres et icônes des lignes du menu (`onSurface`, `MenuRow`) | menu (31) | 4,10:1 | 4,96:1 (blanc) |
+  | deuxièmes lignes et chevrons du menu (`onSurfaceVariant`) | menu (31) | 2,85:1 | 4,51:1 (#F2F2F2) |
+  | « Version 0.4.293 » (`onShellVariant`, `PanelBand`) | bandeau du haut (46) | 2,99:1 | 4,28:1 (#F2F2F2) |
+  | « ToolMap », barre du bas (`onShell`, blanc) | bandeau, barre (46) | 4,70:1 | 4,70:1 (inchangé) |
+  | tuiles « Masquer », « Verrouiller »… (`onTile`, `ActionTile`) | tuile (52) | 3,79:1 | 4,59:1 (blanc) |
+  | valeurs des boîtes : « 45.92370, 6.86940 », « 1:10,657,802 » (`onSurface`) | boîte (32 à 34) | 4,06 à 4,08:1 | 4,92 à 4,94:1 (blanc) |
+  | mots des boîtes : « 100 km », « ↑ 990 m » (`chipText`, `onSurfaceVariant`) | boîte (32 à 34) | 2,82 à 2,83:1 | 4,47 à 4,49:1 (#F2F2F2) |
 
-  Le contre-essai du 08/12 trouve les mêmes ordres de grandeur sur les images d'avant : deuxièmes lignes de 2,76 à 2,83:1,
-  « ↑ 990 m » 2,70:1, onglets de Réglages 3,0:1, titres 4,1:1, barre 4,7:1 ; sans le rouge, ces deuxièmes lignes sont
-  à 8,1:1 (q2-actuel). Repère : 4,5:1 pour un texte courant. Proposé (**12 a**) : pendant le rouge, la palette sombre
-  prend des textes plus clairs, titres en blanc (#FFFFFF, au lieu de `onSurface`) et deuxièmes lignes en gris très clair
-  (#F2F2F2, au lieu de `onSurfaceVariant`) ; les icônes de ces couleurs suivent, le turquoise (`primary`), les fonds et
-  les filets ne changent pas. Mesuré sur `q12-a` : titres 4,9:1, deuxièmes lignes 4,5:1 sur le fond du menu (4,3:1 sur
-  son bandeau du haut, plus clair), tuiles 4,5:1, barre 4,7:1, boîtes 4,8:1. Seuls les pixels des lettres s'éclaircissent,
-  quelques pour cent de l'écran. Les autres rôles de couleur qui servent à du texte (onglets, boutons) sont à relever par
-  la session qui code et suivent la même règle. Une marche de plus, tout en blanc, donnerait au moins 4,6:1 partout,
-  mais plus aucune différence entre titres et deuxièmes lignes.
+  Mesures sur les images livrées, méthode du contre-essai (cœur des lettres au 99,5e centile du rouge, fond à la médiane
+  des 30 % les plus sombres, dans la boîte de chaque ligne) : `q12-a` et `q12-b` sont enregistrées sans palette, leurs
+  textes reposés aux couleurs exactes (rapport, § 1) ; on y retrouve ces chiffres à 0,01 près. Les autres images en
+  rouge (`q1-*`, `q2-a`, `q4-*`) ont une palette de 256 couleurs, et leurs lettres viennent de captures JPEG ramenées de
+  2,625 à 2 px par dp : leurs textes y mesurent jusqu'à 0,2 de moins (le contre-essai du 08/12 y trouve
+  « 45.92370, 6.86940 » à 3,94–3,99:1 et « ↑ 990 m » à 2,70–2,77:1), sans rien changer aux conclusions. Sans le rouge,
+  les deuxièmes lignes du menu sont à 8,1:1 (q2-actuel). Repère : 4,5:1 pour un texte courant.
+
+  Proposé (**12 a**) : pendant le rouge, la palette sombre prend des encres plus claires. `onSurface` et `onTile` en
+  blanc (titres, icônes des lignes du menu, tuiles, valeurs des boîtes) ; `onSurfaceVariant` et `onShellVariant` en
+  #F2F2F2 (deuxièmes lignes, chevrons, « Version », mots des boîtes). Le turquoise (`primary`, `accent`), les fonds et
+  les filets ne changent pas. Sur le fond du menu, tout passe 4,5:1 ; les deuxièmes textes posés sur un fond plus clair
+  restent un peu en dessous (« Version » 4,28:1 ; « 100 km », « ↑ 990 m » 4,47 à 4,49:1). Seuls les pixels des lettres
+  et des icônes s'éclaircissent, quelques pour cent de l'écran. Les autres rôles de couleur qui servent à du texte
+  (onglets, boutons) sont à relever par la session qui code et suivent la même règle. Une marche de plus, tout en blanc
+  (12 c), donnerait au moins 4,59:1 partout, mais plus aucune différence entre titres et deuxièmes lignes.
 - La carte, elle, est assombrie (§ 3.5) : c'est elle qui fait l'essentiel de la lumière de l'écran.
 - La luminosité de l'écran se règle pour la fenêtre (`WindowManager.LayoutParams.screenBrightness`), pendant le rouge
   seulement. Proposé (5 a) : « celle du téléphone » par défaut, sans surprise, et un curseur pour la baisser jusqu'au plus
@@ -233,7 +242,7 @@ aussi des espaces ordinaires (`settings_night_intensity`, `menu_night_mode_sub`,
 | Tâche | Contenu | Critères d'acceptation |
 |---|---|---|
 | P41.16.1 | `:core` : réglages du § 3.8, matrice rouge, règle des traces en rouge, « un lever du soleil a-t-il eu lieu depuis l'allumage ? » (brique `astro-soleil-lune`) | Tests JVM verts ; un ancien fichier de réglages se relit (genre par défaut) ; lever et coucher à 6 minutes près des éphémérides publiées (tolérance des tests de la brique) sur 3 cas (45° N au solstice d'été, à l'équinoxe, nuit polaire à 70° N en décembre) |
-| P41.16.2 | `:app` : filtre de la fenêtre de l'activité, `MapView` en TextureView pendant le rouge (recréée au changement, caméra et style gardés), palette sombre imposée pendant le rouge (§ 3.8), luminosité de la fenêtre, barres masquées | Captures de l'émulateur en rouge, téléphone en thème sombre puis en thème clair : dans la zone de l'application, aucun pixel avec un vert ou un bleu au-dessus de 8, et les mêmes menus sombres dans les deux thèmes ; avec 12 a, contraste des textes mesuré au cœur des lettres d'au moins 4,5:1 sur le fond des menus ; 20 allers-retours du rouge sans plantage ni carte vide ; `smoke.sh` vert |
+| P41.16.2 | `:app` : filtre de la fenêtre de l'activité, `MapView` en TextureView pendant le rouge (recréée au changement, caméra et style gardés), palette sombre imposée pendant le rouge (§ 3.8), luminosité de la fenêtre, barres masquées | Captures de l'émulateur en rouge, téléphone en thème sombre puis en thème clair : dans la zone de l'application, aucun pixel avec un vert ou un bleu au-dessus de 8, et les mêmes menus sombres dans les deux thèmes ; avec 12 a, contrastes des textes mesurés au cœur des lettres égaux, à 0,1 près, à ceux du § 3.6 (au moins 4,5:1 sur le fond des menus) ; 20 allers-retours du rouge sans plantage ni carte vide ; `smoke.sh` vert |
 | P41.16.3 | Fenêtres secondaires (§ 3.3) : `AlertDialog`, `DropdownMenu` (dont les 4 écrans du mode « Opération » passés aux enveloppes), enveloppe des `ModalBottomSheet` (17 fichiers), `Dialog`, `Popup`, aperçu de l'appareil photo, `Toast` de `PointApps` | Captures de l'émulateur d'une boîte de dialogue, d'un menu déroulant et d'une feuille en rouge (même contrôle des pixels) ; test qui refuse un `AlertDialog`, `DropdownMenu`, `ModalBottomSheet`, `Dialog` ou `Popup` de Compose appelé hors des enveloppes de `ui/theme` |
 | P41.16.4 | Traces éclaircies pendant le rouge (§ 3.5), rendu de la carte choisi (question 1) | Capture : trait de la trace au moins deux fois plus lumineux que le fond de carte qui l'entoure |
 | P41.16.5 | Menu et Réglages ▸ Affichage selon les choix 2, 3, 5, 12, après aperçu validé ; aide du mode ; espaces insécables des textes du § 3.9 ; `ui-index.md` | Captures de l'émulateur à côté des aperçus validés ; aucun « % » ni « : » seul en début de ligne |
@@ -249,4 +258,4 @@ aussi des espaces ordinaires (`settings_night_intensity`, `menu_night_mode_sub`,
    mode « Opération » font exception) ; un test le vérifie.
 3. Pendant le rouge, les traces sont dessinées en trait clair sur bordure sombre ; leur couleur ne se lit plus.
 4. Pendant le rouge, l'application prend la palette sombre, quel que soit le thème choisi ; avec 12 a, ses couleurs de
-   texte s'éclaircissent (titres en blanc, deuxièmes lignes en #F2F2F2).
+   texte s'éclaircissent (titres, icônes et tuiles en blanc, deuxièmes lignes en #F2F2F2).

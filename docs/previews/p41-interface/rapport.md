@@ -6,7 +6,7 @@
 > `CLAUDE.md` ou `version.properties`. Les choix de l'utilisateur sont attendus dans `questions.md` (12 questions).
 > Après l'essai sur émulateur de la session principale (sur 28534d3), les aperçus sont refaits sur des captures de
 > l'application réelle : corrections défaut par défaut au § 13 ; après le contre-essai de la 2e version (f37b4b7),
-> point par point au § 14.
+> point par point au § 14 ; après celui de la 3e version (e90ef6e, c2e18a3), au § 15.
 
 ## 1. Ce qui a été fait
 
@@ -14,7 +14,7 @@
 |---|---|
 | `nuit-rouge.html` ; `img/q1-*`, `img/q2-*`, `img/q4-*`, `img/q12-*` (18 images) | A7 : la carte en « Mode nuit » à 60 % aujourd'hui, trois rendus de la carte sous le rouge, la trace qui disparaît sans éclaircissement, le menu aujourd'hui en thème sombre et en thème clair, le piège du thème clair sous le rouge, trois façons d'allumer le rouge, Réglages ▸ Affichage actuel et proposé, les barres du téléphone masquées ou non, les textes en rouge éclaircis ou tels quels |
 | `accueil.html` ; `img/q6-*`, `img/q11-a.png` (11 images) | A12 : le premier lancement actuel (thème clair et sombre), trois formes d'accueil (trois panneaux sur la carte, en thème sombre et clair ; trois pages ; une page), « Revoir l'accueil » dans « Plus » |
-| `img/z11-carte.jpg`, `img/z11-ombres.png`, `img/z11-dessus.png`, `img/menu-textes-eclaircis.jpg`, `img/barre-etat.png`, `img/barre-gestes.png` | Pièces faites à partir des captures par des outils de la session, pour les deux pages : la carte de `carte-mode-nuit-60` seule, à pleine luminosité ; l'ombre de + et − ; ce que l'application dessine par-dessus (boîtes, anneau et flèche, + −, barre) ; le menu de `menu-mode-nuit-sombre` aux textes éclaircis (12 a) ; l'heure et les icônes du téléphone ; le trait du bas |
+| `img/z11-carte.jpg`, `img/z11-ombres.png`, `img/z11-dessus.png`, `img/q12-textes-a.png`, `img/q12-textes-b.png`, `img/barre-etat.png`, `img/barre-gestes.png` | Pièces faites à partir des captures par des outils de la session, pour les deux pages : la carte de `carte-mode-nuit-60` seule, à pleine luminosité ; l'ombre de + et − ; ce que l'application dessine par-dessus (boîtes, anneau et flèche, + −, barre) ; les textes et icônes du menu de `menu-mode-nuit-sombre` reposés aux couleurs exactes, éclaircis (12 a) ou du thème (12 b) ; l'heure et les icônes du téléphone ; le trait du bas |
 | `img/rendu-menu-clair.png`, `rendu-menu-sombre.png`, `rendu-reglages-affichage-sombre.png` | Rendus du code de la 0.4.293 : tests `MainMenuRenderTest` et `SettingsRenderTest` du dépôt, lancés avec `-Ptoolmap.renders=<dossier>` ; 360 dp de large, sans carte, « Mode nuit » éteint. Gardés pour mémoire : les captures font foi |
 | `questions.md` | 12 questions (1 à 5 et 12 : A7 ; 6 à 11 : A12), dont la réponse à « auto suppressions du tuto poir garder de la place » (question 10, place mesurée) |
 | `docs/specs/red-night-mode.md` | Spec A7 : la transformation, les solutions T1 à T4, les fenêtres à filtrer, les limites, la carte et les traces sous le rouge, la luminosité, l'allumage et la sortie, le thème clair, les réglages, les textes, les contrastes des textes en rouge, les tâches P41.16.1 à P41.16.7, 4 décisions proposées |
@@ -23,37 +23,47 @@
 Commits : 58976f5 (aperçus A7), bd91ef3 (aperçus A12), 44426b1 (specs et questions), 6c25f9d (corrections après
 contrôle, § 5), 28534d3 (rapport) ; puis, après l'essai sur émulateur : a4bbfb6 (aperçus refaits sur les captures),
 308b086 (specs, questions, rapport), f37b4b7 (captures copiées de la branche de base) ; après le contre-essai de
-f37b4b7 : e90ef6e (images et pages) et celui de ce rapport (specs, questions, rapport ; 12 a et 12 b échangés pour que
-la réponse conseillée soit la première).
+f37b4b7 : e90ef6e (images et pages) et c2e18a3 (specs, questions, rapport ; 12 a et 12 b échangés pour que la
+réponse conseillée soit la première) ; après le contre-essai de c2e18a3 : celui de ce rapport (images, pages, specs,
+questions, rapport : § 15).
 
 Comment les aperçus sont faits :
 
 - chaque écran part d'une **capture de l'application réelle**, prise par la session principale : 0.4.293 sur
-  l'émulateur, 1080 × 2400 px à 420 dpi, soit 411 × 914 dp, à Chamonix (lieu public) ; fichiers
-  `docs/previews/p41-captures/` de la branche `conception/groupes-hierarchiques`. Dans les pages, 1 dp = 1 px CSS ;
+  l'émulateur, 1080 × 2400 px à 420 dpi, soit 411 × 914 dp, à Chamonix (lieu public) ou au centre de la France par
+  défaut (46.50000, 2.50000), selon la capture (liste au § 13, point 15) ; fichiers `docs/previews/p41-captures/` de la
+  branche `conception/groupes-hierarchiques`. Dans les pages, 1 dp = 1 px CSS ;
 - ce qui change est posé sur la capture : bandes de la capture déplacées, textes nouveaux posés sur leur ligne de base
   (Roboto, tailles de Material 3, espacement des lettres mesuré sur les captures), panneaux dessinés avec les mesures du
   code (`SaveAreaPanel`, `PanelBand`, couleurs de `Theme.kt`), contrôlés sur la capture d'« Enregistrer une zone » ;
 - la carte pleine (`q1-b`, `q1-c`, `q6-a-3`) se pose en trois couches tirées de `carte-mode-nuit-60` (OpenStreetMap au
   zoom 11, assombrie à 60 %) : `img/z11-carte.jpg`, la carte seule (capture × 2,5, l'inverse de ce que fait
   l'application, l'ombre des boutons divisée, et sous chaque élément et 1 dp autour la carte rebouchée à partir de ses
-  voisines) ; `img/z11-ombres.png`, l'ombre de + et −, mesurée sur `premier-lancement-sombre` où ces boutons sont posés
-  sur la mer ; `img/z11-dessus.png`, ce que l'application dessine, bords tirés des formes mesurées (cercles, pilules,
-  bord de la barre) et de la couleur de chaque élément. Rien de la carte assombrie ne reste dans les bords : la carte
-  peut s'inverser (`q1-b`) sans liseré. Recomposée assombrie, la pile redonne la capture à 0,6 près en moyenne (sur
-  255). La flèche blanche au centre est celle de la capture ;
-- `q12-a` part de `menu-mode-nuit-sombre` dont les textes et les icônes sont éclaircis par un outil de la session
-  (`img/menu-textes-eclaircis.jpg`) : dans le menu, la barre et les deux boîtes seulement, chaque pixel « fond + t ×
-  (encre − fond) » devient « fond + t × (nouvelle encre − fond) », blanc pour les titres, #F2F2F2 pour les deuxièmes
-  lignes et les icônes ; turquoise, fonds des tuiles et filets inchangés ;
+  voisines, sauf dans le trou de l'anneau, où l'application laisse voir la carte : celle de la capture y est gardée,
+  jusqu'à 1 px du bord) ; `img/z11-ombres.png`, l'ombre de + et −, mesurée sur `premier-lancement-sombre` où ces boutons
+  sont posés sur la mer ; `img/z11-dessus.png`, ce que l'application dessine, bords tirés des formes mesurées (cercles,
+  pilules, bord de la barre) et de la couleur de chaque élément. Rien de la carte assombrie ne reste dans les bords : la
+  carte peut s'inverser (`q1-b`) sans liseré. Recomposée assombrie, la pile redonne la capture à 0,6 près en moyenne
+  (sur 255). La flèche blanche au centre est celle de la capture ;
+- `q12-a` et `q12-b` partent de `menu-mode-nuit-sombre` avec, par-dessus, ses textes et ses icônes reposés par un
+  outil de la session (`img/q12-textes-a.png`, `img/q12-textes-b.png` : 2 px par dp, opaques seulement autour d'eux).
+  Chaque texte ou icône est pris dans une zone, sur son fond uni (menu, bandeau, tuile, boîte), avec la couleur que lui
+  donne le code (`MenuRow` : titre et icône `onSurface`, deuxième ligne et chevron `onSurfaceVariant` ; `PanelBand` :
+  version `onShellVariant` ; `ActionTile` : `onTile` ; `InfoChip` : valeur `onSurface`, `chipText` `onSurfaceVariant`).
+  Chaque pixel de la capture y vaut « fond + a × (encre − fond) » : a est sa projection sur l'encre, bornée à 0..1 (les
+  débords du JPEG partent), moyennée à 2 px par dp ; il devient « fond + a × (nouvelle encre − fond) ». 12 b : les
+  encres du thème ; 12 a : blanc pour les titres, les icônes et les tuiles, #F2F2F2 pour les deuxièmes lignes.
+  Turquoise, interrupteurs, filets, barre et carte sont ceux de la capture ;
 - **seule la trace d'exemple de `q1-*` est inventée** (Chamonix, Plan de l'Aiguille, Montenvers), dessinée comme
   `TrackOverlay` dessine une trace : trait de 4 dp #E53935 sur une bordure blanche de 7 dp à 55 % ;
 - le rouge est la matrice exacte de la spec, appliquée en sRGB par `feColorMatrix` ; ce que dessine le téléphone
   (heure, icônes, trait du bas) est posé hors du filtre ;
 - PNG : Chromium (Playwright) à 411 px CSS, échelle 2 (822 px de large), chaque section seule, puis palette de 256
-  couleurs. Les pages HTML lisent les captures dans `../p41-captures/`, copié tel quel de la branche de base sur cette
-  branche (`git checkout origin/conception/groupes-hierarchiques -- docs/previews/p41-captures`, comme le dit son
-  README : fichiers identiques, donc rien à fusionner) ; les PNG de `img/` se suffisent à eux-mêmes.
+  couleurs, sauf `q12-a` et `q12-b`, gardées en couleurs pleines (tous les niveaux de rouge) pour que leurs contrastes
+  se mesurent sur les fichiers livrés. Les pages HTML lisent les captures dans `../p41-captures/`, copié tel quel de la
+  branche de base sur cette branche
+  (`git checkout origin/conception/groupes-hierarchiques -- docs/previews/p41-captures`, comme le dit son README :
+  fichiers identiques, donc rien à fusionner) ; les PNG de `img/` se suffisent à eux-mêmes.
 
 ## 2. « Auto suppressions du tuto poir garder de la place » : la réponse courte
 
@@ -145,8 +155,8 @@ toujours négligeable.
 
 ### 4.2 La zone de l'accueil (question 8)
 
-Carré centré sur Chamonix (45,92° N, 6,87° E, la position des captures, lieu public) ; tuiles de chaque zoom qui
-couvrent le carré (formules des tuiles Web Mercator, calcul de cette session) ; « ce que montre Rando été » d'après
+Carré centré sur Chamonix (45,92° N, 6,87° E, lieu public, la position de `carte-mode-nuit-60`) ; tuiles de chaque zoom
+qui couvrent le carré (formules des tuiles Web Mercator, calcul de cette session) ; « ce que montre Rando été » d'après
 `Workspaces.randoEte` (OSM 1–8, OpenTopoMap 9–11, SCAN 25 12–17, OSM 18, photos aériennes dès 19, pentes à tous les
 zooms), borné aux zooms 6 à 16. Les comptes s'écrivent sans séparateur des milliers, comme dans l'application.
 
@@ -186,9 +196,11 @@ hors du cadre orange de `q2-a`, posé hors du filtre comme une annotation ; dans
 icônes) et 900 à 904 dp (trait du bas), dessinées par le téléphone, gardent leurs couleurs, comme voulu. C'est le
 contrôle proposé pour les captures de l'émulateur (P41.16.2).
 
-Contrastes des textes en rouge (question 12) : tableau dans `red-night-mode.md` § 3.6. Mesure : sur chaque ligne de
-texte, valeur du rouge au cœur des lettres (99,5e centile dans le cadre de la ligne) contre le fond (médiane des 30 %
-les plus sombres), luminance relative et contraste de WCAG ; images à 822 px avant la palette de 256 couleurs.
+Contrastes des textes en rouge (question 12) : tableau dans `red-night-mode.md` § 3.6, calculé depuis les couleurs de
+`Theme.kt` et les fonds mesurés sur les captures. Mesure de contrôle sur les fichiers livrés `q12-a` et `q12-b` (sans
+palette) : sur chaque ligne de texte, valeur du rouge au cœur des lettres (99,5e centile dans le cadre de la ligne)
+contre le fond (médiane des 30 % les plus sombres), luminance relative et contraste de WCAG. Résultats au § 15 : les
+chiffres calculés à 0,01 près.
 
 Ce que le filtre doit couvrir (comptes du 2026-12-08 sur la 0.4.293) : 49 couleurs écrites en dur dans 20 fichiers hors
 du thème, 367 dessins vectoriels, 76 `AlertDialog` (37 fichiers) et 27 `DropdownMenu`, presque tous par les enveloppes
@@ -237,15 +249,15 @@ dans le cadre orange en pointillés ou dit dans la légende :
 |---|---|---|
 | `q1-actuel` | `carte-mode-nuit-60` | la trace d'exemple, ajoutée |
 | `q1-a`, `q1-piege` | `carte-mode-nuit-60` | la trace (claire en 1 a), le filtre rouge |
-| `q1-b`, `q1-c` | `carte-mode-nuit-60` | la carte seule à son éclat (`img/z11-carte.jpg`), en négatif en 1 b ; la trace ; l'ombre de + − et ce que dessine l'application, reposés dessus ; le filtre rouge |
+| `q1-b`, `q1-c` | `carte-mode-nuit-60` | la carte seule à son éclat (`img/z11-carte.jpg`, trou de l'anneau gardé de la capture), en négatif en 1 b ; la trace ; l'ombre de + − et ce que dessine l'application, reposés dessus ; le filtre rouge |
 | `q2-actuel`, `q2-actuel-clair` | `menu-mode-nuit-sombre`, `menu-mode-nuit-clair` | rien |
 | `q2-piege-clair` | `menu-mode-nuit-clair` | le filtre rouge seul |
 | `q2-a` | `menu-mode-nuit-sombre` | le sous-titre (cadre orange), le filtre rouge |
 | `q2-a-off`, `q2-b`, `q2-c` | `menu` (thème clair, « Mode nuit » éteint) | la ligne « Mode nuit » ; en 2 b et 2 c, le haut du menu remonté de 28 ou 56 dp |
 | `q2-reglages-actuel` | `reglages-affichage-sombre` | rien |
-| `q2-reglages`, `q4-a`, `q4-b` | `reglages-affichage-sombre` | le bloc « Mode nuit » (interrupteur allumé découpé dans « Masquer la barre d'état »), le reste descendu de 194 dp ; en 4 a et 4 b, le filtre rouge et les barres |
-| `q12-a` | `menu-mode-nuit-sombre`, textes et icônes éclaircis (`img/menu-textes-eclaircis.jpg`) | le sous-titre, le filtre rouge |
-| `q12-b` | `menu-mode-nuit-sombre` | le sous-titre, le filtre rouge (comme `q2-a`, sans cadre) |
+| `q2-reglages`, `q4-a`, `q4-b` | `reglages-affichage-sombre` | le bloc « Mode nuit » (interrupteur allumé découpé dans « Masquer la barre d'état » ; pouce du 2e curseur, au maximum, centré sur le dernier cran du premier, à 385,1 dp), le reste descendu de 194 dp ; en 4 a et 4 b, le filtre rouge et les barres |
+| `q12-a` | `menu-mode-nuit-sombre`, textes et icônes reposés éclaircis (`img/q12-textes-a.png`) | les encres des textes et des icônes, le sous-titre, le filtre rouge |
+| `q12-b` | `menu-mode-nuit-sombre`, textes et icônes reposés aux couleurs du thème (`img/q12-textes-b.png`) | le sous-titre, le filtre rouge (comme `q2-a`, sans cadre) ; textes et icônes sans les débords du JPEG |
 | `q6-actuel`, `q6-actuel-sombre` | `premier-lancement-clair`, `premier-lancement-sombre` | rien |
 | `q6-a-1`, `q6-a-1-clair`, `q6-a-2` | `premier-lancement-sombre`, `premier-lancement-clair` | le panneau d'accueil, posé comme celui d'« Enregistrer une zone » (`enregistrer-une-zone`) |
 | `q6-a-3` | `carte-mode-nuit-60`, en couches comme `q1-c` | le carré voilé autour, son étiquette au-dessus, le panneau |
@@ -253,8 +265,8 @@ dans le cadre orange en pointillés ou dit dans la légende :
 | `q11-a` | `menu-plus` | la ligne « Revoir l'accueil » ; « Signaler une erreur » et « Mises à jour » descendues d'une ligne, à la place de « Diagnostic des tuiles » (APK de debug seulement) |
 
 CI de la branche : chaque push relance le run « CI » et annule le précédent ; aucune source de l'application n'a changé.
-Runs de 28534d3 : 48087375883, et de f37b4b7 : 48126242609, verts. Le run du dernier commit tournait encore à
-l'écriture de ce rapport.
+Runs de 28534d3 : 48087375883, de f37b4b7 : 48126242609, et de c2e18a3 : 48141207292, verts. Le run du dernier
+commit tournait encore à l'écriture de ce rapport.
 
 ## 7. Ce que je n'ai pas pu vérifier
 
@@ -281,7 +293,10 @@ l'écriture de ce rapport.
     de 20 % ;
   - la sortie au lever du soleil (heure et position simulées : P41.16.6) et la place libre réelle (« 5,7 Go libres »
     est un exemple) ;
-  - les fenêtres du système en français (l'émulateur est en anglais).
+  - les contrastes à l'écran : ceux du § 3.6 de la spec sont calculés depuis les couleurs du thème et vérifiés sur des
+    images ; sur un vrai écran, de nuit, rien n'est mesuré ;
+  - la détection de la première installation sur un téléphone (l'émulateur seul l'a montrée), les gestes de l'accueil
+    (« Passer », balayage) et les fenêtres d'autorisation du système en français (l'émulateur est en anglais).
 - **Ce qui demande le téléphone de l'utilisateur, de nuit** (P41.16.7) : lisibilité du rouge et de la carte assombrie,
   éblouissement, adaptation des yeux, luminosité minimale réelle (écran OLED ou LCD), batterie sur 30 min ; et pour
   A12, une vraie carte SIM (en itinérance, le réseau donne le pays où l'on est : c'est voulu), l'installation par
@@ -464,7 +479,9 @@ renvoient aux points nouveaux : 7 (bords de découpe, phrase sur `q2-*`) aux poi
 6. **Texte rouge secondaire peu contrasté.** Mesures écrites dans `red-night-mode.md` § 3.6, à côté de celles du
    contre-essai ; question 12 nouvelle, avec deux images : `q12-a` (conseillé : textes éclaircis pendant le rouge,
    titres 4,9:1, deuxièmes lignes 4,5:1 sur le fond du menu) et `q12-b` (couleurs telles quelles : 4,2:1 et 2,9:1).
-   Une variante « tout en blanc » (au moins 4,6:1 partout) est décrite sans image. Critère ajouté à P41.16.2.
+   Une variante « tout en blanc » (au moins 4,6:1 partout) est décrite sans image. Critère ajouté à P41.16.2. (Ces
+   chiffres, mesurés avant la palette sur des lettres de JPEG, sont remplacés au § 15 par des chiffres calculés et
+   retrouvés sur les images livrées.)
 7. **Étiquette « 10 km de côté » dans le carré.** Posée au-dessus du bord haut, à 8 dp (`q6-a-3`) ;
    `first-launch.md` § 3.4 le dit.
 8. **Légende de `q6-actuel-sombre`.** Elle dit maintenant toutes les différences avec `q6-actuel`, relevées sur les
@@ -478,7 +495,8 @@ renvoient aux points nouveaux : 7 (bords de découpe, phrase sur `q2-*`) aux poi
     (« Facultatif, pour le partage. ») : sa légende et la question 6 le disent maintenant.
 11. **« L'œil étant pris par « Masquer » ».** Faux : « Masquer » porte les quatre coins (`MenuIcons.Fullscreen`) et le
     menu n'a aucun œil. La raison écrite (`red-night-mode.md` § 3.7) : dans Cartes et Traces, l'œil dit « afficher ou
-    masquer » (`MapsIcons.Visibility`, dans `LayerSheet`, `StackRows`, `TracksScreen`, `TracksMenu`) ; la goutte reste.
+    masquer » (`MapsIcons.Visibility`, dans `AvailableMapsScreen`, `StackRows`, `TracksScreen`, `TracksMenu`) ; la
+    goutte reste.
     § 13, point 12, corrigé.
 12. **§ 13, points 7 et 15.** Phrases corrigées : les `q1-*` sont faites sur `carte-mode-nuit-60`, les `q2-*` sur les
     captures du menu et de Réglages ; chaque image garde la position de sa capture, liste complète au point 15 (en plus
@@ -495,5 +513,84 @@ Aussi :
 Rendus : les 29 sections des deux pages refaites et comparées aux images d'avant ; seules changent `q1-b`, `q1-c`,
 `q2-a`, `q2-reglages`, `q4-a`, `q4-b`, `q6-a-3`, `q6-actuel-sombre`, `q6-b-2`, `q6-c`, et `q12-a`, `q12-b` s'ajoutent
 (le reste ne diffère que par le tramage de la palette). Toutes les légendes tiennent dans leurs 78 px.
+
+## 15. Corrections après le contre-essai de la 3e version
+
+Contre-essai de la session principale sur e90ef6e et c2e18a3, fait sur dossier : 14 points justes, 2 en partie,
+6 défauts nouveaux. Tous corrigés par le commit de ce rapport.
+
+En partie :
+
+- **A. « Tout est à Chamonix ».** `questions.md` (paragraphe des aperçus) et le § 1 (« Comment les aperçus sont
+  faits ») disent maintenant « à Chamonix ou au centre de la France par défaut, selon la capture (liste au § 13,
+  point 15) ». Deux autres phrases le laissaient croire, corrigées aussi : le § 4.2 (« la position des captures ») et
+  `first-launch.md` § 3.4 (« lieu public des captures ») renvoient à `carte-mode-nuit-60`.
+- **B. Chiffres de la question 12.** Voir le point 3.
+
+Défauts :
+
+1. **Lettres inventées dans le trou de l'anneau.** `img/z11-carte.jpg` rebouchait la carte jusqu'à 1 dp à l'intérieur
+   du trou. Refaite : dans le trou (rayon 5,51 dp), la carte de la capture × 2,5 est gardée jusqu'à 1 px du bord
+   (573 pixels de la capture) ; seuls la couronne, la flèche et 1 dp autour sont rebouchés. `z11-dessus.png` et
+   `z11-ombres.png` ressortent identiques. Vu à × 6 dans `q1-b`, `q1-c` et `q6-a-3` : le trou montre « amo », comme
+   `carte-mode-nuit-60` (en négatif dans `q1-b`). Ces trois images ne changent qu'autour du trou (x 399 à 417,
+   y 1065 à 1076 px).
+2. **Icônes tachées dans `q12-a`.** L'outil d'avant décidait pixel par pixel (titre ou deuxième ligne) d'après le plus
+   fort écart voisin : des morceaux d'icônes tombaient du mauvais côté. Le nouvel outil (§ 1) traite chaque icône et
+   chaque ligne de texte comme une zone, avec la couleur que lui donne le code. Les icônes des lignes du menu ont celle
+   des titres (`MenuRow` : `tint = color`, soit `onSurface`) : en 12 a, elles passent en blanc, pleines, et non en
+   #F2F2F2 comme le disait la 2e version ; les chevrons (`onSurfaceVariant`) passent en #F2F2F2. Vu à × 6 dans `q12-a`
+   et `q12-b` : « Informations à l'écran », la lune, le cadenas, l'imprimante, la roue et le chevron sont unis.
+3. **Chiffres de la question 12.** Deux causes : la palette de 256 couleurs (le blanc y ressortait à 249, #F2F2F2 à 232
+   ou 249) et les débords du JPEG de la capture (les cœurs des lettres de `q12-b` dépassaient l'encre du thème : 4,2:1
+   pour 4,10). Corrigé :
+   - les chiffres de `red-night-mode.md` § 3.6, de la question 12 et des légendes sont **calculés** depuis `Theme.kt`
+     et les fonds mesurés, dans un tableau par rôle de couleur, pour 12 b et 12 a ;
+   - `q12-a` et `q12-b` sont enregistrées sans palette, leurs textes reposés aux encres exactes. Mesurées avec la
+     méthode du contre-essai, elles redonnent les chiffres calculés à 0,01 près (tableau ci-dessous) ; vert et bleu
+     à 0 ;
+   - ligne « boîtes » de 12 b : 4,06 à 4,08:1 pour les valeurs, 2,82 à 2,83:1 pour les mots (calculés). Sur les
+     images à palette `q1-*`, le contre-essai mesure 3,94 à 3,99:1 et 2,70 à 2,77:1 : le § 3.6 donne les deux. Le fond
+     des boîtes est un rouge de 32 à 34 (`panel` à 94 %, `InfoBoxBackground.TRANSLUCENT`, sur la carte assombrie),
+     mesuré sur les captures `menu-mode-nuit-sombre` et `carte-mode-nuit-60`, et non 43 ;
+   - la question 12 dit qu'avec 12 a, les deuxièmes textes sur un fond plus clair restent sous 4,5:1 : « Version » à
+     4,28:1, « 100 km » à 4,49:1 et « ↑ 990 m » à 4,47:1. « 100 km » est bien un deuxième texte (`chipText`, en
+     `onSurfaceVariant`) ; les valeurs des boîtes (`onSurface`) passent en blanc, à 4,92 à 4,94:1 ;
+   - toutes les deuxièmes lignes de `q12-a` ont le même cœur, 242 : « Nouveautés, signaler une erreur », « Position,
+     échelle, GPS » et « Tout l'écran en rouge » (texte de la page) sont à 4,51:1 ;
+   - le critère de P41.16.2 compare les mesures de l'émulateur aux chiffres calculés du § 3.6, à 0,1 près.
+
+   | Ligne (`q12-a` ; `q12-b`) | Cœur | Fond | Contraste |
+   |---|---|---|---|
+   | titres : « Plus », « Partager l'app », « Réglages… », « Informations à l'écran », « Mode nuit » | 255 ; 229 | 31 | 4,96 ; 4,09 |
+   | deuxièmes lignes : « Nouveautés… », « Position, échelle, GPS », « Tout l'écran en rouge » | 242 ; 183 | 31 | 4,51 ; 2,85 |
+   | « Version 0.4.293 », sur le bandeau | 242 ; 196 | 46 | 4,28 ; 3,00 |
+   | tuiles « Masquer », « Verrouiller » | 255 ; 229 | 52 | 4,58 ; 3,78 |
+   | boîtes : « 46.50000, 2.50000 », « 1:10,657,802 » | 255 ; 229 | 32 à 33 | 4,93 à 4,95 ; 4,07 à 4,08 |
+   | boîtes : « 100 km » | 242 ; 183 | 33 | 4,49 ; 2,83 |
+   | barre du bas : « Cartes » (capture, non reposée) | 253 | 46 | 4,64 |
+
+4. **En-tête de `red-night-mode.md`.** « questions 1 à 5 et 12 », images `img/q12-*` ajoutées.
+5. **`LayerSheet`.** Au § 14, point 11, `LayerSheet` (qui n'emploie que `VisibilityOff`) est remplacé par
+   `AvailableMapsScreen` (ligne 901, `MapsIcons.Visibility`). Liste revérifiée : `AvailableMapsScreen`, `StackRows`,
+   `TracksScreen`, `TracksMenu`.
+6. **Pouce du 2e curseur.** Crans du curseur de la capture mesurés au centième de dp : tous les 45,6 dp, de 65,9 à
+   385,1 ; son pouce, à 60 %, est sur le cinquième. Le pouce du 2e curseur, au maximum, est maintenant centré sur le
+   dernier cran, à 385,1 dp (385,0 mesuré sur le rendu), et la partie active s'arrête 6 dp avant lui, comme sur la
+   capture. `q2-reglages`, `q4-a` et `q4-b` ne changent qu'autour du pouce.
+
+Aussi :
+
+- `img/menu-textes-eclaircis.jpg` est retiré, remplacé par `img/q12-textes-a.png` et `img/q12-textes-b.png` ;
+- dans `q12-b`, le sous-titre « Tout l'écran en rouge » est posé en #A9BAC1, la couleur de `Theme.kt`, comme les
+  textes reposés autour de lui. Dans `q2-a` et le bloc de Réglages, les textes nouveaux gardent les couleurs lues sur
+  leur capture (#ADBEC6, #AEBFC7, #E0ECF1 : cœurs des lettres du JPEG, un peu plus clairs que le thème), pour ressembler
+  aux textes de la capture qui les entourent ;
+- au § 7, ajoutés : les contrastes sur un vrai écran, la détection de la première installation sur un téléphone, les
+  gestes de l'accueil.
+
+Rendus : les huit sections touchées refaites (`q1-b`, `q1-c`, `q6-a-3`, `q2-reglages`, `q4-a`, `q4-b`, `q12-a`,
+`q12-b`) et comparées aux images d'avant : elles ne changent qu'aux endroits dits. Toutes les légendes tiennent dans
+leurs 78 px. Dans le source des pages, les espaces des nouvelles légendes devant « : » et « ; » sont insécables.
 
 Conception prête, en attente des choix

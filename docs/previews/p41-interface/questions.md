@@ -7,7 +7,8 @@ suppressions du tuto poir garder de la place ».
 
 Aperçus : `nuit-rouge.html` et `accueil.html` (à ouvrir dans un navigateur ; `#q1-a`, `#q6-a-3`… à la fin de l'adresse
 n'en montrent qu'un) et les images de `img/`. Les écrans « actuel » sont des **captures de l'application réelle** (0.4.293
-sur l'émulateur, 411 dp de large, à Chamonix) ; les écrans proposés sont posés sur ces captures, à la même taille. Seule
+sur l'émulateur, 411 dp de large, à Chamonix ou au centre de la France par défaut, selon la capture : liste dans
+`rapport.md`, § 13, point 15) ; les écrans proposés sont posés sur ces captures, à la même taille. Seule
 la trace d'exemple des images `q1-*` est ajoutée, dessinée comme ToolMap dessine une trace. Les images `rendu-*` sont des
 rendus du code (360 dp de large, sans carte), gardés pour mémoire.
 
@@ -73,15 +74,19 @@ ToolMap ne peut pas les mettre en rouge : leurs icônes gardent leurs couleurs.
 - c : pas de réglage : celle du téléphone.
 
 **12. Les textes pendant le rouge** (ajoutée après coup : elle garde son numéro pour ne pas changer les autres)
-Sous le rouge, un texte ne garde que sa luminosité : sur le fond sombre des menus, le rouge le plus vif plafonne à 5:1
-de contraste ; le repère pour un texte courant est 4,5:1. Avec les couleurs actuelles du thème sombre, les titres sont à
-4,2:1 et les deuxièmes lignes (« Position, échelle, GPS », « ↑ 990 m » dans les boîtes de la carte) à 2,9:1 ; sans le
-rouge, ces deuxièmes lignes sont à 8:1.
-- **a (recommandé) : pendant le rouge, titres en blanc et deuxièmes lignes en gris très clair : 4,9:1 et 4,5:1.** Seuls
-  les textes et les icônes s'éclaircissent, quelques pour cent de l'écran ; la carte, le turquoise et les fonds ne
-  changent pas (image `q12-a`).
+Sous le rouge, un texte ne garde que sa luminosité : sur le fond sombre des menus, le rouge le plus vif plafonne à
+4,96:1 de contraste ; le repère pour un texte courant est 4,5:1. Chiffres calculés depuis les couleurs du thème sombre
+(`Theme.kt`) passées par la matrice, et retrouvés à 0,01 près sur les images `q12-a` et `q12-b`. Aujourd'hui, sur le
+fond du menu, les titres sont à 4,10:1 et les deuxièmes lignes (« Position, échelle, GPS ») à 2,85:1 ; « Version », sur
+le bandeau du haut, à 3,0:1 ; les tuiles à 3,8:1 ; dans les boîtes de la carte, 4,1:1 pour les valeurs et 2,8:1 pour
+« 100 km » ou « ↑ 990 m ». Sans le rouge, ces deuxièmes lignes sont à 8:1.
+- **a (recommandé) : pendant le rouge, titres, icônes et tuiles en blanc, deuxièmes lignes en #F2F2F2 : 4,96:1 et
+  4,51:1 sur le fond du menu.** Les deuxièmes textes posés sur un fond plus clair restent un peu sous 4,5:1 :
+  « Version » sur le bandeau à 4,28:1, « 100 km » à 4,49:1 et « ↑ 990 m » à 4,47:1 dans les boîtes. Seuls les textes
+  et les icônes s'éclaircissent ; la carte, le turquoise et les fonds ne changent pas (image `q12-a`).
 - b : les couleurs du thème sombre telles quelles, comme sur toutes les autres images en rouge (image `q12-b`).
-- c : tout en blanc : au moins 4,6:1 partout, mais plus de différence entre titres et deuxièmes lignes (pas d'aperçu).
+- c : tout en blanc : au moins 4,59:1 partout (les tuiles), bandeau et boîtes compris, mais plus de différence entre
+  titres et deuxièmes lignes (pas d'aperçu).
 
 ## Premier lancement guidé
 
@@ -194,8 +199,8 @@ ligne « Revoir l'accueil » rangée dans « Plus » (question 11).
 | `q2-reglages` | 2 a, 3 a, 5 a : Réglages ▸ Affichage, bloc « Mode nuit » proposé (interrupteur « Quitter le rouge au lever du soleil » allumé d'office). |
 | `q4-a` | 4 a : Réglages en rouge, barres du téléphone masquées. |
 | `q4-b` | 4 b : Réglages en rouge, barres visibles (l'heure, les icônes et le trait du bas gardent leurs couleurs). |
-| `q12-a` | 12 a : le menu en rouge, textes éclaircis (titres 4,9:1, deuxièmes lignes 4,5:1). |
-| `q12-b` | 12 b : le même menu, couleurs du thème sombre telles quelles (titres 4,2:1, deuxièmes lignes 2,9:1), comme les autres images en rouge. |
+| `q12-a` | 12 a : le menu en rouge, textes éclaircis (titres 4,96:1, deuxièmes lignes 4,51:1, « Version » 4,28:1). Enregistrée sans palette, pour la mesure. |
+| `q12-b` | 12 b : le même menu, couleurs du thème sombre telles quelles (titres 4,10:1, deuxièmes lignes 2,85:1), comme les autres images en rouge. Enregistrée sans palette. |
 | `q6-actuel`, `q6-actuel-sombre` | Aujourd'hui (captures) : le premier lancement, thème clair et thème sombre. |
 | `q6-a-1`, `q6-a-1-clair` | 6 a, 1 sur 3 : la carte conseillée, thème sombre et thème clair. |
 | `q6-a-2`, `q6-a-3` | 6 a, 2 et 3 sur 3 : les autorisations, la zone autour de vous. |

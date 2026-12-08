@@ -112,12 +112,12 @@ telles qu'aujourd'hui.
 - Estimation et téléchargement : ceux qui existent (`ZoneEstimator`, `ZoneDownloader`, WorkManager, notification si
   elle est permise, limites de chaque serveur de `BulkPolicy`).
 
-Comptes de tuiles (carré centré sur Chamonix, 45,92° N, lieu public des captures ; calcul de cette session) et poids à
-20 Ko la tuile (`TilePlanner.DEFAULT_TILE_BYTES`). `ZoneEstimator` (`averageTileBytes`) ne prend cette valeur que tant
-que la carte a moins de 20 tuiles stockées (`MIN_SAMPLE`) ; au-delà, il prend leur taille moyenne : 17,6 Mo pour 529
-tuiles, soit 33 Ko la tuile, dans la capture `enregistrer-une-zone`. Si les tuiles affichées pendant l'accueil comptent
-parmi les stockées (non vérifié), le poids affiché suivra vite la moyenne mesurée : les poids ci-dessous et dans les
-aperçus sont des ordres de grandeur.
+Comptes de tuiles (carré centré sur Chamonix, 45,92° N, lieu public, celui de la capture `carte-mode-nuit-60` ; calcul
+de cette session) et poids à 20 Ko la tuile (`TilePlanner.DEFAULT_TILE_BYTES`). `ZoneEstimator` (`averageTileBytes`) ne
+prend cette valeur que tant que la carte a moins de 20 tuiles stockées (`MIN_SAMPLE`) ; au-delà, il prend leur taille
+moyenne : 17,6 Mo pour 529 tuiles, soit 33 Ko la tuile, dans la capture `enregistrer-une-zone`. Si les tuiles affichées
+pendant l'accueil comptent parmi les stockées (non vérifié), le poids affiché suivra vite la moyenne mesurée : les poids
+ci-dessous et dans les aperçus sont des ordres de grandeur.
 
 | Côté | Fond de « Rando été » (OSM 6–8, OpenTopoMap 9–11, SCAN 25 12–16) | + pentes 6–16 | Poids | OpenStreetMap ou OpenTopoMap seuls, 6–16 | « Enregistrer une zone » actuel, curseur à 16 |
 |---|---|---|---|---|---|
