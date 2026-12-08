@@ -1,32 +1,52 @@
 // Exports every drawn screen of docs/previews/p41-sans-reseau/index.html (each `.ph` with an id) to
-// docs/previews/p41-sans-reseau/img/<id>.png: 360 × 760 CSS px, at twice the density (720 × 1520 px).
-// Run from the repository root: node tools/sans-reseau/apercus.cjs [id …]
-// The page loads Roboto from Google Fonts: without network, the screens fall back to the system sans-serif.
+// docs/previews/p41-sans-reseau/img/<id>.png: 411 × 914 CSS px, the dp of the emulator captures
+// (docs/previews/p41-captures, 1080 × 2400 px at 420 dpi), at twice the density (822 × 1828 px), then reduced to 256
+// colours by pngquant when it is installed (a screen over a map capture weighs ≈ 4 times less).
+// Run from the repository root, after `python3 tools/sans-reseau/fonds.py`: node tools/sans-reseau/apercus.cjs [id …]
+// Fonts: Roboto, the font of the application, must be installed (Debian or Ubuntu: apt-get install fonts-roboto);
+// without it the screens fall back to the system sans-serif.
 const { chromium } = require("playwright");
 const path = require("node:path");
+const { execFileSync } = require("node:child_process");
+
+const W = 411;
+const H = 914;
 
 (async () => {
   const dir = path.resolve(__dirname, "../../docs/previews/p41-sans-reseau");
   const only = new Set(process.argv.slice(2));
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 900, height: 1200 }, deviceScaleFactor: 2 });
-  await page.goto("file://" + path.join(dir, "index.html"));
+  const page = await browser.newPage({ viewport: { width: 1000, height: 1200 }, deviceScaleFactor: 2 });
+  await page.goto("file://" + path.join(dir, "index.html"), { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   // The frames of the page have rounded corners and a border: the exported screens have neither.
   await page.addStyleTag({ content: ".frame{border-radius:0!important;border:0!important}" });
   const ids = await page.$$eval(".ph[id]", (els) => els.map((e) => e.id));
+  const written = [];
   for (const id of ids) {
     if (only.size && !only.has(id)) continue;
     // Each screen is lifted to the corner of the window, so that a frame placed at half a pixel does not give a PNG
-    // one pixel too tall: always exactly 720 × 1520.
-    const saved = await page.$eval("#" + id, (el) => {
-      const before = el.style.cssText;
-      el.style.cssText += ";position:fixed;left:0;top:0;right:auto;bottom:auto;width:360px;height:760px;z-index:99999";
-      return before;
-    });
-    await page.screenshot({ path: path.join(dir, "img", id + ".png"), clip: { x: 0, y: 0, width: 360, height: 760 } });
+    // one pixel too tall: always exactly 822 × 1828.
+    const saved = await page.$eval(
+      "#" + id,
+      (el, size) => {
+        const before = el.style.cssText;
+        el.style.cssText +=
+          `;position:fixed;left:0;top:0;right:auto;bottom:auto;width:${size.w}px;height:${size.h}px;z-index:99999`;
+        return before;
+      },
+      { w: W, h: H },
+    );
+    const file = path.join(dir, "img", id + ".png");
+    await page.screenshot({ path: file, clip: { x: 0, y: 0, width: W, height: H } });
     await page.$eval("#" + id, (el, before) => (el.style.cssText = before), saved);
+    written.push(file);
     console.log("img/" + id + ".png");
   }
   await browser.close();
+  try {
+    execFileSync("pngquant", ["--force", "--ext", ".png", "--quality", "70-95", "--speed", "1", ...written]);
+  } catch (e) {
+    console.log("pngquant absent or refused: PNG kept at full colour (" + e.message.split("\n")[0] + ")");
+  }
 })();

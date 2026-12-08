@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>P41 — Sans réseau : position reçue, position par SMS, radios LoRa</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+/* Fonts: Roboto, the font of the application, from the system (fonts-roboto); no request to any server. */
 :root{--pg-on:#122027;--pg-on2:#506169;--petrol:#163A4A;--teal:#14918C}
 *{box-sizing:border-box}
 body{margin:0;background:#DDE5E8;color:var(--pg-on);font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
-#root{width:820px;margin:0 auto}
+#root{width:900px;margin:0 auto}
 .intro,section.shot{background:#fff;padding:18px 20px 22px;margin:0 0 14px}
 .intro h1{font-size:22px;line-height:28px;font-weight:500;margin:0 0 8px;color:var(--petrol)}
 .intro p,.intro li{font-size:14.5px;line-height:21px;color:var(--pg-on2);margin:6px 0}
@@ -19,89 +19,161 @@ section.shot>header{display:flex;gap:12px;align-items:flex-start;margin-bottom:1
 .num{flex:none;min-width:40px;height:40px;padding:0 6px;border-radius:20px;background:var(--petrol);color:#fff;font-size:19px;font-weight:500;display:flex;align-items:center;justify-content:center}
 section.shot h2{font-size:20px;line-height:26px;font-weight:500;margin:0;color:var(--petrol)}
 section.shot header p{font-size:14.5px;line-height:21px;color:var(--pg-on2);margin:4px 0 0}
-.duo{display:flex;gap:20px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
-.duo+.duo{margin-top:24px}
-.phc{margin:0;width:360px;flex:none}
+.duo{display:flex;gap:24px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.duo+.duo{margin-top:26px}
+.phc{margin:0;width:413px;flex:none}
 .tag{display:inline-flex;align-items:center;height:26px;padding:0 12px;border-radius:13px;font-size:13.5px;font-weight:500;margin-bottom:8px;white-space:nowrap}
 .tag.cur{background:#E2ECEF;color:#163A4A}
 .tag.reco{background:#163A4A;color:#fff}
 .tag.new{background:#14918C;color:#fff}
 .tag.var{background:#FBDCC2;color:#5A3510}
-.frame{width:360px;height:760px;border-radius:24px;overflow:hidden;border:1px solid #9FB1B8;position:relative;background:#F2F5F6}
-.frame.r320{width:320px;height:700px}
-.frame img{display:block;width:100%;height:100%}
+.frame{box-sizing:content-box;width:411px;height:914px;border-radius:26px;overflow:hidden;border:1px solid #9FB1B8;position:relative;background:#F2F5F6}
 .phc figcaption{font-size:13.5px;line-height:19px;color:var(--pg-on2);margin-top:8px}
 .kind{display:block;font-size:12px;line-height:16px;color:#5F6E74;margin-top:4px}
 .fname{display:block;font-size:12px;line-height:16px;color:#5F6E74;margin-top:2px}
-.txt{flex:1;min-width:300px;max-width:360px;font-size:14.5px;line-height:21px;color:var(--pg-on2);padding-top:34px}
+.txt{flex:1;min-width:300px;max-width:413px;font-size:14.5px;line-height:21px;color:var(--pg-on2);padding-top:34px}
 .txt p{margin:0 0 10px}
 .note{margin-top:18px;padding:12px 14px;border-radius:14px;background:#F2F5F6;font-size:14.5px;line-height:21px;color:var(--pg-on2)}
 .note p{margin:0 0 6px}.note p:last-child{margin:0}
 .note.reco{background:#D3EEEC;color:#0B5B57}.note.reco b{color:#06302E}
 code{font-size:13px;background:#F2F5F6;border-radius:4px;padding:0 3px}
-@media (max-width:840px){#root{zoom:calc(100vw / 820px)}}
+table.cols{border-collapse:collapse;font-size:13.5px;line-height:19px;color:var(--pg-on2);margin-top:10px;width:100%}
+table.cols th,table.cols td{border-bottom:1px solid #E2ECEF;padding:5px 8px;text-align:left;vertical-align:top}
+table.cols th{color:var(--pg-on);font-weight:500}
+.sw8{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;border:1px solid rgba(0,0,0,.15)}
+@media (max-width:920px){#root{zoom:calc(100vw / 900px)}}
 
-/* ——— Phone screens: 360 × 760 CSS px, the dp of the renders ——— */
-.ph{position:absolute;inset:0;overflow:hidden;background:#F2F5F6;color:#122027;font-family:Roboto,sans-serif;font-size:14px;line-height:20px;letter-spacing:.1px}
+/* ——— Phone screens: 411 × 914 CSS px = the dp of the emulator captures (1080 × 2400 px at 420 dpi) ——— */
+.ph{position:absolute;inset:0;overflow:hidden;background:#F2F5F6;color:#122027;font-family:Roboto,sans-serif;font-size:14px;line-height:20px;letter-spacing:.25px}
 .ph *{box-sizing:border-box}
+/* A capture as background, or a window into a capture: --x --y --w --h where it is drawn, --sx --sy where it is taken. */
+.bg{position:absolute;inset:0;background-size:411px 914px;background-repeat:no-repeat}
+.cut{position:absolute;left:calc(var(--x)*1px);top:calc(var(--y)*1px);width:calc(var(--w)*1px);height:calc(var(--h)*1px);background-size:411px 914px;background-repeat:no-repeat;background-position:calc(var(--sx,var(--x))*-1px) calc(var(--sy,var(--y))*-1px)}
+.k-fiche{background-image:url(../p41-captures/fiche-waypoint.jpg)}
+.k-nouveau{background-image:url(../p41-captures/nouveau-waypoint-clavier.jpg)}
+.k-centre{background-image:url(../p41-captures/menu-point-central.jpg)}
+.k-pastille{background-image:url(../p41-captures/pastille-coordonnees-menu.jpg)}
+.k-recherche{background-image:url(../p41-captures/recherche-coordonnees.jpg)}
+.k-partage{background-image:url(../p41-captures/partage-groupe-serveur-injoignable.jpg)}
+.k-reglages{background-image:url(../p41-captures/reglages-partage-ce-que-voient.jpg)}
+.k-cartepartage{background-image:url(../p41-captures/carte-pastille-partage.jpg)}
+.k-position{background-image:url(../p41-captures/position-panneau.jpg)}
+.k-positionsombre{background-image:url(../p41-captures/position-panneau-sombre.jpg)}
+.k-unites{background-image:url(../p41-captures/reglages-unites.jpg)}
+.k-alpe{background-image:url(fonds/carte-alpe.jpg)}
+.k-barrevoilee{background-image:url(fonds/barre-etat-voilee.png)}
+/* Patches painted over a capture. */
+.pt{position:absolute;left:calc(var(--x)*1px);top:calc(var(--y)*1px);width:calc(var(--w)*1px);height:calc(var(--h)*1px)}
+.abs{position:absolute}
+/* Material 3 type scale (the application keeps the defaults). */
+.tl{font-size:22px;line-height:28px;letter-spacing:0}
+.tm{font-size:16px;line-height:24px;font-weight:500;letter-spacing:.15px}
+.ts{font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px}
+.bl{font-size:16px;line-height:24px;letter-spacing:.5px}
+.bm{font-size:14px;line-height:20px;letter-spacing:.25px}
+.bs{font-size:12px;line-height:16px;letter-spacing:.4px}
+.ll{font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px}
+.lm{font-size:12px;line-height:16px;font-weight:500;letter-spacing:.5px}
+.hs{font-size:24px;line-height:32px;letter-spacing:0}
+.v{color:#506169}
 .i{width:24px;height:24px;fill:currentColor;flex:none;display:block}
 .i.m{width:20px;height:20px}.i.sm{width:18px;height:18px}.i.xs{width:16px;height:16px}
-.map{position:absolute;inset:0;background:#E4EBCF url(carte.svg) center/cover no-repeat}
-.map.plain{background:#E4EBCF}
-.tb{position:absolute;left:0;right:0;top:0;height:64px;background:#163A4A;color:#fff;display:flex;align-items:center;gap:20px;padding:0 4px 0 16px;z-index:2}
-.tb .tt{flex:1;min-width:0;font-size:22px;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tb .tt small{display:block;font-size:12px;line-height:16px;color:#C9D6DC}
-.tb .ib{width:48px;height:48px;display:flex;align-items:center;justify-content:center}
-.body{position:absolute;left:0;right:0;top:64px;bottom:0;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
-.gb{background:#fff;border-radius:14px;overflow:hidden;flex:none}
-.gr{display:flex;align-items:center;gap:16px;padding:12px 12px 12px 16px;min-height:56px}
-.gb>.gr+.gr,.gb>.gr+.fold,.gb>.fold+.gr,.gb>.fold+.fold{border-top:1px solid #D5DEE2}
-.tx{flex:1;min-width:0}
-.t{font-size:16px;line-height:24px;color:#122027}
-.t.m{font-weight:500}
-.s{font-size:12px;line-height:16px;color:#506169}
-.s2{font-size:14px;line-height:20px;color:#506169}
-.cap{font-size:13px;line-height:18px;font-weight:500;color:#506169;margin:2px 4px -4px}
+.row{display:flex;align-items:center}
+.col{display:flex;flex-direction:column}
+.f1{flex:1;min-width:0}
+.nw{white-space:nowrap}
+/* Screens of the application ("Crête", light). */
+.sbar{position:absolute;left:0;right:0;top:0;height:24px;display:flex;align-items:center;padding:0 14px 0 16px;font-size:14px;font-weight:500;letter-spacing:.2px;color:#fff;z-index:9}
+.sbar .ic{margin-left:auto;display:flex;gap:5px;align-items:center}
+.sbar.dk{color:#1B1C1E}
+.topbar{position:absolute;left:0;right:0;top:0;height:88px;padding-top:24px;background:#163A4A;color:#fff;display:flex;align-items:center;z-index:4}
+.topbar .back{width:56px;display:flex;justify-content:center;flex:none}
+.topbar .tt{flex:1;min-width:0;font-size:22px;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .tt small{display:block;font-size:14px;line-height:18px;color:#C9D6DC;letter-spacing:.25px}
+.topbar .act{width:48px;height:48px;display:flex;align-items:center;justify-content:center;margin-right:4px}
+.card{position:absolute;left:12px;right:12px;background:#fff;border-radius:14px;overflow:hidden}
+.card>.r+.r,.card>.r+.fold,.card>.fold+.r,.card>.fold+.fold,.dv{border-top:1px solid #DCE3E6}
+.r{display:flex;align-items:center;min-height:56px;padding:8px 12px 8px 16px}
+.r .ic{width:24px;margin-right:20px;color:#506169;flex:none;display:flex}
+.label{font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px;color:#122027;padding:0 4px}
 .sw{width:52px;height:32px;border-radius:16px;background:#E2ECEF;border:2px solid #506169;position:relative;flex:none}
 .sw::after{content:"";position:absolute;width:16px;height:16px;border-radius:8px;background:#506169;left:6px;top:6px}
-.sw.on{background:#14918C;border-color:#14918C}
+.sw.on{background:#1A8C85;border-color:#1A8C85}
 .sw.on::after{width:24px;height:24px;border-radius:12px;background:#fff;left:22px;top:2px}
-.btn{height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px;white-space:nowrap;flex:none}
+.vbar{width:1px;height:32px;background:#D5DEE2;margin:0 12px 0 8px;flex:none}
+.seg{display:flex;height:40px;border:1px solid #B7C6CC;border-radius:20px;overflow:hidden}
+.seg>div{flex:1;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;letter-spacing:.1px;color:#122027;border-left:1px solid #B7C6CC;white-space:nowrap}
+.seg>div:first-child{border-left:0}
+.seg>.on{background:#D3EEEC;color:#0B5B57}
+.btn{height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 20px;font-size:14px;line-height:20px;font-weight:500;letter-spacing:.1px;white-space:nowrap;flex:none}
 .btn.f{background:#163A4A;color:#fff}
 .btn.tn{background:#D3EEEC;color:#0B5B57}
 .btn.o{border:1px solid #163A4A;color:#163A4A}
-.btn.tx{color:#163A4A;padding:0 10px}
-.btn.big{height:48px;font-size:15px;width:100%}
-.tile{background:#E2ECEF;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;line-height:16px;font-weight:500;color:#163A4A;text-align:center;padding:8px}
-.scrim{position:absolute;inset:0;background:rgba(9,20,25,.38)}
-.dlg{position:absolute;left:20px;right:20px;background:#fff;border-radius:18px;padding:22px 22px 16px;box-shadow:0 8px 28px rgba(0,0,0,.22)}
-.dlg h3{margin:0 0 14px;font-size:22px;line-height:28px;font-weight:400;color:#122027}
-.dlg .acts{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:18px}
-.sheet{position:absolute;left:0;right:0;bottom:0;background:#F7F9FA;border-radius:18px 18px 0 0;box-shadow:0 -2px 12px rgba(0,0,0,.14);padding:0 12px 12px}
-.handle{width:32px;height:4px;border-radius:2px;background:#506169;margin:14px auto 12px}
-.nav{position:absolute;left:0;right:0;bottom:0;height:78px;background:#163A4A;display:flex;z-index:3}
-.nav .ni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;font-size:12.5px;line-height:16px;font-weight:500}
-.nav .pill{width:56px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center}
-.nav .on .pill{background:#7FD6D1;color:#163A4A}
-.av{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;flex:none}
-.chip{height:32px;border-radius:12px;border:1px solid #B7C6CC;display:inline-flex;align-items:center;gap:6px;padding:0 12px;font-size:14px;font-weight:500;color:#122027;white-space:nowrap}
-.chip.sel{background:#D3EEEC;border-color:#D3EEEC;color:#0B5B57}
-.badge{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:10px;font-size:11.5px;font-weight:500;line-height:20px;vertical-align:2px}
-.badge.sms{background:#FBDCC2;color:#5A3510}
-.badge.lora{background:#D3E6EC;color:#163A4A}
-.badge.net{background:#D3EEEC;color:#0B5B57}
-/* Third-party screens (Android, messages, browser): generic, deliberately plain. */
-.sys{font-family:Roboto,sans-serif}
-.msgbar{position:absolute;left:0;right:0;top:0;height:64px;background:#F3F5F7;display:flex;align-items:center;gap:14px;padding:0 12px;color:#1B1C1E;border-bottom:1px solid #E1E5E8}
-.bub{max-width:262px;padding:10px 14px;border-radius:18px;font-size:15px;line-height:21px;color:#1B1C1E;overflow-wrap:anywhere}
-.bub.in{background:#E7EBEE;border-bottom-left-radius:6px}
-.bub.out{background:#D6E4FF;border-bottom-right-radius:6px;margin-left:auto}
+.btn.t{color:#163A4A;padding:0 12px}
+.btn.big{height:48px;border-radius:14px;width:100%}
+.btn.amber{background:#7A5600;color:#fff}
+.btn.amber-o{border:1px solid #7A5600;color:#5C4100}
+.btn.blue{background:#163A4A;color:#fff}
+.btn.blue-o{border:1px solid #163A4A;color:#163A4A}
+.tile{background:#E2ECEF;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;line-height:16px;font-weight:500;color:#163A4A;text-align:center;padding:6px}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:6}
+.dlg{position:absolute;left:45.5px;width:320px;background:#fff;border-radius:18px;padding:24px 24px 18px;z-index:7}
+.dlg h3{margin:0 0 16px;font-size:24px;line-height:32px;font-weight:400;color:#122027}
+.dlg .acts{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:22px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#F7F8FA;border-radius:18px 18px 0 0;z-index:3}
+.handle{width:32px;height:4px;border-radius:2px;background:#4F5F67;margin:22px auto 0}
+.gbar{position:absolute;left:151px;width:109px;height:4px;border-radius:2px;background:#5B5D5C;bottom:10px;z-index:9}
+.gbar.lt{background:#C8CBCC}
+.cbx{width:18px;height:18px;border-radius:2px;border:2px solid #506169;flex:none;position:relative}
+.cbx.on{background:#163A4A;border-color:#163A4A}
+.cbx.on::after{content:"";position:absolute;left:4px;top:0;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.cbx.off{border-color:#C4D0D5}
+.fld{position:relative;border:1px solid #6F8790;border-radius:12px;min-height:56px;display:flex;align-items:center;padding:0 16px;font-size:16px;letter-spacing:.5px}
+.fld .lb{position:absolute;left:12px;top:-9px;background:#fff;padding:0 4px;font-size:12px;line-height:16px;color:#506169}
+/* Members of the group (ShareScreen.MemberLine, MemberBadge, PeerStatusIcon). */
+.badge40{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;letter-spacing:.1px;flex:none;background:#fff}
+.st{width:22px;height:22px;flex:none;display:block}
+.via{display:inline-flex;align-items:center;gap:3px;height:18px;padding:0 6px;border-radius:9px;font-size:11px;font-weight:500;letter-spacing:.3px;line-height:18px;vertical-align:2px;margin-left:6px}
+.via.sms{background:#FDF0D5;color:#5C4100}
+.via.radio{background:#D3E6EC;color:#0B2A36}
+/* New banners: amber (the colours of ShareAlertCards) and blue (primaryContainer). */
+.ban{position:absolute;left:12px;right:12px;border-radius:14px;padding:14px 16px}
+.ban.amber{background:#FDF0D5;color:#5C4100}
+.ban.blue{background:#D3E6EC;color:#0B2A36}
+.ban .bt{font-size:16px;line-height:24px;font-weight:500;letter-spacing:.15px;display:flex;align-items:center;gap:12px}
+.ban .bx{font-size:13px;line-height:18px;letter-spacing:.25px;margin:4px 0 0 36px}
+.ban .bb{display:flex;gap:8px;margin:12px 0 0 36px;flex-wrap:wrap}
+/* Third-party screens (Android, messages, browser): schematic, labelled as such on the screen itself. */
+.schema{position:absolute;left:10px;right:10px;bottom:26px;z-index:20;background:rgba(18,32,39,.88);color:#fff;border-radius:10px;padding:6px 10px;font-size:12px;line-height:16px;letter-spacing:.2px;text-align:center}
+.msgbar{position:absolute;left:0;right:0;top:24px;height:64px;background:#F8FAFD;display:flex;align-items:center;gap:14px;padding:0 12px;color:#1B1C1E}
+.bub{max-width:322px;padding:10px 14px;border-radius:20px;font-size:15px;line-height:21px;color:#1B1C1E;overflow-wrap:anywhere}
+.bub.in{background:#E9EEF6;border-bottom-left-radius:6px}
+.bub.out{background:#D3E3FD;border-bottom-right-radius:6px;margin-left:auto}
 .lnk{color:#0B57D0;text-decoration:underline}
-.when{font-size:11.5px;line-height:16px;color:#6B7278;margin:4px 6px 0}
+.when{font-size:11.5px;line-height:16px;color:#5E6368;margin:4px 8px 0}
 .sel{background:#A8C7FA}
-.syscard{background:#FDFDFE;border-radius:24px 24px 0 0;position:absolute;left:0;right:0;bottom:0;box-shadow:0 -2px 14px rgba(0,0,0,.18)}
+.syscard{position:absolute;left:0;right:0;bottom:0;background:#F0F2F7;border-radius:28px 28px 0 0;z-index:8}
 .appic{width:52px;height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:500;margin:0 auto 6px}
 .applbl{font-size:12px;line-height:15px;color:#1B1C1E;text-align:center}
+/* Dark theme (Theme.kt, dark colours; the amber of ShareAlertCards in the dark). */
+.ph.dark{background:#0C1A20;color:#DDE7EA}
+.dark .card{background:#11222A}
+.dark .card>.r+.r,.dark .dv{border-top-color:#2C4049}
+.dark .v{color:#A9BAC1}
+.dark .label{color:#DDE7EA}
+.dark .sw.on{background:#7FD6D1;border-color:#7FD6D1}
+.dark .sw.on::after{background:#003734}
+.dark .ban.amber{background:#3D2E00;color:#FAC775}
+.dark .ban.blue{background:#1E4D5E;color:#CDEBF3}
+.dark .btn.amber{background:#FAC775;color:#3D2E00}
+.dark .btn.amber-o{border-color:#FAC775;color:#FAC775}
+.dark .btn.blue{background:#7FD6D1;color:#003734}
+.dark .btn.blue-o{border-color:#7FD6D1;color:#7FD6D1}
+.dark .btn.o{border-color:#7FD6D1;color:#7FD6D1}
+.dark .via.sms{background:#3D2E00;color:#FAC775}
+.dark .via.radio{background:#1E4D5E;color:#CDEBF3}
+.dark .topbar{background:#0C1A20}
+.dark .badge40{background:#fff}
 </style>
 </head>
 <body>
@@ -112,758 +184,321 @@ code{font-size:13px;background:#F2F5F6;border-radius:4px;padding:0 3px}
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></symbol>
   <symbol id="i-nav" viewBox="0 0 24 24"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></symbol>
+  <symbol id="i-nearme" viewBox="0 0 24 24"><path d="M21 3L3 10.53v.98l6.84 2.65L12.48 21h.98L21 3z"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></symbol>
-  <symbol id="i-addpin" viewBox="0 0 24 24"><path d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7zm4 8h-3v3h-2v-3H8V8h3V5h2v3h3v2z"/></symbol>
+  <symbol id="i-addloc" viewBox="0 0 24 24"><path d="M20 1v3h3v2h-3v3h-2V6h-3V4h3V1h2zm-8 12c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm2-9.75V7h3v3h2.92c.05.39.08.79.08 1.2 0 3.32-2.67 7.25-8 11.8-5.33-4.55-8-8.48-8-11.8C4 6.22 7.8 3 12 3c.68 0 1.35.08 2 .25z"/></symbol>
   <symbol id="i-gps" viewBox="0 0 24 24"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0 0 13 3.06V1h-2v2.06A8.994 8.994 0 0 0 3.06 11H1v2h2.06A8.994 8.994 0 0 0 11 20.94V23h2v-2.06A8.994 8.994 0 0 0 20.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></symbol>
   <symbol id="i-sms" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM9 11H7V9h2v2zm4 0h-2V9h2v2zm4 0h-2V9h2v2z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
-  <symbol id="i-checkc" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></symbol>
   <symbol id="i-person" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></symbol>
+  <symbol id="i-personadd" viewBox="0 0 24 24"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></symbol>
   <symbol id="i-contacts" viewBox="0 0 24 24"><path d="M20 0H4v2h16V0zM4 24h16v-2H4v2zM20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 2.75c1.24 0 2.25 1.01 2.25 2.25s-1.01 2.25-2.25 2.25S9.75 10.24 9.75 9 10.76 6.75 12 6.75zM17 17H7v-1.5c0-1.67 3.33-2.5 5-2.5s5 .83 5 2.5V17z"/></symbol>
   <symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
   <symbol id="i-open" viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></symbol>
+  <symbol id="i-openwith" viewBox="0 0 24 24"><path d="M19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-8.01 13L12.4 17.4 17.8 12l-5.4-5.4L10.99 8l3 3H3v2h10.99l-3 3z"/></symbol>
   <symbol id="i-warn" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></symbol>
   <symbol id="i-help" viewBox="0 0 24 24"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></symbol>
   <symbol id="i-terrain" viewBox="0 0 24 24"><path d="M14 6l-3.75 5 2.85 3.8-1.6 1.2C9.81 13.75 7 10 7 10l-6 8h22L14 6z"/></symbol>
-  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol>
   <symbol id="i-antenna" viewBox="0 0 24 24"><path d="M12 5c-3.87 0-7 3.13-7 7h2c0-2.76 2.24-5 5-5s5 2.24 5 5h2c0-3.87-3.13-7-7-7zm1 9.29c.88-.39 1.5-1.26 1.5-2.29a2.5 2.5 0 0 0-5 0c0 1.02.62 1.9 1.5 2.29v3.3L7.59 21 9 22.41l3-3 3 3L16.41 21 13 17.59v-3.3zM12 1C5.93 1 1 5.93 1 12h2c0-4.97 4.03-9 9-9s9 4.03 9 9h2c0-6.07-4.93-11-11-11z"/></symbol>
   <symbol id="i-cloudoff" viewBox="0 0 24 24"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4c-1.48 0-2.85.43-4.01 1.17l1.46 1.46C10.21 6.23 11.08 6 12 6c3.04 0 5.5 2.46 5.5 5.5v.5H19c1.66 0 3 1.34 3 3 0 1.13-.64 2.11-1.56 2.62l1.45 1.45C23.16 18.16 24 16.68 24 15c0-2.64-2.05-4.78-4.65-4.96zM3 5.27l2.75 2.74C2.56 8.15 0 10.77 0 14c0 3.31 2.69 6 6 6h11.73l2 2L21 20.73 4.27 4 3 5.27zM7.73 10l8 8H6c-2.21 0-4-1.79-4-4s1.79-4 4-4h1.73z"/></symbol>
-  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></symbol>
   <symbol id="i-bt" viewBox="0 0 24 24"><path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29zM13 5.83l1.88 1.88L13 9.59V5.83zm1.88 10.46L13 18.17v-3.76l1.88 1.88z"/></symbol>
   <symbol id="i-battery" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></symbol>
-  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zm-9.79 6.84a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z"/></symbol>
-  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></symbol>
-  <symbol id="i-signal" viewBox="0 0 24 24"><path d="M17 4h3v16h-3zM5 14h3v6H5zm6-5h3v11h-3z"/></symbol>
   <symbol id="i-quote" viewBox="0 0 24 24"><path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z"/></symbol>
-  <symbol id="i-select" viewBox="0 0 24 24"><path d="M3 5h2V3c-1.1 0-2 .9-2 2zm0 8h2v-2H3v2zm4 8h2v-2H7v2zM3 9h2V7H3v2zm10-6h-2v2h2V3zm6 0v2h2c0-1.1-.9-2-2-2zM5 21v-2H3c0 1.1.9 2 2 2zm-2-4h2v-2H3v2zM9 3H7v2h2V3zm2 18h2v-2h-2v2zm8-8h2v-2h-2v2zm0 8c1.1 0 2-.9 2-2h-2v2zm0-12h2V7h-2v2zm0 8h2v-2h-2v2zm-4 4h2v-2h-2v2zm0-16h2V3h-2v2z"/></symbol>
   <symbol id="i-radar" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm0 10c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></symbol>
-  <symbol id="i-sos" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm-1-5h2v2h-2zm0-8h2v6h-2z"/></symbol>
-  <symbol id="i-track" viewBox="0 0 24 24"><path d="M3.2 19.6c1.6-2.3 3.1-2.9 4.6-1.9s3.2 1.5 5.4-1.6" fill="none" stroke="#14918C" stroke-width="2.2" stroke-linecap="round"/><path fill="#14918C" d="M17.5 3a3.6 3.6 0 0 0-3.6 3.6c0 2.7 3.6 6.6 3.6 6.6s3.6-3.9 3.6-6.6A3.6 3.6 0 0 0 17.5 3zm0 4.9a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></symbol>
+  <symbol id="i-cell" viewBox="0 0 24 24"><path d="M2 22h20V2z"/></symbol>
+  <!-- Status icons of the members (PeerStatusIcon): one shape per state; two new ones for the slow links. -->
+  <symbol id="st-online" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#2E7D32"/><path d="M6.2 11.4l3.5 3.5 6.4-7.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="st-lost" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#E08A00"/><path d="M11 5.3v7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="11" cy="16.3" r="1.5" fill="#fff"/></symbol>
+  <symbol id="st-offline" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#757575"/><path d="M6.2 11h9.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="st-sms" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#8A5A00"/><path d="M6 6.5h10a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H9.5L6.6 17v-2.5H6a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1z" fill="#fff"/></symbol>
+  <symbol id="st-radio" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#00838F"/><circle cx="11" cy="10" r="1.8" fill="#fff"/><path d="M11 11.5v6M7.2 13.6a5 5 0 0 1 0-7.2M14.8 6.4a5 5 0 0 1 0 7.2" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></symbol>
   <!-- ToolMap launcher icon (app/src/main/res/drawable/ic_launcher_*.xml). -->
   <symbol id="logo" viewBox="0 0 108 108"><rect width="108" height="108" fill="#F2F5F6"/><path d="M30,66 L54,78 L78,66" fill="none" stroke="#9DB0B7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M30,55 L54,67 L78,55" fill="none" stroke="#163A4A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M54,32 L78,44 L54,56 L30,44 Z" fill="#14918C" stroke="#14918C" stroke-width="7" stroke-linejoin="round"/><path d="M40.5,46 L48,40 L52.5,43 L58,37.5 L67.5,44.5" fill="none" stroke="#F2F5F6" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <!-- The temporary marker of a received position: teal disc, white rim, light halo (not a waypoint yet). -->
+  <symbol id="m-recv" viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#14918C" fill-opacity=".24"/><circle cx="24" cy="24" r="13" fill="#14918C" stroke="#fff" stroke-width="3"/><circle cx="24" cy="24" r="4.2" fill="#fff"/></symbol>
 </svg>
 
 <div id="root">
 
 <div class="intro">
   <h1>Sans réseau&nbsp;: une position reçue s'ouvre dans ToolMap, ma position part par SMS, radios LoRa</h1>
-  <p>Conception du 2026-12-08 pour trois propositions retenues le même jour&nbsp;: <b>A4</b>, ouvrir dans ToolMap une position reçue (P41.10)&nbsp;; <b>N12</b>, envoyer sa position par SMS quand les données ne passent plus (P41.9)&nbsp;; <b>I1</b>, partager par de petites radios LoRa Meshtastic, «&nbsp;à remonter&nbsp;» (P41.11). Rien n'est codé&nbsp;: ces aperçus attendent vos choix, posés dans <code>questions.md</code>.</p>
+  <p>Conception du 2026-12-08 pour trois propositions retenues le même jour&nbsp;: <b>A4</b>, ouvrir dans ToolMap une position reçue (P41.10)&nbsp;; <b>N12</b>, envoyer sa position par SMS quand les données ne passent plus (P41.9)&nbsp;; <b>I1</b>, partager par de petites radios LoRa Meshtastic, «&nbsp;à remonter&nbsp;» (P41.11). Rien n'est codé&nbsp;: ces aperçus attendent vos choix, posés dans <code>questions.md</code>. Revus le même jour après l'essai de la session principale sur l'émulateur (rapport, section «&nbsp;Corrections après l'essai sur émulateur&nbsp;»).</p>
   <ul>
     <li>1 à 4 · A4, la position reçue s'ouvre dans ToolMap</li>
     <li>5 à 7 · N12, ma position par SMS, version simple (sans autorisation)</li>
-    <li>8 à 10 · N12, secours par SMS dans un groupe, version automatique</li>
+    <li>8 à 10 · N12, les SMS du groupe&nbsp;: secours automatique, alerte, lecture</li>
     <li>11 à 14 · I1, une radio LoRa reliée en Bluetooth (Meshtastic)</li>
+    <li>15 · le thème sombre des éléments nouveaux</li>
   </ul>
-  <p><b>Actuel</b>&nbsp;: rendu du code d'aujourd'hui par un test Robolectric (360 × 760&nbsp;dp, sans la carte, que MapLibre ne dessine pas dans un test), ou <b>reconstitution</b> en HTML d'après le code Compose quand l'écran n'a pas de test de rendu (c'est dit sous l'image). <b>Proposé</b>&nbsp;: dessin en HTML aux couleurs et tailles du thème «&nbsp;Crête&nbsp;», fond de carte inventé. Les écrans d'Android, d'une application de messages et du navigateur sont des dessins génériques. Le thème de nuit suit les mêmes couleurs que le reste de l'application&nbsp;; il n'est pas dessiné ici.</p>
-  <p>Positions inventées autour de 45.09, 6.07 (l'exemple du plan)&nbsp;; membres nommés comme les téléphones des rendus (Galaxy A54…)&nbsp;; numéros de téléphone masqués.</p>
+  <p><b>Écrans de 411 × 914&nbsp;dp</b>, la taille de l'émulateur des captures (Android&nbsp;16, 1080 × 2400&nbsp;px à 420&nbsp;dpi). <b>Actuel</b>&nbsp;: la capture de l'application 0.4.293 sur l'émulateur (<code>docs/previews/p41-captures</code>). <b>Proposé</b>&nbsp;: la capture retouchée&nbsp;: ce qui change est dessiné en HTML par-dessus, à la taille et aux couleurs de l'écran réel&nbsp;; le reste est l'écran réel (vraie carte, vraies polices). Quand une partie de l'écran se décale, c'est un morceau de la même capture, recopié plus haut ou plus bas. Un écran sans capture (nouvel écran, partage en thème sombre) est une <b>reconstitution</b> d'après le code Compose, et c'est dit sous l'image. Les écrans d'Android, d'une application de messages et du navigateur sont des <b>schémas</b>, marqués comme tels sur l'image&nbsp;: leur aspect dépend du téléphone et de la version d'Android.</p>
+  <p>Une seule situation partout&nbsp;: vous êtes en 45.95600, 6.81020 (vallée de Chamonix, la position des captures)&nbsp;; la position reçue est 45.09210, 6.07030, à L'Alpe d'Huez, à <b>112,0&nbsp;km</b>, <b>cap 211° SW</b>, altitude du relief <b>1844&nbsp;m</b> (ce qu'affiche l'application). L'application écrit l'échelle «&nbsp;1:10,674&nbsp;» et le cap «&nbsp;211° SW&nbsp;» comme sur ses captures. Noms des membres inventés (Paul, Léa, Galaxy A54)&nbsp;; numéros de téléphone masqués (<code>06 •• •• •• 78</code>).</p>
 </div>
 
 <!-- ============================== A4 ============================== -->
-
 <section class="shot" id="s1">
   <header><div class="num">1</div><div><h2>A4 · Aujourd'hui&nbsp;: recopier la position à la main</h2>
-  <p>Un SMS dit «&nbsp;Rdv au parking 45.0921, 6.0703 à 8h&nbsp;». ToolMap ne figure ni dans «&nbsp;Partager&nbsp;», ni dans «&nbsp;Ouvrir avec&nbsp;» d'un lien <code>geo:</code>, ni dans le menu d'un texte sélectionné. Il faut copier, ouvrir ToolMap ▸ Menu ▸ Rechercher, puis coller&nbsp;: la recherche ne trouve la position que si le texte ne contient <b>que</b> les coordonnées.</p></div></header>
+  <p>Un SMS dit «&nbsp;Rdv au parking 45.0921, 6.0703 à 8h&nbsp;». ToolMap ne figure ni dans «&nbsp;Partager&nbsp;», ni dans «&nbsp;Ouvrir avec&nbsp;» d'un lien <code>geo:</code>, ni dans le menu d'un texte sélectionné. Il faut copier le texte, ouvrir ToolMap ▸ onglet <b>Traces</b> ▸ champ «&nbsp;Lieu, trace ou waypoint&nbsp;» (il ouvre «&nbsp;Recherche&nbsp;»), puis coller&nbsp;: la recherche ne trouve la position que si le texte ne contient <b>que</b> les coordonnées.</p></div></header>
   <div class="duo">
     <figure class="phc"><span class="tag cur">Actuel</span>
-      <div class="frame"><img src="img/actuel-recherche-coordonnees.png" alt="Recherche : les coordonnées seules sont trouvées"></div>
-      <figcaption>Les coordonnées seules&nbsp;: trouvées, sous «&nbsp;Sur mon téléphone&nbsp;».</figcaption>
-      <span class="kind">Rendu du code actuel (test <code>ReceivedTextRenderTest</code>)</span><span class="fname">img/actuel-recherche-coordonnees.png</span></figure>
+      <div class="frame"><div class="ph" id="actuel-recherche-coordonnees"><div class="bg k-recherche"></div></div></div>
+      <figcaption>Les coordonnées seules&nbsp;: trouvées sous «&nbsp;Sur mon téléphone&nbsp;», «&nbsp;Position · à 112,0 km&nbsp;». Leur ⋮&nbsp;: Voir sur la carte, Aller vers, Enregistrer comme waypoint (enregistré tout de suite, «&nbsp;Sans nom&nbsp;», sans altitude, message «&nbsp;Waypoint enregistré.&nbsp;»).</figcaption>
+      <span class="kind">Capture de l'application (émulateur)</span><span class="fname">img/actuel-recherche-coordonnees.png · p41-captures/recherche-coordonnees.jpg</span></figure>
     <figure class="phc"><span class="tag cur">Actuel</span>
-      <div class="frame"><img src="img/actuel-recherche-phrase.png" alt="Recherche : la phrase entière ne donne rien"></div>
-      <figcaption>Le message entier collé&nbsp;: rien sur le téléphone. Seul «&nbsp;Valider&nbsp;» chercherait en ligne, en envoyant la phrase aux services de recherche.</figcaption>
-      <span class="kind">Rendu du code actuel (même test)</span><span class="fname">img/actuel-recherche-phrase.png</span></figure>
+      <div class="frame"><div class="ph" id="actuel-recherche-phrase"><div class="bg k-recherche"></div>
+        <div class="pt" style="--x:60;--y:116;--w:300;--h:32;background:#fff"></div>
+        <div class="abs row" style="left:70px;width:282px;top:119px;height:24px;overflow:hidden;justify-content:flex-end"><span class="bl nw" style="color:#122027">Rdv au parking 45.0921, 6.0703 à 8h</span><span style="width:2px;height:22px;background:#163A4A;margin-left:1px;flex:none"></span></div>
+        <div class="pt" style="--x:0;--y:244;--w:411;--h:104;background:#F2F5F6"></div>
+      </div></div>
+      <figcaption>Le message entier collé&nbsp;: rien sur le téléphone. Seul «&nbsp;Valider&nbsp;» chercherait en ligne, en envoyant toute la phrase aux services de recherche.</figcaption>
+      <span class="kind">Capture retouchée&nbsp;: la phrase tapée, et le résultat que donne le code d'aujourd'hui (test <code>ReceivedTextRenderTest</code>)</span><span class="fname">img/actuel-recherche-phrase.png</span></figure>
   </div>
 </section>
 
 <section class="shot" id="s2">
   <header><div class="num">2</div><div><h2>A4 · Trois portes d'entrée, et la recherche qui lit une phrase</h2>
-  <p>ToolMap s'inscrit auprès d'Android pour trois gestes qui existent déjà partout&nbsp;: <b>Partager</b> un texte, <b>Ouvrir avec</b> un lien <code>geo:</code>, et le menu d'un <b>texte sélectionné</b>. Aucune autorisation&nbsp;; rien ne part sur Internet. «&nbsp;Recherche&nbsp;» trouve aussi une position au milieu d'une phrase.</p></div></header>
+  <p>ToolMap s'inscrit auprès d'Android pour trois gestes qui existent déjà partout&nbsp;: <b>Partager</b> un texte, <b>Ouvrir avec</b> un lien <code>geo:</code>, et le menu d'un <b>texte sélectionné</b>. Aucune autorisation&nbsp;; rien ne part sur Internet. «&nbsp;Recherche&nbsp;» trouve aussi une position au milieu d'une phrase (question&nbsp;2).</p></div></header>
   <div class="duo">
     <figure class="phc"><span class="tag new">Proposé</span>
-      <div class="frame"><div class="ph sys" id="a4-2a">
-        <div class="msgbar"><svg class="i"><use href="#i-back"/></svg><div class="av" style="background:#7A5AF5;color:#fff;font-weight:500">G</div><div style="flex:1;font-size:18px">Groupe rando</div><svg class="i"><use href="#i-more"/></svg></div>
-        <div style="position:absolute;left:12px;right:12px;top:84px">
-          <div class="bub in">Rdv au parking 45.0921, 6.0703 à 8h</div><div class="when">Hier 21:14</div>
+      <div class="frame"><div class="ph sys" id="a4-2a" style="background:#fff">
+        <div class="sbar dk" style="background:#F8FAFD">21:20<span class="ic"><svg class="i xs"><use href="#i-wifi"/></svg><svg class="i xs"><use href="#i-cell"/></svg><svg class="i xs" style="transform:rotate(90deg)"><use href="#i-battery"/></svg></span></div>
+        <div class="msgbar"><svg class="i"><use href="#i-back"/></svg><div class="badge40" style="background:#1976D2;color:#fff;font-weight:500">P</div><div class="f1" style="font-size:18px">Paul</div><svg class="i"><use href="#i-more"/></svg></div>
+        <div class="abs" style="left:12px;right:12px;top:120px">
+          <div class="bub out">Tu me redonnes le lieu de demain&nbsp;?</div><div class="when" style="text-align:right">21:12</div>
+          <div class="bub in" style="margin-top:12px;max-width:270px">Rdv au parking 45.0921, 6.0703 à 8h</div><div class="when">21:14</div>
         </div>
-        <div class="scrim" style="background:rgba(0,0,0,.28)"></div>
-        <div class="syscard" style="height:452px">
-          <div style="width:32px;height:4px;border-radius:2px;background:#C4C7C5;margin:12px auto 14px"></div>
-          <div style="margin:0 16px;padding:12px 14px;border-radius:16px;background:#EEF1F4;display:flex;gap:12px;align-items:center">
-            <div style="flex:1;font-size:14px;line-height:20px;color:#1B1C1E">Rdv au parking 45.0921, 6.0703 à 8h<div style="font-size:12px;color:#5E6368">Texte</div></div>
-            <div style="height:32px;padding:0 12px;border-radius:16px;border:1px solid #74777F;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:#1B1C1E"><svg class="i xs"><use href="#i-copy"/></svg>Copier</div>
+        <div class="abs" style="inset:0;background:rgba(0,0,0,.32);z-index:7"></div>
+        <div class="syscard" style="height:520px">
+          <div style="width:32px;height:4px;border-radius:2px;background:#79747E;margin:14px auto 18px"></div>
+          <div class="row" style="margin:0 16px;padding:14px 12px 14px 16px;border-radius:20px;background:#fff;gap:12px">
+            <div class="f1" style="font-size:15px;line-height:21px;color:#1B1C1E">Rdv au parking 45.0921, 6.0703 à 8h</div>
+            <div class="row" style="width:40px;height:40px;border-radius:20px;justify-content:center;color:#1B1C1E;background:#E7E8EE"><svg class="i m"><use href="#i-copy"/></svg></div>
           </div>
-          <div style="font-size:14px;font-weight:500;color:#1B1C1E;margin:22px 20px 12px">Partager avec une application</div>
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);row-gap:18px;padding:0 8px">
-            <div><div class="appic" style="background:#1A73E8">M</div><div class="applbl">Messages</div></div>
-            <div><div class="appic" style="background:#D93025">E</div><div class="applbl">E-mail</div></div>
-            <div style="position:relative"><div style="position:absolute;inset:-6px 2px -6px 2px;border-radius:16px;background:#D3EEEC"></div><div style="position:relative"><svg class="appic" viewBox="0 0 108 108" style="padding:0;overflow:hidden;border-radius:26px;width:52px;height:52px;display:block;margin:0 auto 6px"><use href="#logo"/></svg><div class="applbl" style="font-weight:500">ToolMap<br>Voir la position</div></div></div>
-            <div><div class="appic" style="background:#F9AB00">N</div><div class="applbl">Notes</div></div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);row-gap:22px;padding:26px 10px 0">
+            <div><div class="appic" style="background:#1976D2">P</div><div class="applbl">Paul</div></div>
+            <div><div class="appic" style="background:#388E3C">L</div><div class="applbl">Léa</div></div>
+            <div><div class="appic" style="background:#7B1FA2">G</div><div class="applbl">Groupe rando</div></div>
+            <div><div class="appic" style="background:#F57C00">C</div><div class="applbl">Camille</div></div>
+          </div>
+          <div style="height:1px;background:#D7DAE0;margin:22px 20px 0"></div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);row-gap:20px;padding:22px 10px 0">
+            <div style="position:relative"><div class="abs" style="inset:-8px 4px -6px 4px;border-radius:16px;background:#D3EEEC"></div><div style="position:relative"><svg viewBox="0 0 108 108" style="width:52px;height:52px;border-radius:26px;display:block;margin:0 auto 6px"><use href="#logo"/></svg><div class="applbl" style="font-weight:500">Voir la position</div></div></div>
+            <div><div class="appic" style="background:#0B57D0">M</div><div class="applbl">Messages</div></div>
+            <div><div class="appic" style="background:#D93025">G</div><div class="applbl">Gmail</div></div>
             <div><div class="appic" style="background:#188038">D</div><div class="applbl">Drive</div></div>
             <div><div class="appic" style="background:#5F6368"><svg class="i"><use href="#i-bt"/></svg></div><div class="applbl">Bluetooth</div></div>
+            <div><div class="appic" style="background:#F9AB00">K</div><div class="applbl">Keep</div></div>
             <div><div class="appic" style="background:#9334E6">T</div><div class="applbl">Traduction</div></div>
-            <div><div class="appic" style="background:#E8EAED;color:#3C4043"><svg class="i"><use href="#i-more"/></svg></div><div class="applbl">Plus</div></div>
+            <div><div class="appic" style="background:#E3E3E8;color:#3C4043"><svg class="i"><use href="#i-more"/></svg></div><div class="applbl">Plus</div></div>
           </div>
         </div>
+        <div class="schema">Schéma&nbsp;: l'aspect dépend du téléphone et de la version d'Android</div>
+        <div class="gbar"></div>
       </div></div>
-      <figcaption><b>Partager</b>&nbsp;: appui long sur le message ▸ Partager. ToolMap est proposé sous le nom «&nbsp;Voir la position&nbsp;» et s'ouvre sur le point (écran 3).</figcaption>
-      <span class="kind">Proposé · feuille de partage d'Android redessinée, simplifiée</span><span class="fname">img/a4-2a.png</span></figure>
-
+      <figcaption><b>Partager</b>&nbsp;: appui long sur le message ▸ Partager. La feuille de partage d'Android&nbsp;16 montre le texte (avec un bouton pour le copier), des contacts, puis les applications&nbsp;; ToolMap y apparaît avec son icône et le libellé «&nbsp;Voir la position&nbsp;» (Android affiche le libellé de l'écran qui reçoit), puis s'ouvre sur le point (écran 3).</figcaption>
+      <span class="kind">Schéma de la feuille de partage d'Android&nbsp;16 et d'une application de messages</span><span class="fname">img/a4-2a.png</span></figure>
     <figure class="phc"><span class="tag new">Proposé</span>
-      <div class="frame"><div class="ph sys" id="a4-2b">
-        <div class="msgbar"><svg class="i"><use href="#i-back"/></svg><div class="av" style="background:#E8710A;color:#fff;font-weight:500">A</div><div style="flex:1;font-size:18px">Agenda · sortie du 14</div><svg class="i"><use href="#i-more"/></svg></div>
-        <div style="position:absolute;left:16px;right:16px;top:84px;font-size:15px;line-height:22px;color:#1B1C1E">
-          <div style="font-size:13px;color:#5E6368">Lieu</div>
-          <div><span class="lnk">geo:45.0921,6.0703?q=45.0921,6.0703(Parking)</span></div>
+      <div class="frame"><div class="ph sys" id="a4-2b" style="background:#fff">
+        <div class="sbar dk" style="background:#fff">21:20<span class="ic"><svg class="i xs"><use href="#i-wifi"/></svg><svg class="i xs"><use href="#i-cell"/></svg><svg class="i xs" style="transform:rotate(90deg)"><use href="#i-battery"/></svg></span></div>
+        <div class="abs row" style="left:0;right:0;top:24px;height:64px;padding:0 12px;gap:10px;background:#fff">
+          <div class="row f1" style="height:44px;border-radius:22px;background:#EEF1F5;padding:0 14px;gap:10px;color:#444"><svg class="i xs"><use href="#i-lock"/></svg><span style="font-size:15px;color:#1B1C1E">club-alpin-exemple.fr/sorties</span></div><svg class="i" style="color:#444"><use href="#i-more"/></svg></div>
+        <div class="abs" style="left:20px;right:20px;top:110px;color:#1B1C1E">
+          <div style="font-size:24px;line-height:32px;font-weight:500">Sortie du dimanche 14</div>
+          <div style="font-size:16px;line-height:25px;margin-top:12px">Raquettes au-dessus de L'Alpe d'Huez, 6 h de marche.</div>
+          <div style="font-size:16px;line-height:25px;margin-top:10px">Rendez-vous à 8h au parking&nbsp;: <span class="lnk">voir sur une carte</span></div>
+          <div style="font-size:13px;line-height:19px;margin-top:6px;color:#5E6368">(lien <code style="background:#EEF1F5">geo:45.0921,6.0703?q=45.0921,6.0703(Parking)</code>)</div>
         </div>
-        <div class="scrim" style="background:rgba(0,0,0,.28)"></div>
-        <div class="syscard" style="height:330px;padding:0 0 16px">
-          <div style="width:32px;height:4px;border-radius:2px;background:#C4C7C5;margin:12px auto 16px"></div>
-          <div style="font-size:20px;line-height:28px;color:#1B1C1E;margin:0 24px 14px">Ouvrir avec</div>
-          <div style="display:flex;align-items:center;gap:16px;padding:10px 24px;background:#D3EEEC"><svg viewBox="0 0 108 108" style="width:40px;height:40px;border-radius:20px;flex:none"><use href="#logo"/></svg><div style="font-size:16px;color:#1B1C1E;font-weight:500">ToolMap</div></div>
-          <div style="display:flex;align-items:center;gap:16px;padding:10px 24px"><div class="appic" style="width:40px;height:40px;margin:0;font-size:16px;background:#1A73E8">C</div><div style="font-size:16px;color:#1B1C1E">Cartes</div></div>
-          <div style="display:flex;align-items:center;gap:16px;padding:10px 24px"><div class="appic" style="width:40px;height:40px;margin:0;font-size:16px;background:#33A852">N</div><div style="font-size:16px;color:#1B1C1E">Navigation</div></div>
-          <div style="display:flex;justify-content:flex-end;gap:8px;margin:14px 20px 0"><div style="height:40px;padding:0 16px;display:flex;align-items:center;color:#0B57D0;font-weight:500;font-size:14px">Toujours</div><div style="height:40px;padding:0 16px;display:flex;align-items:center;color:#0B57D0;font-weight:500;font-size:14px">Une seule fois</div></div>
+        <div class="abs" style="inset:0;background:rgba(0,0,0,.32);z-index:7"></div>
+        <div class="syscard" style="height:356px">
+          <div style="width:32px;height:4px;border-radius:2px;background:#79747E;margin:14px auto 18px"></div>
+          <div style="font-size:22px;line-height:28px;color:#1B1C1E;margin:0 24px 14px">Ouvrir avec</div>
+          <div class="row" style="gap:16px;padding:12px 24px;background:#D3EEEC"><svg viewBox="0 0 108 108" style="width:40px;height:40px;border-radius:20px;flex:none"><use href="#logo"/></svg><div style="font-size:16px;color:#1B1C1E;font-weight:500">ToolMap</div></div>
+          <div class="row" style="gap:16px;padding:12px 24px"><div class="appic" style="width:40px;height:40px;margin:0;font-size:16px;background:#1A73E8">M</div><div style="font-size:16px;color:#1B1C1E">Maps</div></div>
+          <div class="row" style="justify-content:flex-end;gap:8px;margin:18px 20px 0"><div class="row" style="height:40px;padding:0 16px;color:#0B57D0;font-weight:500;font-size:14px">Toujours</div><div class="row" style="height:40px;padding:0 20px;border-radius:20px;background:#0B57D0;color:#fff;font-weight:500;font-size:14px">Une seule fois</div></div>
         </div>
+        <div class="schema">Schéma&nbsp;: l'aspect dépend du téléphone et de la version d'Android</div>
+        <div class="gbar"></div>
       </div></div>
-      <figcaption><b>Ouvrir avec</b>&nbsp;: un lien <code>geo:</code> (agenda, site, autre application de cartes, page ToolMap de l'écran 7) propose ToolMap. Les applications de messages ne rendent pas ces liens cliquables&nbsp;: d'où les deux autres portes.</figcaption>
-      <span class="kind">Proposé · choix d'application d'Android redessiné</span><span class="fname">img/a4-2b.png</span></figure>
+      <figcaption><b>Ouvrir avec</b>&nbsp;: un lien <code>geo:</code> d'une page, d'un agenda ou d'une autre application de cartes. <b>Aujourd'hui</b>, Android l'ouvre tout de suite dans Maps (ou l'application de cartes par défaut)&nbsp;: rien à choisir. Une fois que ToolMap déclare les liens <code>geo:</code>, ce choix apparaît s'il y a au moins deux applications pour eux et qu'aucune n'a été mise «&nbsp;Toujours&nbsp;». Les applications de messages ne rendent pas ces liens cliquables&nbsp;: d'où les autres portes.</figcaption>
+      <span class="kind">Schéma du choix d'application d'Android et d'une page web</span><span class="fname">img/a4-2b.png</span></figure>
   </div>
   <div class="duo">
     <figure class="phc"><span class="tag new">Proposé</span>
-      <div class="frame"><div class="ph sys" id="a4-2c">
-        <div class="msgbar"><svg class="i"><use href="#i-back"/></svg><div class="av" style="background:#7A5AF5;color:#fff;font-weight:500">G</div><div style="flex:1;font-size:18px">Groupe rando</div><svg class="i"><use href="#i-more"/></svg></div>
-        <div style="position:absolute;left:12px;right:12px;top:84px">
-          <div class="bub out">On part à quelle heure&nbsp;?</div><div class="when" style="text-align:right">Hier 21:02</div>
-          <div class="bub in" style="margin-top:12px">8h, je t'envoie le point</div><div class="when">Hier 21:10</div>
-          <div class="bub in" style="margin-top:250px">Rdv au parking <span class="sel">45.0921, 6.0703</span> à 8h</div><div class="when">Hier 21:14</div>
+      <div class="frame"><div class="ph sys" id="a4-2c" style="background:#fff">
+        <div class="sbar dk" style="background:#fff">21:20<span class="ic"><svg class="i xs"><use href="#i-wifi"/></svg><svg class="i xs"><use href="#i-cell"/></svg><svg class="i xs" style="transform:rotate(90deg)"><use href="#i-battery"/></svg></span></div>
+        <div class="abs row" style="left:0;right:0;top:24px;height:64px;padding:0 12px;gap:18px;color:#444"><svg class="i"><use href="#i-back"/></svg><div class="f1"></div><svg class="i"><use href="#i-more"/></svg></div>
+        <div class="abs" style="left:20px;right:20px;top:96px;color:#1B1C1E">
+          <div style="font-size:22px;line-height:30px">Sortie de dimanche</div>
+          <div class="row" style="gap:12px;margin-top:18px"><div class="badge40" style="background:#1976D2;color:#fff;font-weight:500">P</div><div><div style="font-size:15px;font-weight:500">Paul</div><div style="font-size:13px;color:#5E6368">à moi · 21:05</div></div></div>
+          <div style="font-size:16px;line-height:26px;margin-top:22px">Bonjour à tous,</div>
+          <div style="font-size:16px;line-height:26px;margin-top:10px">rendez-vous dimanche à 8h au parking <span class="sel">45.0921, 6.0703</span>, puis montée en raquettes vers le lac.</div>
+          <div style="font-size:16px;line-height:26px;margin-top:10px">Paul</div>
         </div>
-        <div style="position:absolute;left:40px;top:230px;width:268px;background:#fff;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.24);padding:6px 0;z-index:4">
-          <div style="display:flex;gap:0;border-bottom:1px solid #E3E6E8;padding:0 4px 6px;white-space:nowrap">
-            <div style="padding:8px 10px;font-size:14px;color:#1B1C1E">Copier</div><div style="padding:8px 10px;font-size:14px;color:#1B1C1E">Partager</div><div style="padding:8px 10px;font-size:14px;color:#1B1C1E;flex:1">Tout sélect.</div>
+        <div class="abs" style="left:52px;top:226px;width:300px;background:#fff;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.24);padding:6px 0;z-index:4">
+          <div class="row" style="border-bottom:1px solid #E3E6E8;padding:0 6px 6px;white-space:nowrap;font-size:14px;color:#1B1C1E">
+            <div style="padding:8px 10px">Copier</div><div style="padding:8px 10px">Partager</div><div class="f1" style="padding:8px 10px">Tout sélect.</div><svg class="i m" style="margin-right:6px"><use href="#i-more"/></svg>
           </div>
-          <div style="padding:10px 16px;font-size:14px;color:#1B1C1E">Traduire</div>
-          <div style="padding:10px 16px;font-size:14px;color:#0B5B57;font-weight:500;background:#D3EEEC">Voir dans ToolMap</div>
-          <div style="padding:10px 16px;font-size:14px;color:#1B1C1E">Rechercher sur le Web</div>
+          <div style="padding:11px 16px;font-size:14px;color:#1B1C1E">Traduire</div>
+          <div class="row" style="padding:11px 16px;gap:12px;font-size:14px;color:#0B5B57;font-weight:500;background:#D3EEEC"><svg viewBox="0 0 108 108" style="width:20px;height:20px;border-radius:5px;flex:none"><use href="#logo"/></svg>Voir dans ToolMap</div>
+          <div style="padding:11px 16px;font-size:14px;color:#1B1C1E">Rechercher sur le Web</div>
         </div>
+        <div class="schema">Schéma&nbsp;: l'aspect dépend du téléphone et de la version d'Android</div>
+        <div class="gbar"></div>
       </div></div>
-      <figcaption><b>Texte sélectionné</b>&nbsp;: «&nbsp;Voir dans ToolMap&nbsp;» dans le menu de la sélection (Android&nbsp;6 et plus). Toutes les applications de messages ne laissent pas sélectionner un morceau de bulle&nbsp;: «&nbsp;Partager&nbsp;» reste la porte la plus sûre.</figcaption>
-      <span class="kind">Proposé · menu de sélection d'Android redessiné</span><span class="fname">img/a4-2c.png</span></figure>
-
+      <figcaption><b>Texte sélectionné</b>&nbsp;: «&nbsp;Voir dans ToolMap&nbsp;» dans le menu de la sélection (Android&nbsp;6 et plus), ici dans un e-mail. Google Messages sélectionne le message entier sans ce menu&nbsp;: dans une application de messages, «&nbsp;Partager&nbsp;» reste la porte la plus sûre.</figcaption>
+      <span class="kind">Schéma du menu de sélection d'Android et d'une application d'e-mail</span><span class="fname">img/a4-2c.png</span></figure>
     <figure class="phc"><span class="tag new">Proposé</span>
-      <div class="frame"><div class="ph" id="a4-2d">
-        <div class="tb"><svg class="i"><use href="#i-back"/></svg><div class="tt">Recherche</div></div>
-        <div class="body" style="gap:10px">
-          <div style="position:relative;height:56px;border:2px solid #163A4A;border-radius:12px;display:flex;align-items:center;gap:14px;padding:0 12px;flex:none">
-            <div style="position:absolute;left:10px;top:-9px;background:#F2F5F6;padding:0 4px;font-size:12px;line-height:16px;color:#163A4A">Lieu, coordonnées ou élément</div>
-            <svg class="i" style="color:#163A4A"><use href="#i-search"/></svg><div style="flex:1;font-size:16px;white-space:nowrap;overflow:hidden">parking 45.0921, 6.0703 à 8h</div><svg class="i" style="color:#506169"><use href="#i-close"/></svg>
-          </div>
-          <div style="background:#E2ECEF;border-radius:14px;padding:12px 16px;font-size:14px;line-height:20px;color:#163A4A;flex:none">Validez au clavier pour chercher en ligne (IGN pour la France, OpenStreetMap pour le monde).</div>
-          <div class="cap" style="margin-top:4px">Sur mon téléphone</div>
-          <div class="gb"><div class="gr" style="gap:16px;padding-right:4px">
-            <div class="av" style="background:#D3EEEC;color:#0B5B57"><svg class="i"><use href="#i-gps"/></svg></div>
-            <div class="tx"><div class="t">45.09210, 6.07030</div><div class="s" style="font-size:13px">Trouvée dans le texte · à 41,0 km</div></div>
-            <div class="ib" style="width:40px;height:48px;display:flex;align-items:center;justify-content:center"><svg class="i"><use href="#i-more"/></svg></div>
-          </div></div>
+      <div class="frame"><div class="ph" id="a4-2d"><div class="bg k-recherche"></div>
+        <div class="pt" style="--x:60;--y:116;--w:300;--h:32;background:#fff"></div>
+        <div class="abs row" style="left:70px;width:282px;top:119px;height:24px;overflow:hidden;justify-content:flex-end"><span class="bl nw" style="color:#122027">Rdv au parking 45.0921, 6.0703 à 8h</span><span style="width:2px;height:22px;background:#163A4A;margin-left:1px;flex:none"></span></div>
+        <div class="pt" style="--x:86;--y:311;--w:250;--h:20;background:#fff"></div>
+        <div class="abs bs v nw" style="left:88px;top:313px">Dans le texte&nbsp;: parking · à 112,0 km</div>
+        <div class="abs" style="left:122px;top:333px;width:273px;background:#fff;border-radius:12px;box-shadow:0 3px 12px rgba(0,0,0,.22),0 1px 3px rgba(0,0,0,.16);padding:8px 0;z-index:5">
+          <div class="row ll" style="height:48px;padding:0 12px;gap:12px;color:#122027"><svg class="i" style="color:#506169"><use href="#i-map"/></svg>Voir sur la carte</div>
+          <div class="row ll" style="height:48px;padding:0 12px;gap:12px;color:#122027"><svg class="i" style="color:#506169"><use href="#i-nearme"/></svg>Aller vers</div>
+          <div class="row ll" style="height:48px;padding:0 12px;gap:12px;color:#122027;background:#EEF3F5"><svg class="i" style="color:#506169"><use href="#i-addloc"/></svg>Enregistrer comme waypoint…</div>
         </div>
       </div></div>
-      <figcaption><b>Recherche</b>&nbsp;: le même message collé donne la position, avec «&nbsp;Trouvée dans le texte&nbsp;». Le ⋮ garde ses actions d'aujourd'hui (Voir sur la carte, Aller vers, Enregistrer comme waypoint).</figcaption>
-      <span class="kind">Proposé · reconstitution de l'écran actuel (rendu de l'écran 1), une ligne changée</span><span class="fname">img/a4-2d.png</span></figure>
+      <figcaption><b>Recherche</b>&nbsp;: le même message collé donne la position, «&nbsp;Dans le texte&nbsp;: parking&nbsp;», distance depuis votre position. Le ⋮ garde ses trois actions&nbsp;; «&nbsp;Enregistrer comme waypoint…&nbsp;» ouvre désormais «&nbsp;Nouveau waypoint&nbsp;» rempli (nom «&nbsp;parking&nbsp;», altitude du relief, le texte en description), comme la fiche du point reçu (écran 3, image C) au lieu d'enregistrer tout de suite un «&nbsp;Sans nom&nbsp;» sans altitude (question&nbsp;16).</figcaption>
+      <span class="kind">Capture retouchée&nbsp;: la phrase tapée, le sous-titre du résultat, le menu ⋮ ouvert (ses trois lignes et leurs icônes sont celles du code)</span><span class="fname">img/a4-2d.png</span></figure>
   </div>
 </section>
 
 <section class="shot" id="s3">
   <header><div class="num">3</div><div><h2>A4 · Le point reçu&nbsp;: trois façons de l'afficher</h2>
-  <p>Quelle que soit la porte, ToolMap s'ouvre sur la carte centrée sur le point, marqué d'un repère provisoire&nbsp;: rien n'est enregistré tant que vous ne le demandez pas. L'altitude vient du relief hors ligne quand le texte n'en donne pas.</p></div></header>
+  <p>Quelle que soit la porte, ToolMap s'ouvre sur la carte centrée sur le point, marqué d'un <b>repère provisoire</b> (disque sarcelle cerclé de blanc, halo clair&nbsp;: ce n'est pas encore un waypoint)&nbsp;: rien n'est enregistré tant que vous ne le demandez pas. L'altitude vient du relief hors ligne quand le texte n'en donne pas, écrite «&nbsp;1844 m · relief&nbsp;» comme dans «&nbsp;Nouveau waypoint&nbsp;». Distance, cap et unités suivent Réglages ▸ Unités, comme la fiche d'un waypoint (question&nbsp;1).</p></div></header>
   <div class="duo">
-    <figure class="phc"><span class="tag cur">Actuel · modèle</span>
-      <div class="frame"><img src="img/actuel-fiche-waypoint.png" alt="Fiche d'un waypoint"></div>
-      <figcaption>La fiche d'un waypoint, dont la variante A reprend la forme.</figcaption>
-      <span class="kind">Rendu du code actuel (test de rendu des traces et waypoints)</span><span class="fname">img/actuel-fiche-waypoint.png</span></figure>
+    <figure class="phc"><span class="tag cur">Actuel · modèle de A</span>
+      <div class="frame"><div class="ph" id="actuel-fiche-waypoint"><div class="bg k-fiche"></div></div></div>
+      <figcaption>La fiche d'un waypoint, dont la variante A reprend la forme (carte voilée, «&nbsp;112,0 km&nbsp;», «&nbsp;cap 211° SW&nbsp;», «&nbsp;Aller vers ce point&nbsp;»).</figcaption>
+      <span class="kind">Capture de l'application (émulateur)</span><span class="fname">img/actuel-fiche-waypoint.png · p41-captures/fiche-waypoint.jpg</span></figure>
     <figure class="phc"><span class="tag reco">A · recommandé</span>
-      <div class="frame"><div class="ph" id="a4-3a">
-        <div class="map"></div>
-        <div style="position:absolute;left:52px;top:268px;width:22px;height:22px;border-radius:11px;background:rgba(20,145,140,.22)"></div>
-        <div style="position:absolute;left:57px;top:273px;width:12px;height:12px;border-radius:6px;background:#14918C;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)"></div>
-        <div style="position:absolute;left:176px;top:126px;width:48px;height:48px;border-radius:24px;border:2px dashed #163A4A;background:rgba(255,255,255,.35)"></div>
-        <svg class="i" style="position:absolute;left:184px;top:112px;width:32px;height:44px;color:#163A4A;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))" viewBox="0 0 24 24"><use href="#i-pin"/></svg>
-        <div class="sheet" style="height:386px">
+      <div class="frame"><div class="ph" id="a4-3a"><div class="bg k-fiche"></div>
+        <svg class="abs" style="left:181px;top:433px;width:48px;height:48px"><use href="#m-recv"/></svg>
+        <div class="abs" style="left:0;right:0;top:506px;height:154px;background:#F7F8FA;border-radius:18px 18px 0 0">
           <div class="handle"></div>
-          <div style="display:flex;align-items:center;gap:12px;padding:0 4px">
-            <div class="av" style="background:#163A4A;color:#fff"><svg class="i m"><use href="#i-pin"/></svg></div>
-            <div class="tx"><div style="font-size:22px;line-height:28px">Position reçue</div><div class="s2">1 432 m · 45.09210, 6.07030</div></div>
-            <svg class="i"><use href="#i-more"/></svg>
+          <div class="row" style="margin-top:16px;height:56px;padding:0 4px 0 16px">
+            <div class="badge40" style="background:#14918C;color:#fff"><svg class="i" style="width:22px;height:22px"><use href="#i-pin"/></svg></div>
+            <div class="f1" style="margin-left:12px"><div class="tl">Position reçue</div><div class="bm v">45.09210, 6.07030 · 1844 m · relief</div></div>
+            <div class="row" style="width:48px;height:48px;justify-content:center;color:#122027"><svg class="i"><use href="#i-more"/></svg></div>
           </div>
-          <div style="display:flex;gap:8px;align-items:flex-start;margin:10px 4px 0;padding:8px 10px;border-radius:12px;background:#E2ECEF;color:#506169;font-size:13px;line-height:18px"><svg class="i xs" style="margin-top:1px"><use href="#i-quote"/></svg><span>«&nbsp;Rdv au parking 45.0921, 6.0703 à 8h&nbsp;»</span></div>
-          <div style="display:flex;align-items:center;gap:10px;margin:14px 6px 0"><div style="font-size:30px;line-height:36px">2,41 km</div><svg class="i" style="transform:rotate(58deg);color:#163A4A"><use href="#i-nav"/></svg><div style="font-size:18px">cap 58° NE</div></div>
-          <div class="s" style="margin:0 6px;font-size:13px">depuis votre position</div>
-          <div class="btn f big" style="margin-top:14px"><svg class="i m"><use href="#i-nav"/></svg>Aller vers ce point</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-            <div class="tile" style="height:70px"><svg class="i"><use href="#i-addpin"/></svg>Enregistrer comme waypoint</div>
-            <div class="tile" style="height:70px"><svg class="i"><use href="#i-copy"/></svg>Copier les coordonnées</div>
-          </div>
+          <div class="row" style="gap:10px;margin:8px 16px 0;height:40px;padding:0 12px;border-radius:12px;background:#E2ECEF;color:#506169"><svg class="i xs"><use href="#i-quote"/></svg><span class="bm nw" style="color:#3A4A51">Rdv au parking 45.0921, 6.0703 à 8h</span></div>
         </div>
+        <div class="pt" style="--x:20;--y:812;--w:173;--h:56;background:#E2ECEF"></div>
+        <div class="pt" style="--x:217;--y:812;--w:174;--h:56;background:#E2ECEF"></div>
+        <div class="abs col tile" style="left:12px;top:804px;width:189px;height:70px;background:transparent"><svg class="i"><use href="#i-addloc"/></svg>Enregistrer comme waypoint</div>
+        <div class="abs col tile" style="left:209px;top:804px;width:190px;height:70px;background:transparent"><svg class="i"><use href="#i-copy"/></svg>Copier les coordonnées</div>
       </div></div>
-      <figcaption><b>A. Une fiche en bas de la carte</b>, comme celle d'un waypoint&nbsp;: extrait du texte reçu, distance et cap, «&nbsp;Aller vers ce point&nbsp;», «&nbsp;Enregistrer comme waypoint&nbsp;», «&nbsp;Copier les coordonnées&nbsp;». ⋮&nbsp;: Partager, Ouvrir avec une autre application. Glisser vers le bas ferme la fiche et retire le repère.</figcaption>
-      <span class="kind">Proposé · dessin d'après la fiche d'un waypoint</span><span class="fname">img/a4-3a.png</span></figure>
+      <figcaption><b>A. Une fiche en bas de la carte</b>, comme celle d'un waypoint&nbsp;: «&nbsp;Position reçue&nbsp;», coordonnées et altitude, extrait du texte, distance et cap, «&nbsp;Aller vers ce point&nbsp;», «&nbsp;Enregistrer comme waypoint&nbsp;» (ouvre «&nbsp;Nouveau waypoint&nbsp;» rempli, image C) et «&nbsp;Copier les coordonnées&nbsp;» à la place d'«&nbsp;Alerte de proximité&nbsp;» et «&nbsp;Modifier&nbsp;». ⋮&nbsp;: Partager, Ouvrir avec. Glisser vers le bas ferme la fiche et retire le repère.</figcaption>
+      <span class="kind">Capture retouchée&nbsp;: le haut de la fiche, les deux tuiles et le repère provisoire&nbsp;; distance, cap et bouton sont ceux de la capture</span><span class="fname">img/a4-3a.png</span></figure>
   </div>
   <div class="duo">
     <figure class="phc"><span class="tag var">B</span>
-      <div class="frame"><div class="ph" id="a4-3b">
-        <div class="map"></div>
-        <svg class="i" style="position:absolute;left:164px;top:160px;width:32px;height:44px;color:#163A4A" viewBox="0 0 24 24"><use href="#i-pin"/></svg>
-        <div class="nav"><div class="ni"><div class="pill"><svg class="i"><use href="#i-terrain"/></svg></div>Menu</div><div class="ni"><div class="pill"><svg class="i"><use href="#i-map"/></svg></div>Cartes</div><div class="ni"><div class="pill"><svg class="i"><use href="#i-flag"/></svg></div>Traces</div><div class="ni"><div class="pill"><svg class="i"><use href="#i-gps"/></svg></div>Position</div></div>
+      <div class="frame"><div class="ph" id="a4-3b"><div class="bg k-alpe"></div>
+        <div class="pt" style="--x:42;--y:18;--w:122;--h:21;background:#fff"></div>
+        <div class="abs ll nw" style="left:44px;top:18px;color:#122027">45.09210, 6.07030</div>
         <div class="scrim"></div>
-        <div class="dlg" style="top:212px">
+        <div class="dlg" style="top:262px">
           <h3>Position reçue</h3>
-          <div style="display:flex;gap:12px;align-items:center;background:#E2ECEF;border-radius:12px;padding:12px 14px;font-size:16px"><svg class="i" style="color:#163A4A"><use href="#i-pin"/></svg>45.09210, 6.07030</div>
-          <div class="s2" style="margin:12px 2px 0">1 432 m (relief) · à 2,41 km, cap 58° NE</div>
-          <div class="s2" style="margin:8px 2px 0;font-size:13px;line-height:18px">«&nbsp;Rdv au parking 45.0921, 6.0703 à 8h&nbsp;»</div>
-          <div class="acts"><div class="btn tx">Fermer</div><div class="btn tn">Enregistrer</div><div class="btn f">Aller vers</div></div>
+          <div style="background:#E2ECEF;border-radius:14px;padding:0 14px">
+            <div class="row" style="height:52px;gap:12px"><svg class="i sm" style="color:#163A4A"><use href="#i-pin"/></svg><span class="bm f1" style="color:#122027">45.09210, 6.07030</span><span class="ll row" style="color:#163A4A">DD<svg class="i sm"><use href="#i-drop"/></svg></span></div>
+            <div class="row" style="height:52px;gap:12px"><svg class="i sm" style="color:#506169"><use href="#i-terrain"/></svg><span class="bm v">1844 m · relief</span></div>
+          </div>
+          <div class="row" style="gap:10px;margin-top:14px"><span style="font-size:22px;line-height:28px">112,0 km</span><svg class="i" style="transform:rotate(211deg);color:#163A4A"><use href="#i-nav"/></svg><span class="bl">cap 211° SW</span></div>
+          <div class="bs v">depuis votre position</div>
+          <div class="row" style="gap:10px;margin-top:12px;color:#506169"><svg class="i xs"><use href="#i-quote"/></svg><span class="bm">Rdv au parking 45.0921, 6.0703 à 8h</span></div>
+          <div class="acts"><span class="btn t">Fermer</span><span class="btn tn" style="padding:0 14px">Enregistrer…</span><span class="btn f" style="padding:0 16px">Y aller</span></div>
         </div>
       </div></div>
-      <figcaption><b>B. Une fenêtre</b> au-dessus de la carte&nbsp;: plus court à coder, mais elle cache la carte et se ferme dès qu'on veut regarder autour.</figcaption>
-      <span class="kind">Proposé · dessin</span><span class="fname">img/a4-3b.png</span></figure>
+      <figcaption><b>B. Une fenêtre au milieu de la carte</b>&nbsp;: les mêmes informations, «&nbsp;Fermer&nbsp;», «&nbsp;Enregistrer…&nbsp;», «&nbsp;Y aller&nbsp;». La carte, sa barre du bas et la boîte des coordonnées sont voilées&nbsp;; la fenêtre cache le point, au centre de la carte.</figcaption>
+      <span class="kind">Capture retouchée&nbsp;: carte de L'Alpe d'Huez (sans la pastille du partage, <code>fonds/carte-alpe.jpg</code>), coordonnées du centre, voile de 60&nbsp;% mesuré sur la capture de «&nbsp;Nouveau waypoint&nbsp;», fenêtre de 320&nbsp;dp</span><span class="fname">img/a4-3b.png</span></figure>
     <figure class="phc"><span class="tag var">C</span>
-      <div class="frame"><div class="ph" id="a4-3c">
-        <div class="map"></div>
-        <div class="nav"><div class="ni"><div class="pill"><svg class="i"><use href="#i-terrain"/></svg></div>Menu</div><div class="ni"><div class="pill"><svg class="i"><use href="#i-map"/></svg></div>Cartes</div><div class="ni"><div class="pill"><svg class="i"><use href="#i-flag"/></svg></div>Traces</div><div class="ni"><div class="pill"><svg class="i"><use href="#i-gps"/></svg></div>Position</div></div>
-        <div class="scrim"></div>
-        <div class="dlg" style="top:0;left:0;right:0;border-radius:0 0 18px 18px;padding:24px 22px 18px">
-          <div style="font-size:26px;line-height:34px;margin-bottom:16px">Nouveau waypoint</div>
-          <div style="display:flex;gap:14px;align-items:center">
-            <div style="width:58px;height:58px;border-radius:29px;background:#E53935;display:flex;align-items:center;justify-content:center;color:#fff;flex:none"><svg class="i" style="width:30px;height:30px"><use href="#i-flag"/></svg></div>
-            <div style="position:relative;flex:1;height:58px;border:1px solid #B7C6CC;border-radius:12px;display:flex;align-items:center;padding:0 14px;font-size:16px"><div style="position:absolute;left:10px;top:-9px;background:#fff;padding:0 4px;font-size:12px;color:#506169">Nom</div>Position reçue</div>
-          </div>
-          <div style="margin-top:14px;background:#E2ECEF;border-radius:14px;padding:4px 14px">
-            <div style="display:flex;align-items:center;gap:10px;height:48px;color:#506169"><svg class="i m"><use href="#i-pin"/></svg><div style="flex:1;font-size:15px">45.092100, 6.070300</div><b style="color:#163A4A;font-weight:500">DD ▾</b></div>
-            <div style="display:flex;align-items:center;gap:10px;height:48px;color:#506169"><svg class="i m"><use href="#i-terrain"/></svg><div style="flex:1;font-size:15px">1 432 m · relief</div><svg class="i m"><use href="#i-edit"/></svg></div>
-          </div>
-          <div style="margin-top:12px;border:1px solid #B7C6CC;border-radius:12px;padding:10px 14px;position:relative;font-size:15px;line-height:21px;color:#122027"><div style="position:absolute;left:10px;top:-9px;background:#fff;padding:0 4px;font-size:12px;color:#506169">Description</div>Rdv au parking 45.0921, 6.0703 à 8h</div>
-          <div class="acts" style="margin-top:18px"><div class="btn tx" style="font-size:15px">Annuler</div><div class="btn tn" style="font-size:15px">Y aller</div><div class="btn f" style="font-size:15px">Enregistrer</div></div>
+      <div class="frame"><div class="ph" id="a4-3c"><div class="bg k-nouveau"></div>
+        <div class="pt" style="--x:42;--y:18;--w:122;--h:21;background:#fff"></div>
+        <div class="abs ll nw" style="left:44px;top:18px;color:#122027">45.09210, 6.07030</div>
+        <div class="pt" style="--x:42;--y:18;--w:122;--h:21;background:rgba(0,0,0,.6)"></div>
+        <div class="pt" style="--x:136;--y:172;--w:196;--h:40;background:#fff"></div>
+        <div class="abs row" style="left:146px;top:180px;height:24px"><span class="bl" style="background:#A6B5BC;color:#122027;padding:0 1px">parking</span></div>
+        <div class="pt" style="--x:104;--y:250;--w:150;--h:22;background:#E2ECEF"></div>
+        <div class="abs bm nw" style="left:108px;top:251px;color:#122027">45.092100, 6.070300</div>
+        <div class="pt" style="--x:46;--y:345;--w:320;--h:92;background:#fff"></div>
+        <div class="abs" style="left:70px;top:353px;width:271px;height:76px;border:1px solid #6F8790;border-radius:12px;padding:12px 16px 0">
+          <div class="abs bs" style="left:12px;top:-9px;background:#fff;padding:0 4px;color:#506169">Description</div>
+          <div class="bl" style="color:#122027">Rdv au parking 45.0921, 6.0703 à 8h</div>
         </div>
+        <div class="cut k-nouveau" style="--x:45;--y:437;--w:322;--h:98;--sy:397"></div>
       </div></div>
-      <figcaption><b>C. La fenêtre «&nbsp;Nouveau waypoint&nbsp;» d'aujourd'hui</b>, remplie avec la position et le texte reçu en description. Le moins de code&nbsp;; la carte reste derrière la fenêtre, et l'on raisonne «&nbsp;waypoint&nbsp;» avant d'avoir regardé où est le point.</figcaption>
-      <span class="kind">Proposé · reconstitution de la fenêtre actuelle (rendu ci-dessous), champs remplis</span><span class="fname">img/a4-3c.png</span></figure>
+      <figcaption><b>C. Directement «&nbsp;Nouveau waypoint&nbsp;», rempli</b>&nbsp;: nom «&nbsp;parking&nbsp;» sélectionné (le mot avant la position), coordonnées, altitude du relief, le texte en description. Un toucher de moins pour enregistrer, et «&nbsp;Y aller&nbsp;» y est déjà&nbsp;; mais pas de distance ni de cap, et la carte est cachée. Fenêtre de 320&nbsp;dp centrée, carte et barre du bas voilées, clavier sur «&nbsp;Nom&nbsp;», icône à crayon («&nbsp;Changer le symbole&nbsp;»)&nbsp;: comme aujourd'hui.</figcaption>
+      <span class="kind">Capture retouchée de «&nbsp;Nouveau waypoint&nbsp;» (point central ▸ «&nbsp;Créer un waypoint…&nbsp;»)&nbsp;: nom, coordonnées et description&nbsp;; les boutons sont ceux de la capture, descendus de 40&nbsp;dp</span><span class="fname">img/a4-3c.png</span></figure>
   </div>
   <div class="duo">
-    <figure class="phc" style="width:320px"><span class="tag cur">Actuel · modèle de C</span>
-      <div class="frame r320"><img src="img/actuel-nouveau-waypoint.png" alt="Fenêtre Nouveau waypoint"></div>
-      <figcaption>La fenêtre «&nbsp;Nouveau waypoint&nbsp;» d'aujourd'hui (rendu à 320&nbsp;dp de large).</figcaption>
-      <span class="kind">Rendu du code actuel</span><span class="fname">img/actuel-nouveau-waypoint.png</span></figure>
-    <div class="txt"><p><b>Ce qui est reconnu</b> (spécification, § 2.3)&nbsp;: degrés décimaux, degrés-minutes et degrés-minutes-secondes (N/S/E/O ou W, virgule française), UTM, MGRS, Lambert&nbsp;93, et les liens de cartes qui portent leurs coordonnées&nbsp;: <code>geo:</code>, Google Maps (<code>?q=</code>, <code>@lat,lon</code>), Apple Plans (<code>ll=</code>), OpenStreetMap (<code>mlat</code>, <code>#map=</code>, liens courts <code>osm.org/go/…</code>), OsmAnd, Organic Maps, Waze, et la page ToolMap de l'écran 7.</p>
-    <p><b>Pas de faux positifs</b>&nbsp;: une heure (14.30), une date, un prix ou un numéro de téléphone ne deviennent pas une position&nbsp;; deux nombres décimaux seuls doivent avoir au moins 4 décimales, sinon il faut N/S/E/O, «&nbsp;°&nbsp;» ou «&nbsp;lat&nbsp;/&nbsp;lon&nbsp;».</p></div>
+    <figure class="phc"><span class="tag cur">Actuel · modèle de C</span>
+      <div class="frame"><div class="ph" id="actuel-nouveau-waypoint"><div class="bg k-nouveau"></div></div></div>
+      <figcaption>«&nbsp;Nouveau waypoint&nbsp;» aujourd'hui (point central ▸ «&nbsp;Créer un waypoint…&nbsp;»)&nbsp;: «&nbsp;Waypoint 2&nbsp;» sélectionné, «&nbsp;1844 m · relief&nbsp;».</figcaption>
+      <span class="kind">Capture de l'application (émulateur)</span><span class="fname">img/actuel-nouveau-waypoint.png · p41-captures/nouveau-waypoint-clavier.jpg</span></figure>
+    <div class="txt">
+      <p>Les trois variantes partagent l'essentiel&nbsp;: la carte s'ouvre sur le point, l'altitude du relief, l'extrait du texte reçu. Elles diffèrent par ce qu'on voit de la carte et par le nombre de touchers&nbsp;:</p>
+      <p><b>A</b>&nbsp;: carte et point visibles, distance et cap, un toucher de plus pour enregistrer (la fenêtre C s'ouvre alors).<br><b>B</b>&nbsp;: tout au centre, mais la fenêtre cache le point.<br><b>C</b>&nbsp;: le plus court pour enregistrer, ni distance ni carte.</p>
+      <p>Dans les trois, «&nbsp;Enregistrer&nbsp;» passe par «&nbsp;Nouveau waypoint&nbsp;» rempli, comme la recherche (écran 2, question 16).</p>
+    </div>
   </div>
 </section>
 
 <section class="shot" id="s4">
   <header><div class="num">4</div><div><h2>A4 · Plusieurs positions dans le texte, ou aucune</h2>
-  <p>Un message peut en contenir plusieurs, dans des formats différents&nbsp;; un autre n'en contient aucune, ou seulement un lien raccourci qui demande Internet pour être lu.</p></div></header>
+  <p>Un message peut donner plusieurs points (parking, télésiège, lac), ou n'en donner aucun (un lien raccourci de Google Maps ne porte pas la position) (question&nbsp;3).</p></div></header>
   <div class="duo">
-    <figure class="phc"><span class="tag new">Proposé</span>
-      <div class="frame"><div class="ph" id="a4-4a">
-        <div class="map"></div>
-        <div style="position:absolute;left:92px;top:250px" class="mk"><div style="width:26px;height:26px;border-radius:13px;background:#163A4A;color:#fff;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)">1</div></div>
-        <div style="position:absolute;left:186px;top:178px"><div style="width:26px;height:26px;border-radius:13px;background:#163A4A;color:#fff;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)">2</div></div>
-        <div style="position:absolute;left:268px;top:104px"><div style="width:26px;height:26px;border-radius:13px;background:#163A4A;color:#fff;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)">3</div></div>
-        <div class="sheet" style="height:420px;padding:0 0 12px">
+    <figure class="phc"><span class="tag reco">A · recommandé</span>
+      <div class="frame"><div class="ph" id="a4-4a"><div class="bg k-fiche"></div>
+        <div class="abs row" style="left:190px;top:442px;width:30px;height:30px;border-radius:15px;background:#14918C;border:3px solid #fff;color:#fff;justify-content:center;font-size:14px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.4)">1</div>
+        <div class="abs row" style="left:352px;top:285px;width:30px;height:30px;border-radius:15px;background:#14918C;border:3px solid #fff;color:#fff;justify-content:center;font-size:14px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.4)">2</div>
+        <div class="abs row" style="left:97px;top:173px;width:30px;height:30px;border-radius:15px;background:#14918C;border:3px solid #fff;color:#fff;justify-content:center;font-size:14px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.4)">3</div>
+        <div class="sheet" style="top:556px">
           <div class="handle"></div>
-          <div style="padding:0 16px"><div style="font-size:22px;line-height:28px">3 positions dans ce texte</div>
-          <div class="s" style="font-size:13px;line-height:18px;margin-top:4px">«&nbsp;Parking 45.0921, 6.0703, refuge N 45°06'04" E 6°05'08", sommet https://maps.google.com/?q=45.1105,6.1021&nbsp;»</div></div>
-          <div style="margin:12px 12px 0" class="gb">
-            <div class="gr" style="padding-right:8px"><div class="av" style="width:32px;height:32px;background:#163A4A;color:#fff;font-size:14px;font-weight:500">1</div><div class="tx"><div class="t">45.09210, 6.07030</div><div class="s">«&nbsp;Parking&nbsp;» · degrés décimaux · 2,41 km</div></div><svg class="i" style="color:#506169"><use href="#i-chev"/></svg></div>
-            <div class="gr" style="padding-right:8px"><div class="av" style="width:32px;height:32px;background:#163A4A;color:#fff;font-size:14px;font-weight:500">2</div><div class="tx"><div class="t">45.10111, 6.08556</div><div class="s">«&nbsp;refuge&nbsp;» · degrés, min., s · 3,62 km</div></div><svg class="i" style="color:#506169"><use href="#i-chev"/></svg></div>
-            <div class="gr" style="padding-right:8px"><div class="av" style="width:32px;height:32px;background:#163A4A;color:#fff;font-size:14px;font-weight:500">3</div><div class="tx"><div class="t">45.11050, 6.10210</div><div class="s">«&nbsp;sommet&nbsp;» · lien Google Maps · 5,48 km</div></div><svg class="i" style="color:#506169"><use href="#i-chev"/></svg></div>
-          </div>
-          <div style="display:flex;gap:8px;margin:12px 12px 0"><div class="btn o" style="flex:1">Tout enregistrer</div><div class="btn f" style="flex:1">Voir les 3</div></div>
+          <div class="row" style="padding:14px 16px 6px"><div class="f1"><div class="tl">3 positions dans ce texte</div><div class="bs v">Parking 45.0921, 6.0703 · télésiège 45.0945, 6.0738 · lac…</div></div></div>
+          <div class="row" style="height:64px;padding:0 12px 0 16px;gap:14px"><div class="row" style="width:32px;height:32px;border-radius:16px;background:#14918C;color:#fff;justify-content:center;font-weight:700">1</div><div class="f1"><div class="bl">Parking</div><div class="bs v">45.09210, 6.07030 · à 112,0 km</div></div><svg class="i" style="color:#506169"><use href="#i-chev"/></svg></div>
+          <div class="row" style="height:64px;padding:0 12px 0 16px;gap:14px"><div class="row" style="width:32px;height:32px;border-radius:16px;background:#14918C;color:#fff;justify-content:center;font-weight:700">2</div><div class="f1"><div class="bl">télésiège</div><div class="bs v">45.09450, 6.07380 · à 111,7 km</div></div><svg class="i" style="color:#506169"><use href="#i-chev"/></svg></div>
+          <div class="row" style="height:64px;padding:0 12px 0 16px;gap:14px"><div class="row" style="width:32px;height:32px;border-radius:16px;background:#14918C;color:#fff;justify-content:center;font-weight:700">3</div><div class="f1"><div class="bl">lac</div><div class="bs v">45.09620, 6.06830 · à 111,7 km</div></div><svg class="i" style="color:#506169"><use href="#i-chev"/></svg></div>
+          <div style="padding:6px 16px 0"><span class="btn tn big"><svg class="i m"><use href="#i-addloc"/></svg>Tout enregistrer</span></div>
         </div>
+        <div class="gbar"></div>
       </div></div>
-      <figcaption><b>Plusieurs positions</b>&nbsp;: la liste, numérotée comme sur la carte. Un appui ouvre la fiche de ce point (écran 3, A)&nbsp;; «&nbsp;Tout enregistrer&nbsp;» crée un waypoint par position, nommé d'après le mot qui la précède.</figcaption>
-      <span class="kind">Proposé · dessin</span><span class="fname">img/a4-4a.png</span></figure>
+      <figcaption><b>Plusieurs positions</b>&nbsp;: la carte les montre toutes, numérotées comme la liste&nbsp;; toucher une ligne ouvre la fiche du point (écran 3, A). «&nbsp;Tout enregistrer&nbsp;» crée un waypoint par position, nommé par le mot qui la précède (B&nbsp;: sans ce bouton&nbsp;; C&nbsp;: la première position seulement).</figcaption>
+      <span class="kind">Capture retouchée de la fiche d'un waypoint&nbsp;: repères numérotés à leur place sur la carte (échelle 1:10,674), liste à la place de la fiche</span><span class="fname">img/a4-4a.png</span></figure>
     <figure class="phc"><span class="tag new">Proposé</span>
-      <div class="frame"><div class="ph" id="a4-4b">
-        <div class="map"></div>
-        <div class="nav"><div class="ni"><div class="pill"><svg class="i"><use href="#i-terrain"/></svg></div>Menu</div><div class="ni"><div class="pill"><svg class="i"><use href="#i-map"/></svg></div>Cartes</div><div class="ni"><div class="pill"><svg class="i"><use href="#i-flag"/></svg></div>Traces</div><div class="ni"><div class="pill"><svg class="i"><use href="#i-gps"/></svg></div>Position</div></div>
+      <div class="frame"><div class="ph" id="a4-4b"><div class="bg k-alpe"></div>
         <div class="scrim"></div>
-        <div class="dlg" style="top:150px">
+        <div class="dlg" style="top:226px">
           <h3>Aucune position dans ce texte</h3>
-          <div class="s2" style="font-size:14px;line-height:20px;color:#122027">«&nbsp;On se retrouve au parking du lac à 8h&nbsp;»</div>
-          <div class="s2" style="margin-top:12px">ToolMap reconnaît les coordonnées (degrés, UTM, MGRS, Lambert&nbsp;93) et les liens de cartes qui les contiennent.</div>
-          <div class="acts"><div class="btn tx">Fermer</div><div class="btn f"><svg class="i m"><use href="#i-search"/></svg>Chercher ce lieu</div></div>
-        </div>
-        <div class="dlg" style="top:470px;padding:16px 18px 12px">
-          <div style="display:flex;gap:10px;align-items:flex-start"><svg class="i m" style="color:#9A5B1E;margin-top:2px"><use href="#i-info"/></svg><div class="s2" style="color:#122027">Lien raccourci (maps.app.goo.gl)&nbsp;: il ne contient pas la position. Il faut Internet pour l'ouvrir.</div></div>
-          <div class="acts" style="margin-top:8px"><div class="btn tx">Fermer</div><div class="btn tn">Ouvrir le lien</div></div>
+          <div class="row" style="gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#E2ECEF;color:#506169"><svg class="i xs" style="margin-top:2px"><use href="#i-quote"/></svg><span class="bm" style="color:#3A4A51;overflow-wrap:anywhere">Parking du Pic Blanc demain 8h https://maps.app.goo.gl/7Kq2wX</span></div>
+          <div class="bm v" style="margin-top:14px">Ce lien de Google Maps est raccourci&nbsp;: il ne contient pas la position. Il faut Internet pour l'ouvrir.</div>
+          <div class="col" style="align-items:flex-end;margin-top:16px;gap:2px"><span class="btn t">Ouvrir le lien</span><span class="btn t">Chercher «&nbsp;Pic Blanc&nbsp;»</span><span class="btn t">Fermer</span></div>
         </div>
       </div></div>
-      <figcaption><b>Aucune position</b>&nbsp;: «&nbsp;Chercher ce lieu&nbsp;» ouvre «&nbsp;Recherche&nbsp;» avec le texte (rien ne part en ligne avant «&nbsp;Valider&nbsp;»). En bas, le cas d'un <b>lien raccourci</b>&nbsp;: on ne peut que l'ouvrir dans le navigateur, avec Internet.</figcaption>
-      <span class="kind">Proposé · deux fenêtres dessinées sur le même écran</span><span class="fname">img/a4-4b.png</span></figure>
+      <figcaption><b>Aucune position</b>&nbsp;: la fenêtre le dit. «&nbsp;Chercher «&nbsp;Pic Blanc&nbsp;»&nbsp;» ouvre «&nbsp;Recherche&nbsp;» avec ces mots (rien ne part en ligne avant «&nbsp;Valider&nbsp;»)&nbsp;; «&nbsp;Ouvrir le lien&nbsp;» n'apparaît que pour un lien raccourci et l'ouvre dans le navigateur. Carte et barre du bas voilées, fenêtre de 320&nbsp;dp, comme «&nbsp;Nouveau waypoint&nbsp;».</figcaption>
+      <span class="kind">Capture retouchée&nbsp;: carte de L'Alpe d'Huez voilée, fenêtre dessinée</span><span class="fname">img/a4-4b.png</span></figure>
   </div>
 </section>
 
-<!-- ============================== N12 simple ============================== -->
 
-<section class="shot" id="s5">
-  <header><div class="num">5</div><div><h2>N12 · Ma position par SMS&nbsp;: où la trouver</h2>
-  <p>Version simple&nbsp;: ToolMap prépare le message, l'application SMS du téléphone l'envoie. <b>Aucune autorisation</b>, l'envoi reste dans l'historique de l'application SMS. Une ligne de plus dans «&nbsp;Positionnement&nbsp;»&nbsp;; dans un groupe, la même action apparaît aussi quand le serveur ne répond plus (écran 9).</p></div></header>
-  <div class="duo">
-    <figure class="phc"><span class="tag cur">Actuel</span>
-      <div class="frame"><img src="img/actuel-positionnement.png" alt="Panneau Positionnement"></div>
-      <figcaption>Le panneau «&nbsp;Positionnement&nbsp;» d'aujourd'hui.</figcaption>
-      <span class="kind">Rendu du code actuel (<code>PositionRenderTest</code>)</span><span class="fname">img/actuel-positionnement.png</span></figure>
-    <figure class="phc"><span class="tag reco">Proposé</span>
-      <div class="frame"><div class="ph" id="n12-1">
-        <div class="map plain"></div>
-        <div style="position:absolute;left:10px;right:10px;bottom:86px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.18)">
-          <div style="height:56px;background:#163A4A;color:#fff;display:flex;align-items:center;padding:0 12px 0 16px"><div style="flex:1;font-size:20px;font-weight:500">Positionnement</div><svg class="i" style="width:26px;height:26px"><use href="#i-help"/></svg></div>
-          <div style="padding:12px">
-            <div style="background:#E2ECEF;border-radius:16px;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 10px">
-              <div class="av" style="background:#163A4A;color:#fff"><svg class="i"><use href="#i-gps"/></svg></div>
-              <div class="tx"><div style="font-size:16px;line-height:22px;font-weight:500">Position en temps réel</div><div class="s" style="font-size:12.5px">± 4 m · alt. 297 m · GPS + baromètre</div></div>
-              <div class="sw on"></div>
-            </div>
-            <div class="s" style="font-size:12.5px;font-weight:500;margin:10px 4px 8px">La carte suit</div>
-            <div style="display:flex;height:40px;border:1px solid #B7C6CC;border-radius:20px;overflow:hidden;font-size:14px;font-weight:500">
-              <div style="flex:1;display:flex;align-items:center;justify-content:center">Libre</div><div style="flex:1;display:flex;align-items:center;justify-content:center;background:#D3EEEC;color:#0B5B57;border-left:1px solid #B7C6CC">Suivi</div><div style="flex:1;display:flex;align-items:center;justify-content:center;border-left:1px solid #B7C6CC">Bouss…</div><div style="flex:1;display:flex;align-items:center;justify-content:center;border-left:1px solid #B7C6CC">Explorer</div>
-            </div>
-            <div class="s" style="font-size:12.5px;margin:8px 4px 2px">La carte vous suit, nord en haut.</div>
-          </div>
-          <div style="padding:0 0 4px">
-            <div class="gr" style="gap:22px;padding:7px 10px 7px 18px;min-height:56px"><svg class="i"><use href="#i-track"/></svg><div class="tx"><div class="t">Enregistreur de trace</div><div class="s"><span style="color:#E53935">●</span> En cours · 1 h 12 · 4.82 km</div></div><div class="sw on"></div></div>
-            <div class="gr" style="gap:22px;padding:7px 10px 7px 18px;min-height:56px"><svg class="i"><use href="#i-gauge"/></svg><div class="tx"><div class="t">Baromètre</div><div class="s">Corrige l'altitude du GPS · calée</div></div><div class="sw on"></div></div>
-            <div class="gr" style="gap:22px;padding:7px 14px 7px 18px;min-height:56px"><div style="width:24px"></div><div class="tx"><div class="t">Caler l'altitude…</div><div class="s">Sommet coté, panneau, borne</div></div><svg class="i" style="color:#506169"><use href="#i-chev"/></svg></div>
-            <div class="gr" style="gap:22px;padding:7px 14px 7px 18px;min-height:56px"><svg class="i"><use href="#i-share"/></svg><div class="tx"><div class="t">Partage de position</div><div class="s">3 membres · position envoyée</div></div><svg class="i" style="color:#506169"><use href="#i-chev"/></svg></div>
-            <div class="gr" style="gap:22px;padding:7px 14px 7px 18px;min-height:56px;background:#F0F9F8"><svg class="i" style="color:#14918C"><use href="#i-sms"/></svg><div class="tx"><div class="t">Ma position par SMS</div><div class="s">Quand les données ne passent plus</div></div><svg class="i" style="color:#506169"><use href="#i-chev"/></svg></div>
-          </div>
-        </div>
-        <div class="nav"><div class="ni"><div class="pill"><svg class="i"><use href="#i-terrain"/></svg></div>Menu</div><div class="ni"><div class="pill"><svg class="i"><use href="#i-map"/></svg></div>Cartes</div><div class="ni"><div class="pill"><svg class="i"><use href="#i-flag"/></svg></div>Traces</div><div class="ni on"><div class="pill"><svg class="i"><use href="#i-gps"/></svg></div>Position</div></div>
-      </div></div>
-      <figcaption>Une ligne <b>«&nbsp;Ma position par SMS&nbsp;»</b> sous «&nbsp;Partage de position&nbsp;» (fond teinté ici pour la repérer, pas dans l'application). Elle ouvre l'écran 6.</figcaption>
-      <span class="kind">Proposé · reconstitution du panneau (rendu à gauche), une ligne ajoutée</span><span class="fname">img/n12-1.png</span></figure>
-  </div>
-</section>
+<!-- @@N12@@ -->
 
-<section class="shot" id="s6">
-  <header><div class="num">6</div><div><h2>N12 · Préparer le SMS</h2>
-  <p>La position du moment, le message tel qu'il partira, à qui l'envoyer, puis l'application SMS s'ouvre avec le texte prêt&nbsp;: il ne reste qu'à appuyer sur «&nbsp;Envoyer&nbsp;». ToolMap ne lit pas vos contacts&nbsp;: «&nbsp;Choisir dans les contacts&nbsp;» passe par le sélecteur d'Android, qui ne lui donne que le numéro choisi.</p></div></header>
-  <div class="duo">
-    <figure class="phc"><span class="tag reco">Proposé</span>
-      <div class="frame"><div class="ph" id="n12-2">
-        <div class="tb"><svg class="i"><use href="#i-back"/></svg><div class="tt">Ma position par SMS</div><div class="ib"><svg class="i"><use href="#i-help"/></svg></div></div>
-        <div class="body">
-          <div style="background:#E2ECEF;border-radius:16px;display:flex;align-items:center;gap:12px;padding:12px 14px 12px 10px;flex:none">
-            <div class="av" style="background:#163A4A;color:#fff"><svg class="i"><use href="#i-gps"/></svg></div>
-            <div class="tx"><div style="font-size:16px;line-height:22px;font-weight:500">45.09210, 6.07030</div><div class="s" style="font-size:12.5px">alt. 1 432 m · ± 8 m · il y a 5 s</div></div>
-          </div>
-          <div class="cap">Message</div>
-          <div style="background:#fff;border-radius:14px;padding:12px 14px 10px;flex:none">
-            <div style="font-size:14.5px;line-height:21px;color:#122027;overflow-wrap:anywhere">Ma position à 14h32 : 45.09210, 6.07030 (alt. 1432 m, précision 8 m). <span style="color:#14918C;text-decoration:underline">https://jrrocks.github.io/ToolMap/p#45.09210,6.07030,1432,8,1796736720</span></div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="s" style="font-size:12.5px">140 caractères · 1 SMS</span><span style="font-size:13px;font-weight:500;color:#163A4A;display:flex;align-items:center;gap:2px">Lien ToolMap<svg class="i m"><use href="#i-down"/></svg></span></div>
-          </div>
-          <div class="cap">Envoyer à</div>
-          <div class="gb">
-            <div class="gr" style="min-height:52px;padding:8px 12px 8px 16px"><svg class="i" style="color:#14918C"><use href="#i-checkc"/></svg><div class="tx"><div class="t">Maison</div><div class="s">06 •• •• •• 12 · dernier envoi hier</div></div></div>
-            <div class="gr" style="min-height:52px;padding:8px 12px 8px 16px"><div style="width:24px;height:24px;display:flex;align-items:center;justify-content:center"><div style="width:20px;height:20px;border-radius:10px;border:2px solid #506169"></div></div><div class="tx"><div class="t">Gardien du refuge</div><div class="s">04 •• •• •• 80</div></div></div>
-            <div class="gr" style="min-height:52px;padding:8px 12px 8px 16px;color:#163A4A"><svg class="i"><use href="#i-contacts"/></svg><div class="tx"><div class="t" style="color:#163A4A;font-weight:500">Choisir dans les contacts</div></div></div>
-          </div>
-          <div style="flex:1"></div>
-          <div class="btn f big" style="flex:none"><svg class="i m"><use href="#i-sms"/></svg>Ouvrir l'application SMS</div>
-          <div class="s" style="font-size:12.5px;line-height:17px;margin:-2px 4px 0;text-align:center">Coût d'un SMS selon votre forfait (souvent compris, sauf à l'étranger).</div>
-        </div>
-      </div></div>
-      <figcaption>Le message tient dans <b>un seul SMS</b>. Les destinataires déjà utilisés restent proposés (gardés sur ce téléphone seulement)&nbsp;; sans destinataire coché, on le choisit dans l'application SMS. «&nbsp;Lien ToolMap ▾&nbsp;» change la forme du lien (écran 7).</figcaption>
-      <span class="kind">Proposé · dessin</span><span class="fname">img/n12-2.png</span></figure>
-    <div class="txt">
-      <p><b>Pourquoi ce texte</b>&nbsp;: l'heure dit de quand date la position&nbsp;; l'altitude et la précision aident les secours&nbsp;; le lien s'ouvre sur tous les téléphones.</p>
-      <p><b>Ni «&nbsp;°&nbsp;», ni «&nbsp;’&nbsp;», ni «&nbsp;·&nbsp;»</b>&nbsp;: un seul de ces signes fait passer le SMS en Unicode, 70 caractères par SMS au lieu de 160, soit 2 ou 3 SMS au lieu d'un. «&nbsp;à&nbsp;» et «&nbsp;é&nbsp;» ne coûtent rien.</p>
-      <p><b>Mesures</b> (<code>tools/sans-reseau/longueurs.py</code>)&nbsp;: 140 caractères pour ce message, 152 au pire (position au sud-ouest du globe, altitude à 4 chiffres, précision à 3 chiffres)&nbsp;: toujours 1 SMS. Le lien reprend l'altitude, la précision et l'heure (en secondes)&nbsp;: la page et ToolMap les affichent même si le texte est perdu.</p>
-      <p><b>À l'étranger</b>&nbsp;: un SMS hors forfait coûte de quelques centimes à plus d'un euro selon l'opérateur (en Suisse, par exemple). ToolMap le rappelle sous le bouton.</p>
-    </div>
-  </div>
-</section>
+<!-- @@I1@@ -->
 
-<section class="shot" id="s7">
-  <header><div class="num">7</div><div><h2>N12 · Ce que reçoit le destinataire</h2>
-  <p>Cinq formes possibles pour la position dans le SMS (question 4). Les applications de messages ne rendent cliquables que les liens <code>https://</code>&nbsp;: un lien <code>geo:</code> ou <code>toolmap://</code> reste du texte.</p></div></header>
-  <div class="duo">
-    <figure class="phc"><span class="tag new">Proposé · comparaison</span>
-      <div class="frame"><div class="ph sys" id="n12-3" style="background:#fff">
-        <div class="msgbar"><svg class="i"><use href="#i-back"/></svg><div class="av" style="background:#188038;color:#fff;font-weight:500">P</div><div style="flex:1;font-size:18px">Pixel 7</div><svg class="i"><use href="#i-more"/></svg></div>
-        <div style="position:absolute;left:12px;right:12px;top:76px;display:flex;flex-direction:column;gap:6px">
-          <div style="font-size:11.5px;font-weight:500;color:#0B5B57;margin:0 6px">A · page ToolMap (recommandé)</div>
-          <div class="bub in" style="font-size:14px;line-height:19px">Ma position à 14h32 : 45.09210, 6.07030 (alt. 1432 m, précision 8 m). <span class="lnk">https://jrrocks.github.io/ToolMap/p#45.09210,6.07030,1432,8,1796736720</span></div>
-          <div style="font-size:11.5px;font-weight:500;color:#6B7278;margin:6px 6px 0">B · lien geo: (non cliquable)</div>
-          <div class="bub in" style="font-size:14px;line-height:19px">Ma position à 14h32 : 45.09210, 6.07030 (alt. 1432 m, précision 8 m). geo:45.09210,6.07030</div>
-          <div style="font-size:11.5px;font-weight:500;color:#6B7278;margin:6px 6px 0">C · OpenStreetMap</div>
-          <div class="bub in" style="font-size:14px;line-height:19px">Ma position à 14h32 : 45.09210, 6.07030 (alt. 1432 m, précision 8 m). <span class="lnk">https://www.openstreetmap.org/?mlat=45.09210&amp;mlon=6.07030#map=15/45.09210/6.07030</span></div>
-          <div style="font-size:11.5px;font-weight:500;color:#6B7278;margin:6px 6px 0">D · texte seul</div>
-          <div class="bub in" style="font-size:14px;line-height:19px">Ma position à 14h32 : 45.09210, 6.07030 (alt. 1432 m, précision 8 m).</div>
-        </div>
-      </div></div>
-      <figcaption>Les mêmes coordonnées sous quatre formes, telles qu'une application de messages les montre. La 5<sup>e</sup>, <code>toolmap://</code>, ressemble à B&nbsp;: non cliquable.</figcaption>
-      <span class="kind">Proposé · application de messages générique redessinée</span><span class="fname">img/n12-3.png</span></figure>
-    <div class="txt">
-      <p><b>A · page ToolMap</b>&nbsp;: 140 caractères, 1 SMS (122 si le lien ne porte que les coordonnées). Cliquable partout. Sans ToolMap&nbsp;: une page web montre la position et l'ouvre dans l'application de cartes du téléphone (écran ci-dessous). Avec ToolMap&nbsp;: «&nbsp;Ouvrir dans ToolMap&nbsp;» sur la page, ou directement si le lien est approuvé (voir questions).</p>
-      <p><b>B · geo:</b>&nbsp;: 90 caractères, mais non cliquable dans les applications de messages. <b>E · toolmap://</b>&nbsp;: 101 caractères, non cliquable non plus.</p>
-      <p><b>C · OpenStreetMap</b>&nbsp;: cliquable, mais 151 caractères (2 SMS au pire) et la position part au serveur d'OpenStreetMap à l'ouverture.</p>
-      <p><b>D · texte seul</b>&nbsp;: 90 caractères. Rien à toucher&nbsp;; un destinataire qui a ToolMap passe par «&nbsp;Partager&nbsp;» (écran 2).</p>
-      <p>Dans tous les cas, le texte avant le lien reste lisible par quelqu'un qui n'a pas de smartphone.</p>
-    </div>
-  </div>
-  <div class="duo">
-    <figure class="phc"><span class="tag reco">A · la page</span>
-      <div class="frame"><div class="ph sys" id="n12-4" style="background:#fff">
-        <div style="position:absolute;left:0;right:0;top:0;height:60px;background:#F1F3F4;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid #E1E5E8">
-          <div style="flex:1;height:40px;border-radius:20px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:14px;color:#3C4043"><svg class="i xs" style="color:#5F6368"><use href="#i-lock"/></svg>jrrocks.github.io/ToolMap/p#45.09…</div><svg class="i" style="color:#5F6368"><use href="#i-more"/></svg>
-        </div>
-        <div style="position:absolute;left:0;right:0;top:60px;bottom:0;padding:22px 20px;display:flex;flex-direction:column;gap:14px">
-          <div style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 108 108" style="width:36px;height:36px;border-radius:8px"><use href="#logo"/></svg><div style="font-size:15px;font-weight:500;color:#163A4A">ToolMap · position partagée</div></div>
-          <div style="font-size:30px;line-height:38px;color:#122027">45.09210, 6.07030</div>
-          <div style="font-size:15px;line-height:22px;color:#506169">Envoyée à 14h32 · altitude 1 432 m · précision 8 m</div>
-          <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
-            <div class="btn f big"><svg class="i m"><use href="#i-map"/></svg>Ouvrir dans une application de cartes</div>
-            <div class="btn o big"><svg viewBox="0 0 108 108" style="width:20px;height:20px;border-radius:5px"><use href="#logo"/></svg>Ouvrir dans ToolMap</div>
-            <div class="btn o big"><svg class="i m"><use href="#i-copy"/></svg>Copier les coordonnées</div>
-            <div class="btn tx" style="height:36px;justify-content:flex-start;padding:0 2px;font-size:14px"><svg class="i m"><use href="#i-open"/></svg>Voir sur OpenStreetMap</div>
-          </div>
-          <div style="margin-top:auto;padding:12px 14px;border-radius:14px;background:#E2ECEF;font-size:13px;line-height:19px;color:#163A4A">La position est dans le lien lui-même, après le «&nbsp;#&nbsp;»&nbsp;: elle n'est pas envoyée au site. Pas de carte ici&nbsp;: l'afficher enverrait la position au serveur des tuiles.</div>
-        </div>
-      </div></div>
-      <figcaption><b>La page du lien</b>, pour qui n'a pas ToolMap. «&nbsp;Ouvrir dans une application de cartes&nbsp;» passe par un lien <code>geo:</code> (depuis le navigateur, au toucher, il fonctionne)&nbsp;; «&nbsp;Ouvrir dans ToolMap&nbsp;» ouvre l'application si elle est installée.</figcaption>
-      <span class="kind">Proposé · page web dessinée, dans un navigateur générique</span><span class="fname">img/n12-4.png</span></figure>
-    <figure class="phc"><span class="tag new">A · avec ToolMap</span>
-      <div class="frame"><div class="ph" id="n12-5">
-        <div class="map"></div>
-        <div style="position:absolute;left:52px;top:268px;width:22px;height:22px;border-radius:11px;background:rgba(20,145,140,.22)"></div>
-        <div style="position:absolute;left:57px;top:273px;width:12px;height:12px;border-radius:6px;background:#14918C;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)"></div>
-        <div style="position:absolute;left:180px;top:130px;width:40px;height:40px;border-radius:20px;background:rgba(22,58,74,.16);border:1.5px solid rgba(22,58,74,.6)"></div>
-        <svg class="i" style="position:absolute;left:184px;top:112px;width:32px;height:44px;color:#163A4A;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))" viewBox="0 0 24 24"><use href="#i-pin"/></svg>
-        <div class="sheet" style="height:386px">
-          <div class="handle"></div>
-          <div style="display:flex;align-items:center;gap:12px;padding:0 4px">
-            <div class="av" style="background:#163A4A;color:#fff"><svg class="i m"><use href="#i-sms"/></svg></div>
-            <div class="tx"><div style="font-size:22px;line-height:28px">Position reçue par SMS</div><div class="s2">1 432 m · 45.09210, 6.07030</div></div>
-            <svg class="i"><use href="#i-more"/></svg>
-          </div>
-          <div style="display:flex;gap:8px;align-items:center;margin:10px 4px 0;padding:8px 10px;border-radius:12px;background:#FBDCC2;color:#5A3510;font-size:13px;line-height:18px"><svg class="i xs"><use href="#i-clock"/></svg><span>Position de 14:32, il y a 6 min · précision 8 m</span></div>
-          <div style="display:flex;align-items:center;gap:10px;margin:14px 6px 0"><div style="font-size:30px;line-height:36px">2,41 km</div><svg class="i" style="transform:rotate(58deg);color:#163A4A"><use href="#i-nav"/></svg><div style="font-size:18px">cap 58° NE</div></div>
-          <div class="s" style="margin:0 6px;font-size:13px">depuis votre position</div>
-          <div class="btn f big" style="margin-top:14px"><svg class="i m"><use href="#i-nav"/></svg>Aller vers ce point</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-            <div class="tile" style="height:70px"><svg class="i"><use href="#i-addpin"/></svg>Enregistrer comme waypoint</div>
-            <div class="tile" style="height:70px"><svg class="i"><use href="#i-copy"/></svg>Copier les coordonnées</div>
-          </div>
-        </div>
-      </div></div>
-      <figcaption><b>Le destinataire a ToolMap</b>&nbsp;: la même fiche qu'à l'écran 3 (A), avec l'heure de la position et sa précision, tirées du lien. Le cercle autour du repère montre la précision.</figcaption>
-      <span class="kind">Proposé · dessin</span><span class="fname">img/n12-5.png</span></figure>
-  </div>
-</section>
-
-<!-- ============================== N12 automatic ============================== -->
-
-<section class="shot" id="s8">
-  <header><div class="num">8</div><div><h2>N12 · Secours par SMS dans un groupe&nbsp;: les réglages</h2>
-  <p>Version automatique, pour un groupe de partage&nbsp;: quand le serveur ne répond plus depuis quelques minutes, ToolMap envoie lui-même la position par SMS, <b>chiffrée avec la clé du groupe</b>, aux membres qui ont donné leur numéro. Elle demande l'autorisation d'envoyer des SMS (écran 10).</p></div></header>
-  <div class="duo">
-    <figure class="phc"><span class="tag cur">Actuel</span>
-      <div class="frame"><div class="ph" id="n12-6a">
-        <div class="tb"><svg class="i"><use href="#i-back"/></svg><div class="tt">Réglages du partage</div></div>
-        <div class="body">
-          <div class="gb">
-            <div class="gr"><div class="tx"><div class="t">Réglages d'envoi</div><div class="s">Toutes les 30 s · déplacement minimal : 10 m</div></div><svg class="i" style="color:#506169"><use href="#i-down"/></svg></div>
-            <div class="gr"><div class="tx"><div class="t">Ce que les autres voient</div><div class="s">Pixel 7</div></div><svg class="i" style="color:#506169"><use href="#i-down"/></svg></div>
-            <div class="gr"><div class="tx"><div class="t">Tracé des membres</div><div class="s">La carte montre le chemin parcouru par chaque membre et sa position actuelle.</div></div><div class="sw on"></div></div>
-            <div class="gr"><div class="tx"><div class="t">Serveur de coordination</div><div class="s">Serveur intégré à l'application.</div></div><svg class="i" style="color:#506169"><use href="#i-down"/></svg></div>
-          </div>
-        </div>
-      </div></div>
-      <figcaption>«&nbsp;Réglages du partage&nbsp;» d'aujourd'hui, dans un groupe&nbsp;: quatre lignes repliées.</figcaption>
-      <span class="kind">Reconstitution d'après le code Compose (<code>ShareScreen.kt</code>, page <code>SETTINGS</code>&nbsp;; pas de test de rendu)</span><span class="fname">img/n12-6a.png</span></figure>
-    <figure class="phc"><span class="tag reco">Proposé</span>
-      <div class="frame"><div class="ph" id="n12-6b">
-        <div class="tb"><svg class="i"><use href="#i-back"/></svg><div class="tt">Réglages du partage</div></div>
-        <div class="body" style="gap:10px;top:64px;padding-top:0">
-          <div style="margin-top:-196px"></div>
-          <div class="gb">
-            <div class="gr" style="min-height:48px;padding-top:8px;padding-bottom:8px"><div class="tx"><div class="t">Réglages d'envoi</div><div class="s">Toutes les 30 s · déplacement minimal : 10 m</div></div><svg class="i" style="color:#506169"><use href="#i-down"/></svg></div>
-            <div class="gr" style="min-height:48px;padding-top:8px;padding-bottom:8px"><div class="tx"><div class="t">Ce que les autres voient</div><div class="s">Pixel 7 · numéro donné au groupe</div></div><svg class="i" style="color:#506169"><use href="#i-down"/></svg></div>
-            <div class="gr" style="min-height:48px;padding-top:8px;padding-bottom:8px"><div class="tx"><div class="t">Tracé des membres</div><div class="s">Chemin parcouru et position actuelle.</div></div><div class="sw on"></div></div>
-            <div class="gr" style="min-height:48px;padding-top:8px;padding-bottom:8px"><div class="tx"><div class="t">Serveur de coordination</div><div class="s">Serveur intégré à l'application.</div></div><svg class="i" style="color:#506169"><use href="#i-down"/></svg></div>
-          </div>
-          <div class="cap">Quand les données ne passent plus</div>
-          <div class="gb">
-            <div class="fold">
-              <div class="gr" style="padding-bottom:6px"><svg class="i" style="color:#14918C"><use href="#i-sms"/></svg><div class="tx"><div class="t">Secours par SMS</div><div class="s">Après 5 min sans serveur · toutes les 15 min</div></div><svg class="i" style="color:#506169"><use href="#i-up"/></svg></div>
-              <div style="padding:0 12px 12px 16px;display:flex;flex-direction:column;gap:9px">
-                <div style="display:flex;align-items:center;gap:12px"><div class="tx" style="font-size:14px;line-height:19px">Envoyer ma position par SMS quand le serveur ne répond plus</div><div class="sw on"></div></div>
-                <div><div style="display:flex;justify-content:space-between;font-size:14px"><span>Après</span><b style="font-weight:500;color:#0B5B57">5 min</b></div>
-                  <div style="position:relative;height:20px;margin-top:2px"><div style="position:absolute;left:0;right:0;top:8px;height:4px;border-radius:2px;background:#D3EEEC"></div><div style="position:absolute;left:0;width:33%;top:8px;height:4px;border-radius:2px;background:#14918C"></div><div style="position:absolute;left:calc(33% - 9px);top:1px;width:18px;height:18px;border-radius:9px;background:#14918C"></div></div>
-                  <div class="s" style="display:flex;justify-content:space-between;font-size:11px"><span>2 min</span><span>5 min</span><span>10 min</span><span>30 min</span></div></div>
-                <div><div style="display:flex;justify-content:space-between;font-size:14px"><span>Toutes les</span><b style="font-weight:500;color:#0B5B57">15 min</b></div>
-                  <div style="position:relative;height:20px;margin-top:2px"><div style="position:absolute;left:0;right:0;top:8px;height:4px;border-radius:2px;background:#D3EEEC"></div><div style="position:absolute;left:0;width:33%;top:8px;height:4px;border-radius:2px;background:#14918C"></div><div style="position:absolute;left:calc(33% - 9px);top:1px;width:18px;height:18px;border-radius:9px;background:#14918C"></div></div>
-                  <div class="s" style="display:flex;justify-content:space-between;font-size:11px"><span>10 min</span><span>15 min</span><span>30 min</span><span>1 h</span></div></div>
-                <div style="font-size:14px;margin-top:2px">Destinataires</div>
-                <div style="display:flex;flex-wrap:wrap;gap:6px"><span class="chip sel" style="height:30px;font-size:13px"><svg class="i xs"><use href="#i-check"/></svg>Galaxy A54</span><span class="chip sel" style="height:30px;font-size:13px"><svg class="i xs"><use href="#i-check"/></svg>Pixel 6a</span><span class="chip" style="height:30px;font-size:13px;color:#8A979D;border-style:dashed">Galaxy S23 · sans numéro</span></div>
-                <div style="display:flex;align-items:center;gap:12px"><div class="tx" style="font-size:14px;line-height:19px">Alerte au groupe aussi par SMS</div><div class="sw on"></div></div>
-                <div style="display:flex;align-items:center;gap:12px"><div class="tx" style="font-size:14px;line-height:19px">Lire les SMS de position du groupe<div class="s">Sans cela, toucher le lien du SMS</div></div><div class="sw"></div></div>
-                <div class="s" style="font-size:12px;line-height:16px">≈ 4 SMS par heure et par destinataire, 2 ici&nbsp;: 64 SMS pour 8 h sans serveur. Coût selon votre forfait.</div>
-              </div>
-            </div>
-            <div class="gr" style="min-height:48px;padding-top:8px;padding-bottom:8px"><svg class="i" style="color:#506169"><use href="#i-antenna"/></svg><div class="tx"><div class="t">Radio LoRa (Meshtastic)</div><div class="s">Aucune radio associée</div></div><svg class="i" style="color:#506169"><use href="#i-down"/></svg></div>
-          </div>
-        </div>
-      </div></div>
-      <figcaption>Un bloc <b>«&nbsp;Quand les données ne passent plus&nbsp;»</b>&nbsp;: «&nbsp;Secours par SMS&nbsp;» déplié (délai, rythme, destinataires parmi les membres qui ont donné leur numéro, alerte, lecture automatique), et la radio LoRa (écrans 11 à 14). Le numéro se donne dans «&nbsp;Ce que les autres voient&nbsp;».</figcaption>
-      <span class="kind">Proposé · reconstitution (à gauche) et lignes ajoutées</span><span class="fname">img/n12-6b.png</span></figure>
-  </div>
-</section>
-
-<section class="shot" id="s9">
-  <header><div class="num">9</div><div><h2>N12 · Quand le serveur ne répond plus</h2>
-  <p>L'écran du partage dit ce qui se passe&nbsp;: depuis quand le serveur ne répond plus, quand la position est partie par SMS, et pour chaque membre, par quel chemin sa dernière position est arrivée.</p></div></header>
-  <div class="duo">
-    <figure class="phc"><span class="tag cur">Actuel</span>
-      <div class="frame"><img src="img/actuel-partage-groupe.png" alt="Partage de position dans un groupe"></div>
-      <figcaption>«&nbsp;Partage de position&nbsp;» dans un groupe, aujourd'hui.</figcaption>
-      <span class="kind">Rendu du code actuel (<code>ShareRenderTest</code>)</span><span class="fname">img/actuel-partage-groupe.png</span></figure>
-    <figure class="phc"><span class="tag reco">Proposé</span>
-      <div class="frame"><div class="ph" id="n12-7">
-        <div class="tb" style="gap:16px"><svg class="i"><use href="#i-back"/></svg><div class="tt" style="font-size:22px">Partage de position<small>Partage actif · serveur injoignable</small></div><div class="ib"><svg class="i"><use href="#i-more"/></svg></div></div>
-        <div class="body" style="gap:10px">
-          <div class="gb"><div class="gr" style="gap:14px"><div class="av" style="border:3px solid #2F80ED;color:#2F80ED"><svg class="i"><use href="#i-person"/></svg></div><div class="tx"><div class="t">Partager ma position</div><div class="s2" style="font-size:13px">Pixel 7 (vous) · Hors ligne</div></div><div class="sw on"></div></div></div>
-          <div style="background:#FBDCC2;border-radius:14px;padding:12px 14px;flex:none">
-            <div style="display:flex;gap:10px;align-items:flex-start"><svg class="i" style="color:#9A5B1E"><use href="#i-cloudoff"/></svg><div class="tx"><div style="font-size:15px;line-height:21px;font-weight:500;color:#3D2408">Serveur injoignable depuis 7 min</div><div style="font-size:13px;line-height:18px;color:#5A3510;margin-top:2px">Secours par SMS&nbsp;: position envoyée à 14:32 à Galaxy A54 et Pixel 6a. Prochaine vers 14:47.</div></div></div>
-            <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end"><div class="btn tx" style="color:#5A3510;height:36px">Arrêter les SMS</div><div class="btn" style="background:#9A5B1E;color:#fff;height:36px">Envoyer maintenant</div></div>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px -2px"><span style="font-size:16px;font-weight:500">Membres</span><span class="s" style="font-size:13px">Serveur injoignable</span></div>
-          <div class="gb">
-            <div class="gr" style="gap:14px;padding-right:10px"><div class="av" style="border:3px solid #F2994A;color:#F2994A"><svg class="i"><use href="#i-person"/></svg></div><div class="tx"><div class="t">Galaxy A54</div><div class="s" style="font-size:13px"><span class="badge sms"><svg class="i xs" style="width:13px;height:13px"><use href="#i-sms"/></svg>SMS</span> il y a 4 min · 1,2 km</div></div><svg class="i" style="color:#506169"><use href="#i-map"/></svg></div>
-            <div class="gr" style="gap:14px;padding-right:10px"><div class="av" style="border:3px solid #9B51E0;color:#9B51E0"><svg class="i"><use href="#i-person"/></svg></div><div class="tx"><div class="t">Galaxy S23</div><div class="s" style="font-size:13px">Dernière position il y a 19 min</div></div><svg class="i" style="color:#506169"><use href="#i-map"/></svg></div>
-            <div class="gr" style="gap:14px;padding-right:10px"><div class="av" style="border:3px solid #27AE60;color:#27AE60"><svg class="i"><use href="#i-person"/></svg></div><div class="tx"><div class="t">Pixel 6a</div><div class="s" style="font-size:13px"><span class="badge sms"><svg class="i xs" style="width:13px;height:13px"><use href="#i-sms"/></svg>SMS</span> il y a 11 min · 3,0 km</div></div><svg class="i" style="color:#506169"><use href="#i-map"/></svg></div>
-          </div>
-          <div class="gb"><div class="gr"><svg class="i" style="color:#506169"><use href="#i-sms"/></svg><div class="tx"><div class="t">Messages</div><div class="s" style="font-size:13px">Les messages attendent le serveur</div></div><svg class="i" style="color:#506169"><use href="#i-chev"/></svg></div></div>
-        </div>
-      </div></div>
-      <figcaption>Le <b>bandeau orange</b> remplace le texte «&nbsp;Serveur joignable&nbsp;» quand le secours prend le relais&nbsp;; une pastille <b>SMS</b> dit qu'une position est venue par SMS. Sur la carte, ces membres gardent leur repère, avec l'âge de la position.</figcaption>
-      <span class="kind">Proposé · reconstitution de l'écran actuel (rendu à gauche), bandeau et pastilles ajoutés</span><span class="fname">img/n12-7.png</span></figure>
-  </div>
-</section>
-
-<section class="shot" id="s10">
-  <header><div class="num">10</div><div><h2>N12 · L'autorisation d'envoyer des SMS</h2>
-  <p>La version automatique demande l'autorisation «&nbsp;SMS&nbsp;» d'Android. ToolMap s'installe depuis GitHub, pas par une boutique&nbsp;: depuis Android&nbsp;15, Android refuse alors cette autorisation tant que l'utilisateur n'a pas «&nbsp;autorisé les paramètres restreints&nbsp;» de l'application. ToolMap explique avant de demander, puis guide si Android bloque.</p></div></header>
-  <div class="duo">
-    <figure class="phc"><span class="tag new">Proposé</span>
-      <div class="frame"><div class="ph" id="n12-8a">
-        <div class="tb"><svg class="i"><use href="#i-back"/></svg><div class="tt">Réglages du partage</div></div>
-        <div class="scrim"></div>
-        <div class="dlg" style="top:150px">
-          <div style="width:44px;height:44px;border-radius:22px;background:#D3EEEC;color:#0B5B57;display:flex;align-items:center;justify-content:center;margin-bottom:12px"><svg class="i"><use href="#i-sms"/></svg></div>
-          <h3>Envoyer des SMS sans les ouvrir</h3>
-          <div class="s2" style="color:#122027">Pour le secours par SMS, ToolMap envoie lui-même votre position, chiffrée, aux membres choisis, seulement quand le serveur ne répond plus.</div>
-          <div class="s2" style="margin-top:10px">Les SMS envoyés restent visibles dans votre application SMS. Android va vous demander l'autorisation «&nbsp;SMS&nbsp;».</div>
-          <div class="acts"><div class="btn tx">Plus tard</div><div class="btn f">Continuer</div></div>
-        </div>
-      </div></div>
-      <figcaption><b>Avant la demande d'Android</b>&nbsp;: ce que ToolMap fera, et seulement cela.</figcaption>
-      <span class="kind">Proposé · dessin</span><span class="fname">img/n12-8a.png</span></figure>
-    <figure class="phc"><span class="tag new">Proposé</span>
-      <div class="frame"><div class="ph" id="n12-8b">
-        <div class="tb"><svg class="i"><use href="#i-back"/></svg><div class="tt">Réglages du partage</div></div>
-        <div class="scrim"></div>
-        <div class="dlg" style="top:96px">
-          <div style="width:44px;height:44px;border-radius:22px;background:#FBDCC2;color:#9A5B1E;display:flex;align-items:center;justify-content:center;margin-bottom:12px"><svg class="i"><use href="#i-lock"/></svg></div>
-          <h3>Android a bloqué l'autorisation</h3>
-          <div class="s2" style="color:#122027">ToolMap ne vient pas d'une boutique d'applications&nbsp;: Android demande de lever d'abord cette protection.</div>
-          <ol style="margin:12px 0 0;padding-left:20px;font-size:14px;line-height:21px;color:#122027">
-            <li>«&nbsp;Ouvrir les infos de l'appli&nbsp;» ci-dessous</li>
-            <li>⋮ en haut à droite ▸ <b style="font-weight:500">Autoriser les paramètres restreints</b></li>
-            <li>Autorisations ▸ SMS ▸ <b style="font-weight:500">Autoriser</b></li>
-          </ol>
-          <div class="s2" style="margin-top:10px;font-size:13px;line-height:18px">Sur certains téléphones, le menu ⋮ n'a pas cette ligne&nbsp;: le secours par SMS reste alors indisponible, la version simple marche toujours.</div>
-          <div class="acts"><div class="btn tx">Fermer</div><div class="btn f"><svg class="i m"><use href="#i-open"/></svg>Ouvrir les infos de l'appli</div></div>
-        </div>
-      </div></div>
-      <figcaption><b>Si Android bloque</b> (Android&nbsp;15 et plus, ToolMap installé depuis le navigateur ou un gestionnaire de fichiers)&nbsp;: les trois gestes, et un bouton vers la page d'Android. Les intitulés d'Android varient selon la marque.</figcaption>
-      <span class="kind">Proposé · dessin</span><span class="fname">img/n12-8b.png</span></figure>
-  </div>
-</section>
-
-<!-- ============================== I1 ============================== -->
-<section class="shot" id="s11">
-  <header><div class="num">11</div><div><h2>I1 · Associer une radio LoRa</h2>
-  <p>Depuis sa version 2.8.0 (juillet 2026), l'application Meshtastic n'offre plus aucun accès aux autres applications&nbsp;: ToolMap parle lui-même à la radio en Bluetooth. Une radio n'accepte qu'<b>un</b> téléphone et qu'<b>une</b> application à la fois. Comme pour les SMS, la radio se règle dans «&nbsp;Réglages du partage&nbsp;», bloc «&nbsp;Quand les données ne passent plus&nbsp;».</p></div></header>
-  <div class="duo">
-    <figure class="phc"><span class="tag reco">Proposé</span>
-      <div class="frame"><div class="ph" id="i1-1">
-        <div class="tb"><svg class="i"><use href="#i-back"/></svg><div class="tt">Réglages du partage</div></div>
-        <div class="body" style="gap:10px;padding-top:0">
-          <div style="margin-top:-188px"></div>
-          <div class="gb">
-            <div class="gr" style="min-height:48px;padding-top:8px;padding-bottom:8px"><div class="tx"><div class="t">Réglages d'envoi</div><div class="s">Toutes les 30 s · déplacement minimal : 10 m</div></div><svg class="i" style="color:#506169"><use href="#i-down"/></svg></div>
-            <div class="gr" style="min-height:48px;padding-top:8px;padding-bottom:8px"><div class="tx"><div class="t">Ce que les autres voient</div><div class="s">Pixel 7 · numéro donné au groupe</div></div><svg class="i" style="color:#506169"><use href="#i-down"/></svg></div>
-            <div class="gr" style="min-height:48px;padding-top:8px;padding-bottom:8px"><div class="tx"><div class="t">Tracé des membres</div><div class="s">Chemin parcouru et position actuelle.</div></div><div class="sw on"></div></div>
-            <div class="gr" style="min-height:48px;padding-top:8px;padding-bottom:8px"><div class="tx"><div class="t">Serveur de coordination</div><div class="s">Serveur intégré à l'application.</div></div><svg class="i" style="color:#506169"><use href="#i-down"/></svg></div>
-          </div>
-          <div class="cap">Quand les données ne passent plus</div>
-          <div class="gb">
-            <div class="gr"><svg class="i" style="color:#14918C"><use href="#i-sms"/></svg><div class="tx"><div class="t">Secours par SMS</div><div class="s">Après 5 min sans serveur · toutes les 15 min</div></div><svg class="i" style="color:#506169"><use href="#i-down"/></svg></div>
-            <div class="fold">
-              <div class="gr" style="padding-bottom:4px"><svg class="i" style="color:#14918C"><use href="#i-antenna"/></svg><div class="tx"><div class="t">Radio LoRa (Meshtastic)</div><div class="s">Aucune radio associée</div></div><svg class="i" style="color:#506169"><use href="#i-up"/></svg></div>
-              <div style="padding:2px 14px 14px 16px;display:flex;flex-direction:column;gap:10px">
-                <div style="font-size:14px;line-height:20px;color:#122027">Une petite radio reliée en Bluetooth porte les positions du groupe à quelques kilomètres, sans réseau ni SMS. Chaque membre qui en a une l'associe à son téléphone.</div>
-                <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:18px;color:#506169">
-                  <div style="display:flex;gap:8px"><svg class="i xs" style="color:#14918C;margin-top:1px"><use href="#i-check"/></svg><span>Radio Meshtastic 868&nbsp;MHz, micrologiciel 2.7 ou plus récent</span></div>
-                  <div style="display:flex;gap:8px"><svg class="i xs" style="color:#14918C;margin-top:1px"><use href="#i-check"/></svg><span>Région réglée sur «&nbsp;EU 868&nbsp;»</span></div>
-                  <div style="display:flex;gap:8px"><svg class="i xs" style="color:#9A5B1E;margin-top:1px"><use href="#i-info"/></svg><span>La radio ne parle qu'à une application à la fois&nbsp;: déconnectez-la de l'application Meshtastic.</span></div>
-                </div>
-                <div class="btn f" style="align-self:flex-start;margin-top:2px"><svg class="i m"><use href="#i-bt"/></svg>Associer une radio</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div></div>
-      <figcaption>La ligne <b>«&nbsp;Radio LoRa (Meshtastic)&nbsp;»</b> dépliée, sans radio&nbsp;: à quoi elle sert, ce qu'il faut, et «&nbsp;Associer une radio&nbsp;». L'écran actuel est celui de l'écran 8 (à gauche).</figcaption>
-      <span class="kind">Proposé · reconstitution de «&nbsp;Réglages du partage&nbsp;», montré défilé</span><span class="fname">img/i1-1.png</span></figure>
-    <figure class="phc"><span class="tag reco">Proposé</span>
-      <div class="frame"><div class="ph" id="i1-2">
-        <div class="tb"><svg class="i"><use href="#i-back"/></svg><div class="tt">Associer une radio</div></div>
-        <div class="body">
-          <div class="gb" style="padding:14px 16px;display:flex;flex-direction:column;gap:12px">
-            <div style="display:flex;gap:12px"><div class="av" style="width:28px;height:28px;background:#163A4A;color:#fff;font-size:14px;font-weight:500">1</div><div class="s2" style="color:#122027">Allumez la radio, près du téléphone.</div></div>
-            <div style="display:flex;gap:12px"><div class="av" style="width:28px;height:28px;background:#163A4A;color:#fff;font-size:14px;font-weight:500">2</div><div class="s2" style="color:#122027">Choisissez-la dans la liste d'Android.</div></div>
-            <div style="display:flex;gap:12px"><div class="av" style="width:28px;height:28px;background:#E2ECEF;color:#163A4A;font-size:14px;font-weight:500">3</div><div class="s2" style="color:#122027">Code d'association&nbsp;: celui qu'affiche la radio, ou <b style="font-weight:500">123456</b> pour une radio sans écran.</div></div>
-          </div>
-        </div>
-        <div class="scrim"></div>
-        <div class="syscard" style="height:386px;padding:0 0 14px">
-          <div style="width:32px;height:4px;border-radius:2px;background:#C4C7C5;margin:12px auto 14px"></div>
-          <div style="display:flex;justify-content:center"><svg viewBox="0 0 108 108" style="width:44px;height:44px;border-radius:22px"><use href="#logo"/></svg></div>
-          <div style="font-size:20px;line-height:28px;color:#1B1C1E;text-align:center;margin:10px 24px 4px">Choisir un appareil à associer à ToolMap</div>
-          <div style="font-size:13px;line-height:18px;color:#5E6368;text-align:center;margin:0 28px 12px">Appareils Bluetooth à proximité</div>
-          <div style="display:flex;align-items:center;gap:16px;padding:12px 24px;background:#D3EEEC"><svg class="i" style="color:#0B5B57"><use href="#i-bt"/></svg><div style="flex:1"><div style="font-size:16px;color:#1B1C1E;font-weight:500">Meshtastic_3f2a</div><div style="font-size:12.5px;color:#5E6368">Signal fort</div></div></div>
-          <div style="display:flex;align-items:center;gap:16px;padding:12px 24px"><svg class="i" style="color:#5E6368"><use href="#i-bt"/></svg><div style="flex:1"><div style="font-size:16px;color:#1B1C1E">Meshtastic_91bc</div><div style="font-size:12.5px;color:#5E6368">Signal faible</div></div></div>
-          <div style="display:flex;justify-content:flex-end;margin:10px 20px 0"><div style="height:40px;padding:0 16px;display:flex;align-items:center;color:#0B57D0;font-weight:500;font-size:14px">Annuler</div></div>
-        </div>
-      </div></div>
-      <figcaption><b>La liste est celle d'Android</b> (association d'un appareil compagnon)&nbsp;: elle ne montre que les radios Meshtastic proches, et ToolMap n'a pas besoin de l'autorisation de localisation pour chercher.</figcaption>
-      <span class="kind">Proposé · page ToolMap et fenêtre d'Android redessinée</span><span class="fname">img/i1-2.png</span></figure>
-  </div>
-</section>
-
-<section class="shot" id="s12">
-  <header><div class="num">12</div><div><h2>I1 · Le code d'association, puis la radio se règle</h2>
-  <p>Android demande le code (une seule fois). ToolMap lit ensuite la configuration de la radio (région, réglage radio, micrologiciel) et ajoute sur la radio un canal «&nbsp;ToolMap&nbsp;» dont la clé est tirée de celle du groupe (question 14)&nbsp;: les radios des autres membres le reçoivent de la même façon, chacune par son téléphone.</p></div></header>
-  <div class="duo">
-    <figure class="phc"><span class="tag new">Proposé</span>
-      <div class="frame"><div class="ph" id="i1-3">
-        <div class="tb"><svg class="i"><use href="#i-back"/></svg><div class="tt">Associer une radio</div></div>
-        <div class="body">
-          <div class="gb" style="padding:14px 16px;display:flex;flex-direction:column;gap:12px">
-            <div style="display:flex;gap:12px;opacity:.5"><div class="av" style="width:28px;height:28px;background:#163A4A;color:#fff;font-size:14px;font-weight:500"><svg class="i xs"><use href="#i-check"/></svg></div><div class="s2" style="color:#122027">Allumez la radio, près du téléphone.</div></div>
-            <div style="display:flex;gap:12px;opacity:.5"><div class="av" style="width:28px;height:28px;background:#163A4A;color:#fff;font-size:14px;font-weight:500"><svg class="i xs"><use href="#i-check"/></svg></div><div class="s2" style="color:#122027">Choisissez-la dans la liste d'Android.</div></div>
-            <div style="display:flex;gap:12px"><div class="av" style="width:28px;height:28px;background:#163A4A;color:#fff;font-size:14px;font-weight:500">3</div><div class="s2" style="color:#122027">Code d'association&nbsp;: celui qu'affiche la radio, ou <b style="font-weight:500">123456</b> pour une radio sans écran.</div></div>
-          </div>
-        </div>
-        <div class="scrim"></div>
-        <div class="dlg" style="top:236px;border-radius:26px;padding:24px 24px 14px">
-          <div style="display:flex;justify-content:center;color:#0B57D0;margin-bottom:12px"><svg class="i"><use href="#i-bt"/></svg></div>
-          <div style="font-size:22px;line-height:28px;color:#1B1C1E;text-align:center">Associer avec Meshtastic_3f2a&nbsp;?</div>
-          <div style="font-size:14px;line-height:20px;color:#44474E;margin:14px 0 6px">Saisissez le code d'association</div>
-          <div style="height:52px;border:2px solid #0B57D0;border-radius:6px;display:flex;align-items:center;padding:0 14px;font-size:18px;letter-spacing:2px;color:#1B1C1E">123456</div>
-          <div style="font-size:12px;line-height:16px;color:#44474E;margin-top:6px">Généralement 0000 ou 1234</div>
-          <div style="display:flex;justify-content:flex-end;gap:4px;margin-top:16px"><div style="height:40px;padding:0 14px;display:flex;align-items:center;color:#0B57D0;font-weight:500;font-size:14px">Annuler</div><div style="height:40px;padding:0 14px;display:flex;align-items:center;color:#0B57D0;font-weight:500;font-size:14px">Associer</div></div>
-        </div>
-      </div></div>
-      <figcaption><b>Le code</b>&nbsp;: la fenêtre est celle d'Android (son aide «&nbsp;0000 ou 1234&nbsp;» ne vaut pas pour Meshtastic)&nbsp;; ToolMap rappelle derrière le bon code.</figcaption>
-      <span class="kind">Proposé · fenêtre d'Android redessinée</span><span class="fname">img/i1-3.png</span></figure>
-    <figure class="phc"><span class="tag reco">Proposé</span>
-      <div class="frame"><div class="ph" id="i1-4">
-        <div class="tb"><svg class="i"><use href="#i-back"/></svg><div class="tt">Radio LoRa</div><div class="ib"><svg class="i"><use href="#i-help"/></svg></div></div>
-        <div class="body" style="gap:10px">
-          <div style="background:#E2ECEF;border-radius:16px;display:flex;align-items:center;gap:12px;padding:12px 14px 12px 10px;flex:none">
-            <div class="av" style="background:#163A4A;color:#fff"><svg class="i"><use href="#i-antenna"/></svg></div>
-            <div class="tx"><div style="font-size:16px;line-height:22px;font-weight:500">T1000-E · Meshtastic_3f2a</div><div class="s" style="font-size:12.5px">Connectée · batterie 82 % · EU 868 · LongFast</div></div>
-          </div>
-          <div class="gb">
-            <div class="gr" style="min-height:52px"><svg class="i" style="color:#14918C"><use href="#i-lock"/></svg><div class="tx"><div class="t">Canal «&nbsp;ToolMap&nbsp;» du groupe</div><div class="s">Réglé sur la radio · chiffré</div></div></div>
-            <div class="gr" style="min-height:52px"><svg class="i" style="color:#506169"><use href="#i-radar"/></svg><div class="tx"><div class="t">Radios du groupe entendues</div><div class="s">Galaxy A54 il y a 1 min · Pixel 6a il y a 3 min</div></div></div>
-          </div>
-          <div class="cap">Envoyer ma position par la radio</div>
-          <div style="display:flex;height:40px;border:1px solid #B7C6CC;border-radius:20px;overflow:hidden;font-size:14px;font-weight:500;flex:none">
-            <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#D3EEEC;color:#0B5B57"><svg class="i xs"><use href="#i-check"/></svg>Toujours</div><div style="flex:1;display:flex;align-items:center;justify-content:center;border-left:1px solid #B7C6CC">Sans serveur</div>
-          </div>
-          <div class="gb" style="padding:12px 14px 10px 16px">
-            <div style="display:flex;justify-content:space-between;font-size:14px"><span>Toutes les</span><b style="font-weight:500;color:#0B5B57">2 min</b></div>
-            <div style="position:relative;height:20px;margin-top:2px"><div style="position:absolute;left:0;right:0;top:8px;height:4px;border-radius:2px;background:#D3EEEC"></div><div style="position:absolute;left:0;width:0;top:8px;height:4px;border-radius:2px;background:#14918C"></div><div style="position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:9px;background:#14918C"></div></div>
-            <div class="s" style="display:flex;justify-content:space-between;font-size:11px"><span>2 min</span><span>5 min</span><span>10 min</span></div>
-            <div class="s" style="font-size:12px;line-height:16px;margin-top:6px">Temps d'antenne ≈ 1 % de l'heure pour votre radio (limite en Europe&nbsp;: 10 %). Plus souvent, la radio refuserait d'émettre.</div>
-          </div>
-          <div class="gb">
-            <div class="gr" style="min-height:52px"><div class="tx"><div class="t">Passer au serveur ce que la radio entend</div><div class="s">Les membres en ligne voient ceux qui n'ont que la radio</div></div><div class="sw on"></div></div>
-            <div class="gr" style="min-height:48px;color:#B3261E"><div class="tx"><div class="t" style="color:#B3261E;font-weight:500">Oublier cette radio</div></div></div>
-          </div>
-        </div>
-      </div></div>
-      <figcaption><b>La radio associée</b>&nbsp;: son état, le canal du groupe, les radios entendues, quand envoyer (question 13), le rythme borné par le temps d'antenne, et le relais vers le serveur.</figcaption>
-      <span class="kind">Proposé · dessin</span><span class="fname">img/i1-4.png</span></figure>
-  </div>
-</section>
-
-<section class="shot" id="s13">
-  <header><div class="num">13</div><div><h2>I1 · Le partage avec la radio</h2>
-  <p>Les positions venues par la radio se mêlent aux autres, avec une pastille «&nbsp;Radio&nbsp;» et leur âge. Un membre qui a encore le serveur les y repasse&nbsp;: les membres en ligne voient aussi ceux qui n'ont que la radio.</p></div></header>
-  <div class="duo">
-    <figure class="phc"><span class="tag cur">Actuel</span>
-      <div class="frame"><img src="img/actuel-partage-groupe.png" alt="Partage de position dans un groupe"></div>
-      <figcaption>«&nbsp;Partage de position&nbsp;» aujourd'hui (même rendu qu'à l'écran 9).</figcaption>
-      <span class="kind">Rendu du code actuel (<code>ShareRenderTest</code>)</span><span class="fname">img/actuel-partage-groupe.png</span></figure>
-    <figure class="phc"><span class="tag reco">Proposé</span>
-      <div class="frame"><div class="ph" id="i1-5">
-        <div class="tb" style="gap:16px"><svg class="i"><use href="#i-back"/></svg><div class="tt" style="font-size:22px">Partage de position<small>Partage actif · 1 connecté(s) · radio</small></div><div class="ib"><svg class="i"><use href="#i-more"/></svg></div></div>
-        <div class="body" style="gap:10px">
-          <div class="gb"><div class="gr" style="gap:14px"><div class="av" style="border:3px solid #2F80ED;color:#2F80ED"><svg class="i"><use href="#i-person"/></svg></div><div class="tx"><div class="t">Partager ma position</div><div class="s2" style="font-size:13px">Pixel 7 (vous) · En ligne</div></div><div class="sw on"></div></div></div>
-          <div style="background:#D3E6EC;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;flex:none">
-            <svg class="i" style="color:#163A4A"><use href="#i-antenna"/></svg>
-            <div class="tx"><div style="font-size:15px;line-height:21px;font-weight:500;color:#163A4A">Radio T1000-E connectée</div><div style="font-size:13px;line-height:18px;color:#163A4A;margin-top:2px">Position envoyée par la radio à 14:31 · 2 radios du groupe entendues.</div></div>
-            <svg class="i" style="color:#163A4A"><use href="#i-chev"/></svg>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px -2px"><span style="font-size:16px;font-weight:500">Membres</span><span class="s" style="font-size:13px">Serveur joignable</span></div>
-          <div class="gb">
-            <div class="gr" style="gap:14px;padding-right:10px"><div class="av" style="border:3px solid #F2994A;color:#F2994A"><svg class="i"><use href="#i-person"/></svg></div><div class="tx"><div class="t">Galaxy A54</div><div class="s" style="font-size:13px"><span class="badge lora"><svg class="i xs" style="width:13px;height:13px"><use href="#i-antenna"/></svg>Radio</span> il y a 1 min · 2,3 km</div></div><svg class="i" style="color:#506169"><use href="#i-map"/></svg></div>
-            <div class="gr" style="gap:14px;padding-right:10px"><div class="av" style="border:3px solid #9B51E0;color:#9B51E0"><svg class="i"><use href="#i-person"/></svg></div><div class="tx"><div class="t">Galaxy S23</div><div class="s" style="font-size:13px"><span class="badge net">En ligne</span> il y a 20 s · 0,8 km</div></div><svg class="i" style="color:#506169"><use href="#i-map"/></svg></div>
-            <div class="gr" style="gap:14px;padding-right:10px"><div class="av" style="border:3px solid #27AE60;color:#27AE60"><svg class="i"><use href="#i-person"/></svg></div><div class="tx"><div class="t">Pixel 6a</div><div class="s" style="font-size:13px"><span class="badge lora"><svg class="i xs" style="width:13px;height:13px"><use href="#i-antenna"/></svg>Radio</span> il y a 3 min · 4,1 km</div></div><svg class="i" style="color:#506169"><use href="#i-map"/></svg></div>
-          </div>
-          <div class="gb"><div class="gr"><svg class="i" style="color:#506169"><use href="#i-sms"/></svg><div class="tx"><div class="t">Messages</div><div class="s" style="font-size:13px">Galaxy A54 : On attend au col (par la radio)</div></div><svg class="i" style="color:#506169"><use href="#i-chev"/></svg></div></div>
-          <div style="display:flex;gap:10px;margin-top:auto;flex:none"><div class="btn o" style="flex:1;min-width:0;height:48px;padding:0 10px"><svg class="i m"><use href="#i-add"/></svg>Partager dans le groupe</div><div class="btn f" style="height:48px;padding:0 16px"><svg class="i m"><use href="#i-person"/></svg>Inviter</div></div>
-        </div>
-      </div></div>
-      <figcaption>Un <b>bandeau bleu</b> pour la radio (un appui ouvre l'écran 12, à droite)&nbsp;; pastilles <b>Radio</b> et <b>En ligne</b>. Les messages courts passent aussi par la radio (140 caractères au plus, moins avec des accents).</figcaption>
-      <span class="kind">Proposé · reconstitution de l'écran actuel (rendu à gauche), bandeau et pastilles ajoutés</span><span class="fname">img/i1-5.png</span></figure>
-  </div>
-</section>
-
-<section class="shot" id="s14">
-  <header><div class="num">14</div><div><h2>I1 · Ce qui limite la radio</h2>
-  <p>Ce que la recherche du 2026-12-08 a trouvé, et ce qu'il faut savoir avant d'acheter (détails et sources&nbsp;: <code>docs/specs/sans-reseau.md</code>, § 4).</p></div></header>
-  <div class="note"><p><b>Pas d'accès par l'application Meshtastic.</b> Son service a été fermé aux autres applications dans la version 2.7.14 (3 juin 2026), puis retiré en 2.8.0 (juillet 2026)&nbsp;; la demande de le rétablir a été refusée. ToolMap doit parler lui-même à la radio (Bluetooth, protocole publié).</p>
-  <p><b>Licence.</b> Tout le code officiel de Meshtastic (schéma du protocole, micrologiciel, applications, kit de développement) est sous GPL-3.0. L'utiliser dans ToolMap obligerait à publier ToolMap sous GPL-3.0. Écrire à neuf un petit lecteur-écrivain du protocole, sans code Meshtastic, est la voie que le kit officiel laisse ouverte («&nbsp;le protocole lui-même n'est pas protégeable&nbsp;»)&nbsp;; un juriste devrait le confirmer (question 11).</p>
-  <p><b>Temps d'antenne.</b> En Europe (869,4–869,65&nbsp;MHz), une radio n'émet pas plus de 10&nbsp;% du temps sur une heure glissante, et le micrologiciel refuse d'émettre au-delà. Une position de ToolMap dure ≈ 0,93&nbsp;s à l'antenne en LongFast (réglage par défaut), 0,27&nbsp;s en MediumFast. Pour 5 radios, une position toutes les <b>2 min</b> en LongFast (30&nbsp;s en MediumFast, portée ≈ 0,56 fois moindre).</p>
-  <p><b>Portée.</b> Records de sommet à sommet (plus de 300&nbsp;km)&nbsp;; à la main, liaisons stables sur un versant dégagé, pertes en forêt et au fond des vallées. Aucun essai rigoureux en montagne trouvé&nbsp;: à mesurer.</p>
-  <p><b>Chiffrement.</b> Le canal Meshtastic chiffre sans authentifier, et la clé du canal public est connue&nbsp;: ToolMap garde sa propre couche (AES-GCM du groupe), qui coûte 28 octets sur 233.</p></div>
-  <div class="note reco"><p><b>Matériel d'essai le plus simple</b> (question 12)&nbsp;: deux SenseCAP T1000-E (≈ 45&nbsp;€ chacune, GPS, étanche, sans écran, rien à monter) et deux téléphones Android.</p></div>
-</section>
-
+<!-- @@SOMBRE@@ -->
 
 </div>
 </body>
