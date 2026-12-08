@@ -177,7 +177,7 @@
       `<div style="position:absolute;left:0;top:206px">${P.pic(p.art, CW, 308, 0)}</div>` +
       `<div style="position:absolute;left:0;width:${CW}px;top:530px;display:flex;justify-content:center;gap:8px">${[1, 0, 0].map((on) => `<div style="width:8px;height:8px;border-radius:50%;background:${on ? '#fff' : 'rgba(255,255,255,.4)'}"></div>`).join('')}</div>`;
     const line = (y, icon, a, b, rot) => `<div style="position:absolute;left:20px;top:${y}px;display:flex;align-items:flex-start;gap:14px">${ic(icon, G, 20, rot ? `transform:rotate(${rot}deg);margin-top:2px` : 'margin-top:2px')}<div><div style="${tcss('bodyLarge', '#fff')}">${a}</div>${b ? `<div style="${tcss('bodySmall', G)}">${b}</div>` : ''}</div></div>`;
-    h += line(600, 'schedule', '8 déc. à 10:42', 'Prise avec ToolMap') + line(656, 'arrow_upward', 'Direction 240° SW', p.how, 240) + line(712, 'place', 'Prise à 180 m du waypoint', "Sur l'arête, 45.87942, 6.88951") +
+    h += line(600, 'schedule', '8 déc. à 10:42', 'Prise avec ToolMap') + line(656, 'arrow_upward', 'Direction 240° SW', p.how, 240) + line(712, 'place', 'Prise à 180 m du waypoint', '45.87942, 6.88951') +
       `<div style="position:absolute;left:20px;right:20px;top:790px;height:48px;border-radius:12px;background:#D3EEEC;display:flex;align-items:center;justify-content:center;gap:8px;${tcss('labelLarge', '#0B5B57')}">${ic('map', '#0B5B57', 20)}Voir sur la carte</div>` +
       fill(151.6, 900.6, 107.8, 3.8, 'rgba(255,255,255,.85)', 'border-radius:2px');
     if (menu) h += P.menu(L, ['Partager cette photo', 'Enregistrer dans la galerie', 'Mettre en premier', 'Régler la direction', 'Supprimer la photo'], { right: 407.33, top: 80 });
@@ -259,7 +259,7 @@
     (note ? `<div style="margin-top:8px;${tcss('bodySmall', L.tertiary)};white-space:normal">${note}</div>` : '');
   S['06-groupe-actuel'] = () => P.cap(GE);
   S['06-groupe-A'] = () => P.cap(GE) + sendDialog(sendPhoto('Réduite, dans le point lui-même', '480 × 360 · 10 Ko'));
-  S['06-groupe-B'] = () => P.cap(GE) + sendDialog(sendPhoto('En bonne qualité', '1280 × 960 · 118 Ko', 'Envoyée en 10 messages ; un membre qui n’a pas mis ToolMap à jour ne la voit pas.'));
+  S['06-groupe-B'] = () => P.cap(GE) + sendDialog(sendPhoto('En bonne qualité', '1280 × 960 · 115 Ko', 'Envoyée en 10 messages ; un membre qui n’a pas mis ToolMap à jour ne la voit pas.'));
 
   const PG = 'partage-groupe-serveur-injoignable.jpg';
   const PIXEL = '#1E6FD9'; // the colour of the member « Pixel 8 »
@@ -268,7 +268,7 @@
   function sharePage() {
     const card = (y, hh) => box(12.19, y, CW - 24.38, hh, 'background:#FFFFFF;border-radius:14px');
     let h = P.patch(PG, 0, 0, CW, 400, 0, 0) + fill(0, 400, CW, CH - 400, L.bg) +
-      fill(139.3, 62.5, 8.2, 16, L.primary) + tx(140.1, 62.3, '1', 'bodySmall', '#CDE3EF') +
+      fill(139.3, 62.5, 8.2, 16, L.primary) + tx(140.1, 62.3, '1', 'bodySmall', '#C9D6DC') +
       fill(265.5, 133, 27.5, 15, '#FFFFFF') + tx(266.1, 131.6, 'En ligne', 'bodySmall', L.on2) + fill(90, 150, 28, 15, '#FFFFFF') +
       P.patch(PG, 0, 400, 180, 32, 0, 400) + card(436, 64) +
       box(28.19, 448, 40, 40, `border-radius:50%;background:#E6EEFB;border:3.2px solid ${PIXEL};box-sizing:border-box;display:flex;align-items:center;justify-content:center;${tcss('labelLarge', PIXEL)};font-weight:700`, 'P8') +
@@ -393,12 +393,20 @@
       // the edge of the shadow of the menu, left of x 250, over rows whose text stops before x 200
       fill(200, ROW0 + k * ROW + 0.74, 50, ROW - 1.14, '#FFFFFF') + fill(200, ROW0 + k * ROW - 0.4, 50, 1.14, '#D9DDE0')).join(''));
   /** The rows after the last one of the captures (« ACTIVE LOG #3 », cut by the foot), as the list writes them
-   *  (fixtures/gpx/cerknicko-jezero.gpx in the folder, then « Aiguille du Midi » at the root). */
+   *  (fixtures/gpx/cerknicko-jezero.gpx in the folder, then the waypoints of the root). */
   const T3 = { name: 'ACTIVE LOG #3', sub: '873 m · ↑ 5 m · 5 août 2010', track: '#1E88E5' };
   const T2 = { name: 'ACTIVE LOG #2', sub: '1,91 km · ↑ 29 m · 5 août 2010', track: '#E53935' };
   const W001 = { name: '001', sub: '5 août 2010', wpt: '#1565C0' };
   const WAIG = { name: 'Aiguille du Midi', sub: '3842 m · 8 déc.', wpt: P.RED, root: true, photo: true };
+  const WSER = { name: 'Séracs', sub: '3460 m · 8 déc.', wpt: P.RED, root: true, photo: true };
+  const WABRI = { name: 'Abri Simond', sub: '3600 m · 8 déc.', wpt: P.RED, root: true };
   const WNEW = { name: 'Waypoint 1', sub: '1035 m · 8 déc.', wpt: P.RED, root: true };
+  /** The waypoints of the root, newest first as the list orders them (createdAt DESC): « Séracs » on the way down,
+   *  « Aiguille du Midi » (the capture), « Abri Simond » imported before the walk. */
+  const ROOT = [WSER, WAIG, WABRI];
+  /** The counts under the title, redrawn on the capture (« 8 waypoints » there): the 7 of the folder and the root. */
+  const libCount = (t, n) => fill(55, 59.5, 245, 18, t.dark ? '#133442' : '#163A4A') +
+    tx(56.6, 61.9, `7 traces · aucun itinéraire · ${n} waypoints`, 'bodySmall', t.dark ? '#B4C7CF' : '#C9D6DC');
   /** A row of the list as TracksScreen.kt lays it: a line on top, the mark in its 40 dp box (the line of a track in its
    *  colour, 26 dp, a pale halo at night; the disc of a waypoint, 32 dp), the name over its figures, the eye, the ⋮; a
    *  root item 20 dp to the left of an item of the folder. hl: the row just created. */
@@ -417,15 +425,16 @@
   /**
    * « Traces et waypoints » from its capture: the bar and the chips (with « + Nouveau dossier » when o.top is TOP_NOW),
    * the list between o.top and o.foot moved up by o.scroll, the rows after the captured ones redrawn (o.more). o.end:
-   * scrolled to the end of the list, 88 dp of margin under its last row (16 + the button + 16). Returns { html, dy }.
+   * scrolled to the end of the list, 88 dp of margin under its last row (16 + the button + 16), o.endPad while a
+   * message pushes the button up. Returns { html, dy }.
    */
   function library(t, o) {
-    const q = Object.assign({ top: TOP_A, foot: FOOT, scroll: 0, more: [T3, T2, W001, WAIG] }, o);
+    const q = Object.assign({ top: TOP_A, foot: FOOT, scroll: 0, more: [T3, T2, W001].concat(ROOT) }, o);
     const f = t.dark ? BS : BL, n = 11 + q.more.length;
     let dy = q.top - TOP_NOW - q.scroll;
-    if (q.end) dy = q.foot - (ROW0 + n * ROW + 88);
+    if (q.end) dy = q.foot - (ROW0 + n * ROW + (q.endPad || 88));
     const inner = libClean(t.dark) + q.more.map((r, i) => libRow(t, ROW0 + (11 + i) * ROW, r, i === q.more.length - 1)).join('');
-    const html = P.patch(f, 0, 0, CW, q.top, 0, 0) + fill(0, q.top, CW, CH - q.top, t.bg) +
+    const html = P.patch(f, 0, 0, CW, q.top, 0, 0) + libCount(t, 7 + q.more.filter((r) => r.root).length) + fill(0, q.top, CW, CH - q.top, t.bg) +
       `<div style="position:absolute;left:0;top:${q.top}px;width:${CW}px;height:${q.foot - q.top}px;overflow:hidden"><div style="position:absolute;left:0;top:${dy - q.top}px;width:${CW}px;height:${ROW0 + (n + 2) * ROW}px">${inner}</div></div>` +
       (q.foot === FOOT ? P.gestureBar(t) : '');
     return { html, dy };
@@ -445,19 +454,19 @@
   S['09-bibliotheque-A-replie'] = () => lib(L, { scroll: 2 * ROW }) + PLUS(L);
   S['09-bibliotheque-A-fin'] = () => lib(L, { end: true }) + PLUS(L);
   S['09-bibliotheque-A-creer'] = () => lib(L) + NEW(L) + P.scrim() + P.statusBar(true) + createSheet('Créer');
-  S['09-bibliotheque-dossier-actuel'] = () => P.cap(BLD);
+  S['09-bibliotheque-dossier-actuel'] = () => P.cap(BLD) + libCount(L, 10);
   S['09-bibliotheque-dossier'] = () => lib(L) + NEW(L) + P.menu(L, ['Renommer', 'Créer dans ce dossier…', 'Déplacer vers…', 'Exporter en GPX…', 'Exporter en KMZ…', 'Partager', 'Supprimer'], { right: 397.6, top: 240.4 - 48 });
   S['09-bibliotheque-dossier-creer'] = () => lib(L) + NEW(L) + P.scrim() + P.statusBar(true) + createSheet('Créer dans « cerknicko-jezero »');
-  S['09-bibliotheque-ligne-actuel'] = () => P.cap(BL);
+  S['09-bibliotheque-ligne-actuel'] = () => P.cap(BL) + libCount(L, 10);
   S['09-bibliotheque-ligne'] = () => {
     const l = library(L, { end: true });
-    const y = rowY(14, l.dy); // « Aiguille du Midi », the last row: no room below, its menu opens above its ⋮ (DropdownMenu)
+    const y = rowY(15, l.dy); // « Aiguille du Midi », near the end: no room below, its menu opens above its ⋮ (DropdownMenu)
     return l.html + PLUS(L) + P.menu(L, ['Modifier…', 'Afficher sur la carte', 'Renommer', 'Déplacer vers…', 'Exporter en GPX…', 'Exporter en KMZ…', 'Partager', 'Supprimer'], { right: 397.6, bottom: y + 4.57 });
   };
   /** Q13 B: « + » in the bar of the screen, before the search; the counts no longer fit. */
   S['09-bibliotheque-B'] = () => lib(L, { top: TOP_A }) + fill(50, 30, 263, 56, L.primary) +
     tx(56.6, 33.93, 'Traces et waypoints', 'titleLarge', '#FFFFFF') +
-    `<div style="position:absolute;left:56.6px;top:60.3px;width:201px;${tcss('bodySmall', '#CDE3EF')};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">7 traces · aucun itinéraire · 8 waypoints</div>` +
+    `<div style="position:absolute;left:56.6px;top:61.9px;width:201px;${tcss('bodySmall', '#C9D6DC')};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">7 traces · aucun itinéraire · 10 waypoints</div>` +
     box(275.6, 44, 24, 24, '', ic('add', '#FFFFFF', 24));
   /** Q13 C: « + Nouveau dossier » becomes « + Nouveau… », in the same place. */
   S['09-bibliotheque-C'] = () => lib(L, { top: TOP_NOW }) + fill(42, 140, 120, 36, L.bg) + tx(44, 149.7, 'Nouveau…', 'labelLarge', L.primary);
@@ -473,7 +482,7 @@
         <div style="margin-top:24px">${P.btn(t, 'Importer un fichier…', 'filled', { icon: 'upload_file' })}</div>
         <div style="margin-top:4px">${P.btn(t, 'Dessiner un itinéraire sur la carte')}</div></div>` + NEW(t) + P.gestureBar(t);
   };
-  S['09-bibliotheque-sombre-actuel'] = () => P.cap(BS);
+  S['09-bibliotheque-sombre-actuel'] = () => P.cap(BS) + libCount(D, 10);
   S['09-bibliotheque-sombre'] = () => lib(D) + NEW(D);
 
   /* ---------- 10. A waypoint created from the list (Q14) ---------- */
@@ -494,8 +503,9 @@
   S['10-waypoint-liste-centre'] = () => newWpt([['place', '45.877540, 6.885960', DD], posChip('crop_free', 'Centre de la carte', true), ['terrain', '3760 m · relief', PEN]]);
   S['10-waypoint-liste-B'] = () => newWpt([['place', '45.877540, 6.885960', DD], posChip('crop_free', 'Centre de la carte'), ['terrain', '3760 m · relief', PEN]]);
   S['10-waypoint-liste-C'] = () => newWpt([['gps_fixed', 'En attente de votre position…', ''], ['edit_location_alt', 'Saisir les coordonnées', '', L.primary]], { save: 'disabled' });
-  /** Saved: the list scrolled to the new row, a moment highlighted, and the message with « Voir sur la carte ». */
-  S['10-waypoint-enregistre'] = () => lib(L, { end: true, more: [T3, T2, W001, Object.assign({ hl: true }, WNEW), WAIG] }) +
+  /** Saved: the list scrolled to the new row, a moment highlighted, and the message with « Voir sur la carte »; the
+   *  button rises above the message and the margin under the last row grows as much (88 + 60 dp). */
+  S['10-waypoint-enregistre'] = () => lib(L, { end: true, endPad: 148, more: [T3, T2, W001, Object.assign({ hl: true }, WNEW)].concat(ROOT) }) +
     PLUS(L, { bottom: FOOT - 12 - 48 - 16 }) + P.snackbar(L, 'Waypoint enregistré.', 'Voir sur la carte', { bottom: FOOT - 12 });
 
 
@@ -639,7 +649,7 @@
     let h = P.cap('carte.jpg') + P.patch('cartes-et-calques-rando-hiver.jpg', 0, 826.48, CW, CH - 826.48, 0, 826.48) +
       box(12.19, top, 387.05, bottom - top, 'background:#FFFFFF;border-radius:18px;box-shadow:0 2px 8px rgba(0,0,0,.25);overflow:hidden',
         box(0, 0, 387.05, 56, `background:${t.primary}`) + box(16, 16, 24, 24, '', ic('arrow_back', '#FFFFFF', 24)) +
-        tx(60, 6, 'Hors ligne', 'titleMedium', '#FFFFFF', 'font-size:18px;line-height:24px;letter-spacing:0') + tx(60, 30, 'Tuiles stockées sur ce téléphone', 'bodySmall', '#CDE3EF') +
+        tx(60, 6, 'Hors ligne', 'titleMedium', '#FFFFFF', 'font-size:18px;line-height:24px;letter-spacing:0') + tx(60, 30, 'Tuiles stockées sur ce téléphone', 'bodySmall', '#C9D6DC') +
         box(347, 16, 24, 24, '', ic('close', '#FFFFFF', 24)) +
         rows.map((r, i) => {
           const y = 56 + i * 56 + (i >= 2 ? 1 : 0);

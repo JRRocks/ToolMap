@@ -220,7 +220,7 @@
   };
 
   /** The extended button of a list (ExtendedFloatingActionButton): 56 dp, 14 dp corners, petrol, icon then text; its
-   *  right edge 16 dp from the screen's, its foot 16 dp above the navigation bar. o.small: the round form (+). */
+   *  right edge 16 dp from the screen's, its foot 16 dp above the navigation bar. o.small: the collapsed form (+), 56 dp, same corners. */
   function fab(t, label, icon, o) {
     const q = o || {};
     const right = q.right || 395.43, bottom = q.bottom || 873.9;
