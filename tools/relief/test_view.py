@@ -6,17 +6,21 @@
    from the polar result to the map.
 2. Elevation tiles: the highest elevation within 300 m of known summits is close to their official altitude (a tile
    read with its rows upside down, or shifted, would put the summits elsewhere).
-3. Same verdict: for random points P around the previews' observer A (and two more, in the town and on a slope), the
+3. Same verdict: for random points P around the summit A (and two more, in the town and on a slope), the
    viewshed at P and the line of sight from A to P say the same thing (visible or not). Their samples differ (nearest
    ray, coarser zoom beyond 2.5 km, one sample per pixel instead of every 5 m), so a point that one sees and the other
    does not is accepted only when its margin is under TOLERANCE_M, which also stays under the precision of the
    elevations (SRTM, a few metres).
+4. The rounded summit: from the top of the Brévent, what each near-field rule and the known altitude change (visible
+   share of the 5 km disc, Chamonix seen or not, same verdict as the line of sight with the same rule, time); then the
+   observer of the previews (the Brévent waypoint, 2 525 m): same verdict, and the town centre seen.
 
 Usage: test_view.py <dem cache>   (exit code 1 when a check fails)
 """
 import math
 import os
 import sys
+import time
 
 import numpy as np
 
@@ -136,6 +140,73 @@ for label, (ox, oy) in OBSERVERS:
               f"{label}, {name}: same verdict on {n - int(differ.sum())} of {n} points "
               f"(visible {np.mean(by_los >= 0) * 100:.1f} %); the {int(differ.sum())} others are within {worst:.2f} m "
               f"of the limit for both (tolerance {tolerance} m); margins differ by {np.median(gaps):.2f} m (median)")
+
+
+# --- 4. The rounded summit: near-field rules and the known altitude.
+BREVENT = D.lonlat_to_px(6.8370, 45.9343, 13)          # summit point, as on the map (a waypoint)
+BREVENT_ALT = 2525.0                                    # official altitude (IGN); the relief says less
+centre = D.lonlat_to_px(6.8694, 45.9237, 13)
+cell = D.metres_per_px(45.93, 13)
+gy, gx = np.mgrid[-700:701:20, -700:701:20]
+inside_town = np.hypot(gx, gy) <= 700
+tx, ty = centre[0] + gx[inside_town] / cell, centre[1] + gy[inside_town] / cell
+tg = dem.sample(13, tx, ty)
+floor = tg < 1100.0                                     # the town on the valley floor, 700 m around its centre
+tx, ty, tg = tx[floor], ty[floor], tg[floor]
+cg = float(dem.sample(13, [centre[0]], [centre[1]])[0])
+RULES = (("every metre near the eye (the rule)", {}),
+         ("grid nodes near the eye", {"nodes": True}),
+         ("one cell ignored (13 m)", {"skip_m": 13.3}),
+         ("ground below the eye ignored within 30 m", {"edge_m": 30.0}),
+         ("... within 60 m", {"edge_m": 60.0}),
+         ("... within 100 m", {"edge_m": 100.0}),
+         ("known altitude, 2 525 m", {"known": BREVENT_ALT}))
+
+
+def disc_points(ox, oy, n, seed):
+    g = np.random.default_rng(seed)
+    r = 5000.0 * np.sqrt(g.uniform(0.0, 1.0, n)) / cell
+    a = g.uniform(0.0, 2.0 * math.pi, n)
+    return ox + r * np.sin(a), oy - r * np.cos(a)
+
+
+def measure(ox, oy, kw, xs, ys, ground):
+    times = []
+    for _ in range(3):
+        t0 = time.perf_counter()
+        polar = V.viewshed(dem, ox, oy, eye=1.7, radius=5000.0, **kw)
+        times.append((time.perf_counter() - t0) * 1000.0)
+    vs = V.clearance(polar, xs, ys, ground, 1.7)
+    los = np.array([V.line_of_sight(dem, ox, oy, x, y, **kw)["clearance"] for x, y in zip(xs, ys)])
+    differ = (vs >= 0.0) != (los >= 0.0)
+    worst = float(np.max(np.maximum(np.abs(los[differ]), np.abs(vs[differ])))) if differ.any() else 0.0
+    town = V.clearance(polar, tx, ty, tg, 1.7)
+    c = float(V.clearance(polar, [centre[0]], [centre[1]], [cg], 1.7)[0])
+    return {"visible": float(np.mean(vs >= 0.0) * 100), "town": float(np.mean(town >= 0.0) * 100), "centre": c,
+            "same": len(xs) - int(differ.sum()), "worst": worst, "ms": float(np.median(times))}
+
+
+print("From the highest point of the relief near the Brévent (A, 2 474 m; the official summit is 2 525 m):")
+ax_, ay_ = summit_observer()
+xs, ys = disc_points(ax_, ay_, 1500, 42)
+ground = dem.sample(13, xs, ys)
+for name, kw in RULES:
+    m = measure(ax_, ay_, kw, xs, ys, ground)
+    print(f"      {name:42s} visible {m['visible']:5.1f} %, town {m['town']:5.1f} % "
+          f"(centre {'seen' if m['centre'] >= 0 else 'hidden'}, {m['centre']:+7.1f} m), same verdict as the line of "
+          f"sight on {m['same']} of {len(xs)} (others within {m['worst']:.2f} m), {m['ms']:.0f} ms")
+    check(m["worst"] <= TOLERANCE_M, f"{name}: the viewshed and the line of sight apply it alike")
+
+# The previews' observer: the Brévent waypoint, eye on its known altitude.
+xs, ys = disc_points(*BREVENT, 1500, 43)
+ground = dem.sample(13, xs, ys)
+m = measure(*BREVENT, {"known": BREVENT_ALT}, xs, ys, ground)
+relief = float(dem.sample(13, [BREVENT[0]], [BREVENT[1]])[0])
+check(m["worst"] <= TOLERANCE_M,
+      f"the Brévent waypoint ({BREVENT_ALT:.0f} m, relief {relief:.0f} m): same verdict on {m['same']} of {len(xs)} "
+      f"points (visible {m['visible']:.1f} %), the others within {m['worst']:.2f} m of the limit")
+check(m["centre"] >= 0.0 and m["town"] >= 90.0,
+      f"the Brévent waypoint: Chamonix seen (centre {m['centre']:+.1f} m, {m['town']:.1f} % of the town)")
 
 print("all checks passed" if not failures else f"{len(failures)} check(s) failed")
 sys.exit(1 if failures else 0)

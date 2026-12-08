@@ -10,10 +10,11 @@ l'application** : rien ici n'est compilé par Gradle ni livré dans l'APK.
 | `dem.py` | Lecture des tuiles d'altitude Terrarium (plusieurs zooms), interpolation bilinéaire, chute apparente due à la courbure de la Terre et à la réfraction. |
 | `horizon.py` | Horizon d'un point par rayons (pas de 0,5°, bandes de distance : z13 jusqu'à 2,5 km, puis z12, z11, z10, z9 jusqu'à 60 km) et heures de soleil direct derrière les crêtes. |
 | `shadow.py` | Ombre portée du relief pour une direction du soleil : balayage sur une grille tournée (référence : lancer de rayons par pixel). |
-| `view.py` | Champ de vision (rayons, bandes de distance, premier hectomètre au mètre) et ligne de vue, partagés par les aperçus et le test. |
-| `test_view.py` | Test du champ de vision et de la ligne de vue : orientation sur un relief de synthèse (un mur dans six directions), tuiles d'altitude (sommets connus), même verdict des deux calculs sur des points tirés au hasard. Code de sortie 1 en cas d'échec. |
+| `view.py` | Champ de vision (rayons, bandes de distance, premier hectomètre au mètre, œil sur l'altitude connue quand elle dépasse le relief) et ligne de vue, partagés par les aperçus et les tests ; les règles du voisinage de l'œil mesurées et non retenues (nœuds de la grille, une maille ignorée, sol plus bas que l'œil ignoré) y sont en option. |
+| `test_view.py` | Test du champ de vision et de la ligne de vue : orientation sur un relief de synthèse (un mur dans six directions), tuiles d'altitude (sommets connus), même verdict des deux calculs sur des points tirés au hasard ; partie 4, le sommet arrondi : chaque règle près de l'œil depuis le haut du relief au Brévent (part visible, Chamonix vu ou non, accord avec la ligne de vue, temps), puis le waypoint du Brévent à 2 525 m doit voir Chamonix. Code de sortie 1 en cas d'échec. |
+| `near_field.py` | Les mêmes règles et l'altitude connue contre un relief plus fin : autour d'Innsbruck (relief à 10 m), une copie lissée comme le SRTM (10, 20 ou 30 m) comparée au relief fin depuis 9 sommets et 20 points tirés au hasard ; puis un point de crête d'où le relief fin ne voit pas la vieille ville. Télécharge lui-même ses tuiles (≈ 19 Mo). |
 | `make_previews.py`, `shoot.js` | Fonds de carte et chiffres des aperçus (`docs/previews/p41-relief/carte/`), puis leurs PNG (Playwright, 412 px CSS à l'échelle 2). |
-| `bench/` | Les mêmes calculs en Rust, sans dépendance, pour le coût (le langage du moteur natif, ADR-119). |
+| `bench/` | Les mêmes calculs en Rust, sans dépendance, pour le coût (le langage du moteur natif, ADR-119) ; à la fin, les règles près de l'œil et l'altitude connue, à 5 km, mesurées tour à tour. |
 | `jbench/Bench.java` | Les mêmes calculs sur la JVM, pour approcher le coût du repli Kotlin. |
 | `validate_sun.py`, `validate_library.py` | Comparaison avec l'algorithme SPA du NREL (bibliothèque `pvlib`). |
 | `run_horizon.py`, `run_shadow.py`, `measure_multires.py` | Les mesures reprises dans la spécification. |
@@ -35,6 +36,7 @@ venv/bin/python -I tools/relief/export_grid.py tools/relief cache/cham 45.9237 6
 cargo run --release --manifest-path tools/relief/bench/Cargo.toml -- cham_z13.f32 1536 13.2927
 java tools/relief/jbench/Bench.java cham_z13.f32 1536 13.2927
 venv/bin/python -I tools/relief/test_view.py cache/cham
+venv/bin/python -I tools/relief/near_field.py cache/ibk 20 10 30
 venv/bin/python -I tools/relief/make_previews.py cache/cham docs/previews/p41-relief/carte
 node tools/relief/shoot.js docs/previews/p41-relief
 ```
@@ -43,4 +45,4 @@ node tools/relief/shoot.js docs/previews/p41-relief
 de la brique de la Library (déclinaison prise à midi) pour mesurer son écart.
 
 Les résultats obtenus le 2026-12-08 (conteneur cloud, Xeon 2,1 GHz, un cœur) sont dans
-`docs/specs/relief-soleil-vue.md` § 9 et dans `docs/previews/p41-relief/rapport.md`.
+`docs/specs/relief-soleil-vue.md` § 10 et dans `docs/previews/p41-relief/rapport.md` (§ 3, § 11 et § 12).

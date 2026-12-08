@@ -18,6 +18,12 @@ impl Grid {
         let top = a + (b - a) * tx; let bot = c + (d - c) * tx;
         top + (bot - top) * ty
     }
+
+    #[inline]
+    fn node(&self, x: f64, y: f64) -> f64 {
+        if !(x >= 0.0 && y >= 0.0) || x as usize >= self.n || y as usize >= self.n { return f64::NEG_INFINITY; }
+        self.z[y as usize * self.n + x as usize] as f64
+    }
 }
 
 /// Shadow depth for a w x w window at (x0, y0), sun direction (sx, sy) in grid axes, tan of its elevation.
@@ -100,9 +106,14 @@ fn raymarch(g: &Grid, cell: f64, x0: usize, y0: usize, w: usize, sx: f64, sy: f6
 /// Viewshed: rays to every perimeter cell of a square of half side r (cells); along each ray one sample per metre up
 /// to near_m (the ground next to the observer, see tools/relief/view.py), then one sample per cell.
 /// Returns (rays, samples, visible fraction of samples).
-fn viewshed(g: &Grid, cell: f64, ox: f64, oy: f64, eye: f64, target: f64, r: usize, near_m: f64, clear: &mut Vec<f32>) -> (usize, usize, f64) {
+/// What hides near the eye (tools/relief/view.py): the ground every metre (the rule), or a rule measured against it.
+#[derive(Clone, Copy, Debug)]
+enum Near { Metre, Nodes, Skip(f64), Edge(f64) }
+
+fn viewshed(g: &Grid, cell: f64, ox: f64, oy: f64, eye: f64, target: f64, r: usize, near_m: f64, rule: Near, known: f64,
+            clear: &mut Vec<f32>) -> (usize, usize, f64) {
     let k = (1.0 - 0.13) / (2.0 * 6371008.8);
-    let h0 = g.bilinear(ox, oy) + eye;
+    let h0 = g.bilinear(ox, oy).max(known) + eye; // known altitude of the point, NEG_INFINITY when there is none
     let mut dirs: Vec<(f64, f64)> = Vec::with_capacity(8 * r);
     let rf = r as f64;
     for t in 0..(2 * r) {
@@ -128,7 +139,20 @@ fn viewshed(g: &Grid, cell: f64, ox: f64, oy: f64, eye: f64, target: f64, r: usi
             clear.push(c as f32);
             samples += 1;
             if c >= 0.0 { visible += 1; }
-            let slope = (z - drop - h0) / d;
+            let slope = match rule {
+                Near::Metre => (z - drop - h0) / d,
+                Near::Nodes if i < near => {
+                    // the grid node nearest to the sample, at its own distance; the observer's node hides nothing
+                    let (nx, ny) = ((ox + ux * d / cell).round(), (oy + uy * d / cell).round());
+                    if nx == ox.round() && ny == oy.round() { f64::NEG_INFINITY } else {
+                        let dn = ((nx - ox) * (nx - ox) + (ny - oy) * (ny - oy)).sqrt() * cell;
+                        (g.node(nx, ny) - dn * dn * k - h0) / dn
+                    }
+                }
+                Near::Nodes => (z - drop - h0) / d,
+                Near::Skip(m) => if d < m { f64::NEG_INFINITY } else { (z - drop - h0) / d },
+                Near::Edge(m) => { let s = (z - drop - h0) / d; if d < m && s <= 0.0 { f64::NEG_INFINITY } else { s } }
+            };
             if slope > best { best = slope; }
         }
     }
@@ -166,9 +190,27 @@ fn main() {
         let r = (r_m / cell) as usize;
         for &near_m in &[0.0f64, 100.0] {
             let mut ts = Vec::new(); let mut res = (0, 0, 0.0);
-            for _ in 0..7 { let t = Instant::now(); res = viewshed(&g, cell, (n / 2) as f64, (n / 2) as f64, 1.7, 1.7, r, near_m, &mut clear); ts.push(t.elapsed().as_secs_f64() * 1e3); }
+            for _ in 0..7 { let t = Instant::now(); res = viewshed(&g, cell, (n / 2) as f64, (n / 2) as f64, 1.7, 1.7, r, near_m, Near::Metre, f64::NEG_INFINITY, &mut clear); ts.push(t.elapsed().as_secs_f64() * 1e3); }
             println!("viewshed radius {:.1} km (single resolution, every metre up to {} m): {:.1} ms, {} rays, {} samples, visible {:.1}%",
                      r_m / 1000.0, near_m, median(ts), res.0, res.1, res.2 * 100.0);
         }
+    }
+    // Near-field rules and the known altitude (P41.5): same radius, measured in turns so that the load of the machine
+    // falls on all of them alike.
+    let r = (5000.0 / cell) as usize;
+    let (cx, cy) = ((n / 2) as f64, (n / 2) as f64);
+    let ground = g.bilinear(cx, cy);
+    let cases: [(&str, Near, f64); 6] = [("every metre near the eye", Near::Metre, f64::NEG_INFINITY),
+        ("grid nodes near the eye", Near::Nodes, f64::NEG_INFINITY), ("one cell ignored (13 m)", Near::Skip(13.3), f64::NEG_INFINITY),
+        ("ground below the eye ignored within 30 m", Near::Edge(30.0), f64::NEG_INFINITY),
+        ("... within 100 m", Near::Edge(100.0), f64::NEG_INFINITY), ("known altitude (relief + 50 m)", Near::Metre, ground + 50.0)];
+    let mut ts: Vec<Vec<f64>> = vec![Vec::new(); cases.len()];
+    for _ in 0..9 {
+        for (c, &(_, rule, known)) in cases.iter().enumerate() {
+            let t = Instant::now(); viewshed(&g, cell, cx, cy, 1.7, 1.7, r, 100.0, rule, known, &mut clear); ts[c].push(t.elapsed().as_secs_f64() * 1e3);
+        }
+    }
+    for (c, &(name, _, _)) in cases.iter().enumerate() {
+        println!("viewshed 5 km, {}: {:.1} ms", name, median(ts[c].clone()));
     }
 }

@@ -11,6 +11,18 @@ Near the observer both sample the ground every metre up to NEAR_M: there a few c
 seen kilometres away (0.4 m of ground 16 m from a summit hides 92 m at 3.6 km), and a sample every pixel (13 m) or
 every 5 m misses the crest of a rounded summit (measured by test_view.py: up to 140 m wrong at 5 km before this rule).
 
+Altitude of the observer: the 30 m relief (SRTM in France) lowers and rounds summits (the Brévent: 2 474 m for
+2 525 m). When the altitude of the point is known (a waypoint's altitude, the GPS or the barometer on site) and is
+above the relief, the eye stands on it ('known'). Measured by near_field.py on a 10 m relief smoothed like the French
+one: from 9 summits, the same verdict as the sharp relief on 91 % of the points instead of 85 %.
+
+The near-field rules 'nodes', 'skip_m' and 'edge_m' are kept for test_view.py and near_field.py, which measure them;
+none is used by the previews (spec § 7.1 and § 10):
+- nodes: up to NEAR_M, the ground is read at the grid nodes (pixel centres), without interpolation, at the node's
+  distance; the observer's own node is not an obstacle;
+- skip_m: the ground closer than skip_m hides nothing (GIS tools ignore the observer's cell);
+- edge_m: closer than edge_m, the ground lower than the eye hides nothing (as if one stepped to the edge).
+
 Viewshed: rays from the observer, then one sample per pixel of the distance band (horizon.BANDS); on each ray the
 running maximum of the obstacle slopes (z - drop - h0) / d; a target at distance L is visible when its own slope
 (z + target - drop - h0) / L reaches the maximum of the samples before it. A screen pixel takes the nearest ray.
@@ -48,10 +60,17 @@ def schedule(lat, radius, bands=H.BANDS, per_px=1):
     return np.array(ds), np.array(zs)
 
 
-def viewshed(dem, ox, oy, eye=1.7, radius=5000.0, k=0.13, rays=2880, bands=H.BANDS, per_px=1):
+def observer_ground(dem, x, y, known=None):
+    """Ground under the observer: the relief at the z13 pixel (x, y), or the known altitude when it is higher."""
+    ground = float(dem.sample(13, [x], [y])[0])
+    return max(ground, known) if known is not None else ground
+
+
+def viewshed(dem, ox, oy, eye=1.7, radius=5000.0, k=0.13, rays=2880, bands=H.BANDS, per_px=1, known=None,
+             nodes=False, skip_m=0.0, edge_m=0.0):
     """Polar viewshed from the z13 pixel (ox, oy): running maximum of the obstacle slopes on each ray."""
     olon, olat = D.px_to_lonlat(ox, oy, 13)
-    h0 = float(dem.sample(13, [ox], [oy])[0]) + eye
+    h0 = observer_ground(dem, ox, oy, known) + eye
     az = np.arange(rays) * 360.0 / rays
     sa, ca = np.sin(np.radians(az)), np.cos(np.radians(az))
     ds, zs = schedule(olat, radius, bands, per_px)
@@ -62,9 +81,22 @@ def viewshed(dem, ox, oy, eye=1.7, radius=5000.0, k=0.13, rays=2880, bands=H.BAN
         xz, yz = D.lonlat_to_px(olon, olat, z)
         px = xz + np.outer(sa, ds[sel]) / mz        # east: x grows
         py = yz - np.outer(ca, ds[sel]) / mz        # north: y shrinks
+        dist = np.broadcast_to(ds[sel][None, :], px.shape)
+        own = np.zeros(px.shape, dtype=bool)
+        if nodes and z == 13:
+            near = dist <= NEAR_M
+            nx, ny = np.floor(px) + 0.5, np.floor(py) + 0.5
+            own = near & (np.floor(px) == math.floor(xz)) & (np.floor(py) == math.floor(yz))
+            px, py = np.where(near, nx, px), np.where(near, ny, py)
+            dist = np.where(near, np.maximum(np.hypot(nx - xz, ny - yz) * mz, 1e-6), dist)
         e = dem.sample(z, px.ravel(), py.ravel()).reshape(px.shape)
-        slope[:, sel] = np.where(np.isnan(e), -np.inf,
-                                 (e - D.curvature_drop(ds[sel], k)[None, :] - h0) / ds[sel][None, :])
+        s = (e - D.curvature_drop(dist, k) - h0) / dist
+        slope[:, sel] = np.where(np.isnan(e) | own, -np.inf, s)
+    if skip_m > 0.0:
+        slope[:, ds < skip_m] = -np.inf
+    if edge_m > 0.0:
+        near = ds < edge_m
+        slope[:, near] = np.where(slope[:, near] > 0.0, slope[:, near], -np.inf)
     return {"ox": ox, "oy": oy, "lat": olat, "h0": h0, "eye": eye, "radius": radius, "k": k, "rays": rays,
             "ds": ds, "runmax": np.maximum.accumulate(slope, axis=1)}
 
@@ -86,14 +118,17 @@ def clearance(polar, x, y, ground, target=1.7):
     return np.where(dist <= polar["radius"], out, np.nan)
 
 
-def line_of_sight(dem, ax, ay, bx, by, eye=1.7, target=1.7, k=0.13, step=5.0):
-    """Line of sight from A (eye above the ground) to B (target above the ground), z13 pixels.
+def line_of_sight(dem, ax, ay, bx, by, eye=1.7, target=1.7, k=0.13, step=5.0, known=None, known_b=None,
+                  nodes=False, skip_m=0.0, edge_m=0.0):
+    """Line of sight from A (eye above the ground) to B (target above the ground), z13 pixels. 'known' and 'known_b'
+    are the known altitudes of A and B (used when above the relief); the near-field rules are those of viewshed().
 
-    Returns the profile and, for the sample that most exceeds the line (the obstacle), its distance, ground and gap
-    (metres above the line); 'clearance' is the margin at B in the viewshed's unit (metres missing or to spare at the
-    target): max over the samples of gap * L / d, negated."""
+    Returns the profile of the relief and, for the sample that most exceeds the line (the obstacle), its distance,
+    ground and gap (metres above the line); 'clearance' is the margin at B in the viewshed's unit (metres missing or to
+    spare at the target): max over the samples of gap * L / d, negated."""
     _, lat = D.px_to_lonlat(ax, ay, 13)
-    length = math.hypot(bx - ax, by - ay) * D.metres_per_px(lat, 13)
+    m13 = D.metres_per_px(lat, 13)
+    length = math.hypot(bx - ax, by - ay) * m13
     if length > NEAR_M:
         far = max(1, int((length - NEAR_M) / step))
         d = np.concatenate([np.arange(0.0, NEAR_M, NEAR_STEP_M), np.linspace(NEAR_M, length, far + 1)])
@@ -102,12 +137,30 @@ def line_of_sight(dem, ax, ay, bx, by, eye=1.7, target=1.7, k=0.13, step=5.0):
     n = len(d) - 1
     t = d / length
     z = dem.sample(13, ax + (bx - ax) * t, ay + (by - ay) * t)
+    za = observer_ground(dem, ax, ay, known)
+    zb = observer_ground(dem, bx, by, known_b)
     bulge = d * (length - d) / (2.0 * D.R_EARTH) * (1.0 - k)
-    line = z[0] + eye + (z[-1] + target - z[0] - eye) * t
+    line = za + eye + (zb + target - za - eye) * t
     gap = z + bulge - line
-    inner = slice(1, n)
-    kmax = int(np.argmax(gap[inner])) + 1
-    at_target = gap[inner] * length / d[inner]
-    return {"length": length, "d": d, "z": z, "line": line, "gap": gap,
+    # Obstacles as seen from A: slopes (z - drop - h0) / d, with the near-field rules of viewshed().
+    zo, do = z.copy(), d.copy()
+    own = np.zeros(len(d), dtype=bool)
+    if nodes:
+        near = d <= NEAR_M
+        px, py = ax + (bx - ax) * t, ay + (by - ay) * t
+        nx, ny = np.floor(px) + 0.5, np.floor(py) + 0.5
+        own = near & (np.floor(px) == math.floor(ax)) & (np.floor(py) == math.floor(ay))
+        zo = np.where(near, dem.sample(13, nx, ny), z)
+        do = np.where(near, np.hypot(nx - ax, ny - ay) * m13, d)
+    h0 = za + eye
+    inner = np.zeros(len(d), dtype=bool)
+    inner[1:n] = True
+    with np.errstate(divide="ignore", invalid="ignore"):
+        slope = (zo - D.curvature_drop(do, k) - h0) / do
+    keep = inner & ~own & (d >= skip_m) & ~((d < edge_m) & ~(slope > 0.0))
+    tslope = (zb + target - D.curvature_drop(length, k) - h0) / length
+    clear = float((tslope - np.max(slope[keep])) * length) if keep.any() else math.inf
+    kmax = int(np.argmax(np.where(keep, gap, -np.inf)))
+    return {"length": length, "d": d, "z": z, "line": line, "gap": gap, "a_ground": za, "b_ground": zb,
             "block_d": float(d[kmax]), "block_z": float(z[kmax]), "block_gap": float(gap[kmax]),
-            "clearance": -float(np.max(at_target))}
+            "clearance": clear}

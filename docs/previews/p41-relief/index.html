@@ -553,8 +553,9 @@ document.querySelectorAll("[data-view]").forEach(s => {
 });
 function viewPanel(el, variant) {
   const v = R.view;
-  el.innerHTML = band("i-relief", "Soleil et vue", `Depuis ce point · ${v.ground.toLocaleString("fr-FR")} m`) + seg("Vue") +
+  el.innerHTML = band("i-relief", "Soleil et vue", `Depuis ${v.name} · ${v.ground.toLocaleString("fr-FR")} m`) + seg("Vue") +
     `<div class="body">
+      <div class="line dim">Altitude du waypoint ; celle du relief : ${v.relief.toLocaleString("fr-FR")} m</div>
       <div class="setrow"><span>Hauteur d'œil</span><div class="stepper"><span class="b">−</span><span class="v">${fr(v.eye)} m</span><span class="b">+</span></div></div>
       <div class="setrow"><span>Voir</span><div class="chips"><span class="chip">le sol</span><span class="chip on">${icon("i-check")}une personne</span></div></div>
       <div class="setrow"><span>Rayon</span><div class="chips"><span class="chip">2 km</span><span class="chip on">${icon("i-check")}5 km</span><span class="chip">10 km</span><span class="chip">20 km</span></div></div>
@@ -604,7 +605,7 @@ document.querySelectorAll("[data-lospanel]").forEach(el => {
       <div class="verdict">${icon("i-eyeoff")}<div><div class="t">B n'est pas visible depuis A</div>
         <div class="s">Un relief à ${fr(L.block_d / 1000)} km (${L.block_z.toLocaleString("fr-FR")} m) dépasse la ligne de vue de ${Math.round(L.block_gap)} m.</div></div></div>
       <div style="margin-top:8px">${profile()}</div>
-      <div class="line dim">A : œil à ${fr(L.eye)} m · B : une personne (${fr(L.target)} m)</div>
+      <div class="line dim">A : ${L.name} (${L.a_ground.toLocaleString("fr-FR")} m, altitude du waypoint), œil à ${fr(L.eye)} m<br>B : une personne (${fr(L.target)} m)</div>
       <div class="btns"><div class="btn main">${icon("i-pin")}Viser B ici</div><div class="btn">${icon("i-swap")}Échanger A et B</div></div>
     </div>`;
 });

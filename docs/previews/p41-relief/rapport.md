@@ -9,7 +9,7 @@ Livré :
 |---|---|
 | `docs/specs/relief-soleil-vue.md` | La spécification : soleil, altitudes par bandes, horizon et soleil derrière les crêtes, ombre en calque, champ de vision, ligne de vue, moteur natif, hors ligne, mesures, interfaces pour P41.6 et P41.12. |
 | `docs/previews/p41-relief/index.html`, `img/` | 14 aperçus (PNG de 412 px CSS à l'échelle 2, et leur HTML) : 4 écrans d'aujourd'hui (rendus de l'application), 10 proposés. |
-| `docs/previews/p41-relief/questions.md` | 7 questions numérotées, réponse recommandée en premier, image à regarder. |
+| `docs/previews/p41-relief/questions.md` | 8 questions numérotées, réponse recommandée en premier, image à regarder. |
 | `docs/previews/p41-relief/carte/`, `rendus/` | Fonds des aperçus calculés (`make_previews.py`) et rendus Robolectric des écrans actuels. |
 | `tools/relief/` | Le prototype (Python, Rust, Java) et son mode d'emploi, hors du build. |
 
@@ -33,6 +33,9 @@ Aucun fichier de l'application, du journal, du plan, des décisions ni `version.
 4. **Écrit** la spécification, les aperçus et les questions.
 5. **Corrigé** après l'essai de la session maître : le champ de vision près de l'observateur, le menu d'un point
    (valeurs d'exemple, icône d'altitude) ; voir le § 11.
+6. **Mesuré**, après le deuxième essai de la session maître, les parades au sommet arrondi par le relief (depuis le
+   Brévent, l'outil cachait Chamonix) ; retenu l'altitude connue du point de départ ; aperçus 11, 12 et 14 refaits,
+   question 8 ajoutée ; voir le § 12.
 
 ## 2. Sources consultées
 
@@ -63,6 +66,9 @@ Aucun fichier de l'application, du journal, du plan, des décisions ni `version.
 | Horizon d'un point (720 rayons jusqu'à 60 km) | 28 à 36 ms en Python vectorisé ; stable dès 15 km de portée, 5 km insuffisants |
 | Soleil direct au centre de Chamonix | 12:09 → 16:06 le 8 déc., 09:25 → 17:22 le 20 mars, 07:37 → 18:48 le 21 juin |
 | Sensibilité : relief faux de 10 m | heures déplacées de 20 à 60 s ; 30 m d'erreur sur une crête à 2 km : 3 à 6 min estimées |
+| Vue depuis le haut du relief au Brévent selon la règle près de l'œil (`test_view.py`, partie 4) | visible 15,4 % (sol au mètre), 12,4 % (nœuds de la grille), 15,5 % (une maille ignorée), 20,9, 31,5 et 39,7 % (sol plus bas que l'œil ignoré jusqu'à 30, 60, 100 m), 52,9 % (altitude connue, 2 525 m) ; Chamonix vu seulement avec 100 m ignorés ou l'altitude connue ; même verdict que la ligne de vue sur 1 489 à 1 498 points sur 1 500, les autres à moins de 3,4 m de la limite |
+| Relief lissé comme le SRTM contre relief à 10 m (Innsbruck, 9 sommets, `near_field.py`) | même verdict 84,7 % (sol au mètre), 83,9 à 86,0 % (autres règles), **90,8 % avec l'altitude connue** (lissage 20 m ; 10 m : 86,5 → 93,1 % ; 30 m : 83,6 → 89,4 %) ; ignorer le sol plus bas que l'œil sur 60 à 100 m fait « voir » depuis une crête 95 à 100 % d'un lieu caché |
+| Coût des règles près de l'œil (Rust, 5 km) | 25 à 28 ms (sol au mètre), 24 à 31 ms (altitude connue), 24 à 35 ms (autres règles) : dans le bruit de la machine |
 | Altitudes d'une zone hors ligne (zooms 9 à 13, marges jusqu'à 60 km) | 12 Mo (5 km), 14 Mo (10 km), 23 Mo (20 km), 49 Mo (40 km) |
 
 ## 4. Brique de la Library reprise : `astro-soleil-lune`
@@ -86,6 +92,10 @@ Aucun fichier de l'application, du journal, du plan, des décisions ni `version.
   plein soleil et en mode nuit ; les aperçus ont un fond simulé.
 - **Sur le terrain** : l'heure réelle d'arrivée du soleil derrière une crête comparée au calcul (erreurs du SRTM dans
   les falaises, arbres) ; un point visible annoncé et vraiment vu.
+- **Sur un relief fin en France** : le service d'altitudes de l'IGN (`data.geopf.fr`) est fermé à ce conteneur (refus
+  du proxy, 403) ; la vue depuis le Brévent n'a pas été comparée à un relief à 1 ou 5 m. Le contrôle a été fait sur le
+  relief à 10 m de l'Autriche, lissé comme le nôtre (spécification § 10). L'altitude de la position (GPS, baromètre)
+  et son incertitude n'ont pas été essayées sur un sommet.
 - **Hors ligne** : le comportement avec des altitudes en partie téléchargées (prévu en § 9 de la spécification, pas
   essayé).
 - Les écrans proposés sont des reconstitutions HTML, pas des rendus Compose (aucun code d'application dans une
@@ -105,9 +115,9 @@ l'écran (les aperçus de cette session, une fois choisis, en tiennent lieu).
 | P41.4.4 | `:data` : calque `relief-shadow` servi par `TileInterceptor` (soleil dans l'adresse), calcul par tuile d'altitude, découpe aux zooms 14 à 17, altitudes manquantes. | Tuile identique à la référence pour une position du soleil ; hors ligne, aucune requête réseau ; altitudes absentes : tuile non dessinée et `Problems.expected` ; tests d'adresse et de découpe. |
 | P41.4.5 | `:app` : l'outil « Soleil et vue » (onglets), onglet Soleil (date, curseur, légende), calque d'ombre, fiche du point, entrée dans les menus (questions 1, 2, 3). | Rendus Robolectric conformes aux aperçus validés ; capture de l'émulateur à côté de l'aperçu ; ombre recalculée au lâcher du curseur ; `docs/specs/ui-index.md` à jour. |
 | P41.4.6 | Hors ligne : la ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » (question 7), après son aperçu. | Taille annoncée à 20 % près de la taille téléchargée ; l'outil marche hors ligne sur la zone enregistrée et dit « Altitudes manquantes » ailleurs. |
-| P41.5.1 | `:core` : `Viewshed` (résultat polaire, dégagement en mètres, réfraction lumière ou radio) et `LineOfSight`, le sol lu au mètre sur les 100 premiers mètres ; noyau Rust `viewshedRays` et parité. | Sur un plan, l'horizon visible est à `√(2Rh / (1 − k))` à 1 % près ; un mur cache ce qu'il doit, dans toutes les directions ; A voit B si et seulement si B voit A à hauteurs égales ; bandes ≥ 98 % identiques au zoom 13 partout ; pour des points P tirés au hasard autour d'un sommet, d'un fond de vallée et d'une pente, le champ de vision en P et `LineOfSight(A, P)` donnent le même verdict, sauf à quelques mètres de la limite (comme `tools/relief/test_view.py`) ; parité au bit près. |
+| P41.5.1 | `:core` : `Viewshed` (résultat polaire, dégagement en mètres, réfraction lumière ou radio) et `LineOfSight`, le sol lu au mètre sur les 100 premiers mètres, l'œil sur `max(relief, altitude connue)` (question 8) ; noyau Rust `viewshedRays` et parité. | Sur un plan, l'horizon visible est à `√(2Rh / (1 − k))` à 1 % près ; un mur cache ce qu'il doit, dans toutes les directions ; A voit B si et seulement si B voit A à hauteurs égales ; bandes ≥ 98 % identiques au zoom 13 partout ; pour des points P tirés au hasard autour d'un sommet, d'un fond de vallée et d'une pente, le champ de vision en P et `LineOfSight(A, P)` donnent le même verdict, sauf à quelques mètres de la limite (comme `tools/relief/test_view.py`) ; depuis des sommets abaissés par le relief, avec leur altitude connue, même verdict qu'un relief plus fin sur au moins 5 points de pourcentage de plus qu'avec le relief seul (`tools/relief/near_field.py` : 90,8 % au lieu de 84,7 %) ; une altitude connue plus basse que le relief ne change rien ; l'altitude de la position n'est prise qu'une fois son incertitude retranchée ; parité au bit près. |
 | P41.5.2 | `:data` : calque `relief-view`, du résultat polaire aux tuiles sans trigonométrie. | Tuile conforme au résultat polaire ; parité ; cache par observateur et réglages. |
-| P41.5.3 | `:app` : onglets Vue et Ligne de vue (questions 4, 5), profil d'altitude existant avec la ligne de vue. | Rendus conformes aux aperçus validés, capture de l'émulateur ; verdict et dégagement justes sur un cas de test. |
+| P41.5.3 | `:app` : onglets Vue et Ligne de vue (questions 4, 5, 8), profil d'altitude existant avec la ligne de vue. | Rendus conformes aux aperçus validés, capture de l'émulateur ; verdict et dégagement justes sur un cas de test ; le panneau dit l'altitude de départ et sa source (waypoint, position, relief). |
 | P41.5.4 | Pour P41.12 : hauteur de mât, réfraction radio, union de plusieurs antennes (meilleur dégagement), résultats gardés par antenne. | Test : l'union vaut le maximum des dégagements ; coût mesuré pour 10 antennes à 20 km ; interface relue avec la session `p41-couches`. |
 
 Ordre conseillé : P41.4.1 et P41.4.2 (sans écran, débloquent P41.6), puis P41.4.3 et P41.5.1 (calculs et mesures sur
@@ -134,7 +144,9 @@ l'émulateur), puis P41.4.4, P41.5.2, P41.4.5, P41.5.3, P41.4.6 ; P41.5.4 avec P
 
 ## 8. Domaines réseau
 
-Aucun domaine ne m'a été fermé. Joints sans difficulté : `s3.amazonaws.com` (tuiles Terrarium), `github.com` et
+Un domaine fermé : `data.geopf.fr` (service d'altitudes de l'IGN, pour comparer la vue à un relief fin), refusé par
+le proxy (403). Je ne l'ai pas demandé : le relief à 10 m de l'Autriche, sur le même hôte que les autres tuiles, a
+suffi au contrôle (§ 12). Joints sans difficulté : `s3.amazonaws.com` (tuiles Terrarium), `github.com` et
 `raw.githubusercontent.com`, `pypi.org` (numpy, pillow, pvlib), `fonts.googleapis.com`. Une gêne : Robolectric n'a pas
 réussi à télécharger lui-même `android-all-instrumented` (erreur d'entrée-sortie de son `MavenArtifactFetcher`) ; je
 l'ai placé dans `~/.m2` depuis `maven-central.storage-download.googleapis.com`, puis les rendus ont marché.
@@ -162,8 +174,13 @@ l'ai placé dans `~/.m2` depuis `maven-central.storage-download.googleapis.com`,
 - La ligne de vue depuis la position GPS en direct vers un waypoint (« le refuge me voit-il maintenant ? »).
 - La zone de Fresnel pour la portée des talkies-walkies (fréquence, marge), au-delà de la vue directe.
 - Le fuseau horaire du point (carte des fuseaux hors ligne) pour les heures d'un lieu à l'étranger.
+- L'altitude d'un sommet touché sur la carte, prise dans une base des sommets (la même que pour les noms) : la vue
+  juste depuis un sommet sans waypoint (question 8, limite).
 
 ## 11. Pourquoi les aperçus 11 et 14 semblaient se contredire (essai de la session maître, 2026-12-08)
+
+Ce paragraphe parle des aperçus de la première correction, où A était le plus haut du relief (2 474 m). Depuis le
+deuxième essai, ils partent du waypoint du Brévent (§ 12).
 
 La session maître a vu, pour le même observateur A (2 474 m), un profil de A vers B (aperçu 14) qui descend en pente
 creuse jusque vers 2,4 km, et pourtant rien de visible le long du trait A → B dans le champ de vision (aperçu 11), puis
@@ -216,8 +233,9 @@ de 250 m de B ; le point visible le plus proche est à 256 m de B, 250 m à gauc
 
 **Ce qu'on en tire pour l'outil** : depuis le point le plus haut d'un sommet arrondi, le sommet lui-même cache les
 pentes raides juste en dessous. C'est vrai sur le terrain, où il faut s'avancer au bord pour voir en contrebas, mais
-le relief à 30 m arrondit et abaisse aussi les sommets pointus. La spécification le dit dans ses limites (§ 12) :
-pour voir une pente, placer le point au bord de cette pente. Les choix proposés ne changent pas.
+le relief à 30 m arrondit et abaisse aussi les sommets pointus. La spécification le disait alors dans ses limites :
+pour voir une pente, placer le point au bord de cette pente. Le deuxième essai de la session maître a montré que cela
+ne suffisait pas (depuis le Brévent, l'outil cachait Chamonix) : voir le § 12.
 
 **Les deux autres corrections** : le menu d'un point montrait 45.83200, 6.86500 (le sommet du mont Blanc) avec
 « 282 m · relief », valeur du test de rendu. Il montre maintenant « 4771 m · relief », l'altitude que le relief
@@ -226,6 +244,58 @@ valeur dans `CenterQuickMenuRenderTest` le temps du rendu (changement non gardé
 que ce sont des valeurs d'exemple. Dans 02 et 03, l'icône d'altitude est celle de l'application (`ic_wp_peak`, le
 triangle de 01) au lieu de deux sommets pleins.
 
+## 12. Le sommet arrondi : parades mesurées (deuxième essai de la session maître, 2026-12-08)
+
+La session maître a relevé que, depuis le haut du Brévent (aperçu 11), l'outil cachait presque toute la pente et le
+fond de la vallée de Chamonix, à 2,5 km au sud-est et 1 400 m plus bas, alors que le Brévent est le belvédère connu
+pour voir Chamonix et le massif.
+
+**Cause** : le relief à 30 m (SRTM) abaisse et arrondit les sommets. Au Brévent, il dit 2 474 m au plus haut et
+2 466 m au point du sommet, pour 2 525 m. L'œil, 1,7 m au-dessus de ce dôme, a devant lui un sol qui s'arrondit : de
+15 à 100 m de lui, ce sol dépasse déjà la ligne vers le fond de la vallée. Du vrai sommet, 51 à 59 m plus haut, la
+pente raide est sous les yeux. La lecture du sol au mètre (§ 11) n'y est pour rien : elle lit juste le relief qu'on
+lui donne ; c'est le relief qui est faux au sommet.
+
+**Parades mesurées** (`tools/relief/test_view.py` partie 4 sur Chamonix, `tools/relief/near_field.py` contre un relief
+à 10 m, `tools/relief/bench/` pour le temps ; spécification § 10) :
+
+| Parade | Depuis le haut du relief au Brévent : visible, Chamonix | Désaccords avec la ligne de vue, sur 1 500 points | Même verdict que le relief à 10 m (9 sommets, lissage 20 m) | Temps (Rust, 5 km) |
+|---|---|---|---|---|
+| Aucune : le sol lu tous les mètres (aperçus de la première correction) | 15,4 % ; caché (il manque 741 m au centre) | 4 | 84,7 % | 25 à 28 ms |
+| Le sol lu aux nœuds de la grille, sans interpolation, près de l'œil | 12,4 % ; caché (814 m) | 2 | 83,9 % | 26 à 33 ms |
+| Le sol ignoré à moins d'une maille (13 m), comme beaucoup d'outils SIG | 15,5 % ; caché (741 m) | 4 | 84,9 % | 24 à 28 ms |
+| Le sol plus bas que l'œil ignoré jusqu'à 30 m | 20,9 % ; caché (520 m) | 4 | 84,9 % | 27 à 34 ms |
+| … jusqu'à 60 m | 31,5 % ; la moitié de la ville (centre caché, 16 m) | 6 | 84,9 % | non mesuré |
+| … jusqu'à 100 m | 39,7 % ; vu (96 % de la ville) | 7 | 85,0 % | 26 à 35 ms |
+| **L'altitude connue (2 525 m) : l'œil sur `max(relief, altitude connue)`** | **52,9 % ; vu (97 % de la ville)** | 11 | **90,8 %** | **24 à 31 ms** |
+
+Les désaccords avec la ligne de vue sont tous à moins de 3,4 m de la limite pour les deux calculs : chaque parade
+s'applique de la même façon aux deux. Les temps des parades sont dans le bruit de la machine partagée (± 20 %).
+
+- **Les deux parades suggérées ne tiennent pas.** Les nœuds de la grille aggravent (12,4 % au lieu de 15,4 % ; 83,9 %
+  au lieu de 84,7 % contre le relief fin) : un nœud voisin, pris à sa pleine hauteur, peut dépasser le sol interpolé
+  sous l'œil et cacher la pente. Ignorer une maille ne change rien : le sol qui cache est entre 15 et 100 m de l'œil,
+  pas dans la première maille.
+- **Ignorer le sol plus bas que l'œil sur 60 à 100 m** montre Chamonix, mais ce réglage ne sait pas s'il est sur un
+  sommet arrondi par le relief ou sur un vrai replat : depuis un point de crête au-dessus d'Innsbruck d'où le relief à
+  10 m ne voit rien de la vieille ville, il en montre 95 à 100 %. Contre le relief fin, il ne gagne rien (85,0 %).
+- **L'altitude connue corrige la cause** : l'œil est remis à la hauteur du vrai sommet. Elle ne dépend d'aucun réglage
+  de distance, ne joue que si elle dépasse le relief (surtout aux sommets et sur les crêtes, que le relief abaisse) et
+  ne coûte rien (un `max`). Contre le relief fin, depuis le vrai sommet : 90,8 % de même verdict au lieu de 84,7 %
+  (lissage 10 m : 93,1 au lieu de 86,5 ; 30 m : 89,4 au lieu de 83,6) ; le pire sommet passe de 67,0 à 86,5 %. Fausse
+  de 10 m vers le bas, elle garde la moitié du gain (88,0 %) : d'où, pour la position sur place, l'altitude moins son
+  incertitude, qui ne fait jamais voir plus loin que du vrai point. Elle vient d'un waypoint (`ele`, saisie dans sa
+  fiche ou d'un GPX) ou de la position (`AltitudeStatus`) ; un point touché sur la carte n'en a pas.
+- **Recommandé : l'altitude connue** (question 8 a), le sol toujours lu au mètre près de l'œil. **Limite**, dite en une
+  phrase dans la question 8 : sans altitude connue (un point touché sur la carte), le relief à 30 m abaisse et arrondit
+  les sommets, et la vue depuis un sommet en montre à peu près la moitié (13 % au lieu de 23 % sur ces 9 sommets).
+
+**Refait avec la parade** : aperçus 11, 12 et 14, depuis un waypoint au sommet du Brévent qui porte 2 525 m (le relief
+y dit 2 466 m) : 63 % de la partie montrée visible (13 % avec le relief seul), Chamonix vu ; le panneau de la vue dit
+« Altitude du waypoint ; celle du relief : 2 466 m », celui de la ligne de vue « A : Le Brévent (2 525 m, altitude du
+waypoint) » ; la ligne de vue vers B reste coupée, par un relief à 3,3 km (1 824 m) qui la dépasse de 67 m (72 m avec
+le relief seul). Spécification § 7.1, 7.2, 10 et 12 ; question 8.
+
 2026-12-08, après l'essai de la session maître : champ de vision et ligne de vue lus au mètre sur les 100 premiers
 mètres (le champ de vision manquait le haut arrondi du sommet), test `tools/relief/test_view.py` ajouté (orientation,
 tuiles, même verdict sur des points tirés au hasard), aperçus 11, 12 et 14 refaits (17 % visible au lieu de 19 % ; B,
@@ -233,5 +303,14 @@ tuiles, même verdict sur des points tirés au hasard), aperçus 11, 12 et 14 re
 Blanc) au lieu de 282 m, rendu 01 refait, icône d'altitude de l'application dans 02 et 03, valeurs d'exemple dites
 dans les légendes ; légendes 9 et 11 raccourcies (elles étaient coupées) ; spécification (§ 7.1, 7.2, 10, 12) et
 bancs Rust et JVM mis à jour.
+
+2026-12-08, après le deuxième essai de la session maître : parades au sommet arrondi mesurées (sol aux nœuds de la
+grille, une maille ignorée, sol plus bas que l'œil ignoré jusqu'à 30, 60 ou 100 m, altitude connue) sur le Brévent,
+avec Chamonix, et contre le relief à 10 m de l'Autriche lissé comme le nôtre (`tools/relief/near_field.py`) ; temps
+en Rust ; retenu l'altitude connue (waypoint, ou position moins son incertitude), qui fait voir Chamonix et donne le
+même verdict que le relief fin sur 91 % des points au lieu de 85 % ; aperçus 11, 12 et 14 refaits depuis le waypoint
+du Brévent (2 525 m ; 63 % visible au lieu de 13 % ; B caché de 67 m par un relief à 3,3 km, 1 824 m) ; question 8
+ajoutée, recommandation en premier et limite en une phrase ; `test_view.py` (partie 4), spécification (§ 7.1, 7.2,
+10, 12) et rapport (§ 12) mis à jour.
 
 Conception prête, en attente des choix

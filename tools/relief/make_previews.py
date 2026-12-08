@@ -161,15 +161,15 @@ card = {
 print(f"card: ground {ground:.0f} m, direct sun {card['direct']}, noon {card['noon']} ({card['noon_el']} deg), "
       f"events {card['events']}")
 
-# --- Viewshed from a summit north-west of the town (highest z13 pixel near the given point).
-bx, by = D.lonlat_to_px(6.835, 45.934, 13)
-g = dem.levels[13].grid(int(bx) - 110, int(by) - 110, 220, 220)
-j, i = np.unravel_index(np.nanargmax(g), g.shape)
-ox, oy = int(bx) - 110 + i + 0.5, int(by) - 110 + j + 0.5
-olon, olat = D.px_to_lonlat(ox, oy, 13)
+# --- Viewshed from the Brévent, a summit north-west of the town, opened from a waypoint at its summit that carries the
+# official altitude: the 30 m relief puts the summit lower and rounder, so the eye stands on the known altitude
+# (spec § 7.1; measured by test_view.py and near_field.py).
+NAME, A_LON, A_LAT, A_KNOWN = "Le Brévent", 6.8370, 45.9343, 2525.0
+ox, oy = D.lonlat_to_px(A_LON, A_LAT, 13)
 EYE, TARGET, RADIUS, K = 1.7, 1.7, 5000.0, 0.13
-polar = V.viewshed(dem, ox, oy, EYE, RADIUS, K, rays=2880)
+polar = V.viewshed(dem, ox, oy, EYE, RADIUS, K, rays=2880, known=A_KNOWN)
 oground = polar["h0"] - EYE
+a_relief = float(dem.sample(13, [ox], [oy])[0])
 clear = V.clearance(polar, X, Y, E, TARGET)        # metres to spare (visible) or missing (hidden), NaN outside
 inside = ~np.isnan(clear)
 visible = inside & (clear >= 0.0)
@@ -177,27 +177,31 @@ vis_pct = visible.sum() / inside.sum() * 100
 save(over(base, (20, 145, 140), 0.40 * visible), "carte-vue-a.jpg")
 save(over(base, (27, 42, 51), 0.38 * (inside & ~visible)), "carte-vue-b.jpg")
 ocss = to_css(ox, oy)
-view = {"observer_css": [round(ocss[0], 1), round(ocss[1], 1)], "ground": round(oground), "eye": EYE, "target": TARGET,
+view = {"observer_css": [round(ocss[0], 1), round(ocss[1], 1)], "name": NAME, "ground": round(oground),
+        "relief": round(a_relief), "eye": EYE, "target": TARGET,
         "radius_km": RADIUS / 1000, "radius_css": round(RADIUS / cell13 / S13, 1), "visible_pct": round(vis_pct),
         "rays": polar["rays"], "samples_per_ray": len(polar["ds"])}
-print(f"viewshed: observer {oground:.0f} m at css {ocss[0]:.0f},{ocss[1]:.0f}, visible {vis_pct:.0f}% of the {RADIUS / 1000:.0f} km disc "
+print(f"viewshed: {NAME}, eye on {oground:.0f} m (relief {a_relief:.0f} m) at css {ocss[0]:.0f},{ocss[1]:.0f}, "
+      f"visible {vis_pct:.0f}% of the {RADIUS / 1000:.0f} km disc "
       f"(pixels of the screen), {polar['rays']} rays x {len(polar['ds'])} samples")
 
 # --- Line of sight from the observer to B, a point 3.6 km away hidden behind a bump at 3.3 km (chosen in the first version
 # of the previews among the hidden points 2.5 to 5 km away, visible on screen above the panel; kept since).
 B_LON, B_LAT = 6.875019, 45.952402
 bxg, byg = D.lonlat_to_px(B_LON, B_LAT, 13)
-sight = V.line_of_sight(dem, ox, oy, bxg, byg, EYE, TARGET, K)
+sight = V.line_of_sight(dem, ox, oy, bxg, byg, EYE, TARGET, K, known=A_KNOWN)
 L, dline, prof = sight["length"], sight["d"], sight["z"]
 bcss = to_css(bxg, byg)
 step = max(1, len(dline) // 220)
 los_data = {
     "a_css": [round(ocss[0], 1), round(ocss[1], 1)], "b_css": [round(bcss[0], 1), round(bcss[1], 1)],
     "length_m": round(L), "profile": [[round(float(d)), round(float(z), 1)] for d, z in zip(dline[::step], prof[::step])],
-    "a_ground": round(float(prof[0])), "b_ground": round(float(prof[-1])), "eye": EYE, "target": TARGET,
+    "name": NAME, "a_ground": round(sight["a_ground"]), "a_relief": round(float(prof[0])),
+    "b_ground": round(float(prof[-1])), "eye": EYE, "target": TARGET,
     "block_d": round(sight["block_d"]), "block_z": round(sight["block_z"]), "block_gap": round(sight["block_gap"], 1),
 }
-print(f"line of sight: {L:.0f} m, A {prof[0]:.0f} m -> B {prof[-1]:.0f} m, blocked at {sight['block_d']:.0f} m "
+print(f"line of sight: {L:.0f} m, A {sight['a_ground']:.0f} m (relief {prof[0]:.0f} m) -> B {prof[-1]:.0f} m, "
+      f"blocked at {sight['block_d']:.0f} m "
       f"({sight['block_z']:.0f} m), {sight['block_gap']:.1f} m above the line; at B the line of sight misses "
       f"{-sight['clearance']:.1f} m, the viewshed {-float(V.clearance(polar, [bxg], [byg], [prof[-1]], TARGET)[0]):.1f} m")
 

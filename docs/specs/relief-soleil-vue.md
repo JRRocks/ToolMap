@@ -12,7 +12,7 @@ Un seul outil, **« Soleil et vue »**, ouvert sur un point de la carte, avec tr
 | Onglet | Ce qu'il montre | Réglages |
 |---|---|---|
 | **Soleil** | La carte s'assombrit là où le relief cache le soleil, à la date et à l'heure choisies (aperçus 7, 8). Toucher la carte ouvre la **fiche du point** : l'heure où le soleil arrive et repart derrière les crêtes, le lever et le coucher sans relief, le midi solaire, l'heure dorée, l'heure bleue, la nuit, et l'horizon du point avec la course du soleil (aperçus 9, 10). | Date (jour précédent, suivant, « Maintenant ») et heure (curseur sur la journée, marques du lever, du midi et du coucher). |
-| **Vue** | Depuis le point et une hauteur d'œil, tout ce qui est visible à la ronde (aperçus 11, 12). | Hauteur d'œil (1,7 m par défaut), ce qu'on cherche à voir (le sol, ou une personne de 1,7 m), rayon (2, 5, 10 ou 20 km). |
+| **Vue** | Depuis le point et une hauteur d'œil, tout ce qui est visible à la ronde (aperçus 11, 12). Depuis un waypoint ou sa position, l'œil part de leur altitude quand elle dépasse celle du relief (sommets, § 7.1, question 8). | Hauteur d'œil (1,7 m par défaut), ce qu'on cherche à voir (le sol, ou une personne de 1,7 m), rayon (2, 5, 10 ou 20 km). |
 | **Ligne de vue** | Entre le point A et un point B visé avec la croix : se voient-ils ? Profil d'altitude avec la ligne de vue, l'obstacle et ce qui manque, en mètres (aperçu 14). | B (« Viser B ici »), « Échanger A et B ». |
 
 Ce qui ouvre l'outil (où il vit sans encombrer les menus) est la question 1 de `questions.md` : variante A
@@ -230,13 +230,32 @@ moins de cellules (gain estimé, pas encore mesuré). **À mesurer sur l'émulat
 
 ### 7.1 Champ de vision
 
-`Viewshed.compute(relief, lat, lon, observerHeightM, targetHeightM, radiusM, refraction)` :
+`Viewshed.compute(relief, lat, lon, knownAltitudeM, observerHeightM, targetHeightM, radiusM, refraction)` :
 
+- **Altitude de l'œil** : `max(relief au point, altitude connue) + hauteur d'œil`. L'altitude connue est celle du
+  waypoint d'où part la vue (`ele`, saisie dans sa fiche ou venue d'un GPX) ou, depuis « ma position », celle du
+  téléphone sur place (`AltitudeStatus.altitude` : GPS au-dessus du niveau de la mer, ou baromètre) **moins son
+  incertitude** (`uncertaintyMeters` ; sans incertitude connue, elle n'est pas prise) : l'altitude la plus basse que
+  permet la mesure, pour ne jamais voir plus loin que du vrai point (10 m trop basse, elle garde la moitié du gain,
+  § 10). Un point touché sur la carte n'en a pas (`null`). Raison : le relief à 30 m abaisse et arrondit les sommets
+  (le Brévent : 2 466 m au point du sommet, 2 474 m au plus haut du relief, 2 525 m en vrai) ; l'œil posé sur ce dôme,
+  1,7 m au-dessus, ne voit plus les pentes ni la vallée en contrebas, qu'on voit du vrai sommet. Avec l'altitude
+  connue, il retrouve la vue : depuis le Brévent, 52,9 % du disque de 5 km au lieu de 15,4 %, et Chamonix vu (§ 10,
+  question 8). Une altitude connue plus basse que le relief (une saisie fausse, un GPS imprécis) n'est pas prise :
+  l'œil ne s'enterre jamais. Le panneau dit d'où vient l'altitude (« altitude du waypoint », « de la position »,
+  « du relief ») et donne aussi celle du relief.
 - Rayons depuis l'observateur, en nombre assez grand pour ne laisser aucun trou d'un pixel au bord de chaque bande
   (≈ 1 500 à 1 800 rayons jusqu'à 60 km) ; mêmes échantillons par bandes que l'horizon, et en plus **un échantillon
   par mètre sur les 100 premiers mètres**. Près de l'observateur, quelques décimètres de sol décident de ce qu'on voit
-  à des kilomètres (aperçus 11 et 14 : 0,4 m de sol à 16 m du sommet cachent 92 m à 3,6 km) ; un échantillon par
-  pixel (13 m) manquait le haut d'un sommet arrondi et se trompait jusqu'à 140 m à 5 km (§ 10).
+  à des kilomètres (depuis le haut du relief au Brévent, 2 474 m : 0,4 m de sol à 16 m de l'œil cachent 92 m à
+  3,6 km) ; un échantillon par pixel (13 m) manquait le haut d'un sommet arrondi et se trompait jusqu'à 140 m à 5 km
+  (§ 10).
+- Règles du voisinage de l'œil **mesurées et non retenues** (§ 10) : lire le sol aux nœuds de la grille, sans
+  interpolation ; ignorer le sol à moins d'une maille (13 m), comme beaucoup d'outils SIG ; ignorer, sur les 30 à
+  100 premiers mètres, le sol plus bas que l'œil. Les deux premières ne changent rien au dôme (ou l'aggravent) ; la
+  troisième montre Chamonix depuis le haut du relief au Brévent quand elle va jusqu'à 100 m (la moitié de la ville
+  à 60 m), mais rend visibles des lieux cachés ailleurs (depuis une crête au-dessus d'Innsbruck, la vieille ville
+  passe de 0 à 95 ou 100 %).
 - Le long d'un rayon, la pente maximale des obstacles `max (z − chute − h0) / d` ; un point cible est visible si
   `(z + hauteur visée − chute − h0) / d` l'atteint. On garde le **dégagement en mètres**,
   `(pente cible − pente max) × d` (positif : visible, avec cette marge ; négatif : il manque autant).
@@ -253,16 +272,19 @@ moins de cellules (gain estimé, pas encore mesuré). **À mesurer sur l'émulat
 
 ### 7.2 Ligne de vue
 
-`LineOfSight.between(relief, a, aHeightM, b, bHeightM, refraction)` : la droite de A à B échantillonnée tous les mètres
-sur les 100 premiers mètres (comme le champ de vision, § 7.1), puis tous les 5 m, au zoom le plus fin disponible ; le
-terrain y est relevé du **renflement** de la Terre `d (L − d) / (2R) × (1 − k)` ; dégagement le long du trajet, point
-le plus gênant, verdict. Le champ de vision en B et la ligne de vue de A à B sont la même inégalité : ils donnent le
-même verdict, sauf à quelques mètres de la limite où leurs échantillons diffèrent (§ 10).
+`LineOfSight.between(relief, a, aKnownM, aHeightM, b, bKnownM, bHeightM, refraction)` : A et B sont posés comme l'œil
+du § 7.1, à `max(relief, altitude connue) + hauteur` (B visé par la croix n'a pas d'altitude connue ; un waypoint
+choisi comme B en a une). La droite de A à B est échantillonnée tous les mètres sur les 100 premiers mètres (comme le
+champ de vision, § 7.1), puis tous les 5 m, au zoom le plus fin disponible ; le terrain y est relevé du
+**renflement** de la Terre `d (L − d) / (2R) × (1 − k)` ; dégagement le long du trajet, point le plus gênant,
+verdict. Le champ de vision en B et la ligne de vue de A à B sont la même inégalité, avec la même altitude de l'œil :
+ils donnent le même verdict, sauf à quelques mètres de la limite où leurs échantillons diffèrent (§ 10).
 
 L'écran réutilise le graphique du profil d'altitude existant (`ElevationProfile`) avec, en plus, la ligne de vue en
 tirets, l'obstacle en rouge, A et B. Verdict en une phrase : « B n'est pas visible depuis A : un relief à 3,3 km
-(1 825 m) dépasse la ligne de vue de 71 m » ou « A et B se voient, avec 12 m de marge ». B se vise avec la croix du
+(1 824 m) dépasse la ligne de vue de 67 m » ou « A et B se voient, avec 12 m de marge ». B se vise avec la croix du
 centre de la carte, comme « Ajouter ici » de l'outil Mesure ; ce qui est visé est une personne (1,7 m) par défaut.
+Sous le profil, l'altitude de A et sa source (« 2 525 m, altitude du waypoint »).
 
 ## 8. Moteur natif et référence Kotlin (ADR-119)
 
@@ -348,14 +370,67 @@ l'orientation (un mur dans six directions sur un relief de synthèse, défini en
 des tuiles (sommets connus : mont Blanc 4 790 m pour 4 806 m, aiguille Verte 4 085 m pour 4 122 m, Brévent 2 474 m
 pour 2 525 m, aiguille du Midi 3 719 m pour 3 842 m : le relief à 30 m abaisse les sommets pointus).
 
+**Sommet arrondi : d'où part la vue** (`test_view.py` partie 4, `near_field.py`, `bench/`). Le relief à 30 m abaisse
+les sommets (ci-dessus) et les arrondit : un œil posé 1,7 m au-dessus de ce dôme voit moins que du vrai sommet. Depuis
+le haut du relief au Brévent (2 474 m ; le vrai sommet est à 2 525 m), disque de 5 km ; « Chamonix » : les points à
+moins de 700 m du centre et sous 1 100 m ; ligne de vue sur 1 500 points tirés au hasard (réglages des aperçus) :
+
+| Règle près de l'œil | Visible | Chamonix vu | Centre de Chamonix | Même verdict que la ligne de vue | Python |
+|---|---|---|---|---|---|
+| Sol lu tous les mètres (§ 7.1) | 15,4 % | 0 % | caché, il manque 741 m | 1 496 sur 1 500 | 111 ms |
+| Nœuds de la grille, sans interpolation | 12,4 % | 0 % | caché, 814 m | 1 498 sur 1 500 | 132 ms |
+| Une maille ignorée (13 m) | 15,5 % | 0 % | caché, 741 m | 1 496 sur 1 500 | 106 ms |
+| Sol plus bas que l'œil ignoré jusqu'à 30 m | 20,9 % | 0 % | caché, 520 m | 1 496 sur 1 500 | 104 ms |
+| … jusqu'à 60 m | 31,5 % | 53 % | caché, 16 m | 1 494 sur 1 500 | 109 ms |
+| … jusqu'à 100 m | 39,7 % | 96 % | vu, 9 m de marge | 1 493 sur 1 500 | 116 ms |
+| **Altitude connue, 2 525 m (recommandée)** | **52,9 %** | **97 %** | **vu, 10 m de marge** | 1 489 sur 1 500 | 97 ms |
+
+Chaque règle s'applique de la même façon au champ de vision et à la ligne de vue : les points en désaccord sont à
+moins de 3,4 m de la limite pour les deux. Depuis le waypoint du Brévent (le point du sommet officiel, où le relief
+dit 2 466 m), avec 2 525 m : 51,1 % du disque visible, Chamonix vu (96 % de la ville, centre à 9 m de marge), même
+verdict que la ligne de vue sur 1 494 points sur 1 500 (les autres à moins de 1,5 m de la limite) ; avec le relief
+seul : 13 % de la partie montrée dans l'aperçu 11, au lieu de 63 %.
+
+En Rust (`bench/`, rayon de 5 km, médiane de 9 passes où les règles alternent, plusieurs lancers ; machine partagée,
+± 20 %) : sol tous les mètres 25 à 28 ms, **altitude connue 24 à 31 ms** (un `max` de plus : aucun coût), nœuds 26 à
+33 ms, une maille ignorée 24 à 28 ms, sol plus bas que l'œil ignoré jusqu'à 30 m 27 à 34 ms, jusqu'à 100 m 26 à 35 ms.
+
+**Contrôle sur un relief plus fin** (`near_field.py`). Le service d'altitudes de l'IGN (`data.geopf.fr`) est fermé à
+ce conteneur ; autour d'Innsbruck, les tuiles Terrarium viennent d'un modèle à 10 m (Autriche). Le même relief, lissé
+comme un relief SRTM (flou gaussien de 10, 20 ou 30 m, aux nœuds d'une seconde d'arc, relu au zoom 13), est comparé au
+relief fin (zoom 15 jusqu'à 600 m de l'œil, zoom 13 au-delà), depuis 9 sommets et 20 points tirés au hasard, sur 5 km.
+Lissés, les sommets perdent 32, 46 ou 58 m (médiane). Part des points où le relief lissé donne le même verdict que le
+relief fin, l'observateur sur le vrai sommet :
+
+| Règle près de l'œil | Même verdict (lissage 10 / 20 / 30 m) | Pire sommet (20 m) | Visible (20 m ; relief fin 22,7 %) |
+|---|---|---|---|
+| Sol lu tous les mètres | 86,5 / 84,7 / 83,6 % | 67,0 % | 12,8 % |
+| Nœuds de la grille | 86,3 / 83,9 / 83,2 % | 66,0 % | 10,7 % |
+| Une maille ignorée (13 m) | 86,9 / 84,9 / 83,6 % | 67,0 % | 13,0 % |
+| Sol plus bas que l'œil ignoré jusqu'à 30, 60 ou 100 m | 86,9 à 87,0 / 84,9 à 85,0 / 83,6 % | 67,0 à 67,1 % | 13,1 à 13,4 % |
+| Œil relevé de 5 m | 87,9 / 86,0 / 84,4 % | 68,4 % | 15,2 % |
+| **Altitude connue (le vrai sommet)** | **93,1 / 90,8 / 89,4 %** | **86,5 %** | 26,3 % |
+| Altitude connue 10 m trop basse | 89,7 / 88,0 / 87,4 % | 71,9 % | 20,9 % |
+
+Avec l'altitude connue, l'erreur change de sens : 6,4 % des points sont à tort visibles et 2,8 % à tort cachés (au
+lieu de 2,7 et 12,6 %), parce que les crêtes entre l'œil et la cible, lissées elles aussi, cachent un peu moins que
+les vraies. L'observateur sur le haut du relief lissé (un point touché au sommet) : 94,1 / 92,2 / 89,7 % avec le sol
+tous les mètres ; les règles du voisinage y gagnent au plus 1,5 point. Points tirés au hasard : 96,1 / 94,6 / 93,1 %,
+à 0,5 point près quelle que soit la règle du voisinage (l'altitude connue n'y change rien : elle ne sert qu'au-dessus
+du relief). Contre-exemple : depuis un point de crête au-dessus d'Innsbruck (47,31309 N, 11,38508 E, 2 311 m), le
+relief fin ne voit rien de la vieille ville, à 5 km ; le relief lissé non plus avec le sol tous les mètres, les nœuds,
+une maille ignorée ou le sol plus bas que l'œil ignoré jusqu'à 30 m ; ignoré jusqu'à 60 m, il en « voit » 95 % ;
+jusqu'à 100 m, 100 %.
+
 **Horizon et soleil direct** (`run_horizon.py`, `make_previews.py`) : au centre de Chamonix le 8 décembre, soleil
 direct 12:09 → 16:06 ; horizon sud à 19,9° (crête à 8,1 km, 4 002 m) ; portée de 5 km insuffisante, stable dès 15 km.
 Le 20 mars 2027 : 09:25 → 17:22 ; le 21 juin 2027 : 07:37 → 18:48 (heure d'été). Sensibilité : relever l'œil de 10 m
 (ce qui revient à baisser tout le relief de 10 m) déplace ces heures de 20 à 60 s.
 
 **Aperçus** (`make_previews.py`) : à 10:30 le 8 décembre (soleil à 16,7°, azimut 152,6°), 71 % de la carte montrée est
-à l'ombre ; depuis un sommet (2 474 m, le haut du Brévent dans ce relief), 17 % de la partie montrée du disque de
-5 km est visible ; ligne de vue sur 3,6 km de ce sommet vers un point à 1 690 m, cachée par un relief à 3,3 km.
+à l'ombre ; depuis le waypoint du Brévent (2 525 m ; le relief y dit 2 466 m), 63 % de la partie montrée du disque de
+5 km est visible (13 % avec le relief seul) ; ligne de vue sur 3,6 km de ce waypoint vers un point à 1 690 m, cachée
+par un relief à 3,3 km (1 824 m) qui dépasse la ligne de 67 m (72 m avec le relief seul).
 
 ## 11. Pour les autres sessions
 
@@ -379,7 +454,8 @@ Question 6 de `questions.md` (à transmettre aussi à `p41-sortie`).
 
 `Viewshed.compute` sert tel quel, avec d'autres réglages :
 
-- observateur = l'antenne : position (données de l'ANFR), **hauteur du mât** au-dessus du sol ;
+- observateur = l'antenne : position (données de l'ANFR), **hauteur du mât** au-dessus du sol ; altitude connue
+  `null`, sauf si les données de l'antenne donnent celle du site ;
 - cible = un téléphone tenu à la main : 1,5 m ;
 - `refraction = RADIO` (k = 0,25) ; rayon jusqu'à 30 km et plus (les bandes de distance le rendent abordable :
   ≈ 1 800 rayons × 580 échantillons jusqu'à 30 km) ;
@@ -399,11 +475,11 @@ antennes et leur affichage.
   minutes près ».
 - Ni arbres, ni bâtiments, ni neige accumulée (corniches) : en forêt, au soleil ou visible sur la carte ne veut pas dire
   au soleil ou visible sur le terrain.
-- Depuis le point le plus haut d'un sommet arrondi, le sommet lui-même cache les pentes raides juste en dessous
-  (aperçus 11 et 14 : à 16 m de l'observateur, le sol dépasse de 0,1 à 4,6 m la ligne de vue vers tous les points de
-  la pente A → B). C'est vrai sur le terrain, où il faut s'avancer au bord pour voir en contrebas, mais le relief à
-  30 m arrondit et abaisse aussi les sommets pointus (le Brévent : 2 474 m au lieu de 2 525 m). Pour voir une pente,
-  placer le point au bord de cette pente.
+- Sans altitude connue (un point touché sur la carte), le relief à 30 m abaisse et arrondit les sommets, et la vue
+  depuis un sommet en montre à peu près la moitié (13 % au lieu de 23 % sur 9 sommets, § 10) ; partir d'un waypoint
+  qui porte l'altitude du sommet, ou de sa position sur place, corrige l'essentiel (26 % visible pour 23 % sur le
+  relief fin ; même verdict sur 91 % des points au lieu de 85 %). Même au vrai sommet, un sommet large cache les
+  pentes juste en dessous, comme sur le terrain, où il faut s'avancer au bord pour voir en contrebas.
 - Réfraction terrestre moyenne (k = 0,13) : par inversion de température (vallées d'hiver), les sommets lointains
   peuvent paraître plus hauts ou plus bas.
 - Heures dans le fuseau du téléphone, même pour un point d'un autre fuseau (pas de carte des fuseaux hors ligne).
