@@ -5,8 +5,9 @@ Reads docs/previews/p41-captures/*.jpg (1080 × 2400 px, 411 × 914 dp at 420 dp
 docs/previews/p41-sans-reseau/fonds/:
 
 - carte-alpe.jpg: the map of carte-pastille-partage.jpg (L'Alpe d'Huez, centre 45.09524, 6.07193) without the amber
-  chip « Partage actif · 0 connecté(s) », filled column by column between the rows just above and just below it. Used
-  only under the scrim of a dialog (60 % black), where the filling cannot be told from the map.
+  chip « Partage actif · 0 connecté(s) », filled column by column between the rows just above and just below it. The
+  filling is never seen bare: under the scrim of a dialog (60 % black, a4-3b, a4-4b), under Android's share sheet
+  (n12-1b), or under the chip redrawn in its place (n12-7d).
 - barre-etat-voilee.png: the status bar of reglages-partage-ce-que-voient.jpg (24 dp) under the same scrim, its white
   icons kept bright as Android draws them above a dialog's scrim.
 

@@ -5,7 +5,8 @@ Session cloud `p41-sans-reseau`, 2026-12-08. Consigne : `docs/BRIEF-p41-sans-res
 `claude/nifty-fermi-ho7om1`, partie de `main` et avancée sur `origin/conception/groupes-hierarchiques` (avance rapide
 réussie) ; marqueur `.conception-privee` gardé.
 
-À lire avec : `questions.md` (15 questions), `index.html` et `img/` (aperçus), `docs/specs/sans-reseau.md` (spec).
+À lire avec : `questions.md` (17 questions), `index.html` et `img/` (aperçus), `docs/specs/sans-reseau.md` (spec).
+Corrigé le même jour après l'essai des aperçus sur émulateur par la session principale : § 10.
 
 ## 1. Ce que j'ai fait
 
@@ -20,11 +21,14 @@ réussie) ; marqueur `.conception-privee` gardé.
    la 2G et de la 3G, prix) ; (b) Meshtastic (accès par l'application, protocole Bluetooth, licences, taille des trames,
    temps d'antenne, chiffrement, matériel, portée). Synthèse : spec §§ 3 et 4 ; sources : § 3 ci-dessous et spec § 9.
 3. **Mesuré** : longueur des SMS et taille des trames scellées (`tools/sans-reseau/longueurs.py`), temps d'antenne et
-   rythme de la radio (`tools/sans-reseau/temps-antenne.py`), rendus de l'état actuel (§ 4).
-4. **Dessiné** 14 bandes d'aperçus (`index.html`) : 6 rendus de l'écran actuel par des tests Robolectric,
-   1 reconstitution de l'écran actuel d'après le code (« Réglages du partage », qui n'a pas de test de rendu), 23 écrans
-   proposés, dont des variantes pour l'écran du point reçu et pour le SMS reçu. PNG à 360 × 760 dp (720 × 1520 px), faits
-   par `tools/sans-reseau/apercus.cjs` (Playwright et le Chromium du conteneur) : **le Master n'a pas d'image à faire**.
+   rythme de la radio (`tools/sans-reseau/temps-antenne.py`), mesures des écrans sur les captures de l'émulateur (§ 4).
+4. **Dessiné** 15 bandes d'aperçus (`index.html`), 43 écrans : 11 « actuel » (captures de l'application sur
+   l'émulateur, `docs/previews/p41-captures/`, dont une retouchée : la phrase tapée dans « Recherche ») et 32 proposés,
+   dont des variantes pour l'écran du point reçu, le SMS reçu, la carte « Serveur injoignable » et l'envoi par la radio,
+   et 3 en thème sombre. Écrans de 411 × 914 dp (PNG de 822 × 1828 px), faits sur les captures par
+   `tools/sans-reseau/fonds.py` et `tools/sans-reseau/apercus.cjs` (Playwright et le Chromium du conteneur) : **le Master
+   n'a pas d'image à faire**. Première version, le matin : 360 × 760 dp sur un fond de carte inventé et des rendus
+   Robolectric, remplacée après l'essai sur émulateur (§ 10).
 5. **Écrit** la spec `docs/specs/sans-reseau.md`, `questions.md` et ce rapport.
 
 Rien d'autre n'a changé : ni code de l'application (le seul fichier sous `app/` est un test, hors de l'empreinte de
@@ -36,12 +40,13 @@ version), ni journal, plan, décisions, `version.properties` ou fichiers Gradle.
 |---|---|
 | `docs/specs/sans-reseau.md` | la spec : A4 (§ 2), N12 (§ 3), I1 (§ 4), liaisons lentes de `MeshNode` (§ 5), découpage (§ 6), vérifications sur téléphone (§ 7), décisions proposées (§ 8), sources (§ 9) |
 | `docs/previews/p41-sans-reseau/index.html` | les aperçus et leurs explications |
-| `docs/previews/p41-sans-reseau/img/` | 30 PNG : `actuel-*` (6 rendus du code actuel), `n12-6a` (reconstitution de l'actuel), `a4-*`, `n12-*`, `i1-*` (proposés) |
-| `docs/previews/p41-sans-reseau/carte.svg` | fond de carte inventé des aperçus (copie de celui de `docs/previews/partager-app/`) |
-| `docs/previews/p41-sans-reseau/questions.md` | 15 questions, choix en lettres, recommandation en premier, images à regarder |
+| `docs/previews/p41-sans-reseau/img/` | 43 PNG de 822 × 1828 px : `actuel-*` (11, captures de l'émulateur), `a4-*`, `n12-*`, `i1-*` (proposés), `*-sombre` (thème sombre) |
+| `docs/previews/p41-sans-reseau/fonds/` | deux fonds tirés des captures par `fonds.py` : la carte de L'Alpe d'Huez sans la pastille du partage, la barre d'état sous le voile d'une fenêtre |
+| `docs/previews/p41-sans-reseau/questions.md` | 17 questions, choix en lettres, recommandation en premier, images à regarder |
 | `docs/previews/p41-sans-reseau/rapport.md` | ce rapport |
 | `tools/sans-reseau/longueurs.py` | longueur des SMS proposés, taille des trames scellées, coût d'une sortie |
 | `tools/sans-reseau/temps-antenne.py` | temps d'antenne LoRa et rythme possible d'un groupe de radios |
+| `tools/sans-reseau/fonds.py` | les fonds de `fonds/`, depuis les captures de l'émulateur |
 | `tools/sans-reseau/apercus.cjs` | export des PNG depuis `index.html` |
 | `app/src/test/kotlin/fr/toolmap/search/ReceivedTextRenderTest.kt` | rendu de « Recherche » avec des coordonnées seules, puis avec un message reçu ; sauté sans `-Ptoolmap.renders` |
 
@@ -92,16 +97,21 @@ Sources principales (liste complète, avec ce qui n'a été lu que par extraits 
 ### 4.1 SMS (`python3 tools/sans-reseau/longueurs.py`)
 
 Version simple, unités GSM 7 bits (cas courant / pire cas : position au sud-ouest, altitude à 4 chiffres, précision à
-3 chiffres ; un SMS = 160 unités) :
+3 chiffres ; un SMS = 160 unités). Lettres de la question 4 et de l'aperçu `n12-3` :
 
 | Forme | Unités | SMS |
 |---|---|---|
-| A, page ToolMap | 122 / 132 | 1 / 1 |
-| **A′, page avec altitude, précision et heure** (recommandée) | 140 / 152 | 1 / 1 |
-| B, lien `geo:` | 90 / 100 | 1 / 1 |
-| C, lien OpenStreetMap | 151 / 165 | 1 / 2 |
-| D, texte seul | 90 / 96 | 1 / 1 |
-| E, lien `toolmap://` | 101 / 111 | 1 / 1 |
+| **A, page avec altitude, précision et heure** (recommandée) | 140 / 152 | 1 / 1 |
+| B, page ToolMap, coordonnées seules | 122 / 132 | 1 / 1 |
+| C, lien `geo:` | 90 / 100 | 1 / 1 |
+| D, lien OpenStreetMap | 151 / 165 | 1 / 2 |
+| E, texte seul | 69 / 75 | 1 / 1 |
+| écarté, lien `toolmap://` | 101 / 111 | 1 / 1 |
+
+Unités du SMS (question 17), cas courant avec le lien A : degrés décimaux et mètres 140 unités, 1 SMS ; degrés et
+minutes (« 45° 05.526' N, 6° 04.218' E ») 150 caractères en Unicode, 3 SMS ; UTM (« 32T 269465 E 4997358 N ») 145,
+1 SMS ; pieds (« alt. 6050 ft, précision 16 ft ») 143, 1 SMS ; degrés décimaux plus UTM 169, 2 SMS. Le calcul UTM de
+`longueurs.py` (série de Snyder) donne le même résultat au mètre près que la série de Krüger, calculée à part.
 
 Un seul « ° », « ± », « · », « ’ », « ç », « ê », « â », « î », « ô », « û » ou « œ » fait passer tout le SMS en
 Unicode (70 caractères) : le message proposé n'en contient aucun.
@@ -129,6 +139,8 @@ une radio 27,8 s par heure, 0,77 % de l'heure (limite européenne : 10 %).
 
 ### 4.3 Rendus et contrôles (commandes lancées)
 
+Première version (le matin, remplacée depuis par les captures de l'émulateur ; § 10) :
+
 - `./gradlew :app:testDebugUnitTest --tests '*PositionRenderTest*' --tests '*SearchRenderTest*' --tests '*TracksRenderTest*' --tests '*ShareRenderTest*' --tests '*CenterQuickMenuRenderTest*' -Ptoolmap.renders=<dossier>` :
   rouge au premier essai (Robolectric ne pouvait pas télécharger `android-all-instrumented` : Maven Central répondait 429) ;
   vert au second, avec `-Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2`
@@ -139,6 +151,17 @@ une radio 27,8 s par heure, 0,77 % de l'heure (limite européenne : 10 %).
   est trouvé) et `actuel-recherche-phrase.png` (la phrase « Rdv au parking 45.0921, 6.0703 à 8h » ne donne rien).
 - `./gradlew spotlessCheck` : vert (après l'ajout du test).
 - Taille des PNG contrôlée : 720 × 1520 px, sauf `actuel-nouveau-waypoint.png` (une fenêtre, 640 × 1400 px).
+
+Version corrigée (après l'essai sur émulateur) :
+- `python3 tools/sans-reseau/fonds.py` puis `node tools/sans-reseau/apercus.cjs` : 43 PNG écrits (pngquant présent) ;
+  taille contrôlée : 822 × 1828 px pour les 43 ; aucune image de `img/` sans renvoi depuis `index.html`,
+  `questions.md`, ce rapport ou la spec, aucun renvoi vers une image absente (script de contrôle, résultat vide).
+- Mesures sur les captures (2,625 px par dp) : place et taille des fenêtres (320 dp), du voile (60 %), des cartes
+  d'alerte du partage, des lignes des membres, des titres (Roboto de Chrome : espacement des lettres de −0,4 px pour
+  retrouver la largeur des titres d'Android, ligne de base recalée de 2,3 dp) ; les écrans comparés à leurs captures
+  par des planches côte à côte.
+- `python3 tools/sans-reseau/longueurs.py` et `python3 tools/sans-reseau/temps-antenne.py` : relancés, chiffres repris
+  ci-dessus.
 - CI de la branche : chaque push lance « CI », qui annule le run du push précédent ; le run du dernier push était en
   cours quand je me suis arrêté. Aucune release possible : `.conception-privee` est à la racine.
 
@@ -155,7 +178,8 @@ une radio 27,8 s par heure, 0,77 % de l'heure (limite européenne : 10 %).
 - **Radio** : l'association et le code de la radio achetée, la connexion écran éteint, la batterie du téléphone et de la
   radio, la portée à la main en montagne, la latence, le réglage du canal « ToolMap » par Bluetooth, le comportement en
   2.7 et en 2.8, la coexistence avec l'application Meshtastic.
-- Pas d'émulateur dans une session cloud ; aucun code de l'application n'a changé, donc rien à y essayer.
+- Pas d'émulateur dans une session cloud ; aucun code de l'application n'a changé, donc rien à y essayer. Les aperçus
+  ont été comparés à l'application sur l'émulateur par la session principale, d'où les corrections du § 10.
 
 ### 5.2 Restés ouverts dans les sources
 
@@ -217,12 +241,12 @@ l'essai P41.11.2, qui décide de la suite.
 
 | Tâche | Contenu | Critères d'acceptation |
 |---|---|---|
-| P41.9.1 | `SmsText` (`:core`) : table GSM 03.38, compte des unités et des SMS, message de la version simple (formes A′, A, D) | longueurs identiques à `tools/sans-reseau/longueurs.py` sur ses cas ; aucun caractère hors table dans un message produit (test sur des positions tirées au hasard) |
+| P41.9.1 | `SmsText` (`:core`) : table GSM 03.38, compte des unités et des SMS, message de la version simple (formes A, B, E de la question 4) | longueurs identiques à `tools/sans-reseau/longueurs.py` sur ses cas ; aucun caractère hors table dans un message produit (test sur des positions tirées au hasard) |
 | P41.9.2 | Pages `p` et `g` (GitHub Pages), liens `toolmap://p` et `toolmap://g` | test Playwright de la page : fragment lu, aucune requête ne contient la position (journal réseau), boutons `geo:` et `intent://` justes ; émulateur : `am start -d "toolmap://p?ll=45.0921,6.0703"` ouvre le point |
 | P41.9.3 | Version simple : ligne de « Positionnement », écran « Ma position par SMS », sélecteur de contacts, destinataires récents | émulateur : « Ouvrir l'application SMS » ouvre la messagerie avec le texte (capture) ; aucune autorisation demandée ; rendus conformes aux aperçus |
 | P41.9.4 | Numéro de téléphone du membre, facultatif, scellé (`PHONE`) | tests de `MeshNode` : le numéro arrive aux membres, pas au serveur en clair ; une version sans `PHONE` ignore la trame |
 | P41.9.5 | Liaisons lentes dans `MeshNode` (spec § 5) : profils, pas de PING, file, relais lent → serveur une fois, `via` | tests JVM : une position venue d'une liaison lente met à jour le membre (`via`) ; aucun PING envoyé ; repassée une seule fois au serveur ; jamais relayée vers le SMS |
-| P41.9.6 | Liaison SMS et secours automatique : trame en `…/g#`, envoi par `SmsManager` dans `ShareService`, déclenchement, rythme, plafonds, bandeau, notification | tests JVM du déclenchement et du rythme (horloge simulée) ; émulateur : un SMS envoyé au numéro de l'émulateur lui-même revient et met à jour le membre |
+| P41.9.6 | Liaison SMS et secours automatique : trame en `…/g#`, envoi par `SmsManager` dans `ShareService`, déclenchement, rythme, plafonds, carte « Serveur injoignable », pastille de la carte, notification | tests JVM du déclenchement et du rythme (horloge simulée) ; émulateur : un SMS envoyé au numéro de l'émulateur lui-même revient et met à jour le membre |
 | P41.9.7 | Autorisation SMS : explication, blocage d'Android 15+, page d'infos de l'application | rendus conformes ; essai sur un téléphone Android 15+ avec l'APK installé depuis le navigateur (spec § 7) |
 | P41.9.8 | Réception automatique (`RECEIVE_SMS`) et alerte par SMS | émulateur : `adb emu sms send <numéro> "ToolMap : https://jrrocks.github.io/ToolMap/g#…"` met à jour le membre ; une alerte part par SMS sans attendre |
 
@@ -279,12 +303,83 @@ Reprises de la spec (§ 8) ; le Master les numérote.
 
 ## 9. Pour la session principale
 
-- Réponses attendues : questions 1 à 15. Certaines demandent un geste de l'utilisateur : activer GitHub Pages sur le
-  dépôt (question 5 ; en B, créer aussi le dépôt `JRRocks/jrrocks.github.io`), acheter deux radios (question 12),
-  demander un avis juridique (question 11).
+- Réponses attendues : questions 1 à 17 (16 et 17 ajoutées après l'essai sur émulateur). Certaines demandent un geste
+  de l'utilisateur : activer GitHub Pages sur le dépôt (question 5 ; en B, créer aussi le dépôt
+  `JRRocks/jrrocks.github.io`), acheter deux radios (question 12), demander un avis juridique (question 11).
 - Décisions 1 à 7 (§ 7) à numéroter dans `docs/DECISIONS.md`, découpage (§ 6) à reporter dans `docs/PLAN.md`, une fois
   les réponses connues ; je mettrai la spec et les aperçus à jour selon les réponses.
-- Rien de privé : les positions, noms et numéros des aperçus et des exemples sont inventés.
+- Rien de privé : les noms et numéros des aperçus et des exemples sont inventés (numéros masqués) ; les positions sont
+  des lieux publics, celles des captures de l'émulateur.
 - `docs/BRIEF-p41-sans-reseau.md` est à supprimer à la fin de la conception P41 (il le dit).
+
+## 10. Corrections après l'essai sur émulateur
+
+La session principale a comparé les aperçus du matin à l'application sur l'émulateur (APK de debug 0.4.293, en
+français, Android 16, 411 × 914 dp) et relevé 13 défauts. Tous les aperçus sont refaits sur ses captures
+(`docs/previews/p41-captures/`), à 411 × 914 dp. Défaut par défaut :
+
+1. **États actuels en anglais, à 360 dp, carte plate.** Les images « actuel » sont maintenant les captures de
+   l'émulateur, en français (11 écrans, dont « Réglages du partage » à la place de la reconstitution `n12-6a`, retirée).
+   `n12-1` est refait sur `position-panneau.jpg` : le panneau monte de 56 dp, une ligne est ajoutée (copie de « Partage
+   de position », textes et icône changés).
+2. **Fenêtres et voiles.** Fenêtres de 320 dp centrées ; voile de 60 % mesuré sur `nouveau-waypoint-clavier.jpg`, sur
+   la carte **et** la barre du bas (`a4-3b`, `a4-4b`), et sur la barre du haut (`n12-8a`, `n12-8b`) ; la barre d'état
+   voilée garde ses icônes claires (`fonds/barre-etat-voilee.png`). `a4-3c` est refait sur la capture de « Nouveau
+   waypoint » : fenêtre de 320 dp, clavier sur « Nom », icône à crayon (« Changer le symbole »), boutons de la capture.
+   Le chemin d'aujourd'hui est écrit : point central ▸ « Créer un waypoint… ».
+3. **Écran du partage.** `n12-7a`, `n12-7b`, `n12-7c` et `i1-5` sont la capture `partage-groupe-serveur-injoignable.jpg`
+   retouchée : initiales des membres comme dans l'application, « Envoyer une alerte au groupe », icônes d'état, icône
+   « Messages » à lignes, « Inviter » avec son « + », « Partager dans le groupe », sous-titre « Partage actif ·
+   0 connecté(s) », « Serveur injoignable (réseau coupé ?) » en rouge à droite de « Membres ». Chaque légende dit ce
+   qui est copié de la capture et ce qui est ajouté ou repeint.
+4. **La carte « Serveur injoignable » n'existe pas aujourd'hui.** L'écran 9 montre d'abord l'état actuel (texte rouge,
+   pastille « ⚠ Partage actif · 0 connecté(s) » de `actuel-carte-partage`, notification « Position partagée · 0 membre
+   connecté ») et présente la carte comme nouvelle. Ajoutés : la carte de la version simple (`n12-7a`, question 6, A, et
+   question 7, C), la carte « à la demande » (`n12-7c`, question 7, B), la pastille et la notification pendant le
+   secours (`n12-7d`). Spec § 3.4 et questions 6 et 7 réécrites.
+5. **Altitude.** 1844 m partout (l'altitude du relief que donne l'application à 45.09210, 6.07030, « 1844 m ·
+   relief »), sans espace des milliers, « · relief » quand elle vient du relief ; le SMS garde 140 caractères.
+6. **Deux distances pour le même point.** Une seule position de l'utilisateur dans tous les aperçus, celle des
+   captures : le point est à « 112,0 km », « cap 211° SW ».
+7. **Lettres de `n12-3`.** Les bulles suivent les lettres de la question 4 (A à E), avec la bulle B ajoutée (page,
+   coordonnées seules) ; la spec (§ 3.2) et `tools/sans-reseau/longueurs.py` prennent les mêmes lettres. La forme E
+   (texte seul) mesure 69 caractères, sans la signature que comptait l'ancien outil.
+8. **Ce qui existe déjà et manquait.** Spec § 1 : menu de la boîte des coordonnées (« Copier les coordonnées »,
+   « Partager cette position », « Format suivant ») et du point central, Réglages ▸ Unités, « Enregistrer comme
+   waypoint » de « Recherche » (tout de suite, « Sans nom », sans altitude), chemin vers « Recherche » (onglet Traces ▸
+   champ « Lieu, trace ou waypoint »), thème sombre, état du partage sans serveur. Ajoutés : captures
+   `actuel-pastille-coordonnees` et `actuel-menu-point-central` et variante `n12-1b` (question 6) ; question 16 (le même
+   geste pour enregistrer, `a4-2d` montre la recherche proposée) ; question 17 (unités du SMS, mesurées) ; champ du
+   numéro de téléphone (`n12-6c`, question 8) ; écran 15, thème sombre, avec le tableau des couleurs des éléments
+   nouveaux et `actuel-positionnement-sombre`, `n12-5-sombre`, `n12-7b-sombre`, `i1-5-sombre`.
+9. **Temps d'antenne de la radio.** La phrase de `i1-4` dit maintenant ce qui borne le rythme : « Votre radio émet
+   ≈ 1 % de l'heure (limite : 10 %). Le canal est partagé : plus souvent que toutes les 2 min, un groupe de 5 radios
+   dépasserait 25 % du canal, et les radios retarderaient leurs envois. » La question 13 reprend les mots de l'image
+   (« Toujours » / « Sans serveur ») ; la réponse C a son image (`i1-5c`). Spec § 4.4 réécrite.
+10. **Alerte par SMS.** « Alerte au groupe aussi par SMS » est une ligne à part du bloc « SMS et radio », hors de
+    « Secours par SMS » (`n12-6b`) : elle ne dépend pas du secours, comme le dit la question 10, A.
+11. **Heures.** « 14h32 » dans le texte d'un SMS, « 14:32 » dans ToolMap, sur la page, les cartes et la notification
+    (spec § 3.2). La page `n12-4` reprend les lignes de la fiche `n12-5`, dans le même ordre (« 1844 m · relevée à
+    14:32 · ± 5 m »). Les heures des barres d'état sont celles de l'histoire (21:20 le soir pour A4, 14:32 à 14:41 pour
+    le SMS, 08:05 à 08:09 pour les réglages et l'association).
+12. **Écrans d'Android schématiques.** Chaque écran d'Android ou d'une autre application porte sur l'image « Schéma… »
+    (l'aspect dépend du téléphone) : `a4-2a` (feuille de partage d'Android 16 : texte avec un bouton pour le copier, puis
+    contacts et applications), `a4-2b` (aujourd'hui un lien `geo:` s'ouvre directement dans Maps ; le choix n'apparaît
+    que si ToolMap déclare `geo:` et qu'au moins deux applications le prennent), `a4-2c`, `n12-1b`, `n12-3`, `n12-4`,
+    `n12-7d`, `i1-2` (sans force du signal inventée), `i1-3`.
+13. **Numéro de téléphone dans la spec.** § 2.2 : « 06 •• •• •• 78 » au lieu d'un numéro complet.
+
+Pour information, non corrigé (comme demandé) : l'échelle s'écrit « 1:10,674 » et le cap « 211° SW », comme
+l'application les écrit.
+
+Ce que je ne présente pas comme vérifié (repris dans le texte des aperçus et des questions) : que les liens `https://`
+soient cliquables et les liens `geo:` non dans Google Messages et Samsung Messages ; le refus de l'autorisation SMS
+depuis Android 15 pour un APK installé à la main (documentation d'Android, pas d'essai) ; l'aspect et les intitulés en
+français des écrans d'Android ; tout ce qui touche au Bluetooth et aux radios ; les membres en ligne. Les écrans sombres
+proposés sont reconstitués en HTML (aucune capture sombre de ces écrans n'existe), aux places mesurées sur les captures
+claires.
+
+Retirés : `img/n12-6a.png` (reconstitution remplacée par la capture), `img/n12-7.png` (remplacé par `n12-7a` à
+`n12-7d`), `carte.svg` (fond de carte inventé, plus utilisé).
 
 Conception prête, en attente des choix

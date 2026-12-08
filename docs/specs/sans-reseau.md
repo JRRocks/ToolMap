@@ -1,10 +1,11 @@
 # Sans réseau : position reçue, position par SMS, radios LoRa (P41.9 à P41.11)
 
-> Conception du 2026-12-08 (session cloud `p41-sans-reseau`), **en attente des choix de l'utilisateur** :
-> `docs/previews/p41-sans-reseau/questions.md`. Aucun code de l'application n'est écrit. Aperçus :
-> `docs/previews/p41-sans-reseau/index.html` (PNG dans `img/`). Mesures : `tools/sans-reseau/longueurs.py` (SMS) et
-> `tools/sans-reseau/temps-antenne.py` (radio).
-> Rapport de la session : `docs/previews/p41-sans-reseau/rapport.md`.
+> Conception du 2026-12-08 (session cloud `p41-sans-reseau`), corrigée le même jour après l'essai sur émulateur de la
+> session principale, **en attente des choix de l'utilisateur** : `docs/previews/p41-sans-reseau/questions.md`
+> (17 questions). Aucun code de l'application n'est écrit. Aperçus : `docs/previews/p41-sans-reseau/index.html` (PNG
+> dans `img/`, faits sur les captures de l'émulateur, `docs/previews/p41-captures/`). Mesures :
+> `tools/sans-reseau/longueurs.py` (SMS) et `tools/sans-reseau/temps-antenne.py` (radio).
+> Rapport de la session : `docs/previews/p41-sans-reseau/rapport.md` (corrections après l'essai : § 10).
 
 ## 0. En bref
 
@@ -24,18 +25,35 @@ limités.
 - **Lecture de coordonnées** : `CoordinateParser.parse(text)` (`:core`, `fr.toolmap.core.geo`) lit les degrés décimaux, degrés-minutes et
   degrés-minutes-secondes, avec N/S/E/O ou W et la virgule décimale française ; `GridReference.parse` lit UTM, MGRS et
   Lambert 93 (`L93 E … N …`). Les deux exigent que **tout le texte** soit une coordonnée : une phrase qui en contient une
-  échoue (`Reason.SYNTAX`). Rendu de l'écran « Recherche » avec une phrase : `img/actuel-recherche-phrase.png`
-  (`ReceivedTextRenderTest`).
-- **Recherche** (P29.10) : `CoordinateQuery.resolve(query)` place la position tapée en tête de « Sur mon téléphone » ;
-  son ⋮ propose Voir sur la carte, Aller vers, Enregistrer comme waypoint (`SearchScreen`, `SearchViewModel`).
-- **Liens sortants** : `PointLinks.geo(lat, lon)` (`geo:lat,lon?q=lat,lon`) et Waze (ADR-044) ; « Partager » du menu du
-  point central envoie les coordonnées en texte (`CenterQuickMenu.shareText`).
+  échoue (`Reason.SYNTAX`). « Recherche » avec une phrase collée : `img/actuel-recherche-phrase.png` (capture
+  retouchée ; le résultat, rien sur le téléphone, est celui que vérifie `ReceivedTextRenderTest`).
+- **Recherche** (P29.10 ; onglet Traces ▸ champ « Lieu, trace ou waypoint ») : `CoordinateQuery.resolve(query)` place
+  la position tapée en tête de « Sur mon téléphone » (« Position · à 112,0 km ») ; son ⋮ propose Voir sur la carte,
+  Aller vers, Enregistrer comme waypoint (`SearchScreen`, `SearchViewModel`). « Enregistrer comme waypoint » enregistre
+  **tout de suite** (`SearchViewModel.saveAsWaypoint`) : nom du résultat (« Sans nom » pour des coordonnées), sans
+  altitude, message « Waypoint enregistré. » (`img/actuel-recherche-coordonnees.png` ; question 16).
+- **Coordonnées partagées en texte** (`img/actuel-pastille-coordonnees.png`, `img/actuel-menu-point-central.png`) : la
+  boîte des coordonnées (en haut à gauche de la carte) a un menu « Copier les coordonnées », « Partager cette position »
+  et « Format suivant » (« DD ▸ DM ») (`MapInfoBoxes`, `MapScreen`) ; « Partager cette position » envoie le texte
+  « 45.95600, 6.81020 » dans le format de position choisi, sans altitude ni lien. Le menu du point central a de même
+  Copier, Partager (`CenterQuickMenu.shareText`) et Ouvrir avec.
+- **Liens sortants** : `PointLinks.geo(lat, lon)` (`geo:lat,lon?q=lat,lon`) et Waze (ADR-044).
+- **Unités** : Réglages ▸ Unités : « Format de position » (degrés décimaux, degrés et minutes décimales, degrés minutes
+  secondes, UTM, MGRS, Lambert 93 ; `CoordinateFormat`), « Format de position secondaire », « Unité de distance »
+  (métrique, impériale), surface, cap, pente, pression, nord. Les fiches (distance, cap) les suivent.
+- **Thème** : Réglages ▸ Affichage ▸ « Thème » (Celui du système, Clair, Sombre) ; couleurs de nuit dans `Theme.kt`, orange des
+  cartes d'alerte du partage dans `ShareAlerts.kt` (`img/actuel-positionnement-sombre.png`).
+- **Partage quand le serveur ne répond plus** (`img/actuel-partage-groupe.png`, `img/actuel-carte-partage.png`) :
+  « Serveur injoignable (réseau coupé ?) » en rouge à côté de « Membres » (`share_server_unreachable`), membres
+  « Synchronisation perdue », pastille de la carte « Partage actif · 0 connecté(s) » (`share_hud_sharing` ; orange
+  seulement à cause d'une autre alerte, ici la batterie), notification « Position partagée · 0 membre connecté »
+  (`background_sharing`). Aucune carte d'alerte ne parle du serveur.
 - **Liens entrants** (`AndroidManifest.xml`) : `toolmap://pair`, `toolmap://join`, `toolmap://operation`, et les fichiers
   `.aqx`, `.toolmap`, `.gpx`, `.kml`, `.kmz`, `.geojson` (VIEW et SEND). **Ni `geo:`, ni texte partagé, ni
   `PROCESS_TEXT`.** `MainActivity` est `singleTask` ; `handleIntent` ignore une intention rejouée depuis l'historique
   (`IncomingIntent.isReplay`).
 - **Altitude du relief** : `TerrainElevation.at(…)` (`:data`, tuiles Terrarium hors ligne), déjà utilisée par la fenêtre
-  « Nouveau waypoint » (« 442 m · relief »).
+  « Nouveau waypoint » (« 1844 m · relief », `img/actuel-nouveau-waypoint.png`).
 - **Partage de position** (`docs/specs/p2p-sharing.md`) : trames `type(1)|ttl(1)|nonce(12)|AES-256-GCM(charge)|tag(16)`,
   clé dérivée par HKDF-SHA256 de la clé du groupe ; une position (`POS`) fait **63 octets** scellée. `MeshNode` parle à
   des `MeshLink` (`send`, `close`, `isBroadcastMedium`) ; `relay()` repasse une trame reçue à tous les voisins **sauf aux
@@ -87,7 +105,7 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
    - Organic Maps et MAPS.ME : `omaps.app/<code>`, `ge0.me/<code>`, code « ge0 » décodé hors ligne (format publié, § 9 ;
      code écrit à neuf, sans dépendance) ;
    - Waze : `ll=lat,lon` (aussi `%2C`) ;
-   - page ToolMap : `…/ToolMap/p#lat,lon[,alt[,précision[,heure Unix]]]` (§ 3.2, forme A′).
+   - page ToolMap : `…/ToolMap/p#lat,lon[,alt[,précision[,heure Unix]]]` (§ 3.2, forme A).
 2. **Puis les coordonnées écrites**, dans le texte dont les liens ont été blanchis (les positions dans le texte restent
    justes) : des expressions régulières **trouvent des candidats** (paire décimale, DMS ou DDM avec °, ', ", ′, ″ et
    lettres d'hémisphère, UTM `31T 452482 5011717`, MGRS `31T DQ 52482 11717`, Lambert 93 précédé de « L93 » ou
@@ -96,7 +114,7 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
 3. **Pas de faux positifs** : une paire de nombres décimaux sans « ° », sans lettre d'hémisphère et sans étiquette doit
    avoir **au moins 4 décimales** de chaque côté (≈ 10 m) ; un nombre collé à d'autres chiffres, points ou barres (date
    `08.12.2026`, version `2.4.1`, adresse IP) ne compte pas ; latitude ≤ 90, longitude ≤ 180, (0, 0) refusé. Ainsi
-   « 14.30 », « 12,50 € », « 06 12 34 56 78 » ou « 1.5, 2.5 » ne donnent rien. Les expressions régulières sont écrites
+   « 14.30 », « 12,50 € », un numéro de téléphone (« 06 •• •• •• 78 ») ou « 1.5, 2.5 » ne donnent rien. Les expressions régulières sont écrites
    sans répétitions imbriquées (durée linéaire) et échappent toutes les accolades (`RegexPortabilityTest`).
 4. **Étiquette** : jusqu'à trois mots avant la position, sans les petits mots (« au », « le », « à ») : « parking »,
    « refuge » ; pour un lien, son nom (`(Parking)`, `q=`).
@@ -111,15 +129,23 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
   demande. Trois variantes (question 1) : A, une fiche en bas de la carte comme celle d'un waypoint (`img/a4-3a.png`,
   recommandée) ; B, une fenêtre (`img/a4-3b.png`) ; C, la fenêtre « Nouveau waypoint » remplie (`img/a4-3c.png`).
   Fiche A : icône, « Position reçue » (ou l'étiquette), altitude et coordonnées dans le format choisi, extrait du texte,
-  distance et cap depuis ma position, « Aller vers ce point » (le même guidage que pour un waypoint), « Enregistrer
-  comme waypoint » (ouvre « Nouveau waypoint » rempli, le texte en description), « Copier les coordonnées » ; ⋮ :
-  Partager, Ouvrir avec une autre application (`PointLinks.geo`). Glisser la fiche vers le bas retire le repère.
+  distance et cap depuis ma position (« 112,0 km », « cap 211° SW », dans les unités de Réglages ▸ Unités, comme la
+  fiche d'un waypoint), « Aller vers ce point » (le même guidage que pour un waypoint), « Enregistrer comme waypoint »
+  (ouvre « Nouveau waypoint » rempli : nom tiré du texte, altitude, le texte en description), « Copier les
+  coordonnées » ; ⋮ : Partager, Ouvrir avec une autre application (`PointLinks.geo`). Glisser la fiche vers le bas
+  retire le repère. Le repère provisoire est un disque sarcelle cerclé de blanc avec un halo clair (pas encore un
+  waypoint).
 - **Plusieurs positions** : liste numérotée comme les repères de la carte ; un appui ouvre la fiche du point ; « Tout
   enregistrer » crée un waypoint par position, nommé par son étiquette (`img/a4-4a.png`, question 3).
-- **Aucune position** : « Aucune position dans ce texte », « Chercher ce lieu » ouvre « Recherche » avec le texte (rien ne
-  part en ligne avant « Valider ») ; un lien raccourci propose « Ouvrir le lien » dans le navigateur (`img/a4-4b.png`).
-- **Recherche** : la position trouvée dans une phrase apparaît sous « Sur mon téléphone », sous-titre « Trouvée dans le
-  texte » (`img/a4-2d.png`).
+- **Aucune position** : « Aucune position dans ce texte », « Chercher « <mots> » » (ici « Chercher « Pic Blanc » »)
+  ouvre « Recherche » avec les mots du texte (rien ne part en ligne avant « Valider ») ; un lien raccourci propose
+  « Ouvrir le lien » dans le navigateur (`img/a4-4b.png`).
+- **Recherche** : la position trouvée dans une phrase apparaît sous « Sur mon téléphone », sous-titre « Dans le texte :
+  parking · à 112,0 km » (`img/a4-2d.png`). Son ⋮ garde ses trois actions ; « Enregistrer comme waypoint… » ouvre
+  « Nouveau waypoint » rempli, comme la fiche (question 16, A), au lieu d'enregistrer tout de suite un « Sans nom » sans
+  altitude.
+- **Thème sombre** : la fiche prend les couleurs de nuit de `Theme.kt` (`img/n12-5-sombre.png`) ; la carte ne change
+  pas.
 
 ### 2.4 Tests
 
@@ -153,12 +179,17 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
 
 ### 3.2 Version simple (aucune autorisation)
 
-- **Où** : une ligne « Ma position par SMS » (« Quand les données ne passent plus ») dans le panneau « Positionnement »,
-  sous « Partage de position » (`img/n12-1.png`) ; dans un groupe, aussi dans le bandeau « Serveur injoignable » du
-  partage (`img/n12-7.png`). Question 6.
-- **Écran** (`img/n12-2.png`) : la position du moment (coordonnées, altitude, précision, âge) ; le message tel qu'il
-  partira, avec « 140 caractères · 1 SMS » ; les destinataires déjà utilisés (nom, numéro masqué, gardés sur ce
-  téléphone seulement, oubliables par appui long) et « Choisir dans les contacts » ; « Ouvrir l'application SMS ».
+- **Où** (question 6) : une ligne « Ma position par SMS » (« Quand les données ne passent plus ») dans le panneau
+  « Positionnement », sous « Partage de position » ; le panneau monte d'une ligne (`img/n12-1.png`). Dans un groupe dont
+  le serveur ne répond plus, la carte « Serveur injoignable » du partage (nouvelle, § 3.4) propose aussi « Envoyer ma
+  position par SMS » (`img/n12-7a.png`). Variantes : « Partager cette position » (boîte des coordonnées) et « Partager »
+  (point central) envoient le message complet (coordonnées, altitude, lien) au lieu des coordonnées seules, l'application
+  SMS se choisissant dans le partage d'Android (`img/n12-1b.png`), en plus de la ligne (B) ou à sa place (C).
+- **Écran** (`img/n12-2.png`) : la position du moment (« 45.09210, 6.07030 », « ± 5 m · alt. 1844 m · GPS + baromètre ·
+  il y a 20 s ») ; le message tel qu'il partira, avec « 140 caractères · 1 SMS » et « Lien ToolMap ▾ » (forme du lien,
+  question 4) ; les destinataires déjà utilisés (nom, numéro masqué « 06 •• •• •• 12 », gardés sur ce téléphone
+  seulement, oubliables par appui long) et « Choisir dans les contacts » ; « Ouvrir l'application SMS » ; le rappel du
+  coût.
   - Sans position récente (plus de 2 min) : « Position en attente… », puis « Envoyer la dernière position connue (il y a
     12 min) ». GPS coupé : « Activer la position ».
   - « Choisir dans les contacts » passe par le sélecteur d'Android (`ACTION_PICK` sur les numéros) : ToolMap ne reçoit
@@ -166,26 +197,35 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
   - L'envoi : `ACTION_SENDTO`, `smsto:<numéros séparés par « ; »>`, avec `sms_body` ; l'application SMS s'ouvre, texte
     prêt, et l'utilisateur appuie sur « Envoyer ». Sans application SMS (tablette) : « Partager » d'Android.
   - Les destinataires récents ne vont pas dans la sauvegarde (P9.6) : ce sont des numéros de tiers.
-- **Le message** (`SmsText`, `:core`) : `Ma position à 14h32 : 45.09210, 6.07030 (alt. 1432 m, précision 8 m). <lien>`
-  (140 unités avec le lien A′, `img/n12-2.png`).
+- **Le message** (`SmsText`, `:core`) : `Ma position à 14h32 : 45.09210, 6.07030 (alt. 1844 m, précision 5 m). <lien>`
+  (140 unités avec le lien A, `img/n12-2.png`).
   L'heure dit de quand date la position (la date s'y ajoute si elle n'est pas du jour : « le 08/12 à 14h32 ») ;
   altitude et précision s'omettent quand elles manquent ; 5 décimales (≈ 1 m). `SmsText` compte les unités GSM 7 bits
   et le nombre de SMS (même table que `longueurs.py`) et garantit qu'aucun caractère hors table n'y entre.
+- **Heures** : « 14h32 » dans le texte d'un SMS, comme on l'écrit en français dans un message ; « 14:32 » partout
+  ailleurs, comme les autres heures de l'application : la page du lien (« relevée à 14:32 »), la fiche de ToolMap, les
+  cartes et la notification du partage.
+- **Unités** (question 17) : recommandé, le SMS est toujours en degrés décimaux et en mètres, quels que soient les
+  réglages de l'expéditeur ; la fiche du destinataire suit ses propres réglages. Le texte dans le format choisi
+  coûterait : degrés et minutes « 45° 05.526' N, 6° 04.218' E », 150 unités en Unicode à cause du « ° », 3 SMS ; UTM
+  « 32T 269465 E 4997358 N », 145, 1 SMS ; pieds « alt. 6050 ft, précision 16 ft », 143, 1 SMS ; degrés décimaux plus
+  UTM, 169, 2 SMS (`longueurs.py`).
 - **La forme du lien** (question 4), mesurée par `tools/sans-reseau/longueurs.py` (cas courant / pire cas : position au
   sud-ouest, altitude à 4 chiffres, précision à 3 chiffres) :
 
-| Forme | Exemple de lien | Unités (courant / pire) | SMS | Cliquable dans un SMS | Sans ToolMap |
+| Forme (lettres de la question 4 et de `img/n12-3.png`) | Exemple de lien | Unités (courant / pire) | SMS | Cliquable dans un SMS | Sans ToolMap |
 |---|---|---|---|---|---|
-| A · page ToolMap | `https://jrrocks.github.io/ToolMap/p#45.09210,6.07030` | 122 / 132 | 1 | oui | page : application de cartes, copier, OpenStreetMap |
-| **A′ · page, avec altitude, précision et heure** | `…/p#45.09210,6.07030,1432,8,1796736720` | 140 / 152 | 1 | oui | idem, avec l'heure et la précision |
-| B · `geo:` | `geo:45.09210,6.07030` | 90 / 100 | 1 | **non** | texte à copier |
-| C · OpenStreetMap | `https://www.openstreetmap.org/?mlat=…&mlon=…#map=15/…` | 151 / 165 | 1 ou **2** | oui | carte OpenStreetMap (la position part au serveur d'OSM) |
-| D · texte seul | — | 90 / 96 | 1 | rien à toucher | lecture seule |
-| E · `toolmap://` | `toolmap://p?ll=45.09210,6.07030` | 101 / 111 | 1 | **non** | rien |
+| **A · page, avec altitude, précision et heure** | `…/p#45.09210,6.07030,1844,5,1796736720` | 140 / 152 | 1 | oui | page : application de cartes, copier, OpenStreetMap ; avec l'heure et la précision |
+| B · page ToolMap, coordonnées seules | `https://jrrocks.github.io/ToolMap/p#45.09210,6.07030` | 122 / 132 | 1 | oui | idem, sans heure ni précision |
+| C · `geo:` | `geo:45.09210,6.07030` | 90 / 100 | 1 | **non** | texte à copier |
+| D · OpenStreetMap | `https://www.openstreetmap.org/?mlat=…&mlon=…#map=15/…` | 151 / 165 | 1 ou **2** | oui | carte OpenStreetMap (la position part au serveur d'OSM) |
+| E · texte seul | — | 69 / 75 | 1 | rien à toucher | lecture seule |
+| écarté · `toolmap://` | `toolmap://p?ll=45.09210,6.07030` | 101 / 111 | 1 | **non** | rien |
 
-  Recommandation : **A′**, cliquable partout, utile à qui n'a pas ToolMap, la position ne part à aucun serveur (§ 3.3), et
-  le lien garde l'altitude, la précision et l'heure du relevé (secondes Unix) : la page et ToolMap les affichent même si
-  le texte devant le lien est perdu (lien transféré seul). « Lien ToolMap ▾ » laisse choisir D (texte seul).
+  Recommandation : **A**, cliquable partout, utile à qui n'a pas ToolMap, la position ne part à aucun serveur (§ 3.3), et
+  le lien garde l'altitude, la précision et l'heure du relevé (secondes Unix ; 1796736720 = 2026-12-08 à 14:32, heure de
+  Paris) : la page et ToolMap les affichent même si le texte devant le lien est perdu (lien transféré seul). « Lien
+  ToolMap ▾ » laisse choisir E (texte seul).
 
 ### 3.3 La page du lien
 
@@ -194,8 +234,10 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
   « GitHub Actions ») et publier par un workflow **le seul dossier de la page** (pas `docs/`, qui porte le journal). La
   position est dans le **fragment** (`#45.09210,6.07030`) : un navigateur n'envoie jamais le fragment au serveur (RFC 3986,
   § 3.5) ; GitHub ne voit qu'une visite de `/ToolMap/p`. La page lit le fragment en JavaScript, sans requête.
-- Contenu (`img/n12-4.png`) : coordonnées, heure, altitude et précision quand le lien les porte ; « Ouvrir dans une
-  application de cartes » (lien `geo:`, qui marche depuis le navigateur au toucher) ; « Ouvrir dans ToolMap » ;
+- Contenu (`img/n12-4.png`) : coordonnées, puis altitude, heure du relevé et précision quand le lien les porte
+  (« 1844 m · relevée à 14:32 · ± 5 m »), dans le même ordre et la même forme que la fiche de ToolMap (`img/n12-5.png`) ;
+  « Ouvrir dans une application de cartes » (lien `geo:`, qui marche depuis le navigateur au toucher) ; « Ouvrir dans
+  ToolMap » ;
   « Copier les coordonnées » ; « Voir sur OpenStreetMap » (lien explicite : la position part alors à OSM). **Pas de
   carte** dans la page : l'afficher enverrait la position au serveur des tuiles.
 - « Ouvrir dans ToolMap » : `intent://p?ll=45.09210,6.07030#Intent;scheme=toolmap;package=fr.toolmap;S.browser_fallback_url=<page de téléchargement>;end`.
@@ -215,6 +257,12 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
 
 ### 3.4 Version automatique : « Secours par SMS » d'un groupe (question 7)
 
+**Réglages** (`img/n12-6b.png` ; aujourd'hui `img/actuel-reglages-partage.png`) : un bloc « SMS et radio » sous les
+réglages du partage d'aujourd'hui : « Secours par SMS » (éteint par défaut ; déplié : « Après » 2, 5, 10 ou 30 min,
+« Toutes les » 10, 15, 30 min ou 1 h, « Envoyer à » parmi les membres qui ont donné leur numéro, « Lire les SMS de
+position du groupe », le coût estimé) ; « Alerte au groupe aussi par SMS », réglage à part (question 10) ; « Radio LoRa
+(Meshtastic) » (§ 4.6).
+
 **Déclenchement.** Partage actif dans un groupe, réglage « Secours par SMS » allumé, au moins un destinataire, et le
 serveur injoignable (`UNREACHABLE`, ou `CONNECTING` sans aboutir) **depuis N minutes** (2, 5, 10 ou 30 ; 5 par défaut).
 Arrêt dès que le serveur répond depuis 1 minute, quand le partage s'arrête, ou par « Arrêter les SMS ». En mode direct
@@ -231,11 +279,12 @@ Le premier SMS part dès le déclenchement. Mesures de coût (`longueurs.py`, 1 
 | 30 min | 2 | 16 | 48 |
 | 60 min | 1 | 8 | 24 |
 
-**Destinataires** (question 8). Recommandé : les **membres du groupe qui ont donné leur numéro** (facultatif, dans « Ce que
-les autres voient » ; le numéro circule **scellé** dans le groupe, comme le nom et la photo : nouveau message `PHONE`,
-répandu comme `AVATAR` ; une version qui ne le connaît pas l'ignore). Chaque membre coche ceux à qui il envoie. Autre
-choix : des contacts du téléphone (comme la version simple) ; ceux-là reçoivent une position **en clair** (forme A), pas
-la trame du groupe, qu'ils ne sauraient pas lire.
+**Destinataires** (question 8). Recommandé : les **membres du groupe qui ont donné leur numéro** (facultatif : champ
+« Numéro de téléphone (facultatif) » sous « Votre nom », dans « Ce que les autres voient », `img/n12-6c.png` ; le numéro
+circule **scellé** dans le groupe, comme le nom et la photo : nouveau message `PHONE`, répandu comme `AVATAR` ; une
+version qui ne le connaît pas l'ignore). Chaque membre coche ceux à qui il envoie ; un membre sans numéro reste dans le
+groupe (« Galaxy A54 · sans numéro »), sans SMS. Autre choix : des contacts du téléphone (comme la version simple) ;
+ceux-là reçoivent une position **en clair** (forme A), pas la trame du groupe, qu'ils ne sauraient pas lire.
 
 **Contenu.** La trame `POS` scellée du groupe (63 octets) en base64url (84 caractères), derrière un préfixe court :
 `ToolMap : https://jrrocks.github.io/ToolMap/g#<84 caractères>` = **130 unités, 1 SMS**. Une alerte :
@@ -260,7 +309,7 @@ demande les mêmes autorisations, n'est pas garanti par les opérateurs et n'est
 `createAppSpecificSmsToken` ne sert qu'une fois : écarté pour une réception répétée.
 
 **Envoi.** `SmsManager` (abonnement SMS par défaut, double SIM comprise) depuis `ShareService` ; accusé d'envoi par
-`PendingIntent` : un échec (`RESULT_ERROR_NO_SERVICE`…) est réessayé au tour suivant et dit dans le bandeau. Android écrit
+`PendingIntent` : un échec (`RESULT_ERROR_NO_SERVICE`…) est réessayé au tour suivant et dit dans la carte du partage. Android écrit
 les SMS envoyés dans l'historique de la messagerie (ToolMap n'est pas l'application SMS par défaut) : l'utilisateur voit ce
 qui est parti. Plafond d'Android : 30 SMS par minute avant confirmation, très au-dessus du rythme.
 
@@ -269,9 +318,11 @@ autorisations « restreintes » : depuis **Android 15**, une application install
 fichiers (installateur non « par session ») ne peut pas les obtenir tant que l'utilisateur n'a pas fait Infos sur l'appli ▸
 ⋮ ▸ « Autoriser les paramètres restreints » ; le menu n'apparaît qu'après un premier refus, et manque sur certains
 téléphones Samsung et Xiaomi (rapports d'utilisateurs). ToolMap explique avant la demande, puis, si Android bloque, donne
-les trois gestes et un bouton vers la page d'Android. Si l'autorisation reste impossible, le bandeau propose la version
-simple (un toucher par envoi). Inconnu : si une mise à jour de ToolMap par lui-même (session de `PackageInstaller`) lève la
-restriction (à vérifier sur un téléphone, § 7).
+les trois gestes et un bouton vers la page d'Android. Si l'autorisation reste impossible (menu absent), la carte du
+partage propose l'envoi à la demande (« Au groupe », comme la réponse B de la question 7 : un toucher par envoi).
+Inconnu : si une mise à jour de ToolMap par lui-même (session de `PackageInstaller`) lève la restriction (à vérifier sur
+un téléphone, § 7). La fenêtre d'explication fait 320 dp, comme les autres fenêtres de l'application, sur un voile de
+60 % qui couvre aussi la barre du haut.
 
 **Réception** (question 9).
 - *Sans autorisation* (toujours) : toucher le lien du SMS ouvre la page `g`, puis « Ouvrir dans ToolMap »
@@ -283,13 +334,30 @@ restriction (à vérifier sur un téléphone, § 7).
   Android 17 retient 3 h les SMS « contenant un code à usage unique » pour les applications qui ciblent l'API 37 : pas
   ToolMap aujourd'hui (cible 36), à vérifier avant de passer à 37 (§ 7).
 
-**Affichage** (`img/n12-7.png`). Bandeau orange « Serveur injoignable depuis 7 min · Secours par SMS : position envoyée à
-14:32 à … · Prochaine vers 14:47 », « Arrêter les SMS », « Envoyer maintenant » ; la notification du partage le dit aussi.
-Chaque membre porte la pastille du chemin de sa dernière position (« SMS », « Radio ») et son âge ; sur la carte, son
-repère reste, avec l'âge.
+**Affichage.** Aujourd'hui, rien ne dit en grand que le serveur ne répond plus (§ 1). Nouveau : une carte orange
+« Serveur injoignable depuis 7 min », mise avec les autres cartes d'alerte du partage (comme « Batterie de ToolMap
+optimisée »), en premier, aux mêmes couleurs et marges. Ce qu'elle propose dépend de la question 7 :
+- *C, version simple seulement* (`img/n12-7a.png`) : « Les autres membres ne reçoivent plus votre position. »,
+  « Envoyer ma position par SMS » (ouvre l'écran du § 3.2) ;
+- *B, à la demande* (`img/n12-7c.png`) : « Au groupe » ouvre l'application SMS avec les numéros des membres et la trame
+  chiffrée (`ACTION_SENDTO`, `smsto:` avec les numéros séparés par « ; », texte `ToolMap : https://…/g#…`) : un toucher
+  sur « Envoyer », aucune autorisation ; « À un contact » ouvre l'écran du § 3.2. Avec plusieurs destinataires,
+  certaines applications SMS envoient un message de groupe en MMS : à vérifier (§ 7) ;
+- *A, automatique* (`img/n12-7b.png`) : « Secours par SMS actif », « Serveur injoignable depuis 12 min. Position
+  envoyée par SMS à 14:32 à Paul et Léa ; prochaine vers 14:47. », « Arrêter les SMS », « Envoyer maintenant ». Le
+  sous-titre du haut devient « Partage actif · secours SMS », votre ligne « Secours par SMS » ; la pastille de la carte
+  dit « Partage actif · secours SMS » au lieu de « 0 connecté(s) » (orange seulement pour une autre alerte, comme
+  aujourd'hui) ; la notification du partage dit « Position partagée · secours par SMS, prochain vers 14:47 », avec
+  « Arrêter les SMS » (`img/n12-7d.png`, notification schématique).
 
-**Alerte au groupe par SMS** (question 10). L'alerte (`SOS`) part aussi par SMS, **tout de suite**, quel que soit l'état du
-serveur, aux membres qui ont donné leur numéro, puis à chaque position du rythme tant qu'elle dure ; sa fin part aussi.
+Un membre dont la dernière position est venue par SMS a l'état « Par SMS · il y a 4 minutes », avec une icône orange à
+bulle ; un membre sans numéro reste « Synchronisation perdue ». Sur la carte, son repère reste, avec l'âge. Thème sombre :
+la carte orange devient brun foncé à texte ambre, comme la carte « Batterie » la nuit (`img/n12-7b-sombre.png`).
+
+**Alerte au groupe par SMS** (question 10). Réglage à part, « Alerte au groupe aussi par SMS » (`img/n12-6b.png`),
+**indépendant du secours par SMS** : il marche même secours éteint ; éteint par défaut, il demande la même autorisation.
+L'alerte (`SOS`) part aussi par SMS, **tout de suite**, quel que soit l'état du serveur, aux membres qui ont donné leur
+numéro, puis à chaque position du rythme tant qu'elle dure ; sa fin part aussi.
 
 ### 3.5 Limites
 
@@ -387,12 +455,17 @@ serveur, aux membres qui ont donné leur numéro, puis à chaque position du ryt
 | 91 octets (position ToolMap) | 928 ms | 273 ms | 84 ms |
 | 157 octets (la même, signée en 2.8) | 1 419 ms | 426 ms | 132 ms |
 
-- **Rythme** : pour 5 radios, chaque trame répétée 2 à 5 fois par les relais, en restant sous 25 % d'occupation et 10 %
-  d'émission : une position toutes les **2 min** en LongFast (3 min si signée), 30 s en MediumFast (60 s), 15 s en
-  ShortFast. En champ libre, MediumFast porte ≈ 0,56 fois et ShortFast ≈ 0,32 fois moins loin que LongFast. ToolMap lit le
-  réglage de la radio et propose 2, 5 ou 10 min en LongFast (2 min par défaut ; 30 s, 1 et 2 min en MediumFast), n'envoie
-  que si l'on a bougé de plus de 25 m (et au moins toutes les 10 min), et affiche l'estimation (« ≈ 1 % de l'heure » :
-  30 trames de 0,93 s par heure).
+- **Rythme** : ce qui le borne est le **canal partagé**, pas la limite de 10 % d'une radio. À une position toutes les
+  2 min en LongFast, une radio émet 27,8 s par heure pour ses propres positions (30 trames de 0,93 s : 0,77 % de
+  l'heure, loin des 10 %) ; mais pour 5 radios dont chaque trame est émise jusqu'à 5 fois (auteur et relais), le canal
+  est alors occupé à 19,3 %, près des 25 % au-delà desquels les radios retardent leurs envois « polis » (40 % :
+  refus). Rythme le plus rapide sous 25 % pour 5 radios : **2 min** en LongFast (3 min si signée), 30 s en MediumFast
+  (1 min), 15 s en ShortFast (`temps-antenne.py`). En champ libre, MediumFast porte à ≈ 0,56 fois la distance de
+  LongFast (presque moitié moins loin), ShortFast à ≈ 0,32 fois. ToolMap lit le réglage de la radio et propose 2, 5 ou
+  10 min en LongFast (2 min par défaut ; 30 s, 1 et 2 min en MediumFast), n'envoie que si l'on a bougé de plus de 25 m
+  (et au moins toutes les 10 min), et l'explique sur la page de la radio (`img/i1-4.png`) : « Votre radio émet ≈ 1 %
+  de l'heure (limite : 10 %). Le canal est partagé : plus souvent que toutes les 2 min, un groupe de 5 radios
+  dépasserait 25 % du canal, et les radios retarderaient leurs envois. »
 - **Relais** : 3 sauts par défaut (7 au plus) ; en mode `ALL` (défaut), une radio relaie les trames des autres réseaux qui
   ont les mêmes réglages radio, même sans pouvoir les lire : les radios des autres randonneurs portent aussi celles de
   ToolMap (et les comptent dans leur propre temps d'antenne). `LOCAL_ONLY` et `KNOWN_ONLY` ne relaient pas ce qu'elles ne
@@ -425,10 +498,26 @@ serveur, aux membres qui ont donné leur numéro, puis à chaque position du ryt
 
 ### 4.6 Écrans
 
-`img/i1-1.png` (la ligne « Radio LoRa (Meshtastic) » dépliée, sans radio), `img/i1-2.png` (liste d'Android),
-`img/i1-3.png` (code d'association), `img/i1-4.png` (la radio associée : état, canal, radios entendues, « Toujours » ou
-« Sans serveur » (question 13), rythme et temps d'antenne, relais vers le serveur, « Oublier cette radio »), `img/i1-5.png` (le partage
-avec la radio : bandeau, pastilles « Radio » et « En ligne »).
+Sur les captures de l'émulateur, comme le reste ; les fenêtres d'Android sont des schémas, et l'image le dit.
+- `img/i1-1.png` : Réglages du partage ▸ bloc « SMS et radio », la ligne « Radio LoRa (Meshtastic) » dépliée, sans
+  radio : à quoi elle sert, ce qu'il faut (radio Meshtastic 868 MHz, micrologiciel 2.7 ou plus récent, région
+  « EU_868 », la radio déconnectée de l'application Meshtastic), « Associer une radio ». Une fois la radio associée, la
+  ligne dit son nom et son état (« T1000-E · connectée ») et ouvre la page « Radio LoRa ».
+- `img/i1-2.png` : la page « Associer une radio » de ToolMap, qui garde le code en vue (« 123456 », « Radio sans écran ;
+  sinon, celui qu'elle affiche ») et les trois étapes, sous la liste d'Android (association d'un appareil compagnon) :
+  seulement les radios Meshtastic proches, par leur nom Bluetooth (« Meshtastic_3f2a »).
+- `img/i1-3.png` : la fenêtre du code et le clavier d'Android ; leur aide « Généralement 0000 ou 1234 » ne vaut pas pour
+  Meshtastic, d'où le rappel de ToolMap, resté visible au-dessus.
+- `img/i1-4.png` : la page « Radio LoRa » : « T1000-E · Meshtastic_3f2a », « Connectée · batterie 82 % · EU_868 ·
+  LongFast » ; canal « ToolMap » du groupe ; radios du groupe entendues ; « Envoyer ma position par la radio » :
+  « Toujours » (par défaut) ou « Sans serveur » (question 13, A), « Toutes les 2 min », la phrase du temps d'antenne
+  (§ 4.4) ; « Passer au serveur ce que la radio entend » ; « Oublier cette radio ».
+- `img/i1-5.png` : le partage, réseau coupé, avec la radio (question 13, A et B) : carte bleue « Radio LoRa reliée »
+  (« T1000-E : position envoyée par la radio à 14:31 ; Paul et Galaxy A54 entendus par la radio. », « Réglages de la
+  radio ») en tête, comme la carte orange du SMS ; sous-titre « Partage actif · par la radio », votre ligne « Par la
+  radio » ; les membres entendus ont l'état « Par la radio · il y a 1 minute » (icône bleu-vert à antenne), Léa, sans
+  radio, reste « Synchronisation perdue ». `img/i1-5c.png` (question 13, C) : « Envoyer par la radio » et « Réglages ».
+  Thème sombre : carte bleue sur le conteneur pétrole de la nuit, texte bleu très clair (`img/i1-5-sombre.png`).
 
 ### 4.7 Matériel d'essai (question 12)
 
@@ -463,7 +552,8 @@ arrive. Le SMS et la radio ne le supportent pas (coût, débit, temps d'antenne)
   jamais de relais, pas de PING, point à point), *radio* (§ 4 ; diffusion, `POS`, `SOS`, `SOS_END`, `MSG` court, temps
   d'antenne compté).
 - **Pas de PING** sur une liaison lente : un membre entendu par SMS ou radio n'est pas « perdu » après 45 s ; son état
-  devient « vu par SMS/radio il y a … » jusqu'à la position suivante.
+  devient « Par SMS » ou « Par la radio », avec l'âge de sa position (« il y a 4 minutes »), jusqu'à la position
+  suivante.
 - **File d'attente** : sur une liaison lente, une nouvelle position remplace celle qui attend encore (on n'envoie jamais
   une position périmée) ; une alerte passe devant.
 - **Relais** : une trame reçue d'une liaison lente est repassée **une fois** au serveur par un membre qui l'a (la règle
@@ -471,7 +561,8 @@ arrive. Le SMS et la radio ne le supportent pas (coût, débit, temps d'antenne)
   que tous la repassent, chacun attend un délai tiré au hasard (0 à 10 s) et renonce s'il la voit arriver du serveur
   (`seen`). Jamais de relais **vers** le SMS (coût) ; vers la radio, seulement les trames du membre lui-même, sauf réglage
   « passerelle » (§ 4).
-- Chaque position garde **par où elle est venue** (`via` : serveur, direct, SMS, radio) pour les pastilles de l'écran.
+- Chaque position garde **par où elle est venue** (`via` : serveur, direct, SMS, radio) pour l'état de chaque membre à
+  l'écran (« Par SMS », « Par la radio », § 3.4 et § 4.6).
 
 ## 6. Découpage proposé et critères d'acceptation
 
@@ -494,12 +585,12 @@ l'essai P41.11.2, qui décide de la suite.
 
 | Tâche | Contenu | Critères d'acceptation |
 |---|---|---|
-| P41.9.1 | `SmsText` (`:core`) : table GSM 03.38, compte des unités et des SMS, message de la version simple (formes A′, A, D) | longueurs identiques à `tools/sans-reseau/longueurs.py` sur ses cas ; aucun caractère hors table dans un message produit (test sur des positions tirées au hasard) |
+| P41.9.1 | `SmsText` (`:core`) : table GSM 03.38, compte des unités et des SMS, message de la version simple (formes A, B, E de la question 4) | longueurs identiques à `tools/sans-reseau/longueurs.py` sur ses cas ; aucun caractère hors table dans un message produit (test sur des positions tirées au hasard) |
 | P41.9.2 | Pages `p` et `g` (GitHub Pages), liens `toolmap://p` et `toolmap://g` | test Playwright de la page : fragment lu, aucune requête ne contient la position (journal réseau), boutons `geo:` et `intent://` justes ; émulateur : `am start -d "toolmap://p?ll=45.0921,6.0703"` ouvre le point |
 | P41.9.3 | Version simple : ligne de « Positionnement », écran « Ma position par SMS », sélecteur de contacts, destinataires récents | émulateur : « Ouvrir l'application SMS » ouvre la messagerie avec le texte (capture) ; aucune autorisation demandée ; rendus conformes aux aperçus |
 | P41.9.4 | Numéro de téléphone du membre, facultatif, scellé (`PHONE`) | tests de `MeshNode` : le numéro arrive aux membres, pas au serveur en clair ; une version sans `PHONE` ignore la trame |
 | P41.9.5 | Liaisons lentes dans `MeshNode` (§ 5) : profils, pas de PING, file, relais lent → serveur une fois, `via` | tests JVM : une position venue d'une liaison lente met à jour le membre (`via`) ; aucun PING envoyé ; repassée une seule fois au serveur ; jamais relayée vers le SMS |
-| P41.9.6 | Liaison SMS et secours automatique : trame en `…/g#`, envoi par `SmsManager` dans `ShareService`, déclenchement, rythme, plafonds, bandeau, notification | tests JVM du déclenchement et du rythme (horloge simulée) ; émulateur : un SMS envoyé au numéro de l'émulateur lui-même revient et met à jour le membre |
+| P41.9.6 | Liaison SMS et secours automatique : trame en `…/g#`, envoi par `SmsManager` dans `ShareService`, déclenchement, rythme, plafonds, carte « Serveur injoignable », pastille de la carte, notification | tests JVM du déclenchement et du rythme (horloge simulée) ; émulateur : un SMS envoyé au numéro de l'émulateur lui-même revient et met à jour le membre |
 | P41.9.7 | Autorisation SMS : explication, blocage d'Android 15+, page d'infos de l'application | rendus conformes ; essai sur un téléphone Android 15+ avec l'APK installé depuis le navigateur (§ 7) |
 | P41.9.8 | Réception automatique (`RECEIVE_SMS`) et alerte par SMS | émulateur : `adb emu sms send <numéro> "ToolMap : https://jrrocks.github.io/ToolMap/g#…"` met à jour le membre ; une alerte part par SMS sans attendre |
 
@@ -521,7 +612,8 @@ l'essai P41.11.2, qui décide de la suite.
   que Google Messages et Samsung Messages rendent le lien `https://` cliquable et ne le signalent pas ; l'autorisation SMS
   sur Android 15 ou 16 pour l'APK installé depuis le navigateur, et si une mise à jour de ToolMap par lui-même lève la
   restriction ; l'envoi par `ShareService` écran éteint ; les retards de réception ; un téléphone à deux SIM ; la
-  réception automatique ; avant de cibler l'API 37, la retenue des SMS « à code » d'Android 17.
+  réception automatique ; avant de cibler l'API 37, la retenue des SMS « à code » d'Android 17 ; l'envoi « Au groupe »
+  à plusieurs numéros (question 7, B) : SMS séparés ou message de groupe en MMS selon l'application SMS.
 - **Position reçue (A4)** : quelles applications de messages de l'utilisateur proposent « Partager » sur un message, et la
   sélection d'un morceau de texte ; l'ouverture d'un lien `geo:` venu d'autres applications.
 - **Radio (I1)** : le code d'association de la radio achetée, l'association par la liste d'Android, la tenue de la

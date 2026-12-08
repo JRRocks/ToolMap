@@ -51,16 +51,67 @@ PAGE = "https://jrrocks.github.io/ToolMap/"
 
 
 def simple_variants(lat, lon, alt, acc, hhmm):
-    """The text of « Ma position par SMS » (simple version), one per link choice of question 4."""
+    """The text of « Ma position par SMS » (simple version), one per link choice of question 4 (letters of
+    docs/previews/p41-sans-reseau/questions.md and of the preview n12-3); `toolmap://` is measured but not proposed."""
     pos = f"{lat}, {lon}"
     head = f"Ma position à {hhmm} : {pos} (alt. {alt} m, précision {acc} m)."
     return {
-        "A page ToolMap": f"{head} {PAGE}p#{lat},{lon}",
-        "A' page ToolMap + alt., préc., heure": f"{head} {PAGE}p#{lat},{lon},{alt},{acc},1765201920",
-        "B lien geo:": f"{head} geo:{lat},{lon}",
-        "C lien OpenStreetMap": f"{head} https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=16/{lat}/{lon}",
-        "D texte seul": f"{head} Envoyé avec ToolMap.",
-        "E lien toolmap://": f"{head} toolmap://p?ll={lat},{lon}",
+        "A page ToolMap + alt., préc., heure": f"{head} {PAGE}p#{lat},{lon},{alt},{acc},{STAMP}",
+        "B page ToolMap, coordonnées seules": f"{head} {PAGE}p#{lat},{lon}",
+        "C lien geo:": f"{head} geo:{lat},{lon}",
+        "D lien OpenStreetMap": f"{head} https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=15/{lat}/{lon}",
+        "E texte seul": head,
+        "(écarté) lien toolmap://": f"{head} toolmap://p?ll={lat},{lon}",
+    }
+
+
+# 2026-12-08 14:32 in Paris, the time of the fix in the previews (« 14h32 » in the SMS, « 14:32 » in the app).
+STAMP = 1796736720
+
+
+def ddm(value, positive, negative):
+    """Degrees and decimal minutes as CoordinateFormat.degreesDecimalMinutes writes them: `45° 05.526' N`."""
+    total = round(abs(value) * 60 * 1000)
+    degrees, rest = divmod(total, 60 * 1000)
+    return f"{degrees}° {rest / 1000:06.3f}' {positive if value >= 0 else negative}"
+
+
+def utm(lat, lon):
+    """UTM as CoordinateFormat.utm writes it (`32T 269785 E 4996658 N`), WGS 84, series of Snyder (USGS 1395)."""
+    a, f, k0 = 6378137.0, 1 / 298.257223563, 0.9996
+    e2 = f * (2 - f)
+    ep2 = e2 / (1 - e2)
+    zone = int((lon + 180) // 6) + 1
+    phi, lam = math.radians(lat), math.radians(lon - ((zone - 1) * 6 - 180 + 3))
+    n = a / math.sqrt(1 - e2 * math.sin(phi) ** 2)
+    t, c, aa = math.tan(phi) ** 2, ep2 * math.cos(phi) ** 2, lam * math.cos(phi)
+    m = a * (
+        (1 - e2 / 4 - 3 * e2**2 / 64 - 5 * e2**3 / 256) * phi
+        - (3 * e2 / 8 + 3 * e2**2 / 32 + 45 * e2**3 / 1024) * math.sin(2 * phi)
+        + (15 * e2**2 / 256 + 45 * e2**3 / 1024) * math.sin(4 * phi)
+        - (35 * e2**3 / 3072) * math.sin(6 * phi)
+    )
+    x = k0 * n * (aa + (1 - t + c) * aa**3 / 6 + (5 - 18 * t + t**2 + 72 * c - 58 * ep2) * aa**5 / 120) + 500000
+    y = k0 * (m + n * math.tan(phi) * (aa**2 / 2 + (5 - t + 9 * c + 4 * c**2) * aa**4 / 24
+                                       + (61 - 58 * t + t**2 + 600 * c - 330 * ep2) * aa**6 / 720))
+    band = "CDEFGHJKLMNPQRSTUVWX"[int((lat + 80) // 8)]
+    return f"{zone}{band} {round(x)} E {round(y)} N"
+
+
+def unit_variants(lat, lon, alt, acc, hhmm):
+    """Question 17: the text in decimal degrees and meters whatever the settings (A), or in the sender's « Format de
+    position » and « Unité de distance » (B, link unchanged), or decimal degrees plus the chosen format (C)."""
+    link = f"{PAGE}p#{lat},{lon},{alt},{acc},{STAMP}"
+    dd = f"{lat}, {lon}"
+    dm = f"{ddm(float(lat), 'N', 'S')}, {ddm(float(lon), 'E', 'W')}"
+    grid = utm(float(lat), float(lon))
+    feet, acc_ft = round(alt / 0.3048), round(acc / 0.3048)
+    return {
+        "A degrés décimaux, mètres": f"Ma position à {hhmm} : {dd} (alt. {alt} m, précision {acc} m). {link}",
+        "B degrés-minutes, mètres": f"Ma position à {hhmm} : {dm} (alt. {alt} m, précision {acc} m). {link}",
+        "B UTM, mètres": f"Ma position à {hhmm} : {grid} (alt. {alt} m, précision {acc} m). {link}",
+        "B degrés décimaux, pieds": f"Ma position à {hhmm} : {dd} (alt. {feet} ft, précision {acc_ft} ft). {link}",
+        "C degrés décimaux + UTM": f"Ma position à {hhmm} : {dd} (UTM {grid}) (alt. {alt} m, précision {acc} m). {link}",
     }
 
 
@@ -69,7 +120,7 @@ def main():
     print("| Format | Cas | Caractères | Codage | Unités | SMS | Hors GSM-7 |")
     print("|---|---|---:|---|---:|---:|---|")
     cases = {
-        "courant": ("45.09210", "6.07030", 1432, 8, "14h32"),
+        "courant": ("45.09210", "6.07030", 1844, 5, "14h32"),
         "pire": ("-89.99999", "-179.99999", 4808, 999, "23h59"),
     }
     for case, values in cases.items():
@@ -77,10 +128,19 @@ def main():
             enc, units, msgs = sms_cost(text)
             bad = "".join(outside_gsm(text)) or "—"
             print(f"| {name} | {case} | {len(text)} | {enc} | {units} | {msgs} | {bad} |")
-    sample = simple_variants(*cases["courant"])["A page ToolMap"]
+    sample = simple_variants(*cases["courant"])["A page ToolMap + alt., préc., heure"]
     print(f"\nExemple (A, courant) : `{sample}`\n")
     for c in "°±·’çêâîôûœ":
         print(f"- « {c} » : {'GSM-7' if c in BASIC else ('extension' if c in EXTENSION else 'absent : tout le SMS passe en UCS-2, 70 caractères')}")
+
+    print("\n## Unités du SMS (question 17), cas courant\n")
+    print("| Variante | Caractères | Codage | Unités | SMS | Hors GSM-7 |")
+    print("|---|---:|---|---:|---:|---|")
+    for name, text in unit_variants(*cases["courant"]).items():
+        enc, units, msgs = sms_cost(text)
+        bad = "".join(outside_gsm(text)) or "—"
+        print(f"| {name} | {len(text)} | {enc} | {units} | {msgs} | {bad} |")
+        print(f"|   `{text}` | | | | | |")
 
     print("\n## Trames scellées (Wire.kt) sur un SMS ou une radio LoRa (P41.9, P41.11)\n")
     print("| Trame | Octets | Base64url (car.) | phrase longue + page /g# | « ToolMap : » + page /g# | « ToolMap : » + toolmap://g?d= |")
