@@ -1,0 +1,472 @@
+# Cartes selon la pente, l'orientation, le bulletin d'avalanche, la zone et la saison (P41.1, P41.2)
+
+> **Statut** : conception du 2026-12-08 (session cloud `p41-pente-zone`), **en attente des choix** de l'utilisateur
+> (`docs/previews/p41-pente-zone/questions.md`). Rien n'est codé. Tout ce qui se voit attend le « oui » sur
+> l'aperçu (`CLAUDE.md`, « Modifications UI/UX »). Un choix marqué **(Qn)** dépend de la question n ; le texte suit
+> la recommandation. Prototype et mesures : `tools/p41-pente/` ; aperçus : `docs/previews/p41-pente-zone/` ;
+> rapport, sources et découpage en tâches : `docs/previews/p41-pente-zone/rapport.md`.
+
+## 1. La demande
+
+- **N1**, priorité 1 : « Ceci est ma P1 des ajouts intéressant, vois même pour inclure récupérer les données du BERA
+  https://meteofrance.com/meteo-montagne/alpes-du-nord/risques-avalanche et adapter la OpenSnowMap et IGN pente en
+  fonction des calculs du BERA. Donc taux de risque selon versan avec jeux de couleur pour les risques de 1 à 5 ou »
+  (la note s'arrête là ; la suite sera transmise par le Master).
+- **N2**, priorité 2 : « Idée très intéressante ce sera ma P2 » (carte selon la zone, le pays ou la saison).
+
+Ce que cette spec en retient :
+
+1. **Pente et orientation**, nouvelles conditions d'affichage d'un calque, à côté de la plage de zoom et de la bande
+   d'altitude (P20). Elles servent à toute carte : IGN Pentes sur les seuls versants nord, une carte d'hiver sur les
+   pentes raides, etc.
+2. **Le bulletin d'estimation du risque d'avalanche** de Météo-France (BERA, ou BRA dans ses fichiers), lu par
+   l'application : niveau de 1 à 5 selon l'altitude (ou selon le versant), orientations les plus dangereuses, limite
+   d'enneigement au nord et au sud.
+3. **Le bulletin appliqué aux cartes** :
+   - une couche calculée **« Risque d'avalanche »** qui colore les pentes de 30° et plus à la couleur du niveau de
+     leur massif et de leur altitude, plus fort sur les orientations que le bulletin signale (« taux de risque selon
+     versant ») ; plusieurs jeux de couleurs sont proposés (Q2) ;
+   - des conditions **« selon le bulletin »** sur les calques que l'utilisateur a déjà : IGN Pentes forte là où le
+     bulletin pointe (orientations et altitudes) et pâle ailleurs (Q3) ; SnowBase Map d'OpenSnowMap au-dessus de la
+     limite d'enneigement du bulletin, plus bas au nord qu'au sud (Q4).
+4. **Zone** (pays, massif, forme dessinée ; dedans ou dehors) et **saison** (dates de début et de fin), autres
+   conditions d'affichage (N2). Exemple demandé : une carte continue de Chamonix à Zermatt, chaque pays avec sa carte.
+
+Hors du périmètre : dire où passer ou s'il faut sortir (aucune aide à la décision, aucun « feu vert ») ; calculer les
+zones d'arrivée des avalanches sous les pentes raides ; noter un itinéraire ; lire les bulletins d'autres pays que la
+France au premier pas (prévu ensuite, § 5.8).
+
+## 2. Ce qui existe et ce qui est repris
+
+| Existant | Repris pour |
+|---|---|
+| Bande d'altitude d'un calque dans la requête de ses URL de tuiles (`?alt=min,max&whole=a,b`), tri d'une tuile en aucune / toute / en partie (`ElevationMask.coverage`), masque par pixel (`MaskRaster`), altitudes Terrarium lues au zoom min(z, 13) (`DemWindow`), 64 tuiles d'altitudes décodées en mémoire (`ElevationMasker`), couches fantômes contre le clignotement (P20, ADR-068, `elevation-maps.md`) | toutes les nouvelles conditions passent par le même chemin : une condition change, l'URL change, MapLibre redemande les tuiles |
+| Plage de zoom arrondie, ET / OU (`RangeLogic`, ADR-123) | inchangés ; OU garde son sens (§ 4.1) |
+| Moteur natif Rust, porte `Compute.accelerator`, parité au bit près avec le code Kotlin, `EngineParityTest` (ADR-119, `native-engine.md`) | deux fonctions de plus (§ 3.6) |
+| Fusion et teinte dans l'URL (P26, ADR-111) | la couche de risque est une couche comme une autre : opacité, fusion |
+| Formes du mode Dessin : zones avec motif (P28.4) | « zone dessinée » d'une condition (§ 6.1) |
+| Favori fourni « Rando Hiver » (ADR-069) : IGN SCAN 25 Touristique, SnowBase Map au-dessus de 1550 m, Pistes Layer et traces Yeti dès le zoom 12, IGN Pentes (montagne) à 30 % dès le zoom 12 | les calques que N1 veut « adapter » (§ 5.9) |
+| Clés de carte : paramètres `{$param:…}` des sources, saisis dans `MapKeyDialog` | la clé Météo-France (§ 5.3) |
+| Aucune erreur silencieuse (ADR-116, `problems.md`) | lieux du § 9 |
+
+## 3. Pente et orientation tirées des altitudes
+
+### 3.1 Les altitudes et leur finesse réelle
+
+Les altitudes sont celles des bandes d'altitude : tuiles **Terrarium** (Mapzen, AWS Open Data), lues au zoom
+min(z, 13). Taille d'un pixel au sol, 156 543,03 × cos(latitude) / 2^z mètres :
+
+| Zoom des altitudes | Équateur | 42,5° N (Pyrénées) | 45° N | 46° N (Mont-Blanc) | 47° N |
+|---|---|---|---|---|---|
+| 13 | 19,1 m | 14,1 m | 13,5 m | 13,3 m | 13,0 m |
+| 12 | 38,2 m | 28,2 m | 27,0 m | 26,5 m | 26,1 m |
+| 11 | 76,4 m | 56,4 m | 54,0 m | 53,1 m | 52,1 m |
+| 10 | 152,9 m | 112,7 m | 108,1 m | 106,2 m | 104,3 m |
+
+- Dans les Alpes, la donnée sous ces tuiles est un modèle d'environ **30 m** (SRTM, EU-DEM ; déjà noté dans
+  `DemWindow`). Une pente n'est donc vue raide que si elle l'est sur 60 à 90 m au moins : une barre, un couloir étroit,
+  une bosse convexe courte sont **adoucis** (pente sous-estimée). La couche IGN Pentes est calculée par l'IGN sur un
+  modèle bien plus fin ; elle reste la meilleure en France (Q3).
+- Mesure sur l'exemple (bloc de 1440 × 2400 px au zoom 14 au-dessus du Tour, `slope_proto.py stats`) : 45 % des
+  pixels à 30° et plus, 7,3 % à 45° et plus, pente maximale 73° : la méthode voit bien le terrain raide.
+- Sous le zoom 12, les altitudes sont trop grossières (27 m et plus par pixel, tirées d'une donnée de 30 m) : les
+  pentes y sont fortement adoucies. Conditions de pente et d'orientation : calculées à tout zoom comme l'altitude,
+  avec la phrase « Pentes adoucies en dessous du zoom 12 » dans le panneau. Couche « Risque d'avalanche » : pentes
+  colorées à partir du zoom 12 ; en dessous, chaque massif est teinté de la couleur de son niveau, pâle, avec son
+  chiffre (vue d'ensemble, comme la carte du bulletin).
+
+### 3.2 Gradient de Horn
+
+Pour chaque pixel de la tuile d'altitudes, à partir de ses 8 voisins (fenêtre 3 × 3, a b c / d · f / g h i, rangées
+vers le sud) :
+
+```
+dz/dest = ((c + 2f + i) − (a + 2d + g)) / (8 × taille du pixel)
+dz/dsud = ((g + 2h + i) − (a + 2b + c)) / (8 × taille du pixel)
+```
+
+- Calcul en `Float`, dans cet ordre exact ; `8 × taille` calculé en `Double` puis converti en `Float`.
+- **Taille du pixel par rangée** : les pixels Web Mercator sont carrés au sol, de 156 543,03392804097 × cos(φ) / 2^z
+  mètres, φ la latitude du centre de la rangée. Ce tableau (256 valeurs) est calculé **en Kotlin** et passé tel quel
+  au moteur : le moteur ne calcule aucun cosinus (§ 3.5).
+- **Bords de tuile** : la fenêtre de calcul déborde d'un pixel. Ces pixels viennent des 8 tuiles voisines, lues comme
+  la tuile centrale (mémoire, stockage, serveur). Une voisine absente (hors ligne et non stockée) : son bord est remplacé
+  par la rangée ou la colonne de la tuile centrale répétée (dérivée d'un seul côté) ; le résultat reste continu mais
+  la pente y est sous-estimée sur un pixel d'altitudes, ce qui peut se voir comme une ligne plus pâle. Pas une erreur
+  (aucun `Problems`) : c'est le repli des tuiles manquantes, comme pour les altitudes aujourd'hui.
+- **Pas de nouveau cache** : le gradient d'une tuile d'altitudes entière coûte 0,12 à 0,21 ms en Java, 0,035 ms en
+  Rust (§ 3.5) ; il est recalculé pour la seule fenêtre de la tuile de carte demandée (son carré d'altitudes plus deux
+  pixels), au lieu de garder 512 Ko de gradient par tuile d'altitudes à côté des 64 tuiles décodées.
+
+### 3.3 Du gradient aux pixels de la tuile de carte
+
+- Les deux composantes du gradient sont interpolées **chacune** aux centres des pixels de la tuile de carte, comme
+  `MaskRaster.elevations` interpole les altitudes (positions en `Double`, poids en `Float`, même ordre des calculs).
+- La pente et l'orientation de chaque pixel se tirent des composantes interpolées, jamais d'une pente interpolée :
+  l'orientation reste juste près d'une crête.
+- Au zoom des altitudes (tuile de carte de même zoom, `depth` 0), les positions tombent sur les centres : la copie
+  remplace l'interpolation.
+
+### 3.4 Seuils sans trigonométrie par pixel
+
+Les bornes choisies en degrés sont converties **une fois par calque**, en Kotlin, en tangentes (`Float`) : le pixel ne
+compare que des tangentes et des produits.
+
+- **Tangente de la pente** : t = √(e² + s²), e et s les composantes du gradient (√ correctement arrondie des deux
+  côtés).
+- **Bornes de pente** : rampe d'opacité large d'un degré autour de chaque borne, en tangente :
+  largeur = tan(b + 0,5°) − tan(b − 0,5°) ; opacité = clamp((t − tan b) / largeur + 0,5 ; 0 ; 1), et l'inverse pour une
+  borne haute.
+- **Orientation** (sens de la descente, est = −e, nord = s) : avec T = tan 22,5°,
+  |est| ≤ T × |nord| → N ou S selon le signe de nord ; |nord| ≤ T × |est| → E ou O ; sinon NE, SE, SO ou NO selon les
+  deux signes. Huit secteurs de 45°, bits 0 à 7 : N, NE, E, SE, S, SO, O, NO.
+- **Terrain plat** : sous 5° (t² < tan² 5°), pas d'orientation. Avec une condition d'orientation, un pixel plat n'est
+  pas dessiné.
+- **Altitude** : inchangée, le bord doux d'un pixel de `MaskRaster.alphas`.
+- **Combinaison** : opacité du pixel = minimum des opacités des conditions (ET), puis appliquée à la tuile par
+  `applyAlphas`. Les limites entre secteurs d'orientation sont franches (pas de fondu) : sur les rendus à l'échelle
+  d'un téléphone, elles ne crénèlent pas (`docs/previews/p41-pente-zone/`).
+
+### 3.5 Coût mesuré et parité
+
+Mesures sur le conteneur de la session (`tools/p41-pente/bench-java`, `bench-rust`), tuile d'altitudes 13/4252/2915
+(vallée de Chamonix), médianes de 101 passages ; le masque d'altitude d'aujourd'hui mesuré sur la même machine par
+`TilePipelineBenchmark` (`-Ptoolmap.engine.bench=true`) :
+
+| Une tuile de 256 px | Java (comme Kotlin) | Rust |
+|---|---|---|
+| Gradient de Horn d'une tuile d'altitudes entière (une fois par tuile d'altitudes) | 0,12 à 0,21 ms | 0,035 ms |
+| Interpolation des 3 grilles (altitude, deux composantes), zooms 13 à 16 | 2,25 ms | 0,79 à 1,0 ms |
+| Seuils : altitude, pente, orientation → opacités | 0,25 à 0,55 ms | 0,23 ms |
+| Couleurs de la couche de risque | 0,28 à 0,52 ms | 0,26 à 0,31 ms |
+| *Aujourd'hui : masque d'altitude (altitudes interpolées et opacités)* | *1,12 ms (Kotlin)* | *0,67 ms* |
+| *Aujourd'hui : tuile découpée le long d'une courbe, octets reçus → PNG* | *9,6 ms (Kotlin)* | *2,6 ms* |
+
+- Une tuile découpée par pente et orientation coûte environ **1,5 ms de plus** en Kotlin (+ 15 %) et **0,5 ms de
+  plus** en Rust (+ 20 %) que la même tuile découpée par l'altitude seule. Sur l'émulateur de la CI, le masque
+  d'altitude coûte 2,18 ms en Kotlin et 1,10 ms en Rust (`native-engine.md` § 4.3) : attendu de l'ordre de 5 ms et
+  2 ms pour pente et orientation. À mesurer sur l'émulateur avant le « fini » (critère de P41.1.2).
+- Gains faciles, à faire dans le moteur : fusionner interpolation et seuils dans une seule passe (comme
+  `maskAlphas`), copier au lieu d'interpoler au zoom des altitudes, trier la tuile avant tout calcul (§ 4.3).
+- **Parité au bit près** : Java et Rust donnent les mêmes empreintes FNV-1a du gradient, des altitudes interpolées,
+  des opacités et des couleurs du risque sur une tuile réelle (zoom 15) :
+  `east b1d6ee9e5a6af46d south 8a6c766ceba52b31 elev 7372109c4f0c9bb6 mask 4112135c59dda633 risk 5cd7107fb478cd1e`.
+  Ce qui le permet : opérations IEEE simples en `Float` dans le même ordre, √ correctement arrondie, aucune
+  contraction en FMA (ni Rust par défaut, ni la JVM, ni ART), aucun sinus, cosinus ou tangente dans le moteur
+  (tangentes et tailles de pixel calculées en Kotlin et passées en `Float` / `Double`).
+
+### 3.6 Place dans le code
+
+- `:core`, nouveau paquet `fr.toolmap.core.terrain` : `TerrainMask` (conditions d'un calque lues dans l'URL,
+  `query()`, `parse()`, `coverage()`), `Horn` (gradient d'une fenêtre), `TerrainRaster` (opacités : référence Kotlin
+  de `terrainAlphasReference`), `RiskRaster` (couleurs du risque : `riskPixelsReference`), `ZoneRaster` (§ 6.3),
+  `Bulletin` et son lecteur XML (§ 5), `Season` (§ 7). Tout est pur Kotlin, testé sur la JVM.
+- `:engine` : deux fonctions de plus derrière `Compute.Accelerator`, `terrainAlphas(...)` et `riskPixels(...)`,
+  mêmes conventions que `maskAlphas` (tableaux en entrée, `null` = repli sur Kotlin) ; `EngineParityTest` les compare
+  au bit près sur des tuiles réelles et des cas limites (plat, pente de 30° pile, bords, secteurs à 22,5°).
+- `:data` : `TileInterceptor.masked` élargi : fenêtre d'altitudes avec ses voisines, zone, bulletin ; la couche de
+  risque servie sans serveur (§ 5.6) ; magasin des bulletins (§ 5.5).
+- `:app` : panneau « Conditions d'affichage » (§ 4.4), fiche du bulletin, réglages des bulletins, feuille Zone,
+  dialogue Saison.
+
+`ElevationMask` devient `TerrainMask` (même rôle, plus de champs ; la requête `alt=` garde sa forme) : décision
+d'architecture proposée dans le rapport.
+
+## 4. Conditions d'affichage : modèle, URL, panneau
+
+### 4.1 Champs de `LayerConfig`
+
+| Champ | Type | Sens |
+|---|---|---|
+| `displayMinSlope`, `displayMaxSlope` | `Int?`, degrés 0 à 60 | bande de pente ; `null` = sans borne ; « 60° et + » en bout de barre |
+| `displayAspects` | `Int`, 8 bits (N = 1 … NO = 128) | orientations dessinées ; 0 = toutes (pas de condition) |
+| `displayZone` | `ZoneCondition?` | pays, massif ou forme ; dedans ou dehors (§ 6) |
+| `displaySeason` | `SeasonCondition?` | du jour J/M au jour J/M, chaque année (§ 7) |
+| `followBulletin` | `BulletinFollow` (`NONE`, `DANGER`, `SNOW_LINE`) | le bulletin règle l'opacité (IGN Pentes, § 5.9) ou la limite basse d'altitude (SnowBase Map) |
+
+- ET reste la règle entre toutes les conditions. OU garde son seul sens d'aujourd'hui : « entière aux zooms de la
+  plage ; aux autres zooms, seulement là où les autres conditions sont vraies ».
+- `RangeLogic`, `displayMinElevation` et les autres champs ne changent pas. Une configuration enregistrée sans les
+  nouveaux champs se lit comme avant (valeurs par défaut).
+
+### 4.2 Dans l'URL des tuiles
+
+La requête d'aujourd'hui (`alt=1500,` ; `alt=,1200&whole=8,16`) reçoit des paramètres de plus, présents seulement
+quand la condition existe :
+
+| Paramètre | Exemple | Sens |
+|---|---|---|
+| `slope` | `slope=30,` ; `slope=,45` | bande de pente en degrés, comme `alt` |
+| `asp` | `asp=87` | orientations, 8 bits en hexadécimal (`87` = N, NE, E, NO) |
+| `zone` | `zone=c:FRA,in` ; `zone=m:FR-03,out` ; `zone=f:<id>.<version>,in` | pays (ISO 3166 alpha-3), massif (id EAWS), forme (id et version de la forme) |
+| `bra` | `bra=20261208T16` | édition des bulletins utilisée (la plus récente des massifs concernés) : un nouveau bulletin change l'URL et redessine |
+| `snow` | `snow=1` | limite basse d'altitude = limite d'enneigement du bulletin (nord / sud) |
+| `pal`, `min` | `pal=B&min=30` | couche de risque seulement : jeu de couleurs, pente minimale |
+
+La saison n'est pas dans l'URL : elle allume ou éteint le calque dans le style (§ 7). Lecture et écriture : comme
+`ElevationMask.parse` aujourd'hui (paramètre mal formé = requête rejetée, tuile entière ; testé).
+
+### 4.3 Tri rapide d'une tuile
+
+Avant tout calcul par pixel, chaque condition dit **aucune**, **toute** ou **en partie** pour la tuile :
+
+- altitude : comme aujourd'hui (étendue des altitudes sous la tuile) ;
+- pente : tangentes minimale et maximale du gradient sous la tuile (fenêtre déjà calculée) : aucune si la plus forte
+  est sous la borne basse, toute si la plus faible est au-dessus et sous la borne haute ;
+- orientation : toute seulement sans condition d'orientation, sinon en partie ;
+- zone : la forme ne touche pas la tuile et son centre est dehors → aucune (dedans) ; dedans sans bord qui traverse →
+  toute (§ 6.3).
+
+Une condition « aucune » suffit : réponse vide (404, comme une tuile hors de la bande d'altitude), **et la tuile de
+la carte n'est ni lue ni téléchargée** : une carte suisse limitée à la Suisse ne télécharge rien au-dessus de la France.
+Toutes « toute » : la tuile telle quelle. Sinon, découpe.
+
+### 4.4 Le panneau (Q1)
+
+Aperçus `02` à `04` de `docs/previews/p41-pente-zone/`. Recommandé : **variante A**, « + Ajouter une condition ».
+
+- Le panneau d'aujourd'hui garde ses deux lignes Zoom et Altitude. Sous elles, une ligne par condition ajoutée, avec
+  ✕ pour la retirer ; en bas, « + Ajouter une condition » ouvre la liste : Pente · Orientation · Zone · Saison ·
+  Suivre le bulletin d'avalanche (cette dernière seulement si une source de bulletins est réglée, § 5.3).
+- **Pente** : valeur dans une pastille (« 30° et + » ; toucher = saisie), barre à deux poignées de 0 à 60° par pas de
+  1°, « 60° et + » en bout, phrase « Pentes adoucies en dessous du zoom 12 » sous le zoom 12.
+- **Orientation** : rose de 8 secteurs à toucher (allumé = dessiné), puces « Nord » (NO, N, NE), « Sud » (SE, S, SO),
+  « Toutes » ; résumé « N, NE, E, NO ».
+- **Zone** : résumé (« En France », « Hors de Suisse », « Dans « Couloir du Tour » ») et chevron vers la feuille Zone.
+- **Saison** : résumé (« Du 1er déc. au 30 avr. ») et chevron vers le dialogue Saison.
+- **Ligne de la fiche du calque** (« Conditions d'affichage », sous-titre) : les conditions dans l'ordre du panneau,
+  courtes, coupées par « … » : « Zooms 12 à 16 · dès 2200 m · pente ≥ 30° · N à E · en France · 1 déc.–30 avr. ».
+- La phrase d'explication en bas du panneau (aujourd'hui « Entière … ; aux autres zooms, … seulement. ») énumère
+  toutes les conditions.
+
+## 5. Le bulletin d'avalanche
+
+### 5.1 Ce que contient un bulletin de Météo-France (XML)
+
+Sources : client Python `faizpuru/meteofrance-montagne` (lecture du XML) et travaux de camptocamp (Yéti, conversion
+en CAAML v6). **La description officielle du format** (`descriptif_bulletinrisqueavalanche_formatxml_20231026_309.pdf`)
+**n'a pas pu être lue** (domaine fermé à la session) : noms à vérifier sur elle avant le code (P41.1.4).
+
+| Élément / attribut | Sens retenu |
+|---|---|
+| racine : `ID`, `MASSIF`, `DATEBULLETIN`, `DATEECHEANCE`, `DATEVALIDITE`, `DATEDIFFUSION`, `AMENDEMENT` | massif (1 à 74, ids EAWS `FR-01` à `FR-74`), dates en heure légale française sans décalage, bulletin modifié |
+| `CARTOUCHERISQUE/RISQUE` : `RISQUE1`, `EVOLURISQUE1`, `LOC1`, `RISQUE2`, `EVOLURISQUE2`, `LOC2`, `ALTITUDE`, `RISQUEMAXI`, `COMMENTAIRE`, `RISQUEMAXIJ2`, `DATE_RISQUE_J2` | niveaux 1 à 5 (vide = pas de risque donné) ; deux zones : séparées par l'altitude `ALTITUDE` (m), ou par le versant (`LOC` « S » / « N », « E » / « O ») ; évolution dans la journée ; risque maximal ; tendance du lendemain |
+| `CARTOUCHERISQUE/PENTE` : `N`, `NE`, `E`, `SE`, `S`, `SW`, `W`, `NW` (« true » / « false »), `COMMENTAIRE` | orientations les plus dangereuses |
+| `CARTOUCHERISQUE` : `NATUREL`, `ACCIDENTEL`, `RESUME`, `AVIS` | textes ; `AVIS` vide ou « fort / très fort risque d'avalanche » |
+| `STABILITE` (`TITRE`, `TEXTE`, `SitAvalTyp` `SAT1`, `SAT2`), `QUALITE` | stabilité du manteau, situations avalancheuses typiques (codes 1 à 6) |
+| `ENNEIGEMENT` : `LimiteNord`, `LimiteSud`, `NIVEAU` (`ALTI`, `N`, `S`) | limite de l'enneigement (m ; −1 sans manteau continu, à vérifier), hauteurs de neige par altitude |
+| `NEIGEFRAICHE`, `METEO` (vent, isotherme 0 °C, pluie-neige), `BSH` (7 derniers jours) | pour la fiche seulement |
+
+### 5.2 Accès : l'API « Données Publiques BRA » (DPBRA)
+
+- Base `https://public-api.meteofrance.fr/public/DPBRA/v1` ; `GET /liste-massifs` (massifs, GeoJSON avec `code`,
+  `title`, départements, géométrie) ; `GET /massif/BRA?id-massif=<n>&format=xml` ; images
+  `GET /massif/image/<rose-pentes|montagne-risques|montagne-enneigement|graphe-neige-fraiche|apercu-meteo|sept-derniers-jours>?id-massif=<n>`.
+- **Clé d'API** dans l'en-tête `apikey`, gratuite, après création d'un compte et abonnement à « Données Publiques
+  BRA » sur `portail-api.meteofrance.fr` (une clé d'API, pas un jeton OAuth2 qui expire au bout d'une heure).
+  Réponses : 401 clé invalide ; 403 clé valide sans abonnement (code 900908) ; 404 ou un seul élément `<message>` hors
+  saison.
+- Bulletins de début novembre à fin mai, chaque jour ; le bulletin publié vers 16 h vaut déjà pour le lendemain
+  (constat de camptocamp). Limite d'appels annoncée : 100 par minute (data.gouv.fr) ou 50 (autre source) : non
+  vérifiée, l'application en reste très loin (§ 5.4).
+- Licence des données : Licence Ouverte 2.0 annoncée pour l'archive des bulletins sur data.gouv.fr ; conditions de
+  l'API elle-même non lues (portail fermé à la session). Mention « Bulletin : Météo-France » partout où il s'affiche.
+
+### 5.3 La clé : celle de l'utilisateur (Q6)
+
+Aucune clé dans le dépôt, aucun serveur de ToolMap entre l'utilisateur et Météo-France : chacun saisit **sa** clé.
+
+- Page « Bulletins d'avalanche » des réglages (aperçu `07`) : source par pays, champ « Clé de l'API Météo-France »
+  (comme `MapKeyDialog`), lien vers le portail et trois étapes (« Créer un compte · S'abonner à Données Publiques BRA ·
+  Copier la clé »), bouton « Vérifier » (`/liste-massifs` : « Clé valide », « Clé refusée », « Abonnement manquant »).
+- Rangée avec les clés de carte : sauvegardée et restaurée comme elles, jamais dans un journal ni un ticket
+  (`ProblemScrubber`), jamais envoyée avec un favori partagé.
+- Sans clé : la couche de risque et les conditions « selon le bulletin » restent proposées, grisées, avec « Clé
+  Météo-France nécessaire » et le chemin vers la page.
+
+### 5.4 Quand l'application télécharge
+
+- À l'ouverture de la carte et au retour au premier plan, si une couche suit le bulletin, pour les massifs visibles
+  et ceux des favoris qui en ont : un bulletin est redemandé s'il est plus vieux que la prochaine publication attendue
+  (16 h) ; jamais plus d'une demande par massif toutes les 10 minutes de 15 h 30 à 18 h 30, toutes les heures sinon
+  (les durées de camptocamp).
+- Avec « Enregistrer une zone » (téléchargement hors ligne) : les bulletins des massifs de la zone (quelques Ko).
+- Hors saison : une seule demande par jour, qui ne trouve rien ; la couche dit « Pas de bulletin (hors saison) ».
+
+### 5.5 Stockage, expiration
+
+- Dossier `bulletins/` : le XML reçu tel quel et la date de réception, par massif ; gardé 7 jours pour la fiche
+  (« Bulletin d'hier »), jamais utilisé sur la carte après sa fin de validité. Pas dans les sauvegardes (se
+  retélécharge, périme vite).
+- Fin de validité : `DATEVALIDITE` / `DATEECHEANCE` du bulletin (à confirmer sur la description officielle). Passée
+  cette heure, la couche ne colore plus le massif : hachures grises « Bulletin expiré » et bandeau « Bulletin du 8 déc.
+  expiré : connectez-vous pour le mettre à jour ». Un bulletin modifié (`AMENDEMENT`) remplace le précédent.
+
+### 5.6 La couche « Risque d'avalanche »
+
+- Une carte intégrée (type « risque »), dans « Cartes disponibles », sans serveur : ses tuiles sont dessinées par
+  l'intercepteur à partir des altitudes et des bulletins (`https://tiles.toolmap.local/bera/{z}/{x}/{y}?bra=…&pal=B&min=30`).
+  Elle ne se télécharge pas ; seuls les altitudes et les bulletins se gardent hors ligne.
+- Par pixel, dès le zoom 12 :
+  1. le massif du pixel (contours EAWS, § 5.7) donne le bulletin ; aucun bulletin valide → hachures grises ;
+  2. le niveau : `RISQUE1` au-dessus de `ALTITUDE`, `RISQUE2` en dessous ; bulletin séparé par versant (`LOC` N / S
+     ou E / O) : moitié nord = NO, N, NE ; moitié sud = SE, S, SO ; E et O prennent le plus fort des deux (prudence ;
+     à revoir avec la description officielle) ; évolution dans la journée (`EVOLURISQUE`) : **le plus fort de la
+     journée** sur la carte, le détail dans la fiche (Q7) ;
+  3. pente de 30° et plus (Q5) : couleur du niveau ; opacité forte (78 %) sur les orientations de `PENTE`, pâle (30 %)
+     sur les autres ; pentes de moins de 30° : rien.
+- Sous le zoom 12 : chaque massif teinté de la couleur de son niveau maximal à 25 %, son chiffre au centre.
+- Toucher un massif sur la carte (couche affichée) ouvre la fiche du bulletin (aperçu `06`).
+
+### 5.7 Contours des massifs
+
+- **Régions EAWS** (`gitlab.com/eaws/eaws-regions`, **CC0 1.0**) : les massifs de Météo-France y sont `FR-01` à
+  `FR-74` (les mêmes numéros que l'API) ; aussi la Suisse (`CH-…`), l'Italie (`IT-…`), l'Autriche, l'Allemagne…
+- Poids, coordonnées au millionième de degré en différences, compressées : France 1 913 points → **10 Ko** ; Suisse
+  5 527 points → 31 Ko ; Vallée d'Aoste 3 112 points → 15 Ko. Les massifs français sont mis **dans l'APK** ; ceux des
+  autres pays arrivent avec leur source de bulletins (§ 5.8).
+- Garder seulement les contours en vigueur (les fichiers ont aussi les anciens, `start_date` / `end_date`).
+- Les contours EAWS sont simples (63 points pour le massif du Mont-Blanc) : la limite entre deux massifs peut passer à
+  quelques centaines de mètres de la vraie ; deux bulletins voisins se touchent sans trou ni recouvrement.
+
+### 5.8 Autres pays (après la France)
+
+Services EAWS publiant du **CAAML v6** (JSON), sans clé, relevés par camptocamp : Suisse (SLF,
+`aws.slf.ch/api/bulletin/caaml/{lang}/json`), Euregio Tyrol – Haut-Adige – Trentin (`static.avalanche.report`,
+CC BY 4.0), Autriche et Bavière (`static.lawinen-warnung.eu`), Italie AINEVA (`bollettini.aineva.it`), Val d'Aran
+(`static.lauegi.report`). Même modèle une fois lu (niveau par bande d'altitude, orientations, problèmes). Tâche à part
+(P41.1.9), licences de chaque service à lire avant.
+
+### 5.9 Le bulletin sur les calques de l'utilisateur
+
+- **IGN Pentes « selon le bulletin »** (Q3, aperçu `08`) : la couche garde **ses** couleurs (classes de pente de
+  l'IGN) ; le bulletin règle son opacité : forte (85 %) sur les orientations de `PENTE` dans la bande d'altitude du
+  niveau le plus fort, moyenne (45 %) sur ces orientations dans l'autre bande, pâle (14 %) ailleurs. Ainsi les
+  jaunes, oranges et rouges de l'IGN gardent leur sens (pente), et la couleur du niveau n'apparaît que dans la
+  légende (« Risque 3 au-dessus de 2200 m »). Recolorer IGN Pentes aux couleurs du niveau donnerait deux sens aux
+  mêmes couleurs : déconseillé.
+- **SnowBase Map « au-dessus de la neige »** (Q4, aperçu `09`) : la borne basse d'altitude suit `ENNEIGEMENT` : versants
+  NO, N, NE au-dessus de `LimiteNord`, versants SE, S, SO au-dessus de `LimiteSud`, E et O à mi-chemin, terrain plat à
+  la plus haute des deux. C'est le « 1550 m » fixe de « Rando Hiver » qui devient la limite du jour. Sans bulletin :
+  l'altitude réglée à la main reprend.
+- Recolorer la **Pistes Layer** d'OpenSnowMap selon le risque est déconseillé : les pistes des domaines sont
+  sécurisées, les colorer ferait croire le contraire.
+- **Favori « Rando Hiver »** (Q8) : IGN Pentes et SnowBase Map y suivent le bulletin quand une clé est réglée, et
+  reviennent aux réglages d'aujourd'hui sinon.
+
+### 5.10 Les couleurs (Q2)
+
+Aperçus `05-A` à `05-E`, même lieu, même bulletin d'exemple (niveau 3 au-dessus de 2200 m, 2 en dessous, NO à E).
+
+| Jeu | Niveaux 1 → 5 | Pour | Contre |
+|---|---|---|---|
+| **B, recommandé** : échelle chaude, sans vert | crème `#FFECA0`, jaune `#FFCE40`, orange `#FF8800`, rouge `#D62418`, violet sombre `#601050` | aucun vert, donc rien qui dise « vas-y » ; clarté décroissante du 1 au 5, lisible par les daltoniens et en gris ; 2, 3, 4 proches de l'échelle européenne | le 1 et le 5 ne sont pas ceux du bulletin |
+| A : échelle européenne (EAWS) | vert-jaune `#CCFF66`, jaune `#FFFF00`, orange `#FF9900`, rouge `#FF0000`, damier rouge et noir | les couleurs du bulletin et des pictogrammes de Météo-France | le 1 est vert : lu comme « sans danger » ; le jaune pur se voit mal sur un fond enneigé |
+| C : une seule couleur | rouge, opacité 18 % → 86 % | rien à apprendre ; jamais vert | niveaux voisins difficiles à distinguer |
+| D : IGN Pentes selon le bulletin | couleurs de pente de l'IGN | voir § 5.9 : c'est la réponse à « adapter IGN pente » | ne dit pas le niveau sur la carte |
+| E : méthode de réduction | rouge seul, là où la pente dépasse la limite du niveau (2 : 40°, 3 : 35°, 4 : 30°, 5° de plus hors des orientations signalées) | simple | **déconseillé** : tout ce qui n'est pas rouge paraît permis ; ToolMap ne doit pas faire la méthode à la place de l'utilisateur |
+
+Dans tous les jeux : légende avec les chiffres 1 à 5 et leurs noms (faible, limité, marqué, fort, très fort), date et
+heure du bulletin, phrase « Pentes de 30° et plus seulement ».
+
+### 5.11 Ce que l'application dit (jamais un feu vert)
+
+- Bandeau de la couche, toujours visible quand elle est affichée : « Bulletin Météo-France du 8 déc. 16 h · Mont-Blanc »
+  et « Pentes de 30° et plus. Une pente sans couleur n'est pas sûre. »
+- Première activation : dialogue « Ce que montre cette couche » : « Le niveau du bulletin, posé sur les pentes de
+  30° et plus de chaque massif. Elle ne voit pas les avalanches qui partent plus haut, ni les pentes courtes (altitudes
+  à 30 m près). Elle ne remplace ni le bulletin complet, ni l'observation du terrain. » ; bouton « Compris ».
+- Pas de vert, pas de mot « sûr », « autorisé », « OK » ; pas de couleur sous 30°.
+- Bulletin absent, expiré, hors saison, massif sans bulletin : hachures grises et le mot (« Pas de bulletin »,
+  « Expiré »), jamais l'absence de couleur.
+
+## 6. Zones (N2)
+
+### 6.1 Trois sortes de zones (Q9)
+
+- **Pays** : liste avec recherche (« France », « Suisse », « Italie »…), plusieurs pays possibles.
+- **Massif** : régions EAWS (massifs des bulletins).
+- **Forme dessinée** : une forme « Zone » du mode Dessin (P28.4), choisie dans la liste des formes ; « Dessiner une
+  zone » ouvre le mode Dessin et revient. La condition garde l'id **et une copie** du contour (une forme supprimée ou
+  partagée avec un favori garde son effet).
+- **Dedans / Dehors** : « Seulement en France » ou « Partout sauf en Suisse ».
+
+### 6.2 Contours des pays (Q10)
+
+| Choix | Licence | Précision | Poids (compressé, mesuré) |
+|---|---|---|---|
+| **Pays du monde à 100 m, dérivés d'OpenStreetMap** (paquet `@geo-maps/countries-maritime-100m`), **recommandé** | ODbL 1.0 : « © les contributeurs d'OpenStreetMap » dans « À propos », contours fournis sous la même licence | ≈ 100 m | Europe 95 721 points → 345 Ko ; monde 558 039 points → 2,0 Mo ; France 49 Ko (outre-mer compris), Suisse 8 Ko, Italie 14 Ko |
+| Natural Earth 1:10 000 000 (`world-atlas`) | domaine public | ≈ 1 km : une carte nationale peut déborder ou manquer d'un kilomètre près d'une frontière | ≈ 1 Mo pour le monde (non mesuré en binaire) |
+| Massifs et formes seulement, pas de pays | — | — | 0 |
+
+Recommandé : le monde à 100 m dans l'APK (2 Mo, ≈ 2,4 % d'un APK de 85 Mo), sans téléchargement ni serveur. Une erreur
+de 100 m vaut 15 pixels au zoom 14 : sur une frontière de crête, on peut voir la carte voisine sur une bande étroite.
+La partie maritime des pays (eaux territoriales) est sans effet en montagne.
+
+### 6.3 Le calcul
+
+- Le contour choisi est découpé une fois en **cases de zoom 8** (≈ 100 km) à sa première utilisation ; les morceaux
+  sont gardés en mémoire.
+- Tuile de carte : le morceau de sa case est découpé au carré de la tuile (Sutherland–Hodgman), puis rempli par
+  balayage (règle pair-impair, quatre sous-rangées par rangée de pixels, couverture horizontale exacte) : bord lissé
+  sur un pixel.
+- Tri rapide : aucun bord dans la tuile → dedans ou dehors entier (un test de point) ; seules les tuiles traversées par
+  la frontière sont découpées.
+- Mesure (Java, tuile de zoom 14 traversée par la frontière franco-suisse au col de Balme) : découpe des 225 points de
+  la case de zoom 8 en 0,005 ms, remplissage en **0,08 ms**. Négligeable devant la lecture d'une tuile ; pas besoin du
+  moteur natif (le masque obtenu passe par `applyAlphas`, déjà natif).
+
+### 6.4 L'exemple Chamonix–Zermatt
+
+Aperçus `11` : trois calques empilés, chacun avec sa zone : carte suisse « Seulement en Suisse », carte IGN
+« Seulement en France », carte italienne « Seulement en Italie ». Chaque carte s'arrête à sa frontière, rien n'est
+téléchargé hors de son pays (§ 4.3). Aujourd'hui, la carte du dessus couvre les autres partout où elle a des tuiles.
+
+## 7. Saison (Q11)
+
+- Du jour/mois au jour/mois, chaque année ; une période peut passer le 1er janvier (« Du 1er déc. au 30 avr. »).
+- Préréglages : « Hiver » (1er déc. – 30 avr.), « Été » (1er juin – 30 sept.), « Saison des bulletins » (1er nov. –
+  31 mai).
+- Évaluée sur la date du téléphone en construisant le style : hors saison, le calque est éteint comme hors de sa
+  plage de zoom (« inactif en cette saison » dans la liste). Revue à l'ouverture, au retour au premier plan et à minuit.
+  **Aucun coût par pixel**, rien dans l'URL.
+
+## 8. Impression, favoris, sauvegarde, partage
+
+- **Impression et PDF** : les tuiles passent par l'intercepteur, les conditions s'appliquent. La couche de risque
+  imprime sa légende, le massif, la date et l'heure du bulletin et la phrase « Pentes de 30° et plus seulement » ; un
+  bulletin expiré ne s'imprime pas (hachures).
+- **Favoris** : les nouvelles conditions s'enregistrent avec le calque. Un favori d'une version plus ancienne se lit
+  comme avant ; une version plus ancienne qui lit un favori récent ignore les champs inconnus (le calque s'affiche
+  alors sans ces conditions).
+- **Partage de favoris** (P25) : conditions envoyées ; une zone dessinée voyage avec sa copie du contour ; jamais la
+  clé Météo-France.
+- **Sauvegarde** : réglages et clé comme les clés de carte ; pas les bulletins.
+
+## 9. Erreurs (ADR-116)
+
+| Lieu | Genre |
+|---|---|
+| `bera.fetch` | prévu : réseau, 401, 403, 404, hors saison |
+| `bera.parse` | bogue si un bulletin reçu avec un code 200 ne se lit pas (format changé : ticket) |
+| `bera.expired` | prévu : journal seulement |
+| `terrain.dem.neighbour` | pas une erreur : repli de bord (§ 3.2), compté dans les mesures |
+| `terrain.mask`, `bera.risk` | moteur refusé → repli Kotlin et `Problems` (règle d'ADR-119) |
+| `zone.outline` | bogue si un contour fourni ne se lit pas |
+
+## 10. Limites connues
+
+- Pentes à 30 m près dans les Alpes (§ 3.1) : couloirs et barres courts adoucis, crêtes arrondies.
+- Zones d'arrivée et pentes dominantes non calculées : une pente douce sous une pente raide n'est pas colorée.
+- Les contours des massifs sont simplifiés ; la limite entre deux bulletins est approchée.
+- Le bulletin décrit un massif entier : ni la couche ni l'application ne savent ce qui se passe sur une pente donnée.
+- La description officielle du XML n'a pas été lue (§ 5.1) ; la règle de partage par versant (`LOC`) et la fin de
+  validité sont à confirmer dessus.
+
+## 11. À vérifier sur un vrai téléphone
+
+- Coût réel des tuiles découpées par pente et orientation (Rust et repli Kotlin), défilement et zoom sans
+  clignotement sur un écran plein de tuiles en partie couvertes.
+- Lisibilité des couleurs au soleil, sur l'écran du téléphone, avec et sans IGN Pentes, de jour et en mode nuit.
+- Clé Météo-France réelle : création du compte, abonnement, premier bulletin, refus, hors saison.
+- Bulletins hors ligne : réseau coupé en montagne, bulletin expiré le lendemain.
