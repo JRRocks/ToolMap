@@ -221,7 +221,8 @@ reprend ; l'inverse si P41.5 passe d'abord.
 - **Résultat** : niveaux (1 octet par case, dBm + 160) en tuiles de calcul de 256 × 256 au zoom 12, une par
   opérateur et usage, plus « Tous les réseaux » (9 couches), compressées ; la classe et la couleur se décident au
   dessin (interpolation bilinéaire des niveaux, puis seuils) : changer de palette ou de seuils ne recalcule rien, et
-  les limites sont lisses.
+  les limites sont lisses. Mesure (rapport § 4.5) : 19 Ko par tuile et par couche au pas de 1 dB, 14,5 Ko au pas de
+  2 dB (deflate après différence horizontale) ; le pas de 2 dB suffit, l'erreur du modèle se compte en 6 à 10 dB.
 - **Antennes partagées** : le balayage du relief se fait une fois par site ; seules les lignes de budget (bande,
   opérateur, azimuts) diffèrent. Un site de quatre opérateurs ne coûte guère plus qu'un site d'un seul.
 - **Poids d'une zone** (cadre de l'aperçu 10, 3,8 × 2,6 km sur le Vercors) : 364 sites dans la marge (≈ 114 Ko du
@@ -409,7 +410,9 @@ extraite par un projet tiers.
 - Les deux cartes classent pareil (réseau ou pas) **80 %** de la zone ; des 53 km² sans réseau de l'ARCEP, le calcul en
   trouve 45 % ; 61 % de ce qu'il dit sans réseau l'est aussi pour l'ARCEP.
 - Le calcul est **optimiste** : il faudrait placer le seuil « Aucun » à −14 dB au lieu de −20 dB pour retrouver la
-  surface de l'ARCEP. L'écart d'Orange vient surtout de la 3G (sa 2G est éteinte) : les paramètres de la 3G sont trop
+  surface de l'ARCEP. L'accord point par point n'en progresse pas (78 % au lieu de 80 %) : les écarts tiennent surtout
+  à **l'endroit** (vallons, forêt, sites que le calcul voit trop bien), pas au niveau moyen ; un seuil seul ne suffit
+  pas à caler. L'écart d'Orange vient surtout de la 3G (sa 2G est éteinte) : les paramètres de la 3G sont trop
   favorables.
 - **Calage prévu** (P41.12.9) : sur une dizaine de zones de montagne et de moyenne montagne, ajuster par technologie la
   PIRE et les seuils pour que le calcul retrouve les cartes de l'ARCEP (surfaces et accord point par point), essayer
