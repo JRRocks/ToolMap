@@ -375,6 +375,11 @@ Mots de l'utilisateur sur A12 : « Avec auto suppressions du tuto poir garder de
 
 - Le Master lit `questions.md`, `rapport.md` et les aperçus de chaque branche, les montre à l'utilisateur et transmet
   ses réponses mot pour mot à la session, par message.
+- Demande de l'utilisateur, 2026-12-08 : « Lorsque les sessions cloud ont fini une tâche, passe les tests sur emulateur
+  dans la foulé et remonte tout problème à la session concerné » Dès qu'une session a fini (conception prête, puis
+  chaque tâche codée), le Master la passe sur l'émulateur du poste (`tools/emulator/branch-check.sh`) et lui envoie
+  chaque problème par message ; elle corrige sur sa branche et le Master refait l'essai. Pour une conception : CI de
+  la branche, et aperçus de l'état actuel comparés aux écrans de l'application.
 - Le code commence après le « oui » sur l'aperçu, sur la branche de la session, `.conception-privee` gardé. Une seule
   session à la fois monte le numéro de version : le Master donne l'ordre. Rien n'est publié sans le feu vert de
   l'utilisateur pour cette version (`main` seulement).
