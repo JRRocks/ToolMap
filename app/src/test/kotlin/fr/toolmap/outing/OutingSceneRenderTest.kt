@@ -1,0 +1,1372 @@
+package fr.toolmap.outing
+
+import android.app.Application
+import android.graphics.Bitmap
+import android.os.SystemClock
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import fr.toolmap.alert.AlertUi
+import fr.toolmap.alert.FollowHud
+import fr.toolmap.alert.FollowUi
+import fr.toolmap.core.alert.FollowKind
+import fr.toolmap.core.alert.FollowStatus
+import fr.toolmap.core.altitude.Altitude
+import fr.toolmap.core.altitude.AltitudeSource
+import fr.toolmap.core.geo.CoordinateFormat
+import fr.toolmap.core.geo.NavTarget
+import fr.toolmap.core.p2p.MemberLook
+import fr.toolmap.core.p2p.MemberStatus
+import fr.toolmap.core.p2p.MemberView
+import fr.toolmap.core.p2p.PeerFix
+import fr.toolmap.core.p2p.ServerState
+import fr.toolmap.core.p2p.ShareSettings
+import fr.toolmap.core.record.Fix
+import fr.toolmap.core.record.LiveStats
+import fr.toolmap.core.record.RecorderProfile
+import fr.toolmap.core.record.RecorderState
+import fr.toolmap.core.record.TrackActivity
+import fr.toolmap.core.route.GoToProgress
+import fr.toolmap.core.route.RoutingProfiles
+import fr.toolmap.core.settings.AppSettings
+import fr.toolmap.core.state.CameraState
+import fr.toolmap.data.altitude.AltitudeStatus
+import fr.toolmap.data.settings.SettingsStore
+import fr.toolmap.map.FollowChoice
+import fr.toolmap.map.MenuRow
+import fr.toolmap.map.PanelChevron
+import fr.toolmap.map.PositionMenuPanel
+import fr.toolmap.map.PositionMenuState
+import fr.toolmap.navigate.GoToStartSheet
+import fr.toolmap.navigate.GoToUi
+import fr.toolmap.navigate.TargetHud
+import fr.toolmap.record.RecordStartDialog
+import fr.toolmap.record.RecordingChip
+import fr.toolmap.record.RecordingUi
+import fr.toolmap.settings.SettingRow
+import fr.toolmap.settings.SettingsCategory
+import fr.toolmap.settings.SettingsIcons
+import fr.toolmap.settings.SettingsScreen
+import fr.toolmap.settings.SettingsViewModel
+import fr.toolmap.settings.SwitchRow
+import fr.toolmap.share.MainPage
+import fr.toolmap.share.ShareMessage
+import fr.toolmap.share.ShareUi
+import fr.toolmap.ui.Formats
+import fr.toolmap.ui.LocalAppSettings
+import fr.toolmap.ui.LocalFormats
+import fr.toolmap.ui.theme.Button
+import fr.toolmap.ui.theme.OutlinedButton
+import fr.toolmap.ui.theme.TextButton
+import fr.toolmap.ui.theme.ToolMapTheme
+import fr.toolmap.ui.theme.toolMap
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assume.assumeTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowSystemClock
+import java.io.File
+import java.io.FileOutputStream
+import java.time.Duration
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.util.Locale
+import java.util.TimeZone
+
+/**
+ * The screens of the previews of P41.6 to P41.8 (`docs/previews/p41-sortie/`), at the size of the phone of the
+ * emulator check (411 dp wide, 914 dp tall): the map screen put together with the real chrome of MapScreen (boxes,
+ * recording chip, pills, bar), the real panels, dialogs and screens of today, and what the proposals add. The map is
+ * the made-up one of `tools/sortie/carte.py`, placed on Chamonix, drawn by `tools/sortie/scenes.py`; the figures are
+ * those of `tools/sortie/demi_tour.py` (Tuesday 8 December 2026 for P41.6 and P41.7, Saturday 12 December for P41.8).
+ * Raw renders go to `<folder>/r/`, with the bounds that `tools/sortie/assemble.py` needs to put them together.
+ * Skipped unless the folder is given: `bash tools/sortie/rendus.sh` does it all.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(
+    sdk = [35],
+    application = Application::class,
+    qualifiers = "w411dp-h914dp-xhdpi",
+    // The dialog « Enregistrer une trace » names the track after System.currentTimeMillis(): instrumented, the call
+    // reads Robolectric's clock, set to the time of the example.
+    instrumentedPackages = ["fr.toolmap.record"],
+)
+class OutingSceneRenderTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private val locale = Locale.getDefault()
+    private val zone = TimeZone.getDefault()
+
+    @Before
+    fun setUp() {
+        Locale.setDefault(Locale.FRANCE)
+        TimeZone.setDefault(TimeZone.getTimeZone("Europe/Paris"))
+    }
+
+    @After
+    fun tearDown() {
+        Locale.setDefault(locale)
+        TimeZone.setDefault(zone)
+    }
+
+    // ---- P41.6 ------------------------------------------------------------------------------------------------------
+
+    /** 1: « Aller vers » at 12:05, as today: the DIN figures, nothing about the night. */
+    @Test
+    fun goToToday() =
+        shot("01-vers-actuel", night = false) {
+            MapScene(map("noon"), CAMERA, gps(1511.0), recording(178, 5_200.0)) {
+                TargetHud(ui = goTo(tue(12, 5), "midi", 3_060.0, 421.0, 107), mapBearing = 0.0, onStop = {
+                }, onProfile = {})
+            }
+        }
+
+    /** 1b: the start sheet of « Aller vers » at 09:07 at the car park, as today (the sheet is a dialog of its own). */
+    @Test
+    fun startSheetToday() = startSheet("01b-depart-actuel", minutes = 256)
+
+    /** 1c: the same at your pace, with the time back at the car park (the band is added from 01c-bande). */
+    @Test
+    fun startSheetProposed() = startSheet("01c-depart-propose", minutes = 265)
+
+    /** 2: following a planned track at 12:05, as today: distances only. */
+    @Test
+    fun followToday() =
+        shot("02-suivi-actuel", night = false) {
+            MapScene(map("follow-plan"), CAMERA, gps(1511.0), recording(178, 5_200.0)) {
+                FollowHud(
+                    ui =
+                        AlertUi(
+                            follow =
+                                FollowUi(
+                                    kind = FollowKind.TRACK,
+                                    id = 7L,
+                                    name = "Pointe de la Combe",
+                                    reversed = false,
+                                    status =
+                                        FollowStatus(
+                                            12.0,
+                                            5_200.0,
+                                            3_060.0,
+                                            8_260.0,
+                                            offTrack = false,
+                                            arrived = false,
+                                        ),
+                                ),
+                        ),
+                    onReverse = {},
+                    onStop = {},
+                    onDismissBanner = {},
+                )
+            }
+        }
+
+    @Test
+    fun turnA() = turnA(night = false)
+
+    @Test
+    fun turnANight() = turnA(night = true)
+
+    /** 3: variant A, the band under the figures of « Aller vers », at 12:05 and at your pace. */
+    private fun turnA(night: Boolean) =
+        shot("03-demi-tour-A", night) {
+            MapScene(map("noon"), CAMERA, gps(1511.0), recording(178, 5_200.0)) {
+                TargetPillWithBand(goTo(tue(12, 5), "midi", 3_060.0, 421.0, 127)) {
+                    TurnBand(Turn.CALM, "Demi-tour avant 13:40 · nuit 17:22", Modifier.newMark(outset = (-2).dp))
+                }
+            }
+        }
+
+    @Test
+    fun turnB() = turnB(night = false)
+
+    @Test
+    fun turnBNight() = turnB(night = true)
+
+    /** 4: variant B, a chip of its own where « Hors du chemin » shows today. */
+    private fun turnB(night: Boolean) =
+        shot("04-demi-tour-B", night) {
+            MapScene(map("noon"), CAMERA, gps(1511.0), recording(178, 5_200.0)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TargetHud(
+                        ui = goTo(tue(12, 5), "midi", 3_060.0, 421.0, 127),
+                        mapBearing = 0.0,
+                        onStop = {},
+                        onProfile = {},
+                    )
+                    TurnChip(Turn.CALM, "Demi-tour 13:40 · nuit 17:22", Modifier.newMark())
+                }
+            }
+        }
+
+    @Test
+    fun turnC() = turnC(night = false)
+
+    @Test
+    fun turnCNight() = turnC(night = true)
+
+    /**
+     * 5: variant C at 13:10, half an hour before: the notice of the map under the pill, where TargetHud stacks
+     * « Hors du chemin »; nothing else on the map. The notification is image 5b.
+     */
+    private fun turnC(night: Boolean) =
+        shot("05-demi-tour-C", night) {
+            MapScene(map("soon"), CAMERA, gps(1727.0), recording(243, 6_770.0, ascent = 736.0)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TargetHud(
+                        ui = goTo(tue(13, 10), "bientot", 1_490.0, 205.0, 62),
+                        mapBearing = 0.0,
+                        onStop = {},
+                        onProfile = {},
+                    )
+                    MapBanner(
+                        "Demi-tour dans 30 min (13:40)",
+                        "Pour être au parking avant la nuit (17:22).",
+                        urgent = false,
+                        modifier = Modifier.newMark(),
+                    )
+                }
+            }
+        }
+
+    /** 5b: the same moment, phone locked: the notification, with « Revenir par le même chemin ». */
+    @Test
+    fun turnCNotification() =
+        shot("05b-demi-tour-C-notification", night = true, suffix = false) {
+            LockScreen("13:10", "mardi 8 décembre") {
+                NotificationCard(
+                    icon = TOOLMAP_ICON,
+                    time = "now",
+                    title = "Demi-tour dans 30 min (13:40)",
+                    text = "Pour être au parking avant la nuit (17:22). Par le sommet (14:12), au parking vers 18:11.",
+                    actions = listOf("Revenir par le même chemin", "Détails"),
+                    dark = true,
+                    modifier = Modifier.newMark(),
+                )
+            }
+        }
+
+    @Test
+    fun turnNow() = turnNow(night = false)
+
+    @Test
+    fun turnNowNight() = turnNow(night = true)
+
+    /**
+     * 6: at 13:40, the band of variant A in red, and the banner of the map under the pill (where TargetHud stacks
+     * « Hors du chemin »), in the style of the banners of FollowHud; only its row of buttons is new.
+     */
+    private fun turnNow(night: Boolean) =
+        shot("06-demi-tour-maintenant", night) {
+            MapScene(map("turn"), CAMERA, gps(1827.0), recording(273, 7_490.0, ascent = 836.0)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TargetPillWithBand(goTo(tue(13, 40), "demi-tour", 770.0, 105.0, 32)) {
+                        TurnBand(Turn.NOW, "Demi-tour maintenant · nuit 17:22", Modifier.newMark(outset = (-2).dp))
+                    }
+                    MapBanner(
+                        "Il est 13:40 : faites demi-tour",
+                        "En revenant maintenant, au parking vers 17:15.",
+                        urgent = true,
+                        actions = {
+                            TextButton(onClick = {}) { Text("Continuer") }
+                            TextButton(onClick = {}) { Text("Revenir par le même chemin") }
+                        },
+                        actionsModifier = Modifier.newMark(outset = (-2).dp),
+                    )
+                }
+            }
+        }
+
+    @Test
+    fun turnSheet() = turnSheet(night = false)
+
+    @Test
+    fun turnSheetNight() = turnSheet(night = true)
+
+    /** 7: the detail, opened by the band, the chip or the notification; a sheet over the map at 12:05. */
+    private fun turnSheet(night: Boolean) =
+        shot("07-feuille-demi-tour", night) {
+            Box(Modifier.fillMaxSize()) {
+                MapScene(map("noon"), CAMERA, gps(1511.0), recording(178, 5_200.0), topInset = 24.dp) {
+                    TargetPillWithBand(goTo(tue(12, 5), "midi", 3_060.0, 421.0, 127)) {
+                        TurnBand(Turn.CALM, "Demi-tour avant 13:40 · nuit 17:22")
+                    }
+                }
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = SCRIM)))
+                StatusStrip("12:05", light = night, color = Color.Transparent)
+                Column(Modifier.align(Alignment.BottomCenter).newMark(outset = (-3).dp, corner = 28.dp)) {
+                    TurnSheet { TurnChart() }
+                    GestureStrip(MaterialTheme.colorScheme.surfaceContainerLow)
+                }
+            }
+        }
+
+    /** 8: « Réglages ▸ Alertes » as today, default settings. */
+    @Test
+    fun alertsToday() {
+        val out = folder()
+        val vm = SettingsViewModel(SettingsStore(File.createTempFile("settings", ".json").apply { delete() }))
+        vm.category = SettingsCategory.ALERTS
+        rule.setContent {
+            val settings: AppSettings by vm.settings.collectAsState()
+            ToolMapTheme(darkTheme = false) {
+                CompositionLocalProvider(LocalAppSettings provides settings, LocalFormats provides Formats(settings)) {
+                    Page("12:05") { SettingsScreen(vm = vm, onBack = {}, onOpenBackup = {}, onOpenMultiZoom = {}) }
+                }
+            }
+        }
+        rule.waitForIdle()
+        save(rule.onRoot().captureToImage(), out, "08-reglages-actuel")
+        bounds(out, "08-reglages-actuel", "ecart" to row("Écart toléré"), "vibration" to row("Vibration"))
+    }
+
+    /** 9: the two rows the proposal adds to « Alertes », between « Écart toléré » and « Vibration ». */
+    @Test
+    fun alertsRows() =
+        part("09-lignes", width = 411.dp) {
+            Column(Modifier.background(MaterialTheme.colorScheme.background).newMark(outset = (-3).dp, corner = 8.dp)) {
+                SwitchRow(
+                    icon = OperationIconsAlias.Hourglass,
+                    title = "Heure de demi-tour",
+                    hint = "Prévient quand il faut revenir pour être au départ avant la nuit",
+                    checked = true,
+                    onChange = {},
+                )
+                SettingRow(SettingsIcons.Bedtime, "Nuit", subtitle = "Fin du crépuscule (17:22 aujourd'hui)")
+            }
+        }
+
+    /** 9b: « Réglages ▸ Repères », section « Aller vers un point », as today. */
+    @Test
+    fun marksToday() {
+        val out = folder()
+        val vm = SettingsViewModel(SettingsStore(File.createTempFile("settings", ".json").apply { delete() }))
+        vm.category = SettingsCategory.PLACEMARKS
+        rule.setContent {
+            val settings: AppSettings by vm.settings.collectAsState()
+            ToolMapTheme(darkTheme = false) {
+                CompositionLocalProvider(LocalAppSettings provides settings, LocalFormats provides Formats(settings)) {
+                    Page("12:05") { SettingsScreen(vm = vm, onBack = {}, onOpenBackup = {}, onOpenMultiZoom = {}) }
+                }
+            }
+        }
+        rule.waitForIdle()
+        rule.onNode(hasText("Ombres des repères")).performScrollTo()
+        rule.waitForIdle()
+        save(rule.onRoot().captureToImage(), out, "09b-reperes-actuel")
+        bounds(out, "09b-reperes-actuel", "profil" to row("Profil", merged = false, clickable = true))
+    }
+
+    /** 9c: « Allure de marche » under « Profil »: the pace that gives the times, apart from the profile of BRouter. */
+    @Test
+    fun paceRow() =
+        part("09b-ligne", width = 411.dp) {
+            Column(Modifier.background(MaterialTheme.colorScheme.background).newMark(outset = (-3).dp, corner = 8.dp)) {
+                SettingRow(SettingsIcons.Hiking, "Allure de marche", subtitle = "Apprise sur mes traces")
+            }
+        }
+
+    // ---- P41.7 ------------------------------------------------------------------------------------------------------
+
+    /** 10: the Position menu while recording at 12:05, as today. */
+    @Test
+    fun positionToday() = position("10-position-actuel", lift = 0.dp)
+
+    /** 11 (with the row below): the same menu raised by one row, to make room for « Revenir par le même chemin ». */
+    @Test
+    fun positionRaised() = position("11-position-haut", lift = ROW)
+
+    /** The row of variant A of question 5. */
+    @Test
+    fun returnRow() =
+        part("11-ligne", width = PANEL) {
+            Surface(color = MaterialTheme.toolMap.panel) {
+                Box(Modifier.newMark(outset = (-2).dp, corner = 8.dp)) {
+                    MenuRow(
+                        "Revenir par le même chemin",
+                        subtitle = "Vers le départ · 5,20 km · 2 h 23",
+                        trailing = { PanelChevron() },
+                        onClick = {},
+                    )
+                }
+            }
+        }
+
+    /** 12 and 13: the recording chip opened at 12:05; its detail is a popup of its own. */
+    @Test
+    fun recordingOpen() {
+        val out = folder()
+        rule.setContent {
+            Themed(night = false) {
+                MapScene(map("noon"), CAMERA, gps(1511.0), recording(178, 5_200.0)) {
+                    TargetHud(
+                        ui = goTo(tue(12, 5), "midi", 3_060.0, 421.0, 107),
+                        mapBearing = 0.0,
+                        onStop = {},
+                        onProfile = {},
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        save(rule.onRoot().captureToImage(), out, "12-carte")
+        bounds(out, "12-carte", "puce" to chipBounds())
+        rule.onNode(hasClickAction() and hasText("2 h 58", substring = true)).performClick()
+        rule.waitForIdle()
+        val popup = rule.onNode(isPopup())
+        save(popup.captureToImage(), out, "12-detail")
+        val node = popup.fetchSemanticsNode()
+        val stop =
+            rule.onNode(hasText("Arrêter") and hasClickAction() and hasAnyAncestor(isPopup())).fetchSemanticsNode()
+        val json =
+            JSONObject()
+                .put("screen", JSONArray(listOf(node.positionOnScreen.x, node.positionOnScreen.y)))
+                .put("window", JSONArray(listOf(node.positionInWindow.x, node.positionInWindow.y)))
+                .put("size", JSONArray(listOf(node.size.width, node.size.height)))
+                .put("stop", rect(stop.boundsInRoot))
+                .put("stopScreen", JSONArray(listOf(stop.positionOnScreen.x, stop.positionOnScreen.y)))
+        File(out, "12-detail.json").writeText(json.toString(2))
+    }
+
+    /** The button of variant B of question 5, at the width of the detail of the chip. */
+    @Test
+    fun returnButton() =
+        part("13-bouton", width = DETAIL) {
+            Surface(color = MaterialTheme.toolMap.popup) {
+                Box(Modifier.padding(horizontal = 16.dp).padding(top = 8.dp)) {
+                    OutlinedButton(onClick = {}, modifier = Modifier.fillMaxWidth().newMark(outset = 2.dp)) {
+                        Text("Revenir par le même chemin")
+                    }
+                }
+            }
+        }
+
+    /** 14: the way back, followed from 13:40; at 14:30. */
+    @Test
+    fun returnPill() =
+        returnShot(
+            "14-retour-pastille",
+            "return",
+            "5,90 km restants",
+            0.212f,
+            "Au parking vers 17:15 · nuit 17:22",
+            Turn.CALM,
+        )
+
+    /** 14a: a track with an out-and-back to the lake: the out-and-back left out of the way back (question 6, A). */
+    @Test
+    fun returnDetourSkipped() =
+        returnShot(
+            "14a-detour-saute",
+            "return-detour",
+            "5,90 km restants",
+            0.212f,
+            "Au parking vers 17:15 · nuit 17:22",
+            Turn.CALM,
+        )
+
+    /** 14b: the same followed as it was walked, out-and-back included (question 6, B): after the night. */
+    @Test
+    fun returnDetourKept() =
+        returnShot(
+            "14b-detour-suivi",
+            "return-detour",
+            "6,54 km restants",
+            0.196f,
+            "Au parking vers 17:27 · nuit 17:22",
+            Turn.SOON,
+        )
+
+    private fun returnShot(
+        name: String,
+        scene: String,
+        left: String,
+        fraction: Float,
+        band: String,
+        turn: Turn,
+    ) = shot(name, night = false) {
+        MapScene(map(scene), CAMERA, gps(1607.0), recording(323, 9_080.0, ascent = 836.0, descent = 270.0)) {
+            ReturnPill(
+                title = "Retour au départ",
+                fraction = fraction,
+                progress = "1,59 km parcourus · $left",
+                off = "Écart : 6 m",
+                band = { TurnBand(turn, band, Modifier.newMark(outset = (-2).dp)) },
+                titleModifier = Modifier.newMark(outset = 2.dp, tag = false, corner = 4.dp),
+            )
+        }
+    }
+
+    // ---- P41.8 ------------------------------------------------------------------------------------------------------
+
+    /** 15: the sharing screen of the hiker, Saturday 09:05, as today. */
+    @Test
+    fun shareToday() = share("15-partage-actuel", hiker(sat(9, 5)), "09:05", night = false)
+
+    /** 16 (with the block below): where « Confier ma sortie » goes, under the alert of the group. */
+    @Test
+    fun entrustLine() =
+        part("16-bloc", width = 387.dp) {
+            Box(Modifier.background(MaterialTheme.colorScheme.background)) {
+                EntrustLine(Modifier.newMark(outset = (-2).dp))
+            }
+        }
+
+    /** 17: the Position menu at the car park, Saturday 09:05, before the start (variant B of question 7). */
+    @Test
+    fun positionSaturday() = position("17-position-actuel", lift = 0.dp, saturday = true)
+
+    @Test
+    fun positionSaturdayRaised() = position("17-position-haut", lift = ROW, saturday = true)
+
+    @Test
+    fun entrustRow() =
+        part("17-ligne", width = PANEL) {
+            Surface(color = MaterialTheme.toolMap.panel) {
+                Box(Modifier.newMark(outset = (-2).dp, corner = 8.dp)) {
+                    MenuRow(
+                        "Confier ma sortie",
+                        icon = OperationIconsAlias.Shield,
+                        subtitle = "Un membre est prévenu si vous ne rentrez pas",
+                        trailing = { PanelChevron() },
+                        onClick = {},
+                    )
+                }
+            }
+        }
+
+    /** 18: « Enregistrer une trace » at 09:05 on Saturday, « Randonnée » chosen; its window is 320 dp wide. */
+    @Test
+    @Config(qualifiers = "w320dp-h914dp-xhdpi")
+    fun recordStart() {
+        val out = folder()
+        ShadowSystemClock.advanceBy(Duration.ofMillis(sat(9, 5) - SystemClock.uptimeMillis()))
+        rule.setContent {
+            Themed(night = false) {
+                RecordStartDialog(
+                    initialProfile = RecorderProfile.WALK,
+                    onStart = { _, _, _ -> },
+                    onDismiss = {},
+                    askActivity = true,
+                    recentActivities =
+                        listOf(TrackActivity.WALK, TrackActivity.HIKE, TrackActivity.RUN, TrackActivity.TRAIL_RUN),
+                    initialActivity = TrackActivity.HIKE,
+                )
+            }
+        }
+        rule.waitForIdle()
+        val dialog = rule.onNode(isDialog())
+        save(dialog.captureToImage(), out, "18-dialogue")
+        bounds(out, "18-dialogue", "precision" to row("Précision des points", merged = false))
+    }
+
+    /** The line of variant C of question 7, at the width of the text of the dialog. */
+    @Test
+    fun watcherRow() =
+        part("18-ligne", width = 272.dp) {
+            Surface(color = MaterialTheme.toolMap.panel) {
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 12.dp).newMark(outset = 2.dp, corner = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    androidx.compose.material3.Icon(
+                        OperationIconsAlias.Shield,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                        Text("Veilleur : aucun", style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            "Un membre est prévenu si vous ne rentrez pas",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    PanelChevron()
+                }
+            }
+        }
+
+    /** The Position menu behind the dialog of image 18. */
+    @Test
+    fun positionBehindDialog() = position("18-fond", lift = 0.dp, saturday = true)
+
+    /** 19 and 20: the sheet « Confier ma sortie » over the sharing screen, at its top, then scrolled. */
+    @Test
+    fun entrustSheet() = entrustSheet(1, "19-confier-feuille")
+
+    @Test
+    fun entrustSheetEnd() = entrustSheet(2, "20-confier-feuille-suite")
+
+    private fun entrustSheet(
+        part: Int,
+        name: String,
+    ) = shot(name, night = false) {
+        Box(Modifier.fillMaxSize()) {
+            Page("09:05") { SharePage(hiker(sat(9, 5))) }
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = SCRIM)))
+            Column(Modifier.align(Alignment.BottomCenter).newMark(outset = (-3).dp, corner = 28.dp)) {
+                EntrustSheet(part, map("start"))
+                GestureStrip(MaterialTheme.colorScheme.surfaceContainerLow)
+            }
+        }
+    }
+
+    /** 21: the hiker's sharing screen at 12:05, the outing entrusted. */
+    @Test
+    fun hikerDuring() = share("21-ecran", hiker(sat(12, 5)), "12:05", night = false)
+
+    @Test
+    fun hikerDuringNight() = share("21-ecran", hiker(sat(12, 5)), "12:05", night = true)
+
+    @Test
+    fun hikerCard() = outingCard("21-carte", night = false, watcher = false)
+
+    @Test
+    fun hikerCardNight() = outingCard("21-carte", night = true, watcher = false)
+
+    /** 22: the watcher's sharing screen when the outing comes, 09:08. */
+    @Test
+    fun watcherReceives() = share("22-ecran", watcher(sat(9, 8)), "09:08", night = false)
+
+    @Test
+    fun watcherReceivesNight() = share("22-ecran", watcher(sat(9, 8)), "09:08", night = true)
+
+    @Test
+    fun watcherCard() = outingCard("22-carte", night = false, watcher = true)
+
+    @Test
+    fun watcherCardNight() = outingCard("22-carte", night = true, watcher = true)
+
+    /** 22b: the notification that tells the watcher, phone locked, 09:08; a touch opens image 22. */
+    @Test
+    fun watcherNotification() =
+        shot("22b-veilleur-notification", night = true, suffix = false) {
+            LockScreen("09:08", "samedi 12 décembre") {
+                NotificationCard(
+                    icon = TOOLMAP_ICON,
+                    time = "now",
+                    title = "Pixel 7 vous confie sa sortie",
+                    text = "Retour prévu 17:00. Sans nouvelles à 17:30, ce téléphone sonnera.",
+                    dark = true,
+                    modifier = Modifier.newMark(),
+                )
+            }
+        }
+
+    @Test
+    fun alarm() = alarm(night = false)
+
+    @Test
+    fun alarmNight() = alarm(night = true)
+
+    /** 23: 17:30, no news: the watcher's phone rings, in full screen. */
+    private fun alarm(night: Boolean) =
+        shot("23-alarme-plein-ecran", night) {
+            Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+                StatusStrip("17:30", light = night, color = Color.Transparent)
+                Box(Modifier.weight(1f).newMark(outset = (-4).dp, corner = 0.dp)) { AlarmScreen() }
+                GestureStrip(MaterialTheme.colorScheme.surface)
+            }
+        }
+
+    /** 24: when Android does not let the alarm take the whole screen: the notification on the locked phone. */
+    @Test
+    fun alarmNotification() =
+        shot("24-alarme-notification", night = true, suffix = false) {
+            LockScreen("17:30", "samedi 12 décembre") {
+                NotificationCard(
+                    icon = TOOLMAP_ICON,
+                    time = "now",
+                    title = "Pixel 7 n'est pas de retour",
+                    text = "Retour prévu 17:00, marge de 30 min passée. Dernière position reçue à 16:42.",
+                    actions = listOf("Je m'en occupe", "Sortie terminée"),
+                    dark = true,
+                    modifier = Modifier.newMark(),
+                )
+                Text(
+                    "La sonnerie continue jusqu'à ce que vous touchiez la notification.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFFCBD0D6),
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                )
+            }
+        }
+
+    /** 25: « Que faire », opened by « Je m'en occupe », 17:31. */
+    @Test
+    fun whatToDo() =
+        shot("25-que-faire", night = false) {
+            val last = Trace.mark("samedi-16h42")
+            Page("17:31") {
+                Column(Modifier.fillMaxSize()) {
+                    fr.toolmap.ui.ToolMapTopBar(
+                        title = "Pixel 7 n'est pas de retour",
+                        subtitle = "Retour prévu 17:00 · alarme 17:30",
+                        onBack = {},
+                    )
+                    WhatToDoScreen(
+                        map = map("saturday"),
+                        position = CoordinateFormat.decimalDegrees(last.lat, last.lon, 5),
+                        dms = CoordinateFormat.degreesMinutesSeconds(last.lat, last.lon, 1),
+                        modifier = Modifier.newMark(outset = (-4).dp, corner = 0.dp),
+                    )
+                }
+            }
+        }
+
+    // ---- The pieces ------------------------------------------------------------------------------------------------
+
+    private fun startSheet(
+        name: String,
+        minutes: Long,
+    ) {
+        val out = folder()
+        rule.setContent {
+            Themed(night = false) {
+                Box(Modifier.fillMaxSize()) {
+                    MapScene(map("start"), CAMERA_START, gps(1041.0), recording = null, topInset = 24.dp)
+                    StatusStrip("09:07", light = true, color = Color.Transparent)
+                }
+                GoToStartSheet(
+                    ui =
+                        goTo(
+                            tue(9, 7),
+                            "depart",
+                            8_260.0,
+                            941.0,
+                            minutes,
+                        ).copy(previewing = true, askedAtMillis = null),
+                    onChoose = { _, _, _ -> },
+                    onGo = {},
+                    onDismiss = {},
+                )
+            }
+        }
+        rule.waitForIdle()
+        save(rule.onAllNodes(isRoot()).onFirst().captureToImage(), out, "$name-carte")
+        val sheet = rule.onNode(isDialog())
+        save(sheet.captureToImage(), out, "$name-feuille")
+        bounds(
+            out,
+            "$name-feuille",
+            "chemins" to row("Par les chemins"),
+            "chiffres" to row("8,26 km", merged = false, substring = true),
+        )
+    }
+
+    /** The way back in the start sheet (image 1c), at the width of its column. */
+    @Test
+    fun startBand() =
+        part("01c-bande", width = 379.dp) {
+            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                Box(Modifier.padding(top = 10.dp)) {
+                    SheetNote(
+                        Turn.CALM,
+                        "Aller et retour : au parking vers 17:00 · nuit 17:22",
+                        Modifier.newMark(),
+                    )
+                }
+            }
+        }
+
+    private fun position(
+        name: String,
+        lift: Dp,
+        saturday: Boolean = false,
+    ) {
+        val out = folder()
+        rule.setContent {
+            Themed(night = false) {
+                val now = if (saturday) sat(9, 5) else tue(12, 5)
+                Box(Modifier.fillMaxSize()) {
+                    if (saturday) {
+                        MapScene(map("start"), CAMERA_START, gps(1041.0), recording = null, positionOpen = true) {
+                            TargetHud(goTo(now, "depart", 8_260.0, 941.0, 265), 0.0, onStop = {}, onProfile = {})
+                        }
+                    } else {
+                        MapScene(map("noon"), CAMERA, gps(1511.0), recording(178, 5_200.0), positionOpen = true) {
+                            TargetHud(goTo(now, "midi", 3_060.0, 421.0, 107), 0.0, onStop = {}, onProfile = {})
+                        }
+                    }
+                    val state =
+                        PositionMenuState(
+                            realTime = true,
+                            follow = FollowChoice.FREE,
+                            recording = !saturday,
+                            recordedMeters = if (saturday) 0.0 else 5_200.0,
+                            recordedMillis = if (saturday) 0 else 178 * MIN,
+                            sharing = saturday,
+                            groupMembers = if (saturday) 3 else 0,
+                            barometerAvailable = true,
+                            barometer = true,
+                            accuracyMeters = 4.0,
+                            altitudeMeters = if (saturday) 1041.0 else 1511.0,
+                            altitudeFromBarometer = true,
+                            barometerCalibrated = true,
+                        )
+                    // As MapScreen: inside the safe area of the phone, above the bar (BAR high without its bleed),
+                    // no scrim.
+                    Box(Modifier.fillMaxSize().padding(bottom = GESTURE_INSET).padding(12.dp)) {
+                        PositionMenuPanel(
+                            state = state,
+                            onFollow = {},
+                            onRealTime = {},
+                            onRecorder = {},
+                            onShare = {},
+                            onHelp = {},
+                            maxHeight = 914.dp - GESTURE_INSET - BAR - 96.dp,
+                            modifier = Modifier.align(Alignment.BottomStart).padding(bottom = BAR + 12.dp + lift),
+                        )
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        save(rule.onRoot().captureToImage(), out, name)
+        bounds(
+            out,
+            name,
+            "enregistreur" to row("Enregistreur de trace"),
+            "partage" to row("Partage de position"),
+        )
+    }
+
+    private fun share(
+        name: String,
+        ui: ShareUi,
+        time: String,
+        night: Boolean,
+    ) {
+        val out = folder()
+        rule.setContent { Themed(night) { Page(time) { SharePage(ui) } } }
+        rule.waitForIdle()
+        val file = if (night) "$name-nuit" else name
+        save(rule.onRoot().captureToImage(), out, file)
+        bounds(
+            out,
+            file,
+            "alerte" to row("Envoyer une alerte au groupe"),
+            "inviter" to row("Inviter", merged = false, clickable = true),
+            "partager" to row("Partager ma position", merged = false),
+        )
+    }
+
+    private fun outingCard(
+        name: String,
+        night: Boolean,
+        watcher: Boolean,
+    ) = part(if (night) "$name-nuit" else name, width = 387.dp, night = night) {
+        Box(Modifier.background(MaterialTheme.colorScheme.background)) {
+            if (watcher) {
+                OutingCard(
+                    icon = OperationIconsAlias.Visibility,
+                    title = "Vous veillez sur Pixel 7",
+                    lines =
+                        listOf(
+                            "Retour prévu 17:00 · alarme à 17:30" to false,
+                            "Alarme réglée sur ce téléphone" to true,
+                            "Dernière position reçue à 09:08" to false,
+                        ),
+                    modifier = Modifier.newMark(outset = (-2).dp),
+                ) {
+                    OutlinedButton(onClick = {}) { Text("Sortie terminée") }
+                    TextButton(onClick = {}) { Text("Voir sur la carte") }
+                }
+            } else {
+                OutingCard(
+                    icon = OperationIconsAlias.Shield,
+                    title = "Ma sortie · retour prévu 17:00",
+                    lines =
+                        listOf(
+                            "Confiée à Galaxy A54, reçue à 09:08" to true,
+                            "Son téléphone sonnera à 17:30 sans nouvelles" to false,
+                        ),
+                    menu = true,
+                    modifier = Modifier.newMark(outset = (-2).dp),
+                ) {
+                    Button(onClick = {}) { Text("Terminer la sortie") }
+                    OutlinedButton(onClick = {}) { Text("Changer l'heure") }
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun SharePage(ui: ShareUi) {
+        MainPage(
+            ui = ui,
+            snackbar = SnackbarHostState(),
+            onBack = {},
+            onToggle = {},
+            onSos = {},
+            onCancelSos = {},
+            onInvite = {},
+            onScan = {},
+            onPaste = {},
+            onSettings = {},
+            onHelp = {},
+            onLeave = {},
+            onProfile = {},
+            onMessages = {},
+            onOpenMember = {},
+            onShowOnMap = { _, _ -> },
+            onAlertBack = {},
+        )
+    }
+
+    /** One screen, put together by [content], saved as [name] (and « -nuit » by night, unless not [suffix]). */
+    private fun shot(
+        name: String,
+        night: Boolean,
+        suffix: Boolean = night,
+        content: @Composable () -> Unit,
+    ) {
+        val out = folder()
+        rule.setContent { Themed(night, content) }
+        rule.waitForIdle()
+        save(rule.onRoot().captureToImage(), out, if (suffix) "$name-nuit" else name)
+    }
+
+    /** A piece to put into a render, [width] wide (0: as wide as it wants). */
+    private fun part(
+        name: String,
+        width: Dp,
+        night: Boolean = false,
+        content: @Composable () -> Unit,
+    ) {
+        val out = folder()
+        rule.setContent {
+            Themed(night) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopStart) {
+                    Box(Modifier.testTag(PART).width(width)) { content() }
+                }
+            }
+        }
+        rule.waitForIdle()
+        save(rule.onNodeWithTag(PART).captureToImage(), out, name)
+    }
+
+    private fun folder(): File {
+        val folder = System.getProperty("toolmap.renders").orEmpty()
+        assumeTrue("Renders are made with -Ptoolmap.renders=<folder>", folder.isNotEmpty())
+        return File(folder, "r").apply { mkdirs() }
+    }
+
+    private fun map(scene: String) = picture(File(File(folder().parentFile, "maps"), "$scene.png"))
+
+    private fun save(
+        image: ImageBitmap,
+        out: File,
+        name: String,
+    ) {
+        val bitmap = image.asAndroidBitmap()
+        FileOutputStream(File(out, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /**
+     * The bounds of the node that holds [text], in pixels of its window; with [clickable], those of the nearest node
+     * around it that reacts to a touch (a row of settings, a floating button).
+     */
+    private fun row(
+        text: String,
+        merged: Boolean = true,
+        substring: Boolean = false,
+        clickable: Boolean = false,
+    ): Rect {
+        val nodes =
+            rule.onAllNodes(
+                hasText(text, substring = substring),
+                useUnmergedTree = !merged,
+            ).fetchSemanticsNodes()
+        check(nodes.isNotEmpty()) { "No node with « $text »" }
+        var node: SemanticsNode? = nodes.first()
+        if (clickable) {
+            while (node != null && SemanticsActions.OnClick !in node.config) node = node.parent
+            checkNotNull(node) { "No clickable node around « $text »" }
+        }
+        return node!!.boundsInRoot
+    }
+
+    private fun chipBounds(): Rect = row("2 h 58 · 5,20 km")
+
+    private fun bounds(
+        out: File,
+        name: String,
+        vararg rects: Pair<String, Rect>,
+    ) {
+        val json = JSONObject()
+        for ((key, r) in rects) json.put(key, rect(r))
+        File(out, "$name.json").writeText(json.toString(2))
+    }
+
+    private fun rect(r: Rect) = JSONArray(listOf(r.left, r.top, r.right, r.bottom))
+
+    private companion object {
+        const val MIN = 60_000L
+        const val SCRIM = 0.32f
+        const val PART = "part"
+
+        /** Height of the bar of the map without its bleed (barDp of MapScreen): 88 dp on the emulator, less 36 dp. */
+        val BAR = 52.dp
+
+        /** Height of a row of the panels (MenuRow). */
+        val ROW = 56.dp
+
+        /** Width of the panels of the bar: the screen less 12 dp on each side. */
+        val PANEL = 387.dp
+
+        /** Width of the detail of the recording chip, as measured on its render (12-detail.png: 613 px). */
+        val DETAIL = 306.5.dp
+
+        val PARIS: ZoneId = ZoneId.of("Europe/Paris")
+
+        val PEAK = NavTarget(45.97616, 6.90824, "Pointe de la Combe", "summit")
+
+        val CAMERA get() = CameraState(Trace.centre.lat, Trace.centre.lon, 12.0, 0.0)
+
+        val CAMERA_START get() = CAMERA
+
+        fun tue(
+            h: Int,
+            m: Int,
+        ): Long = ZonedDateTime.of(2026, 12, 8, h, m, 0, 0, PARIS).toInstant().toEpochMilli()
+
+        fun sat(
+            h: Int,
+            m: Int,
+        ): Long = ZonedDateTime.of(2026, 12, 12, h, m, 0, 0, PARIS).toInstant().toEpochMilli()
+
+        fun gps(altitude: Double) =
+            AltitudeStatus(
+                altitude = Altitude(altitude, AltitudeSource.BAROMETER, 5.0),
+                barometerAvailable = true,
+                calibrated = true,
+                accuracyMeters = 4.0,
+            )
+
+        fun recording(
+            minutes: Long,
+            meters: Double,
+            ascent: Double = 520.0,
+            descent: Double = 50.0,
+        ) = RecordingUi(
+            phase = RecorderState.RECORDING,
+            trackId = 1L,
+            live =
+                LiveStats(
+                    pointCount = 2_400,
+                    segmentCount = 1,
+                    distanceMeters = meters,
+                    elapsedMillis = minutes * MIN,
+                    movingMillis = minutes * MIN * 4 / 5,
+                    ascentMeters = ascent,
+                    descentMeters = descent,
+                    currentSpeedMps = 0.8,
+                ),
+        )
+
+        /** « Aller vers » Pointe de la Combe from the mark [at], [minutes] left; BRouter was asked 20 s ago. */
+        fun goTo(
+            now: Long,
+            at: String,
+            left: Double,
+            ascent: Double,
+            minutes: Long,
+        ): GoToUi {
+            val here = Trace.mark(at)
+            return GoToUi(
+                target = PEAK,
+                routed = true,
+                profile = RoutingProfiles.HIKING,
+                intervalMillis = 2 * MIN,
+                position = Fix(here.lat, here.lon, timeMillis = now, accuracyMeters = 4.0),
+                progress =
+                    GoToProgress(
+                        offMeters = 3.0,
+                        alongMeters = 0.0,
+                        remainingMeters = left,
+                        remainingAscentMeters = ascent,
+                        remainingMillis = minutes * MIN,
+                        headingDegrees = 24.0,
+                        offRoute = false,
+                        arrived = false,
+                    ),
+                askedAtMillis = now - 20_000L,
+                nowMillis = now,
+            )
+        }
+
+        fun look(
+            icon: String,
+            argb: Long,
+        ) = MemberLook.pack(MemberLook.ICONS.indexOf(icon), argb.toInt())
+
+        fun fix(
+            now: Long,
+            agoS: Long,
+            lat: Double,
+            lon: Double,
+            alt: Int,
+            battery: Int,
+        ) = PeerFix(
+            lat,
+            lon,
+            altM = alt,
+            accuracyM = 6,
+            speedMs = 0.0,
+            timeSec = (now / 1000) - agoS,
+            battery = battery,
+        )
+
+        /** The group seen from « Pixel 7 », who goes walking: « Galaxy A54 » stays in the valley. */
+        fun hiker(at: Long): ShareUi {
+            val now = System.currentTimeMillis()
+            val start = Trace.mark("depart")
+            val settings =
+                ShareSettings(name = "Pixel 7", icon = MemberLook.ICONS.indexOf("fox_head"), color = 0xFF1E88E5.toInt())
+            val self =
+                MemberView(
+                    1L,
+                    "Pixel 7",
+                    settings.look(),
+                    MemberStatus.DIRECT,
+                    true,
+                    now,
+                    fix(now, 5, start.lat, start.lon, 1041, 92),
+                    emptyList(),
+                )
+            return ShareUi(
+                settings = settings,
+                inGroup = true,
+                sharing = true,
+                selfId = 1L,
+                members = listOf(self, a54(now, self = false), s23(now)),
+                messages = listOf(ShareMessage(2L, "Galaxy A54", "Bonne rando !", now - 3 * MIN, mine = false)),
+                onServer = true,
+                server = ServerState.ONLINE,
+                myName = "Pixel 7",
+            ).also { check(at > 0) }
+        }
+
+        /** The same group seen from « Galaxy A54 », the watcher. */
+        fun watcher(at: Long): ShareUi {
+            val now = System.currentTimeMillis()
+            val start = Trace.mark("depart")
+            val settings =
+                ShareSettings(
+                    name = "Galaxy A54",
+                    icon = MemberLook.ICONS.indexOf("octopus"),
+                    color = 0xFFEF6C00.toInt(),
+                )
+            val pixel =
+                MemberView(
+                    1L,
+                    "Pixel 7",
+                    look("fox_head", 0xFF1E88E5),
+                    MemberStatus.DIRECT,
+                    false,
+                    now - 20_000L,
+                    fix(now, 20, start.lat, start.lon, 1041, 92),
+                    emptyList(),
+                )
+            return ShareUi(
+                settings = settings,
+                inGroup = true,
+                sharing = true,
+                selfId = 2L,
+                members = listOf(a54(now, self = true), pixel, s23(now)),
+                messages = listOf(ShareMessage(2L, "Galaxy A54", "Bonne rando !", now - 3 * MIN, mine = true)),
+                onServer = true,
+                server = ServerState.ONLINE,
+                myName = "Galaxy A54",
+            ).also { check(at > 0) }
+        }
+
+        fun a54(
+            now: Long,
+            self: Boolean,
+        ) = MemberView(
+            2L,
+            "Galaxy A54",
+            look("octopus", 0xFFEF6C00),
+            MemberStatus.DIRECT,
+            self,
+            if (self) now else now - 30_000L,
+            fix(now, 30, 45.92100, 6.86500, 1035, 64),
+            emptyList(),
+        )
+
+        fun s23(now: Long) =
+            MemberView(
+                3L,
+                "Galaxy S23",
+                look("robot_golem", 0xFF8E24AA),
+                MemberStatus.DIRECT,
+                false,
+                now - 2 * MIN,
+                fix(now, 120, 45.91800, 6.86200, 1030, 41),
+                emptyList(),
+            )
+    }
+}
+
+/** A screen that is not the map: the status bar of Android over it, the bar of the gestures under it. */
+@Composable
+fun Page(
+    time: String,
+    content: @Composable () -> Unit,
+) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        StatusStrip(time, light = true, color = MaterialTheme.toolMap.shell)
+        Box(Modifier.weight(1f)) { content() }
+        GestureStrip(MaterialTheme.colorScheme.background)
+    }
+}
+
+/** The locked phone: its wallpaper, the status bar without the time, the clock, the date and the notifications. */
+@Composable
+fun LockScreen(
+    clock: String,
+    date: String,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(Modifier.fillMaxSize().background(Color(0xFF0E1A20))) {
+        StatusStrip("", light = true, color = Color.Transparent)
+        Shade(clock = clock, date = date, modifier = Modifier.weight(1f), content = content)
+        GestureStrip(Color.Transparent)
+    }
+}
+
+/** The status bar of Android: the time on the left, signal and battery on the right. */
+@Composable
+fun StatusStrip(
+    time: String,
+    light: Boolean,
+    color: Color,
+) {
+    val ink = if (light) Color.White else Color(0xFF1B1C1F)
+    Row(
+        Modifier.fillMaxWidth().height(24.dp).background(color).padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(time, color = ink, fontSize = 13.sp)
+        Spacer(Modifier.weight(1f))
+        Canvas(Modifier.size(width = 44.dp, height = 12.dp)) {
+            val u = size.height
+            // Signal: four bars.
+            for (i in 0..3) {
+                val h = u * (i + 1) / 4
+                drawRect(ink, Offset(i * u * 0.32f, u - h), Size(u * 0.22f, h))
+            }
+            // Battery.
+            val left = u * 1.9f
+            drawRoundRect(
+                ink,
+                Offset(left, u * 0.15f),
+                Size(u * 1.7f, u * 0.7f),
+                CornerRadius(u * 0.12f),
+                style =
+                    Stroke(u * 0.1f),
+            )
+            drawRect(ink, Offset(left + u * 0.15f, u * 0.3f), Size(u * 1.1f, u * 0.4f))
+            drawRect(ink, Offset(left + u * 1.72f, u * 0.38f), Size(u * 0.12f, u * 0.24f))
+        }
+    }
+}
+
+/** The bar of the gestures at the bottom of the screen, with its handle. */
+@Composable
+fun GestureStrip(color: Color) {
+    val handle = if (color.luminanceOf() > 0.5f) Color(0xFF1B1C1F) else Color(0xFFE6E7EB)
+    Box(Modifier.fillMaxWidth().height(24.dp).background(color), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.size(
+                width = 108.dp,
+                height = 4.dp,
+            ).clip(RoundedCornerShape(2.dp)).background(handle.copy(alpha = 0.75f)),
+        )
+    }
+}
+
+private fun Color.luminanceOf(): Float = if (alpha < 0.5f) 0f else 0.2126f * red + 0.7152f * green + 0.0722f * blue
+
+/** The icons of the operations, under a name that does not clash with the other icon sets. */
+private val OperationIconsAlias = fr.toolmap.operation.OperationIcons
+
+/** The made-up places of `tools/sortie/carte.py`, read from `tools/sortie/trace.json`. */
+private object Trace {
+    data class Mark(
+        val lat: Double,
+        val lon: Double,
+    )
+
+    private val json: JSONObject by lazy {
+        val root = File(System.getProperty("fixtures.dir").orEmpty()).parentFile
+        JSONObject(File(root, "tools/sortie/trace.json").readText())
+    }
+
+    val centre: Mark get() = json.getJSONObject("centre").let { Mark(it.getDouble("lat"), it.getDouble("lon")) }
+
+    fun mark(name: String): Mark =
+        json.getJSONObject("marks").getJSONObject(name).let { Mark(it.getDouble("lat"), it.getDouble("lon")) }
+}

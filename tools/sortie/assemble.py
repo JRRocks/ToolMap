@@ -1,0 +1,225 @@
+"""Puts the renders of OutingSceneRenderTest together into the previews of docs/previews/p41-sortie/img/.
+
+Usage: python3 tools/sortie/assemble.py <folder of the renders> <folder of the images>
+
+The test renders the screens at 411 x 914 dp (xhdpi: 822 x 1828 px) with the real code. What a proposal adds inside
+a panel, a dialog or a screen of today is rendered on its own and inserted here, the rest moving as the app would move
+it:
+- in a panel of the bar (images 11 and 17), the panel grows upwards: the top comes from a second render of the same
+  screen with the panel raised by the height of the new row, so that the map around it is not moved;
+- in the sharing screen (16, 21, 22) and the settings (9, 9c), the page grows downwards under the new block, as the
+  whole page scrolls; only the « Inviter » button floats and stays where it is;
+- in the detail of the recording chip (13) and the dialog « Enregistrer une trace » (18), the window grows; a popup or
+  a dialog is a window of its own, rendered apart and put back where Android shows it.
+Nothing here draws text: every word comes from the renders.
+"""
+
+import json
+import os
+import shutil
+import sys
+
+from PIL import Image, ImageDraw
+
+DENSITY = 2  # xhdpi
+W, H = 411 * DENSITY, 914 * DENSITY
+
+
+def px(dp):
+    return int(round(dp * DENSITY))
+
+
+class Renders:
+    def __init__(self, folder):
+        self.folder = folder
+
+    def image(self, name):
+        return Image.open(os.path.join(self.folder, name + ".png")).convert("RGBA")
+
+    def bounds(self, name):
+        with open(os.path.join(self.folder, name + ".json")) as f:
+            return json.load(f)
+
+
+def page_background(image, y):
+    """The colour of the page at the left edge of row y, to fill what a block leaves."""
+    return image.getpixel((2, y))
+
+
+def insert_down(page, block, y, gap_dp=12, floating=None, bottom_dp=24, corner_dp=16):
+    """Inserts block under row y of a page with a gap, the rest of the page moving down above the gesture area of the
+    phone; floating (the bounds of a floating button, its corners rounded by corner_dp) stays where it is."""
+    out = page.copy()
+    gap = px(gap_dp)
+    shift = block.height + gap
+    limit = page.height - px(bottom_dp)
+    below = page.crop((0, y, page.width, limit - shift))
+    fill = Image.new("RGBA", (page.width, shift), page_background(page, y + 1))
+    out.paste(fill, (0, y))
+    out.paste(below, (0, y + shift))
+    x = (page.width - block.width) // 2
+    out.alpha_composite(block, (x, y + gap))
+    if floating is not None:
+        left, top, right, bottom = [int(round(v)) for v in floating]
+        mask = Image.new("L", (right - left, bottom - top), 0)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, right - left - 1, bottom - top - 1), radius=px(corner_dp), fill=255)
+        out.paste(page.crop((left, top, right, bottom)), (left, top), mask)
+    return out
+
+
+def insert_row(page, block, y):
+    """Inserts block at row y of a page without gap (rows of a settings list), the rest moving down."""
+    return insert_down(page, block, y, gap_dp=0)
+
+
+def grow_up(low, high, row, y, x_dp=12):
+    """A panel anchored at the bottom grows by one row under row y: low is the screen as it is, high the same with the
+    panel raised by the height of the row; the new row goes between."""
+    out = low.copy()
+    h = row.height
+    out.paste(high.crop((0, 0, low.width, y - h)), (0, 0))
+    out.alpha_composite(row, (px(x_dp), y - h))
+    return out
+
+
+def split_insert(window, strip, y):
+    """A window (popup, dialog) taller by strip under its row y; where the strip is narrower than the window, the
+    window's own row y is stretched, so that its background and edges go on."""
+    out = Image.new("RGBA", (window.width, window.height + strip.height), (0, 0, 0, 0))
+    out.paste(window.crop((0, 0, window.width, y)), (0, 0))
+    out.paste(window.crop((0, y, window.width, y + 1)).resize((window.width, strip.height)), (0, y))
+    x = (window.width - strip.width) // 2
+    out.alpha_composite(strip, (x, y))
+    out.paste(window.crop((0, y, window.width, window.height)), (0, y + strip.height))
+    return out
+
+
+def dim(image, amount):
+    shade = Image.new("RGBA", image.size, (0, 0, 0, int(round(255 * amount))))
+    out = image.copy()
+    out.alpha_composite(shade)
+    return out
+
+
+def sheet_on(screen, sheet, lift_dp=24, handle=True):
+    """A modal sheet (a dialog window: its scrim and the sheet at the bottom) over a screen, lifted above the gesture
+    area of the phone, which takes the colour of the sheet and its handle."""
+    out = screen.copy()
+    lift = px(lift_dp)
+    out.alpha_composite(sheet.crop((0, lift, sheet.width, sheet.height)), (0, 0))
+    colour = sheet.getpixel((sheet.width // 2, sheet.height - 2))
+    band = Image.new("RGBA", (screen.width, lift), colour)
+    if handle:
+        draw = ImageDraw.Draw(band)
+        cx, cy = screen.width // 2, lift // 2
+        draw.rounded_rectangle((cx - px(54), cy - px(2), cx + px(54), cy + px(2)), radius=px(2), fill=(27, 28, 31, 190))
+    out.paste(band, (0, screen.height - lift))
+    return out
+
+
+def save(image, folder, name):
+    image.convert("RGB").save(os.path.join(folder, name + ".png"), optimize=True)
+
+
+def main(src, dst):
+    r = Renders(src)
+    os.makedirs(dst, exist_ok=True)
+
+    # Straight renders.
+    for name in [
+        "01-vers-actuel",
+        "02-suivi-actuel",
+        "03-demi-tour-A",
+        "03-demi-tour-A-nuit",
+        "04-demi-tour-B",
+        "04-demi-tour-B-nuit",
+        "05-demi-tour-C",
+        "05-demi-tour-C-nuit",
+        "05b-demi-tour-C-notification",
+        "06-demi-tour-maintenant",
+        "06-demi-tour-maintenant-nuit",
+        "07-feuille-demi-tour",
+        "07-feuille-demi-tour-nuit",
+        "08-reglages-actuel",
+        "09b-reperes-actuel",
+        "10-position-actuel",
+        "14-retour-pastille",
+        "14a-detour-saute",
+        "14b-detour-suivi",
+        "15-partage-actuel",
+        "19-confier-feuille",
+        "20-confier-feuille-suite",
+        "22b-veilleur-notification",
+        "23-alarme-plein-ecran",
+        "23-alarme-plein-ecran-nuit",
+        "24-alarme-notification",
+        "25-que-faire",
+    ]:
+        save(r.image(name), dst, name)
+
+    # 1b and 1c: the start sheet of « Aller vers » over the map; in 1c the sheet grows upwards by the line of the way
+    # back, put under the figures.
+    save(sheet_on(r.image("01b-depart-actuel-carte"), r.image("01b-depart-actuel-feuille")), dst, "01b-depart-actuel")
+    sheet = r.image("01c-depart-propose-feuille")
+    band = r.image("01c-bande")
+    y = int(round(r.bounds("01c-depart-propose-feuille")["chiffres"][3]))
+    grown = Image.new("RGBA", sheet.size, sheet.getpixel((2, 2)))
+    grown.paste(sheet.crop((0, band.height, sheet.width, y)), (0, 0))
+    grown.paste(sheet.crop((0, y, sheet.width, y + 1)).resize((sheet.width, band.height)), (0, y - band.height))
+    grown.alpha_composite(band, ((sheet.width - band.width) // 2, y - band.height))
+    grown.paste(sheet.crop((0, y, sheet.width, sheet.height)), (0, y))
+    save(sheet_on(r.image("01c-depart-propose-carte"), grown), dst, "01c-depart-propose")
+
+    # 9: two rows more in « Alertes », between « Écart toléré » and « Vibration ».
+    y = int(round(r.bounds("08-reglages-actuel")["vibration"][1]))
+    save(insert_row(r.image("08-reglages-actuel"), r.image("09-lignes"), y), dst, "09-reglages-propose")
+
+    # 9c: « Allure de marche » under « Profil » in « Repères ▸ Aller vers un point ».
+    y = int(round(r.bounds("09b-reperes-actuel")["profil"][3]))
+    save(insert_row(r.image("09b-reperes-actuel"), r.image("09b-ligne"), y), dst, "09c-reperes-propose")
+
+    # 11 and 17: one row more in the Position menu.
+    for low, high, row, key, name in [
+        ("10-position-actuel", "11-position-haut", "11-ligne", "enregistreur", "11-position-propose"),
+        ("17-position-actuel", "17-position-haut", "17-ligne", "partage", "17-confier-entree-B"),
+    ]:
+        y = int(round(r.bounds(low)[key][3]))
+        save(grow_up(r.image(low), r.image(high), r.image(row), y), dst, name)
+
+    # 12 and 13: the detail of the recording chip, a popup put back where Android shows it.
+    base = r.image("12-carte")
+    detail = r.image("12-detail")
+    info = r.bounds("12-detail")
+    x, y = [int(round(v)) for v in info["screen"]]
+    shot = base.copy()
+    shot.alpha_composite(detail, (x, y))
+    save(shot, dst, "12-enregistrement-actuel")
+    stop = info["stop"]
+    grown = split_insert(detail, r.image("13-bouton"), int(round(stop[3])))
+    shot = base.copy()
+    shot.alpha_composite(grown, (x, y))
+    save(shot, dst, "13-enregistrement-propose")
+
+    # 16, 21, 22: a block under « Envoyer une alerte au groupe », the page moving down, « Inviter » floating.
+    for screen, block, name in [
+        ("15-partage-actuel", "16-bloc", "16-confier-entree-A"),
+        ("21-ecran", "21-carte", "21-randonneur-pendant"),
+        ("21-ecran-nuit", "21-carte-nuit", "21-randonneur-pendant-nuit"),
+        ("22-ecran", "22-carte", "22-veilleur-reception"),
+        ("22-ecran-nuit", "22-carte-nuit", "22-veilleur-reception-nuit"),
+    ]:
+        b = r.bounds(screen)
+        page = insert_down(r.image(screen), r.image(block), int(round(b["alerte"][3])), floating=b["inviter"])
+        save(page, dst, name)
+
+    # 18: the dialog, 320 dp wide, centred over the Position menu dimmed by Android.
+    back = dim(r.image("18-fond"), 0.6)
+    dialog = r.image("18-dialogue")
+    y = int(round(r.bounds("18-dialogue")["precision"][1])) - px(16)
+    dialog = split_insert(dialog, r.image("18-ligne"), y)
+    back.alpha_composite(dialog, ((W - dialog.width) // 2, (H - dialog.height) // 2))
+    save(back, dst, "18-confier-entree-C")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2])

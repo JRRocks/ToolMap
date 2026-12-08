@@ -2,13 +2,15 @@
 """Design prototype of P41.6 (latest turnaround time), session p41-sortie, 2026-12-08.
 
 Not app code: it checks the numbers of docs/specs/sortie.md and of the previews in docs/previews/p41-sortie/.
-Made-up outing (no real place): a car park at 1 180 m, a summit at 2 071 m, 45° N 6° E, 8 December 2026.
+Made-up outing from the centre of Chamonix (45.9237, 6.8694, 1041 m: the point of the session p41-relief, so that the
+sun times are the same), up to a made-up summit at 1932 m, Tuesday 8 December 2026.
 
     python3 tools/sortie/demi_tour.py
 
 What it shows:
 - the time left by DIN 33466 (the rule of the app today) and by a learned pace (flat, up, down, pauses, today);
-- sunset and end of civil dusk by the NOAA algorithm, the one of the Library engine `astro-soleil-lune`;
+- sunset and end of civil dusk by the NOAA algorithm, the one of the Library engine `astro-soleil-lune`; the last
+  direct sun behind the ridges (16:06) is taken from p41-relief, which computes it from the relief around the point;
 - the latest turnaround time: the last moment at which turning back still brings the walker to the start before
   the night, found by bisection along the planned way (spec § 2.4).
 """
@@ -19,7 +21,8 @@ import zoneinfo
 
 ZONE = zoneinfo.ZoneInfo("Europe/Paris")
 DAY = datetime.date(2026, 12, 8)
-LAT, LON = 45.0, 6.0
+LAT, LON = 45.9237, 6.8694  # centre of Chamonix, as in p41-relief
+RIDGES = datetime.datetime(2026, 12, 8, 16, 6, tzinfo=ZONE)  # last direct sun there, from p41-relief
 
 
 # ---- pace -----------------------------------------------------------------------------------------------------------
@@ -46,16 +49,19 @@ LEARNED = Pace(4.2, 330.0, 480.0, today=1.15, pauses=0.12)
 
 # ---- the outing -----------------------------------------------------------------------------------------------------
 
+START = datetime.datetime(2026, 12, 8, 9, 7, tzinfo=ZONE)
 NOW = datetime.datetime(2026, 12, 8, 12, 5, tzinfo=ZONE)
-WALKED_KM, WALKED_UP_M = 5.2, 520.0  # from the car park (1 180 m) to here (1 650 m), as recorded
-LEFT_KM, LEFT_UP_M = 3.06, 421.0  # from here to the summit (2 071 m), the way of « Aller vers »
-HERE_ELE = 1650.0
+START_ELE = 1041.0  # the car park
+WALKED_KM, WALKED_UP_M, WALKED_DOWN_M = 5.2, 520.0, 50.0  # from the car park to here, as recorded
+LEFT_KM, LEFT_UP_M = 3.06, 421.0  # from here to the summit, the way of « Aller vers »
+HERE_ELE = START_ELE + WALKED_UP_M - WALKED_DOWN_M  # 1511 m
+SUMMIT_ELE = HERE_ELE + LEFT_UP_M  # 1932 m
 
 
 def back_hours(pace, x_km):
     """Time from the point x_km further along the way back to the car park, by the same way (climbs become descents)."""
     up_per_km = LEFT_UP_M / LEFT_KM
-    return pace.hours(WALKED_KM + x_km, 0.0, WALKED_UP_M + up_per_km * x_km)
+    return pace.hours(WALKED_KM + x_km, WALKED_DOWN_M, WALKED_UP_M + up_per_km * x_km)
 
 
 def ahead_hours(pace, x_km):
@@ -152,25 +158,152 @@ def floor5(t):
     return t.replace(minute=t.minute - t.minute % 5, second=0, microsecond=0)
 
 
+def nearest(t):
+    """The time to the nearest minute, as the screens give an arrival."""
+    return (t + datetime.timedelta(seconds=30)).replace(second=0, microsecond=0)
+
+
+def at(t):
+    return clock(nearest(t))
+
+
 def main():
     sunset = sun_event(DAY, LAT, LON, 90.833)
     dusk = sun_event(DAY, LAT, LON, 96.0)
-    print(f"Soleil le {DAY} à {LAT}° N {LON}° E : coucher {clock(sunset)}, fin du crépuscule civil {clock(dusk)}")
+    print(f"Soleil le {DAY} au centre de Chamonix ({LAT}, {LON}) : coucher {at(sunset)}, fin du crépuscule civil "
+          f"{at(dusk)} ; dernier soleil derrière les crêtes {clock(RIDGES)} (p41-relief)")
+    print(f"Départ {clock(START)} du parking ({START_ELE:.0f} m) ; à {clock(NOW)} : {WALKED_KM} km, "
+          f"↑ {WALKED_UP_M:.0f} m, ↓ {WALKED_DOWN_M:.0f} m faits, {HERE_ELE:.0f} m ; sommet à {LEFT_KM} km, "
+          f"↑ {LEFT_UP_M:.0f} m, {SUMMIT_ELE:.0f} m")
+    nights = (("fin du crépuscule civil", dusk), ("coucher", sunset), ("derrière les crêtes", RIDGES))
     for name, pace in (("règle DIN 33466", DIN), ("allure apprise", LEARNED)):
         up = ahead_hours(pace, LEFT_KM)
         down = back_hours(pace, LEFT_KM)
         summit = NOW + datetime.timedelta(hours=up)
         home = summit + datetime.timedelta(hours=down)
-        print(f"\n{name} : sommet en {hm(up)} ({clock(summit)}), retour au parking en {hm(down)} ({clock(home)})")
-        for label, night in (("coucher", sunset), ("fin du crépuscule civil", dusk)):
+        back_now = back_hours(pace, 0.0)
+        print(f"\n{name} : sommet en {hm(up)} ({at(summit)}), retour au parking en {hm(down)} ({at(home)})")
+        print(f"  revenir maintenant par le même chemin : {hm(back_now)}, au parking à "
+              f"{at(NOW + datetime.timedelta(hours=back_now))}")
+        whole_up = pace.hours(WALKED_KM + LEFT_KM, WALKED_UP_M + LEFT_UP_M, WALKED_DOWN_M)
+        whole_down = pace.hours(WALKED_KM + LEFT_KM, WALKED_DOWN_M, WALKED_UP_M + LEFT_UP_M)
+        print(f"  sortie entière depuis le parking à {clock(START)} : montée {hm(whole_up)}, descente "
+              f"{hm(whole_down)}, retour à {at(START + datetime.timedelta(hours=whole_up + whole_down))}")
+        for label, night in nights:
             found = turnaround(pace, night)
             if found is None:
-                print(f"  {label} {clock(night)} : même en faisant demi-tour à {clock(NOW)}, retour après la nuit")
+                print(f"  {label} {at(night)} : même en faisant demi-tour à {clock(NOW)}, retour après la nuit")
                 continue
             t, x = found
             where = "au sommet" if x >= LEFT_KM else f"à {x:.1f} km d'ici, vers {HERE_ELE + LEFT_UP_M / LEFT_KM * x:.0f} m"
-            print(f"  {label} {clock(night)} : demi-tour avant {clock(floor5(t))} (calcul {clock(t)}), {where}")
+            turn = floor5(t)
+            x_turn = x if x >= LEFT_KM else None
+            back = back_hours(pace, x) if x >= LEFT_KM else None
+            print(f"  {label} {at(night)} : demi-tour avant {clock(turn)} (calcul {clock(t)}), {where}")
+
+
+def position_at(pace, t):
+    """How far beyond « here » (km) the walker is at time t, walking on from NOW at `pace` (bisection)."""
+    lo, hi = 0.0, LEFT_KM
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if NOW + datetime.timedelta(hours=ahead_hours(pace, mid)) <= t:
+            lo = mid
+        else:
+            hi = mid
+    return lo
+
+
+def story():
+    """The numbers of the previews, image by image (docs/previews/p41-sortie/)."""
+    dusk = sun_event(DAY, LAT, LON, 96.0)
+    normal = Pace(LEARNED.flat_kmh, LEARNED.up_mh, LEARNED.down_mh, today=1.0, pauses=LEARNED.pauses)
+    total_km, total_up = WALKED_KM + LEFT_KM, WALKED_UP_M + LEFT_UP_M
+    print("\n---- Les aperçus ----")
+    # The start sheet at the car park, before setting off: no rhythm of the day yet.
+    din_up = DIN.hours(total_km, total_up, WALKED_DOWN_M)
+    up = normal.hours(total_km, total_up, WALKED_DOWN_M)
+    down = normal.hours(total_km, WALKED_DOWN_M, total_up)
+    leave = dusk - datetime.timedelta(hours=down)
+    print(f"Feuille de départ à {clock(START)} : {total_km:.2f} km, ↑ {total_up:.0f} m ; DIN {hm(din_up)} "
+          f"(arrivée {at(START + datetime.timedelta(hours=din_up))}) ; apprise {hm(up)} "
+          f"(arrivée {at(START + datetime.timedelta(hours=up))}), descente {hm(down)}, retour "
+          f"{at(START + datetime.timedelta(hours=up + down))} ; quitter le sommet avant {clock(floor5(leave))} "
+          f"(calcul {clock(leave)})")
+    # The rhythm of the day at 12:05.
+    expected = normal.hours(WALKED_KM, WALKED_UP_M, WALKED_DOWN_M)
+    elapsed = (NOW - START).total_seconds() / 3600
+    print(f"Rythme du jour à {clock(NOW)} : {hm(elapsed)} pour {hm(expected)} prévues, facteur {elapsed / expected:.3f}")
+    t, x = turnaround(LEARNED, dusk)
+    turn = floor5(t)
+    for label, when in (("bientôt (bande ambre)", turn - datetime.timedelta(minutes=30)), ("maintenant", turn)):
+        x_at = position_at(LEARNED, when)
+        left = ahead_hours(LEARNED, LEFT_KM) - ahead_hours(LEARNED, x_at)
+        back = back_hours(LEARNED, x_at)
+        print(f"À {clock(when)} ({label}) : {x_at:.2f} km plus loin, {HERE_ELE + LEFT_UP_M / LEFT_KM * x_at:.0f} m ; "
+              f"sommet à {LEFT_KM - x_at:.2f} km, ↑ {LEFT_UP_M / LEFT_KM * (LEFT_KM - x_at):.0f} m, {hm(left)}, "
+              f"arrivée {at(when + datetime.timedelta(hours=left))} ; demi-tour là : {WALKED_KM + x_at:.2f} km à "
+              f"refaire, {hm(back)}, au parking à {at(when + datetime.timedelta(hours=back))}")
+    # The return, followed from the turnaround (image 14), half an hour and an hour later.
+    x_turn = position_at(LEARNED, turn)
+    frozen = WALKED_KM + x_turn
+    back = back_hours(LEARNED, x_turn)
+    for minutes in (50,):
+        when = turn + datetime.timedelta(minutes=minutes)
+        lo, hi = 0.0, frozen
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            # Time to walk back `mid` km from the turnaround point, the same way, slopes reversed.
+            done = back - back_hours_from(LEARNED, frozen - mid)
+            if turn + datetime.timedelta(hours=done) <= when:
+                lo = mid
+            else:
+                hi = mid
+        print(f"Retour suivi à {clock(when)} : {lo:.2f} km parcourus, {frozen - lo:.2f} km restants sur {frozen:.2f}, "
+              f"au parking à {at(turn + datetime.timedelta(hours=back))}")
+
+
+def back_hours_from(pace, km_from_start):
+    """Time from the point `km_from_start` along the outward way back to the car park (a steady slope per part)."""
+    if km_from_start <= WALKED_KM:
+        f = km_from_start / WALKED_KM
+        return pace.hours(km_from_start, WALKED_DOWN_M * f, WALKED_UP_M * f)
+    return back_hours(pace, km_from_start - WALKED_KM)
+
+
+def saturday():
+    """P41.8: the same outing, confided to a watcher, on Saturday 12 December (images 19 to 25)."""
+    day = datetime.date(2026, 12, 12)
+    sunset = sun_event(day, LAT, LON, 90.833)
+    dusk = sun_event(day, LAT, LON, 96.0)
+    normal = Pace(LEARNED.flat_kmh, LEARNED.up_mh, LEARNED.down_mh, today=1.0, pauses=LEARNED.pauses)
+    start = datetime.datetime(2026, 12, 12, 9, 7, tzinfo=ZONE)
+    total_km, total_up = WALKED_KM + LEFT_KM, WALKED_UP_M + LEFT_UP_M
+    up = normal.hours(total_km, total_up, WALKED_DOWN_M)
+    down = normal.hours(total_km, WALKED_DOWN_M, total_up)
+    summit = start + datetime.timedelta(hours=up)
+    home = summit + datetime.timedelta(hours=down)
+    quarter = (nearest(home) + datetime.timedelta(minutes=7)).replace(minute=0) + datetime.timedelta(
+        minutes=15 * ((nearest(home).minute + 7) // 15))
+    print(f"\n---- Samedi {day} (P41.8) ----")
+    print(f"Soleil : coucher {at(sunset)}, fin du crépuscule civil {at(dusk)}")
+    print(f"Départ {clock(start)} : sommet {at(summit)}, retour au parking {at(home)} (allure apprise, rythme habituel), "
+          f"retour prévu proposé {clock(quarter)}")
+    last = datetime.datetime(2026, 12, 12, 16, 42, tzinfo=ZONE)
+    left = (home - last).total_seconds() / 3600
+    lo, hi = 0.0, total_km
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if back_hours_from(normal, mid) <= left:
+            lo = mid
+        else:
+            hi = mid
+    ele = START_ELE + (WALKED_UP_M - WALKED_DOWN_M) * lo / WALKED_KM if lo <= WALKED_KM else HERE_ELE
+    print(f"Dernière position {clock(last)} : à {lo:.2f} km du parking par le chemin, vers {ele:.0f} m, "
+          f"{left * 60:.0f} min avant l'arrivée prévue")
 
 
 if __name__ == "__main__":
     main()
+    story()
+    saturday()
