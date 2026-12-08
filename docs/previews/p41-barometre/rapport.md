@@ -4,15 +4,18 @@
 > `claude/laughing-babbage-4z941r`, partie de `conception/groupes-hierarchiques` au commit `c28eaa1` (version 0.4.293 ;
 > `main` : 0.4.292). La branche de conception y a été fusionnée deux fois depuis, sans conflit : `7539ebe` (jusqu'à
 > `b0daf42` : essais sur émulateur des sessions cloud, CI, captures de l'application) et `ba798bc` (jusqu'à `d82026d` :
-> nouvelles captures). `.conception-privee` est gardé. Aucun fichier interdit n'a été touché par cette session
-> (journal, plan, décisions, `CLAUDE.md`, `version.properties`, Gradle, code de l'application) : ce qui les change dans
-> l'historique de la branche vient des fusions.
+> nouvelles captures). `.conception-privee` est gardé. Pendant la conception, aucun fichier interdit n'a été touché par
+> cette session (journal, plan, décisions, `CLAUDE.md`, `version.properties`, Gradle, code de l'application) : ce qui
+> les change dans l'historique de la branche jusqu'à `3eda842` vient des fusions. Depuis le feu vert de la session
+> maître pour le code (§ 13), la session écrit le code, le journal, le plan, les décisions et `version.properties` ;
+> toujours ni `CLAUDE.md`, ni Gradle.
 >
 > Livré : spec `docs/specs/barometer-weather.md` ; dans ce dossier, `index.html` et ses images `img/` (aperçus 01 à 14,
 > fonds de carte dans `img/fonds/`), `questions.md` (Q1 à Q8 et les réponses de l'utilisateur) et ce rapport ;
 > simulation `tools/baro-sim/` ; rendu des images `tools/previews/render-p41-barometre.mjs` et des fonds
 > `tools/previews/p41-barometre-fonds.py`. Les retours de l'essai et du contre-essai de la session maître, et ce qui a
-> changé : § 11. Les réponses de l'utilisateur du 2026-12-08 et la conception retenue : § 12.
+> changé : § 11. Les réponses de l'utilisateur du 2026-12-08 et la conception retenue : § 12. Le code de P41.3.1 à
+> P41.3.4 et ce qu'il reste à essayer sur l'émulateur du poste : § 13.
 
 ## 1. En bref
 
@@ -380,4 +383,81 @@ Il ne reste aucune question pour P41.3. Hors de P41.3, à décider à part (§ 1
 d'aujourd'hui (proximité, écart, arrivée). Toujours aucun code de l'application : le passage au code viendra par un
 message de la session maître.
 
-Conception arrêtée, en attente du feu vert pour le code
+La conception s'arrêtait là, en attente du feu vert pour le code : donné le 2026-12-08 par la session maître (§ 13).
+
+## 13. Le code de P41.3.1 à P41.3.4 (2026-12-08)
+
+Feu vert de la session maître le 2026-12-08 : P41.3.1 à P41.3.4 d'abord, sans effet visible, un commit et un push par
+tâche, CI verte à chaque fois, puis arrêt pour l'essai sur l'émulateur du poste. ADR-150 à ADR-154 écrits
+(`docs/DECISIONS.md`) ; journal, session 129 ; plan : P41.3.1 à P41.3.3 ✅, P41.3.4 🔄 (reste l'essai sur
+l'émulateur).
+
+| Tâche | Commit | Version | Ce qui est fait |
+|---|---|---|---|
+| P41.3.1 | 1b6e6d0 | 0.4.294 | `:core`, `fr.toolmap.core.weather` : historique (`PressurePoint`, `PressureHistory`), format `history.bin` (`PressureHistoryCodec`), tendance sur 3 h et ses mots (`PressureTendency`), alerte par épisode (`DropAlert`) |
+| P41.3.2 | 32dfa17 | 0.4.295 | `:core` : `WeatherBarometer` (second filtre, référence « repos »), `MotionTest`, `WeatherSnapshot` (`state.json`), `WeatherMonitor` ; la simulation portée en Kotlin (`WeatherSimulation`, tirages fixes) |
+| P41.3.3 | febd33e | 0.4.296 | `:data`, `fr.toolmap.data.weather` : `PressureHistoryStore`, `WeatherStateStore`, `WeatherService` nourri par `AltitudeService` ; trois réglages d'alerte (`pressureDropEnabled`, `pressureDropHpa`, `pressureWatchWithoutGps`) |
+| P41.3.4 | e70d69d | 0.4.297 | la veille GPS éteint : `BarometerWatch`, `WatchStateStore` (`watch.json`), `AndroidWatchAlarm`, `AndroidWatchSensors`, `BarometerAlarmReceiver`, `BarometerBootReceiver` |
+
+**Rien ne change à l'écran** : aucun texte, aucune ressource, aucune permission nouvelle (`RECEIVE_BOOT_COMPLETED` et
+`WAKE_LOCK` étaient déjà déclarés). Ce qui change sans se voir : le capteur de pression tourne aussi en mode d'altitude
+« GPS seulement » tant que l'alerte est allumée (elle l'est d'office), et une alarme inexacte réveille le téléphone
+toutes les 10 min pour 2 s de mesure quand aucune position n'est écoutée. L'alerte est calculée et l'état écrit, mais
+rien ne la montre avant P41.3.6.
+
+### 13.1 Ce qui s'écarte de la spec retenue (sans effet visible)
+
+- **Le saut de pression, GPS allumé** (spec § 4.3) : plus de 1 hPa dans les 3 dernières minutes, pas de « repos ».
+  Sans cette règle, un ascenseur de 30 m, positions immobiles, donnait 3,4 hPa de baisse à la météo (test
+  `a lift is not taken for the weather`).
+- **Le début et la fin du capteur** sont transmis au baromètre météo (`WeatherFeed.onStart`, `onStop`) : son état est
+  écrit dès que le capteur s'arrête, pour que la veille reparte de la dernière mesure même si Android tue le processus
+  entre les deux (spec § 5.3).
+- **`watch.json`** (spec § 5.4), un troisième fichier, pour la veille : dernière ouverture de ToolMap (les 48 h) et
+  heure de l'alarme en attente (une alarme qui doit sonner dans les 10 min n'est pas repoussée par une ouverture).
+- **Le front au bivouac** : vu en médiane 5 min après un baromètre parfait, 90 % des tirages à 15 min au plus (le
+  script : 10) ; l'application ne juge l'alerte qu'à chaque mesure de la veille, toutes les 10 min (spec § 6.4).
+
+### 13.2 Vérifications
+
+Chaque tâche : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert, puis `CI=true ./gradlew help`
+vert (détail : journal, session 129).
+
+| Tâche | Tests | Durée du build |
+|---|---|---|
+| P41.3.1 | 2 369 (0 échec) | 6 min 13 s |
+| P41.3.2 | 2 407 (0 échec) | 7 min 47 s |
+| P41.3.3 | 2 429 (0 échec) | 8 min 8 s |
+| P41.3.4 | 2 443 (0 échec) | 6 min 30 s |
+
+CI de la branche, workflow « CI » (style, lint, tests, APK de debug et de release, contrôle sur émulateur ;
+rien de publié, `.conception-privee` : les APK restent dans les artefacts des runs).
+
+| Tâche | Run | Résultat |
+|---|---|---|
+| P41.3.1 (1b6e6d0) | 48172049186 | annulé par le push de P41.3.2 (la CI ne garde qu'un run par branche) ; couvert par le suivant. « Opération, bout en bout » du même commit : vert |
+| P41.3.2 (32dfa17) | 48175293213 | vert |
+| P41.3.3 (febd33e) | 48180618248 | vert, poussé seul après le run précédent |
+| P41.3.4 (e70d69d) | 48186051888 | vert ; à l'émulateur de la CI, la carte puis l'écran du partage s'affichent comme avant (« Texts on the screen » du journal du job) |
+
+### 13.3 À essayer sur l'émulateur du poste (spec § 11.2, critères de P41.3.4)
+
+L'APK de la branche : artefact `toolmap-debug-apk` (APK de debug, 0.4.297) du run 48186051888 (e70d69d) ou de celui
+du commit de ce rapport, même code ; `.conception-privee` empêche toute release. Chaque problème vu, par message à
+cette session : je le corrige sur la branche, puis l'essai se refait.
+
+1. `smoke.sh` : démarrage sans plantage ; rien de changé à l'écran.
+2. ToolMap ouvert puis mis en arrière-plan, aucune position écoutée : `adb shell dumpsys alarm | grep -A3 fr.toolmap`
+   montre une alarme `ELAPSED_WAKEUP` vers `fr.toolmap.weather.WATCH` dans les 10 min.
+3. `adb shell dumpsys deviceidle force-idle` (puis `adb shell dumpsys deviceidle unforce`) : au moins un réveil
+   toutes les 15 min pendant 1 h (`dumpsys alarm`, « Alarm Stats » de `fr.toolmap`). Les points eux-mêmes sont dans
+   `no_backup/barometer/history.bin` (8 octets d'en-tête, puis 16 par point) : lisibles seulement avec un APK
+   `-Ptoolmap.debuggable=true` (`adb shell run-as fr.toolmap ls -l no_backup/barometer`), ou à l'écran dès P41.3.5.
+4. `adb shell am set-standby-bucket fr.toolmap rare` : un réveil par heure environ.
+5. Réglage « Mesurer aussi GPS éteint » : pas encore à l'écran (P41.3.5). L'option B se vérifie donc par les tests
+   (`BarometerWatchTest`) ou après P41.3.5.
+6. Redémarrage de l'émulateur (`adb reboot`) : l'alarme revient sans ouvrir ToolMap (`BarometerBootReceiver`).
+7. Positions écoutées (carte qui suit la position, ou enregistrement) : plus d'alarme ; une fois arrêtées, l'alarme
+   revient dans les 10 min.
+
+Code prêt pour l'essai : P41.3.1 à P41.3.4
