@@ -10,6 +10,9 @@ l'application** : rien ici n'est compilé par Gradle ni livré dans l'APK.
 | `dem.py` | Lecture des tuiles d'altitude Terrarium (plusieurs zooms), interpolation bilinéaire, chute apparente due à la courbure de la Terre et à la réfraction. |
 | `horizon.py` | Horizon d'un point par rayons (pas de 0,5°, bandes de distance : z13 jusqu'à 2,5 km, puis z12, z11, z10, z9 jusqu'à 60 km) et heures de soleil direct derrière les crêtes. |
 | `shadow.py` | Ombre portée du relief pour une direction du soleil : balayage sur une grille tournée (référence : lancer de rayons par pixel). |
+| `view.py` | Champ de vision (rayons, bandes de distance, premier hectomètre au mètre) et ligne de vue, partagés par les aperçus et le test. |
+| `test_view.py` | Test du champ de vision et de la ligne de vue : orientation sur un relief de synthèse (un mur dans six directions), tuiles d'altitude (sommets connus), même verdict des deux calculs sur des points tirés au hasard. Code de sortie 1 en cas d'échec. |
+| `make_previews.py`, `shoot.js` | Fonds de carte et chiffres des aperçus (`docs/previews/p41-relief/carte/`), puis leurs PNG (Playwright, 412 px CSS à l'échelle 2). |
 | `bench/` | Les mêmes calculs en Rust, sans dépendance, pour le coût (le langage du moteur natif, ADR-119). |
 | `jbench/Bench.java` | Les mêmes calculs sur la JVM, pour approcher le coût du repli Kotlin. |
 | `validate_sun.py`, `validate_library.py` | Comparaison avec l'algorithme SPA du NREL (bibliothèque `pvlib`). |
@@ -18,12 +21,12 @@ l'application** : rien ici n'est compilé par Gradle ni livré dans l'APK.
 
 ## Lancer
 
-Aucune tuile d'altitude n'est dans le dépôt : `fetch_dem.py` les télécharge (≈ 18 Mo pour la zone d'essai de
+Aucune tuile d'altitude n'est dans le dépôt : `fetch_dem.py` les télécharge (≈ 22 Mo pour la zone d'essai de
 Chamonix, lieu public choisi pour son relief) depuis `s3.amazonaws.com/elevation-tiles-prod/terrarium`.
 
 ```bash
 python3 -m venv venv && venv/bin/pip install numpy pillow pvlib pandas
-venv/bin/python -I tools/relief/fetch_dem.py 45.9237 6.8694 cache/cham 13:3 12:2 11:2 10:2 9:1
+venv/bin/python -I tools/relief/fetch_dem.py 45.9237 6.8694 cache/cham 13:4 12:2 11:2 10:2 9:1
 venv/bin/python -I tools/relief/validate_sun.py tools/relief
 venv/bin/python -I tools/relief/run_horizon.py tools/relief cache/cham hor.npy
 venv/bin/python -I tools/relief/run_shadow.py tools/relief cache/cham
@@ -31,6 +34,9 @@ venv/bin/python -I tools/relief/measure_multires.py cache/cham
 venv/bin/python -I tools/relief/export_grid.py tools/relief cache/cham 45.9237 6.8694 768 cham_z13.f32
 cargo run --release --manifest-path tools/relief/bench/Cargo.toml -- cham_z13.f32 1536 13.2927
 java tools/relief/jbench/Bench.java cham_z13.f32 1536 13.2927
+venv/bin/python -I tools/relief/test_view.py cache/cham
+venv/bin/python -I tools/relief/make_previews.py cache/cham docs/previews/p41-relief/carte
+node tools/relief/shoot.js docs/previews/p41-relief
 ```
 
 `validate_library.py` prend en premier argument le dossier de `sun.py` (comme les autres) ; il refait le calcul

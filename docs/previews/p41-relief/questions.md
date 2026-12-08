@@ -93,7 +93,7 @@ quatre outils en tuiles ; l'outil Mesure (13) donne la distance et le cap entre 
 
 | Image | Ce qu'elle montre |
 |---|---|
-| 01-menu-point-actuel | Aujourd'hui : le menu d'un point (rendu de l'application, sans carte) : coordonnées, trois lignes, trois icônes. |
+| 01-menu-point-actuel | Aujourd'hui : le menu d'un point (rendu de l'application, sans carte) : coordonnées, trois lignes, trois icônes. Valeurs d'exemple (aussi en 02 et 03) : le sommet du mont Blanc, 4771 m d'après le relief. |
 | 02-menu-point-A-icone | 1 a (et 1 d) : la même chose avec une quatrième icône « Soleil, vue » (soleil sur une montagne). |
 | 03-menu-point-B-ligne | 1 b : une ligne « Soleil et vue d'ici » avec une flèche, sous « Mesurer depuis ici ». |
 | 04-menu-principal-actuel | Aujourd'hui : le menu principal (rendu de l'application), quatre tuiles d'outils. |
@@ -103,7 +103,7 @@ quatre outils en tuiles ; l'outil Mesure (13) donne la distance et le cap entre 
 | 08-ombre-B-pentes | 2 b : la même ombre, et l'orange des pentes face au soleil. |
 | 09-fiche-A-bande | 3 a : la fiche du centre de Chamonix : soleil direct de 12:09 à 16:06 (3 h 57), bande d'horizon avec la course du soleil, heures du jour. |
 | 10-fiche-B-dome | 3 b : la même fiche avec le dôme du ciel. |
-| 11-vue-A-visible | 4 a et 5 a : depuis un sommet à 2 474 m, œil à 1,7 m, une personne visée, rayon 5 km : le visible en sarcelle (19 % de la partie montrée). |
+| 11-vue-A-visible | 4 a et 5 a : depuis un sommet à 2 474 m, œil à 1,7 m, une personne visée, rayon 5 km : le visible en sarcelle (17 % de la partie montrée). |
 | 12-vue-B-cache | 4 b : le même calcul, le caché assombri. |
 | 13-mesure-actuel | Aujourd'hui : l'outil Mesure (rendu de l'application), distance et cap sans relief. |
 | 14-ligne-de-vue | Ligne de vue du sommet (A) vers un point à 3,6 km (B) : un relief à 3,3 km la coupe de 71 m ; profil et phrase de verdict. |

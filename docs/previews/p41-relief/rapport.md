@@ -31,6 +31,8 @@ Aucun fichier de l'application, du journal, du plan, des décisions ni `version.
 3. **Rendu des écrans actuels** par les tests Robolectric existants (menu d'un point, menu principal, Mesure), sans
    toucher au code : `./gradlew :app:testDebugUnitTest --tests '*CenterQuickMenuRenderTest*' … -Ptoolmap.renders=…`.
 4. **Écrit** la spécification, les aperçus et les questions.
+5. **Corrigé** après l'essai de la session maître : le champ de vision près de l'observateur, le menu d'un point
+   (valeurs d'exemple, icône d'altitude) ; voir le § 11.
 
 ## 2. Sources consultées
 
@@ -55,8 +57,9 @@ Aucun fichier de l'application, du journal, du plan, des décisions ni `version.
 | Ombre : balayage contre lancer de rayons (Rust, tuile 256², zoom 13) | 99,6 à 100 % de pixels identiques ; 2,6 à 8,1 ms contre 90 à 657 ms |
 | Même balayage sur la JVM (HotSpot) | 2,1 à 8,3 ms après chauffe : aussi rapide que Rust sur ce calcul |
 | Ombre avec les bandes de distance (13, 12, 11, 10) | 99,94 à 100 % des pixels identiques à la référence |
-| Champ de vision au zoom 13, Rust (JVM) | 4,4 (5,8) ms à 2,5 km, 21,5 (26) ms à 5 km, 82 (119) ms à 10 km |
-| Champ de vision avec les bandes | 98,5 à 99,7 % des points identiques ; 395 échantillons par rayon au lieu de 752 à 10 km |
+| Champ de vision au zoom 13, Rust (JVM) | 4,4 (5,8) ms à 2,5 km, 21,5 (26) ms à 5 km, 82 (119) ms à 10 km ; le premier hectomètre lu au mètre ajoute 2 à 20 ms (Rust : 6,6, 23 à 27, 104 à 110 ms) |
+| Champ de vision avec les bandes | 98,5 à 99,7 % des points identiques ; 486 échantillons par rayon au lieu de 844 à 10 km (395 et 752 sans le premier hectomètre au mètre) |
+| Champ de vision contre ligne de vue (`test_view.py`, 3 × 1 500 points tirés au hasard) | même verdict sur 98,7 à 99,3 % des points, les autres à moins de 6 m de la limite ; 99,8 % et moins de 1 m avec le zoom 13 partout et 5 760 rayons ; avant la correction, depuis un sommet : 26 désaccords, jusqu'à 140 m d'écart |
 | Horizon d'un point (720 rayons jusqu'à 60 km) | 28 à 36 ms en Python vectorisé ; stable dès 15 km de portée, 5 km insuffisants |
 | Soleil direct au centre de Chamonix | 12:09 → 16:06 le 8 déc., 09:25 → 17:22 le 20 mars, 07:37 → 18:48 le 21 juin |
 | Sensibilité : relief faux de 10 m | heures déplacées de 20 à 60 s ; 30 m d'erreur sur une crête à 2 km : 3 à 6 min estimées |
@@ -102,7 +105,7 @@ l'écran (les aperçus de cette session, une fois choisis, en tiennent lieu).
 | P41.4.4 | `:data` : calque `relief-shadow` servi par `TileInterceptor` (soleil dans l'adresse), calcul par tuile d'altitude, découpe aux zooms 14 à 17, altitudes manquantes. | Tuile identique à la référence pour une position du soleil ; hors ligne, aucune requête réseau ; altitudes absentes : tuile non dessinée et `Problems.expected` ; tests d'adresse et de découpe. |
 | P41.4.5 | `:app` : l'outil « Soleil et vue » (onglets), onglet Soleil (date, curseur, légende), calque d'ombre, fiche du point, entrée dans les menus (questions 1, 2, 3). | Rendus Robolectric conformes aux aperçus validés ; capture de l'émulateur à côté de l'aperçu ; ombre recalculée au lâcher du curseur ; `docs/specs/ui-index.md` à jour. |
 | P41.4.6 | Hors ligne : la ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » (question 7), après son aperçu. | Taille annoncée à 20 % près de la taille téléchargée ; l'outil marche hors ligne sur la zone enregistrée et dit « Altitudes manquantes » ailleurs. |
-| P41.5.1 | `:core` : `Viewshed` (résultat polaire, dégagement en mètres, réfraction lumière ou radio) et `LineOfSight` ; noyau Rust `viewshedRays` et parité. | Sur un plan, l'horizon visible est à `√(2Rh / (1 − k))` à 1 % près ; un mur cache ce qu'il doit ; A voit B si et seulement si B voit A à hauteurs égales ; bandes ≥ 98 % identiques au zoom 13 partout ; parité au bit près. |
+| P41.5.1 | `:core` : `Viewshed` (résultat polaire, dégagement en mètres, réfraction lumière ou radio) et `LineOfSight`, le sol lu au mètre sur les 100 premiers mètres ; noyau Rust `viewshedRays` et parité. | Sur un plan, l'horizon visible est à `√(2Rh / (1 − k))` à 1 % près ; un mur cache ce qu'il doit, dans toutes les directions ; A voit B si et seulement si B voit A à hauteurs égales ; bandes ≥ 98 % identiques au zoom 13 partout ; pour des points P tirés au hasard autour d'un sommet, d'un fond de vallée et d'une pente, le champ de vision en P et `LineOfSight(A, P)` donnent le même verdict, sauf à quelques mètres de la limite (comme `tools/relief/test_view.py`) ; parité au bit près. |
 | P41.5.2 | `:data` : calque `relief-view`, du résultat polaire aux tuiles sans trigonométrie. | Tuile conforme au résultat polaire ; parité ; cache par observateur et réglages. |
 | P41.5.3 | `:app` : onglets Vue et Ligne de vue (questions 4, 5), profil d'altitude existant avec la ligne de vue. | Rendus conformes aux aperçus validés, capture de l'émulateur ; verdict et dégagement justes sur un cas de test. |
 | P41.5.4 | Pour P41.12 : hauteur de mât, réfraction radio, union de plusieurs antennes (meilleur dégagement), résultats gardés par antenne. | Test : l'union vaut le maximum des dégagements ; coût mesuré pour 10 antennes à 20 km ; interface relue avec la session `p41-couches`. |
@@ -159,5 +162,76 @@ l'ai placé dans `~/.m2` depuis `maven-central.storage-download.googleapis.com`,
 - La ligne de vue depuis la position GPS en direct vers un waypoint (« le refuge me voit-il maintenant ? »).
 - La zone de Fresnel pour la portée des talkies-walkies (fréquence, marge), au-delà de la vue directe.
 - Le fuseau horaire du point (carte des fuseaux hors ligne) pour les heures d'un lieu à l'étranger.
+
+## 11. Pourquoi les aperçus 11 et 14 semblaient se contredire (essai de la session maître, 2026-12-08)
+
+La session maître a vu, pour le même observateur A (2 474 m), un profil de A vers B (aperçu 14) qui descend en pente
+creuse jusque vers 2,4 km, et pourtant rien de visible le long du trait A → B dans le champ de vision (aperçu 11), puis
+une tache visible tout près de B, que 14 dit caché.
+
+**Vérifié, et juste** : l'orientation (azimut compté du nord dans le sens des aiguilles d'une montre, lignes des
+tuiles du nord vers le sud, x vers l'est et y vers le sud, passage du résultat polaire à la carte). Le test
+`tools/relief/test_view.py` le montre sur un relief de synthèse défini en latitude et longitude (un mur à 1 km dans
+six directions cache ce qui est derrière lui et rien d'autre, pour les deux calculs) et sur les tuiles (le mont Blanc,
+l'aiguille Verte, l'aiguille du Midi et le Brévent sont là où ils doivent être). Une erreur d'axe y est prise : en
+inversant y dans le champ de vision, le test échoue.
+
+**Trouvé, et corrigé** : le champ de vision lisait le sol à 6,6 m, puis tous les 13 m. Depuis le haut arrondi d'un
+sommet, c'est trop peu : 0,4 m de sol à 16 m de A cachent 92 m à 3,6 km. Sur 1 500 points tirés au hasard autour du
+sommet, les deux calculs d'avant donnaient un verdict différent pour 26, avec jusqu'à 140 m d'écart ; la ligne de
+vue, au pas de 5 m, manquait elle aussi parfois le haut du sommet (comparée à une ligne de vue au pas de 25 cm : 6
+points sur 1 000, jusqu'à 43 m). Les deux lisent maintenant le sol au
+mètre sur les 100 premiers mètres (spécification § 7.1 et § 7.2) : même verdict sur 98,7 à 99,3 % des points tirés
+au hasard autour du sommet, du centre de Chamonix et d'une pente, les autres à moins de 6 m de la limite. Le visible
+passe de 19 à 17 % ; la ligne de vue vers B ne change pas (relief à 3,3 km, 1 825 m, 71 m au-dessus de la ligne).
+
+**Pourquoi le trait A → B est caché presque partout**, alors que le profil paraît creux :
+
+1. **Le haut du sommet cache la pente.** L'œil est 1,7 m au-dessus du point le plus haut d'un sommet arrondi (le haut
+   du Brévent dans ce relief : 2 474 m, pour 2 525 m en vrai). À 16 m de A, le sol n'est que 1,4 m plus bas que le
+   sommet ; la ligne de vue vers un point de la pente descend plus vite (22 à 48 %) et passe 0,1 à 4,6 m sous ce sol.
+   Tous les points du trait sont cachés par le sommet lui-même.
+2. **Des ressauts de 6 à 30 m** sur la pente (à 0,26, 0,96, 1,61, 2,65 et 3,31 km) cachent en plus le terrain juste
+   derrière eux.
+
+| Point du trait A → B | Le plus haut au-dessus de la ligne de vue | Il manque au point visé |
+|---|---|---|
+| 0,18 km (2 392 m) | le haut du sommet, 7,2 m à 48 m de A | 47 m |
+| 0,36 km (2 302 m) | un ressaut à 0,26 km, 11,8 m | 103 m |
+| 1,08 km (2 109 m) | un ressaut à 0,96 km, 11,6 m | 157 m |
+| 1,44 km (1 982 m) | le même ressaut, 14,8 m | 215 m |
+| 1,80 km (1 881 m) | un ressaut à 1,61 km, 7,6 m | 246 m |
+| 2,16 km (1 819 m) | le haut du sommet, 2,0 m à 23 m de A | 240 m |
+| 2,88 km (1 842 m) | un ressaut à 2,65 km, 29,7 m | 78 m |
+| 3,60 km, B (1 690 m) | le relief à 3,31 km, 71,2 m | 92 m |
+
+Le graphique du 14 ne peut pas le montrer : il met 866 m de dénivelé sur 120 px de haut (7,2 m par pixel) et 3,6 km
+sur 336 px. Les 4,6 m à 16 m de A y tiennent dans moins d'un pixel, contre le bord gauche, et un ressaut de 10 à 15 m
+en deux pixels. Le champ de vision et la ligne de vue disent la même chose ; c'est le profil qui, à cette échelle,
+paraît plus creux qu'il n'est.
+
+**La tache près de B** est à côté du trait, sur un terrain plus haut : dans l'aperçu refait, rien n'est visible à moins
+de 250 m de B ; le point visible le plus proche est à 256 m de B, 250 m à gauche du trait (vu de A), à 1 839 m (B :
+1 690 m), tout juste visible (0,1 m de marge).
+
+**Ce qu'on en tire pour l'outil** : depuis le point le plus haut d'un sommet arrondi, le sommet lui-même cache les
+pentes raides juste en dessous. C'est vrai sur le terrain, où il faut s'avancer au bord pour voir en contrebas, mais
+le relief à 30 m arrondit et abaisse aussi les sommets pointus. La spécification le dit dans ses limites (§ 12) :
+pour voir une pente, placer le point au bord de cette pente. Les choix proposés ne changent pas.
+
+**Les deux autres corrections** : le menu d'un point montrait 45.83200, 6.86500 (le sommet du mont Blanc) avec
+« 282 m · relief », valeur du test de rendu. Il montre maintenant « 4771 m · relief », l'altitude que le relief
+(tuiles Terrarium au zoom 13, comme l'application) donne à ces coordonnées : rendu 01 refait en changeant cette seule
+valeur dans `CenterQuickMenuRenderTest` le temps du rendu (changement non gardé), puis 02 et 03 ; les légendes disent
+que ce sont des valeurs d'exemple. Dans 02 et 03, l'icône d'altitude est celle de l'application (`ic_wp_peak`, le
+triangle de 01) au lieu de deux sommets pleins.
+
+2026-12-08, après l'essai de la session maître : champ de vision et ligne de vue lus au mètre sur les 100 premiers
+mètres (le champ de vision manquait le haut arrondi du sommet), test `tools/relief/test_view.py` ajouté (orientation,
+tuiles, même verdict sur des points tirés au hasard), aperçus 11, 12 et 14 refaits (17 % visible au lieu de 19 % ; B,
+71 m et 1 825 m inchangés) et explication au § 11 ; menu d'un point à 4771 m (altitude du relief au sommet du mont
+Blanc) au lieu de 282 m, rendu 01 refait, icône d'altitude de l'application dans 02 et 03, valeurs d'exemple dites
+dans les légendes ; légendes 9 et 11 raccourcies (elles étaient coupées) ; spécification (§ 7.1, 7.2, 10, 12) et
+bancs Rust et JVM mis à jour.
 
 Conception prête, en attente des choix

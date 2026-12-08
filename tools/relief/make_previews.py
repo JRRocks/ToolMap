@@ -18,6 +18,7 @@ import dem as D  # noqa: E402
 import horizon as H  # noqa: E402
 import shadow as SH  # noqa: E402
 import sun as S  # noqa: E402
+import view as V  # noqa: E402
 
 cache, out = sys.argv[1], sys.argv[2]
 os.makedirs(out, exist_ok=True)
@@ -167,74 +168,38 @@ j, i = np.unravel_index(np.nanargmax(g), g.shape)
 ox, oy = int(bx) - 110 + i + 0.5, int(by) - 110 + j + 0.5
 olon, olat = D.px_to_lonlat(ox, oy, 13)
 EYE, TARGET, RADIUS, K = 1.7, 1.7, 5000.0, 0.13
-oground = float(dem.sample(13, [ox], [oy])[0])
-h0 = oground + EYE
-NR = 2880
-raz = np.arange(NR) * 360.0 / NR
-sa, ca = np.sin(np.radians(raz)), np.cos(np.radians(raz))
-ds, zs = H.schedule(olat, RADIUS)
-slope = np.full((NR, len(ds)), -np.inf)
-for z in sorted(set(zs.tolist())):
-    sel = zs == z
-    mz = D.metres_per_px(olat, z)
-    xz, yz = D.lonlat_to_px(olon, olat, z)
-    px = xz + np.outer(sa, ds[sel]) / mz
-    py = yz - np.outer(ca, ds[sel]) / mz
-    e = dem.sample(z, px.ravel(), py.ravel()).reshape(px.shape)
-    slope[:, sel] = np.where(np.isnan(e), -np.inf, (e - D.curvature_drop(ds[sel], K)[None, :] - h0) / ds[sel][None, :])
-runmax = np.maximum.accumulate(slope, axis=1)
-east = (X - ox) * cell13
-north = -(Y - oy) * cell13
-dist = np.hypot(east, north)
-ray = np.rint((np.degrees(np.arctan2(east, north)) % 360.0) / (360.0 / NR)).astype(int) % NR
-idx = np.searchsorted(ds, dist, side="left") - 1
-obst = np.where(idx >= 0, runmax[ray, np.clip(idx, 0, None)], -np.inf)
-dsafe = np.maximum(dist, 1.0)
-tslope = (E + TARGET - D.curvature_drop(dsafe, K) - h0) / dsafe
-inside = dist <= RADIUS
-visible = inside & (tslope >= obst)
-missing = np.where(inside, (obst - tslope) * dsafe, 0.0)
+polar = V.viewshed(dem, ox, oy, EYE, RADIUS, K, rays=2880)
+oground = polar["h0"] - EYE
+clear = V.clearance(polar, X, Y, E, TARGET)        # metres to spare (visible) or missing (hidden), NaN outside
+inside = ~np.isnan(clear)
+visible = inside & (clear >= 0.0)
 vis_pct = visible.sum() / inside.sum() * 100
 save(over(base, (20, 145, 140), 0.40 * visible), "carte-vue-a.jpg")
 save(over(base, (27, 42, 51), 0.38 * (inside & ~visible)), "carte-vue-b.jpg")
 ocss = to_css(ox, oy)
 view = {"observer_css": [round(ocss[0], 1), round(ocss[1], 1)], "ground": round(oground), "eye": EYE, "target": TARGET,
         "radius_km": RADIUS / 1000, "radius_css": round(RADIUS / cell13 / S13, 1), "visible_pct": round(vis_pct),
-        "rays": NR, "samples_per_ray": len(ds)}
+        "rays": polar["rays"], "samples_per_ray": len(polar["ds"])}
 print(f"viewshed: observer {oground:.0f} m at css {ocss[0]:.0f},{ocss[1]:.0f}, visible {vis_pct:.0f}% of the {RADIUS / 1000:.0f} km disc "
-      f"(pixels of the screen), {NR} rays x {len(ds)} samples")
+      f"(pixels of the screen), {polar['rays']} rays x {len(polar['ds'])} samples")
 
-# --- Line of sight from the observer to a hidden point 2.5 to 5 km away, visible on screen above the panel.
-cand = inside & ~visible & (dist > 2500) & (dist < 5000) & (missing > 25) & (missing < 120)
-cand[:, :30 * DPR] = False
-cand[:, -30 * DPR:] = False
-cand[:70 * DPR, :] = False
-cand[440 * DPR:, :] = False
-cj, ci = np.nonzero(cand)
-pick = np.argmin(np.abs(dist[cj, ci] - 3600.0) + 0.002 * np.abs(missing[cj, ci] - 60.0))
-tj, ti = cj[pick], ci[pick]
-bxg, byg = X[tj, ti], Y[tj, ti]
-L = float(dist[tj, ti])
-n = int(L / 5.0)
-tt = np.linspace(0.0, 1.0, n + 1)
-lx, ly = ox + (bxg - ox) * tt, oy + (byg - oy) * tt
-prof = dem.sample(13, lx, ly)
-dline = tt * L
-bulge = dline * (L - dline) / (2.0 * D.R_EARTH) * (1.0 - K)
-hA, hB = prof[0] + EYE, prof[-1] + TARGET
-los = hA + (hB - hA) * tt
-gap = prof + bulge - los
-kmax = int(np.argmax(gap[1:-1])) + 1
+# --- Line of sight from the observer to B, a point 3.6 km away hidden behind a bump at 3.3 km (chosen in the first version
+# of the previews among the hidden points 2.5 to 5 km away, visible on screen above the panel; kept since).
+B_LON, B_LAT = 6.875019, 45.952402
+bxg, byg = D.lonlat_to_px(B_LON, B_LAT, 13)
+sight = V.line_of_sight(dem, ox, oy, bxg, byg, EYE, TARGET, K)
+L, dline, prof = sight["length"], sight["d"], sight["z"]
 bcss = to_css(bxg, byg)
-step = max(1, n // 220)
+step = max(1, len(dline) // 220)
 los_data = {
     "a_css": [round(ocss[0], 1), round(ocss[1], 1)], "b_css": [round(bcss[0], 1), round(bcss[1], 1)],
     "length_m": round(L), "profile": [[round(float(d)), round(float(z), 1)] for d, z in zip(dline[::step], prof[::step])],
     "a_ground": round(float(prof[0])), "b_ground": round(float(prof[-1])), "eye": EYE, "target": TARGET,
-    "block_d": round(float(dline[kmax])), "block_z": round(float(prof[kmax])), "block_gap": round(float(gap[kmax]), 1),
+    "block_d": round(sight["block_d"]), "block_z": round(sight["block_z"]), "block_gap": round(sight["block_gap"], 1),
 }
-print(f"line of sight: {L:.0f} m, A {prof[0]:.0f} m -> B {prof[-1]:.0f} m, blocked at {dline[kmax]:.0f} m "
-      f"({prof[kmax]:.0f} m), {gap[kmax]:.0f} m above the line")
+print(f"line of sight: {L:.0f} m, A {prof[0]:.0f} m -> B {prof[-1]:.0f} m, blocked at {sight['block_d']:.0f} m "
+      f"({sight['block_z']:.0f} m), {sight['block_gap']:.1f} m above the line; at B the line of sight misses "
+      f"{-sight['clearance']:.1f} m, the viewshed {-float(V.clearance(polar, [bxg], [byg], [prof[-1]], TARGET)[0]):.1f} m")
 
 data = {"day": DAY.isoformat(), "shadow_time": SHADOW_TIME.strftime("%H:%M"), "sun": {"az": round(az, 1), "el": round(el, 1)},
         "town_css": list(ANCHOR), "card": card, "view": view, "los": los_data,

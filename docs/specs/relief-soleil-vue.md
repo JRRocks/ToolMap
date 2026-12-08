@@ -233,7 +233,10 @@ moins de cellules (gain estimé, pas encore mesuré). **À mesurer sur l'émulat
 `Viewshed.compute(relief, lat, lon, observerHeightM, targetHeightM, radiusM, refraction)` :
 
 - Rayons depuis l'observateur, en nombre assez grand pour ne laisser aucun trou d'un pixel au bord de chaque bande
-  (≈ 1 500 à 1 800 rayons jusqu'à 60 km) ; mêmes échantillons par bandes que l'horizon.
+  (≈ 1 500 à 1 800 rayons jusqu'à 60 km) ; mêmes échantillons par bandes que l'horizon, et en plus **un échantillon
+  par mètre sur les 100 premiers mètres**. Près de l'observateur, quelques décimètres de sol décident de ce qu'on voit
+  à des kilomètres (aperçus 11 et 14 : 0,4 m de sol à 16 m du sommet cachent 92 m à 3,6 km) ; un échantillon par
+  pixel (13 m) manquait le haut d'un sommet arrondi et se trompait jusqu'à 140 m à 5 km (§ 10).
 - Le long d'un rayon, la pente maximale des obstacles `max (z − chute − h0) / d` ; un point cible est visible si
   `(z + hauteur visée − chute − h0) / d` l'atteint. On garde le **dégagement en mètres**,
   `(pente cible − pente max) × d` (positif : visible, avec cette marge ; négatif : il manque autant).
@@ -242,16 +245,19 @@ moins de cellules (gain estimé, pas encore mesuré). **À mesurer sur l'émulat
   cellules du bord d'un carré : une division et un arrondi), ce qui garde la parité au bit près (§ 8).
 - Réglages : hauteur d'œil 1,7 m ; ce qu'on cherche à voir, « une personne » (1,7 m, recommandé) ou « le sol »
   (question 5) ; rayon 2, 5, 10 ou 20 km, 5 km au départ. Mesuré : 4,4 ms (2,5 km), 21,5 ms (5 km), 82 ms (10 km) en Rust au zoom 13 seul ;
-  avec les bandes, 395 échantillons par rayon au lieu de 752 à 10 km.
+  le premier hectomètre au mètre ajoute 100 échantillons par rayon, 2 à 20 ms (§ 10) ; avec les bandes, 486
+  échantillons par rayon au lieu de 844 à 10 km.
 - Affichage : variante A (recommandée, le mot de la proposition N6 est « colorer tout ce qui est visible ») le visible
   en sarcelle `#14918C` à 40 % ; variante B le caché assombri (question 4). Le cercle du rayon en tirets, l'observateur
   marqué d'un œil, la part visible en pour cent dans le panneau.
 
 ### 7.2 Ligne de vue
 
-`LineOfSight.between(relief, a, aHeightM, b, bHeightM, refraction)` : la droite de A à B échantillonnée tous les 5 m au
-zoom le plus fin disponible ; le terrain y est relevé du **renflement** de la Terre `d (L − d) / (2R) × (1 − k)` ;
-dégagement le long du trajet, point le plus gênant, verdict.
+`LineOfSight.between(relief, a, aHeightM, b, bHeightM, refraction)` : la droite de A à B échantillonnée tous les mètres
+sur les 100 premiers mètres (comme le champ de vision, § 7.1), puis tous les 5 m, au zoom le plus fin disponible ; le
+terrain y est relevé du **renflement** de la Terre `d (L − d) / (2R) × (1 − k)` ; dégagement le long du trajet, point
+le plus gênant, verdict. Le champ de vision en B et la ligne de vue de A à B sont la même inégalité : ils donnent le
+même verdict, sauf à quelques mètres de la limite où leurs échantillons diffèrent (§ 10).
 
 L'écran réutilise le graphique du profil d'altitude existant (`ElevationProfile`) avec, en plus, la ligne de vue en
 tirets, l'obstacle en rouge, A et B. Verdict en une phrase : « B n'est pas visible depuis A : un relief à 3,3 km
@@ -327,7 +333,20 @@ zoom 13 jusqu'à 3 km puis zoom 10 : 99,36 à 100 % ; puis zoom 11 : 99,83 à 10
 
 **Champ de vision** : Rust au zoom 13 seul, depuis le centre de la vallée : 4,4 ms (2,5 km), 21,5 ms (5 km), 82 ms
 (10 km), JVM 5,8 / 26 / 119 ms. Bandes contre zoom 13 partout : 99,6 à 99,7 % des points identiques depuis la vallée,
-98,5 à 98,8 % depuis un sommet (2 474 m), pour 395 échantillons par rayon au lieu de 752 à 10 km.
+98,5 à 98,8 % depuis un sommet (2 474 m), pour 395 échantillons par rayon au lieu de 752 à 10 km. Le premier
+hectomètre au mètre (§ 7.1) ajoute 100 échantillons par rayon ; mesuré dans une même passe, avec et sans : Rust
+4,4 → 6,6 ms (2,5 km), 20 → 23 à 27 ms (5 km), 84 → 104 à 110 ms (10 km) ; JVM 9 → 11, 33 → 39, 108 → 130 ms
+(machine partagée, mesures à ± 20 % près).
+
+**Champ de vision contre ligne de vue** (`test_view.py`, 1 500 points tirés au hasard à moins de 5 km, depuis le
+sommet des aperçus, le centre de Chamonix et une pente) : avec les réglages des aperçus, même verdict sur 98,7 à
+99,3 % des points ; les autres sont à la limite pour les deux calculs (moins de 6 m), parce qu'au-delà de 2,5 km le champ
+de vision lit le zoom 12 et qu'un pixel prend le rayon le plus proche. Avec le zoom 13 partout, deux échantillons par
+pixel et 5 760 rayons : 99,8 % et moins de 1 m. Avant la correction (le champ de vision lisait le sol dès 6,6 m puis
+tous les 13 m, la ligne de vue tous les 5 m), depuis le sommet : 26 désaccords, jusqu'à 140 m. Le même test vérifie
+l'orientation (un mur dans six directions sur un relief de synthèse, défini en latitude et longitude) et la lecture
+des tuiles (sommets connus : mont Blanc 4 790 m pour 4 806 m, aiguille Verte 4 085 m pour 4 122 m, Brévent 2 474 m
+pour 2 525 m, aiguille du Midi 3 719 m pour 3 842 m : le relief à 30 m abaisse les sommets pointus).
 
 **Horizon et soleil direct** (`run_horizon.py`, `make_previews.py`) : au centre de Chamonix le 8 décembre, soleil
 direct 12:09 → 16:06 ; horizon sud à 19,9° (crête à 8,1 km, 4 002 m) ; portée de 5 km insuffisante, stable dès 15 km.
@@ -335,7 +354,8 @@ Le 20 mars 2027 : 09:25 → 17:22 ; le 21 juin 2027 : 07:37 → 18:48 (heure d'�
 (ce qui revient à baisser tout le relief de 10 m) déplace ces heures de 20 à 60 s.
 
 **Aperçus** (`make_previews.py`) : à 10:30 le 8 décembre (soleil à 16,7°, azimut 152,6°), 71 % de la carte montrée est
-à l'ombre ; ligne de vue sur 3,6 km d'un sommet (2 474 m) vers un point à 1 690 m, cachée par un relief à 3,3 km.
+à l'ombre ; depuis un sommet (2 474 m, le haut du Brévent dans ce relief), 17 % de la partie montrée du disque de
+5 km est visible ; ligne de vue sur 3,6 km de ce sommet vers un point à 1 690 m, cachée par un relief à 3,3 km.
 
 ## 11. Pour les autres sessions
 
@@ -379,6 +399,11 @@ antennes et leur affichage.
   minutes près ».
 - Ni arbres, ni bâtiments, ni neige accumulée (corniches) : en forêt, au soleil ou visible sur la carte ne veut pas dire
   au soleil ou visible sur le terrain.
+- Depuis le point le plus haut d'un sommet arrondi, le sommet lui-même cache les pentes raides juste en dessous
+  (aperçus 11 et 14 : à 16 m de l'observateur, le sol dépasse de 0,1 à 4,6 m la ligne de vue vers tous les points de
+  la pente A → B). C'est vrai sur le terrain, où il faut s'avancer au bord pour voir en contrebas, mais le relief à
+  30 m arrondit et abaisse aussi les sommets pointus (le Brévent : 2 474 m au lieu de 2 525 m). Pour voir une pente,
+  placer le point au bord de cette pente.
 - Réfraction terrestre moyenne (k = 0,13) : par inversion de température (vallées d'hiver), les sommets lointains
   peuvent paraître plus hauts ou plus bas.
 - Heures dans le fuseau du téléphone, même pour un point d'un autre fuseau (pas de carte des fuseaux hors ligne).

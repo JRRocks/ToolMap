@@ -60,7 +60,7 @@ public class Bench {
         return nu * nv;
     }
 
-    static int viewshed(double cell, double ox, double oy, double eye, double target, int r, float[] clear) {
+    static int viewshed(double cell, double ox, double oy, double eye, double target, int r, double nearM, float[] clear) {
         double k = (1.0 - 0.13) / (2.0 * 6371008.8);
         double h0 = bilinear(ox, oy) + eye;
         int samples = 0;
@@ -70,8 +70,9 @@ public class Bench {
             for (double[] dd : ds) {
                 double len = Math.sqrt(dd[0] * dd[0] + dd[1] * dd[1]), ux = dd[0] / len, uy = dd[1] / len;
                 double best = Double.NEGATIVE_INFINITY;
-                for (int s = 1; s <= r; s++) {
-                    double d = s * cell, zz = bilinear(ox + ux * s, oy + uy * s);
+                int near = (int) nearM, first = (int) Math.floor(nearM / cell) + 1, total = near + (r + 1 - first);
+                for (int i = 0; i < total; i++) {
+                    double d = i < near ? i + 1 : (first + i - near) * cell, zz = bilinear(ox + ux * d / cell, oy + uy * d / cell);
                     if (zz == Double.NEGATIVE_INFINITY) break;
                     double drop = d * d * k, slopeT = (zz + target - drop - h0) / d;
                     clear[samples++ % clear.length] = (float) (slopeT - best);
@@ -102,10 +103,12 @@ public class Bench {
         }
         float[] clear = new float[1 << 20];
         for (double rm : new double[]{2500, 5000, 10000}) {
-            int r = (int) (rm / cell); double[] ts = new double[9];
-            for (int it = 0; it < ts.length; it++) { long t0 = System.nanoTime(); viewshed(cell, n / 2, n / 2, 1.7, 1.7, r, clear); ts[it] = (System.nanoTime() - t0) / 1e6; }
-            double[] warm = Arrays.copyOfRange(ts, 3, ts.length); Arrays.sort(warm);
-            System.out.printf(Locale.ROOT, "JVM viewshed %.1f km: first %.1f ms, warm median %.1f ms%n", rm / 1000, ts[0], warm[warm.length / 2]);
+            for (double nearM : new double[]{0, 100}) {
+                int r = (int) (rm / cell); double[] ts = new double[9];
+                for (int it = 0; it < ts.length; it++) { long t0 = System.nanoTime(); viewshed(cell, n / 2, n / 2, 1.7, 1.7, r, nearM, clear); ts[it] = (System.nanoTime() - t0) / 1e6; }
+                double[] warm = Arrays.copyOfRange(ts, 3, ts.length); Arrays.sort(warm);
+                System.out.printf(Locale.ROOT, "JVM viewshed %.1f km (every metre up to %.0f m): first %.1f ms, warm median %.1f ms%n", rm / 1000, nearM, ts[0], warm[warm.length / 2]);
+            }
         }
     }
 }

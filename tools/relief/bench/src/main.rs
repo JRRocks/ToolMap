@@ -97,9 +97,10 @@ fn raymarch(g: &Grid, cell: f64, x0: usize, y0: usize, w: usize, sx: f64, sy: f6
     samples
 }
 
-/// Viewshed: rays to every perimeter cell of a square of half side r (cells), one sample per cell along each ray.
+/// Viewshed: rays to every perimeter cell of a square of half side r (cells); along each ray one sample per metre up
+/// to near_m (the ground next to the observer, see tools/relief/view.py), then one sample per cell.
 /// Returns (rays, samples, visible fraction of samples).
-fn viewshed(g: &Grid, cell: f64, ox: f64, oy: f64, eye: f64, target: f64, r: usize, clear: &mut Vec<f32>) -> (usize, usize, f64) {
+fn viewshed(g: &Grid, cell: f64, ox: f64, oy: f64, eye: f64, target: f64, r: usize, near_m: f64, clear: &mut Vec<f32>) -> (usize, usize, f64) {
     let k = (1.0 - 0.13) / (2.0 * 6371008.8);
     let h0 = g.bilinear(ox, oy) + eye;
     let mut dirs: Vec<(f64, f64)> = Vec::with_capacity(8 * r);
@@ -113,11 +114,13 @@ fn viewshed(g: &Grid, cell: f64, ox: f64, oy: f64, eye: f64, target: f64, r: usi
     for &(dx, dy) in &dirs {
         let len = (dx * dx + dy * dy).sqrt();
         let (ux, uy) = (dx / len, dy / len);
-        let steps = r; // up to the circle of radius r
+        let near = near_m as usize;
+        let first = (near_m / cell).floor() as usize + 1; // first cell sample beyond the near field
+        let total = near + (r + 1 - first); // up to the circle of radius r
         let mut best = f64::NEG_INFINITY;
-        for s in 1..=steps {
-            let d = s as f64 * cell;
-            let z = g.bilinear(ox + ux * s as f64, oy + uy * s as f64);
+        for i in 0..total {
+            let d = if i < near { (i + 1) as f64 } else { (first + i - near) as f64 * cell };
+            let z = g.bilinear(ox + ux * d / cell, oy + uy * d / cell);
             if z == f64::NEG_INFINITY { break; }
             let drop = d * d * k;
             let slope_t = (z + target - drop - h0) / d;
@@ -161,8 +164,11 @@ fn main() {
     let mut clear = Vec::new();
     for &r_m in &[2500.0f64, 5000.0, 10000.0] {
         let r = (r_m / cell) as usize;
-        let mut ts = Vec::new(); let mut res = (0, 0, 0.0);
-        for _ in 0..7 { let t = Instant::now(); res = viewshed(&g, cell, (n / 2) as f64, (n / 2) as f64, 1.7, 1.7, r, &mut clear); ts.push(t.elapsed().as_secs_f64() * 1e3); }
-        println!("viewshed radius {:.1} km (single resolution): {:.1} ms, {} rays, {} samples, visible {:.1}%", r_m / 1000.0, median(ts), res.0, res.1, res.2 * 100.0);
+        for &near_m in &[0.0f64, 100.0] {
+            let mut ts = Vec::new(); let mut res = (0, 0, 0.0);
+            for _ in 0..7 { let t = Instant::now(); res = viewshed(&g, cell, (n / 2) as f64, (n / 2) as f64, 1.7, 1.7, r, near_m, &mut clear); ts.push(t.elapsed().as_secs_f64() * 1e3); }
+            println!("viewshed radius {:.1} km (single resolution, every metre up to {} m): {:.1} ms, {} rays, {} samples, visible {:.1}%",
+                     r_m / 1000.0, near_m, median(ts), res.0, res.1, res.2 * 100.0);
+        }
     }
 }
