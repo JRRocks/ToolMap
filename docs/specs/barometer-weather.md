@@ -185,9 +185,11 @@ repart de ce fichier.
 
 ### 6.1 Tendance sur 3 h
 
-`T(t)` = médiane de la pression au niveau de la mer des points de [t − 15 min ; t], moins médiane de ceux de
-[t − 3 h − 15 min ; t − 3 h]. Pas de tendance si l'une des deux fenêtres est vide, ou si les 3 h comptent plus de
-30 min « aveugles ». La médiane écarte un point faux isolé.
+`T(t)` = médiane de la pression au niveau de la mer des points de ]t − 15 min ; t], moins médiane de ceux de
+]t − 3 h − 15 min ; t − 3 h] (trois points en mesure continue, un ou deux avec la veille, comme dans la simulation).
+Pas de tendance si l'une des deux fenêtres est vide, ou si les 3 h comptent plus de 30 min « aveugles » : un point
+« aveugle » compte pour le temps écoulé depuis le point d'avant, 15 min au plus. La médiane écarte un point faux isolé.
+Code : `PressureTendency` (P41.3.1).
 
 ### 6.2 Ce qui s'affiche : valeurs, unités, formats
 

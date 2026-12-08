@@ -20,6 +20,22 @@
 
 ---
 
+## 2026-12-08 — Session 129 — [P41.3.1 à P41.3.4] 🌦️ Le baromètre se prépare à annoncer le mauvais temps
+- **Branche / commit** : `claude/laughing-babbage-4z941r` (session cloud `p41-barometre`, `.conception-privee` gardé : la CI ne publie rien), après la conception retenue (3eda842) et la fusion de la branche de conception (a90799d) ; P41.3.1 : commit de cette entrée.
+- **Objectif** : 🔧 Travail en coulisses pour le baromètre météo : rien ne change encore à l'écran.
+- **Agent** : Claude (session cloud `p41-barometre`, sur le feu vert de la session principale « ToolMap (Master) »).
+- **Réalisé** :
+  - Feu vert de la session principale (2026-12-08), après les choix de l'utilisateur sur les aperçus (A aux huit questions, option B de la question 1 : `docs/previews/p41-barometre/questions.md`) : P41.3.1 à P41.3.4 d'abord, sans effet visible, un commit et un push par tâche, puis arrêt pour l'essai sur l'émulateur du poste ; cette session est la seule à monter le numéro de version ; ADR-150 à ADR-154 réservés.
+  - **P41.3.1** : paquet `fr.toolmap.core.weather` de `:core`, rien encore de branché. `PressurePoint` et `WeatherState` (repos, marche, « aveugle », sans mesure ; codes du fichier) ; `PressureHistory` (72 h, toujours en avant) ; `PressureHistoryCodec`, le fichier `history.bin` du § 5.2 de la spec (en-tête `TMBH` de 8 octets, points de 16 octets en petit-boutiste, pressions au dixième de pascal, −1 pour inconnue, dernier point incomplet ignoré) ; `PressureTendency` (médianes de ]t − 15 min ; t] et de ]t − 3 h 15 ; t − 3 h], pas de tendance au-delà de 30 min « aveugles », mots stable, en baisse, baisse rapide, en hausse, hausse rapide) ; `DropAlert` (une alerte par épisode, réarmée au-dessus de −s/2, seuil de 2 à 6 hPa par demi-hectopascal). Spec § 6.1 précisée (fenêtres ouvertes à gauche, comme la simulation ; comment compter le temps « aveugle »).
+  - Plan : P41.3.1 à P41.3.8 ajoutées, avec les critères du rapport de conception (§ 9) ; P41.3 : conception faite et retenue.
+- **Décisions (ADR)** : aucune pour P41.3.1 (ADR-150 à ADR-154 réservés aux décisions du § 10 du rapport de conception, écrites avec le code qu'elles concernent).
+- **Tests / vérifications** :
+  - Copies (§ « Copie la plus récente d'abord ») : GitHub `main` à 0.4.292, `conception/groupes-hierarchiques` à 0.4.293, les branches `claude/…` à 0.4.293 au plus (sessions de conception) ; cette branche à 0.4.293 après la fusion, référence. Drive : hors d'atteinte d'une session cloud.
+  - `./gradlew :core:test --tests 'fr.toolmap.core.weather.*'` : 22 tests verts (`PressureHistoryCodecTest` 7, `PressureTendencyTest` 9, `DropAlertTest` 4, `PressureHistoryTest` 2).
+  - P41.3.1 : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : premier passage rouge, rien du code (rapport des tests de `:app` impossible à écrire, noms accentués dans un shell sans locale ; `AppStartupTest` sans l'image Android 26 de Robolectric, Maven Central refusé par le bac à sable) ; corrigé hors du dépôt comme aux sessions 103 à 118 (`LC_ALL=C.UTF-8`, `~/.gradle/init.d/robolectric-mirror.init.gradle`). Second passage, `LC_ALL=C.UTF-8 ./gradlew check assembleDebug` : **BUILD SUCCESSFUL in 6m 13s**, 2 369 tests, 86 ignorés, 0 échec (`:core` 1 356, `:data` 397, `:app` 572, `:p2p` 34, `:engine` 10) ; moteur natif compilé ; 0.4.293 → **0.4.294** ; `ToolMap-debug-0.4.294.apk` (APK de debug, outil de conception, non publié). `CI=true ./gradlew help` : vert.
+- **Problèmes / dette technique** : aucun pour l'instant.
+- **Prochaine étape recommandée** : P41.3.2 (`WeatherBarometer`, `MotionTest`, cas de la simulation en Kotlin).
+
 ## 2026-12-08 — Session 128 — [P41] Prochaines fonctions choisies : leur conception commence
 - **Branche / commit** : `conception/groupes-hierarchiques` (`.conception-privee` présent : la CI ne publie rien), commit de cette entrée.
 - **Objectif** : parmi 33 propositions, retenir les fonctions qui viendront dans ToolMap (en tête : la carte selon la pente et le risque d'avalanche du jour, la carte selon la zone ou la saison, le baromètre qui annonce la dégradation du temps) et lancer leur conception ; chaque écran sera montré en aperçu avant d'être codé.
