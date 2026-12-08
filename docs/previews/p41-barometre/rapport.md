@@ -2,14 +2,16 @@
 
 > Session cloud `p41-barometre` (proposition N7, priorité 3 de l'utilisateur), 2026-12-08. Branche
 > `claude/laughing-babbage-4z941r`, partie de `conception/groupes-hierarchiques` au commit `c28eaa1` (version 0.4.293 ;
-> `main` : 0.4.292). Depuis, `conception/groupes-hierarchiques` a reçu `d37caa6` (essai sur émulateur du travail des
-> sessions cloud : `CLAUDE.md`, journal, plan, `tools/emulator/branch-check.sh`) : pas fusionné ici, aucun fichier en
-> commun. `.conception-privee` est gardé. Aucun fichier interdit n'a été touché (journal, plan, décisions,
-> `CLAUDE.md`, `version.properties`, Gradle, code de l'application).
+> `main` : 0.4.292). La branche de conception y a été fusionnée deux fois depuis, sans conflit : `7539ebe` (jusqu'à
+> `b0daf42` : essais sur émulateur des sessions cloud, CI, captures de l'application) et `ba798bc` (jusqu'à `d82026d` :
+> nouvelles captures). `.conception-privee` est gardé. Aucun fichier interdit n'a été touché par cette session
+> (journal, plan, décisions, `CLAUDE.md`, `version.properties`, Gradle, code de l'application) : ce qui les change dans
+> l'historique de la branche vient des fusions.
 >
-> Livré : spec `docs/specs/barometer-weather.md` ; dans ce dossier, `index.html` et ses images `img/` (aperçus),
-> `questions.md` (Q1 à Q8) et ce rapport ; simulation `tools/baro-sim/` ; rendu des images
-> `tools/previews/render-p41-barometre.mjs`.
+> Livré : spec `docs/specs/barometer-weather.md` ; dans ce dossier, `index.html` et ses images `img/` (aperçus 01 à 14,
+> fonds de carte dans `img/fonds/`), `questions.md` (Q1 à Q8) et ce rapport ; simulation `tools/baro-sim/` ; rendu des
+> images `tools/previews/render-p41-barometre.mjs` et des fonds `tools/previews/p41-barometre-fonds.py`. Les retours
+> de l'essai de la session maître et ce qui a changé : § 11.
 
 ## 1. En bref
 
@@ -18,11 +20,13 @@
   mesure quand rien n'écoute les positions : le soir au bivouac, le capteur est éteint.
 - **Proposé** : garder 72 h de pression au niveau de la mer (un fichier de 14 Ko) ; une ligne « Pression » dans le
   panneau Positionnement ; un écran « Baromètre » avec la courbe des 24 h ; une notification quand la pression baisse
-  de 3 hPa en 3 h (réglable de 2 à 6) ; trois lignes dans Réglages ▸ Alertes. Rien sur un téléphone sans baromètre ;
-  rien ne dépend du réseau.
+  de 3 hPa en 3 h (réglable de 2 à 6), et un bandeau sur la carte si ToolMap est ouvert ; trois lignes dans Réglages ▸
+  Alertes. Toutes les valeurs dans l'unité choisie (hPa, mmHg, inHg), thème clair et sombre. Rien sur un téléphone
+  sans baromètre ; rien ne dépend du réseau.
 - **Le rythme, la demande de l'utilisateur** : GPS allumé, la mesure suit le GPS en continu et ne coûte rien de plus
-  (le téléphone est déjà réveillé) : c'est le calage demandé. GPS éteint, une mesure de 2 s toutes les 10 min, estimée
-  à 0,1 à 0,8 % de batterie par jour et moins de 0,5 % pour une nuit : c'est le cas « sauf si peu énergivore ».
+  (le téléphone est déjà réveillé) : c'est le calage demandé. GPS éteint, une mesure de 2 s toutes les 10 min
+  (téléphone réveillé environ 3 s), estimée à 0,1 à 0,8 % de batterie par jour et moins de 0,5 % pour une nuit : c'est
+  le cas « sauf si peu énergivore ».
   Recommandé (Q1 A), à mesurer sur un vrai téléphone (§ 3.4) avant d'écrire « moins de 1 % » dans l'application.
 - **La justesse en marchant** : 10 m d'erreur d'altitude font 1,2 hPa d'erreur sur la pression au niveau de la mer.
   Le filtre de l'altitude tel qu'il est donnerait jusqu'à 157 fausses alertes pour 100 randonnées simulées (références
@@ -48,17 +52,23 @@
 3. **Écrit la spec** `docs/specs/barometer-weather.md` : grandeur suivie, filtre météo, états (repos, marche,
    aveugle), historique et son format, tendance, alerte, rythme et énergie, écran éteint, hors ligne, sans baromètre,
    interface, architecture, vérification.
-4. **Capturé l'état actuel** (images 01 à 03) par un test Robolectric écrit pour l'occasion sous `app/src/test`
-   (`captureToImage`, 360 × 760 dp), lancé puis supprimé : rien de l'application n'a changé. Pas d'émulateur dans le
-   conteneur cloud (pas de KVM).
-5. **Dessiné les aperçus** : `index.html`, douze bandes à la largeur d'un téléphone, et leurs PNG (400 px CSS, échelle
-   2, Playwright, `tools/previews/render-p41-barometre.mjs`). Actuel : 01 panneau Positionnement, 02 boîte GPS,
-   03 Réglages ▸ Alertes. Proposé : 04 ligne « Pression » du panneau, 05 écran « Baromètre » (A), 06 et 07 ses
-   variantes B et C, 08 la notification, 09 les réglages, 10 la boîte sur la carte (variante), 11 le téléphone sans
-   baromètre, 12 le rythme des mesures et son coût. 04, 07, 09, 10 et 11 sont des captures retouchées ; 05, 06 et 08
-   des reconstitutions d'après le code Compose et les couleurs relevées sur les captures.
+4. **L'état actuel** : dans la première version, des rendus Robolectric (360 × 760 dp, en anglais, test écrit sous
+   `app/src/test`, lancé puis supprimé : rien de l'application n'a changé). Après l'essai de la session maître, tous les
+   aperçus sont bâtis sur ses captures de l'émulateur (`docs/previews/p41-captures/` : 0.4.293, Android 16, en
+   français, 1080 × 2400 px soit 411 × 914 dp). Pas d'émulateur dans le conteneur cloud (pas de KVM).
+5. **Dessiné les aperçus** : `index.html`, quatorze bandes, un téléphone de 411 × 914 dp par écran (1 px CSS = 1 dp),
+   posé sur les captures, et leurs PNG (échelle 2, Playwright, `tools/previews/render-p41-barometre.mjs`). Les fonds de
+   carte (`img/fonds/`, `tools/previews/p41-barometre-fonds.py`) sont `carte.jpg` sans la boîte GPS ni le repère, pour
+   les redessiner selon le cas. 01 le panneau et sa ligne « Pression » (actuel, Q3 A, sombre) ; 02 la carte et la boîte
+   GPS aujourd'hui (fermée, ouverte, position éteinte) ; 03 et 04 la boîte de Q3 B (clair, sombre) ; 05 le Menu et
+   « Plus » (Q3 C1, C2) ; 06 l'écran « Baromètre » (Q4 A : clair, sombre, mmHg) ; 07 et 08 ses variantes B et C ; 09
+   « 3 jours » ou 24 h (Q8) ; 10 la notification d'Android 16 (écran verrouillé, regroupée) ; 11 le bandeau ; 12
+   Réglages ▸ Alertes (actuel, Q7 A, Q7 B) ; 13 le téléphone sans baromètre ; 14 le rythme des mesures et son coût.
+   Chaque bande dit ce qui vient d'une capture et ce qui est dessiné ; les valeurs suivent l'histoire (questions.md).
 6. **Posé huit questions** (`questions.md`) et écrit ce rapport.
-7. **Commits** : `7df045b` (spec et simulation), `ee3dffa` (aperçus), `7cae765` (questions), puis celui de ce rapport.
+7. **Commits** : `7df045b` (spec et simulation), `ee3dffa` (aperçus), `7cae765` (questions), `e4b495c` (rapport) ;
+   après l'essai de la session maître : `7539ebe` (fusion), `8fb6f15` (aperçus refaits), `ba798bc` (fusion), puis
+   celui de la spec, des questions et de ce rapport mis à jour.
 
 ## 3. Énergie : ce que coûte le baromètre
 
@@ -76,14 +86,14 @@
 
 ### 3.2 Le calcul
 
-- **Une mesure de la veille** : environ 3 s réveillé (2 s de capteurs, le réveil et le retour au sommeil) à +50 mA, soit
-  150 mA·s = **0,04 mAh**. Si Android a tué le processus de ToolMap entre deux mesures (cas courant la nuit), il
-  redémarre : hypothèse d'environ 1,5 s à 500 mA de plus, soit **0,25 mAh** au pire.
-- **Toutes les 10 min, 144 mesures par jour** : **6 à 36 mAh, 0,13 à 0,8 %** d'une batterie de 4 500 mAh.
-- **La nuit de l'histoire** (17 h à 6 h 30, 13,5 h) : environ 80 mesures, **3 à 20 mAh, moins de 0,5 %**.
-- **Pour comparer** : GPS allumé 24 h, 50 mA × 24 h = 1 200 mAh (27 %) ; processeur tenu réveillé la nuit par un
+- **Une mesure de la veille** : une mesure de 2 s, téléphone réveillé environ 3 s (les 2 s de capteurs, plus le réveil
+  et le retour au sommeil) à +50 mA, soit 150 mA·s = **0,04 mAh**. Si Android a tué le processus de ToolMap entre deux
+  mesures (cas courant la nuit), il redémarre : hypothèse d'environ 1,5 s à 500 mA de plus, soit **0,25 mAh** au pire.
+- **Toutes les 10 min, 144 mesures par jour** : **6 à 36 mAh, 0,13 à 0,8 %** d'une batterie de 4500 mAh.
+- **La nuit de l'histoire** (de 17:00 à 06:30, 13,5 h) : environ 80 mesures, **3 à 20 mAh, moins de 0,5 %**.
+- **Pour comparer** : GPS allumé 24 h, 50 mA × 24 h = 1200 mAh (27 %) ; processeur tenu réveillé la nuit par un
   service, 50 mA × 13,5 h ≈ 680 mAh (15 %) ; enregistrer toute la nuit (GPS et processeur), ≈ 100 mA × 13,5 h
-  ≈ 1 350 mAh (30 %).
+  ≈ 1350 mAh (30 %).
 - **Le capteur seul**, une mesure par seconde jour et nuit : 0,08 mAh par jour, négligeable. Ce qui coûte, c'est de
   réveiller le téléphone, pas le capteur.
 
@@ -115,7 +125,9 @@
 - **Le seuil de l'accéléromètre** qui dit « porté » (0,3 m/s² supposé) : poche, sac, tente, table, voiture.
 - **La justesse de la tendance** sur une vraie sortie, comparée à une station météo proche ; c'est aussi le premier
   essai réel de l'altimètre (P9.5).
-- **La notification la nuit** : son, vibration, « Ne pas déranger », écran verrouillé.
+- **La notification la nuit**, sur l'écran verrouillé : son, vibration, et « Ne pas déranger » (le canal des alertes
+  est muet et ToolMap joue le son lui-même : vérifier qu'il se tait bien).
+- **Un téléphone sans baromètre** (l'émulateur en a un) : la ligne grisée des réglages, et rien d'autre.
 
 ## 4. Mesures : la simulation
 
@@ -185,10 +197,13 @@ par défaut aux applications installées sur Android 14.
 ## 6. Ce que je n'ai pas pu vérifier
 
 - **Tout ce qui demande un vrai téléphone** : § 3.4.
-- **Sur un émulateur** : rien, faute d'émulateur dans le conteneur cloud. Les images de l'état actuel (01 à 03) sont des
-  rendus Robolectric du code de `c28eaa1`, pas des captures d'émulateur : à comparer avec les écrans de l'application
-  sur l'émulateur du poste, comme le prévoit le Master pour une conception. La syntaxe et l'unité de
-  `adb emu sensor set pressure` viennent d'un guide tiers : à confirmer sur l'émulateur de la CI (API 34).
+- **Sur un émulateur** : rien moi-même, faute d'émulateur dans le conteneur cloud. Les aperçus sont posés sur les
+  captures de l'émulateur prises par la session maître (0.4.293) ; ce qui est dessiné par-dessus (l'icône et le
+  regroupement des notifications d'Android 16, l'écran verrouillé, le volet) suit ce qu'elle a relevé, je ne l'ai pas vu.
+  La syntaxe et l'unité de `adb emu sensor set pressure` viennent d'un guide tiers : à confirmer sur l'émulateur de la
+  CI (API 34).
+- **Ce que l'émulateur ne montre pas** (relevé de la session maître) : l'écran verrouillé la nuit, le son et la
+  vibration, un téléphone sans baromètre, la batterie : § 3.4.
 - **Les pages non joignables** (§ 7) : les valeurs d'exemple d'Android et le chiffre du BMP390 viennent d'extraits de
   recherche ; les fiches des baromètres de ST (LPS22DF, LPS22HH), courants dans les téléphones, n'ont pas pu être lues.
   Le baromètre d'un téléphone donné reste inconnu : `Sensor.getPower()` le dira.
@@ -232,8 +247,8 @@ Ordre conseillé : P41.3.1 à P41.3.8. Effort d'ensemble : moyen.
 | P41.3.2 | `:core` : `WeatherBarometer` (second filtre, `ReferenceSource.REST`, états repos / marche / aveugle / sans mesure, points) et `MotionTest` | cas de la simulation portés en Kotlin à tirages fixes : au bivouac, front vu au plus 15 min après un baromètre parfait et aucune fausse alerte par temps stable ; randonnée aux bonnes références, aucune fausse alerte à 3 hPa sur 100 tirages ; marche GPS éteint avec mouvement vu, aucune fausse alerte ; tests de `BarometricAltimeter` inchangés et verts (l'altitude affichée ne change pas) |
 | P41.3.3 | `:data`, paquet `fr.toolmap.data.weather` : `PressureHistoryStore`, `WeatherStateStore`, `WeatherService` nourri par `AltitudeService` | tests : 72 h gardées, compaction atomique, état relu après la mort du processus ; mêmes mesures et même relevé du relief que l'altitude ; capteur allumé en mode d'altitude « GPS seulement » quand l'alerte est allumée ; fichiers dans `noBackupFilesDir`, hors sauvegarde (ADR-026) ; échecs de lecture et d'écriture par `Problems` |
 | P41.3.4 | `:app` : la veille (`BarometerWatch`, `BarometerAlarmReceiver`, remise en route au démarrage et après une mise à jour) | aucune permission nouvelle (manifeste) ; tests de la logique : armée, annulée quand des positions sont écoutées, arrêtée après 48 h sans ouverture ; émulateur : `dumpsys alarm` montre l'alarme ; en sommeil forcé (`dumpsys deviceidle force-idle`), un point au moins toutes les 15 min pendant 1 h ; en seau « rare », un par heure ; après un redémarrage, l'alarme revient |
-| P41.3.5 | `:app` : interface (ligne du panneau, écran « Baromètre » et `PressureChart`, lignes de Réglages ▸ Alertes, téléphone sans baromètre), une fois les aperçus validés | captures de l'émulateur fidèles aux aperçus validés, montrées côte à côte ; textes du § 9.5 de la spec dans `strings.xml` ; courbe décrite à TalkBack (pression, tendance, heure de l'alerte) ; tests de rendu Robolectric ; `docs/specs/ui-index.md` à jour |
-| P41.3.6 | Notification d'alerte par `AndroidAlertNotifier` (canal des alertes) | une notification par épisode ; un appui et « Voir la courbe » ouvrent l'écran ; son et vibration selon la réponse à Q6 ; émulateur : une baisse injectée donne une notification (`dumpsys notification`), une seule, puis une autre après remontée et nouvelle baisse |
+| P41.3.5 | `:app` : interface (ligne du panneau, ou boîte de la carte, ou entrée du Menu selon Q3 ; écran « Baromètre » et `PressureChart` ; lignes de Réglages ▸ Alertes ; téléphone sans baromètre), une fois les aperçus validés ; `PressureFormat.seaLevel`, `change`, `threshold` dans `:core` | captures de l'émulateur fidèles aux aperçus validés, montrées côte à côte, en thème clair et sombre, en hPa et en mmHg ; formats du § 6.2 de la spec (tests JVM de `PressureFormat` dans les trois unités) ; textes du § 9.6 dans `strings.xml` ; courbe décrite à TalkBack (pression, tendance, heure de l'alerte) ; tests de rendu Robolectric ; `docs/specs/ui-index.md` à jour |
+| P41.3.6 | Notification et bandeau de l'alerte (`AlertEvent.PressureDrop`, `AndroidAlertNotifier`, `MapPill`) | une notification par épisode, canal « Chute de pression », petite icône `ic_stat_toolmap`, sans catégorie « alarme » ; un appui et « Voir la courbe » ouvrent l'écran ; son et vibration selon la réponse à Q6, jamais hors `INTERRUPTION_FILTER_ALL` (test de la décision) ; bandeau quand ToolMap est à l'écran, « Compris » le ferme et retire la notification ; émulateur : une baisse injectée donne une notification (`dumpsys notification`), une seule, puis une autre après remontée et nouvelle baisse ; capture du bandeau |
 | P41.3.7 | `tools/emulator/baro.sh` et un outil d'essai (`BuildConfig.DEV_TOOLS`, commande `dumpsys`) qui pose une pression et injecte un historique | le script tourne sur le poste Windows et sur l'émulateur de la CI ; captures de l'écran Baromètre, du panneau et des réglages ; consigné au journal |
 | P41.3.8 | Essai sur un vrai téléphone (utilisateur), protocole du § 3.4 | coût de la veille mesuré sur deux nuits ; au-delà de 1 % par jour, cadence ou texte du réglage revus ; caractéristiques du capteur relevées ; seuil de l'accéléromètre réglé ; une sortie comparée à une station météo ; notification de nuit vue ; P9.5 vérifiée du même coup |
 
@@ -259,11 +274,41 @@ Ordre conseillé : P41.3.1 à P41.3.8. Effort d'ensemble : moyen.
    se perd à la réinstallation, sans gravité pour 72 h de données.
 4. **Tendance et alerte**. Décision : tendance = différence des médianes de deux fenêtres de 15 min à 3 h d'écart, pas
    de tendance si les 3 h comptent plus de 30 min sans position en mouvement ; alerte au seuil s (3 hPa par défaut,
-   réglable de 2 à 6), une par épisode, réarmée à −s/2, par le canal des alertes existant ; hors ligne seulement, aucune
-   pression venue d'Internet.
+   réglable de 2 à 6), une par épisode, réarmée à −s/2 ; notification sur un canal à elle (« Chute de pression », muet
+   comme celui des alertes : ToolMap joue le son et la vibration, seulement hors « Ne pas déranger »), bandeau quand
+   ToolMap est à l'écran ; hors ligne seulement, aucune pression venue d'Internet.
 5. **Mouvement GPS éteint : l'accéléromètre pendant la mesure**. Décision : l'écart type de l'accélération pendant les
    2 s de mesure dit si le téléphone est porté (seuil réglé sur un vrai téléphone), avec en secours un saut de pression
    de plus de 1 hPa en 10 min ; pas de podomètre (permission « Activité physique », inscription permanente).
    Conséquences : aucune permission ; 0 fausse alerte au lieu de 7 pour 100 sur une montée lente GPS éteint.
+
+## 11. Retours de l'essai de la session maître (2026-12-08) et ce qui a changé
+
+La session maître a relevé quinze points sur la première version (captures 0.4.293, en français, 411 × 914 dp). Tous
+les aperçus ont été refaits sur `docs/previews/p41-captures/` et renumérotés de 01 à 14 ; la spec et les questions
+suivent. Toujours aucun code de l'application.
+
+| # | Relevé | Ce qui a été fait |
+|---|---|---|
+| 1 | Q3 C et spec § 9.1 faux : le Menu finit par quatre tuiles, la rangée est pleine ; « Plus » est une ligne dépliable (Nouveautés, Signaler une erreur, Mises à jour, Diagnostic des tuiles) | texte corrigé (Q3 C, spec § 9.1) ; image 05 : le Menu et « Plus » tels qu'ils sont, **C1** une tuile « Baromètre » sur une 2e rangée (le panneau monte de 84 dp), **C2** une ligne « Baromètre » en tête de « Plus », avec la pression et la tendance |
+| 2 | Les images de la carte à refaire sur `carte.jpg`, en trois cas | image 02 (actuel) et image 03 (Q3 B) : boîte GPS fermée, ouverte, et position éteinte, où la boîte « pression » monte à la place de la boîte GPS |
+| 3 | L'ancienne 01 était un rendu Robolectric de 360 dp en anglais ; dans l'ancienne 07, le panneau grandi de 168 dp couvre la boîte GPS ouverte | image 01 posée sur `position-panneau.jpg` (et `position-panneau-sombre.jpg`) ; image 08 (Q4 C) montre la boîte GPS ouverte couverte, et la légende le dit |
+| 4 | L'histoire ne tenait pas | partout : 06:30, position allumée, ± 4 m à 2300 m, 763,38 hPa mesurés, 1010 hPa au niveau de la mer ; enregistreur « Arrêté » depuis 17:00, sans pastille d'enregistrement sur la carte ; à 04:25, l'alerte est seule sur l'écran verrouillé |
+| 5 | Q4 B devait garder « Pression mesurée » et la cloche, ou dire ce qu'elle retire | image 07 : les trois lignes, la cloche et la note restent ; seule la courbe perd 20 dp ; dit dans la légende, Q4 B et la spec § 9.2 |
+| 6 | Une seule formulation pour la mesure de nuit | « une mesure de 2 s toutes les 10 min (téléphone réveillé environ 3 s) » : image 14, Q1 A, § 1 et § 3.2 de ce rapport, spec § 7.1 ; texte du réglage : « Une mesure de 2 s toutes les 10 min : moins de 1 % de batterie par jour » |
+| 7 | Les unités | spec § 6.2 : un tableau hPa / mmHg / inHg pour chaque valeur (pression au niveau de la mer, tendance, pression mesurée, seuil, valeur au doigt, alerte) ; le curseur reste en hPa, son étiquette est convertie (« 2,3 mmHg en 3 h (3 hPa) ») ; la boîte GPS garde `PressureFormat.format` (« 572,58 mmHg ») ; image 06, 3e téléphone : l'écran en mmHg |
+| 8 | L'icône de la notification | image 10 : l'icône de l'application (logo adaptatif dessiné d'après `ic_launcher_*`), Android 16 écrit dans le titre ; la nuit l'alerte est seule, pendant un enregistrement elle est rangée avec « ToolMap est actif en arrière-plan » ; spec § 9.4 : petite icône `ic_stat_toolmap` au lieu de `android.R.drawable.ic_dialog_map` |
+| 9 | Le thème sombre | images 01, 04 et 06 en thème sombre ; couleurs des deux thèmes, élément par élément : spec § 9.3 |
+| 10 | Le bandeau dans l'application | oui, l'alerte de pression a son bandeau : image 11 (le bandeau « Arrivée » d'aujourd'hui, et « Pression en baisse rapide » sur le même `MapPill`, fond `secondaryContainer`) ; spec § 9.4 |
+| 11 | La boîte de la carte doit reprendre la ligne du baromètre de la boîte GPS | images 03 et 04 : icône de 16 dp, texte à 32 dp du bord de la boîte, style des valeurs, même fond, ombre et rayon ; mesures dans la spec § 9.1 |
+| 12 | Une ligne désactivée grise ses deux lignes | image 13 : titre, texte, icône et interrupteur à 38 % ; spec § 8.3 |
+| 13 | Les formats | HH:mm partout (« 04:25 », « 06:30 »), pas de séparateur de milliers (« 2300 m », « 1010 hPa »), deux décimales pour la pression mesurée (763,38) ; la fenêtre de calage, qui montre déjà « Pression estimée au niveau de la mer : … hPa », est ajoutée à l'état actuel (spec § 2) |
+| 14 | Les écrans pleins | barre d'état de 24 dp et barre de gestes (images 06, 07, 09, 12, 13) ; onglets de Réglages commençant par « …pères » coupé, comme la capture ; boutons segmentés de 40 dp, sur toute la largeur |
+| 15 | Les images manquantes | Q8 A et Q8 B : image 09 ; Q7 B : image 12, 3e téléphone (alerte éteinte, lignes du seuil et de la veille cachées) |
+
+Relevé en relisant le code pour ces points, hors de P41.3 : les alertes d'aujourd'hui (proximité, écart, arrivée) ont la
+catégorie « alarme », que « Ne pas déranger » laisse passer par défaut, et un son joué par ToolMap sur un canal muet,
+qu'Android ne coupe donc peut-être pas de lui-même. La spec propose, pour la seule alerte de pression, de lire le mode
+du téléphone avant de jouer le son ; faire de même pour les autres alertes est à décider à part.
 
 Conception prête, en attente des choix
