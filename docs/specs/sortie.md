@@ -204,9 +204,9 @@ sommet. C'est l'intérêt de N4.
   - boutons « Fermer » et, si un enregistrement tourne, « Revenir par le même chemin ».
   Les choix sont retenus pour les sorties suivantes (comme ceux de la feuille de départ d'« Aller vers »).
 - **Réglages ▸ Alertes** (images 8 et 9), entre « Écart toléré » et « Vibration » : « Heure de demi-tour »
-  (interrupteur, actif par défaut, « Prévient quand il faut revenir pour rentrer avant la nuit »), puis, s'il est
-  actif, « Nuit » (« Coucher du soleil » ; choix Coucher · Crépuscule · Crêtes, ce dernier seulement avec P41.4) et
-  « Allure de marche » (« Apprise sur mes traces » ; choix Apprise · Règle DIN).
+  (interrupteur, « Prévient quand il faut revenir pour rentrer avant la nuit », actif par défaut, question 14), puis,
+  s'il est actif, « Nuit » (« Coucher du soleil » ; choix Coucher · Crépuscule · Crêtes, ce dernier seulement avec
+  P41.4) et « Allure de marche » (« Apprise sur mes traces » ; choix Apprise · Règle DIN).
 - La pastille d'« Aller vers » donne la durée et l'arrivée à l'allure apprise (« 2 h 07 · arrivée 14:12 ») ; celle
   du suivi gagne une arrivée (« Arrivée vers 16:20 »), qu'elle n'a pas aujourd'hui.
 
