@@ -93,7 +93,7 @@
   /**
    * The map of the captures, slid up by dy (0, or at least 84 dp so that its own boxes leave the screen), its own
    * centre ring hidden when it moved; then what goes on the map (marks), the boxes, the scrim of a sheet or a dialog,
-   * the status bar (a sheet shows it, the map alone hides it).
+   * the status bar (a sheet shows that of the fiche captures, the map alone hides it).
    */
   function mapLayer(o) {
     const q = o || {}, dy = q.dy || 0;
@@ -109,7 +109,9 @@
     else if (dy) h += mapBoxes({ top: 12.19, coords }) + P.patch(SUR, 352, 718, 50, 104, 352, 718) + P.patch(SUR, 0, 825.9, CW, CH - 825.9, 0, 825.9);
     else if (q.gps !== false) h += P.patch(FL, 12.19, 112.38, 125, 32, 12.19, 88.38, `border-radius:12px;${UNDIM}`);
     if (q.scrim !== false && (q.sheet || q.dialog)) h += P.scrim();
-    if (q.sheet || q.status) h += P.statusBar(q.dark);
+    // A sheet shows the status bar of the fiche captures, unless the caller lays it over a scrim of its own (bar: false).
+    if (q.sheet && q.bar !== false) h += P.ficheBar(q.dark);
+    else if (q.status) h += P.statusBar(q.dark);
     return h;
   }
   const GLACIER = '#DDEDED'; // the glacier of the map around + and −
@@ -145,10 +147,11 @@
   function btn(t, label, kind, o) {
     const q = o || {};
     const k = kind || 'text';
-    const bg = { text: 'transparent', tonal: t.secC, filled: t.primary, disabled: t.dark ? 'rgba(221,231,234,.12)' : 'rgba(18,32,39,.12)' }[k];
-    const fg = { text: q.c || t.primary, tonal: t.onSecC, filled: t.onPrimary, disabled: t.dark ? 'rgba(221,231,234,.38)' : 'rgba(18,32,39,.38)' }[k];
+    const bg = { text: 'transparent', outlined: 'transparent', tonal: t.secC, filled: t.primary, disabled: t.dark ? 'rgba(221,231,234,.12)' : 'rgba(18,32,39,.12)' }[k];
+    const fg = { text: q.c || t.primary, outlined: q.c || t.primary, tonal: t.onSecC, filled: t.onPrimary, disabled: t.dark ? 'rgba(221,231,234,.38)' : 'rgba(18,32,39,.38)' }[k];
+    const border = k === 'outlined' ? `border:1px solid ${q.border || t.outline};` : '';
     const icon = q.icon ? `<div style="margin-right:8px;display:flex">${ic(q.icon, fg, 18)}</div>` : '';
-    return `<div style="flex:none;height:40px;${q.w ? `width:${q.w}px;` : ''}padding:0 ${k === 'text' ? 12 : 16}px;box-sizing:border-box;border-radius:12px;background:${bg};display:flex;align-items:center;justify-content:center">${icon}<div style="${tcss('labelLarge', fg)};white-space:nowrap">${label}</div></div>`;
+    return `<div style="flex:none;height:40px;${q.w ? `width:${q.w}px;` : ''}padding:0 ${k === 'text' ? 12 : 16}px;box-sizing:border-box;border-radius:12px;${border}background:${bg};display:flex;align-items:center;justify-content:center">${icon}<div style="${tcss('labelLarge', fg)};white-space:nowrap">${label}</div></div>`;
   }
 
   /**

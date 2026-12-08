@@ -105,15 +105,16 @@ dossier y reste, la trace dessinée commencée depuis un dossier y est enregistr
   30 j, Tout effacer (ou Supprimer cette carte). Confirmation (capture `stockage-tout-effacer-confirmation.jpg`) : le
   nom de la carte en titre, aligné à gauche, sans icône ; « Effacer toutes les tuiles de « SnowBase Map » ? Elles ne
   seront plus disponibles hors ligne. » ; Annuler · Confirmer, en pétrole.
-- « Téléchargements » : ⋮ d'une zone terminée : « Retirer de la liste » (icône, « Les tuiles restent sur le
-  téléphone »). Aperçu actuel `13-telechargements-actuel.png` (zone « Zone du 8 déc. » : 31 tuiles · 0,9 Mo ·
-  OpenStreetMap).
+- « Téléchargements » (captures `telechargements.jpg`, `telechargements-menu.jpg`) : ⋮ d'une zone terminée :
+  « Retirer de la liste » (icône, « Les tuiles restent sur le téléphone »). Aperçu actuel
+  `13-telechargements-actuel.png` (zone « Zone du 8 déc. 2026 à 18:11 » : 19 tuiles · 299 Ko · OpenStreetMap ·
+  le 8 déc.).
 - « Enregistrer une zone » (capture `enregistrer-une-zone.jpg`, aperçu `12-zone-actuel.png`) : cadre à quatre poignées
   rondes, extérieur voilé, boîtes de la carte et + − ; feuille : bandeau (titre, aide, ✕), poids (« 17,6 Mo »),
   « 5,7 Go libres », « 529 tuiles à télécharger · 37 déjà stockées », « Zoom maximal 16 » et son curseur, « Cartes ·
   OpenStreetMap · 1 sur 1 », bouton pétrole « Enregistrer la zone ».
-- Page « Hors ligne » du panneau Cartes (aperçu `12-hors-ligne-actuel.png`, d'après `OfflinePage`) : Mode hors ligne,
-  Couverture, « **Enregistrer une zone · Pour l'utiliser hors ligne** », Téléchargements, Stockage.
+- Page « Hors ligne » du panneau Cartes (capture `hors-ligne-clair.jpg`, aperçu `12-hors-ligne-actuel.png`) : Mode
+  hors ligne, Couverture, « **Enregistrer une zone · Pour l'utiliser hors ligne** », Téléchargements, Stockage.
 
 ### Ce que l'on fait (Q15, variante A : deux entrées)
 
@@ -136,7 +137,7 @@ dossier y reste, la trace dessinée commencée depuis un dossier y est enregistr
      ligne. », Annuler · Confirmer ; pour un stockage partagé, une phrase de plus, par exemple « Les 2 cartes qui
      partagent ces tuiles les perdent aussi. ».
 2. **Téléchargements**, ⋮ d'une zone terminée : « **Effacer ses tuiles** » sous « Retirer de la liste », même style
-   (icône `layers_clear`, « 0,9 Mo ; celles d'une autre zone restent » ; aperçu `13-telechargements-menu.png`) : pas de
+   (icône `layers_clear`, « 299 Ko ; les autres zones restent » ; aperçu `13-telechargements-menu.png`) : pas de
    cadre à régler, la zone est connue (rectangle, polygone ou couloir autour d'une trace, mêmes zooms). Les tuiles
    effacées sont exactement celles de ce téléchargement (recalculées par le même planificateur), **moins celles d'une
    autre zone terminée de la liste**, qui restent. Confirmation comme ci-dessus ; la zone quitte ensuite la liste.

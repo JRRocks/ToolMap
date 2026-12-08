@@ -24,6 +24,10 @@
   const SHOT1 = { lat: 45.87942, lon: 6.88951 }; // photo 1 was taken there, on the ridge, 180 m from the station
   const sub = (w) => `${w.alt} m · ${w.lat.toFixed(5)}, ${w.lon.toFixed(5)}`;
   const PH = P.PHOTOS;
+  /** The colour of what a preview adds and the app does not draw: a frame round what changes, a label on a sketch. */
+  const MARK = '#F57C00';
+  /** A label written on a preview, not part of the app: white on orange, centred on x, its top at y. */
+  const markLabel = (x, y, text) => `<div style="position:absolute;left:${x}px;top:${y}px;transform:translateX(-50%);padding:6px 14px;border-radius:8px;background:${MARK};${tcss('labelLarge', '#FFFFFF')};white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.3)">${text}</div>`;
 
   /** The sheet of a waypoint (its distance and bearing from your position). */
   const wptFiche = (t, w, o) => { const m = fromMe(w.lat, w.lon); return P.fiche(t, Object.assign({ name: w.name, sub: sub(w), desc: w.desc || null, dist: m.dist, deg: m.deg, cap: m.cap }, o)); };
@@ -64,12 +68,13 @@
     return h + box(x, y + 4, 72, 72, `border-radius:12px;background:${t.tile};display:flex;flex-direction:column;align-items:center;justify-content:center`,
       ic('add_a_photo', t.onTile, 24) + `<div style="margin-top:4px;${tcss('labelMedium', t.onTile)}">Ajouter</div>`);
   } });
-  /** The sheet of Aiguille du Midi with its strip, on the map, its cones drawn (Q5 A, Q6 A); { html, top }. */
+  /** The sheet of Aiguille du Midi with its strip, on the map, its cones drawn (Q5 A, Q6 A); { html, top }. bar: false
+   *  leaves out the status bar, for a caller that lays a scrim over the sheet (the bar stays above every scrim). */
   function ficheAParts(t, o) {
     const q = Object.assign({ sel: 0 }, o);
     const fi = wptFiche(t, AIG, { after: { head: [strip(t, q.sel)] } });
     const dy = slide(fi.top, AIG);
-    return { html: P.mapLayer({ sheet: true, dark: t.dark, dy, marks: others({ dy }) + aig({ dy, cones: true, sel: q.sel, fromWpt: q.fromWpt }) }) + fi.html, top: fi.top };
+    return { html: P.mapLayer({ sheet: true, dark: t.dark, bar: q.bar, dy, marks: others({ dy }) + aig({ dy, cones: true, sel: q.sel, fromWpt: q.fromWpt }) }) + fi.html, top: fi.top };
   }
   const ficheA = (t, o) => ficheAParts(t, o).html;
   const FL = P.FL, FD = P.FD;
@@ -123,7 +128,7 @@
   /** The sheet « Ajouter une photo » over the sheet of the waypoint. */
   const addSheet = (rows) => {
     const sh = P.sheet(L, { title: 'Ajouter une photo', sub: 'Aiguille du Midi · 3 photos', h: rows.length * 64, body: rows.join('') });
-    return ficheA(L) + P.scrim() + sh.html;
+    return ficheA(L, { bar: false }) + P.scrim() + P.ficheBar(false) + sh.html;
   };
   const rowCam = P.sheetRow(L, 'photo_camera', 'Prendre une photo', 'Avec ToolMap : la direction de prise de vue est notée');
   const rowGal = P.sheetRow(L, 'photo_library', 'Choisir dans la galerie', "Jusqu'à 10 photos ; leur direction est souvent inconnue");
@@ -145,21 +150,22 @@
     const chip = cal
       ? `<div style="display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 8px;border-radius:16px;background:#F6C343;color:#3A2A00;${tcss('labelLarge', '#3A2A00')}">${ic('compass_calibration', '#3A2A00', 20)}Boussole à calibrer</div>`
       : `<div style="display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 8px;border-radius:16px;background:rgba(0,0,0,.55);${tcss('labelLarge', '#fff')}">${ic('explore', '#FFD54F', 20)}${deg}° N${state === 'kept' ? ' · notée' : ''}</div>`;
-    let h = fill(0, 0, CW, CH, '#000') + `<div style="position:absolute;left:0;top:112px">${P.pic('vallee', CW, 548, 0)}</div>` + P.statusBar(true) +
+    let h = fill(0, 0, CW, CH, '#000') + `<div style="position:absolute;left:0;top:112px">${P.pic('vallee', CW, 548, 0)}</div>` + P.ficheBar(false, true) +
       box(4, 28, 48, 48, 'display:flex;align-items:center;justify-content:center', ic('close', '#fff', 24)) +
       box(CW - 52, 28, 48, 48, 'display:flex;align-items:center;justify-content:center', ic('flash_auto', '#fff', 24)) +
       `<div style="position:absolute;left:0;width:${CW}px;top:36px;display:flex;justify-content:center">${chip}</div>`;
     if (state !== 'kept') {
       h += `<div style="position:absolute;left:0;top:80px;width:${CW}px;height:34px;${cal ? 'opacity:.35;' : ''}">${tape}</div>` + box(x0 - 1.5, 78, 3, 20, 'background:#FFD54F;border-radius:1.5px');
-      if (cal) h += `<div style="position:absolute;left:0;width:${CW}px;top:126px;text-align:center"><span style="display:inline-block;padding:6px 12px;border-radius:12px;background:rgba(0,0,0,.55);${tcss('bodyMedium', '#fff')}">Faites des huit avec le téléphone\u00A0; la photo sera notée «\u00A0direction imprécise\u00A0»</span></div>`;
-      h += `<div style="position:absolute;left:0;width:${CW}px;top:684px;text-align:center;${tcss('bodySmall', 'rgba(255,255,255,.75)')}">Aiguille du Midi · 1 photo</div>` +
-        `<div style="position:absolute;left:28px;top:748px">${P.pic('arete', 52, 52, 12, '', 'border:2px solid rgba(255,255,255,.8);box-sizing:border-box')}</div>` +
+      // The hint: two lines, the bubble as wide as the longer one, 24 dp at least from each edge.
+      if (cal) h += `<div style="position:absolute;left:24px;width:${CW - 48}px;top:126px;text-align:center"><span style="display:inline-block;padding:6px 12px;border-radius:12px;background:rgba(0,0,0,.55);${tcss('bodyMedium', '#fff')}">Faites des huit avec le téléphone\u00A0;<br>la photo sera notée «\u00A0direction imprécise\u00A0»</span></div>`;
+      h += `<div style="position:absolute;left:0;width:${CW}px;top:684px;text-align:center;${tcss('bodySmall', 'rgba(255,255,255,.75)')}">Aiguille du Midi · 3 photos</div>` +
+        `<div style="position:absolute;left:28px;top:748px">${P.pic(PH[2].art, 52, 52, 12, '', 'border:2px solid rgba(255,255,255,.8);box-sizing:border-box')}</div>` +
         box(x0 - 38, 736, 76, 76, 'border-radius:50%;border:4px solid #fff;box-sizing:border-box;display:flex;align-items:center;justify-content:center', '<div style="width:60px;height:60px;border-radius:50%;background:#fff"></div>');
     } else {
-      h += `<div style="position:absolute;left:0;width:${CW}px;top:690px;text-align:center;${tcss('bodyMedium', 'rgba(255,255,255,.85)')}">Photo 2 de « Aiguille du Midi » · direction 344° N</div>` +
-        `<div style="position:absolute;left:24px;right:24px;top:742px;display:flex;justify-content:space-between">
-          <div style="height:48px;padding:0 20px;border-radius:24px;border:1px solid rgba(255,255,255,.6);display:flex;align-items:center;gap:8px;${tcss('labelLarge', '#fff')}">${ic('replay', '#fff', 20)}Reprendre</div>
-          <div style="height:48px;padding:0 24px;border-radius:24px;background:#D3EEEC;display:flex;align-items:center;gap:8px;${tcss('labelLarge', '#0B5B57')}">${ic('check', '#0B5B57', 20)}Garder</div></div>`;
+      h += `<div style="position:absolute;left:0;width:${CW}px;top:690px;text-align:center;${tcss('bodyMedium', 'rgba(255,255,255,.85)')}">Photo 4 de « Aiguille du Midi » · direction 344° N</div>` +
+        // the buttons of the app (40 dp, 12 dp corners): outlined in white on the dark view, tonal
+        `<div style="position:absolute;left:24px;right:24px;top:746px;display:flex;justify-content:space-between">${
+          P.btn(L, 'Reprendre', 'outlined', { icon: 'replay', c: '#FFFFFF', border: 'rgba(255,255,255,.6)' })}${P.btn(L, 'Garder', 'tonal', { icon: 'check' })}</div>`;
     }
     return h + fill(151.6, 900.6, 107.8, 3.8, 'rgba(255,255,255,.85)', 'border-radius:2px');
   }
@@ -170,7 +176,7 @@
   /* ---------- 3. The viewer (Q4) ---------- */
   function viewer(menu) {
     const p = PH[0], G = '#B4C7CF';
-    let h = fill(0, 0, CW, CH, '#000') + P.statusBar(true) +
+    let h = fill(0, 0, CW, CH, '#000') + P.ficheBar(false, true) +
       box(4, 32, 48, 48, 'display:flex;align-items:center;justify-content:center', ic('arrow_back', '#fff', 24)) +
       tx(60, 32, 'Aiguille du Midi', 'titleLarge', '#fff') + tx(60, 60, 'Photo 1 sur 3', 'bodySmall', G) +
       box(CW - 52, 32, 48, 48, 'display:flex;align-items:center;justify-content:center', ic('more_vert', '#fff', 24)) +
@@ -201,10 +207,11 @@
   /** The ⋮ of the sheet of a waypoint: upwards, flush with the right edge, its foot 51 dp under the top of the sheet
    *  (waypoint-fiche-menu.jpg: 112 dp wide, from 372 to 580 for four items). */
   const ficheMenu = (t, top, items) => P.menu(t, items, { right: 407.24, bottom: top + 51 });
-  /** A sheet of choices over the sheet of Aiguille du Midi (its own scrim over the first); rows of 64 dp. */
+  /** A sheet of choices over the sheet of Aiguille du Midi (its own scrim over the first, the status bar above both);
+   *  rows of 64 dp. */
   const overFiche = (title, sub, rows) => {
     const sh = P.sheet(L, { title, sub, h: rows.length * 64, body: rows.join('') });
-    return ficheA(L) + P.scrim() + sh.html;
+    return ficheA(L, { bar: false }) + P.scrim() + P.ficheBar(false) + sh.html;
   };
   S['05-partage-actuel'] = () => P.cap(FL);
   S['05-partage-A'] = () => overFiche('Partager « Aiguille du Midi »', 'Waypoint et 3 photos', [
@@ -220,7 +227,7 @@
   /** Q7 C: one sending with everything, in the share sheet of Android (the apps of the phone, generic names). */
   S['05-partage-C'] = () => {
     const top = 440, bg = '#F4F3F7', on = '#1B1B1F', on2 = '#46464F', line = '#C6C5D0';
-    let h = ficheA(L) + P.scrim() + box(0, top, CW, CH - top, `background:${bg};border-radius:28px 28px 0 0`) +
+    let h = ficheA(L, { bar: false }) + P.scrim() + P.ficheBar(false) + box(0, top, CW, CH - top, `background:${bg};border-radius:28px 28px 0 0`) +
       box(CW / 2 - 16, top + 14, 32, 4, `border-radius:2px;background:${line}`);
     const py = top + 36;
     h += `<div style="position:absolute;left:0;width:${CW}px;top:${py}px;display:flex;justify-content:center;gap:6px">` +
@@ -237,7 +244,7 @@
       const x = 16 + (i % 4) * cw, y = gy + Math.floor(i / 4) * 94;
       h += `<div style="position:absolute;left:${x}px;top:${y}px;width:${cw}px;display:flex;flex-direction:column;align-items:center"><div style="width:52px;height:52px;border-radius:50%;background:${c};display:flex;align-items:center;justify-content:center">${ic(icn, '#fff', 26)}</div><div style="margin-top:8px;font-size:12px;line-height:16px;color:${on};text-align:center;width:88px">${name}</div></div>`;
     });
-    return h + fill(151.6, 900.6, 107.8, 3.8, '#626463', 'border-radius:2px');
+    return h + fill(151.6, 900.6, 107.8, 3.8, '#626463', 'border-radius:2px') + markLabel(CW / 2, top - 46, 'Schéma de la feuille de partage d\'Android');
   };
   /** « Exporter » of the sheet (Q8 C, and A when the waypoint has photos): which file. */
   S['05-exporter'] = () => overFiche('Exporter « Aiguille du Midi »', 'Le fichier est enregistré là où vous le choisissez', [
@@ -259,7 +266,7 @@
     (note ? `<div style="margin-top:8px;${tcss('bodySmall', L.tertiary)};white-space:normal">${note}</div>` : '');
   S['06-groupe-actuel'] = () => P.cap(GE);
   S['06-groupe-A'] = () => P.cap(GE) + sendDialog(sendPhoto('Réduite, dans le point lui-même', '480 × 360 · 10 Ko'));
-  S['06-groupe-B'] = () => P.cap(GE) + sendDialog(sendPhoto('En bonne qualité', '1280 × 960 · 115 Ko', 'Envoyée en 10 messages ; un membre qui n’a pas mis ToolMap à jour ne la voit pas.'));
+  S['06-groupe-B'] = () => P.cap(GE) + sendDialog(sendPhoto('En bonne qualité', '1280 × 960 · 115 Ko', 'Envoyée en 10 messages ; un membre qui n\'a pas mis ToolMap à jour ne la voit pas.'));
 
   const PG = 'partage-groupe-serveur-injoignable.jpg';
   const PIXEL = '#1E6FD9'; // the colour of the member « Pixel 8 »
@@ -272,7 +279,7 @@
       fill(265.5, 133, 27.5, 15, '#FFFFFF') + tx(266.1, 131.6, 'En ligne', 'bodySmall', L.on2) + fill(90, 150, 28, 15, '#FFFFFF') +
       P.patch(PG, 0, 400, 180, 32, 0, 400) + card(436, 64) +
       box(28.19, 448, 40, 40, `border-radius:50%;background:#E6EEFB;border:3.2px solid ${PIXEL};box-sizing:border-box;display:flex;align-items:center;justify-content:center;${tcss('labelLarge', PIXEL)};font-weight:700`, 'P8') +
-      tx(82.19, 446, 'Pixel 8', 'bodyLarge', L.on) + tx(82.19, 470, 'Connecté · il y a 1 minute', 'bodySmall', L.on2) +
+      tx(82.19, 446, 'Pixel 8', 'bodyLarge', L.on) + tx(82.19, 470, 'En ligne · il y a 1 minute', 'bodySmall', L.on2) +
       box(318, 456, 24, 24, '', ic('wifi', L.accent, 24)) + box(358.5, 456, 24, 24, '', ic('map', L.on2, 24)) +
       P.patch(PG, 0, 481, CW, 72, 0, 505) +
       tx(16, 592, 'Dans le groupe', 'titleSmall', L.on) + tx(388, 594, '1', 'bodySmall', L.on2) + card(620, 64) +
@@ -318,7 +325,7 @@
     const gw = w * 2048 / 488;
     h += block(140, 'Lac sous la neige', 'lac', '2048 × 1536 · 482 Ko', '480 × 360 · 10 Ko', `${(-234 / 2048 * gw).toFixed(1)}px ${(-436 / 1536 * gw * 1536 / 2048).toFixed(1)}px/${gw.toFixed(1)}px auto no-repeat`);
     h += block(495, 'Forêt (feuillage : la photo descend à 400 px)', 'foret', '2048 × 1363 · 967 Ko', '400 × 266 · 9 Ko', `${(-1087 / 2048 * gw).toFixed(1)}px ${(-436 / 1363 * gw * 1363 / 2048).toFixed(1)}px/${gw.toFixed(1)}px auto no-repeat`);
-    h += tx(16, 862, 'Photos : domaine public (CC0)', 'bodySmall', t.on2);
+    h += tx(16, 862, 'Photos sous CC0 : paquets Ubuntu budgie-wallpapers 24.04', 'bodySmall', t.on2);
     return h + P.gestureBar(t);
   };
 
@@ -366,9 +373,11 @@
       h += P.patch(BK, 16, 355.38, 379.43, 561.05 - 355.38, 16, y); y += 561.05 - 355.38;
     }
     // « Cartes hors ligne » in the order of their weight: OpenStreetMap, Terrarium, SnowBase, IGN Photographies aériennes.
+    // The card as on the capture (its rows, their lines, the rounded foot of the last one); in each row, the thumbnail,
+    // the name and the bar of the map that comes there (x 24 to 292, 8 dp inside the lines and the foot).
     const dy = y - 561.05;
-    h += P.patch(BK, 0, 561.05, CW, 36.19, 0, y) + P.patch(BK, 16, 597.24, 379.43, 56.9, 16, y + 36.19, 'border-radius:14px 14px 0 0');
-    const rowAt = (src, k) => P.patch(BK, 16, src, 379.43, 57.14, 16, 653 + dy + 36.19 - 36.19 + k * 57.14);
+    h += P.patch(BK, 0, 561.05, CW, 36.19, 0, y) + P.patch(BK, 16, 597.24, 379.43, 821.24 - 597.24, 16, y + 36.19, 'border-radius:14px 14px 0 0');
+    const rowAt = (src, k) => P.patch(BK, 24, src + 8, 268, 42, 24, 653 + dy + k * 57.14 + 8);
     h += rowAt(767.29, 0) + rowAt(653, 1) + rowAt(710.14, 2);
     const val = (yy, v) => fill(296, yy + 615 - 597.24 - 2, 48, 20, '#FFFFFF') + `<div style="position:absolute;right:${CW - 343.43}px;top:${yy + 615 - 597.24}px;${tcss('bodyMedium', t.on2)}">${v}</div>`;
     const r0 = 597.24 + dy;
@@ -384,14 +393,16 @@
 
   /* ---------- 9. Creating from the library (Q13) ---------- */
   const BL = 'bibliotheque-ligne-menu.jpg', BLD = 'bibliotheque-dossier-menu.jpg', BS = 'bibliotheque-sombre.jpg';
-  const ROW0 = 244.38, ROW = 57.14; // top of the first row under the folder on the captures, height of a row
+  const ROW0 = 244.38, ROW = 150 / 2.625; // top of the first row under the folder on the captures; a row: 150 px of them
   const TOP_NOW = 184.38, TOP_A = 136.38, FOOT = 890.3; // top of the list with and without « + Nouveau dossier », its foot
   /** The list of the captures without the menu of a row: rows 6 and 7 from the capture of the menu of the folder, the
    *  eye and the ⋮ of rows 0 to 5 from row 8 (both captures have the same scroll). */
-  const libClean = (dark) => (dark ? P.cap(BS) : P.cap(BL) + P.patch(BLD, 0, ROW0 + 6 * ROW, CW, 2 * ROW, 0, ROW0 + 6 * ROW) +
-    [0, 1, 2, 3, 4, 5].map((k) => P.patch(BL, 250, ROW0 + 8 * ROW, CW - 250, ROW, 250, ROW0 + k * ROW) +
-      // the edge of the shadow of the menu, left of x 250, over rows whose text stops before x 200
-      fill(200, ROW0 + k * ROW + 0.74, 50, ROW - 1.14, '#FFFFFF') + fill(200, ROW0 + k * ROW - 0.4, 50, 1.14, '#D9DDE0')).join(''));
+  /** The list of the light captures without the menu of bibliotheque-ligne-menu.jpg: assets/bibliotheque-sans-menu.jpg,
+   *  made at the capture's own resolution (rapport.md § 12, point 10), where a row copied from another row keeps its
+   *  line on the very same pixels: right of x 250, row 8; x 200 to 250, white and the row's own line; rows 6 and 7 from
+   *  bibliotheque-dossier-menu.jpg. */
+  const BLC = '../p41-waypoints/assets/bibliotheque-sans-menu.jpg';
+  const libClean = (dark) => P.cap(dark ? BS : BLC);
   /** The rows after the last one of the captures (« ACTIVE LOG #3 », cut by the foot), as the list writes them
    *  (fixtures/gpx/cerknicko-jezero.gpx in the folder, then the waypoints of the root). */
   const T3 = { name: 'ACTIVE LOG #3', sub: '873 m · ↑ 5 m · 5 août 2010', track: '#1E88E5' };
@@ -637,48 +648,33 @@
       <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:${L.secC};border-left:1px solid ${L.outline};${tcss('labelLarge', L.onSecC)}">${ic('check', L.onSecC, 18)}Effacer</div></div>`;
   S['12-purge-B'] = () => purge({ top: ZTOP - 56, title: 'Zone hors ligne', choice: segmented(ZTOP - 56) });
 
-  /** « Cartes et calques » ▸ « Hors ligne… » (OfflinePage.kt): the panel over the map, its band (← Hors ligne, ✕), two
-   *  switches, then the three ways to the saved tiles; row: what the third row says. */
-  function offlinePage(row) {
-    const t = L, rows = [
-      ['cloud_off', 'Mode hors ligne', 'Tuiles stockées seulement', 'switch'],
-      ['grid_on', 'Couverture', 'Ce qui est stocké, sur la carte', 'switch'],
-      ['crop_free'].concat(row), ['download', 'Téléchargements', 'Aucun en cours'], ['storage', 'Stockage', '7,9 Mo de tuiles'],
-    ];
-    const bottom = 813.6, top = bottom - 56 - rows.length * 56 - 4;
-    let h = P.cap('carte.jpg') + P.patch('cartes-et-calques-rando-hiver.jpg', 0, 826.48, CW, CH - 826.48, 0, 826.48) +
-      box(12.19, top, 387.05, bottom - top, 'background:#FFFFFF;border-radius:18px;box-shadow:0 2px 8px rgba(0,0,0,.25);overflow:hidden',
-        box(0, 0, 387.05, 56, `background:${t.primary}`) + box(16, 16, 24, 24, '', ic('arrow_back', '#FFFFFF', 24)) +
-        tx(60, 6, 'Hors ligne', 'titleMedium', '#FFFFFF', 'font-size:18px;line-height:24px;letter-spacing:0') + tx(60, 30, 'Tuiles stockées sur ce téléphone', 'bodySmall', '#C9D6DC') +
-        box(347, 16, 24, 24, '', ic('close', '#FFFFFF', 24)) +
-        rows.map((r, i) => {
-          const y = 56 + i * 56 + (i >= 2 ? 1 : 0);
-          const end = r[3] === 'switch' ? `<div style="position:absolute;right:8px;top:${y + 12}px">${P.switchM3(t, false)}</div>` : box(387.05 - 8 - 32, y + 16, 24, 24, '', ic('keyboard_arrow_right', t.on2, 24));
-          return (i ? fill(i === 2 ? 0 : 16, y - 0.5, 387.05, 1, t.outlineVar) : '') + box(16, y + 16, 24, 24, '', ic(r[0], t.on, 24)) +
-            tx(64, y + 8, r[1], 'bodyLarge', t.on) + tx(64, y + 32, r[2], 'bodySmall', t.on2) + end;
-        }).join(''));
-    return h;
-  }
-  S['12-hors-ligne-actuel'] = () => offlinePage(['Enregistrer une zone', "Pour l'utiliser hors ligne"]);
-  S['12-hors-ligne-B'] = () => offlinePage(['Zone hors ligne', 'Enregistrer ou effacer les tuiles d’une zone']);
+  /** « Cartes et calques » ▸ « Hors ligne… » (OfflinePage.kt): the capture hors-ligne-clair.jpg as it is. */
+  const HL = 'hors-ligne-clair.jpg';
+  S['12-hors-ligne-actuel'] = () => P.cap(HL);
+  /** Q15 B: only the third entry changes (its icon stays), framed in orange in the preview; the texts sit where the
+   *  capture writes « Enregistrer une zone » and « Pour l'utiliser hors ligne » (glyphs measured to 0.2 dp). */
+  S['12-hors-ligne-B'] = () => P.cap(HL) + fill(70, 637, 292, 52.5, '#FFFFFF') +
+    tx(76.3, 644.1, 'Zone hors ligne', 'bodyLarge', L.on) + tx(76.6, 667.2, 'Enregistrer ou effacer les tuiles d\'une zone', 'bodySmall', L.on2) +
+    box(14.2, 636.4, 382.6, 54, `border:2px solid ${MARK};border-radius:8px`);
 
   /* ---------- 13. Téléchargements (Q15 A) ---------- */
-  /** « Téléchargements » as DownloadScreen.kt lays it (no capture: the bar of « Stockage hors ligne », its title
-   *  changed): « Terminés », the zone downloaded on 8 December, the button « Nouvelle zone ». */
-  function downloads() {
-    const t = L;
-    return P.patch(ST, 0, 0, CW, 88, 0, 0) + fill(50, 30, 320, 56, t.primary) + tx(56.6, 41.26, 'Téléchargements', 'titleLarge', '#FFFFFF') +
-      fill(0, 88, CW, CH - 88, t.bg) + tx(16, 104, 'Terminés', 'labelLarge', t.on2) +
-      box(12, 136, CW - 24, 78, 'background:#FFFFFF;border-radius:14px') +
-      box(28, 150, 24, 24, '', ic('check_circle', t.accent, 24)) + tx(64, 150, 'Zone du 8 déc.', 'bodyLarge', t.on) +
-      box(359.43, 150, 24, 24, '', ic('more_vert', t.on2, 24)) +
-      tx(64, 180, '31 tuiles · 0,9 Mo · OpenStreetMap · le 8 déc.', 'bodySmall', t.on2) +
-      P.fab(t, 'Nouvelle zone', 'crop_free') + P.gestureBar(t);
-  }
-  S['13-telechargements-actuel'] = () => downloads() + P.menu(L, [{ t: 'Retirer de la liste', sub: 'Les tuiles restent sur le téléphone', icon: 'delete' }], { right: 395.43, top: 186 });
-  S['13-telechargements-menu'] = () => downloads() + P.menu(L, [
-    { t: 'Retirer de la liste', sub: 'Les tuiles restent sur le téléphone', icon: 'delete' },
-    { t: 'Effacer ses tuiles', sub: "0,9 Mo ; celles d'une autre zone restent", icon: 'layers_clear' }], { right: 395.43, top: 186 });
+  /** « Téléchargements » and the ⋮ of a zone: the capture telechargements-menu.jpg (telechargements.jpg is the same screen,
+   *  menu closed). */
+  const DL = 'telechargements-menu.jpg';
+  S['13-telechargements-actuel'] = () => P.cap(DL);
+  /** Q15 A: the menu of the capture one item longer (44.5 dp): its lower edge and shadow moved down, white between, its
+   *  edges copies of a straight band of the capture's own edges, then « Effacer ses tuiles » laid out as the item above
+   *  (icon box at 157.1, texts at 193.1, glyphs measured on the capture). */
+  S['13-telechargements-menu'] = () => {
+    // Card sides: copies of the band y 220–236, where both edges are straight (from y 215.5 to 237 in the capture), from
+    // y 236 down under the lower edge, each overlapping the previous one; clipped captures, so no kink where they meet.
+    const band = (x, y, w, h, ty) => P.clipCap(DL, x, y, w, h, x, ty);
+    let side = '';
+    for (let y = 236; y < 287; y += 15) side += band(136, 220, 11, 16, y) + band(391, 220, 13, 16, y);
+    return P.cap(DL) + fill(147, 242.7, 244, 44.5, '#FFFFFF') + side + band(136, 238.7, 268, 26, 286.7) +
+      box(157.1, 254.7, 24, 24, '', ic('layers_clear', L.on2, 24)) +
+      tx(193.1, 248.9, 'Effacer ses tuiles', 'labelLarge', L.on) + tx(193.1, 268.8, '299 Ko ; les autres zones restent', 'bodySmall', L.on2);
+  };
 
 
   P.E = { at, fromMe, AIG, ABRI, SERACS, SHOT1, sub, wptFiche, slide, aig, others, ficheA, ficheAParts, strip, photosBlock, MOD, ficheMenu, overFiche, PIXEL };

@@ -115,15 +115,16 @@ Viseur plein écran (CameraX `Preview` + `ImageCapture`, aperçu `02-viseur.png`
   au-dessus d'une règle graduée tous les 5° (points cardinaux et nombres tous les 15°, repère jaune au milieu), à droite
   le **flash** : automatique, forcé ou coupé (`ImageCapture.setFlashMode`, le dernier choix est gardé ; icônes
   `flash_auto`, `flash_on`, `flash_off`) ;
-- en bas : le nom du waypoint et ses photos (« Aiguille du Midi · 1 photo »), à gauche la dernière photo du waypoint
+- en bas : le nom du waypoint et ses photos (« Aiguille du Midi · 3 photos »), à gauche la dernière photo du waypoint
   (la toucher ouvre la visionneuse), au milieu le déclencheur. **Pas de bascule vers l'objectif avant** : une photo de
   waypoint montre ce qu'on a devant soi, et l'objectif avant n'aurait pas de direction ;
 - boussole imprécise (`SENSOR_STATUS_ACCURACY_LOW` ou `UNRELIABLE`, aperçu `02-viseur-calibrer.png`) : la pastille
   devient jaune, « **Boussole à calibrer** », la règle pâlit, une bulle dit « Faites des huit avec le téléphone ; la
   photo sera notée « direction imprécise » ». Une photo prise alors garde sa direction avec `bearingQuality = ROUGH` ;
-- après la prise (aperçu `02-viseur-garder.png`) : la photo figée, la pastille « 344° N · notée », la ligne « Photo 2
-  de « Aiguille du Midi » · direction 344° N », et deux boutons : « **Reprendre** » (contour, à gauche) et
-  « **Garder** » (tonal, à droite). Garder enregistre et revient au viseur pour la suivante ; ✕ revient à la fiche.
+- après la prise (aperçu `02-viseur-garder.png`) : la photo figée, la pastille « 344° N · notée », la ligne « Photo 4
+  de « Aiguille du Midi » · direction 344° N », et deux boutons de l'application (40 dp, coins de 12 dp) :
+  « **Reprendre** » (contour blanc, à gauche) et « **Garder** » (tonal, à droite). Garder enregistre et revient au
+  viseur pour la suivante ; ✕ revient à la fiche.
 
 Direction mesurée **au déclenchement** : moyenne circulaire des mesures de la dernière demi-seconde, axe de l'objectif
 arrière (et non le haut du téléphone : matrice de rotation remappée par `SensorManager.remapCoordinateSystem(AXIS_X,

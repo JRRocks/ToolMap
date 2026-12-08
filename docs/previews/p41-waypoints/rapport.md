@@ -7,6 +7,8 @@ tuiles d'une zone (P41.15, proposition A13) ; § 3.7 de `docs/plan-propositions-
 
 Deuxième version : la première (commit 0d504c5) a été essayée sur l'émulateur par la session principale contre
 l'application réelle, qui a relevé 18 points (§ 2). Tous les aperçus ont été refaits sur les captures de l'émulateur.
+Troisième version : la deuxième (commit cdcb11e) a été contre-essayée par la session principale, qui a relevé 13 défauts ;
+ce que j'en ai fait est au § 12.
 
 ## 1. Ce que j'ai fait
 
@@ -51,9 +53,10 @@ l'application réelle, qui a relevé 18 points (§ 2). Tous les aperçus ont ét
 5. **Écrans « actuel » dans leur contexte.** Ce sont les captures : fiche sur la carte voilée avec barre d'état et
    boîtes ; dialogue centré sur la carte et la barre voilées ; « Envoyer au groupe » sur son sélecteur ; « Enregistrer
    une zone » avec carte, cadre, poignées et + − ; bibliothèque, stockage et sauvegarde avec barre d'état et barre de
-   gestes ; sauvegarde avec les vignettes des cartes ; tout à 411 dp (la puce « Waypoints » est entière). Trois écrans
-   n'ont pas de capture et sont redessinés d'après le code sur le fond et la barre de captures voisines, ce que dit leur
-   légende : la feuille d'un point reçu (`GroupItemSheet`), « Téléchargements » et la page « Hors ligne ».
+   gestes ; sauvegarde avec les vignettes des cartes ; tout à 411 dp (la puce « Waypoints » est entière). Un seul écran
+   n'a pas de capture et est redessiné d'après le code sur le fond et la barre de captures voisines, ce que dit sa
+   légende : la feuille d'un point reçu (`GroupItemSheet`). « Téléchargements » et la page « Hors ligne » partent
+   maintenant de leurs captures (`telechargements-menu.jpg`, `hors-ligne-clair.jpg`, § 12).
 6. **Voile sous les fiches.** Toutes les fiches proposées sont posées sur la carte voilée, comme la vraie (la carte y
    garde 0,68 de sa lumière, mesuré) ; les cônes de Q5 A sont dessinés sous ce voile.
 7. **⋮ de la fiche.** `05-partage-actuel.png` est la capture ; `05-partage-B.png` ouvre le ⋮ vers le haut, collé au bord
@@ -70,7 +73,7 @@ l'application réelle, qui a relevé 18 points (§ 2). Tous les aperçus ont ét
 11. **Couleur des photos.** Une seule, le tertiaire du thème (#9A5B1E), dans la sauvegarde et dans le stockage ; jauge à
     trois parts dans `08-sauvegarde-A.png`.
 12. **Incohérences.** Une seule histoire (§ 4) : la pastille photo partout où « Aiguille du Midi » est sur la carte ;
-    trois photos partout (le viseur prend la 2e : « 1 photo » avant, « Photo 2 de « Aiguille du Midi » » après) ;
+    trois photos partout (le viseur prend la 4e : « 3 photos » avant, « Photo 4 de « Aiguille du Midi » » après) ;
     directions 240° et 344°, loin du cap de la fiche (164°) ; le point du groupe, « Crevasse ouverte », vient de
     « Pixel 8 » et n'est pas un waypoint à soi ; la bibliothèque a les waypoints de la carte (« Séracs », « Abri
     Simond ») et son compteur suit (10 waypoints, 11 après « Waypoint 1 ») ; à l'écran tout est en Ko (« 10 Ko »), les
@@ -103,7 +106,7 @@ sur 24 h, boussole du viseur et directions des cônes, CameraX, liens GPX, recom
 ### Photo gardée (Q3)
 
 Règle de la spécification : JPEG, grand côté 2048 px, qualité 85 (Pillow 13, réduction Lanczos, `optimize`). Deux
-photos de 3840 px du domaine public (§ 6) :
+photos de 3840 px sous CC0 (§ 6) :
 
 | Photo | Origine | Gardée (2048 px, qualité 85) | qualité 80 | qualité 90 |
 |---|---|---|---|---|
@@ -171,14 +174,14 @@ Tous les écrans racontent la même sortie, avec les mêmes valeurs d'un écran 
 | Waypoint « Aiguille du Midi » | 45.87861, 6.88750, 3842 m, « Gare du telepherique » ; depuis votre position : 5,21 km, cap 164° S |
 | Ses photos | 1 : l'arête, 240° SW, prise avec ToolMap le 8 déc. à 10:42, à 45.87942, 6.88951 (180 m du waypoint) ; 2 : la vallée, 344° N, 11:05 ; 3 : un panneau, de la galerie, sans direction, 11:20 |
 | Autres waypoints | « Séracs » (1 photo, 200°) ; « Abri Simond » (importé d'un GPX, lien « Fiche de l'abri · refuges.info ») |
-| Bibliothèque | le dossier du GPX de démonstration (7 traces, 7 waypoints), puis « Séracs », « Aiguille du Midi », « Abri Simond », du plus récent au plus ancien comme la liste les range : « 7 traces · aucun itinéraire · 10 waypoints », 11 après « Waypoint 1 » |
+| Bibliothèque | le dossier du GPX de démonstration (7 traces, 7 waypoints), puis « Séracs », « Aiguille du Midi », « Abri Simond », du plus récent au plus ancien comme la liste les range : « 7 traces · aucun itinéraire · 10 waypoints », 11 après « Waypoint 1 » ; les captures disent 8 waypoints : les quatre « actuel » sont retouchés et le disent (§ 12, point 4) |
 | Photos des waypoints | 4 photos, 2,0 Mo ; KMZ d'« Aiguille du Midi » et ses 3 photos : 1,5 Mo |
 | Groupe | « Pixel 8 » ; son point « Crevasse ouverte », encore 1 h 40 ; photo envoyée : 480 × 360 · 10 Ko (Q9 A) |
 | Nouveau waypoint | « Waypoint 1 » : votre position (± 5 m, 1035 m · relief) ou le centre de la carte (45.877540, 6.885960, 3760 m · relief) |
 | Cartes hors ligne | OpenStreetMap 7,2 Mo · 247 tuiles · zooms 7 à 17 ; Terrarium (altitudes) 296 Ko · 2 tuiles · zoom 13 ; SnowBase Map 192 Ko · 1 tuile · zoom 12 ; IGN Photographies aériennes 156 Ko · 1 tuile · zoom 12 |
 | Stockage | 2,6 Go utilisés sur 8,3 Go ; tuiles de ToolMap 7,9 Mo · 4 cartes ; 5,7 Go libres |
 | Effacer une zone | dans le cadre : 36 tuiles · 1,0 Mo · zooms 13 à 17 (une tuile fait 3,4 km au zoom 13, le cadre 7,7 × 8,2 km) ; après : OpenStreetMap 6,2 Mo · 211 tuiles, tuiles de ToolMap 6,9 Mo |
-| Téléchargements | « Zone du 8 déc. » : 31 tuiles · 0,9 Mo · OpenStreetMap |
+| Téléchargements | « Zone du 8 déc. 2026 à 18:11 » : 19 tuiles · 299 Ko · OpenStreetMap · le 8 déc. (captures `telechargements.jpg` et `telechargements-menu.jpg`) |
 | Sauvegarde | données 149 Ko ; cartes hors ligne 7,2 Mo (OpenStreetMap cochée) ; 7,4 Mo en tout, 9,4 Mo avec les photos ; « Sans les cartes hors ligne : 149 Ko » (2,1 Mo avec les photos) |
 
 Les photos des waypoints sont des **dessins** (une arête, une vallée, un panneau, des séracs, une crevasse) : ni lieu ni
@@ -187,8 +190,9 @@ personne réels. Seul `07-qualite.png` montre de vraies photos.
 ## 5. Méthode
 
 - **Captures** : 15 captures de `docs/previews/p41-captures/` servent de fond (carte, fiche claire et sombre, dialogue,
-  clavier, bibliothèque claire et sombre et ses deux menus, stockage, sauvegarde, envoi au groupe, partage, zone,
-  « Cartes et calques ») ; trois autres servent de modèle (`groupe-partager-dans-le-groupe.jpg`,
+  clavier, bibliothèque claire avec le ⋮ d'une ligne et celui d'un dossier, bibliothèque sombre, stockage, sauvegarde,
+  envoi au groupe, partage, zone, page « Hors ligne », ⋮ d'une zone dans « Téléchargements ») ; la bibliothèque
+  claire sans menu et les barres d'état des fiches en sont tirées par deux scripts (`outils/`, § 12, points 5 et 10) ; trois autres servent de modèle (`groupe-partager-dans-le-groupe.jpg`,
   `stockage-tout-effacer-confirmation.jpg`, `fiche-waypoint.jpg`). Un écran proposé reprend des parties de captures
   (barres, cartes, lignes de liste) et pose ce qui est nouveau à la taille, à la place et aux couleurs mesurées sur
   elles : 1 px CSS = 1 dp, 2,625 px de capture par dp.
@@ -240,9 +244,36 @@ En ligne :
   https://developer.android.com/training/data-storage/shared/photopicker
 - `SensorManager.remapCoordinateSystem(inR, AXIS_X, AXIS_Z, outR)` pour l'axe de l'appareil photo :
   https://developer.android.com/reference/android/hardware/SensorManager
-- Photos de `07-qualite.png` et de la mesure : paquets Ubuntu `budgie-wallpapers-groovy` (le lac) et
-  `budgie-wallpapers-kinetic` (la forêt), version 24.04 ; ces deux images y sont sous **CC0** d'après le fichier
-  `copyright` de leur paquet. Aucun nom d'auteur n'est repris ici (règle du dépôt public) ; il est dans ce fichier.
+- Photos de `07-qualite.png` et de la mesure : source Ubuntu `budgie-wallpapers` **24.04** (noble ; première ligne
+  du `changelog.gz` : « budgie-wallpapers (24.04) noble »), deux paquets binaires de cette source. Le nom d'auteur que
+  portent les noms de fichiers, les lignes `Copyright:` et une adresse est remplacé par `<auteur>` ou `<masqué>` (règle
+  du dépôt public : aucun nom de personne) ; tout le reste est mot pour mot.
+  - **Lac** : `/usr/share/backgrounds/budgie/trakking-by-<auteur>.jpg` du paquet `budgie-wallpapers-groovy`,
+    3840 × 2880, SHA-256 `be6318bbcedb77a0b134d84434e0a96f1aeabd4f7a48936b5188a3b6c31c4604`. Bloc des lignes 1089 à
+    1092 de `/usr/share/doc/budgie-wallpapers-groovy/copyright` :
+
+    ```
+    Files: trakking-by-<auteur>.jpg
+    Copyright: <masqué>
+    Comment: https://skitterphoto.com/photos/8323/trakking
+    License: CC0
+    ```
+  - **Forêt** : `/usr/share/backgrounds/budgie/forest_road_by_<auteur>.jpg` du paquet `budgie-wallpapers-kinetic`,
+    3840 × 2555, SHA-256 `ffbc80d230c6519e45dfff3f1845bd3cc7dc024984e7ce91c8d6f9bd67097e79`. Bloc des lignes 1264 à
+    1267 de `/usr/share/doc/budgie-wallpapers-kinetic/copyright` :
+
+    ```
+    Files: forest_road_by_<auteur>.jpg
+    Copyright: <masqué>
+    Comment: https://magdeleine.co/photo-by-<auteur>-n-1640/
+    License: CC0
+    ```
+  - Les deux fichiers `copyright` sont identiques octet pour octet (SHA-256 commençant par `20845b37a1ca3f02`). Leur
+    premier bloc, `Files: *`, donne CC-BY-SA-3.0 « Unless otherwise indicated » ; dans le format `copyright` 1.0 de
+    Debian, le dernier bloc `Files:` qui désigne un fichier l'emporte, ici les deux blocs ci-dessus : **CC0** pour les
+    deux photos. Le fichier sous CC-BY-SA-4.0 qu'a relevé la session maître sur la branche principale du projet amont,
+    `mountain-lake_by_<auteur>.jpg` (lignes 1019 à 1022 du même fichier, `License: CC-BY-SA-4.0`), est une autre photo,
+    qui n'est pas utilisée ici. Les deux sites cités en `Comment:` publient leurs photos sous CC0.
 - Images de la première mesure : paquet scikit-image 0.26.0 (https://pypi.org/project/scikit-image/), notes de licence
   de `skimage/data/_fetchers.py` (domaine public ou CC0).
 - Police : `@fontsource-variable/roboto` 5.3.1 (npm), licence OFL ; elle ne sert qu'au rendu des PNG (pas versée).
@@ -262,7 +293,8 @@ contourné. Aucune brique reprise.
   un groupe réel, sur un réseau faible ; durée du compactage (`VACUUM`) d'un fichier de tuiles de plusieurs Go, carte SD
   comprise.
 - **Pas d'émulateur dans ce conteneur** (pas de KVM) : aucun écran proposé n'a tourné. Les fonds sont les captures de la
-  session principale ; trois écrans « actuel » sans capture sont redessinés d'après le code (§ 2, point 5).
+  session principale ; un seul écran « actuel » est sans capture et redessiné d'après le code, la feuille d'un point
+  reçu (§ 2, point 5).
 - Les deux photos de la mesure font 3840 px (8 à 11 Mpx), pas 12 à 50 Mpx.
 - Les conventions du KMZ (`doc.kml` à la racine, images dans `files/`, chemins relatifs dans `<img src>`) n'ont pas pu
   être relues dans la documentation de Google (domaine fermé, § 10).
@@ -341,5 +373,104 @@ effort) et peut passer avant.
   § 5 à 11 de `waypoint-photos.md` et les § 1 et 2 de `library-create-purge.md`.
 - Pour le nouvel essai : `index.html` montre les 70 écrans dans l'ordre des questions, chaque légende dit d'où vient
   l'écran (capture, capture retouchée, redessiné d'après le code, proposé).
+
+## 12. Les 13 points du contre-essai du cdcb11e
+
+Les 70 PNG ont tous été rendus de nouveau : 44 changent, les 26 autres sont identiques à ceux de cdcb11e, octet pour
+octet. Ce sont les écrans qu'aucun point ne touchait, ou ceux dont seule la légende change (04-cone-A, B et C, les
+« actuel » de la bibliothèque tirés d'une capture).
+
+1. **Licence des photos de `07-qualite`.** Je l'ai établie sur les paquets 24.04 eux-mêmes (§ 6). Le lac est
+   `trakking-by-<auteur>.jpg`, du paquet `budgie-wallpapers-groovy` ; la forêt est `forest_road_by_<auteur>.jpg`, du
+   paquet `budgie-wallpapers-kinetic`. Leurs blocs `Files:` / `License:` sont copiés mot pour mot au § 6 (seuls les noms
+   de personnes sont masqués) : **CC0** pour les deux. Le fichier sous CC-BY-SA-4.0 relevé sur la branche principale du
+   projet amont, `mountain-lake_by_<auteur>.jpg`, est une autre photo ; aucun aperçu ne l'utilise. Il n'y avait donc rien
+   à remplacer : la photo de `07-qualite.png` et les mesures du § 3 restent les mêmes. Le bas de l'image dit maintenant
+   « Photos sous CC0 : paquets Ubuntu budgie-wallpapers 24.04 », comme l'introduction de la section 7 d'`index.html`.
+2. **Téléchargements.** `13-telechargements-actuel.png` est la capture `telechargements-menu.jpg` telle quelle : la
+   barre n'a aucune action, et la zone s'appelle « Zone du 8 déc. 2026 à 18:11 » (19 tuiles · 299 Ko ·
+   OpenStreetMap). `13-telechargements-menu.png` part de la même capture, avec un menu plus long d'une ligne (44,5 dp) :
+   - le bas du menu et son ombre descendent, et le fond est blanc entre les deux ;
+   - les bords sont des copies d'un morceau droit des bords de la capture, en recouvrement, sans raccord visible ;
+   - « Effacer ses tuiles · 299 Ko ; les autres zones restent » se place comme la ligne du dessus (icône à x 157,1 dp,
+     textes à x 193,1 dp, les mesures des lettres de la capture).
+
+   Le nom de la zone est le même dans les images, dans `library-create-purge.md` (§ 2) et au § 4.
+3. **Page « Hors ligne ».** `12-hors-ligne-actuel.png` est la capture `hors-ligne-clair.jpg` telle quelle :
+   interrupteurs éteints en #506169, lignes de 64 dp, panneau de 356,6 dp qui commence à 456,8 dp.
+   `12-hors-ligne-B.png` est la même capture, où seuls les deux textes de la 3e entrée changent : « Zone hors ligne » et
+   « Enregistrer ou effacer les tuiles d'une zone ». Ils sont écrits à la place de ceux de la capture, à 0,2 dp près ;
+   l'icône et le chevron restent. Un cadre orange (#F57C00, 2 dp) entoure cette entrée, et la légende dit qu'il n'est pas
+   dans l'application.
+4. **Bibliothèque « actuel ».** Les images gardent « 10 waypoints », le compte de l'histoire commune (§ 4) et de la
+   carte. Les quatre légendes (`09-bibliotheque-actuel`, `-ligne-actuel`, `-dossier-actuel`, `-sombre-actuel`) disent
+   « Capture retouchée : 10 waypoints dans le titre (8 sur la capture) ». Celle de `09-bibliotheque-actuel` dit aussi que
+   le ⋮ ouvert de la capture est effacé (point 10).
+5. **Haut des fiches proposées.** Les 14 écrans cités ont la barre d'état de leur capture :
+   - « 6:07 » avec l'icône de localisation, celle de `waypoint-fiche-menu.jpg` ;
+   - « 6:19 » pour `01-fiche-sombre`, celle de `waypoint-fiche-sombre.jpg`.
+
+   Le script `outils/fichebar.py` découpe les seules icônes de ces deux barres en PNG transparents
+   (`assets/barre-etat-fiche.png`, `barre-etat-fiche-sombre.png`). Il estime le fond de chaque colonne au-dessus et
+   au-dessous des icônes, puis sépare chaque pixel de ce fond. Recomposé sur ce fond, l'écart à la capture dans la zone des
+   icônes est de 2,7 à 2,8 en moyenne, de 19 à 25 au plus (sur 0 à 255). La barre est posée sur la carte déplacée et
+   voilée, comme sur la capture : Android la dessine transparente. Sur le voile d'une feuille (02-ajout, 05-…), les
+   icônes restent au-dessus du voile.
+
+   La carte est celle de `waypoint-sur-la-carte.jpg` (le waypoint à x 277, y 385 dp), remontée de 90 dp pour A, de
+   154 dp pour B, de 84 dp pour C et de 296 dp pour « Abri Simond ». Elle n'est pas centrée sur le waypoint comme sur la
+   capture de la fiche : centré à y 457 dp, il serait sous la fiche plus haute de A et de B. Elle remonte d'au moins
+   84 dp pour que ses propres boîtes sortent de l'écran (C). La boîte des coordonnées donne le centre de
+   cette carte déplacée (45.87619, 6.88596 pour A) ; celles de l'échelle et du GPS sont celles de la capture de la
+   fiche. Les 14 légendes le disent : « Carte de la capture « waypoint sur la carte » remontée de N dp : le waypoint
+   reste au-dessus de la fiche ». En plus : le viseur et la visionneuse (02-viseur…, 03-visionneuse…), qui s'ouvrent
+   depuis cette fiche, ont la même barre « 6:07 » en icônes blanches (`assets/barre-etat-fiche-blanche.png`, du même
+   script).
+6. **Viseur.** « Aiguille du Midi · 3 photos » dans `02-viseur.png` et `02-viseur-calibrer.png`, avec la 3e photo (le
+   panneau) en vignette. « Photo 4 de « Aiguille du Midi » · direction 344° N » dans `02-viseur-garder.png`. La spec
+   (`waypoint-photos.md`, § 5) dit la même chose.
+7. **État du membre.** « Pixel 8 · En ligne · il y a 1 minute » (`06-groupe-recu-actuel.png`), comme
+   `peerStateLabel`. Les deux écrans partagent ce code ; dans `06-groupe-recu.png`, la feuille plus haute cache la ligne.
+8. **Feuille de partage d'Android.** `05-partage-C.png` porte une étiquette orange au-dessus de la feuille :
+   « Schéma de la feuille de partage d'Android ». C'est la couleur des marques d'aperçu, comme le cadre du point 3. La
+   légende le dit aussi.
+9. **Cartes de la sauvegarde.** La liste triée est maintenant un seul bloc, comme sur `sauvegarde-carte-cochee.jpg` :
+   - le bloc vient de la capture : lignes, traits qui commencent après la vignette, coins arrondis sous la dernière
+     ligne seulement ;
+   - dans chaque ligne, seuls la vignette, le nom et la barre de la carte qui vient là sont déplacés (x 24 à 292 dp, à
+     8 dp des traits) ;
+   - les cases restent à leur place, les poids sont réécrits.
+
+   Un trait par séparation, à 57,14 dp l'un de l'autre, dans les trois écrans (vérifié au pixel). La légende de
+   `08-sauvegarde-actuel` dit que l'ordre change avec les poids : « Terrarium (altitudes) » passe en 2e.
+10. **Traits de la bibliothèque.** Les écrans clairs partent d'une capture sans menu, `assets/bibliotheque-sans-menu.jpg`,
+    faite par `outils/libclean.py` à la résolution de la capture (1080 × 2400). Les lignes de la liste sont à 150 px
+    exactement l'une de l'autre. Une ligne recopiée d'une autre, à un nombre entier de lignes, garde donc son trait sur
+    les mêmes pixels :
+    - à droite de x 250 dp : l'œil, le ⋮ et le trait de la ligne 8 ;
+    - de x 200 à 250 dp (le bord de l'ombre du menu) : du blanc, et le trait de la même ligne pris de x 100 à 150 dp ;
+    - les lignes 6 et 7 : `bibliotheque-dossier-menu.jpg`, les mêmes lignes sans menu.
+
+    Vérifié par un script qui compare, pour chaque trait, son profil vertical à x 160, 200, 225, 250, 320 et 380 dp :
+    aucun écart dans les 15 écrans de la bibliothèque, hors du bouton « Nouveau » ou (+) et de son ombre.
+11. **Bulle du viseur.** Elle a la largeur de sa plus longue ligne, centrée, à 24 dp au moins de chaque bord. Son texte
+    tient sur deux lignes : « Faites des huit avec le téléphone ; / la photo sera notée « direction imprécise » ».
+12. **Reprendre / Garder.** Ce sont les boutons de l'application : 40 dp de haut, coins de 12 dp
+    (`MaterialTheme.shapes.small`). « Reprendre » est à contour blanc, « Garder » tonal. La légende et la spec
+    (`waypoint-photos.md`, § 5) le disent.
+13. **Boîte GPS des 04-cone.** Gardée, et dite : les légendes de 04-cone-A, B et C finissent par « Boîte GPS ajoutée à
+    la capture de la carte, comme sur la fiche ».
+
+Autres changements de cette version :
+- les apostrophes des textes ajoutés sont droites (« n'a pas », « d'une zone »), comme celles de `strings.xml` ;
+- `P.clipCap` copie une partie d'une capture en déplaçant la capture entière, coupée au bord (`clip-path`). La copie
+  tombe ainsi sur la grille de `P.cap` ; avec `P.patch`, elle était décalée de 0,4 px environ.
+
+Vérifications :
+- `index.html` charge les 70 écrans sans erreur, chacun une fois ;
+- les 70 PNG ont été relus sur 12 planches, et les menus, les traits et la sauvegarde au pixel ;
+- aucune métadonnée dans les PNG et les JPEG ;
+- aucune adresse, aucun nom, aucun chemin du poste dans les fichiers changés ;
+- relancés, les deux scripts redonnent les fichiers d'`assets/` à l'octet près.
 
 Conception prête, en attente des choix

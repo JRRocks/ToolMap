@@ -30,12 +30,19 @@
   const cap = (f, dx, dy, css) => `<div style="position:absolute;left:${dx || 0}px;top:${dy || 0}px;width:${CW}px;height:${CH}px;background:url(${CAPS}${f}) 0 0/${CW}px ${CH}px no-repeat;${css || ''}"></div>`;
   /** The part (x, y, w, h) of a capture, laid at (tx, ty). */
   const patch = (f, x, y, w, h, tx, ty, css) => `<div style="position:absolute;left:${tx}px;top:${ty}px;width:${w}px;height:${h}px;background:url(${CAPS}${f}) ${-x}px ${-y}px/${CW}px ${CH}px no-repeat;${css || ''}"></div>`;
+  /** The part (x, y, w, h) of a capture laid at (tx, ty), drawn as the whole capture moved and clipped: it lines up with
+   *  cap() to the pixel, where a small patch() is drawn about 0.4 px aside (a kink where a line or an edge crosses). */
+  const clipCap = (f, x, y, w, h, tx, ty) => cap(f, tx - x, ty - y, `clip-path:inset(${y}px ${CW - x - w}px ${CH - y - h}px ${x}px)`);
   const box = (x, y, w, h, css, inner) => `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;${css || ''}">${inner || ''}</div>`;
   const fill = (x, y, w, h, c, css) => box(x, y, w, h, `background:${c};${css || ''}`);
   /** The scrim of a sheet or a dialog (measured: the map under the sheet of a waypoint keeps 0.68 of its light). */
   const scrim = () => fill(0, 0, W, H, 'rgba(0,0,0,.32)');
   /** The status bar of the captures (glyphs taken from bibliotheque-ligne-menu.jpg, assets/barre-etat-*.png). */
   const statusBar = (white) => `<img src="assets/barre-etat-${white ? 'blanche' : 'noire'}.png" alt="" style="position:absolute;left:0;top:0;width:${CW}px;height:24px">`;
+  /** The status bar of the fiche captures, over any map: waypoint-fiche-menu.jpg (6:07, location in use, black glyphs)
+   *  or, dark, waypoint-fiche-sombre.jpg (6:19, white glyphs); glyphs unmixed from the map under them. onBlack: the
+   *  6:07 bar in white glyphs, for the black screens opened from the fiche (camera, viewer). */
+  const ficheBar = (dark, onBlack) => `<img src="assets/barre-etat-fiche${dark ? '-sombre' : onBlack ? '-blanche' : ''}.png" alt="" style="position:absolute;left:0;top:0;width:${CW}px;height:24px">`;
   /** The gesture bar of Android at the foot of the screen (measured). */
   const gestureBar = (t) => fill(151.6, 900.6, 107.8, 3.8, t.gesture, 'border-radius:2px');
   /** Material type scale of the app (M3 defaults, ui/theme/Theme.kt has no typography): size, line, weight, letter
@@ -145,5 +152,5 @@
   /** The place of a shot: a small white disc with a camera. */
   const shotPlace = (x, y) => box(x - 10, y - 10, 20, 20, `border-radius:50%;background:#fff;border:2px solid ${L.primary};box-sizing:border-box;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.3)`, ic('photo_camera', L.primary, 11));
 
-  window.P41 = { S: {}, K, ic, L, D, W, H, CW, CH, CAPS, cap, patch, box, fill, scrim, statusBar, gestureBar, TY, tcss, ts, pic, ART, PHOTOS, bearingChip, badge, wpt, ring, cone, dotted, shotPlace, RED, TURQ };
+  window.P41 = { S: {}, K, ic, L, D, W, H, CW, CH, CAPS, cap, patch, clipCap, box, fill, scrim, statusBar, ficheBar, gestureBar, TY, tcss, ts, pic, ART, PHOTOS, bearingChip, badge, wpt, ring, cone, dotted, shotPlace, RED, TURQ };
 })();
