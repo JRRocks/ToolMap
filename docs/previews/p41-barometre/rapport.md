@@ -9,30 +9,34 @@
 > l'historique de la branche vient des fusions.
 >
 > Livré : spec `docs/specs/barometer-weather.md` ; dans ce dossier, `index.html` et ses images `img/` (aperçus 01 à 14,
-> fonds de carte dans `img/fonds/`), `questions.md` (Q1 à Q8) et ce rapport ; simulation `tools/baro-sim/` ; rendu des
-> images `tools/previews/render-p41-barometre.mjs` et des fonds `tools/previews/p41-barometre-fonds.py`. Les retours
-> de l'essai et du contre-essai de la session maître, et ce qui a changé : § 11.
+> fonds de carte dans `img/fonds/`), `questions.md` (Q1 à Q8 et les réponses de l'utilisateur) et ce rapport ;
+> simulation `tools/baro-sim/` ; rendu des images `tools/previews/render-p41-barometre.mjs` et des fonds
+> `tools/previews/p41-barometre-fonds.py`. Les retours de l'essai et du contre-essai de la session maître, et ce qui a
+> changé : § 11. Les réponses de l'utilisateur du 2026-12-08 et la conception retenue : § 12.
 
 ## 1. En bref
 
 - **Ce qui existe** : le baromètre du téléphone sert déjà à l'altitude (filtre de Kalman sur la pression ramenée au
   niveau de la mer, calé par le relief et le GPS, ADR-025). Il manque l'historique, la tendance, l'alerte, et une
   mesure quand rien n'écoute les positions : le soir au bivouac, le capteur est éteint.
-- **Proposé** : garder 72 h de pression au niveau de la mer (un fichier de 14 Ko) ; une ligne « Pression » dans le
-  panneau Positionnement ; un écran « Baromètre » avec la courbe des 24 h ; une notification quand la pression baisse
-  de 3 hPa en 3 h (réglable de 2 à 6), et un bandeau sur la carte si ToolMap est ouvert ; trois lignes dans Réglages ▸
-  Alertes. Toutes les valeurs dans l'unité choisie (hPa, mmHg, inHg), thème clair et sombre. Rien sur un téléphone
-  sans baromètre ; rien ne dépend du réseau.
+- **Retenu le 2026-12-08** (réponses de l'utilisateur, § 12) : garder 72 h de pression au niveau de la mer (un
+  fichier de 14 Ko) ; une ligne « Pression » dans le panneau Positionnement ; un écran « Baromètre » avec la courbe
+  des 24 h ou des 3 jours ; une notification quand la pression baisse de 3 hPa en 3 h (réglable de 2 à 6), et un
+  bandeau sur la carte si ToolMap est ouvert ; trois lignes dans Réglages ▸ Alertes. Toutes les valeurs dans l'unité
+  choisie (hPa, mmHg, inHg), thème clair et sombre. Rien sur un téléphone sans baromètre ; rien ne dépend du réseau.
 - **Le rythme, la demande de l'utilisateur** : GPS allumé, la mesure suit le GPS en continu et ne coûte rien de plus
   (le téléphone est déjà réveillé) : c'est le calage demandé. GPS éteint, une mesure de 2 s toutes les 10 min
   (téléphone réveillé environ 3 s), estimée à 0,1 à 0,8 % de batterie par jour et moins de 0,5 % pour une nuit : c'est
   le cas « sauf si peu énergivore ».
-  Recommandé (Q1 A), à mesurer sur un vrai téléphone (§ 3.4) avant d'écrire « moins de 1 % » dans l'application.
+  Retenu (Q1 A), avec l'option B demandée par l'utilisateur : le réglage « Mesurer aussi GPS éteint » éteint, plus
+  aucune mesure GPS éteint. À mesurer sur un vrai téléphone (§ 3.4) avant d'écrire « moins de 1 % » dans
+  l'application.
 - **La justesse en marchant** : 10 m d'erreur d'altitude font 1,2 hPa d'erreur sur la pression au niveau de la mer.
   Le filtre de l'altitude tel qu'il est donnerait jusqu'à 157 fausses alertes pour 100 randonnées simulées (références
   médiocres). Un second filtre, plus lent, réservé à la météo, et une référence « repos » ramènent ce chiffre à 0 à 3,
   pour un front vu 100 fois sur 100, 35 min après un baromètre parfait ; au bivouac, 5 min.
-- **Attendu** : les réponses aux questions Q1 à Q8 (`questions.md`).
+- **Attendu** : le feu vert pour le code, par un message de la session maître. Les réponses aux questions Q1 à Q8
+  sont arrivées le 2026-12-08 (§ 12) : il ne reste aucune question pour P41.3.
 
 ## 2. Ce que j'ai fait
 
@@ -66,11 +70,13 @@
    C ; 09 « 3 jours » ou 24 h (Q8) ; 10 la notification d'Android 16, dessin approché (écran verrouillé, regroupée) ; 11
    le bandeau ; 12 Réglages ▸ Alertes (actuel, Q7 A, Q7 B) ; 13 le téléphone sans baromètre ; 14 le rythme des mesures
    et son coût. Chaque bande dit ce qui vient d'une capture et ce qui est dessiné ; les valeurs suivent l'histoire
-   (questions.md).
+   (questions.md). Depuis les réponses de l'utilisateur (§ 12), les bandes portent « Retenu » ou « Écarté », et le
+   3e téléphone de la 12 montre l'option B de Q1.
 6. **Posé huit questions** (`questions.md`) et écrit ce rapport.
 7. **Commits** : `7df045b` (spec et simulation), `ee3dffa` (aperçus), `7cae765` (questions), `e4b495c` (rapport) ;
    après l'essai de la session maître : `7539ebe` (fusion), `8fb6f15` (aperçus refaits), `ba798bc` (fusion), puis
-   celui de la spec, des questions et de ce rapport mis à jour.
+   `e936557` (spec, questions et rapport mis à jour) ; après le contre-essai : `c92469e` (fusion), `bc7084a` (fonds),
+   `de9acdb` (aperçus), `1241eca` (spec, questions et rapport) ; puis celui des réponses de l'utilisateur (§ 12).
 
 ## 3. Énergie : ce que coûte le baromètre
 
@@ -105,7 +111,8 @@
   continu comme aujourd'hui, sans coût ajouté. Le rythme est celui du GPS, comme demandé.
 - **GPS éteint** : la veille toutes les 10 min reste sous 1 % par jour d'après ces estimations : « peu énergivore ».
   Sans elle, aucune mesure la nuit au bivouac sans enregistrement, ce qui est l'exemple même de la proposition. D'où la
-  recommandation Q1 A, avec un réglage pour l'éteindre et un arrêt automatique quand ToolMap n'a pas servi depuis 48 h.
+  recommandation Q1 A, retenue, avec un réglage pour l'éteindre (l'option B de l'utilisateur) et un arrêt
+  automatique quand ToolMap n'a pas servi depuis 48 h.
 - **En sommeil profond**, la cadence peut s'allonger : 9 min au moins entre deux alarmes d'après la page Doze, « par
   exemple 15 minutes » d'après la page de `AlarmManagerCompat`. À 15 min, l'alerte arrive 10 min après un baromètre
   parfait au lieu de 5 (simulation) : sans conséquence.
@@ -239,7 +246,7 @@ alerte météo. Parmi les candidats repérés :
 
 Aucune brique reprise.
 
-## 9. Découpage proposé en tâches
+## 9. Découpage proposé en tâches (conception retenue)
 
 Ordre conseillé : P41.3.1 à P41.3.8. Effort d'ensemble : moyen.
 
@@ -248,9 +255,9 @@ Ordre conseillé : P41.3.1 à P41.3.8. Effort d'ensemble : moyen.
 | P41.3.1 | `:core`, paquet `fr.toolmap.core.weather` : `PressureHistoryCodec` (format du § 5.2 de la spec), `PressureTendency`, `DropAlert` | tests JVM verts dans `./gradlew check` : aller-retour du format, dernier point incomplet ignoré, compaction, valeurs inconnues ; médianes, fenêtres vides, limite des 30 min aveugles, mots (stable, en baisse, baisse rapide…) ; une alerte par épisode, réarmée à −s/2 ; `SilentFailureTest` vert |
 | P41.3.2 | `:core` : `WeatherBarometer` (second filtre, `ReferenceSource.REST`, états repos / marche / aveugle / sans mesure, points) et `MotionTest` | cas de la simulation portés en Kotlin à tirages fixes : au bivouac, front vu au plus 15 min après un baromètre parfait et aucune fausse alerte par temps stable ; randonnée aux bonnes références, aucune fausse alerte à 3 hPa sur 100 tirages ; marche GPS éteint avec mouvement vu, aucune fausse alerte ; tests de `BarometricAltimeter` inchangés et verts (l'altitude affichée ne change pas) |
 | P41.3.3 | `:data`, paquet `fr.toolmap.data.weather` : `PressureHistoryStore`, `WeatherStateStore`, `WeatherService` nourri par `AltitudeService` | tests : 72 h gardées, compaction atomique, état relu après la mort du processus ; mêmes mesures et même relevé du relief que l'altitude ; capteur allumé en mode d'altitude « GPS seulement » quand l'alerte est allumée ; fichiers dans `noBackupFilesDir`, hors sauvegarde (ADR-026) ; échecs de lecture et d'écriture par `Problems` |
-| P41.3.4 | `:app` : la veille (`BarometerWatch`, `BarometerAlarmReceiver`, remise en route au démarrage et après une mise à jour) | aucune permission nouvelle (manifeste) ; tests de la logique : armée, annulée quand des positions sont écoutées, arrêtée après 48 h sans ouverture ; émulateur : `dumpsys alarm` montre l'alarme ; en sommeil forcé (`dumpsys deviceidle force-idle`), un point au moins toutes les 15 min pendant 1 h ; en seau « rare », un par heure ; après un redémarrage, l'alarme revient |
-| P41.3.5 | `:app` : interface (ligne du panneau, ou boîte de la carte, ou entrée du Menu selon Q3 ; écran « Baromètre » et `PressureChart` ; lignes de Réglages ▸ Alertes ; téléphone sans baromètre), une fois les aperçus validés ; `PressureFormat.seaLevel`, `change`, `threshold` dans `:core` | captures de l'émulateur fidèles aux aperçus validés, montrées côte à côte, en thème clair et sombre, en hPa et en mmHg ; formats du § 6.2 de la spec (tests JVM de `PressureFormat` dans les trois unités) ; textes du § 9.6 dans `strings.xml` ; courbe décrite à TalkBack (pression, tendance, heure de l'alerte) ; tests de rendu Robolectric ; `docs/specs/ui-index.md` à jour |
-| P41.3.6 | Notification et bandeau de l'alerte (`AlertEvent.PressureDrop`, `AndroidAlertNotifier`, `MapPill`) | une notification par épisode, canal « Chute de pression », petite icône `ic_stat_toolmap`, sans catégorie « alarme » ; un appui et « Voir la courbe » ouvrent l'écran ; son et vibration selon la réponse à Q6, jamais hors `INTERRUPTION_FILTER_ALL` (test de la décision) ; bandeau quand ToolMap est à l'écran, « Compris » le ferme et retire la notification ; émulateur : une baisse injectée donne une notification (`dumpsys notification`), une seule, puis une autre après remontée et nouvelle baisse ; capture du bandeau |
+| P41.3.4 | `:app` : la veille (`BarometerWatch`, `BarometerAlarmReceiver`, remise en route au démarrage et après une mise à jour) | aucune permission nouvelle (manifeste) ; tests de la logique : armée, annulée quand des positions sont écoutées, arrêtée après 48 h sans ouverture, coupée par « Mesurer aussi GPS éteint » éteint (l'option B) et remise en route quand on le rallume ; émulateur : `dumpsys alarm` montre l'alarme, et plus aucune une fois le réglage éteint ; en sommeil forcé (`dumpsys deviceidle force-idle`), un point au moins toutes les 15 min pendant 1 h ; en seau « rare », un par heure ; après un redémarrage, l'alarme revient |
+| P41.3.5 | `:app` : interface (ligne du panneau Positionnement, Q3 A ; écran « Baromètre » simple avec « 24 h \| 3 jours » et `PressureChart`, Q4 A et Q8 A ; lignes de Réglages ▸ Alertes ; téléphone sans baromètre), fidèle aux aperçus retenus le 2026-12-08 ; `PressureFormat.seaLevel`, `change`, `threshold` dans `:core` | captures de l'émulateur fidèles aux aperçus retenus, montrées côte à côte, en thème clair et sombre, en hPa et en mmHg ; formats du § 6.2 de la spec (tests JVM de `PressureFormat` dans les trois unités) ; textes du § 9.6 dans `strings.xml` ; courbe décrite à TalkBack (pression, tendance, heure de l'alerte) ; tests de rendu Robolectric ; `docs/specs/ui-index.md` à jour |
+| P41.3.6 | Notification et bandeau de l'alerte (`AlertEvent.PressureDrop`, `AndroidAlertNotifier`, `MapPill`) | une notification par épisode, canal « Chute de pression », petite icône `ic_stat_toolmap`, sans catégorie « alarme » ; un appui et « Voir la courbe » ouvrent l'écran ; son et vibration selon Réglages ▸ Alertes, comme les autres alertes (Q6 A), jamais hors `INTERRUPTION_FILTER_ALL` (test de la décision) ; bandeau quand ToolMap est à l'écran, « Compris » le ferme et retire la notification ; émulateur : une baisse injectée donne une notification (`dumpsys notification`), une seule, puis une autre après remontée et nouvelle baisse ; capture du bandeau |
 | P41.3.7 | `tools/emulator/baro.sh` et un outil d'essai (`BuildConfig.DEV_TOOLS`, commande `dumpsys`) qui pose une pression et injecte un historique | le script tourne sur le poste Windows et sur l'émulateur de la CI ; captures de l'écran Baromètre, du panneau et des réglages ; consigné au journal |
 | P41.3.8 | Essai sur un vrai téléphone (utilisateur), protocole du § 3.4 | coût de la veille mesuré sur deux nuits ; au-delà de 1 % par jour, cadence ou texte du réglage revus ; caractéristiques du capteur relevées ; seuil de l'accéléromètre réglé ; une sortie comparée à une station météo ; notification de nuit vue ; P9.5 vérifiée du même coup |
 
@@ -266,10 +273,10 @@ Ordre conseillé : P41.3.1 à P41.3.8. Effort d'ensemble : moyen.
    natif (ADR-119). Complète ADR-025 sans le remplacer.
 2. **Rythme des mesures : continu avec le GPS, veille par alarme inexacte sans lui**. Décision : tant que des positions
    sont écoutées, mesure continue (sans coût ajouté) ; sinon `AlarmManager.setAndAllowWhileIdle` toutes les 10 min et
-   2 s de mesure dans un récepteur (`goAsync`) ; ni service au premier plan, ni WorkManager, ni alarme exacte, ni
-   permission nouvelle ; mesures groupées par le capteur écartées jusqu'à ce qu'un vrai téléphone montre un baromètre
-   « wake-up ». Conséquences : coût estimé de 0,1 à 0,8 % par jour ; cadence soumise à Doze et aux seaux d'usage ; les
-   trous éventuels se voient dans la courbe.
+   2 s de mesure dans un récepteur (`goAsync`), qu'un réglage (« Mesurer aussi GPS éteint ») coupe ; ni service au
+   premier plan, ni WorkManager, ni alarme exacte, ni permission nouvelle ; mesures groupées par le capteur écartées
+   jusqu'à ce qu'un vrai téléphone montre un baromètre « wake-up ». Conséquences : coût estimé de 0,1 à 0,8 % par
+   jour ; cadence soumise à Doze et aux seaux d'usage ; les trous éventuels se voient dans la courbe.
 3. **Historique de la pression : fichier binaire à ajout seul, hors sauvegarde**. Décision :
    `noBackupFilesDir/barometer/history.bin` (16 octets par point, 72 h, compaction atomique) et `state.json` ; ni Room,
    ni sauvegarde (ADR-026), ni transfert d'un téléphone à l'autre. Conséquences : aucune migration de base ; l'historique
@@ -330,4 +337,47 @@ ci-dessous. « 1:42,071 » reste : c'est le texte de l'échelle de l'application
 
 Toutes les images (01 à 13) ont été refaites ; la 14 ne change pas. Toujours aucun code de l'application.
 
-Conception prête, en attente des choix
+## 12. Réponses de l'utilisateur (2026-12-08) et conception retenue
+
+Transmises par la session maître, écrites mot pour mot et datées sous chaque question de `questions.md`. La variante
+choisie devient la conception retenue de la spec ; les variantes écartées n'y sont plus rappelées qu'en une ligne
+(« Écarté le 2026-12-08 »), et leurs aperçus restent, marqués « Écarté ».
+
+| Question | Réponse | Dans la conception |
+|---|---|---|
+| Q1 · Rythme des mesures GPS éteint | A, une mesure toutes les 10 min, avec option B | la veille, d'office ; l'option B est le réglage « Mesurer aussi GPS éteint » éteint, déjà prévu dans A : pas de réglage de plus (spec § 7.3 et § 9.5 ; image 12, 3e téléphone ; image 14) |
+| Q2 · Seuil d'alerte | A, 3 hPa en 3 h | défaut du curseur, réglable de 2 à 6 hPa (spec § 9.5) |
+| Q3 · Où voir la pression | A, ligne dans le panneau Positionnement | spec § 9.1 ; la boîte de la carte (B) et le Menu (C) écartés (images 03 à 05) |
+| Q4 · L'écran Baromètre | A, écran simple | spec § 9.2 ; la courbe colorée (B) et la courbe dans le panneau (C) écartées (images 07 et 08) ; la bulle au doigt, dessinée en 07, reste |
+| Q5 · L'alerte pendant la marche | A, même seuil en marchant | règle R2 (spec § 6.3) |
+| Q6 · Le son de l'alerte la nuit | A, comme les autres alertes | son et vibration selon Réglages ▸ Alertes, « Ne pas déranger » respecté (spec § 9.4) |
+| Q7 · L'alerte allumée d'office | A, allumée d'office | spec § 9.5 |
+| Q8 · La durée de l'historique | A, 72 h avec « 3 jours » | spec § 5.2 et § 9.2 ; 24 h seulement (B) écarté (image 09, à droite) |
+
+**L'option B de Q1.** Le réglage « Mesurer aussi GPS éteint » de A, allumé d'office, donne B quand on l'éteint :
+l'alarme en attente est annulée, plus aucun réveil du téléphone ni aucun coût ; le baromètre mesure encore quand des
+positions sont écoutées (carte qui suit la position, enregistrement, partage), et l'alerte part aussi à ces
+moments-là ; GPS éteint, rien n'est mesuré (la nuit au bivouac sans enregistrement : un trou dans la courbe, aucune
+alerte, et la tendance ne revient que 3 h après la remise en route du GPS). Rallumé, il remet la veille en route. Le
+texte de la ligne ne change pas, comme celui des autres interrupteurs. Rien d'autre n'est ajouté : ni réglage, ni
+texte, ni écran.
+
+Ce qui a changé :
+
+- **Spec** (`docs/specs/barometer-weather.md`) : l'en-tête dit « retenue le 2026-12-08, en attente du feu vert pour le
+  code » ; chaque section décrit la variante choisie (§ 6.3, § 7.3, § 9.1, § 9.2, § 9.4, § 9.5) ; les tableaux des
+  unités, des couleurs et des textes ne gardent que ce qui sera codé (§ 6.2, § 9.3, § 9.6) ; l'option B est décrite
+  (§ 1, § 7.3, § 7.4, § 9.5) et sa vérification ajoutée (§ 11.2, § 11.3) ; § 10 ne parle plus de la boîte ni du Menu.
+- **Aperçus** : étiquettes « Retenu » et « Écarté » (en pointillés) ; image 12, 3e téléphone : « Mesurer aussi GPS
+  éteint » éteint, l'option B, à la place de l'alerte éteinte d'office (Q7 B, écartée) ; image 14 : A retenu, B en
+  option, C et D écartés ; légendes et introduction de la page. Toutes les images refaites, sauf la 02 (l'état
+  actuel), identique.
+- **Questions** : la réponse sous chaque question ; pour Q1, ce que donne l'option B.
+- **Ce rapport** : § 1, § 2, § 3.3, les tâches du § 9 (P41.3.4 vérifie aussi l'option B ; P41.3.5 et P41.3.6 suivent
+  les réponses) et la décision 2 du § 10.
+
+Il ne reste aucune question pour P41.3. Hors de P41.3, à décider à part (§ 11) : « Ne pas déranger » pour les alertes
+d'aujourd'hui (proximité, écart, arrivée). Toujours aucun code de l'application : le passage au code viendra par un
+message de la session maître.
+
+Conception arrêtée, en attente du feu vert pour le code

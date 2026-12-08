@@ -2,8 +2,11 @@
 
 > Session cloud `p41-barometre`, 2026-12-08. Aperçus : `index.html` de ce dossier (images dans `img/`, une par
 > numéro, refaites le 2026-12-08 sur les captures de l'application 0.4.293, à 411 × 914 dp). Spec :
-> `docs/specs/barometer-weather.md`. Rapport : `rapport.md`. Pour chaque question, ma recommandation est la première
-> (A). Réponse possible : « Q1 A, Q2 B, … », ou en quelques mots.
+> `docs/specs/barometer-weather.md`. Rapport : `rapport.md`. Pour chaque question, ma recommandation était la première
+> (A).
+>
+> **Réponses de l'utilisateur du 2026-12-08** (page de choix, transmises par la session maître), écrites mot pour mot
+> sous chaque question : A à toutes, et pour Q1 la variante B en option. La spec en fait la conception retenue.
 >
 > L'histoire des images : départ à 09:00 à 1200 m, bivouac à 2300 m à 16:30, enregistrement arrêté à 17:00, la nuit
 > sans GPS ; un front arrive vers 02:30, l'alerte part à 04:25 (−3,2 hPa en 3 h, 1014 hPa) ; à 06:30, au réveil, la
@@ -35,6 +38,13 @@ téléphone. Chiffres estimés, à mesurer sur un vrai téléphone (rapport § 3
 Images : **14** (le rythme des mesures et son coût, une journée de l'histoire), **12** (le réglage « Mesurer aussi GPS
 éteint », 2e téléphone).
 
+> **Réponse de l'utilisateur, 2026-12-08** : « le rythme des mesures GPS éteint : A, une mesure toutes les 10 min — Avec
+> option B »
+>
+> Ce que ça donne : A d'office, une mesure toutes les 10 min. Le réglage « Mesurer aussi GPS éteint » de A, allumé
+> d'office, donne déjà B quand on l'éteint : aucune mesure GPS éteint, aucun réveil du téléphone, le baromètre ne
+> mesure plus que GPS allumé. Pas de réglage de plus (spec § 7.3 et § 9.5 ; image 12, 3e téléphone).
+
 ## Q2. Le seuil d'alerte par défaut
 
 Il reste réglable de 2 à 6 hPa par demi-hectopascal dans Réglages ▸ Alertes (en mmHg, l'étiquette dit « 2,3 mmHg en
@@ -50,6 +60,8 @@ Il reste réglable de 2 à 6 hPa par demi-hectopascal dans Réglages ▸ Alertes
   sont médiocres.
 
 Image : **12** (le curseur « Baisse qui déclenche l'alerte », 2e téléphone).
+
+> **Réponse de l'utilisateur, 2026-12-08** : « le seuil d’alerte : A, 3 hPa en 3 h »
 
 ## Q3. Où voir la pression au quotidien
 
@@ -69,6 +81,8 @@ Image : **12** (le curseur « Baisse qui déclenche l'alerte », 2e téléphone)
   la tendance sans ouvrir l'écran. Dans les deux cas, rien ne montre la pression sans y penser. Image **05** (le Menu
   et « Plus », actuels et proposés).
 
+> **Réponse de l'utilisateur, 2026-12-08** : « où voir la pression : A, ligne dans le panneau Positionnement »
+
 ## Q4. L'écran « Baromètre »
 
 - **A (recommandé)** : la pression et sa tendance en grand ; la courbe des 24 h d'une seule couleur, les 3 dernières
@@ -81,6 +95,8 @@ Image : **12** (le curseur « Baisse qui déclenche l'alerte », 2e téléphone)
   Image **07** (le doigt posé sur la courbe à 05:30).
 - **C** : pas d'écran à part : une petite courbe des 24 h dans le panneau Positionnement. Un geste de moins, mais ni
   « 3 jours » ni valeur au doigt ; le panneau monte de 168 dp et couvre la boîte GPS ouverte. Image **08**.
+
+> **Réponse de l'utilisateur, 2026-12-08** : « l’écran Baromètre : A, écran simple »
 
 ## Q5. L'alerte pendant la marche
 
@@ -96,6 +112,8 @@ Les montres de montagne, elles, n'alertent qu'à l'arrêt.
 
 Pas d'image : la règle ne change pas les écrans (chiffres : spec § 6.4).
 
+> **Réponse de l'utilisateur, 2026-12-08** : « l’alerte pendant la marche : A, même seuil en marchant »
+
 ## Q6. L'alerte la nuit : son et vibration
 
 Dans tous les cas, la notification dit « Pression en baisse rapide », « −3,2 hPa en 3 h (1014 hPa) », avec « Voir la
@@ -109,16 +127,23 @@ en bandeau sur la carte (« Compris »), comme les alertes de suivi.
 - **B** : silencieuse de 22:00 à 07:00 : la notification attend sur l'écran verrouillé, sans réveiller.
 - **C** : toujours silencieuse.
 
+> **Réponse de l'utilisateur, 2026-12-08** : « le son de l’alerte la nuit : A, comme les autres alertes »
+
 ## Q7. L'alerte allumée d'office
 
 - **A (recommandé)** : oui, sur un téléphone qui a un baromètre (coût : moins de 1 % de batterie par jour avec la
   veille de Q1 A). Image **12**, 2e téléphone. Un téléphone sans baromètre montre la ligne grisée de l'image **13**.
 - **B** : non : éteinte tant qu'on ne l'allume pas dans Réglages ▸ Alertes ; le seuil et « Mesurer aussi GPS éteint »
   ne se montrent qu'une fois l'alerte allumée. La ligne « Pression » et la courbe restent, remplie quand le GPS est
-  allumé (sans coût), mais rien n'est mesuré GPS éteint. Image **12**, 3e téléphone.
+  allumé (sans coût), mais rien n'est mesuré GPS éteint. Image **12**, 3e téléphone (dans la version de cette page
+  qui a servi au choix ; ce 3e téléphone montre désormais l'option B de Q1).
+
+> **Réponse de l'utilisateur, 2026-12-08** : « l’alerte allumée d’office : A, allumée d’office »
 
 ## Q8. La durée de l'historique
 
 - **A (recommandé)** : 72 h gardées (un fichier de 14 Ko), la courbe des 24 h et « 3 jours » d'un appui (boutons
   « 24 h | 3 jours »). Image **09**, à gauche (« 3 jours » choisi) ; les boutons sont aussi sur les images 06 et 07.
 - **B** : 24 h seulement, sans les boutons ; le titre « Dernières 24 h » les remplace. Image **09**, à droite.
+
+> **Réponse de l'utilisateur, 2026-12-08** : « la durée de l’historique : A, 72 h avec « 3 jours » »
