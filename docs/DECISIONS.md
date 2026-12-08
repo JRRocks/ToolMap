@@ -71,6 +71,7 @@
 - **Décision** : (1) `scripts/install-android-sdk.sh`, appelé par le hook SessionStart et par la CI, installe cmdline-tools, platform 37 et build-tools 36 dans `$HOME/android-sdk`. (2) Le hook installe `scripts/gradle-init/cloud-mirror.init.gradle` dans `~/.gradle/init.d/` : il redirige uniquement Maven Central vers le miroir Google `maven-central.storage-download.googleapis.com`. Les fichiers de build du projet et la CI n'en dépendent pas. (3) `app/debug.keystore` (mot de passe `android`) est **versionné volontairement** : c'est une clé de debug, non secrète. Les builds de release auront leur propre clé, jamais committée (P10.3).
 - **Conséquences** : un build à froid prend ≈ 2 min (téléchargement du wrapper et des dépendances). Le miroir peut avoir quelques heures de retard sur une toute nouvelle version : en cas d'artefact introuvable, attendre ou retirer temporairement le script d'init.
 - **Alternatives rejetées** : réglages de retry/backoff Gradle (les attentes dépassent plusieurs minutes par artefact) ; keystore généré par la CI.
+- **2026-12-08** : la CI prend aussi le miroir ; la phrase « la CI n'en dépend pas » du point (2) est remplacée par ADR-147.
 
 ## ADR-010 — OkHttp 4.12.0 (et non 5.x) pour le client des tuiles
 - **Date / statut** : 2026-10-02 — Accepté. **Remplace** la recommandation « OkHttp 5.5.0 » de l'entrée de journal de la session 2.
@@ -2112,3 +2113,14 @@
   - Les essais sur le terrain (R1 à R11) pourront se faire avec la version publique comme avec l'APK de debug.
   - L'APK de release porte le code et les textes du mode, démonstration comprise.
 - **Alternatives rejetées** : garder la démonstration et les scènes dans `app/src/debug` derrière une interface de plus (une abstraction pour un code qui ne s'atteint pas hors debug ; les outils d'essai du projet suivent déjà la règle de `DEV_TOOLS`) ; un réglage ou une mention « en développement » (non demandé, et ce seraient des écrans sans aperçu) ; un nouveau type de build ou une saveur (double la CI et les noms d'APK).
+
+## ADR-147 — CI : Maven Central par le miroir de Google, comme dans les sessions cloud
+
+- **Date / statut** : 2026-12-08 — Accepté (session 128, P41, session principale). Remplace, dans le point (2) d'ADR-009, la phrase « Les fichiers de build du projet et la CI n'en dépendent pas » pour la CI seulement.
+- **Contexte** : run 48093540610 (commit 4c7f360, sans changement de code) rouge : `:data:generateDebugUnitTestLintModel` n'a pas pu télécharger un jar de Robolectric (`nativeruntime-dist-compat` 1.0.19), `repo.maven.apache.org` répondant **429 Too Many Requests**. Ce jour-là, dix branches compilaient en même temps (les sessions de conception de P41 et la branche de conception), et le cache Gradle de `main` avait expiré : son dernier push date du 2026-11-25, et GitHub efface un cache resté sept jours sans servir. Chaque run téléchargeait donc toutes ses dépendances. Après un 429, Gradle abandonne le dépôt pour tout le build (ADR-009).
+- **Décision** : l'étape « Maven Central through Google's mirror » de `.github/workflows/ci.yml` copie `scripts/gradle-init/cloud-mirror.init.gradle` dans `~/.gradle/init.d/` avant la compilation. La CI prend alors Maven Central sur le miroir de Google (`maven-central.storage-download.googleapis.com`), comme les sessions cloud. Les compilations locales du poste Windows gardent Maven Central.
+- **Conséquences** : les fichiers téléchargés sont ceux de Maven Central, copiés par Google. Le miroir peut avoir quelques heures de retard sur une version toute neuve (ADR-009) : une montée de version proposée par Dependabot peut échouer pendant ce temps, artefact introuvable ; il suffit alors d'attendre.
+- **Alternatives rejetées** :
+  - relancer le run : le 429 revient tant que plusieurs branches compilent ensemble ;
+  - les réglages de reprise de Gradle : plusieurs minutes d'attente par artefact (ADR-009) ;
+  - écrire le cache Gradle depuis chaque branche : le stockage des caches est limité à 10 Go et déjà partagé avec le NDK, Rust et l'émulateur, et les branches `claude/…` n'en profiteraient pas.
