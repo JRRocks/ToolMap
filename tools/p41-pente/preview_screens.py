@@ -10,10 +10,11 @@ opacity. The catalogue, the quick menu and the favourite once changed start from
 drawn in HTML with the sizes and colours measured on the captures; « calibrate » draws three real screens the same
 way, to lay them over the captures.
 
-    python3 real_maps.py ../../docs/previews/p41-pente-zone/ecrans/img        # backgrounds and pieces (≈ 2 min)
+    python3 real_maps.py ../../docs/previews/p41-pente-zone/ecrans/img        # backgrounds and pieces (≈ 1 min)
     python3 preview_screens.py write                                          # ecrans/*.html, index.html
     node capture.js ../../docs/previews/p41-pente-zone/ecrans ../../docs/previews/p41-pente-zone
-    python3 preview_screens.py pack                                           # PNG: 256 colours, UI colours exact
+    python3 preview_screens.py pack [name.png …]                              # PNG: 256 colours, UI colours exact
+    python3 preview_screens.py check                                          # cross-references, ° and %
     python3 preview_screens.py calibrate                                      # ecrans/_calib-*.html
     node capture.js ../../docs/previews/p41-pente-zone/ecrans <dir> --phone 2.625
     python3 preview_screens.py compare <dir>                                  # capture | mean | replica
@@ -758,6 +759,23 @@ def build():
            "La question 4, pas la 3 : les couleurs de 05-B (Q3 B), sans les autres versants. La carte est plus "
            "lisible, mais une pente raide tournée au sud reste sans couleur et peut se lire « sans danger ».", g3)
 
+    def morning_banner(line3):
+        return banner("Risque d" + Q + "avalanche · Mont-Blanc",
+                      [("b2", f"2 ce matin · 3 dès 12:00 au-dessus de 2200{NB}m · surtout NW à E"),
+                       ("b3", line3)],
+                      level_chips(SETS["B"], present=(2,)))
+
+    screen("05-Q5B-heure", "Q5 B · Le niveau de l'heure, ici à 10:00", ["Variante", "Q5-B", "Approché : carte"],
+           phone(morning_banner(f"Météo-France, 8 déc. à 16:00 · à 10:00 · {warn_line()}"), "rh-risque-matin.jpg"),
+           "La carte de l'heure : le 2 du matin partout à 10:00 ; à 12:00, elle passe au 3 au-dessus de 2200 m (la "
+           "carte de 05-B). Juste à l'heure dite, mais elle change pendant la course : on peut partir sur une carte "
+           "jaune et arriver dans une carte orange, sans l'avoir regardée.", g3)
+    screen("05-Q5C-matin", "Q5 C · Le niveau du matin, toute la journée", ["Variante", "Q5-C", "Approché : carte"],
+           phone(morning_banner(f"Météo-France, 8 déc. à 16:00 · l{Q}après-midi : voir le bulletin · "
+                                + warn_line()), "rh-risque-matin.jpg"),
+           "La même carte qu'en B à 10:00, mais toute la journée : le 3 de l'après-midi n'est que dans le bandeau et "
+           "le bulletin. La carte sous-estime alors le risque l'après-midi.", g3)
+
     fiche_risk = (
         '<div class="sheet">' + head("Risque d" + Q + "avalanche", "Rando Hiver (modifié) · 1re carte sur 6",
                                      back=True)
@@ -869,26 +887,31 @@ def build():
     rows15a = (layer_row(*LAYERS[0], sub="selon le bulletin", new=True) + layer_row(*LAYERS[1])
                + layer_row(*LAYERS[2]) + layer_row(*LAYERS[3], sub="au-dessus de la neige du bulletin", new=True)
                + layer_row(*LAYERS[4]))
-    screen("15-calques-A", "A · « Rando Hiver » suit le bulletin", ["Proposé", "Recommandé", "Q8-A"],
-           phone(layers_sheet(rows15a, "Rando Hiver", 5, 5), "rh-cartes.jpg"),
+    rando_bulletin = ("<span class=w>Carte calculée sur les captures comme 08 et 09 à la fois : IGN Pentes selon le "
+                      "bulletin, au-dessus de SnowBase Map selon la neige du bulletin.</span>")
+    screen("15-calques-A", "A · « Rando Hiver » suit le bulletin", ["Proposé", "Recommandé", "Q8-A", "Approché : carte"],
+           phone(layers_sheet(rows15a, "Rando Hiver", 5, 5), "rh-bulletin-cartes.jpg"),
            "Les mêmes cinq cartes. Proposé : une ligne sous le nom des deux calques qui suivent le bulletin (fond "
-           "vert pâle), dès que les bulletins sont réglés ; sans bulletin, les réglages d'aujourd'hui.", g4)
+           "vert pâle), dès que les bulletins sont réglés ; sans bulletin, les réglages d'aujourd'hui. "
+           + rando_bulletin, g4)
     rows15b = layer_row("Risque d" + Q + "avalanche", "vignette-risque.png", new=True) + rows15a
     screen("15-calques-B", "B · … et la couche de risque dans le favori", ["Variante", "Q8-B", "Approché : carte"],
-           phone(layers_sheet(rows15b, "Rando Hiver", 6, 6), "rh-risque-B-cartes.jpg"),
+           phone(layers_sheet(rows15b, "Rando Hiver", 6, 6), "rh-risque-B-bulletin-cartes.jpg"),
            "Comme A, et la couche « Risque d'avalanche » en tête du favori fourni : six cartes. Le favori n'est pas "
-           "« modifié » : c'est le favori fourni qui change.", g4)
+           "« modifié » : c'est le favori fourni qui change. <span class=w>Carte : celle de 15-calques-A, la couche "
+           "de risque de 05-B au-dessus.</span>", g4)
     rows15m = (layer_row("Risque d" + Q + "avalanche", "vignette-risque.png", sub="Ajoutée depuis le favori", new=True)
                + rows15a)
     modified = layers_sheet(rows15m, "Rando Hiver (modifié)", 6, 6, modified=True)
     screen("15-calques-A-modifie", "A · La couche ajoutée : « Rando Hiver (modifié) »",
            ["Proposé", "Recommandé", "Q8-A", "Approché : carte"],
-           phone(modified, "rh-risque-B-cartes.jpg"),
+           phone(modified, "rh-risque-B-bulletin-cartes.jpg"),
            "Avec A, la couche de risque n'est pas dans le favori fourni : l'interrupteur du catalogue (17) l'ajoute en "
            "tête, et le favori devient « modifié », exactement comme aujourd'hui quand on ajoute une carte (capture "
            "cartes-et-calques-rando-hiver-modifie) : « Rando Hiver (modifié) · 6 cartes », puce en pointillé avec un "
            "point, « Ajoutée depuis le favori » sous la carte ajoutée, « Mettre à jour » et « + Nouveau… » (puce et "
-           "boutons : pièces de cette capture). « Mettre à jour » range la couche dans le favori de l'utilisateur.", g4)
+           "boutons : pièces de cette capture). « Mettre à jour » range la couche dans le favori de l'utilisateur. "
+           "<span class=w>Carte : celle de 15-calques-A, la couche de risque de 05-B au-dessus.</span>", g4)
     fiche15 = ('<div class="sheet">' + head("IGN Pentes (montagne)", "Rando Hiver · 1re carte sur 5", back=True)
                + '<div class="top1"><img src="img/vignette-ign-pentes-grande.png" alt=""><div><div class="tt">'
                  'Actif au zoom 14</div><div class="ts">Visible à partir du zoom 13</div></div>'
@@ -901,10 +924,10 @@ def build():
                + frow("palette", "Couleurs", "Normal · couleurs d" + Q + "origine")
                + order_row("1re", 5)
                + frow("more", "Plus", "Détails · mettre à jour · ne plus afficher") + '<div class="end"></div></div>')
-    screen("15-fiche", "A · La fiche d'IGN Pentes", ["Proposé", "Recommandé", "Q6-A", "Q8-A"],
-           phone(fiche15, "rh-cartes.jpg"),
+    screen("15-fiche", "A · La fiche d'IGN Pentes", ["Proposé", "Recommandé", "Q6-A", "Q8-A", "Approché : carte"],
+           phone(fiche15, "rh-bulletin-cartes.jpg"),
            "La fiche réelle (01-actuel-fiche) et une ligne nouvelle, <b>Selon le bulletin</b> (fond vert pâle), sous "
-           "l'opacité qu'elle fait varier. Tout le reste est le texte d'aujourd'hui.", g4)
+           "l'opacité qu'elle fait varier. Tout le reste est le texte d'aujourd'hui. " + rando_bulletin, g4)
 
     # --- Q6: settings, catalogue, first activation --------------------------------------------------------------
     # The tabs scrolled to the end (capture reglages-onglets-fin) with « Avalanche » between Alertes and Stockage:
@@ -914,30 +937,35 @@ def build():
     tabs = ('<div class="tabs">' + "".join(
         f'<span class="{"on" if n == "Avalanche" else ""}" style="left:{x:.2f}px">{n}</span>' for n, x in tab_places)
         + '<i style="left:235.9px;width:63.4px"></i></div>')
-    settings = (
-        '<div class="page"><img class="a" src="img/reglages-haut.png" style="left:0;top:0;width:411px;height:88px" '
-        f'alt="">{tabs}<div class="a" style="left:0;right:0;top:136px">'
-        f'<div class="srow"><span class="si">{icon("warning")}</span><div style="padding-right:64px"><div class="st">'
-        'Bulletins d' + Q + 'avalanche</div><div class="ss">Pour la couche « Risque d' + Q + 'avalanche » et '
-        'les calques qui suivent le bulletin</div></div><span class="sw"></span></div>'
-        f'<div class="srow" style="min-height:50px"><span class="si">{icon("globe")}</span><div><div class="st">Source'
-        '</div><div class="ss">Météo-France · massifs français</div></div></div>'
-        f'<div class="srow" style="padding-bottom:4px"><span class="si">{icon("key")}</span><div><div class="st">Clé '
-        'd' + Q + 'API Météo-France</div><div class="ss">Gratuite : un compte sur portail-api.meteofrance.fr, '
-        'l' + Q + 'abonnement « Données Publiques BRA », puis la clé ici. Elle reste sur ce téléphone.</div></div>'
-        '</div><div class="tf"><span class="fl">Clé</span>••••••••••••••••3f9a</div>'
-        '<div style="margin:10px 16px 0 56px;display:flex;align-items:center;gap:12px">'
-        f'<span class="btn tonal">Vérifier</span><span class="ss ok" style="font-size:14px">'
-        f'{icon("check", 18, "#1B7F4B")}Valable · vérifiée le 8 déc. à 16:12</span></div>'
-        f'<div class="srow" style="margin-top:8px"><span class="si">{icon("download")}</span><div style="padding-right:'
-        '64px"><div class="st">Télécharger chaque jour</div><div class="ss">Les bulletins des massifs de vos zones '
-        'hors ligne, vers 16:30</div></div><span class="sw"></span></div>'
-        f'<div class="srow"><span class="si">{icon("history")}</span><div><div class="st">Garder</div>'
-        '<div class="ss">7 jours · un bulletin expiré n' + Q + 'est jamais affiché</div></div></div>'
-        f'<div class="srow" style="opacity:.55"><span class="si">{icon("public")}</span><div><div class="st">Autres '
-        'pays</div><div class="ss">Suisse, Italie, Autriche… : dans une 2e étape</div></div></div></div>'
-        '<img class="a" src="img/barre-gestes.png" style="left:0;top:891.14px;width:411px;height:22.86px" alt="">'
-        '</div>')
+    def settings_page(source, key=True, others="Suisse, Italie, Autriche… : dans une 2e étape", dim_others=True):
+        key_rows = (
+            f'<div class="srow" style="padding-bottom:4px"><span class="si">{icon("key")}</span><div><div class="st">'
+            'Clé d' + Q + 'API Météo-France</div><div class="ss">Gratuite : un compte sur portail-api.meteofrance.fr, '
+            'l' + Q + 'abonnement « Données Publiques BRA », puis la clé ici. Elle reste sur ce téléphone.</div></div>'
+            '</div><div class="tf"><span class="fl">Clé</span>••••••••••••••••3f9a</div>'
+            '<div style="margin:10px 16px 0 56px;display:flex;align-items:center;gap:12px">'
+            f'<span class="btn tonal">Vérifier</span><span class="ss ok" style="font-size:14px">'
+            f'{icon("check", 18, "#1B7F4B")}Valable · vérifiée le 8 déc. à 16:12</span></div>') if key else ""
+        return (
+            '<div class="page"><img class="a" src="img/reglages-haut.png" style="left:0;top:0;width:411px;height:88px" '
+            f'alt="">{tabs}<div class="a" style="left:0;right:0;top:136px">'
+            f'<div class="srow"><span class="si">{icon("warning")}</span><div style="padding-right:64px"><div class="st">'
+            'Bulletins d' + Q + 'avalanche</div><div class="ss">Pour la couche « Risque d' + Q + 'avalanche » et '
+            'les calques qui suivent le bulletin</div></div><span class="sw"></span></div>'
+            f'<div class="srow" style="min-height:50px"><span class="si">{icon("globe")}</span><div><div class="st">Source'
+            f'</div><div class="ss">{source}</div></div></div>'
+            + key_rows
+            + f'<div class="srow" style="margin-top:8px"><span class="si">{icon("download")}</span><div style="padding-right:'
+            '64px"><div class="st">Télécharger chaque jour</div><div class="ss">Les bulletins des massifs de vos zones '
+            'hors ligne, vers 16:30</div></div><span class="sw"></span></div>'
+            f'<div class="srow"><span class="si">{icon("history")}</span><div><div class="st">Garder</div>'
+            '<div class="ss">7 jours · un bulletin expiré n' + Q + 'est jamais affiché</div></div></div>'
+            f'<div class="srow" style="{"opacity:.55" if dim_others else ""}"><span class="si">{icon("public")}</span>'
+            f'<div><div class="st">Autres pays</div><div class="ss">{others}</div></div></div></div>'
+            '<img class="a" src="img/barre-gestes.png" style="left:0;top:891.14px;width:411px;height:22.86px" alt="">'
+            '</div>')
+
+    settings = settings_page("Météo-France · massifs français")
     screen("07-cle", "Réglages ▸ Avalanche", ["Proposé", "Recommandé", "Q9-A"],
            phone(settings),
            "Un onglet <b>Avalanche</b> de plus dans Réglages, entre Alertes et Stockage ; les onglets sont ceux de la "
@@ -945,6 +973,17 @@ def build():
            "barre du haut et barre de gestes : pièces des captures. Le seul réglage de l'application qui demande "
            "une clé : chacun crée la sienne, aucune clé dans ToolMap. On y arrive aussi par la première activation "
            "(16) et par le bandeau « clé absente ».", g5)
+    screen("07-Q9B-camptocamp", "Q9 B · Par l'API de camptocamp", ["Variante", "Q9-B"],
+           phone(settings_page("camptocamp.org · bulletins de Météo-France au format européen", key=False,
+                               others="Suisse, Italie, Autriche… : par la même source", dim_others=False)),
+           "Rien à régler : pas de clé, la source donne aussi les bulletins des pays voisins. Mais ToolMap dépendrait "
+           "d'un service tiers, gratuit et bénévole, dont les conditions d'usage restent à demander ; s'il change ou "
+           "s'arrête, la couche s'éteint pour tous.", g5)
+    screen("07-Q9C-relais", "Q9 C · Par un relais ToolMap", ["Variante", "Q9-C"],
+           phone(settings_page("Serveur ToolMap · relais des bulletins de Météo-France", key=False)),
+           "Rien à régler non plus : le serveur de coordination (Firebase) garde une seule clé et relaie les "
+           "bulletins. Une clé et un service à tenir pour tous les utilisateurs, et des conditions d'usage de "
+           "Météo-France à vérifier pour une redistribution.", g5)
 
     def catalogue(extra=""):
         """The capture cartes-disponibles-calques with a fourth group (real_maps.catalogue_base: the IGN group's
@@ -1022,9 +1061,8 @@ def build():
            "hors de sa zone n'est ni lue ni téléchargée. Frontières en pointillés violets : ajoutées pour l'aperçu. "
            + drawn, g6)
 
-    def zone_sheet(layer, tab, content):
-        tabs_html = "".join(f'<span class="{"on" if t == tab else ""}">{t}</span>'
-                            for t in ("Pays", "Massif", "Croquis"))
+    def zone_sheet(layer, tab, content, tabs=("Pays", "Massif", "Croquis")):
+        tabs_html = "".join(f'<span class="{"on" if t == tab else ""}">{t}</span>' for t in tabs)
         return (f'<div class="cp">{head("Zone du calque", layer, back=True)}<div class="body">'
                 '<div style="display:flex;align-items:center;gap:12px;padding:14px 16px 0">'
                 '<div class="seg" style="width:184px"><div class="on">Dedans</div><div>Dehors</div></div>'
@@ -1060,10 +1098,23 @@ def build():
            "L'onglet Massif : les massifs des bulletins, groupés par service. Ici IGN Pentes seulement dans le "
            "massif du Mont-Blanc. Toute la vue est dans ce massif, sauf la Suisse, en haut à droite, au-delà du "
            "trait bleu foncé : le contour du massif (ajouté pour l'aperçu), qui suit ici la frontière. IGN Pentes, "
-           "qui débordait en Suisse (01-actuel-carte, en haut à droite), s'arrête au trait. Les traits bleus et "
-           "violets sont les traces de ski de « Rando Hiver ». <span class=w>Carte calculée sur les captures comme "
+           "qui débordait en Suisse (01-actuel-carte, en haut à droite), s'arrête au trait. Les autres traits, bleus "
+           "et violets, sont ceux des calques de « Rando Hiver » (traces de ski, pistes). <span class=w>Carte calculée sur les captures comme "
            "08 : IGN Pentes à 30 % dans le massif, retiré dehors (capture sans IGN Pentes) ; contours des massifs : "
            "EAWS.</span>", g6)
+
+    hand = ('<div class="crow"><span class="rb on"></span><span>Suisse, tracée à la main · zone 1<small>Contour violet '
+            '· 212 points</small></span></div>'
+            '<div class="crow"><span class="rb"></span><span>Croquis du 8 déc. · zone 1<small>Contour bleu · 6 points'
+            '</small></span></div>'
+            '<div class="note" style="padding:6px 16px 8px">Sans contours de pays, la frontière se trace à la main dans '
+            'Traces ▸ Croquis, outil Forme ▸ Zone.</div>')
+    screen("12-Q11D-sans-pays", "Q11 D · Pas de pays", ["Variante", "Q11-D", "Exemple", "Dessiné : cartes"],
+           phone(tl_top + dock(zone_sheet("Carte suisse (exemple)", "Croquis", hand, tabs=("Massif", "Croquis"))),
+                 "syn-pays-propose.jpg"),
+           "Sans pays, la feuille n'a que Massif et Croquis : pour arrêter la carte suisse à la frontière, il faut "
+           "tracer la frontière soi-même dans Croquis, point par point, au plus près. Rien à embarquer (2,0 Mo de "
+           "moins), mais un long travail et une frontière approximative. " + drawn, g6)
 
     zone_pts = " ".join(f"{x / DP:.1f},{y / DP:.1f}" for x, y in ZONE_PX)
     shape = (f'<svg class="a" style="left:0;top:0" width="411" height="914"><polygon points="{zone_pts}" '
@@ -1142,9 +1193,9 @@ def build():
            "Le menu qui s'ouvre en touchant l'anneau du centre (capture menu-point-central, ailleurs qu'à Le Tour) : "
            "coordonnées et leur format « DD ▾ », altitude du relief, trois commandes, trois icônes.", g7)
     screen("19-menu-rapide", "A · Pente et versant dans le menu rapide", ["Proposé", "Recommandé", "Q15-A"],
-           phone(menu + f'<div class="qline">1844{NB}m · <b>pente 10{NB}% S</b> · relief</div>'),
+           phone(menu + f'<div class="qline">1844{NB}m · <b>pente 9{NB}% S</b> · relief</div>'),
            "La capture, sa 2e ligne réécrite : la pente et le versant du centre, tirés du même relief que "
-           "l'altitude (« relief » vaut pour les trois). Ce point : 1844 m, 5,4° (10 %) face au sud, calculés sur le "
+           "l'altitude (« relief » vaut pour les trois). Ce point : 1844 m, 5,4° (9 %) face au sud, calculés sur le "
            "relief Terrarium ; en degrés selon le réglage : « pente 5° S ». « DD ▾ » et le reste ne changent pas. "
            "Surligné jaune pour l'aperçu seulement.", g7)
 
@@ -1283,10 +1334,11 @@ def ui_colours():
     return sorted(set(cols))[:110]
 
 
-def pack():
+def pack(names=None):
+    """The PNG of the folder (or only [names], just captured) in 256 colours, the colours of the interface exact."""
     fixed = ui_colours()
     total = 0
-    for name in sorted(os.listdir(OUT)):
+    for name in sorted(names or os.listdir(OUT)):
         if not name.endswith(".png"):
             continue
         path = os.path.join(OUT, name)
@@ -1301,12 +1353,61 @@ def pack():
     print(f"packed, {total / 1e6:.1f} MB")
 
 
+def check():
+    """Cross-references between the screens, questions.md, the spec and rapport.md: every image named exists, every
+    image is shown by a question, every tag Qn-X is an option of question n, every slope given in degrees and in
+    percent agrees (100 tan), and the example bulletin is the same everywhere."""
+    pngs = sorted(f[:-4] for f in os.listdir(OUT) if f.endswith(".png"))
+    texts = {name: open(path, encoding="utf-8").read() for name, path in (
+        ("questions.md", os.path.join(OUT, "questions.md")), ("rapport.md", os.path.join(OUT, "rapport.md")),
+        ("spec", os.path.join(ROOT, "docs", "specs", "slope-zone-maps.md")))}
+    tags = []
+    for f in sorted(os.listdir(SCREENS)):
+        if f.endswith(".html") and f[:2].isdigit():
+            raw = open(os.path.join(SCREENS, f), encoding="utf-8").read()
+            texts[f] = html.unescape(re.sub(r"<[^>]+>", " ", raw))
+            tags += [(t, f) for t in re.findall(r'<span class="tag[^"]*">(Q\d+-[A-Z])</span>', raw)]
+    problems = []
+    for name, text in texts.items():
+        for tok in set(re.findall(r"`(\d\d(?:-[A-Za-z0-9-]+)?)`", text) + re.findall(r"\b(\d\d-[A-Za-z][\w-]*)", text)):
+            if tok.isdigit() and name == "spec" and tok not in {p[:2] for p in pngs}:
+                continue  # a number, not an image (e.g. `87`, the hexadecimal of the orientations)
+            if not any(p == tok or p.startswith(tok + "-") for p in pngs):
+                problems.append(f"{name}: no image {tok}")
+    problems += [f"questions.md: image {p} shown by no question" for p in pngs if p not in texts["questions.md"]]
+    options, current = set(), None
+    for line in texts["questions.md"].splitlines():
+        m = re.match(r"\*\*(\d+)\.", line) or re.match(r"- \*\*([A-Z])\.", line)
+        if m and m.group(1).isdigit():
+            current = m.group(1)
+        elif m and current:
+            options.add(f"Q{current}-{m.group(1)}")
+    problems += [f"{f}: tag {t} is no option of questions.md" for t, f in tags if t not in options]
+    sp_ = r"[ \u202f\u00a0]?"
+    pairs = 0
+    for name, text in texts.items():
+        found = [(a, b) for a, b in re.findall(r"(\d+(?:,\d)?)°" + sp_ + r"=" + sp_ + r"(\d+)" + sp_ + "%", text)]
+        found += [(a, b) for b, a in re.findall(r"(\d+)" + sp_ + r"%" + sp_ + r"\((\d+(?:,\d)?)°\)", text)]
+        found += re.findall(r"(\d+(?:,\d)?)°" + sp_ + r"\((\d+)" + sp_ + r"%\)", text)
+        for a, b in found:
+            pairs += 1
+            if round(100 * math.tan(math.radians(float(a.replace(",", "."))))) != int(b):
+                problems.append(f"{name}: {a}° is not {b} %")
+        for m in re.finditer(r"(\d) au-dessus de 2200" + sp_ + r"m, (\d) en dessous", text):
+            if m.groups() != ("3", "2"):
+                problems.append(f"{name}: another example bulletin, {m.group(0)}")
+    print(f"{len(pngs)} images, {len(options)} options, {len(tags)} tags, {pairs} slopes in ° and %")
+    print("\n".join(problems) if problems else "no problem")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "write"
     if cmd == "write":
         write()
     elif cmd == "pack":
-        pack()
+        pack(sys.argv[2:])
+    elif cmd == "check":
+        check()
     elif cmd == "calibrate":
         calibrate()
     elif cmd == "compare":

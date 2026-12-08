@@ -408,6 +408,9 @@ def draw_all(out):
 
     # Q4 B: only the faces of the bulletin. No valid bulletin: grey slopes.
     save_jpeg(ref.with_map(over(ref.map, risk(tr, "B", other_alpha=0.0))), out, "rh-risque-versants.jpg")
+    # Q5 B and C: the morning of the example (2 everywhere, 3 above 2200 m from noon).
+    morning = dict(BULLETIN, above=2)
+    save_jpeg(ref.with_map(over(ref.map, risk(tr, "B", bulletin=morning))), out, "rh-risque-matin.jpg")
     save_jpeg(ref.with_map(over(ref.map, grey_slopes(tr))), out, "rh-sans-bulletin.jpg")
 
     # Night mode: the night shot, its map with the risk layer, darkened like the rest of the map.
@@ -419,7 +422,15 @@ def draw_all(out):
     save_jpeg(lit(ref.with_map(risk_b), cc), out, "rh-risque-B-cartes.jpg")
 
     # Q7 A: SnowBase Map above the snow of the bulletin, face by face.
-    save_jpeg(ref.with_map(snow_above(soft_step(tr["elev"], snow_limit(tr)))), out, "rh-neige.jpg")
+    snow = snow_above(soft_step(tr["elev"], snow_limit(tr)))
+    save_jpeg(ref.with_map(snow), out, "rh-neige.jpg")
+    # Q8 A: « Rando Hiver » once the bulletins are set, both at once: IGN Pentes at the opacity of Q6 A over SnowBase
+    # Map above the snow of Q7 A (« Cartes » tab lit), and with the risk layer added on top. The snow shots carry
+    # IGN Pentes at 30 %: the rest of its opacity is added with the difference of the shots at 100 % and without it
+    # (exact where the snow is the reference's, IGN Pentes being on top of SnowBase Map).
+    rando = snow + (opacity - IGN_OPACITY)[..., None] * (full.map - sans.map)
+    save_jpeg(lit(ref.with_map(rando), cc), out, "rh-bulletin-cartes.jpg")
+    save_jpeg(lit(ref.with_map(over(rando, risk(tr, "B"))), cc), out, "rh-risque-B-bulletin-cartes.jpg")
 
     # Q10: IGN Pentes only inside a zone of « Croquis », or only inside the Mont-Blanc massif (with its outline).
     inside = polygon_px_mask(ZONE_PX)
@@ -515,7 +526,7 @@ def catalogue_base(out):
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Maps no capture covers (zoom 11 and 10): drawn from the elevations, same scale rule as the capture
+# Zoom 11 and 10: their own shots; the example's Swiss and Italian maps drawn from the elevations
 # ---------------------------------------------------------------------------------------------------------------
 
 def app_zoom_to_tiles(app_zoom):

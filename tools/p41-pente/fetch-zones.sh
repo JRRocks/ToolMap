@@ -3,8 +3,8 @@
 # cache outside the repository (nothing is downloaded again).
 #   EAWS micro-regions (the massifs of the bulletins: FR-01 to FR-74 are the Météo-France massifs), CC0 1.0,
 #   gitlab.com/eaws/eaws-regions;
-#   countries with their maritime part at 100 m, derived from OpenStreetMap (ODbL 1.0, « © OpenStreetMap
-#   contributors »), npm package @geo-maps/countries-maritime-100m 0.6.0.
+#   countries with their maritime part at 100 m, derived from OpenStreetMap (ODbL 1.0, « © contributeurs
+#   OpenStreetMap (ODbL) », as the app writes it), npm package @geo-maps/countries-maritime-100m 0.6.0.
 set -euo pipefail
 cache="${TOOLMAP_ZONE_CACHE:-$HOME/.cache/toolmap/zones}"
 mkdir -p "$cache"

@@ -3,9 +3,12 @@
 Session cloud `p41-pente-zone` du 2026-12-08, consigne `docs/BRIEF-p41-pente-zone.md`. Conception seulement : aucun
 code de l'application, ni journal, ni plan, ni `version.properties` ; `.conception-privee` gardé à la racine.
 
-**Deuxième version.** La première (26 écrans dessinés à main levée, 13 questions) a été essayée par la session maître
-sur l'émulateur ; ses 12 remarques sont reprises au § 2. Les aperçus sont refaits sur les captures de l'application
-réelle (0.4.293) à leur vraie taille ; `questions.md` passe à 16 questions.
+**Troisième version.** La première (26 écrans dessinés à main levée, 13 questions) a reçu 12 remarques de la session
+maître (§ 3). La deuxième (37e6069 : 42 écrans sur 16 captures de l'application 0.4.293, 16 questions) a été essayée
+à son tour : 6 remarques corrigées, 6 en partie, 22 points nouveaux ; les captures que demandait son rapport sont
+arrivées avec ce contre-essai (41 captures, 6052442). Cette version reprend chaque point (§ 2) : 48 écrans, où tout
+ce qui ne change pas est pris dans une capture avec son opacité exacte, et un contrôle des renvois entre écrans,
+questions, spec et rapport (`preview_screens.py check`).
 
 ## 1. Ce que j'ai fait
 
@@ -13,73 +16,149 @@ réelle (0.4.293) à leur vraie taille ; `questions.md` passe à 16 questions.
    « Rando Hiver », 111 fusion, 116 erreurs, 119 moteur natif, 123 plage de zoom, 124 conception privée),
    `docs/specs/elevation-maps.md`, `docs/specs/native-engine.md` et le code : `ElevationMask`, `LayerConfig`,
    `LayerElevation`, `TileInterceptor.masked`, `ElevationMasker`, `MaskRaster`, `DisplayConditionsPanel`,
-   `LayerSheet`, `MapsPanelRenderTest`, `CenterQuickMenu`, `AppSettings` (mode nuit, unité de pente).
+   `LayerSheet`, `MapsPanelRenderTest`, `CenterQuickMenu`, `AppSettings` (mode nuit, unité de pente), et pour cette
+   version `MapInfoBoxes`, `ScaleBar`, `CenterPoint`, `AvailableMapsScreen` (`GroupHeader`) et les textes de Croquis
+   (`strings.xml`).
 2. Étudié les données : bulletin de Météo-France (format XML, API « Données Publiques BRA », clé), bulletins
    européens (CAAML v6), contours des massifs (EAWS) et des pays (OpenStreetMap, Natural Earth), altitudes Terrarium,
    licences.
 3. Prototypé le calcul (`tools/p41-pente/`) : gradient de Horn, pente et orientation sans trigonométrie par pixel,
    couleurs du risque, masque de zone, en Python (images), Java (comme la référence Kotlin) et Rust (comme le moteur) ;
    mesuré les coûts et vérifié la parité au bit près entre Java et Rust.
-4. Écrit la spécification `docs/specs/slope-zone-maps.md`, mise à jour pour cette deuxième version.
-5. Refait les aperçus : **42 écrans** (7 groupes, de « Aujourd'hui » aux petites décisions) sur les 16 captures de
-   `docs/previews/p41-captures/`, un PNG par écran dans ce dossier, son HTML dans `ecrans/`, la page `index.html` qui
-   les rassemble ; méthode au § 3.
-6. Réécrit `questions.md` : **16 questions**, ma recommandation en premier, chaque question avec ses images.
+4. Écrit la spécification `docs/specs/slope-zone-maps.md`, mise à jour à chaque version (pour celle-ci : § 4.4, 4.5,
+   5.3, 5.6, 5.10, 5.11, 6.1, 6.2 et 7).
+5. Refait les aperçus : **48 écrans** (7 groupes, de « Aujourd'hui » aux petites décisions) sur les captures de
+   `docs/previews/p41-captures/` (les 16 premières et les 41 nouvelles), un PNG par écran dans ce dossier, son HTML
+   dans `ecrans/`, la page `index.html` qui les rassemble ; méthode au § 4.
+6. Tenu `questions.md` : **16 questions**, ma recommandation en premier, chaque question avec ses images ; les
+   variantes qui n'avaient que du texte ont maintenant la leur (Q5 B et C, Q9 B et C, Q11 D).
 
-## 2. Les 12 remarques de la session maître et ce que j'en ai fait
+## 2. Le contre-essai de la deuxième version et ce que j'en ai fait
 
-| # | Remarque | Ce que montre la deuxième version |
+### 2.1 Les 22 points nouveaux
+
+| # | Point | Ce que montre la troisième version |
 |---|---|---|
-| 1 | « Rando Hiver » a cinq calques ; partir de `rando-hiver-z14.jpg` | Toutes les cartes de « Rando Hiver » partent de cette capture (zoom 14, centre 45.97860, 6.95670, 1854 m). Ce que la proposition change est calculé sur elle, à son échelle exacte (13,27 m par dp, 1:84 059) et marqué « Approché : carte ». |
-| 2 | Textes exacts de « Cartes et calques » et de la fiche | Textes, vignettes et tailles relevés sur les captures : « Rando Hiver · 5 cartes », « 5 dessinées au zoom 14 », « IGN Pentes (montagne) », « Rando Hiver · 1re carte sur 5 », « Actif au zoom 14 », « Visible à partir du zoom 13 », curseur à 30 %, « À partir du zoom 13 · toutes altitudes », « Plus — Détails · mettre à jour · ne plus afficher ». Favori modifié : « Rando Hiver (modifié) » et « Mettre à jour / Nouveau… ». Une ligne nouvelle a un fond vert pâle et la légende le dit. |
-| 3 | Le cadre Chamonix – Zermatt n'existe pas dans le catalogue | L'exemple est expliqué sous l'image, hors du téléphone : il suppose une carte suisse ajoutée du « Catalogue en ligne » et une carte italienne importée (.aqx). Étiquettes « Exemple » et « Dessiné : fond » (`11-…`). |
-| 4 | Habillage de la carte ; où vont le bandeau et la légende | Pastilles, + − ⇄, anneau du centre et barre du bas sont ceux de la capture ; pas d'échelle en bas à gauche ; l'onglet Cartes n'est allumé que quand sa feuille est ouverte. La légende va **sous les trois pastilles**, à la place et dans le style du bandeau d'alerte (capture `alerte-bandeau`) ; + − ⇄ et le bas de la carte restent libres. |
-| 5 | Textes du panneau | « dès 1550 m », pastilles en gras sans coche, « dès 35° » pour la pente ; ET / OU et la phrase seulement quand la plage de zoom et une autre condition sont réglées, comme dans l'application ; phrase proposée : « Visible à partir du zoom 13, sur les pentes dès 35° des versants NW à E seulement. » |
-| 6 | Contradictions entre écrans, questions et spec | Écrans, questions et spec relus ensemble : mêmes numéros, mêmes valeurs d'exemple, mêmes textes. |
-| 7 | Le réglage « Unité de pente » est sur Pourcents par défaut | Question 2 nouvelle et aperçu `02-A-pourcents` (« dès 70 % ») ; recommandation : suivre le réglage partout. |
-| 8 | Noms et sens déjà pris dans l'application | « Croquis » et son outil Forme ▸ Zone ; les hachures veulent déjà dire « Interdit » dans Croquis, donc **gris uni** sans bulletin valable, plus de hachures ; « Télécharger une zone… » repris tel quel ; lettres des versants de l'application (N, NE, E, SE, S, SW, W, NW), question 14 et image `18`. |
-| 9 | Chemins non dessinés | Dessinés : groupe « Calculées par ToolMap » du catalogue (`17`), première activation (`16`), onglet Avalanche des Réglages avec ses voisins (`07`), onglet Massif (`12-zone-massif`), variantes B et C du panneau (`03`, `04`), d'IGN Pentes (`08-B`), de la saison (`14-B`, `14-C`), de « Rando Hiver » (`15-calques-B`). Retirés, avec la raison dans `questions.md` : recolorer la Pistes Layer (les pistes sont sécurisées) et un éditeur de forme propre au panneau (il referait l'outil Forme de Croquis). |
-| 10 | Dialogues et feuilles | Boutons bleu foncé, voile sur toute la page (barre du bas comprise), barre d'état sur les pages de réglages, dialogue de saisie de la pente sur le modèle du dialogue réel du zoom (`02-A-dialogue`) ; la feuille « Zone du calque » s'applique tout de suite, avec ← et sans Annuler / OK. |
-| 11 | Vraisemblance | Monthey retiré de l'exemple (villes : Chamonix, Martigny, Sion, Zermatt, Aoste), « relief calculé au pas de 30 m », heures en HH:mm (« 16:00 »). |
-| 12 | Détails | Écran de 411 dp ; thème sombre et « Mode nuit » (cartes assombries, menus et traces inchangés) dessinés (`20-…`) ; menu rapide du centre : question oui / non (15) ; « © OpenStreetMap contributors » sous les contours des pays. |
+| 1 | Pastilles et anneau redessinés de façon inexacte (`10`, `11`, `12`, `20-sombre`) | Plus rien n'est redessiné : pastilles, anneau, + − ⇄ et barre du bas sont ceux de la capture au même zoom et dans le même thème, `rando-hiver-z14-reference` (zoom 14), `rando-hiver-z11-chamonix` (`10-massifs`), `rando-hiver-z10-chamonix-zermatt` (`11-*`, `12-zone-pays`, `12-Q11D-sans-pays`), `conditions-zoom-altitude-sombre` (`20-sombre`). D'où la barre d'échelle de l'application (« 500 m », « 5 km », « 10 km », trait de 2 dp), l'anneau sans point, les trois icônes turquoise et sans liseré en thème sombre. La légende de chaque image dit de quelle capture ils viennent. |
+| 2 | + − ⇄ collés avec un morceau d'une autre carte ; halo en mode nuit | Les boutons restent sur leur capture, avec sa carte. Leur opacité vient de la capture en mode nuit, qui assombrit la carte (× 0,40) et pas eux : sur chaque bord et chaque ombre, la part du bouton et celle de la carte (§ 4). Là où l'application les remonte au-dessus d'un panneau, ils sont découpés ainsi, sans fond de carte ; en mode nuit, l'assombrissement suit le même bord : ni liseré, ni halo, ni bout de trace. |
+| 3 | `19` n'est pas le vrai menu | `19-menu-rapide-actuel` est la capture `menu-point-central` ; `19-menu-rapide` est la même capture, sa 2e ligne réécrite : « 1844 m · pente 9 % S · relief » (5,4° calculés au point de la capture, « pente 5° S » en degrés). « DD ▾ », taille, lignes et icônes sont ceux de l'application. |
+| 4 | Catalogue (`16`, `17`) différent de l'écran réel | `17` est la capture `cartes-disponibles-calques` (« ✓ Calques », crédit et taille des groupes, « Ajouter une carte » à sa place, barre de gestes) ; le groupe nouveau « Calculées par ToolMap » est une copie du groupe IGN, textes, vignette et interrupteur réécrits aux places relevées (interrupteur de 278,9 à 331 dp, ⋮ aligné sur les autres cartes). Son crédit tient sur deux lignes, une par source, sans taille : l'application ne montre la taille d'un groupe que si elle n'est pas nulle (`GroupHeader`), et la couche ne se télécharge pas. `16` pose son dialogue sur cette page. |
+| 5 | `05-E` contredit la spec | Une seule règle, celle de la spec (§ 5.10) : niveau 2 : 40°, 3 : 35°, 4 : 30° sur les versants signalés, 5° de plus ailleurs. Bandeau et carte de `05-E` la suivent : au niveau 3, 35° de NW à E et 40° ailleurs ; au niveau 2, 40° et 45°. |
+| 6 | `05-A` : le 5 rouge comme le 4 | Le 5 en damier rouge et noir, dans le bandeau comme sur la carte, comme Q3 A et la spec. |
+| 7 | `10-massifs` au zoom 11 sans bandeau, pentes colorées une à une | Toujours au zoom 11 (capture `rando-hiver-z11-chamonix`, 1:673,139), mais chaque massif teinté à plat (25 %) à la couleur de son niveau le plus fort, son chiffre là où le bandeau, les boutons et la barre ne le cachent pas, et le bandeau à sa place (il dit le bulletin du massif du centre). La spec dit la même chose (§ 5.6 et 5.11). |
+| 8 | `02-A-pourcents` : « centre 70 % » touche « 173 % et + » | Les trois libellés répartis sur la ligne, comme dans l'application (`SpaceBetween`). |
+| 9 | Saisie au clavier | `02-A-dialogue` : le dialogue à la place et à la taille du vrai (320 × 255 dp, à 161 dp du haut, `dialogue-zoom-du-calque`), le clavier de cette capture, le panneau remonté au-dessus du clavier avec la barre. `14` : plus de champ en saisie ; « Du » et « Au » ouvrent le calendrier de Material (DatePicker), sans clavier, et seuls le jour et le mois comptent (« 1 déc. »). « Toute l'année » entre dans les préréglages de la spec (§ 7) : il vide les deux champs. |
+| 10 | Deux formes de « Ajouter une condition » | Une seule partout : bouton texte avec « + ». |
+| 11 | Nouveautés et cartes calculées mal signalées | Lignes, puces et barres nouvelles sur fond vert pâle dans tous les écrans (`02-*`, `03`, `04`, `09-neige-propose`, `14-*`, `15-*`…). « Approché : carte » sur chaque image dont la carte est calculée : `02-A-dialogue`, tous les `05-*`, `06-*` et `20-*`, et les `15-*`, dont la carte suit maintenant le bulletin (§ 4). |
+| 12 | Les images de Q3 B et de Q4 B titrées toutes deux « 05 · B » | Titres et fichiers distincts : `05-B-couleurs` (Q3 B) et `05-Q4B-versants` (Q4 B) ; de même pour les images nouvelles des variantes (`05-Q5B-heure`, `05-Q5C-matin`, `07-Q9B-camptocamp`, `07-Q9C-relais`, `12-Q11D-sans-pays`). |
+| 13 | Lettres des roses à cheval sur les traits | Chaque lettre au centre de son secteur (`18-points-cardinaux`, `06-bulletin`). |
+| 14 | `07-cle` : onglets trop grands, barre de gestes absente | Onglets à la taille, aux places et aux écarts relevés sur `reglages-onglets-fin` ; barre d'état, barre du haut et barre de gestes : pièces des captures. |
+| 15 | Favori modifié dessiné nulle part | `15-calques-A-modifie`, d'après `cartes-et-calques-rando-hiver-modifie` : « Rando Hiver (modifié) · 6 cartes », puce en pointillé avec un point, « Ajoutée depuis le favori », « Mettre à jour » et « + Nouveau… » (puce et boutons : pièces de la capture). |
+| 16 | Unités | En pourcents, le réglage par défaut : `02-A-pourcents`, `05-B-couleurs`, `16-premiere-fois` et `19-menu-rapide` ; les autres images sont en degrés et leur légende donne la phrase en pourcents. Q13 donne chaque phrase dans les deux unités (« Pentes de 58 % et plus » / « de 30° et plus »). |
+| 17 | Puce « Rando été » coupée | Prise entière dans la capture. |
+| 18 | `12-zone-massif` : effet et contour sur une bande de 12 dp | La carte de « Rando Hiver » au zoom 14, presque toute dans le massif du Mont-Blanc : IGN Pentes s'arrête au contour du massif (trait bleu foncé, ajouté pour l'aperçu), qui suit la frontière suisse en haut à droite. La légende dit ce que sont les autres traits (calques de « Rando Hiver » : traces de ski, pistes). |
+| 19 | Sous-titres de Croquis inventés | Ceux que Croquis écrit : « Contour bleu · 6 points », « Hachures rouges : Interdit · 9 points » (`13-zone-forme`, `12-Q11D-sans-pays`, spec § 6.1). |
+| 20 | `20-sombre` : « le reste est celui de 05-B » faux | `20-sombre` part de la capture en thème sombre : + − ⇄ sombres à signe turquoise, ramenés à leur place sans le panneau ; la légende le dit. |
+| 21 | Chiffres des niveaux éteints illisibles | Seul le fond pâlit, le chiffre reste plein. Contraste du chiffre sur son fond pâli : 7,4:1 à 15,9:1 en clair, 4,9:1 à 10,7:1 en sombre (jeux A et B), contre 1,2:1 à 2,5:1 avant. |
+| 22 | Trois formes de la mention OpenStreetMap | Une seule, celle que l'application écrit déjà : « © contributeurs OpenStreetMap (ODbL) » (questions, spec § 6.1 et 6.2, `12-zone-pays`, outils). |
+
+### 2.2 Les remarques en partie corrigées et les images qui manquaient
+
+- **2** (favori modifié, puce « Rando été ») : points 15 et 17.
+- **4** (habillage de la carte) : points 1 et 2. L'en-tête de `questions.md` dit maintenant d'où vient chaque pièce :
+  pastilles, anneau, + − ⇄ et barre de la capture au même zoom et dans le même thème, déplacés seulement là où
+  l'application les remonte au-dessus d'un panneau ; catalogue, menu rapide, Réglages et favori modifié posés sur
+  leurs captures.
+- **6** (contradictions) : points 5, 6, 7, 12 et 15, et une erreur trouvée en relisant (la pente du menu rapide, 9 %
+  et non 10 %). Pour ne plus l'affirmer sans preuve : `preview_screens.py check` vérifie que chaque image nommée par
+  les questions, la spec, le rapport ou une légende existe, que chaque image sert une question, que chaque étiquette
+  « Qn-X » est une option de la question n, que chaque pente donnée en degrés et en pourcents concorde (100 × tan) et
+  que le bulletin d'exemple est partout le même ; résultat : « 48 images, 45 options, 37 tags, 14 slopes in ° and %,
+  no problem ». Les valeurs qu'il ne voit pas (enneigement, heures, dates) viennent d'un seul endroit, le bulletin
+  d'exemple de `real_maps.py`.
+- **7** (unités) : points 8 et 16.
+- **10** (clavier et panneau) : point 9.
+- **12** (détails) : points 3, 1, 2, 20 et 21.
+- **Images qui manquaient** : `05-Q5B-heure` et `05-Q5C-matin` (Q5 B et C, même bulletin, 2 le matin et 3
+  l'après-midi au-dessus de 2200 m), `07-Q9B-camptocamp` et `07-Q9C-relais` (Q9 B et C), `12-Q11D-sans-pays`
+  (Q11 D). Q11 B (l'Europe seule) donnerait en Europe les mêmes images que A ; Q11 C (Natural Earth) ne se verrait
+  qu'au zoom 14, sur une carte suisse qui n'existe pas dans l'application : la question le dit, sans image.
+
+Ce que la session maître a noté comme juste l'est resté : les captures « Aujourd'hui », la géométrie du panneau, le
+dialogue de `14`, la place du bandeau, les valeurs d'exemple, le mode nuit, la feuille Zone, rien de privé.
+
+## 3. Les 12 remarques de la première version
+
+| # | Remarque | Ce que montrent les aperçus |
+|---|---|---|
+| 1 | « Rando Hiver » a cinq calques ; partir de `rando-hiver-z14.jpg` | Toutes les cartes de « Rando Hiver » partent de `rando-hiver-z14-reference` (zoom 14, centre 45.97860, 6.95670, 1854 m, toutes les tuiles chargées), qui remplace `rando-hiver-z14.jpg`. Ce que la proposition change est calculé sur les captures, à leur échelle exacte (13,27 m par dp, 1:84,059), et marqué « Approché : carte ». |
+| 2 | Textes exacts de « Cartes et calques » et de la fiche | Textes, vignettes et tailles relevés sur les captures : « Rando Hiver · 5 cartes », « 5 dessinées au zoom 14 », « IGN Pentes (montagne) », « Rando Hiver · 1re carte sur 5 », « Actif au zoom 14 », « Visible à partir du zoom 13 », curseur à 30 %, « À partir du zoom 13 · toutes altitudes », « Plus — Détails · mettre à jour · ne plus afficher ». Le favori modifié est dessiné d'après sa capture (`15-calques-A-modifie`), les puces sont entières. Une ligne nouvelle a un fond vert pâle et la légende le dit. |
+| 3 | Le cadre Chamonix – Zermatt n'existe pas dans le catalogue | L'exemple est expliqué sous l'image, hors du téléphone : il suppose une carte suisse ajoutée du « Catalogue en ligne » et une carte italienne importée (.aqx). Étiquettes « Exemple » et « Dessiné : cartes » : ces deux cartes sont dessinées d'après le relief, sous le cadre réel de la capture au zoom 10. |
+| 4 | Habillage de la carte ; où vont le bandeau et la légende | Pastilles, anneau, + − ⇄ et barre du bas sont ceux de la capture au même zoom et dans le même thème, avec leur opacité exacte (§ 2.1, points 1 et 2) ; l'onglet Cartes n'est allumé que quand sa feuille est ouverte. La légende va **sous les trois pastilles**, à la place et dans le style du bandeau d'alerte (capture `alerte-bandeau`) ; + − ⇄ et le bas de la carte restent libres. |
+| 5 | Textes du panneau | « dès 1550 m », pastilles en gras sans coche, « dès 35° » pour la pente (« dès 70 % » en pourcents) ; ET / OU et la phrase seulement quand la plage de zoom et une autre condition sont réglées, comme dans l'application ; phrase proposée : « Visible à partir du zoom 13, sur les pentes dès 35° des versants NW à E seulement. » |
+| 6 | Contradictions entre écrans, questions et spec | Celles du contre-essai sont levées (§ 2.1) et le contrôle `preview_screens.py check` vérifie les renvois et les unités (§ 2.2). |
+| 7 | Le réglage « Unité de pente » est sur Pourcents par défaut | Question 2 et quatre images en pourcents (`02-A-pourcents`, `05-B-couleurs`, `16-premiere-fois`, `19-menu-rapide`) ; phrases de Q13 dans les deux unités ; recommandation : suivre le réglage partout. |
+| 8 | Noms et sens déjà pris dans l'application | « Croquis » et son outil Forme ▸ Zone, avec ses sous-titres réels ; les hachures veulent déjà dire « Interdit » dans Croquis, donc **gris uni** sans bulletin valable ; « Télécharger une zone… » repris tel quel ; lettres des versants de l'application (N, NE, E, SE, S, SW, W, NW), question 14 et image `18`. |
+| 9 | Chemins non dessinés | Dessinés : groupe « Calculées par ToolMap » du catalogue (`17`), première activation (`16`), onglet Avalanche des Réglages (`07-cle`), onglet Massif (`12-zone-massif`), variantes du panneau (`03`, `04`), d'IGN Pentes (`08-B`), de la saison (`14-B`, `14-C`), de « Rando Hiver » (`15-calques-B`, `15-calques-A-modifie`), des bulletins (`07-Q9B`, `07-Q9C`), de l'heure (`05-Q5B`, `05-Q5C`), des pays (`12-Q11D`). Retirés, avec la raison dans `questions.md` : recolorer la Pistes Layer (les pistes sont sécurisées) et un éditeur de forme propre au panneau (il referait l'outil Forme de Croquis). |
+| 10 | Dialogues et feuilles | Boutons bleu foncé, voile sur toute la page (barre du bas comprise), barre d'état sur les pages de réglages, dialogue de saisie de la pente à la place et à la taille du dialogue réel du zoom, le panneau remonté au-dessus du clavier (`02-A-dialogue`) ; la feuille « Zone du calque » s'applique tout de suite, avec ← et sans Annuler / OK. |
+| 11 | Vraisemblance | Monthey retiré de l'exemple (villes : Chamonix, Martigny, Sion, Zermatt, Aoste), « relief calculé au pas de 30 m », heures en HH:mm (« 16:00 »). |
+| 12 | Détails | Écran de 411 dp ; « Mode nuit » sur sa capture (cartes assombries, menus et traces inchangés) et thème sombre sur la sienne (`20-*`) ; menu rapide du centre sur sa capture, question oui / non (15) ; « © contributeurs OpenStreetMap (ODbL) » sous les contours des pays. |
 
 Ce que la session maître a noté comme non vérifiable sur l'émulateur l'est toujours : l'API de Météo-France et une
-clé, les noms des régions suisses, une légende officielle d'IGN Pentes, la lisibilité au soleil (§ 7).
+clé, les noms des régions suisses, une légende officielle d'IGN Pentes, la lisibilité au soleil (§ 8).
 
-## 3. Comment les aperçus sont faits
+## 4. Comment les aperçus sont faits
 
 - **Base** : les captures de l'émulateur de `docs/previews/p41-captures/` (0.4.293, 1080 × 2400 px, 420 dpi, soit
   2,625 px par dp et un écran de 411 × 914 dp). Chaque écran HTML fait 411 × 914 px CSS, un px CSS pour un dp.
-- **Mesures** : positions et tailles relevées au pixel sur les captures (pastilles, en-têtes, barres de plage, pouces,
-  repère brun, lignes, feuilles, textes) ; par exemple les barres vont de 154,1 à 341,1 dp, le texte des pastilles
-  fait 13,1 dp, la feuille « Cartes et calques » commence à 327,2 dp.
-- **Contrôle** : `preview_screens.py calibrate` redessine en HTML trois écrans réels (conditions de SnowBase Map,
+- **Habillage de la carte, au pixel** (`real_maps.py`) : la capture en mode nuit a la même vue que la capture de
+  référence, sa carte assombrie (× 0,40) et son habillage intact. Les deux ensemble donnent, pixel par pixel, la part
+  de l'habillage (pastilles, anneau, + − ⇄, barre du bas, leurs bords et leurs ombres) et son opacité. Le bord d'un
+  bouton est refait d'après sa forme (là où une trace sombre passait dessous), ses ombres lissées. Une autre carte
+  se pose alors exactement sous l'habillage : écran = habillage + (1 − opacité) × carte ; là où l'habillage est
+  plein, les pixels de la capture restent tels quels (textes des pastilles, barre).
+- **Autres zooms et thème sombre** : les captures aux zooms 11 et 10 gardent leur carte et leur habillage, découpé
+  avec l'opacité mesurée au zoom 14 (la pastille d'échelle, plus longue, allongée d'autant). Le thème sombre part de
+  la capture du panneau en thème sombre, qui a la même carte au pixel près : ce que la carte nouvelle change sur
+  l'écran clair, elle le change de même sur l'écran sombre ; ses + − ⇄, remontés par le panneau, sont ramenés à leur
+  place.
+- **Cartes « Approché : carte »** : IGN Pentes à une opacité o = la capture sans IGN Pentes + o × (la capture à
+  100 % − la capture sans) ; SnowBase Map au-dessus d'une limite = pixel par pixel la capture sans SnowBase Map ou
+  celle de SnowBase Map partout ; les deux à la fois (`15-*`) = la seconde, plus l'opacité au-delà de 30 % par la
+  première (exact là où la neige est celle de la référence, IGN Pentes étant au-dessus de SnowBase Map) ; mode nuit
+  = la carte × 0,40. Ce qui est nouveau (pente, versant, couche de risque, zones, massifs) vient du relief Terrarium
+  géoréférencé sur les captures (13,3 m par dp au zoom 14) : juste aux pentes près, pas au pixel près.
+- **Écrans** : catalogue (`16`, `17`), menu rapide (`19`), Réglages (`07`) et favori modifié (`15-calques-A-modifie`)
+  sont posés sur leurs captures, et ce qui est nouveau est écrit en HTML aux places, tailles et couleurs relevées au
+  pixel (par exemple les barres du panneau vont de 154,1 à 341,1 dp, le texte des pastilles fait 13,1 dp, la feuille
+  « Cartes et calques » commence à 327,2 dp). Pièces découpées des captures : barre du bas, + − ⇄, clavier, barre
+  d'état et barre du haut des Réglages, barre de gestes, vignettes, puces et boutons du favori.
+- **Contrôles** : `preview_screens.py calibrate` redessine en HTML trois écrans réels (conditions de SnowBase Map,
   « Cartes et calques », fiche d'IGN Pentes) ; `capture.js --phone 2.625` les capture à l'échelle des captures ;
-  `compare` les met côte à côte et soustrait : textes et contrôles tombent au dp près.
-- **Cartes** : `real_maps.py` retire, renforce ou découpe IGN Pentes sur la capture de « Rando Hiver » d'après le
-  relief (Terrarium, géoréférencé sur la capture), dessine la couche de risque, la zone de Croquis et les fonds des
-  autres zooms ; chaque image le dit par son étiquette.
+  `compare` les met côte à côte et soustrait : textes et contrôles tombent au dp près. `preview_screens.py check`
+  vérifie les renvois et les unités (§ 2.2).
 - **PNG** : Chromium (Playwright) à l'échelle 2, puis 256 couleurs : les couleurs de l'interface sont gardées exactes
   (palette fixe tirée du CSS), le reste suit la carte (tramage de Floyd–Steinberg).
 
-## 4. Ce qui est proposé, en bref
+## 5. Ce qui est proposé, en bref
 
 **N1 (P41.1)**
 - **Pente et orientation**, deux nouvelles conditions d'affichage de tout calque, à côté du zoom et de l'altitude,
-  ajoutées par « Ajouter une condition » : tirées des mêmes tuiles d'altitudes (Terrarium, ≈ 30 m dans les Alpes),
+  ajoutées par « Ajouter une condition » : tirées des mêmes tuiles d'altitudes (Terrarium, ≈ 30 m dans les Alpes),
   par le même chemin (requête de l'URL des tuiles, intercepteur, masque par pixel, moteur Rust) ; en degrés ou en
   pourcents selon le réglage « Unité de pente ».
 - **Le bulletin de Météo-France** lu par l'application, avec la clé gratuite de chaque utilisateur (Réglages ▸
   Avalanche), gardé hors ligne, jamais utilisé après sa fin de validité.
 - **Une couche « Risque d'avalanche »** dessinée par l'application (groupe « Calculées par ToolMap » du catalogue) :
-  les pentes de 30° et plus prennent la couleur du niveau de leur massif et de leur altitude, fort sur les versants
-  signalés, pâle ailleurs ; jeu recommandé : échelle chaude, sans vert ; légende sous les pastilles ; **gris uni**
-  quand il n'y a pas de bulletin valable ; une mise en garde à la première activation.
+  les pentes de 30° (58 %) et plus prennent la couleur du niveau de leur massif et de leur altitude, fort sur les
+  versants signalés, pâle ailleurs ; jeu recommandé : échelle chaude, sans vert ; légende sous les pastilles ; **gris
+  uni** quand il n'y a pas de bulletin valable ; une mise en garde à la première activation.
 - **IGN Pentes et SnowBase Map « selon le bulletin »** : IGN Pentes garde ses couleurs et le bulletin règle son
-  opacité (75 % et 55 % sur les versants signalés, 30 % ailleurs), par une ligne de sa fiche ; SnowBase Map
+  opacité (75 % et 55 % sur les versants signalés, 30 % ailleurs), par une ligne de sa fiche ; SnowBase Map
   reçoit une condition nouvelle, « Neige du bulletin » (limite du jour, nord et sud), l'altitude d'aujourd'hui restant
   la valeur de repli ; « Rando Hiver » en profite dès que les bulletins sont réglés.
-- **Menu rapide du centre** : la pente et le versant à côté de l'altitude (« 1854 m · pente 35° SW · relief »).
+- **Menu rapide du centre** : la pente et le versant à côté de l'altitude (« 1844 m · pente 9 % S · relief » au
+  point de la capture, « pente 5° S » en degrés).
 
 **N2 (P41.2)**
 - **Zone** d'un calque : pays, massif ou zone de Croquis (outil Forme ▸ Zone), dedans ou dehors, appliquée tout de
@@ -88,7 +167,7 @@ clé, les noms des régions suisses, une légende officielle d'IGN Pentes, la li
 - **Saison** d'un calque : du jour au jour, chaque année, avec des préréglages ; hors saison, le calque s'éteint comme
   hors de sa plage de zoom.
 
-## 5. Sources consultées
+## 6. Sources consultées
 
 | Source | Ce qu'elle a donné |
 |---|---|
@@ -97,12 +176,12 @@ clé, les noms des régions suisses, une légende officielle d'IGN Pentes, la li
 | [data.gouv.fr : API bulletin avalanche](https://www.data.gouv.fr/dataservices/api-bulletin-avalanche) (lue dans les résultats de recherche) et [Gladys](https://gladysassistant.com/docs/integrations/external/avalanche-bulletins/) | saison (début novembre à fin mai), limite d'appels annoncée (100 ou 50 par minute : les deux sources se contredisent), Licence Ouverte de l'archive |
 | [portail-api.meteofrance.fr](https://portail-api.meteofrance.fr/) (lu dans les résultats de recherche) | compte, abonnement « Données Publiques BRA », clé d'API distincte du jeton OAuth2 d'une heure |
 | [gitlab.com/eaws/eaws-regions](https://gitlab.com/eaws/eaws-regions) | contours des massifs de tous les services européens, **CC0 1.0** ; `FR-01` à `FR-74` = numéros de Météo-France ; anciens contours datés à écarter |
-| [@geo-maps/countries-maritime-100m](https://www.npmjs.com/package/@geo-maps/countries-maritime-100m) ([description](https://github.com/simonepri/geo-maps/blob/master/info/countries-maritime.md)) | pays du monde à 100 m dérivés d'OpenStreetMap, **ODbL** ; poids mesurés (§ 4) |
+| [@geo-maps/countries-maritime-100m](https://www.npmjs.com/package/@geo-maps/countries-maritime-100m) ([description](https://github.com/simonepri/geo-maps/blob/master/info/countries-maritime.md)) | pays du monde à 100 m dérivés d'OpenStreetMap, **ODbL** ; poids mesurés (§ 7) |
 | [world-atlas](https://registry.npmjs.org/world-atlas) (Natural Earth) | variante à 1:10 000 000, domaine public |
 | [Terrain Tiles (Mapzen, AWS Open Data)](https://registry.opendata.aws/terrain-tiles/) | tuiles Terrarium des exemples et des mesures (celles de l'application) |
 | Code et documents de ToolMap | voir § 1 |
 
-## 6. Mesures
+## 7. Mesures
 
 Toutes sur le conteneur de la session ; détail et méthode dans la spec (§ 3.1, 3.5, 5.7, 6.2, 6.3).
 
@@ -128,8 +207,15 @@ Toutes sur le conteneur de la session ; détail et méthode dans la spec (§ 3.1
 - **Zone** : tuile de zoom 14 traversée par la frontière franco-suisse : découpe 0,005 ms, remplissage 0,08 ms (Java).
 - **Poids des contours** (compressés) : massifs EAWS de France 10 Ko, Suisse 31 Ko, Vallée d'Aoste 15 Ko ; pays à 100 m :
   monde 2,0 Mo, Europe 345 Ko, France 49 Ko (outre-mer compris), Suisse 8 Ko, Italie 14 Ko.
+- **Cartes recomposées contre les captures** (écart moyen par canal, hors habillage) : IGN Pentes à 30 % refaite à
+  partir des captures sans IGN Pentes et à 100 % : 2,6 / 255 de la capture de référence (13,1 sans IGN Pentes) ;
+  SnowBase Map au-dessus de 1550 m refaite d'après le relief Terrarium : 0,1 / 255 (4,4 avec SnowBase Map partout) ;
+  le mode nuit assombrit la carte d'un facteur 0,40 (mesuré entre les deux captures). Le relief redonne l'altitude
+  que l'application affiche : 1854 m au centre de la référence, 1844 m au point du menu rapide.
+- **Contraste des chiffres des niveaux absents du bulletin**, fond pâli : 7,4:1 à 15,9:1 en clair, 4,9:1 à 10,7:1
+  en sombre (jeux A et B).
 
-## 7. Ce que je n'ai pas pu vérifier
+## 8. Ce que je n'ai pas pu vérifier
 
 - **La description officielle du XML** de Météo-France
   (`descriptif_bulletinrisqueavalanche_formatxml_20231026_309.pdf`) : domaine fermé. Noms des éléments repris du
@@ -146,30 +232,26 @@ Toutes sur le conteneur de la session ; détail et méthode dans la spec (§ 3.1
   selon camptocamp, à confirmer) : à lire avant P41.1.9.
 - **Library** : l'`INDEX.md` de `JRRocks/Library` n'a pas pu être lu (ajout du dépôt et lecture de la page refusés à
   la session). Aucune brique reprise ; à regarder avant de coder le lecteur XML et le magasin des bulletins.
-- **Menu rapide du centre** : aucune capture ; dessiné d'après le code (`CenterQuickMenu`), icônes approchées.
+- **La pente que l'application calculera** : les aperçus la tirent du relief Terrarium avec le calcul proposé
+  (`slope_proto.py`), pas du code de l'application, qui n'existe pas encore ; les cartes « Approché : carte » sont
+  donc justes aux pentes près, pas au pixel près.
 - **À vérifier sur un vrai téléphone** : coût réel des tuiles découpées par pente et orientation et défilement sans
   clignotement ; lisibilité des couleurs au soleil, avec et sans IGN Pentes, de jour et en mode nuit ; clé
   Météo-France réelle (compte, abonnement, premier bulletin, refus, hors saison) ; bulletins hors ligne en montagne
   et bulletin expiré le lendemain.
 
-## 8. Captures qui rendraient les aperçus exacts
+## 9. Captures
 
-Faites sur l'émulateur avec la 0.4.293 ou plus récente, elles remplaceraient les parties « Approché » ou « Dessiné » :
+Les huit captures que demandait la deuxième version sont arrivées (6052442) et servent toutes : « Rando Hiver » au
+zoom 14 sans IGN Pentes et à 100 %, sans SnowBase Map et partout, en mode nuit (`02` à `09`, `13`, `15`, `20`) ;
+le panneau en thème sombre (`20-sombre`) ; le catalogue (`16`, `17`) ; les onglets des Réglages (`07`) ; le menu
+rapide (`19`) ; le favori modifié (`15-calques-A-modifie`) ; les zooms 11 et 10 (`10` à `12`).
+`rando-hiver-z14-reference` remplace `rando-hiver-z14.jpg`, qui n'est plus utilisée.
 
-1. « Rando Hiver » au zoom 14, même centre, **IGN Pentes masquée**, puis **IGN Pentes à 100 %** : la couche
-   seule, donc les images `02`, `08`, `13` au pixel près.
-2. La même vue **sans SnowBase Map**, puis **SnowBase Map à toutes les altitudes** (images `09`).
-3. La même vue sous **Menu ▸ Mode nuit** (image `20-nuit`) et le panneau des conditions en **thème sombre**.
-4. **Cartes disponibles ▸ Calques**, groupes ouverts (images `16`, `17`).
-5. **Réglages**, onglets Unités, Alertes et Stockage, barre d'onglets défilée jusqu'au bout (image `07`).
-6. Le **menu rapide du centre** ouvert (images `19`).
-7. **Cartes et calques** avec « Rando Hiver (modifié) » (images `15`).
-8. Une vue au **zoom 11** autour de Chamonix et une au **zoom 10** entre Chamonix et Zermatt (images `10` à `12`).
+Il n'en manque aucune pour décider. Une seule image n'est pas faite : Q11 C (Natural Earth), qui ne se verrait
+qu'au zoom 14 sur une carte suisse que l'application n'a pas ; la question le dit.
 
-La session maître n'a pas pu être jointe par message depuis cette session (outil refusé) : cette liste lui tient lieu
-de demande.
-
-## 9. Découpage proposé
+## 10. Découpage proposé
 
 Ordre recommandé (question 16, A) : P41.1.1 à P41.1.3, puis P41.1.4 à P41.1.8, puis P41.2, puis P41.1.9. Chaque
 tâche visible attend le « oui » sur son aperçu ; chacune se termine par `./gradlew check assembleDebug` vert et le run
@@ -191,7 +273,7 @@ CI vert (contrôle sur émulateur compris).
 | **P41.2.3** Feuille « Zone du calque » | pays, massif, zone de Croquis (outil Forme ▸ Zone), dedans / dehors, appliquée tout de suite, copie du contour | aperçus `11` à `13` validés ; forme supprimée : la condition garde son effet (test) ; favori partagé avec sa zone ; capture de l'émulateur |
 | **P41.2.4** Saison | `SeasonCondition`, dialogue, calque éteint hors saison, revue à minuit et au retour | aperçu `14` validé ; périodes à cheval sur le 1er janvier et 29 février testés ; aucun coût par pixel |
 
-## 10. Décisions d'architecture proposées
+## 11. Décisions d'architecture proposées
 
 (Sans numéro : le Master les numérote dans `docs/DECISIONS.md`.)
 
@@ -209,18 +291,17 @@ CI vert (contrôle sur émulateur compris).
    (Q11) ; aucun téléchargement de contours.
 5. **La saison allume ou éteint un calque dans le style**, comme la plage de zoom : rien dans l'URL, aucun calcul par
    pixel.
-
 6. **Le bulletin règle des calques existants par deux réglages distincts** : l'opacité « selon le bulletin »
    (IGN Pentes) et la condition « Neige du bulletin » (limite basse d'altitude du jour) ; sans bulletin valable, les
    réglages d'aujourd'hui (Q6, Q7).
 
-## 11. Ce qui reste ouvert
+## 12. Ce qui reste ouvert
 
 - **La fin de la note sur N1** (« … pour les risques de 1 à 5 ou ») n'est toujours pas arrivée. La question 3
   propose cinq jeux ; je dessinerai la suite dès qu'elle me sera transmise.
 - **Les réponses aux 16 questions** : la spec suit mes recommandations en attendant ; chaque choix y est marqué (Qn).
 
-## 12. Domaines réseau fermés à la session
+## 13. Domaines réseau fermés à la session
 
 `donneespubliques.meteofrance.fr`, `public-api.meteofrance.fr`, `portail-api.meteofrance.fr`, `meteofrance.com`,
 `meteo.data.gouv.fr`, `www.data.gouv.fr`, `static.avalanche.report`, `avalanche.report`, `aws.slf.ch`,
@@ -232,13 +313,15 @@ ajouté ni lu.
 Joignables : `gitlab.com` (contours EAWS), `s3.amazonaws.com` (altitudes Terrarium), `raw.githubusercontent.com`,
 `registry.npmjs.org` (contours des pays), les pages de `github.com` (par l'agent de lecture), `fonts.googleapis.com`.
 
-## 13. Fichiers livrés
+## 14. Fichiers livrés
 
-- `docs/specs/slope-zone-maps.md` : la spécification (deuxième version).
-- `docs/previews/p41-pente-zone/` : `index.html`, 42 PNG, leur HTML dans `ecrans/` (avec `ecran.css` et les images
+- `docs/specs/slope-zone-maps.md` : la spécification (troisième version).
+- `docs/previews/p41-pente-zone/` : `index.html`, 48 PNG, leur HTML dans `ecrans/` (avec `ecran.css` et les images
   dans `ecrans/img/` : pièces des captures, cartes calculées en JPEG), `questions.md`, ce rapport.
-- `docs/previews/p41-captures/` : les 16 captures de l'émulateur qui servent de base (`README.md`).
+- `docs/previews/p41-captures/` : les 57 captures de l'émulateur (16 de la première demande, 41 du contre-essai) et
+  leur `README.md`, poussées par la session maître.
 - `tools/p41-pente/` : prototype, mesures Java et Rust, générateurs des cartes (`real_maps.py`) et des écrans
-  (`preview_screens.py`, `capture.js`) ; mode d'emploi dans `README.md`.
+  (`preview_screens.py` : `write`, `pack`, `calibrate`, `compare`, `check` ; `capture.js`) ; mode d'emploi dans
+  `README.md`.
 
 Conception prête, en attente des choix
