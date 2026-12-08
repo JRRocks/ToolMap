@@ -71,13 +71,14 @@ s'applique comme depuis la liste des favoris.
 
 ### 3.3 Étape 2 : les autorisations (question 7 pour l'ordre)
 
-Trois lignes, chacune avec ce qu'elle permet et un bouton « Autoriser » qui lance **la demande qui existe déjà** :
+En tête, une phrase : « ToolMap ne demande que ce qui sert. » Puis trois lignes, chacune avec ce qu'elle permet et un
+bouton « Autoriser » qui lance **la demande qui existe déjà** :
 
 | Ligne | Demande | Quand la montrer |
 |---|---|---|
 | Position | position précise et approximative (comme `withLocationPermission`) | toujours |
 | Notifications | `POST_NOTIFICATIONS` | Android 13 et plus seulement |
-| Batterie sans restriction | `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, dite « facultatif : pour que le partage de position continue écran éteint » | toujours, en dernier |
+| Batterie sans restriction | `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, dite « Facultatif : le partage de position continue écran éteint. » | toujours, en dernier |
 
 Au retour, la ligne montre « Accordée » ; une autorisation refusée pour de bon montre « Réglages » (comme
 `NotificationAsk`). Rien n'est demandé tant qu'on ne touche pas « Autoriser ». Les demandes au moment du besoin restent
@@ -88,8 +89,9 @@ telles qu'aujourd'hui.
 - Avec la position : la carte vient dessus, au zoom qui montre la zone. Le carré se dessine comme celui d'« Enregistrer
   une zone » (`SaveAreaOverlay`) : extérieur voilé de noir à 45 %, bord de 2 dp à la couleur principale du thème, mais
   **sans poignées** (la taille se choisit par les boutons) ; il reste centré sur l'anneau du centre, avec l'étiquette
-  « 10 km de côté » au-dessus (aperçu `q6-a-3`), et la carte se déplace dessous avec le doigt. Sans position (refusée ou
-  pas encore trouvée) : le même carré au centre de la carte, avec « Déplacez la carte sur la zone voulue ».
+  « 10 km de côté » au-dessus de son bord haut, à 8 dp (aperçu `q6-a-3`), et la carte se déplace dessous avec le
+  doigt. Sans position (refusée ou pas encore trouvée) : le même carré au centre de la carte, avec « Déplacez la carte
+  sur la zone voulue ».
 - Tailles : 5, 10 ou 20 km de côté, en boutons segmentés sans coche (comme « Thème ») ; 10 km par défaut. Le panneau
   écrit comme « Enregistrer une zone » : le poids (« 34,0 Mo », `formatBytes`), la place libre (« 5,7 Go libres »),
   « 1698 tuiles à télécharger · Rando été, zooms 6 à 16 » ; les comptes sans séparateur des milliers, comme
@@ -111,8 +113,11 @@ telles qu'aujourd'hui.
   elle est permise, limites de chaque serveur de `BulkPolicy`).
 
 Comptes de tuiles (carré centré sur Chamonix, 45,92° N, lieu public des captures ; calcul de cette session) et poids à
-20 Ko la tuile (`TilePlanner.DEFAULT_TILE_BYTES`, l'estimation de l'application tant qu'aucune tuile de la carte n'est
-stockée) :
+20 Ko la tuile (`TilePlanner.DEFAULT_TILE_BYTES`). `ZoneEstimator` (`averageTileBytes`) ne prend cette valeur que tant
+que la carte a moins de 20 tuiles stockées (`MIN_SAMPLE`) ; au-delà, il prend leur taille moyenne : 17,6 Mo pour 529
+tuiles, soit 33 Ko la tuile, dans la capture `enregistrer-une-zone`. Si les tuiles affichées pendant l'accueil comptent
+parmi les stockées (non vérifié), le poids affiché suivra vite la moyenne mesurée : les poids ci-dessous et dans les
+aperçus sont des ordres de grandeur.
 
 | Côté | Fond de « Rando été » (OSM 6–8, OpenTopoMap 9–11, SCAN 25 12–16) | + pentes 6–16 | Poids | OpenStreetMap ou OpenTopoMap seuls, 6–16 | « Enregistrer une zone » actuel, curseur à 16 |
 |---|---|---|---|---|---|

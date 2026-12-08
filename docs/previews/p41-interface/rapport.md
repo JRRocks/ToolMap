@@ -3,25 +3,28 @@
 > Session cloud du 2026-12-08 : P41.16 et P41.17, `docs/plan-propositions-2026-12.md` § 3.8. Branche
 > `claude/wonderful-sagan-hkhxqz`, partie de `conception/groupes-hierarchiques` (c28eaa1), `.conception-privee` gardé.
 > Conception seule : aucun fichier de l'application n'a changé, ni le journal, le plan, les décisions, `ui-index.md`,
-> `CLAUDE.md` ou `version.properties`. Les choix de l'utilisateur sont attendus dans `questions.md` (11 questions).
+> `CLAUDE.md` ou `version.properties`. Les choix de l'utilisateur sont attendus dans `questions.md` (12 questions).
 > Après l'essai sur émulateur de la session principale (sur 28534d3), les aperçus sont refaits sur des captures de
-> l'application réelle : corrections défaut par défaut au § 13.
+> l'application réelle : corrections défaut par défaut au § 13 ; après le contre-essai de la 2e version (f37b4b7),
+> point par point au § 14.
 
 ## 1. Ce qui a été fait
 
 | Fichier | Contenu |
 |---|---|
-| `nuit-rouge.html` ; `img/q1-*`, `img/q2-*`, `img/q4-*` (16 images) | A7 : la carte en « Mode nuit » à 60 % aujourd'hui, trois rendus de la carte sous le rouge, la trace qui disparaît sans éclaircissement, le menu aujourd'hui en thème sombre et en thème clair, le piège du thème clair sous le rouge, trois façons d'allumer le rouge, Réglages ▸ Affichage actuel et proposé, les barres du téléphone masquées ou non |
+| `nuit-rouge.html` ; `img/q1-*`, `img/q2-*`, `img/q4-*`, `img/q12-*` (18 images) | A7 : la carte en « Mode nuit » à 60 % aujourd'hui, trois rendus de la carte sous le rouge, la trace qui disparaît sans éclaircissement, le menu aujourd'hui en thème sombre et en thème clair, le piège du thème clair sous le rouge, trois façons d'allumer le rouge, Réglages ▸ Affichage actuel et proposé, les barres du téléphone masquées ou non, les textes en rouge éclaircis ou tels quels |
 | `accueil.html` ; `img/q6-*`, `img/q11-a.png` (11 images) | A12 : le premier lancement actuel (thème clair et sombre), trois formes d'accueil (trois panneaux sur la carte, en thème sombre et clair ; trois pages ; une page), « Revoir l'accueil » dans « Plus » |
-| `img/z11-dessus.png`, `img/barre-etat.png`, `img/barre-gestes.png` | Pièces découpées dans les captures, pour les deux pages : ce que l'application dessine par-dessus la carte de `carte-mode-nuit-60` (boîtes, anneau et flèche, + −, barre) ; l'heure et les icônes du téléphone ; le trait du bas |
+| `img/z11-carte.jpg`, `img/z11-ombres.png`, `img/z11-dessus.png`, `img/menu-textes-eclaircis.jpg`, `img/barre-etat.png`, `img/barre-gestes.png` | Pièces faites à partir des captures par des outils de la session, pour les deux pages : la carte de `carte-mode-nuit-60` seule, à pleine luminosité ; l'ombre de + et − ; ce que l'application dessine par-dessus (boîtes, anneau et flèche, + −, barre) ; le menu de `menu-mode-nuit-sombre` aux textes éclaircis (12 a) ; l'heure et les icônes du téléphone ; le trait du bas |
 | `img/rendu-menu-clair.png`, `rendu-menu-sombre.png`, `rendu-reglages-affichage-sombre.png` | Rendus du code de la 0.4.293 : tests `MainMenuRenderTest` et `SettingsRenderTest` du dépôt, lancés avec `-Ptoolmap.renders=<dossier>` ; 360 dp de large, sans carte, « Mode nuit » éteint. Gardés pour mémoire : les captures font foi |
-| `questions.md` | 11 questions (1 à 5 : A7 ; 6 à 11 : A12), dont la réponse à « auto suppressions du tuto poir garder de la place » (question 10, place mesurée) |
-| `docs/specs/red-night-mode.md` | Spec A7 : la transformation, les solutions T1 à T4, les fenêtres à filtrer, les limites, la carte et les traces sous le rouge, la luminosité, l'allumage et la sortie, le thème clair, les réglages, les textes, les tâches P41.16.1 à P41.16.7, 4 décisions proposées |
+| `questions.md` | 12 questions (1 à 5 et 12 : A7 ; 6 à 11 : A12), dont la réponse à « auto suppressions du tuto poir garder de la place » (question 10, place mesurée) |
+| `docs/specs/red-night-mode.md` | Spec A7 : la transformation, les solutions T1 à T4, les fenêtres à filtrer, les limites, la carte et les traces sous le rouge, la luminosité, l'allumage et la sortie, le thème clair, les réglages, les textes, les contrastes des textes en rouge, les tâches P41.16.1 à P41.16.7, 4 décisions proposées |
 | `docs/specs/first-launch.md` | Spec A12 : la forme, les trois étapes, les cartes par pays, les autorisations, la zone autour de soi et la limite des serveurs communautaires, qui voit l'accueil, l'auto-suppression, les tâches P41.17.1 à P41.17.6, 4 décisions proposées, un constat sur « Enregistrer une zone » |
 
 Commits : 58976f5 (aperçus A7), bd91ef3 (aperçus A12), 44426b1 (specs et questions), 6c25f9d (corrections après
-contrôle, § 5), 28534d3 (rapport) ; puis, après l'essai sur émulateur : a4bbfb6 (aperçus refaits sur les captures) et
-celui de ce rapport (specs, questions, rapport).
+contrôle, § 5), 28534d3 (rapport) ; puis, après l'essai sur émulateur : a4bbfb6 (aperçus refaits sur les captures),
+308b086 (specs, questions, rapport), f37b4b7 (captures copiées de la branche de base) ; après le contre-essai de
+f37b4b7 : e90ef6e (images et pages) et celui de ce rapport (specs, questions, rapport ; 12 a et 12 b échangés pour que
+la réponse conseillée soit la première).
 
 Comment les aperçus sont faits :
 
@@ -31,9 +34,18 @@ Comment les aperçus sont faits :
 - ce qui change est posé sur la capture : bandes de la capture déplacées, textes nouveaux posés sur leur ligne de base
   (Roboto, tailles de Material 3, espacement des lettres mesuré sur les captures), panneaux dessinés avec les mesures du
   code (`SaveAreaPanel`, `PanelBand`, couleurs de `Theme.kt`), contrôlés sur la capture d'« Enregistrer une zone » ;
-- la carte pleine (`q1-b`, `q1-c`, `q6-a-3`) est celle de `carte-mode-nuit-60` (OpenStreetMap au zoom 11, assombrie à
-  60 %) multipliée par 2,5, l'inverse de ce que fait l'application, à l'arrondi près ; ce que l'application dessine
-  par-dessus la carte est remis à son éclat (`img/z11-dessus.png`). La flèche blanche au centre est celle de la capture ;
+- la carte pleine (`q1-b`, `q1-c`, `q6-a-3`) se pose en trois couches tirées de `carte-mode-nuit-60` (OpenStreetMap au
+  zoom 11, assombrie à 60 %) : `img/z11-carte.jpg`, la carte seule (capture × 2,5, l'inverse de ce que fait
+  l'application, l'ombre des boutons divisée, et sous chaque élément et 1 dp autour la carte rebouchée à partir de ses
+  voisines) ; `img/z11-ombres.png`, l'ombre de + et −, mesurée sur `premier-lancement-sombre` où ces boutons sont posés
+  sur la mer ; `img/z11-dessus.png`, ce que l'application dessine, bords tirés des formes mesurées (cercles, pilules,
+  bord de la barre) et de la couleur de chaque élément. Rien de la carte assombrie ne reste dans les bords : la carte
+  peut s'inverser (`q1-b`) sans liseré. Recomposée assombrie, la pile redonne la capture à 0,6 près en moyenne (sur
+  255). La flèche blanche au centre est celle de la capture ;
+- `q12-a` part de `menu-mode-nuit-sombre` dont les textes et les icônes sont éclaircis par un outil de la session
+  (`img/menu-textes-eclaircis.jpg`) : dans le menu, la barre et les deux boîtes seulement, chaque pixel « fond + t ×
+  (encre − fond) » devient « fond + t × (nouvelle encre − fond) », blanc pour les titres, #F2F2F2 pour les deuxièmes
+  lignes et les icônes ; turquoise, fonds des tuiles et filets inchangés ;
 - **seule la trace d'exemple de `q1-*` est inventée** (Chamonix, Plan de l'Aiguille, Montenvers), dessinée comme
   `TrackOverlay` dessine une trace : trait de 4 dp #E53935 sur une bordure blanche de 7 dp à 55 % ;
 - le rouge est la matrice exacte de la spec, appliquée en sRGB par `feColorMatrix` ; ce que dessine le téléphone
@@ -168,10 +180,15 @@ Chamonix ≈ 87. Mesuré sur les aperçus refaits (valeur du rouge sur 255 ; tra
 | `q1-c` : carte pleine | 90 | 198 à 229 (trait sombre sur fond clair) |
 | `q1-actuel` : aujourd'hui | (228, 57, 53) | (82, 90, 72) en médiane |
 
-Aucun vert ni bleu : dans les aperçus en rouge (`q1-a`, `q1-b`, `q1-c`, `q1-piege`, `q2-a`, `q2-piege-clair`, `q4-a`),
-aucun pixel sous la légende n'a un vert ou un bleu au-dessus de 8 ; dans `q4-b`, seules les lignes 0 à 18 dp (heure et
+Aucun vert ni bleu : dans les aperçus en rouge (`q1-a`, `q1-b`, `q1-c`, `q1-piege`, `q2-a`, `q2-piege-clair`, `q4-a`,
+`q12-a`, `q12-b`), aucun pixel sous la légende n'a un vert ou un bleu au-dessus de 8 (0 partout, palette comprise),
+hors du cadre orange de `q2-a`, posé hors du filtre comme une annotation ; dans `q4-b`, seules les lignes 0 à 18 dp (heure et
 icônes) et 900 à 904 dp (trait du bas), dessinées par le téléphone, gardent leurs couleurs, comme voulu. C'est le
 contrôle proposé pour les captures de l'émulateur (P41.16.2).
+
+Contrastes des textes en rouge (question 12) : tableau dans `red-night-mode.md` § 3.6. Mesure : sur chaque ligne de
+texte, valeur du rouge au cœur des lettres (99,5e centile dans le cadre de la ligne) contre le fond (médiane des 30 %
+les plus sombres), luminance relative et contraste de WCAG ; images à 822 px avant la palette de 256 couleurs.
 
 Ce que le filtre doit couvrir (comptes du 2026-12-08 sur la 0.4.293) : 49 couleurs écrites en dur dans 20 fichiers hors
 du thème, 367 dessins vectoriels, 76 `AlertDialog` (37 fichiers) et 27 `DropdownMenu`, presque tous par les enveloppes
@@ -220,21 +237,24 @@ dans le cadre orange en pointillés ou dit dans la légende :
 |---|---|---|
 | `q1-actuel` | `carte-mode-nuit-60` | la trace d'exemple, ajoutée |
 | `q1-a`, `q1-piege` | `carte-mode-nuit-60` | la trace (claire en 1 a), le filtre rouge |
-| `q1-b`, `q1-c` | `carte-mode-nuit-60` | la carte rendue à son éclat (× 2,5), en négatif en 1 b ; la trace ; le filtre rouge |
+| `q1-b`, `q1-c` | `carte-mode-nuit-60` | la carte seule à son éclat (`img/z11-carte.jpg`), en négatif en 1 b ; la trace ; l'ombre de + − et ce que dessine l'application, reposés dessus ; le filtre rouge |
 | `q2-actuel`, `q2-actuel-clair` | `menu-mode-nuit-sombre`, `menu-mode-nuit-clair` | rien |
 | `q2-piege-clair` | `menu-mode-nuit-clair` | le filtre rouge seul |
-| `q2-a` | `menu-mode-nuit-sombre` | le sous-titre, le filtre rouge |
+| `q2-a` | `menu-mode-nuit-sombre` | le sous-titre (cadre orange), le filtre rouge |
 | `q2-a-off`, `q2-b`, `q2-c` | `menu` (thème clair, « Mode nuit » éteint) | la ligne « Mode nuit » ; en 2 b et 2 c, le haut du menu remonté de 28 ou 56 dp |
 | `q2-reglages-actuel` | `reglages-affichage-sombre` | rien |
-| `q2-reglages`, `q4-a`, `q4-b` | `reglages-affichage-sombre` | le bloc « Mode nuit », le reste descendu ; en 4 a et 4 b, le filtre rouge et les barres |
+| `q2-reglages`, `q4-a`, `q4-b` | `reglages-affichage-sombre` | le bloc « Mode nuit » (interrupteur allumé découpé dans « Masquer la barre d'état »), le reste descendu de 194 dp ; en 4 a et 4 b, le filtre rouge et les barres |
+| `q12-a` | `menu-mode-nuit-sombre`, textes et icônes éclaircis (`img/menu-textes-eclaircis.jpg`) | le sous-titre, le filtre rouge |
+| `q12-b` | `menu-mode-nuit-sombre` | le sous-titre, le filtre rouge (comme `q2-a`, sans cadre) |
 | `q6-actuel`, `q6-actuel-sombre` | `premier-lancement-clair`, `premier-lancement-sombre` | rien |
 | `q6-a-1`, `q6-a-1-clair`, `q6-a-2` | `premier-lancement-sombre`, `premier-lancement-clair` | le panneau d'accueil, posé comme celui d'« Enregistrer une zone » (`enregistrer-une-zone`) |
-| `q6-a-3` | `carte-mode-nuit-60`, rendue à son éclat | le carré voilé autour, son étiquette, le panneau |
+| `q6-a-3` | `carte-mode-nuit-60`, en couches comme `q1-c` | le carré voilé autour, son étiquette au-dessus, le panneau |
 | `q6-b-*`, `q6-c` | barres du téléphone de `reglages-affichage-sombre` | pages nouvelles |
 | `q11-a` | `menu-plus` | la ligne « Revoir l'accueil » ; « Signaler une erreur » et « Mises à jour » descendues d'une ligne, à la place de « Diagnostic des tuiles » (APK de debug seulement) |
 
 CI de la branche : chaque push relance le run « CI » et annule le précédent ; aucune source de l'application n'a changé.
-Run de 28534d3 : 48087375883, vert. Le run du dernier commit tournait encore à l'écriture de ce rapport.
+Runs de 28534d3 : 48087375883, et de f37b4b7 : 48126242609, verts. Le run du dernier commit tournait encore à
+l'écriture de ce rapport.
 
 ## 7. Ce que je n'ai pas pu vérifier
 
@@ -253,7 +273,14 @@ Run de 28534d3 : 48087375883, vert. Le run du dernier commit tournait encore à 
     d'aujourd'hui, un disque rouge cerclé de blanc (ce que dit `red-night-mode.md` § 3.5) ; aucun aperçu n'en dessine ;
   - la lecture du pays (réseau simulé de l'émulateur) ;
   - le poids réel des tuiles : les serveurs IGN et OpenTopoMap sont fermés au conteneur ; les poids sont estimés à
-    20 Ko la tuile, comme le fait ToolMap avant d'avoir des tuiles ;
+    20 Ko la tuile, alors que `ZoneEstimator` prend la taille moyenne des tuiles stockées dès qu'il en a 20
+    (`MIN_SAMPLE`) : 17,6 Mo pour 529 tuiles, soit 33 Ko la tuile, dans la capture `enregistrer-une-zone`. Les comptes
+    de tuiles viennent d'un calcul de la session (tuiles Web Mercator, zooms 6 à 16), pas d'un outil figé du dépôt ;
+  - la largeur des textes sur Android : les aperçus sont rendus par Chromium en Roboto (Google Fonts), aux tailles de
+    Material 3. « Carte sombre » n'a qu'environ 4 dp de marge dans son bouton en 2 b ; « Mode gants » agrandit le texte
+    de 20 % ;
+  - la sortie au lever du soleil (heure et position simulées : P41.16.6) et la place libre réelle (« 5,7 Go libres »
+    est un exemple) ;
   - les fenêtres du système en français (l'émulateur est en anglais).
 - **Ce qui demande le téléphone de l'utilisateur, de nuit** (P41.16.7) : lisibilité du rouge et de la carte assombrie,
   éblouissement, adaptation des yeux, luminosité minimale réelle (écran OLED ou LCD), batterie sur 30 min ; et pour
@@ -369,9 +396,11 @@ clair et sombre, installation neuve) : 15 défauts. Corrigés par a4bbfb6 (aper�
 6. **`q6-actuel` ne ressemblait pas au vrai premier lancement.** `q6-actuel` et `q6-actuel-sombre` sont les captures
    `premier-lancement-clair` et `premier-lancement-sombre` (OpenStreetMap, anneau, échelle « 1:10,657,802 »). Le fond
    redessiné d'après Natural Earth est retiré.
-7. **Restes de la capture 0.4.72 dans `q1-*` et `q2-*`.** Tout est refait sur `carte-mode-nuit-60` (Chamonix, degrés
-   décimaux, sans grille MGRS) : l'anneau du centre et ce que l'application dessine par-dessus la carte gardent leur
-   éclat dans `q1-actuel`, sont remis à leur éclat dans `q1-b` et `q1-c`. Aucun repère de position n'est dessiné : seule
+7. **Restes de la capture 0.4.72 dans `q1-*` et `q2-*`.** Les `q1-*` sont refaites sur `carte-mode-nuit-60` (Chamonix,
+   degrés décimaux, sans grille MGRS), les `q2-*` sur les captures du menu et de Réglages (`menu-mode-nuit-sombre`,
+   `menu-mode-nuit-clair`, `menu`, `reglages-affichage-sombre`) : dans les `q1-*`, l'anneau du centre et ce que
+   l'application dessine par-dessus la carte gardent leur éclat dans `q1-actuel`, sont remis à leur éclat dans `q1-b`
+   et `q1-c`. Aucun repère de position n'est dessiné : seule
    la flèche blanche de la capture reste (repère par défaut non tranché, § 7).
 8. **`q6-a-3` contredisait la spec.** Refait sur la carte d'OpenStreetMap de `carte-mode-nuit-60` rendue à son éclat :
    extérieur voilé à 45 %, bord de 2 dp, sans grille ni couture ni réticule ; l'exemple est « OpenStreetMap » (le seul
@@ -386,7 +415,8 @@ clair et sombre, installation neuve) : 15 défauts. Corrigés par a4bbfb6 (aper�
 11. **La question 7 n'avait pas d'image.** Elle renvoie à `q6-a-1`, `q6-a-2`, `q6-a-3` pour a et dit que b n'a pas
     d'aperçu.
 12. **Petits écarts de style.** Boutons segmentés sans coche (`q2-b`, `q2-reglages`, `q6-a-3`) ; 2 b « Non · Rouge ·
-    Carte sombre » ; 2 c avec l'icône de la goutte, l'œil restant à « Masquer ».
+    Carte sombre » ; 2 c avec l'icône de la goutte (pas l'œil, qui dit « afficher ou masquer » dans Cartes et Traces :
+    § 14, point 11).
 13. **Textes et nombres.** « 1698 », « 849 », « 1500 » sans séparateur des milliers, comme l'application ;
     « 5,7 Go libres » ; la spec dit que le panneau couvre + − et la barre du bas, et que les boîtes et l'anneau restent
     (`first-launch.md` § 3.1) ; « Quitter le rouge au lever du soleil » ; espace insécable avant « % » et les autres
@@ -394,10 +424,76 @@ clair et sombre, installation neuve) : 15 défauts. Corrigés par a4bbfb6 (aper�
 14. **Oublis.** « Garder l'écran allumé sur la carte » et « Afficher par-dessus l'écran verrouillé » : `red-night-mode.md`
     § 2, § 3.6 et l'aide du mode (§ 3.9) ; la feuille de partage d'Android (8 appels) et le choix des fichiers (13
     appels) ajoutés aux limites (§ 3.4).
-15. **Positions.** Plus aucune position inventée ni point d'essai : tout est à Chamonix, la position des captures ; les
-    comptes de tuiles sont recalculés pour un carré centré sur Chamonix (§ 4.2).
+15. **Positions.** Plus aucune position inventée ni point d'essai : chaque image garde la position de sa capture.
+    Chamonix (45.92370, 6.86940) pour `q1-*` et `q6-a-3` (`carte-mode-nuit-60`) et pour `q2-a-off`, `q2-b`, `q2-c`,
+    `q11-a` (`menu`, `menu-plus`) ; le centre de la France par défaut (46.50000, 2.50000, au 1:10,657,802) pour
+    `q2-actuel`, `q2-a`, `q12-*` (`menu-mode-nuit-sombre`) et `q6-actuel`, `q6-actuel-sombre`, `q6-a-1`, `q6-a-1-clair`,
+    `q6-a-2` (`premier-lancement-*`) ; 45.88871, 6.89957 pour `q2-actuel-clair` et `q2-piege-clair`
+    (`menu-mode-nuit-clair`). Les comptes de tuiles sont recalculés pour un carré centré sur Chamonix (§ 4.2).
 
 Pour info, non corrigé : l'échelle s'écrit avec des virgules (« 1:10,657,802 », `ScaleBar.ratioText`) ; les aperçus la
 montrent ainsi, puisqu'ils partent des captures.
+
+## 14. Corrections après le contre-essai de la 2e version
+
+Contre-essai de la session principale sur f37b4b7 : 11 remarques corrigées, 4 en partie, 12 points nouveaux. Corrigés par
+e90ef6e (images et pages) et par le commit de ce rapport (specs, questions, rapport). Les quatre remarques « en partie »
+renvoient aux points nouveaux : 7 (bords de découpe, phrase sur `q2-*`) aux points 4, 5 et 12 ; 8 (anneau cerné,
+étiquette dans le carré) aux points 5 et 7 ; 12 (l'œil) au point 11 ; 15 (« tout est à Chamonix ») au point 12.
+
+1. **L'interrupteur « Quitter le rouge au lever du soleil » était éteint.** Il est découpé maintenant dans « Masquer la
+   barre d'état », allumé sur la capture (piste turquoise, pouce foncé à droite) : `q2-reglages`, `q4-a`, `q4-b`.
+2. **`q2-a` sans cadre.** Cadre orange sur la ligne « Mode nuit », posé hors du filtre rouge comme une annotation, et
+   légende « Seul le sous-titre change (cadre orange) » ; le tableau de `questions.md` est d'accord.
+3. **Bloc « Mode nuit » décalé de 3 dp.** Le bloc est reposé comme `SettingsRows.kt` pose ses lignes
+   (`red-night-mode.md` § 3.8) : textes à x 56 dp. Début de l'encre mesuré dans `q2-reglages` : 57,0 dp pour « Mode
+   nuit », « Ce que fait… », « Carte assombrie… », « Luminosité… », « Quitter… », comme « Mode gants » et « Celui du
+   système » (57,0) ; « Selon l'heure… » et « Thème » 56,5 (lettres à l'approche plus courte). Ce que cette mise en page
+   imposait aussi : boutons segmentés de la largeur de la ligne (16 dp de chaque côté) comme « Thème », icône centrée
+   sur les deux lignes comme dans `SegmentedRow`, écarts verticaux de `SegmentedRow`, `SliderRow` et `SwitchRow` ; le
+   bloc fait 322 dp, les lignes suivantes descendent de 194 dp au lieu de 200.
+4. **Bords de découpe autour de + − et des boîtes.** Nouvelle découpe (§ 1, « Comment les aperçus sont faits ») : la
+   carte seule à pleine luminosité, l'ombre des boutons divisée puis reposée à part, la carte rebouchée sous chaque
+   élément et 1 dp autour ; les bords des éléments viennent de leurs formes mesurées, dans leur propre couleur. Vu à 3
+   et 4 fois la taille : plus d'anneau autour de + − dans `q1-c`, plus d'anneau clair ni de liseré autour des boîtes
+   dans `q1-b`.
+5. **Anneau du centre cerné de gris.** Même cause, même correction : l'anneau est redessiné de ses deux cercles
+   mesurés (rayons 10,49 et 5,51 dp), halo blanc jusqu'au bord. Dans `q6-a-3`, ligne y 1071, le pixel x 389 passe de
+   (104, 105, 102) à (198, 196, 194), fondu dans le halo ; dans la bande d'1 dp autour de l'anneau, 35 pixels sur 347
+   restent sous 140 de moyenne (202 avant) : ce sont les lettres de « Chamonix » sur la carte.
+6. **Texte rouge secondaire peu contrasté.** Mesures écrites dans `red-night-mode.md` § 3.6, à côté de celles du
+   contre-essai ; question 12 nouvelle, avec deux images : `q12-a` (conseillé : textes éclaircis pendant le rouge,
+   titres 4,9:1, deuxièmes lignes 4,5:1 sur le fond du menu) et `q12-b` (couleurs telles quelles : 4,2:1 et 2,9:1).
+   Une variante « tout en blanc » (au moins 4,6:1 partout) est décrite sans image. Critère ajouté à P41.16.2.
+7. **Étiquette « 10 km de côté » dans le carré.** Posée au-dessus du bord haut, à 8 dp (`q6-a-3`) ;
+   `first-launch.md` § 3.4 le dit.
+8. **Légende de `q6-actuel-sombre`.** Elle dit maintenant toutes les différences avec `q6-actuel`, relevées sur les
+   deux captures : boîtes et + − sombres, anneau d'un turquoise plus clair, pas de pastille « © OSM » ; la carte et la
+   barre du bas sont les mêmes.
+9. **Phrase de plus dans `q6-b-2`.** « Vous pourrez changer d'avis dans les réglages du téléphone. » est retirée ; la
+   phrase d'en-tête « ToolMap ne demande que ce qui sert. », présente dans `q6-a-2` et `q6-b-2`, est ajoutée à
+   `first-launch.md` § 3.3.
+10. **Deux rédactions de « Batterie sans restriction ».** Une seule : « Facultatif : le partage de position continue
+    écran éteint. » (`first-launch.md` § 3.3, `q6-a-2`, `q6-b-2`). La page unique de 6 c raccourcit toutes ses lignes
+    (« Facultatif, pour le partage. ») : sa légende et la question 6 le disent maintenant.
+11. **« L'œil étant pris par « Masquer » ».** Faux : « Masquer » porte les quatre coins (`MenuIcons.Fullscreen`) et le
+    menu n'a aucun œil. La raison écrite (`red-night-mode.md` § 3.7) : dans Cartes et Traces, l'œil dit « afficher ou
+    masquer » (`MapsIcons.Visibility`, dans `LayerSheet`, `StackRows`, `TracksScreen`, `TracksMenu`) ; la goutte reste.
+    § 13, point 12, corrigé.
+12. **§ 13, points 7 et 15.** Phrases corrigées : les `q1-*` sont faites sur `carte-mode-nuit-60`, les `q2-*` sur les
+    captures du menu et de Réglages ; chaque image garde la position de sa capture, liste complète au point 15 (en plus
+    du relevé du contre-essai : `menu` et `menu-plus`, donc `q2-a-off`, `q2-b`, `q2-c` et `q11-a`, montrent Chamonix).
+
+Aussi :
+- les espaces devant « ; », « : », « % », « ? », « ! », « » » et après « « » sont des espaces insécables dans le source
+  même des deux pages (41 et 45). Le script des pages les mettait déjà au rendu : les images n'en changent pas ;
+- dans e90ef6e, `q12-a` et `q12-b` étaient dans l'autre ordre ; ils sont échangés dans le commit de ce rapport pour que
+  la réponse conseillée soit la première, comme pour les autres questions ;
+- non vérifié, ajouté au § 7 : la largeur des textes sur Android (« Carte sombre » en 2 b, « Mode gants »), le poids
+  des tuiles selon `ZoneEstimator`, la sortie au lever du soleil, la place libre réelle.
+
+Rendus : les 29 sections des deux pages refaites et comparées aux images d'avant ; seules changent `q1-b`, `q1-c`,
+`q2-a`, `q2-reglages`, `q4-a`, `q4-b`, `q6-a-3`, `q6-actuel-sombre`, `q6-b-2`, `q6-c`, et `q12-a`, `q12-b` s'ajoutent
+(le reste ne diffère que par le tramage de la palette). Toutes les légendes tiennent dans leurs 78 px.
 
 Conception prête, en attente des choix

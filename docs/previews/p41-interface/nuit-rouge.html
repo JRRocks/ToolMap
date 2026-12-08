@@ -16,7 +16,7 @@
   on premier-lancement-sombre, where they sit on a plain sea) and img/z11-carte.jpg (the map alone at full brightness:
   capture x 2.5, the shadow divided out, the map under the cut-out and 1 dp around it filled in from the map nearby);
   img/menu-textes-eclaircis.jpg (menu-mode-nuit-sombre with the texts and icons of the dark palette lifted, variant
-  12 b); img/barre-etat.png and img/barre-gestes.png (the system's status icons and gesture handle, unblended from
+  12 a); img/barre-etat.png and img/barre-gestes.png (the system's status icons and gesture handle, unblended from
   reglages-affichage-sombre). Layers of a map screen: map, track, shadow, what the app draws.
   How the phone does it, and how this page imitates it:
   - today's night mode multiplies the raster layers by 1 - 60 % (raster-brightness-max): the capture carte-mode-nuit-60
@@ -245,25 +245,25 @@
 
 <!-- ================================================== Question 12: the texts in red ================================================== -->
 
-<!-- 12 b: img/menu-textes-eclaircis.jpg is menu-mode-nuit-sombre where, inside the menu, the bar and the two boxes only,
+<!-- 12 a: img/menu-textes-eclaircis.jpg is menu-mode-nuit-sombre where, inside the menu, the bar and the two boxes only,
      every pixel of a text or an icon went from « background + t x (ink - background) » to « background + t x (new ink -
      background) »: onSurface (titles) to white, onSurfaceVariant (second lines, icons) to #F2F2F2; turquoise, fills of
      the tiles and dividers untouched. -->
 <section id="q12-a">
-  <div class="cap">12 a · les couleurs du thème sombre, telles quelles<small>La matrice seule, comme en 2 a. Sur le fond du menu : titres à 4,2:1, deuxièmes lignes à 2,9:1, quand le repère d'un texte courant est 4,5:1.</small></div>
-  <div class="screen"><div class="layer red">
-    <div class="full" style="background-image:url(../p41-captures/menu-mode-nuit-sombre.jpg)"></div>
-    <div class="fill" style="left:75px;top:686px;width:150px;height:15px;background:#11222A"></div>
-    <span class="tx b12" style="left:76.5px;--b:697.2px;color:#ADBEC6">Tout l'écran en rouge</span>
-  </div></div>
-</section>
-
-<section id="q12-b">
-  <div class="cap">12 b (conseillé) · textes éclaircis pendant le rouge<small>Avant la matrice, titres en blanc et deuxièmes lignes en gris très clair : 5,0:1 et 4,5:1. Seuls les textes et les icônes changent ; la carte, le turquoise et les fonds restent.</small></div>
+  <div class="cap">12 a (conseillé) · textes éclaircis pendant le rouge<small>Avant la matrice, titres en blanc et deuxièmes lignes en gris très clair : 4,9:1 et 4,5:1 sur le fond du menu. Seuls les textes et les icônes changent ; la carte, le turquoise et les fonds restent.</small></div>
   <div class="screen"><div class="layer red">
     <div class="full" style="background-image:url(img/menu-textes-eclaircis.jpg)"></div>
     <div class="fill" style="left:75px;top:686px;width:150px;height:15px;background:#11222A"></div>
     <span class="tx b12" style="left:76.5px;--b:697.2px;color:#F2F2F2">Tout l'écran en rouge</span>
+  </div></div>
+</section>
+
+<section id="q12-b">
+  <div class="cap">12 b · les couleurs du thème sombre, telles quelles<small>La matrice seule, comme en 2 a et sur toutes les images en rouge. Sur le fond du menu : titres à 4,2:1, deuxièmes lignes à 2,9:1, quand le repère d'un texte courant est 4,5:1.</small></div>
+  <div class="screen"><div class="layer red">
+    <div class="full" style="background-image:url(../p41-captures/menu-mode-nuit-sombre.jpg)"></div>
+    <div class="fill" style="left:75px;top:686px;width:150px;height:15px;background:#11222A"></div>
+    <span class="tx b12" style="left:76.5px;--b:697.2px;color:#ADBEC6">Tout l'écran en rouge</span>
   </div></div>
 </section>
 

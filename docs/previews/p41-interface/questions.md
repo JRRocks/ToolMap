@@ -43,7 +43,7 @@ Aujourd'hui : image `q1-actuel` (capture, « Mode nuit » à 60 %, avec la trace
   se choisit une fois dans Réglages ▸ Affichage, « Tout en rouge » par défaut.** Le menu ne grandit pas (images `q2-a`
   rouge allumé, `q2-a-off` éteint, `q2-reglages`).
 - b : trois choix dans la ligne du menu, « Non · Rouge · Carte sombre », d'un toucher ; la ligne passe de 56 à 84 dp
-  (image `q2-b`).
+  (image `q2-b`). « Carte sombre » y tient de justesse : avec « Mode gants » (texte agrandi de 20 %), il serait coupé.
 - c : une deuxième ligne « Écran rouge » (« Garde la vision de nuit ») dans le menu, avec son interrupteur ; le menu
   grandit d'une ligne (image `q2-c`).
 
@@ -72,6 +72,17 @@ ToolMap ne peut pas les mettre en rouge : leurs icônes gardent leurs couleurs.
 - b : toujours au minimum du téléphone pendant le rouge.
 - c : pas de réglage : celle du téléphone.
 
+**12. Les textes pendant le rouge** (ajoutée après coup : elle garde son numéro pour ne pas changer les autres)
+Sous le rouge, un texte ne garde que sa luminosité : sur le fond sombre des menus, le rouge le plus vif plafonne à 5:1
+de contraste ; le repère pour un texte courant est 4,5:1. Avec les couleurs actuelles du thème sombre, les titres sont à
+4,2:1 et les deuxièmes lignes (« Position, échelle, GPS », « ↑ 990 m » dans les boîtes de la carte) à 2,9:1 ; sans le
+rouge, ces deuxièmes lignes sont à 8:1.
+- **a (recommandé) : pendant le rouge, titres en blanc et deuxièmes lignes en gris très clair : 4,9:1 et 4,5:1.** Seuls
+  les textes et les icônes s'éclaircissent, quelques pour cent de l'écran ; la carte, le turquoise et les fonds ne
+  changent pas (image `q12-a`).
+- b : les couleurs du thème sombre telles quelles, comme sur toutes les autres images en rouge (image `q12-b`).
+- c : tout en blanc : au moins 4,6:1 partout, mais plus de différence entre titres et deuxièmes lignes (pas d'aperçu).
+
 ## Premier lancement guidé
 
 **6. La forme de l'accueil**
@@ -81,8 +92,8 @@ ToolMap ne peut pas les mettre en rouge : leurs icônes gardent leurs couleurs.
   de la télécharger (images `q6-a-1` en thème sombre, `q6-a-1-clair` en thème clair, `q6-a-2`, `q6-a-3`).
 - b : trois pages entières, comme beaucoup d'applications ; la carte n'apparaît qu'à la fin et la zone ne se voit pas
   (images `q6-b-1`, `q6-b-2`, `q6-b-3`).
-- c : une seule page avec les trois sujets et un bouton « Commencer » ; plus dense, la zone ne se voit pas non plus
-  (image `q6-c`).
+- c : une seule page avec les trois sujets et un bouton « Commencer » ; plus dense (textes raccourcis), la zone ne se
+  voit pas non plus (image `q6-c`).
 
 Aujourd'hui, captures d'une installation neuve : `q6-actuel` (thème clair) et `q6-actuel-sombre` (thème sombre) : la
 France sur OpenStreetMap, sans un mot.
@@ -101,8 +112,10 @@ France sur OpenStreetMap, sans un mot.
 - c : 20 km de côté par défaut (≈ 127 Mo).
 - d : 10 km de côté, mais sans la couche des pentes (≈ 17 Mo).
 
-Poids estimés à 20 Ko la tuile (l'estimation de ToolMap tant qu'aucune tuile n'est stockée), pour un carré centré sur
-Chamonix : 10 km = 1698 tuiles. Le vrai poids s'affiche avant d'enregistrer, avec la place libre du téléphone.
+Poids estimés à 20 Ko la tuile, pour un carré centré sur Chamonix : 10 km = 1698 tuiles. C'est l'estimation de ToolMap
+tant que la carte a moins de 20 tuiles enregistrées ; ensuite, il prend leur taille moyenne (33 Ko la tuile dans la
+capture d'« Enregistrer une zone ») : ces poids sont des ordres de grandeur. Le vrai poids s'affiche avant d'enregistrer,
+avec la place libre du téléphone.
 
 OpenStreetMap et OpenTopoMap limitent un téléchargement à 1500 tuiles (règle de leurs serveurs, déjà appliquée par
 ToolMap) : une taille qui dépasse cette limite est grisée, avec la raison écrite dessous. Avec OpenStreetMap seul,
@@ -178,9 +191,11 @@ ligne « Revoir l'accueil » rangée dans « Plus » (question 11).
 | `q2-b` | 2 b : trois choix dans la ligne « Mode nuit », rouge éteint. |
 | `q2-c` | 2 c : une deuxième ligne « Écran rouge », rouge éteint. |
 | `q2-reglages-actuel` | Aujourd'hui (capture) : Réglages ▸ Affichage, thème sombre. |
-| `q2-reglages` | 2 a, 3 a, 5 a : Réglages ▸ Affichage, bloc « Mode nuit » proposé. |
+| `q2-reglages` | 2 a, 3 a, 5 a : Réglages ▸ Affichage, bloc « Mode nuit » proposé (interrupteur « Quitter le rouge au lever du soleil » allumé d'office). |
 | `q4-a` | 4 a : Réglages en rouge, barres du téléphone masquées. |
 | `q4-b` | 4 b : Réglages en rouge, barres visibles (l'heure, les icônes et le trait du bas gardent leurs couleurs). |
+| `q12-a` | 12 a : le menu en rouge, textes éclaircis (titres 4,9:1, deuxièmes lignes 4,5:1). |
+| `q12-b` | 12 b : le même menu, couleurs du thème sombre telles quelles (titres 4,2:1, deuxièmes lignes 2,9:1), comme les autres images en rouge. |
 | `q6-actuel`, `q6-actuel-sombre` | Aujourd'hui (captures) : le premier lancement, thème clair et thème sombre. |
 | `q6-a-1`, `q6-a-1-clair` | 6 a, 1 sur 3 : la carte conseillée, thème sombre et thème clair. |
 | `q6-a-2`, `q6-a-3` | 6 a, 2 et 3 sur 3 : les autorisations, la zone autour de vous. |
