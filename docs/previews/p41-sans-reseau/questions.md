@@ -72,7 +72,9 @@ par `tools/sans-reseau/longueurs.py` (un SMS : 160 caractères).
   d'OpenStreetMap à l'ouverture.
 - **E** : le texte seul, sans lien (90 caractères).
 
-Dans la spec (§ 3.2) et l'aperçu `n12-3`, ces cinq formes s'appellent A′, A, B, C et D.
+Dans la spec (§ 3.2), ces cinq formes s'appellent A′, A, B, C et D. Dans l'aperçu `n12-3`, la bulle « A · page
+ToolMap » montre la réponse A ; les bulles « B · geo: », « C · OpenStreetMap » et « D · texte seul » montrent les
+réponses C, D et E.
 
 ### 5. La page du lien et l'ouverture directe dans ToolMap
 

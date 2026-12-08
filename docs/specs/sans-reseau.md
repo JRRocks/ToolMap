@@ -2,7 +2,8 @@
 
 > Conception du 2026-12-08 (session cloud `p41-sans-reseau`), **en attente des choix de l'utilisateur** :
 > `docs/previews/p41-sans-reseau/questions.md`. Aucun code de l'application n'est écrit. Aperçus :
-> `docs/previews/p41-sans-reseau/index.html` (PNG dans `img/`). Mesures : `tools/sans-reseau/longueurs.py`.
+> `docs/previews/p41-sans-reseau/index.html` (PNG dans `img/`). Mesures : `tools/sans-reseau/longueurs.py` (SMS) et
+> `tools/sans-reseau/temps-antenne.py` (radio).
 > Rapport de la session : `docs/previews/p41-sans-reseau/rapport.md`.
 
 ## 0. En bref
@@ -378,13 +379,13 @@ serveur, aux membres qui ont donné leur numéro, puis à chaque position du ryt
   le trafic « poli » n'en a que la moitié et attend quand le canal est occupé à plus de 25 % (40 % : refus). Tous les
   réglages à 250 kHz partagent la même fréquence (869,525 MHz). La 2.8 ajoute `EU_866` (2,5 % pour un appareil mobile) et
   `EU_N_868`.
-- Temps d'antenne d'une trame (formule de Semtech, préambule de 16 symboles) :
+- Temps d'antenne d'une trame (formule de Semtech, préambule de 16 symboles ; `tools/sans-reseau/temps-antenne.py`) :
 
 | Charge LoRa | LongFast (SF11, 250 kHz, défaut) | MediumFast (SF9) | ShortFast (SF7) |
 |---|---|---|---|
 | 60 octets | 682 ms | 201 ms | 61 ms |
 | 91 octets (position ToolMap) | 928 ms | 273 ms | 84 ms |
-| 157 octets (la même, signée en 2.8) | 1 419 ms | 427 ms | 132 ms |
+| 157 octets (la même, signée en 2.8) | 1 419 ms | 426 ms | 132 ms |
 
 - **Rythme** : pour 5 radios, chaque trame répétée 2 à 5 fois par les relais, en restant sous 25 % d'occupation et 10 %
   d'émission : une position toutes les **2 min** en LongFast (3 min si signée), 30 s en MediumFast (60 s), 15 s en
@@ -404,7 +405,9 @@ serveur, aux membres qui ont donné leur numéro, puis à chaque position du ryt
   celle du groupe (HKDF-SHA256, étiquette `toolmap-lora-psk-v1`) par un message d'administration à la radio locale ; il
   le retire quand on quitte le groupe ou qu'on oublie la radio. Les radios des membres l'ont toutes sans rien échanger de
   plus ; les autres radios relaient sans lire. À vérifier sur une radio : l'administration locale par Bluetooth sans clé
-  de session (§ 7).
+  de session (§ 7). Le canal public par défaut est écarté : le micrologiciel y limite ses propres diffusions (position
+  toutes les 60 min au plus, modification n° 9236 fusionnée le 2026-01-10) ; d'après son code, les trames du port 256 n'y
+  sont pas soumises, mais ce n'est pas vérifié.
 - **Messages** : un texte de 140 octets au plus passe (trame `MSG` scellée de 184 octets : sous 233, mais non signée en
   2.8) ; avec des accents (2 octets en UTF-8), moins de 140 caractères.
 
@@ -508,7 +511,7 @@ l'essai P41.11.2, qui décide de la suite.
 | P41.11.2 | Essai Bluetooth (outil d'essai, `BuildConfig.DEV_TOOLS`) : association, code, ouverture, lecture de la configuration, envoi et réception d'un paquet de port 256 | deux radios, deux téléphones : une trame envoyée par l'un arrive à l'autre en moins de 10 s en LongFast (journal) |
 | P41.11.3 | Canal « ToolMap » du groupe (clé tirée de celle du groupe), retiré à l'oubli | les deux radios ont le même canal ; une troisième radio sans ce canal relaie sans que son téléphone lise la charge |
 | P41.11.4 | Liaison radio dans `MeshNode` (profil radio), relais radio → serveur | tests JVM comme P41.9.5, pour la radio |
-| P41.11.5 | Rythme selon le réglage de la radio, estimation du temps d'antenne | temps d'antenne calculé = tableau du § 4.4 à 2 % près ; jamais plus d'une position en attente |
+| P41.11.5 | Rythme selon le réglage de la radio, estimation du temps d'antenne | temps d'antenne calculé égal au tableau du § 4.4 à 2 % près ; jamais plus d'une position en attente |
 | P41.11.6 | Écrans (aperçus validés), service `connectedDevice` | rendus conformes ; essai sur téléphone écran éteint (§ 7) |
 | P41.11.7 | Essais de terrain | rapport au journal : portée à la main, autonomie, latence, occupation du canal |
 
@@ -619,6 +622,7 @@ GitHub (`meshtastic.org` et `www.gnu.org` fermés à la session) ; prix lus dans
   https://github.com/meshtastic/firmware/blob/develop/src/mesh/RadioInterface.cpp ;
   https://github.com/meshtastic/firmware/blob/develop/src/mesh/Router.cpp ;
   https://github.com/meshtastic/firmware/blob/develop/src/airtime.cpp ;
+  https://github.com/meshtastic/firmware/pull/9236 ;
   https://github.com/meshtastic/meshtastic/blob/master/docs/configuration/radio/lora.mdx ;
   https://github.com/meshtastic/meshtastic/blob/master/docs/configuration/radio/device.mdx ;
   https://github.com/meshtastic/protobufs/blob/master/meshtastic/portnums.proto ;
