@@ -51,6 +51,7 @@
             padding: 24px 24px 18px; box-sizing: border-box; }
   .dialog .dicon { display: flex; justify-content: center; margin-bottom: 14px; }
   .dialog .dicon svg.ic { width: 26px; height: 26px; fill: var(--accent); }
+  .dialog .dicon .emo { font-size: 28px; width: auto; }
   .dt { font-size: 23px; line-height: 1.25; color: var(--on); margin-bottom: 14px; }
   .dialog.centered .dt { text-align: center; }
   .db { font-size: 15px; line-height: 1.45; color: var(--onv); }
@@ -703,6 +704,60 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
       <div class="qrbox" data-use="qr"></div>
       <div data-use="link" style="width:100%"></div>
       <div class="req new"><span class="e">📱</span> Ce lien donne la 0.5.0, pour Android 9 ou plus</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= Les autres écrans de la mise à jour, textes courts (question 8) ========================= -->
+
+<section id="34-autorisation-apres">
+  <div class="cap">Question 8 · l'autorisation, une seule fois<small>Avant : image 04. Même fenêtre, texte plus court, un émoji à la place de l'icône.</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar" data-dot="1"></div>
+    <div class="scrim"></div>
+    <div class="dialog centered">
+      <div class="dicon"><span class="emo">🔓</span></div>
+      <div class="dt">Autoriser les mises à jour</div>
+      <div class="db">Android demande votre accord, une seule fois : activez <b>« Autoriser depuis cette source »</b>, puis revenez avec Retour.</div>
+      <div class="acts"><span class="tb">Plus tard</span><span class="fb">Ouvrir les réglages</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="35-coupure-apres">
+  <div class="cap">Question 8 · une coupure de réseau<small>Avant : image 07.</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar" data-dot="1"></div>
+    <div class="scrim"></div>
+    <div class="dialog">
+      <div class="dt">Téléchargement de la 0.4.293</div>
+      <div class="prog paused"><span style="width:62%"></span></div>
+      <div class="db"><span class="e">📶</span> Réseau coupé à 21 Mo sur 34. La suite se télécharge seule quand il revient.</div>
+      <div class="acts"><span class="tb">Annuler la mise à jour</span><span class="tb">Fermer</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="36-attente-reseau-apres">
+  <div class="cap">Question 8 · la notification pendant l'attente<small>Avant : image 09 (« Mise à jour en attente du réseau »).</small></div>
+  <div class="screen">
+    <div class="shade"><div class="bigclock">10:42</div><div class="sdate">lun. 15 déc.</div>
+      <div class="tiles"><i class="on"></i><i></i><i></i><i class="on"></i></div></div>
+    <div class="notif" style="top:222px">
+      <div class="nhead"><span class="small"><svg><use href="#i-mountain"/></svg></span>ToolMap · Mises à jour de ToolMap</div>
+      <div class="nbody"><div class="txt"><div class="nt"><span class="e">⏸️</span> En attente du réseau</div><div class="nx">21 / 34 Mo</div>
+        <div class="prog paused" style="margin:10px 0 2px"><span style="width:62%"></span></div></div></div>
+      <div class="nacts"><span>Annuler</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="37-installation-apres">
+  <div class="cap">Question 8 · l'installation<small>Avant : image 10.</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar" data-dot="1"></div>
+    <div class="scrim"></div>
+    <div class="dialog">
+      <div class="dt"><span class="e">📦</span> Installation…</div>
+      <div class="prog indet"><span></span></div>
+      <div class="db">ToolMap se ferme quelques secondes, le temps de s'installer.</div>
     </div>
   </div>
 </section>

@@ -133,19 +133,20 @@ Image : 19-tailles.
 
 ## Nouvelles questions (2026-12-08, après vos réponses)
 
-Les textes qui annoncent une mise à jour sont récrits comme vous l'avez demandé : courts, simples, un émoji devant
-(images 20 à 26 ; avant : 15, 01, 18, 12, 13 et 11 ; la page « Nouveautés » avant / après côte à côte : image 33). Et
-avant de proposer une version, ToolMap vérifie qu'elle va sur le téléphone : version d'Android, processeur, clé de
-signature, place libre.
+Les textes qui annoncent une mise à jour, et ceux des autres écrans de la mise à jour, sont récrits comme vous l'avez
+demandé : courts, simples, un émoji devant (images 20 à 26 et 34 à 37 ; avant : 15, 01, 18, 12, 13, 11, 04, 07, 09 et
+10 ; la page « Nouveautés » avant / après côte à côte : image 33). Et avant de proposer une version, ToolMap vérifie
+qu'elle va sur le téléphone : version d'Android, processeur, clé de signature, place libre.
 
 **8. Les nouveaux textes**
-- **A (recommandé) : comme sur les images 20 à 26.**
+- **A (recommandé) : comme sur les images 20 à 26 et 34 à 37.**
 - B : à reprendre : dites ce qui ne va pas.
 
 Les émojis choisis existent depuis Android 8 : ils s'affichent aussi sur un vieux téléphone.
 
 Images : 20-nouveautes-apres, 21-bandeau-offre-apres, 22-mises-a-jour-apres, 23-notification-prete-apres,
-24-notification-a-jour-apres, 25-bandeau-installee-apres, 26-installer-maintenant-apres, 33-nouveautes-avant-apres.
+24-notification-a-jour-apres, 25-bandeau-installee-apres, 26-installer-maintenant-apres, 33-nouveautes-avant-apres,
+34-autorisation-apres, 35-coupure-apres, 36-attente-reseau-apres, 37-installation-apres.
 
 **9. Un téléphone trop ancien pour la nouvelle version**
 
@@ -206,3 +207,7 @@ Images : 30-partager-app (téléphone récent), 31-partager-ancien-A, 32-partage
 | 31-partager-ancien-A | 10 A : sur le téléphone ancien, « Envoyer ma version ». |
 | 32-partager-ancien-B | 10 B : sur le téléphone ancien, la ligne seulement. |
 | 33-nouveautes-avant-apres | 8 : la page « Nouveautés » avant (image 15, vue avec vos réponses) et après (image 20), côte à côte. |
+| 34-autorisation-apres | 8 : la fenêtre d'autorisation, une seule fois (avant : image 04). |
+| 35-coupure-apres | 8 : une coupure de réseau pendant le téléchargement (avant : image 07). |
+| 36-attente-reseau-apres | 8 : la notification pendant l'attente du réseau (avant : image 09). |
+| 37-installation-apres | 8 : l'installation, « ToolMap se ferme quelques secondes » (avant : image 10). |
