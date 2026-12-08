@@ -25,7 +25,7 @@
 | Nouveautés | « Plus ▸ Nouveautés » : les titres et objectifs des 5 dernières entrées du journal de bord | `WhatsNewTask` (`app/build.gradle.kts:306`) copie le journal dans `assets/whats-new.txt` ; fenêtre dans `MapScreen.kt:1394-1407` |
 
 Captures de l'émulateur de ce parcours (2026-10-29, ToolMap 0.4.130 à 0.4.133, système en anglais) :
-`docs/previews/p31-mise-a-jour-emulateur.html`. Les textes n'ont pas changé depuis ; l'habillage suit le thème actuel (« Crête », P29), que reprennent les aperçus de l'état actuel (`docs/previews/p41-mise-a-jour/`, reconstitués d'après `UpdateViews.kt` et `MapScreen.kt`).
+`docs/previews/p31-mise-a-jour-emulateur.html`. Les textes n'ont pas changé depuis ; l'habillage suit le thème actuel (« Crête », P29), que reprennent les aperçus de l'état actuel (`docs/previews/p41-mise-a-jour/`, aperçus `01` à `03`, `14` et `17`, reconstitués d'après `UpdateViews.kt` et `MapScreen.kt`).
 
 ### 1.2 Les accrocs (A1)
 
@@ -133,7 +133,7 @@ téléphone (Android la garde sur disque) ; on y écrit la suite au lieu de la j
      sinon en tâche ordinaire : une tâche arrêtée par Android au bout de ses 10 minutes reprend à la suivante, là où elle
      s'est arrêtée. Notification « Mise à jour en attente du réseau · 21 / 34 Mo » avec « Annuler ».
    - B : au toucher de « Reprendre » (fenêtre et notification), là où il s'est arrêté ; pas de tâche planifiée.
-8. **Fenêtre de coupure** (aperçus `07`, `08`) : « Connexion perdue à 21 Mo sur 34 Mo. La suite (13 Mo) se télécharge
+8. **Fenêtre de coupure** (aperçus `07`, `08` ; notification pendant l'attente : `09`) : « Connexion perdue à 21 Mo sur 34 Mo. La suite (13 Mo) se télécharge
    dès que le réseau revient. » · « Annuler la mise à jour » · « Fermer » (A) ; ou « … Touchez Reprendre quand le réseau
    est revenu. » · « Annuler » · « Reprendre » (B). Le cas « Pas assez de place » garde sa fenêtre (variante A de P31),
    calculée sur ce qui reste à télécharger.
@@ -161,13 +161,13 @@ Sinon Android répond `STATUS_PENDING_USER_ACTION`, comme aujourd'hui, et la con
 garde les deux chemins. Play Protect reste libre d'intervenir (limite déjà dite dans A1).
 
 Ce que l'utilisateur voit : à la fin du téléchargement, « Installation… ToolMap se ferme quelques secondes » (dernier
-état de la fenêtre de progression, aperçu `09`), puis ToolMap disparaît et la notification du § 3.4 arrive.
+état de la fenêtre de progression, aperçu `10`), puis ToolMap disparaît et la notification du § 3.4 arrive.
 
 **Pendant un enregistrement, un partage de position ou un guidage** : l'installation arrête ToolMap. L'écoute du groupe
 revient seule (`ShareBootReceiver`), le partage de la position attend que ToolMap revienne à l'écran, et un
 enregistrement est proposé à la reprise à la réouverture (`RecordingRecoveryDialog`), avec un trou dans la trace.
 **Question 3** :
-- A : sans confirmation seulement quand rien ne tourne ; sinon ToolMap demande (aperçu `10`) : « **Installer
+- A : sans confirmation seulement quand rien ne tourne ; sinon ToolMap demande (aperçu `11`) : « **Installer
   maintenant ?** / Un enregistrement est en cours. L'installation ferme ToolMap quelques secondes : l'enregistrement
   s'arrête, et vous pourrez le reprendre en rouvrant ToolMap. » · « Après l'enregistrement » · « Installer
   maintenant ». « Après l'enregistrement » garde la session prête ; à l'arrêt de l'enregistrement, la même fenêtre
@@ -181,11 +181,11 @@ enregistrement est proposé à la reprise à la réouverture (`RecordingRecovery
   (`ACTION_MY_PACKAGE_REPLACED`, reçu par la **nouvelle** version) le lit : si la version installée est celle notée et
   que la note a moins de 24 h, il poste la notification puis efface la note. Une installation faite à la main (lien,
   `adb`) n'a pas de note : pas de notification.
-- La notification (aperçu `11`) : « **ToolMap est à jour** · Version 0.4.293. Touchez pour ouvrir. » avec le bouton
+- La notification (aperçu `12`) : « **ToolMap est à jour** · Version 0.4.293. Touchez pour ouvrir. » avec le bouton
   « Ouvrir » ; le toucher ouvre la carte. **Question 4** :
   - A : nouveau canal « ToolMap mis à jour », importance haute **sans son** : elle passe quelques secondes en haut de
     l'écran, puis reste dans le volet ; à la réouverture, bandeau sur la carte 15 s : « ToolMap 0.4.293 installée ·
-    Nouveautés » (aperçu `12`), comme le bandeau de l'offre ;
+    Nouveautés » (aperçu `13`), comme le bandeau de l'offre ;
   - B : notification seulement, dans le volet (canal actuel « Mises à jour de ToolMap », importance basse), sans bandeau ;
   - C : comme A, mais les « Nouveautés » s'ouvrent seules à la réouverture, une fois.
 - Le bandeau de A et C se règle sur la version vue au dernier lancement (`last_seen_version`) : il paraît aussi après une
@@ -217,7 +217,7 @@ enregistrement est proposé à la reprise à la réouverture (`RecordingRecovery
   plus le numéro de version** (ADR à écrire, qui remplace ce point d'ADR-059 et le fonctionnement de P16.3).
 - **Dans l'application** (« Plus ▸ Nouveautés ») : les 5 dernières dates, une date en clair par groupe (« 15 décembre
   2026 »), « Version installée : 0.4.293 » en tête. **Question 5** : A, une page entière comme « Partager l'app »
-  (aperçu `13`) ; B, une fenêtre comme aujourd'hui (aperçu `14`). Sous « Nouveautés » dans le menu : « Ce qui a changé
+  (aperçu `15` ; aujourd'hui : `14`) ; B, une fenêtre comme aujourd'hui (aperçu `16`). Sous « Nouveautés » dans le menu : « Ce qui a changé
   récemment » au lieu de « Les 5 dernières mises à jour ».
 - **Dans la release** : l'étape « Publish the Android release » de `ci.yml` écrit en tête de la note de la release
   `android-<version>` les 10 dernières dates du fichier, entre `<!-- nouveautes -->` et `<!-- /nouveautes -->`, puis le
@@ -226,9 +226,9 @@ enregistrement est proposé à la reprise à la réouverture (`RecordingRecovery
 - **« Ce qui change » dans l'offre** (**question 6**) : la réponse de l'API, déjà lue pour trouver l'APK, porte la note
   de chaque release (champ `body`) : pas de requête de plus. ToolMap y prend les lignes qui ne sont pas dans son propre
   `nouveautes.md` (six au plus, puis « et d'autres changements »), et les montre dans la fenêtre « Mises à jour », sous
-  la taille (aperçu `15`). Aucune ligne nouvelle : « Corrections internes : rien ne change à l'écran. »
+  la taille (aperçu `18` ; aujourd'hui : `17`). Aucune ligne nouvelle : « Corrections internes : rien ne change à l'écran. »
 - **Départ** : le premier fichier reprend en quelques lignes les changements visibles des dernières versions publiques
-  (« Partager l'app » à la place de « Quitter », le mode « Opération ») ; l'aperçu `13` en montre un exemple.
+  (« Partager l'app » à la place de « Quitter », le mode « Opération ») ; l'aperçu `15` en montre un exemple.
 
 ### 3.6 États et écrans
 
@@ -288,7 +288,7 @@ téléphone gagne donc aussi de la place, et l'installation prend une fraction d
 **Pages de 16 Ko** (Android 15 et plus sur certains téléphones) : toutes les bibliothèques 64 bits ont des segments
 alignés sur 16 Ko (lu dans les en-têtes ELF le 2026-12-08) ; décompressées, elles se chargent comme aujourd'hui.
 
-### 4.2 Les options (question 7)
+### 4.2 Les options (question 7, aperçu `19`)
 
 | | A (conseillée) : un APK pour tous, R8 et bibliothèques compressées | B : A + un APK par famille pour la mise à jour | C : l'idée d'origine, un APK arm64 et un pour les anciens et les émulateurs |
 |---|---|---|---|

@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mise à jour sans accrocs, APK plus léger — aperçus (P41.18, P41.19)</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<!--
+  Previews of P41.18 (A1) and P41.19 (A2), 2026-12-08, design session p41-mise-a-jour. Night theme of the app
+  (« Crête », P29), as in docs/previews/partager-app/. The current state is rebuilt from the code of 0.4.292
+  (UpdateViews.kt, MapScreen.kt, strings.xml); Android's own screens from the French strings of AOSP's package
+  installer. Each section is one image (img/<id>.png): open index.html#<id> to see it alone.
+-->
+<style>
+  :root {
+    --shell: #133442; --panel: #11222A; --surface: #0C1A20; --popup: #1A2F38; --tile: #213842;
+    --on: #DDE7EA; --onv: #A9BAC1; --div: #2C4049; --primary: #7FD6D1; --accent: #5CC9C2; --on-shell-v: #B4C7CF;
+  }
+  body { margin: 0; background: #F2F5F6; font-family: Roboto, "Segoe UI", Arial, sans-serif; }
+  section { width: 412px; margin: 0 auto 28px; }
+  .cap { height: 64px; box-sizing: border-box; padding: 9px 4px 0; color: #122027; font-size: 15px; font-weight: 500; line-height: 1.3; }
+  .cap small { display: block; font-size: 12.5px; font-weight: 400; color: #506169; }
+  .screen { width: 412px; height: 892px; position: relative; overflow: hidden; background: var(--surface); color: var(--on); }
+  .map { position: absolute; inset: 0; background: url(carte.svg) center / cover no-repeat; }
+  svg.ic { width: 24px; height: 24px; fill: var(--on); flex: none; }
+
+  /* Map chips and bottom bar, as in docs/previews/partager-app/. */
+  .chip { position: absolute; left: 13px; height: 37px; padding: 0 14px 0 10px; border-radius: 16px; background: rgba(19, 34, 42, .93);
+          display: flex; align-items: center; gap: 10px; font-size: 17px; color: var(--on); }
+  .chip svg.ic { width: 22px; height: 22px; fill: var(--primary); }
+  .scalebar { display: inline-block; width: 46px; height: 6px; border: 2px solid var(--on); border-top: 0; }
+  .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 94px; background: var(--shell); display: flex; }
+  .it { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 15px; color: #fff; position: relative; }
+  .it svg.ic { width: 26px; height: 26px; fill: #fff; margin: 4px 0; }
+  .reddot { position: absolute; top: 18px; left: calc(50% + 9px); width: 10px; height: 10px; border-radius: 50%; background: #F2564B; box-shadow: 0 0 0 2px var(--shell); }
+
+  /* The banner of the map (MapPill: panel at 94 %, 12 dp corners). */
+  .banner { position: absolute; left: 13px; right: 13px; top: 140px; border-radius: 12px; background: rgba(17, 34, 42, .94);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .35); display: flex; align-items: center; gap: 8px; padding: 4px 0 4px 12px; }
+  .banner > svg.ic { fill: var(--accent); }
+  .banner .txt { flex: 1; min-width: 0; }
+  .banner .t { font-size: 14px; font-weight: 500; color: var(--on); white-space: nowrap; }
+  .banner .s { font-size: 12.5px; color: var(--onv); margin-top: 1px; }
+  .banner .tb { padding: 10px 8px; }
+  .xbtn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+  .xbtn svg.ic { fill: var(--onv); width: 22px; height: 22px; }
+
+  /* Dialogs (« Crête »: popup colour, 18 dp corners). */
+  .scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .5); }
+  .dialog { position: absolute; left: 32px; right: 32px; top: 50%; transform: translateY(-50%); background: var(--popup); border-radius: 18px;
+            padding: 24px 24px 18px; box-sizing: border-box; }
+  .dialog .dicon { display: flex; justify-content: center; margin-bottom: 14px; }
+  .dialog .dicon svg.ic { width: 26px; height: 26px; fill: var(--accent); }
+  .dt { font-size: 23px; line-height: 1.25; color: var(--on); margin-bottom: 14px; }
+  .dialog.centered .dt { text-align: center; }
+  .db { font-size: 15px; line-height: 1.45; color: var(--onv); }
+  .db p { margin: 0 0 10px; }
+  .db p:last-child { margin-bottom: 0; }
+  .db b { color: var(--on); font-weight: 500; }
+  .acts { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin-top: 22px; flex-wrap: wrap; }
+  .tb { color: var(--primary); font-size: 15px; font-weight: 500; padding: 10px 12px; white-space: nowrap; }
+  .fb { background: var(--primary); color: #003734; font-size: 15px; font-weight: 500; padding: 10px 22px; border-radius: 12px; white-space: nowrap; }
+  .prog { height: 4px; border-radius: 2px; background: var(--div); margin: 6px 0 10px; position: relative; overflow: hidden; }
+  .prog > span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--accent); }
+  .prog.paused > span { background: #6F8790; }
+  .prog.indet > span { left: 22%; width: 38%; }
+  .figs { font-size: 15px; color: var(--on); }
+  .changes { margin: 14px 0 0; padding: 0; list-style: none; }
+  .changes li { position: relative; padding-left: 16px; margin: 0 0 7px; font-size: 14.5px; line-height: 1.4; color: var(--onv); }
+  .changes li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .label { font-size: 14.5px; font-weight: 500; color: var(--on); margin-top: 16px; }
+  .swrow { display: flex; align-items: center; gap: 12px; margin-top: 16px; font-size: 15px; color: var(--on); }
+  .swrow span:first-child { flex: 1; }
+  .sw { width: 52px; height: 32px; border-radius: 16px; box-sizing: border-box; position: relative; flex: none; }
+  .sw.on { background: #5CC9C2; }
+  .sw.on::after { content: ""; position: absolute; right: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: #003734; }
+  .new { outline: 2px dashed #F0B784; outline-offset: 5px; border-radius: 8px; }
+  .scroll { max-height: 430px; overflow: hidden; position: relative; white-space: pre-wrap; font-size: 14px; line-height: 1.43; color: var(--onv); }
+  .scroll::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: linear-gradient(transparent, var(--popup)); }
+
+  /* Android's own dialog (package installer, Material You, night). */
+  .sysdlg { position: absolute; left: 26px; right: 26px; top: 50%; transform: translateY(-50%); background: #2B2C31; border-radius: 28px; padding: 24px; box-sizing: border-box; }
+  .sysdlg .dt { color: #E4E2E6; font-size: 24px; }
+  .sysapp { display: flex; align-items: center; gap: 16px; margin: 6px 0 18px; font-size: 16px; color: #E4E2E6; }
+  .sysapp svg { width: 40px; height: 40px; flex: none; }
+  .sysdlg .db { color: #C6C5CA; font-size: 14.5px; }
+  .sysdlg .tb { color: #B4C5FF; }
+
+  /* Android's home screen and notification shade (generic). */
+  .home { position: absolute; inset: 0; background: linear-gradient(165deg, #23404D 0%, #0F1F27 55%, #1C3326 100%); }
+  .clock { position: absolute; left: 0; right: 0; top: 250px; text-align: center; color: #F1F5F7; font-size: 64px; font-weight: 400; letter-spacing: -1px; }
+  .date { position: absolute; left: 0; right: 0; top: 335px; text-align: center; color: #C9D3D7; font-size: 16px; }
+  .dock { position: absolute; left: 28px; right: 28px; bottom: 70px; display: flex; justify-content: space-between; }
+  .app { width: 70px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12.5px; color: #F1F5F7; }
+  .app i { display: block; width: 56px; height: 56px; border-radius: 50%; }
+  .app svg { width: 56px; height: 56px; }
+  .statusbar { position: absolute; left: 0; right: 0; top: 0; height: 30px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px;
+               font-size: 13.5px; color: #F1F5F7; box-sizing: border-box; }
+  .notif { position: absolute; left: 10px; right: 10px; background: #263036; border-radius: 24px; padding: 14px 16px 10px; box-sizing: border-box;
+           box-shadow: 0 6px 20px rgba(0, 0, 0, .45); color: #F1F5F7; }
+  .nhead { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #AFC0C6; }
+  .nhead .small { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; }
+  .nhead .small svg { width: 14px; height: 14px; fill: #003734; }
+  .nbody { display: flex; gap: 12px; margin-top: 8px; }
+  .nbody .txt { flex: 1; }
+  .nt { font-size: 15.5px; font-weight: 500; }
+  .nx { font-size: 14px; color: #C9D3D7; margin-top: 2px; line-height: 1.35; }
+  .nbody svg.big { width: 40px; height: 40px; flex: none; }
+  .nacts { display: flex; gap: 6px; margin-top: 6px; margin-left: -10px; }
+  .nacts span { color: #8FDCD6; font-size: 14.5px; font-weight: 500; padding: 8px 10px; }
+  .shade { position: absolute; inset: 0; background: #0B1114; }
+  .shade .bigclock { position: absolute; left: 24px; top: 44px; font-size: 42px; color: #F1F5F7; }
+  .shade .sdate { position: absolute; left: 26px; top: 98px; font-size: 14.5px; color: #AFC0C6; }
+  .shade .tiles { position: absolute; left: 14px; right: 14px; top: 138px; display: flex; gap: 10px; }
+  .shade .tiles i { flex: 1; height: 58px; border-radius: 20px; background: #1E2A30; display: block; }
+  .shade .tiles i.on { background: #2F5D63; }
+
+  /* « Nouveautés » as a page (« Partager l'app » style). */
+  .topbar { height: 64px; background: var(--shell); display: flex; align-items: center; gap: 28px; padding: 0 16px; color: #fff; font-size: 22px; }
+  .topbar svg.ic { fill: #fff; }
+  .page { padding: 18px 22px; }
+  .page .ver { font-size: 15px; color: var(--onv); margin-bottom: 8px; }
+  .page .ver b { color: var(--on); font-weight: 500; }
+  .group { border-top: 1px solid var(--div); padding-top: 14px; margin-top: 14px; }
+  .group h3 { margin: 0 0 8px; font-size: 16px; font-weight: 500; color: var(--primary); }
+  .group ul { margin: 0; padding: 0; list-style: none; }
+  .group li { position: relative; padding-left: 18px; margin: 0 0 9px; font-size: 16px; line-height: 1.42; color: var(--on); }
+  .group li::before { content: ""; position: absolute; left: 3px; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+  /* Size chart (question 7): one series, the recommended option highlighted, the others gray. */
+  .chart { background: #fff; border-radius: 14px; padding: 16px 16px 14px; box-sizing: border-box; width: 412px; }
+  .chart h2 { margin: 0; font-size: 16px; font-weight: 500; color: #122027; }
+  .chart .sub { font-size: 12.5px; color: #506169; margin: 3px 0 10px; }
+  .chart svg { display: block; }
+  .chart .note { font-size: 12.5px; color: #506169; line-height: 1.4; margin-top: 8px; }
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-mountain" viewBox="0 0 24 24"><path d="M2,20L9,8L13,14L16,10L22,20Z"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3c-.46-4.17-3.77-7.48-7.94-7.94V1h-2v2.06C6.83 3.52 3.52 6.83 3.06 11H1v2h2.06c.46 4.17 3.77 7.48 7.94 7.94V23h2v-2.06c4.17-.46 7.48-3.77 7.94-7.94H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></symbol>
+  <symbol id="i-wifioff" viewBox="0 0 24 24"><path d="M23.64 7c-.45-.34-4.93-4-11.64-4-1.5 0-2.89.19-4.15.48L18.18 13.8 23.64 7zm-6.6 8.22L3.27 1.44 2 2.72l2.05 2.06C1.91 5.76.59 6.82.36 7l11.63 14.49.01.01.01-.01 3.9-4.86 3.32 3.32 1.27-1.27-3.46-3.46z"/></symbol>
+  <symbol id="i-rec" viewBox="0 0 24 24"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0-5C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></symbol>
+  <!-- The launcher icon of ToolMap (the one in the QR code of « Partager l'app »). -->
+  <symbol id="i-app" viewBox="21 21 66 66">
+    <rect x="21" y="21" width="66" height="66" rx="16" fill="#F2F5F6"/>
+    <path d="M30,66 L54,78 L78,66" fill="none" stroke="#9DB0B7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M30,55 L54,67 L78,55" fill="none" stroke="#163A4A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M54,32 L78,44 L54,56 L30,44 Z" fill="#14918C" stroke="#14918C" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M40.5,46 L48,40 L52.5,43 L58,37.5 L67.5,44.5" fill="none" stroke="#F2F5F6" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+
+<template id="chips">
+  <div class="chip" style="top:48px"><svg class="ic"><use href="#i-pin"/></svg>45.12345, 6.12345</div>
+  <div class="chip" style="top:93px"><svg class="ic"><use href="#i-map"/></svg>1:50,000 <span class="scalebar"></span> 500 m</div>
+</template>
+
+<!-- The bottom bar; data-dot puts the red dot of an offered update on « Menu ». -->
+<template id="bar">
+  <nav class="bar">
+    <div class="it"><svg class="ic"><use href="#i-mountain"/></svg>Menu<span class="slot"></span></div>
+    <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
+    <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
+    <div class="it"><svg class="ic"><use href="#i-target"/></svg>Position</div>
+  </nav>
+</template>
+<template id="dot"><span class="reddot"></span></template>
+
+<!-- ========================= Actuel (0.4.292) ========================= -->
+
+<section id="01-actuel-bandeau">
+  <div class="cap">Actuel · l'offre, au lancement<small>Bandeau 15 s et point rouge sur « Menu » ; 83 Mo à télécharger.</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div>
+    <div class="banner"><svg class="ic"><use href="#i-cloud"/></svg>
+      <div class="txt"><div class="t">ToolMap 0.4.292 disponible</div><div class="s">Vous avez la 0.4.291 · 83 Mo</div></div>
+      <span class="tb">Mettre à jour</span><span class="xbtn"><svg class="ic"><use href="#i-close"/></svg></span></div>
+    <div data-use="bar" data-dot="1"></div>
+  </div>
+</section>
+
+<section id="02-actuel-coupure">
+  <div class="cap">Actuel · une coupure de réseau<small>Ce qui était reçu est jeté : « Réessayer » repart de zéro.</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar" data-dot="1"></div>
+    <div class="scrim"></div>
+    <div class="dialog">
+      <div class="dt">Téléchargement de la 0.4.292</div>
+      <div class="db">Téléchargement interrompu. Vérifiez la connexion, puis réessayez.</div>
+      <div class="acts"><span class="tb">Fermer</span><span class="tb">Réessayer</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="03-actuel-autorisation-android">
+  <div class="cap">Actuel · Android, après les 83 Mo (1<sup>re</sup> fois)<small>Puis Paramètres ▸ « Autoriser depuis cette source » ▸ retour. Écran d'Android.</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar" data-dot="1"></div>
+    <div class="scrim"></div>
+    <div class="sysdlg">
+      <div class="dt">Autorisation requise</div>
+      <div class="sysapp"><svg><use href="#i-app"/></svg>ToolMap</div>
+      <div class="db">Pour votre sécurité, l'installation d'applis inconnues provenant de cette source n'est pas autorisée sur ce téléphone actuellement. Vous pouvez modifier cette option dans les paramètres.</div>
+      <div class="acts"><span class="tb">Annuler</span><span class="tb">Paramètres</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= Proposé : la mise à jour ========================= -->
+
+<section id="04-autorisation">
+  <div class="cap">Proposé · l'autorisation d'abord, une seule fois<small>Nouvelle fenêtre, avant tout téléchargement, si Android n'a pas encore autorisé ToolMap.</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar" data-dot="1"></div>
+    <div class="scrim"></div>
+    <div class="dialog centered">
+      <div class="dicon"><svg class="ic"><use href="#i-shield"/></svg></div>
+      <div class="dt">Autoriser les mises à jour</div>
+      <div class="db"><p>Android doit autoriser ToolMap à installer ses mises à jour.</p><p>C'est à faire une seule fois : dans la page qui s'ouvre, activez <b>« Autoriser depuis cette source »</b>, puis revenez avec la flèche Retour.</p></div>
+      <div class="acts"><span class="tb">Plus tard</span><span class="fb">Ouvrir les réglages</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="05-autorisation-donnee-B">
+  <div class="cap">Question 1 B · au retour des réglages<small>L'autorisation est donnée ; le téléchargement attend votre toucher.</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar" data-dot="1"></div>
+    <div class="scrim"></div>
+    <div class="dialog centered">
+      <div class="dicon"><svg class="ic"><use href="#i-check"/></svg></div>
+      <div class="dt">Autorisation donnée</div>
+      <div class="db" style="text-align:center">Télécharger la 0.4.293 (34 Mo) ?</div>
+      <div class="acts"><span class="tb">Plus tard</span><span class="fb">Télécharger</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="06-telechargement">
+  <div class="cap">Proposé · le téléchargement (question 1 A : il démarre seul)<small>34 Mo avec l'APK léger (question 7 A) ; fermée, la fenêtre laisse la notification.</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar" data-dot="1"></div>
+    <div class="scrim"></div>
+    <div class="dialog">
+      <div class="dt">Téléchargement de la 0.4.293</div>
+      <div class="prog"><span style="width:62%"></span></div>
+      <div class="figs">21 Mo / 34 Mo</div>
+      <div class="acts"><span class="tb">Annuler</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="07-coupure-A">
+  <div class="cap">Question 2 A · coupure : la reprise se fait seule<small>Dès que le réseau revient, la suite se télécharge, là où elle s'était arrêtée.</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar" data-dot="1"></div>
+    <div class="scrim"></div>
+    <div class="dialog">
+      <div class="dt">Téléchargement de la 0.4.293</div>
+      <div class="prog paused"><span style="width:62%"></span></div>
+      <div class="db new">Connexion perdue à 21 Mo sur 34 Mo. La suite (13 Mo) se télécharge dès que le réseau revient.</div>
+      <div class="acts"><span class="tb">Annuler la mise à jour</span><span class="tb">Fermer</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="08-coupure-B">
+  <div class="cap">Question 2 B · coupure : la reprise au toucher<small>« Reprendre » continue là où le téléchargement s'est arrêté.</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar" data-dot="1"></div>
+    <div class="scrim"></div>
+    <div class="dialog">
+      <div class="dt">Téléchargement de la 0.4.293</div>
+      <div class="prog paused"><span style="width:62%"></span></div>
+      <div class="db new">Connexion perdue à 21 Mo sur 34 Mo. Touchez « Reprendre » quand le réseau est revenu : le téléchargement continue là où il s'est arrêté.</div>
+      <div class="acts"><span class="tb">Annuler</span><span class="tb">Reprendre</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="09-attente-reseau-notification">
+  <div class="cap">Question 2 A · la notification pendant l'attente<small>Volet des notifications d'Android ; « Annuler » arrête la mise à jour.</small></div>
+  <div class="screen">
+    <div class="shade"><div class="bigclock">10:42</div><div class="sdate">lun. 15 déc.</div>
+      <div class="tiles"><i class="on"></i><i></i><i></i><i class="on"></i></div></div>
+    <div class="notif" style="top:222px">
+      <div class="nhead"><span class="small"><svg><use href="#i-mountain"/></svg></span>ToolMap · Mises à jour de ToolMap</div>
+      <div class="nbody"><div class="txt"><div class="nt new">Mise à jour en attente du réseau</div><div class="nx">21 / 34 Mo</div>
+        <div class="prog paused" style="margin:10px 0 2px"><span style="width:62%"></span></div></div></div>
+      <div class="nacts"><span>Annuler</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="10-installation">
+  <div class="cap">Proposé · l'installation (Android 12 et plus)<small>Sans confirmation d'Android quand c'est possible ; sinon ses écrans, comme aujourd'hui.</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar" data-dot="1"></div>
+    <div class="scrim"></div>
+    <div class="dialog">
+      <div class="dt">Installation…</div>
+      <div class="prog indet"><span></span></div>
+      <div class="db new">ToolMap se ferme quelques secondes, puis vous pourrez le rouvrir depuis la notification.</div>
+    </div>
+  </div>
+</section>
+
+<section id="11-installer-maintenant-A">
+  <div class="cap">Question 3 A · pendant un enregistrement<small>L'installation attend la fin de l'enregistrement, sauf « Installer maintenant ».</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar" data-dot="1"></div>
+    <div class="scrim"></div>
+    <div class="dialog">
+      <div class="dt">Installer maintenant ?</div>
+      <div class="db">Un enregistrement est en cours. L'installation ferme ToolMap quelques secondes : l'enregistrement s'arrête, et vous pourrez le reprendre en rouvrant ToolMap.</div>
+      <div class="acts"><span class="tb">Après l'enregistrement</span><span class="tb">Installer maintenant</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="12-a-jour-notification">
+  <div class="cap">Question 4 A · après l'installation<small>En haut de l'écran, sans son, puis dans le volet ; « Ouvrir » rouvre la carte.</small></div>
+  <div class="screen">
+    <div class="home"></div>
+    <div class="statusbar"><span>10:44</span><span>4G ▮▮▮ 82 %</span></div>
+    <div class="clock">10:44</div><div class="date">lundi 15 décembre</div>
+    <div class="dock">
+      <div class="app"><i style="background:#3F7D58"></i>Téléphone</div>
+      <div class="app"><i style="background:#3D6F9E"></i>Messages</div>
+      <div class="app"><i style="background:#9A6A3C"></i>Photos</div>
+      <div class="app"><svg><use href="#i-app"/></svg>ToolMap</div>
+    </div>
+    <div class="notif" style="top:40px">
+      <div class="nhead"><span class="small"><svg><use href="#i-mountain"/></svg></span>ToolMap · maintenant</div>
+      <div class="nbody"><div class="txt"><div class="nt">ToolMap est à jour</div><div class="nx">Version 0.4.293. Touchez pour ouvrir.</div></div><svg class="big"><use href="#i-app"/></svg></div>
+      <div class="nacts"><span>Ouvrir</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="13-bandeau-installee">
+  <div class="cap">Question 4 A · à la réouverture<small>Bandeau 15 s, comme celui de l'offre ; « Nouveautés » ouvre la liste.</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div>
+    <div class="banner"><svg class="ic"><use href="#i-check"/></svg>
+      <div class="txt"><div class="t">ToolMap 0.4.293 installée</div><div class="s">Voir ce qui a changé</div></div>
+      <span class="tb">Nouveautés</span><span class="xbtn"><svg class="ic"><use href="#i-close"/></svg></span></div>
+    <div data-use="bar"></div>
+  </div>
+</section>
+
+<!-- ========================= Nouveautés et « Mises à jour » ========================= -->
+
+<section id="14-actuel-nouveautes">
+  <div class="cap">Actuel · « Nouveautés » de la 0.4.292<small>Titres et objectifs du journal de bord : des notes de développeur.</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar"></div>
+    <div class="scrim"></div>
+    <div class="dialog" style="top:46%">
+      <div class="dt">Nouveautés</div>
+      <div class="scroll">2026-11-25 — [P39.19] Nouveau : le mode « Opération », pour une sortie à plusieurs groupes
+le mode « Opération » arrive dans ToolMap, pour une sortie à plusieurs groupes avec un chef et des administrateurs : dans « Partage de position », touchez « Créer une opération », puis invitez les autres par un code ou par un lien. Le partage « Entre amis » ne change pas. Après la mise à jour, vos traces, points, cartes et réglages sont gardés.
+
+2026-11-24 — Session 126 (suite) — [P39.18] Nouvelle version publique : « Partager l'app » remplace « Quitter » dans le menu
+depuis la 0.4.235, « Partager l'app » remplace « Quitter » dans le menu : un QR code à faire scanner et un lien à envoyer, pour installer ToolMap sur un autre téléphone.
+
+2026-11-24 — Session 126 (suite) — [P39.14.7, P39.14.9] Règle S et notification d'attente décidées, reprises après les essais sur le terrain
+consigner les deux réponses de l'utilisateur à la septième série (règle S : choix 1 ; notification d'un téléphone qui attend sa place : aperçu à préparer) …</div>
+      <div class="acts"><span class="tb">Fermer</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="15-nouveautes-A-page">
+  <div class="cap">Question 5 A · « Nouveautés » en page entière<small>Des phrases écrites pour vous, par date (exemple : la date du haut est fictive).</small></div>
+  <div class="screen">
+    <div class="topbar"><svg class="ic"><use href="#i-back"/></svg><span>Nouveautés</span></div>
+    <div class="page">
+      <div class="ver">Version installée : <b>0.4.293</b></div>
+      <div class="group" style="border-top:0;margin-top:4px;padding-top:6px"><h3>15 décembre 2026</h3><ul>
+        <li>Mises à jour : ToolMap demande l'autorisation d'Android avant de télécharger, une seule fois.</li>
+        <li>Un téléchargement coupé reprend là où il s'était arrêté.</li>
+        <li>ToolMap pèse 34 Mo au lieu de 83.</li></ul></div>
+      <div class="group"><h3>25 novembre 2026</h3><ul>
+        <li>Nouveau : le mode « Opération », pour une sortie à plusieurs groupes avec un chef et des administrateurs. Dans « Partage de position », touchez « Créer une opération ».</li>
+        <li>Le partage « Entre amis » ne change pas.</li></ul></div>
+      <div class="group"><h3>24 novembre 2026</h3><ul>
+        <li>« Partager l'app » remplace « Quitter » dans le menu : un QR code et un lien pour installer ToolMap sur un autre téléphone. Pour fermer ToolMap : Retour sur la carte.</li>
+        <li>« Scanner un code » passe sur deux lignes s'il ne tient pas sur une.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="16-nouveautes-B-fenetre">
+  <div class="cap">Question 5 B · « Nouveautés » dans une fenêtre<small>Les mêmes phrases, dans la fenêtre d'aujourd'hui (elle défile).</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar"></div>
+    <div class="scrim"></div>
+    <div class="dialog" style="top:47%">
+      <div class="dt">Nouveautés</div>
+      <div class="db" style="font-size:14px">Version installée : <b>0.4.293</b></div>
+      <div class="scroll" style="white-space:normal;max-height:470px">
+        <div class="label" style="color:var(--primary);margin-top:12px">15 décembre 2026</div>
+        <ul class="changes" style="margin-top:6px"><li>Mises à jour : ToolMap demande l'autorisation d'Android avant de télécharger, une seule fois.</li><li>Un téléchargement coupé reprend là où il s'était arrêté.</li><li>ToolMap pèse 34 Mo au lieu de 83.</li></ul>
+        <div class="label" style="color:var(--primary)">25 novembre 2026</div>
+        <ul class="changes" style="margin-top:6px"><li>Nouveau : le mode « Opération », pour une sortie à plusieurs groupes avec un chef et des administrateurs. Dans « Partage de position », touchez « Créer une opération ».</li><li>Le partage « Entre amis » ne change pas.</li></ul>
+        <div class="label" style="color:var(--primary)">24 novembre 2026</div>
+        <ul class="changes" style="margin-top:6px"><li>« Partager l'app » remplace « Quitter » dans le menu : un QR code et un lien pour installer ToolMap sur un autre téléphone.</li></ul>
+      </div>
+      <div class="acts"><span class="tb">Fermer</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="17-actuel-mises-a-jour">
+  <div class="cap">Actuel · « Mises à jour »<small>Menu ▸ Plus ▸ Mises à jour : les deux versions, rien sur ce qui change.</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar" data-dot="1"></div>
+    <div class="scrim"></div>
+    <div class="dialog">
+      <div class="dt">Mises à jour</div>
+      <div class="db" style="color:var(--on)">Version installée : <b>0.4.291</b><br>Dernière version : <b>0.4.292</b> (25 nov.)</div>
+      <div class="swrow"><span>Rechercher au lancement</span><span class="sw on"></span></div>
+      <div class="acts"><span class="tb">Fermer</span><span class="fb">Mettre à jour</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="18-mises-a-jour-ce-qui-change">
+  <div class="cap">Question 6 A · « Ce qui change », avant d'installer<small>Les lignes nouvelles depuis votre version, et la taille (exemple).</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar" data-dot="1"></div>
+    <div class="scrim"></div>
+    <div class="dialog">
+      <div class="dt">Mises à jour</div>
+      <div class="db" style="color:var(--on)">Version installée : <b>0.4.292</b><br>Dernière version : <b>0.4.293</b> (15 déc.) · 34 Mo</div>
+      <div class="new" style="margin-top:14px">
+        <div class="label" style="margin-top:0">Ce qui change</div>
+        <ul class="changes" style="margin-top:8px"><li>Mises à jour : ToolMap demande l'autorisation d'Android avant de télécharger, une seule fois.</li><li>Un téléchargement coupé reprend là où il s'était arrêté.</li><li>ToolMap pèse 34 Mo au lieu de 83.</li></ul>
+      </div>
+      <div class="swrow"><span>Rechercher au lancement</span><span class="sw on"></span></div>
+      <div class="acts"><span class="tb">Fermer</span><span class="fb">Mettre à jour</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= A2 : la taille ========================= -->
+
+<section id="19-tailles">
+  <div class="cap">Question 7 · la taille de l'APK publié<small>Mesurée le 8 décembre 2026 sur les sources de la 0.4.293 ; A conseillée.</small></div>
+  <div class="chart" id="chart">
+    <h2>Taille de l'APK à télécharger, en Mo</h2>
+    <div class="sub">Plus court = plus léger. Tous les téléphones, sauf B et C (arm64 : presque tous les téléphones récents).</div>
+  </div>
+</section>
+
+<script>
+  // Fill the placeholders from the templates (data-dot: the red dot of an offered update on « Menu »).
+  document.querySelectorAll("[data-use]").forEach((slot) => {
+    const node = document.getElementById(slot.dataset.use).content.cloneNode(true);
+    const dotSlot = node.querySelector(".slot");
+    if (dotSlot) {
+      if (slot.dataset.dot) dotSlot.replaceWith(document.getElementById("dot").content.cloneNode(true));
+      else dotSlot.remove();
+    }
+    slot.replaceWith(node);
+  });
+
+  // Question 7: horizontal bars, one series. The recommended option in teal, the others gray; the value at each tip
+  // (a static image has no hover), and a <title> per bar for the HTML page.
+  const rows = [
+    ["Aujourd'hui (0.4.292)", 83.2, false],
+    ["R8 seul", 70.3, false],
+    ["Bibliothèques compressées seules", 47.2, false],
+    ["A · un APK pour tous : R8 + compressées", 34.3, true],
+    ["B · en plus de A, l'APK arm64", 17.4, false],
+    ["C · idée d'origine : APK arm64", 30.8, false],
+  ];
+  const W = 380, left = 0, plotW = 300, rowH = 52, barH = 18, padTop = 6, max = 90;
+  const x = (v) => left + (v / max) * plotW;
+  const H = padTop + rows.length * rowH + 26;
+  let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Roboto, Arial, sans-serif" role="img" aria-label="Taille de l'APK selon l'option">`;
+  for (const t of [0, 20, 40, 60, 80]) {
+    svg += `<line x1="${x(t)}" x2="${x(t)}" y1="${padTop}" y2="${H - 22}" stroke="#E3EAED" stroke-width="1"/>`;
+    svg += `<text x="${x(t)}" y="${H - 6}" font-size="12" fill="#506169" text-anchor="${t === 0 ? "start" : "middle"}">${t}</text>`;
+  }
+  rows.forEach(([label, v, hi], i) => {
+    const y = padTop + i * rowH;
+    const w = x(v) - left, r = 4, by = y + 22;
+    svg += `<text x="${left}" y="${y + 15}" font-size="13" fill="#122027" font-weight="${hi ? 500 : 400}">${label}</text>`;
+    svg += `<g><title>${label} : ${v.toString().replace(".", ",")} Mo</title><path d="M${left} ${by} h${w - r} a${r} ${r} 0 0 1 ${r} ${r} v${barH - 2 * r} a${r} ${r} 0 0 1 -${r} ${r} h-${w - r} z" fill="${hi ? "#008C83" : "#A9B6BC"}"/></g>`;
+    svg += `<text x="${x(v) + 6}" y="${by + 13.5}" font-size="13" fill="#122027" font-weight="${hi ? 500 : 400}">${v.toString().replace(".", ",")} Mo</text>`;
+  });
+  svg += `</svg>`;
+  const chart = document.getElementById("chart");
+  chart.insertAdjacentHTML("beforeend", svg);
+  chart.insertAdjacentHTML("beforeend", `<div class="note">« R8 » : le code compacté, comme le build de mesure. « Compressées » : les bibliothèques natives (carte, partage, moteur) rangées compressées dans l'APK et décompressées à l'installation ; sur le téléphone, ToolMap occupe alors 57 Mo au lieu de 83. B ajoute 3 fichiers par release ; C ne sert pas les téléphones 32 bits par le lien de « Partager l'app ».</div>`);
+
+  // French typography: no line break before « : ; ? ! » or a closing guillemet, nor after an opening one.
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    n.nodeValue = n.nodeValue.replace(/ ([:;?!»])/g, "\u00A0$1").replace(/« /g, "«\u00A0");
+  }
+
+  // Keep only the section named by the hash (one image per section).
+  const only = decodeURIComponent(location.hash.slice(1));
+  if (only) document.querySelectorAll("section").forEach((s) => { if (s.id !== only) s.remove(); else s.style.margin = "0"; });
+</script>
+</body>
+</html>
