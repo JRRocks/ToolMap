@@ -231,11 +231,14 @@ Aperçus `02` à `04` de `docs/previews/p41-pente-zone/`. Recommandé : **varian
 - **Pente** : valeur dans une pastille (« 30° et + » ; toucher = saisie), barre à deux poignées de 0 à 60° par pas de
   1°, « 60° et + » en bout, phrase « Pentes adoucies en dessous du zoom 12 » sous le zoom 12.
 - **Orientation** : rose de 8 secteurs à toucher (allumé = dessiné), puces « Nord » (NO, N, NE), « Sud » (SE, S, SO),
-  « Toutes » ; résumé « N, NE, E, NO ».
+  « Toutes » ; résumé « NO à E » (secteurs voisins) ou la liste (« N, S »).
 - **Zone** : résumé (« En France », « Hors de Suisse », « Dans « Couloir du Tour » ») et chevron vers la feuille Zone.
 - **Saison** : résumé (« Du 1er déc. au 30 avr. ») et chevron vers le dialogue Saison.
 - **Ligne de la fiche du calque** (« Conditions d'affichage », sous-titre) : les conditions dans l'ordre du panneau,
-  courtes, coupées par « … » : « Zooms 12 à 16 · dès 2200 m · pente ≥ 30° · N à E · en France · 1 déc.–30 avr. ».
+  courtes, coupées par « … » : « Dès le zoom 12 · dès 2200 m · pente ≥ 35° · NO à E · selon le bulletin… » (aperçu
+  `15-fiche`).
+- **Liste des calques** : sous-titres « selon le bulletin », « au-dessus de la neige », « inactif en cette saison »,
+  et pour la couche de risque l'édition de son bulletin (aperçu `15-calques`).
 - La phrase d'explication en bas du panneau (aujourd'hui « Entière … ; aux autres zooms, … seulement. ») énumère
   toutes les conditions.
 
@@ -300,7 +303,8 @@ Aucune clé dans le dépôt, aucun serveur de ToolMap entre l'utilisateur et Mé
   retélécharge, périme vite).
 - Fin de validité : `DATEVALIDITE` / `DATEECHEANCE` du bulletin (à confirmer sur la description officielle). Passée
   cette heure, la couche ne colore plus le massif : hachures grises « Bulletin expiré » et bandeau « Bulletin du 8 déc.
-  expiré : connectez-vous pour le mettre à jour ». Un bulletin modifié (`AMENDEMENT`) remplace le précédent.
+  expiré : connectez-vous pour le mettre à jour » (aperçu `06-expire`).
+  Un bulletin modifié (`AMENDEMENT`) remplace le précédent.
 
 ### 5.6 La couche « Risque d'avalanche »
 
@@ -315,7 +319,8 @@ Aucune clé dans le dépôt, aucun serveur de ToolMap entre l'utilisateur et Mé
      journée** sur la carte, le détail dans la fiche (Q7) ;
   3. pente de 30° et plus (Q5) : couleur du niveau ; opacité forte (78 %) sur les orientations de `PENTE`, pâle (30 %)
      sur les autres ; pentes de moins de 30° : rien.
-- Sous le zoom 12 : chaque massif teinté de la couleur de son niveau maximal à 25 %, son chiffre au centre.
+- Sous le zoom 12 : chaque massif teinté de la couleur de son niveau maximal à 25 %, son chiffre au centre. Massifs
+  voisins et frontière au zoom 12 : aperçu `10`.
 - Toucher un massif sur la carte (couche affichée) ouvre la fiche du bulletin (aperçu `06`).
 
 ### 5.7 Contours des massifs
@@ -375,7 +380,8 @@ heure du bulletin, phrase « Pentes de 30° et plus seulement ».
   et « Pentes de 30° et plus. Une pente sans couleur n'est pas sûre. »
 - Première activation : dialogue « Ce que montre cette couche » : « Le niveau du bulletin, posé sur les pentes de
   30° et plus de chaque massif. Elle ne voit pas les avalanches qui partent plus haut, ni les pentes courtes (altitudes
-  à 30 m près). Elle ne remplace ni le bulletin complet, ni l'observation du terrain. » ; bouton « Compris ».
+  à 30 m près). Elle ne remplace ni le bulletin complet, ni l'observation du terrain. » ; boutons « Bulletin complet »
+  et « Compris » (aperçu `16`).
 - Pas de vert, pas de mot « sûr », « autorisé », « OK » ; pas de couleur sous 30°.
 - Bulletin absent, expiré, hors saison, massif sans bulletin : hachures grises et le mot (« Pas de bulletin »,
   « Expiré »), jamais l'absence de couleur.
@@ -383,6 +389,9 @@ heure du bulletin, phrase « Pentes de 30° et plus seulement ».
 ## 6. Zones (N2)
 
 ### 6.1 Trois sortes de zones (Q9)
+
+Aperçus `12` (pays) et `13` (forme dessinée).
+
 
 - **Pays** : liste avec recherche (« France », « Suisse », « Italie »…), plusieurs pays possibles.
 - **Massif** : régions EAWS (massifs des bulletins).
@@ -423,6 +432,9 @@ Aperçus `11` : trois calques empilés, chacun avec sa zone : carte suisse « Se
 téléchargé hors de son pays (§ 4.3). Aujourd'hui, la carte du dessus couvre les autres partout où elle a des tuiles.
 
 ## 7. Saison (Q11)
+
+Aperçu `14`.
+
 
 - Du jour/mois au jour/mois, chaque année ; une période peut passer le 1er janvier (« Du 1er déc. au 30 avr. »).
 - Préréglages : « Hiver » (1er déc. – 30 avr.), « Été » (1er juin – 30 sept.), « Saison des bulletins » (1er nov. –
