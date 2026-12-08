@@ -15,10 +15,12 @@
     subtitle bodySmall), filled buttons of 40 dp; it covers the + - buttons and the bottom bar, the boxes and the centre
     ring stay. Colours: Theme.kt (dark and light schemes). Texts flow with the line heights of the M3 type scale, so their
     baselines fall where Compose puts them (checked on the zone sheet capture: title 618.4, size 679.8, tiles 703.0).
-  - Step 3 is on carte-mode-nuit-60 (OpenStreetMap at zoom 11, Chamonix, map darkened to 40 %): brightness(2.5) gives the
-    map back, img/z11-dessus.png (what the app draws over the map: boxes, ring and arrow, + -, bar) is laid back on top.
+  - Step 3 is on carte-mode-nuit-60 (OpenStreetMap at zoom 11, Chamonix, map darkened to 40 %), rebuilt in layers with
+    the pieces of nuit-rouge.html: img/z11-carte.jpg (the map alone at full brightness), the square, img/z11-ombres.png
+    (shadow of + and -) and img/z11-dessus.png (what the app draws over the map: boxes, ring and arrow, + -, bar).
     The square is drawn as SaveAreaOverlay draws its frame: black veil at 45 % outside, 2 dp edge in colorScheme.primary,
     no handles. Scale of the capture: 1:168,285, 26.715 m per dp, so 10 km = 374.3 dp, centred on the ring (205.9, 457.5).
+    Its label is above its top edge, 8 dp away.
   - Tile counts: square of 5, 10, 20 km centred on the capture's position (Chamonix, public place), Web Mercator tiles of
     zooms 6 to 16; weights at TilePlanner.DEFAULT_TILE_BYTES (20 kB), written as formatBytes() writes them.
   - 6 b, 6 c: full pages with the system's status icons and gesture handle (img/barre-etat.png, img/barre-gestes.png,
@@ -34,7 +36,6 @@
   .screen { width: 411px; height: 914px; position: relative; overflow: hidden; background: #000; }
   .full, .cb { position: absolute; background-size: 411.43px 914.29px; background-repeat: no-repeat; }
   .full { left: 0; top: 0; width: 411.43px; height: 914.29px; }
-  .bright { filter: brightness(2.5); }
   .fill { position: absolute; }
   img.pc { position: absolute; }
   svg.ov { position: absolute; left: 0; top: 0; width: 411px; height: 914px; }
@@ -147,29 +148,29 @@
 <!-- ================================================== Today ================================================== -->
 
 <section id="q6-actuel">
-  <div class="cap">Actuel · premier lancement (thème clair)<small>Capture de l'émulateur, installation neuve de la 0.4.293 : la France sur OpenStreetMap au zoom 5, sans un mot ; aucune autorisation demandée, barres du téléphone masquées.</small></div>
+  <div class="cap">Actuel · premier lancement (thème clair)<small>Capture de l'émulateur, installation neuve de la 0.4.293 : la France sur OpenStreetMap au zoom 5, sans un mot ; aucune autorisation demandée, barres du téléphone masquées.</small></div>
   <div class="screen"><div class="full" style="background-image:url(../p41-captures/premier-lancement-clair.jpg)"></div></div>
 </section>
 
 <section id="q6-actuel-sombre">
-  <div class="cap">Actuel · premier lancement (thème sombre)<small>Le même premier lancement, téléphone en thème sombre : seules les boîtes et + − changent ; la carte reste claire.</small></div>
+  <div class="cap">Actuel · premier lancement (thème sombre)<small>Le même premier lancement, téléphone en thème sombre : boîtes et + − sombres, anneau d'un turquoise plus clair, pas de pastille « © OSM » en bas ; la carte et la barre du bas ne changent pas.</small></div>
   <div class="screen"><div class="full" style="background-image:url(../p41-captures/premier-lancement-sombre.jpg)"></div></div>
 </section>
 
 <!-- ================================================== 6 a: a sheet over the map ================================================== -->
 
 <section id="q6-a-1">
-  <div class="cap">6 a (conseillé) · panneau sur la carte, 1 sur 3<small>Thème sombre. Le panneau prend la place de la barre du bas, comme « Enregistrer une zone » ; boîtes et anneau restent. Derrière : la carte choisie (pentes de « Rando été » non dessinées).</small></div>
+  <div class="cap">6 a (conseillé) · panneau sur la carte, 1 sur 3<small>Thème sombre. Le panneau prend la place de la barre du bas, comme « Enregistrer une zone » ; boîtes et anneau restent. Derrière : la carte choisie (pentes de « Rando été » non dessinées).</small></div>
   <div class="screen dark"><div class="full" style="background-image:url(../p41-captures/premier-lancement-sombre.jpg)"></div><div data-use="etape-1"></div></div>
 </section>
 
 <section id="q6-a-1-clair">
-  <div class="cap">6 a · 1 sur 3 (thème clair)<small>Le même panneau quand le téléphone est en thème clair : bandeau pétrole, fond blanc, comme « Enregistrer une zone ».</small></div>
+  <div class="cap">6 a · 1 sur 3 (thème clair)<small>Le même panneau quand le téléphone est en thème clair : bandeau pétrole, fond blanc, comme « Enregistrer une zone ».</small></div>
   <div class="screen light"><div class="full" style="background-image:url(../p41-captures/premier-lancement-clair.jpg)"></div><div data-use="etape-1"></div></div>
 </section>
 
 <section id="q6-a-2">
-  <div class="cap">6 a · 2 sur 3 · les autorisations expliquées<small>Chaque « Autoriser » ouvre la fenêtre du téléphone qui existe déjà ; au retour, la ligne dit « Accordée ». Rien n'est demandé sans toucher, et tout reste demandé au besoin, comme aujourd'hui.</small></div>
+  <div class="cap">6 a · 2 sur 3 · les autorisations expliquées<small>Chaque « Autoriser » ouvre la fenêtre du téléphone qui existe déjà ; au retour, la ligne dit « Accordée ». Rien n'est demandé sans toucher, et tout reste demandé au besoin, comme aujourd'hui.</small></div>
   <div class="screen dark"><div class="full" style="background-image:url(../p41-captures/premier-lancement-sombre.jpg)"></div>
     <div class="sheet">
       <div class="band"><div class="tt"><div class="t">Bienvenue</div><div class="s">2 sur 3 · Autorisations</div></div><span class="tbtn">Passer</span></div>
@@ -177,7 +178,7 @@
       <div class="list">
         <div class="pe"><svg class="ic"><use href="#i-target"/></svg><div class="txt"><div class="t16">Position</div><div class="s14">Vous voir sur la carte, enregistrer vos traces.</div></div><span class="btn tonal">Autoriser</span></div>
         <div class="pe"><svg class="ic"><use href="#i-bell"/></svg><div class="txt"><div class="t16">Notifications</div><div class="s14">Enregistrements, téléchargements, alertes du groupe.</div></div><span class="btn tonal">Autoriser</span></div>
-        <div class="pe"><svg class="ic"><use href="#i-battery"/></svg><div class="txt"><div class="t16">Batterie sans restriction</div><div class="s14">Facultatif : le partage de position continue écran éteint.</div></div><span class="btn tonal">Autoriser</span></div>
+        <div class="pe"><svg class="ic"><use href="#i-battery"/></svg><div class="txt"><div class="t16">Batterie sans restriction</div><div class="s14">Facultatif : le partage de position continue écran éteint.</div></div><span class="btn tonal">Autoriser</span></div>
       </div>
       <div class="foot"><div class="dots"><i></i><i class="on"></i><i></i></div><span class="btn">Suivant</span></div>
     </div>
@@ -185,15 +186,16 @@
 </section>
 
 <section id="q6-a-3">
-  <div class="cap">6 a · 3 sur 3 · la zone autour de vous<small>Exemple : « OpenStreetMap » choisi à l'étape 1 (seul fond capturé à ce zoom) ; 20 km grisé, 3172 tuiles, plus que sa limite. Avec « Rando été » : 34,0 Mo, 1698 tuiles, et 20 km permis.</small></div>
+  <div class="cap">6 a · 3 sur 3 · la zone autour de vous<small>Exemple : « OpenStreetMap » choisi à l'étape 1 (seul fond capturé à ce zoom) ; 20 km grisé, 3172 tuiles, plus que sa limite. Avec « Rando été » : 34,0 Mo, 1698 tuiles, et 20 km permis.</small></div>
   <div class="screen dark">
-    <div class="full bright" style="background-image:url(../p41-captures/carte-mode-nuit-60.jpg)"></div>
+    <img class="pc" src="img/z11-carte.jpg" style="left:0;top:0;width:411.43px">
     <svg class="ov" viewBox="0 0 411 914">
       <path fill="#000" fill-opacity=".45" fill-rule="evenodd" d="M0 0H411V914H0Z M18.75 270.35H393.05V644.65H18.75Z"/>
       <rect x="18.75" y="270.35" width="374.3" height="374.3" fill="none" stroke="#7FD6D1" stroke-width="2"/>
     </svg>
+    <img class="pc" src="img/z11-ombres.png" style="left:0;top:0;width:411.43px">
     <img class="pc" src="img/z11-dessus.png" style="left:0;top:0;width:411.43px">
-    <div class="pill" style="left:205.9px;top:280.35px">10 km de côté</div>
+    <div class="pill" style="left:205.9px;top:229.35px">10 km de côté</div>
     <div class="sheet">
       <div class="band"><div class="tt"><div class="t">Bienvenue</div><div class="s">3 sur 3 · Hors ligne</div></div><span class="tbtn">Passer</span></div>
       <div class="weight">
@@ -201,7 +203,7 @@
         <div class="sub">849 tuiles à télécharger · OpenStreetMap, zooms 6 à 16</div>
       </div>
       <div class="segrow"><div class="seg"><span>5 km</span><span class="sel">10 km</span><span class="off">20 km</span></div></div>
-      <div class="note">20 km : plus que la limite d'OpenStreetMap, 1500 tuiles.</div>
+      <div class="note">20 km : plus que la limite d'OpenStreetMap, 1500 tuiles.</div>
       <div class="foot"><div class="dots"><i></i><i></i><i class="on"></i></div><span class="tbtn">Plus tard</span><span class="btn">Enregistrer</span></div>
     </div>
   </div>
@@ -215,7 +217,7 @@
 </template>
 
 <section id="q6-b-1">
-  <div class="cap">6 b · pages entières — 1 sur 3<small>Comme beaucoup d'applications : une page par sujet, un glissement pour passer à la suivante. La carte n'apparaît qu'à la fin.</small></div>
+  <div class="cap">6 b · pages entières — 1 sur 3<small>Comme beaucoup d'applications : une page par sujet, un glissement pour passer à la suivante. La carte n'apparaît qu'à la fin.</small></div>
   <div class="screen dark"><div class="page"><div class="pbody">
       <div class="ptop"><span class="tbtn">Passer</span></div>
       <div class="hero"><svg class="ic"><use href="#i-layers"/></svg></div>
@@ -237,18 +239,18 @@
       <div class="ptop"><span class="tbtn">Passer</span></div>
       <div class="hero"><svg class="ic"><use href="#i-shield"/></svg></div>
       <div class="ptitle">Autorisations</div>
-      <div class="ptext">ToolMap ne demande que ce qui sert. Vous pourrez changer d'avis dans les réglages du téléphone.</div>
+      <div class="ptext">ToolMap ne demande que ce qui sert.</div>
       <div class="list">
         <div class="pe"><svg class="ic"><use href="#i-target"/></svg><div class="txt"><div class="t16">Position</div><div class="s14">Vous voir sur la carte, enregistrer vos traces.</div></div><span class="btn tonal">Autoriser</span></div>
         <div class="pe"><svg class="ic"><use href="#i-bell"/></svg><div class="txt"><div class="t16">Notifications</div><div class="s14">Enregistrements, téléchargements, alertes du groupe.</div></div><span class="btn tonal">Autoriser</span></div>
-        <div class="pe"><svg class="ic"><use href="#i-battery"/></svg><div class="txt"><div class="t16">Batterie sans restriction</div><div class="s14">Facultatif : le partage de position continue écran éteint.</div></div><span class="btn tonal">Autoriser</span></div>
+        <div class="pe"><svg class="ic"><use href="#i-battery"/></svg><div class="txt"><div class="t16">Batterie sans restriction</div><div class="s14">Facultatif : le partage de position continue écran éteint.</div></div><span class="btn tonal">Autoriser</span></div>
       </div>
       <div class="pfoot"><div class="dots"><i></i><i class="on"></i><i></i></div><span class="btn">Suivant</span></div>
     </div></div><div data-use="systeme"></div></div>
 </section>
 
 <section id="q6-b-3">
-  <div class="cap">6 b · 3 sur 3<small>La zone ne se voit pas : on choisit une taille sans voir ce qu'elle couvre. Exemple avec « Rando été », la carte conseillée.</small></div>
+  <div class="cap">6 b · 3 sur 3<small>La zone ne se voit pas : on choisit une taille sans voir ce qu'elle couvre. Exemple avec « Rando été », la carte conseillée.</small></div>
   <div class="screen dark"><div class="page"><div class="pbody">
       <div class="ptop"><span class="tbtn">Passer</span></div>
       <div class="hero"><svg class="ic"><use href="#i-download"/></svg></div>
@@ -267,7 +269,7 @@
 <!-- ================================================== 6 c: one page ================================================== -->
 
 <section id="q6-c">
-  <div class="cap">6 c · une seule page<small>Tout d'un coup d'œil, un seul bouton ; plus dense, et la zone ne se voit pas non plus.</small></div>
+  <div class="cap">6 c · une seule page<small>Tout d'un coup d'œil, un seul bouton ; plus dense (textes raccourcis), et la zone ne se voit pas non plus.</small></div>
   <div class="screen dark"><div class="page"><div class="pbody">
       <div class="ptop"><span class="h">Bienvenue</span><span class="tbtn">Passer</span></div>
       <div class="card" style="margin-top:12px"><h3>Votre carte</h3>
@@ -285,7 +287,7 @@
 <!-- ================================================== 11: see the welcome again ================================================== -->
 
 <section id="q11-a">
-  <div class="cap">11 a (conseillé) · « Revoir l'accueil » dans « Plus »<small>Capture du menu, « Plus » déplié : une ligne sous « Nouveautés » (cadre orange). « Diagnostic des tuiles », propre à l'APK de debug, n'y est pas, comme dans l'APK de release : le menu garde sa hauteur.</small></div>
+  <div class="cap">11 a (conseillé) · « Revoir l'accueil » dans « Plus »<small>Capture du menu, « Plus » déplié : une ligne sous « Nouveautés » (cadre orange). « Diagnostic des tuiles », propre à l'APK de debug, n'y est pas, comme dans l'APK de release : le menu garde sa hauteur.</small></div>
   <div class="screen">
     <div class="full" style="background-image:url(../p41-captures/menu-plus.jpg)"></div>
     <!-- « Signaler une erreur » and « Mises à jour » (316.5-428.5) moved down over « Diagnostic des tuiles » (428.5-484.5). -->
