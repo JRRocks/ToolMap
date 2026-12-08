@@ -3,29 +3,35 @@
 > Session cloud du 2026-12-08 : P41.16 et P41.17, `docs/plan-propositions-2026-12.md` § 3.8. Branche
 > `claude/wonderful-sagan-hkhxqz`, partie de `conception/groupes-hierarchiques` (c28eaa1), `.conception-privee` gardé.
 > Conception seule : aucun fichier de l'application n'a changé, ni le journal, le plan, les décisions, `ui-index.md`,
-> `CLAUDE.md` ou `version.properties`. Les choix de l'utilisateur sont attendus dans `questions.md` (12 questions).
+> `CLAUDE.md` ou `version.properties`. Les choix de l'utilisateur se lisent dans `questions.md` : réponses du
+> 2026-12-08 aux questions 1 à 12, écrites mot pour mot ; **questions 13 à 15 (le tuto) en attente**.
 > Après l'essai sur émulateur de la session principale (sur 28534d3), les aperçus sont refaits sur des captures de
 > l'application réelle : corrections défaut par défaut au § 13 ; après le contre-essai de la 2e version (f37b4b7),
-> point par point au § 14 ; après celui de la 3e version (e90ef6e, c2e18a3), au § 15.
+> point par point au § 14 ; après celui de la 3e version (e90ef6e, c2e18a3), au § 15. Après les choix du 2026-12-08 :
+> mode rouge retenu et tuto du premier lancement, au § 16 ; les § 1, 2, 4 à 12 sont mis à jour en conséquence.
 
 ## 1. Ce qui a été fait
 
 | Fichier | Contenu |
 |---|---|
-| `nuit-rouge.html` ; `img/q1-*`, `img/q2-*`, `img/q4-*`, `img/q12-*` (18 images) | A7 : la carte en « Mode nuit » à 60 % aujourd'hui, trois rendus de la carte sous le rouge, la trace qui disparaît sans éclaircissement, le menu aujourd'hui en thème sombre et en thème clair, le piège du thème clair sous le rouge, trois façons d'allumer le rouge, Réglages ▸ Affichage actuel et proposé, les barres du téléphone masquées ou non, les textes en rouge éclaircis ou tels quels |
-| `accueil.html` ; `img/q6-*`, `img/q11-a.png` (11 images) | A12 : le premier lancement actuel (thème clair et sombre), trois formes d'accueil (trois panneaux sur la carte, en thème sombre et clair ; trois pages ; une page), « Revoir l'accueil » dans « Plus » |
+| `nuit-rouge.html` ; `img/q1-*`, `img/q2-*`, `img/q4-*`, `img/q12-*` (19 images) | A7 : la carte en « Mode nuit » à 60 % aujourd'hui, trois rendus de la carte sous le rouge, la trace qui disparaît sans éclaircissement, le menu aujourd'hui en thème sombre et en thème clair, le piège du thème clair sous le rouge, trois façons d'allumer le rouge, Réglages ▸ Affichage actuel et retenu (« Tout en rouge », « Carte sombre »), les barres du téléphone masquées ou non, les textes en rouge éclaircis ou tels quels ; chaque variante marquée « choisi le 2026-12-08 » ou « non retenu » |
+| `accueil.html` ; `img/q6-*`, `img/q11-a.png` (11 images) | A12, première conception : le premier lancement actuel (thème clair et sombre), trois formes d'accueil (non retenues, question 6), « Revoir l'accueil » dans « Plus » (choisi, 11 a) |
+| `tuto.html` ; `img/t0.png`, `t1-a`, `t1-b`, `t1-c`, `t2` à `t7`, `g-a`, `g-a-2`, `g-b` (13 images) ; `img/illus-*.webp` (6 illustrations) | A12, conception retenue (§ 16) : le tuto du premier lancement (accueil, six étapes, fin), la mise en avant en trois formes (question 14), le petit guide en deux formes (question 15), les six illustrations téléchargées |
+| `img/menu-carte.jpg` | La carte de `premier-lancement-sombre` sans + − ni boîtes, rebouchée : la carte en négatif sous le menu de `q2-a` et `q12-b` (§ 16.2) |
 | `img/z11-carte.jpg`, `img/z11-ombres.png`, `img/z11-dessus.png`, `img/q12-textes-a.png`, `img/q12-textes-b.png`, `img/barre-etat.png`, `img/barre-gestes.png` | Pièces faites à partir des captures par des outils de la session, pour les deux pages : la carte de `carte-mode-nuit-60` seule, à pleine luminosité ; l'ombre de + et − ; ce que l'application dessine par-dessus (boîtes, anneau et flèche, + −, barre) ; les textes et icônes du menu de `menu-mode-nuit-sombre` reposés aux couleurs exactes, éclaircis (12 a) ou du thème (12 b) ; l'heure et les icônes du téléphone ; le trait du bas |
 | `img/rendu-menu-clair.png`, `rendu-menu-sombre.png`, `rendu-reglages-affichage-sombre.png` | Rendus du code de la 0.4.293 : tests `MainMenuRenderTest` et `SettingsRenderTest` du dépôt, lancés avec `-Ptoolmap.renders=<dossier>` ; 360 dp de large, sans carte, « Mode nuit » éteint. Gardés pour mémoire : les captures font foi |
-| `questions.md` | 12 questions (1 à 5 et 12 : A7 ; 6 à 11 : A12), dont la réponse à « auto suppressions du tuto poir garder de la place » (question 10, place mesurée) |
-| `docs/specs/red-night-mode.md` | Spec A7 : la transformation, les solutions T1 à T4, les fenêtres à filtrer, les limites, la carte et les traces sous le rouge, la luminosité, l'allumage et la sortie, le thème clair, les réglages, les textes, les contrastes des textes en rouge, les tâches P41.16.1 à P41.16.7, 4 décisions proposées |
-| `docs/specs/first-launch.md` | Spec A12 : la forme, les trois étapes, les cartes par pays, les autorisations, la zone autour de soi et la limite des serveurs communautaires, qui voit l'accueil, l'auto-suppression, les tâches P41.17.1 à P41.17.6, 4 décisions proposées, un constat sur « Enregistrer une zone » |
+| `questions.md` | 15 questions : 1 à 5 et 12 (A7) et 6 à 11 (A12), avec les réponses du 2026-12-08 écrites mot pour mot sous chacune et ce qui est retenu ; 13 à 15 (le tuto), en attente. La réponse à « auto suppressions du tuto poir garder de la place » est la question 10 (place mesurée) |
+| `docs/specs/red-night-mode.md` | Spec A7, conception retenue (1 b, 2 a, 3 d, 4 a, 5 a, 12 b) : la transformation, les solutions T1 à T4, les fenêtres à filtrer, les limites, la carte en négatif et les traces sous le rouge, la luminosité, l'allumage, le thème clair, les réglages, les textes, les contrastes des textes en rouge, les tâches P41.16.1 à P41.16.7 (P41.16.6 retirée), 5 décisions proposées |
+| `docs/specs/first-launch.md` | Spec A12, conception retenue (réponses 6 à 11) : le tuto du premier lancement (déroulé, bulle et mise en avant, cartes conseillées France d'office, illustrations téléchargées puis effacées, qui le voit), le petit guide permanent, ce qui n'est plus prévu, les tâches P41.17.1 à P41.17.6, 5 décisions proposées, un constat sur « Enregistrer une zone » ; questions 13 à 15 en attente |
 
 Commits : 58976f5 (aperçus A7), bd91ef3 (aperçus A12), 44426b1 (specs et questions), 6c25f9d (corrections après
 contrôle, § 5), 28534d3 (rapport) ; puis, après l'essai sur émulateur : a4bbfb6 (aperçus refaits sur les captures),
 308b086 (specs, questions, rapport), f37b4b7 (captures copiées de la branche de base) ; après le contre-essai de
 f37b4b7 : e90ef6e (images et pages) et c2e18a3 (specs, questions, rapport ; 12 a et 12 b échangés pour que la
-réponse conseillée soit la première) ; après le contre-essai de c2e18a3 : celui de ce rapport (images, pages, specs,
-questions, rapport : § 15).
+réponse conseillée soit la première) ; après le contre-essai de c2e18a3 : f76cdb1 (images, pages, specs, questions,
+rapport : § 15) ; après les choix du 2026-12-08 : f15ea49 (mode rouge retenu : spec, page, images, questions),
+3497345 (tuto : aperçus, illustrations, questions 13 à 15), 4bd4729 (spec du premier lancement) et celui de ce rapport
+(§ 16).
 
 Comment les aperçus sont faits :
 
@@ -58,6 +64,9 @@ Comment les aperçus sont faits :
   `TrackOverlay` dessine une trace : trait de 4 dp #E53935 sur une bordure blanche de 7 dp à 55 % ;
 - le rouge est la matrice exacte de la spec, appliquée en sRGB par `feColorMatrix` ; ce que dessine le téléphone
   (heure, icônes, trait du bas) est posé hors du filtre ;
+- les aperçus du tuto (`tuto.html`) sont faits de la même façon, en thème clair ; la mise en avant, la bulle et le
+  petit guide sont dessinés par la page avec les mesures des captures, et les six illustrations sont faites à part
+  (§ 16.3) ;
 - PNG : Chromium (Playwright) à 411 px CSS, échelle 2 (822 px de large), chaque section seule, puis palette de 256
   couleurs, sauf `q12-a` et `q12-b`, gardées en couleurs pleines (tous les niveaux de rouge) pour que leurs contrastes
   se mesurent sur les fichiers livrés. Les pages HTML lisent les captures dans `../p41-captures/`, copié tel quel de la
@@ -74,6 +83,10 @@ GitHub. Mesuré : l'accueil dessiné par le code pèserait 40 à 80 Ko, soit 0,0
 à 4 tuiles de carte. La place qui compte est celle de la zone hors ligne de l'étape 3 (≈ 34 Mo pour 10 km de côté), que
 l'utilisateur choisit et voit avant de l'enregistrer. Proposé (question 10 a) : un accueil sans image ni téléchargement,
 qui ne laisse qu'une case « accueil vu » dans les réglages : il n'y a rien à supprimer.
+
+Choisi le 2026-12-08 : **10 c** pour un tuto plus élaboré au premier lancement, ses illustrations téléchargées puis
+effacées (six images, ≈ 396 Ko, jamais dans l'APK), et **10 a** pour un petit guide permanent dessiné par le code
+(§ 16). La zone de l'accueil n'est plus prévue (réponse 8).
 
 ## 3. Sources consultées
 
@@ -139,6 +152,9 @@ Ailleurs :
   [`moteurs/astro-soleil-lune/README.md`](https://github.com/JRRocks/Library/blob/main/moteurs/astro-soleil-lune/README.md) ;
 - API des releases GitHub de `JRRocks/ToolMap` (taille de l'APK `android-0.4.292`).
 
+Sources ajoutées après les choix du 2026-12-08 (README de BRouter, `ci.yml`, `AppUpdate.kt`, ADR-137, nouvelles
+captures de la branche de base, Library relue) : § 16.7.
+
 ## 4. Mesures
 
 ### 4.1 La place en jeu (question 10)
@@ -149,11 +165,14 @@ Ailleurs :
 | Code compilé d'écrans comparables | « Partager l'app » 22 360 o ; explication des notifications 16 724 o ; menu principal 60 600 o ; « Enregistrer une zone » 94 756 o ; tout `:app` (2 110 classes) 5 978 008 o | `d8` 36.0.0 `--release --min-api 26` sur les classes de la 0.4.293 (`transformDebugClassesWithAsm`), sans R8 : des majorants |
 | Accueil, estimé | ≈ 40 à 80 Ko de code et ≈ 3 Ko de textes | 2 à 4 fois « Partager l'app » ; textes des aperçus |
 | Illustrations de 1 080 × 720 px | dessin plat : 16 Ko en WebP q80 (11 Ko en q60, 63 Ko en PNG) ; capture de carte : 174 Ko en WebP q80 (126 Ko en q60, 219 Ko en JPEG, 1 565 Ko en PNG) | images faites pour la mesure (Pillow) |
+| Les six illustrations du tuto (§ 16.3), 1 080 × 480 px, WebP q80 | imprimer 58 338 o ; partage 60 712 o ; altitude 124 110 o ; couleurs 67 430 o ; croquis 59 858 o ; rouge 25 348 o ; **395 796 o en tout (≈ 396 Ko)** | fichiers livrés dans `img/` (2026-12-08) |
 
 Si l'APK passe à 35 à 45 Mo (proposition A2, session `p41-mise-a-jour`), l'accueil en représenterait 0,1 à 0,2 % :
 toujours négligeable.
 
 ### 4.2 La zone de l'accueil (question 8)
+
+Sans objet depuis la réponse 8 (« A passer ») : la mesure reste pour le constat du § 5 sur « Enregistrer une zone ».
 
 Carré centré sur Chamonix (45,92° N, 6,87° E, lieu public, la position de `carte-mode-nuit-60`) ; tuiles de chaque zoom
 qui couvrent le carré (formules des tuiles Web Mercator, calcul de cette session) ; « ce que montre Rando été » d'après
@@ -173,7 +192,7 @@ vrais poids n'ont pas pu être relevés (serveurs fermés, § 7). Les poids des 
 Limite de 1500 tuiles des serveurs communautaires (`BulkPolicy`) : les tuiles rapetissent vers les pôles, donc un carré
 de 10 km d'OpenStreetMap ou d'OpenTopoMap (zooms 6 à 16) fait en moyenne 816 tuiles à 45° N, 970 à 50°, 1216 à 55°,
 1538 à 60° et 2016 à 64° (40 positions par latitude) : au-delà d'environ 60° N, 10 km dépasse la limite, d'où la règle
-« taille par défaut grisée : la plus grande permise » (`first-launch.md` § 3.4).
+« taille par défaut grisée : la plus grande permise » de l'ancien accueil (sans objet depuis la réponse 8).
 
 ### 4.3 Le rouge (A7)
 
@@ -227,7 +246,7 @@ de `ui/theme/Controls.kt`, 19 `ModalBottomSheet` dans 17 fichiers (sans envelopp
   rouge. Ajouté à P41.16.3.
 - **« Enregistrer une zone » ignore les plages d'affichage d'un favori** : avec « Rando été », chaque carte visible part
   de son premier zoom jusqu'au zoom choisi (4268 tuiles au lieu de 1698 pour un carré de 10 km de côté à Chamonix).
-  Hors de la demande A12 : à montrer en aperçu et à décider à part (`docs/specs/first-launch.md` § 5).
+  Hors de la demande A12 : à montrer en aperçu et à décider à part (`docs/specs/first-launch.md` § 7).
 - **Les réglages n'existent qu'après le premier changement** (fichier JSON de `SettingsStore`) : leur absence ne prouve
   pas une première installation ; d'où `firstInstallTime == lastUpdateTime`.
 - **Les barres du téléphone ne sont masquées que sur la carte** (réglages « Masquer la barre d'état » et « … de
@@ -248,25 +267,35 @@ dans le cadre orange en pointillés ou dit dans la légende :
 | Aperçu | Capture d'origine | Ce qui change |
 |---|---|---|
 | `q1-actuel` | `carte-mode-nuit-60` | la trace d'exemple, ajoutée |
-| `q1-a`, `q1-piege` | `carte-mode-nuit-60` | la trace (claire en 1 a), le filtre rouge |
-| `q1-b`, `q1-c` | `carte-mode-nuit-60` | la carte seule à son éclat (`img/z11-carte.jpg`, trou de l'anneau gardé de la capture), en négatif en 1 b ; la trace ; l'ombre de + − et ce que dessine l'application, reposés dessus ; le filtre rouge |
+| `q1-a`, `q1-piege` | `carte-mode-nuit-60` | la trace (claire en 1 a), le filtre rouge ; 1 a non retenu |
+| `q1-b`, `q1-c` | `carte-mode-nuit-60` | la carte seule à son éclat (`img/z11-carte.jpg`, trou de l'anneau gardé de la capture), en négatif en 1 b ; la trace ; l'ombre de + − et ce que dessine l'application, reposés dessus ; le filtre rouge ; 1 b choisi, 1 c non retenu |
 | `q2-actuel`, `q2-actuel-clair` | `menu-mode-nuit-sombre`, `menu-mode-nuit-clair` | rien |
 | `q2-piege-clair` | `menu-mode-nuit-clair` | le filtre rouge seul |
-| `q2-a` | `menu-mode-nuit-sombre` | le sous-titre (cadre orange), le filtre rouge |
-| `q2-a-off`, `q2-b`, `q2-c` | `menu` (thème clair, « Mode nuit » éteint) | la ligne « Mode nuit » ; en 2 b et 2 c, le haut du menu remonté de 28 ou 56 dp |
+| `q2-a` (choisi) | `menu-mode-nuit-sombre` ; autour du menu, `img/menu-carte.jpg` | la carte en négatif autour du menu (1 b), le sous-titre (cadre orange), le filtre rouge |
+| `q2-a-off`, `q2-b`, `q2-c` | `menu` (thème clair, « Mode nuit » éteint) | la ligne « Mode nuit » ; en 2 b et 2 c (non retenus), le haut du menu remonté de 28 ou 56 dp |
 | `q2-reglages-actuel` | `reglages-affichage-sombre` | rien |
-| `q2-reglages`, `q4-a`, `q4-b` | `reglages-affichage-sombre` | le bloc « Mode nuit » (interrupteur allumé découpé dans « Masquer la barre d'état » ; pouce du 2e curseur, au maximum, centré sur le dernier cran du premier, à 385,1 dp), le reste descendu de 194 dp ; en 4 a et 4 b, le filtre rouge et les barres |
-| `q12-a` | `menu-mode-nuit-sombre`, textes et icônes reposés éclaircis (`img/q12-textes-a.png`) | les encres des textes et des icônes, le sous-titre, le filtre rouge |
-| `q12-b` | `menu-mode-nuit-sombre`, textes et icônes reposés aux couleurs du thème (`img/q12-textes-b.png`) | le sous-titre, le filtre rouge (comme `q2-a`, sans cadre) ; textes et icônes sans les débords du JPEG |
+| `q2-reglages`, `q4-a`, `q4-b` | `reglages-affichage-sombre` | le bloc « Mode nuit » retenu, de 194 dp au lieu de 128 (titre, « Carte sombre · Tout en rouge », un seul curseur : la luminosité au maximum, pouce centré sur le dernier cran du curseur de la capture, à 385,1 dp), le reste descendu de 66 dp ; en 4 a et 4 b, le filtre rouge et les barres (4 a choisi, 4 b non retenu) |
+| `q2-reglages-carte-sombre` | `reglages-affichage-sombre` | le même bloc, « Carte sombre » choisi : le curseur de la capture (60 %) à la place de celui de la luminosité ; le reste descendu de 66 dp |
+| `q12-a` (non retenu) | `menu-mode-nuit-sombre`, textes et icônes reposés éclaircis (`img/q12-textes-a.png`) | les encres des textes et des icônes, le sous-titre, le filtre rouge |
+| `q12-b` (choisi) | `menu-mode-nuit-sombre`, textes et icônes reposés aux couleurs du thème (`img/q12-textes-b.png`) ; autour du menu, `img/menu-carte.jpg` | la carte en négatif, le sous-titre, le filtre rouge (comme `q2-a`, sans cadre) ; textes et icônes sans les débords du JPEG |
 | `q6-actuel`, `q6-actuel-sombre` | `premier-lancement-clair`, `premier-lancement-sombre` | rien |
-| `q6-a-1`, `q6-a-1-clair`, `q6-a-2` | `premier-lancement-sombre`, `premier-lancement-clair` | le panneau d'accueil, posé comme celui d'« Enregistrer une zone » (`enregistrer-une-zone`) |
-| `q6-a-3` | `carte-mode-nuit-60`, en couches comme `q1-c` | le carré voilé autour, son étiquette au-dessus, le panneau |
-| `q6-b-*`, `q6-c` | barres du téléphone de `reglages-affichage-sombre` | pages nouvelles |
-| `q11-a` | `menu-plus` | la ligne « Revoir l'accueil » ; « Signaler une erreur » et « Mises à jour » descendues d'une ligne, à la place de « Diagnostic des tuiles » (APK de debug seulement) |
+| `q6-a-1`, `q6-a-1-clair`, `q6-a-2` (non retenus) | `premier-lancement-sombre`, `premier-lancement-clair` | le panneau d'accueil, posé comme celui d'« Enregistrer une zone » (`enregistrer-une-zone`) |
+| `q6-a-3` (non retenu) | `carte-mode-nuit-60`, en couches comme `q1-c` | le carré voilé autour, son étiquette au-dessus, le panneau |
+| `q6-b-*`, `q6-c` (non retenus) | barres du téléphone de `reglages-affichage-sombre` | pages nouvelles |
+| `q11-a` (choisi) | `menu-plus` | la ligne « Revoir l'accueil » (sous-titre « Impression, partage, altitude, croquis… ») ; « Signaler une erreur » et « Mises à jour » descendues d'une ligne, à la place de « Diagnostic des tuiles » (APK de debug seulement) |
+| `t0` | `premier-lancement-clair` | voile à 40 %, la bulle d'accueil : cartes conseillées pour la France, « Changer », « Passer », « Faire le tour » |
+| `t1-a`, `t1-b`, `t1-c` | `menu` | la bulle de l'étape 1 avec son illustration ; en 1 a, le voile à 60 % percé sur l'onglet et la tuile, anneaux et pastilles ; en 1 b, deux flèches ; en 1 c, la bande et le trait jaunes |
+| `t2` | `position-panneau` | la bulle, le voile percé sur l'onglet et la ligne « Partage de position » |
+| `t3`, `t4` | `fiche-ign-pentes` | la bulle, le voile percé sur l'onglet et la ligne « Conditions d'affichage » ou « Couleurs » |
+| `t5` | `docs/previews/p28/emu-tuile.jpg` (P28, 450 × 1000 px, agrandie) : aucune capture du panneau Traces de la 0.4.293 | la bulle, le voile percé sur l'onglet et la tuile « Croquis » |
+| `t6` | `menu`, avec le sous-titre de « Mode nuit » de `q2-a-off` | la bulle, le voile percé sur l'onglet et la ligne « Mode nuit » |
+| `t7` | `menu-plus`, avec la ligne « Revoir l'accueil » de `q11-a` | la bulle de fin, le voile percé sur l'onglet, « Plus » et « Revoir l'accueil » |
+| `g-a` | `menu` | le panneau du guide posé à la place du menu |
+| `g-a-2`, `g-b` | `menu` | le voile percé de l'étape 1 et sa bulle sans illustration : « Guide » et « OK » en 15 a, « Passer » et « Suivant » en 15 b |
 
 CI de la branche : chaque push relance le run « CI » et annule le précédent ; aucune source de l'application n'a changé.
-Runs de 28534d3 : 48087375883, de f37b4b7 : 48126242609, et de c2e18a3 : 48141207292, verts. Le run du dernier
-commit tournait encore à l'écriture de ce rapport.
+Runs de 28534d3 : 48087375883, de f37b4b7 : 48126242609, de c2e18a3 : 48141207292 et de f76cdb1 : 48151438748,
+verts ; ceux de f15ea49 et 3497345, annulés par le push suivant ; les derniers : § 16.8.
 
 ## 7. Ce que je n'ai pas pu vérifier
 
@@ -283,83 +312,106 @@ commit tournait encore à l'écriture de ce rapport.
     non tranché. Les aperçus ne montrent que la flèche de la capture `carte-mode-nuit-60` ;
   - l'icône d'un waypoint sous le rouge : la capture `waypoint-sur-la-carte`, arrivée depuis (81fba63), montre l'icône
     d'aujourd'hui, un disque rouge cerclé de blanc (ce que dit `red-night-mode.md` § 3.5) ; aucun aperçu n'en dessine ;
-  - la lecture du pays (réseau simulé de l'émulateur) ;
-  - le poids réel des tuiles : les serveurs IGN et OpenTopoMap sont fermés au conteneur ; les poids sont estimés à
+  - la lecture du pays (réseau simulé de l'émulateur) : sans objet depuis la réponse 9 c (la France d'office) ;
+  - le poids réel des tuiles (pour l'ancienne zone de l'accueil, sans objet depuis la réponse 8, et le constat du § 5) :
+    les serveurs IGN et OpenTopoMap sont fermés au conteneur ; les poids sont estimés à
     20 Ko la tuile, alors que `ZoneEstimator` prend la taille moyenne des tuiles stockées dès qu'il en a 20
     (`MIN_SAMPLE`) : 17,6 Mo pour 529 tuiles, soit 33 Ko la tuile, dans la capture `enregistrer-une-zone`. Les comptes
     de tuiles viennent d'un calcul de la session (tuiles Web Mercator, zooms 6 à 16), pas d'un outil figé du dépôt ;
   - la largeur des textes sur Android : les aperçus sont rendus par Chromium en Roboto (Google Fonts), aux tailles de
-    Material 3. « Carte sombre » n'a qu'environ 4 dp de marge dans son bouton en 2 b ; « Mode gants » agrandit le texte
-    de 20 % ;
-  - la sortie au lever du soleil (heure et position simulées : P41.16.6) et la place libre réelle (« 5,7 Go libres »
-    est un exemple) ;
+    Material 3, bulles du tuto comprises. « Carte sombre » tient dans son bouton segmenté (`q2-reglages`), « Mode
+    gants » agrandit le texte de 20 % ;
+  - la sortie au lever du soleil (sans objet depuis la réponse 3 d) et la place libre réelle de l'ancienne zone de
+    l'accueil (« 5,7 Go libres » était un exemple ; sans objet depuis la réponse 8) ;
   - les contrastes à l'écran : ceux du § 3.6 de la spec sont calculés depuis les couleurs du thème et vérifiés sur des
     images ; sur un vrai écran, de nuit, rien n'est mesuré ;
-  - la détection de la première installation sur un téléphone (l'émulateur seul l'a montrée), les gestes de l'accueil
-    (« Passer », balayage) et les fenêtres d'autorisation du système en français (l'émulateur est en anglais).
+  - la détection de la première installation sur un téléphone (l'émulateur seul l'a montrée) ; les gestes du tuto
+    (« Passer », Retour, toucher dans une zone mise en avant), TalkBack, et la place de la bulle sur un petit écran,
+    avec « Mode gants » ou un grand texte (la règle « l'illustration est retirée de l'étape » n'est pas essayée) ;
+  - le tuto codé lui-même : aucune bulle ni mise en avant n'existe dans l'application ; les aperçus sont dessinés sur
+    des captures, avec les bornes mesurées des cibles ;
+  - le téléchargement des illustrations : la publication `tuto-1` n'existe pas (la session qui code la crée,
+    `first-launch.md` § 3.4) ; le délai de 10 s, l'attente de 5 s, le contrôle par SHA-256 et l'effacement sont
+    décrits, pas essayés ; le passage par les serveurs de fichiers de GitHub (redirection depuis `github.com`) non plus ;
+  - l'absence dans AlpineQuest des cartes selon l'altitude (P20), des modes de fusion (P26), du croquis (P28) et du
+    mode nuit rouge (P41.16) : pas d'AlpineQuest dans la session ; seules l'impression, le partage et les plages de zoom
+    sont dans les « Nouveautés absentes d'AlpineQuest » de `docs/PLAN.md` (N4, N1, N3 ; question 13, § 16.4) ;
+  - l'étape 5 (`t5`) repose sur une capture plus ancienne (P28, novembre, 450 × 1000 px) : aucune capture du panneau
+    Traces de la 0.4.293, ni dans `p41-captures` de cette branche, ni parmi les 49 captures ajoutées depuis à la
+    branche de base (jusqu'à 3ca00ec).
 - **Ce qui demande le téléphone de l'utilisateur, de nuit** (P41.16.7) : lisibilité du rouge et de la carte assombrie,
   éblouissement, adaptation des yeux, luminosité minimale réelle (écran OLED ou LCD), batterie sur 30 min ; et pour
-  A12, une vraie carte SIM (en itinérance, le réseau donne le pays où l'on est : c'est voulu), l'installation par
-  « Partager l'app » sur un autre téléphone (P41.17.6).
+  A12, l'installation par « Partager l'app » sur un autre téléphone, puis le tuto parcouru avec et sans réseau, et le
+  petit guide rouvert (P41.17.6).
 - **Le gain de R8** : le code est mesuré sans R8 ; les poids donnés sont des majorants.
 - **La brique `astro-soleil-lune`** est 🟡 : 13 tests verts contre des éphémérides publiées, à 4 à 6 min près, aucun
-  retour terrain.
+  retour terrain. Elle ne sert plus au rouge (réponse 3 d).
 
 ## 8. Découpage proposé
 
-Détail des contenus : `docs/specs/red-night-mode.md` § 4 et `docs/specs/first-launch.md` § 4. Aucune tâche ne commence
-avant le « oui » de l'utilisateur sur les aperçus.
+Mis à jour après les choix du 2026-12-08 (§ 16). Détail des contenus et des critères : `docs/specs/red-night-mode.md`
+§ 4 et `docs/specs/first-launch.md` § 6. Aucune tâche ne commence avant le « oui » de l'utilisateur sur les aperçus
+de son écran.
 
 | Tâche | Contenu | Critères d'acceptation | Attend |
 |---|---|---|---|
-| P41.16.1 | `:core` : réglages (`nightKind`, `redBrightness`, `redOffAtSunrise`, `redSince`), matrice rouge, règle des traces en rouge, « un lever a-t-il eu lieu depuis l'allumage ? » (brique `astro-soleil-lune`) | Tests JVM verts ; un ancien fichier de réglages se relit ; lever et coucher à 6 min près des éphémérides publiées sur 3 cas (45° N au solstice d'été et à l'équinoxe, nuit polaire à 70° N en décembre) | questions 2, 3, 5 |
-| P41.16.2 | `:app` : filtre de la fenêtre de l'activité, `MapView` en TextureView pendant le rouge (recréée, caméra et style gardés), palette sombre imposée pendant le rouge, luminosité de la fenêtre, barres masquées | Captures de l'émulateur en rouge, en thème sombre puis clair : aucun pixel de l'application avec un vert ou un bleu au-dessus de 8, les mêmes menus sombres dans les deux thèmes ; 20 allers-retours sans plantage ni carte vide ; `smoke.sh` vert | questions 4, 5 |
+| P41.16.1 | `:core` : réglages `nightKind` (`DARK_MAP`, `RED`) et `redBrightness`, matrice rouge, règle des traces en rouge, carte en négatif dans `StackToStyle.desired` | Tests JVM verts ; un ancien fichier de réglages se relit ; en rouge, chaque calque raster reçoit `raster-brightness-min` 1 et `-max` 0, quel que soit `nightPercent` ; hors du rouge, l'assombrissement d'aujourd'hui inchangé | — |
+| P41.16.2 | `:app` : filtre de la fenêtre de l'activité, `MapView` en TextureView pendant le rouge, palette sombre imposée pendant le rouge, luminosité de la fenêtre, barres masquées | Captures de l'émulateur en rouge, thème sombre puis clair : aucun pixel de l'application avec un vert ou un bleu au-dessus de 8, les mêmes menus sombres dans les deux thèmes, contrastes des textes égaux à 0,1 près à ceux de la spec (§ 3.6) ; 20 allers-retours sans plantage ni carte vide ; `smoke.sh` vert | — |
 | P41.16.3 | Fenêtres secondaires : `AlertDialog`, `DropdownMenu` (dont les 4 écrans du mode « Opération »), enveloppe des `ModalBottomSheet` (17 fichiers), `Dialog`, `Popup`, aperçu de l'appareil photo, `Toast` de `PointApps` | Captures d'une boîte de dialogue, d'un menu et d'une feuille en rouge (même contrôle) ; test qui refuse une fenêtre de Compose appelée hors des enveloppes de `ui/theme` | — |
-| P41.16.4 | Traces éclaircies pendant le rouge, rendu de la carte choisi | Capture : trait de la trace au moins 2 fois plus lumineux que la carte qui l'entoure | question 1 |
-| P41.16.5 | Menu et Réglages ▸ Affichage, aide du mode, espaces insécables des textes nouveaux, `ui-index.md` | Captures de l'émulateur à côté des aperçus validés ; aucun « % » ni « : » seul en début de ligne | questions 2, 3, 5 |
-| P41.16.6 | Sortie au lever du soleil | Tests à horloge simulée : allumé à 22 h, éteint au lever du lendemain ; allumé à 10 h, encore allumé à 18 h ; nuit polaire, toujours allumé ; sur l'émulateur (position et heure simulées), le rouge s'éteint au lever | question 3 |
-| P41.16.7 | Mesures : images par seconde avec et sans rouge (émulateur, `tools/perf`), puis essai de nuit sur le téléphone | Écarts consignés au journal ; si la TextureView coûte trop (seuil à fixer avec l'utilisateur), passage à T3 par un nouvel ADR | — |
-| P41.17.1 | `:core` : `RecommendedMaps`, choix du pays (réseau, SIM, langue), plan « ce que montre le favori » (zooms 6 à 16), drapeau `welcomeSeen` | Tests JVM : France → « Rando été », Suisse → swisstopo, pays inconnu → OpenTopoMap ; « Rando été » sur 10 km de côté au centre de Chamonix = 1698 tuiles, OpenStreetMap seul sur 20 km = 3172 tuiles, au-delà de la limite ; un ancien fichier de réglages se relit | questions 8, 9 |
-| P41.17.2 | `:app` : l'accueil dans la forme choisie, étape 1 (pays lu sur le téléphone), « Passer », Retour, glissement | Montré après une première installation, pas après une mise à jour (test Robolectric) ; appareil sans téléphonie : pays de la langue, aucune exception ; « Passer » ferme tout depuis chaque étape ; captures à côté des aperçus validés | questions 6, 9, 10 |
-| P41.17.3 | Étape 2 : les demandes d'autorisation existantes, états « Accordée » et « Réglages », Notifications cachée avant Android 13 | Sur l'émulateur (API 34) : chaque bouton ouvre la fenêtre du système, l'état suit au retour | question 7 |
-| P41.17.4 | Étape 3 : carte sur la position, carré, tailles (grisées au-delà de la limite d'un serveur communautaire), estimation, téléchargement existant, cas sans position | Travail de téléchargement créé avec le plan attendu (test) ; taille au-delà de la limite grisée avec sa raison (test) ; sur l'émulateur, une zone de 1 km se télécharge et s'affiche hors ligne | question 8 |
-| P41.17.5 | « Revoir l'accueil » dans « Plus », `ui-index.md`, Nouveautés | Capture à côté de l'aperçu validé | question 11 |
-| P41.17.6 | Essai par l'utilisateur : installation par « Partager l'app » sur un autre téléphone | Consigné au journal | — |
+| P41.16.4 | Carte en négatif pendant le rouge, traces éclaircies | Capture en rouge sur OpenStreetMap : le blanc de la carte sous 30 sur 255, ses écritures noires au-dessus de 200, fond noir sans tuile, trait de la trace au moins deux fois plus lumineux que le fond autour | — |
+| P41.16.5 | Menu et Réglages ▸ Affichage (2 a, 5 a, 12 b), aide du mode, espaces insécables, `ui-index.md` | Captures à côté des aperçus validés (`q2-a`, `q2-a-off`, `q2-reglages`, `q2-reglages-carte-sombre`) ; aucun « % » ni « : » seul en début de ligne | le « oui » sur `q2-reglages` et `q2-reglages-carte-sombre`, refaites après les réponses 1 b et 3 d |
+| ~~P41.16.6~~ | ~~Sortie au lever du soleil~~ : retirée (réponse 3 d) | — | — |
+| P41.16.7 | Mesures (images par seconde avec et sans rouge, émulateur), puis essai de nuit sur le téléphone | Écarts consignés au journal ; si la TextureView coûte trop (seuil à fixer avec l'utilisateur), T3 par un nouvel ADR | — |
+| P41.17.1 | `:core` : `RecommendedMaps` (France d'office), `TutorialSteps`, `TutorialAssets` (noms, tailles, SHA-256), drapeau `welcomeSeen` | Tests JVM : la France donne « Rando été » d'abord, un pays de « Changer » sa carte conseillée ; sans le mode rouge, cinq étapes et « cinq étapes » dans le texte ; un ancien fichier de réglages se relit | question 13 |
+| P41.17.2 | `:app` : détection de la première installation, accueil du tuto (cartes, « Changer », « Passer », « Faire le tour ») | Montré après une première installation, pas après une mise à jour (Robolectric) ; « Passer » garde la carte affichée ; captures à côté de `t0` validé | le « oui » sur `t0` |
+| P41.17.3 | Tuto : voile et trous (forme de la question 14), bulle, `Modifier.tutorialTarget`, panneaux ouverts et refermés, Retour, « Passer » | Chaque étape ouvre son panneau et trouve ses cibles (Robolectric) ; « Passer » ferme depuis chaque étape ; aperçu en thème sombre validé ; captures à côté des aperçus validés | questions 13 et 14 ; un aperçu en thème sombre |
+| P41.17.4 | Illustrations : six images refaites sur l'application codée, publication `tuto-1` (`--prerelease --latest=false`), téléchargement, contrôle, affichage, effacement | Tests avec `MockWebServer` : ordre, empreinte fausse refusée et signalée, échec réseau sans message, dossier effacé à la fin, à « Passer » et au lancement suivant ; après publication, `releases/latest/download/ToolMap.apk` donne toujours l'APK | question 13 ; le « oui » sur les illustrations refaites |
+| P41.17.5 | Petit guide (forme de la question 15), « Revoir l'accueil » dans « Plus », `ui-index.md`, Nouveautés | Captures à côté des aperçus validés | question 15 |
+| P41.17.6 | Essai par l'utilisateur : installation par « Partager l'app », tuto avec et sans réseau, guide rouvert | Consigné au journal | — |
 
-Ordre conseillé : P41.16.1, P41.16.2, puis tout de suite la mesure sur l'émulateur de P41.16.7 (le risque de T1 est la
-TextureView : mieux vaut le savoir avant de faire le reste), P41.16.3 à P41.16.6, l'essai de nuit en dernier. Pour A12 :
-P41.17.1 à P41.17.6 dans l'ordre. Effort estimé : 2 à 3 sessions pour A7 (« petit » dans la proposition : un peu plus, à
-cause de la TextureView et des 17 feuilles à envelopper), 2 à 3 sessions pour A12.
+Ordre conseillé : A7 d'abord (P41.16.1, P41.16.2, tout de suite la mesure sur l'émulateur de P41.16.7, puis P41.16.3 à
+P41.16.5, l'essai de nuit en dernier), pour que le tuto ait son étape « Mode nuit rouge » ; puis P41.17.1 à P41.17.6
+dans l'ordre. Effort estimé : 2 sessions pour A7 (une tâche de moins qu'avant la réponse 3 d), 2 à 3 sessions pour A12
+(la mise en avant sur les vrais écrans et le téléchargement contrôlé sont nouveaux dans ToolMap).
 
 ## 9. Décisions d'architecture proposées (sans numéro)
 
+Mises à jour après les choix du 2026-12-08 ; mêmes textes que `red-night-mode.md` § 5 et `first-launch.md` § 8.
+
 1. Le rouge est un filtre de couleur posé sur toutes les fenêtres de l'application, et MapLibre passe en TextureView
-   pendant le rouge seulement (T1), plutôt qu'un thème et des tuiles recolorées (T2). Repli prévu : T3 (tuiles recolorées
-   par le moteur natif), par un nouvel ADR si la mesure de P41.16.7 le demande.
+   pendant le rouge seulement (T1), plutôt qu'un thème et des tuiles recolorées (T2). Repli prévu : T3 (tuiles
+   recolorées par le moteur natif), par un nouvel ADR si la mesure de P41.16.7 le demande.
 2. Les fenêtres de Compose (`AlertDialog`, `DropdownMenu`, `ModalBottomSheet`, `Dialog`, `Popup`) ne s'appellent plus
    que par des enveloppes de `ui/theme` ; un test le vérifie.
-3. Pendant le rouge, les traces sont dessinées en trait clair sur bordure sombre ; leur couleur ne se lit plus.
-4. Pendant le rouge, l'application prend la palette sombre, quel que soit le thème choisi.
-5. L'accueil est dessiné par le code (Compose, icônes de l'application, vraie carte), sans image ni contenu
-   téléchargé ; seul un drapeau `welcomeSeen` reste dans les réglages.
-6. L'accueil n'est montré qu'après une première installation (`firstInstallTime == lastUpdateTime`), jamais après une
-   mise à jour.
-7. Les cartes conseillées viennent d'une table par pays dans `:core` ; le pays se lit sans autorisation (réseau mobile,
-   SIM, langue), en testant d'abord les fonctions de téléphonie de l'appareil.
-8. La zone de l'accueil enregistre ce que montre la carte choisie à chaque zoom (plages d'affichage du favori), zooms 6
-   à 16.
+3. Pendant le rouge, les cartes raster passent en négatif (`raster-brightness-min` 1, `-max` 0, à la place de
+   l'assombrissement), et les traces sont dessinées en trait clair sur bordure sombre ; leurs couleurs ne se lisent plus.
+4. Pendant le rouge, l'application prend la palette sombre, quel que soit le thème choisi ; ses couleurs ne changent pas
+   (réponse 12 b).
+5. Le rouge ne change jamais seul : ni l'heure ni le soleil ne l'allument ou ne l'éteignent (réponse 3 d).
+6. Le tuto est dessiné par Compose par-dessus les vrais écrans : il ouvre lui-même les panneaux par l'état de navigation
+   existant, et les éléments montrés se déclarent par un modificateur (`tutorialTarget`) ; aucun écran nouveau.
+7. Les illustrations du tuto ne sont pas dans l'APK : publication GitHub fixe `tuto-1` (pré-publication, jamais
+   « dernière », ignorée par la recherche de mises à jour), fichiers contrôlés par taille et SHA-256 écrits dans le code,
+   gardés dans `cacheDir/tuto` le temps du tuto, puis effacés.
+8. Le tuto n'est montré qu'après une première installation (`firstInstallTime == lastUpdateTime`) et tant que
+   `welcomeSeen` est faux ; `welcomeSeen` passe à vrai dès l'accueil.
+9. Les cartes conseillées partent de la France, sans détection du pays ; les autres pays sont sous « Changer ».
+10. Le petit guide permanent est dessiné par le code, sans image ni téléchargement, et partage les textes du tuto.
 
 ## 10. Avec les autres sessions P41
 
-- **Le calcul du soleil** sert à trois tâches : la sortie du rouge (P41.16.6), l'ombre du relief (P41.4, session
-  `p41-relief`, qui doit l'étendre à la hauteur et l'azimut) et l'heure de la nuit (P41.6, session `p41-sortie`). Une
-  seule copie de `astro-soleil-lune` dans `:core`, apportée par la première tâche codée et reprise par les autres.
-- **`p41-pente-zone` (N2)** : si les contours des pays entrent dans ToolMap, la question 9 b (pays de la position)
-  devient possible sans réseau ; et « Enregistrer une zone », qui ignore déjà les plages d'affichage (§ 5), ignorerait
-  aussi les conditions de zone et de saison.
-- **`p41-mise-a-jour`** : A2 (APK plus léger, R8) réduit encore la part de l'accueil (§ 4.1) ; A1 récrit les
-  « Nouveautés », à côté desquelles la question 11 place « Revoir l'accueil » ; A14 remet `ui-index.md` à jour :
-  P41.16.5 et P41.17.5 le complètent après lui.
+- **Le calcul du soleil** ne sert plus au rouge (réponse 3 d : P41.16.6 retirée) ; il reste pour l'ombre du relief
+  (P41.4, session `p41-relief`, qui doit l'étendre à la hauteur et l'azimut) et l'heure de la nuit (P41.6, session
+  `p41-sortie`) : une seule copie de `astro-soleil-lune` dans `:core`, apportée par la première de ces tâches codée.
+- **`p41-pente-zone` (N2)** : « Enregistrer une zone », qui ignore déjà les plages d'affichage (§ 5), ignorerait aussi
+  les conditions de zone et de saison. (La question 9 b, pays de la position, n'est pas retenue : 9 c.)
+- **`p41-mise-a-jour`** : A2 (APK plus léger, R8) réduit encore la part du tuto et du guide (§ 4.1) ; A1 récrit les
+  « Nouveautés », à côté desquelles la réponse 11 a place « Revoir l'accueil » ; A14 remet `ui-index.md` à jour :
+  P41.16.5 et P41.17.5 le complètent après lui. Si A1 ou A2 change la recherche des mises à jour ou le lien de
+  « Partager l'app », la publication `tuto-1` doit rester ignorée : étiquette hors de `APK_TAGS` (`android-`, `debug-`),
+  pré-publication jamais « dernière » (`first-launch.md` § 3.4).
+- **Toutes les sessions qui ajoutent une fonction propre à ToolMap** : le tuto et le petit guide en font la liste
+  (`TutorialSteps`) ; une fonction ajoutée plus tard n'y entre que par une nouvelle étape, avec son aperçu.
 
 ## 11. Domaines réseau
 
@@ -367,21 +419,25 @@ cause de la TextureView et des 17 feuilles à envelopper), 2 à 3 sessions pour 
   répondu 429 pour `android-all-instrumented` de Robolectric, contourné par
   `maven-central.storage-download.googleapis.com` (méthode de la Library) ; `gh api` vers `JRRocks/Library` est refusé
   (hors du périmètre de la session), lu par `raw.githubusercontent.com`.
-- Ouverts : `github.com` (API, et `git fetch` des captures de la branche de base), `raw.githubusercontent.com`,
-  `developer.android.com`, `fonts.googleapis.com` (police Roboto des aperçus).
+- Ouverts : `github.com` (API, et `git fetch` des captures de la branche de base), `raw.githubusercontent.com` (dont,
+  le 2026-12-08 au soir, l'`INDEX.md` de la Library et le README de BRouter, `abrensch/brouter`), `developer.android.com`,
+  `fonts.googleapis.com` (police Roboto des aperçus).
 
 ## 12. Briques de la Library
 
 - **`android-en-session-cloud`** (méthode, § 2) : le 429 de Maven Central sur `android-all-instrumented` se contourne en
   préchargeant le fichier depuis le miroir de Google. Cela a débloqué les tests de rendu Robolectric du dépôt, donc les
   rendus du code `img/rendu-*`.
-- **`astro-soleil-lune`** (🟡) : retenue pour la sortie au lever (P41.16.6), pas encore reprise. Elle a donné l'API
+- **`astro-soleil-lune`** (🟡) : retenue pour la sortie au lever (P41.16.6), puis laissée de côté après la réponse 3 d
+  (jamais d'automatisme) ; pas reprise. Elle avait donné l'API
   (`SolarCalculator.calculate(date, latitude, longitude, zone)`, drapeaux de jour et de nuit polaires), sa précision
   vérifiée (4 à 6 min, qui fixe le critère de P41.16.1) et la marche à suivre (copier `SolarCalculator` et `SunTimes`
   avec leurs tests, package renommé).
 - **`captures-compose-robolectric`** (méthode) : non lue ; le dépôt a déjà ses propres tests de rendu, utilisés tels
   quels.
-- Rien dans la Library pour un écran d'accueil, les autorisations expliquées ou un filtre de couleur.
+- Rien dans la Library pour un écran d'accueil, les autorisations expliquées ou un filtre de couleur ; ni, relu le
+  2026-12-08 au soir pour le tuto, pour une visite guidée, une mise en avant par voile percé, une bulle d'aide ou un
+  téléchargement de fichiers contrôlé par empreinte.
 
 ## 13. Corrections après l'essai sur émulateur
 
@@ -592,5 +648,184 @@ Aussi :
 Rendus : les huit sections touchées refaites (`q1-b`, `q1-c`, `q6-a-3`, `q2-reglages`, `q4-a`, `q4-b`, `q12-a`,
 `q12-b`) et comparées aux images d'avant : elles ne changent qu'aux endroits dits. Toutes les légendes tiennent dans
 leurs 78 px. Dans le source des pages, les espaces des nouvelles légendes devant « : » et « ; » sont insécables.
+
+## 16. Après les choix du 2026-12-08 : mode rouge retenu, tuto du premier lancement
+
+Message de la session principale (le Master), le 2026-12-08 au soir : les réponses de l'utilisateur aux questions 1 à
+12, et la demande d'aligner le mode rouge sur 1 b, 2 a, 3 d, 4 a, 5 a et 12 b, d'écrire chaque réponse mot pour mot
+sous sa question, puis de concevoir le tuto du premier lancement : illustrations téléchargées puis effacées (10 c),
+« Passer » toujours possible, simple surbrillance, flèche ou surlignement, les fonctions propres à ToolMap (impression,
+partage, cartes selon l'altitude, et les autres jugées uniques, listées ici avec leurs raisons), un petit guide
+permanent dessiné par le code (10 a), rouvert par « Revoir l'accueil » (11 a) ; la question 8 n'est pas reposée
+(aucune étape n'enregistre de zone) et 9 c (la France d'office) vaut toujours ; aperçus de l'état actuel et de chaque
+écran proposé, avec des variantes de mise en avant ; questions dans `questions.md`. « Dans la spec, la variante choisie
+devient la conception retenue. » « Ne codez rien. » Rien n'est codé.
+
+### 16.1 Les réponses et ce qu'elles changent
+
+Chaque réponse est écrite mot pour mot sous sa question dans `questions.md`, suivie d'une ligne « Retenu ».
+
+| Question | Réponse | Ce qui change |
+|---|---|---|
+| 1. la carte sous le rouge | b, carte en négatif | `red-night-mode.md` § 3.5 récrit (§ 16.2) ; `q1-b` choisi, `q1-a` et `q1-c` non retenus ; la carte en négatif aussi autour du menu (`q2-a`, `q12-b`) |
+| 2. allumer et éteindre | a, le même interrupteur, choix dans Réglages | § 3.7 ; Réglages ▸ Affichage refait : un seul curseur, celui du genre choisi (`q2-reglages`, `q2-reglages-carte-sombre`) |
+| 3. sortir du rouge tout seul | d, jamais d'automatisme | sortie au lever retirée : réglages `redOffAtSunrise` et `redSince`, interrupteur de Réglages, P41.16.6, brique `astro-soleil-lune` |
+| 4. les barres du téléphone | a, masquées pendant le rouge | rien (`q4-a`, posé sur le nouveau bloc de Réglages) |
+| 5. la luminosité | a, celle du téléphone, curseur pour baisser | `redBrightness` (`null` : celle du téléphone) |
+| 12. les textes en rouge | b, couleurs telles quelles | rien n'est éclairci ; contrastes du thème sombre sous la matrice (§ 3.6), critère de P41.16.2 |
+| 6. la forme de l'accueil | pas de choix : un petit tuto des grandes fonctions, avec « l'option skip tout », surbrillance, flèche ou surlignement, ce qui est unique à ToolMap | le tuto (§ 16.3 à 16.6), questions 13 et 14 |
+| 7. l'ordre des écrans | pas de choix | le tuto ne demande aucune autorisation |
+| 8. la zone autour de soi | pas de choix, « A passer » | aucune zone enregistrée ; question non reposée |
+| 9. les cartes par pays | c, la France d'office | accueil `t0`, `first-launch.md` § 3.3 |
+| 10. l'accueil qui s'efface | c pour le tuto du lancement, a pour un petit guide permanent | illustrations téléchargées puis effacées (§ 16.3) ; petit guide (question 15) |
+| 11. qui voit l'accueil | a, première installation, avec « Revoir l'accueil » | « Revoir l'accueil » rouvre le petit guide (`t7`, `q11-a`) |
+
+### 16.2 Le mode rouge retenu (commit f15ea49)
+
+- **Spec** (`docs/specs/red-night-mode.md`) : l'en-tête donne les choix ; chaque section décrit la variante retenue et
+  nomme celles qui ne le sont pas. La carte en négatif (§ 3.5) : chaque calque raster prend `raster-brightness-min` 1 et
+  `-max` 0 à la place de l'assombrissement, ce qui donne `1 − c` sur chaque canal ; sous la matrice, la luminosité
+  devient `1 − luminosité`, ce que font les aperçus (`invert(1)`, puis la matrice) ; le fond du style passe en noir ;
+  `nightPercent` ne joue pas en rouge ; les cartes vectorielles sont à vérifier par la session qui code ; repli : le
+  négatif fait par le moteur natif, comme T3. Les traces restent éclaircies. Réglages (§ 3.8) : `nightKind` et
+  `redBrightness` seulement ; le bloc « Mode nuit » de Réglages ▸ Affichage n'a qu'un curseur à la fois, la luminosité
+  en rouge (la carte en négatif n'est pas assombrie), l'assombrissement avec « Carte sombre » (hors du rouge, la
+  luminosité reste celle du téléphone). Tâches : P41.16.6 retirée, critères de P41.16.1, P41.16.2, P41.16.4 et
+  P41.16.5 récrits ; décisions 3 à 5 récrites (§ 9).
+- **Images** : chaque légende dit « choisi le 2026-12-08 » ou « non retenu ». `q2-reglages` est refaite (plus
+  d'interrupteur du lever, un seul curseur, le reste de la page descendu de 66 dp au lieu de 194) et
+  `q2-reglages-carte-sombre` ajoutée : **ces deux images sont à montrer à l'utilisateur avant le code**, car aucune
+  des deux n'était montrée au moment du choix. `q4-a` et `q4-b` sont posées sur le nouveau bloc.
+- **La carte en négatif autour du menu** (`q2-a`, `q12-b`) : `img/menu-carte.jpg` est la carte de
+  `premier-lancement-sombre`, la même vue que `menu-mode-nuit-sombre` à pleine luminosité (la carte de cette capture en
+  est le produit par 0,4 : vérifié, rapport mesuré 2,499, écart moyen 4,5 sur 255) ; ses + et − sont recouverts de la
+  mer unie sur laquelle ils sont posés, ses deux boîtes et 1,5 dp autour rebouchées à partir de la carte voisine. La page
+  l'inverse et la coupe à ce que l'écran du menu laisse voir de la carte (classe `negmenu` : les deux boîtes, le panneau
+  et la barre, mesurés sur la capture, découpés avec 0,25 dp de marge, coins de 12,25 et 16 dp).
+- **Contrôles refaits sur les fichiers livrés** (2026-12-08, après f15ea49) : `q12-b` redonne les contrastes de
+  `red-night-mode.md` § 3.6 à 0,01 près (titres 4,09:1, deuxièmes lignes 2,85:1, « Version » 3,00:1, tuiles 3,78:1,
+  boîtes 4,07 à 4,08:1 et 2,83:1, barre 4,64:1) ; aucun pixel avec un vert ou un bleu au-dessus de 8 sous la légende de
+  `q1-b`, `q4-a` et `q12-b` ; dans `q2-a`, seul le cadre orange (lignes 655 à 707,5 dp) ; dans `q4-b`, seules les
+  lignes 0 à 18,5 dp et 900,5 à 904 dp, dessinées par le téléphone.
+
+### 16.3 Les illustrations du tuto (réponse 10 c)
+
+Six images de 1080 × 480 px (le rapport de la place de l'image dans la bulle, 387 × 172 dp), WebP qualité 80 (Pillow),
+faites pour les aperçus à partir d'images du dépôt, par une page HTML de la session rendue par Chromium à l'échelle 1 ;
+**395 796 octets en tout (≈ 396 Ko)**. Aucun nom de personne : les membres du groupe sont des lettres.
+
+| Fichier | Fait à partir de | Ajouté par la session | Octets |
+|---|---|---|---|
+| `illus-imprimer.webp` | `docs/previews/p24-images/emulateur-0.4.76-pdf-jonction.jpg` : une page PDF faite par ToolMap (essai de P24.4 : A4 au 1:25 000, grille MGRS, cartouche) | la page sur un fond uni, avec son ombre ; une règle graduée de 0 à 5 cm posée de biais ; l'étiquette « PDF à 1:25 000 · 1 cm = 250 m » | 58 338 |
+| `illus-partage.webp` | la capture `carte.jpg` de `p41-captures` (Chamonix), recadrée | trois membres A, B et C, chacun avec son chemin en pointillés ; l'étiquette « Groupe · 3 en ligne » (dessin de la session, pas le rendu de ToolMap) | 60 712 |
+| `illus-altitude.webp` | `docs/previews/p20-images/impression-sortie-ski-avant-apres.jpg` : le PDF « après » de P20.8, fait avec le favori « Sortie Ski » (A4 paysage au 1:25 000, position fictive de l'émulateur : l'IGN 25 sous 1550 m, OpenSnowMap au-dessus), recadré | les étiquettes « IGN sous 1550 m » et « Carte de neige au-dessus » | 124 110 |
+| `illus-couleurs.webp` | `docs/previews/p26/map-ign-scan25.jpg` et `map-ign-plan.jpg` (le même endroit, images des tests du moteur natif) | à gauche le SCAN 25 seul, à droite le Plan IGN posé dessus en « Produit », calculé par la session (cb × cs, la formule du W3C) ; les étiquettes « Normal » et « Fusion : Produit » | 67 430 |
+| `illus-croquis.webp` | `img/z11-carte.jpg` (la carte d'OpenStreetMap au zoom 11 autour de Chamonix, à pleine luminosité, § 1) | trois traits à main levée (une ligne rouge, une zone bleue, une flèche orange), bouts ronds ; l'étiquette « Croquis » | 59 858 |
+| `illus-rouge.webp` | l'aperçu `q1-b` (carte en négatif sous le rouge, trace éclaircie), rendu à la densité du téléphone (1080 px de large) | recadré, rien d'ajouté | 25 348 |
+
+Les vraies illustrations seront refaites sur l'application codée (captures de l'émulateur, même format) et montrées
+avant la publication `tuto-1` (P41.17.4). Pour la question 10, la place reste celle mesurée au § 4.1 : rien dans
+l'APK ; ≈ 0,4 Mo téléchargés au premier lancement, puis effacés.
+
+### 16.4 Les fonctions du tuto (question 13) : ce qui est jugé propre à ToolMap, et pourquoi
+
+Critère : une fonction que l'on ne trouve pas, d'après les documents du dépôt, dans AlpineQuest, que ToolMap recrée, et
+utile dès le premier jour. Sources : `docs/PLAN.md` § 1 (« Parité AlpineQuest » et « Nouveautés absentes d'AlpineQuest »,
+N1 à N6) et `docs/comparaison-alpinequest-toolmap.md` (relevé d'AlpineQuest sur émulateur). Pas d'AlpineQuest dans
+cette session : quand aucun document ne le dit, l'absence n'est **pas vérifiée**, et la question le dit.
+
+Retenues (réponse conseillée 13 a), dans l'ordre du tuto :
+
+1. **Imprimer à l'échelle** (P17, P37) : N4 du plan ; nommée par l'utilisateur. Elle sert avant même la sortie.
+2. **Partager sa position** (P13, avec l'alerte du groupe, P22, et les waypoints du groupe, P27) : N1 du plan ; nommée
+   par l'utilisateur. Une seule étape pour tout le partage : ses fonctions sont dans le même panneau.
+3. **Cartes selon l'altitude** (P20) : nommée par l'utilisateur. Les plages de zoom par calque sont N3 du plan ; la
+   condition d'altitude est venue ensuite : absence dans AlpineQuest non vérifiée.
+4. **Mélanger les cartes** (P26 : 16 modes de fusion, teinte, contraste) : le plan dit qu'AlpineQuest a des « réglages
+   de couleur » des calques (parité n° 2) ; les modes de fusion vont au-delà, mais leur absence dans AlpineQuest n'est
+   pas vérifiée. C'est la plus discutable des six.
+5. **Croquis** (P28, dessin à main levée) : absence dans AlpineQuest non vérifiée ; dans la comparaison, le panneau du
+   drapeau d'AlpineQuest n'a que « Create a placemark » pour créer, mais ce relevé ne cherchait pas le dessin.
+6. **Mode nuit rouge** (P41.16) : nouveau dans P41 ; absence dans AlpineQuest non vérifiée ; étape montrée seulement si
+   le rouge est codé avant le tuto.
+
+Laissées de côté, une par une :
+
+| Fonction | Raison |
+|---|---|
+| Itinéraires calculés avec BRouter (P19) | BRouter est une application à part, déjà moteur d'itinéraires hors ligne d'autres applications de cartes (Locus Map et OsmAnd, d'après son [README](https://github.com/abrensch/brouter#readme)) ; ToolMap l'appelle (ADR-064). Au premier jour, il faut encore l'installer (« BRouter n'est pas installé », capture `itineraire-vide` de la branche de base) |
+| Cartes hors ligne (cache, zones) | parité n° 3 du plan : AlpineQuest le fait |
+| Traces GPX (enregistrement, import, export) | parité n° 4 : AlpineQuest le fait (« Track recorder » dans son panneau de position, comparaison) |
+| Grilles UTM et MGRS (P24) | AlpineQuest a des grilles (« Grids density and style » dans ses réglages, comparaison) ; celles de ToolMap sont plus soignées à la jonction des zones, mais c'est un réglage d'expert |
+| Baromètre | AlpineQuest a son interrupteur « Barometer » dans le panneau de position (comparaison) |
+| Recherche de lieu | AlpineQuest a « Search a location » (comparaison) |
+| Assistant d'ajout de carte (N2) | absent d'AlpineQuest d'après le plan, mais il sert le jour où l'on veut une carte de plus, pas au premier contact : « Rando été » et le catalogue suffisent d'abord. Proposé en 13 c |
+| Tuiles partagées et cartes multi-zoom (N5) | absentes d'AlpineQuest d'après le plan, mais invisibles : « Rando été » est déjà un favori multi-zoom, on en profite sans rien toucher |
+| Menu du point central et ouverture dans une autre application (N6) | absent d'AlpineQuest d'après le plan ; il s'ouvre d'un appui sur l'anneau du centre (G12 de `ui-index.md`) et regroupe beaucoup d'actions : une étape de plus pour peu |
+| Mode gants | absent des réglages d'affichage d'AlpineQuest relevés dans la comparaison ; un réglage utile seulement avec des gants, sans rien à montrer sur la carte |
+
+### 16.5 Le tuto conçu (questions 13 et 14)
+
+Détail : `docs/specs/first-launch.md` § 3 ; aperçus `tuto.html`. En bref :
+
+- **Accueil** (`t0`) : « Bienvenue dans ToolMap », les cartes conseillées pour la France (« Rando été » choisie,
+  « Changer » pour un autre pays), « Passer » ou « Faire le tour ». « Passer » garde la carte affichée.
+- **Six étapes** (`t1-a` à `t6`) : à chaque étape, le tuto ouvre lui-même le bon panneau (menu, Position, la fiche de
+  la première carte, Traces) ; une bulle en haut donne le chemin, le titre, une phrase et l'illustration ; « Passer » et
+  « Suivant » au pied. Les textes exacts sont dans la spec (§ 3.1) et dans la page.
+- **Fin** (`t7`) : Menu ▸ Plus ▸ Revoir l'accueil, trois touchers numérotés ; « Terminer », qui efface les
+  illustrations.
+- **Où est quoi** (question 14), trois formes sur la même étape : surbrillance (`t1-a`, conseillée : voile noir à 60 %
+  percé d'un trou arrondi par cible, anneau turquoise de 3 dp, pastilles numérotées de 22 dp dans l'ordre des
+  touchers), flèches (`t1-b`), surlignement (`t1-c`). Les étapes 2 à 6 et la fin sont faites en surbrillance.
+- **Où sont les cibles** : bornes mesurées sur les captures, au centième de dp (commentaire en tête de `tuto.html`) ;
+  dans l'application, chaque cible se déclare par `Modifier.tutorialTarget` (spec § 3.2).
+- **Sans question** (dans `questions.md`) : « Passer » et Retour ; « Passer » garde la carte ; aucune autorisation ni
+  zone ; les six illustrations téléchargées puis effacées, et le tuto sans images sans réseau (`g-b`).
+
+### 16.6 Le petit guide permanent (question 15)
+
+Rouvert par Menu ▸ Plus ▸ Revoir l'accueil (réponse 11 a), dessiné par le code, sans image ni téléchargement :
+
+- 15 a, conseillée : une page « Où est quoi » à la place du menu (`g-a`) ; une ligne touchée ouvre le bon panneau et
+  montre l'endroit, bulle sans image avec « Guide » (retour à la liste) et « OK » (`g-a-2`) ;
+- 15 b : le tour du premier lancement, refait sans illustrations (`g-b`) ; c'est aussi le tuto quand les illustrations
+  n'ont pas pu se télécharger.
+
+### 16.7 Vérifié pour cette étape (sources)
+
+- `.github/workflows/ci.yml`, lignes 207 à 232 : la CI publie `android-<version>` et ne nettoie que les publications
+  dont l'étiquette commence par `android-` ; une publication `tuto-1` n'y est jamais touchée.
+- `core/src/main/kotlin/fr/toolmap/core/update/AppUpdate.kt` : `LATEST_APK_LINK` (ligne 61,
+  `releases/latest/download/ToolMap.apk`, ADR-137), filtre des publications (ligne 76) et `APK_TAGS` (ligne 86 :
+  `android-`, `debug-`). D'où `--prerelease --latest=false` pour `tuto-1` : sans cela, GitHub en ferait la
+  « dernière » publication et le lien de « Partager l'app » ne trouverait plus l'APK.
+- `gradle/libs.versions.toml` (`okhttp-mockwebserver`) et onze fichiers de tests qui s'en servent déjà (dont
+  `SourceWizardViewModelTest`, `TileProbeTest`, `ZoneDownloaderTest`) : les critères de P41.17.4 sont faisables avec
+  les outils du dépôt.
+- `docs/PLAN.md` § 1, `docs/comparaison-alpinequest-toolmap.md`, `docs/specs/ui-index.md` (G12) : § 16.4.
+- [README de BRouter](https://github.com/abrensch/brouter#readme) (lu le 2026-12-08) : moteur d'itinéraires hors ligne
+  de Locus Map et d'OsmAnd.
+- [INDEX.md de la Library](https://github.com/JRRocks/Library/blob/main/INDEX.md), relu le 2026-12-08 au soir : rien
+  pour une visite guidée, une mise en avant, une bulle d'aide ou un téléchargement contrôlé par empreinte (§ 12).
+- `docs/previews/p41-captures/README.md` de la branche de base (3ca00ec) : 49 captures ajoutées depuis la copie de
+  cette branche (f37b4b7), aucune du panneau Traces ; `t5` reste sur la capture de P28 (§ 7).
+
+### 16.8 Fichiers, rendus, CI
+
+- Commits : f15ea49 (mode rouge retenu : `red-night-mode.md`, `nuit-rouge.html`, 15 images dont `menu-carte.jpg`,
+  `questions.md`), 3497345 (`tuto.html`, 13 images et 6 illustrations, `accueil.html` et ses 9 images aux légendes
+  « non retenu » ou « choisi », `questions.md` : questions 13 à 15), 4bd4729 (`first-launch.md` récrite), puis celui
+  de ce rapport, avec `t3` refaite : sa légende nommait « Rando Hiver » pour le PDF de l'illustration, qui a été fait
+  avec « Sortie Ski » (journal, P20.8) ; seule la légende change.
+- Rendus : chaque section de `tuto.html` rendue seule (Chromium, 411 px CSS, échelle 2, palette de 256 couleurs) ;
+  légendes tenues dans leurs 78 px ; espaces insécables du français vérifiés dans le source des pages.
+  Les images de `accueil.html` refaites pour leurs légendes ne changent que dans la légende (ailleurs, l'arrondi de la
+  palette, 1 niveau au plus). L'état actuel du premier lancement est la même capture dans `accueil.html` et
+  `tuto.html` (`q6-actuel`) : pas d'image en double.
+- CI : chaque push relance le run « CI » et annule le précédent. Runs de f15ea49 (48168377993) et de 3497345
+  (48173390753) annulés par le push suivant ; celui de 4bd4729 (48174182896) tournait encore à l'écriture de ce
+  rapport, que son push annule à son tour : le dernier run de la conception est celui du commit de ce rapport.
+  `.conception-privee` est gardé : la CI ne publie rien.
 
 Conception prête, en attente des choix
