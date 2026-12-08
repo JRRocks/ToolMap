@@ -57,3 +57,20 @@ France, position par défaut), puis Chamonix (lieu public).
 | Fichier | Ce qu'il montre |
 |---|---|
 | `carte-sombre.jpg` | La carte en thème sombre au centre de Chamonix, pendant un enregistrement (trace rouge, pastille « 2 min · 0 m ») : boîtes sombres, boîte GPS avec la ligne du baromètre, + − sombres à signe turquoise, barre du bas. |
+
+Waypoints, bibliothèque, partage dans le groupe, stockage et sauvegarde (0.4.293, émulateur, 411 × 914 dp, 2026-12-08 ; fichier d'essai `fixtures/gpx/cerknicko-jezero.gpx`, waypoint « Aiguille du Midi » créé pour l'essai) :
+
+| Fichier | Ce qu'il montre |
+|---|---|
+| `waypoint-fiche-menu.jpg` | La fiche d'un waypoint (« Aiguille du Midi », 3842 m) sur la carte voilée, barre d'état et boîtes visibles ; le ⋮ s'ouvre **vers le haut**, collé au bord droit : Partager, Exporter, Masquer, Supprimer. |
+| `waypoint-modifier-dialogue.jpg` | « Modifier le waypoint », centré, carte et barre du bas voilées : icône, Nom, coordonnées en DD à 6 décimales, altitude et crayon, Description, Annuler / Y aller / Enregistrer (clavier rentré ; clavier sorti : `nouveau-waypoint-clavier.jpg`). |
+| `waypoint-sur-la-carte.jpg` | Le même waypoint sur la carte, fiche fermée, à 1:10,527 : un disque rouge d'environ 24 dp, sans nom affiché à côté. |
+| `waypoint-fiche-sombre.jpg` | La fiche du waypoint en thème sombre. |
+| `groupe-partager-dans-le-groupe.jpg` | « Partage de position » d'un groupe d'essai (1 membre, « Serveur injoignable (réseau coupé ?) ») et la feuille « Partager dans le groupe » : Nouveau waypoint · Au centre de la carte, Nouveau tracé · Dessiné sur la carte, Nouveau croquis · Au stylo, Un favori…, Partager un des miens… |
+| `groupe-envoyer-un-waypoint.jpg` | « Partager dans le groupe » ▸ Waypoints, « Aiguille du Midi » cochée, et le dialogue « Envoyer au groupe » : Nom, « Waypoint · 2 h · Silencieux », Annuler / Envoyer. |
+| `bibliotheque-ligne-menu.jpg` | « Traces et waypoints » et le ⋮ d'un waypoint : Modifier…, Afficher sur la carte, Renommer, Déplacer vers…, Exporter en GPX…, Partager, Supprimer. |
+| `bibliotheque-dossier-menu.jpg` | Le ⋮ d'un dossier : Renommer, Nouveau sous-dossier, Déplacer vers…, Exporter en GPX…, Partager, Supprimer. |
+| `bibliotheque-sombre.jpg` | « Traces et waypoints » en thème sombre. |
+| `stockage-menu.jpg` | « Stockage hors ligne » : « 2,6 Go utilisés sur 8,3 Go », « Tuiles de ToolMap : 7,9 Mo · 4 cartes », cartes de la plus lourde à la plus légère, le ⋮ d'une carte (Exporter, Effacer les tuiles de plus de 30 j, Tout effacer), environ 222 dp de large. Les nombres décimaux s'écrivent avec une virgule. |
+| `stockage-tout-effacer-confirmation.jpg` | La confirmation de « Tout effacer » : le nom de la carte en titre (« SnowBase Map »), aligné à gauche, sans icône, « Elles ne seront plus disponibles hors ligne. », Annuler / Confirmer en pétrole. |
+| `sauvegarde-carte-cochee.jpg` | « Sauvegarde et restauration » ▸ Sauvegarder : « 7,0 Mo fichier .zip », jauge Données / Cartes hors ligne (turquoise), rubriques cochées, cartes hors ligne avec leurs vignettes, OpenStreetMap cochée (6,9 Mo). |
