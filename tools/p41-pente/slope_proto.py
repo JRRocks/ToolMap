@@ -235,8 +235,8 @@ def risk_rgba(elev, t, sector, bulletin, palette, inside=None, min_slope=30.0, e
     rgba = np.zeros((h, w, 4), dtype=np.float32)
     if palette == "E":
         limit = np.vectorize(REDUCTION_LIMIT.get)(level).astype(np.float32)
-        # Exposed aspects reach the limit 5 degrees sooner (« pentes les plus exposées »).
-        limit = np.where(exposed, limit - 5.0, limit)
+        # The limit of the level on the aspects of the bulletin, 5 degrees more elsewhere (spec, § 5.10).
+        limit = np.where(exposed, limit, limit + 5.0)
         over = slope_alpha(t, min_deg=None)  # placeholder ones
         tan_limit = np.tan(np.radians(limit))
         over = np.clip((t - tan_limit) / 0.03 + 0.5, 0, 1)

@@ -1,20 +1,17 @@
 #!/usr/bin/env python3
 """Map backgrounds of the P41.1 / P41.2 previews, made from the real captures of the app (docs/previews/p41-captures).
 
-The base is rando-hiver-z14.jpg: the favourite « Rando Hiver » near Argentière (1080 x 2400 px, 420 dpi, 411 x 914 dp).
-Every new thing is computed on the real relief and laid on that capture, under the real chrome (the three pills, the
-centre ring, + − ⇄ and the bottom bar), which is put back from the capture itself.
-
-Scale of the capture, measured: 13.3 m per dp (the hillshade of the elevations correlates at 0.61 with the map at
-that scale, 0.14 at half of it; the scale pill says 1:84,059 and its 500 m bar is 39 dp long). In 256 px tile units
-for a 1080 px image: zoom 13 + log2(2.625). The centre (45.97860, 6.95670) is at 1854 m, as the panel of the app says.
-
-What the app would do, it does here with the same rule: a condition of a layer hides or shows its pixels from the
-Terrarium elevations (slope, aspect, altitude), not from the drawing of the layer. IGN Pentes (montagne), the top
-layer of « Rando Hiver » at 30 %, is taken out of or strengthened in the capture by un-blending: for each pixel, the
-IGN class colour that leaves the most neutral colour underneath (the snow map below is grey and white) is taken as
-the one that is there. That is an approximation: the exact way needs the same view with IGN Pentes hidden and at
-100 % (rapport, captures to take). SnowBase Map cannot be moved this way: its previews say so.
+The base is rando-hiver-z14-reference.jpg: the favourite « Rando Hiver » at Le Tour (1080 x 2400 px, 420 dpi,
+411 x 914 dp). The other z14 shots have the same framing, boxes and buttons: IGN Pentes hidden and at 100 %, SnowBase
+Map hidden and at all altitudes, « Mode nuit ». So the previews compute nothing the app would not:
+- the chrome (pills, ring, + − ⇄, bottom bar) is cut out exactly: the night shot darkens the map, not the chrome,
+  which gives its opacity on every edge and shadow (chrome_alpha);
+- IGN Pentes at any opacity is the shot without it plus that opacity times (the shot at 100 % minus the shot without
+  it): the layer's own opacity rule (checked against the reference, at 30 %);
+- SnowBase Map above any limit is, pixel by pixel, the shot without it or the shot at all altitudes;
+- what is new (slope, aspect, zones, the risk layer) is computed from the Terrarium elevations, georeferenced on the
+  shots (13.3 m per dp at zoom 14: zoom 13 + log2(2.625) in 256 px tiles; centre 45.97860, 6.95670, 1854 m).
+The zoom 11 and 10 shots (Chamonix, Chamonix – Zermatt) give their own map, pills, ring and buttons.
 
     python3 real_maps.py <out dir> [all|assets|maps|synthetic]   # backgrounds and pieces for preview_screens.py
 """
@@ -38,7 +35,7 @@ PX_PER_DP = 2.625
 CENTRE = (45.97860, 6.95670)
 ZOOM = 13 + math.log2(PX_PER_DP)  # the capture: app zoom 14, 13.3 m per dp
 
-# Chrome of rando-hiver-z14.jpg, in px (measured on the capture).
+# Chrome of the z14 shots, in px (measured on the captures).
 PILLS = [(32, 31, 429, 116), (32, 132, 505, 216), (32, 232, 379, 316)]
 RING = (540, 1200, 33)
 SWAP = (932, 1756, 1048, 1850)
@@ -50,12 +47,6 @@ NAV_TOP = 2168
 BULLETIN = {"altitude": 2200, "above": 3, "below": 2, "exposed": sp.bits("NO", "N", "NE", "E"),
             "snow_north": 1400, "snow_south": 1800}
 
-# IGN Pentes (montagne): class colours seen on its thumbnail in the app (30-35, 35-40, 40-45, 45 and more degrees),
-# with in-between shades because the thumbnail and the capture are JPEG.
-IGN_CANDIDATES = np.array([
-    (250, 225, 40), (243, 200, 55), (240, 165, 35), (234, 123, 37), (226, 95, 30), (219, 68, 27), (205, 35, 35),
-    (160, 40, 120),
-], dtype=np.float32)
 IGN_OPACITY = 0.30
 
 
@@ -96,83 +87,181 @@ def _round_rect(x0, y0, x1, y1, r, grow=3):
     return np.where(inside, np.clip(r + 0.5 - np.hypot(dx, dy), 0, 1), 0)
 
 
-def chrome_mask(parts=("pills", "ring", "fab", "nav")):
-    m = np.zeros((H, W), dtype=np.float32)
-    if "pills" in parts:
-        for x0, y0, x1, y1 in PILLS:
-            m = np.maximum(m, _round_rect(x0, y0, x1, y1, (y1 - y0) / 2))
-    if "ring" in parts:
-        m = np.maximum(m, _disc(*RING))
-    if "fab" in parts:
-        m = np.maximum(m, _round_rect(*SWAP, 30, grow=4))
-        m = np.maximum(m, _disc(*PLUS)); m = np.maximum(m, _disc(*MINUS))
-    if "nav" in parts:
-        m[NAV_TOP:, :] = 1
+REF = "rando-hiver-z14-reference.jpg"  # all tiles loaded; same framing, boxes and buttons as the other z14 shots
+NIGHT_SHOT = "rando-hiver-z14-mode-nuit.jpg"
+NIGHT_FACTOR = 0.40  # Menu ▸ Mode nuit: the map at 40 % of its light (measured: 0.396 to 0.401), the chrome as it is
+PILL2_BAND = (124, 228)  # rows of the scale pill and its shadow (px)
+_MEMO = {}
+
+
+def chrome_region(pill2_right=505, grow=14):
+    """Where the chrome (pills, ring, + − ⇄, bottom bar) may cover the map, shadows included (bool, px)."""
+    from scipy import ndimage
+    m = np.zeros((H, W), dtype=bool)
+    for k, (x0, y0, x1, y1) in enumerate(PILLS):
+        m |= _round_rect(x0, y0, pill2_right if k == 1 else x1, y1, (y1 - y0) / 2, grow=0) > 0
+    m |= _disc(*RING) > 0
+    m |= _round_rect(*SWAP, 30, grow=0) > 0
+    m |= (_disc(*PLUS) > 0) | (_disc(*MINUS) > 0)
+    m = ndimage.binary_dilation(m, iterations=grow)
+    m[NAV_TOP - 4:] = True
     return m
 
 
-def restore(img, base, parts=("pills", "ring", "fab", "nav")):
-    m = chrome_mask(parts)[..., None]
-    return img * (1 - m) + base * m
+def inpaint(img, hole):
+    """[img] with the pixels of [hole] filled from their neighbours (normalised Gaussian convolution, finest first),
+    one box around each hole."""
+    from scipy import ndimage
+    out = img.copy()
+    lab, _ = ndimage.label(ndimage.binary_dilation(hole, iterations=30))
+    for sl in ndimage.find_objects(lab):
+        ys = slice(max(sl[0].start - 60, 0), min(sl[0].stop + 60, H))
+        xs = slice(max(sl[1].start - 60, 0), min(sl[1].stop + 60, W))
+        sub, h = img[ys, xs], hole[ys, xs]
+        res, done, w = sub.copy(), ~h, (~h).astype(np.float32)
+        for sigma in (2.0, 6.0, 16.0, 40.0, 90.0):
+            den = ndimage.gaussian_filter(w, sigma, truncate=3.0)
+            take = (~done) & (den > 0.03)
+            if take.any():
+                for c in range(3):
+                    num = ndimage.gaussian_filter(sub[..., c] * w, sigma, truncate=3.0)
+                    res[..., c][take] = (num / np.maximum(den, 1e-6))[take]
+                done = done | take
+        out[ys, xs] = res
+    return out
+
+
+def chrome_alpha():
+    """Opacity of the chrome of the z14 shots, from the reference and the same view under « Mode nuit » (the map at
+    40 %, the chrome as it is): day = k × map + chrome and night = 0.4 × k × map + chrome, k = 1 − a. So the chrome,
+    premultiplied by its opacity, is (night − 0.4 × day) / 0.6 exactly, and k × map = (day − night) / 0.6. The
+    opacity itself divides that by the map filled from around; in the shadows, an opening keeps the lines of the
+    map out of it. 1 on the pills, the buttons and the bar, 0 on the map, in between on their edges and shadows."""
+    if "alpha" not in _MEMO:
+        from scipy import ndimage
+        d, n = capture(REF), capture(NIGHT_SHOT)
+        region = chrome_region()
+        seen = np.clip((d - n) / (1 - NIGHT_FACTOR), 0, None)
+        raw = 1.0 - np.clip(seen.mean(-1) / np.maximum(inpaint(d, region).mean(-1), 12.0), 0, 1)
+        # Shadows are wide and smooth: an opening takes out what is thinner (lines and letters of the map).
+        edge = ndimage.binary_dilation(raw > 0.9, iterations=3)
+        opened = ndimage.grey_opening(raw, size=(17, 17))
+        keep = 1.0 - np.where(edge, raw, opened)
+        keep = np.where(keep > 0.97, 1.0, np.where(keep < 0.04, 0.0, keep))
+        keep[~region] = 1.0
+        keep[NAV_TOP:] = 0.0
+        chrome = np.clip(d - seen, 0, 255)
+        chrome[~region] = 0.0
+        chrome[NAV_TOP:] = d[NAV_TOP:]
+        # Edges of the solid parts (pills, + − ⇄): their opacity from their shape, not from the map under them. A
+        # dark line of the map under an edge reads as more opacity (the map is only filled from around), and would
+        # leave dark dots on another map. So: the solid shape anti-aliased, over the shadow read 4 to 7 px outside;
+        # its colour, that of the nearest solid pixel. The ring keeps its own estimate (white halo over the map).
+        solid = (keep < 0.5) & region
+        solid[NAV_TOP - 2:] = False
+        solid &= ~(_disc(RING[0], RING[1], RING[2] + 14) > 0)
+        solid = ndimage.binary_opening(solid, iterations=6)  # no line of the map (up to 12 px) stuck to an edge
+        # Shadows are smooth: outside the solid parts, near them, the opacity is smoothed too.
+        near = ndimage.binary_dilation(solid, iterations=28) & ~solid & region
+        near[NAV_TOP - 2:] = False
+        smooth = ndimage.gaussian_filter(np.where(near, 1.0 - keep, 0.0), 3.0)
+        weight = ndimage.gaussian_filter(near.astype(np.float32), 3.0)
+        keep = np.where(near, 1.0 - smooth / np.maximum(weight, 1e-3), keep)
+        opened = np.where(near, smooth / np.maximum(weight, 1e-3), opened)
+        cov = ndimage.gaussian_filter(solid.astype(np.float32), 0.7)
+        band = ndimage.binary_dilation(solid, iterations=3) & ~ndimage.binary_erosion(solid, iterations=2)
+        outer = ndimage.binary_dilation(solid, iterations=7) & ~ndimage.binary_dilation(solid, iterations=4)
+        a_out = np.where(outer, np.clip(opened, 0, 1), 0.0)
+        num = ndimage.uniform_filter(a_out, size=13)
+        den = ndimage.uniform_filter(outer.astype(np.float32), size=13)
+        shadow = np.where(den > 1e-3, num / np.maximum(den, 1e-3), 0.0)
+        inner = ndimage.binary_erosion(solid, iterations=6)
+        idx = ndimage.distance_transform_edt(~inner, return_indices=True)[1]
+        colour = d[idx[0], idx[1]]
+        a_edge = cov + (1.0 - cov) * shadow
+        keep = np.where(band, 1.0 - a_edge, np.where(solid, 0.0, keep))  # inside a solid part: opaque
+        chrome = np.where(band[..., None], cov[..., None] * colour, chrome)
+        # Around them, only their shadow, black: nothing of the map's colours (a line of a trace) is chrome.
+        chrome = np.where((near & ~band)[..., None], 0.0, chrome)
+        _MEMO["alpha"] = (1.0 - keep).astype(np.float32), region
+        _MEMO["chrome"] = chrome.astype(np.float32)
+    return _MEMO["alpha"]
+
+
+def chrome_premultiplied():
+    """a × colour of the chrome of the z14 shots (px, float): the same on every one of them."""
+    chrome_alpha()
+    return _MEMO["chrome"]
+
+
+class Shot:
+    """A capture, its chrome opacity and its map with the chrome taken out: seen through the shadows and edges
+    (the chrome is the same on all the shots), filled from around under the solid parts."""
+
+    def __init__(self, name, alpha=None, region=None, chrome=None):
+        self.img = capture(name)
+        if alpha is None:
+            (alpha, region), chrome = chrome_alpha(), chrome_premultiplied()
+        self.a, self.region, self.chrome = alpha, region, chrome
+        keep = 1.0 - alpha
+        w = np.clip((keep - 0.35) / 0.3, 0, 1)[..., None]
+        seen = (self.img - chrome) / np.maximum(keep, 0.35)[..., None]
+        self.map = w * seen + (1 - w) * inpaint(self.img, region)
+
+    def with_map(self, x):
+        """The capture with its map replaced by [x]: x under the chrome, edges and shadows with their own opacity
+        (chrome + (1 − a) × x, exact: nothing of the old map stays on an edge); where the chrome is solid (pills
+        and their texts, buttons, bar), the capture itself."""
+        out = self.chrome + (1.0 - self.a)[..., None] * x
+        solid = self.a >= 0.999
+        out[solid] = self.img[solid]
+        return out
+
+
+def pill2_right(img):
+    """Last column of the text of the scale pill (px): the pill ends a fixed padding after it."""
+    cols = np.nonzero((img[150:200, 100:1000].mean(-1) < 175).any(0))[0]
+    last = cols[0]
+    for x in cols[1:]:
+        if x - last > 26:
+            break
+        last = x
+    return 100 + int(last)
+
+
+def shot_at_other_zoom(name):
+    """A shot at another zoom: same chrome, but its scale pill is longer or shorter; the pill's right end is moved."""
+    a, _ = chrome_alpha()
+    ref_end, end = pill2_right(capture(REF)), pill2_right(capture(name))
+    shift = end - ref_end
+    y0, y1 = PILL2_BAND
+    cut = 300
+
+    def stretch(img):
+        band = img[y0:y1]
+        new = np.zeros_like(band)
+        new[:, :cut] = band[:, :cut]
+        if shift >= 0:
+            new[:, cut:cut + shift] = band[:, cut:cut + 1]
+            new[:, cut + shift:] = band[:, cut:W - shift]
+        else:
+            new[:, cut:W + shift] = band[:, cut - shift:]
+        out = img.copy()
+        out[y0:y1] = new
+        return out
+
+    print(f"  {name}: scale pill {shift:+d} px")
+    return Shot(name, stretch(a), chrome_region(pill2_right=PILLS[1][2] + shift), stretch(chrome_premultiplied()))
+
+
+def soft_step(value, limit, width=8.0):
+    return np.clip((value - limit) / width + 0.5, 0, 1).astype(np.float32)
 
 
 def over(img, rgba):
     a = rgba[..., 3:4]
     return img * (1 - a) + rgba[..., :3] * 255.0 * a
 
-
-# ---------------------------------------------------------------------------------------------------------------
-# IGN Pentes: un-blend, take out, strengthen
-# ---------------------------------------------------------------------------------------------------------------
-
-def ign_unblend(img, region):
-    """
-    For the pixels of [region]: the colour under IGN Pentes, the IGN colour there and how much of it the pixel holds
-    (0 to 30 %: less where the capture shows a blurred tile or an edge). C = B + a (P - B): among the class colours P
-    and the amounts a that keep B in range, the pair that leaves B the most neutral (the snow map below is grey and
-    white), if it is clearly more neutral than C itself.
-    """
-    ys, xs = np.nonzero(region)
-    c = img[ys, xs]
-    best = c.copy()
-    best_p = np.zeros_like(c)
-    best_a = np.zeros(len(c), dtype=np.float32)
-    best_chroma = c.max(1) - c.min(1) - 10.0  # « no IGN colour » wins ties
-    for p in IGN_CANDIDATES:
-        for a in (0.06, 0.12, 0.18, 0.24, 0.30):
-            b = (c - a * p) / (1 - a)
-            ok = (b.min(1) > -8) & (b.max(1) < 263)
-            bc = np.clip(b, 0, 255)
-            chroma = bc.max(1) - bc.min(1) + 6.0 * a  # a little cost per amount: the smallest that does it
-            take = ok & (chroma < best_chroma)
-            best[take] = bc[take]; best_p[take] = p; best_a[take] = a; best_chroma[take] = chroma[take]
-    under = img.copy(); under[ys, xs] = best
-    colour = np.zeros_like(img); colour[ys, xs] = best_p
-    amount = np.zeros((H, W), dtype=np.float32); amount[ys, xs] = best_a
-    return under, colour, amount
-
-
-def ign_set_opacity(img, opacity, region):
-    """IGN Pentes at [opacity] (H x W, 0..1) on [region] instead of 30 %."""
-    region = region & (np.abs(opacity - IGN_OPACITY) > 0.01)
-    under, colour, amount = ign_unblend(img, region)
-    # The pixel keeps its share of IGN colour: a full pixel (30 %) goes to [opacity], a blurred one in proportion.
-    o = np.clip(amount * opacity / IGN_OPACITY, 0, 1)[..., None]
-    out = under + o * (colour - under)
-    return np.where(region[..., None], out, img)
-
-
-def ign_recolour(img, colours, opacity, region):
-    """IGN Pentes drawn in [colours] (H x W x 3) at [opacity] where it is drawn today."""
-    under, _, amount = ign_unblend(img, region)
-    o = np.clip(amount * opacity / IGN_OPACITY, 0, 1)[..., None]
-    out = under + o * (colours - under)
-    return np.where(region[..., None], out, img)
-
-
-# ---------------------------------------------------------------------------------------------------------------
-# Layers computed by the app
-# ---------------------------------------------------------------------------------------------------------------
 
 def level_map(tr, bulletin=BULLETIN):
     return np.where(tr["elev"] >= bulletin["altitude"], bulletin["above"], bulletin["below"])
@@ -220,72 +309,132 @@ def polygon_px_mask(points, supersample=4):
     return np.asarray(img.resize((W, H), Image.BOX)).astype(np.float32) / 255.0
 
 
+SNOW_LIMIT = {"N": 1400, "NE": 1400, "NO": 1400, "S": 1800, "SE": 1800, "SO": 1800, "E": 1600, "O": 1600}
+
+
+def snow_limit(tr):
+    """Lower limit of the snow of the example bulletin, face by face; flat ground: the higher one."""
+    table = np.array([SNOW_LIMIT[name] for name in sp.SECTORS], dtype=np.float32)
+    lim = table[np.clip(tr["sector"], 0, 7)]
+    return np.where(tr["sector"] < 0, 1800.0, lim)
+
+
+DARK_SHOT = "conditions-zoom-altitude-sombre.jpg"
+DARK_LIFT = 554  # px: the + − ⇄ of the dark shot are this much higher (the panel is open); measured by overlap
+
+
+def dark_screen(ref, x):
+    """The map screen in dark theme with the map [x]: pills and ring of the dark shot (its map is the reference's,
+    down to its lifted bar at 1610 px), its + − ⇄ moved down to their place without the panel; below, the light
+    screen's map and bar (the bar is the same in both themes)."""
+    d = capture(DARK_SHOT)
+    assert np.abs(d[400:1100] - ref.img[400:1100]).mean() < 1.0, "the dark shot no longer has the reference's map"
+    top = 1598
+    out = ref.with_map(x)
+    # The dark shot is the light one with other chrome colours over the same map: what the new map changes on the
+    # light shot (exact, chrome + (1 − a) × x) changes the dark one the same way.
+    out[:top] = (d + (out - ref.img))[:top]
+    y0, y1, x0 = 1700, 2156, 880
+    lifted = slice(y0 - DARK_LIFT, y1 - DARK_LIFT)
+    out[lifted.start:top, x0:] = x[lifted.start:top, x0:]  # where the dark shot has them, the map
+
+    # Their opacity, from the map they cover in the dark shot (the reference has no chrome there): dark buttons and
+    # their shadow darken it; solid where the light buttons are solid.
+    dm, mm = d[lifted, x0:], ref.img[lifted, x0:]
+    a = 1.0 - np.clip(dm.mean(-1) / np.maximum(mm.mean(-1), 1.0), 0, 1)
+    a = np.where(ref.a[y0:y1, x0:] > 0.95, 1.0, a)
+    a = np.where(np.abs(dm - mm).max(-1) < 4, 0.0, a)[..., None]
+    out[y0:y1, x0:] = dm + (1.0 - a) * (x[y0:y1, x0:] - mm)
+    return out
+
+
 def draw_all(out):
     os.makedirs(out, exist_ok=True)
     tr = terrain()
-    rh = capture("rando-hiver-z14.jpg")
+    a, region = chrome_alpha()
+    ref = Shot(REF)
+    sans, full = Shot("rando-hiver-z14-sans-ign-pentes.jpg"), Shot("rando-hiver-z14-ign-pentes-100.jpg")
+    s0, sall = Shot("rando-hiver-z14-sans-snowbase.jpg"), Shot("rando-hiver-z14-snowbase-toutes-altitudes.jpg")
+    night = Shot(NIGHT_SHOT)
     cc = capture("cartes-et-calques-rando-hiver.jpg")
-    menu = capture("menu.jpg")
     deg = np.degrees(np.arctan(tr["t"]))
     print(f"  centre: {tr['elev'][1200, 540]:.0f} m, {deg[1200, 540]:.1f}°, sector {sp.SECTORS[tr['sector'][1200, 540]]}")
+    free = ~region
 
-    # Map alone (the capture), and with the « Cartes » tab lit (Cartes et calques, a sheet open).
-    save_jpeg(rh, out, "rh.jpg")
-    with_cartes = rh.copy(); with_cartes[NAV_TOP:] = cc[NAV_TOP:]
-    save_jpeg(with_cartes, out, "rh-cartes.jpg")
-    with_menu = rh.copy(); with_menu[NAV_TOP:] = menu[NAV_TOP:]
-    save_jpeg(with_menu, out, "rh-menu.jpg")
+    def ign_at(opacity):
+        return sans.map + np.broadcast_to(opacity, (H, W))[..., None] * (full.map - sans.map)
 
-    everywhere = np.ones((H, W), dtype=bool)
+    def snow_above(mask):
+        return s0.map + mask[..., None] * (sall.map - s0.map)
+
+    print(f"  check, IGN Pentes at 30 %: {np.abs(ign_at(IGN_OPACITY) - ref.map)[free].mean():.1f} / 255 from the "
+          f"reference (without it: {np.abs(sans.map - ref.map)[free].mean():.1f})")
+    print(f"  check, SnowBase from 1550 m: {np.abs(snow_above(soft_step(tr['elev'], 1550.0)) - ref.map)[free].mean():.1f}"
+          f" / 255 from the reference (at all altitudes: {np.abs(sall.map - ref.map)[free].mean():.1f})")
+
+    def lit(img, other):
+        r = img.copy()
+        r[NAV_TOP:] = other[NAV_TOP:]
+        return r
+
+    # Today, and with the « Cartes » tab lit.
+    save_jpeg(ref.img, out, "rh.jpg")
+    save_jpeg(lit(ref.img, cc), out, "rh-cartes.jpg")
 
     # Q1: IGN Pentes (montagne) with the conditions of the example: slopes of 35° and more, NW to E faces.
     keep = sp.slope_alpha(tr["t"], 35.0) * sp.aspect_alpha(tr["sector"], BULLETIN["exposed"])
-    cond = ign_set_opacity(rh, IGN_OPACITY * keep, everywhere)
-    save_jpeg(restore(cond, rh, ("pills", "ring")), out, "rh-ign-conditions.jpg")
+    save_jpeg(ref.with_map(ign_at(IGN_OPACITY * keep)), out, "rh-ign-conditions.jpg")
 
-    # Q2: the risk layer on top of « Rando Hiver », five colour sets.
+    # Q3: the risk layer on top of « Rando Hiver ».
     for name in ("A", "B", "C"):
         rgba = risk(tr, name, checker=8 if name == "A" else None)
-        save_jpeg(restore(over(rh, rgba), rh), out, f"rh-risque-{name}.jpg")
-    # D: no layer, IGN Pentes follows the bulletin (= Q3 A).
+        save_jpeg(ref.with_map(over(ref.map, rgba)), out, f"rh-risque-{name}.jpg")
+    rgba = sp.risk_rgba(tr["elev"], tr["t"], tr["sector"], BULLETIN, "E")
+    save_jpeg(ref.with_map(over(ref.map, rgba)), out, "rh-risque-E.jpg")
+
+    # Q6 A (= Q3 D): IGN Pentes at 75 % / 55 % on the faces of the bulletin, 30 % elsewhere.
     lv = level_map(tr)
     exposed = sp.aspect_alpha(tr["sector"], BULLETIN["exposed"])
     top = (lv == BULLETIN["above"]).astype(np.float32)
-    opacity = IGN_OPACITY + exposed * (0.45 * top + 0.25 * (1 - top))  # 75 % / 55 % on the faces at risk
-    ign_b = ign_set_opacity(rh, opacity, everywhere)
-    save_jpeg(restore(ign_b, rh), out, "rh-ign-bulletin.jpg")
-    save_jpeg(restore(ign_b, rh), out, "rh-risque-D.jpg")
-    rgba = sp.risk_rgba(tr["elev"], tr["t"], tr["sector"], BULLETIN, "E")
-    save_jpeg(restore(over(rh, rgba), rh), out, "rh-risque-E.jpg")
-
-    # Q3 B: IGN Pentes in the colour of the level, same opacities.
-    colours = np.zeros_like(rh)
+    opacity = IGN_OPACITY + exposed * (0.45 * top + 0.25 * (1 - top))
+    save_jpeg(ref.with_map(ign_at(opacity)), out, "rh-ign-bulletin.jpg")
+    # Q6 B: the same opacities, IGN Pentes in the colour of the level where it is drawn.
+    drawn = np.clip(np.linalg.norm(full.map - sans.map, axis=-1) / 60.0, 0, 1)
+    colours = sans.map.copy()
     for level in (2, 3):
         colours[lv == level] = sp.PALETTES["B"][level]
-    save_jpeg(restore(ign_recolour(rh, colours, opacity, everywhere), rh), out, "rh-ign-niveaux.jpg")
+    x = sans.map + (opacity * drawn)[..., None] * (colours - sans.map)
+    save_jpeg(ref.with_map(x), out, "rh-ign-niveaux.jpg")
 
-    # Q5 B: only the faces of the bulletin.
-    rgba = risk(tr, "B", other_alpha=0.0)
-    save_jpeg(restore(over(rh, rgba), rh), out, "rh-risque-versants.jpg")
+    # Q4 B: only the faces of the bulletin. No valid bulletin: grey slopes.
+    save_jpeg(ref.with_map(over(ref.map, risk(tr, "B", other_alpha=0.0))), out, "rh-risque-versants.jpg")
+    save_jpeg(ref.with_map(over(ref.map, grey_slopes(tr))), out, "rh-sans-bulletin.jpg")
 
-    # No valid bulletin: grey slopes.
-    save_jpeg(restore(over(rh, grey_slopes(tr)), rh), out, "rh-sans-bulletin.jpg")
+    # Night mode: the night shot, its map with the risk layer, darkened like the rest of the map.
+    risk_b = over(ref.map, risk(tr, "B"))
+    save_jpeg(night.with_map(NIGHT_FACTOR * risk_b), out, "rh-nuit.jpg")
+    # Dark theme: the shot of the panel in dark theme has the same map, pixel for pixel, and the same pills and ring
+    # (same opacity as the light ones); its + − ⇄ are lifted by the panel: they are put back at their place.
+    save_jpeg(dark_screen(ref, risk_b), out, "rh-sombre.jpg")
+    save_jpeg(lit(ref.with_map(risk_b), cc), out, "rh-risque-B-cartes.jpg")
 
-    # Night mode (Menu): the map darkened by 60 %, the risk layer with it; the chrome stays.
-    night = over(rh, risk(tr, "B")) * 0.40
-    save_jpeg(restore(night, rh), out, "rh-nuit.jpg")
+    # Q7 A: SnowBase Map above the snow of the bulletin, face by face.
+    save_jpeg(ref.with_map(snow_above(soft_step(tr["elev"], snow_limit(tr)))), out, "rh-neige.jpg")
 
-    # Risk layer B with the « Cartes » tab lit (its sheet, the bulletin).
-    risk_b = restore(over(rh, risk(tr, "B")), rh)
-    risk_b[NAV_TOP:] = cc[NAV_TOP:]
-    save_jpeg(risk_b, out, "rh-risque-B-cartes.jpg")
-
-    # Q9: IGN Pentes only inside a shape of « Croquis », the shape shown while its sheet is open.
+    # Q10: IGN Pentes only inside a zone of « Croquis », or only inside the Mont-Blanc massif (with its outline).
     inside = polygon_px_mask(ZONE_PX)
-    zone = ign_set_opacity(rh, IGN_OPACITY * inside, everywhere)
-    save_jpeg(restore(zone, rh, ("pills", "ring")), out, "rh-zone-forme.jpg")
+    save_jpeg(ref.with_map(ign_at(IGN_OPACITY * inside)), out, "rh-zone-forme.jpg")
     lon_lat = [px_to_lonlat(tr, x, y) for x, y in ZONE_PX]
     print("  zone:", ", ".join(f"{lat:.5f} {lon:.5f}" for lon, lat in lon_lat))
+    import preview_images as pi
+    regions = pi.load_regions("eaws-FR_micro-regions.geojson.json")
+    x0, y0 = int(tr["x0"]), int(tr["y0"])
+    fr03 = sp.polygon_mask(regions["FR-03"], ZOOM, x0, y0, W, H, 3)
+    img = Image.fromarray(np.clip(ign_at(IGN_OPACITY * fr03) + 0.5, 0, 255).astype(np.uint8))
+    pi.draw_outline(img, regions["FR-03"], ZOOM, x0, y0, (22, 58, 74, 235), width=6)
+    save_jpeg(ref.with_map(np.asarray(img).astype(np.float32)), out, "rh-massif.jpg")
+    gone = (np.abs(full.map - sans.map).sum(-1) > 60) & (fr03 < 0.5)
+    print(f"  massif: IGN Pentes taken out on {gone[340:900].mean() * 100:.1f} % of the rows 130 to 343 dp")
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -301,23 +450,24 @@ def save_png(arr, out, name, alpha=None):
 
 
 def write_assets(out):
-    rh = capture("rando-hiver-z14.jpg")
+    os.makedirs(out, exist_ok=True)
+    a, _ = chrome_alpha()
+    ref = Shot(REF)
     cc = capture("cartes-et-calques-rando-hiver.jpg")
     fiche = capture("fiche-ign-pentes.jpg")
     alerts = capture("reglages-alertes.jpg")
     dialog = capture("dialogue-zoom-du-calque.jpg")
-    # The bottom bar above a panel: its first 200 px (the app lifts it by the panel's height, as on the capture of
-    # the conditions panel), no tab lit.
-    save_png(rh[NAV_TOP:NAV_TOP + 200], out, "nav.png")
-    save_png(rh[NAV_TOP:], out, "nav-bas.png")
-    save_png(cc[NAV_TOP:], out, "nav-bas-cartes.png")
-    # + − ⇄ with their own shape, to be lifted with the bar.
-    m = chrome_mask(("fab",))
-    y0, y1, x0, x1 = 1748, 2156, 920, 1062
-    save_png(rh[y0:y1, x0:x1], out, "fab.png", alpha=m[y0:y1, x0:x1])
-    # Status bar and top bar of the settings (the tabs are drawn by the HTML).
+    # The bottom bar above a panel: its first 200 px (the app lifts it by the panel's height), no tab lit.
+    save_png(ref.img[NAV_TOP:NAV_TOP + 200], out, "nav.png")
+    # + − ⇄ alone, edges and shadows with their own opacity, to be lifted with the bar onto any map.
+    y0, y1, x0, x1 = 1730, 2168, 900, 1080
+    aa = np.where(a[y0:y1, x0:x1] > 0.01, a[y0:y1, x0:x1], 0.0)
+    aa[2164 - y0:] = 0.0  # the bar's own shadow: it goes with the bar
+    chrome = chrome_premultiplied()[y0:y1, x0:x1] / np.maximum(aa, 1e-3)[..., None]
+    save_png(np.clip(np.where(aa[..., None] > 0, chrome, 0.0), 0, 255), out, "fab.png", alpha=aa)
+    # Status bar and top bar of the settings (the tabs are drawn by the HTML); the gesture bar of a page.
     save_png(alerts[:231], out, "reglages-haut.png")
-    save_png(alerts[:63], out, "barre-etat.png")
+    save_png(alerts[2340:], out, "barre-gestes.png")
     # The number keyboard under a dialog.
     save_png(dialog[1515:], out, "clavier.png")
     # Thumbnails of the five maps of « Rando Hiver » (with their turquoise ring) and of the favourite chips.
@@ -325,8 +475,43 @@ def write_assets(out):
         y = 1281 + 147 * i
         save_png(cc[y:y + 94, 158:252], out, f"vignette-{name}.png")
     save_png(fiche[1040:1186, 74:220], out, "vignette-ign-pentes-grande.png")
-    save_png(cc[1076:1156, 66:330], out, "puce-rando-ete.png")
-    save_png(cc[1076:1156, 374:708], out, "puce-rando-hiver.png")
+    save_png(cc[1073:1161, 62:358], out, "puce-rando-ete.png")
+    save_png(cc[1073:1161, 371:711], out, "puce-rando-hiver.png")
+    # The favourite once changed: dotted chip with a dot, and « Mettre à jour » / « + Nouveau… ».
+    modified = capture("cartes-et-calques-rando-hiver-modifie.jpg")
+    save_png(modified[919:1009, 371:752], out, "puce-rando-hiver-modifie.png")
+    save_png(modified[1864:1980, 50:1030], out, "boutons-favori-modifie.png")
+    catalogue_base(out)
+
+
+def catalogue_base(out):
+    """« Cartes disponibles ▸ ✓ Calques » with a fourth group after « Autres cartes »: the IGN group's header and
+    card cloned, their texts, thumbnail and switch cleared (preview_screens.py writes them)."""
+    cap = capture("cartes-disponibles-calques.jpg")
+
+    def P(v):
+        return int(round(v * PX_PER_DP))
+
+    img = cap.copy()
+    page, card_bg = cap[P(650), P(8)].copy(), np.array([255.0, 255.0, 255.0])
+    head, card = cap[P(394):P(436)], cap[P(436):P(516)]
+    shift, extra = 249.5, 16.0  # the title 249.5 dp lower; a second line of credit (bodySmall: 16 dp)
+    y = P(394 + shift)
+    img[y:y + head.shape[0]] = head
+    y2 = P(436 + shift + extra)
+    img[y + head.shape[0]:y2] = page
+    img[y2:y2 + card.shape[0]] = card
+
+    def clear(x0, y0, x1, y1, colour):
+        img[P(y0):P(y1), P(x0):P(x1)] = colour
+
+    clear(16, 396 + shift, 372, 414 + shift, page)  # title and size (the chevron stays)
+    clear(16, 414 + shift, 372, 436 + shift + extra, page)  # credit
+    top = 436 + shift + extra
+    clear(22, top + 12, 272, top + 70, card_bg)  # thumbnail and texts
+    clear(274, top + 20, 336, top + 60, card_bg)  # switch
+    save_png(img, out, "catalogue-base.png")
+    print(f"  new group: title at {400 + shift:.1f} dp, card {top + 2.1:.1f} to {top + 77.1:.1f} dp")
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -347,33 +532,38 @@ MASSIF_BULLETINS = {
 }
 
 
-def label_point(inside):
-    """Where a zone's name goes: its point farthest from its border, in the part of the map that no pill, button
-    or bar covers (pole of inaccessibility); with the number of pixels of the zone."""
+def label_point(inside, top_dp=264.0):
+    """Where a zone's number goes: its point farthest from its border, in the part of the map that neither the
+    legend banner (down to [top_dp]), nor + − ⇄, nor the bar covers (pole of inaccessibility); None where less than
+    a 30 dp disc of the zone is free. With the number of pixels of the zone."""
     from scipy import ndimage
     free = np.zeros(inside.shape, dtype=bool)
-    free[int(140 * PX_PER_DP):int(828 * PX_PER_DP), int(8 * PX_PER_DP):int(403 * PX_PER_DP)] = True
-    free[int(640 * PX_PER_DP):, int(340 * PX_PER_DP):] = False
-    zone = inside & free
-    if not zone.any():
-        zone = inside
-    far = ndimage.distance_transform_edt(zone)
+    free[int(top_dp * PX_PER_DP):int(820 * PX_PER_DP), int(6 * PX_PER_DP):int(405 * PX_PER_DP)] = True
+    free[int(640 * PX_PER_DP):, int(330 * PX_PER_DP):] = False
+    far = ndimage.distance_transform_edt(inside & free)
+    if far.max() < 15 * PX_PER_DP:
+        return None, None, int(inside.sum())
     y, x = np.unravel_index(int(far.argmax()), far.shape)
     return float(x), float(y), int(inside.sum())
 
 
 def draw_synthetic(out):
+    """Zoom 11 (massifs) and zoom 10 (Chamonix – Zermatt) on their own shots: their map, pills, ring and buttons."""
     import json
     import preview_images as pi
     labels = {}
 
-    # Massifs and their bulletins, app zoom 11 around Chamonix: France, Switzerland, Italy.
-    s = pi.Scene(46.0, 6.95, app_zoom_to_tiles(11), w=W, h=H)
+    # Massifs and their bulletins at zoom 11 around Chamonix: under zoom 12, each massif tinted at 25 % with the
+    # colour of its highest level, its number at its centre.
+    z11 = shot_at_other_zoom("rando-hiver-z11-chamonix.jpg")
+    s = pi.Scene(45.92370, 6.86940, app_zoom_to_tiles(11), w=W, h=H)
+    white = z11.map.min(-1) > 238
+    low = s.elev < 1550
+    print(f"  zoom 11 check: {np.mean(white[~z11.region] == low[~z11.region]) * 100:.0f} % of the pixels agree "
+          f"(white valley = under 1550 m)")
     regions = pi.load_regions("eaws-FR_micro-regions.geojson.json", "eaws-CH_micro-regions.geojson.json",
                               "eaws-IT-23_micro-regions.geojson.json")
-    base = s.base("snow")
-    prem = np.zeros(base.shape, dtype=np.float32)
-    alpha = np.zeros(base.shape[:2], dtype=np.float32)
+    x = z11.map.copy()
     shown = {}
     for rid, rings in regions.items():
         if not s.touches(rings):
@@ -381,51 +571,35 @@ def draw_synthetic(out):
         inside = s.mask(rings, supersample=2)
         if inside.sum() < 4000:
             continue
-        shown[rid] = label_point(inside > 0.5)
-        country = rid[:2]
-        bulletin = MASSIF_BULLETINS.get(rid, MASSIF_BULLETINS[country])
-        rgba = pi.risk_by_bulletin(s.elev, s.t, s.sector, bulletin, "B", inside=inside)
-        prem += rgba[..., :3] * rgba[..., 3:4]
-        alpha += rgba[..., 3]
-    alpha = np.clip(alpha, 0, 1)
-    total = np.concatenate([prem / np.maximum(alpha, 1e-6)[..., None], alpha[..., None]], axis=-1)
-    img = sp.to_image(sp.over(base, total))
+        b = MASSIF_BULLETINS.get(rid, MASSIF_BULLETINS[rid[:2]])
+        level = max(b["above"], b["below"])
+        x += (0.25 * inside)[..., None] * (np.array(sp.PALETTES["B"][level], np.float32) - x)
+        lx, ly, n = label_point(inside > 0.5)
+        place = [None, None] if lx is None else [round(lx / PX_PER_DP, 1), round(ly / PX_PER_DP, 1)]
+        shown[rid] = place + [n, level]
+    img = Image.fromarray(np.clip(x + 0.5, 0, 255).astype(np.uint8))
     for rid in shown:
         pi.draw_outline(img, regions[rid], s.zoom, s.x0, s.y0, (40, 40, 48, 190), width=3)
+    save_jpeg(z11.with_map(np.asarray(img).astype(np.float32)), out, "z11-massifs.jpg")
+    labels["massifs"] = shown
+    print("  z11-massifs.jpg:", ", ".join(sorted(shown)))
+
+    # Chamonix to Zermatt, zoom 10: the example's maps (a Swiss and an Italian one, which the user would add) drawn
+    # from the elevations at the shot's centre and scale, under the shot's own chrome.
+    z10 = shot_at_other_zoom("rando-hiver-z10-chamonix-zermatt.jpg")
+    s3 = pi.Scene(45.97000, 7.31000, app_zoom_to_tiles(10), w=W, h=H)
     countries = pi.load_countries("FRA", "CHE", "ITA")
-    for code in ("FRA", "CHE", "ITA"):
-        pi.draw_outline(img, countries[code], s.zoom, s.x0, s.y0, (120, 40, 140, 230), width=5, dash=(22, 12))
-    img.save(os.path.join(out, "syn-massifs.jpg"), quality=90, optimize=True, progressive=True)
-    labels["massifs"] = {rid: [round(x / PX_PER_DP, 1), round(y / PX_PER_DP, 1), n] for rid, (x, y, n) in shown.items()}
-    print("  syn-massifs.jpg:", ", ".join(sorted(shown)))
-
-    # IGN Pentes (as drawn from the elevations) only inside the Mont-Blanc massif: the « Massif » tab of the zone.
-    inside = s.mask(regions["FR-03"], supersample=2)
-    ign = pi.ign_slope_rgba(s.t)
-    img = sp.to_image(pi.over_rgb(base, ign[..., :3], ign[..., 3] * 0.55 * inside))
-    pi.draw_outline(img, regions["FR-03"], s.zoom, s.x0, s.y0, (22, 58, 74, 235), width=5)
-    for code in ("FRA", "CHE", "ITA"):
-        pi.draw_outline(img, countries[code], s.zoom, s.x0, s.y0, (120, 40, 140, 200), width=4, dash=(22, 12))
-    img.save(os.path.join(out, "syn-massif-ign.jpg"), quality=90, optimize=True, progressive=True)
-    print("  syn-massif-ign.jpg")
-
-    # Chamonix to Zermatt, app zoom 10: today the Swiss map, on top, covers the other two; proposed, each map
-    # stops at its border.
-    s3 = pi.Scene(46.02, 7.30, app_zoom_to_tiles(10), w=W, h=H)
     fr, ch, it = (style(s3.elev, s3.east, s3.south) for style in (pi.style_fr, pi.style_ch, pi.style_it))
     masks = {code: s3.mask(countries[code], supersample=3) for code in ("FRA", "CHE", "ITA")}
     rest = np.clip(1 - masks["FRA"] - masks["CHE"] - masks["ITA"], 0, 1)
-    # Today: a national map is blank-white outside its country, with a faint relief.
     blank = 0.93 + 0.05 * sp.hillshade(s3.east, s3.south)[..., None] * np.ones(3)
     today = ch * masks["CHE"][..., None] + blank * (1 - masks["CHE"])[..., None]
-    img = sp.to_image(today)
-    img.save(os.path.join(out, "syn-pays-actuel.jpg"), quality=90, optimize=True, progressive=True)
+    save_jpeg(z10.with_map(np.asarray(sp.to_image(today)).astype(np.float32)), out, "syn-pays-actuel.jpg")
     rgb = fr * masks["FRA"][..., None] + ch * masks["CHE"][..., None] + it * masks["ITA"][..., None]
-    rgb = rgb + ch * rest[..., None]
-    img = sp.to_image(rgb)
+    img = sp.to_image(rgb + ch * rest[..., None])
     for code in ("FRA", "CHE", "ITA"):
         pi.draw_outline(img, countries[code], s3.zoom, s3.x0, s3.y0, (120, 40, 140, 150), width=4, dash=(18, 14))
-    img.save(os.path.join(out, "syn-pays-propose.jpg"), quality=90, optimize=True, progressive=True)
+    save_jpeg(z10.with_map(np.asarray(img).astype(np.float32)), out, "syn-pays-propose.jpg")
     towns = {}
     for name, (lat, lon) in {"Chamonix": (45.923, 6.869), "Zermatt": (46.020, 7.749), "Martigny": (46.102, 7.072),
                              "Aoste": (45.737, 7.320), "Sion": (46.233, 7.360)}.items():

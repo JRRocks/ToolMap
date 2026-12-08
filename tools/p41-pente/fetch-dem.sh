@@ -18,4 +18,6 @@ for x in $(seq 4249 4257); do for y in $(seq 2910 2920); do fetch 13 "$x" "$y"; 
 for x in $(seq 2124 2129); do for y in $(seq 1452 1460); do fetch 12 "$x" "$y"; done; done
 for x in $(seq 1060 1067); do for y in $(seq 722 735); do fetch 11 "$x" "$y"; done; done
 for x in $(seq 528 537); do for y in $(seq 358 370); do fetch 10 "$x" "$y"; done; done
+# zoom 13 around the point of the capture menu-point-central (45.09524, 6.07193): the slope line of the quick menu.
+for x in $(seq 4231 4235); do for y in $(seq 2940 2944); do fetch 13 "$x" "$y"; done; done
 echo "$(ls "$cache" | wc -l) tiles in $cache"

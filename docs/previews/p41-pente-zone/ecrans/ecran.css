@@ -26,7 +26,7 @@ background:#d8dde0 0 0/411px 914px no-repeat}
 .scrim{position:absolute;inset:0;background:rgba(0,0,0,.32)}
 /* the chrome the app lifts above a panel: + − ⇄, the bar, 12 dp of map, the panel */
 .dock{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column}
-.dock>.fab{width:54.1px;height:155.4px;align-self:flex-end;margin:0 6.4px 4.6px 0;display:block}
+.dock>.fab{width:68.57px;height:166.86px;align-self:flex-end;margin:0;display:block}
 .dock>.nav{width:411px;height:76.2px;display:block}
 .dock>.gap{height:12.2px;flex:none}
 /* bottom panel (Conditions d'affichage, Zone du calque) */
@@ -53,11 +53,12 @@ white-space:nowrap;background:#fff}
 .bar .mk{position:absolute;top:-23.8px;width:2.1px;height:47.6px;background:var(--br);margin-left:-1.05px}
 .row .rs{position:absolute;left:371.6px;top:24.2px;color:var(--pet)}
 .row .rm{position:absolute;left:371.6px;top:24.2px;color:var(--mut)}
-.scale{position:relative;height:21px}
-.scale span{position:absolute;top:1.6px;font-size:11.2px;line-height:16px;font-weight:500;letter-spacing:.4px;color:var(--mut);
-white-space:nowrap}
-.scale .c{color:var(--br);transform:translateX(-50%)}
-.scale .r{transform:translateX(-100%)}
+/* the three labels under a bar, spread over the line (SpaceBetween, DisplayConditionsPanel) */
+.scale{position:relative;height:21px;display:flex;justify-content:space-between;padding:1.6px 58.6px 0 142.9px}
+.scale span{font-size:11.2px;line-height:16px;font-weight:500;letter-spacing:.4px;color:var(--mut);white-space:nowrap}
+.scale .c{color:var(--br)}
+/* what is new on a screen of today: pale green, as the new rows of a layer's sheet */
+.row.new,.scale.new{background:#F2FAF9}
 .seg{display:flex;height:40px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff}
 .seg>div{flex:1;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;letter-spacing:.1px;color:var(--on);
 white-space:nowrap;padding:0 6px}
@@ -67,7 +68,6 @@ white-space:nowrap;padding:0 6px}
 .sent{text-align:center;font-size:12px;line-height:16px;letter-spacing:.4px;color:var(--mut);margin-top:6px;padding:0 16px}
 .addc{display:flex;align-items:center;gap:8px;height:40px;margin:4px 0 0 8px;padding:0 12px 0 8px;color:var(--pet);
 font-size:14px;letter-spacing:.1px;font-weight:500;width:max-content;border-radius:20px}
-.addc.on{background:var(--sec)}
 .rose{position:absolute}
 .rose text{font:700 10.5px Roboto,sans-serif;text-anchor:middle;dominant-baseline:central}
 .ctr{position:absolute;left:16px;font-size:11.2px;line-height:16px;font-weight:500;letter-spacing:.4px;color:var(--br);white-space:nowrap}
@@ -79,11 +79,11 @@ font-size:14px;letter-spacing:.1px;font-weight:500;width:max-content;border-radi
 .menu .it{display:flex;align-items:center;gap:14px;min-height:56px;padding:4px 16px;font-size:16px;color:var(--on)}
 .menu .it svg{color:var(--mut);flex:none}
 .menu .it .sub{font-size:13.5px;color:var(--mut);display:block;line-height:18px}
-.dlg{position:absolute;left:45.7px;width:320px;background:#fff;border-radius:28px;padding:22px 24px 14px}
-.dlg .dt{font-size:24px;line-height:32px;color:var(--on);margin:0 0 18px}
+.dlg{position:absolute;left:45.7px;width:320px;background:#fff;border-radius:28px;padding:23px 24px 28px}
+.dlg .dt{font-size:24px;line-height:32px;color:var(--on);margin:0 0 25px}
 .dlg .tx{font-size:15px;line-height:21px;color:var(--mut)}
 .dlg .tx b{color:var(--on);font-weight:500}
-.dlg .bt{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.dlg .bt{display:flex;justify-content:flex-end;gap:8px;margin-top:26px}
 .dlg .bt span{height:40px;display:flex;align-items:center;padding:0 13px;font-size:16px;font-weight:500;color:var(--pet)}
 .fld{position:relative;height:56px;border:1px solid #8A9AA1;border-radius:9px;font-size:17px;display:flex;
 align-items:center;padding:0 14px;color:var(--on)}
@@ -97,8 +97,8 @@ align-items:center;padding:0 14px;color:var(--on)}
 box-shadow:0 1px 5px rgba(0,0,0,.22)}
 .sheet>.hd.back{padding:7.6px 56px 0 60px;height:56.4px}
 .hd .ic{position:absolute;top:50%;margin-top:-12px}
-.chips{display:flex;gap:12px;padding:17.9px 16px 0 13px}
-.chips img{height:31.6px;display:block}
+.chips{display:flex;gap:6.9px;padding:16.9px 16px 0 11.4px}
+.chips img{height:33.52px;display:block}
 .sec{font-size:12.4px;line-height:17px;font-weight:500;letter-spacing:.3px;color:var(--mut);padding:14.6px 16.8px 5px}
 .lrow{position:relative;height:56px;display:flex;align-items:center}
 .lrow .dr{position:absolute;left:11.6px;color:#506169}
@@ -148,7 +148,9 @@ display:flex;align-items:center}
 .lv{display:flex;gap:4px;margin:5px 0 4px}
 .lv span{width:34px;height:19px;border-radius:4px;font-size:12.5px;font-weight:700;display:flex;align-items:center;
 justify-content:center;color:#122027;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
-.lv span.dim{opacity:.35}
+.lv span.dim{background-image:linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,.62));
+box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.lv span.dim.w{color:#122027}
 .lv span.on{box-shadow:inset 0 0 0 2px #122027}
 .lv span.w{color:#fff}
 .lv.ign span{width:58px}
@@ -156,27 +158,19 @@ justify-content:center;color:#122027;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
 .ban.dark{background:#1F3A44;color:#E1ECF2}
 .ban.dark .b2{color:#D3E2E8}.ban.dark .b3{color:#A9BCC4}.ban.dark .act{color:var(--pill)}
 .ban.dark .lv span.on{box-shadow:inset 0 0 0 2px #E1ECF2}
+.ban.dark .lv span.dim{background-image:linear-gradient(rgba(31,58,68,.75),rgba(31,58,68,.75));color:#E1ECF2}
 .ban.grey{background:#E6EBED}
-/* pills drawn in HTML (maps no capture covers, dark theme): over the real ones, same boxes */
-.pl{position:absolute;height:32.4px;border-radius:16.2px;background:#fff;display:flex;align-items:center;
-gap:7.2px;padding:0 11.8px 0 10px;font-size:13.1px;font-weight:500;color:var(--on);box-shadow:0 1px 3px rgba(0,0,0,.18);
-white-space:nowrap}
-.pl svg{width:15px;height:15px;flex:none}
-.pl .m{font-weight:400;color:#5B6B73}
-.pl .sb{display:inline-block;width:38.5px;height:6px;border:1.5px solid var(--on);border-top:0;margin-top:3px}
-.pl.dk{background:#1A2B33;color:#E1ECF2}.pl.dk .m{color:#A9BCC4}.pl.dk .sb{border-color:#E1ECF2}
-.fabh{position:absolute;left:350.5px;top:665.9px;width:54.1px;height:155.4px}
-.ring{position:absolute;left:192.3px;top:443.7px;width:26.8px;height:26.8px}
+.fabh{position:absolute;left:342.86px;top:659.05px;width:68.57px;height:166.86px}
 .lbl{position:absolute;font-size:12.5px;font-weight:700;color:#122027;background:rgba(255,255,255,.88);
 border-radius:6px;padding:1px 6px;white-space:nowrap;transform:translate(-50%,-50%)}
 .lbl.f{background:rgba(22,58,74,.88);color:#fff}
 /* full pages (settings, catalogue) */
 .page{position:absolute;inset:0;background:#fff}
 .tabs{position:absolute;left:0;right:0;top:88px;height:48px;background:var(--pet);overflow:hidden}
-.tabs span{position:absolute;top:0;height:48px;display:flex;align-items:center;font-size:16px;font-weight:500;
-color:var(--shv);transform:translateX(-50%);white-space:nowrap}
+.tabs span{position:absolute;top:0;height:46px;display:flex;align-items:center;font-size:13.7px;font-weight:500;
+color:#D5E6F1;white-space:nowrap}
 .tabs span.on{color:#fff}
-.tabs i{position:absolute;bottom:0;height:3px;border-radius:2px 2px 0 0;background:var(--pill)}
+.tabs i{position:absolute;top:45px;height:3px;border-radius:2px 2px 0 0;background:var(--pill)}
 .srow{position:relative;display:flex;align-items:center;padding:8px 16px 8px 56px;min-height:56px}
 .srow .si{position:absolute;left:16px;top:50%;margin-top:-12px;color:#506169}
 .srow .st{font-size:16px;line-height:24px;color:#0A0F13}
@@ -225,20 +219,22 @@ background:var(--pet)}
 .chip{height:32px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;padding:0 12px;
 font-size:14px;font-weight:500;color:var(--on);gap:6px;background:#fff}
 .chip.on{background:var(--sec);border-color:var(--sec);color:var(--onsec)}
+.chip.new{background:#F2FAF9;border-color:#BFE3DF}
 .kbd{position:absolute;left:0;bottom:0;width:411px;height:337.1px}
-.qm{position:absolute;width:300px;background:#fff;border-radius:18px;box-shadow:0 4px 16px rgba(0,0,0,.3);
-padding:8px 0}
-.qm .tile{margin:0 8px;background:var(--tile);border-radius:14px;padding:4px 8px 8px 12px}
-.qm .tl{display:flex;align-items:center;gap:8px;min-height:30px;font-size:14px;line-height:20px;color:var(--on)}
-.qm .tl.m{color:var(--mut)}
-.qm .tl.m b{color:var(--on);font-weight:500;background:#FFF2C6;border-radius:4px;padding:0 3px}
-.qm .mi{display:flex;align-items:center;gap:16px;height:48px;padding:0 20px;font-size:16px;color:var(--on)}
-.qm .mi svg{color:#3D4D54}
-.qm .ic3{display:flex;border-top:1px solid var(--div);margin:4px 16px 0;padding-top:4px}
-.qm .ic3 div{flex:1;display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:500;
-color:var(--on);padding:8px 0;gap:2px}
-.qm .ic3 svg{color:var(--tq)}
-.qtip{position:absolute;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;
-border-top:8px solid #fff}
+/* the quick menu of the capture menu-point-central: its second line, rewritten */
+.qline{position:absolute;left:90.5px;top:145.5px;width:262px;height:22px;background:#E2ECEE;font-size:14.5px;
+line-height:22px;color:#475457;white-space:nowrap;padding-left:2.4px}
+.qline b{color:#122027;font-weight:500;background:#FFF2C6;border-radius:4px;padding:0 3px}
+/* the catalogue of the capture cartes-disponibles-calques: the new group, written over its cleared clone */
+.cat{position:absolute;white-space:nowrap}
+.cat.gt{left:18.3px;top:646.6px;font-size:13.72px;line-height:16px;font-weight:500;color:#082A34}
+.cat.gc{left:18.3px;font-size:12.5px;line-height:17px;color:#4A5355}
+.cat.gs{right:44.8px;top:646.4px;font-size:12.5px;line-height:17px;color:#4A5355}
+.cat.mt{left:94.2px;top:719.9px;font-size:16px;line-height:20px;color:#0A0F13}
+.cat.ms{left:94.2px;font-size:12px;line-height:16px;letter-spacing:.2px;color:#4A5355}
+/* the number of a massif under zoom 12, at its centre */
+.mlv{position:absolute;width:24px;height:24px;border-radius:6px;transform:translate(-50%,-50%);display:flex;
+align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#122027;
+box-shadow:inset 0 0 0 1px rgba(0,0,0,.28),0 1px 2px rgba(0,0,0,.3)}
 .idx{max-width:1240px;margin:0 auto;padding:20px}
 .idx a{color:inherit}
