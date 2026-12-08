@@ -128,6 +128,17 @@ préservation de la batterie, sauf si peu energivor ».
 - **Limites** : Seulement les téléphones qui ont un baromètre ; une tendance, pas une prévision.
 - **Effort estimé** : petit à moyen
 
+**Choix de l'utilisateur sur les aperçus, 2026-12-08** (page de choix, mot pour mot ; transmis à la session le jour même) :
+
+1. le rythme des mesures GPS éteint : A, une mesure toutes les 10 min — Avec option B
+2. le seuil d’alerte : A, 3 hPa en 3 h
+3. où voir la pression : A, ligne dans le panneau Positionnement
+4. l’écran Baromètre : A, écran simple
+5. l’alerte pendant la marche : A, même seuil en marchant
+6. le son de l’alerte la nuit : A, comme les autres alertes
+7. l’alerte allumée d’office : A, allumée d’office
+8. la durée de l’historique : A, 72 h avec « 3 jours »
+
 ### 3.3 `p41-relief` : P41.4 (N3) et P41.5 (N6)
 
 Mots de l'utilisateur sur N3 : « Fonctionnalité pratique pour un photographe pas pour un randonneur, il faudra travail
@@ -166,6 +177,20 @@ sur les menus pour ne pas encombré les options ».
 - **Ce qui existe déjà dans ToolMap** : Altitudes stockées, moteur Rust, profil d’altitude existant.
 - **Limites** : Ni arbres ni bâtiments : un point « visible » en forêt peut être caché.
 - **Effort estimé** : moyen
+
+**Choix de l'utilisateur sur les aperçus, 2026-12-08** (page de choix, mot pour mot ; transmis à la session le jour même,
+et le 6 aussi à la session `p41-sortie`) :
+
+1. où ouvrir l’outil : b, ligne dans le menu d’un point
+2. l’ombre sur la carte : b, ombre et pentes au soleil en orange
+3. la fiche du soleil d’un point : a, bande d’horizon — Je ne comprend pas l'intérêt du relief depuis ce menu, étaye, si aucun intérêt par pour le b
+4. le champ de vision : a, visible coloré
+5. ce que la vue cherche à voir : a, une personne debout
+6. l’heure de la nuit pour le demi-tour : c, dernier soleil derrière les crêtes
+7. les altitudes hors ligne : pas de choix
+8. l’altitude d’où part la vue : a, altitude connue du point
+
+La question 7 est restée sans réponse : le Master la repose.
 
 ### 3.4 `p41-sortie` : P41.6 (N4), P41.7 (A8) et P41.8 (N8)
 
@@ -206,6 +231,9 @@ sur les menus pour ne pas encombré les options ».
 - **Ce qui existe déjà dans ToolMap** : Groupes « Entre amis », relais Firebase, dernière position reçue.
 - **Note** : Différent de l’idée déjà notée « prévenir la base quand un membre se tait » : ici, c’est l’heure de retour qui compte.
 - **Effort estimé** : moyen
+
+**Choix de l'utilisateur, 2026-12-08** (question 6 de `p41-relief`, mot pour mot ; transmis à la session le jour même) :
+« 6. l’heure de la nuit pour le demi-tour : c, dernier soleil derrière les crêtes ».
 
 ### 3.5 `p41-sans-reseau` : P41.9 (N12), P41.10 (A4) et P41.11 (I1)
 
@@ -332,6 +360,24 @@ Mots de l'utilisateur sur A12 : « Avec auto suppressions du tuto poir garder de
 - **Proposition** : Trois écrans au premier lancement, passables d’un geste : les cartes conseillées selon le pays, « Enregistrer la zone autour de moi » pour le hors ligne, et les autorisations expliquées (position, notifications, batterie).
 - **Effort estimé** : petit à moyen
 
+**Choix de l'utilisateur sur les aperçus, 2026-12-08** (page de choix, mot pour mot, dans l'ordre de la page, où la
+question 12 suit la 5 ; transmis à la session le jour même) :
+
+```text
+1. la carte en rouge : B, carte en négatif
+2. allumer et éteindre le rouge : A, le même interrupteur, choix dans Réglages
+3. sortir du rouge tout seul : D, jamais d’automatisme
+4. les barres du téléphone : A, masquées pendant le rouge
+5. la luminosité pendant le rouge : A, celle du téléphone, curseur pour baisser
+12. les textes pendant le rouge : B, couleurs telles quelles
+6. la forme de l’accueil : pas de choix — Prépare plutôt un petit tuto guider des grandes fonctionnalité, toujours avec l'option skip tout. Descriptif simple, juste de simple surbrillance/ flèche ou surlignement de où est quoi. L'impression de carte, le partage de position, les cartes selon l'altitude. Tout ce qui est unique à notre app
+7. l’ordre des écrans : pas de choix
+8. la zone autour de toi : pas de choix — A passer
+9. les cartes conseillées selon le pays : C, la France d’office
+10. l’accueil qui s’efface : C, illustrations téléchargées puis effacées — Fait un tuto plus élaborer au lancement de l'app puisque l'application est générallement lancé juste après avoir été télécharger (soit pendant qu'on est dans une zone couvert de réseau). Et garde la réponse A pour un petit guide permanent comme rappel pour ceux qui aurait oublié
+11. qui voit l’accueil : A, première installation, avec « Revoir l’accueil »
+```
+
 ### 3.9 `p41-mise-a-jour` : P41.18 (A1), P41.19 (A2) et P41.20 (A14)
 
 À étudier :
@@ -370,6 +416,19 @@ Mots de l'utilisateur sur A12 : « Avec auto suppressions du tuto poir garder de
 - **Aujourd'hui** : L’index de l’interface date de la session 49 et contredit le plan sur plusieurs lignes ; 56 vérifications sur téléphone de P1 à P16 ne sont pas dans la liste d’essais.
 - **Proposition** : Remettre l’index à jour, et reprendre les 56 vérifications dans « RECETTE » et la page d’essais : une seule liste pour toi.
 - **Effort estimé** : petit
+
+**Choix de l'utilisateur sur les aperçus, 2026-12-08** (page de choix, mot pour mot ; transmis à la session le jour même) :
+
+1. au retour des réglages : A, démarre seul
+2. après une coupure : A, reprise seule
+3. installer sans confirmation : A, sans confirmation sauf activité en cours
+4. après l’installation : A, notification et bandeau
+5. où lire les Nouveautés : A, une page — Réduit les texts, trop IA slop, utilise plus d'émoji et dit des choses simple, exemple ''Un nouveau mode opération, aller le tester en groupe"
+6. ce qui change, avant d’installer : A, oui
+7. la taille de l’APK : A, un APK de 34 Mo pour tous — Certain utilisateur ont de vieux téléphone, fait vérifier les versions avant toute installation
+
+Lecture du Master pour la 7, transmise à la session et dite à l'utilisateur : avant d'installer une mise à jour,
+l'application vérifie qu'elle convient au téléphone.
 
 ## 4. Après la conception
 
