@@ -228,7 +228,9 @@ tools/sortie/captures.cjs 21 25`).
 
 ## 9. Pour l'essai sur l'émulateur (session maître)
 
-**CI** : run 48091510808 (commit ae2b419) en cours au moment de ce commit ; son résultat sera reporté ici.
+**CI** : run 48091510808 (commit ae2b419) vert en 31 min : style, lint, tests unitaires, APK de debug et de release,
+contrôle sur émulateur ; publication sautée (`.conception-privee`). Ce commit contient tout le code de la branche (les
+deux tests de rendu) ; les suivants ne changent que la documentation.
 
 **État actuel à comparer aux écrans de l'application** (`docs/plan-propositions-2026-12.md` § 4) : la carte, les
 chiffres, les noms et les heures des aperçus sont inventés ; la disposition et les textes fixes doivent correspondre.
