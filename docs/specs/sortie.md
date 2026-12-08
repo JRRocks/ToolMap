@@ -2,8 +2,8 @@
 
 > **Statut** : conception de la session cloud `p41-sortie` (2026-12-08), **en attente des choix de l'utilisateur**.
 > Aucun code de l'application n'est écrit. Aperçus : `docs/previews/p41-sortie/` (`index.html` et `img/`, images 1 à
-> 25 citées ci-dessous) ; questions :
-> `docs/previews/p41-sortie/questions.md` ; rapport, tâches et décisions proposées : `docs/previews/p41-sortie/rapport.md`.
+> 25 citées ci-dessous) ; questions : `docs/previews/p41-sortie/questions.md` ; rapport, tâches et décisions
+> proposées : `docs/previews/p41-sortie/rapport.md`.
 > Propositions d'origine : `docs/plan-propositions-2026-12.md` § 3.4 (N4, A8, N8). Les exemples (lieux, noms, heures)
 > sont inventés.
 
@@ -13,7 +13,7 @@
 |---|---|---|
 | **P41.6, heure de demi-tour (N4)** | Pendant « Aller vers » ou « Suivre cette trace » : « Demi-tour avant 13:30 · coucher 16:54 », une alerte 30 min avant puis à l'heure, avec « Revenir par le même chemin » | Allure apprise sur les traces enregistrées (plat, montée, descente, pauses, rythme du jour) ; heure de la nuit hors ligne (coucher du soleil, crépuscule ; soleil derrière les crêtes quand `p41-relief` l'aura) |
 | **P41.7, revenir par le même chemin (A8)** | « Revenir par le même chemin » sous « Enregistreur de trace » dans le menu Position ; guidage à l'envers sur la trace en cours, alerte d'écart comprise | Le suivi de trace existant (`TrackFollower`, `AlertEngine`) sur un instantané de la trace en cours |
-| **P41.8, veilleur (N8)** | Avant de partir, on confie sa sortie (heure de retour, marge, itinéraire) à un membre du groupe « Entre amis » ; sans « Je suis rentré » à l'heure plus la marge, **son** téléphone sonne : dernière position, itinéraire, quoi dire au 112 | Une trame chiffrée de plus dans le groupe, gardée sur le serveur de coordination comme les points du groupe ; l'alarme est réglée **dans le téléphone du veilleur** : elle sonne même si le randonneur n'a plus ni batterie ni réseau |
+| **P41.8, veilleur (N8)** | Avant de partir, on confie sa sortie (heure de retour, marge, itinéraire) à un membre du groupe « Entre amis » ; sans « Je suis de retour » à l'heure plus la marge, **son** téléphone sonne : dernière position, itinéraire, quoi dire au 112 | Une trame chiffrée de plus dans le groupe, gardée sur le serveur de coordination comme les points du groupe ; l'alarme est réglée **dans le téléphone du veilleur** : elle sonne même si le randonneur n'a plus ni batterie ni réseau |
 
 Les trois se tiennent : l'alerte de demi-tour propose le retour par le même chemin, et l'heure de retour confiée au
 veilleur peut servir d'heure limite au demi-tour (§ 2.3).
@@ -267,10 +267,12 @@ fait celui de l'aller.
   du groupe : un veilleur hors réseau au départ la reçoit en revenant.
 - Dès réception, **le téléphone du veilleur règle une alarme à l'heure de retour plus la marge** et le fait savoir
   (« alarme réglée »). À partir de là, plus rien ne dépend du randonneur, de son téléphone, de sa batterie ni de son
-  réseau : sans « Je suis rentré » reçu à temps, l'alarme sonne. Aucun serveur de plus : le serveur de coordination ne
-  fait que porter des trames qu'il ne sait pas lire.
+  réseau : sans « Je suis de retour » reçu à temps, l'alarme sonne. Aucun serveur de plus : le serveur de
+  coordination ne fait que porter des trames qu'il ne sait pas lire.
 - Ce n'est pas l'idée « prévenir la base quand un membre se tait » (`docs/idees-futur.md`) : ici, seule compte l'heure
   de retour annoncée.
+- **Mots** (question 13) : tournures neutres, la personne partie pouvant être un homme ou une femme : « Je suis de
+  retour », « Pixel 7 n'est pas de retour », « De retour » chez le veilleur (ailleurs, ToolMap écrit « connecté(e) »).
 
 ### 4.2 Confier sa sortie (images 15 à 20)
 
@@ -280,7 +282,7 @@ fait celui de l'aller.
   départ d'un enregistrement, une ligne « Veilleur : aucun · Un membre veille sur votre retour » sous le nom, dans la
   fenêtre « Enregistrer une trace ».
 - **Feuille « Confier ma sortie »** (images 19 et 20) :
-  - en tête : « Si vous n'avez pas dit « Je suis rentré » à temps, le téléphone de votre veilleur sonne, même si le
+  - en tête : « Si vous n'avez pas dit « Je suis de retour » à temps, le téléphone de votre veilleur sonne, même si le
     vôtre n'a plus de réseau ni de batterie. » ;
   - **Veilleur** : un membre du groupe (avatar, nom, état « En ligne » ou « Hors ligne · Il y a 14 minutes »),
     « Changer » ; hors ligne depuis plus de 10 min, la feuille dit qu'il ne recevra la sortie qu'en revenant en
@@ -299,7 +301,7 @@ fait celui de l'aller.
     est coupé » ;
   - **Si Galaxy A54 ne réagit pas** (question 11) : interrupteur « Faire sonner le groupe aussi · 15 min après son
     alarme, si personne n'a répondu » ;
-  - en bas : « Son téléphone sonnera à 18:30 si vous n'avez pas dit « Je suis rentré ». Les membres du groupe peuvent
+  - en bas : « Son téléphone sonnera à 18:30 si vous n'avez pas dit « Je suis de retour ». Les membres du groupe peuvent
     lire votre position, cet itinéraire et les informations pour les secours. », « Annuler », « Confier à
     Galaxy A54 ».
 - Après l'envoi : « Envoyé · en attente de son téléphone » puis « ✓ Alarme réglée chez Galaxy A54 », « pour 18:30 ·
@@ -309,13 +311,14 @@ fait celui de l'aller.
 ### 4.3 Pendant la sortie, chez le randonneur (image 21)
 
 - La carte « Confier ma sortie » devient « Ma sortie · retour prévu 18:00 », « ✓ Alarme réglée chez Galaxy A54 »,
-  « pour 18:30 · reçue à 09:41 », boutons **« Je suis rentré »** et « Changer l'heure », ⋮ « Annuler la sortie ».
+  « pour 18:30 · reçue à 09:41 », boutons **« Je suis de retour »** et « Changer l'heure », ⋮ « Annuler la sortie ».
 - La notification de ToolMap (celle du partage ou de l'enregistrement) gagne « Sortie confiée · retour 18:00 » et
-  l'action « Je suis rentré ».
+  l'action « Je suis de retour ».
 - Rappels **sur le téléphone du randonneur** (alarme locale, sans réseau) : à l'heure de retour, « Il est 18:00 :
-  êtes-vous rentré ? » avec « Je suis rentré » et « +1 h » ; en revenant à moins de 200 m du départ après s'en être
-  éloigné d'un kilomètre, « De retour au départ ? » ; en arrêtant l'enregistrement près du départ, la même question.
-  Jamais de « rentré » envoyé tout seul.
+  êtes-vous de retour ? » avec « Je suis de retour » et « +1 h » ; en revenant à moins de 200 m du départ après s'en
+  être éloigné d'un kilomètre, « De retour au départ ? » ; en arrêtant l'enregistrement près du départ, la même
+  question.
+  Jamais de retour annoncé tout seul (question 12).
 - « Changer l'heure » : nouvelle heure envoyée ; tant que le veilleur n'a pas répondu « alarme réglée pour 19:00 », la
   carte dit « Pas encore reçu : son téléphone sonnera à l'ancienne heure (18:30) ».
 - Avec P41.6, l'heure de retour confiée sert d'heure limite au demi-tour si elle est plus tôt que la nuit (§ 2.3).
@@ -323,28 +326,28 @@ fait celui de l'aller.
 ### 4.4 Chez le veilleur
 
 - **À réception** (image 22) : notification discrète « Pixel 7 vous confie sa sortie », « Retour prévu 18:00. Sans
-  « Je suis rentré » à 18:30, ce téléphone sonnera. » (« Voir », « Je ne peux pas ») ; sur l'écran du partage, une
+  « Je suis de retour » à 18:30, ce téléphone sonnera. » (« Voir », « Je ne peux pas ») ; sur l'écran du partage, une
   carte « Vous veillez sur Pixel 7 », « Retour prévu 18:00 · alarme à 18:30 », « ✓ Alarme réglée sur ce téléphone »,
-  « Dernière position reçue à 09:41 », boutons « Il est rentré » et « Voir sur la carte » ; une ligne sur la fiche du
+  « Dernière position reçue à 09:41 », boutons « De retour » et « Voir sur la carte » ; une ligne sur la fiche du
   membre. L'alarme est réglée **sans attendre** que le veilleur ouvre quoi que ce soit.
 - **Alarme** : `AlarmManager.setAlarmClock` (exacte, même en veille profonde ; Android affiche le réveil dans la barre
   d'état), réglée de nouveau au démarrage du téléphone (`BOOT_COMPLETED`), après une mise à jour de ToolMap
   (`MY_PACKAGE_REPLACED`) et au changement d'heure ou de fuseau. Une échéance passée pendant que le téléphone était
   éteint sonne au démarrage.
 - **À l'heure de retour, sans nouvelles** : notification simple « Pixel 7 devait rentrer à 18:00 · alarme à 18:30 ».
-- **À l'heure plus la marge, toujours sans « Je suis rentré »** (question 10) : sonnerie d'alarme en boucle
+- **À l'heure plus la marge, toujours sans « Je suis de retour »** (question 10) : sonnerie d'alarme en boucle
   (`USAGE_ALARM`, elle passe le mode silencieux et, sur la plupart des téléphones, « Ne pas déranger »), vibration ;
   **A** (recommandé) écran plein, même verrouillé (image 23), quand Android l'accorde, sinon la notification
   insistante de B ; **B** toujours une notification insistante en tête de l'écran verrouillé (image 24 : la sonnerie
   se répète jusqu'à ce qu'on la touche) ; **C** une notification ordinaire, comme l'alerte au groupe d'aujourd'hui.
-  1. Écran plein : « ToolMap · Veille des sorties », « 18:30 », « Pixel 7 n'est pas rentré », « Retour prévu 18:00 ·
+  1. Écran plein : « ToolMap · Veille des sorties », « 18:30 », « Pixel 7 n'est pas de retour », « Retour prévu 18:00 ·
      30 min de marge dépassées », « Dernière position reçue à 16:42 · il y a 1 h 48 · 1 935 m · batterie 23 % » ;
-     boutons **« Je m'en occupe »** (coupe la sonnerie, prévient le groupe, ouvre « Que faire »), **« Il est
-     rentré »** (il a téléphoné : la sortie est close pour tous), « Reporter de 30 min ». La notification de B dit
-     « Pixel 7 n'est pas rentré », « Retour prévu 18:00, 30 min de marge dépassées. Dernière position reçue à
-     16:42. », boutons « Je m'en occupe », « Il est rentré », « +30 min ».
-  2. Puis l'écran « Que faire » (image 25) : « Vous vous en occupez · Groupe prévenu à 18:31 » (et « Il est
-     rentré ») ; la **dernière position reçue** (carte, heure et âge, précision, altitude, batterie à ce moment) et
+     boutons **« Je m'en occupe »** (coupe la sonnerie, prévient le groupe, ouvre « Que faire »), **« De retour »**
+     (le randonneur a téléphoné : la sortie est close pour tous), « Reporter de 30 min ». La notification de B dit
+     « Pixel 7 n'est pas de retour », « Retour prévu 18:00, 30 min de marge dépassées. Dernière position reçue à
+     16:42. », boutons « Je m'en occupe », « De retour », « +30 min ».
+  2. Puis l'écran « Que faire » (image 25) : « Vous vous en occupez · Groupe prévenu à 18:31 » (et « De retour ») ;
+     la **dernière position reçue** (carte, heure et âge, précision, altitude, batterie à ce moment) et
      l'**itinéraire** ; « Appeler Pixel 7 » (si un numéro a été donné), « Appeler le 112 » (ouvre le composeur, rien
      n'est appelé sans vous), **« Quoi dire au 112 »** : le texte prêt à lire, avec « Copier » ; « Après l'appel :
      restez joignable, gardez la ligne libre. ». Hors réseau, l'écran marche avec ce que le téléphone a reçu.
@@ -359,7 +362,7 @@ fait celui de l'aller.
   Les coordonnées sont en degrés décimaux et en degrés, minutes, secondes, quel que soit le format choisi dans
   ToolMap : c'est ce que les secours demandent le plus souvent.
 - **Si le veilleur ne réagit pas** (question 11) : **A** les autres membres du groupe voient la sortie et leur téléphone
-  sonne 15 min après celui du veilleur, sauf « Je m'en occupe » ou « Il est rentré » reçu entre-temps ; **B** ils
+  sonne 15 min après celui du veilleur, sauf « Je m'en occupe » ou « De retour » reçu entre-temps ; **B** ils
   voient la sortie, seul le veilleur sonne ; **C** personne d'autre ne la voit dans ToolMap (la trame reste scellée
   avec la clé du groupe : un autre membre pourrait la lire avec un outil à lui ; la cacher vraiment demanderait une
   clé à deux, hors de P41.8).
@@ -381,7 +384,7 @@ fait celui de l'aller.
 | révision du randonneur | u32 | randonneur |
 | création, départ, retour prévu | u32 × 3, secondes | randonneur |
 | marge | u16, minutes | randonneur |
-| état du randonneur | u8 : 0 en cours, 1 rentré, 2 annulée | randonneur |
+| état du randonneur | u8 : 0 en cours, 1 de retour, 2 annulée | randonneur |
 | prévenir le groupe si pas de réponse | u8 (bit 0) | randonneur |
 | départ | i32 × 2, 1e-7 ° | randonneur |
 | activité, nombre de personnes | u8, u8 | randonneur |
@@ -390,23 +393,23 @@ fait celui de l'aller.
 | pour les secours | u16 + UTF-8, 300 octets au plus | randonneur |
 | révision du veilleur | u32 | veilleur |
 | alarme réglée pour | u32, secondes (0 = pas encore) ; u8 : 1 exacte, 2 approchée | veilleur |
-| état du veilleur | u8 : 0 rien, 1 a sonné, 2 « je m'en occupe », 3 « il est rentré », 4 « je ne peux pas » | veilleur |
+| état du veilleur | u8 : 0 rien, 1 a sonné, 2 « je m'en occupe », 3 « de retour », 4 « je ne peux pas » | veilleur |
 | heure de l'état du veilleur | u32, secondes | veilleur |
 
   ≈ 120 octets sans tracé, quelques kilo-octets avec ; une ligne trop longue est simplifiée par `GroupShape` jusqu'à
   tenir.
 - **Deux auteurs, une fusion** : chacun ne réécrit que ses champs et augmente sa révision ; à la réception, chaque
-  moitié est prise à la plus grande révision (pas de conflit possible entre eux). « Rentré », « annulée » et « il est
-  rentré » sont définitifs. Un téléphone qui reçoit un état moins avancé que le sien réécrit la case du serveur avec
-  l'état fusionné (une écriture perdue se répare d'elle-même).
-- **Fin** : sortie close (rentré, annulée) gardée 24 h (comme un point retiré, `TOMBSTONE_KEEP_S`), puis effacée de
+  moitié est prise à la plus grande révision (pas de conflit possible entre eux). « De retour » (de l'un ou de
+  l'autre) et « annulée » sont définitifs. Un téléphone qui reçoit un état moins avancé que le sien réécrit la case du
+  serveur avec l'état fusionné (une écriture perdue se répare d'elle-même).
+- **Fin** : sortie close (de retour, annulée) gardée 24 h (comme un point retiré, `TOMBSTONE_KEEP_S`), puis effacée de
   tous les téléphones et du serveur ; une sortie dont l'alarme a sonné reste jusqu'à sa clôture, 7 jours au plus.
 - **Dernière position** : celle du partage (`b/m<id>/p`, lue aussi par un membre qui arrive). Pendant une sortie
   confiée, question 9 : **A** elle part toutes les 5 min même si « Partager ma position » est coupé (le service du
   partage tourne alors en écoute avec cette seule cadence) ; **B** seulement si le partage est allumé.
 - **Une sortie à la fois** par randonneur ; un veilleur peut veiller sur plusieurs.
 - **Message court pour le SMS** (lien avec P41.9, session `p41-sans-reseau`) : l'état seul (id, état, heure : 14
-  octets avant scellement) doit tenir dans un SMS chiffré quand P41.9 existera, pour qu'un « Je suis rentré » passe
+  octets avant scellement) doit tenir dans un SMS chiffré quand P41.9 existera, pour qu'un « Je suis de retour » passe
   là où seules les SMS passent.
 
 ### 4.6 Cas limites
@@ -416,10 +419,10 @@ fait celui de l'aller.
 | Veilleur hors réseau au départ | La sortie l'attend sur le serveur ; le randonneur voit « en attente de son téléphone ». S'il ne revient pas en ligne avant l'échéance, rien ne sonne chez lui : la feuille le dit avant l'envoi quand il est hors ligne depuis plus de 10 min, et propose un autre veilleur |
 | Veilleur hors réseau à l'échéance | L'alarme sonne quand même (elle est dans son téléphone) avec la dernière position reçue et son âge ; elle se met à jour dès le retour du réseau |
 | Téléphone du veilleur éteint à l'échéance | Sonne au démarrage si la sortie n'est pas close |
-| Randonneur sans batterie ni réseau | Pas de « Je suis rentré » : l'alarme sonne, c'est le but |
+| Randonneur sans batterie ni réseau | Pas de « Je suis de retour » : l'alarme sonne, c'est le but |
 | Heure changée en route | Nouvelle heure envoyée ; tant que le veilleur n'a pas répondu, son téléphone garde l'ancienne heure (il vaut mieux une alarme de trop qu'une de moins), et le randonneur le voit |
-| Retour annoncé autrement (téléphone, SMS) | Le veilleur touche « Il est rentré » (carte ou alarme) : sortie close pour tous, rappels du randonneur arrêtés à son retour en ligne |
-| Randonneur oublie « Je suis rentré » | Rappels locaux (§ 4.3) ; sinon l'alarme sonne et le veilleur l'appelle : c'est une fausse alerte bénigne |
+| Retour annoncé autrement (téléphone, SMS) | Le veilleur touche « De retour » (carte ou alarme) : sortie close pour tous, rappels du randonneur arrêtés à son retour en ligne |
+| Randonneur oublie « Je suis de retour » | Rappels locaux (§ 4.3) ; sinon l'alarme sonne et le veilleur l'appelle : c'est une fausse alerte bénigne |
 | Veilleur refuse (« Je ne peux pas ») | Le randonneur est prévenu et choisit un autre veilleur |
 | Veilleur ou randonneur quitte le groupe, en est retiré, groupe dissous | Demande de confirmation (« Vous veillez sur Pixel 7 jusqu'à 18:30 : quitter quand même ? ») ; le départ clôt la sortie et prévient l'autre |
 | Version ancienne chez le veilleur | Pas d'« alarme réglée » : au bout de 2 min en ligne sans réponse, « Son téléphone ne répond pas : version de ToolMap trop ancienne ? » |
@@ -456,7 +459,7 @@ Aucun journal ni ticket ne contient ces textes (`ProblemScrubber`).
   local vu depuis le point, `null` sans altitudes autour). Tant qu'elle n'existe pas, la source n'est pas proposée.
   La brique `fr.toolmap.core.sun` (soleil de la Library) est commune aux deux sessions : la première à la coder la
   pose, l'autre la reprend.
-- **`p41-sans-reseau` (P41.9)** : le SMS chiffré entre membres pourra porter l'état court d'une sortie (« rentré »,
+- **`p41-sans-reseau` (P41.9)** : le SMS chiffré entre membres pourra porter l'état court d'une sortie (« de retour »,
   « nouvelle heure ») et la dernière position (§ 4.5).
 - **`p41-interface` (P41.16, mode nuit rouge)** : l'écran d'alarme du veilleur suit le thème ; en mode nuit rouge, le
   rouge de l'alerte reste lisible (à vérifier sur ses aperçus).
