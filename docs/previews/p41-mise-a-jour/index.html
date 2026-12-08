@@ -143,6 +143,23 @@
   .elist li .e { position: absolute; left: 0; top: 0; font-size: 17px; }
   .changes.elist li { padding-left: 26px; font-size: 14.5px; color: var(--onv); }
   .changes.elist li .e { font-size: 15px; }
+  /* A line led by an emoji in a page or a window: when it wraps, the text lines up under the text, not under the emoji
+     (point 13; spec § 3.5). Banners and notifications keep each text on one line. */
+  .eline { position: relative; padding-left: 24px; }
+  .eline > .e:first-child { position: absolute; left: 0; top: 0; }
+  .page .ver.eline { padding-left: 30px; }
+  .page .ver.eline > .e:first-child { font-size: 17px; }
+  /* Android's own screens are drawn, not captured: each one says so on the image (point 15; as in the other design
+     sessions of P41). */
+  .schema { position: absolute; left: 10px; right: 10px; bottom: 26px; z-index: 20; background: #122027; color: #fff; border-radius: 10px;
+            padding: 6px 10px; font-size: 12px; line-height: 16px; letter-spacing: .2px; text-align: center;
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); }
+  /* Today's « Installation refusée » (UpdateViews.kt:243-268): Material's Warning icon, amber (#B26A00). */
+  .dialog .dicon svg.ic.warn { fill: #B26A00; }
+  /* The note on image 33, which is a montage and not a section of this page. */
+  aside.note { width: 412px; margin: 0 auto 28px; box-sizing: border-box; padding: 12px 14px; background: #fff; border-radius: 14px;
+               font-size: 13.5px; line-height: 1.45; color: #122027; }
+  aside.note img { display: block; width: 100%; margin-top: 10px; border-radius: 6px; }
   /* « Partager l'app » (ShareAppScreen.kt), as in docs/previews/partager-app/ (validated on 2026-11-19). */
   .pagebody { padding: 30px 24px; display: flex; flex-direction: column; align-items: center; }
   .hint { margin: 0 0 22px; font-size: 16px; line-height: 1.35; color: var(--onv); text-align: center; }
@@ -154,7 +171,10 @@
   .link .sh { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #1E4D5E; display: flex; align-items: center; justify-content: center; }
   .link .sh svg.ic { width: 22px; height: 22px; fill: #CDEBF3; }
   .req { margin-top: 18px; font-size: 15px; line-height: 1.4; color: var(--onv); text-align: center; }
-  .mine { margin-top: 16px; width: 100%; box-sizing: border-box; border: 1px solid var(--div); border-radius: 16px; padding: 12px 16px;
+  /* Point 14: the two dashed frames apart, and room for the text inside its frame. Point 20: the card's limit in the
+     theme's « outline » (#6F8790, 4.7:1 on the page; « outlineVariant », #2C4049, gave 1.6:1). */
+  .req { padding: 0 8px; }
+  .mine { margin-top: 30px; width: 100%; box-sizing: border-box; border: 1px solid #6F8790; border-radius: 16px; padding: 12px 16px;
           display: flex; align-items: center; gap: 14px; }
   .mine .emo { font-size: 24px; width: 28px; }
   .mine .t { font-size: 16px; color: var(--on); font-weight: 500; }
@@ -182,6 +202,10 @@
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></symbol>
   <symbol id="i-wifioff" viewBox="0 0 24 24"><path d="M23.64 7c-.45-.34-4.93-4-11.64-4-1.5 0-2.89.19-4.15.48L18.18 13.8 23.64 7zm-6.6 8.22L3.27 1.44 2 2.72l2.05 2.06C1.91 5.76.59 6.82.36 7l11.63 14.49.01.01.01-.01 3.9-4.86 3.32 3.32 1.27-1.27-3.46-3.46z"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></symbol>
+  <!-- android.R.drawable.stat_sys_download_done, the small icon of « prête à installer » (UpdateNotifications.kt:72); the
+       progress notification has stat_sys_download, whose first frame is the same arrow. -->
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M10.33 1.67H14.33V11.33H18.67L12.33 17.17L6.33 11.33H10.33Z"/><path d="M4.33 20.67H20V22.67H4.33Z"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></symbol>
   <symbol id="i-rec" viewBox="0 0 24 24"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0-5C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></symbol>
   <!-- The launcher icon of ToolMap (the one in the QR code of « Partager l'app »). -->
   <symbol id="i-app" viewBox="21 21 66 66">
@@ -263,6 +287,7 @@
       <div class="db">Pour votre sécurité, l'installation d'applis inconnues provenant de cette source n'est pas autorisée sur ce téléphone actuellement. Vous pouvez modifier cette option dans les paramètres.</div>
       <div class="acts"><span class="tb">Annuler</span><span class="tb">Paramètres</span></div>
     </div>
+    <div class="schema" style="bottom:106px">Schéma de la fenêtre d'Android, pas une capture : son aspect dépend du téléphone et de la version d'Android</div>
   </div>
 </section>
 
@@ -336,14 +361,15 @@
 <section id="09-attente-reseau-notification">
   <div class="cap">Question 2 A · la notification pendant l'attente<small>Volet des notifications d'Android ; « Annuler » arrête la mise à jour.</small></div>
   <div class="screen">
-    <div class="shade"><div class="bigclock">10:42</div><div class="sdate">lun. 15 déc.</div>
+    <div class="shade"><div class="bigclock">10:42</div><div class="sdate">mar. 15 déc.</div>
       <div class="tiles"><i class="on"></i><i></i><i></i><i class="on"></i></div></div>
     <div class="notif" style="top:222px">
-      <div class="nhead"><span class="small"><svg><use href="#i-mountain"/></svg></span>ToolMap · Mises à jour de ToolMap</div>
-      <div class="nbody"><div class="txt"><div class="nt new">Mise à jour en attente du réseau</div><div class="nx">21 / 34 Mo</div>
+      <div class="nhead"><span class="small"><svg><use href="#i-dl"/></svg></span>ToolMap · maintenant</div>
+      <div class="nbody"><div class="txt"><div class="nt new" style="margin-bottom:8px">Mise à jour en attente du réseau</div><div class="nx">21 / 34 Mo</div>
         <div class="prog paused" style="margin:10px 0 2px"><span style="width:62%"></span></div></div></div>
       <div class="nacts"><span>Annuler</span></div>
     </div>
+    <div class="schema">Schéma du volet des notifications d'Android, pas une capture : son aspect dépend du téléphone et de la version d'Android</div>
   </div>
 </section>
 
@@ -376,7 +402,7 @@
   <div class="screen">
     <div class="home"></div>
     <div class="statusbar"><span>10:44</span><span>4G ▮▮▮ 82 %</span></div>
-    <div class="clock">10:44</div><div class="date">lundi 15 décembre</div>
+    <div class="clock">10:44</div><div class="date">mardi 15 décembre</div>
     <div class="dock">
       <div class="app"><i style="background:#3F7D58"></i>Téléphone</div>
       <div class="app"><i style="background:#3D6F9E"></i>Messages</div>
@@ -388,6 +414,7 @@
       <div class="nbody"><div class="txt"><div class="nt">ToolMap est à jour</div><div class="nx">Version 0.4.293. Touchez pour ouvrir.</div></div><svg class="big"><use href="#i-app"/></svg></div>
       <div class="nacts"><span>Ouvrir</span></div>
     </div>
+    <div class="schema" style="bottom:10px">Schéma de l'écran d'accueil et de la notification, pas une capture : leur aspect dépend du téléphone et de la version d'Android</div>
   </div>
 </section>
 
@@ -525,34 +552,34 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
   <div class="screen">
     <div class="topbar"><svg class="ic"><use href="#i-back"/></svg><span>Nouveautés</span></div>
     <div class="page">
-      <div class="ver"><span class="e">📱</span> Vous avez la <b>0.4.293</b></div>
+      <div class="ver eline"><span class="e">📱</span>Vous avez la <b>0.4.293</b></div>
       <div class="group" style="border-top:0;margin-top:4px;padding-top:6px"><h3>15 décembre 2026</h3><ul class="elist">
         <li><span class="e">⏯️</span>Une mise à jour coupée reprend où elle s'était arrêtée</li>
-        <li><span class="e">📲</span>Les mises à jour s'installent seules (Android 12 et plus)</li>
+        <li><span class="e">📲</span>Android 12 et plus ne demande plus de confirmer chaque mise à jour</li>
         <li><span class="e">🛡️</span>ToolMap vérifie qu'une mise à jour va sur votre téléphone</li>
-        <li><span class="e">📦</span>ToolMap pèse 34 Mo au lieu de 83</li>
+        <li><span class="e">📦</span>34 Mo à télécharger au lieu de 83</li>
       </ul></div>
       <div class="group"><h3>25 novembre 2026</h3><ul class="elist">
-        <li><span class="e">👥</span>Nouveau mode Opération : allez le tester en groupe !</li>
+        <li><span class="e">👥</span>Nouveau mode Opération : allez le tester en groupe</li>
       </ul></div>
       <div class="group"><h3>24 novembre 2026</h3><ul class="elist">
         <li><span class="e">📤</span>« Partager l'app » : un QR code pour installer ToolMap chez un ami</li>
         <li><span class="e">↩️</span>Pour fermer ToolMap : Retour sur la carte</li>
       </ul></div>
       <div class="group"><h3>10 novembre 2026</h3><ul class="elist">
-        <li><span class="e">🗺️</span>PDF géoréférencé : vos impressions s'ouvrent dans QGIS</li>
-        <li><span class="e">🔍</span>« Rando été » change de carte au bon zoom</li>
+        <li><span class="e">🖨️</span>PDF géoréférencé pour QGIS : à activer dans « Qualité et marges »</li>
+        <li><span class="e">🗺️</span>« Rando été » change de carte au bon zoom</li>
       </ul></div>
       <div class="group"><h3>5 novembre 2026</h3><ul class="elist">
         <li><span class="e">🎨</span>Nouvelle icône</li>
-        <li><span class="e">🗂️</span>« Cartes et calques » plus simple : une fiche par carte</li>
+        <li><span class="e">🗺️</span>« Cartes et calques » plus simple : une fiche par carte</li>
       </ul></div>
     </div>
   </div>
 </section>
 
 <section id="21-bandeau-offre-apres">
-  <div class="cap">Question 8 · le bandeau de l'offre<small>Avant : image 01 (« ToolMap 0.4.292 disponible · Vous avez la 0.4.291 · 83 Mo »).</small></div>
+  <div class="cap">Question 8 · le bandeau de l'offre<small>Avant : image 01 (« ToolMap 0.4.292 disponible · Vous avez la 0.4.291 · 83 Mo ») ; l'émoji remplace l'icône du nuage.</small></div>
   <div class="screen"><div class="map"></div><div data-use="chips"></div>
     <div class="banner"><span class="emo">🎁</span>
       <div class="txt"><div class="t">ToolMap 0.4.293 est là</div><div class="s">34 Mo · vous avez la 0.4.292</div></div>
@@ -562,14 +589,15 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
 </section>
 
 <section id="22-mises-a-jour-apres">
-  <div class="cap">Question 8 · « Mises à jour » et « Ce qui change »<small>Avant : image 18. Rien de visible : « 🔧 Petites corrections, rien ne change à l'écran ».</small></div>
+  <div class="cap">Question 8 · « Mises à jour » et « Ce qui change »<small>Avant : images 18 et 17. Si rien de visible ne change : « 🔧 Petites corrections : rien ne change à l'écran ».</small></div>
   <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar" data-dot="1"></div>
     <div class="scrim"></div>
     <div class="dialog">
       <div class="dt">Mises à jour</div>
-      <div class="db" style="color:var(--on)"><span class="e">📱</span> Vous avez la <b>0.4.292</b><br><span class="e">🎁</span> La <b>0.4.293</b> est là · 34 Mo</div>
+      <div class="db eline" style="color:var(--on)"><span class="e">📱</span>Vous avez la <b>0.4.292</b></div>
+      <div class="db eline" style="color:var(--on)"><span class="e">🎁</span>La <b>0.4.293</b> est là (15 déc.) · 34 Mo</div>
       <div class="label">Ce qui change</div>
-      <ul class="changes elist" style="margin-top:8px"><li><span class="e">⏯️</span>Une mise à jour coupée reprend où elle s'était arrêtée</li><li><span class="e">📲</span>Les mises à jour s'installent seules (Android 12 et plus)</li><li><span class="e">🛡️</span>ToolMap vérifie qu'une mise à jour va sur votre téléphone</li><li><span class="e">📦</span>ToolMap pèse 34 Mo au lieu de 83</li></ul>
+      <ul class="changes elist" style="margin-top:8px"><li><span class="e">⏯️</span>Une mise à jour coupée reprend où elle s'était arrêtée</li><li><span class="e">📲</span>Android 12 et plus ne demande plus de confirmer chaque mise à jour</li><li><span class="e">🛡️</span>ToolMap vérifie qu'une mise à jour va sur votre téléphone</li><li><span class="e">📦</span>34 Mo à télécharger au lieu de 83</li></ul>
       <div class="swrow"><span>Rechercher au lancement</span><span class="sw on"></span></div>
       <div class="acts"><span class="tb">Fermer</span><span class="fb">Mettre à jour</span></div>
     </div>
@@ -577,23 +605,24 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
 </section>
 
 <section id="23-notification-prete-apres">
-  <div class="cap">Question 8 · « prête à installer »<small>Quand Android doit confirmer (Android 8 à 11). Avant : « ToolMap 0.4.293 prête à installer ».</small></div>
+  <div class="cap">Question 8 · la notification « prête »<small>Quand Android doit confirmer, ou que ToolMap n'est pas à l'écran (spec § 3.6). Avant : image 38.</small></div>
   <div class="screen">
-    <div class="shade"><div class="bigclock">10:43</div><div class="sdate">lun. 15 déc.</div>
+    <div class="shade"><div class="bigclock">10:43</div><div class="sdate">mar. 15 déc.</div>
       <div class="tiles"><i class="on"></i><i></i><i></i><i class="on"></i></div></div>
     <div class="notif" style="top:222px">
-      <div class="nhead"><span class="small"><svg><use href="#i-mountain"/></svg></span>ToolMap · Mises à jour de ToolMap</div>
+      <div class="nhead"><span class="small"><svg><use href="#i-dl"/></svg></span>ToolMap · maintenant</div>
       <div class="nbody"><div class="txt"><div class="nt"><span class="e">📦</span> ToolMap 0.4.293 est prête</div><div class="nx">Touchez pour l'installer</div></div></div>
     </div>
+    <div class="schema">Schéma du volet des notifications d'Android, pas une capture : son aspect dépend du téléphone et de la version d'Android</div>
   </div>
 </section>
 
 <section id="24-notification-a-jour-apres">
-  <div class="cap">Question 8 · après l'installation<small>Avant : image 12 (« Version 0.4.293. Touchez pour ouvrir. »).</small></div>
+  <div class="cap">Question 8 · après l'installation<small>Avant : image 12 (« Version 0.4.293. Touchez pour ouvrir. »). Petite icône : celle de ToolMap, deux sommets (ic_stat_toolmap).</small></div>
   <div class="screen">
     <div class="home"></div>
     <div class="statusbar"><span>10:44</span><span>4G ▮▮▮ 82 %</span></div>
-    <div class="clock">10:44</div><div class="date">lundi 15 décembre</div>
+    <div class="clock">10:44</div><div class="date">mardi 15 décembre</div>
     <div class="dock">
       <div class="app"><i style="background:#3F7D58"></i>Téléphone</div>
       <div class="app"><i style="background:#3D6F9E"></i>Messages</div>
@@ -605,6 +634,7 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
       <div class="nbody"><div class="txt"><div class="nt"><span class="e">✅</span> ToolMap est à jour</div><div class="nx">Version 0.4.293 · touchez pour ouvrir</div></div><svg class="big"><use href="#i-app"/></svg></div>
       <div class="nacts"><span>Ouvrir</span></div>
     </div>
+    <div class="schema" style="bottom:10px">Schéma de l'écran d'accueil et de la notification, pas une capture : leur aspect dépend du téléphone et de la version d'Android</div>
   </div>
 </section>
 
@@ -643,25 +673,26 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
 </section>
 
 <section id="28-ancien-telephone-mises-a-jour">
-  <div class="cap">Question 9 · « Mises à jour » sur ce téléphone<small>Pas de bouton « Mettre à jour » ; pas de point rouge sur « Menu ».</small></div>
+  <div class="cap">Question 9 · « Mises à jour » sur ce téléphone<small>« Rechercher » au lieu de « Mettre à jour », comme sans offre ; pas de point rouge. Avant : image 17 (la version proposée quand même).</small></div>
   <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar"></div>
     <div class="scrim"></div>
     <div class="dialog">
       <div class="dt">Mises à jour</div>
-      <div class="db" style="color:var(--on)"><span class="e">📱</span> Vous avez la <b>0.4.293</b></div>
-      <div class="db" style="margin-top:12px"><span class="e">📵</span> La 0.5.0 demande Android 9. Ce téléphone a Android 8.1 : il garde la 0.4.293, qui marche toujours.</div>
+      <div class="db eline" style="color:var(--on)"><span class="e">📱</span>Vous avez la <b>0.4.293</b></div>
+      <div class="db eline" style="margin-top:12px"><span class="e">📵</span>La 0.5.0 demande Android 9. Ce téléphone a Android 8.1 : il garde la 0.4.293, qui marche toujours.</div>
       <div class="swrow"><span>Rechercher au lancement</span><span class="sw on"></span></div>
-      <div class="acts"><span class="tb">Fermer</span></div>
+      <div class="acts"><span class="tb">Fermer</span><span class="fb">Rechercher</span></div>
     </div>
   </div>
 </section>
 
 <section id="29-refusee-par-android">
-  <div class="cap">Question 9 · Android a refusé l'installation<small>Sans la vérification d'avant (ancienne release). Aujourd'hui : un message faux sur la clé.</small></div>
+  <div class="cap">Question 9 · Android a refusé l'installation<small>Release sans la vérification d'avant. L'émoji à la place de l'icône, comme 34. Avant : image 39 (un message faux sur la clé).</small></div>
   <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar"></div>
     <div class="scrim"></div>
-    <div class="dialog">
-      <div class="dt"><span class="e">📵</span> Pas pour ce téléphone</div>
+    <div class="dialog centered">
+      <div class="dicon"><span class="emo">📵</span></div>
+      <div class="dt">Pas pour ce téléphone</div>
       <div class="db">Android a refusé la 0.5.0 : elle ne va pas sur ce téléphone. Vous gardez la 0.4.293, qui marche toujours.</div>
       <div class="acts"><span class="tb">Fermer</span></div>
     </div>
@@ -669,7 +700,7 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
 </section>
 
 <section id="30-partager-app">
-  <div class="cap">Question 10 · « Partager l'app », téléphone récent<small>Nouveau : la ligne du bas. Message envoyé avec le lien : « 🗺️ ToolMap (Android 8 ou plus) : lien ».</small></div>
+  <div class="cap">Question 10 · « Partager l'app », téléphone récent<small>Avant : partager-app/img/03-A-page.png. Nouveau : la ligne du bas ; message envoyé avec le lien : « 🗺️ ToolMap (Android 8 ou plus) : lien ».</small></div>
   <div class="screen">
     <div class="topbar"><svg class="ic"><use href="#i-back"/></svg><span>Partager l'app</span></div>
     <div class="pagebody">
@@ -682,7 +713,7 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
 </section>
 
 <section id="31-partager-ancien-A">
-  <div class="cap">Question 10 A · sur le téléphone ancien<small>Le lien donne toujours la dernière version ; « Envoyer ma version » envoie celle du téléphone.</small></div>
+  <div class="cap">Question 10 A · sur le téléphone ancien<small>Le lien donne la dernière version ; « Envoyer ma version », celle du téléphone. Avant : partager-app/img/03-A-page.png.</small></div>
   <div class="screen">
     <div class="topbar"><svg class="ic"><use href="#i-back"/></svg><span>Partager l'app</span></div>
     <div class="pagebody">
@@ -696,7 +727,7 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
 </section>
 
 <section id="32-partager-ancien-B">
-  <div class="cap">Question 10 B · sur le téléphone ancien<small>La ligne seulement.</small></div>
+  <div class="cap">Question 10 B · sur le téléphone ancien<small>La ligne seulement. Avant : partager-app/img/03-A-page.png.</small></div>
   <div class="screen">
     <div class="topbar"><svg class="ic"><use href="#i-back"/></svg><span>Partager l'app</span></div>
     <div class="pagebody">
@@ -707,6 +738,13 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
     </div>
   </div>
 </section>
+
+<aside class="note" id="33-nouveautes-avant-apres">
+  <b>Image 33 : un montage, pas une section de cette page.</b> Les images 15 (avant) et 20 (après) sont rendues depuis
+  leur section, puis posées côte à côte sans leur légende, sous les titres « Avant (image 15) » et « Après (image 20) »
+  (script Python, Pillow ; méthode dans rapport.md). À refaire chaque fois que 15 ou 20 change.
+  <img src="img/33-nouveautes-avant-apres.png" alt="La page « Nouveautés » avant et après, côte à côte">
+</aside>
 
 <!-- ========================= Les autres écrans de la mise à jour, textes courts (question 8) ========================= -->
 
@@ -730,7 +768,7 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
     <div class="dialog">
       <div class="dt">Téléchargement de la 0.4.293</div>
       <div class="prog paused"><span style="width:62%"></span></div>
-      <div class="db"><span class="e">📶</span> Réseau coupé à 21 Mo sur 34. La suite se télécharge seule quand il revient.</div>
+      <div class="db eline"><span class="e">📶</span>Réseau coupé à 21 Mo sur 34. La suite se télécharge seule quand il revient.</div>
       <div class="acts"><span class="tb">Annuler la mise à jour</span><span class="tb">Fermer</span></div>
     </div>
   </div>
@@ -739,14 +777,15 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
 <section id="36-attente-reseau-apres">
   <div class="cap">Question 8 · la notification pendant l'attente<small>Avant : image 09 (« Mise à jour en attente du réseau »).</small></div>
   <div class="screen">
-    <div class="shade"><div class="bigclock">10:42</div><div class="sdate">lun. 15 déc.</div>
+    <div class="shade"><div class="bigclock">10:42</div><div class="sdate">mar. 15 déc.</div>
       <div class="tiles"><i class="on"></i><i></i><i></i><i class="on"></i></div></div>
     <div class="notif" style="top:222px">
-      <div class="nhead"><span class="small"><svg><use href="#i-mountain"/></svg></span>ToolMap · Mises à jour de ToolMap</div>
+      <div class="nhead"><span class="small"><svg><use href="#i-dl"/></svg></span>ToolMap · maintenant</div>
       <div class="nbody"><div class="txt"><div class="nt"><span class="e">⏸️</span> En attente du réseau</div><div class="nx">21 / 34 Mo</div>
         <div class="prog paused" style="margin:10px 0 2px"><span style="width:62%"></span></div></div></div>
       <div class="nacts"><span>Annuler</span></div>
     </div>
+    <div class="schema">Schéma du volet des notifications d'Android, pas une capture : son aspect dépend du téléphone et de la version d'Android</div>
   </div>
 </section>
 
@@ -757,7 +796,35 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
     <div class="dialog">
       <div class="dt"><span class="e">📦</span> Installation…</div>
       <div class="prog indet"><span></span></div>
-      <div class="db">ToolMap se ferme quelques secondes, le temps de s'installer.</div>
+      <div class="db">ToolMap va se fermer pour s'installer. Rouvrez-le ensuite.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= Aujourd'hui, pour comparer (ajoutées après le contre-essai du 2026-12-08) ========================= -->
+
+<section id="38-actuel-notification-prete">
+  <div class="cap">Actuel · la notification « prête à installer »<small>Quand Android doit confirmer : elle rouvre ToolMap, où attend sa confirmation (UpdateNotifications.kt, strings.xml).</small></div>
+  <div class="screen">
+    <div class="shade"><div class="bigclock">10:43</div><div class="sdate">mar. 15 déc.</div>
+      <div class="tiles"><i class="on"></i><i></i><i></i><i class="on"></i></div></div>
+    <div class="notif" style="top:222px">
+      <div class="nhead"><span class="small"><svg><use href="#i-dl"/></svg></span>ToolMap · maintenant</div>
+      <div class="nbody"><div class="txt"><div class="nt">ToolMap 0.4.293 prête à installer</div><div class="nx">Touchez pour installer la mise à jour</div></div></div>
+    </div>
+    <div class="schema">Schéma du volet des notifications d'Android, pas une capture : son aspect dépend du téléphone et de la version d'Android</div>
+  </div>
+</section>
+
+<section id="39-actuel-installation-refusee">
+  <div class="cap">Actuel · « Installation refusée », quel que soit le refus<small>Même pour un téléphone trop ancien : il parle de clé et conseille de désinstaller (UpdateViews.kt:243-268, exemple de la 0.5.0).</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar"></div>
+    <div class="scrim"></div>
+    <div class="dialog centered">
+      <div class="dicon"><svg class="ic warn"><use href="#i-warn"/></svg></div>
+      <div class="dt">Installation refusée</div>
+      <div class="db"><p>La 0.5.0 est signée par la clé de publication de ToolMap, et la version installée par une autre clé. Android refuse de remplacer l'une par l'autre.</p><p><b>Une seule fois :</b> faites une sauvegarde, désinstallez ToolMap, installez la 0.5.0, puis restaurez la sauvegarde.</p></div>
+      <div class="acts"><span class="tb">Fermer</span></div>
     </div>
   </div>
 </section>
@@ -771,7 +838,9 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
       if (slot.dataset.dot) dotSlot.replaceWith(document.getElementById("dot").content.cloneNode(true));
       else dotSlot.remove();
     }
-    slot.replaceWith(node);
+    // The QR code goes into its rounded white box of 320 dp; the other templates replace their placeholder.
+    if (slot.classList.contains("qrbox")) slot.appendChild(node);
+    else slot.replaceWith(node);
   });
 
   // Question 7: horizontal bars, one series. The recommended option in teal, the others gray; the value at each tip
@@ -812,7 +881,10 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
 
   // Keep only the section named by the hash (one image per section).
   const only = decodeURIComponent(location.hash.slice(1));
-  if (only) document.querySelectorAll("section").forEach((s) => { if (s.id !== only) s.remove(); else s.style.margin = "0"; });
+  if (only) {
+    document.querySelectorAll("section").forEach((s) => { if (s.id !== only) s.remove(); else s.style.margin = "0"; });
+    document.querySelectorAll("aside.note").forEach((a) => { if (a.id !== only) a.remove(); });
+  }
 </script>
 </body>
 </html>
