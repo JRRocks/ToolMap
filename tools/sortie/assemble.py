@@ -140,6 +140,7 @@ def main(src, dst):
         "06-demi-tour-maintenant-nuit",
         "07-feuille-demi-tour",
         "07-feuille-demi-tour-nuit",
+        "07b-feuille-sans-altitudes",
         "08-reglages-actuel",
         "09b-reperes-actuel",
         "10-position-actuel",

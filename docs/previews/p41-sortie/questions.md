@@ -9,17 +9,20 @@ tâches et décisions proposées : `rapport.md`.
   mêmes couleurs) et entouré d'un pointillé vert marqué « NOUVEAU ». Les images 3 à 7 et 21 à 23 existent aussi en
   thème sombre (`-nuit`).
 - **L'exemple est inventé**, sur une carte inventée posée sur Chamonix. Mardi 8 décembre 2026 : départ du parking des
-  Granges (1041 m) à 09:07 vers la Pointe de la Combe (1932 m) ; coucher du soleil 16:48, fin du crépuscule civil
-  17:22 ; il est 12:05 quand on regarde « Aller vers ». Samedi 12 décembre pour P41.8 : « Pixel 7 » part,
-  « Galaxy A54 » veille.
-- **La nuit elle-même** (fin du crépuscule, coucher du soleil ou soleil derrière les crêtes) se décide à la
-  **question 6 de la session `p41-relief`**, une seule réponse pour les deux sessions ; les images suivent sa
-  recommandation, la fin du crépuscule civil (17:22). Ici, la question 2 ne porte que sur la marge.
+  Granges (1041 m) à 09:07 vers la Pointe de la Combe (1932 m) ; dernier soleil derrière les crêtes au parking 16:06,
+  coucher du soleil 16:48, fin du crépuscule civil 17:22 ; il est 12:05 quand on regarde « Aller vers ». Samedi 12
+  décembre pour P41.8 : « Pixel 7 » part, « Galaxy A54 » veille.
+- **L'heure à ne pas dépasser est décidée** : le 2026-12-08, vous avez choisi le **dernier soleil derrière les crêtes
+  au point d'arrivée** (question 6 de la session `p41-relief`, réponse c) : rentrer au soleil, pas seulement de jour.
+  Les images suivent ce choix (16:06 dans l'exemple, demi-tour avant 13:00). Ici, la question 2 ne porte que sur la
+  marge, et la question 15, nouvelle, sur ce que fait l'alerte quand les altitudes autour du point d'arrivée manquent
+  (image 7b).
 - Dans chaque question, **la lettre recommandée est la première (A)**. Une réponse peut tenir en une ligne :
   « 1 A, 2 A, 3 A… », avec un mot quand vous voulez autre chose.
 - Changé depuis la première version, après le contrôle sur émulateur : la question 2 (la marge seulement), la
   question 6 (la recommandation devient « sauter les culs-de-sac »), les mots de la sortie confiée (« Terminer la
-  sortie », « Sortie terminée »).
+  sortie », « Sortie terminée »). Puis, après votre choix du dernier soleil : les heures des images de P41.6 et P41.7
+  (demi-tour avant 13:00 au lieu de 13:40), la ligne « Rentrer avant » (images 7 et 9), la question 15 et l'image 7b.
 
 ## P41.6 — L'heure limite de demi-tour (images 1 à 9c)
 
@@ -28,43 +31,43 @@ tâches et décisions proposées : `rapport.md`.
 À regarder : images 3, 4, 5 et 5b (aujourd'hui : 1 et 2) ; l'image 6 vaut pour les trois.
 
 - **A (recommandé)** : une bande en bas de la pastille d'« Aller vers » ou du suivi de trace, « Demi-tour avant
-  13:40 · nuit 17:22 » (image 3). Grise tant qu'il reste plus de 30 min, ambre dans les 30 dernières minutes, rouge à
+  13:00 · dernier soleil 16:06 » (image 3). Grise tant qu'il reste plus de 30 min, ambre dans les 30 dernières minutes, rouge à
   l'heure. Elle se lit d'un coup d'œil, dans la pastille qu'on regarde déjà, sans rien de plus sur la carte.
-- **B** : une puce à part, « Demi-tour 13:40 · nuit 17:22 », sous la pastille, là où « Hors du chemin » s'affiche
+- **B** : une puce à part, « Demi-tour 13:00 · dernier soleil 16:06 », sous la pastille, là où « Hors du chemin » s'affiche
   aujourd'hui (image 4), avec les mêmes couleurs. La pastille reste telle qu'aujourd'hui, mais c'est une ligne de plus
   sur la carte ; si l'on quitte le chemin, « Hors du chemin » vient sous la puce.
 - **C** : rien en permanence. Seulement les alertes : 30 min avant, un bandeau sous la pastille (image 5) et une
   notification (image 5b, téléphone verrouillé) ; à l'heure (image 6) ; et une fois si même un demi-tour immédiat
-  ramènerait après la nuit.
+  ramènerait après le dernier soleil.
 
-Dans les trois : à 13:40, la bande ou la puce passe au rouge et un bandeau s'ouvre sous la pastille, « Il est 13:40 :
+Dans les trois : à 13:00, la bande ou la puce passe au rouge et un bandeau s'ouvre sous la pastille, « Il est 13:00 :
 faites demi-tour », avec « Continuer » et « Revenir par le même chemin » (image 6) ; une notification qui vibre et
 sonne selon Réglages ▸ Alertes ; la durée de la pastille passe à votre allure (question 4). La feuille de départ le
 dit avant même de partir (image 1c, question 4).
 
-### Question 2 — Quelle marge avant la nuit, par défaut ?
+### Question 2 — Quelle marge avant le dernier soleil, par défaut ?
 
-À regarder : image 7 (ligne « Marge avant la nuit ») et image 9.
+À regarder : image 7 (ligne « Marge »).
 
-- **A (recommandé)** : aucune. Avec la fin du crépuscule (17:22), demi-tour avant 13:40 dans l'exemple. La fin du
-  crépuscule laisse déjà la demi-heure entre le coucher et la nuit.
-- **B** : 15 min : on vise 17:07, demi-tour avant 13:35.
-- **C** : 30 min : on vise 16:52, demi-tour avant 13:25.
+- **A (recommandé)** : aucune. Avec le dernier soleil (16:06), demi-tour avant 13:00 dans l'exemple. Le dernier soleil
+  laisse déjà 42 min de jour avant le coucher, et 1 h 16 avant la nuit.
+- **B** : 15 min : on vise 15:51, demi-tour avant 12:50.
+- **C** : 30 min : on vise 15:36, demi-tour avant 12:40.
 
-Pour la nuit elle-même (question 6 de `p41-relief`) : avec la fin du crépuscule (17:22, recommandée), demi-tour avant
-13:40 ; avec le coucher du soleil (16:48), avant 13:20 ; derrière les crêtes (16:06, quand P41.4 existera), avant
-13:00. Dans tous les cas, la feuille (image 7) permet de changer la nuit et la marge pour une sortie : fin du
-crépuscule, coucher, crêtes, heure choisie (dernier bus, fermeture du refuge). Si une sortie est confiée à un veilleur
-(P41.8), son heure de retour compte aussi : ToolMap vise la plus tôt des deux.
+Pour une sortie, la feuille (image 7, ligne « Rentrer avant ») permet de changer l'heure à ne pas dépasser et la
+marge : dernier soleil (16:06, votre choix, d'office), coucher du soleil (16:48 : demi-tour avant 13:20), fin du
+crépuscule (17:22 : avant 13:40), heure choisie (dernier bus, fermeture du refuge). Si une sortie est confiée à un
+veilleur (P41.8), son heure de retour compte aussi : ToolMap vise la plus tôt des deux.
 
 ### Question 3 — Avec « Aller vers », compter le retour ?
 
 À regarder : image 7 (ligne « Compter le retour ») et image 1c.
 
 - **A (recommandé)** : aller et retour par le même chemin. L'heure de demi-tour garantit d'être revenu au départ
-  avant la nuit ; la feuille de départ dit « Aller et retour : au parking vers 17:00 · nuit 17:22 » (image 1c).
-- **B** : aller seulement. Seule compte l'arrivée à la cible avant la nuit (refuge, voiture laissée de l'autre côté),
-  sans heure de demi-tour.
+  avant le dernier soleil ; la feuille de départ dit « Aller et retour : au parking vers 17:00, après le dernier
+  soleil (16:06). Demi-tour avant 13:00 pour rentrer au soleil. » (image 1c, en ambre).
+- **B** : aller seulement. Seule compte l'arrivée à la cible avant son dernier soleil (refuge, voiture laissée de
+  l'autre côté), sans heure de demi-tour.
 
 Pour une trace suivie : une boucle compte la fin de la boucle, sans choix ; une trace dont la fin est loin du début
 compte l'aller seulement, sauf si l'on choisit « Aller et retour ». Le choix fait dans la feuille est retenu pour les
@@ -86,9 +89,10 @@ marche » ; aujourd'hui 9b).
   sans pauses) ; la ligne « Allure de marche » de l'image 9c n'existe pas.
 
 Sans assez de traces, la règle DIN reste, et c'est dit (« Allure : règle DIN, pas encore assez de traces de
-randonnée »). Dans l'exemple, la règle DIN dit « ça passe » (quitter le sommet avant 14:15, au parking à 16:58) ;
-l'allure de ce marcheur, ce jour-là, dit de faire demi-tour avant le sommet, à 13:40. L'allure (les temps) se règle à
-côté du profil (le chemin), pas dans Réglages ▸ Alertes : ce ne sont pas les mêmes choses.
+randonnée »). Dans l'exemple, pour rentrer au soleil, la règle DIN dit de faire demi-tour à 13:20, à 2,2 km d'ici ;
+l'allure de ce marcheur, ce jour-là, dit 13:00, à 1,3 km : en suivant la règle fixe, il serait au parking vers 16:40,
+à l'ombre depuis 34 min. L'allure (les temps) se règle à côté du profil (le chemin), pas dans Réglages ▸ Alertes : ce
+ne sont pas les mêmes choses.
 
 ## P41.7 — Revenir par le même chemin (images 10 à 14b)
 
@@ -111,10 +115,10 @@ n'est pas retournée (pas d'« Inverser le sens », qui efface les heures).
 sentier.
 
 - **A (recommandé)** : le retour saute les culs-de-sac, et seulement eux : un bout de trace fait aller puis retour,
-  à moins de 15 m de lui-même et en sens contraires. 5,90 km restants à 14:30, au parking vers 17:15, avant la nuit
-  (image 14a). Les lacets et les boucles ne sont jamais coupés.
-- **B** : on suit exactement le chemin de l'aller, crochet compris : 6,54 km restants, au parking vers 17:27, après
-  la nuit (image 14b, ligne ambre). Et si l'on saute le crochet quand même, le suivi annonce « Hors de la trace » à
+  à moins de 15 m de lui-même et en sens contraires. 4,71 km restants à 13:55, au parking vers 16:05, avant le
+  dernier soleil (image 14a). Les lacets et les boucles ne sont jamais coupés.
+- **B** : on suit exactement le chemin de l'aller, crochet compris : 5,35 km restants, au parking vers 16:14, après
+  le dernier soleil (image 14b, ligne ambre). Et si l'on saute le crochet quand même, le suivi annonce « Hors de la trace » à
   tort.
 - **C (déconseillé)** : on coupe aussi les boucles là où la trace se recroise à moins de 15 m. Dans des lacets serrés,
   deux virages passent à moins de 15 m l'un de l'autre : couper renverrait droit dans la pente.
@@ -203,7 +207,7 @@ Une sortie terminée à tort retire le filet de sécurité ; un oubli fait seule
 - **C** : « Prévenir si je ne rentre pas » au lieu de « Confier ma sortie », et « contact » au lieu de « veilleur » ;
   le reste comme A.
 
-## Encore une, pour P41.6
+## Encore deux, pour P41.6
 
 ### Question 14 — L'heure de demi-tour, active d'office ?
 
@@ -212,3 +216,22 @@ Une sortie terminée à tort retire le filet de sécurité ; un oubli fait seule
 - **A (recommandé)** : active d'office. Elle ne se montre que pendant « Aller vers » ou le suivi d'une trace, à pied ;
   on la coupe dans Réglages ▸ Alertes (« Heure de demi-tour »).
 - **B** : coupée d'office ; on l'allume dans Réglages ▸ Alertes.
+
+### Question 15 — Et sans les altitudes autour du point d'arrivée ?
+
+À regarder : image 7b (avec les altitudes : image 7).
+
+Le dernier soleil derrière les crêtes se calcule sur le relief autour du point d'arrivée, jusqu'à 60 km. Avec du
+réseau au départ (souvent au parking), ToolMap lit ces altitudes au lancement d'« Aller vers » ; hors ligne, il lui
+faut celles d'une zone enregistrée (question 7 de `p41-relief`, encore ouverte).
+
+- **A (recommandé)** : l'alerte vise le coucher du soleil (16:48), qui se calcule partout, et le dit partout où l'heure
+  se lit : « Demi-tour avant 13:20 · coucher 16:48 », et dans la feuille une note qui explique pourquoi et comment
+  avoir les altitudes (image 7b). Le coucher vient plus tard que le dernier soleil : l'heure de demi-tour aussi (13:20
+  au lieu de 13:00 dans l'exemple). Dès que les altitudes arrivent (réseau retrouvé), l'alerte repasse au dernier
+  soleil.
+- **B** : le coucher du soleil moins 30 min (16:18 : demi-tour avant 13:05), dit de la même façon. Plus prudent ; dans
+  l'exemple, c'est proche du dernier soleil (13:00), mais les 30 min sont inventées : trop dans une vallée ouverte, pas
+  assez au pied d'une haute paroi.
+- **C** : pas d'alerte de demi-tour sans altitudes ; la feuille de départ dit seulement « Dernier soleil inconnu ici :
+  pas d'heure de demi-tour ».

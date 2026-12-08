@@ -231,7 +231,11 @@ class OutingSceneRenderTest {
         shot("03-demi-tour-A", night) {
             MapScene(map("noon"), CAMERA, gps(1511.0), recording(178, 5_200.0)) {
                 TargetPillWithBand(goTo(tue(12, 5), "midi", 3_060.0, 421.0, 127)) {
-                    TurnBand(Turn.CALM, "Demi-tour avant 13:40 · nuit 17:22", Modifier.newMark(outset = (-2).dp))
+                    TurnBand(
+                        Turn.CALM,
+                        "Demi-tour avant 13:00 · dernier soleil 16:06",
+                        Modifier.newMark(outset = (-2).dp),
+                    )
                 }
             }
         }
@@ -253,7 +257,7 @@ class OutingSceneRenderTest {
                         onStop = {},
                         onProfile = {},
                     )
-                    TurnChip(Turn.CALM, "Demi-tour 13:40 · nuit 17:22", Modifier.newMark())
+                    TurnChip(Turn.CALM, "Demi-tour 13:00 · dernier soleil 16:06", Modifier.newMark())
                 }
             }
         }
@@ -265,22 +269,22 @@ class OutingSceneRenderTest {
     fun turnCNight() = turnC(night = true)
 
     /**
-     * 5: variant C at 13:10, half an hour before: the notice of the map under the pill, where TargetHud stacks
+     * 5: variant C at 12:30, half an hour before: the notice of the map under the pill, where TargetHud stacks
      * « Hors du chemin »; nothing else on the map. The notification is image 5b.
      */
     private fun turnC(night: Boolean) =
         shot("05-demi-tour-C", night) {
-            MapScene(map("soon"), CAMERA, gps(1727.0), recording(243, 6_770.0, ascent = 736.0)) {
+            MapScene(map("soon"), CAMERA, gps(1594.0), recording(203, 5_800.0, ascent = 603.0)) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     TargetHud(
-                        ui = goTo(tue(13, 10), "bientot", 1_490.0, 205.0, 62),
+                        ui = goTo(tue(12, 30), "bientot", 2_460.0, 338.0, 102),
                         mapBearing = 0.0,
                         onStop = {},
                         onProfile = {},
                     )
                     MapBanner(
-                        "Demi-tour dans 30 min (13:40)",
-                        "Pour être au parking avant la nuit (17:22).",
+                        "Demi-tour dans 30 min (13:00)",
+                        "Pour rentrer au parking au soleil (jusqu'à 16:06).",
                         urgent = false,
                         modifier = Modifier.newMark(),
                     )
@@ -292,12 +296,14 @@ class OutingSceneRenderTest {
     @Test
     fun turnCNotification() =
         shot("05b-demi-tour-C-notification", night = true, suffix = false) {
-            LockScreen("13:10", "mardi 8 décembre") {
+            LockScreen("12:30", "mardi 8 décembre") {
                 NotificationCard(
                     icon = TOOLMAP_ICON,
-                    time = "now",
-                    title = "Demi-tour dans 30 min (13:40)",
-                    text = "Pour être au parking avant la nuit (17:22). Par le sommet (14:12), au parking vers 18:11.",
+                    time = "maintenant",
+                    title = "Demi-tour dans 30 min (13:00)",
+                    text =
+                        "Pour rentrer au parking au soleil (jusqu'à 16:06). " +
+                            "Par le sommet (14:12), au parking vers 18:11.",
                     actions = listOf("Revenir par le même chemin", "Détails"),
                     dark = true,
                     modifier = Modifier.newMark(),
@@ -312,19 +318,23 @@ class OutingSceneRenderTest {
     fun turnNowNight() = turnNow(night = true)
 
     /**
-     * 6: at 13:40, the band of variant A in red, and the banner of the map under the pill (where TargetHud stacks
+     * 6: at 13:00, the band of variant A in red, and the banner of the map under the pill (where TargetHud stacks
      * « Hors du chemin »), in the style of the banners of FollowHud; only its row of buttons is new.
      */
     private fun turnNow(night: Boolean) =
         shot("06-demi-tour-maintenant", night) {
-            MapScene(map("turn"), CAMERA, gps(1827.0), recording(273, 7_490.0, ascent = 836.0)) {
+            MapScene(map("turn"), CAMERA, gps(1694.0), recording(233, 6_530.0, ascent = 703.0)) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TargetPillWithBand(goTo(tue(13, 40), "demi-tour", 770.0, 105.0, 32)) {
-                        TurnBand(Turn.NOW, "Demi-tour maintenant · nuit 17:22", Modifier.newMark(outset = (-2).dp))
+                    TargetPillWithBand(goTo(tue(13, 0), "demi-tour", 1_730.0, 238.0, 72)) {
+                        TurnBand(
+                            Turn.NOW,
+                            "Demi-tour maintenant · dernier soleil 16:06",
+                            Modifier.newMark(outset = (-2).dp),
+                        )
                     }
                     MapBanner(
-                        "Il est 13:40 : faites demi-tour",
-                        "En revenant maintenant, au parking vers 17:15.",
+                        "Il est 13:00 : faites demi-tour",
+                        "En revenant maintenant, au parking vers 16:05.",
                         urgent = true,
                         actions = {
                             TextButton(onClick = {}) { Text("Continuer") }
@@ -345,20 +355,37 @@ class OutingSceneRenderTest {
     /** 7: the detail, opened by the band, the chip or the notification; a sheet over the map at 12:05. */
     private fun turnSheet(night: Boolean) =
         shot("07-feuille-demi-tour", night) {
-            Box(Modifier.fillMaxSize()) {
-                MapScene(map("noon"), CAMERA, gps(1511.0), recording(178, 5_200.0), topInset = 24.dp) {
-                    TargetPillWithBand(goTo(tue(12, 5), "midi", 3_060.0, 421.0, 127)) {
-                        TurnBand(Turn.CALM, "Demi-tour avant 13:40 · nuit 17:22")
-                    }
-                }
-                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = SCRIM)))
-                StatusStrip("12:05", light = night, color = Color.Transparent)
-                Column(Modifier.align(Alignment.BottomCenter).newMark(outset = (-3).dp, corner = 28.dp)) {
-                    TurnSheet { TurnChart() }
-                    GestureStrip(MaterialTheme.colorScheme.surfaceContainerLow)
-                }
+            TurnSheetScreen(night, "Demi-tour avant 13:00 · dernier soleil 16:06", TurnLimit())
+        }
+
+    /**
+     * 7b: the same sheet without the altitudes around the car park: the time falls back on the sunset (16:48), and the
+     * band, the sheet and its note say so (spec § 2.3).
+     */
+    @Test
+    fun turnSheetWithoutRelief() =
+        shot("07b-feuille-sans-altitudes", night = false) {
+            TurnSheetScreen(false, "Demi-tour avant 13:20 · coucher 16:48", TURN_WITHOUT_RELIEF)
+        }
+
+    @Composable
+    private fun TurnSheetScreen(
+        night: Boolean,
+        band: String,
+        limit: TurnLimit,
+    ) {
+        Box(Modifier.fillMaxSize()) {
+            MapScene(map("noon"), CAMERA, gps(1511.0), recording(178, 5_200.0), topInset = 24.dp) {
+                TargetPillWithBand(goTo(tue(12, 5), "midi", 3_060.0, 421.0, 127)) { TurnBand(Turn.CALM, band) }
+            }
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = SCRIM)))
+            StatusStrip("12:05", light = night, color = Color.Transparent)
+            Column(Modifier.align(Alignment.BottomCenter).newMark(outset = (-3).dp, corner = 28.dp)) {
+                TurnSheet(limit = limit) { TurnChart(limit = limit) }
+                GestureStrip(MaterialTheme.colorScheme.surfaceContainerLow)
             }
         }
+    }
 
     /** 8: « Réglages ▸ Alertes » as today, default settings. */
     @Test
@@ -387,11 +414,15 @@ class OutingSceneRenderTest {
                 SwitchRow(
                     icon = OperationIconsAlias.Hourglass,
                     title = "Heure de demi-tour",
-                    hint = "Prévient quand il faut revenir pour être au départ avant la nuit",
+                    hint = "Prévient quand il faut revenir pour être au départ à temps",
                     checked = true,
                     onChange = {},
                 )
-                SettingRow(SettingsIcons.Bedtime, "Nuit", subtitle = "Fin du crépuscule · 17:22 aujourd'hui")
+                SettingRow(
+                    TwilightIcon,
+                    "Rentrer avant",
+                    subtitle = "Le dernier soleil, derrière les crêtes, au point d'arrivée",
+                )
             }
         }
 
@@ -500,15 +531,15 @@ class OutingSceneRenderTest {
             }
         }
 
-    /** 14: the way back, followed from 13:40; at 14:30. */
+    /** 14: the way back, followed from 13:00; at 13:55. */
     @Test
     fun returnPill() =
         returnShot(
             "14-retour-pastille",
             "return",
-            "5,90 km restants",
-            0.212f,
-            "Au parking vers 17:15 · nuit 17:22",
+            "4,71 km restants",
+            0.278f,
+            "Au parking vers 16:05 · dernier soleil 16:06",
             Turn.CALM,
         )
 
@@ -518,21 +549,21 @@ class OutingSceneRenderTest {
         returnShot(
             "14a-detour-saute",
             "return-detour",
-            "5,90 km restants",
-            0.212f,
-            "Au parking vers 17:15 · nuit 17:22",
+            "4,71 km restants",
+            0.278f,
+            "Au parking vers 16:05 · dernier soleil 16:06",
             Turn.CALM,
         )
 
-    /** 14b: the same followed as it was walked, out-and-back included (question 6, B): after the night. */
+    /** 14b: the same followed as it was walked, out-and-back included (question 6, B): after the last sun. */
     @Test
     fun returnDetourKept() =
         returnShot(
             "14b-detour-suivi",
             "return-detour",
-            "6,54 km restants",
-            0.196f,
-            "Au parking vers 17:27 · nuit 17:22",
+            "5,35 km restants",
+            0.254f,
+            "Au parking vers 16:14 · dernier soleil 16:06",
             Turn.SOON,
         )
 
@@ -544,11 +575,11 @@ class OutingSceneRenderTest {
         band: String,
         turn: Turn,
     ) = shot(name, night = false) {
-        MapScene(map(scene), CAMERA, gps(1607.0), recording(323, 9_080.0, ascent = 836.0, descent = 270.0)) {
+        MapScene(map(scene), CAMERA, gps(1467.0), recording(288, 8_350.0, ascent = 707.0, descent = 282.0)) {
             ReturnPill(
                 title = "Retour au départ",
                 fraction = fraction,
-                progress = "1,59 km parcourus · $left",
+                progress = "1,82 km parcourus · $left",
                 off = "Écart : 6 m",
                 band = { TurnBand(turn, band, Modifier.newMark(outset = (-2).dp)) },
                 titleModifier = Modifier.newMark(outset = 2.dp, tag = false, corner = 4.dp),
@@ -704,7 +735,7 @@ class OutingSceneRenderTest {
             LockScreen("09:08", "samedi 12 décembre") {
                 NotificationCard(
                     icon = TOOLMAP_ICON,
-                    time = "now",
+                    time = "maintenant",
                     title = "Pixel 7 vous confie sa sortie",
                     text = "Retour prévu 17:00. Sans nouvelles à 17:30, ce téléphone sonnera.",
                     dark = true,
@@ -736,7 +767,7 @@ class OutingSceneRenderTest {
             LockScreen("17:30", "samedi 12 décembre") {
                 NotificationCard(
                     icon = TOOLMAP_ICON,
-                    time = "now",
+                    time = "maintenant",
                     title = "Pixel 7 n'est pas de retour",
                     text = "Retour prévu 17:00, marge de 30 min passée. Dernière position reçue à 16:42.",
                     actions = listOf("Je m'en occupe", "Sortie terminée"),
@@ -821,8 +852,9 @@ class OutingSceneRenderTest {
             Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Box(Modifier.padding(top = 10.dp)) {
                     SheetNote(
-                        Turn.CALM,
-                        "Aller et retour : au parking vers 17:00 · nuit 17:22",
+                        Turn.SOON,
+                        "Aller et retour : au parking vers 17:00, après le dernier soleil (16:06). " +
+                            "Demi-tour avant 13:00 pour rentrer au soleil.",
                         Modifier.newMark(),
                     )
                 }

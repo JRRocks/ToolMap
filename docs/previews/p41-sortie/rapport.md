@@ -10,22 +10,27 @@ des captures réelles (commit 41cde6e). Les aperçus ne sont plus des dessins : 
 l'application à la taille du téléphone de l'essai, où ce qui est proposé est dessiné avec les pièces de l'application.
 La correspondance des 23 points est au § 5.
 
+**Puis, le même jour, mise d'accord avec le choix de l'utilisateur** transmis par la session maître : l'heure à ne pas
+dépasser pour l'alerte de demi-tour est **le dernier soleil derrière les crêtes au point d'arrivée** (question 6 de
+`p41-relief`, réponse c ; 16:06 dans l'exemple). La spécification dit ce que fait l'alerte quand les altitudes de ce
+point manquent (§ 2.3 : repli sur le coucher du soleil, toujours dit ; image 7b, question 15). Ce qui a changé : § 5 bis.
+
 ## 1. Ce que j'ai fait
 
 | Fichier | Contenu |
 |---|---|
-| `docs/specs/sortie.md` | La spécification : ce qui existe (lu dans le code et vu sur les captures), allure apprise, heure de la nuit, calcul et états de l'heure de demi-tour, retour par le même chemin (et le défaut d'arrivée à reproduire), sortie confiée (feuille, veilleur, alarme, « Que faire », texte du 112), trame `OUTING`, cas limites, autorisations, vie privée, vérifications |
-| `docs/previews/p41-sortie/index.html` | La galerie : les 41 images dans l'ordre, clair et sombre côte à côte, avec ce que chacune montre et la question qu'elle sert |
-| `docs/previews/p41-sortie/img/` | 41 PNG de 822 × 1828 px (411 × 914 dp à ×2) : images 1 à 25, avec 1b, 1c, 5b, 9b, 9c, 14a, 14b et 22b, et une version sombre (`-nuit`) de 3 à 7 et de 21 à 23 |
-| `docs/previews/p41-sortie/questions.md` | 14 questions, recommandation en premier, images à regarder |
+| `docs/specs/sortie.md` | La spécification : ce qui existe (lu dans le code et vu sur les captures), allure apprise, heure à ne pas dépasser (le dernier soleil derrière les crêtes, et sans altitudes le coucher du soleil), calcul et états de l'heure de demi-tour, retour par le même chemin (et le défaut d'arrivée à reproduire), sortie confiée (feuille, veilleur, alarme, « Que faire », texte du 112), trame `OUTING`, cas limites, autorisations, vie privée, vérifications |
+| `docs/previews/p41-sortie/index.html` | La galerie : les 42 images dans l'ordre, clair et sombre côte à côte, avec ce que chacune montre et la question qu'elle sert |
+| `docs/previews/p41-sortie/img/` | 42 PNG de 822 × 1828 px (411 × 914 dp à ×2) : images 1 à 25, avec 1b, 1c, 5b, 7b, 9b, 9c, 14a, 14b et 22b, et une version sombre (`-nuit`) de 3 à 7 et de 21 à 23 |
+| `docs/previews/p41-sortie/questions.md` | 15 questions, recommandation en premier, images à regarder |
 | `docs/previews/p41-sortie/carte.svg` | La carte inventée des aperçus (courbes de niveau, lacs, forêts, sentier, parking), posée sur Chamonix |
-| `app/src/test/kotlin/fr/toolmap/outing/OutingSceneRenderTest.kt` | 51 tests Robolectric : chaque écran à 411 × 914 dp (`w411dp-h914dp-xhdpi`), avec le vrai code d'aujourd'hui (`MapTopChrome`, `MapInfoBoxes`, `RecordingChip`, `TargetHud`, `FollowHud`, `GoToStartSheet`, `PositionMenuPanel`, `RecordStartDialog`, `SettingsScreen`, `MainPage` du partage, `MapBottomBar`…), et les morceaux proposés ; les popups et les fenêtres sont rendus à part avec leur place à l'écran |
+| `app/src/test/kotlin/fr/toolmap/outing/OutingSceneRenderTest.kt` | 52 tests Robolectric : chaque écran à 411 × 914 dp (`w411dp-h914dp-xhdpi`), avec le vrai code d'aujourd'hui (`MapTopChrome`, `MapInfoBoxes`, `RecordingChip`, `TargetHud`, `FollowHud`, `GoToStartSheet`, `PositionMenuPanel`, `RecordStartDialog`, `SettingsScreen`, `MainPage` du partage, `MapBottomBar`…), et les morceaux proposés ; les popups et les fenêtres sont rendus à part avec leur place à l'écran |
 | `app/src/test/kotlin/fr/toolmap/outing/OutingParts.kt` | Les morceaux proposés, faits des composants de l'application (`MapPill`, `GroupBlock`, `SettingRow`, `SwitchRow`, boutons et thème de ToolMap) : bande et puce de demi-tour, bandeau de la carte, feuille et frise, ligne de la feuille de départ, blocs « Ma sortie » et « Vous veillez », feuille « Confier ma sortie », écran d'alarme, « Que faire » ; l'écran verrouillé et ses notifications à la manière d'Android 16 ; le pointillé « NOUVEAU » |
 | `tools/sortie/scenes.py` | La carte de chaque scène : `carte.svg` avec ce que ToolMap dessine par-dessus à ce moment (trace en cours, traînée, trace suivie, chemin d'« Aller vers », cible, position) |
 | `tools/sortie/rasterise.cjs` | Ces cartes en PNG (Playwright), à la taille de l'écran |
 | `tools/sortie/assemble.py` | L'assemblage : chaque morceau proposé posé dans son écran (une ligne insérée dans un panneau, une bande sous des chiffres, un bloc dans une page qui défile), les popups et les fenêtres à leur place, l'assombrissement derrière une feuille |
 | `tools/sortie/rendus.sh` | Tout refaire en une commande (§ 9) |
-| `tools/sortie/demi_tour.py` | Prototype du calcul : allure DIN ou apprise, soleil (algorithme de la NOAA), heure de demi-tour par dichotomie (avec les marges de 15 et 30 min), et les chiffres de chaque image |
+| `tools/sortie/demi_tour.py` | Prototype du calcul : allure DIN ou apprise, soleil (algorithme de la NOAA ; le dernier soleil derrière les crêtes repris de `p41-relief`), heure de demi-tour par dichotomie (avec les marges de 15 et 30 min), et les chiffres de chaque image, avec et sans les altitudes du parking |
 | `tools/sortie/carte.py`, `tools/sortie/trace.json` | Générateur de `carte.svg` ; le sentier en dp, sa longueur et ses repères, lus par `scenes.py` et par les tests |
 
 Retirés de la première version : `GuidanceRenderTest`, `OutingBeforeRenderTest`, `tools/sortie/captures.cjs` et
@@ -37,7 +42,8 @@ Gradle, `version.properties`, le journal, le plan ou les décisions (vérifié p
 dans `./gradlew check`, il ne fait que compiler.
 
 **Commits** (préfixe `[P41.6–8]`) de cette version : aperçus refaits à 411 dp avec le vrai code de l'écran (11c8fdd) ;
-spécification refaite sur l'exemple de Chamonix et marge avant la nuit (65502b1) ; questions, galerie et rapport.
+spécification refaite sur l'exemple de Chamonix et marge avant la nuit (65502b1) ; questions, galerie et rapport
+(0b5e813, 88542a5) ; mise d'accord avec le dernier soleil derrière les crêtes (§ 5 bis et § 11).
 
 ## 2. Sources consultées
 
@@ -84,9 +90,15 @@ algorithme de la NOAA, zénith 90,833°. **Ce qu'elle a donné** : l'interface c
 civil) : P41.6 s'en servira au lieu d'en faire une deuxième copie. Le prototype `tools/sortie/demi_tour.py` refait le
 même calcul en Python pour l'exemple.
 
-**Autres sessions** (branches lues le 2026-12-08) : `p41-relief`, `docs/specs/relief-soleil-vue.md` § 11.1 et sa
-question 6 (la nuit : fin du crépuscule civil 17:22 recommandée, coucher 16:48, crêtes 16:06), dont ma question 2 ne
-reprend plus que la marge ; `p41-interface`, `rapport.md` § 10 (une seule brique du soleil dans `:core`) ;
+**Choix de l'utilisateur** (transmis par la session maître le 2026-12-08, mot pour mot) : « 6. l'heure de la nuit pour
+le demi-tour : c, dernier soleil derrière les crêtes », la variante c étant « Le dernier soleil derrière les crêtes au
+point d'arrivée (16:06) : c'est « rentrer au soleil » (froid, neige qui regèle), pas « rentrer de jour » ; il faut les
+altitudes autour de ce point. » ; la question 7 du relief (les altitudes hors ligne) reste sans réponse.
+
+**Autres sessions** (branches lues le 2026-12-08) : `p41-relief` (branche `claude/wizardly-curie-wtp8y9`),
+`docs/specs/relief-soleil-vue.md` § 4.1 (bandes d'altitudes de l'horizon jusqu'à 60 km), § 5 (horizon,
+`TerrainSun.lastDirectSun`, coût), § 9 (hors ligne : « rien n'est inventé », horizon arrêté à la dernière bande lue,
+`relief.dem.missing`) et § 11.1, et ses questions 6 (tranchée : c) et 7 (ouverte) ; `p41-interface`, `rapport.md` § 10 (une seule brique du soleil dans `:core`) ;
 `p41-sans-reseau` (rien sur la sortie confiée à ce jour).
 
 **Documentation Android** (lue le 2026-12-08) :
@@ -121,19 +133,23 @@ du parking (1041 m) à 09:07 ; à 12:05, 5,20 km, ↑ 520 m et ↓ 50 m faits (1
 | Règle DIN 33466 | 13:52 (1 h 47) | 16:58 (3 h 05 de descente) | 1 h 54, au parking à 13:59 |
 | Apprise : plat 4,2 km/h, montée 330 m/h, descente 480 m/h, pauses 12 %, rythme du jour 1,152 (« 15 % plus lent ») | 14:12 (2 h 07) | 18:11 (3 h 59) | 2 h 23, au parking à 14:28 |
 
-| Nuit visée | Demi-tour, règle DIN | Demi-tour, allure apprise |
+| Heure à ne pas dépasser | Demi-tour, règle DIN | Demi-tour, allure apprise |
 |---|---|---|
-| Fin du crépuscule, 17:22 | quitter le sommet avant 14:15 (calcul 14:16) | **13:40** (calcul 13:43), à 2,4 km d'ici, vers 1839 m |
-| La même, marge 15 min (17:07) | quitter le sommet avant 14:00 (calcul 14:01) | 13:35 (calcul 13:35), à 2,2 km, vers 1811 m |
-| La même, marge 30 min (16:52) | 13:45 (calcul 13:48), à 3,0 km, vers 1918 m | 13:25 (calcul 13:26), à 2,0 km, vers 1782 m |
-| Coucher, 16:48 | 13:45 (calcul 13:46), à 2,9 km, vers 1908 m | 13:20 (calcul 13:24), à 1,9 km, vers 1774 m |
-| Derrière les crêtes, 16:06 | 13:20 (calcul 13:21), à 2,2 km, vers 1810 m | 13:00 (calcul 13:00), à 1,3 km, vers 1696 m |
+| **Dernier soleil derrière les crêtes, 16:06** (choix de l'utilisateur) | 13:20 (calcul 13:21), à 2,2 km d'ici, vers 1810 m | **13:00** (calcul 13:00), à 1,3 km d'ici, vers 1696 m |
+| Le même, marge 15 min (15:51) | 13:10 (calcul 13:12), à 1,9 km, vers 1775 m | 12:50 (calcul 12:52), à 1,1 km, vers 1667 m |
+| Le même, marge 30 min (15:36) | 13:00 (calcul 13:03), à 1,7 km, vers 1740 m | 12:40 (calcul 12:43), à 0,9 km, vers 1639 m |
+| Coucher, 16:48 (repli sans altitudes, question 15 A) | 13:45 (calcul 13:46), à 2,9 km, vers 1908 m | 13:20 (calcul 13:24), à 1,9 km, vers 1774 m |
+| Coucher moins 30 min, 16:18 (question 15 B) | 13:25 (calcul 13:28), à 2,4 km, vers 1838 m | 13:05 (calcul 13:07), à 1,5 km, vers 1718 m |
+| Fin du crépuscule, 17:22 | quitter le sommet avant 14:15 (calcul 14:16) | 13:40 (calcul 13:43), à 2,4 km, vers 1839 m |
 
 Les chiffres des images en viennent : feuille de départ à 09:07, 8,26 km, ↑ 941 m, 4 h 16 et arrivée 13:23 (DIN),
-4 h 25 et 13:32 à l'allure habituelle, au parking vers 17:00 (image 1c) ; à 13:10, sommet à 1,49 km, ↑ 205 m, 1 h 02
-(image 5) ; à 13:40, sommet à 770 m, ↑ 105 m, 32 min, et en revenant tout de suite 7,49 km à refaire, au parking à
-17:15 (image 6) ; à 14:30, 1,59 km parcourus et 5,90 km restants, toujours 17:15 (image 14) ; avec le crochet du Lac
-Vert, 6,54 km et 17:27 (image 14b). Samedi 12 décembre (P41.8) : coucher 16:47, fin du crépuscule 17:22 ; départ 09:07,
+4 h 25 et 13:32 à l'allure habituelle, au parking vers 17:00, après le dernier soleil, demi-tour avant 13:00 (calcul
+13:01), à 7,41 km du parking (image 1c) ; à 12:30, 5,80 km du parking, 1594 m, sommet à 2,46 km, ↑ 338 m, 1 h 42
+(image 5) ; à 13:00, 6,53 km du parking, 1694 m, sommet à 1,73 km, ↑ 238 m, 1 h 12, et en revenant tout de suite
+6,53 km à refaire en 3 h 05, au parking à 16:05 (image 6) ; à 13:55, 1,82 km parcourus et 4,71 km restants (part
+faite 0,278), vers 1467 m, toujours 16:05, enregistrement 4 h 48, 8,35 km, ↑ 707 m, ↓ 282 m (image 14) ; avec le
+crochet du Lac Vert, 5,35 km restants (0,254) et 16:14 (image 14b) ; sans les altitudes du parking, demi-tour avant
+13:20, au parking à 16:40 (image 7b). Samedi 12 décembre (P41.8) : coucher 16:47, fin du crépuscule 17:22 ; départ 09:07,
 sommet 13:32, au parking 17:00 ; dernière position à 16:42, à 0,74 km du parking, vers 1108 m.
 
 **Trame `OUTING`**, calculée sur la table de la spécification (§ 4.5 ; rien n'est codé, donc rien n'est mesuré) :
@@ -141,13 +157,15 @@ sommet 13:32, au parking 17:00 ; dernière position à 16:42, à 0,74 km du park
 d'informations pour les secours, 8 pour la cible, un point), 894 au plus avec un point ; la case du serveur en accepte
 17000 caractères.
 
-**Rendus** : `bash tools/sortie/rendus.sh` complet (16 cartes, 51 tests et 71 rendus bruts, assemblage des 41 images)
-en 33 s, démon Gradle chaud (Gradle 23 s). Relancé sur un dossier neuf, il redonne les 41 images du dépôt octet pour
-octet (heures des membres fixées dans le test). **Aperçus** : 41 PNG, 8,7 Mo.
+**Rendus** : `bash tools/sortie/rendus.sh` complet (16 cartes, 52 tests et 72 rendus bruts, assemblage des 42 images)
+en 28 s, démon Gradle chaud (Gradle 18 s). Relancé sur un dossier neuf, il redonne les 42 images du dépôt
+octet pour octet (heures des membres fixées dans le test). **Aperçus** : 42 PNG, 8,8 Mo.
 
 **Non mesuré** (à mesurer dans les tâches) : le coût du calcul de l'heure de demi-tour (attendu : quelques
 millisecondes, une dichotomie de 40 pas sur des lignes de quelques centaines de points), celui de l'apprentissage de
-l'allure, et le coût en batterie de la position toutes les 5 min.
+l'allure, la lecture des altitudes et le calcul de l'horizon d'un point au départ (estimé d'après les bandes de
+`p41-relief` à une quarantaine de tuiles d'altitude ; le calcul, ≈ 520 000 altitudes, y est mesuré à 28 à 36 ms en
+Python), et le coût en batterie de la position toutes les 5 min.
 
 ## 4. Ce que je n'ai pas pu vérifier
 
@@ -171,7 +189,10 @@ d'Android 16 et changent d'un fabricant à l'autre.
 6. deux téléphones par le vrai serveur de coordination : délai de la sortie, réponse « alarme réglée », veilleur hors
    réseau ou « À l'écoute » qui revient ;
 7. la justesse de l'allure apprise sur de vraies traces de l'utilisateur (aucune ici : elles sont privées) ;
-8. le dernier soleil derrière les crêtes à un vrai point d'arrivée (après P41.4).
+8. le dernier soleil derrière les crêtes à un vrai point d'arrivée (après P41.4). Le 16:06 de l'exemple est celui
+   que `p41-relief` a calculé sur le relief réel de Chamonix : je l'ai repris sans le recalculer ;
+9. au parking, avec le réseau du jour, le temps de lecture des altitudes autour du point d'arrivée au lancement
+   d'« Aller vers » (une quarantaine de tuiles, estimé).
 
 **Non vérifiable** : l'usage du texte « Quoi dire au 112 » par un opérateur ; aucun appel n'a été fait, évidemment.
 
@@ -195,18 +216,29 @@ d'Android 16 et changent d'un fabricant à l'autre.
 | 14 | Coordonnées au format de `CoordinateFormat` | « 45.92824, 6.87491 » et « 45° 55' 41.7" N, 6° 52' 29.7" E » (image 25, spécification § 4.4) |
 | 15 | Coordonnées en Isère au lieu de Chamonix | Exemple posé sur Chamonix partout |
 | 16 | Images 10, 11 et 17 avec d'autres chiffres que l'exemple | Chiffres de l'exemple (« 2 h 58 · 5,20 km », « 5,20 km · 2 h 23 ») |
-| 17 | Mots : libellés différents entre 7 et 9 ; « ≈ » ; « De retour » | Mêmes mots dans 7 et 9 (« Fin du crépuscule · 17:22 aujourd'hui ») ; plus de « ≈ » ; « Terminer la sortie » et « Sortie terminée » |
+| 17 | Mots : libellés différents entre 7 et 9 ; « ≈ » ; « De retour » | Mêmes mots dans 7 et 9 (« Rentrer avant », le dernier soleil derrière les crêtes, depuis la mise d'accord du § 5 bis) ; plus de « ≈ » ; « Terminer la sortie » et « Sortie terminée » |
 | 18 | Question 1 B : l'argument « pastille repliée » est faux | Retiré |
 | 19 | Question 6 : une image par choix | 14a (A) et 14b (B) |
 | 20 | Réglages et entrées oubliés : vibration et profil de Repères, allure à côté du profil, avertissement de nuit dans la feuille de départ et « Partir », « Mode tableau de bord », « Avertissement de perte de signal », « Inverser le sens » qui efface les heures, « Y aller » et « Définir comme cible », « À l'écoute », « Silencieux / Alerte » | Images 1c (ligne avant « Partir »), 9b et 9c (« Allure de marche » sous « Profil ») ; spécification § 1, § 2.2, § 2.5, § 2.6, § 3.2, § 4.1 et § 4.6 ; § 11 ci-dessous |
 | 21 | Bandeau de l'image 6 pas dans le style des vrais bandeaux | Style des bandeaux de `FollowHud` (titre, une ligne, rose pâle) ; seule la rangée de boutons est nouvelle |
-| 22 | Notifications pas dans le style d'Android | Écran verrouillé et notification à la manière d'Android 16 : icône, titre, « now », actions en mots (5b, 22b, 24) |
-| 23 | Étiquettes de la frise (image 7) illisibles | Étiquettes gardées à gauche de la nuit, en rouge quand on arrive après |
+| 22 | Notifications pas dans le style d'Android | Écran verrouillé et notification à la manière d'Android 16 : icône, titre, heure « maintenant » (en français, comme sur un téléphone réglé en français), actions en mots (5b, 22b, 24) |
+| 23 | Étiquettes de la frise (image 7) illisibles | Étiquettes gardées à gauche de la nuit, en rouge quand on arrive après ; les zones (après le dernier soleil, nuit) nommées sous l'axe, lisibles en clair et en sombre |
 
 Ce que la session maître a jugé juste est gardé : les six lignes de l'image 8, les noms des canaux et des alertes, le
 contenu des pastilles, le panneau d'enregistrement, le panneau Position, la notification unique en arrière-plan, les
 formats des nombres, pas de barre d'état sur la carte, la barre du bas, l'ordre de l'image 15, la chronologie de
 l'exemple, des questions qui citent les images, la spécification § 1 et le tableau de l'essai (§ 11).
+
+## 5 bis. Mise d'accord avec le dernier soleil derrière les crêtes (choix de l'utilisateur, 2026-12-08)
+
+| Où | Ce qui change |
+|---|---|
+| Spécification § 2.3 | Réécrite : `ReturnLimit` (au lieu de `NightClock`) ; par défaut, le dernier soleil derrière les crêtes au point d'arrivée (`TerrainSun.lastDirectSun` sur `Horizon.of`, P41.4), horizon calculé une fois par sortie, en ligne au départ ou depuis la zone enregistrée ; **sans altitudes** (ou avant P41.4) : repli sur le coucher du soleil, dit partout (bande, feuille avec une note, notifications, feuille de départ), jamais de marge inventée ; horizon partiel : dernier soleil sur ce qui est lu, dit ; altitudes arrivées en cours de route : passage au dernier soleil ; pas de soleil au point d'arrivée, ou soleil déjà passé au départ : coucher, dit |
+| Spécification § 0, 2.1, 2.4 à 2.6 | Chiffres de l'exemple (demi-tour avant 13:00, à 1,3 km ; 12:30, 13:00, 13:55) ; table des allures avec le dernier soleil en premier ; mots qui suivent la source (« dernier soleil 16:06 », « coucher 16:48 », « nuit 17:22 »…) ; la nuit reste dite quand une arrivée la passe ; ligne « Rentrer avant » et ses quatre choix ; « Marge » |
+| Spécification § 3.2, 3.3, 4.2, 5, 6 | Retour : 4,71 km restants à 13:55, au parking vers 16:05 (crochet : 5,35 km, 16:14) ; la sortie confiée garde la **nuit** (17:22) pour sa mise en garde sur la lampe ; liens avec `p41-relief` (question 6 tranchée, question 7 ouverte) ; `ReturnLimitTest` |
+| Images | Refaites : 1c (ambre : retour après le dernier soleil), 3 à 7 et leurs versions sombres, 5b, 9, 14, 14a, 14b ; **nouvelle** : 7b (sans altitudes) ; icône du soleil couchant pour « Rentrer avant » ; frise avec la zone après le dernier soleil et la nuit, nommées sous l'axe ; « maintenant » dans les notifications (5b, 22b, 24). L'image 2 ne change que par le tremblé aléatoire de la trace dessinée |
+| Questions | Introduction (choix fait), 1 à 4 et 6 (nouvelles heures), 2 (marge avant le dernier soleil), **15 (nouvelle)** : le repli sans altitudes |
+| Prototype | `demi_tour.py` : le dernier soleil et ses marges en premier, les chiffres des images pour le dernier soleil et pour le repli ; `carte.py`, `scenes.py` : repères et scènes à 12:30, 13:00 et 13:55 |
 
 ## 6. Tâches proposées
 
@@ -220,12 +252,12 @@ peut servir de point de départ aux rendus des tâches.
 |---|---|---|
 | P41.6.1 | `PaceLearner` et `PaceModel` (`:core`) : tronçons de 200 m, classes de pente, médiane pondérée par le temps, pauses, rythme du jour, bornes, repli DIN (spécification § 2.2) | `PaceLearnerTest` : les vitesses d'une trace synthétique retrouvées à 2 % près ; une pause de 20 min sort du temps de déplacement ; une classe sous 20 min garde la vitesse DIN ; un tronçon à 60 km/h ne change pas la médiane ; une trace sans heures (sens inversé) ignorée ; rythme du jour borné entre 0,7 et 1,6 |
 | P41.6.2 | Allure rangée dans `files/pace.json` (`:data`), recalculée en arrière-plan à la fin d'un enregistrement et quand la liste des traces change | Fichier absent ou abîmé : règle DIN, signalé par `Problems.expected` ; 10 traces de 5000 points apprises en moins de 200 ms sur la JVM (mesure consignée au journal) |
-| P41.6.3 | `NightClock` (`:core`) : la nuit choisie par la question 6 de `p41-relief` (fin du crépuscule, coucher), heure choisie, heure confiée (P41.8), marge (question 2), la plus tôt ; jour et nuit polaires ; minuit. Utilise `SunDay` (P41.4.1), ou pose `fr.toolmap.core.sun` selon `docs/specs/relief-soleil-vue.md` si P41.6 passe avant | `NightClockTest` (spécification § 6) ; Chamonix le 8 décembre 2026 : 16:48 et 17:22 |
-| P41.6.4 | `Turnaround` (`:core`) : heure de demi-tour par dichotomie, aller et retour, boucle, aller seulement, arrondi aux 5 min, états, hystérésis de 10 min, sans altitude | `TurnaroundTest` : l'exemple du § 2.4 donne 13:40 (calcul 13:43), « à 2,4 km d'ici, vers 1839 m » à l'allure apprise, 13:35 et 13:25 avec 15 et 30 min de marge, et « quitter le sommet avant 14:15 » à la règle DIN ; « trop tard » ; boucle ; moins de 5 ms par calcul sur une ligne de 2000 points (JVM) |
+| P41.6.3 | `ReturnLimit` (`:core`) : par défaut le dernier soleil derrière les crêtes au point d'arrivée (choix de l'utilisateur), sinon coucher, fin du crépuscule, heure choisie ; heure confiée (P41.8) ; marge (question 2) ; la plus tôt ; repli sans altitudes selon la question 15, horizon partiel, pas de soleil au point d'arrivée ; jour et nuit polaires ; minuit (spécification § 2.3). Utilise `SunDay` (P41.4.1), ou pose `fr.toolmap.core.sun` selon `docs/specs/relief-soleil-vue.md` si P41.6 passe avant ; l'horizon vient de P41.6.8 | `ReturnLimitTest` (spécification § 6) ; Chamonix le 8 décembre 2026 : coucher 16:48 et fin du crépuscule 17:22 ; dernier soleil sur un horizon synthétique (une crête de hauteur connue à l'ouest, heure vérifiée à la main) ; sans horizon : le coucher et la mention |
+| P41.6.4 | `Turnaround` (`:core`) : heure de demi-tour par dichotomie, aller et retour, boucle, aller seulement, arrondi aux 5 min, états, hystérésis de 10 min (sauf changement de source), chemin sans altitudes | `TurnaroundTest` : l'exemple du § 2.4 avec le dernier soleil (16:06) donne 13:00 (calcul 13:00), « à 1,3 km d'ici, vers 1696 m » à l'allure apprise, 12:50 et 12:40 avec 15 et 30 min de marge, 13:20 (calcul 13:21) à la règle DIN ; avec le coucher (repli), 13:20 (calcul 13:24) ; « trop tard » ; boucle ; moins de 5 ms par calcul sur une ligne de 2000 points (JVM) |
 | P41.6.5 | L'allure apprise dans les écrans (question 4) : feuille de départ et pastille d'« Aller vers », résumé d'itinéraire, fiche d'une trace ; texte du repli DIN ; ligne « Allure de marche » de Réglages ▸ Repères ▸ Aller vers un point (image 9c) | Même durée sur les écrans pour une même ligne (test) ; rendus à côté des aperçus 1c, 3 et 9c validés |
 | P41.6.6 | Affichage (question 1) ; ligne de retour de la feuille de départ (image 1c) ; bandeau « Maintenant » sous la pastille, dans le style de ceux du suivi ; notifications (canal des alertes, une fois par état, Réglages ▸ Alertes ▸ Vibration et Son) ; ligne de la notification « ToolMap est actif en arrière-plan » | Rendus des trois couleurs, de la feuille de départ et du bandeau à côté des aperçus 1c et 3 à 6 validés ; sur l'émulateur, « Aller vers » avec des positions simulées (`adb emu geo fix`) : la notification part une fois à H − 30 min et une fois à H (journal), capture |
-| P41.6.7 | Feuille « Heure de demi-tour » (image 7 : nuit, marge, compter le retour, allure) et Réglages ▸ Alertes (image 9, question 14) ; choix retenus d'une sortie à l'autre | Rendus ; d'anciens réglages sans ces champs se lisent avec les valeurs par défaut (test) |
-| P41.6.8 | Source « Derrière les crêtes » (après P41.4 : `Horizon`, `TerrainSun.lastDirectSun`) ; repli sur le coucher sans altitudes, dit dans la feuille | Test avec un horizon synthétique ; sans altitudes, le coucher et la mention |
+| P41.6.7 | Feuille « Heure de demi-tour » (image 7 : rentrer avant, marge, compter le retour, allure ; image 7b sans altitudes) et Réglages ▸ Alertes (image 9, question 14) ; icône du soleil couchant dans `SettingsIcons` ; choix retenus d'une sortie à l'autre | Rendus à côté des aperçus 7, 7b et 9 validés ; d'anciens réglages sans ces champs se lisent avec les valeurs par défaut (test) |
+| P41.6.8 | L'horizon du point d'arrivée (après P41.4 : `Horizon.of`, `TerrainSun.lastDirectSun`) : calculé une fois au lancement d'« Aller vers » ou du suivi, altitudes lues en ligne par l'intercepteur ou dans la zone enregistrée (question 7 de `p41-relief`) ; repli selon la question 15, dit partout ; passage au dernier soleil quand les altitudes arrivent ; `Problems.expected("sortie.limit.relief", …)` | Test avec un relief synthétique absent, partiel, puis arrivé en cours de sortie (mots de la bande et de la feuille, alerte du nouvel état) ; sur l'émulateur, « Aller vers » hors ligne sans altitudes : la bande dit « coucher », capture à côté de l'aperçu 7b ; lecture et calcul de l'horizon d'un point mesurés et consignés au journal |
 
 ### P41.7 — Revenir par le même chemin
 
@@ -234,7 +266,7 @@ peut servir de point de départ aux rendus des tâches.
 | P41.7.0 | Reproduire le défaut du suivi sur la trace en cours (spécification § 3.4) : « Arrivée » tout de suite, « Arrivé » à 45 % après « Sens inverse » | Sur l'émulateur, enregistrement avec des positions simulées puis « Suivre cette trace » sur la trace en cours, avant et après « Sens inverse » : reproduit ou non, cause trouvée et consignée au journal ; test de `TrackFollower` ou d'`AlertEngine` qui échoue avant la correction ; correction décidée avec l'utilisateur |
 | P41.7.1 | `FollowRef.untilMillis` (`:core`) ; au chargement (`AlertController.loadFollow`), seuls les points d'heure ≤ `untilMillis` ; état d'arrivée neuf | `FollowRefTest` : champ lu et écrit, ancien JSON sans le champ lu comme avant ; test du filtrage ; pas d'arrivée annoncée au lancement ; état retrouvé après l'arrêt du processus |
 | P41.7.2 | Entrée(s) selon la question 5, et depuis l'alerte de demi-tour ; « Aller vers » arrêté, autre suivi remplacé (message) ; pastille « Retour au départ » sans « Sens inverse », avec l'heure de retour (P41.6) ; jamais « Inverser le sens » | Rendus à côté des aperçus 11, 13 et 14 validés ; sur l'émulateur, enregistrement de positions simulées, « Revenir par le même chemin » : écart signalé à 50 m, arrivée au départ, l'enregistrement continue ; captures |
-| P41.7.3 | Selon la question 6 : A, `SpurCutter` (culs-de-sac seulement : aller puis retour à moins de 15 m, en sens contraires) ; C, coupe des boucles ; B, rien | `SpurCutterTest` : le crochet du Lac Vert sauté (5,90 km au lieu de 6,54), des lacets serrés et une boucle jamais coupés |
+| P41.7.3 | Selon la question 6 : A, `SpurCutter` (culs-de-sac seulement : aller puis retour à moins de 15 m, en sens contraires) ; C, coupe des boucles ; B, rien | `SpurCutterTest` : le crochet du Lac Vert sauté (4,71 km restants à 13:55 au lieu de 5,35), des lacets serrés et une boucle jamais coupés |
 
 ### P41.8 — Heure de retour confiée à un veilleur
 
@@ -255,10 +287,13 @@ peut servir de point de départ aux rendus des tâches.
    200 m), avec les pauses habituelles et le rythme du jour. Une seule allure pour tous les temps de marche de
    ToolMap (selon la question 4), réglée à côté du profil d'« Aller vers », repli DIN dit à l'écran. Écarté : un
    modèle plus riche (régression sur la pente) : moins lisible, et dix traces ne le nourrissent pas.
-2. **Heure de la nuit.** `NightClock` (`:core`) choisit entre la fin du crépuscule civil et le coucher (`SunDay`,
-   P41.4.1 ; le choix par défaut est celui de la question 6 de `p41-relief`), une heure choisie, l'heure confiée au
-   veilleur et, avec P41.4, le dernier soleil derrière les crêtes, moins une marge. Une seule brique du soleil dans
-   `fr.toolmap.core.sun`, partagée avec P41.4 et P41.16.
+2. **Heure à ne pas dépasser.** `ReturnLimit` (`:core`) vise par défaut le dernier soleil derrière les crêtes au
+   point d'arrivée (choix de l'utilisateur du 2026-12-08 ; `Horizon` et `TerrainSun` de P41.4, horizon calculé une fois
+   par sortie), sinon le coucher ou la fin du crépuscule (`SunDay`, P41.4.1), une heure choisie, l'heure confiée au
+   veilleur, moins une marge. Sans altitudes autour du point d'arrivée : le coucher du soleil, toujours dit (question
+   15). Une seule brique du soleil dans `fr.toolmap.core.sun`, partagée avec P41.4 et P41.16. Écartés : une marge fixe
+   retranchée du coucher pour « deviner » le relief (fausse d'une vallée à l'autre) ; recalculer l'horizon à chaque
+   position (le point d'arrivée ne bouge pas).
 3. **Retour par le même chemin = le suivi de trace d'aujourd'hui sur un instantané** (`FollowRef.untilMillis`), et non
    un nouveau guidage, ni une copie, ni « Inverser le sens » : rien de plus à stocker, heures gardées, état retrouvé
    après l'arrêt du processus, alertes d'écart et d'arrivée reprises telles quelles avec un état neuf.

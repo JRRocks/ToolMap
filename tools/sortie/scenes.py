@@ -24,9 +24,12 @@ M_PER_DP = DATA["metersPerDp"]
 random.seed(5)
 
 # When the walker of 8 December is where on the trail (km from the car park): demi_tour.py.
-CLOCK = [(9 * 60 + 7, 0.0), (12 * 60 + 5, 5.2), (13 * 60 + 10, 6.77), (13 * 60 + 40, 7.49)]
-TURN_KM = 7.49
-BACK = [(13 * 60 + 40, 7.49), (14 * 60 + 30, 5.90)]  # on the way back
+# The time not to pass is the last sun behind the ridges at the car park (16:06), the user's choice of 2026-12-08:
+# half an hour before turning back at 12:30, the turnaround at 13:00, then 13:55 on the way back.
+CLOCK = [(9 * 60 + 7, 0.0), (12 * 60 + 5, 5.2), (12 * 60 + 30, 5.80), (13 * 60, 6.53)]
+TURN_KM = 6.53
+BACK_KM = 4.71
+BACK = [(13 * 60, TURN_KM), (13 * 60 + 55, BACK_KM)]  # on the way back
 
 
 def km_at(minutes):
@@ -115,22 +118,22 @@ def scene_noon():
 
 
 def scene_soon():
-    return walked(13 * 60 + 10, 6.77) + way(stretch(6.77, DATA["trailKm"])) + target(DATA["trailKm"]) + puck(6.77)
+    return walked(12 * 60 + 30, 5.80) + way(stretch(5.80, DATA["trailKm"])) + target(DATA["trailKm"]) + puck(5.80)
 
 
 def scene_turn():
-    return walked(13 * 60 + 40, TURN_KM) + way(stretch(TURN_KM, DATA["trailKm"])) + target(DATA["trailKm"]) + puck(TURN_KM)
+    return walked(13 * 60, TURN_KM) + way(stretch(TURN_KM, DATA["trailKm"])) + target(DATA["trailKm"]) + puck(TURN_KM)
 
 
 def scene_return(detour=False):
-    """14:30, on the way back: the recording goes on over the outward track; the walker is at 5.90 km."""
-    now = 14 * 60 + 30
+    """13:55, on the way back: the recording goes on over the outward track; the walker is at 4.71 km."""
+    now = 13 * 60 + 55
     out = stretch(0.0, TURN_KM, 0.6)
     if detour:
         out = with_detour(out)
-    back = stretch(TURN_KM, 5.90, 0.6)
+    back = stretch(TURN_KM, BACK_KM, 0.6)
     since = back_km_at(now - 30)
-    return track(out + back) + trail(stretch(since, 5.90, 0.6)) + puck(5.90)
+    return track(out + back) + trail(stretch(since, BACK_KM, 0.6)) + puck(BACK_KM)
 
 
 LAKE_FORK_KM = 3.35

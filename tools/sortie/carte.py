@@ -238,8 +238,10 @@ def main():
     with open(OUT_SVG, "w", encoding="utf-8") as f:
         f.write(svg())
     marks = {}
-    for name, km in [("depart", 0.0), ("midi", 5.2), ("bientot", 6.77), ("demi-tour", 7.49), ("sommet", TRAIL_KM),
-                     ("lac", 3.35), ("samedi-16h42", 0.74), ("retour-14h30", 7.49 - 1.59)]:
+    # Where the walker of tools/sortie/demi_tour.py is: 12:05, 12:30 (half an hour before turning back), 13:00 (the
+    # turnaround time for the last sun behind the ridges, 16:06), 13:55 on the way back (1.82 km walked back).
+    for name, km in [("depart", 0.0), ("midi", 5.2), ("bientot", 5.80), ("demi-tour", 6.53), ("sommet", TRAIL_KM),
+                     ("lac", 3.35), ("samedi-16h42", 0.74), ("retour", 6.53 - 1.82)]:
         x, y = at_km(km)
         lat, lon = latlon(x, y)
         marks[name] = {"km": km, "x": round(x, 2), "y": round(y, 2), "lat": round(lat, 5), "lon": round(lon, 5)}

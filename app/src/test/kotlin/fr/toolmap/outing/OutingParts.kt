@@ -58,9 +58,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -263,13 +265,33 @@ val GESTURE_INSET = 24.dp
 
 // ---- P41.6: the turnaround time -------------------------------------------------------------------------------------
 
+/**
+ * The sun going down behind the horizon (Material « wb_twilight »), for « Rentrer avant » when the time not to pass is
+ * the last sun or the sunset; the night keeps the moon of « Bedtime ». The proposal adds it to SettingsIcons.
+ */
+val TwilightIcon: ImageVector by lazy {
+    ImageVector
+        .Builder("WbTwilight", 24.dp, 24.dp, 24f, 24f)
+        .addPath(
+            addPathNodes(
+                "M16.95 8.66l2.12-2.12 1.41 1.41-2.12 2.12-1.41-1.41zM2 18h20v2H2v-2zm9-14h2v3h-2V4z" +
+                    "M3.54 7.93l1.41-1.41 2.12 2.12-1.41 1.41-2.12-2.12zM5 16h14c0-3.87-3.13-7-7-7s-7 3.13-7 7z",
+            ),
+            fill = SolidColor(Color.Black),
+        ).build()
+}
+
 /** Where the turnaround time stands: more than 30 min left, the last 30 min, the time is up. */
 enum class Turn { CALM, SOON, NOW }
+
+/** Whether the panels are dark (the theme of the night). */
+@Composable
+private fun darkPanels(): Boolean = MaterialTheme.toolMap.panel.luminance() < 0.5f
 
 /** Background and content colours of the band, the chip and the alerts of the turnaround time. */
 @Composable
 fun turnColors(turn: Turn): Pair<Color, Color> {
-    val night = MaterialTheme.toolMap.panel.luminance() < 0.5f
+    val night = darkPanels()
     val scheme = MaterialTheme.colorScheme
     return when (turn) {
         Turn.CALM -> scheme.surfaceVariant to scheme.onSurfaceVariant
@@ -280,7 +302,10 @@ fun turnColors(turn: Turn): Pair<Color, Color> {
 
 private fun Color.luminance(): Float = 0.2126f * red + 0.7152f * green + 0.0722f * blue
 
-/** « Demi-tour avant 13:40 · nuit 17:22 »: the band at the bottom of a pill (variant A); a touch opens the detail. */
+/**
+ * « Demi-tour avant 13:00 · dernier soleil 16:06 »: the band at the bottom of a pill (variant A); a touch opens the
+ * detail.
+ */
 @Composable
 fun TurnBand(
     turn: Turn,
@@ -344,6 +369,7 @@ fun SheetNote(
     turn: Turn,
     text: String,
     modifier: Modifier = Modifier,
+    icon: ImageVector = OperationIcons.HourglassTop,
 ) {
     val (background, content) = turnColors(turn)
     Row(
@@ -355,7 +381,7 @@ fun SheetNote(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Icon(OperationIcons.HourglassTop, contentDescription = null, tint = content, modifier = Modifier.size(18.dp))
+        Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(18.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium, color = content)
     }
 }
@@ -507,11 +533,48 @@ fun ReturnPill(
     }
 }
 
+/**
+ * What the sheet of the turnaround time says: with the last sun behind the ridges (image 7, the default), or without the
+ * altitudes around the car park, when the time falls back on the sunset and a note says so (image 7b).
+ */
+data class TurnLimit(
+    val header: String =
+        "Demi-tour avant 13:00 pour rentrer au parking des Granges au soleil (jusqu'à 16:06), " +
+            "par le même chemin et à votre allure.",
+    val limit: String = "Le dernier soleil, derrière les crêtes · 16:06",
+    val note: String? = null,
+    val turnAt: Int = 13 * 60,
+    val homeAt: Int = 16 * 60 + 5,
+    val shadeFrom: Int = 16 * 60 + 6,
+    val shadeKey: String = "après le dernier soleil (16:06)",
+)
+
+/** Image 7b: no altitudes around the car park, so the last sun behind the ridges is not known. */
+val TURN_WITHOUT_RELIEF =
+    TurnLimit(
+        header =
+            "Demi-tour avant 13:20 pour être au parking des Granges avant le coucher du soleil (16:48), " +
+                "par le même chemin et à votre allure.",
+        limit = "Le dernier soleil, derrière les crêtes · pas connu ici",
+        note =
+            "Sans les altitudes autour du parking, le dernier soleil derrière les crêtes n'est pas connu : l'heure " +
+                "suit le coucher du soleil (16:48), qui vient plus tard. Pour le connaître hors ligne, enregistrez " +
+                "la zone avec ses altitudes.",
+        turnAt = 13 * 60 + 20,
+        homeAt = 16 * 60 + 40,
+        shadeFrom = 16 * 60 + 48,
+        shadeKey = "après le coucher du soleil (16:48)",
+    )
+
+private fun hhmm(minutes: Int) = "%02d:%02d".format(minutes / 60, minutes % 60)
+
 /** The bottom sheet of the turnaround time (image 7): from where the time comes, and the choices for this outing. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TurnSheet(
     modifier: Modifier = Modifier,
+    limit: TurnLimit = TurnLimit(),
+    noteModifier: Modifier = Modifier,
     chart: @Composable () -> Unit,
 ) {
     Surface(
@@ -532,8 +595,7 @@ fun TurnSheet(
             Column(Modifier.padding(horizontal = 24.dp)) {
                 Text("Heure de demi-tour", style = MaterialTheme.typography.titleLarge)
                 Text(
-                    "Demi-tour avant 13:40 pour être au parking des Granges avant la nuit (17:22), " +
-                        "par le même chemin et à votre allure.",
+                    limit.header,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
@@ -541,25 +603,29 @@ fun TurnSheet(
                 chart()
             }
             Spacer(Modifier.height(8.dp))
-            SettingRow(SettingsIcons.Bedtime, "Nuit", subtitle = "Fin du crépuscule · 17:22 aujourd'hui")
+            SettingRow(TwilightIcon, "Rentrer avant", subtitle = limit.limit)
             FlowRow(
                 Modifier.padding(start = 56.dp, end = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 for ((label, on) in listOf(
-                    "Fin du crépuscule" to true,
+                    "Dernier soleil" to true,
                     "Coucher du soleil" to false,
-                    "Derrière les crêtes" to false,
+                    "Fin du crépuscule" to false,
                     "Heure choisie" to false,
                 )) {
                     FilterChip(selected = on, onClick = {}, label = { Text(label) })
                 }
             }
-            SettingRow(
-                OperationIcons.Hourglass,
-                "Marge avant la nuit",
-                subtitle = "Aucune · 15 ou 30 min pour cette sortie",
-            )
+            limit.note?.let {
+                SheetNote(
+                    Turn.SOON,
+                    it,
+                    noteModifier.padding(start = 56.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
+                    icon = SettingsIcons.Terrain,
+                )
+            }
+            SettingRow(OperationIcons.Hourglass, "Marge", subtitle = "Aucune · 15 ou 30 min pour cette sortie")
             SettingRow(SettingsIcons.AltRoute, "Compter le retour", subtitle = "Aller et retour par le même chemin")
             SettingRow(
                 SettingsIcons.Hiking,
@@ -571,83 +637,116 @@ fun TurnSheet(
 }
 
 /**
- * The time line of the sheet: now, the two ways back (turning at the time, or by the summit), the night. Labels are
- * centred on their ticks (image 7 of the first round had them off to the left).
+ * The time line of the sheet: now, the two ways back (turning at the time, or by the summit), the time without sun once
+ * it has gone behind the ridges (16:06; without altitudes, after the sunset, 16:48), then the night (17:22), named by
+ * the key under the axis. Labels are centred on their ticks (image 7 of the first round had them off to the left).
  */
 @Composable
-fun TurnChart(modifier: Modifier = Modifier) {
+fun TurnChart(
+    modifier: Modifier = Modifier,
+    limit: TurnLimit = TurnLimit(),
+) {
     val measurer = rememberTextMeasurer()
     val scheme = MaterialTheme.colorScheme
     val tm = MaterialTheme.toolMap
     val label = MaterialTheme.typography.labelSmall.copy(color = scheme.onSurfaceVariant)
     val strong = MaterialTheme.typography.labelMedium.copy(color = scheme.onSurface)
-    Canvas(modifier.fillMaxWidth().height(150.dp)) {
-        val from = 12 * 60f
-        val to = 18 * 60f + 30
-        val left = 0f
-        val right = size.width
+    // Lighter then darker by day; by night the panel is dark already: a blue-grey without sun, then near black.
+    val dark = darkPanels()
+    val nightColor = if (dark) Color(0xFF070B0F) else Color(0xFF263447).copy(alpha = 0.85f)
+    val shadeColor = if (dark) Color(0xFF2A3D52) else Color(0xFF263447).copy(alpha = 0.14f)
+    Column(modifier.fillMaxWidth()) {
+        Canvas(Modifier.fillMaxWidth().height(150.dp)) {
+            val from = 12 * 60f
+            val to = 18 * 60f + 30
+            val left = 0f
+            val right = size.width
 
-        fun x(minutes: Float) = left + (minutes - from) / (to - from) * (right - left)
-        val axisY = size.height - 22.dp.toPx()
-        // The night, from the end of the civil dusk.
-        val nightX = x(17 * 60f + 22)
-        drawRect(
-            Color(0xFF263447).copy(alpha = 0.85f),
-            topLeft = Offset(x(17 * 60f + 22), 0f),
-            size = Size(right - x(17 * 60f + 22), axisY),
-        )
-        val night = measurer.measure("nuit 17:22", label.copy(color = Color.White))
-        drawText(night, topLeft = Offset(x(17 * 60f + 22) + 4.dp.toPx(), 2.dp.toPx()))
-        // Now.
-        drawLine(
-            scheme.outline,
-            Offset(x(12 * 60f + 5), 0f),
-            Offset(x(12 * 60f + 5), axisY),
-            strokeWidth = 1.dp.toPx(),
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx())),
-        )
+            fun x(minutes: Float) = left + (minutes - from) / (to - from) * (right - left)
+            val axisY = size.height - 22.dp.toPx()
+            // Without sun from the last sun behind the ridges, then the night from the end of the civil dusk.
+            val sunX = x(limit.shadeFrom.toFloat())
+            val nightX = x(17 * 60f + 22)
+            drawRect(shadeColor, topLeft = Offset(sunX, 0f), size = Size(nightX - sunX, axisY))
+            drawRect(nightColor, topLeft = Offset(nightX, 0f), size = Size(right - nightX, axisY))
+            // Now.
+            drawLine(
+                scheme.outline,
+                Offset(x(12 * 60f + 5), 0f),
+                Offset(x(12 * 60f + 5), axisY),
+                strokeWidth = 1.dp.toPx(),
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx())),
+            )
 
-        // The two ways: out in the accent, back in the primary colour.
-        fun bar(
-            y: Float,
-            turnAt: Float,
-            homeAt: Float,
-            title: String,
-            end: String,
-            late: Boolean,
-        ) {
-            val h = 10.dp.toPx()
-            drawRoundRect(
-                tm.accent,
-                Offset(x(12 * 60f + 5), y),
-                Size(x(turnAt) - x(12 * 60f + 5), h),
-                CornerRadius(h / 2),
+            // The two ways: out in the accent, back in the primary colour.
+            fun bar(
+                y: Float,
+                turnAt: Float,
+                homeAt: Float,
+                title: String,
+                end: String,
+                late: Boolean,
+            ) {
+                val h = 10.dp.toPx()
+                drawRoundRect(
+                    tm.accent,
+                    Offset(x(12 * 60f + 5), y),
+                    Size(x(turnAt) - x(12 * 60f + 5), h),
+                    CornerRadius(h / 2),
+                )
+                drawRoundRect(
+                    if (late) scheme.error else scheme.primary,
+                    Offset(x(turnAt), y),
+                    Size(x(homeAt) - x(turnAt), h),
+                    CornerRadius(h / 2),
+                )
+                drawCircle(Color.White, h * 0.45f, Offset(x(turnAt), y + h / 2))
+                val t = measurer.measure(title, strong)
+                drawText(t, topLeft = Offset(x(12 * 60f + 5), y - t.size.height - 3.dp.toPx()))
+                // Right-aligned on the end of the bar, but never into the night, where they would not read.
+                val probe = measurer.measure(end, label)
+                val ex =
+                    (minOf(x(homeAt), nightX - 4.dp.toPx()) - probe.size.width)
+                        .coerceAtLeast(x(turnAt) + 4.dp.toPx())
+                val ink = if (late) scheme.error else scheme.onSurface
+                drawText(measurer.measure(end, label.copy(color = ink)), topLeft = Offset(ex, y + h + 2.dp.toPx()))
+            }
+            bar(
+                28.dp.toPx(),
+                limit.turnAt.toFloat(),
+                limit.homeAt.toFloat(),
+                "Demi-tour à ${hhmm(limit.turnAt)}",
+                "au parking ${hhmm(limit.homeAt)}",
+                late = false,
             )
-            drawRoundRect(
-                if (late) scheme.error else scheme.primary,
-                Offset(x(turnAt), y),
-                Size(x(homeAt) - x(turnAt), h),
-                CornerRadius(h / 2),
-            )
-            drawCircle(Color.White, h * 0.45f, Offset(x(turnAt), y + h / 2))
-            val t = measurer.measure(title, strong)
-            drawText(t, topLeft = Offset(x(12 * 60f + 5), y - t.size.height - 3.dp.toPx()))
-            // Right-aligned on the end of the bar, but never into the night, where they would not read.
-            val probe = measurer.measure(end, label)
-            val ex = (minOf(x(homeAt), nightX - 4.dp.toPx()) - probe.size.width).coerceAtLeast(x(turnAt) + 4.dp.toPx())
-            val ink = if (late) scheme.error else scheme.onSurface
-            drawText(measurer.measure(end, label.copy(color = ink)), topLeft = Offset(ex, y + h + 2.dp.toPx()))
+            bar(84.dp.toPx(), 14 * 60f + 12, 18 * 60f + 11, "Par le sommet (14:12)", "au parking 18:11", late = true)
+            // The axis, labels centred on the ticks.
+            drawLine(scheme.outlineVariant, Offset(left, axisY), Offset(right, axisY), strokeWidth = 1.dp.toPx())
+            for (hour in 12..18) {
+                val tx = x(hour * 60f)
+                drawLine(scheme.outline, Offset(tx, axisY), Offset(tx, axisY + 4.dp.toPx()), strokeWidth = 1.dp.toPx())
+                if (hour % 2 == 0) {
+                    val text = measurer.measure("%02d:00".format(hour), label)
+                    drawText(text, topLeft = Offset(tx - text.size.width / 2f, axisY + 6.dp.toPx()))
+                }
+            }
         }
-        bar(28.dp.toPx(), 13 * 60f + 40, 17 * 60f + 15, "Demi-tour à 13:40", "au parking 17:15", late = false)
-        bar(84.dp.toPx(), 14 * 60f + 12, 18 * 60f + 11, "Par le sommet (14:12)", "au parking 18:11", late = true)
-        // The axis, labels centred on the ticks.
-        drawLine(scheme.outlineVariant, Offset(left, axisY), Offset(right, axisY), strokeWidth = 1.dp.toPx())
-        for (hour in 12..18) {
-            val tx = x(hour * 60f)
-            drawLine(scheme.outline, Offset(tx, axisY), Offset(tx, axisY + 4.dp.toPx()), strokeWidth = 1.dp.toPx())
-            if (hour % 2 == 0) {
-                val text = measurer.measure("%02d:00".format(hour), label)
-                drawText(text, topLeft = Offset(tx - text.size.width / 2f, axisY + 6.dp.toPx()))
+        // The key of the two shades.
+        Row(
+            Modifier.padding(top = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            for ((color, text) in listOf(shadeColor to limit.shadeKey, nightColor to "nuit (17:22)")) {
+                Box(
+                    Modifier
+                        .size(12.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(color)
+                        .border(1.dp, scheme.outline.copy(alpha = 0.5f), RoundedCornerShape(3.dp)),
+                )
+                Text(text, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
+                Spacer(Modifier.width(6.dp))
             }
         }
     }

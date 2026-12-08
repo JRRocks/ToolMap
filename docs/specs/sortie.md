@@ -1,10 +1,12 @@
 # Spécification — Sortie : heure de demi-tour, retour par le même chemin, veilleur (P41.6, P41.7, P41.8)
 
 > **Statut** : conception de la session cloud `p41-sortie` (2026-12-08), reprise après le contrôle sur émulateur de la
-> session maître (23 défauts sur c671569, captures réelles poussées en 41cde6e), **en attente des choix de
-> l'utilisateur**. Aucun code de l'application n'est écrit.
-> Aperçus : `docs/previews/p41-sortie/` (`index.html` et `img/`, images 1 à 25 citées ci-dessous, avec 1b, 1c, 5b, 9b,
-> 9c, 14a, 14b et 22b, et une version sombre de 3 à 7 et de 21 à 23). Ce sont des rendus du vrai code de l'écran à la
+> session maître (23 défauts sur c671569, captures réelles poussées en 41cde6e), puis mise d'accord avec le choix de
+> l'utilisateur du 2026-12-08 : l'heure à ne pas dépasser est **le dernier soleil derrière les crêtes au point
+> d'arrivée** (16:06 dans l'exemple ; § 2.3, avec ce que fait l'alerte quand les altitudes de ce point manquent).
+> **En attente des autres choix de l'utilisateur**. Aucun code de l'application n'est écrit.
+> Aperçus : `docs/previews/p41-sortie/` (`index.html` et `img/`, images 1 à 25 citées ci-dessous, avec 1b, 1c, 5b, 7b,
+> 9b, 9c, 14a, 14b et 22b, et une version sombre de 3 à 7 et de 21 à 23). Ce sont des rendus du vrai code de l'écran à la
 > taille du téléphone de l'essai (411 × 914 dp), où ce qui est proposé est dessiné avec les pièces de l'application.
 > Questions : `docs/previews/p41-sortie/questions.md` ; rapport, tâches et décisions proposées :
 > `docs/previews/p41-sortie/rapport.md`. Propositions d'origine : `docs/plan-propositions-2026-12.md` § 3.4 (N4, A8,
@@ -17,7 +19,7 @@
 
 | | Ce que l'on voit | Ce qui le permet |
 |---|---|---|
-| **P41.6, heure de demi-tour (N4)** | Dès la feuille de départ d'« Aller vers » : « Aller et retour : au parking vers 17:00 · nuit 17:22 ». En marchant : « Demi-tour avant 13:40 · nuit 17:22 », une alerte 30 min avant puis à l'heure, avec « Revenir par le même chemin » | Allure apprise sur les traces enregistrées (plat, montée, descente, pauses, rythme du jour) ; heure de la nuit hors ligne (fin du crépuscule civil par défaut, selon la question 6 de `p41-relief`) |
+| **P41.6, heure de demi-tour (N4)** | Dès la feuille de départ d'« Aller vers » : « Aller et retour : au parking vers 17:00, après le dernier soleil (16:06). Demi-tour avant 13:00 pour rentrer au soleil. » En marchant : « Demi-tour avant 13:00 · dernier soleil 16:06 », une alerte 30 min avant puis à l'heure, avec « Revenir par le même chemin » | Allure apprise sur les traces enregistrées (plat, montée, descente, pauses, rythme du jour) ; le dernier soleil derrière les crêtes au point d'arrivée (choix de l'utilisateur, question 6 de `p41-relief`), sur l'horizon du relief ; sans altitudes autour de ce point, le coucher du soleil, et c'est dit |
 | **P41.7, revenir par le même chemin (A8)** | « Revenir par le même chemin » sous « Enregistreur de trace » dans le menu Position ; guidage à l'envers sur la trace en cours, figée à cet instant, alertes d'écart et d'arrivée comprises | Le suivi de trace existant (`TrackFollower`, `AlertEngine`) sur une copie figée de la trace en cours |
 | **P41.8, veilleur (N8)** | Avant de partir, on confie sa sortie (heure de retour, marge, itinéraire) à un membre du groupe « Entre amis » ; sans nouvelles à l'heure plus la marge, **son** téléphone sonne : dernière position, itinéraire, quoi dire au 112 | Une trame chiffrée de plus dans le groupe, gardée sur le serveur de coordination comme les points du groupe ; l'alarme est réglée **dans le téléphone du veilleur** : elle sonne même si le randonneur n'a plus ni batterie ni réseau |
 
@@ -102,7 +104,8 @@ veilleur peut servir d'heure limite au demi-tour (§ 2.3).
   - **Boucle** : la fin de la trace suivie est à moins de 200 m de son début ; finir la boucle **est** le retour.
   - **Aller seulement** : la fin de l'aller est l'arrivée (refuge, gare, voiture laissée en bas) ; par défaut pour une
     trace suivie dont la fin est loin du début.
-- **Nuit** `D` : l'heure à ne pas dépasser (§ 2.3), moins la marge choisie (aucune par défaut, question 2).
+- **Limite** `D` : l'heure à ne pas dépasser (§ 2.3 : le dernier soleil derrière les crêtes au point d'arrivée, par
+  défaut), moins la marge choisie (aucune par défaut, question 2).
 - **Heure de demi-tour** `H` : la dernière heure à laquelle, en faisant demi-tour, on est de retour à `S` avant `D`.
 
 ### 2.2 L'allure apprise (`PaceModel`)
@@ -145,33 +148,84 @@ temps prévu          = déplacement × rythme du jour × (1 + pauses)
   leur date de modification ; recalculé en arrière-plan à la fin d'un enregistrement et quand la liste change. Le calcul
   porte sur 10 traces de quelques milliers de points : quelques dizaines de millisecondes, sans moteur natif.
 
-### 2.3 L'heure de la nuit (`NightClock`)
+### 2.3 L'heure à ne pas dépasser (`ReturnLimit`)
 
-Une petite classe de `:core` (`fr.toolmap.core.sortie.NightClock`) qui choisit l'heure à ne pas dépasser parmi
-plusieurs sources. Le soleil vient de la brique `fr.toolmap.core.sun` que pose **P41.4.1** (session `p41-relief`,
-`docs/specs/relief-soleil-vue.md` sur sa branche : `Sun`, `SunDay.of(dayStartMs, lat, lon)`, NOAA de la Library
-itérée, sans altitudes) ; si P41.6 passe avant, il pose cette brique selon la même spécification.
+Une petite classe de `:core` (`fr.toolmap.core.sortie.ReturnLimit`) qui choisit l'heure à ne pas dépasser `D` parmi
+plusieurs sources, au **point d'arrivée** (`S` en aller et retour ou en boucle, `T` en aller seulement) et le jour de
+la sortie. Le soleil vient des briques de P41.4 (session `p41-relief`, `docs/specs/relief-soleil-vue.md` sur sa
+branche) : `fr.toolmap.core.sun` (P41.4.1 : `Sun`, `SunDay.of(dayStartMs, lat, lon)`, NOAA de la Library itérée,
+sans altitudes) et l'horizon du relief (`Horizon.of`, `TerrainSun.lastDirectSun`, `fr.toolmap.core.relief`). Si P41.6
+passe avant, il pose `fr.toolmap.core.sun` selon la même spécification et vit sur le repli tant que l'horizon manque.
 
-**Quelle nuit par défaut** : c'est la **question 6 de la session `p41-relief`**, une seule réponse pour les deux
-sessions (a, recommandée : fin du crépuscule civil ; b : coucher du soleil ; c : derrière les crêtes). Les aperçus
-suivent sa recommandation (a). Ici ne se décide que la **marge** (question 2 de cette session).
+**Par défaut : le dernier soleil derrière les crêtes au point d'arrivée** (choix de l'utilisateur du 2026-12-08,
+question 6 de `p41-relief`, réponse c). C'est « rentrer au soleil » (froid, neige qui regèle), pas seulement « rentrer
+de jour » : quand le soleil passe derrière une crête, le ciel reste clair, et la nuit ne vient qu'à la fin du
+crépuscule. Ici ne se décident que la **marge** (question 2) et le **repli** sans altitudes (ci-dessous, question 15).
 
-| Source (mêmes mots partout : images 7 et 9) | Calcul | Disponible |
+| Source (mêmes mots partout : images 7, 7b et 9) | Calcul | Disponible |
 |---|---|---|
-| **Fin du crépuscule** (par défaut, a) | `SunDay.civilDusk` (soleil à −6°) au point d'arrivée (`S` en aller et retour ou en boucle, `T` en aller seulement), le jour de la sortie : on y voit encore sans lampe en terrain découvert, pas en forêt | avec P41.4.1 (sans altitudes) |
-| **Coucher du soleil** (b) | `SunDay.sunset` (soleil à −0,833°) | avec P41.4.1 |
-| **Derrière les crêtes** (c) | `TerrainSun.lastDirectSun(Horizon.of(relief, lat, lon), lat, lon, …)` (P41.4) : le dernier instant de soleil direct au point d'arrivée. C'est « rentrer au soleil » (froid, neige qui regèle), pas « rentrer de jour » : le ciel reste clair quand le soleil passe derrière une crête | quand P41.4 existe ; il faut les altitudes autour du point (jusqu'à 60 km) ; sans elles, repli sur le coucher, dit dans la feuille |
+| **Dernier soleil** (par défaut) | `TerrainSun.lastDirectSun(Horizon.of(relief, lat, lon), lat, lon, …)` : le dernier instant où le bord du soleil passe au-dessus du relief, vu du point d'arrivée, ce jour-là | avec P41.4 ; il faut les altitudes autour du point (ci-dessous) |
+| **Coucher du soleil** | `SunDay.sunset` (soleil à −0,833°), sans relief | avec P41.4.1, partout, hors ligne |
+| **Fin du crépuscule** | `SunDay.civilDusk` (soleil à −6°) : on y voit encore sans lampe en terrain découvert, pas en forêt | avec P41.4.1, partout, hors ligne |
 | **Heure choisie** | une heure donnée par l'utilisateur (dernier bus, fermeture du refuge) | tout de suite |
 | **Heure de retour confiée au veilleur** | si une sortie est confiée (P41.8), son heure de retour : on vise la plus tôt des deux | avec P41.8 |
 
-- Jour ou nuit polaire (`SunDay.polar`) : pas d'heure de nuit, la ligne dit « Pas de nuit aujourd'hui » ou
-  « Nuit polaire » et seule l'heure choisie compte.
-- Le jour de la sortie est celui de l'heure prévue d'arrivée (une sortie qui passe minuit vise la nuit du lendemain).
-- **Marge** (question 2) : aucune par défaut, 15 ou 30 min pour une sortie (ligne « Marge avant la nuit » de la
-  feuille, image 7) ; retirée de `D`.
-- Exemple (centre de Chamonix, 8 décembre 2026, prototype `tools/sortie/demi_tour.py`, mêmes heures que
-  `p41-relief`) : derrière les crêtes 16:06, coucher 16:48, fin du crépuscule civil 17:22. Le samedi 12 : coucher
-  16:47, fin du crépuscule 17:22.
+**L'horizon du point d'arrivée** (`Horizon.of`, P41.4) se calcule **une fois par sortie**, au lancement d'« Aller
+vers » ou du suivi : il ne dépend pas de l'heure, et le point d'arrivée ne bouge pas. En aller et retour, c'est là où
+l'on part : au parking, il y a souvent du réseau. Il lit les altitudes autour du point jusqu'à 60 km, par bandes de
+zooms (zoom 13 jusqu'à 3 km, puis 12, 11 et 10, zoom 9 jusqu'à 60 km : spec du relief § 4.1), soit une quarantaine de
+tuiles pour un seul point (estimé d'après ces bandes, pas mesuré) : en ligne à travers l'intercepteur, les tuiles
+enregistrées d'abord ; hors ligne, celles de la zone enregistrée. Le résultat est gardé avec la sortie (quelques
+millisecondes de calcul attendues en Kotlin, spec du relief § 5).
+
+**Quand les altitudes manquent** (question 15) :
+
+- **Aucune altitude près du point d'arrivée** (pas même la première bande, 3 km autour), ou P41.4 pas encore là :
+  `D` devient le **coucher du soleil** (`SunDay.sunset`), qui se calcule partout. L'alerte marche de la même façon
+  (mêmes états, mêmes moments, même marge) ; seule l'heure change, et **c'est dit partout où elle se lit** (image 7b) :
+  - la bande, la puce et l'écran éteint : « Demi-tour avant 13:20 · coucher 16:48 » ;
+  - la feuille : en tête « … avant le coucher du soleil (16:48) … » ; « Rentrer avant » : « Le dernier soleil,
+    derrière les crêtes · pas connu ici » ; une note ambre sous les choix : « Sans les altitudes autour du parking, le
+    dernier soleil derrière les crêtes n'est pas connu : l'heure suit le coucher du soleil (16:48), qui vient plus
+    tard. Pour le connaître hors ligne, enregistrez la zone avec ses altitudes. » (la dernière phrase suit la
+    question 7 de `p41-relief` ; avec sa réponse b, « Altitudes manquantes ici ») ; la frise montre l'après-coucher et
+    la nuit ;
+  - les notifications : « Pour être au parking avant le coucher du soleil (16:48). » ;
+  - la feuille de départ : « Aller et retour : au parking vers 17:00, après le coucher du soleil (16:48) », puis la
+    même note.
+
+  Le coucher vient **plus tard** que le dernier soleil (42 min dans l'exemple), l'heure de demi-tour aussi (13:20 au
+  lieu de 13:00) : c'est pourquoi c'est dit. Rien n'est retranché pour « deviner » le relief, car une marge inventée
+  serait fausse ailleurs ; la marge de la question 2 reste au choix de l'utilisateur. Côté journal :
+  `Problems.expected("sortie.limit.relief", …)`, comme `relief.dem.missing` dans P41.4, jamais de ticket.
+- **Altitudes sur une partie des bandes seulement** (par exemple jusqu'à 12 km) : l'horizon s'arrête à la dernière
+  bande lue, comme dans P41.4 (« relief pris en compte jusqu'à 12 km : altitudes manquantes au-delà ») ; `D` est le
+  dernier soleil sur cet horizon, et « Rentrer avant » le dit avec ces mots. Une crête plus lointaine ne peut que
+  cacher le soleil **plus tôt** : l'heure ne peut être que trop tardive, jamais trop prudente. En vallée, ce sont les
+  crêtes proches qui comptent.
+- **Les altitudes arrivent pendant la sortie** (réseau retrouvé) : l'horizon est calculé au recalcul suivant (30 s au
+  plus, § 2.4), `D` passe au dernier soleil, la bande et la feuille changent de mots. Si `H` avance au point de changer
+  d'état (de « Large » à « Bientôt » ou « Maintenant »), l'alerte de ce nouvel état part comme d'habitude : l'hystérésis
+  du § 2.5 ne la retient pas, car c'est la limite qui a changé, pas la marche.
+- **Pas de soleil au point d'arrivée ce jour-là** (fond de vallée à l'ombre en hiver), ou **soleil déjà passé derrière
+  les crêtes au départ** : « rentrer au soleil » n'a plus de sens ; `D` est le coucher du soleil, dit « Pas de soleil
+  au parking aujourd'hui (relief) : coucher du soleil, 16:48 » ou « Soleil derrière les crêtes depuis 14:10 : coucher
+  du soleil, 16:48 ».
+
+Autres cas :
+
+- Jour ou nuit polaire (`SunDay.polar`) : ni coucher ni crépuscule ; « Pas de nuit aujourd'hui » ou « Nuit polaire »,
+  et seuls le dernier soleil (s'il y en a un) et l'heure choisie comptent.
+- Le jour de la sortie est celui de l'heure prévue d'arrivée (une sortie qui passe minuit vise le soleil du lendemain).
+- **Marge** (question 2) : aucune par défaut, 15 ou 30 min pour une sortie (ligne « Marge » de la feuille, image 7) ;
+  retirée de `D`.
+- L'icône de « Rentrer avant » suit la source : le soleil qui se couche (« wb_twilight » de Material, à ajouter à
+  `SettingsIcons`) pour le dernier soleil et le coucher, la lune (`Bedtime`) pour la fin du crépuscule, une horloge
+  pour l'heure choisie.
+- Exemple (centre de Chamonix, 8 décembre 2026, prototype `tools/sortie/demi_tour.py`, mêmes heures que `p41-relief`) :
+  dernier soleil derrière les crêtes 16:06, coucher 16:48, fin du crépuscule civil 17:22. Le samedi 12 : coucher
+  16:47, fin du crépuscule 17:22. Le 16:06 est celui que `p41-relief` a calculé sur le relief réel : je le reprends
+  sans le recalculer.
 
 ### 2.4 Le calcul
 
@@ -183,79 +237,106 @@ le chemin du retour, l'allure et `D`.
 - **Aller et retour** : `H` est la plus grande heure `t = maintenant + aller(x)` telle que `t + retour(x) ≤ D`.
   `t + retour(x)` croît avec `x` : une dichotomie sur `x` (au mètre près, 40 pas au plus) suffit.
   - Si l'on peut aller à `T` et revenir avant `D` : `H = D − retour(T)`, dit « Quitter le sommet avant … ».
-  - Sinon `H` tombe avant `T` : « Demi-tour avant 13:40 », avec le lieu (« à 2,4 km d'ici, vers 1839 m »).
+  - Sinon `H` tombe avant `T` : « Demi-tour avant 13:00 », avec le lieu (« à 1,3 km d'ici, vers 1696 m »).
   - Si même un demi-tour tout de suite rentre après `D` : « Même en faisant demi-tour maintenant, au parking vers
-    17:40, après la nuit (17:22) ».
+    16:40, après le dernier soleil (16:06) ».
 - **Boucle** : on compare finir la boucle (`aller(T)`) et revenir sur ses pas (`retour(0)`). Tant que finir rentre
-  avant `D` : « Fin de la boucle vers 16:20 · nuit 17:22 ». Sinon, si revenir sur ses pas rentre plus tôt et avant
-  `D`, `H` est calculée comme en aller et retour, avec « (par le même chemin) ».
-- **Aller seulement** : « Arrivée vers 16:20 · nuit 17:22 » ; si l'arrivée dépasse `D`, l'alerte le dit ; la
-  question « revenir au départ » ne se pose que si l'utilisateur choisit « Aller et retour ».
-- **Arrondi** : `H` est arrondie aux **5 minutes inférieures** (13:43 → 13:40), les arrivées à la minute.
+  avant `D` : « Fin de la boucle vers 15:40 · dernier soleil 16:06 ». Sinon, si revenir sur ses pas rentre plus tôt
+  et avant `D`, `H` est calculée comme en aller et retour, avec « (par le même chemin) ».
+- **Aller seulement** : « Arrivée vers 15:40 · dernier soleil 16:06 » (le dernier soleil au point d'arrivée `T`) ; si
+  l'arrivée dépasse `D`, l'alerte le dit ; la question « revenir au départ » ne se pose que si l'utilisateur choisit
+  « Aller et retour ».
+- **Arrondi** : `H` est arrondie aux **5 minutes inférieures** (13:24 → 13:20), les arrivées à la minute.
 - **Quand on recalcule** : à chaque nouveau chemin BRouter, et au plus toutes les 30 s pendant la marche (la
   projection sur la ligne est déjà faite à chaque position par `GoTo.progress` et `AlertEngine`) ; le coût est celui
-  de quelques `TrackStatsCalculator.compute` sur des lignes de quelques centaines de points.
-- **Sans altitude** (carte ou trace sans altitudes) : temps sur la distance seule, dit « sans dénivelé connu ».
+  de quelques `TrackStatsCalculator.compute` sur des lignes de quelques centaines de points. `D` ne se recalcule pas à
+  chaque fois : l'horizon du point d'arrivée est calculé une fois par sortie (§ 2.3).
+- **Chemin sans altitudes** (carte ou trace sans altitudes) : temps sur la distance seule, dit « sans dénivelé
+  connu ». À ne pas confondre avec les altitudes autour du point d'arrivée, qui donnent `D` (§ 2.3).
 - **Hors du chemin** (« Aller vers ») : on garde la dernière heure calculée jusqu'au nouveau chemin.
 - **Profils Vélo, VTT, Voiture** d'« Aller vers » : pas d'heure de demi-tour (ni allure apprise ni retour par le
-  même chemin) ; l'arrivée après la nuit est seulement dite dans la pastille.
+  même chemin) ; l'arrivée après `D` est seulement dite dans la pastille.
 
 **Exemple vérifié par le prototype** (`python3 tools/sortie/demi_tour.py`) : départ du parking des Granges (1041 m) à
 09:07 ; à 12:05, 5,20 km, 520 m de montée et 50 m de descente faits (1511 m) ; la Pointe de la Combe (1932 m) est à
 3,06 km et 421 m de montée.
 
-| Allure | Sommet | Au parking par le sommet | Demi-tour, nuit 17:22 (fin du crépuscule) | nuit 16:48 (coucher) | nuit 16:06 (crêtes) |
+| Allure | Sommet | Au parking par le sommet | Demi-tour, dernier soleil 16:06 (par défaut) | coucher 16:48 (repli sans altitudes) | fin du crépuscule 17:22 |
 |---|---|---|---|---|---|
-| Règle DIN 33466 | 13:52 (1 h 47) | 16:58 | quitter le sommet avant 14:15 | 13:45, à 2,9 km d'ici, vers 1908 m | 13:20, à 2,2 km, vers 1810 m |
-| Apprise : plat 4,2 km/h, montée 330 m/h, descente 480 m/h, pauses 12 %, 15 % plus lent aujourd'hui | 14:12 (2 h 07) | 18:11 | **13:40**, à 2,4 km d'ici, vers 1839 m | 13:20, à 1,9 km, vers 1774 m | 13:00, à 1,3 km, vers 1696 m |
+| Règle DIN 33466 | 13:52 (1 h 47) | 16:58 | 13:20, à 2,2 km d'ici, vers 1810 m | 13:45, à 2,9 km, vers 1908 m | quitter le sommet avant 14:15 |
+| Apprise : plat 4,2 km/h, montée 330 m/h, descente 480 m/h, pauses 12 %, 15 % plus lent aujourd'hui | 14:12 (2 h 07) | 18:11 | **13:00**, à 1,3 km d'ici, vers 1696 m | 13:20, à 1,9 km, vers 1774 m | 13:40, à 2,4 km, vers 1839 m |
 
-La règle fixe dit « ça passe » ; l'allure de ce marcheur, ce jour-là, dit de faire demi-tour avant le sommet. C'est
-l'intérêt de N4. Les moments des aperçus en découlent : à 13:10 (ambre), sommet à 1,49 km, ↑ 205 m, 1 h 02 ; à 13:40,
-sommet à 770 m, ↑ 105 m, 32 min, et en revenant tout de suite, 7,49 km à refaire, au parking à 17:15 ; à 14:30, sur le
-retour, 1,59 km faits et 5,90 km restants, toujours au parking à 17:15.
+Pour rentrer au soleil, les deux allures disent de faire demi-tour avant le sommet, mais pas au même endroit : à 13:20
+et 2,2 km d'ici selon la règle DIN, à 13:00 et 1,3 km selon l'allure de ce marcheur ce jour-là. En suivant la règle
+fixe, il serait au parking vers 16:40, à l'ombre depuis 34 min. Avec la fin du crépuscule, la règle fixe dirait même
+« ça passe » (quitter le sommet avant 14:15). C'est l'intérêt de N4.
+
+Les moments des aperçus en découlent :
+
+- au départ, 09:07 (image 1c), à l'allure habituelle (pas encore de rythme du jour) : aller et retour au parking vers
+  17:00, après le dernier soleil ; demi-tour avant 13:00 (calcul 13:01), à 7,41 km du parking, vers 1815 m ;
+- 12:05 (images 3, 4 et 7) : demi-tour avant 13:00, à 1,3 km d'ici ;
+- 12:30, « Bientôt » (images 5 et 5b) : 5,80 km du parking, 1594 m ; sommet à 2,46 km, ↑ 338 m, 1 h 42 ;
+- 13:00, « Maintenant » (image 6) : 6,53 km du parking, 1694 m ; sommet à 1,73 km, ↑ 238 m, 1 h 12 ; en revenant tout
+  de suite, 6,53 km à refaire en 3 h 05, au parking vers 16:05 ;
+- 13:55, sur le retour (images 14 et 14a) : 1,82 km faits et 4,71 km restants, vers 1467 m, toujours au parking vers
+  16:05 ; avec le crochet du Lac Vert (image 14b), 5,35 km restants, au parking vers 16:14 ;
+- sans altitudes autour du parking (image 7b) : demi-tour avant 13:20 (calcul 13:24), au parking vers 16:40, avant le
+  coucher (16:48).
 
 ### 2.5 États et alertes
 
 | État | Quand | Ce qu'on voit |
 |---|---|---|
-| **Large** | `H` à plus de 30 min | « Demi-tour avant 13:40 · nuit 17:22 », gris (image 3, variante A) |
-| **Bientôt** | `H` dans moins de 30 min | la ligne en ambre ; **une** notification (image 5b) « Demi-tour dans 30 min (13:40) », « Pour être au parking avant la nuit (17:22). Par le sommet (14:12), au parking vers 18:11. », boutons « Revenir par le même chemin » et « Détails », vibration et son selon Réglages ▸ Alertes ; en variante C, le bandeau de la carte (image 5) |
-| **Maintenant** | `H` atteinte, objectif pas atteint | (image 6) la ligne en rouge, « Demi-tour maintenant · nuit 17:22 », et un bandeau **sous** la pastille, là où `TargetHud` met « Hors du chemin », dans le style des bandeaux de `FollowHud` (rose pâle, titre et une ligne) : « Il est 13:40 : faites demi-tour », « En revenant maintenant, au parking vers 17:15. » ; seule sa rangée de boutons est nouvelle : « Continuer » et « Revenir par le même chemin » (P41.7) au lieu de « Compris » ; notification avec les mêmes boutons, vibration et son |
-| **Trop tard** | même un demi-tour tout de suite rentre après `D` | la ligne en rouge « Au parking vers 17:40, après la nuit (17:22) » ; une notification, une seule fois |
-| **Au retour** | guidage « Revenir par le même chemin », ou boucle finie | « Au parking vers 17:15 · nuit 17:22 », gris (image 14) ; ambre si l'arrivée passe la nuit (image 14b, « Au parking vers 17:27 · nuit 17:22 ») |
+| **Large** | `H` à plus de 30 min | « Demi-tour avant 13:00 · dernier soleil 16:06 », gris (image 3, variante A) |
+| **Bientôt** | `H` dans moins de 30 min | la ligne en ambre ; **une** notification (image 5b) « Demi-tour dans 30 min (13:00) », « Pour rentrer au parking au soleil (jusqu'à 16:06). Par le sommet (14:12), au parking vers 18:11. », boutons « Revenir par le même chemin » et « Détails », vibration et son selon Réglages ▸ Alertes ; en variante C, le bandeau de la carte (image 5) |
+| **Maintenant** | `H` atteinte, objectif pas atteint | (image 6) la ligne en rouge, « Demi-tour maintenant · dernier soleil 16:06 », et un bandeau **sous** la pastille, là où `TargetHud` met « Hors du chemin », dans le style des bandeaux de `FollowHud` (rose pâle, titre et une ligne) : « Il est 13:00 : faites demi-tour », « En revenant maintenant, au parking vers 16:05. » ; seule sa rangée de boutons est nouvelle : « Continuer » et « Revenir par le même chemin » (P41.7) au lieu de « Compris » ; notification avec les mêmes boutons, vibration et son |
+| **Trop tard** | même un demi-tour tout de suite rentre après `D` | la ligne en rouge « Au parking vers 16:40, après le dernier soleil (16:06) » ; une notification, une seule fois |
+| **Au retour** | guidage « Revenir par le même chemin », ou boucle finie | « Au parking vers 16:05 · dernier soleil 16:06 », gris (image 14) ; ambre si l'arrivée passe la limite (image 14b, « Au parking vers 16:14 · dernier soleil 16:06 ») |
 
+- **Les mots suivent la source** de `D` (§ 2.3). Dans la ligne : « dernier soleil 16:06 », « coucher 16:48 », « nuit
+  17:22 », « limite 16:30 » (heure choisie), « retour prévu 17:00 » (heure confiée au veilleur). Dans les phrases :
+  « pour rentrer au parking au soleil (jusqu'à 16:06) », « pour être au parking avant le coucher du soleil (16:48) »,
+  « … avant la nuit (17:22) », « … avant 16:30 », « … à l'heure de retour prévue (17:00) ».
+- **La nuit reste dite** quand une arrivée la passe aussi, quelle que soit la source (« de nuit (17:22) ») : c'est
+  elle qui demande une lampe.
 - « Continuer » : plus de notification pour cette sortie ; la ligne reste, en rouge (« Par le sommet : au parking vers
-  18:11, après la nuit »).
+  18:11, de nuit (17:22) »).
 - Sans enregistrement en cours, le bouton du bandeau devient « Suivre le chemin du retour » : le premier chemin
   calculé depuis le départ (ou la trace suivie depuis son début), à l'envers (§ 2.1).
-- Hystérésis : un état ne recule que si `H` gagne 10 min (un replat ne fait pas clignoter l'alerte).
+- Hystérésis : un état ne recule que si `H` gagne 10 min (un replat ne fait pas clignoter l'alerte). Un changement de
+  source en cours de sortie (§ 2.3, altitudes arrivées) n'est pas retenu par elle.
 - Notifications : canal existant des alertes (`AndroidAlertNotifier`, celui de l'écart de trace), réglages
   Réglages ▸ Alertes ▸ Vibration et Son. « Vibrer en quittant le chemin » (Réglages ▸ Repères ▸ Aller vers un point)
   reste celui de « Hors du chemin » et ne s'applique pas au demi-tour.
 - Écran éteint : la ligne de la notification unique « ToolMap est actif en arrière-plan » (« Vers Pointe de la Combe ·
-  3,06 km · arrivée 14:12 ») gagne « · demi-tour 13:40 ».
+  3,06 km · arrivée 14:12 ») gagne « · demi-tour 13:00 ».
 
 ### 2.6 Où on le voit
 
 - **Avant de partir, dans la feuille de départ d'« Aller vers »** (image 1c, aujourd'hui 1b) : c'est le premier
-  endroit où la nuit se dit, avant « Partir ». Les chiffres passent à votre allure (« 8,26 km · ↑ 941 m · 4 h 25 ·
+  endroit où la limite se dit, avant « Partir ». Les chiffres passent à votre allure (« 8,26 km · ↑ 941 m · 4 h 25 ·
   arrivée 13:32 » au lieu de 4 h 16 et 13:23, question 4), et une ligne de la feuille (pas une pastille de la carte)
-  dit le retour : « Aller et retour : au parking vers 17:00 · nuit 17:22 », grise ; ambre si le retour passe la nuit
-  (« Aller et retour : au parking vers 17:40, après la nuit (17:22) »). Selon la question 3, « Aller seulement » dit
-  l'arrivée à la cible. Même feuille pour « Y aller » et « Définir comme cible ».
+  dit le retour. Dans l'exemple, elle est ambre, car l'aller et retour finit après le dernier soleil : « Aller et
+  retour : au parking vers 17:00, après le dernier soleil (16:06). Demi-tour avant 13:00 pour rentrer au soleil. » ;
+  elle est grise quand il rentre avant (« Aller et retour : au parking vers 15:40 · dernier soleil 16:06 »). Selon la
+  question 3, « Aller seulement » dit l'arrivée à la cible. Même feuille pour « Y aller » et « Définir comme cible ».
 - **Pendant la marche** (question 1) : **A** une bande en bas de la pastille de guidage (« Vers … » ou « Suivi : … »,
   image 3) ; **B** une puce à part, empilée sous la pastille là où `TargetHud` met « Hors du chemin » (image 4 ; si l'on
   quitte le chemin, « Hors du chemin » vient sous la puce) ; **C** rien en permanence, seulement les alertes « Bientôt »
   (images 5 et 5b), « Maintenant » (image 6) et « Trop tard ». Couleurs de A et B : grise, ambre dans les 30 dernières
   minutes, rouge à l'heure.
-- **Feuille « Heure de demi-tour »** (image 7), ouverte en touchant la bande (A), la puce (B) ou la notification :
-  - en tête, « Demi-tour avant 13:40 pour être au parking des Granges avant la nuit (17:22), par le même chemin et à
-    votre allure. » ;
-  - la frise de 12:00 à 18:30 : « Demi-tour à 13:40 » ramène au parking à 17:15 ; « Par le sommet (14:12) » ramène au
-    parking à 18:11, dans la nuit (zone sombre après 17:22) ;
-  - **Nuit** : « Fin du crépuscule · 17:22 aujourd'hui », choix « Fin du crépuscule », « Coucher du soleil »,
-    « Derrière les crêtes » (seulement quand P41.4 existe), « Heure choisie » ;
-  - **Marge avant la nuit** (question 2) : aucune, 15 ou 30 min pour cette sortie ;
+- **Feuille « Heure de demi-tour »** (image 7 ; sans altitudes, image 7b), ouverte en touchant la bande (A), la puce
+  (B) ou la notification :
+  - en tête, « Demi-tour avant 13:00 pour rentrer au parking des Granges au soleil (jusqu'à 16:06), par le même chemin
+    et à votre allure. » ;
+  - la frise de 12:00 à 18:30 : « Demi-tour à 13:00 » ramène au parking à 16:05, juste avant le dernier soleil ;
+    « Par le sommet (14:12) » ramène au parking à 18:11, de nuit ; une zone claire après le dernier soleil (16:06) et
+    une zone sombre après la fin du crépuscule (17:22), nommées sous l'axe ;
+  - **Rentrer avant** : « Le dernier soleil, derrière les crêtes · 16:06 », choix « Dernier soleil », « Coucher du
+    soleil », « Fin du crépuscule », « Heure choisie » ; sans altitudes, « · pas connu ici » et la note ambre du
+    § 2.3 ;
+  - **Marge** (question 2) : aucune, 15 ou 30 min pour cette sortie ;
   - **Compter le retour** (question 3) : « Aller et retour » ou « Aller seulement » ; une trace suivie en boucle compte
     la fin de la boucle, sans choix ;
   - **Votre allure** (question 4) : « Apprise sur 8 traces de randonnée · aujourd'hui 15 % plus lent que
@@ -263,8 +344,9 @@ retour, 1,59 km faits et 5,90 km restants, toujours au parking à 17:15.
     et 500 m/h) en la touchant.
   Les choix sont retenus pour les sorties suivantes (comme ceux de la feuille de départ d'« Aller vers »).
 - **Réglages ▸ Alertes** (images 8 et 9), entre « Écart toléré » et « Vibration » : « Heure de demi-tour »
-  (interrupteur, « Prévient quand il faut revenir pour être au départ avant la nuit », actif par défaut, question 14),
-  puis, s'il est actif, « Nuit » (« Fin du crépuscule · 17:22 aujourd'hui » ; mêmes quatre choix que la feuille).
+  (interrupteur, « Prévient quand il faut revenir pour être au départ à temps », actif par défaut, question 14), puis,
+  s'il est actif, « Rentrer avant » (« Le dernier soleil, derrière les crêtes, au point d'arrivée » ; mêmes quatre
+  choix que la feuille ; sans heure, puisqu'il n'y a pas encore de point d'arrivée).
 - **Réglages ▸ Repères ▸ Aller vers un point** (images 9b et 9c) : « Allure de marche » sous « Profil » (§ 2.2).
 - La pastille d'« Aller vers » donne la durée et l'arrivée à l'allure apprise (« 2 h 07 · arrivée 14:12 », image 3) ;
   celle du suivi gagne une arrivée (« Arrivée vers 16:20 »), qu'elle n'a pas aujourd'hui.
@@ -303,10 +385,10 @@ heure de départ : pourra venir avec P41.8, qui en a une) ; la météo.
   « Suivi de <nom> remplacé par le retour ».
 - Alerte d'écart et d'arrivée : celles du suivi, avec les réglages existants (50 m, 3 positions, arrivée à 30 m du
   départ), et un état d'arrivée **neuf** (§ 3.4).
-- **Pastille** (image 14) : « Retour au départ » au lieu de « Suivi : <nom> », la barre, « 1,59 km parcourus ·
-  5,90 km restants », « Écart : 6 m », « Arrêter » (arrête le guidage, pas l'enregistrement), et avec P41.6 la ligne
-  « Au parking vers 17:15 · nuit 17:22 ». Pas de « Sens inverse » : il ramènerait vers le point de demi-tour. La puce
-  d'enregistrement continue (« 5 h 23 · 9,08 km »).
+- **Pastille** (image 14) : « Retour au départ » au lieu de « Suivi : <nom> », la barre, « 1,82 km parcourus ·
+  4,71 km restants », « Écart : 6 m », « Arrêter » (arrête le guidage, pas l'enregistrement), et avec P41.6 la ligne
+  « Au parking vers 16:05 · dernier soleil 16:06 ». Pas de « Sens inverse » : il ramènerait vers le point de
+  demi-tour. La puce d'enregistrement continue (« 4 h 48 · 8,35 km »).
 - Arrivé au départ : le message d'arrivée du suivi ; l'enregistrement continue jusqu'à ce que l'utilisateur l'arrête.
 - Enregistrement arrêté pendant le retour : le guidage continue sur la trace figée.
 
@@ -317,10 +399,10 @@ fait dans les deux sens sur le même sentier. Dans l'exemple, un crochet de 0,64
 
 - **A** (recommandé, image 14a) : le retour saute les culs-de-sac et seulement eux : un morceau de la trace parcouru
   aller puis retour, à moins de 15 m de lui-même, **en sens contraires**, et qui finit en impasse. Le retour suit le
-  sentier principal : 5,90 km restants à 14:30, au parking vers 17:15, avant la nuit. Les lacets et les boucles ne
-  sont jamais coupés : deux passages proches parcourus dans le même sens ne sont pas un cul-de-sac.
-- **B** (image 14b) : on suit exactement le chemin de l'aller, crochet compris : 6,54 km restants, au parking vers
-  17:27, après la nuit (ligne ambre). Et si l'on saute le crochet quand même, le suivi annonce « Hors de la trace » à
+  sentier principal : 4,71 km restants à 13:55, au parking vers 16:05, avant le dernier soleil. Les lacets et les
+  boucles ne sont jamais coupés : deux passages proches parcourus dans le même sens ne sont pas un cul-de-sac.
+- **B** (image 14b) : on suit exactement le chemin de l'aller, crochet compris : 5,35 km restants, au parking vers
+  16:14, après le dernier soleil (ligne ambre). Et si l'on saute le crochet quand même, le suivi annonce « Hors de la trace » à
   tort.
 - **C** (déconseillé) : on coupe aussi les boucles là où la trace se recroise à moins de 15 m. Plus court encore, mais
   dans des lacets serrés, deux virages passent à moins de 15 m l'un de l'autre : couper renverrait droit dans la pente.
@@ -374,7 +456,10 @@ décider avec la reproduction.
     (P41.6) quand il y en a une (« D'après « Aller vers » Pointe de la Combe et votre allure · avant la nuit
     (17:22) »), arrondi au quart d'heure supérieur (16:58 → 17:00) ; « Changer ». **Si l'heure choisie passe la nuit**
     (§ 2.3), la ligne passe en ambre, « après la nuit (17:22) », et la feuille propose de partir plus tôt ou de
-    prévoir une lampe : l'alarme reste réglée à l'heure choisie ;
+    prévoir une lampe : l'alarme reste réglée à l'heure choisie. Ici, c'est bien la **nuit** (fin du crépuscule) qui
+    compte, quelle que soit la limite de l'alerte de demi-tour : l'heure de retour règle l'alarme du veilleur, et la
+    mise en garde porte sur la lampe. L'alerte de demi-tour, elle, vise la plus tôt de sa limite (le dernier soleil,
+    16:06 le mardi) et de l'heure confiée (§ 2.3) ;
   - **Marge avant l'alarme** : 15 min, 30 min, 1 h, 2 h (question 8 ; 30 min par défaut), puis « Son téléphone sonnera
     à 17:30. » ;
   - **Itinéraire** : la trace suivie, l'itinéraire ou la cible d'« Aller vers » s'il y en a (petite carte, « Aller
@@ -405,7 +490,8 @@ décider avec la reproduction.
   près du départ, la même question. Jamais de fin de sortie annoncée toute seule (question 12).
 - « Changer l'heure » : nouvelle heure envoyée ; tant que le veilleur n'a pas répondu « alarme réglée pour 18:30 », le
   bloc dit « Pas encore reçu : son téléphone sonnera à l'ancienne heure (17:30) ».
-- Avec P41.6, l'heure de retour confiée sert d'heure limite au demi-tour si elle est plus tôt que la nuit (§ 2.3).
+- Avec P41.6, l'heure de retour confiée sert d'heure limite au demi-tour si elle est plus tôt que la limite choisie
+  (le dernier soleil par défaut, § 2.3).
 
 ### 4.4 Chez le veilleur
 
@@ -547,12 +633,17 @@ Aucun journal ni ticket ne contient ces textes (`ProblemScrubber`).
 
 ## 5. Liens avec les autres sessions
 
-- **`p41-relief` (P41.4)**, lu sur sa branche le 2026-12-08 (`docs/specs/relief-soleil-vue.md` § 11.1) : le coucher
-  et le crépuscule viennent de `SunDay` (P41.4.1, sans altitudes) ; la source « Derrière les crêtes » attend `Horizon`
-  et `TerrainSun.lastDirectSun` (P41.4) et n'est pas proposée avant. La brique `fr.toolmap.core.sun` est commune : la
-  première session à la coder la pose, l'autre la reprend. **Sa question 6 décide de la nuit pour les deux sessions**
-  (a fin du crépuscule civil 17:22, recommandée ; b coucher 16:48 ; c derrière les crêtes 16:06) ; ma question 2 ne
-  porte plus que sur la marge.
+- **`p41-relief` (P41.4)**, lu sur sa branche le 2026-12-08 (`docs/specs/relief-soleil-vue.md` § 9 et § 11.1) :
+  **sa question 6 est tranchée** (réponse c, le dernier soleil derrière les crêtes au point d'arrivée, choix de
+  l'utilisateur du 2026-12-08). L'alerte de demi-tour dépend donc de `Horizon` et de `TerrainSun.lastDirectSun`
+  (P41.4) pour sa source par défaut, et de `SunDay` (P41.4.1) pour le repli et les autres sources. La brique
+  `fr.toolmap.core.sun` est commune : la première session à la coder la pose, l'autre la reprend. **Sa question 7 (les
+  altitudes d'une zone hors ligne) reste ouverte** ; c'est elle qui décide si l'alerte a ses altitudes hors ligne.
+  Avec sa réponse a (une ligne « Altitudes (soleil, vue) » dans « Enregistrer une zone », cochée quand l'outil a
+  servi), il reste à décider avec elle si la ligne est aussi cochée quand l'alerte de demi-tour vise le dernier soleil
+  (son réglage par défaut : ≈ 14 Mo de plus pour une zone de 10 × 10 km), ou si l'on compte sur le réseau au départ.
+  Avec sa réponse b, l'alerte vit sur le repli du § 2.3 là où aucune altitude n'est enregistrée. Ma question 2 ne
+  porte que sur la marge, ma question 15 sur le repli.
 - **`p41-sans-reseau` (P41.9)** : le SMS chiffré entre membres pourra porter l'état court d'une sortie (« terminée »,
   « nouvelle heure ») et la dernière position (§ 4.5).
 - **`p41-interface` (P41.16, mode nuit rouge)** : l'écran d'alarme du veilleur suit le thème ; en mode nuit rouge, le
@@ -562,9 +653,11 @@ Aucun journal ni ticket ne contient ces textes (`ProblemScrubber`).
 
 - **JVM (`:core`)** : `PaceLearnerTest` (traces synthétiques à allure connue : vitesses retrouvées à 2 % près ;
   pauses sorties du temps de déplacement ; classe sans données → DIN ; tronçon en voiture sans effet sur la médiane) ;
-  `NightClockTest` (choix de la source, marge, la plus tôt de la nuit et de l'heure confiée, jour et nuit polaires,
-  passage de minuit ; le soleil lui-même est testé par P41.4.1) ; `TurnaroundTest` (l'exemple du § 2.4 au mètre et à
-  la minute, les trois modes, « trop tard », sans altitude, hystérésis) ; `FollowRefTest` (`untilMillis` lu et
+  `ReturnLimitTest` (choix de la source ; dernier soleil sur un horizon synthétique ; repli sur le coucher sans
+  altitudes, horizon partiel, pas de soleil au point d'arrivée, soleil déjà passé au départ ; marge ; la plus tôt de
+  la limite et de l'heure confiée ; jour et nuit polaires ; passage de minuit ; le soleil et l'horizon eux-mêmes sont
+  testés par P41.4) ; `TurnaroundTest` (l'exemple du § 2.4 au mètre et à la minute, les trois modes, « trop tard »,
+  chemin sans altitudes, hystérésis, changement de source en cours de sortie) ; `FollowRefTest` (`untilMillis` lu et
   écrit, ancien JSON sans le champ) ; `SpurCutterTest` (si la question 6 est A : le crochet du Lac Vert sauté, des
   lacets serrés et une boucle jamais coupés) ; `OutingWireTest` (aller-retour binaire, fusion des deux moitiés dans
   tous les ordres, états définitifs, version ancienne qui jette la trame) ; `MeshNodeOutingTest` (rejeu à une nouvelle
