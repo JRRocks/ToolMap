@@ -258,7 +258,7 @@ quelques secondes.
 |---|---|
 | Calé strictement sur le GPS (Q1 B) | aucun coût, mais au bivouac, sans enregistrement, aucune mesure de la nuit : c'est l'exemple même de la proposition |
 | Capteur allumé en continu, mesures groupées par le capteur (`maxReportLatencyUs`) | un capteur ordinaire (« non-wake-up ») ne réveille pas le téléphone et écrase ses plus vieilles mesures quand sa file est pleine ; la version « wake-up » du baromètre est rare ; la taille de la file dépend du téléphone. Rien de sûr sans vrai téléphone (relevé prévu, § 11.3) |
-| Service au premier plan permanent (Q1 D) | une ligne de plus dans la notification de ToolMap, et le capteur ne livre ses mesures que téléphone réveillé : il faudrait tenir le processeur réveillé toute la nuit (+50 mA d'après les valeurs d'exemple, soit ≈ 500 mAh pour 10 h) |
+| Service au premier plan permanent (Q1 D) | une ligne de plus dans la notification de ToolMap, et le capteur ne livre ses mesures que téléphone réveillé : il faudrait tenir le processeur réveillé toute la nuit (+50 mA d'après les valeurs d'exemple, soit ≈ 680 mAh pour la nuit de l'histoire, 17 h à 6 h 30, ≈ 15 % de la batterie ; aperçu 12) |
 | WorkManager périodique | 15 min au mieux, et repoussé en sommeil jusqu'aux fenêtres de maintenance, espacées de plusieurs heures |
 | Alarme exacte (`setExactAndAllowWhileIdle`) | même limite en sommeil, et permission « Alarmes et rappels » |
 
@@ -323,7 +323,7 @@ Après « Écart toléré », avant « Vibration » :
 |---|---|---|
 | Alerte de chute de pression · « Baromètre : prévient quand la pression baisse vite » | interrupteur | allumé (Q7) |
 | Baisse qui déclenche l'alerte · « 3 hPa en 3 h » | curseur, de 2 à 6 hPa par pas de 0,5 | 3 hPa (Q2) |
-| Mesurer aussi GPS éteint · « Une mesure toutes les 10 min, moins de 1 % de batterie par jour » | interrupteur | allumé (Q1 A) |
+| Mesurer aussi GPS éteint · « Toutes les 10 min : moins de 1 % de batterie par jour » | interrupteur | allumé (Q1 A) |
 
 Les deux dernières lignes ne se montrent que si l'alerte est allumée. Nouveaux champs de `AlertSettings` (valeurs par
 défaut, donc sans migration) : `pressureDropEnabled`, `pressureDropHpa`, `pressureWatchWithoutGps`.
@@ -335,7 +335,7 @@ défaut, donc sans migration) : `pressureDropEnabled`, `pressureDropHpa`, `press
 | Panneau | « Pression » ; « 1 008 hPa · stable » ; « 1 008 hPa · en baisse : −1,8 hPa en 3 h » ; « 1 008 hPa · baisse rapide : −3,4 hPa en 3 h » ; « Pas encore de mesure » |
 | Écran | « Baromètre » ; « 24 h » ; « 3 jours » ; « Dernière mesure : il y a %s · au repos / en marche / sans position » ; « Pression mesurée : %1$s à %2$s » ; « Seuil d'alerte : %s en 3 h » ; « Pas de mesure entre %1$s et %2$s : Android a mis ToolMap en pause » ; « Une tendance, pas une prévision : une baisse rapide annonce souvent une dégradation dans les heures qui suivent. » |
 | Notification | « Pression en baisse rapide » ; « %1$s en 3 h (%2$s). Le temps peut se dégrader : c'est une tendance, pas une prévision. » ; « Voir la courbe » |
-| Réglages | « Alerte de chute de pression » ; « Baromètre : prévient quand la pression baisse vite » ; « Baisse qui déclenche l'alerte » ; « %s en 3 h » ; « Mesurer aussi GPS éteint » ; « Une mesure toutes les 10 min, moins de 1 % de batterie par jour » ; « Ce téléphone n'a pas de baromètre » |
+| Réglages | « Alerte de chute de pression » ; « Baromètre : prévient quand la pression baisse vite » ; « Baisse qui déclenche l'alerte » ; « %s en 3 h » ; « Mesurer aussi GPS éteint » ; « Toutes les 10 min : moins de 1 % de batterie par jour » ; « Ce téléphone n'a pas de baromètre » |
 
 ## 10. Architecture
 
