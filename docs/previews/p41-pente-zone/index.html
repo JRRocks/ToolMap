@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P41.1 et P41.2 — Pente, avalanche, zone et saison : aperçus</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+*{box-sizing:border-box}
+body{font-family:Roboto,system-ui,sans-serif;margin:0;background:#DDE5E8;color:#122027}
+main{max-width:700px;margin:0 auto}
+.intro,section{background:#fff;padding:18px 16px 16px;margin:0 0 14px}
+h1{font-size:22px;line-height:28px;font-weight:500;margin:0 0 8px;color:#163A4A}
+h2{font-size:19px;line-height:25px;font-weight:500;margin:0 0 6px;color:#163A4A}
+h2 .q{font-size:13px;font-weight:500;background:#163A4A;color:#fff;border-radius:10px;padding:1px 8px;
+vertical-align:3px;margin-left:6px}
+p,li{font-size:14.5px;line-height:21px;color:#506169;margin:6px 0}
+b{color:#122027;font-weight:500}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.grid img{width:100%;display:block;border:1px solid #D5DEE2;border-radius:6px}
+.links{font-size:12.5px;line-height:18px}
+a{color:#0B5B57}
+</style>
+</head>
+<body>
+<main>
+<div class="intro">
+<h1>P41.1 et P41.2 — Pente, avalanche, zone et saison : aperçus</h1>
+<p>Conception seulement, aucun code de l'application. Chaque image est un écran de téléphone (360 × 760 dp) avec
+son étiquette : <b>Actuel</b> (ce que fait l'application aujourd'hui), <b>Proposé</b>, <b>Variante</b> quand un
+choix se pose, <b>Recommandé</b> pour mon choix.</p>
+<ul>
+<li>L'état actuel vient du test de rendu <b>MapsPanelRenderTest</b> (Robolectric) ou d'une <b>reconstitution</b>
+fidèle du code Compose ; chaque image dit laquelle.</li>
+<li>Les cartes sont calculées sur le vrai relief (Mapzen Terrain Tiles, ≈ 30 m), mais le fond et IGN Pentes sont
+<b>reconstitués</b> : les serveurs de l'IGN étaient fermés à la session.</li>
+<li>Les bulletins sont <b>des exemples</b>, pas de vrais bulletins.</li>
+</ul>
+<p>Questions : <a href="questions.md">questions.md</a> · rapport : <a href="rapport.md">rapport.md</a> ·
+spécification : <a href="../../specs/slope-zone-maps.md">docs/specs/slope-zone-maps.md</a></p>
+</div>
+<section><h2>Aujourd'hui</h2><p>Ce que l'application fait aujourd'hui : deux conditions d'affichage (zoom, altitude) et, dans « Rando Hiver », IGN Pentes partout pareil, quel que soit le bulletin.</p><div class="grid"><a href="01-actuel-conditions.png"><img src="01-actuel-conditions.png" alt="01-actuel-conditions" loading="lazy"></a><a href="01-actuel-carte.png"><img src="01-actuel-carte.png" alt="01-actuel-carte" loading="lazy"></a></div><p class="links">HTML : <a href="ecrans/01-actuel-conditions.html">01-actuel-conditions</a> · <a href="ecrans/01-actuel-carte.html">01-actuel-carte</a></p></section>
+<section><h2>Le panneau « Conditions d'affichage » <span class="q">Q1</span></h2><p>Pente, orientation, zone, saison et bulletin s'ajoutent aux conditions de chaque calque. Trois façons de les ranger ; recommandée : A, une ligne par condition ajoutée.</p><div class="grid"><a href="02-A-panneau.png"><img src="02-A-panneau.png" alt="02-A-panneau" loading="lazy"></a><a href="02-A-ajout.png"><img src="02-A-ajout.png" alt="02-A-ajout" loading="lazy"></a><a href="03-B-panneau.png"><img src="03-B-panneau.png" alt="03-B-panneau" loading="lazy"></a><a href="04-C-panneau.png"><img src="04-C-panneau.png" alt="04-C-panneau" loading="lazy"></a></div><p class="links">HTML : <a href="ecrans/02-A-panneau.html">02-A-panneau</a> · <a href="ecrans/02-A-ajout.html">02-A-ajout</a> · <a href="ecrans/03-B-panneau.html">03-B-panneau</a> · <a href="ecrans/04-C-panneau.html">04-C-panneau</a></p></section>
+<section><h2>Les couleurs de la couche « Risque d'avalanche » <span class="q">Q2</span></h2><p>Même lieu, même bulletin d'exemple (3 au-dessus de 2200 m, 2 en dessous, versants NO à E). Couleur forte sur les versants du bulletin, pâle sur les autres, rien sous 30°. Recommandé : B, échelle chaude sans vert.</p><div class="grid"><a href="05-A-couleurs.png"><img src="05-A-couleurs.png" alt="05-A-couleurs" loading="lazy"></a><a href="05-B-couleurs.png"><img src="05-B-couleurs.png" alt="05-B-couleurs" loading="lazy"></a><a href="05-C-couleurs.png"><img src="05-C-couleurs.png" alt="05-C-couleurs" loading="lazy"></a><a href="05-D-couleurs.png"><img src="05-D-couleurs.png" alt="05-D-couleurs" loading="lazy"></a><a href="05-E-couleurs.png"><img src="05-E-couleurs.png" alt="05-E-couleurs" loading="lazy"></a></div><p class="links">HTML : <a href="ecrans/05-A-couleurs.html">05-A-couleurs</a> · <a href="ecrans/05-B-couleurs.html">05-B-couleurs</a> · <a href="ecrans/05-C-couleurs.html">05-C-couleurs</a> · <a href="ecrans/05-D-couleurs.html">05-D-couleurs</a> · <a href="ecrans/05-E-couleurs.html">05-E-couleurs</a></p></section>
+<section><h2>Le bulletin : fiche, expiration, clé, premier usage <span class="q">Q6, Q7</span></h2><p>Toucher un massif ouvre sa fiche ; un bulletin expiré ou absent se voit (hachures) ; chacun règle sa propre clé Météo-France.</p><div class="grid"><a href="06-bulletin.png"><img src="06-bulletin.png" alt="06-bulletin" loading="lazy"></a><a href="06-expire.png"><img src="06-expire.png" alt="06-expire" loading="lazy"></a><a href="07-cle.png"><img src="07-cle.png" alt="07-cle" loading="lazy"></a><a href="16-premiere-fois.png"><img src="16-premiere-fois.png" alt="16-premiere-fois" loading="lazy"></a></div><p class="links">HTML : <a href="ecrans/06-bulletin.html">06-bulletin</a> · <a href="ecrans/06-expire.html">06-expire</a> · <a href="ecrans/07-cle.html">07-cle</a> · <a href="ecrans/16-premiere-fois.html">16-premiere-fois</a></p></section>
+<section><h2>IGN Pentes et SnowBase Map selon le bulletin <span class="q">Q3, Q4, Q8</span></h2><p>« Adapter IGN pente et OpenSnowMap » au bulletin : IGN Pentes garde ses couleurs, le bulletin règle son opacité ; SnowBase Map s'arrête à la limite de la neige du jour.</p><div class="grid"><a href="08-ign-bulletin.png"><img src="08-ign-bulletin.png" alt="08-ign-bulletin" loading="lazy"></a><a href="09-neige-actuel.png"><img src="09-neige-actuel.png" alt="09-neige-actuel" loading="lazy"></a><a href="09-neige-propose.png"><img src="09-neige-propose.png" alt="09-neige-propose" loading="lazy"></a></div><p class="links">HTML : <a href="ecrans/08-ign-bulletin.html">08-ign-bulletin</a> · <a href="ecrans/09-neige-actuel.html">09-neige-actuel</a> · <a href="ecrans/09-neige-propose.html">09-neige-propose</a></p></section>
+<section><h2>Massifs et pays <span class="q">Q10</span></h2><p>Un bulletin par massif, hachures sans bulletin ; chaque carte nationale dans son pays (Chamonix – Zermatt).</p><div class="grid"><a href="10-massifs.png"><img src="10-massifs.png" alt="10-massifs" loading="lazy"></a><a href="11-pays-actuel.png"><img src="11-pays-actuel.png" alt="11-pays-actuel" loading="lazy"></a><a href="11-pays-propose.png"><img src="11-pays-propose.png" alt="11-pays-propose" loading="lazy"></a></div><p class="links">HTML : <a href="ecrans/10-massifs.html">10-massifs</a> · <a href="ecrans/11-pays-actuel.html">11-pays-actuel</a> · <a href="ecrans/11-pays-propose.html">11-pays-propose</a></p></section>
+<section><h2>Zone et saison <span class="q">Q9, Q11</span></h2><p>La zone d'un calque : un pays, un massif ou une forme dessinée, dedans ou dehors ; sa saison : des dates, chaque année.</p><div class="grid"><a href="12-zone-pays.png"><img src="12-zone-pays.png" alt="12-zone-pays" loading="lazy"></a><a href="13-zone-forme.png"><img src="13-zone-forme.png" alt="13-zone-forme" loading="lazy"></a><a href="14-saison.png"><img src="14-saison.png" alt="14-saison" loading="lazy"></a></div><p class="links">HTML : <a href="ecrans/12-zone-pays.html">12-zone-pays</a> · <a href="ecrans/13-zone-forme.html">13-zone-forme</a> · <a href="ecrans/14-saison.html">14-saison</a></p></section>
+<section><h2>Liste des calques et fiche du calque</h2><p>Les nouveaux sous-titres dans la liste et le résumé des conditions dans la fiche.</p><div class="grid"><a href="15-calques.png"><img src="15-calques.png" alt="15-calques" loading="lazy"></a><a href="15-fiche.png"><img src="15-fiche.png" alt="15-fiche" loading="lazy"></a></div><p class="links">HTML : <a href="ecrans/15-calques.html">15-calques</a> · <a href="ecrans/15-fiche.html">15-fiche</a></p></section>
+</main>
+</body>
+</html>

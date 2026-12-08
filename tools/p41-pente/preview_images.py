@@ -260,14 +260,22 @@ def draw_all(out):
     rgba = reduction_rgba(s1.elev, s1.t, s1.sector, fr03)
     save(sp.to_image(sp.over(winter, rgba)), out, "carte-risque-E.png")
 
-    # A layer drawn by the user's own conditions: IGN slopes, N / NE / E / NO faces, above 2200 m.
+    # Expired bulletin: no colours, grey hatches over the massif.
+    a = hatch(s1.h, s1.w, spacing=18, width=4) * 0.30
+    save(sp.to_image(over_rgb(winter, np.full_like(winter, 0.42), a)), out, "carte-expire.png")
+
+    # A layer drawn by the user's own conditions: IGN slopes of 35° and more, NO / N / NE / E faces, above 2200 m.
     cond = ign_slope_rgba(s1.t)
-    cond[..., 3] *= sp.aspect_alpha(s1.sector, fr03["exposed"]) * sp.elevation_alpha(s1.elev, low=2200.0)
+    cond[..., 3] *= (sp.aspect_alpha(s1.sector, fr03["exposed"]) * sp.elevation_alpha(s1.elev, low=2200.0)
+                     * sp.slope_alpha(s1.t, 35.0))
     save(sp.to_image(sp.over(winter, cond)), out, "carte-conditions.png")
 
     # The winter map above the snow line of the bulletin (north 1400 m, south 1800 m), the summer map below.
     a = snow_alpha(s1.elev, s1.sector, fr03["snow_north"], fr03["snow_south"])
     save(sp.to_image(over_rgb(summer, winter, a)), out, "carte-neige.png")
+    # Today: « Rando Hiver » shows SnowBase Map above a fixed 1550 m on every face.
+    a = snow_alpha(s1.elev, s1.sector, 1550.0, 1550.0)
+    save(sp.to_image(over_rgb(summer, winter, a)), out, "carte-neige-actuel.png")
 
     # A zone drawn by the user (a shape of the Draw mode): slopes only inside it.
     zone = [[(6.882, 45.998), (6.915, 46.012), (6.948, 45.996), (6.940, 45.968), (6.900, 45.962)]]
@@ -296,6 +304,9 @@ def draw_all(out):
         if inside.max() <= 0:
             continue
         shown.append(rid)
+        ys, xs = np.nonzero(inside > 0.5)
+        if len(xs):
+            print(f"  label {rid}: x {xs.mean():.0f} y {ys.mean():.0f} ({len(xs)} px)")
         if rid in NO_BULLETIN:
             a = hatch(s2.h, s2.w) * 0.35 * inside
             prem += 0.45 * a[..., None]
