@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P41.16 · Mode nuit rouge — aperçus</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<!--
+  Previews of the red night mode (P41.16, A7). One section = one image (img/<id>.png, 412 CSS px wide, rendered at 2x).
+  « Actuel » screens are rebuilt from the Compose code (MainMenu.kt, PanelParts.kt, MapInfoBoxes.kt, SettingsEntries.kt),
+  with the colours measured on the Robolectric renders of 0.4.293 (img/rendu-*.png). The map is a crop of an emulator
+  capture already in the repository (docs/previews/p24-images/emulateur-0.4.72-z11.png).
+  How the phone does it, and how this page imitates it:
+  - today's night mode multiplies the raster layers by 1 - 60 % (raster-brightness-max) = CSS brightness(.4);
+  - the red mode puts a colour matrix on the whole window (Android ColorMatrixColorFilter, sRGB values):
+    R' = 0.2126 R + 0.7152 G + 0.0722 B, G' = B' = 0 = the SVG filter #rouge below (color-interpolation-filters sRGB);
+  - what the system draws itself (status bar, navigation bar, keyboard, notifications) is outside the app's windows and
+    stays in its colours: here, .sys elements drawn outside the filtered layer.
+-->
+<style>
+  :root {
+    --shell: #133442; --panel: #11222A; --tile: #213842; --popup: #1A2F38; --on: #DDE7EA; --onv: #A9BAC1;
+    --div: #2C4049; --primary: #7FD6D1; --accent: #5CC9C2; --on-shell-v: #B4C7CF; --on-tile: #CDEBF3; --seg: #0E4F4B;
+  }
+  body { margin: 0; background: #F2F5F6; font-family: Roboto, "Segoe UI", Arial, sans-serif; }
+  section { width: 412px; margin: 0 auto 28px; }
+  .cap { height: 78px; box-sizing: border-box; padding: 9px 4px 0; color: #122027; font-size: 15px; font-weight: 500; line-height: 1.3; }
+  .cap small { display: block; font-size: 12.5px; font-weight: 400; color: #506169; }
+  .screen { width: 412px; height: 892px; position: relative; overflow: hidden; background: var(--panel); color: var(--on); }
+  .layer { position: absolute; inset: 0; }
+  .red { filter: url(#rouge); }
+  svg.ic { width: 24px; height: 24px; fill: var(--on); flex: none; }
+
+  /* The map and what is drawn on it. */
+  .map { position: absolute; inset: 0; background: url(img/carte-ign.jpg) 0 0 / 412px 892px no-repeat; }
+  .map.dark60 { filter: brightness(.4); }
+  .map.neg { filter: invert(1); }
+  svg.ov { position: absolute; left: 0; top: 0; width: 412px; height: 892px; }
+  .chips { position: absolute; left: 14px; top: 14px; display: flex; flex-direction: column; gap: 7px; align-items: flex-start; }
+  .chip { min-height: 37px; box-sizing: border-box; padding: 0 12px 0 10px; border-radius: 14px; background: rgba(17, 34, 42, .92);
+          display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 500; color: var(--on); box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+  .chip svg.ic { width: 18px; height: 18px; fill: var(--primary); }
+  .scalebar { display: inline-block; width: 52px; height: 6px; border: 2px solid var(--on); border-top: 0; }
+  .zoom { position: absolute; right: 14px; bottom: 106px; display: flex; flex-direction: column; gap: 12px; }
+  .zoom span { width: 50px; height: 50px; border-radius: 50%; background: var(--panel); display: flex; align-items: center; justify-content: center;
+               box-shadow: 0 2px 5px rgba(0, 0, 0, .45); }
+  .zoom svg.ic { fill: var(--primary); width: 27px; height: 27px; }
+
+  .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: var(--shell); display: flex; }
+  .it { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 15px; font-weight: 500; color: #fff; }
+  .it svg.ic { width: 26px; height: 26px; fill: #fff; }
+  .it > svg.ic { margin: 4px 0; }
+  .pill { width: 64px; height: 34px; border-radius: 17px; background: var(--primary); display: flex; align-items: center; justify-content: center; }
+  .pill svg.ic { fill: #06302E; }
+
+  /* The main menu (MainMenu.kt, BarPanel). */
+  .panel { position: absolute; left: 14px; right: 14px; bottom: 102px; background: var(--panel); border-radius: 21px; overflow: hidden;
+           box-shadow: 0 4px 18px rgba(0, 0, 0, .4); }
+  .pband { height: 64px; background: var(--shell); display: flex; align-items: center; gap: 16px; padding: 0 8px 0 20px; }
+  .pband svg.ic { width: 28px; height: 28px; fill: #fff; }
+  .pt { font-size: 21px; font-weight: 500; color: #fff; line-height: 1.15; }
+  .ps { font-size: 14.5px; color: var(--on-shell-v); }
+  .help { margin-left: auto; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; }
+  .help svg.ic { fill: #fff; width: 27px; height: 27px; }
+  .pbody { padding: 9px 0; }
+  .row { display: flex; align-items: center; min-height: 66px; padding: 0 12px 0 21px; gap: 25px; box-sizing: border-box; }
+  .row.short { min-height: 58px; }
+  .row .txt { flex: 1; padding: 6px 0; }
+  .row .t { font-size: 18.3px; color: var(--on); }
+  .row .s { font-size: 14.5px; color: var(--onv); margin-top: 3px; }
+  .row svg.trail { fill: var(--onv); }
+  .row .seg { margin-top: 10px; }
+  hr { border: 0; border-top: 1px solid var(--div); margin: 4px 0; }
+  .sw { width: 59px; height: 36px; border-radius: 18px; box-sizing: border-box; position: relative; flex: none; margin-left: 9px; }
+  .sw.on { background: var(--accent); }
+  .sw.on::after { content: ""; position: absolute; right: 4px; top: 4px; width: 28px; height: 28px; border-radius: 50%; background: #003734; }
+  .sw.off { border: 2px solid #8FA3AB; background: var(--tile); }
+  .sw.off::after { content: ""; position: absolute; left: 7px; top: 8px; width: 18px; height: 18px; border-radius: 50%; background: var(--onv); }
+  .tiles { border-top: 1px solid var(--div); display: flex; gap: 9px; padding: 10px 14px 12px; }
+  .tile { flex: 1; height: 88px; background: var(--tile); border-radius: 15px; display: flex; flex-direction: column; align-items: center;
+          justify-content: center; gap: 9px; font-size: 15px; font-weight: 500; color: var(--on-tile); }
+  .tile svg.ic { width: 27px; height: 27px; fill: var(--on-tile); }
+
+  /* Segmented buttons (the theme choice of Réglages, M3 SegmentedButton). */
+  .seg { display: flex; height: 44px; border: 1.5px solid #6F8790; border-radius: 22px; overflow: hidden; }
+  .seg span { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15.5px; font-weight: 500; color: var(--on);
+              border-left: 1.5px solid #6F8790; }
+  .seg span:first-child { border-left: 0; }
+  .seg span.sel { background: var(--seg); color: #BFEFEB; }
+  .seg span.sel::before { content: "✓"; font-size: 15px; }
+
+  /* Settings (SettingsScreen, Affichage tab). */
+  .topbar { height: 73px; background: var(--shell); display: flex; align-items: center; padding: 0 6px 0 16px; color: #fff; }
+  .topbar .tt { font-size: 25px; margin-left: 26px; flex: 1; }
+  .topbar svg.ic { fill: #fff; width: 27px; height: 27px; margin: 0 10px; }
+  .tabs { height: 55px; background: var(--shell); display: flex; align-items: stretch; gap: 30px; padding: 0 0 0 20px; white-space: nowrap; overflow: hidden; }
+  .tabs span { font-size: 16.5px; font-weight: 500; color: var(--on-shell-v); display: flex; align-items: center; position: relative; }
+  .tabs span.sel { color: #fff; }
+  .tabs span.sel::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--primary); }
+  .set { display: flex; gap: 20px; padding: 14px 16px 12px 19px; }
+  .set > svg.ic { width: 27px; height: 27px; fill: var(--onv); margin-top: 3px; }
+  .set .txt { flex: 1; }
+  .set .t { font-size: 18.3px; color: var(--on); line-height: 1.3; }
+  .set .s { font-size: 16px; color: var(--onv); line-height: 1.38; margin-top: 2px; }
+  .set .sw { margin-top: 4px; }
+  .full { padding: 2px 20px 8px 22px; }
+  .slider { position: relative; height: 46px; margin: 4px 0 0 46px; }
+  .slider .a { position: absolute; left: 0; top: 15px; height: 16px; border-radius: 8px 3px 3px 8px; background: var(--primary); }
+  .slider .b { position: absolute; right: 0; top: 15px; height: 16px; border-radius: 3px 8px 8px 3px; background: var(--seg); }
+  .slider .k { position: absolute; top: 0; width: 4px; height: 46px; border-radius: 2px; background: var(--primary); }
+  .slabel { margin: 6px 0 0 46px; font-size: 16px; color: var(--onv); }
+  .new { outline: 2px dashed #F0B784; outline-offset: -3px; border-radius: 10px; }
+
+  /* What the system draws: not in the app's windows, so not filtered. */
+  .sys { position: absolute; left: 0; right: 0; }
+  .status { top: 0; height: 28px; display: flex; align-items: center; padding: 0 16px; font-size: 14px; font-weight: 500; color: #fff; gap: 5px; }
+  .status svg { width: 16px; height: 16px; fill: #fff; }
+  .status .sp { flex: 1; }
+  .gesture { bottom: 0; height: 24px; display: flex; align-items: center; justify-content: center; }
+  .gesture span { width: 108px; height: 5px; border-radius: 3px; background: #fff; opacity: .92; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+  <!-- The colour matrix of the red mode: the brightness of each pixel goes to the red channel only. -->
+  <filter id="rouge" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+    <feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/>
+  </filter>
+</svg>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-mountain" viewBox="0 0 24 24"><path d="M2,20L9,8L13,14L16,10L22,20Z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12.34 2.02C6.59 1.82 2 6.42 2 12c0 5.52 4.48 10 10 10 3.71 0 6.93-2.02 8.66-5.02-7.51-.25-12.09-8.43-8.32-14.96z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 10H3V8h2v4h2V8h2v4h2V8h2v4h2V8h2v4h2V8h2v8z"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3c-.46-4.17-3.77-7.48-7.94-7.94V1h-2v2.06C6.83 3.52 3.52 6.83 3.06 11H1v2h2.06c.46 4.17 3.77 7.48 7.94 7.94V23h2v-2.06c4.17-.46 7.48-3.77 7.94-7.94H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol>
+  <symbol id="i-vert" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+  <symbol id="i-remove" viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><path d="M20 15.31L23.31 12 20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69zM12 18V6c3.31 0 6 2.69 6 6s-2.69 6-6 6z"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M23 5.5V20c0 2.2-1.8 4-4 4h-7.3c-1.08 0-2.1-.43-2.85-1.19L1 14.83s1.26-1.23 1.3-1.25c.22-.19.49-.29.79-.29.22 0 .42.06.6.16.04.01 4.31 2.46 4.31 2.46V4c0-.83.67-1.5 1.5-1.5S11 3.17 11 4v7h1V1.5c0-.83.67-1.5 1.5-1.5S15 .67 15 1.5V11h1V2.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5V11h1V5.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5z"/></symbol>
+  <symbol id="i-menuopen" viewBox="0 0 24 24"><path d="M3 18h13v-2H3v2zm0-5h10v-2H3v2zm0-7v2h13V6H3zm18 9.59L17.42 12 21 8.41 19.59 7l-5 5 5 5L21 15.59z"/></symbol>
+  <symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M16.95 10.23l1.41-1.41 2.12 2.12-1.41 1.41-2.12-2.12zM18 15h4v2h-4v-2zM11 6h2v4h-2V6zM2 15h4v2H2v-2zm1.52-4.07l2.12-2.12 1.41 1.41-2.12 2.12-1.41-1.41zM2 18h20v2H2v-2zm10-6c-2.76 0-5 2.24-5 5h10c0-2.76-2.24-5-5-5z"/></symbol>
+  <symbol id="i-bright" viewBox="0 0 24 24"><path d="M20 15.31L23.31 12 20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69zM12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 24 24"><path d="M2 22h20V2z"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></symbol>
+</svg>
+
+<!-- A hike up the slope east of the valley: track (white casing at 55 %, then the line), the walker (MapLibre's puck) and
+     a waypoint. data-track: "rouge" = the default colour #E53935; "clair" = the red mode's light line on a dark casing. -->
+<template id="track-rouge">
+  <svg class="ov" viewBox="0 0 412 892">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M300 438 L312 450 L322 463 L334 471 L346 477 L351 489 L360 498 L370 511 L367 526 L376 540 L389 552" stroke="#fff" stroke-opacity=".55" stroke-width="8"/>
+      <path d="M300 438 L312 450 L322 463 L334 471 L346 477 L351 489 L360 498 L370 511 L367 526 L376 540 L389 552" stroke="#E53935" stroke-width="4.6"/>
+    </g>
+    <circle cx="351" cy="489" r="27" fill="#4264FB" fill-opacity=".15" stroke="#4264FB" stroke-opacity=".45"/>
+    <circle cx="351" cy="489" r="9.5" fill="#1E6FE8" stroke="#fff" stroke-width="3.2"/>
+    <circle cx="389" cy="553" r="12.6" fill="#000" fill-opacity=".3"/>
+    <circle cx="389" cy="552" r="11.4" fill="#E53935" stroke="#fff" stroke-width="2.3"/>
+    <path d="M385 545.5 h6.2 l.4 1.6 h3.4 v6.2 h-4.4 l-.4-1.6 h-3.6 v5.3 h-1.6z" fill="#fff"/>
+  </svg>
+</template>
+<template id="track-clair">
+  <svg class="ov" viewBox="0 0 412 892">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M300 438 L312 450 L322 463 L334 471 L346 477 L351 489 L360 498 L370 511 L367 526 L376 540 L389 552" stroke="#000" stroke-opacity=".55" stroke-width="8"/>
+      <path d="M300 438 L312 450 L322 463 L334 471 L346 477 L351 489 L360 498 L370 511 L367 526 L376 540 L389 552" stroke="#fff" stroke-width="4.6"/>
+    </g>
+    <circle cx="351" cy="489" r="27" fill="#4264FB" fill-opacity=".15" stroke="#4264FB" stroke-opacity=".45"/>
+    <circle cx="351" cy="489" r="9.5" fill="#1E6FE8" stroke="#fff" stroke-width="3.2"/>
+    <circle cx="389" cy="553" r="12.6" fill="#000" fill-opacity=".3"/>
+    <circle cx="389" cy="552" r="11.4" fill="#E53935" stroke="#fff" stroke-width="2.3"/>
+    <path d="M385 545.5 h6.2 l.4 1.6 h3.4 v6.2 h-4.4 l-.4-1.6 h-3.6 v5.3 h-1.6z" fill="#fff"/>
+  </svg>
+</template>
+
+<template id="chips">
+  <div class="chips">
+    <div class="chip"><svg class="ic"><use href="#i-pin"/></svg>32T KR 65398 34806</div>
+    <div class="chip"><svg class="ic"><use href="#i-map"/></svg>1:169,784 <span class="scalebar"></span> 2 km</div>
+  </div>
+</template>
+
+<template id="zoom">
+  <div class="zoom"><span><svg class="ic"><use href="#i-add"/></svg></span><span><svg class="ic"><use href="#i-remove"/></svg></span></div>
+</template>
+
+<template id="bar">
+  <nav class="bar">
+    <div class="it"><svg class="ic"><use href="#i-mountain"/></svg>Menu</div>
+    <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
+    <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
+    <div class="it"><svg class="ic"><use href="#i-target"/></svg>Position</div>
+  </nav>
+</template>
+<template id="bar-menu">
+  <nav class="bar">
+    <div class="it"><span class="pill"><svg class="ic"><use href="#i-mountain"/></svg></span>Menu</div>
+    <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
+    <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
+    <div class="it"><svg class="ic"><use href="#i-target"/></svg>Position</div>
+  </nav>
+</template>
+
+<!-- The main menu as in 0.4.293; data-row replaces the « Mode nuit » row (.slot). -->
+<template id="menu">
+  <div class="panel">
+    <div class="pband"><svg class="ic"><use href="#i-mountain"/></svg><div><div class="pt">ToolMap</div><div class="ps">Version 0.4.293</div></div><span class="help"><svg class="ic"><use href="#i-help"/></svg></span></div>
+    <div class="pbody">
+      <div class="row"><svg class="ic"><use href="#i-more"/></svg><div class="txt"><div class="t">Plus</div><div class="s">Nouveautés, signaler une erreur</div></div><svg class="ic trail"><use href="#i-down"/></svg></div>
+      <div class="row short"><svg class="ic"><use href="#i-share"/></svg><div class="txt"><div class="t">Partager l'app</div></div><svg class="ic trail"><use href="#i-right"/></svg></div>
+      <hr>
+      <div class="row"><svg class="ic"><use href="#i-gear"/></svg><div class="txt"><div class="t">Réglages…</div></div><svg class="ic trail"><use href="#i-right"/></svg></div>
+      <div class="row"><svg class="ic"><use href="#i-dash"/></svg><div class="txt"><div class="t">Informations à l'écran</div><div class="s">Position, échelle, GPS</div></div><span class="sw on"></span></div>
+      <div class="slot"></div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><svg class="ic"><use href="#i-full"/></svg>Masquer</div>
+      <div class="tile"><svg class="ic"><use href="#i-lock"/></svg>Verrouiller</div>
+      <div class="tile"><svg class="ic"><use href="#i-print"/></svg>Imprimer</div>
+      <div class="tile"><svg class="ic"><use href="#i-ruler"/></svg>Mesurer</div>
+    </div>
+  </div>
+</template>
+
+<template id="row-nuit-actuel">
+  <div class="row"><svg class="ic"><use href="#i-moon"/></svg><div class="txt"><div class="t">Mode nuit</div><div class="s">Carte assombrie à 60 %</div></div><span class="sw on"></span></div>
+</template>
+<template id="row-nuit-off">
+  <div class="row"><svg class="ic"><use href="#i-moon"/></svg><div class="txt"><div class="t">Mode nuit</div><div class="s">Assombrit la carte à 60 %</div></div><span class="sw off"></span></div>
+</template>
+<!-- 2 a: the same switch; the subtitle says what it does. -->
+<template id="row-nuit-a-on">
+  <div class="row new"><svg class="ic"><use href="#i-moon"/></svg><div class="txt"><div class="t">Mode nuit</div><div class="s">Tout l'écran en rouge</div></div><span class="sw on"></span></div>
+</template>
+<template id="row-nuit-a-off">
+  <div class="row new"><svg class="ic"><use href="#i-moon"/></svg><div class="txt"><div class="t">Mode nuit</div><div class="s">Met tout l'écran en rouge</div></div><span class="sw off"></span></div>
+</template>
+<!-- 2 b: three choices in the row. -->
+<template id="row-nuit-b">
+  <div class="row new" style="align-items:flex-start;padding-top:10px;padding-bottom:12px"><svg class="ic" style="margin-top:4px"><use href="#i-moon"/></svg>
+    <div class="txt" style="padding:4px 9px 0 0"><div class="t">Mode nuit</div>
+      <div class="seg"><span>Non</span><span class="sel">Rouge</span><span>Sombre</span></div></div></div>
+</template>
+<!-- 2 c: a second row. -->
+<template id="row-nuit-c">
+  <div class="row"><svg class="ic"><use href="#i-moon"/></svg><div class="txt"><div class="t">Mode nuit</div><div class="s">Assombrit la carte à 60 %</div></div><span class="sw off"></span></div>
+  <div class="row new"><svg class="ic"><use href="#i-eye"/></svg><div class="txt"><div class="t">Écran rouge</div><div class="s">Garde la vision de nuit</div></div><span class="sw on"></span></div>
+</template>
+
+<!-- Réglages ▸ Affichage. data-row replaces the night block (.slot). -->
+<template id="reglages">
+  <div class="topbar"><svg class="ic"><use href="#i-back"/></svg><span class="tt">Réglages</span><svg class="ic"><use href="#i-search"/></svg><svg class="ic"><use href="#i-vert"/></svg></div>
+  <div class="tabs"><span>Unités</span><span class="sel">Affichage</span><span>Carte</span><span>Grille</span><span>Repères</span></div>
+  <div class="set"><svg class="ic"><use href="#i-theme"/></svg><div class="txt"><div class="t">Thème</div><div class="s">Celui du système</div></div></div>
+  <div class="full"><div class="seg"><span class="sel">Système</span><span>Clair</span><span>Sombre</span></div></div>
+  <div class="slot"></div>
+  <div class="set"><svg class="ic"><use href="#i-palette"/></svg><div class="txt"><div class="t">Couleurs du fond d'écran (Android 12 et plus)</div></div><span class="sw off"></span></div>
+  <div class="set"><svg class="ic"><use href="#i-hand"/></svg><div class="txt"><div class="t">Mode gants</div><div class="s">Boutons plus grands et texte agrandi de 20 %</div></div><span class="sw off"></span></div>
+  <div class="set"><svg class="ic"><use href="#i-menuopen"/></svg><div class="txt"><div class="t">Fond opaque des menus</div><div class="s">Les menus ne laissent pas voir la carte.</div></div><span class="sw off"></span></div>
+  <div class="set"><svg class="ic"><use href="#i-full"/></svg><div class="txt"><div class="t">Masquer la barre d'état</div><div class="s">Un balayage depuis le haut de l'écran la fait réapparaître un instant.</div></div><span class="sw on"></span></div>
+</template>
+
+<template id="nuit-reglage-actuel">
+  <div class="set"><svg class="ic"><use href="#i-moon"/></svg><div class="txt"><div class="t">Mode nuit de la carte</div><div class="s">Assombrit les cartes, pas les traces ni les menus.</div>
+    <div class="slider" style="margin-left:0"><div class="a" style="width:174px"></div><div class="k" style="left:181px"></div><div class="b" style="width:120px"></div></div>
+    <div class="slabel" style="margin-left:0">Intensité : 60 %</div></div></div>
+</template>
+<template id="nuit-reglage-propose">
+  <div class="new" style="margin:4px 6px 6px;padding-bottom:6px">
+  <div class="set" style="padding-left:13px;padding-right:10px"><svg class="ic"><use href="#i-moon"/></svg><div class="txt"><div class="t">Mode nuit</div><div class="s">Ce que fait « Mode nuit » du menu.</div>
+    <div class="seg" style="margin-top:10px"><span>Carte sombre</span><span class="sel">Tout en rouge</span></div>
+    <div class="slider" style="margin-left:0"><div class="a" style="width:174px"></div><div class="k" style="left:181px"></div><div class="b" style="width:113px"></div></div>
+    <div class="slabel" style="margin:0">Carte assombrie à 60 %</div>
+    <div class="slider" style="margin-left:0;margin-top:8px"><div class="a" style="width:286px"></div><div class="k" style="left:291px"></div><div class="b" style="width:0"></div></div>
+    <div class="slabel" style="margin:0">Luminosité de l'écran : celle du téléphone</div>
+  </div></div>
+  <div class="set" style="padding-left:13px;padding-right:10px"><svg class="ic"><use href="#i-sunrise"/></svg><div class="txt"><div class="t">Couleurs au lever du soleil</div><div class="s">Quitte le rouge quand le soleil se lève là où vous êtes.</div></div><span class="sw on"></span></div>
+  </div>
+</template>
+
+<template id="status">
+  <div class="sys status">21:47<span class="sp"></span><svg><use href="#i-wifi"/></svg><svg><use href="#i-signal"/></svg><svg><use href="#i-battery"/></svg> 64 %</div>
+  <div class="sys gesture"><span></span></div>
+</template>
+
+<!-- ================================================== Question 1: how the map turns red ================================================== -->
+
+<section id="q1-actuel">
+  <div class="cap">Actuel · « Mode nuit » à 60 % (thème sombre)<small>Seules les cartes s'assombrissent : la trace, les boutons, les informations et la barre gardent leurs couleurs et leur éclat.</small></div>
+  <div class="screen"><div class="map dark60"></div><div data-use="track-rouge"></div><div data-use="chips"></div><div data-use="zoom"></div><div data-use="bar"></div></div>
+</section>
+
+<section id="q1-a">
+  <div class="cap">1 a (conseillé) · tout en rouge, carte assombrie dessous<small>Toute la fenêtre en rouge ; la carte reste assombrie à 60 % (réglage actuel) ; les traces passent en trait clair bordé de noir pour rester visibles.</small></div>
+  <div class="screen"><div class="layer red"><div class="map dark60"></div><div data-use="track-clair"></div><div data-use="chips"></div><div data-use="zoom"></div><div data-use="bar"></div></div></div>
+</section>
+
+<section id="q1-b">
+  <div class="cap">1 b · tout en rouge, carte en négatif<small>Fond sombre et traits clairs, comme une carte du ciel. Mais l'ombrage du relief s'inverse : les versants éclairés deviennent sombres.</small></div>
+  <div class="screen"><div class="layer red"><div class="map neg"></div><div data-use="track-clair"></div><div data-use="chips"></div><div data-use="zoom"></div><div data-use="bar"></div></div></div>
+</section>
+
+<section id="q1-c">
+  <div class="cap">1 c · tout en rouge, carte pleine<small>La carte garde son éclat : la plus lisible, mais c'est elle qui éclaire le plus les yeux. La trace reste comme aujourd'hui.</small></div>
+  <div class="screen"><div class="layer red"><div class="map"></div><div data-use="track-rouge"></div><div data-use="chips"></div><div data-use="zoom"></div><div data-use="bar"></div></div></div>
+</section>
+
+<section id="q1-piege">
+  <div class="cap">Pourquoi éclaircir les traces (1 a)<small>Sans cela, la trace rouge (couleur par défaut) devient aussi sombre que la carte assombrie : il ne reste que sa bordure.</small></div>
+  <div class="screen"><div class="layer red"><div class="map dark60"></div><div data-use="track-rouge"></div><div data-use="chips"></div><div data-use="zoom"></div><div data-use="bar"></div></div></div>
+</section>
+
+<!-- ================================================== Question 2: how to turn it on and off ================================================== -->
+
+<section id="q2-actuel">
+  <div class="cap">Actuel · le menu, « Mode nuit » allumé<small>Un interrupteur ; l'intensité se règle dans Réglages ▸ Affichage. Le menu garde ses couleurs.</small></div>
+  <div class="screen"><div class="map dark60"></div><div data-use="track-rouge"></div><div data-use="chips"></div><div data-use="menu" data-row="row-nuit-actuel"></div><div data-use="bar-menu"></div></div>
+</section>
+
+<section id="q2-a">
+  <div class="cap">2 a (conseillé) · le même interrupteur, en rouge<small>« Mode nuit » allume le rouge ; ce qu'il fait (carte sombre ou tout en rouge) se choisit une fois dans Réglages ▸ Affichage. Le menu ne grandit pas.</small></div>
+  <div class="screen"><div class="layer red"><div class="map dark60"></div><div data-use="track-clair"></div><div data-use="chips"></div><div data-use="menu" data-row="row-nuit-a-on"></div><div data-use="bar-menu"></div></div></div>
+</section>
+
+<section id="q2-a-off">
+  <div class="cap">2 a · le même menu, rouge éteint<small>Le sous-titre dit ce que fera l'interrupteur (cadre orange : ce qui change).</small></div>
+  <div class="screen"><div class="map"></div><div data-use="track-rouge"></div><div data-use="chips"></div><div data-use="menu" data-row="row-nuit-a-off"></div><div data-use="bar-menu"></div></div>
+</section>
+
+<section id="q2-b">
+  <div class="cap">2 b · trois choix dans la ligne du menu<small>Non · Rouge · Sombre, d'un toucher, sans passer par Réglages ; la ligne grandit d'environ un tiers.</small></div>
+  <div class="screen"><div class="map"></div><div data-use="track-rouge"></div><div data-use="chips"></div><div data-use="menu" data-row="row-nuit-b"></div><div data-use="bar-menu"></div></div>
+</section>
+
+<section id="q2-c">
+  <div class="cap">2 c · une deuxième ligne « Écran rouge »<small>Deux interrupteurs indépendants (rouge et carte assombrie se cumulent) ; le menu s'allonge d'une ligne.</small></div>
+  <div class="screen"><div class="map"></div><div data-use="track-rouge"></div><div data-use="chips"></div><div data-use="menu" data-row="row-nuit-c"></div><div data-use="bar-menu"></div></div>
+</section>
+
+<section id="q2-reglages">
+  <div class="cap">2 a · Réglages ▸ Affichage<small>« Mode nuit » : ce qu'il fait, l'assombrissement de la carte (le réglage actuel), la luminosité de l'écran en rouge, la sortie au lever du soleil (questions 3 et 5).</small></div>
+  <div class="screen"><div data-use="reglages" data-row="nuit-reglage-propose"></div></div>
+</section>
+
+<section id="q2-reglages-actuel">
+  <div class="cap">Actuel · Réglages ▸ Affichage (reconstitution)<small>Comparer au rendu réel du code : img/rendu-reglages-affichage-nuit.png.</small></div>
+  <div class="screen"><div data-use="reglages" data-row="nuit-reglage-actuel"></div></div>
+</section>
+
+<!-- ================================================== Question 4: the phone's bars ================================================== -->
+
+<section id="q4-a">
+  <div class="cap">4 a (conseillé) · barres du téléphone masquées en rouge<small>Sur tous les écrans tant que le rouge est allumé (aujourd'hui : sur la carte seulement) ; un balayage les rappelle un instant.</small></div>
+  <div class="screen"><div class="layer red"><div data-use="reglages" data-row="nuit-reglage-propose"></div></div></div>
+</section>
+
+<section id="q4-b">
+  <div class="cap">4 b · barres laissées comme aujourd'hui<small>Ailleurs que sur la carte, l'heure, les icônes et le trait du bas restent blancs : ToolMap ne peut pas les teinter.</small></div>
+  <div class="screen"><div class="layer red"><div style="height:28px;background:var(--shell)"></div><div data-use="reglages" data-row="nuit-reglage-propose"></div></div><div data-use="status"></div></div>
+</section>
+
+<script>
+  // Fill the placeholders from the templates (data-row replaces the .slot of the template), then keep only the section
+  // named by the hash (one image per section).
+  document.querySelectorAll("[data-use]").forEach((slot) => {
+    const node = document.getElementById(slot.dataset.use).content.cloneNode(true);
+    const row = slot.dataset.row;
+    if (row) node.querySelector(".slot").replaceWith(document.getElementById(row).content.cloneNode(true));
+    slot.replaceWith(node);
+  });
+  const only = location.hash.slice(1);
+  if (only) document.querySelectorAll("section").forEach((s) => { if (s.id !== only) s.remove(); else s.style.margin = "0"; });
+</script>
+</body>
+</html>
