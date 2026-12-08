@@ -150,7 +150,7 @@ La feuille propose toujours les quatre ; la question porte sur celle qui est cho
 
 - **A (recommandé)** : elle part toutes les 5 min, même si « Partager ma position » est coupé, pour que le veilleur
   ait une dernière position récente (interrupteur allumé d'office dans la feuille). Le coût en batterie est à mesurer
-  sur un vrai téléphone (rapport).
+  sur un vrai téléphone (rapport, § 4).
 - **B** : seulement si « Partager ma position » est allumé. Sinon, le veilleur n'a que le départ et l'itinéraire.
 
 ### Question 10 — Comment le téléphone du veilleur sonne-t-il ?
@@ -165,7 +165,7 @@ La feuille propose toujours les quatre ; la question porte sur celle qui est cho
 En A et B, la sonnerie est celle d'une alarme : elle passe le mode silencieux et, sur la plupart des téléphones,
 « Ne pas déranger ». Le choix « Silencieux » ou « Alerte » de « Envoyer au groupe » ne s'y applique pas. Depuis
 Android 14, le plein écran est réservé aux réveils et aux téléphones : ToolMap le demande, et s'en passe s'il est
-refusé (rapport, « Autorisations »).
+refusé (spécification § 4.7).
 
 ### Question 11 — Et si le veilleur ne réagit pas à son alarme ?
 
