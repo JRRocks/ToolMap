@@ -208,4 +208,5 @@ effort) et peut passer avant.
 - Les spécifications décrivent chaque fois la variante recommandée ; les réponses aux questions peuvent changer les
   § 5 à 11 de `waypoint-photos.md` et les § 1 et 2 de `library-create-purge.md`.
 
-Conception prête, en attente des choix
+Reprise en cours après l'essai sur l'émulateur du 0d504c5 (18 points) : aperçus refaits sur les captures réelles,
+textes et images PNG pas encore à jour. Ne pas transmettre.
