@@ -1,7 +1,8 @@
 # Spécification — Sortie : heure de demi-tour, retour par le même chemin, veilleur (P41.6, P41.7, P41.8)
 
 > **Statut** : conception de la session cloud `p41-sortie` (2026-12-08), **en attente des choix de l'utilisateur**.
-> Aucun code de l'application n'est écrit. Aperçus : `docs/previews/p41-sortie/` (`index.html` et `img/`) ; questions :
+> Aucun code de l'application n'est écrit. Aperçus : `docs/previews/p41-sortie/` (`index.html` et `img/`, images 1 à
+> 25 citées ci-dessous) ; questions :
 > `docs/previews/p41-sortie/questions.md` ; rapport, tâches et décisions proposées : `docs/previews/p41-sortie/rapport.md`.
 > Propositions d'origine : `docs/plan-propositions-2026-12.md` § 3.4 (N4, A8, N8). Les exemples (lieux, noms, heures)
 > sont inventés.
@@ -171,28 +172,41 @@ sommet. C'est l'intérêt de N4.
 | État | Quand | Ce qu'on voit (variante A, question 1) |
 |---|---|---|
 | **Large** | `H` à plus de 30 min | une ligne discrète « Demi-tour avant 13:30 · coucher 16:54 » |
-| **Bientôt** | `H` dans moins de 30 min | la ligne en ambre ; **une** notification « Demi-tour dans 30 min (13:30) pour rentrer avant le coucher » avec vibration et son selon Réglages ▸ Alertes |
-| **Maintenant** | `H` atteinte, objectif pas atteint | la pastille en rouge : « Il est 13:30 : faites demi-tour pour rentrer de jour », « Pointe de la Combe vers 14:12, retour vers 18:00 · coucher 16:54 », boutons « Revenir par le même chemin » (P41.7) et « Continuer » ; notification avec les mêmes boutons, vibration et son |
+| **Bientôt** | `H` dans moins de 30 min | la ligne en ambre ; **une** notification (image 5) « Demi-tour dans 30 min (13:30) », « Pour être au départ avant le coucher du soleil (16:54). Par Pointe de la Combe (vers 14:12), retour vers 18:00. », boutons « Revenir par le même chemin » et « Détails », vibration et son selon Réglages ▸ Alertes |
+| **Maintenant** | `H` atteinte, objectif pas atteint | (image 6) un bandeau rouge au-dessus de la pastille, comme celui de l'écart de trace : « Il est 13:30 : faites demi-tour », « En revenant maintenant, vous êtes au départ vers 16:50, avant le coucher (16:54). Par Pointe de la Combe (vers 14:10), retour vers 18:00. », boutons « Continuer » et « Revenir par le même chemin » (P41.7) ; la ligne de la pastille en rouge, « Demi-tour maintenant · coucher 16:54 » ; notification avec les mêmes boutons, vibration et son |
 | **Trop tard** | même un demi-tour tout de suite rentre après `D` | la ligne en rouge « Retour vers 17:40, après le coucher (16:54) » ; une notification, une seule fois |
-| **Au retour** | guidage « Revenir par le même chemin », ou boucle finie | « Retour vers 15:45 · coucher 16:54 », ambre si après |
+| **Au retour** | guidage « Revenir par le même chemin », ou boucle finie | « Retour vers 16:50 · coucher 16:54 », ambre si après |
 
-- « Continuer » : plus de notification pour cette sortie ; la ligne reste, en rouge.
+- « Continuer » : plus de notification pour cette sortie ; la ligne reste, en rouge (« Retour vers 18:00, après le
+  coucher »).
+- Sans enregistrement en cours, le bouton du bandeau devient « Suivre le chemin du retour » : le premier chemin
+  calculé depuis le départ (ou la trace suivie depuis son début), à l'envers (§ 2.1).
 - Hystérésis : un état ne recule que si `H` gagne 10 min (un replat ne fait pas clignoter l'alerte).
 - Notifications : canal existant des alertes (`AndroidAlertNotifier`, celui de l'écart de trace), réglages Vibration
   et Son existants. Écran éteint : la ligne d'« Aller vers » de la notification unique (`GoToService`) gagne
   « demi-tour 13:30 ».
-- **Variantes d'affichage** (question 1, images 03 à 05) : **A** une ligne dans la pastille de guidage (« Vers … » ou
-  « Suivi : … ») ; **B** une puce à part sous la pastille (« ⟲ 13:30 »), la pastille ne change pas ; **C** rien en
-  permanence, seulement les alertes « Bientôt », « Maintenant » et « Trop tard ».
-- **Feuille « Heure de demi-tour »** (image 06), ouverte en touchant la ligne ou la puce : la frise de l'après-midi
-  (maintenant, demi-tour, sommet, coucher, retour), le détail (« Arrivée à Pointe de la Combe vers 14:12 (2 h 07) »,
-  « Du sommet au départ : 3 h 48 »), le choix de la nuit et de la marge, « Compter le retour » (aller et retour, boucle,
-  aller seulement), l'allure (« plat 4,2 km/h · montée 330 m/h · descente 480 m/h · pauses 12 % — apprise sur 8 traces
-  de randonnée »), le rythme du jour, et « Revenir par le même chemin » si un enregistrement tourne. Les choix sont
-  retenus pour les sorties suivantes (comme ceux de la feuille de départ d'« Aller vers »).
-- **Réglages ▸ Alertes** (image 07) : « Heure de demi-tour » (interrupteur, « Prévient quand il faut revenir pour
-  rentrer avant la nuit »), puis, s'il est actif, « Nuit » (coucher, fin du crépuscule, soleil derrière les crêtes
-  quand il existe) et « Allure de marche » (apprise sur mes traces · règle DIN 33466).
+- **Variantes d'affichage** (question 1, images 3 à 5) : **A** une bande en bas de la pastille de guidage (« Vers … »
+  ou « Suivi : … ») : « Demi-tour avant 13:30 · coucher 16:54 », grise, ambre dans les 30 dernières minutes, rouge à
+  l'heure ; **B** une puce à part sous la pastille, « Demi-tour 13:30 · coucher 16:54 », mêmes couleurs, la pastille
+  ne change que par sa durée ; **C** rien en permanence, seulement les alertes « Bientôt », « Maintenant » et « Trop
+  tard ». Dans les trois, la ligne d'« Aller vers » de la notification écran éteint gagne « demi-tour 13:30 ».
+- **Feuille « Heure de demi-tour »** (image 7), ouverte en touchant la bande (A), la puce (B) ou la notification (C) :
+  - en tête, « Demi-tour avant 13:30 pour être au départ avant le coucher du soleil (16:54) » ;
+  - la frise de 12:00 à 18:00 : « Demi-tour à 13:30 » ramène au départ à 16:50 ; « Par le sommet » ramène à 18:00,
+    dans la nuit (zone sombre après 16:54) ;
+  - « Arrivée à Pointe de la Combe vers 14:12 · 2 h 07 », « Du sommet au départ 3 h 48 » ;
+  - **Nuit** (question 2) : « Coucher 16:54 » (choisi), « Fin du crépuscule 17:27 », « Heure choisie », et « Derrière
+    les crêtes » seulement quand P41.4 existe ; **Marge** : aucune (15, 30, 60 min) ;
+  - **Compter le retour** (question 3) : « Aller et retour » ou « Aller seulement » ; une trace suivie en boucle compte
+    la fin de la boucle, sans choix ;
+  - **Votre allure · randonnée** (question 4) : « plat 4,2 km/h · montée 330 m/h · descente 480 m/h · pauses 12 % »,
+    « Apprise sur 8 traces (règle DIN : 4 km/h · 300 · 500 m/h). Aujourd'hui, 15 % plus lent que d'habitude. » ;
+  - boutons « Fermer » et, si un enregistrement tourne, « Revenir par le même chemin ».
+  Les choix sont retenus pour les sorties suivantes (comme ceux de la feuille de départ d'« Aller vers »).
+- **Réglages ▸ Alertes** (images 8 et 9), entre « Écart toléré » et « Vibration » : « Heure de demi-tour »
+  (interrupteur, actif par défaut, « Prévient quand il faut revenir pour rentrer avant la nuit »), puis, s'il est
+  actif, « Nuit » (« Coucher du soleil » ; choix Coucher · Crépuscule · Crêtes, ce dernier seulement avec P41.4) et
+  « Allure de marche » (« Apprise sur mes traces » ; choix Apprise · Règle DIN).
 - La pastille d'« Aller vers » donne la durée et l'arrivée à l'allure apprise (« 2 h 07 · arrivée 14:12 ») ; celle
   du suivi gagne une arrivée (« Arrivée vers 16:20 »), qu'elle n'a pas aujourd'hui.
 
@@ -205,13 +219,14 @@ heure de départ : pourra venir avec P41.8, qui en a une) ; la météo.
 
 ### 3.1 Entrée
 
-- **Menu Position** (variante A, question 5, image 09) : pendant un enregistrement (en cours ou en pause) qui a au
-  moins 2 points et 50 m, une ligne fille sous « Enregistreur de trace », sans icône, comme « Caler l'altitude… » sous
-  « Baromètre » : « Revenir par le même chemin », « Guidage à l'envers jusqu'au départ · 5,2 km · ≈ 2 h 15 », chevron.
-  Sans enregistrement, la ligne n'est pas là (la traînée de 30 min ne suffit pas à un retour).
-- **Alerte de demi-tour** : son bouton « Revenir par le même chemin » (§ 2.5).
-- **Panneau de l'enregistrement** (variante B, question 5) : un bouton « Revenir » à côté de « Pause » et
-  « Arrêter » dans le panneau ouvert depuis la puce d'enregistrement.
+- **Menu Position** (variante A, question 5, images 10 et 11) : pendant un enregistrement (en cours ou en pause) qui
+  a au moins 2 points et 50 m, une ligne fille sous « Enregistreur de trace », sans icône, comme « Caler l'altitude… »
+  sous « Baromètre » : « Revenir par le même chemin », « Vers le départ · 4,82 km · ≈ 1 h 05 » (durée à l'allure de
+  P41.6), chevron. La toucher ferme le menu et lance le guidage. Sans enregistrement, la ligne n'est pas là (la
+  traînée de 30 min ne suffit pas à un retour).
+- **Alerte de demi-tour** : son bouton « Revenir par le même chemin » (§ 2.5, image 6).
+- **Puce d'enregistrement** (variante B, question 5, images 12 et 13) : un bouton tonal pleine largeur « Revenir par
+  le même chemin » sous « Pause » et « Arrêter », dans le panneau ouvert depuis la puce. Variante C : les deux.
 
 ### 3.2 Comportement
 
@@ -225,9 +240,10 @@ heure de départ : pourra venir avec P41.8, qui en a une) ; la météo.
   « Suivi de <nom> remplacé par le retour ».
 - Alerte d'écart et d'arrivée : celles du suivi, avec les réglages existants (50 m, 3 positions, arrivée à 30 m du
   départ).
-- **Pastille** (image 10) : « Retour au départ » au lieu de « Suivi : <nom> », la barre, « 0,85 km parcourus ·
-  4,35 km restants », « Écart : 6 m », « Retour vers 14:25 · coucher 16:54 » (avec P41.6), « Arrêter ». Pas de
-  « Sens inverse » : il ramènerait vers le point de demi-tour.
+- **Pastille** (image 14) : « Retour au départ » au lieu de « Suivi : <nom> », la barre, « 0,85 km parcourus ·
+  6,45 km restants », « Écart : 6 m », « Retour vers 16:50 · coucher 16:54 » (avec P41.6, ambre si après la nuit),
+  « Arrêter » (arrête le guidage, pas l'enregistrement). Pas de « Sens inverse » : il ramènerait vers le point de
+  demi-tour.
 - Arrivé au départ : le message d'arrivée du suivi ; l'enregistrement continue jusqu'à ce que l'utilisateur l'arrête.
 - Enregistrement arrêté pendant le retour : le guidage continue sur la trace figée.
 
@@ -256,31 +272,44 @@ fait celui de l'aller.
 - Ce n'est pas l'idée « prévenir la base quand un membre se tait » (`docs/idees-futur.md`) : ici, seule compte l'heure
   de retour annoncée.
 
-### 4.2 Confier sa sortie (images 11 et 12)
+### 4.2 Confier sa sortie (images 15 à 20)
 
-- **Entrée** (question 7) : **A** une carte « Confier ma sortie » sur l'écran du partage, sous « Envoyer une alerte au
-  groupe » ; **B** une ligne dans le menu Position ; **C** au départ d'un enregistrement (fenêtre « Enregistrer une
-  trace »), une ligne « Veilleur : aucun ▸ ».
-- **Feuille « Confier ma sortie »** :
-  - **Veilleur** : un membre du groupe (avatar, nom, état « En ligne » ou « Hors ligne · il y a 14 min ») ;
-  - **Retour prévu** : une heure (aujourd'hui ou demain), proposée d'après « Aller vers » ou la trace suivie et l'allure
-    apprise (P41.6) quand il y en a une, arrondie au quart d'heure supérieur ;
-  - **Marge avant l'alarme** : 15 min, 30 min, 1 h, 2 h (question 8 ; 30 min par défaut) ;
+- **Entrée** (question 7) : **A** (image 16) une carte « Confier ma sortie · Un membre veille sur votre retour » sur
+  l'écran du partage, sous « Envoyer une alerte au groupe », seulement dans un groupe « Entre amis » d'au moins deux
+  membres ; **B** (image 17) la même ligne dans le menu Position, sous « Partage de position » ; **C** (image 18) au
+  départ d'un enregistrement, une ligne « Veilleur : aucun · Un membre veille sur votre retour » sous le nom, dans la
+  fenêtre « Enregistrer une trace ».
+- **Feuille « Confier ma sortie »** (images 19 et 20) :
+  - en tête : « Si vous n'avez pas dit « Je suis rentré » à temps, le téléphone de votre veilleur sonne, même si le
+    vôtre n'a plus de réseau ni de batterie. » ;
+  - **Veilleur** : un membre du groupe (avatar, nom, état « En ligne » ou « Hors ligne · Il y a 14 minutes »),
+    « Changer » ; hors ligne depuis plus de 10 min, la feuille dit qu'il ne recevra la sortie qu'en revenant en
+    ligne ;
+  - **Retour prévu** : « Jour » (aujourd'hui ou demain) et « Heure », proposée d'après « Aller vers » ou la trace suivie
+    et l'allure apprise (P41.6) quand il y en a une (« D'après « Aller vers » Pointe de la Combe et votre allure. »),
+    arrondie au quart d'heure supérieur ;
+  - **Marge avant l'alarme** : 15 min, 30 min, 1 h, 2 h (question 8 ; 30 min par défaut), puis « Son téléphone sonnera
+    à 18:30. » ;
   - **Itinéraire** : la trace suivie, l'itinéraire ou la cible d'« Aller vers » s'il y en a (dessinés sur une petite
-    carte), et un texte libre (« Boucle par le col, retour par la combe ; voiture au parking du bas ») ;
-  - **Pour les secours** (facultatif, gardé d'une sortie à l'autre) : nombre de personnes, activité, téléphone pour
-    me joindre, véhicule, équipement ;
-  - **Ma position pendant la sortie** (question 9) ;
-  - « Confier à <veilleur> ». La feuille dit en bas : « Son téléphone sonnera à 18:30 si vous n'avez pas dit « Je suis
-    rentré ». Votre position et cet itinéraire sont lisibles par les membres du groupe. »
-- Après l'envoi : « Envoyé · en attente de son téléphone » puis « ✓ Alarme réglée chez Galaxy A54 pour 18:30 ». Tant
-  que l'alarme n'est pas réglée, le randonneur le voit : mieux vaut ne pas partir sans ce « ✓ » (un veilleur hors
-  réseau la recevra en revenant, s'il revient avant l'heure).
+    carte), et une description libre (« Aller-retour à la Pointe de la Combe par le Col du Plan ; voiture au parking
+    des Granges. ») ;
+  - **Pour les secours · facultatif** : personnes, activité, « Téléphone pour me joindre », véhicule, équipement ;
+    « Retenu pour vos prochaines sorties. » ;
+  - **Ma position pendant la sortie** (question 9) : interrupteur « Toutes les 5 min · même si « Partager ma position »
+    est coupé » ;
+  - **Si Galaxy A54 ne réagit pas** (question 11) : interrupteur « Faire sonner le groupe aussi · 15 min après son
+    alarme, si personne n'a répondu » ;
+  - en bas : « Son téléphone sonnera à 18:30 si vous n'avez pas dit « Je suis rentré ». Les membres du groupe peuvent
+    lire votre position, cet itinéraire et les informations pour les secours. », « Annuler », « Confier à
+    Galaxy A54 ».
+- Après l'envoi : « Envoyé · en attente de son téléphone » puis « ✓ Alarme réglée chez Galaxy A54 », « pour 18:30 ·
+  reçue à 09:41 ». Tant que l'alarme n'est pas réglée, le randonneur le voit : mieux vaut ne pas partir sans ce « ✓ »
+  (un veilleur hors réseau la recevra en revenant, s'il revient avant l'heure).
 
-### 4.3 Pendant la sortie, chez le randonneur (image 13)
+### 4.3 Pendant la sortie, chez le randonneur (image 21)
 
-- Une carte « Ma sortie » sur l'écran du partage : « Retour prévu 18:00 · alarme chez Galaxy A54 à 18:30 », état de
-  remise (« ✓ reçu à 09:41 »), boutons **« Je suis rentré »**, « Changer l'heure », « Annuler la sortie ».
+- La carte « Confier ma sortie » devient « Ma sortie · retour prévu 18:00 », « ✓ Alarme réglée chez Galaxy A54 »,
+  « pour 18:30 · reçue à 09:41 », boutons **« Je suis rentré »** et « Changer l'heure », ⋮ « Annuler la sortie ».
 - La notification de ToolMap (celle du partage ou de l'enregistrement) gagne « Sortie confiée · retour 18:00 » et
   l'action « Je suis rentré ».
 - Rappels **sur le téléphone du randonneur** (alarme locale, sans réseau) : à l'heure de retour, « Il est 18:00 :
@@ -293,36 +322,47 @@ fait celui de l'aller.
 
 ### 4.4 Chez le veilleur
 
-- **À réception** (image 14) : notification discrète « Pixel 7 vous confie sa sortie · retour prévu 18:00, alarme à
-  18:30 » (« Voir », « Je ne peux pas ») ; une carte « Vous veillez sur Pixel 7 » sur l'écran du partage ; une ligne
-  sur la fiche du membre. L'alarme est réglée **sans attendre** que le veilleur ouvre quoi que ce soit.
+- **À réception** (image 22) : notification discrète « Pixel 7 vous confie sa sortie », « Retour prévu 18:00. Sans
+  « Je suis rentré » à 18:30, ce téléphone sonnera. » (« Voir », « Je ne peux pas ») ; sur l'écran du partage, une
+  carte « Vous veillez sur Pixel 7 », « Retour prévu 18:00 · alarme à 18:30 », « ✓ Alarme réglée sur ce téléphone »,
+  « Dernière position reçue à 09:41 », boutons « Il est rentré » et « Voir sur la carte » ; une ligne sur la fiche du
+  membre. L'alarme est réglée **sans attendre** que le veilleur ouvre quoi que ce soit.
 - **Alarme** : `AlarmManager.setAlarmClock` (exacte, même en veille profonde ; Android affiche le réveil dans la barre
   d'état), réglée de nouveau au démarrage du téléphone (`BOOT_COMPLETED`), après une mise à jour de ToolMap
   (`MY_PACKAGE_REPLACED`) et au changement d'heure ou de fuseau. Une échéance passée pendant que le téléphone était
   éteint sonne au démarrage.
 - **À l'heure de retour, sans nouvelles** : notification simple « Pixel 7 devait rentrer à 18:00 · alarme à 18:30 ».
-- **À l'heure plus la marge, toujours sans « Je suis rentré »** (images 15 et 16, question 10) : écran plein (même
-  verrouillé), sonnerie d'alarme en boucle (`USAGE_ALARM`, elle passe le mode silencieux et, sur la plupart des
-  téléphones, « Ne pas déranger »), vibration :
-  1. « Pixel 7 n'est pas rentré », « Retour prévu 18:00 · 30 min de marge dépassées » ; boutons **« Je m'en occupe »**
-     (coupe la sonnerie, prévient le groupe), **« Il est rentré »** (il a téléphoné : la sortie est close pour tous),
-     « Reporter de 30 min ».
-  2. Puis l'écran « Que faire » : la **dernière position reçue** (carte, heure et âge, précision, altitude, batterie à
-     ce moment) et l'**itinéraire** ; « Appeler Pixel 7 » (si un numéro a été donné), « Appeler le 112 » (ouvre le
-     composeur, rien n'est appelé sans vous), **« Quoi dire au 112 »** : le texte prêt à lire, avec « Copier ».
-- **Quoi dire au 112** (rempli avec les données reçues) :
-  1. « J'appelle pour une personne en retard d'une sortie en montagne : <nom>. »
-  2. « Partie à 09:40 de <départ : coordonnées>, <nombre> personne(s), <activité>. »
-  3. « Itinéraire prévu : <texte>. Retour prévu à 18:00, sans nouvelles depuis <heure du dernier signe>. »
-  4. « Dernière position reçue à 16:42 : 45,1567° N, 6,1789° E (45° 09′ 24″ N, 6° 10′ 44″ E), altitude 1 935 m,
+- **À l'heure plus la marge, toujours sans « Je suis rentré »** (question 10) : sonnerie d'alarme en boucle
+  (`USAGE_ALARM`, elle passe le mode silencieux et, sur la plupart des téléphones, « Ne pas déranger »), vibration ;
+  **A** (recommandé) écran plein, même verrouillé (image 23), quand Android l'accorde, sinon la notification
+  insistante de B ; **B** toujours une notification insistante en tête de l'écran verrouillé (image 24 : la sonnerie
+  se répète jusqu'à ce qu'on la touche) ; **C** une notification ordinaire, comme l'alerte au groupe d'aujourd'hui.
+  1. Écran plein : « ToolMap · Veille des sorties », « 18:30 », « Pixel 7 n'est pas rentré », « Retour prévu 18:00 ·
+     30 min de marge dépassées », « Dernière position reçue à 16:42 · il y a 1 h 48 · 1 935 m · batterie 23 % » ;
+     boutons **« Je m'en occupe »** (coupe la sonnerie, prévient le groupe, ouvre « Que faire »), **« Il est
+     rentré »** (il a téléphoné : la sortie est close pour tous), « Reporter de 30 min ». La notification de B dit
+     « Pixel 7 n'est pas rentré », « Retour prévu 18:00, 30 min de marge dépassées. Dernière position reçue à
+     16:42. », boutons « Je m'en occupe », « Il est rentré », « +30 min ».
+  2. Puis l'écran « Que faire » (image 25) : « Vous vous en occupez · Groupe prévenu à 18:31 » (et « Il est
+     rentré ») ; la **dernière position reçue** (carte, heure et âge, précision, altitude, batterie à ce moment) et
+     l'**itinéraire** ; « Appeler Pixel 7 » (si un numéro a été donné), « Appeler le 112 » (ouvre le composeur, rien
+     n'est appelé sans vous), **« Quoi dire au 112 »** : le texte prêt à lire, avec « Copier » ; « Après l'appel :
+     restez joignable, gardez la ligne libre. ». Hors réseau, l'écran marche avec ce que le téléphone a reçu.
+- **Quoi dire au 112** (rempli avec les données reçues ; exemple de l'image 25, coordonnées inventées) :
+  1. « J'appelle pour signaler le retard d'une sortie en montagne : <nom>, <nombre> personne(s), <activité>. »
+  2. « Départ à 09:40 de 44,9741° N, 5,9622° E (44° 58′ 27″ N, 5° 57′ 44″ E). »
+  3. « Itinéraire prévu : <description>. Retour prévu à 18:00, sans nouvelles depuis <heure du dernier signe>. »
+  4. « Dernière position reçue à 16:42 : 44,9968° N, 5,9947° E (44° 59′ 48″ N, 5° 59′ 41″ E), altitude 1 935 m,
      précision 8 m. Batterie 23 %. »
-  5. « Pour la joindre : <téléphone>. Véhicule : <texte>. Équipement : <texte>. »
-  6. « Mon numéro pour vous rappeler : … » ; puis : restez joignable, gardez la ligne libre.
+  5. « Pour la joindre : <téléphone> » (s'il a été donné) ; « Véhicule : <texte>. Équipement : <texte>. »
+  6. « Mon numéro pour vous rappeler : … »
   Les coordonnées sont en degrés décimaux et en degrés, minutes, secondes, quel que soit le format choisi dans
   ToolMap : c'est ce que les secours demandent le plus souvent.
 - **Si le veilleur ne réagit pas** (question 11) : **A** les autres membres du groupe voient la sortie et leur téléphone
   sonne 15 min après celui du veilleur, sauf « Je m'en occupe » ou « Il est rentré » reçu entre-temps ; **B** ils
-  voient la sortie, seul le veilleur sonne ; **C** personne d'autre ne la voit.
+  voient la sortie, seul le veilleur sonne ; **C** personne d'autre ne la voit dans ToolMap (la trame reste scellée
+  avec la clé du groupe : un autre membre pourrait la lire avec un outil à lui ; la cacher vraiment demanderait une
+  clé à deux, hors de P41.8).
 
 ### 4.5 Protocole
 
@@ -430,9 +470,10 @@ Aucun journal ni ticket ne contient ces textes (`ProblemScrubber`).
   altitude, hystérésis) ; `FollowRefTest` (`untilMillis` lu et écrit, ancien JSON sans le champ) ; `OutingWireTest`
   (aller-retour binaire, fusion des deux moitiés dans tous les ordres, états définitifs, version ancienne qui jette la
   trame) ; `MeshNodeOutingTest` (rejeu à une nouvelle liaison, case du serveur réparée, clôture et effacement).
-- **Robolectric** : rendus des écrans à côté des aperçus validés (`GuidanceRenderTest` pour les pastilles, déjà écrit
-  pour l'état actuel) ; `OutingAlarmTest` (alarme réglée, relancée au démarrage, notification insistante sans plein
-  écran).
+- **Robolectric** : rendus des écrans à côté des aperçus validés (`GuidanceRenderTest` pour les pastilles et
+  `OutingBeforeRenderTest` pour Réglages ▸ Alertes, la puce d'enregistrement, la fenêtre « Enregistrer une trace », le
+  menu Position et l'écran du partage, déjà écrits pour l'état actuel) ; `OutingAlarmTest` (alarme réglée, relancée au
+  démarrage, notification insistante sans plein écran).
 - **Émulateur (CI)** : contrôle habituel ; alarme du veilleur avec deux émulateurs et l'émulateur Firebase
   (`scripts/firebase-emulator-test.sh`), écran verrouillé.
 - **Vrai téléphone** (l'utilisateur) : voir `rapport.md`, « Ce que je n'ai pas pu vérifier ».
