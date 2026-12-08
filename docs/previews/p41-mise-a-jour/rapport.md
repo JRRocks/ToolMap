@@ -507,4 +507,11 @@ montrent donc les cinq dernières dates, comme le prévoit la spec (deux dates r
 retour, ou une fenêtre haute avec « Fermer ») ; tableau des images et spec § 3.5 alignés ; les 16 autres images sont
 identiques à l'octet près.
 
+2026-12-08, second essai de la session maître (mesures sur sa capture de l'émulateur, 1080 × 2400, 420 dpi) : dans
+les aperçus 14 et 16, la fenêtre « Nouveautés » va maintenant du haut au bas de l'écran, titre à 4 % de la hauteur et
+« Fermer » à 95 %. Elle laisse 46 dp de chaque côté (11 % de la largeur), soit environ 40 caractères par ligne, et
+recouvre la barre du bas, assombrie, dont seuls le « M » de « Menu » et la fin de « Position » dépassent. Le texte est en
+14 sp, avec l'espacement des lettres de Material 3 : les deux premières lignes de la 14 coupent comme sur la capture.
+La 15 ne change pas. Question 5, tableau des images et spec § 3.5 : « aussi haute que l'écran ».
+
 Conception prête, en attente des choix

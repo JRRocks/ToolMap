@@ -83,7 +83,7 @@ Images : 12-a-jour-notification, 13-bandeau-installee.
 Les mêmes phrases dans les deux cas, et les deux défilent quand le texte dépasse l'écran : seul le contenant change.
 - **A (recommandé) : une page**, comme « Partager l'app » : la flèche de retour en haut, la carte cachée (image 15).
   Le texte y est un peu plus grand, sur toute la largeur de l'écran.
-- B : la fenêtre d'aujourd'hui, presque aussi haute que l'écran, la carte assombrie autour, « Fermer » en bas
+- B : la fenêtre d'aujourd'hui, aussi haute que l'écran, la carte assombrie sur les côtés, « Fermer » en bas
   (image 16).
 
 Images : 14-actuel-nouveautes (aujourd'hui), 15-nouveautes-A-page (A), 16-nouveautes-B-fenetre (B).
@@ -131,9 +131,9 @@ Image : 19-tailles.
 | 11-installer-maintenant-A | 3 A : pendant un enregistrement, « Installer maintenant ? ». |
 | 12-a-jour-notification | 4 A : « ToolMap est à jour · Ouvrir », en haut de l'écran d'accueil. |
 | 13-bandeau-installee | 4 A : à la réouverture, le bandeau « ToolMap 0.4.293 installée · Nouveautés ». |
-| 14-actuel-nouveautes | Aujourd'hui : les « Nouveautés » de la 0.4.292, texte réel (titres du journal de bord), dans une fenêtre presque aussi haute que l'écran. |
+| 14-actuel-nouveautes | Aujourd'hui : les « Nouveautés » de la 0.4.292, texte réel (titres du journal de bord), dans une fenêtre aussi haute que l'écran. |
 | 15-nouveautes-A-page | 5 A : les « Nouveautés » en page, par date (les cinq dernières dates). |
-| 16-nouveautes-B-fenetre | 5 B : les mêmes phrases dans la fenêtre d'aujourd'hui, presque aussi haute que l'écran. |
+| 16-nouveautes-B-fenetre | 5 B : les mêmes phrases dans la fenêtre d'aujourd'hui, aussi haute que l'écran. |
 | 17-actuel-mises-a-jour | Aujourd'hui : Menu ▸ Plus ▸ Mises à jour, les deux versions seulement. |
 | 18-mises-a-jour-ce-qui-change | 6 A : la même fenêtre avec la taille et « Ce qui change ». |
 | 19-tailles | 7 : la taille de l'APK selon l'option, mesurée le 2026-12-08 ; A en vert. |

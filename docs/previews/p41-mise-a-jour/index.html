@@ -77,10 +77,11 @@
   .new { outline: 2px dashed #F0B784; outline-offset: 5px; border-radius: 8px; }
   .scroll { max-height: 430px; overflow: hidden; position: relative; white-space: pre-wrap; font-size: 14px; line-height: 1.43; color: var(--onv); }
   .scroll::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: linear-gradient(transparent, var(--popup)); }
-  /* Today's « Nouveautés » window (Material 3 AlertDialog, platform width), as seen on the emulator on 2026-12-08:
-     24 dp from the sides, as tall as its text up to nearly the whole screen, the text scrolling inside. */
-  .dialog.tall { left: 24px; right: 24px; max-height: 808px; display: flex; flex-direction: column; }
-  .dialog.tall .scroll { flex: 0 1 auto; min-height: 0; max-height: none; }
+  /* Today's « Nouveautés » window (Material 3 AlertDialog), measured on the emulator capture (1080 x 2400, 420 dpi) on
+     2026-12-08: 11 % of the width (46 dp) from each side, as tall as its text up to the whole height of the screen,
+     over the bottom bar; the text scrolls inside, in bodyMedium (14 sp, 0.25 sp letter spacing), 40 characters a line. */
+  .dialog.tall { left: 46px; right: 46px; max-height: 892px; padding-bottom: 24px; display: flex; flex-direction: column; }
+  .dialog.tall .scroll { flex: 0 1 auto; min-height: 0; max-height: none; letter-spacing: .25px; }
   .dialog.tall .scroll.fits::after { display: none; }
 
   /* Android's own dialog (package installer, Material You, night). */
@@ -355,7 +356,7 @@
 <!-- ========================= Nouveautés et « Mises à jour » ========================= -->
 
 <section id="14-actuel-nouveautes">
-  <div class="cap">Actuel · « Nouveautés » de la 0.4.292<small>Notes de développeur (journal de bord), dans une fenêtre presque aussi haute que l'écran, qui défile.</small></div>
+  <div class="cap">Actuel · « Nouveautés » de la 0.4.292<small>Notes de développeur (journal de bord), dans une fenêtre aussi haute que l'écran, qui défile.</small></div>
   <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar"></div>
     <div class="scrim"></div>
     <div class="dialog tall">
@@ -406,7 +407,7 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
 </section>
 
 <section id="16-nouveautes-B-fenetre">
-  <div class="cap">Question 5 B · « Nouveautés » dans une fenêtre<small>Les mêmes phrases dans la fenêtre d'aujourd'hui : presque aussi haute que l'écran, elle défile ; « Fermer » en bas.</small></div>
+  <div class="cap">Question 5 B · « Nouveautés » dans une fenêtre<small>Les mêmes phrases dans la fenêtre d'aujourd'hui : aussi haute que l'écran, elle défile ; « Fermer » en bas.</small></div>
   <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar"></div>
     <div class="scrim"></div>
     <div class="dialog tall">
