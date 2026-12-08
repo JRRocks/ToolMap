@@ -73,6 +73,7 @@ import fr.toolmap.data.tiles.TileLocation
 import fr.toolmap.data.tiles.TileStats
 import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
+import fr.toolmap.data.weather.BarometerWatch
 import fr.toolmap.debug.SpikeScreen
 import fr.toolmap.download.DownloadScreen
 import fr.toolmap.download.DownloadViewModel
@@ -189,6 +190,9 @@ class MainActivity : ComponentActivity() {
     // The « Opération » mode (P39.8, ADR-146), in every build type.
     @Inject
     lateinit var operation: OperationFeature
+
+    @Inject
+    lateinit var barometerWatch: BarometerWatch
 
     private val viewModel: MapViewModel by viewModels()
     private val downloadViewModel: DownloadViewModel by viewModels()
@@ -896,6 +900,8 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         // Back on screen: what Android refused out of sight is asked again (the service of an operation, P39.14.8).
         operation.onAppShown()
+        // The barometer's watch goes on for 48 h after ToolMap was last on screen (P41.3).
+        barometerWatch.onAppOpened()
     }
 
     override fun onNewIntent(intent: Intent) {

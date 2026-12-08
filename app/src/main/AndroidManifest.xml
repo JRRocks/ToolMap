@@ -219,6 +219,21 @@
             </intent-filter>
         </receiver>
 
+        <!-- The barometer's watch with the GPS off (P41.3, ADR-151): its alarm, and the alarm set again after a restart
+             or an update of the app. No permission of its own: the alarm is inexact, RECEIVE_BOOT_COMPLETED is above. -->
+        <receiver
+            android:name=".weather.BarometerAlarmReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".weather.BarometerBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <!-- The answer of Android's installer to an update of the app (P31). -->
         <receiver
             android:name=".update.UpdateInstallReceiver"

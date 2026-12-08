@@ -188,6 +188,13 @@ chaque source), le repos (altitude, depuis quand), la dernière mesure (heure, p
 non, heure de la dernière alerte). Android tue le processus de ToolMap entre deux mesures de la veille : chaque mesure
 repart de ce fichier.
 
+### 5.4 État de la veille
+
+`noBackupFilesDir/barometer/watch.json` (≈ 70 octets), remplacé en entier à chaque changement : quand ToolMap a été à
+l'écran pour la dernière fois (heure de l'horloge du téléphone, pour les 48 h du § 7.3) et quand l'alarme en attente
+doit sonner (temps depuis le démarrage du téléphone, celui de l'alarme). Un fichier absent ou illisible est une veille
+qui n'a jamais tourné : elle reprend à la prochaine ouverture de ToolMap, ou tant qu'un de ses services est en marche.
+
 ## 6. Tendance et alerte
 
 ### 6.1 Tendance sur 3 h
@@ -325,6 +332,19 @@ quelques secondes.
   aussitôt (première mesure dans les 10 min).
 - Écarté le 2026-12-08 : **C** veille sur demande (« Surveiller la pression cette nuit », 24 h) ; **D** service
   permanent (§ 7.4).
+- **Dans le détail** (P41.3.4) :
+  - l'alarme suivante est posée avant la mesure : une mesure qui échoue (baromètre muet, 9 s dépassées) n'arrête pas
+    la veille, et l'échec est consigné (`weather.watch.sensor`, `weather.watch.timeout`) ;
+  - ouvrir ToolMap ne repousse pas l'alarme : une alarme qui doit sonner dans les 10 min est gardée (sinon des
+    ouvertures rapprochées l'empêcheraient de sonner) ; au démarrage du téléphone, après une mise à jour et à chaque
+    alarme, elle est reposée d'office (`watch.json`, § 5.4) ;
+  - une alarme qui sonne pendant une mesure continue ne mesure rien et n'est pas reposée : le processus suit les
+    réglages et la mesure continue tant qu'il vit, et la veille repart dès que le capteur s'arrête ;
+  - les 48 h se comptent sur l'horloge du téléphone depuis le dernier passage de ToolMap à l'écran ; une horloge
+    reculée compte comme une ouverture récente. « Un service en marche » : une ligne dans la notification de ToolMap
+    (enregistrement, partage, opération, alertes) ;
+  - pendant la mesure, un verrou de réveil partiel de 10 s au plus (`WAKE_LOCK`, déjà déclaré) ; la mesure et les
+    fichiers tiennent en 9 s (Android en donne 10 à un récepteur).
 
 ### 7.4 Façons écartées
 
@@ -497,7 +517,8 @@ et deux lignes de texte, curseur de 102 dp) :
   états, référence « repos », points ; les heures données par l'appelant), `MotionTest` (2 s d'accéléromètre → porté
   ou non), `PressureHistory` et `PressureHistoryCodec` (format du § 5.2), `PressureTendency` (§ 6.1, 6.2), `DropAlert`
   (épisodes, § 6.3), `WeatherSnapshot` et `WeatherSnapshotCodec` (`state.json`, § 5.3), `WeatherMonitor` (le filtre,
-  l'historique, la tendance et l'alerte ensemble : ce que `WeatherService` appelle). `BarometricAltimeter` gagne
+  l'historique, la tendance et l'alerte ensemble : ce que `WeatherService` appelle), `WatchState` et `WatchStateCodec`
+  (`watch.json`, § 5.4). `BarometricAltimeter` gagne
   `state()`, `restore()` (`BaroState`) et `pressureHpa()`. `ReferenceSource.REST` s'ajoute à `fr.toolmap.core.altitude`, `AlertEvent.PressureDrop` (baisse,
   pression) à `fr.toolmap.core.alert`, `seaLevel`, `change` et `threshold` à `PressureFormat` (§ 6.2). Aucune formule
   nouvelle hors de `Atmosphere` : rien à porter dans le moteur natif (ADR-119).
@@ -507,9 +528,13 @@ et deux lignes de texte, curseur de 102 dp) :
   (`onWatchMeasure`, qui rend la main une fois le point et l'état écrits). Les appelants ne font que déposer leurs
   événements dans une file ; une seule coroutine les traite dans l'ordre, lit les fichiers au premier et les écrit.
   `measuring` dit si le capteur tourne (la veille n'a alors rien à faire), `status` donne l'historique à l'écran.
-- **`:app`** : `BarometerWatch` (alarmes), `BarometerAlarmReceiver`, remise en route au démarrage (récepteur existant
-  ou nouveau), `BarometerScreen` et `PressureChart` (Compose, `Canvas`), ligne du panneau Positionnement (Q3 A), lignes
-  des réglages ; notification par `AndroidAlertNotifier`
+  `BarometerWatch`, la veille (§ 7.3) : quand elle est voulue, son alarme et sa mesure, derrière les interfaces
+  `WatchAlarm` et `WatchSensors` (testée sans Android) ; `WatchStateStore` (`watch.json`).
+- **`:app`** : `AndroidWatchAlarm` (`setAndAllowWhileIdle`), `AndroidWatchSensors` (2 s de baromètre et
+  d'accéléromètre), `BarometerAlarmReceiver`, `BarometerBootReceiver` (récepteur nouveau : démarrage du téléphone et
+  mise à jour), `WeatherModule` ; `ToolMapApp` lance la veille dans le processus principal, `MainActivity` lui dit
+  quand ToolMap vient à l'écran. `BarometerScreen` et `PressureChart` (Compose, `Canvas`), ligne du panneau
+  Positionnement (Q3 A), lignes des réglages ; notification par `AndroidAlertNotifier`
   (canal `pressure`, `ic_stat_toolmap`, son et vibration seulement hors « Ne pas déranger », § 9.4) ; bandeau sur
   `MapPill`, à côté de `FollowHud`.
 - **Aucune erreur silencieuse** (ADR-116) : fichier illisible, capteur refusé, alarme refusée passent par
@@ -529,6 +554,14 @@ et deux lignes de texte, curseur de 102 dp) :
 - `WeatherBarometerTest`, `WeatherMonitorTest`, `MotionTestTest`, `WeatherSnapshotCodecTest`, `BaroStateTest` : états,
   repos, ascenseur, saut de pression, trou de plus de 30 min, cadence des points, état relu après la mort du processus
   (même suite de points), une alerte par épisode, accéléromètre.
+- `PressureHistoryStoreTest`, `WeatherStateStoreTest`, `WeatherServiceTest`, `AltitudeServiceTest` (`:data`) : fichiers,
+  compaction, nuit coupée par la mort du processus à chaque heure (même historique, octet pour octet), mêmes entrées
+  que l'altitude, capteur en mode « GPS seulement » pour la météo.
+- `BarometerWatchTest` (`:data`), `WatchStateCodecTest` : veille armée à l'ouverture, une mesure par alarme ; annulée
+  pendant une mesure continue et reposée après ; arrêtée après 48 h sans ToolMap à l'écran, sauf service en marche ;
+  option B ; alerte éteinte, téléphone sans baromètre ; alarme non repoussée par une ouverture, reposée après un
+  redémarrage ; mesure manquée sans point. `AndroidWatchAlarmTest` (Robolectric, Android 8 et 15) : une alarme
+  inexacte permise en sommeil, sur le temps depuis le démarrage, remplacée puis annulée, vers `BarometerAlarmReceiver`.
 
 ### 11.2 Sur l'émulateur (CI et poste Windows)
 

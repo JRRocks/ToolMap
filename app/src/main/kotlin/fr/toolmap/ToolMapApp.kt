@@ -13,6 +13,7 @@ import fr.toolmap.crash.CrashReporter
 import fr.toolmap.data.backup.PendingRestore
 import fr.toolmap.data.storage.StorageManager
 import fr.toolmap.data.tiles.TileLocation
+import fr.toolmap.data.weather.BarometerWatch
 import fr.toolmap.engine.NativeEngine
 import fr.toolmap.eventlog.AppEventLog
 import fr.toolmap.eventlog.SystemEvents
@@ -35,6 +36,10 @@ class ToolMapApp : Application() {
 
     @Inject
     lateinit var storageManager: Lazy<StorageManager>
+
+    /** The barometer's watch with the GPS off (P41.3): follows the settings and the GPS for as long as the process lives. */
+    @Inject
+    lateinit var barometerWatch: Lazy<BarometerWatch>
 
     /** The live-test tools (`:debugkit`); none since that module left the build (ADR-072). */
     @Inject
@@ -72,6 +77,7 @@ class ToolMapApp : Application() {
         if (TileLocation(filesDir).requestedMove() != null) return
         ensureMapLibre()
         migrateTileStorage()
+        if (CrashReporter.isMainProcess(this)) barometerWatch.get().start()
     }
 
     /**

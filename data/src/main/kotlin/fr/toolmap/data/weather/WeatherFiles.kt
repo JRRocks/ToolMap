@@ -15,6 +15,7 @@ object WeatherFiles {
     const val FOLDER = "barometer"
     const val HISTORY = "history.bin"
     const val STATE = "state.json"
+    const val WATCH = "watch.json"
 
     /** The folder of the files, in [noBackupDir] (`Context.noBackupFilesDir`). */
     fun folder(noBackupDir: File): File = File(noBackupDir, FOLDER)

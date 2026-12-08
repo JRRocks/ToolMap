@@ -48,6 +48,9 @@ internal object BackgroundNotification {
 
     private val lines = EnumMap<Part, Line>(Part::class.java)
 
+    /** Whether one of ToolMap's foreground services is at work (its line is in the notification). */
+    fun atWork(): Boolean = synchronized(lines) { lines.isNotEmpty() }
+
     /** Puts [part]'s line and returns the notification to give to `startForeground`. */
     fun put(
         context: Context,
