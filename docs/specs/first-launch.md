@@ -150,6 +150,6 @@ servir aussi là : à montrer en aperçu et à décider à part (ce n'est pas de
 2. Il n'est montré qu'après une première installation (`firstInstallTime == lastUpdateTime`), jamais après une mise à
    jour.
 3. Les cartes conseillées viennent d'une table par pays dans `:core` ; le pays se lit sans autorisation (réseau mobile,
-   SIM, langue).
+   SIM, langue), en testant d'abord les fonctions de téléphonie de l'appareil.
 4. La zone de l'accueil enregistre ce que montre la carte choisie à chaque zoom (plages d'affichage du favori), zooms 6 à
    16.

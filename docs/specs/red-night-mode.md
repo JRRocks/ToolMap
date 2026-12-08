@@ -66,8 +66,8 @@ Ce que ToolMap ne peut pas faire : allumer les fonctions du système « Nuances 
 | Fenêtre | Où | Combien |
 |---|---|---|
 | L'activité | `window.decorView` de `MainActivity` | 1 |
-| Boîtes de dialogue `AlertDialog` | toutes passent déjà par l'enveloppe `ui/theme/Controls.kt:191` | 80 appels, 1 point à changer |
-| Menus déroulants `DropdownMenu` | enveloppe `ui/theme/Controls.kt:218` | 27 appels, 1 point |
+| Boîtes de dialogue `AlertDialog` | l'enveloppe `ui/theme/Controls.kt:191`, sauf les 4 écrans du mode « Opération » (`operation/OperationScreen.kt`, `OperationAdmin.kt`, `OperationLeave.kt`, `OperationEntry.kt`), qui importent celle de Material (12 appels) | 76 appels dans 37 fichiers : 1 point à changer, 4 imports à corriger |
+| Menus déroulants `DropdownMenu` | enveloppe `ui/theme/Controls.kt:218`, sauf `operation/OperationScreen.kt` (1 appel, Material) | 27 appels : 1 point, 1 import à corriger |
 | Feuilles `ModalBottomSheet` | importées directement dans 17 fichiers (19 appels) | une enveloppe à créer, 17 fichiers à y passer |
 | `Dialog` et `Popup` nus | `share/ShareScreen.kt:1545`, `map/MapOverlays.kt:245` | 2 |
 | Aperçu de l'appareil photo (scanner de QR) | `share/QrScanner.kt:43` (`PreviewView`, SurfaceView par défaut) | passer en `ImplementationMode.COMPATIBLE` pendant le rouge |
@@ -164,7 +164,7 @@ seulement), interrupteur « Couleurs au lever du soleil ». `docs/specs/ui-index
 |---|---|---|
 | P41.16.1 | `:core` : réglages du § 3.8, matrice rouge, règle des traces en rouge, « un lever du soleil a-t-il eu lieu depuis l'allumage ? » (brique `astro-soleil-lune`) | Tests JVM verts ; un ancien fichier de réglages se relit (genre par défaut) ; lever et coucher à 6 minutes près des éphémérides publiées (tolérance des tests de la brique) sur 3 cas (45° N au solstice d'été, à l'équinoxe, nuit polaire à 70° N en décembre) |
 | P41.16.2 | `:app` : filtre de la fenêtre de l'activité, `MapView` en TextureView pendant le rouge (recréée au changement, caméra et style gardés), luminosité de la fenêtre, barres masquées | Capture de l'émulateur en rouge : dans la zone de l'application, aucun pixel avec un vert ou un bleu au-dessus de 8 ; 20 allers-retours du rouge sans plantage ni carte vide ; `smoke.sh` vert |
-| P41.16.3 | Fenêtres secondaires (§ 3.3) : `AlertDialog`, `DropdownMenu`, enveloppe des `ModalBottomSheet` (17 fichiers), `Dialog`, `Popup`, aperçu de l'appareil photo, `Toast` de `PointApps` | Captures de l'émulateur d'une boîte de dialogue, d'un menu déroulant et d'une feuille en rouge (même contrôle des pixels) ; test qui refuse un `ModalBottomSheet`, `Dialog` ou `Popup` hors enveloppe |
+| P41.16.3 | Fenêtres secondaires (§ 3.3) : `AlertDialog`, `DropdownMenu` (dont les 4 écrans du mode « Opération » passés aux enveloppes), enveloppe des `ModalBottomSheet` (17 fichiers), `Dialog`, `Popup`, aperçu de l'appareil photo, `Toast` de `PointApps` | Captures de l'émulateur d'une boîte de dialogue, d'un menu déroulant et d'une feuille en rouge (même contrôle des pixels) ; test qui refuse un `AlertDialog`, `DropdownMenu`, `ModalBottomSheet`, `Dialog` ou `Popup` de Compose appelé hors des enveloppes de `ui/theme` |
 | P41.16.4 | Traces éclaircies pendant le rouge (§ 3.5), rendu de la carte choisi (question 1) | Capture : trait de la trace au moins deux fois plus lumineux que le fond de carte qui l'entoure |
 | P41.16.5 | Menu et Réglages ▸ Affichage selon les choix 2, 3, 5, après aperçu validé ; aide du mode ; `ui-index.md` | Captures de l'émulateur à côté des aperçus validés |
 | P41.16.6 | Sortie au lever du soleil (question 3) | Tests à horloge simulée : rouge allumé à 22 h, éteint au lever du lendemain ; allumé à 10 h, encore allumé à 18 h et éteint au lever suivant ; nuit polaire, toujours allumé ; sur l'émulateur, position et heure simulées : le rouge s'éteint au lever |
@@ -174,6 +174,7 @@ seulement), interrupteur « Couleurs au lever du soleil ». `docs/specs/ui-index
 
 1. Le rouge est un filtre de couleur posé sur toutes les fenêtres de l'application, et MapLibre passe en TextureView
    pendant le rouge seulement (T1), plutôt qu'un thème et des tuiles recolorées (T2). Repli prévu : T3.
-2. `ModalBottomSheet`, `Dialog` et `Popup` ne s'appellent plus que par des enveloppes de `ui/theme`, comme `AlertDialog` et
-   `DropdownMenu` aujourd'hui ; un test le vérifie.
+2. Les fenêtres de Compose (`AlertDialog`, `DropdownMenu`, `ModalBottomSheet`, `Dialog`, `Popup`) ne s'appellent plus que
+   par des enveloppes de `ui/theme`, comme presque tous les `AlertDialog` et `DropdownMenu` aujourd'hui (les écrans du
+   mode « Opération » font exception) ; un test le vérifie.
 3. Pendant le rouge, les traces sont dessinées en trait clair sur bordure sombre ; leur couleur ne se lit plus.
