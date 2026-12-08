@@ -6,453 +6,685 @@
 <title>P41.3 — Baromètre qui annonce la dégradation : aperçus</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
-/* P41.3 previews: the pressure history, its curve, the alert, the settings and the rhythm of the measures.
-   Awaiting the user's choices (questions.md). Each band is one image: ?s=<id> shows it alone (img/<id>.png). */
-:root{--petrol:#163A4A;--teal:#14918C;--on:#122027;--on2:#506169;--outv:#D5DEE2;--card:#E2ECEF;--map:#E4EBCF;
-  --red:#C62828;--redc:#FFDAD6;--onredc:#410002;--amber:#A35F00;--pg:#DDE5E8}
+/* P41.3 previews, second round (2026-12-08): phones of 411 x 914 dp built on the captures of the real app (0.4.293,
+   docs/previews/p41-captures), the story's values drawn over them. Awaiting the user's choices (questions.md).
+   Each band is one image: ?s=<id> shows it alone (img/<name>.png, tools/previews/render-p41-barometre.mjs). */
+:root{--petrol:#163A4A;--on:#122027;--on2:#506169;--pg:#DDE5E8}
 *{box-sizing:border-box}
 body{font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:var(--pg);color:var(--on);-webkit-font-smoothing:antialiased}
-#root{max-width:1260px;margin:0 auto;padding:14px 0 30px}
-.intro{width:820px;max-width:calc(100% - 20px);margin:0 auto 14px;background:#fff;padding:18px 20px 16px;border-radius:4px}
+#root{padding:14px 10px 30px}
+.intro{width:900px;max-width:100%;margin:0 auto 14px;background:#fff;padding:18px 22px 16px;border-radius:4px}
 .intro h1{font-size:22px;line-height:28px;font-weight:500;margin:0 0 8px;color:var(--petrol)}
 .intro p,.intro li{font-size:14.5px;line-height:21px;color:var(--on2);margin:6px 0}
 .intro ul{margin:4px 0;padding-left:20px}
 .intro b{color:var(--on);font-weight:500}
-.grid{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
-section.shot{width:400px;background:#fff;padding:16px 19px 14px;border-radius:4px}
-section.shot>header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+section.shot{width:min-content;margin:0 auto 14px;background:#fff;padding:16px 20px 14px;border-radius:4px}
+section.shot>header{display:flex;align-items:center;gap:8px;margin-bottom:6px;white-space:nowrap}
 .tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;font-size:13px;font-weight:500;white-space:nowrap}
 .tag.cur{background:#E2ECEF;color:#163A4A}
 .tag.reco{background:#163A4A;color:#fff}
 .tag.new{background:#14918C;color:#fff}
 .tag.alt{background:#fff;color:#163A4A;border:1px solid #9FB1B8}
 .q{margin-left:auto;font-size:13px;font-weight:500;color:#5F6E74}
-section.shot h2{font-size:17px;line-height:23px;font-weight:500;margin:0 0 10px;color:var(--petrol)}
-.ph{width:362px;height:762px;border:1px solid #9FB1B8;border-radius:22px;overflow:hidden;position:relative;background:#fff}
-.scr{position:absolute;left:0;top:0;width:360px;height:760px;overflow:hidden;font-family:Roboto,sans-serif;color:var(--on)}
-.scr>*,.scr .abs{position:absolute}
-.cap{font-size:13.5px;line-height:19px;color:var(--on2);margin:10px 0 0}
+section.shot h2{font-size:17px;line-height:23px;font-weight:500;margin:0 0 10px;color:var(--petrol);white-space:nowrap}
+.phones{display:flex;gap:16px;align-items:flex-start}
+.ph{width:413.43px;flex:none}
+.ph .lab{display:flex;align-items:center;gap:8px;height:26px;margin-bottom:6px;font-size:14px;font-weight:500;color:var(--petrol);white-space:nowrap}
+.scr{position:relative;width:413.43px;height:916.29px;border:1px solid #9FB1B8;border-radius:28px;overflow:hidden;background:#fff}
+.inner{position:absolute;left:0;top:0;width:411.4286px;height:914.2857px;overflow:hidden;font-family:Roboto,sans-serif}
+.inner .a{position:absolute}
+.cap{font-size:14px;line-height:20px;color:var(--on2);margin:12px 0 0;min-width:413px}
 .cap b{color:var(--on);font-weight:500}
-.kind{display:block;font-size:12px;line-height:16px;color:#5F6E74;margin-top:6px}
-.diag{width:362px;border:1px solid #9FB1B8;border-radius:14px;overflow:hidden;background:#fff}
+.kind{display:block;font-size:12.5px;line-height:17px;color:#5F6E74;margin-top:6px}
+.diag{width:720px;border:1px solid #9FB1B8;border-radius:14px;overflow:hidden;background:#fff}
 body.one{background:#fff}
-body.one #root{padding:0;max-width:none}
+body.one #root{padding:0}
 body.one .intro,body.one section.shot{display:none}
-body.one .grid{display:block}
 body.one section.shot.on{display:block;margin:0;border-radius:0}
-/* App text styles (Material 3, dp = CSS px) */
-.t16{font-size:16px;line-height:24px;letter-spacing:.5px;color:var(--on);white-space:nowrap}
-.t14{font-size:14px;line-height:20px;letter-spacing:.25px;color:var(--on2);white-space:nowrap}
-.t12{font-size:12px;line-height:16px;letter-spacing:.4px;color:var(--on2);white-space:nowrap}
-.t11{font-size:11px;line-height:16px;letter-spacing:.5px;color:var(--on2);white-space:nowrap}
-.swon{width:52px;height:32px;border-radius:16px;background:var(--teal)}
-.swon::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;left:24px;top:4px}
-.swoff{width:52px;height:32px;border-radius:16px;background:#E2ECEF;border:2px solid #7A8A91}
-.swoff::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#7A8A91;left:6px;top:6px}
 </style>
 </head>
 <body>
 <div id="root">
 
 <div class="intro">
-  <h1>Baromètre qui annonce la dégradation (P41.3) : aperçus</h1>
-  <p>La pression ramenée au niveau de la mer, gardée 72 h, sa courbe sur 24 h et une alerte quand elle baisse vite (3 hPa en 3 h par défaut). Rien n'est codé : ces images attendent vos choix (<b>questions.md</b>, Q1 à Q8). La spec est dans <b>docs/specs/barometer-weather.md</b>, le rapport à côté de cette page.</p>
+  <h1>Baromètre qui annonce la dégradation (P41.3) : aperçus, 2e version</h1>
+  <p>La pression ramenée au niveau de la mer, gardée 72 h, sa courbe et une alerte quand elle baisse vite (3 hPa en 3 h par défaut). Rien n'est codé : ces images attendent vos choix (<b>questions.md</b>, Q1 à Q8). La spec est dans <b>docs/specs/barometer-weather.md</b>, le rapport à côté de cette page.</p>
+  <p><b>Les écrans</b> sont ceux de l'application 0.4.293 (captures de l'émulateur, Android 16, 411 × 914 dp, <b>docs/previews/p41-captures</b>) : les éléments nouveaux et les valeurs de l'histoire sont posés dessus, à la taille réelle. Un écran nouveau (« Baromètre ») est dessiné avec les mesures et les couleurs relevées sur ces captures.</p>
   <ul>
-    <li>01 à 03 · <b>actuel</b> : panneau Positionnement, boîte GPS, Réglages ▸ Alertes</li>
-    <li>04 · la ligne « Pression » du panneau (Q3 A, recommandé)</li>
-    <li>05 à 07 · l'écran « Baromètre » et sa courbe : A simple (recommandé), B détaillée, C dans le panneau (Q4)</li>
-    <li>08 · la notification d'alerte, la nuit (Q6)</li>
-    <li>09 · Réglages ▸ Alertes avec la chute de pression (Q1, Q2, Q7) ; 11 · un téléphone sans baromètre</li>
-    <li>10 · variante : une boîte sur la carte (Q3 B)</li>
-    <li>12 · le rythme des mesures et ce qu'il coûte en batterie (Q1)</li>
+    <li>01 · panneau Positionnement : actuel, ligne « Pression » (Q3 A), thème sombre</li>
+    <li>02 · la carte aujourd'hui : boîte GPS fermée, ouverte, position éteinte ; 03 et 04 · la boîte « pression » de Q3 B (clair, sombre)</li>
+    <li>05 · Q3 C : Menu et Menu ▸ Plus, actuels et avec le baromètre</li>
+    <li>06 à 09 · l'écran « Baromètre » : A (clair, sombre, mmHg), B, C dans le panneau, « 3 jours » ou non (Q4, Q8)</li>
+    <li>10 et 11 · l'alerte : notification (Q6) et bandeau dans l'application</li>
+    <li>12 et 13 · Réglages ▸ Alertes : actuel, alerte allumée (Q7 A) ou éteinte (Q7 B), téléphone sans baromètre</li>
+    <li>14 · le rythme des mesures et son coût (Q1)</li>
   </ul>
-  <p><b>L'histoire des images</b> : départ à 9 h à 1 200 m, montée à 2 350 m, bivouac à 2 300 m à 16 h 30, enregistrement arrêté à 17 h ; la nuit, la veille mesure toutes les 10 min ; un front arrive vers 2 h 30. L'alerte part à 4 h 25 (−3,2 hPa en 3 h) ; à 6 h 30, la pression a perdu 4,4 hPa en 3 h. <b>Ces mesures sont simulées</b> (tools/baro-sim/preview_series.py) : c'est la courbe que donnerait le calcul proposé.</p>
-  <p>« Capture de test » : rendu Robolectric du code actuel (pas d'émulateur dans la session cloud). « Capture retouchée » : la même, avec les éléments nouveaux dessinés par-dessus. « Reconstitution » : écran nouveau, dessiné d'après le code Compose et les couleurs relevées sur les captures. Valeurs inventées ; la boîte des coordonnées est masquée.</p>
+  <p><b>L'histoire des images</b> : départ à 09:00 à 1200 m, bivouac à 2300 m à 16:30, enregistrement arrêté à 17:00, la nuit sans GPS ; la veille mesure toutes les 10 min. Un front arrive vers 02:30 : l'alerte part à 04:25 (−3,2 hPa en 3 h, 1014 hPa) ; au réveil, à 06:30, la position allumée donne ± 4 m à 2300 m et le baromètre lit 763,38 hPa, soit 1010 hPa au niveau de la mer, −4,4 hPa en 3 h. <b>Ces mesures sont simulées</b> (tools/baro-sim/preview_series.py) : c'est la courbe que donnerait le calcul proposé.</p>
 </div>
 
-<div class="grid">
-
-<section class="shot" id="s01">
-  <header><span class="tag cur">Actuel</span></header>
-  <h2>01 · Panneau Positionnement</h2>
-  <div class="ph"><div class="scr" data-screen="cur-position"></div></div>
-  <p class="cap">Le baromètre corrige l'altitude du GPS ; « Caler l'altitude… » sous lui. <b>Aucune pression ni tendance affichée</b>, rien n'est gardé.</p>
-  <span class="kind">Capture de test (Robolectric, PositionRenderTest), valeurs inventées.</span>
-</section>
-
-<section class="shot" id="s02">
-  <header><span class="tag cur">Actuel</span></header>
-  <h2>02 · Boîte GPS ouverte</h2>
-  <div class="ph"><div class="scr" data-screen="cur-gps"></div></div>
-  <p class="cap">La dernière ligne donne la pression lue (812,37 hPa, celle de l'altitude où l'on est, pas celle des cartes météo) et l'altitude du baromètre ; un appui ouvre le calage. <b>Elle reste telle quelle.</b></p>
-  <span class="kind">Capture de test (Robolectric), boîte des coordonnées masquée.</span>
-</section>
-
-<section class="shot" id="s03">
-  <header><span class="tag cur">Actuel</span></header>
-  <h2>03 · Réglages ▸ Alertes</h2>
-  <div class="ph"><div class="scr" data-screen="cur-alerts"></div></div>
-  <p class="cap">Proximité, écart de trace, vibration et son. <b>Pas d'alerte météo.</b></p>
-  <span class="kind">Capture de test (Robolectric, SettingsScreen).</span>
-</section>
-
-<section class="shot" id="s04">
-  <header><span class="tag reco">Proposé · recommandé</span><span class="q">Q3 A</span></header>
-  <h2>04 · Ligne « Pression » dans le panneau</h2>
-  <div class="ph"><div class="scr" data-screen="new-position"></div></div>
-  <p class="cap">Sous « Caler l'altitude… », sur un téléphone qui a un baromètre. Ici pendant l'alerte : <b>« Baisse rapide : −4,4 hPa en 3 h »</b>, en rouge avec sa flèche. Par temps calme : « Pression · 1 016 hPa » et « Stable sur 3 h », en gris. Un appui ouvre l'écran « Baromètre » (05).</p>
-  <span class="kind">Capture de test retouchée : la ligne nouvelle est dessinée, le reste est la capture 01.</span>
-</section>
-
-<section class="shot" id="s05">
-  <header><span class="tag reco">Proposé · recommandé</span><span class="q">Q4 A · Q8 A</span></header>
-  <h2>05 · Écran « Baromètre », courbe simple</h2>
-  <div class="ph"><div class="scr" data-screen="baro-a"></div></div>
-  <p class="cap">La pression au niveau de la mer et sa tendance en grand ; la courbe des 24 h, les 3 dernières heures en bande rose, la cloche à l'heure de l'alerte ; « 3 jours » montre les 72 h gardées. Un appui sur la courbe donne l'heure et la valeur (06). Rien à gauche de 9 h : ToolMap n'était pas ouvert.</p>
-  <span class="kind">Reconstitution ; courbe simulée (tools/baro-sim/preview_series.py).</span>
-</section>
-
-<section class="shot" id="s06">
-  <header><span class="tag alt">Variante B</span><span class="q">Q4 B</span></header>
-  <h2>06 · Courbe détaillée</h2>
-  <div class="ph"><div class="scr" data-screen="baro-b"></div></div>
-  <p class="cap">La courbe prend la couleur de sa tendance, et une bande dessous dit quand on marchait, quand on était au repos (la mesure la plus sûre) et quand rien n'a été mesuré. Le doigt posé sur la courbe : l'heure, la pression et la tendance de ce moment. Plus complète, plus chargée.</p>
-  <span class="kind">Reconstitution ; courbe simulée.</span>
-</section>
-
-<section class="shot" id="s07">
-  <header><span class="tag alt">Variante C</span><span class="q">Q4 C</span></header>
-  <h2>07 · Courbe dans le panneau, sans écran</h2>
-  <div class="ph"><div class="scr" data-screen="new-panel-c"></div></div>
-  <p class="cap">Pas d'écran à part : la courbe des 24 h et la tendance prennent place dans le panneau Positionnement, qui monte presque jusqu'en haut. Un geste de moins, mais pas de « 3 jours » ni de valeur au doigt, et moins de carte visible.</p>
-  <span class="kind">Capture de test retouchée ; courbe simulée.</span>
-</section>
-
-<section class="shot" id="s08">
-  <header><span class="tag reco">Proposé · recommandé</span><span class="q">Q6 A</span></header>
-  <h2>08 · L'alerte, à 4 h 25 au bivouac</h2>
-  <div class="ph"><div class="scr" data-screen="notif"></div></div>
-  <p class="cap">Sur l'écran verrouillé : la baisse, sa durée, la pression, et le rappel que c'est une tendance. Avec le son et la vibration de Réglages ▸ Alertes (Q6 A), sauf si le téléphone est en « Ne pas déranger ». « Voir la courbe » ouvre l'écran 05. Une seule alerte par épisode.</p>
-  <span class="kind">Reconstitution (écran verrouillé d'Android 14, thème sombre).</span>
-</section>
-
-<section class="shot" id="s09">
-  <header><span class="tag reco">Proposé · recommandé</span><span class="q">Q1 A · Q2 A · Q7 A</span></header>
-  <h2>09 · Réglages ▸ Alertes, chute de pression</h2>
-  <div class="ph"><div class="scr" data-screen="new-alerts"></div></div>
-  <p class="cap">Trois lignes après « Écart toléré » : l'alerte (allumée d'office, Q7), le seuil (curseur de 2 à 6 hPa, <b>3 hPa en 3 h</b>, Q2) et la mesure GPS éteint (Q1). Page descendue : « Alerte de proximité » et son rayon sont au-dessus.</p>
-  <span class="kind">Capture de test retouchée (capture 03, page descendue de 184 dp).</span>
-</section>
-
-<section class="shot" id="s10">
-  <header><span class="tag alt">Variante B</span><span class="q">Q3 B</span></header>
-  <h2>10 · Une boîte « pression » sur la carte</h2>
-  <div class="ph"><div class="scr" data-screen="map-box"></div></div>
-  <p class="cap">En plus de la ligne du panneau : une boîte sous celle du GPS, toujours visible, « 1 010 hPa » et la tendance ; un appui ouvre l'écran « Baromètre ». Plus visible, mais une boîte de plus sur la carte.</p>
-  <span class="kind">Capture de test retouchée (boîte GPS ouverte, coordonnées masquées).</span>
-</section>
-
-<section class="shot" id="s11">
-  <header><span class="tag new">Proposé</span></header>
-  <h2>11 · Téléphone sans baromètre</h2>
-  <div class="ph"><div class="scr" data-screen="no-baro"></div></div>
-  <p class="cap">Ni ligne dans le panneau, ni écran, ni veille : seule une ligne grisée dans Réglages ▸ Alertes dit pourquoi l'alerte n'existe pas sur ce téléphone.</p>
-  <span class="kind">Capture de test retouchée (capture 03).</span>
-</section>
-
-<section class="shot" id="s12">
-  <header><span class="tag reco">Q1</span><span class="q">batterie</span></header>
-  <h2>12 · Le rythme des mesures et son coût</h2>
-  <div class="diag" id="rhythm"></div>
-  <p class="cap">Une journée de l'histoire (9 h → 6 h 30). Le capteur de pression ne coûte presque rien ; <b>ce qui coûte, c'est de réveiller le téléphone</b>. GPS allumé, il l'est déjà : la mesure y est gratuite. GPS éteint, la veille le réveille 3 s toutes les 10 min.</p>
-  <span class="kind">Estimations tirées des valeurs d'exemple d'Android (AOSP) et de la fiche du capteur Bosch BMP390, batterie de 4 500 mAh ; à mesurer sur un vrai téléphone (rapport § 3).</span>
-</section>
-
-</div>
+<div id="bands"></div>
 </div>
 
 <script>
-(() => {
-  // ---- The simulated day: [minute since 6 h 30 on day 1, sea-level pressure (hPa), state R/W, 3-hour tendency] ----
-  const S = [[150,1017.32,"W",null],[155,1016.94,"W",null],[160,1016.57,"W",null],[165,1016.51,"W",null],[170,1016.52,"W",null],[175,1016.58,"W",null],[180,1016.54,"W",null],[185,1016.83,"W",null],[190,1017.19,"W",null],[195,1017.15,"W",null],[200,1016.91,"W",null],[205,1016.94,"R",null],[210,1016.93,"R",null],[215,1016.9,"W",null],[220,1016.82,"W",null],[225,1016.75,"W",null],[230,1016.67,"W",null],[235,1016.7,"W",null],[240,1016.49,"W",null],[245,1016.54,"W",null],[250,1016.65,"W",null],[255,1016.58,"W",null],[260,1016.51,"W",null],[265,1016.5,"R",null],[270,1016.52,"R",null],[275,1016.43,"W",null],[280,1016.38,"W",null],[285,1016.34,"W",null],[290,1016.42,"W",null],[295,1016.46,"W",null],[300,1016.38,"W",null],[305,1016.46,"W",null],[310,1016.53,"W",null],[315,1016.55,"W",null],[320,1016.63,"W",null],[325,1016.74,"R",null],[330,1016.72,"R",null],[335,1016.64,"W",null],[340,1016.61,"W",-0.31],[345,1016.59,"W",0.04],[350,1016.53,"W",0.07],[355,1016.53,"W",0.0],[360,1016.57,"W",-0.02],[365,1016.52,"W",-0.05],[370,1016.57,"W",-0.26],[375,1016.49,"W",-0.63],[380,1016.31,"W",-0.66],[385,1016.23,"R",-0.63],[390,1016.15,"R",-0.7],[395,1016.07,"R",-0.78],[400,1016.09,"R",-0.81],[405,1016.2,"R",-0.73],[410,1016.34,"R",-0.55],[415,1016.43,"R",-0.36],[420,1016.43,"R",-0.25],[425,1016.43,"W",-0.11],[430,1016.38,"W",-0.11],[435,1016.29,"W",-0.21],[440,1016.3,"W",-0.28],[445,1016.31,"W",-0.21],[450,1016.48,"W",-0.2],[455,1016.4,"W",-0.1],[460,1016.24,"W",-0.04],[465,1016.31,"W",-0.07],[470,1016.35,"W",-0.07],[475,1016.49,"W",-0.07],[480,1016.62,"W",0.06],[485,1016.65,"W",0.17],[490,1016.44,"W",0.17],[495,1016.41,"W",-0.09],[500,1016.03,"W",-0.14],[505,1016.1,"W",-0.53],[510,1015.93,"W",-0.69],[515,1015.88,"W",-0.79],[520,1016.01,"W",-0.7],[525,1016.17,"W",-0.6],[530,1016.39,"W",-0.42],[535,1016.53,"W",-0.14],[540,1016.66,"W",-0.0],[545,1016.46,"W",-0.0],[550,1016.41,"W",-0.11],[555,1016.3,"W",-0.11],[560,1016.33,"W",-0.16],[565,1016.37,"W",0.02],[570,1016.18,"W",0.09],[575,1016.28,"W",0.13],[580,1016.48,"W",0.19],[585,1016.44,"W",0.36],[590,1016.73,"W",0.28],[595,1016.65,"W",0.31],[600,1016.24,"W",0.22],[605,1016.22,"R",-0.19],[610,1016.29,"R",-0.19],[615,1016.34,"R",-0.09],[620,1016.33,"R",0.03],[625,1016.4,"R",0.04],[630,1016.43,"R",0.09],[635,1016.43,"R",0.03],[640,1016.3,"R",0.03],[645,1016.3,"R",-0.01],[650,1016.32,"R",-0.01],[655,1016.32,"R",-0.04],[660,1016.28,"R",-0.17],[665,1016.28,"R",-0.34],[670,1016.35,"R",-0.34],[675,1016.35,"R",-0.08],[680,1016.38,"R",-0.06],[685,1016.38,"R",0.29],[690,1016.43,"R",0.35],[695,1016.43,"R",0.5],[700,1016.42,"R",0.5],[705,1016.42,"R",0.41],[710,1016.56,"R",0.25],[715,1016.56,"R",0.18],[720,1016.33,"R",0.04],[725,1016.33,"R",-0.2],[730,1016.32,"R",-0.13],[735,1016.32,"R",-0.09],[740,1016.33,"R",-0.01],[745,1016.33,"R",0.01],[750,1016.33,"R",0.01],[755,1016.33,"R",0.06],[760,1016.54,"R",0.06],[765,1016.54,"R",0.1],[770,1016.76,"R",0.06],[775,1016.76,"R",0.12],[780,1016.77,"R",0.12],[785,1016.77,"R",0.54],[790,1016.76,"R",0.54],[795,1016.76,"R",0.48],[800,1016.71,"R",0.43],[805,1016.71,"R",0.37],[810,1016.67,"R",0.31],[815,1016.67,"R",0.25],[820,1016.69,"R",0.25],[825,1016.69,"R",0.39],[830,1016.57,"R",0.39],[835,1016.57,"R",0.25],[840,1016.61,"R",0.25],[845,1016.61,"R",0.33],[850,1016.9,"R",0.33],[855,1016.9,"R",0.55],[860,1017.02,"R",0.55],[865,1017.02,"R",0.64],[870,1017.13,"R",0.64],[875,1017.13,"R",0.71],[880,1017.32,"R",0.71],[885,1017.32,"R",0.89],[890,1017.35,"R",0.89],[895,1017.35,"R",0.78],[900,1017.22,"R",0.78],[905,1017.22,"R",0.89],[910,1017.17,"R",0.89],[915,1017.17,"R",0.85],[920,1017.18,"R",0.85],[925,1017.18,"R",0.84],[930,1016.92,"R",0.84],[935,1016.92,"R",0.58],[940,1016.76,"R",0.58],[945,1016.76,"R",0.23],[950,1016.55,"R",0.23],[955,1016.55,"R",-0.22],[960,1016.49,"R",-0.22],[965,1016.49,"R",-0.28],[970,1016.41,"R",-0.28],[975,1016.41,"R",-0.35],[980,1016.52,"R",-0.35],[985,1016.52,"R",-0.19],[990,1016.73,"R",-0.19],[995,1016.73,"R",0.06],[1000,1016.99,"R",0.06],[1005,1016.99,"R",0.3],[1010,1016.79,"R",0.3],[1015,1016.79,"R",0.22],[1020,1016.87,"R",0.22],[1025,1016.87,"R",0.26],[1030,1017.05,"R",0.26],[1035,1017.05,"R",0.15],[1040,1016.96,"R",0.15],[1045,1016.96,"R",-0.06],[1050,1017.07,"R",-0.06],[1055,1017.07,"R",-0.06],[1060,1017.17,"R",-0.06],[1065,1017.17,"R",-0.15],[1070,1017.08,"R",-0.15],[1075,1017.08,"R",-0.27],[1080,1016.67,"R",-0.27],[1085,1016.67,"R",-0.55],[1090,1016.58,"R",-0.55],[1095,1016.58,"R",-0.6],[1100,1016.65,"R",-0.6],[1105,1016.65,"R",-0.52],[1110,1016.93,"R",-0.52],[1115,1016.93,"R",0.01],[1120,1016.85,"R",0.01],[1125,1016.85,"R",0.09],[1130,1016.83,"R",0.09],[1135,1016.83,"R",0.28],[1140,1016.45,"R",0.28],[1145,1016.45,"R",-0.04],[1150,1016.32,"R",-0.04],[1155,1016.32,"R",-0.09],[1160,1016.05,"R",-0.09],[1165,1016.05,"R",-0.47],[1170,1015.93,"R",-0.47],[1175,1015.93,"R",-0.79],[1180,1015.98,"R",-0.79],[1185,1015.98,"R",-1.01],[1190,1016.03,"R",-1.01],[1195,1016.03,"R",-0.76],[1200,1015.96,"R",-0.76],[1205,1015.96,"R",-0.91],[1210,1015.72,"R",-0.91],[1215,1015.72,"R",-1.32],[1220,1015.52,"R",-1.32],[1225,1015.52,"R",-1.45],[1230,1015.34,"R",-1.45],[1235,1015.34,"R",-1.73],[1240,1015.21,"R",-1.73],[1245,1015.21,"R",-1.96],[1250,1015.02,"R",-1.96],[1255,1015.02,"R",-2.06],[1260,1014.68,"R",-2.06],[1265,1014.68,"R",-1.98],[1270,1014.44,"R",-1.98],[1275,1014.44,"R",-2.14],[1280,1014.1,"R",-2.14],[1285,1014.1,"R",-2.55],[1290,1014.18,"R",-2.55],[1295,1014.18,"R",-2.75],[1300,1013.93,"R",-2.75],[1305,1013.93,"R",-2.92],[1310,1013.68,"R",-2.92],[1315,1013.68,"R",-3.15],[1320,1013.24,"R",-3.15],[1325,1013.24,"R",-3.21],[1330,1013.13,"R",-3.21],[1335,1013.13,"R",-3.19],[1340,1012.96,"R",-3.19],[1345,1012.96,"R",-3.09],[1350,1012.57,"R",-3.09],[1355,1012.57,"R",-3.36],[1360,1012.07,"R",-3.36],[1365,1012.07,"R",-3.91],[1370,1011.7,"R",-3.91],[1375,1011.7,"R",-4.33],[1380,1011.36,"R",-4.33],[1385,1011.36,"R",-4.6],[1390,1011.26,"R",-4.6],[1395,1011.26,"R",-4.46],[1400,1011.11,"R",-4.46],[1405,1011.11,"R",-4.41],[1410,1011.14,"R",-4.41],[1415,1011.14,"R",-4.2],[1420,1010.85,"R",-4.2],[1425,1010.85,"R",-4.36],[1430,1010.63,"R",-4.36],[1435,1010.63,"R",-4.4],[1440,1010.41,"R",-4.4]];
-  const NB = ' ';
-  const fr = (v, d) => v.toFixed(d).replace('.', ',').replace('-', '−');
-  const thousands = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NB);
+(async () => {
+  // ---- The simulated days: minutes since 06:30 on 8 December (day 1), sea-level pressure (hPa), state ----
+  const S = {"before":[[-2880,1020.23,"R"],[-2870,1020.27,"R"],[-2860,1020.28,"R"],[-2850,1020.29,"R"],[-2840,1020.34,"R"],[-2830,1020.34,"R"],[-2820,1020.42,"R"],[-2810,1020.5,"R"],[-2800,1020.45,"R"],[-2790,1020.47,"R"],[-2780,1020.54,"R"],[-2770,1020.56,"R"],[-2760,1020.57,"R"],[-2750,1020.54,"R"],[-2740,1020.59,"R"],[-2730,1020.63,"R"],[-2720,1020.56,"R"],[-2710,1020.6,"R"],[-2700,1020.55,"R"],[-2690,1020.57,"R"],[-2680,1020.55,"R"],[-2670,1020.6,"R"],[-2660,1020.55,"R"],[-2650,1020.6,"R"],[-2640,1020.58,"R"],[-2630,1020.54,"R"],[-2620,1020.43,"R"],[-2610,1020.48,"R"],[-2600,1020.47,"R"],[-2590,1020.44,"R"],[-2580,1020.34,"R"],[-2570,1020.35,"R"],[-2560,1020.29,"R"],[-2550,1020.25,"R"],[-2540,1020.28,"R"],[-2530,1020.16,"R"],[-2520,1020.15,"R"],[-2510,1020.14,"R"],[-2500,1020.03,"R"],[-2490,1020.0,"R"],[-2480,1019.96,"R"],[-2470,1019.91,"R"],[-2460,1019.81,"R"],[-2450,1019.82,"R"],[-2440,1019.82,"R"],[-2430,1019.66,"R"],[-2420,1019.72,"R"],[-2410,1019.65,"R"],[-2400,1019.58,"R"],[-2390,1019.65,"R"],[-2380,1019.57,"R"],[-2370,1019.46,"R"],[-2360,1019.48,"R"],[-2350,1019.48,"R"],[-2340,1019.43,"R"],[-2330,1019.45,"R"],[-2320,1019.4,"R"],[-2310,1019.42,"R"],[-2300,1019.44,"R"],[-2290,1019.36,"R"],[-2280,1019.39,"R"],[-2270,1019.37,"R"],[-2260,1019.4,"R"],[-2250,1019.35,"R"],[-2240,1019.39,"R"],[-2230,1019.42,"R"],[-2220,1019.48,"R"],[-2210,1019.51,"R"],[-2200,1019.43,"R"],[-2190,1019.48,"R"],[-2180,1019.56,"R"],[-2170,1019.48,"R"],[-2160,1019.57,"R"],[-2150,1019.62,"R"],[-2140,1019.7,"R"],[-2130,1019.71,"R"],[-2120,1019.7,"R"],[-2110,1019.72,"R"],[-2100,1019.76,"R"],[-2090,1019.86,"R"],[-2080,1019.8,"R"],[-2070,1019.84,"R"],[-2060,1019.88,"R"],[-2050,1019.89,"R"],[-2040,1019.9,"R"],[-2030,1019.88,"R"],[-2020,1019.94,"R"],[-2010,1019.94,"R"],[-2000,1020.01,"R"],[-1990,1020.0,"R"],[-1980,1019.97,"R"],[-1970,1020.0,"R"],[-1960,1019.95,"R"],[-1950,1020.0,"R"],[-1940,1019.95,"R"],[-1930,1019.95,"R"],[-1920,1019.86,"R"],[-1910,1019.91,"R"],[-1900,1019.8,"R"],[-1890,1019.76,"R"],[-1880,1019.8,"R"],[-1870,1019.74,"R"],[-1860,1019.74,"R"],[-1850,1019.79,"R"],[-1840,1019.62,"R"],[-1830,1019.59,"R"],[-1820,1019.58,"R"],[-1810,1019.54,"R"],[-1800,1019.47,"R"],[-1790,1019.42,"R"],[-1780,1019.41,"R"],[-1770,1019.35,"R"],[-1760,1019.24,"R"],[-1750,1019.23,"R"],[-1740,1019.18,"R"],[-1730,1019.09,"R"],[-1720,1019.1,"R"],[-1710,1019.01,"R"],[-1700,1019.04,"R"],[-1690,1018.97,"R"],[-1680,1018.92,"R"],[-1670,1018.86,"R"],[-1660,1018.84,"R"],[-1650,1018.74,"R"],[-1640,1018.74,"R"],[-1630,1018.78,"R"],[-1620,1018.66,"R"],[-1610,1018.76,"R"],[-1600,1018.64,"R"],[-1590,1018.72,"R"],[-1580,1018.65,"R"],[-1570,1018.71,"R"],[-1560,1018.68,"R"],[-1550,1018.62,"R"],[-1540,1018.73,"R"],[-1530,1018.75,"R"],[-1520,1018.7,"R"],[-1510,1018.7,"R"],[-1500,1018.72,"R"],[-1490,1018.71,"R"],[-1480,1018.81,"R"],[-1470,1018.77,"R"],[-1460,1018.81,"R"],[-1450,1018.81,"R"],[-1440,1018.84,"R"],[-1430,1018.84,"R"],[-1420,1018.97,"R"],[-1410,1018.94,"R"],[-1400,1019.02,"R"],[-1390,1019.01,"R"],[-1380,1019.0,"R"],[-1370,1019.05,"R"],[-1360,1019.06,"R"],[-1350,1019.11,"R"],[-1340,1019.11,"R"],[-1330,1019.14,"R"],[-1320,1019.11,"R"],[-1310,1019.15,"R"],[-1300,1019.26,"R"],[-1290,1019.18,"R"],[-1280,1019.17,"R"],[-1270,1019.23,"R"],[-1260,1019.27,"R"],[-1250,1019.15,"R"],[-1240,1019.2,"R"],[-1230,1019.17,"R"],[-1220,1019.11,"R"],[-1210,1019.2,"R"],[-1200,1019.15,"R"],[-1190,1019.13,"R"],[-1180,1019.07,"R"],[-1170,1019.09,"R"],[-1160,1019.01,"R"],[-1150,1018.99,"R"],[-1140,1018.92,"R"],[-1130,1018.87,"R"],[-1120,1018.93,"R"],[-1110,1018.81,"R"],[-1100,1018.8,"R"],[-1090,1018.74,"R"],[-1080,1018.67,"R"],[-1070,1018.62,"R"],[-1060,1018.61,"R"],[-1050,1018.53,"R"],[-1040,1018.48,"R"],[-1030,1018.44,"R"],[-1020,1018.43,"R"],[-1010,1018.36,"R"],[-1000,1018.3,"R"],[-990,1018.22,"R"],[-980,1018.14,"R"],[-970,1018.19,"R"],[-960,1018.15,"R"],[-950,1018.07,"R"],[-940,1018.06,"R"],[-930,1018.04,"R"],[-920,1018.01,"R"],[-910,1017.98,"R"],[-900,1017.91,"R"],[-890,1017.96,"R"],[-880,1017.84,"R"],[-870,1017.91,"R"],[-860,1017.88,"R"],[-850,1017.89,"R"],[-840,1017.93,"R"],[-830,1017.91,"R"],[-820,1017.81,"R"],[-810,1017.79,"R"],[-800,1017.9,"R"],[-790,1017.84,"R"],[-780,1017.89,"R"],[-770,1017.95,"R"],[-760,1017.86,"R"],[-750,1017.87,"R"],[-740,1017.98,"R"],[-730,1018.0,"R"],[-720,1018.01,"R"],[-710,1018.05,"R"],[-700,1018.04,"R"],[-690,1018.04,"R"],[-680,1018.12,"R"],[-670,1018.12,"R"],[-660,1018.12,"R"],[-650,1018.23,"R"],[-640,1018.23,"R"],[-630,1018.27,"R"],[-620,1018.24,"R"],[-610,1018.27,"R"],[-600,1018.27,"R"],[-590,1018.29,"R"],[-580,1018.35,"R"],[-570,1018.31,"R"],[-560,1018.37,"R"],[-550,1018.37,"R"],[-540,1018.44,"R"],[-530,1018.29,"R"],[-520,1018.38,"R"],[-510,1018.33,"R"],[-500,1018.32,"R"],[-490,1018.24,"R"],[-480,1018.26,"R"],[-470,1018.29,"R"],[-460,1018.23,"R"],[-450,1018.2,"R"],[-440,1018.16,"R"],[-430,1018.18,"R"],[-420,1018.09,"R"],[-410,1017.96,"R"],[-400,1017.98,"R"],[-390,1017.88,"R"],[-380,1017.79,"R"],[-370,1017.85,"R"],[-360,1017.87,"R"],[-350,1017.77,"R"],[-340,1017.67,"R"],[-330,1017.63,"R"],[-320,1017.66,"R"],[-310,1017.57,"R"],[-300,1017.52,"R"],[-290,1017.46,"R"],[-280,1017.42,"R"],[-270,1017.4,"R"],[-260,1017.35,"R"],[-250,1017.29,"R"],[-240,1017.2,"R"],[-230,1017.22,"R"],[-220,1017.14,"R"],[-210,1017.18,"R"],[-200,1017.06,"R"],[-190,1017.08,"R"],[-180,1017.06,"R"],[-170,1016.98,"R"],[-160,1017.09,"R"],[-150,1017.07,"R"],[-140,1016.98,"R"],[-130,1017.02,"R"],[-120,1017.01,"R"],[-110,1016.89,"R"],[-100,1017.01,"R"],[-90,1017.0,"R"],[-80,1017.02,"R"],[-70,1016.98,"R"],[-60,1017.03,"R"],[-50,1017.05,"R"],[-40,1017.13,"R"],[-30,1017.12,"R"],[-20,1017.13,"R"],[-10,1017.22,"R"],[0,1017.16,"R"],[10,1017.2,"R"],[20,1017.17,"R"],[30,1017.34,"R"],[40,1017.34,"R"],[50,1017.37,"R"],[60,1017.39,"R"],[70,1017.39,"B"],[80,1017.39,"B"],[90,1017.39,"B"],[100,1017.39,"B"],[110,1017.39,"B"],[120,1017.39,"B"],[130,1017.39,"B"],[140,1017.39,"B"]],"points":[[150,1017.32,"WALK"],[155,1016.94,"WALK"],[160,1016.57,"WALK"],[165,1016.51,"WALK"],[170,1016.52,"WALK"],[175,1016.58,"WALK"],[180,1016.54,"WALK"],[185,1016.83,"WALK"],[190,1017.19,"WALK"],[195,1017.15,"WALK"],[200,1016.91,"WALK"],[205,1016.94,"REST"],[210,1016.93,"REST"],[215,1016.9,"WALK"],[220,1016.82,"WALK"],[225,1016.75,"WALK"],[230,1016.67,"WALK"],[235,1016.7,"WALK"],[240,1016.49,"WALK"],[245,1016.54,"WALK"],[250,1016.65,"WALK"],[255,1016.58,"WALK"],[260,1016.51,"WALK"],[265,1016.5,"REST"],[270,1016.52,"REST"],[275,1016.43,"WALK"],[280,1016.38,"WALK"],[285,1016.34,"WALK"],[290,1016.42,"WALK"],[295,1016.46,"WALK"],[300,1016.38,"WALK"],[305,1016.46,"WALK"],[310,1016.53,"WALK"],[315,1016.55,"WALK"],[320,1016.63,"WALK"],[325,1016.74,"REST"],[330,1016.72,"REST"],[335,1016.64,"WALK"],[340,1016.61,"WALK"],[345,1016.59,"WALK"],[350,1016.53,"WALK"],[355,1016.53,"WALK"],[360,1016.57,"WALK"],[365,1016.52,"WALK"],[370,1016.57,"WALK"],[375,1016.49,"WALK"],[380,1016.31,"WALK"],[385,1016.23,"REST"],[390,1016.15,"REST"],[395,1016.07,"REST"],[400,1016.09,"REST"],[405,1016.2,"REST"],[410,1016.34,"REST"],[415,1016.43,"REST"],[420,1016.43,"REST"],[425,1016.43,"WALK"],[430,1016.38,"WALK"],[435,1016.29,"WALK"],[440,1016.3,"WALK"],[445,1016.31,"WALK"],[450,1016.48,"WALK"],[455,1016.4,"WALK"],[460,1016.24,"WALK"],[465,1016.31,"WALK"],[470,1016.35,"WALK"],[475,1016.49,"WALK"],[480,1016.62,"WALK"],[485,1016.65,"WALK"],[490,1016.44,"WALK"],[495,1016.41,"WALK"],[500,1016.03,"WALK"],[505,1016.1,"WALK"],[510,1015.93,"WALK"],[515,1015.88,"WALK"],[520,1016.01,"WALK"],[525,1016.17,"WALK"],[530,1016.39,"WALK"],[535,1016.53,"WALK"],[540,1016.66,"WALK"],[545,1016.46,"WALK"],[550,1016.41,"WALK"],[555,1016.3,"WALK"],[560,1016.33,"WALK"],[565,1016.37,"WALK"],[570,1016.18,"WALK"],[575,1016.28,"WALK"],[580,1016.48,"WALK"],[585,1016.44,"WALK"],[590,1016.73,"WALK"],[595,1016.65,"WALK"],[600,1016.24,"WALK"],[605,1016.22,"REST"],[610,1016.29,"REST"],[615,1016.34,"REST"],[620,1016.33,"REST"],[625,1016.4,"REST"],[630,1016.43,"REST"],[635,1016.43,"REST"],[640,1016.3,"REST"],[645,1016.3,"REST"],[650,1016.32,"REST"],[655,1016.32,"REST"],[660,1016.28,"REST"],[665,1016.28,"REST"],[670,1016.35,"REST"],[675,1016.35,"REST"],[680,1016.38,"REST"],[685,1016.38,"REST"],[690,1016.43,"REST"],[695,1016.43,"REST"],[700,1016.42,"REST"],[705,1016.42,"REST"],[710,1016.56,"REST"],[715,1016.56,"REST"],[720,1016.33,"REST"],[725,1016.33,"REST"],[730,1016.32,"REST"],[735,1016.32,"REST"],[740,1016.33,"REST"],[745,1016.33,"REST"],[750,1016.33,"REST"],[755,1016.33,"REST"],[760,1016.54,"REST"],[765,1016.54,"REST"],[770,1016.76,"REST"],[775,1016.76,"REST"],[780,1016.77,"REST"],[785,1016.77,"REST"],[790,1016.76,"REST"],[795,1016.76,"REST"],[800,1016.71,"REST"],[805,1016.71,"REST"],[810,1016.67,"REST"],[815,1016.67,"REST"],[820,1016.69,"REST"],[825,1016.69,"REST"],[830,1016.57,"REST"],[835,1016.57,"REST"],[840,1016.61,"REST"],[845,1016.61,"REST"],[850,1016.9,"REST"],[855,1016.9,"REST"],[860,1017.02,"REST"],[865,1017.02,"REST"],[870,1017.13,"REST"],[875,1017.13,"REST"],[880,1017.32,"REST"],[885,1017.32,"REST"],[890,1017.35,"REST"],[895,1017.35,"REST"],[900,1017.22,"REST"],[905,1017.22,"REST"],[910,1017.17,"REST"],[915,1017.17,"REST"],[920,1017.18,"REST"],[925,1017.18,"REST"],[930,1016.92,"REST"],[935,1016.92,"REST"],[940,1016.76,"REST"],[945,1016.76,"REST"],[950,1016.55,"REST"],[955,1016.55,"REST"],[960,1016.49,"REST"],[965,1016.49,"REST"],[970,1016.41,"REST"],[975,1016.41,"REST"],[980,1016.52,"REST"],[985,1016.52,"REST"],[990,1016.73,"REST"],[995,1016.73,"REST"],[1000,1016.99,"REST"],[1005,1016.99,"REST"],[1010,1016.79,"REST"],[1015,1016.79,"REST"],[1020,1016.87,"REST"],[1025,1016.87,"REST"],[1030,1017.05,"REST"],[1035,1017.05,"REST"],[1040,1016.96,"REST"],[1045,1016.96,"REST"],[1050,1017.07,"REST"],[1055,1017.07,"REST"],[1060,1017.17,"REST"],[1065,1017.17,"REST"],[1070,1017.08,"REST"],[1075,1017.08,"REST"],[1080,1016.67,"REST"],[1085,1016.67,"REST"],[1090,1016.58,"REST"],[1095,1016.58,"REST"],[1100,1016.65,"REST"],[1105,1016.65,"REST"],[1110,1016.93,"REST"],[1115,1016.93,"REST"],[1120,1016.85,"REST"],[1125,1016.85,"REST"],[1130,1016.83,"REST"],[1135,1016.83,"REST"],[1140,1016.45,"REST"],[1145,1016.45,"REST"],[1150,1016.32,"REST"],[1155,1016.32,"REST"],[1160,1016.05,"REST"],[1165,1016.05,"REST"],[1170,1015.93,"REST"],[1175,1015.93,"REST"],[1180,1015.98,"REST"],[1185,1015.98,"REST"],[1190,1016.03,"REST"],[1195,1016.03,"REST"],[1200,1015.96,"REST"],[1205,1015.96,"REST"],[1210,1015.72,"REST"],[1215,1015.72,"REST"],[1220,1015.52,"REST"],[1225,1015.52,"REST"],[1230,1015.34,"REST"],[1235,1015.34,"REST"],[1240,1015.21,"REST"],[1245,1015.21,"REST"],[1250,1015.02,"REST"],[1255,1015.02,"REST"],[1260,1014.68,"REST"],[1265,1014.68,"REST"],[1270,1014.44,"REST"],[1275,1014.44,"REST"],[1280,1014.1,"REST"],[1285,1014.1,"REST"],[1290,1014.18,"REST"],[1295,1014.18,"REST"],[1300,1013.93,"REST"],[1305,1013.93,"REST"],[1310,1013.68,"REST"],[1315,1013.68,"REST"],[1320,1013.24,"REST"],[1325,1013.24,"REST"],[1330,1013.13,"REST"],[1335,1013.13,"REST"],[1340,1012.96,"REST"],[1345,1012.96,"REST"],[1350,1012.57,"REST"],[1355,1012.57,"REST"],[1360,1012.07,"REST"],[1365,1012.07,"REST"],[1370,1011.7,"REST"],[1375,1011.7,"REST"],[1380,1011.36,"REST"],[1385,1011.36,"REST"],[1390,1011.26,"REST"],[1395,1011.26,"REST"],[1400,1011.11,"REST"],[1405,1011.11,"REST"],[1410,1011.14,"REST"],[1415,1011.14,"REST"],[1420,1010.85,"REST"],[1425,1010.85,"REST"],[1430,1010.63,"REST"],[1435,1010.63,"REST"],[1440,1010.41,"REST"]],"tendency":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,-0.31,0.04,0.07,0.0,-0.02,-0.05,-0.26,-0.63,-0.66,-0.63,-0.7,-0.78,-0.81,-0.73,-0.55,-0.36,-0.25,-0.11,-0.11,-0.21,-0.28,-0.21,-0.2,-0.1,-0.04,-0.07,-0.07,-0.07,0.06,0.17,0.17,-0.09,-0.14,-0.53,-0.69,-0.79,-0.7,-0.6,-0.42,-0.14,-0.0,-0.0,-0.11,-0.11,-0.16,0.02,0.09,0.13,0.19,0.36,0.28,0.31,0.22,-0.19,-0.19,-0.09,0.03,0.04,0.09,0.03,0.03,-0.01,-0.01,-0.04,-0.17,-0.34,-0.34,-0.08,-0.06,0.29,0.35,0.5,0.5,0.41,0.25,0.18,0.04,-0.2,-0.13,-0.09,-0.01,0.01,0.01,0.06,0.06,0.1,0.06,0.12,0.12,0.54,0.54,0.48,0.43,0.37,0.31,0.25,0.25,0.39,0.39,0.25,0.25,0.33,0.33,0.55,0.55,0.64,0.64,0.71,0.71,0.89,0.89,0.78,0.78,0.89,0.89,0.85,0.85,0.84,0.84,0.58,0.58,0.23,0.23,-0.22,-0.22,-0.28,-0.28,-0.35,-0.35,-0.19,-0.19,0.06,0.06,0.3,0.3,0.22,0.22,0.26,0.26,0.15,0.15,-0.06,-0.06,-0.06,-0.06,-0.15,-0.15,-0.27,-0.27,-0.55,-0.55,-0.6,-0.6,-0.52,-0.52,0.01,0.01,0.09,0.09,0.28,0.28,-0.04,-0.04,-0.09,-0.09,-0.47,-0.47,-0.79,-0.79,-1.01,-1.01,-0.76,-0.76,-0.91,-0.91,-1.32,-1.32,-1.45,-1.45,-1.73,-1.73,-1.96,-1.96,-2.06,-2.06,-1.98,-1.98,-2.14,-2.14,-2.55,-2.55,-2.75,-2.75,-2.92,-2.92,-3.15,-3.15,-3.21,-3.21,-3.19,-3.19,-3.09,-3.09,-3.36,-3.36,-3.91,-3.91,-4.33,-4.33,-4.6,-4.6,-4.46,-4.46,-4.41,-4.41,-4.2,-4.2,-4.36,-4.36,-4.4,-4.4]};
+  await Promise.all(['400 16px Roboto', '500 16px Roboto', '700 16px Roboto'].map((f) => document.fonts.load(f)));
 
-  // ---- Material icons (24 x 24) ----
-  const P = {
-    back: 'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
-    help: 'M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z',
-    chev: 'M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z',
-    cloud: 'M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4s1.79-4 4-4h.71C7.37 7.69 9.48 6 12 6c3.04 0 5.5 2.46 5.5 5.5v.5H19c1.66 0 3 1.34 3 3s-1.34 3-3 3z',
-    down: 'M16 18l2.29-2.29-4.88-4.88-4 4L2 7.41 3.41 6l6 6 4-4 6.3 6.29L22 12v6z',
-    bell: 'M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z',
-    clock: 'M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z',
-    gauge: 'M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zm-9.79 6.84a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z',
-    info: 'M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z',
-    lock: 'M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z',
-    peak: 'M14 6l-3.75 5 2.85 3.8-1.6 1.2C9.81 13.75 7 10 7 10l-6 8h22L14 6z',
-    battery: 'M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z',
+  const SW = 411.4286, SH = 914.2857;
+  const CAP = '../p41-captures/', FD = 'img/fonds/';
+  const r2 = (v) => Math.round(v * 100) / 100;
+  const box = (x, y, w, h, st = '') =>
+    `<div class="a" style="left:${r2(x)}px;top:${r2(y)}px;width:${r2(w)}px;height:${r2(h)}px;${st}"></div>`;
+  // A piece of a capture (411.43 x 914.29 dp): source rectangle (sx, sy, w, h) drawn at (dx, dy).
+  const crop = (src, sx, sy, w, h, dx = sx, dy = sy, st = '') =>
+    box(dx, dy, w, h, `background:url('${src}') ${r2(-sx)}px ${r2(-sy)}px / ${r2(SW)}px ${r2(SH)}px no-repeat;${st}`);
+  const full = (src, st = '') => crop(src, 0, 0, SW, SH, 0, 0, st);
+  const svg = (inner, st = '') =>
+    `<svg class="a" width="${r2(SW)}" height="${r2(SH)}" viewBox="0 0 ${r2(SW)} ${r2(SH)}" style="left:0;top:0;overflow:visible;${st}">${inner}</svg>`;
+  const t = (x, y, s, cls, fill, extra = '') => `<text x="${r2(x)}" y="${r2(y)}" class="${cls}" fill="${fill}" ${extra}>${s}</text>`;
+
+  // ---- Text styles of the app (Material 3; dp = CSS px), letter spacing matched on the captures ----
+  const FONT = {
+    bl: [400, 16, 0.45], bm: [400, 14, 0.25], bs: [400, 12, 0.3], tl: [400, 22, 0], tm: [500, 16, 0.15],
+    ts: [500, 14, 0.1], ll: [500, 14, 0.1], lm: [500, 12, 0.35], cv: [500, 13, 0.1], ct: [400, 13, 0.25],
+    ax: [400, 11, 0.3], axb: [500, 11, 0.3], hero: [400, 44, 0], heroU: [400, 22, 0], sb: [500, 14.5, 0],
+    lock: [400, 76, 0], lockD: [400, 16, 0.2], nT: [500, 15, 0.1], nB: [400, 14, 0.2], nH: [400, 12, 0.3],
+  };
+  const st = document.createElement('style');
+  st.textContent = Object.entries(FONT).map(([k, [w, z, ls]]) => `text.${k},tspan.${k}{font:${w} ${z}px Roboto;letter-spacing:${ls}px}`).join('\n');
+  document.head.appendChild(st);
+  const cx = document.createElement('canvas').getContext('2d');
+  const tw = (s, cls) => {
+    const [w, z, ls] = FONT[cls];
+    cx.font = `${w} ${z}px Roboto`;
+    cx.letterSpacing = `${ls}px`;
+    return cx.measureText(s).width;
+  };
+  // Lines of at most `width` dp, cut at spaces.
+  const wrap = (s, cls, width) => {
+    const out = [];
+    let line = '';
+    for (const w of s.split(' ')) {
+      const next = line ? `${line} ${w}` : w;
+      if (line && tw(next, cls) > width) { out.push(line); line = w; } else line = next;
+    }
+    if (line) out.push(line);
+    return out;
+  };
+
+  // ---- Colours of the two themes (app/src/main/kotlin/fr/toolmap/ui/theme/Theme.kt) ----
+  const LIGHT = {
+    dark: false, onSurface: '#122027', onSurfaceVariant: '#506169', primary: '#163A4A', accent: '#14918C',
+    panel: '#FFFFFF', tile: '#E2ECEE', shell: '#163A4A', error: '#B3261E', errorContainer: '#F9DEDC',
+    onErrorContainer: '#410E0B', secCont: '#D3EEEC', onSecCont: '#0B5B57', outline: '#B7C6CC', outlineVariant: '#D5DEE2',
+    tertiary: '#9A5B1E', bg: '#F1F5F6', handle: '#616362', chip: 'rgba(255,255,255,.94)',
+    chipShadow: '0 0.7px 1.6px rgba(0,0,0,.30),0 0 0.6px rgba(0,0,0,.22)',
+    grid: '#E3EAED', axis: '#B9C5CA', band: 'rgba(179,38,30,.075)', bandText: '#8C1D18', noData: '#EEF2F3',
+    walk: '#14918C', rest: '#A9DCD8', blind: '#F3C89C', none: '#DCE3E6', tipBg: '#163A4A', tipFg: '#FFFFFF', tipRed: '#FFB4AB',
+  };
+  const DARK = {
+    dark: true, onSurface: '#DDE7EA', onSurfaceVariant: '#A9BAC1', primary: '#7FD6D1', accent: '#5CC9C2',
+    panel: '#11222A', tile: '#213742', shell: '#133442', error: '#F2B8B5', errorContainer: '#8C1D18',
+    onErrorContainer: '#F9DEDC', secCont: '#0E4F4B', onSecCont: '#BFEFEB', outline: '#6F8790', outlineVariant: '#2C4049',
+    tertiary: '#F0B784', bg: '#0C1A20', handle: '#C9D2D6', chip: 'rgba(17,34,42,.94)',
+    chipShadow: '0 0.7px 1.6px rgba(0,0,0,.40),0 0 0.6px rgba(0,0,0,.30)',
+    grid: '#22363F', axis: '#3B525C', band: 'rgba(242,184,181,.11)', bandText: '#F2B8B5', noData: '#16282F',
+    walk: '#5CC9C2', rest: '#2F6B67', blind: '#8A5A2B', none: '#2C4049', tipBg: '#DDE7EA', tipFg: '#0C1A20', tipRed: '#B3261E',
+  };
+
+  // ---- Icons (24 x 24): Material, and the app's own (MainMenu.kt) ----
+  const path = (d) => (c) => `<path d="${d}" fill="${c}"/>`;
+  const ICON = {
+    myLocation: path('M12,8c-2.21,0-4,1.79-4,4s1.79,4,4,4,4-1.79,4-4-1.79-4-4-4zM20.94,11c-.46-4.17-3.77-7.48-7.94-7.94V1h-2v2.06C6.83,3.52,3.52,6.83,3.06,11H1v2h2.06c.46,4.17,3.77,7.48,7.94,7.94V23h2v-2.06c4.17-.46,7.48-3.77,7.94-7.94H23v-2h-2.06zM12,19c-3.87,0-7-3.13-7-7s3.13-7,7-7,7,3.13,7,7-3.13,7-7,7z'),
+    gauge: path('M20.38,8.57l-1.23,1.85a8,8,0,0,1-.22,7.58H5.07A8,8,0,0,1,15.58,6.85l1.85-1.23A10,10,0,0,0,3.35,19a2,2,0,0,0,1.72,1h13.85a2,2,0,0,0,1.74-1,10,10,0,0,0-.27-10.44zm-9.79,6.84a2,2,0,0,0,2.83,0l5.66-8.49-8.49,5.66a2,2,0,0,0,0,2.83z'),
+    cloud: path('M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4s1.79-4 4-4h.71C7.37 7.69 9.48 6 12 6c3.04 0 5.5 2.46 5.5 5.5v.5H19c1.66 0 3 1.34 3 3s-1.34 3-3 3z'),
+    down: path('M16 18l2.29-2.29-4.88-4.88-4 4L2 7.41 3.41 6l6 6 4-4 6.3 6.29L22 12v6z'),
+    bell: path('M12,22c1.1,0,2,-0.9,2,-2h-4c0,1.1,0.89,2,2,2zM18,16v-5c0,-3.07,-1.64,-5.64,-4.5,-6.32V4c0,-0.83,-0.67,-1.5,-1.5,-1.5s-1.5,0.67,-1.5,1.5v0.68C7.63,5.36,6,7.92,6,11v5l-2,2v1h16v-1l-2,-2z'),
+    clock: path('M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z'),
+    info: path('M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z'),
+    chev: path('M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z'),
+    back: path('M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z'),
+    lock: path('M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z'),
+    wifi: path('M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z'),
+    signal: path('M2 22h20V2z'),
+    battery: path('M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z'),
+    pin: path('M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z'),
+    stop: path('M6 6h12v12H6z'),
+    recordTrack: (c) => `<path d="M3.5,20.5c2.6,-0.4 3.6,-4.4 6.4,-4.6 2.7,-0.2 3.4,2.6 6.1,1.6" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>` +
+      `<path fill-rule="evenodd" d="M17.5,2.5a3.7,3.7 0,0 0,-3.7 3.7c0,2.7 3.7,6.6 3.7,6.6s3.7,-3.9 3.7,-6.6a3.7,3.7 0,0 0,-3.7 -3.7zm0,5.1a1.4,1.4 0,1 1,0 -2.8a1.4,1.4 0,0 1,0 2.8z" fill="${c}"/>`,
   };
   const ic = (name, x, y, size, color, extra = '') =>
-    `<svg class="abs" style="left:${x}px;top:${y}px;${extra}" width="${size}" height="${size}" viewBox="0 0 24 24"><path d="${P[name]}" fill="${color}"/></svg>`;
-  const box = (x, y, w, h, st = '') => `<div style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${st}"></div>`;
-  const tx = (x, y, s, cls = 't14', st = '') => `<div class="${cls}" style="left:${x}px;top:${y}px;${st}">${s}</div>`;
-  // A piece of a capture (360 x 760 dp): source rectangle (sx, sy, w, h) drawn at (dx, dy).
-  const cap = (file, sx, sy, w, h, dx, dy) =>
-    `<div style="left:${dx}px;top:${dy}px;width:${w}px;height:${h}px;background:url(img/${file}) -${sx}px -${sy}px / 360px 760px no-repeat"></div>`;
+    `<g transform="translate(${r2(x)},${r2(y)}) scale(${size / 24})" ${extra}>${ICON[name](color)}</g>`;
+  // The launcher icon (res/drawable/ic_launcher_*.xml), in its round mask: what Android 16 shows on a notification.
+  const launcher = (x, y, d) => `<svg class="a" style="left:${r2(x)}px;top:${r2(y)}px" width="${d}" height="${d}" viewBox="18 18 72 72">
+    <clipPath id="lm${Math.round(x)}${Math.round(y)}"><circle cx="54" cy="54" r="36"/></clipPath>
+    <g clip-path="url(#lm${Math.round(x)}${Math.round(y)})"><rect width="108" height="108" fill="#F2F5F6"/>
+    <path d="M30,66 L54,78 L78,66" stroke="#9DB0B7" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M30,55 L54,67 L78,55" stroke="#163A4A" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M54,32 L78,44 L54,56 L30,44 Z" fill="#14918C" stroke="#14918C" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M40.5,46 L48,40 L52.5,43 L58,37.5 L67.5,44.5" stroke="#F2F5F6" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
 
-  // ---- The curve ----
-  const M0 = 0, M1 = 1440; // minutes shown: 6 h 30 (day 1) to 6 h 30 (day 2)
-  function chart({ x, y, w, h, pmin, pmax, color = '#163A4A', band = true, bell = true, labels = true, grid = 2,
-    ticks = true, tipAt = null, classes = false, strip = false, compact = false }) {
-    const X = (m) => x + (m - M0) / (M1 - M0) * w;
-    const Y = (p) => y + (pmax - p) / (pmax - pmin) * h;
-    let s = `<svg class="abs" style="left:0;top:0;overflow:visible" width="360" height="760">`;
-    // no measure before 9 h: a light band
-    const first = S.find((p) => p[1] !== null)[0];
-    s += `<rect x="${x}" y="${y}" width="${X(first) - x}" height="${h}" fill="#F2F5F6"/>`;
-    if (band) s += `<rect x="${X(M1 - 180)}" y="${y}" width="${X(M1) - X(M1 - 180)}" height="${h}" fill="#FBE4E2"/>`;
-    for (let p = Math.ceil(pmin / grid) * grid; p <= pmax; p += grid) {
-      s += `<line x1="${x}" x2="${x + w}" y1="${Y(p)}" y2="${Y(p)}" stroke="#E1E8EA" stroke-width="1"/>`;
-      if (labels) s += `<text x="${x + w + 6}" y="${Y(p) + 4}" font-size="11" fill="#506169" font-family="Roboto">${thousands(p)}</text>`;
-    }
-    if (ticks) {
-      for (const [m, l] of [[150, '9 h'], [510, '15 h'], [870, '21 h'], [1230, '3 h']]) {
-        s += `<line x1="${X(m)}" x2="${X(m)}" y1="${y + h}" y2="${y + h + 4}" stroke="#9AA8AE" stroke-width="1"/>`;
-        s += `<text x="${X(m)}" y="${y + h + 16}" font-size="11" fill="#506169" text-anchor="middle" font-family="Roboto">${l}</text>`;
+  // ---- The series, in one list: [minute, sea-level hPa, state R/W/B, 3-hour tendency] ----
+  const ALL = [];
+  for (const [m, p, s] of S.before) if (m < 150) ALL.push([m, p, s === 'B' ? 'B' : 'R', null]);
+  S.points.forEach(([m, p, s], i) => ALL.push([m, p, s === 'WALK' ? 'W' : 'R', S.tendency[i]]));
+  const at = (m) => {
+    for (let i = 1; i < ALL.length; i++) {
+      if (ALL[i][0] >= m) {
+        const [m0, p0] = ALL[i - 1], [m1, p1] = ALL[i];
+        return p0 + (p1 - p0) * (m - m0) / (m1 - m0);
       }
-      s += `<text x="${x + w}" y="${y + h + 16}" font-size="11" fill="#122027" text-anchor="end" font-family="Roboto" font-weight="500">6${NB}h${NB}30</text>`;
     }
-    s += `<line x1="${x}" x2="${x + w}" y1="${y + h}" y2="${y + h}" stroke="#B9C5CA" stroke-width="1"/>`;
-    if (band && !compact) s += `<text x="${X(M1 - 90)}" y="${y + 13}" font-size="11" fill="#8C1D18" text-anchor="middle" font-family="Roboto">3${NB}h</text>`;
-    // the line, one segment per class when asked
-    const cls = (t) => (t === null || Math.abs(t) < 1 ? 'stable' : t <= -3 ? 'fast' : t < 0 ? 'down' : 'up');
-    const col = { stable: color, down: '#A35F00', fast: '#C62828', up: '#14918C' };
-    const pts = S.filter((p) => p[1] !== null);
+    return ALL[ALL.length - 1][1];
+  };
+  for (const p of ALL) if (p[3] === null && p[0] - 180 >= ALL[0][0]) p[3] = p[1] - at(p[0] - 180);
+
+  // ---- Units (PressureFormat): hPa and mmHg; the sea-level figure without decimals ----
+  const UNIT = {
+    hPa: { k: 1, u: 'hPa' },
+    mmHg: { k: 0.750062, u: 'mmHg' },
+  };
+  const fr = (v, d) => v.toFixed(d).replace('.', ',').replace('-', '−');
+
+  // ================= Pieces of the map =================
+  const STORY = { acc: '±4 m', alt: '↑ 2300 m', sats: 'GPS (14 sat.)', baro: '763,38 hPa', baroAlt: '↑ 2300 m',
+    state: '± 4 m · alt. 2300 m · GPS + baromètre' };
+  const chipBox = (th, y, w, h) => box(12.19, y, w, h, `background:${th.chip};border-radius:12px;box-shadow:${th.chipShadow}`);
+  // The GPS box (MapInfoBoxes.kt, GpsChip): one line closed; satellites and the barometer line open.
+  function gpsChip(th, y, open, v = STORY) {
+    const w1 = 22 + tw(v.acc, 'cv') + 6 + tw(v.alt, 'ct');
+    const w2 = 22 + tw(v.sats, 'ct');
+    const w3 = 22 + tw(v.baro, 'cv') + 6 + tw(v.baroAlt, 'cv');
+    const w = 20 + (open ? Math.max(w1, w2, w3) : w1);
+    const h = open ? 88.38 : 32;
+    let g = ic('myLocation', 22.19, y + 8, 16, th.accent) +
+      `<text x="44.19" y="${r2(y + 19.05)}"><tspan class="cv" fill="${th.onSurface}">${v.acc}</tspan><tspan class="ct" dx="6" fill="${th.onSurfaceVariant}">${v.alt}</tspan></text>`;
+    if (open) {
+      g += t(44.19, y + 40.38, v.sats, 'ct', th.onSurfaceVariant);
+      g += ic('gauge', 22.19, y + 57, 16, th.primary) +
+        `<text x="44.19" y="${r2(y + 69.72)}"><tspan class="cv" fill="${th.onSurface}">${v.baro}</tspan><tspan class="cv" dx="6" fill="${th.onSurface}">${v.baroAlt}</tspan></text>`;
+    }
+    return { html: chipBox(th, y, w, h) + svg(g), bottom: y + h };
+  }
+  // Q3 B: the « pressure » box, made like the barometer line of the GPS box (16 dp icon, text 32 dp from the edge).
+  function pressureChip(th, y, v = { value: '1010 hPa', trend: '−4,4 en 3 h', alert: true }) {
+    const w = 20 + 22 + tw(v.value, 'cv') + 6 + tw(v.trend, 'cv');
+    const g = ic('cloud', 22.19, y + 8, 16, th.primary) +
+      `<text x="44.19" y="${r2(y + 19.05)}"><tspan class="cv" fill="${th.onSurface}">${v.value}</tspan><tspan class="cv" dx="6" fill="${v.alert ? th.error : th.onSurfaceVariant}">${v.trend}</tspan></text>`;
+    return { html: chipBox(th, y, w, 32) + svg(g), bottom: y + 32 };
+  }
+  // The alert banner of the map (FollowHud.kt): secondary container, title, text and « Compris ».
+  function banner(th, y, title, body) {
+    let s = box(12.19, y, 387.05, 59.8, `background:${th.secCont};border-radius:12px;box-shadow:${th.chipShadow}`);
+    s += svg(t(24.4, y + 20.19, title, 'ts', th.onSurface) + t(24.4, y + 37.34, body, 'bs', th.onSurface) +
+      t(347.8, y + 34.29, 'Compris', 'll', th.primary, 'text-anchor="middle"'));
+    return s;
+  }
+  function mapScreen(th, { gps = 'closed', pressure = false, off = false, alarm = null } = {}) {
+    let s = full(FD + (th.dark ? 'carte-sombre' : 'carte') + (off ? '-sans-repere' : '') + '.jpg');
+    let y = 88.38;
+    if (!off) { const c = gpsChip(th, y, gps === 'open'); s += c.html; y = c.bottom + 6; }
+    if (pressure) { const c = pressureChip(th, y); s += c.html; y = c.bottom + 6; }
+    if (alarm) s += banner(th, y + 2.29, alarm[0], alarm[1]);
+    return s;
+  }
+
+  // ================= The positioning panel (PositionMenu.kt) =================
+  // The switch of a row turned off: the one of « Mode nuit » in the menu capture, or drawn in the dark theme.
+  function switchOff(th, x, y, disabled = false) {
+    const op = disabled ? 'opacity:.38;' : '';
+    if (!th.dark && !disabled) return box(x - 2, y - 2, 56, 36, `background:${th.panel}`) + crop(CAP + 'menu.jpg', 337.43, 665.05, 56, 36.4, x - 2, y - 2.05);
+    return box(x - 2, y - 2, 56, 36, `background:${th.panel}`) +
+      box(x, y, 52, 32, `${op}background:${th.dark ? '#213842' : '#E2ECEF'};border:2px solid ${th.onSurfaceVariant};border-radius:16px`) +
+      box(x + 8, y + 8, 16, 16, `${op}background:${th.onSurfaceVariant};border-radius:8px`);
+  }
+  function pressureRow(th, cap, top, chevron = true) {
+    let s = box(12.19, top, 386.67, 56, `background:${th.panel}`);
+    if (chevron) s += crop(cap, 360, 693.7, 34, 56, 360, top);
+    s += svg(ic('cloud', 28, top + 16, 24, th.onSurface) + t(76, top + 25.16, 'Pression · 1010 hPa', 'bl', th.onSurface) +
+      t(76, top + 43.44, 'Baisse rapide : −4,4 hPa en 3 h', 'bs', th.error));
+    return s;
+  }
+  function positionScreen(th, mode) {
+    const cap = CAP + (th.dark ? 'position-panneau-sombre.jpg' : 'position-panneau.jpg');
+    const shift = { now: 0, A: 56, C: 168 }[mode];
+    const P0 = 315.0, END = 749.7;
+    let s = full(FD + (th.dark ? 'carte-sombre.jpg' : 'carte.jpg'));
+    s += gpsChip(th, 88.38, true).html;
+    s += box(12.19, P0 - shift, 386.67, END - P0 + shift, `background:${th.panel};border-radius:18px 18px 0 0;box-shadow:0 0 2.5px rgba(0,0,0,.28)`);
+    s += crop(cap, 12.19, P0, 386.67, END - P0, 12.19, P0 - shift, 'border-radius:18px 18px 0 0');
+    s += crop(cap, 0, END, SW, SH - END);
+    const d = -shift;
+    // The state card and the recorder, as they are at 06:30 in the story: ± 4 m at 2300 m, recorder stopped at 17:00.
+    s += box(84.5, 421.5 + d, 214, 15.5, `background:${th.tile}`) + svg(t(86.25, 432.76 + d, STORY.state, 'bs', th.onSurfaceVariant));
+    const rec = 581.7 + d;
+    s += box(27, rec + 15, 26, 26, `background:${th.panel}`) + svg(ic('recordTrack', 28, rec + 16, 24, th.onSurface));
+    s += box(75, rec + 31.3, 200, 16.5, `background:${th.panel}`) + svg(t(76, rec + 43.44, 'Arrêté', 'bs', th.onSurfaceVariant));
+    s += switchOff(th, 339.43, rec + 12);
+    if (mode === 'A') s += pressureRow(th, cap, 693.7);
+    if (mode === 'C') {
+      const top = 581.7;
+      s += pressureRow(th, cap, top, false) + box(12.19, top + 56, 386.67, 112, `background:${th.panel}`);
+      s += chart(th, { x: 28, y: top + 64, w: 322, h: 70, m0: 0, m1: 1440, pmin: 1008, pmax: 1018, grid: 4, labels: true,
+        ticks: [[150, '09:00'], [510, '15:00'], [870, '21:00'], [1230, '03:00']], end: '06:30', compact: true });
+    }
+    return s;
+  }
+
+  // ================= The curve =================
+  function chart(th, o) {
+    const { x, y, w, h, m0, m1, pmin, pmax, grid = 2, labelEvery = grid, labels = true, unit = UNIT.hPa, band = true, bell = true,
+      ticks = [], end = null, classes = false, strip = false, tipAt = null, compact = false, dayTicks = false } = o;
+    const X = (m) => x + (m - m0) / (m1 - m0) * w;
+    const Y = (p) => y + (pmax - p * unit.k) / (pmax - pmin) * h;
+    let s = '';
+    if (band) s += `<rect x="${r2(X(m1 - 180))}" y="${y}" width="${r2(X(m1) - X(m1 - 180))}" height="${h}" fill="${th.band}"/>`;
+    for (let p = Math.ceil(pmin / grid) * grid; p <= pmax + 1e-6; p += grid) {
+      const yy = y + (pmax - p) / (pmax - pmin) * h;
+      s += `<line x1="${x}" x2="${r2(x + w)}" y1="${r2(yy)}" y2="${r2(yy)}" stroke="${th.grid}" stroke-width="1"/>`;
+      if (labels && Math.abs(p / labelEvery - Math.round(p / labelEvery)) < 1e-6)
+        s += t(x + w + 6, yy + 4, String(p), 'ax', th.onSurfaceVariant);
+    }
+    s += `<line x1="${x}" x2="${r2(x + w)}" y1="${y + h}" y2="${y + h}" stroke="${th.axis}" stroke-width="1"/>`;
+    const tl = strip ? 14 : 0;
+    for (const [m, l] of ticks) {
+      s += `<line x1="${r2(X(m))}" x2="${r2(X(m))}" y1="${y + h}" y2="${y + h + 4}" stroke="${th.axis}" stroke-width="1"/>`;
+      if (dayTicks) s += `<line x1="${r2(X(m))}" x2="${r2(X(m))}" y1="${y}" y2="${y + h}" stroke="${th.grid}" stroke-width="1"/>`;
+      s += t(dayTicks ? X(m) + 4 : X(m), y + h + 16 + tl, l, 'ax', th.onSurfaceVariant, dayTicks ? '' : 'text-anchor="middle"');
+    }
+    if (end) s += t(x + w, y + h + 16 + tl, end, 'axb', th.onSurface, 'text-anchor="end"');
+    if (band && !compact && X(m1) - X(m1 - 180) > 30)
+      s += tipAt === null ? t(X(m1 - 90), y + 13, '3 h', 'ax', th.bandText, 'text-anchor="middle"') : t(X(m1 - 180) + 3, y + 13, '3 h', 'ax', th.bandText);
+    const pts = ALL.filter((p) => p[0] >= m0 && p[0] <= m1);
     if (!classes) {
-      s += `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      s += `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + r2(X(p[0])) + ' ' + r2(Y(p[1]))).join('')}" fill="none" stroke="${th.primary}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
     } else {
-      for (let i = 1; i < pts.length; i++) {
-        const c = col[cls(pts[i][3])];
-        s += `<line x1="${X(pts[i - 1][0]).toFixed(1)}" y1="${Y(pts[i - 1][1]).toFixed(1)}" x2="${X(pts[i][0]).toFixed(1)}" y2="${Y(pts[i][1]).toFixed(1)}" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`;
-      }
+      const cls = (tt) => (tt === null || Math.abs(tt) < 1 ? th.primary : tt <= -3 ? th.error : tt < 0 ? th.tertiary : th.accent);
+      for (let i = 1; i < pts.length; i++)
+        s += `<line x1="${r2(X(pts[i - 1][0]))}" y1="${r2(Y(pts[i - 1][1]))}" x2="${r2(X(pts[i][0]))}" y2="${r2(Y(pts[i][1]))}" stroke="${cls(pts[i][3])}" stroke-width="2.4" stroke-linecap="round"/>`;
     }
+    const dot = (m, c) => `<circle cx="${r2(X(m))}" cy="${r2(Y(at(m)))}" r="6" fill="${th.panel}"/><circle cx="${r2(X(m))}" cy="${r2(Y(at(m)))}" r="4" fill="${c}"/>`;
     if (bell) {
-      const a = S.find((p) => p[0] === 1315);
-      s += `<circle cx="${X(a[0])}" cy="${Y(a[1])}" r="6" fill="#fff"/><circle cx="${X(a[0])}" cy="${Y(a[1])}" r="4" fill="#C62828"/>`;
-      if (!compact) {
-        s += `<g transform="translate(${X(a[0]) - 50},${Y(a[1]) + 5}) scale(0.58)"><path d="${P.bell}" fill="#C62828"/></g>`;
-        s += `<text x="${X(a[0]) - 35}" y="${Y(a[1]) + 18}" font-size="11" fill="#122027" font-family="Roboto">4${NB}h${NB}25</text>`;
-      }
+      s += dot(1315, th.error);
+      if (!compact) s += ic('bell', X(1315) - 9 - tw('04:25', 'ax') - 17, Y(at(1315)) + 6, 14, th.error) + t(X(1315) - 9, Y(at(1315)) + 17, '04:25', 'ax', th.onSurface, 'text-anchor="end"');
     }
-    const end = S[S.length - 1];
-    s += `<circle cx="${X(end[0])}" cy="${Y(end[1])}" r="6" fill="#fff"/><circle cx="${X(end[0])}" cy="${Y(end[1])}" r="4" fill="${classes ? '#C62828' : color}"/>`;
+    s += dot(m1, classes ? th.error : th.primary);
     if (tipAt !== null) {
-      const a = S.find((p) => p[0] === tipAt);
-      s += `<line x1="${X(a[0])}" x2="${X(a[0])}" y1="${y}" y2="${y + h}" stroke="#506169" stroke-width="1"/>`;
-      s += `<circle cx="${X(a[0])}" cy="${Y(a[1])}" r="6" fill="#fff"/><circle cx="${X(a[0])}" cy="${Y(a[1])}" r="4" fill="#163A4A"/>`;
-      const bx = X(a[0]) - 150, by = Y(a[1]) - 64;
-      s += `<rect x="${bx}" y="${by}" width="138" height="46" rx="8" fill="#163A4A"/>`;
-      s += `<text x="${bx + 10}" y="${by + 19}" font-size="12" fill="#fff" font-family="Roboto" font-weight="500">4${NB}h${NB}25 · ${thousands(1013)},7${NB}hPa</text>`;
-      s += `<text x="${bx + 10}" y="${by + 36}" font-size="12" fill="#FFB4AB" font-family="Roboto">−3,2${NB}hPa en 3${NB}h</text>`;
+      const m = tipAt, p = at(m), tt = ALL.find((q) => q[0] === m)[3];
+      s += `<line x1="${r2(X(m))}" x2="${r2(X(m))}" y1="${y}" y2="${y + h}" stroke="${th.onSurfaceVariant}" stroke-width="1"/>` + dot(m, th.onSurface);
+      const bw = 150, bx = X(m) - bw - 10, by = Y(p) + 12;
+      s += `<rect x="${r2(bx)}" y="${r2(by)}" width="${bw}" height="46" rx="8" fill="${th.tipBg}"/>`;
+      s += t(bx + 10, by + 19, `05:30 · ${fr(p, 1)} hPa`, 'lm', th.tipFg);
+      s += t(bx + 10, by + 36, `${fr(tt, 1)} hPa en 3 h`, 'lm', th.tipRed);
     }
     if (strip) {
-      const sy = y + h + 24, colS = { R: '#A9DCD8', W: '#14918C' };
-      s += `<rect x="${x}" y="${sy}" width="${X(first) - x}" height="8" fill="#DCE3E6"/>`;
-      for (let i = 0; i < S.length; i++) {
-        const m0 = S[i][0], m1 = i + 1 < S.length ? S[i + 1][0] : M1;
-        if (m1 > m0) s += `<rect x="${X(m0).toFixed(1)}" y="${sy}" width="${(X(m1) - X(m0) + 0.3).toFixed(1)}" height="8" fill="${colS[S[i][2]]}"/>`;
+      const sy = y + h + 6, col = { R: th.rest, W: th.walk, B: th.blind };
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i][0], b = i + 1 < pts.length ? pts[i + 1][0] : m1;
+        if (b > a) s += `<rect x="${r2(X(a))}" y="${sy}" width="${r2(X(b) - X(a) + 0.3)}" height="8" fill="${col[pts[i][2]]}"/>`;
       }
     }
+    return svg(s);
+  }
+
+  // ================= Full screens: status bar, top bar, gesture bar =================
+  const RG = CAP + 'reglages-alertes.jpg';
+  function statusBar(th, time) {
+    if (!th.dark) return crop(RG, 0, 0, SW, 24) + box(0, 0, 36, 24, `background:${th.shell}`) + svg(t(4.0, 16.4, time, 'sb', '#FFFFFF'));
+    return box(0, 0, SW, 24, `background:${th.shell}`) + crop(RG, 36, 0, SW - 36, 24, 36, 0, 'filter:brightness(.885)') + svg(t(4.0, 16.4, time, 'sb', '#FFFFFF'));
+  }
+  function appBar(th, title) {
+    return box(0, 24, SW, 64, `background:${th.shell}`) + svg(ic('back', 16.57, 44, 24, '#FFFFFF') + t(56.5, 63.9, title, 'tl', '#FFFFFF'));
+  }
+  function gestureBar(th) {
+    if (!th.dark) return crop(RG, 0, 890.29, SW, 24);
+    return box(0, 890.29, SW, 24, `background:${th.bg}`) + box(151.62, 900.76, 108.2, 3.8, `background:${th.handle};border-radius:2px`);
+  }
+
+  // ================= The « Baromètre » screen (Q4) =================
+  function baroScreen(th, { variant = 'A', unit = 'hPa', range = '24h', toggle = true } = {}) {
+    const U = UNIT[unit];
+    const hp = unit === 'hPa';
+    let s = box(0, 0, SW, SH, `background:${th.panel}`) + statusBar(th, '6:30') + appBar(th, 'Baromètre');
+    // the figure and its tendency
+    const now = hp ? '1010' : '758', tend = hp ? '−4,4 hPa en 3 h' : '−3,3 mmHg en 3 h';
+    let g = t(16, 120, 'Pression au niveau de la mer', 'bm', th.onSurfaceVariant);
+    g += `<text x="16" y="168"><tspan class="hero" fill="${th.onSurface}">${now}</tspan><tspan class="heroU" dx="6" fill="${th.onSurfaceVariant}">${U.u}</tspan></text>`;
+    const pill = `${tend} · baisse rapide`;
+    const pw = 16 + 18 + 8 + tw(pill, 'ts') + 14;
+    s += box(16, 182, pw, 32, `background:${th.errorContainer};border-radius:8px`);
+    g += ic('down', 28, 189, 18, th.onErrorContainer) + t(54, 203, pill, 'ts', th.onErrorContainer);
+    // 24 h | 3 jours (segmented buttons of 40 dp, as « La carte suit »)
+    let y = 230;
+    if (toggle) {
+      const x0 = 16, x1 = SW - 16, mid = (x0 + x1) / 2, sel = range === '24h' ? 0 : 1;
+      s += box(sel ? mid : x0, y, (x1 - x0) / 2, 40, `background:${th.secCont};border-radius:${sel ? '0 20px 20px 0' : '20px 0 0 20px'}`);
+      s += box(x0, y, x1 - x0, 40, `border:1px solid ${th.outline};border-radius:20px`) + box(mid - 0.5, y, 1, 40, `background:${th.outline}`);
+      g += t((x0 + mid) / 2, y + 25, '24 h', 'll', sel ? th.onSurface : th.onSecCont, 'text-anchor="middle"');
+      g += t((mid + x1) / 2, y + 25, '3 jours', 'll', sel ? th.onSecCont : th.onSurface, 'text-anchor="middle"');
+      y += 56;
+    } else {
+      g += t(16, y + 22, 'Dernières 24 h', 'ts', th.onSurface);
+      y += 40;
+    }
+    s += svg(g);
+    // the curve
+    const ch = variant === 'B' ? 176 : 196;
+    const lim = hp ? (range === '24h' ? [1008, 1018, 2, 2] : [1008, 1022, 2, 4]) : [756, 764, 2, 2];
+    const ticks = range === '24h' ? [[150, '09:00'], [510, '15:00'], [870, '21:00'], [1230, '03:00']]
+      : [[-2880, '6 déc.'], [-1830, '7 déc.'], [-390, '8 déc.'], [1050, '9 déc.']];
+    s += chart(th, { x: 16, y: y + 6, w: 336, h: ch, m0: range === '24h' ? 0 : -2880, m1: 1440, pmin: lim[0], pmax: lim[1], grid: lim[2],
+      labelEvery: lim[3], unit: U, ticks, end: range === '24h' ? '06:30' : null, dayTicks: range !== '24h', classes: variant === 'B', strip: variant === 'B',
+      tipAt: variant === 'B' ? 1380 : null });
+    y += 6 + ch + (variant === 'B' ? 32 : 22);
+    let l = '';
+    if (variant === 'B') {
+      // legends: the colours of the line, then the strip of the states
+      let lx = 16;
+      [[th.primary, 'stable'], [th.tertiary, 'en baisse'], [th.error, 'baisse rapide']].forEach(([c, txt]) => {
+        s += box(lx, y + 7, 16, 3, `background:${c};border-radius:2px`);
+        l += t(lx + 22, y + 13, txt, 'bs', th.onSurfaceVariant);
+        lx += 22 + tw(txt, 'bs') + 16;
+      });
+      lx = 16;
+      [[th.walk, 'marche'], [th.rest, 'repos'], [th.blind, 'en mouvement, sans position']].forEach(([c, txt]) => {
+        s += box(lx, y + 26, 16, 8, `background:${c}`);
+        l += t(lx + 22, y + 34, txt, 'bs', th.onSurfaceVariant);
+        lx += 22 + tw(txt, 'bs') + 16;
+      });
+      y += 48;
+    }
+    s += box(0, y, SW, 1, `background:${th.outlineVariant}`);
+    // the rows
+    const rows = [
+      ['clock', 'Dernière mesure', '06:30 · au repos'],
+      ['gauge', 'Pression mesurée', hp ? '763,38 hPa à 2300 m' : '572,58 mmHg à 2300 m'],
+      ['bell', "Seuil d'alerte", hp ? '3 hPa en 3 h' : '2,3 mmHg en 3 h (3 hPa)'],
+    ];
+    rows.forEach(([icn, a, b], i) => {
+      const ry = y + 1 + i * 64;
+      l += ic(icn, 16, ry + 20, 24, th.onSurfaceVariant) + t(56, ry + 27, a, 'bl', th.onSurface) + t(56, ry + 48, b, 'bm', th.onSurfaceVariant);
+      if (i === 2) l += ic('chev', 371, ry + 20, 24, th.onSurfaceVariant);
+    });
+    y += 1 + rows.length * 64 + 8;
+    s += box(0, y, SW, 1, `background:${th.outlineVariant}`);
+    const note = wrap('Une tendance, pas une prévision : une baisse rapide annonce souvent une dégradation dans les heures qui suivent.', 'bm', SW - 56 - 20);
+    l += ic('info', 16, y + 16, 20, th.onSurfaceVariant) + note.map((ln, i) => t(48, y + 30 + i * 20, ln, 'bm', th.onSurfaceVariant)).join('');
+    s += svg(l) + gestureBar(th);
+    return s;
+  }
+
+  // ================= Notifications (Android 16) =================
+  function lockScreen() {
+    let s = box(0, 0, SW, SH, 'background:linear-gradient(180deg,#26343A 0%,#161F23 55%,#0E1417 100%)');
+    let g = ic('signal', 330, 4, 14, '#E8EDEF') + ic('wifi', 348, 4, 15, '#E8EDEF') + ic('battery', 382, 3, 17, '#E8EDEF');
+    g += t(SW / 2, 160, '4:25', 'lock', '#EEF2F3', 'text-anchor="middle"') + t(SW / 2, 196, 'mercredi 9 décembre', 'lockD', '#C5CED2', 'text-anchor="middle"');
+    // the notification: the app's icon (Android 16), the app, the time; title, text, action
+    const y = 240, body = wrap("−3,2 hPa en 3 h (1014 hPa). Le temps peut se dégrader : c'est une tendance, pas une prévision.", 'nB', 300);
+    const bt = y + 72 + (body.length - 1) * 20 + 14, h = bt - y + 32 + 16;
+    s += box(12, y, SW - 24, h, 'background:rgba(44,50,54,.92);border-radius:26px');
+    s += launcher(26, y + 16, 38);
+    g += t(76, y + 30, 'ToolMap · 04:25', 'nH', '#AEB9BE') + t(76, y + 50, 'Pression en baisse rapide', 'nT', '#F1F4F5');
+    g += body.map((ln, i) => t(76, y + 72 + i * 20, ln, 'nB', '#C9D2D6')).join('');
+    s += box(76, bt, 128, 32, 'background:#3B484E;border-radius:16px');
+    g += t(140, bt + 21, 'Voir la courbe', 'll', '#BDE9E5', 'text-anchor="middle"');
+    g += ic('lock', SW / 2 - 12, 800, 24, '#C5CED2');
+    return s + svg(g);
+  }
+  function shade() {
+    let s = box(0, 0, SW, SH, 'background:#0F1416');
+    let g = t(16, 19, '14:10', 'nH', '#E8EDEF') + ic('signal', 330, 4, 14, '#E8EDEF') + ic('wifi', 348, 4, 15, '#E8EDEF') + ic('battery', 382, 3, 17, '#E8EDEF');
+    g += t(20, 64, '14:10', 'lock', '#EEF2F3', 'style="font-size:40px"') + t(20, 92, 'mardi 8 décembre', 'lockD', '#C5CED2');
+    const y = 120;
+    const a = wrap('−3,0 hPa en 3 h (1012 hPa). Le temps peut se dégrader : c\'est une tendance, pas une prévision.', 'nB', 296);
+    const h = 64 + 26 + a.length * 20 + 50 + 1 + 96;
+    s += box(12, y, SW - 24, h, 'background:#262E32;border-radius:26px');
+    s += launcher(26, y + 14, 38);
+    g += t(76, y + 38, 'ToolMap', 'nT', '#F1F4F5') + t(76 + tw('ToolMap', 'nT') + 6, y + 38, '· 2 notifications', 'nH', '#AEB9BE');
+    let yy = y + 66;
+    g += t(76, yy, 'Pression en baisse rapide', 'nT', '#F1F4F5') + t(SW - 32, yy, 'maintenant', 'nH', '#AEB9BE', 'text-anchor="end"');
+    g += a.map((ln, i) => t(76, yy + 22 + i * 20, ln, 'nB', '#C9D2D6')).join('');
+    yy += 22 + a.length * 20 + 4;
+    s += box(76, yy, 128, 32, 'background:#3B484E;border-radius:16px');
+    g += t(140, yy + 21, 'Voir la courbe', 'll', '#BDE9E5', 'text-anchor="middle"');
+    yy += 46;
+    s += box(76, yy, SW - 76 - 28, 1, 'background:#3A454A');
+    yy += 26;
+    g += t(76, yy, 'ToolMap est actif en arrière-plan', 'nT', '#F1F4F5') + t(SW - 32, yy, '09:02', 'nH', '#AEB9BE', 'text-anchor="end"');
+    g += t(76, yy + 22, 'Enregistrement · 5 h 08 · 9,84 km', 'nB', '#C9D2D6');
+    s += box(76, yy + 36, 196, 32, 'background:#3B484E;border-radius:16px');
+    g += t(174, yy + 57, "Arrêter l'enregistrement", 'll', '#BDE9E5', 'text-anchor="middle"');
+    return s + svg(g);
+  }
+
+  // ================= Settings ▸ Alerts (SettingsEntries.kt) =================
+  // Rows of the capture: « Écart » (switch, two lines) 308.73–395.43, « Rayon » (slider) 206.86–308.73,
+  // « Alerte de proximité » (switch, one line) 136–206.86, « Vibration » and « Son » 497.3–609.3.
+  function switchRow(th, srcTop, srcH, top, icon, title, sub, on, disabled = false) {
+    let s = crop(RG, 0, srcTop, SW, srcH, 0, top);
+    s += box(10, top + 4, 330, srcH - 8, 'background:#FFFFFF');
+    const lines = wrap(sub, 'bm', 270);
+    const op = disabled ? 'opacity=".38"' : '';
+    const iy = top + (lines.length > 1 ? 27.9 : 23.4);
+    let g = `<g ${op}>` + ic(icon, 16, iy, 24, '#506169') + `</g>` + t(56.3, top + (lines.length > 1 ? 24.98 : 29.33), title, 'bl', '#122027', op);
+    g += lines.map((ln, i) => t(56.3, top + (lines.length > 1 ? 46.32 : 50.67) + i * 20.19, ln, 'bm', '#506169', op)).join('');
+    s += svg(g);
+    if (!on || disabled) s += switchOff(LIGHT, 343.43, top + (lines.length > 1 ? 24.2 : 19.43), disabled);
+    return s;
+  }
+  function sliderRow(th, top, icon, title, f, label) {
+    let s = box(0, top, SW, 101.87, 'background:#FFFFFF');
+    const xc = 57.9 + f * 335.24, ty = top + 41.52;
+    s += box(57.9, ty, xc - 8.4 - 57.9, 16, 'background:#163A4A;border-radius:8px 2px 2px 8px');
+    s += box(xc - 2, ty - 14, 4.2, 44, 'background:#163A4A;border-radius:2px');
+    s += box(xc + 7.7, ty, 393.14 - xc - 7.7, 16, 'background:#DDEBEB;border-radius:2px 8px 8px 2px');
+    s += box(383.24, ty + 6, 4, 4, 'background:#163A4A;border-radius:2px');
+    s += svg(ic(icon, 16, top + 1.14, 24, '#506169') + t(56.3, top + 18.66, title, 'bl', '#122027') + t(56.3, top + 88.0, label, 'bm', '#506169'));
+    return s;
+  }
+  function settingsScreen(mode) { // 'now' | 'A' | 'B' | 'none'
+    let s = crop(RG, 0, 0, SW, 497.3);
+    let y = 497.3;
+    if (mode === 'A' || mode === 'B') {
+      s += switchRow(LIGHT, 308.73, 86.7, y, 'cloud', 'Alerte de chute de pression', 'Baromètre : prévient quand la pression baisse vite', mode === 'A');
+      y += 86.7;
+      if (mode === 'A') {
+        s += sliderRow(LIGHT, y, 'down', "Baisse qui déclenche l'alerte", 0.25, '3 hPa en 3 h');
+        y += 101.87;
+        s += switchRow(LIGHT, 308.73, 86.7, y, 'clock', 'Mesurer aussi GPS éteint', 'Une mesure de 2 s toutes les 10 min : moins de 1 % de batterie par jour', true);
+        y += 86.7;
+      }
+    }
+    if (mode === 'none') {
+      s += switchRow(LIGHT, 136, 70.86, y, 'cloud', 'Alerte de chute de pression', "Ce téléphone n'a pas de baromètre", false, true);
+      y += 70.86;
+    }
+    s += crop(RG, 0, 497.3, SW, 112, 0, y);
+    y += 112;
+    s += box(0, y, SW, 890.29 - y, 'background:#FFFFFF') + crop(RG, 0, 890.29, SW, 24);
+    return s;
+  }
+
+  // ================= The menu (Q3 C) =================
+  function menuScreen(mode) { // 'menu' | 'tile' | 'plus' | 'line'
+    const plus = mode === 'plus' || mode === 'line';
+    const cap = CAP + (plus ? 'menu-plus.jpg' : 'menu.jpg');
+    const top = plus ? 147.81 : 364.2;
+    const split = plus ? 260.17 : 803.3; // the panel above this line moves up when something is added
+    const shift = { menu: 0, tile: 84, plus: 0, line: 56 }[mode];
+    let s = full(FD + 'carte.jpg') + gpsChip(LIGHT, 88.38, true).html;
+    s += box(12.19, top - shift, 386.67, split - top + shift, 'background:#FFFFFF;border-radius:18px 18px 0 0;box-shadow:0 0 2.5px rgba(0,0,0,.28)');
+    s += crop(cap, 12.19, top, 386.67, split - top, 12.19, top - shift, 'border-radius:18px 18px 0 0');
+    s += crop(cap, 0, split, SW, SH - split);
+    if (mode === 'tile') {
+      s += box(12.19, 719.3, 386.67, 84, 'background:#FFFFFF') + box(24.38, 727.7, 84.95, 75.3, 'background:#E4EAED;border-radius:14px');
+      s += svg(ic('cloud', 54.67, 742.67, 24, '#122027') + t(66.86, 783.24, 'Baromètre', 'lm', '#122027', 'text-anchor="middle"'));
+    }
+    if (mode === 'line') {
+      const y = 204.17;
+      s += box(12.19, y, 386.67, 56, 'background:#FFFFFF') + crop(cap, 360, 428.2, 34, 56, 360, y);
+      s += svg(ic('cloud', 52, y + 16, 24, '#122027') + t(100, y + 25.16, 'Baromètre', 'bl', '#122027') +
+        t(100, y + 43.44, '1010 hPa · baisse rapide : −4,4 hPa en 3 h', 'bs', LIGHT.error));
+    }
+    return s;
+  }
+
+  // ================= 14: the rhythm of the measures (Q1) =================
+  function rhythm() {
+    const W = 720, x0 = 20, x1 = 700, t0 = 9, t1 = 30.5; // hours since 00:00 on day 1
+    const X = (h) => x0 + (h - t0) / (t1 - t0) * (x1 - x0);
+    const rows = [
+      ['A', 'Veille : une mesure de 2 s toutes les 10 min (recommandé)', 'veille', 9, 30.5, 'La nuit : environ 80 mesures, 3 à 20 mAh, moins de 0,5 % de la batterie'],
+      ['B', 'Calé sur le GPS seulement', 'none', 0, 0, 'La nuit : aucune mesure, ni courbe ni alerte ; 0 mAh'],
+      ['C', 'Veille sur demande, ici à partir de 21:00', 'veille', 21, 30.5, 'Comme A, la nuit choisie seulement'],
+      ['D', 'Service permanent', 'full', 17, 30.5, 'Processeur tenu réveillé : environ 50 mA, environ 680 mAh la nuit (15 %)'],
+      ['', 'Pour comparer : enregistrer toute la nuit', 'gps', 17, 30.5, 'GPS et processeur : environ 100 mA, environ 1350 mAh la nuit (30 %)'],
+    ];
+    const H = 84 + rows.length * 76 + 46;
+    let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+    s += t(x0, 26, 'Quand le baromètre mesure, une journée de l\'histoire (09:00 → 06:30)', 'ts', '#122027');
+    for (const [h, l] of [[9, '09:00'], [13, '13:00'], [17, '17:00'], [21, '21:00'], [25, '01:00'], [29, '05:00']]) {
+      s += t(X(h), 50, l, 'ax', '#506169', 'text-anchor="middle"');
+      s += `<line x1="${r2(X(h))}" x2="${r2(X(h))}" y1="56" y2="${70 + rows.length * 76}" stroke="#EEF2F3"/>`;
+    }
+    s += t(X(9) + 2, 70, 'GPS allumé : la marche', 'ax', '#14918C') + t(X(17) + 4, 70, 'GPS éteint : le bivouac', 'ax', '#506169');
+    rows.forEach(([k, name, kind, a, b, cost], i) => {
+      const y = 84 + i * 76;
+      s += t(x0, y + 14, (k ? k + ' · ' : '') + name, 'ts', '#122027');
+      s += `<rect x="${r2(X(9))}" y="${y + 24}" width="${r2(X(17) - X(9))}" height="14" rx="3" fill="#14918C"/>`;
+      s += `<rect x="${r2(X(17))}" y="${y + 24}" width="${r2(X(30.5) - X(17))}" height="14" rx="3" fill="#F2F5F6"/>`;
+      if (kind === 'veille') for (let h = Math.max(17, a) + 1 / 6; h <= b + 1e-6; h += 1 / 6) s += `<rect x="${r2(X(h) - 0.7)}" y="${y + 24}" width="1.4" height="14" fill="#163A4A"/>`;
+      else if (kind === 'full') s += `<rect x="${r2(X(a))}" y="${y + 24}" width="${r2(X(b) - X(a))}" height="14" rx="3" fill="#163A4A"/>`;
+      else if (kind === 'gps') s += `<rect x="${r2(X(a))}" y="${y + 24}" width="${r2(X(b) - X(a))}" height="14" rx="3" fill="#14918C"/>`;
+      s += t(x0, y + 58, cost, 'bs', '#506169');
+    });
+    const ly = 84 + rows.length * 76 + 6;
+    s += `<rect x="${x0}" y="${ly}" width="16" height="10" rx="2" fill="#14918C"/>` + t(x0 + 24, ly + 9, 'mesure continue, gratuite : le téléphone est déjà réveillé', 'bs', '#506169');
+    s += `<rect x="${x0 + 7}" y="${ly + 18}" width="1.4" height="10" fill="#163A4A"/>` + t(x0 + 24, ly + 27, 'une mesure de 2 s (téléphone réveillé environ 3 s)', 'bs', '#506169');
+    s += `<rect x="${x0 + 340}" y="${ly + 18}" width="16" height="10" rx="2" fill="#163A4A"/>` + t(x0 + 364, ly + 27, 'processeur tenu réveillé', 'bs', '#506169');
     return s + '</svg>';
   }
 
-  // ---- Shared pieces ----
-  const topBar = (title) => box(0, 0, 360, 64, 'background:#163A4A') + ic('back', 16, 20, 24, '#fff') +
-    tx(56, 17, title, '', 'font-size:22px;line-height:28px;color:#fff') + ic('help', 320, 20, 24, '#fff');
-  const row = (y, icon, title, sub, opts = {}) =>
-    (opts.bg ? box(opts.x0 ?? 0, y, opts.w ?? 360, 56, `background:${opts.bg}`) : '') +
-    (icon ? ic(icon, opts.ix ?? 26, y + 16, 24, opts.icol ?? '#122027') : '') +
-    tx(opts.tx ?? 74, y + 6, title, 't16') + tx(opts.tx ?? 74, y + 30, sub, 't14', opts.subSt ?? '') +
-    (opts.chev ? ic('chev', 314, y + 16, 24, '#506169') : '');
-  const switchRow = (y, icon, title, sub, on) => box(0, y, 360, 78.67, 'background:#fff') +
-    ic(icon, 16, y + 27.3, 24, '#506169') + tx(56, y + 7.7, title, 't16') +
-    tx(56, y + 32, sub, 't14', 'white-space:normal;width:222px') +
-    `<div class="${on ? 'swon' : 'swoff'}" style="left:292px;top:${y + 23.8}px"></div>`;
-  const hero = (y) =>
-    tx(16, y, 'Pression au niveau de la mer', 't14') +
-    tx(16, y + 20, `${thousands(1010)}<span style="font-size:20px;color:#506169">${NB}hPa</span>`, '', 'font-size:40px;line-height:52px;color:#122027') +
-    box(16, y + 76, 236, 32, 'background:#FFDAD6;border-radius:8px') + ic('down', 26, y + 83, 18, '#410002') +
-    tx(50, y + 82, `−4,4${NB}hPa en 3${NB}h · baisse rapide`, 't14', 'color:#410002;font-weight:500');
-  const seg = (y) => tx(16, y + 6, 'Dernières 24 h', 't14', 'color:#122027;font-weight:500') +
-    box(212, y, 132, 32, 'border:1px solid #6F8790;border-radius:16px;overflow:hidden') +
-    box(213, y + 1, 65, 30, 'background:#D3EEEC;border-radius:15px 0 0 15px') + box(278, y + 1, 1, 30, 'background:#6F8790') +
-    tx(213, y + 6, '24 h', 't14', 'width:65px;text-align:center;color:#0B5B57;font-weight:500') +
-    tx(279, y + 6, '3 jours', 't14', 'width:64px;text-align:center;color:#122027;font-weight:500');
-
+  // ================= The bands =================
+  const DK = DARK, LT = LIGHT;
   const SCREENS = {
-    'cur-position': () => cap('capture-position.png', 0, 0, 360, 760, 0, 0),
-    'cur-gps': () => cap('capture-boite-gps.png', 0, 0, 360, 760, 0, 0),
-    'cur-alerts': () => cap('capture-alertes.png', 0, 0, 360, 760, 0, 0),
-
-    // 04: the capture, its panel pushed up by one row of 56 dp, the « Pression » row drawn under « Caler l'altitude… ».
-    'new-position': () => box(0, 0, 360, 760, 'background:#E4EBCF') +
-      cap('capture-position.png', 0, 0, 360, 612, 0, -56) + cap('capture-position.png', 0, 300, 360, 56, 0, 556) +
-      box(10, 556, 340, 56, 'background:#fff') + ic('cloud', 26, 572, 24, '#122027') +
-      tx(74, 562, `Pression · ${thousands(1010)}${NB}hPa`, 't16') +
-      ic('down', 74, 586, 16, '#C62828') + tx(93, 586, `Baisse rapide : −4,4${NB}hPa en 3${NB}h`, 't12', 'color:#C62828') +
-      ic('chev', 314, 572, 24, '#506169') +
-      cap('capture-position.png', 0, 612, 360, 148, 0, 612),
-
-    // 05: variant A
-    'baro-a': () => box(0, 0, 360, 760, 'background:#fff') + topBar('Baromètre') + hero(78) + seg(196) +
-      chart({ x: 16, y: 240, w: 296, h: 170, pmin: 1008, pmax: 1018 }) +
-      box(0, 450, 360, 1, 'background:#D5DEE2') +
-      row(452, 'clock', 'Dernière mesure', `il y a 4${NB}min · au repos`) +
-      row(508, 'gauge', 'Pression mesurée', `763,4${NB}hPa à 2${NB}300${NB}m`) +
-      row(564, 'bell', "Seuil d'alerte", `3${NB}hPa en 3${NB}h`, { chev: true }) +
-      box(0, 624, 360, 1, 'background:#D5DEE2') + ic('info', 16, 640, 20, '#506169') +
-      tx(46, 638, 'Une tendance, pas une prévision : une baisse rapide annonce souvent une dégradation dans les heures qui suivent.', 't14', 'white-space:normal;width:296px'),
-
-    // 06: variant B, coloured by tendency, with the strip of states and the finger on the curve
-    'baro-b': () => box(0, 0, 360, 760, 'background:#fff') + topBar('Baromètre') + hero(78) + seg(196) +
-      chart({ x: 16, y: 240, w: 296, h: 170, pmin: 1008, pmax: 1018, classes: true, tipAt: 1315, bell: false, strip: true }) +
-      // legends
-      [['#163A4A', 'stable'], ['#A35F00', 'en baisse'], ['#C62828', 'baisse rapide']].map(([c, l], i) =>
-        box(16 + i * 104, 476, 14, 3, `background:${c};border-radius:2px`) + tx(36 + i * 104, 468, l, 't12')).join('') +
-      [['#14918C', 'marche'], ['#A9DCD8', 'repos'], ['#DCE3E6', 'pas de mesure']].map(([c, l], i) =>
-        box(16 + i * 104, 494, 14, 8, `background:${c}`) + tx(36 + i * 104, 490, l, 't12')).join('') +
-      box(0, 516, 360, 1, 'background:#D5DEE2') +
-      row(518, 'clock', 'Dernière mesure', `il y a 4${NB}min · au repos`) +
-      row(574, 'bell', "Seuil d'alerte", `3${NB}hPa en 3${NB}h`, { chev: true }) +
-      box(0, 634, 360, 1, 'background:#D5DEE2') + ic('info', 16, 650, 20, '#506169') +
-      tx(46, 648, 'Une tendance, pas une prévision : une baisse rapide annonce souvent une dégradation dans les heures qui suivent.', 't14', 'white-space:normal;width:296px'),
-
-    // 07: variant C, the curve inside the panel (the panel pushed up by 168 dp)
-    'new-panel-c': () => box(0, 0, 360, 760, 'background:#E4EBCF') +
-      cap('capture-position.png', 0, 0, 360, 612, 0, -168) + cap('capture-position.png', 0, 300, 360, 168, 0, 444) +
-      box(10, 444, 340, 168, 'background:#fff') + ic('cloud', 26, 452, 24, '#122027') +
-      tx(74, 450, `Pression · ${thousands(1010)}${NB}hPa`, 't16') +
-      ic('down', 74, 474, 16, '#C62828') + tx(93, 474, `Baisse rapide : −4,4${NB}hPa en 3${NB}h`, 't12', 'color:#C62828') +
-      chart({ x: 26, y: 504, w: 270, h: 72, pmin: 1008, pmax: 1018, grid: 4, labels: true, compact: true, bell: true, ticks: false }) +
-      tx(26, 584, "il y a 24 h", 't11') + tx(296, 584, 'maintenant', 't11', 'transform:translateX(-100%)') +
-      cap('capture-position.png', 0, 612, 360, 148, 0, 612),
-
-    // 08: the lock screen at 4 h 25
-    'notif': () => box(0, 0, 360, 760, 'background:linear-gradient(180deg,#1E2A30 0%,#121A1E 60%,#0C1215 100%)') +
-      ic('battery', 326, 6, 18, '#E6EBED') +
-      tx(0, 70, '4:25', '', 'width:360px;text-align:center;font-size:76px;line-height:84px;font-weight:300;color:#EEF2F3') +
-      tx(0, 158, 'mercredi 9 décembre', 't14', 'width:360px;text-align:center;color:#C5CED2') +
-      box(12, 232, 336, 184, 'background:#2A3236;border-radius:24px') +
-      box(28, 248, 24, 24, 'background:#163A4A;border-radius:12px') + ic('peak', 32, 252, 16, '#fff') +
-      tx(60, 251, 'ToolMap · maintenant', 't12', 'color:#AEB9BE') + ic('bell', 316, 250, 18, '#AEB9BE') +
-      tx(28, 284, 'Pression en baisse rapide', 't16', 'color:#F1F4F5;font-weight:500') +
-      tx(28, 310, `−3,2${NB}hPa en 3${NB}h (${thousands(1014)}${NB}hPa). Le temps peut se dégrader : c'est une tendance, pas une prévision.`, 't14', 'white-space:normal;width:304px;color:#C9D2D6') +
-      box(28, 372, 132, 34, 'background:#3A4A50;border-radius:17px') +
-      tx(28, 379, 'Voir la courbe', 't14', 'width:132px;text-align:center;color:#BDE9E5;font-weight:500') +
-      ic('lock', 168, 690, 24, '#C5CED2'),
-
-    // 09: the alerts settings, page scrolled by 184 dp, three new lines after « Écart toléré »
-    'new-alerts': () => {
-      const sY = 184, ins = 491.67, RH = 78.67, SH = 108.84, newH = 2 * RH + SH;
-      let s = box(0, 0, 360, 760, 'background:#fff');
-      s += cap('capture-alertes.png', 0, 112.33 + sY, 360, ins - 112.33 - sY, 0, 112.33);
-      const y0 = ins - sY;
-      s += switchRow(y0, 'cloud', 'Alerte de chute de pression', 'Baromètre : prévient quand la pression baisse vite', true);
-      const y1 = y0 + RH, tl = 58.3, tr = 341.7, f = (3 - 2) / 4, hx = tl + 8 + f * (tr - tl - 16);
-      s += ic('down', 16, y1 + 9, 24, '#506169') + tx(56, y1 + 9, "Baisse qui déclenche l'alerte", 't16') +
-        box(tl, y1 + 49.2, hx - 8 - tl, 16, 'background:#163A4A;border-radius:8px 2px 2px 8px') +
-        box(hx - 2, y1 + 35.5, 4, 43, 'background:#163A4A;border-radius:2px') +
-        box(hx + 6, y1 + 49.2, tr - hx - 6, 16, 'background:#D3EEEC;border-radius:2px 8px 8px 2px') +
-        box(tr - 8.4, y1 + 55.5, 3, 3, 'background:#163A4A;border-radius:2px') +
-        tx(56, y1 + 81.1, `3${NB}hPa en 3${NB}h`, 't14');
-      s += switchRow(y1 + SH, 'clock', 'Mesurer aussi GPS éteint', 'Toutes les 10 min : moins de 1 % de batterie par jour', true);
-      s += cap('capture-alertes.png', 0, ins, 360, 760 - ins, 0, y0 + newH);
-      s += cap('capture-alertes.png', 0, 0, 360, 112.33, 0, 0); // the top bar and tabs do not scroll
-      return s;
-    },
-
-    // 10: a « pressure » box under the GPS box
-    'map-box': () => cap('capture-boite-gps.png', 0, 0, 360, 760, 0, 0) +
-      box(10, 182, 166, 31, 'background:#FDFDFC;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.18)') +
-      ic('cloud', 20, 186, 22, '#163A4A') + tx(50, 187, `${thousands(1010)}${NB}hPa`, '', 'font-size:15px;line-height:21px;font-weight:500;color:#122027') +
-      ic('down', 118, 189, 16, '#C62828') + tx(136, 187, '−4,4', '', 'font-size:15px;line-height:21px;color:#C62828'),
-
-    // 11: no barometer: one greyed line after « Écart toléré »
-    'no-baro': () => {
-      const ins = 491.67, newH = 60;
-      return cap('capture-alertes.png', 0, 0, 360, ins, 0, 0) + box(0, ins, 360, newH, 'background:#fff') +
-        ic('cloud', 16, ins + 18, 24, '#506169', 'opacity:.38') +
-        tx(56, ins + 7.7, 'Alerte de chute de pression', 't16', 'opacity:.38') +
-        tx(56, ins + 32, "Ce téléphone n'a pas de baromètre", 't14') +
-        `<div class="swoff" style="left:292px;top:${ins + 14}px;opacity:.38"></div>` +
-        cap('capture-alertes.png', 0, ins, 360, 760 - ins - newH, 0, ins + newH);
-    },
+    'pos-now': () => positionScreen(LT, 'now'),
+    'pos-A': () => positionScreen(LT, 'A'),
+    'pos-A-dark': () => positionScreen(DK, 'A'),
+    'map-closed': () => mapScreen(LT, { gps: 'closed' }),
+    'map-open': () => mapScreen(LT, { gps: 'open' }),
+    'map-off': () => mapScreen(LT, { off: true }),
+    'mapB-closed': () => mapScreen(LT, { gps: 'closed', pressure: true }),
+    'mapB-open': () => mapScreen(LT, { gps: 'open', pressure: true }),
+    'mapB-off': () => mapScreen(LT, { off: true, pressure: true }),
+    'mapB-closed-dark': () => mapScreen(DK, { gps: 'closed', pressure: true }),
+    'mapB-off-dark': () => mapScreen(DK, { off: true, pressure: true }),
+    'menu-now': () => menuScreen('menu'),
+    'menu-tile': () => menuScreen('tile'),
+    'plus-now': () => menuScreen('plus'),
+    'plus-line': () => menuScreen('line'),
+    'baro-A': () => baroScreen(LT),
+    'baro-A-dark': () => baroScreen(DK),
+    'baro-A-mmHg': () => baroScreen(LT, { unit: 'mmHg' }),
+    'baro-B': () => baroScreen(LT, { variant: 'B' }),
+    'pos-C': () => positionScreen(LT, 'C'),
+    'baro-3j': () => baroScreen(LT, { range: '72h' }),
+    'baro-24h-only': () => baroScreen(LT, { toggle: false }),
+    'lock': () => lockScreen(),
+    'shade': () => shade(),
+    'banner-now': () => full(CAP + 'alerte-bandeau.jpg'),
+    'banner-pressure': () => mapScreen(LT, { off: true, alarm: ['Pression en baisse rapide', '−3,2 hPa en 3 h (1014 hPa)'] }),
+    'set-now': () => settingsScreen('now'),
+    'set-A': () => settingsScreen('A'),
+    'set-B': () => settingsScreen('B'),
+    'set-none': () => settingsScreen('none'),
   };
 
-  // ---- 12: the rhythm of the measures, one day of the story (9 h → 6 h 30) ----
-  function rhythm() {
-    const W = 362, x0 = 14, x1 = 348, t0 = 9, t1 = 30.5; // hours since 0 h on day 1
-    const X = (t) => x0 + (t - t0) / (t1 - t0) * (x1 - x0);
-    const rows = [
-      ['A', 'Veille toutes les 10 min (recommandé)', 'veille', 9, 30.5, 'Nuit : ≈ 80 mesures, 3 à 20 mAh (moins de 0,5 % de batterie)'],
-      ['B', 'Calé sur le GPS seulement', 'none', 0, 0, 'Nuit : aucune mesure, pas d’alerte. 0 mAh'],
-      ['C', 'Veille sur demande, ici dès 21 h', 'veille', 21, 30.5, 'Comme A, la nuit choisie seulement'],
-      ['D', 'Service permanent', 'full', 17, 30.5, 'Processeur tenu réveillé : ≈ 50 mA, ≈ 680 mAh la nuit (15 %)'],
-      ['', 'Pour comparer : enregistrer toute la nuit', 'gps', 17, 30.5, 'GPS et processeur : ≈ 100 mA, ≈ 1 350 mAh la nuit (30 %)'],
-    ];
-    const H = 78 + rows.length * 74 + 40;
-    let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Roboto">`;
-    s += `<text x="${x0}" y="22" font-size="14" font-weight="500" fill="#122027">Quand le baromètre mesure</text>`;
-    // the day's axis
-    for (const [t, l] of [[9, '9 h'], [13, '13 h'], [17, '17 h'], [21, '21 h'], [25, '1 h'], [29, '5 h']]) {
-      s += `<text x="${X(t)}" y="46" font-size="11" fill="#506169" text-anchor="middle">${l.replace(' ', NB)}</text>`;
-      s += `<line x1="${X(t)}" x2="${X(t)}" y1="52" y2="${66 + rows.length * 74}" stroke="#EEF2F3"/>`;
-    }
-    s += `<text x="${X(9) + 2}" y="64" font-size="11" fill="#14918C">GPS allumé</text>`;
-    s += `<text x="${X(17) + 4}" y="64" font-size="11" fill="#506169">GPS éteint, bivouac</text>`;
-    rows.forEach(([k, name, kind, a, b, cost], i) => {
-      const y = 78 + i * 74;
-      s += `<text x="${x0}" y="${y + 14}" font-size="13" font-weight="500" fill="#122027">${k ? k + ' · ' : ''}${name}</text>`;
-      // the day with the GPS: continuous measures, free
-      s += `<rect x="${X(9)}" y="${y + 24}" width="${X(17) - X(9)}" height="14" rx="3" fill="#14918C"/>`;
-      s += `<rect x="${X(17)}" y="${y + 24}" width="${X(30.5) - X(17)}" height="14" rx="3" fill="#F2F5F6"/>`;
-      if (kind === 'veille') {
-        for (let t = Math.max(17, a) + 1 / 6; t <= b; t += 1 / 6) s += `<rect x="${(X(t) - 0.6).toFixed(1)}" y="${y + 24}" width="1.4" height="14" fill="#163A4A"/>`;
-      } else if (kind === 'full') {
-        s += `<rect x="${X(a)}" y="${y + 24}" width="${X(b) - X(a)}" height="14" rx="3" fill="#163A4A"/>`;
-      } else if (kind === 'gps') {
-        s += `<rect x="${X(a)}" y="${y + 24}" width="${X(b) - X(a)}" height="14" rx="3" fill="#14918C"/>`;
-      }
-      s += `<text x="${x0}" y="${y + 56}" font-size="12" fill="#506169">${cost}</text>`;
-    });
-    // legend, with the marks themselves
-    const ly = 78 + rows.length * 74 + 2;
-    s += `<rect x="${x0}" y="${ly}" width="14" height="10" rx="2" fill="#14918C"/>`;
-    s += `<text x="${x0 + 20}" y="${ly + 9}" font-size="11" fill="#506169">mesure continue, gratuite : le téléphone est déjà réveillé</text>`;
-    s += `<rect x="${x0 + 6}" y="${ly + 18}" width="1.4" height="10" fill="#163A4A"/>`;
-    s += `<text x="${x0 + 20}" y="${ly + 27}" font-size="11" fill="#506169">une mesure de 3 s</text>`;
-    s += `<rect x="${x0 + 130}" y="${ly + 18}" width="14" height="10" rx="2" fill="#163A4A"/>`;
-    s += `<text x="${x0 + 150}" y="${ly + 27}" font-size="11" fill="#506169">processeur tenu réveillé</text>`;
-    return s + '</svg>';
-  }
+  const tag = (k, s) => `<span class="tag ${k}">${s}</span>`;
+  const BANDS = [
+    { id: 's01', tags: [tag('cur', 'Actuel'), tag('reco', 'Proposé · recommandé')], q: 'Q3 A', title: '01 · Le panneau Positionnement et sa ligne « Pression »',
+      phones: [[tag('cur', 'Actuel'), 'pos-now'], [tag('reco', 'Q3 A'), 'pos-A'], [tag('reco', 'Q3 A') + ' thème sombre', 'pos-A-dark']],
+      cap: 'À 06:30, position allumée, enregistreur arrêté depuis 17:00. La ligne nouvelle vient sous « Caler l\'altitude… » : le panneau monte d\'une ligne (56 dp). <b>« Pression · 1010 hPa »</b> est la pression ramenée au niveau de la mer, celle des cartes météo ; la boîte GPS, au-dessus, garde la pression <b>mesurée</b> à 2300 m (763,38 hPa). Pendant une alerte, la tendance est en rouge (couleur d\'erreur du thème) ; sinon en gris : « Stable sur 3 h », « En baisse : −1,8 hPa en 3 h ». Un appui ouvre l\'écran « Baromètre » (06).',
+      kind: 'Captures de l\'application (0.4.293, clair et sombre) : valeurs de l\'histoire posées dessus (boîte GPS, « ± 4 m · alt. 2300 m », enregistreur « Arrêté »), ligne nouvelle dessinée.' },
+    { id: 's02', tags: [tag('cur', 'Actuel')], q: 'Q3', title: '02 · La carte aujourd\'hui : boîte GPS fermée, ouverte, position éteinte',
+      phones: [['Boîte GPS fermée', 'map-closed'], ['Boîte GPS ouverte (un appui)', 'map-open'], ['Position éteinte', 'map-off']],
+      cap: 'Fermée, la boîte GPS donne la précision et l\'altitude. Ouverte, elle ajoute les satellites et la ligne du baromètre : la pression <b>mesurée</b> (763,38 hPa à 2300 m, celle de l\'altitude où l\'on est) et l\'altitude qu\'il en tire ; un appui sur cette ligne ouvre le calage. Position éteinte, la boîte GPS et le repère disparaissent : <b>aucune pression n\'est visible sur la carte</b>.',
+      kind: 'Capture de la carte (0.4.293) ; la boîte GPS est redessinée à ses mesures (MapInfoBoxes.kt) avec les valeurs de l\'histoire.' },
+    { id: 's03', tags: [tag('alt', 'Variante B')], q: 'Q3 B', title: '03 · Q3 B : une boîte « pression » sur la carte',
+      phones: [['Boîte GPS fermée', 'mapB-closed'], ['Boîte GPS ouverte', 'mapB-open'], ['Position éteinte : la boîte monte', 'mapB-off']],
+      cap: 'En plus de la ligne du panneau (Q3 A) : une boîte sous celle du GPS, faite comme la ligne du baromètre (icône de 16 dp, texte à 32 dp du bord) : la pression au niveau de la mer et la tendance sur 3 h, en rouge pendant une alerte. Un appui ouvre l\'écran « Baromètre ». Position éteinte, elle prend la place de la boîte GPS. <b>Boîte GPS ouverte, deux pressions se suivent</b> (763,38 hPa mesurée, 1010 hPa ramenée au niveau de la mer) : c\'est la principale raison de préférer A.',
+      kind: 'Capture de la carte ; boîtes redessinées à leurs mesures.' },
+    { id: 's04', tags: [tag('alt', 'Variante B')], q: 'Q3 B', title: '04 · Q3 B en thème sombre',
+      phones: [['Boîte GPS fermée', 'mapB-closed-dark'], ['Position éteinte', 'mapB-off-dark']],
+      cap: 'Mêmes boîtes, couleurs du thème sombre : fond des boîtes #11222A à 94 %, chiffres #DDE7EA, tendance d\'alerte #F2B8B5.',
+      kind: 'Capture de la carte ; boîtes des coordonnées et de l\'échelle prises de la capture sombre du panneau.' },
+    { id: 's05', tags: [tag('cur', 'Actuel'), tag('alt', 'Variante C')], q: 'Q3 C', title: '05 · Q3 C : le baromètre dans le Menu, pas dans le panneau',
+      phones: [[tag('cur', 'Actuel') + ' Menu', 'menu-now'], [tag('alt', 'C1') + ' une 2e rangée de tuiles', 'menu-tile'], [tag('cur', 'Actuel') + ' Menu ▸ Plus', 'plus-now'], [tag('alt', 'C2') + ' une ligne dans « Plus »', 'plus-line']],
+      cap: 'Le Menu finit par quatre tuiles (Masquer, Verrouiller, Imprimer, Mesurer) : la rangée est pleine. <b>C1</b> : une tuile « Baromètre » sur une 2e rangée, le panneau monte de 84 dp. <b>C2</b> : une ligne « Baromètre » en tête de « Plus » (qui deviendrait « Baromètre, nouveautés, signaler une erreur »), avec la pression et la tendance. Dans les deux cas, deux appuis au lieu d\'un pour voir la pression, et rien ne la montre sans y penser.',
+      kind: 'Captures du Menu (0.4.293) ; boîte GPS aux valeurs de l\'histoire, pastille d\'enregistrement retirée (enregistreur arrêté).' },
+    { id: 's06', tags: [tag('reco', 'Proposé · recommandé')], q: 'Q4 A · Q8 A', title: '06 · L\'écran « Baromètre », courbe simple',
+      phones: [['Thème clair', 'baro-A'], ['Thème sombre', 'baro-A-dark'], ['Unité : mmHg (Réglages ▸ Unités)', 'baro-A-mmHg']],
+      cap: 'La pression au niveau de la mer et sa tendance en grand ; la courbe des 24 h d\'une seule couleur (#163A4A en clair, #7FD6D1 en sombre), les 3 dernières heures en bande rose, la cloche à l\'heure de l\'alerte (04:25) ; « 3 jours » montre les 72 h gardées (09). Un appui sur la courbe donne l\'heure et la valeur (comme en 07). « Pression mesurée » rappelle d\'où vient le chiffre. En mmHg, tout suit l\'unité choisie, la courbe comprise ; le seuil reste réglé en hPa.',
+      kind: 'Écran nouveau, dessiné aux mesures des captures (barres d\'état, de titre et de gestes, boutons segmentés de 40 dp) ; courbe simulée.' },
+    { id: 's07', tags: [tag('alt', 'Variante B')], q: 'Q4 B', title: '07 · Q4 B : la courbe détaillée',
+      phones: [['Le doigt posé sur la courbe à 05:30', 'baro-B']],
+      cap: 'Comme A, avec la courbe colorée selon la tendance (stable, en baisse, baisse rapide) et une bande dessous : marche, repos (la mesure la plus sûre), en mouvement sans position (07:30 à 08:50, la route vers le départ : la pression est gardée telle quelle). Les trois lignes, la cloche et la note restent ; la courbe perd 20 dp de hauteur. Plus complète, plus chargée.',
+      kind: 'Écran nouveau ; courbe simulée.' },
+    { id: 's08', tags: [tag('alt', 'Variante C')], q: 'Q4 C', title: '08 · Q4 C : la courbe dans le panneau, sans écran',
+      phones: [['Panneau Positionnement', 'pos-C']],
+      cap: 'Pas d\'écran à part : la ligne « Pression » et une petite courbe des 24 h prennent 168 dp dans le panneau, qui monte jusqu\'à 147 dp du haut <b>et couvre la boîte GPS ouverte</b> (sa ligne du baromètre disparaît). Un geste de moins, mais ni « 3 jours », ni valeur au doigt, ni ligne vers le seuil, et moins de carte.',
+      kind: 'Capture du panneau (0.4.293) ; ligne et courbe dessinées ; courbe simulée.' },
+    { id: 's09', tags: [tag('reco', 'A · recommandé'), tag('alt', 'B')], q: 'Q8', title: '09 · Q8 : « 3 jours » ou 24 h seulement',
+      phones: [[tag('reco', 'Q8 A') + ' « 3 jours » choisi', 'baro-3j'], [tag('alt', 'Q8 B') + ' 24 h, sans bouton', 'baro-24h-only']],
+      cap: '<b>A</b> : 72 h gardées (14 Ko) ; « 3 jours » montre les deux jours d\'avant à la maison (la veille mesurait, ToolMap avait été ouvert), la route du matin (pression gardée) et le front de la nuit. <b>B</b> : 24 h seulement, sans le bouton ; le titre « Dernières 24 h » le remplace.',
+      kind: 'Écran nouveau ; courbes simulées (tools/baro-sim/preview_series.py, 6 au 9 décembre 2026).' },
+    { id: 's10', tags: [tag('reco', 'Proposé · recommandé')], q: 'Q6 A', title: '10 · La notification d\'alerte (Android 16)',
+      phones: [['04:25, écran verrouillé : seule', 'lock'], ['Pendant un enregistrement : regroupée', 'shade']],
+      cap: 'Android 16 montre l\'<b>icône de l\'application</b> (le logo de ToolMap) sur la notification. La nuit, sans enregistrement ni partage, aucun service ne tourne : l\'alerte est seule. Pendant un enregistrement, Android la range avec « ToolMap est actif en arrière-plan » (exemple d\'un autre jour, 14:10). Son et vibration selon Réglages ▸ Alertes (Q6 A), sauf en « Ne pas déranger ». « Voir la courbe » ouvre l\'écran « Baromètre ».',
+      kind: 'Reconstitution (pas de capture d\'écran verrouillé ni de volet : à vérifier sur un téléphone, rapport § 3). Valeurs de la notification 14:10 inventées.' },
+    { id: 's11', tags: [tag('cur', 'Actuel'), tag('reco', 'Proposé')], q: 'Q6', title: '11 · L\'alerte quand ToolMap est ouvert : le bandeau',
+      phones: [[tag('cur', 'Actuel') + ' arrivée en fin de trace', 'banner-now'], [tag('reco', 'Proposé') + ' chute de pression, 04:25', 'banner-pressure']],
+      cap: 'Oui, l\'alerte de pression a aussi son bandeau, le même que celui des alertes de suivi : titre, texte, « Compris », sur le fond secondaire (#D3EEEC ; l\'écart de trace seul est sur fond d\'erreur). Il se place sous les boîtes, ici sous l\'échelle (position éteinte). La notification part quand même si l\'écran s\'éteint.',
+      kind: 'Capture du bandeau (0.4.293) ; bandeau nouveau dessiné à ses mesures, sur la carte position éteinte.' },
+    { id: 's12', tags: [tag('cur', 'Actuel'), tag('reco', 'A · recommandé'), tag('alt', 'B')], q: 'Q1 · Q2 · Q7', title: '12 · Réglages ▸ Alertes',
+      phones: [[tag('cur', 'Actuel'), 'set-now'], [tag('reco', 'Q7 A') + ' allumée d\'office', 'set-A'], [tag('alt', 'Q7 B') + ' éteinte d\'office', 'set-B']],
+      cap: 'Trois lignes après « Écart toléré » : l\'alerte (Q7), le seuil (curseur de 2 à 6 hPa par demi-hectopascal, <b>3 hPa en 3 h</b>, Q2 ; en mmHg l\'étiquette dit « 2,3 mmHg en 3 h ») et la mesure GPS éteint (Q1). Comme les autres alertes, le seuil et la veille disparaissent quand l\'alerte est éteinte (B) : alors rien n\'est mesuré GPS éteint.',
+      kind: 'Capture de Réglages ▸ Alertes (0.4.293) ; lignes nouvelles faites des lignes existantes (mêmes hauteurs), textes et curseur redessinés.' },
+    { id: 's13', tags: [tag('new', 'Proposé')], q: '', title: '13 · Un téléphone sans baromètre',
+      phones: [['Réglages ▸ Alertes', 'set-none']],
+      cap: 'Ni ligne « Pression » dans le panneau, ni écran, ni veille : une ligne grisée (titre, texte, icône et interrupteur à 38 %) dit pourquoi l\'alerte n\'existe pas sur ce téléphone.',
+      kind: 'Capture retouchée (à vérifier sur un téléphone sans baromètre : l\'émulateur en a un).' },
+  ];
 
+  const bands = document.getElementById('bands');
+  bands.innerHTML = BANDS.map((b) => `
+<section class="shot" id="${b.id}">
+  <header>${b.tags.join('')}<span class="q">${b.q}</span></header>
+  <h2>${b.title}</h2>
+  <div class="phones">${b.phones.map(([lab, scr]) => `<div class="ph"><div class="lab">${lab}</div><div class="scr"><div class="inner" data-screen="${scr}"></div></div></div>`).join('')}</div>
+  <p class="cap">${b.cap}</p>
+  <span class="kind">${b.kind}</span>
+</section>`).join('') + `
+<section class="shot" id="s14">
+  <header>${tag('reco', 'Q1')}<span class="q">batterie</span></header>
+  <h2>14 · Le rythme des mesures et son coût</h2>
+  <div class="diag" id="rhythm"></div>
+  <p class="cap" style="max-width:720px">Le capteur de pression ne coûte presque rien ; <b>ce qui coûte, c'est de réveiller le téléphone</b>. GPS allumé, il l'est déjà : la mesure y est gratuite. GPS éteint, la veille (A) le réveille environ 3 s toutes les 10 min pour une mesure de 2 s.</p>
+  <span class="kind">Estimations tirées des valeurs d'exemple d'Android (AOSP) et de la fiche du capteur Bosch BMP390, batterie de 4500 mAh ; à mesurer sur un vrai téléphone (rapport § 3).</span>
+</section>`;
   document.querySelectorAll('[data-screen]').forEach((el) => { el.innerHTML = SCREENS[el.dataset.screen](); });
   document.getElementById('rhythm').innerHTML = rhythm();
 
-  // French typography: no lonely « ; : ? ! » or quote at a line end.
+  // French typography: no lonely « ; : ? ! » or quote at a line end; a number stays with its unit.
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-    n.nodeValue = n.nodeValue.replace(/« /g, '« ').replace(/ »/g, ' »').replace(/ ([;:?!])/g, ' $1');
-    // A number stays with its unit, digit groups stay together.
-    n.nodeValue = n.nodeValue.replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u202f')
-      .replace(/(\d) (h|min|hPa|jours|m|mA|mAh|µA|%|dp|s|Hz)(?![\wà-ÿ])/g, '$1\u00a0$2')
-      .replace(/(\d\u00a0h) (\d\d)/g, '$1\u00a0$2').replace(/≈ /g, '≈\u00a0');
+    n.nodeValue = n.nodeValue.replace(/« /g, '« ').replace(/ »/g, ' »').replace(/ ([;:?!])/g, ' $1')
+      .replace(/(\d) (h|min|hPa|mmHg|inHg|jours|m|mA|mAh|Ko|%|dp|s)(?![\wà-ÿ])/g, '$1 $2');
   }
-  // « ?s=<id> » shows that band alone, for its image.
   const m = /[?&]s=([\w-]+)/.exec(location.search);
   if (m) { document.body.classList.add('one'); document.getElementById(m[1]).classList.add('on'); }
+  document.body.dataset.ready = '1';
 })();
 </script>
 </body>

@@ -4,7 +4,11 @@ estimator of sim.py, so that the curve, the tendency and the alert of the previe
 Day 1, 9 h: the walker starts recording at 1 200 m, climbs to 2 350 m by 13 h (a 10-minute break each hour), stops
 30 minutes, crosses to a bivouac at 2 300 m (16 h 30) and stops recording at 17 h. The night: the position is off,
 the veille reads the barometer every 10 minutes. A front comes at 2 h 30 (1.4 hPa an hour). The preview's « now » is
-6 h 30, day 2; before 9 h on day 1 nothing was measured (ToolMap was not open).
+6 h 30, day 2.
+
+The « 3 jours » view (72 h) adds the two days before, drawn without the estimator (« before »): at home, the veille
+every 10 minutes at rest, a high pressure slowly going down with the barometric tide; from 7 h 30 on day 1, the drive
+to the start (moving, position off: the sea-level pressure is held, « aveugle »). Day 1 is 8 December 2026.
 
 Run: python3 -I tools/baro-sim/preview_series.py > <file>.json
 """
@@ -39,6 +43,24 @@ def route(ts):
         alt = 2350.0 - 100.0 * np.sin(np.pi * f) - 50.0 * f
         return alt, 10_000.0 + 2500.0 * (th - 4.5), not on_break
     return 2300.0, 17_500.0, False
+
+
+def before_hike(rng):
+    """Minutes -2880 to 140 from 6 h 30 on day 1 (6 December 6 h 30 to 8 December 8 h 50): [minute, p0, state]."""
+    out = []
+    held = None
+    for m in range(-2880, 150, 10):
+        if m <= 60:
+            clock_h = (m / 60.0 + 6.5) % 24.0
+            frac = (60 - m) / 2940.0  # 1 on 6 December 6 h 30, 0 on 8 December 7 h 30
+            slow = 1017.25 + 3.1 * frac**1.2 + 0.35 * np.sin(np.pi * frac)
+            tide = 0.45 * np.cos(2 * np.pi * (clock_h - 10.0) / 12.0)
+            p = slow + tide + 0.04 * rng.standard_normal()
+            out.append([m, round(float(p), 2), "R"])
+            held = p
+        else:
+            out.append([m, round(float(held), 2), "B"])
+    return out
 
 
 def main():
@@ -82,6 +104,7 @@ def main():
         "now_station_hpa": round(last, 2),
         "now_altitude_m": round(alt_now),
         "truth_now_p0": round(float(p0[-1]), 2),
+        "before": before_hike(np.random.default_rng(7)),
     }
     json.dump(out, sys.stdout, ensure_ascii=False)
     print()
