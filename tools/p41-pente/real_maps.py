@@ -320,13 +320,14 @@ def snow_limit(tr):
 
 
 DARK_SHOT = "conditions-zoom-altitude-sombre.jpg"
+DARK_BAR_SHOT = "carte-sombre.jpg"  # the map screen in dark theme: its bottom bar (#133443, the light one is #163A4A)
 DARK_LIFT = 554  # px: the + − ⇄ of the dark shot are this much higher (the panel is open); measured by overlap
 
 
 def dark_screen(ref, x):
     """The map screen in dark theme with the map [x]: pills and ring of the dark shot (its map is the reference's,
-    down to its lifted bar at 1610 px), its + − ⇄ moved down to their place without the panel; below, the light
-    screen's map and bar (the bar is the same in both themes)."""
+    down to its lifted bar at 1610 px), its + − ⇄ moved down to their place without the panel; below, the map, then
+    the bottom bar of the dark map screen (darker than the light one: #133443, not #163A4A)."""
     d = capture(DARK_SHOT)
     assert np.abs(d[400:1100] - ref.img[400:1100]).mean() < 1.0, "the dark shot no longer has the reference's map"
     top = 1598
@@ -345,6 +346,9 @@ def dark_screen(ref, x):
     a = np.where(ref.a[y0:y1, x0:] > 0.95, 1.0, a)
     a = np.where(np.abs(dm - mm).max(-1) < 4, 0.0, a)[..., None]
     out[y0:y1, x0:] = dm + (1.0 - a) * (x[y0:y1, x0:] - mm)
+    bar = capture(DARK_BAR_SHOT)
+    assert np.abs(bar[NAV_TOP + 20:, 30] - [19, 52, 67]).max() < 12, "no dark bar in " + DARK_BAR_SHOT
+    out[NAV_TOP:] = bar[NAV_TOP:]  # same layout as the light bar (no tab lit), opaque
     return out
 
 

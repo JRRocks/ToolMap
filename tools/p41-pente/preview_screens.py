@@ -27,6 +27,7 @@ import re
 import shutil
 import sys
 
+import numpy as np
 from PIL import Image
 
 from md_icons import ICONS
@@ -67,11 +68,11 @@ def esc(text):
 
 CSS = """@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
 :root{--pet:#163A4A;--tq:#14918C;--pill:#7FD6D1;--tile:#E2ECEF;--line:#B7C6CC;--mut:#506169;--on:#122027;
---br:#9A5B1E;--sec:#D3EEEC;--onsec:#0B5B57;--shv:#C9D6DC;--div:#DFE6E9;--trk:#E3EDEF}
+--br:#9A5B1E;--sec:#D3EEEC;--onsec:#0B5B57;--shv:#C9D6DC;--div:#D5DEE2;--trk:#E3EDEF;
+--nw:#DDF2E3;--nwb:#2E9E6B}
 *{box-sizing:border-box}
 body{margin:0;background:#DDE5E8;font-family:Roboto,sans-serif;color:var(--on);-webkit-font-smoothing:antialiased}
 .card{width:451px;background:#fff;padding:14px 20px 16px}
-.card.wide{width:auto;display:inline-block;max-width:900px}
 .tags{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}
 .tag{display:inline-flex;align-items:center;height:24px;padding:0 11px;border-radius:12px;font-size:13px;
 font-weight:500;white-space:nowrap}
@@ -90,7 +91,8 @@ background:#d8dde0 0 0/411px 914px no-repeat}
 .phone.top{height:330px;border-radius:22px 22px 0 0}
 .phone img.full{position:absolute;left:0;top:0;width:411px;height:914px}
 .a{position:absolute}
-.scrim{position:absolute;inset:0;background:rgba(0,0,0,.32)}
+/* the scrim of the app's dialogs: black at 60 % (white → #666666, measured on enregistrer-une-trace-dialogue) */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6)}
 /* the chrome the app lifts above a panel: + − ⇄, the bar, 12 dp of map, the panel */
 .dock{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column}
 .dock>.fab{width:68.57px;height:166.86px;align-self:flex-end;margin:0;display:block}
@@ -124,8 +126,9 @@ white-space:nowrap;background:#fff}
 .scale{position:relative;height:21px;display:flex;justify-content:space-between;padding:1.6px 58.6px 0 142.9px}
 .scale span{font-size:11.2px;line-height:16px;font-weight:500;letter-spacing:.4px;color:var(--mut);white-space:nowrap}
 .scale .c{color:var(--br)}
-/* what is new on a screen of today: pale green, as the new rows of a layer's sheet */
-.row.new,.scale.new{background:#F2FAF9}
+/* what is new on a screen of today, for the preview only (the app draws no such mark): pale green with a green
+bar on the left for a row, a green outline for a button, a chip or a word */
+.row.new,.scale.new{background:var(--nw);box-shadow:inset 4px 0 0 var(--nwb)}
 .seg{display:flex;height:40px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff}
 .seg>div{flex:1;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;letter-spacing:.1px;color:var(--on);
 white-space:nowrap;padding:0 6px}
@@ -134,7 +137,8 @@ white-space:nowrap;padding:0 6px}
 .cp .seg.etou{width:167.6px;margin:9.8px auto 0}
 .sent{text-align:center;font-size:12px;line-height:16px;letter-spacing:.4px;color:var(--mut);margin-top:6px;padding:0 16px}
 .addc{display:flex;align-items:center;gap:8px;height:40px;margin:4px 0 0 8px;padding:0 12px 0 8px;color:var(--pet);
-font-size:14px;letter-spacing:.1px;font-weight:500;width:max-content;border-radius:20px}
+font-size:14px;letter-spacing:.1px;font-weight:500;width:max-content;border-radius:20px;
+background:var(--nw);box-shadow:inset 0 0 0 1.5px var(--nwb)}
 .rose{position:absolute}
 .rose text{font:700 10.5px Roboto,sans-serif;text-anchor:middle;dominant-baseline:central}
 .ctr{position:absolute;left:16px;font-size:11.2px;line-height:16px;font-weight:500;letter-spacing:.4px;color:var(--br);white-space:nowrap}
@@ -172,10 +176,12 @@ box-shadow:0 1px 5px rgba(0,0,0,.22)}
 .lrow img.th{position:absolute;left:47.2px;width:35.6px;height:35.6px;border-radius:9px}
 .lrow .nm{position:absolute;left:96.4px;right:70px;font-size:13.8px;line-height:19px;letter-spacing:.2px;color:var(--on);white-space:nowrap;
 overflow:hidden;text-overflow:ellipsis}
-.lrow .nm small{display:block;font-size:12px;line-height:16px;color:var(--onsec);font-weight:500}
+.lrow .nm small{display:block;font-size:12px;line-height:16px;color:var(--mut)}
+/* a line that says how a layer differs from the favourite (StackRows.changedStateLine): accent, medium */
+.lrow .nm small.chg{color:var(--tq);font-weight:500}
 .lrow .ey{position:absolute;left:322.5px;color:var(--tq)}
 .lrow .cv{position:absolute;left:358.3px;color:#3D4D54}
-.lrow.new{background:#F2FAF9}
+.lrow.new{background:var(--nw);box-shadow:inset 4px 0 0 var(--nwb)}
 .foot{display:flex;align-items:center;height:49px;margin-bottom:7.2px;padding:0 16px;gap:28px;font-size:13.6px;letter-spacing:.2px;color:var(--on)}
 .foot span{display:flex;align-items:center;gap:12px}
 .top1{position:relative;display:flex;align-items:center;gap:14px;padding:19.8px 16px 12.2px;min-height:88.3px}
@@ -186,15 +192,18 @@ overflow:hidden;text-overflow:ellipsis}
 .sw::after{content:"";position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:12px;background:#fff}
 .sw.off{background:#E3EDEF;border:2px solid #73858C}
 .sw.off::after{left:6px;right:auto;top:6px;width:16px;height:16px;background:#73858C}
-.frow{position:relative;display:flex;align-items:center;min-height:57px;padding:6px 52px 6px 64px;
-border-top:1px solid var(--div)}
+.frow{position:relative;display:flex;align-items:center;min-height:57px;padding:6px 52px 6px 64px}
+/* separators of a layer's sheet (capture fiche-ign-pentes): from 16 dp, edge to edge under the top row and under
+Opacité */
+.frow::before,.opa::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--div)}
+.frow.full::before,.opa.full::before{left:0}
 .frow .fi{position:absolute;left:16.2px;top:50%;margin-top:-12px;color:var(--on)}
 .frow .ft{font-size:16.8px;line-height:22px;color:var(--on)}
 .frow .fs{font-size:12.4px;line-height:17px;letter-spacing:.25px;color:var(--mut)}
 .frow .fc{position:absolute;right:12.5px;top:50%;margin-top:-12px;color:var(--on)}
-.frow.new{background:#F2FAF9}
+.frow.new{background:var(--nw);box-shadow:inset 4px 0 0 var(--nwb)}
 .sheet .end{height:7.8px}
-.opa{position:relative;height:114.3px;border-top:1px solid var(--div)}
+.opa{position:relative;height:114.3px}
 .opa .ol{position:absolute;left:16px;top:25.8px;font-size:14.4px;line-height:20px;color:var(--on)}
 .opa .op{position:absolute;right:16px;top:20.8px;height:30px;border:1px solid var(--tq);border-radius:15px;
 color:var(--tq);font-weight:700;font-size:14.2px;display:flex;align-items:center;gap:4px;padding:0 9px 0 11px}
@@ -215,8 +224,7 @@ display:flex;align-items:center}
 .lv{display:flex;gap:4px;margin:5px 0 4px}
 .lv span{width:34px;height:19px;border-radius:4px;font-size:12.5px;font-weight:700;display:flex;align-items:center;
 justify-content:center;color:#122027;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
-.lv span.dim{background-image:linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,.62));
-box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.lv span.dim{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .lv span.dim.w{color:#122027}
 .lv span.on{box-shadow:inset 0 0 0 2px #122027}
 .lv span.w{color:#fff}
@@ -225,7 +233,7 @@ box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .ban.dark{background:#1F3A44;color:#E1ECF2}
 .ban.dark .b2{color:#D3E2E8}.ban.dark .b3{color:#A9BCC4}.ban.dark .act{color:var(--pill)}
 .ban.dark .lv span.on{box-shadow:inset 0 0 0 2px #E1ECF2}
-.ban.dark .lv span.dim{background-image:linear-gradient(rgba(31,58,68,.75),rgba(31,58,68,.75));color:#E1ECF2}
+.ban.dark .lv span.dim{color:#E1ECF2}
 .ban.grey{background:#E6EBED}
 .fabh{position:absolute;left:342.86px;top:659.05px;width:68.57px;height:166.86px}
 .lbl{position:absolute;font-size:12.5px;font-weight:700;color:#122027;background:rgba(255,255,255,.88);
@@ -286,12 +294,14 @@ background:var(--pet)}
 .chip{height:32px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;padding:0 12px;
 font-size:14px;font-weight:500;color:var(--on);gap:6px;background:#fff}
 .chip.on{background:var(--sec);border-color:var(--sec);color:var(--onsec)}
-.chip.new{background:#F2FAF9;border-color:#BFE3DF}
+.chip.new{background:var(--nw);border:1.5px solid var(--nwb)}
+.chip.on.new{background:var(--sec)}
 .kbd{position:absolute;left:0;bottom:0;width:411px;height:337.1px}
 /* the quick menu of the capture menu-point-central: its second line, rewritten */
 .qline{position:absolute;left:90.5px;top:145.5px;width:262px;height:22px;background:#E2ECEE;font-size:14.5px;
 line-height:22px;color:#475457;white-space:nowrap;padding-left:2.4px}
-.qline b{color:#122027;font-weight:500;background:#FFF2C6;border-radius:4px;padding:0 3px}
+.qline b{color:#122027;font-weight:500;background:var(--nw);box-shadow:inset 0 0 0 1.5px var(--nwb);border-radius:4px;
+padding:0 3px}
 /* the catalogue of the capture cartes-disponibles-calques: the new group, written over its cleared clone */
 .cat{position:absolute;white-space:nowrap}
 .cat.gt{left:18.3px;top:646.6px;font-size:13.72px;line-height:16px;font-weight:500;color:#082A34}
@@ -299,6 +309,8 @@ line-height:22px;color:#475457;white-space:nowrap;padding-left:2.4px}
 .cat.gs{right:44.8px;top:646.4px;font-size:12.5px;line-height:17px;color:#4A5355}
 .cat.mt{left:94.2px;top:719.9px;font-size:16px;line-height:20px;color:#0A0F13}
 .cat.ms{left:94.2px;font-size:12px;line-height:16px;letter-spacing:.2px;color:#4A5355}
+/* the new group of the catalogue, marked green for the preview over the capture */
+.mark{position:absolute;left:0;right:0;background:var(--nw);mix-blend-mode:multiply;box-shadow:inset 4px 0 0 var(--nwb)}
 /* the number of a massif under zoom 12, at its centre */
 .mlv{position:absolute;width:24px;height:24px;border-radius:6px;transform:translate(-50%,-50%);display:flex;
 align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#122027;
@@ -406,7 +418,7 @@ def rose(selected, size=100.0, centre=None, letters=SECT, fill=PET, empty="#E3ED
     r = size / 2
     ri = r * 0.28
     font = font or size / 10.0
-    parts = []
+    parts, outline = [], ""
     for i, name in enumerate(SECT):
         a0 = math.radians(-90 + 45 * i - 22.5)
         a1 = math.radians(-90 + 45 * i + 22.5)
@@ -423,7 +435,9 @@ def rose(selected, size=100.0, centre=None, letters=SECT, fill=PET, empty="#E3ED
                      f'text-anchor="middle" dominant-baseline="central" '
                      f'style="font:700 {font:.1f}px Roboto,sans-serif">{letters[i]}</text>')
         if centre == name:
-            parts.append(f'<path d="{d}" fill="none" stroke="{BROWN}" stroke-width="2.6"/>')
+            outline = f'<path d="{d}" fill="none" stroke="{BROWN}" stroke-width="2.6"/>'
+    # The outline of the centre's sector last: drawn before the next sector, it lost a side under its white line.
+    parts.append(outline)
     return f'<svg width="{size:.0f}" height="{size:.0f}" viewBox="0 0 {size} {size}">{"".join(parts)}</svg>'
 
 
@@ -452,20 +466,24 @@ def cond_panel(layer, rows, sentence=None, add=True, body_style=""):
             f'</div></div>')
 
 
-def level_chips(colours, present=(2, 3), white_text=(5,), checker5=False):
+def faded(colour, dark=False):
+    """A level absent from the bulletin: its colour 62 % towards white (light theme) or 75 % towards the dark banner,
+    computed here as one flat colour (a CSS gradient over it is dithered by the browser, and spotted once packed)."""
+    rgb = [int(colour[i:i + 2], 16) for i in (1, 3, 5)]
+    over, keep = ((31, 58, 68), 0.25) if dark else ((255, 255, 255), 0.38)
+    return "#" + "".join(f"{round(c * keep + o * (1 - keep)):02X}" for c, o in zip(rgb, over))
+
+
+def level_chips(colours, present=(2, 3), white_text=(5,), checker5=False, dark=False):
     """The five levels; those of the bulletin outlined, the others with their colour faded (the digit stays dark and
     readable). [checker5]: level 5 as a red and black checkerboard (the European scale)."""
     cells = []
     for lv in range(1, 6):
         cls = ["on" if lv in present else "dim"]
-        bg = f"background-color:{colours[lv - 1]}"
+        bg = f"background-color:{colours[lv - 1] if lv in present else faded(colours[lv - 1], dark)}"
         if lv == 5 and checker5:
-            bg = ("background-color:#FF0000;background-image:repeating-conic-gradient(#000 0 25%,transparent 0 50%);"
-                  "background-size:8px 8px")
-            if lv not in present:
-                bg = ("background-color:#FF0000;background-image:linear-gradient(rgba(255,255,255,.62),"
-                      "rgba(255,255,255,.62)),repeating-conic-gradient(#000 0 25%,transparent 0 50%);"
-                      "background-size:auto,8px 8px")
+            red, black = ("#FF0000", "#000000") if lv in present else (faded("#FF0000", dark), faded("#000000", dark))
+            bg = f"background:repeating-conic-gradient({black} 0 25%,{red} 0 50%) 0 0/8px 8px"
         if lv in white_text:
             cls.append("w")
         cells.append(f'<span class="{" ".join(cls)}" style="{bg}">{lv}</span>')
@@ -496,7 +514,7 @@ def risk_banner(set_name, dark=False, unit="deg"):
     return banner("Risque d" + Q + "avalanche · Mont-Blanc",
                   [("b2", f"3 au-dessus de 2200{NB}m, 2 en dessous · surtout NW à E"),
                    ("b3", f"Météo-France, 8 déc. à 16:00 · {warn_line(unit)}")],
-                  level_chips(SETS[set_name], checker5=set_name == "A"), cls="dark" if dark else "")
+                  level_chips(SETS[set_name], checker5=set_name == "A", dark=dark), cls="dark" if dark else "")
 
 
 def scrim_dialog(title, body, buttons, top=None):
@@ -513,8 +531,9 @@ LAYERS = [("IGN Pentes (montagne)", "vignette-ign-pentes.png"), ("Traces_ski_yet
           ("IGN SCAN 25 Touristique", "vignette-scan25.png")]
 
 
-def layer_row(name, thumb, sub=None, new=False):
-    s = f"<small>{esc(sub)}</small>" if sub else ""
+def layer_row(name, thumb, sub=None, new=False, changed=False):
+    """A layer of « Cartes et calques »; [changed]: its line says how it differs from the favourite (turquoise)."""
+    s = f'<small{" class=chg" if changed else ""}>{esc(sub)}</small>' if sub else ""
     return (f'<div class="lrow{" new" if new else ""}"><span class="dr">{icon("drag", 24)}</span>'
             f'<img class="th" src="img/{thumb}" alt=""><div class="nm">{esc(name)}{s}</div>'
             f'<span class="ey">{icon("eye")}</span><span class="cv">{icon("chevron")}</span></div>')
@@ -539,16 +558,18 @@ def layers_sheet(rows_html, band_title, band_count, drawn, modified=False):
             f'{rows_html}{buttons}{foot}</div>')
 
 
-def frow(ic, title, sub, end="chevron", new=False, extra="", style=""):
+def frow(ic, title, sub, end="chevron", new=False, extra="", style="", full=False):
+    """A row of a layer's sheet; [full]: its separator goes edge to edge (under the top row and under Opacité)."""
     e = f'<span class="fc">{icon(end)}</span>' if end else ""
     st = f' style="{style}"' if style else ""
-    return (f'<div class="frow{" new" if new else ""}"{st}><span class="fi">{icon(ic)}</span><div><div class="ft">'
+    cls = "frow" + (" new" if new else "") + (" full" if full else "")
+    return (f'<div class="{cls}"{st}><span class="fi">{icon(ic)}</span><div><div class="ft">'
             f'{esc(title)}</div><div class="fs">{esc(sub)}</div></div>{e}{extra}</div>')
 
 
-def opacity_block(percent, frac):
+def opacity_block(percent, frac, full=True):
     w = 354.6 * frac
-    return (f'<div class="opa"><span class="ol">Opacité</span><span class="op">{percent}{NB}%{icon("edit")}</span>'
+    return (f'<div class="opa{" full" if full else ""}"><span class="ol">Opacité</span><span class="op">{percent}{NB}%{icon("edit")}</span>'
             f'<div class="sld"><div class="a1" style="width:{w - 6:.1f}px"></div>'
             f'<div class="t1" style="left:{w - 2:.1f}px"></div><div class="i1" style="left:{w + 6:.1f}px"></div>'
             f'<div class="d1"></div></div></div>')
@@ -571,14 +592,41 @@ KINDS = {"Aujourd'hui": "cur", "Proposé": "new", "Recommandé": "reco", "Varian
 
 
 def screen(name, title, tags, body, caption, group):
+    assert tags[0] in ("Aujourd'hui", "Proposé"), f"{name}: first tag {tags[0]}"
     num = name.split("-")[0]
     SCREENS_LIST.append({"num": num, "name": name, "title": title, "tags": tags, "body": body, "cap": caption,
                          "group": group})
 
 
+def first_choices():
+    """The letter of the recommended choice of each question: the first one questions.md lists."""
+    first, current = {}, None
+    for line in open(os.path.join(OUT, "questions.md"), encoding="utf-8"):
+        m = re.match(r"\*\*(\d+)\.", line)
+        if m:
+            current = m.group(1)
+        m = re.match(r"- \*\*([A-Z])\.", line)
+        if m and current and current not in first:
+            first[current] = m.group(1)
+    return first
+
+
+CHOICE = re.compile(r"Q(\d+)-([A-Z])")
+
+
 def tagline(tags):
+    """One rule for every image: what it is (Aujourd'hui or Proposé); then each choice it shows, with its letter:
+    after « Recommandé » those I recommend (the first choice of their question), after « Variante » the others; then
+    how it is made (Capture, Approché, Dessiné, Exemple)."""
+    first = first_choices()
+    assert not any(re.fullmatch(r"Q\d+", t) or t in ("Recommandé", "Variante") for t in tags), tags
+    choices = [t for t in tags if CHOICE.fullmatch(t)]
+    reco = [t for t in choices if first[CHOICE.fullmatch(t).group(1)] == CHOICE.fullmatch(t).group(2)]
+    other = [t for t in choices if t not in reco]
+    seq = [tags[0]] + (["Recommandé"] + reco if reco else []) + (["Variante"] + other if other else [])
+    seq += [t for t in tags[1:] if t not in choices]
     out = []
-    for t in tags:
+    for t in seq:
         k = next((v for key, v in KINDS.items() if t.startswith(key)), "src")
         out.append(f'<span class="tag {k}">{esc(t)}</span>')
     return "".join(out)
@@ -606,7 +654,7 @@ def build():
     g7 = "Petites décisions (questions 14 et 15)"
 
     # --- Today -------------------------------------------------------------------------------------------------
-    screen("01-actuel-carte", "« Rando Hiver » au zoom 14", ["Aujourd'hui", "Capture"],
+    screen("01-actuel-carte", "« Rando Hiver » au zoom 14", ["Aujourd'hui", "Q6-C", "Capture"],
            phone(capture_img("rando-hiver-z14-reference")),
            "Capture de l'émulateur près d'Argentière. Cinq cartes, du dessus vers le dessous : <b>IGN Pentes "
            "(montagne)</b> à 30 % dès le zoom 13, <b>Traces_ski_yeti_api</b> (traits bleus), <b>Pistes Layer</b>, "
@@ -617,11 +665,11 @@ def build():
            "Capture : un calque avec un zoom et une altitude réglés : pastilles en gras « dès 12 », « dès 1550 m », "
            "barres, repère brun du centre, ET / OU et la phrase (seulement quand un zoom et une altitude sont "
            "réglés). La barre du bas et + − ⇄ remontent au-dessus du panneau ; aucun onglet allumé.", g1)
-    screen("01-actuel-calques", "Cartes et calques", ["Aujourd'hui", "Capture"],
+    screen("01-actuel-calques", "Cartes et calques", ["Aujourd'hui", "Q8-C", "Capture"],
            phone(capture_img("cartes-et-calques-rando-hiver")),
            "Capture : le favori « Rando Hiver » appliqué, ses cinq calques, « Cartes disponibles » et « Hors "
            "ligne… ». L'onglet Cartes n'est allumé que pendant que cette liste ou une fiche est ouverte.", g1)
-    screen("01-actuel-fiche", "Fiche d'IGN Pentes (montagne)", ["Aujourd'hui", "Capture"],
+    screen("01-actuel-fiche", "Fiche d'IGN Pentes (montagne)", ["Aujourd'hui", "Q6-C", "Capture"],
            phone(capture_img("fiche-ign-pentes")),
            "Capture : actif au zoom 14, visible à partir du zoom 13, opacité 30 %, « À partir du zoom 13 · toutes "
            "altitudes ».", g1)
@@ -635,25 +683,26 @@ def build():
             + "".join(f'<div class="it">{icon(i)}<span>{esc(t)}<span class="sub">{esc(s)}</span></span></div>'
                       for i, t, s in items) + '</div>')
     p = cond_panel("IGN Pentes (montagne)", zoom_row(13) + altitude_rows(None))
-    screen("02-A-ajout", "A · « Ajouter une condition »", ["Proposé", "Recommandé", "Q1-A"],
+    screen("02-A-ajout", "A · « Ajouter une condition »", ["Proposé", "Q1-A"],
            phone(dock(p) + menu, "rh.jpg"),
            "Le panneau d'<b>IGN Pentes (montagne)</b> de « Rando Hiver », tel qu'aujourd'hui (zoom « dès 13 », "
            "altitude « toutes », donc ni ET / OU ni phrase), plus le bouton <b>Ajouter une condition</b> (bouton "
            "texte avec « + », le même sur tous les aperçus) et sa liste. "
            "Rien n'est encore ajouté : la carte ne change pas. « Neige du bulletin » n'est proposée que si les "
-           "bulletins sont réglés (07-cle).", g2)
+           "bulletins sont réglés (07-cle). Le bouton est nouveau : marqué en vert ; sa liste ne l'est pas, elle "
+           "n'existe que par lui. En pourcents, le réglage par défaut, la liste dit « de 0 % à 173 % et + ».", g2)
 
     rows_a = (zoom_row(13) + altitude_rows(None) + slope_rows(35)
               + aspect_row(["NW", "N", "NE", "E"], "NW à E"))
     p = cond_panel("IGN Pentes (montagne)", rows_a, SENTENCE_A)
-    screen("02-A-panneau", "A · Pente et orientation ajoutées", ["Proposé", "Recommandé", "Q1-A", "Approché : carte"],
+    screen("02-A-panneau", "A · Pente et orientation ajoutées", ["Proposé", "Q1-A", "Q2-A", "Approché : carte"],
            phone(dock(p), "rh-ign-conditions.jpg"),
            "Pente « dès 35° » et Orientation « NW à E » ajoutées ; ✕ les retire. Le zoom et une autre condition "
            "étant réglés, ET / OU et la phrase apparaissent, comme aujourd'hui avec l'altitude. La carte suit tout "
            "de suite : IGN Pentes ne reste que sur ces pentes, calculées sur le relief Terrarium comme les bandes "
-           "d'altitude. Repères bruns : pente et versant du centre (35°, SW). Lignes nouvelles sur fond vert pâle, "
-           "comme dans la fiche d'un calque. Unité de pente sur « Degrés » (en pourcents, le réglage par défaut : "
-           "02-A-pourcents). " + APPROX_IGN, g2)
+           "d'altitude. Repères bruns : pente et versant du centre (35°, SW). Lignes nouvelles marquées en vert. "
+           "Unité de pente sur « Degrés » ; en pourcents, le réglage par défaut (02-A-pourcents) : « dès 70 % », "
+           "barre « 0 % … centre 70 % … 173 % et + », « pentes dès 70 % » dans la phrase. " + APPROX_IGN, g2)
 
     dlg_body = (f'<div style="display:flex;gap:16px"><div class="fld focus" style="flex:1"><span class="fl">De</span>'
                 f'35<span class="caret"></span></div><div class="fld" style="flex:1"><span class="ph">À</span></div>'
@@ -674,20 +723,25 @@ def build():
            "vide = sans limite », Annuler / OK en bleu foncé. Le clavier numérique (pièce de la capture) réduit "
            "l'écran : le panneau remonte au-dessus de lui avec la barre du bas, comme dans la capture ; plus haut "
            "que celui de la capture, il ne laisse plus de place à la carte, et sa fin (ET / OU, phrase) défile "
-           "sous le clavier. Le voile couvre tout sauf le clavier.", g2)
+           "sous le clavier. Le voile (noir à 60 %, comme celui des dialogues de l'application) couvre tout sauf le "
+           "clavier. Ce que l'image suppose, déduit du code sans essai sur l'émulateur : la fenêtre se réduit "
+           "au-dessus du clavier comme dans la capture, le panneau s'arrête au-dessus de lui et son contenu défile "
+           "(colonne à verticalScroll de DisplayConditionsPanel.kt). En pourcents : aide « 0 à 173 % · vide = sans "
+           "limite », champ « 70 », pastille « dès 70 % ».", g2)
 
     rows_pc = (zoom_row(13) + altitude_rows(None) + slope_rows(35, "pct")
                + aspect_row(["NW", "N", "NE", "E"], "NW à E"))
     p = cond_panel("IGN Pentes (montagne)", rows_pc,
                    f"Visible à partir du zoom 13, sur les pentes dès 70{NB}% des versants NW à E seulement.")
-    screen("02-A-pourcents", "A · En pourcents, le réglage par défaut", ["Proposé", "Recommandé", "Q2-A",
+    screen("02-A-pourcents", "A · En pourcents, le réglage par défaut", ["Proposé", "Q1-A", "Q2-A",
                                                                        "Approché : carte"],
            phone(dock(p), "rh-ign-conditions.jpg"),
            "Le même panneau quand Réglages ▸ Unités ▸ <b>Unité de pente</b> est sur « Pourcents (%) », sa valeur par "
            "défaut : pastille « dès 70 % », barre « 0 % … 173 % et + », phrase et saisie en pourcents. 30° = 58 %, "
            "35° = 70 %, 40° = 84 %, 45° = 100 %, 60° = 173 %. Les trois libellés sous la barre se répartissent sur "
            "la ligne comme dans l'application : « centre 70 % » ne touche plus « 173 % et + ». Les légendes de la "
-           "couche de risque et d'IGN Pentes suivent le même réglage (question 2 ; 05-B et 16 sont en pourcents).",
+           "couche de risque et d'IGN Pentes suivent le même réglage (question 2 ; la couche de risque, 16 et 19 sont "
+           "dessinés en pourcents).",
            g2)
 
     zone_row = ('<div class="row new" style="height:62px"><div class="lb">Zone</div>' + pill("partout")
@@ -705,25 +759,26 @@ def build():
                    body_style="height:546px;overflow:hidden")
     p = p.replace('<div class="cp">', '<div class="cp"><div class="a" style="right:3px;top:64px;width:4px;'
                   'height:300px;border-radius:2px;background:#B7C6CC;z-index:2"></div>', 1)
-    screen("03-B-panneau", "B · Toutes les lignes, toujours", ["Variante", "Q1-B", "Approché : carte"],
+    screen("03-B-panneau", "B · Toutes les lignes, toujours", ["Proposé", "Q1-B", "Approché : carte"],
            phone(dock(p), "rh-ign-conditions.jpg"),
            "Mêmes réglages et même carte que A. Les sept conditions sont toujours là, réglées ou non (↺ remet une "
            "ligne à « toutes ») : rien à chercher, mais le panneau monte presque jusqu'aux pastilles et défile "
-           "(barre à droite) ; ET / OU et la phrase sont plus bas, hors de l'écran. Les cinq lignes nouvelles sur "
-           "fond vert pâle.", g2)
+           "(barre à droite) ; ET / OU et la phrase sont plus bas, hors de l'écran. Les cinq lignes nouvelles "
+           "marquées en vert. En pourcents : « dès 70 % », barre « 0 % … centre 70 % … 173 % et + ».", g2)
 
     chips_c = ('<div class="chipr" style="padding-top:14px">'
                '<span class="chip">Zoom dès 13</span><span class="chip">Altitude toutes</span>'
-               '<span class="chip new">Pente dès 35°</span><span class="chip on">Orientation NW à E</span>'
+               '<span class="chip new">Pente dès 35°</span><span class="chip on new">Orientation NW à E</span>'
                '<span class="chip new">Zone partout</span><span class="chip new">Saison toute l' + Q + 'année</span>'
                '<span class="chip new">Neige non suivie</span></div>')
     p = cond_panel("IGN Pentes (montagne)", chips_c + aspect_row(["NW", "N", "NE", "E"], "NW à E"), SENTENCE_A,
                    add=False)
-    screen("04-C-panneau", "C · Une puce par condition", ["Variante", "Q1-C", "Approché : carte"],
+    screen("04-C-panneau", "C · Une puce par condition", ["Proposé", "Q1-C", "Approché : carte"],
            phone(dock(p), "rh-ign-conditions.jpg"),
            "Mêmes réglages et même carte que A. Les conditions en puces ; la puce touchée (Orientation) ouvre sa "
            "ligne dessous. Panneau court, mais deux gestes pour changer une valeur, et Zoom et Altitude ne sont plus "
-           "à leur place d'aujourd'hui. Puces et ligne nouvelles sur fond vert pâle.", g2)
+           "à leur place d'aujourd'hui. Puces et ligne nouvelles marquées en vert. En pourcents : « Pente dès "
+           "70 % ».", g2)
 
     # --- Q2, Q5, Q7, Q12: the risk layer ----------------------------------------------------------------------
     caps = {
@@ -738,24 +793,25 @@ def build():
         "C": "Un rouge de plus en plus fort : le 2 et le 3 se distinguent mal, surtout sous IGN Pentes.",
     }
     names = {"B": "Échelle chaude, sans vert", "A": "Échelle européenne (EAWS)", "C": "Une seule couleur"}
-    for key, tag in (("B", ["Proposé", "Recommandé", "Q3-B", "Q4-A", "Approché : carte"]),
-                     ("A", ["Variante", "Q3-A", "Approché : carte"]), ("C", ["Variante", "Q3-C", "Approché : carte"])):
+    for key, tag in (("B", ["Proposé", "Q3-B", "Q4-A", "Q5-A", "Q13-A", "Approché : carte"]),
+                     ("A", ["Proposé", "Q3-A", "Approché : carte"]), ("C", ["Proposé", "Q3-C", "Approché : carte"])):
         screen(f"05-{key}-couleurs", f"Q3 {key} · {names[key]}", tag,
-               phone(risk_banner(key, unit="pct" if key == "B" else "deg"), f"rh-risque-{key}.jpg"),
+               phone(risk_banner(key, unit="pct"), f"rh-risque-{key}.jpg"),
                caps[key] + " Bulletin d'exemple : Mont-Blanc, 3 au-dessus de 2200 m, 2 en dessous, versants NW à E.",
                g3)
-    screen("05-E-couleurs", "Q3 E · Méthode de réduction", ["Variante", "Q3-E", "Déconseillé", "Approché : carte"],
+    screen("05-E-couleurs", "Q3 E · Méthode de réduction", ["Proposé", "Q3-E", "Déconseillé", "Approché : carte"],
            phone(banner("Pentes trop raides pour le niveau", [
                ("b2", f"Mont-Blanc · 3 au-dessus de 2200{NB}m, 2 en dessous"),
-               ("b3", "Rouge au-delà de 35° au niveau 3 et de 40° au niveau 2 sur les versants NW à E ; 5° de plus "
-                      "ailleurs")]),
+               ("b3", "Rouge au-delà de 35° au niveau 3 et de 40° au niveau 2 sur les versants NW à E, de 40° et "
+                      "45° ailleurs")]),
                  "rh-risque-E.jpg"),
            "Rouge seulement au-delà de la pente limite du niveau, la règle de la spécification (§ 5.10) : 2 : 40°, "
            "3 : 35°, 4 : 30° sur les versants signalés, 5° de plus ailleurs. Ici : 35° (niveau 3) ou 40° (niveau 2) "
            "de NW à E, 40° ou 45° ailleurs. Déconseillé : tout ce qui n'est pas rouge paraît permis, et ToolMap "
-           "ferait la méthode à la place de l'utilisateur.", g3)
-    screen("05-Q4B-versants", "Q4 B · Seulement les versants du bulletin", ["Variante", "Q4-B", "Approché : carte"],
-           phone(risk_banner("B"), "rh-risque-versants.jpg"),
+           "ferait la méthode à la place de l'utilisateur. En degrés, comme la méthode ; en pourcents : rouge au-delà "
+           "de 70 % (niveau 3) et de 84 % (niveau 2) sur les versants NW à E, de 84 % et 100 % ailleurs.", g3)
+    screen("05-Q4B-versants", "Q4 B · Seulement les versants du bulletin", ["Proposé", "Q4-B", "Approché : carte"],
+           phone(risk_banner("B", unit="pct"), "rh-risque-versants.jpg"),
            "La question 4, pas la 3 : les couleurs de 05-B (Q3 B), sans les autres versants. La carte est plus "
            "lisible, mais une pente raide tournée au sud reste sans couleur et peut se lire « sans danger ».", g3)
 
@@ -765,14 +821,15 @@ def build():
                        ("b3", line3)],
                       level_chips(SETS["B"], present=(2,)))
 
-    screen("05-Q5B-heure", "Q5 B · Le niveau de l'heure, ici à 10:00", ["Variante", "Q5-B", "Approché : carte"],
-           phone(morning_banner(f"Météo-France, 8 déc. à 16:00 · à 10:00 · {warn_line()}"), "rh-risque-matin.jpg"),
+    screen("05-Q5B-heure", "Q5 B · Le niveau de l'heure, ici à 10:00", ["Proposé", "Q5-B", "Approché : carte"],
+           phone(morning_banner(f"Météo-France, 8 déc. à 16:00 · à 10:00 · {warn_line('pct')}"),
+                 "rh-risque-matin.jpg"),
            "La carte de l'heure : le 2 du matin partout à 10:00 ; à 12:00, elle passe au 3 au-dessus de 2200 m (la "
            "carte de 05-B). Juste à l'heure dite, mais elle change pendant la course : on peut partir sur une carte "
            "jaune et arriver dans une carte orange, sans l'avoir regardée.", g3)
-    screen("05-Q5C-matin", "Q5 C · Le niveau du matin, toute la journée", ["Variante", "Q5-C", "Approché : carte"],
+    screen("05-Q5C-matin", "Q5 C · Le niveau du matin, toute la journée", ["Proposé", "Q5-C", "Approché : carte"],
            phone(morning_banner(f"Météo-France, 8 déc. à 16:00 · l{Q}après-midi : voir le bulletin · "
-                                + warn_line()), "rh-risque-matin.jpg"),
+                                + warn_line("pct")), "rh-risque-matin.jpg"),
            "La même carte qu'en B à 10:00, mais toute la journée : le 3 de l'après-midi n'est que dans le bandeau et "
            "le bulletin. La carte sous-estime alors le risque l'après-midi.", g3)
 
@@ -782,19 +839,24 @@ def build():
         + '<div class="top1"><img src="img/vignette-risque-grande.png" alt=""><div><div class="tt">Actif au zoom 14'
           '</div><div class="ts">Visible à tous les zooms</div></div><span class="sw" style="top:33px"></span></div>'
         + frow("warning", "Bulletin du Mont-Blanc", f"3 au-dessus de 2200{NB}m, 2 en dessous · 8 déc. à 16:00",
-               new=True)
-        + opacity_block(100, 1.0)
-        + frow("tune", "Conditions d" + Q + "affichage", "Tous les zooms · toutes altitudes")
+               new=True, full=True)
+        + opacity_block(100, 1.0, full=False)
+        + frow("tune", "Conditions d" + Q + "affichage", "Tous les zooms · toutes altitudes", full=True)
         + frow("palette", "Couleurs", "Échelle chaude, sans vert · normal", new=True)
-        + frow("landscape", "Pente minimale", "30° · les pentes plus douces restent sans couleur", new=True)
+        + frow("landscape", "Pente minimale", f"58{NB}% · les pentes plus douces restent sans couleur", new=True)
         + order_row("1re", 6)
         + frow("more", "Plus", "Détails · mettre à jour · ne plus afficher") + '<div class="end"></div></div>')
-    screen("06-fiche-risque", "La fiche de la couche", ["Proposé", "Q3", "Q4-C", "Approché : carte"],
-           phone(fiche_risk, "rh-risque-B-cartes.jpg"),
+    screen("06-fiche-risque", "La fiche de la couche", ["Proposé", "Q4-C", "Approché : carte"],
+           phone(risk_banner("B", unit="pct") + fiche_risk, "rh-risque-B-cartes.jpg"),
            "La fiche d'un calque comme aujourd'hui (01-actuel-fiche), pour la couche ajoutée en tête de « Rando "
-           "Hiver » (le favori est alors « modifié »). Lignes nouvelles, sur fond vert pâle : <b>Bulletin du "
-           "Mont-Blanc</b> (ouvre 06-bulletin), le jeu de couleurs dans « Couleurs », et <b>Pente minimale</b> "
-           "seulement si la question 4 choisit C.", g3)
+           "Hiver » (le favori est alors « modifié »). Lignes nouvelles, marquées en vert : <b>Bulletin du "
+           "Mont-Blanc</b> (ouvre 06-bulletin), le jeu de couleurs dans « Couleurs » (question 3), et <b>Pente "
+           "minimale</b> seulement si la question 4 choisit C : 58 % (30°) par défaut, réglable de 47 % à 70 % (25° "
+           "à 35°). Séparateurs comme dans la fiche réelle : d'un bord à l'autre sous la ligne du haut et sous "
+           "l'Opacité, à 16 dp du bord ailleurs. La fiche monte jusqu'à 183 dp : elle passe sur le bandeau de la "
+           "couche (129,5 à 256,5 dp), comme aujourd'hui toute feuille sur les bandeaux du haut de la carte, et on "
+           "n'en voit plus que le titre et les chiffres ; il revient en entier quand elle se ferme. Sa ligne Bulletin "
+           "en redit l'essentiel.", g3)
 
     bulletin = (
         '<div class="sheet">' + head("Bulletin du Mont-Blanc", "Météo-France · risque d" + Q + "avalanche", back=True)
@@ -816,11 +878,13 @@ def build():
         + frow("open", "Bulletin complet", "Le texte de Météo-France, avec les avalanches attendues")
         + frow("download", "Mettre à jour", "Reçu le 8 déc. à 16:12", end=None) + '<div class="end"></div></div>')
     screen("06-bulletin", "Le bulletin, depuis la fiche ou « Détails »", ["Proposé", "Q5-A", "Approché : carte"],
-           phone(bulletin, "rh-risque-B-cartes.jpg"),
+           phone(risk_banner("B", unit="pct") + bulletin, "rh-risque-B-cartes.jpg"),
            "Le bulletin en clair, heures en HH:mm. « Dans la journée » : la carte garde le niveau le plus fort de la "
-           "journée (question 5, A). « Bulletin complet » ouvre le texte de Météo-France. ← revient à la fiche.", g3)
+           "journée (question 5, A). « Bulletin complet » ouvre le texte de Météo-France. ← revient à la fiche. La "
+           "feuille s'arrête à 370 dp : le bandeau de la carte (129,5 à 256,5 dp) reste visible au-dessus d'elle, "
+           "sous les pastilles.", g3)
 
-    screen("06-sans-bulletin", "Pas de bulletin valable", ["Proposé", "Q13", "Approché : carte"],
+    screen("06-sans-bulletin", "Pas de bulletin valable", ["Proposé", "Q13-A", "Approché : carte"],
            phone(banner("Bulletin du 7 déc. expiré", [
                ("b2", "Pentes de 30° et plus en gris : aucun niveau sans bulletin valable."),
                ("b3", "Connectez-vous pour le mettre à jour.")], action="Réessayer", cls="grey"),
@@ -829,33 +893,35 @@ def build():
            "uni, sans hachures (dans Croquis, les hachures ont déjà un sens : « Hachures rouges : Interdit »). En "
            "pourcents : « Pentes de 58 % et plus en gris ».", g3)
 
-    screen("20-nuit", "Sous le « Mode nuit » du Menu", ["Proposé", "Q13", "Approché : carte"],
+    screen("20-nuit", "Sous le « Mode nuit » du Menu", ["Proposé", "Q13-A", "Approché : carte"],
            phone(risk_banner("B"), "rh-nuit.jpg"),
            "Menu ▸ <b>Mode nuit</b> assombrit les cartes à 60 % ; les traces et les menus restent (AppSettings). Fond : "
            "la capture rando-hiver-z14-mode-nuit, la couche de risque assombrie comme les autres cartes (× 0,40, "
            "mesuré sur la capture) ; pastilles, anneau et + − ⇄ ceux de la capture, non assombris. Le 3 orange reste "
-           "lisible, le 2 jaune tourne à l'ocre. La légende ne s'assombrit pas.", g3)
-    screen("20-sombre", "Thème sombre", ["Proposé", "Q13", "Approché : carte"],
+           "lisible, le 2 jaune tourne à l'ocre. La légende ne s'assombrit pas. En degrés (question 13) ; en "
+           "pourcents, le réglage par défaut : « Pentes de 58 % et plus ».", g3)
+    screen("20-sombre", "Thème sombre", ["Proposé", "Q13-A", "Approché : carte"],
            phone(risk_banner("B", dark=True), "rh-sombre.jpg"),
            "En thème sombre, la légende prend les couleurs des panneaux sombres. Pastilles, anneau et + − ⇄ : ceux de "
            "la capture conditions-zoom-altitude-sombre (même lieu, même zoom ; sa boîte GPS dit « ↑ 1407 m »), + − "
-           "⇄ sombres à signe turquoise ramenés à leur place sans le panneau ; la barre du bas est la même dans les "
-           "deux thèmes. La carte et ses couleurs de risque ne changent pas.", g3)
+           "⇄ sombres à signe turquoise ramenés à leur place sans le panneau ; la barre du bas est celle de la "
+           "capture carte-sombre (#133443, plus sombre que le #163A4A du thème clair). La carte et ses couleurs de "
+           "risque ne changent pas. En degrés (question 13) ; en pourcents, le réglage par défaut : « Pentes de "
+           "58 % et plus ».", g3)
 
     # --- Q3, Q4, Q8 -------------------------------------------------------------------------------------------
     ign_leg = ('<div class="lv ign">' + "".join(
         f'<span class="on{" w" if i >= 2 else ""}" style="background:{c}">{esc(t.format(NB=NB))}</span>'
         for i, (t, c) in enumerate(IGN_LEGEND)) + '</div>')
-    screen("08-ign-bulletin", "A · IGN Pentes selon le bulletin", ["Proposé", "Recommandé", "Q6-A", "Q3-D",
-                                                                 "Approché : carte"],
-           phone(banner("IGN Pentes · bulletin Mont-Blanc", [
-               ("b2", f"Versants NW à E : 75{NB}% au-dessus de 2200{NB}m (niveau 3), 55{NB}% en dessous ; 30{NB}% "
-                      "ailleurs"),
-               ("b3", "Météo-France, 8 déc. à 16:00 · les couleurs disent la pente")], ign_leg),
-               "rh-ign-bulletin.jpg"),
+    ign_banner = banner("IGN Pentes · bulletin Mont-Blanc", [
+        ("b2", f"Versants NW à E : 75{NB}% au-dessus de 2200{NB}m (niveau 3), 55{NB}% en dessous ; 30{NB}% ailleurs"),
+        ("b3", "Météo-France, 8 déc. à 16:00 · les couleurs disent la pente")], ign_leg)
+    ign_pct = "Légende en degrés, celle d'IGN ; en pourcents, le réglage par défaut : 58-70 %, 70-84 %, 84-100 %, 100 % et +. "
+    screen("08-ign-bulletin", "A · IGN Pentes selon le bulletin", ["Proposé", "Q3-D", "Q6-A", "Approché : carte"],
+           phone(ign_banner, "rh-ign-bulletin.jpg"),
            "IGN Pentes garde ses couleurs (elles disent la pente) ; le bulletin règle seulement son opacité. Les "
-           "autres calques de « Rando Hiver » ne bougent pas ; zoom « dès 13 » inchangé. " + APPROX_IGN, g4)
-    screen("08-B-ign-niveaux", "B · IGN Pentes aux couleurs du niveau", ["Variante", "Q6-B", "Approché : carte"],
+           "autres calques de « Rando Hiver » ne bougent pas ; zoom « dès 13 » inchangé. " + ign_pct + APPROX_IGN, g4)
+    screen("08-B-ign-niveaux", "B · IGN Pentes aux couleurs du niveau", ["Proposé", "Q6-B", "Approché : carte"],
            phone(banner("IGN Pentes aux couleurs du niveau · Mont-Blanc", [
                ("b2", f"Orange : 3 au-dessus de 2200{NB}m · jaune : 2 en dessous · mêmes opacités que A")],
                level_chips(SETS["B"])), "rh-ign-niveaux.jpg"),
@@ -863,7 +929,7 @@ def build():
            "tantôt le risque, et ses classes 30 / 35 / 40 / 45° disparaissent. <span class=w>Carte calculée comme A, "
            "IGN Pentes recoloré là où il dessine.</span>", g4)
 
-    screen("09-neige-actuel", "SnowBase Map aujourd'hui", ["Aujourd'hui", "Capture"],
+    screen("09-neige-actuel", "SnowBase Map aujourd'hui", ["Aujourd'hui", "Q7-B", "Capture"],
            phone(capture_img("conditions-snowbase")),
            "Capture : dans « Rando Hiver », SnowBase Map s'affiche à tous les zooms, au-dessus de 1550 m sur tous "
            "les versants. Sans plage de zoom, ni ET / OU ni phrase.", g4)
@@ -875,9 +941,9 @@ def build():
             '1550 m.</div></div>')
     p = cond_panel("SnowBase Map", zoom_row(None) + altitude_rows(1550) + snow)
     screen("09-neige-propose", "A · SnowBase Map au-dessus de la neige du bulletin",
-           ["Proposé", "Recommandé", "Q7-A", "Approché : carte"],
+           ["Proposé", "Q7-A", "Approché : carte"],
            phone(dock(p), "rh-neige.jpg"),
-           "La condition <b>Neige du bulletin</b> ajoutée à SnowBase Map (ligne nouvelle, fond vert pâle) : sa limite "
+           "La condition <b>Neige du bulletin</b> ajoutée à SnowBase Map (ligne nouvelle, marquée en vert) : sa limite "
            "basse suit l'enneigement du bulletin, versant par versant (1400 m au nord, 1800 m au sud, 1600 m à l'est "
            "et à l'ouest) ; l'altitude « dès 1550 m » reste le repli sans bulletin. <span class=w>Carte calculée sur "
            "les captures : pixel par pixel, celle sans SnowBase Map sous la limite, celle de SnowBase Map à toutes "
@@ -889,28 +955,37 @@ def build():
                + layer_row(*LAYERS[4]))
     rando_bulletin = ("<span class=w>Carte calculée sur les captures comme 08 et 09 à la fois : IGN Pentes selon le "
                       "bulletin, au-dessus de SnowBase Map selon la neige du bulletin.</span>")
-    screen("15-calques-A", "A · « Rando Hiver » suit le bulletin", ["Proposé", "Recommandé", "Q8-A", "Approché : carte"],
-           phone(layers_sheet(rows15a, "Rando Hiver", 5, 5), "rh-bulletin-cartes.jpg"),
-           "Les mêmes cinq cartes. Proposé : une ligne sous le nom des deux calques qui suivent le bulletin (fond "
-           "vert pâle), dès que les bulletins sont réglés ; sans bulletin, les réglages d'aujourd'hui. "
+    screen("15-calques-A", "A · « Rando Hiver » suit le bulletin", ["Proposé", "Q8-A", "Approché : carte"],
+           phone(ign_banner + layers_sheet(rows15a, "Rando Hiver", 5, 5), "rh-bulletin-cartes.jpg"),
+           "Les mêmes cinq cartes. Proposé : une ligne sous le nom des deux calques qui suivent le bulletin (lignes "
+           "marquées en vert), dès que les bulletins sont réglés ; sans bulletin, les réglages d'aujourd'hui. Cette "
+           "ligne est grise (#506169) comme « inactif à ce zoom » : le turquoise reste à ce qui diffère du favori "
+           "(15-calques-A-modifie). La liste s'arrête sous le bandeau d'IGN Pentes selon le bulletin (celui de 08), "
+           "qui reste visible. " + ign_pct
            + rando_bulletin, g4)
     rows15b = layer_row("Risque d" + Q + "avalanche", "vignette-risque.png", new=True) + rows15a
-    screen("15-calques-B", "B · … et la couche de risque dans le favori", ["Variante", "Q8-B", "Approché : carte"],
-           phone(layers_sheet(rows15b, "Rando Hiver", 6, 6), "rh-risque-B-bulletin-cartes.jpg"),
+    screen("15-calques-B", "B · … et la couche de risque dans le favori", ["Proposé", "Q8-B", "Approché : carte"],
+           phone(risk_banner("B", unit="pct") + layers_sheet(rows15b, "Rando Hiver", 6, 6),
+                 "rh-risque-B-bulletin-cartes.jpg"),
            "Comme A, et la couche « Risque d'avalanche » en tête du favori fourni : six cartes. Le favori n'est pas "
-           "« modifié » : c'est le favori fourni qui change. <span class=w>Carte : celle de 15-calques-A, la couche "
+           "« modifié » : c'est le favori fourni qui change. Un seul bandeau, celui de la couche la plus haute de la "
+           "pile qui en a un : la couche de risque. <span class=w>Carte : celle de 15-calques-A, la couche "
            "de risque de 05-B au-dessus.</span>", g4)
-    rows15m = (layer_row("Risque d" + Q + "avalanche", "vignette-risque.png", sub="Ajoutée depuis le favori", new=True)
+    rows15m = (layer_row("Risque d" + Q + "avalanche", "vignette-risque.png", sub="Ajoutée depuis le favori", new=True,
+                         changed=True)
                + rows15a)
     modified = layers_sheet(rows15m, "Rando Hiver (modifié)", 6, 6, modified=True)
     screen("15-calques-A-modifie", "A · La couche ajoutée : « Rando Hiver (modifié) »",
-           ["Proposé", "Recommandé", "Q8-A", "Approché : carte"],
-           phone(modified, "rh-risque-B-bulletin-cartes.jpg"),
+           ["Proposé", "Q8-A", "Approché : carte"],
+           phone(risk_banner("B", unit="pct") + modified, "rh-risque-B-bulletin-cartes.jpg"),
            "Avec A, la couche de risque n'est pas dans le favori fourni : l'interrupteur du catalogue (17) l'ajoute en "
            "tête, et le favori devient « modifié », exactement comme aujourd'hui quand on ajoute une carte (capture "
            "cartes-et-calques-rando-hiver-modifie) : « Rando Hiver (modifié) · 6 cartes », puce en pointillé avec un "
-           "point, « Ajoutée depuis le favori » sous la carte ajoutée, « Mettre à jour » et « + Nouveau… » (puce et "
+           "point, « Ajoutée depuis le favori » sous la carte ajoutée (turquoise #14918C, l'accent du thème, comme "
+           "dans l'application : StackRows.kt), « Mettre à jour » et « + Nouveau… » (puce et "
            "boutons : pièces de cette capture). « Mettre à jour » range la couche dans le favori de l'utilisateur. "
+           "Un seul bandeau, celui de la couche de risque, la plus haute de la pile qui en a un ; la liste, plus "
+           "longue, monte jusqu'à 218 dp et passe dessus : on n'en voit plus que le haut. "
            "<span class=w>Carte : celle de 15-calques-A, la couche de risque de 05-B au-dessus.</span>", g4)
     fiche15 = ('<div class="sheet">' + head("IGN Pentes (montagne)", "Rando Hiver · 1re carte sur 5", back=True)
                + '<div class="top1"><img src="img/vignette-ign-pentes-grande.png" alt=""><div><div class="tt">'
@@ -919,15 +994,19 @@ def build():
                + opacity_block(30, 0.30)
                + frow("warning", "Selon le bulletin", "75 % ou 55 % sur les versants du bulletin, 30 % ailleurs",
                       end=None, new=True, extra='<span class="sw" style="top:50%;margin-top:-16px"></span>',
-                      style="padding-right:84px")
+                      style="padding-right:84px", full=True)
                + frow("tune", "Conditions d" + Q + "affichage", "À partir du zoom 13 · toutes altitudes")
                + frow("palette", "Couleurs", "Normal · couleurs d" + Q + "origine")
                + order_row("1re", 5)
                + frow("more", "Plus", "Détails · mettre à jour · ne plus afficher") + '<div class="end"></div></div>')
-    screen("15-fiche", "A · La fiche d'IGN Pentes", ["Proposé", "Recommandé", "Q6-A", "Q8-A", "Approché : carte"],
-           phone(fiche15, "rh-bulletin-cartes.jpg"),
-           "La fiche réelle (01-actuel-fiche) et une ligne nouvelle, <b>Selon le bulletin</b> (fond vert pâle), sous "
-           "l'opacité qu'elle fait varier. Tout le reste est le texte d'aujourd'hui. " + rando_bulletin, g4)
+    screen("15-fiche", "A · La fiche d'IGN Pentes", ["Proposé", "Q6-A", "Q8-A", "Approché : carte"],
+           phone(ign_banner + fiche15, "rh-bulletin-cartes.jpg"),
+           "La fiche réelle (01-actuel-fiche) et une ligne nouvelle, <b>Selon le bulletin</b> (marquée en vert), sous "
+           "l'opacité qu'elle fait varier. Tout le reste est le texte d'aujourd'hui ; séparateurs comme dans la "
+           "fiche réelle : d'un bord à l'autre sous la ligne du haut et sous l'Opacité, à 16 dp du bord ailleurs. "
+           "La fiche monte jusqu'à 251 dp : elle passe sur le bas du bandeau d'IGN Pentes (129,5 à 259 dp), comme "
+           "aujourd'hui toute feuille sur les bandeaux du haut de la carte ; il revient en entier quand elle se "
+           "ferme. " + ign_pct + rando_bulletin, g4)
 
     # --- Q6: settings, catalogue, first activation --------------------------------------------------------------
     # The tabs scrolled to the end (capture reglages-onglets-fin) with « Avalanche » between Alertes and Stockage:
@@ -966,20 +1045,20 @@ def build():
             '</div>')
 
     settings = settings_page("Météo-France · massifs français")
-    screen("07-cle", "Réglages ▸ Avalanche", ["Proposé", "Recommandé", "Q9-A"],
+    screen("07-cle", "Réglages ▸ Avalanche", ["Proposé", "Q9-A"],
            phone(settings),
            "Un onglet <b>Avalanche</b> de plus dans Réglages, entre Alertes et Stockage ; les onglets sont ceux de la "
            "capture reglages-onglets-fin, défilés jusqu'au bout, à leur taille et à leurs écarts. Barre d'état, "
            "barre du haut et barre de gestes : pièces des captures. Le seul réglage de l'application qui demande "
            "une clé : chacun crée la sienne, aucune clé dans ToolMap. On y arrive aussi par la première activation "
            "(16) et par le bandeau « clé absente ».", g5)
-    screen("07-Q9B-camptocamp", "Q9 B · Par l'API de camptocamp", ["Variante", "Q9-B"],
+    screen("07-Q9B-camptocamp", "Q9 B · Par l'API de camptocamp", ["Proposé", "Q9-B"],
            phone(settings_page("camptocamp.org · bulletins de Météo-France au format européen", key=False,
                                others="Suisse, Italie, Autriche… : par la même source", dim_others=False)),
            "Rien à régler : pas de clé, la source donne aussi les bulletins des pays voisins. Mais ToolMap dépendrait "
            "d'un service tiers, gratuit et bénévole, dont les conditions d'usage restent à demander ; s'il change ou "
            "s'arrête, la couche s'éteint pour tous.", g5)
-    screen("07-Q9C-relais", "Q9 C · Par un relais ToolMap", ["Variante", "Q9-C"],
+    screen("07-Q9C-relais", "Q9 C · Par un relais ToolMap", ["Proposé", "Q9-C"],
            phone(settings_page("Serveur ToolMap · relais des bulletins de Météo-France", key=False)),
            "Rien à régler non plus : le serveur de coordination (Firebase) garde une seule clé et relaie les "
            "bulletins. Une clé et un service à tenir pour tous les utilisateurs, et des conditions d'usage de "
@@ -999,26 +1078,30 @@ def build():
             f'<div class="cat mt" style="left:88.2px;top:{top + 27.4 - 15.47:.1f}px">Risque d' + Q + 'avalanche</div>'
             f'<div class="cat ms" style="left:88.2px;top:{top + 45.7 - 12.1:.1f}px">Zooms 0 à 20</div>'
             f'<div class="cat ms" style="left:88.2px;top:{top + 61.7 - 12.1:.1f}px">Calculée sur le téléphone</div>'
-            f'<span class="sw off" style="left:278.9px;right:auto;top:{top + 22.1:.1f}px"></span>{extra}</div>')
+            f'<span class="sw off" style="left:278.9px;right:auto;top:{top + 22.1:.1f}px"></span>'
+            '<div class="mark" style="top:640px;height:143px"></div>'
+            f'{extra}</div>')
 
-    screen("17-catalogue", "Cartes disponibles ▸ Calques", ["Proposé", "Q9"],
+    screen("17-catalogue", "Cartes disponibles ▸ Calques", ["Proposé", "Q9-A"],
            phone(catalogue()),
            "Où trouver la couche : un groupe nouveau, <b>Calculées par ToolMap</b>, après les groupes d'aujourd'hui. "
            "La page est la capture cartes-disponibles-calques (« ✓ Calques », groupes ouverts, barre de gestes) ; le "
            "groupe nouveau est une copie du groupe IGN, textes, vignette et interrupteur réécrits à leurs places. Le "
            "crédit tient sur deux lignes (une par source) ; pas de taille à droite du titre : la couche ne se "
            "télécharge pas, et l'application ne montre la taille d'un groupe que si elle n'est pas nulle "
-           "(GroupHeader). L'interrupteur l'ajoute en tête de la pile ; la première fois, il ouvre 16.", g5)
+           "(GroupHeader). L'interrupteur l'ajoute en tête de la pile ; la première fois, il ouvre 16. Le groupe "
+           "nouveau est marqué en vert (titre, crédit et carte).", g5)
     warn = ('<div class="tx">Cette couche colore les pentes de <b>58' + NB + '% et plus</b> selon le bulletin de '
             'Météo-France de leur massif et de leur altitude.</div><div class="tx" style="margin-top:10px">Une pente sans couleur '
             '<b>n' + Q + 'est pas sûre</b> : le bulletin ne voit ni les plaques locales ni la neige du jour, et le '
             'relief est calculé au pas de 30 m.</div><div class="tx" style="margin-top:10px">Lisez le bulletin complet '
             'avant de partir.</div>')
-    screen("16-premiere-fois", "Première activation", ["Proposé", "Q13"],
+    screen("16-premiere-fois", "Première activation", ["Proposé", "Q9-A", "Q13-A"],
            phone(catalogue(scrim_dialog("Risque d" + Q + "avalanche", warn, ["Annuler", "Afficher"]))),
            "Une seule fois, à la première activation (interrupteur de 17). Le texte suit l'unité de pente : en "
            "pourcents, le réglage par défaut, « 58 % et plus » ; en degrés, « 30° et plus ». Dialogue centré, "
-           "boutons en bleu foncé ; le voile couvre toute la page. Sans clé réglée, « Afficher » mène d'abord à "
+           "boutons en bleu foncé ; le voile (noir à 60 %, comme celui de l'application) couvre toute la page et le "
+           "groupe nouveau, marqué en vert. Sans clé réglée, « Afficher » mène d'abord à "
            "Réglages ▸ Avalanche (07).", g5)
 
     # --- Q9, Q10, Q11: zone and season ------------------------------------------------------------------------
@@ -1030,7 +1113,7 @@ def build():
     n_ch = sum(1 for r in labels["massifs"] if r.startswith("CH"))
     n_it = sum(1 for r in labels["massifs"] if r.startswith("IT"))
     screen("10-massifs", "Sous le zoom 12 : chaque massif son bulletin", ["Proposé", "Exemple", "Approché : carte"],
-           phone(chips + risk_banner("B"), "z11-massifs.jpg"),
+           phone(chips + risk_banner("B", unit="pct"), "z11-massifs.jpg"),
            f"Au zoom 11 autour de Chamonix (capture rando-hiver-z11-chamonix, 1:673,139) : {n_fr} massifs "
            f"français, {n_ch} régions suisses et {n_it} régions de la Vallée d'Aoste. Sous le zoom 12, la couche ne "
            "colore plus les pentes une à une (le relief y est trop grossier) : chaque massif est teinté à 25 % de la "
@@ -1054,7 +1137,8 @@ def build():
            phone(tl, "syn-pays-actuel.jpg"),
            example + "Aujourd'hui la carte du dessus couvre aussi les pays voisins (ici en blanc hors de la Suisse). "
            + drawn, g6)
-    screen("11-pays-propose", "Chaque carte s'arrête à sa frontière", ["Proposé", "Exemple", "Dessiné : cartes"],
+    screen("11-pays-propose", "Chaque carte s'arrête à sa frontière", ["Proposé", "Q11-A", "Exemple",
+                                                                  "Dessiné : cartes"],
            phone(tl, "syn-pays-propose.jpg"),
            example + "Avec une zone « Suisse » sur la carte suisse et « Italie » sur l'italienne, chaque carte "
            "s'arrête à sa frontière et la carte du dessous apparaît ailleurs : une seule carte continue. Une tuile "
@@ -1077,7 +1161,7 @@ def build():
             '<div class="crow"><span class="cb"></span>Liechtenstein</div>'
             '<div class="note" style="padding:6px 16px 6px">Contours des pays : © contributeurs OpenStreetMap (ODbL)'
             '</div>')
-    screen("12-zone-pays", "Zone : un pays", ["Proposé", "Recommandé", "Q10-A", "Q11-A", "Exemple",
+    screen("12-zone-pays", "Zone : un pays", ["Proposé", "Q10-A", "Q11-A", "Exemple",
                                               "Dessiné : cartes"],
            phone(tl_top + dock(zone_sheet("Carte suisse (exemple)", "Pays", pays)), "syn-pays-propose.jpg"),
            "Depuis la ligne Zone du panneau des conditions. La feuille prend la place du panneau et s'applique tout "
@@ -1109,7 +1193,7 @@ def build():
             '</small></span></div>'
             '<div class="note" style="padding:6px 16px 8px">Sans contours de pays, la frontière se trace à la main dans '
             'Traces ▸ Croquis, outil Forme ▸ Zone.</div>')
-    screen("12-Q11D-sans-pays", "Q11 D · Pas de pays", ["Variante", "Q11-D", "Exemple", "Dessiné : cartes"],
+    screen("12-Q11D-sans-pays", "Q11 D · Pas de pays", ["Proposé", "Q11-D", "Exemple", "Dessiné : cartes"],
            phone(tl_top + dock(zone_sheet("Carte suisse (exemple)", "Croquis", hand, tabs=("Massif", "Croquis"))),
                  "syn-pays-propose.jpg"),
            "Sans pays, la feuille n'a que Massif et Croquis : pour arrêter la carte suisse à la frontière, il faut "
@@ -1125,7 +1209,7 @@ def build():
                'Interdit · 9 points</small></span></div>'
                '<div class="note" style="padding:6px 16px 8px">La zone garde une copie du contour : la supprimer de '
                'Croquis ne change pas le calque. Nouvelle zone : Traces ▸ Croquis, outil Forme ▸ Zone.</div>')
-    screen("13-zone-forme", "Zone : une zone de Croquis", ["Proposé", "Recommandé", "Q10-A", "Approché : carte"],
+    screen("13-zone-forme", "Zone : une zone de Croquis", ["Proposé", "Q10-A", "Approché : carte"],
            phone(shape + dock(zone_sheet("IGN Pentes (montagne)", "Croquis", croquis)), "rh-zone-forme.jpg"),
            "L'onglet <b>Croquis</b> liste les zones tracées avec l'outil Forme ▸ Zone (Traces ▸ Croquis, capture "
            "croquis-forme-zone). IGN Pentes ne reste que dedans. Le contour s'affiche tant que la feuille est "
@@ -1148,10 +1232,11 @@ def build():
                    '<div class="chipr" style="padding:12px 0 0"><span class="chip on">Hiver</span><span class="chip">'
                    'Été</span><span class="chip">Saison des bulletins</span><span class="chip">Toute l' + Q
                    + 'année</span></div>')
-    screen("14-saison", "A · Saison du jour au jour", ["Proposé", "Recommandé", "Q12-A"],
-           phone(sbg + scrim_dialog("Saison du calque", season_body, ["Annuler", "OK"], 220), "rh.jpg"),
-           "Comme « Zoom du calque » : Du / Au, aide, Annuler / OK, et la ligne Saison nouvelle dans le panneau (fond "
-           "vert pâle). Toucher « Du » ou « Au » ouvre le calendrier de Material (DatePicker) : on touche un jour, "
+    screen("14-saison", "A · Saison du jour au jour", ["Proposé", "Q12-A"],
+           phone(sbg + scrim_dialog("Saison du calque", season_body, ["Annuler", "OK"]), "rh.jpg"),
+           "Comme « Zoom du calque » : Du / Au, aide, Annuler / OK, et la ligne Saison nouvelle dans le panneau "
+           "(marquée en vert). Sans clavier, le dialogue est centré sur l'écran comme ceux de l'application (centre "
+           "à 457 dp), sous un voile noir à 60 %. Toucher « Du » ou « Au » ouvre le calendrier de Material (DatePicker) : on touche un jour, "
            "seuls le jour et le mois sont gardés (« 1 déc. »), l'année ne compte pas ; pas de clavier. Les puces "
            "remplissent les deux champs : Hiver (1er décembre au 30 avril), Été (1er juin au 30 septembre), Saison "
            "des bulletins (1er novembre au 31 mai), Toute l'année (vide les deux champs : la condition disparaît). "
@@ -1159,10 +1244,10 @@ def build():
     months = "".join(f'<span class="chip{" on" if m in ("déc.", "janv.", "févr.", "mars", "avr.") else ""}">{m}</span>'
                      for m in ("janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.",
                                "nov.", "déc."))
-    screen("14-B-mois", "B · Par mois entiers", ["Variante", "Q12-B"],
+    screen("14-B-mois", "B · Par mois entiers", ["Proposé", "Q12-B"],
            phone(sbg + scrim_dialog("Saison du calque", f'<div class="chipr" style="padding:0">{months}</div>'
                                     '<div class="help" style="margin-left:0">décembre à avril, chaque année</div>',
-                                    ["Annuler", "OK"], 250), "rh.jpg"),
+                                    ["Annuler", "OK"]), "rh.jpg"),
            "Douze puces, les mois cochés : simple, mais pas de saison du 15 décembre au 15 avril.", g6)
     presets = "".join(f'<div class="crow" style="padding:4px 0"><span class="rb{" on" if i == 0 else ""}"></span>'
                       f'<span>{a}<small>{b}</small></span></div>'
@@ -1170,34 +1255,34 @@ def build():
                                                   ("Été", "1er juin au 30 septembre"),
                                                   ("Saison des bulletins", "1er novembre au 31 mai"),
                                                   ("Toute l" + Q + "année", "")]))
-    screen("14-C-prereglages", "C · Préréglages seulement", ["Variante", "Q12-C"],
-           phone(sbg + scrim_dialog("Saison du calque", presets, ["Annuler", "OK"], 250), "rh.jpg"),
+    screen("14-C-prereglages", "C · Préréglages seulement", ["Proposé", "Q12-C"],
+           phone(sbg + scrim_dialog("Saison du calque", presets, ["Annuler", "OK"]), "rh.jpg"),
            "Quatre choix fixes : le plus simple, mais aucune autre période.", g6)
 
     # --- Q15, Q16 -----------------------------------------------------------------------------------------------
-    roses = ('<div style="display:flex;gap:36px;align-items:flex-start;padding:8px 4px 4px">'
+    roses = ('<div style="display:flex;gap:20px;justify-content:center;align-items:flex-start;padding:8px 0 4px">'
              f'<div style="text-align:center;width:190px">{rose(["NW", "N", "NE", "E"], 150, None)}'
              '<div class="note" style="margin-top:8px"><b style="color:#122027;font-weight:500">A · N, NE, E, SE, S, '
              'SW, W, NW</b><br>les lettres de l' + Q + 'application aujourd' + Q + 'hui (« cap 265° W »)</div></div>'
              f'<div style="text-align:center;width:190px">{rose(["NW", "N", "NE", "E"], 150, None, SECT_FR)}'
              '<div class="note" style="margin-top:8px"><b style="color:#122027;font-weight:500">B · N, NE, E, SE, S, '
              'SO, O, NO</b><br>en français, partout (le cap compris)</div></div></div>')
-    screen("18-points-cardinaux", "Les lettres des versants", ["Q14"], roses,
+    screen("18-points-cardinaux", "Les lettres des versants", ["Proposé", "Q14-A", "Q14-B"], roses,
            "Les nouveaux écrans écrivent les versants comme l'application écrit le cap aujourd'hui (liste N, NE, E, "
            "SE, S, SW, W, NW de <code>core/…/geo/Navigation.kt</code>) ; B passerait toute l'application en "
            "français.", g7)
 
     menu = capture_img("menu-point-central")
-    screen("19-menu-rapide-actuel", "Menu rapide du centre aujourd'hui", ["Aujourd'hui", "Capture"],
+    screen("19-menu-rapide-actuel", "Menu rapide du centre aujourd'hui", ["Aujourd'hui", "Q15-B", "Capture"],
            phone(menu),
            "Le menu qui s'ouvre en touchant l'anneau du centre (capture menu-point-central, ailleurs qu'à Le Tour) : "
            "coordonnées et leur format « DD ▾ », altitude du relief, trois commandes, trois icônes.", g7)
-    screen("19-menu-rapide", "A · Pente et versant dans le menu rapide", ["Proposé", "Recommandé", "Q15-A"],
+    screen("19-menu-rapide", "A · Pente et versant dans le menu rapide", ["Proposé", "Q15-A"],
            phone(menu + f'<div class="qline">1844{NB}m · <b>pente 9{NB}% S</b> · relief</div>'),
            "La capture, sa 2e ligne réécrite : la pente et le versant du centre, tirés du même relief que "
            "l'altitude (« relief » vaut pour les trois). Ce point : 1844 m, 5,4° (9 %) face au sud, calculés sur le "
            "relief Terrarium ; en degrés selon le réglage : « pente 5° S ». « DD ▾ » et le reste ne changent pas. "
-           "Surligné jaune pour l'aperçu seulement.", g7)
+           "Marqué en vert pour l'aperçu seulement.", g7)
 
 
 # Zone shape of the « Croquis » example, in px of the capture (real_maps.ZONE_PX).
@@ -1214,8 +1299,7 @@ def page(body, title):
 
 
 def card(s):
-    wide = "" if s["body"].startswith('<div class="phone') else " wide"
-    return (f'<div class="card{wide}"><div class="tags">{tagline(s["tags"])}</div><h1><span class="no">{s["num"]}'
+    return (f'<div class="card"><div class="tags">{tagline(s["tags"])}</div><h1><span class="no">{s["num"]}'
             f'</span>{esc(s["title"])}</h1>{s["body"]}<p class="cap">{s["cap"]}</p></div>')
 
 
@@ -1259,7 +1343,7 @@ def write_index():
             groups.append((s["group"], []))
         groups[-1][1].append(s)
     parts = ['<div class="idx"><h1 style="font-size:24px">P41.1 et P41.2 — pente, avalanche, zone, saison : '
-             'aperçus</h1><p class="cap">Troisième version, sur les captures réelles de l' + Q + 'application '
+             'aperçus</h1><p class="cap">Quatrième version, sur les captures réelles de l' + Q + 'application '
              '(411 × 914 dp, 0.4.293). Chaque image ouvre son écran HTML. Questions : <code>questions.md</code> ; '
              'rapport : <code>rapport.md</code> ; spécification : <code>docs/specs/slope-zone-maps.md</code>.</p>']
     for title, items in groups:
@@ -1334,39 +1418,120 @@ def ui_colours():
     return sorted(set(cols))[:110]
 
 
+def flat_mask(a):
+    """Pixels equal to their eight neighbours: the flat areas of the interface (and of the dimmed level chips), never
+    a map, whose pixels all differ."""
+    flat = np.ones(a.shape[:2], dtype=bool)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            if dy or dx:
+                flat &= (a == np.roll(np.roll(a, dy, 0), dx, 1)).all(-1)
+    flat[[0, -1], :] = flat[:, [0, -1]] = False
+    return flat
+
+
+def nearest(pixels, rgb):
+    """The index of the nearest colour of [rgb] (256 × 3) for each of [pixels] (n × 3), exactly (Pillow looks colours
+    up in cells of 4 levels, which loses the exact colours)."""
+    uc, inv = np.unique(pixels, axis=0, return_inverse=True)
+    out = np.empty(len(uc), dtype=np.uint8)
+    for s in range(0, len(uc), 4096):
+        out[s:s + 4096] = ((uc[s:s + 4096, None, :].astype(int) - rgb[None]) ** 2).sum(-1).argmin(1)
+    return out[inv.ravel()]
+
+
 def pack(names=None):
-    """The PNG of the folder (or only [names], just captured) in 256 colours, the colours of the interface exact."""
-    fixed = ui_colours()
+    """The PNG of the folder (or only [names], just captured) in 256 colours, without dithering: a dithering over a
+    palette spots the flat colours that are not in it (faded level chips, ring, GPS icon: round 4, defect 11). The
+    palette: the colours of the interface present in the image and those of its flat areas, exact; then an adaptive
+    palette of the rest (maps, anti-aliased edges, shadows); each pixel takes its nearest colour, exactly."""
+    fixed = set(ui_colours())
     total = 0
     for name in sorted(names or os.listdir(OUT)):
         if not name.endswith(".png"):
             continue
         path = os.path.join(OUT, name)
-        img = Image.open(path).convert("RGB")
-        adaptive = img.quantize(colors=256 - len(fixed), method=Image.Quantize.MEDIANCUT)
-        palette = [c for rgb in fixed for c in rgb] + adaptive.getpalette()[:3 * (256 - len(fixed))]
+        a = np.asarray(Image.open(path).convert("RGB"))
+        flat = flat_mask(a)
+        present = {tuple(int(v) for v in c) for c in np.unique(a.reshape(-1, 3), axis=0)} & fixed
+        fc, fn = np.unique(a[flat], axis=0, return_counts=True)
+        exact = sorted(present)
+        for i in np.argsort(-fn):
+            c = tuple(int(v) for v in fc[i])
+            if fn[i] < 24 or len(exact) >= 128:
+                break
+            if c not in present:
+                exact.append(c)
+        n = 256 - len(exact)
+        rest = Image.fromarray(a[~flat].reshape(-1, 1, 3))
+        palette = [v for c in exact for v in c] + rest.quantize(colors=n, method=Image.Quantize.MEDIANCUT).getpalette()[:3 * n]
         palette += [0] * (768 - len(palette))
-        pal = Image.new("P", (1, 1))
-        pal.putpalette(palette)
-        img.quantize(palette=pal, dither=Image.Dither.FLOYDSTEINBERG).save(path, optimize=True)
+        index = nearest(a.reshape(-1, 3), np.array(palette, dtype=int).reshape(256, 3)).reshape(a.shape[:2])
+        out = Image.fromarray(index, "P")
+        out.putpalette(palette)
+        out.save(path, optimize=True)
         total += os.path.getsize(path)
     print(f"packed, {total / 1e6:.1f} MB")
 
 
+def parse_questions(text):
+    """questions.md: for each question, its text up to its choices, its choices (text) and the first one (mine)."""
+    qs, cur, opt = {}, None, None
+    for line in text.splitlines():
+        m = re.match(r"\*\*(\d+)\.", line)
+        if m:
+            cur = qs.setdefault(m.group(1), {"intro": line, "options": {}, "first": None})
+            opt = None
+            continue
+        if cur is None or line.startswith("#"):
+            cur = None if line.startswith("#") else cur
+            continue
+        m = re.match(r"- \*\*([A-Z])\.", line)
+        if m:
+            opt = m.group(1)
+            cur["options"][opt] = line
+            cur["first"] = cur["first"] or opt
+        elif opt and line.startswith("  "):
+            cur["options"][opt] += " " + line.strip()
+        elif not cur["options"] and line.strip():
+            cur["intro"] += " " + line.strip()
+        else:
+            opt = None
+    return qs
+
+
+def cited(text):
+    return set(re.findall(r"`(\d\d-[A-Za-z0-9-]+)`", text))
+
+
+def degrees_in(text):
+    """The slopes a text writes in degrees (not the heading « cap 265° »)."""
+    out = [float(v) for pair in re.findall(r"(\d+)\s?[-–]\s?(\d+)\s?°", text) for v in pair]
+    out += [float(v.replace(",", ".")) for v in re.findall(r"(?<!cap )(?<![\d,–-])(\d+(?:,\d)?)\s?°", text)]
+    return [d for d in out if d <= 90]
+
+
 def check():
     """Cross-references between the screens, questions.md, the spec and rapport.md: every image named exists, every
-    image is shown by a question, every tag Qn-X is an option of question n, every slope given in degrees and in
-    percent agrees (100 tan), and the example bulletin is the same everywhere."""
+    image is shown by a question; the tags follow the one rule (the choices an image shows are those of the questions
+    that name it, each with its letter, after « Recommandé » if it is the first choice of its question, after
+    « Variante » if not); every slope given in degrees and in percent agrees (100 tan); every slope a screen writes in
+    degrees is also given in percent by its caption; the example bulletin is the same everywhere."""
     pngs = sorted(f[:-4] for f in os.listdir(OUT) if f.endswith(".png"))
     texts = {name: open(path, encoding="utf-8").read() for name, path in (
         ("questions.md", os.path.join(OUT, "questions.md")), ("rapport.md", os.path.join(OUT, "rapport.md")),
         ("spec", os.path.join(ROOT, "docs", "specs", "slope-zone-maps.md")))}
-    tags = []
+
+    def plain(raw):
+        return html.unescape(re.sub(r"<[^>]+>", " ", raw))
+
+    screens = {}
     for f in sorted(os.listdir(SCREENS)):
         if f.endswith(".html") and f[:2].isdigit():
             raw = open(os.path.join(SCREENS, f), encoding="utf-8").read()
-            texts[f] = html.unescape(re.sub(r"<[^>]+>", " ", raw))
-            tags += [(t, f) for t in re.findall(r'<span class="tag[^"]*">(Q\d+-[A-Z])</span>', raw)]
+            texts[f] = plain(raw)
+            body, cap = raw.split("</h1>", 1)[1].split('<p class="cap">', 1)
+            screens[f[:-5]] = (re.findall(r'<span class="tag[^"]*">([^<]+)</span>', raw), plain(body), plain(cap))
     problems = []
     for name, text in texts.items():
         for tok in set(re.findall(r"`(\d\d(?:-[A-Za-z0-9-]+)?)`", text) + re.findall(r"\b(\d\d-[A-Za-z][\w-]*)", text)):
@@ -1375,15 +1540,46 @@ def check():
             if not any(p == tok or p.startswith(tok + "-") for p in pngs):
                 problems.append(f"{name}: no image {tok}")
     problems += [f"questions.md: image {p} shown by no question" for p in pngs if p not in texts["questions.md"]]
-    options, current = set(), None
-    for line in texts["questions.md"].splitlines():
-        m = re.match(r"\*\*(\d+)\.", line) or re.match(r"- \*\*([A-Z])\.", line)
-        if m and m.group(1).isdigit():
-            current = m.group(1)
-        elif m and current:
-            options.add(f"Q{current}-{m.group(1)}")
-    problems += [f"{f}: tag {t} is no option of questions.md" for t, f in tags if t not in options]
-    sp_ = r"[ \u202f\u00a0]?"
+
+    qs = parse_questions(texts["questions.md"])
+    n_tags = 0
+    for name, (tags, body, cap) in screens.items():
+        today = tags[0] == "Aujourd'hui"
+        if tags[0] not in ("Aujourd'hui", "Proposé"):
+            problems.append(f"{name}: first tag « {tags[0]} »")
+        have, label = {}, None
+        for t in tags:
+            if re.fullmatch(r"Q\d+", t):
+                problems.append(f"{name}: tag {t} without its letter")
+            if t in ("Recommandé", "Variante"):
+                label = t
+            m = CHOICE.fullmatch(t)
+            if not m:
+                continue
+            n_tags += 1
+            q, x = m.groups()
+            have.setdefault(q, set()).add(x)
+            if q not in qs or x not in qs[q]["options"]:
+                problems.append(f"{name}: tag {t} is no option of questions.md")
+            elif label != ("Recommandé" if qs[q]["first"] == x else "Variante"):
+                problems.append(f"{name}: {t} after « {label} »")
+        need = {}
+        for q, d in qs.items():
+            for x, text in d["options"].items():
+                if name in cited(text):
+                    need.setdefault(q, set()).add(x)
+            m = re.search(r"Images? (.*?(?:`|\)))\.(?:\s|$)", d["intro"])
+            if m and not today and name in cited(m.group(1)):
+                need.setdefault(q, set())
+        if set(have) != set(need) or any(not xs <= have.get(q, set()) for q, xs in need.items()):
+            problems.append(f"{name}: tags {sorted(have.items())}, named by {sorted(need.items())}")
+        for d in degrees_in(body):
+            pct = round(100 * math.tan(math.radians(d)))
+            # « 58 % », or the start of a range: « 58-70 % », « 0 à 173 % »
+            if not re.search(rf"(?<![\d,]){pct}(?:[ \u202f\u00a0]?%|\s?(?:[-–]|à)\s?\d+[ \u202f\u00a0]?%)", cap):
+                problems.append(f"{name}: writes {d:g}°, its caption does not give {pct} %")
+
+    sp_ = r"[   ]?"
     pairs = 0
     for name, text in texts.items():
         found = [(a, b) for a, b in re.findall(r"(\d+(?:,\d)?)°" + sp_ + r"=" + sp_ + r"(\d+)" + sp_ + "%", text)]
@@ -1396,7 +1592,8 @@ def check():
         for m in re.finditer(r"(\d) au-dessus de 2200" + sp_ + r"m, (\d) en dessous", text):
             if m.groups() != ("3", "2"):
                 problems.append(f"{name}: another example bulletin, {m.group(0)}")
-    print(f"{len(pngs)} images, {len(options)} options, {len(tags)} tags, {pairs} slopes in ° and %")
+    opts = sum(len(d["options"]) for d in qs.values())
+    print(f"{len(pngs)} images, {opts} options, {n_tags} choice tags, {pairs} slopes in ° and %")
     print("\n".join(problems) if problems else "no problem")
 
 

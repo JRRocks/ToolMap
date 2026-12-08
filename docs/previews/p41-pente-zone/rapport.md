@@ -3,12 +3,16 @@
 Session cloud `p41-pente-zone` du 2026-12-08, consigne `docs/BRIEF-p41-pente-zone.md`. Conception seulement : aucun
 code de l'application, ni journal, ni plan, ni `version.properties` ; `.conception-privee` gardé à la racine.
 
-**Troisième version.** La première (26 écrans dessinés à main levée, 13 questions) a reçu 12 remarques de la session
+**Quatrième version.** La première (26 écrans dessinés à main levée, 13 questions) a reçu 12 remarques de la session
 maître (§ 3). La deuxième (37e6069 : 42 écrans sur 16 captures de l'application 0.4.293, 16 questions) a été essayée
 à son tour : 6 remarques corrigées, 6 en partie, 22 points nouveaux ; les captures que demandait son rapport sont
-arrivées avec ce contre-essai (41 captures, 6052442). Cette version reprend chaque point (§ 2) : 48 écrans, où tout
-ce qui ne change pas est pris dans une capture avec son opacité exacte, et un contrôle des renvois entre écrans,
-questions, spec et rapport (`preview_screens.py check`).
+arrivées avec ce contre-essai (41 captures, 6052442). La troisième (7ad682b) a repris chaque point (§ 2) : 48 écrans,
+où tout ce qui ne change pas est pris dans une capture avec son opacité exacte, et un contrôle des renvois entre
+écrans, questions, spec et rapport (`preview_screens.py check`). Son contre-essai : 20 points sur 22 corrigés, 2 en
+partie, 13 défauts nouveaux, dont 5 qui comptent. Cette quatrième version corrige les 13 et les 2 (§ 15) : voile
+des dialogues, dialogues de saison, nouveautés marquées en vert, unités, bandeau sous les feuilles, séparateurs de la
+fiche, turquoise du favori modifié, barre du bas sombre, étiquettes, préréglages, PNG sans tramage, contour du
+secteur, largeur de `18`.
 
 ## 1. Ce que j'ai fait
 
@@ -25,10 +29,11 @@ questions, spec et rapport (`preview_screens.py check`).
 3. Prototypé le calcul (`tools/p41-pente/`) : gradient de Horn, pente et orientation sans trigonométrie par pixel,
    couleurs du risque, masque de zone, en Python (images), Java (comme la référence Kotlin) et Rust (comme le moteur) ;
    mesuré les coûts et vérifié la parité au bit près entre Java et Rust.
-4. Écrit la spécification `docs/specs/slope-zone-maps.md`, mise à jour à chaque version (pour celle-ci : § 4.4, 4.5,
-   5.3, 5.6, 5.10, 5.11, 6.1, 6.2 et 7).
+4. Écrit la spécification `docs/specs/slope-zone-maps.md`, mise à jour à chaque version (pour la troisième : § 4.4,
+   4.5, 5.3, 5.6, 5.10, 5.11, 6.1, 6.2 et 7 ; pour la quatrième : § 5.6, 5.9, 5.11, 7 et 8).
 5. Refait les aperçus : **48 écrans** (7 groupes, de « Aujourd'hui » aux petites décisions) sur les captures de
-   `docs/previews/p41-captures/` (les 16 premières et les 41 nouvelles), un PNG par écran dans ce dossier, son HTML
+   `docs/previews/p41-captures/` (les 16 premières, les 41 du deuxième envoi et 3 des 32 du troisième, § 9), un PNG
+   par écran dans ce dossier, son HTML
    dans `ecrans/`, la page `index.html` qui les rassemble ; méthode au § 4.
 6. Tenu `questions.md` : **16 questions**, ma recommandation en premier, chaque question avec ses images ; les
    variantes qui n'avaient que du texte ont maintenant la leur (Q5 B et C, Q9 B et C, Q11 D).
@@ -49,12 +54,12 @@ questions, spec et rapport (`preview_screens.py check`).
 | 8 | `02-A-pourcents` : « centre 70 % » touche « 173 % et + » | Les trois libellés répartis sur la ligne, comme dans l'application (`SpaceBetween`). |
 | 9 | Saisie au clavier | `02-A-dialogue` : le dialogue à la place et à la taille du vrai (320 × 255 dp, à 161 dp du haut, `dialogue-zoom-du-calque`), le clavier de cette capture, le panneau remonté au-dessus du clavier avec la barre. `14` : plus de champ en saisie ; « Du » et « Au » ouvrent le calendrier de Material (DatePicker), sans clavier, et seuls le jour et le mois comptent (« 1 déc. »). « Toute l'année » entre dans les préréglages de la spec (§ 7) : il vide les deux champs. |
 | 10 | Deux formes de « Ajouter une condition » | Une seule partout : bouton texte avec « + ». |
-| 11 | Nouveautés et cartes calculées mal signalées | Lignes, puces et barres nouvelles sur fond vert pâle dans tous les écrans (`02-*`, `03`, `04`, `09-neige-propose`, `14-*`, `15-*`…). « Approché : carte » sur chaque image dont la carte est calculée : `02-A-dialogue`, tous les `05-*`, `06-*` et `20-*`, et les `15-*`, dont la carte suit maintenant le bulletin (§ 4). |
+| 11 | Nouveautés et cartes calculées mal signalées | Lignes, puces et barres nouvelles sur fond vert pâle dans tous les écrans (`02-*`, `03`, `04`, `09-neige-propose`, `14-*`, `15-*`…). « Approché : carte » sur chaque image dont la carte est calculée : `02-A-dialogue`, tous les `05-*`, `06-*` et `20-*`, et les `15-*`, dont la carte suit maintenant le bulletin (§ 4). En partie seulement selon le contre-essai (bouton et groupe du catalogue non marqués, vert trop pâle) : repris dans la quatrième version (§ 15, défaut 3). |
 | 12 | Les images de Q3 B et de Q4 B titrées toutes deux « 05 · B » | Titres et fichiers distincts : `05-B-couleurs` (Q3 B) et `05-Q4B-versants` (Q4 B) ; de même pour les images nouvelles des variantes (`05-Q5B-heure`, `05-Q5C-matin`, `07-Q9B-camptocamp`, `07-Q9C-relais`, `12-Q11D-sans-pays`). |
 | 13 | Lettres des roses à cheval sur les traits | Chaque lettre au centre de son secteur (`18-points-cardinaux`, `06-bulletin`). |
 | 14 | `07-cle` : onglets trop grands, barre de gestes absente | Onglets à la taille, aux places et aux écarts relevés sur `reglages-onglets-fin` ; barre d'état, barre du haut et barre de gestes : pièces des captures. |
 | 15 | Favori modifié dessiné nulle part | `15-calques-A-modifie`, d'après `cartes-et-calques-rando-hiver-modifie` : « Rando Hiver (modifié) · 6 cartes », puce en pointillé avec un point, « Ajoutée depuis le favori », « Mettre à jour » et « + Nouveau… » (puce et boutons : pièces de la capture). |
-| 16 | Unités | En pourcents, le réglage par défaut : `02-A-pourcents`, `05-B-couleurs`, `16-premiere-fois` et `19-menu-rapide` ; les autres images sont en degrés et leur légende donne la phrase en pourcents. Q13 donne chaque phrase dans les deux unités (« Pentes de 58 % et plus » / « de 30° et plus »). |
+| 16 | Unités | En pourcents, le réglage par défaut : `02-A-pourcents`, `05-B-couleurs`, `16-premiere-fois` et `19-menu-rapide` ; les autres images en degrés. Q13 donne chaque phrase dans les deux unités (« Pentes de 58 % et plus » / « de 30° et plus »). Le contre-essai a trouvé 15 images en degrés dont la légende ne donnait pas les pourcents, contrairement à ce que disait cette ligne : repris dans la quatrième version (§ 15, défaut 4), où toute pente en degrés d'un écran est redonnée en pourcents dans sa légende, et vérifiée. |
 | 17 | Puce « Rando été » coupée | Prise entière dans la capture. |
 | 18 | `12-zone-massif` : effet et contour sur une bande de 12 dp | La carte de « Rando Hiver » au zoom 14, presque toute dans le massif du Mont-Blanc : IGN Pentes s'arrête au contour du massif (trait bleu foncé, ajouté pour l'aperçu), qui suit la frontière suisse en haut à droite. La légende dit ce que sont les autres traits (calques de « Rando Hiver » : traces de ski, pistes). |
 | 19 | Sous-titres de Croquis inventés | Ceux que Croquis écrit : « Contour bleu · 6 points », « Hachures rouges : Interdit · 9 points » (`13-zone-forme`, `12-Q11D-sans-pays`, spec § 6.1). |
@@ -74,7 +79,7 @@ questions, spec et rapport (`preview_screens.py check`).
   les questions, la spec, le rapport ou une légende existe, que chaque image sert une question, que chaque étiquette
   « Qn-X » est une option de la question n, que chaque pente donnée en degrés et en pourcents concorde (100 × tan) et
   que le bulletin d'exemple est partout le même ; résultat : « 48 images, 45 options, 37 tags, 14 slopes in ° and %,
-  no problem ». Les valeurs qu'il ne voit pas (enneigement, heures, dates) viennent d'un seul endroit, le bulletin
+  no problem » (quatrième version, avec la règle des étiquettes et les unités : § 15). Les valeurs qu'il ne voit pas (enneigement, heures, dates) viennent d'un seul endroit, le bulletin
   d'exemple de `real_maps.py`.
 - **7** (unités) : points 8 et 16.
 - **10** (clavier et panneau) : point 9.
@@ -92,15 +97,15 @@ dialogue de `14`, la place du bandeau, les valeurs d'exemple, le mode nuit, la f
 | # | Remarque | Ce que montrent les aperçus |
 |---|---|---|
 | 1 | « Rando Hiver » a cinq calques ; partir de `rando-hiver-z14.jpg` | Toutes les cartes de « Rando Hiver » partent de `rando-hiver-z14-reference` (zoom 14, centre 45.97860, 6.95670, 1854 m, toutes les tuiles chargées), qui remplace `rando-hiver-z14.jpg`. Ce que la proposition change est calculé sur les captures, à leur échelle exacte (13,27 m par dp, 1:84,059), et marqué « Approché : carte ». |
-| 2 | Textes exacts de « Cartes et calques » et de la fiche | Textes, vignettes et tailles relevés sur les captures : « Rando Hiver · 5 cartes », « 5 dessinées au zoom 14 », « IGN Pentes (montagne) », « Rando Hiver · 1re carte sur 5 », « Actif au zoom 14 », « Visible à partir du zoom 13 », curseur à 30 %, « À partir du zoom 13 · toutes altitudes », « Plus — Détails · mettre à jour · ne plus afficher ». Le favori modifié est dessiné d'après sa capture (`15-calques-A-modifie`), les puces sont entières. Une ligne nouvelle a un fond vert pâle et la légende le dit. |
+| 2 | Textes exacts de « Cartes et calques » et de la fiche | Textes, vignettes et tailles relevés sur les captures : « Rando Hiver · 5 cartes », « 5 dessinées au zoom 14 », « IGN Pentes (montagne) », « Rando Hiver · 1re carte sur 5 », « Actif au zoom 14 », « Visible à partir du zoom 13 », curseur à 30 %, « À partir du zoom 13 · toutes altitudes », « Plus — Détails · mettre à jour · ne plus afficher ». Le favori modifié est dessiné d'après sa capture (`15-calques-A-modifie`), les puces sont entières. Ce qui est nouveau est marqué en vert, pour l'aperçu seulement (§ 15, défaut 3). |
 | 3 | Le cadre Chamonix – Zermatt n'existe pas dans le catalogue | L'exemple est expliqué sous l'image, hors du téléphone : il suppose une carte suisse ajoutée du « Catalogue en ligne » et une carte italienne importée (.aqx). Étiquettes « Exemple » et « Dessiné : cartes » : ces deux cartes sont dessinées d'après le relief, sous le cadre réel de la capture au zoom 10. |
 | 4 | Habillage de la carte ; où vont le bandeau et la légende | Pastilles, anneau, + − ⇄ et barre du bas sont ceux de la capture au même zoom et dans le même thème, avec leur opacité exacte (§ 2.1, points 1 et 2) ; l'onglet Cartes n'est allumé que quand sa feuille est ouverte. La légende va **sous les trois pastilles**, à la place et dans le style du bandeau d'alerte (capture `alerte-bandeau`) ; + − ⇄ et le bas de la carte restent libres. |
 | 5 | Textes du panneau | « dès 1550 m », pastilles en gras sans coche, « dès 35° » pour la pente (« dès 70 % » en pourcents) ; ET / OU et la phrase seulement quand la plage de zoom et une autre condition sont réglées, comme dans l'application ; phrase proposée : « Visible à partir du zoom 13, sur les pentes dès 35° des versants NW à E seulement. » |
 | 6 | Contradictions entre écrans, questions et spec | Celles du contre-essai sont levées (§ 2.1) et le contrôle `preview_screens.py check` vérifie les renvois et les unités (§ 2.2). |
-| 7 | Le réglage « Unité de pente » est sur Pourcents par défaut | Question 2 et quatre images en pourcents (`02-A-pourcents`, `05-B-couleurs`, `16-premiere-fois`, `19-menu-rapide`) ; phrases de Q13 dans les deux unités ; recommandation : suivre le réglage partout. |
+| 7 | Le réglage « Unité de pente » est sur Pourcents par défaut | Question 2 et quatorze images en pourcents (`02-A-pourcents`, la couche de risque, `16-premiere-fois`, `19-menu-rapide`) ; les autres redonnent en pourcents dans leur légende chaque pente écrite en degrés ; phrases de Q13 dans les deux unités ; recommandation : suivre le réglage partout (§ 15, défaut 4). |
 | 8 | Noms et sens déjà pris dans l'application | « Croquis » et son outil Forme ▸ Zone, avec ses sous-titres réels ; les hachures veulent déjà dire « Interdit » dans Croquis, donc **gris uni** sans bulletin valable ; « Télécharger une zone… » repris tel quel ; lettres des versants de l'application (N, NE, E, SE, S, SW, W, NW), question 14 et image `18`. |
 | 9 | Chemins non dessinés | Dessinés : groupe « Calculées par ToolMap » du catalogue (`17`), première activation (`16`), onglet Avalanche des Réglages (`07-cle`), onglet Massif (`12-zone-massif`), variantes du panneau (`03`, `04`), d'IGN Pentes (`08-B`), de la saison (`14-B`, `14-C`), de « Rando Hiver » (`15-calques-B`, `15-calques-A-modifie`), des bulletins (`07-Q9B`, `07-Q9C`), de l'heure (`05-Q5B`, `05-Q5C`), des pays (`12-Q11D`). Retirés, avec la raison dans `questions.md` : recolorer la Pistes Layer (les pistes sont sécurisées) et un éditeur de forme propre au panneau (il referait l'outil Forme de Croquis). |
-| 10 | Dialogues et feuilles | Boutons bleu foncé, voile sur toute la page (barre du bas comprise), barre d'état sur les pages de réglages, dialogue de saisie de la pente à la place et à la taille du dialogue réel du zoom, le panneau remonté au-dessus du clavier (`02-A-dialogue`) ; la feuille « Zone du calque » s'applique tout de suite, avec ← et sans Annuler / OK. |
+| 10 | Dialogues et feuilles | Boutons bleu foncé, voile à 60 % de noir sur toute la page (barre du bas comprise ; § 15, défaut 1), dialogues sans clavier centrés à 457 dp comme dans l'application (défaut 2), barre d'état sur les pages de réglages, dialogue de saisie de la pente à la place et à la taille du dialogue réel du zoom, le panneau remonté au-dessus du clavier (`02-A-dialogue`) ; la feuille « Zone du calque » s'applique tout de suite, avec ← et sans Annuler / OK. |
 | 11 | Vraisemblance | Monthey retiré de l'exemple (villes : Chamonix, Martigny, Sion, Zermatt, Aoste), « relief calculé au pas de 30 m », heures en HH:mm (« 16:00 »). |
 | 12 | Détails | Écran de 411 dp ; « Mode nuit » sur sa capture (cartes assombries, menus et traces inchangés) et thème sombre sur la sienne (`20-*`) ; menu rapide du centre sur sa capture, question oui / non (15) ; « © contributeurs OpenStreetMap (ODbL) » sous les contours des pays. |
 
@@ -121,7 +126,8 @@ clé, les noms des régions suisses, une légende officielle d'IGN Pentes, la li
   avec l'opacité mesurée au zoom 14 (la pastille d'échelle, plus longue, allongée d'autant). Le thème sombre part de
   la capture du panneau en thème sombre, qui a la même carte au pixel près : ce que la carte nouvelle change sur
   l'écran clair, elle le change de même sur l'écran sombre ; ses + − ⇄, remontés par le panneau, sont ramenés à leur
-  place.
+  place ; sa barre du bas, plus sombre que celle du thème clair (#133443 contre #163A4A), vient de la capture
+  `carte-sombre`, qui a la même disposition (aucun onglet allumé).
 - **Cartes « Approché : carte »** : IGN Pentes à une opacité o = la capture sans IGN Pentes + o × (la capture à
   100 % − la capture sans) ; SnowBase Map au-dessus d'une limite = pixel par pixel la capture sans SnowBase Map ou
   celle de SnowBase Map partout ; les deux à la fois (`15-*`) = la seconde, plus l'opacité au-delà de 30 % par la
@@ -137,8 +143,12 @@ clé, les noms des régions suisses, une légende officielle d'IGN Pentes, la li
   « Cartes et calques », fiche d'IGN Pentes) ; `capture.js --phone 2.625` les capture à l'échelle des captures ;
   `compare` les met côte à côte et soustrait : textes et contrôles tombent au dp près. `preview_screens.py check`
   vérifie les renvois et les unités (§ 2.2).
-- **PNG** : Chromium (Playwright) à l'échelle 2, puis 256 couleurs : les couleurs de l'interface sont gardées exactes
-  (palette fixe tirée du CSS), le reste suit la carte (tramage de Floyd–Steinberg).
+- **PNG** : Chromium (Playwright) à l'échelle 2, puis 256 couleurs sans tramage : la palette garde exactes les couleurs
+  de l'interface (tirées du CSS) et celles des aplats, une coupe médiane fait le reste (cartes, captures), et chaque
+  pixel prend la couleur la plus proche (mesures : § 15, défaut 11).
+- **Marquage du nouveau** : sur un écran d'aujourd'hui, ce qui est nouveau est marqué en vert pour l'aperçu
+  seulement (fond #DDF2E3 et filet #2E9E6B de 4 dp à gauche d'une ligne ; contour vert d'un bouton, d'une puce ou
+  d'un mot) ; un écran entièrement nouveau ne l'est pas (règle dans l'en-tête de `questions.md`).
 
 ## 5. Ce qui est proposé, en bref
 
@@ -235,6 +245,11 @@ Toutes sur le conteneur de la session ; détail et méthode dans la spec (§ 3.1
 - **La pente que l'application calculera** : les aperçus la tirent du relief Terrarium avec le calcul proposé
   (`slope_proto.py`), pas du code de l'application, qui n'existe pas encore ; les cartes « Approché : carte » sont
   donc justes aux pentes près, pas au pixel près.
+- **Déduit du code, pas vu sur l'émulateur** (quatrième version) : le panneau remonté au-dessus du clavier dans
+  `02-A-dialogue` (la colonne de `DisplayConditionsPanel.kt` défile ; la légende dit ce que l'image suppose) ; le
+  bandeau sous une feuille haute (`MapScreen.kt` dessine `MapsRootPanel` après `MapTopChrome` et la hauteur d'une
+  feuille ne dépend pas des bandeaux : `06-fiche-risque`, `15-fiche`, `15-calques-A-modifie`) ; la place du dialogue
+  « Saison du calque », centré comme les dialogues sans clavier de l'application (mesurés sur deux captures).
 - **À vérifier sur un vrai téléphone** : coût réel des tuiles découpées par pente et orientation et défilement sans
   clignotement ; lisibilité des couleurs au soleil, avec et sans IGN Pentes, de jour et en mode nuit ; clé
   Météo-France réelle (compte, abonnement, premier bulletin, refus, hors saison) ; bulletins hors ligne en montagne
@@ -248,8 +263,15 @@ le panneau en thème sombre (`20-sombre`) ; le catalogue (`16`, `17`) ; les ongl
 rapide (`19`) ; le favori modifié (`15-calques-A-modifie`) ; les zooms 11 et 10 (`10` à `12`).
 `rando-hiver-z14-reference` remplace `rando-hiver-z14.jpg`, qui n'est plus utilisée.
 
-Il n'en manque aucune pour décider. Une seule image n'est pas faite : Q11 C (Natural Earth), qui ne se verrait
-qu'au zoom 14 sur une carte suisse que l'application n'a pas ; la question le dit.
+Le troisième envoi (32 captures, arrivées avec le contre-essai de la troisième version) sert surtout d'autres sujets
+(« Aller vers », enregistrement, suivi de trace, Réglages, thème sombre des listes). Ici en servent trois :
+`enregistrer-une-trace-dialogue` (voile et place d'un dialogue sans clavier, avec `stockage-tout-effacer-confirmation`
+du deuxième envoi), `alpe-carte-sombre` et `carte-position-eteinte-sombre` (barre du bas en thème sombre, la même que
+celle de `carte-sombre`, du deuxième envoi). Les 89 sont dans `docs/previews/p41-captures/`.
+
+Il n'en manque aucune pour décider. Deux images ne sont pas faites : Q11 B (l'Europe seule), qui donnerait en Europe
+les mêmes images que A, et Q11 C (Natural Earth), qui ne se verrait qu'au zoom 14 sur une carte suisse que
+l'application n'a pas ; la question le dit.
 
 ## 10. Découpage proposé
 
@@ -315,13 +337,54 @@ Joignables : `gitlab.com` (contours EAWS), `s3.amazonaws.com` (altitudes Terrari
 
 ## 14. Fichiers livrés
 
-- `docs/specs/slope-zone-maps.md` : la spécification (troisième version).
+- `docs/specs/slope-zone-maps.md` : la spécification (quatrième version).
 - `docs/previews/p41-pente-zone/` : `index.html`, 48 PNG, leur HTML dans `ecrans/` (avec `ecran.css` et les images
   dans `ecrans/img/` : pièces des captures, cartes calculées en JPEG), `questions.md`, ce rapport.
-- `docs/previews/p41-captures/` : les 57 captures de l'émulateur (16 de la première demande, 41 du contre-essai) et
-  leur `README.md`, poussées par la session maître.
+- `docs/previews/p41-captures/` : les 89 captures de l'émulateur (16 de la première demande, 41 du contre-essai de
+  la deuxième version, 32 de celui de la troisième) et leur `README.md`, poussées par la session maître.
 - `tools/p41-pente/` : prototype, mesures Java et Rust, générateurs des cartes (`real_maps.py`) et des écrans
   (`preview_screens.py` : `write`, `pack`, `calibrate`, `compare`, `check` ; `capture.js`) ; mode d'emploi dans
   `README.md`.
+
+## 15. Le contre-essai de la troisième version et ce que j'en ai fait
+
+Contre-essai de 7ad682b : 20 points sur les 22 du § 2.1 corrigés, 2 en partie (11 et 16), 13 défauts nouveaux, dont
+les 5 premiers comptent. Tous sont repris ; mesures faites sur les PNG livrés (2 px par dp).
+
+| # | Défaut | Ce que montre la quatrième version |
+|---|---|---|
+| 1 | Voile des dialogues deux fois trop clair (32 % de noir) | Voile à 60 % de noir, celui de l'application (mesuré sur `stockage-tout-effacer-confirmation` et `enregistrer-une-trace-dialogue`) : un blanc devient #666666, comme sur la seconde, et la barre d'état #08171D (#09181F sur la première) ; dans `02-A-dialogue`, les `14-*` et `16`. Le clavier de `02-A-dialogue` reste sans voile. |
+| 2 | Dialogues de saison trop hauts | Centrés à 456,8 dp, comme les dialogues sans clavier de l'application (457 dp) et comme `16` : `14-saison` de 287,5 à 626 dp, `14-B-mois` de 301,5 à 612 dp, `14-C-prereglages` de 274 à 639,5 dp. |
+| 3 | Nouveautés non marquées, vert pâle à 1,02:1 | Un vert qui se voit : fond #DDF2E3 (1,13:1 sur le fond du panneau) et surtout un filet #2E9E6B de 4 dp à gauche de chaque ligne nouvelle (3,24:1, au-dessus du seuil de 3:1 des éléments graphiques) ; fond vert et contour vert de 1,5 dp pour « + Ajouter une condition » (`02-A-ajout`, `02-A-panneau`, `02-A-pourcents`, `09-neige-propose`, les `14-*` sous le voile), les puces nouvelles de `04-C` et le texte nouveau du menu rapide (`19`) ; le groupe « Calculées par ToolMap » marqué comme une ligne dans `17` et sous le voile de `16`. L'en-tête de `questions.md` dit la règle (le vert est celui de l'aperçu, pas de l'application) et ce qui n'est pas marqué parce que tout y est nouveau : bandeaux, feuille du bulletin, onglet Avalanche, feuilles Zone, dialogues Pente, Saison et Risque d'avalanche, liste d'« Ajouter une condition ». |
+| 4 | Images en degrés sans pourcents | Quatorze images en pourcents, le réglage par défaut : `02-A-pourcents`, toute la couche de risque (`05-A`, `05-B`, `05-C`, `05-Q4B`, `05-Q5B`, `05-Q5C`, `06-bulletin`, `06-fiche-risque` avec « Pente minimale 58 % », `10-massifs`, `15-calques-B`, `15-calques-A-modifie`), `16` et `19`. Restent en degrés, chacune avec ses pentes redonnées en pourcents dans sa légende : le panneau (`02-A-ajout`, `02-A-panneau`, `02-A-dialogue`, `03-B`, `04-C` : « dès 35° », soit 70 %), IGN Pentes et la légende d'IGN (`08-ign-bulletin`, `15-calques-A`, `15-fiche` : 58-70 %, 70-84 %, 84-100 %, 100 % et plus), `05-E` (35°, 40° et 45° : 70 %, 84 % et 100 %) et les exemples en degrés de Q13 (`06-sans-bulletin`, `20-nuit`, `20-sombre`). `check` le vérifie : une pente en degrés sur un écran sans son équivalent en pourcents dans la légende est une erreur. Corrigés aussi : `questions.md` (Q2, et Q4 C : 47 % à 70 %), ce rapport (§ 2.1, point 16), la spec (§ 5.6, 5.9 ; § 8 : l'impression suit l'unité). |
+| 5 | Bandeau absent de `06-bulletin` et de `06-fiche-risque` ; spec muette | Règle décidée d'après le code, écrite dans la spec (§ 5.6, 5.11) et dans Q3 : une feuille se dessine par-dessus le haut de la carte, comme aujourd'hui (`MapScreen.kt` compose `MapsRootPanel` après `MapTopChrome`, et la hauteur d'une feuille ne dépend pas des bandeaux) ; rien ne déplace ni ne cache le bandeau. Plus basse que lui, la feuille le laisse voir en entier : `06-bulletin` (haut de la feuille à 370 dp), `15-calques-A` (326 dp), `15-calques-B` (270 dp) ; plus haute, elle passe dessus et n'en laisse voir que le haut : `06-fiche-risque` (183 dp : titre et chiffres), `15-calques-A-modifie` (218 dp), `15-fiche` (251 dp) ; il revient en entier quand elle se ferme. Un seul bandeau quand deux couches en ont un, celui de la plus haute dans la pile (`15-calques-B`, `15-calques-A-modifie`). Bandeau de 129,5 à 256,5 dp (259 dp pour celui d'IGN Pentes). |
+| 6 | Séparateurs de la fiche jusqu'au bord | Comme `fiche-ign-pentes` : d'un bord à l'autre de la carte (12 à 399 dp) sous la ligne du haut et sous l'opacité, à 16 dp du bord (dès 28 dp) entre deux lignes d'un même bloc ; couleur #D5DEE2 (`outlineVariant` du thème) ; `06-fiche-risque` et `15-fiche`. |
+| 7 | « Ajoutée depuis le favori » en #0B5B57 | Le turquoise de l'application, #14918C en demi-gras (`changedStateLine` de `StackRows.kt`, `MaterialTheme.toolMap.accent` ; médiane #2E8F8A dans le JPEG de la capture). Les sous-titres nouveaux (« selon le bulletin », « au-dessus de la neige du bulletin ») sont gris #506169, comme « inactif à ce zoom » : le turquoise garde son seul sens, « diffère du favori ». |
+| 8 | Barre du bas claire en thème sombre | Barre de `carte-sombre` (#133443, même disposition, aucun onglet allumé ; la même dans `alpe-carte-sombre` et `carte-position-eteinte-sombre`) ; légende de `20-sombre` et en-tête de `questions.md` corrigés. |
+| 9 | Étiquettes incohérentes | Une règle, écrite en tête de `questions.md` et vérifiée par `check` : « Aujourd'hui » ou « Proposé » ; puis chaque choix montré, toujours avec sa lettre, derrière « Recommandé » (le premier choix de sa question) ou « Variante » ; puis la façon dont l'image est faite. Les choix d'une image sont ceux des questions qui la nomment (liste « Images » ou ligne d'un choix) ; une capture d'aujourd'hui ne porte que des choix « comme aujourd'hui » (Q6-C, Q7-B, Q8-C, Q15-B). 55 étiquettes de choix sur les 48 images. |
+| 10 | Deux ordres des préréglages | Un seul : Hiver, Été, Saison des bulletins, Toute l'année (spec § 7, Q12 A, `14-saison`, `14-C`). |
+| 11 | Taches du tramage | PNG sans tramage (§ 4). Sur les 48 images, 99,98 % des pixels d'aplat (égaux à leurs 8 voisins avant la réduction) gardent leur couleur exacte ; ailleurs, écart moyen de 3,3 / 255 par canal (4,7 au pire, `08-ign-bulletin`). Les cases éteintes des niveaux sont des aplats calculés (Chromium tramait leur dégradé CSS). Plus de points sur l'anneau, l'icône GPS et les cases de `20-sombre`. 26,3 Mo en tout. |
+| 12 | Contour du secteur SW inégal | Tracé après les huit secteurs et leurs séparateurs blancs : même épaisseur sur ses quatre côtés (`02-A-panneau`, `02-A-pourcents`, `02-A-dialogue`, `03-B`, `04-C`, vu à l'agrandissement). |
+| 13 | `18-points-cardinaux` deux fois trop large | 902 × 826 px, comme les autres ; les deux roses centrées. |
+
+Les deux points du § 2.1 en partie corrigés le sont avec les défauts 3 (point 11 : « + Ajouter une condition » et le
+groupe du catalogue) et 4 (point 16 : unités).
+
+Autres demandes du contre-essai :
+
+- `02-A-dialogue` : la légende dit ce que l'image suppose, déduit du code sans essai : le panneau s'arrête au-dessus
+  du clavier et son contenu défile (colonne à `verticalScroll` de `DisplayConditionsPanel.kt`).
+- Le sort du bandeau quand une fiche ou le bulletin est ouvert : défaut 5.
+- Les captures citées par le contre-essai sont arrivées avec lui ; trois servent (§ 9).
+
+Ce que la session maître a noté comme juste l'est resté : captures « Aujourd'hui », valeurs, `20-nuit`, pastilles de
+`20-sombre`, `16` en pourcents et centré, géométries, une image pour chaque lettre sauf Q11 B et C (raison écrite),
+rien de privé.
+
+Contrôle final : `preview_screens.py check` → « 48 images, 45 options, 55 choice tags, 16 slopes in ° and %, no
+problem » ; le HTML des 48 écrans, régénéré après les dernières retouches, est identique à celui des PNG livrés.
+Reste non vérifié (§ 8) : le panneau au-dessus du clavier, le bandeau sous une feuille haute et la place du dialogue
+« Saison du calque », déduits du code ou des captures et pas vus sur l'émulateur ; le rendu sur un téléphone ; les
+cartes calculées, le calendrier, les sources et les poids, inchangés depuis la troisième version.
 
 Conception prête, en attente des choix

@@ -1,10 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
 :root{--pet:#163A4A;--tq:#14918C;--pill:#7FD6D1;--tile:#E2ECEF;--line:#B7C6CC;--mut:#506169;--on:#122027;
---br:#9A5B1E;--sec:#D3EEEC;--onsec:#0B5B57;--shv:#C9D6DC;--div:#DFE6E9;--trk:#E3EDEF}
+--br:#9A5B1E;--sec:#D3EEEC;--onsec:#0B5B57;--shv:#C9D6DC;--div:#D5DEE2;--trk:#E3EDEF;
+--nw:#DDF2E3;--nwb:#2E9E6B}
 *{box-sizing:border-box}
 body{margin:0;background:#DDE5E8;font-family:Roboto,sans-serif;color:var(--on);-webkit-font-smoothing:antialiased}
 .card{width:451px;background:#fff;padding:14px 20px 16px}
-.card.wide{width:auto;display:inline-block;max-width:900px}
 .tags{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}
 .tag{display:inline-flex;align-items:center;height:24px;padding:0 11px;border-radius:12px;font-size:13px;
 font-weight:500;white-space:nowrap}
@@ -23,7 +23,8 @@ background:#d8dde0 0 0/411px 914px no-repeat}
 .phone.top{height:330px;border-radius:22px 22px 0 0}
 .phone img.full{position:absolute;left:0;top:0;width:411px;height:914px}
 .a{position:absolute}
-.scrim{position:absolute;inset:0;background:rgba(0,0,0,.32)}
+/* the scrim of the app's dialogs: black at 60 % (white → #666666, measured on enregistrer-une-trace-dialogue) */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6)}
 /* the chrome the app lifts above a panel: + − ⇄, the bar, 12 dp of map, the panel */
 .dock{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column}
 .dock>.fab{width:68.57px;height:166.86px;align-self:flex-end;margin:0;display:block}
@@ -57,8 +58,9 @@ white-space:nowrap;background:#fff}
 .scale{position:relative;height:21px;display:flex;justify-content:space-between;padding:1.6px 58.6px 0 142.9px}
 .scale span{font-size:11.2px;line-height:16px;font-weight:500;letter-spacing:.4px;color:var(--mut);white-space:nowrap}
 .scale .c{color:var(--br)}
-/* what is new on a screen of today: pale green, as the new rows of a layer's sheet */
-.row.new,.scale.new{background:#F2FAF9}
+/* what is new on a screen of today, for the preview only (the app draws no such mark): pale green with a green
+bar on the left for a row, a green outline for a button, a chip or a word */
+.row.new,.scale.new{background:var(--nw);box-shadow:inset 4px 0 0 var(--nwb)}
 .seg{display:flex;height:40px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff}
 .seg>div{flex:1;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;letter-spacing:.1px;color:var(--on);
 white-space:nowrap;padding:0 6px}
@@ -67,7 +69,8 @@ white-space:nowrap;padding:0 6px}
 .cp .seg.etou{width:167.6px;margin:9.8px auto 0}
 .sent{text-align:center;font-size:12px;line-height:16px;letter-spacing:.4px;color:var(--mut);margin-top:6px;padding:0 16px}
 .addc{display:flex;align-items:center;gap:8px;height:40px;margin:4px 0 0 8px;padding:0 12px 0 8px;color:var(--pet);
-font-size:14px;letter-spacing:.1px;font-weight:500;width:max-content;border-radius:20px}
+font-size:14px;letter-spacing:.1px;font-weight:500;width:max-content;border-radius:20px;
+background:var(--nw);box-shadow:inset 0 0 0 1.5px var(--nwb)}
 .rose{position:absolute}
 .rose text{font:700 10.5px Roboto,sans-serif;text-anchor:middle;dominant-baseline:central}
 .ctr{position:absolute;left:16px;font-size:11.2px;line-height:16px;font-weight:500;letter-spacing:.4px;color:var(--br);white-space:nowrap}
@@ -105,10 +108,12 @@ box-shadow:0 1px 5px rgba(0,0,0,.22)}
 .lrow img.th{position:absolute;left:47.2px;width:35.6px;height:35.6px;border-radius:9px}
 .lrow .nm{position:absolute;left:96.4px;right:70px;font-size:13.8px;line-height:19px;letter-spacing:.2px;color:var(--on);white-space:nowrap;
 overflow:hidden;text-overflow:ellipsis}
-.lrow .nm small{display:block;font-size:12px;line-height:16px;color:var(--onsec);font-weight:500}
+.lrow .nm small{display:block;font-size:12px;line-height:16px;color:var(--mut)}
+/* a line that says how a layer differs from the favourite (StackRows.changedStateLine): accent, medium */
+.lrow .nm small.chg{color:var(--tq);font-weight:500}
 .lrow .ey{position:absolute;left:322.5px;color:var(--tq)}
 .lrow .cv{position:absolute;left:358.3px;color:#3D4D54}
-.lrow.new{background:#F2FAF9}
+.lrow.new{background:var(--nw);box-shadow:inset 4px 0 0 var(--nwb)}
 .foot{display:flex;align-items:center;height:49px;margin-bottom:7.2px;padding:0 16px;gap:28px;font-size:13.6px;letter-spacing:.2px;color:var(--on)}
 .foot span{display:flex;align-items:center;gap:12px}
 .top1{position:relative;display:flex;align-items:center;gap:14px;padding:19.8px 16px 12.2px;min-height:88.3px}
@@ -119,15 +124,18 @@ overflow:hidden;text-overflow:ellipsis}
 .sw::after{content:"";position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:12px;background:#fff}
 .sw.off{background:#E3EDEF;border:2px solid #73858C}
 .sw.off::after{left:6px;right:auto;top:6px;width:16px;height:16px;background:#73858C}
-.frow{position:relative;display:flex;align-items:center;min-height:57px;padding:6px 52px 6px 64px;
-border-top:1px solid var(--div)}
+.frow{position:relative;display:flex;align-items:center;min-height:57px;padding:6px 52px 6px 64px}
+/* separators of a layer's sheet (capture fiche-ign-pentes): from 16 dp, edge to edge under the top row and under
+Opacité */
+.frow::before,.opa::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--div)}
+.frow.full::before,.opa.full::before{left:0}
 .frow .fi{position:absolute;left:16.2px;top:50%;margin-top:-12px;color:var(--on)}
 .frow .ft{font-size:16.8px;line-height:22px;color:var(--on)}
 .frow .fs{font-size:12.4px;line-height:17px;letter-spacing:.25px;color:var(--mut)}
 .frow .fc{position:absolute;right:12.5px;top:50%;margin-top:-12px;color:var(--on)}
-.frow.new{background:#F2FAF9}
+.frow.new{background:var(--nw);box-shadow:inset 4px 0 0 var(--nwb)}
 .sheet .end{height:7.8px}
-.opa{position:relative;height:114.3px;border-top:1px solid var(--div)}
+.opa{position:relative;height:114.3px}
 .opa .ol{position:absolute;left:16px;top:25.8px;font-size:14.4px;line-height:20px;color:var(--on)}
 .opa .op{position:absolute;right:16px;top:20.8px;height:30px;border:1px solid var(--tq);border-radius:15px;
 color:var(--tq);font-weight:700;font-size:14.2px;display:flex;align-items:center;gap:4px;padding:0 9px 0 11px}
@@ -148,8 +156,7 @@ display:flex;align-items:center}
 .lv{display:flex;gap:4px;margin:5px 0 4px}
 .lv span{width:34px;height:19px;border-radius:4px;font-size:12.5px;font-weight:700;display:flex;align-items:center;
 justify-content:center;color:#122027;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
-.lv span.dim{background-image:linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,.62));
-box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.lv span.dim{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .lv span.dim.w{color:#122027}
 .lv span.on{box-shadow:inset 0 0 0 2px #122027}
 .lv span.w{color:#fff}
@@ -158,7 +165,7 @@ box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .ban.dark{background:#1F3A44;color:#E1ECF2}
 .ban.dark .b2{color:#D3E2E8}.ban.dark .b3{color:#A9BCC4}.ban.dark .act{color:var(--pill)}
 .ban.dark .lv span.on{box-shadow:inset 0 0 0 2px #E1ECF2}
-.ban.dark .lv span.dim{background-image:linear-gradient(rgba(31,58,68,.75),rgba(31,58,68,.75));color:#E1ECF2}
+.ban.dark .lv span.dim{color:#E1ECF2}
 .ban.grey{background:#E6EBED}
 .fabh{position:absolute;left:342.86px;top:659.05px;width:68.57px;height:166.86px}
 .lbl{position:absolute;font-size:12.5px;font-weight:700;color:#122027;background:rgba(255,255,255,.88);
@@ -219,12 +226,14 @@ background:var(--pet)}
 .chip{height:32px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;padding:0 12px;
 font-size:14px;font-weight:500;color:var(--on);gap:6px;background:#fff}
 .chip.on{background:var(--sec);border-color:var(--sec);color:var(--onsec)}
-.chip.new{background:#F2FAF9;border-color:#BFE3DF}
+.chip.new{background:var(--nw);border:1.5px solid var(--nwb)}
+.chip.on.new{background:var(--sec)}
 .kbd{position:absolute;left:0;bottom:0;width:411px;height:337.1px}
 /* the quick menu of the capture menu-point-central: its second line, rewritten */
 .qline{position:absolute;left:90.5px;top:145.5px;width:262px;height:22px;background:#E2ECEE;font-size:14.5px;
 line-height:22px;color:#475457;white-space:nowrap;padding-left:2.4px}
-.qline b{color:#122027;font-weight:500;background:#FFF2C6;border-radius:4px;padding:0 3px}
+.qline b{color:#122027;font-weight:500;background:var(--nw);box-shadow:inset 0 0 0 1.5px var(--nwb);border-radius:4px;
+padding:0 3px}
 /* the catalogue of the capture cartes-disponibles-calques: the new group, written over its cleared clone */
 .cat{position:absolute;white-space:nowrap}
 .cat.gt{left:18.3px;top:646.6px;font-size:13.72px;line-height:16px;font-weight:500;color:#082A34}
@@ -232,6 +241,8 @@ line-height:22px;color:#475457;white-space:nowrap;padding-left:2.4px}
 .cat.gs{right:44.8px;top:646.4px;font-size:12.5px;line-height:17px;color:#4A5355}
 .cat.mt{left:94.2px;top:719.9px;font-size:16px;line-height:20px;color:#0A0F13}
 .cat.ms{left:94.2px;font-size:12px;line-height:16px;letter-spacing:.2px;color:#4A5355}
+/* the new group of the catalogue, marked green for the preview over the capture */
+.mark{position:absolute;left:0;right:0;background:var(--nw);mix-blend-mode:multiply;box-shadow:inset 4px 0 0 var(--nwb)}
 /* the number of a massif under zoom 12, at its centre */
 .mlv{position:absolute;width:24px;height:24px;border-radius:6px;transform:translate(-50%,-50%);display:flex;
 align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#122027;

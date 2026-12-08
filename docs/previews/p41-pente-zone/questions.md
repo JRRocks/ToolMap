@@ -3,19 +3,40 @@
 Aperçus : `index.html` (toutes les images, à ouvrir dans un navigateur), une image PNG par écran dans ce dossier et
 son HTML dans `ecrans/`. Spécification : `docs/specs/slope-zone-maps.md`. Rapport : `rapport.md`.
 
-**Troisième version** (2026-12-08), après le contre-essai de la deuxième (37e6069) et avec les captures demandées
-(0.4.293, 411 × 914 dp : sans et avec IGN Pentes à 100 %, sans et avec SnowBase Map partout, mode nuit, thème
-sombre, zooms 11 et 10, catalogue, menu rapide, favori modifié, onglets de Réglages). Sur chaque image, une
-étiquette dit ce qu'elle est :
+**Quatrième version** (2026-12-08), après le contre-essai de la troisième (7ad682b) : voile des dialogues à 60 %,
+dialogues de saison centrés, nouveautés marquées en vert, chaque pente écrite en degrés redonnée en pourcents,
+bandeau de la carte dans `06-bulletin` et `15-calques`, séparateurs de la fiche, « Ajoutée depuis le favori » en
+turquoise, barre du bas sombre dans `20-sombre`, une seule règle d'étiquettes, un seul ordre des préréglages, PNG
+sans tramage (détail : `rapport.md`, § 15). Captures de l'application 0.4.293, 411 × 914 dp.
 
-- **Aujourd'hui · Capture** : l'écran réel, tel quel.
-- **Proposé** et **Variante** : le nouveau dessiné à sa vraie taille sur l'écran réel. Tout ce qui ne change pas
-  vient d'une capture : sur les cartes, les pastilles, l'anneau du centre, + − ⇄ et la barre du bas sont ceux de la
-  capture au même zoom (14, 11 ou 10) et dans le même thème (clair ou sombre), découpés avec leur opacité exacte
-  (la capture en mode nuit assombrit la carte et pas eux) ; là où l'application remonte la barre et + − ⇄ au-dessus
-  d'un panneau, ce sont ceux de la capture, déplacés. Le catalogue (16, 17), le menu rapide (19), Réglages (07) et
-  le favori modifié (15) sont posés sur leurs captures. Ce qui est nouveau dans un écran d'aujourd'hui est sur fond
-  vert pâle, comme les lignes nouvelles d'une feuille de calque.
+Les étiquettes de chaque image suivent une seule règle, dans cet ordre (`preview_screens.py check` la vérifie) :
+
+1. **Aujourd'hui** (l'écran réel) ou **Proposé** (un écran nouveau, dessiné à sa vraie taille sur l'écran réel).
+2. Les choix qu'elle montre, toujours avec leur lettre (« Q1-A ») : ceux des questions qui la nomment, dans leur
+   liste « Images » ou dans un de leurs choix. Après **Recommandé**, ceux que je recommande (le premier choix de leur
+   question) ; après **Variante**, les autres (`08-ign-bulletin` et `18-points-cardinaux` ont les deux). Une capture
+   d'aujourd'hui ne porte un choix que s'il est « comme aujourd'hui » (Q6-C, Q7-B, Q8-C, Q15-B).
+3. Comment elle est faite : **Capture**, **Approché : carte**, **Dessiné : cartes**, **Exemple** (ci-dessous) ;
+   **Déconseillé** sur `05-E-couleurs`.
+
+- **Capture** : l'écran réel, tel quel.
+- Sur un écran **Proposé**, tout ce qui ne change pas vient d'une capture : sur les cartes, les pastilles, l'anneau
+  du centre, + − ⇄ et la barre du bas sont ceux de la capture au même zoom (14, 11 ou 10), découpés avec leur
+  opacité exacte (la capture en mode nuit assombrit la carte et pas eux) ; en thème sombre, pastilles, anneau et
+  + − ⇄ de la capture conditions-zoom-altitude-sombre et barre du bas de la capture carte-sombre (#133443, plus
+  sombre que le #163A4A du thème clair) ; là où l'application remonte la barre et + − ⇄ au-dessus d'un panneau, ce
+  sont ceux de la capture, déplacés. Le catalogue (16, 17), le menu rapide (19), Réglages (07) et le favori modifié
+  (15) sont posés sur leurs captures.
+- **Ce qui est nouveau sur un écran d'aujourd'hui est marqué en vert**, pour l'aperçu seulement (l'application ne
+  dessine pas ce vert) : fond vert pâle et filet vert à gauche pour une ligne (panneau, fiche, liste des calques) ou
+  un groupe (groupe « Calculées par ToolMap » du catalogue : 16, 17) ; contour vert pour un bouton (« Ajouter une
+  condition »), une puce (04-C) ou un mot (19). Ne sont pas marqués les éléments entièrement nouveaux qui se voient
+  seuls : bandeaux de la carte, feuille du bulletin, onglet Réglages ▸ Avalanche, feuilles « Zone du calque »,
+  dialogues « Pente du calque », « Saison du calque » et « Risque d'avalanche », liste d'« Ajouter une condition » ;
+  leur étiquette « Proposé » et leur titre le disent.
+- Sur une ligne de calque, le turquoise de l'application (#14918C) garde son sens d'aujourd'hui : ce qui diffère du
+  favori (« Ajoutée depuis le favori », `15-calques-A-modifie`) ; les lignes nouvelles (« selon le bulletin »)
+  sont grises (#506169), comme « inactif à ce zoom ».
 - **Approché : carte** : la carte est calculée sur les captures, comme l'application la dessinerait. IGN Pentes à une
   opacité donnée : pixel par pixel entre la capture sans IGN Pentes et celle à 100 % (à 30 %, l'écart moyen avec la
   capture de référence est de 2,6 / 255) ; SnowBase Map au-dessus d'une limite : la capture sans SnowBase Map dessous,
@@ -37,8 +58,8 @@ montrer le risque), je la dessine dès qu'elle m'arrive.
 ## Le panneau « Conditions d'affichage »
 
 **1. Où ranger les nouvelles conditions (pente, orientation, zone, saison, neige du bulletin) ?** Images
-`01-actuel-conditions` (aujourd'hui), `02-A-ajout`, `02-A-panneau`, `02-A-dialogue`, `03-B-panneau`, `04-C-panneau`
-(mêmes réglages et même carte dans A, B et C).
+`01-actuel-conditions` (aujourd'hui), `02-A-ajout`, `02-A-panneau`, `02-A-dialogue`, `02-A-pourcents`, `03-B-panneau`,
+`04-C-panneau` (mêmes réglages et même carte dans A, B et C).
 
 - **A. Une ligne par condition ajoutée** (recommandé) : Zoom et Altitude restent comme aujourd'hui ; « Ajouter une
   condition » ajoute Pente, Orientation, Zone, Saison ou Neige du bulletin ; ✕ en retire une. Le panneau reste court
@@ -50,13 +71,17 @@ montrer le risque), je la dessine dès qu'elle m'arrive.
 
 **2. En quelle unité écrire les pentes ?** Images `02-A-pourcents` (en pourcents), `02-A-panneau` (en degrés).
 Réglages ▸ Unités ▸ « Unité de pente » vaut d'office Pourcents (%), au choix Degrés. 30° = 58 %, 35° = 70 %,
-40° = 84 %, 45° = 100 %, 60° = 173 %.
+40° = 84 %, 45° = 100 %, 60° = 173 %. Sont dessinés en pourcents, le réglage par défaut : 02-A-pourcents, la couche
+de risque (05-A, 05-B, 05-C, 05-Q4B, 05-Q5B, 05-Q5C, 06-fiche-risque, 06-bulletin, 10-massifs, 15-calques-B,
+15-calques-A-modifie), 16-premiere-fois et 19-menu-rapide. Sont en degrés : le panneau (02-A-ajout, 02-A-panneau,
+02-A-dialogue, 03-B, 04-C), IGN Pentes (08-ign-bulletin, 15-calques-A, 15-fiche), 05-E et les exemples en degrés de
+la question 13
+(06-sans-bulletin, 20-nuit, 20-sombre) ; la légende de chacun redonne en pourcents chaque pente que l'écran écrit en
+degrés (`preview_screens.py check` le vérifie).
 
 - **A. Suivre le réglage, partout** (recommandé) : pastille, barre, saisie, phrase, légendes de la couche de risque et
-  d'IGN Pentes, menu rapide. Un seul réglage pour toutes les pentes de l'application ; qui pense en degrés (la culture
-  de l'avalanche : « pentes de 30° », légende d'IGN Pentes) passe le réglage sur Degrés. Sont en pourcents, le
-  réglage par défaut : `02-A-pourcents`, `05-B-couleurs`, `16-premiere-fois` et `19-menu-rapide` ; les autres
-  aperçus sont dessinés avec le réglage sur Degrés, et leur légende donne la phrase en pourcents.
+  d'IGN Pentes, menu rapide, impression. Un seul réglage pour toutes les pentes de l'application ; qui pense en
+  degrés (la culture de l'avalanche : « pentes de 30° », légende d'IGN Pentes) passe le réglage sur Degrés.
 - **B. Toujours en degrés** pour la pente, l'orientation et l'avalanche, quel que soit le réglage (qui garde les
   profils et les itinéraires).
 - **C. Le réglage, et les degrés entre parenthèses** quand il est sur Pourcents : « dès 70 % (35°) ». Plus long dans
@@ -78,7 +103,13 @@ leur chiffre lisible.
   les versants signalés, 5° de plus ailleurs). Déconseillé : tout ce qui n'est pas rouge paraît permis.
 
 Où va la légende : **sous les trois pastilles**, à la place et dans le style du bandeau d'alerte (« Arrivée …
-Compris »), avec le résumé du bulletin ; + − ⇄ et le bas de la carte restent libres (images `05-…`).
+Compris »), avec le résumé du bulletin ; + − ⇄ et le bas de la carte restent libres (images `05-…`). Rien ne le
+déplace ni ne le cache : une feuille qui monte jusqu'à lui (la fiche de la couche, une longue liste de « Cartes et
+calques ») passe dessus, comme l'application le fait aujourd'hui avec les bandeaux du haut de la carte, et n'en
+laisse voir que le haut ; il revient en entier quand elle se ferme (`06-bulletin`, `15-calques-A` et `15-calques-B`
+le laissent voir en entier, `06-fiche-risque`, `15-fiche` et `15-calques-A-modifie` en partie). Avec la couche de
+risque et IGN Pentes selon le bulletin, un seul bandeau : celui de la plus haute des deux dans la pile
+(`15-calques-B`). Sous le zoom 12, la couche montre le niveau de chaque massif, teinte et chiffre (`10-massifs`).
 
 **4. Quelles pentes colorer ?** Images `05-B-couleurs`, `05-Q4B-versants`, `06-fiche-risque`.
 
@@ -86,8 +117,8 @@ Compris »), avec le résumé du bulletin ; + − ⇄ et le bas de la carte rest
   « taux de risque selon versant » sans laisser croire qu'un versant non signalé est sans danger.
 - **B. Seulement les versants signalés par le bulletin** (`05-Q4B-versants`) : plus lisible, mais les autres
   versants raides restent sans couleur.
-- **C. Comme A, avec la pente minimale réglable** (25° à 35°, 30° par défaut) : ligne « Pente minimale » de la fiche
-  (`06-fiche-risque`).
+- **C. Comme A, avec la pente minimale réglable** (25° à 35°, soit 47 % à 70 % ; 30° = 58 % par défaut) : ligne
+  « Pente minimale » de la fiche (`06-fiche-risque`).
 
 **5. Quand le niveau change dans la journée, que montre la carte ?** Images `06-bulletin`, `05-B-couleurs` (A),
 `05-Q5B-heure`, `05-Q5C-matin`. Exemple : 2 le matin, 3 l'après-midi au-dessus de 2200 m.
@@ -108,27 +139,29 @@ Compris »), avec le résumé du bulletin ; + − ⇄ et le bas de la carte rest
   Ses couleurs gardent leur sens (la pente). Interrupteur « Selon le bulletin » dans sa fiche.
 - **B. IGN Pentes recolorée aux couleurs du niveau** (`08-B-ign-niveaux`) : les mêmes couleurs voudraient dire tantôt
   la pente, tantôt le risque.
-- **C. IGN Pentes inchangée** (`01-actuel-carte`) : seule la couche « Risque d'avalanche » suit le bulletin.
+- **C. IGN Pentes inchangée** (`01-actuel-carte`, `01-actuel-fiche`) : seule la couche « Risque d'avalanche » suit
+  le bulletin.
 
 **7. Comment « adapter OpenSnowMap » au bulletin ?** Images `09-neige-actuel` (aujourd'hui), `09-neige-propose`.
 
 - **A. SnowBase Map au-dessus de la neige du bulletin** (recommandé) : condition « Neige du bulletin » ; nord et sud
   chacun à sa limite, est et ouest à mi-chemin ; sans bulletin valable, l'altitude réglée à la main (1550 m dans
   « Rando Hiver »).
-- **B. Rien ne change** : SnowBase Map reste au-dessus de 1550 m.
+- **B. Rien ne change** (`09-neige-actuel`) : SnowBase Map reste au-dessus de 1550 m.
 
 (Recolorer la Pistes Layer selon le risque, proposé dans la première version, est retiré : les pistes des domaines
 sont sécurisées, les colorer ferait croire le contraire.)
 
 **8. Le favori « Rando Hiver » suit-il le bulletin ?** Images `01-actuel-calques` (aujourd'hui),
-`15-calques-A`, `15-calques-A-modifie`, `15-calques-B`, `08-ign-bulletin`, `09-neige-propose`.
+`15-calques-A`, `15-calques-A-modifie`, `15-calques-B`, `15-fiche`. Chaque calque seul : `08-ign-bulletin` (IGN
+Pentes, question 6) et `09-neige-propose` (SnowBase Map, question 7).
 
 - **A. Oui, dès que les bulletins sont réglés** (recommandé) : IGN Pentes « selon le bulletin », SnowBase Map
   « au-dessus de la neige du bulletin » ; sans bulletin, les réglages d'aujourd'hui. La couche de risque s'ajoute à
   la main (le favori devient « Rando Hiver (modifié) », comme aujourd'hui quand on ajoute une carte :
   `15-calques-A-modifie`).
 - **B. A, et la couche « Risque d'avalanche » dans le favori fourni** (six cartes).
-- **C. Non** : chacun règle ses calques lui-même.
+- **C. Non** (`01-actuel-calques`) : chacun règle ses calques lui-même.
 
 ## Le bulletin
 
@@ -148,7 +181,7 @@ La couche se trouve dans Cartes disponibles ▸ Calques, groupe nouveau « Calcu
 
 ## Zone et saison
 
-**10. Quelles zones ?** Images `12-zone-pays`, `12-zone-massif`, `13-zone-forme`, `10-massifs`.
+**10. Quelles zones ?** Images `12-zone-pays`, `12-zone-massif`, `13-zone-forme`.
 
 - **A. Pays, massifs et zones de Croquis** (recommandé) : trois onglets ; une zone se trace avec l'outil Forme ▸ Zone
   de Traces ▸ Croquis, et la condition garde une copie de son contour.
@@ -163,7 +196,7 @@ Croquis.)
   mention « © contributeurs OpenStreetMap (ODbL) », la forme que l'application écrit déjà.
 - **B. L'Europe seule à 100 m** : 345 Ko. En Europe, les mêmes images que A ; hors d'Europe, l'onglet Pays est vide.
 - **C. Natural Earth au 1:10 000 000** : ≈ 1 Mo, domaine public, mais une carte peut déborder ou manquer d'un
-  kilomètre le long d'une frontière : à peine 5 dp au zoom 10 de `11-pays-propose`, mais jusqu'à 75 dp au zoom 14
+  kilomètre le long d'une frontière : à peine 5 dp au zoom 10 de l'image 11-pays-propose, mais jusqu'à 75 dp au zoom 14
   (pas d'image : il faudrait une carte suisse au zoom 14).
 - **D. Pas de pays** (`12-Q11D-sans-pays`) : massifs et zones de Croquis seulement ; une frontière se trace à la
   main.

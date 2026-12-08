@@ -14,6 +14,11 @@
 > demandait (6052442). Alignés sur les aperçus et `questions.md` : la règle de la méthode de réduction (§ 5.10), les
 > massifs teintés sous le zoom 12 avec le bandeau (§ 5.6), les unités (§ 4.5, 5.10, 5.11), le favori modifié (§ 4.4),
 > les sous-titres de Croquis (§ 6.1), la mention d'OpenStreetMap (§ 6.1, 6.2) et les préréglages de la saison (§ 7).
+>
+> **Quatrième version** (même jour) : après le contre-essai de la troisième (7ad682b). Le bandeau et les feuilles
+> qui montent jusqu'à lui, un seul bandeau quand deux couches en ont un (§ 5.6, 5.11) ; les classes d'IGN Pentes en
+> pourcents (§ 5.9) ; la pente minimale en pourcents (§ 5.6) ; l'ordre des préréglages de la saison, celui des
+> aperçus (§ 7) ; l'impression suit l'unité de pente (§ 8).
 
 ## 1. La demande
 
@@ -367,11 +372,24 @@ Aucune clé dans le dépôt, aucun serveur de ToolMap entre l'utilisateur et Mé
   (ceux du massif cerclés), « 3 au-dessus de 2200 m, 2 en dessous · surtout NW à E », « Météo-France, 8 déc. à
   16:00 · Pentes de 58 % et plus. Une pente sans couleur n'est pas sûre. » (« 30° » en degrés), action « Détails ». + − ⇄ et le bas de la
   carte restent libres (aperçus `05`).
+- **Le bandeau et les feuilles** : le bandeau occupe 129,5 à 256,5 dp. Une feuille du bas (bulletin, fiche, « Cartes
+  et calques ») se dessine par-dessus le haut de la carte, comme aujourd'hui (`MapScreen.kt` compose
+  `MapsRootPanel` après `MapTopChrome`, et la hauteur d'une feuille ne dépend pas des bandeaux) : tant que son haut
+  reste sous le bandeau, celui-ci se voit en entier (feuille du bulletin, haut à 370 dp : `06-bulletin` ; liste de
+  « Rando Hiver », 326 dp : `15-calques-A` ; 270 dp : `15-calques-B`) ; une feuille plus haute passe dessus et n'en
+  laisse voir que le haut (fiche de la couche, 183 dp : `06-fiche-risque` ; liste de « Rando Hiver (modifié) »,
+  218 dp : `15-calques-A-modifie` ; fiche d'IGN Pentes, 251 dp : `15-fiche`) ; il revient en entier quand elle se
+  ferme. Rien ne le déplace ni ne le cache.
+- **Un seul bandeau** : la couche de risque et IGN Pentes « selon le bulletin » (§ 5.9) ont chacune le leur ; quand
+  les deux sont affichées, seul se montre celui de la plus haute des deux dans la pile (`15-calques-B` : la couche
+  de risque) ; l'autre revient si elle se cache.
 - **Thème sombre et mode nuit** : en thème sombre, le bandeau prend les couleurs des pastilles et des panneaux sombres
   (aperçu `20-sombre`) ; sous Menu ▸ Mode nuit, la couche s'assombrit avec les autres cartes, la légende non
   (aperçu `20-nuit`).
 - **Fiche de la couche** (aperçu `06-fiche-risque`) : comme la fiche d'un calque, avec le jeu de couleurs (Q3) et,
-  selon Q4, la pente minimale.
+  selon Q4, la pente minimale (« 58 % » par défaut, de 47 % à 70 % ; en degrés 30°, de 25° à 35°). Séparateurs de
+  la fiche d'aujourd'hui (capture `fiche-ign-pentes`) : d'un bord à l'autre de la carte au-dessus du premier bloc
+  de lignes et sous l'opacité, à 16 dp du bord entre deux lignes d'un même bloc.
 
 ### 5.7 Contours des massifs
 
@@ -396,10 +414,12 @@ CC BY 4.0), Autriche et Bavière (`static.lawinen-warnung.eu`), Italie AINEVA (`
 
 - **IGN Pentes « selon le bulletin »** (Q6, aperçus `08-ign-bulletin` et `15-fiche`) : une ligne nouvelle de sa
   fiche, « Selon le bulletin » avec un interrupteur, sous l'opacité qu'elle fait varier (`bulletinOpacity`). La couche
-  garde **ses** couleurs (classes de pente de l'IGN : 30-35°, 35-40°, 40-45°, 45° et plus) ; le bulletin règle son
+  garde **ses** couleurs (classes de pente de l'IGN : 30-35°, 35-40°, 40-45°, 45° et plus, soit 58-70 %, 70-84 %,
+  84-100 %, 100 % et plus ; la légende de son bandeau suit l'unité de pente, Q2) ; le bulletin règle son
   opacité : **75 %** sur les versants signalés dans la bande d'altitude du niveau le plus fort, **55 %** sur ces
   versants dans l'autre bande, **30 %** (l'opacité d'aujourd'hui) ailleurs. Les couleurs de l'IGN gardent leur
-  sens (la pente) et le niveau n'est que dans le bandeau. Recolorer IGN Pentes aux couleurs du niveau (`08-B`) donnerait
+  sens (la pente) et le niveau n'est que dans le bandeau « IGN Pentes · bulletin Mont-Blanc », à la même place que
+  celui de la couche de risque et selon les mêmes règles (§ 5.6). Recolorer IGN Pentes aux couleurs du niveau (`08-B`) donnerait
   deux sens aux mêmes couleurs : déconseillé.
 - **SnowBase Map « Neige du bulletin »** (Q7, aperçus `09`) : une condition de plus du panneau
   (`displaySnowLine`) : versants NW, N, NE au-dessus de `LimiteNord`, versants SE, S, SW au-dessus de `LimiteSud`, E
@@ -434,8 +454,9 @@ dans le bulletin. Les niveaux absents du bulletin : fond pâli, chiffre lisible.
 Textes soumis à la question 13. Chaque pente suit Réglages ▸ Unités ▸ Unité de pente (Q2) : en pourcents par
 défaut (« 58 % »), en degrés sinon (« 30° »).
 
-- Bandeau de la couche, toujours visible quand elle est affichée (§ 5.6) : « Météo-France, 8 déc. à 16:00 · Pentes
-  de 58 % et plus. Une pente sans couleur n'est pas sûre. » (en degrés : « Pentes de 30° et plus. »)
+- Bandeau de la couche, affiché tant qu'elle l'est (une feuille qui monte jusqu'à lui passe dessus, § 5.6) :
+  « Météo-France, 8 déc. à 16:00 · Pentes de 58 % et plus. Une pente sans couleur n'est pas sûre. » (en degrés :
+  « Pentes de 30° et plus. »)
 - Première activation (interrupteur du catalogue), une seule fois, dialogue centré « Risque d'avalanche » : « Cette
   couche colore les pentes de **58 % et plus** (en degrés : 30° et plus) selon le bulletin de Météo-France de leur
   massif et de leur altitude. » ; « Une
@@ -512,9 +533,9 @@ année · vide = toute l'année », préréglages en puces, « Annuler » / « O
 
 
 - Du jour/mois au jour/mois, chaque année ; une période peut passer le 1er janvier (« Du 1er déc. au 30 avr. »).
-- Préréglages, en puces qui remplissent les deux champs : « Hiver » (1er déc. – 30 avr.), « Été » (1er juin –
-  30 sept.), « Toute l'année » (vide les deux champs : la condition disparaît), « Saison des bulletins » (1er nov. –
-  31 mai).
+- Préréglages, en puces qui remplissent les deux champs, dans cet ordre (celui des aperçus) : « Hiver » (1er déc. –
+  30 avr.), « Été » (1er juin – 30 sept.), « Saison des bulletins » (1er nov. – 31 mai), « Toute l'année » (vide les
+  deux champs : la condition disparaît).
 - Évaluée sur la date du téléphone en construisant le style : hors saison, le calque est éteint comme hors de sa
   plage de zoom (« inactif en cette saison » dans la liste). Revue à l'ouverture, au retour au premier plan et à minuit.
   **Aucun coût par pixel**, rien dans l'URL.
@@ -522,8 +543,8 @@ année · vide = toute l'année », préréglages en puces, « Annuler » / « O
 ## 8. Impression, favoris, sauvegarde, partage
 
 - **Impression et PDF** : les tuiles passent par l'intercepteur, les conditions s'appliquent. La couche de risque
-  imprime sa légende, le massif, la date et l'heure du bulletin et la phrase « Pentes de 30° et plus » ; un
-  bulletin expiré ne s'imprime pas (gris uni).
+  imprime sa légende, le massif, la date et l'heure du bulletin et la phrase « Pentes de 58 % et plus » (« 30° et
+  plus » en degrés : l'impression suit l'unité de pente, Q2) ; un bulletin expiré ne s'imprime pas (gris uni).
 - **Favoris** : les nouvelles conditions s'enregistrent avec le calque. Un favori d'une version plus ancienne se lit
   comme avant ; une version plus ancienne qui lit un favori récent ignore les champs inconnus (le calque s'affiche
   alors sans ces conditions).
