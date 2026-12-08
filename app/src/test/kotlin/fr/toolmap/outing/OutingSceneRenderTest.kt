@@ -391,7 +391,7 @@ class OutingSceneRenderTest {
                     checked = true,
                     onChange = {},
                 )
-                SettingRow(SettingsIcons.Bedtime, "Nuit", subtitle = "Fin du crépuscule (17:22 aujourd'hui)")
+                SettingRow(SettingsIcons.Bedtime, "Nuit", subtitle = "Fin du crépuscule · 17:22 aujourd'hui")
             }
         }
 
@@ -1225,8 +1225,8 @@ class OutingSceneRenderTest {
                     look("fox_head", 0xFF1E88E5),
                     MemberStatus.DIRECT,
                     false,
-                    now - 20_000L,
-                    fix(now, 20, start.lat, start.lon, 1041, 92),
+                    now - 90_000L,
+                    fix(now, 90, start.lat, start.lon, 1041, 92),
                     emptyList(),
                 )
             return ShareUi(
@@ -1251,8 +1251,9 @@ class OutingSceneRenderTest {
             look("octopus", 0xFFEF6C00),
             MemberStatus.DIRECT,
             self,
-            if (self) now else now - 30_000L,
-            fix(now, 30, 45.92100, 6.86500, 1035, 64),
+            // A minute and a half: « Il y a 1 minute » at every run (seconds would change from one run to the next).
+            if (self) now else now - 90_000L,
+            fix(now, 90, 45.92100, 6.86500, 1035, 64),
             emptyList(),
         )
 

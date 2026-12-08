@@ -555,6 +555,11 @@ fun TurnSheet(
                     FilterChip(selected = on, onClick = {}, label = { Text(label) })
                 }
             }
+            SettingRow(
+                OperationIcons.Hourglass,
+                "Marge avant la nuit",
+                subtitle = "Aucune · 15 ou 30 min pour cette sortie",
+            )
             SettingRow(SettingsIcons.AltRoute, "Compter le retour", subtitle = "Aller et retour par le même chemin")
             SettingRow(
                 SettingsIcons.Hiking,
