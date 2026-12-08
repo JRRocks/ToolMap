@@ -18,3 +18,11 @@ un élément nouveau à sa vraie taille, sur la vraie carte. Pour les récupére
 | `alerte-bandeau.jpg` | Une alerte quand l'application est ouverte : bandeau « Arrivée … Compris » sur la carte. |
 | `menu.jpg` | Le Menu : « Plus » replié, réglages, interrupteurs, rangée de quatre tuiles (Masquer, Verrouiller, Imprimer, Mesurer). |
 | `menu-plus.jpg` | Le Menu avec « Plus » déplié : Nouveautés, Signaler une erreur, Mises à jour, Diagnostic des tuiles. |
+| `rando-hiver-z14.jpg` | La carte avec le favori « Rando Hiver » au zoom 14, près d'Argentière : ses cinq cartes réelles, les trois pastilles du haut, + − et ⇄ en bas à droite, l'anneau du centre, aucun onglet allumé. |
+| `cartes-et-calques-rando-hiver.jpg` | Cartes et calques avec « Rando Hiver » : en-tête, puces des favoris, les cinq calques, « Cartes disponibles » et « Hors ligne… ». |
+| `fiche-ign-pentes.jpg` | La fiche du calque « IGN Pentes (montagne) » : actif au zoom 14, visible à partir du zoom 13, opacité 30 %. |
+| `conditions-zoom-altitude-et-ou.jpg` | Conditions d'affichage avec un zoom et une altitude réglés : pastilles, barres, ET / OU, phrase du bas. |
+| `conditions-snowbase.jpg` | Conditions d'affichage de « SnowBase Map » : zoom « tous », altitude « dès 1550 m ». |
+| `reglages-unites.jpg` | Réglages ▸ Unités : format de position, distance, surface, cap, pente (pourcents par défaut), pression ; barre d'état et onglets. |
+| `dialogue-zoom-du-calque.jpg` | La fenêtre « Zoom du calque » : champs De / À, aide, Annuler / OK. |
+| `croquis-forme-zone.jpg` | Traces ▸ Croquis, outil Forme : Ligne / Zone, motifs et couleurs (« Hachures rouges : Interdit »). |
