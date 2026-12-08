@@ -16,7 +16,9 @@ autorisations expliquées (position, notifications, batterie). »
 ## 2. Aujourd'hui (0.4.293)
 
 - Aucun code d'accueil. `WorkState()` ouvre sur OpenStreetMap seul (`LayerStack().add("osm")`), au-dessus de la France
-  (46,5° N, 2,5° E, zoom 5) ; les informations à l'écran sont allumées (degrés décimaux). Aperçu `q6-actuel`.
+  (46,5° N, 2,5° E, zoom 5) ; les informations à l'écran sont allumées (degrés décimaux). Captures `q6-actuel` (thème
+  clair) et `q6-actuel-sombre` (thème sombre), installation neuve sur l'émulateur : aucune demande d'autorisation, aucun
+  texte d'aide, barres du système masquées.
 - Les autorisations se demandent au moment où une fonction en a besoin : position par `withLocationPermission`
   (`map/MapScreen.kt`, bouton de position, appui long, suivi) ; enregistrement : position précise et notifications
   (Android 13 et plus), puis `rememberNotificationAsk` (`ui/NotificationAsk.kt`) ; téléchargements : notifications
@@ -28,10 +30,14 @@ autorisations expliquées (position, notifications, batterie). »
 
 ### 3.1 Forme (question 6)
 
-**6 a (conseillé) : trois panneaux sur la carte**, avec le cadre et le bandeau des panneaux de la barre (`BarPanel`,
-P29). La barre du bas est cachée pendant l'accueil. La carte reste visible et répond aux choix : la carte choisie
-s'affiche derrière, la position accordée l'amène sur vous, la zone à enregistrer se dessine sur le terrain. Variantes :
-6 b, pages entières (la carte n'apparaît qu'à la fin, la zone ne se voit pas) ; 6 c, une seule page.
+**6 a (conseillé) : trois panneaux sur la carte**, posés comme celui d'« Enregistrer une zone » (`SaveAreaPanel`) :
+toute la largeur, coins du haut arrondis de 18 dp, bandeau de 56 dp (`PanelBand` : titre « Bienvenue », sous-titre
+« 1 sur 3 · Votre carte »…, « Passer » à droite), boutons de 40 dp, couleurs du thème (aperçus `q6-a-1` en thème sombre,
+`q6-a-1-clair` en thème clair). Le panneau couvre la barre du bas et les boutons + − ; **les boîtes d'information et
+l'anneau du centre restent visibles** (l'anneau marque le centre du carré de l'étape 3). Au-dessus du panneau, la carte
+reste visible et répond aux choix : la carte choisie s'affiche derrière, la position accordée l'amène sur vous, la zone
+à enregistrer se dessine sur le terrain. Variantes : 6 b, pages entières (la carte n'apparaît qu'à la fin, la zone ne
+se voit pas) ; 6 c, une seule page.
 
 Dans chaque forme :
 
@@ -79,30 +85,48 @@ telles qu'aujourd'hui.
 
 ### 3.4 Étape 3 : la zone autour de moi (question 8)
 
-- Avec la position : la carte vient dessus, au zoom qui montre la zone ; le carré se dessine (aperçu `q6-a-3`), le reste
-  est voilé. Sans position (refusée ou pas encore trouvée) : le carré se pose au centre de la carte, avec « Déplacez la
-  carte sur la zone voulue ».
-- Tailles : 5, 10 ou 20 km de côté ; 10 km par défaut.
+- Avec la position : la carte vient dessus, au zoom qui montre la zone. Le carré se dessine comme celui d'« Enregistrer
+  une zone » (`SaveAreaOverlay`) : extérieur voilé de noir à 45 %, bord de 2 dp à la couleur principale du thème, mais
+  **sans poignées** (la taille se choisit par les boutons) ; il reste centré sur l'anneau du centre, avec l'étiquette
+  « 10 km de côté » au-dessus (aperçu `q6-a-3`), et la carte se déplace dessous avec le doigt. Sans position (refusée ou
+  pas encore trouvée) : le même carré au centre de la carte, avec « Déplacez la carte sur la zone voulue ».
+- Tailles : 5, 10 ou 20 km de côté, en boutons segmentés sans coche (comme « Thème ») ; 10 km par défaut. Le panneau
+  écrit comme « Enregistrer une zone » : le poids (« 34,0 Mo », `formatBytes`), la place libre (« 5,7 Go libres »),
+  « 1698 tuiles à télécharger · Rando été, zooms 6 à 16 » ; les comptes sans séparateur des milliers, comme
+  l'application.
+- **Limite des serveurs communautaires** : `BulkPolicy` limite à 1500 tuiles par téléchargement chaque carte servie par
+  openstreetmap.org, openstreetmap.fr ou opentopomap.org, et `ZoneDownloader.restrictedIn` refuse un plan qui la dépasse
+  (aujourd'hui, dans « Enregistrer une zone » : « OpenStreetMap : serveur communautaire, limite de tuiles : 1500, zone
+  demandée : 29923. », bouton grisé). Dans l'accueil, **une taille dont le plan dépasse la limite pour l'une des cartes
+  est grisée**, et la raison s'écrit sous les boutons : « 20 km : plus que la limite d'OpenStreetMap, 1500 tuiles. » ;
+  jamais réduite en silence. Si la taille par défaut est grisée (10 km d'OpenTopoMap au-delà d'environ 60° de latitude,
+  où les tuiles sont plus petites), la plus grande taille permise est choisie. Comme `restrictedIn`, seules les tuiles
+  encore absentes comptent. Avec OpenStreetMap ou OpenTopoMap seuls (Royaume-Uni, autres pays), 20 km font 3172 tuiles
+  à Chamonix : grisé. Avec « Rando été », OpenStreetMap et OpenTopoMap ne donnent que 9 tuiles (zooms 6 à 11) et l'IGN
+  n'a pas de limite : 20 km permis.
 - **Ce qui s'enregistre : ce que la carte choisie montre à chaque zoom, des zooms 6 à 16** (le détail du 1:25 000),
   pentes comprises pour « Rando été ». C'est différent de « Enregistrer une zone » d'aujourd'hui, qui prend chaque carte
   visible de la pile à tous ses zooms (§ 5).
 - Estimation et téléchargement : ceux qui existent (`ZoneEstimator`, `ZoneDownloader`, WorkManager, notification si
   elle est permise, limites de chaque serveur de `BulkPolicy`).
 
-Comptes de tuiles (carré centré à 45,2° N, calcul de cette session) et poids à 20 Ko la tuile
-(`TilePlanner.DEFAULT_TILE_BYTES`, l'estimation de l'application tant qu'aucune tuile de la carte n'est stockée) :
+Comptes de tuiles (carré centré sur Chamonix, 45,92° N, lieu public des captures ; calcul de cette session) et poids à
+20 Ko la tuile (`TilePlanner.DEFAULT_TILE_BYTES`, l'estimation de l'application tant qu'aucune tuile de la carte n'est
+stockée) :
 
-| Côté | Fond de « Rando été » (OSM 6–8, OpenTopoMap 9–11, SCAN 25 12–16) | + pentes 6–16 | Poids | « Enregistrer une zone » actuel, curseur à 16 |
-|---|---|---|---|---|
-| 5 km | 249 tuiles | 498 tuiles | ≈ 10 Mo | 1 268 tuiles, ≈ 25 Mo |
-| **10 km** | 849 tuiles | **1 698 tuiles** | **≈ 34 Mo** | 4 268 tuiles, ≈ 85 Mo |
-| 20 km | 3 018 tuiles | 6 036 tuiles | ≈ 120 Mo | 15 113 tuiles, ≈ 300 Mo |
+| Côté | Fond de « Rando été » (OSM 6–8, OpenTopoMap 9–11, SCAN 25 12–16) | + pentes 6–16 | Poids | OpenStreetMap ou OpenTopoMap seuls, 6–16 | « Enregistrer une zone » actuel, curseur à 16 |
+|---|---|---|---|---|---|
+| 5 km | 249 tuiles | 498 tuiles | ≈ 10 Mo | 249 tuiles, ≈ 5 Mo | 1268 tuiles, ≈ 25 Mo |
+| **10 km** | 849 tuiles | **1698 tuiles** | **≈ 34 Mo** | 849 tuiles, ≈ 17 Mo | 4268 tuiles, ≈ 85 Mo |
+| 20 km | 3172 tuiles | 6344 tuiles | ≈ 127 Mo | 3172 tuiles : plus que 1500, grisé | 15883 tuiles, ≈ 318 Mo |
 
 ### 3.5 Qui voit l'accueil (question 11)
 
 - Seulement après une **première installation** : `PackageInfo.firstInstallTime == lastUpdateTime` au premier
   démarrage d'une version qui a l'accueil, et le drapeau `welcomeSeen` des réglages encore faux. Une mise à jour ne le
-  montre pas ; une désinstallation suivie d'une nouvelle installation le montre de nouveau.
+  montre pas ; une désinstallation suivie d'une nouvelle installation le montre de nouveau. Vérifié sur l'émulateur par
+  la session principale (2026-12-08) : les deux dates sont égales après une installation neuve, et seule
+  `lastUpdateTime` change après une mise à jour.
 - Une fois fermé (par « Passer » ou à la fin), `welcomeSeen` passe à vrai et l'accueil ne revient plus de lui-même.
 - « Revoir l'accueil » dans « Plus », sous « Nouveautés » (aperçu `q11-a`).
 
@@ -127,10 +151,10 @@ de la zone hors ligne de l'étape 3, que l'utilisateur choisit et voit avant de 
 
 | Tâche | Contenu | Critères d'acceptation |
 |---|---|---|
-| P41.17.1 | `:core` : `RecommendedMaps` (table du § 3.2), choix du pays (réseau, SIM, langue), plan de zone « ce que montre le favori » (plages d'affichage ∩ zooms 6 à 16), drapeau `welcomeSeen` | Tests JVM : France → « Rando été » d'abord, Suisse → swisstopo, pays inconnu → OpenTopoMap ; plan de « Rando été » sur 10 km à 45,2° N = 1 698 tuiles ; un ancien fichier de réglages se relit |
+| P41.17.1 | `:core` : `RecommendedMaps` (table du § 3.2), choix du pays (réseau, SIM, langue), plan de zone « ce que montre le favori » (plages d'affichage ∩ zooms 6 à 16), drapeau `welcomeSeen` | Tests JVM : France → « Rando été » d'abord, Suisse → swisstopo, pays inconnu → OpenTopoMap ; plan de « Rando été » sur 10 km de côté au centre de Chamonix = 1698 tuiles ; OpenStreetMap seul sur 20 km = 3172 tuiles, au-delà de la limite de 1500 ; un ancien fichier de réglages se relit |
 | P41.17.2 | `:app` : accueil dans la forme choisie (question 6), étape 1 (lecture du pays sur le téléphone), « Passer », Retour, glissement | Montré après une première installation, pas après une mise à jour (test Robolectric des deux cas) ; appareil sans téléphonie (test Robolectric) : pays de la langue, aucune exception ; « Passer » ferme tout d'un toucher depuis chaque étape ; captures de l'émulateur à côté des aperçus validés |
 | P41.17.3 | Étape 2 : boutons qui lancent les demandes existantes, états « Accordée » et « Réglages », ligne Notifications cachée sous Android 13 | Sur l'émulateur (API 34) : chaque bouton ouvre la fenêtre du système, l'état suit au retour |
-| P41.17.4 | Étape 3 : carte sur la position, carré, tailles, estimation, lancement du téléchargement existant, cas sans position | Le travail de téléchargement est créé avec le plan attendu (test) ; sur l'émulateur, une zone de 1 km se télécharge et s'affiche hors ligne |
+| P41.17.4 | Étape 3 : carte sur la position, carré, tailles, estimation, lancement du téléchargement existant, cas sans position | Le travail de téléchargement est créé avec le plan attendu (test) ; une taille au-delà de la limite d'un serveur communautaire est grisée avec sa raison (test) ; sur l'émulateur, une zone de 1 km se télécharge et s'affiche hors ligne |
 | P41.17.5 | « Revoir l'accueil » dans « Plus » (question 11), `ui-index.md`, texte des Nouveautés | Capture à côté de l'aperçu validé |
 | P41.17.6 | Essai par l'utilisateur : installation par « Partager l'app » sur un autre téléphone, accueil parcouru | Consigné au journal |
 
@@ -139,7 +163,7 @@ de la zone hors ligne de l'étape 3, que l'utilisateur choisit et voit avant de 
 « Enregistrer une zone » (`maps/MapsViewModel.areaRows`, `ZoneStrips.span`) coche chaque carte visible de la pile et
 l'enregistre de son premier zoom jusqu'au zoom choisi, sans tenir compte des plages d'affichage d'un favori multi-zoom :
 avec « Rando été », OpenStreetMap, OpenTopoMap, les photos aériennes et les pentes partent toutes aux zooms 0 à 16, alors
-qu'elles ne s'affichent qu'à quelques zooms (4 268 tuiles au lieu de 1 698 pour un carré de 10 km). L'utilisateur peut
+qu'elles ne s'affichent qu'à quelques zooms (4268 tuiles au lieu de 1698 pour un carré de 10 km de côté à Chamonix). L'utilisateur peut
 décocher des cartes, mais ne voit pas ce que chacune apporte. Le plan « ce que montre le favori » de P41.17.1 pourrait
 servir aussi là : à montrer en aperçu et à décider à part (ce n'est pas demandé par A12).
 

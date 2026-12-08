@@ -23,10 +23,14 @@ point de position.
   `MapDisplaySettings.darkening` vaut `nightPercent / 100` quand le mode est allumé.
 - `StackToStyle.desired(stack, mapping, darkening)` multiplie `raster-brightness-min` et `-max` de chaque calque raster par
   `1 − darkening`. Seules les cartes raster s'assombrissent : traces, waypoints, point de position, cartes vectorielles,
-  informations, boutons et menus gardent leurs couleurs et leur éclat (aperçus `q1-actuel`, `q2-actuel`).
+  informations, boutons et menus gardent leurs couleurs et leur éclat (captures `q1-actuel`, `q2-actuel`).
 - Interrupteur « Mode nuit » du menu principal (`map/MainMenu.kt`, sous-titres « Assombrit la carte à 60 % » et « Carte
   assombrie à 60 % ») ; curseur « Mode nuit de la carte » dans Réglages ▸ Affichage (`settings/SettingsEntries.kt`,
-  « Intensité : 60 % » ; rendu réel du code : `img/rendu-reglages-affichage-nuit.png`).
+  « Intensité : 60 % » ; capture `q2-reglages-actuel`).
+- Le mode nuit ne dépend pas du thème : en thème clair, menus, panneaux et boîtes restent blancs pendant le mode nuit
+  (capture `q2-actuel-clair`).
+- Réglages ▸ Affichage a déjà deux réglages utiles la nuit : « Garder l'écran allumé sur la carte » (`keepScreenOn` de la
+  vue, carte seulement) et « Afficher par-dessus l'écran verrouillé » (`setShowWhenLocked`), éteints d'office.
 - La carte est une `MapView` créée sans options (`map/MapViewLifecycle.kt:21`, `MapView(context)`) : MapLibre dessine
   alors dans une **SurfaceView**.
 
@@ -42,7 +46,11 @@ R' = 0,2126 R + 0,7152 G + 0,0722 B      G' = 0      B' = 0      A' = A
 
 Ce sont les coefficients de `ColorMatrix.setSaturation(0)` d'Android, appliqués aux valeurs sRGB telles quelles, comme le
 fait `ColorMatrixColorFilter`. Le blanc devient le rouge pur (255, 0, 0), le noir reste noir. Les aperçus appliquent
-exactement cette matrice (`feColorMatrix`, `color-interpolation-filters="sRGB"`) à des écrans reconstitués d'après le code.
+exactement cette matrice (`feColorMatrix`, `color-interpolation-filters="sRGB"`) à des captures de l'application réelle
+(émulateur, 0.4.293 : `docs/previews/p41-captures/` de la branche `conception/groupes-hierarchiques`).
+
+Conséquence : un fond blanc devient le rouge le plus vif. Le thème clair sous le rouge donnerait des menus et des panneaux
+rouge vif (aperçu `q2-piege-clair`) : c'est pourquoi le rouge impose la palette sombre (§ 3.8).
 
 ### 3.2 Les solutions étudiées
 
@@ -80,13 +88,16 @@ du même genre que `SilentFailureTest`, qu'aucun `ModalBottomSheet`, `Dialog` ou
 ### 3.4 Ce qui reste hors du rouge (limites)
 
 Ce que le système dessine hors des fenêtres de ToolMap : la barre d'état (heure, icônes), la barre de navigation, le
-clavier, les notifications, les fenêtres d'autorisation du système, les messages courts `Toast` (dessinés par le système
-depuis Android 11 : 3 appels, dont un seul dans l'usage normal, `map/PointApps.kt:55`), l'écran de rapport de plantage
-(autre processus).
+clavier, les notifications, les fenêtres d'autorisation du système, la feuille de partage d'Android (« Partager l'app »,
+partage d'une trace, d'une position ou d'un fichier : 8 appels à `Intent.createChooser` dans 8 fichiers), le choix des
+fichiers du système (importer, exporter, sauvegarder : 13 appels `OpenDocument`, `CreateDocument`, `GetContent`… dans 8
+fichiers), l'écran de verrouillage lui-même (heure, code) quand ToolMap s'affiche par-dessus, les messages courts `Toast`
+(dessinés par le système depuis Android 11 : 3 appels, dont un seul dans l'usage normal, `map/PointApps.kt:55`), l'écran
+de rapport de plantage (autre processus).
 
 Réponses proposées : barres masquées pendant le rouge (question 4, aperçus `q4-a` et `q4-b`) ; le `Toast` de `PointApps`
-remplacé, pendant le rouge, par le message de bas d'écran de l'application ; le reste est accepté (rare de nuit) et dit
-dans l'aide du mode.
+remplacé, pendant le rouge, par le message de bas d'écran de l'application ; le reste est accepté (rare de nuit : on ne
+partage ni n'importe de fichier en pleine marche) et dit dans l'aide du mode.
 
 ### 3.5 La carte sous le rouge (question 1)
 
@@ -104,8 +115,10 @@ rendus (aperçus `q1-a`, `q1-b`, `q1-c`) :
 filtre, trait et fond deviennent le même rouge sombre ; seule la bordure blanche à 55 % (`TrackOverlay.CASING_LAYER`)
 reste visible. Pendant le rouge, `TrackOverlay` dessine donc le trait en blanc sur une bordure noire à 55 % (au lieu du
 trait de couleur sur une bordure blanche) : un trait rouge vif bordé de noir, lisible sur une carte claire comme sombre.
-Les waypoints gardent leur anneau blanc, qui suffit. Les couleurs des traces ne se distinguent plus : c'est voulu (A7,
-« Limites »). En 1 b, même règle ; en 1 c, les traces restent comme aujourd'hui.
+Les waypoints gardent leur anneau blanc, qui suffit (capture `waypoint-sur-la-carte` de la branche de base : disque
+#E53935 d'environ 19 dp cerclé de blanc sur 2 dp environ ; sous le filtre, disque rouge sombre cerclé de rouge vif). Les
+couleurs des traces ne se distinguent plus : c'est voulu (A7, « Limites »). En 1 b, même règle ; en 1 c, les traces
+restent comme aujourd'hui.
 
 ### 3.6 La luminosité (question 5)
 
@@ -114,6 +127,9 @@ Les waypoints gardent leur anneau blanc, qui suffit. Les couleurs des traces ne 
   seulement. Proposé (5 a) : « celle du téléphone » par défaut, sans surprise, et un curseur pour la baisser jusqu'au plus
   bas que permet le téléphone (`0f`). Rien ne descend sous ce minimum : pour cela il faut la « Luminosité extra-faible »
   du système, que ToolMap ne peut pas allumer.
+- « Garder l'écran allumé sur la carte » et « Afficher par-dessus l'écran verrouillé » (§ 2) servent aussi la nuit : ils
+  restent tels quels, sans lien avec le rouge, et l'aide du mode les cite. Rallumé par-dessus l'écran verrouillé, ToolMap
+  reprend en rouge (le réglage est gardé) ; ce que dessine l'écran verrouillé lui-même reste hors du rouge (§ 3.4).
 
 ### 3.7 Allumer, éteindre (questions 2 et 3)
 
@@ -121,7 +137,10 @@ Les waypoints gardent leur anneau blanc, qui suffit. Les couleurs des traces ne 
   (« Carte sombre » ou « Tout en rouge »). Sous-titre : « Met tout l'écran en rouge » éteint, « Tout l'écran en rouge »
   allumé. Le menu ne grandit pas (l'utilisateur tient à ne pas encombrer les menus : sa remarque sur N3). Genre par
   défaut proposé : « Tout en rouge », ce que demande A7 ; l'assombrissement seul reste à un choix de là.
-- 2 b : trois choix dans la ligne du menu (« Non · Rouge · Sombre ») ; 2 c : une deuxième ligne « Écran rouge ».
+- 2 b : trois choix dans la ligne du menu (« Non · Rouge · Carte sombre », boutons segmentés sans coche, comme le choix
+  du thème ; « Sombre » seul se confondrait avec le thème sombre), la ligne passe de 56 à 84 dp ; 2 c : une deuxième
+  ligne « Écran rouge » (« Garde la vision de nuit »), icône de la goutte (`invert_colors`), l'œil étant pris par
+  « Masquer ».
 - Question 3 : le rouge s'éteint seul au **premier lever du soleil qui suit son allumage**, là où l'on est (dernière
   position connue, sinon centre de la carte). L'instant d'allumage est gardé (`redSince`) ; la règle est vérifiée au
   lancement, au retour dans l'application et chaque minute ensuite : « un lever a-t-il eu lieu entre `redSince` et
@@ -147,26 +166,44 @@ Les waypoints gardent leur anneau blanc, qui suffit. Les couleurs des traces ne 
 Barres du téléphone (4 a) : masquées sur tous les écrans pendant le rouge, sans réglage de plus (les réglages actuels
 « Masquer la barre d'état » et « … de navigation » valent pour la carte, hors du rouge).
 
-Réglages ▸ Affichage (aperçu `q2-reglages`) : le bloc « Mode nuit de la carte » devient « Mode nuit » : choix « Carte
-sombre · Tout en rouge », curseur « Carte assombrie à 60 % », curseur « Luminosité de l'écran : celle du téléphone » (rouge
-seulement), interrupteur « Couleurs au lever du soleil ». `docs/specs/ui-index.md` est mis à jour par la session qui code.
+**Thème clair** : pendant le rouge, l'application prend la palette sombre, quel que soit le réglage « Thème » (Système,
+Clair ou Sombre) : `ToolMapTheme(darkTheme = thème sombre || rouge allumé)`, sans recréer l'activité. Sous la matrice,
+le blanc des menus et des panneaux du thème clair deviendrait le rouge le plus vif (255, 0, 0) et éclairerait plus que la
+carte (aperçus `q2-actuel-clair`, aujourd'hui, et `q2-piege-clair`, ce que ferait le seul filtre). Les aperçus en rouge
+partent donc tous de la palette sombre. Le rouge éteint, le thème choisi revient. La carte, elle, ne dépend pas du thème.
+
+Réglages ▸ Affichage (aperçu `q2-reglages`, sur la capture `q2-reglages-actuel`) : le bloc « Mode nuit de la carte »
+devient « Mode nuit » : sous-titre « Ce que fait « Mode nuit » du menu. », choix « Carte sombre · Tout en rouge » (boutons
+segmentés sans coche, comme « Thème »), curseur « Carte assombrie à 60 % » (le curseur actuel, à pas de 10 %), curseur
+« Luminosité de l'écran en rouge : celle du téléphone » (tout à droite : celle du téléphone ; vers la gauche, jusqu'au
+minimum), interrupteur « Quitter le rouge au lever du soleil » (« Selon l'heure du lever, là où vous êtes. »). Les lignes
+suivantes descendent, inchangées. `docs/specs/ui-index.md` est mis à jour par la session qui code.
 
 ### 3.9 Textes nouveaux (français)
 
 « Met tout l'écran en rouge », « Tout l'écran en rouge », « Mode nuit », « Ce que fait « Mode nuit » du menu. »,
-« Carte sombre », « Tout en rouge », « Carte assombrie à %d %% », « Luminosité de l'écran : celle du téléphone »,
-« Luminosité de l'écran : %d %% », « Couleurs au lever du soleil », « Quitte le rouge quand le soleil se lève là où vous
-êtes. », et pour l'aide : « Le clavier, les notifications et les fenêtres du téléphone ne passent pas en rouge. »
+« Carte sombre », « Tout en rouge », « Carte assombrie à %d %% », « Luminosité de l'écran en rouge : celle du
+téléphone », « Luminosité de l'écran en rouge : %d %% », « Quitter le rouge au lever du soleil », « Selon l'heure du
+lever, là où vous êtes. » ; selon la question 2 : « Non », « Rouge » (2 b), « Écran rouge », « Garde la vision de nuit »
+(2 c) ; pour l'aide : « Le clavier, les notifications, la feuille de partage, le choix des fichiers et les fenêtres du
+téléphone ne passent pas en rouge. « Garder l'écran allumé sur la carte » et « Afficher par-dessus l'écran verrouillé »
+(Réglages ▸ Affichage) servent aussi la nuit. »
+
+Dans `strings.xml`, l'espace avant « % », « : », « ; », « ? », « ! », « » » et après « « » est **insécable**
+(U+00A0, écrit `\u00A0`), sinon le signe peut passer seul à la ligne. C'est ce qui arrive aujourd'hui à « Boutons
+plus grands et texte agrandi de 20 % » (Mode gants, capture `q2-reglages-actuel` : « % » seul sur la ligne suivante) ;
+les chaînes actuelles « Intensité : %1$d %% », « Carte assombrie à %1$d %% » et « Assombrit la carte à %1$d %% » ont
+aussi des espaces ordinaires (`settings_night_intensity`, `menu_night_mode_sub`, `menu_night_mode_sub_off`).
 
 ## 4. Découpage proposé
 
 | Tâche | Contenu | Critères d'acceptation |
 |---|---|---|
 | P41.16.1 | `:core` : réglages du § 3.8, matrice rouge, règle des traces en rouge, « un lever du soleil a-t-il eu lieu depuis l'allumage ? » (brique `astro-soleil-lune`) | Tests JVM verts ; un ancien fichier de réglages se relit (genre par défaut) ; lever et coucher à 6 minutes près des éphémérides publiées (tolérance des tests de la brique) sur 3 cas (45° N au solstice d'été, à l'équinoxe, nuit polaire à 70° N en décembre) |
-| P41.16.2 | `:app` : filtre de la fenêtre de l'activité, `MapView` en TextureView pendant le rouge (recréée au changement, caméra et style gardés), luminosité de la fenêtre, barres masquées | Capture de l'émulateur en rouge : dans la zone de l'application, aucun pixel avec un vert ou un bleu au-dessus de 8 ; 20 allers-retours du rouge sans plantage ni carte vide ; `smoke.sh` vert |
+| P41.16.2 | `:app` : filtre de la fenêtre de l'activité, `MapView` en TextureView pendant le rouge (recréée au changement, caméra et style gardés), palette sombre imposée pendant le rouge (§ 3.8), luminosité de la fenêtre, barres masquées | Captures de l'émulateur en rouge, téléphone en thème sombre puis en thème clair : dans la zone de l'application, aucun pixel avec un vert ou un bleu au-dessus de 8, et les mêmes menus sombres dans les deux thèmes ; 20 allers-retours du rouge sans plantage ni carte vide ; `smoke.sh` vert |
 | P41.16.3 | Fenêtres secondaires (§ 3.3) : `AlertDialog`, `DropdownMenu` (dont les 4 écrans du mode « Opération » passés aux enveloppes), enveloppe des `ModalBottomSheet` (17 fichiers), `Dialog`, `Popup`, aperçu de l'appareil photo, `Toast` de `PointApps` | Captures de l'émulateur d'une boîte de dialogue, d'un menu déroulant et d'une feuille en rouge (même contrôle des pixels) ; test qui refuse un `AlertDialog`, `DropdownMenu`, `ModalBottomSheet`, `Dialog` ou `Popup` de Compose appelé hors des enveloppes de `ui/theme` |
 | P41.16.4 | Traces éclaircies pendant le rouge (§ 3.5), rendu de la carte choisi (question 1) | Capture : trait de la trace au moins deux fois plus lumineux que le fond de carte qui l'entoure |
-| P41.16.5 | Menu et Réglages ▸ Affichage selon les choix 2, 3, 5, après aperçu validé ; aide du mode ; `ui-index.md` | Captures de l'émulateur à côté des aperçus validés |
+| P41.16.5 | Menu et Réglages ▸ Affichage selon les choix 2, 3, 5, après aperçu validé ; aide du mode ; espaces insécables des textes du § 3.9 ; `ui-index.md` | Captures de l'émulateur à côté des aperçus validés ; aucun « % » ni « : » seul en début de ligne |
 | P41.16.6 | Sortie au lever du soleil (question 3) | Tests à horloge simulée : rouge allumé à 22 h, éteint au lever du lendemain ; allumé à 10 h, encore allumé à 18 h et éteint au lever suivant ; nuit polaire, toujours allumé ; sur l'émulateur, position et heure simulées : le rouge s'éteint au lever |
 | P41.16.7 | Mesures : images par seconde en déplaçant la carte avec et sans rouge (émulateur, `tools/perf`), puis essai de nuit par l'utilisateur sur son téléphone (lisibilité, éblouissement, luminosité minimale, batterie sur 30 min) | Écarts consignés au journal ; si la TextureView coûte trop (seuil à fixer avec l'utilisateur), passage à T3 par un nouvel ADR |
 
@@ -178,3 +215,4 @@ seulement), interrupteur « Couleurs au lever du soleil ». `docs/specs/ui-index
    par des enveloppes de `ui/theme`, comme presque tous les `AlertDialog` et `DropdownMenu` aujourd'hui (les écrans du
    mode « Opération » font exception) ; un test le vérifie.
 3. Pendant le rouge, les traces sont dessinées en trait clair sur bordure sombre ; leur couleur ne se lit plus.
+4. Pendant le rouge, l'application prend la palette sombre, quel que soit le thème choisi.
