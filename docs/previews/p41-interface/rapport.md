@@ -39,9 +39,9 @@ Comment les aperçus sont faits :
 - le rouge est la matrice exacte de la spec, appliquée en sRGB par `feColorMatrix` ; ce que dessine le téléphone
   (heure, icônes, trait du bas) est posé hors du filtre ;
 - PNG : Chromium (Playwright) à 411 px CSS, échelle 2 (822 px de large), chaque section seule, puis palette de 256
-  couleurs. Les pages HTML lisent les captures dans `../p41-captures/` : elles s'affichent sur la branche de base, ou
-  après `git checkout origin/conception/groupes-hierarchiques -- docs/previews/p41-captures` ; les PNG de `img/` sont
-  complets.
+  couleurs. Les pages HTML lisent les captures dans `../p41-captures/`, copié tel quel de la branche de base sur cette
+  branche (`git checkout origin/conception/groupes-hierarchiques -- docs/previews/p41-captures`, comme le dit son
+  README : fichiers identiques, donc rien à fusionner) ; les PNG de `img/` se suffisent à eux-mêmes.
 
 ## 2. « Auto suppressions du tuto poir garder de la place » : la réponse courte
 
