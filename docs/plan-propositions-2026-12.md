@@ -55,6 +55,8 @@
 
 ## 3. Les sessions et leurs tâches
 
+Chaque session a sa consigne, `docs/BRIEF-p41-<sujet>.md` (même texte que son message de lancement).
+
 ### 3.1 `p41-pente-zone` : P41.1 (N1, priorité 1) et P41.2 (N2, priorité 2)
 
 Mots de l'utilisateur :
