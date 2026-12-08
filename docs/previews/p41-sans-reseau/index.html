@@ -162,7 +162,7 @@ code{font-size:13px;background:#F2F5F6;border-radius:4px;padding:0 3px}
     <li>1 à 4 · A4, la position reçue s'ouvre dans ToolMap</li>
     <li>5 à 7 · N12, ma position par SMS, version simple (sans autorisation)</li>
     <li>8 à 10 · N12, secours par SMS dans un groupe, version automatique</li>
-    <li>11 à 14 · I1, une radio LoRa reliée en Bluetooth</li>
+    <li>11 à 14 · I1, une radio LoRa reliée en Bluetooth (Meshtastic)</li>
   </ul>
   <p><b>Actuel</b>&nbsp;: rendu du code d'aujourd'hui par un test Robolectric (360 × 760&nbsp;dp, sans la carte, que MapLibre ne dessine pas dans un test), ou <b>reconstitution</b> en HTML d'après le code Compose quand l'écran n'a pas de test de rendu (c'est dit sous l'image). <b>Proposé</b>&nbsp;: dessin en HTML aux couleurs et tailles du thème «&nbsp;Crête&nbsp;», fond de carte inventé. Les écrans d'Android, d'une application de messages et du navigateur sont des dessins génériques. Le thème de nuit suit les mêmes couleurs que le reste de l'application&nbsp;; il n'est pas dessiné ici.</p>
   <p>Positions inventées autour de 45.09, 6.07 (l'exemple du plan)&nbsp;; membres nommés comme les téléphones des rendus (Galaxy A54…)&nbsp;; numéros de téléphone masqués.</p>
@@ -466,8 +466,8 @@ code{font-size:13px;background:#F2F5F6;border-radius:4px;padding:0 3px}
           </div>
           <div class="cap">Message</div>
           <div style="background:#fff;border-radius:14px;padding:12px 14px 10px;flex:none">
-            <div style="font-size:14.5px;line-height:21px;color:#122027;overflow-wrap:anywhere">Ma position à 14h32 : 45.09210, 6.07030 (alt. 1432 m, précision 8 m). <span style="color:#14918C;text-decoration:underline">https://jrrocks.github.io/ToolMap/p#45.09210,6.07030</span></div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="s" style="font-size:12.5px">122 caractères · 1 SMS</span><span style="font-size:13px;font-weight:500;color:#163A4A;display:flex;align-items:center;gap:2px">Lien ToolMap<svg class="i m"><use href="#i-down"/></svg></span></div>
+            <div style="font-size:14.5px;line-height:21px;color:#122027;overflow-wrap:anywhere">Ma position à 14h32 : 45.09210, 6.07030 (alt. 1432 m, précision 8 m). <span style="color:#14918C;text-decoration:underline">https://jrrocks.github.io/ToolMap/p#45.09210,6.07030,1432,8,1796736720</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="s" style="font-size:12.5px">140 caractères · 1 SMS</span><span style="font-size:13px;font-weight:500;color:#163A4A;display:flex;align-items:center;gap:2px">Lien ToolMap<svg class="i m"><use href="#i-down"/></svg></span></div>
           </div>
           <div class="cap">Envoyer à</div>
           <div class="gb">
@@ -485,7 +485,7 @@ code{font-size:13px;background:#F2F5F6;border-radius:4px;padding:0 3px}
     <div class="txt">
       <p><b>Pourquoi ce texte</b>&nbsp;: l'heure dit de quand date la position&nbsp;; l'altitude et la précision aident les secours&nbsp;; le lien s'ouvre sur tous les téléphones.</p>
       <p><b>Ni «&nbsp;°&nbsp;», ni «&nbsp;’&nbsp;», ni «&nbsp;·&nbsp;»</b>&nbsp;: un seul de ces signes fait passer le SMS en Unicode, 70 caractères par SMS au lieu de 160, soit 2 ou 3 SMS au lieu d'un. «&nbsp;à&nbsp;» et «&nbsp;é&nbsp;» ne coûtent rien.</p>
-      <p><b>Mesures</b> (<code>tools/sans-reseau/longueurs.py</code>)&nbsp;: 122 caractères pour ce message, 132 au pire (position au sud-ouest du globe, altitude à 4 chiffres, précision à 3 chiffres)&nbsp;: toujours 1 SMS.</p>
+      <p><b>Mesures</b> (<code>tools/sans-reseau/longueurs.py</code>)&nbsp;: 140 caractères pour ce message, 152 au pire (position au sud-ouest du globe, altitude à 4 chiffres, précision à 3 chiffres)&nbsp;: toujours 1 SMS. Le lien reprend l'altitude, la précision et l'heure (en secondes)&nbsp;: la page et ToolMap les affichent même si le texte est perdu.</p>
       <p><b>À l'étranger</b>&nbsp;: un SMS hors forfait coûte de quelques centimes à plus d'un euro selon l'opérateur (en Suisse, par exemple). ToolMap le rappelle sous le bouton.</p>
     </div>
   </div>
@@ -500,7 +500,7 @@ code{font-size:13px;background:#F2F5F6;border-radius:4px;padding:0 3px}
         <div class="msgbar"><svg class="i"><use href="#i-back"/></svg><div class="av" style="background:#188038;color:#fff;font-weight:500">P</div><div style="flex:1;font-size:18px">Pixel 7</div><svg class="i"><use href="#i-more"/></svg></div>
         <div style="position:absolute;left:12px;right:12px;top:76px;display:flex;flex-direction:column;gap:6px">
           <div style="font-size:11.5px;font-weight:500;color:#0B5B57;margin:0 6px">A · page ToolMap (recommandé)</div>
-          <div class="bub in" style="font-size:14px;line-height:19px">Ma position à 14h32 : 45.09210, 6.07030 (alt. 1432 m, précision 8 m). <span class="lnk">https://jrrocks.github.io/ToolMap/p#45.09210,6.07030</span></div>
+          <div class="bub in" style="font-size:14px;line-height:19px">Ma position à 14h32 : 45.09210, 6.07030 (alt. 1432 m, précision 8 m). <span class="lnk">https://jrrocks.github.io/ToolMap/p#45.09210,6.07030,1432,8,1796736720</span></div>
           <div style="font-size:11.5px;font-weight:500;color:#6B7278;margin:6px 6px 0">B · lien geo: (non cliquable)</div>
           <div class="bub in" style="font-size:14px;line-height:19px">Ma position à 14h32 : 45.09210, 6.07030 (alt. 1432 m, précision 8 m). geo:45.09210,6.07030</div>
           <div style="font-size:11.5px;font-weight:500;color:#6B7278;margin:6px 6px 0">C · OpenStreetMap</div>
@@ -512,7 +512,7 @@ code{font-size:13px;background:#F2F5F6;border-radius:4px;padding:0 3px}
       <figcaption>Les mêmes coordonnées sous quatre formes, telles qu'une application de messages les montre. La 5<sup>e</sup>, <code>toolmap://</code>, ressemble à B&nbsp;: non cliquable.</figcaption>
       <span class="kind">Proposé · application de messages générique redessinée</span><span class="fname">img/n12-3.png</span></figure>
     <div class="txt">
-      <p><b>A · page ToolMap</b>&nbsp;: 122 caractères, 1 SMS. Cliquable partout. Sans ToolMap&nbsp;: une page web montre la position et l'ouvre dans l'application de cartes du téléphone (écran ci-dessous). Avec ToolMap&nbsp;: «&nbsp;Ouvrir dans ToolMap&nbsp;» sur la page, ou directement si le lien est approuvé (voir questions).</p>
+      <p><b>A · page ToolMap</b>&nbsp;: 140 caractères, 1 SMS (122 si le lien ne porte que les coordonnées). Cliquable partout. Sans ToolMap&nbsp;: une page web montre la position et l'ouvre dans l'application de cartes du téléphone (écran ci-dessous). Avec ToolMap&nbsp;: «&nbsp;Ouvrir dans ToolMap&nbsp;» sur la page, ou directement si le lien est approuvé (voir questions).</p>
       <p><b>B · geo:</b>&nbsp;: 90 caractères, mais non cliquable dans les applications de messages. <b>E · toolmap://</b>&nbsp;: 101 caractères, non cliquable non plus.</p>
       <p><b>C · OpenStreetMap</b>&nbsp;: cliquable, mais 151 caractères (2 SMS au pire) et la position part au serveur d'OpenStreetMap à l'ouverture.</p>
       <p><b>D · texte seul</b>&nbsp;: 90 caractères. Rien à toucher&nbsp;; un destinataire qui a ToolMap passe par «&nbsp;Partager&nbsp;» (écran 2).</p>
@@ -700,7 +700,170 @@ code{font-size:13px;background:#F2F5F6;border-radius:4px;padding:0 3px}
 </section>
 
 <!-- ============================== I1 ============================== -->
-<!-- I1-SECTION -->
+<section class="shot" id="s11">
+  <header><div class="num">11</div><div><h2>I1 · Associer une radio LoRa</h2>
+  <p>Depuis sa version 2.8.0 (juillet 2026), l'application Meshtastic n'offre plus aucun accès aux autres applications&nbsp;: ToolMap parle lui-même à la radio en Bluetooth. Une radio n'accepte qu'<b>un</b> téléphone et qu'<b>une</b> application à la fois. Comme pour les SMS, la radio se règle dans «&nbsp;Réglages du partage&nbsp;», bloc «&nbsp;Quand les données ne passent plus&nbsp;».</p></div></header>
+  <div class="duo">
+    <figure class="phc"><span class="tag reco">Proposé</span>
+      <div class="frame"><div class="ph" id="i1-1">
+        <div class="tb"><svg class="i"><use href="#i-back"/></svg><div class="tt">Réglages du partage</div></div>
+        <div class="body" style="gap:10px;padding-top:0">
+          <div style="margin-top:-188px"></div>
+          <div class="gb">
+            <div class="gr" style="min-height:48px;padding-top:8px;padding-bottom:8px"><div class="tx"><div class="t">Réglages d'envoi</div><div class="s">Toutes les 30 s · déplacement minimal : 10 m</div></div><svg class="i" style="color:#506169"><use href="#i-down"/></svg></div>
+            <div class="gr" style="min-height:48px;padding-top:8px;padding-bottom:8px"><div class="tx"><div class="t">Ce que les autres voient</div><div class="s">Pixel 7 · numéro donné au groupe</div></div><svg class="i" style="color:#506169"><use href="#i-down"/></svg></div>
+            <div class="gr" style="min-height:48px;padding-top:8px;padding-bottom:8px"><div class="tx"><div class="t">Tracé des membres</div><div class="s">Chemin parcouru et position actuelle.</div></div><div class="sw on"></div></div>
+            <div class="gr" style="min-height:48px;padding-top:8px;padding-bottom:8px"><div class="tx"><div class="t">Serveur de coordination</div><div class="s">Serveur intégré à l'application.</div></div><svg class="i" style="color:#506169"><use href="#i-down"/></svg></div>
+          </div>
+          <div class="cap">Quand les données ne passent plus</div>
+          <div class="gb">
+            <div class="gr"><svg class="i" style="color:#14918C"><use href="#i-sms"/></svg><div class="tx"><div class="t">Secours par SMS</div><div class="s">Après 5 min sans serveur · toutes les 15 min</div></div><svg class="i" style="color:#506169"><use href="#i-down"/></svg></div>
+            <div class="fold">
+              <div class="gr" style="padding-bottom:4px"><svg class="i" style="color:#14918C"><use href="#i-antenna"/></svg><div class="tx"><div class="t">Radio LoRa (Meshtastic)</div><div class="s">Aucune radio associée</div></div><svg class="i" style="color:#506169"><use href="#i-up"/></svg></div>
+              <div style="padding:2px 14px 14px 16px;display:flex;flex-direction:column;gap:10px">
+                <div style="font-size:14px;line-height:20px;color:#122027">Une petite radio reliée en Bluetooth porte les positions du groupe à quelques kilomètres, sans réseau ni SMS. Chaque membre qui en a une l'associe à son téléphone.</div>
+                <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:18px;color:#506169">
+                  <div style="display:flex;gap:8px"><svg class="i xs" style="color:#14918C;margin-top:1px"><use href="#i-check"/></svg><span>Radio Meshtastic 868&nbsp;MHz, micrologiciel 2.7 ou plus récent</span></div>
+                  <div style="display:flex;gap:8px"><svg class="i xs" style="color:#14918C;margin-top:1px"><use href="#i-check"/></svg><span>Région réglée sur «&nbsp;EU 868&nbsp;»</span></div>
+                  <div style="display:flex;gap:8px"><svg class="i xs" style="color:#9A5B1E;margin-top:1px"><use href="#i-info"/></svg><span>La radio ne parle qu'à une application à la fois&nbsp;: déconnectez-la de l'application Meshtastic.</span></div>
+                </div>
+                <div class="btn f" style="align-self:flex-start;margin-top:2px"><svg class="i m"><use href="#i-bt"/></svg>Associer une radio</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+      <figcaption>La ligne <b>«&nbsp;Radio LoRa (Meshtastic)&nbsp;»</b> dépliée, sans radio&nbsp;: à quoi elle sert, ce qu'il faut, et «&nbsp;Associer une radio&nbsp;». L'écran actuel est celui de l'écran 8 (à gauche).</figcaption>
+      <span class="kind">Proposé · reconstitution de «&nbsp;Réglages du partage&nbsp;», montré défilé</span><span class="fname">img/i1-1.png</span></figure>
+    <figure class="phc"><span class="tag reco">Proposé</span>
+      <div class="frame"><div class="ph" id="i1-2">
+        <div class="tb"><svg class="i"><use href="#i-back"/></svg><div class="tt">Associer une radio</div></div>
+        <div class="body">
+          <div class="gb" style="padding:14px 16px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;gap:12px"><div class="av" style="width:28px;height:28px;background:#163A4A;color:#fff;font-size:14px;font-weight:500">1</div><div class="s2" style="color:#122027">Allumez la radio, près du téléphone.</div></div>
+            <div style="display:flex;gap:12px"><div class="av" style="width:28px;height:28px;background:#163A4A;color:#fff;font-size:14px;font-weight:500">2</div><div class="s2" style="color:#122027">Choisissez-la dans la liste d'Android.</div></div>
+            <div style="display:flex;gap:12px"><div class="av" style="width:28px;height:28px;background:#E2ECEF;color:#163A4A;font-size:14px;font-weight:500">3</div><div class="s2" style="color:#122027">Code d'association&nbsp;: celui qu'affiche la radio, ou <b style="font-weight:500">123456</b> pour une radio sans écran.</div></div>
+          </div>
+        </div>
+        <div class="scrim"></div>
+        <div class="syscard" style="height:386px;padding:0 0 14px">
+          <div style="width:32px;height:4px;border-radius:2px;background:#C4C7C5;margin:12px auto 14px"></div>
+          <div style="display:flex;justify-content:center"><svg viewBox="0 0 108 108" style="width:44px;height:44px;border-radius:22px"><use href="#logo"/></svg></div>
+          <div style="font-size:20px;line-height:28px;color:#1B1C1E;text-align:center;margin:10px 24px 4px">Choisir un appareil à associer à ToolMap</div>
+          <div style="font-size:13px;line-height:18px;color:#5E6368;text-align:center;margin:0 28px 12px">Appareils Bluetooth à proximité</div>
+          <div style="display:flex;align-items:center;gap:16px;padding:12px 24px;background:#D3EEEC"><svg class="i" style="color:#0B5B57"><use href="#i-bt"/></svg><div style="flex:1"><div style="font-size:16px;color:#1B1C1E;font-weight:500">Meshtastic_3f2a</div><div style="font-size:12.5px;color:#5E6368">Signal fort</div></div></div>
+          <div style="display:flex;align-items:center;gap:16px;padding:12px 24px"><svg class="i" style="color:#5E6368"><use href="#i-bt"/></svg><div style="flex:1"><div style="font-size:16px;color:#1B1C1E">Meshtastic_91bc</div><div style="font-size:12.5px;color:#5E6368">Signal faible</div></div></div>
+          <div style="display:flex;justify-content:flex-end;margin:10px 20px 0"><div style="height:40px;padding:0 16px;display:flex;align-items:center;color:#0B57D0;font-weight:500;font-size:14px">Annuler</div></div>
+        </div>
+      </div></div>
+      <figcaption><b>La liste est celle d'Android</b> (association d'un appareil compagnon)&nbsp;: elle ne montre que les radios Meshtastic proches, et ToolMap n'a pas besoin de l'autorisation de localisation pour chercher.</figcaption>
+      <span class="kind">Proposé · page ToolMap et fenêtre d'Android redessinée</span><span class="fname">img/i1-2.png</span></figure>
+  </div>
+</section>
+
+<section class="shot" id="s12">
+  <header><div class="num">12</div><div><h2>I1 · Le code d'association, puis la radio se règle</h2>
+  <p>Android demande le code (une seule fois). ToolMap lit ensuite la configuration de la radio (région, réglage radio, micrologiciel) et ajoute sur la radio un canal «&nbsp;ToolMap&nbsp;» dont la clé est tirée de celle du groupe (question 14)&nbsp;: les radios des autres membres le reçoivent de la même façon, chacune par son téléphone.</p></div></header>
+  <div class="duo">
+    <figure class="phc"><span class="tag new">Proposé</span>
+      <div class="frame"><div class="ph" id="i1-3">
+        <div class="tb"><svg class="i"><use href="#i-back"/></svg><div class="tt">Associer une radio</div></div>
+        <div class="body">
+          <div class="gb" style="padding:14px 16px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;gap:12px;opacity:.5"><div class="av" style="width:28px;height:28px;background:#163A4A;color:#fff;font-size:14px;font-weight:500"><svg class="i xs"><use href="#i-check"/></svg></div><div class="s2" style="color:#122027">Allumez la radio, près du téléphone.</div></div>
+            <div style="display:flex;gap:12px;opacity:.5"><div class="av" style="width:28px;height:28px;background:#163A4A;color:#fff;font-size:14px;font-weight:500"><svg class="i xs"><use href="#i-check"/></svg></div><div class="s2" style="color:#122027">Choisissez-la dans la liste d'Android.</div></div>
+            <div style="display:flex;gap:12px"><div class="av" style="width:28px;height:28px;background:#163A4A;color:#fff;font-size:14px;font-weight:500">3</div><div class="s2" style="color:#122027">Code d'association&nbsp;: celui qu'affiche la radio, ou <b style="font-weight:500">123456</b> pour une radio sans écran.</div></div>
+          </div>
+        </div>
+        <div class="scrim"></div>
+        <div class="dlg" style="top:236px;border-radius:26px;padding:24px 24px 14px">
+          <div style="display:flex;justify-content:center;color:#0B57D0;margin-bottom:12px"><svg class="i"><use href="#i-bt"/></svg></div>
+          <div style="font-size:22px;line-height:28px;color:#1B1C1E;text-align:center">Associer avec Meshtastic_3f2a&nbsp;?</div>
+          <div style="font-size:14px;line-height:20px;color:#44474E;margin:14px 0 6px">Saisissez le code d'association</div>
+          <div style="height:52px;border:2px solid #0B57D0;border-radius:6px;display:flex;align-items:center;padding:0 14px;font-size:18px;letter-spacing:2px;color:#1B1C1E">123456</div>
+          <div style="font-size:12px;line-height:16px;color:#44474E;margin-top:6px">Généralement 0000 ou 1234</div>
+          <div style="display:flex;justify-content:flex-end;gap:4px;margin-top:16px"><div style="height:40px;padding:0 14px;display:flex;align-items:center;color:#0B57D0;font-weight:500;font-size:14px">Annuler</div><div style="height:40px;padding:0 14px;display:flex;align-items:center;color:#0B57D0;font-weight:500;font-size:14px">Associer</div></div>
+        </div>
+      </div></div>
+      <figcaption><b>Le code</b>&nbsp;: la fenêtre est celle d'Android (son aide «&nbsp;0000 ou 1234&nbsp;» ne vaut pas pour Meshtastic)&nbsp;; ToolMap rappelle derrière le bon code.</figcaption>
+      <span class="kind">Proposé · fenêtre d'Android redessinée</span><span class="fname">img/i1-3.png</span></figure>
+    <figure class="phc"><span class="tag reco">Proposé</span>
+      <div class="frame"><div class="ph" id="i1-4">
+        <div class="tb"><svg class="i"><use href="#i-back"/></svg><div class="tt">Radio LoRa</div><div class="ib"><svg class="i"><use href="#i-help"/></svg></div></div>
+        <div class="body" style="gap:10px">
+          <div style="background:#E2ECEF;border-radius:16px;display:flex;align-items:center;gap:12px;padding:12px 14px 12px 10px;flex:none">
+            <div class="av" style="background:#163A4A;color:#fff"><svg class="i"><use href="#i-antenna"/></svg></div>
+            <div class="tx"><div style="font-size:16px;line-height:22px;font-weight:500">T1000-E · Meshtastic_3f2a</div><div class="s" style="font-size:12.5px">Connectée · batterie 82 % · EU 868 · LongFast</div></div>
+          </div>
+          <div class="gb">
+            <div class="gr" style="min-height:52px"><svg class="i" style="color:#14918C"><use href="#i-lock"/></svg><div class="tx"><div class="t">Canal «&nbsp;ToolMap&nbsp;» du groupe</div><div class="s">Réglé sur la radio · chiffré</div></div></div>
+            <div class="gr" style="min-height:52px"><svg class="i" style="color:#506169"><use href="#i-radar"/></svg><div class="tx"><div class="t">Radios du groupe entendues</div><div class="s">Galaxy A54 il y a 1 min · Pixel 6a il y a 3 min</div></div></div>
+          </div>
+          <div class="cap">Envoyer ma position par la radio</div>
+          <div style="display:flex;height:40px;border:1px solid #B7C6CC;border-radius:20px;overflow:hidden;font-size:14px;font-weight:500;flex:none">
+            <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#D3EEEC;color:#0B5B57"><svg class="i xs"><use href="#i-check"/></svg>Toujours</div><div style="flex:1;display:flex;align-items:center;justify-content:center;border-left:1px solid #B7C6CC">Sans serveur</div>
+          </div>
+          <div class="gb" style="padding:12px 14px 10px 16px">
+            <div style="display:flex;justify-content:space-between;font-size:14px"><span>Toutes les</span><b style="font-weight:500;color:#0B5B57">2 min</b></div>
+            <div style="position:relative;height:20px;margin-top:2px"><div style="position:absolute;left:0;right:0;top:8px;height:4px;border-radius:2px;background:#D3EEEC"></div><div style="position:absolute;left:0;width:0;top:8px;height:4px;border-radius:2px;background:#14918C"></div><div style="position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:9px;background:#14918C"></div></div>
+            <div class="s" style="display:flex;justify-content:space-between;font-size:11px"><span>2 min</span><span>5 min</span><span>10 min</span></div>
+            <div class="s" style="font-size:12px;line-height:16px;margin-top:6px">Temps d'antenne ≈ 1 % de l'heure pour votre radio (limite en Europe&nbsp;: 10 %). Plus souvent, la radio refuserait d'émettre.</div>
+          </div>
+          <div class="gb">
+            <div class="gr" style="min-height:52px"><div class="tx"><div class="t">Passer au serveur ce que la radio entend</div><div class="s">Les membres en ligne voient ceux qui n'ont que la radio</div></div><div class="sw on"></div></div>
+            <div class="gr" style="min-height:48px;color:#B3261E"><div class="tx"><div class="t" style="color:#B3261E;font-weight:500">Oublier cette radio</div></div></div>
+          </div>
+        </div>
+      </div></div>
+      <figcaption><b>La radio associée</b>&nbsp;: son état, le canal du groupe, les radios entendues, quand envoyer (question 13), le rythme borné par le temps d'antenne, et le relais vers le serveur.</figcaption>
+      <span class="kind">Proposé · dessin</span><span class="fname">img/i1-4.png</span></figure>
+  </div>
+</section>
+
+<section class="shot" id="s13">
+  <header><div class="num">13</div><div><h2>I1 · Le partage avec la radio</h2>
+  <p>Les positions venues par la radio se mêlent aux autres, avec une pastille «&nbsp;Radio&nbsp;» et leur âge. Un membre qui a encore le serveur les y repasse&nbsp;: les membres en ligne voient aussi ceux qui n'ont que la radio.</p></div></header>
+  <div class="duo">
+    <figure class="phc"><span class="tag cur">Actuel</span>
+      <div class="frame"><img src="img/actuel-partage-groupe.png" alt="Partage de position dans un groupe"></div>
+      <figcaption>«&nbsp;Partage de position&nbsp;» aujourd'hui (même rendu qu'à l'écran 9).</figcaption>
+      <span class="kind">Rendu du code actuel (<code>ShareRenderTest</code>)</span><span class="fname">img/actuel-partage-groupe.png</span></figure>
+    <figure class="phc"><span class="tag reco">Proposé</span>
+      <div class="frame"><div class="ph" id="i1-5">
+        <div class="tb" style="gap:16px"><svg class="i"><use href="#i-back"/></svg><div class="tt" style="font-size:22px">Partage de position<small>Partage actif · 1 connecté(s) · radio</small></div><div class="ib"><svg class="i"><use href="#i-more"/></svg></div></div>
+        <div class="body" style="gap:10px">
+          <div class="gb"><div class="gr" style="gap:14px"><div class="av" style="border:3px solid #2F80ED;color:#2F80ED"><svg class="i"><use href="#i-person"/></svg></div><div class="tx"><div class="t">Partager ma position</div><div class="s2" style="font-size:13px">Pixel 7 (vous) · En ligne</div></div><div class="sw on"></div></div></div>
+          <div style="background:#D3E6EC;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;flex:none">
+            <svg class="i" style="color:#163A4A"><use href="#i-antenna"/></svg>
+            <div class="tx"><div style="font-size:15px;line-height:21px;font-weight:500;color:#163A4A">Radio T1000-E connectée</div><div style="font-size:13px;line-height:18px;color:#163A4A;margin-top:2px">Position envoyée par la radio à 14:31 · 2 radios du groupe entendues.</div></div>
+            <svg class="i" style="color:#163A4A"><use href="#i-chev"/></svg>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px -2px"><span style="font-size:16px;font-weight:500">Membres</span><span class="s" style="font-size:13px">Serveur joignable</span></div>
+          <div class="gb">
+            <div class="gr" style="gap:14px;padding-right:10px"><div class="av" style="border:3px solid #F2994A;color:#F2994A"><svg class="i"><use href="#i-person"/></svg></div><div class="tx"><div class="t">Galaxy A54</div><div class="s" style="font-size:13px"><span class="badge lora"><svg class="i xs" style="width:13px;height:13px"><use href="#i-antenna"/></svg>Radio</span> il y a 1 min · 2,3 km</div></div><svg class="i" style="color:#506169"><use href="#i-map"/></svg></div>
+            <div class="gr" style="gap:14px;padding-right:10px"><div class="av" style="border:3px solid #9B51E0;color:#9B51E0"><svg class="i"><use href="#i-person"/></svg></div><div class="tx"><div class="t">Galaxy S23</div><div class="s" style="font-size:13px"><span class="badge net">En ligne</span> il y a 20 s · 0,8 km</div></div><svg class="i" style="color:#506169"><use href="#i-map"/></svg></div>
+            <div class="gr" style="gap:14px;padding-right:10px"><div class="av" style="border:3px solid #27AE60;color:#27AE60"><svg class="i"><use href="#i-person"/></svg></div><div class="tx"><div class="t">Pixel 6a</div><div class="s" style="font-size:13px"><span class="badge lora"><svg class="i xs" style="width:13px;height:13px"><use href="#i-antenna"/></svg>Radio</span> il y a 3 min · 4,1 km</div></div><svg class="i" style="color:#506169"><use href="#i-map"/></svg></div>
+          </div>
+          <div class="gb"><div class="gr"><svg class="i" style="color:#506169"><use href="#i-sms"/></svg><div class="tx"><div class="t">Messages</div><div class="s" style="font-size:13px">Galaxy A54 : On attend au col (par la radio)</div></div><svg class="i" style="color:#506169"><use href="#i-chev"/></svg></div></div>
+          <div style="display:flex;gap:10px;margin-top:auto;flex:none"><div class="btn o" style="flex:1;min-width:0;height:48px;padding:0 10px"><svg class="i m"><use href="#i-add"/></svg>Partager dans le groupe</div><div class="btn f" style="height:48px;padding:0 16px"><svg class="i m"><use href="#i-person"/></svg>Inviter</div></div>
+        </div>
+      </div></div>
+      <figcaption>Un <b>bandeau bleu</b> pour la radio (un appui ouvre l'écran 12, à droite)&nbsp;; pastilles <b>Radio</b> et <b>En ligne</b>. Les messages courts passent aussi par la radio (140 caractères au plus, moins avec des accents).</figcaption>
+      <span class="kind">Proposé · reconstitution de l'écran actuel (rendu à gauche), bandeau et pastilles ajoutés</span><span class="fname">img/i1-5.png</span></figure>
+  </div>
+</section>
+
+<section class="shot" id="s14">
+  <header><div class="num">14</div><div><h2>I1 · Ce qui limite la radio</h2>
+  <p>Ce que la recherche du 2026-12-08 a trouvé, et ce qu'il faut savoir avant d'acheter (détails et sources&nbsp;: <code>docs/specs/sans-reseau.md</code>, § 4).</p></div></header>
+  <div class="note"><p><b>Pas d'accès par l'application Meshtastic.</b> Son service a été fermé aux autres applications dans la version 2.7.14 (3 juin 2026), puis retiré en 2.8.0 (juillet 2026)&nbsp;; la demande de le rétablir a été refusée. ToolMap doit parler lui-même à la radio (Bluetooth, protocole publié).</p>
+  <p><b>Licence.</b> Tout le code officiel de Meshtastic (schéma du protocole, micrologiciel, applications, kit de développement) est sous GPL-3.0. L'utiliser dans ToolMap obligerait à publier ToolMap sous GPL-3.0. Écrire à neuf un petit lecteur-écrivain du protocole, sans code Meshtastic, est la voie que le kit officiel laisse ouverte («&nbsp;le protocole lui-même n'est pas protégeable&nbsp;»)&nbsp;; un juriste devrait le confirmer (question 11).</p>
+  <p><b>Temps d'antenne.</b> En Europe (869,4–869,65&nbsp;MHz), une radio n'émet pas plus de 10&nbsp;% du temps sur une heure glissante, et le micrologiciel refuse d'émettre au-delà. Une position de ToolMap dure ≈ 0,93&nbsp;s à l'antenne en LongFast (réglage par défaut), 0,27&nbsp;s en MediumFast. Pour 5 radios, une position toutes les <b>2 min</b> en LongFast (30&nbsp;s en MediumFast, portée ≈ 0,56 fois moindre).</p>
+  <p><b>Portée.</b> Records de sommet à sommet (plus de 300&nbsp;km)&nbsp;; à la main, liaisons stables sur un versant dégagé, pertes en forêt et au fond des vallées. Aucun essai rigoureux en montagne trouvé&nbsp;: à mesurer.</p>
+  <p><b>Chiffrement.</b> Le canal Meshtastic chiffre sans authentifier, et la clé du canal public est connue&nbsp;: ToolMap garde sa propre couche (AES-GCM du groupe), qui coûte 28 octets sur 233.</p></div>
+  <div class="note reco"><p><b>Matériel d'essai le plus simple</b> (question 12)&nbsp;: deux SenseCAP T1000-E (≈ 45&nbsp;€ chacune, GPS, étanche, sans écran, rien à monter) et deux téléphones Android.</p></div>
+</section>
+
 
 </div>
 </body>

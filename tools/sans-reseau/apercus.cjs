@@ -17,7 +17,15 @@ const path = require("node:path");
   const ids = await page.$$eval(".ph[id]", (els) => els.map((e) => e.id));
   for (const id of ids) {
     if (only.size && !only.has(id)) continue;
-    await page.locator("#" + id).screenshot({ path: path.join(dir, "img", id + ".png") });
+    // Each screen is lifted to the corner of the window, so that a frame placed at half a pixel does not give a PNG
+    // one pixel too tall: always exactly 720 × 1520.
+    const saved = await page.$eval("#" + id, (el) => {
+      const before = el.style.cssText;
+      el.style.cssText += ";position:fixed;left:0;top:0;right:auto;bottom:auto;width:360px;height:760px;z-index:99999";
+      return before;
+    });
+    await page.screenshot({ path: path.join(dir, "img", id + ".png"), clip: { x: 0, y: 0, width: 360, height: 760 } });
+    await page.$eval("#" + id, (el, before) => (el.style.cssText = before), saved);
     console.log("img/" + id + ".png");
   }
   await browser.close();
