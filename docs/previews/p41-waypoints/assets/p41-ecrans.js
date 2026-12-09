@@ -214,14 +214,21 @@
    * the photo without a direction.
    */
   const DIR_TOP = 600;
-  const SHOT4 = { lat: 45.87754, lon: 6.88596, deg: 45, pt: 'NE' }; // 3760 m, 168 m from the station
+  const SHOT4 = { lat: 45.87754, lon: 6.88596, alt: 3760, deg: 45, pt: 'NE' }; // 168 m from the station
   const CENTRE = [205.71, 457.14]; // the centre ring of waypoint-sur-la-carte.jpg
+  /**
+   * The GPS box of the map captures gives the altitude of the place where they were taken, in the valley (« ↑ 984 m »);
+   * on this screen one stands at the place of the shot: its altitude replaces it, the box one digit wider (Roboto
+   * digits: 0.5625 em of 13 dp, plus the letter spacing of chipText), as the app sizes the box to its text.
+   */
+  const gpsAltitude = (alt) => box(86, 88.38, 137.19 + (String(alt).length - 3) * 7.41 - 86, 32, 'background:#FAFAFA;border-radius:0 12px 12px 0') +
+    tx(89.4, 95.85, `${alt}\u00A0m`, 'chipText', '#4C5458');
   S['02-direction'] = () => {
     const T = DIR_TOP, y0 = T + 56;
     const [sx, sy] = CENTRE, [wx, wy] = at(AIG.lat, AIG.lon);
     // The ring is drawn by the app over the map, so over the place of the shot as well.
     let h = P.mapLayer({ marks: P.cone(sx, sy, SHOT4.deg, { strong: true }) + P.dotted(sx, sy, wx, wy) + P.wpt(wx, wy, { badge: true }) + P.shotPlace(sx, sy) + P.ring(sx, sy) }) +
-      zoomAbove(T) + toolBand('Direction de la photo', T) + fill(0, y0, CW, CH - y0, '#FFFFFF');
+      gpsAltitude(SHOT4.alt) + zoomAbove(T) + toolBand('Direction de la photo', T) + fill(0, y0, CW, CH - y0, '#FFFFFF');
     h += `<div style="position:absolute;left:16px;top:${y0 + 16}px">${P.pic('arete', 96, 72, 12)}</div>` +
       tx(128, y0 + 14, `${SHOT4.deg}° ${SHOT4.pt}`, 'headlineMedium', L.on) +
       `<div style="position:absolute;left:128px;top:${y0 + 54}px;display:flex;align-items:center;gap:6px;white-space:nowrap">${ic('explore', L.accent, 18)}<span style="${tcss('bodyMedium', L.on2)}">Suit la boussole du téléphone</span></div>` +
@@ -859,12 +866,17 @@
   S['14-sauvegarde-originaux'] = () => backup({ photos: 'row', orig: true });
 
   /* ---------- 15. What ToolMap writes in the gallery (Q19) ---------- */
-  /** The album of the photos taken from ToolMap, opened, and the details of photo 1 in the gallery. v: 'A' nothing but
-   *  the photo taken (recommended), 'B' also the image of an imported KMZ (and the photos restored without their
-   *  original), 'C' as B, and the direction and the place of the shot written in the original. Orange: what ToolMap
-   *  added (not in the phone). */
+  /** A note of the preview, not in the phone: white on orange like markLabel, on several lines; y is its top, or its
+   *  middle when mid is set. */
+  const markNote = (x, y, w, text, mid) => `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;box-sizing:border-box;${mid ? 'transform:translateY(-50%);' : ''}padding:6px 12px;border-radius:8px;background:${MARK};${tcss('labelLarge', '#FFFFFF')};white-space:normal;box-shadow:0 1px 3px rgba(0,0,0,.3)">${text}</div>`;
+  /** The album of the photos taken from ToolMap, opened, and the details of photo 1 as a gallery shows them (the date,
+   *  the file, the place when the file has one). v: 'A' nothing but the photo taken (recommended), 'B' also the image
+   *  of a KMZ imported before the walk (and the photos restored without their original), 'C' as B, and the direction
+   *  and the place of the shot written in the original. Orange frames: what ToolMap added; orange notes: what the
+   *  preview explains. Neither is in the phone. */
   function writes(v) {
-    const on = GAL_ON, on2 = GAL_ON2, tw = (CW - 32 - 8) / 3, more = v !== 'A';
+    const on = GAL_ON, on2 = GAL_ON2, tw = (CW - 32 - 8) / 3, more = v !== 'A', c = v === 'C';
+    const frame = (x, y, w, hh, r) => box(x, y, w, hh, `border:2px solid ${MARK};border-radius:${r}px`);
     let h = fill(0, 0, CW, CH, '#FFFFFF') + P.statusBar(false) +
       box(4, 34, 48, 48, 'display:flex;align-items:center;justify-content:center', ic('arrow_back', on, 24)) +
       tx(60, 36, 'ToolMap', 'titleLarge', on) + tx(60, 64, `${more ? 4 : 3} photos · DCIM/ToolMap`, 'bodyMedium', on2);
@@ -874,21 +886,24 @@
     arts.forEach((a, i) => {
       const x = 16 + (i % 3) * (tw + 4), y = gy + Math.floor(i / 3) * (tw + 4);
       h += `<div style="position:absolute;left:${x}px;top:${y}px">${P.pic(a, tw, tw, 4)}</div>`;
-      if (a === 'abri') h += box(x - 4, y - 4, tw + 8, tw + 8, `border:2px solid ${MARK};border-radius:8px`);
+      if (a === 'abri') h += frame(x - 4, y - 4, tw + 8, tw + 8, 8);
     });
-    let y = gy + (more ? 2 : 1) * (tw + 4) + 8;
-    if (more) { h += tx(16, y, "En bas : l'image du KMZ importé avant la marche (« Abri Simond »)", 'bodySmall', on2); y += 28; } else y += 12;
-    // The details of photo 1, as a gallery shows them.
-    const row = (yy, icon, a, b, mark) => `<div style="position:absolute;left:32px;top:${yy}px;display:flex;align-items:flex-start;gap:16px">${ic(icon, on2, 24)}<div><div style="${tcss('bodyLarge', on)}">${a}</div>${b ? `<div style="${tcss('bodySmall', on2)}">${b}</div>` : ''}</div></div>` +
-      (mark ? box(22, yy - 8, CW - 44, 58, `border:2px solid ${MARK};border-radius:10px`) : '');
-    const c = v === 'C', rows = c ? 4 : 3, hh = 56 + rows * 60;
+    if (more) {
+      const nx = 16 + tw + 4 + 12;
+      h += markNote(nx, gy + tw + 4 + tw / 2, CW - 16 - nx, "L'image du « Refuge du Requin », un point d'un KMZ importé avant la marche, mise dans l'album par ToolMap", true);
+    }
+    let y = gy + (more ? 2 : 1) * (tw + 4) + 12;
+    const row = (yy, icon, a, b) => `<div style="position:absolute;left:32px;top:${yy}px;display:flex;align-items:flex-start;gap:16px">${ic(icon, on2, 24)}<div><div style="${tcss('bodyLarge', on)}">${a}</div>${b ? `<div style="${tcss('bodySmall', on2)}">${b}</div>` : ''}</div></div>`;
+    const hh = 56 + (c ? 3 : 2) * 60;
     h += box(16, y, CW - 32, hh, 'border-radius:16px;background:#F1F0F4') + tx(32, y + 16, 'Détails', 'titleMedium', on);
     let ry = y + 56;
     h += row(ry, 'schedule', '8 déc. 2026 · 10:42', 'Appareil photo du téléphone'); ry += 60;
     h += row(ry, 'image', 'ToolMap_20261208_104212.jpg', '4000 × 3000 · 3,6 Mo · DCIM/ToolMap'); ry += 60;
-    h += c ? row(ry, 'place', '45.87942, 6.88951', 'Lieu écrit par ToolMap', true) : row(ry, 'place', 'Aucun lieu', "L'appareil photo n'en a pas noté (son réglage)");
-    ry += 60;
-    if (c) h += row(ry, 'explore', 'Direction 240° SW', 'Écrite par ToolMap', true);
+    // C: the place written by ToolMap, which the gallery shows; the direction is in the file too, but not shown.
+    if (c) h += row(ry + 10, 'place', '45.87942, 6.88951') + frame(22, ry - 8, CW - 44, 58, 10);
+    h += markNote(16, y + hh + 12, CW - 32, c
+      ? "Cadre orange\u00A0: le lieu de la prise de vue, écrit par ToolMap dans l'original. Il y écrit aussi la direction, 240°\u00A0SW\u00A0: les galeries courantes ne la montrent pas."
+      : "Pas de lieu\u00A0: l'appareil photo est réglé pour ne pas en noter, et ToolMap n'écrit rien dans l'original.");
     return h + P.gestureBar(L) + markLabel(CW / 2, CH - 72, 'Schéma de la galerie du téléphone');
   }
   S['15-ecrit-A'] = () => writes('A');

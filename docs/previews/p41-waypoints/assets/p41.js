@@ -100,7 +100,8 @@
       <path d="M0 236 Q70 222 140 228 Q210 236 270 222 Q330 208 400 212 L400 236 Q330 232 272 246 Q206 262 138 252 Q70 244 0 262Z" fill="url(#${id}c)"/>
       <path d="M0 236 Q70 222 140 228 Q210 236 270 222 Q330 208 400 212" stroke="#FFFFFF" stroke-width="3" fill="none" opacity=".8"/>
       <path d="M150 300 Q170 270 182 250 M196 300 Q206 272 214 248" stroke="#C9D6E0" stroke-width="5" fill="none" stroke-linecap="round"/>`,
-    // The meeting point of a group: a hut on the glacier, skis planted in the snow.
+    // A hut on the glacier, skis planted in the snow: the image of « Refuge du Requin », a point of a KMZ imported
+    // before the walk (15-ecrit-B, -C).
     abri: (id) => `<defs><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A78C0"/><stop offset="1" stop-color="#CFE2F2"/></linearGradient></defs>
       <rect width="400" height="300" fill="url(#${id}s)"/>
       <path d="M0 150 L70 110 L120 128 L190 80 L250 120 L310 96 L400 132 L400 300 L0 300Z" fill="#BCCBD8"/>

@@ -24,7 +24,8 @@ premier.
 
 À regarder : aujourd'hui, `08-sauvegarde-actuel.png` (la sauvegarde de ToolMap, sans photos) ; A :
 `14-galerie-effacee-A.png`, `07-qualite.png` (colonne « Copie de ToolMap »), `08-sauvegarde-A.png` ; B :
-`14-galerie-effacee-B.png`, `14-sauvegarde-originaux.png` ; pour toutes : `14-galerie.png`, `03-visionneuse.png`.
+`14-galerie-effacee-B.png`, `14-sauvegarde-originaux.png` ; C : `14-sauvegarde-originaux.png`,
+`14-galerie-effacee-A.png` (pas d'image à part : voir C) ; pour toutes : `14-galerie.png`, `03-visionneuse.png`.
 
 Votre réponse à Q4 : « pas de choix — Prise avec l'app photo du téléphone, donc dossier dans la gallerie ». La photo
 prise depuis ToolMap est rangée dans la galerie (son dossier : Q17 bis), à sa pleine qualité : c'est l'original de votre
@@ -44,25 +45,31 @@ waypoint » ne l'efface jamais de la galerie.
   vignette dit « Effacée » et le cône disparaît (`14-galerie-effacee-B.png`). La sauvegarde de ToolMap lit les originaux
   dans la galerie : 14,4 Mo pour 4 photos au lieu de 2,0 (`14-sauvegarde-originaux.png`). Après une réinstallation de
   ToolMap, il ne lit plus ces originaux (il ne demande pas l'accès à toutes les photos du téléphone) et n'en a aucune
-  copie : restaurée avec sa ligne « Photos », sa sauvegarde les lui rend ; sinon, chaque vignette dit « Dans la
-  galerie », sans la photo, le cône reste, et la visionneuse propose « Ouvrir dans la galerie » et « Choisir de nouveau
-  dans la galerie… ».
-- **C** : une **copie entière** : rien ne se perd, mais chaque photo prend deux fois sa place sur le téléphone ;
-  sauvegarde de 14,4 Mo.
+  copie : restaurée avec sa ligne « Photos », sa sauvegarde les lui rend, mais en Q19 A dans son dossier privé, alors
+  que l'original est encore dans la galerie : chaque photo prend alors deux fois sa place, comme en C ; sinon, chaque
+  vignette dit « Dans la galerie », sans la photo, le cône reste, et la visionneuse propose « Ouvrir dans la galerie »
+  et « Choisir de nouveau dans la galerie… ».
+- **C** : une **copie entière** : rien ne se perd, mais chaque photo prend deux fois sa place sur le téléphone (3,6 Mo
+  dans la galerie et 3,6 Mo chez ToolMap, dans les aperçus). Pas d'image à part, ses écrans sont déjà dessinés : la
+  sauvegarde de ToolMap est celle de `14-sauvegarde-originaux.png`, 14,4 Mo pour 4 photos (21,8 Mo en tout), sa ligne
+  « Photos » disant « 4 photos des waypoints », car elle lit les copies ; tant que l'original est dans la galerie, la
+  visionneuse est `03-visionneuse.png`, comme en A et B ; s'il en part, c'est `14-galerie-effacee-A.png` avec une copie
+  de 4000 × 3000 au lieu de 2048 × 1536, aussi nette que l'original ; après une réinstallation, rien ne manque.
 
 ### Q17 bis. Les photos prises depuis ToolMap : dans quel dossier de la galerie ?
 
 À regarder : aujourd'hui, `14-galerie-actuel.png` (ToolMap ne met aucune photo dans la galerie) ; A : `14-galerie.png` ;
 B : `14-galerie-B.png`.
 
-Votre réponse à Q4 dit « dossier dans la gallerie », sans dire lequel ; c'est ToolMap qui le choisit quand il prépare le
+Votre réponse à Q4 dit « dossier dans la gallerie », sans dire lequel, et se lit de deux façons : un dossier à part dans
+la galerie (A), ou le dossier où l'appareil photo range ses photos (B). C'est ToolMap qui le choisit quand il prépare le
 fichier que l'appareil photo remplit. Une photo choisie dans la galerie reste toujours où elle était (le panneau, dans
 « Appareil photo »). Les schémas montrent la photo la plus récente d'abord, comme la galerie d'un téléphone.
 
 - **A (recommandée)** : un album à elles, **« ToolMap »** (`DCIM/ToolMap`, `14-galerie.png`) : on retrouve d'un coup
-  d'œil les photos des waypoints, et c'est au plus près du « dossier dans la gallerie » de votre réponse. Selon
-  l'application de sauvegarde en ligne, ce dossier peut être à cocher dans ses réglages : Google Photos, par exemple,
-  prend d'office le dossier de l'appareil photo, les autres quand on les coche.
+  d'œil les photos des waypoints, sans les chercher parmi les autres. Selon l'application de sauvegarde en ligne, ce
+  dossier peut être à cocher dans ses réglages : Google Photos, par exemple, prend d'office le dossier de l'appareil
+  photo, les autres quand on les coche.
 - **B** : le dossier de **l'appareil photo** (`DCIM/Camera`, `14-galerie-B.png`) : les photos s'y mêlent aux autres,
   comme si on les avait prises hors de ToolMap, et partent avec elles dans la sauvegarde en ligne.
 
@@ -97,14 +104,17 @@ recommandait les cônes d'office, en A.
 
 À regarder : aujourd'hui, `14-galerie-actuel.png` (ToolMap n'écrit rien dans la galerie) ; A : `15-ecrit-A.png` ; B :
 `15-ecrit-B.png` ; C : `15-ecrit-C.png` (l'album « ToolMap » ouvert, et les détails de la photo 1, prise par un appareil
-photo réglé pour ne pas noter le lieu).
+photo réglé pour ne pas noter le lieu, comme une galerie les montre). Cadres orange : ce que ToolMap ajoute ; notes
+orange : les explications de l'aperçu, pas des textes de la galerie.
 
 Au-delà de la photo prise, que l'appareil photo du téléphone écrit lui-même dans la galerie (Q4), ToolMap pourrait y
 écrire trois choses que vos réponses ne disent pas :
 
-1. dans l'original, la **direction et le lieu** de la prise de vue (données EXIF) : l'appareil photo n'écrit jamais la
-   direction, et le lieu seulement si son réglage le permet ;
-2. dans l'album, les **images d'un KMZ importé** (celle d'« Abri Simond ») ;
+1. dans l'original, la **direction et le lieu** de la prise de vue (données EXIF) : l'appareil photo n'écrit presque
+   jamais la direction (certaines applications d'appareil photo l'écrivent), et le lieu seulement si son réglage le
+   permet ;
+2. dans l'album, les **images d'un KMZ importé** (dans les aperçus : celle du « Refuge du Requin », un point d'un KMZ
+   importé avant la marche) ;
 3. dans l'album, avec Q17 B, les **originaux rendus par une restauration** de la sauvegarde de ToolMap.
 
 - **A (recommandée)** : **rien d'autre** que la photo prise (`15-ecrit-A.png`). L'original reste tel que l'appareil
@@ -113,13 +123,13 @@ Au-delà de la photo prise, que l'appareil photo du téléphone écrit lui-même
   restent dans le dossier privé de ToolMap. Ainsi, une photo partagée depuis la galerie, par une messagerie, ne dit où
   elle a été prise que si l'appareil photo l'a noté, selon votre réglage.
 - **B** : l'original intact, mais les images d'un KMZ importé et les photos restaurées **entrent dans l'album**
-  (`15-ecrit-B.png` : l'image d'« Abri Simond », en bas) : la galerie, ses autres applications et la sauvegarde en ligne
-  les voient. Après une réinstallation, ToolMap ne voit plus ce qu'il avait mis dans l'album : une restauration y
+  (`15-ecrit-B.png` : l'image du « Refuge du Requin », en bas) : la galerie, ses autres applications et la sauvegarde en
+  ligne les voient. Après une réinstallation, ToolMap ne voit plus ce qu'il avait mis dans l'album : une restauration y
   mettrait des doubles.
 - **C** : comme B, et ToolMap **écrit dans l'original** la direction et le lieu de la prise de vue (`15-ecrit-C.png`),
-  même quand l'appareil photo est réglé pour ne pas noter le lieu : la galerie les montre, mais la position part alors
-  avec toute photo partagée depuis la galerie, pas seulement avec celles que partage ToolMap (Q12 A ne parlait que de
-  celles-là).
+  même quand l'appareil photo est réglé pour ne pas noter le lieu : la galerie montre le lieu (les galeries courantes ne
+  montrent pas la direction, qui reste dans le fichier), et la position part alors avec toute photo partagée depuis la
+  galerie, pas seulement avec celles que partage ToolMap (Q12 A ne parlait que de celles-là).
 
 Les trois écritures se choisissent aussi une à une (par exemple « Q19 : 2 oui, 1 et 3 non »).
 
@@ -130,14 +140,16 @@ Les trois écritures se choisissent aussi une à une (par exemple « Q19 : 2 oui
 
 Votre réponse à Q2 : « b, appareil du téléphone ». Le texte de B disait : « pas de direction (elle ne pourrait être lue
 qu'au retour dans ToolMap, une fois le téléphone baissé : elle serait fausse). La direction se règle alors à la main,
-photo par photo ». L'écran « Direction de la photo » est nouveau : il ne lit pas la boussole d'office au retour ; on
-vise de nouveau, exprès, ce que montre la photo, quelques secondes après l'avoir prise, au même endroit.
+photo par photo ». L'écran « Direction de la photo » est nouveau : il ne note pas la direction d'office ; il suit la
+boussole dès qu'il s'ouvre, on vise de nouveau, exprès, ce que montre la photo, quelques secondes après l'avoir prise,
+au même endroit, et « Garder la direction » la note.
 
 - **A (recommandée)** : après chaque photo, l'écran **« Direction de la photo »** s'ouvre (`02-direction.png`) : la
   carte centrée sur le lieu de la prise de vue, au zoom 17 au moins, et le cône qui suit la boussole du téléphone pointé
   vers ce que montre la photo ; « Garder la direction » la note, un doigt sur le cône la règle à la main, ✕ garde la
   photo sans direction. Sans cet écran, une photo de l'appareil photo du téléphone n'a pas de cône tant qu'on n'a pas
-  réglé sa direction à la main ; avec lui, c'est un geste de quelques secondes, la vue encore sous les yeux.
+  réglé sa direction à la main (sauf la rare application d'appareil photo qui l'écrit) ; avec lui, c'est un geste de
+  quelques secondes, la vue encore sous les yeux.
 - **B** : la lettre de Q2 B : **pas d'écran** après la photo (`02-retour-B.png` : retour à la fiche, la photo 4 au bout
   de la bande, sans direction ni cône). La direction se règle plus tard, à la main, photo par photo : ⋮ de la
   visionneuse ▸ « Régler la direction » (`03-visionneuse-menu.png`), qui ouvre le même écran, cône à tourner au doigt.
@@ -215,8 +227,9 @@ reste dans la galerie.
 
 **Réponse du 9 décembre, sans choix.** Réponse transmise : « pas de choix — Prise avec l'app photo du téléphone, donc
 dossier dans la gallerie ». La photo est rangée dans un dossier de la galerie (Q17 bis : l'album « ToolMap »,
-`14-galerie.png`, recommandé) ; la visionneuse le dit et l'ouvre (`03-visionneuse-menu.png` : « Ouvrir dans la
-galerie » remplace « Enregistrer dans la galerie »). Restent Q17, Q17 bis et Q19.
+`14-galerie.png`, recommandé, ou le dossier de l'appareil photo, `14-galerie-B.png`) ; la visionneuse le dit et l'ouvre
+(`03-visionneuse-menu.png` : « Ouvrir dans la galerie » remplace « Enregistrer dans la galerie »). Restent Q17, Q17 bis
+et Q19.
 
 À regarder : `03-visionneuse.png`, `03-visionneuse-menu.png`.
 
@@ -351,8 +364,8 @@ n'existe plus : la photo y est déjà (Q4).
 
 *Note du 9 décembre* : A cite encore « Enregistrer dans la galerie », retiré depuis (Q4). Et la photo est maintenant
 prise par l'appareil photo du téléphone (Q2 B) : son fichier porte la date, la position selon le réglage de l'appareil
-photo, jamais la direction ; ToolMap écrit la position et la direction dans les copies qu'il partage (« Photos et
-position », KMZ, « Partager cette photo »), et dans l'original de la galerie seulement en Q19 C.
+photo, presque jamais la direction ; ToolMap écrit la position et la direction dans les copies qu'il partage (« Photos
+et position », KMZ, « Partager cette photo »), et dans l'original de la galerie seulement en Q19 C.
 
 ---
 

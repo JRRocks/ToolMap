@@ -12,7 +12,7 @@ ce que j'en ai fait est au § 12. Quatrième version : la troisième (commit b28
 7 points et ce que j'en ai fait sont au § 13. Cinquième et sixième versions : les contre-essais du 6fb5d96 (5 points,
 § 14) et du 8e6f98f (4 points, § 15). Septième version : les choix de l'utilisateur du 9 décembre, Q1 à Q16 (§ 16,
 commits e26915a à 7ab9381). Huitième version : le contre-essai de ces choix par la session principale, onze points et
-une question Q17 bis (§ 17).
+une question Q17 bis (§ 17). Neuvième version : le contre-essai de la huitième et de la fusion, cinq défauts (§ 18).
 
 ## 1. Ce que j'ai fait
 
@@ -179,8 +179,9 @@ Tous les écrans racontent la même sortie, avec les mêmes valeurs d'un écran 
 | Téléphone | celui des captures : émulateur, 411 × 914 dp, ToolMap 0.4.293 en français |
 | Votre position | centre de Chamonix (45.9237, 6.8694, 1035 m, lieu public) : la position de l'émulateur des captures |
 | Waypoint « Aiguille du Midi » | 45.87861, 6.88750, 3842 m, « Gare du telepherique » ; depuis votre position : 5,21 km, cap 164° S |
-| Ses photos | 1 : l'arête, 240° SW, prise avec l'appareil photo du téléphone le 8 déc. à 10:42, à 45.87942, 6.88951 (180 m du waypoint), direction visée au retour ; 2 : la vallée, 344° N, 11:05, direction réglée à la main ; 3 : un panneau, choisi dans la galerie, sans direction, 11:20. Originaux dans la galerie : album « ToolMap » (1, 2 et la photo de « Séracs »), « Appareil photo » (3) ; exemple de 4000 × 3000 · 3,6 Mo chacun (3 à 12 Mo selon le téléphone). `02-direction` : une photo 4, prise au centre de la carte des captures (45.87754, 6.88596, 3760 m), à 168 m de la gare, vers le sommet, 45° NE (§ 17, point 6). Galeries des schémas : la plus récente d'abord ; « Séracs », photographié à la descente, est la plus récente |
+| Ses photos | 1 : l'arête, 240° SW, prise avec l'appareil photo du téléphone le 8 déc. à 10:42, à 45.87942, 6.88951 (180 m du waypoint), direction visée au retour ; 2 : la vallée, 344° N, 11:05, direction réglée à la main ; 3 : un panneau, choisi dans la galerie, sans direction, 11:20. Originaux dans la galerie : album « ToolMap » (1, 2 et la photo de « Séracs »), « Appareil photo » (3) ; exemple de 4000 × 3000 · 3,6 Mo chacun (3 à 12 Mo selon le téléphone). `02-direction` : une photo 4, prise au centre de la carte des captures (45.87754, 6.88596, 3760 m), à 168 m de la gare, vers le sommet, 45° NE (§ 17, point 6) ; on y est encore : la boîte GPS dit « ↑ 3760 m » (§ 18, point 5 f). Galeries des schémas : la plus récente d'abord ; « Séracs », photographié à la descente, est la plus récente |
 | Autres waypoints | « Séracs » (1 photo, 200°) ; « Abri Simond » (importé d'un GPX, lien « Fiche de l'abri · refuges.info ») |
+| KMZ importé avant la marche | un point, « Refuge du Requin », et son image (une cabane sur le glacier, skis plantés) : seulement dans `15-ecrit-B` et `15-ecrit-C`, où elle entre dans l'album (§ 18, point 2) |
 | Bibliothèque | le dossier du GPX de démonstration (7 traces, 7 waypoints), puis « Séracs », « Aiguille du Midi », « Abri Simond », du plus récent au plus ancien comme la liste les range : « 7 traces · aucun itinéraire · 10 waypoints », 11 après « Waypoint 1 » ; les captures disent 8 waypoints : les quatre « actuel » sont retouchés et le disent (§ 12, point 4) |
 | Photos des waypoints | 4 photos : originaux 14,4 Mo, dans la galerie ; copies de ToolMap 2,0 Mo (Q17 A) ; KMZ d'« Aiguille du Midi » et ses 3 originaux : 10,8 Mo (1,5 Mo avec des copies, avant le choix de Q3 B) |
 | Groupe | « Pixel 8 » ; son point « Crevasse ouverte », encore 1 h 40 ; photo envoyée : 480 × 360 · 10 Ko (Q9 A) |
@@ -365,7 +366,7 @@ P41.14.3 Q17 bis et Q20, P41.14.4 Q18, P41.14.5 Q19.
 | **P41.14.1** Modèle, copies, base | `WaypointPhoto` (`:core` : lien vers l'original de la galerie, son nom et son poids, la copie, la direction et sa provenance, le lieu de la prise de vue, l'angle de champ, la source) ; table `waypoint_photos`, base version 4 (`AutoMigration(3, 4)`) ; dossier privé `photos/` et copie de 2048 px (Q17 A, ouverte) ; lecture de l'EXIF ; ménage au démarrage : fichiers sans ligne, entrées de la galerie restées en attente plus de 24 h, originaux partis de la galerie (§ 4.3 de la spécification) ; `TrackRepository` (ajouter, retirer, ordonner, compter) | migration testée (Robolectric) sur une base version 3 : données gardées ; retirer une photo efface sa copie et sa ligne, jamais l'original de la galerie ; supprimer un waypoint efface ses copies, les originaux restent ; un fichier sans ligne de plus de 24 h est effacé ; un original effacé de la galerie : la copie prend le relais (Q17 A) ; aucune erreur silencieuse (`SilentFailureTest`) |
 | **P41.14.2** Galerie, fiche, dialogue, visionneuse | sélecteur de photos (10 au plus, droit de relire gardé) ; bande de vignettes et tuile « Photo » (Q1 A), thèmes clair et sombre ; bloc « Photos » du dialogue ; visionneuse (glisser, pincer ; ⋮ en texte seul : Partager cette photo, Ouvrir dans la galerie, Mettre en premier, Régler la direction, Retirer du waypoint) ; original parti de la galerie ; liens du GPX montrés ; « … et ses 3 photos (elles restent dans la galerie) » à la suppression | rendus Robolectric en `fr-FR` de la fiche (claire, sombre), du dialogue (clavier sorti compris) et de la visionneuse (original présent et parti) conformes aux aperçus validés ; sur l'émulateur : 3 photos choisies dans la galerie apparaissent dans l'ordre, « Mettre en premier » change l'ordre, « Ouvrir dans la galerie » ouvre la photo dans la galerie, « Retirer du waypoint » l'y laisse ; un lien d'un GPX importé s'ouvre dans le navigateur |
 | **P41.14.3** Appareil photo du téléphone, direction | permission `CAMERA` demandée d'abord, `WRITE_EXTERNAL_STORAGE` sur Android 8 et 9 ; entrée de la galerie créée par ToolMap (`DCIM/ToolMap`, Q17 bis A, ouverte ; `IS_PENDING`), `ACTION_IMAGE_CAPTURE` avec `EXTRA_OUTPUT`, retour annulé ou sans photo ; repli par un fichier de ToolMap si l'appareil photo ne peut pas écrire l'entrée en attente (§ 14 de la spécification) ; écran « Direction de la photo » après chaque photo (Q20 A, ouverte) : boussole selon l'axe de l'objectif, déclinaison, moyenne de la dernière demi-seconde, « Boussole à calibrer », cône tourné au doigt, « Lue dans la photo » ; « Régler la direction » ; angle de champ ; lieu de la prise de vue | tests JVM : téléphone droit tourné vers l'est = 90°, moyenne de 350° et 10° = 0°, 26 mm = 67° sur la largeur d'une photo 4:3 ; Robolectric : entrée créée, confirmée, effacée à l'annulation ; sur l'émulateur (caméra simulée, capteurs virtuels réglés) : la photo est dans l'album « ToolMap », sans double dans « Appareil photo », sa direction gardée à 2° près de celle donnée aux capteurs, et l'appareil photo de l'émulateur écrit bien l'entrée en attente (sinon le repli) ; sur le téléphone de l'utilisateur : à 10° près d'un repère connu, avec l'appareil photo du fabricant |
-| **P41.14.4** Cône sur la carte | couche des cônes de taille fixe à l'écran, tournés avec la carte, sous le voile de la fiche ; pastille (Q5 A) ; cônes à partir du zoom 17 que dit l'application, `LayerZoom.cameraRange(17, null).minZoom` (Q18) ; ceux du waypoint touché seulement (Q18 A, ouverte) ; cône foncé de la photo affichée ; origine et pointillé (Q6 A) ; mêmes cônes pour les points du groupe | test JVM du seuil : un cône au zoom affiché 16,5, aucun à 16,49 ; captures de l'émulateur aux zooms 16, 17 et 18 : pastilles seules au 16, puis cônes de même taille à l'écran, conformes aux aperçus `04-*` ; mesure de la carte (protocole de `docs/specs/performance.md`) sans écart notable avec 100 waypoints à photos |
+| **P41.14.4** Cône sur la carte | couche des cônes de taille fixe à l'écran, tournés avec la carte, sous le voile de la fiche ; pastille (Q5 A) ; cônes à partir du zoom 17 que dit l'application, `LayerZoom.cameraRange(17, null, mapping).minZoom` avec le mapping de la carte, `ZoomMapping.forScreen(density, tileMagnification)` (Q18) ; ceux du waypoint touché seulement (Q18 A, ouverte) ; cône foncé de la photo affichée ; origine et pointillé (Q6 A) ; mêmes cônes pour les points du groupe | test JVM du seuil, avec `ZoomMapping.STANDARD` et avec `ZoomMapping.forScreen(2.625, 1.0)` (l'émulateur) : un cône au zoom affiché 16,5, aucun à 16,49 ; captures de l'émulateur aux zooms 16, 17 et 18 : pastilles seules au 16, puis cônes de même taille à l'écran, conformes aux aperçus `04-*` ; mesure de la carte (protocole de `docs/specs/performance.md`) sans écart notable avec 100 waypoints à photos |
 | **P41.14.5** Partage hors de ToolMap, KMZ | feuille « Partager » (Q7 A) ; originaux copiés dans `cache/exports/`, position et direction écrites dans ces copies (Q12 A), jamais dans l'original de la galerie (Q19 A, ouverte) ; `KmlWriter` ; export KMZ (fiche ; « Exporter en KMZ… » du ⋮ des lignes et des dossiers) et import des images d'un KMZ, gardées dans le dossier privé (Q8 A, Q19 A) | tests JVM : aller-retour KMZ (mêmes photos, ordre et directions), chemins `..` ou absolus refusés, image de plus de 20 Mo et archive de plus de 200 Mo refusées ; la copie partagée porte la position et la direction, l'original de la galerie reste identique octet pour octet ; sur l'émulateur : la feuille d'Android reçoit les photos et le texte ; un KMZ exporté puis réimporté donne le même waypoint |
 | **P41.14.6** Photo dans le groupe | bloc photo dans la forme du point, tiré de la copie de ToolMap (de l'original en Q17 B), réduit à 11 776 octets (Q9 A) ; dialogue d'envoi (interrupteur, choix de la photo) ; feuille du point reçu et son cône ; « Garder dans mes waypoints » avec la photo **et le symbole** ; limite par membre (Q10 A) | tests JVM du bloc (écriture, lecture, bloc tronqué, version inconnue, image vide) et de la réduction (une photo ordinaire et une image de feuillage tiennent) ; un point avec photo tient dans 17 000 caractères une fois chiffré ; le lecteur d'aujourd'hui lit ce point et ignore la photo (test de non-régression) ; `firebase/database.rules.json` inchangé ; essai à deux émulateurs, puis sur deux téléphones par l'utilisateur |
 | **P41.14.7** Sauvegarde et stockage | rubrique `photos` et format 3, ligne « Photos » à part (Q11 A), qui contient les copies (Q17 A, ouverte ; les originaux lus dans la galerie en B) ; `photos` restaurée seulement avec `database` ; « Photo absente » ; après une réinstallation, chaque photo montrée depuis sa copie ; jauge à trois parts et total de la sauvegarde ; poids des copies dans la jauge et la légende du stockage, même couleur ; `docs/specs/backup-format.md` complété | tests JVM : manifeste du format 3, restauration de `photos` sans `database` refusée ; sur l'émulateur : sauvegarde avec photos, données de l'application effacées, restauration : photos revenues (les copies), « Ouvrir dans la galerie » marche encore ; une version d'aujourd'hui (format 2 au plus) qui ouvre ce fichier dit « Cette sauvegarde vient d'une version plus récente de ToolMap : mettez l'application à jour. » |
@@ -386,10 +387,11 @@ effort) et peut passer avant.
 1. **Photos des waypoints** : l'original reste dans la galerie du téléphone, dans une entrée créée par ToolMap
    (`DCIM/ToolMap`, Q17 bis A) ; ToolMap en garde une copie de 2048 px dans un dossier privé (Q17 A) et une table Room
    `waypoint_photos` (base version 4) ; le modèle `Waypoint` et le GPX ne changent pas.
-2. **Direction de prise de vue** : l'appareil photo du téléphone (Q2 B) n'en donne pas ; ToolMap la demande après la
-   photo, sur l'écran « Direction de la photo » (Q20 A) : boussole selon l'axe de l'objectif
-   (`remapCoordinateSystem(AXIS_X, AXIS_Z)`), en degrés vrais (déclinaison ajoutée), visée exprès ; aucune direction
-   plutôt qu'une direction lue à l'insu. CameraX reste à la lecture des QR codes.
+2. **Direction de prise de vue** : l'appareil photo du téléphone (Q2 B) n'en écrit presque jamais (ToolMap la lit quand
+   elle y est) ; ToolMap la demande après la photo, sur l'écran « Direction de la photo » (Q20 A) : boussole selon l'axe
+   de l'objectif (`remapCoordinateSystem(AXIS_X, AXIS_Z)`), en degrés vrais (déclinaison ajoutée), visée exprès :
+   l'écran suit la boussole dès qu'il s'ouvre, mais seul « Garder la direction » la note, jamais d'office ; aucune
+   direction plutôt qu'une direction notée sans viser. CameraX reste à la lecture des QR codes.
 3. **Ce que ToolMap écrit dans la galerie** : la photo prise, rien d'autre (Q19 A) ; l'original n'est jamais modifié, la
    position et la direction ne sont écrites que dans les copies que ToolMap partage ou exporte (Q12 A).
 4. **Photo d'un point du groupe** : dans la forme du message `POINT` d'un waypoint (WebP de 11 776 octets au plus, bloc
@@ -401,8 +403,9 @@ effort) et peut passer avant.
    et de chemin.
 7. **Effacement de tuiles par zone** : `StorageManager.purgeArea` dans un travail en arrière-plan, compactage seulement
    s'il y a la place ; pour un téléchargement, ses tuiles moins celles des autres zones terminées.
-8. **Seuil des cônes** : `LayerZoom.cameraRange(17, null)`, la règle des plages de zoom des calques (ADR-123), pour que
-   « zoom 17 » soit celui que dit l'application.
+8. **Seuil des cônes** : `LayerZoom.cameraRange(17, null, mapping)`, avec le mapping de la carte
+   (`ZoomMapping.forScreen(density, tileMagnification)`, comme les calques), la règle des plages de zoom des calques
+   (ADR-123), pour que « zoom 17 » soit celui que dit l'application, quelle que soit la netteté choisie.
 
 ## 10. Domaines réseau fermés et refus
 
@@ -953,10 +956,10 @@ retirées) et suivant (spécifications, questions, ce rapport).
 Réponses citées mot pour mot depuis le contre-essai (§ 17, point 7) ; ce tableau les résumait d'abord.
 
 Q2 B disait « pas de direction (elle ne pourrait être lue qu'au retour dans ToolMap, une fois le téléphone baissé : elle
-serait fausse) ». Avec ce choix, la direction se donne au retour par un geste voulu, pas par une lecture à l'insu : on
-vise de nouveau ce que montre la photo, quelques secondes après, au même endroit, ou on tourne le cône d'un doigt ; ✕
-garde la photo sans direction. C'est l'écran `02-direction`, un outil sur la carte construit comme « Enregistrer une
-zone ». Cet écran n'était pas dans le texte de Q2 B : il est posé depuis en question, Q20 (§ 17, point 4).
+serait fausse) ». Avec ce choix, la direction se donne au retour par un geste voulu, jamais notée d'office : on vise de
+nouveau ce que montre la photo, quelques secondes après, au même endroit, ou on tourne le cône d'un doigt ; ✕ garde la
+photo sans direction. C'est l'écran `02-direction`, un outil sur la carte construit comme « Enregistrer une zone ». Cet
+écran n'était pas dans le texte de Q2 B : il est posé depuis en question, Q20 (§ 17, point 4).
 
 Deux contraintes d'Android trouvées en écrivant le § 5 de la spécification : ToolMap déclare déjà la permission
 `CAMERA` (QR codes), et Android refuse alors `ACTION_IMAGE_CAPTURE` tant qu'elle n'est pas accordée : ToolMap doit la
@@ -979,8 +982,9 @@ de 256 px, `fr.toolmap.core.geo.ZoomMapping`, et MapLibre compte autrement : la 
 `minZoom(mapping.toCameraZoom(17.0))`). Les deux images sont donc à ce zoom : `04-cone-17-office.png` (tous les cônes
 dessinés d'office, A, recommandée) et `04-cone-17-toucher.png` (« Séracs » touché, ses cônes seulement, B). Au-dessous
 du zoom 17, les deux lectures donnent la même carte, la pastille seule : il faudrait une capture au zoom 16 pour la
-dessiner (demandée plus bas). Q18, en tête de `questions.md`, pose le choix. Corrigé au § 17 (points 1 et 5) : le
-seuil est `LayerZoom.cameraRange(17, null).minZoom`, et les lettres de Q18 sont inversées (A : au toucher, recommandée).
+dessiner (demandée plus bas). Q18, en tête de `questions.md`, pose le choix. Corrigé au § 17 (points 1 et 5) et au § 18
+(point 1) : le seuil est `LayerZoom.cameraRange(17, null, mapping).minZoom`, avec le mapping de la carte, et les lettres
+de Q18 sont inversées (A : au toucher, recommandée).
 
 ### Les captures du SCAN 25
 
@@ -1074,16 +1078,17 @@ choix. Commits 803d286 (spécifications, aperçus, `index.html`), 24874f3 (quest
 4. **L'écran « Direction de la photo » : Q20.** A, recommandée : l'écran après chaque photo (`02-direction`) ; B : la
    lettre de Q2 B, pas d'écran, la photo revient sans direction ni cône (`02-retour-B`, nouvelle), sa direction réglée
    plus tard par ⋮ ▸ « Régler la direction » (`03-visionneuse-menu`). Aujourd'hui : `01-fiche-actuel` (un waypoint n'a
-   pas de photo). Ce qui justifie A : l'écran ne lit pas la boussole à l'insu, on vise exprès, la vue encore sous les
-   yeux ; sans lui, une photo de l'appareil photo du téléphone n'a pas de cône tant qu'on ne la règle pas à la main.
-   Spécification § 5.
-5. **Seuil du zoom 17.** La couche des cônes prend `LayerZoom.cameraRange(17, null).minZoom`, c'est-à-dire
-   `mapping.toCameraZoom(16.5)`, la règle des plages de zoom des calques (ADR-123) : la carte dit 17 dès le zoom affiché
-   16,5 (`LayerZoom.shownZoom` arrondit), et `toCameraZoom(17.0)` laissait un demi-zoom, de 1:19 444 à 1:13 749, où elle
-   disait 17 sans aucun cône. Échelles tirées de `ScaleBar.denominator` à la latitude des captures et à la densité de
-   l'émulateur (2,625) : 1:19 444 au zoom affiché 16,5, 1:13 749 à 17,0, 1:9 722 à 17,5. Spécification § 8 et § 13
-   (test : un cône au zoom affiché 16,5, aucun à 16,49) ; Q18 et la section 4 d'`index.html` disent « de 1:19 444 à
-   1:9 722 ».
+   pas de photo). Ce qui justifie A : l'écran ne note pas la direction d'office (il suit la boussole dès qu'il s'ouvre,
+   « Garder la direction » la note), on vise exprès, la vue encore sous les yeux ; sans lui, une photo de l'appareil
+   photo du téléphone n'a presque jamais de cône tant qu'on ne la règle pas à la main. Spécification § 5.
+5. **Seuil du zoom 17.** La couche des cônes prend `LayerZoom.cameraRange(17, null, mapping).minZoom`, avec le mapping
+   de la carte (formule complétée au § 18, point 1), c'est-à-dire `mapping.toCameraZoom(16.5)`, la règle des plages de
+   zoom des calques (ADR-123) : la carte dit 17 dès le zoom affiché 16,5 (`LayerZoom.shownZoom` arrondit), et
+   `toCameraZoom(17.0)` laissait un demi-zoom, de 1:19 444 à 1:13 749, où elle disait 17 sans aucun cône. Échelles
+   tirées de `ScaleBar.denominator` à la latitude des captures et à la densité de l'émulateur (2,625) : 1:19 444 au zoom
+   affiché 16,5, 1:13 749 à 17,0, 1:9 722 à 17,5. Spécification § 8 et § 13 (test, avec `ZoomMapping.STANDARD` et avec
+   `ZoomMapping.forScreen(2.625, 1.0)` : un cône au zoom affiché 16,5, aucun à 16,49) ; Q18 et la section 4
+   d'`index.html` disent « de 1:19 444 à 1:9 722 ».
 6. **`02-direction` recentré.** La spécification veut la carte centrée sur le lieu de la prise de vue. Recentrer sur
    celui de la photo 1 (45.87942, 6.88951) demandait de la carte au-delà du bord droit de la capture, et les tuiles
    d'OpenStreetMap sont fermées à cette session (§ 10). L'aperçu montre donc une photo 4 prise au centre de la carte des
@@ -1112,11 +1117,12 @@ choix. Commits 803d286 (spécifications, aperçus, `index.html`), 24874f3 (quest
     l'avez prévu.
 
 **Q17 bis.** Le « Dites-le s'il faut… » de Q17 décidait à la place de l'utilisateur : c'est maintenant une question. A,
-recommandée : l'album « ToolMap » (`DCIM/ToolMap`, `14-galerie`), au plus près du « dossier dans la gallerie » de la
-réponse ; B : le dossier de l'appareil photo (`DCIM/Camera`, `14-galerie-B`, nouvelle) ; aujourd'hui :
-`14-galerie-actuel` (nouvelle). Ajouté en l'écrivant : une application de sauvegarde en ligne peut ne prendre d'office
-que le dossier de l'appareil photo (Google Photos sauvegarde les autres dossiers quand on les coche) ; dit dans la
-question, la légende et la spécification (§ 4.1, § 14), à vérifier sur un téléphone.
+recommandée : l'album « ToolMap » (`DCIM/ToolMap`, `14-galerie`) ; B : le dossier de l'appareil photo (`DCIM/Camera`,
+`14-galerie-B`, nouvelle) ; aujourd'hui : `14-galerie-actuel` (nouvelle). Ajouté en l'écrivant : une application de
+sauvegarde en ligne peut ne prendre d'office que le dossier de l'appareil photo (Google Photos sauvegarde les autres
+dossiers quand on les coche) ; dit dans la question, la légende et la spécification (§ 4.1, § 14), à vérifier sur un
+téléphone. Depuis le § 18 (point 5 d), la question présente les deux lectures de la note de Q4 : un dossier à part (A),
+ou le dossier de l'appareil photo (B).
 
 **Page de choix** (`index.html`) : Q20 (section 2), Q18 (section 4), Q17 et Q17 bis (section 14), Q19 (section 15,
 nouvelle), chacune avec l'état d'aujourd'hui (« Actuel ») et une image par variante, la recommandée en premier ;
@@ -1174,5 +1180,95 @@ intégrées montraient ces cartes (`docs/previews/IMAGES-RETIREES.md`). Seul con
 captures communes sont les mêmes fichiers des deux côtés ; les 15 captures du SCAN 25 retirées au § 16 n'y sont pas non
 plus ; 7 captures nouvelles arrivent. Rien ne change dans `p41-waypoints/` ni dans les deux spécifications ;
 `.conception-privee` reste à la racine, `version.properties` est inchangé.
+
+## 18. Le contre-essai du 803d286, du 24874f3, du 0a94325 et de la fusion
+
+La session maître a contre-essayé les trois commits du § 17 et la fusion de la branche de conception : conformes, les
+onze points et les trois questions traités, les réponses mot pour mot vérifiées par script, 84 écrans et 84 PNG, les
+comparaisons au pixel justes. Cinq défauts, dont le premier venait de sa propre formule du message précédent.
+
+### Les points et ce que j'en ai fait
+
+1. **Seuil du zoom 17 : le mapping de la carte.** Lu dans le code : la carte prend
+   `ZoomMapping.forScreen(density, tileMagnification)` (`map/MapScreen.kt`), qu'elle passe à `StackToStyle.desired` (les
+   calques) et, par `MapController`, à `StyleApplier.setCoverage` (la couverture), qui le donnent à
+   `LayerZoom.cameraRange` ; sans lui, `cameraRange` prend `ZoomMapping.STANDARD`. La couche des cônes prend donc
+   `LayerZoom.cameraRange(17, null, mapping).minZoom` avec ce mapping, soit `mapping.toCameraZoom(16.5)`. Sur
+   l'émulateur (densité 2,625, netteté par défaut « Nette, comme AlpineQuest », `TileSharpness.SHARP`), les tuiles de
+   256 px sont déclarées en 98 dp (256 / 2,625, arrondi) : décalage log2(512 / 98) ≈ 2,385 ; seuil de la caméra 14,115,
+   soit le zoom affiché 16,5. Avec `STANDARD` (décalage 1), le seuil de la caméra serait 15,5, soit le zoom affiché
+   15,5 + 2,385 ≈ 17,89 : les cônes ne viendraient que quand la pastille dit déjà 18. Écrit dans la spécification (§ 8 :
+   la formule, le mapping, les deux erreurs à éviter ; § 5 : la caméra de « Direction de la photo » à
+   `mapping.toCameraZoom(17.0)` ; § 13 : le test avec `ZoomMapping.STANDARD` et avec
+   `ZoomMapping.forScreen(2.625, 1.0)`, comme `LayerZoomTest` le fait pour les calques) et dans ce rapport (§ 8, ligne
+   P41.14.4 ; § 9, décision 8 ; § 16, note de Q5 ; § 17, point 5).
+2. **L'image du KMZ : un autre point.** « Abri Simond » vient d'un GPX, sans photo, dans tous les autres aperçus.
+   L'image du KMZ importé avant la marche est maintenant celle du « Refuge du Requin », un point qui n'est dans aucun
+   autre aperçu (le même dessin : une cabane sur le glacier, skis plantés). Dans `questions.md` (Q19 : point 2 et B),
+   `index.html` (légende de `15-ecrit-B`), `15-ecrit-B` et `15-ecrit-C` (la note à côté de l'image), la spécification
+   (§ 4.4) et le § 4 de ce rapport (ligne nouvelle « KMZ importé avant la marche »).
+3. **« 45° NE ».** Spécification § 5 : la direction en grand de l'écran est « 45° NE » dans l'aperçu, comme
+   `02-direction` (photo 4).
+4. **Q17 C.** Pas d'image à part, et la question dit pourquoi : ses écrans sont déjà dessinés. La sauvegarde est celle
+   de `14-sauvegarde-originaux` (14,4 Mo pour 4 photos, 21,8 Mo en tout), sa ligne « Photos » disant « 4 photos des
+   waypoints » puisqu'elle lit les copies ; tant que l'original est dans la galerie, la visionneuse est
+   `03-visionneuse`, comme en A et B ; s'il en part, c'est `14-galerie-effacee-A` avec une copie de 4000 × 3000 au lieu
+   de 2048 × 1536 ; après une réinstallation, rien ne manque. Dans `questions.md` (« À regarder » et C) et la légende de
+   `14-sauvegarde-originaux`.
+5. **Retouches.**
+   - a) « Presque jamais » : certaines applications d'appareil photo écrivent `GPSImgDirection`, que ToolMap lit (« Lue
+     dans la photo », spécification § 5). Dans `questions.md` (Q19, point 1 ; note de Q12 ; Q20 A : « sauf la rare
+     application d'appareil photo qui l'écrit »), la spécification (§ 4.2 ; § 5 : étape 4 et Q20 B, la photo revient
+     sans direction, sauf celle de l'appareil photo) et ce rapport (§ 9, décision 2 ; § 17, point 4).
+   - b) Galeries et annotations : en Q19 C, la galerie montre le lieu ; les galeries courantes ne montrent pas la
+     direction, qui reste dans le fichier (Q19 C, spécification § 4.4, légende de `15-ecrit-C`). Les trois schémas
+     `15-ecrit-*` sont redessinés : la carte « Détails » ne montre que ce qu'une galerie montre (la date, le fichier, et
+     en C le lieu, dans un cadre orange) ; les explications sont des notes, blanc sur orange comme l'étiquette « Schéma
+     de la galerie du téléphone » : « Pas de lieu : l'appareil photo est réglé pour ne pas en noter, et ToolMap n'écrit
+     rien dans l'original » (A, B) ; « Cadre orange : le lieu de la prise de vue, écrit par ToolMap dans l'original. Il
+     y écrit aussi la direction, 240° SW : les galeries courantes ne la montrent pas » (C) ; à côté de l'image du KMZ
+     (B, C), « L'image du « Refuge du Requin », un point d'un KMZ importé avant la marche, mise dans l'album par
+     ToolMap ». `15-ecrit-A` change aussi : sa ligne « Aucun lieu · L'appareil photo n'en a pas noté (son réglage) »
+     était une explication de la même sorte. Q19 et la section 15 d'`index.html` disent ce que sont les cadres et les
+     notes.
+   - c) Q20 : l'écran « ne note pas la direction d'office » ; il suit la boussole dès qu'il s'ouvre, et « Garder la
+     direction » la note. Même chose dans la spécification (§ 5), la légende de `02-direction` et ce rapport (§ 9,
+     décision 2 ; § 16 ; § 17, point 4).
+   - d) Q17 bis : la note de Q4, « dossier dans la gallerie », se lit de deux façons, un dossier à part dans la galerie
+     (A) ou le dossier où l'appareil photo range ses photos (B), et la question les présente toutes deux. La phrase qui
+     rapprochait A de la note est retirée de la question, de la spécification (§ 4.1), de la légende de `14-galerie` et
+     du § 17 de ce rapport ; la section 14 d'`index.html`, la légende de `14-galerie-B` et Q4 nomment l'autre lecture. A
+     reste recommandée pour ce qu'elle fait : les photos des waypoints d'un coup d'œil, sans les chercher parmi les
+     autres.
+   - e) Q17 B après une réinstallation : avec Q19 A, la sauvegarde rend les originaux dans le dossier privé de ToolMap
+     alors que l'original est encore dans la galerie ; chaque photo prend alors deux fois sa place, comme en C. Dans
+     Q17 B, la spécification (§ 4.2 et § 11) et la légende de `14-galerie-effacee-B`.
+   - f) `02-direction` : la boîte GPS, reprise de la capture, disait « ↑ 984 m », l'altitude de l'émulateur des
+     captures, dans la vallée ; elle dit « ↑ 3760 m », celle du lieu de la prise de vue, où l'on est encore. La boîte
+     s'élargit d'un chiffre (7,4 dp), comme l'application la taille à son texte : mesuré sur l'image, le « m » finit à
+     133,0 dp au lieu de 125,5, le bord de la boîte à 144,5 dp au lieu de 136,6 ; rien d'autre ne change dans l'image
+     (différence limitée à x 86 à 145 dp, y 88 à 120 dp). Le repère de position, au même lieu (dans `alpe-carte.jpg`, un
+     petit disque bleu pâle au centre de l'anneau), serait caché sous le petit rond du lieu de la prise de vue : il
+     n'est pas dessiné. Dans la légende de `02-direction` et le § 4 de ce rapport.
+
+### Images
+
+- Changées (4) : `02-direction` (la boîte GPS), `15-ecrit-A`, `15-ecrit-B` et `15-ecrit-C` (la carte « Détails » et les
+  notes ; différences entre y 244 et 697 dp).
+- Toujours 84 écrans et 84 PNG, 15 sections.
+
+### Vérifications
+
+- `index.html` : 84 écrans, chacun une fois, aucune erreur de page (script de contrôle de l'index).
+- Les 84 écrans rendus de nouveau à 2 px par dp et comparés au pixel aux PNG de la branche : identiques, les quatre
+  changés compris ; ces quatre regardés un à un et comparés à ceux du commit précédent.
+- Calculs refaits : round(256 / 2,625) = 98 ; log2(512 / 98) = 2,3853 ; 16,5 − 2,3853 = 14,1147 ;
+  15,5 + 2,3853 = 17,8853.
+- `questions.md` : 43 marques « choisie » ou « non retenue », comme avant ; les réponses citées n'ont pas changé.
+- Hors de ce § 18, plus aucune phrase des fichiers de la conception ne dit que l'appareil photo n'écrit jamais la
+  direction, ni « à l'insu », ni « la galerie les montre », ni « au plus près du « dossier dans la gallerie » » ; le nom
+  « Abri Simond » n'y désigne plus que le waypoint importé d'un GPX.
+- Rien de privé dans les fichiers changés (recherche sur le diff) ; `.conception-privee` est à la racine ; seuls
+  `docs/previews/p41-waypoints/` et `docs/specs/waypoint-photos.md` changent.
 
 Conception prête, en attente des choix

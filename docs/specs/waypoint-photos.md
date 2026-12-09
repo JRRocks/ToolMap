@@ -112,12 +112,13 @@ par waypoint pour la liste et la carte (pastille, § 8).
   Elle y reste à sa pleine qualité (3 à 12 Mo ; les aperçus prennent l'exemple de 4000 × 3000 · 3,6 Mo), visible des
   autres applications et des sauvegardes du téléphone, et y reste si ToolMap est désinstallé.
 - Une photo choisie dans la galerie reste où elle était (« Appareil photo » pour le panneau des aperçus).
-- Le dossier est une question, **Q17 bis** (aujourd'hui ToolMap ne met rien dans la galerie : `14-galerie-actuel.png`) :
-  A, recommandée, l'album « ToolMap » (`DCIM/ToolMap`), où l'on retrouve d'un coup d'œil les photos des waypoints, au
-  plus près du « dossier dans la gallerie » de la note de Q4 ; B, le dossier de l'appareil photo (`DCIM/Camera`), où la
-  photo se mêle aux autres, comme si on l'avait prise hors de ToolMap (aperçu `14-galerie-B.png`). Dans les deux cas,
-  c'est ToolMap qui choisit le dossier (`EXTRA_OUTPUT`). Une application de sauvegarde en ligne peut ne prendre d'office
-  que le dossier de l'appareil photo (Google Photos sauvegarde les autres dossiers quand on les coche) : en A, l'album
+- Le dossier est une question, **Q17 bis** (aujourd'hui ToolMap ne met rien dans la galerie : `14-galerie-actuel.png`).
+  La note de Q4, « dossier dans la gallerie », se lit de deux façons : un dossier à part dans la galerie (A), ou le
+  dossier où l'appareil photo range ses photos (B). A, recommandée, l'album « ToolMap » (`DCIM/ToolMap`), où l'on
+  retrouve d'un coup d'œil les photos des waypoints ; B, le dossier de l'appareil photo (`DCIM/Camera`), où la photo se
+  mêle aux autres, comme si on l'avait prise hors de ToolMap (aperçu `14-galerie-B.png`). Dans les deux cas, c'est
+  ToolMap qui choisit le dossier (`EXTRA_OUTPUT`). Une application de sauvegarde en ligne peut ne prendre d'office que
+  le dossier de l'appareil photo (Google Photos sauvegarde les autres dossiers quand on les coche) : en A, l'album
   « ToolMap » est peut-être à cocher ; à vérifier (§ 14).
 - Permissions : dès Android 10, créer une entrée de la galerie, puis la lire et la changer, ne demande aucune permission
   à l'application qui l'a créée ; **Android 8 et 9** (`minSdk` 26) demandent `WRITE_EXTERNAL_STORAGE`
@@ -138,11 +139,14 @@ par waypoint pour la liste et la carte (pastille, § 8).
   **que ces copies** (§ 11) : les originaux se sauvegardent avec la galerie (sauvegarde du téléphone, en ligne…).
 - **B, rien** que le lien `galleryUri` (aperçus `14-galerie-effacee-B.png`, `14-sauvegarde-originaux.png`). Après une
   réinstallation, ToolMap ne lit plus les originaux (§ 4.1) et n'en a aucune copie : ce qu'il montre alors est au § 11.
+  Si sa sauvegarde les lui rend (ligne « Photos » cochée), en Q19 A ils vont dans son dossier privé alors que l'original
+  est encore dans la galerie : chaque photo prend alors deux fois sa place, comme en C.
 - **C, une copie entière** : rien ne se perd, mais chaque photo prend deux fois sa place sur le téléphone.
 - Le dossier privé est exclu des sauvegardes d'Android comme le reste (`allowBackup=false`) et effacé avec
   l'application.
-- **EXIF** : l'appareil photo écrit la date, souvent la position (selon son réglage), jamais la direction. Ce que
-  ToolMap écrit, ou non, dans l'original : § 4.4 (Q19).
+- **EXIF** : l'appareil photo écrit la date, souvent la position (selon son réglage), presque jamais la direction
+  (certaines applications d'appareil photo écrivent `GPSImgDirection`, que ToolMap lit : § 5). Ce que ToolMap écrit, ou
+  non, dans l'original : § 4.4 (Q19).
 - Vignettes : décodage réduit de la copie (A, C) ou de l'original (B : `ContentResolver.loadThumbnail` dès Android 10,
   sinon `inSampleSize`), cache mémoire (`LruCache`, 8 Mo).
 - Limites : 20 photos par waypoint ; une photo de plus de 64 Mpx ou illisible est refusée avec un message (« Cette image
@@ -180,13 +184,15 @@ la galerie : `14-galerie-actuel.png`) :
   (`filesDir/photos/`, image entière).
 - **B** : l'original intact, mais les images d'un KMZ importé et les photos restaurées entrent dans l'album de la
   galerie (Q17 bis), comme une photo prise : visibles des autres applications et de la sauvegarde en ligne du téléphone
-  (aperçu `15-ecrit-B.png`). Après une réinstallation, ToolMap ne voit pas les entrées qu'il avait créées (§ 4.1) :
-  une restauration y remettrait des doubles.
+  (aperçu `15-ecrit-B.png` : l'image du « Refuge du Requin », un point d'un KMZ importé avant la marche). Après une
+  réinstallation, ToolMap ne voit pas les entrées qu'il avait créées (§ 4.1) : une restauration y remettrait des
+  doubles.
 - **C** : comme B, et ToolMap écrit la direction dans l'original qu'il a créé (`GPSImgDirection`,
   `GPSImgDirectionRef = T` ; `ExifInterface` sur un descripteur ouvert en écriture), avec le lieu de la prise de vue
-  même quand l'appareil photo n'a écrit aucune position (aperçu `15-ecrit-C.png`). Cela passe outre le réglage de
-  position de l'appareil photo, et la position partirait ensuite avec toute photo partagée depuis la galerie, pas
-  seulement avec celles que partage ToolMap (Q12 A ne parlait que de celles-là).
+  même quand l'appareil photo n'a écrit aucune position (aperçu `15-ecrit-C.png`). La galerie montre le lieu ; la
+  direction est dans le fichier, mais les galeries courantes ne la montrent pas. Cela passe outre le réglage de position
+  de l'appareil photo, et la position partirait ensuite avec toute photo partagée depuis la galerie, pas seulement avec
+  celles que partage ToolMap (Q12 A ne parlait que de celles-là).
 
 Dans les trois cas : jamais rien dans une photo choisie dans la galerie, et rien dans le groupe (§ 10 : la photo y est
 réencodée, sans EXIF).
@@ -209,30 +215,33 @@ est enregistré au retour.
 3. Retour : réussi et fichier non vide, `IS_PENDING = 0` : la photo est dans la galerie. Annulé : l'entrée vide est
    effacée, la fiche revient telle quelle. Réussi mais fichier vide (une application qui n'honore pas `EXTRA_OUTPUT`) :
    l'entrée est effacée, « L'appareil photo n'a pas enregistré de photo. » (`Problems.expected`).
-4. ToolMap lit l'EXIF (date, position, orientation, `FocalLengthIn35mmFilm`, `GPSImgDirection` s'il y est), fait sa copie
-   (Q17 A) et ouvre « **Direction de la photo** » (Q20 A) ; en Q20 B, retour à la fiche, la photo au bout de la bande,
-   sans direction ni cône (aperçu `02-retour-B.png`).
+4. ToolMap lit l'EXIF (date, position, orientation, `FocalLengthIn35mmFilm`, `GPSImgDirection` s'il y est), fait sa
+   copie (Q17 A) et ouvre « **Direction de la photo** » (Q20 A) ; en Q20 B, retour à la fiche, la photo au bout de la
+   bande, sans direction ni cône (aperçu `02-retour-B.png`), sauf si l'appareil photo a écrit la direction (rare : elle
+   est gardée, « Lue dans la photo »).
 
 **Direction de la photo** : un outil sur la carte, comme « Enregistrer une zone » (son bandeau, son bouton principal,
 ses + et − 12 dp au-dessus de la feuille). C'est un écran nouveau, posé en question, **Q20** : le texte de Q2 B, choisi,
 disait que la direction lue au retour « serait fausse » et qu'elle « se règle alors à la main, photo par photo ». Cet
-écran ne lit pas la direction à l'insu, une fois le téléphone baissé : on vise de nouveau, exprès.
+écran ne note pas la direction d'office, une fois le téléphone baissé : il suit la boussole dès qu'il s'ouvre, mais on
+vise de nouveau, exprès, et seul « Garder la direction » la note.
 
 - **Q20 A, recommandée** (aperçu `02-direction.png`) : l'écran s'ouvre après chaque photo prise ; ✕ le ferme.
-- **Q20 B** (aperçu `02-retour-B.png`) : pas d'écran après la photo, qui revient sans direction ; « Régler la
-  direction » (⋮ de la visionneuse, aperçu `03-visionneuse-menu.png`) ouvre cet écran plus tard, cône réglé à la main.
+- **Q20 B** (aperçu `02-retour-B.png`) : pas d'écran après la photo, qui revient sans direction (sauf direction écrite
+  par l'appareil photo, rare) ; « Régler la direction » (⋮ de la visionneuse, aperçu `03-visionneuse-menu.png`) ouvre
+  cet écran plus tard, cône réglé à la main.
 
 L'écran :
 
 - La carte, centrée sur le **lieu de la prise de vue** : la position de l'EXIF si elle y est, sinon votre position si
-  elle a moins de 30 s et une précision meilleure que 50 m, sinon le waypoint ; au zoom où elle était si la carte y
-  dit 17 ou plus, sinon au zoom 17. L'écran dessine le cône de la photo **à tout zoom**, même si l'on dézoome
-  ensuite : c'est l'outil, pas la couche des cônes du § 8. Le cône de la photo en foncé, et, à plus de 30 m du
-  waypoint, le pointillé et le petit rond du lieu de la prise de vue (Q6 A). L'aperçu montre une photo 4
-  d'« Aiguille du Midi », prise au centre de la carte des captures (45.87754, 6.88596, 3760 m), vers le sommet :
-  45° NE.
-- Bandeau « Direction de la photo », ? (aide) et ✕ ; dessous la vignette (96 × 72 dp), la direction en grand
-  (« 240° SW », points cardinaux de l'application), une ligne d'état (« Suit la boussole du téléphone », icône de
+  elle a moins de 30 s et une précision meilleure que 50 m, sinon le waypoint ; au zoom où elle était si la carte y dit
+  17 ou plus, sinon au zoom 17 (caméra à `mapping.toCameraZoom(17.0)`, le mapping de la carte, § 8). L'écran dessine le
+  cône de la photo **à tout zoom**, même si l'on dézoome ensuite : c'est l'outil, pas la couche des cônes du § 8. Le
+  cône de la photo en foncé, et, à plus de 30 m du waypoint, le pointillé et le petit rond du lieu de la prise de vue
+  (Q6 A). L'aperçu montre une photo 4 d'« Aiguille du Midi », prise au centre de la carte des captures (45.87754,
+  6.88596, 3760 m), vers le sommet : 45° NE.
+- Bandeau « Direction de la photo », ? (aide) et ✕ ; dessous la vignette (96 × 72 dp), la direction en grand (« 45° NE »
+  dans l'aperçu, points cardinaux de l'application), une ligne d'état (« Suit la boussole du téléphone », icône de
   boussole), l'aide « Visez ce que montre la photo, comme pour la prendre, puis touchez « Garder la direction ». Ou
   tournez le cône d'un doigt ; ✕ garde la photo sans direction. », et le bouton « **Garder la direction** ».
 - Le cône **suit la boussole** : l'axe de l'objectif arrière quand le téléphone est tenu droit (matrice de rotation
@@ -326,10 +335,16 @@ prise ailleurs) : sans direction, la photo n'a pas de cône ; « Régler la dire
     seulement ; au repos, la carte de `04-cone-A.png` ;
   - Q18 B (aperçu `04-cone-17-office.png`) : **tous les cônes sont dessinés** sans toucher la carte (c'est Q5 B, non
     retenue, à partir du zoom 17) ; toucher un waypoint fonce le cône de la photo choisie.
-  Couche des cônes : `minZoom(LayerZoom.cameraRange(17, null).minZoom)`, la règle des plages de zoom des calques
-  (`mapping.toCameraZoom(16.5)` : MapLibre compte ses zooms autrement, `ZoomMapping`), plus, pour A, un filtre sur le
-  waypoint choisi. `mapping.toCameraZoom(17.0)` laisserait un demi-zoom où la carte dit 17 sans aucun cône (de
-  1:19 444 à 1:13 749).
+  Couche des cônes : `minZoom(LayerZoom.cameraRange(17, null, mapping).minZoom)`, la règle des plages de zoom des
+  calques, avec le `mapping` **de la carte**, `ZoomMapping.forScreen(density, tileMagnification)` (`map/MapScreen.kt`),
+  celui que `StackToStyle` et `map/StyleApplier.kt` passent déjà à `LayerZoom.cameraRange` pour les calques et la
+  couverture ; plus, pour A, un filtre sur le waypoint choisi. Le seuil vaut alors `mapping.toCameraZoom(16.5)` :
+  MapLibre compte ses zooms autrement (zoom de sa caméra = zoom affiché − `mapping.offset`). Deux erreurs à éviter :
+  `toCameraZoom(17.0)` laisserait un demi-zoom où la carte dit 17 sans aucun cône (de 1:19 444 à 1:13 749) ; le
+  `ZoomMapping.STANDARD` que `cameraRange` prend par défaut (décalage 1) ne vaut que pour la taille Android des tuiles :
+  avec la netteté par défaut, « Nette, comme AlpineQuest » (`TileSharpness.SHARP`), sur l'émulateur (densité 2,625 ;
+  tuiles de 256 px déclarées en 98 dp, décalage log2(512 / 98) ≈ 2,385), les cônes ne viendraient qu'au zoom affiché
+  17,89, quand la pastille dit déjà 18.
 - Dessin : couche `SymbolLayer` sous les icônes des waypoints, une image de cône (secteur de l'angle de champ, 64 dp de
   long, couleur du symbole du waypoint à 30 %, bord à 70 % ; 50 % et 95 % pour la photo affichée),
   `iconRotationAlignment(MAP)` et `iconPitchAlignment(MAP)` comme les flèches des traces (`map/TrackOverlay.kt`),
@@ -447,7 +462,9 @@ la position et la direction dans ces copies, jamais dans l'original de la galeri
   ToolMap ne lit plus les originaux : il ne possède plus leurs entrées et ne demande pas `READ_MEDIA_IMAGES` (§ 4.1).
   - Q17 A et C : chaque photo se montre depuis sa copie ; « Ouvrir dans la galerie » marche encore (c'est la galerie
     qui lit).
-  - Q17 B, ligne « Photos » cochée à la sauvegarde : les originaux qu'elle contient reviennent (Q19) et se montrent.
+  - Q17 B, ligne « Photos » cochée à la sauvegarde : les originaux qu'elle contient reviennent et se montrent. En Q19 A,
+    ils vont dans le dossier privé de ToolMap alors que l'original est encore dans la galerie : chaque photo prend alors
+    deux fois sa place sur le téléphone (en Q19 B et C, ils entrent dans l'album, où ils font des doubles, § 4.4).
   - Q17 B, ligne « Photos » décochée : ToolMap n'a ni copie ni droit de lire l'original. La vignette dit « **Dans la
     galerie** » sur une icône (`image`), sans la photo ; le cône reste (la direction est dans la base) ; la visionneuse
     dit « Photo dans la galerie, que ToolMap ne lit plus depuis sa réinstallation » et propose « Ouvrir dans la
@@ -482,9 +499,11 @@ la position et la direction dans ces copies, jamais dans l'original de la galeri
 
 - JVM (`:core`) : bloc photo du groupe (écriture, lecture, bloc tronqué, version inconnue, image vide), réduction
   jusqu'au budget (sur une image de test), moyenne circulaire des directions (passage par 0°/360°), remappage des axes
-  (tenu droit, à plat), angle de champ tiré de la focale équivalente, seuil des cônes (`LayerZoom.cameraRange(17,
-  null)` : un cône au zoom affiché 16,5, aucun à 16,49), `KmlWriter` et import KMZ (aller-retour, chemins
-  refusés, tailles), sauvegarde format 3 (manifeste, rubrique `photos`, restauration sans `database` refusée).
+  (tenu droit, à plat), angle de champ tiré de la focale équivalente, seuil des cônes
+  (`LayerZoom.cameraRange(17, null, mapping)` avec `ZoomMapping.STANDARD` et avec `ZoomMapping.forScreen(2.625, 1.0)`,
+  le mapping de l'émulateur : pour chacun, un cône au zoom affiché 16,5, aucun à 16,49, comme `LayerZoomTest` le vérifie
+  pour les calques), `KmlWriter` et import KMZ (aller-retour, chemins refusés, tailles), sauvegarde format 3 (manifeste,
+  rubrique `photos`, restauration sans `database` refusée).
 - Robolectric (en `fr-FR`, virgule décimale) : migration Room 3 → 4 ; entrée de la galerie créée, confirmée, effacée à
   l'annulation (`ShadowContentResolver`) ; rendus de la fiche, du dialogue (clavier sorti compris), de « Direction de la
   photo », de la visionneuse (original présent et parti), de la feuille de partage et du dialogue d'envoi au groupe,
