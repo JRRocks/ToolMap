@@ -523,8 +523,6 @@ def draw_all(out):
     # Today (the free shot itself), and with the « Cartes » tab lit.
     save_jpeg(free.img, out, "rh.jpg")
     save_jpeg(lit(free.img, cc), out, "rh-cartes.jpg")
-    # Today, SnowBase Map from 1550 m as in the favourite: below, the app's white (the panels of 01 and 09).
-    save(compose(IGN_OPACITY, m1550), "rh-1550.jpg")
 
     # Q1: IGN Pentes (montagne) with the conditions of the example: slopes of 35° and more, NW to E faces.
     keep = sp.slope_alpha(tr["t"], 35.0) * sp.aspect_alpha(tr["sector"], BULLETIN["exposed"])
@@ -665,8 +663,8 @@ def recompose(name, x, ref):
 
 def today_shots(out):
     """The captures of today shown whole (01, 09, 18): free ones copied; the others, a panel or a sheet over the
-    reference's map, with their map replaced by the free one: SnowBase Map from 1550 m (white below, as the app shows
-    a map without tiles) for the panels of SnowBase Map; at all altitudes for the sheet of IGN Pentes."""
+    reference's map, with their map replaced by the free one: SnowBase Map from 1550 m as in the favourite (white
+    below, as the app shows a map without tiles), IGN Pentes at 30 % (round 10, point 5: the sheet too)."""
     import shutil
     for name in ("rando-hiver-z14-snowbase-toutes-altitudes", "cartes-et-calques-rando-hiver-modifie",
                  "menu-point-central"):
@@ -677,7 +675,7 @@ def today_shots(out):
     m1550 = soft_step(tr["elev"], 1550.0)
     maps = {"conditions-zoom-altitude-et-ou": compose(IGN_OPACITY, m1550),
             "conditions-snowbase": compose(IGN_OPACITY, m1550),
-            "fiche-ign-pentes": compose(IGN_OPACITY)}
+            "fiche-ign-pentes": compose(IGN_OPACITY, m1550)}
     for name, x in maps.items():
         img, k = recompose(name + ".jpg", x, ref)
         shown = k > 0.5

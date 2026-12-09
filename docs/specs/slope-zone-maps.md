@@ -51,6 +51,13 @@
 > complet, l'action « Bulletin » du bandeau (§ 5.2, 5.6, 5.11, question 18) ; la légende, pour la pastille commune de
 > la session des couches (§ 5.12) ; l'ordre des couches, sous celles du relief (§ 5.13) ; les images sur des cartes
 > libres, sans IGN SCAN 25 Touristique (§ 2, 5.6, 6.4).
+>
+> **Dixième version** (même jour) : après le contre-essai de la neuvième (abad527). Le nom de l'action du bandeau
+> devient une question (question 19, ma proposition, pas une réponse de l'utilisateur) : la spécification garde les
+> deux noms, « Bulletin » (A, recommandé) et « Détails » (B, celui de la huitième version), jusqu'au choix (§ 5.6,
+> 5.11, 5.12) ; la question 18 garde le lien du bulletin, en deux points. Un exemple pour la variante B de la
+> question 17, la pente minimale tapée au clavier (§ 5.6). Le crédit du relief, celui de `builtin-sources.aqx`
+> (§ 5.6).
 
 ## 1. La demande
 
@@ -407,7 +414,7 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
 
 - Une carte intégrée (type « risque »), dans « Cartes disponibles ▸ Calques », groupe nouveau **« Calculées par
   ToolMap »** (crédit sur deux lignes, une par source : « Bulletins : Météo-France » et « Relief : Mapzen, AWS
-  Terrain Tiles » ; pas de taille, la couche ne se télécharge pas ; carte « Risque d'avalanche », « Zooms 0 à 20 »,
+  Open Data Terrain Tiles », le crédit de l'application pour ces altitudes, `builtin-sources.aqx` ; pas de taille, la couche ne se télécharge pas ; carte « Risque d'avalanche », « Zooms 0 à 20 »,
   « Calculée sur le téléphone » ; aperçu `17`), sans serveur : ses tuiles sont dessinées par
   l'intercepteur à partir des altitudes et des bulletins (`https://tiles.toolmap.local/bera/{z}/{x}/{y}?bra=…&pal=B&min=30`).
   Elle ne se télécharge pas ; seuls les altitudes et les bulletins se gardent hors ligne.
@@ -428,11 +435,14 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
   frontière : aperçu `10`, au zoom 11 (cadre, pastilles et barre de la capture `rando-hiver-z11-chamonix`, retirée le
   2026-12-09 ; carte refaite sur SnowBase Map).
 - Toucher un massif sur la carte (couche affichée) ouvre le bulletin (aperçu `06-bulletin`).
-- **« Bulletin »**, l'action du bandeau (« Détails » jusqu'à la huitième version : Q13, question 18), ouvre le
-  bulletin du massif du centre (aperçu `06-bulletin`), comme toucher ce massif ou la ligne « Bulletin du Mont-Blanc »
-  de la fiche de la couche. Dans le bulletin, ← revient d'où l'on vient : à la carte s'il a été ouvert par
-  « Bulletin » ou par un massif, à la fiche s'il l'a été par sa ligne. Le nom dit où mène l'action et ne se confond
-  plus avec « Plus ▸ Détails » de la fiche, qui garde son sens d'aujourd'hui (les détails de la carte).
+- **L'action du bandeau** ouvre le bulletin du massif du centre (aperçu `06-bulletin`), comme toucher ce massif ou
+  la ligne « Bulletin du Mont-Blanc » de la fiche de la couche. Son nom reste à choisir (question 19, ma proposition,
+  pas une réponse de l'utilisateur) : **« Bulletin »** (A, recommandé ; aperçus `05-B-couleurs` et toutes les images
+  du bandeau), qui dit où mène l'action et ne se confond pas avec « Plus ▸ Détails » de la fiche, qui garde son sens
+  d'aujourd'hui (les détails de la carte) ; ou **« Détails »** (B, son nom jusqu'à la huitième version ; aperçu
+  `05-Q19B-details`). Les deux tiennent à la même place, dans la même couleur. Dans cette spécification, « Bulletin »
+  désigne l'action, quel que soit le nom choisi. Dans le bulletin, ← revient d'où l'on vient : à la carte s'il a été
+  ouvert par l'action ou par un massif, à la fiche s'il l'a été par sa ligne.
 - **Le bulletin complet** (Q13, question 18, aperçu `06-bulletin-complet`) : la ligne « Bulletin complet » de la
   feuille du bulletin (icône de document, pas celle d'un lien qui sort de l'application) et le lien « bulletin
   complet » de la première activation (§ 5.11) ouvrent une page entière, comme Réglages : barre d'état, barre
@@ -451,7 +461,8 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
 - **Légende** : un bandeau **sous les trois pastilles** (haut à 128,4 dp), à la place et dans le style du bandeau
   d'alerte (« Arrivée … Compris », capture `alerte-bandeau`) : « Risque d'avalanche · Mont-Blanc », les chiffres 1 à 5
   (ceux du massif cerclés), « 3 au-dessus de 2200 m, 2 en dessous · surtout NW à E », « Météo-France, 8 déc. à 16:00 ·
-  Pentes de 30° et plus. Une pente sans couleur n'est pas sûre. » (la pente minimale réglée), action « Bulletin ».
+  Pentes de 30° et plus. Une pente sans couleur n'est pas sûre. » (la pente minimale réglée), action « Bulletin »
+  (ou « Détails » : question 19).
   + − ⇄ et le bas de la carte restent libres (aperçus `05`). Ce qu'elle montre : § 5.12.
 - **Hauteur du bandeau** : il commence toujours à 128,4 dp, 8 dp sous la troisième pastille (qui finit à 120,4 dp),
   l'écart de la pile du haut (`CHROME_GAP`, `MapChromeLayout.kt`) ; sa hauteur suit son texte : le titre, les chiffres
@@ -479,8 +490,9 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
   de risque) ; l'autre revient si elle se cache.
 - **Couleurs du bandeau** : celles du thème, comme le bandeau d'alerte (`FollowHud.kt` : `MapPill` sur
   `secondaryContainer`, texte `onSurface`, action en `primary`, `Theme.kt`). Thème clair : fond #D3EEEC, titre et
-  ligne du niveau #122027, ligne de la source #506169 (`onSurfaceVariant`), « Bulletin » #163A4A (aperçus `05`) ;
-  thème sombre : fond #0E4F4B, titre et ligne du niveau #DDE7EA, source #A9BAC1, « Bulletin » #7FD6D1 (aperçu
+  ligne du niveau #122027, ligne de la source #506169 (`onSurfaceVariant`), l'action (« Bulletin » ou « Détails »)
+  #163A4A (aperçus `05`) ;
+  thème sombre : fond #0E4F4B, titre et ligne du niveau #DDE7EA, source #A9BAC1, l'action #7FD6D1 (aperçu
   `20-sombre`) ; sans bulletin valable, fond #E2ECEF (`surfaceVariant`, aperçu `06-sans-bulletin`).
 - **Thème sombre et mode nuit** : en thème sombre, le bandeau prend les couleurs du thème sombre (ci-dessus, aperçu
   `20-sombre`) ; sous Menu ▸ Mode nuit, la couche s'assombrit avec les autres cartes, la légende non
@@ -497,6 +509,12 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
   laisse. Tout ce qui dit la pente minimale la suit : la ligne de la fiche, le bandeau (« Pentes de 28° et plus » si
   l'on choisit 28°), le bandeau sans bulletin, l'impression (§ 8). La première activation, qui vient avant tout
   réglage, dit 30°.
+- **Variante B de la question 17** (« à revoir », un exemple : aperçu `06-Q17B-champ`) : la pente minimale tapée au
+  clavier, dans la fenêtre de « Zoom du calque » et de la saisie de la pente (§ 4.1, aperçu `02-A-dialogue`) : un
+  seul champ, « Dès », un nombre entier de 25 à 35, 30 par défaut, aide « 25 à 35° · 30° par défaut », clavier
+  numérique. Avec le clavier, la fiche se resserre au-dessus de lui (elle est posée dans une boîte à
+  `safeDrawingPadding`, `MapScreen.kt`), ses dernières lignes se cachent, la barre du bas monte sur le clavier et la
+  fenêtre se centre dans la place qui reste : déduit du code, pas essayé sur l'émulateur.
 
 ### 5.7 Contours des massifs
 
@@ -611,8 +629,9 @@ Textes approuvés tels quels (question 13, réponse a : « oui, telles quelles �
   complet » est un lien, souligné, dans la couleur des boutons (#163A4A, en gras moyen) ; la phrase reste telle
   quelle. Il ouvre le bulletin complet du massif du centre de la carte (§ 5.6) s'il est sur le téléphone, sinon la
   page de Météo-France dans le navigateur (§ 5.2) ; hors de tout massif, la page générale des bulletins. ← ramène au
-  dialogue, qui attend toujours « Annuler » ou « Afficher ». Sur la carte, l'action « Bulletin » du bandeau ouvre la
-  feuille du bulletin, dont la ligne « Bulletin complet » mène au même texte (§ 5.6).
+  dialogue, qui attend toujours « Annuler » ou « Afficher ». Sur la carte, l'action du bandeau (« Bulletin » ou
+  « Détails » : question 19) ouvre la feuille du bulletin, dont la ligne « Bulletin complet » mène au même texte
+  (§ 5.6).
 - Pas de vert, pas de mot « sûr », « autorisé », « OK » pour dire une pente ou un niveau (le bouton « OK » d'un
   dialogue de réglage, comme « Pente minimale », valide le réglage, comme dans « Zoom du calque ») ; pas de couleur
   sous la pente minimale.
@@ -648,8 +667,8 @@ bulletin :
 - **Lignes**, dans cet ordre, celles du bandeau : le titre (« Risque d'avalanche · Mont-Blanc », le massif du centre
   de la carte) ; les niveaux du jour (« 3 au-dessus de 2200 m, 2 en dessous · surtout NW à E » ; quand le niveau
   change dans la journée, la carte montre le plus fort, Q5, réponse a) ; la source et la pente (« Météo-France, 8 déc.
-  à 16:00 · Pentes de 30° et plus. Une pente sans couleur n'est pas sûre. », avec la pente minimale réglée) ; l'action
-  « Bulletin » (§ 5.6).
+  à 16:00 · Pentes de 30° et plus. Une pente sans couleur n'est pas sûre. », avec la pente minimale réglée) ; l'action,
+  « Bulletin » ou « Détails » (§ 5.6, question 19).
 - **Sans bulletin valable** (absent, expiré, hors saison, massif sans bulletin ; aperçu `06-sans-bulletin`) : aucun
   niveau, aucune case ; une seule entrée grise, la couleur des pentes sur la carte : gris #6B737A à 42 % (sur la
   carte, dès la pente minimale) ; lignes « Bulletin du 7 déc. expiré » ; « Pentes de 30° et plus en gris : aucun

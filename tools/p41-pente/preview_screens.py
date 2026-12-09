@@ -587,8 +587,9 @@ def lvbox(colour, level):
 
 
 def banner(title, lines, chips="", action="Bulletin", cls=""):
-    """A banner under the three pills; its action « Bulletin » (« Détails » before the user's answer to question 13,
-    « avec lien du bulletin ») opens the bulletin of the massif of the centre (06-bulletin)."""
+    """A banner under the three pills; its action opens the bulletin of the massif of the centre (06-bulletin). Its
+    name, « Bulletin », is my proposal (question 19, choice A); « Détails », its name until the eighth version, is
+    choice B (05-Q19B-details)."""
     act = f'<span class="act">{esc(action)}</span>' if action else ""
     body = "".join(f'<div class="{k}">{t}</div>' for k, t in lines)
     return f'<div class="ban {cls}">{act}<div class="b1">{esc(title)}</div>{chips}{body}</div>'
@@ -599,17 +600,24 @@ def warn_line():
     return "Pentes de 30° et plus. Une pente sans couleur n" + Q + "est pas sûre."
 
 
-def risk_banner(set_name, dark=False):
+def risk_banner(set_name, dark=False, action="Bulletin"):
     return banner("Risque d" + Q + "avalanche · Mont-Blanc",
                   [("b2", f"3 au-dessus de 2200{NB}m, 2 en dessous · surtout NW à E"),
                    ("b3", f"Météo-France, 8 déc. à 16:00 · {warn_line()}")],
-                  level_chips(SETS[set_name], checker5=set_name == "A", dark=dark), cls="dark" if dark else "")
+                  level_chips(SETS[set_name], checker5=set_name == "A", dark=dark), action=action,
+                  cls="dark" if dark else "")
 
 
-def scrim_dialog(title, body, buttons, top=None):
-    """A dialog over a scrim; without [top], centred on the screen as the app's dialogs are."""
+def scrim_dialog(title, body, buttons, top=None, centre=None):
+    """A dialog over a scrim; without [top], centred on the screen as the app's dialogs are, or on [centre] (dp from
+    the top): the middle of the room above the keyboard."""
     btns = "".join(f"<span>{esc(b)}</span>" for b in buttons)
-    place = f"top:{top}px" if top is not None else "top:50%;transform:translateY(-50%)"
+    if top is not None:
+        place = f"top:{top}px"
+    elif centre is not None:
+        place = f"top:{centre}px;transform:translateY(-50%)"
+    else:
+        place = "top:50%;transform:translateY(-50%)"
     return (f'<div class="scrim"></div><div class="dlg" style="{place}"><div class="dt">{esc(title)}</div>{body}'
             f'<div class="bt">{btns}</div></div>')
 
@@ -773,7 +781,7 @@ def build():
     SCREENS_LIST.clear()
     g1 = "Aujourd'hui : captures de l'application 0.4.293, sur des cartes libres"
     g2 = "Le panneau « Conditions d'affichage » (questions 1 et 2)"
-    g3 = "La couche « Risque d'avalanche » (questions 3, 4, 5, 13, 17 et 18)"
+    g3 = "La couche « Risque d'avalanche » (questions 3, 4, 5, 13, 17, 18 et 19)"
     g4 = "IGN Pentes, SnowBase Map et « Rando Hiver » selon le bulletin (questions 6 à 8)"
     g5 = "Où l'on règle et où l'on trouve (questions 9, 13 et 18)"
     g6 = "Zone et saison (questions 10 à 12)"
@@ -791,7 +799,8 @@ def build():
            "une pente de 35° tournée au SW.", g1)
     screen("01-actuel-conditions", "Conditions d'affichage", ["Aujourd'hui", "Capture", "Approché : carte"],
            phone(recomposed_img("conditions-zoom-altitude-et-ou")),
-           "Capture : un calque avec un zoom et une altitude réglés : pastilles en gras « dès 12 », « dès 1550 m », "
+           "Capture conditions-zoom-altitude-et-ou (capture retirée le 2026-12-09, gardée par l'historique git) : un "
+           "calque avec un zoom et une altitude réglés : pastilles en gras « dès 12 », « dès 1550 m », "
            "barres, repère brun du centre, ET / OU et la phrase (seulement quand un zoom et une altitude sont "
            "réglés). La barre du bas et + − ⇄ remontent au-dessus du panneau ; aucun onglet allumé. "
            "<span class=w>Carte refaite sur des cartes libres : SnowBase Map au-dessus de 1550 m, blanc dessous, où "
@@ -800,16 +809,19 @@ def build():
     screen("01-actuel-calques", "Cartes et calques", ["Aujourd'hui", "Q8-C", "Capture"],
            phone(capture_img("cartes-et-calques-rando-hiver-modifie")),
            "Capture : le favori « Rando Hiver », OpenStreetMap ajoutée à la place d'IGN SCAN 25 Touristique (la "
-           "capture du favori tel quel montrait le SCAN 25) ; il devient « Rando Hiver (modifié) · 5 cartes », "
+           "capture du favori tel quel, cartes-et-calques-rando-hiver, capture retirée le 2026-12-09, montrait le "
+           "SCAN 25) ; il devient « Rando Hiver (modifié) · 5 cartes », "
            "puce en pointillé avec un point, « Ajoutée depuis le favori » sous OpenStreetMap, « Mettre à jour » et "
            "« + Nouveau… ». L'onglet Cartes n'est allumé que pendant que cette liste ou une fiche est ouverte.",
            g1)
     screen("01-actuel-fiche", "Fiche d'IGN Pentes (montagne)", ["Aujourd'hui", "Q6-C", "Capture",
                                                                  "Approché : carte"],
            phone(recomposed_img("fiche-ign-pentes")),
-           "Capture : actif au zoom 14, visible à partir du zoom 13, opacité 30 %, « À partir du zoom 13 · toutes "
-           "altitudes ». <span class=w>Carte refaite sur des cartes libres : SnowBase Map, IGN Pentes à 30 %. La "
-           "fiche et le reste : la capture.</span>", g1)
+           "Capture fiche-ign-pentes (capture retirée le 2026-12-09, gardée par l'historique git) : actif au zoom "
+           "14, visible à partir du zoom 13, opacité 30 %, « À partir du zoom 13 · toutes altitudes ». <span "
+           "class=w>Carte refaite sur des cartes libres, comme dans le favori : SnowBase Map au-dessus de 1550 m, "
+           "blanc dessous, où la session n'a pas pu charger le fond du favori (OpenStreetMap dans les aperçus) ; IGN "
+           "Pentes à 30 %. La fiche et le reste : la capture.</span>", g1)
 
     # --- Q1 and Q14: the panel ---------------------------------------------------------------------------------
     items = [("landscape", "Pente", "de 0° à 60° et +"), ("explore", "Orientation", "les 8 versants"),
@@ -860,9 +872,10 @@ def build():
            phone(lifted + scrim_dialog("Pente du calque", dlg_body, ["Annuler", "OK"], 161)
                  + '<img class="kbd" src="img/clavier.png" alt="">'),
            "Le crayon de la pastille ouvre la même fenêtre que « Zoom du calque » (capture "
-           "dialogue-zoom-du-calque, mêmes place et taille : 320 × 255 dp, 161 dp du haut) : De / À, aide « 0 à "
+           "dialogue-zoom-du-calque, capture retirée le 2026-12-09 ; mêmes place et taille : 320 × 255 dp, 161 dp "
+           "du haut) : De / À, aide « 0 à "
            "60° · vide = sans limite », Annuler / OK en bleu foncé. En degrés, toujours (question 2) : on tape un "
-           "nombre entier de degrés, gardé tel quel (spec, § 4.1). Le clavier numérique (pièce de la "
+           "nombre entier de degrés, gardé tel quel (spec, § 4.1). Le clavier numérique (pièce de cette "
            "capture) réduit l'écran : le panneau remonte au-dessus de lui avec la barre du bas, comme dans la "
            "capture ; plus haut que celui de la capture, il ne laisse plus de place à la carte, et sa fin (ET / OU, "
            "phrase) défile sous le clavier. Le voile (noir à 60 %, comme celui des dialogues de l'application) "
@@ -922,8 +935,8 @@ def build():
              "06-pente-minimale), fortes sur les versants du bulletin (NW à E), pâles ailleurs. La légende se pose "
              "<b>sous les trois pastilles</b>, à la place et dans le style du bandeau d'alerte « Arrivée … "
              "Compris » : + − ⇄ et le bas de la carte restent libres. Son action <b>Bulletin</b> (« Détails » "
-             "jusqu'ici), le lien du bulletin de la question 13 (question 18), ouvre le bulletin du massif "
-             "(06-bulletin). Dans la légende, les niveaux du bulletin (2 et 3) en couleur pleine cerclée ; les "
+             "jusqu'ici : question 19) ouvre le bulletin du massif (06-bulletin), dont la ligne « Bulletin "
+             "complet » mène à la page du lien (question 18). Dans la légende, les niveaux du bulletin (2 et 3) en couleur pleine cerclée ; les "
              "niveaux absents, leur couleur mêlée à 62 % de blanc, chiffre sombre, fin filet.",
         "A": "Les couleurs du bulletin européen : le 1 vert-jaune se lit « sans danger », le 2 jaune pur se voit mal "
              "sur la neige claire de SnowBase Map. Le 5 en damier rouge et noir, comme sur l'échelle européenne. Dans "
@@ -936,7 +949,7 @@ def build():
              "bulletin.",
     }
     names = {"B": "Échelle chaude, sans vert", "A": "Échelle européenne (EAWS)", "C": "Une seule couleur"}
-    for key, tag in (("B", ["Proposé", "Q3-B", "Q4-C", "Q5-A", "Q13-A", "Q18-A", "Approché : carte"]),
+    for key, tag in (("B", ["Proposé", "Q3-B", "Q4-C", "Q5-A", "Q13-A", "Q19-A", "Approché : carte"]),
                      ("A", ["Proposé", "Q3-A", "Approché : carte"]), ("C", ["Proposé", "Q3-C", "Approché : carte"])):
         screen(f"05-{key}-couleurs", f"Q3 {key} · {names[key]}", tag,
                phone(risk_banner(key), f"rh-risque-{key}.jpg"),
@@ -1003,6 +1016,14 @@ def build():
            "La même carte qu'en B à 10:00, mais toute la journée : le 3 de l'après-midi n'est que dans le bandeau "
            "(cerclé, comme tout niveau du bulletin, et dans la ligne « 3 dès 12:00 au-dessus de 2200 m ») et dans le "
            "bulletin. La carte sous-estime alors le risque l'après-midi.", g3)
+    screen("05-Q19B-details", "Q19 B · L'action du bandeau nommée « Détails »", ["Proposé", "Q19-B",
+                                                                              "Approché : carte"],
+           phone(risk_banner("B", action="Détails"), "rh-risque-B.jpg"),
+           "La question 19, ma proposition : la carte et le bandeau de 05-B-couleurs, l'action gardant son nom "
+           "jusqu'à la huitième version, <b>Détails</b>, refaite ici sur des cartes libres. Elle ouvre le même "
+           "bulletin du massif (06-bulletin). « Détails » dit qu'il y a plus à lire, « Bulletin » (A, toutes les "
+           "autres images du bandeau) dit ce qui s'ouvre ; même place, même couleur (#163A4A). Bulletin d'exemple. "
+           + APPROX_IGN, g3)
 
     fiche_risk = (
         '<div class="sheet">' + head("Risque d" + Q + "avalanche", "Rando Hiver (modifié) · 1re carte sur 6",
@@ -1055,6 +1076,31 @@ def build():
            "curseur est celui de l'Opacité de la fiche (Material 3), à la largeur de la fenêtre ; fenêtre centrée "
            "comme celles de l'application, sous le voile noir à 60 %.", g3)
 
+    # Choice B of question 17, an example: the minimum typed, as « Zoom du calque » and the slope of 02-A-dialogue.
+    # With the keyboard (337.1 dp), the box of the maps panel (MapScreen.kt: safeDrawingPadding, then 12 dp) ends
+    # 12 dp above it; the sheet keeps 65.3 dp under it for the bar and its gap, so it runs from 12 to 499.6 dp and its
+    # rows below are cut; the bar (its 53.3 dp without the gesture strip) sits on the keyboard, from 523.6 dp; the
+    # dialog is centred in the 576.9 dp above the keyboard (the capture dialogue-zoom-du-calque: 161 + 255 / 2).
+    typed = ('<div class="tx">Les pentes plus douces restent sans couleur, quel que soit le bulletin.</div>'
+             '<div class="fld focus" style="margin-top:20px"><span class="fl">Dès</span>30<span class="caret"></span>'
+             '</div><div class="help">25 à 35° · 30° par défaut</div>')
+    squeezed = fiche_risk.replace('<div class="sheet">', '<div class="sheet" style="top:12px;bottom:414.4px">', 1)
+    assert squeezed != fiche_risk
+    bar_up = ('<div class="a" style="left:0;top:523.6px;width:411px;height:53.3px;'
+              'background:url(img/rh-risque-B-cartes.jpg) 0 -837.8px/411px 914px"></div>')
+    screen("06-Q17B-champ", "Q17 B · La pente minimale tapée au clavier", ["Proposé", "Q17-B", "Approché : carte"],
+           phone(risk_banner("B") + squeezed + bar_up
+                 + scrim_dialog("Pente minimale", typed, ["Annuler", "OK"], centre=288.45)
+                 + '<img class="kbd" src="img/clavier.png" alt="">', "rh-risque-B-cartes.jpg"),
+           "Un exemple pour la variante B de la question 17 (« à revoir ») : la pente minimale tapée au clavier, "
+           "dans la fenêtre de « Zoom du calque » et de la saisie de la pente (02-A-dialogue) : un seul champ, "
+           "« Dès », un nombre entier de degrés, de 25 à 35 (30° par défaut) ; OK l'applique, Annuler la laisse. "
+           "Rien à faire glisser, mais le clavier cache la moitié de l'écran. Ce que l'image suppose, déduit du code "
+           "sans essai sur l'émulateur : la fiche est posée dans une boîte qui s'arrête au-dessus du clavier "
+           "(MapScreen.kt, safeDrawingPadding) ; elle va alors du haut de l'écran à 499,6 dp et ses dernières "
+           "lignes se cachent ; la barre du bas monte sur le clavier ; la fenêtre se centre au-dessus du clavier, "
+           "comme celle de la capture dialogue-zoom-du-calque (capture retirée le 2026-12-09).", g3)
+
     bulletin = (
         '<div class="sheet">' + head("Bulletin du Mont-Blanc", "Météo-France · risque d" + Q + "avalanche", back=True)
         + '<div style="padding:14px 16px 10px">'
@@ -1078,7 +1124,7 @@ def build():
            phone(risk_banner("B") + bulletin, "rh-risque-B.jpg"),
            "Le bulletin en clair, heures en HH:mm. « Dans la journée » : la carte garde le niveau le plus fort de la "
            "journée (question 5, A). « Bulletin complet » ouvre le texte entier (06-bulletin-complet). On l'ouvre "
-           "par <b>Bulletin</b>, l'action du bandeau (l'image ; « Détails » jusqu'ici, question 18), en touchant un "
+           "par <b>Bulletin</b>, l'action du bandeau (l'image ; « Détails » jusqu'ici, question 19), en touchant un "
            "massif ou par la ligne « Bulletin du Mont-Blanc » de la fiche ; ← "
            "revient d'où l'on vient (la carte, ou la fiche). Ouvert depuis la carte, il n'allume aucun onglet de la "
            "barre du bas : Cartes ne s'allume que pendant la liste et les fiches, comme aujourd'hui ; ouvert depuis "
@@ -1142,14 +1188,16 @@ def build():
            phone(risk_banner("B"), "rh-nuit.jpg"),
            "Menu ▸ <b>Mode nuit</b> assombrit les cartes à 60 % ; les traces et les menus restent (AppSettings). Fond : "
            "la carte de 05-B-couleurs, couche de risque comprise, assombrie comme les autres cartes (× 0,40, mesuré "
-           "sur la capture rando-hiver-z14-mode-nuit) ; pastilles, anneau et + − ⇄ ceux de cette capture, non "
+           "sur la capture rando-hiver-z14-mode-nuit, capture retirée le 2026-12-09) ; pastilles, anneau et + − ⇄ ceux "
+           "de cette capture, non "
            "assombris. Le 3 orange reste lisible, le 2 jaune tourne à l'ocre. La légende ne s'assombrit pas.", g3)
     screen("20-sombre", "Thème sombre", ["Proposé", "Q13-A", "Approché : carte"],
            phone(risk_banner("B", dark=True), "rh-sombre.jpg"),
            "En thème sombre, la légende prend les couleurs du thème sombre, comme le bandeau d'alerte : fond #0E4F4B "
            "(secondaryContainer), titre et niveaux #DDE7EA, source #A9BAC1, « Bulletin » #7FD6D1. Pastilles, anneau et "
            "+ − ⇄ : ceux de "
-           "la capture conditions-zoom-altitude-sombre (même lieu, même zoom ; sa boîte GPS dit « ↑ 1407 m »), + − "
+           "la capture conditions-zoom-altitude-sombre (capture retirée le 2026-12-09 ; même lieu, même zoom ; sa boîte "
+           "GPS dit « ↑ 1407 m »), + − "
            "⇄ sombres à signe turquoise ramenés à leur place sans le panneau ; la barre du bas est celle de la "
            "capture carte-sombre (#133443, plus sombre que le #163A4A du thème clair). La carte et ses couleurs de "
            "risque ne changent pas.", g3)
@@ -1181,7 +1229,8 @@ def build():
 
     screen("09-neige-actuel", "SnowBase Map aujourd'hui", ["Aujourd'hui", "Q7-B", "Capture", "Approché : carte"],
            phone(recomposed_img("conditions-snowbase")),
-           "Capture : dans « Rando Hiver », SnowBase Map s'affiche à tous les zooms, au-dessus de 1550 m sur tous "
+           "Capture conditions-snowbase (capture retirée le 2026-12-09, gardée par l'historique git) : dans « Rando "
+           "Hiver », SnowBase Map s'affiche à tous les zooms, au-dessus de 1550 m sur tous "
            "les versants. Sans plage de zoom, ni ET / OU ni phrase. <span class=w>Carte refaite sur des cartes "
            "libres : SnowBase Map au-dessus de 1550 m, blanc dessous, où la session n'a pas pu charger le fond du "
            "favori (OpenStreetMap dans les aperçus) ; IGN Pentes à 30 %. Le panneau et le reste : la "
@@ -1332,7 +1381,7 @@ def build():
             '<div class="page"><img class="full" src="img/catalogue-base.png" alt="">'
             '<div class="cat gt">Calculées par ToolMap</div>'
             '<div class="cat gc" style="top:664.3px;line-height:16px">Bulletins : Météo-France<br>'
-            'Relief : Mapzen, AWS Terrain Tiles</div>'
+            'Relief : Mapzen, AWS Open Data Terrain Tiles</div>'
             f'<img class="a" src="img/vignette-risque-grande.png" style="left:28px;top:{top + 13.9:.1f}px;width:48px;'
             'height:48px;border-radius:8px" alt="">'
             f'<div class="cat mt" style="left:88.2px;top:{top + 27.4 - 15.47:.1f}px">Risque d' + Q + 'avalanche</div>'
@@ -1385,7 +1434,8 @@ def build():
            "couleur de son niveau le plus fort, son chiffre en son centre, là où ni le bandeau ni les boutons ne le "
            "cachent. Le bandeau reste : il dit le bulletin du massif du centre. Bulletins d'exemple. Les massifs "
            "français d'abord ; la Suisse et l'Italie viennent avec leurs bulletins, dans la 2e étape (P41.1.9). "
-           "<span class=w>Carte calculée sur la capture au zoom 11 (rando-hiver-z11-chamonix) : sa SnowBase Map "
+           "<span class=w>Carte calculée sur la capture au zoom 11 (rando-hiver-z11-chamonix, capture retirée le "
+           "2026-12-09) : sa SnowBase Map "
            "gardée, blanc sous 1610 m, où elle montrait le SCAN 25 (la session n'a pas pu charger OpenStreetMap à "
            "sa place) ; teintes et contours des massifs (EAWS) posés dessus ; pastilles, anneau, + − ⇄ et barre : "
            "ceux de la capture.</span>", g3)
@@ -1400,7 +1450,7 @@ def build():
                "(OpenStreetMap dans les aperçus) ; « Cartes disponibles » n'en a aucune. ")
     drawn = ("<span class=w>Cartes de l'exemple dessinées d'après le relief, OpenStreetMap aux couleurs de son style "
              "standard ; pastilles, anneau, + − ⇄ et barre : ceux de la capture au zoom 10 "
-             "(rando-hiver-z10-chamonix-zermatt, 1:1,345,154).</span>")
+             "(rando-hiver-z10-chamonix-zermatt, capture retirée le 2026-12-09 ; 1:1,345,154).</span>")
     screen("11-pays-actuel", "Chamonix – Zermatt aujourd'hui", ["Aujourd'hui", "Exemple", "Dessiné : cartes"],
            phone(tl, "syn-pays-actuel.jpg"),
            example + "Aujourd'hui la carte du dessus couvre aussi les pays voisins (ici en blanc hors de la Suisse). "
@@ -1487,7 +1537,7 @@ def build():
     screen("13-zone-forme", "Zone : une zone de Croquis", ["Proposé", "Q10-A", "Approché : carte"],
            phone(shape + dock(zone_sheet("IGN Pentes (montagne)", "Croquis", croquis)), "rh-zone-forme.jpg"),
            "L'onglet <b>Croquis</b> liste les zones tracées avec l'outil Forme ▸ Zone (Traces ▸ Croquis, capture "
-           "croquis-forme-zone). IGN Pentes ne reste que dedans. Le contour s'affiche tant que la feuille est "
+           "croquis-forme-zone, capture retirée le 2026-12-09). IGN Pentes ne reste que dedans. Le contour s'affiche tant que la feuille est "
            "ouverte, avec le motif de la zone (ici « Contour », bleu). Sous-titres : le motif et la couleur comme "
            "Croquis les écrit (« Hachures rouges : Interdit »), et le nombre de points. <span class=w>Carte calculée "
            "sur des cartes libres comme 08 : IGN Pentes à 30 % dans la zone, retirée dehors.</span>", g6)
@@ -1622,12 +1672,19 @@ def write_index():
             groups.append((s["group"], []))
         groups[-1][1].append(s)
     parts = ['<div class="idx"><h1 style="font-size:24px">P41.1 et P41.2 — pente, avalanche, zone, saison : '
-             'aperçus</h1><p class="cap">Neuvième version, après vos réponses du 2026-12-09 : choix « Retenu » et '
-             '« Non retenu », pentes en degrés, réglage de la pente minimale, lien du bulletin ; sur les captures '
-             'réelles de l' + Q + 'application (411 × 914 dp, 0.4.293) et sur des cartes libres seulement '
-             '(SnowBase Map, IGN Pentes, OpenStreetMap). Chaque image ouvre son écran HTML. Questions : '
+             'aperçus</h1><p class="cap">Dixième version, après vos réponses du 2026-12-09 : choix « Retenu » et '
+             '« Non retenu », pentes en degrés ; trois questions nouvelles : le réglage de la pente minimale (17), '
+             'le lien du bulletin (18), le nom de l' + Q + 'action du bandeau (19, ma proposition) ; sur les '
+             'captures réelles de l' + Q + 'application (411 × 914 dp, 0.4.293) et sur des cartes libres seulement '
+             '(SnowBase Map, IGN Pentes, OpenStreetMap). Une légende qui nomme une capture retirée le 2026-12-09 '
+             '(elle montrait IGN SCAN 25 Touristique) le dit. Chaque image ouvre son écran HTML. Questions : '
              '<code>questions.md</code> ; rapport : <code>rapport.md</code> ; spécification : '
-             '<code>docs/specs/slope-zone-maps.md</code>.</p>']
+             '<code>docs/specs/slope-zone-maps.md</code>.</p>'
+             '<p class="cap"><b>Cartes</b> (crédits de <code>builtin-sources.aqx</code>, tels que l' + Q + 'application '
+             'les écrit) : SnowBase Map et Pistes Layer, « OpenStreetMap contributors (CC-BY-SA) » ; OpenStreetMap, '
+             '« (c) OpenStreetMap contributors » ; IGN Pentes (montagne), « IGN » ; Traces_ski_yeti_api, « PETZL » ; '
+             'relief (Terrarium), « Mapzen, AWS Open Data Terrain Tiles ». Massifs des bulletins : EAWS (CC0) ; '
+             'frontières des pays : « © contributeurs OpenStreetMap (ODbL) ».</p>']
     for title, items in groups:
         parts.append(f'<h2 style="font:500 19px Roboto;color:#163A4A;margin:28px 0 10px">{tie(esc(title))}</h2>'
                      '<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">')
@@ -1741,6 +1798,16 @@ def cited(text):
 # opacity can be 100 %): written on a screen, they mean a slope in percent.
 SLOPE_PCT = {9, 47, 58, 70, 84, 173}
 
+# The captures removed on 2026-12-09, which showed IGN SCAN 25 Touristique (docs/previews/p41-captures/README.md,
+# « Retirées le 2026-12-09 »): a caption or questions.md that names one says so just after the name.
+REMOVED_CAPTURES = (
+    "cartes-et-calques-rando-hiver", "conditions-snowbase", "conditions-zoom-altitude-et-ou",
+    "conditions-zoom-altitude-sombre", "croquis-forme-zone", "dialogue-zoom-du-calque", "fiche-ign-pentes",
+    "rando-hiver-z10-chamonix-zermatt", "rando-hiver-z11-chamonix", "rando-hiver-z14-ign-pentes-100",
+    "rando-hiver-z14-mode-nuit", "rando-hiver-z14-reference", "rando-hiver-z14-sans-ign-pentes",
+    "rando-hiver-z14-sans-snowbase", "rando-hiver-z14")
+REMOVED_NAME = re.compile(r"(?<![\w-])(" + "|".join(map(re.escape, REMOVED_CAPTURES)) + r")(?![\w-])")
+
 
 def check():
     """Cross-references between the screens, questions.md, the spec and rapport.md: every image named exists, every
@@ -1819,6 +1886,17 @@ def check():
         elif not re.search(r"dès 70[ \u00a0\u202f]?%", body):
             problems.append(f"{name}: the choice in percent no longer shows « dès 70 % »")
 
+    # Every capture removed on 2026-12-09 named in a caption or in questions.md: « retirée le 2026-12-09 » follows.
+    n_removed = 0
+    for name, text in texts.items():
+        if name in ("rapport.md", "spec"):
+            continue  # their histories name the removed captures as such
+        for m in REMOVED_NAME.finditer(text):
+            n_removed += 1
+            after = re.sub(r"\s+", " ", text[m.end():m.end() + 48].replace("\u00a0", " ").replace("\u202f", " "))
+            if "retirée le 2026-12-09" not in after:
+                problems.append(f"{name}: the removed capture {m.group(1)} without « retirée le 2026-12-09 »")
+
     sp_ = r"[   ]?"
     pairs = 0
     for name, text in texts.items():
@@ -1833,7 +1911,8 @@ def check():
             if m.groups() != ("3", "2"):
                 problems.append(f"{name}: another example bulletin, {m.group(0)}")
     opts = sum(len(d["options"]) for d in qs.values())
-    print(f"{len(pngs)} images, {opts} options, {n_tags} choice tags, {pairs} slopes in ° and %")
+    print(f"{len(pngs)} images, {opts} options, {n_tags} choice tags, {pairs} slopes in ° and %, "
+          f"{n_removed} removed captures named")
     print("\n".join(problems) if problems else "no problem")
 
 
