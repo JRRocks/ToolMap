@@ -16,6 +16,11 @@ A », ou « 1 A, 2 B, … ». L'entretien de la documentation (P41.20) ne demand
 **Réponses du 2026-12-08** (page de choix, transmises par la session maître) : tout en A, écrites mot pour mot sous
 chaque question. Elles amènent trois questions nouvelles, 8 à 10, en bas.
 
+**Réponses du 2026-12-09** aux questions 8 à 10 (page de choix, transmises par la session maître), mot pour mot sous
+chaque question : 8 B, mais « Le format est bon » (les émojis seront montrés à l'utilisateur avant la release) ; 9 A,
+avec un ticket GitHub à chaque échec ; 10 A. Plus aucune question n'est ouverte : la conception est arrêtée
+(`rapport.md` § 17).
+
 ## Aujourd'hui (images 01, 02, 03, 14, 17, 38 et 39)
 
 Au lancement, un bandeau propose la nouvelle version (01). « Mettre à jour » télécharge 83 Mo ; une coupure de réseau
@@ -155,6 +160,12 @@ Images : 20-nouveautes-apres, 21-bandeau-offre-apres, 22-mises-a-jour-apres, 23-
 24-notification-a-jour-apres, 25-bandeau-installee-apres, 26-installer-maintenant-apres, 33-nouveautes-avant-apres,
 34-autorisation-apres, 35-coupure-apres, 36-attente-reseau-apres, 37-installation-apres.
 
+> **Réponse de l'utilisateur, 2026-12-09** (mot pour mot) : « les nouveaux textes avec émojis : b, à reprendre — Le format est bon, les icons seront à me faire validé avant release »
+
+Lecture de la session maître (2026-12-09) : le format des textes est retenu ; les émojis (« icons ») seront montrés à
+l'utilisateur pour validation avant la release ; pas de nouvel aperçu maintenant. D'où la tâche P41.18.11
+(`rapport.md` § 7) et l'essai R76 de `docs/RECETTE.md`.
+
 **9. Un téléphone trop ancien pour la nouvelle version**
 
 ToolMap ne la télécharge pas et garde la version installée, qui marche toujours.
@@ -172,6 +183,13 @@ refuse quand même une version (une règle que ToolMap ne connaît pas encore : 
 Images : 27-ancien-telephone-bandeau, 28-ancien-telephone-mises-a-jour, 29-refusee-par-android ; aujourd'hui :
 17-actuel-mises-a-jour, 39-actuel-installation-refusee.
 
+> **Réponse de l'utilisateur, 2026-12-09** (mot pour mot) : « un téléphone trop ancien : a, un bandeau, une fois — Et envoie un ticket sur github avec le modèle et sa version qui échoue afin que nous ayons un suivi des échecs »
+
+Lecture de la session maître (2026-12-09) : en plus du bandeau, ToolMap ouvre un ticket GitHub à chaque échec (version
+qui ne convient pas au téléphone, ou installation refusée par Android), avec le modèle du téléphone et la version qui
+échoue, pour suivre les échecs ; conçu avec `docs/specs/problems.md` (même chemin que les rapports automatiques, rien
+de privé). Conception : spec § 3.10 ; tâche P41.18.12 (`rapport.md` § 7).
+
 **10. « Partager l'app » sur ce téléphone**
 
 Le QR code et le lien donnent toujours la dernière version. La page dit maintenant pour quels téléphones elle est
@@ -184,6 +202,8 @@ comme ToolMap le dessine aujourd'hui ; l'aperçu validé le mettait à 68.
 - B : seulement la ligne qui dit pour quels téléphones est la version (image 32).
 
 Images : 30-partager-app (téléphone récent), 31-partager-ancien-A, 32-partager-ancien-B.
+
+> **Réponse de l'utilisateur, 2026-12-09** (mot pour mot) : « « Partager l’app », téléphone ancien : a, en plus, « Envoyer ma version » »
 
 ## Ce que montre chaque image
 
