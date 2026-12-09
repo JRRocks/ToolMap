@@ -57,7 +57,7 @@
   .db { font-size: 15px; line-height: 1.45; color: var(--onv); }
   .db p { margin: 0 0 10px; }
   .db p:last-child { margin-bottom: 0; }
-  .db b { color: var(--on); font-weight: 500; }
+  .db b { font-weight: 500; }
   .acts { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin-top: 22px; flex-wrap: wrap; }
   .tb { color: var(--primary); font-size: 15px; font-weight: 500; padding: 10px 12px; white-space: nowrap; }
   .fb { background: var(--primary); color: #003734; font-size: 15px; font-weight: 500; padding: 10px 22px; border-radius: 12px; white-space: nowrap; }
@@ -65,12 +65,12 @@
   .prog > span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--accent); }
   .prog.paused > span { background: #6F8790; }
   .prog.indet > span { left: 22%; width: 38%; }
-  .figs { font-size: 15px; color: var(--on); }
+  .figs { font-size: 15px; color: var(--onv); }
   .changes { margin: 14px 0 0; padding: 0; list-style: none; }
   .changes li { position: relative; padding-left: 16px; margin: 0 0 7px; font-size: 14.5px; line-height: 1.4; color: var(--onv); }
   .changes li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
   .label { font-size: 14.5px; font-weight: 500; color: var(--on); margin-top: 16px; }
-  .swrow { display: flex; align-items: center; gap: 12px; margin-top: 16px; font-size: 15px; color: var(--on); }
+  .swrow { display: flex; align-items: center; gap: 12px; margin-top: 16px; font-size: 15px; color: var(--onv); }
   .swrow span:first-child { flex: 1; }
   .sw { width: 52px; height: 32px; border-radius: 16px; box-sizing: border-box; position: relative; flex: none; }
   .sw.on { background: #5CC9C2; }
@@ -365,7 +365,7 @@
       <div class="tiles"><i class="on"></i><i></i><i></i><i class="on"></i></div></div>
     <div class="notif" style="top:222px">
       <div class="nhead"><span class="small"><svg><use href="#i-dl"/></svg></span>ToolMap · maintenant</div>
-      <div class="nbody"><div class="txt"><div class="nt new" style="margin-bottom:8px">Mise à jour en attente du réseau</div><div class="nx">21 / 34 Mo</div>
+      <div class="nbody"><div class="txt"><div class="nt new" style="margin-bottom:8px">Mise à jour en attente du réseau</div><div class="nx">21 Mo / 34 Mo</div>
         <div class="prog paused" style="margin:10px 0 2px"><span style="width:62%"></span></div></div></div>
       <div class="nacts"><span>Annuler</span></div>
     </div>
@@ -511,7 +511,7 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
     <div class="scrim"></div>
     <div class="dialog">
       <div class="dt">Mises à jour</div>
-      <div class="db" style="color:var(--on)">Version installée : <b>0.4.291</b><br>Dernière version : <b>0.4.292</b> (25 nov.)</div>
+      <div class="db">Version installée : <b>0.4.291</b><br>Dernière version : <b>0.4.292</b> (25 nov.)</div>
       <div class="swrow"><span>Rechercher au lancement</span><span class="sw on"></span></div>
       <div class="acts"><span class="tb">Fermer</span><span class="fb">Mettre à jour</span></div>
     </div>
@@ -524,7 +524,7 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
     <div class="scrim"></div>
     <div class="dialog">
       <div class="dt">Mises à jour</div>
-      <div class="db" style="color:var(--on)">Version installée : <b>0.4.292</b><br>Dernière version : <b>0.4.293</b> (15 déc.) · 34 Mo</div>
+      <div class="db">Version installée : <b>0.4.292</b><br>Dernière version : <b>0.4.293</b> (15 déc.) · 34 Mo</div>
       <div class="new" style="margin-top:14px">
         <div class="label" style="margin-top:0">Ce qui change</div>
         <ul class="changes" style="margin-top:8px"><li>Mises à jour : ToolMap demande l'autorisation d'Android avant de télécharger, une seule fois.</li><li>Un téléchargement coupé reprend là où il s'était arrêté.</li><li>ToolMap pèse 34 Mo au lieu de 83.</li></ul>
@@ -556,7 +556,7 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
       <div class="group" style="border-top:0;margin-top:4px;padding-top:6px"><h3>15 décembre 2026</h3><ul class="elist">
         <li><span class="e">⏯️</span>Une mise à jour coupée reprend où elle s'était arrêtée</li>
         <li><span class="e">📲</span>Android 12 et plus ne demande plus de confirmer chaque mise à jour</li>
-        <li><span class="e">🛡️</span>ToolMap vérifie qu'une mise à jour va sur votre téléphone</li>
+        <li><span class="e">🛡️</span>Une mise à jour que votre téléphone refuse n'est plus proposée</li>
         <li><span class="e">📦</span>34 Mo à télécharger au lieu de 83</li>
       </ul></div>
       <div class="group"><h3>25 novembre 2026</h3><ul class="elist">
@@ -568,7 +568,7 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
       </ul></div>
       <div class="group"><h3>10 novembre 2026</h3><ul class="elist">
         <li><span class="e">🖨️</span>PDF géoréférencé pour QGIS : à activer dans « Qualité et marges »</li>
-        <li><span class="e">🗺️</span>« Rando été » change de carte au bon zoom</li>
+        <li><span class="e">🗺️</span>« Rando été » passe aux photos aériennes à partir du zoom 19</li>
       </ul></div>
       <div class="group"><h3>5 novembre 2026</h3><ul class="elist">
         <li><span class="e">🎨</span>Nouvelle icône</li>
@@ -594,10 +594,10 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
     <div class="scrim"></div>
     <div class="dialog">
       <div class="dt">Mises à jour</div>
-      <div class="db eline" style="color:var(--on)"><span class="e">📱</span>Vous avez la <b>0.4.292</b></div>
-      <div class="db eline" style="color:var(--on)"><span class="e">🎁</span>La <b>0.4.293</b> est là (15 déc.) · 34 Mo</div>
+      <div class="db eline"><span class="e">📱</span>Vous avez la <b>0.4.292</b></div>
+      <div class="db eline"><span class="e">🎁</span>La <b>0.4.293</b> est là (15 déc.) · 34 Mo</div>
       <div class="label">Ce qui change</div>
-      <ul class="changes elist" style="margin-top:8px"><li><span class="e">⏯️</span>Une mise à jour coupée reprend où elle s'était arrêtée</li><li><span class="e">📲</span>Android 12 et plus ne demande plus de confirmer chaque mise à jour</li><li><span class="e">🛡️</span>ToolMap vérifie qu'une mise à jour va sur votre téléphone</li><li><span class="e">📦</span>34 Mo à télécharger au lieu de 83</li></ul>
+      <ul class="changes elist" style="margin-top:8px"><li><span class="e">⏯️</span>Une mise à jour coupée reprend où elle s'était arrêtée</li><li><span class="e">📲</span>Android 12 et plus ne demande plus de confirmer chaque mise à jour</li><li><span class="e">🛡️</span>Une mise à jour que votre téléphone refuse n'est plus proposée</li><li><span class="e">📦</span>34 Mo à télécharger au lieu de 83</li></ul>
       <div class="swrow"><span>Rechercher au lancement</span><span class="sw on"></span></div>
       <div class="acts"><span class="tb">Fermer</span><span class="fb">Mettre à jour</span></div>
     </div>
@@ -605,7 +605,7 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
 </section>
 
 <section id="23-notification-prete-apres">
-  <div class="cap">Question 8 · la notification « prête »<small>Quand Android doit confirmer, ou que ToolMap n'est pas à l'écran (spec § 3.6). Avant : image 38.</small></div>
+  <div class="cap">Question 8 · la notification « prête »<small>Quand Android doit confirmer, ou que ToolMap n'est pas à l'écran (spec §&nbsp;3.6). Avant : image 38.</small></div>
   <div class="screen">
     <div class="shade"><div class="bigclock">10:43</div><div class="sdate">mar. 15 déc.</div>
       <div class="tiles"><i class="on"></i><i></i><i></i><i class="on"></i></div></div>
@@ -678,7 +678,7 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
     <div class="scrim"></div>
     <div class="dialog">
       <div class="dt">Mises à jour</div>
-      <div class="db eline" style="color:var(--on)"><span class="e">📱</span>Vous avez la <b>0.4.293</b></div>
+      <div class="db eline"><span class="e">📱</span>Vous avez la <b>0.4.293</b></div>
       <div class="db eline" style="margin-top:12px"><span class="e">📵</span>La 0.5.0 demande Android 9. Ce téléphone a Android 8.1 : il garde la 0.4.293, qui marche toujours.</div>
       <div class="swrow"><span>Rechercher au lancement</span><span class="sw on"></span></div>
       <div class="acts"><span class="tb">Fermer</span><span class="fb">Rechercher</span></div>
@@ -687,7 +687,7 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
 </section>
 
 <section id="29-refusee-par-android">
-  <div class="cap">Question 9 · Android a refusé l'installation<small>Release sans la vérification d'avant. L'émoji à la place de l'icône, comme 34. Avant : image 39 (un message faux sur la clé).</small></div>
+  <div class="cap">Question 9 · Android a refusé l'installation<small>Rare : seule une version vérifiée est proposée, et Android la refuse quand même. Avant : image 39.</small></div>
   <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar"></div>
     <div class="scrim"></div>
     <div class="dialog centered">
@@ -721,7 +721,7 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
       <div class="qrbox" data-use="qr"></div>
       <div data-use="link" style="width:100%"></div>
       <div class="req new"><span class="e">📱</span> Ce lien donne la 0.5.0, pour Android 9 ou plus</div>
-      <div class="mine new"><span class="emo">📲</span><div><div class="t">Envoyer ma version (0.4.293)</div><div class="s">Le fichier de l'app, 34 Mo, par Quick Share ou Bluetooth</div></div></div>
+      <div class="mine new"><span class="emo">📲</span><div><div class="t">Envoyer ma version (0.4.293)</div><div class="s">Le fichier de l'app pour Android&nbsp;8 ou plus, 34&nbsp;Mo, par Quick Share ou Bluetooth</div></div></div>
     </div>
   </div>
 </section>
@@ -781,7 +781,7 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
       <div class="tiles"><i class="on"></i><i></i><i></i><i class="on"></i></div></div>
     <div class="notif" style="top:222px">
       <div class="nhead"><span class="small"><svg><use href="#i-dl"/></svg></span>ToolMap · maintenant</div>
-      <div class="nbody"><div class="txt"><div class="nt"><span class="e">⏸️</span> En attente du réseau</div><div class="nx">21 / 34 Mo</div>
+      <div class="nbody"><div class="txt"><div class="nt"><span class="e">⏸️</span> En attente du réseau</div><div class="nx">21 Mo / 34 Mo</div>
         <div class="prog paused" style="margin:10px 0 2px"><span style="width:62%"></span></div></div></div>
       <div class="nacts"><span>Annuler</span></div>
     </div>
@@ -817,8 +817,8 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
 </section>
 
 <section id="39-actuel-installation-refusee">
-  <div class="cap">Actuel · « Installation refusée », quel que soit le refus<small>Même pour un téléphone trop ancien : il parle de clé et conseille de désinstaller (UpdateViews.kt:243-268, exemple de la 0.5.0).</small></div>
-  <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar"></div>
+  <div class="cap">Actuel · « Installation refusée »<small>Pour un refus de clé ou d'incompatibilité, donc aussi pour un téléphone trop ancien (UpdateViews.kt:243-268).</small></div>
+  <div class="screen"><div class="map"></div><div data-use="chips"></div><div data-use="bar" data-dot="1"></div>
     <div class="scrim"></div>
     <div class="dialog centered">
       <div class="dicon"><svg class="ic warn"><use href="#i-warn"/></svg></div>
