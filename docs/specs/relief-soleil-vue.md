@@ -1,16 +1,17 @@
 # Soleil, ombre du relief et ce qu'on voit d'ici (P41.4, P41.5)
 
-> **Statut : conception arrêtée** (session cloud `p41-relief`, 2026-12-08 et 2026-12-09), en attente du feu vert de la
-> session maître pour le code. Les choix de l'utilisateur du 2026-12-08 et du 2026-12-09
-> (`docs/previews/p41-relief/questions.md`, réponses écrites mot pour mot sous chaque question) sont la conception
-> décrite ici : ligne « Soleil et vue d'ici » du menu d'un point (1 b), ombre et pentes au soleil en orange (2 b), bande
-> d'horizon (3 a, confirmée le 2026-12-09 : « a, garder la bande d’horizon »), visible coloré (4 a), une personne visée
-> (5 a), dernier soleil derrière les crêtes pour l'alerte de demi-tour (6 c), ligne « Altitudes (soleil, vue) »
-> d'« Enregistrer une zone » (7 a, 2026-12-09, § 9), altitude connue du point (8 a), et l'ombre, l'orange et le visible
-> par-dessus les couches de pentes (9 b, 2026-12-09 : « b, tout au-dessus », § 6.2). Leurs couleurs et leurs libellés
-> pour la pastille « Légende » commune : § 13. Rien n'est codé dans l'application. Le prototype qui a servi aux mesures
-> est dans `tools/relief/` (Python, Rust et Java, hors du build). Propositions N3 et N6 de
-> `docs/plan-propositions-2026-12.md` § 3.3.
+> **Statut : conception prête** (session cloud `p41-relief`, 2026-12-08 et 2026-12-09), en attente des choix de
+> l'utilisateur sur les aperçus de la question 9 refaits sur OpenStreetMap (16, 18, 21, 23 et 25, § 6.2), que la session
+> maître lui montre sur sa page de choix, puis du feu vert de la session maître pour le code. Les choix de l'utilisateur
+> du 2026-12-08 et du 2026-12-09 (`docs/previews/p41-relief/questions.md`, réponses écrites mot pour mot sous chaque
+> question) sont la conception décrite ici : ligne « Soleil et vue d'ici » du menu d'un point (1 b), ombre et pentes au
+> soleil en orange (2 b), bande d'horizon (3 a, confirmée le 2026-12-09 : « a, garder la bande d’horizon »), visible
+> coloré (4 a), une personne visée (5 a), dernier soleil derrière les crêtes pour l'alerte de demi-tour (6 c), ligne
+> « Altitudes (soleil, vue) » d'« Enregistrer une zone » (7 a, 2026-12-09, § 9), altitude connue du point (8 a), et
+> l'ombre, l'orange et le visible par-dessus les couches de pentes (9 b, 2026-12-09 : « b, tout au-dessus », § 6.2).
+> Leurs couleurs et leurs libellés pour la pastille « Légende » commune : § 13. Rien n'est codé dans l'application. Le
+> prototype qui a servi aux mesures est dans `tools/relief/` (Python, Rust et Java, hors du build). Propositions N3 et
+> N6 de `docs/plan-propositions-2026-12.md` § 3.3.
 
 ## 1. Ce que l'utilisateur obtient
 
@@ -290,14 +291,14 @@ plus vite, et les bandes de distance n'y changent presque rien (99,94 à 100 %).
   le panneau n'a ni note ni « Masquer ».
   - **Ce que cela fait aux couleurs des pentes** (mesures, § 10) : à 100 %, plus aucune pente à l'ombre ou dans le
     visible ne ressemble à sa légende (à l'ombre, un jaune devient olive, un orange brun ; dans le visible, les pentes
-    virent au vert et au gris), même si deux plages voisines restent distinctes entre elles ; au soleil de face, 23 % du
+    virent au vert et au gris), même si deux plages voisines restent distinctes entre elles ; au soleil de face, 18 % du
     rouge (40–45°) se lit comme l'orange (35–40°) : la pente paraît moins raide qu'elle n'est. À 30 %, le réglage du
-    favori, deux plages voisines se rapprochent (à l'ombre, 35–40° et 40–45° sont à 9,2 l'une de l'autre au lieu de
-    13,4).
+    favori, deux plages voisines se rapprochent (à l'ombre, 35–40° et 40–45° sont à 9,9 l'une de l'autre au lieu de
+    14,1).
   - **Risque, à 30 % : l'orange imite le voile d'une pente.** Sur la carte que la couche ne colore pas, l'orange du
     soleil de face (opacité jusqu'à 0,34) donne une teinte proche du voile à 30 % de l'orange 35–40° : sous l'orange,
-    26,2 % de ces points (à plus de 3 pixels de tout point que la couche colore) sont des points dont le voile le plus
-    proche est celui de 35–40°, à moins de 12 (1,2 % sans l'outil), et pour 2,4 %, ce voile est plus près que la carte
+    19,0 % de ces points (à plus de 3 pixels de tout point que la couche colore) sont des points dont le voile le plus
+    proche est celui de 35–40°, à moins de 12 (0,2 % sans l'outil), et pour 2,2 %, ce voile est plus près que la carte
     (aucun sans l'outil). **Une pente de 35 à 40° peut se lire là où la couche n'en montre pas.** Le risque vient de
     l'orange lui-même : les trois variantes l'avaient. Pour le lever, on masque la couche dans « Cartes et calques »,
     comme aujourd'hui ; une parade dans l'outil (par exemple, pas d'orange sur une couche de pentes peu opaque)
@@ -307,12 +308,15 @@ plus vite, et les bandes de distance n'y changent presque rien (99,94 à 100 %).
     face. » et « Masquer » ; c, comme a, et l'ombre ou le visible hachurés par-dessus les couches de pentes (traits de
     1,2 dp tous les 6 dp, à 80 %), avec sa note à elle, sans « Masquer » ; un masque (aucune ombre sous les couleurs des
     pentes), qui découpait l'ombre en dentelle à 30 %.
-  - **Images** : les aperçus 16 à 25 de la question 9 étaient posés sur des captures de l'application (« Rando Hiver »
-    au zoom 14,4, au-dessus du Tour ; IGN Pentes à 100 %, à 30 % et masquée ; `rando-hiver-z14-*.jpg` de
-    `docs/previews/p41-captures/`) qui montraient le SCAN 25 de l'IGN sous la couche. Ils sont retirés, et ces captures
-    sortent du dépôt (règle 11 de `docs/plan-propositions-2026-12.md` § 2 ; l'historique les garde). L'état actuel et b
-    sont à refaire sur une carte libre, à partir de captures demandées à la session maître
-    (`docs/previews/p41-relief/rapport.md` § 19). Les mesures du § 10 ont été faites sur les captures retirées.
+  - **Images** : les aperçus 16, 18, 21, 23 et 25 de la question 9 (l'état actuel et b) sont posés sur des captures de
+    l'application sur OpenStreetMap, faites le 2026-12-09 par la session maître : `osm-z14-ign-pentes-100.jpg`,
+    `osm-z14-ign-pentes-30.jpg` et `osm-z14-sans-ign-pentes.jpg` de `docs/previews/p41-captures/` (branche
+    `conception/groupes-hierarchiques`), « Rando Hiver » au zoom 14,4, au-dessus du Tour, OpenStreetMap à la place du
+    SCAN 25 ; IGN Pentes à 100 %, à 30 % et masquée ; boîtes, boutons et repères au même pixel que sur les captures du
+    2026-12-08. Celles-ci (`rando-hiver-z14-*.jpg`) montraient le SCAN 25 de l'IGN sous la couche : elles sont sorties
+    du dépôt, avec les aperçus 16 à 25 qui en venaient (règle 11 de `docs/plan-propositions-2026-12.md` § 2 ;
+    l'historique les garde). Les variantes a et c, non retenues, ne sont pas refaites (17, 19, 20, 22 et 24). Les
+    mesures du § 10 sont refaites sur les nouvelles captures.
 - Le curseur d'heure se déplace par pas de 5 minutes ; l'ombre se recalcule **au lâcher** du curseur (pendant le
   glissement, l'ombre précédente reste, comme l'anti-clignotement `BandSwap` de P20). Le soleil bouge de 1,25° en
   azimut par pas de 5 minutes : deux positions voisines ne partagent pas leurs tuiles.
@@ -545,72 +549,70 @@ par un relief à 3,3 km (1 824 m) qui dépasse la ligne de 67 m (72 m avec le re
 
 **Couches de pentes** (`slope_layers.py`, question 9 ; `colour.py` : CIEDE2000, vérifié sur les paires de Sharma et
 contre scikit-image) ; réponse b le 2026-12-09, a et c (non retenus) restent ici pour mémoire. Captures de l'application
-(« Rando Hiver » au zoom 14,4, au-dessus du Tour ; IGN Pentes à 100 %, à 30 % et masquée, même cadrage ; elles
-montraient le SCAN 25 de l'IGN sous la couche et sortent du dépôt, § 6.2) recalées sur le relief : le centre et
-l'échelle des boîtes d'information donnent 5,08 m par pixel ; la pente du relief corrèle le mieux avec les pixels
-colorés sans décalage (0,54), et sa moyenne croît d'une classe IGN à la suivante (16,9° hors de la couche, puis 29,3°,
-31,6°, 34,5° et 40,7° : le relief à 30 m adoucit les pentes). Le 8 décembre à 11:00 (soleil à 18,7°, azimut 159,6°),
-l'ombre couvre 66 % de la carte ; depuis 1 570 m, 54 % du disque de 2 km est visible.
+sur OpenStreetMap du 2026-12-09 (`osm-z14-*.jpg`, § 6.2 : « Rando Hiver » au zoom 14,4, au-dessus du Tour ; IGN Pentes à
+100 %, à 30 % et masquée, même cadrage ; elles remplacent celles du 2026-12-08, qui montraient le SCAN 25 de l'IGN)
+recalées sur le relief : le centre et l'échelle des boîtes d'information donnent 5,08 m par pixel ; la pente du relief
+corrèle le mieux avec les pixels colorés sans décalage (0,56), et sa moyenne croît d'une classe IGN à la suivante (17,8°
+hors de la couche, puis 29,2°, 31,5°, 34,5° et 40,3° : le relief à 30 m adoucit les pentes). Le 8 décembre à 11:00
+(soleil à 18,7°, azimut 159,6°), l'ombre couvre 66 % de la carte ; depuis 1 570 m, 54 % du disque de 2 km est visible.
 
-Ce que la couche colore : les captures avec et sans elle diffèrent de plus de 5 sur 1 500 048 points. 923 765 se
-lisent comme une classe (la couleur de sa légende à moins de 12 ; un point de la carte qui a la couleur d'une classe
-sans que la couche le colore n'en est pas un) ; 342 877 diffèrent de plus de 15 sans se lire comme une classe (bords
-des plages, mélanges de deux classes : les **bords**), 233 406 de 5 à 15. La **couverture** de chaque point (0 : la
-carte passe ; 1 : la couleur de la couche seule) s'ajuste sur la paire de couleurs de la légende qui explique le mieux
-l'écart entre les deux captures. À l'intérieur des plages (4 pixels du bord), la couche est opaque : la luminance de
-la capture n'y suit plus celle de la carte (pente 0,00 ± 0,01, corrélation 0,03 au plus) ; un point d'une classe
-entouré de points de classe vaut 1, les autres gardent la couverture ajustée (au bord des plages, médiane 0,95, 0,48
-au 5e centile ; sur les bords, médiane 0,80). La variante a s'en déduit : capture + (1 − opacité × couverture) × (ce
-que l'outil change sur la carte sans la couche) ; b : l'outil sur la capture ; c : a, et les traits par-dessus.
+Ce que la couche colore : les captures avec et sans elle diffèrent de plus de 5 sur 1 385 134 points. 968 641 se lisent
+comme une classe (la couleur de sa légende à moins de 12 ; un point de la carte qui a la couleur d'une classe sans que
+la couche le colore n'en est pas un) ; 244 748 diffèrent de plus de 15 sans se lire comme une classe (bords des plages,
+mélanges de deux classes : les **bords**), 171 745 de 5 à 15. La **couverture** de chaque point (0 : la carte passe ;
+1 : la couleur de la couche seule) s'ajuste sur la paire de couleurs de la légende qui explique le mieux l'écart entre
+les deux captures. À l'intérieur des plages (4 pixels du bord), la couche est opaque : la luminance de la capture n'y
+suit plus celle de la carte (pente 0,00 ± 0,01, corrélation 0,10 au plus en valeur absolue) ; un point d'une classe
+entouré de points de classe vaut 1, les autres gardent la couverture ajustée (au bord des plages, médiane 0,97, 0,52 au
+5e centile ; sur les bords, médiane 0,91). La variante a s'en déduit : capture + (1 − opacité × couverture) × (ce que
+l'outil change sur la carte sans la couche) ; b : l'outil sur la capture ; c : a, et les traits par-dessus.
 
 Un écart au-delà de 2 se voit. Sur les points de chaque classe (30–35°, 35–40°, 40–45°, > 45°) que l'outil recouvre
-(l'ombre 58 à 68 % d'entre eux, le soleil de face 14 à 20 %, le visible 9 à 16 %), écart avant / après et part lue
-comme une autre classe ou aucune ; sur les bords, écart et part changée de plus de 5 ; à 100 % :
+(l'ombre 58 à 68 % d'entre eux, le soleil de face 15 à 20 %, le visible 9 à 16 %), écart avant / après et part lue comme
+une autre classe ou aucune ; sur les bords, écart et part changée de plus de 5 ; à 100 % :
 
 | Variante | Ombre | Soleil de face | Visible |
 |---|---|---|---|
-| a (non retenu) | 2,8, 1,2, 1,0, 0,4 ; 19, 6, 1 et 1 % (au bord des plages) ; bords 6,4, 50 % | 0,4, 0,2, 0,2, 0,1 ; 1 % au plus ; bords 1,3, 5 % | 2,0, 0,7, 0,6, 0,4 ; 12, 4, 1 et 1 % ; bords 4,6, 38 % |
-| b (retenu) | 23,8, 22,4, 20,9, 19,6 ; 100 % ; bords 22,6, 100 % | 2,5, 3,2, 3,8, 7,8 ; 5, 6, 23 (lus 35–40°) et 34 % ; bords 3,6, 27 % | 18,8, 22,4, 18,1, 20,7 ; 100 % ; bords 21,2, 100 % |
-| c (non retenu) | 12,1, 9,7, 8,5, 7,6 ; 37, 28, 23 et 23 % ; bords 14,4, 63 % | comme a | 8,6, 10,0, 10,7, 9,0 ; 31, 26, 25 et 23 % ; bords 11,7, 54 % |
+| a (non retenu) | 2,4, 0,9, 0,7, 0,3 ; 14, 3, 0 et 1 % (au bord des plages) ; bords 5,3, 40 % | 0,4, 0,1, 0,1, 0,1 ; 0,4 % au plus ; bords 1,0, 3 % | 1,7, 0,4, 0,4, 0,2 ; 10, 2, 0 et 0 % ; bords 3,5, 30 % |
+| b (retenu) | 23,7, 22,6, 22,0, 19,4 ; 100 % ; bords 22,5, 100 % | 2,7, 3,2, 3,0, 7,9 ; 4, 5, 18 (lus 35–40°) et 30 % ; bords 3,5, 26 % | 18,1, 22,2, 18,4, 20,7 ; 100 % ; bords 20,7, 100 % |
+| c (non retenu) | 11,8, 9,4, 8,6, 7,4 ; 33, 25, 23 et 23 % ; bords 13,3, 55 % | comme a | 8,4, 9,9, 10,5, 8,6 ; 29, 24, 24 et 22 % ; bords 10,9, 47 % |
 
-Les traits de c seuls, loin des bords des classes (3 pixels à la résolution de l'écran, 2 sur les images de la page) : à
-l'ombre, 22,1, 23,8, 24,3 et 21,4 % des points ne se lisent plus comme leur classe à la résolution de l'écran, et 22,4,
-25,5, 25,6 et 21,8 % sur l'image 19 ; dans le visible, 18,4, 21,5, 25,2 et 22,3 %, et 20,4, 21,4, 25,6 et 23,8 % sur
-l'image 22 (hors du panneau et des boutons). Les images 16 à 25 de la page étaient en JPEG sans sous-échantillonnage de
-la couleur (4:4:4), la carte copiée pixel pour pixel (en 4:2:0, la couleur des traits fins débordait sur leurs voisins :
-2 à 6 points de plus) ; elles sont retirées (§ 6.2).
+Les traits de c seuls, loin des bords des classes (3 pixels à la résolution de l'écran, 2 sur les fonds de la page) : à
+l'ombre, 22,1, 23,6, 24,9 et 21,5 % des points ne se lisent plus comme leur classe à la résolution de l'écran, et 22,4,
+23,3, 23,8 et 22,2 % sur les fonds de la page ; dans le visible, 17,6, 20,8, 28,6 et 22,2 %, et 17,8, 21,0, 27,7 et
+22,8 %. Les images de c (19 et 22) ne sont pas refaites. Les images 16, 18, 21, 23 et 25 de la page sont en JPEG sans
+sous-échantillonnage de la couleur (4:4:4), la carte copiée pixel pour pixel.
 
-Écart entre deux classes voisines (30–35 | 35–40, 35–40 | 40–45, 40–45 | > 45) sur un même point, avant et après :
-à 100 %, 41,3, 17,1 et 35,0 ; a les garde ; b à l'ombre 33,0, 16,5 et 27,0 (elles restent distinctes entre elles,
-mais aucune ne ressemble plus à la légende) ; b dans le visible 27,0, 26,7 et 33,5 ; c à l'ombre 37,4, 16,0 et 31,0.
-À 30 %, la capture vaut 0,30 de celle à 100 % posée sur celle sans la couche (opacité ajustée par classe : 0,295 à
-0,302) :
+Écart entre deux classes voisines (30–35 | 35–40, 35–40 | 40–45, 40–45 | > 45) sur un même point, avant et après : à
+100 %, 42,7, 15,6 et 35,1 ; a les garde ; b à l'ombre 34,3, 16,1 et 27,7 (elles restent distinctes entre elles, mais
+aucune ne ressemble plus à la légende) ; b dans le visible 28,2, 27,0 et 34,5 ; c à l'ombre 38,8, 14,8 et 31,3. À 30 %,
+la capture vaut 0,30 de celle à 100 % posée sur celle sans la couche (opacité ajustée par classe : 0,296 à 0,302) :
 
 | À 30 % | Sans l'outil | a (non retenu) | b (retenu) | c (non retenu) |
 |---|---|---|---|---|
-| À l'ombre | 18,3, 13,4, 15,7 | 22,4, 14,3, 17,6 | 15,9, 9,2, 11,5 | 19,5, 12,2, 15,0 |
-| Sous l'orange | 18,8, 13,5, 16,4 | 17,2, 12,6, 14,7 | 14,4, 10,7, 12,1 | comme a |
-| Dans le visible | 18,8, 13,2, 15,6 | 15,2, 19,0, 21,9 | 9,2, 8,9, 10,4 | 12,9, 15,5, 17,7 |
+| À l'ombre | 18,8, 14,1, 16,9 | 23,0, 14,9, 18,7 | 16,6, 9,9, 12,5 | 20,1, 12,8, 15,9 |
+| Sous l'orange | 18,9, 14,1, 17,4 | 17,6, 13,3, 15,5 | 14,7, 11,3, 12,9 | comme a |
+| Dans le visible | 19,0, 13,8, 16,7 | 15,4, 20,1, 23,7 | 9,5, 9,4, 11,1 | 13,1, 16,4, 19,2 |
 
 Le masque (aucune ombre sous les couleurs de la couche) garde les écarts sans l'outil, mais découpe l'ombre en
 dentelle.
 
 **L'orange hors de la couche, à 30 %**, ou le risque d'une pente de 35 à 40° lue là où la couche n'en montre pas (§ 6.2,
-question 9) : 32 482 points de la carte sous l'orange, à plus de 3 pixels de tout point que la couche colore ; le voile
+question 9) : 48 016 points de la carte sous l'orange, à plus de 3 pixels de tout point que la couche colore ; le voile
 d'une classe sur un point vaut 0,30 × la couleur de sa légende + 0,70 × la carte.
 
 | Sous l'orange | Sans l'outil | a (non retenu) | b (retenu) |
 |---|---|---|---|
-| À moins de 12 du voile d'une classe | 47,9 % | 68,0 % | 67,8 % |
-| Dont le voile le plus proche est celui de 35–40°, à moins de 12 | 1,2 % | 26,2 % | 26,2 % |
-| Plus près du voile d'une classe que de la carte | 0,1 % | 9,8 % | 9,7 % |
-| Dont le voile le plus proche est celui de 35–40°, plus près que la carte | 0,0 % | 2,4 % | 2,4 % |
+| À moins de 12 du voile d'une classe | 44,7 % | 57,4 % | 57,4 % |
+| Dont le voile le plus proche est celui de 35–40°, à moins de 12 | 0,2 % | 19,0 % | 19,0 % |
+| Plus près du voile d'une classe que de la carte | 0,0 % | 8,4 % | 8,4 % |
+| Dont le voile le plus proche est celui de 35–40°, plus près que la carte | 0,0 % | 2,2 % | 2,2 % |
 
 Par force de l'orange (son opacité), plus près du voile d'une classe que de la carte, avec a (entre parenthèses, les
-points dont le voile le plus proche est celui de 35–40°) : de 0,05 à 0,15 (25 287 points) 5,1 % (0,6 %) ; de 0,15
-à 0,25 (7 087) 25,2 % (8,7 %) ; de 0,25 à 0,34 (108) 97,2 % (13,9 %) ; sans l'outil, 0,1 % au plus. Le seuil de 12
-est large à 30 % (près de la moitié de la carte nue est déjà à moins de 12 du voile d'une classe) : le second
-critère est le plus parlant.
+points dont le voile le plus proche est celui de 35–40°) : de 0,05 à 0,15 (34 960 points) 2,9 % (0,2 %) ; de 0,15 à 0,25
+(12 672) 20,8 % (6,9 %) ; de 0,25 à 0,34 (384) 99,2 % (33,3 %) ; sans l'outil, aucun. Le seuil de 12 est large à 30 %
+(près de la moitié de la carte nue est déjà à moins de 12 du voile d'une classe) : le second critère est le plus
+parlant.
 
 ## 11. Pour les autres sessions
 
@@ -682,7 +684,7 @@ maître. La règle vaut pour les niveaux de risque qu'elle propose (jaune, orang
 - **Rien à déclarer** : l'outil ne cherche pas les couches de pentes ; ses deux calques vont au-dessus de toutes les
   cartes, sous les traces.
 - **Ce que cela fait à leurs couleurs** (§ 6.2, mesures § 10) : à l'ombre et dans le visible, une plage ne ressemble
-  plus à sa légende ; au soleil de face, une plage peut se lire comme celle d'en dessous (sur IGN Pentes à 100 %, 23 %
+  plus à sa légende ; au soleil de face, une plage peut se lire comme celle d'en dessous (sur IGN Pentes à 100 %, 18 %
   du rouge, 40–45°, lu comme l'orange, 35–40°). Une couche peu opaque a un risque de plus : l'orange du soleil de face,
   posé sur la carte qu'elle ne colore pas, peut imiter son voile orange (sur IGN Pentes à 30 %, une pente de 35–40° lue
   là où la couche n'en montre pas). À vérifier sur leurs couleurs et leur opacité.

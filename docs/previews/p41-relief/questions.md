@@ -18,8 +18,10 @@ vallée de Chamonix, lieu public choisi pour son relief, le mardi 8 décembre 20
 étaient posées sur des captures de l'application (favori « Rando Hiver », au-dessus du Tour : position simulée, lieu
 public) qui montraient le SCAN 25 de l'IGN : elles sont **retirées** (choix de l'utilisateur du 2026-12-09 sur les
 licences des cartes, mot pour mot : « 1. les images avec le SCAN 25 : a, retirer, refaire sur cartes libres »). L'état
-actuel et la variante retenue (b) seront refaits sur une carte libre, à partir de captures demandées à la session maître
-(`rapport.md` § 19) ; les chiffres de la question 9 restent. Spécification : `docs/specs/relief-soleil-vue.md`.
+actuel et la variante retenue (b) sont **refaits sur OpenStreetMap** le 2026-12-09 (images 16, 18, 21, 23 et 25, sur des
+captures de la session maître) ; a et c, non retenues, ne le sont pas. Les chiffres écrits sous la question 9 sont ceux
+des captures retirées ; refaits sur OpenStreetMap : spécification § 10. Spécification :
+`docs/specs/relief-soleil-vue.md`.
 
 Pour chaque question, la réponse recommandée est la première (a).
 
@@ -224,7 +226,9 @@ Retenu : b, l'ombre, l'orange et le visible par-dessus toutes les cartes, couche
 « Masquer » (spécification § 6.2). **Non retenu** : a et c. Le risque de l'orange à 30 % demeure (b l'a comme a) : pour
 le lever, on masque la couche dans « Cartes et calques ». La session maître a transmis la réponse à la session « Pente,
 avalanche, zone et saison », pour ses niveaux de risque. Les images 16 à 25 citées dans cette question sont retirées
-(SCAN 25, en tête de ce fichier) ; leurs chiffres restent.
+(SCAN 25, en tête de ce fichier) ; 16, 18, 21, 23 et 25 sont refaites sur OpenStreetMap le 2026-12-09, et les mesures
+avec elles (spécification § 10) : au soleil de face, 18 % du rouge lu comme l'orange au lieu de 23 % ; sous l'orange à
+30 %, 19,0 % et 2,2 % au lieu de 26,2 % et 2,4 %.
 
 ## Ce que montre chaque image
 
@@ -245,4 +249,9 @@ avalanche, zone et saison », pour ses niveaux de risque. Les images 16 à 25 ci
 | 13-mesure-actuel | Aujourd'hui : l'outil Mesure (rendu de l'application, en français), distance et cap sans relief. |
 | 14-ligne-de-vue | Ligne de vue du Brévent (A, waypoint à 2525 m) vers un point à 3,57 km (B) : un relief à 3,29 km la coupe de 67 m ; profil et phrase de verdict. |
 | 15-fiche-ete | 3 a en été : la même fiche le lundi 21 juin 2027 : soleil direct de 07:37 à 18:48 (11 h 11) ; la bande va du nord-est au nord-ouest (44° à 316°) et monte à 72°, le soleil de midi étant à 68° ; heures dorées toutes deux cachées par le relief. |
-| 16 à 25 | Retirées le 2026-12-09 : posées sur des captures de l'application qui montraient le SCAN 25 de l'IGN (licences des cartes, réponse 1 a). Elles montraient la question 9 : IGN Pentes à 100 % (16) et à 30 % (23) sans l'outil, puis a, b et c dans les onglets Soleil et Vue. À refaire sur une carte libre : l'état actuel et b, retenue (`rapport.md` § 19). |
+| 16-pentes-actuel | 9, refaite sur OpenStreetMap le 2026-12-09 : aujourd'hui, IGN Pentes à 100 % dans le favori « Rando Hiver » (capture de l'application, sans l'outil) : 30–35° en jaune, 35–40° orange, 40–45° rouge, plus de 45° violet. |
+| 18-pentes-soleil-B | 9 b, retenue, refaite sur OpenStreetMap le 2026-12-09 : onglet Soleil, le 8 décembre à 11:00 ; l'ombre et l'orange par-dessus les pentes. |
+| 21-pentes-vue-B | 9 b, retenue, refaite sur OpenStreetMap le 2026-12-09 : onglet Vue, depuis 1570 m, rayon 2 km ; le visible (54 %) en sarcelle par-dessus les pentes. |
+| 23-pentes30-actuel | 9, refaite sur OpenStreetMap le 2026-12-09 : aujourd'hui, IGN Pentes à 30 %, son réglage dans le favori. |
+| 25-pentes30-soleil-B | 9 b, retenue, refaite sur OpenStreetMap le 2026-12-09 : onglet Soleil à 30 % ; l'ombre et l'orange par-dessus le voile. |
+| 17, 19, 20, 22, 24 | Retirées le 2026-12-09 avec les autres (SCAN 25 de l'IGN sur les captures) et non refaites : a et c, non retenues. |

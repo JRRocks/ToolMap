@@ -1,10 +1,11 @@
-"""Question 9 of the p41-relief previews: the overlays of the « Soleil et vue » tool over a slope layer, drawn on
-captures of the app in three variants, with how much each one changes what the slope layer shows.
+"""Question 9 of the p41-relief previews: the overlays of the « Soleil et vue » tool over a slope layer, on captures
+of the app: how much each of the three variants changes what the slope layer shows, and the backgrounds of today and b.
 
 Usage: slope_layers.py <capture at 100 %> <dem cache> <output folder> <capture with no slope layer> <capture at 30 %>
-The captures: the app on a free map (OpenStreetMap), displayed zoom 14.4, same view; IGN Pentes at 100 %, hidden, and
-at 30 % (its setting in the favourite « Rando Hiver »), as requested in docs/previews/p41-relief/rapport.md § 19.5.
-Those of 2026-12-08 (rando-hiver-z14-*.jpg) showed the IGN SCAN 25 under the layer: no image may come from them.
+The captures (2026-12-09, origin/conception/groupes-hierarchiques:docs/previews/p41-captures/): the favourite « Rando
+Hiver » on OpenStreetMap, displayed zoom 14.4, same view; IGN Pentes at 100 %, hidden, and at 30 % (its setting in the
+favourite): osm-z14-ign-pentes-100.jpg, osm-z14-sans-ign-pentes.jpg, osm-z14-ign-pentes-30.jpg. Those of 2026-12-08
+(rando-hiver-z14-*.jpg) showed the IGN SCAN 25 under the layer: no image may come from them.
 
 Georeferencing: the centre point, the ring at the centre of the 1080 x 2400 screen, is at the coordinates of the first
 info box; the second gives the scale, 1:84,059 on a 2.625 density screen (ScaleBar.denominator): 5.08 m per pixel, the
@@ -33,7 +34,7 @@ Variants, for the layer at opacity o (1, or 0.30 in the favourite), D being what
 - c (not retained): as a, plus the hatching of the shadow (Soleil) or of the visible area (Vue) above every layer.
 
 The screens show the whole capture, its bottom bar included (16 and 23 as captured; one more row of the bar makes
-them 916 CSS px tall, a whole number, so that the page draws the map pixel for pixel). With the tool open (17 to 25),
+them 916 CSS px tall, a whole number, so that the page draws the map pixel for pixel). With the tool open (18, 21, 25),
 the app lifts the end column (swap, +, -) 8 dp above the tool panel (MapChromeLayout, lift = panel + 12 dp): the
 column is taken out of the map (HOLE, filled from its edges: only a sliver of the - button shows under the panel) and
 the page draws it above the panel from boutons.png, cut from the capture.
@@ -430,13 +431,14 @@ def show_pairs(label, rows):
     print(f"{label}: " + " | ".join(f"{x['pair']}: {x['before']} -> {x['after']}" for x in rows))
 
 
-# --- At 100 %: the images 16 to 22 and their measures.
+# --- At 100 %: the images 16, 18 and 21 and the measures of a, b and c.
 save(cap0, "pentes.jpg", cap0)
 measures, images = {}, {}
 for tab in OVERLAY:
     measures[tab] = {}
     for v, rgb in variants(tab, cap, 1.0).items():
-        save(rgb, f"pentes-{tab}-{v}.jpg", cap0)
+        if v == "b":                          # a and c, not retained: measured, not drawn
+            save(rgb, f"pentes-{tab}-{v}.jpg", cap0)
         if v == "c":
             images[tab] = rgb
         lab1 = CL.srgb_to_lab(rgb)
@@ -484,7 +486,7 @@ for tab, part in (("soleil", PARTS["soleil"]["ombre"]), ("vue", visible)):
     hatch_far[tab] = {"device": device, "page": page}
     print(f"c, {tab}: class changed far from the edges, at the screen's resolution {device} %, on the page's backgrounds {page} %")
 
-# --- At 30 % (the favourite's setting): images 23 to 25, measures, contrast.
+# --- At 30 % (the favourite's setting): images 23 and 25, measures, contrast.
 fit = []
 for k in range(1, 5):
     m = cls == k
@@ -502,7 +504,8 @@ for tab in OVERLAY:
     for v, rgb in vs.items():
         if tab == "soleil" and v in ("a", "b"):
             imgs30[v] = rgb
-            save(rgb, f"pentes30-{tab}-{v}.jpg", ref0)
+            if v == "b":
+                save(rgb, f"pentes30-{tab}-{v}.jpg", ref0)
         de = CL.ciede2000(lab30, CL.srgb_to_lab(rgb))
         at30["measures"][tab][v] = {}
         for name, mask in WANTED[tab].items():

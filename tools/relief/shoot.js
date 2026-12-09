@@ -33,8 +33,8 @@ const JPEG = new Set(["s16", "s17", "s18", "s19", "s20", "s21", "s22", "s23", "s
   let written = 0;
   for (const [id, name] of Object.entries(NAMES)) {
     const section = page.locator("section#" + id);
-    // The screens of question 9 (16 to 25) were withdrawn on 2026-12-09, their captures showing IGN SCAN 25: a screen
-    // that is not on the page is named and skipped.
+    // A screen that is not on the page is named and skipped: since 2026-12-09, variants a and c of question 9 (17, 19,
+    // 20, 22 and 24), not retained, are not drawn.
     if (await section.count() === 0) { console.log("not on the page, skipped:", name); continue; }
     const png = path.join(JPEG.has(id) ? tmp : path.join(dir, "img"), name + ".png");
     await section.screenshot({ path: png });
