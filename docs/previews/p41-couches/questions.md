@@ -113,9 +113,9 @@ soleil » (celui de votre note 9 ; à accorder avec p41-relief).
 Dans les deux cas (accords entre les sessions, transmis par la session principale) : le risque garde sa troisième
 ligne, « Calculée sur le téléphone », qui tient la place du poids sur l'appareil, qu'une couche calculée n'a pas ;
 l'ombre, calculée elle aussi, a la même (proposé ici, par la même règle) ; la vignette du risque montre la couche
-seule sur le fond de la ligne ; les groupes nouveaux viennent juste avant « Autres cartes », qui reste le dernier.
-Dans l'image A, la liste est défilée d'une ligne, pour que « Ombre du soleil » soit entière au-dessus du bouton
-« Ajouter une carte ».
+seule sur le gris des vignettes (#E2ECEF en thème clair) ; les groupes nouveaux viennent juste avant « Autres
+cartes », qui reste le dernier. Dans l'image A, la liste est défilée d'une ligne, pour que « Ombre du soleil » soit
+entière au-dessus du bouton « Ajouter une carte ».
 
 ## À valider : trois écrans nouveaux (notes 8, 9 et 10)
 

@@ -2,7 +2,7 @@
 
 Session cloud `p41-couches`, 2026-12-08 (corrections des contre-essais le 2026-12-09, § 12 à § 14 ; reprise sur les
 réponses de l'utilisateur le même jour, § 15 ; contre-essai de cette reprise et fusion de la branche de conception,
-§ 16 ; contre-essai de ces corrections, § 17). Consigne : `docs/BRIEF-p41-couches.md` de la branche
+§ 16 ; contre-essais de ces corrections, § 17 et § 18). Consigne : `docs/BRIEF-p41-couches.md` de la branche
 `conception/groupes-hierarchiques` (commit `c28eaa1`, version 0.4.293), § 3.6 de `docs/plan-propositions-2026-12.md`
 (propositions N15 et N16). Branche de travail : `claude/zealous-johnson-lidpin`. Le marqueur `.conception-privee` est
 resté à la racine ; ni le code de l'application, ni `version.properties`, ni le journal, le plan ou les décisions
@@ -10,8 +10,8 @@ n'ont été touchés par cette session (la fusion du § 16 y apporte ceux de la 
 
 | Livré | Contenu |
 |---|---|
-| `docs/specs/calques-donnees.md` | La spec, alignée sur les réponses de l'utilisateur (§ 15) et sur les contre-essais de la reprise (§ 16 et § 17) : calque de données (nouveau genre de calque), pastille « Légende » commune et favori fourni « Couverture » (écrans nouveaux, à valider), réseau mobile (un calque ; modes Auto, Calculé et Carte ARCEP), zones de quiétude et crédit de Biodiv'Sports, téléchargement avec la zone, impression, vérifications, calage ; les questions 17 à 21 là où elles jouent |
-| `docs/previews/p41-couches/index.html` | Les aperçus, refaits sur les captures réelles (§ 10), corrigés (§ 12 à § 14), puis repris sur les réponses de l'utilisateur (§ 15) et sur les contre-essais de la reprise (§ 16 et § 17) : 17 bandes, chacune « Aujourd'hui » (captures, clair et sombre) puis « Proposé » : le choix retenu, et les variantes des questions 17 à 21 ; les trois écrans nouveaux (bandes 2, 3 et 6) marqués « à valider », avec les choix faits pour les dessiner ; les choix ou les questions concernés dans le titre de chaque bande ; sous chaque image, ses crédits (§ 2.8) |
+| `docs/specs/calques-donnees.md` | La spec, alignée sur les réponses de l'utilisateur (§ 15) et sur les contre-essais de la reprise (§ 16 à § 18) : calque de données (nouveau genre de calque), pastille « Légende » commune et favori fourni « Couverture » (écrans nouveaux, à valider), réseau mobile (un calque ; modes Auto, Calculé et Carte ARCEP), zones de quiétude et crédit de Biodiv'Sports, téléchargement avec la zone, impression, vérifications, calage ; les questions 17 à 21 là où elles jouent |
+| `docs/previews/p41-couches/index.html` | Les aperçus, refaits sur les captures réelles (§ 10), corrigés (§ 12 à § 14), puis repris sur les réponses de l'utilisateur (§ 15) et sur les contre-essais de la reprise (§ 16 à § 18) : 17 bandes, chacune « Aujourd'hui » (captures, clair et sombre) puis « Proposé » : le choix retenu, et les variantes des questions 17 à 21 ; les trois écrans nouveaux (bandes 2, 3 et 6) marqués « à valider », avec les choix faits pour les dessiner ; les choix ou les questions concernés dans le titre de chaque bande ; sous chaque image, ses crédits (§ 2.8) |
 | `docs/previews/p41-couches/img/` | 41 PNG, un par écran proposé, 800 px de large (400 px CSS à l'échelle 2), légende et crédits compris, 15,7 Mo en tout (256 couleurs ; les couleurs unies de l'interface, celles des légendes, fonds et bords des pastilles compris, et celles des petites marques gardées exactement, le reste comparé au rendu comme l'œil le voit : § 12, D2, § 13, point 1, et § 14, points 1 et 5) |
 | `docs/previews/p41-couches/assets/` | 21 fichiers, 7,7 Mo : captures composées (réseau calculé posé sous les boîtes, les boutons et les panneaux de l'application, en mode « Produit » ; carte du favori « Couverture »), l'ombre du soleil à 13:00 et à 13:55 et le risque d'avalanche seul, pour l'ordre B de la question 20 (PNG transparents), vignettes des calques (réseau, risque d'avalanche, ombre), deux morceaux d'interface découpés à la main (aucun script ne les produit, § 16), capture de P30, images du calage ; aucun ne montre le SCAN 25 (§ 15.2) |
 | `docs/previews/p41-couches/questions.md` | Les questions 17 à 21, nées des notes de l'utilisateur et du contre-essai de la reprise (réponse A recommandée, images à regarder) ; les trois écrans nouveaux à valider, chacun avec son image d'aujourd'hui et les choix faits pour le dessiner ; puis ses réponses aux questions 1 à 16, citées mot pour mot (apostrophes comprises), ce qui en a été fait et, sous chacune, les variantes non retenues |
@@ -50,12 +50,13 @@ n'ont été touchés par cette session (la fusion du § 16 y apporte ceux de la 
    (§ 16) : l'ordre des calques et le groupe du catalogue posés en questions (20 et 21, une image par variante), les
    trois écrans nouveaux présentés « à valider » à côté de leur état d'aujourd'hui. Puis, après le contre-essai de ces
    corrections (§ 17) : « Cartes disponibles » redessiné sur les mesures de l'application, la ligne « Calculée sur le
-   téléphone » du risque et de l'ombre, des étiquettes qui ne coupent plus le nom des images.
+   téléphone » du risque et de l'ombre, des étiquettes qui ne coupent plus le nom des images. Enfin (§ 18) : les
+   vignettes sur le gris que l'application pose sous chacune, et celles de la pile du favori à sa géométrie.
 6. **Spec** `docs/specs/calques-donnees.md`, **questions** `questions.md`.
 7. **Prototypes** rangés sous `tools/p41-couches/` (`README.md`) : relancés de zéro le 2026-12-09, pour la reprise
-   puis pour chacun de ses deux contre-essais (grilles des quatre vues, itinéraire, captures composées, page, rendu,
+   puis pour chacun de ses trois contre-essais (grilles des quatre vues, itinéraire, captures composées, page, rendu,
    réduction), ils redonnent `index.html`, les 16 fichiers d'`assets/` qu'écrivent les scripts et les 41 PNG de `img/`
-   à l'octet près ; seul le temps de calcul noté dans les grilles change (§ 16 et § 17). Les trois images du calage ne
+   à l'octet près ; seul le temps de calcul noté dans les grilles change (§ 16 à § 18). Les trois images du calage ne
    se refont qu'avec `P41_CALIB` (§ 4.4) ; les deux morceaux d'interface, `ui-fiche-calque.png` et
    `ui-conditions.png`, ont été découpés à la main : aucun script ne les produit.
 
@@ -886,9 +887,10 @@ inchangés.
    (02-cartes-disponibles-un-groupe), l'ombre au catalogue sous le nom proposé « Ombre du soleil » ; la réponse vaut
    pour les trois specs (spec § 3.1). Décidé depuis par la session principale (§ 17), pour les deux variantes : le
    risque garde sa ligne « Calculée sur le téléphone » (proposé ici, par la même règle : l'ombre, calculée aussi, a la
-   même) ; la vignette du risque montre la couche seule sur le fond de la ligne ; les groupes nouveaux viennent juste
-   avant « Autres cartes », qui reste le dernier ; dans les aperçus, ce qui est nouveau se dit par les étiquettes et
-   les légendes, pas par un fond de couleur. La pente refait son aperçu 17-catalogue de la même façon.
+   même) ; la vignette du risque montre la couche seule sur le gris des vignettes (#E2ECEF en thème clair ; § 18) ;
+   les groupes nouveaux viennent juste avant « Autres cartes », qui reste le dernier ; dans les aperçus, ce qui est
+   nouveau se dit par les étiquettes et les légendes, pas par un fond de couleur. La pente refait son aperçu
+   17-catalogue de la même façon.
 2. **Le troisième favori fourni** : l'ADR-069 n'en admet que deux (« Rando été » et « Rando Hiver » depuis
    l'ADR-107) ; un ADR nouveau, à écrire par la session principale (§ 7, point 6), le remplace sur ce point. Le
    contenu du favori suit les specs voisines du 2026-12-09 (nom des calques, réglages par défaut, conditions
@@ -1013,9 +1015,10 @@ et tableau), le § 1 (points 5 et 7), le § 15.3 (point 1) et le § 16 (point 5 
 
 **Accords avec la pente** (tranchés par la session principale ; la pente reçoit les mêmes) :
 - la ligne du risque dit son nom, « Zooms 0 à 20 » et « Calculée sur le téléphone » : fait (point 1) ;
-- la vignette du risque est celle de l'application, la couche seule sur le fond de la ligne : c'était déjà le cas,
-  `vignette-avalanche.png` étant le risque posé sur du blanc par `compose_captures.py`, le fond des lignes en thème
-  clair (elle ne paraît que dans 02-cartes-disponibles-un-groupe, en clair) ;
+- la vignette du risque est celle de l'application, la couche seule sur le gris que l'application pose sous chaque
+  vignette (#E2ECEF en thème clair) : corrigé après le contre-essai suivant (§ 18). Ce point disait à tort que c'était
+  déjà le cas, `vignette-avalanche.png` étant le risque sur du blanc, et qu'elle ne paraissait que dans
+  02-cartes-disponibles-un-groupe : elle paraît aussi dans 14-favori-couverture-liste ;
 - les groupes nouveaux viennent juste avant « Autres cartes », qui reste le dernier : déjà le cas dans les images 02 ;
   la spec (§ 3.1) le dit maintenant (après les cartes IGN et, quand ils sont là, « Cartes multi-zoom », « Mes cartes »
   et « Cartes locales », absents des captures) ;
@@ -1064,6 +1067,49 @@ trois images du calage (`P41_CALIB`) et les deux morceaux d'interface ne sont pa
 **Rien de privé** : aucune adresse, aucun nom d'utilisateur ni chemin du poste dans les fichiers changés (rapport,
 questions, spec, mode d'emploi, page et script) ; aucune métadonnée dans les 41 PNG ; les positions montrées sont
 celles, simulées, des captures de l'émulateur.
+
+**Ce qui reste** : au § 18.
+
+## 18. Contre-essai de `98bb618`, et ce qui en a été fait
+
+La session principale a refait l'essai sur `98bb618`. Corrigés selon elle : les cinq défauts du § 17 et trois des
+quatre accords avec la pente (la ligne du risque, la place des groupes, le marquage) ; les étiquettes sont entières ;
+« 02-A et 17-catalogue de la pente ne diffèrent plus que par le groupe ». Restaient la vignette et, en mineur, des
+étiquettes sans numéro de question, avec cette consigne : « Suite : corrige, pousse, et termine rapport.md par
+« Conception prête, en attente des choix ». Pas de code avant mon ordre. » Le code de l'application n'est pas touché.
+Dans ce rapport sont mis à jour le début (en-tête et tableau), le § 1 (points 5 et 7), le § 15.3 (point 1) et le § 17
+(son point sur la vignette, qui était faux, et sa liste « Ce qui reste », qui passe ici).
+
+| Point | Ce qui a été fait |
+|---|---|
+| 1. La vignette du risque et celle de l'ombre | Dans l'application, une vignette est une tuile du calque, recadrée dans son carré et posée sur un gris (`MapThumbnail`, `MapsCommon.kt` : fond `MaterialTheme.toolMap.tile`, #E2ECEF en thème clair et #213842 en sombre, `Theme.kt` ; coins de 8 dp) ; ce gris se voit là où le calque ne dessine rien. Les deux vignettes étaient posées sur du blanc (55 % des pixels de celle du risque étaient blancs, 8 % de celle de l'ombre presque blancs) : `compose_captures.py` les pose maintenant sur #E2ECEF. Elles ne paraissent qu'en thème clair, dans 02-cartes-disponibles-un-groupe et 14-favori-couverture-liste ; 02-cartes-disponibles-A et -A-sombre ne montrent que le réseau et les zones (point 2). |
+| 2. Les vignettes du réseau et des zones | Le réseau : sa tuile est faite des couleurs de ses quatre classes, qui couvrent tout le carré (aucun pixel de fond dans `vignette-reseau.png`) ; le gris ne s'y voit donc pas, et sa vignette est la même dans les deux thèmes : rien à changer, comme le disent maintenant le script et la spec. Les zones : déjà sur le gris, prélevé sur la capture JPEG (#E2ECEE en clair, #213742 en sombre, sous Traces_ski_yeti_api) ; maintenant les valeurs du code, #E2ECEF et #213842 (un niveau de plus sur une composante) : 02-cartes-disponibles-A, -A-sombre et -un-groupe, 08-fiche-calque-quietude et 14-favori-couverture-liste. 02-cartes-disponibles-A et -A-sombre, qui n'ont pas d'autre vignette nouvelle, ne changent que de ce niveau, dans le carré de la vignette des zones (vérifié pixel par pixel). |
+| 3. Les vignettes de la pile (14-favori-couverture-liste) | Trouvé en refaisant ses vignettes : elles étaient posées à 82 px, coins de 13 px, par-dessus l'anneau turquoise de la ligne OpenStreetMap de la capture ; elles mangeaient les coins intérieurs de l'anneau, plus fin aux coins que celui d'OpenStreetMap, et celle des zones, aux coins de 21 px, laissait des coins blancs. Mesuré sur la capture et dans le code (`StackRows.kt` : `MapThumbnail` de 32 dp dans une marge de 2 dp, sous un anneau de 2 dp de la couleur d'accent #14918C, forme `extraSmall` de 12 dp, dessiné par-dessus l'image) : l'anneau va de 158 à 252 et de 1743 à 1837 (94 px), l'image fait 84 px depuis 163 et 1748, ses coins de 8 dp cachés par l'anneau. Refait ainsi : l'anneau et l'image d'OpenStreetMap effacés, la vignette du calque à 84 px, puis l'anneau dessiné par-dessus. Mesuré sur le rendu, le bord haut de l'anneau est à 26,53 px du haut de sa ligne, contre 26,52 sur la capture ; sur les quatre lignes refaites, l'anneau a la même place et la même taille. |
+| 4. Les étiquettes sans numéro de question | « Q 17 · A · recommandé », « Q 17 · A · la nuit » et « Q 17 · B » (16-ombre-A, -A-nuit et -B ; la nuit manquait aussi à la liste), « Q 18 · A · recommandé » (17-hors-ligne-zones-enregistrees : le nom du fichier passe à la ligne), « Q 19 · A · recommandé » et « Q 19 · B » (18-bandeau-A et -B). Vérifié sur les 62 figures de la page (41 aperçus, 21 captures) : aucune étiquette ni aucun nom ne dépasse ; sept rangées tiennent sur deux lignes. |
+| 5. Les textes | Spec § 3.1 (« Accords avec la pente ») : le gris des vignettes au lieu de « le risque sur blanc », et ce qu'il en est des trois autres calques. § 17 : son point sur la vignette était faux deux fois (l'application pose la vignette sur #E2ECEF, pas sur le blanc de la ligne ; elle paraît aussi dans 14-favori-couverture-liste) ; corrigé, avec un renvoi ici. § 15.3 et `questions.md` (question 21) : « sur le gris des vignettes ». Mode d'emploi : ce que font les vignettes. |
+
+**Rendu** : 17 bandes, 41 PNG, 48,1 Mo à la sortie du navigateur, 15,7 Mo après réduction ; `--check` : 0 pixel changé
+dans les couleurs imposées des 41 images, pire bloc de 6 × 6 px à 6,0 (02-cartes-disponibles-A-sombre ; 6 au plus
+visé) ; rendu 7 s, réduction 368 s. Ont changé 11 des 41 PNG, chacun là seulement où il le devait (la page du commit
+`98bb618`, rendue aujourd'hui, comparée pixel par pixel à la nouvelle, avant réduction) : 02-cartes-disponibles-A et
+-A-sombre, la vignette des zones seule, d'un niveau ; 02-cartes-disponibles-un-groupe, les vignettes des zones (d'un
+niveau), du risque et de l'ombre ; 08-fiche-calque-quietude, la vignette des zones, d'un niveau ;
+14-favori-couverture-liste, les quatre vignettes de la pile et leur anneau ; 16-ombre-A, -A-nuit et -B, l'étiquette ;
+17-hors-ligne-zones-enregistrees, l'étiquette, sur deux lignes maintenant (l'image a 30 px CSS de plus) ; 18-bandeau-A
+et -B, l'étiquette et, l'image étant 30 px CSS plus bas dans la page, un peu du lissage des bords et des lettres. Les
+30 autres ont le même HTML qu'au commit `98bb618` et la même place dans la page : leurs PNG sont les mêmes à l'octet
+près.
+
+**Reproduction** : relancés de zéro (tuiles d'altitude en cache ; 87 s pour les grilles des quatre vues, 15 s pour
+l'itinéraire et les fonds, puis la page, le rendu et la réduction, 359 s en tout), les grilles, l'itinéraire,
+`figures.json`, les 16 fichiers d'`assets/` qu'écrivent les scripts (15 par `compose_captures.py`, dont les deux
+vignettes refaites, la capture de P30 par `make_pages.py`), `index.html` et les 41 PNG redonnent les mêmes octets ;
+seul le temps de calcul noté dans les grilles change. Les trois images du calage (`P41_CALIB`) et les deux morceaux
+d'interface ne sont pas refaits.
+
+**Rien de privé** : aucune adresse, aucun nom d'utilisateur ni chemin du poste dans les fichiers changés (rapport,
+questions, spec, mode d'emploi, page et scripts) ; aucune métadonnée dans les 41 PNG ni dans les deux vignettes
+refaites ; les positions montrées sont celles, simulées, des captures de l'émulateur.
 
 **Ce qui reste**
 

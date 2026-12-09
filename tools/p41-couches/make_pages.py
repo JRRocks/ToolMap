@@ -707,10 +707,12 @@ def figs_antenna():
 
 
 def zones_thumb(x, y, size=149, dark=False):
-    """The thumbnail of the quiet layer: the invented zones on the square the app lays under the thumbnail of a
-    transparent layer (Traces_ski_yeti_api in cartes-disponibles-calques*.jpg: #E2ECEE light, #213742 dark)."""
+    """The thumbnail of the quiet layer (MapThumbnail): the invented zones on the grey the app lays under every
+    thumbnail, which shows where a layer draws nothing (MaterialTheme.toolMap.tile: #E2ECEF light, #213842 dark,
+    Theme.kt; #E2ECEE and #213742 under Traces_ski_yeti_api in the JPEG of cartes-disponibles-calques*.jpg), its
+    corners of 8 dp."""
     vb = "180 760 640 640"
-    ground = "#213742" if dark else "#e2ecee"
+    ground = "#213842" if dark else "#e2ecef"
     inner = zones_svg(ZONES).replace('<svg class="layer" viewBox="0 0 1080 2400" width="1080" height="2400">',
                                      f'<svg viewBox="{vb}" width="{size}" height="{size}">')
     return box(x, y, size, size, ground, 21, "overflow:hidden", inner=inner)
@@ -1154,7 +1156,8 @@ LIST_TOP, LIST_END = 400, 2337
 
 
 def net_thumb(dark):
-    """The thumbnail of the network layer: its colours on a white map, the same in both themes (the map stays light)."""
+    """The thumbnail of the network layer: its tile, the colours of its classes, which cover the whole square (the grey
+    under a thumbnail never shows): the same in both themes."""
     return lambda x, y: img(AS + "vignette-reseau.png", x, y, 126, 126, "border-radius:21px")
 
 
@@ -1433,18 +1436,21 @@ def figs_calage():
 MASQUE = CAPS + "cartes-et-calques-calque-masque.jpg"  # « Cartes et calques » on the map of Chamonix, no favourite
 COUV_LIST = AS + "couverture-liste-A.jpg"  # the same capture with the layers of the favourite on its map
 COUV_LAYERS = [  # the stack of the favourite, from the top: thumbnail (x, y, size) -> html, name
-    (lambda x, y, n: img(AS + "vignette-ombre.png", x, y, n, n, "border-radius:13px"), "Ombre du soleil"),
+    (lambda x, y, n: img(AS + "vignette-ombre.png", x, y, n, n, "border-radius:21px"), "Ombre du soleil"),
     (lambda x, y, n: zones_thumb(x, y, n), "Zones de quiétude de la faune"),
-    (lambda x, y, n: img(AS + "vignette-avalanche.png", x, y, n, n, "border-radius:13px"), "Risque d'avalanche"),
-    (lambda x, y, n: img(AS + "vignette-reseau.png", x, y, n, n, "border-radius:13px"), "Réseau mobile"),
+    (lambda x, y, n: img(AS + "vignette-avalanche.png", x, y, n, n, "border-radius:21px"), "Risque d'avalanche"),
+    (lambda x, y, n: img(AS + "vignette-reseau.png", x, y, n, n, "border-radius:21px"), "Réseau mobile"),
     (None, "OpenStreetMap"),
 ]
 # Measured on the capture: the sheet from 1174 (header 168 px, chips, « Du dessus vers le dessous »), rows of 147 px
-# (OpenStreetMap: 1716.5 to 1863.5, its thumbnail ringed in teal from x 158, the picture 164 to 245 and 1749 to 1831,
-# its name from x 286 on the baseline 1802, the eye from x 848: StackRows.kt, bodyMedium, Medium when drawn, one line
-# cut by « … »), « Enregistrer comme favori… » (126 px, not shown when a favourite is applied and unchanged),
-# « Cartes disponibles · Hors ligne… » from 1989.5, the bottom at 2135.
+# (OpenStreetMap: 1716.5 to 1863.5, its name from x 286 on the baseline 1802, the eye from x 848: StackRows.kt,
+# bodyMedium, Medium when drawn, one line cut by « … »; the thumbnail of a drawn layer ringed in turquoise: the ring,
+# 2 dp of accent #14918C on the shape extraSmall (12 dp), drawn over the picture, from 158 to 252 and 1743 to 1837,
+# 36 dp with the padding of 2 dp rounded to 5 px; inside, MapThumbnail of 32 dp, 84 px from 163 and 1748, its corners
+# of 8 dp hidden by the ring), « Enregistrer comme favori… » (126 px, not shown when a favourite is applied and
+# unchanged), « Cartes disponibles · Hors ligne… » from 1989.5, the bottom at 2135.
 ROW_H, OSM_ROW, LIST_FOOT = 147, 1716.5, 1989.5
+STACK_RING_X, STACK_RING_DY, STACK_RING = 158, 26.5, 94  # the ring in a row (x, from the top of the row, size)
 
 
 def favourites_sheet():
@@ -1475,7 +1481,11 @@ def favourites_sheet():
         y = rows_top + i * ROW_H
         s += crop(32, y, 1015, ROW_H, MASQUE, 32, OSM_ROW)
         if thumb:
-            s += box(164, y + 32.5, 82, 82, "#ffffff", 13) + thumb(164, y + 32.5, 82)
+            # the ring and the picture of OpenStreetMap wiped, the thumbnail of the layer, then the ring over it
+            rx, ry, rs = STACK_RING_X, y + STACK_RING_DY, STACK_RING
+            s += box(rx - 2, ry - 2, rs + 4, rs + 4, "#ffffff")
+            s += thumb(rx + 5, ry + 5, 84)
+            s += box(rx, ry, rs, rs, "transparent", 31.5, "border:5.25px solid #14918c")
             s += box(280, y + 40, 600, 70, "#ffffff")
             s += T(286, y + 85.5, name, "body_m", C["on"], weight=500, w=546,
                    extra="white-space:nowrap;overflow:hidden;text-overflow:ellipsis")
@@ -1692,18 +1702,18 @@ def figs_shadow_time():
          "hauteur d'œil et d'un rayon. Mêmes calques, même carte et même ordre proposé (question 20) que les images "
          "14 et 15. Pas d'image « Aujourd'hui » : l'application n'a ni ombre du relief, ni outil « Soleil et vue », "
          "ni favori « Couverture » ; sa carte d'aujourd'hui est celle de la bande 3 (capture carte-position-eteinte).")
-    fig("16-ombre-A", [reco("A · recommandé")],
+    fig("16-ombre-A", [reco("Q 17 · A · recommandé")],
         f"A, à 13:55 : l'ombre a tourné depuis 13:00 (soleil à {fr(sl['azimuth'])}° et {fr(sl['elevation'])}° de "
         f"hauteur ; {fr(sl['shadow_share'])} % de l'écran à l'ombre, soleil de face sur {fr(sl['face_share'])} %) et "
         f"la légende dit « Ombre du relief à 13:55 ». Là où les altitudes manquent, rien n'est dessiné et l'entrée dit "
         f"« Altitudes manquantes ici ».", legend_panel(COUV, sun_layer=SUN_1355, sun="13:55"),
         cr=credit("couverture_1355"))
-    fig("16-ombre-A-nuit", [reco("A · la nuit")],
+    fig("16-ombre-A-nuit", [reco("Q 17 · A · la nuit")],
         "A, le 9 décembre à 18:00, après le coucher du soleil (16:48 à Chamonix) : le calque ne dessine rien, l'entrée "
         "dit « Soleil couché » ; les autres calques restent. La carte grisée de la nuit reste à l'outil. Le risque "
         "d'avalanche suit le bulletin paru le 9 à 16:00 (pour le 10), ici aux niveaux du bulletin d'exemple.",
         legend_panel(COUV, sun_layer=None, night=True, bulletin="9 déc. à 16:00"), cr=credit("couverture_nuit"))
-    fig("16-ombre-B", [alt("B")],
+    fig("16-ombre-B", [alt("Q 17 · B")],
         "<b>B</b> : l'heure choisie dans l'outil reste après sa fermeture, pour préparer une sortie (la veille au "
         "soir, l'ombre de demain 10:00) ; la légende dit l'heure et le jour, et <b>« Maintenant »</b> revient à "
         "l'ombre de maintenant. Ici, à 13:55, la carte garde l'ombre de 13:00 choisie plus tôt. Risque : oublier que "
@@ -1721,7 +1731,7 @@ def figs_offline_switch():
     capfig("hors-ligne-clair.jpg", [NOW], "« Hors ligne… » aujourd'hui : Mode hors ligne, Couverture, Enregistrer une "
            "zone, Téléchargements, Stockage.", cr=credit("osm"))
     src = CAPS + "hors-ligne-clair.jpg"
-    fig("17-hors-ligne-zones-enregistrees", [reco("A · recommandé")],
+    fig("17-hors-ligne-zones-enregistrees", [reco("Q 18 · A · recommandé")],
         "<b>A</b> : l'interrupteur devient « Zones enregistrées », son sous-titre ne change pas. L'aide de "
         "« Cartes et calques », qui dit aujourd'hui « Couverture, montre sur la carte les zones enregistrées », change "
         "avec lui : « Zones enregistrées, les montre sur la carte ». <b>B</b> : garder les deux « Couverture » (non "
@@ -1768,12 +1778,12 @@ def figs_band():
          "pastille pour la légende de toutes les couches. Ici, le favori « Couverture » à 13:00, dans l'ordre proposé "
          "(question 20). Pas d'image « Aujourd'hui » : ni la couche du risque, ni son bandeau, ni la pastille "
          "n'existent dans l'application ; sa carte sans pastille est la capture carte-position-eteinte (bande 3).")
-    fig("18-bandeau-A", [reco("A · recommandé")],
+    fig("18-bandeau-A", [reco("Q 19 · A · recommandé")],
         "<b>A</b> : quand la pastille « Légende » est là, le bandeau ne se montre pas ; ses lignes et son action "
         "« Bulletin » sont dans la section « Risque d'avalanche » de la légende (image 15), qu'un appui sur la "
         "pastille ouvre. La carte reste libre sous les boîtes. Seul calque de données affiché, le risque garde son "
         "bandeau, sans pastille.", couverture_map(COUV), cr=credit("couverture"))
-    fig("18-bandeau-B", [alt("B")],
+    fig("18-bandeau-B", [alt("Q 19 · B")],
         "<b>B</b> : le bandeau reste sous la pastille, comme dans les aperçus de p41-pente-zone (à 128,4 dp du haut, "
         "8 dp sous la pastille, 127 dp de haut) : les niveaux du jour se lisent sans un appui, mais le bandeau cache "
         "le haut de la carte, et le risque se lit à deux endroits (bandeau et légende).",

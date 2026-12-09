@@ -138,10 +138,13 @@ directement à son API.
   l'appareil » comme une carte.
 - **Accords avec la pente** (transmis par la session principale le 2026-12-09 ; la pente refait son aperçu
   17-catalogue de la même façon) : la ligne du risque dit son nom, « Zooms 0 à 20 » et « Calculée sur le téléphone » ;
-  la vignette du risque est celle de l'application, la couche seule sur le fond de la ligne (aperçus :
-  `vignette-avalanche.png`, le risque sur blanc, le fond des lignes en thème clair) ; les groupes nouveaux viennent
-  juste avant « Autres cartes », qui reste le dernier ; dans les aperçus, ce qui est nouveau se dit par les étiquettes
-  et les légendes des images, pas par un fond de couleur.
+  la vignette du risque est celle de l'application, la couche seule sur le gris que l'application pose sous chaque
+  vignette (`MapThumbnail` : `MaterialTheme.toolMap.tile`, #E2ECEF en thème clair, #213842 en sombre ; aperçus :
+  `vignette-avalanche.png`) ; il en va de même pour les trois autres calques : les zones et l'ombre laissent voir ce
+  gris là où elles ne dessinent rien, le réseau le cache, ses quatre classes couvrant toute la tuile (sa vignette est
+  la même dans les deux thèmes) ; les groupes nouveaux viennent juste avant « Autres cartes », qui reste le dernier ;
+  dans les aperçus, ce qui est nouveau se dit par les étiquettes et les légendes des images, pas par un fond de
+  couleur.
 
 ### 3.2 Pourquoi des tuiles dessinées plutôt que des couches vectorielles MapLibre
 

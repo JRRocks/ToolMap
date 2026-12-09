@@ -185,8 +185,9 @@ yy, xx = np.nonzero(none_all)
 figures["none_all"] = dict(count=int(none_all.sum()),
                            examples=[dict(x=int(xx[k] * 4), y=int(yy[k] * 4)) for k in range(0, len(xx), max(1, len(xx) // 12))])
 
-# Thumbnail of the network layer (rows of « Cartes disponibles », state block of the sheets): the classes of the
-# view as they look on a light map, the same in both themes (the map stays light in the dark theme).
+# Thumbnail of the network layer (MapThumbnail: rows of « Cartes disponibles » and of the stack, state block of the
+# sheets): the tile of the layer, the colours its classes give a white map; they cover the whole square, so the grey
+# the app lays under a thumbnail never shows, and it is the same in both themes.
 white = np.full((H, W, 3), 255.0, np.float32)
 t = (white * mult_tA)[860:1460, 240:840]
 Image.fromarray(np.clip(t + 0.5, 0, 255).astype(np.uint8)).resize((168, 168), Image.LANCZOS).save(
@@ -270,11 +271,13 @@ figures["couverture"] = dict(sun=dict(day=list(SUN_DAY), utc=SUN_UTC, azimuth=ro
                                             elevation=[round(float(av_info["elevation"].min())),
                                                        round(float(av_info["elevation"].max()))]),
                              dem=dict(tiles=terr.st["tiles"], mb=round(terr.st["bytes"] / 1e6, 1)))
-# Thumbnails of the two layers (rows of the list, sheets), on a white map.
-white = np.full((H, W, 3), 255.0, np.float32)
-th_av = over(white, av_col, av_a)[60:960, 0:900]
-th_sun = over(over(white, np.broadcast_to(rgb(SUN_FACE), white.shape), or_a),
-              np.broadcast_to(rgb(SHADOW), white.shape), sh_a)[1300:2100, 140:940]
+# Thumbnails of the two layers (MapThumbnail: rows of « Cartes disponibles » and of the stack): the layer alone, on the
+# grey the app lays under every thumbnail (MaterialTheme.toolMap.tile, #E2ECEF in the light theme: Theme.kt,
+# MapsCommon.kt), which shows where the layer draws nothing; both are shown only in images of the light theme.
+tile = np.broadcast_to(rgb("#E2ECEF") * 255.0, (H, W, 3)).astype(np.float32)
+th_av = over(tile, av_col, av_a)[60:960, 0:900]
+th_sun = over(over(tile, np.broadcast_to(rgb(SUN_FACE), tile.shape), or_a),
+              np.broadcast_to(rgb(SHADOW), tile.shape), sh_a)[1300:2100, 140:940]
 for arr, name in ((th_av, "vignette-avalanche.png"), (th_sun, "vignette-ombre.png")):
     Image.fromarray(np.clip(arr + 0.5, 0, 255).astype(np.uint8)).resize((168, 168), Image.LANCZOS).save(
         os.path.join(DST, name), optimize=True)
