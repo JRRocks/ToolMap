@@ -572,4 +572,110 @@ d'autre ne change.
 
 La suite : P41.3.5, l'interface fidèle aux aperçus retenus.
 
-Code prêt pour l'essai : P41.3.4, veille éteinte d'office jusqu'à P41.3.5
+Le code était prêt pour l'essai le 2026-12-09 (80fcba6, 0.4.299, CI verte : run 48304308647) ; la suite : § 16.
+
+## 16. Le code de P41.3.5 : l'interface (2026-12-09)
+
+Sur la suite donnée par la session maître : « continue avec P41.3.5 (interface fidèle aux aperçus retenus le
+2026-12-08) ». Journal : session 129 (suite) ; plan : P41.3.5 🔄 (code et tests faits ; restent les captures de
+l'émulateur et l'option B sur l'émulateur, § 16.3).
+
+**Ce qui se voit désormais**, fidèle aux aperçus retenus :
+
+| Où | Aperçu | Code |
+|---|---|---|
+| Positionnement ▸ « Pression · 1010 hPa », sous « Caler l'altitude… », sur un téléphone qui a un baromètre ; dessous la tendance (rouge d'erreur au-delà du seuil) ; un appui ouvre l'écran | 01 | `PositionMenuPanel`, `MapScreen`, `MenuRow` (couleur du sous-titre) |
+| Écran « Baromètre » : le chiffre et sa pastille, « 24 h \| 3 jours », la courbe et sa bulle au doigt, « Dernière mesure », « Pression mesurée », « Seuil d'alerte » (ouvre Réglages ▸ Alertes), la note | 06, 09, bulle de 07 | `BarometerScreen`, `PressureChart` (`fr.toolmap.weather`), `Screen.BAROMETER` |
+| Réglages ▸ Alertes : « Alerte de chute de pression », « Baisse qui déclenche l'alerte » (2 à 6 hPa par 0,5), « Mesurer aussi GPS éteint » ; une ligne grisée sur un téléphone sans baromètre | 12, 13 | `SettingsEntries`, `SettingsRows` (`DisabledSwitchRow`), `SettingsViewModel` (`barometerAvailable`, `openPage`) |
+
+Sous le capot :
+
+- `:core` : `PressureFormat` (§ 6.2 de la spec : niveau de la mer, écart signé, seuil, valeurs de la courbe et de son
+  axe, en hPa, mmHg et inHg) ; `WeatherReading` (ce que montrent le panneau et l'écran) ; `PressureCurve` et
+  `PressureCurves` (24 h ou 3 jours : échelle, heures, jours, trous, point le plus proche du doigt) ;
+  `WeatherMonitor.lastAlertMinute` (la cloche de la courbe).
+- `:data` : `WeatherStatus.lastAlertMinute`.
+- `:app` : **`WeatherRollout.SETTINGS_ON_SCREEN = true`** : la veille et le baromètre météo tournent de nouveau, avec
+  les réglages qui les arrêtent (§ 15.1) ; l'historique est relu quand ToolMap passe à l'écran (`MainActivity`).
+- Textes : ceux du § 9.6 de la spec, sauf un (§ 16.2) ; `docs/specs/ui-index.md` à jour (écran `BAROMETER`, ligne
+  « Pression » du panneau, lignes des Alertes, retour des Réglages au Baromètre).
+
+**L'alerte elle-même ne se montre pas encore** : elle est calculée et son heure marque la courbe (la cloche), mais ni
+notification ni bandeau avant P41.3.6. L'interrupteur « Alerte de chute de pression » règle déjà la veille.
+
+### 16.1 Rendus du code à côté des aperçus retenus
+
+Rendus Robolectric (`BarometerRenderTest`, `-Ptoolmap.renders=<dossier>` ; 411 × 914 dp en xxhdpi, en français), sur
+les données des aperçus (la série `const S` de `index.html`). Planches dans `code/`, l'aperçu retenu à gauche ou au-dessus
+du rendu :
+
+| Planche | Aperçus | Résultat |
+|---|---|---|
+| `code/01-panneau.jpg` | 01, clair et sombre | conforme ; la carte du fond est remplacée par un aplat |
+| `code/06-ecran-barometre.jpg` | 06 : clair, sombre, mmHg | conforme, à un chiffre près : « 2303 m » au lieu de « 2300 m » (ci-dessous) |
+| `code/07-09-bulle-trois-jours.jpg` | la bulle de 07 ; 09 (« 3 jours ») | conforme ; la bulle de nuit suit les couleurs du § 9.3 (pas d'aperçu sombre de la bulle) |
+| `code/12-13-reglages-alertes.jpg` | 12 (Q1 A et l'option B), 13 | conforme |
+| `code/etats-sans-apercu.jpg` | aucun | § 16.2 |
+
+« 2303 m » vient des données de l'aperçu, pas du code : sa série finit à 1010,41 hPa au niveau de la mer, ses textes
+arrondissent (1010 hPa, 2300 m). L'écran recalcule l'altitude de la dernière mesure depuis la pression lue et celle
+du niveau de la mer : 763,38 hPa et 1010,41 hPa donnent 2303 m ; 2300 m demanderait 1010,03 hPa. Les tests, dont la
+série finit à la pression exacte de 2300 m, lisent « 763,38 hPa à 2300 m ».
+
+### 16.2 Ce qui n'a pas d'aperçu
+
+Fait au plus simple, dans le style des aperçus voisins (spec § 9.2, « Précisé en écrivant le code ») ; à montrer en
+aperçu si la session maître ou l'utilisateur veut autre chose :
+
+1. **Écran avant la première mesure** : « Pas encore de mesure » sous « Pression au niveau de la mer », ni boutons ni
+   courbe ; restent « Seuil d'alerte » et la note (planche `etats-sans-apercu.jpg`, 1re image).
+2. **Avant 3 h de mesures** : la pastille dit « Tendance après 3 h de mesures », sans icône, sur le fond des tuiles ;
+   la courbe est là (2e image).
+3. **Pastilles hors alerte** (stable, en baisse, en hausse, hausse rapide) : fond des tuiles, icône de la tendance
+   (flèche plate, vers le bas, vers le haut) ; seule la baisse rapide est en rouge.
+4. **Ligne « Pression » du panneau** sans mesure (« Pression » / « Pas encore de mesure ») et avant 3 h (« Tendance
+   après 3 h de mesures ») : textes de la spec (§ 9.1), sans image.
+5. **Dernière mesure d'un autre jour** : « 9 déc. 06:30 · au repos » ; sur 3 jours, la bulle d'un autre jour aussi
+   (« 8 déc. 21:10 · … »).
+6. **La bulle** : sa tendance n'est en rouge clair qu'en baisse rapide ; un second appui au même endroit la retire ;
+   un doigt glissé la déplace.
+7. **La cloche** marque la dernière alerte seulement, quand elle tombe dans la période montrée.
+8. **« Seuil d'alerte »** montre le seuil même quand l'alerte est éteinte.
+9. **« Pression mesurée »** ne se montre que si la pression lue et l'altitude de la dernière mesure sont connues.
+10. **« 24 h | 3 jours »** revient à « 24 h » à chaque ouverture de l'écran, au retour des Réglages aussi (les écrans
+    de ToolMap ne gardent pas leur état quand on en ouvre un autre) ; il garde son choix quand le téléphone tourne.
+11. **Retour** : Réglages ouverts par « Seuil d'alerte » s'ouvrent sur « Alertes », et le retour ramène au
+    Baromètre ; le retour du Baromètre ramène à la carte (le panneau s'est fermé en l'ouvrant, comme pour « Partage
+    de position »).
+12. **Réglages en mmHg** (3e image) et **en thème sombre** (4e image) : les lignes existantes, dans ces réglages.
+13. **« Pas de mesure entre %1$s et %2$s : Android a mis ToolMap en pause »** (§ 9.6) **n'est pas dans
+    l'application** : aucun aperçu ne la place (sous la courbe ? dans la bulle d'un trou ?). La courbe montre le trou
+    (plus de 15 min entre deux points) ; le texte attend un aperçu.
+14. **TalkBack** lit le chiffre et sa pastille d'un seul tenant, puis la courbe : « Courbe des dernières 24 h :
+    1016 hPa au début, 1010 hPa à la fin, au plus bas 1010 hPa, au plus haut 1016 hPa. Alerte à 04:25. »
+
+### 16.3 À essayer sur l'émulateur du poste (critères de P41.3.5)
+
+L'APK de la branche : artefact `toolmap-debug-apk` (APK de debug, 0.4.300) du run CI du commit de cette section ;
+`.conception-privee` empêche toute release. Chaque problème vu, par le rapport ou par message : je corrige sur la
+branche, puis l'essai se refait.
+
+1. `smoke.sh` : démarrage sans plantage.
+2. **Captures à côté des aperçus retenus, en clair et en sombre, en hPa et en mmHg** (Réglages ▸ Affichage ▸ « Thème » ;
+   Réglages ▸ Unités ▸ « Unité de pression ») : panneau Positionnement (01), écran « Baromètre » (06, 09), Réglages ▸ Alertes
+   (12). L'aperçu 13 ne se voit pas sur l'émulateur, qui a un baromètre (planche `12-13-reglages-alertes.jpg`). Sur un
+   historique neuf, l'écran montre d'abord « Pas encore de mesure », puis une courbe qui s'allonge (un point toutes
+   les 5 min, position allumée ; toutes les 10 min par la veille) ; la pression de l'émulateur se change par sa
+   console (`adb emu sensor set pressure <hPa>`). Une courbe de 24 h comme celle des aperçus attend l'historique
+   injecté de P41.3.7 ; d'ici là, les rendus du § 16.1 la montrent.
+3. **L'option B** : Réglages ▸ Alertes ▸ « Mesurer aussi GPS éteint » éteint, aucune position écoutée :
+   `adb shell dumpsys alarm | grep fr.toolmap.weather.WATCH` ne donne plus rien ; rallumé, l'alarme revient. Même
+   chose avec « Alerte de chute de pression » éteinte (les deux lignes dessous disparaissent) puis rallumée.
+4. Écran « Baromètre » ▸ « Seuil d'alerte » : Réglages ouverts sur « Alertes » ; retour : le Baromètre ; retour : la
+   carte.
+5. La veille tourne de nouveau d'office (§ 15.1) : ToolMap ouvert puis en arrière-plan, aucune position écoutée,
+   l'alarme `fr.toolmap.weather.WATCH` est en attente (point 2 du § 13.3) ; les autres points du § 13.3 restent
+   valables.
+6. Rien d'autre ne change : la carte, la boîte GPS (pression mesurée), les autres réglages.
+
+Code prêt pour l'essai : P41.3.5

@@ -63,7 +63,10 @@ class SettingsRenderTest {
 
     // The data set of the preview: MGRS, the MGRS grid, the screen kept on, the rest by default.
     private val vm =
-        SettingsViewModel(SettingsStore(File.createTempFile("settings", ".json").apply { delete() })).apply {
+        SettingsViewModel(
+            SettingsStore(File.createTempFile("settings", ".json").apply { delete() }),
+            FakePressureSource(available = true),
+        ).apply {
             update {
                 it.copy(coordinates = CoordinateSystem.MGRS, screenGrid = GridKind.MGRS, keepScreenOn = true)
             }

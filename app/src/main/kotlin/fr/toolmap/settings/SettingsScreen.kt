@@ -104,9 +104,24 @@ fun SettingsScreen(
 
     fun back() {
         when {
-            vm.category != null -> vm.category = null
-            vm.query.isNotEmpty() -> vm.query = ""
-            else -> onBack()
+            // Opened at a page from another screen: Back goes back there.
+            vm.openedAt != null && vm.category != null -> {
+                vm.openedAt = null
+                vm.category = null
+                onBack()
+            }
+
+            vm.category != null -> {
+                vm.category = null
+            }
+
+            vm.query.isNotEmpty() -> {
+                vm.query = ""
+            }
+
+            else -> {
+                onBack()
+            }
         }
     }
 

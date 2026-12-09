@@ -39,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -89,6 +90,9 @@ private val PALETTE: List<Int> =
 
 /** A slider with more steps than this has no tick marks: they would make a grey line. */
 private const val MAX_TICKS = 10
+
+/** The opacity of a disabled element of Material 3. */
+private const val DISABLED_ALPHA = 0.38f
 
 /**
  * Where a row is shown: on the page of its category, or in the results of a search, where its second line starts with
@@ -208,6 +212,31 @@ internal fun SwitchRow(
 }
 
 /**
+ * A yes-or-no that this phone cannot have (the pressure alert without a barometer, P41.3.5): the whole row at 38 %,
+ * the opacity of a disabled element of Material 3, its switch off; [reason] in place of the explanation.
+ */
+@Composable
+internal fun DisabledSwitchRow(
+    icon: ImageVector,
+    title: String,
+    reason: String,
+) {
+    SettingRow(
+        icon = icon,
+        title = title,
+        subtitle = reason,
+        modifier =
+            Modifier
+                .alpha(DISABLED_ALPHA)
+                .toggleable(value = false, enabled = false, role = Role.Switch, onValueChange = {}),
+        trailing = {
+            Spacer(Modifier.width(8.dp))
+            Switch(checked = false, onCheckedChange = null)
+        },
+    )
+}
+
+/**
  * A choice of two or three options: their short names on a segmented button the width of the row, under its name; the
  * full name of the chosen one on the second line when it says more (« Degrés (360° par tour) »).
  */
@@ -247,7 +276,8 @@ internal fun SegmentedRow(
 
 /**
  * A value on a slider in the row itself, as « Mode nuit de la carte »: the value under the slider, written by [label];
- * it is saved when the finger leaves the slider, rounded to [step].
+ * it is saved when the finger leaves the slider, rounded to [step]. A slider of few positions shows them as ticks,
+ * unless [ticks] is false (the threshold of the pressure alert, as its validated preview draws it).
  */
 @Composable
 internal fun SliderRow(
@@ -258,6 +288,7 @@ internal fun SliderRow(
     range: IntRange,
     step: Int,
     label: @Composable (Int) -> String,
+    ticks: Boolean = true,
     onChange: (Int) -> Unit,
 ) {
     var current by remember(value) { mutableFloatStateOf(value.coerceIn(range).toFloat()) }
@@ -274,7 +305,7 @@ internal fun SliderRow(
                 onValueChange = { current = it },
                 onValueChangeFinished = { onChange(snap(current)) },
                 valueRange = range.first.toFloat()..range.last.toFloat(),
-                steps = if (intervals <= MAX_TICKS) intervals - 1 else 0,
+                steps = if (ticks && intervals <= MAX_TICKS) intervals - 1 else 0,
             )
             Text(
                 label(snap(current)),

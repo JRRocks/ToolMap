@@ -6,6 +6,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import fr.toolmap.core.settings.AppSettings
 import fr.toolmap.core.settings.BearingUnit
+import fr.toolmap.core.settings.PressureUnit
 import fr.toolmap.core.settings.ThemeMode
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.ui.Formats
@@ -28,7 +30,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
+import java.util.Locale
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -43,7 +47,11 @@ class SettingsScreenTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
-    private val vm = SettingsViewModel(SettingsStore(File.createTempFile("settings", ".json").apply { delete() }))
+    private val vm =
+        SettingsViewModel(
+            SettingsStore(File.createTempFile("settings", ".json").apply { delete() }),
+            FakePressureSource(available = true),
+        )
 
     private fun setContent() {
         rule.setContent {
@@ -181,6 +189,80 @@ class SettingsScreenTest {
         rule.onNodeWithText("Alerte de proximité").performClick()
         rule.waitForIdle()
         rule.onAllNodesWithText("Rayon par défaut").assertCountEquals(0)
+    }
+
+    @Test
+    fun `the pressure alert offers its threshold and the watch only while it is on`() {
+        setContent()
+        rule.onNodeWithText("Alertes").performClick()
+        rule.onNodeWithText("Baromètre : prévient quand la pression baisse vite").assertExists()
+        rule.onNodeWithText("Baisse qui déclenche l'alerte").assertExists()
+        rule.onNodeWithText("3 hPa en 3 h").assertExists()
+        rule.onNodeWithText("Mesurer aussi GPS éteint").assertExists()
+        rule.onNodeWithText("Une mesure de 2 s toutes les 10 min : moins de 1 % de batterie par jour").assertExists()
+        rule.onNodeWithText("Alerte de chute de pression").performScrollTo().performClick()
+        rule.waitForIdle()
+        assertFalse(vm.settings.value.alerts.pressureDropEnabled)
+        rule.onAllNodesWithText("Baisse qui déclenche l'alerte").assertCountEquals(0)
+        rule.onAllNodesWithText("Mesurer aussi GPS éteint").assertCountEquals(0)
+    }
+
+    @Test
+    fun `the watch with the GPS off is the option B of the user, and the threshold follows the unit`() {
+        val locale = Locale.getDefault()
+        // The decimal comma of the French phones the previews show (« 2,3 mmHg »).
+        Locale.setDefault(Locale.FRANCE)
+        try {
+            vm.update { it.copy(pressure = PressureUnit.MMHG) }
+            setContent()
+            rule.onNodeWithText("Alertes").performClick()
+            rule.onNodeWithText("2,3 mmHg en 3 h (3 hPa)").assertExists()
+            rule.onNodeWithText("Mesurer aussi GPS éteint").performScrollTo().performClick()
+            rule.waitForIdle()
+            assertFalse(vm.settings.value.alerts.pressureWatchWithoutGps)
+            assertTrue(vm.settings.value.alerts.pressureDropEnabled)
+        } finally {
+            Locale.setDefault(locale)
+        }
+    }
+
+    @Test
+    fun `a phone without barometer shows the pressure alert greyed, with its reason`() {
+        val bare =
+            SettingsViewModel(
+                SettingsStore(File.createTempFile("settings", ".json").apply { delete() }),
+                FakePressureSource(available = false),
+            )
+        rule.setContent {
+            ToolMapTheme(darkTheme = false) {
+                CompositionLocalProvider(LocalFormats provides Formats(AppSettings())) {
+                    SettingsScreen(vm = bare, onBack = {}, onOpenBackup = {}, onOpenMultiZoom = {})
+                }
+            }
+        }
+        rule.onNodeWithText("Alertes").performClick()
+        rule.onNodeWithText("Ce téléphone n'a pas de baromètre").assertExists()
+        rule.onNodeWithText("Alerte de chute de pression").assertIsNotEnabled()
+        rule.onAllNodesWithText("Baisse qui déclenche l'alerte").assertCountEquals(0)
+        rule.onAllNodesWithText("Mesurer aussi GPS éteint").assertCountEquals(0)
+    }
+
+    @Test
+    fun `opened at the alerts from the barometer, Back goes back there`() {
+        var backs = 0
+        vm.openPage(SettingsCategory.ALERTS)
+        rule.setContent {
+            ToolMapTheme(darkTheme = false) {
+                CompositionLocalProvider(LocalFormats provides Formats(AppSettings())) {
+                    SettingsScreen(vm = vm, onBack = { backs++ }, onOpenBackup = {}, onOpenMultiZoom = {})
+                }
+            }
+        }
+        rule.onNodeWithText("Alerte de chute de pression").assertExists()
+        pressBack()
+        assertEquals(1, backs)
+        assertNull(vm.category)
+        assertNull(vm.openedAt)
     }
 
     @Test

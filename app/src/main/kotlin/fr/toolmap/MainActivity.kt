@@ -74,6 +74,7 @@ import fr.toolmap.data.tiles.TileStats
 import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
 import fr.toolmap.data.weather.BarometerWatch
+import fr.toolmap.data.weather.WeatherService
 import fr.toolmap.debug.SpikeScreen
 import fr.toolmap.download.DownloadScreen
 import fr.toolmap.download.DownloadViewModel
@@ -104,6 +105,7 @@ import fr.toolmap.print.PrintViewModel
 import fr.toolmap.record.RecordingViewModel
 import fr.toolmap.search.SearchScreen
 import fr.toolmap.search.SearchViewModel
+import fr.toolmap.settings.SettingsCategory
 import fr.toolmap.settings.SettingsScreen
 import fr.toolmap.settings.SettingsViewModel
 import fr.toolmap.share.AlertLiftedDialog
@@ -128,6 +130,7 @@ import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.theme.ToolMapTheme
 import fr.toolmap.update.ShareAppScreen
 import fr.toolmap.update.UpdateController
+import fr.toolmap.weather.BarometerScreen
 import fr.toolmap.wizard.SourceWizardScreen
 import fr.toolmap.wizard.SourceWizardViewModel
 import kotlinx.coroutines.Dispatchers
@@ -161,6 +164,9 @@ private enum class Screen {
 
     /** « Nouvelle opération » (P39.8). */
     OPERATION_NEW,
+
+    /** « Baromètre » (P41.3.5): the curve of the sea-level pressure, from the positioning panel. */
+    BAROMETER,
 }
 
 @AndroidEntryPoint
@@ -193,6 +199,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var barometerWatch: BarometerWatch
+
+    @Inject
+    lateinit var weather: WeatherService
 
     private val viewModel: MapViewModel by viewModels()
     private val downloadViewModel: DownloadViewModel by viewModels()
@@ -475,6 +484,8 @@ class MainActivity : ComponentActivity() {
                                         open(Screen.SEARCH)
                                     },
                                     covered = covered,
+                                    weather = weather.status,
+                                    onOpenBarometer = { open(Screen.BAROMETER) },
                                 )
                             }
                             if (covered) {
@@ -583,6 +594,21 @@ class MainActivity : ComponentActivity() {
 
                                         Screen.ABOUT -> {
                                             AboutScreen(onBack = ::back, section = helpSection)
+                                        }
+
+                                        Screen.BAROMETER -> {
+                                            val weatherStatus by weather.status.collectAsStateWithLifecycle()
+                                            BarometerScreen(
+                                                status = weatherStatus,
+                                                thresholdHpa = settings.alerts.pressureDropHpa,
+                                                onBack = ::back,
+                                                // « Seuil d'alerte »: the page of the alerts, which Back leaves for
+                                                // this screen again.
+                                                onOpenAlerts = {
+                                                    settingsViewModel.openPage(SettingsCategory.ALERTS)
+                                                    open(Screen.SETTINGS)
+                                                },
+                                            )
                                         }
 
                                         Screen.SHARE_APP -> {
@@ -902,6 +928,8 @@ class MainActivity : ComponentActivity() {
         operation.onAppShown()
         // The barometer's watch goes on for 48 h after ToolMap was last on screen (P41.3).
         barometerWatch.onAppOpened()
+        // The history of the weather barometer, read for the « Pression » row before any measure comes (P41.3.5).
+        weather.load()
     }
 
     override fun onNewIntent(intent: Intent) {

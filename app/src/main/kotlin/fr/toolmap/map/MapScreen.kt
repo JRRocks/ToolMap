@@ -142,12 +142,14 @@ import fr.toolmap.core.track.NameDates
 import fr.toolmap.core.track.TrackFormat
 import fr.toolmap.core.track.Waypoint
 import fr.toolmap.core.track.WaypointNames
+import fr.toolmap.core.weather.WeatherReading
 import fr.toolmap.crash.CrashReporter
 import fr.toolmap.data.tiles.TileOutcome
 import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
 import fr.toolmap.data.tracks.SavedSketch
 import fr.toolmap.data.tracks.TrackSelection
+import fr.toolmap.data.weather.WeatherStatus
 import fr.toolmap.download.ZoneEstimate
 import fr.toolmap.download.formatBytes
 import fr.toolmap.draw.DrawBar
@@ -230,6 +232,7 @@ import fr.toolmap.update.updateMenuSubtitle
 import fr.toolmap.waypoints.WaypointDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -280,6 +283,10 @@ fun MapScreen(
     updates: UpdateController,
     /** A full screen is open over the map: it is kept alive and stopped, not rebuilt on return (PF1). */
     covered: Boolean = false,
+    /** The weather barometer (P41.3.5): its history, for the « Pression » row of the positioning panel. */
+    weather: StateFlow<WeatherStatus>? = null,
+    /** The « Baromètre » screen, opened from that row. */
+    onOpenBarometer: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -2038,6 +2045,12 @@ fun MapScreen(
         if (showPositioning) {
             // Read only while the panel is open: the satellites and the barometer change several times a second,
             // and each change recomposed the whole screen for a panel that was closed (P36 review).
+            val weatherStatus = weather?.collectAsStateWithLifecycle()?.value
+            val threshold = appSettings.alerts.pressureDropHpa
+            val weatherReading =
+                remember(weatherStatus?.points, threshold) {
+                    weatherStatus?.let { WeatherReading.of(it.points, threshold) }
+                }
             val positionState =
                 PositionMenuState(
                     realTime = controller.locationOn,
@@ -2062,6 +2075,7 @@ fun MapScreen(
                     altitudeFromBarometer = altitudeStatus.altitude?.source == AltitudeSource.BAROMETER,
                     satellitesSeen = satellites?.seen,
                     barometerCalibrated = altitudeStatus.calibrated,
+                    weather = weatherReading,
                 )
             Box(
                 modifier =
@@ -2086,6 +2100,10 @@ fun MapScreen(
                         onOpenAbout(HelpSection.POSITIONING)
                     },
                     onCalibrate = { showAltitude = true },
+                    onOpenBarometer = {
+                        showPositioning = false
+                        onOpenBarometer()
+                    },
                     maxHeight = menuMaxHeight,
                     modifier =
                         Modifier

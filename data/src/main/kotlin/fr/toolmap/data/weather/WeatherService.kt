@@ -75,6 +75,8 @@ data class WeatherStatus(
     val points: List<PressurePoint> = emptyList(),
     /** The sea-level pressure of the weather filter when the last point was made, in hPa, once calibrated. */
     val seaLevelHpa: Double? = null,
+    /** The minute of the last drop alert (the bell of the curve), `null` before any. */
+    val lastAlertMinute: Long? = null,
 )
 
 /**
@@ -252,6 +254,11 @@ class WeatherService(
 
     private fun publish(monitor: WeatherMonitor) {
         published.value =
-            WeatherStatus(loaded = true, points = monitor.points.toList(), seaLevelHpa = monitor.seaLevelHpa)
+            WeatherStatus(
+                loaded = true,
+                points = monitor.points.toList(),
+                seaLevelHpa = monitor.seaLevelHpa,
+                lastAlertMinute = monitor.lastAlertMinute,
+            )
     }
 }

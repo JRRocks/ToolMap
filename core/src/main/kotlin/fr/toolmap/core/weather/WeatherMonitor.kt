@@ -36,6 +36,9 @@ class WeatherMonitor(
     /** The sea-level pressure of the weather filter, in hPa, once calibrated. */
     val seaLevelHpa: Double? get() = barometer.seaLevelHpa
 
+    /** The minute of the last drop alert (the bell of the curve), `null` before any. */
+    val lastAlertMinute: Long? get() = alert.lastAlertMinute
+
     /** The state at [timeMillis] ([WeatherBarometer.state]). */
     fun state(timeMillis: Long): WeatherState = barometer.state(timeMillis)
 

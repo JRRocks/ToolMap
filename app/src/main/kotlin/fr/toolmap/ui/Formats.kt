@@ -57,6 +57,27 @@ data class Formats(
     /** An atmospheric pressure given in hectopascals, in the unit of « Pressure unit ». */
     fun pressure(hectopascals: Double): String = PressureFormat.format(hectopascals, pressure)
 
+    /** The sea-level pressure of the weather barometer, rounded (« 1010 hPa », P41.3.5), and its figure alone. */
+    fun seaLevel(hectopascals: Double): String = PressureFormat.seaLevel(hectopascals, pressure)
+
+    fun seaLevelNumber(hectopascals: Double): String = PressureFormat.seaLevelNumber(hectopascals, pressure)
+
+    /** « hPa », « mmHg » or « inHg ». */
+    val pressureSymbol: String get() = PressureFormat.symbol(pressure)
+
+    /** A change of pressure, signed with the typographic minus (« −4,4 hPa »). */
+    fun pressureChange(hectopascals: Double): String = PressureFormat.change(hectopascals, pressure)
+
+    /** A pressure read on the curve of the « Baromètre » screen (« 1011,4 hPa »). */
+    fun curvePressure(hectopascals: Double): String = PressureFormat.curve(hectopascals, pressure)
+
+    /** The threshold of the pressure alert in the unit (« 3 hPa », « 2,3 mmHg »). */
+    fun threshold(hectopascals: Double): String = PressureFormat.threshold(hectopascals, pressure)
+
+    /** The same threshold in hPa, where it is set, when the unit is another; `null` in hPa. */
+    fun thresholdHpa(hectopascals: Double): String? =
+        if (pressure == PressureUnit.HPA) null else PressureFormat.threshold(hectopascals, PressureUnit.HPA)
+
     fun position(
         lat: Double,
         lon: Double,

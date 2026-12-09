@@ -341,6 +341,8 @@ internal fun MenuRow(
     stateText: String? = null,
     /** A dot before the [subtitle] (the red dot of a running recording, P29.5). */
     subtitleDot: Color? = null,
+    /** The colour of the [subtitle] when it warns (a fast drop of the pressure, P41.3.5); grey otherwise. */
+    subtitleColor: Color? = null,
     onClick: () -> Unit,
 ) {
     val color =
@@ -396,10 +398,10 @@ internal fun MenuRow(
                         subtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color =
-                            if (enabled) {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = DISABLED_ALPHA)
+                            when {
+                                !enabled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = DISABLED_ALPHA)
+                                subtitleColor != null -> subtitleColor
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant
                             },
                     )
                 }

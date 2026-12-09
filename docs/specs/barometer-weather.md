@@ -436,6 +436,27 @@ retenue le 2026-12-08 ; ceux marqués « Écarté » (03, 04, 05, 07, 08, et 09 
 - Écarté le 2026-12-08 : **Q4 B**, la courbe colorée selon la tendance et une bande d'état dessous (aperçu 07) ;
   **Q4 C**, pas d'écran, une petite courbe des 24 h dans le panneau (aperçu 08) ; **Q8 B**, 24 h seulement, sans les
   boutons (aperçu 09, à droite).
+- **Précisé en écrivant le code (P41.3.5)**, sans aperçu ; rendus Robolectric `state-empty` et `state-later` dans le
+  rapport de conception, § 16 :
+  - avant la première mesure : « Pas encore de mesure » sous « Pression au niveau de la mer », ni boutons ni courbe ;
+    restent la ligne « Seuil d'alerte » et la note ;
+  - avant 3 h de mesures : la pastille dit « Tendance après 3 h de mesures », sans icône, sur le fond des tuiles ;
+    la courbe est là ;
+  - les pastilles hors alerte (stable, en baisse, en hausse, hausse rapide) : fond des tuiles, avec l'icône de la
+    tendance (flèche plate, vers le bas, vers le haut) ;
+  - une dernière mesure d'un autre jour que celui du téléphone dit son jour : « 9 déc. 06:30 · au repos » ; sur 3
+    jours, la bulle aussi (« 8 déc. 21:10 · 1012,6 hPa ») ;
+  - la tendance de la bulle est en rouge clair seulement quand elle atteint le seuil (baisse rapide), sinon de la
+    couleur du texte de la bulle ; un second appui au même endroit retire la bulle ; un doigt glissé la déplace ;
+  - la cloche marque la dernière alerte seulement, quand elle tombe dans la période montrée ;
+  - « Seuil d'alerte » montre le seuil même quand l'alerte est éteinte ;
+  - « Pression mesurée » ne se montre que si la pression lue et l'altitude de la dernière mesure sont connues ;
+  - TalkBack lit le chiffre et sa pastille d'un seul tenant, puis la courbe : « Courbe des dernières 24 h : 1016 hPa
+    au début, 1010 hPa à la fin, au plus bas 1010 hPa, au plus haut 1016 hPa. Alerte à 04:25. » (« Courbe des 3
+    derniers jours » sur 3 jours) ;
+  - un trou dans la courbe à plus de 15 min entre deux points (la veille mesure toutes les 10 min au plus) ;
+  - « 24 h | 3 jours » revient à « 24 h » à chaque ouverture de l'écran, au retour des Réglages aussi (les écrans de
+    ToolMap ne gardent pas leur état quand on en ouvre un autre) ; il garde son choix quand le téléphone tourne.
 
 ### 9.3 Couleurs des deux thèmes
 
@@ -512,9 +533,17 @@ et deux lignes de texte, curseur de 102 dp) :
   téléphone que l'utilisateur ne puisse arrêter) : tant qu'elles ne sont pas à l'écran (avant P41.3.5), tout le
   baromètre météo reste éteint, quels que soient les réglages : pas de veille (une alarme posée par une version
   précédente est annulée), pas de capteur pour la météo seule, aucun fichier (`WeatherRollout.SETTINGS_ON_SCREEN`,
-  `:app`). P41.3.5 l'allume en même temps qu'elle met les lignes à l'écran.
+  `:app`). P41.3.5 l'a allumé (`true`, 2026-12-09) en même temps qu'elle a mis les lignes à l'écran.
+- Le curseur « Baisse qui déclenche l'alerte » n'a pas de graduations (aperçu 12), contrairement à « Rayon par
+  défaut » et « Écart toléré ».
+- **Ouvert depuis l'écran « Baromètre »** (ligne « Seuil d'alerte ») : Réglages s'ouvre sur l'onglet « Alertes », et
+  la flèche de retour (ou le retour d'Android) ramène au Baromètre, pas à la liste des réglages.
 
 ### 9.6 Textes nouveaux
+
+« Pas de mesure entre %1$s et %2$s : Android a mis ToolMap en pause » n'est pas encore dans l'application : aucun
+aperçu ne la place (sous la courbe ? dans la bulle d'un trou ?). La courbe montre le trou ; le texte attend un aperçu
+(rapport de conception, § 16).
 
 | Où | Texte |
 |---|---|

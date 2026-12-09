@@ -19,9 +19,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.toolmap.R
 import fr.toolmap.core.track.TrackFormat
+import fr.toolmap.core.weather.WeatherReading
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.theme.Switch
 import fr.toolmap.ui.theme.toolMap
+import fr.toolmap.weather.WeatherIcons
+import fr.toolmap.weather.panelTendencyText
 
 /** How the map follows the position: the four choices of « La carte suit » (R4). */
 enum class FollowChoice {
@@ -66,6 +69,8 @@ data class PositionMenuState(
     val satellitesSeen: Int? = null,
     /** The barometer has been calibrated on a known altitude. */
     val barometerCalibrated: Boolean = false,
+    /** The last measure of the weather barometer and its tendency (P41.3.5); `null` before the first one. */
+    val weather: WeatherReading? = null,
 )
 
 /*
@@ -90,6 +95,7 @@ fun PositionMenuPanel(
     modifier: Modifier = Modifier,
     onBarometer: (Boolean) -> Unit = {},
     onCalibrate: () -> Unit = {},
+    onOpenBarometer: () -> Unit = {},
 ) {
     val fmt = LocalFormats.current
     BarPanel(
@@ -203,6 +209,21 @@ fun PositionMenuPanel(
                     onClick = onCalibrate,
                 )
             }
+            // The weather (P41.3.5, spec § 9.1, preview 01): the sea-level pressure and its tendency over 3 hours, in
+            // the red of the errors when the drop reaches the alert threshold. It opens the « Baromètre » screen.
+            val weather = state.weather
+            MenuRow(
+                if (weather == null) {
+                    stringResource(R.string.position_pressure_title)
+                } else {
+                    stringResource(R.string.position_pressure, fmt.seaLevel(weather.seaLevelHpa))
+                },
+                icon = WeatherIcons.Cloud,
+                subtitle = panelTendencyText(weather),
+                subtitleColor = if (weather?.falling == true) MaterialTheme.colorScheme.error else null,
+                trailing = { PanelChevron() },
+                onClick = onOpenBarometer,
+            )
         }
         // Opens the sharing screen, where a group is created or joined: a chevron, not a switch that would not switch.
         MenuRow(

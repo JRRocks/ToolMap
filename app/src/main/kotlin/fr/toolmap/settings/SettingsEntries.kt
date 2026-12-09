@@ -47,7 +47,10 @@ import fr.toolmap.draw.profileLabel
 import fr.toolmap.map.MenuIcons
 import fr.toolmap.map.pointApps
 import fr.toolmap.ui.LocalFormats
+import fr.toolmap.weather.WeatherIcons
+import fr.toolmap.weather.thresholdText
 import java.io.File
+import kotlin.math.roundToInt
 
 /** The nine categories of the settings, in the order of the list (P11.10), with their short name for the tabs (P29.9). */
 enum class SettingsCategory(
@@ -696,6 +699,42 @@ private fun alertEntries(
         } else {
             null
         },
+        // The weather barometer (P41.3.5, spec § 9.5): its alert, the drop that fires it and the watch with the GPS off
+        // (« Mesurer aussi GPS éteint » off is option B of Q1); without a barometer, the alert greyed out (preview 13).
+        if (vm.barometerAvailable) {
+            switchEntry(
+                WeatherIcons.Cloud,
+                R.string.settings_alert_pressure,
+                alerts.pressureDropEnabled,
+                R.string.settings_alert_pressure_hint,
+            ) { on -> vm.update { it.copy(alerts = it.alerts.copy(pressureDropEnabled = on)) } }
+        } else {
+            disabledEntry(WeatherIcons.Cloud, R.string.settings_alert_pressure, R.string.settings_alert_pressure_none)
+        },
+        if (vm.barometerAvailable && alerts.pressureDropEnabled) {
+            // In half hectopascals, from 2 to 6 hPa: 9 positions, the label in the unit of the pressures.
+            sliderEntry(
+                icon = WeatherIcons.TrendingDown,
+                title = R.string.settings_alert_pressure_drop,
+                value = (alerts.pressureDropHpa * HALVES).roundToInt(),
+                range = PRESSURE_DROP_HALVES,
+                step = 1,
+                label = { thresholdText(it / HALVES) },
+                ticks = false,
+            ) { halves -> vm.update { it.copy(alerts = it.alerts.copy(pressureDropHpa = halves / HALVES)) } }
+        } else {
+            null
+        },
+        if (vm.barometerAvailable && alerts.pressureDropEnabled) {
+            switchEntry(
+                WeatherIcons.Schedule,
+                R.string.settings_alert_pressure_watch,
+                alerts.pressureWatchWithoutGps,
+                R.string.settings_alert_pressure_watch_hint,
+            ) { on -> vm.update { it.copy(alerts = it.alerts.copy(pressureWatchWithoutGps = on)) } }
+        } else {
+            null
+        },
         switchEntry(SettingsIcons.Vibration, R.string.settings_alert_vibrate, alerts.vibrate) { on ->
             vm.update { it.copy(alerts = it.alerts.copy(vibrate = on)) }
         },
@@ -764,13 +803,26 @@ private fun sliderEntry(
     range: IntRange,
     step: Int,
     label: @Composable (Int) -> String,
+    ticks: Boolean = true,
     onChange: (Int) -> Unit,
 ): SettingEntry {
     val name = stringResource(title)
     val help = hint?.let { stringResource(it) }
     return SettingEntry(title, listOfNotNull(name, help)) {
-        SliderRow(icon, name, help, value, range, step, label, onChange)
+        SliderRow(icon, name, help, value, range, step, label, ticks, onChange)
     }
+}
+
+/** A yes-or-no this phone cannot have, greyed out with its [reason]: still found by the search. */
+@Composable
+private fun disabledEntry(
+    icon: ImageVector,
+    @StringRes title: Int,
+    @StringRes reason: Int,
+): SettingEntry {
+    val name = stringResource(title)
+    val why = stringResource(reason)
+    return SettingEntry(title, listOf(name, why)) { DisabledSwitchRow(icon, name, why) }
 }
 
 /** A choice in a dialog: the search reads the names of all its options. */
@@ -823,3 +875,7 @@ private val RADIUS_RANGE = 20..1000
 private const val RADIUS_STEP = 10
 private val OFF_TRACK_RANGE = 10..500
 private const val OFF_TRACK_STEP = 5
+
+/** The threshold of the pressure alert, in half hectopascals: 2 to 6 hPa (spec § 9.5). */
+private val PRESSURE_DROP_HALVES = 4..12
+private const val HALVES = 2.0
