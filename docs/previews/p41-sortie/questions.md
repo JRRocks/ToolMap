@@ -41,6 +41,9 @@ Ce qui en découle (spécification et `index.html` alignés ; rapport, § 15) :
 - Après le contre-essai de la session principale (2026-12-09, rapport § 16) : deux images de plus à valider, 1d (la
   feuille de départ telle que ToolMap la montre d'office) et 21c (la réponse B de la question 16), et **deux questions
   nouvelles, 16 et 17**, en bas de ce fichier, qui attendent vos réponses.
+- Après le second contre-essai (2026-12-09, rapport § 17) : la question 17 a ses images, « Enregistrer une zone »
+  aujourd'hui (7c), avec la ligne « Altitudes (soleil, vue) » cochée (7d, A) ou non (7e, B) ; la question 16 montre
+  aussi l'état d'aujourd'hui (image 10).
 
 ## Les aperçus et les questions, tels que posés
 

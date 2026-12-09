@@ -10,12 +10,12 @@
 > 2026-12-09, deux questions nouvelles attendent l'utilisateur : la **16** (le menu Position par-dessus la pastille
 > d'« Aller vers », ou arrêté sous elle, § 3.1) et la **17** (les altitudes de l'heure de demi-tour hors réseau, § 5).
 > **Conception prête, en attente des choix** : aucun code de l'application n'est écrit.
-> Aperçus : `docs/previews/p41-sortie/` (`index.html` et `img/`, images 1 à 25 citées ci-dessous, avec 1b, 1c, 1d,
-> 5a, 5b, 7b, 9a, 9b, 9c, 14a, 14b, 21a, 21b, 21c et 22b, et une version sombre de 1d, de 3 à 7 et de 21 à 23 ; 5a,
-> 9a, 21a et 21b sont nouvelles, 19 et 20 refaites, après les choix du 2026-12-09 ; 1d et 21c sont nouvelles après le
-> contre-essai du même jour). Ce sont des rendus du vrai code de l'écran à la taille
-> du téléphone de l'essai (411 × 914 dp), où ce qui est proposé est dessiné avec les pièces de l'application, sur une
-> carte inventée (aucune carte réelle, ni le SCAN 25 de l'IGN).
+> Aperçus : `docs/previews/p41-sortie/` (`index.html` et `img/`, images 1 à 25 citées ci-dessous, avec 1b, 1c, 1d, 5a,
+> 5b, 7b, 7c, 7d, 7e, 9a, 9b, 9c, 14a, 14b, 21a, 21b, 21c et 22b, et une version sombre de 1d, de 3 à 7, de 7c à 7e et
+> de 21 à 23 ; 5a, 9a, 21a et 21b sont nouvelles, 19 et 20 refaites, après les choix du 2026-12-09 ; 1d et 21c sont
+> nouvelles après le contre-essai du même jour, 7c à 7e (« Enregistrer une zone », question 17) après le second). Ce
+> sont des rendus du vrai code de l'écran à la taille du téléphone de l'essai (411 × 914 dp), où ce qui est proposé est
+> dessiné avec les pièces de l'application, sur une carte inventée (aucune carte réelle, ni le SCAN 25 de l'IGN).
 > Questions : `docs/previews/p41-sortie/questions.md` ; rapport, tâches et décisions proposées :
 > `docs/previews/p41-sortie/rapport.md`. Propositions d'origine : `docs/plan-propositions-2026-12.md` § 3.4 (N4, A8,
 > N8).
