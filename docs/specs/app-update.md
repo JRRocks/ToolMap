@@ -12,9 +12,9 @@
 > utilisateurs ayant de vieux téléphones (question 7 ; § 3.8 et § 3.9). Celles du 2026-12-09 aussi : « Le format est
 > bon, les icons seront à me faire validé avant release » (question 8 : les textes du § 6 sont retenus, et les émojis
 > lui seront montrés avant la release) ; « Et envoie un ticket sur github avec le modèle et sa version qui échoue afin
-> que nous ayons un suivi des échecs » (question 9 : § 3.10). Une question nouvelle, la 11, est posée le 2026-12-09 :
-> la fenêtre d'un conflit de nom avec une autre application du téléphone (§ 3.8 et § 3.10). **Conception prête, en
-> attente des choix.**
+> que nous ayons un suivi des échecs » (question 9 : § 3.10). Deux questions nouvelles, la 11 et la 11 bis, sont posées
+> le 2026-12-09 : la fenêtre d'un conflit de nom avec une autre application du téléphone, et celle des autres conflits
+> (§ 3.8 et § 3.10). **Conception prête, en attente des choix.**
 >
 > Complète, sans les remplacer tant que les ADR ne sont pas écrits : `docs/specs/release.md` (§ 1 publication, § 4 R8,
 > § 7 mise à jour), ADR-007 (minSdk 26), ADR-059 (numéro de version), ADR-094 et ADR-104 (mise à jour depuis GitHub),
@@ -306,9 +306,9 @@ Textes complets : § 6.
 | installée | — (bandeau « 🎉 » à la réouverture, § 3.4) | « ✅ ToolMap est à jour · Ouvrir » |
 | la version ne va pas sur ce téléphone (vu avant, § 3.8) | pas d'offre ; ligne « 📵 » dans « Mises à jour », avec « Rechercher » ; un bandeau une fois (réponse 9) ; un rapport, une fois (§ 3.10) | — |
 | refusée par Android : pas pour ce téléphone (`STATUS_FAILURE_INCOMPATIBLE`) | « 📵 Pas pour ce téléphone » (§ 3.8 ; aujourd'hui « Installation refusée », aperçu `39`) ; un rapport (§ 3.10) | — |
-| refusée : autre clé (`STATUS_FAILURE_CONFLICT` avec `INSTALL_FAILED_UPDATE_INCOMPATIBLE` en tête du message) | « Installation refusée » (inchangé ; le seul refus qui la montre encore) ; un rapport (§ 3.10) | — |
-| refusée : conflit de nom avec une autre application (`STATUS_FAILURE_CONFLICT` avec `INSTALL_FAILED_CONFLICTING_PROVIDER` ou `INSTALL_FAILED_DUPLICATE_PERMISSION`) | question 11 : A « 📵 Pas pour ce téléphone » (aperçu `29`, version retenue) ou B « Téléchargement interrompu » (`02`, l'offre reste) ; aujourd'hui « Installation refusée » (`39`) ; un rapport (§ 3.10) | — |
-| refusée : autre conflit (`STATUS_FAILURE_CONFLICT` avec un autre code) | « Téléchargement interrompu » (aujourd'hui « Installation refusée ») ; un rapport (§ 3.10) | — |
+| refusée : autre clé (`STATUS_FAILURE_CONFLICT` avec `INSTALL_FAILED_UPDATE_INCOMPATIBLE` en tête du message) | « Installation refusée » (inchangé) ; un rapport (§ 3.10) | — |
+| refusée : conflit de nom, un nom nouveau de la version qu'une autre application tient déjà (`STATUS_FAILURE_CONFLICT` avec `INSTALL_FAILED_CONFLICTING_PROVIDER` ou `INSTALL_FAILED_DUPLICATE_PERMISSION`) | question 11 : A « 📵 Pas pour ce téléphone » (aperçu `29`, version retenue) ou B « Téléchargement interrompu » (`02`, l'offre reste) ; aujourd'hui « Installation refusée » (`39`) ; un rapport (§ 3.10) | — |
+| refusée : autre conflit (`STATUS_FAILURE_CONFLICT` avec un autre code ; ne devrait pas arriver à ToolMap) | question 11 bis : A « 📵 Pas pour ce téléphone » (`29`, version retenue), B « Téléchargement interrompu » (`02`, l'offre reste) ou C « Installation refusée » (`39`, comme aujourd'hui) ; un rapport (§ 3.10) | — |
 | pas de place | « Pas assez de place » (inchangé, calculé sur le reste et sur deux fois l'APK, § 4.4) | — |
 
 ### 3.7 Cas limites
@@ -344,7 +344,7 @@ versions avant toute installation ». Aujourd'hui rien ne le fait (§ 1.2, point
 | **Version d'Android** : le `minSdk` de l'APK ne dépasse pas la version du téléphone | `INSTALL_FAILED_OLDER_SDK` → `STATUS_FAILURE_INCOMPATIBLE` | `minSdk` 26 : Android 8.0 et plus | **avant de proposer** : `Build.VERSION.SDK_INT` au moins égal au `minSdk` de la release |
 | **Famille de processeur** : l'APK a les bibliothèques natives d'une famille du téléphone | `INSTALL_FAILED_NO_MATCHING_ABIS` (bibliothèques extraites à l'installation, § 4.4) → `STATUS_FAILURE_INCOMPATIBLE` | arm64-v8a, armeabi-v7a (téléphones 64 et 32 bits), x86_64 (émulateurs) | **avant de proposer** : une famille de la release est dans `Build.SUPPORTED_ABIS` |
 | **Clé de signature** : la même que la version installée | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` → `STATUS_FAILURE_CONFLICT` | clé de publication (ADR-121) | rien avant : la clé ne se voit qu'au refus d'Android, qui ouvre « Installation refusée » (inchangé) |
-| **Noms déclarés** : aucune autre application du téléphone ne tient un fournisseur de contenu ou une permission que l'APK déclare | `INSTALL_FAILED_CONFLICTING_PROVIDER`, `INSTALL_FAILED_DUPLICATE_PERMISSION` → `STATUS_FAILURE_CONFLICT` | `fr.toolmap.files`, `fr.toolmap.androidx-startup`, `fr.toolmap.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | rien avant : un nom tenu par une autre application ne se voit qu'au refus d'Android, qui ouvre la fenêtre de la question 11 (§ 3.8) |
+| **Noms déclarés** : aucune autre application du téléphone ne tient un fournisseur de contenu ou une permission que l'APK déclare ; seul un nom nouveau peut être en conflit (un nom que tient la version installée ne peut pas être pris par une application installée après elle) | `INSTALL_FAILED_CONFLICTING_PROVIDER`, `INSTALL_FAILED_DUPLICATE_PERMISSION` → `STATUS_FAILURE_CONFLICT` | `fr.toolmap.files`, `fr.toolmap.androidx-startup`, `fr.toolmap.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (aucun ne peut donc l'être) | rien avant : un nom nouveau tenu par une autre application ne se voit qu'au refus d'Android, qui ouvre la fenêtre de la question 11 (plus bas) |
 | **Numéro de version** : plus haut que celui installé | `INSTALL_FAILED_VERSION_DOWNGRADE` → `STATUS_FAILURE_INVALID` | `versionCode` 400293 | **avant de proposer** (déjà fait) : seule une version plus haute est proposée (`UpdateDecision.offer`) |
 | **Place libre** | `INSTALL_FAILED_INSUFFICIENT_STORAGE` → `STATUS_FAILURE_STORAGE` | — | au début du téléchargement que lance « Mettre à jour » (déjà fait : `lacksRoomFor`, `UpdateController.kt:166`), porté à deux fois la taille de l'APK (§ 4.4) |
 | **Fichier entier** | APK illisible → `STATUS_FAILURE_INVALID` | — | après le téléchargement : empreinte SHA-256 de l'API de GitHub (§ 3.2, point 5) |
@@ -428,14 +428,19 @@ téléphone » pour une restriction, et chaque version suivante sera retélécha
 restriction reste ; le ticket le distingue par son code (§ 3.10).
 
 **`STATUS_FAILURE_CONFLICT` est à séparer aussi.** Il couvre l'autre clé de signature
-(`INSTALL_FAILED_UPDATE_INCOMPATIBLE`), mais aussi un nom que la nouvelle version déclare et qu'une autre application
-du téléphone tient déjà (un fournisseur de contenu, une permission ; cas rare) et d'autres conflits que ToolMap ne
-devrait pas rencontrer (§ 3.10). « Installation refusée » ne reste que pour l'autre clé, lue en tête du message
-d'Android (§ 3.10). Pour un conflit de nom, son conseil serait faux : ToolMap désinstallé, la nouvelle version serait
-refusée de même tant que l'autre application est là, et le téléphone n'aurait plus ToolMap. Sa fenêtre est la
-question 11 : A « 📵 Pas pour ce téléphone » (aperçu `29`, la version retenue comme plus haut ; recommandé) ou B
-« Téléchargement interrompu » (aperçu `02`, l'offre reste). Les autres conflits mènent à « Téléchargement
-interrompu », comme les autres échecs. Chaque cas fait un rapport (§ 3.10).
+(`INSTALL_FAILED_UPDATE_INCOMPATIBLE`), mais aussi un nom nouveau de la nouvelle version (un fournisseur de contenu, une
+permission) qu'une autre application du téléphone tient déjà (cas rare : un nom que tient la version installée ne peut
+pas être pris par une application installée après elle), et d'autres conflits que ToolMap ne devrait pas rencontrer
+(§ 3.10). « Installation refusée » reste pour l'autre clé, lue en tête du message d'Android (§ 3.10). Pour un conflit de
+nom, son conseil serait faux : ToolMap désinstallé, la nouvelle version serait refusée de même tant que l'autre
+application est là, et le téléphone n'aurait plus ToolMap. Sa fenêtre est la question 11 : A « 📵 Pas pour ce téléphone »
+(aperçu `29`, la version retenue comme plus haut ; recommandé) ou B « Téléchargement interrompu » (aperçu `02`, l'offre
+reste). Les autres conflits ont leur question, la 11 bis : paquet déjà là ou en double, utilisateur partagé, ancienne
+version impossible à retirer ; d'après le code d'Android 14, aucun ne peut arriver à une mise à jour de ToolMap, et s'il
+arrivait, un nouvel essai retéléchargerait 34 Mo pour être refusé de même. Réponses : A « 📵 Pas pour ce téléphone »
+(aperçu `29`, la version retenue ; recommandé, comme pour un conflit de nom), B « Téléchargement interrompu » (aperçu
+`02`, l'offre reste) ou C « Installation refusée », comme aujourd'hui (aperçu `39`). Chaque cas fait un rapport
+(§ 3.10).
 
 **Ce que cela demande au projet.**
 
@@ -490,8 +495,8 @@ téléphone n'en voit rien de plus que le bandeau, la ligne de « Mises à jour 
 codes d'Android ; le code d'origine est en tête du message d'état (`EXTRA_STATUS_MESSAGE`, écrit par
 `PackageManager.installStatusToString`) : son nom (« `INSTALL_FAILED_…: …` », « `INSTALL_PARSE_FAILED_…: …` »), ou son
 nombre pour un code que cette fonction ne nomme pas (elle rend alors `Integer.toString(status)` :
-« `-126: Package fr.toolmap attempting to redeclare permission group …` »). Dans Android 14, dix codes sont ainsi rendus
-en nombre (neuf dans Android 16, relevé de la session maître) : `-26` `INSTALL_FAILED_PERMISSION_MODEL_DOWNGRADE`,
+« `-126: Package fr.toolmap attempting to redeclare permission group …` »). Dix codes sont ainsi rendus en nombre, les
+mêmes dans Android 14, 15 et 16 : `-26` `INSTALL_FAILED_PERMISSION_MODEL_DOWNGRADE`,
 `-27` `INSTALL_FAILED_SANDBOX_VERSION_DOWNGRADE`, `-119` `INSTALL_FAILED_OTHER_STAGED_SESSION_IN_PROGRESS`,
 `-120` `INSTALL_FAILED_MULTIPACKAGE_INCONSISTENCY`, `-124` `INSTALL_PARSE_FAILED_RESOURCES_ARSC_COMPRESSED`,
 `-125` `INSTALL_PARSE_FAILED_SKIPPED`, `-126` `INSTALL_FAILED_DUPLICATE_PERMISSION_GROUP`,
@@ -499,17 +504,17 @@ en nombre (neuf dans Android 16, relevé de la session maître) : `-26` `INSTALL
 `-129` `INSTALL_FAILED_PRE_APPROVAL_NOT_AVAILABLE`. Le code lu en tête est donc un nom ou un entier négatif ; un entier
 est gardé tel quel, dans le rapport et dans l'empreinte, et nommé par une table fixe de `:core` (ces dix codes) quand il
 est connu. La cause se lit dans le statut et dans ce code. Statuts lus dans le code d'Android 14
-(`PackageManager.installStatusToPublicStatus`, branche `android14-release`, § 3.8), table revérifiée par la session
-maître le 2026-12-09 (Android 16) :
+(`PackageManager.installStatusToPublicStatus`, branche `android14-release`, § 3.8), les mêmes dans Android 15 et 16
+(branches `android15-release` et `android16-release`, relues le 2026-12-09 ; table revérifiée par la session maître) :
 
 | Échec | Vu | Cause |
 |---|---|---|
 | La version demande un Android plus récent que le téléphone (§ 3.8) | à la recherche, avant toute offre | `ANDROID_TOO_OLD` |
 | Le téléphone n'a aucune des familles de processeur de la version (§ 3.8) | à la recherche, avant toute offre | `NO_MATCHING_ABI` |
 | Android refuse : pas pour ce téléphone (`STATUS_FAILURE_INCOMPATIBLE` : `INSTALL_FAILED_OLDER_SDK`, `…_NO_MATCHING_ABIS`, `…_CPU_ABI_INCOMPATIBLE`, `…_MISSING_FEATURE`, `…_MISSING_SHARED_LIBRARY`, `…_DEPRECATED_SDK_VERSION`… ; aussi `INSTALL_FAILED_USER_RESTRICTED`, une restriction du téléphone ou de son profil, § 3.8 ; « 📵 Pas pour ce téléphone ») | à l'installation | `REFUSED_INCOMPATIBLE` |
-| Android refuse : autre clé de signature (`STATUS_FAILURE_CONFLICT` avec `INSTALL_FAILED_UPDATE_INCOMPATIBLE` en tête du message ; « Installation refusée », le seul refus qui la montre encore) | à l'installation | `REFUSED_CONFLICT` |
-| Android refuse : une autre application du téléphone tient déjà un nom que la nouvelle version déclare (`STATUS_FAILURE_CONFLICT` avec `INSTALL_FAILED_CONFLICTING_PROVIDER`, pour un fournisseur de contenu : `fr.toolmap.files`, `fr.toolmap.androidx-startup` ; ou avec `INSTALL_FAILED_DUPLICATE_PERMISSION`, pour une permission : `fr.toolmap.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`). « Installation refusée » dirait une cause fausse et ferait désinstaller ToolMap pour rien : la nouvelle version serait encore refusée. Écran : question 11, A « 📵 Pas pour ce téléphone » (aperçu `29`, la version retenue comme au § 3.8) ou B « Téléchargement interrompu » (`02`, l'offre reste) | à l'installation | `REFUSED_CONFLICT` |
-| Android refuse : autre conflit (`STATUS_FAILURE_CONFLICT` avec un autre code : paquet déjà là ou en double, utilisateur partagé, ancienne version impossible à retirer ; ToolMap ne devrait pas le rencontrer : une seule application, pas de `sharedUserId`) ; « Téléchargement interrompu », comme les autres échecs | à l'installation | `REFUSED_CONFLICT` |
+| Android refuse : autre clé de signature (`STATUS_FAILURE_CONFLICT` avec `INSTALL_FAILED_UPDATE_INCOMPATIBLE` en tête du message ; « Installation refusée », le seul refus qui la montre encore, sauf si la réponse 11 bis est C) | à l'installation | `REFUSED_CONFLICT` |
+| Android refuse : une autre application du téléphone tient déjà un nom nouveau de la nouvelle version (`STATUS_FAILURE_CONFLICT` avec `INSTALL_FAILED_CONFLICTING_PROVIDER`, pour un fournisseur de contenu, ou avec `INSTALL_FAILED_DUPLICATE_PERMISSION`, pour une permission ; les noms d'aujourd'hui, `fr.toolmap.files`, `fr.toolmap.androidx-startup` et `fr.toolmap.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, sont tenus par ToolMap, et aucune application installée après lui ne peut les prendre). « Installation refusée » dirait une cause fausse et ferait désinstaller ToolMap pour rien : la nouvelle version serait encore refusée. Écran : question 11, A « 📵 Pas pour ce téléphone » (aperçu `29`, la version retenue comme au § 3.8) ou B « Téléchargement interrompu » (`02`, l'offre reste) | à l'installation | `REFUSED_CONFLICT` |
+| Android refuse : autre conflit (`STATUS_FAILURE_CONFLICT` avec un autre code : paquet déjà là ou en double, utilisateur partagé, ancienne version impossible à retirer). D'après le code d'Android 14, aucun ne peut arriver à une mise à jour de ToolMap : l'installateur remplace toujours la version installée et la garde pendant l'installation ; ToolMap est une seule application, installée par l'utilisateur, sans bibliothèque partagée ni `sharedUserId`. S'il arrivait, un nouvel essai retéléchargerait 34 Mo pour être refusé de même. Écran : question 11 bis, A « 📵 Pas pour ce téléphone » (`29`, la version retenue), B « Téléchargement interrompu » (`02`, l'offre reste) ou C « Installation refusée », comme aujourd'hui (`39`) | à l'installation | `REFUSED_CONFLICT` |
 | Android refuse le fichier (`STATUS_FAILURE_INVALID` : numéro plus bas, APK illisible, signature invalide… ; « Téléchargement interrompu » comme aujourd'hui) | à l'installation | `REFUSED_INVALID` |
 | Le vérificateur d'applications refuse, ou ne répond pas à temps (Play Protect sur les téléphones qui ont Google Play) : `STATUS_FAILURE_ABORTED` avec `INSTALL_FAILED_VERIFICATION_FAILURE` ou `INSTALL_FAILED_VERIFICATION_TIMEOUT` en tête du message ; comme aujourd'hui pour ce statut, l'offre reste et ToolMap ne dit rien (`UpdateController.kt:224-228`) | à l'installation | `REFUSED_VERIFICATION` |
 | Android bloque : `STATUS_FAILURE_BLOCKED`, qui dans Android 14 ne vient que du code `-129` (`INSTALL_FAILED_PRE_APPROVAL_NOT_AVAILABLE`, rendu en nombre), l'accord demandé d'avance par `Session.requestUserPreapproval`, que ToolMap ne demande pas : ne devrait pas arriver (la documentation d'Android cite aussi une règle de l'appareil et le vérificateur, mais le code d'Android 14 rend `STATUS_FAILURE_ABORTED` pour le vérificateur, ligne du dessus) ; « Téléchargement interrompu » | à l'installation | `REFUSED_BLOCKED` |
@@ -581,8 +586,9 @@ paquets avant d'écrire le ticket.
   `update.unfit` (version, cause, `minSdk`, familles de la version et du téléphone) : `AppProblems.record` ne fait que
   mettre le rapport en file, sans rien écrire au journal, et un refus d'Android a déjà le sien (`update.install`).
 - Refus d'Android : à la réponse de l'installateur (`onInstallStatus`), une fois par version et par cause, avec la même
-  mémoire. Après `REFUSED_INCOMPATIBLE`, la version n'est plus proposée (§ 3.8) ; après un autre refus, l'offre reste,
-  comme aujourd'hui, et un nouvel essai refusé de la même façon ne renvoie rien.
+  mémoire. Après `REFUSED_INCOMPATIBLE`, après un conflit de nom si la réponse 11 est A, et après un autre conflit si la
+  réponse 11 bis est A, la version n'est plus proposée (§ 3.8) ; après un autre refus, l'offre reste, comme aujourd'hui,
+  et un nouvel essai refusé de la même façon ne renvoie rien.
 - Le rapport entre dans la file comme celui d'un bogue (`ProblemQueue`, `files/problems/queue/`, 40 fichiers et 30 jours
   au plus) et part dès que le réseau le permet (`ProblemUpload`). Rien ne part d'un build sans serveur intégré (build
   local), ni des tests JVM, comme pour tout rapport (`problems.md` § 3).
@@ -641,11 +647,11 @@ commentaire ; un `minSdk` monté plus tard à Android 10 ouvre un autre ticket. 
   statut et le code de l'installateur (table ci-dessus : `INSTALL_FAILED_ABORTED` séparé des codes
   `INSTALL_FAILED_VERIFICATION_…`) ; la lecture de la tête du message, un nom ou un entier négatif, et la table fixe des
   codes qu'Android rend en nombre ; le remplacement des noms de paquets par `<paquet>` ; tests JVM.
-- `:app`, `UpdateController` : lit le code en tête du message de l'installateur ; montre « Installation refusée »
-  seulement avec `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, la fenêtre de la question 11 pour un conflit de nom,
-  « Téléchargement interrompu » pour un autre conflit ; écrit `update.unfit` au journal à l'écart d'une version ; envoie
-  le rapport à l'écart d'une version et au refus d'Android (`AppProblems.record`), avec la mémoire
-  `update_failures_reported` ; écrit un rapport d'essai dans `files/problems/test/`.
+- `:app`, `UpdateController` : lit le code en tête du message de l'installateur ; montre « Installation refusée » avec
+  `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, la fenêtre de la question 11 pour un conflit de nom, celle de la question 11 bis
+  pour un autre conflit ; écrit `update.unfit` au journal à l'écart d'une version ; envoie le rapport à l'écart d'une
+  version et au refus d'Android (`AppProblems.record`), avec la mémoire `update_failures_reported` ; écrit un rapport
+  d'essai dans `files/problems/test/`.
 - `:app`, `ProblemQueue` : la fusion d'un rapport `UPDATE` garde chaque version refusée ; le rang d'`UPDATE` dans
   `rank` ; le dossier de la file en paramètre (file d'essai). Tests (JUnit et dossier temporaire, comme
   `ProblemQueueTest`) : deux rapports de même empreinte, les deux versions gardées ; `UPDATE` au rang 0, deux `UPDATE`
@@ -845,9 +851,9 @@ thème) ; les aperçus les dessinent à l'échelle, 1 px pour 1 dp et 1 sp, « a
 | Menu | « Nouveautés » ; « Ce qui a changé récemment » ; « Mises à jour » et « 0.4.293 disponible » (inchangés) | — |
 | Bandeau, téléphone trop ancien (réponse 9, A) | 📵 à la place de l'icône ; « La 0.5.0 ne va pas sur ce téléphone » ; « Il faut Android 9 · vous gardez la 0.4.293 » | `27` |
 | « Mises à jour », téléphone trop ancien | « 📱 Vous avez la 0.4.293 » ; « 📵 La 0.5.0 demande Android 9. Ce téléphone a Android 8.1 : il garde la 0.4.293, qui marche toujours. » ; processeur : « 📵 La 0.5.0 ne va pas sur le processeur de ce téléphone. Il garde la 0.4.293, qui marche toujours. » ; « Rechercher au lancement » ; « Fermer » ; « Rechercher » (inchangés) | `28` (`17`) |
-| Refus d'Android, pas pour ce téléphone (et un conflit de nom, si la réponse 11 est A) | 📵 à la place de l'icône ; « Pas pour ce téléphone » ; « Android a refusé la 0.5.0 : elle ne va pas sur ce téléphone. Vous gardez la 0.4.293, qui marche toujours. » ; « Fermer » | `29` (`39`) |
+| Refus d'Android, pas pour ce téléphone (et un conflit de nom si la réponse 11 est A, un autre conflit si la réponse 11 bis est A) | 📵 à la place de l'icône ; « Pas pour ce téléphone » ; « Android a refusé la 0.5.0 : elle ne va pas sur ce téléphone. Vous gardez la 0.4.293, qui marche toujours. » ; « Fermer » | `29` (`39`) |
 | « Partager l'app » | « 📱 Pour Android 8 ou plus » ; téléphone trop ancien : « 📱 Ce lien donne la 0.5.0, pour Android 9 ou plus » ; réponse 10, A : « 📲 Envoyer ma version (0.4.293) » ; « Le fichier de l'app pour Android 8 ou plus, 34 Mo, par Quick Share ou Bluetooth » ; message envoyé avec le lien : « 🗺️ ToolMap (Android 8 ou plus) : <lien> » | `30`, `31` (`partager-app/img/03-A-page.png`) |
-| Inchangés | « Pas assez de place » (P31, variante A) ; « Installation refusée » (autre clé seulement : `INSTALL_FAILED_UPDATE_INCOMPATIBLE` en tête du message, aperçu `39`) ; « Téléchargement interrompu » (erreur qui n'est pas une coupure, autre conflit, et un conflit de nom si la réponse 11 est B) ; les écrans d'Android | — |
+| Inchangés | « Pas assez de place » (P31, variante A) ; « Installation refusée » (autre clé : `INSTALL_FAILED_UPDATE_INCOMPATIBLE` en tête du message, aperçu `39` ; et un autre conflit si la réponse 11 bis est C) ; « Téléchargement interrompu » (erreur qui n'est pas une coupure ; un conflit de nom si la réponse 11 est B, un autre conflit si la réponse 11 bis est B) ; les écrans d'Android | — |
 
 ## 7. Décisions d'architecture proposées
 
@@ -867,10 +873,11 @@ Texte complet dans `docs/previews/p41-mise-a-jour/rapport.md` § 8 (le Master le
    tous, environ 34 Mo (question 7, A ; remplace « R8 désactivé » d'ADR-027 et de `release.md` § 4).
 5. Avant de proposer une version, ToolMap vérifie qu'elle va sur le téléphone (version d'Android, famille de
    processeur), d'après une ligne que la CI tire de l'APK et écrit dans la note de la release ; une version sans cette
-   ligne n'est pas proposée. Un refus d'Android n'est plus pris pour une autre clé : « Installation refusée » ne reste
-   que pour l'autre clé, lue en tête du message d'Android (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`) ; un téléphone trop
-   ancien voit « 📵 Pas pour ce téléphone », un conflit de nom avec une autre application la fenêtre de la réponse 11.
-   Chaque échec sur un téléphone (version écartée, refus d'Android) devient un rapport automatique d'un genre nouveau,
-   `UPDATE`, par le chemin d'ADR-116, suivi dans GitHub : un ticket par cause (étiquette `echec-mise-a-jour`, jamais
-   rouvert), une ligne par téléphone et par version (réponse 9 ; § 3.10). Le `minSdk` ne monte, et une famille de
-   processeur ne sort de l'APK, que par un ADR, une fois cette vérification installée (complète ADR-007).
+   ligne n'est pas proposée. Un refus d'Android n'est plus pris pour une autre clé : « Installation refusée » reste pour
+   l'autre clé, lue en tête du message d'Android (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`) ; un téléphone trop ancien voit
+   « 📵 Pas pour ce téléphone », un conflit de nom avec une autre application la fenêtre de la réponse 11, les autres
+   conflits celle de la réponse 11 bis. Chaque échec sur un téléphone (version écartée, refus d'Android) devient un
+   rapport automatique d'un genre nouveau, `UPDATE`, par le chemin d'ADR-116, suivi dans GitHub : un ticket par cause
+   (étiquette `echec-mise-a-jour`, jamais rouvert), une ligne par téléphone et par version (réponse 9 ; § 3.10). Le
+   `minSdk` ne monte, et une famille de processeur ne sort de l'APK, que par un ADR, une fois cette vérification
+   installée (complète ADR-007).

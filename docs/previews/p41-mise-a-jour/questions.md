@@ -20,8 +20,8 @@ chaque question. Elles amènent trois questions nouvelles, 8 à 10, en bas.
 chaque question : 8 B, mais « Le format est bon » (les émojis seront montrés à l'utilisateur avant la release) ; 9 A,
 et chaque échec suivi dans GitHub (un ticket par cause, une ligne par téléphone et par version) ; 10 A.
 
-**Question nouvelle du 2026-12-09** : la 11, en bas (un cas rare, venu de la réponse 9). La conception est prête, en
-attente de votre choix (`rapport.md` § 19).
+**Questions nouvelles du 2026-12-09** : la 11 et la 11 bis, en bas (des cas rares, venus de la réponse 9). La conception
+est prête, en attente de vos choix (`rapport.md` § 20).
 
 ## Aujourd'hui (images 01, 02, 03, 14, 17, 38 et 39)
 
@@ -212,33 +212,64 @@ Images : 30-partager-app (téléphone récent), 31-partager-ancien-A, 32-partage
 
 > **Réponse de l'utilisateur, 2026-12-09** (mot pour mot) : « « Partager l’app », téléphone ancien : a, en plus, « Envoyer ma version » »
 
-## Question nouvelle (2026-12-09)
+## Questions nouvelles (2026-12-09)
 
-**11. Une autre application du téléphone tient déjà un nom de la nouvelle version**
+**11. Un nom nouveau de la nouvelle version, déjà pris par une autre application**
 
-Cas rare : la nouvelle version de ToolMap déclare un nom interne (Android veut que chacun ne soit tenu que par une
-seule application) qu'une autre application du téléphone tient déjà. Android refuse alors de l'installer ; la version
-installée marche toujours. Aujourd'hui, ToolMap montre « Installation refusée » (image 39) : elle parle d'une autre
-clé de signature et conseille de désinstaller ToolMap. Ici, ce conseil serait faux : ToolMap désinstallé, la nouvelle
+Cas rare : la nouvelle version de ToolMap déclare un nom interne nouveau (Android veut que chacun ne soit tenu que par
+une seule application) qu'une autre application du téléphone tient déjà ; les noms que ToolMap a déjà ne peuvent pas
+être pris par une application installée après lui. Android refuse alors d'installer la nouvelle version ; la version
+installée marche toujours. Aujourd'hui, ToolMap montre « Installation refusée » (image 39) : elle parle d'une autre clé
+de signature et conseille de désinstaller ToolMap. Ici, ce conseil serait faux : ToolMap désinstallé, la nouvelle
 version serait refusée de même tant que l'autre application est là, et le téléphone n'aurait plus ToolMap.
-« Installation refusée » ne reste que pour une vraie autre clé de signature.
+« Installation refusée » reste pour une vraie autre clé de signature (les autres cas : question 11 bis).
 - **A (recommandé) : « Pas pour ce téléphone »** (image 29), la fenêtre retenue pour un téléphone trop ancien
   (réponse 9) : la version n'est plus proposée ni retéléchargée, et le point rouge de « Menu » s'éteint ; celle
-  installée marche toujours. La version suivante sera proposée, et refusée de même tant que l'autre application tient
-  ce nom.
-- B : « Téléchargement interrompu » (image 02) : la version reste proposée, le point rouge de « Menu » aussi, et chaque
-  nouvel essai retélécharge 34 Mo pour être refusé de même.
+  installée marche toujours. La version suivante sera proposée, retéléchargée (34 Mo) et refusée de même tant que
+  l'autre application tient ce nom.
+- B : « Téléchargement interrompu » (image 02) : la fenêtre dit « Téléchargement interrompu. Vérifiez la connexion, puis
+  réessayez. » Là aussi la cause dite est fausse, et la fenêtre invite à réessayer : la version reste proposée, le point
+  rouge de « Menu » aussi, et chaque nouvel essai retélécharge 34 Mo pour être refusé de même.
 
 Dans les deux cas, l'échec est suivi dans GitHub comme les autres (réponse 9), sans le nom de l'autre application.
 
-Images : 29-refusee-par-android ; aujourd'hui : 39-actuel-installation-refusee, 02-actuel-coupure.
+Images : A 29-refusee-par-android ; B 02-actuel-coupure ; aujourd'hui 39-actuel-installation-refusee. Les mêmes, titrées
+pour cette question : 40-question-11-A et 41-question-11-B.
+
+**11 bis. Les autres refus d'Android du même genre**
+
+Android range sous le même refus que l'autre clé de signature quatre autres cas, très rares. D'après le code d'Android,
+aucun ne peut arriver à une mise à jour de ToolMap ; s'il arrivait quand même, un nouvel essai serait refusé de même :
+
+| Cas | Pourquoi ToolMap ne devrait pas le rencontrer | Un nouvel essai |
+|---|---|---|
+| Une application de ce nom est déjà là | Android ne le dit que pour une application qui a changé de nom ; ToolMap n'en a jamais changé, et une mise à jour remplace toujours la version installée | retélécharge 34 Mo, refusé de même |
+| La même application en double | plusieurs applications installées ensemble, une bibliothèque partagée, un module du système : rien de cela pour ToolMap | retélécharge 34 Mo, refusé de même |
+| Une identité partagée avec d'autres applications | ToolMap ne partage pas la sienne | retélécharge 34 Mo, refusé de même |
+| L'ancienne version ne peut pas être retirée | une application intégrée au téléphone par son fabricant ; ToolMap est installé par l'utilisateur, et Android garde la version installée pendant l'installation | retélécharge 34 Mo, refusé de même |
+
+Aujourd'hui, ToolMap montre « Installation refusée » (image 39), qui parle d'une autre clé de signature et conseille de
+désinstaller ToolMap.
+- **A (recommandé) : « Pas pour ce téléphone »** (image 29), comme à la question 11 A : la version n'est plus proposée
+  ni retéléchargée, et le point rouge de « Menu » s'éteint ; celle installée marche toujours. Un nouvel essai serait
+  refusé de même : mieux vaut ne pas y inviter.
+- B : « Téléchargement interrompu » (image 02), la fenêtre des autres échecs, proposée jusqu'ici : « Vérifiez la
+  connexion, puis réessayez. » La cause dite est fausse, et chaque nouvel essai retélécharge 34 Mo pour être refusé de
+  même.
+- C : « Installation refusée », comme aujourd'hui (image 39) : une cause fausse, et un conseil, désinstaller ToolMap,
+  qui n'est pas sûr de régler ces cas.
+
+Dans les trois cas, l'échec est suivi dans GitHub comme les autres (réponse 9).
+
+Images : A 29-refusee-par-android ; B 02-actuel-coupure ; C et aujourd'hui 39-actuel-installation-refusee. Les mêmes,
+titrées pour cette question : 42-question-11-bis-A et 43-question-11-bis-B.
 
 ## Ce que montre chaque image
 
 | Image | Ce qu'elle montre |
 |---|---|
 | 01-actuel-bandeau | Aujourd'hui : le bandeau de l'offre au lancement, 15 s, et le point rouge sur « Menu » ; 83 Mo. |
-| 02-actuel-coupure | Aujourd'hui : « Téléchargement interrompu » ; « Réessayer » repart de zéro. 11, B : la fenêtre d'un conflit de nom. |
+| 02-actuel-coupure | Aujourd'hui : « Téléchargement interrompu » ; « Réessayer » repart de zéro. 11 B et 11 bis B (copies titrées : 41 et 43). |
 | 03-actuel-autorisation-android | Aujourd'hui : l'écran d'Android « Autorisation requise », la première fois, après les 83 Mo (schéma, pas une capture). |
 | 04-autorisation | Proposé : la fenêtre de ToolMap avant le téléchargement, « Autoriser les mises à jour » ; « Ouvrir les réglages » ouvre la page d'Android où activer « Autoriser depuis cette source ». |
 | 05-autorisation-donnee-B | 1 B : au retour des réglages, « Autorisation donnée », le téléchargement attend un toucher. |
@@ -265,7 +296,7 @@ Images : 29-refusee-par-android ; aujourd'hui : 39-actuel-installation-refusee, 
 | 26-installer-maintenant-apres | 8 : pendant un enregistrement (avant : image 11). |
 | 27-ancien-telephone-bandeau | 9 A : la nouvelle version demande Android 9, le téléphone a Android 8.1 (exemple) : un bandeau, une fois. |
 | 28-ancien-telephone-mises-a-jour | 9 : « Mises à jour » sur ce téléphone : « Rechercher » au lieu de « Mettre à jour » (avant : image 17, la version proposée quand même). |
-| 29-refusee-par-android | 9 : Android refuse quand même une version vérifiée (rare : une version que ToolMap ne peut pas vérifier n'est pas proposée) ; l'émoji à la place de l'icône ; plus de point rouge sur « Menu » : la version n'est plus proposée (avant : image 39). 11, A : aussi la fenêtre d'un conflit de nom. |
+| 29-refusee-par-android | 9 : Android refuse quand même une version vérifiée (rare : une version que ToolMap ne peut pas vérifier n'est pas proposée) ; l'émoji à la place de l'icône ; plus de point rouge sur « Menu » : la version n'est plus proposée (avant : image 39). 11 A et 11 bis A (copies titrées : 40 et 42). |
 | 30-partager-app | 10 : « Partager l'app » sur un téléphone récent : pour quels téléphones est la version (avant : `docs/previews/partager-app/img/03-A-page.png`). |
 | 31-partager-ancien-A | 10 A : sur le téléphone ancien, « Envoyer ma version », le fichier de l'app pour Android 8 ou plus (avant : la même image 03-A-page de « Partager l'app »). |
 | 32-partager-ancien-B | 10 B : sur le téléphone ancien, la ligne seulement (avant : la même image 03-A-page). |
@@ -275,4 +306,8 @@ Images : 29-refusee-par-android ; aujourd'hui : 39-actuel-installation-refusee, 
 | 36-attente-reseau-apres | 8 : la notification pendant l'attente du réseau (avant : image 09) ; schéma du volet d'Android. |
 | 37-installation-apres | 8 : l'installation, « ToolMap va se fermer pour s'installer. Rouvrez-le ensuite. » (avant : image 10). |
 | 38-actuel-notification-prete | Aujourd'hui : la notification « ToolMap 0.4.293 prête à installer » (schéma du volet d'Android). |
-| 39-actuel-installation-refusee | Aujourd'hui : « Installation refusée », montrée pour un refus de clé ou d'incompatibilité, donc aussi pour un téléphone trop ancien : elle parle de clé et conseille de désinstaller ; le point rouge reste sur « Menu ». 11 : montrée aussi, aujourd'hui, pour un conflit de nom ; demain, pour une vraie autre clé seulement. |
+| 39-actuel-installation-refusee | Aujourd'hui : « Installation refusée », montrée pour un refus de clé ou d'incompatibilité, donc aussi pour un téléphone trop ancien : elle parle de clé et conseille de désinstaller ; le point rouge reste sur « Menu ». 11 et 11 bis : montrée aujourd'hui aussi pour un conflit de nom et pour les autres conflits ; demain, pour une vraie autre clé (et les autres conflits si la réponse 11 bis est C). |
+| 40-question-11-A | 11, A : copie de l'image 29, titrée pour la question 11 (un nom nouveau de la 0.5.0, déjà pris par une autre application). |
+| 41-question-11-B | 11, B : copie de l'image 02, titrée pour la question 11 ; la fenêtre nomme la 0.5.0. |
+| 42-question-11-bis-A | 11 bis, A : copie de l'image 29, titrée pour la question 11 bis (les autres refus du même genre). |
+| 43-question-11-bis-B | 11 bis, B : copie de l'image 02, titrée pour la question 11 bis ; la fenêtre nomme la 0.5.0. |
