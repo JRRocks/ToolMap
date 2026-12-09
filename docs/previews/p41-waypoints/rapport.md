@@ -529,11 +529,14 @@ et n'ont pas été réécrits. Les 41 : les 26 barres d'état du point 15 (dont 
 `08-sauvegarde` (point 19) et dix écrans de la liste (point 14 : `09-bibliotheque-A`, `-A-fin`, `-A-replie`, `-B`,
 `-C`, `-actuel`, `-dossier`, `-ligne`, `-sombre`, `10-waypoint-enregistre`).
 
-**1. Forêt de `07-qualite`** (commit 7e2dbc8).
-- Retirée : `assets/foret-vue.jpg`, `foret-detail.jpg` et `foret-groupe.webp` sont supprimés ; aucun fichier ne la
-  montre ni ne la cite plus, hors de ce rapport. Elle reste dans l'historique de cette branche (commits f108181, cdcb11e
-  et b287b80, avec les `img/07-qualite.png` de ces versions), jamais dans `conception/groupes-hierarchiques` : fusionnée
-  en un seul commit (« squash »), cette branche la laisse hors de l'historique de la branche de conception et de `main`.
+**1. Forêt de `07-qualite`** (commits 7e2dbc8 et 6fb5d96).
+- Retirée : `assets/foret-vue.jpg`, `foret-detail.jpg` et `foret-groupe.webp` sont supprimés par le 7e2dbc8 ;
+  `img/07-qualite.png`, qui la montrait encore dans le 7e2dbc8, est refaite par le 6fb5d96 ; aucun fichier ne la
+  montre ni ne la cite plus, hors de ce rapport (et, depuis le § 14, du crédit de `README.md`). Elle reste dans
+  l'historique de cette branche (fichiers `assets/foret-*` des commits f108181, cdcb11e et b287b80 ; image
+  `img/07-qualite.png` des commits cdcb11e, b287b80 et 7e2dbc8), jamais dans `conception/groupes-hierarchiques` :
+  fusionnée en un seul commit (« squash »), cette branche la laisse hors de l'historique de la branche de conception et
+  de `main`. (Versions corrigées au § 15, point 2.)
 - Remplacée par une plantation de thé, `tea-gardens.jpg` du paquet Ubuntu `budgie-backgrounds` 3.0-1, sous
   **CC0-1.0** (§ 6) :
   - le bloc `Files: *` du fichier `copyright` du paquet ;
@@ -706,17 +709,29 @@ captures (`docs/previews/p41-captures/`, copiées au commit 81fba63) sont celles
     18 et 18 rangées (comptées depuis la première et la dernière rangée du disque jusqu'aux rangées qui ont un pixel
     plus clair que 230 sur chaque canal : la mesure qui redonne les 20 et 16 du contre-essai), et chacun bouge avec son
     disque ;
-  - les traits ne bougent pas depuis le 6fb5d96. Depuis le b287b80, ceux qui ont bougé au § 13 (point 14) : dans
-    `09-bibliotheque-A-fin`, `-ligne` et `10-waypoint-enregistre`, les traits d'Aiguille du Midi et d'Abri Simond
-    montent de 2 px, celui de Séracs passe de 3 à 2 rangées ; dans `09-bibliotheque-A-replie`, ceux d'ACTIVE LOG #3 et
-    #2 descendent de 2 px ; dans `09-bibliotheque-sombre`, celui d'ACTIVE LOG #3 passe de 3 à 2 rangées.
+  - les traits ne bougent pas depuis le 6fb5d96. Depuis le b287b80, ceux qui ont bougé au § 13 (point 14), mesurés à
+    x = 30 px (rangées de la couleur d'un trait, à 3 près sur chaque canal) :
+    - dans `09-bibliotheque-A-fin`, `-ligne` et `10-waypoint-enregistre`, les traits d'Aiguille du Midi et d'Abri
+      Simond montent de 2 px ; celui de Séracs, un trait doublé de 4 rangées dans le b287b80 (1260-1263 dans `-A-fin`
+      et `-ligne`, 1140-1143 dans `-enregistre`), ne garde que ses 2 rangées du haut ;
+    - dans `09-bibliotheque-A-replie`, celui d'ACTIVE LOG #3 descend de 2 px (1420-1421 à 1422-1423) ; celui d'ACTIVE
+      LOG #2, doublé (1534-1537), ne garde que ses 2 rangées du bas ;
+    - dans `10-waypoint-enregistre`, `09-bibliotheque-A`, `-B`, `-dossier`, `-sombre`, `-actuel` et `-C`, celui
+      d'ACTIVE LOG #3, au raccord avec la capture, perd sa rangée du haut, qui avait la couleur du trait de la capture
+      (683-685 à 684-685 dans `-enregistre`, 1649-1651 à 1650-1651 dans les quatre suivantes, 1745-1747 à 1746-1747
+      dans `-actuel` et `-C`) ;
+    - les autres ne bougent pas.
+
+    (Corrigé au § 15, point 1 : ce paragraphe disait 3 rangées pour le trait de Séracs, 2 px pour celui d'ACTIVE LOG
+    #2 de `-A-replie`, et ne disait le trait d'ACTIVE LOG #3 que pour `-sombre`.)
 
   Chaque déplacement qui reste, partie par partie : rangées de la partie dans le PNG de cette version (première et
-  dernière rangée qui porte de l'encre), puis son déplacement depuis le b287b80 ; depuis le 6fb5d96, en px (« −1/0 » :
-  le haut bouge de −1, le bas ne bouge pas). La pastille : son disque pétrole, sans son bord blanc (2 px plus haut).
-  Une case vide : partie absente, ou sous le pied de la liste. Mesuré sur des rendus des trois versions faits sans les
-  boutons « + » et « Nouveau » ni le menu posés sur la liste (eux ne bougent pas) ; dans les images, ils cachent les
-  parties dites sous chaque tableau.
+  dernière rangée qui porte de l'encre ; pour le trait, rangées de sa couleur à x = 30 px), puis son déplacement depuis
+  le b287b80 ; depuis le 6fb5d96, en px (« −1/0 » : le haut bouge de −1, le bas ne bouge pas). La pastille : son disque
+  pétrole, sans son bord blanc (2 px plus haut). Une case vide : partie absente, ou sous le pied de la liste. Mesuré
+  sur des rendus des trois versions faits sans les boutons « + » et « Nouveau » ni le menu posés sur la liste (eux ne
+  bougent pas) ; dans les images, ils cachent les parties dites sous chaque tableau. Le trait, lui, est mesuré sur les
+  images elles-mêmes.
 
   `09-bibliotheque-A-fin` et `-ligne` (dans `-ligne`, le menu cache l'œil et le ⋮ des lignes d'ACTIVE LOG #3 à
   Séracs, et la fin du sous-titre d'ACTIVE LOG #2 ; le reste est le même) :
@@ -726,7 +741,7 @@ captures (`docs/previews/p41-captures/`, copiées au commit 81fba63) sont celles
   | ACTIVE LOG #3 | 918-919 (0 ; 0) | 955-998 (−1 ; +1) |  |  | 948-971 (−1 ; +1) | 991-1009 (−1 ; −1) | 962-991 (+1 ; +1) | 961-992 (+1 ; +1) |
   | ACTIVE LOG #2 | 1032-1033 (0 ; 0) | 1069-1112 (−1 ; +1) |  |  | 1062-1085 (−1 ; +1) | 1105-1125 (−3 ; −1) | 1076-1105 (+1 ; +1) | 1075-1106 (+1 ; +1) |
   | 001 | 1146-1147 (0 ; 0) | 1173-1236 (−1 ; −1) | 1190-1218 (−1 ; −1) |  | 1176-1199 (−1 ; +1) | 1218-1235 (−4 ; −2) | 1190-1219 (+1 ; +1) | 1189-1220 (+1 ; +1) |
-  | Séracs | 1260-1261 (0/−1 ; 0) | 1287-1350 (−1 ; −1) | 1304-1333 (−1 ; −1) | 1286-1311 (−2 ; 0) | 1289-1313 (−1 ; −1) | 1332-1349 (−4 ; −2) | 1304-1333 (+1 ; +1) | 1303-1334 (+1 ; +1) |
+  | Séracs | 1260-1261 (0/−2 ; 0) | 1287-1350 (−1 ; −1) | 1304-1333 (−1 ; −1) | 1286-1311 (−2 ; 0) | 1289-1313 (−1 ; −1) | 1332-1349 (−4 ; −2) | 1304-1333 (+1 ; +1) | 1303-1334 (+1 ; +1) |
   | Aiguille du Midi | 1374-1375 (−2 ; 0) | 1401-1464 (−1 ; −1) | 1418-1447 (−1 ; −1) | 1400-1425 (−2 ; 0) | 1403-1433 (−1 ; −1) | 1446-1463 (−4 ; −4) | 1418-1447 (−1 ; +1) | 1417-1448 (−1 ; +1) |
   | Abri Simond | 1488-1489 (−2 ; 0) | 1515-1578 (−1 ; −1) | 1532-1561 (−3 ; −1) |  | 1517-1541 (−1 ; −1) | 1560-1577 (−4 ; −4) | 1532-1561 (−1 ; +1) | 1531-1562 (−1 ; +1) |
 
@@ -734,11 +749,11 @@ captures (`docs/previews/p41-captures/`, copiées au commit 81fba63) sont celles
 
   | ligne | trait | icône / disque | drapeau | pastille | titre | sous-titre | œil | ⋮ |
   |---|---|---|---|---|---|---|---|---|
-  | ACTIVE LOG #3 | 684-685 (0 ; 0) | 721-764 (+1 ; +1) |  |  | 714-737 (+1 ; +1) | 757-775 (−1 ; −1) | 728-757 (+1 ; +1) | 727-758 (+1 ; +1) |
+  | ACTIVE LOG #3 | 684-685 (+1/0 ; 0) | 721-764 (+1 ; +1) |  |  | 714-737 (+1 ; +1) | 757-775 (−1 ; −1) | 728-757 (+1 ; +1) | 727-758 (+1 ; +1) |
   | ACTIVE LOG #2 | 798-799 (0 ; 0) | 835-878 (−1 ; +1) |  |  | 828-851 (−1 ; +1) | 871-891 (−1 ; −1) | 842-871 (+1 ; +1) | 841-872 (+1 ; +1) |
   | 001 | 912-913 (0 ; 0) | 939-1002 (−1 ; −1) | 956-984 (−1 ; −1) |  | 942-965 (−1 ; +1) | 984-1001 (−4 ; −2) | 956-985 (+1 ; +1) | 955-986 (+1 ; +1) |
   | Waypoint 1 | 1026-1027 (0 ; 0) | 1053-1116 (−1 ; −1) | 1070-1099 (−1 ; −1) |  | 1056-1085 (−1 ; −1) | 1098-1116 (−4 ; −2) | 1070-1099 (+1 ; +1) | 1069-1100 (+1 ; +1) |
-  | Séracs | 1140-1141 (0/−1 ; 0) | 1167-1230 (−1 ; −1) | 1184-1213 (−1 ; −1) | 1166-1191 (−2 ; 0) | 1169-1193 (−1 ; −1) | 1212-1229 (−4 ; −4) | 1184-1213 (+1 ; +1) | 1183-1214 (+1 ; +1) |
+  | Séracs | 1140-1141 (0/−2 ; 0) | 1167-1230 (−1 ; −1) | 1184-1213 (−1 ; −1) | 1166-1191 (−2 ; 0) | 1169-1193 (−1 ; −1) | 1212-1229 (−4 ; −4) | 1184-1213 (+1 ; +1) | 1183-1214 (+1 ; +1) |
   | Aiguille du Midi | 1254-1255 (−2 ; 0) | 1281-1344 (−1 ; −1) | 1298-1327 (−1 ; −1) | 1280-1305 (−2 ; 0) | 1283-1313 (−1 ; −1) | 1326-1343 (−4 ; −4) | 1298-1327 (−1 ; +1) | 1297-1328 (−1 ; +1) |
   | Abri Simond | 1368-1369 (−2 ; 0) | 1395-1458 (−1 ; −1) | 1412-1441 (−3 ; −1) |  | 1397-1421 (−1 ; −1) | 1440-1457 (−4 ; −4) | 1412-1441 (−1 ; +1) | 1411-1442 (−1 ; +1) |
 
@@ -748,21 +763,24 @@ captures (`docs/previews/p41-captures/`, copiées au commit 81fba63) sont celles
   | ligne | trait | icône / disque | drapeau | pastille | titre | sous-titre | œil | ⋮ |
   |---|---|---|---|---|---|---|---|---|
   | ACTIVE LOG #3 | 1422-1423 (+2 ; 0) | 1459-1502 (+1 ; +1) |  |  | 1452-1475 (+1 ; +1) | 1495-1513 (−1 ; −1) | 1466-1495 (+3 ; +1) | 1465-1496 (+3 ; +1) |
-  | ACTIVE LOG #2 | 1536-1537 (+2/+1 ; 0) | 1573-1616 (+1 ; +1) |  |  | 1566-1589 (+1 ; +1) | 1609-1629 (−1 ; −1) | 1580-1609 (+3 ; +1) | 1579-1610 (+3 ; +1) |
+  | ACTIVE LOG #2 | 1536-1537 (+2/0 ; 0) | 1573-1616 (+1 ; +1) |  |  | 1566-1589 (+1 ; +1) | 1609-1629 (−1 ; −1) | 1580-1609 (+3 ; +1) | 1579-1610 (+3 ; +1) |
   | 001 | 1650-1651 (0 ; 0) | 1677-1740 (+1 ; −1) | 1694-1722 (+1 ; −1) |  | 1680-1703 (+1 ; +1) | 1722-1739 (−2 ; −2) | 1694-1723 (+1 ; +1) | 1693-1724 (+1 ; +1) |
 
   `09-bibliotheque-A`, `-B`, `-dossier` et `-sombre` (le bouton « Nouveau » cache l'œil et le ⋮ dans `-A`, `-dossier`
   et `-sombre`, pas dans `-B` ; la ligne d'ACTIVE LOG #2 n'y montre que son trait, 1764-1765, immobile ; dans
-  `-sombre`, le trait d'ACTIVE LOG #3 faisait 3 rangées dans le b287b80, 1649-1651, et le titre et le sous-titre,
-  clairs, finissent une rangée plus haut, 1702 et 1740, avec les mêmes déplacements) :
+  `-sombre`, le titre et le sous-titre, clairs, finissent une rangée plus haut, 1702 et 1740, avec les mêmes
+  déplacements, et le halo gris de l'icône de la trace ne bouge pas, rangées 1684-1733 dans les trois versions : seul
+  le bleu de l'icône descend d'une rangée, 1686-1729 à 1687-1730, et le halo l'entoure maintenant de 3 rangées en haut
+  et en bas, au lieu de 2 et 4, comme il est dessiné, centré sur l'icône. C'est un mieux ; ajouté au § 15,
+  point 4) :
 
   | ligne | trait | icône / disque | drapeau | pastille | titre | sous-titre | œil | ⋮ |
   |---|---|---|---|---|---|---|---|---|
-  | ACTIVE LOG #3 | 1650-1651 (0 ; 0) | 1687-1730 (+1 ; +1) |  |  | 1680-1703 (+1 ; +1) | 1723-1741 (−1 ; −1) | 1694-1723 (+1 ; +1) | 1693-1724 (+1 ; +1) |
+  | ACTIVE LOG #3 | 1650-1651 (+1/0 ; 0) | 1687-1730 (+1 ; +1) |  |  | 1680-1703 (+1 ; +1) | 1723-1741 (−1 ; −1) | 1694-1723 (+1 ; +1) | 1693-1724 (+1 ; +1) |
 
-  `09-bibliotheque-actuel` et `-C` : seuls le trait d'ACTIVE LOG #3 (1746-1747, immobile) et le haut de son titre
-  (1776-1779, +1/0 depuis les deux versions) sont au-dessus du pied. `09-bibliotheque-A-creer` et `-dossier-creer` ne
-  changent pas : la feuille « Créer » cache ces lignes.
+  `09-bibliotheque-actuel` et `-C` : seuls le trait d'ACTIVE LOG #3 (1746-1747 : +1/0 depuis le b287b80, immobile
+  depuis le 6fb5d96) et le haut de son titre (1776-1779, +1/0 depuis les deux versions) sont au-dessus du pied.
+  `09-bibliotheque-A-creer` et `-dossier-creer` ne changent pas : la feuille « Créer » cache ces lignes.
 
 **2. Vert de la batterie.** Phrase du § 13, point 15, corrigée : à 3 près de #27C44F sur chaque canal, il reste 0 à 49
 pixels de bord, comme les 20 des captures. Recompté sur les 53 PNG de cette version qui montrent une batterie : 49 dans
@@ -791,12 +809,14 @@ changent les 9 rangées de la barre aux colonnes x 158 à 161 (36 px par image) 
 à 161 (54 px) : x 156 et 157 redeviennent celles de la capture.
 
 **5. Crédit de la forêt.** Nouveau `README.md` dans `docs/previews/p41-waypoints/` (le dossier n'en avait pas) : ce
-que contient le dossier, la source des deux photos d'aujourd'hui (CC0), et le crédit de la forêt pour les versions
-`f108181`, `cdcb11e` et `b287b80` (fichiers `assets/foret-*` et `img/07-qualite.png` de ces versions, les seuls qui la
-montrent ; les versions d'avant n'avaient pas cette photo), avec son retrait le 2026-12-09 par `7e2dbc8`. Le crédit
-donne :
-- le titre, « Forest road », n° 1640 de magdeleine.co : c'est le nom du fichier dans le paquet ; le titre que donne la
-  page n'a pas été lu (voir plus bas) ;
+que contient le dossier, la source des deux photos d'aujourd'hui (CC0), et le crédit de la forêt pour les versions qui
+la contiennent : fichiers `assets/foret-*` des commits `f108181`, `cdcb11e` et `b287b80`, image `img/07-qualite.png`
+des commits `cdcb11e`, `b287b80` et `7e2dbc8` ; fichiers retirés par `7e2dbc8`, image remplacée par `6fb5d96`, le
+2026-12-09. (Versions corrigées au § 15, point 2 : la première version donnait `f108181`, `cdcb11e` et `b287b80` pour
+les fichiers comme pour l'image.) Le crédit donne :
+- la photo : n° 1640 de magdeleine.co. « Forest road » n'est que le nom de son fichier dans le paquet
+  (`forest_road_by_<auteur>.jpg`) ; la page est titrée « Free Stock Photo by <auteur> n.1640 - Magdeleine » (corrigé au
+  § 15, point 3 : la première version donnait « Forest road » pour titre et disait que la page n'avait pas été lue) ;
 - l'auteur et la source, par un lien : l'adresse de la page de la photo contient le nom de son auteur, et la règle 8 du
   plan (aucun nom de personne dans le dépôt public) interdit de l'écrire, même dans une adresse. Le crédit renvoie donc
   au fichier `copyright` que publie Ubuntu pour le paquet source `budgie-wallpapers` 24.04, d'où vient
@@ -809,13 +829,15 @@ donne :
   paquet la donne à tort sous CC0 ;
 - les modifications : réduite à 640 × 426 px (`foret-vue.jpg`), un détail recadré de 488 × 289 px
   (`foret-detail.jpg`), réduite à 400 × 266 px et recompressée en WebP, 9 468 octets (`foret-groupe.webp`), les trois
-  posées dans `07-qualite.png` (ces trois fichiers sont les mêmes dans les trois versions ; ils sont entrés au
-  `f108181`, et aucune version d'avant ne montre cette photo).
+  posées dans `07-qualite.png` (ces trois fichiers sont les mêmes dans les trois versions qui les ont ; ils sont entrés
+  au `f108181`, dont l'image `07-qualite.png` est encore celle du `0d504c5`, sans la forêt ; aucune version d'avant ne
+  montre cette photo).
 
 La page de la photo n'a pas pu être ouverte depuis cette session : son site est hors du réseau permis à la session (la
 demande a échoué, je n'ai pas élargi l'accès). Ce que le README en dit (badge « CC BY », qui renvoie à
-creativecommons.org/licenses/by/4.0) vient du contre-essai du b287b80. Si l'utilisateur veut l'adresse de la page ou le
-nom de l'auteur écrits dans le dépôt, c'est une exception à la règle 8, à décider par lui.
+creativecommons.org/licenses/by/4.0) vient du contre-essai du b287b80, et son titre, du contre-essai du 8e6f98f, qui
+l'a ouverte depuis le poste (§ 15, point 3). Si l'utilisateur veut l'adresse de la page ou le nom de l'auteur écrits
+dans le dépôt, c'est une exception à la règle 8, à décider par lui.
 
 Vérifications :
 - `index.html` charge les 70 écrans sans erreur, chacun une fois ;
@@ -830,5 +852,62 @@ Vérifications :
   le `10`, seulement des rangées des lignes dessinées, entre x 58 et 755 ;
 - aucun nom de personne, aucune adresse, aucun chemin du poste dans les fichiers changés ; rien n'a changé hors de
   `docs/previews/p41-waypoints/` ; `.conception-privee` est toujours à la racine.
+
+## 15. Les 4 points du contre-essai du 8e6f98f
+
+Le contre-essai trouve les images justes ; ses 4 points sont dans le texte. Cette version ne change que `rapport.md` et
+`README.md` : les 70 PNG et les scripts sont ceux du 8e6f98f.
+
+**1. Déplacements des traits depuis le b287b80.** Le contre-essai a raison. Remesurés à x = 30 px sur les PNG des
+trois versions, en comptant les rangées de la couleur d'un trait à 3 près sur chaque canal (#D9DDE0 des traits
+dessinés, #2D4047 dans `-sombre`, #D7DDDD de la rangée de la capture qui touchait le trait d'ACTIVE LOG #3) :
+- Séracs : 1140-1143 à 1140-1141 dans `10-waypoint-enregistre`, 1260-1263 à 1260-1261 dans `09-bibliotheque-A-fin` et
+  `-ligne`, soit « 0/−2 » ;
+- ACTIVE LOG #2 de `09-bibliotheque-A-replie` : 1534-1537 à 1536-1537, soit « +2/0 » ;
+- ACTIVE LOG #3 : 683-685 à 684-685 dans `10-waypoint-enregistre`, 1649-1651 à 1650-1651 dans `09-bibliotheque-A`,
+  `-B`, `-dossier` et `-sombre`, 1745-1747 à 1746-1747 dans `-actuel` et `-C`, soit « +1/0 » dans ces sept images ;
+- les autres traits sont ceux que donnaient les tableaux : Aiguille du Midi et Abri Simond −2 dans `-A-fin`, `-ligne`
+  et `10-waypoint-enregistre`, ACTIVE LOG #3 de `-A-replie` +2, les autres 0 ; aucun ne bouge depuis le 6fb5d96.
+
+Cause : le script des tableaux reconnaissait un trait à ses rangées à 2 près de #D9DDE0 (de #2D4047 dans `-sombre`) et
+n'en comptait pas plus de trois. Il manquait la quatrième rangée des traits doublés (Séracs, ACTIVE LOG #2 de
+`-A-replie`) et la rangée #D7DDDD du haut d'ACTIVE LOG #3, qu'il ne voyait que dans `-sombre`, où cette rangée a la
+couleur du trait dessiné. Le § 13 (point 14) donnait déjà ces traits justes. Corrigés au § 14 : les cinq cases des
+tableaux (Séracs dans deux tableaux, ACTIVE LOG #2 de `-A-replie`, ACTIVE LOG #3 dans deux tableaux), le texte de
+`-actuel` et `-C` (« +1/0 depuis le b287b80 » au lieu de « immobile »), et la liste des traits qui ont bougé, récrite
+avec ces rangées.
+
+**2. Versions qui montrent la forêt.** Le contre-essai a raison ; vérifié sur les blobs de git et sur les images :
+- `img/07-qualite.png` : même blob `049d3eadee` dans le `0d504c5` et le `f108181` (fusée et herbe de scikit-image, sans
+  la forêt) ; `12ab117efe` dans le `cdcb11e`, `0f23684f34` dans le `b287b80` et le `7e2dbc8`, avec la forêt ;
+  `5beced8eca` depuis le `6fb5d96`, avec la plantation de thé ;
+- `assets/foret-vue.jpg`, `foret-detail.jpg` et `foret-groupe.webp` : ajoutés par le `f108181`, les mêmes dans le
+  `cdcb11e` et le `b287b80`, retirés par le `7e2dbc8`.
+
+Corrigés : `README.md` (« les fichiers `assets/foret-*` des commits `f108181`, `cdcb11e` et `b287b80`, et l'image
+`img/07-qualite.png` des commits `cdcb11e`, `b287b80` et `7e2dbc8` ; fichiers retirés par `7e2dbc8`, image remplacée
+par `6fb5d96` », avec les dates), le § 13 (point 1 : le 7e2dbc8 retire les fichiers, le 6fb5d96 refait l'image) et le
+§ 14 (point 5).
+
+**3. Titre de la photo.** Je ne peux toujours pas ouvrir la page depuis cette session (son site est hors du réseau
+permis) : je reprends ce qu'en dit le contre-essai, qui l'a ouverte depuis le poste, à l'adresse de la ligne
+`Comment:` du fichier `copyright`. La page est titrée « Free Stock Photo by <auteur> n.1640 - Magdeleine » (nom de
+l'auteur masqué ici), sans titre « Forest road » ; sa licence est CC BY 4.0, et la mention « CC BY-ND » de la page est
+celle d'une vignette voisine. Corrigés : `README.md` nomme la photo « n° 1640 du site magdeleine.co », donne ce titre
+de page sans le nom de l'auteur, ne donne « Forest road » que comme nom de son fichier dans le paquet
+(`forest_road_by_<auteur>.jpg`) et dit la vignette voisine ; le § 14 (point 5) ne dit plus que le titre de la page n'a
+pas été lu.
+
+**4. Halo de l'icône de la trace dans `-sombre`.** Vérifié : le halo d'ACTIVE LOG #3 couvre les rangées 1684-1733
+dans les trois versions ; le bleu de l'icône passe de 1686-1729 à 1687-1730 ; le halo l'entoure donc de 3 rangées en
+haut et en bas, au lieu de 2 et 4. Il est maintenant centré sur l'icône, comme il est dessiné (une boîte de 29 dp
+autour de celle de 26 dp de l'icône). C'est un mieux, écrit au § 14 avec les autres changements de `-sombre`.
+
+Vérifications :
+- seuls `rapport.md` et `README.md` changent depuis le 8e6f98f ;
+- les rangées des traits du § 14 sont celles de la mesure du point 1, dans les trois versions ;
+- aucun nom de personne, aucune adresse de la page de la photo, aucun chemin du poste dans les deux fichiers : le nom
+  de l'auteur et l'adresse de sa page, lus dans le fichier `copyright`, n'y figurent pas (recherche faite sans les
+  écrire) ; `.conception-privee` est toujours à la racine.
 
 Conception prête, en attente des choix

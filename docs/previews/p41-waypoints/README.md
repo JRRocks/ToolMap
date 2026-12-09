@@ -21,13 +21,15 @@ Les deux photos de `07-qualite` sont sous CC0 (sources et blocs de licence copi�
 
 ### Forêt, retirée le 2026-12-09
 
-Trois versions de ce dossier, aux commits `f108181`, `cdcb11e` et `b287b80` (2026-12-08), montrent une autre photo,
-retirée le 2026-12-09 par le commit `7e2dbc8` : les fichiers `assets/foret-vue.jpg`, `assets/foret-detail.jpg` et
-`assets/foret-groupe.webp`, et l'image `img/07-qualite.png` de ces versions. Sa page source la donne sous CC BY 4.0 ;
-crédit de ces versions :
+Une autre photo, une forêt, est dans l'historique de ce dossier : les fichiers `assets/foret-vue.jpg`,
+`assets/foret-detail.jpg` et `assets/foret-groupe.webp` des commits `f108181`, `cdcb11e` et `b287b80` (2026-12-08), et
+l'image `img/07-qualite.png` des commits `cdcb11e`, `b287b80` (2026-12-08) et `7e2dbc8` (2026-12-09). Les fichiers sont
+retirés par le commit `7e2dbc8`, l'image est remplacée par le commit `6fb5d96` (2026-12-09). Sa page source la donne
+sous CC BY 4.0 ; crédit de ces versions :
 
-- photo : « Forest road », n° 1640 du site magdeleine.co (le titre est le nom du fichier dans le paquet Ubuntu
-  `budgie-wallpapers-kinetic` 24.04, `forest_road_by_<auteur>.jpg`) ;
+- photo : n° 1640 du site magdeleine.co, page titrée « Free Stock Photo by <auteur> n.1640 - Magdeleine » (nom de
+  l'auteur masqué ici) ; « Forest road » n'est que le nom de son fichier dans le paquet Ubuntu
+  `budgie-wallpapers-kinetic` 24.04, `forest_road_by_<auteur>.jpg` ;
 - auteur et source : nommés par le fichier `copyright` que publie Ubuntu pour le paquet source `budgie-wallpapers`
   24.04, d'où vient ce paquet, bloc `Files: forest_road_by_…` (lignes 1264 à 1267 : l'auteur à la ligne `Copyright:`,
   l'adresse de la page de la photo à la ligne `Comment:`) :
@@ -35,7 +37,7 @@ crédit de ces versions :
   (ce dépôt public n'écrit aucun nom de personne, ni dans une adresse : l'adresse de la page en contient un) ;
 - licence : Creative Commons Attribution 4.0 International (CC BY 4.0),
   https://creativecommons.org/licenses/by/4.0/ ; le fichier `copyright` du paquet dit « CC0 », la page source dit
-  « CC BY » ;
+  « CC BY » (la mention « CC BY-ND » de cette page est celle d'une vignette voisine) ;
 - modifications : photo réduite à 640 × 426 px (`foret-vue.jpg`), un détail recadré (488 × 289 px,
   `foret-detail.jpg`), photo réduite à 400 × 266 px et recompressée en WebP (9 468 octets, `foret-groupe.webp`), les
   trois posées dans `07-qualite.png`.
