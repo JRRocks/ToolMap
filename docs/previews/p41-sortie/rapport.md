@@ -612,4 +612,9 @@ du bas du panneau en 21c. `index.html` : 40 figures et 53 images, chaque lien et
 PNG. Rien n'est codé dans l'application : seuls les tests de rendu (`src/test`), `tools/sortie/assemble.py`, les
 images et la documentation changent.
 
+**CI** : run 48315225582, commit 7880eb1, vert en 28 min : style, Lint, tests, APK de debug et de release, puis le
+contrôle sur émulateur (les deux APK lancés, sans plantage ni ANR, moteur natif aux commandes) ; aucune release
+publiée (`.conception-privee`, étape « Publish the Android release » sautée). Le commit qui suit ne change que ce
+rapport (`[skip ci]`).
+
 Conception prête, en attente des choix
