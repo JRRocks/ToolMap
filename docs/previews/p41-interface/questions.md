@@ -324,7 +324,7 @@ vrai seulement si ces fonctions manquent bien à AlpineQuest, ce que la session 
 
 > **Votre réponse du 2026-12-09, mot pour mot :** les fonctions du tuto : a, les six, environ une minute
 
-Précision transmise avec elle : « Pas de « seul » dans la précision de la 13 : l'accueil garde « ce que ToolMap
+Précision de la session principale, transmise avec elle : « Pas de « seul » dans la précision de la 13 : l'accueil garde « ce que ToolMap
 ajoute » et le guide « Où trouver ce que ToolMap ajoute ». »
 
 Retenu : **a**, sans « seul » : les six étapes (`t1-a` à `t6`), « ce que ToolMap ajoute » à l'accueil (`t0`) et « Où
@@ -339,8 +339,10 @@ Les trois formes que vous avez citées, sur la même étape (imprimer) :
   ainsi). La bulle et l'endroit à toucher se lisent d'un coup d'œil.
 - b : flèches : rien ne s'assombrit ; deux flèches numérotées partent de la bulle, l'une vers l'onglet, l'autre vers
   la tuile (image `t1-b`). Plus léger, mais les flèches passent sur le menu.
+  *Image `t1-b` retirée le 2026-12-09 (règle 11).*
 - c : surlignement : une bande jaune sur le nom de la tuile et un trait jaune sous l'onglet, comme au surligneur
   (image `t1-c`). Le plus discret : sur un menu chargé, l'œil le trouve moins vite.
+  *Image `t1-c` retirée le 2026-12-09 (règle 11).*
 
 > **Votre réponse du 2026-12-09, mot pour mot :** comment montrer où est quoi : a, surbrillance, le reste assombri
 
@@ -351,6 +353,7 @@ retenues, sont sorties du dépôt : elles montraient l'illustration faite sur un
 
 Votre réponse A de la question 10 : dessiné par le code, sans image ; rouvert par « Revoir l'accueil » (réponse 11 a,
 image `t7`).
+*Image `t7` refaite le 2026-12-09 : elle montre maintenant « Guide des fonctions » (réponse 16 a).*
 
 - **a (recommandé) : une page « Où est quoi » : les six fonctions avec leur chemin ; une ligne touchée ouvre le bon
   panneau et montre l'endroit, comme le tuto** (images `g-a`, `g-a-2`). On retrouve d'un coup d'œil la fonction
@@ -386,6 +389,8 @@ Trois illustrations sont faites sur des cartes de l'IGN ou d'OpenSnowMap : l'imp
 image `t1-a`), l'altitude (le SCAN 25 de l'IGN sous 1550 m, OpenSnowMap au-dessus, image `t3`) et les couleurs (le
 SCAN 25 et le Plan IGN, image `t4`). Les trois autres sont déjà sur OpenStreetMap. La session principale a vérifié les
 conditions de ces cartes (détail et sources : `docs/specs/first-launch.md`, § 3.4) :
+*Ces trois illustrations sont retirées le 2026-12-09 (règle 11) ; `t1-a`, `t3` et `t4` sont refaites le 2026-12-09 avec
+les illustrations libres, et le fond de `t3` et `t4` sur OpenStreetMap.*
 
 - **SCAN 25 (IGN) : pas libre.** Le montrer dans une image demande la « Licence de Reproduction Graphique » de l'IGN,
   souscrite auprès de l'IGN, avec « © IGN – année d'édition » et « Copie et reproduction interdite » ; la gratuité
@@ -405,11 +410,13 @@ conditions de ces cartes (détail et sources : `docs/specs/first-launch.md`, § 
 - b : garder l'IGN et OpenSnowMap (images `t1-a`, `t3`, `t4`). Conséquence des conditions ci-dessus : ces images, sur
   le SCAN 25 ou sur le fond d'OpenSnowMap, ne peuvent pas être publiées (`tuto-1`) sans l'accord de l'IGN ou de
   l'auteur d'OpenSnowMap.
+  *Images `t1-a`, `t3` et `t4` refaites sur des cartes libres le 2026-12-09 : elles ne montrent plus l'IGN ni
+  OpenSnowMap.*
 
 > **Votre réponse du 2026-12-09, mot pour mot :** les cartes des illustrations : a, cartes libres partout
 
 Sur les licences des cartes, vos réponses du même jour, mot pour mot : « 1. les images avec le SCAN 25 : a, retirer,
-refaire sur cartes libres » ; « 2. le SCAN 25 dans l'application : pas de choix — les clés sont ouvert depuis 2025,
+refaire sur cartes libres » ; « 2. le SCAN 25 dans l’application : pas de choix — les clés sont ouvert depuis 2025,
 revérifie » ; « 3. OpenSnowMap : pas de choix — ne change rien ».
 
 Retenu : **a**, et la règle 11 du plan (`docs/plan-propositions-2026-12.md`, § 2) : aucune image nouvelle ne montre le

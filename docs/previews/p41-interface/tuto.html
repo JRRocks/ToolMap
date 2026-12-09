@@ -214,7 +214,7 @@
 <!-- ================================================== Step 1 (question 14: a, the highlight) ================================================== -->
 
 <section id="t1-a">
-  <div class="cap">Tuto · 1 · 14 a · choisi le 2026-12-09 : surbrillance<small>Le tuto ouvre lui-même le menu. Voile sombre, deux trous numérotés dans l'ordre des touchers : l'onglet, puis la tuile. Illustration sur carte libre (17 a). « Passer le tuto » ferme tout le tuto.</small></div>
+  <div class="cap">Tuto · 1 · 14 a · choisi le 2026-12-09 : surbrillance<small>Le tuto ouvre lui-même le menu. Voile sombre, deux trous numérotés dans l'ordre des touchers : l'onglet, puis la tuile. Illustration sur carte libre (17 a). 14 b et 14 c, non retenues, retirées.</small></div>
   <div class="screen light"><div data-use="menu-rouge"></div>
     <div class="spot" data-holes="[[8,833,86.86,62,20,1],[206.9,724.2,90.6,82.2,15,2]]"></div>
     <div class="tcard step" style="top:16px"><img class="illu" src="img/illus-imprimer-libre.webp" alt=""><div data-use="texte-1"></div></div>
@@ -424,6 +424,20 @@
     n.nodeValue = n.nodeValue.replace(/ ([:;?!»%])/g, " $1").replace(/« /g, "« ").replace(/ ▸ /g, " ▸ ")
       .replace(/(\d) (\d{3})(?!\d)/g, "$1\u00A0$2")
       .replace(/(\d) (m|km|dp|sp|px|Ko|Mo|Go)(?![\p{L}\d])/gu, "$1\u00A0$2");
+  }
+  // A date never breaks at its hyphens (« 2026-12-09 » stays on one line).
+  const dated = [];
+  const dateWalk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = dateWalk.nextNode(); n; n = dateWalk.nextNode())
+    if (/\d{4}-\d{2}-\d{2}/.test(n.nodeValue) && !n.parentElement.closest("script, style")) dated.push(n);
+  for (const n of dated) {
+    n.replaceWith(...n.nodeValue.split(/(\d{4}-\d{2}-\d{2})/).map((t, i) => {
+      if (i % 2 === 0) return document.createTextNode(t);
+      const s = document.createElement("span");
+      s.style.whiteSpace = "nowrap";
+      s.textContent = t;
+      return s;
+    }));
   }
   const only = location.hash.slice(1);
   if (only) document.querySelectorAll("section").forEach((s) => { if (s.id !== only) s.remove(); else s.style.margin = "0"; });

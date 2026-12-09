@@ -32,13 +32,14 @@ Réponses du 2026-12-08, mot pour mot :
 
 Réponses du 2026-12-09, mot pour mot (transmises par la session principale) :
 
-- question 13 (les fonctions du tuto) : « a, les six, environ une minute », avec cette précision : « Pas de « seul » dans
-  la précision de la 13 : l'accueil garde « ce que ToolMap ajoute » et le guide « Où trouver ce que ToolMap ajoute » » ;
+- question 13 (les fonctions du tuto) : « a, les six, environ une minute » ; la session principale précise : « Pas de
+  « seul » dans la précision de la 13 : l'accueil garde « ce que ToolMap ajoute » et le guide « Où trouver ce que
+  ToolMap ajoute » » ;
 - question 14 (comment montrer où est quoi) : « a, surbrillance, le reste assombri » ;
 - question 15 (le petit guide permanent) : « a, la page « Où est quoi » » ;
 - question 16 (la ligne du guide dans « Plus ») : « a, « Guide des fonctions » » ;
 - question 17 (les cartes des illustrations) : « a, cartes libres partout » ; et, sur les licences des cartes : « 1. les
-  images avec le SCAN 25 : a, retirer, refaire sur cartes libres » ; « 2. le SCAN 25 dans l'application : pas de choix
+  images avec le SCAN 25 : a, retirer, refaire sur cartes libres » ; « 2. le SCAN 25 dans l’application : pas de choix
   — les clés sont ouvert depuis 2025, revérifie » ; « 3. OpenSnowMap : pas de choix — ne change rien ».
 
 Ce qui en découle : au premier lancement, un **tuto guidé** des fonctions propres à ToolMap, illustré par des images
@@ -78,7 +79,7 @@ n'enregistre de zone).
 - Les fonctions et leur ordre : **réponse 13 a**, ces six, dans cet ordre, environ une minute. La phrase qui les
   annonce n'affirme rien : « ce que ToolMap ajoute » à l'accueil (`t0`) et « Où trouver ce que ToolMap ajoute » en tête
   du guide (`g-a`). La variante « seul » (« ce que ToolMap est seul à faire », `t0-seul` ; « Où sont les fonctions
-  propres à ToolMap », `g-a-seul`) n'est pas retenue (précision de l'utilisateur du 2026-12-09). Le nombre d'étapes du
+  propres à ToolMap », `g-a-seul`) n'est pas retenue (réponse du 2026-12-09, sans « seul »). Le nombre d'étapes du
   texte d'accueil et des « N sur M » suit la liste (cinq sans le mode rouge, ci-dessous).
 - L'étape 6 n'existe que si le mode nuit rouge (P41.16, `docs/specs/red-night-mode.md`) est codé avant le tuto ; sinon
   le tuto a cinq étapes. Son sous-titre « Met tout l'écran en rouge » est celui de la réponse 2 a ; tous les aperçus du

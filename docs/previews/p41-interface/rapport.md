@@ -4,14 +4,14 @@
 > `claude/wonderful-sagan-hkhxqz`, partie de `conception/groupes-hierarchiques` (c28eaa1), `.conception-privee` gardé.
 > Conception seule : aucun fichier de l'application n'a changé, ni le journal, le plan, les décisions, `ui-index.md`,
 > `CLAUDE.md` ou `version.properties`. Les choix de l'utilisateur se lisent dans `questions.md`, écrits mot pour mot :
-> réponses du 2026-12-08 aux questions 1 à 12 et du 2026-12-09 aux questions 13 à 18 ; **la conception est arrêtée**
-> (§ 19).
+> réponses du 2026-12-08 aux questions 1 à 12 et du 2026-12-09 aux questions 13 à 18. La conception, arrêtée le
+> 2026-12-09 (§ 19), est rouverte le même jour par une question 19, l'exemple de l'étape 3 du tuto (§ 20).
 > Après l'essai sur émulateur de la session principale (sur 28534d3), les aperçus sont refaits sur des captures de
 > l'application réelle : corrections défaut par défaut au § 13 ; après le contre-essai de la 2e version (f37b4b7),
 > point par point au § 14 ; après celui de la 3e version (e90ef6e, c2e18a3), au § 15. Après les choix du 2026-12-08 :
 > mode rouge retenu et tuto du premier lancement, au § 16 ; les § 1, 2, 4 à 12 sont mis à jour en conséquence. Après
 > les deux contre-essais du 2026-12-09 : § 17 et § 18. Après les choix du 2026-12-09 et la règle 11 du plan (aucune
-> image nouvelle ne montre le SCAN 25 de l'IGN) : § 19.
+> image nouvelle ne montre le SCAN 25 de l'IGN) : § 19. Après le contre-essai de 2f9dfa8 : § 20.
 
 ## 1. Ce qui a été fait
 
@@ -37,7 +37,8 @@ rapport : § 15) ; après les choix du 2026-12-08 : f15ea49 (mode rouge retenu :
 § 16) ; après le contre-essai de a8ca6e3 : 6298aca (mode rouge : bas du « − », joint, couleurs du thème), 9d6353b
 (tuto : aperçus et illustrations refaits) et 00c37b3 (specs, questions, rapport : § 17) ; après le deuxième
 contre-essai : d967012 (images refaites) et 0d94793 (licences, questions 13 et 17, rapport : § 18) ; après les choix du
-2026-12-09 : celui de ce rapport (images sorties du dépôt et refaites, specs, questions, rapport : § 19).
+2026-12-09 : 2f9dfa8 (images sorties du dépôt et refaites, specs, questions, rapport : § 19) ; après le contre-essai
+de 2f9dfa8 : celui de ce rapport (légendes, textes : § 20).
 
 Comment les aperçus sont faits :
 
@@ -75,10 +76,13 @@ Comment les aperçus sont faits :
   (§ 16.3) ;
 - PNG : Chromium (Playwright) à 411 px CSS, échelle 2 (822 px de large), chaque section seule, puis palette de 256
   couleurs, sauf `q12-a` et `q12-b`, gardées en couleurs pleines (tous les niveaux de rouge) pour que leurs contrastes
-  se mesurent sur les fichiers livrés. Les pages HTML lisent les captures dans `../p41-captures/`, copié tel quel de la
-  branche de base sur cette branche
-  (`git checkout origin/conception/groupes-hierarchiques -- docs/previews/p41-captures`, comme le dit son README :
-  fichiers identiques, donc rien à fusionner) ; les PNG de `img/` se suffisent à eux-mêmes.
+  se mesurent sur les fichiers livrés. Les pages HTML lisent les captures dans `../p41-captures/`, copié de la branche
+  de base sur cette branche
+  (`git checkout origin/conception/groupes-hierarchiques -- docs/previews/p41-captures`) ; les PNG de `img/` se
+  suffisent à eux-mêmes. Les captures sont les mêmes fichiers des deux côtés, mais pas le `README.md` du dossier : les
+  deux branches l'ont ajouté chacune de leur côté, avec des contenus différents, et celui de cette branche décrit encore
+  les sept captures qu'elle a retirées (§ 19.2). À la fusion, la session principale garde le README de la branche de
+  conception.
 
 ## 2. « Auto suppressions du tuto poir garder de la place » : la réponse courte
 
@@ -765,7 +769,7 @@ Avec les variantes libres, les six fichiers retenus pèsent 464 776 octets (≈ 
 Les vraies illustrations seront refaites sur l'application codée (captures de l'émulateur réglé en français, même
 format, crédit des cartes, règle à l'échelle de la page) et montrées à l'utilisateur ; `tuto-1` n'est créée qu'après son
 « oui » sur ces images et son feu vert pour la publication (P41.17.4). Pour la question 10, la place reste celle mesurée
-au § 4.1 : rien dans l'APK ; ≈ 0,47 Mo téléchargés au premier lancement (cartes libres, 17 a), puis effacés.
+au § 4.1 : rien dans l'APK ; ≈ 465 Ko téléchargés au premier lancement (cartes libres, 17 a), puis effacés.
 
 ### 16.4 Les fonctions du tuto (question 13) : ce qui est jugé propre à ToolMap, et pourquoi
 
@@ -1052,14 +1056,14 @@ codé dans l'application.
 
 | Question | Réponse, mot pour mot | Ce qui change |
 |---|---|---|
-| 13. les fonctions du tuto | « a, les six, environ une minute » ; avec cette précision : « Pas de « seul » dans la précision de la 13 : l'accueil garde « ce que ToolMap ajoute » et le guide « Où trouver ce que ToolMap ajoute » » | les six étapes `t1-a` à `t6` ; `t0` et `g-a` retenues ; `t0-seul` et `g-a-seul` marquées « non retenue » |
+| 13. les fonctions du tuto | « a, les six, environ une minute » ; la session principale précise : « Pas de « seul » dans la précision de la 13 : l'accueil garde « ce que ToolMap ajoute » et le guide « Où trouver ce que ToolMap ajoute » » | les six étapes `t1-a` à `t6` ; `t0` et `g-a` retenues ; `t0-seul` et `g-a-seul` marquées « non retenue » |
 | 14. comment montrer où est quoi | « a, surbrillance, le reste assombri » | `t1-a` retenue ; `t1-b` et `t1-c` sorties du dépôt (§ 19.2) |
 | 15. le petit guide permanent | « a, la page « Où est quoi » » | `g-a` et `g-a-2` retenues ; `g-b` reste : c'est le tuto sans images |
 | 16. la ligne du guide dans « Plus » | « a, « Guide des fonctions » » | `q16-a` retenue ; `t7` refaite (§ 19.3) ; `q11-a` et `q16-b` marquées « non retenu » |
 | 17. les cartes des illustrations | « a, cartes libres partout » | les trois illustrations libres remplacent les premières versions (§ 19.2, § 19.3) |
 | 18. les réglages du mode nuit | « a, les deux images conviennent » | `q2-reglages` et `q2-reglages-carte-sombre` validées ; P41.16.5 n'attend plus d'aperçu |
 | licences, 1 | « 1. les images avec le SCAN 25 : a, retirer, refaire sur cartes libres » | § 19.2 et § 19.3 |
-| licences, 2 | « 2. le SCAN 25 dans l'application : pas de choix — les clés sont ouvert depuis 2025, revérifie » | rien dans cette conception : la carte reste dans l'application, la session principale revérifie les conditions de l'IGN (`first-launch.md` § 3.4) |
+| licences, 2 | « 2. le SCAN 25 dans l’application : pas de choix — les clés sont ouvert depuis 2025, revérifie » | rien dans cette conception : la carte reste dans l'application, la session principale revérifie les conditions de l'IGN (`first-launch.md` § 3.4) |
 | licences, 3 | « 3. OpenSnowMap : pas de choix — ne change rien » | « SnowBase Map » ne change pas dans l'application ; aucune illustration ne la montre plus |
 
 ### 19.2 Les images sorties du dépôt (`git rm`)
@@ -1082,8 +1086,9 @@ rapport au point de départ (c28eaa1), cette branche les ajoute. Restées ici, u
 `conception/groupes-hierarchiques` les remettrait, alors que la session principale les y a retirées (8554efb, avec
 huit autres captures que cette branche n'a pas) ; elles sortent donc d'ici aussi. Les 37 autres captures du dossier
 ne montrent pas le SCAN 25 : revues ici une à une, et gardées aussi par la session principale (8554efb). Le
-`README.md` du dossier n'est pas touché : la branche de base a le sien, ajouté des deux côtés et mis à jour par 8554efb, qui fait
-foi à la fusion.
+`README.md` du dossier n'est pas touché ici : les deux branches l'ont ajouté chacune de leur côté, avec des contenus
+différents, et celui de cette branche décrit encore les sept captures retirées ; à la fusion, la session principale
+garde le README de la branche de conception (mis à jour par 8554efb).
 
 Hors du dossier de cette session, 8554efb a aussi retiré de la branche de base les images plus anciennes qui
 servaient ici (liste complète : `docs/previews/IMAGES-RETIREES.md` de la branche de base) : `p28/emu-tuile.jpg` (une
@@ -1159,10 +1164,60 @@ là, les fonds composés du § 19.3 en tiennent lieu.
   légendes seules comme dit au § 19.3. Les 47 sections des trois pages (15 dans `tuto.html`, 13 dans `accueil.html`,
   19 dans `nuit-rouge.html`) gardent leur légende dans ses 78 px ; chaque image qu'une page charge existe, et aucune ne
   charge un fichier sorti du dépôt.
-- Commit : celui de ce rapport (images sorties du dépôt et refaites, pages, specs, questions, rapport).
+- Commit : 2f9dfa8 (images sorties du dépôt et refaites, pages, specs, questions, rapport).
   `.conception-privee` est gardé : la CI ne publie rien.
 - CI : le run de 0d94793 (48247611897) a fini vert, contrôle sur l'émulateur compris (« Check the APK on an
-  emulator »), publication sautée (« Publish the Android release » : skipped) ; le run de ce commit est le dernier de
-  la conception.
+  emulator »), publication sautée (« Publish the Android release » : skipped) ; celui de 2f9dfa8 (48306072155) de
+  même.
 
-Conception arrêtée, en attente du feu vert pour le code
+À 2f9dfa8, ce rapport se terminait par « Conception arrêtée, en attente du feu vert pour le code » ; le contre-essai
+de ce commit a rouvert la conception (§ 20).
+
+## 20. Après le contre-essai de 2f9dfa8 : légendes, question 19, captures
+
+Message de la session principale du 2026-12-09, après son contre-essai de 2f9dfa8 : rien à redire aux réponses 13 à
+18 (mot pour mot et appliquées), à l'absence de « seul » dans ce qui est retenu, aux 47 légendes, aux licences (plus
+de SCAN 25 ni d'« IGN Cartes »), aux liens, aux images refaites (seul ce qui était annoncé a changé), aux montages
+(présentés comme tels) ni à la vie privée ; huit points à reprendre, et deux captures prises sur l'émulateur pour
+refaire `t3`, `t4` et `t5` (§ 19.4) : « le montage d'aujourd'hui a un défaut (fiche-calque-osm.jpg : la fiche dit
+« IGN Pentes (montagne) · Actif au zoom 14 · Opacité 30 % » alors que la carte dessous est OpenStreetMap seule, sans
+IGN Pentes, à 1:42,071, soit un niveau de zoom d'écart) qui partira avec ». Puis : « Suite : corrige 1 à 8 tout de
+suite ; refais t3, t4 et t5 quand je t'ai donné le commit des captures ; puis pousse et termine rapport.md par
+« Conception prête, en attente des choix » […]. Pas de code avant mon ordre ». Rien n'est codé dans l'application.
+
+### 20.1 Les huit points
+
+| Point | Constat de la session principale | Fait |
+|---|---|---|
+| 1 | `p41-captures/README.md` : chacune des deux branches l'a ajouté, avec des contenus différents, et celui de cette branche décrit encore les sept captures retirées ; le § 1 et le § 19.2 disaient « fichiers identiques, donc rien à fusionner » | le § 1 et le § 19.2 le disent ainsi : les mêmes captures, deux README ; à la fusion, la session principale garde celui de la branche de conception. Le fichier n'est pas touché |
+| 2 | étape 3 : la bulle dit « la neige dès 1550 m », mais l'image prévue met OpenStreetMap sous 1550 m et IGN Pentes au-dessus, qui n'est pas une carte de neige, et le schéma dit « Carte de neige au-dessus » | la question 19, avec un aperçu par variante (§ 20.3) |
+| 3 | `q2-reglages` : la date de la légende coupée en fin de ligne (« validé le 2026- » / « 12-09 (18 a) ») | dans les trois pages, le script de la page met chaque date (aaaa-mm-jj) dans un `span` insécable (`white-space: nowrap`) ; légende de `q2-reglages` refaite : « 2026-12-09 (18 a) » passe entière à la ligne suivante |
+| 4 | la réponse 2 des licences citée avec une apostrophe droite (« dans l'application ») | ’ (U+2019), comme dans le message, aux trois endroits : `questions.md`, `first-launch.md` § 1, ce rapport § 19.1 |
+| 5 | le retrait de `t1-b` et `t1-c` n'était dit que dans un commentaire de `tuto.html` | légende de `t1-a` : « 14 b et 14 c, non retenues, retirées » ; pour tenir dans ses 78 px, la phrase « « Passer le tuto » ferme tout le tuto. » en sort (`t0` le dit toujours) ; seule la légende de l'image change |
+| 6 | le bandeau de légende passé du blanc au gris-bleu sur neuf images (`t0`, `t0-seul`, `g-a`, `g-a-seul`, `g-a-2`, `g-b`, `q11-a`, `q16-a`, `q16-b`), sans que le rapport l'annonce | bandeaux refaits sur leur blanc (§ 20.2) |
+| 7 | les textes des questions 14, 15 et 17 décrivent des images retirées ou refaites | sans réécrire le texte posé, une note datée en italique : sous 14 b et 14 c (« Image `t1-b` retirée le 2026-12-09 (règle 11). », de même pour `t1-c`), sous l'introduction de la 15 (`t7` refaite : « Guide des fonctions »), sous l'introduction de la 17 (les trois illustrations retirées ; `t1-a`, `t3` et `t4` refaites avec les illustrations libres, le fond de `t3` et `t4` sur OpenStreetMap) et sous 17 b (`t1-a`, `t3` et `t4` ne montrent plus l'IGN ni OpenSnowMap) |
+| 8 | § 16.3 : « ≈ 0,47 Mo » pour 464 776 octets | « ≈ 465 Ko », comme ailleurs |
+
+### 20.2 Les neuf bandeaux sur leur blanc
+
+Cause : au § 19.3, la nouvelle légende de chaque image, rendue sur le fond de la page (#F2F5F6), a été ramenée à la
+palette de l'ancienne image couleur par couleur, au plus proche. Le blanc de l'ancienne légende (#FCFDFD pour sept
+d'entre elles, #FAFBFC pour `g-a-2`, #FBFBFC pour `g-b`) n'est pas le fond de la page : c'est une couleur de la palette
+de l'image, partagée avec les panneaux clairs de l'écran (plus de 230 000 pixels sous la légende). Plus près du fond de
+la page, une couleur gris-bleu de l'écran (#EDF1F2 pour `t0` et `t0-seul`, #EBF4F6 ou #EBF4F5 pour `g-a`, `g-a-seul`,
+`q11-a`, `q16-a` et `q16-b`, #ECF2F3 pour `g-a-2` et `g-b`) a pris le bandeau.
+
+Refait : la légende est rendue sur le blanc de l'ancienne image, puis ramenée à sa palette ; le bandeau tombe
+exactement sur l'ancienne couleur, les lettres sur leurs couleurs les plus proches, comme avant. Sous la légende (à
+partir de la ligne 156), pas un pixel ne change. Mesuré sur les fichiers livrés : la couleur la plus fréquente des
+156 premières lignes est, pour les neuf, celle de l'image avant 2f9dfa8. `t1-a`, dont la légende change (point 5),
+garde son blanc (#FBFCFC) ; `q2-reglages` (point 3) garde le sien, le fond de la page (#F2F5F6), comme avant 2f9dfa8.
+Les autres bandeaux n'ont pas changé : un blanc (#FAFBFC à #FCFDFD) ou une couleur proche du fond de la page (#F1F4F5
+à #F5F7F7), selon la palette de chaque image.
+
+### 20.3 En cours
+
+La question 19 (point 2) et `t3`, `t4` et `t5` refaites sur les captures de la session principale suivent dans le
+prochain commit, dès que les captures sont sur la branche de conception.
+
+En cours : question 19 et captures de la session principale
