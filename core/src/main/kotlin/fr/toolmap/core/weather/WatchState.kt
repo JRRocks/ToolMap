@@ -13,8 +13,9 @@ data class WatchState(
     /** When ToolMap was last on screen, wall clock in ms; `null`: not since the watch exists. */
     val lastOpenedMillis: Long? = null,
     /**
-     * When the alarm set last goes off, in ms since the phone started (`elapsedRealtime`); `null`: none set. Worth
-     * nothing after a restart of the phone, which empties the alarms: the watch sets its alarm again at the restart.
+     * When the alarm set last goes off at the latest, in ms since the phone started (`elapsedRealtime`); `null`: none
+     * set. Worth nothing after a restart of the phone, which empties the alarms: the watch sets its alarm again at the
+     * restart.
      */
     val nextAlarmElapsedMillis: Long? = null,
 )

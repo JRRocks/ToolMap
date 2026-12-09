@@ -129,7 +129,7 @@ class WeatherBarometerTest {
         assertTrue(abs(second.seaLevelHpa!! - before + 0.75) < 0.1, "from $before to ${second.seaLevelHpa}")
         val third = barometer.onWatchMeasure(station(1014.0, 1000.0), moved = false, timeMillis = t + 1_800_000L)!!
         val fourth = barometer.onWatchMeasure(station(1014.0, 1000.0), moved = false, timeMillis = t + 2_400_000L)!!
-        assertTrue(third.seaLevelHpa!! < second.seaLevelHpa!!)
+        assertTrue(third.seaLevelHpa!! < second.seaLevelHpa)
         assertTrue(abs(fourth.seaLevelHpa!! - before + 1.0) < 0.05, "from $before to ${fourth.seaLevelHpa}")
     }
 

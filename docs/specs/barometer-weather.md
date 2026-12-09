@@ -192,7 +192,7 @@ repart de ce fichier.
 
 `noBackupFilesDir/barometer/watch.json` (≈ 70 octets), remplacé en entier à chaque changement : quand ToolMap a été à
 l'écran pour la dernière fois (heure de l'horloge du téléphone, pour les 48 h du § 7.3) et quand l'alarme en attente
-doit sonner (temps depuis le démarrage du téléphone, celui de l'alarme). Un fichier absent ou illisible est une veille
+doit sonner au plus tard (temps depuis le démarrage du téléphone, celui de l'alarme). Un fichier absent ou illisible est une veille
 qui n'a jamais tourné : elle reprend à la prochaine ouverture de ToolMap, ou tant qu'un de ses services est en marche.
 
 ## 6. Tendance et alerte
@@ -307,10 +307,17 @@ quelques secondes.
 
 ### 7.3 GPS éteint : la veille (Q1 A, et B en option)
 
-- `AlarmManager.setAndAllowWhileIdle(ELAPSED_REALTIME_WAKEUP, dans 10 min)` → `BarometerAlarmReceiver` (`goAsync()`,
-  10 s au plus) : baromètre (≈ 25 mesures/s) et accéléromètre (≈ 50/s) allumés 2 s ; les 0,3 premières secondes
-  ignorées ; médiane de la pression ; mouvement ou non (§ 4.3) ; filtre météo, point, tendance, alerte ; état écrit ;
-  prochaine alarme.
+- `AlarmManager.setAndAllowWhileIdle(ELAPSED_REALTIME_WAKEUP, …)` → `BarometerAlarmReceiver` (`goAsync()`, 10 s au
+  plus) : baromètre (≈ 25 mesures/s) et accéléromètre (≈ 50/s) allumés 2 s ; les 0,3 premières secondes ignorées ;
+  médiane de la pression ; mouvement ou non (§ 4.3) ; filtre météo, point, tendance, alerte ; état écrit ; prochaine
+  alarme.
+- **Au plus tard 10 min après la mesure** (corrigé le 2026-12-09 après l'essai sur l'émulateur) : Android donne à cette
+  alarme inexacte une fenêtre de 75 % du délai demandé (`AlarmManagerService.maxTriggerTime`) et, depuis Android 12, la
+  fait partir à la fin de sa fenêtre quand rien d'autre ne réveille le téléphone : demandée à 10 min, elle partait
+  toutes les 17 min 30 s en sommeil profond. Elle est donc demandée à 10 min / 1,75 = **5 min 43 s**, sa fenêtre
+  finissant à 10 min : elle part entre 5 min 43 s et 10 min après la mesure, à 10 min en sommeil, plus tôt quand une
+  autre raison réveille déjà le téléphone (sans coût de plus). Avant Android 12, une alarme part au début de sa
+  fenêtre : elle est demandée à 10 min (`AndroidWatchAlarm.triggerFor`).
 - **Aucune permission** : l'alarme est inexacte (`setAndAllowWhileIdle`) ; l'alarme exacte demanderait « Alarmes et
   rappels », refusée par défaut depuis Android 14, sans rien gagner en sommeil.
 - **Limites d'Android** : en sommeil (Doze), une alarme « permise en sommeil » au plus toutes les 9 min par application
@@ -572,8 +579,11 @@ et deux lignes de texte, curseur de 102 dp) :
   texte, bouton ; avec un enregistrement en cours, rangée avec « ToolMap est actif en arrière-plan »), le bandeau,
   capturer l'écran Baromètre, le panneau et les réglages, en thème clair et sombre, en hPa et en mmHg, à comparer
   avec les aperçus retenus (mêmes valeurs que l'histoire, § 9).
-- Veille : `dumpsys alarm` (prochaine alarme), `dumpsys deviceidle force-idle` (sommeil forcé),
-  `am set-standby-bucket fr.toolmap rare` (seau d'usage), puis le nombre de points écrits. Option B : « Mesurer aussi
+- Veille : `dumpsys battery unplug` d'abord (l'émulateur est « branché » : Android lève alors les limites des seaux
+  d'usage, « App Standby Parole », et ne met pas le téléphone en sommeil ; `dumpsys battery reset` à la fin), puis
+  `dumpsys alarm` (prochaine alarme : demandée 5 min 43 s après la mesure, fenêtre jusqu'à 10 min, Android 12 et
+  plus), `dumpsys deviceidle force-idle` (sommeil forcé : un réveil toutes les 10 min au plus),
+  `am set-standby-bucket fr.toolmap rare` (seau d'usage : un réveil par heure), puis le nombre de points écrits. Option B : « Mesurer aussi
   GPS éteint » éteint, plus d'alarme dans `dumpsys alarm` ni de point GPS éteint ; rallumé, l'alarme revient.
 
 ### 11.3 Seulement sur un vrai téléphone

@@ -13,7 +13,10 @@ import kotlinx.coroutines.withTimeout
 
 /** The alarm of the watch: inexact and allowed while the phone sleeps (spec § 7.3), one at a time. */
 interface WatchAlarm {
-    /** Sets the alarm at [elapsedMillis] (ms since the phone started), in place of the one set before. */
+    /**
+     * Sets the alarm to go off by [elapsedMillis] at the latest (ms since the phone started), maybe a little earlier
+     * (the window of an inexact alarm), in place of the one set before.
+     */
     fun set(elapsedMillis: Long)
 
     fun cancel()
@@ -143,7 +146,10 @@ class BarometerWatch(
         if (wanted()) arm(force) else disarm()
     }
 
-    /** Sets the alarm in 10 min, unless one is already set within that time ([force]: whatever is recorded). */
+    /**
+     * Sets the alarm to go off within 10 min, unless one is already due within that time ([force]: whatever is
+     * recorded). What is recorded is the latest time the alarm goes off.
+     */
     private fun arm(force: Boolean) {
         synchronized(lock) {
             val now = elapsed()
