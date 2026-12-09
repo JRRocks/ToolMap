@@ -1155,8 +1155,8 @@ def figs_available():
            "Aujourd'hui : groupes OpenStreetMap, IGN et « Autres cartes », quatre calques allumés (« 4 calques »).",
            cr=VIGN_NOW)
     capfig("cartes-disponibles-calques-sombre.jpg", [NOW_D],
-           "En thème sombre (un autre jour) : un seul calque allumé, IGN Pentes (« 1 calque ») ; titres de groupe "
-           "sarcelle.", cr=VIGN_NOW_D)
+           "En thème sombre, sur une installation neuve : IGN Pentes seul allumé (« 1 calque ») ; titres de "
+           "groupe sarcelle.", cr=VIGN_NOW_D)
     zones = lambda dark: (lambda x, y: zones_thumb(x, y, 126, dark))  # noqa: E731
     fig("02-cartes-disponibles-A", [reco("A · recommandé")],
         "<b>A</b> (Q 8) : deux lignes, « Réseau mobile » (ses deux modes, calculé et carte de l'ARCEP, sont dans sa "

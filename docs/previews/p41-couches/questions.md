@@ -44,8 +44,8 @@ Images : `img/03-reseau-carte-A.png`, `img/03-reseau-carte-B.png`, `img/03-resea
   bleus : à juger sur l'image. Les hachures sont des traits : elles se distinguent des plages unies rouge-orangé
   d'IGN Pentes. Les bleus sont pâles : sous le plus foncé, les noms de la carte gardent 87 à 96 % de leur contraste
   à la taille de l'écran, et en ville, où tout est « bon », ils restent lisibles. Les PNG, réduits à 256 couleurs, en
-  montrent un peu moins (75 % pour le nom le plus touché) ; `index.html` montre les couleurs pleines (rapport § 13,
-  point 4).
+  montrent un peu moins (74 % pour le nom le plus touché) ; `index.html` montre les couleurs pleines (rapport § 13,
+  point 4, et § 14, point 6).
 - **B** : feu tricolore (vert, jaune, orange, rouge), en aplats : plus parlant seul, mais un aplat n'a ni bord ni
   motif : le vert se perd dans les forêts, l'orange et le rouge dans les pentes de l'IGN. (Les zones de quiétude sont
   vertes elles aussi, mais avec un contour foncé et des points.)
@@ -213,7 +213,7 @@ OpenStreetMap, IGN Pentes (Licence Ouverte 2.0), les pistes d'OpenSnowMap, les t
 Fondation Petzl (Licence Ouverte), le relief, l'ARCEP et l'ANFR peuvent figurer dans des images publiques avec leur
 crédit, écrit sous chaque image. Le **SCAN 25** de l'IGN, non : il n'est « pas libre de droit », et le montrer en
 image demande la **Licence de Reproduction Graphique** de l'IGN, avec « © IGN – année d'édition » et « Copie et
-reproduction interdite » ; elle est gratuite pour les impressions de moins de 100 000 dm² (barème de l'IGN), mais se
+reproduction interdite » ; elle est gratuite pour les impressions de moins de 100000 dm² (barème de l'IGN), mais se
 demande quand même. La tolérance de la FAQ de l'IGN (images d'au plus 1000 × 1000 pixels, sans coordonnées, pour un
 usage documentaire sans but lucratif, écrite pour cartes.gouv.fr) ne couvre pas ces captures : 1080 × 2400 pixels,
 coordonnées dans la boîte du haut. Le SCAN 25 est aussi dans les autres captures « Rando Hiver » de `p41-captures` et
