@@ -967,6 +967,21 @@ OpenStreetMap, au cadre des captures retirées du zoom 14), `cartes-et-calques-o
 `traces-panneau-osm`. Je ne les ai pas encore employées : la session maître me dira quand refaire avec elles les
 cartes approchées. Le blanc sous la limite de SnowBase Map y deviendra OpenStreetMap.
 
+**Ce qu'elles permettent, et ce qui manque encore** (mesuré, sans rien changer aux images) : les trois captures du
+zoom 14 tombent au pixel près sur le cadre des captures retirées (habillage plein : écart moyen 1,5 / 255, le bruit
+du JPEG ; leur boîte GPS dit « ↑ 1802 m », celle de la référence « ↑ 1408 m ») ; au-dessus de 1550 m, leur carte
+est celle de la référence (écart moyen 4,7 / 255) : SnowBase Map n'a pas changé. Elles suffisent pour les écrans
+d'aujourd'hui (le favori tel quel, `osm-z14-ign-pentes-30`, pour `01-actuel-carte` ; le panneau, la fiche et la
+neige d'aujourd'hui recomposés sur cette carte) et pour IGN Pentes à toute opacité sur OpenStreetMap. Il manque
+OpenStreetMap là où SnowBase Map le couvre dans les trois : avec la neige du bulletin (question 7, a), SnowBase Map
+ne commence qu'à 1600 m à l'est et à l'ouest et à 1800 m au sud ; entre 1550 m et ces limites, 4,5 % de la carte,
+il faut la carte du dessous (SnowBase Map dès 1400 m au nord, 1,9 % de la carte, vient de la capture où elle couvre
+tout). **Capture demandée** : `osm-z14-sans-snowbase`, la même vue, SnowBase Map et IGN Pentes masquées (œil),
+traces et pistes visibles. Pour `10-massifs` (zoom 11) et l'exemple Chamonix – Zermatt (zoom 10), les mêmes vues
+sur OpenStreetMap, aux cadres des captures retirées `rando-hiver-z11-chamonix` et
+`rando-hiver-z10-chamonix-zermatt` (captures retirées le 2026-12-09), rendraient leur fond exact ; sans elles, ces
+images restent telles quelles (blanc sous 1610 m ; « Dessiné : cartes »).
+
 Contrôle final : `preview_screens.py check` → « 53 images, 51 options, 67 choice tags, 6 slopes in ° and %, 15
 removed captures named », puis « no problem » ; `capture.js` → « typography: no problem » (53 écrans et
 `index.html`) ; 53 PNG en couleurs vraies, 74,0 Mo, sans métadonnée ; `rc-fiche-ign-pentes.jpg`, refaite, sans
@@ -975,7 +990,7 @@ de 0,1 %, le seuil). Rien de privé dans ce qui change ; seuls les fichiers de P
 `tools/p41-pente/`), et ceux qu'apporte la fusion. Spec : dixième version ; `tools/p41-pente/README.md` à jour.
 
 Reste en attente : vos réponses aux questions 17 à 19 ; les cartes approchées à refaire sur les captures sur
-OpenStreetMap ; l'adresse de la page de Météo-France d'un massif ; l'ordre de coder, qui viendra de la session
+OpenStreetMap, avec la capture `osm-z14-sans-snowbase` demandée ci-dessus ; l'adresse de la page de Météo-France d'un massif ; l'ordre de coder, qui viendra de la session
 maître. Reste non vérifié, comme pour la neuvième : le rendu sur un téléphone, le bandeau d'alerte en thème sombre,
 l'ordre de dessin des feuilles et du bandeau, le panneau au-dessus du clavier, le tracé d'une zone dans Croquis, les
 cartes calculées, le calendrier, les sources et les poids, les coches du curseur de la pente minimale et le texte
