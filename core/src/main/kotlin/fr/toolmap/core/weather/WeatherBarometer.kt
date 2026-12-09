@@ -56,7 +56,12 @@ data class WeatherConfig(
  *   off, when the accelerometer saw no motion during the measure. Either way, not when the pressure jumped by more than
  *   1 hPa in 10 min (a car, a cable car, a lift: the weather never goes that fast).
  * - **Walking**, the GPS and the elevation model calibrate it as they calibrate the altitude, with less weight.
- * - **Moving without position** ([WeatherState.BLIND]), it gets nothing: its sea-level pressure is kept as it is.
+ * - **Moving without position** ([WeatherState.BLIND]), it gets nothing: its sea-level pressure is kept as it is. GPS
+ *   on, when no position came for 3 minutes, counted from the last one or from when positions were listened to again
+ *   ([onListening]), whichever is later.
+ * - **Back after a pause** (the map shown again, the screen on): no state and no point until the first position. The
+ *   rest goes on, with the same altitude, when that position is where the phone rested and the pressure did not jump
+ *   since the last measure: the change of pressure of the pause goes to the weather. Otherwise it is a walk.
  *
  * The altitude shown is not this filter's: the altitude's own is unchanged. A calibration by hand is not given here: it
  * corrects the altitude shown; in the curve it would make a step taken for the weather.
@@ -88,6 +93,15 @@ class WeatherBarometer(
     private var positionsSince: Long? = null
     private var lastFixMillis: Long? = null
 
+    // Positions listened to again from then (the map shown again, the screen on): "no position for 3 min" counts from
+    // it too, and the first position after it says whether the rest went on during the pause (spec § 4.3).
+    private var listeningSince: Long? = null
+    private var pauseMillis: Long? = null
+    private var pauseHpa: Double? = null
+
+    // The last position at rest: a measure of the watch forgets the window of positions, not this; kept in the snapshot.
+    private var restPlace: Place? = null
+
     private class Position(
         val millis: Long,
         val lat: Double,
@@ -97,6 +111,11 @@ class WeatherBarometer(
     private class Sample(
         val millis: Long,
         val hpa: Double,
+    )
+
+    private class Place(
+        val lat: Double,
+        val lon: Double,
     )
 
     init {
@@ -125,12 +144,30 @@ class WeatherBarometer(
         filter.onPressure(hpa, timeMillis)
         val pressure = filter.pressureHpa(timeMillis) ?: return null
         val fixAt = lastFixMillis
+        val since = listeningSince
+        // No position yet since the listening started again: the first one says whether the phone moved meanwhile.
+        val waiting = since != null && (fixAt == null || fixAt < since)
+        val from = if (waiting) since else fixAt
         // Positions are listened to but none comes (no signal yet, a tunnel): whether the phone moves is unknown.
-        val noPosition = fixAt == null || timeMillis < fixAt || timeMillis - fixAt > config.restWindowMillis
+        val noPosition = from == null || timeMillis < from || timeMillis - from > config.restWindowMillis
         if (noPosition) forgetPositions()
         notePressure(pressure, timeMillis)
-        if (noPosition) setState(WeatherState.BLIND, timeMillis)
+        if (noPosition) {
+            setState(WeatherState.BLIND, timeMillis)
+        } else if (waiting) {
+            return null
+        }
         return pointIfDue(timeMillis)
+    }
+
+    /**
+     * Positions are listened to again from [timeMillis] (the map shown again, the screen on; spec § 4.3): no state and
+     * no point until the first position, or until 3 minutes without any.
+     */
+    fun onListening(timeMillis: Long) {
+        listeningSince = timeMillis
+        pauseMillis = lastMeasureMillis
+        pauseHpa = lastMeasureHpa
     }
 
     /** A position, the pressure being read alongside ([onPressure]); a point every 5 min. */
@@ -139,10 +176,13 @@ class WeatherBarometer(
         timeMillis: Long,
     ): PressurePoint? {
         val accurate = fix.accuracyMeters.let { it == null || it <= config.maxAccuracyMeters }
+        val since = listeningSince
+        val firstAfterPause = since != null && lastFixMillis.let { it == null || it < since }
         lastFixMillis = timeMillis
         val atRest =
             if (accurate) {
                 feedGps(fix, timeMillis)
+                if (firstAfterPause && restWentOn(fix, timeMillis)) carryRest(timeMillis)
                 notePosition(fix, timeMillis) && !pressureJumped(timeMillis)
             } else {
                 // A position this vague may hide a walk: the rest starts again after it.
@@ -150,7 +190,33 @@ class WeatherBarometer(
                 false
             }
         setState(if (atRest) WeatherState.REST else WeatherState.WALK, timeMillis)
+        if (atRest) restPlace = Place(fix.lat, fix.lon)
         return pointIfDue(timeMillis)
+    }
+
+    /**
+     * The first position after a pause: the rest went on if there was one, the phone is where it rested, and the
+     * pressure did not jump since the last measure before the pause (the watch's rule).
+     */
+    private fun restWentOn(
+        fix: Fix,
+        timeMillis: Long,
+    ): Boolean {
+        val place = restPlace ?: return false
+        if (restAltitude == null) return false
+        val beforeMillis = pauseMillis ?: return false
+        val beforeHpa = pauseHpa ?: return false
+        val now = filter.pressureHpa(timeMillis) ?: return false
+        if (timeMillis < beforeMillis || jump(now - beforeHpa, timeMillis - beforeMillis)) return false
+        return near(place.lat, place.lon, fix, max(config.restRadiusMeters, 2.0 * (fix.accuracyMeters ?: 0.0)))
+    }
+
+    /** The window of positions taken as full at the rest's place: the rest goes on from this position. */
+    private fun carryRest(timeMillis: Long) {
+        val place = restPlace ?: return
+        positions.clear()
+        positions.addLast(Position(timeMillis - config.restWindowMillis, place.lat, place.lon))
+        positionsSince = timeMillis - config.restWindowMillis
     }
 
     /** The altitude of the elevation model at the position, from the lookup the altitude makes (every 5 min or 500 m). */
@@ -180,6 +246,7 @@ class WeatherBarometer(
         startMeasure(timeMillis)
         forgetPositions()
         lastFixMillis = null
+        listeningSince = null
         filter.onPressure(hpa, timeMillis)
         val pressure = filter.pressureHpa(timeMillis) ?: return null
         val jumped =
@@ -205,6 +272,8 @@ class WeatherBarometer(
             state = state.code,
             restAltitudeMeters = restAltitude,
             restSinceMillis = restSince,
+            restLatitude = restPlace?.lat,
+            restLongitude = restPlace?.lon,
             lastMeasureMillis = lastMeasureMillis,
             lastMeasureHpa = lastMeasureHpa,
             lastPointMillis = lastPointMillis,
@@ -223,6 +292,7 @@ class WeatherBarometer(
         state = WeatherState.of(snapshot.state)
         restAltitude = snapshot.restAltitudeMeters?.takeIf { it.isFinite() && filter.calibrated }
         restSince = snapshot.restSinceMillis.takeIf { restAltitude != null }
+        restPlace = place(snapshot.restLatitude, snapshot.restLongitude).takeIf { restAltitude != null }
         lastMeasureMillis = snapshot.lastMeasureMillis
         lastMeasureHpa = snapshot.lastMeasureHpa?.takeIf { plausible(it) }
         lastPointMillis = snapshot.lastPointMillis
@@ -235,6 +305,7 @@ class WeatherBarometer(
         if (timeMillis < last || timeMillis - last > config.restartRestAfterMillis) {
             restAltitude = null
             restSince = null
+            restPlace = null
         }
     }
 
@@ -246,6 +317,7 @@ class WeatherBarometer(
         if (newState != WeatherState.REST) {
             restAltitude = null
             restSince = null
+            restPlace = null
             return
         }
         val altitude =
@@ -292,14 +364,21 @@ class WeatherBarometer(
         val since = positionsSince ?: return false
         if (timeMillis - since < config.restWindowMillis) return false
         val radius = max(config.restRadiusMeters, 2.0 * (fix.accuracyMeters ?: 0.0))
-        val limit = radius * radius
+        return positions.all { near(it.lat, it.lon, fix, radius) }
+    }
+
+    /** Whether a position is within [radiusMeters] of [fix]. */
+    private fun near(
+        lat: Double,
+        lon: Double,
+        fix: Fix,
+        radiusMeters: Double,
+    ): Boolean {
         // A few tens of meters: the plane approximation is exact to well under a meter.
         val metersPerDegreeLon = METERS_PER_DEGREE * cos(Math.toRadians(fix.lat))
-        return positions.all { p ->
-            val dy = (p.lat - fix.lat) * METERS_PER_DEGREE
-            val dx = wrapDegrees(p.lon - fix.lon) * metersPerDegreeLon
-            dx * dx + dy * dy <= limit
-        }
+        val dy = (lat - fix.lat) * METERS_PER_DEGREE
+        val dx = wrapDegrees(lon - fix.lon) * metersPerDegreeLon
+        return dx * dx + dy * dy <= radiusMeters * radiusMeters
     }
 
     /** Keeps the pressure of the measure, and one every 10 s over the rest window for [pressureJumped]. */
@@ -354,6 +433,18 @@ class WeatherBarometer(
         )
     }
 
+    private fun place(
+        lat: Double?,
+        lon: Double?,
+    ): Place? =
+        if (lat != null && lon != null && lat.isFinite() && lon.isFinite() && abs(lat) <= QUARTER_TURN &&
+            abs(lon) <= HALF_TURN
+        ) {
+            Place(lat, lon)
+        } else {
+            null
+        }
+
     private fun plausible(hpa: Double): Boolean =
         hpa.isFinite() && hpa >= Atmosphere.MIN_PLAUSIBLE_HPA && hpa <= Atmosphere.MAX_PLAUSIBLE_HPA
 
@@ -370,6 +461,7 @@ class WeatherBarometer(
 
         /** Meters in a degree of latitude (and of longitude at the equator), on the mean Earth radius. */
         const val METERS_PER_DEGREE = 111_195.0
+        const val QUARTER_TURN = 90.0
         const val HALF_TURN = 180.0
         const val FULL_TURN = 360.0
     }

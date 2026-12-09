@@ -104,6 +104,7 @@ class WeatherTestToolTest {
         val after = System.currentTimeMillis() / 60_000L
         assertTrue(story.startsWith("weather story done "), story)
         assertEquals("562", story.field("points"))
+        assertEquals("rest", story.field("state"), "the state of the last point, « au repos » on the screen")
         assertEquals("-4.39", story.field("change"))
         assertEquals("1010.63", story.field("level"))
         assertEquals("no", story.field("armed"))

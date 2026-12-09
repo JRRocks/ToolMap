@@ -131,13 +131,13 @@ class BarometerWatchTest {
     fun `cancelled while positions are listened to, and set again when they stop`() {
         val watch = watch().apply { start() }
         watch.onAppOpened()
-        weather.onStart()
+        weather.onStart(wall)
         assertNull(alarm.at)
         later(30 * 60_000L)
         weather.onStop()
         assertEquals(elapsed + BarometerWatch.INTERVAL_MILLIS, alarm.at)
         // An alarm that goes off while the sensor runs again measures nothing and is not set again.
-        weather.onStart()
+        weather.onStart(wall)
         alarm.at = elapsed
         assertTrue(watch.alarmGoesOff())
         assertEquals(0, measures)

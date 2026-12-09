@@ -54,9 +54,11 @@ class AltitudeServiceTest {
         val fixes = mutableListOf<Fix>()
         val terrains = mutableListOf<Double>()
         val runs = mutableListOf<String>()
+        val startedAt = mutableListOf<Long>()
 
-        override fun onStart() {
+        override fun onStart(timeMillis: Long) {
             runs.add("start")
+            startedAt.add(timeMillis)
         }
 
         override fun onStop() {
@@ -396,6 +398,7 @@ class AltitudeServiceTest {
         service.attach()
         service.attach()
         assertEquals(listOf("start"), weather.runs)
+        assertEquals(listOf(now), weather.startedAt, "the time of the start, from the clock of the service")
         service.detach()
         assertEquals(listOf("start"), weather.runs, "one listener is left")
         settings.value = AppSettings(altitude = AltitudeMode.GPS, alerts = AlertSettings(pressureDropEnabled = false))

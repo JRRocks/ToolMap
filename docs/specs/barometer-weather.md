@@ -123,7 +123,7 @@ l'altitude du moment : le téléphone a pu bouger sans qu'on le voie.
 |---|---|---|
 | **Au repos** | GPS allumé : toutes les positions des 3 dernières minutes à moins de max(30 m, 2 × précision) de la dernière, et pas de saut de pression dans ces 3 minutes. GPS éteint : aucun mouvement vu depuis la mesure précédente | la référence « repos » |
 | **En marche** | GPS allumé, et pas au repos | altitude GPS et relief |
-| **Aveugle** | GPS éteint, et mouvement vu ; ou positions écoutées, mais aucune reçue depuis 3 min | rien : la pression au niveau de la mer est gardée telle quelle, l'altitude suit la pression lue |
+| **Aveugle** | GPS éteint, et mouvement vu ; ou positions écoutées, mais aucune reçue depuis 3 min (comptées depuis la dernière position, ou depuis la reprise de l'écoute si elle est plus récente) | rien : la pression au niveau de la mer est gardée telle quelle, l'altitude suit la pression lue |
 | **Sans mesure** | aucune mesure depuis plus de 15 min | rien (trou dans la courbe) |
 
 **Mouvement vu, GPS éteint** (aucune permission nouvelle) : pendant les 2 s de chaque mesure de la veille,
@@ -133,6 +133,20 @@ l'ordre de 0,3 m/s², à régler sur un vrai téléphone ; `MotionTest`) ; ou bi
 tranche de 10 min depuis la mesure d'avant, 1 hPa au moins. Trop peu de mesures de l'accéléromètre (moins de 20) ou pas
 d'accéléromètre : pris comme un mouvement. L'accéléromètre seul ne demande aucune permission : Android ne la demande
 (« Activité physique ») que pour le podomètre et la reconnaissance d'activité.
+
+**Reprise de l'écoute** (corrigé le 2026-12-09 après l'essai de la session principale, rapport de conception § 19) :
+ToolMap cesse d'écouter les positions quand un écran couvre la carte (Baromètre, Réglages), quand une autre
+application passe devant et quand l'écran s'éteint ; il les écoute de nouveau au retour (`WeatherFeed.onStart`, avec
+l'heure). Jusqu'à la première position, ou jusqu'à 3 min sans aucune : ni état, ni référence, ni point ; le filtre
+suit la pression lue, sa pression au niveau de la mer gardée. À la première position, le repos continue, avec la
+même altitude de repos, s'il durait avant la pause (ni mesure de la veille « porté » ou « saut », ni trou de plus de
+30 min, § 4.2), si cette position est à moins de max(30 m, 2 × précision) de la dernière position du repos, et si la
+pression n'a pas sauté depuis la dernière mesure d'avant la reprise (plus de 1 hPa par tranche de 10 min, 1 hPa au
+moins, comme pour la veille) : le changement de pression de la pause va alors dans la météo. Les positions suivantes
+gardent le repos tant qu'elles restent dans le rayon ; après 3 min, la règle habituelle reprend. Sinon : en marche.
+Auparavant, la première lecture du capteur, avant toute position, donnait « aveugle » et un point « en mouvement,
+sans position » dès 3 min hors de la carte (ou après une mesure de la veille), et le repos repartait de l'altitude du
+moment, la baisse de la pause comprise.
 
 **Saut de pression, GPS allumé** (ajouté en écrivant le code, P41.3.2) : dans un ascenseur, les positions ne bougent
 pas ; 30 m de montée font 3,4 hPa que le repos donnerait à la météo. Plus de 1 hPa d'écart entre la pression du moment
@@ -183,8 +197,9 @@ la pression au niveau de la mer du filtre météo, la pression lue, l'état (§ 
 
 `noBackupFilesDir/barometer/state.json` (≈ 300 octets), écrit de façon atomique après chaque mesure de la veille, à
 chaque point et quand le capteur s'arrête (plus aucune position écoutée : la veille prend la suite d'où en était la
-mesure continue, même si Android tue le processus entre les deux) : le filtre météo (pression au niveau de la mer, variance, heure, refus, heure de la dernière référence de
-chaque source), le repos (altitude, depuis quand), la dernière mesure (heure, pression), l'épisode d'alerte (réarmé ou
+mesure continue, même si Android tue le processus entre les deux) : le filtre météo (pression au niveau de la mer,
+variance, heure, refus, heure de la dernière référence de chaque source), le repos (altitude, depuis quand, dernière
+position au repos : § 4.3, reprise de l'écoute), la dernière mesure (heure, pression), l'épisode d'alerte (réarmé ou
 non, heure de la dernière alerte). Android tue le processus de ToolMap entre deux mesures de la veille : chaque mesure
 repart de ce fichier.
 
@@ -580,12 +595,12 @@ aperçu ne la place (sous la courbe ? dans la bulle d'un trou ?). La courbe mont
   nouvelle hors de `Atmosphere` : rien à porter dans le moteur natif (ADR-119).
 - **`:data`, paquet `fr.toolmap.data.weather`** : `PressureHistoryStore` (fichier, compaction), `WeatherStateStore`
   (`state.json`), `WeatherService`, nourri par `AltitudeService` (mêmes mesures, mêmes positions, même relevé du
-  relief, par l'interface `WeatherFeed` : `onStart`, `onPressure`, `onFix`, `onTerrain`, `onStop`) et par la veille
-  (`onWatchMeasure`, qui rend la main une fois le point et l'état écrits). Les appelants ne font que déposer leurs
-  événements dans une file ; une seule coroutine les traite dans l'ordre, lit les fichiers au premier et les écrit.
-  `measuring` dit si le capteur tourne (la veille n'a alors rien à faire), `status` donne l'historique à l'écran.
-  `BarometerWatch`, la veille (§ 7.3) : quand elle est voulue, son alarme et sa mesure, derrière les interfaces
-  `WatchAlarm` et `WatchSensors` (testée sans Android) ; `WatchStateStore` (`watch.json`).
+  relief, par l'interface `WeatherFeed` : `onStart` avec l'heure de la reprise de l'écoute, `onPressure`, `onFix`,
+  `onTerrain`, `onStop`) et par la veille (`onWatchMeasure`, qui rend la main une fois le point et l'état écrits). Les
+  appelants ne font que déposer leurs événements dans une file ; une seule coroutine les traite dans l'ordre, lit les
+  fichiers au premier et les écrit. `measuring` dit si le capteur tourne (la veille n'a alors rien à faire), `status`
+  donne l'historique à l'écran. `BarometerWatch`, la veille (§ 7.3) : quand elle est voulue, son alarme et sa mesure,
+  derrière les interfaces `WatchAlarm` et `WatchSensors` (testée sans Android) ; `WatchStateStore` (`watch.json`).
 - **`:app`** : `AndroidWatchAlarm` (`setAndAllowWhileIdle`), `AndroidWatchSensors` (2 s de baromètre et
   d'accéléromètre), `BarometerAlarmReceiver`, `BarometerBootReceiver` (récepteur nouveau : démarrage du téléphone et
   mise à jour), `WeatherModule` ; `ToolMapApp` lance la veille dans le processus principal, `MainActivity` lui dit
@@ -648,7 +663,7 @@ aperçu ne la place (sous la courbe ? dans la bulle d'un trou ?). La courbe mont
   | `story` | l'histoire des aperçus remplace l'historique, sa fin à l'heure de l'appel : 72 h, 562 points, l'alerte de 04:25 donnée 2 h 05 avant la fin (pas de seconde alerte tant que la pression n'est pas remontée) |
   | `drop [hPa]`, `rise [hPa]` | les 3 dernières heures refaites pour que la tendance vaille exactement −x ou +x hPa (par défaut : le seuil + 1 hPa, et 1 hPa), puis un point maintenant, qui passe par l'alerte comme une vraie mesure (notification, bandeau, une par épisode) |
   | `clear` | historique vide, alerte réarmée, sans cloche |
-  | `status` | points, première et dernière heure, pression, tendance, alerte armée, cloche, notification dans le volet, bandeau, réglages (alerte, seuil, veille, unité) |
+  | `status` | points, première et dernière heure, état du dernier point (`state=rest`, `walk`, `blind`), pression, tendance, alerte armée, cloche, notification dans le volet, bandeau, réglages (alerte, seuil, veille, unité) |
   | `unit hpa\|mmhg\|inhg`, `alert on\|off`, `watch on\|off` | l'unité, « Alerte de chute de pression », « Mesurer aussi GPS éteint » |
   | `sensor` | une lecture du baromètre de l'appareil (« none » sans capteur) |
 
@@ -677,6 +692,12 @@ aperçu ne la place (sous la courbe ? dans la bulle d'un trou ?). La courbe mont
 - Écran court (l'émulateur de la CI : 320 × 640 dp, 160 dpi ; les aperçus : 411 × 914 dp) : l'écran « Baromètre » et
   Réglages ▸ Alertes défilent ; `baro.sh` prend alors aussi leur bas (`06-barometre-24h-bas.png`,
   `12-reglages-alertes-bas.png`) et fait défiler l'écran avant d'appuyer sur « Seuil d'alerte ».
+
+**Reprise de l'écoute (§ 4.3, corrigé le 2026-12-09), à la main** : position allumée sur la carte, immobile 4 min au
+moins ; ouvrir le Baromètre 4 min et, pendant ce temps, baisser le baromètre virtuel de 0,3 hPa (`adb emu sensor set
+pressure …` ; un pas de plus de 1 hPa serait un saut, donc un mouvement) ; revenir sur la carte : aucun point avant la
+première position, puis « au repos » (`weather status` : `state=rest`) ; au bout de 10 min, `level=` plus bas d'environ
+0,3 hPa (un peu plus en altitude : 0,35 hPa vers 1200 m, où 1 hPa lu en fait 1,16 au niveau de la mer).
 
 ### 11.3 Seulement sur un vrai téléphone
 

@@ -73,26 +73,26 @@ class WeatherServiceTest {
         service: WeatherService,
         minutes: Int,
     ) {
-        service.onStart()
+        service.onStart(t0)
         for (second in 0 until minutes * 60) {
             val t = t0 + second * 1000L
             service.onPressure(station(weather(t)), t)
-            if (second % 5 == 0) {
-                val fix =
-                    Fix(
-                        lat = 45.0,
-                        lon = 6.5,
-                        ele = ALTITUDE,
-                        timeMillis = t,
-                        accuracyMeters = 5.0,
-                        verticalAccuracyMeters = 5.0,
-                        eleIsMsl = true,
-                    )
-                service.onFix(fix, t)
-            }
+            if (second % 5 == 0) service.onFix(fix(t), t)
         }
         service.onStop()
     }
+
+    /** A position at the bivouac, at [millis]. */
+    private fun fix(millis: Long) =
+        Fix(
+            lat = 45.0,
+            lon = 6.5,
+            ele = ALTITUDE,
+            timeMillis = millis,
+            accuracyMeters = 5.0,
+            verticalAccuracyMeters = 5.0,
+            eleIsMsl = true,
+        )
 
     /** Measures of the watch at rest every 10 min over ]from ; to], in minutes after t0. */
     private fun watch(
@@ -237,6 +237,28 @@ class WeatherServiceTest {
         assertNull(update)
         val state = WeatherSnapshotCodec.decodeOrNull(File(dir, WeatherFiles.STATE).readText())
         assertEquals(t, state!!.lastMeasureMillis)
+    }
+
+    @Test
+    fun `back on the map after a pause the rest goes on, and the weather of the pause stays in the curve`() {
+        val dir = File(temp.root, "a")
+        val service = service(dir)
+        // At rest on the map for 10 minutes, then 4 minutes on another screen (rapport de conception, § 19).
+        continuous(service, 10)
+        val before = service.status.value.seaLevelHpa!!
+        val back = t0 + 14 * 60_000L
+        service.onStart(back)
+        // The weather fell by 0.3 hPa meanwhile, slowly; readings at once, the first position 5 seconds later.
+        for (second in 0 until 600) {
+            val t = back + second * 1000L
+            service.onPressure(station(1014.7), t)
+            if (second >= 5 && second % 5 == 0) service.onFix(fix(t), t)
+        }
+        val after = service.status.value.points.filter { it.minute >= back / 60_000L }
+        assertTrue(after.isNotEmpty())
+        assertTrue(after.all { it.state == WeatherState.REST }, "${after.map { it.state }}")
+        assertEquals(before - 0.3, service.status.value.seaLevelHpa!!, 0.05)
+        assertTrue(problems.isEmpty(), "$problems")
     }
 
     /** A point at rest of the testing tools: [minute] after t0, at the sea-level pressure [hpa]. */

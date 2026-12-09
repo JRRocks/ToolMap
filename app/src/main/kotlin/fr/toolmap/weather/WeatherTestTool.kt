@@ -34,8 +34,8 @@ import javax.inject.Inject
  *   point taken as a measure's would be: the notification and the banner when the alert is armed (once per episode);
  * - `rise [hPa]`: the same, up by 1 hPa by default: the alert is armed again;
  * - `clear`: no history, the alert armed, no bell;
- * - `status`: the history, the tendency, the alert (armed, the bell, the notification and the banner shown) and the
- *   settings of the barometer;
+ * - `status`: the history and the state of its last point, the tendency, the alert (armed, the bell, the notification
+ *   and the banner shown) and the settings of the barometer;
  * - `unit hpa|mmhg|inhg`, `alert on|off`, `watch on|off`: the settings « Unité de pression », « Alerte de chute de
  *   pression » and « Mesurer aussi GPS éteint »;
  * - `sensor`: the median pressure the barometer reads over 2 s (on an emulator, `adb emu sensor set pressure …`).
@@ -118,6 +118,7 @@ class WeatherTestTool
                 "points=${points.size}",
                 "from=${points.firstOrNull()?.minute?.let(::clock) ?: "-"}",
                 "to=${last?.let(::clock) ?: "-"}",
+                "state=${points.lastOrNull()?.state?.name?.lowercase(Locale.ROOT) ?: "-"}",
                 "level=${last?.let { PressureTendency.level(points, it) }?.let(::hpa) ?: "-"}",
                 "change=${last?.let { PressureTendency.change(points, it) }?.let(::signed) ?: "-"}",
                 "armed=${yesNo(status.alertArmed)}",

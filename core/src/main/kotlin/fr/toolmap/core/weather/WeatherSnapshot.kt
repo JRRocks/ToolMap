@@ -24,6 +24,9 @@ data class WeatherSnapshot(
     /** The rest: the altitude given back at each measure, and since when. */
     val restAltitudeMeters: Double? = null,
     val restSinceMillis: Long? = null,
+    /** The last position at rest, in degrees: back there after a pause, the rest goes on (spec § 4.3). */
+    val restLatitude: Double? = null,
+    val restLongitude: Double? = null,
     /** The last measure: when, and the pressure read (hPa). */
     val lastMeasureMillis: Long? = null,
     val lastMeasureHpa: Double? = null,

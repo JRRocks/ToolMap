@@ -125,7 +125,7 @@ class AltitudeService(
             .distinctUntilChanged()
             .collectLatest { wanted ->
                 if (wanted) {
-                    weather?.onStart()
+                    weather?.onStart(clock())
                     try {
                         pressure.pressures().collect { hpa ->
                             val now = clock()

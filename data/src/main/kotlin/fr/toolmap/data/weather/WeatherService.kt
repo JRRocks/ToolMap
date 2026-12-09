@@ -24,8 +24,11 @@ import kotlinx.coroutines.launch
  * model as the altitude's own filter. The times are the wall clock's, in milliseconds.
  */
 interface WeatherFeed {
-    /** The sensor starts: readings and positions follow, until [onStop]. */
-    fun onStart()
+    /**
+     * The sensor starts at [timeMillis]: readings and positions follow, until [onStop]. Positions are listened to again
+     * from then (the map shown again, the screen on): the first one says whether the phone moved meanwhile (spec § 4.3).
+     */
+    fun onStart(timeMillis: Long)
 
     /** The sensor stops (no position listened to any more): Android may end the process soon after. */
     fun onStop()
@@ -104,6 +107,10 @@ class WeatherService(
 
         data object Save : Event
 
+        class Start(
+            val millis: Long,
+        ) : Event
+
         class Pressure(
             val hpa: Double,
             val millis: Long,
@@ -157,8 +164,9 @@ class WeatherService(
         }
     }
 
-    override fun onStart() {
+    override fun onStart(timeMillis: Long) {
         sensorOn.value = true
+        queue(Event.Start(timeMillis))
     }
 
     /** Writes the state at once: the watch, in a process started again later, goes on from the last reading. */
@@ -236,6 +244,11 @@ class WeatherService(
         val update =
             when (event) {
                 Event.Load, Event.Save, is Event.Replace -> {
+                    null
+                }
+
+                is Event.Start -> {
+                    monitor.onListening(event.millis)
                     null
                 }
 

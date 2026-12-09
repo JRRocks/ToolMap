@@ -45,6 +45,9 @@ class WeatherMonitor(
     /** The state at [timeMillis] ([WeatherBarometer.state]). */
     fun state(timeMillis: Long): WeatherState = barometer.state(timeMillis)
 
+    /** Positions are listened to again from [timeMillis] ([WeatherBarometer.onListening]). */
+    fun onListening(timeMillis: Long) = barometer.onListening(timeMillis)
+
     /** A reading of the sensor while positions are listened to; [alertThresholdHpa] `null` when the alert is off. */
     fun onPressure(
         hpa: Double,
