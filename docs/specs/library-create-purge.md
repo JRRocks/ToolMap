@@ -1,8 +1,9 @@
 # Bibliothèque : créer depuis la liste, effacer les tuiles d'une zone (P41.15, proposition A13)
 
-Statut : **conception du 2026-12-08, en attente des choix de l'utilisateur**. Rien n'est codé. Aperçus, questions et
-rapport : `docs/previews/p41-waypoints/`. « Q13 »… renvoient à `questions.md` ; la variante écrite ici est celle que je
-recommande. Les photos des waypoints (A10) sont dans `docs/specs/waypoint-photos.md`.
+Statut : **conception du 2026-12-08, choix de l'utilisateur du 2026-12-09 appliqués** : Q13 A, Q14 A, Q15 A, Q16 A
+(transmis par la session maître). Rien n'est codé. Aperçus, questions et rapport : `docs/previews/p41-waypoints/`.
+« Q13 »… renvoient à `questions.md` ; la variante écrite ici est la variante choisie, les autres restent décrites,
+marquées « non retenue ». Les photos des waypoints (A10) sont dans `docs/specs/waypoint-photos.md`.
 
 Les aperçus sont dessinés sur les captures de l'application réelle (APK 0.4.293, émulateur, 411 × 914 dp, en français :
 `docs/previews/p41-captures/`). Les nombres s'écrivent comme l'application les écrit (`formatBytes` : « 7,2 Mo »,
@@ -30,7 +31,7 @@ liste : 🕳️ (seulement depuis la carte) » ; « STORAGE … 🕳️ purge pa
 
 ### Ce que l'on fait
 
-- Variante A de Q13 (aperçus `09-bibliotheque-A.png`, `09-bibliotheque-A-creer.png`) : un **bouton flottant
+- Q13 A, choisie (aperçus `09-bibliotheque-A.png`, `09-bibliotheque-A-creer.png`) : un **bouton flottant
   « Nouveau »** (étendu, pétrole, 56 dp, coins de 14 dp, à 16 dp du bord droit, au-dessus de la barre de gestes), comme
   « Nouvelle zone » des Téléchargements. Il ouvre une feuille « Créer » (lignes de 64 dp, icônes en
   `onSurfaceVariant` comme les feuilles de l'application) :
@@ -62,15 +63,15 @@ liste : 🕳️ (seulement depuis la carte) » ; « STORAGE … 🕳️ purge pa
 - La liste vide garde son texte, « Importer un fichier… » et « Dessiner un itinéraire sur la carte » ; le bouton
   « Nouveau » y est aussi (aperçu `09-bibliotheque-vide.png`). Thème sombre : `09-bibliotheque-sombre.png` (bouton
   turquoise clair, texte sombre, comme les boutons pleins sombres de l'application).
-- **Waypoint depuis la liste** (Q14, variante A, aperçus `10-waypoint-liste.png`, `10-waypoint-liste-centre.png`) : le
+- **Waypoint depuis la liste** (Q14 A, choisie, aperçus `10-waypoint-liste.png`, `10-waypoint-liste-centre.png`) : le
   dialogue « Nouveau waypoint » s'ouvre sur la liste, clavier sorti, nom « Waypoint 1 » choisi ; l'écran se raccourcit
   au-dessus du clavier et les boutons Annuler, Y aller, Enregistrer restent visibles. La position est **votre
   position** si le GPS en a une de moins de 2 minutes, sinon **le centre de la carte** (sa dernière vue) ; une puce sous
   les coordonnées le dit (« Votre position · ± 5 m » ou « Centre de la carte », icône d'échange) et se touche pour passer
   de l'un à l'autre ; l'altitude suit (« 1035 m · relief », crayon pour la changer) ; le menu « DD » des coordonnées et
   leur saisie restent là. Dessous : « Ajouter une photo », « Ajouter une description ».
-- Variante B de Q14 (aperçu `10-waypoint-liste-B.png`) : toujours le centre de la carte, puce sans échange. Variante C
-  (aperçu `10-waypoint-liste-C.png`) : toujours votre position ; sans position, « En attente de votre position… » et
+- Non retenues : Q14 B (aperçu `10-waypoint-liste-B.png`), toujours le centre de la carte, puce sans échange ; Q14 C
+  (aperçu `10-waypoint-liste-C.png`), toujours votre position ; sans position, « En attente de votre position… » et
   « Saisir les coordonnées », « Y aller » et « Enregistrer » grisés jusqu'à la première position.
 - Enregistrer laisse sur la liste, l'élément nouveau en vue et surligné un instant (`secondaryContainer`), avec
   « Waypoint enregistré. » et l'action « **Voir sur la carte** » (chaîne `waypoint_saved` d'aujourd'hui ; aperçu
@@ -79,8 +80,8 @@ liste : 🕳️ (seulement depuis la carte) » ; « STORAGE … 🕳️ purge pa
   dernière ligne, son œil et son ⋮ restent au-dessus du bouton.
 - Trace et itinéraire : la carte s'ouvre sur sa dernière vue, en mode dessin ; une fois enregistrés, ils sont sur la
   carte comme aujourd'hui (on ne revient pas à la liste).
-- Variante B de Q13 (aperçu `09-bibliotheque-B.png`) : un « + » dans la barre du haut, à gauche de la recherche ; les
-  compteurs se coupent (« 7 traces · aucun itinéraire · 10 way… »). Variante C (aperçu `09-bibliotheque-C.png`) :
+- Non retenues : Q13 B (aperçu `09-bibliotheque-B.png`), un « + » dans la barre du haut, à gauche de la recherche ; les
+  compteurs se coupent (« 7 traces · aucun itinéraire · 10 way… »). Q13 C (aperçu `09-bibliotheque-C.png`) :
   « + Nouveau dossier » devient « + Nouveau… », qui ouvre la même feuille et défile avec la liste.
 
 ### Tests
@@ -116,7 +117,7 @@ dossier y reste, la trace dessinée commencée depuis un dossier y est enregistr
 - Page « Hors ligne » du panneau Cartes (capture `hors-ligne-clair.jpg`, aperçu `12-hors-ligne-actuel.png`) : Mode
   hors ligne, Couverture, « **Enregistrer une zone · Pour l'utiliser hors ligne** », Téléchargements, Stockage.
 
-### Ce que l'on fait (Q15, variante A : deux entrées)
+### Ce que l'on fait (Q15 A, choisie : deux entrées)
 
 1. **Stockage hors ligne**, ⋮ d'une carte : « **Effacer une zone…** » entre « Effacer les tuiles de plus de 30 j » et
    « Tout effacer » (aperçu `11-stockage-menu.png`). La carte s'ouvre avec le **cadre** d'« Enregistrer une zone »
@@ -129,8 +130,8 @@ dossier y reste, la trace dessinée commencée depuis un dossier y est enregistr
      tuiles, légères) ;
    - « Cartes · OpenStreetMap · 1 sur 1 » : les cartes qui ont des tuiles dans le cadre, cochables, celle d'où l'on
      vient cochée ; un stockage partagé le dit, comme l'écran du stockage ;
-   - bouton **Effacer la zone**, **pétrole** comme « Enregistrer la zone » : l'application n'a pas de bouton rouge.
-     Choix montré, non recommandé : cadre, poignées, curseur et bouton en couleur d'erreur (aperçu
+   - bouton **Effacer la zone**, **pétrole** comme « Enregistrer la zone » (Q16 A, choisie) : l'application n'a pas de
+     bouton rouge. Non retenu : cadre, poignées, curseur et bouton en couleur d'erreur (Q16 B, aperçu
      `12-purge-A-rouge.png`) ;
    - confirmation au style de l'application (aperçu `12-purge-confirmation.png`) : titre « OpenStreetMap », « Effacer
      36 tuiles (1,0 Mo) de « OpenStreetMap » dans le cadre, zooms 13 à 17 ? Elles ne seront plus disponibles hors
@@ -151,12 +152,12 @@ même stockage est mis en pause pendant l'effacement. Résultat (aperçu `12-pur
 OpenStreetMap à 6,2 Mo · 211 tuiles, « Tuiles de ToolMap : 6,9 Mo », et « Tuiles effacées : 36 · 1,0 Mo libérés »
 (chaîne `storage_purged_count` d'aujourd'hui, poids ajouté).
 
-Variante B de Q15 (aperçus `12-purge-B.png`, `12-hors-ligne-B.png`) : un seul outil de zone, nommé « **Zone hors
+Non retenue : Q15 B (aperçus `12-purge-B.png`, `12-hors-ligne-B.png`), un seul outil de zone, nommé « **Zone hors
 ligne** » : le bandeau porte ce nom, un choix « Enregistrer | Effacer » se place sous lui (la feuille grandit de 56 dp,
 les + − montent avec elle), puis vient la feuille de l'action choisie ; l'entrée de la page Hors ligne devient « Zone
-hors ligne · Enregistrer ou effacer les tuiles d'une zone ». En variante A, le bandeau et l'entrée gardent
+hors ligne · Enregistrer ou effacer les tuiles d'une zone ». Avec Q15 A, le bandeau et l'entrée gardent
 « Enregistrer une zone · Pour l'utiliser hors ligne », et l'effacement passe par le stockage et les téléchargements.
-Variante C : A et B.
+Q15 C (A et B) n'est pas retenue non plus.
 
 ### Tests
 

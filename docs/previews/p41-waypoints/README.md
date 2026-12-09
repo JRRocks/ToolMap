@@ -3,12 +3,20 @@
 Conception de P41.14 et P41.15 (photos des waypoints, partage, groupe, sauvegarde ; création et effacement depuis la
 bibliothèque). Rien de ce dossier n'entre dans l'application.
 
-- `index.html` : les 70 aperçus, rangés par sujet ; `img/` : leurs PNG (822 × 1828, 2 px par dp).
+- `index.html` : les 77 aperçus, rangés par sujet, avec les choix du 9 décembre (« choisie », « non retenue », Q17 et
+  Q18 à trancher) ; `img/` : leurs PNG (822 × 1828, 2 px par dp).
 - `assets/` : scripts de dessin des aperçus (`p41.js`, `p41-ui.js`, `p41-ecrans.js`, `kit.js`, `icones.js`), barres
   d'état, liste de la bibliothèque sans menu, photos de `07-qualite`.
 - `outils/` : scripts qui font les barres d'état et la liste sans menu.
 - `questions.md` : les choix à faire ; `rapport.md` : ce qui a été fait, mesuré et vérifié.
-- Les captures de l'application sont dans `../p41-captures/`.
+- Les captures de l'application sont dans `../p41-captures/`. Les 15 qui montraient le SCAN 25 de l'IGN en sont
+  retirées le 2026-12-09 (règle 11 du plan ; liste au § 16 de `rapport.md`) ; aucun aperçu ne s'en servait.
+
+## Cartes
+
+Les cartes des aperçus sont celles des captures de l'application, sur OpenStreetMap : © les contributeurs
+d'OpenStreetMap, données sous licence ODbL (https://www.openstreetmap.org/copyright). Aucun aperçu ne montre le
+SCAN 25 de l'IGN.
 
 ## Photos
 

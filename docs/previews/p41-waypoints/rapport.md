@@ -175,17 +175,17 @@ Tous les écrans racontent la même sortie, avec les mêmes valeurs d'un écran 
 | Téléphone | celui des captures : émulateur, 411 × 914 dp, ToolMap 0.4.293 en français |
 | Votre position | centre de Chamonix (45.9237, 6.8694, 1035 m, lieu public) : la position de l'émulateur des captures |
 | Waypoint « Aiguille du Midi » | 45.87861, 6.88750, 3842 m, « Gare du telepherique » ; depuis votre position : 5,21 km, cap 164° S |
-| Ses photos | 1 : l'arête, 240° SW, prise avec ToolMap le 8 déc. à 10:42, à 45.87942, 6.88951 (180 m du waypoint) ; 2 : la vallée, 344° N, 11:05 ; 3 : un panneau, de la galerie, sans direction, 11:20 |
+| Ses photos | 1 : l'arête, 240° SW, prise avec l'appareil photo du téléphone le 8 déc. à 10:42, à 45.87942, 6.88951 (180 m du waypoint), direction visée au retour ; 2 : la vallée, 344° N, 11:05, direction réglée à la main ; 3 : un panneau, choisi dans la galerie, sans direction, 11:20. Originaux dans la galerie : album « ToolMap » (1, 2 et la photo de « Séracs »), « Appareil photo » (3) ; exemple de 4000 × 3000 · 3,6 Mo chacun (3 à 12 Mo selon le téléphone). `02-direction` : une photo 4, prise sur l'arête comme la 1re (choix du 9 décembre, § 16) |
 | Autres waypoints | « Séracs » (1 photo, 200°) ; « Abri Simond » (importé d'un GPX, lien « Fiche de l'abri · refuges.info ») |
 | Bibliothèque | le dossier du GPX de démonstration (7 traces, 7 waypoints), puis « Séracs », « Aiguille du Midi », « Abri Simond », du plus récent au plus ancien comme la liste les range : « 7 traces · aucun itinéraire · 10 waypoints », 11 après « Waypoint 1 » ; les captures disent 8 waypoints : les quatre « actuel » sont retouchés et le disent (§ 12, point 4) |
-| Photos des waypoints | 4 photos, 2,0 Mo ; KMZ d'« Aiguille du Midi » et ses 3 photos : 1,5 Mo |
+| Photos des waypoints | 4 photos : originaux 14,4 Mo, dans la galerie ; copies de ToolMap 2,0 Mo (Q17 A) ; KMZ d'« Aiguille du Midi » et ses 3 originaux : 10,8 Mo (1,5 Mo avec des copies, avant le choix de Q3 B) |
 | Groupe | « Pixel 8 » ; son point « Crevasse ouverte », encore 1 h 40 ; photo envoyée : 480 × 360 · 10 Ko (Q9 A) |
 | Nouveau waypoint | « Waypoint 1 » : votre position (± 5 m, 1035 m · relief) ou le centre de la carte (45.877540, 6.885960, 3760 m · relief) |
 | Cartes hors ligne | OpenStreetMap 7,2 Mo · 247 tuiles · zooms 7 à 17 ; Terrarium (altitudes) 296 Ko · 2 tuiles · zoom 13 ; SnowBase Map 192 Ko · 1 tuile · zoom 12 ; IGN Photographies aériennes 156 Ko · 1 tuile · zoom 12 |
 | Stockage | 2,6 Go utilisés sur 8,3 Go ; tuiles de ToolMap 7,9 Mo · 4 cartes ; 5,7 Go libres |
 | Effacer une zone | dans le cadre : 36 tuiles · 1,0 Mo · zooms 13 à 17 (une tuile fait 3,4 km au zoom 13, le cadre 7,7 × 8,2 km) ; après : OpenStreetMap 6,2 Mo · 211 tuiles, tuiles de ToolMap 6,9 Mo |
 | Téléchargements | « Zone du 8 déc. 2026 à 18:11 » : 19 tuiles · 299 Ko · OpenStreetMap · le 8 déc. (captures `telechargements.jpg` et `telechargements-menu.jpg`) |
-| Sauvegarde | données 149 Ko ; cartes hors ligne 7,2 Mo (OpenStreetMap cochée) ; 7,4 Mo en tout, 9,4 Mo avec les photos ; « Sans les cartes hors ligne : 149 Ko » (2,1 Mo avec les photos) |
+| Sauvegarde | données 149 Ko ; cartes hors ligne 7,2 Mo (OpenStreetMap cochée) ; 7,4 Mo en tout, 9,4 Mo avec les copies des photos ; « Sans les cartes hors ligne : 149 Ko » (2,1 Mo avec les copies) ; avec les originaux (Q17 B) : 21,8 Mo, 14,5 Mo sans les cartes |
 
 Les photos des waypoints sont des **dessins** (une arête, une vallée, un panneau, des séracs, une crevasse) : ni lieu ni
 personne réels. Seul `07-qualite.png` montre de vraies photos.
@@ -910,7 +910,115 @@ Vérifications :
   de l'auteur et l'adresse de sa page, lus dans le fichier `copyright`, n'y figurent pas (recherche faite sans les
   écrire) ; `.conception-privee` est toujours à la racine.
 
-## 16. Les choix du 9 décembre (en cours)
+## 16. Les choix du 9 décembre
 
-Travail en cours : aperçus alignés sur les réponses (index, 77 écrans) ; spécifications, `questions.md` (Q17, Q18) et
-la suite de cette section à venir.
+Message de la session maître du 9 décembre : les réponses de l'utilisateur à Q1 à Q16, deux notes à dessiner (Q4 et
+Q5), et la règle 11 du plan (aucune image nouvelle ne montre le SCAN 25 de l'IGN). Commits `e26915a` (aperçus, captures
+retirées) et suivant (spécifications, questions, ce rapport).
+
+### Les réponses et ce qu'elles changent
+
+| Question | Réponse | Ce qui change |
+|---|---|---|
+| Q1 | A, bande de vignettes | rien à redessiner ; B et C marquées « non retenue » |
+| Q2 | B, appareil photo du téléphone | `02-ajout` : « Prendre une photo · Appareil photo du téléphone, puis la direction » ; nouvel écran `02-direction` ; `02-viseur*` et `02-ajout-C` non retenus ; spécification § 5 réécrite |
+| Q3 | B, l'original (3 à 12 Mo) | l'original reste dans la galerie ; les photos qui sortent de ToolMap sont les originaux : KMZ de 10,8 Mo au lieu de 1,5 (`05-partage-A`, `05-exporter`) ; `07-qualite` parle de la copie de ToolMap et donne les originaux |
+| Q4 | pas de choix : dossier dans la galerie | album « ToolMap » (`DCIM/ToolMap`) ; visionneuse : « Dans la galerie · Album ToolMap · 4000 × 3000 · 3,6 Mo », ⋮ « Ouvrir dans la galerie » et « Retirer du waypoint » ; la note dessinée en section 14 ; reste **Q17** |
+| Q5 | A, avec « Les côtes apparaise à un certain zoom, 17 » | `04-cone-17-office` et `04-cone-17-toucher` ; **Q18** |
+| Q6 à Q16 | A | variantes A marquées « choisie », les autres « non retenue », pâlies dans `index.html` et rangées en fin de section ; spécifications au même pas |
+
+Q2 B disait « pas de direction : elle ne pourrait être lue qu'au retour, une fois le téléphone baissé ». Avec ce choix,
+la direction se donne au retour par un geste voulu, pas par une lecture à l'insu : on vise de nouveau ce que montre la
+photo, quelques secondes après, au même endroit, ou on tourne le cône d'un doigt ; ✕ garde la photo sans direction.
+C'est l'écran `02-direction`, un outil sur la carte construit comme « Enregistrer une zone ».
+
+Deux contraintes d'Android trouvées en écrivant le § 5 de la spécification : ToolMap déclare déjà la permission
+`CAMERA` (QR codes), et Android refuse alors `ACTION_IMAGE_CAPTURE` tant qu'elle n'est pas accordée : ToolMap doit la
+demander d'abord ; et sur Android 8 et 9, écrire dans la galerie demande `WRITE_EXTERNAL_STORAGE`.
+
+### La note de Q4 dessinée (section 14 de `index.html`)
+
+| Ce que demande la note | Image |
+|---|---|
+| Où la photo est rangée | `14-galerie.png` : schéma de la galerie (elle change d'un téléphone à l'autre), l'album « ToolMap » et ses 3 photos, le panneau resté dans « Appareil photo », le fichier `ToolMap_20261208_104212.jpg` (4000 × 3000 · 3,6 Mo) ; `03-visionneuse.png` dit où est l'original |
+| Ce que ToolMap garde | Q17 : copie de 2048 px (A, recommandée), rien (B), copie entière (C) ; `07-qualite.png` montre la copie |
+| Si elle est effacée de la galerie | `14-galerie-effacee-A.png` (la copie prend le relais) ; `14-galerie-effacee-B.png` (« Effacée », le cône disparaît) |
+| La sauvegarde (Q11) | `08-sauvegarde-A.png` : les copies, 2,0 Mo ; `14-sauvegarde-originaux.png` : les originaux, 14,4 Mo, 21,8 Mo en tout |
+| La question qui resterait | Q17, en tête de `questions.md` |
+
+### La note de Q5 dessinée (section 4)
+
+La capture `waypoint-sur-la-carte.jpg` est au zoom 17 de l'application (1:10 527 ; le zoom affiché est celui des tuiles
+de 256 px, `fr.toolmap.core.geo.ZoomMapping`, et MapLibre compte autrement : la couche des cônes prendra
+`minZoom(mapping.toCameraZoom(17.0))`). Les deux images sont donc à ce zoom : `04-cone-17-office.png` (tous les cônes
+dessinés d'office, A, recommandée) et `04-cone-17-toucher.png` (« Séracs » touché, ses cônes seulement, B). Au-dessous
+du zoom 17, les deux lectures donnent la même carte, la pastille seule : il faudrait une capture au zoom 16 pour la
+dessiner (demandée plus bas). Q18, en tête de `questions.md`, pose le choix.
+
+### Les captures du SCAN 25
+
+Retirées de la branche (`git rm`, commit `e26915a`) : 15 captures de `docs/previews/p41-captures/`, trouvées en regardant
+les 92 captures une à une et en lisant leur légende dans le `README.md` de ce dossier :
+
+`cartes-et-calques-rando-hiver.jpg`, `conditions-snowbase.jpg`, `conditions-zoom-altitude-et-ou.jpg`,
+`conditions-zoom-altitude-sombre.jpg`, `croquis-forme-zone.jpg`, `dialogue-zoom-du-calque.jpg`, `fiche-ign-pentes.jpg`,
+`rando-hiver-z10-chamonix-zermatt.jpg`, `rando-hiver-z11-chamonix.jpg`, `rando-hiver-z14.jpg`,
+`rando-hiver-z14-reference.jpg`, `rando-hiver-z14-sans-ign-pentes.jpg`, `rando-hiver-z14-ign-pentes-100.jpg`,
+`rando-hiver-z14-sans-snowbase.jpg`, `rando-hiver-z14-mode-nuit.jpg`.
+
+- Le message en comptait seize. Deux autres sont au bord et restent : `rando-hiver-z14-snowbase-toutes-altitudes.jpg`
+  (SnowBase Map à toutes les altitudes : la vallée est dessinée par SnowBase, IGN Pentes et les traces par-dessus, pas
+  de SCAN 25) et `cartes-et-calques-rando-hiver-modifie.jpg` (la liste de « Rando Hiver (modifié) » n'a pas le SCAN 25 :
+  IGN Pentes, Traces_ski_yeti_api, Pistes Layer, SnowBase Map, OpenStreetMap ; la carte au-dessus est OpenStreetMap).
+  Si la seizième est une autre capture, son nom suffit : je la retire.
+- Le `README.md` de `p41-captures` (le vôtre) décrit encore les 15 : je n'y ai pas touché.
+- Aucun aperçu de `p41-waypoints` ne se servait de ces captures (aucun script ne les nomme) : rien à refaire. Les
+  aperçus sont dessinés sur des captures d'OpenStreetMap (`waypoint-sur-la-carte.jpg`, `enregistrer-une-zone.jpg`…) ;
+  `README.md` et l'introduction de `index.html` donnent le crédit d'OpenStreetMap (© les contributeurs
+  d'OpenStreetMap, ODbL).
+- Pas de carte nouvelle : `tile.openstreetmap.org` est refusé par le réseau de cette session (le mandataire répond 403) ;
+  je n'ai pas cherché à le contourner.
+
+### Captures demandées sur l'émulateur
+
+1. « Aiguille du Midi » au **zoom 16**, centrée comme `waypoint-sur-la-carte.jpg` (45.87754, 6.88596), sur
+   OpenStreetMap, sans fiche ouverte : pour dessiner la carte au-dessous du zoom 17, la même dans les deux lectures de
+   Q18 (pastilles seules).
+2. Facultatif : la même carte au zoom 18, si l'on veut voir les cônes de près avant de trancher Q18.
+
+### Images
+
+- Nouvelles (7) : `02-direction`, `04-cone-17-office`, `04-cone-17-toucher`, `14-galerie`, `14-galerie-effacee-A`,
+  `14-galerie-effacee-B`, `14-sauvegarde-originaux`.
+- Changées (6) : `02-ajout`, `03-visionneuse`, `03-visionneuse-menu`, `05-partage-A`, `05-exporter`, `07-qualite`.
+- Les 64 autres, rendues de nouveau, sont identiques au pixel près aux PNG d'avant (comparaison des 77 rendus).
+- Mesures de `02-direction` : bandeau de 56 dp aux coins de 18 dp, pris sur `enregistrer-une-zone.jpg` (bord
+  supérieur à y 584, bas à 640 ; ? et ✕ copiés de la capture) ; + et − : disques de 43,4 dp centrés en x 377,14, y 743,62
+  et 795,9 sur `waypoint-sur-la-carte.jpg`, à 52,28 dp l'un de l'autre, posés 12,24 dp au-dessus de la feuille comme
+  sur la capture de la zone (le − y finit à 571,76, la feuille commence à 584) ; feuille à y 600, bouton à y 850,29 comme
+  celui de la zone ; le cône à 240° part du lieu de la prise de vue (45.87942, 6.88951).
+- Les cadres et étiquettes orange (`14-*`, `04-cone-17-office`) montrent ce qui change ou disent ce qu'est l'image : ils
+  ne sont pas dans l'application.
+
+### Spécifications
+
+- `docs/specs/waypoint-photos.md` : statut et choix ; § 1 (permission `CAMERA` et `ACTION_IMAGE_CAPTURE`) ; § 2 ; § 3,
+  modèle (`galleryUri`, `galleryName`, `galleryOwned`, `file` selon Q17, `copyBytes`, `AIMED`, `AIMED_ROUGH`,
+  `SET_BY_HAND`, `FROM_EXIF`, angle de champ tiré de la focale équivalente, `PHONE_CAMERA`) ; § 4 réécrit (l'original
+  dans la galerie et les permissions ; ce que ToolMap garde, Q17 ; la direction écrite dans l'EXIF des originaux créés
+  par ToolMap ; l'original qui quitte la galerie) ; § 5 réécrit (appareil photo du téléphone, « Direction de la
+  photo ») ; § 6 (droit de relire une photo de la galerie) ; § 7 (visionneuse, ⋮, « Retirer du waypoint ») ; § 8 (zoom
+  17, Q18) ; § 9 (originaux, 10,8 Mo, variantes non retenues) ; § 10 ; § 11 (sauvegarde selon Q17, restauration) ;
+  §§ 12 à 14.
+- `docs/specs/library-create-purge.md` : statut ; Q13 à Q16 A « choisie », les autres « non retenue ».
+
+### Vérifications
+
+- `index.html` : 77 écrans, chacun une fois, aucune erreur de page (script de contrôle de l'index).
+- Les 77 écrans rendus à 2 px par dp ; 64 identiques aux PNG d'avant, 6 changés, 7 nouveaux, chacun regardé.
+- Rien de privé dans les fichiers changés : ni adresse électronique, ni nom de personne, ni chemin du poste (recherche
+  sur le diff) ; la galerie du schéma a des noms génériques.
+- `.conception-privee` est toujours à la racine ; seuls changent `docs/previews/p41-waypoints/`, les deux
+  spécifications et, par le `git rm`, les 15 captures ; ni code, ni `version.properties`, ni journal, plan ou décisions.
+
+Conception prête, en attente des choix

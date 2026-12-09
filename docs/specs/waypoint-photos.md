@@ -1,9 +1,11 @@
 # Photos des waypoints (P41.14, proposition A10)
 
-Statut : **conception du 2026-12-08, en attente des choix de l'utilisateur**. Rien n'est codé. Aperçus, questions et
-rapport : `docs/previews/p41-waypoints/` (`index.html`, `questions.md`, `rapport.md`). Les numéros « Q1 », « Q2 »… de ce
-document renvoient à `questions.md` ; la variante écrite ici est chaque fois celle que je recommande, à corriger selon
-les réponses. Les deux gestes de la bibliothèque (A13) sont dans `docs/specs/library-create-purge.md`.
+Statut : **conception du 2026-12-08, choix de l'utilisateur du 2026-12-09 appliqués (Q1 à Q16)** ; deux questions
+restent ouvertes : **Q17** (ce que ToolMap garde d'une photo de la galerie) et **Q18** (les cônes à partir du zoom 17).
+Rien n'est codé. Aperçus, questions et rapport : `docs/previews/p41-waypoints/` (`index.html`, `questions.md`,
+`rapport.md`). Les numéros « Q1 », « Q2 »… de ce document renvoient à `questions.md` ; la variante écrite ici est la
+variante choisie, et pour Q17 et Q18 celle que je recommande, à corriger selon les réponses. Les deux gestes de la
+bibliothèque (A13) sont dans `docs/specs/library-create-purge.md`.
 
 Les aperçus sont dessinés sur les captures de l'application réelle (APK 0.4.293, émulateur, 411 × 914 dp, en français :
 `docs/previews/p41-captures/`) et suivent une seule histoire : votre position au centre de Chamonix (position de
@@ -14,6 +16,11 @@ dialogue). Les limites du code sont en Kio (1024 octets) : elles ne s'affichent 
 
 Paroles de l'utilisateur (2026-12-08, `docs/plan-propositions-2026-12.md` § 3.7) : « Et pouvoir partager le waypoints la
 photo ».
+
+Choix de l'utilisateur du 2026-12-09 (transmis par la session maître) : Q1 A (bande de vignettes) ; **Q2 B** (appareil
+photo du téléphone) ; **Q3 B** (« l'original, 3 à 12 Mo ») ; Q4 sans choix : « Prise avec l'app photo du téléphone, donc
+dossier dans la gallerie » ; Q5 A (pastille, cônes au toucher), avec la note « Les côtes apparaise à un certain zoom,
+17 », lue « les cônes apparaissent à un certain zoom, 17 » (Q18) ; Q6 à Q16 : A.
 
 ## 1. Ce qui existe
 
@@ -34,7 +41,9 @@ photo ».
   croquis »), qui ouvre le sélecteur « **Partager dans le groupe** » (`groupe-partager-dans-le-groupe.jpg`), puis le
   dialogue « **Envoyer au groupe** » (`SendToGroupDialog`, `share/GroupShares.kt`, `groupe-envoyer-un-waypoint.jpg`).
 - Appareil photo : **CameraX 1.6.2 est déjà dans l'application** (lecture des QR codes) et la permission `CAMERA` déjà
-  déclarée. Aucune dépendance nouvelle pour photographier.
+  déclarée. Les photos des waypoints passent par l'appareil photo du téléphone (Q2 B), pas par CameraX ; mais une
+  application qui déclare `CAMERA` sans l'avoir obtenue se voit refuser `ACTION_IMAGE_CAPTURE` (`SecurityException`) :
+  § 5.
 - Boussole : `map/HeadingSensor.kt` (capteur de rotation, azimut magnétique du **haut** du téléphone) et
   `map/NorthOffsets.kt` (déclinaison par `GeomagneticField`).
 - Image envoyée au groupe : `share/MemberPicture.kt` (photo du profil) réduit une image choisie, la tourne selon l'EXIF,
@@ -51,12 +60,13 @@ photo ».
 
 ## 2. Ce que l'on fait
 
-1. Joindre des photos à un waypoint : appareil photo **dans ToolMap**, qui note la direction de prise de vue, ou galerie
-   du téléphone (Q2).
-2. Les montrer : bande de vignettes dans la fiche (Q1), visionneuse plein écran.
-3. Dessiner la direction en **cône** sur la carte (Q5, Q6).
-4. Les partager : hors de ToolMap par la feuille d'Android (Q7, Q8), et avec le groupe, réduites dans le point (Q9, Q10).
-5. Les sauvegarder et les restaurer (Q11), les exporter et les importer (KMZ).
+1. Joindre des photos à un waypoint : prises avec **l'appareil photo du téléphone**, rangées dans la galerie (album
+   « ToolMap »), leur direction donnée **au retour** dans ToolMap ; ou choisies dans la galerie (Q2 B, Q4).
+2. Les montrer : bande de vignettes dans la fiche (Q1 A), visionneuse plein écran.
+3. Dessiner la direction en **cône** sur la carte (Q5 A, Q6 A ; à partir du zoom 17 : Q18).
+4. Les partager : hors de ToolMap, les originaux par la feuille d'Android (Q7 A, Q8 A, Q12 A), et avec le groupe,
+   réduites dans le point (Q9 A, Q10 A).
+5. Les sauvegarder et les restaurer (Q11 A), les exporter et les importer (KMZ).
 6. Montrer enfin les liens d'un GPX dans la fiche.
 
 ## 3. Modèle
@@ -68,95 +78,150 @@ photo ».
 | `id` | `Long` | clé |
 | `waypointId` | `Long` | waypoint propriétaire |
 | `order` | `Int` | rang dans la bande ; 0 = première photo (celle envoyée au groupe par défaut) |
-| `file` | `String` | nom du fichier dans `filesDir/photos/` : UUID + `.jpg` (ou `.webp` pour une photo reçue du groupe) |
-| `widthPx`, `heightPx`, `bytes` | `Int`, `Int`, `Long` | du fichier gardé |
-| `takenAtMillis` | `Long?` | prise de vue (horloge, ou EXIF `DateTimeOriginal`) |
-| `originLat`, `originLon` | `Double?` | lieu de la prise de vue, s'il est connu (Q6) |
+| `galleryUri` | `String?` | l'original dans la galerie (`content://media/…`) ; `null` pour une photo reçue du groupe (480 px, gardée par ToolMap seulement), ou quand l'original a quitté la galerie (§ 4.3) |
+| `galleryName` | `String?` | nom de l'original dans la galerie (`DISPLAY_NAME`) : `galleryUri` n'est suivi que si l'entrée a ce nom et le poids `bytes` (après une restauration, une adresse peut désigner une autre photo) |
+| `galleryOwned` | `Boolean` | l'entrée de la galerie a été créée par ToolMap (photo prise depuis ToolMap) : ToolMap peut y écrire la direction (§ 4.2) |
+| `file` | `String?` | la copie gardée par ToolMap dans `filesDir/photos/` (UUID + `.jpg`, `.webp` pour une photo reçue du groupe) ; selon Q17 : copie réduite (A), aucune (B : `null`), copie entière (C) |
+| `widthPx`, `heightPx`, `bytes` | `Int`, `Int`, `Long` | de l'original, lus à l'ajout |
+| `copyBytes` | `Long?` | poids de la copie (jauges du stockage et de la sauvegarde) |
+| `takenAtMillis` | `Long?` | prise de vue (EXIF `DateTimeOriginal`, sinon date de la galerie) |
+| `originLat`, `originLon` | `Double?` | lieu de la prise de vue, s'il est connu (Q6, § 5) |
 | `bearingDeg` | `Double?` | direction de prise de vue, degrés **vrais** (nord géographique), sens horaire ; `null` inconnue |
-| `bearingQuality` | `enum` | `GOOD`, `ROUGH` (boussole à calibrer), `SET_BY_HAND`, `FROM_EXIF` |
-| `fovDeg` | `Double?` | angle de champ horizontal de l'objectif (CameraX), 60° par défaut |
-| `source` | `enum` | `CAMERA`, `GALLERY`, `IMPORT`, `GROUP` |
+| `bearingQuality` | `enum` | `AIMED` (visée avec le téléphone au retour), `AIMED_ROUGH` (boussole à calibrer), `SET_BY_HAND`, `FROM_EXIF` |
+| `fovDeg` | `Double?` | angle de champ du côté horizontal de la photo : EXIF `FocalLengthIn35mmFilm` (équivalence par la diagonale de 43,3 mm : 26 mm donnent 67° sur la largeur d'une photo 4:3, 53° sur celle d'une photo en hauteur), sinon 60° |
+| `source` | `enum` | `PHONE_CAMERA`, `GALLERY`, `IMPORT`, `GROUP` |
 
 Room : table `waypoint_photos`, clé étrangère vers `waypoints` (`CASCADE`), index `waypointId` ; base **version 4**,
 `AutoMigration(3, 4)` (table ajoutée seulement). `Waypoint` ne change pas : GPX, partage et tests existants restent
 identiques ; `TrackRepository` gagne `photos(waypointId)`, `addPhoto`, `removePhoto`, `movePhoto`, et un nombre de photos
 par waypoint pour la liste et la carte (pastille, § 8).
 
-## 4. Fichiers et poids
+## 4. Où sont les photos, ce qu'elles pèsent
 
-- Dossier **privé** `filesDir/photos/` : exclu des sauvegardes d'Android comme le reste (`allowBackup=false`), effacé
-  avec l'application, invisible des autres applications. Rien n'entre dans la galerie du téléphone sans geste de
-  l'utilisateur (Q4 : « Enregistrer dans la galerie » dans la visionneuse).
-- Photo gardée : **JPEG, grand côté 2048 px, qualité 85** (Q3), pixels tournés droits (EXIF `Orientation` = 1). Mesuré
-  sur deux photos libres de 3840 px (rapport § 3) : **482 Ko** (lac sous la neige, 2048 × 1536) et **652 Ko**
-  (plantation de thé, 2048 × 1365) ; 100 photos ≈ 50 à 70 Mo. À remesurer sur le téléphone (photos de 12 à 50 Mpx, 3 à
-  12 Mo à l'origine).
-- EXIF écrit par ToolMap pour une photo de l'appareil photo : date, position (`GPSLatitude`…), altitude, direction
-  (`GPSImgDirection`, `GPSImgDirectionRef = T`). Ces données partent avec la photo quand on la partage ou l'exporte (Q12,
-  variante A : un waypoint partagé dit déjà où il est ; variante B : position retirée des copies qui sortent de
-  ToolMap) ; jamais dans le groupe (§ 10 : la photo y est réencodée, sans EXIF).
-- Vignettes : pas de fichier en plus ; décodage réduit (`inSampleSize` 8 : 256 px) et cache mémoire (`LruCache`, 8 Mo).
+### 4.1 L'original, dans la galerie (Q3 B, note de Q4)
+
+- Une photo prise depuis ToolMap est écrite par l'appareil photo du téléphone dans une entrée de la galerie **créée par
+  ToolMap** (§ 5) : `MediaStore.Images`, `RELATIVE_PATH = DCIM/ToolMap`, nom `ToolMap_AAAAMMJJ_HHMMSS.jpg`. C'est
+  l'album « **ToolMap** » de la galerie (aperçu `14-galerie.png`, schéma : la galerie change d'un téléphone à l'autre).
+  Elle y reste à sa pleine qualité (3 à 12 Mo ; les aperçus prennent l'exemple de 4000 × 3000 · 3,6 Mo), visible des
+  autres applications et des sauvegardes du téléphone, et y reste si ToolMap est désinstallé.
+- Une photo choisie dans la galerie reste où elle était (« Appareil photo » pour le panneau des aperçus).
+- Autre dossier possible : celui de l'appareil photo (`DCIM/Camera`), où la photo se mêlerait aux autres. L'album
+  « ToolMap » les retrouve d'un coup d'œil ; c'est ToolMap qui choisit le dossier (`EXTRA_OUTPUT`).
+- Permissions : dès Android 10, créer une entrée de la galerie, puis la lire et la changer, ne demande aucune permission
+  à l'application qui l'a créée ; **Android 8 et 9** (`minSdk` 26) demandent `WRITE_EXTERNAL_STORAGE`
+  (`maxSdkVersion="28"`), demandée au premier ajout. Après une réinstallation (Android 11 et plus), ToolMap ne possède
+  plus les entrées qu'il avait créées et ne les lit plus sans `READ_MEDIA_IMAGES`, qu'il ne demande pas : il montre
+  alors ses copies (Q17 A), et « Ouvrir dans la galerie » marche encore (c'est la galerie qui lit). À vérifier sur
+  téléphone.
+
+### 4.2 Ce que ToolMap garde (Q17, ouverte ; A recommandée)
+
+- **A, une copie réduite** (aperçu `14-galerie-effacee-A.png`) : dans le dossier **privé** `filesDir/photos/`, JPEG, grand
+  côté **2048 px, qualité 85**, pixels tournés droits (EXIF `Orientation` = 1). Mesuré sur deux photos libres de
+  3840 px (rapport § 3) : **482 Ko** (lac sous la neige, 2048 × 1536) et **652 Ko** (plantation de thé, 2048 × 1365) ;
+  100 photos ≈ 50 à 70 Mo. Elle sert aux vignettes, à la photo du groupe et à la sauvegarde, et remplace l'original
+  s'il quitte la galerie (§ 4.3).
+- **B, rien** que le lien `galleryUri` (aperçus `14-galerie-effacee-B.png`, `14-sauvegarde-originaux.png`).
+- **C, une copie entière** : rien ne se perd, mais chaque photo prend deux fois sa place sur le téléphone.
+- Le dossier privé est exclu des sauvegardes d'Android comme le reste (`allowBackup=false`) et effacé avec
+  l'application.
+- **EXIF** : l'appareil photo écrit la date, souvent la position, jamais la direction. Quand la direction est gardée
+  (§ 5), ToolMap l'écrit dans l'original s'il l'a créé (`GPSImgDirection`, `GPSImgDirectionRef = T` ;
+  `ExifInterface` sur un descripteur ouvert en écriture), avec la position de la prise de vue si l'appareil n'en a pas
+  écrit ; il ne touche jamais une photo choisie dans la galerie (sa direction ne vit alors que dans ToolMap, sa copie
+  et le KMZ). Ces données partent avec la photo quand on la partage ou l'exporte (Q12 A : un waypoint partagé dit déjà
+  où il est) ; jamais dans le groupe (§ 10 : la photo y est réencodée, sans EXIF).
+- Vignettes : décodage réduit de la copie (A, C) ou de l'original (B : `ContentResolver.loadThumbnail` dès Android 10,
+  sinon `inSampleSize`), cache mémoire (`LruCache`, 8 Mo).
 - Limites : 20 photos par waypoint ; une photo de plus de 64 Mpx ou illisible est refusée avec un message (« Cette image
   n'a pas pu être lue. »), comme pour la photo du profil.
-- Le poids des photos s'affiche dans « Stockage hors ligne », sous la jauge du téléphone : une part de la jauge et une
+- Le poids des copies s'affiche dans « Stockage hors ligne », sous la jauge du téléphone : une part de la jauge et une
   ligne de légende « **Photos des waypoints : 2,0 Mo · 4 photos** » sous « Tuiles de ToolMap : 7,9 Mo · 4 cartes »
-  (aperçu `11-stockage-menu.png`) ; pas de gestion à cet endroit. **Couleur des photos** dans toutes les jauges (stockage,
-  sauvegarde) : la couleur tertiaire du thème (`colorScheme.tertiary`, brun `#9A5B1E` en clair), jamais le turquoise
-  des cartes hors ligne.
+  (aperçu `11-stockage-menu.png`, les copies de A ; rien en B ; 14,4 Mo en C) ; pas de gestion à cet endroit. **Couleur
+  des photos** dans toutes les jauges (stockage, sauvegarde) : la couleur tertiaire du thème (`colorScheme.tertiary`,
+  brun `#9A5B1E` en clair), jamais le turquoise des cartes hors ligne.
 
-## 5. Prendre une photo (Q2 : appareil photo dans ToolMap)
+### 4.3 Quand l'original quitte la galerie
+
+Effacé à la main, ou retiré du téléphone par une application de sauvegarde en ligne qui « libère de l'espace » (la
+photo n'est plus qu'en ligne). ToolMap le voit quand il montre la photo (fiche, visionneuse) et au ménage du démarrage
+(§ 12) : `ContentResolver.query` sur `galleryUri` ne rend rien. Alors :
+
+- A : la copie prend le relais, `galleryUri` passe à `null` ; la visionneuse dit « **Copie de ToolMap** · L'original
+  n'est plus dans la galerie · 2048 × 1536 » et son ⋮ perd « Ouvrir dans la galerie » (aperçu
+  `14-galerie-effacee-A.png`) ;
+- B : la vignette devient « **Effacée** » (icône `broken_image`), son cône disparaît, la visionneuse dit « Photo effacée
+  de la galerie » et propose « Retirer du waypoint » (aperçu `14-galerie-effacee-B.png`) ;
+- C : rien ne change.
+
+## 5. Prendre une photo (Q2 B : l'appareil photo du téléphone)
 
 Entrées : vignette « Ajouter » de la fiche, tuile « Photo » d'une fiche sans photo, bloc « Photos » ou ligne « Ajouter
-une photo » du dialogue du waypoint (création ou modification), « Prendre une photo » de la feuille « Ajouter une
-photo » (aperçu `02-ajout.png`). Un waypoint nouveau créé avec une photo est enregistré au retour du viseur.
+une photo » du dialogue du waypoint (création ou modification), « **Prendre une photo** · Appareil photo du téléphone,
+puis la direction » de la feuille « Ajouter une photo » (aperçu `02-ajout.png`). Un waypoint nouveau créé avec une photo
+est enregistré au retour.
 
-Viseur plein écran (CameraX `Preview` + `ImageCapture`, aperçu `02-viseur.png`), fond noir, barre d'état blanche :
+1. **Permission** : ToolMap déclare déjà `CAMERA` (QR codes) ; Android refuse alors `ACTION_IMAGE_CAPTURE` tant qu'elle
+   n'est pas accordée. ToolMap la demande d'abord, comme pour les QR codes ; refusée : « Sans l'appareil photo, ajoutez
+   une photo de la galerie. » (`Problems.expected`).
+2. ToolMap crée l'entrée de la galerie (§ 4.1 ; `IS_PENDING = 1` dès Android 10) et lance l'appareil photo du téléphone
+   (`ActivityResultContracts.TakePicture`, c'est-à-dire `MediaStore.ACTION_IMAGE_CAPTURE` avec `EXTRA_OUTPUT` = cette
+   entrée et le droit d'y écrire). L'application d'appareil photo est celle du téléphone : ses réglages, son zoom, son
+   flash, ses modes (choix de l'utilisateur : les meilleures photos du téléphone).
+3. Retour : réussi et fichier non vide, `IS_PENDING = 0` : la photo est dans la galerie. Annulé : l'entrée vide est
+   effacée, la fiche revient telle quelle. Réussi mais fichier vide (une application qui n'honore pas `EXTRA_OUTPUT`) :
+   l'entrée est effacée, « L'appareil photo n'a pas enregistré de photo. » (`Problems.expected`).
+4. ToolMap lit l'EXIF (date, position, orientation, `FocalLengthIn35mmFilm`, `GPSImgDirection` s'il y est), fait sa copie
+   (Q17 A) et ouvre « **Direction de la photo** ».
 
-- en haut : ✕ (quitter), au milieu la **direction** lue en continu dans une pastille (« 344° N », icône de boussole)
-  au-dessus d'une règle graduée tous les 5° (points cardinaux et nombres tous les 15°, repère jaune au milieu), à droite
-  le **flash** : automatique, forcé ou coupé (`ImageCapture.setFlashMode`, le dernier choix est gardé ; icônes
-  `flash_auto`, `flash_on`, `flash_off`) ;
-- en bas : le nom du waypoint et ses photos (« Aiguille du Midi · 3 photos »), à gauche la dernière photo du waypoint
-  (la toucher ouvre la visionneuse), au milieu le déclencheur. **Pas de bascule vers l'objectif avant** : une photo de
-  waypoint montre ce qu'on a devant soi, et l'objectif avant n'aurait pas de direction ;
-- boussole imprécise (`SENSOR_STATUS_ACCURACY_LOW` ou `UNRELIABLE`, aperçu `02-viseur-calibrer.png`) : la pastille
-  devient jaune, « **Boussole à calibrer** », la règle pâlit, une bulle dit « Faites des huit avec le téléphone ; la
-  photo sera notée « direction imprécise » ». Une photo prise alors garde sa direction avec `bearingQuality = ROUGH` ;
-- après la prise (aperçu `02-viseur-garder.png`) : la photo figée, la pastille « 344° N · notée », la ligne « Photo 4
-  de « Aiguille du Midi » · direction 344° N », et deux boutons de l'application (40 dp, coins de 12 dp) :
-  « **Reprendre** » (contour blanc de 1,5 dp, l'épaisseur des boutons à contour de l'application, à gauche) et
-  « **Garder** » (tonal, à droite). Garder enregistre et revient au viseur pour la suivante ; ✕ revient à la fiche.
+**Direction de la photo** (aperçu `02-direction.png`) : un outil sur la carte, comme « Enregistrer une zone » (son
+bandeau, son bouton principal, ses + et − 12 dp au-dessus de la feuille).
 
-Direction mesurée **au déclenchement** : moyenne circulaire des mesures de la dernière demi-seconde, axe de l'objectif
-arrière (et non le haut du téléphone : matrice de rotation remappée par `SensorManager.remapCoordinateSystem(AXIS_X,
-AXIS_Z)` pour un téléphone tenu droit, selon la rotation de l'écran en paysage), plus la déclinaison
-(`NorthOffsets.declinationDegrees`). Objectif tourné de plus de 60° vers le sol ou le ciel : pas de direction (« vers le
-sol ») — une photo de fleur n'a pas de cône. Angle de champ : focale et taille du capteur de la caméra choisie
-(`Camera2CameraInfo`), sinon 60°.
+- La carte, au zoom où elle était, centrée sur le **lieu de la prise de vue** : la position de l'EXIF si elle y est,
+  sinon votre position si elle a moins de 30 s et une précision meilleure que 50 m, sinon le waypoint. Le cône de la
+  photo en foncé, et, à plus de 30 m du waypoint, le pointillé et le petit rond du lieu de la prise de vue (Q6 A).
+- Bandeau « Direction de la photo », ? (aide) et ✕ ; dessous la vignette (96 × 72 dp), la direction en grand
+  (« 240° SW », points cardinaux de l'application), une ligne d'état (« Suit la boussole du téléphone », icône de
+  boussole), l'aide « Visez ce que montre la photo, comme pour la prendre, puis touchez « Garder la direction ». Ou
+  tournez le cône d'un doigt ; ✕ garde la photo sans direction. », et le bouton « **Garder la direction** ».
+- Le cône **suit la boussole** : l'axe de l'objectif arrière quand le téléphone est tenu droit (matrice de rotation
+  remappée par `SensorManager.remapCoordinateSystem(AXIS_X, AXIS_Z)`, selon la rotation de l'écran), le haut du
+  téléphone quand il est tenu à plat (incliné de moins de 45°), plus la déclinaison (`NorthOffsets.declinationDegrees`),
+  moyenne circulaire de la dernière demi-seconde (`map/HeadingSensor.kt`). On vise ce que montre la photo, quelques
+  secondes après l'avoir prise, au même endroit.
+- Boussole imprécise (`SENSOR_STATUS_ACCURACY_LOW` ou `UNRELIABLE`) : la ligne d'état devient « Boussole à calibrer :
+  faites des huit avec le téléphone » (icône `compass_calibration`, jaune) ; gardée ainsi, `bearingQuality =
+  AIMED_ROUGH`.
+- Un doigt qui tourne autour du lieu de la prise de vue fait tourner le cône : il ne suit plus la boussole, la ligne
+  d'état dit « Réglée à la main » ; la toucher le remet sur la boussole.
+- « Garder la direction » : `AIMED` (ou `AIMED_ROUGH`, `SET_BY_HAND`), écrite dans la photo (§ 4.2), retour à la fiche.
+  ✕ ou retour d'Android : la photo est gardée **sans direction** (pas de cône ; « Régler la direction » plus tard).
+- Une photo dont l'EXIF porte déjà une direction (rare) : l'écran s'ouvre sur elle, « Lue dans la photo »
+  (`FROM_EXIF`), le cône fixe ; toucher la ligne d'état le met sur la boussole.
+- « Régler la direction » (⋮ de la visionneuse) ouvre le même écran pour une photo déjà gardée, le cône à sa direction
+  et réglé à la main : la boussole n'a de sens que sur le lieu de la prise de vue.
 
-Lieu de la prise de vue : dernière position GPS si elle a moins de 30 s et une précision meilleure que 50 m, sinon
-inconnu (le cône part alors du waypoint).
-
-Appareil photo du téléphone (variantes B et C de Q2, aperçu `02-ajout-C.png` pour C : ligne « Appareil photo du
-téléphone · Ses meilleures photos, sans la direction ») : `ACTION_IMAGE_CAPTURE` vers un fichier de ToolMap ; la
-direction ne peut être lue qu'au retour, une fois le téléphone baissé : elle serait fausse, donc absente (`null`).
+L'appareil photo dans ToolMap (variante A de Q2 : viseur, direction notée au déclenchement, aperçus `02-viseur*.png`)
+et la variante C (les deux appareils, `02-ajout-C.png`) ne sont pas retenus.
 
 ## 6. Choisir dans la galerie
 
 Sélecteur de photos d'Android (`PickMultipleVisualMedia`, aucune permission, jusqu'à 10 photos d'un coup, rétroporté
 jusqu'à Android 8 par les services Google Play ou par `ACTION_OPEN_DOCUMENT`). Ligne de la feuille « Ajouter une
-photo » : « Choisir dans la galerie · Jusqu'à 10 photos ; leur direction est souvent inconnue ». Chaque image est
-réduite et réencodée comme au § 4. Date, lieu et direction viennent de l'EXIF s'ils y sont (`GPSImgDirection`) ;
-**Android retire souvent la position des images passées par le sélecteur** : à vérifier sur téléphone. Sans direction,
-la photo n'a pas de cône ; « Régler la direction » (visionneuse) la donne à la main (§ 7).
+photo » : « Choisir dans la galerie · Jusqu'à 10 photos ; leur direction est souvent inconnue ». L'original reste où il
+est ; ToolMap garde le droit de le relire (`takePersistableUriPermission`) et fait sa copie (Q17 A). Date, lieu et
+direction viennent de l'EXIF s'ils y sont (`GPSImgDirection`, `FROM_EXIF`) ; **Android retire souvent la position des
+images passées par le sélecteur** : à vérifier sur téléphone. Pas d'écran de direction (la photo peut être ancienne et
+prise ailleurs) : sans direction, la photo n'a pas de cône ; « Régler la direction » (visionneuse) la donne à la main.
 
 ## 7. Fiche, dialogue, visionneuse
 
-- **Fiche** (Q1, variante A, aperçu `01-fiche-A.png`, sombre `01-fiche-sombre.png`) : la fiche reste **modale, sur la
-  carte voilée** comme aujourd'hui ; les cônes du waypoint sont dessinés sur la carte, sous le voile (§ 8). Sous la
-  ligne du nom, une **bande de vignettes** de 72 dp, à 8 dp l'une de l'autre (coins de 12 dp ; trois photos et
-  « Ajouter » tiennent sur un écran de 411 dp, la bande défile au-delà), la première à gauche, la direction en petit sur
-  chaque vignette (flèche et « 240° », rien pour une photo sans direction), une vignette « Ajouter » (icône
+- **Fiche** (Q1 A, aperçu `01-fiche-A.png`, sombre `01-fiche-sombre.png`) : la fiche reste **modale, sur la carte
+  voilée** comme aujourd'hui ; les cônes du waypoint sont dessinés sur la carte, sous le voile, à partir du zoom 17
+  (§ 8). Sous la ligne du nom, une **bande de vignettes** de 72 dp, à 8 dp l'une de l'autre (coins de 12 dp ; trois
+  photos et « Ajouter » tiennent sur un écran de 411 dp, la bande défile au-delà), la première à gauche, la direction en
+  petit sur chaque vignette (flèche et « 240° », rien pour une photo sans direction), une vignette « Ajouter » (icône
   `add_a_photo`) en dernier ; la photo dont le cône est foncé sur la carte a un liseré pétrole ; toucher une vignette
   ouvre la visionneuse. Sans photo (aperçu `01-fiche-A-sans-photo.png`), la fiche gagne une 3e tuile « Photo » à côté
   d'« Alerte de proximité » et « Modifier » : sa hauteur ne change pas.
@@ -164,7 +229,7 @@ la photo n'a pas de cône ; « Régler la direction » (visionneuse) la donne à
   fiche plus haute cacherait plus souvent le waypoint et ses cônes. À l'ouverture de la fiche, la carte glisse donc
   (animation courte, même zoom) pour mettre le waypoint au milieu de la bande visible entre les boîtes du haut et le
   haut de la fiche ; la boîte des coordonnées suit le centre de la carte, comme aujourd'hui. Les aperçus `01-fiche-*`,
-  `04-cone-A-choisi.png` et `04-origine-*.png` sont dessinés ainsi.
+  `04-cone-A-choisi.png`, `04-cone-17-toucher.png` et `04-origine-A.png` sont dessinés ainsi.
 - **Liens** (GPX) : sous la description, une ligne par lien `http(s)` : icône de lien, texte du lien (sinon adresse) en
   pétrole, domaine en petit, icône `open_in_new` (« Fiche de l'abri · refuges.info » sur l'aperçu) ; le toucher ouvre le
   navigateur. Les autres schémas ne sont pas montrés.
@@ -175,30 +240,41 @@ la photo n'a pas de cône ; « Régler la direction » (visionneuse) la donne à
   (champ Nom choisi) comme aujourd'hui : il se raccourcit au-dessus du clavier, son contenu défile et les boutons
   Annuler, Y aller, Enregistrer restent visibles (aperçu `02-dialogue-clavier.png`, capture
   `nouveau-waypoint-clavier.jpg`).
-- **Visionneuse** (aperçu `03-visionneuse.png`) : fond noir, photo entière, glisser pour passer à la suivante (points
-  sous la photo), pincer pour zoomer ; en haut ←, le nom du waypoint et « Photo 1 sur 3 » dessous, ⋮ ; en bas la date
-  (« 8 déc. à 10:42 », année seulement si ce n'est pas l'année en cours, comme ailleurs) et « Prise avec ToolMap » (ou
-  « Photo de la galerie »), la direction (« Direction 240° SW », « Notée par la boussole · fiable » ; « Boussole à
-  calibrer : direction imprécise », « Réglée à la main », « Lue dans la photo » selon `bearingQuality`), le lieu de la
-  prise de vue s'il est à plus de 30 m du waypoint (« Prise à 180 m du waypoint », ses coordonnées dessous), et **Voir
-  sur la carte** (bouton tonal), qui ferme la visionneuse sur le cône de cette photo.
+- **Visionneuse** (aperçu `03-visionneuse.png`) : fond noir, photo entière (l'original, sinon la copie), glisser pour
+  passer à la suivante (points sous la photo), pincer pour zoomer ; en haut ←, le nom du waypoint et « Photo 1 sur 3 »
+  dessous, ⋮ ; en bas la date (« 8 déc. à 10:42 », année seulement si ce n'est pas l'année en cours, comme ailleurs) et
+  l'appareil (« Appareil photo du téléphone », « Photo de la galerie », « Reçue du groupe », « Importée d'un KMZ »), la
+  direction (« Direction 240° SW » ; dessous « Visée avec le téléphone », « Visée avec le téléphone · boussole
+  imprécise », « Réglée à la main » ou « Lue dans la photo » selon `bearingQuality`), le lieu de la prise de vue s'il
+  est à plus de 30 m du waypoint (« Prise à 180 m du waypoint », ses coordonnées dessous), la **place de l'original**
+  (« Dans la galerie · Album ToolMap · 4000 × 3000 · 3,6 Mo » ; parti : § 4.3), et **Voir sur la carte** (bouton
+  tonal), qui ferme la visionneuse sur le cône de cette photo (au zoom 17 au moins, pour qu'il se voie).
 - ⋮ de la visionneuse (aperçu `03-visionneuse-menu.png`), **texte seul** comme tous les menus de l'application :
-  Partager cette photo, Enregistrer dans la galerie, Mettre en premier, Régler la direction, Supprimer la photo.
-  « Supprimer la photo » demande confirmation au style de l'application (titre : le nom du waypoint, aligné à gauche,
-  sans icône ; « Supprimer la photo 1 sur 3 ? » ; Annuler · Confirmer, en pétrole).
-- « Régler la direction » : la carte centrée sur l'origine de la photo, le cône à faire tourner d'un doigt, ✓ pour
-  garder (`bearingQuality = SET_BY_HAND`). **À montrer en aperçu avant d'être codé** (pas dessiné ici).
-- Suppression d'un waypoint : la question existante dit aussi « et ses 3 photos ».
+  Partager cette photo (l'original, sinon la copie), Ouvrir dans la galerie (`ACTION_VIEW` sur `galleryUri` ; absent
+  quand l'original est parti), Mettre en premier, Régler la direction (§ 5), Retirer du waypoint. « Retirer du
+  waypoint » demande confirmation au style de l'application (titre : le nom du waypoint, aligné à gauche, sans icône ;
+  « Retirer la photo 1 sur 3 du waypoint ? Elle reste dans la galerie. » ; Annuler · Confirmer, en pétrole) : elle
+  efface la copie de ToolMap, **jamais l'original** de la galerie.
+- Suppression d'un waypoint : la question existante dit aussi « et ses 3 photos (elles restent dans la galerie) ».
 - Thème sombre : mêmes écrans aux couleurs sombres de l'application (fiche : `01-fiche-sombre.png`, d'après
-  `waypoint-fiche-sombre.jpg`) ; le viseur et la visionneuse sont noirs dans les deux thèmes.
+  `waypoint-fiche-sombre.jpg`) ; la visionneuse est noire dans les deux thèmes.
 
-## 8. Cône sur la carte (Q5, Q6)
+## 8. Cône sur la carte (Q5, Q6, Q18)
 
 - Un waypoint sur la carte est un **disque de 23,4 dp** de sa couleur, bord blanc (`map/TrackOverlay.kt`, capture
-  `waypoint-sur-la-carte.jpg`). Variante A (Q5, aperçus `04-cone-A.png`, `04-cone-A-choisi.png`) : une **pastille
-  d'appareil photo** (disque pétrole de 15 dp, bord blanc, en haut à droite du disque) sur un waypoint qui a des photos ;
-  ses cônes apparaissent quand il est choisi (fiche ouverte), celui de la photo affichée plus foncé. La même pastille
-  est sur l'icône du waypoint dans la liste de la bibliothèque.
+  `waypoint-sur-la-carte.jpg`). Q5 A (aperçus `04-cone-A.png`, `04-cone-A-choisi.png`) : une **pastille d'appareil
+  photo** (disque pétrole de 15 dp, bord blanc, en haut à droite du disque) sur un waypoint qui a des photos ; ses cônes
+  apparaissent quand il est touché (fiche ouverte), celui de la photo affichée plus foncé. La même pastille est sur
+  l'icône du waypoint dans la liste de la bibliothèque.
+- **Zoom 17** (note de Q5) : au-dessous du zoom 17 affiché (celui des curseurs de zoom de l'application, tuiles de
+  256 px, `fr.toolmap.core.geo.ZoomMapping`), **aucun cône** : la pastille seule, et la fiche s'ouvre sans cône (ses
+  vignettes portent la direction). À partir du zoom 17 (celui des captures, 1:10 527) :
+  - Q18 A, recommandée (aperçu `04-cone-17-office.png`) : **tous les cônes sont dessinés** sans toucher la carte ;
+    toucher un waypoint fonce le cône de la photo choisie ;
+  - Q18 B (aperçu `04-cone-17-toucher.png`) : les cônes d'un waypoint **quand on le touche**, les siens seulement ; au
+    repos, la carte de `04-cone-A.png`.
+  Couche des cônes : `minZoom(mapping.toCameraZoom(17.0))` (MapLibre compte ses zooms autrement : `ZoomMapping`), plus,
+  pour B, un filtre sur le waypoint choisi.
 - Dessin : couche `SymbolLayer` sous les icônes des waypoints, une image de cône (secteur de l'angle de champ, 64 dp de
   long, couleur du symbole du waypoint à 30 %, bord à 70 % ; 50 % et 95 % pour la photo affichée),
   `iconRotationAlignment(MAP)` et `iconPitchAlignment(MAP)` comme les flèches des traces (`map/TrackOverlay.kt`),
@@ -206,52 +282,53 @@ la photo n'a pas de cône ; « Régler la direction » (visionneuse) la donne à
   (40°, 60°, 80°) suffisent.
 - La fiche reste modale : quand elle est ouverte, la carte, le waypoint et ses cônes sont sous son voile (aperçus
   `01-fiche-*`, `04-cone-A-choisi.png`) ; on les voit à travers.
-- Origine (Q6, variante A, aperçu `04-origine-A.png`) : le **lieu de la prise de vue**, s'il est connu, sinon le
-  waypoint. À plus de 30 m du waypoint, un trait pointillé relie l'origine au waypoint et un petit rond marque le lieu
-  de la prise de vue (photo du sommet prise depuis l'arête, 180 m plus loin). Variante B : `04-origine-B.png`.
+- Origine (Q6 A, aperçu `04-origine-A.png`) : le **lieu de la prise de vue**, s'il est connu, sinon le waypoint. À plus
+  de 30 m du waypoint, un trait pointillé relie l'origine au waypoint et un petit rond marque le lieu de la prise de vue
+  (photo du sommet prise depuis l'arête, 180 m plus loin).
 - Les points du groupe qui portent une photo avec une direction ont la même pastille et le même cône.
 
-## 9. Partager hors de ToolMap (Q7, Q8)
+## 9. Partager hors de ToolMap (Q7 A, Q8 A, Q12 A)
 
 « Partager » (⋮ de la fiche, menu d'une ligne de la bibliothèque) ouvre une feuille « Partager « Aiguille du Midi » »
 · « Waypoint et 3 photos » (aperçu `05-partage-A.png`) :
 
 | Ligne | Sous-titre | Ce qui part |
 |---|---|---|
-| **Photos et position** | « Pour une messagerie : 3 photos, nom et coordonnées » | `ACTION_SEND_MULTIPLE`, `image/jpeg`, copies dans `cache/exports/` nommées d'après le waypoint (`Aiguille_du_Midi-1.jpg`) ; texte : nom, coordonnées au format choisi, altitude, description |
-| **Fichier KMZ** | « Pour une application de cartes, photos comprises · 1,5 Mo » | `doc.kml` + `files/*.jpg` (§ 9.1) |
+| **Photos et position** | « Pour une messagerie : 3 photos, nom et coordonnées » | `ACTION_SEND_MULTIPLE`, `image/jpeg` : les **originaux** (sinon les copies), copiés dans `cache/exports/` sous des noms tirés du waypoint (`Aiguille_du_Midi-1.jpg`) ; texte : nom, coordonnées au format choisi, altitude, description |
+| **Fichier KMZ** | « Pour une application de cartes, photos comprises · 10,8 Mo » | `doc.kml` + `files/*.jpg`, les originaux : 3 × 3,6 Mo dans l'exemple (§ 9.1) |
 | **Fichier GPX** | « Sans les photos, comme aujourd'hui » | ce qui part aujourd'hui |
 | **Envoyer au groupe** | « Avec une photo réduite (10 Ko) ; dans un groupe seulement » | dialogue « Envoyer au groupe » (§ 10) ; ligne absente hors d'un groupe |
 
 Un waypoint sans photo garde le geste d'aujourd'hui (GPX directement) hors d'un groupe ; dans un groupe, la feuille
 n'a que « Fichier GPX » et « Envoyer au groupe ».
 
-**Où va « Envoyer au groupe »** (aujourd'hui seulement par l'écran du partage, § 1) : variante A, dans cette feuille
-« Partager » ; variante B (aperçu `05-partage-B.png`), dans le ⋮ de la fiche, entre « Partager les photos » et
-« Exporter » (⋮ : Partager (GPX), Partager les photos, Envoyer au groupe, Exporter, Masquer, Supprimer), seulement dans
-un groupe ; variante C (aperçu `05-partage-C.png` : un seul envoi, 3 photos + GPX + texte, par la feuille d'Android),
-pas d'entrée nouvelle. Dans les trois cas, le chemin d'aujourd'hui reste : écran du partage, « Partager un des
-miens… », sélecteur « Partager dans le groupe », dialogue « Envoyer au groupe » (aperçu `06-groupe-A.png`).
+**Où va « Envoyer au groupe »** (aujourd'hui seulement par l'écran du partage, § 1) : dans cette feuille « Partager »
+(Q7 A). Non retenus : le ⋮ de la fiche (B, aperçu `05-partage-B.png`) et un seul envoi de tout par la feuille d'Android
+(C, aperçu `05-partage-C.png`). Le chemin d'aujourd'hui reste : écran du partage, « Partager un des miens… », sélecteur
+« Partager dans le groupe », dialogue « Envoyer au groupe » (aperçu `06-groupe-A.png`).
+
+Les photos qui sortent de ToolMap gardent leur position (Q12 A) : un waypoint partagé dit déjà où il est.
 
 ### 9.1 KMZ
 
 - `KmlWriter` nouveau dans `:core` (il n'existe qu'un lecteur, `KmlReader`) : un `Placemark` par waypoint, `description`
   en `CDATA` avec la description et `<img src="files/<nom>.jpg" width="480"/>` par photo, `ExtendedData`
-  `toolmap:photoBearing` (« 240 ») ; la direction est aussi dans l'EXIF de chaque JPEG. Les traces et itinéraires
-  d'un dossier exporté y sont des `LineString`.
+  `toolmap:photoBearing` (« 240 ») ; la direction est aussi dans l'EXIF des photos prises depuis ToolMap (§ 4.2). Les
+  photos sont les originaux (sinon les copies) : 10,8 Mo pour les 3 photos d'« Aiguille du Midi ». Les traces et
+  itinéraires d'un dossier exporté y sont des `LineString`.
 - « Exporter » (⋮ de la fiche) : quand le waypoint a des photos, une feuille « Exporter « Aiguille du Midi » » · « Le
-  fichier est enregistré là où vous le choisissez » propose « Fichier KMZ · Avec les 3 photos · 1,5 Mo » et « Fichier
+  fichier est enregistré là où vous le choisissez » propose « Fichier KMZ · Avec les 3 photos · 10,8 Mo » et « Fichier
   GPX · Sans les photos » (aperçu `05-exporter.png`) ; sans photo, le GPX d'aujourd'hui.
 - Bibliothèque : le ⋮ d'une ligne et celui d'un dossier gardent « Exporter en GPX… » et gagnent « **Exporter en
   KMZ…** » juste dessous (aperçus `09-bibliotheque-ligne.png`, `09-bibliotheque-dossier.png`) ; le KMZ d'un dossier
   contient ses waypoints, leurs photos, ses traces et ses itinéraires.
 - Import d'un KMZ : `TrackImporter` lit déjà le KML du KMZ en flux ; il lit en plus les images que les `<img src>`
   désignent (chemin relatif dans l'archive, sans `..`, JPEG, PNG ou WebP, 20 Mo par image, 200 Mo en tout) et les joint
-  au waypoint (`source = IMPORT`). Aller-retour testé : export ToolMap ▸ import ToolMap = mêmes photos et directions.
-- GPX + photos dans un `.zip` (variante B de Q8) : liens relatifs `<link href="photos/…jpg"><type>image/jpeg</type>` ;
-  l'entrée de la bibliothèque serait alors « Exporter en GPX et photos (.zip)… ».
+  au waypoint (`source = IMPORT`) : l'image entre dans l'album « ToolMap » de la galerie, comme une photo prise, et
+  ToolMap en garde sa copie (Q17 A). Aller-retour testé : export ToolMap ▸ import ToolMap = mêmes photos et directions.
+- Le GPX accompagné des photos dans un `.zip` (variante B de Q8) n'est pas retenu.
 
-## 10. Partager avec le groupe (Q9, Q10)
+## 10. Partager avec le groupe (Q9 A, Q10 A)
 
 - La photo part **dans la forme du point** du waypoint (genre `WAYPOINT` inchangé). Bloc :
 
@@ -265,7 +342,7 @@ miens… », sélecteur « Partager dans le groupe », dialogue « Envoyer au gr
   | 4 | prise de vue, secondes |
   | reste | image WebP |
 
-- Image : **WebP avec perte**, sans EXIF (`Bitmap.CompressFormat.WEBP_LOSSY` dès Android 11, `WEBP` avant), grand côté
+- Image, tirée de la copie de ToolMap (de l'original en Q17 B) : **WebP avec perte**, sans EXIF (`Bitmap.CompressFormat.WEBP_LOSSY` dès Android 11, `WEBP` avant), grand côté
   480 px puis 400, 320, 240, qualité de 60 à 20, jusqu'à tenir dans **11 776 octets** (11,5 Kio : place gardée pour
   l'en-tête et des champs futurs, sous les 12 288 octets de `GroupShape.MAX_BYTES`). Mesures
   (`tools/photos/group-photo-size.py`, rapport § 3, aperçu `07-qualite.png`) sur deux vraies photos de paysage :
@@ -285,7 +362,7 @@ miens… », sélecteur « Partager dans le groupe », dialogue « Envoyer au gr
   dessus (aperçu `06-groupe-recu.png`, actuel `06-groupe-recu-actuel.png`) ; « Garder dans mes waypoints · Une copie à
   vous, avec sa photo, qui reste après le groupe » garde la photo (`source = GROUP`, fichier `.webp`) **et le symbole**,
   que `keepShare` oublie aujourd'hui.
-- Limite (Q10, variante A) : **10 points avec photo par membre** à la fois ; au-delà, « Déjà 10 photos dans le groupe :
+- Limite (Q10 A) : **10 points avec photo par membre** à la fois ; au-delà, « Déjà 10 photos dans le groupe :
   retirez-en une, ou envoyez sans photo. » Raison : chaque point avec photo pèse ≈ 17 Ko sur le serveur, relus par
   chaque téléphone à chaque connexion (flux SSE de `rooms/<pièce>/b`), et un événement de plus de 8 Mio n'est pas lu
   (`ServerSentEvents.MAX_EVENT_BYTES`) : la pièce deviendrait illisible vers 480 points avec photo. 20 membres × 10 =
@@ -293,51 +370,69 @@ miens… », sélecteur « Partager dans le groupe », dialogue « Envoyer au gr
 - Variante B de Q9 (aperçu `06-groupe-B.png` : « En bonne qualité · 1280 × 960 · 115 Ko », « Envoyée en 10 messages ;
   un membre qui n'a pas mis ToolMap à jour ne la voit pas. ») : nouveau genre de message, ignoré par les versions
   d'avant, plusieurs emplacements du serveur par photo, et 70 à 120 Ko relus à chaque connexion par photo ordinaire,
-  100 à 190 Ko pour du feuillage (WebP de 1280 px, qualité 50 à 80, mesuré sur les photos de `07-qualite.png`) :
-  déconseillé.
+  100 à 190 Ko pour du feuillage (WebP de 1280 px, qualité 50 à 80, mesuré sur les photos de `07-qualite.png`) : non
+  retenue.
 
-## 11. Sauvegarde (Q11)
+## 11. Sauvegarde (Q11 A)
 
 - Rubrique nouvelle **`photos`** : chemins `photos/*.jpg` et `photos/*.webp` (un niveau de dossier, règle actuelle),
   emplacement `filesDir/photos/`, entrées non compressées (déjà du JPEG). Ligne à part dans « Données et réglages »,
   sous « Traces et waypoints » : « **Photos** · 4 photos des waypoints · 2,0 Mo », cochée par défaut (aperçu
   `08-sauvegarde-A.png`). La jauge a alors **trois parts** (Données 149 Ko · Photos 2,0 Mo · Cartes hors ligne 7,2 Mo,
-  photos en couleur tertiaire, § 4) et le total les compte (`dataBytes + tilesBytes` d'aujourd'hui, plus les photos :
+  photos en couleur tertiaire, § 4.2) et le total les compte (`dataBytes + tilesBytes` d'aujourd'hui, plus les photos :
   « 9,4 Mo » au lieu de « 7,4 Mo », aperçu `08-sauvegarde-actuel.png`). « Sans les cartes hors ligne : 2,1 Mo ».
-- Variante B (aperçu `08-sauvegarde-B.png`) : les photos comptent dans « Traces et waypoints » (« 2,1 Mo », « dont 4
-  photos (2,0 Mo) » sous son nom) ; pas de sauvegarde légère sans photos.
+- Ce qu'elle contient dépend de Q17 : les **copies** de ToolMap en A (2,0 Mo ci-dessus) ; en B, les **originaux** lus
+  dans la galerie, « Photos · 4 photos de la galerie · 14,4 Mo », 21,8 Mo en tout, 14,5 Mo sans les cartes (aperçu
+  `14-sauvegarde-originaux.png`), remis dans l'album « ToolMap » à la restauration s'ils n'y sont plus ; en C, les
+  copies entières, 14,4 Mo.
+- Restaurée après une réinstallation sur le même téléphone, une sauvegarde garde ses liens vers la galerie, mais
+  ToolMap ne lit plus les originaux (§ 4.1) : chaque photo se montre depuis sa copie, « Ouvrir dans la galerie » marche
+  encore. Sur un autre téléphone, les adresses de la galerie ne valent plus (`galleryName` et `bytes` ne correspondent
+  pas, § 3) : chaque photo se montre depuis sa copie, comme un original parti (§ 4.3). Les retrouver par leur nom dans
+  l'album « ToolMap » demanderait `READ_MEDIA_IMAGES` : pas dans cette version.
+- La variante B de Q11 (les photos comptées dans « Traces et waypoints », aperçu `08-sauvegarde-B.png`) n'est pas
+  retenue.
 - **Format 3** pour une sauvegarde qui couvre `photos` : une version d'avant lit une rubrique inconnue comme « Ce fichier
   n'est pas une sauvegarde ToolMap » ; le format 3 lui fait dire « … mettez l'application à jour ». Sans photos, le
   format reste 1 ou 2.
 - `photos` ne se restaure qu'avec `database` (case grisée sinon) : des fichiers sans leur ligne seraient effacés.
-  `database` restaurée sans `photos` : les lignes dont le fichier manque montrent « Photo absente » (icône
-  `broken_image`) et se suppriment à la main.
+  `database` restaurée sans `photos` : les lignes dont le fichier manque et dont l'original n'est pas dans la galerie
+  montrent « Photo absente » (icône `broken_image`) et se suppriment à la main.
 - `docs/specs/backup-format.md` § 1 à 3 est à compléter au moment du code.
 
 ## 12. Ménage et erreurs
 
 - Fichier sans ligne de plus de 24 h dans `photos/` : effacé au démarrage (photo abandonnée, restauration partielle).
-- Écriture d'une photo : fichier temporaire, puis renommage, puis ligne Room ; un échec efface le temporaire.
-- Échecs prévus (`Problems.expected`) : image illisible, place pleine, appareil photo refusé ou occupé, sélecteur
-  annulé, image de KMZ trop grande ; tout le reste est un bogue (`Problems.report`). Jamais de nom de fichier, de
+- Entrée de la galerie encore en attente (`IS_PENDING = 1`) de plus de 24 h, laissée par un arrêt brutal pendant que
+  l'appareil photo était ouvert : effacée au démarrage. Au même moment, les originaux sont vérifiés (§ 4.3).
+- Écriture d'une copie : fichier temporaire, puis renommage, puis ligne Room ; un échec efface le temporaire.
+- Échecs prévus (`Problems.expected`) : image illisible, place pleine, permission refusée, appareil photo annulé ou
+  sans photo, original introuvable, sélecteur annulé, image de KMZ trop grande ; tout le reste est un bogue
+  (`Problems.report`). Jamais de nom de fichier, de
   coordonnée ou de nom de waypoint dans un rapport (`ProblemScrubber`).
 
 ## 13. Tests
 
 - JVM (`:core`) : bloc photo du groupe (écriture, lecture, bloc tronqué, version inconnue, image vide), réduction
-  jusqu'au budget (sur une image de test), moyenne circulaire des directions (passage par 0°/360°), remappage des axes,
-  `KmlWriter` et import KMZ (aller-retour, chemins refusés, tailles), sauvegarde format 3 (manifeste, rubrique
-  `photos`, restauration sans `database` refusée).
-- Robolectric (en `fr-FR`, virgule décimale) : migration Room 3 → 4 ; rendus de la fiche, du dialogue (clavier sorti
-  compris), du viseur, de la visionneuse, de la feuille de partage et du dialogue d'envoi au groupe, clairs et sombres, à
-  comparer aux aperçus validés.
-- Émulateur (CI, `smoke.sh`) : l'application démarre ; à la main sur l'émulateur du poste : prendre une photo (caméra
-  simulée), la voir, la partager, l'exporter en KMZ, la restaurer.
+  jusqu'au budget (sur une image de test), moyenne circulaire des directions (passage par 0°/360°), remappage des axes
+  (tenu droit, à plat), angle de champ tiré de la focale équivalente, `KmlWriter` et import KMZ (aller-retour, chemins
+  refusés, tailles), sauvegarde format 3 (manifeste, rubrique `photos`, restauration sans `database` refusée).
+- Robolectric (en `fr-FR`, virgule décimale) : migration Room 3 → 4 ; entrée de la galerie créée, confirmée, effacée à
+  l'annulation (`ShadowContentResolver`) ; rendus de la fiche, du dialogue (clavier sorti compris), de « Direction de la
+  photo », de la visionneuse (original présent et parti), de la feuille de partage et du dialogue d'envoi au groupe,
+  clairs et sombres, à comparer aux aperçus validés.
+- Émulateur (CI, `smoke.sh`) : l'application démarre ; à la main sur l'émulateur du poste : prendre une photo avec
+  l'appareil photo de l'émulateur (caméra simulée), la retrouver dans l'album « ToolMap » de la galerie, régler sa
+  direction, la voir, la partager, l'exporter en KMZ, l'effacer de la galerie (§ 4.3), restaurer une sauvegarde.
 
 ## 14. À vérifier sur un téléphone
 
-Direction mesurée par la boussole (justesse, téléphone tenu droit, paysage, près d'une voiture), viseur, flash et prise
-de vue sur plusieurs téléphones, poids réels des JPEG de 2048 px, poids et rendu des WebP d'Android (Skia) par rapport à
-Pillow, position retirée ou non par le sélecteur de photos, comportement des messageries avec plusieurs photos et un
-texte, KMZ ouvert par d'autres applications de cartes (dont AlpineQuest), envoi et réception d'une photo dans un groupe
+Direction visée au retour de l'appareil photo (justesse, téléphone tenu droit ou à plat, en paysage, près d'une
+voiture) ; applications d'appareil photo de plusieurs marques avec `EXTRA_OUTPUT` (photo bien écrite dans l'entrée de
+ToolMap, pas de double dans « Appareil photo », position écrite ou non) ; écriture de la direction dans l'EXIF de
+l'original ; permissions `CAMERA` et, sur Android 8 et 9, `WRITE_EXTERNAL_STORAGE` ; photo effacée de la galerie, et
+application de sauvegarde en ligne qui libère de l'espace (§ 4.3) ; liens vers la galerie après une réinstallation ;
+poids réels des copies de 2048 px et des originaux ; poids et rendu des WebP d'Android (Skia) par rapport à Pillow ;
+position retirée ou non par le sélecteur de photos ; comportement des messageries avec plusieurs photos et un texte ;
+KMZ ouvert par d'autres applications de cartes (dont AlpineQuest) ; envoi et réception d'une photo dans un groupe
 réel.
