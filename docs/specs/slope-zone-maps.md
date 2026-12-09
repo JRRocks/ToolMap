@@ -2,8 +2,8 @@
 
 > **Statut** : conception du 2026-12-08 (session cloud `p41-pente-zone`) ; l'utilisateur a répondu aux questions 1
 > à 16 le 2026-12-09 (`docs/previews/p41-pente-zone/questions.md`) ; **en attente** des questions 17 à 19, nées de
-> ces réponses et du contre-essai de la neuvième version, de deux questions que pose la session des couches (§ 5.6
-> et 5.13), puis de l'ordre de coder. Rien n'est codé. Tout ce qui se voit attend le « oui » sur l'aperçu
+> ces réponses et du contre-essai de la neuvième version, des questions 20 et 21 de la session des couches (§ 5.13
+> et 5.6), puis de l'ordre de coder. Rien n'est codé. Tout ce qui se voit attend le « oui » sur l'aperçu
 > (`CLAUDE.md`, « Modifications UI/UX »). Un choix marqué **(Qn)** dépend de la question n ; le texte suit la réponse
 > (questions 1 à 16) ou la recommandation (17 à 19 ; pour la 19, le nom de l'action du bandeau, la spec garde les
 > deux noms, « Bulletin » et « Détails », jusqu'au choix), et nomme les choix non retenus comme tels. Prototype et
@@ -64,9 +64,16 @@
 > **Onzième version** (même jour) : après le contre-essai de la dixième (94b23ee, ecee4e4). Accords avec la session
 > des couches (`calques-donnees.md`) : le groupe du catalogue, « Calculées par ToolMap » ou un seul groupe « Données
 > ouvertes » (§ 5.6), et la place de la couche de risque face aux zones de quiétude (§ 5.13) attendent la réponse de
-> l'utilisateur, à qui cette session les demande ; les cases des niveaux se dessinent à quatre endroits, et non deux
-> comme le disait la huitième version (§ 5.10). « Détails », nom de l'action du bandeau dans les aperçus jusqu'à la
-> huitième version : le bandeau n'existe pas encore dans l'application (§ 5.6).
+> l'utilisateur, à qui la session des couches les demande (ses questions 21 et 20) ; les cases des niveaux se
+> dessinent à quatre endroits, et non deux comme le disait la huitième version (§ 5.10). « Détails », nom de l'action
+> du bandeau dans les aperçus jusqu'à la huitième version : le bandeau n'existe pas encore dans l'application
+> (§ 5.6).
+>
+> **Douzième version** (même jour) : après le contre-essai de la onzième (5ed6365, 2205c0d, 0659e0e). Le groupe du
+> catalogue renvoie à la question 21 de la session des couches, à la place d'une citation périmée de sa
+> spécification : en A, qu'elle recommande, un seul groupe « Données ouvertes » et son en-tête ; en B, l'aperçu `17`,
+> refait pour ne différer du sien que par le groupe (§ 5.6). La place des zones de quiétude renvoie à sa question 20
+> (§ 5.13) ; ce que devient la pastille « Légende » à côté du bandeau, à sa question 19 (§ 5.12).
 
 ## 1. La demande
 
@@ -421,18 +428,27 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
 
 ### 5.6 La couche « Risque d'avalanche »
 
-- Une carte intégrée (type « risque »), dans « Cartes disponibles ▸ Calques », groupe nouveau **« Calculées par
-  ToolMap »** (crédit sur deux lignes, une par source : « Bulletins : Météo-France » et « Relief : Mapzen, AWS Open
-  Data Terrain Tiles », le crédit de l'application pour ces altitudes, `builtin-sources.aqx` ; pas de taille, la
-  couche ne se télécharge pas ; carte « Risque d'avalanche », « Zooms 0 à 20 », « Calculée sur le téléphone » ;
-  aperçu `17`), sans serveur : ses tuiles sont dessinées par l'intercepteur à partir des altitudes et des bulletins
-  (`https://tiles.toolmap.local/bera/{z}/{x}/{y}?bra=…&pal=B&min=30`). Elle ne se télécharge pas ; seuls les
-  altitudes et les bulletins se gardent hors ligne.
-- **Le groupe** attend la réponse de l'utilisateur, que la session des couches lui demande (`calques-donnees.md`
-  § 3.1, « un groupe ou deux, à accorder entre les trois conceptions ») : **« Calculées par ToolMap »** (aperçu
-  `17`), pour la couche de risque et l'ombre du soleil de la session du relief ; ou un seul groupe, **« Données
-  ouvertes »**, avec le réseau mobile et les zones de quiétude de la session des couches. La ligne de la couche ne
-  change pas ; seuls changent le titre du groupe et sa ligne de crédit, où s'ajoutent alors Météo-France et Mapzen.
+- Une carte intégrée (type « risque »), sans serveur : ses tuiles sont dessinées par l'intercepteur à partir des
+  altitudes et des bulletins (`https://tiles.toolmap.local/bera/{z}/{x}/{y}?bra=…&pal=B&min=30`). Elle ne se
+  télécharge pas ; seuls les altitudes et les bulletins se gardent hors ligne. Sa ligne dans « Cartes disponibles
+  ▸ Calques » : « Risque d'avalanche », « Zooms 0 à 20 » et, en B du point suivant, « Calculée sur le téléphone » ;
+  pas de taille à droite de son groupe, rien ne se télécharge (aperçu `17`).
+- **Le groupe** attend la réponse de l'utilisateur à la question 21 de la session des couches
+  (`p41-couches/questions.md`, « Un groupe ou deux dans « Cartes disponibles ▸ Calques » ? » ; sa spécification,
+  `calques-donnees.md` § 3.1) :
+  - **A**, qu'elle recommande (son aperçu `02-cartes-disponibles-un-groupe`) : un seul groupe, **« Données
+    ouvertes »**, pour ses deux calques (réseau mobile, zones de quiétude), la couche de risque et l'ombre du soleil
+    de la session du relief (« Ombre du soleil », nom qu'elle propose). En-tête : « Données ouvertes », puis « ANFR ·
+    ARCEP · Biodiv'Sports · Météo-France · relief Mapzen », puis « dessinées par ToolMap ». Chaque ligne n'a que son
+    nom et ses zooms : la ligne « Calculée sur le téléphone » du risque n'y est plus, l'en-tête le disant pour les
+    quatre. Son « relief Mapzen » est à accorder avec le crédit de l'application pour ces altitudes, « Mapzen, AWS
+    Open Data Terrain Tiles » (celui de B).
+  - **B** (son aperçu `02-cartes-disponibles-A` et, pour l'autre groupe, l'aperçu `17` d'ici) : « Données ouvertes »
+    pour ses deux calques, et le groupe nouveau **« Calculées par ToolMap »** pour la couche de risque et, sous elle,
+    l'ombre du soleil (« Zooms 0 à 20 », en attendant la spécification du relief), juste avant « Autres cartes »,
+    dernier groupe de l'application (`GroupKind`, `MapCatalog.kt`). Sous son titre, le crédit sur deux lignes, une
+    par source : « Bulletins : Météo-France » et « Relief : Mapzen, AWS Open Data Terrain Tiles » (le crédit de
+    l'application pour ces altitudes, `builtin-sources.aqx`). La ligne du risque garde « Calculée sur le téléphone ».
 - Par pixel, dès le zoom 12 :
   1. le massif du pixel (contours EAWS, § 5.7) donne le bulletin ; aucun bulletin valable → pentes dès la pente
      minimale en **gris uni** (aperçu `06-sans-bulletin` ; pas de hachures : elles veulent dire « Interdit » dans
@@ -665,8 +681,8 @@ Ce que montrent la légende de la couche « Risque d'avalanche » et celle d'IGN
 des couches (`p41-couches`) dessine une pastille « Légende » commune à toutes les couches et reprend d'ici les
 couleurs, les libellés et l'ordre ; le bandeau du § 5.6 est la forme dessinée ici (aperçus `05`, `08-ign-bulletin`,
 `06-sans-bulletin`). Où et comment la pastille les montre, et ce qu'elle devient à côté du bandeau, est l'affaire de
-cette session. Les couleurs sont pures : sur la carte, un niveau se voit à 78 % ou 30 % sur le fond (§ 5.6), et
-sous les couches du relief quand elles sont affichées (§ 5.13).
+la session des couches (sa question 19). Les couleurs sont pures : sur la carte, un niveau se voit à 78 % ou 30 % sur
+le fond (§ 5.6), et sous les couches du relief quand elles sont affichées (§ 5.13).
 
 **Couche « Risque d'avalanche »**, échelle B (Q3, réponse b), dans l'ordre des niveaux, de 1 à 5 : de gauche à droite
 comme dans le bandeau, de haut en bas dans une liste. Les noms sont ceux de l'échelle européenne, comme dans le
@@ -711,7 +727,7 @@ bulletin valable » sur le fond gris #E2ECEF : sans aperçu, à montrer avant le
 De haut en bas, quand tout est affiché (réponse de l'utilisateur à la question 9 de la session « Soleil, ombre du
 relief, vue d'ici », le 2026-12-09 : « b, tout au-dessus ») :
 
-1. les couches du relief de cette session : l'ombre du relief, l'orange du soleil, la zone visible ;
+1. les couches de la session du relief : l'ombre du relief, l'orange du soleil, la zone visible ;
 2. la couche « Risque d'avalanche » ;
 3. IGN Pentes (montagne), selon le bulletin ou non ;
 4. les autres calques et le fond, dans l'ordre du favori (« Rando Hiver » : Traces_ski_yeti_api, Pistes Layer,
@@ -719,16 +735,17 @@ relief, vue d'ici », le 2026-12-09 : « b, tout au-dessus ») :
 
 - **À l'ajout** : la couche de risque se place sous les couches du relief déjà là et au-dessus de toutes les autres
   (« 1re carte sur 6 » dans « Rando Hiver (modifié) », sans couche du relief : aperçu `06-fiche-risque` ; les zones
-  de quiétude : point suivant) ; une couche
-  du relief ajoutée ensuite se place au-dessus d'elle (règle de sa session). L'utilisateur peut toujours changer
-  l'ordre (Ordre ▸ ↑ ↓ de la fiche).
+  de quiétude : point suivant) ; une couche du relief ajoutée ensuite se place au-dessus d'elle (règle de sa
+  session). L'utilisateur peut toujours changer l'ordre (Ordre ▸ ↑ ↓ de la fiche).
 - **Sous l'ombre et l'orange du soleil**, les couleurs des niveaux changent (plus sombres, ou tirées vers l'orange) :
-  la légende (§ 5.12) montre leurs couleurs pures. À vérifier sur les aperçus de cette session, une fois les deux
-  couches dessinées ensemble.
-- **Les zones de quiétude de la faune** (session des couches, `calques-donnees.md` § 3.7) : leur place face à la
-  couche de risque attend la réponse de l'utilisateur, que la session des couches lui demande, avec deux images.
-  Cette session les met au-dessus du risque, qui, à 78 %, cacherait leurs points et leurs bords ; la règle « à
-  l'ajout » ci-dessus mettrait le risque au-dessus d'elles. Cette spécification suivra la réponse.
+  la légende (§ 5.12) montre leurs couleurs pures. Les deux couches se voient ensemble sur l'aperçu
+  `14-favori-couverture-carte` de la session des couches (le jaune du niveau 2 sous l'ombre du relief à 13:00 et le
+  soleil de face) ; aucun aperçu d'ici ne les montre ensemble.
+- **Les zones de quiétude de la faune** (session des couches, `calques-donnees.md` § 3.7, favori « Couverture ») :
+  leur place face à la couche de risque attend la réponse de l'utilisateur à la question 20 de la session des
+  couches, avec deux images (`14-favori-couverture-carte`, A ; `19-ordre-B`, B). La session des couches recommande
+  (question 20, A) de les mettre au-dessus du risque, qui, à 78 %, cacherait leurs points et leurs bords ; la règle
+  « à l'ajout » ci-dessus (B) mettrait le risque au-dessus d'elles. Cette spécification suivra la réponse.
 - **Un seul bandeau** : celui de la plus haute des couches qui en ont un (§ 5.6).
 
 ## 6. Zones (N2)

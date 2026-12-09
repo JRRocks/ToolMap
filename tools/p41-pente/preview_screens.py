@@ -25,6 +25,7 @@ import json
 import math
 import os
 import re
+import subprocess
 import sys
 
 from PIL import Image
@@ -36,6 +37,15 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(ROOT, "docs", "previews", "p41-pente-zone")
 SCREENS = os.path.join(OUT, "ecrans")
 IMG = os.path.join(SCREENS, "img")
+# the commit of the layers session (p41-couches) that these previews follow: real_maps.COUCHES
+COUCHES = "ba78b59"
+
+
+def couches_images():
+    """The images of the layers session (docs/previews/p41-couches/img at COUCHES), which a text may name as theirs."""
+    run = subprocess.run(["git", "-C", ROOT, "ls-tree", "--name-only", f"{COUCHES}:docs/previews/p41-couches/img"],
+                         capture_output=True, text=True)
+    return {n[:-4] for n in run.stdout.split() if n.endswith(".png")} if run.returncode == 0 else set()
 
 NB = " "  # non-breaking space, as in the app's strings (« 30 % », « 1550 m »)
 AP = "’"  # never used: the app writes a straight apostrophe
@@ -118,6 +128,7 @@ h1{font-size:18px;line-height:24px;font-weight:500;color:var(--pet);margin:0 0 1
 align-items:baseline}
 h1 .no{flex:none;font-size:13px;font-weight:700;color:#fff;background:var(--pet);border-radius:10px;
 padding:1px 8px;line-height:20px}
+h1 .ti{min-width:0}
 .cap{font-size:13.5px;line-height:19px;color:var(--mut);margin:10px 0 0}
 .tie{white-space:nowrap}
 .cap b{color:var(--on);font-weight:500}
@@ -377,7 +388,6 @@ padding:0 3px}
 .cat.mt{left:94.2px;top:719.9px;font-size:16px;line-height:20px;color:#0A0F13}
 .cat.ms{left:94.2px;font-size:12px;line-height:16px;letter-spacing:.2px;color:#4A5355}
 /* the new group of the catalogue, marked green for the preview over the capture */
-.mark{position:absolute;left:0;right:0;background:var(--nw);mix-blend-mode:multiply;box-shadow:inset 4px 0 0 var(--nwb)}
 /* the number of a massif under zoom 12, at its centre */
 .mlv{position:absolute;width:24px;height:24px;border-radius:6px;transform:translate(-50%,-50%);display:flex;
 align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#122027;
@@ -782,7 +792,9 @@ def recomposed_img(name):
     return f'<img class="full" src="img/rc-{name}.jpg" alt="">'
 
 
-CARD_TOP = 703.6  # top of the new group's card in catalogue-base.png (dp)
+# The group « Calculées par ToolMap » in catalogue-base.png (dp): its header, the top of its two rows (each white
+# from there; real_maps.catalogue_base).
+CAT_HEAD, CAT_ROW1, CAT_ROW2 = 1381 / 2.625, 1539 / 2.625, 1741 / 2.625
 SENTENCE_A = "Visible à partir du zoom 13, sur les pentes dès 35° des versants NW à E seulement."
 APPROX_IGN = ("<span class=w>Carte calculée sur des cartes libres : SnowBase Map telle que la capture la dessine à "
               "toutes les altitudes, IGN Pentes posée dessus à son opacité, pixel par pixel (sa couverture et ses "
@@ -1389,34 +1401,47 @@ def build():
            "Météo-France à vérifier pour une redistribution.", g5)
 
     def catalogue(extra=""):
-        """The capture cartes-disponibles-calques with a fourth group (real_maps.catalogue_base: the IGN group's
-        header and card cloned and cleared); its texts, thumbnail and switch at the places of the IGN group's."""
-        top = CARD_TOP
+        """The capture cartes-disponibles-calques with the group « Calculées par ToolMap » just before « Autres
+        cartes » (real_maps.catalogue_base); its texts, thumbnails and switches at the places MapRow gives them (a row
+        of three lines: 76 dp, of two: 68 dp, text centred). Nothing marks it in green: the tags and the caption say
+        what is new, as on the previews of the layers session."""
+        r1, r2 = CAT_ROW1, CAT_ROW2
         return (
             '<div class="page"><img class="full" src="img/catalogue-base.png" alt="">'
-            '<div class="cat gt">Calculées par ToolMap</div>'
-            '<div class="cat gc" style="top:664.3px;line-height:16px">Bulletins : Météo-France<br>'
+            f'<div class="cat gt" style="top:{CAT_HEAD + 3.1:.1f}px">Calculées par ToolMap</div>'
+            f'<div class="cat gc" style="top:{CAT_HEAD + 20.8:.1f}px;line-height:16px">Bulletins : Météo-France<br>'
             'Relief : Mapzen, AWS Open Data Terrain Tiles</div>'
-            f'<img class="a" src="img/vignette-risque-grande.png" style="left:28px;top:{top + 13.9:.1f}px;width:48px;'
+            f'<img class="a" src="img/vignette-risque-grande.png" style="left:28px;top:{r1 + 14.1:.1f}px;width:48px;'
             'height:48px;border-radius:8px" alt="">'
-            f'<div class="cat mt" style="left:88.2px;top:{top + 27.4 - 15.47:.1f}px">Risque d' + Q + 'avalanche</div>'
-            f'<div class="cat ms" style="left:88.2px;top:{top + 45.7 - 12.1:.1f}px">Zooms 0 à 20</div>'
-            f'<div class="cat ms" style="left:88.2px;top:{top + 61.7 - 12.1:.1f}px">Calculée sur le téléphone</div>'
-            f'<span class="sw off" style="left:278.9px;right:auto;top:{top + 22.1:.1f}px"></span>'
-            '<div class="mark" style="top:640px;height:143px"></div>'
+            f'<div class="cat mt" style="left:88.2px;top:{r1 + 11.9:.1f}px">Risque d' + Q + 'avalanche</div>'
+            f'<div class="cat ms" style="left:88.2px;top:{r1 + 33.6:.1f}px">Zooms 0 à 20</div>'
+            f'<div class="cat ms" style="left:88.2px;top:{r1 + 49.6:.1f}px">Calculée sur le téléphone</div>'
+            f'<span class="sw off" style="left:278.9px;right:auto;top:{r1 + 22.1:.1f}px"></span>'
+            f'<img class="a" src="img/vignette-ombre.png" style="left:28px;top:{r2 + 10:.1f}px;width:48px;'
+            'height:48px;border-radius:8px" alt="">'
+            f'<div class="cat mt" style="left:88.2px;top:{r2 + 15.9:.1f}px">Ombre du soleil</div>'
+            f'<div class="cat ms" style="left:88.2px;top:{r2 + 37.6:.1f}px">Zooms 0 à 20</div>'
+            f'<span class="sw off" style="left:278.9px;right:auto;top:{r2 + 18:.1f}px"></span>'
             f'{extra}</div>')
 
     screen("17-catalogue", "Cartes disponibles ▸ Calques", ["Proposé", "Q9-A"],
            phone(catalogue()),
-           "Où trouver la couche : un groupe nouveau, <b>Calculées par ToolMap</b>, après les groupes d'aujourd'hui. "
-           "La page est la capture cartes-disponibles-calques (« ✓ Calques », groupes ouverts, barre de gestes) ; le "
-           "groupe nouveau est une copie du groupe IGN, textes, vignette et interrupteur réécrits à leurs places. Le "
-           "crédit tient sur deux lignes (une par source) ; pas de taille à droite du titre : la couche ne se "
-           "télécharge pas, et l'application ne montre la taille d'un groupe que si elle n'est pas nulle "
-           "(GroupHeader). L'interrupteur l'ajoute en tête de la pile ; la première fois, il ouvre 16. Le groupe "
-           "nouveau est marqué en vert (titre, crédit et carte). Son nom attend votre réponse à une question de la "
-           "session des couches : ce groupe, ou un seul, « Données ouvertes », avec le réseau mobile et les zones "
-           "de quiétude de la faune.", g5)
+           "Où trouver la couche si la question 21 de la session des couches reçoit B (deux groupes) : un groupe "
+           "nouveau, <b>Calculées par ToolMap</b>, juste avant « Autres cartes » (le groupe fourre-tout, toujours le "
+           "dernier : GroupKind, MapCatalog.kt), avec le risque et, dessous, « Ombre du soleil », le calque de la "
+           "session du relief. C'est l'image B de leur question 21, à côté de leur 02-cartes-disponibles-A (le groupe "
+           "« Données ouvertes ») : même page, même barre, « Fond : OpenStreetMap · 4 calques » (les aperçus sont sur "
+           "OpenStreetMap, réponse 1 a). La page est la capture cartes-disponibles-calques (« ✓ Calques », groupes "
+           "ouverts, barre de gestes) ; le groupe nouveau prend l'en-tête et la carte du groupe IGN, textes, vignettes "
+           "et interrupteurs réécrits à leurs places ; « Autres cartes » descend dessous, le bouton flottant reste "
+           "au-dessus de la liste. Le crédit tient sur deux lignes (une par source) ; pas de taille à droite du "
+           "titre : ces calques ne se téléchargent pas, et l'application ne montre la taille d'un groupe que si elle "
+           "n'est pas nulle (GroupHeader). Vignettes telles que l'application les dessine : le calque seul, sur le "
+           "carré qu'elle pose sous un calque transparent (comme sous Traces_ski_yeti_api) ; celle du risque est la "
+           "même dans la liste du favori (15) et dans sa fiche (06-fiche-risque). Rien n'est marqué en vert : les "
+           "étiquettes et cette légende disent ce qui est nouveau. L'interrupteur ajoute la couche en tête de la "
+           "pile ; la première fois, il ouvre 16. Avec A, un seul groupe, « Données ouvertes », réunit les quatre "
+           "calques (leur image 02-cartes-disponibles-un-groupe).", g5)
     warn = ('<div class="tx">Cette couche colore les pentes de <b>30° et plus</b> selon le bulletin de '
             'Météo-France de leur massif et de leur altitude.</div><div class="tx" style="margin-top:10px">Une pente sans couleur '
             '<b>n' + Q + 'est pas sûre</b> : le bulletin ne voit ni les plaques locales ni la neige du jour, et le '
@@ -1429,8 +1454,8 @@ def build():
            "quelles, en degrés ; <b>bulletin complet</b>, souligné, est le lien du bulletin (votre réponse à la 13 ; "
            "question 18) : il ouvre le bulletin complet du massif du centre (06-bulletin-complet) s'il est sur le "
            "téléphone, sinon la page du bulletin chez Météo-France, dans le navigateur. Dialogue centré, "
-           "boutons en bleu foncé ; le voile (noir à 60 %, comme celui de l'application) couvre toute la page et le "
-           "groupe nouveau, marqué en vert. Barres du système comme sous les dialogues de l'application (capture "
+           "boutons en bleu foncé ; le voile (noir à 60 %, comme celui de l'application) couvre toute la page, groupe "
+           "nouveau compris. Barres du système comme sous les dialogues de l'application (capture "
            "stockage-tout-effacer-confirmation) : l'heure et les icônes de la barre d'état gardent leur éclat, seul "
            "son fond s'assombrit ; la poignée de la barre de gestes devient claire (#F4F4F4 sur #606262). Sans clé "
            "réglée, « Afficher » mène d'abord à Réglages ▸ Avalanche (07).", g5)
@@ -1648,14 +1673,16 @@ def page(body, title):
 
 
 def card(s):
+    # The title is one block beside its number: the title is a flex row, so its text goes in one span, else each
+    # word that does not wrap (.tie) would be a block of its own (round 12, 09-neige-propose in three columns).
     return (f'<div class="card"><div class="tags">{tagline(s["tags"])}</div><h1><span class="no">{s["num"]}'
-            f'</span>{tie(esc(s["title"]))}</h1>{s["body"]}<p class="cap">{tie(s["cap"])}</p></div>')
+            f'</span><span class="ti">{tie(esc(s["title"]))}</span></h1>{s["body"]}<p class="cap">{tie(s["cap"])}</p>'
+            '</div>')
 
 
 def write():
     os.makedirs(SCREENS, exist_ok=True)
     os.makedirs(IMG, exist_ok=True)
-    risk_thumbs()
     build()
     with open(os.path.join(SCREENS, "ecran.css"), "w") as f:
         f.write(CSS)
@@ -1669,19 +1696,6 @@ def write():
     print(f"{len(SCREENS_LIST)} screens")
 
 
-def risk_thumbs():
-    """Thumbnails of the risk layer: a corner of the computed layer, framed like the real ones."""
-    src = os.path.join(IMG, "rh-risque-B.jpg")
-    im = Image.open(src).convert("RGB")
-    small = im.crop((600, 1260, 760, 1420)).resize((80, 80), Image.LANCZOS)
-    frame = Image.open(os.path.join(IMG, "vignette-pistes.png")).convert("RGB")
-    out = frame.copy()
-    out.paste(small.crop((0, 0, 80, 80)), (7, 7))
-    out.save(os.path.join(IMG, "vignette-risque.png"), optimize=True)
-    big = im.crop((600, 1260, 746, 1406))
-    big.save(os.path.join(IMG, "vignette-risque-grande.png"), optimize=True)
-
-
 def write_index():
     groups = []
     for s in SCREENS_LIST:
@@ -1689,7 +1703,7 @@ def write_index():
             groups.append((s["group"], []))
         groups[-1][1].append(s)
     parts = ['<div class="idx"><h1 style="font-size:24px">P41.1 et P41.2 — pente, avalanche, zone, saison : '
-             'aperçus</h1><p class="cap">Onzième version, après vos réponses du 2026-12-09 : choix « Retenu » et '
+             'aperçus</h1><p class="cap">Douzième version, après vos réponses du 2026-12-09 : choix « Retenu » et '
              '« Non retenu », pentes en degrés ; trois questions nouvelles : le réglage de la pente minimale (17), '
              'le lien du bulletin (18), le nom de l' + Q + 'action du bandeau (19, ma proposition) ; sur les '
              'captures réelles de l' + Q + 'application (411 × 914 dp, 0.4.293) et sur des cartes libres seulement '
@@ -1852,10 +1866,13 @@ def check():
             body, cap = raw.split("</h1>", 1)[1].split('<p class="cap">', 1)
             screens[f[:-5]] = (re.findall(r'<span class="tag[^"]*">([^<]+)</span>', raw), plain(body), plain(cap))
     problems = []
+    theirs = couches_images()
     for name, text in texts.items():
         for tok in set(re.findall(r"`(\d\d(?:-[A-Za-z0-9-]+)?)`", text) + re.findall(r"\b(\d\d-[A-Za-z][\w-]*)", text)):
             if tok.isdigit() and name == "spec" and tok not in {p[:2] for p in pngs}:
                 continue  # a number, not an image (e.g. `87`, the hexadecimal of the orientations)
+            if tok in theirs and tok not in pngs and "session des couches" in text:
+                continue  # an image of the layers session, in a text that says whose it is
             if not any(p == tok or p.startswith(tok + "-") for p in pngs):
                 problems.append(f"{name}: no image {tok}")
     problems += [f"questions.md: image {p} shown by no question" for p in pngs if p not in texts["questions.md"]]

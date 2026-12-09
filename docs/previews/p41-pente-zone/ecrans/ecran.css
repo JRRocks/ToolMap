@@ -16,6 +16,7 @@ h1{font-size:18px;line-height:24px;font-weight:500;color:var(--pet);margin:0 0 1
 align-items:baseline}
 h1 .no{flex:none;font-size:13px;font-weight:700;color:#fff;background:var(--pet);border-radius:10px;
 padding:1px 8px;line-height:20px}
+h1 .ti{min-width:0}
 .cap{font-size:13.5px;line-height:19px;color:var(--mut);margin:10px 0 0}
 .tie{white-space:nowrap}
 .cap b{color:var(--on);font-weight:500}
@@ -275,7 +276,6 @@ padding:0 3px}
 .cat.mt{left:94.2px;top:719.9px;font-size:16px;line-height:20px;color:#0A0F13}
 .cat.ms{left:94.2px;font-size:12px;line-height:16px;letter-spacing:.2px;color:#4A5355}
 /* the new group of the catalogue, marked green for the preview over the capture */
-.mark{position:absolute;left:0;right:0;background:var(--nw);mix-blend-mode:multiply;box-shadow:inset 4px 0 0 var(--nwb)}
 /* the number of a massif under zoom 12, at its centre */
 .mlv{position:absolute;width:24px;height:24px;border-radius:6px;transform:translate(-50%,-50%);display:flex;
 align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#122027;

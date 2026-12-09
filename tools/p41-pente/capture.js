@@ -10,8 +10,9 @@
 // capture (« rando-hiver- » / « z14-mode-nuit »), a date or a compound word (the generator wraps them in a span that
 // does not wrap), a spaced en dash at the start of a line (« Chamonix » / « – Zermatt » : a no-break space before
 // it), a « : », « ; », « ? » or « ! » at the start of a line, « SCAN 25 » or a multiplication (« × 0,40 ») cut
-// over two lines (no-break spaces). Then the same for the titles and the paragraphs of index.html, when the output
-// directory has one.
+// over two lines (no-break spaces); a card's title in more than one block beside its number (its row is a flex box:
+// each element or bare text in it is a column). Then the same for the titles and the paragraphs of index.html,
+// when the output directory has one.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -115,6 +116,16 @@ const typography = (selector) => {
       });
     }
     const typo = phoneScale ? [] : await page.evaluate(typography, '.card > h1, .card > .cap');
+    // A title is one block of text beside its number: in its flex row, any other element or bare text would be a
+    // column of its own (round 12).
+    if (!phoneScale) {
+      typo.push(...await page.evaluate(() => [...document.querySelectorAll('.card > h1')].flatMap((h) => {
+        const items = [...h.childNodes].filter((n) => !(n.nodeType === 1 && n.classList.contains('no'))
+          && n.textContent.trim() !== '');
+        return items.length === 1 && items[0].nodeType === 1 ? []
+          : [`title in ${items.length} blocks: ${h.textContent.trim()}`];
+      })));
+    }
     typo.forEach((t) => console.log(`${f}: ${t}`));
     typoProblems += typo.length;
     console.log(f);

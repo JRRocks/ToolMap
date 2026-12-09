@@ -47,6 +47,7 @@ ZOOM = 13 + math.log2(PX_PER_DP)  # the capture: app zoom 14, 13.3 m per dp
 
 # Chrome of the z14 shots, in px (measured on the captures).
 PILLS = [(32, 31, 429, 116), (32, 132, 505, 216), (32, 232, 379, 316)]
+PILL_HEIGHT = 84  # px (32 dp): each pill's rows are y1 − 84 to y1 − 1 (the 1st one starts at row 32)
 RING = (540, 1200, 33)
 SWAP = (932, 1756, 1048, 1850)
 PLUS = (990, 1952, 60)
@@ -171,6 +172,27 @@ def inpaint(img, hole):
     return out
 
 
+def border_profile(est, solid, where, reach=28):
+    """Opacity of the shadows around [solid] (the three pills: one component, one shadow), on the pixels of [where]:
+    per side (below, above or beside) and distance to the border (px), the median of [est] along all the borders.
+    Also the table: {side: [opacity at 0, 1, … reach px]}."""
+    from scipy import ndimage
+    dist, idx = ndimage.distance_transform_edt(~solid, return_indices=True)
+    ys, xs = np.nonzero(where)
+    dy, dx = ys - idx[0][ys, xs], np.abs(xs - idx[1][ys, xs])
+    side = np.where(dy >= dx, 0, np.where(-dy >= dx, 1, 2))
+    key = side * (reach + 1) + np.clip(np.rint(dist[ys, xs]).astype(np.int64), 0, reach)
+    vals = est[ys, xs]
+    order = np.argsort(key, kind="stable")
+    keys, start, count = np.unique(key[order], return_index=True, return_counts=True)
+    med = np.clip([np.median(vals[order[s:s + c]]) for s, c in zip(start, count)], 0.0, 1.0).astype(np.float32)
+    out = np.zeros(est.shape, np.float32)
+    out[ys, xs] = med[np.searchsorted(keys, key)]
+    table = {name: [float(med[keys == s * (reach + 1) + r][0]) if (keys == s * (reach + 1) + r).any() else None
+                    for r in range(reach + 1)] for s, name in enumerate(("below", "above", "beside"))}
+    return out, table
+
+
 def chrome_alpha():
     """Opacity of the chrome of the z14 shots, from the reference and the same view under « Mode nuit » (the map at
     40 %, the chrome as it is): day = k × map + chrome and night = 0.4 × k × map + chrome, k = 1 − a. So the chrome,
@@ -206,17 +228,32 @@ def chrome_alpha():
         solid[NAV_TOP - 2:] = False
         solid &= ~(_disc(RING[0], RING[1], RING[2] + 14) > 0)
         solid = ndimage.binary_opening(solid, iterations=6)  # no line of the map (up to 12 px) stuck to an edge
-        # Shadows are smooth: outside the solid parts, near them, the opacity is smoothed too.
+        # Nor a label of the map stuck to the straight edge of a pill (« Les Montets » of the SCAN 25 on the top of
+        # the 3rd, round 12): a pill keeps to its rows.
+        top = PILLS[-1][3] + 40
+        rows = np.zeros((top, W), dtype=bool)
+        for k, (x0, y0, x1, y1) in enumerate(PILLS):
+            rows[y1 - PILL_HEIGHT:y1, max(x0 - 14, 0):(505 if k == 1 else x1) + 15] = True
+        solid[:top] &= rows
         near = ndimage.binary_dilation(solid, iterations=28) & ~solid & region
         near[NAV_TOP - 2:] = False
+        # Shadows of the buttons (+ − ⇄): smooth, so the estimate smoothed.
         smooth = ndimage.gaussian_filter(np.where(near, 1.0 - keep, 0.0), 3.0)
         weight = ndimage.gaussian_filter(near.astype(np.float32), 3.0)
-        keep = np.where(near, 1.0 - smooth / np.maximum(weight, 1e-3), keep)
-        opened = np.where(near, smooth / np.maximum(weight, 1e-3), opened)
+        shade = smooth / np.maximum(weight, 1e-3)
+        # Shadows of the pills: the three are one component, so one shadow, which depends only on the side and the
+        # distance to the border: per side and distance, the median of the estimate along all their borders. A label
+        # of the map under a bit of a border (« Les Montets », between the 2nd and 3rd pills) is no shadow, else it
+        # stayed as a grey streak on every map (round 12, point 3). Measured so: a few % at 1 to 3 px, then nothing.
+        pills, around = solid.copy(), near.copy()
+        pills[top:], around[top:] = False, False
+        profile, _MEMO["pill_shadow"] = border_profile(raw, pills, around)
+        shade = np.where(around, profile, shade)
+        keep = np.where(near, 1.0 - shade, keep)
         cov = ndimage.gaussian_filter(solid.astype(np.float32), 0.7)
         band = ndimage.binary_dilation(solid, iterations=3) & ~ndimage.binary_erosion(solid, iterations=2)
         outer = ndimage.binary_dilation(solid, iterations=7) & ~ndimage.binary_dilation(solid, iterations=4)
-        a_out = np.where(outer, np.clip(opened, 0, 1), 0.0)
+        a_out = np.where(outer, np.clip(np.where(near, shade, opened), 0, 1), 0.0)
         num = ndimage.uniform_filter(a_out, size=13)
         den = ndimage.uniform_filter(outer.astype(np.float32), size=13)
         shadow = np.where(den > 1e-3, num / np.maximum(den, 1e-3), 0.0)
@@ -312,10 +349,19 @@ def free_layers():
     a, P: IGN Pentes, opaque: its coverage (0 to 1) and colour. Over the same map, the shot at 100 % is that map or
        one of the four colours (P), mixed only on the edges: a is the share of the colour that explains the shot.
     Of the removed shots (IGN Pentes at 0 and 100 %, the SCAN 25 everywhere), nothing is kept where IGN Pentes, the
-    traces and the pistes draw nothing. Cached: the shots take a while to clean."""
-    path = os.path.join(CACHE, "free-layers-z14.npz")
+    traces and the pistes draw nothing. Cached: the shots take a while to clean. The cache's name holds a fingerprint
+    of the chrome model the shots were cleaned with: a changed model makes it again (round 12, point 2: made with the
+    old model, its maps were too light where the new one sees less shadow, a white patch between the pills)."""
     if "free" in _MEMO:
         return _MEMO["free"]
+    import glob
+    import hashlib
+    (alpha, _), chrome = chrome_alpha(), chrome_premultiplied()
+    model = hashlib.sha1(alpha.tobytes() + chrome.tobytes()).hexdigest()[:12]
+    path = os.path.join(CACHE, f"free-layers-z14-{model}.npz")
+    for old in glob.glob(os.path.join(CACHE, "free-layers-z14*.npz")):
+        if old != path:
+            os.remove(old)
     if os.path.exists(path):
         d = np.load(path)
         _MEMO["free"] = {k: d[k] for k in d.files}
@@ -492,6 +538,44 @@ def dark_screen(ref, x):
     return out
 
 
+THUMB_GROUND = (226.0, 236.0, 238.0)  # #E2ECEE: the square the app lays under the thumbnail of a transparent layer
+
+
+def risk_thumbnails(out, tr):
+    """The thumbnails of « Risque d'avalanche », as the app draws a layer's: the layer alone (scale B, the example
+    bulletin), its transparent parts showing the square the app lays under it (#E2ECEE, as under
+    Traces_ski_yeti_api), one tile of the view (256 dp, the square at its centre) brought to the thumbnail's size.
+    One picture, wherever the row shows (round 12): plain for the sheet and the catalogue (the page rounds its
+    corners), and in the list of « Cartes et calques » inside the frame of the app's thumbnails there (turquoise ring:
+    vignette-traces-ski, whose inside is the same square)."""
+    from scipy import ndimage
+    ground = np.array(THUMB_GROUND, np.float32)
+    side = int(round(256 * PX_PER_DP))
+    x0, y0 = W // 2 - side // 2, H // 2 - side // 2
+    layer = over(np.broadcast_to(ground, (side, side, 3)).copy(), risk(tr, "B")[y0:y0 + side, x0:x0 + side])
+    tile = Image.fromarray(np.clip(layer + 0.5, 0, 255).astype(np.uint8))
+    tile.resize((146, 146), Image.LANCZOS).save(os.path.join(out, "vignette-risque-grande.png"), optimize=True)
+    frame = np.asarray(Image.open(os.path.join(out, "vignette-traces-ski.png")).convert("RGB")).astype(np.float32)
+    ring = np.median(frame[frame.shape[0] // 2, :5], axis=0)  # the ring, on the left of the middle row
+    inside = np.linalg.norm(frame - ring, axis=-1) > 60
+    lab, _ = ndimage.label(inside)
+    inside = lab == lab[frame.shape[0] // 2, frame.shape[1] // 2]  # the square (the trace in it included)
+    ys, xs = np.nonzero(inside)
+    box = (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)
+    content = np.zeros_like(frame)
+    content[box[1]:box[3], box[0]:box[2]] = np.asarray(
+        tile.resize((box[2] - box[0], box[3] - box[1]), Image.LANCZOS)).astype(np.float32)
+    # Its rim, between the ring and the square: each pixel's share of the square, from its colour.
+    rim = ndimage.binary_dilation(inside, iterations=2) & ~inside
+    d = ground - ring
+    share = np.clip(((frame - ring) * d).sum(-1) / (d * d).sum(), 0, 1)
+    idx = ndimage.distance_transform_edt(~inside, return_indices=True)[1]
+    near = content[idx[0], idx[1]]  # the colour of the nearest pixel of the square
+    out_img = np.where(inside[..., None], content, frame)
+    out_img = np.where(rim[..., None], frame + share[..., None] * (near - ground), out_img)
+    save_png(np.clip(out_img, 0, 255), out, "vignette-risque.png")
+
+
 def draw_all(out):
     os.makedirs(out, exist_ok=True)
     tr = terrain()
@@ -539,6 +623,7 @@ def draw_all(out):
         save(over(today, rgba), f"rh-risque-{name}.jpg", base=today)
     rgba = sp.risk_rgba(tr["elev"], tr["t"], tr["sector"], BULLETIN, "E")
     save(over(today, rgba), "rh-risque-E.jpg", base=today)
+    risk_thumbnails(out, tr)
 
     # Q6 A (= Q3 D): IGN Pentes at 75 % / 55 % on the faces of the bulletin, 30 % elsewhere.
     lv = level_map(tr)
@@ -704,34 +789,87 @@ def today_shots(out):
         assert share < 0.001, name + " still shows the SCAN 25"
 
 
+# The layers session (branch claude/zealous-johnson-lidpin): its picture of the layer « Ombre du soleil » (the relief
+# session's), alone, RGBA, on its view of Chamonix (compose_captures.py, sun_picture).
+COUCHES = "ba78b59"
+
+
+def couches_asset(name):
+    """A picture of the layers session (docs/previews/p41-couches/assets), read in the git history, cached."""
+    cached = os.path.join(CACHE, "couches", name)
+    if not os.path.exists(cached):
+        os.makedirs(os.path.dirname(cached), exist_ok=True)
+        data = subprocess.run(["git", "-C", ROOT, "show", f"{COUCHES}:docs/previews/p41-couches/assets/{name}"],
+                              check=True, capture_output=True).stdout
+        with open(cached + ".part", "wb") as f:
+            f.write(data)
+        os.replace(cached + ".part", cached)
+    return cached
+
+
 def catalogue_base(out):
-    """« Cartes disponibles ▸ ✓ Calques » with a fourth group after « Autres cartes »: the IGN group's header and
-    card cloned, their texts, thumbnail and switch cleared (preview_screens.py writes them)."""
-    cap = capture("cartes-disponibles-calques.jpg")
-
-    def P(v):
-        return int(round(v * PX_PER_DP))
-
+    """« Cartes disponibles ▸ ✓ Calques » with the group « Calculées par ToolMap » (question 21 B of the layers
+    session) just before « Autres cartes », the app's catch-all group, always the last (GroupKind, MapCatalog.kt),
+    which comes down under it; the floating button stays, over the list (as when it scrolls). Rows as MapRow lays
+    them (AvailableMapsScreen.kt): 10 dp above and below, so 76 dp with three lines, 68 with two (the thumbnail and
+    the switch: 48), a divider of 1 dp between two rows. The group's header is the IGN group's, cleared, with a second
+    line of credit (16 dp more, the chevron 8 dp lower, as in the OpenStreetMap group's); its card, the IGN group's,
+    cleared, two rows long. preview_screens.py writes the texts, thumbnails and switches. The bar says « Fond :
+    OpenStreetMap · 4 calques » (the previews are on OpenStreetMap, answer 1 a), made as the layers session makes it
+    (make_pages.osm_subtitle): the word of the dark capture, mapped channel by channel to the colours of the light
+    bar, then « · 4 calques » moved left after it."""
+    from scipy import ndimage
+    cap, dark = capture("cartes-disponibles-calques.jpg"), capture("cartes-disponibles-calques-sombre.jpg")
     img = cap.copy()
-    page, card_bg = cap[P(650), P(8)].copy(), np.array([255.0, 255.0, 255.0])
-    head, card = cap[P(394):P(436)], cap[P(436):P(516)]
-    shift, extra = 249.5, 16.0  # the title 249.5 dp lower; a second line of credit (bodySmall: 16 dp)
-    y = P(394 + shift)
-    img[y:y + head.shape[0]] = head
-    y2 = P(436 + shift + extra)
-    img[y + head.shape[0]:y2] = page
-    img[y2:y2 + card.shape[0]] = card
-
-    def clear(x0, y0, x1, y1, colour):
-        img[P(y0):P(y1), P(x0):P(x1)] = colour
-
-    clear(16, 396 + shift, 372, 414 + shift, page)  # title and size (the chevron stays)
-    clear(16, 414 + shift, 372, 436 + shift + extra, page)  # credit
-    top = 436 + shift + extra
-    clear(22, top + 12, 272, top + 70, card_bg)  # thumbnail and texts
-    clear(274, top + 20, 336, top + 60, card_bg)  # switch
+    page = cap[1706, 21].copy()
+    bd, fd = np.array((19.0, 52.0, 67.0)), np.array((183.0, 208.0, 219.0))  # dark bar, its subtitle
+    bl, fl = np.array((22.0, 58.0, 74.0)), np.array((202.0, 223.0, 235.0))  # light bar, its subtitle
+    img[160:205, 240:800] = bl
+    img[160:205, 240:480] = bl + (fl - bl) / (fd - bd) * (dark[160:205, 240:480] - bd)
+    img[160:205, 477:655] = cap[160:205, 620:798]
+    # px of the capture: the IGN group's header (title and one line of credit) from 32 px under the card above, then
+    # its card (rows 1150 to 1348), « Autres cartes » (header and card) from 1349 to 1659; a card's divider (1 dp:
+    # three rows of the OpenStreetMap group's card); the floating button.
+    head, card, other, divider = cap[1034:1144].copy(), cap[1150:1349].copy(), cap[1349:1660], cap[800:803]
+    head[:, 42:976] = page  # title, size and credit (the chevron stays)
+    chevron = head[36:76, 976:1040].copy()  # rows 410.9 to 416.6 dp
+    head[36:76, 976:1040] = page
+    card[:, 74:1005] = 255.0  # thumbnail, texts, switch and ⋮ (the rounded corners stay)
+    card[30:170, 60:74] = 255.0  # the thumbnail's left edge, clear of the corners
+    dots = cap[1219:1281, 950:980]  # the ⋮ of the IGN row, centred on its row
+    line = card[99:100]
+    row2 = 178  # 68 dp
+    new_card = np.concatenate([card[:100], np.repeat(line, 99, 0), divider, np.repeat(line, row2 - 100, 0),
+                               card[99:]])
+    y = 1349
+    img[y:2337] = page
+    img[y + 32:y + 142] = head
+    img[y + 32 + 36 + 21:y + 32 + 76 + 21, 976:1040] = chevron  # 21 px (8 dp) lower
+    top = y + 190  # the card: 148 px under the card above with one line of credit, 42 more with two
+    img[top:top + new_card.shape[0]] = new_card
+    for centre in (top + 99.5, top + 199 + 3 + row2 / 2):  # the ⋮ of each row
+        c = int(round(centre))
+        img[c - 31:c + 31, 950:980] = dots
+    bottom = top + new_card.shape[0]
+    img[bottom:bottom + other.shape[0]] = other
+    # The floating button over the list: its box (radius 16 dp), and its shadow (0 4 px 10 px, 28 %, as the layers
+    # session lays it).
+    fab = _round_rect(563, 2148, 1037, 2294, 42, grow=0)
+    shade = ndimage.gaussian_filter(np.roll(fab, 4, axis=0), 5.0) * 0.28
+    img = img * (1.0 - shade[..., None])
+    img = fab[..., None] * cap + (1.0 - fab[..., None]) * img
+    img[2337:] = cap[2337:]
     save_png(img, out, "catalogue-base.png")
-    print(f"  new group: title at {400 + shift:.1f} dp, card {top + 2.1:.1f} to {top + 77.1:.1f} dp")
+    dp = lambda v: v / PX_PER_DP  # noqa: E731
+    print(f"  new group: header {dp(y + 32):.1f} dp, card {dp(top):.1f} dp (rows {dp(top):.1f}, "
+          f"{dp(top + 202):.1f}), « Autres cartes » {dp(bottom):.1f} dp")
+    # « Ombre du soleil »: its thumbnail as the app draws it, the layer alone on the square under a transparent layer
+    # (the part the layers session takes for its own, vignette-ombre).
+    sun = np.asarray(Image.open(couches_asset("ombre-1300.png")).convert("RGBA")).astype(np.float32)[1300:2100, 140:940]
+    a = sun[..., 3:4] / 255.0
+    thumb = np.array(THUMB_GROUND, np.float32) * (1 - a) + sun[..., :3] * a
+    Image.fromarray(np.clip(thumb + 0.5, 0, 255).astype(np.uint8)).resize((146, 146), Image.LANCZOS).save(
+        os.path.join(out, "vignette-ombre.png"), optimize=True)
     system_bars_under_dialog(cap, out)
 
 

@@ -3,7 +3,7 @@
 Session cloud `p41-pente-zone` des 2026-12-08 et 2026-12-09, consigne `docs/BRIEF-p41-pente-zone.md`. Conception seulement : aucun
 code de l'application, ni journal, ni plan, ni `version.properties` ; `.conception-privee` gardé à la racine.
 
-**Onzième version.** La première (26 écrans dessinés à main levée, 13 questions) a reçu 12 remarques de la session
+**Douzième version.** La première (26 écrans dessinés à main levée, 13 questions) a reçu 12 remarques de la session
 maître (§ 3). La deuxième (37e6069 : 42 écrans sur 16 captures de l'application 0.4.293, 16 questions) a été essayée
 à son tour : 6 remarques corrigées, 6 en partie, 22 points nouveaux ; les captures que demandait son rapport sont
 arrivées avec ce contre-essai (41 captures, 6052442). La troisième (7ad682b) a repris chaque point (§ 2) : 48 écrans,
@@ -19,9 +19,9 @@ avec la couche de risque, pourcents dans les légendes, formulation du bandeau s
 thème sombre, liste du favori modifié à la hauteur de sa capture, listes des unités de Q2 et Q13 (vérifiées par
 `check`), phrase fausse sur les clés retirée, légende d'IGN Pentes en pourcents, règle d'arrondi entre degrés et
 pourcents avec la saisie en pourcents, haut du bandeau, échelle C, onglets pendant le bulletin, « et + », ligne du
-menu rapide, guillemets isolés (signalés par `capture.js`). Son contre-essai : 11 points sur 12 corrigés,
-le 12e en partie, et 10 points nouveaux, dont 2 qui comptent. La septième (83aa8a3) les a repris (§ 18) : anneau du
-3 de l'après-midi sous Q5 B et C, anneau dans la feuille du bulletin, chiffres de l'échelle A, chiffre de chaque case
+menu rapide, guillemets isolés (signalés par `capture.js`). Son contre-essai : 11 points sur 12 corrigés, le 12e en
+partie, et 10 points nouveaux, dont 2 qui comptent. La septième (83aa8a3) les a repris (§ 18) : anneau du 3 de
+l'après-midi sous Q5 B et C, anneau dans la feuille du bulletin, chiffres de l'échelle A, chiffre de chaque case
 pleine à 4,5:1 au moins (sauf le 5 de A, blanc cerné de noir) avec une planche des cases (`05-cases`), icônes et pied
 des listes, bord de la feuille sur le bandeau, format de la pente, tirets insécables dans les plages, espaces
 insécables restants, et la phrase de Q3 sur le thème clair. Son contre-essai : les 10 points corrigés, 4 défauts
@@ -29,11 +29,14 @@ mineurs et une vérification. La huitième (b60d2b3) les a repris (§ 19) : noms
 légendes, contrastes de Q3 donnés pour chaque échelle, étiquette « Dessiné : planche » définie, « fiche » retirée de
 la phrase des cases dans la spec, tiret de « Chamonix – Zermatt » jamais en tête de ligne. La neuvième (4d0b1ed et
 abad527) a noté vos réponses du 2026-12-09, dessiné la pente minimale et le lien du bulletin, et refait toutes les
-cartes sur des cartes libres (§ 20). Son contre-essai : sept défauts, dont le nouveau nom de l'action du bandeau,
-que j'avais donné pour votre réponse alors qu'il est ma proposition, et une remarque. La dixième (94b23ee et
-ecee4e4) les a reprises (§ 21) et fusionné la branche de conception. Son contre-essai : la fusion conforme, des
-textes à reprendre, des légendes coupées, une traînée grise entre les pastilles, et trois accords avec la session des
-couches. Cette onzième version les reprend (§ 22). La note sur N1 n'a pas de suite (« Rien », 2026-12-09).
+cartes sur des cartes libres (§ 20). Son contre-essai : sept défauts, dont le nouveau nom de l'action du bandeau, que
+j'avais donné pour votre réponse alors qu'il est ma proposition, et une remarque. La dixième (94b23ee et ecee4e4) les
+a reprises (§ 21) et fusionné la branche de conception. Son contre-essai : la fusion conforme, des textes à
+reprendre, des légendes coupées, une traînée grise entre les pastilles, et trois accords avec la session des couches.
+La onzième (5ed6365, 2205c0d et 0659e0e) les a repris (§ 22). Son contre-essai : six défauts (un titre coupé en
+trois, une tache blanche et la traînée grise entre deux pastilles, une citation périmée de la session des couches,
+une phrase fausse du § 22, « cette session » ambigu), puis les décisions de la session maître sur l'image du
+catalogue. Cette douzième version les reprend (§ 23). La note sur N1 n'a pas de suite (« Rien », 2026-12-09).
 
 ## 1. Ce que j'ai fait
 
@@ -54,7 +57,8 @@ couches. Cette onzième version les reprend (§ 22). La note sur N1 n'a pas de s
    4.5, 5.3, 5.6, 5.10, 5.11, 6.1, 6.2 et 7 ; pour la quatrième : § 5.6, 5.9, 5.11, 7 et 8 ; pour la cinquième :
    § 5.6 et 5.11 ; pour la sixième : § 3.4, 4.1, 4.2, 4.4, 5.3, 5.6, 5.9 et 5.10 ; pour la septième : § 1, 4.1,
    4.5, 5.6 et 5.10 ; pour la huitième : § 5.10 ; pour la neuvième : statut, § 2 à 9 et 11, 5.12 et 5.13 nouveaux ;
-   pour la dixième : § 5.6, 5.11 et 5.12 ; pour la onzième : statut, § 5.6, 5.10, 5.11 et 5.13).
+   pour la dixième : § 5.6, 5.11 et 5.12 ; pour la onzième : statut, § 5.6, 5.10, 5.11 et 5.13 ; pour la
+   douzième : statut, § 5.6, 5.12 et 5.13).
 5. Refait les aperçus : **53 écrans** (7 groupes, de « Aujourd'hui » aux petites décisions) sur les captures de
    `docs/previews/p41-captures/` (les 16 premières, les 41 du deuxième envoi et 3 des 32 du troisième, § 9), un PNG
    par écran dans ce dossier, son HTML
@@ -380,8 +384,8 @@ Joignables : `gitlab.com` (contours EAWS), `s3.amazonaws.com` (altitudes Terrari
 
 ## 14. Fichiers livrés
 
-- `docs/specs/slope-zone-maps.md` : la spécification (onzième version).
-- `docs/previews/p41-pente-zone/` : `index.html`, 53 PNG en couleurs vraies (74,1 Mo), leur HTML dans `ecrans/` (avec
+- `docs/specs/slope-zone-maps.md` : la spécification (douzième version).
+- `docs/previews/p41-pente-zone/` : `index.html`, 53 PNG en couleurs vraies (74,2 Mo), leur HTML dans `ecrans/` (avec
   `ecran.css` et les images dans `ecrans/img/` : pièces des captures, cartes calculées en JPEG), `questions.md`, ce
   rapport.
 - `docs/previews/p41-captures/` : les captures de l'émulateur et leur `README.md`, poussées par la session maître :
@@ -393,8 +397,8 @@ Joignables : `gitlab.com` (contours EAWS), `s3.amazonaws.com` (altitudes Terrari
   (`preview_screens.py` : `write`, `pack`, `calibrate`, `compare`, `check` ; `capture.js`, dont `--boxes` qui relève
   la place des bandeaux et des feuilles, et qui signale les guillemets isolés, les plages coupées, les mots coupés à
   un trait d'union (noms d'image ou de capture, dates, mots composés), « SCAN 25 » et les multiplications coupés,
-  les tirets, « : », « ; », « ? » et « ! » en tête de ligne, dans les écrans et dans `index.html`) ; mode d'emploi
-  dans `README.md`.
+  les tirets, « : », « ; », « ? » et « ! » en tête de ligne, dans les écrans et dans `index.html`, et un titre fait
+  de plus d'un bloc de texte) ; mode d'emploi dans `README.md`.
 
 ## 15. Le contre-essai de la troisième version et ce que j'en ai fait
 
@@ -1040,6 +1044,8 @@ traités. Ce qui restait, et ce que j'en ai fait (onzième version) :
      carte (le liseré sombre à leur gauche). Là où la capture est la référence elle-même (au-dessus de la feuille :
      écart moyen 0,1 / 255), il prend maintenant l'habillage de la référence (`Shot.with_map`), comme les écrans
      proposés. `01-actuel-conditions` et `09-neige-actuel` en profitent aussi. `scan_share` reste à 0,081 % au plus.
+   (Ajout de la douzième version : la traînée n'était qu'atténuée, et le cache des couches du zoom 14, gardé
+   avec l'ancien habillage, laissait une tache blanche entre les mêmes pastilles : § 23, points 2 et 3.)
 6. **`06-Q17B-champ`** : « le clavier cache plus du tiers de l'écran (337 dp sur 914) », et non la moitié.
 7. **Le § 1 de ce rapport** compte 53 écrans et 19 questions, et cite les sections de la spec changées par les
    huitième à onzième versions.
@@ -1072,8 +1078,9 @@ refais alors avec elles les écrans nommés en gras dans `questions.md` (`02` à
 
 Contrôle final : `preview_screens.py check` → « 53 images, 51 options, 67 choice tags, 6 slopes in ° and %, 15
 removed captures named », puis « no problem » ; `capture.js` → « typography: no problem » (53 écrans et
-`index.html`) ; 53 PNG en couleurs vraies, 74,1 Mo, sans métadonnée (47 refaits : les cartes du zoom 14, sans la
-traînée, et les légendes, sans les coupures) ; `rc-*.jpg` refaites, sans EXIF ; `scan_share` : 0,081 % au plus des
+`index.html`) ; 53 PNG en couleurs vraies, 74,1 Mo, sans métadonnée (47 refaits : les cartes du zoom 14 et les
+légendes, sans les coupures ; la traînée n'y était qu'atténuée, et se voyait encore sur 13 images : correction de
+la douzième version, § 23, points 3 et 7) ; `rc-*.jpg` refaites, sans EXIF ; `scan_share` : 0,081 % au plus des
 pixels de leurs cartes au SCAN 25 pour les trois écrans recomposés (moins de 0,1 %, le seuil). Rien de privé dans
 ce qui change ; seuls les fichiers de P41 ont bougé (aperçus, spec, `tools/p41-pente/`). Spec : onzième version ;
 `tools/p41-pente/README.md` à jour (`tie`, `capture.js`, habillage).
@@ -1086,5 +1093,114 @@ dixième : le rendu sur un téléphone, le bandeau d'alerte en thème sombre, l'
 bandeau, le panneau et la fiche au-dessus du clavier, le tracé d'une zone dans Croquis, les cartes calculées, le
 calendrier, les sources et les poids, les coches du curseur de la pente minimale et le texte réel d'un bulletin
 complet.
+
+## 23. Le contre-essai de la onzième version et ce que j'en ai fait
+
+La session maître a essayé la onzième version (5ed6365, 2205c0d et 0659e0e) le 2026-12-09 : six défauts. Puis elle a
+tranché la citation de la session des couches et dit ce que doit montrer `17-catalogue`. Ce que j'en ai fait
+(douzième version) :
+
+1. **Le titre de `09-neige-propose`** tombait en trois colonnes. Un titre est une ligne flexible (le numéro, puis le
+   texte) ; le `<span class="tie">` qui tient « au-dessus » sur une ligne y faisait un bloc de plus, posé à côté du
+   texte au lieu de le suivre. Tout le texte du titre tient maintenant dans un seul `<span class="ti">` (`card()`),
+   et `capture.js` signale un titre fait de plus d'un bloc de texte (« title in N blocks ») : sur la page de la
+   onzième version, il trouve « title in 3 blocks » ; sur les 53 de la douzième, rien.
+2. **La tache blanche entre la 2e et la 3e pastille** (`02-A-panneau`, `02-A-pourcents`, `03-B-panneau`,
+   `04-C-panneau`, `08-B-ign-niveaux`, `08-ign-bulletin`, `12-zone-massif`, `13-zone-forme`) venait d'un cache
+   périmé. `free_layers` tire des captures les couches libres du zoom 14 en ôtant l'habillage (carte = (capture −
+   habillage) ÷ (1 − opacité)) et les garde dans un fichier. La onzième version avait changé l'habillage sans refaire
+   ce fichier : la carte gardée, calculée avec l'ancienne opacité, trop forte à cet endroit, y était trop claire, et
+   la nouvelle opacité, plus faible, la laissait voir. Le fichier porte maintenant l'empreinte de l'habillage
+   (`free-layers-z14-<empreinte>.npz`) : un habillage changé le refait, et l'ancien s'efface. Mesures, en pixels de
+   luminance supérieure à 248 : sur les cinq fonds (x 58 à 96, y 216 à 231, 624 pixels), `rh-ign-conditions` 306 → 3,
+   `rh-ign-niveaux` 303 → 2, `rh-ign-bulletin` 301 → 2, `rh-massif` 168 → 2, `rh-zone-forme` 306 → 3 (dixième
+   version : 0 à 4) ; sur les huit images (x 84 à 111, de 170 à 177 px sous le haut du téléphone, 224 pixels), 150 à
+   154 → 0, et 73 → 0 sur `12-zone-massif`, comme à la dixième.
+3. **La traînée grise** (13 images à carte claire : `01-actuel-conditions`, `01-actuel-fiche`, `09-neige-actuel`,
+   `09-neige-propose`, `10-massifs`, `11-pays-actuel`, `11-pays-propose`, `12-Q11D-sans-pays`, `12-zone-pays`,
+   `15-calques-A`, `15-calques-A-modifie`, `15-calques-B`, `15-fiche`) : la onzième version l'avait atténuée, pas
+   enlevée. L'ombre autour des pastilles restait estimée pixel par pixel, à partir des captures de jour et de nuit,
+   et un nom de la carte, sombre dans les deux, y passait encore pour un peu d'ombre. L'ombre des trois pastilles est
+   maintenant un seul profil, la médiane de leurs estimations par côté (dessus, dessous, côtés) et par distance au
+   bord : presque nulle au-delà de 2 px, elle ne garde rien d'un nom de la carte. Opacité dans l'intervalle (lignes
+   217 à 230) : 0 à 0,01, au lieu de 0,26 au plus ; les parties pleines, + − ⇄, l'anneau et la barre du bas gardent
+   leur estimation. Mesures, en luminance moyenne :
+   - dans la bande des fonds (x 63 à 102, y 222 à 233 ; onzième → douzième) : les trois `rc-*` 236,4 → 250,7 et
+     `rh-neige` 236,2 → 250,4, là où le blanc de la carte est à 255 ; `z11-massifs` 229,8 → 243,7 ; `syn-pays-*`
+     213,8 → 226,1 ;
+   - sur les images (x 83 à 110, de 169 à 177 px sous le haut du téléphone ; dixième → onzième → douzième) :
+     `01-actuel-conditions`, `01-actuel-fiche`, `09-neige-actuel` et `09-neige-propose` 212,3 (211,7 pour la
+     dernière) → 240,7 → 253,7 ; les quatre `15-*` 211,4 → 240,4 → 253,0 ; `10-massifs` 202,3 → 229,9 → 242,2 ; les
+     quatre images des pays 182,9 → 208,2 → 219,5 ;
+   - sur la capture sur OpenStreetMap `osm-z14-sans-ign-pentes`, entre les deux mêmes pastilles, la carte se voit
+     sans bande sombre, comme sur les nouveaux fonds.
+4. **La citation périmée** de la spec (§ 5.6 : `calques-donnees.md` § 3.1, « un groupe ou deux, à accorder entre les
+   trois conceptions ») est remplacée par la question 21 de la session des couches, et la spec décrit l'en-tête de
+   son groupe unique (A, qu'elle recommande) : « Données ouvertes », puis « ANFR · ARCEP · Biodiv'Sports ·
+   Météo-France · relief Mapzen », puis « dessinées par ToolMap ». **Un écart avec la décision de la session
+   maître**, à trancher : elle tient que la ligne du risque garde « Calculée sur le téléphone » dans les deux
+   variantes, et que ma phrase « La ligne de la couche ne change pas » reste juste. Sur la branche des couches
+   (ba78b59, sa dernière version), la variante A l'enlève : « chaque ligne n'a que son nom et ses zooms (« Zooms 0 à
+   20 » pour le risque, comme dans sa spec) : la ligne « Calculée sur le téléphone » du risque n'y est plus,
+   l'en-tête le disant pour les quatre » (`calques-donnees.md` § 3.1) ; leur question 21 dit aussi « chaque ligne n'a
+   que son nom et ses zooms », et leur image `02-cartes-disponibles-un-groupe` montre le risque sur deux lignes. J'ai
+   donc écrit ce que disent leur spec et leur image : en A, sans cette ligne ; en B (`17-catalogue`), avec. Si la
+   ligne doit rester en A, leur spec et leur image changent, et la mienne suivra. Autre point à accorder : leur
+   « relief Mapzen », face au crédit de l'application pour ces altitudes, « Mapzen, AWS Open Data Terrain Tiles »
+   (`builtin-sources.aqx`), celui de B.
+5. **`17-catalogue`, image B de leur question 21**, refaite pour ne différer de leur `02-cartes-disponibles-A` que
+   par le groupe :
+   - a) l'en-tête « Fond : OpenStreetMap · 4 calques », par leur méthode : le mot « OpenStreetMap » de la capture en
+     thème sombre, ramené canal par canal aux couleurs du thème clair, puis « · 4 calques » de la capture claire ;
+   - b) le groupe juste avant « Autres cartes », le groupe fourre-tout, toujours le dernier (`GroupKind`,
+     `MapCatalog.kt`) : en-tête à 526,1 dp, lignes à 586,3 et 663,2 dp (`MapRow` : 76 dp pour trois lignes, 68 pour
+     deux), « Autres cartes » à 731,0 dp ; légende mise à jour (« juste avant « Autres cartes » ») ;
+   - c) la vignette de l'application : le calque seul, sur le carré gris clair #E2ECEE qu'elle pose sous un calque
+     transparent (mesuré sous Traces_ski_yeti_api et dans la grande vignette d'IGN Pentes), sur le modèle de leur
+     `assets/risque-avalanche.png` ; la même partout où la ligne paraît : catalogue (16, 17), liste du favori (15,
+     dans l'anneau turquoise des listes) et fiche (`06-fiche-risque`) ;
+   - d) plus de fond vert ni de trait vert : les étiquettes et la légende disent ce qui est nouveau ; la règle du
+     vert de `questions.md` range ce groupe parmi les éléments entièrement nouveaux, et la légende de
+     `16-premiere-fois` ne le dit plus marqué.
+   - e) un ajout de ma part, à juger : leur question 21 dit, en B, « « Calculées par ToolMap » pour le risque (image
+     `17-catalogue` de p41-pente-zone) et, sous lui, l'ombre (non dessinée) ». J'ai dessiné cette ligne, « Ombre du
+     soleil », « Zooms 0 à 20 », avec la vignette de leur image A (la même découpe de leur `assets/ombre-1300.png`,
+     l'ombre du 9 décembre 2026 à 13:00), sur le même gris : sans elle, l'image B aurait une ligne de moins que ce
+     que la question décrit. Leur « (non dessinée) » est alors à mettre à jour ; si la ligne ne doit pas y être, je
+     la retire.
+6. **« cette session »** ne désignait pas toujours la même. La spec écrit maintenant « la session des couches »
+   (statut de la onzième version : « à qui la session des couches les demande (ses questions 21 et 20) » ; § 5.12 :
+   la pastille, « l'affaire de la session des couches (sa question 19) » ; § 5.13 : « La session des couches
+   recommande (question 20, A) ») et « la session du relief » (§ 5.13, point 1). « À vérifier sur les aperçus de
+   cette session » (§ 5.13) renvoie maintenant à l'image qui montre les deux couches ensemble,
+   `14-favori-couverture-carte` de la session des couches. `questions.md` nomme leurs questions 20 et 21 (en-tête,
+   question 9).
+7. **Ce rapport, § 22** : « 47 refaits : les cartes du zoom 14, sans la traînée » était faux, la traînée y restait
+   (point 3). La phrase est corrigée dans le § 22, avec un renvoi ici, sans réécrire le commit.
+
+**La CI de la onzième version** (run 48339762358, 0659e0e) a échoué une première fois avant toute compilation, à
+l'étape « Install Android SDK » : `curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)`, 5 s
+après le début du téléchargement, sans nouvelle tentative : le `--retry 3` de `scripts/install-android-sdk.sh` ne
+compte pas cette erreur parmi les erreurs passagères (il faudrait `--retry-all-errors`). Relancée (« rerun failed
+jobs »), elle est passée. Je n'ai pas touché au script, qui sort de P41 : à la session maître de juger.
+
+Contrôle final : `preview_screens.py check` → « 53 images, 51 options, 67 choice tags, 6 slopes in ° and %, 15
+removed captures named », puis « no problem » (il admet maintenant le nom d'une image de la session des couches, à
+son commit `COUCHES`, dans un texte qui nomme cette session) ; `capture.js` → « typography: no problem » (53 écrans
+et `index.html`, titres compris) ; 53 PNG en couleurs vraies, 74,2 Mo, sans métadonnée. 38 refaits : les 23 que
+nomment les points 1, 2, 3 et 5 (`16-premiere-fois` et `17-catalogue` pour le dernier), et 15 autres cartes du zoom
+14 (risque, bulletin, nuit, thème sombre) où seule change l'ombre autour des pastilles (de 14 à 257 px sous le haut
+du téléphone), avec la vignette du risque dans `06-fiche-risque`. Fonds refaits sans EXIF. Rien de privé dans ce qui
+change ; seuls les fichiers de P41 ont bougé (aperçus, spec, `tools/p41-pente/`). Spec : douzième version ;
+`tools/p41-pente/README.md` à jour (ombre des pastilles, cache, vignettes, catalogue).
+
+Reste en attente : vos réponses aux questions 17 à 19, et aux questions 20 et 21 de la session des couches ; l'accord
+sur la ligne « Calculée sur le téléphone » en A et sur le crédit du relief (point 4), et sur la ligne de l'ombre dans
+`17-catalogue` (point 5) ; les cartes approchées à refaire sur les captures sur OpenStreetMap, sur l'ordre de la
+session maître ; l'adresse de la page de Météo-France d'un massif ; l'ordre de coder, qui viendra de la session
+maître. Reste non vérifié, comme pour la onzième : le rendu sur un téléphone, le bandeau d'alerte en thème sombre,
+l'ordre de dessin des feuilles et du bandeau, le panneau et la fiche au-dessus du clavier, le tracé d'une zone dans
+Croquis, les cartes calculées, le calendrier, les sources et les poids, les coches du curseur de la pente minimale et
+le texte réel d'un bulletin complet.
 
 Conception prête, en attente des choix

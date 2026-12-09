@@ -3,16 +3,16 @@
 Aperçus : `index.html` (toutes les images, à ouvrir dans un navigateur), une image PNG par écran dans ce dossier et
 son HTML dans `ecrans/`. Spécification : `docs/specs/slope-zone-maps.md`. Rapport : `rapport.md`.
 
-**Onzième version** (2026-12-09), après vos réponses aux seize questions : chaque réponse est notée sous sa
+**Douzième version** (2026-12-09), après vos réponses aux seize questions : chaque réponse est notée sous sa
 question, avec les choix qui ne sont pas retenus ; sur les images, les uns et les autres sont marqués ; toutes les
 pentes sont en degrés (question 2). Trois questions nouvelles : le réglage de la pente minimale (votre réponse c à la
 question 4 : question 17), le lien du bulletin (votre réponse à la question 13 : question 18) et le nom de l'action
 du bandeau, que je propose de changer (question 19). Deux autres questions sur la couche de risque viennent de la
-session des couches, qui vous les pose avec ses images : le groupe du catalogue (« Calculées par ToolMap » ou un
-seul groupe, « Données ouvertes », image `17-catalogue`) et la place de la couche face aux zones de quiétude de la
-faune ; elles ne sont pas répétées ici. Aucune image ne montre plus IGN SCAN 25 Touristique (règle du 2026-12-09,
-ci-dessous). Détail : `rapport.md`, § 22 ; les versions précédentes : § 15 à 21. Captures de l'application 0.4.293,
-411 × 914 dp.
+session des couches, qui vous les pose avec ses images (`docs/previews/p41-couches/questions.md`) : sa question 20,
+la place de la couche face aux zones de quiétude de la faune, et sa question 21, le groupe du catalogue (A : un seul
+groupe, « Données ouvertes » ; B : deux, dont « Calculées par ToolMap », image `17-catalogue`) ; elles ne sont pas
+répétées ici. Aucune image ne montre plus IGN SCAN 25 Touristique (règle du 2026-12-09, ci-dessous). Détail :
+`rapport.md`, § 23 ; les versions précédentes : § 15 à 22. Captures de l'application 0.4.293, 411 × 914 dp.
 
 Les étiquettes de chaque image suivent une seule règle, dans cet ordre (`preview_screens.py check` la vérifie) :
 
@@ -58,12 +58,13 @@ l'application (question 11).
   sont ceux de la capture, déplacés. Le catalogue (16, 17), le menu rapide (19), Réglages (07) et le favori modifié
   (15) sont posés sur leurs captures.
 - **Ce qui est nouveau sur un écran d'aujourd'hui est marqué en vert**, pour l'aperçu seulement (l'application ne
-  dessine pas ce vert) : fond vert pâle et filet vert à gauche pour une ligne (panneau, fiche, liste des calques) ou
-  un groupe (groupe « Calculées par ToolMap » du catalogue : 16, 17) ; contour vert pour un bouton (« Ajouter une
-  condition »), une puce (04-C) ou un mot (19). Ne sont pas marqués les éléments entièrement nouveaux qui se voient
-  seuls : bandeaux de la carte, feuille du bulletin, page du bulletin complet, onglet Réglages ▸ Avalanche, feuilles
-  « Zone du calque », dialogues « Pente du calque », « Pente minimale », « Saison du calque » et « Risque
-  d'avalanche », liste d'« Ajouter une condition » ; leur étiquette « Proposé » et leur titre le disent.
+  dessine pas ce vert) : fond vert pâle et filet vert à gauche pour une ligne (panneau, fiche, liste des calques) ;
+  contour vert pour un bouton (« Ajouter une condition »), une puce (04-C) ou un mot (19). Ne sont pas marqués les
+  éléments entièrement nouveaux qui se voient seuls : bandeaux de la carte, feuille du bulletin, page du bulletin
+  complet, onglet Réglages ▸ Avalanche, feuilles « Zone du calque », dialogues « Pente du calque », « Pente
+  minimale », « Saison du calque » et « Risque d'avalanche », liste d'« Ajouter une condition », groupe « Calculées
+  par ToolMap » du catalogue (16, 17, comme les groupes nouveaux de la session des couches) ; leur étiquette
+  « Proposé » et leur titre ou leur légende le disent.
 - Sur une ligne de calque, le turquoise de l'application (#14918C) garde son sens d'aujourd'hui : ce qui diffère du
   favori (« Ajoutée depuis le favori », `15-calques-A-modifie`) ; les lignes nouvelles (« selon le bulletin »)
   sont grises (#506169), comme « inactif à ce zoom ».
@@ -243,7 +244,9 @@ dans le favori fourni), C (non, chacun règle ses calques).
 **Réponse (2026-12-09) : A.** « a, Météo-France, clé personnelle ». Non retenus : B (l'API de camptocamp), C (un
 relais ToolMap).
 
-La couche se trouve dans Cartes disponibles ▸ Calques, groupe nouveau « Calculées par ToolMap » (`17-catalogue`).
+La couche se trouve dans Cartes disponibles ▸ Calques, dans le groupe que fixera votre réponse à la question 21 de la
+session des couches : un seul groupe, « Données ouvertes » (A, qu'elle recommande), ou le groupe nouveau « Calculées
+par ToolMap », juste avant « Autres cartes » (B, `17-catalogue`).
 
 ## Zone et saison
 
