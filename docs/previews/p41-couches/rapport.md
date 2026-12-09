@@ -50,7 +50,8 @@ n'ont été touchés.
 6. **Spec** `docs/specs/calques-donnees.md`, **questions** `questions.md`.
 7. **Prototypes** rangés sous `tools/p41-couches/` (`README.md`) : relancés de zéro le 2026-12-09, puis de nouveau
    pour la reprise (grilles des quatre vues, itinéraire, captures composées, page, rendu, réduction), ils redonnent
-   `index.html` et `assets/` à l'octet près ; seul le temps de calcul noté dans les grilles change (§ 15.1).
+   `index.html`, `assets/` et les 39 PNG de `img/` à l'octet près ; seul le temps de calcul noté dans les grilles
+   change (§ 15.1).
 
 ## 2. Sources vérifiées
 
@@ -821,12 +822,12 @@ code avant mon ordre. » Le code de l'application n'est pas touché. Dans ce rap
 - **Réduction** des PNG : 14,8 Mo pour les 39 (17,9 Mo pour les 38 d'avant, 45,2 Mo sans réduction) ; `--check` : 0
   pixel changé dans les couleurs imposées des 39 images, pire bloc de 6 × 6 px à 5,9 (02-cartes-disponibles-A-sombre ;
   6 au plus visé) ; 423 s.
-- **Reproduction** : relancés de zéro (tuiles d'altitude en cache, 105 s pour les grilles des quatre vues, 20 s pour
-  les fonds), les grilles, l'itinéraire, `figures.json`, les 20 fichiers d'`assets/` et `index.html` redonnent les
-  mêmes octets ; seul le temps de calcul noté dans les grilles change. Les 39 PNG refaits sont comparés dans le commit
-  qui suit celui-ci. Le premier essai avait pris l'extrait des antennes de Chamonix pour la vue de L'Alpe d'Huez, qui
-  n'en a aucune : le mode d'emploi dit maintenant l'extrait de L'Alpe d'Huez (44,80 à 45,40° N, 5,70 à 6,50° E) et le
-  fond qu'il avait écrasé a été refait, identique à l'original.
+- **Reproduction** : relancés de zéro (tuiles d'altitude en cache ; 105 s pour les grilles des quatre vues, 20 s pour
+  les fonds, puis rendu et réduction), les grilles, l'itinéraire, `figures.json`, les 20 fichiers d'`assets/`,
+  `index.html` et les 39 PNG redonnent les mêmes octets, 39 PNG sur 39 identiques ; seul le temps de calcul noté dans
+  les grilles change. Le premier essai avait pris l'extrait des antennes de Chamonix pour la vue de L'Alpe d'Huez, qui
+  n'en a aucune : le mode d'emploi dit maintenant l'extrait de L'Alpe d'Huez (44,80 à 45,40° N, 5,70 à 6,50° E), et le
+  fond que cet essai avait écrasé a été refait, identique à l'original.
 - **Captures** : `docs/previews/p41-captures` est celui de la branche de conception, à l'octet près (dernier
   changement : commit `4fde72b` ; identique au commit `bb88484`) : 15 captures au SCAN 25 retirées par la session
   principale, 10 ajoutées (« Cartes et calques » et cartes sur OpenStreetMap, « Rando Hiver » sur OpenStreetMap, fiche

@@ -127,8 +127,8 @@ python3 -I tools/p41-couches/shrink.py docs/previews/p41-couches/img --check
    tel quel : après un rendu partiel, la réduction ne touche que les images tout juste rendues.
 
 Vérifié le 2026-12-09, puis de nouveau pour la reprise sur les réponses de l'utilisateur (rapport § 15.1) : relancées
-de zéro (tuiles d'altitude en cache), les étapes 2, 3 et 5 redonnent `index.html` et `assets/` à l'octet près (images
-du calage gardées) ; seul le temps de calcul noté dans les grilles change.
+de zéro (tuiles d'altitude en cache), les étapes 2, 3 et 5 redonnent `index.html`, `assets/` et les 39 PNG de `img/` à
+l'octet près (images du calage gardées) ; seul le temps de calcul noté dans les grilles change.
 
 6. Premiers aperçus du Vercors (mesure du rapport, § 4.2) :
 
