@@ -561,4 +561,9 @@ image nouvelle. `index.html` : 38 figures et 49 images, chaque lien et chaque fi
 `./gradlew spotlessCheck` vert. Rien n'est codé dans l'application : seuls les tests de rendu (`src/test`),
 `tools/sortie/assemble.py`, les images et la documentation changent.
 
+**CI** : run 48305568990, commit 8c543f9, vert en 28 min : style, Lint, tests, APK de debug et de release, puis le
+contrôle sur émulateur (les deux APK lancés, sans plantage ni ANR, moteur natif aux commandes) ; aucune release
+publiée (`.conception-privee`, étape « Publish the Android release » sautée). Les commits qui suivent ne changent que
+`questions.md` (un titre) et ce rapport (`[skip ci]`).
+
 Conception arrêtée, en attente du feu vert pour le code
