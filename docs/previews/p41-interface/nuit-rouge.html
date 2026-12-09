@@ -239,7 +239,7 @@
     <div class="full" style="background-image:url(../p41-captures/menu.jpg)"></div>
     <div class="cb" style="left:12.2px;top:307.8px;width:387px;height:345.9px;border-radius:28px 28px 0 0;background-image:url(../p41-captures/menu.jpg);background-position:-12.2px -363.8px"></div>
     <div class="fill" style="left:22px;top:660px;width:300px;height:44px;background:#FFFFFF"></div>
-    <svg class="fill" style="left:28.2px;top:669.7px;width:24px;height:24px;fill:#0E1C21"><use href="#i-drop"/></svg>
+    <svg class="fill" style="left:28.2px;top:669.7px;width:24px;height:24px;fill:#122027"><use href="#i-drop"/></svg>
     <span class="tx b16" style="left:76.17px;--b:679.4px;color:#122027">Écran rouge</span>
     <span class="tx b12" style="left:76.5px;--b:697.2px;color:#506169">Garde la vision de nuit</span>
     <div class="new" style="left:14px;top:655px;width:383px;height:53px"></div>
@@ -310,14 +310,17 @@
 </section>
 
 <script>
-  // Fill the placeholders from the templates, French typography (no line may start with « : », « ; », « » » or « % »),
+  // Fill the placeholders from the templates, French typography (no line may start with « : », « ; », « » » or « % »;
+  // no-break space on both sides of ▸ in a path, between a number and its unit and inside « 25 000 », as in tuto.html),
   // then keep only the section named by the hash (one image per section).
   document.querySelectorAll("[data-use]").forEach((slot) => {
     slot.replaceWith(document.getElementById(slot.dataset.use).content.cloneNode(true));
   });
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-    n.nodeValue = n.nodeValue.replace(/ ([:;?!»%])/g, " $1").replace(/« /g, "« ");
+    n.nodeValue = n.nodeValue.replace(/ ([:;?!»%])/g, " $1").replace(/« /g, "« ").replace(/ ▸ /g, "\u00A0▸\u00A0")
+      .replace(/(\d) (\d{3})(?!\d)/g, "$1\u00A0$2")
+      .replace(/(\d) (m|km|dp|sp|px|Ko|Mo|Go)(?![\p{L}\d])/gu, "$1\u00A0$2");
   }
   const only = location.hash.slice(1);
   if (only) document.querySelectorAll("section").forEach((s) => { if (s.id !== only) s.remove(); else s.style.margin = "0"; });

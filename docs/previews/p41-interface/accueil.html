@@ -298,6 +298,9 @@
     <!-- « Signaler une erreur » and « Mises à jour » (316.5-428.5) moved down over « Diagnostic des tuiles » (428.5-484.5). -->
     <div class="cb" style="left:12.19px;top:372.5px;width:387.05px;height:112px;background-image:url(../p41-captures/menu-plus.jpg);background-position:-12.19px -316.5px"></div>
     <div class="fill" style="left:12.19px;top:316.5px;width:387.05px;height:56px;background:#fff"></div>
+    <!-- The « Mode nuit » subtitle of the retained red mode (answer 2 a), as in tuto.html (template menu-rouge). -->
+    <div class="fill" style="left:75px;top:686px;width:160px;height:15px;background:#FFFFFF"></div>
+    <span class="tx b12" style="left:76.5px;--b:697.2px;color:#506169">Met tout l'écran en rouge</span>
     <svg class="fill" style="left:49.9px;top:332.5px;width:24px;height:24px;fill:#122027"><use href="#i-replay"/></svg>
     <span class="tx b16" style="left:101px;--b:342.2px;color:#122027">Revoir l'accueil</span>
     <span class="tx b12" style="left:101px;--b:360.2px;color:#506169">Impression, partage, altitude, croquis…</span>
@@ -314,6 +317,9 @@
     <!-- « Signaler une erreur » and « Mises à jour » (316.5-428.5) moved down over « Diagnostic des tuiles » (428.5-484.5). -->
     <div class="cb" style="left:12.19px;top:372.5px;width:387.05px;height:112px;background-image:url(../p41-captures/menu-plus.jpg);background-position:-12.19px -316.5px"></div>
     <div class="fill" style="left:12.19px;top:316.5px;width:387.05px;height:56px;background:#fff"></div>
+    <!-- The « Mode nuit » subtitle of the retained red mode (answer 2 a), as in tuto.html (template menu-rouge). -->
+    <div class="fill" style="left:75px;top:686px;width:160px;height:15px;background:#FFFFFF"></div>
+    <span class="tx b12" style="left:76.5px;--b:697.2px;color:#506169">Met tout l'écran en rouge</span>
     <svg class="fill" style="left:49.9px;top:332.5px;width:24px;height:24px;fill:#122027"><use href="#i-book"/></svg>
     <span class="tx b16" style="left:101px;--b:342.2px;color:#122027">Guide des fonctions</span>
     <span class="tx b12" style="left:101px;--b:360.2px;color:#506169">Impression, partage, altitude, croquis…</span>
@@ -328,6 +334,9 @@
     <!-- « Signaler une erreur » and « Mises à jour » (316.5-428.5) moved down over « Diagnostic des tuiles » (428.5-484.5). -->
     <div class="cb" style="left:12.19px;top:372.5px;width:387.05px;height:112px;background-image:url(../p41-captures/menu-plus.jpg);background-position:-12.19px -316.5px"></div>
     <div class="fill" style="left:12.19px;top:316.5px;width:387.05px;height:56px;background:#fff"></div>
+    <!-- The « Mode nuit » subtitle of the retained red mode (answer 2 a), as in tuto.html (template menu-rouge). -->
+    <div class="fill" style="left:75px;top:686px;width:160px;height:15px;background:#FFFFFF"></div>
+    <span class="tx b12" style="left:76.5px;--b:697.2px;color:#506169">Met tout l'écran en rouge</span>
     <svg class="fill" style="left:49.9px;top:332.5px;width:24px;height:24px;fill:#122027"><use href="#i-replay"/></svg>
     <span class="tx b16" style="left:101px;--b:342.2px;color:#122027">Revoir le guide</span>
     <span class="tx b12" style="left:101px;--b:360.2px;color:#506169">Impression, partage, altitude, croquis…</span>
@@ -336,14 +345,17 @@
 </section>
 
 <script>
-  // Fill the placeholders from the templates; French spacing (no-break space before : ; ? ! » % and after «); then keep
-  // only the section named by the hash (one image per section).
+  // Fill the placeholders from the templates; French spacing (no-break space before : ; ? ! » % and after «, on both
+  // sides of ▸, between a number and its unit and inside « 25 000 », as in tuto.html); then keep only the section
+  // named by the hash (one image per section).
   document.querySelectorAll("[data-use]").forEach((slot) => {
     slot.replaceWith(document.getElementById(slot.dataset.use).content.cloneNode(true));
   });
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-    n.nodeValue = n.nodeValue.replace(/ ([:;?!»%])/g, " $1").replace(/« /g, "« ");
+    n.nodeValue = n.nodeValue.replace(/ ([:;?!»%])/g, " $1").replace(/« /g, "« ").replace(/ ▸ /g, "\u00A0▸\u00A0")
+      .replace(/(\d) (\d{3})(?!\d)/g, "$1\u00A0$2")
+      .replace(/(\d) (m|km|dp|sp|px|Ko|Mo|Go)(?![\p{L}\d])/gu, "$1\u00A0$2");
   }
   const only = location.hash.slice(1);
   if (only) document.querySelectorAll("section").forEach((s) => { if (s.id !== only) s.remove(); else s.style.margin = "0"; });
