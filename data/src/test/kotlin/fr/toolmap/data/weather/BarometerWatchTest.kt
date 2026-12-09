@@ -74,22 +74,25 @@ class BarometerWatchTest {
 
     private fun station(seaLevelHpa: Double) = seaLevelHpa / Atmosphere.seaLevelHpa(1.0, 1400.0)
 
-    private fun watch(barometer: Boolean = true) =
-        BarometerWatch(
-            settings,
-            weather,
-            barometer,
-            alarm,
-            {
-                measures++
-                reading
-            },
-            WatchStateStore(File(dir, "watch.json")),
-            { servicesAtWork },
-            scope,
-            clock = { wall },
-            elapsed = { elapsed },
-        )
+    private fun watch(
+        barometer: Boolean = true,
+        settingsShown: Boolean = true,
+    ) = BarometerWatch(
+        settings,
+        weather,
+        barometer,
+        alarm,
+        {
+            measures++
+            reading
+        },
+        WatchStateStore(File(dir, "watch.json")),
+        { servicesAtWork },
+        scope,
+        clock = { wall },
+        elapsed = { elapsed },
+        settingsShown = settingsShown,
+    )
 
     /** Time goes by: the wall clock and the time since the phone started. */
     private fun later(millis: Long) {
@@ -194,6 +197,22 @@ class BarometerWatchTest {
         none.onAppOpened()
         none.onBoot {}
         assertNull(alarm.at)
+    }
+
+    @Test
+    fun `no watch while its settings are not on screen, and the alarm of an earlier version is cancelled`() {
+        // An alarm set by a version that ran the watch.
+        alarm.at = elapsed + 300_000L
+        val hidden = watch(settingsShown = false).apply { start() }
+        assertNull(alarm.at, "cancelled as soon as the process starts")
+        hidden.onAppOpened()
+        hidden.onBoot {}
+        assertNull(alarm.at)
+        alarm.at = elapsed
+        assertTrue(hidden.alarmGoesOff(), "an old alarm that still goes off")
+        assertNull(alarm.at, "is not set again")
+        assertEquals(0, measures)
+        assertFalse(hidden.wanted())
     }
 
     @Test

@@ -19,6 +19,7 @@ import fr.toolmap.data.weather.WeatherStateStore
 import fr.toolmap.service.BackgroundNotification
 import fr.toolmap.weather.AndroidWatchAlarm
 import fr.toolmap.weather.AndroidWatchSensors
+import fr.toolmap.weather.WeatherRollout
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -70,5 +71,6 @@ object WeatherModule {
             { BackgroundNotification.atWork() },
             CoroutineScope(SupervisorJob() + Dispatchers.Default),
             elapsed = SystemClock::elapsedRealtime,
+            settingsShown = WeatherRollout.SETTINGS_ON_SCREEN,
         )
 }

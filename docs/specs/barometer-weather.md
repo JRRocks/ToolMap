@@ -508,6 +508,11 @@ et deux lignes de texte, curseur de 102 dp) :
   se remplit quand le GPS est allumé (c'est gratuit), sauf en mode d'altitude « GPS seulement », où le capteur reste
   éteint comme aujourd'hui. L'interrupteur « Baromètre » du panneau ne règle que l'altitude affichée (ADR-053) : il
   n'arrête pas la courbe.
+- **Pas de baromètre météo sans ces lignes** (règle de la session principale, 2026-12-09 : rien ne tourne sur le
+  téléphone que l'utilisateur ne puisse arrêter) : tant qu'elles ne sont pas à l'écran (avant P41.3.5), tout le
+  baromètre météo reste éteint, quels que soient les réglages : pas de veille (une alarme posée par une version
+  précédente est annulée), pas de capteur pour la météo seule, aucun fichier (`WeatherRollout.SETTINGS_ON_SCREEN`,
+  `:app`). P41.3.5 l'allume en même temps qu'elle met les lignes à l'écran.
 
 ### 9.6 Textes nouveaux
 
@@ -540,7 +545,8 @@ et deux lignes de texte, curseur de 102 dp) :
 - **`:app`** : `AndroidWatchAlarm` (`setAndAllowWhileIdle`), `AndroidWatchSensors` (2 s de baromètre et
   d'accéléromètre), `BarometerAlarmReceiver`, `BarometerBootReceiver` (récepteur nouveau : démarrage du téléphone et
   mise à jour), `WeatherModule` ; `ToolMapApp` lance la veille dans le processus principal, `MainActivity` lui dit
-  quand ToolMap vient à l'écran. `BarometerScreen` et `PressureChart` (Compose, `Canvas`), ligne du panneau
+  quand ToolMap vient à l'écran ; `WeatherRollout` (tout le baromètre météo éteint tant que ses réglages ne sont pas
+  à l'écran, § 9.5). `BarometerScreen` et `PressureChart` (Compose, `Canvas`), ligne du panneau
   Positionnement (Q3 A), lignes des réglages ; notification par `AndroidAlertNotifier`
   (canal `pressure`, `ic_stat_toolmap`, son et vibration seulement hors « Ne pas déranger », § 9.4) ; bandeau sur
   `MapPill`, à côté de `FollowHud`.

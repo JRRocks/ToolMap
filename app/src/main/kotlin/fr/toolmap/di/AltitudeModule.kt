@@ -18,6 +18,7 @@ import fr.toolmap.data.elevation.SourceElevationTiles
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.weather.WeatherService
 import fr.toolmap.record.LocationSource
+import fr.toolmap.weather.WeatherRollout
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -62,7 +63,8 @@ object AltitudeModule {
             terrain,
             CoroutineScope(SupervisorJob() + Dispatchers.Default),
             geoid = geoid,
-            weather = weather,
+            // Nothing of the weather barometer runs before its settings are on screen (P41.3.5).
+            weather = weather.takeIf { WeatherRollout.SETTINGS_ON_SCREEN },
         )
 
     @Provides

@@ -47,6 +47,8 @@ fun interface WatchSensors {
  * opened stops waking the phone. « Mesurer aussi GPS éteint » off is the option B of the design: no alarm at all.
  *
  * The times: [clock] the wall clock (the 48 h), [elapsed] the time since the phone started (the alarm, `elapsedRealtime`).
+ * [settingsShown]: whether ToolMap shows the settings that stop the watch; without them, it never runs (nothing may run
+ * on the phone that the user cannot stop), and an alarm set by an earlier version is cancelled.
  */
 class BarometerWatch(
     private val settings: StateFlow<AppSettings>,
@@ -59,6 +61,7 @@ class BarometerWatch(
     private val scope: CoroutineScope,
     private val clock: () -> Long = System::currentTimeMillis,
     private val elapsed: () -> Long,
+    private val settingsShown: Boolean = true,
 ) {
     private val lock = Any()
     private var started = false
@@ -122,7 +125,8 @@ class BarometerWatch(
     /** Whether the watch should measure now (see the class). */
     fun wanted(): Boolean {
         val alerts = settings.value.alerts
-        if (!barometerAvailable || !alerts.pressureDropEnabled || !alerts.pressureWatchWithoutGps) return false
+        if (!settingsShown || !barometerAvailable) return false
+        if (!alerts.pressureDropEnabled || !alerts.pressureWatchWithoutGps) return false
         if (weather.measuring.value) return false
         if (servicesAtWork()) return true
         val opened = synchronized(lock) { store.read().lastOpenedMillis } ?: return false

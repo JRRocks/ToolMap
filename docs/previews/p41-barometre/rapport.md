@@ -16,7 +16,8 @@
 > `tools/previews/p41-barometre-fonds.py`. Les retours de l'essai et du contre-essai de la session maître, et ce qui a
 > changé : § 11. Les réponses de l'utilisateur du 2026-12-08 et la conception retenue : § 12. Le code de P41.3.1 à
 > P41.3.4 et ce qu'il reste à essayer sur l'émulateur du poste : § 13. L'essai de la session maître du 2026-12-09 et la
-> correction de la veille : § 14.
+> correction de la veille : § 14. Son second essai, et la veille éteinte d'office tant que ses réglages ne sont pas à
+> l'écran : § 15.
 
 ## 1. En bref
 
@@ -516,4 +517,59 @@ unplug`, ToolMap ouvert puis en arrière-plan, `dumpsys deviceidle force-idle` p
 10 min au plus (`dumpsys alarm` : « Alarm Stats » de `fr.toolmap`, et à chaque tour l'heure demandée et la fin de la
 fenêtre) ; puis les points 4, 6 et 7 du § 13.3.
 
-Code prêt pour l'essai : P41.3.1 à P41.3.4
+Le code était de nouveau prêt pour l'essai le 2026-12-09 (44ef95a) ; le second essai : § 15.
+
+## 15. Second essai de la session maître (2026-12-09) ; la veille éteinte d'office jusqu'à P41.3.5
+
+Essai de l'APK de debug 0.4.298 (1995a6f, artefact du run 48284475520) sur l'émulateur du poste, Android 16 (API 36),
+x86_64, sans fenêtre ; points du § 13.3 :
+
+| Point | Résultat de la session maître |
+|---|---|
+| 2. Alarme posée | conforme : `*walarm*:fr.toolmap.weather.WATCH`, `ELAPSED_WAKEUP`, demandée à la mesure + 5 min 43 s, fin de fenêtre à la mesure + 10 min (§ 14.1) |
+| 3. Sommeil forcé | conforme : batterie débranchée, écran éteint, sommeil forcé de 12:24:44 à 13:26:50, relevé chaque minute ; 6 réveils en 62 min (12:34:01, 12:43:55, 12:53:54, 13:00:38, 13:10:38, 13:20:38), jamais plus de 10 min entre deux (9,90 / 9,99 / 6,72 / 10,00 / 10,00 min ; le 6,72 : une fenêtre de maintenance d'Android avait réveillé le téléphone, l'alarme est partie plus tôt dans sa fenêtre, comme prévu) ; 0.4.297 : un toutes les 17 min 30 s |
+| 4. Seau « rare » | conforme : batterie débranchée, alarme reportée par Android à 1 h après le dernier réveil (`app_standby`), réveil à l'heure, alarme reposée et de nouveau reportée (vu jusqu'au réveil sur 0.4.297, sans l'attendre sur 0.4.298) |
+| 5. Option B | pas à l'écran avant P41.3.5 |
+| 6. Redémarrage | conforme : `adb reboot`, ToolMap jamais ouvert ensuite ; l'alarme est en attente 20 s après le démarrage |
+| 7. Positions écoutées | conforme : « Ma position » ▸ Suivi, positions simulées toutes les 2 s, aucune alarme en attente ; « Position en temps réel » coupée, l'alarme revient aussitôt |
+| Plantages | ni plantage ni ANR de `fr.toolmap` (journal des plantages, `dropbox`, `logcat`) |
+
+**P41.3.4 passe ✅** (plan) : ses autres critères sont vérifiés (aucune permission nouvelle ; tests de la logique, dont
+l'option B). Seule la vérification de l'option B sur l'émulateur (« plus aucune alarme une fois le réglage éteint »)
+attend que le réglage soit à l'écran : elle passe dans les critères de P41.3.5.
+
+### 15.1 La veille tourne-t-elle d'office, sans rien à l'écran pour l'arrêter ?
+
+Question de la session maître : « aujourd'hui, sans P41.3.5, la veille tourne-t-elle d'office sur un téléphone qui
+installe ta version, sans rien à l'écran pour l'arrêter ? ».
+
+**Oui, jusqu'à 0.4.298.** Sur un téléphone qui a un baromètre, l'alerte de chute de pression et « Mesurer aussi GPS
+éteint » sont allumées d'office (Q7 A). Dès la première ouverture de ToolMap, la veille pose son alarme et réveille le
+téléphone 2 s toutes les 10 min, tant que ToolMap a été ouvert dans les dernières 48 h ou qu'un de ses services
+tourne. Rien à l'écran ne l'arrête avant P41.3.5 : seuls l'arrêtent 48 h sans ouvrir ToolMap, « Forcer l'arrêt » ou la
+désinstallation. Deux autres choses, moins coûteuses, tournaient aussi d'office : en mode d'altitude « GPS seulement »,
+le capteur de pression pour la météo pendant que des positions sont écoutées ; dans les autres modes, le baromètre
+météo, qui reçoit les mesures que l'altitude prend déjà et écrit un point toutes les 5 min dans ses fichiers.
+
+**Ce que j'ai fait** (0.4.299) : tout le baromètre météo reste éteint d'office tant que ses réglages ne sont pas à
+l'écran (`WeatherRollout.SETTINGS_ON_SCREEN = false`, dans `:app`) :
+
+- la veille ne pose plus d'alarme, et annule celle qu'une version précédente a posée : au démarrage de ToolMap, à sa
+  mise à jour, au démarrage du téléphone, ou quand l'ancienne alarme sonne (`BarometerWatch`, paramètre
+  `settingsShown` ; test `no watch while its settings are not on screen, and the alarm of an earlier version is
+  cancelled`) ;
+- `AltitudeService` ne nourrit plus la météo : en mode « GPS seulement », le capteur de pression ne tourne plus pour
+  elle ; dans les autres modes, il tourne pour l'altitude seulement, comme avant P41.3 ; aucun fichier du baromètre
+  n'est écrit ;
+- les réglages d'office ne changent pas (alerte et veille allumées, Q7 A) et rien d'enregistré ne change : P41.3.5
+  passe l'interrupteur à `true` en même temps qu'elle met les lignes des réglages à l'écran, et la veille démarre
+  alors comme le prévoit la spec.
+
+À vérifier sur l'émulateur, avec l'APK de debug 0.4.299 installé par-dessus 0.4.298 : plus aucune alarme
+`fr.toolmap.weather.WATCH` dans `dumpsys alarm` (annulée à la mise à jour ou au premier démarrage de ToolMap) ; en mode
+« GPS seulement », positions écoutées, aucune connexion de `fr.toolmap` au baromètre (`dumpsys sensorservice`) ; rien
+d'autre ne change.
+
+La suite : P41.3.5, l'interface fidèle aux aperçus retenus.
+
+Code prêt pour l'essai : P41.3.4, veille éteinte d'office jusqu'à P41.3.5
