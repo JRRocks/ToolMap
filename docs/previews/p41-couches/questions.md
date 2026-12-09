@@ -107,8 +107,8 @@ soleil » (celui de votre note 9 ; à accorder avec p41-relief).
   mot de votre réponse 8 a, que l'en-tête dit déjà) ; et votre mot sur le relief, « il faudra travail sur les menus
   pour ne pas encombré les options ».
 - **B** : deux groupes : « Données ouvertes » pour le réseau et les zones (image `02-cartes-disponibles-A`),
-  « Calculées par ToolMap » pour le risque (image `17-catalogue` de p41-pente-zone) et, sous lui, l'ombre (non
-  dessinée).
+  « Calculées par ToolMap » pour le risque et, sous lui, l'ombre, chacun sur trois lignes avec « Calculée sur le
+  téléphone » (image `17-catalogue` de p41-pente-zone).
 
 Dans les deux cas (accords entre les sessions, transmis par la session principale) : le risque garde sa troisième
 ligne, « Calculée sur le téléphone », qui tient la place du poids sur l'appareil, qu'une couche calculée n'a pas ;

@@ -1278,7 +1278,7 @@ def figs_available():
          "avec p41-relief), pour la remettre dans une pile d'où on l'a ôtée. <b>A</b> (recommandé) : un seul groupe, "
          "« Données ouvertes », pour les quatre calques (image 02-cartes-disponibles-un-groupe) ; <b>B</b> : deux "
          "groupes, « Données ouvertes » pour le réseau et les zones (image 02-cartes-disponibles-A) et « Calculées par "
-         "ToolMap » pour le risque et l'ombre (image 17-catalogue de p41-pente-zone, où l'ombre viendrait sous le "
+         "ToolMap » pour le risque et l'ombre (image 17-catalogue de p41-pente-zone, où l'ombre est sous le "
          "risque). Pourquoi A : un groupe de moins à ouvrir, quatre calques dessinés de la même façon par ToolMap à "
          "partir de données ouvertes (l'en-tête le dit déjà), et votre mot sur le relief : « il faudra travail sur "
          "les menus pour ne pas encombré les options ».")

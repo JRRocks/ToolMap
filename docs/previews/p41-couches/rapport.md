@@ -2,7 +2,7 @@
 
 Session cloud `p41-couches`, 2026-12-08 (corrections des contre-essais le 2026-12-09, § 12 à § 14 ; reprise sur les
 réponses de l'utilisateur le même jour, § 15 ; contre-essai de cette reprise et fusion de la branche de conception,
-§ 16 ; contre-essais de ces corrections, § 17 et § 18). Consigne : `docs/BRIEF-p41-couches.md` de la branche
+§ 16 ; contre-essais de ces corrections, § 17 à § 19). Consigne : `docs/BRIEF-p41-couches.md` de la branche
 `conception/groupes-hierarchiques` (commit `c28eaa1`, version 0.4.293), § 3.6 de `docs/plan-propositions-2026-12.md`
 (propositions N15 et N16). Branche de travail : `claude/zealous-johnson-lidpin`. Le marqueur `.conception-privee` est
 resté à la racine ; ni le code de l'application, ni `version.properties`, ni le journal, le plan ou les décisions
@@ -11,7 +11,7 @@ n'ont été touchés par cette session (la fusion du § 16 y apporte ceux de la 
 | Livré | Contenu |
 |---|---|
 | `docs/specs/calques-donnees.md` | La spec, alignée sur les réponses de l'utilisateur (§ 15) et sur les contre-essais de la reprise (§ 16 à § 18) : calque de données (nouveau genre de calque), pastille « Légende » commune et favori fourni « Couverture » (écrans nouveaux, à valider), réseau mobile (un calque ; modes Auto, Calculé et Carte ARCEP), zones de quiétude et crédit de Biodiv'Sports, téléchargement avec la zone, impression, vérifications, calage ; les questions 17 à 21 là où elles jouent |
-| `docs/previews/p41-couches/index.html` | Les aperçus, refaits sur les captures réelles (§ 10), corrigés (§ 12 à § 14), puis repris sur les réponses de l'utilisateur (§ 15) et sur les contre-essais de la reprise (§ 16 à § 18) : 17 bandes, chacune « Aujourd'hui » (captures, clair et sombre) puis « Proposé » : le choix retenu, et les variantes des questions 17 à 21 ; les trois écrans nouveaux (bandes 2, 3 et 6) marqués « à valider », avec les choix faits pour les dessiner ; les choix ou les questions concernés dans le titre de chaque bande ; sous chaque image, ses crédits (§ 2.8) |
+| `docs/previews/p41-couches/index.html` | Les aperçus, refaits sur les captures réelles (§ 10), corrigés (§ 12 à § 14), puis repris sur les réponses de l'utilisateur (§ 15) et sur les contre-essais de la reprise (§ 16 à § 19) : 17 bandes, chacune « Aujourd'hui » (captures, clair et sombre) puis « Proposé » : le choix retenu, et les variantes des questions 17 à 21 ; les trois écrans nouveaux (bandes 2, 3 et 6) marqués « à valider », avec les choix faits pour les dessiner ; les choix ou les questions concernés dans le titre de chaque bande ; sous chaque image, ses crédits (§ 2.8) |
 | `docs/previews/p41-couches/img/` | 41 PNG, un par écran proposé, 800 px de large (400 px CSS à l'échelle 2), légende et crédits compris, 15,7 Mo en tout (256 couleurs ; les couleurs unies de l'interface, celles des légendes, fonds et bords des pastilles compris, et celles des petites marques gardées exactement, le reste comparé au rendu comme l'œil le voit : § 12, D2, § 13, point 1, et § 14, points 1 et 5) |
 | `docs/previews/p41-couches/assets/` | 21 fichiers, 7,7 Mo : captures composées (réseau calculé posé sous les boîtes, les boutons et les panneaux de l'application, en mode « Produit » ; carte du favori « Couverture »), l'ombre du soleil à 13:00 et à 13:55 et le risque d'avalanche seul, pour l'ordre B de la question 20 (PNG transparents), vignettes des calques (réseau, risque d'avalanche, ombre), deux morceaux d'interface découpés à la main (aucun script ne les produit, § 16), capture de P30, images du calage ; aucun ne montre le SCAN 25 (§ 15.2) |
 | `docs/previews/p41-couches/questions.md` | Les questions 17 à 21, nées des notes de l'utilisateur et du contre-essai de la reprise (réponse A recommandée, images à regarder) ; les trois écrans nouveaux à valider, chacun avec son image d'aujourd'hui et les choix faits pour le dessiner ; puis ses réponses aux questions 1 à 16, citées mot pour mot (apostrophes comprises), ce qui en a été fait et, sous chacune, les variantes non retenues |
@@ -50,8 +50,9 @@ n'ont été touchés par cette session (la fusion du § 16 y apporte ceux de la 
    (§ 16) : l'ordre des calques et le groupe du catalogue posés en questions (20 et 21, une image par variante), les
    trois écrans nouveaux présentés « à valider » à côté de leur état d'aujourd'hui. Puis, après le contre-essai de ces
    corrections (§ 17) : « Cartes disponibles » redessiné sur les mesures de l'application, la ligne « Calculée sur le
-   téléphone » du risque et de l'ombre, des étiquettes qui ne coupent plus le nom des images. Enfin (§ 18) : les
-   vignettes sur le gris que l'application pose sous chacune, et celles de la pile du favori à sa géométrie.
+   téléphone » du risque et de l'ombre, des étiquettes qui ne coupent plus le nom des images. Puis (§ 18) : les
+   vignettes sur le gris que l'application pose sous chacune, et celles de la pile du favori à sa géométrie. Enfin
+   (§ 19) : la variante B de la question 21 dite comme l'image de la pente la montre maintenant.
 6. **Spec** `docs/specs/calques-donnees.md`, **questions** `questions.md`.
 7. **Prototypes** rangés sous `tools/p41-couches/` (`README.md`) : relancés de zéro le 2026-12-09, pour la reprise
    puis pour chacun de ses trois contre-essais (grilles des quatre vues, itinéraire, captures composées, page, rendu,
@@ -1111,14 +1112,40 @@ d'interface ne sont pas refaits.
 questions, spec, mode d'emploi, page et scripts) ; aucune métadonnée dans les 41 PNG ni dans les deux vignettes
 refaites ; les positions montrées sont celles, simulées, des captures de l'émulateur.
 
+**Ce qui reste** : au § 19.
+
+## 19. Contre-essai de `c173902`, et ce qui en a été fait
+
+La session principale a refait l'essai sur `c173902` : « Les vignettes sont sur #E2ECEF, et la spec, le rapport et les
+étiquettes Q 17 à Q 19 sont faits, sans régression. » Restait une phrase de `questions.md`, la variante B de la
+question 21, qui disait « l'ombre (non dessinée) » : « Or le 17-catalogue de la pente (2dc31bc) la dessine maintenant,
+sur trois lignes avec « Calculée sur le téléphone ». » Sa consigne : « Corrige la phrase. Ensuite c'est conforme : tes
+questions 17 à 21 et tes notes 8 à 10 iront sur la prochaine page de choix. Ne change plus rien avant les réponses de
+l'utilisateur. Pas de code avant mon ordre. » Le code de l'application n'est pas touché ; dans ce rapport sont mis à
+jour l'en-tête, le tableau du début (la page) et le § 1 (point 5).
+
+- `questions.md`, variante B de la question 21 : « Calculées par ToolMap » pour le risque et, sous lui, l'ombre,
+  chacun sur trois lignes avec « Calculée sur le téléphone » (image `17-catalogue` de p41-pente-zone). Vérifié sur
+  l'image de la pente à `2dc31bc` : sous « Risque d'avalanche », « Ombre du soleil », « Zooms 0 à 20 » et « Calculée
+  sur le téléphone ».
+- La même affirmation, au conditionnel, dans le texte de la bande 2 de la page (« où l'ombre viendrait sous le
+  risque ») : maintenant « où l'ombre est sous le risque » (`make_pages.py`). La page refaite ne change qu'à ce
+  paragraphe ; les 41 figures gardent leur place, et leurs rendus bruts sont, à l'octet près, ceux du § 18 : les PNG
+  ne changent pas.
+- Le § 16 (point 2 de son tableau) dit aussi que l'ombre n'est pas dessinée dans 17-catalogue : c'était vrai quand il
+  a été écrit (le 17-catalogue de la pente montrait le risque seul jusqu'à sa version `5ed6365`) ; la pente dessine
+  l'ombre depuis sa version `536bb5b`, sur deux lignes, et sur trois depuis `2dc31bc`. Laissé tel quel, comme le reste
+  du compte rendu de ce contre-essai.
+
+Commit en `[skip ci]`, comme demandé : aucune image ne change.
+
 **Ce qui reste**
 
 - Les réponses de l'utilisateur aux questions 17 à 21, et sa validation des trois écrans nouveaux (bandes 2, 3 et 6)
-  avec les choix faits pour les dessiner.
+  avec les choix faits pour les dessiner : la session principale les met sur la prochaine page de choix.
 - Les deux captures du § 15.4, que la session principale prendra sur l'émulateur du poste quand sa mémoire le
   permettra (elle préviendra), puis les aperçus 09 et 12 refaits sur elles.
 - Les points à accorder du § 15.3, avec les sessions de la pente et du relief.
-- Le contre-essai de la session principale sur le commit qui porte ce paragraphe.
-- Pas de code avant l'ordre de la session principale.
+- Rien ne change plus avant les réponses de l'utilisateur ; pas de code avant l'ordre de la session principale.
 
 Conception prête, en attente des choix
