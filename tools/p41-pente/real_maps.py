@@ -48,6 +48,9 @@ ZOOM = 13 + math.log2(PX_PER_DP)  # the capture: app zoom 14, 13.3 m per dp
 # Chrome of the z14 shots, in px (measured on the captures).
 PILLS = [(32, 31, 429, 116), (32, 132, 505, 216), (32, 232, 379, 316)]
 PILL_HEIGHT = 84  # px (32 dp): each pill's rows are y1 − 84 to y1 − 1 (the 1st one starts at row 32)
+# A pixel of a pill farther than this from its background (any channel, 0 to 255) is text or icon: the map that shows
+# through the pill at 6 % moves it by 15 at most.
+PILL_INK = 24
 RING = (540, 1200, 33)
 SWAP = (932, 1756, 1048, 1850)
 PLUS = (990, 1952, 60)
@@ -289,14 +292,47 @@ class Shot:
         w = np.clip((keep - 0.35) / 0.3, 0, 1)[..., None]
         seen = (self.img - chrome) / np.maximum(keep, 0.35)[..., None]
         self.map = w * seen + (1 - w) * inpaint(self.img, region)
+        self._pills = None
+
+    def pill_fill(self):
+        """The background of the three pills as a flat fill: (mask, fill). The app draws them in the panel colour at
+        94 % (InfoChip, InfoBoxBackground.TRANSLUCENT), so the map of the capture shows faintly through them: a place
+        name of the SCAN 25 stayed in pill 1 (round 13, point 4). Each pill's background becomes the median colour of
+        its own background; the text and the icons (farther than PILL_INK from it), and the pixel around them, keep
+        the capture. The + − ⇄ buttons and the bar are opaque: nothing of the map in them."""
+        if self._pills is None:
+            from scipy import ndimage
+            top = PILLS[-1][3] + 4
+            solid = self.a[:top] >= 0.999
+            lab, _ = ndimage.label(solid)
+            mask = np.zeros(self.a.shape, bool)
+            fill = np.zeros(self.img.shape, np.float32)
+            img = self.img[:top]
+            for i, box in enumerate(ndimage.find_objects(lab), 1):
+                part = lab[box] == i
+                if part.sum() < 5000:
+                    continue  # not a pill
+                seen = img[box]
+                back = np.median(seen[part], axis=0)
+                for _ in range(2):  # the median of the whole pill, then of its background only
+                    ink = part & (np.abs(seen - back).max(-1) > PILL_INK)
+                    back = np.median(seen[part & ~ink], axis=0)
+                ink = part & (np.abs(seen - back).max(-1) > PILL_INK)
+                flat = part & ~ndimage.binary_dilation(ink, iterations=1)
+                mask[box] |= flat
+                fill[box][flat] = back
+            self._pills = (mask, fill)
+        return self._pills
 
     def with_map(self, x):
         """The capture with its map replaced by [x]: x under the chrome, edges and shadows with their own opacity
         (chrome + (1 − a) × x, exact: nothing of the old map stays on an edge); where the chrome is solid (pills
-        and their texts, buttons, bar), the capture itself."""
+        and their texts, buttons, bar), the capture itself, but the background of the pills flat (pill_fill)."""
         out = self.chrome + (1.0 - self.a)[..., None] * x
         solid = self.a >= 0.999
         out[solid] = self.img[solid]
+        mask, fill = self.pill_fill()
+        out[mask] = fill[mask]
         return out
 
 
@@ -538,7 +574,7 @@ def dark_screen(ref, x):
     return out
 
 
-THUMB_GROUND = (226.0, 236.0, 238.0)  # #E2ECEE: the square the app lays under the thumbnail of a transparent layer
+THUMB_GROUND = (226.0, 236.0, 239.0)  # #E2ECEF, MaterialTheme.toolMap.tile: the square under a thumbnail (MapThumbnail)
 
 
 def risk_thumbnails(out, tr):
@@ -808,16 +844,16 @@ def couches_asset(name):
 
 
 def catalogue_base(out):
-    """« Cartes disponibles ▸ ✓ Calques » with the group « Calculées par ToolMap » (question 21 B of the layers
-    session) just before « Autres cartes », the app's catch-all group, always the last (GroupKind, MapCatalog.kt),
-    which comes down under it; the floating button stays, over the list (as when it scrolls). Rows as MapRow lays
-    them (AvailableMapsScreen.kt): 10 dp above and below, so 76 dp with three lines, 68 with two (the thumbnail and
-    the switch: 48), a divider of 1 dp between two rows. The group's header is the IGN group's, cleared, with a second
-    line of credit (16 dp more, the chevron 8 dp lower, as in the OpenStreetMap group's); its card, the IGN group's,
-    cleared, two rows long. preview_screens.py writes the texts, thumbnails and switches. The bar says « Fond :
+    """« Cartes disponibles ▸ ✓ Calques » with the group « Calculées par ToolMap » (question 21 B of the layers session)
+    just before « Autres cartes », the app's catch-all group, always the last (GroupKind, MapCatalog.kt), which comes
+    down under it; the floating button stays, over the list (as when it scrolls). Rows as MapRow lays them
+    (AvailableMapsScreen.kt): 10 dp above and below, so 76 dp with three lines, 68 with two (the thumbnail and the
+    switch: 48), a divider of 1 dp between two rows. The group's header is the IGN group's, cleared, with a second line
+    of credit (16 dp more, the chevron 8 dp lower, as in the OpenStreetMap group's); its card, the IGN group's, cleared,
+    two rows of three lines long. preview_screens.py writes the texts, thumbnails and switches. The bar says « Fond :
     OpenStreetMap · 4 calques » (the previews are on OpenStreetMap, answer 1 a), made as the layers session makes it
-    (make_pages.osm_subtitle): the word of the dark capture, mapped channel by channel to the colours of the light
-    bar, then « · 4 calques » moved left after it."""
+    (make_pages.osm_subtitle): the word of the dark capture, mapped channel by channel to the colours of the light bar,
+    then « · 4 calques » moved left after it."""
     from scipy import ndimage
     cap, dark = capture("cartes-disponibles-calques.jpg"), capture("cartes-disponibles-calques-sombre.jpg")
     img = cap.copy()
@@ -838,7 +874,7 @@ def catalogue_base(out):
     card[30:170, 60:74] = 255.0  # the thumbnail's left edge, clear of the corners
     dots = cap[1219:1281, 950:980]  # the ⋮ of the IGN row, centred on its row
     line = card[99:100]
-    row2 = 178  # 68 dp
+    row2 = 199  # 76 dp: three lines, as the risk's (« Calculée sur le téléphone » too: 98bb618 of the layers session)
     new_card = np.concatenate([card[:100], np.repeat(line, 99, 0), divider, np.repeat(line, row2 - 100, 0),
                                card[99:]])
     y = 1349

@@ -3,7 +3,7 @@
 Aperçus : `index.html` (toutes les images, à ouvrir dans un navigateur), une image PNG par écran dans ce dossier et
 son HTML dans `ecrans/`. Spécification : `docs/specs/slope-zone-maps.md`. Rapport : `rapport.md`.
 
-**Douzième version** (2026-12-09), après vos réponses aux seize questions : chaque réponse est notée sous sa
+**Treizième version** (2026-12-09), après vos réponses aux seize questions : chaque réponse est notée sous sa
 question, avec les choix qui ne sont pas retenus ; sur les images, les uns et les autres sont marqués ; toutes les
 pentes sont en degrés (question 2). Trois questions nouvelles : le réglage de la pente minimale (votre réponse c à la
 question 4 : question 17), le lien du bulletin (votre réponse à la question 13 : question 18) et le nom de l'action
@@ -12,7 +12,7 @@ session des couches, qui vous les pose avec ses images (`docs/previews/p41-couch
 la place de la couche face aux zones de quiétude de la faune, et sa question 21, le groupe du catalogue (A : un seul
 groupe, « Données ouvertes » ; B : deux, dont « Calculées par ToolMap », image `17-catalogue`) ; elles ne sont pas
 répétées ici. Aucune image ne montre plus IGN SCAN 25 Touristique (règle du 2026-12-09, ci-dessous). Détail :
-`rapport.md`, § 23 ; les versions précédentes : § 15 à 22. Captures de l'application 0.4.293, 411 × 914 dp.
+`rapport.md`, § 24 ; les versions précédentes : § 15 à 23. Captures de l'application 0.4.293, 411 × 914 dp.
 
 Les étiquettes de chaque image suivent une seule règle, dans cet ordre (`preview_screens.py check` la vérifie) :
 

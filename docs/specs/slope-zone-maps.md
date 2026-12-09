@@ -74,6 +74,11 @@
 > spécification : en A, qu'elle recommande, un seul groupe « Données ouvertes » et son en-tête ; en B, l'aperçu `17`,
 > refait pour ne différer du sien que par le groupe (§ 5.6). La place des zones de quiétude renvoie à sa question 20
 > (§ 5.13) ; ce que devient la pastille « Légende » à côté du bandeau, à sa question 19 (§ 5.12).
+>
+> **Treizième version** (même jour) : après le contre-essai de la douzième (536bb5b). La ligne de la couche dans le
+> catalogue garde « Calculée sur le téléphone » dans les deux variantes de la question 21 des couches, comme celle de
+> l'ombre du soleil (accord entre les sessions, leur 98bb618) : seuls changent le titre du groupe et sa ligne de
+> crédit (§ 5.6, aperçu `17`).
 
 ## 1. La demande
 
@@ -431,24 +436,26 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
 - Une carte intégrée (type « risque »), sans serveur : ses tuiles sont dessinées par l'intercepteur à partir des
   altitudes et des bulletins (`https://tiles.toolmap.local/bera/{z}/{x}/{y}?bra=…&pal=B&min=30`). Elle ne se
   télécharge pas ; seuls les altitudes et les bulletins se gardent hors ligne. Sa ligne dans « Cartes disponibles
-  ▸ Calques » : « Risque d'avalanche », « Zooms 0 à 20 » et, en B du point suivant, « Calculée sur le téléphone » ;
-  pas de taille à droite de son groupe, rien ne se télécharge (aperçu `17`).
+  ▸ Calques » : « Risque d'avalanche », « Zooms 0 à 20 » et « Calculée sur le téléphone », qui tient la place du
+  poids sur l'appareil, qu'une couche calculée n'a pas ; pas de taille à droite de son groupe, rien ne se télécharge
+  (aperçu `17`).
 - **Le groupe** attend la réponse de l'utilisateur à la question 21 de la session des couches
   (`p41-couches/questions.md`, « Un groupe ou deux dans « Cartes disponibles ▸ Calques » ? » ; sa spécification,
-  `calques-donnees.md` § 3.1) :
+  `calques-donnees.md` § 3.1). La ligne de la couche ne change pas (« Calculée sur le téléphone » dans les deux,
+  comme l'ombre du soleil : accord entre les sessions, question 21 des couches) ; seuls changent le titre du groupe
+  et sa ligne de crédit. Les groupes nouveaux viennent juste avant « Autres cartes », qui reste le dernier groupe de
+  l'application (`GroupKind`, `MapCatalog.kt`) :
   - **A**, qu'elle recommande (son aperçu `02-cartes-disponibles-un-groupe`) : un seul groupe, **« Données
     ouvertes »**, pour ses deux calques (réseau mobile, zones de quiétude), la couche de risque et l'ombre du soleil
     de la session du relief (« Ombre du soleil », nom qu'elle propose). En-tête : « Données ouvertes », puis « ANFR ·
-    ARCEP · Biodiv'Sports · Météo-France · relief Mapzen », puis « dessinées par ToolMap ». Chaque ligne n'a que son
-    nom et ses zooms : la ligne « Calculée sur le téléphone » du risque n'y est plus, l'en-tête le disant pour les
-    quatre. Son « relief Mapzen » est à accorder avec le crédit de l'application pour ces altitudes, « Mapzen, AWS
-    Open Data Terrain Tiles » (celui de B).
+    ARCEP · Biodiv'Sports · Météo-France · relief Mapzen », puis « dessinées par ToolMap ». Son « relief Mapzen » est
+    à accorder avec le crédit de B, celui de l'application pour ces altitudes : « Mapzen, AWS Open Data Terrain
+    Tiles ».
   - **B** (son aperçu `02-cartes-disponibles-A` et, pour l'autre groupe, l'aperçu `17` d'ici) : « Données ouvertes »
     pour ses deux calques, et le groupe nouveau **« Calculées par ToolMap »** pour la couche de risque et, sous elle,
-    l'ombre du soleil (« Zooms 0 à 20 », en attendant la spécification du relief), juste avant « Autres cartes »,
-    dernier groupe de l'application (`GroupKind`, `MapCatalog.kt`). Sous son titre, le crédit sur deux lignes, une
-    par source : « Bulletins : Météo-France » et « Relief : Mapzen, AWS Open Data Terrain Tiles » (le crédit de
-    l'application pour ces altitudes, `builtin-sources.aqx`). La ligne du risque garde « Calculée sur le téléphone ».
+    l'ombre du soleil (« Zooms 0 à 20 », en attendant la spécification du relief). Sous son titre, le crédit sur deux
+    lignes, une par source : « Bulletins : Météo-France » et « Relief : Mapzen, AWS Open Data Terrain Tiles » (le
+    crédit de l'application pour ces altitudes, `builtin-sources.aqx`).
 - Par pixel, dès le zoom 12 :
   1. le massif du pixel (contours EAWS, § 5.7) donne le bulletin ; aucun bulletin valable → pentes dès la pente
      minimale en **gris uni** (aperçu `06-sans-bulletin` ; pas de hachures : elles veulent dire « Interdit » dans

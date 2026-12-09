@@ -1401,10 +1401,10 @@ def build():
            "Météo-France à vérifier pour une redistribution.", g5)
 
     def catalogue(extra=""):
-        """The capture cartes-disponibles-calques with the group « Calculées par ToolMap » just before « Autres
-        cartes » (real_maps.catalogue_base); its texts, thumbnails and switches at the places MapRow gives them (a row
-        of three lines: 76 dp, of two: 68 dp, text centred). Nothing marks it in green: the tags and the caption say
-        what is new, as on the previews of the layers session."""
+        """The capture cartes-disponibles-calques with the group « Calculées par ToolMap » just before « Autres cartes »
+        (real_maps.catalogue_base); its texts, thumbnails and switches at the places MapRow gives them (a row of three
+        lines: 76 dp, text centred; both rows have three, as in the layers session's 98bb618). Nothing marks it in
+        green: the tags and the caption say what is new, as on the previews of the layers session."""
         r1, r2 = CAT_ROW1, CAT_ROW2
         return (
             '<div class="page"><img class="full" src="img/catalogue-base.png" alt="">'
@@ -1417,11 +1417,12 @@ def build():
             f'<div class="cat ms" style="left:88.2px;top:{r1 + 33.6:.1f}px">Zooms 0 à 20</div>'
             f'<div class="cat ms" style="left:88.2px;top:{r1 + 49.6:.1f}px">Calculée sur le téléphone</div>'
             f'<span class="sw off" style="left:278.9px;right:auto;top:{r1 + 22.1:.1f}px"></span>'
-            f'<img class="a" src="img/vignette-ombre.png" style="left:28px;top:{r2 + 10:.1f}px;width:48px;'
+            f'<img class="a" src="img/vignette-ombre.png" style="left:28px;top:{r2 + 14.1:.1f}px;width:48px;'
             'height:48px;border-radius:8px" alt="">'
-            f'<div class="cat mt" style="left:88.2px;top:{r2 + 15.9:.1f}px">Ombre du soleil</div>'
-            f'<div class="cat ms" style="left:88.2px;top:{r2 + 37.6:.1f}px">Zooms 0 à 20</div>'
-            f'<span class="sw off" style="left:278.9px;right:auto;top:{r2 + 18:.1f}px"></span>'
+            f'<div class="cat mt" style="left:88.2px;top:{r2 + 11.9:.1f}px">Ombre du soleil</div>'
+            f'<div class="cat ms" style="left:88.2px;top:{r2 + 33.6:.1f}px">Zooms 0 à 20</div>'
+            f'<div class="cat ms" style="left:88.2px;top:{r2 + 49.6:.1f}px">Calculée sur le téléphone</div>'
+            f'<span class="sw off" style="left:278.9px;right:auto;top:{r2 + 22.1:.1f}px"></span>'
             f'{extra}</div>')
 
     screen("17-catalogue", "Cartes disponibles ▸ Calques", ["Proposé", "Q9-A"],
@@ -1429,7 +1430,9 @@ def build():
            "Où trouver la couche si la question 21 de la session des couches reçoit B (deux groupes) : un groupe "
            "nouveau, <b>Calculées par ToolMap</b>, juste avant « Autres cartes » (le groupe fourre-tout, toujours le "
            "dernier : GroupKind, MapCatalog.kt), avec le risque et, dessous, « Ombre du soleil », le calque de la "
-           "session du relief. C'est l'image B de leur question 21, à côté de leur 02-cartes-disponibles-A (le groupe "
+           "session du relief. Chacun a trois lignes : son nom, ses zooms et « Calculée sur le téléphone », qui "
+           "tient la place du poids sur l'appareil, qu'une couche calculée n'a pas (accord entre les sessions, "
+           "question 21 des couches : dans ses deux variantes). C'est l'image B de leur question 21, à côté de leur 02-cartes-disponibles-A (le groupe "
            "« Données ouvertes ») : même page, même barre, « Fond : OpenStreetMap · 4 calques » (les aperçus sont sur "
            "OpenStreetMap, réponse 1 a). La page est la capture cartes-disponibles-calques (« ✓ Calques », groupes "
            "ouverts, barre de gestes) ; le groupe nouveau prend l'en-tête et la carte du groupe IGN, textes, vignettes "
@@ -1441,7 +1444,7 @@ def build():
            "même dans la liste du favori (15) et dans sa fiche (06-fiche-risque). Rien n'est marqué en vert : les "
            "étiquettes et cette légende disent ce qui est nouveau. L'interrupteur ajoute la couche en tête de la "
            "pile ; la première fois, il ouvre 16. Avec A, un seul groupe, « Données ouvertes », réunit les quatre "
-           "calques (leur image 02-cartes-disponibles-un-groupe).", g5)
+           "calques, ces deux lignes telles quelles (leur image 02-cartes-disponibles-un-groupe).", g5)
     warn = ('<div class="tx">Cette couche colore les pentes de <b>30° et plus</b> selon le bulletin de '
             'Météo-France de leur massif et de leur altitude.</div><div class="tx" style="margin-top:10px">Une pente sans couleur '
             '<b>n' + Q + 'est pas sûre</b> : le bulletin ne voit ni les plaques locales ni la neige du jour, et le '
@@ -1703,7 +1706,7 @@ def write_index():
             groups.append((s["group"], []))
         groups[-1][1].append(s)
     parts = ['<div class="idx"><h1 style="font-size:24px">P41.1 et P41.2 — pente, avalanche, zone, saison : '
-             'aperçus</h1><p class="cap">Douzième version, après vos réponses du 2026-12-09 : choix « Retenu » et '
+             'aperçus</h1><p class="cap">Treizième version, après vos réponses du 2026-12-09 : choix « Retenu » et '
              '« Non retenu », pentes en degrés ; trois questions nouvelles : le réglage de la pente minimale (17), '
              'le lien du bulletin (18), le nom de l' + Q + 'action du bandeau (19, ma proposition) ; sur les '
              'captures réelles de l' + Q + 'application (411 × 914 dp, 0.4.293) et sur des cartes libres seulement '

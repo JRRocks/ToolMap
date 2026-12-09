@@ -3,7 +3,7 @@
 Session cloud `p41-pente-zone` des 2026-12-08 et 2026-12-09, consigne `docs/BRIEF-p41-pente-zone.md`. Conception seulement : aucun
 code de l'application, ni journal, ni plan, ni `version.properties` ; `.conception-privee` gardé à la racine.
 
-**Douzième version.** La première (26 écrans dessinés à main levée, 13 questions) a reçu 12 remarques de la session
+**Treizième version.** La première (26 écrans dessinés à main levée, 13 questions) a reçu 12 remarques de la session
 maître (§ 3). La deuxième (37e6069 : 42 écrans sur 16 captures de l'application 0.4.293, 16 questions) a été essayée
 à son tour : 6 remarques corrigées, 6 en partie, 22 points nouveaux ; les captures que demandait son rapport sont
 arrivées avec ce contre-essai (41 captures, 6052442). La troisième (7ad682b) a repris chaque point (§ 2) : 48 écrans,
@@ -36,7 +36,10 @@ reprendre, des légendes coupées, une traînée grise entre les pastilles, et t
 La onzième (5ed6365, 2205c0d et 0659e0e) les a repris (§ 22). Son contre-essai : six défauts (un titre coupé en
 trois, une tache blanche et la traînée grise entre deux pastilles, une citation périmée de la session des couches,
 une phrase fausse du § 22, « cette session » ambigu), puis les décisions de la session maître sur l'image du
-catalogue. Cette douzième version les reprend (§ 23). La note sur N1 n'a pas de suite (« Rien », 2026-12-09).
+catalogue. La douzième (536bb5b) les a repris (§ 23). Son contre-essai : quatre points, dont la ligne « Calculée sur
+le téléphone », que la session des couches a tranchée, et un nom de lieu du SCAN 25 resté, à peine visible, dans la
+première pastille des cartes du zoom 14. Cette treizième version les reprend (§ 24). La note sur N1 n'a pas de suite
+(« Rien », 2026-12-09).
 
 ## 1. Ce que j'ai fait
 
@@ -55,10 +58,10 @@ catalogue. Cette douzième version les reprend (§ 23). La note sur N1 n'a pas d
    mesuré les coûts et vérifié la parité au bit près entre Java et Rust.
 4. Écrit la spécification `docs/specs/slope-zone-maps.md`, mise à jour à chaque version (pour la troisième : § 4.4,
    4.5, 5.3, 5.6, 5.10, 5.11, 6.1, 6.2 et 7 ; pour la quatrième : § 5.6, 5.9, 5.11, 7 et 8 ; pour la cinquième :
-   § 5.6 et 5.11 ; pour la sixième : § 3.4, 4.1, 4.2, 4.4, 5.3, 5.6, 5.9 et 5.10 ; pour la septième : § 1, 4.1,
-   4.5, 5.6 et 5.10 ; pour la huitième : § 5.10 ; pour la neuvième : statut, § 2 à 9 et 11, 5.12 et 5.13 nouveaux ;
-   pour la dixième : § 5.6, 5.11 et 5.12 ; pour la onzième : statut, § 5.6, 5.10, 5.11 et 5.13 ; pour la
-   douzième : statut, § 5.6, 5.12 et 5.13).
+   § 5.6 et 5.11 ; pour la sixième : § 3.4, 4.1, 4.2, 4.4, 5.3, 5.6, 5.9 et 5.10 ; pour la septième : § 1, 4.1, 4.5,
+   5.6 et 5.10 ; pour la huitième : § 5.10 ; pour la neuvième : statut, § 2 à 9 et 11, 5.12 et 5.13 nouveaux ; pour
+   la dixième : § 5.6, 5.11 et 5.12 ; pour la onzième : statut, § 5.6, 5.10, 5.11 et 5.13 ; pour la douzième :
+   statut, § 5.6, 5.12 et 5.13 ; pour la treizième : statut et § 5.6).
 5. Refait les aperçus : **53 écrans** (7 groupes, de « Aujourd'hui » aux petites décisions) sur les captures de
    `docs/previews/p41-captures/` (les 16 premières, les 41 du deuxième envoi et 3 des 32 du troisième, § 9), un PNG
    par écran dans ce dossier, son HTML
@@ -384,8 +387,8 @@ Joignables : `gitlab.com` (contours EAWS), `s3.amazonaws.com` (altitudes Terrari
 
 ## 14. Fichiers livrés
 
-- `docs/specs/slope-zone-maps.md` : la spécification (douzième version).
-- `docs/previews/p41-pente-zone/` : `index.html`, 53 PNG en couleurs vraies (74,2 Mo), leur HTML dans `ecrans/` (avec
+- `docs/specs/slope-zone-maps.md` : la spécification (treizième version).
+- `docs/previews/p41-pente-zone/` : `index.html`, 53 PNG en couleurs vraies (73,7 Mo), leur HTML dans `ecrans/` (avec
   `ecran.css` et les images dans `ecrans/img/` : pièces des captures, cartes calculées en JPEG), `questions.md`, ce
   rapport.
 - `docs/previews/p41-captures/` : les captures de l'émulateur et leur `README.md`, poussées par la session maître :
@@ -1147,7 +1150,9 @@ tranché la citation de la session des couches et dit ce que doit montrer `17-ca
    donc écrit ce que disent leur spec et leur image : en A, sans cette ligne ; en B (`17-catalogue`), avec. Si la
    ligne doit rester en A, leur spec et leur image changent, et la mienne suivra. Autre point à accorder : leur
    « relief Mapzen », face au crédit de l'application pour ces altitudes, « Mapzen, AWS Open Data Terrain Tiles »
-   (`builtin-sources.aqx`), celui de B.
+   (`builtin-sources.aqx`), celui de B. **Clos depuis** (treizième version, § 24, point 1) : dans son dernier commit
+   (98bb618), la session des couches garde la ligne dans les deux variantes, comme le tenait la session maître ; sa
+   spec et son image `02-cartes-disponibles-un-groupe` la montrent, la mienne suit.
 5. **`17-catalogue`, image B de leur question 21**, refaite pour ne différer de leur `02-cartes-disponibles-A` que
    par le groupe :
    - a) l'en-tête « Fond : OpenStreetMap · 4 calques », par leur méthode : le mot « OpenStreetMap » de la capture en
@@ -1155,10 +1160,12 @@ tranché la citation de la session des couches et dit ce que doit montrer `17-ca
    - b) le groupe juste avant « Autres cartes », le groupe fourre-tout, toujours le dernier (`GroupKind`,
      `MapCatalog.kt`) : en-tête à 526,1 dp, lignes à 586,3 et 663,2 dp (`MapRow` : 76 dp pour trois lignes, 68 pour
      deux), « Autres cartes » à 731,0 dp ; légende mise à jour (« juste avant « Autres cartes » ») ;
-   - c) la vignette de l'application : le calque seul, sur le carré gris clair #E2ECEE qu'elle pose sous un calque
-     transparent (mesuré sous Traces_ski_yeti_api et dans la grande vignette d'IGN Pentes), sur le modèle de leur
+   - c) la vignette de l'application : le calque seul, sur le carré gris clair #E2ECEE (lu dans la capture ; #E2ECEF
+     dans le code, repris depuis : § 24, point 3) qu'elle pose sous un calque transparent (mesuré sous
+     Traces_ski_yeti_api et dans la grande vignette d'IGN Pentes), sur le modèle de leur
      `assets/risque-avalanche.png` ; la même partout où la ligne paraît : catalogue (16, 17), liste du favori (15,
-     dans l'anneau turquoise des listes) et fiche (`06-fiche-risque`) ;
+     dans l'anneau turquoise des listes) et haut de la fiche (`06-fiche-risque`, `06-pente-minimale`,
+     `06-Q17B-champ`) ;
    - d) plus de fond vert ni de trait vert : les étiquettes et la légende disent ce qui est nouveau ; la règle du
      vert de `questions.md` range ce groupe parmi les éléments entièrement nouveaux, et la légende de
      `16-premiere-fois` ne le dit plus marqué.
@@ -1167,7 +1174,8 @@ tranché la citation de la session des couches et dit ce que doit montrer `17-ca
      soleil », « Zooms 0 à 20 », avec la vignette de leur image A (la même découpe de leur `assets/ombre-1300.png`,
      l'ombre du 9 décembre 2026 à 13:00), sur le même gris : sans elle, l'image B aurait une ligne de moins que ce
      que la question décrit. Leur « (non dessinée) » est alors à mettre à jour ; si la ligne ne doit pas y être, je
-     la retire.
+     la retire. **Réglé depuis** (§ 24, point 2) : la ligne reste, avec sa troisième ligne, « Calculée sur le
+     téléphone ».
 6. **« cette session »** ne désignait pas toujours la même. La spec écrit maintenant « la session des couches »
    (statut de la onzième version : « à qui la session des couches les demande (ses questions 21 et 20) » ; § 5.12 :
    la pastille, « l'affaire de la session des couches (sa question 19) » ; § 5.13 : « La session des couches
@@ -1190,17 +1198,98 @@ son commit `COUCHES`, dans un texte qui nomme cette session) ; `capture.js` → 
 et `index.html`, titres compris) ; 53 PNG en couleurs vraies, 74,2 Mo, sans métadonnée. 38 refaits : les 23 que
 nomment les points 1, 2, 3 et 5 (`16-premiere-fois` et `17-catalogue` pour le dernier), et 15 autres cartes du zoom
 14 (risque, bulletin, nuit, thème sombre) où seule change l'ombre autour des pastilles (de 14 à 257 px sous le haut
-du téléphone), avec la vignette du risque dans `06-fiche-risque`. Fonds refaits sans EXIF. Rien de privé dans ce qui
-change ; seuls les fichiers de P41 ont bougé (aperçus, spec, `tools/p41-pente/`). Spec : douzième version ;
-`tools/p41-pente/README.md` à jour (ombre des pastilles, cache, vignettes, catalogue).
+du téléphone), avec la vignette du risque dans le haut de la fiche de `06-fiche-risque`, `06-pente-minimale` et
+`06-Q17B-champ`. Fonds refaits sans EXIF. Rien de privé dans ce qui change ; seuls les fichiers de P41 ont bougé
+(aperçus, spec, `tools/p41-pente/`). Spec : douzième version ; `tools/p41-pente/README.md` à jour (ombre des
+pastilles, cache, vignettes, catalogue).
 
 Reste en attente : vos réponses aux questions 17 à 19, et aux questions 20 et 21 de la session des couches ; l'accord
 sur la ligne « Calculée sur le téléphone » en A et sur le crédit du relief (point 4), et sur la ligne de l'ombre dans
-`17-catalogue` (point 5) ; les cartes approchées à refaire sur les captures sur OpenStreetMap, sur l'ordre de la
-session maître ; l'adresse de la page de Météo-France d'un massif ; l'ordre de coder, qui viendra de la session
-maître. Reste non vérifié, comme pour la onzième : le rendu sur un téléphone, le bandeau d'alerte en thème sombre,
-l'ordre de dessin des feuilles et du bandeau, le panneau et la fiche au-dessus du clavier, le tracé d'une zone dans
-Croquis, les cartes calculées, le calendrier, les sources et les poids, les coches du curseur de la pente minimale et
-le texte réel d'un bulletin complet.
+`17-catalogue` (point 5 ; la ligne et l'ombre sont réglées depuis : § 24) ; les cartes approchées à refaire sur les
+captures sur OpenStreetMap, sur l'ordre de la session maître ; l'adresse de la page de Météo-France d'un massif ;
+l'ordre de coder, qui viendra de la session maître. Reste non vérifié, comme pour la onzième : le rendu sur un
+téléphone, le bandeau d'alerte en thème sombre, l'ordre de dessin des feuilles et du bandeau, le panneau et la fiche
+au-dessus du clavier, le tracé d'une zone dans Croquis, les cartes calculées, le calendrier, les sources et les
+poids, les coches du curseur de la pente minimale et le texte réel d'un bulletin complet.
+
+## 24. Le contre-essai de la douzième version et ce que j'en ai fait
+
+La session maître a essayé la douzième version (536bb5b) le 2026-12-09 : les défauts 1, 2, 3, 5 et 6 du § 23 sont
+corrigés, les points a, b et d de `17-catalogue` aussi, et la vignette du risque sur le gris de la ligne est juste.
+Restaient quatre points. Ce que j'en ai fait (treizième version) :
+
+1. **La ligne « Calculée sur le téléphone »** (§ 23, point 4) est tranchée. La session des couches, dans son dernier
+   commit (98bb618), la garde au risque dans les deux variantes de sa question 21 (« elle tient la place du poids sur
+   l'appareil, qu'une couche calculée n'a pas ») et la donne aussi à l'ombre du soleil, calculée elle aussi ; sa spec
+   (`calques-donnees.md` § 3.1) ne dit plus qu'elle disparaît en A, et son image `02-cartes-disponibles-un-groupe` la
+   montre sous les deux calques. La spec d'ici (§ 5.6) suit :
+   - la ligne de la couche : « Risque d'avalanche », « Zooms 0 à 20 » et « Calculée sur le téléphone », sans
+     condition ;
+   - la phrase de la onzième version revient : « La ligne de la couche ne change pas (« Calculée sur le téléphone »
+     dans les deux, comme l'ombre du soleil : accord entre les sessions, question 21 des couches) ; seuls changent le
+     titre du groupe et sa ligne de crédit » ;
+   - A perd « la ligne « Calculée sur le téléphone » du risque n'y est plus », B sa dernière phrase, devenue
+     inutile ; les groupes nouveaux viennent juste avant « Autres cartes » dans les deux cas (leur question 21) ;
+   - le § 23, point 4, est clos. Reste à accorder leur « relief Mapzen » avec le crédit de l'application, « Mapzen,
+     AWS Open Data Terrain Tiles ».
+2. **« Ombre du soleil » dans `17-catalogue`** a ses trois lignes, comme dans leurs deux images : « Ombre du
+   soleil », « Zooms 0 à 20 » et « Calculée sur le téléphone », aux places de celles du risque (`MapRow` : 76 dp,
+   texte centré ; vignette, interrupteur et ⋮ centrés sur la ligne). La carte du groupe passe de 144,8 à 152,8 dp ;
+   « Autres cartes » descend de 731,0 à 739,0 dp. La légende de 17 le dit (« qui tient la place du poids sur
+   l'appareil, qu'une couche calculée n'a pas », et pour A : « ces deux lignes telles quelles ») ;
+   `16-premiere-fois`, sous son voile, montre la même page. Leur B dit encore « l'ombre (non dessinée) » : à mettre à
+   jour chez eux. Le § 23, point 5 e, est réglé : la ligne reste.
+3. **Les images où la vignette du risque avait changé** : le § 23 (point 5 c et contrôle final) nomme maintenant
+   `06-pente-minimale` et `06-Q17B-champ` à côté de `06-fiche-risque` ; toutes trois montrent le haut de la fiche,
+   avec la grande vignette. Le gris sous les vignettes est maintenant celui du code, #E2ECEF
+   (`MaterialTheme.toolMap.tile`, `Theme.kt`, que pose `MapThumbnail`, `MapsCommon.kt`) : j'avais pris #E2ECEE, lu
+   dans la capture, dont le JPEG donne 238 au lieu de 239 en bleu. Un niveau de bleu, invisible ; les trois vignettes
+   sont refaites (`vignette-risque`, `vignette-risque-grande`, `vignette-ombre`).
+4. **Le nom de lieu du SCAN 25 dans la première pastille** (« Le F… », à peine visible) : l'application peint les
+   pastilles à 94 % (`InfoChip`, `InfoBoxBackground.TRANSLUCENT`, `MapInfoBoxes.kt`) et laisse la carte s'y voir à
+   6 % ; `Shot.with_map` recopiait l'intérieur plein des pastilles depuis la capture de référence, avec ces 6 % de sa
+   carte, le SCAN 25. Cet intérieur est maintenant un aplat (`Shot.pill_fill`) :
+   - pour chaque pastille, la couleur médiane de son fond ; les textes et les icônes (plus de 24 niveaux d'écart avec
+     ce fond sur un canal, quand la carte à 6 % en fait 15 au plus) et le pixel qui les borde gardent la capture ;
+   - les bords et l'ombre gardent leur opacité, sur la carte nouvelle ; + − ⇄ et la barre du bas sont opaques : rien
+     à y reprendre ;
+   - toutes les cartes faites sur une capture le reçoivent : zoom 14 de jour et de nuit, thème sombre (par la
+     différence avec la capture de référence), zooms 11 et 10, et les captures recomposées (`rc-*` : là où elles sont
+     la capture de référence) ;
+   - mesures, en écart-type du fond (canal le plus dispersé, à 3 px au moins d'un texte ; douzième → treizième) : les
+     19 cartes du zoom 14 de jour, de 2,6 à 2,9 → de 1,1 à 1,6, le bruit du JPEG (hors la troisième pastille de
+     `rc-fiche-ign-pentes`, dont le chiffre de l'altitude n'est pas celui de la référence) ; `rh-nuit` 1,7 à 1,8 →
+     1,1 à 1,2 ; `rh-sombre` 2,7 → 1,9 à 2,1 ; `z11-massifs` 2,3 à 2,5 → 1,2 à 1,4 ; les trois `syn-pays-*` 1,2 → 0,9
+     à 1,0. Écart du fond lissé sur 2 px, au plus : 7,4 → 0,9 à 1,2 sur les cartes `rh-*` de jour, 2,7 → 0,9 de nuit,
+     7,7 → 2,2 en thème sombre ; 7,4 → 2,5 à 3,2 sur les `rc-*`, au bord d'une pastille ou près du chiffre de
+     l'altitude, là où l'image reprend la capture recomposée. Le fond amplifié douze fois ne montre plus aucune
+     lettre ;
+   - `rh.jpg` et `rh-cartes.jpg` restent la capture sur OpenStreetMap telle quelle : la carte qu'on voit dans ses
+     pastilles est celle qui est dessous, comme dans l'application.
+
+**La CI de la douzième version** (run 48355540920, 536bb5b) est passée du premier coup.
+
+Contrôle final : `preview_screens.py check` → « 53 images, 51 options, 67 choice tags, 6 slopes in ° and %, 15
+removed captures named », puis « no problem » ; `capture.js` → « typography: no problem » (53 écrans et `index.html`,
+titres compris) ; 53 PNG en couleurs vraies, 73,7 Mo, sans métadonnée. 38 refaits : `16-premiere-fois` et
+`17-catalogue` (points 2 et 3 : la ligne de l'ombre, les vignettes sur #E2ECEF), et les 36 écrans dont la carte est
+refaite sur une capture (zoom 14 de jour, de nuit et en thème sombre, zooms 11 et 10), où le fond des pastilles
+devient un aplat (point 4) ; parmi eux, `06-fiche-risque`, `06-pente-minimale`, `06-Q17B-champ`,
+`15-calques-A-modifie` et `15-calques-B` ont aussi la vignette sur #E2ECEF, à moins de 4 niveaux de l'ancienne. Les
+15 autres ne changent pas : sans carte, sur une capture telle quelle (`rh.jpg`, `cap-*.jpg`), ou, pour
+`02-A-dialogue`, avec une bande de 12 dp de carte, loin des pastilles. Fonds refaits sans EXIF ; les trois copies de
+captures `cap-*.jpg`, inchangées depuis la troisième version, gardent le petit bloc EXIF de la capture (gamma, rendu
+sRGB, densité de pixels : ni date, ni appareil, ni position). Rien de privé dans ce qui change ; seuls les fichiers
+de P41 ont bougé (aperçus, spec, `tools/p41-pente/`). Spec : treizième version ; `tools/p41-pente/README.md` à jour
+(fond des pastilles, gris des vignettes).
+
+Reste en attente : vos réponses aux questions 17 à 19, et aux questions 20 et 21 de la session des couches ; l'accord
+sur le crédit du relief (leur « relief Mapzen », face à « Mapzen, AWS Open Data Terrain Tiles » : point 1) ; chez les
+couches, « l'ombre (non dessinée) » de leur B, à mettre à jour (point 2) ; les cartes approchées à refaire sur les
+captures sur OpenStreetMap, sur l'ordre de la session maître ; l'adresse de la page de Météo-France d'un massif ;
+l'ordre de coder, qui viendra de la session maître. Reste non vérifié, comme pour la douzième : le rendu sur un
+téléphone, le bandeau d'alerte en thème sombre, l'ordre de dessin des feuilles et du bandeau, le panneau et la fiche
+au-dessus du clavier, le tracé d'une zone dans Croquis, les cartes calculées, le calendrier, les sources et les
+poids, les coches du curseur de la pente minimale et le texte réel d'un bulletin complet.
 
 Conception prête, en attente des choix
