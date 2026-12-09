@@ -1,6 +1,10 @@
 // PNG of each preview screen of docs/previews/p41-relief/index.html (412 px wide, device scale 2).
-// Usage: node tools/relief/shoot.js docs/previews/p41-relief
+// Usage: PYTHON=venv/bin/python node tools/relief/shoot.js docs/previews/p41-relief
+// The screens over a capture of the app go through jpeg444.py (Pillow): JPEG without chroma subsampling.
+const fs = require("fs");
+const os = require("os");
 const path = require("path");
+const { spawnSync } = require("child_process");
 const { chromium } = require("playwright");
 
 const NAMES = {
@@ -24,11 +28,17 @@ const JPEG = new Set(["s16", "s17", "s18", "s19", "s20", "s21", "s22", "s23", "s
   page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
   await page.goto("file://" + path.join(dir, "index.html"), { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "p41-shots-"));
+  const pairs = [];
   for (const [id, name] of Object.entries(NAMES)) {
-    const shot = JPEG.has(id) ? { path: path.join(dir, "img", name + ".jpg"), type: "jpeg", quality: 85 } : { path: path.join(dir, "img", name + ".png") };
-    await page.locator("section#" + id).screenshot(shot);
+    const png = path.join(JPEG.has(id) ? tmp : path.join(dir, "img"), name + ".png");
+    await page.locator("section#" + id).screenshot({ path: png });
+    if (JPEG.has(id)) pairs.push(png, path.join(dir, "img", name + ".jpg"));
   }
   await browser.close();
   if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
+  const py = spawnSync(process.env.PYTHON || "python3", ["-I", path.join(__dirname, "jpeg444.py"), ...pairs], { stdio: "inherit" });
+  fs.rmSync(tmp, { recursive: true, force: true });
+  if (py.status !== 0) process.exit(1);
   console.log("written", Object.keys(NAMES).length, "images");
 })();

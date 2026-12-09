@@ -13,8 +13,8 @@ l'application** : rien ici n'est compilé par Gradle ni livré dans l'APK.
 | `view.py` | Champ de vision (rayons, bandes de distance, premier hectomètre au mètre, œil sur l'altitude connue quand elle dépasse le relief) et ligne de vue, partagés par les aperçus et les tests ; les règles du voisinage de l'œil mesurées et non retenues (nœuds de la grille, une maille ignorée, sol plus bas que l'œil ignoré) y sont en option. |
 | `test_view.py` | Test du champ de vision et de la ligne de vue : orientation sur un relief de synthèse (un mur dans six directions), tuiles d'altitude (sommets connus), même verdict des deux calculs sur des points tirés au hasard ; partie 4, le sommet arrondi : chaque règle près de l'œil depuis le haut du relief au Brévent (part visible, Chamonix vu ou non, accord avec la ligne de vue, temps), puis le waypoint du Brévent à 2 525 m doit voir Chamonix. Code de sortie 1 en cas d'échec. |
 | `near_field.py` | Les mêmes règles et l'altitude connue contre un relief plus fin : autour d'Innsbruck (relief à 10 m), une copie lissée comme le SRTM (10, 20 ou 30 m) comparée au relief fin depuis 9 sommets et 20 points tirés au hasard ; puis un point de crête d'où le relief fin ne voit pas la vieille ville. Télécharge lui-même ses tuiles (≈ 19 Mo). |
-| `make_previews.py`, `shoot.js` | Fonds de carte et chiffres des aperçus (`docs/previews/p41-relief/carte/`), puis leurs images (Playwright, 412 px CSS à l'échelle 2 ; PNG, et JPEG pour celles posées sur une capture). |
-| `slope_layers.py`, `colour.py` | Question 9 : l'ombre, l'orange et le visible sur une couche de pentes, posés sur des captures de l'application (IGN Pentes à 100 % et à 30 %, recalées sur le relief) en trois variantes, et l'écart de couleur qu'elles font (CIEDE2000, vérifié sur les paires de Sharma). |
+| `make_previews.py`, `shoot.js`, `jpeg444.py` | Fonds de carte et chiffres des aperçus (`docs/previews/p41-relief/carte/`), puis leurs images (Playwright, 412 px CSS à l'échelle 2 ; PNG, et pour celles posées sur une capture JPEG sans sous-échantillonnage de la couleur, 4:4:4, par `jpeg444.py` : en 4:2:0, la couleur des traits fins débordait sur leurs voisins). |
+| `slope_layers.py`, `colour.py` | Question 9 : l'ombre, l'orange et le visible sur une couche de pentes, posés sur des captures de l'application entières (IGN Pentes à 100 % et à 30 %, recalées sur le relief ; ce que la couche couvre, lu entre les captures avec et sans elle) en trois variantes, et l'écart de couleur qu'elles font, sur les plages, leurs bords et la carte sous l'orange (CIEDE2000, vérifié sur les paires de Sharma) ; écrit aussi `pentes.js` (mesures, géométrie de l'écran) et `boutons.png` (la colonne ⇄ + −, relevée par la page au-dessus du panneau). |
 | `bench/` | Les mêmes calculs en Rust, sans dépendance, pour le coût (le langage du moteur natif, ADR-119) ; à la fin, les règles près de l'œil et l'altitude connue, à 5 km, mesurées tour à tour. |
 | `jbench/Bench.java` | Les mêmes calculs sur la JVM, pour approcher le coût du repli Kotlin. |
 | `validate_sun.py`, `validate_library.py` | Comparaison avec l'algorithme SPA du NREL (bibliothèque `pvlib`). |
@@ -27,7 +27,7 @@ Aucune tuile d'altitude n'est dans le dépôt : `fetch_dem.py` les télécharge 
 Chamonix, lieu public choisi pour son relief) depuis `s3.amazonaws.com/elevation-tiles-prod/terrarium`.
 
 ```bash
-python3 -m venv venv && venv/bin/pip install numpy pillow pvlib pandas
+python3 -m venv venv && venv/bin/pip install numpy pillow pvlib pandas scipy
 venv/bin/python -I tools/relief/fetch_dem.py 45.9237 6.8694 cache/cham 13:4 12:2 11:2 10:2 9:1
 venv/bin/python -I tools/relief/validate_sun.py tools/relief
 venv/bin/python -I tools/relief/run_horizon.py tools/relief cache/cham hor.npy
@@ -41,7 +41,7 @@ venv/bin/python -I tools/relief/near_field.py cache/ibk 20 10 30
 venv/bin/python -I tools/relief/make_previews.py cache/cham docs/previews/p41-relief/carte
 git fetch origin conception/groupes-hierarchiques && mkdir -p cap && for f in ign-pentes-100 sans-ign-pentes reference; do git show origin/conception/groupes-hierarchiques:docs/previews/p41-captures/rando-hiver-z14-$f.jpg > cap/$f.jpg; done
 venv/bin/python -I tools/relief/slope_layers.py cap/ign-pentes-100.jpg cache/cham docs/previews/p41-relief/carte cap/sans-ign-pentes.jpg cap/reference.jpg
-node tools/relief/shoot.js docs/previews/p41-relief
+PYTHON=venv/bin/python node tools/relief/shoot.js docs/previews/p41-relief
 ```
 
 `validate_library.py` prend en premier argument le dossier de `sun.py` (comme les autres) ; il refait le calcul

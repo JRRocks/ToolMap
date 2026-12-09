@@ -14,9 +14,11 @@ Aperçus : `index.html` (à ouvrir dans un navigateur) et `img/`. Les écrans «
 l'application, en français ; les autres reconstituent les écrans avec le changement proposé, encadré en orange
 pointillé (le cadre ne sert qu'à l'aperçu). **Le fond de carte est simulé** (relief ombré et courbes de niveau tirés
 des altitudes), mais **les ombres, les heures du soleil et le champ de vision sont vraiment calculés** sur le relief
-de la vallée de Chamonix, lieu public choisi pour son relief, le mardi 8 décembre 2026. Les images 16 à 25 sont
-posées sur des **captures de l'application** (favori « Rando Hiver », au-dessus du Tour : position simulée, lieu
-public), avec l'ombre et le visible calculés sur le même relief. Spécification : `docs/specs/relief-soleil-vue.md`.
+de la vallée de Chamonix, lieu public choisi pour son relief, le mardi 8 décembre 2026. Les images 16 à 25 montrent
+des **captures de l'application entières**, barre du bas comprise (favori « Rando Hiver », au-dessus du Tour :
+position simulée, lieu public), avec l'ombre et le visible calculés sur le même relief ; outil ouvert, les boutons de
+droite montent au-dessus du panneau, comme dans l'application, et la carte qu'ils cachaient est devinée à partir de
+ses bords. Spécification : `docs/specs/relief-soleil-vue.md`.
 
 Pour chaque question, la réponse recommandée est la première (a).
 
@@ -77,8 +79,9 @@ quatre outils en tuiles ; l'outil Mesure (13) donne la distance et le cap entre 
 
 **Réponse de l'utilisateur (2026-12-08)** : « a, bande d’horizon — Je ne comprend pas l'intérêt du relief depuis ce
 menu, étaye, si aucun intérêt par pour le b ». Ce que le relief apporte à cette fiche : `rapport.md` § 14. Il y donne
-les vraies heures de soleil du point (au centre de Chamonix le 8 décembre, 3 h 57 de soleil sur 8 h 47 de jour) : la
-bande d'horizon (a) est gardée. Le dôme (b) dessine le même relief, autrement.
+les vraies heures de soleil du point (au centre de Chamonix le 8 décembre, 3 h 57 de soleil sur 8 h 47 de jour). La
+bande d'horizon (a) est retenue si cet argument convainc l'utilisateur, sinon b (le dôme, qui dessine le même relief
+autrement).
 
 **4. Le champ de vision sur la carte**
 - **a (recommandé) : le visible coloré** (image 11), comme le dit la proposition N6 (« colorer tout ce qui est
@@ -144,37 +147,65 @@ violet au-delà (image 16 à 100 % ; image 23 à 30 %, son réglage dans le favo
 (2 b) et la sarcelle du visible (4 a) se posent sur les cartes : par-dessus ces couleurs, elles en changent le sens.
 Images 16 à 25 : le 8 décembre à 11:00 ; vue depuis 1570 m, rayon 2 km.
 - **a (recommandé) : les couches de pentes restent au-dessus de l'ombre, de l'orange et du visible** (images 17 et
-  20 ; à 30 %, image 24). À 100 %, leurs couleurs ne changent pas : l'ombre et le visible ne se voient que là où elles
-  laissent la carte sans couleur. À 30 %, l'ombre se voit à travers leur voile, et deux plages voisines restent aussi
-  distinctes qu'avant. Le panneau le dit : « IGN Pentes reste au-dessus de l'ombre et du soleil de face. » (onglet
-  Vue : « … du visible coloré. »), avec « Masquer », qui cache la couche tant que l'outil est ouvert, sans changer le
-  favori.
+  20 ; à 30 %, image 24). À 100 %, l'intérieur des plages garde sa couleur ; leurs bords, où la couche ne couvre la
+  carte qu'en partie, prennent une part de l'ombre ou du visible. À l'ombre, 19 % des points jaunes ne se lisent plus
+  comme du jaune, 6 % des orange, 1 % des rouges et des violets, tous au bord d'une plage ; les autres points que la
+  couche colore (bords et mélanges de deux plages : 37 % du nombre des points des plages) s'assombrissent de 6 en
+  moyenne. À 30 %, l'ombre se voit à travers le voile des pentes, et deux plages voisines restent au moins aussi
+  distinctes qu'avant ; sous l'orange, elles se rapprochent un peu, et dans le visible le jaune se rapproche de
+  l'orange (tableau ci-dessous). Le panneau le dit : « IGN Pentes reste au-dessus de l'ombre et du soleil de face. »
+  (onglet Vue : « … du visible coloré. »), avec « Masquer », qui cache la couche tant que l'outil est ouvert, sans
+  changer le favori.
+  **Risque, à 30 % : l'orange imite le voile d'une pente.** Hors des plages, sous l'orange, un point de carte sur
+  quatre (26 %) prend la teinte du voile de 35–40° (à moins de 12 de sa couleur ; 1 % sans l'outil), et 2,4 % en
+  sont même plus près que de la carte (aucun sans l'outil ; 9 % là où l'orange est fort) : **une pente de 35 à 40°
+  peut se lire là où la couche n'en montre pas.** b et c ont le même risque (c'est l'orange lui-même) ; « Masquer »
+  le lève.
 - b : tout au-dessus, comme validé (images 18 et 21 ; à 30 %, image 25) : l'ombre et le visible se lisent d'un seul
   tenant, mais à 100 % plus aucune pente à l'ombre ou dans le visible ne ressemble à la légende, et au soleil de face
-  23 % du rouge (40–45°) se lit comme l'orange (35–40°) : la pente paraît moins raide qu'elle n'est.
+  23 % du rouge (40–45°) se lit comme l'orange (35–40°) : la pente paraît moins raide qu'elle n'est. À 30 %, deux
+  plages voisines se rapprochent (à l'ombre, de 13 à 9 pour 35–40° et 40–45°).
 - c : comme a, et l'ombre (ou le visible) hachurée par-dessus les pentes (images 19 et 22) : l'ombre se voit partout ;
-  entre les traits, la couleur de la pente reste ; sur les traits (un quart des points), elle change.
+  entre les traits, la couleur de la pente reste ; sur les traits, elle change (loin des bords des plages, 22 à 26 %
+  des points à l'ombre, 20 à 26 % dans le visible, sur les images 19 et 22). Le panneau a sa note à lui, **sans
+  « Masquer »** (les traits montrent déjà l'ombre sur la couche) : « Sur IGN Pentes, l'ombre est hachurée : la pente
+  reste lisible entre les traits. » (onglet Vue : « Sur IGN Pentes, le visible est hachuré : la pente reste lisible
+  entre les traits. »).
 
 La même règle vaudra pour les niveaux de risque que propose la session « Pente, avalanche, zone et saison » (jaune,
 orange, rouge).
 
-Mesuré sur l'image 16 (IGN Pentes à 100 %), sur les points de chaque plage que l'ombre, l'orange ou le visible
-recouvrent : l'écart de couleur avant / après (CIEDE2000 ; au-delà de 2, il se voit) et la part des points qui ne se
-lisent plus comme leur plage (plus aucune couleur de la légende à moins de 12, ou celle d'une autre plage). À 11:00,
-l'ombre recouvre 58 à 68 % des points de chaque plage, le soleil de face 15 à 20 %, le visible 10 à 16 %.
+Mesuré sur la capture à 100 % (image 16) et sur chaque variante calculée : sur les points de chaque plage que l'ombre,
+l'orange ou le visible recouvrent, l'écart de couleur avant / après (CIEDE2000 ; au-delà de 2, il se voit) et la part
+des points qui ne se lisent plus comme leur plage (plus aucune couleur de la légende à moins de 12, ou celle d'une
+autre plage) ; sur les **bords** (les points que la couche colore, à plus de 15 de la carte sans elle, sans qu'ils se
+lisent comme une plage), l'écart et la part assombrie ou teintée de plus de 5. À 11:00, l'ombre recouvre 58 à 68 % des
+points de chaque plage, le soleil de face 14 à 20 %, le visible 9 à 16 %.
 
-| Plage | a | b, ombre | b, soleil de face | b, visible | c, ombre | c, visible |
-|---|---|---|---|---|---|---|
-| 30–35° (jaune) | 0 · 0 % | 23,8 · 100 % | 2,5 · 5 % | 18,8 · 100 % | 9,7 · 23 % | 7,0 · 22 % |
-| 35–40° (orange) | 0 · 0 % | 22,4 · 100 % | 3,2 · 6 % | 22,4 · 100 % | 8,6 · 23 % | 9,4 · 23 % |
-| 40–45° (rouge) | 0 · 0 % | 20,9 · 100 % | 3,8 · 23 %, lus 35–40° | 18,1 · 100 % | 7,7 · 23 % | 10,2 · 24 % |
-| > 45° (violet) | 0 · 0 % | 19,7 · 100 % | 7,7 · 32 % | 20,8 · 100 % | 7,3 · 22 % | 8,8 · 22 % |
+| Plage | a, ombre | a, soleil de face | a, visible | b, ombre | b, soleil de face | b, visible | c, ombre | c, visible |
+|---|---|---|---|---|---|---|---|---|
+| 30–35° (jaune) | 2,8 · 19 % | 0,4 · 0 % | 2,0 · 12 % | 23,8 · 100 % | 2,5 · 5 % | 18,8 · 100 % | 12,1 · 37 % | 8,6 · 31 % |
+| 35–40° (orange) | 1,2 · 6 % | 0,2 · 0 % | 0,7 · 4 % | 22,4 · 100 % | 3,2 · 6 % | 22,4 · 100 % | 9,7 · 28 % | 10,0 · 26 % |
+| 40–45° (rouge) | 1,0 · 1 % | 0,2 · 1 % | 0,6 · 1 % | 20,9 · 100 % | 3,8 · 23 %, lus 35–40° | 18,1 · 100 % | 8,5 · 23 % | 10,7 · 25 % |
+| > 45° (violet) | 0,4 · 1 % | 0,1 · 1 % | 0,4 · 1 % | 19,6 · 100 % | 7,8 · 34 % | 20,7 · 100 % | 7,6 · 23 % | 9,0 · 23 % |
+| Bords | 6,4 · 50 % | 1,3 · 5 % | 4,6 · 38 % | 22,6 · 100 % | 3,6 · 27 % | 21,2 · 100 % | 14,4 · 63 % | 11,7 · 54 % |
 
-Avec c, le soleil de face est comme a. À l'ombre, b laisse deux plages voisines distinctes entre elles (écart 33, 17
-et 27 au lieu de 41, 17 et 35), mais on ne sait plus laquelle est laquelle. À 30 %, la couleur d'un point dépend déjà
-du fond : compte alors l'écart entre deux plages voisines sur le même fond. Pour 35–40° et 40–45°, les plus proches :
-13 sans l'outil ; à l'ombre, 14 avec a et 9 avec b ; dans le visible, 19 avec a et 9 avec b. Détail : `rapport.md`
-§ 15.
+Avec a, les points des plages qui changent sont tous au bord d'une plage : à l'intérieur, la couche est opaque (la
+capture n'y suit plus du tout la carte). c y ajoute les traits ; avec c, le soleil de face est comme a. À l'ombre, b
+laisse deux plages voisines distinctes entre elles (écart 33, 17 et 27 au lieu de 41, 17 et 35), mais on ne sait
+plus laquelle est laquelle. À 30 %, la couleur d'un point dépend déjà du fond : compte alors l'écart entre deux plages
+voisines sur le même fond (30–35 | 35–40, 35–40 | 40–45, 40–45 | > 45) :
+
+| À 30 % | Sans l'outil | a | b | c |
+|---|---|---|---|---|
+| À l'ombre | 18, 13, 16 | 22, 14, 18 | 16, 9, 12 | 20, 12, 15 |
+| Sous l'orange | 19, 14, 16 | 17, 13, 15 | 14, 11, 12 | comme a |
+| Dans le visible | 19, 13, 16 | 15, 19, 22 | 9, 9, 10 | 13, 16, 18 |
+
+Hors des plages, sous l'orange (32 482 points de carte à plus de 3 pixels de toute couleur de la couche) : à moins de
+12 du voile de 35–40°, 1,2 % sans l'outil, 26,2 % avec a ou b ; plus près du voile d'une plage que de la carte,
+0,1 % sans l'outil, 9,8 % avec a (2,4 % pour 35–40°) ; là où l'orange est fort (opacité 0,15 à 0,25), 25 % (9 % pour
+35–40°). Détail : `rapport.md` § 15 et § 16.
 
 ## Ce que montre chaque image
 
@@ -188,20 +219,20 @@ du fond : compte alors l'écart entre deux plages voisines sur le même fond. Po
 | 06-carte-actuel | Aujourd'hui : la carte sans soleil (fond simulé), Chamonix au centre. |
 | 07-ombre-A | 2 a : onglet Soleil à 10:30 le 8 décembre : la vallée et les versants nord sont à l'ombre (71 % de la carte montrée), les pentes sud-est au soleil. Panneau : date, curseur de l'heure (lever 08:01, midi 12:24, coucher 16:48), hauteur et azimut du soleil, légende. |
 | 08-ombre-B-pentes | 2 b : la même ombre, et l'orange des pentes face au soleil. |
-| 09-fiche-A-bande | 3 a : la fiche du centre de Chamonix, ouverte par la ligne « Soleil et vue d'ici » du menu d'un point (1 b) ou en touchant la carte dans l'onglet Soleil : soleil direct de 12:09 à 16:06 (3 h 57), bande d'horizon avec la course du soleil, heures du jour. |
+| 09-fiche-A-bande | 3 a (retenue si l'argument du rapport, § 14, convainc ; sinon b) : la fiche du centre de Chamonix, ouverte par la ligne « Soleil et vue d'ici » du menu d'un point (1 b) ou en touchant la carte dans l'onglet Soleil : soleil direct de 12:09 à 16:06 (3 h 57), bande d'horizon avec la course du soleil (pointillée là où le relief le cache), heures du jour. |
 | 10-fiche-B-dome | 3 b : la même fiche avec le dôme du ciel. |
 | 11-vue-A-visible | 4 a, 5 a et 8 a : depuis le waypoint du Brévent (2525 m ; le relief y dit 2466 m), œil à 1,7 m, une personne visée, rayon 5 km : le visible en sarcelle (63 % de la partie montrée). |
 | 12-vue-B-cache | 4 b : le même calcul, le caché assombri. |
 | 13-mesure-actuel | Aujourd'hui : l'outil Mesure (rendu de l'application, en français), distance et cap sans relief. |
 | 14-ligne-de-vue | Ligne de vue du Brévent (A, waypoint à 2525 m) vers un point à 3,57 km (B) : un relief à 3,29 km la coupe de 67 m ; profil et phrase de verdict. |
 | 15-fiche-ete | 3 a en été : la même fiche le lundi 21 juin 2027 : soleil direct de 07:37 à 18:48 (11 h 11) ; la bande va du nord-est au nord-ouest (44° à 316°) et monte à 72°, le soleil de midi étant à 68° ; heures dorées toutes deux cachées par le relief. |
-| 16-pentes-actuel | Aujourd'hui (capture de l'application) : « Rando Hiver » au zoom 14, au-dessus du Tour, IGN Pentes à 100 %. |
-| 17-pentes-soleil-A | 9 a, onglet Soleil, 8 décembre à 11:00 : l'ombre (67 % de la carte) et le soleil de face sous les couleurs des pentes ; note du panneau et « Masquer ». |
+| 16-pentes-actuel | Aujourd'hui (capture de l'application entière, sans l'outil) : « Rando Hiver » au zoom 14, au-dessus du Tour, IGN Pentes à 100 %. |
+| 17-pentes-soleil-A | 9 a, onglet Soleil, 8 décembre à 11:00 : l'ombre (66 % de la carte) et le soleil de face sous les couleurs des pentes ; les plages gardent leur couleur, leurs bords en prennent une part ; note du panneau et « Masquer » ; heures du curseur au point de l'outil (lever 08:01, midi 12:24, coucher 16:47). |
 | 18-pentes-soleil-B | 9 b : l'ombre et l'orange par-dessus : jaune olive, orange brun, rouge éclairé tirant vers l'orange. |
-| 19-pentes-soleil-C | 9 c : comme 17, et l'ombre hachurée sur les pentes ; note du panneau. |
-| 20-pentes-vue-A | 9 a, onglet Vue : depuis 1570 m, rayon 2 km, 54 % visible ; la sarcelle sous les couleurs des pentes ; note et « Masquer ». |
+| 19-pentes-soleil-C | 9 c : comme 17, et l'ombre hachurée sur les pentes ; note propre à C, sans « Masquer ». |
+| 20-pentes-vue-A | 9 a, onglet Vue : depuis 1570 m, rayon 2 km, 54 % visible ; la sarcelle sous les couleurs des pentes, leurs bords en prennent une part ; note et « Masquer ». |
 | 21-pentes-vue-B | 9 b : la sarcelle par-dessus : les pentes visibles virent au vert et au gris. |
-| 22-pentes-vue-C | 9 c : comme 20, et le visible hachuré sur les pentes. |
-| 23-pentes30-actuel | Aujourd'hui (capture de l'application) : IGN Pentes à 30 %, son réglage dans « Rando Hiver ». |
-| 24-pentes30-soleil-A | 9 a à 30 % : l'ombre se voit à travers le voile des pentes, qui garde ses teintes. |
+| 22-pentes-vue-C | 9 c : comme 20, et le visible hachuré sur les pentes ; note propre à C, sans « Masquer ». |
+| 23-pentes30-actuel | Aujourd'hui (capture de l'application entière, sans l'outil) : IGN Pentes à 30 %, son réglage dans « Rando Hiver ». |
+| 24-pentes30-soleil-A | 9 a à 30 % : l'ombre se voit à travers le voile des pentes, qui garde ses teintes ; hors des plages, l'orange imite le voile d'une pente (35–40°). |
 | 25-pentes30-soleil-B | 9 b à 30 % : l'ombre et l'orange par-dessus le voile : ses teintes s'effacent. |

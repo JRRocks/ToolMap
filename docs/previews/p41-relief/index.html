@@ -18,7 +18,7 @@
   .intro h1 { font-size: 22px; font-weight: 500; margin: 0 0 8px; }
   .intro table { border-collapse: collapse; margin-top: 8px; font-size: 14px; }
   .intro td { padding: 3px 10px 3px 0; vertical-align: top; }
-  .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 28px; }
+  .grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 0 28px; }
   section { width: 412px; margin: 0 0 28px; }
   .cap { height: 64px; box-sizing: border-box; padding: 9px 4px 0; color: #122027; font-size: 15px; font-weight: 500; line-height: 1.3; }
   .cap small { display: block; font-size: 12.5px; font-weight: 400; color: #506169; }
@@ -122,6 +122,12 @@
   .scale i { display: block; height: 5px; border: 2px solid #1B2328; border-top: 0; margin-top: 2px; }
   .slopenote { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13.5px; line-height: 1.3; color: var(--onv); }
   .slopenote .chip { flex: none; }
+
+  /* Screens over a capture of the app (16 to 25): the whole capture, its own bottom bar included; the tool panel 12 dp
+     above that bar, and the end column (swap, +, −) lifted 8 dp above the panel, as the app places them (MapScreen,
+     MapChromeLayout). Sizes from carte/pentes.js (slope_layers.py). */
+  .screen.full .map { background-size: 100% 100%; }
+  .endcol { position: absolute; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .28)) drop-shadow(0 2px 4px rgba(0, 0, 0, .12)); }
 </style>
 </head>
 <body>
@@ -169,12 +175,14 @@
   calculés à partir des altitudes Terrarium, sans les cartes réelles. En revanche <b>les ombres, les heures et le champ de
   vision sont réellement calculés</b> par le prototype (<code>tools/relief/make_previews.py</code>) sur le relief de la vallée de
   Chamonix (lieu public choisi pour son relief), le mardi 8 décembre 2026. Les aperçus 16 à 25 sont posés sur des
-  captures de l'application (<code>tools/relief/slope_layers.py</code>). Les légendes disent la variante <b>retenue</b> par l'utilisateur le 2026-12-08
-  (choix 1 b, 2 b, 3 a, 4 a).
+  captures de l'application (<code>tools/relief/slope_layers.py</code>), montrées en entier, barre du bas comprise ; l'outil
+  ouvert, les boutons ⇄ + − y sont relevés au-dessus du panneau comme dans l'application, et leur place sur la carte est
+  comblée depuis ses bords. Les légendes disent la variante <b>retenue</b> par l'utilisateur le 2026-12-08 (choix 1 b, 2 b,
+  4 a ; 3 a si l'argument du rapport, § 14, le convainc, sinon 3 b).
   <table>
     <tr><td><b>1 à 5</b></td><td>Où vivent les outils : aujourd'hui, puis les variantes A (icône dans le menu d'un point), B (ligne « Soleil et vue d'ici », retenue), C (tuile du menu principal).</td></tr>
     <tr><td><b>6 à 8</b></td><td>La carte ombrée à une date et une heure, avec le réglage du temps : A ombre seule, B ombre et pentes au soleil (retenue).</td></tr>
-    <tr><td><b>9, 10</b></td><td>La fiche d'un point (heures du soleil) : A bande d'horizon (retenue), B dôme du ciel.</td></tr>
+    <tr><td><b>9, 10</b></td><td>La fiche d'un point (heures du soleil) : A bande d'horizon, B dôme du ciel ; A est retenue si l'argument du rapport (§ 14) convainc l'utilisateur, sinon B.</td></tr>
     <tr><td><b>11, 12</b></td><td>Le champ de vision : A le visible coloré (retenue), B le caché assombri.</td></tr>
     <tr><td><b>13, 14</b></td><td>La ligne de vue : aujourd'hui l'outil Mesure, puis la ligne de vue avec le profil.</td></tr>
     <tr><td><b>15</b></td><td>La fiche du même point un jour de juin : la bande d'horizon s'élargit au lever et au coucher, et monte avec le soleil de midi.</td></tr>
@@ -325,7 +333,7 @@
 
 <!-- 9. Point card, variant A -->
 <section id="s09">
-  <div class="cap">9 · Fiche d'un point, A retenue : bande d'horizon<small>Toucher la carte dans l'onglet Soleil, ou la ligne « Soleil et vue d'ici » du menu d'un point : heures du soleil ici</small></div>
+  <div class="cap">9 · Fiche d'un point, A : bande d'horizon<small>Retenue si l'argument du rapport (§ 14) convainc l'utilisateur, sinon B ; ouverte en touchant la carte (onglet Soleil)</small></div>
   <div class="screen">
     <div class="map" style="background-image:url(carte/carte-ombre-a.jpg)"></div>
     <svg class="over" data-pin="town"></svg>
@@ -341,7 +349,7 @@
 
 <!-- 10. Point card, variant B -->
 <section id="s10">
-  <div class="cap">10 · Fiche d'un point, B non retenue : dôme du ciel<small>Le ciel à plat, nord en haut comme sur la carte : relief tout autour, course du soleil, heures</small></div>
+  <div class="cap">10 · Fiche d'un point, B : dôme du ciel<small>Choisie si l'argument du rapport (§ 14) ne convainc pas ; le ciel à plat, nord en haut : relief tout autour, course, heures</small></div>
   <div class="screen">
     <div class="map" style="background-image:url(carte/carte-ombre-a.jpg)"></div>
     <svg class="over" data-pin="town"></svg>
@@ -427,152 +435,100 @@
 
 <!-- 16. Question 9, today: IGN Pentes in the favourite (capture) -->
 <section id="s16">
-  <div class="cap">16 · Aujourd'hui : IGN Pentes, favori « Rando Hiver »<small>Capture de l'application, sans l'outil : pentes de 30–35° en jaune, 35–40° orange, 40–45° rouge, plus de 45° violet</small></div>
-  <div class="screen">
+  <div class="cap">16 · Aujourd'hui : IGN Pentes, favori « Rando Hiver »<small>Capture de l'application entière, sans l'outil : pentes de 30–35° en jaune, 35–40° orange, 40–45° rouge, plus de 45° violet</small></div>
+  <div class="screen full">
     <div class="map" style="background-image:url(carte/pentes.jpg)"></div>
-    <div class="bar">
-      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
-      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
-      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
-      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
-    </div>
   </div>
 </section>
 
 <!-- 17. Question 9, Soleil tab, variant A -->
 <section id="s17">
-  <div class="cap">17 · Soleil sur les pentes, A (recommandée)<small>L'ombre et le soleil de face passent sous IGN Pentes : les couleurs des pentes ne changent pas ; le panneau le dit</small></div>
-  <div class="screen">
+  <div class="cap">17 · Soleil sur les pentes, A (recommandée)<small>L'ombre et l'orange passent sous IGN Pentes : ses plages gardent leurs couleurs, leurs bords (couverts en partie) en prennent une part ; le panneau le dit</small></div>
+  <div class="screen full">
     <div class="map" style="background-image:url(carte/pentes-soleil-a.jpg)"></div>
     <div class="panel" data-sunpanel="b" data-q9="a"></div>
-    <div class="bar">
-      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
-      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
-      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
-      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
-    </div>
+    <img class="endcol" src="carte/boutons.png" alt="">
   </div>
 </section>
 
 <!-- 18. Question 9, Soleil tab, variant B -->
 <section id="s18">
   <div class="cap">18 · Soleil sur les pentes, B : tout au-dessus<small>Comme validé : l'ombre et l'orange recouvrent les pentes ; le jaune ombré vire à l'olive, le rouge éclairé à l'orange</small></div>
-  <div class="screen">
+  <div class="screen full">
     <div class="map" style="background-image:url(carte/pentes-soleil-b.jpg)"></div>
     <div class="panel" data-sunpanel="b" data-q9="b"></div>
-    <div class="bar">
-      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
-      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
-      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
-      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
-    </div>
+    <img class="endcol" src="carte/boutons.png" alt="">
   </div>
 </section>
 
 <!-- 19. Question 9, Soleil tab, variant C -->
 <section id="s19">
-  <div class="cap">19 · Soleil sur les pentes, C : hachures<small>Comme A, et l'ombre hachurée au-dessus des pentes : entre les traits, la couleur de la pente reste</small></div>
-  <div class="screen">
+  <div class="cap">19 · Soleil sur les pentes, C : hachures<small>Pentes au-dessus comme en A, ombre hachurée par-dessus : la pente se lit entre les traits ; note propre à C, sans « Masquer »</small></div>
+  <div class="screen full">
     <div class="map" style="background-image:url(carte/pentes-soleil-c.jpg)"></div>
     <div class="panel" data-sunpanel="b" data-q9="c"></div>
-    <div class="bar">
-      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
-      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
-      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
-      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
-    </div>
+    <img class="endcol" src="carte/boutons.png" alt="">
   </div>
 </section>
 
 <!-- 20. Question 9, Vue tab, variant A -->
 <section id="s20">
-  <div class="cap">20 · Vue sur les pentes, A (recommandée)<small>Le visible (sarcelle) passe sous IGN Pentes : les couleurs des pentes ne changent pas ; le panneau le dit</small></div>
-  <div class="screen">
+  <div class="cap">20 · Vue sur les pentes, A (recommandée)<small>Le visible (sarcelle) passe sous IGN Pentes : ses plages gardent leurs couleurs, leurs bords en prennent une part ; le panneau le dit</small></div>
+  <div class="screen full">
     <div class="map" style="background-image:url(carte/pentes-vue-a.jpg)"></div>
     <svg class="over" data-view="pentes"></svg>
     <div class="panel" data-q9view="a"></div>
-    <div class="bar">
-      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
-      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
-      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
-      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
-    </div>
+    <img class="endcol" src="carte/boutons.png" alt="">
   </div>
 </section>
 
 <!-- 21. Question 9, Vue tab, variant B -->
 <section id="s21">
   <div class="cap">21 · Vue sur les pentes, B : tout au-dessus<small>Comme validé : la sarcelle recouvre les pentes visibles, qui virent au vert et au gris</small></div>
-  <div class="screen">
+  <div class="screen full">
     <div class="map" style="background-image:url(carte/pentes-vue-b.jpg)"></div>
     <svg class="over" data-view="pentes"></svg>
     <div class="panel" data-q9view="b"></div>
-    <div class="bar">
-      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
-      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
-      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
-      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
-    </div>
+    <img class="endcol" src="carte/boutons.png" alt="">
   </div>
 </section>
 
 <!-- 22. Question 9, Vue tab, variant C -->
 <section id="s22">
-  <div class="cap">22 · Vue sur les pentes, C : hachures<small>Comme A, et le visible hachuré au-dessus des pentes : entre les traits, la couleur de la pente reste</small></div>
-  <div class="screen">
+  <div class="cap">22 · Vue sur les pentes, C : hachures<small>Pentes au-dessus comme en A, visible hachuré par-dessus : la pente se lit entre les traits ; note propre à C, sans « Masquer »</small></div>
+  <div class="screen full">
     <div class="map" style="background-image:url(carte/pentes-vue-c.jpg)"></div>
     <svg class="over" data-view="pentes"></svg>
     <div class="panel" data-q9view="c"></div>
-    <div class="bar">
-      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
-      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
-      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
-      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
-    </div>
+    <img class="endcol" src="carte/boutons.png" alt="">
   </div>
 </section>
 
 <!-- 23. Question 9 at the favourite's own opacity: IGN Pentes at 30 % (capture) -->
 <section id="s23">
-  <div class="cap">23 · Aujourd'hui : IGN Pentes à 30 %<small>Son réglage dans « Rando Hiver » ; capture de l'application, sans l'outil : le voile des pentes sur la carte</small></div>
-  <div class="screen">
+  <div class="cap">23 · Aujourd'hui : IGN Pentes à 30 %<small>Son réglage dans « Rando Hiver » ; capture de l'application entière, sans l'outil : le voile des pentes sur la carte</small></div>
+  <div class="screen full">
     <div class="map" style="background-image:url(carte/pentes30.jpg)"></div>
-    <div class="bar">
-      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
-      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
-      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
-      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
-    </div>
   </div>
 </section>
 
 <!-- 24. Question 9 at 30 %, Soleil tab, variant A -->
 <section id="s24">
-  <div class="cap">24 · À 30 %, A (recommandée)<small>IGN Pentes reste au-dessus : l'ombre se voit à travers son voile, les plages voisines restent aussi distinctes qu'en 23</small></div>
-  <div class="screen">
+  <div class="cap">24 · À 30 %, A (recommandée)<small>À l'ombre, les plages voisines restent aussi distinctes qu'en 23 ; l'orange les rapproche un peu et, hors des plages, imite le voile d'une pente</small></div>
+  <div class="screen full">
     <div class="map" style="background-image:url(carte/pentes30-soleil-a.jpg)"></div>
     <div class="panel" data-sunpanel="b" data-q9="a"></div>
-    <div class="bar">
-      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
-      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
-      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
-      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
-    </div>
+    <img class="endcol" src="carte/boutons.png" alt="">
   </div>
 </section>
 
 <!-- 25. Question 9 at 30 %, Soleil tab, variant B -->
 <section id="s25">
-  <div class="cap">25 · À 30 %, B : tout au-dessus<small>L'ombre et l'orange par-dessus le voile : les plages voisines se distinguent moins (35–40° et 40–45° surtout)</small></div>
-  <div class="screen">
+  <div class="cap">25 · À 30 %, B : tout au-dessus<small>L'ombre et l'orange par-dessus le voile : les plages voisines se distinguent moins (35–40° et 40–45° surtout) ; hors des plages, comme A</small></div>
+  <div class="screen full">
     <div class="map" style="background-image:url(carte/pentes30-soleil-b.jpg)"></div>
     <div class="panel" data-sunpanel="b" data-q9="b"></div>
-    <div class="bar">
-      <div class="it"><svg class="ic"><use href="#i-terrain"/></svg>Menu</div>
-      <div class="it"><svg class="ic"><use href="#i-map"/></svg>Cartes</div>
-      <div class="it"><svg class="ic"><use href="#i-flag"/></svg>Traces</div>
-      <div class="it"><svg class="ic"><use href="#i-loc"/></svg>Position</div>
-    </div>
+    <img class="endcol" src="carte/boutons.png" alt="">
   </div>
 </section>
 
@@ -605,7 +561,7 @@ function seg(active) {
 }
 
 // Day bar: night, twilights and day along 0-24 h, with the cursor.
-function dayBar(cursor) {
+function dayBar(cursor, ev = R.card.events, noon = R.card.noon) {
   const W = 352, H = 58, x = m => 6 + (W - 12) * m / 1440;
   let g = `<defs><linearGradient id="dg" x1="0" x2="1">`;
   const seq = [[0, "#22313A"], [minutes(ev.astro_rise), "#2A3943"], [minutes(ev.nautical_rise), "#3B5060"], [minutes(ev.civil_rise), "#6C8296"],
@@ -616,7 +572,7 @@ function dayBar(cursor) {
   g += `</linearGradient></defs>`;
   const cx = x(minutes(cursor));
   let ticks = "";
-  for (const [m, t] of [[minutes(ev.sun_rise), ev.sun_rise], [minutes(R.card.noon), R.card.noon], [minutes(ev.sun_set), ev.sun_set]]) {
+  for (const [m, t] of [[minutes(ev.sun_rise), ev.sun_rise], [minutes(noon), noon], [minutes(ev.sun_set), ev.sun_set]]) {
     ticks += `<line x1="${x(m)}" x2="${x(m)}" y1="30" y2="38" stroke="#4F6169" stroke-width="1.2"/>
       <text x="${x(m)}" y="52" font-size="11.5" text-anchor="middle" fill="#4F6169">${t}</text>`;
   }
@@ -627,7 +583,8 @@ function dayBar(cursor) {
   </svg>`;
 }
 
-// Question 9 (16 to 22): the overlays over a slope layer, on a capture of the app (carte/pentes.js).
+// Question 9 (16 to 25): the overlays over a slope layer, on a capture of the app (carte/pentes.js). The time slider
+// of the Soleil tab gives the day of the tool's point, the centre point of the capture (P.day).
 const P = window.PENTES;
 const hatched = rgb => `background:repeating-linear-gradient(135deg, rgba(${rgb},.85) 0 1.4px, transparent 1.4px 5px), rgba(${rgb},.42)`;
 function slopeNote(q9, tab) {
@@ -653,7 +610,7 @@ function sunPanel(el, variant, q9) {
       <div style="position:relative;margin-top:30px">
         <div style="position:absolute;left:${6 + (352 - 12) * minutes(t) / 1440 - 28}px;top:-22px;width:56px;height:24px;line-height:24px;border-radius:12px;
              background:#163A4A;color:#fff;text-align:center;font-weight:500;font-size:14.5px">${t}</div>
-        ${dayBar(t)}
+        ${q9 ? dayBar(t, P.day, P.day.noon) : dayBar(t)}
       </div>
       <div class="line" style="margin-top:6px">Soleil à ${Math.round(sun.el)}° de hauteur, azimut ${Math.round(sun.az)}° (${compass(sun.az)})</div>
       <div class="legend" style="margin-top:6px"><span class="sq" style="${q9 === "c" ? hatched("35,57,91") : "background:rgba(35,57,91,.46)"}"></span>Ombre du relief
@@ -684,23 +641,69 @@ function strip(c = R.card) {
   for (let a = a0; a <= a1; a += 0.5) d += ` L${x(a).toFixed(1)} ${y(horizonAt(a, c)).toFixed(1)}`;
   s += `<path d="${d} L${W} ${H - 18} Z" fill="#7F8F86"/>`;
   const p = c.path.filter(q => q[0] >= a0 && q[0] <= a1 && q[1] > e0);
-  let lit = "", hid = "";
-  for (let i = 1; i < p.length; i++) {
-    const seg = `M${x(p[i - 1][0]).toFixed(1)} ${y(p[i - 1][1]).toFixed(1)} L${x(p[i][0]).toFixed(1)} ${y(p[i][1]).toFixed(1)} `;
-    if (p[i][2] && p[i - 1][2]) lit += seg; else hid += seg;
-  }
-  s += `<path d="${hid}" stroke="#E0A23A" stroke-width="2" stroke-dasharray="3 4" fill="none"/>
-        <path d="${lit}" stroke="#F2A81D" stroke-width="4" stroke-linecap="round" fill="none"/>`;
-  for (const q of p) if (q[3].endsWith(":00") && Number(q[3].slice(0, 2)) % 2 === 0) {
-    const ty = y(q[1]) - 7 < 10 ? y(q[1]) + 16 : y(q[1]) - 7;   // under the point when the top of the strip is too close
-    s += `<circle cx="${x(q[0])}" cy="${y(q[1])}" r="3" fill="${q[2] ? "#F2A81D" : "#fff"}" stroke="#B5781A" stroke-width="1"/>
-      <text x="${x(q[0])}" y="${ty}" font-size="10.5" text-anchor="middle" fill="#3B4A50">${Number(q[3].slice(0, 2))} h</text>`;
-  }
-  for (const [a, n] of [[45, "NE"], [90, "E"], [135, "SE"], [180, "S"], [225, "SO"], [270, "O"], [315, "NO"]]) {
-    if (a > a0 + 4 && a < a1 - 4) s += `<text x="${x(a)}" y="${H - 4}" font-size="11" text-anchor="middle" fill="#4F6169">${n}</text>`;
-  }
-  return s + `</svg>`;
+  return s + course(p, q => [x(q[0]), y(q[1])], W, H - 18) +
+    [[45, "NE"], [90, "E"], [135, "SE"], [180, "S"], [225, "SO"], [270, "O"], [315, "NO"]].filter(([a]) => a > a0 + 4 && a < a1 - 4)
+      .map(([a, n]) => `<text x="${x(a)}" y="${H - 4}" font-size="11" text-anchor="middle" fill="#4F6169">${n}</text>`).join("") + `</svg>`;
 }
+// The course of the sun: one path per run in the sun (solid) or hidden by the relief (dashed, the dash flowing along
+// the run), a mark every two hours, and its hour where no pixel of the course falls on it (placeLabels).
+const FIGS = [];
+function course(p, pt, w, h) {
+  const runs = [];
+  for (let i = 1; i < p.length; i++) {
+    const lit = p[i][2] && p[i - 1][2], last = runs[runs.length - 1];
+    if (last && last.lit === lit) last.pts.push(pt(p[i]));
+    else runs.push({ lit, pts: [pt(p[i - 1]), pt(p[i])] });
+  }
+  const d = lit => runs.filter(r => r.lit === lit).map(r => "M" + r.pts.map(([px, py]) => `${px.toFixed(1)} ${py.toFixed(1)}`).join(" L")).join(" ");
+  const marks = p.filter(q => q[3].endsWith(":00") && Number(q[3].slice(0, 2)) % 2 === 0).map(q => [...pt(q), q[2], Number(q[3].slice(0, 2))]);
+  const id = "course" + FIGS.length;
+  FIGS.push({ id, runs, marks, w, h });
+  return `<g id="${id}"><path class="hidden-run" d="${d(false)}" stroke="#E0A23A" stroke-width="2" stroke-dasharray="3 4" fill="none"/>
+    <path class="lit-run" d="${d(true)}" stroke="#F2A81D" stroke-width="4" stroke-linecap="round" fill="none"/>` +
+    marks.map(([mx, my, lit]) => `<circle cx="${mx}" cy="${my}" r="3" fill="${lit ? "#F2A81D" : "#fff"}" stroke="#B5781A" stroke-width="1"/>`).join("") +
+    marks.map(([mx, my, , hour]) => `<text class="hour" data-mx="${mx}" data-my="${my}" x="${mx}" y="${my - 7}" font-size="10.5" text-anchor="middle" fill="#3B4A50">${hour} h</text>`).join("") +
+    `</g>`;
+}
+// Each hour goes to the first place around its mark (above, below, then beside) that keeps clear of the course (the
+// solid run is 4 px wide, the dashed one 2 px: a pixel more of margin), of the marks, of the other hours and of the
+// graduations, inside the figure; failing that, to the place with the most room. Placed again once the fonts are in.
+function placeLabels(f) {
+  const g = document.getElementById(f.id);
+  if (!g) return;
+  const pts = f.runs.map(r => {
+    const out = [];
+    for (let i = 1; i < r.pts.length; i++) {
+      const [ax, ay] = r.pts[i - 1], [bx, by] = r.pts[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 0.5));
+      for (let k = 0; k <= n; k++) out.push([ax + (bx - ax) * k / n, ay + (by - ay) * k / n]);
+    }
+    return { clear: r.lit ? 3.5 : 2.5, out };
+  });
+  const gap = (q, x, y) => Math.hypot(Math.max(q.x0 - x, 0, x - q.x1), Math.max(q.y0 - y, 0, y - q.y1));
+  const taken = [...g.closest("svg").querySelectorAll("text:not(.hour)")].map(t => {
+    const b = t.getBBox(); return { x0: b.x - 1, y0: b.y - 1, x1: b.x + b.width + 1, y1: b.y + b.height + 1 };
+  });
+  for (const t of g.querySelectorAll("text.hour")) {
+    const mx = +t.dataset.mx, my = +t.dataset.my;
+    t.setAttribute("x", mx); t.setAttribute("y", my);
+    const b = t.getBBox(), w = b.width, top = b.y - my, hh = b.height;
+    const tries = [[0, -7], [0, -10], [0, 4 - top], [0, 7 - top], [w / 2 + 7, 4], [-w / 2 - 7, 4], [w / 2 + 4, -4], [-w / 2 - 4, -4],
+                   [w / 2 + 4, 1 - top], [-w / 2 - 4, 1 - top], [0, -14], [0, 11 - top], [w / 2 + 11, 4], [-w / 2 - 11, 4]];
+    let best = null;
+    for (const [dx, dy] of tries) {
+      const q = { x0: mx + dx - w / 2, x1: mx + dx + w / 2, y0: my + dy + top, y1: my + dy + top + hh };
+      if (q.x0 < 1 || q.x1 > f.w - 1 || q.y0 < 1 || q.y1 > f.h - 1) continue;
+      if (taken.some(o => o.x0 < q.x1 + 1 && q.x0 < o.x1 + 1 && o.y0 < q.y1 + 1 && q.y0 < o.y1 + 1)) continue;
+      let room = Infinity;
+      for (const r of pts) for (const [px, py] of r.out) room = Math.min(room, gap(q, px, py) - r.clear);
+      for (const [cx, cy] of f.marks) room = Math.min(room, gap(q, cx, cy) - 4.5);
+      if (!best || room > best.room) best = { room, dx, dy, q };
+      if (room >= 0) break;
+    }
+    if (best) { t.setAttribute("x", mx + best.dx); t.setAttribute("y", my + best.dy); taken.push(best.q); }
+  }
+}
+const placeAll = () => FIGS.forEach(placeLabels);
 function dome() {
   const W = 352, H = 268, cx = W / 2, cy = 136, r0 = 114, rr = e => r0 * (90 - e) / 90;
   const P = (az, e) => [cx + rr(e) * Math.sin(az * Math.PI / 180), cy - rr(e) * Math.cos(az * Math.PI / 180)];
@@ -710,19 +713,8 @@ function dome() {
   for (let a = 0; a < 360; a += 0.5) { const [px, py] = P(a, Math.max(0, horizonAt(a))); d += (a ? " L" : "M") + px.toFixed(1) + " " + py.toFixed(1); }
   s += `<path d="M${cx + r0} ${cy} A${r0} ${r0} 0 1 0 ${cx - r0} ${cy} A${r0} ${r0} 0 1 0 ${cx + r0} ${cy} Z ${d} Z" fill="#7F8F86" fill-rule="evenodd"/>`;
   const p = R.card.path.filter(q => q[1] > -1);
-  let lit = "", hid = "";
-  for (let i = 1; i < p.length; i++) {
-    const [x1, y1] = P(p[i - 1][0], p[i - 1][1]), [x2, y2] = P(p[i][0], p[i][1]);
-    const sg = `M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} `;
-    if (p[i][2] && p[i - 1][2]) lit += sg; else hid += sg;
-  }
-  s += `<path d="${hid}" stroke="#E0A23A" stroke-width="2" stroke-dasharray="3 4" fill="none"/><path d="${lit}" stroke="#F2A81D" stroke-width="4" stroke-linecap="round" fill="none"/>`;
-  for (const q of p) if (q[3].endsWith(":00") && Number(q[3].slice(0, 2)) % 2 === 0) {
-    const [px, py] = P(q[0], q[1]);
-    s += `<circle cx="${px}" cy="${py}" r="3" fill="${q[2] ? "#F2A81D" : "#fff"}" stroke="#B5781A"/><text x="${px}" y="${py - 7}" font-size="10.5" text-anchor="middle" fill="#3B4A50">${Number(q[3].slice(0, 2))} h</text>`;
-  }
   for (const [a, n] of [[0, "N"], [90, "E"], [180, "S"], [270, "O"]]) { const [px, py] = P(a, -9); s += `<text x="${px}" y="${py + 4}" font-size="12" font-weight="500" text-anchor="middle" fill="#4F6169">${n}</text>`; }
-  return s + `</svg>`;
+  return s + course(p, q => P(q[0], q[1]), W, H) + `</svg>`;
 }
 // Golden hours here: the parts in direct sun; a period wholly in the shade of the relief is greyed, « caché ».
 function golden(c) {
@@ -751,6 +743,7 @@ function card(el, kind, c = R.card) {
     </div>`;
 }
 document.querySelectorAll("[data-card]").forEach(el => card(el, el.dataset.card, el.dataset.when === "ete" ? R.card_summer : R.card));
+placeAll();
 document.querySelectorAll("[data-pin=town]").forEach(s => {
   const [x, y] = R.town_css;
   s.innerHTML = `<g transform="translate(${x - 14} ${y - 34})"><path d="M14 0C6.3 0 0 6.1 0 13.7 0 24 14 36 14 36s14-12 14-22.3C28 6.1 21.7 0 14 0z" fill="#C8423B" stroke="#fff" stroke-width="2"/>
@@ -763,7 +756,7 @@ document.querySelectorAll("[data-view]").forEach(s => {
   // On the capture, the info boxes stay above the circle, as in the app.
   const boxes = (v.boxes_css || []).map(([x0, y0, x1, y1, br]) => `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="${br}" fill="#000"/>`).join("");
   const id = "mk-" + s.closest("section").id;
-  s.innerHTML = (boxes ? `<mask id="${id}"><rect width="412" height="892" fill="#fff"/>${boxes}</mask>` : "") +
+  s.innerHTML = (boxes ? `<mask id="${id}"><rect width="412" height="${P.screen_css[1]}" fill="#fff"/>${boxes}</mask>` : "") +
     `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#163A4A" stroke-width="2" stroke-dasharray="7 5"${boxes ? ` mask="url(#${id})"` : ""}/>
     <circle cx="${x}" cy="${y}" r="15" fill="#163A4A" stroke="#fff" stroke-width="2.5"/>
     <g transform="translate(${x - 10} ${y - 10}) scale(0.833)" fill="#fff"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></g>`;
@@ -839,6 +832,23 @@ document.querySelectorAll("[data-lospanel]").forEach(el => {
       <div class="btns"><div class="btn main">${icon("i-pin")}Viser B ici</div><div class="btn">${icon("i-swap")}Échanger A et B</div></div>
     </div>`;
 });
+
+// Screens over the capture: as tall as it, the panel 12 dp above its bar, the end column 8 dp above the panel.
+function placeColumns() {
+  document.querySelectorAll(".screen.full").forEach(sc => {
+    const [w, h] = P.screen_css, panel = sc.querySelector(".panel"), col = sc.querySelector(".endcol"), over = sc.querySelector("svg.over");
+    sc.style.height = h + "px";
+    if (over) over.style.height = h + "px";
+    if (!panel) return;
+    panel.style.bottom = P.panel_bottom_css + "px";
+    if (col) {
+      const c = P.column, top = P.panel_bottom_css + panel.getBoundingClientRect().height + P.chrome_gap_css;
+      Object.assign(col.style, { left: c.left_css + "px", width: c.width_css + "px", height: c.height_css + "px", bottom: (top - c.below_css) + "px" });
+    }
+  });
+}
+placeColumns();
+document.fonts.ready.then(() => { placeColumns(); placeAll(); });
 </script>
 </body>
 </html>

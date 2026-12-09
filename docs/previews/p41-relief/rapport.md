@@ -353,7 +353,7 @@ retenue (statut en tête, § 1, 2, 5, 6.2, 6.3, 7.1, 8, 9 et 11.1).
 |---|---|---|---|
 | 1. Où ouvrir l'outil | b | Ligne « Soleil et vue d'ici » du menu d'un point, sous « Mesurer depuis ici » | 03 |
 | 2. L'ombre sur la carte | b | Ombre bleu-gris et pentes au soleil en orange, légende « Soleil de face » | 08 |
-| 3. La fiche du soleil d'un point | a, à étayer | Bande d'horizon : le relief y apporte l'essentiel (§ 14.1), elle est gardée | 09 |
+| 3. La fiche du soleil d'un point | a, à étayer | Bande d'horizon, retenue si l'argument du § 14.1 convainc l'utilisateur, sinon b (dôme du ciel) | 09 (sinon 10) |
 | 4. Le champ de vision | a | Visible coloré en sarcelle | 11 |
 | 5. Ce que la vue cherche à voir | a | Une personne debout (1,7 m) au départ, le sol au choix | 11 |
 | 6. L'heure limite du demi-tour | c | Dernier soleil derrière les crêtes au point d'arrivée, repli écrit (§ 14.2) | aucun : écrans de `p41-sortie` |
@@ -373,8 +373,8 @@ s'ouvre par la ligne « Soleil et vue d'ici » (corrigé depuis : § 15.1).
 - Au point : 3 h 57 de soleil sur 8 h 47 de jour ; pour une photo, l'heure dorée du matin est toute cachée, celle du
   soir ne dure que 8 min (15:58 à 16:06).
 - La bande montre pourquoi : la crête qui cache le soleil et l'heure où il passe derrière.
-- Le dôme (b) dessine le même relief autrement, il ne l'enlève pas : le relief apporte l'essentiel, la bande (a) est
-  gardée.
+- Le dôme (b) dessine le même relief autrement, il ne l'enlève pas. La bande (a) est retenue si cet argument
+  convainc l'utilisateur, sinon b.
 
 ### 14.2 Question 6 c : l'alerte quand les altitudes autour du point d'arrivée manquent
 
@@ -427,22 +427,32 @@ l'utilisateur.
   cette branche : seuls les montages (`carte/pentes*.jpg`) le sont.
 - **Recalage** : le centre (première boîte, 45.97860, 6.95670) et l'échelle (1:84,059 sur un écran de densité 2,625)
   donnent 5,08 m par pixel, zoom affiché 14,385, nord en haut. Vérifié sur le relief : la pente du relief corrèle le
-  mieux avec les pixels colorés sans décalage (0,53 ; 0,527 à 4 px), et sa moyenne croît d'une classe à la suivante
-  (21,4° hors classe, puis 29,2°, 31,6°, 34,4° et 39,0°).
-- **Scène** : le 8 décembre à 11:00 (soleil à 18,7°, azimut 159,6°), l'ombre couvre 67 % de la carte et 52 % de la
-  partie au-dessus du panneau ; la vue part d'un point à 1 570 m au-dessus du Tour, rayon 2 km, œil et cible à 1,7 m :
-  54 % visible. Mêmes formules que la spécification (§ 6.2, § 7.1).
+  mieux avec les pixels colorés sans décalage (0,543 ; 0,540 à 4 px), et sa moyenne croît d'une classe à la suivante
+  (16,9° hors de la couche, puis 29,3°, 31,6°, 34,5° et 40,7° ; chiffres de la septième version, § 16).
+- **Scène** : le 8 décembre à 11:00 (soleil à 18,7°, azimut 159,6°), l'ombre couvre 66 % de la carte (la capture
+  entière au-dessus de sa barre, § 16.3) ; la vue part d'un point à 1 570 m au-dessus du Tour, rayon 2 km, œil et
+  cible à 1,7 m : 54 % visible. Mêmes formules que la spécification (§ 6.2, § 7.1).
 - **Variantes** (aperçus 17 à 22 à 100 %, 24 et 25 à 30 %) : a, les couches de pentes au-dessus, recommandée (le
   point 14.3.1) ; b, tout au-dessus, comme validé ; c, comme a, et l'ombre ou le visible hachurés par-dessus les
-  pentes. Le panneau de a et de c le dit (note sous la légende ; « Masquer » dans a).
-- **Mesures** (spécification § 10 ; tableau pour l'utilisateur sous la question 9) : avec a, aucun écart ; avec b, à
+  pentes. Le panneau de a et de c le dit (note sous la légende ; « Masquer » dans a seulement, § 16.6).
+- **Mesures** (spécification § 10 ; tableau pour l'utilisateur sous la question 9) : avec a, l'intérieur des plages
+  ne change pas, leurs bords prennent une part de l'ombre (19 % des points jaunes à l'ombre ne se lisent plus comme du
+  jaune, tous au bord d'une plage ; les bords hors classe s'assombrissent de 6,4 en moyenne ; § 16.1) ; avec b, à
   100 %, plus aucune pente à l'ombre ou dans le visible ne se lit comme sa plage (écart 18 à 24), et au soleil de face
-  22,7 % des points de 40–45° se lisent 35–40° ; avec c, un quart des points (les traits) change.
+  22,6 % des points de 40–45° se lisent 35–40° ; avec c, les traits changent 20 à 26 % des points loin des bords
+  (§ 16.7), et les bords comme avec a.
 - **Ce que la mesure à 30 % a appris** : à 100 %, « au-dessus » par l'ordre des calques et un masque (aucune ombre
-  sous les couleurs des pentes) reviennent au même ; à 30 %, non. Le masque garde les couleurs exactes mais découpe
-  l'ombre en dentelle sur toute la carte ; l'ordre des calques laisse voir l'ombre à travers le voile et garde l'écart
-  entre plages voisines (35–40° et 40–45° à l'ombre : 13,4 sans l'outil, 14,2 avec a, 9,2 avec b). La règle proposée
-  est donc l'ordre des calques (spécification § 6.2).
+  sous les couleurs des pentes) reviennent au même pour l'intérieur des plages ; à 30 %, non. Le masque garde les
+  couleurs exactes mais découpe l'ombre en dentelle sur toute la carte ; l'ordre des calques laisse voir l'ombre à
+  travers le voile et, à l'ombre, garde l'écart entre plages voisines (35–40° et 40–45° : 13,4 sans l'outil, 14,3 avec
+  a, 9,2 avec b). Sous l'orange, il les rapproche un peu (35–40° et 40–45° : 12,6 au lieu de 13,5 ; les deux autres
+  paires 17,2 et 14,7 au lieu de 18,8 et 16,4). La règle proposée est donc l'ordre des calques (spécification § 6.2).
+- **Risque de l'orange, à 30 %** (ajouté le 2026-12-09, § 16.2) : hors des plages, l'orange du soleil de face imite
+  le voile d'une pente. Sous l'orange, 26,2 % des points de la carte que la couche ne colore pas sont à moins de 12 du
+  voile de 35–40° (1,2 % sans l'outil), et 2,4 % en sont plus près que de la carte (aucun sans l'outil ; 8,7 % là où
+  l'orange est fort, opacité de 0,15 à 0,25) : une pente de 35 à 40° peut se lire là où la couche n'en montre pas.
+  Les trois variantes ont ce risque (c'est l'orange lui-même) ; « Masquer » le lève. Écrit dans la question 9 a et
+  la spécification (§ 6.2 et § 10).
 - **Pour la session « Pente, avalanche, zone et saison »** : la règle, et ce qu'elle lui demande (déclarer ses calques
   de risque comme couches de pentes) : spécification § 11.3.
 - **Rien de privé** : les captures viennent de l'émulateur, position simulée au Tour (lieu public), et sont déjà
@@ -467,7 +477,131 @@ n'est pas écrite ; le rendu de décembre n'en change pas (spécification § 5).
 - `tools/relief/shadow.py` : `depth_at`, le balayage des aperçus sorti de `make_previews.py` pour servir aux deux ; les
   images de `carte/` déjà publiées en sortent identiques à l'octet.
 - `make_previews.py` : la fiche et la carte ombrée du 21 juin ; `shoot.js` : rendus 15 à 25, ceux posés sur une
-  capture en JPEG (qualité 85 : une photo de carte pèse 2 à 3 Mo en PNG).
+  capture en JPEG (une photo de carte pèse 2 à 3 Mo en PNG ; en 4:4:4 depuis le 2026-12-09, § 16.7).
+
+## 16. Le sixième message de la session maître : contre-essai de la sixième version (6c27e2b)
+
+Sept points (1 à 5 comptent, 6 et 7 mineurs) et trois remarques. Ce qui en a été fait :
+
+### 16.1 Ce que la couche colore vraiment (point 1)
+
+- **Avant** : `slope_layers.py` ne protégeait que les points classés (à moins de 12 d'une couleur de la légende) ;
+  les bords des plages et les mélanges de deux classes, que la couche colore aussi, prenaient toute l'ombre (votre
+  compte : 94 871 points changés de plus de 15 hors classe, 48 306 sous l'ombre, assombris de 12,1 en médiane). D'où
+  le liseré olive autour des plages jaunes de 17, et la ligne « a : 0 · 0 % » qui ne comptait que les points classés.
+- **Maintenant** : est couvert par la couche ce qu'elle colore vraiment, lu sur l'écart entre les captures avec et
+  sans IGN Pentes. La couverture de chaque point (0 : la carte passe ; 1 : la couleur de la couche seule) s'ajuste
+  sur la paire de couleurs de la légende qui explique le mieux cet écart, et vaut 0 sous 3 d'écart (bruit du JPEG).
+  À l'intérieur des plages, la couche est opaque : la luminance de la capture n'y suit plus celle de la carte (pente
+  0,00 ± 0,01, corrélation 0,03 au plus, sur les points à 4 px du bord) ; un point classé entouré de points classés y
+  vaut donc 1, et les autres gardent la couverture ajustée (au bord des plages, médiane 0,95). Variante a : capture +
+  (1 − opacité × couverture) × (ce que l'outil change sur la carte sans la couche). C'est ce que l'application
+  dessinera avec la couche au-dessus : là où elle ne couvre qu'en partie, une part de l'ombre passe.
+- **Comptes** (capture à 100 %, 1080 × 2400) : 1 500 048 points colorés (écart de plus de 5), dont 923 765 classés,
+  342 877 bords (plus de 15 sans classe : 37,1 % des classés ; 218 867 sous l'ombre) et 233 406 faiblement colorés.
+  7 035 points de la carte ont la couleur d'une classe sans que la couche les colore : ils ne comptent plus comme
+  classés.
+- **Ligne a mesurée sur ces points aussi** (tableau sous la question 9, spécification § 10) : à l'ombre, les bords
+  s'assombrissent de 6,4 en moyenne (médiane 5,1), la moitié (50,3 %) de plus de 5, contre 22,6 et 100 % avec b ;
+  au soleil de face 1,3 et 5,2 % ; dans le visible 4,6 et 38,4 %. Les points classés au bord des plages aussi : à
+  l'ombre, 19 % des jaunes ne se lisent plus comme du jaune (6, 1 et 1 % pour les autres classes), tous au bord d'une
+  plage ; à l'intérieur, aucun.
+- **Écrit** : légendes 17 et 20 (« ses plages gardent leurs couleurs, leurs bords en prennent une part »),
+  question 9 a, spécification § 6.2 et § 10 ; la phrase « leurs couleurs ne changent pas » a disparu.
+- **Images 17 à 25 refaites**, celles à 30 % comprises (a = capture + (1 − 0,30 × couverture) × …). Vu de près
+  (17), l'intérieur des plages jaunes reste jaune sous l'ombre ; seul le pixel du bord, mi-jaune mi-carte, prend sa
+  part.
+
+### 16.2 L'orange hors des plages, à 30 % (point 2)
+
+- **Mesuré** sur 32 482 points de la carte sous l'orange que la couche ne colore pas (à 3 px au moins de tout point
+  coloré) ; le voile d'une classe sur un point vaut 0,30 × sa couleur de légende + 0,70 × la carte de ce point. À
+  moins de 12 du voile de 35–40° : 1,2 % sans l'outil (23), 26,2 % avec a (24) ou b (25). Plus près du voile d'une
+  classe que de la carte : 0,1 % sans l'outil, 9,8 % avec a, dont 2,4 % pour 35–40° ; là où l'orange est fort
+  (opacité de 0,15 à 0,25), 25,2 %, dont 8,7 % pour 35–40°. Votre mesure (47 555 points, autre critère) va dans le
+  même sens : 35,6 % lus comme une classe voilée au lieu de 22,4 %, 16,7 % comme 35–40° au lieu de 2,8 %.
+- **Écrit**, chiffré : question 9 a (« Risque, à 30 % : l'orange imite le voile d'une pente »), spécification § 6.2
+  et § 10 (tableau), § 15.2 ci-dessus ; légende 24 (« hors des plages, imite le voile d'une pente »). Les trois
+  variantes ont ce risque, c'est l'orange lui-même (b : 67,8 % et 9,7 %, comme a) ; « Masquer » le lève. Une parade
+  (par exemple, pas d'orange sur une couche de pentes peu opaque) n'est pas dessinée : elle repasserait par un aperçu,
+  si l'utilisateur la veut.
+- **« Aussi distinctes qu'avant » corrigé** : vrai à l'ombre (22,4, 14,3 et 17,6 au lieu de 18,3, 13,4 et 15,7),
+  faux sous l'orange (17,2, 12,6 et 14,7 au lieu de 18,8, 13,5 et 16,4) et, dans le visible, pour le jaune et l'orange
+  (15,2 au lieu de 18,8). Questions (9 a et tableau à 30 %), spécification (§ 6.2, § 10), § 15.2, légende 24.
+
+### 16.3 La barre de la capture (point 3)
+
+- Les écrans 16 à 25 montrent la **capture entière, sa barre comprise** : la page ne dessine plus la sienne. La barre
+  commence au rang de la capture (1655 dans votre décompte) dans 16 et 23 comme dans les autres ; aucune carte n'est
+  plus cachée.
+- L'écran fait **916 px CSS** : la capture ramenée à 824 px de large a 1831 rangs ; une rangée de la barre en plus en
+  fait 1832, un nombre entier de pixels CSS. Chromium peint une boîte de 915,5 px sur 916 et étirait la carte d'une
+  rangée, ce qui floutait les traits et les bords ; maintenant l'image de la page reprend son fond pixel pour pixel
+  (écart moyen 0,9 entre les deux, au lieu de 10 au milieu de l'écran avant).
+- Outil ouvert, comme `MapChromeLayout` : le panneau est à 12 dp au-dessus de la barre, et la colonne de droite
+  (⇄, +, −) monte à 8 dp au-dessus du panneau ; la page la dessine d'après un découpage de la capture
+  (`carte/boutons.png`). À sa place d'origine, la carte n'existe pas sur la capture : elle est devinée à partir de ses
+  bords (équation de Laplace), couverture de la couche comprise ; il n'en reste de visible qu'une bande d'environ
+  8 × 35 px CSS sous le panneau, au-dessus de la barre.
+- Légendes 16 et 23 : « capture de l'application entière ».
+
+### 16.4 La course cachée en pointillé (point 4)
+
+Chaque portion de la course, au soleil ou cachée, est un seul tracé (un « M », puis des « L ») : le pointillé court
+le long de la course dans 09, 10 et 15. Spécification § 5.
+
+### 16.5 Les heures hors de la course (point 5)
+
+Chaque heure va à la première place autour de sa marque (au-dessus, au-dessous, puis à côté et en biais) où aucun
+pixel de la course ni d'une marque ne touche le texte : 3,5 px du trait plein, 2,5 du pointillé, 4,5 du centre d'une
+marque, loin des autres heures et des graduations, dans la figure. Vérifié sur les rendus, les heures cachées, avec et
+sans la course : 0 pixel de la course ou d'une marque dans la boîte de chacune des 18 heures de 09, 10 et 15 ; écart
+le plus petit entre un texte et la course, 3,5 px CSS (« 8 h » en 09). Spécification § 5 (le dôme suit la même
+règle).
+
+### 16.6 Les notes de c (point 6)
+
+c n'a pas « Masquer » : les traits montrent déjà l'ombre sur la couche. Ses deux notes sont citées dans la question
+9 c et la spécification (§ 6.2) : « Sur IGN Pentes, l'ombre est hachurée : la pente reste lisible entre les traits. »
+et « Sur IGN Pentes, le visible est hachuré : la pente reste lisible entre les traits. ». Légendes 19 et 22 : « note
+propre à C, sans « Masquer » ».
+
+### 16.7 La part des traits de c (point 7)
+
+- **Mesurée sur les images livrées** (19 et 22 contre 16 ; points classés sur 16, à 2 px au moins du bord de leur
+  classe, sous l'ombre ou le visible, hors du panneau et des boutons) : à l'ombre 22,4, 25,5, 25,6 et 21,8 % ; dans
+  le visible 20,4, 21,4, 25,6 et 23,8 %. À la résolution de l'écran (3 px du bord) : 22,1, 23,8, 24,3 et 21,4 %, et
+  18,4, 21,5, 25,2 et 22,3 %. Les documents disent « 22 à 26 % à l'ombre, 20 à 26 % dans le visible ».
+- **Pourquoi vos chiffres étaient plus hauts** (21 à 40 %) : les images étaient en JPEG 4:2:0 (couleur
+  sous-échantillonnée par carrés de 2 × 2, qui étalait la couleur des traits fins sur leurs voisins) et la carte y
+  était étirée d'une rangée (§ 16.3). Refaite dans ces conditions, ma mesure monte à 24 à 30 % : le 4:2:0 compte pour
+  2 à 6 points, l'étirement presque pour rien ; le reste de l'écart tient sans doute à la méthode (marge au bord des
+  classes, couleurs de la légende, seuil). Les captures de la question 9 (`carte/pentes*.jpg`) et les rendus 16 à 25
+  sont maintenant en JPEG 4:4:4 (`tools/relief/jpeg444.py`) ; les fonds des aperçus 6 à 15 (`carte/carte*.jpg`,
+  cartes dessinées depuis les altitudes par `make_previews.py`) n'ont pas changé et restent en 4:2:0.
+
+### 16.8 Les remarques
+
+- **3 a** : « retenue si l'argument du § 14 convainc l'utilisateur, sinon b », dans la légende 09 (et 10),
+  l'introduction de la page, la question 3 de `questions.md`, le statut de la spécification, le tableau du § 14 et le
+  § 14.1.
+- **Heure dorée** : la spécification (§ 3.1) dit que les seuils des crépuscules et des heures dorée et bleue portent
+  sur la hauteur géométrique du centre du soleil, sans réfraction ; seuls le lever et le coucher (−0,833°) la
+  comptent. Les aperçus calculent ainsi. Avec la réfraction, l'heure dorée du 21 juin 2027 au centre de Chamonix
+  finirait le matin à 06:27 et commencerait le soir à 20:41, au lieu de 06:28 et 20:40 (vos chiffres, retrouvés).
+- **Heures du panneau** : celles du point de l'outil (spécification § 1) ; les aperçus 17 à 25 les calculent au point
+  central de la capture : lever 08:01, midi 12:24, coucher 16:47 (16:46:57). Les heures s'affichent arrondies à la
+  minute la plus proche (spécification § 3.2), comme dans les aperçus.
+
+### 16.9 Le reste
+
+- Rendus 01 à 15 refaits : 01, 04, 06 et 13 identiques ; 02, 03, 05, 07, 08, 11, 12 et 14 ne changent qu'à quelques
+  pixels d'anticrénelage (180 au plus) ; 09, 10 et 15 pour la course (§ 16.4 et 16.5). 16 à 25 : 824 × 1960 px. La
+  rangée de rendus 15 et 16 ne s'étire plus à la hauteur du plus grand.
+- `tools/relief` : `slope_layers.py` (couverture de la couche, écran entier de 916 px CSS, colonne relevée, mesures
+  des bords et de l'orange hors des plages, JPEG 4:4:4), `shoot.js` (rendus des captures passés par `jpeg444.py`),
+  `jpeg444.py` (nouveau), `README.md`.
+- Images sans métadonnées EXIF (vérifié) ; rien de privé ajouté.
 
 2026-12-08, après l'essai de la session maître : champ de vision et ligne de vue lus au mètre sur les 100 premiers
 mètres (le champ de vision manquait le haut arrondi du sommet), test `tools/relief/test_view.py` ajouté (orientation,
@@ -504,5 +638,12 @@ posée avec ses aperçus sur les captures d'IGN Pentes à 100 % (16 à 22) et à
 couleur et écart entre plages voisines ; la règle recommandée suit l'ordre des calques, un masque découpant l'ombre
 en dentelle à 30 %) ; fiche d'un jour d'été (aperçu 15) ; spécification (statut, § 5, 6.2, 7.1, 10 et 11.3), tâches
 (§ 6) et autres sessions (§ 9) mis à jour (§ 15). Rien n'est codé.
+
+2026-12-09, après le contre-essai de la session maître (sixième message) : la couche de pentes couvre ce qu'elle
+colore vraiment (couverture ajustée, opaque à l'intérieur des plages), aperçus 17 à 25 refaits et ligne a mesurée
+aussi sur les bords ; risque de l'orange à 30 % écrit et chiffré, « aussi distinctes » corrigé ; captures entières
+avec leur barre, boutons relevés au-dessus du panneau ; course cachée en pointillé d'un seul tracé et heures hors de
+la course (09, 10, 15) ; notes de c citées ; parts de c mesurées sur les images, en JPEG 4:4:4 ; 3 a sous réserve,
+heure dorée géométrique, heures du panneau au point de l'outil (§ 16). Rien n'est codé.
 
 Conception prête, en attente des choix
