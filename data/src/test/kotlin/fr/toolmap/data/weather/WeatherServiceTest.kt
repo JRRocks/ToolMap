@@ -175,7 +175,7 @@ class WeatherServiceTest {
         val minute = drop.minute - t0 / 60_000L
         assertTrue(minute in 360L..380L, "alert at minute $minute")
         assertTrue(drop.changeHpa <= -3.0)
-        assertEquals(weather(t0 + minute * 60_000L), drop.seaLevelHpa!!, 0.3)
+        assertEquals(weather(t0 + minute * 60_000L), drop.seaLevelHpa, 0.3)
 
         drops.clear()
         settings.value = AppSettings(alerts = AlertSettings(pressureDropHpa = 4.0))

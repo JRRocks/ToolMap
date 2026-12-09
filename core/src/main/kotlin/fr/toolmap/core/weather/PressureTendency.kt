@@ -45,11 +45,17 @@ object PressureTendency {
         minute: Long,
     ): Double? {
         if (blindMinutes(points, minute) > MAX_BLIND_MINUTES) return null
-        val now = median(seaLevels(points, minute - WINDOW_MINUTES, minute)) ?: return null
+        val now = level(points, minute) ?: return null
         val then =
             median(seaLevels(points, minute - SPAN_MINUTES - WINDOW_MINUTES, minute - SPAN_MINUTES)) ?: return null
         return now - then
     }
+
+    /** The sea-level pressure at [minute]: the median of ]minute − 15 min ; minute], the « now » of [change]. */
+    fun level(
+        points: List<PressurePoint>,
+        minute: Long,
+    ): Double? = median(seaLevels(points, minute - WINDOW_MINUTES, minute))
 
     /**
      * The word of a change for the threshold s: « stable » under 1 hPa either way; « baisse rapide » at −s or below,

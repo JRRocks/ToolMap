@@ -505,6 +505,21 @@ Celles de `Theme.kt` ; le thème sombre suit le réglage de l'application (aper�
   « −3,2 hPa en 3 h (1014 hPa) », bouton « Compris », 8 dp sous la dernière boîte de la carte. « Compris » le ferme et
   retire la notification ; un appui sur le texte ouvre l'écran « Baromètre ». La notification part quand même (l'écran
   peut s'éteindre). Pas de fond rouge : il reste celui de l'écart de trace.
+- **Précisé en écrivant le code (P41.3.6)**, sans effet sur ce que montrent les aperçus 10 et 11 :
+  - la pression de la notification et du bandeau est celle du point qui a donné l'alerte, au niveau de la mer (la
+    médiane des 15 dernières minutes s'il n'en a pas) ; le texte suit l'unité de Réglages ▸ Unités au moment de
+    l'alerte (« −2,4 mmHg en 3 h (760 mmHg) ») ;
+  - la notification montre tout son texte (style « texte long ») ; « Voir la courbe » la retire aussi, comme un appui
+    sur elle ; Retour depuis l'écran « Baromètre » ramène à l'écran d'où il a été ouvert, la carte quand ToolMap était
+    fermé ;
+  - ni son ni vibration quand Android ne montre pas la notification : notifications de ToolMap refusées, ou canal
+    « Chute de pression » coupé dans les réglages d'Android (« qu'on peut régler à part » : le couper fait taire
+    l'alerte) ;
+  - « à l'écran » : ToolMap visible, quel que soit son écran (le bandeau attend sur la carte). Le bandeau reste jusqu'à
+    « Compris », même après un appui sur son texte ou sur la notification, et quand ToolMap quitte l'écran puis revient ;
+    une nouvelle alerte prend sa place ; il se perd si Android arrête ToolMap (la notification reste) ;
+  - sur la carte, il passe avant les bandeaux de cible et de suivi et se cache pendant un cadrage (impression, zone,
+    croquis), comme eux.
 
 ### 9.5 Réglages ▸ Alertes (Q1, Q2, Q7 ; aperçus 12 et 13)
 

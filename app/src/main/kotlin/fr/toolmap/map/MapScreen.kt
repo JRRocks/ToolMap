@@ -98,6 +98,7 @@ import fr.toolmap.alert.FollowHud
 import fr.toolmap.alert.WatchDialog
 import fr.toolmap.altitude.AltitudeController
 import fr.toolmap.altitude.AltitudeDialog
+import fr.toolmap.core.alert.AlertEvent
 import fr.toolmap.core.alert.AlertGeoJson
 import fr.toolmap.core.altitude.AltitudeSource
 import fr.toolmap.core.download.ZoneShape
@@ -230,6 +231,7 @@ import fr.toolmap.update.UpdateRefusedDialog
 import fr.toolmap.update.UpdatesDialog
 import fr.toolmap.update.updateMenuSubtitle
 import fr.toolmap.waypoints.WaypointDialog
+import fr.toolmap.weather.PressureAlertBanner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
@@ -287,11 +289,15 @@ fun MapScreen(
     weather: StateFlow<WeatherStatus>? = null,
     /** The « Baromètre » screen, opened from that row. */
     onOpenBarometer: () -> Unit = {},
+    /** A drop of the pressure found while ToolMap was on screen (P41.3.6): its banner, until « Compris ». */
+    pressureAlert: StateFlow<AlertEvent.PressureDrop?>? = null,
+    onDismissPressureAlert: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val state by vm.state.collectAsStateWithLifecycle()
     val updateUi by updates.ui.collectAsStateWithLifecycle()
+    val pressureDrop = pressureAlert?.collectAsStateWithLifecycle()?.value
     val sources by vm.sources.collectAsStateWithLifecycle()
     val importPreview by vm.importPreview.collectAsStateWithLifecycle()
     val coverage by vm.coverage.collectAsStateWithLifecycle()
@@ -1783,6 +1789,9 @@ fun MapScreen(
                             sosOnly = framing,
                         )
                         if (!framing) {
+                            pressureDrop?.let { drop ->
+                                PressureAlertBanner(drop, onDismiss = onDismissPressureAlert, onOpen = onOpenBarometer)
+                            }
                             if (navTarget != null && !goToUi.previewing) {
                                 TargetHud(
                                     ui = goToUi,

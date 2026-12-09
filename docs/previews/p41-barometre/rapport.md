@@ -679,3 +679,87 @@ branche, puis l'essai se refait.
 6. Rien d'autre ne change : la carte, la boîte GPS (pression mesurée), les autres réglages.
 
 Code prêt pour l'essai : P41.3.5
+
+## 17. Le code de P41.3.6 : la notification et le bandeau de l'alerte (2026-12-09)
+
+Suite de P41.3.5, dans l'ordre donné par la session maître. Journal : session 129 (suite), entrée « [P41.3.6] » ;
+plan : P41.3.6 🔄 (code et tests faits ; reste l'essai sur l'émulateur, § 17.3).
+
+**Ce qui se voit désormais**, fidèle aux aperçus retenus :
+
+| Où | Aperçu | Code |
+|---|---|---|
+| Notification « Pression en baisse rapide » : « −3,2 hPa en 3 h (1014 hPa). Le temps peut se dégrader : c'est une tendance, pas une prévision. », action « Voir la courbe » ; canal « Chute de pression » ; icône de ToolMap ; lisible écran verrouillé ; une seule à la fois | 10 | `AndroidAlertNotifier` (canal `pressure`, numéro 4302) |
+| Bandeau sur la carte quand ToolMap est à l'écran : « Pression en baisse rapide », « −3,2 hPa en 3 h (1014 hPa) », « Compris » ; un appui sur le texte ouvre le Baromètre | 11 | `PressureAlertBanner`, `MapAlertBanner` (le bandeau des alertes de suivi, sorti de `FollowHud`), `MapScreen` |
+| Un appui sur la notification, ou « Voir la courbe » : l'écran « Baromètre » | 10 | `PressureAlerts.ACTION_OPEN`, `MainActivity` |
+
+Sous le capot :
+
+- `:core` : `AlertEvent.PressureDrop` ; `PressureTendency.level` (le « maintenant » de la tendance : médiane des 15
+  dernières minutes).
+- `:data` : la pression d'une alerte n'est plus jamais absente (celle du point, sinon la médiane des 15 dernières
+  minutes) ; une alerte sans tendance ni pression est un bogue signalé.
+- `:app` : `PressureAlerts` remplace l'écouteur vide du service météo (`WeatherModule`) : la notification toujours, le
+  bandeau quand ToolMap est à l'écran (`MainActivity.onStart` et `onStop`) ; « Compris » ferme le bandeau et retire la
+  notification. Son et vibration selon Réglages ▸ Alertes, motif 0-500-250-500, jamais hors
+  `INTERRUPTION_FILTER_ALL`.
+- Textes : les 5 du § 9.6 de la spec pour l'alerte (titre, texte, bandeau, action, nom du canal) ;
+  `docs/specs/ui-index.md` à jour (G9c, écran `BAROMETER`).
+
+### 17.1 Rendus du code à côté de l'aperçu 11
+
+Rendus Robolectric (`BarometerRenderTest`, comme au § 16.1), sur la capture qui sert de fond à l'aperçu 11 (0.4.293,
+boîtes comprises) : le bandeau est dessiné par le code, 8 dp sous la boîte de l'échelle, 12 dp des bords, comme dans
+`MapScreen`. Planche `code/11-bandeau.jpg` :
+
+| Image | Aperçu | Résultat |
+|---|---|---|
+| clair | 11 (retenu) | conforme |
+| sombre, mmHg (« −2,4 mmHg en 3 h (760 mmHg) ») | aucun | fond `secondaryContainer` sombre (#0E4F4B, spec § 9.4), texte dans l'unité des réglages |
+| bandeau de suivi (« Arrivée ») | 11 (« Actuel ») | inchangé : même code, mêmes mesures |
+
+La notification n'a pas de rendu Robolectric (c'est Android qui la dessine) : les tests vérifient son canal, son
+icône, l'absence de catégorie « alarme », ses textes, son action, son intention, sa visibilité, « Ne pas déranger » et
+le canal coupé. Son allure se voit sur l'émulateur (§ 17.3) et sur un téléphone (P41.3.8).
+
+### 17.2 Ce qui n'a pas d'aperçu
+
+Fait au plus simple (spec § 9.4, « Précisé en écrivant le code ») ; à montrer en aperçu si la session maître ou
+l'utilisateur veut autre chose :
+
+1. **La pression du texte** est celle du point qui a donné l'alerte (sinon la médiane des 15 dernières minutes), dans
+   l'unité des réglages au moment de l'alerte.
+2. **La notification** montre tout son texte (style « texte long ») ; « Voir la courbe » la retire aussi, comme un
+   appui sur elle. Retour depuis le Baromètre ramène à l'écran d'où il a été ouvert : la carte quand ToolMap était
+   fermé.
+3. **Ni son ni vibration quand Android ne montre pas la notification** (notifications de ToolMap refusées, ou canal
+   « Chute de pression » coupé dans les réglages d'Android) : le canal est muet et ToolMap joue lui-même le son et la
+   vibration ; sans cette garde, couper le canal laisserait le téléphone vibrer la nuit sans rien montrer. Les alertes
+   de proximité et de suivi gardent leur comportement (hors de P41.3.6 ; journal, dette).
+4. **« À l'écran »** : ToolMap visible, quel que soit son écran ; le bandeau attend sur la carte. Il reste jusqu'à
+   « Compris », même après un appui sur son texte ou sur la notification, et quand ToolMap quitte l'écran puis revient ;
+   une nouvelle alerte prend sa place ; il se perd si Android arrête ToolMap (la notification reste).
+5. **Sur la carte**, il passe avant les bandeaux de cible et de suivi, et se cache pendant un cadrage (impression,
+   zone, croquis), comme eux.
+6. **TalkBack** l'annonce sans couper la parole (comme les bandeaux de suivi hors écart de trace) ; son texte a
+   l'action « Voir la courbe ».
+
+### 17.3 À essayer sur l'émulateur du poste (critères de P41.3.6)
+
+CI de P41.3.5 (166f93d) : verte (run 48313005599), contrôle sur émulateur compris (APK démarré, sans plantage ni ANR,
+moteur natif aux commandes, carte à l'écran). L'APK de la branche : artefact `toolmap-debug-apk` (APK de debug,
+0.4.301) du run CI du commit de cette section ; il contient P41.3.5 (§ 16.3) : si l'artefact 0.4.300 a disparu avec
+ce push (la CI n'en garde qu'un), l'essai de P41.3.5 se fait avec celui-ci.
+
+1. `smoke.sh` : démarrage sans plantage ; rien d'autre ne change (bandeaux de cible et de suivi compris).
+2. **Une baisse** : il faut 3 hPa de moins en 3 h au niveau de la mer. Le plus simple est l'outil d'essai de P41.3.7
+   (un historique injecté en quelques secondes), que j'écris maintenant ; sans lui, plus de 3 h d'émulateur.
+3. Avec une baisse : une notification « Pression en baisse rapide », une seule (capture du volet, et de l'écran
+   verrouillé) ; une autre seulement après une remontée puis une nouvelle baisse (épisodes, spec § 6.3) ; un appui
+   ouvre le Baromètre, « Voir la courbe » aussi et la notification part ; ToolMap ouvert : le bandeau (capture à côté
+   de l'aperçu 11, clair et sombre, hPa et mmHg) ; « Compris » le ferme et retire la notification ; un appui sur son
+   texte ouvre le Baromètre et le bandeau reste.
+4. « Ne pas déranger » (`adb shell cmd notification set_dnd priority`, puis `off`) : la notification part, sans son
+   ni vibration (`adb shell dumpsys vibrator_manager`).
+
+Code prêt pour l'essai : P41.3.6

@@ -1528,6 +1528,11 @@
   <string name="alert_back_text">Vous êtes à nouveau sur le tracé.</string>
   <string name="alert_arrived_title">Arrivée</string>
   <string name="alert_arrived_text">Vous avez atteint la fin de la trace.</string>
+  <string name="alert_pressure_channel">Chute de pression</string>
+  <string name="alert_pressure_title">Pression en baisse rapide</string>
+  <string name="alert_pressure_text">%1$s en 3 h (%2$s). Le temps peut se dégrader : c\'est une tendance, pas une prévision.</string>
+  <string name="alert_pressure_banner">%1$s en 3 h (%2$s)</string>
+  <string name="alert_pressure_action">Voir la courbe</string>
   <string name="follow_title">Suivi : %1$s</string>
   <string name="follow_progress">%1$s parcourus · %2$s restants</string>
   <string name="follow_off">Écart : %1$s</string>

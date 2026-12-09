@@ -32,6 +32,15 @@ sealed interface AlertEvent {
 
     /** The end of the followed line was reached. */
     data object Arrived : AlertEvent
+
+    /**
+     * The weather barometer saw the sea-level pressure fall by [changeHpa] (negative) in 3 hours, down to
+     * [seaLevelHpa]: the weather may turn (P41.3.6, `docs/specs/barometer-weather.md` § 6.3, § 9.4).
+     */
+    data class PressureDrop(
+        val changeHpa: Double,
+        val seaLevelHpa: Double,
+    ) : AlertEvent
 }
 
 /** Where the walker stands on the followed line. */

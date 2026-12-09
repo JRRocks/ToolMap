@@ -40,6 +40,9 @@ import kotlinx.coroutines.launch
 /** How an alert reaches the user outside the app: notification, vibration, sound. */
 interface AlertNotifier {
     fun raise(event: AlertEvent)
+
+    /** Takes away the notification of a pressure drop: « Compris » on its banner, or the curve opened from it. */
+    fun clearPressureDrop() {}
 }
 
 /** The foreground service that keeps the GPS and the alerts alive with the screen off. */

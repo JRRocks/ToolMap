@@ -9,6 +9,8 @@ import fr.toolmap.ui.Formats
 data class AlertText(
     val title: String,
     val body: String,
+    /** The text of the banner on the map, when it is shorter than that of the notification. */
+    val brief: String = body,
 )
 
 object AlertTexts {
@@ -46,6 +48,17 @@ object AlertTexts {
                 AlertText(
                     resources.getString(R.string.alert_arrived_title),
                     resources.getString(R.string.alert_arrived_text),
+                )
+            }
+
+            // « −3,2 hPa en 3 h (1014 hPa). Le temps peut se dégrader… », in the unit of Réglages ▸ Unités (P41.3.6).
+            is AlertEvent.PressureDrop -> {
+                val change = formats.pressureChange(event.changeHpa)
+                val level = formats.seaLevel(event.seaLevelHpa)
+                AlertText(
+                    resources.getString(R.string.alert_pressure_title),
+                    resources.getString(R.string.alert_pressure_text, change, level),
+                    resources.getString(R.string.alert_pressure_banner, change, level),
                 )
             }
         }

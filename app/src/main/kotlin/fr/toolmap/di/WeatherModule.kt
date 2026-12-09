@@ -7,10 +7,10 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import fr.toolmap.alert.AlertNotifier
 import fr.toolmap.data.altitude.PressureSource
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.weather.BarometerWatch
-import fr.toolmap.data.weather.PressureDropListener
 import fr.toolmap.data.weather.PressureHistoryStore
 import fr.toolmap.data.weather.WatchStateStore
 import fr.toolmap.data.weather.WeatherFiles
@@ -19,6 +19,7 @@ import fr.toolmap.data.weather.WeatherStateStore
 import fr.toolmap.service.BackgroundNotification
 import fr.toolmap.weather.AndroidWatchAlarm
 import fr.toolmap.weather.AndroidWatchSensors
+import fr.toolmap.weather.PressureAlerts
 import fr.toolmap.weather.WeatherRollout
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -36,11 +37,17 @@ object WeatherModule {
     /** The folder of `history.bin` and `state.json`: out of every backup and of a transfer to another phone. */
     fun folder(context: Context): File = WeatherFiles.folder(context.noBackupFilesDir)
 
+    /** The notification of a drop, and its banner when ToolMap is on screen (P41.3.6). */
+    @Provides
+    @Singleton
+    fun pressureAlerts(notifier: AlertNotifier): PressureAlerts = PressureAlerts(notifier)
+
     @Provides
     @Singleton
     fun weatherService(
         @ApplicationContext context: Context,
         settings: SettingsStore,
+        alerts: PressureAlerts,
     ): WeatherService {
         val folder = folder(context)
         return WeatherService(
@@ -48,8 +55,7 @@ object WeatherModule {
             PressureHistoryStore(File(folder, WeatherFiles.HISTORY)),
             WeatherStateStore(File(folder, WeatherFiles.STATE)),
             CoroutineScope(SupervisorJob() + Dispatchers.IO),
-            // The notification and the banner come with P41.3.6.
-            PressureDropListener.NONE,
+            alerts,
         )
     }
 

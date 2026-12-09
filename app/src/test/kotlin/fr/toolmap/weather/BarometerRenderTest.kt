@@ -2,6 +2,8 @@ package fr.toolmap.weather
 
 import android.app.Application
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -26,6 +30,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import fr.toolmap.alert.AlertBanner
+import fr.toolmap.alert.AlertUi
+import fr.toolmap.alert.FollowHud
+import fr.toolmap.core.alert.AlertEvent
 import fr.toolmap.core.settings.AppSettings
 import fr.toolmap.core.settings.PressureUnit
 import fr.toolmap.core.weather.PressurePoint
@@ -62,10 +70,11 @@ import java.io.FileOutputStream
 import java.util.Locale
 
 /**
- * PNG renders of the weather barometer (P41.3.5) for the comparison with the previews retained on 2026-12-08
- * (`docs/previews/p41-barometre/`, 01, 06, 07 for the bubble, 09, 12 and 13), where no emulator is at hand: the screen
- * by day, by night, in mmHg, over 3 days, with the bubble, before 3 hours and before any measure; the « Pression » row
- * of the positioning panel; the rows of Réglages ▸ Alertes. The curve is that of the previews, read from their page.
+ * PNG renders of the weather barometer (P41.3.5, P41.3.6) for the comparison with the previews retained on 2026-12-08
+ * (`docs/previews/p41-barometre/`, 01, 06, 07 for the bubble, 09, 11, 12 and 13), where no emulator is at hand: the
+ * screen by day, by night, in mmHg, over 3 days, with the bubble, before 3 hours and before any measure; the
+ * « Pression » row of the positioning panel; the rows of Réglages ▸ Alertes; the banner of a drop over the map. The
+ * curve is that of the previews, read from their page.
  * Skipped unless the folder is given:
  * `./gradlew :app:testDebugUnitTest --tests '*BarometerRenderTest*' -Ptoolmap.renders=<folder>`.
  */
@@ -150,6 +159,19 @@ class BarometerRenderTest {
 
     @Test
     fun alertsNoBarometer() = renderAlerts("13-no-barometer", night = false, barometer = false)
+
+    @Test
+    fun bannerDay() = renderBanner("11-banner-day", night = false)
+
+    @Test
+    fun bannerNight() = renderBanner("11-banner-night", night = true)
+
+    @Test
+    fun bannerMmHg() = renderBanner("11-banner-mmhg", night = false, AppSettings(pressure = PressureUnit.MMHG))
+
+    // The banner of a followed line, now drawn by the same code: as it was (« Actuel » of preview 11).
+    @Test
+    fun bannerFollowed() = renderBanner("11-follow-arrived", night = false, followed = true)
 
     private fun folder(): File {
         val folder = System.getProperty("toolmap.renders").orEmpty()
@@ -259,6 +281,44 @@ class BarometerRenderTest {
         save(out, name)
     }
 
+    /** A banner where preview 11 puts it, over the capture of the map its background comes from. */
+    private fun renderBanner(
+        name: String,
+        night: Boolean,
+        settings: AppSettings = AppSettings(),
+        followed: Boolean = false,
+    ) {
+        val out = folder()
+        val map =
+            File(if (night) MAP_NIGHT else MAP_DAY)
+                .takeIf { it.isFile }
+                ?.let { BitmapFactory.decodeFile(it.path) }
+                ?.asImageBitmap()
+        rule.setContent {
+            Themed(night, settings) {
+                Box(Modifier.fillMaxSize().background(MAP)) {
+                    if (map != null) {
+                        Image(map, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+                    }
+                    Column(Modifier.padding(start = 12.dp, end = 12.dp, top = BANNER_TOP)) {
+                        if (followed) {
+                            FollowHud(
+                                ui = AlertUi(banner = AlertBanner(AlertEvent.Arrived, 0L)),
+                                onReverse = {},
+                                onStop = {},
+                                onDismissBanner = {},
+                            )
+                        } else {
+                            PressureAlertBanner(AlertEvent.PressureDrop(-3.2, 1013.68), onDismiss = {}, onOpen = {})
+                        }
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        save(out, name)
+    }
+
     private fun save(
         out: File,
         name: String,
@@ -304,6 +364,11 @@ class BarometerRenderTest {
 
     private companion object {
         const val PREVIEW_PAGE = "../docs/previews/p41-barometre/index.html"
+
+        // The captures under the previews, boxes included (0.4.293, 1080 × 2400 px), and 8 dp under their scale box.
+        const val MAP_DAY = "../docs/previews/p41-barometre/img/fonds/carte-sans-repere.jpg"
+        const val MAP_NIGHT = "../docs/previews/p41-barometre/img/fonds/carte-sombre-sans-repere.jpg"
+        val BANNER_TOP = 90.dp
         const val THRESHOLD_HPA = 3.0
         const val BUBBLE_MINUTE = 1380f
         const val DAY_MINUTES = 1440f

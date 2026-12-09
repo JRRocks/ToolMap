@@ -5,6 +5,7 @@ import fr.toolmap.core.problem.catchReported
 import fr.toolmap.core.record.Fix
 import fr.toolmap.core.settings.AppSettings
 import fr.toolmap.core.weather.PressurePoint
+import fr.toolmap.core.weather.PressureTendency
 import fr.toolmap.core.weather.WeatherConfig
 import fr.toolmap.core.weather.WeatherMonitor
 import fr.toolmap.core.weather.WeatherUpdate
@@ -51,8 +52,8 @@ interface WeatherFeed {
 /** A drop alert of the barometer (spec § 6.3): the sea-level pressure fell by [changeHpa] (negative) in 3 h. */
 data class PressureDrop(
     val changeHpa: Double,
-    /** The sea-level pressure at that point, in hPa. */
-    val seaLevelHpa: Double?,
+    /** The sea-level pressure at that point, in hPa (the median of the last 15 min if the point has none). */
+    val seaLevelHpa: Double,
     /** When, in minutes since 1970-01-01 UTC. */
     val minute: Long,
 )
@@ -227,7 +228,7 @@ class WeatherService(
             // Written before the alert is shown: a process that ends meanwhile does not alert twice.
             state.save(monitor.snapshot())
             publish(monitor)
-            if (update.alert) alert(update)
+            if (update.alert) alert(update, monitor.points)
         } else if (event is Event.Watch) {
             // A measure of the watch moves the filter even without a point: the next one starts from here.
             state.save(monitor.snapshot())
@@ -235,13 +236,19 @@ class WeatherService(
         if (event is Event.Watch) event.done.complete(update)
     }
 
-    private fun alert(update: WeatherUpdate) {
+    private fun alert(
+        update: WeatherUpdate,
+        points: List<PressurePoint>,
+    ) {
+        val minute = update.point.minute
         val change = update.tendency?.changeHpa
-        if (change == null) {
-            Problems.unexpected("weather.alert", "alert without a tendency", "minute" to update.point.minute)
+        // A tendency has sea-level pressures in its last 15 minutes: the level is known whenever the change is.
+        val level = update.point.seaLevelHpa ?: PressureTendency.level(points, minute)
+        if (change == null || level == null) {
+            Problems.unexpected("weather.alert", "alert without a tendency or a level", "minute" to minute)
             return
         }
-        listener.onPressureDrop(PressureDrop(change, update.point.seaLevelHpa, update.point.minute))
+        listener.onPressureDrop(PressureDrop(change, level, minute))
     }
 
     /** Reads the files: the state of the last measure and the history. */

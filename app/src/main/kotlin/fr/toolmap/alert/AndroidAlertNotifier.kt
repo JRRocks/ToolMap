@@ -19,6 +19,7 @@ import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.core.problem.catchReported
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.ui.Formats
+import fr.toolmap.weather.PressureAlerts
 
 /**
  * Notification, vibration and sound of an alert, each as the settings say. The channel itself is silent and does not
@@ -32,6 +33,10 @@ class AndroidAlertNotifier(
         val alerts = settings.settings.value.alerts
         val text = AlertTexts.of(context.resources, Formats(settings.settings.value), event)
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (event is AlertEvent.PressureDrop) {
+            raisePressureDrop(text, manager, alerts.vibrate, alerts.sound)
+            return
+        }
         ensureChannel(manager)
         val open =
             PendingIntent.getActivity(
@@ -54,6 +59,74 @@ class AndroidAlertNotifier(
         manager.notify(notificationId(event), builder.build())
         if (alerts.vibrate) vibrate(patternFor(event))
         if (alerts.sound && event != AlertEvent.BackOnTrack) sound()
+    }
+
+    override fun clearPressureDrop() {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.cancel(PRESSURE_ID)
+    }
+
+    /**
+     * A drop of the weather barometer (P41.3.6, `docs/specs/barometer-weather.md` § 9.4): a channel of its own,
+     * ToolMap's icon, no « alarm » category (« Ne pas déranger » lets alarms through, and this is not one), readable
+     * on the locked screen (nothing private in it), one at a time (the same number). Touched, or « Voir la courbe »,
+     * it opens the « Baromètre » screen. Sound and vibration as Réglages ▸ Alertes say, never in « Ne pas déranger »
+     * nor for a notification Android does not show (ToolMap's notifications, or « Chute de pression », switched off):
+     * the channel being silent, Android would not hush them by itself.
+     */
+    private fun raisePressureDrop(
+        text: AlertText,
+        manager: NotificationManager,
+        vibrate: Boolean,
+        sound: Boolean,
+    ) {
+        ensurePressureChannel(manager)
+        val open =
+            PendingIntent.getActivity(
+                context,
+                PRESSURE_ID,
+                Intent(context, MainActivity::class.java)
+                    .setAction(PressureAlerts.ACTION_OPEN)
+                    .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+        val notification =
+            NotificationCompat
+                .Builder(context, PRESSURE_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_toolmap)
+                .setContentTitle(text.title)
+                .setContentText(text.body)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(text.body))
+                .setContentIntent(open)
+                .addAction(0, context.getString(R.string.alert_pressure_action), open)
+                .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .build()
+        manager.notify(PRESSURE_ID, notification)
+        if (!pressureShown(manager) || !soundAllowed(manager.currentInterruptionFilter)) return
+        if (vibrate) vibrate(PRESSURE_PATTERN)
+        if (sound) sound()
+    }
+
+    /** Android shows the notification of a drop: ToolMap may notify, and « Chute de pression » is not switched off. */
+    private fun pressureShown(manager: NotificationManager): Boolean =
+        manager.areNotificationsEnabled() &&
+            manager.getNotificationChannel(PRESSURE_CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE
+
+    private fun ensurePressureChannel(manager: NotificationManager) {
+        if (manager.getNotificationChannel(PRESSURE_CHANNEL_ID) != null) return
+        manager.createNotificationChannel(
+            NotificationChannel(
+                PRESSURE_CHANNEL_ID,
+                context.getString(R.string.alert_pressure_channel),
+                NotificationManager.IMPORTANCE_HIGH,
+            )
+                .apply {
+                    setSound(null, null)
+                    enableVibration(false)
+                },
+        )
     }
 
     private fun ensureChannel(manager: NotificationManager) {
@@ -99,6 +172,7 @@ class AndroidAlertNotifier(
             is AlertEvent.OffTrack -> longArrayOf(0, 600, 200, 600, 200, 600)
             AlertEvent.BackOnTrack -> longArrayOf(0, 150)
             AlertEvent.Arrived -> longArrayOf(0, 200, 100, 200, 100, 600)
+            is AlertEvent.PressureDrop -> PRESSURE_PATTERN
         }
 
     private fun notificationId(event: AlertEvent): Int =
@@ -116,16 +190,32 @@ class AndroidAlertNotifier(
             AlertEvent.Arrived -> {
                 ARRIVED_ID
             }
+
+            is AlertEvent.PressureDrop -> {
+                PRESSURE_ID
+            }
         }
 
-    private companion object {
-        const val CHANNEL_ID = "alerts"
-        const val OFF_TRACK_ID = 4300
-        const val ARRIVED_ID = 4301
-        const val PROXIMITY_BASE = 4400
-        const val ID_MASK = 0xFF
-        const val NO_REPEAT = -1
-        const val BACK_ON_TRACK_TIMEOUT_MILLIS = 15_000L
+    companion object {
+        /**
+         * Whether an alert of the weather may make a sound or vibrate in the phone's mode [filter]
+         * (`NotificationManager.currentInterruptionFilter`): only when every notification may (no « Ne pas déranger »).
+         */
+        fun soundAllowed(filter: Int): Boolean = filter == NotificationManager.INTERRUPTION_FILTER_ALL
+
+        /** The channel of the drops of the weather barometer, « Chute de pression ». */
+        const val PRESSURE_CHANNEL_ID = "pressure"
+
+        /** The number of the notification of a drop: a new drop replaces it. */
+        const val PRESSURE_ID = 4302
+        private val PRESSURE_PATTERN = longArrayOf(0, 500, 250, 500)
+        private const val CHANNEL_ID = "alerts"
+        private const val OFF_TRACK_ID = 4300
+        private const val ARRIVED_ID = 4301
+        private const val PROXIMITY_BASE = 4400
+        private const val ID_MASK = 0xFF
+        private const val NO_REPEAT = -1
+        private const val BACK_ON_TRACK_TIMEOUT_MILLIS = 15_000L
     }
 }
 
