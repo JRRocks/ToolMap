@@ -21,7 +21,7 @@
 ---
 
 ## 2026-12-09 — Session 129 (suite) — [P41.3.2] Baromètre : au retour sur la carte, un téléphone immobile reste « au repos »
-- **Branche / commit** : `claude/laughing-babbage-4z941r` (session cloud `p41-barometre`, `.conception-privee` gardé : la CI ne publie rien), après 7902b46 (0.4.302) ; fusion 8d3b597 de `conception/groupes-hierarchiques` (bb88484), puis le commit de la correction.
+- **Branche / commit** : `claude/laughing-babbage-4z941r` (session cloud `p41-barometre`, `.conception-privee` gardé : la CI ne publie rien), après 7902b46 (0.4.302) ; fusion 8d3b597 de `conception/groupes-hierarchiques` (bb88484), puis 03ecd3b (0.4.303), la correction.
 - **Objectif** : au retour sur la carte, ne plus noter « en mouvement, sans position » un téléphone qui n'a pas bougé, et garder dans la courbe la baisse de pression survenue pendant qu'un autre écran couvrait la carte.
 - **Agent** : Claude (session cloud `p41-barometre`, sur l'accord de la session principale « ToolMap (Master) »).
 - **Réalisé** :
@@ -38,6 +38,7 @@
   - `WeatherServiceTest` : au retour sur la carte après 4 min, le repos continue et la baisse de 0,3 hPa reste dans la courbe ; `AltitudeServiceTest` : l'heure du démarrage du capteur vient de l'horloge du service ; `WeatherTestToolTest` : `state=rest` après l'histoire.
   - `./gradlew :core:test --tests 'fr.toolmap.core.weather.*' :data:testDebugUnitTest --tests 'fr.toolmap.data.weather.*' --tests '*AltitudeServiceTest*'` : vert (`WeatherBarometerPauseTest` 10, `WeatherBarometerTest` 16, `WeatherServiceTest` 9, `BarometerWatchTest` 8, `AltitudeServiceTest` 19).
   - `./gradlew spotlessApply`, puis `./gradlew check assembleDebug` : vert en 8 min 28 s, 2 535 tests, aucun échec, 105 sautés (`:core` 1 423, `:data` 430, `:app` 638, `:engine` 10, `:p2p` 34) ; `ToolMap-debug-0.4.303.apk`, moteur natif compris.
+  - CI de 03ecd3b (run 48348360219) : verte en 37 min ; contrôle sur émulateur (API 34) : ni plantage ni ANR, moteur natif aux commandes ; `baro.sh` : 17 écrans du baromètre, l'alerte vérifiée, aucun avertissement ; avant l'histoire, `weather status` donne `state=rest` sur l'émulateur immobile. APK de debug 0.4.303 : artefact `toolmap-debug-apk` du run.
 - **Problèmes / dette technique** :
   - L'essai de P41.3.5 à P41.3.7 sur l'émulateur du poste n'a pas pu tourner (la garde mémoire du poste l'a coupé pendant l'installation) : la session principale le fait sur cette version, avec la correction.
   - Une première position imprécise (plus de 50 m) après la pause donne encore « en marche », comme toute position imprécise (le repos repart après elle) : à voir sur téléphone (P41.3.8) ; sur l'émulateur, les positions sont précises (rapport de conception, § 19.4).

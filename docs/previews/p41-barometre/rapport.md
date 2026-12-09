@@ -1027,8 +1027,8 @@ Poussée avec la fusion de `conception/groupes-hierarchiques`, dans la même pou
   de bb88484 (images de cartes IGN intégrées aux pages, remplacées ou masquées) gardent la version de la branche de
   conception, comme `docs/previews/p41-captures/README.md`. Les 24 images de ce dossier, jamais passées par la branche
   de conception, regardées une à une sur une planche : toutes sur OpenStreetMap ; `index.html` n'intègre aucune image.
-- **La correction** (commit suivant, 0.4.303) : `WeatherBarometer.onListening` et la dernière position du repos
-  (`:core`), gardée dans `state.json` (`restLatitude`, `restLongitude`) ; `WeatherMonitor.onListening` ;
+- **La correction** (03ecd3b, 0.4.303) : `WeatherBarometer.onListening` et la dernière position du repos (`:core`),
+  gardée dans `state.json` (`restLatitude`, `restLongitude`) ; `WeatherMonitor.onListening` ;
   `WeatherFeed.onStart(timeMillis)` avec l'horloge d'`AltitudeService`, que `WeatherService` passe au baromètre par sa
   file d'événements (`:data`) ; `weather status` dit l'état du dernier point (`state=rest`, `walk`, `blind` ; outil de
   debug). Spec § 4.3 (« Reprise de l'écoute »), § 5.3, § 10, § 11.2.
@@ -1042,6 +1042,12 @@ retour, comme avant. `WeatherServiceTest` : au retour sur la carte après 4 min,
 `AltitudeServiceTest` 19) ; le build complet (`./gradlew check assembleDebug`, 0.4.303) l'est aussi : 2 535 tests,
 aucun échec (`:core` 1 423, `:data` 430, `:app` 638, `:engine` 10, `:p2p` 34).
 
+**CI** : run 48348360219 de 03ecd3b, vert en 37 min : compilation, tests, puis contrôle sur émulateur (API 34) :
+ToolMap lancé, ni plantage ni ANR, moteur natif aux commandes ; `baro.sh` : 17 écrans du baromètre pris, l'alerte
+vérifiée, aucun avertissement. Avant l'histoire, `weather status` donne `state=rest` sur l'émulateur immobile
+(2 points). L'APK de debug 0.4.303 est l'artefact `toolmap-debug-apk` de ce run (aucune release :
+`.conception-privee`).
+
 **Une limite, à voir sur téléphone (P41.3.8)** : une première position imprécise (plus de 50 m) après la pause donne
 « en marche », comme toute position imprécise aujourd'hui (le repos repart après elle, § 4.3) ; sur l'émulateur, les
 positions sont précises à quelques mètres. Si le téléphone donne souvent une première position imprécise au retour sur
@@ -1052,4 +1058,4 @@ la carte, immobile 4 min au moins ; le Baromètre ouvert 4 min, le baromètre vi
 temps ; au retour sur la carte, aucun point avant la première position, puis « au repos » (`weather status` :
 `state=rest`) ; au bout de 10 min, `level=` plus bas d'environ 0,3 hPa (0,35 hPa vers 1200 m).
 
-En attente de la CI : P41.3.7 et la correction du § 19.3
+Code prêt pour l'essai : P41.3.7 et la correction du § 19.3 (03ecd3b)
