@@ -390,11 +390,16 @@
     h += rowAt(767.29, 0) + rowAt(653, 1) + rowAt(710.14, 2);
     // Each bar is the weight of its map against the heaviest, 3 % at least (BackupScreen.kt: share = bytes / heaviest,
     // MAP_BAR_MIN): Terrarium, 296 Ko against 7,2 Mo, fills 4,1 % of the 120 dp, 1,3 dp more than the 3 % of the capture;
-    // SnowBase and IGN stay at 3 %. The fill of the capture is lengthened from 78 dp (past its rounded end), in the
-    // outline colour, on the bar of the capture: 39,09 dp under the top of the row, in the patch of the row, which the
-    // renderer puts on a whole dp like any box (the fill too: a translation of the rest puts it on the bar).
-    const barTop = Math.round(653 + dy + 8) - 8 + 39.09, barEnd = 76 + 120 * Math.max(0.03, 296 / 7230);
-    h += fill(78, Math.round(barTop), barEnd - 78, 4, t.outline, `transform:translateY(${(barTop - Math.round(barTop)).toFixed(2)}px)`);
+    // SnowBase and IGN stay at 3 %. The fill of the capture ends at 209 px of the capture (79,6 dp: 3 %); it is
+    // lengthened to barEnd with its own full columns, 204 to 209 px, copied from 79 dp (a whole dp: the renderer puts
+    // the box there, its picture with it) and cut at barEnd (161,8 px) by a clip, on the 9 rows of the PNG that the bar
+    // of the capture covers, 31 to 35,5 dp under the top of the patch of the row (a box of 5 dp, the renderer keeps
+    // whole dp; the clip takes its last half dp, one row of the PNG). The band reads the same rows of the
+    // capture as that patch (the renderer puts the patch on a whole dp, its picture keeping the patch's offset): the
+    // edge rows of the lengthened part are those of the capture's fill.
+    const pTop = Math.round(653 + dy + 8), srcTop = 767.29 + 8, barEnd = 76 + 120 * Math.max(0.03, 296 / 7230);
+    const bandTop = pTop + 31;
+    h += P.patch(BK, 204 / 2.625, srcTop + bandTop - pTop, 2, 5, 79, bandTop, `clip-path:inset(0 ${(81 - barEnd).toFixed(3)}px 0.5px 0)`);
     const val = (yy, v) => fill(296, yy + 615 - 597.24 - 2, 48, 20, '#FFFFFF') + `<div style="position:absolute;right:${CW - 343.43}px;top:${yy + 615 - 597.24}px;${tcss('bodyMedium', t.on2)}">${v}</div>`;
     const r0 = 597.24 + dy;
     h += val(r0, '7,2 Mo') + val(r0 + 57.14, '296 Ko') + val(r0 + 2 * 57.14, '192 Ko') + val(r0 + 3 * 57.14, '156 Ko');
@@ -440,17 +445,33 @@
    *  screen (whole dp); the line, 1 dp, is put on a whole dp of the screen, where the capture's line of 3 px has its
    *  middle: the renderer of the PNG puts every edge on a whole dp, and a line of 1.14 dp became 1 or 2 dp by its
    *  place. first: the row that follows the captured ones, whose fill starts 1 dp higher to cover the capture's own
-   *  line under it (a single line at the junction). */
+   *  line under it (a single line at the junction).
+   *  The row moves as one block: every part is laid from the top of its line (RG, dp), at the place it has under the
+   *  line of a row of the captures (rapport.md § 14), rounded to the nearest half dp; a half dp is one pixel of the PNG,
+   *  given by translateY, which the renderer does not round. */
+  const RG = { disc: 13.5, badge: 12, track: 16.5, title: 9.5, subWpt: 33, subTrack: 33.5, eye: 17.5, more: 17.5 };
+  /** The parts laid at a whole number of dp plus a half: one pixel lower in the PNG. */
+  const halfDp = (html) => `<div style="position:absolute;left:0;top:0;transform:translateY(.5px)">${html}</div>`;
+  /** html at a top of v dp in the row (a whole dp, or a whole dp and a half). */
+  const rowAt = (v, mk) => v % 1 ? halfDp(mk(Math.floor(v))) : mk(v);
+  const lineTop = (y, dy) => Math.round(y - 0.4 + 1.14 / 2 - 0.5 + dy) - dy;
   function libRow(t, y, r, last, dy, first) {
     const x = r.root ? -20 : 0, card = t.dark ? D.sheet : '#FFFFFF', line = t.dark ? '#2D4047' : '#D9DDE0';
-    const ly = Math.round(y - 0.4 + 1.14 / 2 - 0.5 + dy) - dy, top = first ? ly - 1 : ly;
-    let h = fill(12.19, top, 387.05, y + ROW - top, r.hl ? t.secC : card, last ? 'border-radius:0 0 14px 14px' : '') + fill(12.19, ly, 387.05, 1, line);
+    const ly = lineTop(y, dy), top = first ? -1 : 0, bottom = last ? y + ROW - ly : lineTop(y + ROW, dy) - ly;
+    let h = fill(12.19, top, 387.05, bottom - top, r.hl ? t.secC : card, last ? 'border-radius:0 0 14px 14px' : '') + fill(12.19, 0, 387.05, 1, line);
     if (r.track) {
-      if (t.dark) h += box(50.1 + x, y + 14.6, 29, 29, '', ic('polyline', 'rgba(255,255,255,.55)', 29));
-      h += box(51.6 + x, y + 16.1, 26, 26, '', ic('polyline', r.track, 26));
-    } else h += P.wptBadge(48.76 + x, y + 13.33, 32, r.wpt) + (r.photo ? P.badge(48.76 + x + 32 - 14.5, y + 13.33 + 15.5) : '');
-    return h + tx(94.6 + x, y + 9.15, r.name, 'bodyLarge', r.hl ? t.onSecC : t.on) + tx(94.6 + x, y + 34, r.sub, 'bodySmall', r.hl ? t.onSecC : t.on2) +
-      box(316.14, y + 16.57, 24, 24, '', ic('visibility', t.primary, 24)) + box(363.52, y + 16.57, 24, 24, '', ic('more_vert', t.on2, 24));
+      if (t.dark) h += rowAt(RG.track - 1.5, (v) => box(50.1 + x, v, 29, 29, '', ic('polyline', 'rgba(255,255,255,.55)', 29)));
+      h += rowAt(RG.track, (v) => box(51.6 + x, v, 26, 26, '', ic('polyline', r.track, 26)));
+    } else {
+      h += rowAt(RG.disc, (v) => P.wptBadge(48.76 + x, v, 32, r.wpt));
+      if (r.photo) h += rowAt(RG.badge, (v) => P.badge(48.76 + x + 32 - 14.5, v + 17));
+    }
+    const on = r.hl ? t.onSecC : t.on, on2 = r.hl ? t.onSecC : t.on2;
+    h += rowAt(RG.title, (v) => tx(94.6 + x, v, r.name, 'bodyLarge', on)) +
+      rowAt(r.track ? RG.subTrack : RG.subWpt, (v) => tx(94.6 + x, v, r.sub, 'bodySmall', on2)) +
+      rowAt(RG.eye, (v) => box(316.14, v, 24, 24, '', ic('visibility', t.primary, 24))) +
+      rowAt(RG.more, (v) => box(363.52, v, 24, 24, '', ic('more_vert', t.on2, 24)));
+    return `<div style="position:absolute;left:0;top:${ly}px;width:${CW}px;height:0">${h}</div>`;
   }
   /** Where the row of index k (0: first row under the folder) of the list lies on the screen. */
   const rowY = (k, dy) => ROW0 + k * ROW + dy;

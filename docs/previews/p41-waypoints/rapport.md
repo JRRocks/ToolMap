@@ -592,15 +592,19 @@ et n'ont pas été réécrits. Les 41 : les 26 barres d'état du point 15 (dont 
   - les traits verticaux, par le premier script sur les images tournées : aucun séparateur, seulement le bord droit des
     ombres des menus et le contenu des captures.
 
-  Dans les listes, les séparateurs sont à 114 ou 116 px l'un de l'autre (57 ou 58 dp : 57,14 dp posés sur des dp
-  entiers) et chacun pèse 1,8 à 2,1 px.
+  Dans les listes, l'écart entre deux séparateurs voisins va de 114 à 115,3 px, mesuré au centre pondéré de chaque
+  trait : 114,2 à 114,4 px entre deux traits de la capture (ses 150 px), toujours 114,0 px (57 dp) entre deux traits
+  dessinés, chacun sur le dp entier le plus proche de la place du trait de la capture, 115,2 à 115,3 px au raccord des
+  deux (115,23 dans `-sombre`, 115,27 dans les listes claires). Chaque trait pèse 1,8 à 2,1 px. (Phrase corrigée au
+  § 14, point 3.)
 
 **15. Vert de la batterie.** `outils/fichebar.py` écrit maintenant le vert des captures, **#18CC47** (24, 204, 71), au
 lieu de #27C44F. `outils/statusbar.py`, ajouté, est le script qui fait `assets/barre-etat-noire.png` et
 `barre-etat-blanche.png` : il était resté hors du dépôt ; il écrit aussi #18CC47. Relancés, les deux scripts redonnent
 les cinq barres d'`assets/` à l'octet près. Les 26 images citées sont refaites. Le corps de la batterie est #18CC47 dans
-les 53 images qui en montrent une ; à 3 près de #27C44F, il ne reste que 1 à 15 pixels du bord de certaines batteries,
-où leur vert se mêle au fond.
+les 53 images qui en montrent une ; à 3 près de #27C44F sur chaque canal, il reste 0 à 49 pixels de bord, comme les
+20 des captures (`01-fiche-actuel`, `05-partage-actuel`) : des bords anticrénelés, où le vert se mêle au fond. (Phrase
+corrigée au § 14, point 2.)
 
 **16. Dialogue avec le clavier.** `02-dialogue-clavier` part maintenant de la carte de `02-dialogue`
 (`waypoint-modifier-dialogue.jpg`, sous son voile), comme le fait l'application (`nouveau-waypoint-clavier.jpg`) : la
@@ -629,11 +633,12 @@ large de 1 dp par le moteur, et il élargissait le bouton de 2 dp, ce que le con
 est le seul bouton à contour des aperçus.
 
 **19. Barre de Terrarium.** 296 Ko sur 7 230 Ko font 4,09 %, soit 4,91 dp des 120 dp de la barre, au lieu des 3,6 dp
-(3 %) de la capture. Dans les trois `08-sauvegarde`, le remplissage de la capture est prolongé de 78 dp (après son bout
-arrondi) à 80,9 dp, couleur `outline` (#B7C6CC, celle d'une carte non cochée), sur les mêmes rangées que la barre de la
-capture et avec les mêmes bords flous (rangées 1384-1392 de `-actuel`, 1538-1546 de `-A`, 1398-1406 de `-B`). Il couvre
-maintenant x 152 à 161 px, contre 152 à 158 pour SnowBase (192 Ko, 2,7 %) et IGN (156 Ko, 2,2 %), qui restent au
-minimum de 3 %.
+(3 %) de la capture. Dans les trois `08-sauvegarde`, le remplissage de la capture, couleur `outline` (#B7C6CC, celle
+d'une carte non cochée), s'arrête à 79,6 dp (x 209 px de la capture) ; il est prolongé jusqu'à 80,9 dp par ses propres
+colonnes pleines (x 204 à 209 px de la capture), recopiées juste après lui et coupées à 80,9 dp, sur les rangées de la
+barre de la capture (rangées 1384-1392 de `-actuel`, 1538-1546 de `-A`, 1398-1406 de `-B`), avec ses rangées de bord.
+(Refait au § 14, point 4 : la première version, un aplat, avait des bords plus clairs.) Il couvre maintenant x 152 à
+161 px, contre 152 à 158 pour SnowBase (192 Ko, 2,7 %) et IGN (156 Ko, 2,2 %), qui restent au minimum de 3 %.
 
 Vérifications :
 - `index.html` charge les 70 écrans sans erreur, chacun une fois ;
@@ -647,5 +652,183 @@ Remarque pour la session principale : `conception/groupes-hierarchiques` a avanc
 (c28eaa1) : journal, plan, nouvelles captures (dernière vue : 4d0fc78). Cette branche n'en a rien repris. Ses
 captures (`docs/previews/p41-captures/`, copiées au commit 81fba63) sont celles de la branche de conception, sauf
 `notification-aller-vers.jpg` et la ligne du `README.md` qui la décrit, ajoutées depuis là-bas.
+
+## 14. Les 5 points du contre-essai du 6fb5d96
+
+**1. Lignes dessinées de la bibliothèque : chaque ligne bouge d'un seul bloc.**
+- Cause, confirmée : dans `libRow()`, chaque partie d'une ligne dessinée avait sa propre place à partir du haut de la
+  ligne, un nombre de dp avec des décimales (y + 9,15 pour le titre, y + 13,33 pour le disque, y + 16,1 pour l'icône
+  d'une trace, y + 16,57 pour l'œil et le ⋮, y + 34 pour le sous-titre), et le moteur arrondissait chacune au dp entier
+  de son côté, le trait étant posé à part
+  (§ 13, point 14). Selon les décimales de chaque ligne, une partie tombait 1 dp plus haut ou plus bas que sa voisine :
+  ce sont les déplacements relevés par le contre-essai.
+- Correction (`p41-ecrans.js`, `libRow()`) : chaque ligne est une boîte posée sur le dp entier de son trait, et toutes
+  ses parties y sont posées à un écart fixe de ce trait (table `RG`), le même dans toutes les lignes et toutes les
+  images. Un demi-dp, quand il le faut, est un pixel du PNG donné par `translateY`, que le moteur n'arrondit pas. La
+  pastille photo, absente des captures (elle est nouvelle), est à sa place dessinée contre son disque : son bord haut
+  1,5 dp au-dessus de celui du disque, au lieu de 1 dp dans le b287b80 et de 2 dp dans le 6fb5d96, où les deux étaient
+  arrondis chacun de son côté. Le drapeau reste centré dans son disque.
+- Écarts pris sur la capture : `assets/bibliotheque-sans-menu.jpg` et `p41-captures/bibliotheque-sombre.jpg`, à
+  2,625 px par dp, 6 lignes de waypoint et 5 lignes de trace dans chacune, mesurés depuis le centre pondéré du trait de
+  la ligne (les deux captures donnent les mêmes valeurs à 0,02 dp près). Les lignes dessinées, mesurées de la même façon
+  sur les PNG, sont à 0,2 dp au plus de la capture :
+
+  | depuis le centre du trait | capture | lignes dessinées |
+  |---|---|---|
+  | centre du disque | 28,83 dp | 29,0 dp |
+  | centre de l'icône d'une trace (son encre) | 28,82 | 29,0 |
+  | ligne de base du titre | 26,15 | 26,0 |
+  | ligne de base du sous-titre d'un waypoint | 44,44 | 44,5 |
+  | ligne de base du sous-titre d'une trace | 45,20 | 45,0 |
+  | centre de l'œil | 28,83 | 29,0 |
+  | centre du ⋮ | 29,01 | 29,0 |
+
+  Sur la capture, le sous-titre d'une trace est 0,76 dp plus bas que celui d'un waypoint : la flèche « ↑ » de ses
+  chiffres vient d'une autre police, qui abaisse la ligne. Les lignes dessinées le reprennent (0,5 dp). Écarts internes :
+  du titre au sous-titre, 18,29 dp (waypoint) et 19,05 dp (trace) sur la capture, 18,5 et 19,0 dessinés ; du centre du
+  disque à la ligne de base du titre, 2,68 dp sur la capture, 3,0 dessinés.
+- En pixels du PNG, depuis la première rangée du trait, dans toutes les lignes dessinées des 10 images de listes
+  changées : icône d'une trace +37 ; disque +27 ; drapeau +44, centré (mêmes marges en haut et en bas) ; pastille +24
+  (son bord blanc ; son pétrole à +26) ; titre +30 (+29 quand une hampe ou un accent monte plus haut que les capitales :
+  Séracs, Aiguille du Midi, Abri Simond) ; sous-titre +73 (trace) ou +72 (waypoint) ; œil +44 ; ⋮ +43.
+- Ce qui bouge :
+  - le plus grand déplacement : le sous-titre des waypoints dessinés monte de 4 px (2 dp) depuis le b287b80 (2 px dans
+    `-A-replie`), de 2 ou 4 px depuis le 6fb5d96. Il était trop bas : 20 dp sous le titre, contre 18,3 sur la capture ;
+  - le sous-titre des traces monte de 1 px depuis le 6fb5d96 (de 3 px depuis le b287b80 pour ACTIVE LOG #2 dans
+    `-A-fin` et `-ligne`) ;
+  - la pastille photo monte de 2 px depuis le b287b80 et ne bouge pas depuis le 6fb5d96 : c'est son disque qui monte
+    de 1 px, d'où les 1,5 dp dits plus haut ;
+  - les autres parties bougent de 1 px (un demi-dp), sauf le drapeau d'Abri Simond (point suivant) et dans
+    `09-bibliotheque-A-replie`, où le trait des deux premières lignes dessinées est descendu de 2 px au § 13 (point 14) :
+    l'œil et le ⋮ y sont à +3 px du b287b80, +1 du 6fb5d96 ;
+  - le drapeau d'Abri Simond, centré dans son disque depuis le 6fb5d96 (18 rangées au-dessus et 18 au-dessous, au lieu
+    de 20 et 16 dans le b287b80), le reste : c'est un mieux. Tous les drapeaux des lignes dessinées ont maintenant ces
+    18 et 18 rangées (comptées depuis la première et la dernière rangée du disque jusqu'aux rangées qui ont un pixel
+    plus clair que 230 sur chaque canal : la mesure qui redonne les 20 et 16 du contre-essai), et chacun bouge avec son
+    disque ;
+  - les traits ne bougent pas depuis le 6fb5d96. Depuis le b287b80, ceux qui ont bougé au § 13 (point 14) : dans
+    `09-bibliotheque-A-fin`, `-ligne` et `10-waypoint-enregistre`, les traits d'Aiguille du Midi et d'Abri Simond
+    montent de 2 px, celui de Séracs passe de 3 à 2 rangées ; dans `09-bibliotheque-A-replie`, ceux d'ACTIVE LOG #3 et
+    #2 descendent de 2 px ; dans `09-bibliotheque-sombre`, celui d'ACTIVE LOG #3 passe de 3 à 2 rangées.
+
+  Chaque déplacement qui reste, partie par partie : rangées de la partie dans le PNG de cette version (première et
+  dernière rangée qui porte de l'encre), puis son déplacement depuis le b287b80 ; depuis le 6fb5d96, en px (« −1/0 » :
+  le haut bouge de −1, le bas ne bouge pas). La pastille : son disque pétrole, sans son bord blanc (2 px plus haut).
+  Une case vide : partie absente, ou sous le pied de la liste. Mesuré sur des rendus des trois versions faits sans les
+  boutons « + » et « Nouveau » ni le menu posés sur la liste (eux ne bougent pas) ; dans les images, ils cachent les
+  parties dites sous chaque tableau.
+
+  `09-bibliotheque-A-fin` et `-ligne` (dans `-ligne`, le menu cache l'œil et le ⋮ des lignes d'ACTIVE LOG #3 à
+  Séracs, et la fin du sous-titre d'ACTIVE LOG #2 ; le reste est le même) :
+
+  | ligne | trait | icône / disque | drapeau | pastille | titre | sous-titre | œil | ⋮ |
+  |---|---|---|---|---|---|---|---|---|
+  | ACTIVE LOG #3 | 918-919 (0 ; 0) | 955-998 (−1 ; +1) |  |  | 948-971 (−1 ; +1) | 991-1009 (−1 ; −1) | 962-991 (+1 ; +1) | 961-992 (+1 ; +1) |
+  | ACTIVE LOG #2 | 1032-1033 (0 ; 0) | 1069-1112 (−1 ; +1) |  |  | 1062-1085 (−1 ; +1) | 1105-1125 (−3 ; −1) | 1076-1105 (+1 ; +1) | 1075-1106 (+1 ; +1) |
+  | 001 | 1146-1147 (0 ; 0) | 1173-1236 (−1 ; −1) | 1190-1218 (−1 ; −1) |  | 1176-1199 (−1 ; +1) | 1218-1235 (−4 ; −2) | 1190-1219 (+1 ; +1) | 1189-1220 (+1 ; +1) |
+  | Séracs | 1260-1261 (0/−1 ; 0) | 1287-1350 (−1 ; −1) | 1304-1333 (−1 ; −1) | 1286-1311 (−2 ; 0) | 1289-1313 (−1 ; −1) | 1332-1349 (−4 ; −2) | 1304-1333 (+1 ; +1) | 1303-1334 (+1 ; +1) |
+  | Aiguille du Midi | 1374-1375 (−2 ; 0) | 1401-1464 (−1 ; −1) | 1418-1447 (−1 ; −1) | 1400-1425 (−2 ; 0) | 1403-1433 (−1 ; −1) | 1446-1463 (−4 ; −4) | 1418-1447 (−1 ; +1) | 1417-1448 (−1 ; +1) |
+  | Abri Simond | 1488-1489 (−2 ; 0) | 1515-1578 (−1 ; −1) | 1532-1561 (−3 ; −1) |  | 1517-1541 (−1 ; −1) | 1560-1577 (−4 ; −4) | 1532-1561 (−1 ; +1) | 1531-1562 (−1 ; +1) |
+
+  `10-waypoint-enregistre` :
+
+  | ligne | trait | icône / disque | drapeau | pastille | titre | sous-titre | œil | ⋮ |
+  |---|---|---|---|---|---|---|---|---|
+  | ACTIVE LOG #3 | 684-685 (0 ; 0) | 721-764 (+1 ; +1) |  |  | 714-737 (+1 ; +1) | 757-775 (−1 ; −1) | 728-757 (+1 ; +1) | 727-758 (+1 ; +1) |
+  | ACTIVE LOG #2 | 798-799 (0 ; 0) | 835-878 (−1 ; +1) |  |  | 828-851 (−1 ; +1) | 871-891 (−1 ; −1) | 842-871 (+1 ; +1) | 841-872 (+1 ; +1) |
+  | 001 | 912-913 (0 ; 0) | 939-1002 (−1 ; −1) | 956-984 (−1 ; −1) |  | 942-965 (−1 ; +1) | 984-1001 (−4 ; −2) | 956-985 (+1 ; +1) | 955-986 (+1 ; +1) |
+  | Waypoint 1 | 1026-1027 (0 ; 0) | 1053-1116 (−1 ; −1) | 1070-1099 (−1 ; −1) |  | 1056-1085 (−1 ; −1) | 1098-1116 (−4 ; −2) | 1070-1099 (+1 ; +1) | 1069-1100 (+1 ; +1) |
+  | Séracs | 1140-1141 (0/−1 ; 0) | 1167-1230 (−1 ; −1) | 1184-1213 (−1 ; −1) | 1166-1191 (−2 ; 0) | 1169-1193 (−1 ; −1) | 1212-1229 (−4 ; −4) | 1184-1213 (+1 ; +1) | 1183-1214 (+1 ; +1) |
+  | Aiguille du Midi | 1254-1255 (−2 ; 0) | 1281-1344 (−1 ; −1) | 1298-1327 (−1 ; −1) | 1280-1305 (−2 ; 0) | 1283-1313 (−1 ; −1) | 1326-1343 (−4 ; −4) | 1298-1327 (−1 ; +1) | 1297-1328 (−1 ; +1) |
+  | Abri Simond | 1368-1369 (−2 ; 0) | 1395-1458 (−1 ; −1) | 1412-1441 (−3 ; −1) |  | 1397-1421 (−1 ; −1) | 1440-1457 (−4 ; −4) | 1412-1441 (−1 ; +1) | 1411-1442 (−1 ; +1) |
+
+  `09-bibliotheque-A-replie` (le bouton « + » cache le ⋮ de 001 ; la ligne de Séracs n'y montre que son trait,
+  1764-1765, immobile) :
+
+  | ligne | trait | icône / disque | drapeau | pastille | titre | sous-titre | œil | ⋮ |
+  |---|---|---|---|---|---|---|---|---|
+  | ACTIVE LOG #3 | 1422-1423 (+2 ; 0) | 1459-1502 (+1 ; +1) |  |  | 1452-1475 (+1 ; +1) | 1495-1513 (−1 ; −1) | 1466-1495 (+3 ; +1) | 1465-1496 (+3 ; +1) |
+  | ACTIVE LOG #2 | 1536-1537 (+2/+1 ; 0) | 1573-1616 (+1 ; +1) |  |  | 1566-1589 (+1 ; +1) | 1609-1629 (−1 ; −1) | 1580-1609 (+3 ; +1) | 1579-1610 (+3 ; +1) |
+  | 001 | 1650-1651 (0 ; 0) | 1677-1740 (+1 ; −1) | 1694-1722 (+1 ; −1) |  | 1680-1703 (+1 ; +1) | 1722-1739 (−2 ; −2) | 1694-1723 (+1 ; +1) | 1693-1724 (+1 ; +1) |
+
+  `09-bibliotheque-A`, `-B`, `-dossier` et `-sombre` (le bouton « Nouveau » cache l'œil et le ⋮ dans `-A`, `-dossier`
+  et `-sombre`, pas dans `-B` ; la ligne d'ACTIVE LOG #2 n'y montre que son trait, 1764-1765, immobile ; dans
+  `-sombre`, le trait d'ACTIVE LOG #3 faisait 3 rangées dans le b287b80, 1649-1651, et le titre et le sous-titre,
+  clairs, finissent une rangée plus haut, 1702 et 1740, avec les mêmes déplacements) :
+
+  | ligne | trait | icône / disque | drapeau | pastille | titre | sous-titre | œil | ⋮ |
+  |---|---|---|---|---|---|---|---|---|
+  | ACTIVE LOG #3 | 1650-1651 (0 ; 0) | 1687-1730 (+1 ; +1) |  |  | 1680-1703 (+1 ; +1) | 1723-1741 (−1 ; −1) | 1694-1723 (+1 ; +1) | 1693-1724 (+1 ; +1) |
+
+  `09-bibliotheque-actuel` et `-C` : seuls le trait d'ACTIVE LOG #3 (1746-1747, immobile) et le haut de son titre
+  (1776-1779, +1/0 depuis les deux versions) sont au-dessus du pied. `09-bibliotheque-A-creer` et `-dossier-creer` ne
+  changent pas : la feuille « Créer » cache ces lignes.
+
+**2. Vert de la batterie.** Phrase du § 13, point 15, corrigée : à 3 près de #27C44F sur chaque canal, il reste 0 à 49
+pixels de bord, comme les 20 des captures. Recompté sur les 53 PNG de cette version qui montrent une batterie : 49 dans
+`01-fiche-C`, 45 dans `01-fiche-sombre`, 43 dans `01-fiche-A`, `04-cone-A-choisi`, `04-origine-A`, `04-origine-B` et
+`05-partage-B`, 37 dans `01-fiche-B`, 27 dans `01-fiche-A-sans-photo`, 20 dans `01-fiche-actuel` et
+`05-partage-actuel` (captures), 4 dans les trois `06-groupe`, 1 dans 22 images, 0 dans 17. Ce sont des bords
+anticrénelés : la couleur est juste.
+
+**3. Écart des séparateurs.** Phrase du § 13, point 14, corrigée : « de 114 à 115,3 px », au centre pondéré de chaque
+trait ; aucun écart de 116 px. Le contre-essai proposait « 115,2 » ; au raccord je mesure 115,23 px dans `-sombre` et
+115,27 px dans les listes claires (115,3 à un chiffre après la virgule), d'où « 115,3 ». Les traits n'ont pas bougé
+dans cette version (point 1 : seules les parties des lignes bougent), et je retrouve les mêmes valeurs : 114,2 à
+114,4 px entre deux traits de la capture, 114,0 px entre deux traits dessinés. Une liste n'a jamais plus de 6 écarts entre
+traits dessinés, et 57,14 dp posés sur des dp entiers ne donnent un pas de 58 dp qu'une fois sur 7 : il n'en tombe
+aucun dans ces images.
+
+**4. Barre de Terrarium.** Refaite : le prolongement n'est plus un aplat, c'est le remplissage de la capture lui-même.
+Celui-ci s'arrête à x 209 px de la capture (79,6 dp, ses 3 %) ; ses colonnes pleines, x 204 à 209 px, sont recopiées
+juste après lui (à partir de 79 dp, où le moteur pose la boîte) et coupées à 80,91 dp par un `clip-path`. La bande ne
+couvre que les 9 rangées de la barre et lit les mêmes rangées de la capture que la ligne recopiée, à la même phase :
+ses rangées de bord sont celles du remplissage. Valeurs de R, rangée du haut (1384 de `-actuel`, 1538 de `-A`, 1398 de
+`-B`) : 210 et 211 sous le prolongement (x 159-160), 211 et 210 sous le remplissage de la capture (x 156-157) ; rangée
+du bas (1392, 1546, 1406) : 193 et 193, contre 194 et 192. La colonne du bout, x 161, couverte à 77 %, vaut 215 en
+haut et 200 en bas. Le bout reste à 161,8 px (fin pondérée par la couverture : 161,77). Depuis le b287b80, seules
+changent les 9 rangées de la barre aux colonnes x 158 à 161 (36 px par image) ; depuis le 6fb5d96, les colonnes x 156
+à 161 (54 px) : x 156 et 157 redeviennent celles de la capture.
+
+**5. Crédit de la forêt.** Nouveau `README.md` dans `docs/previews/p41-waypoints/` (le dossier n'en avait pas) : ce
+que contient le dossier, la source des deux photos d'aujourd'hui (CC0), et le crédit de la forêt pour les versions
+`f108181`, `cdcb11e` et `b287b80` (fichiers `assets/foret-*` et `img/07-qualite.png` de ces versions, les seuls qui la
+montrent ; les versions d'avant n'avaient pas cette photo), avec son retrait le 2026-12-09 par `7e2dbc8`. Le crédit
+donne :
+- le titre, « Forest road », n° 1640 de magdeleine.co : c'est le nom du fichier dans le paquet ; le titre que donne la
+  page n'a pas été lu (voir plus bas) ;
+- l'auteur et la source, par un lien : l'adresse de la page de la photo contient le nom de son auteur, et la règle 8 du
+  plan (aucun nom de personne dans le dépôt public) interdit de l'écrire, même dans une adresse. Le crédit renvoie donc
+  au fichier `copyright` que publie Ubuntu pour le paquet source `budgie-wallpapers` 24.04, d'où vient
+  `budgie-wallpapers-kinetic`,
+  `https://changelogs.ubuntu.com/changelogs/pool/universe/b/budgie-wallpapers/budgie-wallpapers_24.04/copyright`
+  (adresse sans nom ; relu le 2026-12-09), dont les lignes 1264 à 1267 donnent le fichier, l'auteur (`Copyright:`),
+  l'adresse de la page (`Comment:`) et la licence que dit le paquet. La CC BY 4.0 admet ce renvoi (§ 3(a)(2) : un lien
+  vers une ressource qui porte les informations demandées) ;
+- la licence, CC BY 4.0, avec son lien `https://creativecommons.org/licenses/by/4.0/` ; le README dit aussi que le
+  paquet la donne à tort sous CC0 ;
+- les modifications : réduite à 640 × 426 px (`foret-vue.jpg`), un détail recadré de 488 × 289 px
+  (`foret-detail.jpg`), réduite à 400 × 266 px et recompressée en WebP, 9 468 octets (`foret-groupe.webp`), les trois
+  posées dans `07-qualite.png` (ces trois fichiers sont les mêmes dans les trois versions ; ils sont entrés au
+  `f108181`, et aucune version d'avant ne montre cette photo).
+
+La page de la photo n'a pas pu être ouverte depuis cette session : son site est hors du réseau permis à la session (la
+demande a échoué, je n'ai pas élargi l'accès). Ce que le README en dit (badge « CC BY », qui renvoie à
+creativecommons.org/licenses/by/4.0) vient du contre-essai du b287b80. Si l'utilisateur veut l'adresse de la page ou le
+nom de l'auteur écrits dans le dépôt, c'est une exception à la règle 8, à décider par lui.
+
+Vérifications :
+- `index.html` charge les 70 écrans sans erreur, chacun une fois ;
+- 13 PNG changent : les trois `08-sauvegarde`, `09-bibliotheque-A`, `-A-fin`, `-A-replie`, `-B`, `-C`, `-actuel`,
+  `-dossier`, `-ligne` et `-sombre`, et `10-waypoint-enregistre`, chacun seulement dans la barre (point 4) ou dans
+  ses lignes dessinées (point 1) ; enregistrés en RGB, 822 × 1828, sans métadonnée. Les 57 autres sont identiques au
+  pixel près (deux d'entre eux, `07-qualite` et `12-zone-actuel`, étaient sortis incomplets d'un premier rendu, images
+  pas encore décodées ; rendus de nouveau, ils sont identiques) ;
+- traits : les 57 traits de 3 px ou plus aux couleurs des séparateurs sont les mêmes qu'avant sur les 70 images, et le
+  second script trouve les mêmes 145 traits d'une autre épaisseur que 1 dp dans les 13 images changées, avant et
+  après ; changé depuis le 6fb5d96 : 54 px par image `08` (x 156 à 161 des 9 rangées de la barre) ; dans les `09` et
+  le `10`, seulement des rangées des lignes dessinées, entre x 58 et 755 ;
+- aucun nom de personne, aucune adresse, aucun chemin du poste dans les fichiers changés ; rien n'a changé hors de
+  `docs/previews/p41-waypoints/` ; `.conception-privee` est toujours à la racine.
 
 Conception prête, en attente des choix
