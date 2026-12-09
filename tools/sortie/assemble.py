@@ -98,12 +98,23 @@ def insert_row(page, block, y):
     return insert_down(page, block, y, gap_dp=0)
 
 
-def grow_up(low, high, row, y, x_dp=12):
+def grow_up(low, high, row, y, x_dp=12, last=False, width_dp=387, corner_dp=18, bottom_dp=8):
     """A panel anchored at the bottom grows by one row under row y: low is the screen as it is, high the same with the
-    panel raised by the height of the row; the new row goes between. Returns the screen and where the row is."""
+    panel raised by the height of the row; the new row goes between. Returns the screen and where the row is.
+
+    last: row y is the last of the panel. The new row then comes with the bottom of the panel under it (bottom_dp of
+    padding, the rounded corners of ToolMap's extraLarge shape, corner_dp), which falls exactly on the bottom of the
+    panel in low. And in high, the bottom of row y already lies in the rounded corners: over that height, the sides of
+    the panel (its edge, its shadow and the map beyond) come from low, where the same rows of the screen are straight
+    sides of the panel. One panel, rounded at the bottom only."""
     out = low.copy()
-    h = row.height
+    h = row.height - (px(bottom_dp) if last else 0)
     out.paste(high.crop((0, 0, low.width, y - h)), (0, 0))
+    if last:
+        top = y - h - px(corner_dp)
+        left, right = px(x_dp), px(x_dp + width_dp)
+        for x0, x1 in ((left - px(8), left + px(6)), (right - px(6), right + px(8))):
+            out.paste(low.crop((x0, top, x1, y - h)), (x0, top))
     out.alpha_composite(row, (px(x_dp), y - h))
     return out, (px(x_dp), y - h)
 
@@ -233,13 +244,13 @@ def main(src, dst):
     save(page, dst, "09c-reperes-propose")
 
     # 11 and 17: one row more in the Position menu.
-    for low, high, part, key, name in [
-        ("10-position-actuel", "11-position-haut", "11-ligne", "enregistreur", "11-position-propose"),
-        ("17-position-actuel", "17-position-haut", "17-ligne", "partage", "17-confier-entree-B"),
+    for low, high, part, key, name, last in [
+        ("10-position-actuel", "11-position-haut", "11-ligne", "enregistreur", "11-position-propose", False),
+        ("17-position-actuel", "17-position-haut", "17-ligne", "partage", "17-confier-entree-B", True),
     ]:
         row = r.part(part)
         y = int(round(r.bounds(low)[key][3]))
-        screen, (x, y) = grow_up(r.image(low), r.image(high), row.content, y)
+        screen, (x, y) = grow_up(r.image(low), r.image(high), row.content, y, last=last)
         row.marks_on(screen, x, y)
         save(screen, dst, name)
 

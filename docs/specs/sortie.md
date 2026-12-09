@@ -285,7 +285,9 @@ Les moments des aperçus en découlent :
   sentier à 12:17 au lieu de 12:05. L'heure de demi-tour se calcule sur le chemin du retour de la variante : **A**
   (crochet sauté) demi-tour avant 13:05, à 6,36 km du parking par le sentier, vers 1671 m ; à 14:00, 1,84 km faits et
   4,52 km restants, vers 1450 m, au parking vers 16:05 ; **B** (crochet refait) demi-tour avant 12:55 (calcul 12:58),
-  à 6,12 km, vers 1638 m ; à 13:50, 1,87 km faits et 4,89 km restants, vers 1425 m, au parking vers 15:59 ;
+  à 6,12 km, vers 1638 m ; à 13:51, 1,91 km faits et 4,85 km restants, vers 1422 m, au parking vers 15:59 (56 min
+  après le demi-tour, une de plus qu'en A, pour que les chiffres arrondis de l'image s'additionnent :
+  6,12 + 0,64 + 1,91 = 8,67 km enregistrés, 1,91 + 4,85 = 6,76 km de l'aller) ;
 - sans altitudes autour du parking (image 7b) : demi-tour avant 13:20 (calcul 13:24), au parking vers 16:40, avant le
   coucher (16:48).
 
@@ -294,10 +296,10 @@ Les moments des aperçus en découlent :
 | État | Quand | Ce qu'on voit |
 |---|---|---|
 | **Large** | `H` à plus de 30 min | « Demi-tour avant 13:00 · dernier soleil 16:06 », gris (image 3, variante A) |
-| **Bientôt** | `H` dans moins de 30 min | la ligne en ambre ; **une** notification (image 5b) « Demi-tour dans 30 min (13:00) », « Pour rentrer au parking au soleil (jusqu'à 16:06). Par le sommet (14:12), au parking vers 18:11. », boutons « Revenir par le même chemin » et « Détails », vibration et son selon Réglages ▸ Alertes ; en variante C, le bandeau de la carte (image 5) |
+| **Bientôt** | `H` dans moins de 30 min | la ligne en ambre ; **une** notification (image 5b) « Demi-tour à 13:00 » (l'heure, pas « dans 30 min », qui vieillirait sur l'écran verrouillé ; un titre trop long, Android le coupe par « … »), « Pour rentrer au parking au soleil (jusqu'à 16:06). Par le sommet (14:12), au parking vers 18:11. », boutons « Revenir par le même chemin » et « Détails », vibration et son selon Réglages ▸ Alertes ; en variante C, le bandeau de la carte (image 5), avec le même titre, « Demi-tour à 13:00 », et « Pour rentrer au parking au soleil (jusqu'à 16:06). » |
 | **Maintenant** | `H` atteinte, objectif pas atteint | (image 6) la ligne en rouge, « Demi-tour maintenant · dernier soleil 16:06 », et un bandeau **sous** la pastille, là où `TargetHud` met « Hors du chemin », dans le style des bandeaux de `FollowHud` (rose pâle, titre et une ligne) : « Il est 13:00 : faites demi-tour », « En revenant maintenant, au parking vers 16:05. » ; seule sa rangée de boutons est nouvelle : « Continuer » et « Revenir par le même chemin » (P41.7) au lieu de « Compris » ; si l'on a aussi quitté le chemin, « Hors du chemin » s'empile sous ce bandeau (le demi-tour d'abord) ; notification avec les mêmes boutons, vibration et son |
 | **Trop tard** | même un demi-tour tout de suite rentre après `D` | la ligne en rouge « Au parking vers 16:40, après le dernier soleil (16:06) » ; une notification, une seule fois |
-| **Au retour** | guidage « Revenir par le même chemin », ou boucle finie | « Au parking vers 16:05 · dernier soleil 16:06 », gris (images 14, 14a et 14b) ; ambre si l'arrivée passe la limite (« Au parking vers 16:20 · dernier soleil 16:06 », après une longue pause ; pas d'image) |
+| **Au retour** | guidage « Revenir par le même chemin », ou boucle finie | « Au parking vers 16:05 · dernier soleil 16:06 », gris (images 14 et 14a ; « Au parking vers 15:59 » en 14b) ; ambre si l'arrivée passe la limite (« Au parking vers 16:20 · dernier soleil 16:06 », après une longue pause ; pas d'image) |
 
 - **Les mots suivent la source** de `D` (§ 2.3). Dans la ligne : « dernier soleil 16:06 », « coucher 16:48 », « nuit
   17:22 », « limite 16:30 » (heure choisie), « retour prévu 17:00 » (heure confiée au veilleur). Dans les phrases :
@@ -410,8 +412,8 @@ aussi pour l'heure de demi-tour (P41.6), qui se calcule sur le chemin du retour 
   parking vers 16:05, avant le dernier soleil. Les lacets et les boucles ne sont jamais coupés : deux passages proches
   parcourus dans le même sens ne sont pas un cul-de-sac.
 - **B** (image 14b) : on suit exactement le chemin de l'aller, crochet compris. Le retour a 0,64 km et 12 min de plus,
-  et l'heure de demi-tour les compte : demi-tour avant 12:55, 10 min plus tôt et 0,24 km plus bas qu'en A ; à 13:50,
-  4,89 km restants, au parking vers 15:59. Et si l'on saute le crochet quand même, le suivi annonce « Hors de la
+  et l'heure de demi-tour les compte : demi-tour avant 12:55, 10 min plus tôt et 0,24 km plus bas qu'en A ; à 13:51,
+  4,85 km restants, au parking vers 15:59. Et si l'on saute le crochet quand même, le suivi annonce « Hors de la
   trace » à tort.
 - **C** (déconseillé) : on coupe aussi les boucles là où la trace se recroise à moins de 15 m. Plus court encore, mais
   dans des lacets serrés, deux virages passent à moins de 15 m l'un de l'autre : couper renverrait droit dans la pente.
@@ -459,7 +461,8 @@ décider avec la reproduction.
 - **Feuille « Confier ma sortie »** (images 19 et 20) :
   - en tête : « Si vous n'êtes pas de retour à l'heure, son téléphone sonne, même sans nouvelles du vôtre. » ;
   - **Veilleur** : un membre du groupe, présenté comme dans la liste des membres de l'écran du partage : son jeton
-    (l'icône qu'il a choisie sur un disque de sa couleur, `MemberBadge`, 40 dp), son nom et son état (« En ligne · Il y
+    (`MemberBadge`, 40 dp : l'icône qu'il a choisie, de sa couleur, sur un disque clair cerclé de sa couleur ; le
+    disque est presque noir pour une couleur claire), son nom et son état (« En ligne · Il y
     a 1 minute », « À l'écoute » ou « Hors ligne · Il y a 14 minutes »), « Changer » ; hors ligne depuis plus de
     10 min, la feuille dit qu'il ne recevra la sortie qu'en revenant en ligne ;
   - **Retour prévu** : « Aujourd'hui à 17:00 », proposé d'après « Aller vers » ou la trace suivie et l'allure apprise
@@ -512,13 +515,13 @@ décider avec la reproduction.
   reçue à 09:08 », boutons « Sortie terminée » et « Voir sur la carte » ; ⋮ « Je ne peux pas ». L'alarme est réglée
   **sans attendre** que le veilleur ouvre quoi que ce soit.
 - **⋮ « Je ne peux pas »** : une confirmation « Prévenir Pixel 7 que vous ne pouvez pas veiller ? », « Votre alarme
-  reste réglée jusqu'à ce que son téléphone l'ait reçu. », boutons « Prévenir » et « Annuler ». Le refus part au
-  groupe ; tant que le téléphone du randonneur ne l'a pas reçu, le bloc du veilleur dit « Refus envoyé · votre alarme
-  reste réglée tant que Pixel 7 ne l'a pas reçu » (une alarme de trop vaut mieux qu'une de moins) ; dès qu'il l'a
+  reste réglée jusqu'à ce que son téléphone ait reçu votre réponse. », boutons « Prévenir » et « Annuler ». Le refus
+  part au groupe ; tant que le téléphone du randonneur ne l'a pas reçu, le bloc du veilleur dit « Refus envoyé · votre
+  alarme reste réglée tant que Pixel 7 ne l'a pas reçu » (une alarme de trop vaut mieux qu'une de moins) ; dès qu'il l'a
   reçu, l'alarme est retirée et le bloc disparaît. S'il ne le reçoit jamais (hors réseau jusqu'à l'échéance), l'alarme
-  sonne chez le veilleur comme prévu. Chez le randonneur, le bloc « Ma sortie » passe en ambre, « Galaxy A54 ne peut
-  pas veiller », avec **« Choisir un autre veilleur »** (rouvre la feuille « Confier ma sortie », image 19, avec la
-  même heure et le même itinéraire), et une notification « Galaxy A54 ne peut pas veiller sur votre sortie ».
+  sonne chez le veilleur comme prévu. Chez le randonneur, le bloc « Ma sortie » passe en ambre, « Galaxy A54 ne peut pas
+  veiller », avec **« Choisir un autre veilleur »** (rouvre la feuille « Confier ma sortie », image 19, avec la même
+  heure et le même itinéraire), et une notification « Galaxy A54 ne peut pas veiller sur votre sortie ».
 - **Alarme** : `AlarmManager.setAlarmClock` (exacte, même en veille profonde ; Android affiche le réveil dans la barre
   d'état), réglée de nouveau au démarrage du téléphone (`BOOT_COMPLETED`), après une mise à jour de ToolMap
   (`MY_PACKAGE_REPLACED`) et au changement d'heure ou de fuseau. Une échéance passée pendant que le téléphone était

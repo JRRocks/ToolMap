@@ -119,7 +119,7 @@ marcheur, le même jour, mais son aller est passé par le Lac Vert, un aller-ret
   à moins de 15 m de lui-même et en sens contraires. Demi-tour avant 13:05 ; à 14:00, 4,52 km restants, au parking
   vers 16:05, avant le dernier soleil (image 14a). Les lacets et les boucles ne sont jamais coupés.
 - **B** : on suit exactement le chemin de l'aller, crochet compris : 0,64 km et 12 min de plus au retour, donc
-  demi-tour 10 min plus tôt (avant 12:55) ; à 13:50, 4,89 km restants, au parking vers 15:59 (image 14b). Et si l'on
+  demi-tour 10 min plus tôt (avant 12:55) ; à 13:51, 4,85 km restants, au parking vers 15:59 (image 14b). Et si l'on
   saute le crochet quand même, le suivi annonce « Hors de la trace » à tort.
 - **C (déconseillé)** : on coupe aussi les boucles là où la trace se recroise à moins de 15 m. Dans des lacets serrés,
   deux virages passent à moins de 15 m l'un de l'autre : couper renverrait droit dans la pente.

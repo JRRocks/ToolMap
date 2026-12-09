@@ -84,6 +84,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -141,7 +142,7 @@ val NEW_MARK_TEXT = Color(0xFF00201D)
 /** An element marked as new: where it is in the window, and how its outline is drawn (pixels). */
 class MarkedArea(
     val bounds: Rect,
-    val outset: Float,
+    val outset: Rect,
     val tag: Boolean,
     val corner: Float,
 )
@@ -185,7 +186,14 @@ private fun DrawScope.drawMark(
 ) {
     val edge = 2.dp.toPx()
     val stroke = 2.dp.toPx()
-    val wide = mark.bounds.translate(-origin).inflate(mark.outset)
+    val box = mark.bounds.translate(-origin)
+    val wide =
+        Rect(
+            box.left - mark.outset.left,
+            box.top - mark.outset.top,
+            box.right + mark.outset.right,
+            box.bottom + mark.outset.bottom,
+        )
     val r =
         Rect(
             max(wide.left, edge),
@@ -214,13 +222,17 @@ private fun DrawScope.drawMark(
 
 /**
  * The dashed outline of what is new, [outset] outside the bounds (inside when negative), with « NOUVEAU » on its top
- * edge, at the right, when [tag]. Drawn by the [MarkLayer] of the render.
+ * edge, at the right, when [tag]. Drawn by the [MarkLayer] of the render. The 2 dp line lies on the inner side of the
+ * outline: with the 4 dp default, 2 dp of space show between the line and the element. [across] (left and right) and
+ * [below] change one side: a button whose bounds hold its touch margin, or a title right above a bar.
  */
 @Composable
 fun Modifier.newMark(
     outset: Dp = 4.dp,
     tag: Boolean = true,
     corner: Dp = 12.dp,
+    across: Dp = outset,
+    below: Dp = outset,
 ): Modifier {
     val board = checkNotNull(LocalMarkBoard.current) { "newMark outside a MarkLayer" }
     val key = remember { Any() }
@@ -228,7 +240,10 @@ fun Modifier.newMark(
     val density = LocalDensity.current
     return onGloballyPositioned { c ->
         val bounds = Rect(c.localToRoot(Offset.Zero), c.size.toSize())
-        board.marks[key] = with(density) { MarkedArea(bounds, outset.toPx(), tag, corner.toPx()) }
+        board.marks[key] =
+            with(density) {
+                MarkedArea(bounds, Rect(across.toPx(), outset.toPx(), across.toPx(), below.toPx()), tag, corner.toPx())
+            }
     }
 }
 
@@ -728,12 +743,13 @@ fun TurnChart(
     val label = MaterialTheme.typography.labelSmall.copy(color = scheme.onSurfaceVariant)
     val strong = MaterialTheme.typography.labelMedium.copy(color = scheme.onSurface)
     // Each zone stands at 3:1 at least against the sheet (WCAG 1.4.11), and departs further from it as the light goes:
-    // by day a blue-grey (3.5:1) then a dark navy (10.7:1); by night, on a sheet near black already, a blue-grey
-    // (3.7:1) then a light one (7.5:1). The bars have a casing and the words a patch of the sheet's colour, so that
-    // they read over the zones.
+    // by day a blue-grey (3.5:1) then a dark navy (10.7:1), 3.1:1 between them; by night, on a sheet near black
+    // already, a blue-grey (3.3:1) then a light one (10.4:1), 3.1:1 between them, so that the border between the two
+    // zones reads too. The bars have a casing and the words a patch of the sheet's colour, so that they read over the
+    // zones.
     val dark = darkPanels()
-    val shadeColor = if (dark) Color(0xFF6A7A8E) else Color(0xFF7B8798)
-    val nightColor = if (dark) Color(0xFFA3B1C2) else Color(0xFF2E3B4E)
+    val shadeColor = if (dark) Color(0xFF637183) else Color(0xFF7B8798)
+    val nightColor = if (dark) Color(0xFFC5CFDA) else Color(0xFF2E3B4E)
     val sheet = scheme.surfaceContainerLow
     Column(modifier.fillMaxWidth()) {
         Canvas(Modifier.fillMaxWidth().height(150.dp)) {
@@ -1364,11 +1380,14 @@ fun NotificationCard(
             LauncherDisc()
             Column(Modifier.weight(1f).padding(start = 20.dp, end = 8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    // One line cut by « … », as Android draws the title of a notification (never a word dropped).
                     Text(
                         title,
                         style = MaterialTheme.typography.titleSmall,
                         color = onSurface,
                         maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     Text(" • $time", style = MaterialTheme.typography.labelMedium, color = dim, maxLines = 1)

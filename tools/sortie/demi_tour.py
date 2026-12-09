@@ -330,20 +330,22 @@ def detour_story(deadline=RIDGES):
     """Images 14a and 14b, an example of their own (question 6): the same walker on the same day, whose way out went to
     the shore of Lac Vert and back at 3.35 km (0.64 km on the flat) at the pace of the day. The way back is the one of
     the variant, and so is the turnaround time (spec § 2.4, `retour(x)` by the way back): A skips the out-and-back, B
-    walks it again (12 min more), so B turns back earlier. Both are shown 55 min after their turnaround, as image 14."""
+    walks it again (12 min more), so B turns back earlier. A is shown 55 min after its turnaround, as image 14; B one
+    minute later (56 min), so that the figures on screen add up once rounded (turnaround + out-and-back + way back =
+    recording; way back + left = way out), which they do not by 0.01 km at 55 min."""
     spur = LEARNED.hours(SPUR_KM, 0.0, 0.0)
     here = NOW + datetime.timedelta(hours=spur)  # at 5.2 km of the trail, later than without the out-and-back
     print(f"\n---- Images 14a et 14b, exemple à part : l'aller est passé par le Lac Vert ({SPUR_KM} km aller-retour, "
           f"{hm(spur)} à l'allure du jour) ----")
     print(f"À 5,2 km du sentier à {at(here)} au lieu de {clock(NOW)}, {WALKED_KM + SPUR_KM:.2f} km enregistrés")
-    for name, image, extra in (("A, sans le crochet", "14a", 0.0), ("B, avec le crochet", "14b", spur)):
+    for name, image, extra, shown in (("A, sans le crochet", "14a", 0.0, 55), ("B, avec le crochet", "14b", spur, 56)):
         t, _ = turnaround(LEARNED, deadline - datetime.timedelta(hours=extra), now=here)
         turn = floor5(t)
         x_turn = position_at(LEARNED, turn, now=here)
         frozen = WALKED_KM + x_turn
         back = back_hours(LEARNED, x_turn)
         home = turn + datetime.timedelta(hours=back + extra)
-        when = turn + datetime.timedelta(minutes=55)
+        when = turn + datetime.timedelta(minutes=shown)
         lo = walked_back(turn, frozen, back, when)
         where = frozen - lo
         left = where + (SPUR_KM if extra else 0.0)

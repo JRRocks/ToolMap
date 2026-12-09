@@ -135,9 +135,9 @@ def scene_return():
 
 # Images 14a and 14b, an example of their own (demi_tour.py, detour_story): the way out went to the shore of Lac Vert
 # and back at 3.35 km (0.64 km, 12 min). The turnaround time counts the way back of the variant: A (out-and-back
-# skipped) turns back at 13:05 at 6.36 km of the trail, B (walked again) at 12:55 at 6.12 km. Each 55 min later: where
-# the walker is, and where the trail of the last 30 min starts.
-DETOUR = {"a": (6.36, 4.52, 5.57), "b": (6.12, 4.25, 5.33)}
+# skipped) turns back at 13:05 at 6.36 km of the trail, B (walked again) at 12:55 at 6.12 km. Then A 55 min later, B
+# 56 min (its rounded figures add up): where the walker is, and where the trail of the last 30 min starts.
+DETOUR = {"a": (6.36, 4.52, 5.57), "b": (6.12, 4.21, 5.29)}  # turnaround, now (14:00, 13:51), 30 min before: km
 
 
 def scene_return_detour(variant):

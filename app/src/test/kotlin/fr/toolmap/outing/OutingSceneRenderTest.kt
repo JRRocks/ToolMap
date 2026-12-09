@@ -313,8 +313,9 @@ class OutingSceneRenderTest {
                         onStop = {},
                         onProfile = {},
                     )
+                    // The title of the notification (5b): the time, as everywhere else on the way.
                     MapBanner(
-                        "Demi-tour dans 30 min (13:00)",
+                        "Demi-tour à 13:00",
                         "Pour rentrer au parking au soleil (jusqu'à 16:06).",
                         urgent = false,
                         modifier = Modifier.newMark(),
@@ -330,7 +331,8 @@ class OutingSceneRenderTest {
             LockScreen("12:30", "mardi 8 décembre") {
                 NotificationCard(
                     time = "maintenant",
-                    title = "Demi-tour dans 30 min (13:00)",
+                    // The time, not « dans 30 min », which would go stale on the lock screen; it fits before the time.
+                    title = "Demi-tour à 13:00",
                     text =
                         "Pour rentrer au parking au soleil (jusqu'à 16:06). " +
                             "Par le sommet (14:12), au parking vers 18:11.",
@@ -554,7 +556,11 @@ class OutingSceneRenderTest {
         part("13-bouton", width = DETAIL) {
             Surface(color = MaterialTheme.toolMap.popup) {
                 Box(Modifier.padding(horizontal = 16.dp).padding(top = 8.dp)) {
-                    OutlinedButton(onClick = {}, modifier = Modifier.fillMaxWidth().newMark(outset = 2.dp)) {
+                    // Its bounds hold the 4 dp touch margin above and below, not at the sides: 4 dp of space all round.
+                    OutlinedButton(
+                        onClick = {},
+                        modifier = Modifier.fillMaxWidth().newMark(outset = 2.dp, across = 6.dp),
+                    ) {
                         Text("Revenir par le même chemin")
                     }
                 }
@@ -591,18 +597,21 @@ class OutingSceneRenderTest {
             walked = recording(293, 8_840.0, ascent = 687.0, descent = 278.0),
         )
 
-    /** 14b: the out-and-back walked again (question 6, B): turnaround at 12:55 at 6.12 km of the trail; at 13:50. */
+    /**
+     * 14b: the out-and-back walked again (question 6, B): turnaround at 12:55 at 6.12 km of the trail; at 13:51, 56 min
+     * after it (55 in 14a), so that the rounded figures add up (detour_story).
+     */
     @Test
     fun returnDetourKept() =
         returnShot(
             "14b-detour-suivi",
             "return-detour-b",
-            "1,87 km parcourus · 4,89 km restants",
-            0.277f,
+            "1,91 km parcourus · 4,85 km restants",
+            0.282f,
             "Au parking vers 15:59 · dernier soleil 16:06",
             Turn.CALM,
-            altitude = 1425.0,
-            walked = recording(283, 8_640.0, ascent = 656.0, descent = 272.0),
+            altitude = 1422.0,
+            walked = recording(284, 8_670.0, ascent = 656.0, descent = 276.0),
         )
 
     private fun returnShot(
@@ -622,7 +631,8 @@ class OutingSceneRenderTest {
                 progress = progress,
                 off = "Écart : 6 m",
                 band = { TurnBand(turn, band, Modifier.newMark(outset = (-2).dp)) },
-                titleModifier = Modifier.newMark(corner = 8.dp),
+                // The progress bar starts 4 dp under the title: the line keeps 3 dp from it.
+                titleModifier = Modifier.newMark(corner = 8.dp, below = 1.dp),
             )
         }
     }
@@ -649,18 +659,28 @@ class OutingSceneRenderTest {
     @Test
     fun positionSaturdayRaised() = position("17-position-haut", lift = ROW, saturday = true)
 
+    /**
+     * The new last row of the Position menu, with the bottom of the panel under it (BarPanel: 8 dp of padding, the
+     * 18 dp corners of ToolMap's extraLarge shape): tools/sortie/assemble.py puts it in, and the grown panel is one
+     * panel, rounded at the bottom only.
+     */
     @Test
     fun entrustRow() =
         part("17-ligne", width = PANEL) {
-            Surface(color = MaterialTheme.toolMap.panel) {
-                Box(Modifier.newMark(outset = (-2).dp, corner = 8.dp)) {
-                    MenuRow(
-                        "Confier ma sortie",
-                        icon = OperationIconsAlias.Shield,
-                        subtitle = "Un membre est prévenu si vous ne rentrez pas",
-                        trailing = { PanelChevron() },
-                        onClick = {},
-                    )
+            Surface(
+                color = MaterialTheme.toolMap.panel,
+                shape = RoundedCornerShape(bottomStart = 18.dp, bottomEnd = 18.dp),
+            ) {
+                Box(Modifier.padding(bottom = 8.dp)) {
+                    Box(Modifier.newMark(outset = (-2).dp, corner = 8.dp)) {
+                        MenuRow(
+                            "Confier ma sortie",
+                            icon = OperationIconsAlias.Shield,
+                            subtitle = "Un membre est prévenu si vous ne rentrez pas",
+                            trailing = { PanelChevron() },
+                            onClick = {},
+                        )
+                    }
                 }
             }
         }

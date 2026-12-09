@@ -216,9 +216,12 @@ def svg():
     # above the summit: to its right the name ran off the screen, and the target ring of « Aller vers » (30 dp) hid it
     text(sx, sy - 27, "Pointe de la Combe", 9, weight=500, anchor="middle")
     text(sx, sy - 17.5, "1932 m", 8, anchor="middle")
-    parts.append('<path d="M40,293 l5,8 h-10z" fill="#5B4A36"/>')
-    text(48, 298, "Le Grand Mont", 8.5)
-    text(48, 308, "2186 m", 8)
+    # Le Grand Mont: its mark and name under the top of its relief (40, 300), where every scene leaves them whole or
+    # hides them whole. The banner of image 5 ends at 300 dp, the return panel of 14 at 297 dp, and the Position panel
+    # of 10 starts at 315 dp: two lines do not fit between them, so the name starts under 315 dp (halo at 319 dp).
+    parts.append('<path d="M40,321 l5,8 h-10z" fill="#5B4A36"/>')
+    text(48, 326, "Le Grand Mont", 8.5)
+    text(48, 336, "2186 m", 8)
     text(162, 600, "Lac Vert", 8.5, color="#2F6F99", italic=True, anchor="end")
     text(104, 352, "Lac du Mont", 8, color="#2F6F99", italic=True)
     text(214, 690, "Bois des Fayes", 9, color="#4E7A35", italic=True)
