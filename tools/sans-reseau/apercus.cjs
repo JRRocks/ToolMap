@@ -1,9 +1,11 @@
 // Exports every drawn screen of docs/previews/p41-sans-reseau/index.html (each `.ph` with an id) to
 // docs/previews/p41-sans-reseau/img/<id>.png: 411 × 914 CSS px, the dp of the emulator captures
 // (docs/previews/p41-captures, 1080 × 2400 px at 420 dpi), at twice the density (822 × 1828 px), then reduced to 256
-// colours by pngquant when it is installed (a screen over a map capture weighs ≈ 4 times less). A screen marked
-// `data-exact-colours` stays at full colour: its colours are compared with the theme, and the reduction would move them
-// (#D32F2F of the alerts became #D32E2E, #F2B8B5 became #F0B6B4) and add dithering dots.
+// colours by pngquant when it is installed, only if the result reaches quality 95 (a screen over a map capture weighs
+// ≈ 3 times less). Below 95, the palette melts the inks of the page into the colours of the map (with 70, the text of
+// « Enregistrer… », #0B5B57, came out #32594D): such a screen stays at full colour. A screen marked
+// `data-exact-colours` always stays at full colour: its colours are compared with the theme, and even a good palette
+// moves them (#D32F2F of the alerts became #D32E2E, #F2B8B5 became #F0B6B4) and adds dithering dots.
 // Run from the repository root, after `python3 tools/sans-reseau/fonds.py`: node tools/sans-reseau/apercus.cjs [id …]
 // Fonts: Roboto, the font of the application, must be installed (Debian or Ubuntu: apt-get install fonts-roboto);
 // without it the screens fall back to the system sans-serif.
@@ -48,10 +50,16 @@ const H = 914;
     console.log("img/" + id + ".png" + (exact ? " (couleurs exactes)" : ""));
   }
   await browser.close();
-  if (!written.length) return;
-  try {
-    execFileSync("pngquant", ["--force", "--ext", ".png", "--quality", "70-95", "--speed", "1", ...written]);
-  } catch (e) {
-    console.log("pngquant absent or refused: PNG kept at full colour (" + e.message.split("\n")[0] + ")");
+  for (const file of written) {
+    try {
+      execFileSync("pngquant", ["--force", "--ext", ".png", "--quality", "95-100", "--speed", "1", file]);
+    } catch (e) {
+      if (e.code === "ENOENT") {
+        console.log("pngquant absent: PNG kept at full colour");
+        break;
+      }
+      // Exit status 99: 256 colours do not reach quality 95, the file is left as it is.
+      console.log(path.relative(dir, file) + " : couleurs pleines (" + (e.status === 99 ? "qualité 95 non atteinte" : e.message.split("\n")[0]) + ")");
+    }
   }
 })();

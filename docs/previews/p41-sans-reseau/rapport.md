@@ -586,10 +586,12 @@ près) sauf mention contraire :
     « Gardien du refuge » garde « 04 •• •• •• 80 ».
 12. **Espacement des lettres.**
     - Phrase de « Recherche » (`actuel-recherche-phrase`, `a4-2d`) : 16 sp, lettres espacées de 0,5 sp, comme le
-      champ (`bodyLarge`) : « 45.0921, 6.0703 » fait 120,5 dp d'encre, 120,0 dp dans `recherche-coordonnees.jpg`.
-      La phrase entière (275,4 dp) dépasse d'un rien le champ (275 dp) : elle défile de 3,5 dp, comme un champ d'une
-      ligne de Compose qui garde visible le curseur au bout du texte (le défilement reste quand le menu de `a4-2d` est
-      ouvert), et le « R » est un peu coupé à gauche ; les légendes le disent.
+      champ (`bodyLarge`) : « 45.0921, 6.0703 » fait 120,0 dp à mi-hauteur (120,5 dp en comptant tout pixel teinté)
+      dans l'aperçu, et 121 dp dans `recherche-coordonnees.jpg` (120,9 à 121,1 dp à mi-hauteur selon la façon de
+      compter le pixel du bord, 121,5 dp en comptant tout pixel teinté, JPEG compris) : l'aperçu est 1 dp plus étroit
+      sur ces quinze caractères. La phrase entière (275,4 dp) dépasse d'un rien le champ (275 dp) : elle défile de
+      3,5 dp, comme un champ d'une ligne de Compose qui garde visible le curseur au bout du texte (le défilement reste
+      quand le menu de `a4-2d` est ouvert), et le « R » est un peu coupé à gauche ; les légendes le disent.
     - Bloc de `a4-3b` : refait comme `PositionSummary` (`WaypointDialog.kt`) : coins de 12 dp, marge de 12 dp à gauche,
       4 dp en haut et en bas, deux rangées de 48 dp, icônes de 18 dp puis 8 dp avant le texte, « DD ▾ » en bouton texte
       contre le bord droit. Texte et icônes en gris (#506169), la couleur du texte d'une fenêtre, comme dans la capture
@@ -626,9 +628,9 @@ faites sur les images exportées (2 px par dp) sauf mention contraire :
    Désormais chaque morceau de la capture claire ne sert que de masque : pour chaque pixel, sa place entre le fond et
    l'encre de la capture (les deux mesurés sur elle) donne l'opacité d'une couleur exacte, posée sur un fond uni de
    la nuit ; et les trois écrans sombres sont exportés en couleurs pleines (attribut `data-exact-colours`, lu par
-   `tools/sans-reseau/apercus.cjs`, qui le dit en tête). Mesuré : 1488 pixels exactement #D32F2F dans chacun des deux
-   écrans, texte et icône de « Envoyer une alerte au groupe ». Les trois images pèsent 0,28 à 0,92 Mo au lieu de 0,06
-   à 0,35 Mo.
+   `tools/sans-reseau/apercus.cjs`, qui le dit en tête). Mesuré dans chacun des deux écrans : 1484 pixels exactement
+   #D32F2F pour le texte et l'icône de « Envoyer une alerte au groupe » (1488 dans l'image : les 4 autres sont dans
+   l'anneau du badge « SD », venu de la capture). Les trois images pèsent 0,28 à 0,92 Mo au lieu de 0,10 à 0,35 Mo.
 2. **Morceaux recolorés** (mêmes images) : même méthode pour les 13 morceaux de chaque écran (barre de titre,
    « Partager ma position », l'alerte, la carte de la batterie et son bouton, « Membres », l'étiquette rouge, Messages
    coupé à 518 dp en titre et sous-titre, la flèche de Messages, « Partager dans le groupe »), chacun dans sa couleur
@@ -660,9 +662,9 @@ faites sur les images exportées (2 px par dp) sauf mention contraire :
 Les trois phrases :
 
 - § 12, point 6 : il cite maintenant `n12-7a`.
-- § 12, point 12 : « 45.0921, 6.0703 » fait 120,5 dp d'encre dans l'aperçu et 120,0 dp dans
-  `recherche-coordonnees.jpg` (120,8 dp en comptant les pixels à peine teintés) ; les 121 dp écrits d'abord étaient la
-  chasse du texte (121,97 dp, espacement après le dernier chiffre compris), pas l'encre.
+- § 12, point 12 : « 45.0921, 6.0703 » fait 120,0 dp à mi-hauteur (120,5 dp en comptant tout pixel teinté) dans
+  l'aperçu, et 121 dp dans `recherche-coordonnees.jpg` ; les 121 dp écrits d'abord étaient la chasse du texte de
+  l'aperçu (121,97 dp, espacement après le dernier chiffre compris), pas l'encre.
 - `index.html`, en tête du thème sombre : les écrans nouveaux n'ont pas de capture sombre, mais
   `waypoint-fiche-sombre.jpg` existe et confirme les couleurs de `n12-5-sombre` : fond #11222A, bouton #7FD6D0, tuiles
   #213742, poignée de la fiche #A9BAC1 (`Theme.kt` dit #7FD6D1 et #213842, à une unité près). La page la cite.
@@ -674,5 +676,46 @@ ne changent pas.
 
 Non vérifié, à ne pas lire comme vérifié : le voile qu'Android met sous ses fenêtres d'association, donc ce qu'on lit
 vraiment du rappel du code (spec § 7) ; le reste comme au § 12.
+
+## 14. Cinquième contre-essai : corrections
+
+La session principale a refait l'essai sur le commit `6d40dc4` : deux points et trois mineurs. Point par point,
+mesures faites sur les images exportées (2 px par dp) sauf mention contraire :
+
+1. **« Enregistrer… » de `a4-3b`.** L'export réduisait une image à 256 couleurs dès la qualité 70 : sur une carte, la
+   palette fondait l'encre du bouton (#0B5B57) dans un vert de la carte (#32594D). La règle change pour toutes les
+   images (`tools/sans-reseau/apercus.cjs`, qui le dit en tête) : 256 couleurs seulement si la qualité 95 est atteinte,
+   sinon couleurs pleines, ce qui vaut pour 4 images (`actuel-carte-partage`, `actuel-menu-point-central`,
+   `actuel-pastille-coordonnees`, `n12-7d`), en plus des trois écrans sombres marqués `data-exact-colours`. Mesuré :
+   « Enregistrer… » a 776 pixels à 2 près de #0B5B57 (0 dans `6d40dc4`). Contrôle sur les 43 images : chaque pixel qui,
+   dans un rendu en couleurs pleines, a exactement une couleur écrite dans `index.html` est comparé à l'image
+   exportée. Dans `6d40dc4`, 26 images avaient au moins une de ces couleurs dont la plupart des pixels bougeaient de
+   plus de 2 (en médiane : 39 pour le bouton ; 22 à 28 pour le pétrole #163A4A du logo de ToolMap dans `a4-2a`,
+   `a4-2b` et `i1-2` ; 7 pour #506169 dans `n12-8b` ; 6 pour le texte #122027 de `a4-4b`). Maintenant, 5 images, de 3
+   ou 4 en médiane : la pastille grise #757575 de `a4-4a`, l'icône #1B2A33 de `n12-1`, des fonds et textes de
+   `actuel-fiche-waypoint`, `actuel-positionnement` et `actuel-positionnement-sombre` ; toutes les autres couleurs de
+   la page restent à 2 près. Le dossier `img/` passe de 9,0 à 13,9 Mo.
+2. **Mesures de « 45.0921, 6.0703 »** (§ 12, point 12, et § 13, « Les trois phrases ») : elles étaient attribuées à
+   l'envers. J'avais pris pour la capture la mesure de l'aperçu donnée au contre-essai précédent, et mesuré la capture
+   en coupant une colonne trop tôt, avant le bout du « 3 ». Corrigé : 120,0 dp à mi-hauteur (120,5 dp en comptant tout
+   pixel teinté) dans l'aperçu (`actuel-recherche-phrase`, `a4-2d`) ; 121 dp dans `recherche-coordonnees.jpg`, soit
+   121,0 dp à mi-hauteur avec des bords interpolés, 121,1 dp en comptant les colonnes qui passent la mi-hauteur,
+   121,5 dp en comptant tout pixel teinté (JPEG compris) ; la session principale y mesure 120,9 dp (121,0). L'aperçu
+   est donc 1 dp plus étroit que la capture sur ces quinze caractères ; le § 12 le dit.
+3. **Pixels rouges** (§ 13, point 1) : 1484 pixels exactement #D32F2F pour le texte et l'icône de l'alerte, dans
+   chacun des deux écrans ; 1488 dans l'image, les 4 autres étant dans l'anneau du badge « SD », venu de la capture.
+4. **Poids** (§ 13, point 1) : « au lieu de 0,10 à 0,35 Mo » (103 331, 105 788 et 346 666 octets dans `68a6dd0`).
+5. **Lignes grises de `i1-2` et `i1-3`** : l'écart venait lui aussi de la palette. L'encre dessinée est la même dans
+   les deux, #20272A (le gris #506169 sous le voile de 60 %), que l'export avait déplacée en #1F272A dans `i1-2` et en
+   #22292C dans `i1-3`. Réexportées avec la nouvelle règle, les deux images ont #20272A sur #5A5E5F, soit 2,31:1 ;
+   « 123456 » reste #070C0F, 3,00:1. Les légendes de `i1-2` et `i1-3` et la spec (§ 4.6 et § 7) disent « 2,3:1 ».
+
+Contrôles : `python3 tools/sans-reseau/fonds.py && node tools/sans-reseau/apercus.cjs` (les 43 images : 36 en 256
+couleurs, 7 en couleurs pleines) ; la page charge ses 17 fonds et toutes ses images sans erreur ; `fonds/` ne change
+pas ; aucun nom, adresse, chemin du poste ni position réelle dans les fichiers modifiés. Les captures de
+`docs/previews/p41-captures/` ne changent pas. Le dessin des écrans ne change pas : seules les légendes de `i1-2` et
+`i1-3` changent dans `index.html`.
+
+Non vérifié, à ne pas lire comme vérifié : comme au § 13.
 
 Conception prête, en attente des choix
