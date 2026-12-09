@@ -242,8 +242,8 @@ et 23)
 **P41.18.8 — Essais sur téléphone de la mise à jour**
 - Critères : lignes ajoutées à `docs/RECETTE.md` avec le code (autorisation et retour des réglages, reprise sur
   réseau réel, installation sans confirmation et Play Protect, notification et bandeau, « Nouveautés », émojis sur le
-  plus vieux téléphone à portée, « Envoyer ma version » : réponse 10, A) ; le plan y renvoie par leur numéro R. L'essai
-  des émojis, R76, est déjà écrit (P41.18.11).
+  plus vieux téléphone à portée, « Envoyer ma version », retenu par la réponse 10) ; le plan y renvoie par leur numéro
+  R. L'essai des émojis, R76, est déjà écrit (P41.18.11).
 
 **P41.18.9 — Vérifier que la version va sur le téléphone** (spec § 3.8 ; réponses 7 et 9 : A ; aperçus 27, 28 et 29 ;
 le ticket des échecs : P41.18.12)
@@ -645,7 +645,7 @@ du plan : P11.4 et P11.6 collées à la ligne 203, P13.5 et P13.7 à la ligne 22
 
 - Je n'ai pas pu répondre à vos messages : `SendMessage` répond 401, et `send_message` demande une confirmation de
   l'utilisateur sur un appareil approuvé (une question à l'utilisateur, que la consigne exclut). Ce rapport et les
-  commits poussés sont ma réponse ; les §§ 12 à 14 disent ce qui a changé à chaque tour.
+  commits poussés sont ma réponse ; les §§ 12 à 17 disent ce qui a changé à chaque tour.
 - Les réponses 8 à 10 du 2026-12-09 sont intégrées (§ 17) : plus aucune question ouverte. La conception est arrêtée ;
   le code attend votre feu vert. Les émojis seront montrés à l'utilisateur avant la release (P41.18.11, essai R76).
 - `docs/PLAN.md` : lignes P41.18.1 à P41.18.12 et P41.19.1 à P41.19.4 (§ 7 ; P41.19.3 retirée), P41.20 ✅, renvois R
