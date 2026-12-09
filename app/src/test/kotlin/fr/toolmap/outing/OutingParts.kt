@@ -1110,6 +1110,70 @@ fun EntrustSheet(
     }
 }
 
+/**
+ * The sheet « Ma sortie » (image 21b), opened by the row of the Position menu once the outing is entrusted (question
+ * 7, B): the block that variant A put on the sharing screen (image 21), with the same words and buttons, in a sheet.
+ */
+@Composable
+fun OutingSheet(modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shadowElevation = 6.dp,
+    ) {
+        Column(Modifier.padding(bottom = 16.dp)) {
+            Box(
+                Modifier
+                    .padding(top = 16.dp, bottom = 12.dp)
+                    .size(width = 32.dp, height = 4.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
+                    .align(Alignment.CenterHorizontally),
+            )
+            Row(Modifier.padding(start = 24.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(OperationIcons.Shield, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Text(
+                    "Ma sortie · retour prévu 17:00",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f).padding(start = 20.dp),
+                )
+                // ⋮ « Annuler la sortie » (spec § 4.3).
+                IconButton(onClick = {}) { Icon(Icons.Filled.MoreVert, contentDescription = null) }
+            }
+            Column(Modifier.padding(start = 68.dp, end = 24.dp, top = 2.dp)) {
+                for ((text, ok) in listOf(
+                    "Confiée à Galaxy A54, reçue à 09:08" to true,
+                    "Son téléphone sonnera à 17:30 sans nouvelles" to false,
+                )) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (ok) {
+                            Icon(
+                                Icons.Filled.Check,
+                                contentDescription = null,
+                                tint = MaterialTheme.toolMap.accent,
+                                modifier = Modifier.size(16.dp).padding(end = 2.dp),
+                            )
+                        }
+                        Text(
+                            text,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Button(onClick = {}) { Text("Terminer la sortie") }
+                OutlinedButton(onClick = {}) { Text("Changer l'heure") }
+            }
+        }
+    }
+}
+
 @Composable
 private fun SheetCaption(text: String) {
     Text(

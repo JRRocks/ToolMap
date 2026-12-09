@@ -272,6 +272,29 @@ class OutingSceneRenderTest {
         }
 
     @Test
+    fun turnASoon() = turnASoon(night = false)
+
+    @Test
+    fun turnASoonNight() = turnASoon(night = true)
+
+    /**
+     * 5a: variant A at 12:30, half an hour before (« Bientôt »): the same band, amber; nothing else on the map. The
+     * notification is image 5b.
+     */
+    private fun turnASoon(night: Boolean) =
+        shot("05a-demi-tour-A-bientot", night) {
+            MapScene(map("soon"), CAMERA, gps(1594.0), recording(203, 5_800.0, ascent = 603.0)) {
+                TargetPillWithBand(goTo(tue(12, 30), "bientot", 2_460.0, 338.0, 102)) {
+                    TurnBand(
+                        Turn.SOON,
+                        "Demi-tour avant 13:00 · dernier soleil 16:06",
+                        Modifier.newMark(outset = (-2).dp),
+                    )
+                }
+            }
+        }
+
+    @Test
     fun turnB() = turnB(night = false)
 
     @Test
@@ -454,6 +477,24 @@ class OutingSceneRenderTest {
                     TwilightIcon,
                     "Rentrer avant",
                     subtitle = "Le dernier soleil, derrière les crêtes, au point d'arrivée",
+                )
+            }
+        }
+
+    /**
+     * 9a: the first of these rows as it comes (question 14, B: off by default); « Rentrer avant » only shows once it
+     * is on (image 9).
+     */
+    @Test
+    fun alertsRowOff() =
+        part("09a-ligne", width = 411.dp) {
+            Column(Modifier.background(MaterialTheme.colorScheme.background).newMark(outset = (-3).dp, corner = 8.dp)) {
+                SwitchRow(
+                    icon = OperationIconsAlias.Hourglass,
+                    title = "Heure de demi-tour",
+                    hint = "Prévient quand il faut revenir pour être au départ à temps",
+                    checked = false,
+                    onChange = {},
                 )
             }
         }
@@ -741,7 +782,11 @@ class OutingSceneRenderTest {
     @Test
     fun positionBehindDialog() = position("18-fond", lift = 0.dp, saturday = true)
 
-    /** 19 and 20: the sheet « Confier ma sortie » over the sharing screen, at its top, then scrolled. */
+    /**
+     * 19 and 20: the sheet « Confier ma sortie », at its top, then scrolled. The row of the Position menu (question 7,
+     * B, image 17) closes the menu and opens it over the map, where Android shows its status bar over the scrim, with
+     * dark icons, as over the start sheet of « Aller vers » (1b, 1c).
+     */
     @Test
     fun entrustSheet() = entrustSheet(1, "19-confier-feuille")
 
@@ -753,8 +798,11 @@ class OutingSceneRenderTest {
         name: String,
     ) = shot(name, night = false) {
         Box(Modifier.fillMaxSize()) {
-            Page("09:05") { SharePage(hiker(sat(9, 5))) }
+            MapScene(map("start"), CAMERA_START, gps(1041.0), recording = null, topInset = 24.dp) {
+                TargetHud(goTo(sat(9, 5), "depart", 8_260.0, 941.0, 265), 0.0, onStop = {}, onProfile = {})
+            }
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = SCRIM)))
+            StatusStrip("09:05", light = false, color = Color.Transparent)
             Column(Modifier.align(Alignment.BottomCenter).newMark(outset = (-3).dp, corner = 28.dp)) {
                 EntrustSheet(part, map("start"))
                 GestureStrip(MaterialTheme.colorScheme.surfaceContainerLow)
@@ -774,6 +822,152 @@ class OutingSceneRenderTest {
 
     @Test
     fun hikerCardNight() = outingCard("21-carte", night = true, watcher = false)
+
+    /**
+     * 21a: the Position menu at 12:05 on Saturday, the outing entrusted (question 7, B): its last row, « Confier ma
+     * sortie » in image 17, has become « Ma sortie »; the recording runs, so « Revenir par le même chemin » is there
+     * too (question 5, A). tools/sortie/assemble.py puts the two rows in, as in images 11 and 17.
+     */
+    @Test
+    fun positionDuring() = positionDuring("21a-position", lift = 0.dp, night = false)
+
+    @Test
+    fun positionDuringNight() = positionDuring("21a-position", lift = 0.dp, night = true)
+
+    @Test
+    fun positionDuringRaised() = positionDuring("21a-position-haut", lift = ROW, night = false)
+
+    @Test
+    fun positionDuringRaisedNight() = positionDuring("21a-position-haut", lift = ROW, night = true)
+
+    @Test
+    fun positionDuringRaisedTwice() = positionDuring("21a-position-haut2", lift = ROW * 2, night = false)
+
+    @Test
+    fun positionDuringRaisedTwiceNight() = positionDuring("21a-position-haut2", lift = ROW * 2, night = true)
+
+    /** The row « Revenir par le même chemin » of image 11, for image 21a. */
+    @Test
+    fun returnRowDuring() = returnRowDuring(night = false)
+
+    @Test
+    fun returnRowDuringNight() = returnRowDuring(night = true)
+
+    private fun returnRowDuring(night: Boolean) =
+        part(if (night) "21a-revenir-nuit" else "21a-revenir", width = PANEL, night = night) {
+            Surface(color = MaterialTheme.toolMap.panel) {
+                Box(Modifier.newMark(outset = (-2).dp, corner = 8.dp)) {
+                    MenuRow(
+                        "Revenir par le même chemin",
+                        subtitle = "Vers le départ · 5,20 km · 2 h 23",
+                        trailing = { PanelChevron() },
+                        onClick = {},
+                    )
+                }
+            }
+        }
+
+    /**
+     * The row of image 17 once the outing is entrusted, still the last of the menu, with the bottom of the panel under
+     * it (as 17-ligne). A touch opens the sheet « Ma sortie » (image 21b).
+     */
+    @Test
+    fun outingRow() = outingRow(night = false)
+
+    @Test
+    fun outingRowNight() = outingRow(night = true)
+
+    private fun outingRow(night: Boolean) =
+        part(if (night) "21a-sortie-nuit" else "21a-sortie", width = PANEL, night = night) {
+            Surface(
+                color = MaterialTheme.toolMap.panel,
+                shape = RoundedCornerShape(bottomStart = 18.dp, bottomEnd = 18.dp),
+            ) {
+                Box(Modifier.padding(bottom = 8.dp)) {
+                    Box(Modifier.newMark(outset = (-2).dp, corner = 8.dp)) {
+                        MenuRow(
+                            "Ma sortie · retour prévu 17:00",
+                            icon = OperationIconsAlias.Shield,
+                            subtitle = "Confiée à Galaxy A54 · alarme à 17:30",
+                            trailing = { PanelChevron() },
+                            onClick = {},
+                        )
+                    }
+                }
+            }
+        }
+
+    /** 21b: the sheet « Ma sortie », opened by its row (image 21a) over the map, at 12:05 on Saturday. */
+    @Test
+    fun outingSheet() = outingSheet(night = false)
+
+    @Test
+    fun outingSheetNight() = outingSheet(night = true)
+
+    private fun outingSheet(night: Boolean) =
+        shot("21b-ma-sortie-feuille", night) {
+            Box(Modifier.fillMaxSize()) {
+                MapScene(map("noon"), CAMERA, gps(1511.0), recording(178, 5_200.0), topInset = 24.dp) {
+                    TargetHud(goTo(sat(12, 5), "midi", 3_060.0, 421.0, 127), 0.0, onStop = {}, onProfile = {})
+                }
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = SCRIM)))
+                StatusStrip("12:05", light = night, color = Color.Transparent)
+                Column(Modifier.align(Alignment.BottomCenter).newMark(outset = (-3).dp, corner = 28.dp)) {
+                    OutingSheet()
+                    GestureStrip(MaterialTheme.colorScheme.surfaceContainerLow)
+                }
+            }
+        }
+
+    /** The Position menu of image 21a: recording for 2 h 58, sharing with the group, as [position] otherwise. */
+    private fun positionDuring(
+        name: String,
+        lift: Dp,
+        night: Boolean,
+    ) {
+        val out = folder()
+        rule.setContent {
+            Themed(night) {
+                Box(Modifier.fillMaxSize()) {
+                    MapScene(map("noon"), CAMERA, gps(1511.0), recording(178, 5_200.0), positionOpen = true) {
+                        TargetHud(goTo(sat(12, 5), "midi", 3_060.0, 421.0, 127), 0.0, onStop = {}, onProfile = {})
+                    }
+                    val state =
+                        PositionMenuState(
+                            realTime = true,
+                            follow = FollowChoice.FREE,
+                            recording = true,
+                            recordedMeters = 5_200.0,
+                            recordedMillis = 178 * MIN,
+                            sharing = true,
+                            groupMembers = 3,
+                            barometerAvailable = true,
+                            barometer = true,
+                            accuracyMeters = 4.0,
+                            altitudeMeters = 1511.0,
+                            altitudeFromBarometer = true,
+                            barometerCalibrated = true,
+                        )
+                    Box(Modifier.fillMaxSize().padding(12.dp)) {
+                        PositionMenuPanel(
+                            state = state,
+                            onFollow = {},
+                            onRealTime = {},
+                            onRecorder = {},
+                            onShare = {},
+                            onHelp = {},
+                            maxHeight = 914.dp - BAR - 96.dp,
+                            modifier = Modifier.align(Alignment.BottomStart).padding(bottom = BAR + 12.dp + lift),
+                        )
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        val file = if (night) "$name-nuit" else name
+        save(rule.onRoot().captureToImage(), out, file)
+        bounds(out, file, "enregistreur" to row("Enregistreur de trace"), "partage" to row("Partage de position"))
+    }
 
     /** 22: the watcher's sharing screen when the outing comes, 09:08. */
     @Test

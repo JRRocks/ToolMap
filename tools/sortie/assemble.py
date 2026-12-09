@@ -184,6 +184,8 @@ def main(src, dst):
         "04-demi-tour-B-nuit",
         "05-demi-tour-C",
         "05-demi-tour-C-nuit",
+        "05a-demi-tour-A-bientot",
+        "05a-demi-tour-A-bientot-nuit",
         "05b-demi-tour-C-notification",
         "06-demi-tour-maintenant",
         "06-demi-tour-maintenant-nuit",
@@ -199,6 +201,8 @@ def main(src, dst):
         "15-partage-actuel",
         "19-confier-feuille",
         "20-confier-feuille-suite",
+        "21b-ma-sortie-feuille",
+        "21b-ma-sortie-feuille-nuit",
         "22b-veilleur-notification",
         "23-alarme-plein-ecran",
         "23-alarme-plein-ecran-nuit",
@@ -236,6 +240,13 @@ def main(src, dst):
     rows.marks_on(page, x, y)
     save(page, dst, "09-reglages-propose")
 
+    # 9a: as it comes (question 14, B): « Heure de demi-tour » only, off; « Rentrer avant » shows once it is on (9).
+    row = r.part("09a-ligne")
+    y = int(round(r.bounds("08-reglages-actuel")["vibration"][1]))
+    page, (x, y) = insert_row(r.image("08-reglages-actuel"), row.content, y)
+    row.marks_on(page, x, y)
+    save(page, dst, "09a-reglages-coupee")
+
     # 9c: « Allure de marche » under « Profil » in « Repères ▸ Aller vers un point ».
     row = r.part("09b-ligne")
     y = int(round(r.bounds("09b-reperes-actuel")["profil"][3]))
@@ -253,6 +264,21 @@ def main(src, dst):
         screen, (x, y) = grow_up(r.image(low), r.image(high), row.content, y, last=last)
         row.marks_on(screen, x, y)
         save(screen, dst, name)
+
+    # 21a: the Position menu during the outing (question 7, B): « Ma sortie », the row of 17 once the outing is
+    # entrusted, as its last row; then « Revenir par le même chemin » under « Enregistreur de trace » (question 5, A),
+    # the rows above it raised by both rows (21a-position-haut2). The last row stays where the first step put it.
+    for suffix in ["", "-nuit"]:
+        low = "21a-position" + suffix
+        last = r.part("21a-sortie" + suffix)
+        y = int(round(r.bounds(low)["partage"][3]))
+        screen, (x1, y1) = grow_up(r.image(low), r.image("21a-position-haut" + suffix), last.content, y, last=True)
+        row = r.part("21a-revenir" + suffix)
+        y = int(round(r.bounds(low)["enregistreur"][3])) - (last.content.height - px(8))
+        screen, (x2, y2) = grow_up(screen, r.image("21a-position-haut2" + suffix), row.content, y)
+        last.marks_on(screen, x1, y1)
+        row.marks_on(screen, x2, y2)
+        save(screen, dst, "21a-ma-sortie-menu" + suffix)
 
     # 12 and 13: the detail of the recording chip, a popup put back where Android shows it.
     base = r.image("12-carte")

@@ -3,11 +3,46 @@
 Aperçus : `index.html` (à ouvrir dans un navigateur) et `img/`. Spécification : `docs/specs/sortie.md`. Rapport,
 tâches et décisions proposées : `rapport.md`.
 
+## Vos réponses (page de choix du 2026-12-09)
+
+Transmises par la session principale, mot pour mot :
+
+1. voir l’heure de demi-tour : a, bande dans la pastille
+2. marge avant le dernier soleil : a, aucune marge
+3. le retour avec « Aller vers » : a, aller et retour
+4. ton allure apprise sur tes traces : a, apprise partout, rythme du jour
+5. où lancer le retour : a, ligne du menu Position
+6. le crochet de l’aller : a, sauter les culs-de-sac
+7. où confier ta sortie : b, ligne du menu Position
+8. marge avant l’alarme du veilleur : a, 30 minutes
+9. ta position pendant la sortie : a, toutes les 5 min
+10. la sonnerie du veilleur : a, plein écran, comme un réveil
+11. si le veilleur ne réagit pas : a, les autres sonnent 15 min après
+12. comment terminer la sortie : a, seulement à la main
+13. les mots de la sortie confiée : a, tournures neutres
+14. l’heure de demi-tour d’office : b, coupée d’office
+15. sans les altitudes de l’arrivée : a, le coucher, dit partout
+
+Lecture de la session principale : « la 7 (b) et la 14 (b) changent ta recommandation ; ta 15 suit la réponse 7 a de
+la session relief (« les altitudes hors ligne : a, ligne Altitudes dans Enregistrer une zone »), déjà transmise. »
+
+Ce qui en découle (spécification et `index.html` alignés ; rapport, § 15) :
+
+- **7 B** : « Confier ma sortie » est une ligne du menu Position (image 17), qui ouvre la feuille par-dessus la carte
+  (images 19 et 20, refaites sur la carte). Une fois la sortie confiée, la ligne devient « Ma sortie » (image 21a,
+  nouvelle) et ouvre une feuille « Ma sortie » (image 21b, nouvelle) qui reprend les mots et les boutons du bloc de
+  l'image 21. L'écran du partage du randonneur ne change pas (image 15) ; le bloc du veilleur, lui, y reste (image 22).
+- **14 B** : « Heure de demi-tour » arrive coupée dans Réglages ▸ Alertes (image 9a, nouvelle) ; coupée, rien du
+  demi-tour ne se montre. L'allure apprise (4 A) sert, elle, dans tous les cas.
+- **1 A** : l'état « Bientôt » de la bande, ambre une demi-heure avant, a son image (5a, nouvelle).
+- Les quatre images nouvelles (5a, 9a, 21a, 21b) et les deux refaites (19, 20) sont à valider avec le feu vert ; les
+  variantes non retenues sont marquées « Non retenu » dans `index.html`. Rien n'est codé avant le feu vert.
+
 - **Toutes les images sont des rendus du code de l'application**, à la taille du téléphone de l'essai (411 × 914 dp ;
   images de 822 × 1828 px), en français. « Aujourd'hui » : l'écran tel que le code le dessine aujourd'hui.
   « Proposé » : le même écran, où ce qui est nouveau est dessiné avec les pièces de l'application (mêmes composants,
   mêmes couleurs) et entouré d'un pointillé vert marqué « NOUVEAU ». Les images 3 à 7 et 21 à 23 existent aussi en
-  thème sombre (`-nuit`).
+  thème sombre (`-nuit`). Depuis vos réponses, `index.html` marque chaque image « Retenu » ou « Non retenu ».
 - **L'exemple est inventé**, sur une carte inventée posée sur Chamonix. Mardi 8 décembre 2026 : départ du parking des
   Granges (1041 m) à 09:07 vers la Pointe de la Combe (1932 m) ; dernier soleil derrière les crêtes au parking 16:06,
   coucher du soleil 16:48, fin du crépuscule civil 17:22 ; il est 12:05 quand on regarde « Aller vers ». Samedi 12
@@ -45,6 +80,9 @@ faites demi-tour », avec « Continuer » et « Revenir par le même chemin » (
 sonne selon Réglages ▸ Alertes ; la durée de la pastille passe à votre allure (question 4). La feuille de départ le
 dit avant même de partir (image 1c, question 4).
 
+**Votre choix (2026-12-09) : A**, « bande dans la pastille ». Retenu : images 3, 5a (nouvelle : la bande ambre, une
+demi-heure avant), 5b et 6. Non retenus : 4 (B), 5 (C).
+
 ### Question 2 — Quelle marge avant le dernier soleil, par défaut ?
 
 À regarder : image 7 (ligne « Marge »).
@@ -59,6 +97,8 @@ marge : dernier soleil (16:06, votre choix, d'office), coucher du soleil (16:48 
 crépuscule (17:22 : avant 13:40), heure choisie (dernier bus, fermeture du refuge). Si une sortie est confiée à un
 veilleur (P41.8), son heure de retour compte aussi : ToolMap vise la plus tôt des deux.
 
+**Votre choix (2026-12-09) : A**, « aucune marge ». Image 7.
+
 ### Question 3 — Avec « Aller vers », compter le retour ?
 
 À regarder : image 7 (ligne « Compter le retour ») et image 1c.
@@ -72,6 +112,8 @@ veilleur (P41.8), son heure de retour compte aussi : ToolMap vise la plus tôt d
 Pour une trace suivie : une boucle compte la fin de la boucle, sans choix ; une trace dont la fin est loin du début
 compte l'aller seulement, sauf si l'on choisit « Aller et retour ». Le choix fait dans la feuille est retenu pour les
 sorties suivantes.
+
+**Votre choix (2026-12-09) : A**, « aller et retour ». Images 7 et 1c.
 
 ### Question 4 — Votre allure, apprise sur vos traces : où, et jusqu'où ?
 
@@ -94,6 +136,10 @@ l'allure de ce marcheur, ce jour-là, dit 13:00, à 1,3 km : en suivant la règl
 à l'ombre depuis 34 min. L'allure (les temps) se règle à côté du profil (le chemin), pas dans Réglages ▸ Alertes : ce
 ne sont pas les mêmes choses.
 
+**Votre choix (2026-12-09) : A**, « apprise partout, rythme du jour ». Images 1c, 3, 7 et 9c. Avec la réponse 14 B,
+l'allure sert aussi quand l'heure de demi-tour est coupée : la feuille de départ est alors celle de l'image 1b, aux
+chiffres de votre allure.
+
 ## P41.7 — Revenir par le même chemin (images 10 à 14b)
 
 ### Question 5 — Où lancer « Revenir par le même chemin » ?
@@ -108,6 +154,9 @@ ne sont pas les mêmes choses.
 Dans les trois : aussi depuis l'alerte de demi-tour (images 5b et 6). Le guidage est le suivi de trace d'aujourd'hui,
 à l'envers, sur la trace enregistrée jusqu'au demi-tour (image 14) ; l'enregistrement continue. La trace elle-même
 n'est pas retournée (pas d'« Inverser le sens », qui efface les heures).
+
+**Votre choix (2026-12-09) : A**, « ligne du menu Position ». Image 11 (et 21a, avec la ligne « Ma sortie »). Non
+retenu : 13 (B), ni la C.
 
 ### Question 6 — L'aller a fait un crochet : au retour, on le refait ?
 
@@ -124,6 +173,8 @@ marcheur, le même jour, mais son aller est passé par le Lac Vert, un aller-ret
 - **C (déconseillé)** : on coupe aussi les boucles là où la trace se recroise à moins de 15 m. Dans des lacets serrés,
   deux virages passent à moins de 15 m l'un de l'autre : couper renverrait droit dans la pente.
 
+**Votre choix (2026-12-09) : A**, « sauter les culs-de-sac ». Image 14a. Non retenu : 14b (B).
+
 ## P41.8 — L'heure de retour confiée à un veilleur (images 15 à 25)
 
 ### Question 7 — Où confier sa sortie ?
@@ -138,6 +189,11 @@ marcheur, le même jour, mais son aller est passé par le Lac Vert, un aller-ret
 
 Vous pouvez en prendre deux (par exemple A et C) : elles ouvrent la même feuille (images 19 et 20).
 
+**Votre choix (2026-12-09) : B**, « ligne du menu Position » (ma recommandation était A). Image 17 ; la feuille s'ouvre
+par-dessus la carte (images 19 et 20, refaites) ; pendant la sortie, la ligne devient « Ma sortie » (image 21a,
+nouvelle) et ouvre la feuille « Ma sortie » (image 21b, nouvelle), avec les mots et les boutons du bloc de l'image 21.
+Non retenus : 16 (A), 18 (C), et le bloc de l'image 21 sur l'écran du partage.
+
 ### Question 8 — Combien de marge, par défaut, entre l'heure de retour et l'alarme du veilleur ?
 
 À regarder : image 19 (ligne « Marge avant l'alarme »).
@@ -149,6 +205,8 @@ Vous pouvez en prendre deux (par exemple A et C) : elles ouvrent la même feuill
 
 La feuille propose toujours les quatre ; la question porte sur celle qui est choisie d'office.
 
+**Votre choix (2026-12-09) : A**, « 30 minutes ». Image 19.
+
 ### Question 9 — Votre position pendant une sortie confiée ?
 
 À regarder : image 20 (« Ma position pendant la sortie »).
@@ -157,6 +215,8 @@ La feuille propose toujours les quatre ; la question porte sur celle qui est cho
   ait une dernière position récente (interrupteur allumé d'office dans la feuille). Le coût en batterie est à mesurer
   sur un vrai téléphone (rapport, § 4).
 - **B** : seulement si « Partager ma position » est allumé. Sinon, le veilleur n'a que le départ et l'itinéraire.
+
+**Votre choix (2026-12-09) : A**, « toutes les 5 min ». Image 20.
 
 ### Question 10 — Comment le téléphone du veilleur sonne-t-il ?
 
@@ -172,6 +232,9 @@ En A et B, la sonnerie est celle d'une alarme : elle passe le mode silencieux et
 Android 14, le plein écran est réservé aux réveils et aux téléphones : ToolMap le demande, et s'en passe s'il est
 refusé (spécification § 4.7).
 
+**Votre choix (2026-12-09) : A**, « plein écran, comme un réveil ». Image 23 ; l'image 24 reste le repli quand Android
+refuse le plein écran.
+
 ### Question 11 — Et si le veilleur ne réagit pas à son alarme ?
 
 À regarder : image 20 (« Si Galaxy A54 ne réagit pas ») et image 25.
@@ -182,6 +245,8 @@ refusé (spécification § 4.7).
 - **B** : ils voient la sortie, mais seul le veilleur sonne.
 - **C** : personne d'autre ne la voit dans ToolMap. Elle reste scellée avec la clé du groupe, comme tout le partage :
   la cacher vraiment aux autres membres demanderait une clé à deux, hors de P41.8.
+
+**Votre choix (2026-12-09) : A**, « les autres sonnent 15 min après ». Images 20 et 25.
 
 ### Question 12 — « Terminer la sortie » : seulement à la main ?
 
@@ -196,6 +261,9 @@ refusé (spécification § 4.7).
 
 Une sortie terminée à tort retire le filet de sécurité ; un oubli fait seulement sonner le veilleur, qui vous appelle.
 
+**Votre choix (2026-12-09) : A**, « seulement à la main ». Avec la réponse 7 B, le bouton « Terminer la sortie » est
+dans la feuille « Ma sortie » (image 21b), ouverte par la ligne du menu Position (image 21a).
+
 ### Question 13 — Quels mots ?
 
 À regarder : images 16, 19, 21, 22, 22b, 23 et 24.
@@ -208,6 +276,8 @@ Une sortie terminée à tort retire le filet de sécurité ; un oubli fait seule
 - **C** : « Prévenir si je ne rentre pas » au lieu de « Confier ma sortie », et « contact » au lieu de « veilleur » ;
   le reste comme A.
 
+**Votre choix (2026-12-09) : A**, « tournures neutres ». Images 17, 19, 21a, 21b, 22, 22b, 23 et 24.
+
 ## Encore deux, pour P41.6
 
 ### Question 14 — L'heure de demi-tour, active d'office ?
@@ -217,6 +287,10 @@ Une sortie terminée à tort retire le filet de sécurité ; un oubli fait seule
 - **A (recommandé)** : active d'office. Elle ne se montre que pendant « Aller vers » ou le suivi d'une trace, à pied ;
   on la coupe dans Réglages ▸ Alertes (« Heure de demi-tour »).
 - **B** : coupée d'office ; on l'allume dans Réglages ▸ Alertes.
+
+**Votre choix (2026-12-09) : B**, « coupée d'office » (ma recommandation était A). Image 9a (nouvelle : le réglage tel
+que ToolMap arrive) ; l'image 9 montre les deux lignes une fois l'interrupteur allumé. Coupée, rien du demi-tour ne se
+montre : ni ligne du retour dans la feuille de départ, ni bande, ni alerte.
 
 ### Question 15 — Et sans les altitudes autour du point d'arrivée ?
 
@@ -236,3 +310,7 @@ faut celles d'une zone enregistrée (question 7 de `p41-relief`, encore ouverte)
   assez au pied d'une haute paroi.
 - **C** : pas d'alerte de demi-tour sans altitudes ; la feuille de départ dit seulement « Dernier soleil inconnu ici :
   pas d'heure de demi-tour ».
+
+**Votre choix (2026-12-09) : A**, « le coucher, dit partout ». Image 7b. La question 7 de `p41-relief`, encore ouverte
+quand cette question a été posée, est décidée : « les altitudes hors ligne : a, ligne Altitudes dans Enregistrer une
+zone ». C'est donc par cette ligne que la note de l'image 7b renvoie (spécification, § 2.3 et § 5).

@@ -33,6 +33,8 @@ h2{font-size:20px;line-height:26px;color:var(--petrol);margin:28px 4px 10px;font
 .tag.reco{background:var(--petrol);color:#fff}
 .tag.alt{background:var(--teal);color:#fff}
 .tag.q{background:#FCEFD6;color:#5C4200}
+.tag.ok{background:#1D6B47;color:#fff}
+.tag.non{background:#F1E1DE;color:#7A2B22}
 .txt p{font-size:14.5px;line-height:21px;color:var(--on2);margin:0}
 .txt p b{color:var(--on);font-weight:600}
 @media (max-width:900px){.fig{flex-direction:column}.shots{width:100%}.shots a{width:auto;flex:1 1 0;min-width:0;max-width:340px}}
@@ -45,15 +47,27 @@ h2{font-size:20px;line-height:26px;color:var(--petrol);margin:28px 4px 10px;font
 <h1>Sortie : heure de demi-tour (P41.6), retour par le même chemin (P41.7), heure de retour confiée à un veilleur (P41.8)</h1>
 <p><b>Toutes les images sont des rendus du code de l'application</b>, en français, à la taille du téléphone du contrôle
 sur émulateur (411 × 914 dp ; images de 822 × 1828 px), en thème clair, et en thème sombre pour 3 à 7 et 21 à 23.</p>
+<p><b>Vos choix du 2026-12-09</b> (page de choix, transmis par la session principale) sont reportés sur chaque image :
+<span class="tag ok">Retenu</span> ou <span class="tag non">Non retenu</span>. Les réponses 7 B (confier sa sortie
+depuis le menu Position) et 14 B (heure de demi-tour coupée d'office) changent ma recommandation. Il en découle quatre
+aperçus nouveaux, marqués <span class="tag q">Nouveau, à valider</span> : <a href="#i05a">5a</a> (la bande, ambre, une
+demi-heure avant), <a href="#i09a">9a</a> (le réglage tel que ToolMap arrive, coupé), <a href="#i21a">21a</a> et
+<a href="#i21b">21b</a> (« Ma sortie » dans le menu Position, et sa feuille). Les images <a href="#i19">19</a> et
+<a href="#i20">20</a> sont refaites sur la carte, d'où la feuille s'ouvre maintenant ; la feuille elle-même ne change
+pas. Rien n'est codé avant le feu vert de la session principale.</p>
 <ul>
 <li><span class="tag cur">Aujourd'hui</span> : l'écran tel que le code d'aujourd'hui le dessine (mêmes composants que
 l'application : pastilles, panneaux, réglages, partage).</li>
-<li><span class="tag reco">Proposé</span> <span class="tag alt">Variante</span> : le même écran, où ce qui est nouveau
-est dessiné avec les pièces de l'application et entouré d'un pointillé vert marqué « NOUVEAU ». Les variantes répondent
-aux questions de <code>questions.md</code> ; la recommandée est toujours la A.</li>
+<li><span class="tag ok">Retenu</span> <span class="tag non">Non retenu</span> : le même écran, où ce qui est nouveau
+est dessiné avec les pièces de l'application et entouré d'un pointillé vert marqué « NOUVEAU ». L'étiquette dit la
+réponse qui en décide (« 1 A » : question 1, réponse a). Les variantes répondaient aux questions de
+<code>questions.md</code>, qui garde vos réponses en tête ; la recommandée était toujours la A.
+<span class="tag q">Nouveau, à valider</span> : un aperçu ajouté après vos choix ; <span class="tag q">Refaite sur la
+carte</span> : une image refaite pour la même raison.</li>
 <li>Les rendus viennent de <code>app/src/test/kotlin/fr/toolmap/outing/OutingSceneRenderTest.kt</code> (Robolectric)
 et sont assemblés par <code>tools/sortie/assemble.py</code> ; tout se refait avec
-<code>bash tools/sortie/rendus.sh</code> (rapport, § 9). La carte est inventée (<code>carte.svg</code>).</li>
+<code>bash tools/sortie/rendus.sh</code> (rapport, § 9). La carte est inventée (<code>carte.svg</code>, dessinée par
+<code>tools/sortie/carte.py</code>) : aucune image ne montre le SCAN 25 de l'IGN, ni aucune autre carte.</li>
 <li><b>L'exemple est inventé</b>, sur Chamonix. Mardi 8 décembre 2026 : départ du parking des Granges (1041 m) à 09:07
 vers la Pointe de la Combe (1932 m) ; dernier soleil derrière les crêtes au parking 16:06 (l'heure à ne pas dépasser,
 votre choix du 2026-12-08), coucher du soleil 16:48, fin du crépuscule civil 17:22 ; à votre allure, demi-tour avant
@@ -61,22 +75,22 @@ votre choix du 2026-12-08), coucher du soleil 16:48, fin du crépuscule civil 17
 « Pixel 7 » part, retour prévu 17:00 ; « Galaxy A54 » veille, alarme à 17:30.</li>
 </ul>
 <table>
-<tr><th>Question</th><th>Images</th></tr>
-<tr><td>1. Voir l'heure de demi-tour</td><td><a href="#i03">3</a>, <a href="#i04">4</a>, <a href="#i05">5</a>, <a href="#i05b">5b</a> ; <a href="#i06">6</a> pour les trois ; aujourd'hui <a href="#i01">1</a>, <a href="#i02">2</a></td></tr>
-<tr><td>2. Marge avant le dernier soleil</td><td><a href="#i07">7</a></td></tr>
-<tr><td>3. Compter le retour</td><td><a href="#i07">7</a>, <a href="#i01c">1c</a></td></tr>
-<tr><td>4. Votre allure</td><td><a href="#i01c">1c</a>, <a href="#i03">3</a>, <a href="#i07">7</a>, <a href="#i09c">9c</a> ; aujourd'hui <a href="#i01b">1b</a>, <a href="#i01">1</a>, <a href="#i09b">9b</a></td></tr>
-<tr><td>5. Lancer le retour</td><td><a href="#i11">11</a>, <a href="#i13">13</a> ; aujourd'hui <a href="#i10">10</a>, <a href="#i12">12</a></td></tr>
-<tr><td>6. Le crochet de l'aller</td><td><a href="#i14a">14a</a>, <a href="#i14b">14b</a></td></tr>
-<tr><td>7. Où confier sa sortie</td><td><a href="#i16">16</a>, <a href="#i17">17</a>, <a href="#i18">18</a> ; aujourd'hui <a href="#i15">15</a>, <a href="#i10">10</a></td></tr>
-<tr><td>8. Marge avant l'alarme</td><td><a href="#i19">19</a></td></tr>
-<tr><td>9. Position pendant la sortie</td><td><a href="#i20">20</a></td></tr>
-<tr><td>10. L'alarme du veilleur</td><td><a href="#i23">23</a>, <a href="#i24">24</a> (et <a href="#i22b">22b</a>)</td></tr>
-<tr><td>11. Si le veilleur ne réagit pas</td><td><a href="#i20">20</a>, <a href="#i25">25</a></td></tr>
-<tr><td>12. « Terminer la sortie » à la main</td><td><a href="#i21">21</a></td></tr>
-<tr><td>13. Les mots</td><td><a href="#i16">16</a>, <a href="#i19">19</a>, <a href="#i21">21</a>, <a href="#i22">22</a>, <a href="#i22b">22b</a>, <a href="#i23">23</a>, <a href="#i24">24</a></td></tr>
-<tr><td>14. Active d'office</td><td><a href="#i09">9</a> ; aujourd'hui <a href="#i08">8</a></td></tr>
-<tr><td>15. Sans les altitudes du point d'arrivée</td><td><a href="#i07b">7b</a> (avec : <a href="#i07">7</a>)</td></tr>
+<tr><th>Question</th><th>Votre choix (2026-12-09)</th><th>Images</th></tr>
+<tr><td>1. Voir l'heure de demi-tour</td><td>a, bande dans la pastille</td><td>retenu : <a href="#i03">3</a>, <a href="#i05a">5a</a>, <a href="#i05b">5b</a>, <a href="#i06">6</a> ; non retenus : <a href="#i04">4</a> (B), <a href="#i05">5</a> (C) ; aujourd'hui <a href="#i01">1</a>, <a href="#i02">2</a></td></tr>
+<tr><td>2. Marge avant le dernier soleil</td><td>a, aucune marge</td><td><a href="#i07">7</a></td></tr>
+<tr><td>3. Compter le retour</td><td>a, aller et retour</td><td><a href="#i07">7</a>, <a href="#i01c">1c</a></td></tr>
+<tr><td>4. Votre allure</td><td>a, apprise partout, rythme du jour</td><td><a href="#i01c">1c</a>, <a href="#i03">3</a>, <a href="#i07">7</a>, <a href="#i09c">9c</a> ; aujourd'hui <a href="#i01b">1b</a>, <a href="#i01">1</a>, <a href="#i09b">9b</a></td></tr>
+<tr><td>5. Lancer le retour</td><td>a, ligne du menu Position</td><td>retenu : <a href="#i11">11</a> (et <a href="#i21a">21a</a>) ; non retenu : <a href="#i13">13</a> (B) ; aujourd'hui <a href="#i10">10</a>, <a href="#i12">12</a></td></tr>
+<tr><td>6. Le crochet de l'aller</td><td>a, sauter les culs-de-sac</td><td>retenu : <a href="#i14a">14a</a> ; non retenu : <a href="#i14b">14b</a> (B)</td></tr>
+<tr><td>7. Où confier sa sortie</td><td>b, ligne du menu Position</td><td>retenu : <a href="#i17">17</a>, puis <a href="#i19">19</a>, <a href="#i20">20</a>, <a href="#i21a">21a</a>, <a href="#i21b">21b</a> ; non retenus : <a href="#i16">16</a> (A), <a href="#i18">18</a> (C), <a href="#i21">21</a> (le bloc de A) ; aujourd'hui <a href="#i15">15</a>, <a href="#i10">10</a></td></tr>
+<tr><td>8. Marge avant l'alarme</td><td>a, 30 minutes</td><td><a href="#i19">19</a></td></tr>
+<tr><td>9. Position pendant la sortie</td><td>a, toutes les 5 min</td><td><a href="#i20">20</a></td></tr>
+<tr><td>10. L'alarme du veilleur</td><td>a, plein écran, comme un réveil</td><td><a href="#i23">23</a> ; <a href="#i24">24</a> quand Android refuse le plein écran (et <a href="#i22b">22b</a>)</td></tr>
+<tr><td>11. Si le veilleur ne réagit pas</td><td>a, les autres sonnent 15 min après</td><td><a href="#i20">20</a>, <a href="#i25">25</a></td></tr>
+<tr><td>12. « Terminer la sortie » à la main</td><td>a, seulement à la main</td><td><a href="#i21b">21b</a> (avant : le bloc <a href="#i21">21</a>, non retenu)</td></tr>
+<tr><td>13. Les mots</td><td>a, tournures neutres</td><td><a href="#i17">17</a>, <a href="#i19">19</a>, <a href="#i21a">21a</a>, <a href="#i21b">21b</a>, <a href="#i22">22</a>, <a href="#i22b">22b</a>, <a href="#i23">23</a>, <a href="#i24">24</a></td></tr>
+<tr><td>14. Active d'office</td><td>b, coupée d'office</td><td><a href="#i09a">9a</a> (comme ToolMap arrive), <a href="#i09">9</a> (une fois allumée) ; aujourd'hui <a href="#i08">8</a></td></tr>
+<tr><td>15. Sans les altitudes du point d'arrivée</td><td>a, le coucher, dit partout</td><td><a href="#i07b">7b</a> (avec : <a href="#i07">7</a>)</td></tr>
 </table>
 </div>
 
@@ -106,11 +120,14 @@ arrivée 13:23 ; « Par les chemins », profils, « Recalculer toutes les », «
 <section class="fig" id="i01c">
 <div class="shots"><a href="img/01c-depart-propose.png"><img src="img/01c-depart-propose.png" alt="Image 1c" loading="lazy"></a></div>
 <div class="txt">
-<span class="tag reco">Proposé</span><span class="tag q">Q3, Q4</span>
+<span class="tag ok">Retenu · 3 A, 4 A</span>
 <h3>1c — La même, à votre allure, avec le retour</h3>
 <p>4 h 25, arrivée 13:32 (allure apprise) ; une ligne avant « Partir » : <b>« Aller et retour : au parking vers 17:00,
 après le dernier soleil (16:06). Demi-tour avant 13:00 pour rentrer au soleil. »</b>, ambre parce que le retour passe
 le dernier soleil ; grise quand il rentre avant. C'est le premier endroit où l'heure à ne pas dépasser se dit.</p>
+<p>La ligne du retour n'est là que si « Heure de demi-tour » est allumée : elle arrive coupée (votre choix 14 B, image
+<a href="#i09a">9a</a>). Coupée, la feuille est celle de l'image 1b, aux chiffres de votre allure (4 h 25, arrivée
+13:32).</p>
 </div>
 </section>
 
@@ -127,17 +144,19 @@ le dernier soleil ; grise quand il rentre avant. C'est le premier endroit où l'
 <section class="fig" id="i03">
 <div class="shots"><a href="img/03-demi-tour-A.png"><img src="img/03-demi-tour-A.png" alt="Image 3" loading="lazy"><span>Clair</span></a><a href="img/03-demi-tour-A-nuit.png"><img src="img/03-demi-tour-A-nuit.png" alt="Image 3, sombre" loading="lazy"><span>Sombre</span></a></div>
 <div class="txt">
-<span class="tag reco">Variante A</span><span class="tag q">Q1</span>
+<span class="tag ok">Retenu · 1 A</span>
 <h3>3 — Une bande en bas de la pastille, 12:05</h3>
 <p><b>« Demi-tour avant 13:00 · dernier soleil 16:06 »</b>, grise ; ambre dans les 30 dernières minutes, rouge à l'heure. La
 pastille passe à votre allure : 2 h 07, arrivée 14:12 (au lieu de 1 h 47 et 13:52).</p>
+<p>La bande n'est là que si « Heure de demi-tour » est allumée (elle arrive coupée : 14 B, image <a href="#i09a">9a</a>) ;
+l'allure, elle, sert toujours (4 A).</p>
 </div>
 </section>
 
 <section class="fig" id="i04">
 <div class="shots"><a href="img/04-demi-tour-B.png"><img src="img/04-demi-tour-B.png" alt="Image 4" loading="lazy"><span>Clair</span></a><a href="img/04-demi-tour-B-nuit.png"><img src="img/04-demi-tour-B-nuit.png" alt="Image 4, sombre" loading="lazy"><span>Sombre</span></a></div>
 <div class="txt">
-<span class="tag alt">Variante B</span><span class="tag q">Q1</span>
+<span class="tag non">Non retenu · 1 B</span>
 <h3>4 — Une puce sous la pastille, 12:05</h3>
 <p><b>« Demi-tour 13:00 · dernier soleil 16:06 »</b>, là où « Hors du chemin » s'affiche aujourd'hui. La
 pastille reste telle qu'aujourd'hui ; une ligne de plus sur la carte.</p>
@@ -150,22 +169,35 @@ plus le temps du nouveau chemin.</p>
 <section class="fig" id="i05">
 <div class="shots"><a href="img/05-demi-tour-C.png"><img src="img/05-demi-tour-C.png" alt="Image 5" loading="lazy"><span>Clair</span></a><a href="img/05-demi-tour-C-nuit.png"><img src="img/05-demi-tour-C-nuit.png" alt="Image 5, sombre" loading="lazy"><span>Sombre</span></a></div>
 <div class="txt">
-<span class="tag alt">Variante C</span><span class="tag q">Q1</span>
+<span class="tag non">Non retenu · 1 C</span>
 <h3>5 — Les alertes seulement : 12:30, une demi-heure avant</h3>
 <p>Un bandeau sous la pastille : <b>« Demi-tour à 13:00 »</b>, le titre de la notification (5b), et « Pour rentrer au
 parking au soleil (jusqu'à 16:06). » Sommet à 2,46 km, ↑ 338 m, 1 h 42.</p>
 </div>
 </section>
 
+<section class="fig" id="i05a">
+<div class="shots"><a href="img/05a-demi-tour-A-bientot.png"><img src="img/05a-demi-tour-A-bientot.png" alt="Image 5a" loading="lazy"><span>Clair</span></a><a href="img/05a-demi-tour-A-bientot-nuit.png"><img src="img/05a-demi-tour-A-bientot-nuit.png" alt="Image 5a, sombre" loading="lazy"><span>Sombre</span></a></div>
+<div class="txt">
+<span class="tag ok">Retenu · 1 A</span><span class="tag q">Nouveau, à valider</span>
+<h3>5a — La bande, une demi-heure avant : 12:30</h3>
+<p>La bande de l'image 3 passe à l'<b>ambre</b> : « Demi-tour avant 13:00 · dernier soleil 16:06 » ; rien d'autre sur
+la carte, et la notification de l'image 5b part une fois. Sommet à 2,46 km, ↑ 338 m, 1 h 42 à votre allure. Ajoutée
+après vos choix : c'est l'état « Bientôt » de la variante retenue, qu'aucune image ne montrait. Texte brun sur fond
+ambre clair, 7,2:1 ; 8,3:1 en sombre.</p>
+</div>
+</section>
+
 <section class="fig" id="i05b">
 <div class="shots"><a href="img/05b-demi-tour-C-notification.png"><img src="img/05b-demi-tour-C-notification.png" alt="Image 5b" loading="lazy"></a></div>
 <div class="txt">
-<span class="tag alt">Variante C</span><span class="tag q">Q1</span>
+<span class="tag ok">Retenu · 1 A</span>
 <h3>5b — Le même moment, téléphone verrouillé</h3>
 <p>La notification : <b>« Demi-tour à 13:00 »</b>, « Pour rentrer au parking au soleil (jusqu'à 16:06). Par le sommet
-(14:12), au parking vers 18:11. », <b>« Revenir par le même chemin »</b> et « Détails ». Le titre, le même que celui
-du bandeau de l'image 5, dit l'heure et non « dans 30 min », qui vieillirait sur l'écran verrouillé ; il tient en entier
-devant « maintenant » (Android couperait un titre trop long par « … »). La même vaut pour A et B. Schéma de l'écran
+(14:12), au parking vers 18:11. », <b>« Revenir par le même chemin »</b> et « Détails ». Le titre (le même que celui
+du bandeau de l'image 5, non retenu) dit l'heure et non « dans 30 min », qui vieillirait sur l'écran verrouillé ; il tient en entier
+devant « maintenant » (Android couperait un titre trop long par « … »). Elle part avec la bande retenue, quand celle-ci
+passe à l'ambre (image 5a). Le nom du fichier garde le « C » de la première version. Schéma de l'écran
 verrouillé, pas une capture (mention en bas de l'image) : l'icône de ToolMap, le chevron et la carte sont dessinés
 d'après l'émulateur, mais leur aspect dépend du téléphone et de la version d'Android ; seuls les mots sont de ToolMap.</p>
 </div>
@@ -174,7 +206,7 @@ d'après l'émulateur, mais leur aspect dépend du téléphone et de la version 
 <section class="fig" id="i06">
 <div class="shots"><a href="img/06-demi-tour-maintenant.png"><img src="img/06-demi-tour-maintenant.png" alt="Image 6" loading="lazy"><span>Clair</span></a><a href="img/06-demi-tour-maintenant-nuit.png"><img src="img/06-demi-tour-maintenant-nuit.png" alt="Image 6, sombre" loading="lazy"><span>Sombre</span></a></div>
 <div class="txt">
-<span class="tag reco">Proposé</span><span class="tag q">Q1 : les trois</span>
+<span class="tag ok">Retenu · 1 A</span>
 <h3>6 — 13:00 : faites demi-tour</h3>
 <p>La bande rouge « Demi-tour maintenant · dernier soleil 16:06 », et sous la pastille un bandeau dans le style de ceux
 du suivi : « Il est 13:00 : faites demi-tour », « En revenant maintenant, au parking vers 16:05. » Seule sa rangée de
@@ -187,9 +219,9 @@ d'abord, puis le chemin.</p>
 <section class="fig" id="i07">
 <div class="shots"><a href="img/07-feuille-demi-tour.png"><img src="img/07-feuille-demi-tour.png" alt="Image 7" loading="lazy"><span>Clair</span></a><a href="img/07-feuille-demi-tour-nuit.png"><img src="img/07-feuille-demi-tour-nuit.png" alt="Image 7, sombre" loading="lazy"><span>Sombre</span></a></div>
 <div class="txt">
-<span class="tag reco">Proposé</span><span class="tag q">Q2, Q3, Q4</span>
+<span class="tag ok">Retenu · 2 A, 3 A, 4 A</span>
 <h3>7 — La feuille « Heure de demi-tour », 12:05</h3>
-<p>Ouverte par la bande, la puce ou la notification. La frise : demi-tour à 13:00, au parking à 16:05, juste avant le
+<p>Ouverte par la bande ou la notification. La frise : demi-tour à 13:00, au parking à 16:05, juste avant le
 dernier soleil ; par le sommet (14:12), au parking à 18:11, de nuit ; zone claire après le dernier soleil (16:06),
 sombre après la fin du crépuscule (17:22). Puis « Rentrer avant » (le dernier soleil, derrière les crêtes · 16:06 ;
 dernier soleil, coucher, fin du crépuscule, heure choisie), <b>« Marge »</b>, « Compter le retour », « Votre allure ».</p>
@@ -199,11 +231,12 @@ dernier soleil, coucher, fin du crépuscule, heure choisie), <b>« Marge »</b>,
 <section class="fig" id="i07b">
 <div class="shots"><a href="img/07b-feuille-sans-altitudes.png"><img src="img/07b-feuille-sans-altitudes.png" alt="Image 7b" loading="lazy"></a></div>
 <div class="txt">
-<span class="tag reco">Proposé</span><span class="tag q">Q15</span>
+<span class="tag ok">Retenu · 15 A</span>
 <h3>7b — La même feuille, sans les altitudes autour du parking</h3>
 <p>Le dernier soleil derrière les crêtes n'est pas connu : l'heure suit le <b>coucher du soleil (16:48)</b>, et c'est
 dit. Demi-tour avant 13:20, au parking à 16:40 ; « Rentrer avant » : « … · pas connu ici » ; une note ambre explique
-pourquoi et comment avoir les altitudes. La bande de la pastille dit « Demi-tour avant 13:20 · coucher 16:48 ».</p>
+pourquoi et comment avoir les altitudes : enregistrer la zone avec ses altitudes, par la ligne « Altitudes » d'« Enregistrer
+une zone » (réponse 7 a de la session relief). La bande de la pastille dit « Demi-tour avant 13:20 · coucher 16:48 ».</p>
 </div>
 </section>
 
@@ -217,12 +250,24 @@ pourquoi et comment avoir les altitudes. La bande de la pastille dit « Demi-tou
 </div>
 </section>
 
+<section class="fig" id="i09a">
+<div class="shots"><a href="img/09a-reglages-coupee.png"><img src="img/09a-reglages-coupee.png" alt="Image 9a" loading="lazy"></a></div>
+<div class="txt">
+<span class="tag ok">Retenu · 14 B</span><span class="tag q">Nouveau, à valider</span>
+<h3>9a — Réglages ▸ Alertes, comme ToolMap arrive</h3>
+<p><b>« Heure de demi-tour »</b>, coupée d'office (votre choix 14 B), entre « Écart toléré » et « Vibration » ; « Rentrer
+avant » n'apparaît qu'une fois l'interrupteur allumé (image 9). Coupée, rien du demi-tour ne se montre : ni ligne du
+retour dans la feuille de départ (celle de l'image 1b, aux chiffres de votre allure), ni bande, ni alerte, même pour
+une sortie confiée à un veilleur.</p>
+</div>
+</section>
+
 <section class="fig" id="i09">
 <div class="shots"><a href="img/09-reglages-propose.png"><img src="img/09-reglages-propose.png" alt="Image 9" loading="lazy"></a></div>
 <div class="txt">
-<span class="tag reco">Proposé</span><span class="tag q">Q14</span>
+<span class="tag ok">Retenu · 14 B, une fois allumée</span>
 <h3>9 — Réglages ▸ Alertes, deux lignes de plus</h3>
-<p>Entre « Écart toléré » et « Vibration » : <b>« Heure de demi-tour »</b> (active d'office, question 14), puis
+<p>Entre « Écart toléré » et « Vibration » : <b>« Heure de demi-tour »</b>, ici allumée (elle arrive coupée : image 9a), puis
 « Rentrer avant » (« Le dernier soleil, derrière les crêtes, au point d'arrivée »), aux mêmes choix que la feuille. Les alertes vibrent et sonnent
 selon « Vibration » et « Son ».</p>
 </div>
@@ -241,7 +286,7 @@ selon « Vibration » et « Son ».</p>
 <section class="fig" id="i09c">
 <div class="shots"><a href="img/09c-reperes-propose.png"><img src="img/09c-reperes-propose.png" alt="Image 9c" loading="lazy"></a></div>
 <div class="txt">
-<span class="tag reco">Proposé</span><span class="tag q">Q4</span>
+<span class="tag ok">Retenu · 4 A</span>
 <h3>9c — « Allure de marche » sous « Profil »</h3>
 <p><b>« Allure de marche · Apprise sur mes traces »</b> (ou « Règle DIN ») : le profil choisit le chemin, l'allure
 donne les temps.</p>
@@ -266,10 +311,13 @@ donne les temps.</p>
 <section class="fig" id="i11">
 <div class="shots"><a href="img/11-position-propose.png"><img src="img/11-position-propose.png" alt="Image 11" loading="lazy"></a></div>
 <div class="txt">
-<span class="tag reco">Variante A</span><span class="tag q">Q5</span>
+<span class="tag ok">Retenu · 5 A</span>
 <h3>11 — Une ligne sous « Enregistreur de trace »</h3>
 <p><b>« Revenir par le même chemin »</b>, « Vers le départ · 5,20 km · 2 h 23 », comme « Caler l'altitude… » sous
 « Baromètre » ; le panneau grandit d'une ligne vers le haut.</p>
+<p>La pastille est celle d'aujourd'hui (règle DIN), comme en 10, pour que seule la ligne change d'une image à l'autre ;
+à votre allure (4 A), elle dit 2 h 07, arrivée 14:12 (images 3 et 21a). Avec une sortie confiée, la ligne « Ma sortie »
+s'ajoute en bas (image 21a).</p>
 </div>
 </section>
 
@@ -285,16 +333,17 @@ donne les temps.</p>
 <section class="fig" id="i13">
 <div class="shots"><a href="img/13-enregistrement-propose.png"><img src="img/13-enregistrement-propose.png" alt="Image 13" loading="lazy"></a></div>
 <div class="txt">
-<span class="tag alt">Variante B</span><span class="tag q">Q5</span>
+<span class="tag non">Non retenu · 5 B</span>
 <h3>13 — Un bouton dans la puce</h3>
-<p><b>« Revenir par le même chemin »</b>, pleine largeur, sous « Pause » et « Arrêter ». Variante C : 11 et 13.</p>
+<p><b>« Revenir par le même chemin »</b>, pleine largeur, sous « Pause » et « Arrêter ». Non retenue non plus : la C
+(11 et 13). La puce reste celle d'aujourd'hui (image 12).</p>
 </div>
 </section>
 
 <section class="fig" id="i14">
 <div class="shots"><a href="img/14-retour-pastille.png"><img src="img/14-retour-pastille.png" alt="Image 14" loading="lazy"></a></div>
 <div class="txt">
-<span class="tag reco">Proposé</span>
+<span class="tag ok">Retenu</span>
 <h3>14 — Sur le chemin du retour, 13:55</h3>
 <p>Le suivi d'aujourd'hui, à l'envers, sur la trace en cours figée à 13:00 : <b>« Retour au départ »</b>, 1,82 km
 parcourus, 4,71 km restants, « Écart : 6 m », « Au parking vers 16:05 · dernier soleil 16:06 ». Pas de « Sens
@@ -305,7 +354,7 @@ inverse ». L'enregistrement continue (4 h 48 · 8,35 km).</p>
 <section class="fig" id="i14a">
 <div class="shots"><a href="img/14a-detour-saute.png"><img src="img/14a-detour-saute.png" alt="Image 14a" loading="lazy"></a></div>
 <div class="txt">
-<span class="tag reco">Variante A</span><span class="tag q">Q6</span>
+<span class="tag ok">Retenu · 6 A</span>
 <h3>14a — Le crochet du Lac Vert sauté</h3>
 <p><b>Un exemple à part</b>, pas la suite des images 3 à 14 : ici l'aller est passé par le Lac Vert, un aller-retour
 de 0,64 km (12 min) à 3,35 km du parking. L'heure de demi-tour se calcule sur le chemin du retour de la variante. Le
@@ -318,7 +367,7 @@ enregistrement 4 h 53 · 8,84 km. Lacets et boucles ne sont jamais coupés.</p>
 <section class="fig" id="i14b">
 <div class="shots"><a href="img/14b-detour-suivi.png"><img src="img/14b-detour-suivi.png" alt="Image 14b" loading="lazy"></a></div>
 <div class="txt">
-<span class="tag alt">Variante B</span><span class="tag q">Q6</span>
+<span class="tag non">Non retenu · 6 B</span>
 <h3>14b — Le chemin de l'aller, crochet compris</h3>
 <p>Le même exemple à part. Le retour refait le crochet : 0,64 km et 12 min de plus, que l'heure de demi-tour compte :
 demi-tour avant 12:55, à 6,12 km du parking par le sentier ; à 13:51, 1,91 km parcourus, 4,85 km restants, <b>au
@@ -339,14 +388,15 @@ ferait annoncer « Hors de la trace » à tort.</p>
 <span class="tag cur">Aujourd'hui</span>
 <h3>15 — L'écran du partage, samedi 09:05</h3>
 <p>« Partager ma position », « Envoyer une alerte au groupe », les membres, « Messages », « Partager dans le groupe » :
-la page défile en entier ; seul « Inviter » flotte.</p>
+la page défile en entier ; seul « Inviter » flotte. Avec 7 B, il reste ainsi chez le randonneur, pendant la sortie
+aussi.</p>
 </div>
 </section>
 
 <section class="fig" id="i16">
 <div class="shots"><a href="img/16-confier-entree-A.png"><img src="img/16-confier-entree-A.png" alt="Image 16" loading="lazy"></a></div>
 <div class="txt">
-<span class="tag reco">Variante A</span><span class="tag q">Q7, Q13</span>
+<span class="tag non">Non retenu · 7 A</span>
 <h3>16 — « Confier ma sortie » sur l'écran du partage</h3>
 <p>Un bloc sous « Envoyer une alerte au groupe » : <b>« Confier ma sortie · Un membre du groupe est prévenu si vous ne
 rentrez pas »</b>. La page défile comme aujourd'hui : les membres, « Messages » et « Partager dans le groupe » viennent
@@ -357,16 +407,18 @@ dessous ; seul « Inviter » flotte.</p>
 <section class="fig" id="i17">
 <div class="shots"><a href="img/17-confier-entree-B.png"><img src="img/17-confier-entree-B.png" alt="Image 17" loading="lazy"></a></div>
 <div class="txt">
-<span class="tag alt">Variante B</span><span class="tag q">Q7</span>
+<span class="tag ok">Retenu · 7 B</span>
 <h3>17 — Dans le menu Position</h3>
-<p>Au parking, samedi 09:05 : une ligne <b>« Confier ma sortie »</b> sous « Partage de position ».</p>
+<p>Au parking, samedi 09:05 : une ligne <b>« Confier ma sortie »</b> sous « Partage de position », seulement dans un
+groupe « Entre amis » d'au moins deux membres. La toucher ferme le menu et ouvre la feuille « Confier ma sortie »
+par-dessus la carte (images 19 et 20). Une fois la sortie confiée, la ligne devient « Ma sortie » (image 21a).</p>
 </div>
 </section>
 
 <section class="fig" id="i18">
 <div class="shots"><a href="img/18-confier-entree-C.png"><img src="img/18-confier-entree-C.png" alt="Image 18" loading="lazy"></a></div>
 <div class="txt">
-<span class="tag alt">Variante C</span><span class="tag q">Q7</span>
+<span class="tag non">Non retenu · 7 C</span>
 <h3>18 — Au départ de l'enregistrement</h3>
 <p>La fenêtre « Enregistrer une trace » (320 dp, au-dessus du menu Position assombri), une ligne <b>« Veilleur :
 aucun »</b> sous le nom.</p>
@@ -376,11 +428,14 @@ aucun »</b> sous le nom.</p>
 <section class="fig" id="i19">
 <div class="shots"><a href="img/19-confier-feuille.png"><img src="img/19-confier-feuille.png" alt="Image 19" loading="lazy"></a></div>
 <div class="txt">
-<span class="tag reco">Proposé</span><span class="tag q">Q8, Q13</span>
+<span class="tag ok">Retenu · 8 A, 13 A</span><span class="tag q">Refaite sur la carte</span>
 <h3>19 — La feuille « Confier ma sortie »</h3>
 <p>Veilleur Galaxy A54, montré comme dans la liste des membres (son jeton, la pieuvre orange dans son anneau orange, « En
 ligne · Il y a 1 minute ») ; retour prévu aujourd'hui à 17:00 (d'après « Aller vers » et votre allure, avant la
 nuit) ; <b>marge avant l'alarme 30 min</b>, « Son téléphone sonnera à 17:30. » ; l'itinéraire.</p>
+<p>Refaite le 2026-12-09 : ouverte par la ligne du menu Position (image 17), elle se pose sur la carte au parking,
+assombrie, sous la barre d'état d'Android, comme la feuille de départ de l'image 1b. Avant, elle était posée sur l'écran
+du partage de la variante A. La feuille elle-même ne change pas.</p>
 <p>Pourquoi la nuit (17:22) et pas le dernier soleil : l'heure de retour règle l'alarme du veilleur, et la mise en
 garde, quand l'heure choisie passe la nuit, porte sur la lampe. L'alerte de demi-tour (images 3 à 7) garde sa limite,
 le dernier soleil derrière les crêtes, ou l'heure confiée si elle est plus tôt.</p>
@@ -390,41 +445,71 @@ le dernier soleil derrière les crêtes, ou l'heure confiée si elle est plus t�
 <section class="fig" id="i20">
 <div class="shots"><a href="img/20-confier-feuille-suite.png"><img src="img/20-confier-feuille-suite.png" alt="Image 20" loading="lazy"></a></div>
 <div class="txt">
-<span class="tag reco">Proposé</span><span class="tag q">Q9, Q11</span>
+<span class="tag ok">Retenu · 9 A, 11 A</span><span class="tag q">Refaite sur la carte</span>
 <h3>20 — La même, plus bas</h3>
 <p>« Pour les secours », <b>« Ma position pendant la sortie »</b>, <b>« Si Galaxy A54 ne réagit pas »</b>, et « Confier
-à Galaxy A54 ».</p>
+à Galaxy A54 ». Sur la carte, comme l'image 19.</p>
 </div>
 </section>
 
 <section class="fig" id="i21">
 <div class="shots"><a href="img/21-randonneur-pendant.png"><img src="img/21-randonneur-pendant.png" alt="Image 21" loading="lazy"><span>Clair</span></a><a href="img/21-randonneur-pendant-nuit.png"><img src="img/21-randonneur-pendant-nuit.png" alt="Image 21, sombre" loading="lazy"><span>Sombre</span></a></div>
 <div class="txt">
-<span class="tag reco">Proposé</span><span class="tag q">Q12, Q13</span>
-<h3>21 — Chez le randonneur, pendant la sortie</h3>
+<span class="tag non">Non retenu · 7 A</span>
+<h3>21 — Chez le randonneur, pendant la sortie : le bloc de la variante A</h3>
 <p>« Ma sortie · retour prévu 17:00 », « ✓ Confiée à Galaxy A54, reçue à 09:08 », « Son téléphone sonnera à 17:30
-sans nouvelles », <b>« Terminer la sortie »</b> et « Changer l'heure ».</p>
+sans nouvelles », <b>« Terminer la sortie »</b> et « Changer l'heure », sur l'écran du partage. Avec 7 B, ces mots et ces
+boutons passent tels quels dans la feuille « Ma sortie » (image 21b), ouverte par la ligne du menu Position (image 21a).</p>
+</div>
+</section>
+
+<section class="fig" id="i21a">
+<div class="shots"><a href="img/21a-ma-sortie-menu.png"><img src="img/21a-ma-sortie-menu.png" alt="Image 21a" loading="lazy"><span>Clair</span></a><a href="img/21a-ma-sortie-menu-nuit.png"><img src="img/21a-ma-sortie-menu-nuit.png" alt="Image 21a, sombre" loading="lazy"><span>Sombre</span></a></div>
+<div class="txt">
+<span class="tag ok">Retenu · 7 B</span><span class="tag q">Nouveau, à valider</span>
+<h3>21a — Pendant la sortie, le menu Position, 12:05</h3>
+<p>La ligne de l'image 17 devient <b>« Ma sortie · retour prévu 17:00 »</b>, « Confiée à Galaxy A54 · alarme à 17:30 »
+(« Envoyée · en attente de son téléphone » tant que l'alarme n'est pas réglée chez lui) ; elle reste la dernière du
+menu. L'enregistrement tourne : « Revenir par le même chemin » est là aussi (5 A). La pastille d'« Aller vers » est à
+votre allure (2 h 07, arrivée 14:12).</p>
+<p>Le panneau grandit de deux lignes et passe sur le bas de cette pastille : aujourd'hui déjà, le menu peut monter
+jusqu'à 96 dp du haut de l'écran. La petite marque au-dessus de « Positionnement » est le haut de l'icône du marcheur,
+au bout de la ligne cachée de la pastille.</p>
+</div>
+</section>
+
+<section class="fig" id="i21b">
+<div class="shots"><a href="img/21b-ma-sortie-feuille.png"><img src="img/21b-ma-sortie-feuille.png" alt="Image 21b" loading="lazy"><span>Clair</span></a><a href="img/21b-ma-sortie-feuille-nuit.png"><img src="img/21b-ma-sortie-feuille-nuit.png" alt="Image 21b, sombre" loading="lazy"><span>Sombre</span></a></div>
+<div class="txt">
+<span class="tag ok">Retenu · 7 B, 12 A, 13 A</span><span class="tag q">Nouveau, à valider</span>
+<h3>21b — La feuille « Ma sortie »</h3>
+<p>Ouverte par la ligne de l'image 21a, par-dessus la carte : les mots et les boutons du bloc de l'image 21, tels
+quels. « Ma sortie · retour prévu 17:00 », « ✓ Confiée à Galaxy A54, reçue à 09:08 », « Son téléphone sonnera à 17:30
+sans nouvelles », <b>« Terminer la sortie »</b> (seulement à la main, 12 A) et « Changer l'heure » ; ⋮ « Annuler la
+sortie ». Coche verte 3,6:1 sur le fond de la feuille (8,2:1 en sombre).</p>
 </div>
 </section>
 
 <section class="fig" id="i22">
 <div class="shots"><a href="img/22-veilleur-reception.png"><img src="img/22-veilleur-reception.png" alt="Image 22" loading="lazy"><span>Clair</span></a><a href="img/22-veilleur-reception-nuit.png"><img src="img/22-veilleur-reception-nuit.png" alt="Image 22, sombre" loading="lazy"><span>Sombre</span></a></div>
 <div class="txt">
-<span class="tag reco">Proposé</span><span class="tag q">Q13</span>
+<span class="tag ok">Retenu · 13 A</span>
 <h3>22 — Chez le veilleur, à la réception, 09:08</h3>
-<p><b>« Vous veillez sur Pixel 7 »</b>, à la place de « Ma sortie » : « Retour prévu 17:00 · alarme à 17:30 »,
+<p><b>« Vous veillez sur Pixel 7 »</b>, sous « Envoyer une alerte au groupe » : « Retour prévu 17:00 · alarme à 17:30 »,
 « ✓ Alarme réglée sur ce téléphone », « Dernière position reçue à 09:08 », « Sortie terminée », « Voir sur la
 carte ».</p>
-<p>Le ⋮ du bloc ouvre <b>« Je ne peux pas »</b> : une confirmation, puis le refus part au randonneur, dont le bloc
-« Ma sortie » passe en ambre avec « Choisir un autre veilleur » ; l'alarme du veilleur reste réglée tant que le
-téléphone du randonneur n'a pas reçu le refus (spécification, § 4.4).</p>
+<p>Le ⋮ du bloc ouvre <b>« Je ne peux pas »</b> : une confirmation, puis le refus part au randonneur, dont la ligne
+« Ma sortie » du menu Position et sa feuille passent en ambre, avec « Choisir un autre veilleur » ; l'alarme du veilleur
+reste réglée tant que le téléphone du randonneur n'a pas reçu le refus (spécification, § 4.4).</p>
+<p>Le bloc du veilleur reste sur l'écran du partage : la question 7 portait sur l'endroit d'où l'on confie sa sortie,
+et c'est là que mène la notification reçue (image 22b).</p>
 </div>
 </section>
 
 <section class="fig" id="i22b">
 <div class="shots"><a href="img/22b-veilleur-notification.png"><img src="img/22b-veilleur-notification.png" alt="Image 22b" loading="lazy"></a></div>
 <div class="txt">
-<span class="tag reco">Proposé</span><span class="tag q">Q10, Q13</span>
+<span class="tag ok">Retenu · 13 A</span>
 <h3>22b — La notification reçue, téléphone verrouillé</h3>
 <p><b>« Pixel 7 vous confie sa sortie »</b>, « Retour prévu 17:00. Sans nouvelles à 17:30, ce téléphone sonnera. »
 L'alarme est déjà réglée ; la toucher ouvre l'image 22. Schéma de l'écran verrouillé, pas une capture, comme 5b.</p>
@@ -434,7 +519,7 @@ L'alarme est déjà réglée ; la toucher ouvre l'image 22. Schéma de l'écran 
 <section class="fig" id="i23">
 <div class="shots"><a href="img/23-alarme-plein-ecran.png"><img src="img/23-alarme-plein-ecran.png" alt="Image 23" loading="lazy"><span>Clair</span></a><a href="img/23-alarme-plein-ecran-nuit.png"><img src="img/23-alarme-plein-ecran-nuit.png" alt="Image 23, sombre" loading="lazy"><span>Sombre</span></a></div>
 <div class="txt">
-<span class="tag reco">Variante A</span><span class="tag q">Q10, Q13</span>
+<span class="tag ok">Retenu · 10 A</span>
 <h3>23 — 17:30, sans nouvelles : l'alarme en plein écran</h3>
 <p><b>« Pixel 7 n'est pas de retour »</b> ; dernière position reçue à 16:42, à 0,74 km du parking. « Je m'en occupe »,
 « Sortie terminée », « Reporter 30 min ». Schéma, pas une capture (mention en haut de l'image) : l'écran est à
@@ -445,10 +530,11 @@ ToolMap, mais Android décide s'il s'affiche par-dessus l'écran verrouillé, et
 <section class="fig" id="i24">
 <div class="shots"><a href="img/24-alarme-notification.png"><img src="img/24-alarme-notification.png" alt="Image 24" loading="lazy"></a></div>
 <div class="txt">
-<span class="tag alt">Variante B</span><span class="tag q">Q10</span>
+<span class="tag ok">Retenu · repli de 10 A</span>
 <h3>24 — Sans plein écran : la notification qui sonne</h3>
 <p>Sur le téléphone verrouillé, <b>la sonnerie continue jusqu'à ce que vous touchiez la notification</b> (ce n'est pas
-écrit sur l'écran) ; « Je m'en occupe », « Sortie terminée ». C'est aussi la A quand Android refuse le plein écran.
+écrit sur l'écran) ; « Je m'en occupe », « Sortie terminée ». Retenue comme repli de la A, quand Android refuse le
+plein écran ; non retenue comme seule sonnerie (10 B).
 Schéma de l'écran verrouillé, pas une capture, comme 5b.</p>
 </div>
 </section>
@@ -456,7 +542,7 @@ Schéma de l'écran verrouillé, pas une capture, comme 5b.</p>
 <section class="fig" id="i25">
 <div class="shots"><a href="img/25-que-faire.png"><img src="img/25-que-faire.png" alt="Image 25" loading="lazy"></a></div>
 <div class="txt">
-<span class="tag reco">Proposé</span><span class="tag q">Q11</span>
+<span class="tag ok">Retenu · 11 A</span>
 <h3>25 — « Que faire », 17:31</h3>
 <p>La dernière position reçue (16:42, il y a 49 min ; 45.92824, 6.87491 ; altitude 1108 m, batterie 4 %),
 l'itinéraire, « Appeler le 112 », « Appeler Pixel 7 », et <b>« Quoi dire au 112 »</b>, prêt à lire, avec les
