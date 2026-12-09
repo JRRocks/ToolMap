@@ -420,51 +420,64 @@ Sous le profil, l'altitude de A et sa source (« 2525 m, altitude du waypoint »
 - **En ligne**, les tuiles d'altitude se lisent au besoin à travers l'intercepteur (tuiles enregistrées d'abord).
 - **Hors ligne**, il faut les altitudes autour de la zone, pas seulement sur elle : ombre et vue regardent jusqu'à 30 et
   60 km. Pour une zone de 10 × 10 km : zoom 13 sur la zone + 3 km, zoom 12 + 6 km, zoom 11 + 12 km, zoom 10 + 30 km,
-  zoom 9 + 60 km, soit environ 110 tuiles et **14 Mo** (12 Mo pour 5 km, 23 Mo pour 20 km, 49 Mo pour 40 km ; tuiles de
-  montagne de 124 à 149 Kio). Ces tailles sont celles d'une zone mal placée dans la grille des tuiles (une tuile de plus
-  par côté, `measure_multires.py`) : selon sa place, une zone de 10 × 10 km en demande 68 à 109 (médiane 87, sur 400
-  zones des Alpes tirées au hasard), et celle de la session `p41-sortie` 90, soit 11,4 Mo
-  (`tools/relief/zone_tiles.py`).
+  zoom 9 + 60 km, soit environ 110 tuiles et **14 Mo** (12 Mo pour 5 km, 23 Mo pour 20 km, 49 Mo pour 40 km ;
+  `measure_multires.py`, au poids moyen des tuiles de montagne mesurées à chaque zoom, de 124 à 149 Kio). Ces tailles
+  sont celles d'une zone mal placée dans la grille des tuiles (une tuile de plus par côté) : selon sa place, une zone de
+  10 × 10 km en demande 68 à 109 (médiane 87), soit 8,6 à 13,8 Mo à 124 Kio la tuile, sur 400 zones des Alpes tirées au
+  hasard (`tools/relief/zone_tiles.py --draw`) ; celle de la session `p41-sortie` en demande 90, soit 11,4 Mo
+  (`zone_tiles.py`).
 - Le panneau « Enregistrer une zone » a déjà une ligne « Altitudes (pour …) » quand une carte selon l'altitude en a
-  besoin (P20). **Retenu** (question 7, restée sans réponse le 2026-12-08, reposée, puis réponse de l'utilisateur du
-  2026-12-09 : « Soleil et vue (N3, N6) — 7. les altitudes hors ligne : a, ligne Altitudes dans Enregistrer une
-  zone ») : la même ligne, cochée quand l'outil « Soleil et vue » a servi, avec le libellé « Altitudes (soleil, vue) »
-  et la taille ci-dessus. C'est un changement visible : aperçus 07d et 07e de la session `p41-sortie` (sa question 17),
-  puis 28 à 31 ici (questions 10 et 11, ci-dessous) ; le code de la tâche P41.4.6 attend leur validation. Avec la
-  réponse c de la question 6, cette ligne sert aussi à l'alerte de demi-tour hors réseau (§ 11.1). **Ce que la réponse
-  retire** : la variante b (pas de ligne en plus, et hors ligne des outils réduits aux altitudes déjà enregistrées par
-  les cartes selon l'altitude).
-- **Même source que la ligne des cartes selon l'altitude** (remarque de la session maître du 2026-12-09, après le
+  besoin (P20) : ici « Altitudes (pour IGN Pentes (montagne)) », écrite « Altitudes (pour IGN Pentes) » dans la suite.
+  **Retenu** (question 7, restée sans réponse le 2026-12-08, reposée, puis réponse de l'utilisateur du 2026-12-09 :
+  « Soleil et vue (N3, N6) — 7. les altitudes hors ligne : a, ligne Altitudes dans Enregistrer une zone ») : les
+  altitudes de l'outil passent par une ligne « Altitudes » de ce panneau, cochée quand l'outil « Soleil et vue » a
+  servi. Sous quelle forme est la question 10 (ci-dessous) : une ligne de plus, « Altitudes (soleil, vue) », qui compte
+  ce qu'elle ajoute aux tuiles des autres lignes (10 a), ou « Altitudes (pour IGN Pentes) » élargie aux besoins de
+  l'outil (10 b) ; et le résumé de « Cartes » repliée, la question 11. C'est un changement visible : aperçus 07d et 07e
+  de la session `p41-sortie` (sa question 17), puis 26 à 32 ici ; le code de la tâche P41.4.6 attend leur validation.
+  Avec la réponse c de la question 6, cette ligne sert aussi à l'alerte de demi-tour hors réseau (§ 11.1). **Ce que la
+  réponse retire** : la variante b (pas de ligne en plus, et hors ligne des outils réduits aux altitudes déjà
+  enregistrées par les cartes selon l'altitude).
+- **Même source que « Altitudes (pour IGN Pentes) »** (remarque de la session maître du 2026-12-09, après le
   contre-essai de la session `p41-sortie`, qui dessine la ligne pour sa question 17, images 07d et 07e) : « Altitudes
-  (soleil, vue) » et « Altitudes (pour IGN Pentes (montagne)) » lisent la même source `terrarium`. Sur la zone de la
-  sortie (10 × 10 km, IGN Pentes (montagne) au-dessus de 1500 m et OpenTopoMap), la ligne des cartes demande 36 tuiles
-  (zooms 1 à 13 sur la zone), celle de l'outil 90 (zooms 9 à 13 sur la zone et ses marges), et 28 sont les mêmes (la
-  zone aux zooms 9 à 13) : 98 tuiles différentes (`tools/relief/zone_tiles.py`, la règle de `TilePlanner.count`). Une
-  tuile ne se télécharge et ne se compte qu'une fois : le total de 07d (635 tuiles, 22,3 Mo) en compte 28 deux fois.
-  **Proposé (question 10 a, en attente du choix de l'utilisateur)** : une ligne de plus, qui compte ce qu'elle ajoute
-  aux lignes au-dessus d'elle : ici 62 tuiles et 7,9 Mo, ou 90 tuiles et 11,4 Mo quand la ligne des cartes est
-  décochée ; total 607 tuiles et 22,6 Mo (image 28). Chaque usage garde sa case. Variante (10 b) : la ligne des cartes
-  élargie aux besoins de l'outil, « Altitudes (pour IGN Pentes (montagne), soleil, vue) » sur deux lignes, 98 tuiles,
-  12,4 Mo, même total, une seule case pour les deux usages (image 29). Pour le code : avec a comme avec b, une source
-  d'altitude a une étendue par zoom (la zone, ou la zone et ses marges), quand `ZoneRequest` n'a qu'une forme pour
-  toutes les sources ; a demande en plus qu'une ligne d'« Enregistrer une zone » ne soit plus repérée par sa source
-  (`AreaRow`, `setAreaChecked`, `rowFigures` : deux lignes `terrarium`).
-- **Le poids d'une tuile d'altitude** : 124 Kio, la plus petite des tuiles de montagne mesurées (§ 10), tant qu'aucune
-  n'est enregistrée pour en faire la moyenne. Aujourd'hui l'estimation compte 20 Ko, le poids d'une tuile de carte
-  (`TilePlanner.DEFAULT_TILE_BYTES`) : la ligne « Altitudes (pour IGN Pentes (montagne)) » annonce 720 Ko pour environ
-  4,6 Mo (images 07c et 27). Corrigé avec la tâche P41.4.6 ; les images 28 à 31 comptent ainsi.
+  (soleil, vue) » et « Altitudes (pour IGN Pentes) » lisent la même source `terrarium`. Sur la zone de la sortie (10 ×
+  10 km, IGN Pentes (montagne) au-dessus de 1500 m et OpenTopoMap), « Altitudes (pour IGN Pentes) » demande 36 tuiles
+  (zooms 1 à 13 sur la zone), l'outil 90 (zooms 9 à 13 sur la zone et ses marges), et 28 sont les mêmes (la zone aux
+  zooms 9 à 13) : 98 tuiles différentes (`tools/relief/zone_tiles.py`, la règle de `TilePlanner.count`). Une tuile ne se
+  télécharge et ne se compte qu'une fois : le total de 07d (635 tuiles, 22,3 Mo) en compte 28 deux fois. **Sans la ligne
+  de l'outil**, avec P41.4.6 (124 Kio la tuile d'altitude) : 545 tuiles et 14,8 Mo (10,9 Mo aujourd'hui, à 20 Ko la
+  tuile d'altitude : 07c et 07e). **Proposé (question 10 a, en attente du choix de l'utilisateur)** : une ligne de plus,
+  qui compte ce qu'elle ajoute aux lignes au-dessus d'elle : ici 62 tuiles et 7,9 Mo (pas 90 et 11,4), ou 90 tuiles et
+  11,4 Mo quand « Altitudes (pour IGN Pentes) » est décochée ; total 607 tuiles et 22,6 Mo (image 28). Chaque usage
+  garde sa case. Variante (10 b) : « Altitudes (pour IGN Pentes) » élargie aux besoins de l'outil, « Altitudes (pour IGN
+  Pentes (montagne), soleil, vue) » sur deux lignes, 98 tuiles, 12,4 Mo, même total, une seule case pour les deux usages
+  (image 29). Le total monte de 22,3 à 22,6 Mo quand les tuiles baissent de 635 à 607 : les 36 tuiles d'« Altitudes
+  (pour IGN Pentes) » comptent 124 Kio au lieu de 20 Ko (+3,85 Mo), et les 28 tuiles comptées deux fois sortent
+  (−3,56 Mo ; `zone_tiles.py`). Pour le code : avec a comme avec b, une source d'altitude a une étendue par zoom (la
+  zone, ou la zone et ses marges), quand `ZoneRequest` n'a qu'une forme pour toutes les sources ; a demande en plus
+  qu'une ligne d'« Enregistrer une zone » ne soit plus repérée par sa source (`AreaRow`, `setAreaChecked`,
+  `rowFigures` : deux lignes `terrarium`).
+- **Le poids d'une tuile d'altitude** : 124 Kio, la plus petite des tuiles de montagne mesurées (124 à 149 Kio, premier
+  point ci-dessus), tant que moins de 20 tuiles de la source sont enregistrées pour en faire la moyenne
+  (`ZoneEstimator`, `MIN_SAMPLE`) ; au-delà, la moyenne, comme pour une carte. Aujourd'hui l'estimation compte alors 20
+  Ko, le poids d'une tuile de carte (`TilePlanner.DEFAULT_TILE_BYTES`) : « Altitudes (pour IGN Pentes) » annonce 720 Ko
+  pour environ 4,6 Mo (images 07c et 27). Corrigé avec la tâche P41.4.6 ; les images 28 à 32 comptent ainsi.
 - **Comment l'utilisateur voit la ligne** (seconde remarque) : « Cartes » est repliée à l'ouverture du panneau, et son
   résumé ne nomme que les cartes (« IGN Pentes (montagne), OpenTopoMap · 2 sur 2 », image 26) : les altitudes ne sont
   que dans le total. Dépliée, la liste a 216 dp de haut, trois lignes (image 27) : une 4e se voit en faisant défiler.
   **Proposé (question 11 a, en attente du choix)** : le résumé nomme les altitudes, avec le poids de celles à
   télécharger, dès qu'une ligne d'altitudes cochée en a : « IGN Pentes (montagne), OpenTopoMap · 2 sur 2 · altitudes
-  12,4 Mo » (image 30). La mention passe à la ligne d'un bloc, et ce sont les noms des cartes qui se coupent quand la
-  place manque, jamais elle. Elle vaut aussi pour la seule ligne des cartes selon l'altitude. Variante (11 b) : comme
-  aujourd'hui (image 31). Avec a comme avec b, la liste dépliée ne change pas (216 dp, défilement) ; avec 10 b, la ligne
-  élargie prend deux lignes de texte et la liste défile déjà avec deux cartes.
+  12,4 Mo » (image 30). La mention passe à la ligne d'un bloc, et quand la place manque, ce sont les noms des cartes qui
+  se coupent, jamais « 2 sur 2 » ni la mention (image 32, quatre cartes : « … IGN Phot… · 4 sur 4 · altitudes
+  12,4 Mo »). **À coder avec P41.4.6** : aujourd'hui le résumé tient en deux lignes et se coupe à la fin
+  (`SaveAreaPanel.kt`, `maxLines = 2`, points de suspension), ce qui couperait la mention ; il faut mesurer le texte et
+  raccourcir d'abord les noms. Elle vaut aussi quand « Altitudes (pour IGN Pentes) » est la seule ligne d'altitudes.
+  Variante (11 b) : comme aujourd'hui (image 31). Avec a comme avec b, la liste dépliée ne change pas (216 dp,
+  défilement) ; avec 10 b, la ligne élargie prend deux lignes de texte et la liste défile déjà avec deux cartes (image
+  29 : telle qu'elle s'ouvre, la frise des zooms de cette ligne est sous le bord).
 - **Pour un point seul** (l'horizon de la fiche, le point d'arrivée de l'alerte de demi-tour) : zoom 13 jusqu'à 3 km,
-  puis les mêmes bandes jusqu'à 60 km, soit environ 60 tuiles et **8 Mo** au plus (32 à 59 tuiles selon la place du
-  point, médiane 45, même tirage).
+  puis les mêmes bandes jusqu'à 60 km, soit environ 60 tuiles et **8 Mo** au plus, à 124 Kio la tuile (32 à 59 tuiles
+  selon la place du point, médiane 45, sur 400 points tirés de même : 7,5 Mo au plus à 124 Kio, 9,0 Mo à 149 Kio).
 - **Altitudes manquantes** : rien n'est inventé. L'horizon s'arrête à la dernière bande lue et la fiche le dit (« relief
   pris en compte jusqu'à 12 km : altitudes manquantes au-delà ») ; une tuile d'ombre ou de vue dont les altitudes
   proches manquent n'est pas dessinée (la carte reste nette à cet endroit) et le panneau affiche « Altitudes

@@ -1,6 +1,6 @@
     // ---- p41-relief, questions 10 and 11 -------------------------------------------------------------------------
     // Put by tools/relief/zone/apply.py (branch of p41-relief) into a scratch copy of this test, branch
-    // claude/gifted-bell-dgm6e5 at d3ae078: images 26 to 31 of docs/previews/p41-relief. Never pushed here.
+    // claude/gifted-bell-dgm6e5 at d3ae078: images 26 to 32 of docs/previews/p41-relief. Never pushed here.
 
     /** 26: « Enregistrer une zone » today at its opening, « Cartes » folded. */
     @Test
@@ -14,7 +14,10 @@
     @Test
     fun p41ReliefTwoRows() = p41Relief("28-zone-deux-lignes", P41Variant.TWO_ROWS, unfold = true)
 
-    /** 29: question 10 b, the row of the maps widened to the needs of the tool. */
+    /**
+     * 29: question 10 b, the row of the maps widened to the needs of the tool. The list as it opens, from the top: it
+     * scrolls by 14 dp only, too little to hide the title of the first row, which a scrolled list would cut in two.
+     */
     @Test
     fun p41ReliefOneRow() = p41Relief("29-zone-une-ligne", P41Variant.ONE_ROW, unfold = true)
 
@@ -26,6 +29,17 @@
     /** 31: question 11 b, folded as today: the elevation tiles only in the total. */
     @Test
     fun p41ReliefFoldedPlain() = p41Relief("31-zone-replie-sans-mention", P41Variant.TWO_ROWS, unfold = false)
+
+    /** 32: question 11 a when the summary does not hold in two lines: four maps, their names cut, the mention whole. */
+    @Test
+    fun p41ReliefFoldedCut() =
+        p41Relief(
+            "32-zone-replie-noms-coupes",
+            P41Variant.TWO_ROWS,
+            unfold = false,
+            mention = true,
+            under = listOf("ign-ortho", "osm"),
+        )
 
     private enum class P41Variant { TODAY, TWO_ROWS, ONE_ROW }
 
@@ -61,13 +75,17 @@
         variant: P41Variant,
         unfold: Boolean,
         mention: Boolean = false,
+        under: List<String> = emptyList(),
     ) {
         val out = folder()
         val fixture = MapsPanelFixture(builtin = true)
+        // With more maps (32), the summary cuts their names first, as P41.4.6 is to code it (SaveAreaPanel.kt here).
+        P41Summary.keepTail = under.isNotEmpty()
         try {
             ShadowStatFs.registerStats(RuntimeEnvironment.getApplication().filesDir, 1_250_000, 1_220_000, 1_220_000)
             val vm = fixture.vm
             for (layer in vm.state.value.stack.topToBottom()) vm.removeLayer(layer.id)
+            for (id in under) vm.addLayer(id)
             vm.addLayer("opentopomap")
             vm.addLayer("ign-pentes")
             val slopes = vm.state.value.stack.topToBottom().first { it.sourceId == "ign-pentes" }
@@ -118,24 +136,63 @@
             if (unfold) {
                 rule.onNodeWithText("Cartes").performClick()
                 rule.waitForIdle()
-                val target = if (variant == P41Variant.TWO_ROWS) "Altitudes ($RELIEF_FOR)" else "Altitudes (pour"
-                rule.onNode(hasText(target, substring = true)).performScrollTo()
-                rule.waitForIdle()
+                if (variant != P41Variant.ONE_ROW) {
+                    val target = if (variant == P41Variant.TWO_ROWS) "Altitudes ($RELIEF_FOR)" else "Altitudes (pour"
+                    rule.onNode(hasText(target, substring = true)).performScrollTo()
+                    rule.waitForIdle()
+                }
             }
             val edge = 4 * density
             val outset = Rect(edge, edge, edge, edge)
-            val marked =
+            // Around words in a line of small text, 1.5 dp thick: 2 dp clear of the descenders of the line above,
+            // 1 dp of its own capitals (30, 32: 9 px between the two lines).
+            val words3 = Rect(3 * density, -0.5f * density, 3 * density, 0f)
+            // 32: the mention follows « 4 sur 4 · » on its line: 2 dp clear of the « · », 1.5 dp of the « a ».
+            val after = Rect(2.5f * density, -0.5f * density, 3 * density, 0f)
+            // Around « 4,6 Mo » (28), as thin: 2 dp clear of the « · » before it, 1.5 dp of the « 4 », 5 dp of the
+            // title, 7 of the strip.
+            val wide = Rect(2.5f * density, 2 * density, 3 * density, 2 * density)
+            val corner = 12 * density
+            val small = 6 * density
+            val marks =
                 when {
-                    unfold && variant == P41Variant.TWO_ROWS -> row("Altitudes ($RELIEF_FOR)") to "NOUVEAU"
-                    unfold && variant == P41Variant.ONE_ROW -> row("Altitudes (pour", substring = true) to "MODIFIÉE"
-                    mention -> p41TextBox(words) to "NOUVEAU"
-                    else -> null
+                    unfold && variant == P41Variant.TWO_ROWS -> {
+                        val maps = ui.rows.first { it.isElevation && it.source.id != RELIEF_ID }
+                        val weight = formatBytes(ready.perSource.getValue(maps.source.id).bytes)
+                        listOf(
+                            MarkedArea(row("Altitudes ($RELIEF_FOR)"), outset, true, corner, "NOUVEAU"),
+                            MarkedArea(p41TextBox(weight), wide, true, small, "MODIFIÉE", beside = true, thin = true),
+                        )
+                    }
+
+                    unfold && variant == P41Variant.ONE_ROW -> {
+                        listOf(MarkedArea(row("Altitudes (pour", substring = true), outset, true, corner, "MODIFIÉE"))
+                    }
+
+                    mention -> {
+                        // Beside the outline (30); above its right end when the mention ends a full line (32).
+                        val full = under.isNotEmpty()
+                        val box = p41TextBox(words)
+                        listOf(
+                            MarkedArea(
+                                box,
+                                if (full) after else words3,
+                                true,
+                                small,
+                                "NOUVEAU",
+                                beside = !full,
+                                above = full,
+                                thin = true,
+                            ),
+                        )
+                    }
+
+                    else -> {
+                        emptyList()
+                    }
                 }
-            if (marked != null) {
-                val (bounds, tag) = marked
-                val around = if (mention) Rect(3 * density, 2 * density, 3 * density, 2 * density) else outset
-                val corner = (if (mention) 6 else 12) * density
-                rule.runOnIdle { checkNotNull(board).marks["p41"] = MarkedArea(bounds, around, true, corner, tag, beside = mention) }
+            if (marks.isNotEmpty()) {
+                rule.runOnIdle { marks.forEachIndexed { i, mark -> checkNotNull(board).marks["p41-$i"] = mark } }
                 rule.waitForIdle()
             }
             save(rule.onRoot().captureToImage(), out, name)
@@ -152,6 +209,7 @@
             }
             File(out, "$name.figures.json").writeText(figures.toString(2))
         } finally {
+            P41Summary.keepTail = false
             fixture.close()
         }
     }

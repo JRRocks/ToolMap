@@ -11,10 +11,10 @@ Livré :
 | Fichier | Contenu |
 |---|---|
 | `docs/specs/relief-soleil-vue.md` | La spécification : soleil, altitudes par bandes, horizon et soleil derrière les crêtes, ombre en calque, champ de vision, ligne de vue, moteur natif, hors ligne, mesures, interfaces pour P41.6 et P41.12. |
-| `docs/previews/p41-relief/index.html`, `img/` | 26 aperçus (PNG, ou JPEG pour ceux posés sur une capture, de 412 px CSS, 411 pour 26 à 31, à l'échelle 2, et leur HTML) : 8 écrans d'aujourd'hui (rendus et captures de l'application), 18 proposés ; ceux de la question 9 (16, 18, 21, 23 et 25) sont posés sur des captures de l'application sur OpenStreetMap (§ 20), avec les crédits des cartes sous chaque écran (§ 21) ; ceux des questions 10 et 11 (26 à 31) sont des rendus du vrai panneau « Enregistrer une zone » (§ 22). |
+| `docs/previews/p41-relief/index.html`, `img/` | 27 aperçus (PNG, ou JPEG pour ceux posés sur une capture, de 412 px CSS, 411 pour 26 à 32, à l'échelle 2, et leur HTML) : 8 écrans d'aujourd'hui (rendus et captures de l'application), 19 proposés ; ceux de la question 9 (16, 18, 21, 23 et 25) sont posés sur des captures de l'application sur OpenStreetMap (§ 20), avec les crédits des cartes sous chaque écran (§ 21) ; ceux des questions 10 et 11 (26 à 32) sont des rendus du vrai panneau « Enregistrer une zone » (§ 22). |
 | `docs/previews/p41-relief/questions.md` | 11 questions numérotées, réponse recommandée en premier, image à regarder ; sous les questions 1 à 9, la réponse de l'utilisateur (2026-12-08 ou 2026-12-09), mot pour mot ; 10 et 11 attendent son choix (§ 22). |
 | `docs/previews/p41-relief/carte/`, `rendus/` | Fonds des aperçus calculés depuis les altitudes (`make_previews.py`), fonds et chiffres de la question 9 tirés des captures sur OpenStreetMap (`slope_layers.py` : `pentes*.jpg`, `boutons.png`, `pentes.js`) et rendus Robolectric des écrans actuels et du panneau « Enregistrer une zone » (questions 10 et 11, § 22). |
-| `tools/relief/` | Le prototype (Python, Rust, Java) et son mode d'emploi, hors du build ; le compte des tuiles d'altitude d'une zone (`zone_tiles.py`) et les rendus des images 26 à 31 (`zone/`, § 22). |
+| `tools/relief/` | Le prototype (Python, Rust, Java) et son mode d'emploi, hors du build ; le compte des tuiles d'altitude d'une zone et des totaux du panneau, et le tirage de 400 zones et 400 points (`zone_tiles.py`), et les rendus des images 26 à 32 (`zone/`, § 22). |
 
 Aucun fichier de l'application, du journal, du plan, des décisions ni `version.properties` n'a été touché par cette
 session (la fusion du § 21 apporte ceux de la branche de conception).
@@ -137,7 +137,7 @@ l'écran (les aperçus de cette session, une fois choisis, en tiennent lieu).
 | P41.4.3 | Ombre et pentes au soleil (question 2 b) : `ShadowSweep` en Kotlin (référence), avec l'éclairement des pentes pour l'orange, noyau Rust `reliefShadow`, parité, mesure sur l'émulateur. | `EngineParityTest` au bit près sur grilles et soleils tirés au hasard, ombre et orange ; ≥ 99,5 % de pixels identiques au lancer de rayons de référence ; une pente plane face au soleil reçoit l'orange attendu (formule de la spécification § 6.2) ; temps par tuile mesuré sur l'émulateur (Kotlin et Rust), ombre et orange ensemble, et consigné ; le noyau qui refuse retombe sur Kotlin et le signale. |
 | P41.4.4 | `:data` : calque `relief-shadow` (ombre et orange) servi par `TileInterceptor` (soleil dans l'adresse), calcul par tuile d'altitude, découpe aux zooms 14 à 17, altitudes manquantes ; si la proposition de la spécification § 13 est retenue, l'ombre de maintenant dans un favori, au pas de 5 minutes. | Tuile identique à la référence pour une position du soleil ; hors ligne, aucune requête réseau ; altitudes absentes : tuile non dessinée et `Problems.expected` ; tests d'adresse et de découpe. |
 | P41.4.5 | `:app` : l'outil « Soleil et vue » (onglets), onglet Soleil (date, curseur, légende « Ombre du relief » et « Soleil de face »), calque de l'ombre et de l'orange (2 b, aperçu 8), fiche du point avec la bande d'horizon (3 a, aperçu 9), ligne « Soleil et vue d'ici » du menu d'un point sous « Mesurer depuis ici » (1 b, aperçu 3) ; l'outil part du waypoint ou de la position sous le point central (spécification § 1). | Rendus Robolectric conformes aux aperçus validés (3 et 8 le 2026-12-08, 9 le 2026-12-09) ; capture de l'émulateur à côté de l'aperçu ; bande d'un jour d'été conforme à l'aperçu 15 (écart : nouvel aperçu) ; ombre et orange par-dessus une couche de pentes, sans note ni « Masquer » (9 b, spécification § 6.2), conformes aux aperçus 18, 21 et 25 (refaits sur OpenStreetMap, § 20) ; légende du panneau aux couleurs de la spécification § 13 ; ombre recalculée au lâcher du curseur ; `docs/specs/ui-index.md` à jour. |
-| P41.4.6 | Hors ligne : la ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » (question 7 a, 2026-12-09), telle que les questions 10 et 11 la fixeront (une ligne de plus ou la ligne des cartes élargie ; le résumé de « Cartes »), après leurs aperçus validés ; une étendue par zoom pour la source d'altitude ; 124 Kio la tuile d'altitude quand aucune n'est enregistrée pour la moyenne (spécification § 9). | Taille annoncée à 20 % près de la taille téléchargée ; chaque tuile comptée et téléchargée une fois ; rendus conformes aux images retenues parmi 28 à 31 ; l'outil marche hors ligne sur la zone enregistrée et dit « Altitudes manquantes » ailleurs. |
+| P41.4.6 | Hors ligne : la ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » (question 7 a, 2026-12-09), telle que les questions 10 et 11 la fixeront (une ligne de plus, ou « Altitudes (pour IGN Pentes) » élargie ; le résumé de « Cartes », qui coupe d'abord les noms des cartes), après leurs aperçus validés ; une étendue par zoom pour la source d'altitude ; 124 Kio la tuile d'altitude tant que moins de 20 tuiles de la source sont enregistrées pour la moyenne (`MIN_SAMPLE`, spécification § 9). | Taille annoncée à 20 % près de la taille téléchargée ; chaque tuile comptée et téléchargée une fois ; rendus conformes aux images retenues parmi 28 à 32 (avec 11 a, « n sur n » et la mention entiers quand la place manque, image 32) ; l'outil marche hors ligne sur la zone enregistrée et dit « Altitudes manquantes » ailleurs. |
 | P41.5.1 | `:core` : `Viewshed` (résultat polaire, dégagement en mètres, réfraction lumière ou radio) et `LineOfSight`, le sol lu au mètre sur les 100 premiers mètres, l'œil sur `max(relief, altitude connue)` (question 8) ; noyau Rust `viewshedRays` et parité. | Sur un plan, l'horizon visible est à `√(2Rh / (1 − k))` à 1 % près ; un mur cache ce qu'il doit, dans toutes les directions ; A voit B si et seulement si B voit A à hauteurs égales ; bandes ≥ 98 % identiques au zoom 13 partout ; pour des points P tirés au hasard autour d'un sommet, d'un fond de vallée et d'une pente, le champ de vision en P et `LineOfSight(A, P)` donnent le même verdict, sauf à quelques mètres de la limite (comme `tools/relief/test_view.py`) ; depuis des sommets abaissés par le relief, avec leur altitude connue, même verdict qu'un relief plus fin sur au moins 5 points de pourcentage de plus qu'avec le relief seul (`tools/relief/near_field.py` : 90,8 % au lieu de 84,7 %) ; une altitude connue plus basse que le relief ne change rien ; l'altitude de la position n'est prise qu'une fois son incertitude retranchée ; parité au bit près. |
 | P41.5.2 | `:data` : calque `relief-view`, du résultat polaire aux tuiles sans trigonométrie. | Tuile conforme au résultat polaire ; parité ; cache par observateur et réglages. |
 | P41.5.3 | `:app` : onglets Vue et Ligne de vue : visible coloré (4 a), une personne visée au départ (5 a), altitude connue du point (8 a), par-dessus une couche de pentes (9 b) ; profil d'altitude existant avec la ligne de vue (aperçus 11 et 14). | Rendus conformes aux aperçus validés, capture de l'émulateur ; verdict et dégagement justes sur un cas de test ; le panneau dit l'altitude de départ et sa source (waypoint, position, relief). |
@@ -381,7 +381,7 @@ retenue (statut en tête, § 1, 2, 5, 6.2, 6.3, 7.1, 8, 9 et 11.1).
 | 4. Le champ de vision | a | Visible coloré en sarcelle | 11 |
 | 5. Ce que la vue cherche à voir | a | Une personne debout (1,7 m) au départ, le sol au choix | 11 |
 | 6. L'heure limite du demi-tour | c | Dernier soleil derrière les crêtes au point d'arrivée, repli écrit (§ 14.2) | aucun : écrans de `p41-sortie` |
-| 7. Les altitudes hors ligne | sans réponse ; a le 2026-12-09 | Reposée par la session maître, puis ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » (§ 18, spécification § 9) | 07d et 07e de `p41-sortie`, puis 28 à 31 : questions 10 et 11 (§ 22) |
+| 7. Les altitudes hors ligne | sans réponse ; a le 2026-12-09 | Reposée par la session maître, puis ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » (§ 18, spécification § 9) | 07d et 07e de `p41-sortie`, puis 28 à 32 : questions 10 et 11 (§ 22) |
 | 8. L'altitude d'où part la vue | a | Altitude connue du point : waypoint, ou position moins son incertitude | 11 et 14 |
 | 9. L'ombre sur une couche de pentes (posée le 2026-12-08) | b le 2026-12-09 | Tout au-dessus : l'ombre, l'orange et le visible par-dessus les couches de pentes, sans note ni « Masquer » (§ 19, spécification § 6.2) | 16, 18, 21, 23 et 25, refaits sur OpenStreetMap (§ 20), montrés à l'utilisateur sans choix (§ 21) |
 
@@ -922,70 +922,130 @@ arrêté ; pas de code.
 ### 22.1 Les tuiles et leur poids
 
 - **Comptées** (`tools/relief/zone_tiles.py`, la règle de `TilePlanner.count` ; zone de `tools/sortie/zone.json`, 9,99 ×
-  10,00 km) : la ligne d'IGN Pentes demande 36 tuiles (une par zoom de 1 à 8, puis 1, 1, 4, 6 et 16 aux zooms 9 à 13),
-  celle de l'outil 90 (9, 9, 16, 20 et 36 aux zooms 9 à 13), dont 28 communes, la zone aux zooms 9 à 13 : 98 tuiles
+  10,00 km) : « Altitudes (pour IGN Pentes) » demande 36 tuiles (une par zoom de 1 à 8, puis 1, 1, 4, 6 et 16 aux zooms
+  9 à 13), l'outil 90 (9, 9, 16, 20 et 36 aux zooms 9 à 13), dont 28 communes, la zone aux zooms 9 à 13 : 98 tuiles
   différentes. Le total de 07d (635 tuiles, 22,3 Mo) en compte 28 deux fois, et ses deux lignes d'altitudes à deux poids
   (20 Ko et 124 Kio la tuile).
 - **Le poids d'une tuile d'altitude** : sans 20 tuiles enregistrées de la source pour faire la moyenne (`ZoneEstimator`,
   `MIN_SAMPLE`), l'estimation compte 20 Ko (`TilePlanner.DEFAULT_TILE_BYTES`), le poids d'une tuile de carte ; une tuile
-  Terrarium de montagne pèse 124 à 149 Kio (spécification § 10). Aujourd'hui, la ligne d'IGN Pentes annonce donc 720 Ko
-  pour environ 4,6 Mo (07c, 27). La spécification (§ 9) fixe 124 Kio sans moyenne, avec P41.4.6.
+  Terrarium de montagne pèse 124 à 149 Kio (spécification § 9, premier point). Aujourd'hui, « Altitudes (pour IGN
+  Pentes) » annonce donc 720 Ko pour environ 4,6 Mo (07c, 27). Avec P41.4.6, la spécification (§ 9) compte 124 Kio tant
+  que la moyenne manque, la moyenne ensuite.
 - **Les tailles du § 9** (14 Mo pour 10 × 10 km, 8 Mo pour un point) venaient de `measure_multires.py`, qui compte une
   tuile de plus par côté : la pire place dans la grille. Sur 400 zones de 10 × 10 km tirées au hasard dans les Alpes, 68
-  à 109 tuiles (médiane 87) ; pour un point, 32 à 59 (médiane 45). Le § 9 le dit.
+  à 109 tuiles (médiane 87), soit 8,6 à 13,8 Mo à 124 Kio la tuile ; pour un point, 32 à 59 (médiane 45), 7,5 Mo au plus
+  à 124 Kio, 9,0 Mo à 149 Kio : les « 8 Mo au plus » d'un point comptent 124 Kio la tuile (`zone_tiles.py --draw`). Le
+  § 9 le dit.
 
 ### 22.2 Une ligne de plus, ou la même ligne élargie (question 10)
 
 - **Recommandé, a : une ligne de plus, qui compte ce qu'elle ajoute** aux lignes au-dessus d'elle (62 tuiles, 7,9 Mo ;
-  90 tuiles et 11,4 Mo si la ligne d'IGN Pentes est décochée) ; le total compte chaque tuile une fois (607 tuiles,
-  22,6 Mo). Chaque usage garde sa case, comme la réponse 7 a le veut (la ligne de l'outil cochée quand il a servi, celle
-  d'IGN Pentes avec sa carte) ; les libellés restent courts ; la mise en page est celle de 07d et 07e, seuls les
-  chiffres changent (28).
-- **b : la ligne des cartes élargie** (98 tuiles, 12,4 Mo, même total) : une ligne de moins et le modèle d'aujourd'hui
-  (une ligne par source), mais une case pour deux usages (la décocher retire aussi les altitudes dont IGN Pentes a
-  besoin hors ligne) et un libellé sur deux lignes, qui fait défiler la liste dès deux cartes (29).
+  90 tuiles et 11,4 Mo si « Altitudes (pour IGN Pentes) » est décochée) ; le total compte chaque tuile une fois (607
+  tuiles, 22,6 Mo). Chaque usage garde sa case, comme la réponse 7 a le veut (la ligne de l'outil cochée quand il a
+  servi, « Altitudes (pour IGN Pentes) » avec sa carte) ; les libellés restent courts ; la mise en page est celle de 07d
+  et 07e, seuls les chiffres changent (28).
+- **b : « Altitudes (pour IGN Pentes) » élargie** (98 tuiles, 12,4 Mo, même total) : une ligne de moins et le modèle
+  d'aujourd'hui (une ligne par source), mais une case pour deux usages (la décocher retire aussi les altitudes dont IGN
+  Pentes a besoin hors ligne) et un libellé sur deux lignes, qui fait défiler la liste dès deux cartes (29).
+- **Les totaux** (`zone_tiles.py`, avec P41.4.6 : 124 Kio la tuile d'altitude) : sans la ligne de l'outil, 545 tuiles
+  et 14,8 Mo (10,9 Mo aujourd'hui) ; avec elle, en a comme en b, 607 tuiles et 22,6 Mo : l'outil ajoute 62 tuiles et
+  7,9 Mo, et non 90 et 11,4 comme en 07d. Le total monte de 22,3 à 22,6 Mo quand les tuiles baissent de 635 à 607 : les
+  36 tuiles d'« Altitudes (pour IGN Pentes) » comptées à 124 Kio au lieu de 20 Ko ajoutent 3,85 Mo, les 28 tuiles
+  comptées deux fois en retirent 3,56.
 - **Pour le code**, avec a comme avec b : `ZoneRequest` n'a qu'une forme pour toutes les sources, et la source
   d'altitude a besoin d'une étendue par zoom (la zone, ou la zone et ses marges) ; avec a, une ligne n'est plus repérée
   par sa source (`AreaRow`, `setAreaChecked`, `rowFigures`, `ZoneEstimate.perSource` : deux lignes `terrarium`), et une
   tuile se compte sur la première ligne cochée qui la demande.
-- Les deux changent ce que montre 07d (les chiffres ; une ligne de moins avec b) : question 10, images 28 et 29.
+- Les deux changent ce que montrent 07d et 07e (les chiffres ; une ligne de moins avec b) : question 10, images 28 et
+  29.
 
 ### 22.3 Comment l'utilisateur voit la ligne (question 11)
 
 - **Aujourd'hui** (`SaveAreaPanel.kt` : `unfolded` faux à l'ouverture, `ROWS_MAX_HEIGHT` = 216 dp) : « Cartes » repliée
   résume les cartes cochées et leur nombre (« IGN Pentes (montagne), OpenTopoMap · 2 sur 2 », 26) ; aucune ligne
-  d'altitudes n'y est nommée, celle d'IGN Pentes non plus : les altitudes ne sont que dans le total. Dépliée, la liste
-  montre trois lignes d'environ 71 dp (27) ; la 4e se voit en faisant défiler (28, défilée jusqu'en bas).
+  d'altitudes n'y est nommée, « Altitudes (pour IGN Pentes) » non plus : les altitudes ne sont que dans le total.
+  Dépliée, la liste montre trois lignes d'environ 71 dp (27) ; la 4e se voit en faisant défiler (28, défilée jusqu'en
+  bas).
 - **Recommandé, a** : le résumé nomme les altitudes et le poids de celles à télécharger, « … · 2 sur 2 · altitudes
   12,4 Mo » (30) : à l'ouverture, sans rien déplier, on voit que les altitudes partent avec la zone et ce qu'elles
-  pèsent. La mention passe à la ligne d'un bloc ; quand la place manque, ce sont les noms des cartes qui se coupent.
-  **b** : comme aujourd'hui (31).
+  pèsent. La mention passe à la ligne d'un bloc ; quand la place manque, ce sont les noms des cartes qui se coupent,
+  jamais « 2 sur 2 » ni la mention (32). C'est à coder : le résumé tient aujourd'hui en deux lignes et coupe sa fin
+  (`SaveAreaPanel.kt`, `maxLines = 2`, points de suspension), ce qui couperait la mention. **b** : comme aujourd'hui
+  (31).
 - La liste dépliée ne change pas : la monter à quatre lignes (environ 290 dp) cacherait le bas de la zone sur la carte,
   et une 5e carte ferait défiler quand même.
 - Ce que voit l'utilisateur change à l'ouverture (07d et 07e montrent la liste dépliée, pas le résumé) : question 11,
-  images 30 et 31 ; 26 et 27 montrent aujourd'hui.
+  images 30 à 32 ; 26 et 27 montrent aujourd'hui.
 
-### 22.4 Les images 26 à 31
+### 22.4 Les images 26 à 32
 
 - **Rendus du vrai panneau** par le test de la session « sortie » (`OutingSceneRenderTest`, Robolectric, 411 × 914 dp à
   l'échelle 2), sur sa carte dessinée (lieux inventés), dans une copie de travail de sa branche au commit d3ae078, hors
-  de ce dépôt. `tools/relief/zone/apply.py` y met les tests de `tools/relief/zone/panel_renders.kt` et deux retouches de
-  rendu, jamais poussées : l'étiquette d'un cadre peut dire « MODIFIÉE » ou se placer à côté du cadre (29, 30), et le
-  libellé d'une ligne d'altitudes peut prendre deux lignes (29 : la variante b le demande). Chiffres : l'estimation de
-  l'application pour les cartes ; pour les altitudes, les tuiles comptées comme `TilePlanner`, à 124 Kio (le test
-  vérifie que la ligne d'IGN Pentes compte bien les 36 tuiles de l'application).
-- **Vérifié** : 27 est identique à l'octet à 07c de la session « sortie » ; refaits depuis une copie neuve de sa branche
-  avec `apply.py`, les six rendus sont identiques à l'octet à ceux de `rendus/` ; légendes de trois lignes au plus
-  (`index.html`, 411 px) ; images de 822 × 1988 px, sans métadonnées. Commandes : `tools/relief/README.md`.
+  de ce dépôt. `tools/relief/zone/apply.py` y met les tests de `tools/relief/zone/panel_renders.kt` et trois retouches,
+  jamais poussées : l'étiquette d'un cadre peut dire « MODIFIÉE » (28, 29) et se placer à côté du cadre (28, 30) ou
+  au-dessus (32), et le trait autour de mots fait 1,5 dp (28, 30, 32) ; le libellé d'une ligne d'altitudes peut prendre
+  deux lignes (29 : la variante b le demande) ; le résumé de « Cartes » peut couper d'abord les noms des cartes (32 :
+  la réponse 11 a le demande). Chiffres : l'estimation de l'application pour les cartes ; pour les altitudes, les tuiles
+  comptées comme `TilePlanner`, à 124 Kio (le test vérifie qu'« Altitudes (pour IGN Pentes) » compte bien les 36 tuiles
+  de l'application).
+- **Vérifié** : le rendu de 27 (`rendus/zone-depliee-actuel.png`, sans la légende de `img/`) est identique à l'octet à
+  07c de la session « sortie » ; refaits depuis une copie neuve de sa branche avec `apply.py`, les sept rendus sont
+  identiques à l'octet à ceux de `rendus/` ; légendes de trois lignes au plus (`index.html`, 411 px) ; images de 822 ×
+  1988 px, sans métadonnées ; hors des cadres, les pointillés autour de mots laissent au moins 2 dp à l'encre voisine
+  (pixels comptés, § 22.6). Commandes : `tools/relief/README.md`.
 
 ### 22.5 Points pour la session maître
 
 1. Avec 10 b, la 4e ligne de 07d et 07e disparaît : la question 17 de la session « sortie » (cocher la ligne quand
    « Heure de demi-tour » est activée, ou seulement quand l'outil a servi) porterait sur la ligne élargie, et ses images
-   seraient à refaire. Avec 10 a, seuls les chiffres de 07d changent (62 tuiles et 7,9 Mo ; total 607 tuiles et
-   22,6 Mo).
-2. Le poids de 20 Ko par tuile d'altitude touche aujourd'hui toute zone avec une carte selon l'altitude (P20), sans
+   seraient à refaire. Avec 10 a, les chiffres de 07d et de 07e changent : « Altitudes (pour IGN Pentes) » 4,6 Mo au
+   lieu de 720 Ko dans les deux, la ligne de l'outil 62 tuiles et 7,9 Mo au lieu de 90 et 11,4, cochée (07d) ou non
+   (07e) ; total 607 tuiles et 22,6 Mo en 07d (au lieu de 635 et 22,3), 545 tuiles et 14,8 Mo en 07e (au lieu de 545 et
+   10,9). La réponse A de la question 17 coûte donc 7,9 Mo de plus sur 14,8 Mo, et non 11,4 Mo sur 10,9.
+2. Les tailles que cite la question 17 de la session « sortie » sont celles du § 9 : « jusqu'à environ 14 Mo » pour une
+   zone de 10 × 10 km est la pire place dans la grille, au poids moyen mesuré à chaque zoom (le tirage donne 8,6 à
+   13,8 Mo à 124 Kio la tuile) ; « 8 Mo » pour un point compte 124 Kio la tuile (9,0 Mo au plus à 149 Kio).
+3. Le poids de 20 Ko par tuile d'altitude touche aujourd'hui toute zone avec une carte selon l'altitude (P20), sans
    l'outil : prévu avec P41.4.6, à avancer si la session maître le juge utile.
+
+### 22.6 Contre-essai de 9c8c37b (message de la session maître du 2026-12-09)
+
+Les chiffres, recomptés à part par la session maître, étaient justes (36, 90, 28, 98, 62 et 607 tuiles ; 4,6, 7,9,
+11,4, 12,4 et 22,6 Mo) ; onze retouches avant la page de choix :
+
+1. **30** : le pointillé du haut touchait les jambages et la virgule de la ligne du dessus. Le trait autour de mots
+   fait 1,5 dp (2 dp ailleurs) et son bord haut passe à 0,5 dp du texte : 2 dp jusqu'à l'encre de la ligne du dessus,
+   1 dp jusqu'aux lettres de la mention. Les pointillés qui suivent un « · » (28 et 32) laissent 2 dp à ce point.
+2. **29** : la liste est montrée telle qu'elle s'ouvre, le titre « IGN Pentes (montagne) » entier : elle ne défile que
+   de 14 dp, trop peu pour cacher ce titre (environ 24 dp) ; la légende le dit, avec la barre de zooms de la ligne
+   élargie restée sous le bord.
+3. **28** : « 4,6 Mo » encadré « MODIFIÉE » (720 Ko aujourd'hui). Légende et `questions.md` : le petit trait rouge des
+   barres de zooms marque le zoom de la carte à l'écran ; celui sous « 2 sur 2 » est le bas du repère d'IGN Pentes,
+   passée au-dessus en défilant, comme en 07d.
+4. **Réponse 11 a quand la place manque** : à coder, dit dans la question 11, la spécification (§ 9) et P41.4.6, le
+   résumé d'aujourd'hui coupant sa fin (`maxLines = 2`, points de suspension). Image 32 : quatre cartes (OpenStreetMap
+   et IGN Photographies aériennes en plus), les noms coupés (« IGN Phot… »), « 4 sur 4 » et « altitudes 12,4 Mo »
+   entiers ; le rendu mesure le texte et raccourcit les noms (`P41SummaryText`, retouche de `apply.py`).
+5. C'est le rendu de 27 (`rendus/zone-depliee-actuel.png`) qui est identique à l'octet à 07c, pas `img/27`, qui a la
+   légende en plus : corrigé (questions, § 22.4, README).
+6. Légende 27 : espace insécable avant « : ». « Altitudes (pour IGN Pentes) » au lieu de « la ligne d'IGN Pentes » ou
+   « la ligne des cartes » : légende 27, questions 10 et 11, tableau des images, spécification § 9, ce § 22, README.
+7. **Le total sans la ligne de l'outil**, calculé par `zone_tiles.py` à 124 Kio la tuile d'altitude : 545 tuiles,
+   14,8 Mo ; avec elle 607 et 22,6 : l'outil ajoute 62 tuiles et 7,9 Mo. Écrit dans la question 10 et au § 9 ; avec
+   10 a, 07e change aussi (§ 22.5).
+8. **Le total monte quand les tuiles baissent** : +3,85 Mo pour les 36 tuiles d'« Altitudes (pour IGN Pentes) »
+   comptées à 124 Kio au lieu de 20 Ko, −3,56 Mo pour les 28 doublons (`zone_tiles.py`) : question 10, § 9, § 22.2.
+9. Les « 124 à 149 Kio » renvoient au § 9 (premier point), plus au § 10 ; « tant qu'aucune n'est enregistrée » devient
+   « tant que moins de 20 tuiles de la source sont enregistrées » (`MIN_SAMPLE`).
+10. Spécification § 9, « Retenu » : ajusté à la question 10 (une ligne de plus, ou « Altitudes (pour IGN Pentes) »
+    élargie ; le résumé, question 11 ; images 26 à 32).
+11. **Le tirage** est dans le dépôt : `zone_tiles.py --draw` (400 zones de 10 × 10 km et 400 points pris au hasard dans
+    les Alpes, graines 1 et 2). Les « 8 Mo au plus » d'un point comptent 124 Kio la tuile (7,5 Mo au plus ; 9,0 Mo à
+    149 Kio), dit au § 9.
+
+Vérifié : `zone_tiles.py` redonne ces chiffres, et 545 tuiles et 14,8 Mo sans la ligne de l'outil ; les sept rendus,
+refaits depuis une copie neuve de la branche « sortie » (d3ae078), sont identiques à l'octet à ceux de `rendus/` ;
+légendes de trois lignes au plus ; images sans métadonnées ; aucun fichier de l'application touché.
 
 Rien n'est codé.
 
@@ -1066,5 +1126,11 @@ d'altitude comptées sur la zone de la sortie (36, 90, dont 28 communes : 98) et
 (une ligne de plus, qui compte ce qu'elle ajoute, ou la ligne des cartes élargie) et 11 (le résumé de « Cartes » repliée
 nomme les altitudes), avec les images 26 à 31, rendus du vrai panneau ; spécification (statut, § 9), tâche P41.4.6,
 `tools/relief/zone_tiles.py` et `zone/` (§ 22). Rien n'est codé.
+
+2026-12-09, après le contre-essai de 9c8c37b (message de la session maître) : pointillés à 2 dp du texte voisin (28, 30,
+32), 29 montrée telle qu'elle s'ouvre, « 4,6 Mo » encadré et trait rouge expliqué (28), image 32 (le résumé quand la
+place manque, à coder) ; total sans la ligne de l'outil (545 tuiles, 14,8 Mo) et raison de la hausse du total (question
+10, spécification § 9) ; « Altitudes (pour IGN Pentes) » partout ; renvois au § 9 ; tirage des 400 zones dans
+`zone_tiles.py --draw` (§ 22.6). Rien n'est codé.
 
 Conception prête, en attente des choix

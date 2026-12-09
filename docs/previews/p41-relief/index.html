@@ -184,7 +184,7 @@
   montrées en entier, barre du bas comprise ; l'outil ouvert, les boutons ⇄ + − y sont relevés au-dessus du panneau comme
   dans l'application, et leur place sur la carte est comblée depuis ses bords. Leurs cartes sont créditées sous chaque
   écran (l'application n'affiche ses crédits que quelques secondes). Les légendes disent la variante
-  <b>retenue</b> par l'utilisateur les 2026-12-08 et 2026-12-09 (choix 1 b, 2 b, 3 a, 4 a ; 9 b). Les écrans 26 à 31
+  <b>retenue</b> par l'utilisateur les 2026-12-08 et 2026-12-09 (choix 1 b, 2 b, 3 a, 4 a ; 9 b). Les écrans 26 à 32
   (questions 10 et 11, 2026-12-09, en attente du choix) sont des rendus du vrai panneau «&nbsp;Enregistrer une
   zone&nbsp;» (Robolectric), sur la carte dessinée de la session «&nbsp;sortie&nbsp;» (lieux inventés) ; ce qui change
   y est encadré en vert pointillé, comme sur ses images 07d et 07e.
@@ -197,7 +197,7 @@
     <tr><td><b>15</b></td><td>La fiche du même point un jour de juin : la bande d'horizon s'élargit au lever et au coucher, et monte avec le soleil de midi.</td></tr>
     <tr><td><b>16, 18, 21</b></td><td>Question 9, l'ombre, le soleil de face et le visible sur une couche de pentes (IGN Pentes à 100 %, favori « Rando Hiver » sur OpenStreetMap) : aujourd'hui, puis B, tout au-dessus (retenue), onglets Soleil et Vue. A et C, non retenues, ne sont pas refaites (17, 19, 20 et 22).</td></tr>
     <tr><td><b>23, 25</b></td><td>La même question au réglage du favori, IGN Pentes à 30 % : aujourd'hui, puis B (onglet Soleil). A, non retenue, n'est pas refaite (24).</td></tr>
-    <tr><td><b>26 à 31</b></td><td>Questions 10 et 11, «&nbsp;Enregistrer une zone&nbsp;» : aujourd'hui (repliée, dépliée) ; la ligne «&nbsp;Altitudes (soleil, vue)&nbsp;» à côté de celle d'IGN Pentes : A deux lignes, B une ligne élargie ; le résumé de «&nbsp;Cartes&nbsp;» repliée : A avec les altitudes, B comme aujourd'hui.</td></tr>
+    <tr><td><b>26 à 32</b></td><td>Questions 10 et 11, «&nbsp;Enregistrer une zone&nbsp;» : aujourd'hui (repliée, dépliée) ; la ligne «&nbsp;Altitudes (soleil, vue)&nbsp;» à côté de «&nbsp;Altitudes (pour IGN Pentes)&nbsp;» : A deux lignes, B une ligne élargie ; le résumé de «&nbsp;Cartes&nbsp;» repliée : A avec les altitudes (32 : quand la place manque), B comme aujourd'hui.</td></tr>
   </table>
 </div>
 
@@ -503,19 +503,19 @@
 
 <!-- 27. Today, « Cartes » unfolded (the same render as 07c of the session « sortie ») -->
 <section id="s27" class="z">
-  <div class="cap l3">27 · Aujourd'hui, «&nbsp;Cartes&nbsp;» dépliée<small>Trois lignes tiennent dans la liste. La ligne d'IGN Pentes annonce 720&nbsp;Ko : 20&nbsp;Ko la tuile d'altitude, le poids d'une tuile de carte, pour environ 4,6&nbsp;Mo</small></div>
+  <div class="cap l3">27 · Aujourd'hui, «&nbsp;Cartes&nbsp;» dépliée<small>Trois lignes tiennent dans la liste. «&nbsp;Altitudes (pour IGN Pentes)&nbsp;» annonce 720&nbsp;Ko&nbsp;: 20&nbsp;Ko la tuile d'altitude, le poids d'une tuile de carte, pour environ 4,6&nbsp;Mo</small></div>
   <div class="screen z"><img src="rendus/zone-depliee-actuel.png" alt=""></div>
 </section>
 
 <!-- 28. Question 10, variant A (recommended): two rows, the row of the tool counts what it adds -->
 <section id="s28" class="z">
-  <div class="cap l3">28 · Question 10, A : deux lignes<small>«&nbsp;Altitudes (soleil, vue)&nbsp;» compte ce qu'elle ajoute : 62 tuiles, 7,9&nbsp;Mo. Total 607 tuiles, chacune une fois ; 124&nbsp;Kio la tuile d'altitude. Liste défilée jusqu'en bas</small></div>
+  <div class="cap l3">28 · Question 10, A : deux lignes<small>La ligne nouvelle ajoute 62 tuiles, 7,9&nbsp;Mo ; total 607 tuiles, chacune une fois. 4,6&nbsp;Mo au lieu de 720&nbsp;Ko (124&nbsp;Kio la tuile). Trait rouge : le zoom de la carte ; sous «&nbsp;2&nbsp;sur&nbsp;2&nbsp;», celui d'IGN Pentes, défilée</small></div>
   <div class="screen z"><img src="rendus/zone-deux-lignes.png" alt=""></div>
 </section>
 
 <!-- 29. Question 10, variant B: the row of the maps widened -->
 <section id="s29" class="z">
-  <div class="cap l3">29 · Question 10, B : une ligne élargie<small>Une seule case pour IGN Pentes et l'outil : 98 tuiles, 12,4&nbsp;Mo, même total. Le libellé passe sur deux lignes : la liste défile déjà avec deux cartes</small></div>
+  <div class="cap l3">29 · Question 10, B : une ligne élargie<small>Une case pour IGN Pentes et l'outil : 98 tuiles, 12,4&nbsp;Mo, même total. Libellé sur deux lignes : la liste, ici telle qu'elle s'ouvre, cache la frise de cette ligne (14&nbsp;dp à défiler)</small></div>
   <div class="screen z"><img src="rendus/zone-une-ligne.png" alt=""></div>
 </section>
 
@@ -529,6 +529,12 @@
 <section id="s31" class="z">
   <div class="cap l3">31 · Question 11, B : comme aujourd'hui<small>À l'ouverture, «&nbsp;Cartes&nbsp;» repliée ne nomme que les cartes : les altitudes (12,4&nbsp;Mo sur 22,6) ne sont que dans le total</small></div>
   <div class="screen z"><img src="rendus/zone-replie-sans-mention.png" alt=""></div>
+</section>
+
+<!-- 32. Question 11, variant A when the summary does not hold in two lines: four maps, their names cut first -->
+<section id="s32" class="z">
+  <div class="cap l3">32 · Question 11, A, quand la place manque<small>Quatre cartes : leurs noms se coupent («&nbsp;IGN&nbsp;Phot…&nbsp;»), «&nbsp;4 sur 4&nbsp;» et la mention restent entiers. À coder : aujourd'hui, le résumé coupe sa fin, la mention avec</small></div>
+  <div class="screen z"><img src="rendus/zone-replie-noms-coupes.png" alt=""></div>
 </section>
 
 </div>

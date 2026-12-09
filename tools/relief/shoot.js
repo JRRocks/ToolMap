@@ -17,7 +17,7 @@ const NAMES = {
   s19: "19-pentes-soleil-C", s20: "20-pentes-vue-A", s21: "21-pentes-vue-B", s22: "22-pentes-vue-C",
   s23: "23-pentes30-actuel", s24: "24-pentes30-soleil-A", s25: "25-pentes30-soleil-B",
   s26: "26-zone-replie-actuel", s27: "27-zone-depliee-actuel", s28: "28-zone-deux-lignes", s29: "29-zone-une-ligne",
-  s30: "30-zone-replie-altitudes", s31: "31-zone-replie-sans-mention",
+  s30: "30-zone-replie-altitudes", s31: "31-zone-replie-sans-mention", s32: "32-zone-replie-noms-coupes",
 };
 // Screens over the capture of the app (question 9) in JPEG: a photograph of a map weighs 2 to 3 MB in PNG.
 const JPEG = new Set(["s16", "s17", "s18", "s19", "s20", "s21", "s22", "s23", "s24", "s25"]);
@@ -42,6 +42,11 @@ const JPEG = new Set(["s16", "s17", "s18", "s19", "s20", "s21", "s22", "s23", "s
     // 20, 22 and 24), not retained, are not drawn.
     if (await section.count() === 0) { console.log("not on the page, skipped:", name); continue; }
     const png = path.join(JPEG.has(id) ? tmp : path.join(dir, "img"), name + ".png");
+    // A section alone on its row is centred on a half pixel (32): moved onto a whole one, its image keeps its width.
+    await section.evaluate(e => {
+      const x = e.getBoundingClientRect().x;
+      if (x !== Math.round(x)) { e.style.position = "relative"; e.style.left = (Math.round(x) - x) + "px"; }
+    });
     await section.screenshot({ path: png });
     if (JPEG.has(id)) pairs.push(png, path.join(dir, "img", name + ".jpg"));
     written++;
