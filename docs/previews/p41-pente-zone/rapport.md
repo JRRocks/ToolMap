@@ -349,8 +349,12 @@ CI vert (contrôle sur émulateur compris).
 ## 12. Ce qui reste ouvert
 
 - **La note sur N1** s'arrête sur « … pour les risques de 1 à 5 ou » et n'a pas de suite (« Rien », réponse de
-  l'utilisateur du 2026-12-09, § 18) : les cinq jeux de la question 3 restent à choisir sur les aperçus.
-- **Les réponses aux 16 questions** : la spec suit mes recommandations en attendant ; chaque choix y est marqué (Qn).
+  l'utilisateur du 2026-12-09, § 18) ; le jeu de couleurs est choisi (question 3, réponse b, § 20).
+- **Les questions 17 et 18**, nées des réponses du 2026-12-09 (§ 20) : la spec suit mes recommandations en
+  attendant. Les questions 1 à 16 ont leur réponse, notée sous chacune dans `questions.md`.
+- **Les captures sur OpenStreetMap** demandées au § 20, qui rendraient exactes les cartes approchées, et l'adresse de
+  la page de Météo-France d'un massif (spec, § 5.2).
+- **L'ordre de coder**, qui viendra de la session maître.
 
 ## 13. Domaines réseau fermés à la session
 
@@ -366,13 +370,15 @@ Joignables : `gitlab.com` (contours EAWS), `s3.amazonaws.com` (altitudes Terrari
 
 ## 14. Fichiers livrés
 
-- `docs/specs/slope-zone-maps.md` : la spécification (huitième version).
-- `docs/previews/p41-pente-zone/` : `index.html`, 49 PNG en couleurs vraies (72,7 Mo), leur HTML dans `ecrans/` (avec
+- `docs/specs/slope-zone-maps.md` : la spécification (neuvième version).
+- `docs/previews/p41-pente-zone/` : `index.html`, 51 PNG en couleurs vraies (71,1 Mo), leur HTML dans `ecrans/` (avec
   `ecran.css` et les images dans `ecrans/img/` : pièces des captures, cartes calculées en JPEG), `questions.md`, ce
   rapport.
-- `docs/previews/p41-captures/` : les 89 captures de l'émulateur (16 de la première demande, 41 du contre-essai de
-  la deuxième version, 32 de celui de la troisième) et leur `README.md`, poussées par la session maître.
-- `tools/p41-pente/` : prototype, mesures Java et Rust, générateurs des cartes (`real_maps.py`) et des écrans
+- `docs/previews/p41-captures/` : les captures de l'émulateur et leur `README.md`, poussées par la session maître :
+  89 (16 de la première demande, 41 du contre-essai de la deuxième version, 32 de celui de la troisième), dont 15
+  retirées le 2026-12-09 parce qu'elles montrent IGN SCAN 25 Touristique (§ 20) ; 74 restent.
+- `tools/p41-pente/` : prototype, mesures Java et Rust, générateurs des cartes sur des cartes libres (`real_maps.py`,
+  qui lit dans l'historique les captures retirées) et des écrans
   (`preview_screens.py` : `write`, `pack`, `calibrate`, `compare`, `check` ; `capture.js`, dont `--boxes` qui relève
   la place des bandeaux et des feuilles, et qui signale les guillemets isolés, les plages et les noms d'image coupés et
   les tirets en tête de ligne, dans les écrans et dans `index.html`) ; mode d'emploi dans `README.md`.
@@ -762,4 +768,132 @@ d'une zone dans Croquis, les cartes calculées, le calendrier, les sources et le
 
 ## 20. Vos réponses du 2026-12-09 et la neuvième version
 
-En cours : les aperçus et `questions.md` suivent vos réponses ; la spec et ce paragraphe suivent au prochain envoi.
+La session maître m'a transmis vos réponses le 2026-12-09 : 1 a ; 2 b (toujours en degrés) ; 3 b ; 4 c (comme a,
+pente minimale réglable) ; 5 à 16 a, dont 13 « a, oui, telles quelles — Avec lien du bulletin ». Avec elles, quatre
+consignes : dessiner le lien de la question 13 ; aucune image nouvelle ne montre IGN SCAN 25 Touristique (des cartes
+libres seulement, SnowBase Map ne change pas) ; une section « Légende » dans la spec, pour la pastille commune de la
+session des couches ; l'ordre des couches, après votre réponse b à la question 9 de la session « Soleil, ombre du
+relief, vue d'ici ». Les deux points « toujours en attente » du § 19 (cette question 9 et les licences des cartes)
+sont ainsi réglés. Ce que j'en ai fait :
+
+1. **Vos réponses dans `questions.md` et sur les images.** Chacune est notée sous sa question (« Réponse
+   (2026-12-09) : X. », avec vos mots). La règle des étiquettes change en conséquence : pour les questions 1 à 16,
+   **Retenu** devant votre réponse et **Non retenu** devant les autres choix, gardés pour mémoire ; pour les
+   questions nouvelles, 17 et 18, **Recommandé** et **Variante**, comme avant. Les quatre captures d'aujourd'hui qui
+   portent un choix le portent comme non retenu (Q6-C, Q7-B, Q8-C, Q15-B). `check` lit vos réponses dans
+   `questions.md` et vérifie chaque étiquette.
+2. **Question 2, b : toujours en degrés.** `02-A-panneau` et `02-A-dialogue` sont en degrés (pastille « dès 35° »,
+   barre de 0 à « 60° et + », saisie « 35 », aide « 0 à 60° · vide = sans limite ») ; la variante en pourcents reste,
+   seule, dans `02-A-pourcents`, titrée « A · En pourcents (question 2, non retenu) ». Plus aucun pourcent de pente
+   ailleurs : légendes et textes de `02-A-ajout`, `03-B-panneau`, `04-C-panneau`, `05-E-couleurs`,
+   `06-sans-bulletin`, `08-B-ign-niveaux`, `19-menu-rapide` (« pente 5° S »), `20-nuit` et `20-sombre`, classes
+   d'IGN Pentes (30-35°, 35-40°, 40-45°, 45° et +) ; `check` le vérifie. Dans la spec, une pente se garde en degrés
+   entiers, de 0 à 60 (§ 4.1, `slope=35,` et `min=30` dans l'URL, § 4.2) : les millièmes de tangente de la sixième
+   version ne servaient qu'à faire retrouver à chaque unité l'entier tapé. La tangente se calcule une fois par
+   calque, en Kotlin (§ 3.4) ; le moteur n'en calcule aucune, la parité au bit près n'en dépend pas.
+3. **Question 4, c : la pente minimale réglable.** Image nouvelle, `06-pente-minimale` : la ligne « Pente minimale »
+   de la fiche de la couche (`06-fiche-risque`, « 30° · les pentes plus douces restent sans couleur ») ouvre une
+   fenêtre centrée : « Les pentes plus douces restent sans couleur, quel que soit le bulletin. », la valeur en grand
+   (« 30° »), un curseur de 25° à 35° avec une coche par degré, « Un pas de 1° · 30° par défaut », Annuler / OK. Le
+   curseur est celui de l'Opacité de la fiche, à la largeur de la fenêtre ; ses coches suivent Material 3, sans
+   capture pour les mesurer. Tout ce qui dit la pente minimale la suit (bandeau : « Pentes de 28° et plus » ; bandeau
+   sans bulletin, fiche, impression ; spec § 5.6). **Question 17** : ce réglage vous convient-il ?
+4. **Question 13 : le lien du bulletin**, dessiné en trois points, que la **question 18** vous soumet :
+   - dans `16-premiere-fois`, « bulletin complet » est souligné, dans le bleu foncé des boutons ; la phrase reste
+     telle que vous l'avez approuvée ;
+   - il ouvre `06-bulletin-complet`, image nouvelle : une page entière, comme Réglages, avec le résumé (niveaux,
+     versants), les parties du bulletin de Météo-France dans l'ordre de son XML (départs spontanés, déclenchements
+     provoqués, stabilité du manteau, neige fraîche, enneigement, météo, tendance ; textes d'exemple), puis « Sur
+     meteofrance.com » (la page de Météo-France, dans le navigateur, réseau nécessaire) et la source : gardé 7 jours
+     sur le téléphone, lisible hors ligne. Sans bulletin sur le téléphone, le lien ouvre droit la page de
+     Météo-France ;
+   - l'action du bandeau, « Détails », devient « Bulletin » (images `05`, `06`, `08`, `10`, `15`, `20`) : le mot dit
+     où elle mène et ne se confond plus avec « Plus ▸ Détails » de la fiche. Dans `06-bulletin`, la ligne « Bulletin
+     complet » mène à la même page ; son icône devient un document (c'était celle d'un lien qui sort de
+     l'application).
+
+   Spec : § 5.2 (la page de Météo-France : celle de la région, que cite N1 ; l'adresse de la page d'un massif est à
+   relever avant le code, `meteofrance.com` étant fermé à la session), § 5.6, § 5.11 et le lieu d'erreur
+   `bera.page` (§ 9).
+5. **Aucune image ne montre plus IGN SCAN 25 Touristique.** Retirés de la branche (`git rm`), 21 fichiers ;
+   l'historique les garde (b60d2b3) :
+   - 15 captures de `docs/previews/p41-captures/` : `rando-hiver-z14-reference`, `rando-hiver-z14`,
+     `rando-hiver-z14-sans-ign-pentes`, `rando-hiver-z14-ign-pentes-100`, `rando-hiver-z14-sans-snowbase`,
+     `rando-hiver-z14-mode-nuit`, `rando-hiver-z11-chamonix`, `rando-hiver-z10-chamonix-zermatt`,
+     `conditions-zoom-altitude-et-ou`, `conditions-zoom-altitude-sombre`, `conditions-snowbase`,
+     `cartes-et-calques-rando-hiver`, `fiche-ign-pentes`, `dialogue-zoom-du-calque` et `croquis-forme-zone` ; leur
+     `README.md`, de la session maître, les nomme encore : je n'y ai pas touché ;
+   - 6 pièces de `ecrans/img/` : `vignette-scan25.png` et les copies `cap-rando-hiver-z14-reference.jpg`,
+     `cap-conditions-zoom-altitude-et-ou.jpg`, `cap-conditions-snowbase.jpg`, `cap-cartes-et-calques-rando-hiver.jpg`
+     et `cap-fiche-ign-pentes.jpg`.
+
+   Gardée, `rando-hiver-z14-snowbase-toutes-altitudes`, sans doute la seizième que comptait le message : SnowBase
+   Map réglée à toutes les altitudes y couvre tout ce qui est dessous, et le SCAN 25 n'y paraît nulle part (vu à
+   pleine taille). Le contrôle automatique, `scan_share`, ne peut pas juger cette capture-là : il la compare à la
+   référence au SCAN 25, et là où les deux diffèrent il lit 0 % par construction. Elle devient la base de toutes les
+   cartes du zoom 14 et l'image `01-actuel-carte`. Gardée aussi, `cartes-disponibles-calques` (le catalogue de
+   `16-premiere-fois` et `17-catalogue`) : son sous-titre nomme le fond de l'émulateur, « Fond : IGN SCAN 25
+   Touristique · 4 calques », en texte, sans le montrer.
+
+   Refaites sur des cartes libres (`real_maps.free_layers`, `compose`) : des captures, la libre et celles retirées
+   lues dans l'historique pour leurs mesures, se tirent les couches libres de « Rando Hiver » : SnowBase Map ; traces
+   et pistes sur le blanc de l'application ; couverture et couleurs d'IGN Pentes. Puis elles se remettent ensemble à
+   toute opacité d'IGN Pentes et toute limite de SnowBase Map. Au-dessus de 1550 m, le calcul redonne la capture de
+   référence au pixel près (SnowBase Map y couvrait déjà le SCAN 25) ; dessous, du blanc avec les traces et les
+   pistes, comme l'application montre une carte sans tuiles : OpenStreetMap, le fond du favori dans les aperçus (comme
+   dans la capture `cartes-et-calques-rando-hiver-modifie`), ne se charge pas depuis la session. `scan_share` vérifie
+   que chaque carte calculée ne garde aucun pixel du SCAN 25 (0,000 %). Ont changé de carte : les 21 cartes du zoom 14
+   (`rh.jpg` et `rh-*.jpg`, dont `rh-1550.jpg`, nouvelle), donc toutes les images de `02` à `09` qui ont une
+   carte, `12-zone-massif`, `13-zone-forme`, `14` (saison), `15` et `20` ; le panneau et la fiche d'aujourd'hui, recomposés sur ces cartes (`01-actuel-conditions`,
+   `01-actuel-fiche`, `09-neige-actuel` : étiquette « Approché : carte ») ; `01-actuel-carte` (la capture libre) ;
+   `01-actuel-calques` (la capture du favori modifié) et les listes de `15` (vignette d'OpenStreetMap à la place de
+   celle du SCAN 25) ; `10-massifs` (zoom 11, blanc sous 1610 m) ; l'exemple Chamonix – Zermatt (`11`, `12`, `13` :
+   la France aux couleurs du style standard d'OpenStreetMap, `style_osm`). La vignette de la couche de risque
+   (`06-fiche-risque`, `17-catalogue`) ne change pas : son coin est au-dessus de 1550 m, où SnowBase Map couvrait
+   déjà tout (comparé à la capture libre). `questions.md` le dit dans sa règle (« Cartes libres seulement »).
+6. **La légende** (spec, § 5.12) : pour la pastille « Légende » commune, que dessine la session des couches, les
+   couleurs, les libellés et l'ordre des niveaux (échelle B, 1 à 5, de gauche à droite, de haut en bas dans une
+   liste ; noms faible, limité, marqué, fort, très fort ; niveau absent pâli, niveau du bulletin cerclé) ; les lignes
+   du bandeau ; ce qui s'affiche sans bulletin valable (aucune case, une entrée grise #6B737A à 42 %, « Bulletin du
+   7 déc. expiré », « Pentes de 30° et plus en gris : aucun niveau sans bulletin valable. », « Réessayer ») ; et la
+   légende d'IGN Pentes selon le bulletin. Je n'ai pas dessiné de pastille : le bandeau du § 5.6 reste la forme
+   dessinée ici. Deux textes sont décrits sans aperçu (les autres cas sans bulletin, hors saison et sans clé ; IGN
+   Pentes sans bulletin valable) : à montrer avant le code.
+7. **L'ordre des couches** (spec, § 5.13) : de haut en bas, les couches du relief (ombre, orange du soleil, zone
+   visible), la couche « Risque d'avalanche », IGN Pentes, puis le reste du favori. La couche de risque s'ajoute sous
+   les couches du relief déjà là ; sous l'ombre et l'orange du soleil, les couleurs des niveaux changent : à voir sur
+   les aperçus de cette session, une fois les deux dessinées ensemble.
+
+**Captures demandées à la session maître**, pour rendre exactes les cartes approchées : avec « Rando Hiver
+(modifié) » dont le fond est OpenStreetMap au lieu du SCAN 25 (comme dans `cartes-et-calques-rando-hiver-modifie`),
+aux mêmes cadres que les captures retirées. Au zoom 14 (45.97860, 6.95670, 1:84,059) : le favori tel quel (SnowBase
+Map dès 1550 m), sans IGN Pentes, IGN Pentes à 100 %, sans SnowBase Map, en mode nuit ; le panneau « Conditions
+d'affichage » d'IGN Pentes (Zoom, Altitude, ET), en thème clair et en thème sombre ; celui de SnowBase Map ; la fiche
+d'IGN Pentes ; « Zoom du calque » avec le clavier ; Croquis ▸ Forme ▸ Zone sur cette carte. Puis les cadres du zoom 11
+(Chamonix) et du zoom 10 (Chamonix – Zermatt), et « Cartes disponibles ▸ Calques » avec OpenStreetMap en fond. Noms
+proposés : ceux des captures retirées, avec `-osm` (`rando-hiver-osm-z14-reference.jpg`…). Avec elles, le blanc sous
+la limite de SnowBase Map devient la carte réelle, et « Approché : carte » redevient « Capture » sur les écrans
+d'aujourd'hui.
+
+**Domaines fermés à la session**, vérifiés de nouveau le 2026-12-09 (une requête chacun) : les serveurs de tuiles
+d'OpenStreetMap (`tile.openstreetmap.org`, `a.tile.openstreetmap.fr`, `tile.openstreetmap.de`), d'OpenFreeMap
+(`tiles.openfreemap.org`), d'osm.ch (`tile.osm.ch`), de CARTO (`a.basemaps.cartocdn.com`), de Stadia Maps
+(`tiles.stadiamaps.com`), de Wikimedia (`maps.wikimedia.org`), d'OpenTopoMap (`tile.opentopomap.org`), d'OpenSnowMap
+(`tiles.opensnowmap.org`) et de l'IGN (`data.geopf.fr`) ; les extraits d'OpenStreetMap (`download.geofabrik.de`,
+`planet.openstreetmap.org`) ; `cdn.jsdelivr.net`, `unpkg.com` et `meteofrance.com`. Joignable : `registry.npmjs.org`.
+
+Contrôle final : `preview_screens.py check` → « 51 images, 49 options, 65 choice tags, 6 slopes in ° and %, no
+problem » ; `capture.js` → « typography: no problem » (51 écrans et `index.html`) ; 51 PNG en couleurs vraies, 71,1
+Mo. Aucune métadonnée dans les PNG ; les deux captures copiées gardent le petit bloc EXIF de leur original (gamma et
+unité de résolution, rien de privé), dont elles sont des copies exactes. Rien de privé dans ce qui change ; seuls les
+fichiers de P41 (aperçus, captures, spec, `tools/p41-pente/`) ont bougé, et `.conception-privee` reste à la racine.
+Spec : neuvième version (statut, § 2 à 9 et 11, § 5.12 et 5.13 nouveaux) ; `tools/p41-pente/README.md` à jour.
+
+Reste en attente : vos réponses aux questions 17 et 18 ; les captures sur OpenStreetMap ci-dessus ; l'adresse de la
+page de Météo-France d'un massif ; l'ordre de coder, qui viendra de la session maître. Reste non vérifié (§ 8), comme
+pour la huitième : le rendu sur un téléphone (contrastes calculés, non mesurés sur un écran), le bandeau d'alerte en
+thème sombre (aucune capture), l'ordre de dessin des feuilles et du bandeau et le panneau au-dessus du clavier
+(déduits du code), le tracé d'une zone dans Croquis, les cartes calculées, le calendrier, les sources et les poids ;
+et, nouveaux, les coches du curseur de la pente minimale et le texte réel d'un bulletin complet.
+
+Conception prête, en attente des choix

@@ -1072,7 +1072,7 @@ def build():
         f'au nord, 1800{NB}m au sud.</div>'
         f'<div class="note" style="margin-top:8px"><b style="color:#122027;font-weight:500">Demain :</b> 3, stable.'
         '</div></div>'
-        + frow("open", "Bulletin complet", "Le texte de Météo-France, gardé sur ce téléphone")
+        + frow("article", "Bulletin complet", "Le texte de Météo-France, gardé sur ce téléphone")
         + frow("download", "Mettre à jour", "Reçu le 8 déc. à 16:12", end=None) + '<div class="end"></div></div>')
     screen("06-bulletin", "Le bulletin du massif", ["Proposé", "Q5-A", "Q18-A", "Approché : carte"],
            phone(risk_banner("B") + bulletin, "rh-risque-B.jpg"),
