@@ -28,7 +28,9 @@
   - 6 b, 6 c: full pages with the system's status icons and gesture handle (img/barre-etat.png, img/barre-gestes.png,
     taken from the Réglages capture).
   - 11 a: menu-plus (« Plus » unfolded, debug APK): the rows « Signaler une erreur » and « Mises à jour » moved down over
-    « Diagnostic des tuiles » (debug APK only), the new row put in their place.
+    « Diagnostic des tuiles » (debug APK only), the new row put in their place, with the subtitle of tuto.html t7.
+  - 16 a, 16 b: the same row under the other names of question 16 (16 c keeps « Revoir l'accueil »: image q11-a); 16 a
+    with the book icon (Material « menu_book », filled like MenuIcons), 16 b with the arrow of 11 a.
 -->
 <style>
   body { margin: 0; background: #F2F5F6; font-family: Roboto, "Segoe UI", Arial, sans-serif; }
@@ -128,6 +130,7 @@
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/><path d="M17.5 10.5c.88 0 1.73.09 2.5.26V9.24c-.79-.15-1.64-.24-2.5-.24-1.7 0-3.24.29-4.5.83v1.66c1.13-.64 2.7-.99 4.5-.99zM13 12.49v1.66c1.13-.64 2.7-.99 4.5-.99.88 0 1.73.09 2.5.26V11.9c-.79-.15-1.64-.24-2.5-.24-1.7 0-3.24.3-4.5.83zM17.5 14.33c-1.7 0-3.24.29-4.5.83v1.66c1.13-.64 2.7-.99 4.5-.99.88 0 1.73.09 2.5.26v-1.52c-.79-.16-1.64-.24-2.5-.24z"/></symbol>
   <symbol id="i-replay" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M16 1H8C6.34 1 5 2.34 5 4v16c0 1.66 1.34 3 3 3h8c1.66 0 3-1.34 3-3V4c0-1.66-1.34-3-3-3zm-2 20h-4v-1h4v1zm3.25-3H6.75V4h10.5v14z"/></symbol>
 </svg>
@@ -289,7 +292,7 @@
 <!-- ================================================== 11: see the welcome again ================================================== -->
 
 <section id="q11-a">
-  <div class="cap">11 a · choisi le 2026-12-08 · « Revoir l'accueil »<small>Capture du menu, « Plus » déplié : une ligne sous « Nouveautés » (cadre orange). Son sous-titre change avec le tuto (image t7 de tuto.html) ; sans « Diagnostic des tuiles », propre à l'APK de debug.</small></div>
+  <div class="cap">11 a · choisi le 2026-12-08 · « Revoir l'accueil »<small>Capture du menu, « Plus » déplié : une ligne sous « Nouveautés » (cadre orange). Sous-titre de t7 (tuto.html) ; son nom suit la question 16. Sans « Diagnostic des tuiles », propre à l'APK de debug.</small></div>
   <div class="screen">
     <div class="full" style="background-image:url(../p41-captures/menu-plus.jpg)"></div>
     <!-- « Signaler une erreur » and « Mises à jour » (316.5-428.5) moved down over « Diagnostic des tuiles » (428.5-484.5). -->
@@ -297,7 +300,37 @@
     <div class="fill" style="left:12.19px;top:316.5px;width:387.05px;height:56px;background:#fff"></div>
     <svg class="fill" style="left:49.9px;top:332.5px;width:24px;height:24px;fill:#122027"><use href="#i-replay"/></svg>
     <span class="tx b16" style="left:101px;--b:342.2px;color:#122027">Revoir l'accueil</span>
-    <span class="tx b12" style="left:101px;--b:360.2px;color:#506169">Carte conseillée, autorisations, hors ligne</span>
+    <span class="tx b12" style="left:101px;--b:360.2px;color:#506169">Impression, partage, altitude, croquis…</span>
+    <div class="new" style="left:16px;top:318.5px;width:379px;height:52px"></div>
+  </div>
+</section>
+
+<!-- ================================================== 16: the name of that row (c = keep « Revoir l'accueil »: q11-a) ================================================== -->
+
+<section id="q16-a">
+  <div class="cap">16 a (conseillé) · « Guide des fonctions »<small>Le nom dit ce que la ligne ouvre, le guide (réponse 15 a ou b), sans « revoir » : avec 15 a, la page du guide n'a jamais été vue. Icône de livre au lieu de la flèche.</small></div>
+  <div class="screen">
+    <div class="full" style="background-image:url(../p41-captures/menu-plus.jpg)"></div>
+    <!-- « Signaler une erreur » and « Mises à jour » (316.5-428.5) moved down over « Diagnostic des tuiles » (428.5-484.5). -->
+    <div class="cb" style="left:12.19px;top:372.5px;width:387.05px;height:112px;background-image:url(../p41-captures/menu-plus.jpg);background-position:-12.19px -316.5px"></div>
+    <div class="fill" style="left:12.19px;top:316.5px;width:387.05px;height:56px;background:#fff"></div>
+    <svg class="fill" style="left:49.9px;top:332.5px;width:24px;height:24px;fill:#122027"><use href="#i-book"/></svg>
+    <span class="tx b16" style="left:101px;--b:342.2px;color:#122027">Guide des fonctions</span>
+    <span class="tx b12" style="left:101px;--b:360.2px;color:#506169">Impression, partage, altitude, croquis…</span>
+    <div class="new" style="left:16px;top:318.5px;width:379px;height:52px"></div>
+  </div>
+</section>
+
+<section id="q16-b">
+  <div class="cap">16 b · « Revoir le guide »<small>Le nom choisi à la réponse 11, « guide » au lieu d'« accueil » ; « revoir » va bien avec 15 b (le tour refait), moins avec 15 a (une page jamais vue). Même icône.</small></div>
+  <div class="screen">
+    <div class="full" style="background-image:url(../p41-captures/menu-plus.jpg)"></div>
+    <!-- « Signaler une erreur » and « Mises à jour » (316.5-428.5) moved down over « Diagnostic des tuiles » (428.5-484.5). -->
+    <div class="cb" style="left:12.19px;top:372.5px;width:387.05px;height:112px;background-image:url(../p41-captures/menu-plus.jpg);background-position:-12.19px -316.5px"></div>
+    <div class="fill" style="left:12.19px;top:316.5px;width:387.05px;height:56px;background:#fff"></div>
+    <svg class="fill" style="left:49.9px;top:332.5px;width:24px;height:24px;fill:#122027"><use href="#i-replay"/></svg>
+    <span class="tx b16" style="left:101px;--b:342.2px;color:#122027">Revoir le guide</span>
+    <span class="tx b12" style="left:101px;--b:360.2px;color:#506169">Impression, partage, altitude, croquis…</span>
     <div class="new" style="left:16px;top:318.5px;width:379px;height:52px"></div>
   </div>
 </section>
