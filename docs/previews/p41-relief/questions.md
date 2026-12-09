@@ -1,9 +1,9 @@
 # Soleil, ombre du relief et ce qu'on voit d'ici (P41.4, P41.5) : questions
 
 **Choix de l'utilisateur du 2026-12-08** (page de choix, transmis par la session maître), écrits mot pour mot sous
-chaque question : questions 1 à 6 et 8 tranchées ; **la question 7 est restée sans réponse** et lui est reposée ;
-**la question 9 est nouvelle** (l'ombre, l'orange et le visible sur une couche de pentes ; session de conception
-`p41-relief`).
+chaque question : questions 1 à 6 et 8 tranchées ; la question 7, restée sans réponse, lui a été reposée et
+**tranchée le 2026-12-09** (a, page de choix) ; **la question 9 est nouvelle** (l'ombre, l'orange et le visible sur
+une couche de pentes ; session de conception `p41-relief`).
 
 Mots de l'utilisateur sur N3, le 2026-12-08 :
 
@@ -121,6 +121,13 @@ maître. À savoir pour y répondre : avec la réponse c de la question 6, l'ale
 autour du point d'arrivée (environ 60 tuiles et 8 Mo pour un point). Avec a, elles s'enregistrent avec la zone ; avec
 b, hors réseau, elle n'a que les altitudes déjà enregistrées (par les cartes selon l'altitude) ; sans elles, elle
 donne une heure « au plus tard », au pire le coucher du soleil, et le dit.
+
+**Réponse de l'utilisateur (2026-12-09, page de choix, question reposée)** : « Soleil et vue (N3, N6) — 7. les
+altitudes hors ligne : a, ligne Altitudes dans Enregistrer une zone ». Ce qu'elle retire : b (pas de ligne en plus,
+et hors ligne des outils réduits aux altitudes déjà enregistrées par les cartes selon l'altitude). Hors réseau,
+l'alerte de demi-tour a donc les altitudes autour de son point d'arrivée quand il est dans une zone enregistrée avec
+cette ligne ; ailleurs, elle garde son heure « au plus tard ». La ligne n'est pas encore dessinée : son aperçu se
+fera avec la tâche P41.4.6, avant le code (spécification § 9).
 
 **8. L'altitude d'où part la vue, sur un sommet**
 - **a (recommandé) : l'altitude connue du point, quand elle dépasse celle du relief** : l'altitude d'un waypoint

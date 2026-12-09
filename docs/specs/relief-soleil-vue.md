@@ -1,14 +1,14 @@
 # Soleil, ombre du relief et ce qu'on voit d'ici (P41.4, P41.5)
 
-> **Statut : conception retenue**, sauf la question 7 (session cloud `p41-relief`, 2026-12-08). Les choix de
-> l'utilisateur du 2026-12-08 (`docs/previews/p41-relief/questions.md`, réponses écrites sous chaque question) sont
+> **Statut : conception retenue** (session cloud `p41-relief`, 2026-12-08). Les choix de l'utilisateur du
+> 2026-12-08 et du 2026-12-09 (`docs/previews/p41-relief/questions.md`, réponses écrites sous chaque question) sont
 > la conception décrite ici : ligne « Soleil et vue d'ici » du menu d'un point (1 b), ombre et pentes au soleil en
 > orange (2 b), bande d'horizon (3 a, retenue si l'argument du rapport, § 14, convainc l'utilisateur, sinon le dôme
 > du ciel, 3 b), visible coloré (4 a), une personne visée (5 a), dernier soleil derrière les crêtes pour l'alerte de
-> demi-tour (6 c), altitude connue du point (8 a). La ligne « Altitudes (soleil, vue) »
-> d'« Enregistrer une zone » (question 7, § 9) attend sa réponse, comme l'ombre, l'orange et le visible sur une couche
-> de pentes (question 9, § 6.2, posée le 2026-12-08). Rien n'est codé dans l'application : le code attend
-> le feu vert de la session maître. Le prototype qui a servi aux mesures est dans `tools/relief/` (Python, Rust et
+> demi-tour (6 c), ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » (7 a, réponse du 2026-12-09, § 9),
+> altitude connue du point (8 a). L'ombre, l'orange et le visible sur une couche de pentes (question 9, § 6.2, posée
+> le 2026-12-08) attendent leur réponse. Rien n'est codé dans l'application : le code attend le feu vert de la
+> session maître. Le prototype qui a servi aux mesures est dans `tools/relief/` (Python, Rust et
 > Java, hors du build). Propositions N3 et N6 de `docs/plan-propositions-2026-12.md` § 3.3.
 
 ## 1. Ce que l'utilisateur obtient
@@ -425,10 +425,13 @@ Sous le profil, l'altitude de A et sa source (« 2525 m, altitude du waypoint »
   + 30 km, zoom 9 + 60 km, soit environ 110 tuiles et **14 Mo** (12 Mo pour 5 km, 23 Mo pour 20 km, 49 Mo pour 40 km ;
   tuiles de montagne de 124 à 149 Kio).
 - Le panneau « Enregistrer une zone » a déjà une ligne « Altitudes (pour …) » quand une carte selon l'altitude en a
-  besoin (P20). Proposé : la même ligne, cochée quand l'outil « Soleil et vue » a servi, avec le libellé « Altitudes
-  (soleil, vue) » et la taille ci-dessus. C'est un changement visible : à faire passer par un aperçu avec la tâche
-  P41.4.6 (question 7, restée sans réponse le 2026-12-08 et reposée à l'utilisateur). Avec la réponse c de la
-  question 6, cette ligne sert aussi à l'alerte de demi-tour hors réseau (§ 11.1).
+  besoin (P20). **Retenu** (question 7, restée sans réponse le 2026-12-08, reposée, puis réponse de l'utilisateur du
+  2026-12-09 : « Soleil et vue (N3, N6) — 7. les altitudes hors ligne : a, ligne Altitudes dans Enregistrer une
+  zone ») : la même ligne, cochée quand l'outil « Soleil et vue » a servi, avec le libellé « Altitudes (soleil,
+  vue) » et la taille ci-dessus. C'est un changement visible : son aperçu se fait avec la tâche P41.4.6, avant le
+  code. Avec la réponse c de la question 6, cette ligne sert aussi à l'alerte de demi-tour hors réseau (§ 11.1).
+  **Ce que la réponse retire** : la variante b (pas de ligne en plus, et hors ligne des outils réduits aux altitudes
+  déjà enregistrées par les cartes selon l'altitude).
 - **Pour un point seul** (l'horizon de la fiche, le point d'arrivée de l'alerte de demi-tour) : zoom 13 jusqu'à 3 km,
   puis les mêmes bandes jusqu'à 60 km, soit environ 60 tuiles et **8 Mo**.
 - **Altitudes manquantes** : rien n'est inventé. L'horizon s'arrête à la dernière bande lue et la fiche le dit (« relief
@@ -632,8 +635,9 @@ par la session maître le jour même.
   garde avec la sortie (720 angles et l'état de chaque rayon, moins de 3 Ko). Il ne dépend pas de la date : il sert
   tous les jours, sans altitudes ni réseau ; seule la course du soleil se recalcule.
 - **Il faut les altitudes autour du point**, jusqu'à 60 km (environ 60 tuiles et 8 Mo, § 9). En ligne, elles se
-  lisent à ce moment-là. Hors réseau, elles ne sont là que si elles ont été enregistrées : avec la zone (question 7,
-  encore ouverte) ou pour les cartes selon l'altitude.
+  lisent à ce moment-là. Hors réseau, elles ne sont là que si elles ont été enregistrées : avec une zone, par sa
+  ligne « Altitudes (soleil, vue) » (question 7 a, 2026-12-09, § 9), ou pour les cartes selon l'altitude ; ailleurs,
+  le repli ci-dessous.
 
 **Quand des altitudes manquent.** Une altitude manquante ne relève jamais l'horizon (§ 5) : le dernier soleil calculé
 avec le relief connu ne peut être que trop tard, jamais trop tôt. L'alerte fait donc ceci :
