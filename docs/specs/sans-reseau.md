@@ -18,7 +18,7 @@
 | **N12 simple** (P41.9) | « Ma position par SMS », dans le menu de la boîte des coordonnées (note de la question 6) : ToolMap écrit le message, **le lien de la page seul** (70 caractères, note de la question 17), l'application SMS du téléphone l'envoie à des contacts choisis. Retenu le 2026-12-09 : 4 A, 5 A, 8 B, 9 B. | aucune | petit |
 | ~~N12 automatique~~ | « Secours par SMS » d'un groupe : **non retenu** le 2026-12-09 (question 7, C). | — | — |
 | **Alerte par SMS** (P41.9) | L'alerte au groupe part aussi par SMS, tout de suite, même si le serveur répond, vers des **contacts choisis** du téléphone, en clair, puis sa fin (question 10, A, et réponse du 2026-12-09 : « aux contacts choisis ») ; la position pendant l'alerte : question 22. Réglage éteint par défaut. | SMS (bloquée par défaut depuis Android 15 pour un APK installé à la main) | petit |
-| **I1** (P41.11) | Une petite radio LoRa **MeshCore** (question 11, C), reliée en Bluetooth, porte les positions du groupe à quelques kilomètres sans aucun réseau ; au-delà de la portée directe, il faut un **relais fixe** (§ 4). | Bluetooth (« Appareils à proximité ») | gros |
+| **I1** (P41.11) | Une petite radio LoRa **MeshCore** (question 11, C), reliée en Bluetooth, porte les positions du groupe à quelques kilomètres sans aucun réseau ; au-delà de la portée directe, il faut un **relais fixe**, ou que les radios du groupe se relaient entre elles (question 21, C) (§ 4). | Bluetooth (« Appareils à proximité ») | gros |
 
 Le seul transport nouveau de `MeshNode` est la radio : une **liaison lente** (§ 5), mêmes trames scellées que le serveur
 et le mode direct, sans PING, avec un débit et des types de messages limités. Le secours automatique par SMS, qui en était
@@ -203,14 +203,17 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
 
 - **Où** (question 6 ; note de l'utilisateur du 2026-12-09 : « Partage depuis le bouton en haut à gauche de l'écran
   uniquement, rien depuis le menu "position" ») : une ligne « Ma position par SMS » dans le menu de la **boîte des
-  coordonnées** (en haut à gauche de la carte), sous « Partager cette position » ; « Format suivant » descend d'une ligne
-  (`img/n12-1c.png` ; aujourd'hui `img/actuel-pastille-coordonnees.png`). Icône de bulle, mêmes marges, même police et
-  mêmes couleurs que les trois lignes d'aujourd'hui (`PositionMenu`, `MapInfoBoxes.kt`). Elle ouvre l'écran du SMS avec
-  la position du **GPS**, pas le centre de la carte qu'affiche la boîte. Le panneau « Positionnement » (le menu
-  « position ») ne change pas (`img/actuel-positionnement.png`). Non retenus : la ligne du panneau (`img/n12-1.png`), les
-  deux « Partager » qui envoyaient le message (`img/n12-1b.png`). Ouverts : ce que dit du SMS la carte « Serveur
-  injoignable » (question 18, § 3.4 ; recommandé : où trouver l'envoi, sans bouton) et les deux « Partager » d'aujourd'hui
-  (question 19 ; recommandé : inchangés, ils partagent un point de la carte, pas la position du GPS).
+  coordonnées** (en haut à gauche de la carte), sous « Partager cette position » ; « Format suivant » descend d'une
+  ligne (`img/n12-1c.png` ; aujourd'hui `img/actuel-pastille-coordonnees.png`). Icône de bulle, mêmes marges, même
+  police et mêmes couleurs que les trois lignes d'aujourd'hui (`PositionMenu`, `MapInfoBoxes.kt`). Elle ouvre l'écran du
+  SMS avec la position du **GPS**, pas le centre de la carte qu'affiche la boîte. Le panneau « Positionnement » (le menu
+  « position ») ne change pas (`img/actuel-positionnement.png`). Non retenus : la ligne du panneau (`img/n12-1.png`),
+  les deux « Partager » qui envoyaient le message (`img/n12-1b.png`). Ouverts : ce que dit du SMS la carte « Serveur
+  injoignable » (question 18, § 3.4, entre A et C ; recommandé, A : où trouver l'envoi, sans bouton, `img/n12-7e.png` ;
+  C : rien, `img/n12-7f.png`) et les deux « Partager » d'aujourd'hui (question 19 ; recommandé, A : inchangés, ils
+  partagent un point de la carte, pas la position du GPS, `img/actuel-partage-android.png` ; B : le lien de la page pour
+  le point seul, 52 caractères, sans altitude, heure ni précision, `img/n12-1e.png` ; C : « Partager cette position »
+  quitte le menu de la boîte, où « Ma position par SMS » prend sa ligne, `img/n12-1d.png`).
 - **Écran** (`img/n12-2.png` ; proposé le 2026-12-08 : `img/n12-2-avant.png`) : la position du moment (« 45.09210,
   6.07030 », « ± 5 m · alt. 1824 m · GPS + baromètre · il y a 20 s ») ; le message tel qu'il partira, **le lien seul**,
   avec « Position, altitude, précision et heure sont dans le lien : le destinataire le touche pour les voir. » et
@@ -314,13 +317,13 @@ La conception du 2026-12-08 (déclenchement, rythme, coût, trames, autorisation
 dépôt (ce fichier au commit `37cc12f`).
 
 **Ce qui reste : la carte « Serveur injoignable »** (nouvelle). Aujourd'hui, rien ne dit en grand que le serveur ne
-répond plus (§ 1). Une carte orange « Serveur injoignable depuis 7 min », mise avec les autres cartes d'alerte du partage
-(comme « Batterie de ToolMap optimisée »), en premier, aux mêmes couleurs et marges, dit « Les autres membres ne
-reçoivent plus votre position. ». Ce qu'elle dit du SMS : question 18 (recommandé, A : « Pour l'envoyer par SMS : touchez
-les coordonnées en haut à gauche de la carte. », sans bouton, `img/n12-7e.png`, 17 dp de moins que la carte à bouton ;
-B : le bouton « Envoyer ma position par SMS », qui ouvre l'écran du § 3.2, `img/n12-7a.png` ; C : rien sur le SMS). Un
-membre perdu reste « Synchronisation perdue ». Thème sombre : brun foncé à texte ambre, comme la carte « Batterie » la
-nuit.
+répond plus (§ 1). Une carte orange « Serveur injoignable depuis 7 min », mise avec les autres cartes d'alerte du
+partage (comme « Batterie de ToolMap optimisée »), en premier, aux mêmes couleurs et marges, dit « Les autres membres ne
+reçoivent plus votre position. ». Ce qu'elle dit du SMS : question 18, entre A et C (le bouton « Envoyer ma position par
+SMS » proposé le 2026-12-08, l'ancienne B, `img/n12-7a.png`, est retiré le 2026-12-09) : recommandé, A, « Pour l'envoyer
+par SMS : touchez les coordonnées en haut à gauche de la carte. », sans bouton (`img/n12-7e.png`, carte de 107 dp) ; C,
+rien sur le SMS (`img/n12-7f.png`, carte de 75 dp). Un membre perdu reste « Synchronisation perdue ». Thème sombre :
+brun foncé à texte ambre, comme la carte « Batterie » la nuit.
 
 **L'alerte au groupe aussi par SMS, aux contacts choisis (question 10).** Choix du 2026-12-09 : A, « réglage à part,
 tout de suite » ; la réponse A envoyait l'alerte « aux membres qui ont donné leur numéro », et avec 8 B personne ne le
@@ -338,7 +341,8 @@ donne : à la question de la session maître, le même jour, « a, aux contacts 
   numéro), sans `READ_CONTACTS`, et garde ce nom et ce numéro sur ce téléphone seulement, hors de la sauvegarde (P9.6),
   comme au § 3.2 : ce sont des numéros de tiers. Les derniers destinataires de « Ma position par SMS » (§ 3.2) sont
   proposés, décochés. Sans contact choisi, l'interrupteur reste éteint et « Choisissez au moins un contact » s'écrit
-  sous lui. Les numéros sont masqués à l'écran comme au § 3.2 (« 06 •• •• •• 78 »).
+  sous lui, dans la couleur d'erreur du thème (`img/n12-8-sans-contact.png`) ; cocher un contact efface la phrase. Les
+  numéros sont masqués à l'écran comme au § 3.2 (« 06 •• •• •• 78 »).
 - **L'autorisation** `SEND_SMS`, demandée en allumant l'interrupteur, après une fenêtre de ToolMap qui dit ce qui
   partira et que rien d'autre ne part tout seul (`img/n12-8a.png`). Elle est « restreinte » : depuis **Android 15**, une
   application installée depuis le navigateur ou un gestionnaire de fichiers ne peut l'obtenir qu'après Infos sur l'appli
@@ -372,20 +376,31 @@ donne : à la question de la session maître, le même jour, « a, aux contacts 
 - **Sans réseau mobile, ou un échec** : `SmsManager` rend le résultat de chaque envoi (`sentIntent`). Sans service
   (`RESULT_ERROR_NO_SERVICE`, `RESULT_ERROR_RADIO_OFF`), le SMS attend et part dès que le téléphone retrouve le réseau
   mobile, tant que l'alerte dure (jusqu'à « Annuler l'alerte ») ; un autre échec est réessayé après 1 min, 5 min, puis
-  15 min. Une alerte annulée avant que son SMS soit parti n'envoie rien, ni l'alerte ni sa fin ; une nouvelle position
-  en attente remplace la précédente (il n'en part qu'une, la plus récente). Le service du partage fait l'envoi, écran
-  éteint compris.
+  15 min. Une alerte annulée avant que son SMS soit parti n'envoie rien, ni l'alerte ni sa fin, et « Annuler
+  l'alerte ? » le dit : « Le SMS de l'alerte n'est pas encore parti : il ne partira pas. » (`img/n12-8f-attente.png`) ;
+  une nouvelle position en attente remplace la précédente (il n'en part qu'une, la plus récente). Le service du partage
+  fait l'envoi, écran éteint compris.
 - **Ce que l'écran en dit** : une ligne de plus, sans rien d'autre de changé ; sur la feuille d'envoi, « Aussi par SMS à
-  Maison et Gardien du refuge » quand le réglage est allumé (`img/n12-8c.png`) ; sur la carte de l'alerte en cours
-  (16 dp de plus, `img/n12-8e.png`), ce que sont devenus les SMS : « SMS envoyé à Maison et Gardien du refuge », puis
-  « Position envoyée par SMS à 14:52 » (question 22, A), ou « SMS en attente du réseau mobile », ou « SMS non envoyé à
-  Gardien du refuge · nouvel essai » ; une phrase de plus dans « Annuler l'alerte ? » (`img/n12-8f.png`). Les aperçus
-  « Actuel » sont les captures de P22 (2026-10-29, `docs/previews/p22-alerte-emulateur.html`).
+  Maison et Gardien du refuge » quand le réglage est allumé (`img/n12-8c.png`) ; sur la carte de l'alerte en cours,
+  16 dp de plus (130 au lieu de 114, aux marges de `GroupAlert.kt` : 12 dp en haut, 8 en bas, 6 au-dessus du bouton),
+  ce que sont devenus les SMS : « SMS envoyé à Maison et Gardien du refuge » (`img/n12-8e.png`), puis « Position envoyée
+  par SMS à 14:47 » (question 22, A ; `img/n12-8f.png`, derrière la fenêtre), ou « SMS en attente du réseau mobile »
+  (`img/n12-8e-attente.png`), ou « SMS non envoyé à Gardien du refuge · nouvel essai » (`img/n12-8e-echec.png`) ; une
+  phrase de plus dans « Annuler l'alerte ? » (`img/n12-8f.png`). Les aperçus « Actuel » sont les captures de P22
+  (2026-10-29, `docs/previews/p22-alerte-emulateur.html`). Thème sombre (écran 15) : `img/n12-8-sombre.png`,
+  `img/n12-8a-sombre.png`, `img/n12-8b-sombre.png`, `img/n12-8c-sombre.png`, `img/n12-8e-sombre.png`,
+  `img/n12-8f-sombre.png` ; la carte de l'alerte prend `errorContainer` (#8C1D18, texte #F9DEDC la nuit : valeurs par
+  défaut de Material 3, que `Theme.kt` ne change pas).
 - **Question 22 (ouverte) : la position pendant l'alerte.** La réponse 10 A disait « puis avec chaque position tant
   qu'elle dure », écrit pour des membres du groupe ; vers des contacts, chaque position du partage (toutes les 30 s)
   ferait 120 SMS par heure et par contact. Recommandé (A) : une nouvelle position si l'on a bougé de plus de 100 m
   depuis le dernier SMS, au plus toutes les 15 min, pendant 8 h au plus (immobile, rien ne part ; une heure de marche :
-  4 SMS par contact) ; B : l'alerte et sa fin seulement ; C : toutes les 15 min, même sans bouger.
+  4 SMS par contact) ; B : l'alerte et sa fin seulement ; C : toutes les 15 min, même sans bouger. Les aperçus de
+  l'écran 10 sont dessinés pour A, sur une même histoire : l'alerte à 14:32 ; à 14:47, à 240 m, une position part ;
+  arrêtée à 14:52 à 318 m (à 78 m du point de 14:47), plus rien ; la fin à 15:40 : 3 SMS par contact
+  (`img/n12-8d.png`). B : `img/n12-8-22b.png` (le coût : « 1 SMS pour l'alerte (2 si le message est long), 1 pour la
+  fin ») et `img/n12-8d-22b.png` (2 SMS) ; C : `img/n12-8-22c.png` (« 1 toutes les 15 min tant qu'elle dure (4 par
+  heure) ») et `img/n12-8d-22c.png` (positions à 14:47, 15:02, 15:17 et 15:32 ; 6 SMS).
 
 ### 3.5 Limites
 
@@ -518,10 +533,10 @@ wiki de Seeed ; quelques pages seulement par les extraits du moteur de recherche
 
 ### 4.4 Relais et terrain (question 21)
 
-- **Les radios des randonneurs ne relaient pas** (compagnons, § 4.1) : deux T1000-E se reçoivent à portée directe
-  (Seeed : « 2 to 5km (depending on antenna, installation, and environments) » ; deux T1000-E au sol à 6,3 km, NodakMesh,
-  extrait), plus loin à vue, **rien derrière une crête** ou au fond d'une vallée. Au-delà, il faut un **relais fixe** en
-  hauteur : sommet, refuge, toit (`img/i1-6.png`).
+- **Les radios des randonneurs ne relaient pas** (compagnons, § 4.1), sauf réglées en « relais hors réseau » (21 C, plus
+  bas) : deux T1000-E se reçoivent à portée directe (Seeed : « 2 to 5km (depending on antenna, installation, and
+  environments) » ; deux T1000-E au sol à 6,3 km, NodakMesh, extrait), plus loin à vue, **rien derrière une crête** ou
+  au fond d'une vallée. Au-delà, il faut un **relais fixe** en hauteur : sommet, refuge, toit (`img/i1-6.png`).
 - **Réseau public** : des relais posés par des particuliers. France : 1 237 à 1 406 relais recensés fin novembre et
   début décembre 2026 (meshfrance.org ; meshcore.fr, qui précise « ce n'est pas un recensement »), dont 268 en
   Auvergne-Rhône-Alpes ; Suisse : 2,3 relais pour 1 000 km² dans les Grisons, « Uri und Nidwalden haben aktuell gar keinen
@@ -572,14 +587,17 @@ wiki de Seeed ; quelques pages seulement par les extraits du moteur de recherche
 ### 4.6 Écrans
 
 Sur les captures de l'émulateur, comme le reste ; les fenêtres d'Android et le terrain sont des schémas, et l'image le dit.
-- `img/i1-1.png` : Réglages du partage ▸ bloc « Sans réseau » (« SMS et radio » le 2026-12-08), la ligne « Radio LoRa
-  (MeshCore) » dépliée, sans radio : à quoi elle sert ; ce qu'il faut (radio MeshCore 868 MHz, micrologiciel « Companion
-  Bluetooth » 1.15 ou plus récent ; le même réglage radio dans tout le groupe) ; « Au-delà de quelques kilomètres, il faut
-  un relais fixe » ; la radio déconnectée de l'application MeshCore ; « Associer une radio ». Depuis la réponse à la
-  question 10 (aux contacts choisis), le bloc a, au-dessus, la ligne de l'alerte par SMS (§ 3.4, `img/n12-8.png`, où la
-  ligne de la radio est repliée) ; `i1-1`, fait avant cette réponse, ne la montre pas : à refaire après la relecture des
-  questions 18 à 21 par la session maître (rapport, § 16). Une fois la radio associée, la ligne dit son nom et son état
-  (« T1000-E · connectée ») et ouvre la page « Radio LoRa ».
+- `img/i1-1.png` (refaite le 2026-12-09) : Réglages du partage ▸ bloc « Sans réseau » (« SMS et radio » le
+  2026-12-08), deux lignes, comme `img/n12-8.png` : au-dessus, l'alerte par SMS (§ 3.4), repliée (« À Maison et Gardien
+  du refuge ») ; dessous, « Radio LoRa (MeshCore) », dépliée, sans radio : à quoi elle sert (« Une petite radio reliée en
+  Bluetooth porte la position des membres sans réseau ni SMS. ») ; ce qu'il faut (radio MeshCore 868 MHz, micrologiciel
+  « Companion Bluetooth » 1.15 ou plus récent ; le même réglage radio dans tout le groupe) ; jusqu'où va la position,
+  phrase écrite pour la question 21, A (« Les positions vont aux radios à portée directe, à quelques kilomètres ;
+  l'alerte va plus loin par les relais fixes, là où il y en a. » ; B : « Les positions et l'alerte passent par les
+  relais fixes, plus loin que la portée directe, là où il y en a. » ; C : « Les radios du groupe se relaient entre elles,
+  à l'écart des relais publics : la position va de radio en radio. ») ; la radio déconnectée de l'application MeshCore ;
+  « Associer une radio ». Une fois la radio associée, la ligne dit son nom et son état (« T1000-E · connectée ») et
+  ouvre la page « Radio LoRa ».
 - `img/i1-2.png` : la page « Associer une radio » (code « 123456 », trois étapes) sous la liste d'Android (association
   d'un appareil compagnon) : seulement les radios MeshCore proches (« MeshCore-C3F2A91B07D4 »).
 - `img/i1-3.png` : la fenêtre du code et le clavier d'Android ; leur aide « Généralement 0000 ou 1234 » ne vaut pas pour
@@ -659,10 +677,10 @@ choisis ; question 22)
 | P41.9.1 | `SmsText` (`:core`) : table GSM 03.38, compte des unités et des SMS, le lien seul (forme A) | longueurs identiques à `tools/sans-reseau/longueurs.py` sur ses cas (70 et 76 unités) ; champs vides et omis justes ; aucun caractère hors table dans un message produit (test sur des positions tirées au hasard) |
 | P41.9.2 | Page `p` (GitHub Pages), lien `toolmap://p?d=…`, proposition « Ouvrir par défaut » (5 A) | test Playwright de la page : fragment lu, aucune requête ne contient la position (journal réseau), boutons `geo:` et `intent://` justes ; émulateur : `am start -d "toolmap://p?d=45.09210,6.07030,1824,5,1796736720"` ouvre la fiche (altitude, heure, précision) |
 | P41.9.3 | Version simple : ligne « Ma position par SMS » du menu de la boîte des coordonnées (note 6), écran « Ma position par SMS », sélecteur de contacts, destinataires récents | émulateur : « Ouvrir l'application SMS » ouvre la messagerie avec le lien (capture) ; aucune autorisation demandée ; rendus conformes à `img/n12-1c.png` et `img/n12-2.png` |
-| P41.9.4 | Carte « Serveur injoignable » du partage (question 18) | rendu conforme à l'aperçu choisi (`img/n12-7e.png` ou `img/n12-7a.png`) ; tests de `ShareService` : la carte paraît après N minutes sans serveur et disparaît quand il répond |
-| P41.9.5 | Alerte par SMS aux contacts choisis (question 10, A ; § 3.4) : réglage « Alerte au groupe aussi par SMS », contacts par le sélecteur d'Android, autorisation `SEND_SMS` et déblocage d'Android 15+, envoi par `SmsManager` depuis le service du partage, lettres ramenées à l'alphabet GSM, attente du réseau mobile, lignes de la feuille, de la carte et de la fenêtre d'annulation ; position pendant l'alerte selon la question 22 | tests JVM : textes et longueurs identiques à `tools/sans-reseau/longueurs.py` (87, 128, 106, 21 unités au cas courant), aucun caractère hors de l'alphabet GSM dans un SMS produit, une alerte annulée avant l'envoi n'envoie rien, une seule position en attente ; émulateur : alerte avec le réglage allumé, un SMS par contact choisi dans le journal du modem (`adb emu`), aucun SMS réglage éteint ; aucune autorisation demandée tant que l'interrupteur reste éteint ; rendus conformes à `img/n12-8.png`, `img/n12-8a.png`, `img/n12-8b.png`, `img/n12-8c.png`, `img/n12-8e.png`, `img/n12-8f.png` |
+| P41.9.4 | Carte « Serveur injoignable » du partage (question 18) | rendu conforme à l'aperçu choisi (`img/n12-7e.png` ou `img/n12-7f.png`, question 18, A ou C) ; tests de `ShareService` : la carte paraît après N minutes sans serveur et disparaît quand il répond |
+| P41.9.5 | Alerte par SMS aux contacts choisis (question 10, A ; § 3.4) : réglage « Alerte au groupe aussi par SMS », contacts par le sélecteur d'Android, autorisation `SEND_SMS` et déblocage d'Android 15+, envoi par `SmsManager` depuis le service du partage, lettres ramenées à l'alphabet GSM, attente du réseau mobile, lignes de la feuille, de la carte et de la fenêtre d'annulation ; position pendant l'alerte selon la question 22 | tests JVM : textes et longueurs identiques à `tools/sans-reseau/longueurs.py` (87, 128, 106, 21 unités au cas courant), aucun caractère hors de l'alphabet GSM dans un SMS produit, une alerte annulée avant l'envoi n'envoie rien, une seule position en attente ; émulateur : alerte avec le réglage allumé, un SMS par contact choisi dans le journal du modem (`adb emu`), aucun SMS réglage éteint ; aucune autorisation demandée tant que l'interrupteur reste éteint ; rendus conformes à `img/n12-8.png`, `img/n12-8a.png`, `img/n12-8b.png`, `img/n12-8c.png`, `img/n12-8e.png`, `img/n12-8f.png` (ou, selon la question 22, `img/n12-8-22b.png` ou `img/n12-8-22c.png`), aux états `img/n12-8-sans-contact.png`, `img/n12-8e-attente.png`, `img/n12-8e-echec.png`, `img/n12-8f-attente.png` et, en thème sombre, aux six `img/n12-8*-sombre.png` |
 
-**P41.11 — radios LoRa MeshCore** (choix du 2026-12-09 : 11 C, 12 A, 13 A, 14 A ; questions 20 et 21)
+**P41.11 — radios LoRa MeshCore** (choix du 2026-12-09 : 11 C, 12 A, 13 A, 14 A ; questions 21 et 20)
 
 | Tâche | Contenu | Critères d'acceptation |
 |---|---|---|

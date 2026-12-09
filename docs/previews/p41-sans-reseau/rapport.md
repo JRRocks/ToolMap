@@ -8,8 +8,9 @@ réussie) ; marqueur `.conception-privee` gardé.
 À lire avec : `questions.md` (22 questions), `index.html` et `img/` (aperçus), `docs/specs/sans-reseau.md` (spec).
 Corrigé le même jour après l'essai des aperçus sur émulateur par la session principale : § 10. Choix de l'utilisateur
 du 2026-12-09, radio refaite pour MeshCore et questions 18 à 21 : § 15 ; images du SCAN 25 retirées et alerte par SMS
-aux contacts choisis (question 22) : § 16 ; les §§ 3, 4.2, 6 et 7 décrivent la conception du 2026-12-08, la spec est à
-jour.
+aux contacts choisis (question 22) : § 16 ; relecture de la session maître du 2026-12-09 (variantes dessinées, alerte
+par SMS accordée à 22 A, ses états et son thème sombre, questions 18 à 22 pour la page de choix) : § 17. Les §§ 3, 4.2,
+6 et 7 décrivent la conception du 2026-12-08, la spec est à jour.
 
 ## 1. Ce que j'ai fait
 
@@ -25,7 +26,7 @@ jour.
    temps d'antenne, chiffrement, matériel, portée). Synthèse : spec §§ 3 et 4 ; sources : § 3 ci-dessous et spec § 9.
 3. **Mesuré** : longueur des SMS et taille des trames scellées (`tools/sans-reseau/longueurs.py`), temps d'antenne et
    rythme de la radio (`tools/sans-reseau/temps-antenne.py`), mesures des écrans sur les captures de l'émulateur (§ 4).
-4. **Dessiné** 15 bandes d'aperçus (`index.html`), 43 écrans : 11 « actuel » (captures de l'application sur
+4. **Dessiné** 15 bandes d'aperçus (`index.html`), 43 écrans le 2026-12-08 (74 le 2026-12-09, § 2) : 11 « actuel » (captures de l'application sur
    l'émulateur, `docs/previews/p41-captures/`, dont une retouchée : la phrase tapée dans « Recherche ») et 32 proposés,
    dont des variantes pour l'écran du point reçu, le SMS reçu, la carte « Serveur injoignable » et l'envoi par la radio,
    et 3 en thème sombre. Écrans de 411 × 914 dp (PNG de 822 × 1828 px), faits sur les captures par
@@ -39,13 +40,15 @@ version), ni journal, plan, décisions, `version.properties` ou fichiers Gradle.
 
 ## 2. Fichiers livrés
 
+État du 2026-12-09 (§ 17).
+
 | Fichier | Contenu |
 |---|---|
 | `docs/specs/sans-reseau.md` | la spec : A4 (§ 2), N12 (§ 3), I1 (§ 4), liaisons lentes de `MeshNode` (§ 5), découpage (§ 6), vérifications sur téléphone (§ 7), décisions proposées (§ 8), sources (§ 9) |
 | `docs/previews/p41-sans-reseau/index.html` | les aperçus et leurs explications |
-| `docs/previews/p41-sans-reseau/img/` | 43 PNG de 822 × 1828 px : `actuel-*` (11, captures de l'émulateur), `a4-*`, `n12-*`, `i1-*` (proposés), `*-sombre` (thème sombre) |
-| `docs/previews/p41-sans-reseau/fonds/` | les fonds tirés des captures par `fonds.py` : la barre d'état sous le voile d'une fenêtre, sans son heure, et ses deux icônes de notification à part ; la barre d'état de la fiche d'un waypoint sans son heure, en clair et en sombre, et son bouclier noir et blanc (les captures centrées sur le point, `p41-captures/alpe-*.jpg`, servent telles quelles) |
-| `docs/previews/p41-sans-reseau/questions.md` | 17 questions, choix en lettres, recommandation en premier, images à regarder |
+| `docs/previews/p41-sans-reseau/img/` | 74 PNG de 822 × 1828 px, un par écran de `index.html` : `actuel-*` (15 : aujourd'hui, captures de l'émulateur et de P22, dont une en thème sombre ; `actuel-partage-android`, la feuille de partage d'Android, en schéma), `a4-*` (9), `n12-*` (34), `i1-*` (7) (proposés, variantes et non retenus), `*-sombre` (9 de plus, thème sombre) |
+| `docs/previews/p41-sans-reseau/fonds/` | les fonds tirés des captures par `fonds.py` : la barre d'état sous le voile d'une fenêtre, sans son heure, et ses deux icônes de notification à part ; la barre d'état de la fiche d'un waypoint sans son heure, en clair et en sombre, et son bouclier noir et blanc (les captures centrées sur le point, `p41-captures/alpe-*.jpg`, servent telles quelles) ; la barre d'état du thème sombre, seule, sous le voile d'une fenêtre et sous celui d'une feuille ; la barre d'état sous le voile d'une feuille, en clair ; les heures repeintes (`heure-*.png`) ; les trois captures de l'alerte de P22 (`p22-alerte-*.jpg`) |
+| `docs/previews/p41-sans-reseau/questions.md` | 22 questions : 1 à 17, avec les choix de l'utilisateur du 2026-12-09 ; 18 à 22, ouvertes (la 21 posée avant la 20) ; choix en lettres, recommandation en premier, images à regarder pour aujourd'hui et chaque variante |
 | `docs/previews/p41-sans-reseau/rapport.md` | ce rapport |
 | `tools/sans-reseau/longueurs.py` | longueur des SMS proposés, taille des trames scellées, coût d'une sortie |
 | `tools/sans-reseau/temps-antenne.py` | temps d'antenne LoRa et rythme possible d'un groupe de radios |
@@ -249,7 +252,7 @@ Meshtastic :
 
 ## 6. Découpage proposé en tâches et critères d'acceptation
 
-Repris de la spec (§ 6).
+**État du 2026-12-08, remplacé par la spécification § 6 et § 8.** Repris de la spec (§ 6) le 2026-12-08.
 
 Chaque tâche : un incrément, un build, ses critères vérifiés et consignés au journal. Les écrans attendent les aperçus
 validés (CLAUDE.md, ordre aperçu → code). Ordre proposé (question 15) : P41.10, puis la version simple de P41.9
@@ -293,7 +296,8 @@ l'essai P41.11.2, qui décide de la suite.
 
 ## 7. Décisions d'architecture proposées (sans numéro)
 
-Reprises de la spec (§ 8) ; le Master les numérote.
+**État du 2026-12-08, remplacé par la spécification § 6 et § 8.** Reprises de la spec (§ 8) le 2026-12-08 ; le Master
+les numérote.
 
 1. **Positions venues d'ailleurs : une seule analyse, dans `:core`, sans réseau.** `PositionExtractor` trouve les
    candidats et laisse `CoordinateParser` et `GridReference` les valider ; les liens de cartes sont décodés hors ligne (liens
@@ -332,11 +336,12 @@ Reprises de la spec (§ 8) ; le Master les numérote.
 
 ## 9. Pour la session principale
 
-- Réponses attendues : questions 1 à 17 (16 et 17 ajoutées après l'essai sur émulateur). Certaines demandent un geste
-  de l'utilisateur : activer GitHub Pages sur le dépôt (question 5 ; en B, créer aussi le dépôt
-  `JRRocks/jrrocks.github.io`), acheter deux radios (question 12), demander un avis juridique (question 11).
-- Décisions 1 à 7 (§ 7) à numéroter dans `docs/DECISIONS.md`, découpage (§ 6) à reporter dans `docs/PLAN.md`, une fois
-  les réponses connues ; je mettrai la spec et les aperçus à jour selon les réponses.
+État du 2026-12-09 (§ 17 ; celui du 2026-12-08 est dans l'historique du dépôt).
+- Réponses attendues : questions 18 à 22, dans l'ordre de la page de choix : 18 (A ou C), 19, 21, 20, 22. Les images de
+  chacune, aujourd'hui puis chaque variante, sont listées dans `questions.md` et au § 17. Gestes de l'utilisateur : activer
+  GitHub Pages sur le dépôt (5 A, retenu) ; acheter deux T1000-E (12 A, retenu), et un relais selon la question 20.
+- Décisions proposées : spec § 8 (la 4 et la 5 retirées le 2026-12-09), à numéroter dans `docs/DECISIONS.md` ; découpage :
+  spec § 6, à reporter dans `docs/PLAN.md`, une fois les réponses connues. Aucun code avant l'ordre de la session maître.
 - Rien de privé : les noms et numéros des aperçus et des exemples sont inventés (numéros masqués) ; les positions sont
   des lieux publics, celles des captures de l'émulateur.
 - `docs/BRIEF-p41-sans-reseau.md` est à supprimer à la fin de la conception P41 (il le dit).
@@ -812,9 +817,9 @@ téléphone, des radios ou le terrain (spec § 7).
 ## 16. Images du SCAN 25 retirées, alerte par SMS aux contacts choisis
 
 Transmis par la session maître le 2026-12-09, tels quels. À sa question sur la réponse 10 (A envoyait l'alerte « aux
-membres qui ont donné leur numéro », et avec 8 B personne ne le donne) : « 10. l'alerte par SMS, à qui : a, aux
+membres qui ont donné leur numéro », et avec 8 B personne ne le donne) : « 10. l’alerte par SMS, à qui : a, aux
 contacts choisis ». Licences des cartes : « 1. les images avec le SCAN 25 : a, retirer, refaire sur cartes libres » ;
-« 2. le SCAN 25 dans l'application : pas de choix — les clés sont ouvert depuis 2025, revérifie » (la session maître
+« 2. le SCAN 25 dans l’application : pas de choix — les clés sont ouvert depuis 2025, revérifie » (la session maître
 revérifie les conditions de l'IGN) ; « 3. OpenSnowMap : pas de choix — ne change rien ». Consigne : rien d'autre ne
 change avant sa relecture des questions 18 à 21 et de leurs images (commit `2b61a69`).
 
@@ -886,5 +891,94 @@ ni position réelle dans les fichiers modifiés, aucune métadonnée dans les ca
 Non vérifié, à ne pas lire comme vérifié : l'autorisation `SEND_SMS` et le menu « Autoriser les paramètres restreints »
 sur un téléphone sous Android 15 ou 16 (Samsung et Xiaomi compris) ; les codes de résultat de `SmsManager` sans réseau
 mobile et l'envoi quand il revient ; le rendu du SMS et de son lien chez le contact (spec § 7).
+
+## 17. Huitième tour : relecture de la session maître du 2026-12-09
+
+Treize points transmis par la session maître, tous faits ; aucun code avant son ordre.
+
+1. **Apostrophes** : les dix « ’ » des citations de l'utilisateur sont rendus tels quels (`questions.md`, « Choix de
+   l'utilisateur du 2026-12-09 » ; § 16 ci-dessus ; en-tête de l'écran 10).
+2. **22 A dans les légendes** : celles de `n12-8`, `n12-8a`, `n12-8d` et `n12-8f` disent « dessiné pour 22 A ».
+   `n12-8e` montre « SMS envoyé à Maison et Gardien du refuge » ; « Position envoyée par SMS à 14:47 » est sur la carte
+   derrière la fenêtre de `n12-8f` ; `questions.md` l'attribuait à tort à `n12-8e`.
+3. **Le SMS de position à 14:47, à 240 m** : une seule histoire, pour 22 A. L'alerte part à 14:32 ; à 14:47, premier
+   moment permis (15 min), Camille est à 240 m : un SMS de position part. Arrêtée à 14:52 à 318 m, à 78 m du point de
+   14:47, elle n'a plus bougé de 100 m : plus rien ne part. La fin à 15:40 : 3 SMS par contact (`n12-8d`). Distances
+   recalculées par la formule de haversine : 240,0, 317,7 et 77,6 m. Mis à jour : `n12-8d`, `n12-8f`, leurs légendes,
+   spec § 3.4, question 22.
+4. **`i1-1` refaite** avec la ligne de l'alerte, comme `n12-8` : bloc « Sans réseau » à deux lignes, l'alerte repliée
+   (« À Maison et Gardien du refuge »), la radio dépliée. La phrase sur la portée est écrite pour 21 A ; celles de B et
+   de C sont dans la légende et dans la spec (§ 4.6).
+5. **La 21 avant la 20** dans `questions.md` (numéros inchangés), et la 20 dit « avec 21 A ou B, les radios des
+   randonneurs ne se relaient pas ». Même précision dans `i1-6` (« en A, les radios des randonneurs ne relaient pas »),
+   sa légende, la note « Relais » de l'écran 14 et la spec (§ 0, § 4.4).
+6. **Question 18 entre A et C** : B est retirée ; `n12-7a` reste dans `img/`, marquée « Retiré · 18 B ». Spec §§ 3.2,
+   3.4 et 6 (critère de P41.9.4 : `n12-7e` ou `n12-7f`) ; questions 6 et 7 accordées.
+7. **Les variantes qui n'avaient pas d'image** : 18 C, `n12-7f` (carte de 75 dp au lieu de 107) ; 19 A,
+   `actuel-partage-android` (ce qu'envoie aujourd'hui « Partager cette position », « 45.09210, 6.07030 » : identique à
+   aujourd'hui, la légende le dit) ; 19 B, `n12-1e` (le lien du point seul, 52 caractères) ; 19 C, `n12-1d` (le menu
+   de la boîte sans « Partager cette position », de la même hauteur qu'aujourd'hui) ; 22 B, `n12-8-22b` et `n12-8d-22b`
+   (2 SMS) ; 22 C, `n12-8-22c` et `n12-8d-22c` (positions à 14:47, 15:02, 15:17 et 15:32 : 6 SMS).
+8. **Les états de l'alerte** : `n12-8-sans-contact` (« Choisissez au moins un contact », couleur d'erreur du thème),
+   `n12-8e-attente` (« SMS en attente du réseau mobile »), `n12-8e-echec` (« SMS non envoyé à Gardien du refuge · nouvel
+   essai »), `n12-8f-attente` (l'alerte annulée avant que son SMS soit parti : « Le SMS de l'alerte n'est pas encore
+   parti : il ne partira pas. »). Les six écrans de l'alerte en thème sombre, écran 15 : `n12-8-sombre`,
+   `n12-8a-sombre`, `n12-8b-sombre`, `n12-8c-sombre`, `n12-8e-sombre`, `n12-8f-sombre`. Le tableau des couleurs a huit
+   lignes de plus.
+9. **`n12-8e` aux marges de `GroupAlert.kt`** : 12 dp en haut, 8 en bas, 6 au-dessus du bouton (40 dp dans une boîte
+   de 48) : la carte fait 130 dp, 16 de plus qu'aujourd'hui (114). Le fond de `n12-8f` aussi.
+10. **Étiquette** de `n12-7b-sombre` : « Non retenu · 7 A, sombre » ; `questions.md` dit aussi 7 A.
+11. **Question 15** : sous la question, inchangée, la note « 2026-12-09 : le découpage a changé, la partie SMS se réduit
+    à P41.9.1 à P41.9.5 (version simple, carte, alerte par SMS) ».
+12. **Rapport** : §§ 2 et 9 mis à jour (74 PNG, 22 questions, ordre de la page de choix) ; §§ 6 et 7 marqués « état du
+    2026-12-08, remplacé par la spécification § 6 et § 8 ».
+13. **`i1-6`** : dans le schéma « par un relais fixe », l'étiquette « Galaxy A54 » passe sous son point, la ligne du
+    relais ne la traverse plus ; le mât a un pied et plus de barre (il ne se lit plus « A »). Le coût de `n12-8` s'écrit
+    avec des espaces insécables (« 1 par », « 15 min »…).
+
+**Pour la page de choix**, dans l'ordre 18, 19, 21, 20, 22 (aujourd'hui, puis chaque variante, la recommandation en
+premier) :
+
+| Question | Aujourd'hui | A (recommandé) | B | C |
+|---|---|---|---|---|
+| 18 | `actuel-partage-groupe` | `n12-7e` | retirée (`n12-7a`) | `n12-7f` |
+| 19 | `actuel-pastille-coordonnees`, `actuel-menu-point-central` | `actuel-partage-android` (identique à aujourd'hui) ; `n12-1c` (le menu de la boîte avec « Ma position par SMS », note 6) | `n12-1e` | `n12-1d` |
+| 21 | pas de radio | `i1-6` (premier schéma), `i1-1`, `i1-4`, `i1-5` | `i1-6` (deuxième schéma) | `i1-6` (troisième schéma) |
+| 20 | pas de radio | `i1-6`, `i1-1` (ce qu'il faut) | du matériel, pas d'écran | du matériel, pas d'écran |
+| 22 | `actuel-alerte-en-cours`, `actuel-alerte-annuler` | `n12-8`, `n12-8e`, `n12-8f`, `n12-8d` | `n12-8-22b`, `n12-8d-22b` | `n12-8-22c`, `n12-8d-22c` |
+
+Et, déjà retenus : l'alerte par SMS (question 10) : `actuel-alerte-envoi` (aujourd'hui), `n12-8`, `n12-8a`, `n12-8b`,
+`n12-8c`, `n12-8e`, `n12-8f`, `n12-8d`, ses quatre états et ses six écrans sombres ; le SMS réduit au lien (questions 4
+A et 17) : `n12-2` (à côté de `n12-2-avant`), `n12-3b`, `n12-4`, `n12-5` ; MeshCore (question 11, C) : `i1-1` à `i1-6`
+et `i1-5-sombre`.
+
+**Une correction de plus, trouvée en dessinant les écrans sombres** : les filtres qui recolorent les morceaux des
+captures claires comptaient les rangées transparentes de leur zone comme de l'encre pleine : une ligne #A9BAC1 en
+travers de la page des réglages sombre. La couverture est maintenant multipliée par l'alpha de la source
+(`mask()` du générateur) ; sur `i1-5-sombre` et `n12-7b-sombre`, déjà là, 9 270 pixels bougent d'une unité au plus.
+
+Contrôles :
+- `python3 tools/sans-reseau/fonds.py && node tools/sans-reseau/apercus.cjs` : 74 images, 57 en 256 couleurs et 17 en
+  couleurs pleines (les 9 écrans sombres dessinés et les 2 feuilles de partage de la question 19, marqués « couleurs
+  exactes » ; 6 dont la palette n'atteint pas la qualité 95) ; un second export donne les mêmes fichiers à l'octet près.
+  Par rapport au tour 7 : 18 images nouvelles, 10 changées (`i1-1`, `i1-6`, `n12-8`, `n12-8a` et `n12-8b` par la page
+  sous la fenêtre, `n12-8d`, `n12-8e`, `n12-8f`, et les deux écrans sombres ci-dessus), 46 identiques à l'octet près ;
+  3 fonds nouveaux (`barre-etat-sombre-voilee.png`, `barre-etat-sombre-feuille.png`, `heure-1433-blanc.png`), les
+  autres identiques.
+- La page charge ses 23 fonds sans erreur ; chaque écran de `index.html` a son image, et chaque image son écran (74).
+- Sur les 19 écrans nouveaux ou changés exportés en 256 couleurs, aucune couleur écrite dans `index.html` ne bouge de plus
+  de 2, sauf le gris #3C4043 de la feuille de partage d'Android (3, sur 99 pixels) : `actuel-partage-android` et `n12-1e`
+  sont donc en couleurs pleines.
+- Mesures dans la page : carte de `n12-8e` 130 dp ; carte de `n12-7f` 75 dp, de `n12-7e` 107 ; le réglage de
+  `n12-8-sans-contact` finit à 830,5 dp, au-dessus de la barre du bas ; bloc de `i1-1` 456 dp ; les SMS de `n12-8d-22c`
+  finissent au-dessus de l'étiquette du schéma (844 dp). Les écrans, réduits côte à côte, relus un par un.
+- Rien de privé dans les fichiers modifiés (noms, numéros masqués et positions inventés ou publics) ; aucune métadonnée
+  dans les PNG. `.conception-privee` gardé ; ni `version.properties`, ni code de l'application, ni journal, plan ou
+  décisions touchés par ce tour.
+
+Non vérifié, à ne pas lire comme vérifié : le rouge de la carte de l'alerte la nuit (#8C1D18, texte #F9DEDC, valeurs par
+défaut de Material 3, que `Theme.kt` ne change pas d'après sa lecture) et les icônes de la barre d'état sous la feuille
+d'envoi en thème sombre, dessinées blanches : à voir sur l'émulateur ; l'aspect de la feuille de partage d'Android
+(`actuel-partage-android`, `n12-1e`, schémas) selon le téléphone ; tout ce que liste le § 16.
 
 Conception prête, en attente des choix

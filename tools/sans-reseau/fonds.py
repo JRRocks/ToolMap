@@ -11,6 +11,10 @@ docs/previews/p41-sans-reseau/fonds/:
   transparent background, for the previews to put after their own time.
 - barre-etat-sombre.png: the same status bar on the top bar of the dark theme (shell 0xFF133442, Theme.kt): the
   icons stay white, as in reglages-affichage-sombre.jpg; time and notification icons taken out as above.
+- barre-etat-sombre-voilee.png, barre-etat-sombre-feuille.png: the status bar of the dark theme under a dialog's
+  scrim (60 %) and under the scrim of a bottom sheet (32 %): the shell dims, the icons stay white, as drawn for a phone
+  in dark theme (not checked under a sheet: the light capture of P22 has them black); time and notification icons
+  taken out as above.
 - barre-etat-feuille.png: the same status bar under the scrim of a bottom sheet (32 % black, ModalBottomSheet):
   the petrol dims to 15,39,50, and Android draws the icons black, as on the capture of the alert sheet of P22
   (docs/previews/p22-alerte-emulateur.html, 2026-10-29: bar 13,40,51, icons 0,0,0); time and notification icons
@@ -77,7 +81,12 @@ def dimmed_status_bar() -> None:
     full = np.where(greenish, np.linalg.norm(BATTERY - PETROL), np.linalg.norm(WHITE - PETROL))
     cover = np.clip(distance / full, 0, 1)
     # Only the petrol under the icons changes: dimmed by the scrim, or the top bar of the dark theme.
-    for name, bar in (("barre-etat-voilee.png", PETROL * (1 - SCRIM)), ("barre-etat-sombre.png", DARK_SHELL)):
+    for name, bar in (
+        ("barre-etat-voilee.png", PETROL * (1 - SCRIM)),
+        ("barre-etat-sombre.png", DARK_SHELL),
+        ("barre-etat-sombre-voilee.png", DARK_SHELL * (1 - SCRIM)),
+        ("barre-etat-sombre-feuille.png", DARK_SHELL * (1 - SHEET_SCRIM)),
+    ):
         recoloured = strip + (bar - PETROL) * (1 - cover)[..., None]
         # The previews write their own time: the time and the two notification icons go (the bar is flat there), the
         # icons are kept apart, white on a transparent background, to follow the time wherever it ends.
@@ -192,6 +201,7 @@ CLOCKS = (
     ("08:09", "blanc"),
     ("14:32", "blanc"),
     ("14:32", "noir"),
+    ("14:33", "blanc"),
     ("14:34", "blanc"),
     ("14:39", "blanc"),
     ("14:40", "noir"),
