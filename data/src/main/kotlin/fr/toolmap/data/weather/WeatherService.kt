@@ -78,6 +78,8 @@ data class WeatherStatus(
     val seaLevelHpa: Double? = null,
     /** The minute of the last drop alert (the bell of the curve), `null` before any. */
     val lastAlertMinute: Long? = null,
+    /** Whether the next drop may alert (spec § 6.3): what the testing tools tell (P41.3.7). */
+    val alertArmed: Boolean = true,
 )
 
 /**
@@ -123,6 +125,14 @@ class WeatherService(
             val millis: Long,
             val done: CompletableDeferred<WeatherUpdate?>,
         ) : Event
+
+        class Replace(
+            val points: List<PressurePoint>,
+            val then: PressurePoint?,
+            val alertArmed: Boolean?,
+            val lastAlertMinute: Long?,
+            val done: CompletableDeferred<WeatherUpdate?>,
+        ) : Event
     }
 
     private val events = Channel<Event>(Channel.UNLIMITED)
@@ -139,8 +149,10 @@ class WeatherService(
         scope.launch {
             for (event in events) {
                 catchReported("weather.event") { handle(event) }
-                // A measure of the watch waits for its answer: never leave it waiting, even after a bug.
+                // A measure of the watch, or the testing tools, wait for their answer: never leave them waiting, even
+                // after a bug.
                 if (event is Event.Watch) event.done.complete(null)
+                if (event is Event.Replace) event.done.complete(null)
             }
         }
     }
@@ -188,6 +200,23 @@ class WeatherService(
         return done.await()
     }
 
+    /**
+     * The testing tools only (P41.3.7, `BuildConfig.DEV_TOOLS`, `docs/specs/barometer-weather.md` § 11.2): the
+     * history becomes [points] (file and screens), then [then], if given, is taken as a new point would be: tendency,
+     * alert, notification. [alertArmed], when given, sets the state of the alert first, with [lastAlertMinute] (the
+     * bell of the curve). Returns what [then] brought; `null` without it, or when it is not later than [points].
+     */
+    suspend fun replaceHistory(
+        points: List<PressurePoint>,
+        then: PressurePoint? = null,
+        alertArmed: Boolean? = null,
+        lastAlertMinute: Long? = null,
+    ): WeatherUpdate? {
+        val done = CompletableDeferred<WeatherUpdate?>()
+        queue(Event.Replace(points, then, alertArmed, lastAlertMinute, done))
+        return done.await()
+    }
+
     private fun queue(event: Event) {
         // Unlimited and never closed: a failure here would be a bug.
         events.trySend(event).onFailure { Problems.report("weather.queue", it ?: IllegalStateException("closed")) }
@@ -200,9 +229,13 @@ class WeatherService(
         }
         val monitor = monitor ?: open()
         val threshold = settings.value.alerts.let { if (it.pressureDropEnabled) it.pressureDropHpa else null }
+        if (event is Event.Replace) {
+            event.done.complete(replace(event, monitor, threshold))
+            return
+        }
         val update =
             when (event) {
-                Event.Load, Event.Save -> {
+                Event.Load, Event.Save, is Event.Replace -> {
                     null
                 }
 
@@ -251,6 +284,26 @@ class WeatherService(
         listener.onPressureDrop(PressureDrop(change, level, minute))
     }
 
+    /** [replaceHistory]: a new monitor on the points, the state of the barometer kept, the files written whole. */
+    private fun replace(
+        event: Event.Replace,
+        current: WeatherMonitor,
+        threshold: Double?,
+    ): WeatherUpdate? {
+        val kept = current.snapshot()
+        val snapshot =
+            event.alertArmed?.let { armed -> kept.copy(alertArmed = armed, lastAlertMinute = event.lastAlertMinute) }
+                ?: kept
+        val replaced = WeatherMonitor(config, snapshot, event.points)
+        monitor = replaced
+        val update = event.then?.let { replaced.onPoint(it, threshold) }
+        history.replace(replaced.points)
+        state.save(replaced.snapshot())
+        publish(replaced)
+        if (update?.alert == true) alert(update, replaced.points)
+        return update
+    }
+
     /** Reads the files: the state of the last measure and the history. */
     private fun open(): WeatherMonitor {
         val opened = WeatherMonitor(config, state.load(), history.load())
@@ -266,6 +319,7 @@ class WeatherService(
                 points = monitor.points.toList(),
                 seaLevelHpa = monitor.seaLevelHpa,
                 lastAlertMinute = monitor.lastAlertMinute,
+                alertArmed = monitor.alertArmed,
             )
     }
 }

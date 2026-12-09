@@ -18,7 +18,8 @@
 # only an APK with the testing tools answers (debug), a release is skipped. Then, for every APK, the « Opération »
 # mode itself: its link, its service and its card on the screen of the sharing (operation-release.sh, P39.19,
 # ADR-146). For the debug APK last, the screens of the « Opération » mode, one capture each (operation-screens.sh,
-# P39.8).
+# P39.8), then those of the weather barometer from the story of its previews, with its alert injected and checked
+# (baro.sh, P41.3.7).
 # The APK is not debuggable since P36.7 (ADR-120): nothing here needs `run-as`.
 set -euo pipefail
 
@@ -137,7 +138,9 @@ bash "$(dirname "$0")/hierarchy-keys.sh" "$out" || fail "the check of the keys o
 bash "$(dirname "$0")/hierarchy-operation.sh" "$out" || fail "the check of the « Opération » controller failed"
 # The « Opération » mode in this APK, a release included (P39.19, ADR-146): its link, its service, its card.
 bash "$(dirname "$0")/operation-release.sh" "$out" || fail "the « Opération » mode is not in this APK"
-# The screens of the « Opération » mode (P39.8): the debug APK only, one capture per screen in operation/.
+# The screens of the « Opération » mode (P39.8), then those of the weather barometer with its alert checked (P41.3.7):
+# the debug APK only, one capture per screen in operation/ and in barometer/.
 if [[ "$(basename "$apk")" == *debug* ]]; then
   bash "$(dirname "$0")/operation-screens.sh" "$out" || fail "the captures of the « Opération » screens failed"
+  bash "$(dirname "$0")/baro.sh" "$out" || fail "the check of the weather barometer failed"
 fi

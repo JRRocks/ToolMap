@@ -132,6 +132,28 @@ class PressureHistoryStoreTest {
     }
 
     @Test
+    fun `a history put in place of the file replaces it whole, and the next points go to its end`() {
+        val store = PressureHistoryStore(file)
+        store.load()
+        store.writeEach(PressureHistory(), (0 until 10).map { point(6_000L + it * 5) })
+        // The testing tools (P41.3.7): another history, older than the one of the file.
+        val other = PressureHistory((0 until 4).map { point(1_000L + it * 10) })
+        store.replace(other.points)
+        assertEquals(other.points, onDisk().points)
+        val sizeBefore = file.length()
+        store.writeEach(other, listOf(point(1_040)))
+        assertEquals(sizeBefore + PressureHistoryCodec.POINT_SIZE, file.length(), "one point appended, nothing else")
+        assertEquals(other.points, PressureHistoryStore(file).load())
+        // An empty history leaves a file without points, and the next point starts it again.
+        store.replace(emptyList())
+        assertTrue(onDisk().points.isEmpty())
+        assertTrue(PressureHistoryStore(file).load().isEmpty())
+        store.writeEach(PressureHistory(), listOf(point(7_000)))
+        assertEquals(listOf(point(7_000)), onDisk().points)
+        assertTrue(problems.isEmpty(), "$problems")
+    }
+
+    @Test
     fun `a write that fails is logged and the next one writes the whole history`() {
         val store = PressureHistoryStore(file)
         store.load()

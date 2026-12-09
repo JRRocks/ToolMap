@@ -636,6 +636,44 @@ aperçu ne la place (sous la courbe ? dans la bulle d'un trou ?). La courbe mont
   `am set-standby-bucket fr.toolmap rare` (seau d'usage : un réveil par heure), puis le nombre de points écrits. Option B : « Mesurer aussi
   GPS éteint » éteint, plus d'alarme dans `dumpsys alarm` ni de point GPS éteint ; rallumé, l'alarme revient.
 
+**Précisé en écrivant le code (P41.3.7, 2026-12-09)** :
+
+- **L'outil d'essai** (APK de debug seulement, `BuildConfig.DEV_TOOLS` ; `WeatherTestTool`) répond à
+  `adb shell dumpsys activity fr.toolmap/.MainActivity weather <commande>`, sur une ligne
+  (« weather <commande> … »), en moins de 4 s :
+
+  | Commande | Effet |
+  |---|---|
+  | `story` | l'histoire des aperçus remplace l'historique, sa fin à l'heure de l'appel : 72 h, 562 points, l'alerte de 04:25 donnée 2 h 05 avant la fin (pas de seconde alerte tant que la pression n'est pas remontée) |
+  | `drop [hPa]`, `rise [hPa]` | les 3 dernières heures refaites pour que la tendance vaille exactement −x ou +x hPa (par défaut : le seuil + 1 hPa, et 1 hPa), puis un point maintenant, qui passe par l'alerte comme une vraie mesure (notification, bandeau, une par épisode) |
+  | `clear` | historique vide, alerte réarmée, sans cloche |
+  | `status` | points, première et dernière heure, pression, tendance, alerte armée, cloche, notification dans le volet, bandeau, réglages (alerte, seuil, veille, unité) |
+  | `unit hpa\|mmhg\|inhg`, `alert on\|off`, `watch on\|off` | l'unité, « Alerte de chute de pression », « Mesurer aussi GPS éteint » |
+  | `sensor` | une lecture du baromètre de l'appareil (« none » sans capteur) |
+
+- **L'histoire** vient de `app/src/debug/assets/weather/story.json`, écrit par `tools/baro-sim/story_asset.py` à partir
+  des séries de `docs/previews/p41-barometre/index.html` (rien n'est recopié à la main). Le dernier point porte la
+  pression mesurée de l'aperçu 06, 763,38 hPa à 2300 m, soit 1010,07 hPa au niveau de la mer (le dernier point de la
+  série de l'aperçu, 1010,41 hPa, donnerait 2303 m).
+- **`tools/emulator/baro.sh [dossier]`**, lancé par `smoke.sh` pour l'APK de debug (CI) et à la main sur le poste
+  (émulateur, ou téléphone sans code de verrouillage) : ToolMap en français (`cmd locale set-app-locales … fr-FR` :
+  l'émulateur de la CI est en anglais, « 46.50000 »), `adb emu sensor set pressure 763.38` et sa lecture par ToolMap
+  (l'unité du baromètre virtuel, à confirmer, se lit dans le journal du job), la veille arrêtée pendant les captures,
+  l'histoire ; puis les captures dans `<dossier>/barometer/`, nommées d'après l'aperçu retenu à comparer
+  (`06-barometre-24h.png`, `07-barometre-bulle.png`, `09-barometre-3-jours.png`, `01-positionnement.png`,
+  `11-bandeau.png`, `10-volet.png`, `10-voir-la-courbe.png`, `10-verrouille.png`, `12-reglages-alertes.png` ; de
+  nuit `…-nuit.png`, en mmHg `…-mmhg.png`), les textes de chaque écran dans le journal. L'alerte : une remontée la
+  réarme, une baisse donne la notification et le bandeau, la même baisse n'en donne pas d'autre, « Compris » retire
+  les deux, « Voir la courbe » ouvre l'écran « Baromètre » ; « Ne pas déranger » (le vibreur relevé) ; l'écran
+  verrouillé ; l'alarme de la veille suit « Mesurer aussi GPS éteint » et l'alerte (option B).
+- **Bloquant** : un plantage (Java ou natif), un ANR, l'écran de rapport de plantage, ToolMap qui quitte l'écran,
+  l'histoire non posée, l'écran « Baromètre » absent, une alerte qui ne se comporte pas (pas de notification ni de
+  bandeau après une baisse, deux dans un épisode, pas retirés par « Compris »). **Signalé seulement**
+  (avertissement) : les valeurs lues à l'écran, l'alarme de la veille, les appuis dans le volet et sur l'écran
+  verrouillé, qui dépendent de la version d'Android ; la personne qui compare les captures les juge.
+- L'historique de l'appareil est remplacé, puis laissé vide ; l'unité, l'alerte, la veille, le thème et la langue
+  sont remis par défaut. La cadence de la veille en sommeil (`deviceidle`, seaux d'usage, ci-dessus) reste à la main.
+
 ### 11.3 Seulement sur un vrai téléphone
 
 - **Le coût réel de la veille** : deux nuits (ou deux fois 8 h écran éteint, débranché), veille allumée puis éteinte

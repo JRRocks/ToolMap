@@ -52,6 +52,18 @@ class PressureHistoryStore(
     }
 
     /**
+     * Writes [history] whole in place of the file, whatever it held (the testing tools, P41.3.7): an empty history
+     * leaves a file without points. A failure is logged, and the next [write] starts a new file.
+     */
+    fun replace(history: List<PressurePoint>) {
+        firstMinute = null
+        catchExpected("weather.history.write", IOException::class) {
+            WeatherFiles.writeAtomically(file, PressureHistoryCodec.encode(history))
+            firstMinute = history.firstOrNull()?.minute
+        }
+    }
+
+    /**
      * Writes the last point of [history], the whole history kept in memory (oldest first, the new point last): at the
      * end of the file, or the whole history in a new file (see the class). A failure is logged, and the next write
      * starts a new file.

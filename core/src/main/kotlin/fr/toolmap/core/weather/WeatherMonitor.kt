@@ -39,6 +39,9 @@ class WeatherMonitor(
     /** The minute of the last drop alert (the bell of the curve), `null` before any. */
     val lastAlertMinute: Long? get() = alert.lastAlertMinute
 
+    /** Whether the next drop may alert: not until the pressure has risen again after an alert (spec § 6.3). */
+    val alertArmed: Boolean get() = alert.armed
+
     /** The state at [timeMillis] ([WeatherBarometer.state]). */
     fun state(timeMillis: Long): WeatherState = barometer.state(timeMillis)
 
@@ -69,6 +72,15 @@ class WeatherMonitor(
         timeMillis: Long,
         alertThresholdHpa: Double?,
     ): WeatherUpdate? = take(barometer.onWatchMeasure(hpa, moved, timeMillis), alertThresholdHpa)
+
+    /**
+     * A point made elsewhere, taken as a measure's would be (tendency, alert): the testing tools inject a drop with it
+     * (P41.3.7, `BuildConfig.DEV_TOOLS`). `null` when it is not later than the last point.
+     */
+    fun onPoint(
+        point: PressurePoint,
+        alertThresholdHpa: Double?,
+    ): WeatherUpdate? = take(point, alertThresholdHpa)
 
     /** The tendency at [minute] over the history, for the threshold [thresholdHpa] (the words of the screen). */
     fun tendency(

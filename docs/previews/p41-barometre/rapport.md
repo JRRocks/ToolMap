@@ -763,3 +763,102 @@ ce push (la CI n'en garde qu'un), l'essai de P41.3.5 se fait avec celui-ci.
    ni vibration (`adb shell dumpsys vibrator_manager`).
 
 Code prêt pour l'essai : P41.3.6
+
+## 18. Le code de P41.3.7 : l'outil d'essai et `tools/emulator/baro.sh` (2026-12-09)
+
+Suite de P41.3.6, dans l'ordre donné par la session maître. Journal : session 129 (suite), entrée « [P41.3.7] » ;
+plan : P41.3.7 🔄 (fait ; reste son passage sur l'émulateur de la CI, au run du commit de cette section, et sur celui
+du poste, § 18.3). Outil de debug seulement : sans aperçu, comme le veut la règle des tâches de debug.
+
+**L'outil d'essai** (APK de debug seulement, `BuildConfig.DEV_TOOLS`) : `adb shell dumpsys activity
+fr.toolmap/.MainActivity weather <commande>`, une ligne de réponse en moins de 4 s (détail : spec § 11.2, « Précisé en
+écrivant le code ») :
+
+| Commande | Effet |
+|---|---|
+| `story` | l'histoire des aperçus remplace l'historique, sa fin à l'heure de l'appel : 72 h, 562 points, l'alerte de 04:25 donnée 2 h 05 avant la fin |
+| `drop [hPa]`, `rise [hPa]` | les 3 dernières heures refaites pour que la tendance vaille exactement −x ou +x hPa (par défaut le seuil + 1 hPa, et 1 hPa), puis un point maintenant, qui passe par l'alerte comme une vraie mesure |
+| `clear`, `status` | historique vide et alerte réarmée ; l'état (points, tendance, alerte armée, notification dans le volet, bandeau, réglages) |
+| `unit hpa\|mmhg\|inhg`, `alert on\|off`, `watch on\|off`, `sensor` | l'unité, l'alerte, « Mesurer aussi GPS éteint » ; une lecture du baromètre de l'appareil |
+
+Sous le capot :
+
+- `:core` : `WeatherMonitor.onPoint` et `alertArmed`. `:data` : `PressureHistoryStore.replace`,
+  `WeatherService.replaceHistory` (dans la file du service, comme les mesures : l'historique, l'état de l'alerte, puis
+  le point), `WeatherStatus.alertArmed`.
+- `:app` : `WeatherTrial` (code pur : l'histoire lue, la baisse refaite) ; `WeatherTestTool` ; `MainActivity.dump` ne
+  le crée que pour `weather …` et seulement quand `BuildConfig.DEV_TOOLS`.
+- L'histoire : `app/src/debug/assets/weather/story.json` (APK de debug seulement), écrit par
+  `tools/baro-sim/story_asset.py` à partir des séries de `index.html` : rien n'est recopié à la main.
+- `tools/emulator/baro.sh [dossier]` : lancé par `smoke.sh` pour l'APK de debug, donc par la CI à chaque push ; sur le
+  poste, seul ou par `smoke.sh`.
+
+### 18.1 Les captures de `baro.sh` et les aperçus à comparer
+
+Dans `<dossier>/barometer/` (artefact `emulator-check` de la CI), avec les textes de chaque écran dans le journal du
+job :
+
+| Capture | À comparer avec | Ce qu'elle montre |
+|---|---|---|
+| `06-barometre-24h.png` | `img/06-barometre-A.png` | l'écran « Baromètre » sur 24 h : 1010 hPa, −4,4 hPa en 3 h, « 763,38 hPa à 2300 m », la cloche |
+| `07-barometre-bulle.png` | `img/07-barometre-B.png` (la bulle seulement) | le doigt sur la courbe 1 h avant la fin |
+| `09-barometre-3-jours.png` | `img/09-trois-jours-Q8.png` | « 3 jours » |
+| `01-positionnement.png` | `img/01-panneau-ligne-pression.png` | la ligne « Pression » du panneau « Positionnement » |
+| `11-bandeau.png` | `img/11-bandeau.png` | le bandeau sur la carte |
+| `10-volet.png`, `10-verrouille.png` | `img/10-notification.png` | la notification dans le volet et sur l'écran verrouillé |
+| `10-voir-la-courbe.png` | `img/10-notification.png` (« Voir la courbe ») | l'écran ouvert depuis la notification |
+| `12-reglages-alertes.png` (et `-bas` si l'écran est court) | `img/12-reglages-alertes.png` | Réglages ▸ Alertes, ouvert par « Seuil d'alerte » |
+| `…-nuit.png`, `…-mmhg.png` (06, 09, 01, 11) | les rendus du code, `code/` (§ 16.1, § 17.1) | le thème sombre et l'unité mmHg, sans aperçu propre |
+
+Différences attendues, qui ne sont pas des défauts : les heures (l'histoire finit à l'heure de l'émulateur, l'aperçu à
+06:30 : la cloche ne dit donc pas « 04:25 » mais l'heure de l'émulateur moins 2 h 05), la barre d'état, la taille de
+l'écran et la carte sous le bandeau (sans fonds de carte sur l'émulateur de la CI).
+
+### 18.2 Choix faits (outil de debug, sans aperçu)
+
+1. **La pression du dernier point** : 763,38 hPa mesurés à 2300 m, soit 1010,07 hPa au niveau de la mer, pour que
+   l'écran lise « 763,38 hPa à 2300 m » comme l'aperçu 06 (le dernier point de la série de l'aperçu, 1010,41 hPa,
+   donnerait 2303 m) ; la tendance reste −4,4 hPa en 3 h.
+2. **Une baisse injectée** n'est simulée qu'en amont : les 3 dernières heures sont refaites (un point toutes les
+   5 min, de la pression de départ à celle d'arrivée), puis un point « maintenant » passe par le même chemin qu'une
+   mesure. La notification, le bandeau, les épisodes, le son et la vibration sont donc ceux du vrai code.
+3. **L'historique de l'appareil** est remplacé, puis laissé vide à la fin (l'émulateur du poste perd le sien : c'est
+   un émulateur d'essai) ; l'unité, l'alerte, la veille, le thème, la langue et « Ne pas déranger » sont remis par
+   défaut, même quand le script échoue.
+4. **La veille est arrêtée pendant les captures** (sinon un point réel toutes les 10 min se mêlerait à l'histoire),
+   rallumée pour les réglages ; la position n'est jamais allumée.
+5. **ToolMap en français pour l'essai** (`cmd locale set-app-locales fr.toolmap --user 0 --locales fr-FR`) :
+   l'émulateur de la CI est en anglais, ses nombres le seraient (« 46.50000 ») ; la langue est rendue au système à la
+   fin. Sans effet avant Android 13 (les nombres suivent alors l'appareil).
+6. **Bloquant** : plantage, ANR, écran de rapport de plantage, ToolMap qui quitte l'écran, histoire non posée, écran
+   « Baromètre » absent, alerte qui ne se comporte pas (pas de notification ni de bandeau après une baisse, deux dans
+   un épisode, pas retirés par « Compris »). **Signalé seulement** (avertissement dans le journal) : les valeurs lues
+   à l'écran, l'alarme de la veille, les appuis dans le volet et sur l'écran verrouillé, qui dépendent de la version
+   d'Android.
+7. **Essai à blanc** : faute d'émulateur dans la session cloud, `baro.sh` a tourné contre un faux `adb` (état de
+   l'outil simulé, écran fictif) : déroulé complet, chemin d'échec (« Compris » sans effet : échec clair, réglages
+   remis) et APK sans outil (passé). Son premier vrai passage est la CI de ce commit : environ 5 min de plus au job
+   (≈ 38 min sur les 45 permises).
+
+### 18.3 À essayer sur l'émulateur du poste (critères de P41.3.5 à P41.3.7)
+
+CI de P41.3.6 (b800e22) : verte (run 48319231995), contrôle sur émulateur compris (APK de release et de debug
+démarrés, sans plantage ni ANR, moteur natif aux commandes, carte à l'écran). L'APK de la branche : artefact
+`toolmap-debug-apk` (APK de debug, 0.4.302) du run CI du commit de cette section ; il contient P41.3.5 et P41.3.6.
+
+1. `bash tools/emulator/branch-check.sh apk claude/laughing-babbage-4z941r <dossier>`, puis `start` et `smoke <APK>
+   <sortie>` : `smoke.sh` lance désormais `baro.sh` pour l'APK de debug ; `<sortie>/barometer/result.txt` dit « OK: 15
+   screens of the barometer taken in barometer/, the alert checked (N warnings) », le journal donne les textes de
+   chaque écran et les avertissements. Seul, ToolMap de debug installé et démarré : `bash tools/emulator/baro.sh
+   <sortie>`.
+2. Comparer les captures aux aperçus retenus (§ 18.1).
+3. Ce que `baro.sh` vérifie seul, des critères de P41.3.6 (§ 17.3) : notification et bandeau après une baisse, une
+   seule par épisode, une autre après une remontée et une nouvelle baisse, « Compris » qui retire les deux ;
+   signalés : « Voir la courbe » qui ouvre le Baromètre et retire la notification, le bandeau qui reste. Restent à
+   l'œil : l'allure de la notification (captures du volet et de l'écran verrouillé), le son et la vibration en « Ne
+   pas déranger » (la ligne du vibreur est au journal), et pour P41.3.5 (§ 16.3) les gestes sur la courbe (la bulle
+   est capturée, le glissé non).
+4. L'unité du baromètre virtuel : le journal dit ce que ToolMap lit après `adb emu sensor set pressure 763.38` (« Read
+   by ToolMap: weather sensor hpa=… ») ; 763.38 attendu (spec § 11.2, à confirmer).
+
+Code prêt pour l'essai : P41.3.7

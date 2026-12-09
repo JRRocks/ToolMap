@@ -88,4 +88,26 @@ class WeatherMonitorTest {
         assertEquals(PressureTendency.change(monitor.points, minute), tendency.changeHpa)
         assertNull(monitor.tendency(t0 / 60_000L + 60, 3.0), "not 3 hours of history yet")
     }
+
+    @Test
+    fun `a point made elsewhere is taken as a measure's, after the history only`() {
+        val minute0 = t0 / 60_000L
+        // Steady for 3 hours, then 4 hPa lower in the next 3 hours: the story the testing tools put in place.
+        val points =
+            (0L..355L step 5).map {
+                val hpa = 1015.0 - 4.0 * ((it - 180) / 180.0).coerceIn(0.0, 1.0)
+                PressurePoint(minute0 + it, hpa, station(hpa), WeatherState.REST)
+            }
+        val monitor = WeatherMonitor(points = points)
+        val drop = PressurePoint(minute0 + 360, 1011.0, station(1011.0), WeatherState.REST)
+        val update = monitor.onPoint(drop, 3.0)
+        assertNotNull(update)
+        assertTrue(update.alert)
+        assertEquals(drop, update.point)
+        assertEquals(PressureTendency.change(monitor.points, drop.minute), update.tendency!!.changeHpa)
+        assertEquals(drop.minute, monitor.lastAlertMinute)
+        assertEquals(points + drop, monitor.points)
+        assertNull(monitor.onPoint(drop, 3.0), "not later than the last point")
+        assertNull(monitor.seaLevelHpa, "the barometer itself measured nothing")
+    }
 }

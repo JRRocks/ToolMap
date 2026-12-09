@@ -8,6 +8,7 @@ import fr.toolmap.core.settings.AlertSettings
 import fr.toolmap.core.settings.AppSettings
 import fr.toolmap.core.weather.PressureHistory
 import fr.toolmap.core.weather.PressureHistoryCodec
+import fr.toolmap.core.weather.PressurePoint
 import fr.toolmap.core.weather.WeatherSnapshotCodec
 import fr.toolmap.core.weather.WeatherState
 import fr.toolmap.core.weather.WeatherUpdate
@@ -25,6 +26,7 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -235,6 +237,95 @@ class WeatherServiceTest {
         assertNull(update)
         val state = WeatherSnapshotCodec.decodeOrNull(File(dir, WeatherFiles.STATE).readText())
         assertEquals(t, state!!.lastMeasureMillis)
+    }
+
+    /** A point at rest of the testing tools: [minute] after t0, at the sea-level pressure [hpa]. */
+    private fun point(
+        minute: Long,
+        hpa: Double,
+    ) = PressurePoint(t0 / 60_000L + minute, hpa, station(hpa), WeatherState.REST)
+
+    /** Every 5 min over [from ; to] after t0: steady at 1015 hPa until minute 180, then 4 hPa lower at minute 360. */
+    private fun falling(
+        from: Long,
+        to: Long,
+    ) = (from..to step 5).map { point(it, 1015.0 - 4.0 * ((it - 180) / 180.0).coerceIn(0.0, 1.0)) }
+
+    private fun stateOf(dir: File) = WeatherSnapshotCodec.decodeOrNull(File(dir, WeatherFiles.STATE).readText())!!
+
+    @Test
+    fun `the testing tools put a history in place, and a point taken after it alerts as a measure would`() {
+        val dir = File(temp.root, "a")
+        val service = service(dir)
+        continuous(service, 20)
+        val calibrated = service.status.value.seaLevelHpa
+        val points = falling(0, 355)
+        val drop = point(360, 1011.0)
+
+        val update = runBlocking { service.replaceHistory(points, then = drop) }
+        assertNotNull(update)
+        assertTrue(update.alert)
+        val alert = drops.single()
+        assertEquals(drop.minute, alert.minute)
+        assertEquals(1011.0, alert.seaLevelHpa)
+        assertEquals(update.tendency!!.changeHpa, alert.changeHpa)
+        assertTrue(alert.changeHpa <= -3.0, "${alert.changeHpa}")
+        // The screens and the files show the history put in place, and the bell of the curve.
+        val status = service.status.value
+        assertEquals((points + drop).map { it.minute }, status.points.map { it.minute })
+        assertEquals((points + drop).map { it.minute }, historyOf(dir).map { it.minute })
+        assertEquals(drop.minute, status.lastAlertMinute)
+        assertEquals(calibrated, status.seaLevelHpa, "the barometer's own state is kept")
+        assertFalse(status.alertArmed)
+        assertFalse(stateOf(dir).alertArmed)
+        assertEquals(drop.minute, stateOf(dir).lastAlertMinute)
+
+        // The same drop again: one alert per episode.
+        val again = runBlocking { service.replaceHistory(points, then = drop) }
+        assertFalse(again!!.alert)
+        assertEquals(1, drops.size)
+        // A rise re-arms the alert; the drop that follows alerts again.
+        val steady = falling(0, 175)
+        val rise = runBlocking { service.replaceHistory(steady, then = point(180, 1016.0)) }
+        assertFalse(rise!!.alert)
+        assertTrue(service.status.value.alertArmed)
+        assertTrue(stateOf(dir).alertArmed)
+        assertTrue(runBlocking { service.replaceHistory(points, then = drop) }!!.alert)
+        assertEquals(2, drops.size)
+
+        // A process started again reads the files put in place.
+        val reopened = service(dir)
+        reopened.load()
+        assertEquals(service.status.value.points.map { it.minute }, reopened.status.value.points.map { it.minute })
+        assertEquals(drop.minute, reopened.status.value.lastAlertMinute)
+        assertTrue(problems.isEmpty(), "$problems")
+    }
+
+    @Test
+    fun `the testing tools set the state of the alert, and the settings still rule it`() {
+        val dir = File(temp.root, "a")
+        val service = service(dir)
+        val points = falling(0, 355)
+        // The alert of the preview's story, 2 h before the end, already given.
+        val none =
+            runBlocking { service.replaceHistory(points, alertArmed = false, lastAlertMinute = points[47].minute) }
+        assertNull(none)
+        assertEquals(points[47].minute, service.status.value.lastAlertMinute)
+        assertFalse(stateOf(dir).alertArmed)
+        // A point not later than the history brings nothing.
+        assertNull(runBlocking { service.replaceHistory(points, then = points.last()) })
+        // Armed again by hand, without a bell; the alert off in the settings: the drop does not alert.
+        settings.value = AppSettings(alerts = AlertSettings(pressureDropEnabled = false))
+        val off = runBlocking { service.replaceHistory(points, point(360, 1011.0), alertArmed = true) }
+        assertFalse(off!!.alert)
+        assertTrue(off.tendency!!.changeHpa <= -3.0)
+        assertNull(service.status.value.lastAlertMinute)
+        assertTrue(drops.isEmpty())
+        // An empty history: nothing on the screens, a file without points.
+        runBlocking { service.replaceHistory(emptyList()) }
+        assertTrue(service.status.value.points.isEmpty())
+        assertTrue(historyOf(dir).isEmpty())
+        assertTrue(problems.isEmpty(), "$problems")
     }
 
     private companion object {

@@ -20,6 +20,29 @@
 
 ---
 
+## 2026-12-09 — Session 129 (suite) — [P41.3.7] Baromètre : outil d'essai dans l'APK de debug et captures sur l'émulateur
+- **Branche / commit** : `claude/laughing-babbage-4z941r` (session cloud `p41-barometre`, `.conception-privee` gardé : la CI ne publie rien), après b800e22 (0.4.301) ; commit de cette entrée.
+- **Objectif** : essayer le baromètre météo sur un émulateur sans attendre des heures : un outil d'essai de l'APK de debug pose l'histoire des aperçus et injecte une baisse de pression ; `tools/emulator/baro.sh` prend les écrans à comparer aux aperçus retenus et vérifie l'alerte.
+- **Agent** : Claude (session cloud `p41-barometre`, sur la suite donnée par la session principale « ToolMap (Master) »).
+- **Réalisé** :
+  - `:core` : `WeatherMonitor.onPoint` (un point donné passe par l'alerte comme une mesure) et `WeatherMonitor.alertArmed`.
+  - `:data` : `PressureHistoryStore.replace` ; `WeatherService.replaceHistory` (l'historique et l'état de l'alerte remplacés dans la file du service, puis un point s'il y en a un : état enregistré et publié, alerte donnée) ; `WeatherStatus.alertArmed`.
+  - `:app` : `WeatherTrial` (l'histoire lue ; une baisse ou une remontée refaite sur les 3 dernières heures, tendance exacte ; code pur) et `WeatherTestTool` (`adb shell dumpsys activity fr.toolmap/.MainActivity weather story|drop|rise|clear|status|unit|alert|watch|sensor`, une ligne de réponse en moins de 4 s), que `MainActivity.dump` appelle seulement quand `BuildConfig.DEV_TOOLS` (APK de debug ; motif des ADR-120 et ADR-146).
+  - `app/src/debug/assets/weather/story.json` (APK de debug seulement) : l'histoire des aperçus (72 h, 562 points, l'alerte de 04:25), écrite par `tools/baro-sim/story_asset.py` depuis les séries de `docs/previews/p41-barometre/index.html` ; dernier point 763,38 hPa à 2300 m (1010,07 hPa au niveau de la mer).
+  - `tools/emulator/baro.sh`, lancé par `smoke.sh` pour l'APK de debug (CI) : ToolMap en français, baromètre virtuel posé (`adb emu sensor set pressure 763.38`), l'histoire, 15 captures dans `barometer/` nommées d'après les aperçus 01, 06, 07, 09, 10, 11, 12 (jour, nuit, mmHg), textes de chaque écran au journal du job ; l'alerte vérifiée (remontée qui réarme, baisse qui donne notification et bandeau, une seule par épisode, « Compris », « Voir la courbe », « Ne pas déranger », écran verrouillé) ; l'alarme de la veille suit « Mesurer aussi GPS éteint » et l'alerte (signalé).
+  - Spec § 11.2 (« Précisé en écrivant le code ») ; rapport de conception, § 18.
+- **Décisions (ADR)** : aucune nouvelle (outil de debug sous `BuildConfig.DEV_TOOLS`, comme ceux de l'« Opération », ADR-146).
+- **Tests / vérifications** :
+  - CI de b800e22 (P41.3.6) : **vert** (run 48319231995), contrôle sur émulateur compris : APK de release et de debug démarrés, sans plantage ni ANR, moteur natif aux commandes, carte à l'écran (« Texts on the screen » du journal du job) ; 101 écrans de l'« Opération » pris ; rien de publié (`.conception-privee`).
+  - Tests nouveaux ou étendus, verts dans le build complet ci-dessous : `WeatherMonitorTest` (un point donné passe par l'alerte), `PressureHistoryStoreTest` (remplacement puis ajout, remplacement vide), `WeatherServiceTest` (historique et état de l'alerte remplacés, puis une baisse qui alerte ; `alertArmed` publié), `WeatherTrialTest` (4 : l'histoire, 562 points sur 72 h, sa dernière lecture « 1010 », −4,4 hPa, 763,38 hPa à 2300 m ; une baisse refaite à −4 hPa exactement et l'épisode réarmé par une remontée ; une histoire vide), `WeatherTestToolTest` (5, Robolectric : `story`, `drop` et `rise` avec la notification et le bandeau, `clear`, les réglages, l'usage).
+  - `python3 -I tools/baro-sim/story_asset.py` : l'histoire régénérée est identique, octet pour octet, à celle de l'APK ; `story.json` est bien dans `ToolMap-debug-0.4.302.apk` (`unzip -l`).
+  - Essai à blanc de `baro.sh` contre un faux `adb` (état de l'outil simulé, écran fictif, `sleep` court-circuité) : déroulé complet, « OK: 15 screens … (0 warnings) » ; chemin d'échec (« Compris » sans effet) : sortie 1, message clair, unité, alerte et veille remises ; APK sans outil : passé, sortie 0. `bash -n` sur `baro.sh` et `smoke.sh`.
+  - `./gradlew spotlessApply` seul, puis `LC_ALL=C.UTF-8 ./gradlew check assembleDebug` : **BUILD SUCCESSFUL in 8m 56s**, 2 524 tests, 105 ignorés (dont les 19 rendus, sans `-Ptoolmap.renders`), 0 échec (`:core` 1 413, `:data` 429, `:app` 638, `:p2p` 34, `:engine` 10) ; 0.4.301 → **0.4.302** ; `ToolMap-debug-0.4.302.apk` (APK de debug, outil de conception, non publié). `CI=true ./gradlew help` : vert.
+- **Problèmes / dette technique** :
+  - `baro.sh` n'a tourné que contre un faux `adb` : la CI de ce commit est son premier passage sur un émulateur (environ 5 min de plus au job, ≈ 38 min sur les 45 permises).
+  - La cadence de la veille en sommeil (`deviceidle`, seaux d'usage) reste à vérifier à la main (spec § 11.2).
+- **Prochaine étape recommandée** : lire le journal du job de ce commit (lignes de `baro.sh`, captures `barometer/` de l'artefact `emulator-check`) ; essai de P41.3.5 à P41.3.7 par la session principale sur l'émulateur du poste, avec `baro.sh` (rapport de conception, § 18.3) ; P41.3.8 sur un téléphone (utilisateur).
+
 ## 2026-12-09 — Session 129 (suite) — [P41.3.6] 🌦️ Nouveau : une alerte quand la pression baisse vite
 - **Branche / commit** : `claude/laughing-babbage-4z941r` (session cloud `p41-barometre`, `.conception-privee` gardé : la CI ne publie rien), après 166f93d (0.4.300) ; commit de cette entrée.
 - **Objectif** : quand la pression baisse vite (3 hPa en 3 h par défaut, Réglages ▸ Alertes), une notification « Pression en baisse rapide » le dit, même écran éteint, et un bandeau sur la carte quand ToolMap est ouvert ; « Voir la courbe » ouvre l'écran « Baromètre ».

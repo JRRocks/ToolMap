@@ -132,6 +132,7 @@ import fr.toolmap.update.ShareAppScreen
 import fr.toolmap.update.UpdateController
 import fr.toolmap.weather.BarometerScreen
 import fr.toolmap.weather.PressureAlerts
+import fr.toolmap.weather.WeatherTestTool
 import fr.toolmap.wizard.SourceWizardScreen
 import fr.toolmap.wizard.SourceWizardViewModel
 import kotlinx.coroutines.Dispatchers
@@ -207,6 +208,10 @@ class MainActivity : ComponentActivity() {
     // The notification and the banner of a pressure drop (P41.3.6).
     @Inject
     lateinit var pressureAlerts: PressureAlerts
+
+    /** The testing tools of the weather barometer (`dumpsys … weather`, P41.3.7): made only when a test asks. */
+    @Inject
+    lateinit var weatherTrial: dagger.Lazy<WeatherTestTool>
 
     private val viewModel: MapViewModel by viewModels()
     private val downloadViewModel: DownloadViewModel by viewModels()
@@ -907,6 +912,12 @@ class MainActivity : ComponentActivity() {
                 { client -> FirebaseRelayFactory(FileAuthStore(File(filesDir, OperationEndToEnd.AUTH_FILE)), client) },
                 RelayConfig.of(BuildConfig.FIREBASE_DB_URL, BuildConfig.FIREBASE_API_KEY).takeIf(RelayConfig::isUsable),
             )
+            return
+        }
+        // `… weather <command>`: the testing tools of the weather barometer (P41.3.7, tools/emulator/baro.sh), debug
+        // only. It answers alone, on one line.
+        if (BuildConfig.DEV_TOOLS && args?.firstOrNull() == WeatherTestTool.DUMP_ARGUMENT) {
+            weatherTrial.get().dump(args, writer)
             return
         }
         super.dump(prefix, fd, writer, args)
