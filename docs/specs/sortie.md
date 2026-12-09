@@ -6,11 +6,14 @@
 > d'arrivée** (16:06 dans l'exemple ; § 2.3, avec ce que fait l'alerte quand les altitudes de ce point manquent).
 > **Choix de l'utilisateur du 2026-12-09** (page de choix, réponses mot pour mot en tête de `questions.md`) : 1 A,
 > 2 A, 3 A, 4 A, 5 A, 6 A, **7 B**, 8 A, 9 A, 10 A, 11 A, 12 A, 13 A, **14 B**, 15 A. La spécification les suit ; les
-> variantes non retenues restent nommées, marquées « non retenue ». **Conception arrêtée, en attente du feu vert pour
-> le code** : aucun code de l'application n'est écrit.
-> Aperçus : `docs/previews/p41-sortie/` (`index.html` et `img/`, images 1 à 25 citées ci-dessous, avec 1b, 1c, 5a, 5b,
-> 7b, 9a, 9b, 9c, 14a, 14b, 21a, 21b et 22b, et une version sombre de 3 à 7 et de 21 à 23 ; 5a, 9a, 21a et 21b sont
-> nouvelles, 19 et 20 refaites, après les choix du 2026-12-09). Ce sont des rendus du vrai code de l'écran à la taille
+> variantes non retenues restent nommées, marquées « non retenue ». Après le contre-essai de la session maître du
+> 2026-12-09, deux questions nouvelles attendent l'utilisateur : la **16** (le menu Position par-dessus la pastille
+> d'« Aller vers », ou arrêté sous elle, § 3.1) et la **17** (les altitudes de l'heure de demi-tour hors réseau, § 5).
+> **Conception prête, en attente des choix** : aucun code de l'application n'est écrit.
+> Aperçus : `docs/previews/p41-sortie/` (`index.html` et `img/`, images 1 à 25 citées ci-dessous, avec 1b, 1c, 1d,
+> 5a, 5b, 7b, 9a, 9b, 9c, 14a, 14b, 21a, 21b, 21c et 22b, et une version sombre de 1d, de 3 à 7 et de 21 à 23 ; 5a,
+> 9a, 21a et 21b sont nouvelles, 19 et 20 refaites, après les choix du 2026-12-09 ; 1d et 21c sont nouvelles après le
+> contre-essai du même jour). Ce sont des rendus du vrai code de l'écran à la taille
 > du téléphone de l'essai (411 × 914 dp), où ce qui est proposé est dessiné avec les pièces de l'application, sur une
 > carte inventée (aucune carte réelle, ni le SCAN 25 de l'IGN).
 > Questions : `docs/previews/p41-sortie/questions.md` ; rapport, tâches et décisions proposées :
@@ -341,8 +344,8 @@ bande en bas de la pastille (choix 1 A) dit chaque état.
   13:00 pour rentrer au soleil. » ; elle est grise quand il rentre avant (« Aller et retour : au parking vers 15:40 ·
   dernier soleil 16:06 »). « Aller et retour » est le choix d'office (3 A) ; avec « Aller seulement », choisi dans la
   feuille (image 7), elle dit l'arrivée à la cible. Même feuille pour « Y aller » et « Définir comme cible ». L'alerte
-  coupée (d'office, choix 14 B), la ligne n'est pas là : la feuille est celle d'aujourd'hui (image 1b), aux chiffres de
-  votre allure (4 h 25, arrivée 13:32).
+  coupée (d'office, choix 14 B), la ligne n'est pas là : la feuille est celle d'aujourd'hui, aux chiffres de votre
+  allure (4 h 25, arrivée 13:32) ; c'est ce que ToolMap montre d'office (image 1d ; aujourd'hui, image 1b).
 - **Pendant la marche** (choix 1 A) : une bande en bas de la pastille de guidage (« Vers … » ou « Suivi : … »,
   image 3), grise, ambre dans les 30 dernières minutes (image 5a), rouge à l'heure (image 6) ; les alertes du § 2.5
   (images 5b et 6). Non retenues : **B**, une puce à part, empilée sous la pastille là où `TargetHud` met « Hors du
@@ -369,11 +372,11 @@ bande en bas de la pastille (choix 1 A) dit chaque état.
   (choix 14 B, image 9a), puis, une fois allumé, « Rentrer avant » (image 9 : « Le dernier soleil, derrière les crêtes,
   au point d'arrivée » ; mêmes quatre choix que la feuille ; sans heure, puisqu'il n'y a pas encore de point
   d'arrivée).
-- **Coupée, rien du demi-tour ne se montre** : ni ligne du retour dans la feuille de départ (image 1b), ni bande, ni
+- **Coupée, rien du demi-tour ne se montre** : ni ligne du retour dans la feuille de départ (image 1d), ni bande, ni
   alerte, ni « · demi-tour 13:00 » dans la notification de ToolMap, même pour une sortie confiée à un veilleur (son
-  heure de retour n'allume pas l'alerte, § 4.3). Ne changent pas : l'allure apprise (§ 2.2) et ses temps, et
-  « Revenir par le même chemin » (P41.7), qui ne dépend pas de l'alerte. Rien ne propose de l'allumer ailleurs que
-  dans Réglages ▸ Alertes (réponse B de la question 14 : « on l'allume dans Réglages ▸ Alertes »).
+  heure de retour n'allume pas l'alerte, § 4.3). Ne changent pas : l'allure apprise (§ 2.2) et ses temps, et « Revenir
+  par le même chemin » (P41.7), qui ne dépend pas de l'alerte. Rien ne propose de l'allumer ailleurs que dans Réglages ▸
+  Alertes (réponse B de la question 14 : « on l'allume dans Réglages ▸ Alertes »).
 - **Réglages ▸ Repères ▸ Aller vers un point** (images 9b et 9c) : « Allure de marche » sous « Profil » (§ 2.2).
 - La pastille d'« Aller vers » donne la durée et l'arrivée à l'allure apprise (« 2 h 07 · arrivée 14:12 », image 3) ;
   celle du suivi gagne une arrivée (« Arrivée vers 16:20 »), qu'elle n'a pas aujourd'hui.
@@ -387,13 +390,18 @@ heure de départ : pourra venir avec P41.8, qui en a une) ; la météo.
 
 ### 3.1 Entrée
 
-- **Menu Position** (choix 5 A, images 10 et 11) : pendant un enregistrement (en cours ou en pause) qui a au moins
-  2 points et 50 m, une ligne sous « Enregistreur de trace », comme « Caler l'altitude… » sous « Baromètre » :
-  « Revenir par le même chemin », « Vers le départ · 5,20 km · 2 h 23 » (durée à l'allure de P41.6), chevron. Le
-  panneau grandit vers le haut d'une ligne. La toucher ferme le menu et lance le guidage. Sans enregistrement, la
-  ligne n'est pas là (la traînée de 30 min ne suffit pas à un retour). Avec une sortie confiée (P41.8), la ligne « Ma
-  sortie » s'ajoute en bas du menu : le panneau grandit de deux lignes et passe sur le bas de la pastille d'« Aller
-  vers » (image 21a), comme aujourd'hui déjà un menu haut (il peut monter jusqu'à 96 dp du haut de l'écran).
+- **Menu Position** (choix 5 A, images 10 et 11) : pendant un enregistrement (en cours ou en pause) qui a au moins 2
+  points et 50 m, une ligne sous « Enregistreur de trace », comme « Caler l'altitude… » sous « Baromètre » : « Revenir
+  par le même chemin », « Vers le départ · 5,20 km · 2 h 23 » (durée à l'allure de P41.6), chevron. Le panneau grandit
+  vers le haut d'une ligne. La toucher ferme le menu et lance le guidage. Sans enregistrement, la ligne n'est pas là (la
+  traînée de 30 min ne suffit pas à un retour). Avec une sortie confiée (P41.8), la ligne « Ma sortie » s'ajoute en bas
+  du menu : le panneau grandit de deux lignes et passe sur le bas de la pastille d'« Aller vers » (image 21a), comme
+  aujourd'hui déjà tout menu long : sa hauteur est limitée à l'écran moins la barre et 96 dp (`menuMaxHeight` de
+  `MapScreen`), il peut donc monter jusqu'à 72 dp du haut de l'écran. **Question 16**, posée à l'utilisateur : **A**
+  (recommandée, image 21a), garder ce recouvrement, toutes les lignes visibles, la pastille entière dès que le menu se
+  ferme, rien à changer ; **B** (image 21c), arrêter le menu 8 dp sous la pastille, qui reste entière, et faire défiler
+  le reste : « Ma sortie » est alors coupée en bas du menu (pas de barre de défilement dans les panneaux), et la règle
+  vaudrait pour tous les panneaux de la barre sous une pastille ou un bandeau du haut. Le code suit la réponse.
 - Non retenu (5 B, image 13) : un bouton « Revenir par le même chemin » dans le panneau de la puce d'enregistrement ;
   ni la C (les deux). La puce reste celle d'aujourd'hui (image 12).
 - **Alerte de demi-tour**, quand elle est allumée : son bouton « Revenir par le même chemin » (§ 2.5, images 5b et 6).
@@ -414,10 +422,11 @@ heure de départ : pourra venir avec P41.8, qui en a une) ; la météo.
   « Suivi de <nom> remplacé par le retour ».
 - Alerte d'écart et d'arrivée : celles du suivi, avec les réglages existants (50 m, 3 positions, arrivée à 30 m du
   départ), et un état d'arrivée **neuf** (§ 3.4).
-- **Pastille** (image 14) : « Retour au départ » au lieu de « Suivi : <nom> », la barre, « 1,82 km parcourus ·
-  4,71 km restants », « Écart : 6 m », « Arrêter » (arrête le guidage, pas l'enregistrement), et avec P41.6 la ligne
-  « Au parking vers 16:05 · dernier soleil 16:06 ». Pas de « Sens inverse » : il ramènerait vers le point de
-  demi-tour. La puce d'enregistrement continue (« 4 h 48 · 8,35 km »).
+- **Pastille** (image 14) : « Retour au départ » au lieu de « Suivi : <nom> », la barre, « 1,82 km parcourus · 4,71 km
+  restants », « Écart : 6 m », « Arrêter » (arrête le guidage, pas l'enregistrement), et avec P41.6, quand « Heure de
+  demi-tour » est allumée, la ligne « Au parking vers 16:05 · dernier soleil 16:06 » (elle arrive coupée, choix 14 B :
+  la pastille s'arrête alors à « Écart »). Pas de « Sens inverse » : il ramènerait vers le point de demi-tour. La puce
+  d'enregistrement continue (« 4 h 48 · 8,35 km »).
 - Arrivé au départ : le message d'arrivée du suivi ; l'enregistrement continue jusqu'à ce que l'utilisateur l'arrête.
 - Enregistrement arrêté pendant le retour : le guidage continue sur la trace figée.
 
@@ -517,14 +526,15 @@ décider avec la reproduction.
 
 ### 4.3 Pendant la sortie, chez le randonneur (images 21a et 21b)
 
-- Dans le menu Position, la ligne « Confier ma sortie » devient **« Ma sortie · retour prévu 17:00 »** (image 21a),
-  avec en dessous « Envoyée · en attente de son téléphone », puis « Confiée à Galaxy A54 · alarme à 17:30 » ; elle
-  reste la dernière du menu. La toucher ferme le menu et ouvre la feuille **« Ma sortie »** par-dessus la carte
-  (image 21b) : « Ma sortie · retour prévu 17:00 », « ✓ Confiée à Galaxy A54, reçue à 09:08 », « Son téléphone
-  sonnera à 17:30 sans nouvelles », boutons **« Terminer la sortie »** et « Changer l'heure », ⋮ « Annuler la
-  sortie » : les mots et les boutons du bloc de la variante A (image 21, non retenue), tels quels. L'écran du partage
-  du randonneur ne change pas (image 15). Pas de carte en plus pour l'économiseur de batterie : s'il est allumé, la
-  position toutes les 5 min peut partir en retard (§ 4.6), et le veilleur voit son âge.
+- Dans le menu Position, la ligne « Confier ma sortie » devient **« Ma sortie · retour prévu 17:00 »** (image 21a), avec
+  en dessous « Envoyée · en attente de son téléphone », puis « Confiée à Galaxy A54 · alarme à 17:30 » ; elle reste la
+  dernière du menu. Pendant « Aller vers », le menu passe sur le bas de la pastille (21a) ou s'arrête sous elle et
+  défile (21c) : question 16, § 3.1. La toucher ferme le menu et ouvre la feuille **« Ma sortie »** par-dessus la carte
+  (image 21b) : « Ma sortie · retour prévu 17:00 », « ✓ Confiée à Galaxy A54, reçue à 09:08 », « Son téléphone sonnera à
+  17:30 sans nouvelles », boutons **« Terminer la sortie »** et « Changer l'heure », ⋮ « Annuler la sortie » : les mots
+  et les boutons du bloc de la variante A (image 21, non retenue), tels quels. L'écran du partage du randonneur ne
+  change pas (image 15). Pas de carte en plus pour l'économiseur de batterie : s'il est allumé, la position toutes les
+  5 min peut partir en retard (§ 4.6), et le veilleur voit son âge.
 - La notification de ToolMap (« ToolMap est actif en arrière-plan ») gagne « Sortie confiée · retour 17:00 » et
   l'action « Terminer la sortie ».
 - Rappels **sur le téléphone du randonneur** (alarme locale, sans réseau) : à l'heure de retour, « Il est 17:00 : la
@@ -691,20 +701,24 @@ Aucun journal ni ticket ne contient ces textes (`ProblemScrubber`).
 
 ## 5. Liens avec les autres sessions
 
-- **`p41-relief` (P41.4)**, lu sur sa branche le 2026-12-08 (`docs/specs/relief-soleil-vue.md` § 9 et § 11.1) :
-  **sa question 6 est tranchée** (réponse c, le dernier soleil derrière les crêtes au point d'arrivée, choix de
-  l'utilisateur du 2026-12-08). L'alerte de demi-tour dépend donc de `Horizon` et de `TerrainSun.lastDirectSun`
-  (P41.4) pour sa source par défaut, et de `SunDay` (P41.4.1) pour le repli et les autres sources. La brique
-  `fr.toolmap.core.sun` est commune : la première session à la coder la pose, l'autre la reprend. **Sa question 7 (les
-  altitudes d'une zone hors ligne) est tranchée** (réponse a, transmise le 2026-12-09 : « les altitudes hors ligne :
-  a, ligne Altitudes dans Enregistrer une zone ») : une ligne « Altitudes (soleil, vue) » dans « Enregistrer une
-  zone », cochée quand l'outil « Soleil et vue » a servi (spec du relief § 9 ; son aperçu se fait avec sa tâche
-  P41.4.6). Hors ligne, l'alerte a donc ses altitudes là où une zone a été enregistrée avec elles ; ailleurs, elle vit
-  sur le repli du § 2.3 (le coucher, dit partout : choix 15 A), dont la note renvoie à cette ligne.
-  **Reste un point à régler avec P41.4.6** : cocher aussi la ligne quand « Heure de demi-tour » est allumée (≈ 14 Mo
-  de plus pour une zone de 10 × 10 km), ou compter sur le réseau au départ. Je propose de la cocher : l'alerte arrive
-  coupée (choix 14 B), elle n'est donc allumée que par qui la veut, et c'est hors réseau qu'elle sert le plus. C'est un
-  changement de l'écran « Enregistrer une zone » : il passe par l'aperçu de P41.4.6, pas par les miens.
+- **`p41-relief` (P41.4)**, lu sur sa branche le 2026-12-08 (`docs/specs/relief-soleil-vue.md` § 9 et § 11.1) : **sa
+  question 6 est tranchée** (réponse c, le dernier soleil derrière les crêtes au point d'arrivée, choix de l'utilisateur
+  du 2026-12-08). L'alerte de demi-tour dépend donc de `Horizon` et de `TerrainSun.lastDirectSun` (P41.4) pour sa source
+  par défaut, et de `SunDay` (P41.4.1) pour le repli et les autres sources. La brique `fr.toolmap.core.sun` est
+  commune : la première session à la coder la pose, l'autre la reprend. **Sa question 7 (les altitudes d'une zone hors
+  ligne) est tranchée** (réponse a, transmise le 2026-12-09 : « les altitudes hors ligne : a, ligne Altitudes dans
+  Enregistrer une zone ») : une ligne « Altitudes (soleil, vue) » dans « Enregistrer une zone », cochée quand l'outil
+  « Soleil et vue » a servi (spec du relief § 9 ; son aperçu se fait avec sa tâche P41.4.6). Hors ligne, l'alerte a donc
+  ses altitudes là où une zone a été enregistrée avec elles ; ailleurs, elle vit sur le repli du § 2.3 (le coucher, dit
+  partout : choix 15 A), dont la note renvoie à cette ligne. **Question 17**, posée à l'utilisateur le 2026-12-09 (la
+  session maître transmettra la réponse à `p41-relief`) : **A** (recommandée), cocher aussi la ligne quand « Heure de
+  demi-tour » est allumée, au prix des altitudes autour de la zone jusqu'à 60 km (≈ 14 Mo pour une zone de 10 × 10 km,
+  12 Mo pour 5 × 5 km, 23 Mo pour 20 × 20 km, 49 Mo pour 40 × 40 km ; décochable avant d'enregistrer) : l'alerte arrive
+  coupée (choix 14 B), seuls ceux qui l'allument paient cette place, et c'est hors réseau qu'elle sert le plus ; **B**,
+  la règle de `p41-relief` telle quelle (cochée quand l'outil a servi) : rien de plus, et sans réseau au départ ni zone
+  enregistrée avec ses altitudes, l'alerte vise le coucher (13:20 au lieu de 13:00 dans l'exemple). Sans image : la
+  ligne est un écran de `p41-relief`, dont aucune image ne la montre encore ; son aperçu se fera avec P41.4.6, selon la
+  réponse.
 - **`p41-sans-reseau` (P41.9)** : le SMS chiffré entre membres pourra porter l'état court d'une sortie (« terminée »,
   « nouvelle heure ») et la dernière position (§ 4.5).
 - **`p41-interface` (P41.16, mode nuit rouge)** : l'écran d'alarme du veilleur suit le thème ; en mode nuit rouge, le
@@ -727,8 +741,8 @@ Aucun journal ni ticket ne contient ces textes (`ProblemScrubber`).
   `RescueScriptTest` (texte du 112, coordonnées de `CoordinateFormat`, chaque coordonnée sans coupure).
 - **Robolectric** : les aperçus sont des rendus du vrai code (`OutingSceneRenderTest`, 411 × 914 dp,
   `bash tools/sortie/rendus.sh`) ; chaque tâche d'écran rend ses vrais écrans à la même taille, à côté des aperçus
-  validés (dont 5a, 9a, 21a et 21b, ajoutés après les choix du 2026-12-09) ; `OutingAlarmTest` (alarme réglée, relancée
-  au démarrage, notification insistante sans plein écran).
+  validés (dont 5a, 9a, 21a et 21b, ajoutés après les choix du 2026-12-09, et 1d et 21c, après le contre-essai) ;
+  `OutingAlarmTest` (alarme réglée, relancée au démarrage, notification insistante sans plein écran).
 - **Émulateur (CI)** : contrôle habituel ; reproduction du § 3.4 ; alarme du veilleur avec deux émulateurs et
   l'émulateur Firebase (`scripts/firebase-emulator-test.sh`), écran verrouillé. Les captures se prennent sur des
   cartes libres (OpenStreetMap, IGN Pentes), jamais sur le SCAN 25 de l'IGN (règle 11 du § 2 de

@@ -46,7 +46,8 @@ h2{font-size:20px;line-height:26px;color:var(--petrol);margin:28px 4px 10px;font
 <div class="intro">
 <h1>Sortie : heure de demi-tour (P41.6), retour par le même chemin (P41.7), heure de retour confiée à un veilleur (P41.8)</h1>
 <p><b>Toutes les images sont des rendus du code de l'application</b>, en français, à la taille du téléphone du contrôle
-sur émulateur (411 × 914 dp ; images de 822 × 1828 px), en thème clair, et en thème sombre pour 3 à 7 et 21 à 23.</p>
+sur émulateur (411 × 914 dp ; images de 822 × 1828 px), en thème clair, et en thème sombre pour 1d, 3 à 7 et 21 à
+23.</p>
 <p><b>Vos choix du 2026-12-09</b> (page de choix, transmis par la session principale) sont reportés sur chaque image :
 <span class="tag ok">Retenu</span> ou <span class="tag non">Non retenu</span>. Les réponses 7 B (confier sa sortie
 depuis le menu Position) et 14 B (heure de demi-tour coupée d'office) changent ma recommandation. Il en découle quatre
@@ -55,6 +56,12 @@ demi-heure avant), <a href="#i09a">9a</a> (le réglage tel que ToolMap arrive, c
 <a href="#i21b">21b</a> (« Ma sortie » dans le menu Position, et sa feuille). Les images <a href="#i19">19</a> et
 <a href="#i20">20</a> sont refaites sur la carte, d'où la feuille s'ouvre maintenant ; la feuille elle-même ne change
 pas. Rien n'est codé avant le feu vert de la session principale.</p>
+<p><b>Après le contre-essai de la session principale (2026-12-09)</b>, deux aperçus de plus, eux aussi
+<span class="tag q">Nouveau, à valider</span> : <a href="#i01d">1d</a>, la feuille de départ telle que ToolMap la
+montre d'office, et <a href="#i21c">21c</a>, le menu Position arrêté sous la pastille ; et <b>deux questions
+nouvelles</b>, en bas du tableau et dans <code>questions.md</code> (recommandation en premier) : la <b>16</b>, le menu
+Position par-dessus la pastille d'« Aller vers » (<a href="#i21a">21a</a>) ou arrêté sous elle (<a href="#i21c">21c</a>) ;
+la <b>17</b>, sans image, les altitudes de l'heure de demi-tour hors réseau. Elles attendent vos réponses.</p>
 <ul>
 <li><span class="tag cur">Aujourd'hui</span> : l'écran tel que le code d'aujourd'hui le dessine (mêmes composants que
 l'application : pastilles, panneaux, réglages, partage).</li>
@@ -63,7 +70,8 @@ est dessiné avec les pièces de l'application et entouré d'un pointillé vert 
 réponse qui en décide (« 1 A » : question 1, réponse a). Les variantes répondaient aux questions de
 <code>questions.md</code>, qui garde vos réponses en tête ; la recommandée était toujours la A.
 <span class="tag q">Nouveau, à valider</span> : un aperçu ajouté après vos choix ; <span class="tag q">Refaite sur la
-carte</span> : une image refaite pour la même raison.</li>
+carte</span> : une image refaite pour la même raison. <span class="tag reco">16 A, recommandé</span>
+<span class="tag alt">16 B</span> : les deux réponses d'une question nouvelle, encore ouverte.</li>
 <li>Les rendus viennent de <code>app/src/test/kotlin/fr/toolmap/outing/OutingSceneRenderTest.kt</code> (Robolectric)
 et sont assemblés par <code>tools/sortie/assemble.py</code> ; tout se refait avec
 <code>bash tools/sortie/rendus.sh</code> (rapport, § 9). La carte est inventée (<code>carte.svg</code>, dessinée par
@@ -79,7 +87,7 @@ votre choix du 2026-12-08), coucher du soleil 16:48, fin du crépuscule civil 17
 <tr><td>1. Voir l'heure de demi-tour</td><td>a, bande dans la pastille</td><td>retenu : <a href="#i03">3</a>, <a href="#i05a">5a</a>, <a href="#i05b">5b</a>, <a href="#i06">6</a> ; non retenus : <a href="#i04">4</a> (B), <a href="#i05">5</a> (C) ; aujourd'hui <a href="#i01">1</a>, <a href="#i02">2</a></td></tr>
 <tr><td>2. Marge avant le dernier soleil</td><td>a, aucune marge</td><td><a href="#i07">7</a></td></tr>
 <tr><td>3. Compter le retour</td><td>a, aller et retour</td><td><a href="#i07">7</a>, <a href="#i01c">1c</a></td></tr>
-<tr><td>4. Votre allure</td><td>a, apprise partout, rythme du jour</td><td><a href="#i01c">1c</a>, <a href="#i03">3</a>, <a href="#i07">7</a>, <a href="#i09c">9c</a> ; aujourd'hui <a href="#i01b">1b</a>, <a href="#i01">1</a>, <a href="#i09b">9b</a></td></tr>
+<tr><td>4. Votre allure</td><td>a, apprise partout, rythme du jour</td><td><a href="#i01c">1c</a>, <a href="#i01d">1d</a>, <a href="#i03">3</a>, <a href="#i07">7</a>, <a href="#i09c">9c</a> ; aujourd'hui <a href="#i01b">1b</a>, <a href="#i01">1</a>, <a href="#i09b">9b</a></td></tr>
 <tr><td>5. Lancer le retour</td><td>a, ligne du menu Position</td><td>retenu : <a href="#i11">11</a> (et <a href="#i21a">21a</a>) ; non retenu : <a href="#i13">13</a> (B) ; aujourd'hui <a href="#i10">10</a>, <a href="#i12">12</a></td></tr>
 <tr><td>6. Le crochet de l'aller</td><td>a, sauter les culs-de-sac</td><td>retenu : <a href="#i14a">14a</a> ; non retenu : <a href="#i14b">14b</a> (B)</td></tr>
 <tr><td>7. Où confier sa sortie</td><td>b, ligne du menu Position</td><td>retenu : <a href="#i17">17</a>, puis <a href="#i19">19</a>, <a href="#i20">20</a>, <a href="#i21a">21a</a>, <a href="#i21b">21b</a> ; non retenus : <a href="#i16">16</a> (A), <a href="#i18">18</a> (C), <a href="#i21">21</a> (le bloc de A) ; aujourd'hui <a href="#i15">15</a>, <a href="#i10">10</a></td></tr>
@@ -89,8 +97,10 @@ votre choix du 2026-12-08), coucher du soleil 16:48, fin du crépuscule civil 17
 <tr><td>11. Si le veilleur ne réagit pas</td><td>a, les autres sonnent 15 min après</td><td><a href="#i20">20</a>, <a href="#i25">25</a></td></tr>
 <tr><td>12. « Terminer la sortie » à la main</td><td>a, seulement à la main</td><td><a href="#i21b">21b</a> (avant : le bloc <a href="#i21">21</a>, non retenu)</td></tr>
 <tr><td>13. Les mots</td><td>a, tournures neutres</td><td><a href="#i17">17</a>, <a href="#i19">19</a>, <a href="#i21a">21a</a>, <a href="#i21b">21b</a>, <a href="#i22">22</a>, <a href="#i22b">22b</a>, <a href="#i23">23</a>, <a href="#i24">24</a></td></tr>
-<tr><td>14. Active d'office</td><td>b, coupée d'office</td><td><a href="#i09a">9a</a> (comme ToolMap arrive), <a href="#i09">9</a> (une fois allumée) ; aujourd'hui <a href="#i08">8</a></td></tr>
+<tr><td>14. Active d'office</td><td>b, coupée d’office</td><td><a href="#i09a">9a</a> (comme ToolMap arrive), <a href="#i01d">1d</a> (la feuille de départ d'office), <a href="#i09">9</a> (une fois allumée) ; aujourd'hui <a href="#i08">8</a></td></tr>
 <tr><td>15. Sans les altitudes du point d'arrivée</td><td>a, le coucher, dit partout</td><td><a href="#i07b">7b</a> (avec : <a href="#i07">7</a>)</td></tr>
+<tr><td>16. Le menu Position et la pastille</td><td><i>à choisir</i></td><td>a (recommandé) : <a href="#i21a">21a</a>, le menu passe sur le bas de la pastille ; b : <a href="#i21c">21c</a>, arrêté sous elle</td></tr>
+<tr><td>17. Les altitudes de l'heure de demi-tour, hors réseau</td><td><i>à choisir</i></td><td>sans image : l'aperçu de la ligne « Altitudes (soleil, vue) » se fera avec la tâche P41.4.6 de la session relief</td></tr>
 </table>
 </div>
 
@@ -126,8 +136,20 @@ arrivée 13:23 ; « Par les chemins », profils, « Recalculer toutes les », «
 après le dernier soleil (16:06). Demi-tour avant 13:00 pour rentrer au soleil. »</b>, ambre parce que le retour passe
 le dernier soleil ; grise quand il rentre avant. C'est le premier endroit où l'heure à ne pas dépasser se dit.</p>
 <p>La ligne du retour n'est là que si « Heure de demi-tour » est allumée : elle arrive coupée (votre choix 14 B, image
-<a href="#i09a">9a</a>). Coupée, la feuille est celle de l'image 1b, aux chiffres de votre allure (4 h 25, arrivée
-13:32).</p>
+<a href="#i09a">9a</a>). Coupée, la feuille est celle de l'image <a href="#i01d">1d</a> : celle de 1b, aux chiffres de
+votre allure (4 h 25, arrivée 13:32).</p>
+</div>
+</section>
+
+<section class="fig" id="i01d">
+<div class="shots"><a href="img/01d-depart-office.png"><img src="img/01d-depart-office.png" alt="Image 1d" loading="lazy"><span>Clair</span></a><a href="img/01d-depart-office-nuit.png"><img src="img/01d-depart-office-nuit.png" alt="Image 1d, sombre" loading="lazy"><span>Sombre</span></a></div>
+<div class="txt">
+<span class="tag ok">Retenu · 4 A, 14 B</span><span class="tag q">Nouveau, à valider</span>
+<h3>1d — Ce que ToolMap montre d'office</h3>
+<p>La feuille de départ telle qu'elle arrive : « Heure de demi-tour » est coupée (14 B), donc pas de ligne du retour ;
+les chiffres sont à votre allure (4 A) : <b>8,26 km, ↑ 941 m, 4 h 25, arrivée 13:32</b>, au lieu de 4 h 16 et 13:23
+aujourd'hui (image <a href="#i01b">1b</a>). Le reste est la feuille d'aujourd'hui. Allumer « Heure de demi-tour »
+(Réglages ▸ Alertes, image <a href="#i09a">9a</a>) ajoute la ligne de l'image <a href="#i01c">1c</a>.</p>
 </div>
 </section>
 
@@ -346,8 +368,10 @@ s'ajoute en bas (image 21a).</p>
 <span class="tag ok">Retenu</span>
 <h3>14 — Sur le chemin du retour, 13:55</h3>
 <p>Le suivi d'aujourd'hui, à l'envers, sur la trace en cours figée à 13:00 : <b>« Retour au départ »</b>, 1,82 km
-parcourus, 4,71 km restants, « Écart : 6 m », « Au parking vers 16:05 · dernier soleil 16:06 ». Pas de « Sens
-inverse ». L'enregistrement continue (4 h 48 · 8,35 km).</p>
+parcourus, 4,71 km restants, « Écart : 6 m » et, quand « Heure de demi-tour » est allumée, « Au parking vers 16:05 ·
+dernier soleil 16:06 ». Pas de « Sens inverse ». L'enregistrement continue (4 h 48 · 8,35 km).</p>
+<p>Cette dernière ligne n'est là que si « Heure de demi-tour » est allumée (elle arrive coupée : 14 B, image
+<a href="#i09a">9a</a>) ; coupée, la pastille s'arrête à « Écart : 6 m ». Le retour, lui, se lance toujours (5 A).</p>
 </div>
 </section>
 
@@ -359,7 +383,8 @@ inverse ». L'enregistrement continue (4 h 48 · 8,35 km).</p>
 <p><b>Un exemple à part</b>, pas la suite des images 3 à 14 : ici l'aller est passé par le Lac Vert, un aller-retour
 de 0,64 km (12 min) à 3,35 km du parking. L'heure de demi-tour se calcule sur le chemin du retour de la variante. Le
 retour saute le crochet (un cul-de-sac fait dans les deux sens) : demi-tour avant 13:05, à 6,36 km du parking par le
-sentier ; à 14:00, 1,84 km parcourus, 4,52 km restants, <b>au parking vers 16:05</b>, avant le dernier soleil ;
+sentier ; à 14:00, 1,84 km parcourus, 4,52 km restants et, quand « Heure de demi-tour » est allumée, <b>au parking
+vers 16:05</b>, avant le dernier soleil ;
 enregistrement 4 h 53 · 8,84 km. Lacets et boucles ne sont jamais coupés.</p>
 </div>
 </section>
@@ -370,8 +395,8 @@ enregistrement 4 h 53 · 8,84 km. Lacets et boucles ne sont jamais coupés.</p>
 <span class="tag non">Non retenu · 6 B</span>
 <h3>14b — Le chemin de l'aller, crochet compris</h3>
 <p>Le même exemple à part. Le retour refait le crochet : 0,64 km et 12 min de plus, que l'heure de demi-tour compte :
-demi-tour avant 12:55, à 6,12 km du parking par le sentier ; à 13:51, 1,91 km parcourus, 4,85 km restants, <b>au
-parking vers 15:59</b> ; enregistrement 4 h 44 · 8,67 km (6,12 + 0,64 + 1,91). L'image est prise 56 min après le
+demi-tour avant 12:55, à 6,12 km du parking par le sentier ; à 13:51, 1,91 km parcourus, 4,85 km restants et,
+quand « Heure de demi-tour » est allumée, <b>au parking vers 15:59</b> ; enregistrement 4 h 44 · 8,67 km (6,12 + 0,64 + 1,91). L'image est prise 56 min après le
 demi-tour, une minute de plus qu'en 14a, pour que ces chiffres arrondis s'additionnent. Sauter le crochet quand même
 ferait annoncer « Hors de la trace » à tort.</p>
 </div>
@@ -466,15 +491,33 @@ boutons passent tels quels dans la feuille « Ma sortie » (image 21b), ouverte 
 <section class="fig" id="i21a">
 <div class="shots"><a href="img/21a-ma-sortie-menu.png"><img src="img/21a-ma-sortie-menu.png" alt="Image 21a" loading="lazy"><span>Clair</span></a><a href="img/21a-ma-sortie-menu-nuit.png"><img src="img/21a-ma-sortie-menu-nuit.png" alt="Image 21a, sombre" loading="lazy"><span>Sombre</span></a></div>
 <div class="txt">
-<span class="tag ok">Retenu · 7 B</span><span class="tag q">Nouveau, à valider</span>
+<span class="tag ok">Retenu · 7 B</span><span class="tag q">Nouveau, à valider</span><span class="tag reco">16 A, recommandé</span>
 <h3>21a — Pendant la sortie, le menu Position, 12:05</h3>
 <p>La ligne de l'image 17 devient <b>« Ma sortie · retour prévu 17:00 »</b>, « Confiée à Galaxy A54 · alarme à 17:30 »
 (« Envoyée · en attente de son téléphone » tant que l'alarme n'est pas réglée chez lui) ; elle reste la dernière du
 menu. L'enregistrement tourne : « Revenir par le même chemin » est là aussi (5 A). La pastille d'« Aller vers » est à
 votre allure (2 h 07, arrivée 14:12).</p>
-<p>Le panneau grandit de deux lignes et passe sur le bas de cette pastille : aujourd'hui déjà, le menu peut monter
-jusqu'à 96 dp du haut de l'écran. La petite marque au-dessus de « Positionnement » est le haut de l'icône du marcheur,
-au bout de la ligne cachée de la pastille.</p>
+<p>Le panneau grandit de deux lignes et passe sur le bas de cette pastille, comme aujourd'hui tout menu long : sa
+hauteur est limitée à l'écran moins la barre et 96 dp (<code>menuMaxHeight</code> de <code>MapScreen</code>), il peut
+donc monter jusqu'à 72 dp du haut de l'écran. La ligne « arrivée 14:12 · recalcul dans 1 min 40 » est cachée tant que
+le menu est ouvert ; la petite marque au-dessus de « Positionnement » est le haut de l'icône du marcheur, au bout de
+cette ligne. C'est la réponse A de la <b>question 16</b>, que je recommande : toutes les lignes se voient, « Ma
+sortie » comprise, et la pastille revient entière dès que le menu se ferme. La B est l'image <a href="#i21c">21c</a>.</p>
+</div>
+</section>
+
+<section class="fig" id="i21c">
+<div class="shots"><a href="img/21c-menu-sous-pastille.png"><img src="img/21c-menu-sous-pastille.png" alt="Image 21c" loading="lazy"><span>Clair</span></a><a href="img/21c-menu-sous-pastille-nuit.png"><img src="img/21c-menu-sous-pastille-nuit.png" alt="Image 21c, sombre" loading="lazy"><span>Sombre</span></a></div>
+<div class="txt">
+<span class="tag alt">16 B</span><span class="tag q">Nouveau, à valider</span>
+<h3>21c — Le même menu, arrêté sous la pastille</h3>
+<p>Le menu de l'image 21a s'arrête <b>8 dp sous la pastille d'« Aller vers »</b>, qui reste entière (« arrivée 14:12 ·
+recalcul dans 1 min 40 »). Ce qui ne tient pas défile : « Ma sortie » est coupée par le bas du panneau, et il faut
+faire défiler le menu pour l'atteindre. Les panneaux de ToolMap n'ont pas de barre de défilement : la ligne coupée est
+le seul signe qu'il y a une suite.</p>
+<p>La règle vaudrait pour tous les panneaux de la barre (Cartes, Traces, Position), sous une pastille ou un bandeau
+du haut de la carte ; sans eux, rien ne change. L'image est faite du panneau du code à cette hauteur, des deux lignes
+de 21a posées dedans, et de son bas coupé dans ses coins arrondis, comme Compose le coupe.</p>
 </div>
 </section>
 
@@ -487,6 +530,8 @@ au bout de la ligne cachée de la pastille.</p>
 quels. « Ma sortie · retour prévu 17:00 », « ✓ Confiée à Galaxy A54, reçue à 09:08 », « Son téléphone sonnera à 17:30
 sans nouvelles », <b>« Terminer la sortie »</b> (seulement à la main, 12 A) et « Changer l'heure » ; ⋮ « Annuler la
 sortie ». Coche verte 3,6:1 sur le fond de la feuille (8,2:1 en sombre).</p>
+<p>La carte y est 10 dp plus haut qu'en 21a : le nom « Bois des Fayes » n'est plus coupé par le haut de la feuille, il
+se lit en entier au-dessus.</p>
 </div>
 </section>
 

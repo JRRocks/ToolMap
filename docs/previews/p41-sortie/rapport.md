@@ -22,16 +22,20 @@ que j'en ai fait, point par point : § 12.
 **Choix de l'utilisateur (2026-12-09).** Ses réponses aux 15 questions et la règle des licences des cartes, transmises
 par la session maître ; ce que j'en ai fait : § 15. La conception est arrêtée, en attente du feu vert pour le code.
 
+**Contre-essai des choix (2026-12-09).** La session maître a contre-essayé ce travail : six points, une image
+manquante (la feuille de départ d'office) et une proposition à poser en question. Ce que j'en ai fait : § 16, avec
+deux questions nouvelles (16 et 17). La conception est prête, en attente des choix.
+
 ## 1. Ce que j'ai fait
 
 | Fichier | Contenu |
 |---|---|
 | `docs/specs/sortie.md` | La spécification : ce qui existe (lu dans le code et vu sur les captures), allure apprise, heure à ne pas dépasser (le dernier soleil derrière les crêtes, et sans altitudes le coucher du soleil), calcul et états de l'heure de demi-tour, retour par le même chemin (et le défaut d'arrivée à reproduire), sortie confiée (feuille, veilleur, alarme, « Que faire », texte du 112), trame `OUTING`, cas limites, autorisations, vie privée, vérifications |
-| `docs/previews/p41-sortie/index.html` | La galerie : les 42 images dans l'ordre, clair et sombre côte à côte, avec ce que chacune montre et la question qu'elle sert |
-| `docs/previews/p41-sortie/img/` | 42 PNG de 822 × 1828 px (411 × 914 dp à ×2) : images 1 à 25, avec 1b, 1c, 5b, 7b, 9b, 9c, 14a, 14b et 22b, et une version sombre (`-nuit`) de 3 à 7 et de 21 à 23 |
-| `docs/previews/p41-sortie/questions.md` | 15 questions, recommandation en premier, images à regarder |
+| `docs/previews/p41-sortie/index.html` | La galerie : les 53 images dans l'ordre, clair et sombre côte à côte, avec ce que chacune montre et la question qu'elle sert |
+| `docs/previews/p41-sortie/img/` | 53 PNG de 822 × 1828 px (411 × 914 dp à ×2) : images 1 à 25, avec 1b, 1c, 1d, 5a, 5b, 7b, 9a, 9b, 9c, 14a, 14b, 21a, 21b, 21c et 22b (40 images), et une version sombre (`-nuit`) de 1d, de 3 à 5a, 6, 7 et de 21 à 23 (13 images) |
+| `docs/previews/p41-sortie/questions.md` | Vos 15 réponses du 2026-12-09, mot pour mot ; les 15 questions telles que posées, recommandation en premier, images à regarder ; deux questions nouvelles (16 et 17) |
 | `docs/previews/p41-sortie/carte.svg` | La carte inventée des aperçus (courbes de niveau, lacs, forêts, sentier, parking), posée sur Chamonix |
-| `app/src/test/kotlin/fr/toolmap/outing/OutingSceneRenderTest.kt` | 53 tests Robolectric : chaque écran à 411 × 914 dp (`w411dp-h914dp-xhdpi`), avec le vrai code d'aujourd'hui (`MapTopChrome`, `MapInfoBoxes`, `RecordingChip`, `TargetHud`, `FollowHud`, `GoToStartSheet`, `PositionMenuPanel`, `RecordStartDialog`, `SettingsScreen`, `MainPage` du partage, `MapBottomBar`…), et les morceaux proposés ; les popups et les fenêtres sont rendus à part avec leur place à l'écran et une marge transparente de 24 dp, pour que le cadre « NOUVEAU » et son étiquette ne soient jamais coupés |
+| `app/src/test/kotlin/fr/toolmap/outing/OutingSceneRenderTest.kt` | 75 tests Robolectric : chaque écran à 411 × 914 dp (`w411dp-h914dp-xhdpi`), avec le vrai code d'aujourd'hui (`MapTopChrome`, `MapInfoBoxes`, `RecordingChip`, `TargetHud`, `FollowHud`, `GoToStartSheet`, `PositionMenuPanel`, `RecordStartDialog`, `SettingsScreen`, `MainPage` du partage, `MapBottomBar`…), et les morceaux proposés ; les popups et les fenêtres sont rendus à part avec leur place à l'écran et une marge transparente de 24 dp, pour que le cadre « NOUVEAU » et son étiquette ne soient jamais coupés |
 | `app/src/test/kotlin/fr/toolmap/outing/OutingParts.kt` | Les morceaux proposés, faits des composants de l'application (`MapPill`, `GroupBlock`, `SettingRow`, `SwitchRow`, boutons et thème de ToolMap) : bande et puce de demi-tour, bandeau de la carte, feuille et frise, ligne de la feuille de départ, blocs « Ma sortie » et « Vous veillez », feuille « Confier ma sortie », écran d'alarme, « Que faire » (avec le jeton estompé du membre sur sa petite carte) ; l'écran verrouillé et ses notifications à la manière d'Android 16 (icône du lanceur, chevron) ; le cadre « NOUVEAU » (pointillé autour de l'élément, étiquette contrastée), dessiné par-dessus tout l'écran (`MarkLayer`) |
 | `tools/sortie/scenes.py` | La carte de chaque scène : `carte.svg` avec ce que ToolMap dessine par-dessus à ce moment (trace en cours, traînée, trace suivie, chemin d'« Aller vers », cible, position) |
 | `tools/sortie/rasterise.cjs` | Ces cartes en PNG (Playwright), à la taille de l'écran |
@@ -171,15 +175,16 @@ sommet 13:32, au parking 17:00 ; dernière position à 16:42, à 0,74 km du park
 d'informations pour les secours, 8 pour la cible, un point), 894 au plus avec un point ; la case du serveur en accepte
 17000 caractères.
 
-**Rendus** : `bash tools/sortie/rendus.sh` complet (9 cartes de scène, 53 tests, 56 rendus bruts avec 29 fichiers de
-place, assemblage des 42 images) en 39 s, démon Gradle chaud (Gradle 26 s). Relancé sur un dossier neuf, il redonne
-les 42 images du dépôt octet pour octet (heures des membres fixées dans le test). **Aperçus** : 42 PNG, 9,4 Mo.
+**Rendus** (mesurés le 2026-12-09, § 16) : `bash tools/sortie/rendus.sh` complet (9 cartes de scène, 75 tests,
+80 rendus bruts avec 46 fichiers de place, assemblage des 53 images) en 43 s, démon Gradle chaud (Gradle 27 s).
+Relancé sur un dossier neuf, il redonne les 53 images du dépôt octet pour octet (heures des membres fixées dans le
+test). **Aperçus** : 53 PNG, 12,3 Mo.
 
 **Non mesuré** (à mesurer dans les tâches) : le coût du calcul de l'heure de demi-tour (attendu : quelques
 millisecondes, une dichotomie de 40 pas sur des lignes de quelques centaines de points), celui de l'apprentissage de
 l'allure, la lecture des altitudes et le calcul de l'horizon d'un point au départ (estimé d'après les bandes de
-`p41-relief` à une quarantaine de tuiles d'altitude ; le calcul, ≈ 520000 altitudes, y est mesuré à 28 à 36 ms en
-Python), et le coût en batterie de la position toutes les 5 min.
+`p41-relief` à environ 60 tuiles d'altitude et 8 Mo pour un seul point, sa spécification § 9 ; le calcul, ≈ 520000
+altitudes, y est mesuré à 28 à 36 ms en Python), et le coût en batterie de la position toutes les 5 min.
 
 ## 4. Ce que je n'ai pas pu vérifier
 
@@ -208,7 +213,7 @@ carte de « Que faire » (25), le jeton et le nom du membre sont posés par le t
 8. le dernier soleil derrière les crêtes à un vrai point d'arrivée (après P41.4). Le 16:06 de l'exemple est celui
    que `p41-relief` a calculé sur le relief réel de Chamonix : je l'ai repris sans le recalculer ;
 9. au parking, avec le réseau du jour, le temps de lecture des altitudes autour du point d'arrivée au lancement
-   d'« Aller vers » (une quarantaine de tuiles, estimé).
+   d'« Aller vers » (environ 60 tuiles et 8 Mo, spécification du relief § 9).
 
 **Non vérifiable** : l'usage du texte « Quoi dire au 112 » par un opérateur ; aucun appel n'a été fait, évidemment.
 
@@ -271,8 +276,8 @@ peut servir de point de départ aux rendus des tâches.
 | P41.6.2 | Allure rangée dans `files/pace.json` (`:data`), recalculée en arrière-plan à la fin d'un enregistrement et quand la liste des traces change | Fichier absent ou abîmé : règle DIN, signalé par `Problems.expected` ; 10 traces de 5000 points apprises en moins de 200 ms sur la JVM (mesure consignée au journal) |
 | P41.6.3 | `ReturnLimit` (`:core`) : par défaut le dernier soleil derrière les crêtes au point d'arrivée (choix de l'utilisateur), sinon coucher, fin du crépuscule, heure choisie ; heure confiée (P41.8) ; marge (aucune d'office, choix 2 A) ; la plus tôt ; repli sans altitudes sur le coucher du soleil, dit partout (choix 15 A), horizon partiel, pas de soleil au point d'arrivée ; jour et nuit polaires ; minuit (spécification § 2.3). Utilise `SunDay` (P41.4.1), ou pose `fr.toolmap.core.sun` selon `docs/specs/relief-soleil-vue.md` si P41.6 passe avant ; l'horizon vient de P41.6.8 | `ReturnLimitTest` (spécification § 6) ; Chamonix le 8 décembre 2026 : coucher 16:48 et fin du crépuscule 17:22 ; dernier soleil sur un horizon synthétique (une crête de hauteur connue à l'ouest, heure vérifiée à la main) ; sans horizon : le coucher et la mention |
 | P41.6.4 | `Turnaround` (`:core`) : heure de demi-tour par dichotomie, aller et retour, boucle, aller seulement, arrondi aux 5 min, états, hystérésis de 10 min (sauf changement de source), chemin sans altitudes | `TurnaroundTest` : l'exemple du § 2.4 avec le dernier soleil (16:06) donne 13:00 (calcul 13:00), « à 1,3 km d'ici, vers 1696 m » à l'allure apprise, 12:50 et 12:40 avec 15 et 30 min de marge, 13:20 (calcul 13:21) à la règle DIN ; avec le coucher (repli), 13:20 (calcul 13:24) ; « trop tard » ; boucle ; moins de 5 ms par calcul sur une ligne de 2000 points (JVM) |
-| P41.6.5 | L'allure apprise dans les écrans (choix 4 A : partout, rythme du jour compris, que « Heure de demi-tour » soit allumée ou non) : feuille de départ et pastille d'« Aller vers », résumé d'itinéraire, fiche d'une trace ; texte du repli DIN ; ligne « Allure de marche » de Réglages ▸ Repères ▸ Aller vers un point (image 9c) | Même durée sur les écrans pour une même ligne (test) ; rendus à côté des aperçus 1c, 3 et 9c validés |
-| P41.6.6 | La bande en bas de la pastille (choix 1 A : grise, ambre, rouge) ; ligne de retour de la feuille de départ (image 1c) ; bandeau « Maintenant » sous la pastille, dans le style de ceux du suivi ; notifications (canal des alertes, une fois par état, Réglages ▸ Alertes ▸ Vibration et Son) ; ligne de la notification « ToolMap est actif en arrière-plan » ; rien de tout cela quand « Heure de demi-tour » est coupée (son état d'office, choix 14 B) | Rendus des trois couleurs de la bande, de la feuille de départ et du bandeau à côté des aperçus 1c, 3, 5a, 5b et 6 validés ; réglage coupé : feuille de départ de l'image 1b et pastille sans bande (test) ; sur l'émulateur, « Aller vers » avec des positions simulées (`adb emu geo fix`) : la notification part une fois à H − 30 min et une fois à H (journal), capture |
+| P41.6.5 | L'allure apprise dans les écrans (choix 4 A : partout, rythme du jour compris, que « Heure de demi-tour » soit allumée ou non) : feuille de départ et pastille d'« Aller vers », résumé d'itinéraire, fiche d'une trace ; texte du repli DIN ; ligne « Allure de marche » de Réglages ▸ Repères ▸ Aller vers un point (image 9c) | Même durée sur les écrans pour une même ligne (test) ; rendus à côté des aperçus 1c, 1d, 3 et 9c validés |
+| P41.6.6 | La bande en bas de la pastille (choix 1 A : grise, ambre, rouge) ; ligne de retour de la feuille de départ (image 1c) ; bandeau « Maintenant » sous la pastille, dans le style de ceux du suivi ; notifications (canal des alertes, une fois par état, Réglages ▸ Alertes ▸ Vibration et Son) ; ligne de la notification « ToolMap est actif en arrière-plan » ; rien de tout cela quand « Heure de demi-tour » est coupée (son état d'office, choix 14 B) | Rendus des trois couleurs de la bande, de la feuille de départ et du bandeau à côté des aperçus 1c, 3, 5a, 5b et 6 validés ; réglage coupé : feuille de départ de l'image 1d (celle de 1b, à votre allure) et pastille sans bande (test) ; sur l'émulateur, « Aller vers » avec des positions simulées (`adb emu geo fix`) : la notification part une fois à H − 30 min et une fois à H (journal), capture |
 | P41.6.7 | Feuille « Heure de demi-tour » (image 7 : rentrer avant, marge, compter le retour, allure ; image 7b sans altitudes) et Réglages ▸ Alertes (« Heure de demi-tour » coupée d'office, choix 14 B : image 9a ; « Rentrer avant » une fois allumée : image 9) ; icône du soleil couchant dans `SettingsIcons` ; choix retenus d'une sortie à l'autre | Rendus à côté des aperçus 7, 7b, 9a et 9 validés ; d'anciens réglages sans ces champs se lisent avec les valeurs par défaut, interrupteur coupé (test) |
 | P41.6.8 | L'horizon du point d'arrivée (après P41.4 : `Horizon.of`, `TerrainSun.lastDirectSun`) : calculé une fois au lancement d'« Aller vers » ou du suivi, altitudes lues en ligne par l'intercepteur ou dans une zone enregistrée avec sa ligne « Altitudes (soleil, vue) » (réponse 7 a de `p41-relief`) ; repli sur le coucher, dit partout (choix 15 A) ; passage au dernier soleil quand les altitudes arrivent ; `Problems.expected("sortie.limit.relief", …)` | Test avec un relief synthétique absent, partiel, puis arrivé en cours de sortie (mots de la bande et de la feuille, alerte du nouvel état) ; sur l'émulateur, « Aller vers » hors ligne sans altitudes : la bande dit « coucher », capture à côté de l'aperçu 7b ; lecture et calcul de l'horizon d'un point mesurés et consignés au journal |
 
@@ -282,7 +287,7 @@ peut servir de point de départ aux rendus des tâches.
 |---|---|---|
 | P41.7.0 | Reproduire le défaut du suivi sur la trace en cours (spécification § 3.4) : « Arrivée » tout de suite, « Arrivé » à 45 % après « Sens inverse » | Sur l'émulateur, enregistrement avec des positions simulées puis « Suivre cette trace » sur la trace en cours, avant et après « Sens inverse » : reproduit ou non, cause trouvée et consignée au journal ; test de `TrackFollower` ou d'`AlertEngine` qui échoue avant la correction ; correction décidée avec l'utilisateur |
 | P41.7.1 | `FollowRef.untilMillis` (`:core`) ; au chargement (`AlertController.loadFollow`), seuls les points d'heure ≤ `untilMillis` ; état d'arrivée neuf | `FollowRefTest` : champ lu et écrit, ancien JSON sans le champ lu comme avant ; test du filtrage ; pas d'arrivée annoncée au lancement ; état retrouvé après l'arrêt du processus |
-| P41.7.2 | Entrée : la ligne du menu Position (choix 5 A), et le bouton de l'alerte de demi-tour quand elle est allumée ; « Aller vers » arrêté, autre suivi remplacé (message) ; pastille « Retour au départ » sans « Sens inverse », avec l'heure de retour (P41.6) ; jamais « Inverser le sens » | Rendus à côté des aperçus 11, 14 et 21a validés ; sur l'émulateur, enregistrement de positions simulées, « Revenir par le même chemin » : écart signalé à 50 m, arrivée au départ, l'enregistrement continue ; captures |
+| P41.7.2 | Entrée : la ligne du menu Position (choix 5 A), et le bouton de l'alerte de demi-tour quand elle est allumée ; « Aller vers » arrêté, autre suivi remplacé (message) ; pastille « Retour au départ » sans « Sens inverse », avec l'heure de retour (P41.6) quand « Heure de demi-tour » est allumée ; jamais « Inverser le sens » | Rendus à côté des aperçus 11, 14 et 21a validés ; sur l'émulateur, enregistrement de positions simulées, « Revenir par le même chemin » : écart signalé à 50 m, arrivée au départ, l'enregistrement continue ; captures |
 | P41.7.3 | `SpurCutter` (choix 6 A : culs-de-sac seulement, aller puis retour à moins de 15 m, en sens contraires ; ni lacets ni boucles coupés), pour le guidage du retour et pour le chemin du retour de l'heure de demi-tour | `SpurCutterTest` : le crochet du Lac Vert sauté (4,52 km restants à 14:00, comme l'image 14a), des lacets serrés et une boucle jamais coupés |
 
 ### P41.8 — Heure de retour confiée à un veilleur
@@ -290,7 +295,7 @@ peut servir de point de départ aux rendus des tâches.
 | Tâche | Contenu | Critères d'acceptation |
 |---|---|---|
 | P41.8.1 | Trame `OUTING` (17) dans `:core` : codec, fusion des deux moitiés, états définitifs ; gardée dans `b/w/p<id>` et rejouée (`MeshNode`) ; effacée 24 h après la clôture (7 jours au plus après une alarme) ; jetée sans ticket par une version qui ne la connaît pas | `OutingWireTest`, `MeshNodeOutingTest` ; l'exemple tient en 247 octets avant scellement (mesuré par le test) ; règles du serveur inchangées, vérifié avec l'émulateur Firebase (`scripts/firebase-emulator-test.sh`) |
-| P41.8.2 | Chez le randonneur : ligne « Confier ma sortie » du menu Position (choix 7 B, image 17), qui devient « Ma sortie » pendant la sortie (image 21a) ; feuille « Confier ma sortie » par-dessus la carte (images 19 et 20) ; feuille « Ma sortie » (image 21b : « Terminer la sortie », « Changer l'heure », ⋮ « Annuler la sortie ») ; ligne et feuille en ambre après un refus, « Choisir un autre veilleur » ; action « Terminer la sortie » de la notification, rappels locaux ; tournures neutres (choix 13 A), fin de sortie seulement à la main (choix 12 A) ; l'écran du partage du randonneur ne change pas | Rendus à côté des aperçus 17, 19, 20, 21a et 21b validés ; entre deux émulateurs : la ligne dit « Envoyée · en attente de son téléphone » puis « Confiée à Galaxy A54 · alarme à … », la feuille « ✓ Confiée à Galaxy A54, reçue à … » |
+| P41.8.2 | Chez le randonneur : ligne « Confier ma sortie » du menu Position (choix 7 B, image 17), qui devient « Ma sortie » pendant la sortie (image 21a) ; pendant « Aller vers », le menu par-dessus le bas de la pastille (question 16, A, image 21a : rien à changer) ou arrêté 8 dp sous elle et qui défile (B, image 21c : `menuMaxHeight` de `MapScreen` pris sous la pastille ou le bandeau du haut, pour tous les panneaux de la barre) ; feuille « Confier ma sortie » par-dessus la carte (images 19 et 20) ; feuille « Ma sortie » (image 21b : « Terminer la sortie », « Changer l'heure », ⋮ « Annuler la sortie ») ; ligne et feuille en ambre après un refus, « Choisir un autre veilleur » ; action « Terminer la sortie » de la notification, rappels locaux ; tournures neutres (choix 13 A), fin de sortie seulement à la main (choix 12 A) ; l'écran du partage du randonneur ne change pas | Rendus à côté des aperçus 17, 19, 20, 21a (ou 21c, selon la question 16) et 21b validés ; entre deux émulateurs : la ligne dit « Envoyée · en attente de son téléphone » puis « Confiée à Galaxy A54 · alarme à … », la feuille « ✓ Confiée à Galaxy A54, reçue à … » |
 | P41.8.3 | Chez le veilleur (même « À l'écoute ») : réception et notification (image 22b), alarme `setAlarmClock` (repli `setAndAllowWhileIdle` sans l'autorisation, signalé au randonneur), réglée de nouveau au démarrage, après une mise à jour et au changement d'heure ; bloc « Vous veillez sur … » sous « Envoyer une alerte au groupe » de l'écran du partage (image 22) ; « Je ne peux pas » | `OutingAlarmTest` (Robolectric, `ShadowAlarmManager`) : alarme à retour + marge, de nouveau après `BOOT_COMPLETED`, approchée sans l'autorisation ; sur l'émulateur, l'alarme sonne écran verrouillé (capture) ; arrêt forcé : comportement constaté et consigné |
 | P41.8.4 | L'alarme (choix 10 A) : canal « Veille des sorties » (`USAGE_ALARM`), plein écran si `canUseFullScreenIntent()`, sinon notification insistante (`FLAG_INSISTENT`) ; « Je m'en occupe », « Sortie terminée », « Reporter 30 min » ; indépendante du choix « Silencieux / Alerte » | Rendus des images 23 et 24 ; émulateur Android 14 ou plus, avec et sans l'autorisation de plein écran ; la sonnerie s'arrête au premier bouton touché |
 | P41.8.5 | « Que faire » (image 25) et texte du 112 (`RescueScript`, `:core`, coordonnées par `CoordinateFormat` : degrés décimaux puis degrés, minutes, secondes ; champs absents omis) ; `ACTION_DIAL` | `RescueScriptTest` : l'exemple de l'image 25 au caractère près, sans téléphone, sans dernière position ; le manifeste ne demande pas `CALL_PHONE` (test) |
@@ -525,7 +530,9 @@ que les choix demandent et qu'aucune image ne montrait.
 
 Sur l'image 21a, avec ses deux lignes de plus, le menu passe sur le bas de la pastille d'« Aller vers », et le haut
 de l'icône du marcheur dépasse au-dessus de « Positionnement ». C'est le code d'aujourd'hui (`MapScreen` laisse monter
-le menu jusqu'à 96 dp du haut de l'écran) ; le rendu le suit, et je ne propose pas de le changer. L'image 11 garde la
+le menu jusqu'à 96 dp du haut de l'écran ; depuis le § 16 : sa hauteur est limitée à l'écran moins la barre et 96 dp,
+il monte donc jusqu'à 72 dp du haut de l'écran) ; le rendu le suit, et je ne propose pas de le changer (depuis le § 16,
+c'est la question 16, avec l'image 21c). L'image 11 garde la
 pastille d'aujourd'hui (règle DIN, 1 h 47), comme l'image 10, pour que seule la ligne nouvelle change entre les deux :
 sa légende le dit.
 
@@ -552,7 +559,7 @@ restent les références.
 d'« Enregistrer une zone » quand « Heure de demi-tour » est allumée (≈ 14 Mo pour une zone de 10 × 10 km), ou compter
 sur le réseau au départ. Je propose de la cocher : l'alerte arrive coupée, elle n'est donc allumée que par qui la
 veut, et c'est hors réseau qu'elle sert le plus. C'est un changement de l'écran « Enregistrer une zone » : il passe
-par l'aperçu de sa tâche P41.4.6.
+par l'aperçu de sa tâche P41.4.6. (Depuis le § 16 : c'est la question 17, posée à l'utilisateur.)
 
 **Vérifié** : rendus refaits sur un dossier neuf (`bash tools/sortie/rendus.sh`) : 49 images, dont 40 identiques
 octet pour octet à la version précédente, 19 et 20 changées, 7 nouvelles ; les 9 regardées une à une ; contrastes
@@ -567,3 +574,42 @@ publiée (`.conception-privee`, étape « Publish the Android release » sautée
 `questions.md` (un titre) et ce rapport (`[skip ci]`).
 
 Conception arrêtée, en attente du feu vert pour le code
+
+## 16. Contre-essai des choix (2026-12-09) : conception prête, en attente des choix
+
+La session maître a contre-essayé 8c543f9 et 67e7d74. Elle a trouvé justes les 15 réponses (à une apostrophe près),
+7 B, 14 B et 15 A appliqués, les variantes non retenues marquées, les 9 images nouvelles ou changées, les licences,
+rien de privé et la CI verte ; elle a relevé six points, une image manquante et une proposition à poser en question.
+Ce que j'en ai fait :
+
+| Point | Relevé | Fait |
+|---|---|---|
+| 1 | Réponse 14 pas mot pour mot : « coupée d'office », apostrophe droite, dans `questions.md` (sa ligne « Votre choix ») et `index.html` (le tableau) | « coupée d’office » (U+2019) aux deux endroits. Vérifié par un script : les 15 réponses du tableau de `index.html` et les 15 lignes « Votre choix » de `questions.md` sont identiques, octet pour octet, aux réponses en tête de `questions.md` |
+| 2 | 21a et 21a-nuit : le menu Position recouvre le bas de la pastille d'« Aller vers », sans question posée | **Question 16**, recommandation en premier : A, garder le recouvrement, comme l'application aujourd'hui pour tout menu long (image 21a) ; B, arrêter le menu sous la pastille, **image 21c** nouvelle, jour et nuit. En 21c, la pastille finit à 232 dp et le menu va de 240 à 814 dp ; ce qui ne tient pas défile : 36 dp, soit la moitié basse de « Ma sortie » (28 dp sur 56) et le bas du menu. Dessinée avec le panneau du code (`PositionMenuPanel`) rendu à cette hauteur, les deux lignes de 21a posées dedans par `assemble.py`, et le bas coupé dans les coins arrondis du panneau (18 dp), comme Compose le coupe. La limite d'aujourd'hui est dite juste : la hauteur du menu est l'écran moins la barre et 96 dp, il monte donc jusqu'à 72 dp du haut de l'écran ; j'avais écrit « jusqu'à 96 dp du haut » (légende de 21a, spécification § 3.1, § 15 de ce rapport) |
+| 3 | 21b et 21b-nuit : « Bois des Fayes » coupé par le haut de la feuille | La carte de 21b remonte de 10 dp (paramètre `mapShift` de `MapScene`, dans le test de rendu seulement ; la légende le dit) : le nom, de 682 à 693 dp sur la carte avec son halo, finit 5 dp au-dessus de la feuille (688 dp), entier. « Le Grand Mont » reste entier sous la pastille. Sur les autres images, une feuille ou un panneau cache ce nom en entier (vérifié sur chaque PNG) |
+| 4 | « Une quarantaine de tuiles » au § 3 et au § 4, point 9 | « Environ 60 tuiles et 8 Mo » (spécification du relief, § 9), comme la spécification et le § 15 |
+| 5 | Comptes du § 1 et du § 3 périmés (42 images, 53 tests) | § 1 : 53 images (40, et 13 sombres), 75 tests, les deux questions nouvelles ; § 3 : rendus remesurés (ci-dessous) |
+| 6 | « Au parking vers 16:05 · dernier soleil 16:06 » sans condition : légende de 14, spécification § 3.2, P41.7.2 | « quand « Heure de demi-tour » est allumée » aux trois endroits ; de même dans les légendes de 14a et 14b, qui donnaient leur heure d'arrivée sans condition. La légende de 14 dit aussi que, coupée, la pastille s'arrête à « Écart : 6 m » |
+| Image | L'état d'office n'avait pas d'image | **Image 1d**, jour et nuit, « Ce que ToolMap montre d'office » : la feuille de 1b aux chiffres de votre allure (8,26 km, ↑ 941 m, 4 h 25, arrivée 13:32), sans ligne du retour. La nuit, barre d'état aux icônes claires et poignée claire (`assemble.py` choisit la poignée selon la couleur de la feuille, comme `GestureStrip`). Citée par la légende de 1c, la question 14, la spécification (§ 2.6) et les tâches P41.6.5 et P41.6.6 |
+| Question | Cocher la ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » quand l'alerte est allumée | **Question 17**, recommandation en premier : A, la cocher (≈ 14 Mo pour une zone de 10 × 10 km ; 12 Mo pour 5 × 5 km, 23 Mo pour 20 × 20 km, 49 Mo pour 40 × 40 km ; décochable) ; B, la règle de `p41-relief` telle quelle. Sans image : aucun aperçu de `p41-relief` ne montre cette ligne (lu sur sa branche, commit 1997260 : ses 15 images montrent le menu d'un point, le menu principal, la carte, l'ombre, la fiche, la vue et la mesure) ; elle se dessinera avec sa tâche P41.4.6. La question le dit, et que la ligne ressemble à celle d'aujourd'hui pour les cartes selon l'altitude. Spécification § 5 |
+
+**Les deux questions nouvelles** sont en bas de `questions.md`, dans le tableau de `index.html` (« à choisir ») et
+dans la spécification (en-tête, § 3.1 et § 5). La tâche P41.8.2 suit la réponse 16 ; la réponse 17 ira à
+`p41-relief` par la session maître.
+
+**Rendus** : 53 images, dont 47 identiques octet pour octet à la version précédente ; 21b et 21b-nuit changées
+(la carte) ; 1d, 1d-nuit, 21c et 21c-nuit nouvelles. Nouveau dans le test de rendu : la feuille de départ et la
+barre d'état de nuit, le menu de 21c à la hauteur de la variante B (la pastille mesurée pendant le rendu), la ligne
+« Ma sortie » sans le bas du panneau ; dans `assemble.py`, la poignée claire sur une feuille sombre et le masque des
+coins du bas d'un panneau.
+
+**Vérifié** : rendus refaits sur un dossier neuf (`bash tools/sortie/rendus.sh`, 43 s, Gradle 27 s), puis une
+seconde fois sur un autre dossier neuf : les 53 images identiques octet pour octet. Les six images regardées une à
+une, et au pixel près là où un bord touche un nom : « Bois des Fayes » en 21b (entier, 5 dp au-dessus de la feuille),
+« Le Grand Mont » en 21b (entier), « Tête des Fayes » en 1d (entier au-dessus de la feuille, comme en 1b), les coins
+du bas du panneau en 21c. `index.html` : 40 figures et 53 images, chaque lien et chaque fichier présents, balises
+équilibrées. `./gradlew spotlessCheck` vert. Rien de privé dans les fichiers changés, et pas de métadonnées dans les
+PNG. Rien n'est codé dans l'application : seuls les tests de rendu (`src/test`), `tools/sortie/assemble.py`, les
+images et la documentation changent.
+
+Conception prête, en attente des choix

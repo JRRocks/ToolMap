@@ -27,6 +27,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,7 +42,10 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -195,14 +200,30 @@ class OutingSceneRenderTest {
     fun startSheetProposed() = startSheet("01c-depart-propose", minutes = 265)
 
     /**
-     * The status bar of 1b and 1c, put on them by tools/sortie/assemble.py: Android draws it over the scrim of the
-     * sheet, with dark icons (emulator check, aller-vers-feuille-depart.jpg). The top 24 dp of the map only show the map.
+     * 1d: what ToolMap shows by default (question 14, B: « Heure de demi-tour » is off until you turn it on): the
+     * figures at your pace of 1c (question 4, A), without the line of the way back.
      */
     @Test
-    fun startStatus() {
+    fun startSheetDefault() = startSheet("01d-depart-office", minutes = 265)
+
+    @Test
+    fun startSheetDefaultNight() = startSheet("01d-depart-office", minutes = 265, night = true)
+
+    /**
+     * The status bar of 1b, 1c and 1d, put on them by tools/sortie/assemble.py: Android draws it over the scrim of the
+     * sheet, with dark icons by day (emulator check, aller-vers-feuille-depart.jpg), light ones by night, as the app
+     * sets them. The top 24 dp of the map only show the map.
+     */
+    @Test
+    fun startStatus() = startStatus(night = false)
+
+    @Test
+    fun startStatusNight() = startStatus(night = true)
+
+    private fun startStatus(night: Boolean) {
         val out = folder()
         rule.setContent {
-            Themed(night = false) {
+            Themed(night) {
                 Box(Modifier.fillMaxSize()) {
                     Image(
                         map("start"),
@@ -211,12 +232,12 @@ class OutingSceneRenderTest {
                         modifier = Modifier.fillMaxSize(),
                     )
                     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = SCRIM)))
-                    StatusStrip("09:07", light = false, color = Color.Transparent)
+                    StatusStrip("09:07", light = night, color = Color.Transparent)
                 }
             }
         }
         rule.waitForIdle()
-        save(rule.onRoot().captureToImage(), out, "01-statut")
+        save(rule.onRoot().captureToImage(), out, if (night) "01-statut-nuit" else "01-statut")
     }
 
     /** 2: following a planned track at 12:05, as today: distances only. */
@@ -883,21 +904,40 @@ class OutingSceneRenderTest {
                 color = MaterialTheme.toolMap.panel,
                 shape = RoundedCornerShape(bottomStart = 18.dp, bottomEnd = 18.dp),
             ) {
-                Box(Modifier.padding(bottom = 8.dp)) {
-                    Box(Modifier.newMark(outset = (-2).dp, corner = 8.dp)) {
-                        MenuRow(
-                            "Ma sortie · retour prévu 17:00",
-                            icon = OperationIconsAlias.Shield,
-                            subtitle = "Confiée à Galaxy A54 · alarme à 17:30",
-                            trailing = { PanelChevron() },
-                            onClick = {},
-                        )
-                    }
-                }
+                Box(Modifier.padding(bottom = 8.dp)) { OutingMenuRow() }
             }
         }
 
-    /** 21b: the sheet « Ma sortie », opened by its row (image 21a) over the map, at 12:05 on Saturday. */
+    /** The same row for image 21c, where the bottom of the panel cuts it: the row alone, without that bottom. */
+    @Test
+    fun outingRowCut() = outingRowCut(night = false)
+
+    @Test
+    fun outingRowCutNight() = outingRowCut(night = true)
+
+    private fun outingRowCut(night: Boolean) =
+        part(if (night) "21c-sortie-nuit" else "21c-sortie", width = PANEL, night = night) {
+            Surface(color = MaterialTheme.toolMap.panel) { OutingMenuRow() }
+        }
+
+    @Composable
+    private fun OutingMenuRow() {
+        Box(Modifier.newMark(outset = (-2).dp, corner = 8.dp)) {
+            MenuRow(
+                "Ma sortie · retour prévu 17:00",
+                icon = OperationIconsAlias.Shield,
+                subtitle = "Confiée à Galaxy A54 · alarme à 17:30",
+                trailing = { PanelChevron() },
+                onClick = {},
+            )
+        }
+    }
+
+    /**
+     * 21b: the sheet « Ma sortie », opened by its row (image 21a) over the map, at 12:05 on Saturday. The map is 10 dp
+     * higher than in 21a: the name « Bois des Fayes » (682 to 693 dp on it, with its halo) lay across the top of the
+     * sheet (688 dp); it now ends 5 dp above it, whole.
+     */
     @Test
     fun outingSheet() = outingSheet(night = false)
 
@@ -907,7 +947,14 @@ class OutingSceneRenderTest {
     private fun outingSheet(night: Boolean) =
         shot("21b-ma-sortie-feuille", night) {
             Box(Modifier.fillMaxSize()) {
-                MapScene(map("noon"), CAMERA, gps(1511.0), recording(178, 5_200.0), topInset = 24.dp) {
+                MapScene(
+                    map("noon"),
+                    CAMERA,
+                    gps(1511.0),
+                    recording(178, 5_200.0),
+                    topInset = 24.dp,
+                    mapShift = (-10).dp,
+                ) {
                     TargetHud(goTo(sat(12, 5), "midi", 3_060.0, 421.0, 127), 0.0, onStop = {}, onProfile = {})
                 }
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = SCRIM)))
@@ -932,25 +979,9 @@ class OutingSceneRenderTest {
                     MapScene(map("noon"), CAMERA, gps(1511.0), recording(178, 5_200.0), positionOpen = true) {
                         TargetHud(goTo(sat(12, 5), "midi", 3_060.0, 421.0, 127), 0.0, onStop = {}, onProfile = {})
                     }
-                    val state =
-                        PositionMenuState(
-                            realTime = true,
-                            follow = FollowChoice.FREE,
-                            recording = true,
-                            recordedMeters = 5_200.0,
-                            recordedMillis = 178 * MIN,
-                            sharing = true,
-                            groupMembers = 3,
-                            barometerAvailable = true,
-                            barometer = true,
-                            accuracyMeters = 4.0,
-                            altitudeMeters = 1511.0,
-                            altitudeFromBarometer = true,
-                            barometerCalibrated = true,
-                        )
                     Box(Modifier.fillMaxSize().padding(12.dp)) {
                         PositionMenuPanel(
-                            state = state,
+                            state = duringState(),
                             onFollow = {},
                             onRealTime = {},
                             onRecorder = {},
@@ -967,6 +998,84 @@ class OutingSceneRenderTest {
         val file = if (night) "$name-nuit" else name
         save(rule.onRoot().captureToImage(), out, file)
         bounds(out, file, "enregistreur" to row("Enregistreur de trace"), "partage" to row("Partage de position"))
+    }
+
+    /** The Position menu of 21a and 21c: recording for 2 h 58, sharing with the group, the barometer on. */
+    private fun duringState() =
+        PositionMenuState(
+            realTime = true,
+            follow = FollowChoice.FREE,
+            recording = true,
+            recordedMeters = 5_200.0,
+            recordedMillis = 178 * MIN,
+            sharing = true,
+            groupMembers = 3,
+            barometerAvailable = true,
+            barometer = true,
+            accuracyMeters = 4.0,
+            altitudeMeters = 1511.0,
+            altitudeFromBarometer = true,
+            barometerCalibrated = true,
+        )
+
+    /**
+     * 21c, the other way of question 16: the menu of 21a stops 8 dp under the pill of « Aller vers » and scrolls the
+     * rest (BarPanel scrolls what it cannot show, without a scroll bar). The panel keeps the bottom of 21a and is drawn
+     * at that height, the rows of today at its top; tools/sortie/assemble.py puts in the two rows of 21a and cuts what
+     * goes past the bottom.
+     */
+    @Test
+    fun positionStopped() = positionStopped(night = false)
+
+    @Test
+    fun positionStoppedNight() = positionStopped(night = true)
+
+    private fun positionStopped(night: Boolean) {
+        val out = folder()
+        var pill by mutableStateOf(Rect.Zero)
+        rule.setContent {
+            Themed(night) {
+                Box(Modifier.fillMaxSize()) {
+                    MapScene(map("noon"), CAMERA, gps(1511.0), recording(178, 5_200.0), positionOpen = true) {
+                        Box(Modifier.onGloballyPositioned { pill = it.boundsInRoot() }) {
+                            TargetHud(goTo(sat(12, 5), "midi", 3_060.0, 421.0, 127), 0.0, onStop = {}, onProfile = {})
+                        }
+                    }
+                    // As in 21a: the screen less 12 dp, the bar and 12 dp under the panel.
+                    val bottom = 914.dp - 12.dp - BAR - 12.dp
+                    val height = bottom - with(LocalDensity.current) { pill.bottom.toDp() } - 8.dp
+                    Box(Modifier.fillMaxSize().padding(12.dp)) {
+                        PositionMenuPanel(
+                            state = duringState(),
+                            onFollow = {},
+                            onRealTime = {},
+                            onRecorder = {},
+                            onShare = {},
+                            onHelp = {},
+                            maxHeight = height,
+                            modifier =
+                                Modifier
+                                    .align(Alignment.BottomStart)
+                                    .padding(bottom = BAR + 12.dp)
+                                    .height(height)
+                                    .testTag(PANEL_TAG),
+                        )
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        val file = if (night) "21c-position-nuit" else "21c-position"
+        save(rule.onRoot().captureToImage(), out, file)
+        val panel = rule.onNodeWithTag(PANEL_TAG, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        bounds(
+            out,
+            file,
+            "enregistreur" to row("Enregistreur de trace"),
+            "partage" to row("Partage de position"),
+            "panneau" to panel,
+            "pastille" to pill,
+        )
     }
 
     /** 22: the watcher's sharing screen when the outing comes, 09:08. */
@@ -1066,10 +1175,12 @@ class OutingSceneRenderTest {
     private fun startSheet(
         name: String,
         minutes: Long,
+        night: Boolean = false,
     ) {
         val out = folder()
+        val file = if (night) "$name-nuit" else name
         rule.setContent {
-            Themed(night = false) {
+            Themed(night) {
                 MapScene(map("start"), CAMERA_START, gps(1041.0), recording = null, topInset = 24.dp)
                 GoToStartSheet(
                     ui =
@@ -1087,12 +1198,12 @@ class OutingSceneRenderTest {
             }
         }
         rule.waitForIdle()
-        save(rule.onAllNodes(isRoot()).onFirst().captureToImage(), out, "$name-carte")
+        save(rule.onAllNodes(isRoot()).onFirst().captureToImage(), out, "$file-carte")
         val sheet = rule.onNode(isDialog())
-        save(sheet.captureToImage(), out, "$name-feuille")
+        save(sheet.captureToImage(), out, "$file-feuille")
         bounds(
             out,
-            "$name-feuille",
+            "$file-feuille",
             "chemins" to row("Par les chemins"),
             "chiffres" to row("8,26 km", merged = false, substring = true),
         )
@@ -1363,6 +1474,7 @@ class OutingSceneRenderTest {
         const val MIN = 60_000L
         const val SCRIM = 0.32f
         const val PART = "part"
+        const val PANEL_TAG = "panneau"
 
         /** Height of the bar of the map without its bleed (barDp of MapScreen): 88.4 dp on the emulator, less 12 dp. */
         val BAR = 76.dp

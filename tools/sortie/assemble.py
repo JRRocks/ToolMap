@@ -138,7 +138,9 @@ def dim(image, amount):
     return out
 
 
-HANDLE = (99, 101, 100, 255)  # the gesture handle on a light screen, as on the emulator: #636564, 108 x 3.8 dp
+# The gesture handle as on the emulator, 108 x 3.8 dp: #636564 on a light screen, #ECEDEF on a dark one (GestureStrip).
+HANDLE = (99, 101, 100, 255)
+HANDLE_ON_DARK = (236, 237, 239, 255)
 
 
 def gesture_band(width, height, colour):
@@ -148,8 +150,19 @@ def gesture_band(width, height, colour):
     band = Image.new("RGBA", (width * k, height * k), colour)
     cx, cy = width * k / 2, height * k / 2
     half_w, half_h = 54 * DENSITY * k, 1.9 * DENSITY * k
-    ImageDraw.Draw(band).rounded_rectangle((cx - half_w, cy - half_h, cx + half_w, cy + half_h), radius=half_h, fill=HANDLE)
+    light = (0.2126 * colour[0] + 0.7152 * colour[1] + 0.0722 * colour[2]) / 255 > 0.5
+    handle = HANDLE if light else HANDLE_ON_DARK
+    ImageDraw.Draw(band).rounded_rectangle((cx - half_w, cy - half_h, cx + half_w, cy + half_h), radius=half_h, fill=handle)
     return band.resize((width, height), Image.LANCZOS)
+
+
+def bottom_corners(width, height, radius):
+    """A mask of width x height, opaque but for the two bottom corners, rounded by radius, smooth as Compose draws them
+    (4 times larger, then reduced)."""
+    k = 4
+    mask = Image.new("L", (width * k, height * k), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, -radius * k, width * k - 1, height * k - 1), radius=radius * k, fill=255)
+    return mask.resize((width, height), Image.LANCZOS)
 
 
 def sheet_on(screen, sheet, lift_dp=24, status=None):
@@ -233,6 +246,12 @@ def main(src, dst):
     band.marks_on(shot, x, y - h - px(24))
     save(shot, dst, "01c-depart-propose")
 
+    # 1d: what ToolMap shows by default (question 14, B): the sheet of 1b at your pace, without the line of 1c.
+    for suffix in ["", "-nuit"]:
+        name = "01d-depart-office" + suffix
+        save(sheet_on(r.image(name + "-carte"), r.image(name + "-feuille"), status=r.image("01-statut" + suffix)), dst,
+             name)
+
     # 9: two rows more in « Alertes », between « Écart toléré » and « Vibration ».
     rows = r.part("09-lignes")
     y = int(round(r.bounds("08-reglages-actuel")["vibration"][1]))
@@ -279,6 +298,32 @@ def main(src, dst):
         last.marks_on(screen, x1, y1)
         row.marks_on(screen, x2, y2)
         save(screen, dst, "21a-ma-sortie-menu" + suffix)
+
+    # 21c, the other way of question 16: the menu stops 8 dp under the pill and scrolls. The test draws the panel at
+    # that height with the rows of today at its top; the two rows of 21a go in as there, the rows under « Enregistreur
+    # de trace » moving down, and what goes past the bottom of the panel is cut, inside its rounded corners (18 dp).
+    for suffix in ["", "-nuit"]:
+        name = "21c-position" + suffix
+        b = r.bounds(name)
+        screen = r.image(name)
+        left, top, right, bottom = [int(round(v)) for v in b["panneau"]]
+        back = r.part("21a-revenir" + suffix)
+        mine = r.part("21c-sortie" + suffix)
+        y_rec = int(round(b["enregistreur"][3]))
+        y_share = int(round(b["partage"][3]))
+        colour = screen.getpixel(((left + right) // 2, bottom - px(24)))  # the panel, empty under its rows
+        rows = y_share - y_rec
+        column = Image.new("RGBA", (right - left, back.content.height + rows + mine.content.height + px(8)), colour)
+        column.alpha_composite(back.content, (0, 0))
+        column.paste(screen.crop((left, y_rec, right, y_share)), (0, back.content.height))
+        y_mine = back.content.height + rows
+        column.alpha_composite(mine.content, (0, y_mine))
+        h = bottom - y_rec
+        assert column.height > h, "the menu of 21c should overflow its panel"
+        screen.paste(column.crop((0, 0, column.width, h)), (left, y_rec), bottom_corners(column.width, h, px(18)))
+        back.marks_on(screen, left, y_rec)
+        mine.marks_on(screen, left, y_rec + y_mine)
+        save(screen, dst, "21c-menu-sous-pastille" + suffix)
 
     # 12 and 13: the detail of the recording chip, a popup put back where Android shows it.
     base = r.image("12-carte")

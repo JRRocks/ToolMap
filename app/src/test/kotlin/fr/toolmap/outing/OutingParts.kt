@@ -272,7 +272,8 @@ fun picture(file: File): ImageBitmap = BitmapFactory.decodeFile(file.path).asIma
  * of the top, the panels under them, the bar and the zoom buttons of the bottom; no status bar on the map. [topInset]
  * is the status bar, shown while a sheet is open. The system bars are hidden on the map, so the bar of the bottom runs
  * to the edge of the screen ([bottomInset] 0: on the emulator its top is at 825.9 dp, 88.4 dp high with its bleed).
- * [barTop] gets the top of the bar, for the panels of the bar.
+ * [barTop] gets the top of the bar, for the panels of the bar. [mapShift] moves the map alone, down when positive: the
+ * map of a scene seen a few dp further, so that a name falls whole beside a sheet that would cut it.
  */
 @Composable
 fun MapScene(
@@ -285,13 +286,19 @@ fun MapScene(
     topInset: Dp = 0.dp,
     bottomInset: Dp = 0.dp,
     positionOpen: Boolean = false,
+    mapShift: Dp = 0.dp,
     barTop: (Float) -> Unit = {},
     panels: @Composable () -> Unit = {},
 ) {
     val density = LocalDensity.current.density.toDouble()
     val mapping = remember(density) { ZoomMapping.forScreen(density, 1.0) }
     Box(modifier.fillMaxSize()) {
-        Image(map, contentDescription = null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
+        Image(
+            map,
+            contentDescription = null,
+            contentScale = ContentScale.FillBounds,
+            modifier = Modifier.fillMaxSize().offset(y = mapShift),
+        )
         CenterPoint(
             menuEnabled = true,
             menuOpen = false,
