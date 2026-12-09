@@ -16,16 +16,17 @@ P41.20 et l'essai R76 (réponse 8), `docs/specs/ui-index.md` et `docs/RECETTE.md
 | Spec de la mise à jour sans accrocs (A1) et de l'APK plus léger (A2) : parcours actuel et ses accrocs, comparaison avec la Library, conception, mesures, options, textes, décisions | `docs/specs/app-update.md` | 5a154a0, a683dd5, 72dfb51 |
 | 19 aperçus, HTML et PNG (412 px CSS, facteur 2) : 5 de l'état actuel, 13 du proposé et de ses variantes, le graphique des tailles | `index.html`, `img/` | a683dd5 |
 | 7 questions numérotées, recommandation en premier, images à regarder | `questions.md` | 5f47c3c |
-| Index de l'interface remis d'accord avec le code, avec les lignes du plan que le code contredit (P41.20) | `docs/specs/ui-index.md` | 935c991, dernier commit |
+| Index de l'interface remis d'accord avec le code, avec les lignes du plan que le code contredit (P41.20) | `docs/specs/ui-index.md` | 935c991, d7acb82 |
 | 63 essais sur téléphone R13 à R75, repris des lignes « à voir sur téléphone » de P1 à P16 (P41.20) | `docs/RECETTE.md` | 4f259bf |
 | Réponses de l'utilisateur du 2026-12-08 (A aux questions 1 à 7), écrites mot pour mot sous chaque question ; trois questions nouvelles (8 à 10) | `questions.md` | 0b34358, 849fff3 |
 | 18 aperçus de plus (20 à 37) : textes courts avec émojis, téléphone trop ancien, « Partager l'app » ; la page « Nouveautés » avant / après (33, assemblée à partir des images 15 et 20) | `index.html`, `img/` | 0b34358, 849fff3 |
-| Spec : variantes A retenues ; § 3.8, vérifier que la version va sur le téléphone ; § 3.9, « Partager l'app » ; règles d'écriture des « Nouveautés » ; textes récrits (§ 6) | `docs/specs/app-update.md` | 849fff3, dernier commit |
+| Spec : variantes A retenues ; § 3.8, vérifier que la version va sur le téléphone ; § 3.9, « Partager l'app » ; règles d'écriture des « Nouveautés » ; textes récrits (§ 6) | `docs/specs/app-update.md` | 849fff3, aa27fb2 |
 | Contre-essai de la session maître sur la 3ᵉ version (20 points, fin du rapport) : 16 aperçus refaits (03, 09, 12, 20 à 24, 28 à 32, 35 à 37), 2 de l'état actuel ajoutés (38, 39), le montage 33 refait et décrit dans la page ; spec, questions et rapport accordés | `index.html`, `img/`, `questions.md`, `docs/specs/app-update.md` | 1d9f3a0, 713d71d |
 | Contre-essai de la session maître sur la 4ᵉ version (10 points, § 14) : une release sans la ligne de vérification n'est plus proposée ; 16 aperçus refaits (04, 06, 09, 16 à 18, 20, 22, 23, 28, 29, 31, 33, 34, 36, 39) ; spec, questions et rapport accordés | `index.html`, `img/`, `questions.md`, `docs/specs/app-update.md` | fec0579, b7461e1 |
 | Contre-essai de la session maître sur la 5ᵉ version (tailles des textes, § 15) : chaque texte dessiné à la taille et à l'interligne du composant qui l'affichera ; 37 aperçus refaits (tous sauf 19) ; spec § 6 et § 3.9 ; une phrase dans les questions | `index.html`, `img/`, `questions.md`, `docs/specs/app-update.md` | 5abe537, d2eeef7, 7001b1a |
 | Contre-essai de la session maître sur la 6ᵉ version (six points, § 16) : barre d'échelle à 65 dp d'encre comme le code, titre des notifications à la graisse du texte, interlignes de « Partager l'app » écrits comme le code, le titre de la barre de 30 dit dans la légende et dans la question 10, quatre phrases du § 15 ; 33 aperçus refaits | `index.html`, `img/`, `questions.md` | 2770553 |
-| Réponses de l'utilisateur du 2026-12-09 (8 B : le format retenu, les émojis validés avant la release ; 9 A, avec un ticket GitHub à chaque échec ; 10 A), écrites mot pour mot ; spec accordée et § 3.10, le ticket des échecs ; tâches P41.18.11 et P41.18.12 ; essai R76 ; licences des cartes (règle 11) : aucune image de cette session ne montre le SCAN 25 ; conception arrêtée (§ 17) | `questions.md`, `docs/specs/app-update.md`, `docs/RECETTE.md`, ce rapport | dernier commit |
+| Réponses de l'utilisateur du 2026-12-09 (8 B : le format retenu, les émojis validés avant la release ; 9 A, chaque échec suivi dans GitHub ; 10 A), écrites mot pour mot ; spec accordée et § 3.10, le suivi des échecs ; tâches P41.18.11 et P41.18.12 ; essai R76 ; licences des cartes (règle 11) : aucune image de cette session ne montre le SCAN 25 ; conception arrêtée (§ 17) | `questions.md`, `docs/specs/app-update.md`, `docs/RECETTE.md`, ce rapport | a3e4030, ee138b1 |
+| Contre-essai de la session maître sur la 8ᵉ version (dix points, § 18) : statuts d'Android lus dans la table d'Android 14, le refus de Play Protect séparé de l'annulation ; un rapport d'essai dans une file à part, jamais envoyé ; la fusion dans la file garde chaque version refusée ; les noms d'autres applications remplacés par `<paquet>` ; `problems.md` § 1 à § 6 dans la liste du code ; le plafond illisible de l'import ; les titres « chaque échec suivi dans GitHub » ; l'aperçu des trois autres états de « Mises à jour » rattaché à P41.18.7 | `docs/specs/app-update.md`, `questions.md`, ce rapport | dernier commit |
 | Ce rapport | `rapport.md` | 72dfb51, dernier commit |
 
 **Les aperçus de l'état actuel** sont des reconstitutions fidèles du code de la 0.4.292 (`UpdateViews.kt`,
@@ -140,6 +141,8 @@ Les lignes « R8 » (avec renommage) viennent de l'APK renommé, plus petit de 6
   lancé. Le premier build avec R8 passera par le contrôle sur émulateur de la CI (ADR-117).
 - **Sur un vrai téléphone seulement** (spec § 5) :
   - l'installation sans confirmation sur Android 12 et plus, et l'endroit où Play Protect s'en mêle ;
+  - ce que ToolMap reçoit quand Play Protect refuse : le code d'Android 14 rend `INSTALL_FAILED_VERIFICATION_FAILURE`
+    ou `…_TIMEOUT` au refus du vérificateur (spec § 3.10), mais Play Protect n'est pas dans AOSP ;
   - le retour des réglages « Autoriser depuis cette source » : retour à ToolMap, ou ToolMap arrêté par Android ;
   - la reprise sur un vrai réseau faible (4G qui coupe, passage Wi-Fi ↔ 4G), écran éteint, et la reprise
     automatique (question 2 A) ;
@@ -176,14 +179,14 @@ d'après et le fichier des nouveautés pourront enrichir la fiche de la Library 
 
 ## 7. Découpage proposé en tâches
 
-Choix de l'utilisateur : A aux questions 1 à 7 (2026-12-08) ; le 2026-12-09, 8 B (« Le format est bon, les icons
-seront à me faire validé avant release »), 9 A avec un ticket GitHub à chaque échec, et 10 A. Un build par tâche ;
-chaque changement visible est codé fidèlement à l'aperçu validé, puis comparé à une capture de l'émulateur prise sur une
-carte libre (OpenStreetMap ou IGN Pentes), jamais sur le SCAN 25 de l'IGN (règle 11 de
-`docs/plan-propositions-2026-12.md`, 2026-12-09). Les textes de toutes les tâches sont ceux du § 6 de la spec (réponse
-8 : le format est retenu). Ordre conseillé : P41.19.1, P41.18.1 à P41.18.7, P41.18.9, P41.18.12 et P41.18.10,
-P41.19.2, puis P41.18.11 (les émojis montrés à l'utilisateur) et les essais sur téléphone (P41.18.8, P41.19.4), avant
-toute version publiée ainsi.
+Choix de l'utilisateur : A aux questions 1 à 7 (2026-12-08) ; le 2026-12-09, 8 B (« Le format est bon, les icons seront
+à me faire validé avant release »), 9 A, chaque échec suivi dans GitHub (un ticket par cause, un commentaire par
+téléphone et par version), et 10 A. Un build par tâche ; chaque changement visible est codé fidèlement à l'aperçu
+validé, puis comparé à une capture de l'émulateur prise sur une carte libre (OpenStreetMap ou IGN Pentes), jamais sur le
+SCAN 25 de l'IGN (règle 11 de `docs/plan-propositions-2026-12.md`, 2026-12-09). Les textes de toutes les tâches sont
+ceux du § 6 de la spec (réponse 8 : le format est retenu). Ordre conseillé : P41.19.1, P41.18.1 à P41.18.6, l'aperçu des
+trois autres états de « Mises à jour » validé, P41.18.7, P41.18.9, P41.18.12 et P41.18.10, P41.19.2, puis P41.18.11 (les
+émojis montrés à l'utilisateur) et les essais sur téléphone (P41.18.8, P41.19.4), avant toute version publiée ainsi.
 
 **P41.18.1 — L'autorisation avant le téléchargement** (spec § 3.1 ; réponse 1 : A ; aperçus 34 et 06)
 - Critères : un test JVM de la décision (offre et autorisation absente : fenêtre, aucun téléchargement ; retour avec
@@ -231,19 +234,25 @@ et 23)
   et le journal hors de l'empreinte : `CI=true ./gradlew help` donne le même numéro avant et après une retouche de
   `docs/JOURNAL.md` seul. `CLAUDE.md` mis à jour (§ 10, point 1).
 
-**P41.18.7 — La note de release et « Ce qui change »** (spec § 3.5 ; réponse 6 : A ; aperçu 22)
+**P41.18.7 — La note de release et « Ce qui change »** (spec § 3.5 ; réponse 6 : A ; aperçu 22 ; les trois autres états
+de la fenêtre : aperçu à faire valider avant le code)
+- Avant le code : les trois états de la fenêtre « Mises à jour » qui n'ont pas d'aperçu (« 🔎 Recherche de la dernière
+  version… », « 📡 GitHub ne répond pas », « ✅ C'est la dernière version », spec § 6) montrés à l'utilisateur en aperçu,
+  HTML et PNG comme ceux de cette conception, et validés par lui. Cette tâche code la fenêtre : elle les code aussi,
+  fidèlement à l'aperçu validé, captures de l'émulateur à côté.
 - Critères : l'étape « Publish the Android release » écrit le bloc `<!-- nouveautes -->…<!-- /nouveautes -->` (10
   dernières dates) en tête de la note ; le texte est produit par un script essayé hors CI sur le fichier du dépôt (la
   publication elle-même ne se voit qu'à la première release depuis `main`, `.conception-privee` l'empêchant ici). Côté
-  application, tests JVM : bloc extrait du champ `body` déjà lu ; lignes absentes du fichier installé ; six au plus
-  puis « … et d'autres nouveautés » ; aucune : « 🔧 Petites corrections : rien ne change à l'écran » ; note sans bloc
+  application, tests JVM : bloc extrait du champ `body` déjà lu ; lignes absentes du fichier installé ; six au plus puis
+  « … et d'autres nouveautés » ; aucune : « 🔧 Petites corrections : rien ne change à l'écran » ; note sans bloc
   (anciennes releases) : rien de montré. Capture à côté de l'aperçu 22.
 
 **P41.18.8 — Essais sur téléphone de la mise à jour**
-- Critères : lignes ajoutées à `docs/RECETTE.md` avec le code (autorisation et retour des réglages, reprise sur
-  réseau réel, installation sans confirmation et Play Protect, notification et bandeau, « Nouveautés », émojis sur le
-  plus vieux téléphone à portée, « Envoyer ma version », retenu par la réponse 10) ; le plan y renvoie par leur numéro
-  R. L'essai des émojis, R76, est déjà écrit (P41.18.11).
+- Critères : lignes ajoutées à `docs/RECETTE.md` avec le code (autorisation et retour des réglages, reprise sur réseau
+  réel, installation sans confirmation et Play Protect, dont ce que ToolMap reçoit quand Play Protect refuse (spec
+  § 3.10 et § 5), notification et bandeau, « Nouveautés », « Envoyer ma version », retenu par la réponse 10) ; le plan y
+  renvoie par leur numéro R. Les émojis, sur le téléphone de l'utilisateur puis sur le plus vieux à portée, ont déjà
+  leur essai : R76 (P41.18.11).
 
 **P41.18.9 — Vérifier que la version va sur le téléphone** (spec § 3.8 ; réponses 7 et 9 : A ; aperçus 27, 28 et 29 ;
 le ticket des échecs : P41.18.12)
@@ -270,37 +279,50 @@ le ticket des échecs : P41.18.12)
   copie) ; sur l'émulateur, le fichier reçu par une autre application a la même empreinte SHA-256 que l'APK installé.
   Captures à côté des aperçus 30 et 31.
 
-**P41.18.11 — Les textes de la mise à jour, émojis validés par l'utilisateur avant la release** (spec § 6 ; réponse
-8 : B, « Le format est bon, les icons seront à me faire validé avant release »)
+**P41.18.11 — Les textes de la mise à jour, émojis validés par l'utilisateur avant la release** (spec § 6 ; réponse 8 :
+B, « Le format est bon, les icons seront à me faire validé avant release »)
 - Critères : les textes du § 6 de la spec dans `strings.xml`, au format retenu, chacun codé avec l'écran qui le montre
-  (P41.18.1 à P41.18.10) ; les trois états de « Mises à jour » qui n'ont pas d'aperçu (« 🔎 Recherche de la dernière
-  version… », « 📡 GitHub ne répond pas », « ✅ C'est la dernière version », § 6) montrés en aperçu et validés avant
-  leur code ; un test JVM vérifie que chaque émoji des textes de la mise à jour et de `nouveautes.md` date d'Emoji 1.0
-  au plus (affiché par Android 8, § 3.5). **Les émojis montrés à l'utilisateur, avant la release** : un écran d'essai
-  de l'APK de debug (`BuildConfig.DEV_TOOLS`, Menu ▸ « Plus » ▸ « Textes de la mise à jour », comme « Diagnostic des
-  tuiles » ; outil de debug, sans aperçu) montre chaque bandeau, fenêtre et notification de la mise à jour avec son
-  émoji, par les mêmes composants que l'application, et les lignes du premier `nouveautes.md` ; l'utilisateur les
-  regarde sur son téléphone, dont la police d'émojis n'est pas celle des aperçus (essai R76 de `docs/RECETTE.md`).
-  R76 à « bon », avec la date, avant la première release qui porte ces textes (depuis `main`) ; un émoji refusé est
-  remplacé dans `strings.xml` et dans la spec § 6, puis R76 refait. Validation et date consignées au journal.
+  (P41.18.1 à P41.18.10 ; les trois états de « Mises à jour » sans aperçu avec P41.18.7, une fois leur aperçu validé) ;
+  un test JVM vérifie que chaque émoji des textes de la mise à jour et de `nouveautes.md` date d'Emoji 1.0 au plus
+  (affiché par Android 8, § 3.5). **Les émojis montrés à l'utilisateur, avant la release** : un écran d'essai de l'APK
+  de debug (`BuildConfig.DEV_TOOLS`, Menu ▸ « Plus » ▸ « Textes de la mise à jour », comme « Diagnostic des tuiles » ;
+  outil de debug, sans aperçu) montre chaque bandeau, fenêtre et notification de la mise à jour avec son émoji, par les
+  mêmes composants que l'application, et les lignes du premier `nouveautes.md` ; l'utilisateur les regarde sur son
+  téléphone, dont la police d'émojis n'est pas celle des aperçus (essai R76 de `docs/RECETTE.md`). R76 à « bon », avec
+  la date, avant la première release qui porte ces textes (depuis `main`) ; un émoji refusé est remplacé dans
+  `strings.xml` et dans la spec § 6, puis R76 refait. Validation et date consignées au journal.
 
-**P41.18.12 — Un ticket GitHub à chaque échec de mise à jour** (spec § 3.10 ; réponse 9 : A, « Et envoie un ticket
-sur github avec le modèle et sa version qui échoue afin que nous ayons un suivi des échecs »)
-- Critères : tests JVM (`:core`) : le rapport `UPDATE` de chaque cause du § 3.10 (champs du tableau ; message
-  d'Android nettoyé par `ProblemScrubber` ; seul le code `INSTALL_FAILED_…` ou `INSTALL_PARSE_FAILED_…` gardé à part ;
-  familles de processeur hors de la liste retirées), aller-retour JSON ; même empreinte pour deux versions refusées de
-  la même exigence et pour deux téléphones, une autre pour une autre exigence ou une autre cause ; la mémoire
-  `update_failures_reported` (une fois par version et par cause, 20 au plus) ; aucun rapport pour la place,
-  l'annulation, le réseau, l'empreinte de GitHub, ni pour `REFUSED_CONFLICT` dans l'APK de debug. Tests Node
-  (`reports.test.mjs`) : un rapport `UPDATE` valide accepté ; refusés : cause ou statut inconnu, code qui n'est pas
-  `INSTALL_…`, famille hors de la liste, version refusée au-dessus de la plus haute release, empreinte qui ne
-  correspond pas aux champs ; titre et corps sans pile, étiquettes `rapport-auto` et `echec-mise-a-jour` ; ticket
-  fermé : commentaire, jamais rouvert. Sur l'émulateur, avec les essais de P41.18.9 (note d'essai `minSdk=99`, APK
-  d'essai de `minSdk` 35) : pour chaque cas, un seul rapport `UPDATE` dans la file du téléphone après trois
-  lancements, marqué d'essai et jamais envoyé (`files/problems/queue/`, par `run-as` sur un APK
-  `-Ptoolmap.debuggable=true`, ou une ligne de `dumpsys` de l'APK de debug) : un essai n'ouvre aucun vrai ticket.
-  `docs/specs/problems.md` § 4 et § 5 mis à jour. Le premier vrai ticket se voit après la fusion sur `main`
-  (workflow `problems.yml`, mise en place de `problems.md` § 5) : à constater alors par le Master.
+**P41.18.12 — Chaque échec de mise à jour suivi dans GitHub : un ticket par cause, un commentaire par téléphone et par
+version** (spec § 3.10 ; réponse 9 : A, « Et envoie un ticket sur github avec le modèle et sa version qui échoue afin
+que nous ayons un suivi des échecs »)
+- Critères : tests JVM (`:core`) : le rapport `UPDATE` de chaque cause du § 3.10 (champs du tableau ; message d'Android
+  nettoyé par `ProblemScrubber` ; seul le code `INSTALL_FAILED_…` ou `INSTALL_PARSE_FAILED_…` gardé à part ; familles de
+  processeur hors de la liste retirées), aller-retour JSON ; la cause tirée du statut et du code en tête du message :
+  `STATUS_FAILURE_ABORTED` avec `INSTALL_FAILED_VERIFICATION_FAILURE` ou `…_TIMEOUT` donne `REFUSED_VERIFICATION`, avec
+  `INSTALL_FAILED_ABORTED` aucun rapport, avec un autre code ou sans code `REFUSED_OTHER` ;
+  `INSTALL_FAILED_USER_RESTRICTED` donne `REFUSED_INCOMPATIBLE` ; les messages d'`INSTALL_FAILED_CONFLICTING_PROVIDER`,
+  `…_DUPLICATE_PERMISSION` et `…_PERMISSION_GROUP` sans le nom de l'autre application (`<paquet>`), `fr.toolmap` gardé ;
+  même empreinte pour deux versions refusées de la même exigence et pour deux téléphones, une autre pour une autre
+  exigence ou une autre cause ; la mémoire `update_failures_reported` (une fois par version et par cause, 20 au plus) ;
+  aucun rapport pour la place, l'annulation, le réseau, l'empreinte de GitHub, ni pour l'autre clé
+  (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`) dans l'APK de debug.
+- Tests JVM de `:app` (Robolectric) : `ProblemQueue`, deux rapports `UPDATE` de même empreinte et de versions refusées
+  différentes donnent un rapport qui garde les deux versions (10 au plus, les plus hautes) ; `ProblemUpload`, un rapport
+  d'essai (`files/problems/essai/`) ne part pas, même quand un vrai rapport de même empreinte attend dans la file, lui
+  envoyé.
+- Tests Node (`reports.test.mjs`) : un rapport `UPDATE` valide accepté ; refusés et effacés : cause ou statut inconnu,
+  code qui n'est pas `INSTALL_…`, famille hors de la liste, version refusée au-dessus de la plus haute release,
+  empreinte qui ne correspond pas aux champs ; un nom de paquet resté dans le message remplacé par `<paquet>` ; plafond
+  illisible : les rapports `UPDATE` ni traités ni effacés, ceux des autres genres comme aujourd'hui ; titre et corps
+  sans pile, étiquettes `rapport-auto` et `echec-mise-a-jour` ; commentaire « Vu de nouveau » avec une ligne par
+  téléphone et par version refusée ; ticket fermé : commentaire, jamais rouvert.
+- Sur l'émulateur, avec les essais de P41.18.9 (note d'essai `minSdk=99`, APK d'essai de `minSdk` 35) : pour chaque cas,
+  un seul rapport `UPDATE` dans la file d'essai (`files/problems/essai/`) après trois lancements, aucun dans
+  `files/problems/queue/` (par `run-as` sur un APK `-Ptoolmap.debuggable=true`, ou une ligne de `dumpsys` de l'APK de
+  debug) : un essai n'ouvre aucun vrai ticket.
+- `docs/specs/problems.md` §§ 1 à 6 mis à jour (spec § 3.10, « Ce que cela demande au code »). Le premier vrai ticket se
+  voit après la fusion sur `main` (workflow `problems.yml`, mise en place de `problems.md` § 5) : à constater alors par
+  le Master.
 
 **P41.19.1 — Les bibliothèques natives compressées** (spec § 4.4)
 - Critères : `packaging.jniLibs.useLegacyPackaging = true` ; manifeste fusionné avec `extractNativeLibs="true"` ; APK
@@ -467,12 +489,14 @@ questions 1 à 7 ; les variantes écartées passent dans les alternatives rejet�
   contrôle sur émulateur de l'APK publié) ; un AAB (pas de magasin) ; R8 avec renommage (65 Ko de moins, traces
   illisibles sans un fichier de 107 Mo par build).
 
-### ADR-… — Mise à jour : vérifier qu'une version va sur le téléphone avant de la proposer, et un ticket GitHub à chaque échec ; le minimum d'Android ne monte que par une décision écrite
+### ADR-… — Mise à jour : vérifier qu'une version va sur le téléphone avant de la proposer, et suivre chaque échec dans GitHub ; le minimum d'Android ne monte que par une décision écrite
 
 - **Date / statut** : 2026-12-08 — Proposé (P41.18 ; spec § 3.8 à § 3.10, aperçus 27 à 31), sur la remarque de
   l'utilisateur à la réponse 7. Complété le 2026-12-09 : une release sans la ligne n'est pas proposée ; réponses 9 et
-  10 : A, et un ticket GitHub à chaque échec (réponse 9). Complète ADR-007 (minSdk 26),
-  ADR-094 et ADR-104 (mise à jour depuis GitHub) et ADR-137 (lien fixe de « Partager l'app »).
+  10 : A, chaque échec suivi dans GitHub, un ticket par cause, un commentaire par téléphone et par version (réponse 9) ;
+  précisé le même jour au 8ᵉ contre-essai (statuts d'Android 14, file d'essai, fusion dans la file, noms de paquets).
+  Complète ADR-007 (minSdk 26), ADR-094 et ADR-104 (mise à jour depuis GitHub), ADR-116 (un genre de rapport de plus,
+  pour un échec prévu) et ADR-137 (lien fixe de « Partager l'app »).
 - **Contexte** : « Certain utilisateur ont de vieux téléphone, fait vérifier les versions avant toute installation »
   (réponse 7, 2026-12-08). Aujourd'hui, ToolMap propose toute version plus haute ; une version qui demanderait un
   Android plus récent ou une autre famille de processeur serait téléchargée, puis refusée par Android
@@ -497,25 +521,32 @@ questions 1 à 7 ; les variantes écartées passent dans les alternatives rejet�
      téléphone trop ancien peut aussi envoyer sa propre version, l'APK installé, sans copie (réponse 10 : A).
   5. Le `minSdk` ne monte, et une famille de processeur ne sort de l'APK, que par un ADR, une fois cette vérification
      publiée et installée (au moins une version publique avant) ; armeabi-v7a reste.
-  6. Chaque échec sur un téléphone (version écartée avant l'offre ; refus d'Android à l'installation, sauf la place et
-     l'annulation) devient un rapport automatique d'un genre nouveau, `UPDATE`, par le chemin d'ADR-116 (file du
-     téléphone, serveur de coordination, `problems.yml`), une fois par version refusée et par téléphone ; un ticket par
-     exigence non tenue (Android demandé, familles de processeur, code d'Android), étiquettes `rapport-auto` et
-     `echec-mise-a-jour`, jamais rouvert ; rien de privé : modèle et versions, mots de listes fixes, message d'Android
-     nettoyé par `ProblemScrubber` (réponse 9 ; spec § 3.10).
+  6. Chaque échec sur un téléphone devient un rapport automatique d'un genre nouveau, `UPDATE`, par le chemin d'ADR-116
+     (file du téléphone, serveur de coordination, `problems.yml`), une fois par version refusée et par téléphone : la
+     version écartée avant l'offre, et le refus d'Android à l'installation, lu dans son statut et dans le code en tête
+     de son message (le refus du vérificateur d'applications, Play Protect, arrive en `STATUS_FAILURE_ABORTED` comme
+     l'annulation, et seul `INSTALL_FAILED_ABORTED` est une annulation) ; pas de rapport pour la place, l'annulation, le
+     réseau. Chaque échec est suivi dans GitHub : un ticket par cause, précisée par ce qui n'est pas tenu (Android
+     demandé, familles de processeur, code d'Android), un commentaire par téléphone et par version, étiquettes
+     `rapport-auto` et `echec-mise-a-jour`, jamais rouvert. Rien de privé : modèle et versions, mots de listes fixes,
+     message d'Android nettoyé par `ProblemScrubber`, puis les noms d'autres applications remplacés par `<paquet>`. Deux
+     rapports fusionnés dans la file gardent chaque version refusée ; un rapport né d'un réglage d'essai reste dans une
+     file à part, jamais envoyée (réponse 9 ; spec § 3.10).
 - **Conséquences** : aucune requête de plus ; un vieux téléphone garde sa version au lieu de perdre ToolMap ; rien ne
   se télécharge sans vérification (une release sans la ligne n'est pas proposée, et une release d'avant cette fonction
   n'est jamais plus haute qu'une version installée qui vérifie) ; une bibliothèque qui relèverait son minimum
   (MapLibre, WebRTC, CameraX) fait de la hausse une décision écrite ; les échecs se suivent dans GitHub, avec les
   modèles et les versions des téléphones restés en arrière.
 - **Alternatives rejetées** : un fichier de plus par release (`.json`) : une requête et un fichier à archiver de plus ;
-  lire le `minSdk` et les familles de processeur dans l'APK téléchargé, avant de le confier à Android (faisable, mais
-  un vieux téléphone télécharge 34 Mo pour rien) ; proposer sans vérification une release sans la ligne (34 Mo, puis
-  le refus d'Android) ; ne rien vérifier et seulement corriger le message (l'utilisateur télécharge 34 Mo pour rien à
-  chaque recherche) ; un ticket par version refusée (la CI publie une release à chaque push : un ticket de plus à
-  chaque push pour les mêmes téléphones) ; un rapport à chaque recherche (le même téléphone renverrait le même échec à
-  chaque lancement) ; rouvrir un ticket fermé comme un bogue (la version installée ne dit rien d'un échec de mise à
-  jour).
+  lire le `minSdk` et les familles de processeur dans l'APK téléchargé, avant de le confier à Android (faisable, mais un
+  vieux téléphone télécharge 34 Mo pour rien) ; proposer sans vérification une release sans la ligne (34 Mo, puis le
+  refus d'Android) ; ne rien vérifier et seulement corriger le message (l'utilisateur télécharge 34 Mo pour rien à
+  chaque recherche) ; un ticket par version refusée (la CI publie une release à chaque push : un ticket de plus à chaque
+  push pour les mêmes téléphones) ; un rapport à chaque recherche (le même téléphone renverrait le même échec à chaque
+  lancement) ; rouvrir un ticket fermé comme un bogue (la version installée ne dit rien d'un échec de mise à jour) ;
+  tenir tout `STATUS_FAILURE_ABORTED` pour une annulation (un refus de Play Protect y arrive aussi dans Android 14) ;
+  marquer un rapport d'essai dans la file au lieu d'une file à part (un rapport d'essai et un vrai de même empreinte se
+  fusionneraient : un vrai échec resterait sur le téléphone, ou un essai partirait).
 
 ## 9. P41.20 : l'entretien de la documentation
 
@@ -630,7 +661,7 @@ du plan : P11.4 et P11.6 collées à la ligne 203, P13.5 et P13.7 à la ligne 22
    build** ; le journal n'entre plus dans l'APK ni dans le numéro ».
 2. **Tableau « Documents de référence »** : ajouter `docs/specs/app-update.md` (« Mise à jour intégrée : autorisation
    avant le téléchargement, reprise, installation sans confirmation, notification, Nouveautés ; APK plus léger (P41.18,
-   P41.19) ») et `docs/RECETTE.md` (« Liste unique des essais sur téléphone, R1 à R75 : à tenir à jour, skill
+   P41.19) ») et `docs/RECETTE.md` (« Liste unique des essais sur téléphone, R1 à R76 : à tenir à jour, skill
    `recette-telephone` »), qui n'y est pas.
 3. **§ « Stack technique », types de build** : « `release` (pas avant la fin du test QGIS, P38.6) » est dépassé (la
    release est publiée depuis P38.6, ADR-121) ; avec la décision de l'APK : « `release` (l'APK publié : R8 sans
@@ -645,20 +676,25 @@ du plan : P11.4 et P11.6 collées à la ligne 203, P13.5 et P13.7 à la ligne 22
 
 - Je n'ai pas pu répondre à vos messages : `SendMessage` répond 401, et `send_message` demande une confirmation de
   l'utilisateur sur un appareil approuvé (une question à l'utilisateur, que la consigne exclut). Ce rapport et les
-  commits poussés sont ma réponse ; les §§ 12 à 17 disent ce qui a changé à chaque tour.
+  commits poussés sont ma réponse ; les §§ 12 à 18 disent ce qui a changé à chaque tour.
 - Les réponses 8 à 10 du 2026-12-09 sont intégrées (§ 17) : plus aucune question ouverte. La conception est arrêtée ;
   le code attend votre feu vert. Les émojis seront montrés à l'utilisateur avant la release (P41.18.11, essai R76).
 - `docs/PLAN.md` : lignes P41.18.1 à P41.18.12 et P41.19.1 à P41.19.4 (§ 7 ; P41.19.3 retirée), P41.20 ✅, renvois R
   (§ 9.2, et R76 pour P41.18.11), lignes contredites (§ 9.3, soit le § 11 de l'index).
 - `docs/DECISIONS.md` : numéroter les cinq décisions du § 8 ; toutes ont leurs réponses, la cinquième porte aussi le
-  ticket des échecs (réponse 9).
+  suivi des échecs dans GitHub (réponse 9) et complète ADR-116.
 - `docs/JOURNAL.md` : l'entrée de cette session (non écrite ici, consigne § 2), avec les réponses du 2026-12-08 et du
   2026-12-09.
-- Le ticket des échecs (spec § 3.10) ne s'ouvre qu'une fois le code sur `main` et la mise en place de
-  `docs/specs/problems.md` § 5 faite (règles publiées, compte lecteur, secret) : à vérifier alors.
-- Règle 11 (licences des cartes) : aucune image de cette session ne montre le SCAN 25 ; deux aperçus plus anciens, que
-  ce rapport cite comme sources de mesures, montrent la carte IGN (§ 17) : à retirer ou refaire avec les captures de
-  `docs/previews/p41-captures`.
+- Le suivi des échecs (spec § 3.10) : le premier ticket ne s'ouvre qu'une fois le code sur `main` et la mise en place de
+  `docs/specs/problems.md` § 5 faite (règles publiées, compte lecteur, secret) : à vérifier alors. Les §§ 1 à 6 de
+  `problems.md` sont à reprendre avec ce code (spec § 3.10, « Ce que cela demande au code »).
+- Hors de cette conception : le message d'un rapport d'un autre genre (`ERROR`, plantage) peut lui aussi nommer une
+  autre application du téléphone, car `ProblemScrubber` laisse passer les noms de paquets (§ 18, point 3) ; le
+  remplacement par `<paquet>` n'est prévu ici que pour les rapports `UPDATE`. À étendre ou non, du côté d'ADR-116.
+- Règle 11 (licences des cartes) : aucune image de cette session ne montre le SCAN 25. Les deux pages plus anciennes qui
+  montrent la carte IGN (`docs/previews/p31-mise-a-jour-emulateur.html` et
+  `docs/previews/design-00-style-emulateur.html`, § 17) sont traitées par vous sur la branche de conception, avec les
+  autres pages : je n'y touche pas.
 - `docs/idees-futur.md`, si l'utilisateur la veut : « Envoyer ma version » sur tous les téléphones, pour installer
   ToolMap sans réseau (en montagne), et pas seulement sur un téléphone trop ancien.
 - La « page d'essais » (hors du dépôt) : la régénérer depuis `docs/RECETTE.md` (R1 à R76).
@@ -969,8 +1005,8 @@ elle a transmis les réponses de l'utilisateur aux questions 8 à 10 (page de ch
    leur émoji, pour que l'utilisateur les voie sur son téléphone, dont la police d'émojis n'est pas celle des aperçus.
    `docs/RECETTE.md` : essai R76 (« à venir », section nouvelle « Mise à jour intégrée ») ; la release attend R76 à
    « bon ».
-3. **Réponse 9 : A, et un ticket GitHub à chaque échec.** Spec § 3.8 (A retenue, B écartée en une ligne) et § 3.10,
-   nouvelle, conçue avec `docs/specs/problems.md` :
+3. **Réponse 9 : A, et chaque échec suivi dans GitHub** (titre précisé au § 18, point 5). Spec § 3.8 (A retenue, B
+   écartée en une ligne) et § 3.10, nouvelle, conçue avec `docs/specs/problems.md` :
    - les échecs qui font un rapport : la version écartée avant l'offre (Android trop ancien, processeur) et le refus
      d'Android à l'installation (pas pour ce téléphone, autre clé, fichier refusé, installation bloquée, autre refus) ;
      pas de rapport pour la place, l'annulation, le réseau, l'empreinte de GitHub, ni pour l'autre clé dans l'APK de
@@ -1023,5 +1059,83 @@ le SCAN 25 : a, retirer, refaire sur cartes libres »).
 commerce, comme ceux que portent déjà les rapports automatiques.
 
 **La CI.** Le push de ce point relance le run de la branche ; la publication reste écartée par `.conception-privee`.
+
+## 18. Contre-essai de la 8ᵉ version (a3e4030, ee138b1) : dix points
+
+La session maître a fait le contre-essai de ee138b1 (2026-12-09) : dix points à reprendre avant d'arrêter la conception,
+et ce qu'elle a vérifié sans défaut (réponses mot pour mot, émojis en critère, chemin des rapports, genre `UPDATE`,
+étiquettes, jamais rouvert, contenu et fréquence, « Envoyer ma version », aperçus inchangés, rien de privé dans les
+textes, identité des commits). J'ai vérifié chaque point dans le code d'Android 14 (miroir GitHub d'AOSP, branche
+`android14-release`) ou dans celui de ToolMap avant de corriger : tous sont justes.
+
+1. **Un refus de Play Protect n'est pas une annulation.** Dans `PackageManager.installStatusToPublicStatus` (Android
+   14), `INSTALL_FAILED_VERIFICATION_FAILURE` et `INSTALL_FAILED_VERIFICATION_TIMEOUT` donnent `STATUS_FAILURE_ABORTED`,
+   comme `INSTALL_FAILED_ABORTED` ; `STATUS_FAILURE_BLOCKED` n'y vient que
+   d'`INSTALL_FAILED_PRE_APPROVAL_NOT_AVAILABLE` ; `INSTALL_FAILED_USER_RESTRICTED` donne `STATUS_FAILURE_INCOMPATIBLE`.
+   Le code d'origine est en tête de `EXTRA_STATUS_MESSAGE` (« `INSTALL_FAILED_…: …` », `installStatusToString`, posé par
+   `PackageInstallerSession`). Spec § 3.10, tableau des causes récrit d'après cette table : `REFUSED_VERIFICATION`,
+   nouvelle, pour le vérificateur (l'offre reste et rien n'est dit, comme aujourd'hui pour ce statut) ; la ligne
+   `REFUSED_BLOCKED` dit ce qu'est ce statut dans Android 14 (l'accord demandé d'avance, que ToolMap ne demande pas) ;
+   dans `STATUS_FAILURE_ABORTED`, seul `INSTALL_FAILED_ABORTED` reste sans rapport (« User rejected permissions »,
+   « Session was abandoned » : mêmes textes dans Android 12, 13 et 14), un autre code ou aucun donne `REFUSED_OTHER` ;
+   la restriction du téléphone (`USER_RESTRICTED`) dans `REFUSED_INCOMPATIBLE`, dite aussi au § 3.8 ; les conflits de
+   nom (`CONFLICTING_PROVIDER`, `DUPLICATE_PERMISSION`) dans `REFUSED_CONFLICT`. Accordés : P41.18.12, la décision du
+   § 8 (point 6 et alternatives) ; § 4 et spec § 5 : ce que ToolMap reçoit quand Play Protect refuse sur un vrai
+   téléphone n'est pas vérifié (Play Protect n'est pas dans AOSP).
+2. **La file et l'envoi.** (a) `ProblemUpload` envoie `queue.all()` sans filtre, et `ToolMapApp` relance l'envoi à
+   chaque démarrage quand la file n'est pas vide (`ToolMapApp.kt:68`) : un rapport d'essai de l'APK de debug de la CI,
+   qui a le serveur intégré, serait parti. Il va maintenant dans une file à part, `files/problems/essai/`, que
+   `ProblemUpload` ne lit pas ; une file plutôt qu'une marque, pour qu'un rapport d'essai ne se fusionne jamais avec un
+   vrai (`ProblemQueue.add` garde le contexte du rapport qui attend). (b) La fusion garde les champs du rapport qui
+   attend (seuls le compte, le dernier instant, l'appareil et la pile changent) : pour un rapport `UPDATE`, elle ajoute
+   la version refusée du nouveau (les 10 plus hautes) ; `UPDATE` a son rang dans `ProblemQueue.rank` (0, comme `ERROR` :
+   jamais mêlé à un autre genre, sans pile). La liste du code et les critères de P41.18.12 nomment `ProblemQueue` et
+   `ProblemUpload`, avec leurs tests ; le tableau du contenu dit « Versions refusées ».
+3. **Rien de privé : les noms de paquets.** `ProblemScrubber` n'a pas de règle pour eux, et trois refus nomment une
+   autre application du téléphone : `INSTALL_FAILED_CONFLICTING_PROVIDER` (« … is already used by » suivi du paquet,
+   `ComponentResolver`), `INSTALL_FAILED_DUPLICATE_PERMISSION` et `…_PERMISSION_GROUP` (« … already owned by »,
+   `InstallPackageHelper`). Dans un rapport `UPDATE`, après `ProblemScrubber`, tout nom pointé qui n'est pas
+   `fr.toolmap…` devient `<paquet>` ; un test JVM sur ces trois messages ; le script d'import refait le remplacement
+   (spec § 3.10, « Rien de privé »).
+4. **`problems.md`.** La liste du code nomme ses §§ 1 à 6 et ce qui change dans chacun : § 1, un échec prévu qui fait
+   quand même un ticket ; § 2, `AppProblems.record` par `UpdateController`, `Problems.expected` toujours sans ticket ;
+   § 3, la fusion et la file d'essai ; § 4, le genre et `<paquet>` ; § 5, l'étiquette, pas de réouverture, les
+   vérifications, le plafond illisible ; § 6, les tests. Je ne touche pas à `problems.md` (spec d'une autre session) :
+   c'est le travail de la tâche de code.
+5. **Les titres** disent ce que fait la conception : « Chaque échec suivi dans GitHub : un ticket par cause, un
+   commentaire par téléphone et par version » (spec § 3.10, § 3.7, § 3.8 et § 7 ; rapport § 1, § 7 et P41.18.12, § 8
+   et § 17 ; `questions.md`, en-tête et lecture de la question 9, la réponse mot pour mot ne changeant pas). Le § 3.10
+   dit aussi que la cause d'un ticket se précise par ce qui n'est pas tenu (« Android 9 demandé » et « Android 10
+   demandé » font deux tickets), et que le commentaire « Vu de nouveau » de chaque passage du workflow a une ligne par
+   téléphone et par version refusée.
+6. **« pas de nouvel aperçu maintenant »** (spec § 6), comme l'a écrit la session maître. Les trois états de « Mises à
+   jour » sans aperçu sont rattachés à P41.18.7, qui code cette fenêtre : montrés en aperçu et validés avant son code
+   (spec § 6 et son tableau ; § 7, ordre conseillé et P41.18.7) ; retirés de P41.18.11.
+7. **Le plafond de l'import.** `import-reports.mjs` range un rapport refusé avec les rapports traités et les efface tous
+   (lignes 134 et 165 à 167) ; `newestRelease` rend `null` quand les releases sont illisibles (lignes 85 à 93). Spec
+   § 3.10 : un rapport `UPDATE` refusé est effacé, comme tout rapport refusé ; quand le plafond est illisible, les
+   rapports `UPDATE` ne sont ni traités ni effacés, et restent sur le serveur pour le passage suivant (un test Node,
+   P41.18.12).
+8. **Pas de rapport** : « l'événement `update.install` du journal pour une réponse de l'installateur,
+   `Problems.expected` pour le téléchargement et GitHub, comme aujourd'hui » : `onInstallStatus` n'écrit que
+   `update.install` (`UpdateController.kt:209`), `Problems.expected` sert au téléchargement et à GitHub
+   (`UpdateController.kt:178` et `UpdateController.kt:265`) ; `update.digest` y est dit nouveau (§ 3.2).
+9. **« Partager l'app »** : la colonne des aperçus du tableau du § 6 ne cite plus `32`, la variante B écartée.
+10. **P41.18.8** : les émojis sur le plus vieux téléphone sortent des lignes de `docs/RECETTE.md` à ajouter, R76 le
+    faisant déjà ; la tâche y renvoie.
+
+**En passant.** Deux lignes du § 1 donnaient « dernier commit » pour des livrables finis depuis (index : d7acb82 ; spec
+des variantes A : aa27fb2) ; § 10, point 2 : `docs/RECETTE.md` va jusqu'à R76, plus R75. § 11 : les deux pages anciennes
+qui montrent la carte IGN sont traitées par la session maître, je n'y touche pas ; une ligne pour le Master sur les
+autres genres de rapports, dont le message peut aussi nommer une autre application.
+
+**Ce qui ne change pas** : `index.html` et les 39 images (rien de visible ne change), les réponses de `questions.md`,
+`docs/RECETTE.md`, `docs/specs/problems.md`, les deux pages anciennes de la carte IGN ; aucun code.
+
+**Vérifications.** Lignes de 120 caractères au plus dans les passages récrits, tableaux intacts (trois colonnes) ; rien
+de privé dans les fichiers modifiés (adresse, nom, chemin du poste, position réelle ; l'autre application des exemples
+est `com.example.other`).
+
+**La CI.** Le push relance le run de la branche ; la publication reste écartée par `.conception-privee`.
 
 Conception arrêtée, en attente du feu vert pour le code

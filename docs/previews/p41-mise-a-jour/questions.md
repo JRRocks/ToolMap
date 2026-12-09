@@ -18,8 +18,8 @@ chaque question. Elles amènent trois questions nouvelles, 8 à 10, en bas.
 
 **Réponses du 2026-12-09** aux questions 8 à 10 (page de choix, transmises par la session maître), mot pour mot sous
 chaque question : 8 B, mais « Le format est bon » (les émojis seront montrés à l'utilisateur avant la release) ; 9 A,
-avec un ticket GitHub à chaque échec ; 10 A. Plus aucune question n'est ouverte : la conception est arrêtée
-(`rapport.md` § 17).
+et chaque échec suivi dans GitHub (un ticket par cause, un commentaire par téléphone et par version) ; 10 A. Plus
+aucune question n'est ouverte : la conception est arrêtée (`rapport.md` § 17 et § 18).
 
 ## Aujourd'hui (images 01, 02, 03, 14, 17, 38 et 39)
 
@@ -189,6 +189,10 @@ Lecture de la session maître (2026-12-09) : en plus du bandeau, ToolMap ouvre u
 qui ne convient pas au téléphone, ou installation refusée par Android), avec le modèle du téléphone et la version qui
 échoue, pour suivre les échecs ; conçu avec `docs/specs/problems.md` (même chemin que les rapports automatiques, rien
 de privé). Conception : spec § 3.10 ; tâche P41.18.12 (`rapport.md` § 7).
+
+Précision de la session maître (2026-12-09, contre-essai de la 8ᵉ version) : chaque échec est suivi dans GitHub, un
+ticket par cause, un commentaire par téléphone et par version ; ce regroupement est gardé, c'est un outil de suivi que
+l'utilisateur suit dans GitHub (spec § 3.10).
 
 **10. « Partager l'app » sur ce téléphone**
 
