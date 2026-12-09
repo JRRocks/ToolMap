@@ -48,7 +48,8 @@ dans `./gradlew check`, il ne fait que compiler.
 **Commits** (préfixe `[P41.6–8]`) de cette version : aperçus refaits à 411 dp avec le vrai code de l'écran (11c8fdd) ;
 spécification refaite sur l'exemple de Chamonix et marge avant la nuit (65502b1) ; questions, galerie et rapport
 (0b5e813, 88542a5) ; mise d'accord avec le dernier soleil derrière les crêtes (e93ddb6, § 5 bis) ; résultat de la CI et
-fin du rapport (dernier commit, `[skip ci]`, § 11).
+fin du rapport (4c55dd9, `[skip ci]`, § 11). Troisième version : les 16 points du contre-essai (c5d752c, § 12), puis
+résultat de la CI et fin du rapport (dernier commit, `[skip ci]`).
 
 ## 2. Sources consultées
 
@@ -407,4 +408,8 @@ rendu précédent) ; chaque image citée regardée, en clair et en sombre ; `./g
 imports inutilisés retirés des tests de rendu. Rien n'est codé dans l'application : tout est dans les tests de rendu
 (`src/test`), `tools/sortie/` et la documentation.
 
-**CI** : en cours.
+**CI** : run 48223437766, commit c5d752c, vert en 32 min : style, Lint, tests, APK de debug et de release, puis le
+contrôle sur émulateur ; aucune release publiée (`.conception-privee`, étape « Publish the Android release » sautée).
+Le commit qui suit ne change que ce rapport (`[skip ci]`).
+
+Conception prête, en attente des choix
