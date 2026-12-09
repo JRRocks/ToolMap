@@ -70,11 +70,10 @@ l'application (question 11).
 - **Approché : carte** : la carte est calculée sur des cartes libres, comme l'application la dessinerait. SnowBase
   Map : la capture où elle couvre toutes les altitudes ; IGN Pentes à une opacité donnée : sa couverture et ses
   couleurs, tirées des captures sans elle et à 100 % (retirées le 2026-12-09), posées pixel par pixel sur SnowBase
-  Map ; SnowBase Map
-  au-dessus d'une limite : blanc dessous, avec les traces et les pistes (au-dessus de 1550 m, le calcul redonne la
-  capture de référence, retirée le 2026-12-09, au pixel près) ; mode nuit : la carte × 0,40 (mesuré). Ce qui est nouveau (pente, versant,
-  couche de risque, zone) est tiré du relief Terrarium, pas de celui de l'application : juste aux pentes près, pas
-  au pixel près.
+  Map ; SnowBase Map au-dessus d'une limite : blanc dessous, avec les traces et les pistes (au-dessus de 1550 m, le
+  calcul redonne la capture de référence, retirée le 2026-12-09, au pixel près) ; mode nuit : la carte × 0,40
+  (mesuré). Ce qui est nouveau (pente, versant, couche de risque, zone) est tiré du relief Terrarium, pas de celui
+  de l'application : juste aux pentes près, pas au pixel près.
 - **Dessiné : cartes** : les cartes suisse et italienne de l'exemple Chamonix – Zermatt n'existent pas dans
   l'application : elles sont dessinées d'après le relief, avec OpenStreetMap en France (aux couleurs de son style
   standard), sous le cadre réel de la capture au zoom 10.
@@ -151,15 +150,15 @@ A et C).
 seule couleur), D (pas de couche : IGN Pentes selon le bulletin), E (méthode de réduction).
 
 Où va la légende : **sous les trois pastilles**, à la place et dans le style du bandeau d'alerte (« Arrivée …
-Compris »), avec le résumé du bulletin ; + − ⇄ et le bas de la carte restent libres (images `05-…`). Sa hauteur
-suit son texte (127 dp le plus souvent) ; son action, « Bulletin » (« Détails » dans les aperçus jusqu'à la
-huitième version : question 19), ouvre le bulletin du massif (`06-bulletin`). Aucune feuille ne le déplace. Une feuille qui reste sous lui le laisse voir en
-entier (`06-bulletin`, `15-calques-A`, `15-calques-B`) ; une feuille qui monte plus haut (la fiche de la couche, une
-longue liste de « Cartes et calques ») se dessine par-dessus, comme l'application le fait aujourd'hui avec les
-bandeaux du haut de la carte, et n'en laisse voir que le haut (`06-fiche-risque`, `15-fiche`,
-`15-calques-A-modifie`) ; il revient en entier quand elle se ferme. Avec la couche de risque et IGN Pentes selon le
-bulletin, un seul bandeau : celui de la plus haute des deux dans la pile (`15-calques-B`). Sous le zoom 12, la couche
-montre le niveau de chaque massif, teinte et chiffre (`10-massifs`).
+Compris »), avec le résumé du bulletin ; + − ⇄ et le bas de la carte restent libres (images `05-…`). Sa hauteur suit
+son texte (127 dp le plus souvent) ; son action, « Bulletin » (« Détails » dans les aperçus jusqu'à la huitième
+version : question 19), ouvre le bulletin du massif (`06-bulletin`). Aucune feuille ne le déplace. Une feuille qui
+reste sous lui le laisse voir en entier (`06-bulletin`, `15-calques-A`, `15-calques-B`) ; une feuille qui monte plus
+haut (la fiche de la couche, une longue liste de « Cartes et calques ») se dessine par-dessus, comme l'application
+le fait aujourd'hui avec les bandeaux du haut de la carte, et n'en laisse voir que le haut (`06-fiche-risque`,
+`15-fiche`, `15-calques-A-modifie`) ; il revient en entier quand elle se ferme. Avec la couche de risque et IGN
+Pentes selon le bulletin, un seul bandeau : celui de la plus haute des deux dans la pile (`15-calques-B`). Sous le
+zoom 12, la couche montre le niveau de chaque massif, teinte et chiffre (`10-massifs`).
 
 **4. Quelles pentes colorer ?** Images `05-B-couleurs`, `05-Q4B-versants`, `06-fiche-risque`, `06-pente-minimale`.
 
@@ -332,10 +331,10 @@ risque d'abord).
 ## Questions nouvelles, après vos réponses
 
 **17. Le réglage de la pente minimale vous convient-il ?** Images `06-pente-minimale` et, pour B, `06-Q17B-champ`.
-Pas d'image d'aujourd'hui : la fonction est nouvelle. Votre réponse c à la question 4 ajoute ce réglage à la couche de risque : la ligne « Pente minimale » de sa fiche
-(`06-fiche-risque`) ouvre une fenêtre à curseur, de 25° à 35°, une coche par degré, la valeur en grand au-dessus,
-30° par défaut ; OK l'applique, Annuler la laisse. Les pentes plus douces restent sans couleur, et la légende le
-redit (« Pentes de 28° et plus » si l'on choisit 28°).
+Pas d'image d'aujourd'hui : la fonction est nouvelle. Votre réponse c à la question 4 ajoute ce réglage à la couche
+de risque : la ligne « Pente minimale » de sa fiche (`06-fiche-risque`) ouvre une fenêtre à curseur, de 25° à 35°,
+une coche par degré, la valeur en grand au-dessus, 30° par défaut ; OK l'applique, Annuler la laisse. Les pentes
+plus douces restent sans couleur, et la légende le redit (« Pentes de 28° et plus » si l'on choisit 28°).
 
 - **A. Oui** (recommandé).
 - **B. À revoir** : dites quoi, par exemple un champ à taper, comme « Zoom du calque » (`06-Q17B-champ` : « Dès »

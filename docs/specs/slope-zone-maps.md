@@ -422,11 +422,12 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
 ### 5.6 La couche « Risque d'avalanche »
 
 - Une carte intégrée (type « risque »), dans « Cartes disponibles ▸ Calques », groupe nouveau **« Calculées par
-  ToolMap »** (crédit sur deux lignes, une par source : « Bulletins : Météo-France » et « Relief : Mapzen, AWS
-  Open Data Terrain Tiles », le crédit de l'application pour ces altitudes, `builtin-sources.aqx` ; pas de taille, la couche ne se télécharge pas ; carte « Risque d'avalanche », « Zooms 0 à 20 »,
-  « Calculée sur le téléphone » ; aperçu `17`), sans serveur : ses tuiles sont dessinées par
-  l'intercepteur à partir des altitudes et des bulletins (`https://tiles.toolmap.local/bera/{z}/{x}/{y}?bra=…&pal=B&min=30`).
-  Elle ne se télécharge pas ; seuls les altitudes et les bulletins se gardent hors ligne.
+  ToolMap »** (crédit sur deux lignes, une par source : « Bulletins : Météo-France » et « Relief : Mapzen, AWS Open
+  Data Terrain Tiles », le crédit de l'application pour ces altitudes, `builtin-sources.aqx` ; pas de taille, la
+  couche ne se télécharge pas ; carte « Risque d'avalanche », « Zooms 0 à 20 », « Calculée sur le téléphone » ;
+  aperçu `17`), sans serveur : ses tuiles sont dessinées par l'intercepteur à partir des altitudes et des bulletins
+  (`https://tiles.toolmap.local/bera/{z}/{x}/{y}?bra=…&pal=B&min=30`). Elle ne se télécharge pas ; seuls les
+  altitudes et les bulletins se gardent hors ligne.
 - **Le groupe** attend la réponse de l'utilisateur, que la session des couches lui demande (`calques-donnees.md`
   § 3.1, « un groupe ou deux, à accorder entre les trois conceptions ») : **« Calculées par ToolMap »** (aperçu
   `17`), pour la couche de risque et l'ombre du soleil de la session du relief ; ou un seul groupe, **« Données
