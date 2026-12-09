@@ -1,10 +1,12 @@
 # Cartes selon la pente, l'orientation, le bulletin d'avalanche, la zone et la saison (P41.1, P41.2)
 
 > **Statut** : conception du 2026-12-08 (session cloud `p41-pente-zone`) ; l'utilisateur a répondu aux questions 1
-> à 16 le 2026-12-09 (`docs/previews/p41-pente-zone/questions.md`) ; **en attente** des questions 17 et 18, nées de
-> ces réponses, puis de l'ordre de coder. Rien n'est codé. Tout ce qui se voit attend le « oui » sur l'aperçu
+> à 16 le 2026-12-09 (`docs/previews/p41-pente-zone/questions.md`) ; **en attente** des questions 17 à 19, nées de
+> ces réponses et du contre-essai de la neuvième version, de deux questions que pose la session des couches (§ 5.6
+> et 5.13), puis de l'ordre de coder. Rien n'est codé. Tout ce qui se voit attend le « oui » sur l'aperçu
 > (`CLAUDE.md`, « Modifications UI/UX »). Un choix marqué **(Qn)** dépend de la question n ; le texte suit la réponse
-> (questions 1 à 16) ou la recommandation (17 et 18), et nomme les choix non retenus comme tels. Prototype et
+> (questions 1 à 16) ou la recommandation (17 à 19 ; pour la 19, le nom de l'action du bandeau, la spec garde les
+> deux noms, « Bulletin » et « Détails », jusqu'au choix), et nomme les choix non retenus comme tels. Prototype et
 > mesures : `tools/p41-pente/` ; aperçus : `docs/previews/p41-pente-zone/` ; rapport, sources et découpage en
 > tâches : `docs/previews/p41-pente-zone/rapport.md`.
 >
@@ -47,7 +49,7 @@
 > **Neuvième version** (même jour) : après les réponses de l'utilisateur aux questions 1 à 16. Toute pente en degrés,
 > gardée en degrés entiers (Q2, réponse b : § 3.4, 4.1, 4.2, 4.4, 4.5, 5.9, 5.11, 8) ; la pente minimale de la couche
 > de risque réglable de 25° à 35° (Q4, réponse c) et son dialogue (§ 5.6, question 17) ; le lien du bulletin (Q13,
-> « avec lien du bulletin ») : « bulletin complet » souligné dans la première activation, la page du bulletin
+> « Avec lien du bulletin ») : « bulletin complet » souligné dans la première activation, la page du bulletin
 > complet, l'action « Bulletin » du bandeau (§ 5.2, 5.6, 5.11, question 18) ; la légende, pour la pastille commune de
 > la session des couches (§ 5.12) ; l'ordre des couches, sous celles du relief (§ 5.13) ; les images sur des cartes
 > libres, sans IGN SCAN 25 Touristique (§ 2, 5.6, 6.4).
@@ -58,6 +60,13 @@
 > 5.11, 5.12) ; la question 18 garde le lien du bulletin, en deux points. Un exemple pour la variante B de la
 > question 17, la pente minimale tapée au clavier (§ 5.6). Le crédit du relief, celui de `builtin-sources.aqx`
 > (§ 5.6).
+>
+> **Onzième version** (même jour) : après le contre-essai de la dixième (94b23ee, ecee4e4). Accords avec la session
+> des couches (`calques-donnees.md`) : le groupe du catalogue, « Calculées par ToolMap » ou un seul groupe « Données
+> ouvertes » (§ 5.6), et la place de la couche de risque face aux zones de quiétude (§ 5.13) attendent la réponse de
+> l'utilisateur, à qui cette session les demande ; les cases des niveaux se dessinent à quatre endroits, et non deux
+> comme le disait la huitième version (§ 5.10). « Détails », nom de l'action du bandeau dans les aperçus jusqu'à la
+> huitième version : le bandeau n'existe pas encore dans l'application (§ 5.6).
 
 ## 1. La demande
 
@@ -418,6 +427,11 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
   « Calculée sur le téléphone » ; aperçu `17`), sans serveur : ses tuiles sont dessinées par
   l'intercepteur à partir des altitudes et des bulletins (`https://tiles.toolmap.local/bera/{z}/{x}/{y}?bra=…&pal=B&min=30`).
   Elle ne se télécharge pas ; seuls les altitudes et les bulletins se gardent hors ligne.
+- **Le groupe** attend la réponse de l'utilisateur, que la session des couches lui demande (`calques-donnees.md`
+  § 3.1, « un groupe ou deux, à accorder entre les trois conceptions ») : **« Calculées par ToolMap »** (aperçu
+  `17`), pour la couche de risque et l'ombre du soleil de la session du relief ; ou un seul groupe, **« Données
+  ouvertes »**, avec le réseau mobile et les zones de quiétude de la session des couches. La ligne de la couche ne
+  change pas ; seuls changent le titre du groupe et sa ligne de crédit, où s'ajoutent alors Météo-France et Mapzen.
 - Par pixel, dès le zoom 12 :
   1. le massif du pixel (contours EAWS, § 5.7) donne le bulletin ; aucun bulletin valable → pentes dès la pente
      minimale en **gris uni** (aperçu `06-sans-bulletin` ; pas de hachures : elles veulent dire « Interdit » dans
@@ -439,9 +453,10 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
   la ligne « Bulletin du Mont-Blanc » de la fiche de la couche. Son nom reste à choisir (question 19, ma proposition,
   pas une réponse de l'utilisateur) : **« Bulletin »** (A, recommandé ; aperçus `05-B-couleurs` et toutes les images
   du bandeau), qui dit où mène l'action et ne se confond pas avec « Plus ▸ Détails » de la fiche, qui garde son sens
-  d'aujourd'hui (les détails de la carte) ; ou **« Détails »** (B, son nom jusqu'à la huitième version ; aperçu
-  `05-Q19B-details`). Les deux tiennent à la même place, dans la même couleur. Dans cette spécification, « Bulletin »
-  désigne l'action, quel que soit le nom choisi. Dans le bulletin, ← revient d'où l'on vient : à la carte s'il a été
+  d'aujourd'hui (les détails de la carte) ; ou **« Détails »** (B, son nom dans les aperçus jusqu'à la huitième
+  version, le bandeau n'existant pas encore dans l'application ; aperçu `05-Q19B-details`). Les deux tiennent à la
+  même place, dans la même couleur. Dans cette spécification, « Bulletin » désigne l'action, quel que soit le nom
+  choisi. Dans le bulletin, ← revient d'où l'on vient : à la carte s'il a été
   ouvert par l'action ou par un massif, à la fiche s'il l'a été par sa ligne.
 - **Le bulletin complet** (Q13, question 18, aperçu `06-bulletin-complet`) : la ligne « Bulletin complet » de la
   feuille du bulletin (icône de document, pas celle d'un lien qui sort de l'application) et le lien « bulletin
@@ -581,9 +596,11 @@ Dans tous les jeux : bandeau sous les pastilles avec les chiffres 1 à 5 (§ 5.6
 phrase « Pentes de 30° et plus » (la pente minimale) ; les noms des niveaux (faible, limité, marqué, fort, très fort)
 dans le bulletin.
 
-**Les cases des niveaux** (34 × 19 dp dans le bandeau, 30 × 22 dp dans la feuille du bulletin, les deux seuls
-endroits qui en dessinent : la fiche de la couche donne les niveaux en texte, sur sa ligne Bulletin ; planche
-`05-cases` : chaque niveau des échelles B, A et C, au bulletin puis absent, en clair et en sombre) :
+**Les cases des niveaux** se dessinent à quatre endroits : le bandeau (34 × 19 dp), la feuille du bulletin
+(`06-bulletin`, 30 × 22 dp), la page du bulletin complet (`06-bulletin-complet`, 30 × 22 dp) et la légende commune
+des couches, dans sa section « Risque d'avalanche » (34 × 19 dp, celles du bandeau ; dessinée par la session des
+couches, `calques-donnees.md` § 3.6). La fiche de la couche donne les niveaux en texte, sur sa ligne Bulletin.
+Planche `05-cases` : chaque niveau des échelles B, A et C, au bulletin puis absent, en clair et en sombre.
 
 - un niveau du bulletin : sa couleur pleine, cerclée de 2 dp dans la couleur du texte du bandeau (#122027 en
   clair, #DDE7EA en sombre ; en sombre, cet anneau détache aussi les cases sombres, comme le 5 de B, à 1,33:1 sur le
@@ -625,7 +642,7 @@ Textes approuvés tels quels (question 13, réponse a : « oui, telles quelles �
   altitude. » ; « Une pente sans couleur **n'est pas sûre** : le bulletin ne voit ni les plaques locales ni la neige
   du jour, et le relief est calculé au pas de 30 m. » ; « Lisez le bulletin complet avant de partir. » ; boutons
   « Annuler » et « Afficher » (aperçu `16-premiere-fois`).
-- **Le lien du bulletin** (Q13, « avec lien du bulletin » ; question 18) : dans cette dernière phrase, « bulletin
+- **Le lien du bulletin** (Q13, « Avec lien du bulletin » ; question 18) : dans cette dernière phrase, « bulletin
   complet » est un lien, souligné, dans la couleur des boutons (#163A4A, en gras moyen) ; la phrase reste telle
   quelle. Il ouvre le bulletin complet du massif du centre de la carte (§ 5.6) s'il est sur le téléphone, sinon la
   page de Météo-France dans le navigateur (§ 5.2) ; hors de tout massif, la page générale des bulletins. ← ramène au
@@ -699,12 +716,17 @@ relief, vue d'ici », le 2026-12-09 : « b, tout au-dessus ») :
    SnowBase Map, puis son fond, IGN SCAN 25 Touristique).
 
 - **À l'ajout** : la couche de risque se place sous les couches du relief déjà là et au-dessus de toutes les autres
-  (« 1re carte sur 6 » dans « Rando Hiver (modifié) », sans couche du relief : aperçu `06-fiche-risque`) ; une couche
+  (« 1re carte sur 6 » dans « Rando Hiver (modifié) », sans couche du relief : aperçu `06-fiche-risque` ; les zones
+  de quiétude : point suivant) ; une couche
   du relief ajoutée ensuite se place au-dessus d'elle (règle de sa session). L'utilisateur peut toujours changer
   l'ordre (Ordre ▸ ↑ ↓ de la fiche).
 - **Sous l'ombre et l'orange du soleil**, les couleurs des niveaux changent (plus sombres, ou tirées vers l'orange) :
   la légende (§ 5.12) montre leurs couleurs pures. À vérifier sur les aperçus de cette session, une fois les deux
   couches dessinées ensemble.
+- **Les zones de quiétude de la faune** (session des couches, `calques-donnees.md` § 3.7) : leur place face à la
+  couche de risque attend la réponse de l'utilisateur, que la session des couches lui demande, avec deux images.
+  Cette session les met au-dessus du risque, qui, à 78 %, cacherait leurs points et leurs bords ; la règle « à
+  l'ajout » ci-dessus mettrait le risque au-dessus d'elles. Cette spécification suivra la réponse.
 - **Un seul bandeau** : celui de la plus haute des couches qui en ont un (§ 5.6).
 
 ## 6. Zones (N2)

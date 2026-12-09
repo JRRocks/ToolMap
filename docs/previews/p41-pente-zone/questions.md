@@ -3,13 +3,16 @@
 Aperçus : `index.html` (toutes les images, à ouvrir dans un navigateur), une image PNG par écran dans ce dossier et
 son HTML dans `ecrans/`. Spécification : `docs/specs/slope-zone-maps.md`. Rapport : `rapport.md`.
 
-**Dixième version** (2026-12-09), après vos réponses aux seize questions : chaque réponse est notée sous sa
+**Onzième version** (2026-12-09), après vos réponses aux seize questions : chaque réponse est notée sous sa
 question, avec les choix qui ne sont pas retenus ; sur les images, les uns et les autres sont marqués ; toutes les
 pentes sont en degrés (question 2). Trois questions nouvelles : le réglage de la pente minimale (votre réponse c à la
 question 4 : question 17), le lien du bulletin (votre réponse à la question 13 : question 18) et le nom de l'action
-du bandeau, que je propose de changer (question 19). Aucune image ne montre plus IGN SCAN 25 Touristique (règle du
-2026-12-09, ci-dessous). Détail : `rapport.md`, § 21 ; les versions précédentes : § 15 à 20. Captures de
-l'application 0.4.293, 411 × 914 dp.
+du bandeau, que je propose de changer (question 19). Deux autres questions sur la couche de risque viennent de la
+session des couches, qui vous les pose avec ses images : le groupe du catalogue (« Calculées par ToolMap » ou un
+seul groupe, « Données ouvertes », image `17-catalogue`) et la place de la couche face aux zones de quiétude de la
+faune ; elles ne sont pas répétées ici. Aucune image ne montre plus IGN SCAN 25 Touristique (règle du 2026-12-09,
+ci-dessous). Détail : `rapport.md`, § 22 ; les versions précédentes : § 15 à 21. Captures de l'application 0.4.293,
+411 × 914 dp.
 
 Les étiquettes de chaque image suivent une seule règle, dans cet ordre (`preview_screens.py check` la vérifie) :
 
@@ -66,9 +69,10 @@ l'application (question 11).
   sont grises (#506169), comme « inactif à ce zoom ».
 - **Approché : carte** : la carte est calculée sur des cartes libres, comme l'application la dessinerait. SnowBase
   Map : la capture où elle couvre toutes les altitudes ; IGN Pentes à une opacité donnée : sa couverture et ses
-  couleurs, tirées des captures sans elle et à 100 %, posées pixel par pixel sur SnowBase Map ; SnowBase Map
+  couleurs, tirées des captures sans elle et à 100 % (retirées le 2026-12-09), posées pixel par pixel sur SnowBase
+  Map ; SnowBase Map
   au-dessus d'une limite : blanc dessous, avec les traces et les pistes (au-dessus de 1550 m, le calcul redonne la
-  capture de référence au pixel près) ; mode nuit : la carte × 0,40 (mesuré). Ce qui est nouveau (pente, versant,
+  capture de référence, retirée le 2026-12-09, au pixel près) ; mode nuit : la carte × 0,40 (mesuré). Ce qui est nouveau (pente, versant,
   couche de risque, zone) est tiré du relief Terrarium, pas de celui de l'application : juste aux pentes près, pas
   au pixel près.
 - **Dessiné : cartes** : les cartes suisse et italienne de l'exemple Chamonix – Zermatt n'existent pas dans
@@ -148,8 +152,8 @@ seule couleur), D (pas de couche : IGN Pentes selon le bulletin), E (méthode de
 
 Où va la légende : **sous les trois pastilles**, à la place et dans le style du bandeau d'alerte (« Arrivée …
 Compris »), avec le résumé du bulletin ; + − ⇄ et le bas de la carte restent libres (images `05-…`). Sa hauteur
-suit son texte (127 dp le plus souvent) ; son action, « Bulletin » (« Détails » jusqu'ici, nom que je propose
-de changer : question 19), ouvre le bulletin du massif (`06-bulletin`). Aucune feuille ne le déplace. Une feuille qui reste sous lui le laisse voir en
+suit son texte (127 dp le plus souvent) ; son action, « Bulletin » (« Détails » dans les aperçus jusqu'à la
+huitième version : question 19), ouvre le bulletin du massif (`06-bulletin`). Aucune feuille ne le déplace. Une feuille qui reste sous lui le laisse voir en
 entier (`06-bulletin`, `15-calques-A`, `15-calques-B`) ; une feuille qui monte plus haut (la fiche de la couche, une
 longue liste de « Cartes et calques ») se dessine par-dessus, comme l'application le fait aujourd'hui avec les
 bandeaux du haut de la carte, et n'en laisse voir que le haut (`06-fiche-risque`, `15-fiche`,
@@ -328,7 +332,7 @@ risque d'abord).
 ## Questions nouvelles, après vos réponses
 
 **17. Le réglage de la pente minimale vous convient-il ?** Images `06-pente-minimale` et, pour B, `06-Q17B-champ`.
-Votre réponse c à la question 4 ajoute ce réglage à la couche de risque : la ligne « Pente minimale » de sa fiche
+Pas d'image d'aujourd'hui : la fonction est nouvelle. Votre réponse c à la question 4 ajoute ce réglage à la couche de risque : la ligne « Pente minimale » de sa fiche
 (`06-fiche-risque`) ouvre une fenêtre à curseur, de 25° à 35°, une coche par degré, la valeur en grand au-dessus,
 30° par défaut ; OK l'applique, Annuler la laisse. Les pentes plus douces restent sans couleur, et la légende le
 redit (« Pentes de 28° et plus » si l'on choisit 28°).
@@ -338,24 +342,28 @@ redit (« Pentes de 28° et plus » si l'on choisit 28°).
   30, au clavier, de 25 à 35°), ou d'autres bornes.
 
 **18. Le lien du bulletin vous convient-il ?** Images `16-premiere-fois`, `06-bulletin-complet`, `06-bulletin`.
-Votre réponse à la question 13, « avec lien du bulletin », en deux points :
+Pas d'image d'aujourd'hui : la fonction est nouvelle. Votre réponse à la question 13, « Avec lien du bulletin », en
+deux points :
 
 1. Dans la fenêtre de première activation, la phrase « Lisez le bulletin complet avant de partir. » reste telle
    quelle ; « bulletin complet », souligné, est le lien (`16-premiere-fois`).
 2. Il ouvre le bulletin complet du massif du centre (`06-bulletin-complet`) : le texte de Météo-France, gardé sur le
    téléphone avec le bulletin, lisible hors ligne pendant 7 jours, et en bas « Sur meteofrance.com », la page du
    bulletin chez Météo-France, dans le navigateur (réseau nécessaire). Sans bulletin sur le téléphone (pas encore de
-   clé, ou pas de réseau depuis), le lien mène droit à cette page. La même page s'ouvre aussi par la ligne
-   « Bulletin complet » du bulletin du massif (`06-bulletin`).
+   clé, ou pas de réseau depuis), le lien mène droit à cette page. Le bulletin complet (`06-bulletin-complet`)
+   s'ouvre aussi par la ligne « Bulletin complet » du bulletin du massif (`06-bulletin`).
 
 - **A. Oui, les deux** (recommandé).
-- **B. À revoir** : dites lequel.
+- **B. À revoir** (pas d'image) : vous dites quoi changer, et pour lequel des deux points.
 
-**19. Comment nommer l'action du bandeau ?** Images `05-B-couleurs` et `05-Q19B-details`. C'est ma proposition, pas
-une de vos réponses : l'action du bandeau de la carte, « Détails » jusqu'ici, ouvre le bulletin du massif
-(`06-bulletin`) ; puisque c'est ce qu'elle ouvre, je propose de l'appeler « Bulletin ». La spécification garde les
-deux noms jusqu'à votre choix.
+**19. Comment nommer l'action du bandeau ?** Images `05-B-couleurs` et `05-Q19B-details`. Pas d'image d'aujourd'hui :
+la fonction est nouvelle, le bandeau n'existe pas encore dans l'application. C'est ma proposition, pas une de vos
+réponses : l'action du bandeau de la carte ouvre le bulletin du massif (`06-bulletin`) ; elle s'appelait « Détails »
+dans les aperçus jusqu'à la huitième version ; puisque c'est le bulletin qu'elle ouvre, je propose de l'appeler
+« Bulletin ». La spécification garde les deux noms jusqu'à votre choix.
 
-- **A. « Bulletin »** (recommandé, `05-B-couleurs`) : le mot dit ce qui s'ouvre ; toutes les autres images du
-  bandeau le portent.
-- **B. « Détails »**, comme jusqu'à la huitième version (`05-Q19B-details`, sur cartes libres).
+- **A. « Bulletin »** (recommandé, `05-B-couleurs`) : le mot dit ce qui s'ouvre, et ne se confond pas avec « Plus ▸
+  Détails » de la fiche du calque, qui garde son sens d'aujourd'hui (les détails de la carte) ; toutes les autres
+  images du bandeau le portent.
+- **B. « Détails »**, son nom dans les aperçus jusqu'à la huitième version (`05-Q19B-details`, redessinée sur des
+  cartes libres).

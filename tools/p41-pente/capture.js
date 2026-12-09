@@ -6,9 +6,11 @@
 // Also reports, for the title and the caption of each card, a guillemet alone at the end (« ) or at the start ( »)
 // of a line, a short quotation (16 characters or less, « DD ▾ ») cut over two lines, a % or ° alone at the start
 // of a line (the generator ties them with no-break spaces), a range of numbers cut at its hyphen or en dash
-// (« 58- » / « 70 % ») or the name of an image cut at one of its hyphens (« 15- » / « calques-A ») : the generator
-// wraps both in a span that does not wrap, and a spaced en dash at the start of a line (« Chamonix » /
-// « – Zermatt » : a no-break space before it). Then the same for the titles of index.html, when the output
+// (« 58- » / « 70 % ») or a word cut at one of its hyphens: the name of an image (« 15- » / « calques-A »), of a
+// capture (« rando-hiver- » / « z14-mode-nuit »), a date or a compound word (the generator wraps them in a span that
+// does not wrap), a spaced en dash at the start of a line (« Chamonix » / « – Zermatt » : a no-break space before
+// it), a « : », « ; », « ? » or « ! » at the start of a line, « SCAN 25 » or a multiplication (« × 0,40 ») cut
+// over two lines (no-break spaces). Then the same for the titles and the paragraphs of index.html, when the output
 // directory has one.
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -50,6 +52,11 @@ const typography = (selector) => {
       if (ch.c === '–' && prev && prev.top + 3 < ch.top && !(/\d/.test(prev.c) && next && /\d/.test(next.c))) {
         found.push(`– starts a line: ${around(i)}`);
       }
+      if (/[:;?!]/.test(ch.c) && prev && prev.top + 3 < ch.top) found.push(`${ch.c} starts a line: ${around(i)}`);
+      if (ch.c === '×' && ((next && /[\d(]/.test(next.c) && next.top > ch.top + 3)
+          || (prev && /\d/.test(prev.c) && prev.top + 3 < ch.top))) {
+        found.push(`multiplication cut: ${around(i)}`);
+      }
       if (ch.c === '«') {
         const end = chars.findIndex((x, j) => j > i && x.c === '»');
         if (end > i && end - i - 1 <= 16 && chars[end].top > ch.top + 3) {
@@ -58,10 +65,14 @@ const typography = (selector) => {
       }
     });
     const text = chars.map((x) => x.c).join('');
-    for (const m of text.matchAll(/(?<![\w\u2011-])\d\d[-\u2011][A-Za-z][A-Za-z0-9]*(?:[-\u2011][A-Za-z0-9]+)*/g)) {
-      const name = chars.slice(m.index, m.index + m[0].length);
-      if (name.some((x) => Math.abs(x.top - name[0].top) > 3)) found.push(`image name cut: ${m[0]}`);
+    const cut = (m) => {
+      const span = chars.slice(m.index, m.index + m[0].length);
+      return span.some((x) => Math.abs(x.top - span[0].top) > 3);
+    };
+    for (const m of text.matchAll(/(?<![\p{L}\p{N}\u2011-])[\p{L}\p{N}]+(?:[-\u2011][\p{L}\p{N}]+)+/gu)) {
+      if (cut(m)) found.push(`${/^\d\d[-\u2011]\D/.test(m[0]) ? 'image name' : 'hyphenated word'} cut: ${m[0]}`);
     }
+    for (const m of text.matchAll(/SCAN[\s\u00a0]25/g)) if (cut(m)) found.push(`SCAN 25 cut: ${m[0]}`);
   }
   return found;
 };
@@ -112,7 +123,7 @@ const typography = (selector) => {
   if (!phoneScale && !only && fs.existsSync(index)) {
     await page.goto('file://' + index, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
-    const typo = await page.evaluate(typography, '.idx h1, .idx h2, .idx .cap');
+    const typo = await page.evaluate(typography, '.idx h1, .idx h2, .idx .cap, .idx > p');
     typo.forEach((t) => console.log(`index.html: ${t}`));
     typoProblems += typo.length;
     console.log('index.html');

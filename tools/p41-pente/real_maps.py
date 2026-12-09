@@ -183,8 +183,13 @@ def chrome_alpha():
         region = chrome_region()
         seen = np.clip((d - n) / (1 - NIGHT_FACTOR), 0, None)
         raw = 1.0 - np.clip(seen.mean(-1) / np.maximum(inpaint(d, region).mean(-1), 12.0), 0, 1)
-        # Shadows are wide and smooth: an opening takes out what is thinner (lines and letters of the map).
-        edge = ndimage.binary_dilation(raw > 0.9, iterations=3)
+        # Shadows are wide and smooth: an opening takes out what is thinner (lines and letters of the map). Only
+        # the solid parts (and the ring's thin circle) keep their own estimate near their border: a dark label of
+        # the map in a shadow (between the 2nd and 3rd pills) is no edge, else its letters stayed as a grey streak
+        # on every map (round 11, point 5).
+        dark = raw > 0.9
+        ring_zone = _disc(RING[0], RING[1], RING[2] + 14) > 0
+        edge = ndimage.binary_dilation(ndimage.binary_opening(dark, iterations=6) | (dark & ring_zone), iterations=3)
         opened = ndimage.grey_opening(raw, size=(17, 17))
         keep = 1.0 - np.where(edge, raw, opened)
         keep = np.where(keep > 0.97, 1.0, np.where(keep < 0.04, 0.0, keep))
@@ -649,7 +654,11 @@ def recompose(name, x, ref):
     """The capture [name], a panel or a sheet over the reference's map (same framing, same layers), with that map
     replaced by [x]. Per pixel, the share k of the map that the capture lets through: 1 where it shows the map, less
     under a shadow (the same share on the three channels), 0 on what is opaque (a panel, a button, a pill); the
-    capture + k × (x − map). So the panels, buttons and their shadows stay as the app drew them."""
+    capture + k × (x − map). So the panels, buttons and their shadows stay as the app drew them. Where the capture is
+    the reference itself (the map above a sheet, with the three pills), the reference's own model of its chrome
+    instead (Shot.with_map: chrome + (1 − a) × x): on the edges of the pills and in their shadows, k found from the
+    map alone kept dots of the old map (round 11, point 5: a grey streak between the 2nd and 3rd pills, a dark edge
+    on their left)."""
     from scipy import ndimage
     cap = capture(name)
     m = ref.map
@@ -658,7 +667,16 @@ def recompose(name, x, ref):
     k = np.where(resid < 14, k, 0.0)
     k = ndimage.median_filter(k, size=3)  # single pixels where the map and the panel happen to agree
     k[NAV_TOP - 4:] = np.where(np.abs(cap - m)[NAV_TOP - 4:].max(-1) < 10, 1.0, 0.0)
-    return cap + k[..., None] * (x - m), k
+    out = cap + k[..., None] * (x - m)
+    # The part of the screen that is the reference, pixel for pixel: whole areas joined to the top of the screen
+    # (no spot of a panel that happens to match the map), a little inside their border.
+    same = ndimage.binary_opening(np.abs(cap - ref.img).max(-1) <= 6, iterations=8)
+    lab, _ = ndimage.label(same)
+    same = np.isin(lab, np.setdiff1d(np.unique(lab[0]), [0]))
+    same = ndimage.binary_erosion(same, iterations=3)
+    w = ndimage.gaussian_filter(same.astype(np.float32), 1.5)[..., None]
+    out = w * ref.with_map(x) + (1.0 - w) * out
+    return out, np.where(same, 1.0 - ref.a, k)
 
 
 def today_shots(out):

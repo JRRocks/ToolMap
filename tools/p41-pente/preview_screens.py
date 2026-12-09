@@ -65,7 +65,20 @@ def esc(text):
     return html.escape(text, quote=False)
 
 
-TIE = re.compile(r"\b\d\d-[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*|\d+(?:,\d+)?(?:[-–]\d+(?:,\d+)?)+")
+TIE = re.compile(r"(?<![\w-])[^\W_]+(?:-[^\W_]+)+(?![\w-])|\d+(?:,\d+)?(?:[-–]\d+(?:,\d+)?)+")
+
+
+def tie_part(text):
+    """The rules of tie() for one piece of text between two tags: a no-break space before « : », « ; », « ? » and
+    « ! », so that none starts a line; « SCAN 25 » and a multiplication (« × 0,40 », « 411 × 914 ») kept on one
+    line; then each word cut by hyphens (the name of an image, « 15-calques-A », or of a capture,
+    « rando-hiver-z14-mode-nuit », a date, « 2026-12-09 », a compound word, « au-dessus ») and each range of numbers
+    (« 58-70 % », « 30–35° ») wrapped in a span that does not wrap (.tie)."""
+    text = re.sub(r" ([:;?!])", NB + r"\1", text)
+    text = re.sub(r"\bSCAN 25\b", "SCAN" + NB + "25", text)
+    text = re.sub(r"(\d) ×", r"\1" + NB + "×", text)
+    text = re.sub(r"× (?=[\d(])", "×" + NB, text)
+    return TIE.sub(lambda m: f'<span class="tie">{m.group(0)}</span>', text)
 
 
 def tie(text):
@@ -73,7 +86,8 @@ def tie(text):
     unit, so that no guillemet nor unit ends or starts a line alone, a short quotation (16 characters or less,
     « DD ▾ ») kept on one line, a spaced en dash never at the start of a line (« Chamonix – Zermatt » : a no-break
     space before it); a range of numbers (« 58-70 % », « 30-35° ») and the name of an image (« 15-calques-A ») never
-    cut at a hyphen: wrapped in a span that does not wrap (.tie, round 8, point 1). Not a no-break hyphen U+2011: the
+    cut at a hyphen: wrapped in a span that does not wrap (.tie, round 8, point 1), as the name of a capture, a date
+    and « SCAN 25 » (round 11, point 4), with the other rules of tie_part(). Not a no-break hyphen U+2011: the
     Roboto of the pages has no glyph for it, Chromium draws it in another font (Liberation Sans here, 4.50 px wide
     instead of 3.73), and a name copied from a caption would not be the name of the file. Not for the texts of the
     phone, which are the app's."""
@@ -83,8 +97,7 @@ def tie(text):
     text = re.sub(r"(\d) (%|°|m\b|dp\b|px\b|Mo\b|Ko\b|km\b|h\b|s\b)", r"\1" + NB + r"\2", text)
     text = re.sub("«" + NB + r"([^«»<]{1,16}?)" + NB + "»",
                   lambda m: "«" + NB + m.group(1).replace(" ", NB) + NB + "»", text)
-    return "".join(part if part.startswith("<") else TIE.sub(lambda m: f'<span class="tie">{m.group(0)}</span>', part)
-                   for part in re.split(r"(<[^>]*>)", text))
+    return "".join(part if part.startswith("<") else tie_part(part) for part in re.split(r"(<[^>]*>)", text))
 
 
 CSS = """@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
@@ -588,8 +601,8 @@ def lvbox(colour, level):
 
 def banner(title, lines, chips="", action="Bulletin", cls=""):
     """A banner under the three pills; its action opens the bulletin of the massif of the centre (06-bulletin). Its
-    name, « Bulletin », is my proposal (question 19, choice A); « Détails », its name until the eighth version, is
-    choice B (05-Q19B-details)."""
+    name, « Bulletin », is my proposal (question 19, choice A); « Détails », its name in the previews until the eighth
+    version (the banner does not exist in the application yet), is choice B (05-Q19B-details)."""
     act = f'<span class="act">{esc(action)}</span>' if action else ""
     body = "".join(f'<div class="{k}">{t}</div>' for k, t in lines)
     return f'<div class="ban {cls}">{act}<div class="b1">{esc(title)}</div>{chips}{body}</div>'
@@ -773,7 +786,7 @@ CARD_TOP = 703.6  # top of the new group's card in catalogue-base.png (dp)
 SENTENCE_A = "Visible à partir du zoom 13, sur les pentes dès 35° des versants NW à E seulement."
 APPROX_IGN = ("<span class=w>Carte calculée sur des cartes libres : SnowBase Map telle que la capture la dessine à "
               "toutes les altitudes, IGN Pentes posée dessus à son opacité, pixel par pixel (sa couverture et ses "
-              "couleurs tirées des captures sans elle et à 100 %) ; pentes et versants tirés du relief Terrarium, "
+              "couleurs tirées des captures sans elle et à 100 %, retirées le 2026-12-09) ; pentes et versants tirés du relief Terrarium, "
               "pas de celui de l'application.</span>")
 
 
@@ -935,7 +948,7 @@ def build():
              "06-pente-minimale), fortes sur les versants du bulletin (NW à E), pâles ailleurs. La légende se pose "
              "<b>sous les trois pastilles</b>, à la place et dans le style du bandeau d'alerte « Arrivée … "
              "Compris » : + − ⇄ et le bas de la carte restent libres. Son action <b>Bulletin</b> (« Détails » "
-             "jusqu'ici : question 19) ouvre le bulletin du massif (06-bulletin), dont la ligne « Bulletin "
+             "dans les aperçus jusqu'à la huitième version : question 19) ouvre le bulletin du massif (06-bulletin), dont la ligne « Bulletin "
              "complet » mène à la page du lien (question 18). Dans la légende, les niveaux du bulletin (2 et 3) en couleur pleine cerclée ; les "
              "niveaux absents, leur couleur mêlée à 62 % de blanc, chiffre sombre, fin filet.",
         "A": "Les couleurs du bulletin européen : le 1 vert-jaune se lit « sans danger », le 2 jaune pur se voit mal "
@@ -1019,10 +1032,12 @@ def build():
     screen("05-Q19B-details", "Q19 B · L'action du bandeau nommée « Détails »", ["Proposé", "Q19-B",
                                                                               "Approché : carte"],
            phone(risk_banner("B", action="Détails"), "rh-risque-B.jpg"),
-           "La question 19, ma proposition : la carte et le bandeau de 05-B-couleurs, l'action gardant son nom "
-           "jusqu'à la huitième version, <b>Détails</b>, refaite ici sur des cartes libres. Elle ouvre le même "
-           "bulletin du massif (06-bulletin). « Détails » dit qu'il y a plus à lire, « Bulletin » (A, toutes les "
-           "autres images du bandeau) dit ce qui s'ouvre ; même place, même couleur (#163A4A). Bulletin d'exemple. "
+           "La question 19, ma proposition : la carte et le bandeau de 05-B-couleurs, l'action sous le nom qu'elle "
+           "avait dans les aperçus jusqu'à la huitième version, <b>Détails</b> (le bandeau n'existe pas encore dans "
+           "l'application) ; image redessinée sur des cartes libres. Elle ouvre le même bulletin du massif "
+           "(06-bulletin). « Détails » dit qu'il y a plus à lire et se confond avec « Plus ▸ Détails » de la fiche "
+           "du calque ; « Bulletin » (A, toutes les autres images du bandeau) dit ce qui s'ouvre. Même place, même "
+           "couleur (#163A4A). Bulletin d'exemple. "
            + APPROX_IGN, g3)
 
     fiche_risk = (
@@ -1095,7 +1110,7 @@ def build():
            "Un exemple pour la variante B de la question 17 (« à revoir ») : la pente minimale tapée au clavier, "
            "dans la fenêtre de « Zoom du calque » et de la saisie de la pente (02-A-dialogue) : un seul champ, "
            "« Dès », un nombre entier de degrés, de 25 à 35 (30° par défaut) ; OK l'applique, Annuler la laisse. "
-           "Rien à faire glisser, mais le clavier cache la moitié de l'écran. Ce que l'image suppose, déduit du code "
+           "Rien à faire glisser, mais le clavier cache plus du tiers de l'écran (337 dp sur 914). Ce que l'image suppose, déduit du code "
            "sans essai sur l'émulateur : la fiche est posée dans une boîte qui s'arrête au-dessus du clavier "
            "(MapScreen.kt, safeDrawingPadding) ; elle va alors du haut de l'écran à 499,6 dp et ses dernières "
            "lignes se cachent ; la barre du bas monte sur le clavier ; la fenêtre se centre au-dessus du clavier, "
@@ -1124,7 +1139,7 @@ def build():
            phone(risk_banner("B") + bulletin, "rh-risque-B.jpg"),
            "Le bulletin en clair, heures en HH:mm. « Dans la journée » : la carte garde le niveau le plus fort de la "
            "journée (question 5, A). « Bulletin complet » ouvre le texte entier (06-bulletin-complet). On l'ouvre "
-           "par <b>Bulletin</b>, l'action du bandeau (l'image ; « Détails » jusqu'ici, question 19), en touchant un "
+           "par <b>Bulletin</b>, l'action du bandeau (l'image ; « Détails » dans les aperçus jusqu'à la huitième version, question 19), en touchant un "
            "massif ou par la ligne « Bulletin du Mont-Blanc » de la fiche ; ← "
            "revient d'où l'on vient (la carte, ou la fiche). Ouvert depuis la carte, il n'allume aucun onglet de la "
            "barre du bas : Cartes ne s'allume que pendant la liste et les fiches, comme aujourd'hui ; ouvert depuis "
@@ -1251,7 +1266,7 @@ def build():
            "des cartes libres : SnowBase Map (capture à toutes les altitudes) au-dessus de la limite, blanc dessous, "
            "où la session n'a pas pu charger le fond du favori (OpenStreetMap dans les aperçus) ; traces, pistes et "
            "IGN Pentes à 30 % partout ; versants tirés du relief Terrarium. Le même calcul à 1550 m redonne la "
-           "capture de référence au-dessus de 1550 m, au pixel près.</span>", g4)
+           "capture de référence (retirée le 2026-12-09) au-dessus de 1550 m, au pixel près.</span>", g4)
 
     rows15a = (layer_row(*LAYERS[0], sub="selon le bulletin", new=True) + layer_row(*LAYERS[1])
                + layer_row(*LAYERS[2]) + layer_row(*LAYERS[3], sub="au-dessus de la neige du bulletin", new=True)
@@ -1399,7 +1414,9 @@ def build():
            "crédit tient sur deux lignes (une par source) ; pas de taille à droite du titre : la couche ne se "
            "télécharge pas, et l'application ne montre la taille d'un groupe que si elle n'est pas nulle "
            "(GroupHeader). L'interrupteur l'ajoute en tête de la pile ; la première fois, il ouvre 16. Le groupe "
-           "nouveau est marqué en vert (titre, crédit et carte).", g5)
+           "nouveau est marqué en vert (titre, crédit et carte). Son nom attend votre réponse à une question de la "
+           "session des couches : ce groupe, ou un seul, « Données ouvertes », avec le réseau mobile et les zones "
+           "de quiétude de la faune.", g5)
     warn = ('<div class="tx">Cette couche colore les pentes de <b>30° et plus</b> selon le bulletin de '
             'Météo-France de leur massif et de leur altitude.</div><div class="tx" style="margin-top:10px">Une pente sans couleur '
             '<b>n' + Q + 'est pas sûre</b> : le bulletin ne voit ni les plaques locales ni la neige du jour, et le '
@@ -1672,7 +1689,7 @@ def write_index():
             groups.append((s["group"], []))
         groups[-1][1].append(s)
     parts = ['<div class="idx"><h1 style="font-size:24px">P41.1 et P41.2 — pente, avalanche, zone, saison : '
-             'aperçus</h1><p class="cap">Dixième version, après vos réponses du 2026-12-09 : choix « Retenu » et '
+             'aperçus</h1><p class="cap">Onzième version, après vos réponses du 2026-12-09 : choix « Retenu » et '
              '« Non retenu », pentes en degrés ; trois questions nouvelles : le réglage de la pente minimale (17), '
              'le lien du bulletin (18), le nom de l' + Q + 'action du bandeau (19, ma proposition) ; sur les '
              'captures réelles de l' + Q + 'application (411 × 914 dp, 0.4.293) et sur des cartes libres seulement '
@@ -1685,6 +1702,7 @@ def write_index():
              '« (c) OpenStreetMap contributors » ; IGN Pentes (montagne), « IGN » ; Traces_ski_yeti_api, « PETZL » ; '
              'relief (Terrarium), « Mapzen, AWS Open Data Terrain Tiles ». Massifs des bulletins : EAWS (CC0) ; '
              'frontières des pays : « © contributeurs OpenStreetMap (ODbL) ».</p>']
+    parts = [tie(p) for p in parts]
     for title, items in groups:
         parts.append(f'<h2 style="font:500 19px Roboto;color:#163A4A;margin:28px 0 10px">{tie(esc(title))}</h2>'
                      '<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">')
