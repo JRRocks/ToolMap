@@ -21,7 +21,9 @@ BASE = os.path.join(HERE, "..", "..", "docs", "previews", "p41-sortie", "carte.s
 DATA = json.load(open(os.path.join(HERE, "trace.json"), encoding="utf-8"))
 TRAIL = [tuple(p) for p in DATA["trail"]]
 M_PER_DP = DATA["metersPerDp"]
-random.seed(5)
+# The GPS noise of a scene comes from a generator of its own, random.Random(<its name>), made by main() before drawing
+# it: a change in one scene (the kilometres of 14b) leaves the noise of the others as it was.
+NOISE = random.Random()
 
 # When the walker of 8 December is where on the trail (km from the car park): demi_tour.py.
 # The time not to pass is the last sun behind the ridges at the car park (16:06), the user's choice of 2026-12-08:
@@ -67,7 +69,7 @@ def stretch(km0, km1, jitter=0.0):
     n = max(2, int(abs(km1 - km0) * 40))
     pts = [point(km0 + (km1 - km0) * i / n) for i in range(n + 1)]
     if jitter:
-        pts = [pts[0]] + [(x + random.uniform(-jitter, jitter), y + random.uniform(-jitter, jitter)) for x, y in pts[1:-1]] + [pts[-1]]
+        pts = [pts[0]] + [(x + NOISE.uniform(-jitter, jitter), y + NOISE.uniform(-jitter, jitter)) for x, y in pts[1:-1]] + [pts[-1]]
     return pts
 
 
@@ -192,10 +194,12 @@ SCENES = {
 
 
 def main():
+    global NOISE
     out = os.path.join(sys.argv[1], "maps")
     os.makedirs(out, exist_ok=True)
     base = open(BASE, encoding="utf-8").read()
     for name, draw in SCENES.items():
+        NOISE = random.Random(name)
         svg = base.replace("</svg>", draw() + "\n</svg>")
         with open(os.path.join(out, f"{name}.svg"), "w", encoding="utf-8") as f:
             f.write(svg)
