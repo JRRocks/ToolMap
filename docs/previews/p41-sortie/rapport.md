@@ -772,6 +772,10 @@ par image, sur des planches de la pastille de toutes les images, de jour et de n
 n'est codé dans l'application : seuls les tests de rendu (`src/test`), `tools/sortie/assemble.py`, les images et la
 documentation changent.
 
-**CI** : CI_A_ECRIRE
+**CI** : run 48343364974, commit f6dac54, vert en 32 min : style, Lint, tests, APK de debug et de release, puis le
+contrôle sur émulateur (les deux APK lancés, sans plantage ni ANR, moteur natif aux commandes) ; aucune release
+publiée (`.conception-privee`, étape « Publish the Android release » sautée). La session maître a contre-essayé
+f6dac54 : conforme. Les commits qui suivent ne changent que du texte, en `[skip ci]` : l'introduction d'`index.html`
+(« Après le premier et le second contre-essai… », c79d283, demandé à ce contre-essai), puis cette ligne.
 
 Conception prête, en attente des choix
