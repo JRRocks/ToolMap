@@ -11,19 +11,16 @@
   (img/<id>.png, 411 CSS px wide, rendered at 2x). Built on captures of the real app (0.4.293, emulator 1080 x 2400 px
   at 420 dpi = 411.43 x 914.29 dp, so 1 dp = 1 CSS px), light theme: docs/previews/p41-captures/.
   - Screens behind the tour: premier-lancement-clair (step 0), menu (steps 1 and 6, « Mode nuit » subtitle replaced as
-    in nuit-rouge.html q2-a-off), position-panneau (2), img/fiche-calque-osm.jpg (3, 4), menu-plus (end: the row « Guide
-    des fonctions » put in as in accueil.html q16-a), img/traces-panneau-osm.jpg (5, 450 x 1000 px).
-  - Rule 11 of the plan (2026-12-09: no new image shows the SCAN 25 of the IGN): those two backgrounds are captures
-    whose map was the SCAN 25, that map replaced by the OpenStreetMap of carte.jpg: the sheet of fiche-ign-pentes
-    (x 32-1048, y 837-2136 px, 16 dp corners) and the « Traces » panel of the older capture docs/previews/p28/
-    emu-tuile.jpg (P28; no capture of that panel for 0.4.293), each with its bar and tab, under the shadow the panel
-    casts (the model of the menu panel, checked on fiche-ign-pentes against rando-hiver-z14, the same view without the
-    sheet: 0.80 under it, 0.88 beside it). Made by a script outside the repository; real captures asked for in
-    rapport.md, § 19.
+    in nuit-rouge.html q2-a-off), position-panneau (2), fiche-rando-ete-ign-pentes (3, 3-b, 4), menu-plus (end: the row
+    « Guide des fonctions » put in as in accueil.html q16-a), traces-panneau-osm (5).
+  - Rule 11 of the plan (2026-12-09: no new image shows the SCAN 25 of the IGN): steps 3 to 5 are on two real captures
+    taken by the main session on free maps (4fde72b): the sheet of the first map of « Rando été » (IGN Pentes) at zoom
+    7, where only IGN Pentes and OpenStreetMap are drawn, and the « Traces et waypoints » panel on OpenStreetMap alone.
+    The composites they replace (img/fiche-calque-osm.jpg, img/traces-panneau-osm.jpg) are gone.
   - Measured on the captures (dp): bottom bar from 825.9; tabs 102.86 wide; menu panel 12.19-399.24, 363.8-812.95;
     « Imprimer » tile 209.9-294.48 x 727.24-803.43 (label 227.6-277.9 x 774.9-785.6); « Mode nuit » row 653.7-709.7;
-    « Partage de position » row: text 763.6-796; fiche rows between dividers 577.1 / 634.3 / 691.4; « Croquis » tile
-    (emu-tuile) 149.03-263.31 x 553.14-622.63; « Plus » rows of menu-plus 204.5-260.5, 260.5-316.5, then 56 dp each.
+    « Partage de position » row: text 763.6-796; sheet rows between dividers 577.1 / 634.3 / 691.4 (the same on
+    fiche-rando-ete-ign-pentes); « Croquis » tile (traces-panneau-osm) 148.19-263.62 x 552.76-622.86, 12 dp corners; « Plus » rows of menu-plus 204.5-260.5, 260.5-316.5, then 56 dp each.
   - The highlight (variant a) is a black veil at 60 % with holes, a 3 dp ring at #5CC9C2 (the turquoise of ToolMap)
     and numbered badges: the order of the touches (tab of the bottom bar, then the row or tile). Built by the script
     from data-holes = [x, y, w, h, radius, number] in dp.
@@ -42,6 +39,9 @@
   - Answers of 2026-12-09 (13 a without « seul », 14 a, 15 a, 16 a, 17 a): captions say « choisi » or « non retenu »;
     t1-b and t1-c (14 b and c, drawn on the SCAN 25 illustration) are gone; t7 names the row « Guide des fonctions »
     with the book icon of q16-a (template menu-plus-guide).
+  - Question 19 (2026-12-09), the example of step 3: t3 is 19 a (« les pentes dès 1550 m », the slope drawing
+    img/illus-altitude-pentes.webp, colours of IGN Pentes), t3-b is 19 b (« la neige dès 1550 m », the snow drawing
+    img/illus-altitude-libre.webp, kept as the final picture: no free map shows snow).
 -->
 <style>
   body { margin: 0; background: #F2F5F6; font-family: Roboto, "Segoe UI", Arial, sans-serif; }
@@ -239,8 +239,23 @@
 </section>
 
 <section id="t3">
-  <div class="cap">Tuto · 3 · cartes selon l'altitude<small>Le tuto ouvre la fiche de la première carte : « Conditions d'affichage ». Fiche capturée avec « Rando Hiver », la carte du fond remplacée par OpenStreetMap (règle 11). Illustration : le schéma libre (17 a).</small></div>
-  <div class="screen light"><div class="full" style="background-image:url(img/fiche-calque-osm.jpg)"></div>
+  <div class="cap">Tuto · 3 · 19 a (conseillé) : les pentes<small>La bulle dit « les pentes dès 1550 m », comme l'image qui se fera (OpenStreetMap, IGN Pentes au-dessus). Refaite sur une capture réelle le 2026-12-09 : la fiche de « Rando été ».</small></div>
+  <div class="screen light"><div class="full" style="background-image:url(../p41-captures/fiche-rando-ete-ign-pentes.jpg)"></div>
+    <div class="spot" data-holes="[[110.86,833,86.86,62,20,1],[14,579,383.43,54.5,12,2]]"></div>
+    <div class="tcard step" style="top:16px"><img class="illu" src="img/illus-altitude-pentes.webp" alt="">
+      <div class="tbody">
+        <div class="tk">3 sur 6 · Cartes ▸ une carte ▸ Conditions d'affichage</div>
+        <div class="tt">Cartes selon l'altitude</div>
+        <div class="tb">Une carte peut ne s'afficher qu'au-dessus d'une altitude, les pentes dès 1550&nbsp;m par exemple, ou qu'à certains zooms.</div>
+      </div>
+      <div class="tf"><span class="tbtn">Passer le tuto</span><span class="btn">Suivant</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="t3-b">
+  <div class="cap">Tuto · 3 · 19 b : la neige<small>La bulle garde « la neige dès 1550 m » ; l'illustration reste alors le schéma de la neige : aucune carte libre ne la montre. Même capture réelle que t3 (2026-12-09).</small></div>
+  <div class="screen light"><div class="full" style="background-image:url(../p41-captures/fiche-rando-ete-ign-pentes.jpg)"></div>
     <div class="spot" data-holes="[[110.86,833,86.86,62,20,1],[14,579,383.43,54.5,12,2]]"></div>
     <div class="tcard step" style="top:16px"><img class="illu" src="img/illus-altitude-libre.webp" alt="">
       <div class="tbody">
@@ -254,8 +269,8 @@
 </section>
 
 <section id="t4">
-  <div class="cap">Tuto · 4 · mélanger les cartes<small>La même fiche : « Couleurs ». Illustration libre (17 a) : OpenStreetMap, puis teintée en orange par « Teinter » ; deux cartes libres en « Produit » se feront sur l'application codée (P41.17.4).</small></div>
-  <div class="screen light"><div class="full" style="background-image:url(img/fiche-calque-osm.jpg)"></div>
+  <div class="cap">Tuto · 4 · mélanger les cartes<small>La même fiche : « Couleurs ». Illustration libre (17 a) : OpenStreetMap, puis teintée en orange (deux cartes en « Produit » à P41.17.4). Refaite sur une capture réelle le 2026-12-09.</small></div>
+  <div class="screen light"><div class="full" style="background-image:url(../p41-captures/fiche-rando-ete-ign-pentes.jpg)"></div>
     <div class="spot" data-holes="[[110.86,833,86.86,62,20,1],[14,636,383.43,54.6,12,2]]"></div>
     <div class="tcard step" style="top:16px"><img class="illu" src="img/illus-couleurs-libre.webp" alt="">
       <div class="tbody">
@@ -269,9 +284,9 @@
 </section>
 
 <section id="t5">
-  <div class="cap">Tuto · 5 · croquis<small>Le tuto ouvre « Traces » : tuile « Croquis ». Panneau d'une capture plus ancienne (P28, en plus basse définition ; ses trois tuiles sont celles d'aujourd'hui), la carte du fond remplacée par OpenStreetMap (règle 11).</small></div>
-  <div class="screen light"><div class="full" style="background-image:url(img/traces-panneau-osm.jpg)"></div>
-    <div class="spot" data-holes="[[213.71,834,86.86,62,20,1],[146,550.1,120.3,75.5,15,2]]"></div>
+  <div class="cap">Tuto · 5 · croquis<small>Le tuto ouvre « Traces » : tuile « Croquis ». Refaite sur une capture réelle le 2026-12-09 : le panneau « Traces et waypoints » sur OpenStreetMap seule.</small></div>
+  <div class="screen light"><div class="full" style="background-image:url(../p41-captures/traces-panneau-osm.jpg)"></div>
+    <div class="spot" data-holes="[[213.71,834,86.86,62,20,1],[145.19,549.76,121.43,76.1,15,2]]"></div>
     <div class="tcard step" style="top:16px"><img class="illu" src="img/illus-croquis.webp" alt="">
       <div class="tbody">
         <div class="tk">5 sur 6 · Traces ▸ Croquis</div>
@@ -376,7 +391,7 @@
 <!-- ================================================== The free illustrations (answer 17 a: free maps everywhere) ================================================== -->
 
 <section id="illus-libres">
-  <div class="cap">17 a · choisi le 2026-12-09 · cartes libres partout<small>Les illustrations des étapes 1, 3 et 4, maintenant dans t1-a, t3 et t4 ; celles faites sur le SCAN 25 et OpenSnowMap sont sorties du dépôt (règle 11). Chacune porte son crédit en bas à droite.</small></div>
+  <div class="cap">17 a · choisi le 2026-12-09 · cartes libres partout<small>Les illustrations des étapes 1, 3 et 4, maintenant dans t1-a, t3-b (question 19) et t4 ; celles faites sur le SCAN 25 et OpenSnowMap sont sorties du dépôt (règle 11). Chacune porte son crédit en bas à droite.</small></div>
   <div class="screen light"><div class="board">
     <div class="lib" style="top:18px"><div class="lt">Étape 1 · Imprimer à l'échelle</div><div class="ls">La page OpenStreetMap imprimée par ToolMap pour P37 (vue dans QGIS), règle à l'échelle de la page.</div><img src="img/illus-imprimer-libre.webp" alt=""></div>
     <div class="lib" style="top:290px"><div class="lt">Étape 3 · Cartes selon l'altitude</div><div class="ls">Un schéma dessiné, sans données de carte ; la vraie image se fera sur l'émulateur avec des cartes libres (P41.17.4).</div><img src="img/illus-altitude-libre.webp" alt=""></div>

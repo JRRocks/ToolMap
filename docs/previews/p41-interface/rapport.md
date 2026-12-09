@@ -19,13 +19,13 @@
 |---|---|
 | `nuit-rouge.html` ; `img/q1-*`, `img/q2-*`, `img/q4-*`, `img/q12-*` (19 images) | A7 : la carte en « Mode nuit » à 60 % aujourd'hui, trois rendus de la carte sous le rouge, la trace qui disparaît sans éclaircissement, le menu aujourd'hui en thème sombre et en thème clair, le piège du thème clair sous le rouge, trois façons d'allumer le rouge, Réglages ▸ Affichage actuel et retenu (« Tout en rouge », « Carte sombre »), les barres du téléphone masquées ou non, les textes en rouge éclaircis ou tels quels ; chaque variante marquée « choisi le 2026-12-08 » ou « non retenu » |
 | `accueil.html` ; `img/q6-*`, `img/q11-a.png`, `img/q16-a.png`, `img/q16-b.png` (13 images) | A12, première conception : le premier lancement actuel (thème clair et sombre), trois formes d'accueil (non retenues, question 6), la ligne du guide dans « Plus » (11 a) sous ses trois noms : « Guide des fonctions » (choisi, 16 a), « Revoir le guide » et « Revoir l'accueil » (non retenus) |
-| `tuto.html` ; `img/t0.png`, `t0-seul`, `t1-a`, `t2` à `t7`, `g-a`, `g-a-seul`, `g-a-2`, `g-b`, `illus-libres` (14 images) ; `img/illus-*.webp` (les 6 illustrations, sur cartes libres) ; `img/fiche-calque-osm.jpg`, `img/traces-panneau-osm.jpg` (fonds de `t3`, `t4` et `t5`) | A12, conception arrêtée (§ 16 à § 19) : le tuto du premier lancement (accueil, six étapes en surbrillance, fin), la phrase d'accueil (13 a ; la variante « seul », non retenue), le petit guide « Où est quoi » (15 a ; le tour sans illustrations, 15 b, non retenu, reste comme tuto sans images), les six illustrations téléchargées, sur cartes libres (17 a), avec le crédit de leurs cartes |
+| `tuto.html` ; `img/t0.png`, `t0-seul`, `t1-a`, `t2`, `t3`, `t3-b`, `t4` à `t7`, `g-a`, `g-a-seul`, `g-a-2`, `g-b`, `illus-libres` (15 images) ; `img/illus-*.webp` (les 6 illustrations, sur cartes libres, et le schéma des pentes de la question 19) | A12, conception arrêtée (§ 16 à § 19), sauf l'exemple de l'étape 3 (question 19, § 20) : le tuto du premier lancement (accueil, six étapes en surbrillance, fin), la phrase d'accueil (13 a ; la variante « seul », non retenue), le petit guide « Où est quoi » (15 a ; le tour sans illustrations, 15 b, non retenu, reste comme tuto sans images), les six illustrations téléchargées, sur cartes libres (17 a), avec le crédit de leurs cartes ; l'étape 3 avec « les pentes » (19 a, `t3`) ou « la neige » (19 b, `t3-b`) dès 1550 m |
 | `img/menu-carte.jpg`, `img/menu-dessus.png` | La carte de `premier-lancement-sombre` sans + − ni boîtes ni barre du bas, rebouchée : la carte en négatif sous le menu de `q2-a` et `q12-b` (§ 16.2) ; posés dessus sans inversion, l'ombre du panneau du menu, le « − » et son ombre (§ 17) |
 | `img/z11-carte.jpg`, `img/z11-ombres.png`, `img/z11-dessus.png`, `img/q12-textes-a.png`, `img/q12-textes-b.png`, `img/barre-etat.png`, `img/barre-gestes.png` | Pièces faites à partir des captures par des outils de la session, pour les deux pages : la carte de `carte-mode-nuit-60` seule, à pleine luminosité ; l'ombre de + et − ; ce que l'application dessine par-dessus (boîtes, anneau et flèche, + −, barre) ; les textes et icônes du menu de `menu-mode-nuit-sombre` reposés aux couleurs exactes, éclaircis (12 a) ou du thème (12 b) ; l'heure et les icônes du téléphone ; le trait du bas |
 | `img/rendu-menu-clair.png`, `rendu-menu-sombre.png`, `rendu-reglages-affichage-sombre.png` | Rendus du code de la 0.4.293 : tests `MainMenuRenderTest` et `SettingsRenderTest` du dépôt, lancés avec `-Ptoolmap.renders=<dossier>` ; 360 dp de large, sans carte, « Mode nuit » éteint. Gardés pour mémoire : les captures font foi |
-| `questions.md` | 18 questions, chacune avec la réponse de l'utilisateur écrite mot pour mot dessous et ce qui est retenu : 1 à 5 et 12 (A7) et 6 à 11 (A12), réponses du 2026-12-08 ; 13 à 17 (le tuto) et 18 (deux images refaites de Réglages ▸ Affichage), réponses du 2026-12-09. La réponse à « auto suppressions du tuto poir garder de la place » est la question 10 (place mesurée) |
+| `questions.md` | 19 questions ; les 18 premières avec la réponse de l'utilisateur écrite mot pour mot dessous et ce qui est retenu : 1 à 5 et 12 (A7) et 6 à 11 (A12), réponses du 2026-12-08 ; 13 à 17 (le tuto) et 18 (deux images refaites de Réglages ▸ Affichage), réponses du 2026-12-09 ; la 19 (l'exemple de l'étape 3 du tuto), posée le 2026-12-09, attend sa réponse. La réponse à « auto suppressions du tuto poir garder de la place » est la question 10 (place mesurée) |
 | `docs/specs/red-night-mode.md` | Spec A7, conception retenue (1 b, 2 a, 3 d, 4 a, 5 a, 12 b) : la transformation, les solutions T1 à T4, les fenêtres à filtrer, les limites, la carte en négatif et les traces sous le rouge, la luminosité, l'allumage, le thème clair, les réglages, les textes, les contrastes des textes en rouge, les tâches P41.16.1 à P41.16.7 (P41.16.6 retirée), 5 décisions proposées ; `q2-reglages` et `q2-reglages-carte-sombre` validées (18 a) |
-| `docs/specs/first-launch.md` | Spec A12, conception arrêtée (réponses 6 à 11 et 13 à 17) : le tuto du premier lancement (déroulé, bulle et mise en avant, cartes conseillées France d'office, illustrations téléchargées puis effacées, qui le voit), le petit guide permanent, ce qui n'est plus prévu, les tâches P41.17.1 à P41.17.6, 5 décisions proposées, un constat sur « Enregistrer une zone », les licences des fonds des illustrations (vérifiées par la session principale, § 18 ; des cartes libres partout, 17 a, § 19) |
+| `docs/specs/first-launch.md` | Spec A12, conception arrêtée (réponses 6 à 11 et 13 à 17) : le tuto du premier lancement (déroulé, bulle et mise en avant, cartes conseillées France d'office, illustrations téléchargées puis effacées, qui le voit), le petit guide permanent, ce qui n'est plus prévu, les tâches P41.17.1 à P41.17.6, 5 décisions proposées, un constat sur « Enregistrer une zone », les licences des fonds des illustrations (vérifiées par la session principale, § 18 ; des cartes libres partout, 17 a, § 19) ; les deux réponses possibles à la question 19 (§ 20) |
 
 Commits : 58976f5 (aperçus A7), bd91ef3 (aperçus A12), 44426b1 (specs et questions), 6c25f9d (corrections après
 contrôle, § 5), 28534d3 (rapport) ; puis, après l'essai sur émulateur : a4bbfb6 (aperçus refaits sur les captures),
@@ -38,7 +38,8 @@ rapport : § 15) ; après les choix du 2026-12-08 : f15ea49 (mode rouge retenu :
 (tuto : aperçus et illustrations refaits) et 00c37b3 (specs, questions, rapport : § 17) ; après le deuxième
 contre-essai : d967012 (images refaites) et 0d94793 (licences, questions 13 et 17, rapport : § 18) ; après les choix du
 2026-12-09 : 2f9dfa8 (images sorties du dépôt et refaites, specs, questions, rapport : § 19) ; après le contre-essai
-de 2f9dfa8 : celui de ce rapport (légendes, textes : § 20).
+de 2f9dfa8 : 26a3933 (légendes et textes) et celui de ce rapport (question 19 ; `t3`, `t4`, `t5` sur les captures :
+§ 20).
 
 Comment les aperçus sont faits :
 
@@ -78,11 +79,9 @@ Comment les aperçus sont faits :
   couleurs, sauf `q12-a` et `q12-b`, gardées en couleurs pleines (tous les niveaux de rouge) pour que leurs contrastes
   se mesurent sur les fichiers livrés. Les pages HTML lisent les captures dans `../p41-captures/`, copié de la branche
   de base sur cette branche
-  (`git checkout origin/conception/groupes-hierarchiques -- docs/previews/p41-captures`) ; les PNG de `img/` se
-  suffisent à eux-mêmes. Les captures sont les mêmes fichiers des deux côtés, mais pas le `README.md` du dossier : les
-  deux branches l'ont ajouté chacune de leur côté, avec des contenus différents, et celui de cette branche décrit encore
-  les sept captures qu'elle a retirées (§ 19.2). À la fusion, la session principale garde le README de la branche de
-  conception.
+  (`git checkout origin/conception/groupes-hierarchiques -- docs/previews/p41-captures`, en dernier à 1283e43, avec
+  les captures de 4fde72b) ; les PNG de `img/` se suffisent à eux-mêmes. Le dossier, `README.md` compris, est le même
+  des deux côtés (§ 20.4) ; avant cette reprise, les deux branches avaient chacune leur README (§ 19.2, § 20.1).
 
 ## 2. « Auto suppressions du tuto poir garder de la place » : la réponse courte
 
@@ -128,7 +127,9 @@ Code de la base (0.4.293) :
 Captures de l'application réelle (`docs/previews/p41-captures/` de `conception/groupes-hierarchiques`, README) :
 `premier-lancement-clair`, `premier-lancement-sombre`, `carte-mode-nuit-60`, `menu`, `menu-mode-nuit-sombre`,
 `menu-mode-nuit-clair`, `menu-plus`, `reglages-affichage-sombre`, `enregistrer-une-zone` ; et `waypoint-sur-la-carte`,
-arrivée depuis (81fba63), pour l'icône d'un waypoint.
+arrivée depuis (81fba63), pour l'icône d'un waypoint ; `fiche-rando-ete-ign-pentes` et `traces-panneau-osm`
+(4fde72b, 2026-12-09), pour les étapes 3 à 5 du tuto, et `osm-z14-ign-pentes-100`, pour les couleurs d'IGN Pentes
+(§ 20.3).
 
 Documents du dépôt : `docs/plan-propositions-2026-12.md` (§ 2, § 3.8, § 4), `CLAUDE.md`, `docs/DECISIONS.md` (ADR-059,
 ADR-063, ADR-067, ADR-107, ADR-111, ADR-119, ADR-121, ADR-124), `docs/specs/native-engine.md` § 4.3 ter (coût de la
@@ -302,8 +303,8 @@ dans le cadre orange en pointillés ou dit dans la légende :
 | `t0`, `t0-seul` | `premier-lancement-clair` | voile à 40 %, la bulle d'accueil : cartes conseillées pour la France, « Changer », « Passer le tuto », « Faire le tour » ; la phrase « ce que ToolMap ajoute » (13 a, choisie), en `t0-seul` « ce que ToolMap est seul à faire » (variante « seul », non retenue) |
 | `t1-a` | `menu`, avec le sous-titre de « Mode nuit » de `q2-a-off` | la bulle de l'étape 1 avec son illustration (`illus-imprimer-libre`) ; le voile à 60 % percé sur l'onglet et la tuile, anneaux et pastilles (14 a). `t1-b` (deux flèches) et `t1-c` (la bande et le trait jaunes), non retenues, sont sorties du dépôt (§ 19) |
 | `t2` | `position-panneau` | la bulle, le voile percé sur l'onglet et la ligne « Partage de position » |
-| `t3`, `t4` | `img/fiche-calque-osm.jpg` : la fiche de la capture `fiche-ign-pentes` (sortie du dépôt) posée sur la carte d'OpenStreetMap de `carte.jpg`, à la place du SCAN 25 de la capture (§ 19.3) | la bulle (illustrations `illus-altitude-libre`, `illus-couleurs-libre`), le voile percé sur l'onglet et la ligne « Conditions d'affichage » ou « Couleurs » |
-| `t5` | `img/traces-panneau-osm.jpg` : le panneau Traces de `docs/previews/p28/emu-tuile.jpg` (P28, 450 × 1000 px, agrandie ; aucune capture du panneau Traces de la 0.4.293) posé sur la carte d'OpenStreetMap de `carte.jpg`, à la place de la carte de l'IGN de la capture (§ 19.3) | la bulle, le voile percé sur l'onglet et la tuile « Croquis » |
+| `t3`, `t3-b`, `t4` | `fiche-rando-ete-ign-pentes` (2026-12-09 : la fiche de la première carte de « Rando été », au zoom 7, où seules IGN Pentes et OpenStreetMap sont dessinées) | la bulle (illustrations `illus-altitude-pentes` en 19 a, `illus-altitude-libre` en 19 b, `illus-couleurs-libre`), le voile percé sur l'onglet et la ligne « Conditions d'affichage » ou « Couleurs » |
+| `t5` | `traces-panneau-osm` (2026-12-09 : le panneau « Traces et waypoints » sur OpenStreetMap seule) | la bulle, le voile percé sur l'onglet et la tuile « Croquis » |
 | `t6` | `menu`, avec le sous-titre de « Mode nuit » de `q2-a-off` | la bulle, le voile percé sur l'onglet et la ligne « Mode nuit » |
 | `t7` | `menu-plus`, avec la ligne « Guide des fonctions » de `q16-a` et le sous-titre de « Mode nuit » de `q2-a-off` (sous la bulle) | la bulle de fin, le voile percé sur l'onglet, « Plus » et « Guide des fonctions » |
 | `g-a`, `g-a-seul` | `menu`, avec le sous-titre de « Mode nuit » de `q2-a-off` | le panneau du guide posé à la place du menu, sous-titré « Où trouver ce que ToolMap ajoute » (15 a et 13 a, choisis) ; en `g-a-seul`, « Où sont les fonctions propres à ToolMap » (variante « seul », non retenue) |
@@ -359,10 +360,11 @@ verts ; ceux de f15ea49 et 3497345, annulés par le push suivant ; les derniers 
   - l'absence dans AlpineQuest des cartes selon l'altitude (P20), des modes de fusion (P26), du croquis (P28) et du
     mode nuit rouge (P41.16) : pas d'AlpineQuest dans la session ; seules l'impression, le partage et les plages de zoom
     sont dans les « Nouveautés absentes d'AlpineQuest » de `docs/PLAN.md` (N4, N1, N3 ; question 13, § 16.4) ;
-  - l'étape 5 (`t5`) repose sur une capture plus ancienne (P28, novembre, 450 × 1000 px) : aucune capture du panneau
-    Traces de la 0.4.293, ni dans `p41-captures` de cette branche, ni parmi les 49 captures ajoutées depuis à la
-    branche de base (jusqu'à 3ca00ec). Sa carte, de l'IGN, est remplacée par OpenStreetMap, comme celle de la fiche
-    des étapes 3 et 4 (le SCAN 25) : deux captures neuves sur cartes libres sont demandées (§ 19.4).
+  - les étapes 3 à 5 (`t3` à `t5`) reposaient sur des montages (une fiche ou un panneau d'une capture, posé sur
+    OpenStreetMap, § 19.3) : refaites le 2026-12-09 sur deux captures prises par la session principale sur des cartes
+    libres (§ 20.4) ;
+  - la légende d'IGN Pentes (les pentes de chaque couleur) : le schéma des pentes (question 19 a) en prend les couleurs,
+    relevées sur une capture, mais ses classes (30, 35, 40, 45°) sont celles du schéma (§ 20.3).
 - **Ce qui demande le téléphone de l'utilisateur, de nuit** (P41.16.7) : lisibilité du rouge et de la carte assombrie,
   éblouissement, adaptation des yeux, luminosité minimale réelle (écran OLED ou LCD), batterie sur 30 min ; et pour
   A12, l'installation par « Partager l'app » sur un autre téléphone, puis le tuto parcouru avec et sans réseau, et le
@@ -763,6 +765,10 @@ Variantes sur cartes libres (question 17 ; planche `illus-libres`), faites de m�
 | `illus-altitude-libre.webp` | rien : un schéma dessiné par la session (versant en carte topographique sous 1550 m, en carte de neige au-dessus, courbe de 1550 m en tirets ; route et rivière dans la vallée, deux pistes et une remontée sur la neige) | les étiquettes « Carte topo sous 1550 m », « Carte de neige au-dessus » et « 1550 m » | « Schéma, sans données de carte » | 69 796 |
 | `illus-couleurs-libre.webp` | la capture `carte.jpg` de `p41-captures` (OpenStreetMap, x 271 à 809, y 640 à 1120) | à droite, la même carte teintée en orange à 50 % par la formule de « Teinter » (`Blend.tintReference`, orange #FB8C00, intensité par défaut) ; les étiquettes « Normal » et « Teinter : orange · 50 % » | « © OpenStreetMap contributors » | 66 810 |
 
+Question 19 (§ 20.3) : `illus-altitude-pentes.webp`, le schéma des pentes (le même versant, IGN Pentes au-dessus de
+1550 m, aux couleurs relevées sur la capture `osm-z14-ign-pentes-100`), 77 318 octets ; avec lui à la place du schéma
+de la neige (19 a), ≈ 472 Ko.
+
 Avec les variantes libres, les six fichiers retenus pèsent 464 776 octets (≈ 465 Ko). La licence de chaque fond est dans
 `first-launch.md` § 3.4, vérifiée par la session principale le 2026-12-09 (§ 18).
 
@@ -1088,7 +1094,8 @@ huit autres captures que cette branche n'a pas) ; elles sortent donc d'ici aussi
 ne montrent pas le SCAN 25 : revues ici une à une, et gardées aussi par la session principale (8554efb). Le
 `README.md` du dossier n'est pas touché ici : les deux branches l'ont ajouté chacune de leur côté, avec des contenus
 différents, et celui de cette branche décrit encore les sept captures retirées ; à la fusion, la session principale
-garde le README de la branche de conception (mis à jour par 8554efb).
+garde le README de la branche de conception (mis à jour par 8554efb). Depuis, le dossier est repris tel quel de la
+branche de base, README compris (§ 20.4).
 
 Hors du dossier de cette session, 8554efb a aussi retiré de la branche de base les images plus anciennes qui
 servaient ici (liste complète : `docs/previews/IMAGES-RETIREES.md` de la branche de base) : `p28/emu-tuile.jpg` (une
@@ -1139,7 +1146,7 @@ Pour remplacer les deux fonds composés par de vraies captures sur cartes libres
    exemple). Pour `t5`, à la place du panneau de P28 (§ 7).
 
 Une fois ces captures dans `p41-captures`, `t3`, `t4` et `t5` se refont dessus (cibles mesurées de nouveau) ; d'ici
-là, les fonds composés du § 19.3 en tiennent lieu.
+là, les fonds composés du § 19.3 en tiennent lieu. Captures prises le 2026-12-09 (4fde72b) : § 20.4.
 
 ### 19.5 Ce qui a changé dans les textes
 
@@ -1189,7 +1196,7 @@ suite ; refais t3, t4 et t5 quand je t'ai donné le commit des captures ; puis p
 
 | Point | Constat de la session principale | Fait |
 |---|---|---|
-| 1 | `p41-captures/README.md` : chacune des deux branches l'a ajouté, avec des contenus différents, et celui de cette branche décrit encore les sept captures retirées ; le § 1 et le § 19.2 disaient « fichiers identiques, donc rien à fusionner » | le § 1 et le § 19.2 le disent ainsi : les mêmes captures, deux README ; à la fusion, la session principale garde celui de la branche de conception. Le fichier n'est pas touché |
+| 1 | `p41-captures/README.md` : chacune des deux branches l'a ajouté, avec des contenus différents, et celui de cette branche décrit encore les sept captures retirées ; le § 1 et le § 19.2 disaient « fichiers identiques, donc rien à fusionner » | le § 1 et le § 19.2 l'ont dit ainsi (26a3933) : les mêmes captures, deux README ; à la fusion, la session principale garde celui de la branche de conception. Puis, avec les captures de 4fde72b, le dossier est repris tel quel de la branche de base, README compris (§ 20.4) : il ne diverge plus |
 | 2 | étape 3 : la bulle dit « la neige dès 1550 m », mais l'image prévue met OpenStreetMap sous 1550 m et IGN Pentes au-dessus, qui n'est pas une carte de neige, et le schéma dit « Carte de neige au-dessus » | la question 19, avec un aperçu par variante (§ 20.3) |
 | 3 | `q2-reglages` : la date de la légende coupée en fin de ligne (« validé le 2026- » / « 12-09 (18 a) ») | dans les trois pages, le script de la page met chaque date (aaaa-mm-jj) dans un `span` insécable (`white-space: nowrap`) ; légende de `q2-reglages` refaite : « 2026-12-09 (18 a) » passe entière à la ligne suivante |
 | 4 | la réponse 2 des licences citée avec une apostrophe droite (« dans l'application ») | ’ (U+2019), comme dans le message, aux trois endroits : `questions.md`, `first-launch.md` § 1, ce rapport § 19.1 |
@@ -1215,9 +1222,97 @@ garde son blanc (#FBFCFC) ; `q2-reglages` (point 3) garde le sien, le fond de la
 Les autres bandeaux n'ont pas changé : un blanc (#FAFBFC à #FCFDFD) ou une couleur proche du fond de la page (#F1F4F5
 à #F5F7F7), selon la palette de chaque image.
 
-### 20.3 En cours
+### 20.3 Question 19 : l'exemple de l'étape 3
 
-La question 19 (point 2) et `t3`, `t4` et `t5` refaites sur les captures de la session principale suivent dans le
-prochain commit, dès que les captures sont sur la branche de conception.
+Le point 2 touche un texte visible du tuto : il revient à l'utilisateur (question 19 de `questions.md`, la réponse
+conseillée en premier, un aperçu par variante). Une carte libre qui montre vraiment la neige a été cherchée parmi les
+cartes fournies avec ToolMap (`builtin-sources.aqx`) : aucune.
 
-En cours : question 19 et captures de la session principale
+| Carte | Ce qu'elle montre | Pour une illustration |
+|---|---|---|
+| « SnowBase Map », « Pistes Layer » (OpenSnowMap) | le fond d'hiver et les pistes | pas permise (question 17, `first-launch.md` § 3.4) |
+| « Traces_ski_yeti_api » (Yeti, de Petzl, servi par l'ENSG) | des itinéraires de ski de randonnée, pas l'enneigement | conditions d'usage inconnues (crédit « PETZL ») |
+| OpenStreetMap, OpenTopoMap | pas d'enneigement | libres (OpenTopoMap non vérifiée) |
+| « IGN Photographies aériennes » | le terrain du jour de la prise de vue, pas une carte de la neige | comptée parmi les cartes libres (`docs/previews/IMAGES-RETIREES.md` de la branche de base) |
+| « IGN Pentes (montagne) » | les pentes raides, pas la neige | libre (Licence Ouverte Etalab 2.0) |
+
+Les deux variantes, sur la même fiche (§ 20.4) :
+
+- **19 a (conseillée) : « les pentes dès 1550 m »** (image `t3`). Le texte et l'illustration suivent l'image prévue à
+  P41.17.4 (OpenStreetMap partout, IGN Pentes au-dessus de 1550 m). Illustration nouvelle, `illus-altitude-pentes.webp`
+  (77 318 octets) : le même versant que le schéma de la neige (même relief, même tirage), en carte topographique
+  partout, avec par-dessus, au-dessus de 1550 m seulement, des classes de pente aux couleurs d'IGN Pentes telles que
+  ToolMap la dessine, relevées sur la capture `osm-z14-ign-pentes-100` de 4fde72b : jaune (242, 230, 10), orange
+  (250, 110, 34), rouge (250, 2, 2), violet (204, 132, 188), à 50 %, l'opacité d'office de la source. Les classes du
+  schéma commencent à 30, 35, 40 et 45° (la légende d'IGN Pentes n'a pas été vérifiée), sur une pente adoucie et
+  accentuée pour que toutes se voient : une montagne imaginaire. Étiquettes « Carte topo sous 1550 m », « Pentes
+  au-dessus » et « 1550 m » ; crédit « Schéma, sans données de carte » ; route et rivière dans la vallée, sans piste.
+- **19 b : « la neige dès 1550 m »** (image `t3-b`) : le texte d'aujourd'hui, avec le schéma de la neige
+  (`illus-altitude-libre`, inchangé), qui resterait l'illustration finale, faute de carte libre qui montre la neige :
+  rien à refaire à P41.17.4 pour cette étape.
+
+Avec 19 a, les six illustrations des aperçus pèsent 464 776 − 69 796 + 77 318 = 472 298 octets (≈ 472 Ko) ; avec 19 b,
+≈ 465 Ko, comme aujourd'hui.
+
+### 20.4 `t3`, `t4` et `t5` sur les captures de la session principale
+
+Message de la session principale : les deux captures du § 19.4 sont au commit 4fde72b de la branche de conception
+(« Thème clair, 1080 × 2400, sans barre d'état, JPEG sans métadonnées, aucune carte de la clé IGN ») ; « Refais t3, t4
+et t5 dessus (cibles mesurées de nouveau), retire les montages fiche-calque-osm.jpg et traces-panneau-osm composé s'ils
+ne servent plus, et dis-le dans les légendes (« refaite sur une capture réelle le 2026-12-09 ») ».
+
+- Le dossier `p41-captures` est repris de la branche de base, comme elle le demande
+  (`git checkout origin/conception/groupes-hierarchiques -- docs/previews/p41-captures`, à 1283e43) : il est
+  maintenant le même des deux côtés, `README.md` compris, avec les captures ajoutées depuis à la branche de base. Le
+  README ne diverge plus (point 1).
+- `fiche-rando-ete-ign-pentes.jpg` (`t3`, `t3-b`, `t4`) : « Rando été » à la vue du premier lancement (France,
+  zoom 7, « 1:10,657,802 »), où seules IGN Pentes et OpenStreetMap sont dessinées ; la fiche « IGN Pentes (montagne) —
+  Rando été · 1re carte sur 6 », « Actif au zoom 7 — Visible à tous les zooms », 31 %. Mesuré : les filets de la fiche
+  sont aux mêmes places que sur l'ancienne capture `fiche-ign-pentes` (577,14, 634,29, 691,43 et 748,57 dp), la fiche
+  va de 12,19 à 398,86 dp et la barre du bas commence à 825,9 dp : les trous ne bougent pas (« Conditions
+  d'affichage », 579 à 633,5 dp ; « Couleurs », 636 à 690,6 dp ; l'onglet Cartes). La fiche et la carte dessous
+  s'accordent : le défaut du montage (une fiche « Actif au zoom 14 · Opacité 30 % » sur OpenStreetMap seule, à
+  1:42,071) part avec lui.
+- `traces-panneau-osm.jpg` (`t5`) : OpenStreetMap seule à Chamonix, zoom 14, le panneau « Traces et waypoints » à sa
+  vraie définition (le panneau de P28 était à 450 × 1000 px). Mesuré : la tuile « Croquis » de 148,19 à 263,62 dp sur
+  552,76 à 622,86 dp, coins de 12 dp ; le trou, à 3 dp autour, devient [145,19 ; 549,76 ; 121,43 × 76,1 ; rayon 15]
+  (sur le panneau de P28 : [146 ; 550,1 ; 120,3 × 75,5]). L'onglet Traces ne bouge pas.
+- Les montages `img/fiche-calque-osm.jpg` et `img/traces-panneau-osm.jpg` ne servent plus : sortis du dépôt
+  (`git rm`).
+- Légendes : `t3`, `t4` et `t5` disent « Refaite sur une capture réelle le 2026-12-09 » ; `t3-b`, nouvelle, « Même
+  capture réelle que t3 (2026-12-09) ».
+
+### 20.5 Ce qui a changé dans les textes
+
+- `questions.md` : en-tête (question 19 posée), aperçus et fonds des étapes 3 à 5 ; notes datées sous les questions
+  14, 15 et 17 (point 7) et sous le « Retenu » de la 17 (`t3`, `t4`, `t5` refaites sur des captures réelles) ;
+  apostrophe ’ (point 4) ; la précision de la question 13 dite de la session principale, qui l'a écrite (« Précision de
+  la session principale, transmise avec elle ») ; la question 19 ; le tableau des images (`t3-b`,
+  `illus-altitude-pentes`, la planche).
+- `docs/specs/first-launch.md` : en-tête (question 19, rapport § 20) ; § 1 (apostrophe ’, la précision de la 13
+  attribuée de même) ; § 3.1 (étape 3 : les deux textes possibles ; l'aperçu sur la fiche réelle de « Rando été ») ;
+  § 3.4 (poids avec 19 a ; les deux schémas ; le Plan IGN compté parmi les cartes libres par la session principale) ;
+  § 6 (P41.17.4 : en 19 b, cinq images refaites).
+- `tuto.html` : en-tête ; dates insécables ; légende de `t1-a` ; `t3` (19 a) et `t3-b` (19 b) ; fonds, cibles et
+  légendes de `t3`, `t4` et `t5` ; légende de la planche `illus-libres`. `accueil.html` et `nuit-rouge.html` : dates
+  insécables.
+- Ce rapport : en-tête ; § 1 ; § 3 ; § 6 ; § 7 ; § 16.3 (point 8 ; le schéma des pentes) ; § 19.1 (’) ; § 19.2
+  (README) ; § 19.4 et § 19.6 (une ligne chacun) ; ce § 20. Les § 13 à § 19 restent, pour le reste, tels quels.
+
+### 20.6 Rendus, contrôles, CI
+
+- Rendus par Chromium (411 px CSS, échelle 2), puis palette de 256 couleurs : `t3`, `t3-b`, `t4`, `t5`. Légendes
+  seules, sur leurs 156 premières lignes : `t1-a` et `q2-reglages` (points 3 et 5), les neuf images du point 6
+  (§ 20.2) et la planche `illus-libres` ; dessous, pas un pixel ne change. `illus-altitude-pentes.webp` : page des
+  illustrations de la session, échelle 1, WebP qualité 80.
+- Contrôles : les 48 sections des trois pages (16 dans `tuto.html`, 13 dans `accueil.html`, 19 dans
+  `nuit-rouge.html`) gardent leur légende dans ses 78 px ; chaque image qu'une page charge existe ; aucune image de
+  `p41-interface` ne montre le SCAN 25 ni une autre carte de la clé `ign_scan_ws`.
+- Fichiers : `.conception-privee` gardé ; aucun fichier de l'application, ni le journal, le plan, les décisions,
+  `ui-index.md`, `CLAUDE.md` ou `version.properties`.
+- Commits : 26a3933 (légendes et textes : points 1 et 3 à 8) ; celui de ce rapport (question 19 ; `t3`, `t4`, `t5`
+  sur les captures ; dossier `p41-captures` repris de la branche de base).
+- CI : le run de 2f9dfa8 (48306072155) a fini vert, contrôle sur l'émulateur compris, publication sautée (« Publish
+  the Android release » : skipped, `.conception-privee`) ; celui de 26a3933 (48314792291) était en cours à ce commit.
+
+Conception prête, en attente des choix
