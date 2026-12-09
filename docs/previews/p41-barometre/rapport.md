@@ -898,4 +898,121 @@ barometer/, the alert checked (1 warnings) ». Les captures sont dans l'artefact
    d'alerte » ; Réglages ▸ Alertes défilait déjà (`12-reglages-alertes-bas.png`). Sur la CI : 17 captures désormais ;
    sur un écran comme celui des aperçus : 15.
 
-Code prêt pour l'essai : P41.3.7
+### 18.5 Second passage sur l'émulateur de la CI (c8ce878, 2026-12-09)
+
+CI de c8ce878 : **verte** (run 48336481286, job de 32 min 34 s) ; « OK: 17 screens of the barometer taken in
+barometer/, the alert checked (0 warnings) ». Sur l'écran court de la CI, `06-barometre-24h-bas.png` montre le bas de
+l'écran « Baromètre » (« Dernière mesure · 15:55 · au repos », « 763,38 hPa à 2300 m », « Seuil d'alerte », « 3 hPa en
+3 h », « Une tendance, pas une prévision… ») ; l'appui sur « Seuil d'alerte » ouvre Réglages ▸ Alertes
+(`12-reglages-alertes.png` et `-bas`). Le reste comme au § 18.4 : « 1010 hPa », « −4,4 hPa en 3 h · baisse rapide »,
+l'alerte (notification, bandeau « −4,0 hPa en 3 h (1012 hPa) », une par épisode, « Compris », « Voir la courbe »),
+deux vibrations hors « Ne pas déranger » et aucune dedans, l'alarme de la veille selon l'option B.
+
+## 19. Essai de P41.3.5 par la session maître (2026-12-09) ; « en mouvement, sans position » au retour sur la carte
+
+Essai sur l'émulateur du poste : APK de debug 0.4.300 (166f93d), Android 16, ToolMap en français, 26 min.
+
+### 19.1 Résultats
+
+- **Interface : aucun défaut.** Les écrans 01, 06, 09 et 12 sont fidèles aux aperçus retenus : clair et sombre, hPa et
+  mmHg, « Pas encore de mesure » avant la 1re mesure, bulle, description pour TalkBack.
+- Deux différences, pas comptées comme défauts et laissées telles quelles : dans Réglages ▸ Alertes, « Une mesure de
+  2 s toutes les 10 min : moins de 1 % de batterie par jour » ne se coupe pas au même mot que dans l'aperçu (la
+  coupure suit la largeur de l'écran et la police du téléphone) ; sur « 3 jours », pas d'étiquette « 6 déc. » quand le
+  premier jour, partiel, ne fait que 7 h : un jour s'écrit après la ligne de son minuit (spec § 9.2), et ce jour-là
+  n'en a pas dans la fenêtre.
+- Points 2 à 6 du § 16.3 : conformes. Captures à côté des aperçus ; option B (veille éteinte et aucune position
+  écoutée : alarme annulée ; veille rallumée : alarme revenue ; alerte éteinte : les deux lignes dessous et l'alarme
+  disparaissent, puis reviennent) ; « Seuil d'alerte » ouvre Réglages sur « Alertes », un retour ramène au Baromètre,
+  un second à la carte ; veille d'office : alarme en attente dans 4 min 52 s, fenêtre jusqu'à 9 min 09 s ; rien
+  d'autre ne change : la boîte GPS touchée montre « 875,50 hPa ↑ 1199 m » (« 655,55 mmHg » en mmHg) ; aucun plantage,
+  ANR, ni entrée `data_app_crash`, `anr` ou `native_crash`.
+- Point 1 : `smoke.sh` n'a pas tourné sur le poste (la garde mémoire du poste l'a retenu, puis abandonné) ; il a
+  tourné sur la CI (§ 18.4, § 18.5).
+
+### 19.2 Le point de logique : « en mouvement, sans position » pour un téléphone immobile
+
+**Ce qui a été vu** : émulateur immobile, position allumée sur la carte, pression du capteur passée de 875,5 à
+874,0 hPa à 16:27. ToolMap cesse d'écouter les positions dès que les Réglages ou le Baromètre couvrent la carte
+(retrait à 16:29:12, retour à 16:33:28 sur la carte, nouveau retrait à 16:33:34). Au retour sur la carte, un point est
+pris aussitôt, avant toute position : « 16:33 · en mouvement, sans position », « 874,00 hPa à 1220 m » (1206 m
+avant) ; la courbe et le chiffre restent à 1012 hPa.
+
+**La cause** : `WeatherBarometer.onPressure` compte les 3 min « aucune position reçue » du § 4.3 depuis la dernière
+position, jamais depuis la reprise de l'écoute ; une mesure de la veille oublie même la dernière position. Après plus
+de 3 min loin de la carte (Baromètre, Réglages, une autre application, écran éteint), ou après une mesure de la
+veille, la première lecture du capteur, avant qu'une position ait pu venir, met l'état « aveugle », et prend un point
+s'il en est dû un (5 min après le précédent).
+
+**Ce que ça coûte** :
+
+1. un libellé faux : « en mouvement, sans position » pour un téléphone qui n'a pas bougé ;
+2. le repos rompu : « aveugle » efface l'altitude du repos ; les positions suivantes donnent « en marche » pendant
+   3 min (le repos en demande 3 min), puis le repos repart de l'altitude du moment. Le changement de pression entre la
+   dernière mesure d'avant la pause (mesure continue, ou de la veille au repos) et la reprise du repos va dans
+   l'altitude, pas dans la météo : pour une baisse de 4 hPa en 3 h, jusqu'à ≈ 0,3 hPa perdus à chaque retour (10 min
+   de pause sans mesure de la veille, puis 3 min « en marche »). Qui revient sur la carte tous les quarts d'heure en
+   perdrait jusqu'à près de la moitié : une baisse de 4 hPa en 3 h pourrait n'en montrer que 2, sous le seuil de
+   3 hPa.
+
+**Dans cet essai, la baisse serait partie dans l'altitude même sans ce défaut** : 1,5 hPa d'un coup est un « saut de
+pression » (§ 4.3 : plus de 1 hPa en 10 min, une voiture, une télécabine, un ascenseur ; la météo ne va jamais si
+vite, 4 hPa en 3 h font 0,22 hPa en 10 min). Le repos s'arrête 3 min, le changement va dans l'altitude, puis le repos
+reprend à la nouvelle altitude : c'est le point « au repos » de 16:38 (872,00 hPa à 1237 m, 1012 hPa), conforme, comme
+l'a noté la session maître. Sur l'émulateur, une baisse de météo se fait par petits pas (0,3 hPa toutes les 3 min au
+plus) ou avec l'histoire de P41.3.7 (`weather drop`).
+
+### 19.3 Correction proposée
+
+1. **Les 3 min « sans position » comptent depuis la reprise de l'écoute.** `WeatherFeed.onStart` donne au baromètre
+   météo l'heure de la reprise (l'horloge du service d'altitude). Jusqu'à la première position, ou jusqu'à 3 min sans
+   aucune : ni état, ni référence, ni point ; le filtre ne fait que suivre la pression (sa pression au niveau de la
+   mer gardée, comme « aveugle », sans le dire). La première position décide (point 2) ; s'il n'en vient aucune en
+   3 min (tunnel, pas de signal), « aveugle », comme aujourd'hui. De même au premier lancement.
+2. **Le repos continue après une pause au même endroit.** À la première position après la reprise, le repos continue,
+   avec la même altitude de repos, si : (a) il durait avant la pause (ni mesure de la veille « porté » ou « saut », ni
+   trou de plus de 30 min : § 4.2 inchangé) ; (b) la position est à moins de max(30 m, 2 × précision) de la dernière
+   position du repos, gardée à part pour cela ; (c) la pression n'a pas sauté depuis la dernière mesure d'avant la
+   reprise (la règle de la veille : plus de 1 hPa par tranche de 10 min, 1 hPa au moins). Le changement de pression de
+   la pause va alors dans la météo, comme avec les mesures de la veille au repos ; les positions suivantes gardent le
+   repos tant qu'elles restent dans le rayon, puis la règle habituelle (3 min de positions) reprend. Sinon : « en
+   marche », comme aujourd'hui.
+
+La dernière position du repos se garde avec le repos dans `state.json` (§ 5.3 : `noBackupFilesDir`, jamais sauvegardé
+ni envoyé) : un retour sur la carte après une nuit sous la tente, quand Android a fini le processus entre deux mesures
+de la veille, continue le repos lui aussi.
+
+**Rien de visible ne change, sinon l'état juste** : aucun texte nouveau ni changé (les trois états et leurs libellés
+sont ceux des aperçus retenus) ; au retour sur la carte, le point dit « au repos » (ou « en marche ») au lieu de « en
+mouvement, sans position », et la baisse de la pause reste dans la courbe. Pas d'aperçu, à mon sens ; la session
+principale en décide.
+
+**Prototype** (machine de build, pas poussé : « ne pousse rien qui change l'application ») :
+`WeatherBarometer.onListening`, la dernière position du repos, `onPressure` et `onFix`, ≈ 70 lignes ; 8 tests nouveaux
+(`WeatherBarometerPauseTest`), verts :
+
+1. au retour sur la carte, les premières lectures attendent une position : aucun point, pas « aveugle » ;
+2. le cas de l'essai avec une baisse lente : 0,3 hPa pendant 4 min loin de la carte ; « au repos » dès la première
+   position, et la pression au niveau de la mer 0,3 hPa plus bas, à 0,05 hPa près ;
+3. 1,5 hPa d'un coup pendant la pause : « en marche », le changement dans l'altitude (§ 4.3 inchangé), de nouveau au
+   repos 3 min plus tard ;
+4. retour 200 m plus loin : « en marche » ;
+5. une mesure de la veille qui a vu le téléphone porté pendant la pause : « en marche » ;
+6. 30 min sur un autre écran, la veille mesurant au repos toutes les 10 min, la météo en baisse de 0,6 hPa : repos
+   continu, les 0,6 hPa dans la météo ;
+7. aucune position pendant 3 min après le lancement : un seul point, « aveugle », à 3 min ;
+8. tunnel pendant l'écoute : « aveugle » après 3 min, comme avant.
+
+Tous les tests de `:core` restent verts (1 421), ceux de la simulation (§ 6.4) compris.
+
+**Le code, en une tâche, avant P41.3.8** (l'essai sur téléphone) : le prototype ; `WeatherFeed.onStart(timeMillis)`
+(l'horloge de `AltitudeService`) et `WeatherMonitor.onListening` ; la dernière position du repos dans
+`WeatherSnapshot` et `state.json` ; `weather status` (outil de debug) dit aussi l'état du dernier point (`state=`),
+pour le lire sans l'écran ; spec § 4.3 (« Reprise de l'écoute ») et § 5.3.
+
+**Essai sur l'émulateur du poste, une fois codé** : position allumée sur la carte, immobile 4 min au moins ; ouvrir le
+Baromètre 4 min et, pendant ce temps, baisser le baromètre virtuel de 0,3 hPa (`adb emu sensor set pressure …`) ;
+revenir sur la carte : à la première position, « au repos » (`weather status` : `state=rest`), puis, au bout de
+10 min, `level=` 0,3 hPa plus bas.
+
+Code prêt pour l'essai : P41.3.7 (c8ce878) ; correction proposée au § 19, en attente de l'accord
