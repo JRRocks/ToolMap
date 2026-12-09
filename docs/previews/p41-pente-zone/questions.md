@@ -3,21 +3,22 @@
 Aperçus : `index.html` (toutes les images, à ouvrir dans un navigateur), une image PNG par écran dans ce dossier et
 son HTML dans `ecrans/`. Spécification : `docs/specs/slope-zone-maps.md`. Rapport : `rapport.md`.
 
-**Septième version** (2026-12-09), après le contre-essai de la sixième (6ee5e31) : chiffre de chaque case pleine
-lisible (4,5:1 au moins) et planche des cases `05-cases` (question 3), anneau sur les niveaux du bulletin partout, y
-compris sous Q5 B et C et dans la feuille du bulletin, icônes et pied de « Cartes et calques » à la place de la
-capture, plages de nombres jamais coupées dans les légendes (détail : `rapport.md`, § 18 ; les versions
-précédentes : § 15 à 17). Captures de l'application 0.4.293, 411 × 914 dp.
+**Huitième version** (2026-12-09), après le contre-essai de la septième (83aa8a3) : noms d'image jamais coupés à
+leur tiret dans les légendes, contrastes de la question 3 donnés pour chaque échelle, avec l'exception du 5 de A,
+étiquette « Dessiné : planche » définie ci-dessous, pour `05-cases` et `18-points-cardinaux` (détail :
+`rapport.md`, § 19 ; les versions précédentes : § 15 à 18). Captures de l'application 0.4.293, 411 × 914 dp.
 
 Les étiquettes de chaque image suivent une seule règle, dans cet ordre (`preview_screens.py check` la vérifie) :
 
-1. **Aujourd'hui** (l'écran réel) ou **Proposé** (un écran nouveau, dessiné à sa vraie taille sur l'écran réel).
+1. **Aujourd'hui** (l'écran réel) ou **Proposé** (un écran nouveau, dessiné à sa vraie taille sur l'écran réel,
+   ou une planche hors de l'écran : **Dessiné : planche**, ci-dessous).
 2. Les choix qu'elle montre, toujours avec leur lettre (« Q1-A ») : ceux des questions qui la nomment, dans leur
    liste « Images » ou dans un de leurs choix. Après **Recommandé**, ceux que je recommande (le premier choix de leur
    question) ; après **Variante**, les autres (`08-ign-bulletin` et `18-points-cardinaux` ont les deux). Une capture
    d'aujourd'hui ne porte un choix que s'il est « comme aujourd'hui » (Q6-C, Q7-B, Q8-C, Q15-B).
-3. Comment elle est faite : **Capture**, **Approché : carte**, **Dessiné : cartes**, **Exemple** (ci-dessous) ;
-   **Déconseillé** sur `05-E-couleurs`.
+3. Comment elle est faite : **Capture**, **Approché : carte**, **Dessiné : cartes**, **Dessiné : planche**,
+   **Exemple** (ci-dessous) ; **Déconseillé** sur `05-E-couleurs`. Sans aucune de ces étiquettes, un écran
+   **Proposé** est dessiné sur une capture, sans carte calculée.
 
 - **Capture** : l'écran réel, tel quel.
 - Sur un écran **Proposé**, tout ce qui ne change pas vient d'une capture : sur les cartes, les pastilles, l'anneau
@@ -46,6 +47,9 @@ Les étiquettes de chaque image suivent une seule règle, dans cet ordre (`previ
   près, pas au pixel près.
 - **Dessiné : cartes** : les cartes suisse et italienne de l'exemple Chamonix – Zermatt n'existent pas dans
   l'application : elles sont dessinées d'après le relief, sous le cadre réel de la capture au zoom 10.
+- **Dessiné : planche** : une planche, hors de l'écran, sans téléphone ni rien d'une capture : les cases des
+  niveaux à leur taille dans le bandeau (`05-cases`) et les lettres des versants sur deux roses
+  (`18-points-cardinaux`).
 - **Exemple** : les bulletins (3 au-dessus de 2200 m, 2 en dessous, versants NW à E, massif du Mont-Blanc) et les
   cartes suisse et italienne de Chamonix – Zermatt ne sont pas réels.
 
@@ -95,10 +99,12 @@ entier dans l'unité du réglage, et chaque unité relit ce qu'on y a tapé ; l'
 **3. Quelles couleurs pour les niveaux 1 à 5 ?** Images `05-B-couleurs`, `05-A-couleurs`, `05-C-couleurs`,
 `08-ign-bulletin`, `05-E-couleurs` (même lieu, même bulletin) et la planche des cases `05-cases`. Dans la
 légende, les niveaux du bulletin ont leur couleur pleine, un anneau et un chiffre sombre, blanc ou noir selon la
-case (4,5:1 au moins) ; les niveaux absents, leur couleur pâlie (mêlée à 62 % de blanc), un fin filet et un
-chiffre sombre. En thème clair, les cases absentes se voient à peine sur le bandeau : celles de l'exemple (1, 4
-et 5) font 1,14 à 1,84:1 sur son fond #D3EEEC, et le filet du 1 1,16:1 ; en sombre, elles se voient (planche
-`05-cases` : chaque niveau au bulletin puis absent, en clair et en sombre, pour B, A et C).
+case (4,5:1 au moins, sauf le 5 de A : chiffre blanc cerné de noir, 4,00:1 contre ses carrés rouges) ; les niveaux
+absents, leur couleur pâlie (mêlée à 62 % de blanc), un fin filet et un chiffre sombre. En thème clair, les cases
+absentes se voient à peine sur le fond #D3EEEC du bandeau : celles de l'exemple (1, 4 et 5) y font 1,14 à 1,84:1
+pour l'échelle B, et le filet du 1 1,16:1 ; de 1,01 à 1,84:1 selon l'échelle, 2,20:1 pour le gris du 5 de A. En
+sombre, elles se voient (planche `05-cases` : chaque niveau au bulletin puis absent, en clair et en sombre, pour B,
+A et C).
 
 - **B. Échelle chaude, sans vert** (recommandé) : crème, jaune, orange, rouge, violet sombre. Aucun vert, donc rien qui
   dise « vas-y » ; la couleur fonce du 1 au 5, lisible par les daltoniens et en gris.

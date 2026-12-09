@@ -68,22 +68,26 @@ def esc(text):
     return html.escape(text, quote=False)
 
 
-NBH = "\u2011"  # no-break hyphen
-WJ = "\u2060"  # word joiner
+TIE = re.compile(r"\b\d\d-[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*|\d+(?:,\d+)?(?:[-–]\d+(?:,\d+)?)+")
 
 
 def tie(text):
-    """French typography of the captions and titles: a no-break space inside « » and between a number and its unit,
-    so that no guillemet nor unit ends or starts a line alone, a short quotation (16 characters or less, « DD ▾ »)
-    kept on one line, and a range of numbers (« 58-70 % », « 30-35° ») never cut at its hyphen: a no-break hyphen
-    U+2011, or word joiners around an en dash (round 7, point 8). Not for the texts of the phone, which are the app's."""
-    text = re.sub(r"(?<=\d)-(?=\d)", NBH, text)
-    text = re.sub(r"(?<=\d)–(?=\d)", WJ + "–" + WJ, text)
+    """French typography of the captions and titles (HTML): a no-break space inside « » and between a number and its
+    unit, so that no guillemet nor unit ends or starts a line alone, a short quotation (16 characters or less,
+    « DD ▾ ») kept on one line, a spaced en dash never at the start of a line (« Chamonix – Zermatt » : a no-break
+    space before it); a range of numbers (« 58-70 % », « 30-35° ») and the name of an image (« 15-calques-A ») never
+    cut at a hyphen: wrapped in a span that does not wrap (.tie, round 8, point 1). Not a no-break hyphen U+2011: the
+    Roboto of the pages has no glyph for it, Chromium draws it in another font (Liberation Sans here, 4.50 px wide
+    instead of 3.73), and a name copied from a caption would not be the name of the file. Not for the texts of the
+    phone, which are the app's."""
     text = re.sub(r"« ", "«" + NB, text)
     text = re.sub(r" »", NB + "»", text)
+    text = re.sub(r" – ", NB + "– ", text)
     text = re.sub(r"(\d) (%|°|m\b|dp\b|px\b|Mo\b|Ko\b|km\b|h\b|s\b)", r"\1" + NB + r"\2", text)
-    return re.sub("«" + NB + r"([^«»<]{1,16}?)" + NB + "»",
+    text = re.sub("«" + NB + r"([^«»<]{1,16}?)" + NB + "»",
                   lambda m: "«" + NB + m.group(1).replace(" ", NB) + NB + "»", text)
+    return "".join(part if part.startswith("<") else TIE.sub(lambda m: f'<span class="tie">{m.group(0)}</span>', part)
+                   for part in re.split(r"(<[^>]*>)", text))
 
 
 CSS = """@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
@@ -104,6 +108,7 @@ align-items:baseline}
 h1 .no{flex:none;font-size:13px;font-weight:700;color:#fff;background:var(--pet);border-radius:10px;
 padding:1px 8px;line-height:20px}
 .cap{font-size:13.5px;line-height:19px;color:var(--mut);margin:10px 0 0}
+.tie{white-space:nowrap}
 .cap b{color:var(--on);font-weight:500}
 .cap .w{color:#8A3B00}
 .phone{position:relative;width:411px;height:914px;overflow:hidden;border-radius:22px;box-shadow:0 0 0 1px #9FB1B8;
@@ -901,7 +906,7 @@ def build():
         return f'<div class="ban pl{" dark" if dark else ""}"><div class="b1">{title}</div>{"".join(rows)}</div>'
 
     screen("05-cases", "Q3 · Les cases des niveaux, au bulletin et absents", ["Proposé", "Q3-B", "Q3-A", "Q3-C",
-                                                                              "Dessiné"],
+                                                                              "Dessiné : planche"],
            f'<div class="board">{chips_board(False)}{chips_board(True)}</div>',
            "Les cases de la légende à leur taille (34 × 19 dp), sur le bandeau clair puis sur le sombre ; pour "
            "chaque échelle, les cinq niveaux au bulletin, puis absents. <b>Au bulletin</b> : couleur pleine, anneau "
@@ -1413,7 +1418,8 @@ def build():
              f'<div style="text-align:center;width:190px">{rose(["NW", "N", "NE", "E"], 150, None, SECT_FR)}'
              '<div class="note" style="margin-top:8px"><b style="color:#122027;font-weight:500">B · N, NE, E, SE, S, '
              'SO, O, NO</b><br>en français, partout (le cap compris)</div></div></div>')
-    screen("18-points-cardinaux", "Les lettres des versants", ["Proposé", "Q14-A", "Q14-B"], roses,
+    screen("18-points-cardinaux", "Les lettres des versants", ["Proposé", "Q14-A", "Q14-B", "Dessiné : planche"],
+           roses,
            "Les nouveaux écrans écrivent les versants comme l'application écrit le cap aujourd'hui (liste N, NE, E, "
            "SE, S, SW, W, NW de <code>core/…/geo/Navigation.kt</code>) ; B passerait toute l'application en "
            "français.", g7)
@@ -1451,7 +1457,7 @@ def page(body, title):
 
 def card(s):
     return (f'<div class="card"><div class="tags">{tagline(s["tags"])}</div><h1><span class="no">{s["num"]}'
-            f'</span>{esc(tie(s["title"]))}</h1>{s["body"]}<p class="cap">{tie(s["cap"])}</p></div>')
+            f'</span>{tie(esc(s["title"]))}</h1>{s["body"]}<p class="cap">{tie(s["cap"])}</p></div>')
 
 
 def write():
@@ -1494,17 +1500,17 @@ def write_index():
             groups.append((s["group"], []))
         groups[-1][1].append(s)
     parts = ['<div class="idx"><h1 style="font-size:24px">P41.1 et P41.2 — pente, avalanche, zone, saison : '
-             'aperçus</h1><p class="cap">Septième version, sur les captures réelles de l' + Q + 'application '
+             'aperçus</h1><p class="cap">Huitième version, sur les captures réelles de l' + Q + 'application '
              '(411 × 914 dp, 0.4.293). Chaque image ouvre son écran HTML. Questions : <code>questions.md</code> ; '
              'rapport : <code>rapport.md</code> ; spécification : <code>docs/specs/slope-zone-maps.md</code>.</p>']
     for title, items in groups:
-        parts.append(f'<h2 style="font:500 19px Roboto;color:#163A4A;margin:28px 0 10px">{esc(tie(title))}</h2>'
+        parts.append(f'<h2 style="font:500 19px Roboto;color:#163A4A;margin:28px 0 10px">{tie(esc(title))}</h2>'
                      '<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">')
         for s in items:
             parts.append(f'<a href="ecrans/{s["name"]}.html" style="text-decoration:none;width:230px">'
                          f'<img src="{s["name"]}.png" style="width:230px;display:block;border-radius:6px;'
                          f'box-shadow:0 0 0 1px #B7C6CC" alt=""><div class="cap" style="margin-top:6px"><b>'
-                         f'{esc(s["name"])}</b> · {esc(tie(s["title"]))}</div></a>')
+                         f'{esc(s["name"])}</b> · {tie(esc(s["title"]))}</div></a>')
         parts.append("</div>")
     parts.append("</div>")
     with open(os.path.join(OUT, "index.html"), "w") as f:
@@ -1618,16 +1624,18 @@ def check():
     """Cross-references between the screens, questions.md, the spec and rapport.md: every image named exists, every
     image is shown by a question; the tags follow the one rule (the choices an image shows are those of the questions
     that name it, each with its letter, after « Recommandé » if it is the first choice of its question, after
-    « Variante » if not); every slope given in degrees and in percent agrees (100 tan); every slope a screen writes in
-    degrees is also given in percent by its caption; the unit questions.md says a screen is drawn in (the lists of
-    question 2, the « (en pourcents) » and « (en degrés) » after image names) is the one its slopes are drawn in; the
-    example bulletin is the same everywhere."""
+    « Variante » if not; every other tag is defined, in bold, by the rule of questions.md); every slope given in
+    degrees and in percent agrees (100 tan); every slope a screen writes in degrees is also given in percent by its
+    caption; the unit questions.md says a screen is drawn in (the lists of question 2, the « (en pourcents) » and
+    « (en degrés) » after image names) is the one its slopes are drawn in; the example bulletin is the same
+    everywhere."""
     pngs = sorted(f[:-4] for f in os.listdir(OUT) if f.endswith(".png"))
     texts = {name: open(path, encoding="utf-8").read() for name, path in (
         ("questions.md", os.path.join(OUT, "questions.md")), ("rapport.md", os.path.join(OUT, "rapport.md")),
         ("spec", os.path.join(ROOT, "docs", "specs", "slope-zone-maps.md")))}
 
     def plain(raw):
+        raw = re.sub(r'<span class="tie">([^<]*)</span>', r"\1", raw)  # tie's spans hold a word, not a gap
         return html.unescape(re.sub(r"<[^>]+>", " ", raw))
 
     screens = {}
@@ -1660,6 +1668,8 @@ def check():
                 label = t
             m = CHOICE.fullmatch(t)
             if not m:
+                if f"**{t}**" not in texts["questions.md"]:  # each tag is defined by the rule of questions.md
+                    problems.append(f"{name}: tag « {t} » defined nowhere in questions.md")
                 continue
             n_tags += 1
             q, x = m.groups()

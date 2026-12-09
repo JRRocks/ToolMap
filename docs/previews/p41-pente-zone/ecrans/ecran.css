@@ -16,6 +16,7 @@ align-items:baseline}
 h1 .no{flex:none;font-size:13px;font-weight:700;color:#fff;background:var(--pet);border-radius:10px;
 padding:1px 8px;line-height:20px}
 .cap{font-size:13.5px;line-height:19px;color:var(--mut);margin:10px 0 0}
+.tie{white-space:nowrap}
 .cap b{color:var(--on);font-weight:500}
 .cap .w{color:#8A3B00}
 .phone{position:relative;width:411px;height:914px;overflow:hidden;border-radius:22px;box-shadow:0 0 0 1px #9FB1B8;

@@ -37,6 +37,10 @@
 > sous les variantes de la question 5, planche `05-cases` (§ 5.10) ; le bord d'une feuille sur le bandeau (§ 5.6) ;
 > la pente de terrain sans signe et en entier, à côté du format du profil d'altitude (§ 4.1, 4.5) ; la note sur N1
 > sans suite (§ 1).
+>
+> **Huitième version** (même jour) : après le contre-essai de la septième (83aa8a3). Les deux seuls endroits qui
+> dessinent les cases des niveaux, le bandeau et la feuille du bulletin, la fiche de la couche n'en ayant pas, et le
+> contraste du chiffre blanc du 5 de A sur ses carrés rouges, 4,00:1 (§ 5.10).
 
 ## 1. La demande
 
@@ -518,8 +522,9 @@ Dans tous les jeux : bandeau sous les pastilles avec les chiffres 1 à 5 (§ 5.6
 phrase « Pentes de 58 % et plus » (« 30° » en degrés) ; les noms des niveaux (faible, limité, marqué, fort, très fort)
 dans le bulletin.
 
-**Les cases des niveaux** (bandeau, fiche, bulletin ; 34 × 19 dp dans le bandeau, 30 × 22 dp dans la feuille du
-bulletin ; planche `05-cases` : chaque niveau des échelles B, A et C, au bulletin puis absent, en clair et en sombre) :
+**Les cases des niveaux** (34 × 19 dp dans le bandeau, 30 × 22 dp dans la feuille du bulletin, les deux seuls
+endroits qui en dessinent : la fiche de la couche donne les niveaux en texte, sur sa ligne Bulletin ; planche
+`05-cases` : chaque niveau des échelles B, A et C, au bulletin puis absent, en clair et en sombre) :
 
 - un niveau du bulletin : sa couleur pleine, cerclée de 2 dp dans la couleur du texte du bandeau (#122027 en
   clair, #DDE7EA en sombre ; en sombre, cet anneau détache aussi les cases sombres, comme le 5 de B, à 1,33:1 sur le
@@ -527,7 +532,8 @@ bulletin ; planche `05-cases` : chaque niveau des échelles B, A et C, au bullet
   le 1, le 2 et le 3 de chaque échelle et sur le 4 de C (5,01:1) ; blanc sur le 4 et le 5 de B (5,09:1 et 12,45:1 ;
   #122027 ne fait que 3,27:1 sur le 4) ; noir sur le 4 rouge de A (5,25:1 ; #122027 4,16:1, blanc 4,00:1) et sur le
   5 de C (4,87:1 ; #122027 3,86:1, blanc 4,31:1). Sur le damier rouge et noir du 5 de A, aucune couleur ne fait
-  4,5:1 à la fois sur le rouge et sur le noir : chiffre blanc cerné de 1 dp de noir ;
+  4,5:1 à la fois sur le rouge et sur le noir : chiffre blanc cerné de 1 dp de noir (blanc 4,00:1 sur le rouge, et
+  le noir de son cerne 5,25:1) ;
 - un niveau absent du bulletin, dans les deux thèmes : **sa couleur mêlée à 62 % de blanc** (fond pâli, teinte
   gardée), un filet de 1 dp noir à 12 %, son chiffre #122027. Échelle B : #FFF8DB, #FFECB6, #FFD29E, #EFACA7, #C3A4BC ;
   le 1 reste crème, sans vert. Échelle A : le damier du 5 devient rose et gris (#FF9E9E, #9E9E9E). Chiffre lisible

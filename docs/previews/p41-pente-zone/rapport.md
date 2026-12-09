@@ -3,7 +3,7 @@
 Session cloud `p41-pente-zone` des 2026-12-08 et 2026-12-09, consigne `docs/BRIEF-p41-pente-zone.md`. Conception seulement : aucun
 code de l'application, ni journal, ni plan, ni `version.properties` ; `.conception-privee` gardé à la racine.
 
-**Septième version.** La première (26 écrans dessinés à main levée, 13 questions) a reçu 12 remarques de la session
+**Huitième version.** La première (26 écrans dessinés à main levée, 13 questions) a reçu 12 remarques de la session
 maître (§ 3). La deuxième (37e6069 : 42 écrans sur 16 captures de l'application 0.4.293, 16 questions) a été essayée
 à son tour : 6 remarques corrigées, 6 en partie, 22 points nouveaux ; les captures que demandait son rapport sont
 arrivées avec ce contre-essai (41 captures, 6052442). La troisième (7ad682b) a repris chaque point (§ 2) : 48 écrans,
@@ -15,16 +15,20 @@ couleurs vraies (la palette de 256 couleurs de la quatrième perdait des teintes
 du système sous le voile de `16`, couleurs du bandeau prises dans le thème, contour violet plein de Q11 D, un seul
 sens pour « Détails », vrai texte du bandeau de `08-B`, hauteur du bandeau qui suit son texte, `10-massifs` rangé
 avec la couche de risque, pourcents dans les légendes, formulation du bandeau sous les feuilles. Son contre-essai :
-12 points, dont 6 qui comptent. Cette sixième version les corrige (§ 17) : cases des niveaux absents visibles en
+12 points, dont 6 qui comptent. La sixième (6ee5e31) les a corrigés (§ 17) : cases des niveaux absents visibles en
 thème sombre, liste du favori modifié à la hauteur de sa capture, listes des unités de Q2 et Q13 (vérifiées par
 `check`), phrase fausse sur les clés retirée, légende d'IGN Pentes en pourcents, règle d'arrondi entre degrés et
 pourcents avec la saisie en pourcents, haut du bandeau, échelle C, onglets pendant le bulletin, « et + », ligne du
-menu rapide, guillemets isolés (signalés par `capture.js`). Son contre-essai (6ee5e31) : 11 points sur 12 corrigés,
-le 12e en partie, et 10 points nouveaux, dont 2 qui comptent. Cette septième version les reprend (§ 18) : anneau du 3
-de l'après-midi sous Q5 B et C, anneau dans la feuille du bulletin, chiffres de l'échelle A, chiffre de chaque case
-pleine à 4,5:1 au moins avec une planche des cases (`05-cases`), icônes et pied des listes, bord de la feuille sur
-le bandeau, format de la pente, tirets insécables dans les plages, espaces insécables restants, et la phrase de Q3
-sur le thème clair. La note sur N1 n'a pas de suite (« Rien », 2026-12-09).
+menu rapide, guillemets isolés (signalés par `capture.js`). Son contre-essai : 11 points sur 12 corrigés,
+le 12e en partie, et 10 points nouveaux, dont 2 qui comptent. La septième (83aa8a3) les a repris (§ 18) : anneau du
+3 de l'après-midi sous Q5 B et C, anneau dans la feuille du bulletin, chiffres de l'échelle A, chiffre de chaque case
+pleine à 4,5:1 au moins (sauf le 5 de A, blanc cerné de noir) avec une planche des cases (`05-cases`), icônes et pied
+des listes, bord de la feuille sur le bandeau, format de la pente, tirets insécables dans les plages, espaces
+insécables restants, et la phrase de Q3 sur le thème clair. Son contre-essai : les 10 points corrigés, 4 défauts
+mineurs et une vérification. Cette huitième version les reprend (§ 19) : noms d'image jamais coupés dans les
+légendes, contrastes de Q3 donnés pour chaque échelle, étiquette « Dessiné : planche » définie, « fiche » retirée de
+la phrase des cases dans la spec, tiret de « Chamonix – Zermatt » jamais en tête de ligne. La note sur N1 n'a pas de
+suite (« Rien », 2026-12-09).
 
 ## 1. Ce que j'ai fait
 
@@ -362,7 +366,7 @@ Joignables : `gitlab.com` (contours EAWS), `s3.amazonaws.com` (altitudes Terrari
 
 ## 14. Fichiers livrés
 
-- `docs/specs/slope-zone-maps.md` : la spécification (septième version).
+- `docs/specs/slope-zone-maps.md` : la spécification (huitième version).
 - `docs/previews/p41-pente-zone/` : `index.html`, 49 PNG en couleurs vraies (72,7 Mo), leur HTML dans `ecrans/` (avec
   `ecran.css` et les images dans `ecrans/img/` : pièces des captures, cartes calculées en JPEG), `questions.md`, ce
   rapport.
@@ -370,8 +374,8 @@ Joignables : `gitlab.com` (contours EAWS), `s3.amazonaws.com` (altitudes Terrari
   la deuxième version, 32 de celui de la troisième) et leur `README.md`, poussées par la session maître.
 - `tools/p41-pente/` : prototype, mesures Java et Rust, générateurs des cartes (`real_maps.py`) et des écrans
   (`preview_screens.py` : `write`, `pack`, `calibrate`, `compare`, `check` ; `capture.js`, dont `--boxes` qui relève
-  la place des bandeaux et des feuilles, et qui signale les guillemets isolés et les plages coupées) ; mode d'emploi
-  dans `README.md`.
+  la place des bandeaux et des feuilles, et qui signale les guillemets isolés, les plages et les noms d'image coupés et
+  les tirets en tête de ligne, dans les écrans et dans `index.html`) ; mode d'emploi dans `README.md`.
 
 ## 15. Le contre-essai de la troisième version et ce que j'en ai fait
 
@@ -619,7 +623,9 @@ Mesures sur les PNG livrés (2 px par dp) et sur les captures (2,625 px par dp) 
    l'anneau du bulletin plutôt qu'un anneau des niveaux dessinés : la légende ne cache pas le 3 qui vient.
 2. **L'anneau dans la feuille du bulletin.** Les cases 3 et 2 de la feuille de `06-bulletin` (30 × 22 dp) ont
    l'anneau de 2 dp #122027 du bandeau à la place du filet à 22 %, et leur chiffre suit la règle du point 4. Bandeau,
-   fiche et bulletin dessinent donc les cases de la même façon ; le § 5.10 donne les deux tailles.
+   fiche et bulletin dessinent donc les cases de la même façon ; le § 5.10 donne les deux tailles. *Inexact, corrigé
+   à la huitième version (§ 19, point 4) : la fiche ne dessine pas de cases ; seuls le bandeau et la feuille du
+   bulletin en ont.*
 3. **Chiffres de l'échelle A.** Corrigés dans la spec (§ 5.10) et au § 17 (points 1 et 8, corrections en italique) :
    le damier pâli du 5 de A est rose et gris, et ce gris #9E9E9E fait 6,21:1 avec le chiffre (7,42:1 était le chiffre
    de B), 3,50:1 contre le bandeau sombre, 2,20:1 contre le clair. La phrase « aucune case pâlie n'approche une
@@ -664,13 +670,18 @@ Mesures sur les PNG livrés (2 px par dp) et sur les captures (2,625 px par dp) 
    liants (U+2060) autour d'un tiret demi-cadratin, dans les titres et les légendes, jamais dans les textes du
    téléphone ; Roboto le dessine comme le tiret ordinaire. `capture.js` signale maintenant une plage coupée à son
    tiret (il retrouve celle de `15-calques-A` dans le HTML de la sixième version) et `check` lit les plages aux
-   trois tirets.
+   trois tirets. *Faux, corrigé à la huitième version (§ 19, point 1) : le Roboto des pages n'a pas de tiret
+   insécable ; Chromium le dessinait dans une autre police (Liberation Sans ici), plus large que le tiret de Roboto
+   (4,50 px CSS au lieu de 3,73). Les plages et les noms d'image sont maintenant tenus sur une ligne par un bloc qui
+   ne se coupe pas, avec le tiret ordinaire ; les liants, qui n'allaient qu'autour d'un tiret entre deux nombres
+   (« 30–35° »), n'y servent plus.*
 9. **Espaces insécables restants.** Les titres des sept groupes de `index.html` passent par `tie` (« Conditions
    d'affichage », « Risque d'avalanche », « Rando Hiver ») ; l'étiquette « cap 265° W » de `18-points-cardinaux` est
    liée. Les textes du téléphone de `07-cle`, `07-Q9B-camptocamp` et `07-Q9C-relais` restent ceux de l'application.
 10. **La phrase pour l'utilisateur.** Dans Q3 : en thème clair, les cases absentes de l'exemple (1, 4 et 5) font 1,14
     à 1,84:1 sur le fond #D3EEEC du bandeau, et le filet du 1 1,16:1 (couleur rendue #E0D9C0) ; en sombre, elles se
-    voient ; la planche `05-cases` les montre toutes.
+    voient ; la planche `05-cases` les montre toutes. *Vrai pour l'échelle B seulement, précisé à la huitième version
+    (§ 19, point 2) : de 1,01 à 1,84:1 selon l'échelle, 2,20:1 pour le gris du 5 de A.*
 
 **La note sur N1.** À la question de sa suite (« … jeux de couleur pour les risques de 1 à 5 ou »), l'utilisateur a
 répondu le 2026-12-09, par la session maître : « Rien ». La note s'arrête donc là ; les jeux de couleurs de la
@@ -687,6 +698,65 @@ livrés (72,7 Mo). Ont changé : `05-A-couleurs`, `05-Q5B-heure`, `05-Q5C-matin`
 `08-ign-bulletin`, `15-calques-A`, `15-calques-A-modifie`, `15-calques-B` et `15-fiche` ; `05-cases` est nouvelle ;
 les 38 autres sont identiques à ceux de la sixième version. Reste non vérifié (§ 8), comme pour la sixième : le rendu
 sur un téléphone (contrastes calculés, non mesurés sur un écran), le bandeau d'alerte en thème sombre (aucune
+capture), l'ordre de dessin des feuilles et du bandeau et le panneau au-dessus du clavier (déduits du code), le tracé
+d'une zone dans Croquis, les cartes calculées, le calendrier, les sources et les poids.
+
+## 19. Le contre-essai de la septième version et ce que j'en ai fait
+
+Contre-essai de 83aa8a3 : les 10 points du § 18 corrigés ; 4 défauts mineurs et une vérification, repris ci-dessous.
+Mesures dans Chromium (en px CSS, un par dp) et sur les PNG livrés (2 px par dp) ; contrastes selon WCAG 2.
+
+1. **Noms d'image coupés.** Trois légendes coupaient un nom d'image à son tiret en fin de ligne : `05-cases` dans
+   `05-A-couleurs` (« planche 05- » / « cases »), `06-bulletin` dans `05-B-couleurs` et `15-calques-A` dans
+   `15-calques-B`. Tous les noms d'image des légendes (15, dans 12 légendes ; aucun titre n'en a) sont maintenant
+   tenus sur une ligne, et ces trois ne sont plus coupés. Pas par le tiret insécable U+2011 que demandait le
+   contre-essai : en le mettant, j'ai vu que le Roboto des pages n'en a pas. Chromium le dessine dans la police de
+   secours du système (Liberation Sans ici), plus large (4,50 px CSS au lieu de 3,73 pour le tiret de Roboto), et un
+   nom copié d'une légende n'aurait plus été celui du fichier. `tie` met donc chaque nom d'image dans un bloc qui ne
+   se coupe pas (`<span class="tie">`, `white-space:nowrap`), avec le tiret ordinaire. Il fait de même pour les
+   plages de nombres (« 58-70 % », « 30-35° »), que la septième version liait par ce tiret insécable : la phrase du
+   § 18, point 8 (« Roboto le dessine comme le tiret ordinaire ») était fausse, corrigée en italique. `capture.js`
+   signale maintenant un nom d'image coupé : sur le HTML de la septième version, il retrouve ces trois coupures et
+   aucune autre.
+2. **Les contrastes de la question 3.** Q3 donnait les chiffres de l'échelle B comme s'ils valaient pour toutes, et
+   « 4,5:1 au moins » sans son exception. Elle dit maintenant : les cases absentes de l'exemple (1, 4 et 5) font 1,14
+   à 1,84:1 sur le fond #D3EEEC pour l'échelle B, et le filet du 1 1,16:1 ; de 1,01 à 1,84:1 selon l'échelle (A 1,11
+   à 1,62:1, B 1,04 à 1,84:1, C 1,01 à 1,43:1), 2,20:1 pour le gris du 5 de A ; le chiffre fait 4,5:1 au moins, sauf
+   sur le 5 de A, blanc cerné de noir, 4,00:1 contre ses carrés rouges. Chiffres recalculés. La spec (§ 5.10) donne
+   aussi ce 4,00:1, et le 5,25:1 du cerne noir contre le rouge ; le § 18, point 10, est précisé en italique.
+3. **L'étiquette « Dessiné ».** `05-cases` portait « Dessiné », que la règle des étiquettes ne définissait pas. La
+   règle définit maintenant **Dessiné : planche** : une planche, hors de l'écran, sans téléphone ni rien d'une
+   capture. La règle 1 dit qu'un « Proposé » peut être une planche, et la règle 3 ce que veut dire un écran proposé
+   sans étiquette de fabrication : dessiné sur une capture, sans carte calculée. Les deux planches la portent :
+   `05-cases`, et `18-points-cardinaux` (les lettres des versants sur deux roses), qui n'en avait aucune ; ses
+   étiquettes passent sur deux lignes (30 dp de plus). `check` vérifie maintenant que toute étiquette autre qu'un
+   choix est définie, en gras, dans la règle de `questions.md` : sur la septième version, il relève « Dessiné ».
+4. **« fiche » dans la spec.** Aucune fiche ne dessine de cases : la fiche de la couche (`06-fiche-risque`) donne les
+   niveaux en texte, sur sa ligne Bulletin. Le § 5.10 dit maintenant : 34 × 19 dp dans le bandeau, 30 × 22 dp dans la
+   feuille du bulletin, les deux seuls endroits qui en dessinent. Même erreur au § 18, point 2 (« Bandeau, fiche et
+   bulletin ») : corrigée en italique.
+5. **« Chamonix – Zermatt ».** Le § 18, point 8, annonçait des liants (U+2060) « autour d'un tiret
+   demi-cadratin » : `tie` ne les mettait qu'entre deux nombres (« 30–35° »), et le titre de `11-pays-actuel` gardait
+   ses espaces ordinaires. Des liants n'y auraient rien fait, les espaces restant des coupures possibles. Le titre
+   n'était pas coupé, mais rien ne l'empêchait de l'être. `tie` met maintenant une espace insécable avant un tiret
+   demi-cadratin entouré d'espaces : il reste en fin de ligne, jamais en tête (titre de `11-pays-actuel`, sur sa
+   carte et dans `index.html`). `capture.js` signale un tel tiret en tête de ligne, et lit aussi les titres de
+   `index.html`. Les liants sont partis avec le tiret insécable (point 1).
+
+Toujours en attente, sans rien dessiner : la question 9 de la session « Soleil, ombre du relief, vue d'ici »
+(couches de pentes) et les licences des cartes (SnowBase Map d'OpenSnowMap, SCAN 25) ; les cartes des images ne
+changent pas.
+
+Contrôle final : `preview_screens.py check` → « 49 images, 45 options, 58 choice tags, 24 slopes in ° and %, no
+problem » ; `capture.js` → « typography: no problem » (49 écrans et `index.html`) ; nouvelle capture des 49 écrans
+identique au pixel près aux PNG livrés (72,7 Mo). Ont changé depuis la septième version : `05-A-couleurs`,
+`05-B-couleurs` et `15-calques-B` (le nom d'image entier, et la suite de la légende recoupée) ; `05-cases` et
+`18-points-cardinaux` (étiquette) ; `08-B-ign-niveaux`, `08-ign-bulletin`, `15-calques-A` et `15-fiche` (le tiret de
+Roboto dans les plages : la suite de ces lignes se décale de 0,77 px CSS vers la gauche par tiret) ; `02-A-ajout`,
+`02-A-panneau`, `05-Q4B-versants`, `05-Q5B-heure`, `06-fiche-risque` et `15-calques-A-modifie` (le nom d'image dans
+un bloc : lettres à 0,02 px CSS près, quelques centaines de pixels de lissage) ; les 34 autres sont identiques.
+Aucune autre coupure de ligne ne change (relevé ligne à ligne). Reste non vérifié (§ 8), comme pour la septième : le
+rendu sur un téléphone (contrastes calculés, non mesurés sur un écran), le bandeau d'alerte en thème sombre (aucune
 capture), l'ordre de dessin des feuilles et du bandeau et le panneau au-dessus du clavier (déduits du code), le tracé
 d'une zone dans Croquis, les cartes calculées, le calendrier, les sources et les poids.
 
