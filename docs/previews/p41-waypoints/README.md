@@ -3,8 +3,9 @@
 Conception de P41.14 et P41.15 (photos des waypoints, partage, groupe, sauvegarde ; création et effacement depuis la
 bibliothèque). Rien de ce dossier n'entre dans l'application.
 
-- `index.html` : les 77 aperçus, rangés par sujet, avec les choix du 9 décembre (« choisie », « non retenue », Q17 et
-  Q18 à trancher) ; `img/` : leurs PNG (822 × 1828, 2 px par dp).
+- `index.html` : les 84 aperçus, rangés par sujet en 15 sections, avec les choix du 9 décembre (« choisie », « non
+  retenue ») et les cinq questions encore ouvertes, Q17, Q17 bis, Q18, Q19 et Q20 (l'état d'aujourd'hui, puis une image
+  par variante, la recommandée en premier) ; `img/` : leurs PNG (822 × 1828, 2 px par dp).
 - `assets/` : scripts de dessin des aperçus (`p41.js`, `p41-ui.js`, `p41-ecrans.js`, `kit.js`, `icones.js`), barres
   d'état, liste de la bibliothèque sans menu, photos de `07-qualite`.
 - `outils/` : scripts qui font les barres d'état et la liste sans menu.
