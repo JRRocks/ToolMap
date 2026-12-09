@@ -601,7 +601,8 @@ dans le bulletin.
 (`06-bulletin`, 30 × 22 dp), la page du bulletin complet (`06-bulletin-complet`, 30 × 22 dp) et la légende commune
 des couches, dans sa section « Risque d'avalanche » (34 × 19 dp, celles du bandeau ; dessinée par la session des
 couches, `calques-donnees.md` § 3.6). La fiche de la couche donne les niveaux en texte, sur sa ligne Bulletin.
-Planche `05-cases` : chaque niveau des échelles B, A et C, au bulletin puis absent, en clair et en sombre.
+Planche `05-cases` : chaque niveau des échelles B, A et C, au bulletin puis absent, en clair et en sombre. Partout,
+les mêmes règles :
 
 - un niveau du bulletin : sa couleur pleine, cerclée de 2 dp dans la couleur du texte du bandeau (#122027 en
   clair, #DDE7EA en sombre ; en sombre, cet anneau détache aussi les cases sombres, comme le 5 de B, à 1,33:1 sur le
