@@ -4,7 +4,8 @@ Propositions A1 et A2 du 2026-12-07, retenues le 2026-12-08 (`docs/plan-proposit
 2026-12-08 : **rien n'est codé**. Spec : `docs/specs/app-update.md` ; mesures et découpage : `rapport.md`.
 
 Aperçus : `index.html` (à ouvrir dans un navigateur ; `#04-autorisation`, par exemple, à la fin de l'adresse n'en
-montre qu'un) et `img/` (412 px de large, facteur 2). Thème de nuit de l'application (« Crête »). Le fond de carte et
+montre qu'un) et `img/` (412 px de large, facteur 2). Les textes y ont la taille qu'ils auront sur le téléphone
+(1 px de l'aperçu pour 1 dp). Thème de nuit de l'application (« Crête »). Le fond de carte et
 les coordonnées sont inventés ; la version 0.4.293, la date du 15 décembre et les phrases des « Nouveautés » sont des
 exemples ; les tailles (34 Mo, 83 Mo) sont mesurées. Le **cadre orange en pointillés** ne sert qu'à l'aperçu : il
 montre ce qui change dans un écran qui existe déjà ; une fenêtre entièrement nouvelle n'en a pas.

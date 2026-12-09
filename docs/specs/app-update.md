@@ -423,7 +423,8 @@ l'est, vérifiée à son tour.
 - Le QR code et le lien fixe (`releases/latest/download/ToolMap.apk`, ADR-137) donnent toujours la dernière version. La
   page dit maintenant pour quels téléphones elle est, sous le lien (aperçu `30` ; avant : l'aperçu validé
   `docs/previews/partager-app/img/03-A-page.png`, dont `30` à `32` gardent les mesures, QR de 320 dp aux coins
-  arrondis et lien compris) : « 📱 Pour Android 8 ou plus ».
+  arrondis et lien compris, sauf le titre de la barre, à 56 dp du bord comme le dessine `ToolMapTopBar` et non à
+  68 dp) : « 📱 Pour Android 8 ou plus ».
   L'exigence est celle de la dernière release, lue à la dernière recherche (§ 3.8) et gardée dans les préférences
   `updates` ; si ToolMap est lui-même la dernière version, c'est la sienne (`applicationInfo.minSdkVersion`) ; inconnue
   (aucune recherche faite, mode hors ligne, release sans la ligne du § 3.8) : pas de ligne.
@@ -563,9 +564,26 @@ téléphone. Dans un bandeau ou une fenêtre qui a une icône, l'émoji prend la
 ligne qui commence par un émoji et passe à la ligne s'aligne sous le texte (§ 3.5). Le texte d'une fenêtre garde la
 couleur que Material lui donne, `onSurfaceVariant` (#A9BAC1 dans le thème sombre), gras compris : le gras ne change que
 la graisse, comme aujourd'hui (`UpdateViews.kt:257` et `labelled`) ; seul l'intertitre « Ce qui change » est en
-`onSurface` (#DDE7EA), comme le titre. Tailles : celles de Material, comme aujourd'hui (texte `bodyMedium`, 14 sp ;
-titre `headlineSmall`, 24 sp) ; les aperçus dessinent le texte des fenêtres en 15 px (14 px dans `14` et `16`, mesurées
-sur l'émulateur) et leurs titres en 23 px : un écart de dessin, pas un changement.
+`onSurface` (#DDE7EA), comme le titre.
+
+Tailles (6e contre-essai, rapport § 15) : celles de Material, que ToolMap ne change pas (aucune `Typography` dans son
+thème) ; les aperçus les dessinent à l'échelle, 1 px pour 1 dp et 1 sp, « actuel » compris.
+
+- **Fenêtres** (l'`AlertDialog` de Material, `Controls.kt:191-215`) : titre en `headlineSmall` (24 sp, interligne
+  32 sp), texte en `bodyMedium` (14 sp sur 20 sp), boutons en `labelLarge` (14 sp, medium) ; aussi larges que leur
+  contenu, de 280 à 320 dp sur un téléphone de 411 dp (mesuré sur l'émulateur). Un titre trop long passe sur deux
+  lignes, comme « Téléchargement de la 0.4.293 » aujourd'hui. Nouveau : l'intertitre « Ce qui change » et les dates de
+  « Nouveautés » en fenêtre en `titleSmall` (14 sp sur 20 sp, medium), leurs lignes en `bodyMedium`, à 4 dp l'une de
+  l'autre comme les lignes de « Mises à jour » (`Column`, 4 dp).
+- **Bandeaux** : `titleSmall` et `bodySmall` (12 sp sur 16 sp), comme aujourd'hui (`UpdateViews.kt:80` et `84`).
+- **Page « Nouveautés »** : la barre du haut de ToolMap (`ToolMapTopBar`, titre en `titleLarge`, 22 sp) ; la version
+  en `bodyMedium` ; les dates en `titleMedium` (16 sp sur 24 sp, medium, couleur `primary`) ; les lignes en
+  `bodyLarge` (16 sp sur 24 sp).
+- **« Partager l'app »** : la ligne « 📱 … » en `bodyMedium` ; « Envoyer ma version » en `titleMedium` sur `bodyMedium`.
+- **Notifications** : le modèle d'Android (titre 14 sp, texte 14 sp sur 20 sp, en-tête 12 sp) ; ToolMap n'y règle
+  aucune taille.
+- **Émojis** : dans une ligne, à la taille de son texte ; à la place d'une icône de 24 dp (bandeau, fenêtre, carte de
+  « Envoyer ma version »), en 20 sp, soit environ 22 dp de dessin (mesuré).
 
 | Où | Texte | Aperçu (avant) |
 |---|---|---|

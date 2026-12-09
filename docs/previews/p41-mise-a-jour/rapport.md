@@ -22,7 +22,8 @@ P41.20 seulement, `docs/specs/ui-index.md` et `docs/RECETTE.md`.
 | 18 aperçus de plus (20 à 37) : textes courts avec émojis, téléphone trop ancien, « Partager l'app » ; la page « Nouveautés » avant / après (33, assemblée à partir des images 15 et 20) | `index.html`, `img/` | 0b34358, 849fff3 |
 | Spec : variantes A retenues ; § 3.8, vérifier que la version va sur le téléphone ; § 3.9, « Partager l'app » ; règles d'écriture des « Nouveautés » ; textes récrits (§ 6) | `docs/specs/app-update.md` | 849fff3, dernier commit |
 | Contre-essai de la session maître sur la 3ᵉ version (20 points, fin du rapport) : 16 aperçus refaits (03, 09, 12, 20 à 24, 28 à 32, 35 à 37), 2 de l'état actuel ajoutés (38, 39), le montage 33 refait et décrit dans la page ; spec, questions et rapport accordés | `index.html`, `img/`, `questions.md`, `docs/specs/app-update.md` | 1d9f3a0, 713d71d |
-| Contre-essai de la session maître sur la 4ᵉ version (10 points, § 14) : une release sans la ligne de vérification n'est plus proposée ; 16 aperçus refaits (04, 06, 09, 16 à 18, 20, 22, 23, 28, 29, 31, 33, 34, 36, 39) ; spec, questions et rapport accordés | `index.html`, `img/`, `questions.md`, `docs/specs/app-update.md` | fec0579, dernier commit |
+| Contre-essai de la session maître sur la 4ᵉ version (10 points, § 14) : une release sans la ligne de vérification n'est plus proposée ; 16 aperçus refaits (04, 06, 09, 16 à 18, 20, 22, 23, 28, 29, 31, 33, 34, 36, 39) ; spec, questions et rapport accordés | `index.html`, `img/`, `questions.md`, `docs/specs/app-update.md` | fec0579, b7461e1 |
+| Contre-essai de la session maître sur la 5ᵉ version (tailles des textes, § 15) : chaque texte dessiné à la taille et à l'interligne du composant qui l'affichera ; 37 aperçus refaits (tous sauf 19) ; spec § 6 et § 3.9 ; une phrase dans les questions | `index.html`, `img/`, `questions.md`, `docs/specs/app-update.md` | 5abe537, dernier commit |
 | Ce rapport | `rapport.md` | 72dfb51, dernier commit |
 
 **Les aperçus de l'état actuel** sont des reconstitutions fidèles du code de la 0.4.292 (`UpdateViews.kt`,
@@ -758,5 +759,87 @@ dessinent depuis la première version le texte des fenêtres en 15 px et leurs t
 tour. Images changées : 04, 06, 09, 16, 17, 18, 20, 22, 23, 28, 29, 31, 33, 34, 36 et 39, chacune regardée après le
 dernier rendu ; les 23 autres sont identiques à l'octet près à 1d9f3a0. Aucun émoji nouveau ; la plus longue ligne des
 « Nouveautés » fait toujours 66 caractères.
+
+## 15. Contre-essai de la 5ᵉ version (fec0579, b7461e1) : la taille des textes
+
+2026-12-09, point de la session maître : les aperçus ne dessinaient pas les tailles du code (titre des fenêtres en
+23 px, leur texte en 15 px avec un interligne de 1,45, boutons en 15 px, sous-titre du bandeau en 12,5 px…). Corrigé
+dans 5abe537 (aperçus) et dans le commit de ce paragraphe (spec, rapport, et l'image 03 retouchée après la mesure,
+ci-dessous) ; l'écart laissé au § 14 (« En plus ») est fermé.
+
+**La règle.** ToolMap ne change pas la typographie de Material (aucune `Typography` dans son thème). Chaque texte d'un
+aperçu est maintenant dessiné à la taille, à l'interligne, à la graisse et à l'espacement des lettres du composant qui
+l'affichera, à l'échelle de 1 px pour 1 dp et 1 sp (l'image fait 412 px de large, le téléphone 411 dp), « actuel »
+compris : les styles de Material pour l'écran de ToolMap, ceux d'Android pour ses écrans à lui (fenêtre d'installation,
+notifications, volet, écran d'accueil). Les espacements qui vont avec suivent aussi le code. La spec § 6 donne la règle
+et les styles des éléments nouveaux. Seuls la légende au-dessus de chaque image, l'avis « Schéma… », le graphique 19 et
+la note du montage 33 gardent leurs tailles : ils ne seront pas dans l'application.
+
+**Ce que suit chaque texte (avant → maintenant, en px de l'aperçu = dp ou sp).**
+
+| Où (images) | Composant du code | Avant | Maintenant |
+|---|---|---|---|
+| Fenêtres : titre (02, 04 à 08, 10, 11, 14, 16 à 18, 22, 26, 28, 29, 34, 35, 37, 39) | `AlertDialog` de Material (`Controls.kt:191-215`) : `headlineSmall` | 23 sur 28,75, puis 14 | 24 sur 32, puis 16 |
+| Fenêtres : texte | `bodyMedium` | 15 sur 21,75 | 14 sur 20, espacement 0,25 |
+| Fenêtres : boutons | `labelLarge`, 40 dp de haut dans une cible de 48, 8 dp entre deux, 12 entre deux rangs | 15 ; 4 entre deux | 14 ; 8 entre deux, 20 visibles entre deux rangs (11) |
+| Fenêtres : icône, marges | icône 24 dp puis 16 ; texte puis 24 ; marges 24 | icône 26 puis 14 ; 22 ; bas 18 | 24 puis 16 ; 28 (24 + 4 de la cible) ; 24 + 4 |
+| Fenêtres : largeur | 280 à 320 dp, celle du contenu (mesuré : 320 dp sur l'émulateur) | 348 pour toutes | 320, et 280 pour 05 ; « Téléchargement de la 0.4.29x » passe sur deux lignes (02, 06 à 08, 35), comme sur l'émulateur |
+| « Mises à jour » (17, 18, 22, 28) | deux `Text` à 4 dp (`Column`, `UpdateViews.kt:135-148`) ; « Rechercher au lancement » 12 + 4 dp dessous, rang de 32 dp | un texte et un retour à la ligne ; 15 | deux lignes à 24 dp l'une de l'autre ; 14 sur 20 |
+| « Ce qui change » (18, 22), dates en fenêtre (16) | nouveau : `titleSmall`, lignes en `bodyMedium` à 4 dp (spec § 6) | 14,5 ; lignes 14,5 sur 20,3 à 7 | 14 sur 20 medium ; 14 sur 20 à 4 |
+| Téléchargement (06 à 08, 10, 35, 37) | barre de 4 dp, 4 dp dessus, 8 dessous ; chiffres en `bodyMedium` (`UpdateViews.kt:206-222`) | 6 et 10 ; 15 | 4 et 8 ; 14 sur 20 |
+| Bandeau (01, 13, 21, 25, 27) | `MapPill` : `titleSmall`, `bodySmall` (`UpdateViews.kt:80`, `84`) ; `TextButton` ; bouton ✕ de 48 dp, icône 24 en `onSurface` | 14 ; 12,5 ; ✕ 40 et 22 en `onSurfaceVariant` ; à 140 px du haut, 13 des bords | 14 sur 20 ; 12 sur 16 ; ✕ 48 et 24 en `onSurface` ; 8 dp sous les pastilles (126), 12 des bords |
+| Barre du bas (toutes les cartes) | `MainMenu.kt:338-441` : 76 dp, icône 24 dans 56 × 32, 4 dp, `labelMedium` | libellés 15, icônes 26 | 12 sur 16, espacement 0,5 ; icônes 24 |
+| Point rouge de « Menu » | 10 dp cerclés de 2 dp, à 2 dp du haut et 13 dp de la fin de la boîte de l'icône ; couleur `error` du thème de nuit | 10 dp à + 9 / 18 ; #F2564B | point de 6 dp dans son anneau, à + 5 / 14 ; #F2B8B5 (l'`error` de Material : `Theme.kt` n'en pose pas) |
+| Pastilles de la carte (toutes les cartes) | `MapInfoBoxes.kt:379-434` : 32 dp, 13 sp sur 18, chiffre en medium, mots en `onSurfaceVariant`, icône 16, 6 dp entre deux | 17 ; 37 de haut ; icône 22 ; barre d'échelle 46 | 13 sur 18 ; 32 ; 16 ; 63 dp pour 500 m au 1:50 000 |
+| « Nouveautés » d'aujourd'hui (14) | fenêtre, texte en `bodyMedium` | titre 23 ; texte 14 sur 20 (déjà mesuré sur l'émulateur) | titre 24 sur 32 ; texte inchangé |
+| « Nouveautés » en page (15, 20, 33) | `ToolMapTopBar` (`TopAppBar` : `titleLarge`, titre à 56 dp du bord) ; nouveau : version en `bodyMedium`, dates en `titleMedium`, lignes en `bodyLarge` | titre à 68 ; 15 ; 16 ; 16 sur 22,7 ; émojis 17 | titre à 56 ; 14 sur 20 ; 16 sur 24 medium ; 16 sur 24, espacement 0,5 ; émojis 16 |
+| « Partager l'app » (30 à 32) | `ShareAppScreen.kt` (consigne 16 sur 21,6 et lien 15 sur 20,7, déjà justes) ; barre du haut ; nouveau : ligne en `bodyMedium`, carte en `titleMedium` sur `bodyMedium` | titre de la barre à 68 ; ligne 15 sur 21 ; carte 16 et 13,5 ; émoji 24 | titre à 56 ; 14 sur 20 ; 16 sur 24 et 14 sur 20 ; émoji 20 |
+| Fenêtre d'Android (03) | mesurée sur la capture « Permission required » de `docs/previews/p31-mise-a-jour-emulateur.html` | 360 de large ; texte 14,5 ; boutons 15 ; appli 6 sous le titre | 348 ; titre 24 sur 28, à 31 dp du haut ; appli à 83 dp, icône 40, nom 16 à 12 dp ; texte 14 sur 20, 28 dessous ; boutons 14, 32 dessous |
+| Notifications (09, 12, 23, 24, 36, 38) | modèle d'Android (AOSP : `notification_title_text_size` 14 sp medium, `notification_text_size` 14 sp sur 20, en-tête 12 sp ; marges 16 dp, coins 28, cercle de 24 dp, grande icône 48) | en-tête 12,5 ; titre 15,5 ; texte 14 sur 18,9 ; actions 14,5 ; « · » | 12 sur 16 ; 14 sur 20 medium ; 14 sur 20 ; 14 ; « • » entre l'appli et l'heure, comme Android |
+| Volet (09, 23, 36, 38) | SystemUI d'Android 14 : heure 14 sp agrandie 2,57 fois, date 14 sp | 42 ; 14,5 | 36 ; 14 |
+| Écran d'accueil (12, 24) | barre d'état 14 sp ; noms des applis 12 sp (Launcher3, profil « Large Phone » : icônes 56 dp) | 13,5 ; 12,5 | 14 ; 12 sur 16 ; l'heure (64) et la date (16) du milieu sont un décor, sans composant : gardées |
+| Émojis | dans une ligne : la taille de son texte ; à la place d'une icône de 24 dp : 20 sp, environ 22 dp de dessin (mesuré : 1,1 fois la taille) | 21 dans les bandeaux, 28 en tête de fenêtre, 24 dans la carte | 20 partout où ils remplacent une icône |
+
+**Les mesures.** Captures de l'émulateur (1080 × 2400, réduites à 432 × 960 : 1,05 px par dp) contre les nouvelles
+images (2 px par dp) ; lignes d'encre trouvées par seuil, positions en dp depuis le bord haut de la fenêtre, relevé au
+pixel sur chaque capture ; à 1,5 dp près (flou du JPEG, seuils).
+
+| Écran | Mesure | Émulateur | Aperçu |
+|---|---|---|---|
+| « Mises à jour » (17) | largeur ; hauteur | 320 ; 261,0 | 320 ; 260,0 |
+| | titre : haut, hauteur d'encre, largeur de « Mises à jour » | 30,5 ; 22,9 ; 127,6 | 30,0 ; 23,0 ; 127,5 |
+| | d'une ligne de version à l'autre (20 + 4 dp) | 24,7 | 23,5 |
+| | rang de l'interrupteur : haut, hauteur ; boutons : haut, hauteur | 133,3 ; 31,4 ; 193,3 ; 40,0 | 132,0 ; 32,0 ; 192,0 ; 40,0 |
+| « Téléchargement interrompu » (02) | hauteur ; titre sur deux lignes : largeur de la 1ʳᵉ, de l'une à l'autre | 240,0 ; 226,7 ; 33,4 | 240,0 ; 227,5 ; 32,5 |
+| | texte : 1ʳᵉ ligne, de ligne en ligne ; boutons | 108,6 ; 20,0 ; 186,7 | 108,5 ; 20,0 ; 186,5 |
+| Téléchargement (06) | barre ; « 21 Mo / 34 Mo » ; bouton ; hauteur | 108,6 ; 124,8 ; 182,9 ; 236,2 | 108,0 ; 125,0 ; 182,5 ; 236,0 |
+| Bandeau (01) | titre : largeur ; du haut du titre à celui du sous-titre | 170,5 ; 19,1 | 175,5 ; 18,5 |
+| Barre du bas (01) | libellés : haut ; largeurs de « Menu », « Cartes », « Traces », « Position » | 50,5 ; 29,5, 36,2, 37,1, 46,7 | 51,5 ; 29,5, 36,5, 37,5, 45,5 |
+| Pastilles (01) | de l'une à l'autre | 38,1 | 38,0 |
+| Fenêtre d'Android (03) | largeur ; titre ; appli ; 1ʳᵉ ligne du texte ; de ligne en ligne ; boutons, 40 dp sous la dernière ligne | 348 ; 31,4 ; 82,9 ; 156,2 ; 20,0 ; 258,1 (3 lignes) | 348 ; 31,0 ; 83,0 ; 155,5 ; 20,0 ; 297,5 (5 lignes, soit 257,5 pour 3) |
+| Notification (38 ; capture de `docs/previews/p21-notification-emulateur.html`) | en-tête (« ToolMap », 46 dp de large : 12 sp) ; titre et texte, hauteur d'encre ; de ligne en ligne | 12 sp ; 13,7 ; 20,5 | 12 ; 13,5 ; 20,0 |
+
+Les largeurs : le Roboto de Chromium dessine de 0 à 3 % plus large que le téléphone (0 % pour « Mises à jour », + 2,9 %
+pour le titre medium du bandeau) ; aucune image n'en dépend, le titre du bandeau tient toujours sur une ligne. Ces
+mesures ont trouvé deux écarts des aperçus, corrigés : dans les fenêtres, la marge sous le titre se confondait avec
+celle au-dessus de la barre de progression, qui montait de 4 dp (06 à 08, 10, 35, 37) ; le titre de la fenêtre
+d'Android (03) était 2 dp trop haut. Méthode (scripts Python et Pillow) : celle du § 13.
+
+**Les images.** 37 refaites : toutes sauf 19, identique à l'octet près ; 33 réassemblée à partir des nouvelles 15 et
+20. Chacune regardée après le dernier rendu : aucun texte hors de sa boîte, les deux boutons de 11 sur deux rangs comme
+Material les place quand ils ne tiennent pas sur un (« Après l'enregistrement », puis « Installer maintenant »), 05 à la
+largeur la plus petite de Material (280 dp), une espace insécable dans « 34 Mo » de 18 et 22, où la ligne se coupe
+maintenant avant « 34 ». Sans changement de texte ni de couleur, sauf le point rouge (ci-dessus) et le « • » des
+notifications.
+
+**La spec et les questions.** Spec § 6 : la règle et les styles (à la place de la phrase sur l'écart de dessin).
+Spec § 3.9 : le titre de la barre de « Partager l'app » à 56 dp, comme `ToolMapTopBar` (le `TopAppBar` de Material) le
+place et comme le montre la capture de « Cartes disponibles » (`docs/previews/design-00-style-emulateur.html`, 57 dp),
+et non à 68 comme dans l'aperçu validé de `partager-app`. Questions : une phrase en tête, « Les textes y ont la taille
+qu'ils auront sur le téléphone (1 px de l'aperçu pour 1 dp) ».
+
+**La CI.** Le run de b7461e1 a échoué sur le délai des tests unitaires, sans rapport avec ces documents (cache des
+Actions plein, téléchargement de Robolectric bloqué : message de la session maître) ; pas relancé, comme demandé. Le
+push de ce point la relance.
 
 Conception prête, en attente des choix

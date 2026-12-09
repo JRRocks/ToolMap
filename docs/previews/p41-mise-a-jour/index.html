@@ -113,10 +113,12 @@
   .dialog.tall .scroll { flex: 0 1 auto; min-height: 0; max-height: none; letter-spacing: .25px; }
   .dialog.tall .scroll.fits::after { display: none; }
 
-  /* Android's own dialog (package installer, Material You, night). */
+  /* Android's own dialog (package installer, Material You, night), as measured on the emulator capture of
+     docs/previews/p31-mise-a-jour-emulateur.html: 348 dp wide, title 24 sp from 31 dp, the app 83 dp from the top, the
+     text 28 dp under it in 14 sp on 20 sp, the buttons 32 dp under the text with 20 dp of padding. */
   .sysdlg { position: absolute; left: 32px; right: 32px; top: 50%; transform: translateY(-50%); background: #2B2C31; border-radius: 28px; padding: 24px; box-sizing: border-box; }
-  .sysdlg .dt { color: #E4E2E6; font-size: 24px; line-height: 28px; padding-bottom: 0; }
-  .sysapp { display: flex; align-items: center; gap: 12px; margin: 30px 0 28px; font-size: 16px; line-height: 24px; color: #E4E2E6; }
+  .sysdlg .dt { color: #E4E2E6; font-size: 24px; line-height: 28px; padding: 2px 0 0; }
+  .sysapp { display: flex; align-items: center; gap: 12px; margin: 29px 0 28px; font-size: 16px; line-height: 24px; color: #E4E2E6; }
   .sysapp svg { width: 40px; height: 40px; flex: none; }
   .sysdlg .db { color: #C6C5CA; }
   .sysdlg .acts { margin: 32px 0 0; gap: 12px; }
