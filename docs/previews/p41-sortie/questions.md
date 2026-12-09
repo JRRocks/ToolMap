@@ -372,7 +372,7 @@ est hors de vue. À l'ouverture du panneau, « Cartes » est repliée, et son so
 Pentes (montagne), OpenTopoMap · 2 sur 2 ») ; dépliée, sa liste, limitée à 216 dp, part du haut : ses trois premières
 lignes prennent environ 212 dp, et de la quatrième, « Altitudes (soleil, vue) », on ne voit que le trait qui la sépare.
 Le banc de rendu l'a fait défiler jusqu'en bas : en 7d et 7e, IGN Pentes est passée au-dessus (le petit trait rouge sous
-« 2 sur 2 » est le bas de son repère de zoom). Avec A, les 11,4 Mo de la ligne s'ajoutent donc au total sans qu'elle se
+le résumé est le bas de son repère de zoom). Avec A, les 11,4 Mo de la ligne s'ajoutent donc au total sans qu'elle se
 voie.
 
 La ligne d'aujourd'hui annonce 720 Ko pour ses 36 tuiles : tant que moins de 20 tuiles d'une source sont enregistrées,
