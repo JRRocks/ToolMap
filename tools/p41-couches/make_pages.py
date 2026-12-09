@@ -13,16 +13,28 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from pages_core import *  # noqa: F401,F403,E402
 from pages_core import CHROME, svg_clip_path  # noqa: E402
-from capgeo import ROUTE_CHROME, ROUTE_PANEL_TOP, ROUTE_PILLS_BOTTOM, ROUTE_RING  # noqa: E402
+from capgeo import BOX_R, ROUTE_CHROME, ROUTE_PANEL_TOP, ROUTE_PILLS_BOTTOM, ROUTE_RING  # noqa: E402
 
 OUT = os.path.join(REPO, "docs", "previews", "p41-couches", "index.html")
 F = json.load(open(sys.argv[1]))
 R = json.load(open(sys.argv[2]))
 ZONES = R["zones"]
 ZID = {z["id"]: z for z in ZONES}
-CEN = F["centre"]
-ANT = F["antennas"]
-LT = CAPS + "rando-hiver-z14-sans-snowbase.jpg"
+CEN = F["centre"]  # the point central of the view of Le Tour (« Rando Hiver » on OpenStreetMap, 03-…-montagne)
+CW = F["calc_weight"]  # « Calculer ici » for a screen: tiles and Mo of altitudes (compose_captures.calc_weight)
+# Since 2026-12-09 (rule 11 of the plan, answer 1 a on the licences of the maps), no image shows the IGN SCAN 25: the
+# maps are OpenStreetMap at Chamonix (1:21,036 and 1:42,071) and at L'Alpe d'Huez, and IGN Pentes; at Le Tour,
+# « Rando Hiver » on OpenStreetMap (osm-z14-ign-pentes-30.jpg, a capture of the main session of 2026-12-09).
+CPE, CPE_D = CAPS + "carte-position-eteinte.jpg", CAPS + "carte-position-eteinte-sombre.jpg"
+CHAM, CHAM_D = AS + f"chamonix-{OP}-A.jpg", AS + f"chamonix-{OP}-A-sombre.jpg"  # with the network layer
+COUV, COUV_D = AS + "couverture-A.jpg", AS + "couverture-A-sombre.jpg"  # the favourite under its quiet zones
+SUN_1300, SUN_1355 = AS + "ombre-1300.png", AS + "ombre-1355.png"  # its layer of the sun, over the zones
+CARTE = CAPS + "carte.jpg"  # OpenStreetMap at Chamonix, 1:42,071: the quiet zones
+UI_SHEET, UI_COND = AS + "ui-fiche-calque.png", AS + "ui-conditions.png"  # the UI of two captures, without their map
+# The invented quiet zones at Chamonix (route.json « ch2_zones »), in the pixels of the two scales.
+Z42 = [dict(z, px=z["px42"]) for z in R["ch2_zones"]]
+Z21 = [dict(z, px=z["px21"]) for z in R["ch2_zones"]]
+CH_ANT = F["chamonix_antennas"]
 
 # Credits of what each figure shows (rapport § 2.8, licences read on 2026-12-09): the maps of the captures (taken on
 # 2026-12-08, the date of their tiles: the update dates of the records of the Géoplateforme could not be read) and the
@@ -30,17 +42,23 @@ LT = CAPS + "rando-hiver-z14-sans-snowbase.jpg"
 SHOWN = "tuiles affichées le 08/12/2026"
 OSM = "© contributeurs OpenStreetMap, données sous ODbL (openstreetmap.org/copyright)"
 PENTES = "IGN Pentes © IGN (Licence Ouverte 2.0)"
-PISTES = ("Pistes Layer : données © contributeurs OpenStreetMap (ODbL, openstreetmap.org/copyright) et "
-          "www.opensnowmap.org (CC BY-SA)")
-TRACES = "traces de ski de randonnée © Fondation Petzl (Licence Ouverte), outil Yéti de l'ENSG"
-SNOWBASE = "SnowBase Map © www.opensnowmap.org (CC BY-SA)"
-_RANDO = f"SCAN 25 Touristique © IGN – 2026 ; {PENTES} ; {PISTES} ; {TRACES}"
 NET = "antennes de l'ANFR (fichier du 03/12/2026), relief Mapzen, AWS Open Data Terrain Tiles"
+AVAL = ("risque d'avalanche : bulletin d'exemple des aperçus de p41-pente-zone (Mont-Blanc : 3 au-dessus de 2200 m, 2 en "
+        "dessous, surtout NW à E), pentes et orientations du relief Mapzen, AWS Open Data Terrain Tiles")
+SUN = ("ombre du soleil du 9 décembre 2026 à 13:00, calculée sur le relief Mapzen, AWS Open Data Terrain Tiles, "
+       "couleurs de p41-relief")
 CR = dict(
-    rando=f"Fond : « Rando Hiver » sans SnowBase Map ({_RANDO} ; {SHOWN}).",
-    rando_full=f"Fond : « Rando Hiver » ({_RANDO} ; {SNOWBASE} ; {SHOWN}).",
     osm=f"Fond : OpenStreetMap {OSM}.",
+    couverture=(f"Fond : OpenStreetMap {OSM}. Calques : réseau calculé ({NET}) ; {AVAL} ; {SUN} ; zones de quiétude "
+                "inventées."),
+    couverture_1355=(f"Fond : OpenStreetMap {OSM}. Calques : réseau calculé ({NET}) ; {AVAL} ; "
+                     f"{SUN.replace('13:00', '13:55')} ; zones de quiétude inventées."),
+    couverture_nuit=(f"Fond : OpenStreetMap {OSM}. Calques : réseau calculé ({NET}) ; {AVAL} ; ombre du soleil : rien "
+                     "après le coucher ; zones de quiétude inventées."),
     osm_ign=f"Fond : OpenStreetMap {OSM} ; {PENTES}, {SHOWN}.",
+    rando_osm=(f"Fond : « Rando Hiver » sur OpenStreetMap {OSM} ; {PENTES} à 30 % ; SnowBase Map et Pistes Layer "
+               "(données © contributeurs OpenStreetMap, ODbL, et www.opensnowmap.org, CC BY-SA) ; Traces_ski_yeti_api "
+               "(traces © Fondation Petzl, Licence Ouverte, outil Yéti de l'ENSG), tuiles affichées le 09/12/2026."),
     net=f"Réseau calculé : {NET}.",
     net_thumb=f"Réseau calculé (vignette) : {NET}.",
     zones="Zones de quiétude inventées pour l'aperçu.",
@@ -94,104 +112,151 @@ def alt(label):
     return ("alt", label)
 
 
-# Clip of the map of « Rando Hiver » (boxes, ⇄ + −, bottom bar, centre ring), for the zones and lines in SVG.
-CLIP_LT = svg_clip_path(CHROME["rando-hiver-z14"] + [RING])
-CLIP_CH = svg_clip_path(CHROME["carte-position-eteinte"] + [RING])
+# ================================================================ the pill « Légende » (answer 9 of 2026-12-09)
+# One pill for every data layer of the stack (network, avalanche, shadow of the sun, quiet zones), in the column of the
+# boxes, 6 dp (16 px) under the last one, in their style: « une pastille nommée légende qui ouvre la légende de toutes
+# les couvertures ». A tap opens the panel « Légende » (band 15). Shown when the stack holds a data layer.
+PILL_W = 300
+PILL_ICON = {False: "#163a4a", True: "#c3d3da"}  # the icons of the boxes (pin, map), sampled in both themes
+
+
+def legend_pill(y, dark=False, x=32):
+    """The pill « Légende »: a box of 32 dp (the white MapPill of the boxes, 12 dp corners, their shadow), the icon
+    legend_toggle and « Légende » in the text of the boxes."""
+    bg = D["box"] if dark else C["box"]
+    on = D["on"] if dark else C["on"]
+    sz, ls, wt = ST["box"]
+    return (f'<div class="flow" style="left:{x}px;top:{y}px;width:{PILL_W}px;height:84px;background:{bg};'
+            f'border-radius:{BOX_R}px;padding:0 0 0 29px;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.2)">'
+            f'<div class="row" style="gap:23px"><span class="ms" style="font-size:54px;width:54px;'
+            f'color:{PILL_ICON[dark]};font-variation-settings:\'FILL\' 1">legend_toggle</span><span style="font-size:{sz}px;'
+            f'letter-spacing:{ls}px;font-weight:{wt};color:{on}">Légende</span></div></div>')
+
+
+def pill_rect(y, x=32):
+    return ("rect", x, y, x + PILL_W, y + 84, BOX_R)
+
+
+# Under the boxes: two boxes (GPS off) at Chamonix 1:21,036, three (GPS on) at 1:42,071, three lowered by a modal sheet.
+PILL_CH, PILL_42, PILL_SHEET = 232, 480, 395
+CH_BOXES = CHROME["carte-position-eteinte"][:2]
+CLIP_CH = svg_clip_path(CHROME["carte-position-eteinte"] + [RING, pill_rect(PILL_CH)])
+CLIP_42 = svg_clip_path(CHROME["carte"] + [RING, pill_rect(PILL_42)])
+
+
+def clip_with(shapes, *more):
+    return svg_clip_path(list(shapes) + list(more))
+
+
+def antennas(limit=2168, shapes=CH_BOXES, base=None):
+    """The antennas of the view of Chamonix (from zoom 13, « Antennes sur la carte » on), above `limit`; the boxes
+    cut out of `base` again over them."""
+    s = "".join(antenna_marker(a) for a in CH_ANT if a["y"] < limit - 30)
+    return s + (boxes_over(base, shapes) if base else "")
+
+
+def sun_over(src, clip):
+    """The layer « Ombre du soleil » of the favourite (ombre-<hour>.png of compose_captures.py), over every map, quiet
+    zones included (answer 9 b of p41-relief: « tout au-dessus »), under the chrome: cut out as the zones are."""
+    cid, d = clip_def(clip)
+    return svg(f'{d}<g clip-path="url(#{cid})"><image href="{src}" x="0" y="0" width="1080" height="2400"/></g>')
+
+
+def couverture_map(base, dark=False, sheet_top=None, with_pill=True, sun=SUN_1300):
+    """The favourite « Couverture » on the map of Chamonix: the composed layers (network, avalanche), the quiet zones
+    over them, the layer of the sun over everything (none at night), the antennas, the pill « Légende »; sheet_top:
+    the top of a sheet over the map (clip)."""
+    shapes = CHROME["carte-position-eteinte"] + [RING, pill_rect(PILL_CH)]
+    if sheet_top is not None:
+        shapes.append(("rect", 32, sheet_top, 1047, 2400, 42))
+    clip = svg_clip_path(shapes)
+    s = img(base) + zones_svg(Z21, clip=clip) + (sun_over(sun, clip) if sun else "")
+    s += antennas(2168 if sheet_top is None else sheet_top, base=base)
+    return s + (legend_pill(PILL_CH, dark) if with_pill else "")
 
 
 # ================================================================ 03: the network on the map (Q 2, Q 9)
 def figs_network_map():
     band("2, 9", "Les couleurs du réseau sur la carte",
-         "Le réseau de <b>Free</b> (appels et SMS), <b>calculé pour de vrai</b> d'après les antennes de l'ANFR et le "
-         "relief, dessiné sur la vraie carte « Rando Hiver » au zoom 14, au-dessus d'Argentière (SCAN 25 de l'IGN, IGN "
-         "Pentes à 30 %, traces bleues, glaciers), dans le mode de fusion « Produit » : la carte est multipliée par la "
-         "couleur de chaque classe, les noms et les traits restent foncés. La pastille de légende est sous les boîtes, "
-         "là où l'application empile ses pastilles (Q 9) ; ses pastilles de couleur sont les couleurs que la carte "
-         "prend là où elle est blanche.")
-    capfig("rando-hiver-z14-sans-snowbase.jpg", [NOW],
-           "La carte aujourd'hui : « Rando Hiver » au zoom 14 au-dessus d'Argentière (SnowBase masquée), fond des "
-           "images A, B et C.", cr=credit("rando"))
-    capfig("carte-position-eteinte.jpg", [NOW], "OpenStreetMap à Chamonix, GPS éteint (deux boîtes) : fond de l'image "
-           "A sur OpenStreetMap.", cr=credit("osm"))
+         "Choix 2 a (des bleus, des hachures rouges là où rien ne passe) et 9 a (une pastille sous les boîtes, une "
+         "seule pour toutes les couches : « Légende »). Le réseau de <b>Free</b> (appels et SMS), <b>calculé pour de "
+         "vrai</b> d'après les antennes de l'ANFR et le relief, sur la carte OpenStreetMap de Chamonix, dans le mode de "
+         "fusion « Produit » : la carte est multipliée par la couleur de chaque classe, les noms et les traits restent "
+         "foncés. En ville, Free passe partout : tout est « bon ». En montagne, au Tour, sur « Rando Hiver » (capture "
+         "d'OpenStreetMap prise par la session principale le 9 décembre, au cadrage des anciennes images au SCAN 25), "
+         "les quatre classes se voient ; aussi dans la légende (image 15).")
+    capfig("carte-position-eteinte.jpg", [NOW], "OpenStreetMap à Chamonix, GPS éteint (deux boîtes) : le fond des "
+           "images de cette bande.", cr=credit("osm"))
     capfig("carte-position-eteinte-sombre.jpg", [NOW_D], "La même carte en thème sombre : seuls les boîtes et les "
            "boutons changent, la carte reste claire.", cr=credit("osm"))
-    sh = F["letour_shares"]
-    fig("03-reseau-carte-A", [reco("A · recommandé")],
-        f"<b>A</b> : des bleus, du plus foncé (bon) au plus clair (faible), et les hachures rouges du motif « Interdit » "
-        f"des croquis là où rien ne passe : des traits, quand les pentes de l'IGN sont des plages unies (rapport "
-        f"§ 12, D23). Les glaciers et les traces restent lisibles. Ici : bon {fr(sh['bon'])} %, moyen "
-        f"{fr(sh['moyen'])} %, faible {fr(sh['faible'])} %, aucun {fr(sh['aucun'])} % de l'écran.",
-        img(AS + f"letour-{OP}-A.jpg") + legend_network(330), cr=credit("rando", "net"))
-    fig("03-reseau-carte-B", [alt("B")],
-        "<b>B</b> : feu tricolore, en aplats. L'aplat vert se perd dans les forêts du SCAN 25, l'orange et le rouge "
-        "dans les pentes de l'IGN : un aplat n'a ni bord ni motif pour se distinguer (les zones de quiétude, vertes "
-        "elles aussi, ont un contour foncé et des points).",
-        img(AS + f"letour-{OP}-B.jpg") + legend_network(330, LEG_B), cr=credit("rando", "net"))
-    fig("03-reseau-carte-C", [alt("C")],
-        "<b>C</b> : rien là où l'on capte ; hachures orange (faible) et rouges (aucun). Carte nette, mais rien ne dit "
-        "où le signal est bon.",
-        img(AS + f"letour-{OP}-C.jpg") + legend_network(330, LEG_C), cr=credit("rando", "net"))
-    fig("03-reseau-carte-A-osm", [reco("A · OpenStreetMap")],
-        "A sur la carte OpenStreetMap de Chamonix (carte-position-eteinte.jpg, GPS éteint : deux boîtes seulement). "
-        "En ville, Free passe partout : tout est « bon », le bleu le plus pâle possible qui reste visible, pour que "
-        "les noms gardent leur contraste (rapport § 12, D9).",
-        img(AS + f"chamonix-{OP}-A.jpg") + legend_network(230), cr=credit("osm", "net"))
-    fig("03-reseau-carte-A-osm-sombre", [reco("A · thème sombre")],
+    sh = F["chamonix_shares"]
+    fig("03-reseau-carte-A-osm", [reco("Choix 2 a et 9 a")],
+        f"Le réseau en bleu pâle (« bon » sur {fr(sh['bon'])} % de l'écran, « moyen » sur {fr(sh['moyen'])} %) : le "
+        f"bleu le plus pâle possible qui reste visible, pour que les noms gardent leur contraste (rapport § 12, D9). "
+        f"Sous les boîtes, la pastille <b>« Légende »</b>, une boîte de plus, dans leur style ; un appui ouvre la "
+        f"légende de toutes les couches affichées (image 15). Elle remplace les deux pastilles de légende des versions "
+        f"d'avant (réseau, quiétude).",
+        img(CHAM) + legend_pill(PILL_CH), cr=credit("osm", "net"))
+    capfig("osm-z14-ign-pentes-30.jpg", [NOW], "« Rando Hiver » sur OpenStreetMap au Tour (IGN Pentes à 30 %, "
+           "SnowBase Map au-dessus de 1550 m, pistes, traces de ski), position simulée : le fond de l'image suivante.",
+           cr=credit("rando_osm"))
+    st = F["letour_shares"]
+    fig("03-reseau-carte-A-montagne", [reco("Choix 2 a et 9 a")],
+        f"Le réseau de Free sur « Rando Hiver » : « bon » sur {fr(st['bon'])} % de l'écran, « moyen » sur "
+        f"{fr(st['moyen'])} %, « faible » sur {fr(st['faible'])} % et <b>« aucun »</b> sur {fr(st['aucun'])} % "
+        f"(hachures rouges). Au point central, à {F['centre']['elev']} m, Free est « faible » ; « moyen » à "
+        f"{F['centre']['nearest']['metres']} m au cap {F['centre']['nearest']['bearing']}°. Les couleurs de la carte, "
+        f"d'IGN Pentes et des traces restent sous le bleu, multipliées ; la pastille « Légende » sous les trois boîtes.",
+        img(AS + f"letour-osm-{OP}-A.jpg") + legend_pill(PILL_AM), cr=credit("rando_osm", "net"))
+    fig("03-reseau-carte-A-osm-sombre", [reco("Thème sombre")],
         "La même carte en thème sombre : boîtes et pastille sombres, + − sombres à signe turquoise ; la carte et donc "
-        "les couleurs du réseau restent celles du thème clair, comme les pastilles de la légende.",
-        img(AS + f"chamonix-{OP}-A-sombre.jpg") + legend_network(230, dark=True), dark=True, cr=credit("osm", "net"))
-    fig("03-reseau-sans-legende", [alt("Q 9 · B")],
-        "Q 9, <b>B</b> : sans pastille ; l'opérateur et la légende ne se lisent que dans la fiche du calque.",
-        img(AS + f"letour-{OP}-A.jpg"), cr=credit("rando", "net"))
+        "les couleurs du réseau restent celles du thème clair.",
+        img(CHAM_D) + legend_pill(PILL_CH, dark=True), dark=True, cr=credit("osm", "net"))
 
 
 # ================================================================ 07: the quiet zones on the map (Q 4)
-def map_credits(text, bar_top=2168):
-    """The credits of the maps on screen (AttributionText, Credits.short): labelSmall on the panel colour at 75 %,
-    6 dp corners and side padding, 1 dp above and below, 6 dp above the bar, at the left edge of the chrome (12 dp).
-    The app shows them 4 s each time the maps change (« © OSM · IGN » in enregistrer-zone-cartes-depliees-clair.jpg)."""
+def map_credits(text, bar_top=2168, dark=False):
+    """The credits of the maps on screen (AttributionText, Credits.short): labelSmall on the panel colour at 75 %
+    (white, #11222A in the dark theme), onSurface text, 6 dp corners and side padding, 1 dp above and below, 6 dp above
+    the bar, at the left edge of the chrome (12 dp). The app shows them 4 s each time the maps change (« © OSM · IGN »
+    in enregistrer-zone-cartes-depliees-clair.jpg)."""
     sz, ls, wt = ST["label_s"]
     top = bar_top - 6 * DP - 16 * DP - 2 * DP
+    bg, on = ("rgba(17,34,42,.75)", "#dde7ea") if dark else ("rgba(255,255,255,.75)", C["on"])
     return (f'<div class="flow" style="left:{12 * DP}px;top:{top}px;height:{18 * DP}px;padding:{DP}px {6 * DP}px;'
-            f'background:rgba(255,255,255,.75);border-radius:{6 * DP}px;font-weight:{wt};font-size:{sz}px;'
-            f'line-height:{16 * DP}px;letter-spacing:{ls}px;color:{C["on"]}">{e(text)}</div>')
+            f'background:{bg};border-radius:{6 * DP}px;font-weight:{wt};font-size:{sz}px;'
+            f'line-height:{16 * DP}px;letter-spacing:{ls}px;color:{on}">{e(text)}</div>')
 
 
 def figs_quiet_map():
     band("4", "Les zones de quiétude hors de leur période",
-         "Zones <b>inventées</b> pour l'aperçu (Biodiv'Sports n'était pas joignable), sur la même carte « Rando Hiver ». "
-         "En décembre : deux zones de tétras-lyre actives (vert à points, le motif « À préserver » des croquis, contour "
-         "vert foncé), une zone d'aigle royal de février à juillet (hors période), une réserve naturelle (règle, "
-         "hachures violettes).")
-    capfig("rando-hiver-z14-sans-snowbase.jpg", [NOW], "La même carte aujourd'hui, sans zones.", cr=credit("rando"))
-    fig("07-quietude-carte-A", [reco("A · recommandé")],
-        "<b>A</b> : la zone hors période garde un contour gris pointillé, sans remplissage : on voit qu'elle existe pour "
-        "une autre saison. Sur la forêt du SCAN 25, la zone active de gauche se lit par son contour et ses points. En "
-        "bas à gauche, les crédits de la carte, que l'application montre 4 s à chaque changement de cartes : "
-        "« Biodiv'Sports » s'y ajoute, après les cartes de « Rando Hiver ».",
-        img(LT) + zones_svg(ZONES, clip=CLIP_LT) + legend_quiet(330) + map_credits("© IGN · OSM · PETZL · Biodiv'Sports"),
-        cr=credit("rando", "zones"))
-    fig("07-quietude-carte-B", [alt("B")],
-        "<b>B</b> : cachée ; seulement ce qui compte ce mois-ci.",
-        img(LT) + zones_svg(ZONES, show_off=False, clip=CLIP_LT) + legend_quiet(330, show_off=False),
-        cr=credit("rando", "zones"))
-    fig("07-quietude-carte-C", [alt("C")],
-        "<b>C</b> : dessinée comme les actives ; sa fiche dit ses mois.",
-        img(LT) + zones_svg(ZONES, off_as_active=True, clip=CLIP_LT) + legend_quiet(330, show_off=False),
-        cr=credit("rando", "zones"))
+         "Choix 4 a. Zones <b>inventées</b> pour l'aperçu (Biodiv'Sports n'était pas joignable), sur la carte "
+         "OpenStreetMap de Chamonix au 1:42 071 : en décembre, deux zones actives (tétras-lyre aux Plans, chamois à la "
+         "Pierre à Ruskin : vert à points, le motif « À préserver » des croquis, contour vert foncé), une zone d'aigle "
+         "royal de février à juillet, hors période, aux Bossons, une réserve naturelle (règle : hachures violettes).")
+    capfig("carte.jpg", [NOW], "La carte aujourd'hui (Chamonix au 1:42 071, GPS allumé : trois boîtes), sans zones.",
+           cr=credit("osm"))
+    fig("07-quietude-carte-A", [reco("Choix 4 a")],
+        "La zone hors période garde un <b>contour gris pointillé</b>, sans remplissage : on voit qu'elle existe pour "
+        "une autre saison. Sous les boîtes, la pastille « Légende ». En bas à gauche, les crédits de la carte, que "
+        "l'application montre 4 s à chaque changement de cartes : « Biodiv'Sports » s'y ajoute après « OSM » (choix "
+        "15 b : le crédit complet est dans la fiche d'une zone et dans « Plus ▸ Détails », spec § 5.5).",
+        img(CARTE) + zones_svg(Z42, clip=CLIP_42) + legend_pill(PILL_42) + map_credits("© OSM · Biodiv'Sports"),
+        cr=credit("osm", "zones"))
 
 
 # ================================================================ 04: the sheet of the network layer (Q 1, Q 3, Q 7, Q 14)
-FICHE, FICHE_D, PLUS_D = (CAPS + n for n in ("fiche-ign-pentes.jpg", "fiche-calque-sombre.jpg",
-                                               "fiche-calque-plus-sombre.jpg"))
-COND = CAPS + "conditions-zoom-altitude-et-ou.jpg"
+# The sheet of a layer and the panel « Conditions d'affichage » come from two captures that showed the SCAN 25 under
+# them (fiche-ign-pentes.jpg, conditions-zoom-altitude-et-ou.jpg, out of the repository since 2026-12-09): only their
+# interface is kept, cut out without the map, at the same pixels (assets/ui-fiche-calque.png, assets/ui-conditions.png).
+FICHE_D, PLUS_D = CAPS + "fiche-calque-sombre.jpg", CAPS + "fiche-calque-plus-sombre.jpg"
 ROW = 150  # a row of a sheet with its divider (57 dp); 42 px more per line of subtitle
 LIGHT = dict(bg="#ffffff", hdr="#163a4a", hsub="#cde3ee", on="#141b1e", onv="#4a5357", pill="#13857d", act="#163949",
              inact="#d3eeed", div="#e5eaec", seg="#d3eeed", on_seg="#0c534b", outline="#8f9a9e", menu="#ffffff",
-             dark=False)
+             link="#163a4a", dark=False)
 DARK = dict(bg="#11222a", hdr="#123642", hsub="#b9d1de", on="#e5f2f8", onv="#b3c4cc", pill="#73cdc8", act="#7fd5cf",
             inact="#0e4e4a", div="#23353d", seg="#1f4d4a", on_seg="#c9eeea", outline="#8b9497", menu="#1a2e38",
-            dark=True)
+            link="#7fd6d1", dark=True)
 
 
 def value_pill(right, top, text, th, h=66):
@@ -239,7 +304,7 @@ def sheet_row(top, icon_name, title, sub, th, trailing="chevron_right", divider=
 
 
 def layer_sheet(src, th, rows, title, subtitle, thumb, state_title, state_sub, opacity, cond_sub, order_sub,
-                card=None):
+                card=None, colors_sub=None):
     """The sheet of a layer, cut out of a capture of the sheet of « IGN Pentes » (src; the same layout in both themes):
     header, state, opacity and slider go up to make room for `rows` (inserted after the slider) and for an optional
     card under the state row; the four rows of the capture (Conditions, Couleurs, Ordre, Plus) stay in place, their
@@ -272,12 +337,16 @@ def layer_sheet(src, th, rows, title, subtitle, thumb, state_title, state_sub, o
     s += crop(32, 1518, 1015, 617, src, 32, 1518, "border-radius:0 0 42px 42px")
     s += box(195, 1597, 760, 52, th["bg"]) + T(202, 1632, cond_sub, "body_s", th["onv"])
     s += box(195, 1897, 420, 52, th["bg"]) + T(202, 1932, order_sub, "body_s", th["onv"])
+    if colors_sub:
+        s += box(195, 1747, 760, 52, th["bg"]) + T(202, 1782, colors_sub, "body_s", th["onv"])
+    if src == UI_SHEET:  # a sheet is open: the bar with « Cartes » lit, as in the capture of the sheet
+        s += crop(0, 2167, 1080, 233, src)
     return s, top
 
 
 def boxes_over(base, shapes=None):
     """The boxes of the map cut out of `base` again, over what was drawn on the map (antennas)."""
-    shapes = shapes or CHROME["rando-hiver-z14"][:3]
+    shapes = shapes or CH_BOXES
     return "".join(crop(x0, y0, x1 - x0, y1 - y0, base, x0, y0, f"border-radius:{r}px")
                    for _, x0, y0, x1, y1, r in shapes)
 
@@ -345,23 +414,27 @@ def panel_top(blocks):
 
 
 def bottom_panel(base, title, subtitle, blocks, th=LIGHT, over="", tail=""):
-    """A panel in the place of « Conditions d'affichage » (conditions-zoom-altitude-et-ou.jpg): full width at the
-    bottom, its header in the colour of the bar, the bar of the app above it, ⇄ + − above the bar. blocks: functions
-    f(y) -> (html, height), stacked from the top of the content. over: drawn on the map (under the bar); tail: drawn
-    last (a menu)."""
+    """A panel in the place of « Conditions d'affichage » (assets/ui-conditions.png): full width at the bottom, its
+    header in the colour of the bar, the bar of the app above it, + − above the bar (⇄ only comes back to a previous
+    base map: none on these maps). In the dark theme, the bar and + − of carte-position-eteinte-sombre.jpg and a
+    header drawn in the colour of the dark sheets. blocks: functions f(y) -> (html, height), stacked from the top of
+    the content. over: drawn on the map (under the bar); tail: drawn last (a menu)."""
     hs = [b(0)[1] for b in blocks]
     H = 143 + 10.5 + sum(hs) + 21
     top = 2400 - H
     bar = top - 237
     s = img(base) + over
-    s += crop(0, bar, 1080, 200, COND, 0, 1404)
     sh = "box-shadow:0 1px 4px rgba(0,0,0,.3);"
-    s += (crop(937, bar - 409, 105, 105, COND, 937, 995, "border-radius:31.5px;" + sh) +
-          crop(932, bar - 274, 116, 116, COND, 932, 1130, "border-radius:50%;" + sh) +
-          crop(932, bar - 136, 116, 116, COND, 932, 1268, "border-radius:50%;" + sh))
+    src, y_bar, y_plus, y_minus = (CPE_D, 2168, 1894, 2031) if th["dark"] else (UI_COND, 1404, 1130, 1268)
+    s += crop(0, bar, 1080, 200, src, 0, y_bar)
+    s += (crop(932, bar - 274, 116, 116, src, 932, y_plus, "border-radius:50%;" + sh) +
+          crop(932, bar - 136, 116, 116, src, 932, y_minus, "border-radius:50%;" + sh))
     s += box(0, top, 1080, H, th["bg"], "42px 42px 0 0", "box-shadow:0 -2px 10px rgba(0,0,0,.25)")
-    s += crop(0, top, 1080, 143, COND, 0, 1641, "border-radius:42px 42px 0 0")
-    s += box(20, top + 12, 900, 122, th["hdr"])
+    if th["dark"]:
+        s += box(0, top, 1080, 143, th["hdr"], "42px 42px 0 0") + icon(1006, top + 69, "close", 63, "#ffffff")
+    else:
+        s += crop(0, top, 1080, 143, UI_COND, 0, 1641, "border-radius:42px 42px 0 0")
+        s += box(20, top + 12, 900, 122, th["hdr"])
     s += T(44, top + 62.6, title, "hdr_title", "#ffffff") + T(43, top + 111.4, subtitle, "body_s", th["hsub"])
     y = top + 143 + 10.5
     for b, h in zip(blocks, hs):
@@ -370,18 +443,30 @@ def bottom_panel(base, title, subtitle, blocks, th=LIGHT, over="", tail=""):
     return s + tail, top
 
 
-def net_blocks(mode, op_label="Free · votre carte SIM", antennas=True, card=None, th=LIGHT):
-    """The content of « Réseau affiché »: mode, operator, use, antennas, legend, source."""
-    words = WORDS if mode == 0 else WORDS_ARCEP
+MODES = ["Auto", "Calculé", "Carte ARCEP"]
+
+
+def mode_height(mode):
+    return 189 + (52.5 if mode == 0 else 0)
+
+
+def net_blocks(mode, op_label="Free · votre carte SIM", antennas_on=True, card=None, th=LIGHT,
+               here="Ici : calculé, pas de carte de l'ARCEP enregistrée"):
+    """The content of « Réseau affiché »: the mode (0 Auto, 1 Calculé, 2 Carte ARCEP; answer 14 a: Auto takes the map
+    of the ARCEP where it is stored, the calculation elsewhere, and says which one it shows here), the operator, the
+    use, the antennas, the legend, the source."""
+    arcep = mode == 2
+    words = WORDS_ARCEP if arcep else WORDS
     items = [(swatch_css(f, h, th["dark"]), w) for (f, h), w in zip(LEG_A, words)]
-    src = ("Calculé d'après les antennes de l'ANFR (fichier du 03/12/2026) et le relief : une estimation, pas une "
-           "mesure." if mode == 0 else
-           "Carte de l'ARCEP (Mon Réseau Mobile, 2e trimestre 2026), simulée par les opérateurs.")
+    src = ("Carte de l'ARCEP (Mon Réseau Mobile, 2e trimestre 2026), simulée par les opérateurs." if arcep else
+           "Calculé d'après les antennes de l'ANFR (fichier du 03/12/2026) et le relief : une estimation, pas une "
+           "mesure.")
     blocks = [
-        lambda y: (label(y, "Mode", th) + segmented(y + 63, ["Calculé", "Carte ARCEP"], mode, th), 189),
+        lambda y: (label(y, "Mode", th) + segmented(y + 63, MODES, mode, th) +
+                   (T(43, y + 210, here, "body_s", th["onv"]) if mode == 0 else ""), mode_height(mode)),
         lambda y: (label(y, "Opérateur", th) + chip(42, y + 63, "sim_card", op_label, th), 168),
         lambda y: (label(y, "Usage", th) + segmented(y + 63, ["Appels et SMS", "Internet"], 0, th), 189),
-        lambda y: (switch_row(y, "Antennes sur la carte", "À partir du zoom 13", antennas, th), 147),
+        lambda y: (switch_row(y, "Antennes sur la carte", "À partir du zoom 13", antennas_on, th), 147),
         lambda y: (legend_row(42, y + 21, items, th), 88),
     ]
     if card is not None:
@@ -404,140 +489,153 @@ def dropdown(x, y, items, th, w=640):
 
 def figs_layer_sheet():
     band("1, 3, 7, 14", "La fiche du calque « Réseau mobile »",
-         "La fiche réelle d'un calque (ici « IGN Pentes », dans « Rando Hiver ») avec <b>une ligne de plus</b>, "
-         "« Réseau affiché », qui ouvre un panneau comme « Conditions d'affichage ». État, opacité (pastille et crayon), "
-         "conditions, couleurs, ordre et « Plus » sont ceux de toutes les fiches.")
-    capfig("fiche-ign-pentes.jpg", [NOW], "La fiche d'un calque aujourd'hui, thème clair.", cr=credit("rando_full"))
-    capfig("fiche-calque-sombre.jpg", [NOW_D], "La même en thème sombre (un autre calque, sans favori).",
-           cr=credit("osm_ign"))
+         "Choix 1 a (un calque, deux modes), 3 a (l'opérateur de la carte SIM), 7 a (rien ne se télécharge ni ne se "
+         "calcule seul ; « Calculer ici » dit le poids) et 14 a (la carte de l'ARCEP là où elle est enregistrée, le "
+         "calcul ailleurs : le mode « Auto »). La fiche d'un calque, prise à la fiche réelle sans la carte de sa "
+         "capture (qui montrait le SCAN 25), avec <b>une ligne de plus</b>, « Réseau affiché », qui ouvre un panneau "
+         "comme « Conditions d'affichage ». État, opacité, conditions, couleurs, ordre et « Plus » sont ceux de toutes "
+         "les fiches.")
+    capfig("fiche-calque-sombre.jpg", [NOW_D], "La fiche d'un calque aujourd'hui (thème sombre ; la fiche claire "
+           "montrait le SCAN 25 : elle est sortie du dépôt, son interface sert ci-dessous).", cr=credit("osm_ign"))
     capfig("fiche-calque-plus-sombre.jpg", [NOW_D], "« Plus » : Détails, Forcer la mise à jour, Ne plus afficher les "
            "autres, Ne plus afficher.", cr=credit("osm_ign"))
-    capfig("conditions-zoom-altitude-et-ou.jpg", [NOW], "« Conditions d'affichage » : le panneau prend la place de la "
-           "fiche, sous la barre du bas, qui remonte.", cr=credit("rando_full"))
-    # the row of the network: what is shown, then the date of the data (spec § 3.3)
-    net_row = ("cell_tower", "Réseau affiché", ["Calculé · Free · appels et SMS", "Antennes ANFR du 03/12/2026"])
-    sheet, _ = layer_sheet(FICHE, LIGHT, [net_row], "Réseau mobile", "Rando Hiver · 1re carte sur 6",
-                           AS + "vignette-reseau.png", "Actif au zoom 14", "Visible à tous les zooms", 1.0,
-                           "Tous les zooms · toutes altitudes", "1re sur 6")
-    fig("04-fiche-reseau-A", [reco("A · recommandé")],
-        "<b>A</b> : un seul calque « Réseau mobile », ajouté en haut de « Rando Hiver ». Sa ligne « Réseau affiché » "
-        "résume le mode, l'opérateur et l'usage, puis la date des données (« Antennes ANFR du 03/12/2026 ») ; le "
-        "reste est la fiche de tout calque (opacité à 100 % : la palette est déjà pâle).",
-        img(AS + f"fiche-{OP}-A.jpg") + legend_network(330) + sheet, cr=credit("rando_full", "net"))
-    ref = AS + f"reference-{OP}-A.jpg"
-    bar = panel_top(net_blocks(0)) - 237
-    over = "".join(antenna_marker(a) for a in ANT if a["y"] < bar - 30) + boxes_over(ref) + legend_network(330)
-    panel, top = bottom_panel(ref, "Réseau affiché", "Réseau mobile", net_blocks(0), over=over)
-    fig("04-reseau-affiche", [reco("A · « Réseau affiché »")],
-        "Le panneau, sur le modèle de « Conditions d'affichage » : mode <b>Calculé / Carte ARCEP</b> (Q 1, Q 14), "
-        "opérateur (Q 3), usage, antennes (allumées ici : disque turquoise s'il porte Free, gris sinon), légende, "
-        "source. La carte reste visible au-dessus.", panel, cr=credit("rando_full", "net"))
-    tiles = F["arcep"]["screen_tiles_z12"]
-    arcep_card = lambda y: alert_card(y, "download", "Pas de carte de l'ARCEP ici",
+    net_row = ("cell_tower", "Réseau affiché", ["Auto · calculé ici · Free · appels et SMS",
+                                                "Antennes ANFR du 03/12/2026"])
+    sheet, top = layer_sheet(UI_SHEET, LIGHT, [net_row], "Réseau mobile", "Couverture · 4e carte sur 5",
+                             AS + "vignette-reseau.png", "Actif au zoom 16", "Visible à tous les zooms", 1.0,
+                             "Tous les zooms · toutes altitudes", "4e sur 5", colors_sub="Produit · couleurs d'origine")
+    fig("04-fiche-reseau-A", [reco("Choix 1 a, 3 a, 14 a")],
+        "Dans le favori « Couverture » (images 14), la fiche du calque « Réseau mobile », 4e carte sur 5 : sa ligne "
+        "« Réseau affiché » résume le mode (« Auto · calculé ici »), l'opérateur et l'usage, puis la date des données "
+        "(« Antennes ANFR du 03/12/2026 ») ; « Couleurs » dit le mode de fusion <b>« Produit »</b>, qui garde les noms "
+        "de la carte foncés (rapport § 12, D9) ; le reste est la fiche de tout calque (opacité à 100 % : la palette est "
+        "déjà pâle).", couverture_map(COUV, sheet_top=top) + sheet, cr=credit("couverture"))
+    blocks = net_blocks(0)
+    bar = panel_top(blocks) - 237
+    over = antennas(bar, base=CHAM) + legend_pill(PILL_CH)
+    panel, top = bottom_panel(CHAM, "Réseau affiché", "Réseau mobile", blocks, over=over)
+    fig("04-reseau-affiche", [reco("Choix 1 a, 14 a")],
+        "Le panneau, sur le modèle de « Conditions d'affichage », ici avec le seul calque « Réseau mobile » sur "
+        "OpenStreetMap : <b>Mode Auto / Calculé / Carte ARCEP</b>. « Auto », d'office, montre la carte de l'ARCEP là "
+        "où elle est enregistrée et le calcul ailleurs, et dit lequel il montre ici (choix 14 a) ; « Calculé » et "
+        "« Carte ARCEP » le forcent. Puis l'opérateur (choix 3 a), l'usage, les antennes (allumées ici : disque "
+        "turquoise s'il porte Free, gris sinon), la légende, la source. La carte reste visible au-dessus.", panel,
+        cr=credit("osm", "net"))
+    tiles = CW["chamonix"]["arcep_tiles_z12"]
+    arcep_card = lambda y: alert_card(y, "download", "Pas de carte de l'ARCEP ici",  # noqa: E731
                                       ["Elle s'enregistre avec les zones hors ligne ;",
-                                       f"pour cet écran : {tiles} tuiles, ≈ 0,2 Mo."], [("filled", "Télécharger")])
-    panel, top = bottom_panel(CAPS + "rando-hiver-z14-reference.jpg", "Réseau affiché", "Réseau mobile",
-                              net_blocks(1, antennas=False, card=arcep_card))
-    fig("04-reseau-affiche-arcep", [reco("A · mode Carte ARCEP")],
-        "Mode <b>Carte ARCEP</b> hors zone enregistrée : rien ne se télécharge tout seul (Q 7). « Télécharger » prend "
-        "les tuiles de l'écran (carrés de 6,8 km au zoom 12, cases de 27 m) avec <b>les 10 couches</b> (4 opérateurs "
-        "et « Tous les réseaux », chacun pour les appels et pour Internet) : 3,0 à 4,6 Ko par couche et par tuile, "
-        "mesuré sur les classes du calcul (la carte de l'ARCEP, plus lisse, pèsera moins), soit ≈ 0,2 Mo pour 6 tuiles "
-        "(rapport § 4.5). Avec ces tuiles, le dessin est celui du calcul (palette "
-        "A), avec les mots de l'ARCEP (« très bonne » à « aucune »).", panel, cr=credit("rando_full"))
+                                       f"pour cet écran : {tiles} tuile, ≈ 40 Ko."], [("filled", "Télécharger")])
+    panel, top = bottom_panel(CPE, "Réseau affiché", "Réseau mobile",
+                              net_blocks(2, antennas_on=False, card=arcep_card), over=legend_pill(PILL_CH))
+    fig("04-reseau-affiche-arcep", [reco("Choix 7 a · mode Carte ARCEP")],
+        "« Carte ARCEP » choisi à la main hors zone enregistrée : rien ne se télécharge tout seul (choix 7 a), rien "
+        "n'est dessiné. « Télécharger » prend la tuile de l'écran (un carré de 6,8 km au zoom 12, cases de 27 m) avec "
+        "<b>ses 10 couches</b> (4 opérateurs et « Tous les réseaux », chacun pour les appels et pour Internet) : 3,0 à "
+        "4,6 Ko par couche, ≈ 39 Ko pour les 10, mesuré sur les classes du calcul (rapport § 4.5 ; la carte de "
+        "l'ARCEP, plus lisse, pèsera moins). Ensuite, le dessin est celui du calcul (choix 2 a), avec les mots de "
+        "l'ARCEP (« très bonne » à « aucune »). Les antennes se cachent dans ce mode.", panel, cr=credit("osm"))
     items = [("check", "Free · votre carte SIM", True), (None, "Orange", False), (None, "SFR", False),
              (None, "Bouygues Telecom", False), (None, "Tous les réseaux", False)]
     blocks = net_blocks(0)
-    hs = [b(0)[1] for b in blocks]
-    H = 143 + 10.5 + sum(hs) + 21
-    menu_y = 2400 - H + 143 + 10.5 + 189 + 63 - 10.5 - (42 + 126 * len(items))
-    panel, top = bottom_panel(ref, "Réseau affiché", "Réseau mobile", blocks, over=over,
+    chip_top = panel_top(blocks) + 143 + 10.5 + mode_height(0) + 63
+    menu_y = chip_top - 10.5 - (42 + 126 * len(items))
+    over = antennas(panel_top(blocks) - 237, base=CHAM) + legend_pill(PILL_CH)
+    panel, top = bottom_panel(CHAM, "Réseau affiché", "Réseau mobile", blocks, over=over,
                               tail=dropdown(42, menu_y, items, LIGHT, 700))
-    fig("04-reseau-operateur", [reco("A · opérateur")],
-        "Q 3, <b>A</b> : l'opérateur de la carte SIM d'office (lu sans permission) ; les autres au choix ; « Tous les "
-        "réseaux » : là où l'un d'eux passe, ce qui compte pour le 112. <b>B</b> : « Tous les réseaux » d'office. "
-        "<b>C</b> : la question à l'ajout du calque.", panel, cr=credit("rando_full", "net"))
-    calc_card = lambda y: alert_card(y, "cell_tower", "Réseau pas encore calculé ici",
+    fig("04-reseau-operateur", [reco("Choix 3 a")],
+        "L'opérateur de la carte SIM d'office (lu sans permission), les autres au choix ; « Tous les réseaux » : là "
+        "où l'un d'eux passe, ce qui compte pour le 112.", panel, cr=credit("osm", "net"))
+    w = CW["chamonix"]
+    calc_card = lambda y: alert_card(y, "cell_tower", "Réseau pas encore calculé ici",  # noqa: E731
                                      ["Altitudes de l'écran et de 30 km autour :",
-                                      "≈ 5,0 Mo, effacées après le calcul."], [("filled", "Calculer ici")])
-    sheet, _ = layer_sheet(FICHE, LIGHT, [net_row], "Réseau mobile", "Rando Hiver · 1re carte sur 6",
-                           AS + "vignette-reseau.png", "Actif au zoom 14", "Visible à tous les zooms", 1.0,
-                           "Tous les zooms · toutes altitudes", "1re sur 6", card=calc_card)
-    fig("04-fiche-reseau-calculer-ici", [reco("A · Q 7")],
-        "Q 7, <b>A</b> : hors des zones enregistrées, rien ne se calcule tout seul. La fiche le dit sous l'état, avec "
-        "le poids réel pour cet écran (35 tuiles d'altitudes, 5,0 Mo) ; le point central dit la même chose (image "
-        "05-point-central-pas-calcule). Dans une zone enregistrée, le calcul se fait au téléchargement de la zone.",
-        img(FICHE) + sheet, cr=credit("rando_full", "net_thumb"))
+                                      f"≈ {fr(w['mb'])} Mo, effacées après le calcul."], [("filled", "Calculer ici")])
+    calc_row = ("cell_tower", "Réseau affiché", ["Auto · pas encore calculé ici · Free · appels et SMS",
+                                                 "Antennes ANFR du 03/12/2026"])
+    sheet, top = layer_sheet(UI_SHEET, LIGHT, [calc_row], "Réseau mobile", "1re carte sur 2",
+                             AS + "vignette-reseau.png", "Actif au zoom 16", "Visible à tous les zooms", 1.0,
+                             "Tous les zooms · toutes altitudes", "1re sur 2", card=calc_card,
+                             colors_sub="Produit · couleurs d'origine")
+    fig("04-fiche-reseau-calculer-ici", [reco("Choix 7 a")],
+        f"Hors des zones enregistrées, rien ne se calcule tout seul. Le calque vient d'être ajouté sur OpenStreetMap : "
+        f"la fiche le dit sous l'état, avec le poids réel pour cet écran ({w['tiles']} tuiles d'altitudes, "
+        f"{fr(w['mb'])} Mo) ; le point central dit la même chose (image 05-point-central-pas-calcule). Dans une zone "
+        f"enregistrée, le calcul se fait au téléchargement de la zone.",
+        img(CPE) + legend_pill(PILL_CH) + sheet, cr=credit("osm", "net_thumb"))
     sheet, top = layer_sheet(FICHE_D, DARK, [net_row], "Réseau mobile", "1re carte sur 3",
                              AS + "vignette-reseau.png", "Actif au zoom 7", "Visible à tous les zooms", 1.0,
-                             "Tous les zooms · toutes altitudes", "1re sur 3")
+                             "Tous les zooms · toutes altitudes", "1re sur 3", colors_sub="Produit · couleurs d'origine")
     menu = crop(461, 1420, 586, 548, PLUS_D, 461, 1420, "border-radius:10.5px;box-shadow:0 3px 12px rgba(0,0,0,.45)")
-    fig("04-plus-donnees", [reco("A · « Plus »")],
+    fig("04-plus-donnees", [reco("« Plus »")],
         "« Plus » d'un calque de données : <b>le menu réel, inchangé</b>. « Détails » y dit les sources, leurs dates "
-        "et leurs licences ; « Forcer la mise à jour » reprend les données (antennes, cartes de l'ARCEP, zones) et "
-        "refait le calcul.", img(PLUS_D) + sheet + menu, dark=True, cr=credit("osm_ign", "net_thumb"))
+        "et leurs licences (spec § 5.5 pour Biodiv'Sports) ; « Forcer la mise à jour » reprend les données "
+        "(antennes, cartes de l'ARCEP, zones) et refait le calcul.", img(PLUS_D) + sheet + menu, dark=True,
+        cr=credit("osm_ign", "net_thumb"))
 
 
-# ================================================================ 05: at the point central (Q 10)
+# ================================================================ 05: at the point central (Q 7, Q 10)
 MPC = CAPS + "menu-point-central.jpg"
+AM = AS + f"alpe-menu-{OP}-A.jpg"  # the same capture with the network computed under the menu
+PILL_AM = 332  # under the three boxes of menu-point-central.jpg (the third one mostly under the menu)
+TONAL = "#e2eced"
 
 
-def centre_menu(net_text, extra):
-    """The menu of the point central (menu-point-central.jpg, CenterQuickMenu), its bottom and its pointer above the
-    centre ring as in the capture: the tonal block (coordinates « DD ▾ », relief) with [the line of the network at the
-    point], the three rows, [a row of the network: « Réseau le plus proche » or « Calculer ici »], the divider and
-    Copier / Partager / Ouvrir avec. What exists is cut out of the capture; it grows upwards. net_text: the line of
-    the network (None: none); extra: (icon, title, subtitle) of the row of the network, or None."""
-    up = (52.5 if net_text else 0) + (148 if extra else 0)
+def centre_menu(net_text, menu_items=None):
+    """The menu of the point central of menu-point-central.jpg (CenterQuickMenu), with the line of the network at the
+    point in its tonal block (answer 10 b: the line alone, a tap opens its options, as « DD ▾ »): the block grows by a
+    line of bodyMedium (52.5 px) and the menu upwards; its bottom and its pointer stay above the centre ring. The
+    coordinates, the relief, the three rows and Copier / Partager / Ouvrir avec are cut out of the capture.
+    menu_items: the options of the line, open under it (the DropdownMenu of pastille-coordonnees-menu.jpg)."""
+    up = 52.5
     top, blk = 232 - up, 250 - up
     s = box(120, top, 839, 1093 - top, "#fffeff", 42, "box-shadow:0 3px 14px rgba(0,0,0,.3)")
     s += svg('<polygon points="509,1090 573,1090 541,1113" fill="#fffeff"/>')
-    s += box(141, blk, 797, 211 + (52.5 if net_text else 0), "#e2eced", 31.5)
-    s += crop(172, blk + 50, 48, 48, MPC, 172, 300) + crop(790, blk + 45, 130, 66, MPC, 790, 295)
-    s += T(240.75, blk + 90, "45.97860, 6.95670", "body_m", C["on"])
-    s += crop(172, blk + 139, 48, 42, MPC, 172, 389)
-    s += T(240.75, blk + 174, f"{CEN['elev']} m · relief", "body_m", C["on_v"])
-    if net_text:
-        s += icon(196, blk + 212.5, "cell_tower", 47, C["on_v"])
-        s += T(240.75, blk + 226.5, net_text, "body_m", C["on_v"])
-    rows = 461 - (148 if extra else 0)
-    s += crop(120, rows, 839, 442, MPC, 120, 461)
-    if extra:
-        ic, title, sub = extra
-        s += box(120, 755, 839, 148, "#fffeff")
-        s += icon(193, 829, ic, 63, C["on"])
-        s += T(291, 818, title, "row_title", C["on"])
-        s += T(291, 866, sub, "body_s", C["on_v"])
-    return s + crop(120, 903, 839, 190, MPC, 120, 903, "border-radius:0 0 42px 42px")
+    s += box(141, blk, 797, 211 + up, TONAL, 31.5)
+    s += crop(160, blk + 40, 770, 75, MPC, 160, 290) + crop(160, blk + 130, 480, 65, MPC, 160, 380)
+    s += icon(196, blk + 212.5, "cell_tower", 47, C["on_v"])
+    sz, ls, wt = ST["body_m"]
+    s += (f'<div class="flow" style="left:240.75px;top:{blk + 190.4}px"><div class="row">'
+          f'<span style="font-size:{sz}px;letter-spacing:{ls}px;color:{C["on_v"]}">{e(net_text)}</span>'
+          f'<span class="ms" style="font-size:47px;width:47px;color:{C["on_v"]}">arrow_drop_down</span></div></div>')
+    s += crop(120, 461, 839, 442, MPC, 120, 461)
+    s += crop(120, 903, 839, 190, MPC, 120, 903, "border-radius:0 0 42px 42px")
+    if menu_items:
+        s += dropdown(200, blk + 211 + up - 8, menu_items, LIGHT, 700)
+    return s
 
 
 def figs_point_central():
-    band("7, 10", "Au point central : le réseau ici, et le plus proche",
-         "Le menu réel du point central (appui sur l'anneau du centre), ses formats et ses icônes ; ce qui est nouveau "
-         "est dessiné à sa taille. Au centre de la vue « Rando Hiver », le calcul donne Free faible et « tous les "
-         "réseaux » bon ; la case la plus proche où Free passe au moins « moyen » est à 137 m.")
-    capfig("menu-point-central.jpg", [NOW], "Le menu aujourd'hui (L'Alpe d'Huez) : coordonnées « DD ▾ », relief, "
-           "trois lignes, Copier / Partager / Ouvrir avec.", cr=credit("osm"))
-    base = img(AS + f"letour-{OP}-A.jpg") + legend_network(330)
+    band("7, 10", "Au point central : la ligne du réseau et ses options",
+         "Choix 10 b, avec la note de l'utilisateur : « la ligne du réseau seule, cliquable pour plus d'options comme "
+         "réseau le plus proche ». Le menu réel du point central (appui sur l'anneau du centre), à L'Alpe d'Huez, sur "
+         "OpenStreetMap avec le réseau calculé : la station est couverte, Free et tous les réseaux y sont « bon ».")
+    capfig("menu-point-central.jpg", [NOW], "Le menu aujourd'hui : coordonnées « DD ▾ », relief, trois lignes, Copier / "
+           "Partager / Ouvrir avec.", cr=credit("osm"))
+    base = img(AM) + legend_pill(PILL_AM)
+    net = "Free : bon · tous les réseaux : bon"
+    fig("05-point-central-ligne", [reco("Choix 10 b")],
+        "Une ligne de plus dans le bloc du haut, sous le relief : le réseau <b>au point central</b> (l'opérateur "
+        "choisi, puis tous les réseaux), avec ▾ : elle s'ouvre comme « DD ▾ ». Pas de rangée de plus dans le menu.",
+        base + centre_menu(net), cr=credit("osm", "net"))
+    items = [("near_me", "Réseau le plus proche", False), ("signal_cellular_alt", "Tous les opérateurs ici", False),
+             ("tune", "Réseau affiché…", False)]
     n = CEN["nearest"]
-    near = ("near_me", "Réseau le plus proche",
-            f"Free moyen à {n['metres']} m, cap {n['bearing']}° NE, +{n['elev'] - CEN['elev']} m")
-    net = "Free : faible · tous les réseaux : bon"
-    fig("05-point-central-A", [reco("A · recommandé")],
-        f"Q 10, <b>A</b> : une ligne dit le réseau <b>au point central</b> (l'opérateur choisi, puis tous les "
-        f"réseaux) ; « Réseau le plus proche » cherche <b>à partir du point central</b> (le centre de l'écran, pas la "
-        f"position GPS) la case la plus proche où l'opérateur passe au moins « moyen » : distance, cap, dénivelé. Un "
-        f"appui en fait la cible du guidage existant.", base + centre_menu(net, near), cr=credit("rando", "net"))
-    fig("05-point-central-B", [alt("Q 10 · B")], "Q 10, <b>B</b> : la ligne du réseau seule.",
-        base + centre_menu(net, None), cr=credit("rando", "net"))
-    calc = ("calculate", "Calculer ici", "≈ 5,0 Mo d'altitudes, effacées ensuite")
-    fig("05-point-central-pas-calcule", [reco("A · Q 7, pas encore calculé")],
-        "Q 7, <b>A</b> : le même endroit avant tout calcul (le calque est dans la pile, rien n'est dessiné). La "
-        "pastille et la ligne du menu disent « pas encore calculé ici », avec les mots de la fiche du calque (image "
-        "04-fiche-reseau-calculer-ici) ; « Calculer ici » télécharge les altitudes de l'écran et de 30 km autour "
-        "(5,0 Mo), calcule, puis les efface. Ensuite le menu devient celui de l'image A.",
-        img(LT) + legend_network(330, text="Pas encore calculé ici") +
-        centre_menu("Réseau pas encore calculé ici", calc), cr=credit("rando"))
+    fig("05-point-central-options", [reco("Choix 10 b · options")],
+        f"Un appui sur la ligne ouvre ses options. <b>Réseau le plus proche</b> cherche, à partir du point central "
+        f"(pas de la position GPS), la case la plus proche où l'opérateur passe au moins « moyen », et lance « Aller "
+        f"vers » sur elle (le guidage existant) ; ici, à L'Alpe d'Huez, c'est le point même : « Bon ici ». Au-dessus "
+        f"d'Argentière, où le calcul donne Free faible au centre, la case trouvée est à {n['metres']} m, cap "
+        f"{n['bearing']}° NE, +{n['elev'] - CEN['elev']} m. <b>Tous les opérateurs ici</b> remplace la ligne par une "
+        f"ligne par opérateur (« Orange : bon », « SFR : bon », « Bouygues Telecom : bon », « Free : bon »). "
+        f"<b>Réseau affiché…</b> ouvre le panneau du calque (image 04-reseau-affiche).",
+        base + centre_menu(net, items), cr=credit("osm", "net"))
+    w = CW["alpemenu"]
+    calc = [("calculate", f"Calculer ici · ≈ {fr(w['mb'])} Mo", False), ("tune", "Réseau affiché…", False)]
+    fig("05-point-central-pas-calcule", [reco("Choix 7 a · pas encore calculé")],
+        f"Le même endroit avant tout calcul (le calque est dans la pile, rien n'est dessiné). La ligne dit « Réseau pas "
+        f"encore calculé ici » ; ses options proposent <b>Calculer ici</b>, avec le poids : les altitudes de l'écran et "
+        f"de 30 km autour ({w['tiles']} tuiles, {fr(w['mb'])} Mo), effacées après le calcul. Ensuite, le menu devient "
+        f"celui de l'image 05-point-central-ligne.",
+        img(MPC) + legend_pill(PILL_AM) + centre_menu("Réseau pas encore calculé ici", calc), cr=credit("osm"))
 
 
 # ================================================================ 06, 08: the sheets of an antenna and of a zone
@@ -579,7 +677,7 @@ def figs_antenna():
     # Bottom-anchored as in the captures: the distance block, the button and the tiles stay where they are; the
     # description of three lines of bodyLarge (63 px) and three of bodySmall (42 px) pushes the header up.
     Ts = 1834 - (319.5 + 63 * 2 + 52.5 + 42 * 2 + 118.5)
-    over = img(AS + f"midi-fiche-{OP}-A.jpg") + veiled(antenna_marker(a) + legend_network(400))
+    over = img(AS + f"midi-fiche-{OP}-A.jpg") + veiled(antenna_marker(a) + legend_pill(PILL_SHEET))
     s = sheet_header(Ts, C["teal"], "cell_tower", "Antenne · Aiguille du Midi", f"{a['lat']:.5f}, {a['lon']:.5f}")
     y = Ts + 319.5
     for k, line in enumerate(lines_l):
@@ -591,7 +689,7 @@ def figs_antenna():
     s += box(560, 2122, 476, 160, "#e2ecee")
     s += icon(798.5, 2174, "add_location_alt", 63, C["shell"])
     s += T(798.5, 2249.5, "Créer un waypoint", "label_m", "#16353c", w=476, align="center")
-    fig("06-fiche-antenne", [reco("A · recommandé")],
+    fig("06-fiche-antenne", [reco("Proposé")],
         "La fiche d'un waypoint, avec un disque turquoise et l'icône de l'antenne. La description dit ce que publie "
         "l'ANFR : opérateurs et générations, <b>hauteur 21 m</b> (celle du support), secteurs, puis en petit les dates "
         "de mise en service, le numéro du support et la date du fichier, coupés à la largeur de la fiche. Distance et "
@@ -661,20 +759,21 @@ def zone_sheet(menu=False):
 
 def figs_quiet_sheets():
     band("5, 12, 15", "La fiche du calque des zones de quiétude, et celle d'une zone",
-         "Même fiche que tout calque, avec « Zones affichées » ; la fiche d'une zone est celle d'un waypoint "
-         "(fiche-waypoint.jpg : waypoint de L'Alpe d'Huez à 112,0 km, cap 211°, de la position de la capture, "
-         "retrouvée à 45.95787, 6.80499, à 6,3 km au nord-ouest du centre de Chamonix : rapport § 13, point 6). "
-         "Zones <b>inventées</b>.")
-    over = img(FICHE) + zones_svg(ZONES, clip=CLIP_LT) + legend_quiet(330)
+         "Choix 5 a (le mois en cours, réglable), 12 a (l'alerte, en option, éteinte d'office) et 15 b (publier en "
+         "citant la source). Même fiche que tout calque, avec « Zones affichées », sur la carte OpenStreetMap de "
+         "Chamonix au 1:42 071 ; la fiche d'une zone est celle d'un waypoint (fiche-waypoint.jpg : waypoint de L'Alpe "
+         "d'Huez à 112,0 km, cap 211°, de la position de la capture, retrouvée à 45.95787, 6.80499, à 6,3 km au "
+         "nord-ouest du centre de Chamonix : rapport § 13, point 6). Zones <b>inventées</b>.")
     zrow = ("pets", "Zones affichées", ["Toutes les pratiques · décembre · alerte éteinte",
                                         "Données Biodiv'Sports du 08/12/2026"])
-    sheet, _ = layer_sheet(FICHE, LIGHT, [zrow], "Zones de quiétude de la faune", "Rando Hiver · 1re carte sur 6",
-                           None, "Actif au zoom 14", "Visible à tous les zooms", 1.0,
-                           "Tous les zooms · toutes altitudes", "1re sur 6")
-    fig("08-fiche-calque-quietude", [reco("A · recommandé")],
+    sheet, top = layer_sheet(UI_SHEET, LIGHT, [zrow], "Zones de quiétude de la faune", "1re carte sur 2",
+                             None, "Actif au zoom 15", "Visible à tous les zooms", 1.0,
+                             "Tous les zooms · toutes altitudes", "1re sur 2")
+    clip = clip_with(CHROME["carte"], RING, pill_rect(PILL_42), ("rect", 32, top, 1047, 2400, 42))
+    fig("08-fiche-calque-quietude", [reco("Choix 5 a")],
         "La fiche du calque : les mêmes lignes que toutes les fiches (état, opacité, conditions, couleurs, ordre, "
         "« Plus »), et « Zones affichées », avec la date des données (« Données Biodiv'Sports du 08/12/2026 »).",
-        over + sheet, cr=credit("rando_full", "zones"))
+        img(CARTE) + zones_svg(Z42, clip=clip) + legend_pill(PILL_42) + sheet, cr=credit("osm", "zones"))
     from_settings = "Vibration et son : Réglages ▸ Alertes"
     cks = ["Toutes", "Randonnée", "Ski de rando", "Raquettes", "Escalade", "Parapente"]
 
@@ -693,11 +792,7 @@ def figs_quiet_sheets():
         return (f'<div class="flow" style="left:42px;top:{y}px;width:1000px;white-space:normal">'
                 f'<div class="row" style="flex-wrap:wrap">{out}</div></div>')
 
-    items = [(st, w) for st, w in [
-        ("background:radial-gradient(circle,#43a047 4.2px,transparent 5px) 2px 2px/16px 16px,rgba(67,160,71,.16);"
-         "box-shadow:inset 0 0 0 4px #2e7d32", "en vigueur"), ("border:4px dashed #6b7478", "autre saison"),
-        (hatch_css("rgba(142,36,170,.75)", gap=5.5 * DP, width=1.6 * DP, bg="rgba(142,36,170,.07)") +
-         ";box-shadow:inset 0 0 0 4px #8e24aa", "règle")]]
+    items = [(SQ_ACTIVE, "en vigueur"), (SQ_OFF, "autre saison"), (SQ_RULE, "règle")]
     blocks = [
         lambda y: (label(y, "Mois", LIGHT) + chip(42, y + 63, "calendar_month", "Décembre (ce mois-ci)", LIGHT), 168),
         lambda y: (label(y, "Pratiques", LIGHT) + chips(y + 63), 63 + 105 + 84 + 21),
@@ -706,78 +801,47 @@ def figs_quiet_sheets():
         lambda y: (T(43, y + 52.5, "Données Biodiv'Sports du 08/12/2026 (LPO Auvergne-Rhône-Alpes) et réserves de "
                      "l'INPN ; enregistrées avec les zones hors ligne.", "body_s", LIGHT["onv"], w=994, lh=42), 157.5),
     ]
-    ref = CAPS + "rando-hiver-z14-reference.jpg"
     bar = panel_top(blocks) - 237
-    over2 = zones_svg(ZONES, clip=svg_clip_path(CHROME["rando-hiver-z14"][:3] + [("rect", 0, bar, 1080, 2400, 0)])) + \
-        legend_quiet(330)
-    panel, top = bottom_panel(ref, "Zones affichées", "Zones de quiétude de la faune", blocks, over=over2)
-    fig("08-zones-affichees", [reco("A · « Zones affichées »")],
-        "Le panneau « Zones affichées » : le <b>mois</b> (Q 5 : ce mois-ci d'office, un autre pour préparer une "
-        "sortie), les <b>pratiques</b> (« Toutes » d'office), l'<b>alerte</b> à l'entrée d'une zone (Q 12, éteinte "
-        "d'office ; vibration et son suivent Réglages ▸ Alertes), la légende, la source et sa date.", panel,
-        cr=credit("rando_full", "zones"))
+    over2 = zones_svg(Z42, clip=clip_with(CHROME["carte"][:3], RING, pill_rect(PILL_42),
+                                          ("rect", 0, bar, 1080, 2400, 0))) + legend_pill(PILL_42)
+    panel, top = bottom_panel(CARTE, "Zones affichées", "Zones de quiétude de la faune", blocks, over=over2)
+    fig("08-zones-affichees", [reco("Choix 5 a, 12 a")],
+        "Le panneau « Zones affichées » : le <b>mois</b> (ce mois-ci d'office, un autre pour préparer une sortie), les "
+        "<b>pratiques</b> (« Toutes » d'office), l'<b>alerte</b> à l'entrée d'une zone (éteinte d'office ; vibration "
+        "et son suivent Réglages ▸ Alertes), la légende, la source et sa date.", panel, cr=credit("osm", "zones"))
     z = R["alpe_zone"]
     capfig("fiche-waypoint.jpg", [NOW], "La fiche d'un waypoint aujourd'hui (L'Alpe d'Huez, position à 112,0 km) : "
            "le modèle de la fiche d'une zone.", cr=credit("osm"))
     sheet, up = zone_sheet()
-    over = img(WPT) + veiled(zones_svg([z]) + legend_quiet(400))
-    fig("08-fiche-zone", [reco("A · recommandé")],
+    over = img(WPT) + veiled(zones_svg([z]) + legend_pill(PILL_SHEET))
+    fig("08-fiche-zone", [reco("Choix 15 b")],
         "Un appui sur une zone : la fiche d'un waypoint, distance et cap <b>jusqu'au bord le plus proche</b> (111,5 km, "
         "211° : la position de la capture est loin) ; quand la position est <b>dans</b> la zone, la fiche dit « Vous "
         "êtes dans cette zone » à leur place. Puis la période, <b>en vert comme la zone sur la carte</b> (décembre "
-        "marqué), les pratiques concernées, le texte de Biodiv'Sports, la structure qui a saisi la zone et la date des "
-        "données (Q 15). Ni « Aller vers ce point » ni tuiles : une zone à préserver ne se rejoint pas ; la fiche "
+        "marqué), les pratiques concernées, le texte de Biodiv'Sports, et la source : la structure qui a saisi la "
+        "zone, puis « Données Biodiv'Sports du 08/12/2026 » (choix 15 b, crédit complet : spec § 5.5). Ni « Aller vers "
+        "ce point » ni tuiles : une zone à préserver ne se rejoint pas ; la fiche "
         f"monte de {up} px pour tout montrer.", over + sheet, cr=credit("osm", "zone_sheet"))
     sheet, _ = zone_sheet(menu=True)
-    fig("08-fiche-zone-menu", [reco("A · ⋮ de la zone")],
+    fig("08-fiche-zone-menu", [reco("⋮ de la zone")],
         "Son ⋮, ouvert vers le haut comme celui d'un waypoint : « <b>Page de la zone</b> » ouvre la page de la zone sur "
         "le site de Biodiv'Sports (en ligne). C'est le lien du message proposé à Biodiv'Sports (rapport § 2.4).",
         over + sheet, cr=credit("osm", "zone_sheet"))
 
 
 # ================================================================ 12: alert when entering a zone (Q 12)
-def rec_pill(text_):
-    """The recording pill at the top right (alerte-bandeau.jpg): teal, red dot ringed with white, white text."""
-    sz, ls, wt = ST["title_s"]
-    return (f'<div class="flow" style="right:34px;top:33px;height:81px;background:#14918d;border-radius:40px;'
-            f'padding:0 34px 0 30px;justify-content:center"><div class="row" style="gap:20px">'
-            f'<span style="width:30px;height:30px;border-radius:15px;background:#e53935;box-shadow:0 0 0 4px #fff">'
-            f'</span><span style="font-size:{sz}px;letter-spacing:{ls}px;font-weight:{wt};color:#fff">{e(text_)}</span>'
-            f'</div></div>')
-
-
-def banner(y, title, body, button="Compris", lines=2, urgent=False):
-    """FollowHud: secondaryContainer, 12 dp × 6 dp of padding, titleSmall then bodySmall, « Compris » TextButton."""
-    h = 15.75 + 52.5 + 42 * lines + 15.75
-    h = max(h, 157.5)
-    bg = "#f9dedc" if urgent else C["sec_c"]
-    s = box(32, y, 1014, h, bg, 34)
-    s += T(64, y + 52, title, "title_s", C["on"])
-    s += T(64, y + 97, body, "body_s", C["on"], w=720, lh=42)
-    s += T(980, y + h / 2 + 13, button, "label_l", C["shell"], align="right")
-    return s, h
-
-
 def figs_alert():
     band("12", "Alerte à l'entrée d'une zone de quiétude active",
-         "Option de la fiche du calque, éteinte d'office. Pendant l'enregistrement ou le suivi d'une trace, l'entrée "
-         "dans une zone active donne <b>le bandeau des alertes existant</b> (celui de l'arrivée en fin de trace, "
-         "alerte-bandeau.jpg), sous les boîtes, avec « Compris » ; vibration et son suivent Réglages ▸ Alertes.")
+         "Choix 12 a : une option de la fiche du calque, éteinte d'office (image 08-zones-affichees). Pendant "
+         "l'enregistrement ou le suivi d'une trace, l'entrée dans une zone active donne <b>le bandeau des alertes "
+         "existant</b> (celui de l'arrivée en fin de trace), sous les boîtes, avec « Compris » ; vibration et son "
+         "suivent Réglages ▸ Alertes. L'aperçu de ce bandeau était dessiné sur le SCAN 25 : il est retiré, et une "
+         "capture d'un enregistrement dans une zone, sur OpenStreetMap, est demandée à la session principale "
+         "(rapport § 15.4) ; le texte du bandeau est dans la spec (§ 5.4).")
     capfig("alerte-bandeau.jpg", [NOW], "Le bandeau d'alerte réel (« Arrivée », « Compris ») sous les boîtes, au-dessus "
-           "du suivi de trace.", cr=credit("osm"))
+           "du suivi de trace : le modèle du bandeau « Zone de quiétude ».", cr=credit("osm"))
     capfig("reglages-alertes.jpg", [NOW], "Réglages ▸ Alertes : proximité, écart de trace, <b>Vibration</b> et <b>Son</b>, "
            "communs à toutes les alertes.")
-    tr = R["track"]
-    q1 = ZID["q1"]
-    months = "jusqu'au 30 juin"
-    b, h = banner(330, "Zone de quiétude", f"Vous entrez dans « {q1['name']} », à préserver {months}.")
-    inner = (img(LT) + zones_svg(ZONES, clip=CLIP_LT) +
-             line_svg(tr["px"], color="#e53935", casing=True, clip=CLIP_LT) +
-             rec_pill(f"58 min · {km(tr['length_m'])}") + b + legend_quiet(330 + h + 12))
-    fig("12-alerte-entree", [reco("A · recommandé")],
-        "Enregistrement en cours (pastille en haut à droite, trace rouge) : en entrant dans la zone de tétras-lyre, le "
-        "bandeau des alertes dit laquelle et jusqu'à quand ; la carte suit la position (centre). <b>B</b> : pas "
-        "d'alerte.", inner, cr=credit("rando", "zones_track"))
 
 
 # ================================================================ 09: preparing a route (Q 6)
@@ -914,13 +978,15 @@ def p30_capture(index, name):
 
 def figs_route():
     band("6", "En préparant un itinéraire",
-         "Le panneau « Itinéraire » réel quand BRouter suit les chemins (profil « Randonnée », deux étapes A et B), sur "
-         "la carte OpenStreetMap de Chamonix de itineraire-vide.jpg, avec le réseau (calque A) et une zone de quiétude "
-         "<b>inventée</b> de chamois au bord du Chemin de la Pierre à Ruskin. Les chiffres de l'itinéraire remplacent "
-         "les boîtes en haut, comme aujourd'hui ; les deux pastilles de légende se rangent dessous (Q 9). Le panneau "
-         "a un encart : il monte, et le viseur reste à mi-chemin entre les pastilles et le panneau, là où il est dans "
-         "la capture (rapport § 12). Longueurs, dénivelés et temps calculés sur le relief, au mètre comme "
-         "l'application (BRouter n'est pas sur l'émulateur).")
+         "Choix 6 a (une alerte avec « Éviter »). Le panneau « Itinéraire » réel quand BRouter suit les chemins (profil "
+         "« Randonnée », deux étapes A et B), sur la carte OpenStreetMap de Chamonix de itineraire-vide.jpg, avec le "
+         "réseau et une zone de quiétude <b>inventée</b> de chamois au bord du Chemin de la Pierre à Ruskin. Les "
+         "chiffres de l'itinéraire remplacent les boîtes en haut, comme aujourd'hui. Longueurs, dénivelés et temps "
+         "calculés sur le relief, au mètre comme l'application (BRouter n'est pas sur l'émulateur). <b>Ces deux images "
+         "sont d'avant le choix 9 a</b> : sous les chiffres, la seule pastille « Légende » prend la place des deux "
+         "pastilles de légende ; plus courte, elle remonte le viseur, qui se met à mi-chemin entre elle et le panneau, "
+         "et la carte avec lui. Les refaire demande la carte au-dessous du panneau de la capture : une capture de "
+         "l'éditeur avec BRouter est demandée à la session principale (rapport § 15.4).")
     capfig("itineraire-vide.jpg", [NOW],
            "Le panneau tel qu'il est sur l'émulateur, sans BRouter : « Suivre les chemins (BRouter) » grisé, "
            "« Installer ». Le viseur est au milieu de la carte laissée libre.", cr=credit("osm"))
@@ -940,25 +1006,18 @@ def figs_route():
     detour = [f"Chamois : détour de {extra_m} m, {extra_min} min de plus."]
     clip = svg_clip_path(ROUTE_CHROME + [("circle", *ROUTE_RING, 31)])
     variants = [
-        ("09-itineraire-A", [reco("A · recommandé")], r, line_r, "2 étapes",
+        ("09-itineraire-A", [reco("Choix 6 a")], r, line_r, "2 étapes",
          ("pets", "Traverse 1 zone de quiétude active", traverse, [("filled", "Éviter"), ("text", "Voir")]), (),
-         f"<b>A</b> : l'itinéraire traverse la zone de chamois sur {crossed} m. Sous « Suivre les chemins », "
-         f"l'encart sable des alertes de la page Partage le dit, avec <b>Éviter</b> et <b>Voir</b> (cadre la carte "
-         f"sur la zone). Le calque n'a pas besoin d'être visible."),
-        ("09-itineraire-A-evite", [reco("A · après « Éviter »")], d, line_d, "2 étapes · 1 zone évitée",
+         f"L'itinéraire traverse la zone de chamois sur {crossed} m. Sous « Suivre les chemins », l'encart sable des "
+         f"alertes de la page Partage le dit, avec <b>Éviter</b> et <b>Voir</b> (cadre la carte sur la zone). Le "
+         f"calque n'a pas besoin d'être visible. Sous les chiffres, les deux pastilles d'avant le choix 9 a."),
+        ("09-itineraire-A-evite", [reco("Choix 6 a · après « Éviter »")], d, line_d, "2 étapes · 1 zone évitée",
          ("pets", "Évite 1 zone de quiétude", detour, [("filled", "Voir")]), ("c1",),
-         f"A, après « Éviter » : la zone devient une <b>zone à éviter de l'itinéraire</b>, la même que celle "
+         f"Après « Éviter » : la zone devient une <b>zone à éviter de l'itinéraire</b>, la même que celle "
          f"d'Outils ▸ Éviter une zone (rouge pâle, bord pointillé, sens interdit), à son contour, sans poignée de "
          f"taille. BRouter passe par la piste à l'est : {d['length_m']} m, {d['duration']}. Le viseur est hors de la "
          f"zone : la rangée BRouter reste ; viseur dedans, la zone prend un bord plein et la tuile « Retirer la "
          f"zone » remplace « Ajouter ici », sans la consigne de la poignée (spec § 5.4)."),
-        ("09-itineraire-B", [alt("B")], r, line_r, "2 étapes",
-         ("pets", "Traverse 1 zone de quiétude active", traverse, [("filled", "Voir")]), (),
-         "<b>B</b> : l'encart informe seulement (« Voir ») ; pour contourner, Outils ▸ Éviter une zone, à la main."),
-        ("09-itineraire-C", [alt("C")], d, line_d, "2 étapes",
-         ("pets", "Contourne 1 zone de quiétude active", detour, [("filled", "Voir")]), (),
-         "<b>C</b> : BRouter contourne d'office les zones actives (la zone reste dessinée en vert, ce n'est pas une "
-         "zone à éviter de l'éditeur) ; l'encart dit seulement le détour et le temps en plus."),
     ]
     for name, tags, way, line1, line2, card, avoided, caption in variants:
         inner = (img(AS + f"itineraire-{OP}-A.jpg") + zones_svg([c1], clip=clip, avoided=avoided) +
@@ -1018,7 +1077,8 @@ def member_line(top, name, color, status, state, flag=None):
 
 def figs_member():
     band("11", "Un membre du groupe silencieux là où aucun réseau ne passe",
-         "La page réelle Position ▸ <b>Partage de position</b>, avec trois membres <b>inventés</b> et le serveur "
+         "Choix 11 a (le dire, « sans réseau »). La page réelle Position ▸ <b>Partage de position</b>, avec trois "
+         "membres <b>inventés</b> et le serveur "
          "joignable (sur la capture il était injoignable : chacun y serait alors « Synchronisation perdue »). Les "
          "mots d'état sont ceux de l'application : « En ligne », « Synchronisation perdue » (silence de moins de 10 min), "
          "« Hors ligne » (plus long).")
@@ -1026,12 +1086,11 @@ def figs_member():
            "La page aujourd'hui, seul dans le groupe, serveur injoignable : « Serveur injoignable (réseau coupé ?) » "
            "parle du réseau <b>de ce téléphone</b>.")
     for name, tags, flag, caption in [
-        ("11-membre-sans-reseau", [reco("A · recommandé")], "Dernière position sans réseau (calcul)",
-         "<b>A</b> : sous Bruno, « Hors ligne » depuis 47 minutes, une ligne dit <b>pourquoi, probablement</b> : sa "
-         "dernière position tombe là où aucun réseau ne passe (calcul « Tous les réseaux »). « Hors ligne » ne dit "
-         "que le silence ; « Serveur injoignable » parle de ce téléphone. Chloé, silencieuse depuis 4 minutes mais là "
-         "où le réseau passe, n'a rien."),
-        ("11-membre-sans-reseau-B", [alt("B")], None, "<b>B</b> : rien ; « Hors ligne » seul."),
+        ("11-membre-sans-reseau", [reco("Choix 11 a")], "Dernière position sans réseau (calcul)",
+         "Sous Bruno, « Hors ligne » depuis 47 minutes, une ligne dit <b>pourquoi, probablement</b> : sa dernière "
+         "position tombe là où aucun réseau ne passe (calcul « Tous les réseaux »). « Hors ligne » ne dit que le "
+         "silence ; « Serveur injoignable » parle de ce téléphone. Chloé, silencieuse depuis 4 minutes mais là où le "
+         "réseau passe, n'a rien."),
     ]:
         inner = img(SHARE)
         # « Partage actif · 1 connecté(s) »: Alice is linked.
@@ -1081,11 +1140,6 @@ CD_HDR = 158  # a group header with its credit line (« © IGN · data.geopf.fr 
 def net_thumb(dark):
     """The thumbnail of the network layer: its colours on a white map, the same in both themes (the map stays light)."""
     return lambda x, y: img(AS + "vignette-reseau.png", x, y, 126, 126, "border-radius:21px")
-
-
-def arcep_thumb(x, y):
-    """The real ARCEP polygons of the measure at Cervières (band 13), as the thumbnail of « Couverture ARCEP »."""
-    return box(x, y, 126, 126, "#ddd", 21, f"background:url({AS}calage-arcep.jpg) 38% 42%/260px auto")
 
 
 def catalog_row(top, thumb, title, lines, dark):
@@ -1141,16 +1195,17 @@ VIGN_NOW_D = f"Vignettes : {_TH_PISTES}, {_TH_REST}."
 _NEW = f"« Réseau mobile » : réseau calculé, {NET} ; « Zones de quiétude de la faune » : zones inventées"
 VIGN = f"Vignettes : {_TH_SNOW}, {_TH_REST} ; {_NEW}."
 VIGN_D = f"Vignettes : {_TH_PISTES}, {_TH_REST} ; {_NEW}."
-VIGN_B = (f"Vignettes : {_TH_PISTES}, {_TH_REST} ; {_NEW} ; « Couverture ARCEP » : ARCEP, Mon Réseau Mobile "
-          "(situation au 30/06/2026), polygones extraits par le projet tracesblanches.")
 
 
 def figs_available():
     band("8, 1", "Où l'on ajoute ces calques : « Cartes disponibles »",
-         "La vraie page « Cartes disponibles ▸ Calques ». Le groupe nouveau <b>« Données ouvertes »</b> vient après les "
-         "cartes IGN, ses lignes faites comme les autres : vignette, nom, zooms, interrupteur, ⋮. Les interrupteurs "
-         "sont éteints (rien n'est encore dans la pile) : l'en-tête garde son compte de calques allumés. « Autres "
-         "cartes » descend d'autant ; la liste défile, le bouton flottant reste.")
+         "Choix 8 a (un groupe « Données ouvertes ») et 1 a (un calque « Réseau mobile », deux modes). La vraie page "
+         "« Cartes disponibles ▸ Calques ». Le groupe nouveau <b>« Données ouvertes »</b> vient après les cartes IGN, "
+         "ses lignes faites comme les autres : vignette, nom, zooms, interrupteur, ⋮. Les interrupteurs sont éteints "
+         "(rien n'est encore dans la pile) : l'en-tête garde son compte de calques allumés. « Autres cartes » descend "
+         "d'autant ; la liste défile, le bouton flottant reste. Le risque d'avalanche et l'ombre du soleil, calculés "
+         "eux aussi par ToolMap, sont proposés par leurs sessions dans un groupe « Calculées par ToolMap » : un seul "
+         "groupe pour les quatre est à décider (rapport § 15.3).")
     capfig("cartes-disponibles-calques.jpg", [NOW],
            "Aujourd'hui : groupes OpenStreetMap, IGN et « Autres cartes », quatre calques allumés (« 4 calques »).",
            cr=VIGN_NOW)
@@ -1158,24 +1213,17 @@ def figs_available():
            "En thème sombre, sur une installation neuve : IGN Pentes seul allumé (« 1 calque ») ; titres de "
            "groupe sarcelle.", cr=VIGN_NOW_D)
     zones = lambda dark: (lambda x, y: zones_thumb(x, y, 126, dark))  # noqa: E731
-    fig("02-cartes-disponibles-A", [reco("A · recommandé")],
-        "<b>A</b> (Q 8) : deux lignes, « Réseau mobile » (ses deux modes, calculé et carte de l'ARCEP, sont dans sa "
-        "fiche, image 04) et « Zones de quiétude de la faune ». Les sources sont sous le titre du groupe, comme "
-        "« © IGN · data.geopf.fr ». Pas de poids à droite du groupe ni de ligne « … sur l'appareil » tant que rien "
-        "n'est stocké, comme l'application le fait déjà. Toujours « 4 calques » : SnowBase, Pistes, IGN Pentes, "
-        "Traces.",
+    fig("02-cartes-disponibles-A", [reco("Choix 8 a, 1 a")],
+        "Deux lignes, « Réseau mobile » (ses modes, Auto, calculé et carte de l'ARCEP, sont dans sa fiche, images 04) "
+        "et « Zones de quiétude de la faune ». Les sources sont sous le titre du groupe, comme « © IGN · "
+        "data.geopf.fr ». Pas de poids à droite du groupe ni de ligne « … sur l'appareil » tant que rien n'est "
+        "stocké, comme l'application le fait déjà. Toujours « 4 calques » : SnowBase, Pistes, IGN Pentes, Traces.",
         catalog(False, [(net_thumb(False), "Réseau mobile", 1), (zones(False), "Zones de quiétude de la faune", 2)]),
         cr=VIGN)
-    fig("02-cartes-disponibles-A-sombre", [reco("A · thème sombre")],
+    fig("02-cartes-disponibles-A-sombre", [reco("Thème sombre")],
         "Le même groupe en thème sombre, titre sarcelle comme les autres groupes ; « 1 calque », IGN Pentes.",
         catalog(True, [(net_thumb(True), "Réseau mobile", 1), (zones(True), "Zones de quiétude de la faune", 2)]),
         dark=True, cr=VIGN_D)
-    fig("02-cartes-disponibles-B", [alt("Q 1 · B")],
-        "Q 1, <b>B</b> : deux calques pour le réseau, « Réseau mobile calculé » et « Couverture ARCEP » (vignette : la "
-        "vraie carte de l'ARCEP de la mesure de Cervières), chacun sa ligne, sa fiche et son interrupteur ; on peut "
-        "les superposer. En thème sombre, page où seul IGN Pentes est allumé (« 1 calque »).",
-        catalog(True, [(net_thumb(True), "Réseau mobile calculé", 1), (arcep_thumb, "Couverture ARCEP", 1),
-                       (zones(True), "Zones de quiétude de la faune", 2)]), dark=True, cr=VIGN_B)
 
 
 # ================================================================ 10: « Enregistrer une zone » with the data
@@ -1220,8 +1268,8 @@ def zone_screen(dark):
 
 
 def figs_zone():
-    band(None, "« Enregistrer une zone » : les données partent avec la zone",
-         "Le vrai panneau sur Chamonix (cadre de 0,96 × 1,05 km), avec ses poignées et l'extérieur voilé. La carte "
+    band("7", "« Enregistrer une zone » : les données partent avec la zone",
+         "Choix 7 a : dans une zone enregistrée, tout se fait au téléchargement de la zone. Le vrai panneau sur Chamonix (cadre de 0,96 × 1,05 km), avec ses poignées et l'extérieur voilé. La carte "
          "est celle de la capture, <b>sans le calque de réseau</b> : à cet endroit le réseau n'est pas encore calculé, "
          "c'est le téléchargement de la zone qui le calcule. Le panneau garde sa hauteur : « Cartes » replié, la ligne "
          "nouvelle « Données » dépliée.")
@@ -1231,8 +1279,8 @@ def figs_zone():
            cr=credit("osm_ign"))
     capfig("enregistrer-zone-cartes-depliees-sombre.jpg", [NOW_D], "Le même panneau en thème sombre.",
            cr=credit("osm_ign"))
-    fig("10-enregistrer-zone-A", [reco("A · recommandé")],
-        "<b>A</b> : sous « Cartes », une ligne <b>« Données »</b> : une ligne par calque de données de la pile, "
+    fig("10-enregistrer-zone-A", [reco("Choix 7 a")],
+        "Sous « Cartes », une ligne <b>« Données »</b> : une ligne par calque de données de la pile, "
         "cochée d'office, écrite comme celle d'une carte (ce qui sera téléchargé, puis le poids), sans barre de "
         "zooms : les données ne dépendent pas du zoom. Le réseau calculé télécharge 37 tuiles d'altitudes (le cadre "
         "au zoom 12, 30 km autour au zoom 11 : 5,3 Mo), les efface après le calcul et garde ≈ 3 Ko de niveaux (10 "
@@ -1241,7 +1289,7 @@ def figs_zone():
         "antennes de France (2,5 Mo) n'y entre pas : il est sur le téléphone depuis l'ajout du calque, hors de toute "
         "zone. La carte reste celle de la capture : rien n'est dessiné tant que le calcul n'est pas fait.",
         zone_screen(False), cr=credit("osm_ign"))
-    fig("10-enregistrer-zone-A-sombre", [reco("A · thème sombre")], "Le même panneau en thème sombre.",
+    fig("10-enregistrer-zone-A-sombre", [reco("Thème sombre")], "Le même panneau en thème sombre.",
         zone_screen(True), dark=True, cr=credit("osm_ign"))
 
 
@@ -1286,6 +1334,325 @@ def figs_calage():
          "spec § 9).", cr=credit("arcep_net"))
 
 
+# ================================================================ 14: the favourite « Couverture » (note 8)
+MASQUE = CAPS + "cartes-et-calques-calque-masque.jpg"  # « Cartes et calques » on the map of Chamonix, no favourite
+COUV_LIST = AS + "couverture-liste-A.jpg"  # the same capture with the layers of the favourite on its map
+COUV_LAYERS = [  # the stack of the favourite, from the top: thumbnail (x, y, size) -> html, name
+    (lambda x, y, n: img(AS + "vignette-ombre.png", x, y, n, n, "border-radius:13px"), "Ombre du soleil"),
+    (lambda x, y, n: zones_thumb(x, y, n), "Zones de quiétude de la faune"),
+    (lambda x, y, n: img(AS + "vignette-avalanche.png", x, y, n, n, "border-radius:13px"), "Risque d'avalanche"),
+    (lambda x, y, n: img(AS + "vignette-reseau.png", x, y, n, n, "border-radius:13px"), "Réseau mobile"),
+    (None, "OpenStreetMap"),
+]
+# Measured on the capture: the sheet from 1174 (header 168 px, chips, « Du dessus vers le dessous »), rows of 147 px
+# (OpenStreetMap: 1716.5 to 1863.5, its thumbnail ringed in teal from x 158, the picture 164 to 245 and 1749 to 1831,
+# its name from x 286 on the baseline 1802, the eye from x 848: StackRows.kt, bodyMedium, Medium when drawn, one line
+# cut by « … »), « Enregistrer comme favori… » (126 px, not shown when a favourite is applied and unchanged),
+# « Cartes disponibles · Hors ligne… » from 1989.5, the bottom at 2135.
+ROW_H, OSM_ROW, LIST_FOOT = 147, 1716.5, 1989.5
+
+
+def favourites_sheet():
+    """« Cartes et calques » with the favourite « Couverture » applied: its chip, chosen (secondaryContainer, the
+    thumbnail of its cover map, OpenStreetMap: coverOf), the header « Couverture · 5 cartes », five rows (each made of
+    the row of OpenStreetMap, its picture and name replaced), no « Enregistrer comme favori… » (the stack is the
+    favourite), « Cartes disponibles · Hors ligne… ». The sheet keeps its bottom and grows upwards."""
+    n = len(COUV_LAYERS)
+    rows_top = LIST_FOOT - n * ROW_H
+    up = 1569.5 - rows_top  # the head of the capture (header, chips, label) ends at 1569.5
+    top = 1174 - up
+    s = box(32, top, 1015, 2135 - top, "#ffffff", 42, "box-shadow:0 2px 10px rgba(0,0,0,.3)")
+    s += crop(32, top, 1015, 1569.5 - 1174, MASQUE, 32, 1174, "border-radius:42px 42px 0 0")
+    s += box(70, 1248 - up, 560, 84, C["shell"])
+    s += T(76, 1278 - up, "Couverture · 5 cartes", "body_s", C["on_shell_v"])
+    s += T(76, 1320 - up, "5 dessinées au zoom 16", "body_s", C["on_shell_v"])
+    # the chip « Couverture », chosen, after the two chips of the capture (8 dp apart)
+    sz, ls, wt = ST["label_l"]
+    cy = 1430 - up
+    k = 63 / 82  # the picture of the cover map, as the 24 dp circle of the chip
+    s += (f'<div class="flow" style="left:725px;top:{cy - 42}px;height:84px;border-radius:21px;background:{C["sec_c"]};'
+          f'padding:0 31.5px 0 10.5px;justify-content:center"><div class="row" style="gap:21px">'
+          f'<span style="display:inline-block;width:63px;height:63px;border-radius:50%;background:url({MASQUE}) '
+          f'{-164 * k:.1f}px {-1749 * k:.1f}px/{1080 * k:.1f}px {2400 * k:.1f}px no-repeat"></span>'
+          f'<span style="font-size:{sz}px;letter-spacing:{ls}px;font-weight:{wt};color:{C["on_sec_c"]}">Couverture'
+          f'</span></div></div>')
+    for i, (thumb, name) in enumerate(COUV_LAYERS):
+        y = rows_top + i * ROW_H
+        s += crop(32, y, 1015, ROW_H, MASQUE, 32, OSM_ROW)
+        if thumb:
+            s += box(164, y + 32.5, 82, 82, "#ffffff", 13) + thumb(164, y + 32.5, 82)
+            s += box(280, y + 40, 600, 70, "#ffffff")
+            s += T(286, y + 85.5, name, "body_m", C["on"], weight=500, w=546,
+                   extra="white-space:nowrap;overflow:hidden;text-overflow:ellipsis")
+    s += crop(32, LIST_FOOT, 1015, 2135 - LIST_FOOT, MASQUE, 32, LIST_FOOT, "border-radius:0 0 42px 42px")
+    return s, top
+
+
+COUV_CREDITS = "© OSM · ANFR · Météo-France · Mapzen · Biodiv'Sports"
+COUV_TABLE = """<table class="fav"><caption>Le favori « Couverture », du dessus vers le dessous de la pile</caption>
+<tr><th>Calque</th><th>Données et réglages</th><th>Opacité, couleurs</th><th>Conditions d'affichage</th></tr>
+<tr><td>Ombre du soleil (session p41-relief)</td><td>relief Mapzen ; l'ombre de maintenant, à l'heure du téléphone,
+recalculée tous les 5 minutes, et le soleil de face avec elle (question 17) ; au-dessus de tout (sa réponse 9 b)</td>
+<td>100 %, Normal ; ombre #23395B à 46 %, soleil de face #F5B041 jusqu'à 34 %</td><td>celles de sa spec</td></tr>
+<tr><td>Zones de quiétude de la faune</td><td>Biodiv'Sports ; le mois en cours, toutes les pratiques, alerte à
+l'entrée éteinte (choix 4 a, 5 a, 12 a)</td><td>100 %, Normal</td><td>tous les zooms, toutes altitudes</td></tr>
+<tr><td>Risque d'avalanche (session p41-pente-zone)</td><td>bulletin de Météo-France du massif, relief Mapzen ; pentes
+de 30° et plus (réglable de 25° à 35°)</td><td>100 %, Normal ; 78 % sur les versants du bulletin, 30 % ailleurs</td><td>tous les zooms
+(pentes dès le zoom 12, massifs teintés en dessous)</td></tr>
+<tr><td>Réseau mobile</td><td>Auto (carte de l'ARCEP si enregistrée, calcul sinon), opérateur de la carte SIM, appels
+et SMS, antennes sur la carte (choix 1 a, 3 a, 14 a)</td><td>100 %, Produit</td><td>tous les zooms, toutes
+altitudes</td></tr>
+<tr><td>OpenStreetMap</td><td>la carte de fond</td><td>100 %, Normal</td><td>tous les zooms</td></tr>
+</table>"""
+
+
+def figs_couverture():
+    band("8, 9", "Le favori « Couverture »",
+         "Note de l'utilisateur à la question 8 : « Crée moi un nouveau groupe de carte en favorie en plus de été et "
+         "hiver, et nomme le couverture, il prendra en compte tout les nouveautés mis en place ». Un troisième favori "
+         "fourni, à côté de « Rando été » et « Rando Hiver » : OpenStreetMap et les quatre calques de données, avec "
+         "leurs réglages. Du dessus vers le dessous : l'ombre du soleil, posée sur tout (réponse 9 b de la session "
+         "relief : « b, tout au-dessus »), les zones de quiétude, au-dessus du risque d'avalanche (à 78 %, il "
+         "cacherait leurs points et leurs bords), le risque, le réseau mobile, OpenStreetMap. Sur Chamonix, le "
+         "9 décembre 2026 à 13:00 ; le bulletin d'avalanche est celui des aperçus de p41-pente-zone (niveau 2 sous "
+         "2200 m, toutes les pentes de l'écran sont plus bas). L'ADR-069 limite les favoris fournis à deux : un "
+         "troisième demande un nouvel ADR (rapport § 15.3).", note=COUV_TABLE)
+    capfig("cartes-et-calques-calque-masque.jpg", [NOW], "« Cartes et calques » aujourd'hui : les puces des deux "
+           "favoris fournis, la pile, « Enregistrer comme favori… », « Cartes disponibles », « Hors ligne… ».",
+           cr=credit("osm_ign"))
+    sheet, top = favourites_sheet()
+    fig("14-favori-couverture-liste", [reco("Note 8")],
+        "La puce <b>« Couverture »</b>, choisie, après « Rando été » et « Rando Hiver » (sa vignette est celle de sa "
+        "carte du dessous, OpenStreetMap, comme pour les autres puces). Le bandeau dit « Couverture · 5 cartes », "
+        "« 5 dessinées au zoom 16 » ; la pile, du dessus vers le dessous : ombre du soleil, zones de quiétude, risque "
+        "d'avalanche, réseau mobile, OpenStreetMap, chacun avec sa vignette cerclée de turquoise (dessiné à ce zoom). "
+        "Pas d'« Enregistrer comme favori… » : la pile est le favori, inchangé.",
+        img(COUV_LIST) + couverture_map(COUV_LIST, sheet_top=top) + sheet, cr=credit("couverture"))
+    fig("14-favori-couverture-carte", [reco("Note 8")],
+        "La carte : le réseau (bleu pâle, « Produit »), le risque d'avalanche sur les pentes de 30° et plus (niveau 2, "
+        "jaune), les zones de quiétude, puis, sur tout, l'ombre du relief à 13:00 (bleu-gris) et le soleil de face "
+        "(orange) ; les antennes ; une seule pastille, « Légende » (image 15). En bas à gauche, les crédits de la "
+        "carte, montrés 4 s "
+        "au changement de cartes : les sources des calques après OSM (celles du risque et de l'ombre viennent de leurs "
+        "specs).", couverture_map(COUV) + map_credits(COUV_CREDITS), cr=credit("couverture"))
+    fig("14-favori-couverture-carte-sombre", [reco("Thème sombre")],
+        "La même carte en thème sombre : boîtes, pastille, boutons et crédits sombres ; la carte et ses calques ne "
+        "changent pas.", couverture_map(COUV_D, dark=True) + map_credits(COUV_CREDITS, dark=True), dark=True,
+        cr=credit("couverture"))
+
+
+# ================================================================ 15: the legend of every data layer (note 9)
+SQ = 42  # a square of the legend: 16 dp, corners of 4 dp (relief-soleil-vue.md § 13)
+# What each layer gives a white map: the same squares in both themes (the map stays light).
+SQ_ACTIVE = ("background:radial-gradient(circle,#43a047 4.2px,transparent 5px) 2px 2px/16px 16px,#e1f0e2;"
+             "box-shadow:inset 0 0 0 4px #2e7d32")
+SQ_OFF = "background:#ffffff;border:4px dashed #5f686c"
+SQ_RULE = hatch_css("#a857be", gap=5.5 * DP, width=1.6 * DP, bg="#f7f0f9") + ";box-shadow:inset 0 0 0 4px #8e24aa"
+SQ_SHADOW, SQ_FACE = "background:#9aa4b4", "background:#f9d08d"  # #23395B at 46 %, #F5B041 at 60 %, on white
+# The level chips of the band of p41-pente-zone: present levels full, ringed; absent ones mixed with white (62 %).
+LEVEL_ON = {1: "#ffeca0", 2: "#ffce40", 3: "#ff8800", 4: "#d62418", 5: "#601050"}
+LEVEL_DIM = {1: "#fff8db", 2: "#ffecb6", 3: "#ffd29e", 4: "#efaca7", 5: "#c3a4bc"}
+
+
+def legend_entries(x, y, items, th):
+    """A row of squares and words, laid out by the browser: 16 dp squares, 8 dp to the word, 16 dp between entries."""
+    bm = ST["body_m"]
+    parts = "".join(
+        f'<span style="display:inline-block;width:{SQ}px;height:{SQ}px;border-radius:10.5px;flex:none;{st}"></span>'
+        f'<span style="font-size:{bm[0]}px;letter-spacing:{bm[1]}px;color:{th["on"]};margin:0 42px 0 21px">{e(w)}'
+        f'</span>' for st, w in items)
+    return f'<div class="flow" style="left:{x}px;top:{y}px"><div class="row" style="height:63px">{parts}</div></div>'
+
+
+def level_squares(x, y, present, th):
+    """The five level chips of the avalanche band (34 × 19 dp, 4 dp apart, digits in bold)."""
+    ring = "#dde7ea" if th["dark"] else "#122027"
+    cells = ""
+    for n in range(1, 6):
+        on = n in present
+        edge = f"inset 0 0 0 5.25px {ring}" if on else "inset 0 0 0 2.6px rgba(0,0,0,.12)"
+        cells += (f'<span style="display:inline-flex;align-items:center;justify-content:center;width:89px;'
+                  f'height:50px;border-radius:10.5px;margin-right:10.5px;'
+                  f'background:{(LEVEL_ON if on else LEVEL_DIM)[n]};box-shadow:{edge};font-size:32.8px;'
+                  f'font-weight:700;color:#122027">{n}</span>')
+    return f'<div class="flow" style="left:{x}px;top:{y}px"><div class="row" style="height:63px">{cells}</div></div>'
+
+
+def section(title, body_h, body, th, first=False, action=None):
+    """A section of the legend: a divider (but for the first one), the name of the layer in titleMedium and, at its
+    right, an action in the colour of « Bulletin »; then its body (y -> html), body_h px high."""
+    def block(y):
+        s = "" if first else box(42, y, 996, 2.6, th["div"])
+        s += T(43, y + 56, title, "title_m", th["on"])
+        if action:
+            s += T(1037, y + 56, action, "title_m", th["link"], align="right")
+        return s + body(y + 76), 76 + body_h + 21
+    return block
+
+
+def legend_blocks(th, sun="13:00", night=False, sun_action=None, sun_sub=None):
+    """The legend of the favourite « Couverture », from the top of the stack: shadow of the sun (relief spec § 13:
+    « Ombre du relief à <heure> » and « Soleil de face » on one line; « Soleil couché » at night), quiet zones,
+    avalanche risk (slope-zone-maps.md § 5.12: the lines of its band, action « Bulletin »), network."""
+    def quiet(y):
+        return (legend_entries(42, y, [(SQ_ACTIVE, "en vigueur"), (SQ_OFF, "autre saison"), (SQ_RULE, "règle")], th) +
+                T(43, y + 103, "Données Biodiv'Sports du 08/12/2026", "body_s", th["onv"]))
+
+    def shade(y):
+        if night:
+            return T(43, y + 44, "Soleil couché", "body_m", th["on"])
+        s = legend_entries(42, y, [(SQ_SHADOW, f"Ombre du relief à {sun}"), (SQ_FACE, "Soleil de face")], th)
+        return s + (T(43, y + 103, sun_sub, "body_s", th["onv"]) if sun_sub else "")
+
+    def avalanche(y):
+        return (level_squares(42, y, (2, 3), th) +
+                T(43, y + 103, "3 au-dessus de 2200 m, 2 en dessous · surtout NW à E", "body_m", th["on"]) +
+                T(43, y + 151.5, "Météo-France, 8 déc. à 16:00 · Pentes de 30° et plus. Une pente sans couleur n'est "
+                  "pas sûre.", "body_s", th["onv"], w=994, lh=42))
+
+    def network(y):
+        items = [(swatch_css(f, h, th["dark"]), w) for (f, h), w in zip(LEG_A, WORDS)]
+        return (legend_entries(42, y, items, th) +
+                T(43, y + 103, "Calculé ici d'après les antennes de l'ANFR (fichier du 03/12/2026) et le relief : une "
+                  "estimation, pas une mesure.", "body_s", th["onv"], w=994, lh=42))
+
+    sun_h = 52.5 if night else (63 + 52 if sun_sub else 63)
+    return [section("Ombre du soleil", sun_h, shade, th, first=True, action=sun_action),
+            section("Zones de quiétude · décembre", 63 + 52, quiet, th),
+            section("Risque d'avalanche · Mont-Blanc", 63 + 52.5 + 84 + 4, avalanche, th, action="Bulletin"),
+            section(f"Réseau {OPN} · appels et SMS", 63 + 84 + 8, network, th)]
+
+
+def legend_panel(base, th=LIGHT, sun_layer=SUN_1300, **kw):
+    """The panel « Légende » over the favourite « Couverture » (bottom_panel): the map above it with its zones, the
+    layer of the sun over them (sun_layer, None at night), its antennas, the boxes and the pill."""
+    blocks = legend_blocks(th, **kw)
+    bar = panel_top(blocks) - 237
+    shapes = CH_BOXES + [RING, pill_rect(PILL_CH), ("rect", 0, bar, 1080, 2400, 0)]
+    clip = svg_clip_path(shapes)
+    over = zones_svg(Z21, clip=clip) + (sun_over(sun_layer, clip) if sun_layer else "")
+    over += antennas(bar, base=base) + legend_pill(PILL_CH, th["dark"])
+    return bottom_panel(base, "Légende", "Couverture · 4 calques de données", blocks, th=th, over=over)[0]
+
+
+def figs_legend():
+    band("9", "La légende de toutes les couches",
+         "Note de l'utilisateur à la question 9 : « nous avons plusieurs carte, couverture réseau, risque avalanche, "
+         "ombre soleil, wone quiétude, donc 1 pastile nommé \"légende\" qui ouvre la légende de toute les couverture ». "
+         "Un appui sur la pastille « Légende » ouvre un panneau sur le modèle de « Conditions d'affichage » : une "
+         "section par calque de données de la pile, du dessus vers le dessous, chacune avec les mots et les couleurs "
+         "de son calque. L'ombre est reprise telle quelle de la spec de p41-relief (§ 13 : « Ombre du relief » et "
+         "« Soleil de face » sur une ligne, carrés de 16 dp à coins de 4 dp) ; le risque d'avalanche, du bandeau de "
+         "p41-pente-zone (spec § 5.12 : cases de niveau, niveaux du massif cerclés, « Bulletin » qui l'ouvre). "
+         "Les carrés sont les couleurs que chaque calque donne à une carte blanche, les mêmes dans les deux thèmes.")
+    fig("15-legende", [reco("Note 9")],
+        "La légende du favori « Couverture » le 9 décembre à 13:00, dans l'ordre de la pile : ombre du relief à 13:00 "
+        "et soleil de face, zones de quiétude de décembre, risque d'avalanche du Mont-Blanc (2 et 3 cerclés, "
+        "« Bulletin » l'ouvre), réseau de Free calculé ici. Un calque caché (œil fermé) n'a pas de section ; sans calque de données, pas de "
+        "pastille.", legend_panel(COUV), cr=credit("couverture"))
+    fig("15-legende-sombre", [reco("Thème sombre")],
+        "La même légende en thème sombre : panneau, en-tête et textes sombres, carrés inchangés (la carte reste "
+        "claire), cases de niveau cerclées de clair comme dans le bandeau sombre de p41-pente-zone.",
+        legend_panel(COUV_D, DARK), dark=True, cr=credit("couverture"))
+
+
+# ================================================================ 16: the hour of the shadow in the favourite (Q 17)
+
+
+def figs_shadow_time():
+    sl = F["couverture"]["sun_late"]
+    band("17", "L'heure de l'ombre dans le favori « Couverture »",
+         "Question nouvelle, de la session principale : quelle heure montre le calque « Ombre du soleil » hors de "
+         "l'outil « Soleil et vue » ? <b>A</b> est la proposition de la session p41-relief (spec relief-soleil-vue "
+         "§ 13) : l'ombre de <b>maintenant</b>, à la date et à l'heure du téléphone, recalculée à chaque pas de "
+         "5 minutes tant que la carte est à l'écran ; l'entrée de la légende dit l'heure. Outil ouvert, c'est le même "
+         "calque à l'heure de son curseur ; il revient à maintenant quand l'outil se ferme. Le visible depuis un point "
+         "n'entre pas dans le favori : il dépend d'un point, d'une hauteur d'œil et d'un rayon. Mêmes calques et même "
+         "carte que les images 14 et 15.")
+    fig("16-ombre-A", [reco("A · recommandé")],
+        f"A, à 13:55 : l'ombre a tourné depuis 13:00 (soleil à {fr(sl['azimuth'])}° et {fr(sl['elevation'])}° de "
+        f"hauteur ; {fr(sl['shadow_share'])} % de l'écran à l'ombre, soleil de face sur {fr(sl['face_share'])} %) et "
+        f"la légende dit « Ombre du relief à 13:55 ». Là où les altitudes manquent, rien n'est dessiné et l'entrée dit "
+        f"« Altitudes manquantes ici ».", legend_panel(COUV, sun_layer=SUN_1355, sun="13:55"),
+        cr=credit("couverture_1355"))
+    fig("16-ombre-A-nuit", [reco("A · la nuit")],
+        "A, après le coucher du soleil : le calque ne dessine rien, l'entrée dit « Soleil couché » ; les autres calques "
+        "restent. La carte grisée de la nuit reste à l'outil.", legend_panel(COUV, sun_layer=None, night=True),
+        cr=credit("couverture_nuit"))
+    fig("16-ombre-B", [alt("B")],
+        "<b>B</b> : l'heure choisie dans l'outil reste après sa fermeture, pour préparer une sortie (la veille au "
+        "soir, l'ombre de demain 10:00) ; la légende dit l'heure et le jour, et <b>« Maintenant »</b> revient à "
+        "l'ombre de maintenant. Ici, à 13:55, la carte garde l'ombre de 13:00 choisie plus tôt. Risque : oublier que "
+        "l'ombre n'est pas celle de l'heure qu'il est ; la nuit, elle se voit toujours.",
+        legend_panel(COUV, sun="13:00", sun_action="Maintenant", sun_sub="Heure choisie : mercredi 9 décembre"),
+        cr=credit("couverture"))
+
+
+# ================================================================ 17: « Couverture » twice (Q 18)
+def figs_offline_switch():
+    band("18", "Deux « Couverture » : l'interrupteur de « Hors ligne… »",
+         "Question nouvelle : le panneau « Hors ligne… » a déjà un interrupteur <b>« Couverture »</b> (« Ce qui est "
+         "stocké, sur la carte » : il montre les zones enregistrées). Avec le favori « Couverture », le même mot "
+         "dirait deux choses à deux gestes d'écart.")
+    capfig("hors-ligne-clair.jpg", [NOW], "« Hors ligne… » aujourd'hui : Mode hors ligne, Couverture, Enregistrer une "
+           "zone, Téléchargements, Stockage.", cr=credit("osm"))
+    src = CAPS + "hors-ligne-clair.jpg"
+    fig("17-hors-ligne-zones-enregistrees", [reco("A · recommandé")],
+        "<b>A</b> : l'interrupteur devient « Zones enregistrées » (l'aide de l'application le dit déjà : « Couverture, "
+        "montre sur la carte les zones enregistrées »), son sous-titre ne change pas. <b>B</b> : garder les deux "
+        "« Couverture » (non dessiné).",
+        img(src) + box(195, 1545, 520, 50, "#ffffff") + T(202, 1584, "Zones enregistrées", "row_title", LIGHT["on"]),
+        cr=credit("osm"))
+
+
+# ================================================================ 18: the band of the avalanche risk and the pill (Q 19)
+def avalanche_band(top_dp=128.4, dark=False):
+    """The band of the layer « Risque d'avalanche » of p41-pente-zone (slope-zone-maps.md § 5.6 and § 5.12, ninth
+    version), as its previews draw it (ecrans/ecran.css, in dp: left 12.2, width 386.6, top 128.4, 12 dp corners,
+    padding 9 14 10 16; title 16.5/22, level line 14.5/20, source 13.5/18; chips 34 × 19, 4 apart; « Bulletin » at
+    14 from the right), with the levels of scale B (answer 3 b) of the bulletin of its previews."""
+    k = DP
+    bg, on, mut, act, ring = (("#0e4f4b", "#dde7ea", "#a9bac1", "#7fd6d1", "#dde7ea") if dark else
+                              ("#d3eeec", "#122027", "#506169", "#163a4a", "#122027"))
+    chips = ""
+    for n in range(1, 6):
+        lit = n in (2, 3)
+        edge = f"inset 0 0 0 {2 * k}px {ring}" if lit else f"inset 0 0 0 {k}px rgba(0,0,0,.12)"
+        chips += (f'<span style="width:{34 * k}px;height:{19 * k}px;border-radius:{4 * k}px;font-size:{12.5 * k}px;'
+                  f'font-weight:700;display:flex;align-items:center;justify-content:center;color:#122027;'
+                  f'background:{(LEVEL_ON if lit else LEVEL_DIM)[n]};box-shadow:{edge}">{n}</span>')
+    return (f'<div class="flow" style="white-space:normal;align-items:stretch;left:{12.2 * k}px;top:{top_dp * k}px;'
+            f'width:{386.6 * k}px;background:{bg};border-radius:{12 * k}px;padding:{9 * k}px {14 * k}px {10 * k}px '
+            f'{16 * k}px;color:{on};box-shadow:0 {k}px {3 * k}px rgba(0,0,0,.16)">'
+            f'<span style="position:absolute;right:{14 * k}px;top:{9 * k}px;height:{22 * k}px;display:flex;'
+            f'align-items:center;font-size:{16 * k}px;font-weight:500;color:{act}">Bulletin</span>'
+            f'<div style="font-size:{16.5 * k}px;line-height:{22 * k}px;font-weight:500;padding-right:{80 * k}px">'
+            f'Risque d\'avalanche · Mont-Blanc</div>'
+            f'<div style="display:flex;gap:{4 * k}px;margin:{5 * k}px 0 {4 * k}px">{chips}</div>'
+            f'<div style="font-size:{14.5 * k}px;line-height:{20 * k}px">3 au-dessus de 2200 m, 2 en dessous · '
+            f'surtout NW à E</div>'
+            f'<div style="font-size:{13.5 * k}px;line-height:{18 * k}px;color:{mut};margin-top:{2 * k}px">'
+            f'Météo-France, 8 déc. à 16:00 · Pentes de 30° et plus. Une pente sans couleur n\'est pas sûre.</div></div>')
+
+
+def figs_band():
+    band("19", "Le bandeau du risque d'avalanche à côté de la pastille « Légende »",
+         "Question nouvelle, à accorder avec la session p41-pente-zone : sa couche « Risque d'avalanche » a sa légende "
+         "dans un <b>bandeau</b> sous les boîtes (niveaux du jour, source, « Bulletin » : sa spec § 5.6), et sa spec "
+         "laisse à cette session ce que devient la pastille à côté de lui (§ 5.12). Votre note 9 demande une seule "
+         "pastille pour la légende de toutes les couches. Ici, le favori « Couverture » à 13:00.")
+    fig("18-bandeau-A", [reco("A · recommandé")],
+        "<b>A</b> : quand la pastille « Légende » est là, le bandeau ne se montre pas ; ses lignes et son action "
+        "« Bulletin » sont dans la section « Risque d'avalanche » de la légende (image 15), qu'un appui sur la "
+        "pastille ouvre. La carte reste libre sous les boîtes. Seul calque de données affiché, le risque garde son "
+        "bandeau, sans pastille.", couverture_map(COUV), cr=credit("couverture"))
+    fig("18-bandeau-B", [alt("B")],
+        "<b>B</b> : le bandeau reste sous la pastille, comme dans les aperçus de p41-pente-zone (à 128,4 dp du haut, "
+        "8 dp sous la pastille, 127 dp de haut) : les niveaux du jour se lisent sans un appui, mais le bandeau cache "
+        "le haut de la carte, et le risque se lit à deux endroits (bandeau et légende).",
+        couverture_map(COUV) + avalanche_band(), cr=credit("couverture"))
+
+
 # ================================================================ page
 CSS = """
 :root { --bg: #f4f6f4; --card: #ffffff; --fg: #1a2326; --muted: #56646a; --line: #d6ddda; --accent: #0f7c78;
@@ -1303,6 +1670,11 @@ p { margin: 0; max-width: 92ch; }
   background: var(--accent); color: #fff; font-weight: 700; margin-right: 8px; font-size: 16px; vertical-align: 2px; }
 .qs { color: var(--muted); font-weight: 600; }
 .band > header p { color: var(--muted); } .band > header p b { color: var(--fg); }
+table.fav { border-collapse: collapse; font-size: 13.5px; line-height: 1.4; color: var(--muted); max-width: 1100px; }
+table.fav caption { text-align: left; font-weight: 600; color: var(--fg); padding-bottom: 6px; }
+table.fav th, table.fav td { border: 1px solid var(--line); padding: 5px 8px; vertical-align: top; text-align: left; }
+table.fav th { background: var(--accent-soft); color: var(--fg); font-weight: 600; }
+table.fav td:first-child { color: var(--fg); font-weight: 600; }
 .phones { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
 figure.shot { margin: 0; width: 400px; padding: 14px 20px 16px; box-sizing: border-box; background: var(--bg);
   display: flex; flex-direction: column; gap: 8px; }
@@ -1374,7 +1746,9 @@ def render_page():
         num = f'<span class="num">{b["num"]}</span>' if b["num"] is not None else ""
         if b["qs"]:
             b = dict(b, title=f'{b["title"]} <span class="qs">· Q {b["qs"]}</span>')
-        note = f'<p>{b["note"]}</p>' if b["note"] else ""
+        note = b["note"] or ""
+        if note and not note.startswith("<table"):
+            note = f'<p>{note}</p>'
         out.append(f'<section class="band"><header><h2>{num}{b["title"]}</h2><p>{b["text"]}</p>{note}</header>'
                    f'<div class="phones">{"".join(figs)}</div></section>')
     page = f"""<!doctype html>
@@ -1393,14 +1767,19 @@ def render_page():
 <div class="wrap">
 <header>
 <h1>P41.12 et P41.13 — Réseau mobile et zones de quiétude de la faune : aperçus</h1>
-<p class="lead">Conception du 2026-12-08, reprise le même jour après deux contrôles de la session principale
-(contrôle sur émulateur, puis contre-essai : rapport § 10 et § 12). <b>Chaque écran part d'une capture réelle</b> de
-l'application (dossier <code>p41-captures</code>, émulateur 1080 × 2400, version 0.4.293) : « Aujourd'hui » montre la
-capture telle quelle, en clair et en sombre ; « Proposé » la retouche : ce qui change est dessiné en HTML à la taille
-réelle, le reste est la capture, au pixel près. Le réseau est <b>calculé pour de vrai</b> (antennes de l'ANFR, relief
-Mapzen) pour la carte SIM Free ; les zones de quiétude, l'itinéraire et les membres du groupe sont <b>inventés</b>.
-Sous chaque légende, en italique, la source du fond de carte et des données de l'image (origine et licence de
-chaque fond : rapport § 2.8). <code>questions.md</code> ; spec : <code>docs/specs/calques-donnees.md</code> ; sources et mesures :
+<p class="lead">Conception du 2026-12-08, reprise le 2026-12-09 sur les réponses de l'utilisateur aux questions 1 à
+16 (rapport § 15) : chaque bande dit le choix qu'elle montre ; les bandes 17, 18 et 19 posent trois questions
+nouvelles (<code>questions.md</code>). <b>Chaque écran part d'une capture réelle</b> de
+l'application (dossier <code>p41-captures</code>, émulateur 1080 × 2400) : « Aujourd'hui » montre la capture telle
+quelle, en clair et en sombre ; « Proposé » la retouche : ce qui change est dessiné en HTML à la taille réelle, le
+reste est la capture, au pixel près. <b>Plus aucune image ne montre le SCAN 25</b> ni une autre carte de la clé
+<code>ign_scan_ws</code> (règle 11 du plan, réponse 1 a sur les licences) : les fonds sont OpenStreetMap, à Chamonix et
+à L'Alpe d'Huez, et « Rando Hiver » sur OpenStreetMap au Tour (IGN Pentes, SnowBase Map, pistes, traces) ; les
+interfaces prises sur des captures qui le montraient sont découpées sans leur carte. Le réseau est <b>calculé pour de vrai</b> (antennes de l'ANFR, relief Mapzen) pour la carte SIM Free ;
+l'ombre du soleil et le risque d'avalanche sont calculés sur le même relief, avec les couleurs et le bulletin
+d'exemple des sessions p41-relief et p41-pente-zone ; les zones de quiétude, l'itinéraire et les membres du groupe
+sont <b>inventés</b>. Sous chaque légende, en italique, la source du fond de carte et des données de l'image (rapport
+§ 2.8). Spec : <code>docs/specs/calques-donnees.md</code> ; sources et mesures :
 <code>rapport.md</code>.</p>
 </header>
 <div id="bands">
@@ -1416,7 +1795,9 @@ chaque fond : rapport § 2.8). <code>questions.md</code> ; spec : <code>docs/spe
 
 
 if __name__ == "__main__":
-    for builder in [figs_available, figs_network_map, figs_layer_sheet, figs_point_central, figs_antenna,
-                    figs_quiet_map, figs_quiet_sheets, figs_route, figs_zone, figs_member, figs_alert, figs_calage]:
+    for builder in [figs_available, figs_couverture, figs_legend, figs_network_map, figs_layer_sheet,
+                    figs_point_central, figs_antenna, figs_quiet_map, figs_quiet_sheets, figs_route, figs_zone,
+                    figs_member, figs_alert, figs_calage, figs_shadow_time, figs_offline_switch,
+                    figs_band]:
         builder()
     render_page()

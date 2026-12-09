@@ -16,7 +16,8 @@ from capgeo import DP, CHROME, ROUTE_CHROME, ROUTE_PANEL_TOP, ROUTE_PILLS_BOTTOM
     chrome_mask
 from build_captures import VIEWS, georef, screen_to_lonlat, lonlat_to_screen
 from reseau2 import classify
-from dem import lonlat_to_px
+from dem import lonlat_to_px, fetch_tile
+from terrain_layers import Terrain, avalanche_layer, sun_layer, sun_position, over, SHADOW, SUN_FACE
 
 REPO = os.path.dirname(os.path.dirname(HERE))
 CAP = os.path.join(REPO, "docs", "previews", "p41-captures")
@@ -116,22 +117,18 @@ chamonix = load_grid(GRIDS, "chamonix")
 midi = load_grid(GRIDS, "midi")
 sites = json.load(open(SITES))
 
-# ---------- « Rando Hiver » near Argentière (rando-hiver-z14-sans-snowbase: SCAN 25, IGN Pentes 30 %, traces) ----------
-cap = load("rando-hiver-z14-sans-snowbase.jpg")
+# ---------- « Rando Hiver » near Argentière (letour), on OpenStreetMap ----------
+# Since 2026-12-09 (rule 11 of the plan, answer of the user), no image shows the IGN SCAN 25: the « Rando Hiver »
+# captures on it left the repository. The main session took the same view on OpenStreetMap the same day
+# (osm-z14-ign-pentes-30.jpg: IGN Pentes at 30 %, SnowBase Map above 1550 m, ski tracks and pistes; the boxes,
+# buttons and marks of the old capture, to the pixel): the network A on it. The view also gives the figures of the
+# rapport (shares of the classes, the point central, the antennas, the place without any network, the weights).
 cls_t, score_t = classes("letour", KEY, letour)
 hat_t = hatch_cover(*global_origin("letour"))
-chrome_t = np.maximum(mask_of(CHROME["rando-hiver-z14"]), ring_mask(540, 1200))
-for pal in "ABC":
-    save(lay(cap, multiplier(cls_t, pal, hat_t), chrome_t), f"letour-{OP}-{pal}.jpg")
 figures["letour_shares"] = shares(cls_t, 2168)
 mult_tA = multiplier(cls_t, "A", hat_t)
-
-# The same view under the sheet of a layer (fiche-ign-pentes) and alone (rando-hiver-z14-reference, under the panels
-# drawn in HTML).
-for name, out, key in (("fiche-ign-pentes.jpg", f"fiche-{OP}-A.jpg", "fiche-ign-pentes"),
-                       ("rando-hiver-z14-reference.jpg", f"reference-{OP}-A.jpg", "rando-hiver-z14")):
-    capf = load(name)
-    save(lay(capf, mult_tA, np.maximum(mask_of(CHROME[key]), ring_mask(540, 1200))), out)
+chrome_t = np.maximum(mask_of(CHROME["rando-hiver-z14"]), ring_mask(540, 1200))
+save(lay(load("osm-z14-ign-pentes-30.jpg"), mult_tA, chrome_t), f"letour-osm-{OP}-A.jpg")
 
 # Values at the point central (the centre ring) and the nearest cell at least « moyen » (origin: the point central).
 v = VIEWS["letour"]
@@ -204,6 +201,88 @@ for suffix in ("", "-sombre"):
     capc = load(f"carte-position-eteinte{suffix}.jpg")
     save(lay(capc, mult_cA, chrome_c), f"chamonix-{OP}-A{suffix}.jpg")
 figures["chamonix_shares"] = shares(cls_c, 2168)
+
+# ---------- The favourite « Couverture » on Chamonix (answer 8 of 2026-12-09) ----------
+# Its stack, from the top: « Ombre du soleil » (over every map, answer 9 b of p41-relief: « tout au-dessus »), the
+# quiet zones (drawn by make_pages.py), « Risque d'avalanche », « Réseau mobile », OpenStreetMap. So the layer of the
+# sun is a picture of its own (ombre-<hour>.png, RGBA, the whole screen), that make_pages.py lays over the zones and
+# cuts out of the chrome as it cuts the zones. The two layers of the other sessions are
+# computed by terrain_layers.py with the rules of their specs: the bulletin of the p41-pente-zone previews (Mont-Blanc,
+# 8 December at 16:00, for the 9th: 3 above 2200 m, 2 below, mostly NW to E) and the sun of 9 December 2026 at 13:00
+# (12:00 UTC), when the shadow of the Aiguilles covers the south of the town and the sun strikes the slopes of the
+# Brévent; the same at 13:55 (question 17: the shadow of « now », its hour in the legend).
+SUN_DAY, SUN_UTC, SUN_UTC_LATE = (2026, 12, 9), 12.0, 12.0 + 55 / 60
+terr = Terrain("chamonix")
+av_col, av_a, av_info = avalanche_layer(terr, lambda e: np.where(e >= 2200, 3, 2))
+sun_az, sun_alt, _ = sun_position(VIEWS["chamonix"]["lat"], VIEWS["chamonix"]["lon"], *SUN_DAY, SUN_UTC)
+sh_a, or_a, sun_info = sun_layer(terr, sun_az, sun_alt)
+late_az, late_alt, _ = sun_position(VIEWS["chamonix"]["lat"], VIEWS["chamonix"]["lon"], *SUN_DAY, SUN_UTC_LATE)
+sh_late, or_late, late_info = sun_layer(terr, late_az, late_alt)
+
+
+def couverture(cap, chrome):
+    """The layers of the favourite under the quiet zones, on the map of a capture, under its chrome: the network
+    (« Produit ») and the avalanche risk. The same after sunset (question 17), when the layer of the sun draws
+    nothing."""
+    m = over(cap * mult_cA, av_col, av_a)
+    a = chrome[..., None]
+    return cap * a + m * (1 - a)
+
+
+def sun_picture(shadow, face, name):
+    """The layer of the sun alone, RGBA: the orange of « Soleil de face », then the shadow over it (the two
+    source-over steps of the map, in one colour and one opacity per pixel). Its colour is set to 0 where it is clear
+    (smaller file)."""
+    alpha = 1 - (1 - face) * (1 - shadow)
+    colour = (rgb(SUN_FACE) * (face * (1 - shadow))[..., None] + rgb(SHADOW) * shadow[..., None]) / \
+        np.maximum(alpha, 1e-6)[..., None]
+    a8 = np.clip(alpha * 255 + 0.5, 0, 255).astype(np.uint8)
+    c8 = np.where(a8[..., None] > 0, np.clip(colour * 255 + 0.5, 0, 255), 0).astype(np.uint8)
+    Image.fromarray(np.dstack([c8, a8]), "RGBA").save(os.path.join(DST, name), optimize=True)
+
+
+for suffix in ("", "-sombre"):
+    capc = load(f"carte-position-eteinte{suffix}.jpg")
+    save(couverture(capc, chrome_c), f"couverture-A{suffix}.jpg")
+sun_picture(sh_a, or_a, "ombre-1300.png")
+sun_picture(sh_late, or_late, "ombre-1355.png")
+# under the sheet « Cartes et calques » (cartes-et-calques-calque-masque.jpg: the same map, the sheet from 1174)
+capl = load("cartes-et-calques-calque-masque.jpg")
+save(couverture(capl, np.maximum(chrome_c, mask_of([("rect", 32, 1174, 1048, 2400, 42)]))), "couverture-liste-A.jpg")
+figures["couverture"] = dict(sun=dict(day=list(SUN_DAY), utc=SUN_UTC, azimuth=round(sun_az, 1),
+                                      elevation=round(sun_alt, 1), shadow_share=round(sun_info["shadow_share"] * 100, 1),
+                                      face_share=round(float((or_a > 0.05).mean()) * 100, 1)),
+                             sun_late=dict(utc=round(SUN_UTC_LATE, 3), azimuth=round(late_az, 1),
+                                           elevation=round(late_alt, 1),
+                                           shadow_share=round(late_info["shadow_share"] * 100, 1),
+                                           face_share=round(float((or_late > 0.05).mean()) * 100, 1)),
+                             avalanche=dict(steep_share=round(av_info["steep_share"] * 100, 1),
+                                            elevation=[round(float(av_info["elevation"].min())),
+                                                       round(float(av_info["elevation"].max()))]),
+                             dem=dict(tiles=terr.st["tiles"], mb=round(terr.st["bytes"] / 1e6, 1)))
+# Thumbnails of the two layers (rows of the list, sheets), on a white map.
+white = np.full((H, W, 3), 255.0, np.float32)
+th_av = over(white, av_col, av_a)[60:960, 0:900]
+th_sun = over(over(white, np.broadcast_to(rgb(SUN_FACE), white.shape), or_a),
+              np.broadcast_to(rgb(SHADOW), white.shape), sh_a)[1300:2100, 140:940]
+for arr, name in ((th_av, "vignette-avalanche.png"), (th_sun, "vignette-ombre.png")):
+    Image.fromarray(np.clip(arr + 0.5, 0, 255).astype(np.uint8)).resize((168, 168), Image.LANCZOS).save(
+        os.path.join(DST, name), optimize=True)
+
+# ---------- The menu of the point central at L'Alpe d'Huez (menu-point-central.jpg, answer 10) ----------
+# The network layer in the stack tints the map; the menu, the boxes, the waypoints, + −, the bar and the centre ring
+# are drawn by the app over it. Every network passes there (the resort): « bon » everywhere.
+alpemenu = load_grid(GRIDS, "alpemenu")
+cls_am, _ = classes("alpemenu", KEY, alpemenu)
+chrome_am = np.maximum(mask_of(CHROME["menu-point-central"]), ring_mask(540, 1200))
+save(lay(load("menu-point-central.jpg"), multiplier(cls_am, "A", hatch_cover(*global_origin("alpemenu"))), chrome_am),
+     f"alpe-menu-{OP}-A.jpg")
+figures["alpemenu_shares"] = shares(cls_am, 2168)
+info_am, G_am = alpemenu
+figures["alpemenu_centre"] = {k: round(float(sample(info_am, G_am[k], "alpemenu", np.array([540.5]),
+                                                    np.array([1200.5]))[0, 0]), 1)
+                              for k in ("free_voix", "free_data", "orange_voix", "sfr_voix", "bouygues_voix",
+                                        "tous_voix", "elev")}
 
 # ---------- The route editor on Chamonix (itineraire-vide.jpg) ----------
 # The proposed panel is taller than the capture's (a card of one line): its top comes up from 1321 to 1025, and with
@@ -327,6 +406,36 @@ figures["zone"] = dict(frame_px=[162, 396, 918, yb], bbox=bbox, osm_tiles=n_osm,
                        width_m=round((918 - 162) * georef(vc)[0]), height_m=round((yb - 396) * georef(vc)[0]),
                        arcep_tiles_z12=tiles_of(bbox, 12, 12))
 
+
+def tile_range(bbox, z):
+    w_, s_, e_, n_ = bbox
+    x0, y0 = lonlat_to_px(w_, n_, z)
+    x1, y1 = lonlat_to_px(e_, s_, z)
+    return [(z, tx, ty) for tx in range(int(x0 // 256), int(x1 // 256) + 1)
+            for ty in range(int(y0 // 256), int(y1 // 256) + 1)]
+
+
+def calc_weight(view, bottom=2168, margin_m=30000):
+    """« Calculer ici » for the map of a screen (question 7): the Terrarium tiles of zoom 12 under the screen and of
+    zoom 11 in a margin of 30 km around it (the reach of the antennas), as for a zone (rapport § 4.5); real sizes of
+    the tiles (cache of dem.py, fetched when missing). Also the tiles of zoom 12 of the ARCEP map under the screen."""
+    vv = VIEWS[view]
+    w_, n_ = screen_to_lonlat(vv, 0, 0)
+    e_, s_ = screen_to_lonlat(vv, W, bottom)
+    dlat = margin_m / 111_320.0
+    dlon = margin_m / (111_320.0 * math.cos(math.radians((n_ + s_) / 2)))
+    tiles = tile_range((w_, s_, e_, n_), 12) + tile_range((w_ - dlon, s_ - dlat, e_ + dlon, n_ + dlat), 11)
+    st = {}
+    for z, tx, ty in tiles:
+        fetch_tile(z, tx, ty, st)
+    return dict(tiles=len(tiles), z12=len(tile_range((w_, s_, e_, n_), 12)), bytes=st["bytes"],
+                mb=round(st["bytes"] / 1e6, 1), arcep_tiles_z12=tiles_of((w_, s_, e_, n_), 12, 12))
+
+
+figures["calc_weight"] = {v: calc_weight(v) for v in ("letour", "chamonix", "alpemenu")}
+# Antennas on the map of Chamonix (« Réseau affiché », antennas on): under the pill « Légende » and above the bar.
+figures["chamonix_antennas"] = antennas_on("chamonix", 20, 330, W - 20, 2140)
+
 # ---------- Weight of the class tiles (mode Carte ARCEP), measured on the classes of the calculation ----------
 # A tile of classes: 256 × 256 cells of zoom 12 (≈ 27 m at 45° N), one value per cell (0 aucune to 3 très bonne),
 # one per layer (4 operators and « Tous les réseaux », each for « Appels et SMS » and « Internet »: 10 layers).
@@ -346,7 +455,9 @@ bbox_t = (info_t["bbox"]["west"], info_t["bbox"]["south"], info_t["bbox"]["east"
 figures["arcep"] = dict(bytes_per_tile=sizes, cells=int(G_t["free_voix"].size),
                         screen_tiles_z12=tiles_of(bbox_t, 12, 12))
 json.dump(figures, open(os.path.join(GRIDS, "figures.json"), "w"), ensure_ascii=False, indent=1)
-print(json.dumps({k: figures[k] for k in ("letour_shares", "centre", "chamonix_shares", "midi_shares", "zone", "arcep")},
+print(json.dumps({k: figures[k] for k in ("letour_shares", "centre", "chamonix_shares", "midi_shares", "zone", "arcep",
+                                          "couverture", "alpemenu_shares", "alpemenu_centre", "calc_weight")},
                  ensure_ascii=False))
-print(len(figures["antennas"]), "antennes à l'écran", sum(a["has_op"] for a in figures["antennas"]), "avec", OP,
+print(len(figures["chamonix_antennas"]), "antennes à Chamonix,", len(figures["antennas"]), "au Tour",
+      sum(a["has_op"] for a in figures["antennas"]), "avec", OP,
       "· Midi :", [(a["sup_id"], a["x"], a["y"], a["ops"]) for a in figures["midi_antennas"]])

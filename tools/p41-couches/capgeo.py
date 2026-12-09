@@ -86,6 +86,17 @@ CHROME = {
     "waypoint-fiche-menu": [("rect", 32, 95, 429, 179, BOX_R), ("rect", 32, 195, 564, 279, BOX_R),
                             ("rect", 32, 295, 360, 379, BOX_R), ("circle", 540, 1200, 31),
                             ("rect", 0, 1389, 1080, 2400, 73.5)],
+    # the menu of the point central at L'Alpe d'Huez (menu-point-central.jpg): the boxes (the third one, GPS, mostly
+    # under the menu), the menu from 230 to 1095 with its 16 dp corners and its tip down to 1110 at the centre, the
+    # two red waypoints of the capture, + −, the bar
+    "menu-point-central": [("rect", 32, 32, 430, 116, BOX_R), ("rect", 32, 132, 563, 216, BOX_R),
+                           ("rect", 32, 232, 160, 316, BOX_R), ("rect", 120, 229, 960, 1096, 42),
+                           ("rect", 512, 1088, 568, 1100, 0), ("rect", 524, 1098, 556, 1106, 0),
+                           ("rect", 534, 1104, 546, 1111, 0), ("circle", 340, 1365, 30), ("circle", 339, 1742, 30),
+                           PLUS, MINUS, BAR],
+    # OpenStreetMap at Chamonix, 1:42,071 (carte.jpg): the three boxes, the third one the GPS with its barometer line
+    "carte": [("rect", 32, 32, 430, 116, BOX_R), ("rect", 32, 132, 486, 216, BOX_R), ("rect", 32, 232, 473, 464, BOX_R),
+              PLUS, MINUS, BAR],
     # the route editor (itineraire-vide.jpg): + and − above its panel (from 1321), the crosshair at (540, 768)
     "itineraire-vide": [("rect", 32, 32, 429, 116, BOX_R), ("rect", 32, 132, 564, 216, BOX_R),
                         ("circle", 990, 1105, 57.75), ("circle", 990, 1242, 57.75),

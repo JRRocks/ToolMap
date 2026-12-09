@@ -8,6 +8,9 @@ The zones are NOT the zones of Biodiv'Sports (not reachable from the session): t
   of the sheets of the layer and of the alert, and the recording of the alert.
 - Chamonix (itineraire-vide.jpg, the map 431 px higher than carte-position-eteinte.jpg, 1:21,036): the route of the
   editor and its zone, in the pixels of itineraire-vide.
+- Chamonix at 1:42,071 (carte.jpg): the zones of the map and of the sheets of the layer, also on the favourite
+  « Couverture » (carte-position-eteinte.jpg); the « Rando Hiver » zones and track above give only numbers since
+  2026-12-09 (no image on the SCAN 25).
 - L'Alpe d'Huez (fiche-waypoint.jpg, 1:10,674): the zone whose sheet is open.
 
 Usage: route_zones.py <grids dir>  (writes <grids dir>/route.json)
@@ -63,6 +66,21 @@ _TRACK_B = [(29, 612), (31, 604), (33, 598)]
 CH_ROUTE = _MOLLARD + _CHEMIN + _TRACK_B
 CH_DETOUR = _MOLLARD + _CHEMIN[:6] + [(89, 680), (90, 660), (92, 645), (93, 635), (80, 638), (70, 638), (60, 629),
                                       (45, 621), (27, 622)] + _TRACK_B
+
+# Chamonix at 1:42,071 (carte.jpg, the same centre as carte-position-eteinte.jpg at 1:21,036): the zones of the
+# quiet-zone layer on the map and under its sheets, also drawn on the map of the favourite « Couverture » (projected
+# on carte-position-eteinte.jpg). In the forests of the two slopes, away from the town; the reserve high on the
+# Brévent side, out of the view of 1:21,036. With the chamois zone of the route (c1), the four kinds of zones.
+CH2_ZONES = [
+    dict(id="d1", kind="active", name="Tétras-lyre · Les Plans", species="Tétras-lyre", months=[12, 1, 2, 3, 4, 5, 6],
+         px=[(330, 600), (430, 560), (540, 580), (600, 640), (590, 740), (520, 800), (430, 830), (350, 800),
+             (300, 720), (300, 650)]),
+    dict(id="d3", kind="off", name="Aigle royal · Les Bossons", species="Aigle royal", months=[2, 3, 4, 5, 6, 7],
+         px=[(680, 1500), (740, 1470), (800, 1490), (820, 1560), (790, 1630), (720, 1650), (680, 1600)]),
+    dict(id="d4", kind="rule", name="Réserve naturelle", species=None, months=list(range(1, 13)),
+         px=[(500, 150), (600, 120), (700, 150), (760, 230), (740, 330), (660, 400), (560, 410), (490, 340),
+             (480, 240)]),
+]
 
 # L'Alpe d'Huez: a black grouse zone in the meadows east of the resort (Rif Nel), whose sheet is open; all its
 # edge on the screen.
@@ -175,6 +193,13 @@ out["ch_route"] = dict(px=CH_ROUTE, **stats(CH_ROUTE, "chamonix", CH_ZONES, IV_D
 out["ch_detour"] = dict(px=CH_DETOUR, **stats(CH_DETOUR, "chamonix", CH_ZONES, IV_DY))
 out["ch_route"]["lonlat"] = [[round(c, 6) for c in screen_to_lonlat(VIEWS["chamonix"], x, y - IV_DY)]
                              for x, y in CH_ROUTE]
+# The zones of Chamonix in the pixels of carte.jpg (carte42) and of carte-position-eteinte.jpg (chamonix), the chamois
+# zone of the route included.
+ch2 = [zone_out(z, "carte42") for z in CH2_ZONES] + [dict(out["ch_zones"][0])]
+for z in ch2:
+    z["px42"] = [[round(c, 1) for c in lonlat_to_screen(VIEWS["carte42"], lon, lat)] for lon, lat in z["lonlat"]]
+    z["px21"] = [[round(c, 1) for c in lonlat_to_screen(VIEWS["chamonix"], lon, lat)] for lon, lat in z["lonlat"]]
+out["ch2_zones"] = ch2
 out["alpe_zone"] = zone_out(ALPE_ZONE, "alpe")
 out["alpe_zone"]["from_gps"] = nearest_edge(GPS_ALPE, ALPE_ZONE, "alpe")
 # Checks of the formulas on the two sheets of the captures: « 5,21 km, cap 164° S » to the Aiguille du Midi

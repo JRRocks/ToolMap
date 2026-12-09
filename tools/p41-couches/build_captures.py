@@ -20,7 +20,17 @@ VIEWS = {
     "midi": dict(lat=45.87861, lon=6.88750, denom=10526, cx=540, cy=1200, y0=0, y1=1500),
     # alpe-carte, fiche-waypoint (the sheet of a waypoint at L'Alpe d'Huez, map veiled above it): georeference only.
     "alpe": dict(lat=45.09210, lon=6.07030, denom=10674, cx=540, cy=1200, y0=0, y1=1500),
-    # rando-hiver-z14-* and fiche-ign-pentes: Le Tour.
+    # carte (OpenStreetMap at 1:42,071, the three boxes): centre of Chamonix, the valley and its two slopes; the view
+    # of the free-map previews that need a mountain (the « Rando Hiver » captures show the IGN SCAN 25, rule 11).
+    "carte42": dict(lat=45.92370, lon=6.86940, denom=42071, cx=540, cy=1200, y0=0, y1=2400),
+    # menu-point-central and alpe-menu-point-central (OpenStreetMap at 1:10,674, the menu of the point central open):
+    # L'Alpe d'Huez.
+    "alpemenu": dict(lat=45.09524, lon=6.07193, denom=10674, cx=540, cy=1200, y0=0, y1=2400),
+    # waypoint-sur-la-carte (OpenStreetMap at 1:10,527, two boxes): below the top station of the Aiguille du Midi,
+    # glacier and rock; the view of the sheets of the network layer and of the menu of the point central.
+    "sommet": dict(lat=45.87754, lon=6.88596, denom=10527, cx=540, cy=1200, y0=0, y1=2400),
+    # osm-z14-ign-pentes-30 (« Rando Hiver » on OpenStreetMap, captured by the main session on 2026-12-09 at the
+    # view of the SCAN 25 captures rando-hiver-z14-*, removed by answer 1 a on the licences): Le Tour.
     "letour": dict(lat=45.97860, lon=6.95670, denom=84059, cx=540, cy=1200, y0=0, y1=2400),
 }
 
