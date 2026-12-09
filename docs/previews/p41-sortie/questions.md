@@ -387,9 +387,9 @@ vers ». Sans réseau (fréquent au parking, en montagne), il lui faut celles d'
 session relief l'a retenue (sa réponse 7 a), la ligne est cochée quand l'outil « Soleil et vue » a déjà servi.
 
 - **A (recommandé)** : la cocher aussi quand « Heure de demi-tour » est allumée. Ce que cela coûte en place : les
-  altitudes autour de la zone, jusqu'à 60 km, soit jusqu'à environ 14 Mo pour une zone de 10 × 10 km (11,4 Mo pour celle
-  de l'image 7d : le nombre de tuiles dépend de la place de la zone dans leur grille), 12 Mo pour 5 × 5 km, 23 Mo pour
-  20 × 20 km, 49 Mo pour 40 × 40 km, en plus des tuiles des cartes ; la ligne reste décochable en dépliant « Cartes »
+  altitudes autour de la zone, jusqu'à 60 km, soit jusqu'à environ 15 Mo pour une zone de 10 × 10 km (11,4 Mo pour celle
+  de l'image 7d : le nombre de tuiles dépend de la place de la zone dans leur grille), 12 Mo pour 5 × 5 km, 24 Mo pour
+  20 × 20 km, 51 Mo pour 40 × 40 km, en plus des tuiles des cartes ; la ligne reste décochable en dépliant « Cartes »
   puis en faisant défiler. L'alerte arrive coupée (14 B) : seuls ceux qui l'allument paient cette place, et c'est hors
   réseau qu'elle sert le plus.
 - **B** : ne la cocher que si l'outil « Soleil et vue » a servi, la règle de la session relief telle quelle (image 7e :

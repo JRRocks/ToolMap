@@ -723,8 +723,8 @@ Aucun journal ni ticket ne contient ces textes (`ProblemScrubber`).
   ses altitudes là où une zone a été enregistrée avec elles ; ailleurs, elle vit sur le repli du § 2.3 (le coucher, dit
   partout : choix 15 A), dont la note renvoie à cette ligne. **Question 17**, posée à l'utilisateur le 2026-12-09 (la
   session maître transmettra la réponse à `p41-relief`) : **A** (recommandée), cocher aussi la ligne quand « Heure de
-  demi-tour » est allumée, au prix des altitudes autour de la zone jusqu'à 60 km (jusqu'à environ 14 Mo pour une zone de
-  10 × 10 km, selon sa place dans la grille des tuiles, 12 Mo pour 5 × 5 km, 23 Mo pour 20 × 20 km, 49 Mo pour
+  demi-tour » est allumée, au prix des altitudes autour de la zone jusqu'à 60 km (jusqu'à environ 15 Mo pour une zone de
+  10 × 10 km, selon sa place dans la grille des tuiles, 12 Mo pour 5 × 5 km, 24 Mo pour 20 × 20 km, 51 Mo pour
   40 × 40 km ; décochable en dépliant « Cartes » puis en faisant défiler) : l'alerte arrive coupée (choix 14 B), seuls
   ceux qui l'allument paient cette place, et c'est hors réseau qu'elle sert le plus ; **B**, la règle de `p41-relief`
   telle quelle (cochée quand l'outil a servi) : rien de plus, et sans réseau au départ ni zone enregistrée avec ses
