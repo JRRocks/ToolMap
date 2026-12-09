@@ -176,7 +176,8 @@ Images : 27-ancien-telephone-bandeau, 28-ancien-telephone-mises-a-jour, 29-refus
 
 Le QR code et le lien donnent toujours la dernière version. La page dit maintenant pour quels téléphones elle est
 (image 30 ; la page d'aujourd'hui est celle de l'aperçu « Partager l'app » validé le 19 novembre,
-`docs/previews/partager-app/img/03-A-page.png`).
+`docs/previews/partager-app/img/03-A-page.png`). Le titre de la barre est à 56 dp du bord dans les images 30 à 32,
+comme ToolMap le dessine aujourd'hui ; l'aperçu validé le mettait à 68.
 - **A (recommandé) : en plus, « Envoyer ma version »** (image 31) : le fichier de l'app installée, par Quick Share ou
   Bluetooth, même sans réseau, pour un ami au téléphone aussi ancien. GitHub ne garde que les deux dernières versions :
   sans ce bouton, la version de ce téléphone disparaît vite.

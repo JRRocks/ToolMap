@@ -23,7 +23,8 @@ P41.20 seulement, `docs/specs/ui-index.md` et `docs/RECETTE.md`.
 | Spec : variantes A retenues ; § 3.8, vérifier que la version va sur le téléphone ; § 3.9, « Partager l'app » ; règles d'écriture des « Nouveautés » ; textes récrits (§ 6) | `docs/specs/app-update.md` | 849fff3, dernier commit |
 | Contre-essai de la session maître sur la 3ᵉ version (20 points, fin du rapport) : 16 aperçus refaits (03, 09, 12, 20 à 24, 28 à 32, 35 à 37), 2 de l'état actuel ajoutés (38, 39), le montage 33 refait et décrit dans la page ; spec, questions et rapport accordés | `index.html`, `img/`, `questions.md`, `docs/specs/app-update.md` | 1d9f3a0, 713d71d |
 | Contre-essai de la session maître sur la 4ᵉ version (10 points, § 14) : une release sans la ligne de vérification n'est plus proposée ; 16 aperçus refaits (04, 06, 09, 16 à 18, 20, 22, 23, 28, 29, 31, 33, 34, 36, 39) ; spec, questions et rapport accordés | `index.html`, `img/`, `questions.md`, `docs/specs/app-update.md` | fec0579, b7461e1 |
-| Contre-essai de la session maître sur la 5ᵉ version (tailles des textes, § 15) : chaque texte dessiné à la taille et à l'interligne du composant qui l'affichera ; 37 aperçus refaits (tous sauf 19) ; spec § 6 et § 3.9 ; une phrase dans les questions | `index.html`, `img/`, `questions.md`, `docs/specs/app-update.md` | 5abe537, d2eeef7, dernier commit |
+| Contre-essai de la session maître sur la 5ᵉ version (tailles des textes, § 15) : chaque texte dessiné à la taille et à l'interligne du composant qui l'affichera ; 37 aperçus refaits (tous sauf 19) ; spec § 6 et § 3.9 ; une phrase dans les questions | `index.html`, `img/`, `questions.md`, `docs/specs/app-update.md` | 5abe537, d2eeef7, 7001b1a |
+| Contre-essai de la session maître sur la 6ᵉ version (six points, § 16) : barre d'échelle à 65 dp d'encre comme le code, titre des notifications à la graisse du texte, interlignes de « Partager l'app » écrits comme le code, le titre de la barre de 30 dit dans la légende et dans la question 10, quatre phrases du § 15 ; 33 aperçus refaits | `index.html`, `img/`, `questions.md` | dernier commit |
 | Ce rapport | `rapport.md` | 72dfb51, dernier commit |
 
 **Les aperçus de l'état actuel** sont des reconstitutions fidèles du code de la 0.4.292 (`UpdateViews.kt`,
@@ -769,7 +770,7 @@ ci-dessous) ; l'écart laissé au § 14 (« En plus ») est fermé.
 
 **La règle.** ToolMap ne change pas la typographie de Material (aucune `Typography` dans son thème). Chaque texte d'un
 aperçu est maintenant dessiné à la taille, à l'interligne, à la graisse et à l'espacement des lettres du composant qui
-l'affichera, à l'échelle de 1 px pour 1 dp et 1 sp (l'image fait 412 px de large, le téléphone 411 dp), « actuel »
+l'affichera, à l'échelle de 1 px pour 1 dp et 1 sp (la page fait 412 px de large et l'image 824, au facteur 2 ; le téléphone 411 dp), « actuel »
 compris : les styles de Material pour l'écran de ToolMap, ceux d'Android pour ses écrans à lui (fenêtre d'installation,
 notifications, volet, écran d'accueil). Les espacements qui vont avec suivent aussi le code. La spec § 6 donne la règle
 et les styles des éléments nouveaux. Seuls la légende au-dessus de chaque image, l'avis « Schéma… », le graphique 19 et
@@ -790,18 +791,20 @@ la note du montage 33 gardent leurs tailles : ils ne seront pas dans l'applicati
 | Bandeau (01, 13, 21, 25, 27) | `MapPill` : `titleSmall`, `bodySmall` (`UpdateViews.kt:80`, `84`) ; `TextButton` ; bouton ✕ de 48 dp, icône 24 en `onSurface` | 14 ; 12,5 ; ✕ 40 et 22 en `onSurfaceVariant` ; à 140 px du haut, 13 des bords | 14 sur 20 ; 12 sur 16 ; ✕ 48 et 24 en `onSurface` ; 8 dp sous les pastilles (126), 12 des bords |
 | Barre du bas (toutes les cartes) | `MainMenu.kt:338-441` : 76 dp, icône 24 dans 56 × 32, 4 dp, `labelMedium` | libellés 15, icônes 26 | 12 sur 16, espacement 0,5 ; icônes 24 |
 | Point rouge de « Menu » | 10 dp cerclés de 2 dp, à 2 dp du haut et 13 dp de la fin de la boîte de l'icône ; couleur `error` du thème de nuit | 10 dp à + 9 / 18 ; #F2564B | point de 6 dp dans son anneau, à + 5 / 14 ; #F2B8B5 (l'`error` de Material : `Theme.kt` n'en pose pas) |
-| Pastilles de la carte (toutes les cartes) | `MapInfoBoxes.kt:379-434` : 32 dp, 13 sp sur 18, chiffre en medium, mots en `onSurfaceVariant`, icône 16, 6 dp entre deux | 17 ; 37 de haut ; icône 22 ; barre d'échelle 46 | 13 sur 18 ; 32 ; 16 ; 63 dp pour 500 m au 1:50 000 |
+| Pastilles de la carte (toutes les cartes) | `MapInfoBoxes.kt:379-434` : 32 dp, 13 sp sur 18, chiffre en medium, mots en `onSurfaceVariant`, icône 16, 6 dp entre deux, coins de 12 dp (le `shapes.small` de ToolMap, `Theme.kt:180`), ombre de 2 dp quand le fond est opaque à 0,9 au moins (`MapInfoBoxes.kt:419-425`) ; barre d'échelle (`MapInfoBoxes.kt:274-284`) : une boîte de la longueur de l'échelle, traits de 2 dp centrés sur ses bords | 17 ; 37 de haut ; icône 22 ; coins de 16, sans ombre ; « 500 m » en `onSurface` ; barre d'échelle 46 | 13 sur 18 ; 32 ; 16 ; coins de 12, ombre de 2 dp ; « 500 m » en `onSurfaceVariant` ; barre : boîte de 63 dp pour 500 m au 1:50 000, 65 dp d'encre (§ 16 ; 67 avant lui) |
 | « Nouveautés » d'aujourd'hui (14) | fenêtre, texte en `bodyMedium` | titre 23 ; texte 14 sur 20 (déjà mesuré sur l'émulateur) | titre 24 sur 32 ; texte inchangé |
 | « Nouveautés » en page (15, 20, 33) | `ToolMapTopBar` (`TopAppBar` : `titleLarge`, titre à 56 dp du bord) ; nouveau : version en `bodyMedium`, dates en `titleMedium`, lignes en `bodyLarge` | titre à 68 ; 15 ; 16 ; 16 sur 22,7 ; émojis 17 | titre à 56 ; 14 sur 20 ; 16 sur 24 medium ; 16 sur 24, espacement 0,5 ; émojis 16 |
-| « Partager l'app » (30 à 32) | `ShareAppScreen.kt` (consigne 16 sur 21,6 et lien 15 sur 20,7, déjà justes) ; barre du haut ; nouveau : ligne en `bodyMedium`, carte en `titleMedium` sur `bodyMedium` | titre de la barre à 68 ; ligne 15 sur 21 ; carte 16 et 13,5 ; émoji 24 | titre à 56 ; 14 sur 20 ; 16 sur 24 et 14 sur 20 ; émoji 20 |
+| « Partager l'app » (30 à 32) | `ShareAppScreen.kt` (consigne 16 sur 21,6 et lien 15 sur 20,7 : Chromium place les lignes à 21,6 et 20,7 px, mais dessine chacune sur un pixel entier, donc à 22 et 20 px d'écart ; 21 pour le lien depuis le § 16) ; barre du haut ; nouveau : ligne en `bodyMedium`, carte en `titleMedium` sur `bodyMedium` | titre de la barre à 68 ; ligne 15 sur 21 ; carte 16 et 13,5 ; émoji 24 | titre à 56 ; 14 sur 20 ; 16 sur 24 et 14 sur 20 ; émoji 20 |
 | Fenêtre d'Android (03) | mesurée sur la capture « Permission required » de `docs/previews/p31-mise-a-jour-emulateur.html` | 360 de large ; texte 14,5 ; boutons 15 ; appli 6 sous le titre | 348 ; titre 24 sur 28, à 31 dp du haut ; appli à 83 dp, icône 40, nom 16 à 12 dp ; texte 14 sur 20, 28 dessous ; boutons 14, 32 dessous |
-| Notifications (09, 12, 23, 24, 36, 38) | modèle d'Android (AOSP : `notification_title_text_size` 14 sp medium, `notification_text_size` 14 sp sur 20, en-tête 12 sp ; marges 16 dp, coins 28, cercle de 24 dp, grande icône 48) | en-tête 12,5 ; titre 15,5 ; texte 14 sur 18,9 ; actions 14,5 ; « · » | 12 sur 16 ; 14 sur 20 medium ; 14 sur 20 ; 14 ; « • » entre l'appli et l'heure, comme Android |
+| Notifications (09, 12, 23, 24, 36, 38) | modèle d'Android (AOSP : `notification_title_text_size` 14 sp, à la graisse que l'appareil donne au titre, normale sur l'émulateur ; `notification_text_size` 14 sp sur 20, en-tête 12 sp ; marges 16 dp, coins 28, cercle de 24 dp, grande icône 48) | en-tête 12,5 ; titre 15,5 ; texte 14 sur 18,9 ; actions 14,5 ; « · » | 12 sur 16 ; 14 sur 20, à la graisse du texte (§ 16 ; medium avant lui) ; 14 sur 20 ; 14 ; « • » entre l'appli et l'heure, comme Android |
 | Volet (09, 23, 36, 38) | SystemUI d'Android 14 : heure 14 sp agrandie 2,57 fois, date 14 sp | 42 ; 14,5 | 36 ; 14 |
 | Écran d'accueil (12, 24) | barre d'état 14 sp ; noms des applis 12 sp (Launcher3, profil « Large Phone » : icônes 56 dp) | 13,5 ; 12,5 | 14 ; 12 sur 16 ; l'heure (64) et la date (16) du milieu sont un décor, sans composant : gardées |
 | Émojis | dans une ligne : la taille de son texte ; à la place d'une icône de 24 dp : 20 sp, environ 22 dp de dessin (mesuré : 1,1 fois la taille) | 21 dans les bandeaux, 28 en tête de fenêtre, 24 dans la carte | 20 partout où ils remplacent une icône |
 
-**Les mesures.** Captures de l'émulateur (1080 × 2400, réduites à 432 × 960 : 1,05 px par dp) contre les nouvelles
-images (2 px par dp) ; lignes d'encre trouvées par seuil, positions en dp depuis le bord haut de la fenêtre, relevé au
+**Les mesures.** Captures de l'émulateur, prises en 1080 × 2400 (2,625 px par dp) : celles de
+`docs/previews/p31-mise-a-jour-emulateur.html` mesurées ici (02, 05 à 08 dans l'ordre de la page) réduites à 432 × 960
+(1,05 px par dp ; ses 00 et 01, en 540 × 1200, 1,3125 px par dp, ne servent qu'au § 16), celle de
+`docs/previews/p21-notification-emulateur.html` entière ; contre les nouvelles images (2 px par dp) ; lignes d'encre trouvées par seuil, positions en dp depuis le bord haut de la fenêtre, relevé au
 pixel sur chaque capture ; à 1,5 dp près (flou du JPEG, seuils).
 
 | Écran | Mesure | Émulateur | Aperçu |
@@ -828,9 +831,10 @@ d'Android (03) était 2 dp trop haut. Méthode (scripts Python et Pillow) : cell
 **Les images.** 37 refaites : toutes sauf 19, identique à l'octet près ; 33 réassemblée à partir des nouvelles 15 et
 20. Chacune regardée après le dernier rendu : aucun texte hors de sa boîte, les deux boutons de 11 sur deux rangs comme
 Material les place quand ils ne tiennent pas sur un (« Après l'enregistrement », puis « Installer maintenant »), 05 à la
-largeur la plus petite de Material (280 dp), une espace insécable dans « 34 Mo » de 18 et 22, où la ligne se coupe
-maintenant avant « 34 ». Sans changement de texte ni de couleur, sauf le point rouge (ci-dessus) et le « • » des
-notifications.
+largeur la plus petite de Material (280 dp), une espace insécable dans « 34 Mo » de 18 et 22 : en 18, la ligne se
+coupe avant « 34 » ; en 22, elle tient sur une ligne. Sans changement de texte ni de couleur, sauf le point rouge
+(ci-dessus), le « • » des notifications, le ✕ des bandeaux (`onSurface`), « 500 m » (`onSurfaceVariant`), l'ombre de
+2 dp et les coins de 12 dp des pastilles, comme le code.
 
 **La spec et les questions.** Spec § 6 : la règle et les styles (à la place de la phrase sur l'écart de dessin).
 Spec § 3.9 : le titre de la barre de « Partager l'app » à 56 dp, comme `ToolMapTopBar` (le `TopAppBar` de Material) le
@@ -841,5 +845,54 @@ qu'ils auront sur le téléphone (1 px de l'aperçu pour 1 dp) ».
 **La CI.** Le run de b7461e1 a échoué sur le délai des tests unitaires, sans rapport avec ces documents (cache des
 Actions plein, téléchargement de Robolectric bloqué : message de la session maître) ; pas relancé, comme demandé. Le
 push de ce point la relance.
+
+## 16. Contre-essai de la 6ᵉ version (5abe537, d2eeef7, 7001b1a) : six points
+
+2026-12-09, six points de la session maître, qui a trouvé justes les tailles des textes. Corrigé dans le commit de ce
+paragraphe : `index.html`, 33 images, la question 10 et quatre phrases du § 15.
+
+1. **Changements visibles non annoncés.** Le § 15 (« Les images. ») les cite maintenant tous : le point rouge, le « • »,
+   le ✕ des bandeaux en `onSurface`, « 500 m » en `onSurfaceVariant`, l'ombre de 2 dp et les coins de 12 dp des
+   pastilles, comme le code (`Theme.kt:180` : le `shapes.small` de ToolMap fait 12 dp ; `MapInfoBoxes.kt:419-425` :
+   l'ombre de 2 dp quand le fond est opaque à 0,9 au moins). La ligne « Pastilles » du tableau dit aussi les coins,
+   l'ombre et la couleur de « 500 m ».
+2. **Le titre de la barre de « Partager l'app ».** La légende de 30 le dit : « titre à 68 dp ; ici à 56, comme dans
+   ToolMap ». Pour tenir en deux lignes, elle laisse « Nouveau : la ligne du bas » au cadre en pointillés et dit
+   « Texte envoyé » au lieu de « message envoyé avec le lien ». La question 10 a la phrase : « Le titre de la barre est à
+   56 dp du bord dans les images 30 à 32, comme ToolMap le dessine aujourd'hui ; l'aperçu validé le mettait à 68. »
+3. **La barre d'échelle.** Vérifiée sur deux captures de `p31` (00 et 02 : pastille « 1:195,754 » et barre de 1 km,
+   soit une boîte de 32,2 dp d'après `ScaleBar.kt`) : 34,0 dp d'encre sur 00 (540 × 1200), 33,9 sur 02 (432 × 960).
+   L'encre déborde donc de la boîte de 1 dp de chaque côté (34,2 attendus), et non de 2 comme dans l'aperçu. La barre
+   suit maintenant `ScaleBarGraphic` : une boîte de 63 dp (500 m au 1:50 000) et 6 dp de haut ; deux traits de 2 dp
+   centrés sur ses bords, de son haut à 1 px du téléphone (0,38 dp) au-dessus de son bas ; le trait du bas centré là, de
+   bord à bord de la boîte. Mesuré dans 01 : 65,0 dp d'encre (67,0 avant), le trait du bas sur 63 ; la pastille
+   raccourcit de 4 dp, et « 500 m » commence 6 dp après la boîte, 5 après l'encre, comme dans le code.
+4. **La graisse du titre des notifications.** Sur la capture de `p21`, le titre a la graisse du texte, à l'œil comme à la
+   mesure. AOSP donne `sans-serif-medium` au style de Material (`TextAppearance.Material.Notification.Title`), mais le
+   style DeviceDefault, celui des notifications, le remplace par `config_headlineFontFamilyMedium`, que règle chaque
+   appareil : d'où le « medium » du § 15, faux sur l'émulateur. Titre en 400 dans 09, 12, 23, 24, 36 et 38 ; « medium »
+   retiré du § 15. Les actions (« Annuler », « Ouvrir ») restent en medium : AOSP leur donne le style du bouton de
+   Material (`NotificationAction`), et aucune capture n'en montre. Sur cette capture de jour, l'en-tête, le titre et le
+   texte ont aussi la même couleur (#30323B au cœur des traits) ; les aperçus, de nuit, gardent leurs trois gris : faute
+   de capture de nuit, il n'y a pas de couleur à relever.
+5. **L'interligne du lien.** Le code donne 16 sp sur 21,6 à la consigne et 15 sur 20,7 au lien
+   (`ShareAppScreen.kt:75-76` et `124-125`). Chromium place déjà les lignes à 21,6 et 20,7 px (boîtes de ligne mesurées
+   dans la page : 21,59 et 20,69, avec `1.35` et `1.38` comme avec les valeurs en px), mais dessine chacune sur un pixel
+   entier de la page (2 de l'image) : la consigne à 22 px d'écart, le lien à 20 en 6ᵉ version (lignes de base à 1191 et
+   1231 px de l'image, ce qu'a mesuré la session maître). Les interlignes sont maintenant écrits en px, comme dans le
+   code : la première ligne du lien remonte de 0,02 px, passe de l'autre côté d'un pixel, et le lien est dessiné à 21 px
+   d'écart ; la consigne n'a pas bougé. Le téléphone aussi place chaque ligne sur un pixel entier (2,625 par dp) ;
+   aucune capture de cet écran ne permet de le mesurer. Au § 15, « déjà justes » est corrigé.
+6. **Trois phrases du § 15.** « la page fait 412 px de large et l'image 824, au facteur 2 » ; les deux échelles des
+   captures de `p31` (432 × 960, 1,05 px par dp, pour 02 et 05 à 08, mesurées au § 15 ; 540 × 1200, 1,3125 px par dp,
+   pour 00 et 01, qui ne servent qu'ici) et la capture de `p21` entière (2,625) ; « 34 Mo » : en 18, la ligne se coupe
+   avant « 34 » ; en 22, elle tient sur une ligne.
+
+**Les images.** 33 refaites : toutes sauf 14, 15, 16, 19 et 20, identiques au pixel près, et 33, faite de 15 et 20.
+Comparées pixel à pixel à la 6ᵉ version, elles ne changent que dans la pastille d'échelle (toutes les cartes), le titre
+des six notifications, la légende de 30 et le lien de 30 à 32. Regardées après le rendu ; tailles inchangées (37 en
+824 × 1912, 19 en 824 × 1226, 33 en 1676 × 1876) ; aucune légende ne coupe son texte.
+
+**La CI.** Le run de 7001b1a (48249141658) était vert, contrôle sur émulateur compris ; le push de ce point la relance.
 
 Conception prête, en attente des choix
