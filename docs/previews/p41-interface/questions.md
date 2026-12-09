@@ -42,12 +42,12 @@ Pour chaque question, la réponse recommandée est la première (a). Répondre �
 - Les six illustrations (≈ 465 Ko en tout, en WebP, dont 184 Ko pour celle du mode rouge, enregistrée sans perte pour
   garder un rouge pur ; toutes sur des cartes libres, réponse 17 a) portent chacune, en bas à droite, le crédit de ses
   cartes (« © OpenStreetMap contributors » ; avec IGN Pentes, « IGN Pentes © IGN » et la date de ses données), dans une
-  pastille comme le « © OSM » de la carte. Elles
-  se téléchargent dès l'accueil, depuis une publication fixe du dépôt GitHub, `tuto-1`, qui n'est créée qu'après votre
-  « oui » sur les six images refaites sur l'application codée et votre feu vert pour la publication (le dépôt est
-  public, et toutes les installations la liront). Elles sont effacées à la fin du tuto, à « Passer le tuto », ou au
-  lancement suivant si ToolMap a été fermé avant. Sans réseau, le tuto se fait sans images (image `g-b`). Le petit guide
-  n'en a jamais (réponse 10).
+  pastille comme le « © OSM » de la carte. Elles se téléchargent dès l'accueil, depuis une publication fixe du dépôt
+  GitHub, `tuto-1`, qui n'est créée qu'après votre « oui » sur les images refaites sur l'application codée (six en
+  19 a ; cinq en 19 b, le schéma de la neige gardé) et votre feu vert pour la publication (le dépôt est public, et
+  toutes les installations la liront). Elles sont effacées à la fin du tuto, à « Passer le tuto », ou au lancement
+  suivant si ToolMap a été fermé avant. Sans réseau, le tuto se fait sans images (image `g-b`). Le petit guide n'en a
+  jamais (réponse 10).
 
 ## Mode nuit rouge
 
@@ -391,8 +391,6 @@ Trois illustrations sont faites sur des cartes de l'IGN ou d'OpenSnowMap : l'imp
 image `t1-a`), l'altitude (le SCAN 25 de l'IGN sous 1550 m, OpenSnowMap au-dessus, image `t3`) et les couleurs (le
 SCAN 25 et le Plan IGN, image `t4`). Les trois autres sont déjà sur OpenStreetMap. La session principale a vérifié les
 conditions de ces cartes (détail et sources : `docs/specs/first-launch.md`, § 3.4) :
-*Ces trois illustrations sont retirées le 2026-12-09 (règle 11) ; `t1-a`, `t3` et `t4` sont refaites le 2026-12-09 avec
-les illustrations libres, et le fond de `t3` et `t4` sur OpenStreetMap.*
 
 - **SCAN 25 (IGN) : pas libre.** Le montrer dans une image demande la « Licence de Reproduction Graphique » de l'IGN,
   souscrite auprès de l'IGN, avec « © IGN – année d'édition » et « Copie et reproduction interdite » ; la gratuité
@@ -402,6 +400,9 @@ les illustrations libres, et le fond de `t3` et `t4` sur OpenStreetMap.*
   de carte n'est pas partagé ; le style des pistes est sous CC BY-NC-SA 4.0 (pas d'usage commercial).
 - **Libres** : OpenStreetMap (ODbL : « © OpenStreetMap » et un lien vers openstreetmap.org/copyright) et IGN Pentes
   (Licence Ouverte Etalab 2.0 : la source et la date de mise à jour, que son crédit doit donc porter).
+
+*Ces trois illustrations sont retirées le 2026-12-09 (règle 11) ; `t1-a`, `t3` et `t4` sont refaites le 2026-12-09 avec
+les illustrations libres, et le fond de `t3` et `t4` sur OpenStreetMap.*
 
 - **a (recommandé) : des cartes libres partout** (planche `illus-libres`) : l'impression sur une page OpenStreetMap
   imprimée par ToolMap ; l'altitude sur OpenStreetMap sous l'altitude et IGN Pentes au-dessus, ici en schéma en
@@ -438,9 +439,9 @@ Question posée le 2026-12-09, après une relecture de la session principale (`r
 
 **19. L'exemple de l'étape 3 (cartes selon l'altitude)**
 
-La bulle de l'étape 3 dit : « Une carte peut ne s'afficher qu'au-dessus d'une altitude, la neige dès 1550 m par
-exemple, ou qu'à certains zooms. » Mais sa vraie illustration, faite sur des cartes libres (17 a), montrera
-OpenStreetMap sous 1550 m et IGN Pentes au-dessus : IGN Pentes colore les pentes raides, ce n'est pas une carte de la
+La bulle de l'étape 3 dit : « Une carte peut ne s'afficher qu'au-dessus d'une altitude, la neige dès 1550 m par exemple,
+ou qu'à certains zooms. » Mais sa vraie illustration, faite sur des cartes libres (17 a), montrera OpenStreetMap
+partout, IGN Pentes par-dessus au-dessus de 1550 m : IGN Pentes colore les pentes raides, ce n'est pas une carte de la
 neige. Et aucune carte libre de ToolMap ne montre la neige :
 
 - « SnowBase Map » et « Pistes Layer » viennent d'OpenSnowMap, que ses conditions ne permettent pas de montrer dans une
@@ -452,11 +453,15 @@ neige. Et aucune carte libre de ToolMap ne montre la neige :
 
 - **a (recommandé) : « les pentes dès 1550 m »** : « Une carte peut ne s'afficher qu'au-dessus d'une altitude, les
   pentes dès 1550 m par exemple, ou qu'à certains zooms. » La phrase dit ce que montrera l'image : OpenStreetMap
-  partout, IGN Pentes au-dessus de 1550 m (image `t3` ; en attendant l'image faite sur l'application codée,
+  partout, IGN Pentes par-dessus au-dessus de 1550 m (image `t3` ; en attendant l'image faite sur l'application codée,
   l'illustration est un schéma aux couleurs d'IGN Pentes, `illus-altitude-pentes`).
 - b : garder « la neige dès 1550 m » (image `t3-b`) : l'illustration reste alors le schéma de la neige
   (`illus-altitude-libre`, « Schéma, sans données de carte ») ; il n'est pas refait sur l'application codée, faute de
-  carte libre qui montre la neige.
+  carte libre de ToolMap qui montre la neige.
+
+En 19 a, l'exemple porte sur la carte dont la fiche est ouverte (IGN Pentes), qu'aucun favori ne règle ainsi aujourd'hui
+(« Rando été » la montre à toutes altitudes) : l'image de P41.17.4 se fera sur un réglage posé pour elle. En 19 b, il
+reprend le réglage d'office de « Rando Hiver » (SnowBase Map dès 1550 m), une carte absente de cet écran.
 
 Les deux schémas dessinent le même versant ; seul le dessus de 1550 m change. Avec 19 a, les six illustrations des
 aperçus pèsent ≈ 472 Ko au lieu de ≈ 465 Ko.
@@ -497,6 +502,6 @@ aperçus pèsent ≈ 472 Ko au lieu de ≈ 465 Ko.
 | `t7` | Tuto, fin : Menu ▸ Plus ▸ Guide des fonctions, numérotés (16 a). |
 | `g-a`, `g-a-seul`, `g-a-2` | 15 a, **choisie** : la page « Où est quoi », sous-titrée « Où trouver ce que ToolMap ajoute » (13 a, `g-a`) ; « Où sont les fonctions propres à ToolMap » (variante « seul », non retenue, `g-a-seul`) ; puis une ligne touchée (`g-a-2`). |
 | `g-b` | 15 b, non retenu : le tour sans illustrations ; l'image reste, c'est aussi le tuto quand les illustrations n'ont pas pu se télécharger. |
-| `illus-imprimer-libre`, `illus-partage`, `illus-altitude-libre`, `illus-altitude-pentes`, `illus-couleurs-libre`, `illus-croquis`, `illus-rouge` (`.webp`) | Les six illustrations du tuto, toutes sur des cartes libres (17 a), 1080 × 480 px : faites pour l'aperçu à partir d'images du dépôt (un PDF fait par ToolMap, des captures), chacune avec le crédit de ses cartes en bas à droite ; l'impression : une page OpenStreetMap imprimée par ToolMap (essai de P37), avec une règle de 15 cm à l'échelle de la page ; l'altitude : un schéma (sans données de carte), la neige au-dessus de 1550 m (`illus-altitude-libre`, 19 b) ou les pentes aux couleurs d'IGN Pentes (`illus-altitude-pentes`, 19 a) ; les couleurs : OpenStreetMap seule puis teintée en orange (une seule carte, alors que l'étape en dit deux) ; celle du mode rouge enregistrée sans perte (lettres du crédit en R 229, comme les textes du mode rouge, sans vert ni bleu). La date de la page imprimée est au format de l'émulateur anglais des essais (« 11/10/26 ») : les vraies illustrations seront refaites sur l'application codée, en français, et vous seront montrées avant toute publication. Les premières versions de l'impression, de l'altitude et des couleurs, faites sur l'IGN ou OpenSnowMap, sont sorties du dépôt (règle 11). |
+| `illus-imprimer-libre`, `illus-partage`, `illus-altitude-libre`, `illus-altitude-pentes`, `illus-couleurs-libre`, `illus-croquis`, `illus-rouge` (`.webp`) | Les six illustrations du tuto, toutes sur des cartes libres (17 a), 1080 × 480 px : faites pour l'aperçu à partir d'images du dépôt (un PDF fait par ToolMap, des captures), chacune avec le crédit de ses cartes en bas à droite ; l'impression : une page OpenStreetMap imprimée par ToolMap (essai de P37), avec une règle de 15 cm à l'échelle de la page ; l'altitude : un schéma (sans données de carte), la neige au-dessus de 1550 m (`illus-altitude-libre`, 19 b) ou les pentes aux couleurs d'IGN Pentes (`illus-altitude-pentes`, 19 a) ; les couleurs : OpenStreetMap seule puis teintée en orange (une seule carte, alors que l'étape en dit deux) ; celle du mode rouge enregistrée sans perte (lettres du crédit en R 229, comme les textes du mode rouge, sans vert ni bleu). La date de la page imprimée est au format de l'émulateur anglais des essais (« 11/10/26 ») : les vraies illustrations seront refaites sur l'application codée, en français (six en 19 a ; cinq en 19 b, le schéma de la neige gardé), et vous seront montrées avant toute publication. Les premières versions de l'impression, de l'altitude et des couleurs, faites sur l'IGN ou OpenSnowMap, sont sorties du dépôt (règle 11). |
 | `illus-libres` | 17 a, **choisie le 2026-12-09** : la planche des illustrations sur cartes libres ; pour l'étape 3, celle de la neige (19 b). |
 | `rendu-menu-sombre`, `rendu-menu-clair`, `rendu-reglages-affichage-sombre` | Rendus du code de la 0.4.293 (tests Robolectric du dépôt) : 360 dp de large, sans carte, « Mode nuit » éteint. Gardés pour mémoire : les captures font foi. |

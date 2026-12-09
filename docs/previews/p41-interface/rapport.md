@@ -5,13 +5,14 @@
 > Conception seule : aucun fichier de l'application n'a changé, ni le journal, le plan, les décisions, `ui-index.md`,
 > `CLAUDE.md` ou `version.properties`. Les choix de l'utilisateur se lisent dans `questions.md`, écrits mot pour mot :
 > réponses du 2026-12-08 aux questions 1 à 12 et du 2026-12-09 aux questions 13 à 18. La conception, arrêtée le
-> 2026-12-09 (§ 19), est rouverte le même jour par une question 19, l'exemple de l'étape 3 du tuto (§ 20).
-> Après l'essai sur émulateur de la session principale (sur 28534d3), les aperçus sont refaits sur des captures de
-> l'application réelle : corrections défaut par défaut au § 13 ; après le contre-essai de la 2e version (f37b4b7),
-> point par point au § 14 ; après celui de la 3e version (e90ef6e, c2e18a3), au § 15. Après les choix du 2026-12-08 :
-> mode rouge retenu et tuto du premier lancement, au § 16 ; les § 1, 2, 4 à 12 sont mis à jour en conséquence. Après
-> les deux contre-essais du 2026-12-09 : § 17 et § 18. Après les choix du 2026-12-09 et la règle 11 du plan (aucune
-> image nouvelle ne montre le SCAN 25 de l'IGN) : § 19. Après le contre-essai de 2f9dfa8 : § 20.
+> 2026-12-09 (§ 19), est rouverte le même jour par une question 19, l'exemple de l'étape 3 du tuto (§ 20 et § 21). Après
+> l'essai sur émulateur de la session principale (sur 28534d3), les aperçus sont refaits sur des captures de
+> l'application réelle : corrections défaut par défaut au § 13 ; après le contre-essai de la 2e version (f37b4b7), point
+> par point au § 14 ; après celui de la 3e version (e90ef6e, c2e18a3), au § 15. Après les choix du 2026-12-08 : mode
+> rouge retenu et tuto du premier lancement, au § 16 ; les § 1, 2, 4 à 12 sont mis à jour en conséquence. Après les deux
+> contre-essais du 2026-12-09 : § 17 et § 18. Après les choix du 2026-12-09 et la règle 11 du plan (aucune image
+> nouvelle ne montre le SCAN 25 de l'IGN) : § 19. Après le contre-essai de 2f9dfa8 : § 20 ; après celui de 26a3933 et
+> 2991e85 : § 21.
 
 ## 1. Ce qui a été fait
 
@@ -30,16 +31,16 @@
 Commits : 58976f5 (aperçus A7), bd91ef3 (aperçus A12), 44426b1 (specs et questions), 6c25f9d (corrections après
 contrôle, § 5), 28534d3 (rapport) ; puis, après l'essai sur émulateur : a4bbfb6 (aperçus refaits sur les captures),
 308b086 (specs, questions, rapport), f37b4b7 (captures copiées de la branche de base) ; après le contre-essai de
-f37b4b7 : e90ef6e (images et pages) et c2e18a3 (specs, questions, rapport ; 12 a et 12 b échangés pour que la
-réponse conseillée soit la première) ; après le contre-essai de c2e18a3 : f76cdb1 (images, pages, specs, questions,
-rapport : § 15) ; après les choix du 2026-12-08 : f15ea49 (mode rouge retenu : spec, page, images, questions),
-3497345 (tuto : aperçus, illustrations, questions 13 à 15), 4bd4729 (spec du premier lancement) et a8ca6e3 (rapport,
-§ 16) ; après le contre-essai de a8ca6e3 : 6298aca (mode rouge : bas du « − », joint, couleurs du thème), 9d6353b
-(tuto : aperçus et illustrations refaits) et 00c37b3 (specs, questions, rapport : § 17) ; après le deuxième
-contre-essai : d967012 (images refaites) et 0d94793 (licences, questions 13 et 17, rapport : § 18) ; après les choix du
-2026-12-09 : 2f9dfa8 (images sorties du dépôt et refaites, specs, questions, rapport : § 19) ; après le contre-essai
-de 2f9dfa8 : 26a3933 (légendes et textes) et celui de ce rapport (question 19 ; `t3`, `t4`, `t5` sur les captures :
-§ 20).
+f37b4b7 : e90ef6e (images et pages) et c2e18a3 (specs, questions, rapport ; 12 a et 12 b échangés pour que la réponse
+conseillée soit la première) ; après le contre-essai de c2e18a3 : f76cdb1 (images, pages, specs, questions, rapport :
+§ 15) ; après les choix du 2026-12-08 : f15ea49 (mode rouge retenu : spec, page, images, questions), 3497345 (tuto :
+aperçus, illustrations, questions 13 à 15), 4bd4729 (spec du premier lancement) et a8ca6e3 (rapport, § 16) ; après le
+contre-essai de a8ca6e3 : 6298aca (mode rouge : bas du « − », joint, couleurs du thème), 9d6353b (tuto : aperçus et
+illustrations refaits) et 00c37b3 (specs, questions, rapport : § 17) ; après le deuxième contre-essai : d967012 (images
+refaites) et 0d94793 (licences, questions 13 et 17, rapport : § 18) ; après les choix du 2026-12-09 : 2f9dfa8 (images
+sorties du dépôt et refaites, specs, questions, rapport : § 19) ; après le contre-essai de 2f9dfa8 : 26a3933 (légendes
+et textes) et 2991e85 (question 19 ; `t3`, `t4`, `t5` sur les captures : § 20) ; après le contre-essai de 26a3933 et
+2991e85 : celui de ce rapport (question 19 complétée, planche `illus-libres`, légende de `t3-b` : § 21).
 
 Comment les aperçus sont faits :
 
@@ -389,10 +390,10 @@ au-delà.
 | P41.16.5 | Menu et Réglages ▸ Affichage (2 a, 5 a, 12 b), aide du mode, espaces insécables, `ui-index.md` | Captures à côté des aperçus validés (`q2-a`, `q2-a-off`, `q2-reglages`, `q2-reglages-carte-sombre`) ; aucun « % » ni « : » seul en début de ligne | — (`q2-reglages` et `q2-reglages-carte-sombre` validées le 2026-12-09, 18 a) |
 | ~~P41.16.6~~ | ~~Sortie au lever du soleil~~ : retirée (réponse 3 d) | — | — |
 | P41.16.7 | Mesures (images par seconde avec et sans rouge, émulateur), puis essai de nuit sur le téléphone | Écarts consignés au journal ; si la TextureView coûte trop (seuil à fixer avec l'utilisateur), T3 par un nouvel ADR | — |
-| P41.17.1 | `:core` : `RecommendedMaps` (France d'office), `TutorialSteps`, `TutorialAssets` (noms, tailles, SHA-256), drapeau `welcomeSeen` | Tests JVM : la France donne « Rando été » d'abord, un pays de « Changer » sa carte conseillée ; sans le mode rouge, cinq étapes et « cinq étapes » dans le texte ; un ancien fichier de réglages se relit | — (13 a) |
+| P41.17.1 | `:core` : `RecommendedMaps` (France d'office), `TutorialSteps`, `TutorialAssets` (noms, tailles, SHA-256), drapeau `welcomeSeen` | Tests JVM : la France donne « Rando été » d'abord, un pays de « Changer » sa carte conseillée ; sans le mode rouge, cinq étapes et « cinq étapes » dans le texte ; un ancien fichier de réglages se relit | la réponse 19 (texte et illustration de l'étape 3) |
 | P41.17.2 | `:app` : détection de la première installation, accueil du tuto (cartes, « Changer », « Passer le tuto », « Faire le tour ») | Montré après une première installation, pas après une mise à jour (Robolectric) ; « Passer le tuto » garde la carte affichée ; captures à côté de l'accueil validé | — (13 a : `t0`, sans « seul ») |
-| P41.17.3 | Tuto : voile et trous (surbrillance, 14 a), bulle de hauteur fixe, `Modifier.tutorialTarget`, panneaux ouverts et refermés, Retour, « Passer le tuto » | Chaque étape ouvre son panneau et trouve ses cibles (Robolectric) ; « Passer le tuto » ferme depuis chaque étape ; même hauteur de bulle à chaque étape ; un chemin ne se coupe pas à « ▸ » ; aperçu en thème sombre validé ; captures à côté des aperçus validés | un aperçu en thème sombre ; pour `t3`, `t4` et `t5`, les captures neuves du § 19.4 |
-| P41.17.4 | Illustrations : six images refaites sur l'application codée (émulateur en français, cartes libres, 17 a et règle 11, crédit des cartes, règle à l'échelle de la page) ; puis, après le « oui » de l'utilisateur sur ces images et son feu vert pour la publication, `tuto-1` (`--prerelease --latest=false`) ; téléchargement, contrôle, affichage, effacement | Images acceptées avant la publication (journal) ; tests avec `MockWebServer` : ordre, empreinte fausse refusée et signalée, échec réseau sans message, dossier effacé à la fin, à « Passer le tuto » et au lancement suivant ; la recherche de mises à jour trouve l'APK quand `tuto-1` est la plus récente des publications ; après publication, `releases/latest/download/ToolMap.apk` donne toujours l'APK | le « oui » sur les illustrations refaites et le feu vert pour publier |
+| P41.17.3 | Tuto : voile et trous (surbrillance, 14 a), bulle de hauteur fixe, `Modifier.tutorialTarget`, panneaux ouverts et refermés, Retour, « Passer le tuto » | Chaque étape ouvre son panneau et trouve ses cibles (Robolectric) ; « Passer le tuto » ferme depuis chaque étape ; même hauteur de bulle à chaque étape ; un chemin ne se coupe pas à « ▸ » ; aperçu en thème sombre validé ; captures à côté des aperçus validés | un aperçu en thème sombre |
+| P41.17.4 | Illustrations : les images refaites (six en 19 a ; cinq en 19 b, le schéma de la neige gardé) sur l'application codée (émulateur en français, cartes libres, 17 a et règle 11, crédit des cartes, règle à l'échelle de la page) ; puis, après le « oui » de l'utilisateur sur ces images et son feu vert pour la publication, `tuto-1` (`--prerelease --latest=false`) ; téléchargement, contrôle, affichage, effacement | Images acceptées avant la publication (journal) ; tests avec `MockWebServer` : ordre, empreinte fausse refusée et signalée, échec réseau sans message, dossier effacé à la fin, à « Passer le tuto » et au lancement suivant ; la recherche de mises à jour trouve l'APK quand `tuto-1` est la plus récente des publications ; après publication, `releases/latest/download/ToolMap.apk` donne toujours l'APK | la réponse 19 ; le « oui » sur les illustrations refaites et le feu vert pour publier |
 | P41.17.5 | Petit guide (la page « Où est quoi », 15 a), sa ligne « Guide des fonctions » dans « Plus » (16 a), `ui-index.md`, Nouveautés | Captures à côté des aperçus validés | — |
 | P41.17.6 | Essai par l'utilisateur : installation par « Partager l'app », tuto avec et sans réseau, guide rouvert | Consigné au journal | — |
 
@@ -772,10 +773,11 @@ de la neige (19 a), ≈ 472 Ko.
 Avec les variantes libres, les six fichiers retenus pèsent 464 776 octets (≈ 465 Ko). La licence de chaque fond est dans
 `first-launch.md` § 3.4, vérifiée par la session principale le 2026-12-09 (§ 18).
 
-Les vraies illustrations seront refaites sur l'application codée (captures de l'émulateur réglé en français, même
-format, crédit des cartes, règle à l'échelle de la page) et montrées à l'utilisateur ; `tuto-1` n'est créée qu'après son
-« oui » sur ces images et son feu vert pour la publication (P41.17.4). Pour la question 10, la place reste celle mesurée
-au § 4.1 : rien dans l'APK ; ≈ 465 Ko téléchargés au premier lancement (cartes libres, 17 a), puis effacés.
+Les vraies illustrations seront refaites sur l'application codée (six en 19 a ; cinq en 19 b, le schéma de la neige
+gardé ; captures de l'émulateur réglé en français, même format, crédit des cartes, règle à l'échelle de la page) et
+montrées à l'utilisateur ; `tuto-1` n'est créée qu'après son « oui » sur ces images et son feu vert pour la publication
+(P41.17.4). Pour la question 10, la place reste celle mesurée au § 4.1 : rien dans l'APK ; ≈ 465 Ko téléchargés au
+premier lancement (≈ 472 Ko en 19 a ; cartes libres, 17 a), puis effacés.
 
 ### 16.4 Les fonctions du tuto (question 13) : ce qui est jugé propre à ToolMap, et pourquoi
 
@@ -1089,13 +1091,13 @@ chargent, les captures de `p41-captures` une à une.
 
 Les captures de `p41-captures` ont été ajoutées à cette branche par f37b4b7 (copiées de la branche de base) : par
 rapport au point de départ (c28eaa1), cette branche les ajoute. Restées ici, une fusion dans
-`conception/groupes-hierarchiques` les remettrait, alors que la session principale les y a retirées (8554efb, avec
-huit autres captures que cette branche n'a pas) ; elles sortent donc d'ici aussi. Les 37 autres captures du dossier
-ne montrent pas le SCAN 25 : revues ici une à une, et gardées aussi par la session principale (8554efb). Le
-`README.md` du dossier n'est pas touché ici : les deux branches l'ont ajouté chacune de leur côté, avec des contenus
-différents, et celui de cette branche décrit encore les sept captures retirées ; à la fusion, la session principale
-garde le README de la branche de conception (mis à jour par 8554efb). Depuis, le dossier est repris tel quel de la
-branche de base, README compris (§ 20.4).
+`conception/groupes-hierarchiques` les remettrait, alors que la session principale les y a retirées (8554efb, avec huit
+autres captures que cette branche n'a pas) ; elles sortent donc d'ici aussi. Les 37 autres captures du dossier ne
+montrent pas le SCAN 25 : revues ici une à une, et gardées aussi par la session principale (8554efb). À 2f9dfa8, le
+`README.md` du dossier n'était pas touché ici : les deux branches l'avaient ajouté chacune de leur côté, avec des
+contenus différents, et celui de cette branche décrivait encore les sept captures retirées ; à la fusion, la session
+principale devait garder le README de la branche de conception (mis à jour par 8554efb). Depuis 2991e85, le dossier est
+repris tel quel de la branche de base, README compris (§ 20.4).
 
 Hors du dossier de cette session, 8554efb a aussi retiré de la branche de base les images plus anciennes qui
 servaient ici (liste complète : `docs/previews/IMAGES-RETIREES.md` de la branche de base) : `p28/emu-tuile.jpg` (une
@@ -1239,17 +1241,18 @@ cartes fournies avec ToolMap (`builtin-sources.aqx`) : aucune.
 Les deux variantes, sur la même fiche (§ 20.4) :
 
 - **19 a (conseillée) : « les pentes dès 1550 m »** (image `t3`). Le texte et l'illustration suivent l'image prévue à
-  P41.17.4 (OpenStreetMap partout, IGN Pentes au-dessus de 1550 m). Illustration nouvelle, `illus-altitude-pentes.webp`
-  (77 318 octets) : le même versant que le schéma de la neige (même relief, même tirage), en carte topographique
-  partout, avec par-dessus, au-dessus de 1550 m seulement, des classes de pente aux couleurs d'IGN Pentes telles que
-  ToolMap la dessine, relevées sur la capture `osm-z14-ign-pentes-100` de 4fde72b : jaune (242, 230, 10), orange
-  (250, 110, 34), rouge (250, 2, 2), violet (204, 132, 188), à 50 %, l'opacité d'office de la source. Les classes du
-  schéma commencent à 30, 35, 40 et 45° (la légende d'IGN Pentes n'a pas été vérifiée), sur une pente adoucie et
-  accentuée pour que toutes se voient : une montagne imaginaire. Étiquettes « Carte topo sous 1550 m », « Pentes
-  au-dessus » et « 1550 m » ; crédit « Schéma, sans données de carte » ; route et rivière dans la vallée, sans piste.
+  P41.17.4 (OpenStreetMap partout, IGN Pentes par-dessus au-dessus de 1550 m). Illustration nouvelle,
+  `illus-altitude-pentes.webp` (77 318 octets) : le même versant que le schéma de la neige (même relief, même tirage),
+  en carte topographique partout, avec par-dessus, au-dessus de 1550 m seulement, des classes de pente aux couleurs
+  d'IGN Pentes telles que ToolMap la dessine, relevées sur la capture `osm-z14-ign-pentes-100` de 4fde72b : jaune
+  (242, 230, 10), orange (250, 110, 34), rouge (250, 2, 2), violet (204, 132, 188), à 50 %, l'opacité d'office de la
+  source. Les classes du schéma commencent à 30, 35, 40 et 45° (la légende d'IGN Pentes n'a pas été vérifiée), sur une
+  pente adoucie et accentuée pour que toutes se voient : une montagne imaginaire. Étiquettes « Carte topo sous 1550 m »,
+  « Pentes au-dessus » et « 1550 m » ; crédit « Schéma, sans données de carte » ; route et rivière dans la vallée, sans
+  piste.
 - **19 b : « la neige dès 1550 m »** (image `t3-b`) : le texte d'aujourd'hui, avec le schéma de la neige
-  (`illus-altitude-libre`, inchangé), qui resterait l'illustration finale, faute de carte libre qui montre la neige :
-  rien à refaire à P41.17.4 pour cette étape.
+  (`illus-altitude-libre`, inchangé), qui resterait l'illustration finale, faute de carte libre de ToolMap qui montre la
+  neige : rien à refaire à P41.17.4 pour cette étape.
 
 Avec 19 a, les six illustrations des aperçus pèsent 464 776 − 69 796 + 77 318 = 472 298 octets (≈ 472 Ko) ; avec 19 b,
 ≈ 465 Ko, comme aujourd'hui.
@@ -1314,5 +1317,72 @@ ne servent plus, et dis-le dans les légendes (« refaite sur une capture réell
   sur les captures ; dossier `p41-captures` repris de la branche de base).
 - CI : le run de 2f9dfa8 (48306072155) a fini vert, contrôle sur l'émulateur compris, publication sautée (« Publish
   the Android release » : skipped, `.conception-privee`) ; celui de 26a3933 (48314792291) était en cours à ce commit.
+
+Conception prête, en attente des choix
+
+## 21. Après le contre-essai de 26a3933 et 2991e85 : la question 19 et la planche
+
+Message de la session principale du 2026-12-09, après son contre-essai de 26a3933 et 2991e85 : les neuf points du § 20
+sont traités (« t3, t4 et t5 bien posées sur les captures réelles, cibles justes à 0,4 dp près ; dates insécables ;
+apostrophes ; couleurs des bandeaux ; notes datées ; 465 Ko ») ; « Six défauts à reprendre avant la page de choix,
+presque tous autour de la question 19 », et un petit défaut. Vérifié sans défaut : aucune carte interdite, bulles de
+`t4`, `t5` et `t3-b` identiques aux anciennes, les 48 sections et toutes les images chargées, le schéma des pentes,
+les tailles en octets, les faits de la question 19, les réponses et licences citées, le dossier `p41-captures`, rien
+de privé. La page de choix montrera la question 19 (19 a : `t3` et `illus-altitude-pentes` ; 19 b : `t3-b` et
+`illus-altitude-libre` ; l'état actuel), puis `t1-a`, `t3`, `t3-b`, `t4`, `t5` et `t7`. Puis : « Suite : corrige,
+pousse, et termine rapport.md par « Conception prête, en attente des choix ». Pas de code avant mon ordre. » Rien
+n'est codé dans l'application.
+
+### 21.1 Les six points et le petit défaut
+
+| Point | Constat de la session principale | Fait |
+|---|---|---|
+| 1 | `illus-libres` : sous le schéma de la neige, « la vraie image se fera sur l'émulateur avec des cartes libres (P41.17.4) », alors que la légende de la planche le rattache à `t3-b` (19 b), où ce schéma resterait l'illustration finale | sous le schéma : « Un schéma, sans données de carte : la neige (19 b), qui resterait l'image de l'étape ; en 19 a, les pentes (t3), refaites sur l'émulateur (P41.17.4). » C'est la phrase proposée, sans « dessiné » : avec ce mot, le texte passait sur trois lignes et l'image de l'étape 3 descendait de 16 px ; sans lui, deux lignes, comme avant. La légende de la planche, juste, ne change pas ; dans l'image, seul ce texte change (§ 21.2) |
+| 2 | la question 19 ne dit pas que « la neige dès 1550 m » est le réglage d'office de « Rando Hiver », ni qu'aucun favori ne règle IGN Pentes à partir de 1550 m | vérifié dans `core/src/main/kotlin/fr/toolmap/core/layers/Workspace.kt` : `randoHiver` a `WorkspaceLayer("OSMSNOWM", displayMinElevation = 1550)` ; `ign-pentes` est dans `randoEte` à 31 %, sans condition d'altitude ni de zoom, et dans `randoHiver` à 30 % dès le zoom 13, sans condition d'altitude. La phrase proposée, mot pour mot, suit les deux réponses de la question 19. Dans la spec (P41.17.4), l'image de 19 a se fait « sur un réglage posé pour l'image, aucun favori ne réglant IGN Pentes ainsi » |
+| 3 | « aucune carte libre ne la montre » est trop large : la recherche n'a porté que sur `builtin-sources.aqx` | « aucune carte libre de ToolMap » dans la légende de `t3-b` (seules ses deux dernières lignes changent dans l'image, § 21.2), la spec (§ 3.4, les illustrations des aperçus) et le commentaire d'en-tête de `tuto.html` ; même défaut, corrigé de même : la réponse b de la question 19 (« faute de carte libre de ToolMap qui montre la neige ») et le § 20.3 |
+| 4 | OpenStreetMap « sous 1550 m » à certains endroits, « partout » à d'autres | « OpenStreetMap partout, IGN Pentes par-dessus au-dessus de 1550 m » : question 19 (introduction et réponse a), spec § 3.1 (étape 3, où « OpenStreetMap et IGN Pentes au-dessus de 1550 m » se lisait aussi des deux cartes) et § 3.4 (avec « en 19 a » et, pour 19 b, « le schéma de la neige reste »), § 20.3. Inchangés : le texte posé et répondu de la question 17 (« l'altitude sur OpenStreetMap sous l'altitude et IGN Pentes au-dessus »), la légende de `t3`, qui dit en bref « (OpenStreetMap, IGN Pentes au-dessus) », et les étiquettes du schéma des pentes (« Carte topo sous 1550 m », « Pentes au-dessus »), qui nomment chacune une zone de l'image |
+| 5 | « six images refaites » ne vaut pas en 19 b | « les images refaites (six en 19 a ; cinq en 19 b, le schéma de la neige gardé) » aux trois endroits : spec § 3.4 (« Où ») et § 6 (P41.17.4, qui disait aussi « cinq images seulement sont refaites » : retiré, la parenthèse le dit), rapport § 8 (P41.17.4). Même défaut, corrigé de même : `questions.md` (« Sans question » : le « oui » avant `tuto-1` ; tableau des images : « les vraies illustrations seront refaites ») et le § 16.3 (avec, pour la question 10, ≈ 472 Ko en 19 a) |
+| 6 | `questions.md`, question 17 : la note datée suit « § 3.4) : » sans ligne vide et devient, une fois affichée, ce qu'annoncent les deux-points | « § 3.4) : » est de nouveau suivi d'une ligne vide, puis de la liste des conditions (comme avant 26a3933, qui avait ajouté la note) ; la note, inchangée, vient après cette liste, entre deux lignes vides |
+| petit défaut | § 19.2 au présent (« n'est pas touché ici », « décrit encore les sept captures retirées »), faux depuis 2991e85 | à l'imparfait : « À 2f9dfa8, le `README.md` du dossier n'était pas touché ici : […] celui de cette branche décrivait encore les sept captures retirées ; à la fusion, la session principale devait garder le README de la branche de conception […]. Depuis 2991e85, le dossier est repris tel quel de la branche de base » |
+
+En passant, § 8 (colonne « Attend ») : P41.17.3 attendait encore « pour `t3`, `t4` et `t5`, les captures neuves du
+§ 19.4 », faites depuis 2991e85 : retiré ; P41.17.1 (texte et illustration de l'étape 3) et P41.17.4 attendent
+maintenant « la réponse 19 ».
+
+### 21.2 Les deux images
+
+- `illus-libres` : la planche rendue par Chromium (échelle 2) avec le nouveau texte ; seul le rectangle de ce texte
+  (lignes 776 à 841, colonnes 22 à 789 de l'image de 822 × 1984 px) remplace celui de l'image, chaque pixel ramené à sa
+  palette. Mesuré : 13 527 pixels changent, tous dans ce rectangle ; le texte tient sur deux lignes, l'image de
+  l'étape 3 ne bouge pas, la légende et le reste de la planche gardent chaque pixel. 263 549 octets (262 101 avant).
+- `t3-b` : la légende rendue sur le blanc de son bandeau, (251, 252, 252), puis seules ses deux dernières lignes
+  (lignes 93 à 155 de l'image) remplacent les anciennes, ramenées à la palette. Mesuré : 9 016 pixels changent, tous
+  entre les lignes 95 et 151 ; le bandeau garde son blanc ; sous la légende, pas un pixel ne change. 179 540 octets
+  (178 665 avant). Un premier essai, la légende rendue sur le fond de la page, faisait passer le bandeau au gris-bleu
+  (236, 242, 247), le défaut du point 6 du § 20 : écarté.
+
+### 21.3 Ce qui a changé dans les textes
+
+- `questions.md` : question 19 (introduction, réponses a et b, la phrase du point 2) ; question 17 (la note datée
+  déplacée) ; « Sans question » (le « oui » avant `tuto-1`) ; tableau des images (`illus-*`).
+- `docs/specs/first-launch.md` : § 3.1 (étape 3), § 3.4 (réponse 17 a, illustrations des aperçus, « Où ») et § 6
+  (P41.17.4).
+- `tuto.html` : texte de la planche sous le schéma de la neige, légende de `t3-b`, commentaire d'en-tête.
+- Ce rapport : en-tête ; § 1 (commits) ; § 8 (P41.17.1, P41.17.3, P41.17.4) ; § 16.3 ; § 19.2 ; § 20.3 (points 3
+  et 4) ; ce § 21. Les paragraphes touchés sont recoupés à 120 caractères par ligne, sans autre mot changé.
+
+### 21.4 Contrôles, commits, CI
+
+- Contrôles : les 48 sections des trois pages gardent leur légende dans ses 78 px ; les 27 images qu'elles chargent
+  existent ; `.conception-privee` gardé ; rien hors de `docs/previews/p41-interface/` et de
+  `docs/specs/first-launch.md` (ni l'application, ni le journal, le plan, les décisions, `ui-index.md`, `CLAUDE.md`
+  ou `version.properties`).
+- Branche de base : son dernier commit, bb88484 (images de cartes IGN intégrées aux anciennes pages de
+  `docs/previews/`), ne touche aucun fichier de cette session ; le dossier `p41-captures` est le même des deux côtés,
+  et une fusion d'essai (`git merge-tree`) passe sans conflit.
+- Commit : celui de ce rapport.
+- CI : le run de 26a3933 (48314792291) a été arrêté par le push de 2991e85 (le plus récent remplace l'autre sur la
+  branche) ; celui de 2991e85 (48316342898) a fini vert, contrôle sur l'émulateur compris, publication sautée
+  (« Publish the Android release » : skipped, `.conception-privee`).
 
 Conception prête, en attente des choix
