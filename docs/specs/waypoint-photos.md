@@ -88,8 +88,9 @@ par waypoint pour la liste et la carte (pastille, § 8).
   avec l'application, invisible des autres applications. Rien n'entre dans la galerie du téléphone sans geste de
   l'utilisateur (Q4 : « Enregistrer dans la galerie » dans la visionneuse).
 - Photo gardée : **JPEG, grand côté 2048 px, qualité 85** (Q3), pixels tournés droits (EXIF `Orientation` = 1). Mesuré
-  sur deux photos libres de 3840 px (rapport § 3) : **482 Ko** (lac sous la neige, 2048 × 1536) et **967 Ko** (forêt,
-  2048 × 1363) ; 100 photos ≈ 50 à 100 Mo. À remesurer sur le téléphone (photos de 12 à 50 Mpx, 3 à 12 Mo à l'origine).
+  sur deux photos libres de 3840 px (rapport § 3) : **482 Ko** (lac sous la neige, 2048 × 1536) et **652 Ko**
+  (plantation de thé, 2048 × 1365) ; 100 photos ≈ 50 à 70 Mo. À remesurer sur le téléphone (photos de 12 à 50 Mpx, 3 à
+  12 Mo à l'origine).
 - EXIF écrit par ToolMap pour une photo de l'appareil photo : date, position (`GPSLatitude`…), altitude, direction
   (`GPSImgDirection`, `GPSImgDirectionRef = T`). Ces données partent avec la photo quand on la partage ou l'exporte (Q12,
   variante A : un waypoint partagé dit déjà où il est ; variante B : position retirée des copies qui sortent de
@@ -267,11 +268,11 @@ miens… », sélecteur « Partager dans le groupe », dialogue « Envoyer au gr
 - Image : **WebP avec perte**, sans EXIF (`Bitmap.CompressFormat.WEBP_LOSSY` dès Android 11, `WEBP` avant), grand côté
   480 px puis 400, 320, 240, qualité de 60 à 20, jusqu'à tenir dans **11 776 octets** (11,5 Kio : place gardée pour
   l'en-tête et des champs futurs, sous les 12 288 octets de `GroupShape.MAX_BYTES`). Mesures
-  (`tools/photos/group-photo-size.py`, rapport § 3, aperçu `07-qualite.png`) sur deux vraies photos de randonnée :
-  lac sous la neige **480 × 360, qualité 50, 10 588 octets** (« 10 Ko ») ; forêt, dont le feuillage pèse lourd,
-  **400 × 266, qualité 20, 9 468 octets** (« 9 Ko »). Une texture plus fine encore (herbe, gravier) tombe à 240 px
-  (mesure de la première session). L'AVIF ferait mieux, mais `Bitmap.CompressFormat` n'a pas d'AVIF et Android ne le
-  décode qu'à partir de la version 12.
+  (`tools/photos/group-photo-size.py`, rapport § 3, aperçu `07-qualite.png`) sur deux vraies photos de paysage :
+  lac sous la neige **480 × 360, qualité 50, 10 588 octets** (« 10 Ko ») ; plantation de thé, dont le feuillage pèse
+  plus lourd, **480 × 320, qualité 40, 11 652 octets** (« 11 Ko »). Une texture plus fine (herbe, gravier) tombe à
+  240 px (mesure de la première session). L'AVIF ferait mieux, mais `Bitmap.CompressFormat` n'a pas d'AVIF et Android
+  ne le décode qu'à partir de la version 12.
 - Une photo par point : la première, ou celle choisie dans le dialogue d'envoi (aperçu `06-groupe-A.png`) : sous le nom
   et la ligne « Waypoint · 2 h · Silencieux » d'aujourd'hui, une ligne « Joindre une photo · Réduite, dans le point
   lui-même » avec un interrupteur (allumé si le waypoint a des photos), la vignette avec sa direction, « Photo 1 sur 3 »,
@@ -292,7 +293,7 @@ miens… », sélecteur « Partager dans le groupe », dialogue « Envoyer au gr
 - Variante B de Q9 (aperçu `06-groupe-B.png` : « En bonne qualité · 1280 × 960 · 115 Ko », « Envoyée en 10 messages ;
   un membre qui n'a pas mis ToolMap à jour ne la voit pas. ») : nouveau genre de message, ignoré par les versions
   d'avant, plusieurs emplacements du serveur par photo, et 70 à 120 Ko relus à chaque connexion par photo ordinaire,
-  200 à 300 Ko pour du feuillage (WebP de 1280 px, qualité 50 à 80, mesuré sur les photos de `07-qualite.png`) :
+  100 à 190 Ko pour du feuillage (WebP de 1280 px, qualité 50 à 80, mesuré sur les photos de `07-qualite.png`) :
   déconseillé.
 
 ## 11. Sauvegarde (Q11)

@@ -305,11 +305,11 @@
   S['06-groupe-recu-actuel'] = () => sharePage() + P.scrim() + itemSheet(false);
   S['06-groupe-recu'] = () => sharePage() + P.scrim() + itemSheet(true);
 
-  /* ---------- 7. The photo kept and the photo of the group (Q3, Q9): two real hiking photos (CC0) ---------- */
+  /* ---------- 7. The photo kept and the photo of the group (Q3, Q9): two real landscape photos (CC0) ---------- */
   S['07-qualite'] = () => {
     const t = L, w = (CW - 32 - 12) / 2;
     let h = fill(0, 0, CW, CH, t.bg) + P.statusBar(false) + tx(16, 36, 'Photo gardée, photo du groupe', 'titleLarge', t.on) +
-      `<div style="position:absolute;left:16px;width:${CW - 32}px;top:70px;${tcss('bodyMedium', t.on2)};white-space:normal">Deux vraies photos de randonnée, réduites par les règles prévues (Q3 A, Q9 A). Dessous, le même détail agrandi, comme en zoomant sur le téléphone.</div>`;
+      `<div style="position:absolute;left:16px;width:${CW - 32}px;top:70px;${tcss('bodyMedium', t.on2)};white-space:normal">Deux vraies photos de paysage, réduites par les règles prévues (Q3 A, Q9 A). Dessous, le même détail agrandi, comme en zoomant sur le téléphone.</div>`;
     const img = (x, y, ww, hh, css) => box(x, y, ww, hh, `border-radius:12px;background:#ccc ${css};image-rendering:auto`);
     const caption = (x, y, a, b) => tx(x, y, a, 'bodySmall', t.on) + tx(x, y + 16, b, 'bodySmall', t.on2);
     const block = (y, title, f, kept, group, gpos) => {
@@ -320,12 +320,12 @@
         img(16, y + 198, w, dh, `url(assets/${f}-detail.jpg) center/cover`) + img(16 + w + 12, y + 198, w, dh, `url(assets/${f}-groupe.webp) ${gpos}`) +
         tx(16, y + 202 + dh, 'Détail', 'bodySmall', t.on2) + tx(28 + w, y + 202 + dh, 'Le même détail', 'bodySmall', t.on2);
     };
-    // The detail is the region (234, 436)–(722, 725) of the 2048 px lake, (1087, 436)–(1575, 725) of the forest: the
-    // group photo is drawn 2048/488 times the width of a box, moved to that region.
+    // The detail is the region (234, 436)–(722, 725) of the 2048 px lake, (1180, 1020)–(1668, 1309) of the tea garden:
+    // the group photo is drawn 2048/488 times the width of a box, moved to that region.
     const gw = w * 2048 / 488;
     h += block(140, 'Lac sous la neige', 'lac', '2048 × 1536 · 482 Ko', '480 × 360 · 10 Ko', `${(-234 / 2048 * gw).toFixed(1)}px ${(-436 / 1536 * gw * 1536 / 2048).toFixed(1)}px/${gw.toFixed(1)}px auto no-repeat`);
-    h += block(495, 'Forêt (feuillage : la photo descend à 400 px)', 'foret', '2048 × 1363 · 967 Ko', '400 × 266 · 9 Ko', `${(-1087 / 2048 * gw).toFixed(1)}px ${(-436 / 1363 * gw * 1363 / 2048).toFixed(1)}px/${gw.toFixed(1)}px auto no-repeat`);
-    h += tx(16, 862, 'Photos sous CC0 : paquets Ubuntu budgie-wallpapers 24.04', 'bodySmall', t.on2);
+    h += block(495, 'Plantation de thé (feuillage : la qualité descend à 40)', 'plantation', '2048 × 1365 · 652 Ko', '480 × 320 · 11 Ko', `${(-1180 / 2048 * gw).toFixed(1)}px ${(-1020 / 2048 * gw).toFixed(1)}px/${gw.toFixed(1)}px auto no-repeat`);
+    h += `<div style="position:absolute;left:16px;top:846px;width:${CW - 32}px;${tcss('bodySmall', t.on2)};white-space:normal">Photos sous CC0 : paquets Ubuntu budgie-wallpapers 24.04 et budgie-backgrounds 3.0</div>`;
     return h + P.gestureBar(t);
   };
 

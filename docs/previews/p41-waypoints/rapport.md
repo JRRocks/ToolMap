@@ -25,7 +25,7 @@ ce que j'en ai fait est au § 12.
   et **70 PNG** dans `img/`, un par écran, de 411 × 914 dp comme l'écran de l'émulateur, rendus au facteur 2
   (822 × 1828 px). Les 43 PNG de la première version (360 dp) sont remplacés ou supprimés, comme le fond de carte IGN
   (`assets/carte-ign.jpg`) et les images d'essai de la première mesure (`fusee-*`, `herbe-*`).
-- Mesures : photo gardée et photo envoyée au groupe, sur deux vraies photos de randonnée (§ 3).
+- Mesures : photo gardée et photo envoyée au groupe, sur deux vraies photos de paysage (§ 3).
 - `questions.md` : **16 questions** (Q1 à Q12 pour les photos, Q13 à Q16 pour la bibliothèque), la recommandation en
   premier, les images à regarder pour chacune. Q16 est nouvelle : la couleur d'« Effacer une zone » (pétrole ou rouge),
   posée en choix comme le demandaient les points 2 et 8 de l'essai.
@@ -78,9 +78,10 @@ ce que j'en ai fait est au § 12.
     « Pixel 8 » et n'est pas un waypoint à soi ; la bibliothèque a les waypoints de la carte (« Séracs », « Abri
     Simond ») et son compteur suit (10 waypoints, 11 après « Waypoint 1 ») ; à l'écran tout est en Ko (« 10 Ko »), les
     limites du code s'écrivent en octets dans les specs (11 776, 12 288).
-13. **Photo gardée, photo du groupe.** `07-qualite.png` montre deux vraies photos de randonnée de 3840 px (un lac sous la
-    neige, une forêt), gardées en 2048 px (482 Ko, 967 Ko) et réduites pour le groupe (480 × 360 · 10 Ko ;
-    400 × 266 · 9 Ko), avec le même détail agrandi côte à côte.
+13. **Photo gardée, photo du groupe.** `07-qualite.png` montre deux vraies photos de paysage de 3840 px (un lac sous la
+    neige, une plantation de thé), gardées en 2048 px (482 Ko, 652 Ko) et réduites pour le groupe (480 × 360 · 10 Ko ;
+    480 × 320 · 11 Ko), avec le même détail agrandi côte à côte. La plantation remplace la forêt de cette version, dont
+    la page source dit « CC BY » (§ 13, point 1).
 14. **Viseur.** Le flash est dans la spec (automatique, forcé, coupé : `ImageCapture.setFlashMode`) ; « Boussole à
     calibrer » et « Reprendre » / « Garder » sont dessinés (`02-viseur-calibrer.png`, `02-viseur-garder.png`).
 15. **Clavier.** `02-dialogue-clavier.png` et les `10-waypoint-liste*.png` ont le clavier sorti, repris de
@@ -111,10 +112,11 @@ photos de 3840 px sous CC0 (§ 6) :
 | Photo | Origine | Gardée (2048 px, qualité 85) | qualité 80 | qualité 90 |
 |---|---|---|---|---|
 | lac sous la neige | 3840 × 2880, 2,2 Mo | 2048 × 1536, **482 215 o (482 Ko)** | 397 831 o | 634 586 o |
-| forêt | 3840 × 2555, 3,1 Mo | 2048 × 1363, **967 099 o (967 Ko)** | 829 323 o | 1 183 348 o |
+| plantation de thé | 3840 × 2560, 1,4 Mo | 2048 × 1365, **652 825 o (652 Ko)** | 537 969 o | 851 985 o |
 
-Lecture : 0,5 à 1 Mo par photo gardée, 100 photos ≈ 50 à 100 Mo. Une photo de téléphone (12 à 50 Mpx, 3 à 12 Mo) donnera
-des poids voisins une fois réduite, le feuillage et l'herbe en haut de la fourchette : à remesurer sur le téléphone.
+Lecture : 0,5 à 0,7 Mo par photo gardée, 100 photos ≈ 50 à 70 Mo. Une photo de téléphone (12 à 50 Mpx, 3 à 12 Mo)
+donnera des poids voisins une fois réduite, le feuillage et l'herbe en haut de la fourchette ou au-dessus : à remesurer
+sur le téléphone.
 
 ### Photo réduite pour le groupe (Q9)
 
@@ -126,7 +128,7 @@ identiques). `tools/photos/group-photo-size.py` sur les deux photos :
 | Photo | Règle de l'appli (WebP) | WebP, plus grand côté | JPEG, plus grand côté | AVIF, plus grand côté | WebP 480 px q50 fixe | JPEG 1280 px q80 |
 |---|---|---|---|---|---|---|
 | lac | **480 × 360 q50, 10 588 o** | 640 × 480 q30, 11 696 o | 640 × 480 q20, 11 631 o | 640 × 480 q40, 10 010 o | 10 588 o | 156 115 o |
-| forêt | **400 × 266 q20, 9 468 o** | 400 × 266 q25, 11 022 o | 480 × 319 q20, 11 616 o | 640 × 426 q25, 8 920 o | 25 852 o | 325 365 o |
+| plantation de thé | **480 × 320 q40, 11 652 o** | 560 × 373 q25, 10 906 o | 560 × 373 q20, 10 731 o | 640 × 427 q35, 9 629 o | 14 228 o | 209 432 o |
 
 Première mesure, sur sept images de scikit-image 0.26.0 (640 px au plus, domaine public ou CC0) : une photo ordinaire
 part à 450 ou 480 px ; une texture fine tombe à 240 px :
@@ -141,16 +143,16 @@ part à 450 ou 480 px ; une texture fine tombe à 240 px :
 | gravier (512 × 512) | **240 × 240 q20**, 9 938 o | 240 × 240 q25, 10 966 o | 280 × 280 q25, 11 599 o | 512 × 512 q25, 10 424 o | 41 018 o |
 | herbe (512 × 512) | **240 × 240 q20**, 10 590 o | 240 × 240 q20, 10 590 o | 280 × 280 q25, 11 567 o | 512 × 512 q20, 10 255 o | 55 208 o |
 
-Lecture : une qualité fixe (« WebP 480 px q50 ») dépasserait le budget jusqu'à cinq fois (la forêt : 25 852 o), d'où la
-règle qui s'adapte. L'AVIF ferait mieux, mais Android ne l'encode pas par `Bitmap.compress` et ne le décode qu'à partir de
+Lecture : une qualité fixe (« WebP 480 px q50 ») dépasserait le budget jusqu'à près de cinq fois (l'herbe : 55 208 o ;
+la plantation de thé : 14 228 o), d'où la règle qui s'adapte. L'AVIF ferait mieux, mais Android ne l'encode pas par `Bitmap.compress` et ne le décode qu'à partir de
 la version 12 (l'application démarre à Android 8) : écarté. Relancer :
 
 ```bash
 python3 -I tools/photos/group-photo-size.py <image> [<image> …] [--out <dossier>]
 ```
 
-Variante B de Q9 (photo de bonne qualité), WebP de 1280 px : lac 67 790 o (qualité 50) à 115 672 o (qualité 80), forêt
-194 992 o à 306 642 o, soit 6 à 10 messages de 11 776 octets pour le lac, 17 à 27 pour la forêt.
+Variante B de Q9 (photo de bonne qualité), WebP de 1280 px : lac 67 790 o (qualité 50) à 115 672 o (qualité 80),
+plantation de thé 98 358 o à 186 480 o, soit 6 à 10 messages de 11 776 octets pour le lac, 9 à 16 pour la plantation.
 `06-groupe-B.png` écrit « 1280 × 960 · 115 Ko » et « 10 messages » (le lac, qualité 80).
 
 ### Poids sur le serveur du groupe
@@ -244,11 +246,11 @@ En ligne :
   https://developer.android.com/training/data-storage/shared/photopicker
 - `SensorManager.remapCoordinateSystem(inR, AXIS_X, AXIS_Z, outR)` pour l'axe de l'appareil photo :
   https://developer.android.com/reference/android/hardware/SensorManager
-- Photos de `07-qualite.png` et de la mesure : source Ubuntu `budgie-wallpapers` **24.04** (noble ; première ligne
-  du `changelog.gz` : « budgie-wallpapers (24.04) noble »), deux paquets binaires de cette source. Le nom d'auteur que
-  portent les noms de fichiers, les lignes `Copyright:` et une adresse est remplacé par `<auteur>` ou `<masqué>` (règle
-  du dépôt public : aucun nom de personne) ; tout le reste est mot pour mot.
-  - **Lac** : `/usr/share/backgrounds/budgie/trakking-by-<auteur>.jpg` du paquet `budgie-wallpapers-groovy`,
+- Photos de `07-qualite.png` et de la mesure : deux paquets Ubuntu 24.04 (noble). Le nom d'auteur que portent les noms
+  de fichiers, les lignes `Copyright:` et une adresse est remplacé par `<auteur>` ou `<masqué>` (règle du dépôt public :
+  aucun nom de personne) ; tout le reste est mot pour mot.
+  - **Lac** : `/usr/share/backgrounds/budgie/trakking-by-<auteur>.jpg` du paquet `budgie-wallpapers-groovy`, de la
+    source `budgie-wallpapers` **24.04** (première ligne du `changelog.gz` : « budgie-wallpapers (24.04) noble »),
     3840 × 2880, SHA-256 `be6318bbcedb77a0b134d84434e0a96f1aeabd4f7a48936b5188a3b6c31c4604`. Bloc des lignes 1089 à
     1092 de `/usr/share/doc/budgie-wallpapers-groovy/copyright` :
 
@@ -258,22 +260,56 @@ En ligne :
     Comment: https://skitterphoto.com/photos/8323/trakking
     License: CC0
     ```
-  - **Forêt** : `/usr/share/backgrounds/budgie/forest_road_by_<auteur>.jpg` du paquet `budgie-wallpapers-kinetic`,
-    3840 × 2555, SHA-256 `ffbc80d230c6519e45dfff3f1845bd3cc7dc024984e7ce91c8d6f9bd67097e79`. Bloc des lignes 1264 à
-    1267 de `/usr/share/doc/budgie-wallpapers-kinetic/copyright` :
+
+    Le premier bloc de ce fichier, `Files: *`, donne CC-BY-SA-3.0 « Unless otherwise indicated » ; dans le format
+    `copyright` 1.0 de Debian, le dernier bloc `Files:` qui désigne un fichier l'emporte, ici celui ci-dessus : **CC0**.
+    Le fichier sous CC-BY-SA-4.0 qu'a relevé la session maître sur la branche principale du projet amont,
+    `mountain-lake_by_<auteur>.jpg` (lignes 1019 à 1022, `License: CC-BY-SA-4.0`), est une autre photo, qui n'est pas
+    utilisée ici. La page citée en `Comment:` n'a pas pu être ouverte depuis cette session (site fermé, § 10) ; la
+    session maître a gardé le lac au contre-essai du b287b80.
+  - **Plantation de thé** (remplace la forêt, retirée : § 13, point 1) : `/usr/share/backgrounds/budgie/tea-gardens.jpg`
+    du paquet `budgie-backgrounds` **3.0-1** (noble, universe ; première ligne de `changelog.Debian.gz` :
+    « budgie-backgrounds (3.0-1) unstable; urgency=medium »), 3840 × 2560, 1 406 234 o, SHA-256
+    `1d7377e9903b29a3e983f1184a3112e50a6b45e65382c491f5c02e20e2861e20` ; titre dans `data/budgie-backgrounds.xml.in` :
+    « Amidst the Tea Gardens ». Lignes 6 à 14 de `/usr/share/doc/budgie-backgrounds/copyright` (le seul autre bloc,
+    `Files: debian/*`, ne couvre que l'empaquetage) :
 
     ```
-    Files: forest_road_by_<auteur>.jpg
-    Copyright: <masqué>
-    Comment: https://magdeleine.co/photo-by-<auteur>-n-1640/
-    License: CC0
+    Files: *
+    Copyright: 2022-2024, Budgie Desktop Developers
+    License: CC0-1.0
+     To the extent possible under law, the author(s) have dedicated all copyright
+     and related and neighboring rights to this software to the public domain
+     worldwide. This software is distributed without any warranty.
+     .
+     You should have received a copy of the CC0 Public Domain Dedication along with
+     this software. If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.
     ```
-  - Les deux fichiers `copyright` sont identiques octet pour octet (SHA-256 commençant par `20845b37a1ca3f02`). Leur
-    premier bloc, `Files: *`, donne CC-BY-SA-3.0 « Unless otherwise indicated » ; dans le format `copyright` 1.0 de
-    Debian, le dernier bloc `Files:` qui désigne un fichier l'emporte, ici les deux blocs ci-dessus : **CC0** pour les
-    deux photos. Le fichier sous CC-BY-SA-4.0 qu'a relevé la session maître sur la branche principale du projet amont,
-    `mountain-lake_by_<auteur>.jpg` (lignes 1019 à 1022 du même fichier, `License: CC-BY-SA-4.0`), est une autre photo,
-    qui n'est pas utilisée ici. Les deux sites cités en `Comment:` publient leurs photos sous CC0.
+
+    Le même fichier nomme la source à sa ligne 4 : `Source: https://github.com/buddiesofbudgie/budgie-backgrounds`.
+  - **Pages lues en ligne le 2026-12-09** pour la plantation : le fichier `copyright` que publie Ubuntu pour ce paquet,
+    https://changelogs.ubuntu.com/changelogs/pool/universe/b/budgie-backgrounds/budgie-backgrounds_3.0-1/copyright ,
+    identique octet pour octet à celui du paquet (SHA-256 `77fec75248196d2c9caa5f033e6ce637e6f003e41f0400930b3357afbfa5f3e9`),
+    et ceux des versions suivantes, `budgie-backgrounds_3.0-2/copyright` et `budgie-backgrounds_4.2-1/copyright` au même
+    endroit : même bloc `Files: *`, `License: CC0-1.0`.
+  - **Projet amont**, tel qu'il a publié la version 3.0 : l'archive `budgie-backgrounds_3.0.orig.tar.xz` du paquet source
+    Ubuntu (SHA-256 `536e966bb20873ffd8e5921fb046fb6ac978fca5e26772df54959d3122d9a482`), dont la signature
+    `budgie-backgrounds_3.0.orig.tar.xz.asc` est **bonne** (`gpgv`) pour la clé que fournit le paquet source,
+    `debian/upstream/signing-key.asc` (clé RSA `8A59B135826B2DA453B9707408AD7343E6BD4B56`). Son `README.md`, mot pour
+    mot : conditions d'entrée d'une image, ligne 16 : « Must be licensed under CC0 or Public Domain. Specify which license
+    the artwork is under. » ; ligne 18 : « If you are not the original author, you must provide the source: URL to the
+    webpage hosting the image, direct download (if possible) to the image, name of author. » ; § « License », ligne 38 :
+    « Budgie Backgrounds is licensed under the CC0-1.0 license, which waives all copyright and dedicates its contents to
+    the public domain. All images contained within this repository have been manually reviewed and confirmed to be
+    compliant with this license. » Son `LICENSE` est le texte complet de CC0 1.0 Universal. Le `tea-gardens.jpg` de
+    l'archive (1 604 871 o, SHA-256 `85eeef1f155d97fa6350b610df3297aae0508c8c51387a6193f3330b03825597`) est le même
+    cliché, de mêmes dimensions et mêmes métadonnées XMP ; le fichier installé est la sortie du script du projet
+    `scripts/optimizeImage.sh` (`mogrify`, qualité 90 au plus, `jhead`), d'où d'autres octets.
+  - La page du projet sur GitHub n'a pas été ouverte : l'accès de cette session à GitHub se limite au dépôt du projet
+    ToolMap (§ 10). Les métadonnées XMP de la photo ne nomment ni auteur ni droits (pas de `dc:creator`, `dc:rights`,
+    `xmpRights`, `photoshop:Credit` : seulement l'outil, les dates et les réglages de développement) ; les fichiers
+    d'`assets/` qui en sont tirés (`plantation-vue.jpg`, `plantation-detail.jpg`, `plantation-groupe.webp`) n'ont aucune
+    métadonnée.
 - Images de la première mesure : paquet scikit-image 0.26.0 (https://pypi.org/project/scikit-image/), notes de licence
   de `skimage/data/_fetchers.py` (domaine public ou CC0).
 - Police : `@fontsource-variable/roboto` 5.3.1 (npm), licence OFL ; elle ne sert qu'au rendu des PNG (pas versée).
@@ -353,6 +389,12 @@ effort) et peut passer avant.
   captures) ; contourné alors par le miroir de Maven Central de Google, par un script d'initialisation de Gradle
   temporaire, hors du dépôt.
 - `github.com/JRRocks/Library` : pas un refus du réseau, mais le rattachement du dépôt refusé (§ 6).
+- Pages des photos (`skitterphoto.com`, `magdeleine.co`) : refusées par le proxy (403) ou introuvables (« ENOTFOUND »)
+  pour l'outil de lecture des pages ; de même `sources.debian.org`, `packages.ubuntu.com`, `snapshot.debian.org`,
+  `tracker.debian.org` et `metadata.ftp-master.debian.org` (403 ou pas de réponse). Ouverts : `changelogs.ubuntu.com`
+  et `launchpad.net` (fichiers `copyright` lus en ligne, § 6), et les paquets d'Ubuntu par `apt`.
+- `github.com/buddiesofbudgie/budgie-backgrounds` : pas essayé, l'accès de la session à GitHub se limitant au dépôt du
+  projet ToolMap ; sa version 3.0 est lue dans l'archive signée du paquet source (§ 6).
 - L'installation de `pyoxipng` (compression sans perte des PNG) a été refusée par la vérification automatique des
   permissions ; je ne l'ai pas contournée : les PNG sont recompressés par Pillow seul.
 
@@ -381,12 +423,13 @@ octet. Ce sont les écrans qu'aucun point ne touchait, ou ceux dont seule la lé
 « actuel » de la bibliothèque tirés d'une capture).
 
 1. **Licence des photos de `07-qualite`.** Je l'ai établie sur les paquets 24.04 eux-mêmes (§ 6). Le lac est
-   `trakking-by-<auteur>.jpg`, du paquet `budgie-wallpapers-groovy` ; la forêt est `forest_road_by_<auteur>.jpg`, du
-   paquet `budgie-wallpapers-kinetic`. Leurs blocs `Files:` / `License:` sont copiés mot pour mot au § 6 (seuls les noms
-   de personnes sont masqués) : **CC0** pour les deux. Le fichier sous CC-BY-SA-4.0 relevé sur la branche principale du
-   projet amont, `mountain-lake_by_<auteur>.jpg`, est une autre photo ; aucun aperçu ne l'utilise. Il n'y avait donc rien
-   à remplacer : la photo de `07-qualite.png` et les mesures du § 3 restent les mêmes. Le bas de l'image dit maintenant
-   « Photos sous CC0 : paquets Ubuntu budgie-wallpapers 24.04 », comme l'introduction de la section 7 d'`index.html`.
+   `trakking-by-<auteur>.jpg`, du paquet `budgie-wallpapers-groovy` : **CC0** d'après son bloc `Files:` / `License:`,
+   copié au § 6. La forêt était `forest_road_by_<auteur>.jpg`, du paquet `budgie-wallpapers-kinetic`, que son bloc
+   donnait aussi sous CC0 ; je n'avais pas ouvert la page citée dans ce bloc, et le contre-essai du b287b80 y a lu
+   « CC BY ». **Corrigé au § 13, point 1** : la forêt est retirée, remplacée par une plantation de thé sous CC0. Le
+   fichier sous CC-BY-SA-4.0 relevé sur la branche principale du projet amont, `mountain-lake_by_<auteur>.jpg`, est une
+   autre photo ; aucun aperçu ne l'utilise. Le bas de l'image dit « Photos sous CC0 : paquets Ubuntu budgie-wallpapers
+   24.04 et budgie-backgrounds 3.0 », comme l'introduction de la section 7 d'`index.html`.
 2. **Téléchargements.** `13-telechargements-actuel.png` est la capture `telechargements-menu.jpg` telle quelle : la
    barre n'a aucune action, et la zone s'appelle « Zone du 8 déc. 2026 à 18:11 » (19 tuiles · 299 Ko ·
    OpenStreetMap). `13-telechargements-menu.png` part de la même capture, avec un menu plus long d'une ligne (44,5 dp) :
@@ -473,4 +516,5 @@ Vérifications :
 - aucune adresse, aucun nom, aucun chemin du poste dans les fichiers changés ;
 - relancés, les deux scripts redonnent les fichiers d'`assets/` à l'octet près.
 
-Conception prête, en attente des choix
+Reprise en cours après le contre-essai du b287b80 (7 points) : la photo de la forêt est remplacée, les images
+PNG et le § 13 ne sont pas encore à jour. Ne pas transmettre.

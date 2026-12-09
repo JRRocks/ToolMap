@@ -53,8 +53,8 @@ il s'ouvre clavier sorti, comme aujourd'hui, et ses boutons restent visibles (`0
 
 À regarder : `07-qualite.png` (colonne « Gardée par ToolMap »).
 
-- **A (recommandée)** : réduites à **2048 px** de grand côté (JPEG de bonne qualité) : 0,5 à 1 Mo par photo (482 Ko et
-  967 Ko pour les deux photos de l'image), 100 photos ≈ 50 à 100 Mo. Assez pour zoomer sur un panneau ou une trace
+- **A (recommandée)** : réduites à **2048 px** de grand côté (JPEG de bonne qualité) : 0,5 à 0,7 Mo par photo (482 Ko
+  et 652 Ko pour les deux photos de l'image), 100 photos ≈ 50 à 70 Mo. Assez pour zoomer sur un panneau ou une trace
   d'animal.
 - **B** : **l'original**, tel quel : 3 à 12 Mo par photo selon le téléphone, 100 photos ≈ 0,5 à 1 Go ; pleine qualité
   pour imprimer.
@@ -119,16 +119,16 @@ sélecteur « Partager dans le groupe ») : ce chemin reste dans les trois cas.
 ### Q9. Avec le groupe : quelle photo envoyer ?
 
 À regarder : `06-groupe-actuel.png`, `06-groupe-A.png`, `06-groupe-B.png`, `06-groupe-recu-actuel.png`,
-`06-groupe-recu.png`, `07-qualite.png` (deux vraies photos de randonnée réduites par la règle de l'application).
+`06-groupe-recu.png`, `07-qualite.png` (deux vraies photos de paysage réduites par la règle de l'application).
 
-- **A (recommandée)** : une **photo réduite**, dans le point lui-même (moins de 12 Ko) : 480 px pour le lac, 400 px pour
-  la forêt dont le feuillage pèse lourd (une texture plus fine encore, de l'herbe, descend à 240 px) ; assez pour
-  reconnaître un lieu ou un obstacle, pas pour lire un panneau de loin. Rien à changer sur le serveur ; un membre qui
+- **A (recommandée)** : une **photo réduite**, dans le point lui-même (moins de 12 Ko) : 480 px pour les deux photos,
+  en qualité 40 au lieu de 50 pour le feuillage de la plantation de thé (une texture plus fine, de l'herbe, descend à
+  240 px) ; assez pour reconnaître un lieu ou un obstacle, pas pour lire un panneau de loin. Rien à changer sur le serveur ; un membre qui
   n'a pas encore mis ToolMap à jour voit le waypoint sans la photo. « Garder dans mes waypoints » garde la photo (et le
   symbole, que l'on perd aujourd'hui).
-- **B** : une photo de **bonne qualité** (1280 px, ≈ 115 Ko ; 2 à 3 fois plus pour du feuillage) envoyée en une dizaine
-  de messages : nouveau type de message, invisible pour les membres qui n'ont pas mis ToolMap à jour, et dix fois plus
-  de données relues par chaque téléphone à chaque connexion.
+- **B** : une photo de **bonne qualité** (1280 px, ≈ 115 Ko pour le lac, 186 Ko pour la plantation de thé) envoyée en
+  10 à 16 messages : nouveau type de message, invisible pour les membres qui n'ont pas mis ToolMap à jour, et 10 à
+  16 fois plus de données relues par chaque téléphone à chaque connexion.
 - **C** : **pas de photo** dans le groupe : seulement le partage hors de ToolMap (Q7).
 
 ### Q10. Combien de waypoints avec photo chaque membre peut-il avoir dans le groupe ?
