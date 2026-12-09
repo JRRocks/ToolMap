@@ -522,9 +522,9 @@ Sept points (1 à 5 comptent, 6 et 7 mineurs) et trois remarques. Ce qui en a é
   même sens : 35,6 % lus comme une classe voilée au lieu de 22,4 %, 16,7 % comme 35–40° au lieu de 2,8 %.
 - **Écrit**, chiffré : question 9 a (« Risque, à 30 % : l'orange imite le voile d'une pente »), spécification § 6.2
   et § 10 (tableau), § 15.2 ci-dessus ; légende 24 (« hors des plages, imite le voile d'une pente »). Les trois
-  variantes ont ce risque, c'est l'orange lui-même (b : 67,8 % et 9,7 %, comme a) ; « Masquer » le lève. Une parade
-  (par exemple, pas d'orange sur une couche de pentes peu opaque) n'est pas dessinée : elle repasserait par un aperçu,
-  si l'utilisateur la veut.
+  variantes ont ce risque, c'est l'orange lui-même (avec b, 26,2 % et 9,7 % ; c a l'orange de a) ; « Masquer » le
+  lève. Une parade (par exemple, pas d'orange sur une couche de pentes peu opaque) n'est pas dessinée : elle
+  repasserait par un aperçu, si l'utilisateur la veut.
 - **« Aussi distinctes qu'avant » corrigé** : vrai à l'ombre (22,4, 14,3 et 17,6 au lieu de 18,3, 13,4 et 15,7),
   faux sous l'orange (17,2, 12,6 et 14,7 au lieu de 18,8, 13,5 et 16,4) et, dans le visible, pour le jaune et l'orange
   (15,2 au lieu de 18,8). Questions (9 a et tableau à 30 %), spécification (§ 6.2, § 10), § 15.2, légende 24.
@@ -572,6 +572,9 @@ propre à C, sans « Masquer » ».
   classe, sous l'ombre ou le visible, hors du panneau et des boutons) : à l'ombre 22,4, 25,5, 25,6 et 21,8 % ; dans
   le visible 20,4, 21,4, 25,6 et 23,8 %. À la résolution de l'écran (3 px du bord) : 22,1, 23,8, 24,3 et 21,4 %, et
   18,4, 21,5, 25,2 et 22,3 %. Les documents disent « 22 à 26 % à l'ombre, 20 à 26 % dans le visible ».
+  `slope_layers.py` donne aussi ces parts sur les fonds de la page, avant la compression JPEG, sous le panneau
+  compris (`pentes.js`, `hatch_far.page`) : 22,4, 23,3, 22,2 et 22,3 % à l'ombre, 19,0, 21,3, 26,1 et 23,0 % dans
+  le visible ; ce ne sont pas les images livrées, et les documents ne les citent pas.
 - **Pourquoi vos chiffres étaient plus hauts** (21 à 40 %) : les images étaient en JPEG 4:2:0 (couleur
   sous-échantillonnée par carrés de 2 × 2, qui étalait la couleur des traits fins sur leurs voisins) et la carte y
   était étirée d'une rangée (§ 16.3). Refaite dans ces conditions, ma mesure monte à 24 à 30 % : le 4:2:0 compte pour

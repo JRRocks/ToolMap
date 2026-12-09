@@ -43,7 +43,8 @@ its points under an overlay, and there the mean CIEDE2000 difference between the
 changed visibly (over 2) and the share read as another class or as none; on the edges the same, with the share
 darkened or tinted by more than 5; per pair of neighbouring classes, their difference drawn on the same spot, before
 and after. At 30 %, the same, and what the sun-facing orange makes of the bare map: read as a veiled class. The
-hatching of c is measured at the screen's resolution and on the images of the page (824 px wide).
+hatching of c is measured at the screen's resolution and on the page's backgrounds (824 px wide, before the JPEG,
+under the page's panel included); docs/previews/p41-relief cites it on the delivered images 19 and 22.
 """
 import datetime as dt
 import json
@@ -453,7 +454,8 @@ for tab in contrast:
             show_pairs(f"neighbouring classes at 100 %, {tab} {v}, {name}", rows)
 
 
-# The hatching of c, far from the edges of the classes (3 px at the screen's resolution, 2 px on the page's images):
+# The hatching of c, far from the edges of the classes (3 px at the screen's resolution, 2 px on the page's
+# backgrounds, before the JPEG):
 # the share of each class's points that read as another class or as none, at both resolutions.
 def far_rows(cls_ref, cls_new, under, margin):
     rows = []
@@ -480,7 +482,7 @@ for tab, part in (("soleil", PARTS["soleil"]["ombre"]), ("vue", visible)):
     page = far_rows(cls_small, classify(CL.srgb_to_lab(small(np.where(ui[..., None], cap0, images[tab])))),
                     small_mask(part), 2)
     hatch_far[tab] = {"device": device, "page": page}
-    print(f"c, {tab}: class changed far from the edges, at the screen's resolution {device} %, on the page's images {page} %")
+    print(f"c, {tab}: class changed far from the edges, at the screen's resolution {device} %, on the page's backgrounds {page} %")
 
 # --- At 30 % (the favourite's setting): images 23 to 25, measures, contrast.
 fit = []
