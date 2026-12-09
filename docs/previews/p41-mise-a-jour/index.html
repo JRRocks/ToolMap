@@ -24,131 +24,162 @@
   .map { position: absolute; inset: 0; background: url(carte.svg) center / cover no-repeat; }
   svg.ic { width: 24px; height: 24px; fill: var(--on); flex: none; }
 
-  /* Map chips and bottom bar, as in docs/previews/partager-app/. */
-  .chip { position: absolute; left: 13px; height: 37px; padding: 0 14px 0 10px; border-radius: 16px; background: rgba(19, 34, 42, .93);
-          display: flex; align-items: center; gap: 10px; font-size: 17px; color: var(--on); }
-  .chip svg.ic { width: 22px; height: 22px; fill: var(--primary); }
-  .scalebar { display: inline-block; width: 46px; height: 6px; border: 2px solid var(--on); border-top: 0; }
-  .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 94px; background: var(--shell); display: flex; }
-  .it { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 15px; color: #fff; position: relative; }
-  .it svg.ic { width: 26px; height: 26px; fill: #fff; margin: 4px 0; }
-  .reddot { position: absolute; top: 18px; left: calc(50% + 9px); width: 10px; height: 10px; border-radius: 50%; background: #F2564B; box-shadow: 0 0 0 2px var(--shell); }
+  /* Map chips (MapInfoBoxes.kt: 32 dp high, padding 10 dp, 12 dp corners, 16 dp icon, 6 dp apart; 13 sp on 18 sp, the
+     figure medium as labelLarge, the words around it in bodyMedium and onSurfaceVariant; the scale bar 6 dp high, 63 dp
+     for 500 m at 1:50,000). Text sizes of the code, round 6: 1 px of these images = 1 dp = 1 sp. */
+  .chip { position: absolute; left: 12px; height: 32px; padding: 0 10px; border-radius: 12px; background: rgba(19, 34, 42, .93);
+          box-sizing: border-box; display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; font-weight: 500;
+          letter-spacing: .1px; color: var(--on); box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+  .chip svg.ic { width: 16px; height: 16px; fill: var(--primary); }
+  .chip .unit { font-weight: 400; letter-spacing: .25px; color: var(--onv); }
+  .scalebar { display: inline-block; width: 63px; height: 4px; border: 2px solid var(--on); border-top: 0; }
+  /* The bottom bar (MainMenu.kt): 76 dp under the system bar's 18 dp; each item a 56 x 32 dp box around its 24 dp icon,
+     4 dp, then its label in labelMedium (12 sp on 16 sp, 0.5 sp spacing, normal weight when its panel is closed). */
+  .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 76px; padding-bottom: 18px; background: var(--shell); display: flex; }
+  .it { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; line-height: 16px;
+        letter-spacing: .5px; color: #fff; position: relative; }
+  .it svg.ic { width: 24px; height: 24px; fill: #fff; margin: 4px 0 8px; }
+  /* The dot of an offered update: 10 dp ringed with the bar's petrol (2 dp), at 2 dp from the top of the icon's box and
+     13 dp from its end; inside, Material's error colour of the night theme (#F2B8B5: Theme.kt sets no error colour). */
+  .reddot { position: absolute; top: 14px; left: calc(50% + 5px); width: 6px; height: 6px; border: 2px solid var(--shell); border-radius: 50%;
+            background: #F2B8B5; }
 
   /* The banner of the map (MapPill: panel at 94 %, 12 dp corners). */
-  .banner { position: absolute; left: 13px; right: 13px; top: 140px; border-radius: 12px; background: rgba(17, 34, 42, .94);
+  .banner { position: absolute; left: 12px; right: 12px; top: 126px; border-radius: 12px; background: rgba(17, 34, 42, .94);
             box-shadow: 0 2px 8px rgba(0, 0, 0, .35); display: flex; align-items: center; gap: 8px; padding: 4px 0 4px 12px; }
   .banner > svg.ic { fill: var(--accent); }
   .banner .txt { flex: 1; min-width: 0; }
-  .banner .t { font-size: 14px; font-weight: 500; color: var(--on); white-space: nowrap; }
-  .banner .s { font-size: 12.5px; color: var(--onv); margin-top: 1px; }
-  .banner .tb { padding: 10px 8px; }
-  .xbtn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
-  .xbtn svg.ic { fill: var(--onv); width: 22px; height: 22px; }
+  /* titleSmall (14 sp on 20 sp, medium, 0.1 sp) and bodySmall (12 sp on 16 sp, 0.4 sp), UpdateViews.kt:80 and 84. */
+  .banner .t { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; color: var(--on); white-space: nowrap; }
+  .banner .s { font-size: 12px; line-height: 16px; letter-spacing: .4px; color: var(--onv); }
+  .xbtn { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .xbtn svg.ic { fill: var(--on); width: 24px; height: 24px; }
 
   /* Dialogs (« Crête »: popup colour, 18 dp corners). */
   .scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .5); }
-  .dialog { position: absolute; left: 32px; right: 32px; top: 50%; transform: translateY(-50%); background: var(--popup); border-radius: 18px;
-            padding: 24px 24px 18px; box-sizing: border-box; }
-  .dialog .dicon { display: flex; justify-content: center; margin-bottom: 14px; }
-  .dialog .dicon svg.ic { width: 26px; height: 26px; fill: var(--accent); }
-  .dialog .dicon .emo { font-size: 28px; width: auto; }
-  .dt { font-size: 23px; line-height: 1.25; color: var(--on); margin-bottom: 14px; }
+  /* Dialogs: Material 3's AlertDialog (Controls.kt:191-215, « Crête » colours and 18 dp corners). As wide as its content
+     between 280 and 320 dp (320 dp measured on the emulator: 46 dp from each side of a 411 dp screen), padding 24 dp;
+     icon 24 dp, then 16 dp; title in headlineSmall (24 sp on 32 sp), then 16 dp; text in bodyMedium (14 sp on 20 sp,
+     0.25 sp), then 24 dp; buttons in labelLarge (14 sp on 20 sp, medium, 0.1 sp), 40 dp high in a 48 dp touch target,
+     8 dp apart, 12 dp between two rows (20 dp between what shows). */
+  .dialog { position: absolute; left: 0; right: 0; margin: 0 auto; width: fit-content; min-width: 280px; max-width: 320px; top: 50%;
+            transform: translateY(-50%); background: var(--popup); border-radius: 18px; padding: 24px; box-sizing: border-box; }
+  .dialog .dicon { display: flex; justify-content: center; margin-bottom: 16px; }
+  .dialog .dicon svg.ic { width: 24px; height: 24px; fill: var(--accent); }
+  .dialog .dicon .emo { font-size: 20px; line-height: 24px; width: auto; }
+  /* The 16 dp under the title are padding, not a margin: a margin would merge with the 4 dp above the progress bar. */
+  .dt { font-size: 24px; line-height: 32px; color: var(--on); padding-bottom: 16px; }
   .dialog.centered .dt { text-align: center; }
-  .db { font-size: 15px; line-height: 1.45; color: var(--onv); }
-  .db p { margin: 0 0 10px; }
+  .db { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: var(--onv); }
+  .db p { margin: 0 0 12px; }
   .db p:last-child { margin-bottom: 0; }
   .db b { font-weight: 500; }
-  .acts { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin-top: 22px; flex-wrap: wrap; }
-  .tb { color: var(--primary); font-size: 15px; font-weight: 500; padding: 10px 12px; white-space: nowrap; }
-  .fb { background: var(--primary); color: #003734; font-size: 15px; font-weight: 500; padding: 10px 22px; border-radius: 12px; white-space: nowrap; }
-  .prog { height: 4px; border-radius: 2px; background: var(--div); margin: 6px 0 10px; position: relative; overflow: hidden; }
+  .sp4 { margin-top: 4px; }
+  .acts { display: flex; justify-content: flex-end; align-items: center; gap: 20px 8px; margin: 28px 0 4px; flex-wrap: wrap; }
+  .tb { color: var(--primary); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; padding: 10px 12px; border-radius: 12px;
+        white-space: nowrap; }
+  .fb { background: var(--primary); color: #003734; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; padding: 10px 24px;
+        border-radius: 12px; white-space: nowrap; }
+  /* The download (UpdateViews.kt:206-222): the bar fills the width (4 dp, 4 dp above it), 8 dp, the figures in bodyMedium. */
+  .prog { width: 272px; max-width: 100%; height: 4px; border-radius: 2px; background: var(--div); margin: 4px 0 8px; position: relative; overflow: hidden; }
+  .notif .prog { width: auto; }
   .prog > span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--accent); }
   .prog.paused > span { background: #6F8790; }
   .prog.indet > span { left: 22%; width: 38%; }
-  .figs { font-size: 15px; color: var(--onv); }
-  .changes { margin: 14px 0 0; padding: 0; list-style: none; }
-  .changes li { position: relative; padding-left: 16px; margin: 0 0 7px; font-size: 14.5px; line-height: 1.4; color: var(--onv); }
-  .changes li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-  .label { font-size: 14.5px; font-weight: 500; color: var(--on); margin-top: 16px; }
-  .swrow { display: flex; align-items: center; gap: 12px; margin-top: 16px; font-size: 15px; color: var(--onv); }
+  .figs { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: var(--onv); }
+  /* New in a dialog (« Ce qui change », the dates of « Nouveautés »): the label in titleSmall (14 sp on 20 sp, medium),
+     the lines in the dialog's bodyMedium, 4 dp apart as the lines of « Mises à jour » (Column spacedBy 4 dp). */
+  .changes { margin: 4px 0 0; padding: 0; list-style: none; }
+  .changes li { position: relative; padding-left: 16px; margin: 0 0 4px; font-size: 14px; line-height: 20px; letter-spacing: .25px; color: var(--onv); }
+  .changes li:last-child { margin-bottom: 0; }
+  .changes li::before { content: ""; position: absolute; left: 2px; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .label { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; color: var(--on); margin-top: 16px; }
+  /* « Rechercher au lancement » (UpdateViews.kt:150-160): 12 dp + 4 dp under the versions, the row as wide as the
+     dialog and as high as Material's switch (52 x 32 dp), its text in the dialog's bodyMedium. */
+  .swrow { display: flex; align-items: center; gap: 12px; margin-top: 16px; width: 272px; max-width: 100%; height: 32px; font-size: 14px;
+           line-height: 20px; letter-spacing: .25px; color: var(--onv); }
   .swrow span:first-child { flex: 1; }
   .sw { width: 52px; height: 32px; border-radius: 16px; box-sizing: border-box; position: relative; flex: none; }
   .sw.on { background: #5CC9C2; }
   .sw.on::after { content: ""; position: absolute; right: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: #003734; }
   .new { outline: 2px dashed #F0B784; outline-offset: 5px; border-radius: 8px; }
-  .scroll { max-height: 430px; overflow: hidden; position: relative; white-space: pre-wrap; font-size: 14px; line-height: 1.43; color: var(--onv); }
+  .prog + .new { outline-offset: 3px; }
+  .scroll { max-height: 430px; overflow: hidden; position: relative; white-space: pre-wrap; font-size: 14px; line-height: 20px; color: var(--onv); }
   .scroll::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: linear-gradient(transparent, var(--popup)); }
   /* Today's « Nouveautés » window (Material 3 AlertDialog), measured on the emulator capture (1080 x 2400, 420 dpi) on
      2026-12-08: 11 % of the width (46 dp) from each side, as tall as its text up to the whole height of the screen,
      over the bottom bar; the text scrolls inside, in bodyMedium (14 sp, 0.25 sp letter spacing), 40 characters a line. */
-  .dialog.tall { left: 46px; right: 46px; max-height: 892px; padding-bottom: 24px; display: flex; flex-direction: column; }
+  .dialog.tall { max-height: 892px; display: flex; flex-direction: column; }
   .dialog.tall .scroll { flex: 0 1 auto; min-height: 0; max-height: none; letter-spacing: .25px; }
   .dialog.tall .scroll.fits::after { display: none; }
 
   /* Android's own dialog (package installer, Material You, night). */
-  .sysdlg { position: absolute; left: 26px; right: 26px; top: 50%; transform: translateY(-50%); background: #2B2C31; border-radius: 28px; padding: 24px; box-sizing: border-box; }
-  .sysdlg .dt { color: #E4E2E6; font-size: 24px; }
-  .sysapp { display: flex; align-items: center; gap: 16px; margin: 6px 0 18px; font-size: 16px; color: #E4E2E6; }
+  .sysdlg { position: absolute; left: 32px; right: 32px; top: 50%; transform: translateY(-50%); background: #2B2C31; border-radius: 28px; padding: 24px; box-sizing: border-box; }
+  .sysdlg .dt { color: #E4E2E6; font-size: 24px; line-height: 28px; padding-bottom: 0; }
+  .sysapp { display: flex; align-items: center; gap: 12px; margin: 30px 0 28px; font-size: 16px; line-height: 24px; color: #E4E2E6; }
   .sysapp svg { width: 40px; height: 40px; flex: none; }
-  .sysdlg .db { color: #C6C5CA; font-size: 14.5px; }
-  .sysdlg .tb { color: #B4C5FF; }
+  .sysdlg .db { color: #C6C5CA; }
+  .sysdlg .acts { margin: 32px 0 0; gap: 12px; }
+  .sysdlg .tb { color: #B4C5FF; padding: 10px 20px; }
 
   /* Android's home screen and notification shade (generic). */
   .home { position: absolute; inset: 0; background: linear-gradient(165deg, #23404D 0%, #0F1F27 55%, #1C3326 100%); }
+  /* The home screen's clock and date are scenery: no component of ToolMap or of AOSP sets them (round 6). */
   .clock { position: absolute; left: 0; right: 0; top: 250px; text-align: center; color: #F1F5F7; font-size: 64px; font-weight: 400; letter-spacing: -1px; }
   .date { position: absolute; left: 0; right: 0; top: 335px; text-align: center; color: #C9D3D7; font-size: 16px; }
   .dock { position: absolute; left: 28px; right: 28px; bottom: 70px; display: flex; justify-content: space-between; }
-  .app { width: 70px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12.5px; color: #F1F5F7; }
+  .app { width: 70px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: #F1F5F7; }
   .app i { display: block; width: 56px; height: 56px; border-radius: 50%; }
   .app svg { width: 56px; height: 56px; }
   .statusbar { position: absolute; left: 0; right: 0; top: 0; height: 30px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px;
-               font-size: 13.5px; color: #F1F5F7; box-sizing: border-box; }
-  .notif { position: absolute; left: 10px; right: 10px; background: #263036; border-radius: 24px; padding: 14px 16px 10px; box-sizing: border-box;
+               font-size: 14px; color: #F1F5F7; box-sizing: border-box; }
+  .notif { position: absolute; left: 16px; right: 16px; background: #263036; border-radius: 28px; padding: 16px 16px 8px; box-sizing: border-box;
            box-shadow: 0 6px 20px rgba(0, 0, 0, .45); color: #F1F5F7; }
-  .nhead { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #AFC0C6; }
-  .nhead .small { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; }
-  .nhead .small svg { width: 14px; height: 14px; fill: #003734; }
+  .nhead { display: flex; align-items: center; gap: 12px; font-size: 12px; line-height: 16px; color: #AFC0C6; }
+  .nhead .small { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; }
+  .nhead .small svg { width: 16px; height: 16px; fill: #003734; }
   .nbody { display: flex; gap: 12px; margin-top: 8px; }
   .nbody .txt { flex: 1; }
-  .nt { font-size: 15.5px; font-weight: 500; }
-  .nx { font-size: 14px; color: #C9D3D7; margin-top: 2px; line-height: 1.35; }
-  .nbody svg.big { width: 40px; height: 40px; flex: none; }
-  .nacts { display: flex; gap: 6px; margin-top: 6px; margin-left: -10px; }
-  .nacts span { color: #8FDCD6; font-size: 14.5px; font-weight: 500; padding: 8px 10px; }
+  .nt { font-size: 14px; line-height: 20px; font-weight: 500; }
+  .nx { font-size: 14px; line-height: 20px; color: #C9D3D7; }
+  .nbody svg.big { width: 48px; height: 48px; flex: none; }
+  .nacts { display: flex; gap: 8px; margin-top: 4px; margin-left: -8px; }
+  .nacts span { color: #8FDCD6; font-size: 14px; line-height: 20px; font-weight: 500; padding: 14px 8px; }
   .shade { position: absolute; inset: 0; background: #0B1114; }
-  .shade .bigclock { position: absolute; left: 24px; top: 44px; font-size: 42px; color: #F1F5F7; }
-  .shade .sdate { position: absolute; left: 26px; top: 98px; font-size: 14.5px; color: #AFC0C6; }
+  .shade .bigclock { position: absolute; left: 24px; top: 44px; font-size: 36px; line-height: 44px; color: #F1F5F7; }
+  .shade .sdate { position: absolute; left: 26px; top: 92px; font-size: 14px; line-height: 20px; color: #AFC0C6; }
   .shade .tiles { position: absolute; left: 14px; right: 14px; top: 138px; display: flex; gap: 10px; }
   .shade .tiles i { flex: 1; height: 58px; border-radius: 20px; background: #1E2A30; display: block; }
   .shade .tiles i.on { background: #2F5D63; }
 
   /* « Nouveautés » as a page (« Partager l'app » style). */
-  .topbar { height: 64px; background: var(--shell); display: flex; align-items: center; gap: 28px; padding: 0 16px; color: #fff; font-size: 22px; }
+  .topbar { height: 64px; background: var(--shell); display: flex; align-items: center; gap: 16px; padding: 0 16px; color: #fff; font-size: 22px; line-height: 28px; }
   .topbar svg.ic { fill: #fff; }
-  .page { padding: 18px 22px; }
-  .page .ver { font-size: 15px; color: var(--onv); margin-bottom: 8px; }
+  .page { padding: 16px 24px; }
+  .page .ver { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: var(--onv); margin-bottom: 8px; }
   .page .ver b { color: var(--on); font-weight: 500; }
   .group { border-top: 1px solid var(--div); padding-top: 14px; margin-top: 14px; }
-  .group h3 { margin: 0 0 8px; font-size: 16px; font-weight: 500; color: var(--primary); }
+  .group h3 { margin: 0 0 8px; font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; color: var(--primary); }
   .group ul { margin: 0; padding: 0; list-style: none; }
-  .group li { position: relative; padding-left: 18px; margin: 0 0 9px; font-size: 16px; line-height: 1.42; color: var(--on); }
+  .group li { position: relative; padding-left: 18px; margin: 0 0 8px; font-size: 16px; line-height: 24px; letter-spacing: .5px; color: var(--on); }
   .group li::before { content: ""; position: absolute; left: 3px; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 
   /* Emojis of the new texts (question 8): the colour font of Android, Noto Color Emoji. */
   .e { font-family: "Noto Color Emoji"; font-weight: 400; }
-  .emo { font-family: "Noto Color Emoji"; font-size: 21px; line-height: 1; width: 24px; text-align: center; flex: none; }
+  .emo { font-family: "Noto Color Emoji"; font-size: 20px; line-height: 24px; width: 24px; text-align: center; flex: none; }
   .elist { margin: 0; padding: 0; list-style: none; }
-  .elist li { position: relative; padding-left: 30px; margin: 0 0 9px; font-size: 16px; line-height: 1.42; color: var(--on); }
+  .elist li { position: relative; padding-left: 28px; margin: 0 0 8px; font-size: 16px; line-height: 24px; letter-spacing: .5px; color: var(--on); }
   .group .elist li::before, .changes.elist li::before { display: none; }
-  .elist li .e { position: absolute; left: 0; top: 0; font-size: 17px; }
-  .changes.elist li { padding-left: 26px; font-size: 14.5px; color: var(--onv); }
-  .changes.elist li .e { font-size: 15px; }
+  .elist li .e { position: absolute; left: 0; top: 0; font-size: 16px; letter-spacing: 0; }
+  .changes.elist li { padding-left: 24px; margin: 0 0 4px; font-size: 14px; line-height: 20px; letter-spacing: .25px; color: var(--onv); }
+  .changes.elist li:last-child { margin-bottom: 0; }
+  .changes.elist li .e { font-size: 14px; }
   /* A line led by an emoji in a page or a window: when it wraps, the text lines up under the text, not under the emoji
      (point 13; spec § 3.5). Banners and notifications keep each text on one line. */
   .eline { position: relative; padding-left: 24px; }
   .eline > .e:first-child { position: absolute; left: 0; top: 0; }
-  .page .ver.eline { padding-left: 30px; }
-  .page .ver.eline > .e:first-child { font-size: 17px; }
+  .page .ver.eline { padding-left: 24px; }
+  .page .ver.eline > .e:first-child { font-size: 14px; }
   /* Android's own screens are drawn, not captured: each one says so on the image (point 15; as in the other design
      sessions of P41). */
   .schema { position: absolute; left: 10px; right: 10px; bottom: 26px; z-index: 20; background: #122027; color: #fff; border-radius: 10px;
@@ -170,15 +201,15 @@
   .link span { flex: 1; font-size: 15px; line-height: 1.38; color: var(--primary); overflow-wrap: anywhere; }
   .link .sh { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #1E4D5E; display: flex; align-items: center; justify-content: center; }
   .link .sh svg.ic { width: 22px; height: 22px; fill: #CDEBF3; }
-  .req { margin-top: 18px; font-size: 15px; line-height: 1.4; color: var(--onv); text-align: center; }
+  .req { margin-top: 18px; font-size: 14px; line-height: 20px; letter-spacing: .25px; color: var(--onv); text-align: center; }
   /* Point 14: the two dashed frames apart, and room for the text inside its frame. Point 20: the card's limit in the
      theme's « outline » (#6F8790, 4.7:1 on the page; « outlineVariant », #2C4049, gave 1.6:1). */
   .req { padding: 0 8px; }
   .mine { margin-top: 30px; width: 100%; box-sizing: border-box; border: 1px solid #6F8790; border-radius: 16px; padding: 12px 16px;
           display: flex; align-items: center; gap: 14px; }
-  .mine .emo { font-size: 24px; width: 28px; }
-  .mine .t { font-size: 16px; color: var(--on); font-weight: 500; }
-  .mine .s { font-size: 13.5px; line-height: 1.35; color: var(--onv); margin-top: 2px; }
+  .mine .emo { font-size: 20px; width: 24px; }
+  .mine .t { font-size: 16px; line-height: 24px; letter-spacing: .15px; color: var(--on); font-weight: 500; }
+  .mine .s { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: var(--onv); }
 
   /* Size chart (question 7): one series, the recommended option highlighted, the others gray. */
   .chart { background: #fff; border-radius: 14px; padding: 16px 16px 14px; box-sizing: border-box; width: 412px; }
@@ -239,7 +270,7 @@
 
 <template id="chips">
   <div class="chip" style="top:48px"><svg class="ic"><use href="#i-pin"/></svg>45.12345, 6.12345</div>
-  <div class="chip" style="top:93px"><svg class="ic"><use href="#i-map"/></svg>1:50,000 <span class="scalebar"></span> 500 m</div>
+  <div class="chip" style="top:86px"><svg class="ic"><use href="#i-map"/></svg>1:50,000 <span class="scalebar"></span> <span class="unit">500 m</span></div>
 </template>
 
 <!-- The bottom bar; data-dot puts the red dot of an offered update on « Menu ». -->
@@ -364,7 +395,7 @@
     <div class="shade"><div class="bigclock">10:42</div><div class="sdate">mar. 15 déc.</div>
       <div class="tiles"><i class="on"></i><i></i><i></i><i class="on"></i></div></div>
     <div class="notif" style="top:222px">
-      <div class="nhead"><span class="small"><svg><use href="#i-dl"/></svg></span>ToolMap · maintenant</div>
+      <div class="nhead"><span class="small"><svg><use href="#i-dl"/></svg></span>ToolMap • maintenant</div>
       <div class="nbody"><div class="txt"><div class="nt new" style="margin-bottom:8px">Mise à jour en attente du réseau</div><div class="nx">21 Mo / 34 Mo</div>
         <div class="prog paused" style="margin:10px 0 2px"><span style="width:62%"></span></div></div></div>
       <div class="nacts"><span>Annuler</span></div>
@@ -410,7 +441,7 @@
       <div class="app"><svg><use href="#i-app"/></svg>ToolMap</div>
     </div>
     <div class="notif" style="top:40px">
-      <div class="nhead"><span class="small"><svg><use href="#i-mountain"/></svg></span>ToolMap · maintenant</div>
+      <div class="nhead"><span class="small"><svg><use href="#i-mountain"/></svg></span>ToolMap • maintenant</div>
       <div class="nbody"><div class="txt"><div class="nt">ToolMap est à jour</div><div class="nx">Version 0.4.293. Touchez pour ouvrir.</div></div><svg class="big"><use href="#i-app"/></svg></div>
       <div class="nacts"><span>Ouvrir</span></div>
     </div>
@@ -489,16 +520,16 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
       <div class="dt">Nouveautés</div>
       <div class="scroll" style="white-space:normal">
         <div class="db" style="font-size:14px">Version installée : <b>0.4.293</b></div>
-        <div class="label" style="color:var(--primary);margin-top:12px">15 décembre 2026</div>
-        <ul class="changes" style="margin-top:6px"><li>Mises à jour : ToolMap demande l'autorisation d'Android avant de télécharger, une seule fois.</li><li>Un téléchargement coupé reprend là où il s'était arrêté.</li><li>ToolMap pèse 34 Mo au lieu de 83.</li></ul>
+        <div class="label" style="color:var(--primary)">15 décembre 2026</div>
+        <ul class="changes"><li>Mises à jour : ToolMap demande l'autorisation d'Android avant de télécharger, une seule fois.</li><li>Un téléchargement coupé reprend là où il s'était arrêté.</li><li>ToolMap pèse 34 Mo au lieu de 83.</li></ul>
         <div class="label" style="color:var(--primary)">25 novembre 2026</div>
-        <ul class="changes" style="margin-top:6px"><li>Nouveau : le mode « Opération », pour une sortie à plusieurs groupes avec un chef et des administrateurs. Dans « Partage de position », touchez « Créer une opération ».</li><li>Le partage « Entre amis » ne change pas.</li></ul>
+        <ul class="changes"><li>Nouveau : le mode « Opération », pour une sortie à plusieurs groupes avec un chef et des administrateurs. Dans « Partage de position », touchez « Créer une opération ».</li><li>Le partage « Entre amis » ne change pas.</li></ul>
         <div class="label" style="color:var(--primary)">24 novembre 2026</div>
-        <ul class="changes" style="margin-top:6px"><li>« Partager l'app » remplace « Quitter » dans le menu : un QR code et un lien pour installer ToolMap sur un autre téléphone. Pour fermer ToolMap : Retour sur la carte.</li><li>« Scanner un code » passe sur deux lignes s'il ne tient pas sur une.</li></ul>
+        <ul class="changes"><li>« Partager l'app » remplace « Quitter » dans le menu : un QR code et un lien pour installer ToolMap sur un autre téléphone. Pour fermer ToolMap : Retour sur la carte.</li><li>« Scanner un code » passe sur deux lignes s'il ne tient pas sur une.</li></ul>
         <div class="label" style="color:var(--primary)">10 novembre 2026</div>
-        <ul class="changes" style="margin-top:6px"><li>Impression : « PDF géoréférencé », dans « Qualité et marges », pour ouvrir le PDF à sa place dans QGIS ou Global Mapper (désactivé au départ).</li><li>« Rando été » change de carte au zoom affiché : OpenStreetMap au zoom 18, les photos aériennes à partir du 19.</li></ul>
+        <ul class="changes"><li>Impression : « PDF géoréférencé », dans « Qualité et marges », pour ouvrir le PDF à sa place dans QGIS ou Global Mapper (désactivé au départ).</li><li>« Rando été » change de carte au zoom affiché : OpenStreetMap au zoom 18, les photos aériennes à partir du 19.</li></ul>
         <div class="label" style="color:var(--primary)">5 novembre 2026</div>
-        <ul class="changes" style="margin-top:6px"><li>Nouvelle icône : trois cartes empilées aux coins arrondis, sur fond clair.</li><li>« Cartes et calques » : une ligne courte par carte, et une fiche par carte pour ses réglages.</li></ul>
+        <ul class="changes"><li>Nouvelle icône : trois cartes empilées aux coins arrondis, sur fond clair.</li><li>« Cartes et calques » : une ligne courte par carte, et une fiche par carte pour ses réglages.</li></ul>
       </div>
       <div class="acts"><span class="tb">Fermer</span></div>
     </div>
@@ -511,7 +542,8 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
     <div class="scrim"></div>
     <div class="dialog">
       <div class="dt">Mises à jour</div>
-      <div class="db">Version installée : <b>0.4.291</b><br>Dernière version : <b>0.4.292</b> (25 nov.)</div>
+      <div class="db">Version installée : <b>0.4.291</b></div>
+      <div class="db sp4">Dernière version : <b>0.4.292</b> (25 nov.)</div>
       <div class="swrow"><span>Rechercher au lancement</span><span class="sw on"></span></div>
       <div class="acts"><span class="tb">Fermer</span><span class="fb">Mettre à jour</span></div>
     </div>
@@ -524,10 +556,11 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
     <div class="scrim"></div>
     <div class="dialog">
       <div class="dt">Mises à jour</div>
-      <div class="db">Version installée : <b>0.4.292</b><br>Dernière version : <b>0.4.293</b> (15 déc.) · 34 Mo</div>
-      <div class="new" style="margin-top:14px">
+      <div class="db">Version installée : <b>0.4.292</b></div>
+      <div class="db sp4">Dernière version : <b>0.4.293</b> (15 déc.) · 34&nbsp;Mo</div>
+      <div class="new" style="margin-top:16px">
         <div class="label" style="margin-top:0">Ce qui change</div>
-        <ul class="changes" style="margin-top:8px"><li>Mises à jour : ToolMap demande l'autorisation d'Android avant de télécharger, une seule fois.</li><li>Un téléchargement coupé reprend là où il s'était arrêté.</li><li>ToolMap pèse 34 Mo au lieu de 83.</li></ul>
+        <ul class="changes"><li>Mises à jour : ToolMap demande l'autorisation d'Android avant de télécharger, une seule fois.</li><li>Un téléchargement coupé reprend là où il s'était arrêté.</li><li>ToolMap pèse 34 Mo au lieu de 83.</li></ul>
       </div>
       <div class="swrow"><span>Rechercher au lancement</span><span class="sw on"></span></div>
       <div class="acts"><span class="tb">Fermer</span><span class="fb">Mettre à jour</span></div>
@@ -595,9 +628,9 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
     <div class="dialog">
       <div class="dt">Mises à jour</div>
       <div class="db eline"><span class="e">📱</span>Vous avez la <b>0.4.292</b></div>
-      <div class="db eline"><span class="e">🎁</span>La <b>0.4.293</b> est là (15 déc.) · 34 Mo</div>
+      <div class="db eline sp4"><span class="e">🎁</span>La <b>0.4.293</b> est là (15 déc.) · 34&nbsp;Mo</div>
       <div class="label">Ce qui change</div>
-      <ul class="changes elist" style="margin-top:8px"><li><span class="e">⏯️</span>Une mise à jour coupée reprend où elle s'était arrêtée</li><li><span class="e">📲</span>Android 12 et plus ne demande plus de confirmer chaque mise à jour</li><li><span class="e">🛡️</span>Une mise à jour que votre téléphone refuse n'est plus proposée</li><li><span class="e">📦</span>34 Mo à télécharger au lieu de 83</li></ul>
+      <ul class="changes elist"><li><span class="e">⏯️</span>Une mise à jour coupée reprend où elle s'était arrêtée</li><li><span class="e">📲</span>Android 12 et plus ne demande plus de confirmer chaque mise à jour</li><li><span class="e">🛡️</span>Une mise à jour que votre téléphone refuse n'est plus proposée</li><li><span class="e">📦</span>34 Mo à télécharger au lieu de 83</li></ul>
       <div class="swrow"><span>Rechercher au lancement</span><span class="sw on"></span></div>
       <div class="acts"><span class="tb">Fermer</span><span class="fb">Mettre à jour</span></div>
     </div>
@@ -610,7 +643,7 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
     <div class="shade"><div class="bigclock">10:43</div><div class="sdate">mar. 15 déc.</div>
       <div class="tiles"><i class="on"></i><i></i><i></i><i class="on"></i></div></div>
     <div class="notif" style="top:222px">
-      <div class="nhead"><span class="small"><svg><use href="#i-dl"/></svg></span>ToolMap · maintenant</div>
+      <div class="nhead"><span class="small"><svg><use href="#i-dl"/></svg></span>ToolMap • maintenant</div>
       <div class="nbody"><div class="txt"><div class="nt"><span class="e">📦</span> ToolMap 0.4.293 est prête</div><div class="nx">Touchez pour l'installer</div></div></div>
     </div>
     <div class="schema">Schéma du volet des notifications d'Android, pas une capture : son aspect dépend du téléphone et de la version d'Android</div>
@@ -630,7 +663,7 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
       <div class="app"><svg><use href="#i-app"/></svg>ToolMap</div>
     </div>
     <div class="notif" style="top:40px">
-      <div class="nhead"><span class="small"><svg><use href="#i-mountain"/></svg></span>ToolMap · maintenant</div>
+      <div class="nhead"><span class="small"><svg><use href="#i-mountain"/></svg></span>ToolMap • maintenant</div>
       <div class="nbody"><div class="txt"><div class="nt"><span class="e">✅</span> ToolMap est à jour</div><div class="nx">Version 0.4.293 · touchez pour ouvrir</div></div><svg class="big"><use href="#i-app"/></svg></div>
       <div class="nacts"><span>Ouvrir</span></div>
     </div>
@@ -780,7 +813,7 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
     <div class="shade"><div class="bigclock">10:42</div><div class="sdate">mar. 15 déc.</div>
       <div class="tiles"><i class="on"></i><i></i><i></i><i class="on"></i></div></div>
     <div class="notif" style="top:222px">
-      <div class="nhead"><span class="small"><svg><use href="#i-dl"/></svg></span>ToolMap · maintenant</div>
+      <div class="nhead"><span class="small"><svg><use href="#i-dl"/></svg></span>ToolMap • maintenant</div>
       <div class="nbody"><div class="txt"><div class="nt"><span class="e">⏸️</span> En attente du réseau</div><div class="nx">21 Mo / 34 Mo</div>
         <div class="prog paused" style="margin:10px 0 2px"><span style="width:62%"></span></div></div></div>
       <div class="nacts"><span>Annuler</span></div>
@@ -809,7 +842,7 @@ P39.14.5, livraison de M4 A (aperçus `docs/previews/p39-groupes/tour8/img/14-M4
     <div class="shade"><div class="bigclock">10:43</div><div class="sdate">mar. 15 déc.</div>
       <div class="tiles"><i class="on"></i><i></i><i></i><i class="on"></i></div></div>
     <div class="notif" style="top:222px">
-      <div class="nhead"><span class="small"><svg><use href="#i-dl"/></svg></span>ToolMap · maintenant</div>
+      <div class="nhead"><span class="small"><svg><use href="#i-dl"/></svg></span>ToolMap • maintenant</div>
       <div class="nbody"><div class="txt"><div class="nt">ToolMap 0.4.293 prête à installer</div><div class="nx">Touchez pour installer la mise à jour</div></div></div>
     </div>
     <div class="schema">Schéma du volet des notifications d'Android, pas une capture : son aspect dépend du téléphone et de la version d'Android</div>
