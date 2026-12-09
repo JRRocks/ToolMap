@@ -11,9 +11,15 @@
   (img/<id>.png, 411 CSS px wide, rendered at 2x). Built on captures of the real app (0.4.293, emulator 1080 x 2400 px
   at 420 dpi = 411.43 x 914.29 dp, so 1 dp = 1 CSS px), light theme: docs/previews/p41-captures/.
   - Screens behind the tour: premier-lancement-clair (step 0), menu (steps 1 and 6, « Mode nuit » subtitle replaced as
-    in nuit-rouge.html q2-a-off), position-panneau (2), fiche-ign-pentes (3, 4), menu-plus (end: the row « Revoir
-    l'accueil » put in as in accueil.html q11-a). Step 5 is on docs/previews/p28/emu-tuile.jpg, an older capture (P28,
-    November 2026, 450 x 1000 px): no capture of the « Traces » panel was taken for 0.4.293.
+    in nuit-rouge.html q2-a-off), position-panneau (2), img/fiche-calque-osm.jpg (3, 4), menu-plus (end: the row « Guide
+    des fonctions » put in as in accueil.html q16-a), img/traces-panneau-osm.jpg (5, 450 x 1000 px).
+  - Rule 11 of the plan (2026-12-09: no new image shows the SCAN 25 of the IGN): those two backgrounds are captures
+    whose map was the SCAN 25, that map replaced by the OpenStreetMap of carte.jpg: the sheet of fiche-ign-pentes
+    (x 32-1048, y 837-2136 px, 16 dp corners) and the « Traces » panel of the older capture docs/previews/p28/
+    emu-tuile.jpg (P28; no capture of that panel for 0.4.293), each with its bar and tab, under the shadow the panel
+    casts (the model of the menu panel, checked on fiche-ign-pentes against rando-hiver-z14, the same view without the
+    sheet: 0.80 under it, 0.88 beside it). Made by a script outside the repository; real captures asked for in
+    rapport.md, § 19.
   - Measured on the captures (dp): bottom bar from 825.9; tabs 102.86 wide; menu panel 12.19-399.24, 363.8-812.95;
     « Imprimer » tile 209.9-294.48 x 727.24-803.43 (label 227.6-277.9 x 774.9-785.6); « Mode nuit » row 653.7-709.7;
     « Partage de position » row: text 763.6-796; fiche rows between dividers 577.1 / 634.3 / 691.4; « Croquis » tile
@@ -21,17 +27,21 @@
   - The highlight (variant a) is a black veil at 60 % with holes, a 3 dp ring at #5CC9C2 (the turquoise of ToolMap)
     and numbered badges: the order of the touches (tab of the bottom bar, then the row or tile). Built by the script
     from data-holes = [x, y, w, h, radius, number] in dp.
-  - Illustrations (img/illus-*.webp, 1080 x 480 px, WebP 80): made for these previews from images of the repository
-    (a PDF made by ToolMap, captures of the app, the IGN Plan laid over the SCAN 25 in multiply, img/q1-b rendered at
-    the phone's density); token letters only, no names. In the app they are downloaded at the first launch, then
-    deleted (answer 10 c). Each one carries the credit of its maps, bottom right, as the app writes it
-    (builtin-sources.aqx). Free variants of steps 1, 3 and 4 (question 17): img/illus-*-libre.webp, board illus-libres.
+  - Illustrations (img/illus-*.webp, 1080 x 480 px, WebP 80): made for these previews from free images of the
+    repository (a page of OpenStreetMap printed by ToolMap, captures of the app on OpenStreetMap, a drawn diagram,
+    img/q1-b rendered at the phone's density); token letters only, no names. In the app they are downloaded at the first
+    launch, then deleted (answer 10 c). Each one carries the credit of its maps, bottom right, as the app writes it
+    (builtin-sources.aqx). Steps 1, 3 and 4 use the free versions (img/illus-*-libre.webp, answer 17 a, board
+    illus-libres); the first ones, on the SCAN 25 and OpenSnowMap, left the repository (rule 11).
   - Counter-check of 2026-12-09: the menu of steps 1 and of the guide shows the retained « Mode nuit » subtitle
     (template menu-rouge); every step bubble keeps the height of three lines of text (.tcard.step), so the buttons do
     not move from step to step; « Passer le tuto »; no-break spaces in « 1:25 000 » and around « ▸ ».
   - Counter-check 7 (2026-12-09): t0 and g-a, the recommended images, carry the default phrases of question 13 that
     claim nothing (« ce que ToolMap ajoute »); t0-seul and g-a-seul carry the variant « seul », and say so in their
-    captions; the menu of t7 (template menu-plus-revoir) has the retained « Mode nuit » subtitle too.
+    captions; the menu of t7 (template menu-plus-revoir, since then menu-plus-guide) has the retained « Mode nuit » subtitle too.
+  - Answers of 2026-12-09 (13 a without « seul », 14 a, 15 a, 16 a, 17 a): captions say « choisi » or « non retenu »;
+    t1-b and t1-c (14 b and c, drawn on the SCAN 25 illustration) are gone; t7 names the row « Guide des fonctions »
+    with the book icon of q16-a (template menu-plus-guide).
 -->
 <style>
   body { margin: 0; background: #F2F5F6; font-family: Roboto, "Segoe UI", Arial, sans-serif; }
@@ -110,7 +120,7 @@
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
-  <symbol id="i-replay" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/><path d="M17.5 10.5c.88 0 1.73.09 2.5.26V9.24c-.79-.15-1.64-.24-2.5-.24-1.7 0-3.24.29-4.5.83v1.66c1.13-.64 2.7-.99 4.5-.99zM13 12.49v1.66c1.13-.64 2.7-.99 4.5-.99.88 0 1.73.09 2.5.26V11.9c-.79-.15-1.64-.24-2.5-.24-1.7 0-3.24.3-4.5.83zM17.5 14.33c-1.7 0-3.24.29-4.5.83v1.66c1.13-.64 2.7-.99 4.5-.99.88 0 1.73.09 2.5.26v-1.52c-.79-.16-1.64-.24-2.5-.24z"/></symbol>
   <symbol id="i-print" viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></symbol>
   <symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></symbol>
@@ -128,19 +138,19 @@
   <span class="tx b12" style="left:76.5px;--b:697.2px;color:#506169">Met tout l'écran en rouge</span>
 </template>
 
-<!-- « Plus » unfolded with the row « Revoir l'accueil » under « Nouveautés » (accueil.html q11-a, new subtitle). -->
-<template id="menu-plus-revoir">
+<!-- « Plus » unfolded with the row « Guide des fonctions » under « Nouveautés » (accueil.html q16-a, answer 16 a). -->
+<template id="menu-plus-guide">
   <div class="full" style="background-image:url(../p41-captures/menu-plus.jpg)"></div>
   <div class="cb" style="left:12.19px;top:372.5px;width:387.05px;height:112px;background-image:url(../p41-captures/menu-plus.jpg);background-position:-12.19px -316.5px"></div>
   <div class="fill" style="left:12.19px;top:316.5px;width:387.05px;height:56px;background:#fff"></div>
   <div class="fill" style="left:75px;top:686px;width:160px;height:15px;background:#FFFFFF"></div>
   <span class="tx b12" style="left:76.5px;--b:697.2px;color:#506169">Met tout l'écran en rouge</span>
-  <svg class="fill" style="left:49.9px;top:332.5px;width:24px;height:24px;fill:#122027"><use href="#i-replay"/></svg>
-  <span class="tx b16" style="left:101px;--b:342.2px;color:#122027">Revoir l'accueil</span>
+  <svg class="fill" style="left:49.9px;top:332.5px;width:24px;height:24px;fill:#122027"><use href="#i-book"/></svg>
+  <span class="tx b16" style="left:101px;--b:342.2px;color:#122027">Guide des fonctions</span>
   <span class="tx b12" style="left:101px;--b:360.2px;color:#506169">Impression, partage, altitude, croquis…</span>
 </template>
 
-<!-- The text of step 1 (the same in the three variants of question 14 and, without its picture, in the guide). -->
+<!-- The text of step 1 (t1-a and, without its picture, g-b). -->
 <template id="texte-1">
   <div class="tbody">
     <div class="tk">1 sur 6 · Menu ▸ Imprimer</div>
@@ -160,7 +170,7 @@
 <!-- ================================================== Step 0: welcome and map ================================================== -->
 
 <section id="t0">
-  <div class="cap">Tuto · accueil et carte (réponse 9 c)<small>La France d'office, « Changer » pour un autre pays ; la carte touchée s'affiche derrière (capture : OpenStreetMap seule ; « Rando été » y ajoute IGN Pentes à 31 %). « Passer le tuto » garde la carte et ferme tout le tuto.</small></div>
+  <div class="cap">Tuto · accueil · 9 c et 13 a · choisis<small>La France d'office, « Changer » pour un autre pays ; la carte touchée s'affiche derrière (capture : OpenStreetMap seule ; « Rando été » y ajoute IGN Pentes à 31 %). « Passer le tuto » garde la carte et ferme tout le tuto.</small></div>
   <div class="screen light"><div class="full" style="background-image:url(../p41-captures/premier-lancement-clair.jpg)"></div>
     <div class="spot" data-holes="[]" data-veil=".4"></div>
     <div class="tcard" style="bottom:96px">
@@ -181,7 +191,7 @@
 </section>
 
 <section id="t0-seul">
-  <div class="cap">Tuto · accueil, variante « seul », question 13<small>La bulle de t0 avec « ce que ToolMap est seul à faire » : seulement si vous confirmez que ces fonctions manquent à AlpineQuest (réponse « 13 a, seul »). D'office, t0 : « ce que ToolMap ajoute ».</small></div>
+  <div class="cap">Tuto · accueil, variante « seul » · non retenue<small>La bulle de t0 avec « ce que ToolMap est seul à faire ». Votre réponse 13 a, sans « seul » (2026-12-09) : l'accueil garde « ce que ToolMap ajoute » (t0).</small></div>
   <div class="screen light"><div class="full" style="background-image:url(../p41-captures/premier-lancement-clair.jpg)"></div>
     <div class="spot" data-holes="[]" data-veil=".4"></div>
     <div class="tcard" style="bottom:96px">
@@ -201,45 +211,13 @@
   </div>
 </section>
 
-<!-- ================================================== Step 1, three ways to show where (question 14) ================================================== -->
+<!-- ================================================== Step 1 (question 14: a, the highlight) ================================================== -->
 
 <section id="t1-a">
-  <div class="cap">Tuto · 1 · 14 a (conseillé) : surbrillance<small>Le tuto ouvre lui-même le menu. Voile sombre, deux trous numérotés dans l'ordre des touchers : l'onglet, puis la tuile. À chaque étape, « Passer le tuto » ferme tout le tuto.</small></div>
+  <div class="cap">Tuto · 1 · 14 a · choisi le 2026-12-09 : surbrillance<small>Le tuto ouvre lui-même le menu. Voile sombre, deux trous numérotés dans l'ordre des touchers : l'onglet, puis la tuile. Illustration sur carte libre (17 a). « Passer le tuto » ferme tout le tuto.</small></div>
   <div class="screen light"><div data-use="menu-rouge"></div>
     <div class="spot" data-holes="[[8,833,86.86,62,20,1],[206.9,724.2,90.6,82.2,15,2]]"></div>
-    <div class="tcard step" style="top:16px"><img class="illu" src="img/illus-imprimer.webp" alt=""><div data-use="texte-1"></div></div>
-  </div>
-</section>
-
-<section id="t1-b">
-  <div class="cap">Tuto · 1 · 14 b : flèches<small>Rien n'est assombri : deux flèches numérotées partent de la bulle, l'une le long du bord jusqu'à l'onglet, l'autre jusqu'à la tuile. Plus léger, mais la bulle et la cible se détachent moins.</small></div>
-  <div class="screen light"><div data-use="menu-rouge"></div>
-    <div class="tcard step" style="top:16px"><img class="illu" src="img/illus-imprimer.webp" alt=""><div data-use="texte-1"></div></div>
-    <svg class="ov" viewBox="0 0 411.43 914.29" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <!-- 1: from the card, down the left edge, to the « Menu » tab. -->
-      <path d="M30 384 C 5 440, 5 700, 6 760 S 14 812, 36 826" stroke="#163A4A" stroke-width="8"/>
-      <path d="M22 812 L 40 829 L 46 806" stroke="#163A4A" stroke-width="8"/>
-      <path d="M30 384 C 5 440, 5 700, 6 760 S 14 812, 36 826" stroke="#5CC9C2" stroke-width="4"/>
-      <path d="M22 812 L 40 829 L 46 806" stroke="#5CC9C2" stroke-width="4"/>
-      <!-- 2: from the card, straight down through the empty middle of the menu rows, to the « Imprimer » tile. -->
-      <path d="M252 384 C 258 480, 246 600, 252 712" stroke="#163A4A" stroke-width="8"/>
-      <path d="M238 698 L 252 717 L 266 698" stroke="#163A4A" stroke-width="8"/>
-      <path d="M252 384 C 258 480, 246 600, 252 712" stroke="#5CC9C2" stroke-width="4"/>
-      <path d="M238 698 L 252 717 L 266 698" stroke="#5CC9C2" stroke-width="4"/>
-    </svg>
-    <div class="spot" data-badges="[[30,384,1],[252,384,2]]"></div>
-  </div>
-</section>
-
-<section id="t1-c">
-  <div class="cap">Tuto · 1 · 14 c : surlignement<small>Comme au surligneur : bande jaune sur le nom de la tuile, trait jaune sous l'onglet (une bande ne se verrait pas sur la barre foncée). Rien n'est assombri.</small></div>
-  <div class="screen light"><div data-use="menu-rouge"></div>
-    <svg class="ov" viewBox="0 0 411.43 914.29">
-      <path d="M221 772.2 L 285.4 770.6 L 284.6 789.6 L 220.4 790.8 Z" fill="#FFD600" opacity=".6" style="mix-blend-mode:multiply"/>
-      <path d="M34 892.6 C 46 891.4, 58 891.8, 70 890.8" fill="none" stroke="#FFD600" stroke-width="4.5" stroke-linecap="round"/>
-    </svg>
-    <div class="tcard step" style="top:16px"><img class="illu" src="img/illus-imprimer.webp" alt=""><div data-use="texte-1"></div></div>
-    <div class="spot" data-badges="[[22,880.6,1],[216,736,2]]"></div>
+    <div class="tcard step" style="top:16px"><img class="illu" src="img/illus-imprimer-libre.webp" alt=""><div data-use="texte-1"></div></div>
   </div>
 </section>
 
@@ -261,10 +239,10 @@
 </section>
 
 <section id="t3">
-  <div class="cap">Tuto · 3 · cartes selon l'altitude<small>Le tuto ouvre la fiche de la première carte (capture faite avec « Rando Hiver ») : « Conditions d'affichage ». Illustration : un PDF de P20 fait avec « Sortie Ski » (aujourd'hui « Rando Hiver »), l'IGN sous 1550 m.</small></div>
-  <div class="screen light"><div class="full" style="background-image:url(../p41-captures/fiche-ign-pentes.jpg)"></div>
+  <div class="cap">Tuto · 3 · cartes selon l'altitude<small>Le tuto ouvre la fiche de la première carte : « Conditions d'affichage ». Fiche capturée avec « Rando Hiver », la carte du fond remplacée par OpenStreetMap (règle 11). Illustration : le schéma libre (17 a).</small></div>
+  <div class="screen light"><div class="full" style="background-image:url(img/fiche-calque-osm.jpg)"></div>
     <div class="spot" data-holes="[[110.86,833,86.86,62,20,1],[14,579,383.43,54.5,12,2]]"></div>
-    <div class="tcard step" style="top:16px"><img class="illu" src="img/illus-altitude.webp" alt="">
+    <div class="tcard step" style="top:16px"><img class="illu" src="img/illus-altitude-libre.webp" alt="">
       <div class="tbody">
         <div class="tk">3 sur 6 · Cartes ▸ une carte ▸ Conditions d'affichage</div>
         <div class="tt">Cartes selon l'altitude</div>
@@ -276,10 +254,10 @@
 </section>
 
 <section id="t4">
-  <div class="cap">Tuto · 4 · mélanger les cartes<small>La même fiche : « Couleurs ». Illustration : le même endroit sur le SCAN 25 seul, puis avec le Plan IGN posé dessus en « Produit », qui laisse voir le relief.</small></div>
-  <div class="screen light"><div class="full" style="background-image:url(../p41-captures/fiche-ign-pentes.jpg)"></div>
+  <div class="cap">Tuto · 4 · mélanger les cartes<small>La même fiche : « Couleurs ». Illustration libre (17 a) : OpenStreetMap, puis teintée en orange par « Teinter » ; deux cartes libres en « Produit » se feront sur l'application codée (P41.17.4).</small></div>
+  <div class="screen light"><div class="full" style="background-image:url(img/fiche-calque-osm.jpg)"></div>
     <div class="spot" data-holes="[[110.86,833,86.86,62,20,1],[14,636,383.43,54.6,12,2]]"></div>
-    <div class="tcard step" style="top:16px"><img class="illu" src="img/illus-couleurs.webp" alt="">
+    <div class="tcard step" style="top:16px"><img class="illu" src="img/illus-couleurs-libre.webp" alt="">
       <div class="tbody">
         <div class="tk">4 sur 6 · Cartes ▸ une carte ▸ Couleurs</div>
         <div class="tt">Mélanger les cartes</div>
@@ -291,8 +269,8 @@
 </section>
 
 <section id="t5">
-  <div class="cap">Tuto · 5 · croquis<small>Le tuto ouvre « Traces » : tuile « Croquis ». Capture plus ancienne (P28, novembre), en plus basse définition ; ses trois tuiles sont celles d'aujourd'hui.</small></div>
-  <div class="screen light"><div class="full" style="background-image:url(../p28/emu-tuile.jpg)"></div>
+  <div class="cap">Tuto · 5 · croquis<small>Le tuto ouvre « Traces » : tuile « Croquis ». Panneau d'une capture plus ancienne (P28, en plus basse définition ; ses trois tuiles sont celles d'aujourd'hui), la carte du fond remplacée par OpenStreetMap (règle 11).</small></div>
+  <div class="screen light"><div class="full" style="background-image:url(img/traces-panneau-osm.jpg)"></div>
     <div class="spot" data-holes="[[213.71,834,86.86,62,20,1],[146,550.1,120.3,75.5,15,2]]"></div>
     <div class="tcard step" style="top:16px"><img class="illu" src="img/illus-croquis.webp" alt="">
       <div class="tbody">
@@ -320,15 +298,15 @@
   </div>
 </section>
 
-<!-- ================================================== End: where to find it again (question 11 a) ================================================== -->
+<!-- ================================================== End: where to find it again (answers 11 a and 16 a) ================================================== -->
 
 <section id="t7">
-  <div class="cap">Tuto · fin · « Revoir l'accueil » (réponse 11 a)<small>« Plus » déplié, trois touchers numérotés jusqu'à la nouvelle ligne (son nom : question 16). « Terminer » ferme le tuto ; les illustrations téléchargées sont alors effacées.</small></div>
-  <div class="screen light"><div data-use="menu-plus-revoir"></div>
+  <div class="cap">Tuto · fin · « Guide des fonctions » (11 a, 16 a)<small>« Plus » déplié, trois touchers numérotés jusqu'à la nouvelle ligne, nommée à la réponse 16 a. « Terminer » ferme le tuto ; les illustrations téléchargées sont alors effacées.</small></div>
+  <div class="screen light"><div data-use="menu-plus-guide"></div>
     <div class="spot" data-holes="[[8,833,86.86,62,20,1],[14,205.5,383.43,54,12,2],[14,318,383.43,53,12,3]]"></div>
     <div class="tcard" style="bottom:108px">
       <div class="tbody">
-        <div class="tk">Menu ▸ Plus ▸ Revoir l'accueil</div>
+        <div class="tk">Menu ▸ Plus ▸ Guide des fonctions</div>
         <div class="tt">C'est tout !</div>
         <div class="tb">Si vous oubliez où est une fonction, le guide reste ici, à tout moment.</div>
       </div>
@@ -337,10 +315,10 @@
   </div>
 </section>
 
-<!-- ================================================== The small permanent guide (question 15) ================================================== -->
+<!-- ================================================== The small permanent guide (question 15: a, the page « Où est quoi ») ================================================== -->
 
 <section id="g-a">
-  <div class="cap">15 a (conseillé) · petit guide : la page « Où est quoi »<small>Ouverte par Menu ▸ Plus ▸ Revoir l'accueil (nom : question 16), à la place du menu ; dessinée par le code, sans image. Une ligne touchée montre l'endroit (image <span class="nw">g-a-2</span>).</small></div>
+  <div class="cap">15 a · choisi le 2026-12-09 · la page « Où est quoi »<small>Ouverte par Menu ▸ Plus ▸ Guide des fonctions (16 a), à la place du menu ; dessinée par le code, sans image. Une ligne touchée montre l'endroit (image <span class="nw">g-a-2</span>).</small></div>
   <div class="screen light"><div data-use="menu-rouge"></div>
     <div class="gpanel">
       <div class="gband"><div class="gt"><div class="t">Guide</div><div class="s">Où trouver ce que ToolMap ajoute</div></div><span class="x"><svg class="ic"><use href="#i-close"/></svg></span></div>
@@ -356,7 +334,7 @@
 </section>
 
 <section id="g-a-seul">
-  <div class="cap">15 a · variante « seul », question 13<small>Le guide de g-a, sous-titré « Où sont les fonctions propres à ToolMap » : seulement si vous confirmez, comme pour t0-seul, que ces fonctions manquent à AlpineQuest (« 13 a, seul »).</small></div>
+  <div class="cap">15 a · variante « seul » · non retenue<small>Le guide de g-a, sous-titré « Où sont les fonctions propres à ToolMap ». Votre réponse 13 a, sans « seul » : le guide garde « Où trouver ce que ToolMap ajoute » (g-a).</small></div>
   <div class="screen light"><div data-use="menu-rouge"></div>
     <div class="gpanel">
       <div class="gband"><div class="gt"><div class="t">Guide</div><div class="s">Où sont les fonctions propres à ToolMap</div></div><span class="x"><svg class="ic"><use href="#i-close"/></svg></span></div>
@@ -372,7 +350,7 @@
 </section>
 
 <section id="g-a-2">
-  <div class="cap">15 a · une ligne touchée<small>« Imprimer à l'échelle » touchée : le menu s'ouvre, l'onglet et la tuile sont mis en avant (forme de la question 14). « Guide » revient à la liste, « OK » ferme.</small></div>
+  <div class="cap">15 a · choisi · une ligne touchée<small>« Imprimer à l'échelle » touchée : le menu s'ouvre, l'onglet et la tuile sont mis en avant (14 a, la surbrillance). « Guide » revient à la liste, « OK » ferme.</small></div>
   <div class="screen light"><div data-use="menu-rouge"></div>
     <div class="spot" data-holes="[[8,833,86.86,62,20,1],[206.9,724.2,90.6,82.2,15,2]]"></div>
     <div class="tcard" style="top:16px">
@@ -387,7 +365,7 @@
 </section>
 
 <section id="g-b">
-  <div class="cap">15 b · petit guide : le tour, sans illustrations<small>« Revoir l'accueil » refait les six étapes, sans images. C'est aussi le tuto du premier lancement quand les illustrations n'ont pas pu se télécharger.</small></div>
+  <div class="cap">15 b · non retenu · le tour, sans illustrations<small>Le petit guide est la page de g-a (15 a). L'image reste : c'est le tuto du premier lancement quand les illustrations n'ont pas pu se télécharger.</small></div>
   <div class="screen light"><div data-use="menu-rouge"></div>
     <div class="spot" data-holes="[[8,833,86.86,62,20,1],[206.9,724.2,90.6,82.2,15,2]]"></div>
     <div class="tcard step" style="top:16px"><div data-use="texte-1"></div></div>
@@ -395,10 +373,10 @@
 </section>
 
 
-<!-- ================================================== Free variants of the illustrations (question 17) ================================================== -->
+<!-- ================================================== The free illustrations (answer 17 a: free maps everywhere) ================================================== -->
 
 <section id="illus-libres">
-  <div class="cap">17 a (conseillé) · illustrations sur cartes libres<small>Variantes des étapes 1, 3 et 4, aujourd'hui sur IGN et OpenSnowMap (images t1-a, t3, t4), chacune avec son crédit en bas à droite, comme sur la carte.</small></div>
+  <div class="cap">17 a · choisi le 2026-12-09 · cartes libres partout<small>Les illustrations des étapes 1, 3 et 4, maintenant dans t1-a, t3 et t4 ; celles faites sur le SCAN 25 et OpenSnowMap sont sorties du dépôt (règle 11). Chacune porte son crédit en bas à droite.</small></div>
   <div class="screen light"><div class="board">
     <div class="lib" style="top:18px"><div class="lt">Étape 1 · Imprimer à l'échelle</div><div class="ls">La page OpenStreetMap imprimée par ToolMap pour P37 (vue dans QGIS), règle à l'échelle de la page.</div><img src="img/illus-imprimer-libre.webp" alt=""></div>
     <div class="lib" style="top:290px"><div class="lt">Étape 3 · Cartes selon l'altitude</div><div class="ls">Un schéma dessiné, sans données de carte ; la vraie image se fera sur l'émulateur avec des cartes libres (P41.17.4).</div><img src="img/illus-altitude-libre.webp" alt=""></div>

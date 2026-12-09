@@ -7,9 +7,10 @@
 > téléphone, curseur pour baisser), **12 b** (couleurs telles quelles). Ce document décrit la conception retenue.
 > Aperçus : `docs/previews/p41-interface/nuit-rouge.html` ; images retenues `q1-b`, `q2-a`, `q2-a-off`, `q2-reglages`,
 > `q2-reglages-carte-sombre`, `q4-a`, `q12-b`, les autres marquées « non retenu ». `q2-reglages` a été refaite après les
-> réponses 1 b et 3 d, et `q2-reglages-carte-sombre` ajoutée : à montrer à l'utilisateur avant le code (§ 3.8). Rien
-> n'est codé ; le passage au code vient de la session principale, et chaque écran codé se compare à son aperçu validé
-> (CLAUDE.md, « aperçu validé AVANT le code »). Rapport de la session : `docs/previews/p41-interface/rapport.md`.
+> réponses 1 b et 3 d, et `q2-reglages-carte-sombre` ajoutée : **validées le 2026-12-09** (question 18, réponse a :
+> « a, les deux images conviennent » ; § 3.8). Rien n'est codé ; le passage au code vient de la session principale, et
+> chaque écran codé se compare à son aperçu validé (CLAUDE.md, « aperçu validé AVANT le code »). Rapport de la session :
+> `docs/previews/p41-interface/rapport.md`.
 
 ## 1. Le besoin
 
@@ -228,8 +229,9 @@ posé comme elles posent leurs lignes :
 
 Le bloc fait 194 dp de haut au lieu de 128, dans les deux genres : les lignes suivantes descendent de 66 dp, inchangées.
 L'image `q2-reglages` montrée avec la question 2 avait les deux curseurs et l'interrupteur « Quitter le rouge au lever
-du soleil » ; elle a été refaite après les réponses 1 b et 3 d, et `q2-reglages-carte-sombre` ajoutée : toutes deux sont
-à montrer à l'utilisateur avant le code. `docs/specs/ui-index.md` est mis à jour par la session qui code.
+du soleil » ; elle a été refaite après les réponses 1 b et 3 d, et `q2-reglages-carte-sombre` ajoutée : toutes deux ont
+été validées par l'utilisateur le 2026-12-09 (question 18 : « a, les deux images conviennent »). `docs/specs/ui-index.md`
+est mis à jour par la session qui code.
 
 ### 3.9 Textes nouveaux (français)
 
@@ -253,7 +255,7 @@ aussi des espaces ordinaires (`settings_night_intensity`, `menu_night_mode_sub`,
 | P41.16.2 | `:app` : filtre de la fenêtre de l'activité, `MapView` en TextureView pendant le rouge (recréée au changement, caméra et style gardés), palette sombre imposée pendant le rouge (§ 3.8), luminosité de la fenêtre, barres masquées | Captures de l'émulateur en rouge, téléphone en thème sombre puis en thème clair : dans la zone de l'application, aucun pixel avec un vert ou un bleu au-dessus de 8, et les mêmes menus sombres dans les deux thèmes ; contrastes des textes mesurés au cœur des lettres égaux, à 0,1 près, à ceux du § 3.6 (la matrice seule, rien d'éclairci) ; 20 allers-retours du rouge sans plantage ni carte vide ; `smoke.sh` vert |
 | P41.16.3 | Fenêtres secondaires (§ 3.3) : `AlertDialog`, `DropdownMenu` (dont les 4 écrans du mode « Opération » passés aux enveloppes), enveloppe des `ModalBottomSheet` (17 fichiers), `Dialog`, `Popup`, aperçu de l'appareil photo, `Toast` de `PointApps` | Captures de l'émulateur d'une boîte de dialogue, d'un menu déroulant et d'une feuille en rouge (même contrôle des pixels) ; test qui refuse un `AlertDialog`, `DropdownMenu`, `ModalBottomSheet`, `Dialog` ou `Popup` de Compose appelé hors des enveloppes de `ui/theme` |
 | P41.16.4 | Carte en négatif pendant le rouge et traces éclaircies (§ 3.5) | Capture de l'émulateur en rouge sur OpenStreetMap : là où la carte d'origine est blanche ou presque, le rouge reste sous 30 sur 255, et ses écritures noires passent au-dessus de 200 ; fond noir là où aucune tuile n'est dessinée ; trait de la trace au moins deux fois plus lumineux que le fond qui l'entoure |
-| P41.16.5 | Menu et Réglages ▸ Affichage selon les choix 2 a, 5 a et 12 b, une fois validés les aperçus refaits `q2-reglages` et `q2-reglages-carte-sombre` (§ 3.8) ; aide du mode ; espaces insécables des textes du § 3.9 ; `ui-index.md` | Captures de l'émulateur à côté des aperçus validés (`q2-a`, `q2-a-off`, `q2-reglages`, `q2-reglages-carte-sombre`) ; aucun « % » ni « : » seul en début de ligne |
+| P41.16.5 | Menu et Réglages ▸ Affichage selon les choix 2 a, 5 a et 12 b et les aperçus refaits `q2-reglages` et `q2-reglages-carte-sombre`, validés le 2026-12-09 (réponse 18 a, § 3.8) ; aide du mode ; espaces insécables des textes du § 3.9 ; `ui-index.md` | Captures de l'émulateur à côté des aperçus validés (`q2-a`, `q2-a-off`, `q2-reglages`, `q2-reglages-carte-sombre`) ; aucun « % » ni « : » seul en début de ligne |
 | P41.16.6 | ~~Sortie au lever du soleil~~ : retirée, question 3, réponse d (jamais d'automatisme) | — |
 | P41.16.7 | Mesures : images par seconde en déplaçant la carte avec et sans rouge (émulateur, `tools/perf`), puis essai de nuit par l'utilisateur sur son téléphone (lisibilité, éblouissement, luminosité minimale, batterie sur 30 min) | Écarts consignés au journal ; si la TextureView coûte trop (seuil à fixer avec l'utilisateur), passage à T3 par un nouvel ADR |
 
