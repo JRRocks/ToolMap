@@ -1,15 +1,15 @@
 # Tuto du premier lancement et petit guide (P41.17, proposition A12)
 
-> Conception du 2026-12-08, session cloud (branche `claude/wonderful-sagan-hkhxqz`), reprise le 2026-12-09 après le
-> contre-essai de la session principale (rapport, § 17). Réponses de l'utilisateur du 2026-12-08 aux questions 6 à 11
-> reçues (`docs/previews/p41-interface/questions.md`, écrites mot pour mot sous chaque question) : **la conception
-> retenue est décrite ici** ; cinq choix restent ouverts, **questions 13 à 17, en attente** (13 : les fonctions et la
-> phrase qui les annonce ; 14 : la mise en avant ; 15 : le petit guide ; 16 : le nom de sa ligne dans « Plus » ; 17 :
-> les cartes des illustrations). Aperçus : `docs/previews/p41-interface/tuto.html` (images `img/t0.png` à `img/t7.png`,
-> `img/t0-ajoute.png`, `img/g-*.png`, illustrations `img/illus-*.webp`, planche des variantes libres
+> Conception du 2026-12-08, session cloud (branche `claude/wonderful-sagan-hkhxqz`), reprise le 2026-12-09 après les
+> contre-essais de la session principale (rapport, § 17 et § 18). Réponses de l'utilisateur du 2026-12-08 aux questions
+> 6 à 11 reçues (`docs/previews/p41-interface/questions.md`, écrites mot pour mot sous chaque question) : **la
+> conception retenue est décrite ici** ; cinq choix restent ouverts, **questions 13 à 17, en attente** (13 : les
+> fonctions et la phrase qui les annonce ; 14 : la mise en avant ; 15 : le petit guide ; 16 : le nom de sa ligne dans
+> « Plus » ; 17 : les cartes des illustrations). Aperçus : `docs/previews/p41-interface/tuto.html` (images `img/t0.png`
+> à `img/t7.png`, `img/t0-seul.png`, `img/g-*.png`, illustrations `img/illus-*.webp`, planche des variantes libres
 > `img/illus-libres.png`) ; `accueil.html` : la ligne de « Plus » (`q11-a`, `q16-a`, `q16-b`) et l'ancien accueil
 > (images `q6-*`, non retenu). Rien n'est codé ; chaque écran repasse par un aperçu validé avant le code. Rapport :
-> `docs/previews/p41-interface/rapport.md`, § 16 et § 17.
+> `docs/previews/p41-interface/rapport.md`, § 16 à § 18.
 
 ## 1. Le besoin
 
@@ -52,10 +52,10 @@ aucune zone (questions 7 et 8 sans objet ; la question 8 n'est pas reposée, pui
 
 | Étape | Ce que le tuto ouvre | Mis en avant, dans l'ordre des touchers | Bulle : chemin · titre · texte | Illustration |
 |---|---|---|---|---|
-| Accueil (`t0-ajoute`, `t0`) | rien : la carte | — (voile léger, 40 %) | « Bienvenue dans ToolMap » · « Choisissez votre carte, puis faites le tour de ce que ToolMap ajoute : six étapes, une minute. » (conseillée ; ou « …de ce que ToolMap est seul à faire… », question 13) · cartes conseillées (§ 3.3) · **Passer le tuto** / **Faire le tour** | aucune |
-| 1 (`t1-a`) | le menu | onglet Menu, tuile Imprimer | « 1 sur 6 · Menu ▸ Imprimer » · « Imprimer à l'échelle » · « Un PDF à 1:25 000 qui se mesure à la règle, comme une carte papier, avec grille, nord et légende. » | `illus-imprimer` |
+| Accueil (`t0`, `t0-seul`) | rien : la carte | — (voile léger, 40 %) | « Bienvenue dans ToolMap » · « Choisissez votre carte, puis faites le tour de ce que ToolMap ajoute : six étapes, une minute. » (conseillée ; ou « …de ce que ToolMap est seul à faire… », question 13) · cartes conseillées (§ 3.3) · **Passer le tuto** / **Faire le tour** | aucune |
+| 1 (`t1-a`) | le menu | onglet Menu, tuile Imprimer | « 1 sur 6 · Menu ▸ Imprimer » · « Imprimer à l'échelle » · « Un PDF à 1:25 000 qui se mesure à la règle, comme une carte papier, avec grille, nord et légende. » | `illus-imprimer` |
 | 2 (`t2`) | Position | onglet Position, ligne « Partage de position » | « 2 sur 6 · Position ▸ Partage de position » · « Partager sa position » · « Voyez votre groupe sur la carte, chiffré de bout en bout et sans compte ; alertez-le d'un appui long. » | `illus-partage` |
-| 3 (`t3`) | Cartes, fiche de la première carte de la pile | onglet Cartes, ligne « Conditions d'affichage » | « 3 sur 6 · Cartes ▸ une carte ▸ Conditions d'affichage » · « Cartes selon l'altitude » · « Une carte peut ne s'afficher qu'au-dessus d'une altitude, la neige dès 1550 m par exemple, ou qu'à certains zooms. » | `illus-altitude` |
+| 3 (`t3`) | Cartes, fiche de la première carte de la pile | onglet Cartes, ligne « Conditions d'affichage » | « 3 sur 6 · Cartes ▸ une carte ▸ Conditions d'affichage » · « Cartes selon l'altitude » · « Une carte peut ne s'afficher qu'au-dessus d'une altitude, la neige dès 1550 m par exemple, ou qu'à certains zooms. » | `illus-altitude` |
 | 4 (`t4`) | la même fiche | onglet Cartes, ligne « Couleurs » | « 4 sur 6 · Cartes ▸ une carte ▸ Couleurs » · « Mélanger les cartes » · « Superposez deux cartes comme des calques de dessin : fusion, teinte, contraste. » | `illus-couleurs` |
 | 5 (`t5`) | Traces | onglet Traces, tuile « Croquis » | « 5 sur 6 · Traces ▸ Croquis » · « Croquis » · « Dessinez à main levée sur la carte : un passage, une zone, une idée. Le trait reste attaché au terrain. » | `illus-croquis` |
 | 6 (`t6`) | le menu | onglet Menu, ligne « Mode nuit » | « 6 sur 6 · Menu ▸ Mode nuit » · « Mode nuit rouge » · « Tout l'écran en rouge, pour garder la vision de nuit. La carte seule assombrie se choisit dans Réglages ▸ Affichage. » | `illus-rouge` |
@@ -63,14 +63,15 @@ aucune zone (questions 7 et 8 sans objet ; la question 8 n'est pas reposée, pui
 
 - Les fonctions et leur ordre suivent la **question 13** (a, conseillé : ces six ; b : impression, partage, altitude ;
   c : les six et l'assistant d'ajout de carte). Le nombre d'étapes du texte d'accueil et des « N sur M » suit la liste
-  retenue. La phrase qui les annonce aussi : « ce que ToolMap ajoute » (conseillée, `t0-ajoute` ; dans le guide,
-  « Où trouver ce que ToolMap ajoute », `g-a-ajoute`) n'affirme rien ; « ce que ToolMap est seul à faire » (`t0` ; dans
-  le guide, « Où sont les fonctions propres à ToolMap », `g-a`) suppose que l'utilisateur confirme que ces fonctions
-  manquent à AlpineQuest, ce que la session n'a pas pu vérifier pour l'altitude, la fusion, le croquis et le rouge
-  (rapport, § 16.4).
+  retenue. La phrase qui les annonce aussi : « ce que ToolMap ajoute » (conseillée, `t0` ; dans le guide, « Où trouver
+  ce que ToolMap ajoute », `g-a`) n'affirme rien ; « ce que ToolMap est seul à faire » (variante « seul », `t0-seul` ;
+  dans le guide, « Où sont les fonctions propres à ToolMap », `g-a-seul`) suppose que l'utilisateur confirme que ces
+  fonctions manquent à AlpineQuest, ce que la session n'a pas pu vérifier pour l'altitude, la fusion, le croquis et le
+  rouge (rapport, § 16.4).
 - L'étape 6 n'existe que si le mode nuit rouge (P41.16, `docs/specs/red-night-mode.md`) est codé avant le tuto ; sinon
-  le tuto a cinq étapes. Son sous-titre « Met tout l'écran en rouge » est celui de la réponse 2 a ; les aperçus du menu
-  (`t1-*`, `t6`, `g-a-2`, `g-b`) le portent donc tous.
+  le tuto a cinq étapes. Son sous-titre « Met tout l'écran en rouge » est celui de la réponse 2 a ; tous les aperçus du
+  menu le portent donc : `t1-*`, `t6`, `t7`, `g-a`, `g-a-seul`, `g-a-2` et `g-b` dans `tuto.html`, `q11-a`, `q16-a` et
+  `q16-b` dans `accueil.html` (dans `t7`, `g-a` et `g-a-seul`, la bulle ou le guide le cachent).
 - Chaque étape ouvre elle-même son panneau, par l'état de navigation qui existe (menu, Position, Cartes et la fiche
   d'une carte, Traces, « Plus » déplié) ; à la fin, à « Passer le tuto » ou par Retour depuis l'accueil, le tuto referme
   ce qu'il a ouvert. Les étapes 3 et 4 ouvrent la fiche de la **première carte de la pile**, comptée depuis le haut
@@ -80,7 +81,10 @@ aucune zone (questions 7 et 8 sans objet ; la question 8 n'est pas reposée, pui
   (« 1re carte sur 5 »), où IGN Pentes est aussi en haut.
 - **Textes** : dans un chemin, « ▸ » est collé à ses voisins par une espace insécable de chaque côté (`\u00A0` dans
   `strings.xml`) : « Réglages ▸ Affichage » ne se coupe jamais à la flèche, même avec « Mode gants » ou un grand texte.
-  « 1:25 000 » s'écrit comme l'impression (`PrintFormat.scale`, espace insécable avant « 000 »).
+  « 1:25 000 » s'écrit comme l'impression (`PrintFormat.scale`, espace insécable avant « 000 »). Entre un nombre et son
+  unité aussi, l'espace est insécable : « 1550 m », « 34 Mo » ne se coupent pas en bout de ligne. Les chaînes actuelles
+  ne le font pas toujours (« 50 m à 2 km », `route_zone_resize_hint`) : les textes du tuto le font, les autres se
+  reprennent quand leur écran est touché.
 
 ### 3.2 La bulle et la mise en avant (question 14)
 
@@ -134,35 +138,43 @@ que la France) : c'est la conséquence de la réponse 9 c, d'où « Changer » t
 
 ### 3.4 Les illustrations : téléchargées, puis effacées (question 10, réponse c)
 
-- **Six fichiers WebP de 1080 × 480 px** (qualité 80), un par étape : `illus-imprimer.webp`, `illus-partage.webp`,
-  `illus-altitude.webp`, `illus-couleurs.webp`, `illus-croquis.webp`, `illus-rouge.webp`. Ceux des aperçus pèsent 54,
-  62, 124, 68, 60 et 28 Ko, **≈ 396 Ko en tout** ; avec les variantes libres de la question 17 (23, 70 et 67 Ko pour
-  l'impression, l'altitude et les couleurs), ≈ 309 Ko. L'APK n'en porte aucun.
+- **Six fichiers WebP de 1080 × 480 px**, un par étape : `illus-imprimer.webp`, `illus-partage.webp`,
+  `illus-altitude.webp`, `illus-couleurs.webp`, `illus-croquis.webp`, `illus-rouge.webp`. Qualité 80, sauf
+  `illus-rouge.webp`, **sans perte** : en qualité 80, la compression mêlait du vert et du bleu (jusqu'à 45 et 53) aux
+  lettres rouges du crédit et en baissait le contraste (contre-essai du 2026-12-09) ; sans perte, l'image n'a que du
+  rouge (vert et bleu à 0). Ceux des aperçus pèsent 54, 62, 124, 68, 60 et 184 Ko, **≈ 551 Ko en tout** ; avec les
+  variantes libres de la question 17 (23, 70 et 67 Ko pour l'impression, l'altitude et les couleurs), ≈ 465 Ko. L'APK
+  n'en porte aucun.
 - **Crédit** : chaque illustration porte celui de ses cartes, dans l'image, en bas à droite, comme le « © OSM » de la
-  carte (pastille blanche, texte foncé ; en rouge dans l'illustration du mode rouge, comme ce mode le dessine) : la
-  chaîne `copyright` de la source dans `builtin-sources.aqx`, « (c) » écrit « © ». Un changement de fond change donc le
-  crédit avec l'image. `TutorialAssets` garde le même texte, que TalkBack lit avec l'illustration.
-- **Licences des fonds**. Les pages des licences n'étaient pas joignables depuis la session de conception : ce qui
-  suit vient des chaînes de l'application et de ce que la session en sait, **à vérifier** ; la session principale
-  vérifie l'IGN et OpenSnowMap et pose la question à l'utilisateur (question 17).
+  carte (pastille blanche, texte foncé ; en rouge dans l'illustration du mode rouge, comme ce mode le dessine : lettres
+  en R 229, comme `onSurface` sous la matrice, 4,30:1 mesurés dans l'image ; `red-night-mode.md`, § 3.6) : la chaîne
+  `copyright` de la source dans `builtin-sources.aqx`, « (c) » écrit « © ». Un changement de fond change donc le crédit
+  avec l'image. `TutorialAssets` garde le même texte, que TalkBack lit avec l'illustration.
+- **Licences des fonds**, vérifiées par la session principale le 2026-12-09 (sources ci-dessous) :
 
-  | Fond | Illustrations | Crédit écrit | Licence (à vérifier) |
+  | Fond | Illustrations | Crédit écrit | Licence |
   |---|---|---|---|
-  | OpenStreetMap | `illus-partage`, `illus-croquis`, `illus-rouge` ; variantes libres `illus-imprimer-libre`, `illus-couleurs-libre` | « © OpenStreetMap contributors » (`builtin-sources.aqx`, source `osm`) | données sous ODbL 1.0 ; rendu des tuiles d'openstreetmap.org sous CC BY-SA 2.0 ; publier une image de la carte avec ce crédit est l'usage prévu |
-  | IGN SCAN 25 | `illus-altitude` (sous 1550 m), `illus-couleurs` (dessous) | « © IGN » (source `ign-scan25`) | une autre session P41 (« Couverture mobile et faune ») relève que l'IGN le dit « pas libre de droit » ; l'ouverture des données de l'IGN (2021, Licence Ouverte Etalab 2.0) l'aurait laissé de côté |
-  | IGN Cartes (la page PDF) | `illus-imprimer` | « © IGN » (source `ign-maps`) | aux grandes échelles, la carte IGN est le SCAN 25 : même question |
-  | Plan IGN | `illus-couleurs` (dessus, en « Produit ») | « © IGN » (source `ign-plan`) | données ouvertes de l'IGN, Licence Ouverte Etalab 2.0 |
-  | OpenSnowMap (SnowBase Map) | `illus-altitude` (au-dessus de 1550 m) | « OpenStreetMap contributors (CC-BY-SA) » (source `OSMSNOWM`), qui ne nomme pas OpenSnowMap | données OSM (ODbL), tuiles sous CC BY-SA d'après la chaîne de l'application ; la même session relève que les conditions d'OpenSnowMap ne couvrent pas tout |
+  | OpenStreetMap | `illus-partage`, `illus-croquis`, `illus-rouge` ; variantes libres `illus-imprimer-libre`, `illus-couleurs-libre` | « © OpenStreetMap contributors » (`builtin-sources.aqx`, source `osm`) | **libre** : ODbL ; « © OpenStreetMap », avec la mention de l'ODbL et un lien vers openstreetmap.org/copyright : l'image porte le crédit, la mention et le lien vont là où l'application crédite ses cartes (question des licences de toute l'application) |
+  | IGN SCAN 25 | `illus-altitude` (sous 1550 m), `illus-couleurs` (dessous) | « © IGN » (source `ign-scan25`) | **pas libre** : une image qui le montre demande la « Licence de Reproduction Graphique » de l'IGN (« Conditions de licences » du 21 juillet 2021, modifiées le 26 mars 2026 : data.geopf.fr/annexes/ressources/documentation/conditions-de-licence.pdf), souscrite auprès de l'IGN, avec « © IGN – année d'édition » et « Copie et reproduction interdite ». Le seuil de gratuité est dans le barème annexé à la décision de l'IGN n° 2021-295 du 30 juin 2021 (« Les impressions inférieures à 100 000 dm2 sont gratuites ») : gratuit ne dispense pas de demander la licence ; la note de la FFRandonnée dit de même. La FAQ de l'IGN (ign.fr/institut/faq, « Domaine juridique ») tolère sans licence des images de 1000 × 1000 px au plus, sans géoréférencement, avec « © IGN » et l'année, pour un usage documentaire sans but lucratif : elle est écrite pour cartes.gouv.fr, pas pour une application |
+  | IGN Cartes (la page PDF) | `illus-imprimer` | « © IGN » (source `ign-maps`) | aux grandes échelles, la carte IGN est le SCAN 25 : même licence |
+  | Plan IGN | `illus-couleurs` (dessus, en « Produit ») | « © IGN » (source `ign-plan`) | données ouvertes de l'IGN (Licence Ouverte Etalab 2.0), non vérifié à part ; l'image demande de toute façon le SCAN 25 |
+  | IGN Pentes | variantes libres de P41.17.4 (altitude au-dessus de 1550 m, couleurs en « Produit ») | « IGN » aujourd'hui (source `ign-pentes`) : à compléter, « IGN Pentes © IGN » et la date de mise à jour des données | **libre** : Licence Ouverte Etalab 2.0 (décision n° 2021-295, article 1), servie sans clé par data.geopf.fr/wmts ; la licence demande la source et la date de dernière mise à jour, d'où la date dans le crédit |
+  | OpenSnowMap (SnowBase Map) | `illus-altitude` (au-dessus de 1550 m) | « OpenStreetMap contributors (CC-BY-SA) » (source `OSMSNOWM`), qui ne nomme pas OpenSnowMap | **pas permis ici** : « Tile use » (opensnowmap.org) ne permet les tuiles de pistes que sur un site, avec « a valid referer », sans téléchargement en masse, crédit « Data (c) www.openstreetmap.org & contributors ODBL and www.opensnowmap.org CC-BY-SA » ; le fond de carte n'est pas partagé (« too demanding in server ressources to be shared easily ») ; le style des pistes est sous CC BY-NC-SA 4.0 (`licence.txt` du dépôt mapnik-opensnowmap.org) |
   | aucun (schéma dessiné) | `illus-altitude-libre` | « Schéma, sans données de carte » | rien à créditer |
 
-  Pour la vraie variante libre de l'altitude (P41.17.4), les cartes libres nommées par la session principale :
-  OpenStreetMap, OpenTopoMap (« (c) OpenStreetMap contributors, SRTM | Style : (c) OpenTopoMap (CC-BY-SA) ») et
-  IGN Pentes (« IGN », données ouvertes de l'IGN).
+  **Conséquence (question 17 b)** : les illustrations sur le SCAN 25 (`illus-imprimer`, `illus-altitude`,
+  `illus-couleurs`) ou sur le fond d'OpenSnowMap (`illus-altitude`) ne peuvent pas être publiées dans `tuto-1` sans
+  l'accord de l'IGN ou de l'auteur d'OpenSnowMap. La session principale a posé à l'utilisateur la question des licences
+  pour toute l'application (les crédits de `builtin-sources.aqx` en font partie : celui d'OpenSnowMap ne le nomme pas,
+  celui d'IGN Pentes n'a pas de date). Pour les vraies variantes libres (P41.17.4), les cartes vérifiées libres :
+  l'altitude sur OpenStreetMap sous 1550 m et IGN Pentes au-dessus ; les couleurs sur OpenStreetMap et IGN Pentes en
+  « Produit ». OpenTopoMap, nommée aussi par la session principale, n'a pas été vérifiée.
 - **Fonds libres (question 17)** : d'ici la réponse de l'utilisateur, chaque illustration au SCAN 25, au Plan IGN ou à
   OpenSnowMap a sa variante sur une carte libre (planche `illus-libres`) : l'impression sur la page OpenStreetMap
-  imprimée par ToolMap pour P37 ; les couleurs sur OpenStreetMap, seule puis teintée par « Teinter » (orange, 50 %) ;
-  l'altitude en schéma dessiné, la vraie image sur des cartes libres se faisant à P41.17.4. Les trois autres
-  illustrations sont déjà sur OpenStreetMap.
+  imprimée par ToolMap pour P37 ; les couleurs sur OpenStreetMap, seule puis teintée par « Teinter » (orange, 50 %) :
+  une seule carte, alors que l'étape dit « Superposez deux cartes », les serveurs de cartes n'étant pas joignables
+  depuis la session de conception (deux cartes libres en « Produit » à P41.17.4) ; l'altitude en schéma dessiné, la
+  vraie image sur des cartes libres se faisant à P41.17.4. Les trois autres illustrations sont déjà sur OpenStreetMap.
 - **Où** : une publication GitHub fixe, `tuto-1`, du dépôt `JRRocks/ToolMap`
   (`https://github.com/JRRocks/ToolMap/releases/download/tuto-1/<fichier>`). **`tuto-1` n'est créée qu'après le « oui »
   de l'utilisateur sur les six images refaites et son feu vert pour la publication** : elle est sur le dépôt public et
@@ -214,12 +226,12 @@ que la France) : c'est la conséquence de la réponse 9 c, d'où « Changer » t
 
 Dessiné par le code, sans image ni téléchargement, avec les textes du tuto. Deux formes proposées :
 
-- **15 a (conseillé) : une page « Où est quoi »** (aperçus `g-a-ajoute`, `g-a`, `g-a-2`) : un panneau comme le menu
-  (12 dp des bords, coins de 20 dp, au-dessus de la barre), bandeau « Guide », sous-titre « Où trouver ce que ToolMap
-  ajoute » (conseillé) ou « Où sont les fonctions propres à ToolMap » (question 13), ✕ ; une ligne
-  par fonction (icône, titre, chemin, chevron) ; en pied : « Touchez une ligne : ToolMap ouvre le bon panneau et vous
-  montre où toucher. » Une ligne touchée ferme le guide et joue son étape seule : panneau ouvert, mise en avant, bulle
-  sans image avec « Guide » (retour à la liste) et « OK » (ferme).
+- **15 a (conseillé) : une page « Où est quoi »** (aperçus `g-a`, `g-a-seul`, `g-a-2`) : un panneau comme le menu (12 dp
+  des bords, coins de 20 dp, au-dessus de la barre), bandeau « Guide », sous-titre « Où trouver ce que ToolMap ajoute »
+  (conseillé, `g-a`) ou « Où sont les fonctions propres à ToolMap » (variante « seul » de la question 13, `g-a-seul`),
+  ✕ ; une ligne par fonction (icône, titre, chemin, chevron) ; en pied : « Touchez une ligne : ToolMap ouvre le bon
+  panneau et vous montre où toucher. » Une ligne touchée ferme le guide et joue son étape seule : panneau ouvert, mise
+  en avant, bulle sans image avec « Guide » (retour à la liste) et « OK » (ferme).
 - 15 b : le tour du premier lancement, refait sans illustrations et sans l'accueil (aperçu `g-b`).
 
 ## 5. Ce qui n'est plus prévu
@@ -238,7 +250,7 @@ Dessiné par le code, sans image ni téléchargement, avec les textes du tuto. D
 | P41.17.1 | `:core` : `RecommendedMaps` (table du § 3.3, France d'office), `TutorialSteps` (étapes de la question 13, textes, cibles, ordre), `TutorialAssets` (noms, tailles, SHA-256), drapeau `welcomeSeen` | Tests JVM : la France donne « Rando été » d'abord, un pays de la liste « Changer » sa carte conseillée ; sans le mode rouge, cinq étapes et « cinq étapes » dans le texte ; un ancien fichier de réglages se relit |
 | P41.17.2 | `:app` : détection de la première installation, accueil (cartes, « Changer », « Passer le tuto », « Faire le tour ») | Montré après une première installation, pas après une mise à jour (test Robolectric des deux cas) ; « Passer le tuto » garde la carte affichée ; captures de l'émulateur à côté de l'aperçu validé |
 | P41.17.3 | Tuto : voile et trous (forme de la question 14), bulle de hauteur fixe, `Modifier.tutorialTarget`, panneaux ouverts par le tuto et refermés, Retour, « Passer le tuto », toucher dans une zone mise en avant | Test Robolectric : chaque étape ouvre son panneau et trouve ses cibles ; « Passer le tuto » ferme depuis chaque étape et referme les panneaux ; Retour revient d'une étape ; la bulle a la même hauteur à chaque étape ; un chemin ne se coupe pas à « ▸ » en mode gants ; aperçu en thème sombre validé ; captures de l'émulateur à côté des aperçus validés |
-| P41.17.4 | Illustrations : six images refaites sur l'application codée, avec les cartes de la réponse 17 (captures de l'émulateur **réglé en français**, 1080 × 480, WebP 80, crédit des cartes en bas à droite ; pour l'impression, une page faite en français et une règle à l'échelle de la page : 1 cm de règle pour 1 cm de page) ; puis, **seulement après le « oui » de l'utilisateur sur les six images refaites et son feu vert pour la publication**, publication `tuto-1` (`--prerelease --latest=false`) ; téléchargement, contrôle, affichage, effacement | Images montrées à l'utilisateur et acceptées avant la publication (consigné au journal) ; dates et nombres des images au format français ; tests avec un serveur HTTP de test (OkHttp `MockWebServer`) : fichiers pris dans l'ordre, empreinte fausse refusée et signalée, échec réseau sans message et signalé comme prévu, dossier effacé à la fin, à « Passer le tuto » et au lancement suivant ; la recherche de mises à jour trouve l'APK quand `tuto-1` est la publication la plus récente (réponse d'API de test) ; après publication, `releases/latest/download/ToolMap.apk` donne toujours l'APK |
+| P41.17.4 | Illustrations : six images refaites sur l'application codée, avec les cartes de la réponse 17 (en 17 a : l'altitude sur OpenStreetMap et IGN Pentes, les couleurs sur deux cartes libres en « Produit », OpenStreetMap et IGN Pentes ; en 17 b : rien du SCAN 25 ni d'OpenSnowMap sans l'accord écrit de l'IGN ou de l'auteur d'OpenSnowMap, consigné au journal) (captures de l'émulateur **réglé en français**, 1080 × 480, WebP 80, `illus-rouge` sans perte, crédit des cartes en bas à droite selon les licences du § 3.4, IGN Pentes avec la date de ses données ; pour l'impression, une page faite en français et une règle à l'échelle de la page : 1 cm de règle pour 1 cm de page) ; puis, **seulement après le « oui » de l'utilisateur sur les six images refaites et son feu vert pour la publication**, publication `tuto-1` (`--prerelease --latest=false`) ; téléchargement, contrôle, affichage, effacement | Images montrées à l'utilisateur et acceptées avant la publication (consigné au journal) ; dates et nombres des images au format français ; tests avec un serveur HTTP de test (OkHttp `MockWebServer`) : fichiers pris dans l'ordre, empreinte fausse refusée et signalée, échec réseau sans message et signalé comme prévu, dossier effacé à la fin, à « Passer le tuto » et au lancement suivant ; la recherche de mises à jour trouve l'APK quand `tuto-1` est la publication la plus récente (réponse d'API de test) ; après publication, `releases/latest/download/ToolMap.apk` donne toujours l'APK |
 | P41.17.5 | Petit guide (forme de la question 15), sa ligne dans « Plus » (nom de la question 16), `ui-index.md`, texte des Nouveautés | Captures de l'émulateur à côté des aperçus validés |
 | P41.17.6 | Essai par l'utilisateur : installation par « Partager l'app » sur un autre téléphone, tuto parcouru avec et sans réseau, guide rouvert | Consigné au journal |
 

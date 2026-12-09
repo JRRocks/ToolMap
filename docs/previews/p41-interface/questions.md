@@ -35,13 +35,14 @@ Pour chaque question, la réponse recommandée est la première (a). Répondre �
   ou celle que vous avez touchée. Pour retrouver le départ d'aujourd'hui, toucher « OpenStreetMap ».
 - Le tuto ne demande aucune autorisation (elles restent demandées au moment où une fonction en a besoin, comme
   aujourd'hui) et n'enregistre aucune zone (réponse 8).
-- Les six illustrations (≈ 396 Ko en tout, en WebP ; ≈ 309 Ko avec les cartes libres de la question 17) portent
-  chacune, en bas à droite, le crédit de ses cartes (« © OpenStreetMap contributors », « © IGN »), dans une pastille
-  comme le « © OSM » de la carte. Elles se téléchargent dès l'accueil, depuis une publication fixe du dépôt GitHub,
-  `tuto-1`, qui n'est créée qu'après votre « oui » sur les six images refaites sur l'application codée et votre feu
-  vert pour la publication (le dépôt est public, et toutes les installations la liront). Elles sont effacées à la fin
-  du tuto, à « Passer le tuto », ou au lancement suivant si ToolMap a été fermé avant. Sans réseau, le tuto se fait
-  sans images (image `g-b`). Le petit guide n'en a jamais (réponse 10).
+- Les six illustrations (≈ 551 Ko en tout, en WebP, dont 184 Ko pour celle du mode rouge, enregistrée sans perte pour
+  garder un rouge pur ; ≈ 465 Ko avec les cartes libres de la question 17) portent chacune, en bas à droite, le crédit
+  de ses cartes (« © OpenStreetMap contributors », « © IGN »), dans une pastille comme le « © OSM » de la carte. Elles
+  se téléchargent dès l'accueil, depuis une publication fixe du dépôt GitHub, `tuto-1`, qui n'est créée qu'après votre
+  « oui » sur les six images refaites sur l'application codée et votre feu vert pour la publication (le dépôt est
+  public, et toutes les installations la liront). Elles sont effacées à la fin du tuto, à « Passer le tuto », ou au
+  lancement suivant si ToolMap a été fermé avant. Sans réseau, le tuto se fait sans images (image `g-b`). Le petit guide
+  n'en a jamais (réponse 10).
 
 ## Mode nuit rouge
 
@@ -177,7 +178,7 @@ Sans objet : le tuto ne demande aucune autorisation et n'enregistre aucune zone.
 
 **8. La zone autour de vous**
 - **a (recommandé) : un carré de 10 km de côté par défaut (5, 10 ou 20 km au choix), la carte choisie telle qu'elle
-  s'affiche à chaque zoom, jusqu'au détail du 1:25 000 (zoom 16), pentes comprises : ≈ 34 Mo pour « Rando été »**
+  s'affiche à chaque zoom, jusqu'au détail du 1:25 000 (zoom 16), pentes comprises : ≈ 34 Mo pour « Rando été »**
   (image `q6-a-3`).
 - b : 5 km de côté par défaut (≈ 10 Mo).
 - c : 20 km de côté par défaut (≈ 127 Mo).
@@ -268,7 +269,7 @@ l'option skip tout. Descriptif simple, juste de simple surbrillance/ flèche ou 
 
 Le tuto proposé (`tuto.html`, thème clair, sur des captures de l'application) :
 
-1. **Accueil** (images `t0-ajoute` et `t0`, question 13) : « Bienvenue dans ToolMap », la carte conseillée pour la
+1. **Accueil** (images `t0` et `t0-seul`, question 13) : « Bienvenue dans ToolMap », la carte conseillée pour la
    France (réponse 9 c), « Passer le tuto » ou « Faire le tour ».
 2. **Six étapes** (images `t1-a` à `t6`) : à chaque étape, ToolMap ouvre lui-même le bon panneau et montre où toucher,
    l'onglet du bas puis la ligne ou la tuile, numérotés dans l'ordre. Une bulle en haut donne le nom de la fonction, une
@@ -288,7 +289,7 @@ partage et les plages de zoom sont dans les « Nouveautés absentes d'AlpineQues
 la fusion, le croquis et le rouge, venus ensuite, l'absence dans AlpineQuest n'a pas pu être vérifiée ici (pas
 d'AlpineQuest dans la session) : à confirmer par vous.
 
-- imprimer à l'échelle : un PDF à 1:25 000 qui se lit à la règle, comme une carte papier (P17, P37) ;
+- imprimer à l'échelle : un PDF à 1:25 000 qui se lit à la règle, comme une carte papier (P17, P37) ;
 - partager sa position : un groupe chiffré de bout en bout, sans compte, avec alertes et partages du groupe (P13, P22,
   P27) ;
 - cartes selon l'altitude : une carte qui ne s'affiche qu'au-dessus d'une altitude, ou qu'à certains zooms (P20) ;
@@ -309,11 +310,10 @@ La phrase qui annonce le tour, à l'accueil et en tête du guide, disait « ce q
 vrai seulement si ces fonctions manquent bien à AlpineQuest, ce que la session n'a pas pu vérifier (voir plus haut).
 
 - d'office : « Choisissez votre carte, puis faites le tour de ce que ToolMap ajoute : six étapes, une minute. » et,
-  en tête du guide, « Où trouver ce que ToolMap ajoute » (images `t0-ajoute`, `g-a-ajoute`) : juste dans tous les
-  cas ;
-- si vous confirmez que ces fonctions manquent à AlpineQuest : « …le tour de ce que ToolMap est seul à faire… » et
-  « Où sont les fonctions propres à ToolMap » (images `t0`, `g-a`). Pour celle-ci, ajoutez « seul » à votre réponse,
-  par exemple « 13 a, seul ».
+  en tête du guide, « Où trouver ce que ToolMap ajoute » (images `t0`, `g-a`) : juste dans tous les cas ;
+- si vous confirmez que ces fonctions manquent à AlpineQuest : « …le tour de ce que ToolMap est seul à faire… » et « Où
+  sont les fonctions propres à ToolMap » (images `t0-seul`, `g-a-seul`, variante « seul »). Pour celle-ci, ajoutez
+  « seul » à votre réponse, par exemple « 13 a, seul ».
 
 **14. Comment montrer « où est quoi »**
 
@@ -354,16 +354,27 @@ Le chemin donné à la fin du tuto (« Menu ▸ Plus ▸ … », image `t7`) sui
 
 Trois illustrations sont faites sur des cartes de l'IGN ou d'OpenSnowMap : l'impression (une page de la carte IGN,
 image `t1-a`), l'altitude (le SCAN 25 de l'IGN sous 1550 m, OpenSnowMap au-dessus, image `t3`) et les couleurs (le
-SCAN 25 et le Plan IGN, image `t4`). Une autre session de conception relève que l'IGN dit le SCAN 25 « pas libre de
-droit » et que les conditions d'OpenSnowMap ne couvrent pas tout : publier ces images sur le dépôt public, lu par
-toutes les installations, n'est donc pas sûr. La session principale vérifie ces conditions et vous en donne le
-résultat. Les trois autres illustrations sont déjà sur OpenStreetMap.
+SCAN 25 et le Plan IGN, image `t4`). Les trois autres sont déjà sur OpenStreetMap. La session principale a vérifié les
+conditions de ces cartes (détail et sources : `docs/specs/first-launch.md`, § 3.4) :
+
+- **SCAN 25 (IGN) : pas libre.** Le montrer dans une image demande la « Licence de Reproduction Graphique » de l'IGN,
+  souscrite auprès de l'IGN, avec « © IGN – année d'édition » et « Copie et reproduction interdite » ; la gratuité
+  sous un seuil de tirage ne dispense pas de la demander. La tolérance de la FAQ de l'IGN (images de 1000 × 1000 px au
+  plus, sans géoréférencement, sans but lucratif) est écrite pour cartes.gouv.fr, pas pour une application.
+- **OpenSnowMap** : ses tuiles de pistes ne sont permises que sur un site web, sans téléchargement en masse ; son fond
+  de carte n'est pas partagé ; le style des pistes est sous CC BY-NC-SA 4.0 (pas d'usage commercial).
+- **Libres** : OpenStreetMap (ODbL : « © OpenStreetMap » et un lien vers openstreetmap.org/copyright) et IGN Pentes
+  (Licence Ouverte Etalab 2.0 : la source et la date de mise à jour, que son crédit doit donc porter).
 
 - **a (recommandé) : des cartes libres partout** (planche `illus-libres`) : l'impression sur une page OpenStreetMap
-  imprimée par ToolMap, les couleurs sur OpenStreetMap seule puis teintée en orange par « Teinter », l'altitude sur
-  des cartes libres (OpenStreetMap, OpenTopoMap ou IGN Pentes), ici en schéma en attendant l'image faite sur
-  l'application codée ; ≈ 309 Ko en tout.
-- b : garder l'IGN et OpenSnowMap, si leurs conditions permettent cette publication (images `t1-a`, `t3`, `t4`).
+  imprimée par ToolMap ; l'altitude sur OpenStreetMap sous l'altitude et IGN Pentes au-dessus, ici en schéma en
+  attendant l'image faite sur l'application codée ; les couleurs, dans cette planche, sur une seule carte, OpenStreetMap
+  seule puis teintée en orange par « Teinter », alors que l'étape dit « Superposez deux cartes » : l'image à deux cartes
+  libres en « Produit » (OpenStreetMap et IGN Pentes) se fera sur l'application codée, les serveurs de cartes n'étant
+  pas joignables depuis la session de conception ; ≈ 465 Ko en tout.
+- b : garder l'IGN et OpenSnowMap (images `t1-a`, `t3`, `t4`). Conséquence des conditions ci-dessus : ces images, sur
+  le SCAN 25 ou sur le fond d'OpenSnowMap, ne peuvent pas être publiées (`tuto-1`) sans l'accord de l'IGN ou de
+  l'auteur d'OpenSnowMap.
 
 ## Ce que montre chaque image
 
@@ -395,12 +406,12 @@ résultat. Les trois autres illustrations sont déjà sur OpenStreetMap.
 | `q6-c` | 6 c, non retenu : la page unique. |
 | `q11-a` | 11 a, **choisi** : « Revoir l'accueil » dans « Plus » (capture du menu, une ligne de plus) ; son sous-titre est maintenant celui de `t7` ; son nom suit la question 16 (c : le garder). |
 | `q16-a`, `q16-b` | 16 a et 16 b : la même ligne, nommée « Guide des fonctions » (icône de livre) ou « Revoir le guide » (flèche de relecture). |
-| `t0-ajoute`, `t0` | Tuto, accueil : la carte conseillée pour la France (capture : OpenStreetMap seule ; à ce zoom, « Rando été » y ajoute IGN Pentes à 31 %), « Passer le tuto » ou « Faire le tour » ; la phrase « ce que ToolMap ajoute » (d'office) ou « ce que ToolMap est seul à faire » (question 13). Toutes les images du tuto sont en thème clair. |
+| `t0`, `t0-seul` | Tuto, accueil : la carte conseillée pour la France (capture : OpenStreetMap seule ; à ce zoom, « Rando été » y ajoute IGN Pentes à 31 %), « Passer le tuto » ou « Faire le tour » ; la phrase « ce que ToolMap ajoute » (d'office, `t0`) ou « ce que ToolMap est seul à faire » (variante « seul », question 13, `t0-seul`). Toutes les images du tuto sont en thème clair. |
 | `t1-a`, `t1-b`, `t1-c` | Tuto, étape 1 (imprimer) : en surbrillance, en flèches, en surlignement (question 14). |
 | `t2`, `t3`, `t4`, `t5`, `t6` | Tuto, étapes 2 à 6 en surbrillance : partage, altitude et couleurs (sur la fiche d'une carte de « Rando Hiver », la capture disponible), croquis (sur une capture plus ancienne), mode nuit rouge. |
 | `t7` | Tuto, fin : Menu ▸ Plus ▸ Revoir l'accueil, numérotés (nom de la ligne : question 16). |
-| `g-a-ajoute`, `g-a`, `g-a-2` | 15 a : la page « Où est quoi », sous-titrée « Où trouver ce que ToolMap ajoute » (d'office) ou « Où sont les fonctions propres à ToolMap » (question 13), puis une ligne touchée. |
+| `g-a`, `g-a-seul`, `g-a-2` | 15 a : la page « Où est quoi », sous-titrée « Où trouver ce que ToolMap ajoute » (d'office, `g-a`) ou « Où sont les fonctions propres à ToolMap » (variante « seul », question 13, `g-a-seul`), puis une ligne touchée. |
 | `g-b` | 15 b : le tour sans illustrations (c'est aussi le tuto quand les illustrations n'ont pas pu se télécharger). |
-| `illus-imprimer`, `illus-partage`, `illus-altitude`, `illus-couleurs`, `illus-croquis`, `illus-rouge` (`.webp`) | Les six illustrations du tuto, 1080 × 480 px : faites pour l'aperçu à partir d'images du dépôt (un PDF fait par ToolMap, des captures), chacune avec le crédit de ses cartes en bas à droite ; sur l'impression, une règle de 15 cm à l'échelle de la page. Les dates des pages imprimées sont au format de l'émulateur anglais des essais (« 10/26/26 ») : les vraies illustrations seront refaites sur l'application codée, en français, et vous seront montrées avant toute publication. |
-| `illus-libres` ; `illus-imprimer-libre`, `illus-altitude-libre`, `illus-couleurs-libre` (`.webp`) | 17 a : la planche des variantes sur cartes libres, et ses trois illustrations : une page OpenStreetMap imprimée par ToolMap (essai de P37), un schéma de l'altitude (sans données de carte), OpenStreetMap seule puis teintée en orange. |
+| `illus-imprimer`, `illus-partage`, `illus-altitude`, `illus-couleurs`, `illus-croquis`, `illus-rouge` (`.webp`) | Les six illustrations du tuto, 1080 × 480 px : faites pour l'aperçu à partir d'images du dépôt (un PDF fait par ToolMap, des captures), chacune avec le crédit de ses cartes en bas à droite ; sur l'impression, une règle de 15 cm à l'échelle de la page ; celle du mode rouge enregistrée sans perte (lettres du crédit en R 229, comme les textes du mode rouge, sans vert ni bleu). Les dates des pages imprimées sont au format de l'émulateur anglais des essais (« 10/26/26 ») : les vraies illustrations seront refaites sur l'application codée, en français, et vous seront montrées avant toute publication. |
+| `illus-libres` ; `illus-imprimer-libre`, `illus-altitude-libre`, `illus-couleurs-libre` (`.webp`) | 17 a : la planche des variantes sur cartes libres, et ses trois illustrations : une page OpenStreetMap imprimée par ToolMap (essai de P37), un schéma de l'altitude (sans données de carte), OpenStreetMap seule puis teintée en orange (une seule carte : question 17 a). |
 | `rendu-menu-sombre`, `rendu-menu-clair`, `rendu-reglages-affichage-sombre` | Rendus du code de la 0.4.293 (tests Robolectric du dépôt) : 360 dp de large, sans carte, « Mode nuit » éteint. Gardés pour mémoire : les captures font foi. |
