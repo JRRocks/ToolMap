@@ -56,25 +56,57 @@ def chrome_mask(size, shapes):
     for sh in shapes:
         if sh[0] == "rect":
             _, x0, y0, x1, y1, r = sh
-            d.rounded_rectangle((x0 * s, y0 * s, x1 * s - 1, y1 * s - 1), radius=r * s, fill=255)
+            d.rounded_rectangle((round(x0 * s), round(y0 * s), round(x1 * s) - 1, round(y1 * s) - 1),
+                                radius=round(r * s), fill=255)
         elif sh[0] == "circle":
             _, cx, cy, r = sh
-            d.ellipse(((cx - r) * s, (cy - r) * s, (cx + r) * s, (cy + r) * s), fill=255)
+            d.ellipse((round((cx - r) * s), round((cy - r) * s), round((cx + r) * s) - 1, round((cy + r) * s) - 1),
+                      fill=255)
     return im.resize((w, h), Image.LANCZOS)
 
 
-# Chrome of the map captures (measured on the JPEGs: flood fill of the boxes, centre and size of the buttons).
-BOX_R = 34
+# Chrome of the map captures, measured on the JPEGs (edges of the white boxes and buttons, 2026-12-08): the boxes are
+# MapPills of 32 px corners, 12 dp (32 px) from the edges and 8 dp (21 px) apart less their height; + and − are discs
+# of 57.75 px radius (44 dp), ⇄ a rounded square; the bottom bar starts at 2168. A modal sheet brings the status bar
+# back: the boxes come down by 63 px, the map does not move.
+BOX_R = 32
+PLUS, MINUS = ("circle", 990, 1952, 57.75), ("circle", 990, 2089, 57.75)
+BAR = ("rect", 0, 2168, 1080, 2400, 0)
 CHROME = {
-    "carte-position-eteinte": [("rect", 30, 30, 431, 118, BOX_R), ("rect", 30, 130, 566, 218, BOX_R),
-                               ("circle", 990, 1952, 54), ("circle", 990, 2089, 54), ("rect", 0, 2166, 1080, 2400, 0)],
-    "rando-hiver-z14": [("rect", 30, 30, 431, 118, BOX_R), ("rect", 30, 130, 507, 218, BOX_R),
-                        ("rect", 30, 230, 381, 318, BOX_R), ("rect", 927, 1754, 1045, 1865, 40),
-                        ("circle", 990, 1952, 54), ("circle", 990, 2089, 54), ("rect", 0, 2166, 1080, 2400, 0)],
+    "carte-position-eteinte": [("rect", 32, 32, 429, 116, BOX_R), ("rect", 32, 132, 566, 216, BOX_R), PLUS, MINUS,
+                               BAR],
+    "rando-hiver-z14": [("rect", 32, 32, 429, 116, BOX_R), ("rect", 32, 132, 505, 216, BOX_R),
+                        ("rect", 32, 232, 379, 316, BOX_R), ("rect", 928, 1757, 1038, 1862, 31.5), PLUS, MINUS, BAR],
+    # the same boxes under the sheet of a layer (fiche-ign-pentes.jpg: the sheet from 836 to 2135, 42 px corners)
+    "fiche-ign-pentes": [("rect", 32, 32, 429, 116, BOX_R), ("rect", 32, 132, 505, 216, BOX_R),
+                         ("rect", 32, 232, 379, 316, BOX_R), ("rect", 32, 836, 1047, 2135, 42), BAR],
+    # the sheet of the waypoint « Aiguille du Midi » (waypoint-fiche-menu.jpg): boxes 63 px lower, the waypoint and
+    # the centre ring at the centre, the sheet from 1389
+    "waypoint-fiche-menu": [("rect", 32, 95, 429, 179, BOX_R), ("rect", 32, 195, 564, 279, BOX_R),
+                            ("rect", 32, 295, 360, 379, BOX_R), ("circle", 540, 1200, 31),
+                            ("rect", 0, 1389, 1080, 2400, 73.5)],
+    # the route editor (itineraire-vide.jpg): + and − above its panel (from 1321), the crosshair at (540, 768)
+    "itineraire-vide": [("rect", 32, 32, 429, 116, BOX_R), ("rect", 32, 132, 566, 216, BOX_R),
+                        ("circle", 990, 1105, 57.75), ("circle", 990, 1242, 57.75),
+                        ("rect", 32, 1321, 1047, 2135, 42), BAR],
 }
+# The proposed route editor (09), on the map of itineraire-vide.jpg: the figures of the route in place of the boxes
+# (RouteStatsCard, 32 to 168), two legend pills under them (bottom at 512), the panel from 1025 (it has a card of one
+# line), + and − 296 px higher than in the capture. The crosshair goes half way between the top chrome and the panel,
+# with the integer division of MapScreen (1200.5 + (512 - (2400 - 1025)) / 2 = 769.5): where it is in the capture, so
+# the map does not move. The capture's panel spans x 32 to 1048, rows 1321 to 2136; its + and − are discs of 58 px.
+ROUTE_PANEL_TOP = 1025
+ROUTE_PILLS_BOTTOM = 512
+ROUTE_RING = (540.5, 769.5)
+ROUTE_CHROME = [("rect", 32, ROUTE_PANEL_TOP, 1048, 2136, 42), ("circle", 990, 809, 58), ("circle", 990, 945.5, 58),
+                BAR]
+# The boxes of fiche-waypoint.jpg (L'Alpe d'Huez, the same sheet): coordinates, scale, GPS.
+SHEET_BOXES = {"waypoint-fiche-menu": CHROME["waypoint-fiche-menu"][:3],
+               "fiche-waypoint": [("rect", 32, 95, 429, 179, BOX_R), ("rect", 32, 195, 564, 279, BOX_R),
+                                  ("rect", 32, 295, 360, 379, BOX_R)]}
 
 
-def svg_clip_path(shapes, height=2166):
+def svg_clip_path(shapes, height=2168):
     """SVG path (evenodd) of the map area minus the chrome shapes, for the zones and routes drawn in HTML."""
     parts = [f"M0,0 H1080 V{height} H0 Z"]
     for sh in shapes:

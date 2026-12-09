@@ -1,6 +1,7 @@
 # Prototypes de conception P41.12 et P41.13 (réseau mobile, zones de quiétude)
 
-Scripts de la session de conception `p41-couches` (2026-12-08). Ils ont servi aux mesures de
+Scripts de la session de conception `p41-couches` (2026-12-08, repris le 2026-12-09 après le contre-essai de la
+session principale, rapport § 12). Ils ont servi aux mesures de
 `docs/previews/p41-couches/rapport.md` (§ 4) et à fabriquer les aperçus de `docs/previews/p41-couches/`. Ce n'est
 **pas** du code de l'application : la référence Kotlin et le moteur Rust du mode Calculé (tâches P41.12.3 et P41.12.4
 du rapport) les remplaceront. Ils en donnent les constantes de départ (`reseau2.py`, en tête du fichier).
@@ -15,12 +16,12 @@ pixels de la capture.
 | `dem.py` | Tuiles d'altitude Terrarium (données ouvertes, hébergées par AWS), mosaïque en Web Mercator, cache local |
 | `reseau2.py` | Modèle radio du mode Calculé : rayons depuis chaque site, horizon (k = 4/3), diffraction en lame de couteau (UIT-R P.526), Okumura-Hata en terrain dégagé, diagramme de secteur (3GPP), PIRE et seuils par technologie |
 | `extract_anfr.py` | Sites d'un rectangle du fichier « observatoire » de l'ANFR : un point par support, systèmes et azimuts par opérateur |
-| `build_captures.py` | Réseau calculé sur la vue d'une capture (`chamonix` : OpenStreetMap à Chamonix ; `letour` : « Rando Hiver » au zoom 14 au-dessus d'Argentière), géoréférencée par ses boîtes d'échelle et de coordonnées : une grille de scores par opérateur et usage, au pixel de l'écran |
+| `build_captures.py` | Réseau calculé sur la vue d'une capture, géoréférencée par ses boîtes d'échelle et de coordonnées : une grille de scores par opérateur et usage. Vues : `chamonix` (OpenStreetMap au centre de Chamonix : carte, zone, itinéraire), `midi` (fiche du waypoint « Aiguille du Midi »), `letour` (« Rando Hiver » au zoom 14 au-dessus d'Argentière) ; `alpe` (fiche d'un waypoint à L'Alpe d'Huez) n'est que géoréférencée |
 | `capgeo.py` | Outils communs : géoréférence d'une capture, lecture des grilles, masques de l'habillage de la carte |
-| `route_zones.py` | Zones de quiétude **inventées** et itinéraire d'exemple, tracés en pixels sur la capture « Rando Hiver » : coordonnées, longueurs, dénivelés (relief Terrarium), temps de marche DIN 33466, longueur dans chaque zone (`route.json`) |
-| `compose_captures.py` | Fonds des aperçus : le réseau calculé sous l'habillage de l'application, sur les captures ; vignettes du calque ; `figures.json` (valeurs au point central, réseau le plus proche, antennes à l'écran, poids d'une zone) |
-| `pages_core.py`, `make_pages.py` | Assemblent `docs/previews/p41-couches/index.html` (textes Roboto aux tailles de Material 3, icônes Material Symbols) ; écrivent aussi dans `assets/` les cartes décalées de l'éditeur d'itinéraire, la capture « Zone à éviter » de P30 (reprise telle quelle de `docs/previews/p30-itineraires-emulateur.html`) et, si `$P41_CALIB` est donné, les images du calage |
-| `render.js`, `shrink.py` | Un PNG par écran (Playwright, échelle 2), puis réduction à 256 couleurs |
+| `route_zones.py` | Zones de quiétude **inventées** (sur « Rando Hiver », à Chamonix, à L'Alpe d'Huez), itinéraire d'exemple et son détour sur la carte de `itineraire-vide.jpg`, trace de l'aperçu 12, tracés en pixels sur les captures : coordonnées, longueurs, dénivelés (relief Terrarium), temps de marche DIN 33466, longueur dans chaque zone, distance et cap jusqu'au bord d'une zone (`route.json`) |
+| `compose_captures.py` | Fonds des aperçus : le réseau calculé posé sous l'habillage de l'application (boîtes, boutons, leur ombre), en mode « Produit » ; jamais de miroir : là où l'habillage change, la carte vient d'une autre capture du même lieu ; vignette du calque ; `figures.json` (valeurs au point central, réseau le plus proche, antennes à l'écran, cadre et poids d'une zone, poids des tuiles de classes) |
+| `pages_core.py`, `make_pages.py` | Assemblent `docs/previews/p41-couches/index.html` (textes Roboto aux tailles de Material 3, icônes Material Symbols) ; écrivent aussi dans `assets/` la capture « Zone à éviter » de P30 (reprise telle quelle de `docs/previews/p30-itineraires-emulateur.html`) et, si `$P41_CALIB` est donné, les images du calage ; sous chaque image, la ligne de crédits de ce qu'elle montre (rapport § 2.8) |
+| `render.js`, `shrink.py` | Un PNG par écran (Playwright, échelle 2), puis réduction à 256 couleurs qui garde exactement les couleurs unies de l'interface (cartes, panneaux, pages, pastilles) ; `--check` le vérifie |
 | `calib_cervieres.py`, `calib_fig.py` | Calage du calcul contre la carte de l'ARCEP à Cervières (Hautes-Alpes), images 13 des aperçus |
 | `fond2.py`, `build_reseau.py` | Premiers aperçus (fond de relief et calque calculé d'un écran du Vercors) : gardés pour la mesure du rapport (§ 4.2 : 268 sites, 57 s) |
 
@@ -47,11 +48,16 @@ mkdir -p "$P41_WORK/data" "$P41_WORK/captures"
 python3 -I tools/p41-couches/extract_anfr.py <fichier.csv> "$P41_WORK/data/anfr-chamonix.json" 45.55 46.35 6.45 7.40
 ```
 
-2. Réseau calculé sur les deux vues des captures (≈ 20 s et ≈ 75 s ; la première fois, au plus ≈ 31 Mo de tuiles
-   d'altitude téléchargées, 110 et 121 tuiles qui se recouvrent en partie) :
+2. Réseau calculé sur les trois vues des captures (≈ 15 s, ≈ 5 s et ≈ 50 s de calcul, 71 s en tout avec les tuiles
+   en cache ; la première fois, au plus ≈ 45 Mo de tuiles d'altitude téléchargées, 110, 100 et 121 tuiles qui se
+   recouvrent en partie) :
 
 ```bash
 python3 -I tools/p41-couches/build_captures.py "$P41_WORK/data/anfr-chamonix.json" "$P41_WORK/captures" chamonix
+```
+
+```bash
+python3 -I tools/p41-couches/build_captures.py "$P41_WORK/data/anfr-chamonix.json" "$P41_WORK/captures" midi
 ```
 
 ```bash
@@ -96,14 +102,18 @@ node tools/p41-couches/render.js docs/previews/p41-couches/index.html docs/previ
 ```
 
 ```bash
-python3 -I tools/p41-couches/shrink.py docs/previews/p41-couches/img
+python3 -I tools/p41-couches/shrink.py docs/previews/p41-couches/img --check
 ```
 
    Un troisième argument de `render.js` (expression régulière, par exemple `"^09-"`) ne refait que les écrans dont
    le nom lui correspond.
 
-Vérifié le 2026-12-08 : relancées, les étapes 2, 3 et 5 redonnent `index.html`, `assets/` et les 36 PNG de `img/` à
-l'octet près (images du calage refaites à partir des PNG de l'étape 4) ; seul le temps de calcul noté dans les
+   `--check` dit, pour chaque PNG, combien de couleurs unies sont gardées et combien de pixels ont changé de couleur
+   (0 attendu). Un PNG déjà réduit est laissé tel quel : après un rendu partiel, la réduction ne touche que les
+   images tout juste rendues.
+
+Vérifié le 2026-12-09 : relancées de zéro (tuiles d'altitude en cache), les étapes 2, 3 et 5 redonnent `index.html`,
+`assets/` et les 38 PNG de `img/` à l'octet près (images du calage gardées) ; seul le temps de calcul noté dans les
 grilles change.
 
 6. Premiers aperçus du Vercors (mesure du rapport, § 4.2) :
@@ -117,5 +127,5 @@ python3 -I tools/p41-couches/build_reseau.py "$P41_WORK/out-vercors" "$P41_WORK/
 ```
 
 Les noms de lieux et les sites d'antennes sont ceux du fichier public de l'ANFR ; les vues sont celles des captures de
-l'émulateur (positions simulées : Chamonix, Argentière) ; les zones de quiétude, l'itinéraire et les membres du groupe
+l'émulateur (positions simulées : Chamonix, Argentière, L'Alpe d'Huez) ; les zones de quiétude, l'itinéraire et les membres du groupe
 des aperçus sont inventés.

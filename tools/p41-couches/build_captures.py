@@ -13,8 +13,13 @@ from reseau2 import site_scores, classify, RANGE_M
 
 C = 40075016.686
 VIEWS = {
-    # carte-position-eteinte(-sombre), enregistrer-zone-*, itineraire-vide (map 431 px higher): centre of Chamonix.
-    "chamonix": dict(lat=45.92370, lon=6.86940, denom=21036, cx=540, cy=1200, y0=-500, y1=2400),
+    # carte-position-eteinte(-sombre), enregistrer-zone-*, itineraire-vide (map 431 px higher, down to its bar at
+    # 2168, so 2599 here): centre of Chamonix.
+    "chamonix": dict(lat=45.92370, lon=6.86940, denom=21036, cx=540, cy=1200, y0=-500, y1=2700),
+    # waypoint-fiche-menu, waypoint-fiche-sombre (the sheet of the waypoint « Aiguille du Midi », map veiled above it).
+    "midi": dict(lat=45.87861, lon=6.88750, denom=10526, cx=540, cy=1200, y0=0, y1=1500),
+    # alpe-carte, fiche-waypoint (the sheet of a waypoint at L'Alpe d'Huez, map veiled above it): georeference only.
+    "alpe": dict(lat=45.09210, lon=6.07030, denom=10674, cx=540, cy=1200, y0=0, y1=1500),
     # rando-hiver-z14-* and fiche-ign-pentes: Le Tour.
     "letour": dict(lat=45.97860, lon=6.95670, denom=84059, cx=540, cy=1200, y0=0, y1=2400),
 }

@@ -42,6 +42,7 @@ ST = {
     "title_s": (36.75, 0.26, 500),  # titleSmall
     "label_l": (36.75, 0.26, 500),  # labelLarge
     "label_m": (31.5, 1.31, 500),  # labelMedium
+    "label_s": (28.875, 1.31, 500),  # labelSmall (the credits of the map)
     "box": (42.0, 0.39, 500),  # the boxes of the map
     "headline": (84.0, 0.0, 500),  # big figures (« 15,1 Mo », « 112,0 km »)
 }
@@ -126,29 +127,22 @@ def hatch_css(color, gap=9 * DP, width=2.4 * DP, bg="transparent"):
     return f"background:repeating-linear-gradient(-45deg,{color} 0 {width}px,{bg} {width}px {gap}px)"
 
 
-def status_bar(dark=False, time="5:17"):
-    """The system bar that comes back with a modal sheet (fiche-waypoint.jpg): time on the left, icons on the right."""
-    col = "#e8eef0" if dark else "#1b1b1b"
-    return (T(36, 58, time, "title_s", col, size=37) + icon(134, 42, "shield", 40, col, 0) +
-            icon(822, 42, "location_on", 42, col, 0) + icon(874, 42, "signal_cellular_alt", 44, col, 1) +
-            icon(928, 42, "wifi", 44, col, 1) + box(966, 28, 62, 30, "#3ddc84", 7) + box(1028, 36, 5, 14, "#3ddc84", 2))
-
-
 SCRIM = "rgba(0,0,0,.32)"
 
 # ---------------------------------------------------------------- legend pills of the map (Q 9)
-LEG_A = [("rgba(21,101,192,.47)", None), ("rgba(66,165,245,.41)", None), ("rgba(144,202,249,.41)", None),
-         ("rgba(229,57,53,.10)", "rgba(229,57,53,.80)")]
-LEG_B = [("rgba(46,125,50,.41)", None), ("rgba(192,202,51,.43)", None), ("rgba(251,140,0,.45)", None),
-         ("rgba(229,57,53,.41)", None)]
-LEG_C = [(None, None), (None, None), ("rgba(251,140,0,.04)", "rgba(251,140,0,.85)"),
-         ("rgba(229,57,53,.10)", "rgba(229,57,53,.80)")]
+# The swatches are the colours each class gives a white map in the blend « Produit » (compose_captures.PAL): what the
+# map shows where it is white, in both themes (the map stays light in the dark theme, only the chrome turns dark).
+# « aucun »: the red hatching on its faint red ground; C draws nothing where there is a network (white swatch).
+LEG_A = [("#BDD9FA", None), ("#D6EAFC", None), ("#EBF5FE", None), ("#FCEBEB", "#EA6161")]
+LEG_B = [("#B3E0B5", None), ("#EDEFA0", None), ("#FFD39A", None), ("#F7A6A4", None)]
+LEG_C = [("#FFFFFF", None), ("#FFFFFF", None), ("#FFFFFF", "#FC9D26"), ("#FCEBEB", "#EA6161")]
 WORDS = ["bon", "moyen", "faible", "aucun"]
 WORDS_ARCEP = ["très bonne", "bonne", "limitée", "aucune"]
 
 
-def pill(y, line1_icon, icon_color, line1, items, dark=False, x=30):
-    """A MapPill of two lines laid out by the browser (class flow): an icon and a title, then swatches and words."""
+def pill(y, line1_icon, icon_color, line1, items, dark=False, x=30, h=None):
+    """A MapPill of two lines laid out by the browser (class flow): an icon and a title, then swatches and words (a
+    word alone when its swatch is None). h: a fixed height (the pills of the route editor, capgeo.ROUTE_*)."""
     bg = D["box"] if dark else C["box"]
     on, onv = (D["on"], D["on_v"]) if dark else (C["on"], C["on_v"])
     sz, ls, wt = ST["box"]
@@ -156,36 +150,41 @@ def pill(y, line1_icon, icon_color, line1, items, dark=False, x=30):
     l1 = (f'<div class="row" style="gap:14px;height:52px"><span class="ms" style="font-size:54px;width:54px;'
           f'color:{icon_color};font-variation-settings:\'FILL\' 1">{line1_icon}</span>'
           f'<span style="font-size:{sz}px;letter-spacing:{ls}px;font-weight:{wt};color:{on}">{e(line1)}</span></div>')
-    l2 = "".join(f'<span class="sw" style="{st}"></span><span style="font-size:{bm[0]}px;letter-spacing:{bm[1]}px;'
-                 f'color:{onv};margin:0 22px 0 12px">{e(w)}</span>' for st, w in items)
+    l2 = "".join((f'<span class="sw" style="{st}"></span>' if st else '') +
+                 f'<span style="font-size:{bm[0]}px;letter-spacing:{bm[1]}px;color:{onv};'
+                 f'margin:0 22px 0 {12 if st else 4}px">{e(w)}</span>' for st, w in items)
     l2 = f'<div class="row" style="height:46px;margin-top:10px;margin-left:-4px">{l2}</div>'
-    return (f'<div class="flow" style="left:{x}px;top:{y}px;background:{bg};border-radius:34px;'
+    hh = f"height:{h}px;" if h else ""
+    return (f'<div class="flow" style="left:{x}px;top:{y}px;{hh}background:{bg};border-radius:34px;'
             f'padding:20px 8px 22px 26px;box-shadow:0 1px 3px rgba(0,0,0,.2)">{l1}{l2}</div>')
 
 
 def swatch_css(fill, hatch, dark=False):
-    edge = "rgba(255,255,255,.22)" if dark else "rgba(0,0,0,.14)"
-    if fill is None:
-        return f"box-shadow:inset 0 0 0 2px {edge}"
-    st = hatch_css(hatch, gap=5.5 * DP, width=1.6 * DP, bg=fill) if hatch else f"background:{fill}"
+    """A swatch of the legend: the colour of the class on a white map, the hatching at its size on the map (9 dp
+    apart, 2.4 dp wide), a thin edge so that the palest ones show on the pill."""
+    edge = "rgba(255,255,255,.30)" if dark else "rgba(0,0,0,.16)"
+    st = hatch_css(hatch, bg=fill) if hatch else f"background:{fill}"
     return f"{st};box-shadow:inset 0 0 0 2px {edge}"
 
 
-def legend_network(y, pal=LEG_A, title=f"Réseau {OPN} · appels", dark=False, words=WORDS):
+NET_TITLE = f"Réseau {OPN} · appels et SMS"
+
+
+def legend_network(y, pal=LEG_A, title=NET_TITLE, dark=False, words=WORDS, h=None, text=None):
     """The legend pill under the boxes of the map: the white MapPill of the boxes; a tap opens the sheet of the
-    layer. First line: what is drawn; second line: the four classes."""
-    items = [(swatch_css(f, h, dark), w) for (f, h), w in zip(pal, words)]
-    return pill(y, "cell_tower", D["teal"] if dark else C["teal"], title, items, dark)
+    layer. First line: what is drawn; second line: the four classes, or a text (« Pas encore calculé ici »)."""
+    items = [(None, text)] if text else [(swatch_css(f, hh, dark), w) for (f, hh), w in zip(pal, words)]
+    return pill(y, "cell_tower", D["teal"] if dark else C["teal"], title, items, dark, h=h)
 
 
-def legend_quiet(y, month="décembre", dark=False, show_off=True):
+def legend_quiet(y, month="décembre", dark=False, show_off=True, h=None):
     dots = ("background:radial-gradient(circle,#43a047 4.2px,transparent 5px) 2px 2px/16px 16px,"
             "rgba(67,160,71,.16);box-shadow:inset 0 0 0 4px #2e7d32")
     dash = "border:4px dashed #6b7478"
     rule = (hatch_css("rgba(142,36,170,.75)", gap=5.5 * DP, width=1.6 * DP, bg="rgba(142,36,170,.07)") +
             ";box-shadow:inset 0 0 0 4px #8e24aa")
     items = [(dots, "en vigueur")] + ([(dash, "autre saison")] if show_off else []) + [(rule, "règle")]
-    return pill(y, "pets", "#2e7d32", f"Quiétude · {month}", items, dark)
+    return pill(y, "pets", "#2e7d32", f"Quiétude · {month}", items, dark, h=h)
 
 
 # ---------------------------------------------------------------- the invented quiet zones and the lines

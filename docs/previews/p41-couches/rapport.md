@@ -1,6 +1,6 @@
 # P41.12 et P41.13 — Réseau mobile et zones de quiétude de la faune : rapport de conception
 
-Session cloud `p41-couches`, 2026-12-08. Consigne : `docs/BRIEF-p41-couches.md` de la branche
+Session cloud `p41-couches`, 2026-12-08 (corrections du contre-essai le 2026-12-09, § 12). Consigne : `docs/BRIEF-p41-couches.md` de la branche
 `conception/groupes-hierarchiques` (commit `c28eaa1`, version 0.4.293), § 3.6 de `docs/plan-propositions-2026-12.md`
 (propositions N15 et N16). Branche de travail : `claude/zealous-johnson-lidpin`. Le marqueur `.conception-privee` est
 resté à la racine ; ni le code de l'application, ni `version.properties`, ni le journal, le plan ou les décisions n'ont
@@ -9,10 +9,10 @@ resté à la racine ; ni le code de l'application, ni `version.properties`, ni l
 | Livré | Contenu |
 |---|---|
 | `docs/specs/calques-donnees.md` | La spec : calque de données (nouveau genre de calque), réseau mobile (mode Calculé, mode Carte ARCEP), zones de quiétude, téléchargement avec la zone, impression, vérifications, calage |
-| `docs/previews/p41-couches/index.html` | Les aperçus, refaits sur les captures réelles (§ 10) : 12 bandes, chacune « Aujourd'hui » (captures, clair et sombre) puis « Proposé » et ses variantes ; les questions concernées dans le titre de chaque bande |
-| `docs/previews/p41-couches/img/` | 36 PNG, un par écran proposé, 800 px de large (400 px CSS à l'échelle 2), 13,6 Mo en tout |
-| `docs/previews/p41-couches/assets/` | Captures composées (réseau calculé dessiné sous les boîtes, les boutons et les panneaux de l'application), vignettes des calques, images du calage (9,3 Mo) |
-| `docs/previews/p41-couches/questions.md` | 15 questions, la réponse A recommandée, l'image à regarder pour chacune |
+| `docs/previews/p41-couches/index.html` | Les aperçus, refaits sur les captures réelles (§ 10) puis corrigés (§ 12) : 12 bandes, chacune « Aujourd'hui » (captures, clair et sombre) puis « Proposé » et ses variantes ; les questions concernées dans le titre de chaque bande ; sous chaque image, ses crédits (§ 2.8) |
+| `docs/previews/p41-couches/img/` | 38 PNG, un par écran proposé, 800 px de large (400 px CSS à l'échelle 2), légende et crédits compris, 18,1 Mo en tout (256 couleurs, les couleurs unies de l'interface gardées exactement : § 12, D2) |
+| `docs/previews/p41-couches/assets/` | Captures composées (réseau calculé posé sous les boîtes, les boutons et les panneaux de l'application, en mode « Produit »), vignette du calque réseau, capture de P30, images du calage (8,7 Mo) |
+| `docs/previews/p41-couches/questions.md` | 16 questions, la réponse A recommandée, les images à regarder pour chacune |
 | `docs/previews/p41-couches/rapport.md` | Ce rapport |
 | `tools/p41-couches/` | Prototypes et scripts de mesure, avec leur mode d'emploi (`README.md`) |
 
@@ -28,22 +28,24 @@ resté à la racine ; ni le code de l'application, ni `version.properties`, ni l
    (§ 8) : les mesures sont faites sur des copies publiques des fichiers officiels (GitHub), et chaque fois dit.
 3. **Prototype du mode Calculé** (Python et numpy, `tools/p41-couches/reseau2.py`) sur les **antennes réelles** du
    fichier de l'ANFR du 03/12/2026 et le relief Terrarium, sur trois fenêtres (Chartreuse, Vercors, Cervières), puis
-   sur les deux vues des captures (Argentière et Le Tour, Chamonix) : temps, poids, grille (§ 4).
+   sur les vues des captures (Argentière et Le Tour, Chamonix, l'Aiguille du Midi) : temps, poids, grille (§ 4).
 4. **Calage contre la carte de l'ARCEP** à Cervières (Hautes-Alpes), seule carte réelle de l'ARCEP disponible ici
    (§ 4.4).
-5. **Aperçus**, refaits le même jour après le contrôle sur émulateur de la session principale (§ 10) : chaque écran
+5. **Aperçus**, refaits le même jour après le contrôle sur émulateur de la session principale (§ 10), puis corrigés
+   après son contre-essai (§ 12) : chaque écran
    part d'une **capture réelle** de l'application (`docs/previews/p41-captures`, émulateur 1080 × 2400 à 420 dpi,
    version 0.4.293). « Aujourd'hui » montre la capture telle quelle, en clair et en sombre ; « Proposé » la retouche :
    ce qui change est dessiné en HTML dans les pixels de la capture (Roboto aux tailles de Material 3, icônes Material
    Symbols, couleurs prélevées sur les captures), le reste est la capture, entière ou découpée. Le réseau est
    **calculé pour de vrai** sur les vues des captures, géoréférencées par leurs boîtes de coordonnées et d'échelle :
    « Rando Hiver » au zoom 14 au-dessus d'Argentière et OpenStreetMap à Chamonix (antennes de l'ANFR, relief
-   Terrarium, carte SIM Free), dessiné sous les boîtes, les boutons et les panneaux. Les zones de quiétude,
-   l'itinéraire et les membres du groupe sont **inventés**. PNG faits avec Playwright, un par écran.
+   Terrarium, carte SIM Free), dessiné sous les boîtes, les boutons et les panneaux, en mode de fusion « Produit » (la
+   carte multipliée par la couleur de la classe). Les zones de quiétude, l'itinéraire et les membres du groupe sont
+   **inventés**. PNG faits avec Playwright, un par écran, chacun avec la ligne de crédits de ce qu'il montre (§ 2.8).
 6. **Spec** `docs/specs/calques-donnees.md`, **questions** `questions.md`.
-7. **Prototypes** rangés sous `tools/p41-couches/` (`README.md`) : relancés, ils redonnent `index.html`, `assets/`
-   et les 36 PNG de `img/` à l'octet près (vérifié avant le push ; seul le temps de calcul noté dans les grilles
-   change).
+7. **Prototypes** rangés sous `tools/p41-couches/` (`README.md`) : relancés de zéro le 2026-12-09 (grilles des trois
+   vues, itinéraire, captures composées, page, rendu, réduction), ils redonnent `index.html`, `assets/` et les 38 PNG
+   de `img/` à l'octet près ; seul le temps de calcul noté dans les grilles change.
 
 ## 2. Sources vérifiées
 
@@ -135,7 +137,8 @@ officiel, fichier ou rapport d'un tiers) ; **S** supposé ou extrapolé. Les num
 ### 2.4 Message type à Biodiv'Sports (question 15)
 
 À envoyer par la page de contact de Biodiv'Sports ou de la LPO Auvergne-Rhône-Alpes (adresse non vérifiée : le site
-était fermé à la session). À compléter : signature et adresse de réponse.
+était fermé à la session), par l'utilisateur, s'il tranche la question 15 en A. À compléter : signature et adresse de
+réponse. Revu après le contre-essai (§ 12) : il dit ce que la conception fait.
 
 > Objet : utilisation des zones sensibles de Biodiv'Sports dans une application de randonnée hors ligne
 >
@@ -146,13 +149,16 @@ officiel, fichier ou rapport d'un tiers) ; **S** supposé ou extrapolé. Les num
 > randonneurs les voient en préparant une sortie et sur le terrain, même sans réseau.
 >
 > Ce que l'application ferait :
-> - elle interrogerait votre API (`/api/v2/sensitivearea/`, par rectangle, `period=ignore`) seulement pour les zones
->   que l'utilisateur prépare, et mettrait à jour par `updated_after`, sans requêtes répétées ;
-> - elle garderait les zones sur le téléphone avec les cartes hors ligne de l'utilisateur, sans les republier ailleurs ;
-> - elle montrerait les zones actives selon le mois, la fiche de chaque zone avec ses recommandations, un lien
->   « En savoir plus » vers votre page, et préviendrait quand un itinéraire en traverse une, avec la possibilité de
+> - elle interrogerait votre API (`/api/v2/sensitivearea/`, par rectangle, `period=ignore`) pour les zones hors ligne
+>   que l'utilisateur enregistre et, quand le calque est affiché en ligne, pour l'écran consulté : au plus une requête
+>   par case d'environ 28 km de côté et par jour, la mise à jour passant par `updated_after` ;
+> - elle garderait les zones sur le téléphone avec les cartes hors ligne de l'utilisateur (sept jours seulement pour
+>   celles vues en ligne hors d'une zone enregistrée), sans les republier ailleurs ;
+> - elle montrerait les zones actives selon le mois, la fiche de chaque zone avec ses recommandations et un lien
+>   « Page de la zone » vers votre page, et préviendrait quand un itinéraire en traverse une, avec la possibilité de
 >   la contourner ;
-> - elle citerait « Données Biodiv'Sports » et la date des données sur la carte, dans la fiche et à l'impression.
+> - elle citerait « Biodiv'Sports » dans les crédits de la carte, « Données Biodiv'Sports » et la date des données
+>   dans la fiche du calque et dans celle de chaque zone (avec la structure qui l'a saisie), et sur la page imprimée.
 >
 > Mes questions : acceptez-vous cet usage, y compris le stockage hors ligne ? Sous quelle licence ou quelles
 > conditions les données sont-elles diffusées ? Quelle mention souhaitez-vous ? Y a-t-il des limites d'usage de l'API
@@ -181,9 +187,9 @@ officiel, fichier ou rapport d'un tiers) ; **S** supposé ou extrapolé. Les num
 | Jeu | Accès retenu (Q 13 A) | Licence | Poids | Rythme |
 |---|---|---|---|---|
 | Antennes ANFR | Fichier France préparé chaque mois par la CI, publié en release, téléchargé une fois | Licence Ouverte 2.0, « ANFR » et la date | 2,5 Mo pour la France | Mensuel (source hebdomadaire) |
-| Cartes ARCEP | Tuiles de classes au zoom 12 préparées chaque trimestre par la CI, prises avec la zone | Licence Ouverte, « Arcep, Mon Réseau Mobile » et le trimestre | Source 1,3 Go pour la 4G ; ≈ 0,5 à 1 Mo pour 9 couches d'une zone de 20 × 20 km (S) | Trimestriel |
+| Cartes ARCEP | Tuiles de classes au zoom 12 préparées chaque trimestre par la CI, prises avec la zone | Licence Ouverte, « Arcep, Mon Réseau Mobile » et le trimestre | Source 1,3 Go pour la 4G ; ≈ 40 Ko par tuile de 6,8 km avec ses 10 couches (R sur les classes du calcul, borne haute), 0,4 à 0,6 Mo pour une zone de 20 × 20 km (§ 4.5) | Trimestriel |
 | Biodiv'Sports | API, par rectangle, depuis l'application | **Aucune trouvée** (Q 15) | Quelques dizaines de Ko par massif (S) | Continu |
-| Altitudes du calcul | Tuiles Terrarium, la source d'altitudes que ToolMap utilise déjà | Données ouvertes (Terrain Tiles) | 128 à 147 Ko par tuile (R) ; ≈ 5 Mo pour une petite zone ou un écran (la marge de 30 km domine), effacés après le calcul (§ 4.5) | — |
+| Altitudes du calcul | Tuiles Terrarium, la source d'altitudes que ToolMap utilise déjà | Sources ouvertes réunies par Mapzen ; « Mapzen, AWS Open Data Terrain Tiles » et les sources (§ 2.8) | 128 à 147 Ko par tuile (R) ; ≈ 5 Mo pour une petite zone ou un écran (la marge de 30 km domine), effacés après le calcul (§ 4.5) | — |
 
 ### 2.7 Liste des sources
 
@@ -219,6 +225,47 @@ officiel, fichier ou rapport d'un tiers) ; **S** supposé ou extrapolé. Les num
 - [30] https://github.com/CouLiBaLy-B/lpo_data_AI, `data/sensitive_areas.db`
 - [31] Altitudes : `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png` (Terrain Tiles, données ouvertes ; joignable, R)
 - [32] BRouter, paramètre `polygons` : `data/src/main/aidl/btools/routingapp/IBRouterService.aidl` du dépôt ToolMap (lignes 29 à 31)
+- [33] https://cartes.gouv.fr/aide/fr/partenaires/ign/generalites-ign/actualites/2026-10-mises-a-jour/ (lu par sa source : https://github.com/IGNF/cartes.gouv.fr-documentation, `content/fr/partenaires/ign/generalites-ign/actualites/2026-10-mises-a-jour.md`) ; https://cartes.gouv.fr/aide/fr/partenaires/ign/representations-cartographiques-souveraines/creation-cles-donnees-scan/introduction/
+- [34] https://cartes.gouv.fr/aide/fr/partenaires/ign/generalites-ign/actualites/2026-07-plan-ign-hd-et-sentiers/
+- [35] https://data.geopf.fr/annexes/ressources/documentation/conditions-de-licence.pdf (fermé ; extraits de recherche) ; https://www.ffrandonnee.fr/informations-calcul-droit-reproduction-ign-annee-2022 ; https://www.ign.fr/publications-de-l-ign/institut/Conferences-ligne/210211_Offre_Carto_Numerique/faq_plan_ign_vecteur_tuile.pdf
+- [36] https://github.com/IGNF/cartes.gouv.fr-entree-carto, `public/data/entreeCarto.json` (carte des pentes : producteur, accès sans clé) ; https://www.data.gouv.fr/pages/legal/licences/etalab-2.0
+- [37] https://www.openstreetmap.org/copyright ; https://blog.openstreetmap.org/2020/06/25/new-licence-for-the-standard-style-tiles-from-openstreetmap-org/ ; https://osmfoundation.org/wiki/Licence/Attribution_Guidelines ; https://operations.osmfoundation.org/policies/tiles/
+- [38] https://github.com/yvecai/opensnowmap.org (`www.opensnowmap.org/iframes/about.eng.html`, `iframes/data.html`) ; https://github.com/yvecai/mapnik-opensnowmap.org (`pistes-carto/licence.txt`)
+- [39] https://www.ign.fr/files/default/2020-07/2019-12_cp_yeti-skitourenguru.pdf ; https://cartes.gouv.fr/rechercher-une-donnee/dataset/PETZL_TRACES-RANDO-HIVERNALE (fermé) ; https://cartes.gouv.fr/aide/fr/partenaires/ign/generalites-ign/actualites/2026-10-scan25/
+- [40] https://github.com/tilezen/joerd/blob/master/docs/attribution.md ; https://registry.opendata.aws/terrain-tiles/
+- [41] https://github.com/ARCEP-dev/Mon-Reseau-Mobile-v2 (README, « Licences ») ; https://www.data.gouv.fr/datasets/mon-reseau-mobile (fermé)
+
+### 2.8 Fonds et données des images : origine, licence, dépôt public
+
+Relevé du 2026-12-09, fait pour le contre-essai (§ 12, D22). Les pages de l'IGN et de cartes.gouv.fr étaient fermées à
+la session (§ 8) : leurs textes sont lus dans les sources publiques des sites officiels sur GitHub et dans des
+extraits de recherche, chaque fois dit. Sous chaque image d'`index.html`, une ligne dit désormais les crédits de ce
+qu'elle montre ; la carte de l'aperçu 07-A montre en plus les crédits de l'application (spec § 3.1).
+
+| Fond ou donnée | Producteur | Licence | Dans un dépôt public | Crédit sous l'image | Images |
+|---|---|---|---|---|---|
+| **SCAN 25 Touristique** (« Cartes IGN », fond de « Rando Hiver ») | IGN, avec des données de partenaires (FFRandonnée, Club vosgien, collectivités ; traces hivernales de la Fondation Petzl depuis l'édition d'octobre 2026) [33][34] | **Pas libre** : l'IGN le dit « pas libre de droit » ; flux « en accès non libre », clé personnelle ; une reproduction en illustration relève de la licence de « reproduction graphique », avec redevance [33][35] (L ; texte de la licence non lu, § 5) | **Non sans accord de l'IGN** (question 16) | « SCAN 25 Touristique et IGN Pentes © IGN » | toutes les images sur « Rando Hiver » : 03-A, B, C et sans légende, 04 sauf 04-plus-donnees, 05, 07, 08-fiche-calque-quietude, 08-zones-affichees, 12 |
+| **IGN Pentes** (« Carte des pentes ») | IGN, d'après le RGE ALTI au pas de 5 m ; servie sans clé [36] | Licence Ouverte 2.0, déduite : données publiques de l'IGN sous Etalab 2.0 depuis 2021 sauf droits de tiers, RGE ALTI sous Licence Ouverte, CGU de cartes.gouv.fr [36] (L ; aucune mention propre à la couche, S) | Oui, avec le crédit | « IGN Pentes © IGN » | images sur « Rando Hiver », 04-plus-donnees, 10-A et sombre, vignette de 02 |
+| **OpenStreetMap** (tuiles standard) | Contributeurs d'OpenStreetMap ; tuiles de la fondation OSM, style OpenStreetMap Carto [37] | Données ODbL ; tuiles : « œuvre produite » sous ODbL depuis le 1er juillet 2020 [37] (L) | Oui, avec « © contributeurs OpenStreetMap » | « OpenStreetMap © contributeurs OpenStreetMap (ODbL) » | 03-A-osm et sombre, 04-plus-donnees, 06, 08-fiche-zone et menu, 09, 10-A et sombre |
+| **Pistes Layer** d'OpenSnowMap (calque de « Rando Hiver ») | Yves Cainaud et contributeurs, d'après OpenStreetMap [38] | Données ODbL ; tuiles « CC-BY-SA » d'après le site (version non dite), mais le style est sous CC BY-NC-SA 4.0 dans son dépôt : à éclaircir [38] (L) | Oui, avec le crédit, de préférence sous CC BY-SA (sans usage commercial si la licence du style vaut pour les tuiles) | « Pistes Layer © www.opensnowmap.org (CC BY-SA), données © contributeurs OpenStreetMap (ODbL) » | images sur « Rando Hiver », vignette de 02 |
+| **SnowBase Map** d'OpenSnowMap (`base_snow_map`) | Idem [38] | Contenu « CC-BY-SA » ; mais les conditions de tuiles du site n'ouvrent aux tiers que la couche des pistes sans relief : la carte de base est « trop gourmande » pour être partagée [38] (L) | Oui pour le droit d'auteur, avec le crédit ; voir la remarque ci-dessous | « SnowBase Map © www.opensnowmap.org » | 04 sauf 04-plus-donnees, 08-fiche-calque-quietude, 08-zones-affichees, vignette de 02 |
+| **Traces de ski de randonnée de Yéti** (`Traces_ski_yeti_api`, WMS de l'ENSG) | Fondation Petzl avec Skitourenguru (traces), outil Yéti de l'ENSG ; l'IGN les publie aussi (« PETZL Traces de randonnée hivernale ») [39] | **Aucune trouvée** (onglet licence du jeu et conditions du WMS non lus, § 5) [39] | **Non tant que ce n'est pas éclairci** (question 16) | « traces de ski de randonnée de Yéti (ENSG) » | images sur « Rando Hiver », vignette de 02 |
+| **Relief Terrarium** (AWS Terrain Tiles) | Mapzen (Joerd), hébergé par AWS Open Data ; en France : EU-DEM (Copernicus), SRTM, GMTED, ETOPO1 [40] | Pas de licence unique : domaine public (SRTM, GMTED, ETOPO1), EU-DEM avec attribution, etc. [40] (L) | Oui, avec l'attribution ; celle de l'application, « Mapzen, AWS Open Data Terrain Tiles » (`ThirdParty.kt`), la liste complète des sources est dans [40] | « relief Mapzen, AWS Open Data Terrain Tiles » | réseau calculé (03, 04, 05, 06, 09, vignettes de 02), 13 |
+| **Antennes de l'ANFR** (fichier du 03/12/2026) | ANFR [12] | Licence Ouverte 2.0 [12] (L) | Oui, avec « ANFR » et la date | « antennes de l'ANFR (fichier du 03/12/2026) » | réseau calculé, 06, 13-calage-calcul et accord |
+| **Cartes de l'ARCEP** « Mon Réseau Mobile » (2026 T2) | Opérateurs, cartes publiées et contrôlées par l'Arcep ; polygones de Cervières extraits par le projet tracesblanches [15] | Licence Ouverte (fiche data.gouv non lue) ; les logos de l'Arcep ne se réutilisent pas sans accord [41][17] (L) | Oui, avec « Arcep, Mon Réseau Mobile » et la date, sans logo | « Couverture : ARCEP, Mon Réseau Mobile (situation au 30/06/2026), polygones extraits par le projet tracesblanches » | 13-calage-arcep et accord, vignette de 02-B |
+| Zones de quiétude, fiches de zone, itinéraire, trace, membres du groupe | Inventés pour l'aperçu | — | Oui | « Zones de quiétude inventées pour l'aperçu », etc. | 07, 08, 09, 11, 12 |
+
+- **Ce qui ne peut pas rester tel quel sans réponse** : le SCAN 25 et les traces de Yéti. Ils sont aussi dans les
+  captures de `p41-captures` (fonds « Rando Hiver ») et dans des aperçus plus anciens du dépôt (P14, P20, P23, P25,
+  P26, pages « design ») : la **question 16** demande à l'utilisateur ce qu'il en fait.
+- **Pour les captures de `p41-captures`** : une capture sur « Rando Hiver » prend les crédits du SCAN 25, d'IGN
+  Pentes, de Pistes Layer, des traces de Yéti, et de SnowBase Map quand elle est allumée ; une capture sur
+  OpenStreetMap, celui d'OpenStreetMap, plus celui d'IGN Pentes quand le calque est allumé (puce « © OSM · IGN »).
+- **À signaler, hors de cette conception** : SnowBase Map est une carte intégrée de ToolMap, enregistrable avec les
+  zones, alors que les conditions de tuiles d'OpenSnowMap ne l'ouvrent pas aux applications tierces [38] ; l'écart
+  connu d'OpenStreetMap (préchargement interdit par sa politique, gardé par décision de l'utilisateur du 2026-10-16,
+  `docs/specs/performance.md` § 4) est du même genre. Rien n'est changé ici : c'est à la session principale de le
+  porter à l'utilisateur.
 
 ## 3. Ce que la conception retient
 
@@ -331,27 +378,43 @@ OpenStreetMap aux zooms 0 à 19, 30 pour IGN Pentes aux zooms 1 à 16).
 |---|---|---|---|
 | Cartes (IGN Pentes, OpenStreetMap) | 562 tuiles à télécharger, 44 déjà stockées | 15,1 Mo | R (capture de l'application) |
 | Altitudes du calcul (zoom 12 dans le cadre, 11 dans la marge de 30 km) | 1 + 36 tuiles Terrarium | **5,3 Mo**, effacés après le calcul | R (tailles réelles des 37 tuiles) |
-| Niveaux calculés gardés | 41 × 40 cases × 9 couches, deflate après différence horizontale | **≈ 5 Ko** (4,4 Ko au pas de 2 dB, 5,9 Ko au pas de 1 dB) | R (niveaux du prototype sur le cadre) |
+| Niveaux calculés gardés | 37 × 41 cases au zoom 12 × 10 couches, 1 octet par case, deflate après différence horizontale | **≈ 3 Ko** (2,9 Ko au pas de 2 dB, 4,0 Ko au pas de 1 dB) | R (niveaux du prototype sur les cases du cadre) |
 | Zones de quiétude | aucune dans le cadre (zones inventées, ailleurs) | ≈ 0 | S |
 | Fichier des antennes de France | n'appartient à aucune zone : téléchargé une fois à l'ajout du calque (spec § 3.3, § 3.5) | 0 (2,5 Mo une seule fois) | R |
 | **Total téléchargé** (total du panneau) | | **20,4 Mo** : 15,1 + 5,3 ; gardé : ≈ 15,1 Mo | |
 
 - Correction du premier rapport : le cadre du Vercors comptait dans la zone « 364 sites (114 Ko) » du fichier des
   antennes, qui n'appartient à aucune zone (relevé par la session principale, § 10).
+- Correction du contre-essai (§ 12, D16) : les niveaux gardés étaient comptés sur 41 × 40 cases et 9 couches ; le
+  cadre couvre 37 × 41 cases au zoom 12, et les couches sont 10 (Orange, SFR, Bouygues Telecom, Free et « Tous les
+  réseaux », chacun pour « Appels et SMS » et pour « Internet »).
+- **Tuile pleine** (256 × 256 cases au zoom 12), une couche : 13,6 Ko au pas de 2 dB et 17,4 Ko au pas de 1 dB sur la
+  vue d'Argentière et du Tour, 12,8 et 17,1 Ko sur celle de Chamonix (R : octets par case des grilles des aperçus,
+  fois 65 536, moyenne des 10 couches). D'où les 13 et 17 Ko de la spec § 4.4.
 - La marge de 30 km fait presque tout le poids des altitudes : « Calculer ici » pour l'écran « Rando Hiver » (Q 7) :
   35 tuiles, **5,0 Mo** (R) ; une petite zone ou un écran demandent ≈ 5 Mo, une grande zone un peu plus.
-- Mode Carte ARCEP, zone de 20 × 20 km : 9 à 16 tuiles au zoom 12 par couche, presque uniformes : de l'ordre de 0,5 à
-  1 Mo pour les 9 couches (S ; à mesurer par le workflow). Ordre de grandeur réel : 46 Ko pour l'union « aucun réseau »
-  de Cervières en 1 bit, z8 à z14 (R, § 2.2).
+- **Mode Carte ARCEP** (§ 12, D16) : une **tuile** est un carré de 256 × 256 cases au zoom 12 (6,8 km de côté à 45° N,
+  cases de ≈ 27 m) ; elle se télécharge avec ses **10 couches**, pour changer d'opérateur ou d'usage hors ligne. Faute
+  de carte de l'ARCEP par opérateur, mesure sur les classes du calcul de la vue d'Argentière et du Tour (une valeur de
+  0 à 3 par case, PNG de 2 bits) : 2 994 o (« Tous les réseaux », appels), 3 478 o (Orange, appels), 4 546 o (Free,
+  appels) et 4 567 o (Free, Internet) par tuile et par couche, ≈ 3,9 Ko en moyenne, donc **≈ 39 Ko par tuile** pour
+  les 10 couches (R ; borne haute : les cartes de l'ARCEP, faites de grands polygones, sont plus lisses). D'où :
+  l'écran de l'aperçu 04 (6 tuiles) ≈ 0,2 Mo ; le cadre de l'aperçu 10 (1 tuile) ≈ 40 Ko ; une zone de 20 × 20 km
+  (9 à 16 tuiles) 0,4 à 0,6 Mo. Ordre de grandeur d'une vraie carte : 46 Ko pour l'union « aucun réseau » de
+  Cervières en 1 bit, 174 tuiles de z8 à z14 (R, § 2.2). À remesurer par le workflow (P41.12.7).
 
 ### 4.6 L'itinéraire de l'aperçu
 
 L'itinéraire des aperçus `img/09-itineraire-*.png` n'est pas calculé par BRouter (absent du conteneur) : il est tracé à
-la main sur la capture « Rando Hiver », du fond de la vallée (1236 m) à 2002 m, puis mesuré sur le relief Terrarium,
-avec le temps de marche DIN 33466 (4 km/h, 300 m/h en montée, 500 m/h en descente) : 2,59 km, ↑ 759 m, 2 h 51 ; il
-traverse la zone de tétras-lyre (inventée) sur 793 m et la réserve sur 234 m. Le détour, tracé de même autour de la
-zone : 2,67 km, ↑ 797 m, ↓ 37 m, 3 h 04, encore 285 m dans la réserve. Il illustre le panneau ; le comportement réel
-de BRouter avec `polygons` et un poids est à vérifier au codage (P41.13.4).
+la main sur les chemins de la carte OpenStreetMap de `itineraire-vide.jpg` (Chamonix, le panneau « Itinéraire » réel),
+puis mesuré sur le relief Terrarium, avec le temps de marche DIN 33466 (4 km/h, 300 m/h en montée, 500 m/h en
+descente) : **493 m, ↑ 88 m, ↓ 0 m, 21 min**, de 1 062 m à 1 152 m ; il traverse la zone de chamois « Pierre à
+Ruskin » (inventée, décembre à mars, 2,8 ha) sur **74 m**. Le détour par la piste à l'est, tracé et mesuré de même :
+**541 m, ↑ 88 m, 22 min**, hors de la zone, soit 48 m et 1 min de plus. Les longueurs sont écrites au mètre, comme
+l'application (« %d m », `TrackFormat`). Il illustre le panneau ; le comportement réel de BRouter avec `polygons` et
+un poids est à vérifier au codage (P41.13.4). L'itinéraire d'avant, tracé sur « Rando Hiver » (2,59 km, une réserve
+traversée), est retiré (§ 12). La trace de l'aperçu 12, tracée de même sur « Rando Hiver » : 2 448 m, ↑ 617 m, 2 h 22,
+dont 244 m dans la zone de tétras-lyre « Pierre à Bosson » (inventée).
 
 ## 5. Ce qui n'a pas pu être vérifié
 
@@ -366,6 +429,10 @@ de BRouter avec `polygons` et un poids est à vérifier au codage (P41.13.4).
 - **Comportement de BRouter** avec des polygones pondérés (l'interface les accepte ; leur effet sur un vrai
   itinéraire n'est pas essayé, BRouter n'étant pas dans le conteneur).
 - **Impression** : que `PrintLayers` dessine les calques de données par le même intercepteur (spec § 7).
+- **Licences des fonds** (§ 2.8) : le texte de la licence de l'IGN (`conditions-de-licence.pdf` de data.geopf.fr),
+  l'onglet « licence » du jeu « PETZL Traces de randonnée hivernale » de cartes.gouv.fr et des conditions d'usage du
+  WMS de Yéti (ENSG) n'ont pas pu être lus ; la gratuité de la reproduction graphique sous un seuil de surface n'est
+  connue que par une note de la FFRandonnée sur l'année 2022.
 - **Ce qui demande le téléphone de l'utilisateur** :
   - comparer le calque calculé et la carte de l'ARCEP aux barres de réseau du téléphone pendant une sortie, en notant
     quelques points (lieu, opérateur, barres, appel possible ou non) ;
@@ -382,18 +449,18 @@ réseau mobile.
 
 | Tâche | Contenu | Critères d'acceptation |
 |---|---|---|
-| **P41.12.1** Socle des calques de données | Sources intégrées `toolmap-data:<jeu>`, `DataLayerInterceptor` (`https://donnees.toolmap.local/<jeu>/{z}/{x}/{y}?…`), `LayerConfig.dataParams`, groupe « Données ouvertes » de « Cartes disponibles » (Q 8), dossier `datasets/`, fiche du calque avec la date des données, pastille de légende (Q 9) | Tests JVM : aller-retour des réglages, 404 sans donnée, aucune tuile stockée ; `*RenderTest` de « Cartes disponibles » et de la fiche conformes aux aperçus 02 et 04 ; espace de travail et favoris gardent les réglages ; contrôle sur émulateur vert ; aucune erreur silencieuse (`Problems`) |
+| **P41.12.1** Socle des calques de données | Sources intégrées `toolmap-data:<jeu>`, `DataLayerInterceptor` (`https://donnees.toolmap.local/<jeu>/{z}/{x}/{y}?…`), `LayerConfig.dataParams`, groupe « Données ouvertes » de « Cartes disponibles » (Q 8), dossier `datasets/`, fiche du calque avec la date des données, pastille de légende (Q 9), source dans les crédits de la carte (« ANFR », « ARCEP », « Biodiv'Sports », spec § 3.1) | Tests JVM : aller-retour des réglages, 404 sans donnée, aucune tuile stockée, crédits de la carte (`Credits.short`) avec la source du calque ; `*RenderTest` de « Cartes disponibles » et de la fiche conformes aux aperçus 02 et 04 ; espace de travail et favoris gardent les réglages ; contrôle sur émulateur vert ; aucune erreur silencieuse (`Problems`) |
 | **P41.12.2** Fichier France des antennes | Workflow `donnees-anfr.yml` (mensuel) : CSV de l'ANFR → fichier compact (un point par support et opérateur, sans « Projet approuvé »), release `donnees-anfr-<date>` jamais effacée par le ménage des releases ; côté application : téléchargement, `datasets/reseau.db`, mise à jour au-delà d'un mois ; facultatif : hauteurs d'antenne du jeu de plus de 5 W | Fichier ≤ 3 Mo en gzip, 125 000 à 140 000 points ; test d'analyse sur un extrait du CSV (`src/test/resources`) ; champ manquant ou format changé → `Problems.expected`, pas de plantage ; attribution « ANFR » et date dans la fiche |
 | **P41.12.3** Brique d'horizon `RayHorizon` (avec P41.5) | `fr.toolmap.core.terrain.RayHorizon` : rayons, courbure k (paramètre), hauteurs d'observateur et de cible, secteur, sortie « angle manquant » et distance de l'obstacle (spec § 4.3) ; à faire avec la session `p41-relief` | Tests JVM : plateau plat, cône, mur (valeurs exactes) ; la vue de P41.5 et le réseau lisent la même brique ; parité au bit près avec Rust (`EngineParityTest`) |
-| **P41.12.4** Modèle radio et tuiles de niveaux | Référence Kotlin du budget (Hata, J(v), diagramme, PIRE, seuils) avec tables calculées par Kotlin, moteur Rust (ADR-119), tuiles de niveaux au zoom 12 (pas de 1 ou 2 dB), 9 couches, travail en arrière-plan | Cas d'école (espace libre exact, J(v) de l'UIT, mur de 500 m → Aucun, Hata publié) ; parité au bit près ; sur Cervières, mêmes chiffres que le prototype à ± 1 point ; temps mesuré sur l'émulateur pour la zone d'essai, consigné ; repli Kotlin signalé si le moteur refuse |
+| **P41.12.4** Modèle radio et tuiles de niveaux | Référence Kotlin du budget (Hata, J(v), diagramme, PIRE, seuils) avec tables calculées par Kotlin, moteur Rust (ADR-119), tuiles de niveaux au zoom 12 (pas de 1 ou 2 dB), 10 couches, travail en arrière-plan | Cas d'école (espace libre exact, J(v) de l'UIT, mur de 500 m → Aucun, Hata publié) ; parité au bit près ; sur Cervières, mêmes chiffres que le prototype à ± 1 point ; temps mesuré sur l'émulateur pour la zone d'essai, consigné ; repli Kotlin signalé si le moteur refuse |
 | **P41.12.5** Dessin du réseau | Palette (Q 2), interpolation et seuils au dessin, antennes à partir du zoom 13 et leur fiche, menus « Opérateur » (Q 3) et « Usage », mode Calculé ou Carte ARCEP (Q 1, Q 14), impression | Rendus conformes aux aperçus 03, 04 et 06 ; changer de palette ne recalcule rien ; la page imprimée porte la ligne du calque ; contrôle sur émulateur |
 | **P41.12.6** Téléchargement avec la zone | Ligne « Données » d'« Enregistrer une zone », étape « Calcul du réseau mobile » dans « Téléchargements », ligne « Données ouvertes » de « Stockage », « Mettre à jour », âge des données (3 et 6 mois), « Calculer ici » (Q 7) | Rendu conforme à l'aperçu 10 ; zone enregistrée puis mode avion : les deux calques s'affichent ; altitudes du calcul effacées après ; poids annoncé à ± 20 % du poids réel |
 | **P41.12.7** Mode Carte ARCEP | Workflow `donnees-arcep.yml` (trimestriel) : GeoPackage → tuiles de classes au zoom 12, une couche par opérateur et usage plus « Tous les réseaux », release `donnees-arcep-<trimestre>` ; côté application : tuiles de la zone, légende de l'ARCEP, attribution | Comparaison d'un département avec les GeoPackage (surfaces par classe à ± 1 %) ; temps et poids du workflow consignés ; fiche « Carte ARCEP du <date> » ; rendu conforme à l'aperçu 04 (ARCEP) |
-| **P41.12.8** Au point central | Ligne « Réseau ici » du menu du point central, « Réseau le plus proche » (Q 10) avec repère et guidage | Tests JVM de la recherche (case la plus proche, 5 km au plus, dénivelé) ; rendu conforme aux aperçus 05 ; « Pas calculé ici » sans donnée |
+| **P41.12.8** Au point central | Ligne « Réseau ici » du menu du point central, « Réseau le plus proche » (Q 10) avec repère et guidage | Tests JVM de la recherche (case la plus proche, 5 km au plus, dénivelé) ; rendus conformes aux aperçus 05 ; sans donnée, « Réseau pas encore calculé ici » et « Calculer ici » avec le poids (aperçu 05-point-central-pas-calcule) |
 | **P41.12.9** Calage du mode Calculé | Une dizaine de zones de montagne et de moyenne montagne contre les cartes de l'ARCEP ; PIRE et seuils par technologie ; essai d'une perte de forêt et d'ITM ; mêmes constantes en Kotlin et en Rust | Objectif proposé : accord point par point ≥ 85 % sur l'ensemble (80 % au départ à Cervières), surfaces « aucun » à ± 5 points ; tableau consigné dans la spec ; puis relevés de l'utilisateur sur le terrain |
 | **P41.12.10** Membre silencieux (Q 11) | Mention « Dernière position sans réseau (calcul) » dans la liste des membres du partage | Test JVM (position dans une case Aucun pour tous les réseaux) ; rendu conforme à l'aperçu 11 ; rien n'est envoyé aux autres membres |
 | **P41.13.1** Client Biodiv'Sports | Requêtes par rectangle (`period=ignore`, `page_size=1000`, `fields`), mise à jour par `updated_after`, `datasets/quietude.db`, espèces et pratiques ; licence selon Q 15 (accord écrit avant toute release) | Analyse d'une réponse d'exemple (`src/test/resources`) ; géométrie invalide ou champ manquant → `Problems.expected` ; règles d'usage des serveurs respectées (`performance.md`) ; mention « Données Biodiv'Sports » et date |
-| **P41.13.2** Dessin et fiches | Zones actives vertes, hors période (Q 4), réglementaires violettes, mois (Q 5), pratiques, fiche d'une zone (barre des douze mois, « En savoir plus », « Éviter ») | Tests JVM des périodes (décembre à juin, à cheval sur l'année) et du point dans un polygone (trous, multipolygones) ; rendus conformes aux aperçus 07 et 08 |
+| **P41.13.2** Dessin et fiches | Zones actives vertes, hors période (Q 4), réglementaires violettes, mois (Q 5), pratiques, fiche d'une zone (distance et cap jusqu'au bord, ou « Vous êtes dans cette zone » ; barre des douze mois ; structure et date des données ; « Page de la zone » dans le ⋮) | Tests JVM des périodes (décembre à juin, à cheval sur l'année) et du point dans un polygone (trous, multipolygones) ; rendus conformes aux aperçus 07 et 08 ; « Biodiv'Sports » dans les crédits de la carte |
 | **P41.13.3** Téléchargement avec la zone | Ligne « Zones de quiétude » de la ligne « Données », mise à jour (6 mois) | Zone enregistrée puis mode avion : zones et fiches présentes ; poids annoncé à ± 20 % |
 | **P41.13.4** Itinéraire | Message du panneau (zones actives traversées, zones réglementaires), « Voir », « Éviter » par `polygons` de BRouter avec un poids (Q 6) | Test JVM de l'intersection itinéraire et zones ; sur l'émulateur avec BRouter (`tools/emulator/brouter-setup.sh`) : un itinéraire qui traverse une zone la contourne après « Éviter », et le dit s'il ne peut pas ; rendus conformes aux aperçus 09 |
 | **P41.13.5** Alerte d'entrée (Q 12) | Option éteinte d'office : alerte à l'entrée d'une zone active pendant l'enregistrement ou le suivi, par le mécanisme des alertes (P22) | Test JVM de l'entrée (hystérésis, une alerte par zone) ; rendu conforme à l'aperçu 12 ; essai sur le téléphone, écran éteint (utilisateur) |
@@ -435,6 +502,9 @@ réseau mobile.
 - **Fermés aussi**, essayés pour le fond des aperçus : tile.opentopomap.org, tile.openstreetmap.org (et les cartes
   IGN, par data.geopf.fr) ; d'où, d'abord, un fond de relief dessiné à partir des altitudes. Les aperçus refaits
   partent des captures réelles de la session principale (§ 10), qui portent les vraies cartes.
+- **Refusés à la lecture des licences** (§ 2.8, outil de lecture des pages) : geoservices.ign.fr, cartes.gouv.fr ;
+  lues à la place par leurs sources publiques sur GitHub (documentation de cartes.gouv.fr, configuration de son
+  visualiseur, sites d'OpenSnowMap et d'OpenStreetMap, Joerd).
 - **Non sondés** : api3.geo.admin.ch, api.ensg.eu, neogeo-arcep.ataraxie.fr.
 - **Joignables** : github.com, raw.githubusercontent.com, s3.amazonaws.com (altitudes Terrarium), PyPI,
   fonts.googleapis.com, recherche web.
@@ -458,7 +528,8 @@ La session principale a comparé les aperçus du commit `0010de6` à l'applicati
 APK de debug 0.4.293, thèmes clair et sombre) et relevé 12 défauts, avec 11 captures nouvelles (commit `e1f3ddf`).
 Le dossier `docs/previews/p41-captures` est repris tel quel sur cette branche, dans sa version du commit `41cde6e` de
 `conception/groupes-hierarchiques`. Tous les aperçus ont été refaits sur ces captures (§ 1, point 5) ; les images
-« Aujourd'hui » sont les captures elles-mêmes.
+« Aujourd'hui » sont les captures elles-mêmes. Plusieurs de ces corrections ont été reprises après le contre-essai
+(§ 12) : l'itinéraire d'exemple (n° 1 et 2), la fiche d'antenne (n° 6) et la variante C de la question 6 (n° 1).
 
 | # | Défaut relevé | Correction |
 |---|---|---|
@@ -478,12 +549,72 @@ Le dossier `docs/previews/p41-captures` est repris tel quel sur cette branche, d
 - Ce que le contrôle n'a pas pu voir reste à vérifier au codage : l'éditeur avec BRouter installé (les aperçus 09 en
   reprennent le panneau d'après les captures de P30), les lignes des autres membres (un seul appareil), l'opérateur
   de la carte SIM, le GPS réel, le son et la vibration.
-- Contre-essai : à refaire par la session principale sur le commit qui porte ce paragraphe.
+- Contre-essai fait par la session principale sur le commit `482877d` : 23 points de plus, traités au § 12.
 
 ## 11. Après les réponses
 
 Une fois les réponses de l'utilisateur transmises : la spec suit les choix (les variantes écartées en sortent), les
 aperçus retenus deviennent la référence des tâches, et le Master reporte les tâches du § 6 dans le plan et les
 décisions du § 7 dans `docs/DECISIONS.md`. Le message du § 2.4 part avant P41.13.1 si la question 15 est tranchée en A.
+
+## 12. Contre-essai de la session principale, et ce qui en a été fait
+
+La session principale a refait l'essai sur le commit `482877d` (captures de `docs/previews/p41-captures`, images
+mesurées à 1 dp = 1,75 px) : les 12 points du § 10 corrigés pour l'essentiel, 23 points de plus (D1 à D23) et trois
+écarts du message à Biodiv'Sports. Tous sont traités ci-dessous ; les mesures sont refaites sur les images de ce
+commit (« R » au sens du § 2).
+
+| # | Point relevé | Ce qui a été fait |
+|---|---|---|
+| D1 | Distance et cap faux (06, 08-fiche-zone) | Les deux fiches partent de captures de fiches, avec leurs chiffres. **06** sur `waypoint-fiche-menu.jpg` (waypoint « Aiguille du Midi » à 5,21 km, cap 164° S) : la position de la capture est 45.92370, 6.86940 (centre de Chamonix ; 5 206 m et 164,4° jusqu'au waypoint, comme l'écran). L'antenne est réelle : le support 1722557 de l'Aiguille du Midi, à **5,11 km, cap 164° S** de cette position (5 111 m, 164,3°, recalculé). **08-fiche-zone** sur `fiche-waypoint.jpg` (L'Alpe d'Huez, position à 112,0 km, cap 211°) : la zone inventée « Tétras-lyre · Rif Nel » y est dessinée et la fiche donne la distance et le cap **jusqu'au bord le plus proche**, 111,5 km, cap 211° SW (vérifié par le générateur). Position dans la zone : « Vous êtes dans cette zone » à la place de la distance et du cap (spec § 5.3, légende de l'image ; non dessiné). Le bandeau de la page dit la position de chaque capture. |
+| D2 | Cartes et panneaux blancs perdus par la réduction à 256 couleurs | `shrink.py` réécrit : les couleurs des surfaces unies (pixel égal à ses voisins de droite et du dessous, au moins 150 pixels, 112 couleurs au plus) entrent telles quelles dans la palette et leurs pixels les gardent ; seul le reste (carte, bords des lettres) est tramé. `--check` sur les 38 PNG fraîchement rendus : **0 pixel changé** pour chaque couleur gardée. Compté dans les images : 11 et 02-A ont leurs cartes #FFFFFF (≈ 380 000 et 345 000 pixels) sur la page #F1F5F6 (≈ 340 000 et 384 000), aucun #F6F8F8 ; les panneaux de 04, 08, 09 et 10-A sont #FFFFFF. 18,1 Mo pour les 38 images (53 Mo sans réduction). |
+| D3 | Bandes de carte en miroir (06, 08-fiche-zone, bords de 09) | Plus aucun miroir : 06 et 08-fiche-zone gardent la carte, la barre d'état et le voile de leur capture ; dans 09, le panneau proposé est plus haut que celui de la capture (un encart de plus, 296 px) ; la carte des bandes de chaque côté du panneau et celle des boîtes du haut (remplacées par les chiffres de l'itinéraire) viennent de `carte-position-eteinte.jpg`, la même carte au même zoom, prise 431 px plus bas pour tomber juste sur `itineraire-vide.jpg`, avec l'ombre du panneau mesurée à côté de lui ; + − et le haut du panneau montent avec leur ombre. Les fichiers fabriqués par miroir (`itineraire-520.jpg`, `itineraire-541.jpg`, `letour-bas.jpg`, `letour-free-A-bas.jpg`) sont retirés. |
+| D4 | Barre d'état redessinée (06, 08-fiche-zone) | Celle des captures, telle quelle (point D3). |
+| D5 | « Créer un waypoint » trop grand ; ligne trop longue (06) | « Créer un waypoint » dans le style d'« Alerte de proximité » (labelMedium, mêmes couleurs, même tuile). Les lignes de la description sont coupées par le navigateur à la largeur de texte de la fiche (16 dp de chaque côté), comme l'application. |
+| D6 | La date promise n'apparaît dans aucune fiche | Dessinée : « Antennes ANFR du 03/12/2026 » sous « Réseau affiché » (04-fiche-reseau-A, 04-fiche-reseau-calculer-ici), « Données Biodiv'Sports du 08/12/2026 » sous « Zones affichées » (08-fiche-calque-quietude) et au bas du panneau (08-zones-affichees), « Saisie par la LPO Auvergne-Rhône-Alpes, mise à jour le 02/10/2025 » puis la date des données dans la fiche d'une zone (08-fiche-zone) ; « Biodiv'Sports » dans les crédits de la carte (07-A). Spec § 3.1, § 3.3, § 5.3 et message du § 2.4 alignés. |
+| D7 | Point central sans calcul : deux textes | Un seul : « Réseau pas encore calculé ici » et « Calculer ici », avec le poids (≈ 5,0 Mo d'altitudes, effacées ensuite), dans la fiche du calque (04-fiche-reseau-calculer-ici), le menu du point central (**05-point-central-pas-calcule**, image nouvelle) et la pastille de légende (« Pas encore calculé ici »). Spec § 3.5 et § 4.8, question 7 (qui cite les trois images) alignées. |
+| D8 | 10-A : réseau dessiné avant le calcul | 10-A montre la carte de la capture **sans le calque de réseau** : à cet endroit, rien n'est encore calculé ; c'est le téléchargement de la zone qui le calcule. Le bandeau et la légende le disent. |
+| D9 | Noms de la carte peu lisibles sous « bon » | Palette A refaite : des bleus pâles posés en mode « Produit » (la carte multipliée par la couleur : #BDD9FA bon, #D6EAFC moyen, #EBF5FE faible ; « aucun » en hachures #EA6161 sur #FCEBEB) ; les noms et les traits restent foncés. Contraste remesuré par le même outil sur la capture et sur 03-A-osm (5e et 75e centiles de luminance dans le cadre du nom) : Rue Helbronner 4,15 → 3,72 (90 %), Chamonix Mont-Blanc 3,65 → 3,19 (87 %), Cimetière de Biollay 3,05 → 2,79 (91 %), Les Plans 2,24 → 2,14 (96 %). |
+| D10 | Pastilles de la légende sombre différentes de la carte | La carte reste claire en thème sombre (seuls boîtes et boutons changent) : les pastilles sont, dans les deux thèmes, la couleur que prend la carte là où elle est blanche, soit les couleurs de la palette elles-mêmes. |
+| D11 | Liserés de collage (vert, vert clair, anneau bleu, jaune-orangé) | Le calque est découpé à la forme des boîtes, des boutons et de leur ombre, prise sur la capture : autour de + − en sombre, ce sont les pixels de la capture ; au bord des boîtes, le rapport de l'aperçu à la capture passe de 1,00 (la boîte, inchangée) à 0,85 (la carte teintée) en 2 px au plus (mesuré sur 03-A-osm) : plus de bande non teintée. Même découpe sur les fonds « Rando Hiver » (plus de liseré jaune-orangé). |
+| D12 | ↶ ↷ de la police Material Symbols | Dessinés avec les tracés de `RouteIcons.Undo` et `RouteIcons.Redo` de l'application (`app/…/draw/RouteIcons.kt`), recopiés dans `make_pages.py`. |
+| D13 | 09-A-evite : viseur dans la zone, mais rangée BRouter et bord pointillé | Viseur posé hors de la zone, là où il est dans `itineraire-vide.jpg` (la rangée BRouter et le bord pointillé sont alors justes). Ce que fait le viseur dans une zone évitée est écrit dans la légende de l'image et la spec § 5.4, d'après `DrawControls` et `EditLayers` : bord plein, « Retirer la zone » à la place d'« Ajouter ici » ; la consigne de la poignée ne vient que pour un cercle, une zone de quiétude n'ayant pas de poignée. |
+| D14 | Longueurs arrondies à 10 m | Au mètre partout (« %d m », `TrackFormat`) : 493 m, 541 m, 74 m, 48 m de plus ; l'itinéraire a changé (§ 4.6). |
+| D15 | « Aujourd'hui » de la page 09 : une capture de P30 | Étiquette « P30 · 0.4.12x » et légende « Capture de P30 (0.4.12x) », qui dit le point dans « 1.94 km » ; en attente de la capture actuelle avec BRouter promise par la session principale. |
+| D16 | Poids de la carte ARCEP | Précisé et remesuré (§ 4.5) : une tuile = 256 × 256 cases au zoom 12 (6,8 km), téléchargée avec ses 10 couches, ≈ 39 Ko (borne haute, sur les classes du calcul). 04-reseau-affiche-arcep dit « 6 tuiles, ≈ 0,2 Mo » ; spec § 4.5 et § 6, question 13 et § 2.6 alignés (cadre de 10 : 1 tuile, ≈ 40 Ko ; zone de 20 × 20 km : 0,4 à 0,6 Mo). Niveaux du calcul gardés pour le cadre : ≈ 3 Ko (37 × 41 cases, 10 couches). |
+| D17 | Plusieurs libellés pour une chose | « Tous les réseaux » partout (le 112 est dans le texte de la question 3 et de la spec, plus dans le libellé) ; usages « Appels et SMS » et « Internet » partout (plus d'« Internet 4G »). Vérifié par recherche dans la spec, les questions et le générateur. |
+| D18 | Spec § 4.7 : place de la pastille d'enregistrement | Corrigé : la pastille d'enregistrement est en haut à droite ; seule « Partage actif » est sous les boîtes. |
+| D19 | Vignette des zones sans fond | Carré sous la vignette, comme pour `Traces_ski_yeti_api` : #E2ECEE en clair, #213742 en sombre, prélevés sur `cartes-disponibles-calques.jpg` et `-sombre.jpg` (02-A, 02-A-sombre, 02-B). |
+| D20 | Premier chiffre de l'heure coupé par l'arrondi du cadre | L'heure est entière dans 02-A (« 4:58 »), 11 et 11-B (« 5:24 »). |
+| D21 | « Données ouvertes » à 1 dp des autres titres | Titre et sous-titre posés à x 47 (capture) : la hampe du « D » commence au même pixel que celle du « F » de « France » (x 73 dans 02-A, mesuré). |
+| D22 | Attributions et licences | Nouveau § 2.8 : origine, licence, place dans un dépôt public et crédit de chaque fond et de chaque donnée ; une ligne de crédits sous chaque image d'`index.html` (relief « Mapzen, AWS Open Data Terrain Tiles » comme `ThirdParty.kt` ; « Mon Réseau Mobile » et le projet tracesblanches pour 13-calage-arcep ; le calque calculé crédité partout où il est dessiné). Le SCAN 25 et les traces de Yéti ne sont pas libres de figurer dans un dépôt public sans accord : **question 16**. |
+| D23 | Comment « aucun » et le vert restent lisibles | « Aucun » est en **hachures** (traits rouges, motif « Interdit » des croquis) quand les plages d'IGN Pentes sont **unies** : la forme les sépare, pas seulement la couleur. Les zones de quiétude ont un contour vert foncé et des points, que n'a ni une forêt du SCAN 25 ni l'aplat vert de la variante B ; la légende de 03-B le dit. |
+
+**Le message du § 2.4**, revu sur les trois points : il dit les deux cas de requêtes (zones enregistrées, et l'écran
+quand le calque est affiché en ligne, au plus une requête par case d'environ 28 km et par jour, mise à jour par
+`updated_after`), les trois endroits de la mention (crédits de la carte ; fiche du calque et fiche de chaque zone,
+avec la structure ; page imprimée), et le lien « Page de la zone » du ⋮ de la fiche, comme la spec § 5.3 et l'image
+nouvelle **08-fiche-zone-menu**. Il précise qu'il sera envoyé par l'utilisateur, s'il tranche la question 15 en A.
+
+**Autres changements du même commit**
+
+- L'itinéraire d'exemple est refait sur le panneau réel `itineraire-vide.jpg` (OpenStreetMap, Chamonix) avec une zone
+  de chamois inventée (§ 4.6) : il remplace celui de « Rando Hiver », qui traversait une réserve. La variante C de la
+  question 6 dit maintenant le détour (« Contourne 1 zone de quiétude active », « Chamois : détour de 48 m, 1 min de
+  plus. »), comme la question le décrit ; la correction n° 1 du § 10 (C muette) est remplacée.
+- La fiche d'antenne passe sur l'Aiguille du Midi et la fiche de zone sur L'Alpe d'Huez (D1). Les cartes des fiches
+  sont assombries comme sous une feuille modale (× 0,676, mesuré sur les captures).
+- Deux images nouvelles : `05-point-central-pas-calcule` (D7) et `08-fiche-zone-menu` (§ 2.4) ; 38 PNG en tout.
+- Question 16 nouvelle (le SCAN 25 et les traces de Yéti dans le dépôt public) ; questions 2, 3, 6, 7, 9, 10, 13 et
+  15 mises à jour.
+- Tout se refait à l'identique : grilles, captures composées, page, rendu et réduction relancés de zéro, mêmes octets
+  pour `index.html`, `assets/` et les 38 PNG (§ 1, point 7 ; `tools/p41-couches/README.md`). `shrink.py` laisse
+  désormais telle quelle une image déjà réduite : une seconde passe ne change plus aucun octet.
+
+**Ce qui reste**
+
+- La capture actuelle de l'éditeur d'itinéraire avec BRouter, promise par la session principale (D15).
+- La réponse de l'utilisateur à la question 16 avant que ces images ne partent ailleurs.
+- Le contre-essai de la session principale sur le commit qui porte ce paragraphe.
 
 Conception prête, en attente des choix
