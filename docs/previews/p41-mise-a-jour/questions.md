@@ -18,8 +18,10 @@ chaque question. Elles amènent trois questions nouvelles, 8 à 10, en bas.
 
 **Réponses du 2026-12-09** aux questions 8 à 10 (page de choix, transmises par la session maître), mot pour mot sous
 chaque question : 8 B, mais « Le format est bon » (les émojis seront montrés à l'utilisateur avant la release) ; 9 A,
-et chaque échec suivi dans GitHub (un ticket par cause, un commentaire par téléphone et par version) ; 10 A. Plus
-aucune question n'est ouverte : la conception est arrêtée (`rapport.md` § 17 et § 18).
+et chaque échec suivi dans GitHub (un ticket par cause, une ligne par téléphone et par version) ; 10 A.
+
+**Question nouvelle du 2026-12-09** : la 11, en bas (un cas rare, venu de la réponse 9). La conception est prête, en
+attente de votre choix (`rapport.md` § 19).
 
 ## Aujourd'hui (images 01, 02, 03, 14, 17, 38 et 39)
 
@@ -191,8 +193,9 @@ qui ne convient pas au téléphone, ou installation refusée par Android), avec 
 de privé). Conception : spec § 3.10 ; tâche P41.18.12 (`rapport.md` § 7).
 
 Précision de la session maître (2026-12-09, contre-essai de la 8ᵉ version) : chaque échec est suivi dans GitHub, un
-ticket par cause, un commentaire par téléphone et par version ; ce regroupement est gardé, c'est un outil de suivi que
-l'utilisateur suit dans GitHub (spec § 3.10).
+ticket par cause, une ligne par téléphone et par version (dans le commentaire que chaque passage du workflow ajoute :
+formulation corrigée au 9ᵉ contre-essai) ; ce regroupement est gardé, c'est un outil de suivi que l'utilisateur suit
+dans GitHub (spec § 3.10).
 
 **10. « Partager l'app » sur ce téléphone**
 
@@ -209,12 +212,33 @@ Images : 30-partager-app (téléphone récent), 31-partager-ancien-A, 32-partage
 
 > **Réponse de l'utilisateur, 2026-12-09** (mot pour mot) : « « Partager l’app », téléphone ancien : a, en plus, « Envoyer ma version » »
 
+## Question nouvelle (2026-12-09)
+
+**11. Une autre application du téléphone tient déjà un nom de la nouvelle version**
+
+Cas rare : la nouvelle version de ToolMap déclare un nom interne (Android veut que chacun ne soit tenu que par une
+seule application) qu'une autre application du téléphone tient déjà. Android refuse alors de l'installer ; la version
+installée marche toujours. Aujourd'hui, ToolMap montre « Installation refusée » (image 39) : elle parle d'une autre
+clé de signature et conseille de désinstaller ToolMap. Ici, ce conseil serait faux : ToolMap désinstallé, la nouvelle
+version serait refusée de même tant que l'autre application est là, et le téléphone n'aurait plus ToolMap.
+« Installation refusée » ne reste que pour une vraie autre clé de signature.
+- **A (recommandé) : « Pas pour ce téléphone »** (image 29), la fenêtre retenue pour un téléphone trop ancien
+  (réponse 9) : la version n'est plus proposée ni retéléchargée, et le point rouge de « Menu » s'éteint ; celle
+  installée marche toujours. La version suivante sera proposée, et refusée de même tant que l'autre application tient
+  ce nom.
+- B : « Téléchargement interrompu » (image 02) : la version reste proposée, le point rouge de « Menu » aussi, et chaque
+  nouvel essai retélécharge 34 Mo pour être refusé de même.
+
+Dans les deux cas, l'échec est suivi dans GitHub comme les autres (réponse 9), sans le nom de l'autre application.
+
+Images : 29-refusee-par-android ; aujourd'hui : 39-actuel-installation-refusee, 02-actuel-coupure.
+
 ## Ce que montre chaque image
 
 | Image | Ce qu'elle montre |
 |---|---|
 | 01-actuel-bandeau | Aujourd'hui : le bandeau de l'offre au lancement, 15 s, et le point rouge sur « Menu » ; 83 Mo. |
-| 02-actuel-coupure | Aujourd'hui : « Téléchargement interrompu » ; « Réessayer » repart de zéro. |
+| 02-actuel-coupure | Aujourd'hui : « Téléchargement interrompu » ; « Réessayer » repart de zéro. 11, B : la fenêtre d'un conflit de nom. |
 | 03-actuel-autorisation-android | Aujourd'hui : l'écran d'Android « Autorisation requise », la première fois, après les 83 Mo (schéma, pas une capture). |
 | 04-autorisation | Proposé : la fenêtre de ToolMap avant le téléchargement, « Autoriser les mises à jour » ; « Ouvrir les réglages » ouvre la page d'Android où activer « Autoriser depuis cette source ». |
 | 05-autorisation-donnee-B | 1 B : au retour des réglages, « Autorisation donnée », le téléchargement attend un toucher. |
@@ -241,7 +265,7 @@ Images : 30-partager-app (téléphone récent), 31-partager-ancien-A, 32-partage
 | 26-installer-maintenant-apres | 8 : pendant un enregistrement (avant : image 11). |
 | 27-ancien-telephone-bandeau | 9 A : la nouvelle version demande Android 9, le téléphone a Android 8.1 (exemple) : un bandeau, une fois. |
 | 28-ancien-telephone-mises-a-jour | 9 : « Mises à jour » sur ce téléphone : « Rechercher » au lieu de « Mettre à jour » (avant : image 17, la version proposée quand même). |
-| 29-refusee-par-android | 9 : Android refuse quand même une version vérifiée (rare : une version que ToolMap ne peut pas vérifier n'est pas proposée) ; l'émoji à la place de l'icône ; plus de point rouge sur « Menu » : la version n'est plus proposée (avant : image 39). |
+| 29-refusee-par-android | 9 : Android refuse quand même une version vérifiée (rare : une version que ToolMap ne peut pas vérifier n'est pas proposée) ; l'émoji à la place de l'icône ; plus de point rouge sur « Menu » : la version n'est plus proposée (avant : image 39). 11, A : aussi la fenêtre d'un conflit de nom. |
 | 30-partager-app | 10 : « Partager l'app » sur un téléphone récent : pour quels téléphones est la version (avant : `docs/previews/partager-app/img/03-A-page.png`). |
 | 31-partager-ancien-A | 10 A : sur le téléphone ancien, « Envoyer ma version », le fichier de l'app pour Android 8 ou plus (avant : la même image 03-A-page de « Partager l'app »). |
 | 32-partager-ancien-B | 10 B : sur le téléphone ancien, la ligne seulement (avant : la même image 03-A-page). |
@@ -251,4 +275,4 @@ Images : 30-partager-app (téléphone récent), 31-partager-ancien-A, 32-partage
 | 36-attente-reseau-apres | 8 : la notification pendant l'attente du réseau (avant : image 09) ; schéma du volet d'Android. |
 | 37-installation-apres | 8 : l'installation, « ToolMap va se fermer pour s'installer. Rouvrez-le ensuite. » (avant : image 10). |
 | 38-actuel-notification-prete | Aujourd'hui : la notification « ToolMap 0.4.293 prête à installer » (schéma du volet d'Android). |
-| 39-actuel-installation-refusee | Aujourd'hui : « Installation refusée », montrée pour un refus de clé ou d'incompatibilité, donc aussi pour un téléphone trop ancien : elle parle de clé et conseille de désinstaller ; le point rouge reste sur « Menu ». |
+| 39-actuel-installation-refusee | Aujourd'hui : « Installation refusée », montrée pour un refus de clé ou d'incompatibilité, donc aussi pour un téléphone trop ancien : elle parle de clé et conseille de désinstaller ; le point rouge reste sur « Menu ». 11 : montrée aussi, aujourd'hui, pour un conflit de nom ; demain, pour une vraie autre clé seulement. |
