@@ -1,5 +1,6 @@
 // PNG of each preview screen of docs/previews/p41-relief/index.html (412 px wide, device scale 2).
-// Usage: PYTHON=venv/bin/python node tools/relief/shoot.js docs/previews/p41-relief
+// Usage: PYTHON=venv/bin/python node tools/relief/shoot.js docs/previews/p41-relief [s26 s27 ...]
+// With section ids after the folder, only those screens are shot (the others keep their images, byte for byte).
 // The screens over a capture of the app go through jpeg444.py (Pillow): JPEG without chroma subsampling.
 const fs = require("fs");
 const os = require("os");
@@ -15,12 +16,15 @@ const NAMES = {
   s15: "15-fiche-ete", s16: "16-pentes-actuel", s17: "17-pentes-soleil-A", s18: "18-pentes-soleil-B",
   s19: "19-pentes-soleil-C", s20: "20-pentes-vue-A", s21: "21-pentes-vue-B", s22: "22-pentes-vue-C",
   s23: "23-pentes30-actuel", s24: "24-pentes30-soleil-A", s25: "25-pentes30-soleil-B",
+  s26: "26-zone-replie-actuel", s27: "27-zone-depliee-actuel", s28: "28-zone-deux-lignes", s29: "29-zone-une-ligne",
+  s30: "30-zone-replie-altitudes", s31: "31-zone-replie-sans-mention",
 };
 // Screens over the capture of the app (question 9) in JPEG: a photograph of a map weighs 2 to 3 MB in PNG.
 const JPEG = new Set(["s16", "s17", "s18", "s19", "s20", "s21", "s22", "s23", "s24", "s25"]);
 
 (async () => {
   const dir = path.resolve(process.argv[2]);
+  const only = new Set(process.argv.slice(3));
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 900, height: 1000 }, deviceScaleFactor: 2 });
   const errors = [];
@@ -32,6 +36,7 @@ const JPEG = new Set(["s16", "s17", "s18", "s19", "s20", "s21", "s22", "s23", "s
   const pairs = [];
   let written = 0;
   for (const [id, name] of Object.entries(NAMES)) {
+    if (only.size && !only.has(id)) continue;
     const section = page.locator("section#" + id);
     // A screen that is not on the page is named and skipped: since 2026-12-09, variants a and c of question 9 (17, 19,
     // 20, 22 and 24), not retained, are not drawn.

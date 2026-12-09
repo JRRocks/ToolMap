@@ -55,6 +55,26 @@ aucune image ne doit plus en être tirée. `slope_layers.py` écrit les fonds de
 mesure aussi a et c, non retenues, sans les dessiner. `shoot.js` rend les aperçus que la page montre (16, 18, 21, 23 et
 25) ; les mesures de la spécification (§ 10) viennent de ces captures.
 
+**Images 26 à 31 (questions 10 et 11, « Enregistrer une zone »).** `zone_tiles.py` compte les tuiles d'altitude d'une
+zone comme `TilePlanner.count` : celles de la ligne d'IGN Pentes (zooms 1 à 13 sur la zone), celles de l'outil (zooms 9
+à 13 sur la zone et ses marges), les communes et leur union ; sans argument, sur la zone de la session « sortie » (36,
+90, 28 et 98). Les images sont des rendus du vrai panneau par le test de cette session (`OutingSceneRenderTest`,
+Robolectric, 411 × 914 dp), sur sa carte dessinée (lieux inventés), dans une copie de travail de sa branche au commit
+d3ae078 : `zone/apply.py` y met les tests de `zone/panel_renders.kt` et deux retouches de rendu, jamais poussées
+(l'étiquette d'un cadre qui dit « MODIFIÉE » ou se place à côté ; le libellé d'une ligne d'altitudes sur deux lignes,
+variante 10 b). Refaits depuis une copie neuve, les six rendus sont identiques à l'octet ; 27 l'est aussi à l'image 07c
+de la session « sortie ».
+
+```bash
+python3 -I tools/relief/zone_tiles.py
+git fetch origin claude/gifted-bell-dgm6e5 && git worktree add --detach ../sortie d3ae078
+python3 -I tools/relief/zone/apply.py ../sortie
+(cd ../sortie && python3 -I tools/sortie/scenes.py ../zone && node tools/sortie/rasterise.cjs ../zone \
+  && ./gradlew :app:testDebugUnitTest --tests '*OutingSceneRenderTest.p41*' -Ptoolmap.renders="$(cd .. && pwd)/zone")
+venv/bin/python -I -c "import glob, os; from PIL import Image; [Image.open(f).convert('RGB').save('docs/previews/p41-relief/rendus/' + os.path.basename(f)[3:], optimize=True) for f in glob.glob('../zone/r/*-zone-*.png')]"
+PYTHON=venv/bin/python node tools/relief/shoot.js docs/previews/p41-relief s26 s27 s28 s29 s30 s31
+```
+
 `validate_library.py` prend en premier argument le dossier de `sun.py` (comme les autres) ; il refait le calcul
 de la brique de la Library (déclinaison prise à midi) pour mesurer son écart.
 

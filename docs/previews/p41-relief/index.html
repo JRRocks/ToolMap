@@ -25,6 +25,10 @@
   .cap small { display: block; font-size: 12.5px; font-weight: 400; color: #506169; }
   .cap.l3 { height: 80px; }
   .credit { height: 56px; box-sizing: border-box; padding: 6px 4px 0; font-size: 11.5px; line-height: 1.35; color: #506169; }
+  /* Renders of the real panel « Enregistrer une zone » (questions 10 and 11): 411 x 914 dp at scale 2, shown 1:1. */
+  section.z { width: 411px; }
+  .screen.z { width: 411px; height: 914px; background: #fff; }
+  .screen.z img { display: block; width: 411px; height: 914px; }
   .screen { width: 412px; height: 892px; position: relative; overflow: hidden; background: #E6E1D3; }
   .render { position: absolute; left: 0; width: 412px; }
   .map { position: absolute; inset: 0; background-size: 412px 892px; background-repeat: no-repeat; }
@@ -180,7 +184,10 @@
   montrées en entier, barre du bas comprise ; l'outil ouvert, les boutons ⇄ + − y sont relevés au-dessus du panneau comme
   dans l'application, et leur place sur la carte est comblée depuis ses bords. Leurs cartes sont créditées sous chaque
   écran (l'application n'affiche ses crédits que quelques secondes). Les légendes disent la variante
-  <b>retenue</b> par l'utilisateur les 2026-12-08 et 2026-12-09 (choix 1 b, 2 b, 3 a, 4 a ; 9 b).
+  <b>retenue</b> par l'utilisateur les 2026-12-08 et 2026-12-09 (choix 1 b, 2 b, 3 a, 4 a ; 9 b). Les écrans 26 à 31
+  (questions 10 et 11, 2026-12-09, en attente du choix) sont des rendus du vrai panneau «&nbsp;Enregistrer une
+  zone&nbsp;» (Robolectric), sur la carte dessinée de la session «&nbsp;sortie&nbsp;» (lieux inventés) ; ce qui change
+  y est encadré en vert pointillé, comme sur ses images 07d et 07e.
   <table>
     <tr><td><b>1 à 5</b></td><td>Où vivent les outils : aujourd'hui, puis les variantes A (icône dans le menu d'un point), B (ligne « Soleil et vue d'ici », retenue), C (tuile du menu principal).</td></tr>
     <tr><td><b>6 à 8</b></td><td>La carte ombrée à une date et une heure, avec le réglage du temps : A ombre seule, B ombre et pentes au soleil (retenue).</td></tr>
@@ -190,6 +197,7 @@
     <tr><td><b>15</b></td><td>La fiche du même point un jour de juin : la bande d'horizon s'élargit au lever et au coucher, et monte avec le soleil de midi.</td></tr>
     <tr><td><b>16, 18, 21</b></td><td>Question 9, l'ombre, le soleil de face et le visible sur une couche de pentes (IGN Pentes à 100 %, favori « Rando Hiver » sur OpenStreetMap) : aujourd'hui, puis B, tout au-dessus (retenue), onglets Soleil et Vue. A et C, non retenues, ne sont pas refaites (17, 19, 20 et 22).</td></tr>
     <tr><td><b>23, 25</b></td><td>La même question au réglage du favori, IGN Pentes à 30 % : aujourd'hui, puis B (onglet Soleil). A, non retenue, n'est pas refaite (24).</td></tr>
+    <tr><td><b>26 à 31</b></td><td>Questions 10 et 11, «&nbsp;Enregistrer une zone&nbsp;» : aujourd'hui (repliée, dépliée) ; la ligne «&nbsp;Altitudes (soleil, vue)&nbsp;» à côté de celle d'IGN Pentes : A deux lignes, B une ligne élargie ; le résumé de «&nbsp;Cartes&nbsp;» repliée : A avec les altitudes, B comme aujourd'hui.</td></tr>
   </table>
 </div>
 
@@ -485,6 +493,42 @@
     <img class="endcol" src="carte/boutons.png" alt="">
   </div>
   <div class="credit">Crédits des cartes — OpenStreetMap&nbsp;: ©&nbsp;les contributeurs d'OpenStreetMap&nbsp;; SnowBase Map et Pistes Layer&nbsp;: contributeurs OpenStreetMap (CC-BY-SA)&nbsp;; traces de ski&nbsp;: PETZL&nbsp;; IGN Pentes&nbsp;: IGN</div>
+</section>
+
+<!-- 26. Questions 10 and 11, today: « Enregistrer une zone » at its opening (render of the real panel) -->
+<section id="s26" class="z">
+  <div class="cap l3">26 · Aujourd'hui, à l'ouverture du panneau<small>Rendu du vrai panneau : IGN Pentes (montagne) au-dessus de 1500&nbsp;m et OpenTopoMap. «&nbsp;Cartes&nbsp;» repliée ne nomme que les cartes ; les altitudes ne sont que dans le total</small></div>
+  <div class="screen z"><img src="rendus/zone-replie-actuel.png" alt=""></div>
+</section>
+
+<!-- 27. Today, « Cartes » unfolded (the same render as 07c of the session « sortie ») -->
+<section id="s27" class="z">
+  <div class="cap l3">27 · Aujourd'hui, «&nbsp;Cartes&nbsp;» dépliée<small>Trois lignes tiennent dans la liste. La ligne d'IGN Pentes annonce 720&nbsp;Ko : 20&nbsp;Ko la tuile d'altitude, le poids d'une tuile de carte, pour environ 4,6&nbsp;Mo</small></div>
+  <div class="screen z"><img src="rendus/zone-depliee-actuel.png" alt=""></div>
+</section>
+
+<!-- 28. Question 10, variant A (recommended): two rows, the row of the tool counts what it adds -->
+<section id="s28" class="z">
+  <div class="cap l3">28 · Question 10, A : deux lignes<small>«&nbsp;Altitudes (soleil, vue)&nbsp;» compte ce qu'elle ajoute : 62 tuiles, 7,9&nbsp;Mo. Total 607 tuiles, chacune une fois ; 124&nbsp;Kio la tuile d'altitude. Liste défilée jusqu'en bas</small></div>
+  <div class="screen z"><img src="rendus/zone-deux-lignes.png" alt=""></div>
+</section>
+
+<!-- 29. Question 10, variant B: the row of the maps widened -->
+<section id="s29" class="z">
+  <div class="cap l3">29 · Question 10, B : une ligne élargie<small>Une seule case pour IGN Pentes et l'outil : 98 tuiles, 12,4&nbsp;Mo, même total. Le libellé passe sur deux lignes : la liste défile déjà avec deux cartes</small></div>
+  <div class="screen z"><img src="rendus/zone-une-ligne.png" alt=""></div>
+</section>
+
+<!-- 30. Question 11, variant A (recommended): the folded summary names the elevation tiles -->
+<section id="s30" class="z">
+  <div class="cap l3">30 · Question 11, A : le résumé nomme les altitudes<small>À l'ouverture, «&nbsp;Cartes&nbsp;» repliée : «&nbsp;… · 2 sur 2 · altitudes 12,4&nbsp;Mo&nbsp;», le poids des altitudes à télécharger. La mention passe à la ligne d'un bloc</small></div>
+  <div class="screen z"><img src="rendus/zone-replie-altitudes.png" alt=""></div>
+</section>
+
+<!-- 31. Question 11, variant B: folded as today -->
+<section id="s31" class="z">
+  <div class="cap l3">31 · Question 11, B : comme aujourd'hui<small>À l'ouverture, «&nbsp;Cartes&nbsp;» repliée ne nomme que les cartes : les altitudes (12,4&nbsp;Mo sur 22,6) ne sont que dans le total</small></div>
+  <div class="screen z"><img src="rendus/zone-replie-sans-mention.png" alt=""></div>
 </section>
 
 </div>
