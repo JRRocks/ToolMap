@@ -186,6 +186,21 @@ open_barometer() {
     fail "the « Baromètre » screen does not show"
 }
 
+# Scrolls the screen by half its height: « down » shows what is below, « up » goes back. A short screen needs it (the
+# emulator of the CI: 320 × 640 dp; the previews: 411 × 914 dp).
+scroll() {
+  local size w h
+  size="$(adb shell wm size | tr -d '\r' | grep -oE '[0-9]+x[0-9]+' | tail -n 1)"
+  w="${size%x*}"
+  h="${size#*x}"
+  if [ "$1" = down ]; then
+    adb shell input swipe $((w / 2)) $((h * 3 / 4)) $((w / 2)) $((h / 4)) 400
+  else
+    adb shell input swipe $((w / 2)) $((h / 4)) $((w / 2)) $((h * 3 / 4)) 400
+  fi
+  sleep 1.5
+}
+
 # The app afresh, by day, on the map, in French as the previews (the CI emulator is in English: « 46.50000 »).
 adb shell am force-stop "$pkg" || true
 if adb shell cmd locale set-app-locales "$pkg" --user 0 --locales fr-FR > /dev/null 2>&1; then
@@ -230,9 +245,7 @@ echo "$story"
 open_barometer
 capture 06-barometre-24h
 healthy "the « Baromètre » screen"
-for value in '1010' '4,4 hPa en 3 h' 'Dernière mesure' '763,38 hPa à 2300 m' "Seuil d'alerte"; do
-  shows "$value" || warn "« $value » is not on the « Baromètre » screen"
-done
+cp "$dir/ui.xml" "$dir/ui-06.xml"
 # Preview 07: the finger on the curve one hour before the end (05:30 of the story), inside its plot: 16 dp from the
 # left of the curve, 59 dp from its right (PressureChart: PLOT_LEFT, PLOT_RIGHT), 24 h across.
 b="$(bounds 'Courbe des dernières 24 h[^"]*')"
@@ -249,6 +262,16 @@ if [ -n "$b" ] && [ -n "$dpi" ]; then
 else
   warn "the curve has no description (or the screen no density): no bubble taken"
 fi
+# The bottom of the screen when it does not show it all (« Seuil d'alerte » last); the values checked on both.
+if ! grep -F -- "Seuil d'alerte" "$dir/ui-06.xml" > /dev/null; then
+  scroll down
+  capture 06-barometre-24h-bas
+  cat "$dir/ui.xml" >> "$dir/ui-06.xml"
+  scroll up
+fi
+for value in '1010' '4,4 hPa en 3 h' 'Dernière mesure' '763,38 hPa à 2300 m' "Seuil d'alerte"; do
+  grep -F -- "$value" "$dir/ui-06.xml" > /dev/null || warn "« $value » is not on the « Baromètre » screen"
+done
 tap '3 jours' || fail "no « 3 jours » on the « Baromètre » screen"
 capture 09-barometre-3-jours
 healthy "« 3 jours »"
@@ -392,13 +415,11 @@ healthy "the locked screen"
 # 3. Preview 12: Réglages ▸ Alertes, opened from « Seuil d'alerte »; the watch on again.
 ask watch on > /dev/null
 open_barometer
+shows "Seuil d'alerte" || scroll down
 tap "Seuil d[^\"]{1,6}alerte" || fail "no « Seuil d'alerte » on the « Baromètre » screen"
 capture 12-reglages-alertes
 if ! shows 'Mesurer aussi GPS'; then
-  size="$(adb shell wm size | tr -d '\r' | grep -oE '[0-9]+x[0-9]+' | tail -n 1)"
-  w="${size%x*}"
-  h="${size#*x}"
-  adb shell input swipe $((w / 2)) $((h * 3 / 4)) $((w / 2)) $((h / 4)) 400
+  scroll down
   capture 12-reglages-alertes-bas
 fi
 for value in 'Alerte de chute de pression' 'Mesurer aussi GPS éteint'; do
@@ -408,7 +429,7 @@ healthy "Réglages ▸ Alertes"
 adb shell input keyevent KEYCODE_BACK
 sleep 1.5
 dump_ui
-shows 'Pression au niveau de la mer' || warn "Back from Réglages does not show the « Baromètre » screen"
+shows 'text="Baromètre"' || warn "Back from Réglages does not show the « Baromètre » screen"
 back_to_map
 
 # Option B (spec § 7.3): the alarm of the watch follows « Mesurer aussi GPS éteint » and the alert.
@@ -428,4 +449,4 @@ echo "$(ask clear)"
 restore
 echo "OK: $captured screens of the barometer taken in barometer/, the alert checked ($warnings warnings)." |
   tee "$dir/result.txt"
-rm -f "$dir/ui.xml" "$dir/logcat-last.txt"
+rm -f "$dir/ui.xml" "$dir/ui-06.xml" "$dir/logcat-last.txt"

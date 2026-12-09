@@ -623,7 +623,8 @@ aperçu ne la place (sous la courbe ? dans la bulle d'un trou ?). La courbe mont
 ### 11.2 Sur l'émulateur (CI et poste Windows)
 
 - L'émulateur a un baromètre virtuel : `adb emu sensor set pressure <valeur>` (console de l'émulateur ; syntaxe vue
-  dans un guide tiers, unité à confirmer sur l'émulateur de la CI, API 34).
+  dans un guide tiers, unité à confirmer sur l'émulateur de la CI, API 34). **Confirmé le 2026-12-09** (CI, API 34,
+  `baro.sh`) : après `adb emu sensor set pressure 763.38`, ToolMap lit 763,38 : l'unité est l'hectopascal.
 - `tools/emulator/baro.sh` : installer, poser une pression, injecter un historique de 24 h par un outil d'essai
   (`BuildConfig.DEV_TOOLS`, commande `dumpsys`), vérifier la notification (`dumpsys notification` : canal `pressure`,
   texte, bouton ; avec un enregistrement en cours, rangée avec « ToolMap est actif en arrière-plan »), le bandeau,
@@ -673,6 +674,9 @@ aperçu ne la place (sous la courbe ? dans la bulle d'un trou ?). La courbe mont
   verrouillé, qui dépendent de la version d'Android ; la personne qui compare les captures les juge.
 - L'historique de l'appareil est remplacé, puis laissé vide ; l'unité, l'alerte, la veille, le thème et la langue
   sont remis par défaut. La cadence de la veille en sommeil (`deviceidle`, seaux d'usage, ci-dessus) reste à la main.
+- Écran court (l'émulateur de la CI : 320 × 640 dp, 160 dpi ; les aperçus : 411 × 914 dp) : l'écran « Baromètre » et
+  Réglages ▸ Alertes défilent ; `baro.sh` prend alors aussi leur bas (`06-barometre-24h-bas.png`,
+  `12-reglages-alertes-bas.png`) et fait défiler l'écran avant d'appuyer sur « Seuil d'alerte ».
 
 ### 11.3 Seulement sur un vrai téléphone
 

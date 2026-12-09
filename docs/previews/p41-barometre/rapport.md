@@ -801,6 +801,7 @@ job :
 | Capture | À comparer avec | Ce qu'elle montre |
 |---|---|---|
 | `06-barometre-24h.png` | `img/06-barometre-A.png` | l'écran « Baromètre » sur 24 h : 1010 hPa, −4,4 hPa en 3 h, « 763,38 hPa à 2300 m », la cloche |
+| `06-barometre-24h-bas.png` (écran court seulement) | le bas de `img/06-barometre-A.png` | le bas de l'écran « Baromètre » : « Pression mesurée », « Seuil d'alerte », la note |
 | `07-barometre-bulle.png` | `img/07-barometre-B.png` (la bulle seulement) | le doigt sur la courbe 1 h avant la fin |
 | `09-barometre-3-jours.png` | `img/09-trois-jours-Q8.png` | « 3 jours » |
 | `01-positionnement.png` | `img/01-panneau-ligne-pression.png` | la ligne « Pression » du panneau « Positionnement » |
@@ -847,10 +848,10 @@ démarrés, sans plantage ni ANR, moteur natif aux commandes, carte à l'écran)
 `toolmap-debug-apk` (APK de debug, 0.4.302) du run CI du commit de cette section ; il contient P41.3.5 et P41.3.6.
 
 1. `bash tools/emulator/branch-check.sh apk claude/laughing-babbage-4z941r <dossier>`, puis `start` et `smoke <APK>
-   <sortie>` : `smoke.sh` lance désormais `baro.sh` pour l'APK de debug ; `<sortie>/barometer/result.txt` dit « OK: 15
-   screens of the barometer taken in barometer/, the alert checked (N warnings) », le journal donne les textes de
-   chaque écran et les avertissements. Seul, ToolMap de debug installé et démarré : `bash tools/emulator/baro.sh
-   <sortie>`.
+   <sortie>` : `smoke.sh` lance désormais `baro.sh` pour l'APK de debug ; `<sortie>/barometer/result.txt` dit « OK:
+   <n> screens of the barometer taken in barometer/, the alert checked (<n> warnings) » (15 captures sur un écran
+   comme celui des aperçus, 17 sur l'écran court de la CI), le journal donne les textes de chaque écran et les
+   avertissements. Seul, ToolMap de debug installé et démarré : `bash tools/emulator/baro.sh <sortie>`.
 2. Comparer les captures aux aperçus retenus (§ 18.1).
 3. Ce que `baro.sh` vérifie seul, des critères de P41.3.6 (§ 17.3) : notification et bandeau après une baisse, une
    seule par épisode, une autre après une remontée et une nouvelle baisse, « Compris » qui retire les deux ;
@@ -859,6 +860,42 @@ démarrés, sans plantage ni ANR, moteur natif aux commandes, carte à l'écran)
    pas déranger » (la ligne du vibreur est au journal), et pour P41.3.5 (§ 16.3) les gestes sur la courbe (la bulle
    est capturée, le glissé non).
 4. L'unité du baromètre virtuel : le journal dit ce que ToolMap lit après `adb emu sensor set pressure 763.38` (« Read
-   by ToolMap: weather sensor hpa=… ») ; 763.38 attendu (spec § 11.2, à confirmer).
+   by ToolMap: weather sensor hpa=… ») ; 763.38 attendu (confirmé sur l'émulateur de la CI, § 18.4).
+
+### 18.4 Premier passage sur l'émulateur de la CI (f30b7b3, 2026-12-09)
+
+CI de f30b7b3 : **verte** (run 48327871403), job de 35 min 19 s (contrôle sur émulateur : 16 min 17 s, dont 3 min 25 s
+pour `baro.sh`, lancé après les 101 écrans de l'« Opération ») ; « OK: 16 screens of the barometer taken in
+barometer/, the alert checked (1 warnings) ». Les captures sont dans l'artefact `emulator-check` du run
+(`barometer/`) ; la session cloud n'en lit que les textes, au journal du job.
+
+1. **Baromètre virtuel** : après `adb emu sensor set pressure 763.38`, ToolMap lit 763,38 (« moved=no ») : l'unité est
+   l'hectopascal (question de la spec § 11.2, close). Avant l'histoire, la veille avait déjà écrit 2 points, à 6 min
+   d'écart (15:07, 15:13) : elle tourne d'office sur l'émulateur, à la cadence prévue.
+2. **L'histoire** : 562 points. L'écran « Baromètre » lit « 1010 hPa », « −4,4 hPa en 3 h · baisse rapide »,
+   « Dernière mesure · 15:17 · au repos », « Pression mesurée · 763,38 hPa à 2300 m » ; la courbe est décrite
+   « 1017 hPa au début, 1010 hPa à la fin, au plus bas 1010 hPa, au plus haut 1017 hPa. Alerte à 13:12. » (2 h 05
+   avant la fin) ; « 3 jours » : de 1020 à 1010 hPa, au plus haut 1021 hPa. En mmHg : « 758 mmHg », « −3,3 mmHg en
+   3 h », « 572,58 mmHg à 2300 m ». Le panneau « Positionnement » : « Pression · 1010 hPa », « Baisse rapide :
+   −4,4 hPa en 3 h ».
+3. **L'alerte** : une remontée réarme ; une baisse de 4 hPa alerte : notification sur le canal `pressure`, numéro
+   4302, importance haute ; bandeau « Pression en baisse rapide », « −4,0 hPa en 3 h (1012 hPa) », « Compris » (en
+   mmHg : « −3,0 mmHg en 3 h (759 mmHg) »). La même baisse ne réalerte pas ; « Compris » retire le bandeau et la
+   notification ; après une remontée, une nouvelle baisse réalerte ; « Voir la courbe », dans le volet, ouvre le
+   Baromètre (« Alerte à 15:19 ») et retire la notification, le bandeau reste. Le volet montre « Pression en baisse
+   rapide », le texte long et « Voir la courbe ».
+4. **Vibration** : deux vibrations de 1,25 s (le motif 0-500-250-500), aux deux baisses faites hors « Ne pas
+   déranger » (15:18:47 et 15:19:23) ; aucune à la troisième, faite en « Ne pas déranger », dont la notification est
+   pourtant posée : « jamais hors `INTERRUPTION_FILTER_ALL` » (spec § 9.4) tient sur l'émulateur.
+5. **Alarme de la veille** : posée veille allumée ; retirée quand « Mesurer aussi GPS éteint », puis l'alerte,
+   s'éteignent ; reposée quand ils se rallument (option B).
+6. **Le seul avertissement** : « Seuil d'alerte » absent de la première capture. L'émulateur de la CI a un écran de
+   320 × 640 dp à 160 dpi (les aperçus : 411 × 914 dp) : l'écran « Baromètre » défile, et sa dernière ligne était sous
+   le bas de l'écran. Ce n'est pas un défaut de ToolMap, mais `baro.sh` le gérait mal : l'appui sur « Seuil
+   d'alerte », plus loin, n'avait réussi que parce que le dernier point d'une baisse injectée n'a pas de pression
+   mesurée, ce qui raccourcit l'écran. Corrigé au commit suivant : sur un écran court, `baro.sh` prend aussi le bas de
+   l'écran (`06-barometre-24h-bas.png`), y cherche les valeurs, et fait défiler l'écran avant d'appuyer sur « Seuil
+   d'alerte » ; Réglages ▸ Alertes défilait déjà (`12-reglages-alertes-bas.png`). Sur la CI : 17 captures désormais ;
+   sur un écran comme celui des aperçus : 15.
 
 Code prêt pour l'essai : P41.3.7
