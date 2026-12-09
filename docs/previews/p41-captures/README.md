@@ -114,6 +114,20 @@ Waypoints, bibliothèque, partage dans le groupe, stockage et sauvegarde (0.4.29
 | `alpe-menu-point-central.jpg` | Le menu du point central à L'Alpe d'Huez : « 45.09210, 6.07030 » avec « DD », « 1824 m · relief », « Définir comme cible », « Créer un waypoint… », « Mesurer depuis ici », puis « Copier », « Partager », « Ouvrir avec ». |
 | `alpe-nouveau-waypoint-clavier.jpg` | « Créer un waypoint… » depuis ce menu : dialogue « Nouveau waypoint », nom « Waypoint 1 » sélectionné, « 45.092100, 6.070298 » avec « DD », « 1824 m · relief » avec le crayon, « Ajouter une description », « Annuler », « Y aller », « Enregistrer » ; clavier ouvert (Gboard, « FR • EN »), carte voilée derrière. |
 
+Série du 2026-12-09, sur cartes libres (licences des cartes, choix 1 a) : prise par la session principale sur
+l'émulateur du poste, APK de debug 0.4.293 de la CI, thème clair, sans barre d'état ; JPEG de qualité 92, couleurs
+4:4:4, sans métadonnées. Dans le favori « Rando Hiver », OpenStreetMap remplace le SCAN 25, retiré de la pile ; la
+position est simulée au Tour (lieu public), avec le cadrage des captures retirées pour les trois premières.
+
+| Fichier | Ce qu'il montre |
+|---|---|
+| `osm-z14-ign-pentes-30.jpg` | « Rando Hiver » sur OpenStreetMap au Tour (45.97860, 6.95670), « 1:84,059 », barre « 500 m », boîte GPS « ±5 m ↑ 1802 m » : IGN Pentes à 30 %, SnowBase au-dessus de 1550 m, traces de ski et pistes ; mêmes boîtes, boutons et repères, au pixel près, que la capture retirée `rando-hiver-z14-reference.jpg`. |
+| `osm-z14-ign-pentes-100.jpg` | La même vue, IGN Pentes à 100 %. |
+| `osm-z14-sans-ign-pentes.jpg` | La même vue, IGN Pentes masquée (œil). |
+| `cartes-et-calques-osm.jpg` | « Cartes et calques » sur cette vue : « Rando Hiver (modifié) · 5 cartes — 5 dessinées au zoom 14 », du dessus vers le dessous IGN Pentes (montagne), Traces_ski_yeti_api, Pistes Layer, SnowBase Map, OpenStreetMap (« Ajoutée depuis le favori ») ; « Mettre à jour », « + Nouveau… », « Cartes disponibles », « Hors ligne… ». |
+| `fiche-rando-ete-ign-pentes.jpg` | La fiche de la première carte du favori « Rando été », sur la France entière (46.50000, 2.50000), zoom 7, GPS éteint, où seules IGN Pentes et OpenStreetMap sont dessinées : « IGN Pentes (montagne) — Rando été · 1re carte sur 6 », « Actif au zoom 7 — Visible à tous les zooms », opacité « 31 % », « Conditions d'affichage — Tous les zooms · toutes altitudes », « Couleurs — Normal · couleurs retouchées », « Ordre — 1re sur 6 », « Plus ». |
+| `traces-panneau-osm.jpg` | Le panneau « Traces et waypoints » (onglet Traces) sur OpenStreetMap seule, à Chamonix (45.92370, 6.86940), « 1:84,142 », barre « 500 m », GPS éteint : recherche, tuiles « Waypoint ici », « Croquis », « Dessiner un itinéraire », « Liste des traces et waypoints », « Importer un fichier… », « Tout afficher sur la carte ». |
+
 ## Retirées le 2026-12-09
 
 Choix de l'utilisateur du 2026-12-09 (licences des cartes, question 1, réponse a) : les captures qui montrent le
