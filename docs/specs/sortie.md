@@ -279,8 +279,13 @@ Les moments des aperçus en découlent :
 - 12:30, « Bientôt » (images 5 et 5b) : 5,80 km du parking, 1594 m ; sommet à 2,46 km, ↑ 338 m, 1 h 42 ;
 - 13:00, « Maintenant » (image 6) : 6,53 km du parking, 1694 m ; sommet à 1,73 km, ↑ 238 m, 1 h 12 ; en revenant tout
   de suite, 6,53 km à refaire en 3 h 05, au parking vers 16:05 ;
-- 13:55, sur le retour (images 14 et 14a) : 1,82 km faits et 4,71 km restants, vers 1467 m, toujours au parking vers
-  16:05 ; avec le crochet du Lac Vert (image 14b), 5,35 km restants, au parking vers 16:14 ;
+- 13:55, sur le retour (image 14) : 1,82 km faits et 4,71 km restants, vers 1467 m, toujours au parking vers 16:05 ;
+- images 14a et 14b, **un exemple à part** (question 6, § 3.3) : le même marcheur, le même jour, dont l'aller est passé
+  par le Lac Vert (un aller-retour de 0,64 km à 3,35 km du parking, 12 min à son allure du jour) ; il passe au km 5,2 du
+  sentier à 12:17 au lieu de 12:05. L'heure de demi-tour se calcule sur le chemin du retour de la variante : **A**
+  (crochet sauté) demi-tour avant 13:05, à 6,36 km du parking par le sentier, vers 1671 m ; à 14:00, 1,84 km faits et
+  4,52 km restants, vers 1450 m, au parking vers 16:05 ; **B** (crochet refait) demi-tour avant 12:55 (calcul 12:58),
+  à 6,12 km, vers 1638 m ; à 13:50, 1,87 km faits et 4,89 km restants, vers 1425 m, au parking vers 15:59 ;
 - sans altitudes autour du parking (image 7b) : demi-tour avant 13:20 (calcul 13:24), au parking vers 16:40, avant le
   coucher (16:48).
 
@@ -290,9 +295,9 @@ Les moments des aperçus en découlent :
 |---|---|---|
 | **Large** | `H` à plus de 30 min | « Demi-tour avant 13:00 · dernier soleil 16:06 », gris (image 3, variante A) |
 | **Bientôt** | `H` dans moins de 30 min | la ligne en ambre ; **une** notification (image 5b) « Demi-tour dans 30 min (13:00) », « Pour rentrer au parking au soleil (jusqu'à 16:06). Par le sommet (14:12), au parking vers 18:11. », boutons « Revenir par le même chemin » et « Détails », vibration et son selon Réglages ▸ Alertes ; en variante C, le bandeau de la carte (image 5) |
-| **Maintenant** | `H` atteinte, objectif pas atteint | (image 6) la ligne en rouge, « Demi-tour maintenant · dernier soleil 16:06 », et un bandeau **sous** la pastille, là où `TargetHud` met « Hors du chemin », dans le style des bandeaux de `FollowHud` (rose pâle, titre et une ligne) : « Il est 13:00 : faites demi-tour », « En revenant maintenant, au parking vers 16:05. » ; seule sa rangée de boutons est nouvelle : « Continuer » et « Revenir par le même chemin » (P41.7) au lieu de « Compris » ; notification avec les mêmes boutons, vibration et son |
+| **Maintenant** | `H` atteinte, objectif pas atteint | (image 6) la ligne en rouge, « Demi-tour maintenant · dernier soleil 16:06 », et un bandeau **sous** la pastille, là où `TargetHud` met « Hors du chemin », dans le style des bandeaux de `FollowHud` (rose pâle, titre et une ligne) : « Il est 13:00 : faites demi-tour », « En revenant maintenant, au parking vers 16:05. » ; seule sa rangée de boutons est nouvelle : « Continuer » et « Revenir par le même chemin » (P41.7) au lieu de « Compris » ; si l'on a aussi quitté le chemin, « Hors du chemin » s'empile sous ce bandeau (le demi-tour d'abord) ; notification avec les mêmes boutons, vibration et son |
 | **Trop tard** | même un demi-tour tout de suite rentre après `D` | la ligne en rouge « Au parking vers 16:40, après le dernier soleil (16:06) » ; une notification, une seule fois |
-| **Au retour** | guidage « Revenir par le même chemin », ou boucle finie | « Au parking vers 16:05 · dernier soleil 16:06 », gris (image 14) ; ambre si l'arrivée passe la limite (image 14b, « Au parking vers 16:14 · dernier soleil 16:06 ») |
+| **Au retour** | guidage « Revenir par le même chemin », ou boucle finie | « Au parking vers 16:05 · dernier soleil 16:06 », gris (images 14, 14a et 14b) ; ambre si l'arrivée passe la limite (« Au parking vers 16:20 · dernier soleil 16:06 », après une longue pause ; pas d'image) |
 
 - **Les mots suivent la source** de `D` (§ 2.3). Dans la ligne : « dernier soleil 16:06 », « coucher 16:48 », « nuit
   17:22 », « limite 16:30 » (heure choisie), « retour prévu 17:00 » (heure confiée au veilleur). Dans les phrases :
@@ -323,9 +328,9 @@ Les moments des aperçus en découlent :
   question 3, « Aller seulement » dit l'arrivée à la cible. Même feuille pour « Y aller » et « Définir comme cible ».
 - **Pendant la marche** (question 1) : **A** une bande en bas de la pastille de guidage (« Vers … » ou « Suivi : … »,
   image 3) ; **B** une puce à part, empilée sous la pastille là où `TargetHud` met « Hors du chemin » (image 4 ; si l'on
-  quitte le chemin, « Hors du chemin » vient sous la puce) ; **C** rien en permanence, seulement les alertes « Bientôt »
-  (images 5 et 5b), « Maintenant » (image 6) et « Trop tard ». Couleurs de A et B : grise, ambre dans les 30 dernières
-  minutes, rouge à l'heure.
+  quitte le chemin, « Hors du chemin » s'empile sous la puce : pastille, puce, puis « Hors du chemin ») ; **C** rien en
+  permanence, seulement les alertes « Bientôt » (images 5 et 5b), « Maintenant » (image 6) et « Trop tard ». Couleurs
+  de A et B : grise, ambre dans les 30 dernières minutes, rouge à l'heure.
 - **Feuille « Heure de demi-tour »** (image 7 ; sans altitudes, image 7b), ouverte en touchant la bande (A), la puce
   (B) ou la notification :
   - en tête, « Demi-tour avant 13:00 pour rentrer au parking des Granges au soleil (jusqu'à 16:06), par le même chemin
@@ -395,15 +400,19 @@ heure de départ : pourra venir avec P41.8, qui en a une) ; la météo.
 ### 3.3 Détours (question 6)
 
 La trace de l'aller peut contenir un **aller-retour en cul-de-sac** : un crochet jusqu'à un lac ou un point de vue,
-fait dans les deux sens sur le même sentier. Dans l'exemple, un crochet de 0,64 km jusqu'au Lac Vert.
+fait dans les deux sens sur le même sentier. Les images 14a et 14b sont **un exemple à part** (§ 2.4) : l'aller est
+passé par le Lac Vert, un aller-retour de 0,64 km à 3,35 km du parking (12 min à l'allure du jour). Le choix vaut
+aussi pour l'heure de demi-tour (P41.6), qui se calcule sur le chemin du retour (`retour(x)`, § 2.4).
 
 - **A** (recommandé, image 14a) : le retour saute les culs-de-sac et seulement eux : un morceau de la trace parcouru
   aller puis retour, à moins de 15 m de lui-même, **en sens contraires**, et qui finit en impasse. Le retour suit le
-  sentier principal : 4,71 km restants à 13:55, au parking vers 16:05, avant le dernier soleil. Les lacets et les
-  boucles ne sont jamais coupés : deux passages proches parcourus dans le même sens ne sont pas un cul-de-sac.
-- **B** (image 14b) : on suit exactement le chemin de l'aller, crochet compris : 5,35 km restants, au parking vers
-  16:14, après le dernier soleil (ligne ambre). Et si l'on saute le crochet quand même, le suivi annonce « Hors de la trace » à
-  tort.
+  sentier principal : demi-tour avant 13:05, à 6,36 km du parking par le sentier ; à 14:00, 4,52 km restants, au
+  parking vers 16:05, avant le dernier soleil. Les lacets et les boucles ne sont jamais coupés : deux passages proches
+  parcourus dans le même sens ne sont pas un cul-de-sac.
+- **B** (image 14b) : on suit exactement le chemin de l'aller, crochet compris. Le retour a 0,64 km et 12 min de plus,
+  et l'heure de demi-tour les compte : demi-tour avant 12:55, 10 min plus tôt et 0,24 km plus bas qu'en A ; à 13:50,
+  4,89 km restants, au parking vers 15:59. Et si l'on saute le crochet quand même, le suivi annonce « Hors de la
+  trace » à tort.
 - **C** (déconseillé) : on coupe aussi les boucles là où la trace se recroise à moins de 15 m. Plus court encore, mais
   dans des lacets serrés, deux virages passent à moins de 15 m l'un de l'autre : couper renverrait droit dans la pente.
 
@@ -449,9 +458,10 @@ décider avec la reproduction.
   enregistrement, une ligne « Veilleur : aucun » sous le nom, dans la fenêtre « Enregistrer une trace ».
 - **Feuille « Confier ma sortie »** (images 19 et 20) :
   - en tête : « Si vous n'êtes pas de retour à l'heure, son téléphone sonne, même sans nouvelles du vôtre. » ;
-  - **Veilleur** : un membre du groupe (avatar, nom, état « En ligne · direct », « À l'écoute » ou « Hors ligne · Il y
-    a 14 minutes »), « Changer » ; hors ligne depuis plus de 10 min, la feuille dit qu'il ne recevra la sortie qu'en
-    revenant en ligne ;
+  - **Veilleur** : un membre du groupe, présenté comme dans la liste des membres de l'écran du partage : son jeton
+    (l'icône qu'il a choisie sur un disque de sa couleur, `MemberBadge`, 40 dp), son nom et son état (« En ligne · Il y
+    a 1 minute », « À l'écoute » ou « Hors ligne · Il y a 14 minutes »), « Changer » ; hors ligne depuis plus de
+    10 min, la feuille dit qu'il ne recevra la sortie qu'en revenant en ligne ;
   - **Retour prévu** : « Aujourd'hui à 17:00 », proposé d'après « Aller vers » ou la trace suivie et l'allure apprise
     (P41.6) quand il y en a une (« D'après « Aller vers » Pointe de la Combe et votre allure · avant la nuit
     (17:22) »), arrondi au quart d'heure supérieur (16:58 → 17:00) ; « Changer ». **Si l'heure choisie passe la nuit**
@@ -501,6 +511,14 @@ décider avec la reproduction.
   (image 22) : « Retour prévu 17:00 · alarme à 17:30 », « ✓ Alarme réglée sur ce téléphone », « Dernière position
   reçue à 09:08 », boutons « Sortie terminée » et « Voir sur la carte » ; ⋮ « Je ne peux pas ». L'alarme est réglée
   **sans attendre** que le veilleur ouvre quoi que ce soit.
+- **⋮ « Je ne peux pas »** : une confirmation « Prévenir Pixel 7 que vous ne pouvez pas veiller ? », « Votre alarme
+  reste réglée jusqu'à ce que son téléphone l'ait reçu. », boutons « Prévenir » et « Annuler ». Le refus part au
+  groupe ; tant que le téléphone du randonneur ne l'a pas reçu, le bloc du veilleur dit « Refus envoyé · votre alarme
+  reste réglée tant que Pixel 7 ne l'a pas reçu » (une alarme de trop vaut mieux qu'une de moins) ; dès qu'il l'a
+  reçu, l'alarme est retirée et le bloc disparaît. S'il ne le reçoit jamais (hors réseau jusqu'à l'échéance), l'alarme
+  sonne chez le veilleur comme prévu. Chez le randonneur, le bloc « Ma sortie » passe en ambre, « Galaxy A54 ne peut
+  pas veiller », avec **« Choisir un autre veilleur »** (rouvre la feuille « Confier ma sortie », image 19, avec la
+  même heure et le même itinéraire), et une notification « Galaxy A54 ne peut pas veiller sur votre sortie ».
 - **Alarme** : `AlarmManager.setAlarmClock` (exacte, même en veille profonde ; Android affiche le réveil dans la barre
   d'état), réglée de nouveau au démarrage du téléphone (`BOOT_COMPLETED`), après une mise à jour de ToolMap
   (`MY_PACKAGE_REPLACED`) et au changement d'heure ou de fuseau. Une échéance passée pendant que le téléphone était
@@ -519,16 +537,19 @@ décider avec la reproduction.
      dit « Pixel 7 n'est pas de retour », « Retour prévu 17:00, marge de 30 min passée. Dernière position reçue à
      16:42. », boutons « Je m'en occupe » et « Sortie terminée » (« Reporter » est dans l'écran qu'elle ouvre).
   2. Puis l'écran « Que faire » (image 25, 17:31) : « Pixel 7 n'est pas de retour », « Retour prévu 17:00 · alarme
-     17:30 » ; la **dernière position reçue** (carte, « 16:42, il y a 49 min », « 45.92824, 6.87491 », « Précision
-     ±8 m · altitude 1108 m · batterie 4 % ») et l'**itinéraire** ; « Appeler le 112 » (ouvre le composeur, rien
-     n'est appelé sans vous), « Appeler Pixel 7 » (si un numéro a été donné), **« Quoi dire au 112 »** : le texte prêt
-     à lire, avec « Copier ». Hors réseau, l'écran marche avec ce que le téléphone a reçu.
+     17:30 » ; la **dernière position reçue** (petite carte où elle est le jeton du membre, estompé comme toute
+     position ancienne sur la carte du groupe, avec son nom à droite ; « 16:42, il y a 49 min », « 45.92824,
+     6.87491 », « Précision ±8 m · altitude 1108 m · batterie 4 % ») et l'**itinéraire** ; « Appeler le 112 »
+     (ouvre le composeur, rien n'est appelé sans vous), « Appeler Pixel 7 » (si un numéro a été donné), **« Quoi
+     dire au 112 »** : le texte prêt à lire, avec « Copier ». Hors réseau, l'écran marche avec ce que le téléphone a reçu.
 - **Quoi dire au 112** (rempli avec les données reçues ; un champ absent est omis ; exemple de l'image 25) : « Une
   personne seule n'est pas rentrée d'une randonnée. Elle devait être de retour à 17:00 au parking des Granges, à
   Chamonix. Sa dernière position connue, à 16:42 : 45.92824, 6.87491, soit 45° 55' 41.7" N, 6° 52' 29.7" E, altitude
   1108 m. Elle allait vers la Pointe de la Combe, retour par le même chemin, par le Lac Vert. Voiture grise au
   parking. Équipement : lampe frontale, couverture de survie. » Le départ, quand il compte, s'écrit de même (« 45.92370,
-  6.86940, soit 45° 55' 25.3" N, 6° 52' 09.8" E »).
+  6.86940, soit 45° 55' 25.3" N, 6° 52' 09.8" E »). Chaque coordonnée reste sur une ligne (espaces insécables à
+  l'intérieur ; la ligne ne peut se couper qu'après la virgule qui sépare la latitude de la longitude), pour être
+  lue d'un trait au téléphone.
   Les coordonnées sont celles de `CoordinateFormat` de l'application : degrés décimaux à 5 décimales, point décimal
   (`Locale.ROOT`), puis degrés, minutes, secondes avec des apostrophes droites, quel que soit le format choisi dans
   ToolMap : c'est ce que les secours demandent le plus souvent. Les altitudes s'écrivent sans séparateur de milliers
@@ -601,7 +622,7 @@ décider avec la reproduction.
 | Heure changée en route | Nouvelle heure envoyée ; tant que le veilleur n'a pas répondu, son téléphone garde l'ancienne heure (il vaut mieux une alarme de trop qu'une de moins), et le randonneur le voit |
 | Fin de sortie dite autrement (téléphone, SMS) | Le veilleur touche « Sortie terminée » (bloc ou alarme) : sortie close pour tous, rappels du randonneur arrêtés à son retour en ligne |
 | Randonneur oublie « Terminer la sortie » | Rappels locaux (§ 4.3) ; sinon l'alarme sonne et le veilleur l'appelle : c'est une fausse alerte bénigne |
-| Veilleur refuse (« Je ne peux pas ») | Le randonneur est prévenu et choisit un autre veilleur |
+| Veilleur refuse (« Je ne peux pas ») | Le randonneur est prévenu (bloc en ambre, notification) et choisit un autre veilleur ; l'alarme du veilleur reste réglée jusqu'à ce que le téléphone du randonneur ait reçu le refus (§ 4.4) |
 | Veilleur ou randonneur quitte le groupe, en est retiré, groupe dissous | Demande de confirmation (« Vous veillez sur Pixel 7 jusqu'à 17:30 : quitter quand même ? ») ; le départ clôt la sortie et prévient l'autre |
 | Version ancienne chez le veilleur | Pas d'« alarme réglée » : au bout de 2 min en ligne sans réponse, « Son téléphone ne répond pas : version de ToolMap trop ancienne ? » |
 | Changement d'heure (été, hiver) | Les heures voyagent en secondes UTC : rien à faire ; chaque téléphone affiche son heure locale |
@@ -658,11 +679,11 @@ Aucun journal ni ticket ne contient ces textes (`ProblemScrubber`).
   la limite et de l'heure confiée ; jour et nuit polaires ; passage de minuit ; le soleil et l'horizon eux-mêmes sont
   testés par P41.4) ; `TurnaroundTest` (l'exemple du § 2.4 au mètre et à la minute, les trois modes, « trop tard »,
   chemin sans altitudes, hystérésis, changement de source en cours de sortie) ; `FollowRefTest` (`untilMillis` lu et
-  écrit, ancien JSON sans le champ) ; `SpurCutterTest` (si la question 6 est A : le crochet du Lac Vert sauté, des
-  lacets serrés et une boucle jamais coupés) ; `OutingWireTest` (aller-retour binaire, fusion des deux moitiés dans
-  tous les ordres, états définitifs, version ancienne qui jette la trame) ; `MeshNodeOutingTest` (rejeu à une nouvelle
-  liaison, case du serveur réparée, clôture et effacement) ; `RescueScriptTest` (texte du 112, coordonnées de
-  `CoordinateFormat`).
+  écrit, ancien JSON sans le champ) ; `SpurCutterTest` (si la question 6 est A : le crochet du Lac Vert sauté, 4,52 km
+  restants à 14:00 comme l'image 14a, des lacets serrés et une boucle jamais coupés) ; `OutingWireTest` (aller-retour
+  binaire, fusion des deux moitiés dans tous les ordres, états définitifs, version ancienne qui jette la trame) ;
+  `MeshNodeOutingTest` (rejeu à une nouvelle liaison, case du serveur réparée, clôture et effacement) ;
+  `RescueScriptTest` (texte du 112, coordonnées de `CoordinateFormat`, chaque coordonnée sans coupure).
 - **Robolectric** : les aperçus sont des rendus du vrai code (`OutingSceneRenderTest`, 411 × 914 dp,
   `bash tools/sortie/rendus.sh`) ; chaque tâche d'écran rend ses vrais écrans à la même taille, à côté des aperçus
   validés ; `OutingAlarmTest` (alarme réglée, relancée au démarrage, notification insistante sans plein écran).

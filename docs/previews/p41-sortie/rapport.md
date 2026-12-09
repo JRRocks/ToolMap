@@ -15,6 +15,10 @@ dépasser pour l'alerte de demi-tour est **le dernier soleil derrière les crêt
 `p41-relief`, réponse c ; 16:06 dans l'exemple). La spécification dit ce que fait l'alerte quand les altitudes de ce
 point manquent (§ 2.3 : repli sur le coucher du soleil, toujours dit ; image 7b, question 15). Ce qui a changé : § 5 bis.
 
+**Troisième version (2026-12-09).** La session maître a fait le contre-essai de la deuxième (11c8fdd à 4c55dd9) :
+22 des 23 défauts corrigés, le 22 en partie, et 16 points nouveaux (le 22, N1 à N15, et un nombre de ce rapport). Ce
+que j'en ai fait, point par point : § 12.
+
 ## 1. Ce que j'ai fait
 
 | Fichier | Contenu |
@@ -24,13 +28,13 @@ point manquent (§ 2.3 : repli sur le coucher du soleil, toujours dit ; image 7b
 | `docs/previews/p41-sortie/img/` | 42 PNG de 822 × 1828 px (411 × 914 dp à ×2) : images 1 à 25, avec 1b, 1c, 5b, 7b, 9b, 9c, 14a, 14b et 22b, et une version sombre (`-nuit`) de 3 à 7 et de 21 à 23 |
 | `docs/previews/p41-sortie/questions.md` | 15 questions, recommandation en premier, images à regarder |
 | `docs/previews/p41-sortie/carte.svg` | La carte inventée des aperçus (courbes de niveau, lacs, forêts, sentier, parking), posée sur Chamonix |
-| `app/src/test/kotlin/fr/toolmap/outing/OutingSceneRenderTest.kt` | 52 tests Robolectric : chaque écran à 411 × 914 dp (`w411dp-h914dp-xhdpi`), avec le vrai code d'aujourd'hui (`MapTopChrome`, `MapInfoBoxes`, `RecordingChip`, `TargetHud`, `FollowHud`, `GoToStartSheet`, `PositionMenuPanel`, `RecordStartDialog`, `SettingsScreen`, `MainPage` du partage, `MapBottomBar`…), et les morceaux proposés ; les popups et les fenêtres sont rendus à part avec leur place à l'écran |
-| `app/src/test/kotlin/fr/toolmap/outing/OutingParts.kt` | Les morceaux proposés, faits des composants de l'application (`MapPill`, `GroupBlock`, `SettingRow`, `SwitchRow`, boutons et thème de ToolMap) : bande et puce de demi-tour, bandeau de la carte, feuille et frise, ligne de la feuille de départ, blocs « Ma sortie » et « Vous veillez », feuille « Confier ma sortie », écran d'alarme, « Que faire » ; l'écran verrouillé et ses notifications à la manière d'Android 16 ; le pointillé « NOUVEAU » |
+| `app/src/test/kotlin/fr/toolmap/outing/OutingSceneRenderTest.kt` | 53 tests Robolectric : chaque écran à 411 × 914 dp (`w411dp-h914dp-xhdpi`), avec le vrai code d'aujourd'hui (`MapTopChrome`, `MapInfoBoxes`, `RecordingChip`, `TargetHud`, `FollowHud`, `GoToStartSheet`, `PositionMenuPanel`, `RecordStartDialog`, `SettingsScreen`, `MainPage` du partage, `MapBottomBar`…), et les morceaux proposés ; les popups et les fenêtres sont rendus à part avec leur place à l'écran et une marge transparente de 24 dp, pour que le cadre « NOUVEAU » et son étiquette ne soient jamais coupés |
+| `app/src/test/kotlin/fr/toolmap/outing/OutingParts.kt` | Les morceaux proposés, faits des composants de l'application (`MapPill`, `GroupBlock`, `SettingRow`, `SwitchRow`, boutons et thème de ToolMap) : bande et puce de demi-tour, bandeau de la carte, feuille et frise, ligne de la feuille de départ, blocs « Ma sortie » et « Vous veillez », feuille « Confier ma sortie », écran d'alarme, « Que faire » (avec le jeton estompé du membre sur sa petite carte) ; l'écran verrouillé et ses notifications à la manière d'Android 16 (icône du lanceur, chevron) ; le cadre « NOUVEAU » (pointillé autour de l'élément, étiquette contrastée), dessiné par-dessus tout l'écran (`MarkLayer`) |
 | `tools/sortie/scenes.py` | La carte de chaque scène : `carte.svg` avec ce que ToolMap dessine par-dessus à ce moment (trace en cours, traînée, trace suivie, chemin d'« Aller vers », cible, position) |
 | `tools/sortie/rasterise.cjs` | Ces cartes en PNG (Playwright), à la taille de l'écran |
-| `tools/sortie/assemble.py` | L'assemblage : chaque morceau proposé posé dans son écran (une ligne insérée dans un panneau, une bande sous des chiffres, un bloc dans une page qui défile), les popups et les fenêtres à leur place, l'assombrissement derrière une feuille |
+| `tools/sortie/assemble.py` | L'assemblage : chaque morceau proposé posé dans son écran (une ligne insérée dans un panneau, une bande sous des chiffres, un bloc dans une page qui défile), les popups et les fenêtres à leur place, avec leur marge (le cadre « NOUVEAU » déborde sur l'écran autour), l'assombrissement derrière une feuille, la barre d'état posée dessus et la poignée de la zone des gestes |
 | `tools/sortie/rendus.sh` | Tout refaire en une commande (§ 9) |
-| `tools/sortie/demi_tour.py` | Prototype du calcul : allure DIN ou apprise, soleil (algorithme de la NOAA ; le dernier soleil derrière les crêtes repris de `p41-relief`), heure de demi-tour par dichotomie (avec les marges de 15 et 30 min), et les chiffres de chaque image, avec et sans les altitudes du parking |
+| `tools/sortie/demi_tour.py` | Prototype du calcul : allure DIN ou apprise, soleil (algorithme de la NOAA ; le dernier soleil derrière les crêtes repris de `p41-relief`), heure de demi-tour par dichotomie (avec les marges de 15 et 30 min), et les chiffres de chaque image, avec et sans les altitudes du parking, et ceux de l'exemple à part du crochet du Lac Vert (`detour_story`, images 14a et 14b) |
 | `tools/sortie/carte.py`, `tools/sortie/trace.json` | Générateur de `carte.svg` ; le sentier en dp, sa longueur et ses repères, lus par `scenes.py` et par les tests |
 
 Retirés de la première version : `GuidanceRenderTest`, `OutingBeforeRenderTest`, `tools/sortie/captures.cjs` et
@@ -148,8 +152,11 @@ Les chiffres des images en viennent : feuille de départ à 09:07, 8,26 km, ↑ 
 13:01), à 7,41 km du parking (image 1c) ; à 12:30, 5,80 km du parking, 1594 m, sommet à 2,46 km, ↑ 338 m, 1 h 42
 (image 5) ; à 13:00, 6,53 km du parking, 1694 m, sommet à 1,73 km, ↑ 238 m, 1 h 12, et en revenant tout de suite
 6,53 km à refaire en 3 h 05, au parking à 16:05 (image 6) ; à 13:55, 1,82 km parcourus et 4,71 km restants (part
-faite 0,278), vers 1467 m, toujours 16:05, enregistrement 4 h 48, 8,35 km, ↑ 707 m, ↓ 282 m (image 14) ; avec le
-crochet du Lac Vert, 5,35 km restants (0,254) et 16:14 (image 14b) ; sans les altitudes du parking, demi-tour avant
+faite 0,278), vers 1467 m, toujours 16:05, enregistrement 4 h 48, 8,35 km, ↑ 707 m, ↓ 282 m (image 14) ; images 14a et
+14b, un exemple à part (l'aller passé par le Lac Vert, 0,64 km, 12 min ; `detour_story`) : A, demi-tour avant 13:05 à
+6,36 km, à 14:00 4,52 km restants (0,289), vers 1450 m, au parking à 16:05, enregistrement 4 h 53, 8,84 km, ↑ 687 m,
+↓ 278 m ; B, demi-tour avant 12:55 (calcul 12:58) à 6,12 km, à 13:50 4,89 km restants (0,277), vers 1425 m, au
+parking à 15:59, enregistrement 4 h 43, 8,64 km, ↑ 656 m, ↓ 272 m ; sans les altitudes du parking, demi-tour avant
 13:20, au parking à 16:40 (image 7b). Samedi 12 décembre (P41.8) : coucher 16:47, fin du crépuscule 17:22 ; départ 09:07,
 sommet 13:32, au parking 17:00 ; dernière position à 16:42, à 0,74 km du parking, vers 1108 m.
 
@@ -158,14 +165,14 @@ sommet 13:32, au parking 17:00 ; dernière position à 16:42, à 0,74 km du park
 d'informations pour les secours, 8 pour la cible, un point), 894 au plus avec un point ; la case du serveur en accepte
 17000 caractères.
 
-**Rendus** : `bash tools/sortie/rendus.sh` complet (16 cartes, 52 tests et 72 rendus bruts, assemblage des 42 images)
-en 28 s, démon Gradle chaud (Gradle 18 s). Relancé sur un dossier neuf, il redonne les 42 images du dépôt
-octet pour octet (heures des membres fixées dans le test). **Aperçus** : 42 PNG, 8,8 Mo.
+**Rendus** : `bash tools/sortie/rendus.sh` complet (9 cartes de scène, 53 tests, 56 rendus bruts avec 29 fichiers de
+place, assemblage des 42 images) en 39 s, démon Gradle chaud (Gradle 26 s). Relancé sur un dossier neuf, il redonne
+les 42 images du dépôt octet pour octet (heures des membres fixées dans le test). **Aperçus** : 42 PNG, 9,4 Mo.
 
 **Non mesuré** (à mesurer dans les tâches) : le coût du calcul de l'heure de demi-tour (attendu : quelques
 millisecondes, une dichotomie de 40 pas sur des lignes de quelques centaines de points), celui de l'apprentissage de
 l'allure, la lecture des altitudes et le calcul de l'horizon d'un point au départ (estimé d'après les bandes de
-`p41-relief` à une quarantaine de tuiles d'altitude ; le calcul, ≈ 520 000 altitudes, y est mesuré à 28 à 36 ms en
+`p41-relief` à une quarantaine de tuiles d'altitude ; le calcul, ≈ 520000 altitudes, y est mesuré à 28 à 36 ms en
 Python), et le coût en batterie de la position toutes les 5 min.
 
 ## 4. Ce que je n'ai pas pu vérifier
@@ -176,7 +183,9 @@ de l'émulateur (même coupure de la durée dans la pastille : « 1 h » / « 47
 capture réelle `aller-vers-pastille.jpg`, § 10). Les morceaux proposés sont des composants écrits pour les aperçus :
 le vrai code pourra les disposer un peu autrement. L'écran verrouillé et les notifications (images 5b, 22b, 24) et le
 fond de l'écran d'alarme (23) sont dessinés par Android, pas par ToolMap : ils sont reproduits à la manière
-d'Android 16 et changent d'un fabricant à l'autre.
+d'Android 16 et changent d'un fabricant à l'autre ; chaque image le dit en bas ou en haut de l'écran. Sur la petite
+carte de « Que faire » (25), le jeton et le nom du membre sont posés par le test comme MapLibre les pose (même image,
+`MemberMarkerBitmap`, même opacité, même écart et même taille de texte) : la police du nom peut différer un peu.
 
 **À vérifier sur de vrais téléphones** (par l'utilisateur, tâche P41.8.7) :
 1. l'alarme du veilleur après des heures écran éteint (veille profonde d'Android), avec l'économiseur de batterie du
@@ -236,7 +245,7 @@ l'exemple, des questions qui citent les images, la spécification § 1 et le tab
 |---|---|
 | Spécification § 2.3 | Réécrite : `ReturnLimit` (au lieu de `NightClock`) ; par défaut, le dernier soleil derrière les crêtes au point d'arrivée (`TerrainSun.lastDirectSun` sur `Horizon.of`, P41.4), horizon calculé une fois par sortie, en ligne au départ ou depuis la zone enregistrée ; **sans altitudes** (ou avant P41.4) : repli sur le coucher du soleil, dit partout (bande, feuille avec une note, notifications, feuille de départ), jamais de marge inventée ; horizon partiel : dernier soleil sur ce qui est lu, dit ; altitudes arrivées en cours de route : passage au dernier soleil ; pas de soleil au point d'arrivée, ou soleil déjà passé au départ : coucher, dit |
 | Spécification § 0, 2.1, 2.4 à 2.6 | Chiffres de l'exemple (demi-tour avant 13:00, à 1,3 km ; 12:30, 13:00, 13:55) ; table des allures avec le dernier soleil en premier ; mots qui suivent la source (« dernier soleil 16:06 », « coucher 16:48 », « nuit 17:22 »…) ; la nuit reste dite quand une arrivée la passe ; ligne « Rentrer avant » et ses quatre choix ; « Marge » |
-| Spécification § 3.2, 3.3, 4.2, 5, 6 | Retour : 4,71 km restants à 13:55, au parking vers 16:05 (crochet : 5,35 km, 16:14) ; la sortie confiée garde la **nuit** (17:22) pour sa mise en garde sur la lampe ; liens avec `p41-relief` (question 6 tranchée, question 7 ouverte) ; `ReturnLimitTest` |
+| Spécification § 3.2, 3.3, 4.2, 5, 6 | Retour : 4,71 km restants à 13:55, au parking vers 16:05 (crochet : 5,35 km, 16:14, remplacé par un exemple à part, § 12, N3) ; la sortie confiée garde la **nuit** (17:22) pour sa mise en garde sur la lampe ; liens avec `p41-relief` (question 6 tranchée, question 7 ouverte) ; `ReturnLimitTest` |
 | Images | Refaites : 1c (ambre : retour après le dernier soleil), 3 à 7 et leurs versions sombres, 5b, 9, 14, 14a, 14b ; **nouvelle** : 7b (sans altitudes) ; icône du soleil couchant pour « Rentrer avant » ; frise avec la zone après le dernier soleil et la nuit, nommées sous l'axe ; « maintenant » dans les notifications (5b, 22b, 24). L'image 2 ne change que par le tremblé aléatoire de la trace dessinée |
 | Questions | Introduction (choix fait), 1 à 4 et 6 (nouvelles heures), 2 (marge avant le dernier soleil), **15 (nouvelle)** : le repli sans altitudes |
 | Prototype | `demi_tour.py` : le dernier soleil et ses marges en premier, les chiffres des images pour le dernier soleil et pour le repli ; `carte.py`, `scenes.py` : repères et scènes à 12:30, 13:00 et 13:55 |
@@ -267,7 +276,7 @@ peut servir de point de départ aux rendus des tâches.
 | P41.7.0 | Reproduire le défaut du suivi sur la trace en cours (spécification § 3.4) : « Arrivée » tout de suite, « Arrivé » à 45 % après « Sens inverse » | Sur l'émulateur, enregistrement avec des positions simulées puis « Suivre cette trace » sur la trace en cours, avant et après « Sens inverse » : reproduit ou non, cause trouvée et consignée au journal ; test de `TrackFollower` ou d'`AlertEngine` qui échoue avant la correction ; correction décidée avec l'utilisateur |
 | P41.7.1 | `FollowRef.untilMillis` (`:core`) ; au chargement (`AlertController.loadFollow`), seuls les points d'heure ≤ `untilMillis` ; état d'arrivée neuf | `FollowRefTest` : champ lu et écrit, ancien JSON sans le champ lu comme avant ; test du filtrage ; pas d'arrivée annoncée au lancement ; état retrouvé après l'arrêt du processus |
 | P41.7.2 | Entrée(s) selon la question 5, et depuis l'alerte de demi-tour ; « Aller vers » arrêté, autre suivi remplacé (message) ; pastille « Retour au départ » sans « Sens inverse », avec l'heure de retour (P41.6) ; jamais « Inverser le sens » | Rendus à côté des aperçus 11, 13 et 14 validés ; sur l'émulateur, enregistrement de positions simulées, « Revenir par le même chemin » : écart signalé à 50 m, arrivée au départ, l'enregistrement continue ; captures |
-| P41.7.3 | Selon la question 6 : A, `SpurCutter` (culs-de-sac seulement : aller puis retour à moins de 15 m, en sens contraires) ; C, coupe des boucles ; B, rien | `SpurCutterTest` : le crochet du Lac Vert sauté (4,71 km restants à 13:55 au lieu de 5,35), des lacets serrés et une boucle jamais coupés |
+| P41.7.3 | Selon la question 6 : A, `SpurCutter` (culs-de-sac seulement : aller puis retour à moins de 15 m, en sens contraires) ; C, coupe des boucles ; B, rien | `SpurCutterTest` : le crochet du Lac Vert sauté (4,52 km restants à 14:00, comme l'image 14a), des lacets serrés et une boucle jamais coupés |
 
 ### P41.8 — Heure de retour confiée à un veilleur
 
@@ -368,4 +377,34 @@ chiffres, les noms et les heures sont ceux de l'exemple ; la disposition et les 
 Les autres images sont des propositions : rien à comparer avant le code, sinon le haut de l'écran, les panneaux et la
 barre du bas qui les entourent.
 
-Conception prête, en attente des choix
+## 12. Contre-essai de la deuxième version : les 16 points
+
+Contre-essai de la session maître sur 11c8fdd à 4c55dd9. Les 22 défauts du § 5 qu'elle a trouvés corrigés le
+restent ; le 22, corrigé en partie, est fini ici (première ligne).
+
+| # | Relevé par la session maître | Fait |
+|---|---|---|
+| 22 | Notifications (5b, 22b, 24) : l'icône du lanceur (les calques, en couleur) sur un disque clair, et le chevron qui déplie | L'icône de l'application (`ic_launcher_background` et `ic_launcher_foreground`, découpées comme Android découpe une icône adaptative) dans un disque de 36 dp ; le chevron dans sa pastille de 26 × 18 dp, à 16 dp du haut et de la droite de la carte, le texte à 72 dp du bord de la carte, mesurés sur `notification-aller-vers.jpg` |
+| N1 | Cartes sans marge pour la zone des gestes (`bottomInset = 0`) : la barre du bas commence à 825,9 dp et fait 88,4 dp ; revoir 10, 11 et 17 | `MapScene` sans marge (`GESTURE_INSET` retiré) : la barre commence à 826,0 dp sur toutes les cartes. Mesuré sur 10, 11 et 17 : 12,0 dp de carte sous le panneau, le bouton rond du coin à sa place. 10 posée à côté de `position-panneau-enregistrement.jpg` : même haut du panneau, même barre |
+| N2 | 01b, 01c : barre d'état sombre au-dessus de l'assombrissement ; poignée #636564, 3,8 × 108 dp | La barre d'état est rendue à part sur la carte assombrie, icônes noires comme sur `aller-vers-feuille-depart.jpg` (rendu `01-statut`), puis posée sur 01b et 01c par `assemble.py` ; poignée #636564 (#ECEDEF en sombre), 108 × 3,8 dp, au milieu de la bande de 24 dp, dessinée à ×4 puis réduite pour des bords nets |
+| N3 | Crochet du Lac Vert : un exemple à part, avec ses chiffres, dit dans les légendes, chiffres vérifiés avec l'outil | L'exemple de l'image 14 reste sans crochet (4,71 km restants à 13:55, au parking vers 16:05). 14a et 14b deviennent un exemple à part, dit dans leurs légendes : l'aller est passé par le Lac Vert (0,64 km, 12 min). Chaque variante a son heure de demi-tour, sa position, sa trace et ses chiffres, calculés par `demi_tour.py` (`detour_story`) et dessinés par `scenes.py` (scènes `return-detour-a` et `return-detour-b`). A, crochet sauté : demi-tour avant 13:05 à 6,36 km ; à 14:00, 4,52 km restants, au parking à 16:05. B, crochet suivi : demi-tour avant 12:55, car le crochet compte dans le retour ; à 13:50, 4,89 km restants, au parking à 15:59. Repris dans la question 6, la spécification (§ 2.4, § 2.5, § 3.3) et le § 3 |
+| N4 | Étiquettes « NOUVEAU » entières, avec de la place au-dessus (09, 09c, 11, 16, 17, 21, 21-nuit, 22, 22-nuit) | Le cadre et son étiquette sont dessinés après tout l'écran, par une couche au-dessus de lui (`MarkLayer`), et non plus par l'élément : aucun parent ne les coupe. Les morceaux rendus à part ont une marge transparente de 24 dp, posée avec eux sur l'écran : l'étiquette déborde sur ce qui les entoure. Les neuf images revues : étiquettes entières |
+| N5 | Cadres dessinés dehors, à quelques dp, les quatre côtés visibles (01c ; 18 « Veilleur : aucun » ; 14 « Retour au départ », qui demande aussi une étiquette) | Cadre à 4 dp autour de l'élément (au plus près, 2 dp en dedans du bord de l'écran) ; 01c, 18 et 14 revues : quatre côtés visibles ; 14 a son étiquette |
+| N6 | « Schéma …, pas une capture : son aspect dépend du téléphone et de la version d'Android » sur 05b, 22b, 23, 23-nuit et 24 | Mention en bas de l'écran verrouillé (05b, 22b, 24) et en haut de l'écran d'alarme (23, 23-nuit) : « Schéma de l'écran verrouillé » ou « Schéma de l'écran d'alarme », « pas une capture : son aspect dépend du téléphone et de la version d'Android » ; dite aussi dans les légendes |
+| N7 | « La sonnerie continue… » hors de l'écran 24 | Retirée de l'image ; elle reste dans la légende de 24 (la spécification § 4.4 dit la sonnerie en boucle) |
+| N8 | 19 : le jeton du veilleur (la pieuvre sur un disque de sa couleur) et « En ligne », pas « direct » ; aligner la spécification | Ligne du veilleur comme dans la liste des membres : `MemberBadge` de 40 dp, « Galaxy A54 », « En ligne · Il y a 1 minute ». Spécification § 4.2 : « En ligne · Il y a 1 minute », « À l'écoute », « Hors ligne · Il y a 14 minutes » ; légende de 19 |
+| N9 | 22 : le menu ⋮ « Je ne peux pas », et dire où il mène (ou le retirer de la spécification) | ⋮ sur le bloc « Vous veillez sur Pixel 7 ». Spécification § 4.4 : une confirmation ; le refus part au groupe ; l'alarme du veilleur reste réglée tant que le téléphone du randonneur ne l'a pas reçu ; chez le randonneur, le bloc « Ma sortie » passe en ambre avec « Choisir un autre veilleur » (rouvre la feuille 19) et une notification. Aussi au § 4.6 et dans la légende de 22 |
+| N10 | 25 : la dernière position de Pixel 7 est son jeton estompé, « Pixel 7 » à droite (`ShareLayers`, `MemberMarkerBitmap`, 32 dp) ; chaque coordonnée du texte du 112 sur une ligne | Jeton de `MemberMarkerBitmap` (renard, disque bleu), 32 dp, opacité 0,45 comme une position ancienne dans `ShareLayers` ; « Pixel 7 » à 20 dp du centre, 13 dp, #1f1f1f, halo blanc de 1,6 dp (`MapLabels`). Le point bleu est retiré : il serait la position du veilleur. La petite carte est recadrée pour centrer le jeton. Texte du 112 : espaces insécables dans chaque coordonnée, la ligne ne se coupe qu'après la virgule entre latitude et longitude. Spécification § 4.4, légende de 25 |
+| N11 | Anneau de la cible à 30 dp ; nom du sommet lisible en entier | Anneau de `NavLayers` : rayon 12 dp, trait de 3 dp dehors, 30 dp de diamètre (`scenes.py`). « Pointe de la Combe » et « 1932 m » centrés au-dessus du sommet (`carte.py`) : ni coupés par le bord ni cachés par l'anneau |
+| N12 | Étiquettes : contraste d'au moins 4,5:1, lettres plus grandes | Texte #00201D sur #00A99D : 5,85:1 (le blanc donnait 2,93:1) ; 11 sp en gras au lieu de 8 sp |
+| N13 | Légende de 19 : pourquoi la nuit (17:22) et pas le dernier soleil | Ajouté : l'heure de retour règle l'alarme du veilleur et la mise en garde porte sur la lampe ; l'alerte de demi-tour garde le dernier soleil, ou l'heure confiée si elle est plus tôt (la spécification § 4.2 le disait déjà) |
+| N14 | « Hors du chemin » avec la puce B ou le bandeau de 6 : une image, ou au moins une phrase dans les légendes de 4 et 6 | Une phrase dans chaque légende et dans la spécification (§ 2.5 : variante B et ligne « Maintenant ») : la pastille, la puce, puis « Hors du chemin » ; à 13:00, le bandeau de demi-tour d'abord, « Hors du chemin » dessous |
+| N15 | Zones de la frise (7) : au moins 3:1 contre le fond, les deux zones, les deux thèmes | Feuille claire : après le dernier soleil #7B8798 (3,45:1), nuit #2E3B4E (10,74:1). Feuille sombre : #6A7A8E (3,72:1) et #A3B1C2 (7,48:1), la nuit plus claire pour ressortir le plus, comme en clair où elle est la plus foncée. Les barres ont un liseré de 2 dp de la couleur de la feuille, et l'heure d'arrivée un fond, pour rester lisibles sur les zones |
+| Texte | Rapport, § 3 : le nombre d'altitudes avec un séparateur de milliers | Écrit sans séparateur (« ≈ 520000 altitudes ») |
+
+**Vérifié** : rendus refaits sur un dossier neuf (`rendus.sh`, 42 images identiques octet pour octet à celles du
+rendu précédent) ; chaque image citée regardée, en clair et en sombre ; `./gradlew spotlessCheck` vert ; deux
+imports inutilisés retirés des tests de rendu. Rien n'est codé dans l'application : tout est dans les tests de rendu
+(`src/test`), `tools/sortie/` et la documentation.
+
+**CI** : en cours.

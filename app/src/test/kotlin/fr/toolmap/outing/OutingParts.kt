@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -29,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -41,25 +44,32 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
@@ -68,6 +78,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -76,8 +87,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toSize
 import fr.toolmap.R
 import fr.toolmap.core.geo.ZoomMapping
+import fr.toolmap.core.p2p.MemberLook
 import fr.toolmap.core.route.GoTo
 import fr.toolmap.core.state.CameraState
 import fr.toolmap.core.track.TrackFormat
@@ -100,6 +113,7 @@ import fr.toolmap.record.RecordingChip
 import fr.toolmap.record.RecordingUi
 import fr.toolmap.settings.SettingRow
 import fr.toolmap.settings.SettingsIcons
+import fr.toolmap.share.MemberBadge
 import fr.toolmap.share.ShareIcons
 import fr.toolmap.ui.Formats
 import fr.toolmap.ui.GroupBlock
@@ -111,6 +125,8 @@ import fr.toolmap.ui.theme.TextButton
 import fr.toolmap.ui.theme.ToolMapTheme
 import fr.toolmap.ui.theme.toolMap
 import java.io.File
+import kotlin.math.max
+import kotlin.math.min
 
 // The parts of the previews of P41.6 to P41.8 (docs/previews/p41-sortie/), session p41-sortie: the map screen put
 // together as MapScreen does with the real chrome, and what the proposals add, drawn with the app's own pieces
@@ -119,39 +135,100 @@ import java.io.File
 /** The colour of the dashed outline that marks what a proposal adds. */
 val NEW_MARK = Color(0xFF00A99D)
 
+/** The words of the « NOUVEAU » tag, on NEW_MARK: 5.9:1 (white would give 2.9:1). */
+val NEW_MARK_TEXT = Color(0xFF00201D)
+
+/** An element marked as new: where it is in the window, and how its outline is drawn (pixels). */
+class MarkedArea(
+    val bounds: Rect,
+    val outset: Float,
+    val tag: Boolean,
+    val corner: Float,
+)
+
+/** The marks of a render, drawn by [MarkLayer]. */
+class MarkBoard {
+    val marks = mutableStateMapOf<Any, MarkedArea>()
+}
+
+val LocalMarkBoard = staticCompositionLocalOf<MarkBoard?> { null }
+
 /**
- * The dashed outline of what is new, [outset] outside the bounds (inside when negative, for a part clipped by its
- * pill), with « NOUVEAU » in its top right corner when [tag].
+ * Draws the marks of [content] over everything: the clip of a pill, a panel or a sheet does not cut them, and in a
+ * part, its margin gives them room. An outline stays 2 dp inside the layer (the screen, or the part with its margin),
+ * so that its four sides show; the tag stays inside too.
+ */
+@Composable
+fun MarkLayer(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val board = remember { MarkBoard() }
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    val measurer = rememberTextMeasurer()
+    val style =
+        TextStyle(color = NEW_MARK_TEXT, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
+    CompositionLocalProvider(LocalMarkBoard provides board) {
+        Box(modifier.onGloballyPositioned { origin = it.localToRoot(Offset.Zero) }) {
+            content()
+            Canvas(Modifier.matchParentSize()) {
+                for (mark in board.marks.values) drawMark(mark, origin, measurer.measure("NOUVEAU", style))
+            }
+        }
+    }
+}
+
+private fun DrawScope.drawMark(
+    mark: MarkedArea,
+    origin: Offset,
+    text: TextLayoutResult,
+) {
+    val edge = 2.dp.toPx()
+    val stroke = 2.dp.toPx()
+    val wide = mark.bounds.translate(-origin).inflate(mark.outset)
+    val r =
+        Rect(
+            max(wide.left, edge),
+            max(wide.top, edge),
+            min(wide.right, size.width - edge),
+            min(wide.bottom, size.height - edge),
+        )
+    drawRoundRect(
+        NEW_MARK,
+        topLeft = Offset(r.left + stroke / 2, r.top + stroke / 2),
+        size = Size(r.width - stroke, r.height - stroke),
+        cornerRadius = CornerRadius(mark.corner),
+        style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))),
+    )
+    if (mark.tag) {
+        val padX = 6.dp.toPx()
+        val padY = 1.dp.toPx()
+        val w = text.size.width + 2 * padX
+        val h = text.size.height + 2 * padY
+        val x = min(r.right - w - 12.dp.toPx(), size.width - w - 1.dp.toPx())
+        val y = max(r.top - h / 2, 1.dp.toPx())
+        drawRoundRect(NEW_MARK, Offset(x, y), Size(w, h), CornerRadius(h / 2))
+        drawText(text, topLeft = Offset(x + padX, y + padY))
+    }
+}
+
+/**
+ * The dashed outline of what is new, [outset] outside the bounds (inside when negative), with « NOUVEAU » on its top
+ * edge, at the right, when [tag]. Drawn by the [MarkLayer] of the render.
  */
 @Composable
 fun Modifier.newMark(
-    outset: Dp = 3.dp,
+    outset: Dp = 4.dp,
     tag: Boolean = true,
     corner: Dp = 12.dp,
 ): Modifier {
-    val measurer = rememberTextMeasurer()
-    val style = TextStyle(color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp)
-    return drawWithContent {
-        drawContent()
-        val o = outset.toPx()
-        val stroke = 2.dp.toPx()
-        drawRoundRect(
-            NEW_MARK,
-            topLeft = Offset(-o + stroke / 2, -o + stroke / 2),
-            size = Size(size.width + 2 * o - stroke, size.height + 2 * o - stroke),
-            cornerRadius = CornerRadius(corner.toPx()),
-            style = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))),
-        )
-        if (tag) {
-            val text = measurer.measure("NOUVEAU", style)
-            val pad = 4.dp.toPx()
-            val w = text.size.width + 2 * pad
-            val h = text.size.height + pad / 2
-            val x = size.width + o - w - 10.dp.toPx()
-            val y = -o - h / 2
-            drawRoundRect(NEW_MARK, Offset(x, y), Size(w, h), CornerRadius(h / 2))
-            drawText(text, topLeft = Offset(x + pad, y + pad / 4))
-        }
+    val board = checkNotNull(LocalMarkBoard.current) { "newMark outside a MarkLayer" }
+    val key = remember { Any() }
+    DisposableEffect(board, key) { onDispose { board.marks.remove(key) } }
+    val density = LocalDensity.current
+    return onGloballyPositioned { c ->
+        val bounds = Rect(c.localToRoot(Offset.Zero), c.size.toSize())
+        board.marks[key] = with(density) { MarkedArea(bounds, outset.toPx(), tag, corner.toPx()) }
     }
 }
 
@@ -178,7 +255,9 @@ fun picture(file: File): ImageBitmap = BitmapFactory.decodeFile(file.path).asIma
 /**
  * The map screen as MapScreen puts it together (P29, V2): the map, the centre point, the boxes and the recording chip
  * of the top, the panels under them, the bar and the zoom buttons of the bottom; no status bar on the map. [topInset]
- * is the status bar, shown while a sheet is open. [barTop] gets the top of the bar, for the panels of the bar.
+ * is the status bar, shown while a sheet is open. The system bars are hidden on the map, so the bar of the bottom runs
+ * to the edge of the screen ([bottomInset] 0: on the emulator its top is at 825.9 dp, 88.4 dp high with its bleed).
+ * [barTop] gets the top of the bar, for the panels of the bar.
  */
 @Composable
 fun MapScene(
@@ -189,7 +268,7 @@ fun MapScene(
     modifier: Modifier = Modifier,
     targetMeters: Double? = null,
     topInset: Dp = 0.dp,
-    bottomInset: Dp = GESTURE_INSET,
+    bottomInset: Dp = 0.dp,
     positionOpen: Boolean = false,
     barTop: (Float) -> Unit = {},
     panels: @Composable () -> Unit = {},
@@ -259,9 +338,6 @@ fun MapScene(
 }
 
 private fun androidx.compose.ui.layout.LayoutCoordinates.positionInRootTop(): Float = localToRoot(Offset.Zero).y
-
-/** The gesture area of the phone of the emulator check, under the bar of the map (safeDrawing on the phone). */
-val GESTURE_INSET = 24.dp
 
 // ---- P41.6: the turnaround time -------------------------------------------------------------------------------------
 
@@ -651,10 +727,14 @@ fun TurnChart(
     val tm = MaterialTheme.toolMap
     val label = MaterialTheme.typography.labelSmall.copy(color = scheme.onSurfaceVariant)
     val strong = MaterialTheme.typography.labelMedium.copy(color = scheme.onSurface)
-    // Lighter then darker by day; by night the panel is dark already: a blue-grey without sun, then near black.
+    // Each zone stands at 3:1 at least against the sheet (WCAG 1.4.11), and departs further from it as the light goes:
+    // by day a blue-grey (3.5:1) then a dark navy (10.7:1); by night, on a sheet near black already, a blue-grey
+    // (3.7:1) then a light one (7.5:1). The bars have a casing and the words a patch of the sheet's colour, so that
+    // they read over the zones.
     val dark = darkPanels()
-    val nightColor = if (dark) Color(0xFF070B0F) else Color(0xFF263447).copy(alpha = 0.85f)
-    val shadeColor = if (dark) Color(0xFF2A3D52) else Color(0xFF263447).copy(alpha = 0.14f)
+    val shadeColor = if (dark) Color(0xFF6A7A8E) else Color(0xFF7B8798)
+    val nightColor = if (dark) Color(0xFFA3B1C2) else Color(0xFF2E3B4E)
+    val sheet = scheme.surfaceContainerLow
     Column(modifier.fillMaxWidth()) {
         Canvas(Modifier.fillMaxWidth().height(150.dp)) {
             val from = 12 * 60f
@@ -688,6 +768,13 @@ fun TurnChart(
                 late: Boolean,
             ) {
                 val h = 10.dp.toPx()
+                val casing = 2.dp.toPx()
+                drawRoundRect(
+                    sheet,
+                    Offset(x(12 * 60f + 5) - casing, y - casing),
+                    Size(x(homeAt) - x(12 * 60f + 5) + 2 * casing, h + 2 * casing),
+                    CornerRadius(h / 2 + casing),
+                )
                 drawRoundRect(
                     tm.accent,
                     Offset(x(12 * 60f + 5), y),
@@ -709,7 +796,15 @@ fun TurnChart(
                     (minOf(x(homeAt), nightX - 4.dp.toPx()) - probe.size.width)
                         .coerceAtLeast(x(turnAt) + 4.dp.toPx())
                 val ink = if (late) scheme.error else scheme.onSurface
-                drawText(measurer.measure(end, label.copy(color = ink)), topLeft = Offset(ex, y + h + 2.dp.toPx()))
+                val ey = y + h + 3.dp.toPx()
+                val pad = 3.dp.toPx()
+                drawRoundRect(
+                    sheet,
+                    Offset(ex - pad, ey - 1.dp.toPx()),
+                    Size(probe.size.width + 2 * pad, probe.size.height + 2.dp.toPx()),
+                    CornerRadius(4.dp.toPx()),
+                )
+                drawText(measurer.measure(end, label.copy(color = ink)), topLeft = Offset(ex, ey))
             }
             bar(
                 28.dp.toPx(),
@@ -842,21 +937,6 @@ fun OutingCard(
     )
 }
 
-/** A member's round picture, as the sharing screen draws it: its colour and its first letters. */
-@Composable
-fun Avatar(
-    letters: String,
-    color: Color,
-    size: Dp = 40.dp,
-) {
-    Box(
-        Modifier.size(size).clip(CircleShape).background(color),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(letters, color = Color.White, style = MaterialTheme.typography.titleSmall)
-    }
-}
-
 /**
  * The sheet « Confier ma sortie » (images 19 and 20): the watcher, the return time, the margin, the route; then for the
  * emergency services, the position and the other members. [part] 1 is its top, 2 the rest once scrolled.
@@ -900,11 +980,17 @@ fun EntrustSheet(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Avatar("GA", Color(0xFFEF6C00))
-                    Column(Modifier.weight(1f).padding(start = 16.dp)) {
+                    // As in the list of the members (ShareScreen): its badge, its name, its state and the age of
+                    // its position.
+                    MemberBadge(
+                        "Galaxy A54",
+                        MemberLook.pack(MemberLook.ICONS.indexOf("octopus"), 0xFFEF6C00.toInt()),
+                        size = 40.dp,
+                    )
+                    Column(Modifier.weight(1f).padding(start = 14.dp)) {
                         Text("Galaxy A54", style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            "En ligne · direct",
+                            "En ligne · Il y a 1 minute",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1097,23 +1183,22 @@ fun AlarmScreen(modifier: Modifier = Modifier) {
 @Composable
 fun WhatToDoScreen(
     map: ImageBitmap,
+    mark: Offset,
+    token: ImageBitmap,
+    name: String,
     position: String,
     dms: String,
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val latLon = unbroken(position)
+    val written = unbroken(dms)
     Column(modifier.fillMaxSize().background(scheme.surfaceContainerLow).padding(12.dp)) {
         GroupBlock(
             rows =
                 listOf {
                     Column {
-                        Image(
-                            map,
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            alignment = BiasAlignment(0f, 0.62f),
-                            modifier = Modifier.fillMaxWidth().height(150.dp),
-                        )
+                        LastPositionMap(map, mark, token, name)
                         Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
                             Text(
                                 "Dernière position reçue",
@@ -1121,7 +1206,7 @@ fun WhatToDoScreen(
                                 color = scheme.primary,
                             )
                             Text("16:42, il y a 49 min", style = MaterialTheme.typography.titleMedium)
-                            Text(position, style = MaterialTheme.typography.bodyLarge)
+                            Text(latLon, style = MaterialTheme.typography.bodyLarge)
                             Text(
                                 "Précision ±8 m · altitude 1108 m · batterie 4 %",
                                 style = MaterialTheme.typography.bodySmall,
@@ -1168,7 +1253,7 @@ fun WhatToDoScreen(
                             "Une personne seule n'est pas rentrée d'une randonnée. " +
                                 "Elle devait être de retour à 17:00 " +
                                 "au parking des Granges, à Chamonix. Sa dernière position connue, à 16:42 : " +
-                                "$position, soit $dms, altitude 1108 m. Elle allait vers la Pointe de la Combe, " +
+                                "$latLon, soit $written, altitude 1108 m. Elle allait vers la Pointe de la Combe, " +
                                 "retour par le même chemin, par le Lac Vert. Voiture grise au parking. " +
                                 "Équipement : lampe frontale, couverture de survie.",
                             style = MaterialTheme.typography.bodyMedium,
@@ -1180,14 +1265,82 @@ fun WhatToDoScreen(
     }
 }
 
+/** Each coordinate of [coordinates] on one line: no-break spaces inside it, a break allowed only after the comma. */
+private fun unbroken(coordinates: String) = coordinates.split(", ").joinToString(", ") { it.replace(' ', '\u00A0') }
+
+/** The height of the small map of « Que faire », and where its crop sits in the picture of the scene (BiasAlignment). */
+private val LAST_MAP = 150.dp
+private const val LAST_BIAS = 0.78f
+
+/** The scene maps are pictures of the whole screen of the emulator: 411 x 914 dp. */
+private val SCENE_WIDTH = 411.dp
+private val SCENE_HEIGHT = 914.dp
+
+/** ShareLayers: an old position is drawn at this opacity (FADED); MemberMarkerBitmap: a 32 dp token. */
+private const val FADED_TOKEN = 0.45f
+private val TOKEN = 32.dp
+
 /**
- * A notification as Android draws it on the emulator of the check: the app's icon on a light disc, the title followed
- * by « • now », the text under it, then its buttons as words in the colour of the app (Android's own look, not the
- * app's: only the words are ToolMap's).
+ * The small map of « Que faire »: the picture of the scene cropped as ContentScale.Crop does it, then the member's token
+ * where MapLibre draws it (ShareLayers: faded when old) with its name on the right (MapLabels: 4 dp after the 16 dp
+ * radius, 13 dp, #1f1f1f, a 1.6 dp white halo). [mark] is the last position in dp of the picture.
+ */
+@Composable
+private fun LastPositionMap(
+    map: ImageBitmap,
+    mark: Offset,
+    token: ImageBitmap,
+    name: String,
+) {
+    BoxWithConstraints(Modifier.fillMaxWidth().height(LAST_MAP).clipToBounds()) {
+        Image(
+            map,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            alignment = BiasAlignment(0f, LAST_BIAS),
+            modifier = Modifier.matchParentSize(),
+        )
+        // Crop scales the picture to the width (the height has room to spare), then moves it up by the share of the
+        // overflow that the bias gives: (1 + bias) / 2.
+        val scale = maxWidth / SCENE_WIDTH
+        val top = (SCENE_HEIGHT * scale - LAST_MAP) * ((1 + LAST_BIAS) / 2)
+        val x = (mark.x * scale).dp
+        val y = (mark.y * scale).dp - top
+        Image(
+            token,
+            contentDescription = null,
+            alpha = FADED_TOKEN,
+            modifier = Modifier.offset(x - TOKEN / 2, y - TOKEN / 2).size(TOKEN),
+        )
+        MapLabel(name, Modifier.offset(x + TOKEN / 2 + 4.dp, y - 12.dp).height(24.dp))
+    }
+}
+
+/** A name on the map as MapLabels writes it: 13 dp, #1f1f1f, over a white halo of 1.6 dp. */
+@Composable
+private fun MapLabel(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    val halo = with(LocalDensity.current) { 3.2.dp.toPx() }
+    val ink = TextStyle(fontSize = 13.sp, color = Color(0xFF1F1F1F))
+    Box(modifier, contentAlignment = Alignment.CenterStart) {
+        Text(
+            text,
+            style = ink.copy(color = Color.White, drawStyle = Stroke(halo, join = StrokeJoin.Round)),
+            maxLines = 1,
+        )
+        Text(text, style = ink, maxLines = 1)
+    }
+}
+
+/**
+ * A notification as Android draws it on the emulator of the check (notification-aller-vers.jpg): the launcher icon of
+ * ToolMap in its disc, the title followed by « • now », the text under it, the chevron that unfolds it at the top right,
+ * then its buttons as words in the colour of the app (Android's own look, not the app's: only the words are ToolMap's).
  */
 @Composable
 fun NotificationCard(
-    icon: Int,
     time: String,
     title: String,
     text: String,
@@ -1199,6 +1352,7 @@ fun NotificationCard(
     val onSurface = if (dark) Color(0xFFE6E7EB) else Color(0xFF1B1C1F)
     val dim = if (dark) Color(0xFFB9BBC2) else Color(0xFF5C5E66)
     val accent = if (dark) Color(0xFF9ED0D9) else Color(0xFF1C5B66)
+    val pill = if (dark) Color(0xFF44464F) else Color(0xFFD0D2E1)
     Column(
         modifier
             .fillMaxWidth()
@@ -1207,18 +1361,8 @@ fun NotificationCard(
             .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = if (actions.isEmpty()) 16.dp else 4.dp),
     ) {
         Row(verticalAlignment = Alignment.Top) {
-            Box(
-                Modifier.size(36.dp).clip(CircleShape).background(if (dark) Color(0xFFCFE6EA) else Color(0xFFD5E8EC)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painterResource(icon),
-                    contentDescription = null,
-                    tint = Color(0xFF1C5B66),
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+            LauncherDisc()
+            Column(Modifier.weight(1f).padding(start = 20.dp, end = 8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         title,
@@ -1231,9 +1375,20 @@ fun NotificationCard(
                 }
                 Text(text, style = MaterialTheme.typography.bodyMedium, color = dim)
             }
+            Box(
+                Modifier.size(width = 26.dp, height = 18.dp).clip(RoundedCornerShape(9.dp)).background(pill),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Filled.KeyboardArrowDown,
+                    contentDescription = null,
+                    tint = onSurface,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
         }
         if (actions.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth().padding(start = 40.dp, top = 4.dp)) {
+            Row(Modifier.fillMaxWidth().padding(start = 48.dp, top = 4.dp)) {
                 for (action in actions) {
                     Text(
                         action,
@@ -1294,8 +1449,51 @@ fun Modifier.shift(
     y: Dp,
 ): Modifier = offset(x, y)
 
-/** The ToolMap icon of the notifications (ic_stat_toolmap). */
-val TOOLMAP_ICON = R.drawable.ic_stat_toolmap
+/**
+ * The launcher icon of ToolMap as Android puts it in a notification: the adaptive icon (its paper background and its
+ * three maps, mipmap-anydpi/ic_launcher.xml) cut to a 36 dp disc, which shows the middle 72 of its 108 dp.
+ */
+@Composable
+fun LauncherDisc() {
+    Box(Modifier.size(36.dp).clip(CircleShape), contentAlignment = Alignment.Center) {
+        Image(painterResource(R.drawable.ic_launcher_background), null, Modifier.requiredSize(54.dp))
+        Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(54.dp))
+    }
+}
+
+/**
+ * The mention of the drawings of Android's own screens, as in the other sessions (`.schema`): white on #122027, with a
+ * light edge so that it shows on a dark screen too.
+ */
+@Composable
+fun SchemaNote(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(10.dp)
+    Text(
+        text,
+        color = Color.White,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.2.sp,
+        textAlign = TextAlign.Center,
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp)
+                .clip(shape)
+                .background(Color(0xFF122027))
+                .border(1.dp, Color(0xFF8FA3AD), shape)
+                .padding(horizontal = 10.dp, vertical = 6.dp),
+    )
+}
+
+const val SCHEMA_LOCK =
+    "Schéma de l'écran verrouillé, pas une capture : son aspect dépend du téléphone et de la version d'Android"
+
+const val SCHEMA_ALARM =
+    "Schéma de l'écran d'alarme, pas une capture : son aspect dépend du téléphone et de la version d'Android"
 
 /** The share icons, kept here so that the scenes read alike. */
 val EMERGENCY_ICON = ShareIcons.EmergencyShare

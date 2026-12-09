@@ -111,15 +111,16 @@ n'est pas retournée (pas d'« Inverser le sens », qui efface les heures).
 
 ### Question 6 — L'aller a fait un crochet : au retour, on le refait ?
 
-À regarder : image 14a (A) et image 14b (B). Exemple : un aller-retour de 0,64 km jusqu'au Lac Vert, sur le même
-sentier.
+À regarder : image 14a (A) et image 14b (B). C'est un exemple à part, pas la suite des images 3 à 14 : le même
+marcheur, le même jour, mais son aller est passé par le Lac Vert, un aller-retour de 0,64 km sur le même sentier
+(12 min). Le choix vaut aussi pour l'heure de demi-tour, qui se calcule sur le chemin du retour.
 
 - **A (recommandé)** : le retour saute les culs-de-sac, et seulement eux : un bout de trace fait aller puis retour,
-  à moins de 15 m de lui-même et en sens contraires. 4,71 km restants à 13:55, au parking vers 16:05, avant le
-  dernier soleil (image 14a). Les lacets et les boucles ne sont jamais coupés.
-- **B** : on suit exactement le chemin de l'aller, crochet compris : 5,35 km restants, au parking vers 16:14, après
-  le dernier soleil (image 14b, ligne ambre). Et si l'on saute le crochet quand même, le suivi annonce « Hors de la trace » à
-  tort.
+  à moins de 15 m de lui-même et en sens contraires. Demi-tour avant 13:05 ; à 14:00, 4,52 km restants, au parking
+  vers 16:05, avant le dernier soleil (image 14a). Les lacets et les boucles ne sont jamais coupés.
+- **B** : on suit exactement le chemin de l'aller, crochet compris : 0,64 km et 12 min de plus au retour, donc
+  demi-tour 10 min plus tôt (avant 12:55) ; à 13:50, 4,89 km restants, au parking vers 15:59 (image 14b). Et si l'on
+  saute le crochet quand même, le suivi annonce « Hors de la trace » à tort.
 - **C (déconseillé)** : on coupe aussi les boucles là où la trace se recroise à moins de 15 m. Dans des lacets serrés,
   deux virages passent à moins de 15 m l'un de l'autre : couper renverrait droit dans la pente.
 

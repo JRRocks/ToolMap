@@ -213,8 +213,9 @@ def svg():
 
     sx, sy = SUMMIT
     parts.append(f'<path d="M{sx:.1f},{sy - 7:.1f} l5,8 h-10z" fill="#5B4A36"/>')
-    text(sx + 8, sy - 2, "Pointe de la Combe", 9, weight=500)
-    text(sx + 8, sy + 9, "1932 m", 8)
+    # above the summit: to its right the name ran off the screen, and the target ring of « Aller vers » (30 dp) hid it
+    text(sx, sy - 27, "Pointe de la Combe", 9, weight=500, anchor="middle")
+    text(sx, sy - 17.5, "1932 m", 8, anchor="middle")
     parts.append('<path d="M40,293 l5,8 h-10z" fill="#5B4A36"/>')
     text(48, 298, "Le Grand Mont", 8.5)
     text(48, 308, "2186 m", 8)

@@ -6,8 +6,8 @@
 writes <folder>/maps/<scene>.svg, then tools/sortie/rasterise.cjs turns them into PNG for OutingSceneRenderTest. The
 lines follow the app (TrackOverlay, TrailLayers, NavLayers): the recorded track in its colour (#E53935) over a white
 casing (+3 dp, 55 %), the trail of the last 30 min in blue (#1E88E5, 3 dp, 60 %) over it, which gives the violet of the
-running recording; the way of « Aller vers » in #D81B60 (4 dp) over white (7 dp), the target ring (12 dp, 3 dp), the
-position as MapLibre draws it. The times put the walker on the trail of trace.json as tools/sortie/demi_tour.py says.
+running recording; the way of « Aller vers » in #D81B60 (4 dp) over white (7 dp), the target ring (NavLayers: radius
+12 dp, a 3 dp stroke outside it, 30 dp across), the position as MapLibre draws it. The times put the walker on the trail of trace.json as tools/sortie/demi_tour.py says.
 """
 
 import json
@@ -97,7 +97,7 @@ def way(pts):
 def target(km=None, xy=None):
     x, y = xy or point(km)
     return (f'<circle cx="{x:.2f}" cy="{y:.2f}" r="9" fill="#E53935" stroke="#FFFFFF" stroke-width="2"/>'
-            f'<circle cx="{x:.2f}" cy="{y:.2f}" r="12" fill="none" stroke="#D81B60" stroke-width="3"/>')
+            f'<circle cx="{x:.2f}" cy="{y:.2f}" r="13.5" fill="none" stroke="#D81B60" stroke-width="3"/>')
 
 
 def puck(km=None, xy=None):
@@ -125,15 +125,26 @@ def scene_turn():
     return walked(13 * 60, TURN_KM) + way(stretch(TURN_KM, DATA["trailKm"])) + target(DATA["trailKm"]) + puck(TURN_KM)
 
 
-def scene_return(detour=False):
+def scene_return():
     """13:55, on the way back: the recording goes on over the outward track; the walker is at 4.71 km."""
     now = 13 * 60 + 55
-    out = stretch(0.0, TURN_KM, 0.6)
-    if detour:
-        out = with_detour(out)
     back = stretch(TURN_KM, BACK_KM, 0.6)
     since = back_km_at(now - 30)
-    return track(out + back) + trail(stretch(since, BACK_KM, 0.6)) + puck(BACK_KM)
+    return track(stretch(0.0, TURN_KM, 0.6) + back) + trail(stretch(since, BACK_KM, 0.6)) + puck(BACK_KM)
+
+
+# Images 14a and 14b, an example of their own (demi_tour.py, detour_story): the way out went to the shore of Lac Vert
+# and back at 3.35 km (0.64 km, 12 min). The turnaround time counts the way back of the variant: A (out-and-back
+# skipped) turns back at 13:05 at 6.36 km of the trail, B (walked again) at 12:55 at 6.12 km. Each 55 min later: where
+# the walker is, and where the trail of the last 30 min starts.
+DETOUR = {"a": (6.36, 4.52, 5.57), "b": (6.12, 4.25, 5.33)}
+
+
+def scene_return_detour(variant):
+    turn_km, back_km, since_km = DETOUR[variant]
+    out = with_detour(stretch(0.0, turn_km, 0.6))
+    back = stretch(turn_km, back_km, 0.6)
+    return track(out + back) + trail(stretch(since_km, back_km, 0.6)) + puck(back_km)
 
 
 LAKE_FORK_KM = 3.35
@@ -141,7 +152,7 @@ LAKE_SHORE = (191.0, 609.0)
 
 
 def with_detour(pts):
-    """The outward track with an out-and-back to the shore of Lac Vert at 3.35 km (for questions 6 A and B)."""
+    """The outward track with an out-and-back to the shore of Lac Vert at 3.35 km (images 14a and 14b)."""
     fork = point(LAKE_FORK_KM)
     i = min(range(len(pts)), key=lambda j: math.dist(pts[j], fork))
     spur = [fork, ((fork[0] + LAKE_SHORE[0]) / 2 + 1.5, (fork[1] + LAKE_SHORE[1]) / 2 - 2.5), LAKE_SHORE]
@@ -161,8 +172,10 @@ def scene_follow_plan():
 
 
 def scene_saturday():
-    """Saturday 12 December, 16:42: the last position the watcher received, 0.74 km from the car park."""
-    return way(stretch(0.0, DATA["trailKm"])) + puck(0.74)
+    """Saturday 12 December, 16:42: the planned way on the watcher's phone. The last position received (0.74 km from the
+    car park) is not a position dot, which would be the watcher's own: OutingSceneRenderTest draws the walker's token
+    over it, faded and named, as ShareLayers does for an old position."""
+    return way(stretch(0.0, DATA["trailKm"]))
 
 
 SCENES = {
@@ -170,7 +183,8 @@ SCENES = {
     "soon": scene_soon,
     "turn": scene_turn,
     "return": scene_return,
-    "return-detour": lambda: scene_return(detour=True),
+    "return-detour-a": lambda: scene_return_detour("a"),
+    "return-detour-b": lambda: scene_return_detour("b"),
     "start": scene_start,
     "follow-plan": scene_follow_plan,
     "saturday": scene_saturday,

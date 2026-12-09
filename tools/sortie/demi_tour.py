@@ -70,11 +70,12 @@ def ahead_hours(pace, x_km):
     return pace.hours(x_km, up_per_km * x_km, 0.0)
 
 
-def turnaround(pace, night):
-    """The last (time, km) at which turning back reaches the car park by `night`; None if even now is too late."""
+def turnaround(pace, night, now=NOW):
+    """The last (time, km) at which turning back reaches the car park by `night`, from « here » (5.2 km of the trail)
+    at `now`; None if even now is too late."""
 
     def home(x_km):
-        return NOW + datetime.timedelta(hours=ahead_hours(pace, x_km) + back_hours(pace, x_km))
+        return now + datetime.timedelta(hours=ahead_hours(pace, x_km) + back_hours(pace, x_km))
 
     if home(0.0) > night:
         return None
@@ -88,7 +89,7 @@ def turnaround(pace, night):
             lo = mid
         else:
             hi = mid
-    return NOW + datetime.timedelta(hours=ahead_hours(pace, lo)), lo
+    return now + datetime.timedelta(hours=ahead_hours(pace, lo)), lo
 
 
 # ---- sun (NOAA, as SolarCalculator of the Library) ------------------------------------------------------------------
@@ -209,12 +210,12 @@ def main():
             print(f"  {label} {at(night)} : demi-tour avant {clock(turn)} (calcul {clock(t)}), {where}")
 
 
-def position_at(pace, t):
-    """How far beyond « here » (km) the walker is at time t, walking on from NOW at `pace` (bisection)."""
+def position_at(pace, t, now=NOW):
+    """How far beyond « here » (km) the walker is at time t, walking on from « here » at `now` at `pace` (bisection)."""
     lo, hi = 0.0, LEFT_KM
     for _ in range(60):
         mid = (lo + hi) / 2
-        if NOW + datetime.timedelta(hours=ahead_hours(pace, mid)) <= t:
+        if now + datetime.timedelta(hours=ahead_hours(pace, mid)) <= t:
             lo = mid
         else:
             hi = mid
@@ -305,13 +306,58 @@ def story(deadline=RIDGES, name="dernier soleil"):
         print(f"Retour suivi à {clock(when)} : {lo:.2f} km parcourus, {where:.2f} km restants sur {frozen:.2f} "
               f"(au km {where:.2f} depuis le parking, vers {ele_at(where):.0f} m), au parking à "
               f"{at(turn + datetime.timedelta(hours=back))} ; enregistrement {hm((when - START).total_seconds() / 3600)}"
-              f" · {frozen + lo:.2f} km, ↑ {up_rec:.0f} m, ↓ {down_rec:.0f} m ; part faite {lo / frozen:.3f}, "
-              f"avec le crochet {lo / (lo + where + 0.64):.3f} ({where + 0.64:.2f} km restants)")
-    # Question 6 B: the out-and-back to Lac Vert (0.64 km) walked again on the way back.
-    spur = 0.64
-    with_spur = LEARNED.hours(frozen + spur, WALKED_DOWN_M, WALKED_UP_M + LEFT_UP_M / LEFT_KM * x_turn)
-    print(f"Avec le crochet du Lac Vert ({spur} km) : retour en {hm(with_spur)} au lieu de {hm(back)}, au parking à "
-          f"{at(turn + datetime.timedelta(hours=with_spur))}")
+              f" · {frozen + lo:.2f} km, ↑ {up_rec:.0f} m, ↓ {down_rec:.0f} m ; part faite {lo / frozen:.3f}")
+
+
+def walked_back(turn, frozen, back, when):
+    """How far (km) the walker has come back by `when`, from the turnaround at `turn` at `frozen` km of the trail, the
+    way back taking `back` hours (the same way, slopes reversed; bisection)."""
+    lo, hi = 0.0, frozen
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        done = back - back_hours_from(LEARNED, frozen - mid)
+        if turn + datetime.timedelta(hours=done) <= when:
+            lo = mid
+        else:
+            hi = mid
+    return lo
+
+
+LAKE_KM, SPUR_KM = 3.35, 0.64  # the out-and-back to the shore of Lac Vert (tools/sortie/scenes.py), on the flat
+
+
+def detour_story(deadline=RIDGES):
+    """Images 14a and 14b, an example of their own (question 6): the same walker on the same day, whose way out went to
+    the shore of Lac Vert and back at 3.35 km (0.64 km on the flat) at the pace of the day. The way back is the one of
+    the variant, and so is the turnaround time (spec § 2.4, `retour(x)` by the way back): A skips the out-and-back, B
+    walks it again (12 min more), so B turns back earlier. Both are shown 55 min after their turnaround, as image 14."""
+    spur = LEARNED.hours(SPUR_KM, 0.0, 0.0)
+    here = NOW + datetime.timedelta(hours=spur)  # at 5.2 km of the trail, later than without the out-and-back
+    print(f"\n---- Images 14a et 14b, exemple à part : l'aller est passé par le Lac Vert ({SPUR_KM} km aller-retour, "
+          f"{hm(spur)} à l'allure du jour) ----")
+    print(f"À 5,2 km du sentier à {at(here)} au lieu de {clock(NOW)}, {WALKED_KM + SPUR_KM:.2f} km enregistrés")
+    for name, image, extra in (("A, sans le crochet", "14a", 0.0), ("B, avec le crochet", "14b", spur)):
+        t, _ = turnaround(LEARNED, deadline - datetime.timedelta(hours=extra), now=here)
+        turn = floor5(t)
+        x_turn = position_at(LEARNED, turn, now=here)
+        frozen = WALKED_KM + x_turn
+        back = back_hours(LEARNED, x_turn)
+        home = turn + datetime.timedelta(hours=back + extra)
+        when = turn + datetime.timedelta(minutes=55)
+        lo = walked_back(turn, frozen, back, when)
+        where = frozen - lo
+        left = where + (SPUR_KM if extra else 0.0)
+        u, d = way_up_down(frozen)
+        u_here, d_here = way_up_down(where)
+        up_rec, down_rec = u + (d - d_here), d + (u - u_here)
+        since = frozen - walked_back(turn, frozen, back, when - datetime.timedelta(minutes=30))
+        print(f"  {name} (image {image}) : demi-tour avant {clock(turn)} (calcul {clock(t)}), à {frozen:.2f} km du "
+              f"parking par le sentier, vers {ele_at(frozen):.0f} m ; retour {hm(back + extra)}, au parking vers "
+              f"{at(home)}")
+        print(f"    à {clock(when)} : {lo:.2f} km faits au retour, au km {where:.2f} du sentier, vers {ele_at(where):.0f} m "
+              f"(30 min plus tôt au km {since:.2f}) ; {left:.2f} km restants, part faite {lo / (lo + left):.3f} ; "
+              f"enregistrement {hm((when - START).total_seconds() / 3600)} · {frozen + SPUR_KM + lo:.2f} km, "
+              f"↑ {up_rec:.0f} m, ↓ {down_rec:.0f} m")
 
 
 def back_hours_from(pace, km_from_start):
@@ -357,6 +403,7 @@ def saturday():
 if __name__ == "__main__":
     main()
     story()
+    detour_story()
     # Image 7b: without the altitudes around the car park, the alert falls back on the sunset (spec § 2.3).
     story(sun_event(DAY, LAT, LON, 90.833), "repli sans altitudes : coucher du soleil")
     saturday()

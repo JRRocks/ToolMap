@@ -4,6 +4,7 @@ import android.app.Application
 import android.graphics.Bitmap
 import android.os.SystemClock
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,7 +37,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -56,6 +60,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import fr.toolmap.alert.AlertUi
 import fr.toolmap.alert.FollowHud
 import fr.toolmap.alert.FollowUi
@@ -83,6 +89,7 @@ import fr.toolmap.core.state.CameraState
 import fr.toolmap.data.altitude.AltitudeStatus
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.map.FollowChoice
+import fr.toolmap.map.MemberMarkerBitmap
 import fr.toolmap.map.MenuRow
 import fr.toolmap.map.PanelChevron
 import fr.toolmap.map.PositionMenuPanel
@@ -91,7 +98,6 @@ import fr.toolmap.navigate.GoToStartSheet
 import fr.toolmap.navigate.GoToUi
 import fr.toolmap.navigate.TargetHud
 import fr.toolmap.record.RecordStartDialog
-import fr.toolmap.record.RecordingChip
 import fr.toolmap.record.RecordingUi
 import fr.toolmap.settings.SettingRow
 import fr.toolmap.settings.SettingsCategory
@@ -187,6 +193,31 @@ class OutingSceneRenderTest {
     /** 1c: the same at your pace, with the time back at the car park (the band is added from 01c-bande). */
     @Test
     fun startSheetProposed() = startSheet("01c-depart-propose", minutes = 265)
+
+    /**
+     * The status bar of 1b and 1c, put on them by tools/sortie/assemble.py: Android draws it over the scrim of the
+     * sheet, with dark icons (emulator check, aller-vers-feuille-depart.jpg). The top 24 dp of the map only show the map.
+     */
+    @Test
+    fun startStatus() {
+        val out = folder()
+        rule.setContent {
+            Themed(night = false) {
+                Box(Modifier.fillMaxSize()) {
+                    Image(
+                        map("start"),
+                        contentDescription = null,
+                        contentScale = ContentScale.FillBounds,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = SCRIM)))
+                    StatusStrip("09:07", light = false, color = Color.Transparent)
+                }
+            }
+        }
+        rule.waitForIdle()
+        save(rule.onRoot().captureToImage(), out, "01-statut")
+    }
 
     /** 2: following a planned track at 12:05, as today: distances only. */
     @Test
@@ -298,7 +329,6 @@ class OutingSceneRenderTest {
         shot("05b-demi-tour-C-notification", night = true, suffix = false) {
             LockScreen("12:30", "mardi 8 décembre") {
                 NotificationCard(
-                    icon = TOOLMAP_ICON,
                     time = "maintenant",
                     title = "Demi-tour dans 30 min (13:00)",
                     text =
@@ -537,52 +567,62 @@ class OutingSceneRenderTest {
         returnShot(
             "14-retour-pastille",
             "return",
-            "4,71 km restants",
+            "1,82 km parcourus · 4,71 km restants",
             0.278f,
             "Au parking vers 16:05 · dernier soleil 16:06",
             Turn.CALM,
         )
 
-    /** 14a: a track with an out-and-back to the lake: the out-and-back left out of the way back (question 6, A). */
+    /**
+     * 14a and 14b, an example of their own (tools/sortie/demi_tour.py, detour_story): the way out went to the shore of
+     * Lac Vert and back at 3.35 km (0.64 km, 12 min), and the turnaround time counts the way back of the variant. 14a:
+     * the out-and-back left out of the way back (question 6, A): turnaround at 13:05 at 6.36 km of the trail; at 14:00.
+     */
     @Test
     fun returnDetourSkipped() =
         returnShot(
             "14a-detour-saute",
-            "return-detour",
-            "4,71 km restants",
-            0.278f,
+            "return-detour-a",
+            "1,84 km parcourus · 4,52 km restants",
+            0.289f,
             "Au parking vers 16:05 · dernier soleil 16:06",
             Turn.CALM,
+            altitude = 1450.0,
+            walked = recording(293, 8_840.0, ascent = 687.0, descent = 278.0),
         )
 
-    /** 14b: the same followed as it was walked, out-and-back included (question 6, B): after the last sun. */
+    /** 14b: the out-and-back walked again (question 6, B): turnaround at 12:55 at 6.12 km of the trail; at 13:50. */
     @Test
     fun returnDetourKept() =
         returnShot(
             "14b-detour-suivi",
-            "return-detour",
-            "5,35 km restants",
-            0.254f,
-            "Au parking vers 16:14 · dernier soleil 16:06",
-            Turn.SOON,
+            "return-detour-b",
+            "1,87 km parcourus · 4,89 km restants",
+            0.277f,
+            "Au parking vers 15:59 · dernier soleil 16:06",
+            Turn.CALM,
+            altitude = 1425.0,
+            walked = recording(283, 8_640.0, ascent = 656.0, descent = 272.0),
         )
 
     private fun returnShot(
         name: String,
         scene: String,
-        left: String,
+        progress: String,
         fraction: Float,
         band: String,
         turn: Turn,
+        altitude: Double = 1467.0,
+        walked: RecordingUi = recording(288, 8_350.0, ascent = 707.0, descent = 282.0),
     ) = shot(name, night = false) {
-        MapScene(map(scene), CAMERA, gps(1467.0), recording(288, 8_350.0, ascent = 707.0, descent = 282.0)) {
+        MapScene(map(scene), CAMERA, gps(altitude), walked) {
             ReturnPill(
                 title = "Retour au départ",
                 fraction = fraction,
-                progress = "1,82 km parcourus · $left",
+                progress = progress,
                 off = "Écart : 6 m",
                 band = { TurnBand(turn, band, Modifier.newMark(outset = (-2).dp)) },
-                titleModifier = Modifier.newMark(outset = 2.dp, tag = false, corner = 4.dp),
+                titleModifier = Modifier.newMark(corner = 8.dp),
             )
         }
     }
@@ -656,7 +696,7 @@ class OutingSceneRenderTest {
         part("18-ligne", width = 272.dp) {
             Surface(color = MaterialTheme.toolMap.panel) {
                 Row(
-                    Modifier.fillMaxWidth().padding(top = 12.dp).newMark(outset = 2.dp, corner = 8.dp),
+                    Modifier.fillMaxWidth().padding(top = 12.dp).newMark(corner = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     androidx.compose.material3.Icon(
@@ -734,7 +774,6 @@ class OutingSceneRenderTest {
         shot("22b-veilleur-notification", night = true, suffix = false) {
             LockScreen("09:08", "samedi 12 décembre") {
                 NotificationCard(
-                    icon = TOOLMAP_ICON,
                     time = "maintenant",
                     title = "Pixel 7 vous confie sa sortie",
                     text = "Retour prévu 17:00. Sans nouvelles à 17:30, ce téléphone sonnera.",
@@ -753,10 +792,14 @@ class OutingSceneRenderTest {
     /** 23: 17:30, no news: the watcher's phone rings, in full screen. */
     private fun alarm(night: Boolean) =
         shot("23-alarme-plein-ecran", night) {
-            Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
-                StatusStrip("17:30", light = night, color = Color.Transparent)
-                Box(Modifier.weight(1f).newMark(outset = (-4).dp, corner = 0.dp)) { AlarmScreen() }
-                GestureStrip(MaterialTheme.colorScheme.surface)
+            Box(Modifier.fillMaxSize()) {
+                Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+                    StatusStrip("17:30", light = night, color = Color.Transparent)
+                    Box(Modifier.weight(1f).newMark(outset = (-4).dp, corner = 0.dp)) { AlarmScreen() }
+                    GestureStrip(MaterialTheme.colorScheme.surface)
+                }
+                // At the top: the buttons of the alarm take the bottom of the screen.
+                SchemaNote(SCHEMA_ALARM, Modifier.padding(top = 40.dp))
             }
         }
 
@@ -766,19 +809,12 @@ class OutingSceneRenderTest {
         shot("24-alarme-notification", night = true, suffix = false) {
             LockScreen("17:30", "samedi 12 décembre") {
                 NotificationCard(
-                    icon = TOOLMAP_ICON,
                     time = "maintenant",
                     title = "Pixel 7 n'est pas de retour",
                     text = "Retour prévu 17:00, marge de 30 min passée. Dernière position reçue à 16:42.",
                     actions = listOf("Je m'en occupe", "Sortie terminée"),
                     dark = true,
                     modifier = Modifier.newMark(),
-                )
-                Text(
-                    "La sonnerie continue jusqu'à ce que vous touchiez la notification.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFFCBD0D6),
-                    modifier = Modifier.padding(horizontal = 12.dp),
                 )
             }
         }
@@ -797,6 +833,12 @@ class OutingSceneRenderTest {
                     )
                     WhatToDoScreen(
                         map = map("saturday"),
+                        mark = Offset(last.x.toFloat(), last.y.toFloat()),
+                        token =
+                            MemberMarkerBitmap
+                                .draw(LocalContext.current, look("fox_head", 0xFF1E88E5), "Pixel 7")
+                                .asImageBitmap(),
+                        name = "Pixel 7",
                         position = CoordinateFormat.decimalDegrees(last.lat, last.lon, 5),
                         dms = CoordinateFormat.degreesMinutesSeconds(last.lat, last.lon, 1),
                         modifier = Modifier.newMark(outset = (-4).dp, corner = 0.dp),
@@ -814,10 +856,7 @@ class OutingSceneRenderTest {
         val out = folder()
         rule.setContent {
             Themed(night = false) {
-                Box(Modifier.fillMaxSize()) {
-                    MapScene(map("start"), CAMERA_START, gps(1041.0), recording = null, topInset = 24.dp)
-                    StatusStrip("09:07", light = true, color = Color.Transparent)
-                }
+                MapScene(map("start"), CAMERA_START, gps(1041.0), recording = null, topInset = 24.dp)
                 GoToStartSheet(
                     ui =
                         goTo(
@@ -896,9 +935,9 @@ class OutingSceneRenderTest {
                             altitudeFromBarometer = true,
                             barometerCalibrated = true,
                         )
-                    // As MapScreen: inside the safe area of the phone, above the bar (BAR high without its bleed),
-                    // no scrim.
-                    Box(Modifier.fillMaxSize().padding(bottom = GESTURE_INSET).padding(12.dp)) {
+                    // As MapScreen: inside the safe area of the phone (nothing at the bottom: the system bars are
+                    // hidden on the map), 12 dp above the bar (BAR high without its bleed), no scrim.
+                    Box(Modifier.fillMaxSize().padding(12.dp)) {
                         PositionMenuPanel(
                             state = state,
                             onFollow = {},
@@ -906,7 +945,7 @@ class OutingSceneRenderTest {
                             onRecorder = {},
                             onShare = {},
                             onHelp = {},
-                            maxHeight = 914.dp - GESTURE_INSET - BAR - 96.dp,
+                            maxHeight = 914.dp - BAR - 96.dp,
                             modifier = Modifier.align(Alignment.BottomStart).padding(bottom = BAR + 12.dp + lift),
                         )
                     }
@@ -959,6 +998,8 @@ class OutingSceneRenderTest {
                             "Alarme réglée sur ce téléphone" to true,
                             "Dernière position reçue à 09:08" to false,
                         ),
+                    // ⋮ « Je ne peux pas » (spec § 4.4).
+                    menu = true,
                     modifier = Modifier.newMark(outset = (-2).dp),
                 ) {
                     OutlinedButton(onClick = {}) { Text("Sortie terminée") }
@@ -1014,7 +1055,7 @@ class OutingSceneRenderTest {
         content: @Composable () -> Unit,
     ) {
         val out = folder()
-        rule.setContent { Themed(night, content) }
+        rule.setContent { Themed(night) { MarkLayer(Modifier.fillMaxSize(), content) } }
         rule.waitForIdle()
         save(rule.onRoot().captureToImage(), out, if (suffix) "$name-nuit" else name)
     }
@@ -1027,15 +1068,26 @@ class OutingSceneRenderTest {
         content: @Composable () -> Unit,
     ) {
         val out = folder()
+        // The part sits in a window of its own, with a transparent margin that gives room to the outline and the tag
+        // of its marks; tools/sortie/assemble.py inserts the part, then lays its margin over what surrounds it. A
+        // dialog window, since Robolectric captures it alone, with its transparency (the main window and a popup come
+        // with what is under them).
+        val side = minOf(ROOM, (SCREEN_WIDTH - width) / 2)
         rule.setContent {
             Themed(night) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopStart) {
-                    Box(Modifier.testTag(PART).width(width)) { content() }
+                Dialog(onDismissRequest = {}, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+                    MarkLayer(Modifier.testTag(PART)) {
+                        Box(Modifier.padding(horizontal = side, vertical = ROOM)) {
+                            Box(Modifier.width(width)) { content() }
+                        }
+                    }
                 }
             }
         }
         rule.waitForIdle()
         save(rule.onNodeWithTag(PART).captureToImage(), out, name)
+        val margin = with(rule.density) { listOf(side.roundToPx(), ROOM.roundToPx()) }
+        File(out, "$name.room.json").writeText(JSONArray(margin).toString())
     }
 
     private fun folder(): File {
@@ -1098,11 +1150,17 @@ class OutingSceneRenderTest {
         const val SCRIM = 0.32f
         const val PART = "part"
 
-        /** Height of the bar of the map without its bleed (barDp of MapScreen): 88 dp on the emulator, less 36 dp. */
-        val BAR = 52.dp
+        /** Height of the bar of the map without its bleed (barDp of MapScreen): 88.4 dp on the emulator, less 12 dp. */
+        val BAR = 76.dp
 
         /** Height of a row of the panels (MenuRow). */
         val ROW = 56.dp
+
+        /** Width of the screen of the emulator check. */
+        val SCREEN_WIDTH = 411.dp
+
+        /** The margin of a part, above and below it (and on its sides, as far as the screen goes). */
+        val ROOM = 24.dp
 
         /** Width of the panels of the bar: the screen less 12 dp on each side. */
         val PANEL = 387.dp
@@ -1323,10 +1381,14 @@ fun LockScreen(
     date: String,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().background(Color(0xFF0E1A20))) {
-        StatusStrip("", light = true, color = Color.Transparent)
-        Shade(clock = clock, date = date, modifier = Modifier.weight(1f), content = content)
-        GestureStrip(Color.Transparent)
+    Box(Modifier.fillMaxSize().background(Color(0xFF0E1A20))) {
+        Column(Modifier.fillMaxSize()) {
+            StatusStrip("", light = true, color = Color.Transparent)
+            Shade(clock = clock, date = date, modifier = Modifier.weight(1f), content = content)
+            GestureStrip(Color.Transparent)
+        }
+        // Above the gesture area, as the other sessions put it.
+        SchemaNote(SCHEMA_LOCK, Modifier.align(Alignment.BottomCenter).padding(bottom = 26.dp))
     }
 }
 
@@ -1370,14 +1432,10 @@ fun StatusStrip(
 /** The bar of the gestures at the bottom of the screen, with its handle. */
 @Composable
 fun GestureStrip(color: Color) {
-    val handle = if (color.luminanceOf() > 0.5f) Color(0xFF1B1C1F) else Color(0xFFE6E7EB)
+    // As on the emulator (aller-vers-feuille-depart.jpg, reglages-alertes-sombre.jpg): 108 x 3.8 dp, opaque.
+    val handle = if (color.luminanceOf() > 0.5f) Color(0xFF636564) else Color(0xFFECEDEF)
     Box(Modifier.fillMaxWidth().height(24.dp).background(color), contentAlignment = Alignment.Center) {
-        Box(
-            Modifier.size(
-                width = 108.dp,
-                height = 4.dp,
-            ).clip(RoundedCornerShape(2.dp)).background(handle.copy(alpha = 0.75f)),
-        )
+        Box(Modifier.size(width = 108.dp, height = 3.8.dp).clip(RoundedCornerShape(1.9.dp)).background(handle))
     }
 }
 
@@ -1388,9 +1446,12 @@ private val OperationIconsAlias = fr.toolmap.operation.OperationIcons
 
 /** The made-up places of `tools/sortie/carte.py`, read from `tools/sortie/trace.json`. */
 private object Trace {
+    /** A place of the scene: its coordinates, and where it is on the maps of the scenes (dp of the 411 dp screen). */
     data class Mark(
         val lat: Double,
         val lon: Double,
+        val x: Double = 0.0,
+        val y: Double = 0.0,
     )
 
     private val json: JSONObject by lazy {
@@ -1401,5 +1462,7 @@ private object Trace {
     val centre: Mark get() = json.getJSONObject("centre").let { Mark(it.getDouble("lat"), it.getDouble("lon")) }
 
     fun mark(name: String): Mark =
-        json.getJSONObject("marks").getJSONObject(name).let { Mark(it.getDouble("lat"), it.getDouble("lon")) }
+        json.getJSONObject("marks").getJSONObject(name).let {
+            Mark(it.getDouble("lat"), it.getDouble("lon"), it.optDouble("x", 0.0), it.optDouble("y", 0.0))
+        }
 }
