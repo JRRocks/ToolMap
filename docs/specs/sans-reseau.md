@@ -8,7 +8,7 @@
 > dans `img/`, faits sur les captures de l'émulateur, `docs/previews/p41-captures/`). Mesures :
 > `tools/sans-reseau/longueurs.py` (SMS) et `tools/sans-reseau/temps-antenne.py` (radio).
 > Rapport de la session : `docs/previews/p41-sans-reseau/rapport.md` (corrections après l'essai : § 10 ; choix du
-> 2026-12-09 : § 15).
+> 2026-12-09 : § 15 ; l'alerte par SMS aux contacts choisis : § 16).
 
 ## 0. En bref
 
@@ -17,7 +17,7 @@
 | **A4** (P41.10) | Une position reçue (SMS, message, lien de carte, texte) s'ouvre dans ToolMap : « Partager », « Ouvrir avec » un lien `geo:`, menu d'un texte sélectionné, et « Recherche » qui lit une phrase. Fiche du point reçu : « Aller vers ce point », « Enregistrer comme waypoint » (fenêtre remplie). Retenu le 2026-12-09 : 1 A, 2 A, 3 A, 16 A. | aucune | petit |
 | **N12 simple** (P41.9) | « Ma position par SMS », dans le menu de la boîte des coordonnées (note de la question 6) : ToolMap écrit le message, **le lien de la page seul** (70 caractères, note de la question 17), l'application SMS du téléphone l'envoie à des contacts choisis. Retenu le 2026-12-09 : 4 A, 5 A, 8 B, 9 B. | aucune | petit |
 | ~~N12 automatique~~ | « Secours par SMS » d'un groupe : **non retenu** le 2026-12-09 (question 7, C). | — | — |
-| **Alerte par SMS** (P41.9) | L'alerte au groupe part aussi par SMS, tout de suite (question 10, A) : **en attente** d'une question de la session maître (à qui l'envoyer, personne ne donnant son numéro). | SMS (bloquée par défaut depuis Android 15 pour un APK installé à la main) | petit |
+| **Alerte par SMS** (P41.9) | L'alerte au groupe part aussi par SMS, tout de suite, même si le serveur répond, vers des **contacts choisis** du téléphone, en clair, puis sa fin (question 10, A, et réponse du 2026-12-09 : « aux contacts choisis ») ; la position pendant l'alerte : question 22. Réglage éteint par défaut. | SMS (bloquée par défaut depuis Android 15 pour un APK installé à la main) | petit |
 | **I1** (P41.11) | Une petite radio LoRa **MeshCore** (question 11, C), reliée en Bluetooth, porte les positions du groupe à quelques kilomètres sans aucun réseau ; au-delà de la portée directe, il faut un **relais fixe** (§ 4). | Bluetooth (« Appareils à proximité ») | gros |
 
 Le seul transport nouveau de `MeshNode` est la radio : une **liaison lente** (§ 5), mêmes trames scellées que le serveur
@@ -297,7 +297,7 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
     approuvé.
 - Pas de page `g` : le secours automatique par SMS n'est pas retenu (question 7, C).
 
-### 3.4 Secours automatique par SMS : non retenu (question 7, C)
+### 3.4 Secours automatique par SMS non retenu (question 7, C), alerte par SMS (question 10)
 
 **Choix du 2026-12-09** : question 7, **C**, « non, la version simple suffit » ; question 8, **B**, contacts choisis du
 téléphone ; question 9, **B**, toucher le lien seulement. Ce que ces choix retirent de la conception du 2026-12-08 :
@@ -322,19 +322,70 @@ B : le bouton « Envoyer ma position par SMS », qui ouvre l'écran du § 3.2, `
 membre perdu reste « Synchronisation perdue ». Thème sombre : brun foncé à texte ambre, comme la carte « Batterie » la
 nuit.
 
-**L'alerte au groupe par SMS (question 10) : en attente.** Choix du 2026-12-09 : A, « réglage à part, tout de suite ».
-La réponse A envoyait l'alerte « aux membres qui ont donné leur numéro » ; avec 8 B, personne ne le donne : la session
-maître pose la question à l'utilisateur (à des contacts choisis, en clair, ou aux membres). L'alerte par SMS n'est pas
-redessinée d'ici là. Ce que 10 A garde, quel que soit le destinataire :
-- ToolMap envoie lui-même (`SmsManager`, sans toucher : c'est ce qui la distingue de la version simple), dès l'alerte,
-  même si le serveur répond, puis sa fin ; Android garde les SMS envoyés dans l'historique de la messagerie ;
-- donc l'autorisation `SEND_SMS`, « restreinte » : depuis **Android 15**, une application installée depuis le navigateur
-  ou un gestionnaire de fichiers ne peut l'obtenir qu'après Infos sur l'appli ▸ ⋮ ▸ « Autoriser les paramètres
-  restreints » (le menu n'apparaît qu'après un premier refus, et manque sur certains téléphones Samsung et Xiaomi,
-  d'après des rapports d'utilisateurs) ; ToolMap l'explique avant la demande, puis donne les trois gestes et un bouton
-  vers la page d'Android (`img/n12-8a.png`, `img/n12-8b.png`, écrites pour le secours, marquées « En attente ») ; inconnu :
-  si une mise à jour de ToolMap par lui-même (session de `PackageInstaller`) lève la restriction (§ 7) ;
-- pour l'alerte seule : la version simple n'a besoin d'aucune autorisation.
+**L'alerte au groupe aussi par SMS, aux contacts choisis (question 10).** Choix du 2026-12-09 : A, « réglage à part,
+tout de suite » ; la réponse A envoyait l'alerte « aux membres qui ont donné leur numéro », et avec 8 B personne ne le
+donne : à la question de la session maître, le même jour, « a, aux contacts choisis ». Écran 10 de `index.html`.
+- **Le réglage** (`img/n12-8.png`) : Réglages du partage ▸ bloc « Sans réseau », **au-dessus de la radio** (§ 4.6), la
+  ligne « Alerte au groupe aussi par SMS » (« Désactivé », ou « À Maison et Gardien du refuge »), qui se déplie comme
+  celle de la radio : à quoi il sert, l'interrupteur « Envoyer aussi l'alerte par SMS », **éteint par défaut**,
+  « Envoyer à » (les contacts choisis, cochés ; décocher retire), « Choisir dans les contacts », un exemple du SMS et
+  son coût (« Par contact : 1 SMS pour l'alerte (2 si le message est long), 1 par nouvelle position si vous bougez (au
+  plus toutes les 15 min), 1 pour la fin. Coût selon votre forfait. », phrase de la question 22, A). Un réglage du
+  téléphone, pas du groupe : il vaut pour tous les groupes ; il ne dépend d'aucun autre (pas de secours par SMS,
+  question 7, C).
+- **Les contacts** : choisis un par un par le sélecteur d'Android (`ACTION_PICK` sur les numéros,
+  `ContactsContract.CommonDataKinds.Phone.CONTENT_URI`, comme au § 3.2) : ToolMap ne reçoit que la ligne touchée (nom et
+  numéro), sans `READ_CONTACTS`, et garde ce nom et ce numéro sur ce téléphone seulement, hors de la sauvegarde (P9.6),
+  comme au § 3.2 : ce sont des numéros de tiers. Les derniers destinataires de « Ma position par SMS » (§ 3.2) sont
+  proposés, décochés. Sans contact choisi, l'interrupteur reste éteint et « Choisissez au moins un contact » s'écrit
+  sous lui. Les numéros sont masqués à l'écran comme au § 3.2 (« 06 •• •• •• 78 »).
+- **L'autorisation** `SEND_SMS`, demandée en allumant l'interrupteur, après une fenêtre de ToolMap qui dit ce qui
+  partira et que rien d'autre ne part tout seul (`img/n12-8a.png`). Elle est « restreinte » : depuis **Android 15**, une
+  application installée depuis le navigateur ou un gestionnaire de fichiers ne peut l'obtenir qu'après Infos sur l'appli
+  ▸ ⋮ ▸ « Autoriser les paramètres restreints » (le menu n'apparaît qu'après un premier refus, et manque sur certains
+  téléphones Samsung et Xiaomi, d'après des rapports d'utilisateurs) ; ToolMap donne alors les trois gestes et un bouton
+  vers la page d'Android (`img/n12-8b.png`). Sans elle, l'interrupteur reste éteint, l'alerte part au groupe seulement,
+  et « Ma position par SMS » (§ 3.2, sans autorisation) marche toujours. Inconnu : si une mise à jour de ToolMap par
+  lui-même (session de `PackageInstaller`) lève la restriction (§ 7). C'est la seule fonction de ToolMap qui demande
+  cette autorisation ; ToolMap ne lit jamais les SMS (9 B).
+- **L'envoi** : ToolMap envoie lui-même (`SmsManager`, sans toucher : c'est ce qui la distingue de la version simple),
+  au moment où l'alerte part au groupe, même si le serveur répond, un SMS à chaque contact choisi (un envoi par numéro,
+  jamais un message de groupe MMS) ; Android garde les SMS envoyés dans l'historique de la messagerie. Les textes, en
+  clair, sans nom (le contact connaît le numéro qui écrit) :
+  - l'alerte : `ALERTE ToolMap : <message> <lien>`, ou `ALERTE ToolMap : <lien>` sans message ; le lien de la page
+    (§ 3.3, question 4, A) porte la position que l'alerte envoie au groupe (la dernière connue, avec son heure) ;
+  - une nouvelle position (question 22, si A) : `ALERTE ToolMap, nouvelle position : <lien>` ;
+  - la fin : `Alerte ToolMap levée.`, quand on annule l'alerte ; la fenêtre « Annuler l'alerte ? » le dit (« Maison et
+    Gardien du refuge recevront « Alerte ToolMap levée. » par SMS. », `img/n12-8f.png`) ;
+  - chez le contact (`img/n12-8d.png`, schéma), le lien ouvre la page (§ 3.3) ; avec ToolMap, la fiche du point reçu.
+- **Le message sans les lettres hors de l'alphabet des SMS** : â ê î ô û ë ï ÿ ç œ, Â Ê Î Ô Û Ë Ï Ÿ Œ et À È Ù
+  deviennent a e i o u e i y c oe, A E I O U E I Y OE et A E U ; ’ ‘ « » “ ” … – — et les espaces insécables, ' " ... -
+  et une espace ; é è à ù ì ò Ç É Ä Ö Ü ñ ß restent (ils sont dans l'alphabet GSM 03.38) ; tout autre signe (émoji…)
+  devient « ? » (table `GSM_PLAIN` de `tools/sans-reseau/longueurs.py`). Sinon tout le SMS passerait en Unicode
+  (UCS-2) : le même message avec un « ê » ferait 3 SMS au lieu d'1 (note de la question 17 : le plus court). Seul le SMS
+  change : le groupe reçoit le message tel quel.
+- **Longueurs** (`tools/sans-reseau/longueurs.py`, cas courant / pire) : alerte sans message 87 / 93 unités ; avec
+  « Cheville tordue, on redescend doucement. » 128 / 134 ; nouvelle position 106 / 112 ; fin 21 : 1 SMS chacun. Place
+  pour le message dans 1 SMS : 72 caractères (66 au pire). Le message le plus long qu'accepte la feuille
+  (200 caractères) fait 294 unités au pire : 2 SMS (306 unités en 2 parties de 153 ; chaque signe de l'extension GSM, €
+  [ ] { } ~ ^ | \, compte double, et 12 de ces signes suffiraient à passer à 3).
+- **Sans réseau mobile, ou un échec** : `SmsManager` rend le résultat de chaque envoi (`sentIntent`). Sans service
+  (`RESULT_ERROR_NO_SERVICE`, `RESULT_ERROR_RADIO_OFF`), le SMS attend et part dès que le téléphone retrouve le réseau
+  mobile, tant que l'alerte dure (jusqu'à « Annuler l'alerte ») ; un autre échec est réessayé après 1 min, 5 min, puis
+  15 min. Une alerte annulée avant que son SMS soit parti n'envoie rien, ni l'alerte ni sa fin ; une nouvelle position
+  en attente remplace la précédente (il n'en part qu'une, la plus récente). Le service du partage fait l'envoi, écran
+  éteint compris.
+- **Ce que l'écran en dit** : une ligne de plus, sans rien d'autre de changé ; sur la feuille d'envoi, « Aussi par SMS à
+  Maison et Gardien du refuge » quand le réglage est allumé (`img/n12-8c.png`) ; sur la carte de l'alerte en cours
+  (16 dp de plus, `img/n12-8e.png`), ce que sont devenus les SMS : « SMS envoyé à Maison et Gardien du refuge », puis
+  « Position envoyée par SMS à 14:52 » (question 22, A), ou « SMS en attente du réseau mobile », ou « SMS non envoyé à
+  Gardien du refuge · nouvel essai » ; une phrase de plus dans « Annuler l'alerte ? » (`img/n12-8f.png`). Les aperçus
+  « Actuel » sont les captures de P22 (2026-10-29, `docs/previews/p22-alerte-emulateur.html`).
+- **Question 22 (ouverte) : la position pendant l'alerte.** La réponse 10 A disait « puis avec chaque position tant
+  qu'elle dure », écrit pour des membres du groupe ; vers des contacts, chaque position du partage (toutes les 30 s)
+  ferait 120 SMS par heure et par contact. Recommandé (A) : une nouvelle position si l'on a bougé de plus de 100 m
+  depuis le dernier SMS, au plus toutes les 15 min, pendant 8 h au plus (immobile, rien ne part ; une heure de marche :
+  4 SMS par contact) ; B : l'alerte et sa fin seulement ; C : toutes les 15 min, même sans bouger.
 
 ### 3.5 Limites
 
@@ -524,9 +575,11 @@ Sur les captures de l'émulateur, comme le reste ; les fenêtres d'Android et le
 - `img/i1-1.png` : Réglages du partage ▸ bloc « Sans réseau » (« SMS et radio » le 2026-12-08), la ligne « Radio LoRa
   (MeshCore) » dépliée, sans radio : à quoi elle sert ; ce qu'il faut (radio MeshCore 868 MHz, micrologiciel « Companion
   Bluetooth » 1.15 ou plus récent ; le même réglage radio dans tout le groupe) ; « Au-delà de quelques kilomètres, il faut
-  un relais fixe » ; la radio déconnectée de l'application MeshCore ; « Associer une radio ». Le bloc n'a que cette ligne
-  tant que la question 10 n'est pas tranchée (l'alerte par SMS y irait). Une fois la radio associée, la ligne dit son nom
-  et son état (« T1000-E · connectée ») et ouvre la page « Radio LoRa ».
+  un relais fixe » ; la radio déconnectée de l'application MeshCore ; « Associer une radio ». Depuis la réponse à la
+  question 10 (aux contacts choisis), le bloc a, au-dessus, la ligne de l'alerte par SMS (§ 3.4, `img/n12-8.png`, où la
+  ligne de la radio est repliée) ; `i1-1`, fait avant cette réponse, ne la montre pas : à refaire après la relecture des
+  questions 18 à 21 par la session maître (rapport, § 16). Une fois la radio associée, la ligne dit son nom et son état
+  (« T1000-E · connectée ») et ouvre la page « Radio LoRa ».
 - `img/i1-2.png` : la page « Associer une radio » (code « 123456 », trois étapes) sous la liste d'Android (association
   d'un appareil compagnon) : seulement les radios MeshCore proches (« MeshCore-C3F2A91B07D4 »).
 - `img/i1-3.png` : la fenêtre du code et le clavier d'Android ; leur aide « Généralement 0000 ou 1234 » ne vaut pas pour
@@ -598,7 +651,8 @@ du code, plus tard, sur ordre de la session maître.
 | P41.10.4 | Portes d'entrée : `geo:` (VIEW), texte partagé (SEND), texte sélectionné (PROCESS_TEXT, activité relais), `toolmap://p` | sur l'émulateur, `am start` des trois intentions (§ 2.4) ouvre la carte sur le point ; une intention rejouée n'ouvre rien ; `smoke.sh` vert |
 | P41.10.5 | Fiche du point reçu (1 A), plusieurs positions (3 A), aucune position, lien raccourci | rendus Robolectric conformes aux aperçus validés ; captures de l'émulateur à côté des aperçus |
 
-**P41.9 — ma position par SMS** (choix du 2026-12-09 : 4 A, 5 A, notes 6 et 17, 7 C, 8 B, 9 B ; 10 en attente)
+**P41.9 — ma position par SMS** (choix du 2026-12-09 : 4 A, 5 A, notes 6 et 17, 7 C, 8 B, 9 B, 10 A aux contacts
+choisis ; question 22)
 
 | Tâche | Contenu | Critères d'acceptation |
 |---|---|---|
@@ -606,7 +660,7 @@ du code, plus tard, sur ordre de la session maître.
 | P41.9.2 | Page `p` (GitHub Pages), lien `toolmap://p?d=…`, proposition « Ouvrir par défaut » (5 A) | test Playwright de la page : fragment lu, aucune requête ne contient la position (journal réseau), boutons `geo:` et `intent://` justes ; émulateur : `am start -d "toolmap://p?d=45.09210,6.07030,1824,5,1796736720"` ouvre la fiche (altitude, heure, précision) |
 | P41.9.3 | Version simple : ligne « Ma position par SMS » du menu de la boîte des coordonnées (note 6), écran « Ma position par SMS », sélecteur de contacts, destinataires récents | émulateur : « Ouvrir l'application SMS » ouvre la messagerie avec le lien (capture) ; aucune autorisation demandée ; rendus conformes à `img/n12-1c.png` et `img/n12-2.png` |
 | P41.9.4 | Carte « Serveur injoignable » du partage (question 18) | rendu conforme à l'aperçu choisi (`img/n12-7e.png` ou `img/n12-7a.png`) ; tests de `ShareService` : la carte paraît après N minutes sans serveur et disparaît quand il répond |
-| P41.9.5 | Alerte par SMS (question 10, si elle reste) : réglage, envoi par `SmsManager`, autorisation et déblocage d'Android 15+ | en attente de la question 10 |
+| P41.9.5 | Alerte par SMS aux contacts choisis (question 10, A ; § 3.4) : réglage « Alerte au groupe aussi par SMS », contacts par le sélecteur d'Android, autorisation `SEND_SMS` et déblocage d'Android 15+, envoi par `SmsManager` depuis le service du partage, lettres ramenées à l'alphabet GSM, attente du réseau mobile, lignes de la feuille, de la carte et de la fenêtre d'annulation ; position pendant l'alerte selon la question 22 | tests JVM : textes et longueurs identiques à `tools/sans-reseau/longueurs.py` (87, 128, 106, 21 unités au cas courant), aucun caractère hors de l'alphabet GSM dans un SMS produit, une alerte annulée avant l'envoi n'envoie rien, une seule position en attente ; émulateur : alerte avec le réglage allumé, un SMS par contact choisi dans le journal du modem (`adb emu`), aucun SMS réglage éteint ; aucune autorisation demandée tant que l'interrupteur reste éteint ; rendus conformes à `img/n12-8.png`, `img/n12-8a.png`, `img/n12-8b.png`, `img/n12-8c.png`, `img/n12-8e.png`, `img/n12-8f.png` |
 
 **P41.11 — radios LoRa MeshCore** (choix du 2026-12-09 : 11 C, 12 A, 13 A, 14 A ; questions 20 et 21)
 
@@ -626,9 +680,10 @@ du code, plus tard, sur ordre de la session maître.
 - **SMS (N12)** : que le SMS passe là où les données ne passent plus (noter lieux, opérateur, 4G avec ou sans VoLTE, 3G) ;
   que Google Messages et Samsung Messages rendent le lien `https://` cliquable et ne le signalent pas, et ce qu'ils font
   d'un lien sans « https:// » ; ce que montre un téléphone qui bloque les liens (les deux nombres restent-ils lisibles ?) ;
-  un téléphone à deux SIM ; si l'alerte par SMS reste (question 10) : l'autorisation `SEND_SMS` sur Android 15 ou 16 pour
-  l'APK installé depuis le navigateur, et si une mise à jour de ToolMap par lui-même lève la restriction ; l'envoi par
-  `ShareService` écran éteint.
+  un téléphone à deux SIM ; pour l'alerte par SMS (question 10) : l'autorisation `SEND_SMS` sur Android 15 ou 16 pour
+  l'APK installé depuis le navigateur (le menu ⋮ « Autoriser les paramètres restreints », Samsung et Xiaomi compris), et
+  si une mise à jour de ToolMap par lui-même lève la restriction ; l'envoi par `ShareService` écran éteint ; l'attente
+  du réseau mobile puis l'envoi quand il revient ; ce que reçoit le contact (un SMS par alerte, lien cliquable).
 - **Position reçue (A4)** : quelles applications de messages de l'utilisateur proposent « Partager » sur un message, et la
   sélection d'un morceau de texte ; l'ouverture d'un lien `geo:` venu d'autres applications.
 - **Radio (I1)** : le code 123456 du T1000-E, l'association par la liste d'Android filtrée sur « MeshCore- », la tenue de

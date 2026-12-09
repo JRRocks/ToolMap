@@ -5,10 +5,11 @@ Session cloud `p41-sans-reseau`, 2026-12-08. Consigne : `docs/BRIEF-p41-sans-res
 `claude/nifty-fermi-ho7om1`, partie de `main` et avancée sur `origin/conception/groupes-hierarchiques` (avance rapide
 réussie) ; marqueur `.conception-privee` gardé.
 
-À lire avec : `questions.md` (21 questions), `index.html` et `img/` (aperçus), `docs/specs/sans-reseau.md` (spec).
+À lire avec : `questions.md` (22 questions), `index.html` et `img/` (aperçus), `docs/specs/sans-reseau.md` (spec).
 Corrigé le même jour après l'essai des aperçus sur émulateur par la session principale : § 10. Choix de l'utilisateur
-du 2026-12-09, radio refaite pour MeshCore et questions 18 à 21 : § 15 ; les §§ 3, 4.2, 6 et 7 décrivent la conception
-du 2026-12-08, la spec est à jour.
+du 2026-12-09, radio refaite pour MeshCore et questions 18 à 21 : § 15 ; images du SCAN 25 retirées et alerte par SMS
+aux contacts choisis (question 22) : § 16 ; les §§ 3, 4.2, 6 et 7 décrivent la conception du 2026-12-08, la spec est à
+jour.
 
 ## 1. Ce que j'ai fait
 
@@ -807,5 +808,83 @@ l'en-tête LoRa portant le taux de codage) ; qu'une trame envoyée sans relais s
 compagnon à portée ; la portée entre un T1000-E et un relais de sommet ; la carte des relais (`map.meshcore.io`, non
 joignable depuis la session) ; le voile qu'Android met sous ses fenêtres d'association ; tout ce qui demande un
 téléphone, des radios ou le terrain (spec § 7).
+
+## 16. Images du SCAN 25 retirées, alerte par SMS aux contacts choisis
+
+Transmis par la session maître le 2026-12-09, tels quels. À sa question sur la réponse 10 (A envoyait l'alerte « aux
+membres qui ont donné leur numéro », et avec 8 B personne ne le donne) : « 10. l'alerte par SMS, à qui : a, aux
+contacts choisis ». Licences des cartes : « 1. les images avec le SCAN 25 : a, retirer, refaire sur cartes libres » ;
+« 2. le SCAN 25 dans l'application : pas de choix — les clés sont ouvert depuis 2025, revérifie » (la session maître
+revérifie les conditions de l'IGN) ; « 3. OpenSnowMap : pas de choix — ne change rien ». Consigne : rien d'autre ne
+change avant sa relecture des questions 18 à 21 et de leurs images (commit `2b61a69`).
+
+**Images du SCAN 25 (licences, 1 a)**
+1. **Retirées de la branche** (`git rm`) : les 15 captures de `docs/previews/p41-captures/` qui montrent le SCAN 25
+   Touristique, `cartes-et-calques-rando-hiver.jpg`, `conditions-snowbase.jpg`, `conditions-zoom-altitude-et-ou.jpg`,
+   `conditions-zoom-altitude-sombre.jpg`, `croquis-forme-zone.jpg`, `dialogue-zoom-du-calque.jpg`,
+   `fiche-ign-pentes.jpg`, `rando-hiver-z10-chamonix-zermatt.jpg`, `rando-hiver-z11-chamonix.jpg`,
+   `rando-hiver-z14.jpg`, `rando-hiver-z14-ign-pentes-100.jpg`, `rando-hiver-z14-mode-nuit.jpg`,
+   `rando-hiver-z14-reference.jpg`, `rando-hiver-z14-sans-ign-pentes.jpg` et `rando-hiver-z14-sans-snowbase.jpg`.
+   L'historique du dépôt les garde.
+2. **15 et non 16** : les 74 captures qui restent, regardées une à une, ne montrent aucune image du SCAN 25. Les deux
+   plus proches sont gardées : `rando-hiver-z14-snowbase-toutes-altitudes.jpg`, où SnowBase dessinée à toutes les
+   altitudes cache le SCAN 25 (relief gris, cotes olive, « Route du Tour » et « L'Arve » sont de SnowBase, vu à pleine
+   résolution), et `cartes-disponibles-calques.jpg`, sans carte, dont le sous-titre nomme le fond (« Fond : IGN SCAN 25
+   Touristique · 4 calques »). Si la seizième est l'une d'elles, la session maître la retire, ou me le dit.
+3. **Rien à refaire** : aucune des 56 images de `img/` ni aucun fond de `fonds/` ne montre le SCAN 25. Les cartes des
+   aperçus viennent des captures sur OpenStreetMap (`alpe-*`, `carte-pastille-partage`, `fiche-waypoint`,
+   `nouveau-waypoint-clavier`, `pastille-coordonnees-menu`), les autres écrans sont sans carte ; aucun fichier de
+   `docs/previews/p41-sans-reseau/`, de `tools/sans-reseau/` ni la spec ne cite une capture retirée. **Aucune capture à
+   demander** sur des cartes libres.
+4. `docs/previews/p41-captures/README.md` décrit encore les 15 captures retirées : laissé tel quel, c'est le fichier des
+   captures de la session maître, à corriger quand elles sortiront de la branche de conception.
+
+**L'alerte au groupe aussi par SMS, aux contacts choisis (question 10, a)** : écran 10 de `index.html`, refait (spec
+§ 3.4, détail et règles).
+1. **Le réglage** (`n12-8`, nouveau) : Réglages du partage ▸ « Sans réseau », au-dessus de la radio, « Alerte au groupe
+   aussi par SMS », éteint par défaut ; « Envoyer à » Maison et Gardien du refuge (numéros masqués), « Choisir dans les
+   contacts » (sélecteur d'Android, sans l'autorisation Contacts) ; le SMS en exemple et son coût par contact.
+2. **L'autorisation** (`n12-8a`, `n12-8b`, refaites pour l'alerte : elles l'étaient pour le secours, non retenu) : la
+   fenêtre de ToolMap avant la demande d'Android (ce qui partira, à qui, que rien d'autre ne part tout seul), puis, si
+   Android bloque, les trois gestes du déblocage d'Android 15 ; sans lui, l'alerte part au groupe seulement.
+3. **L'envoi et sa suite**, chacun à côté de sa capture « Actuel » : la feuille d'envoi a une ligne de plus, « Aussi par
+   SMS à Maison et Gardien du refuge » (`n12-8c`) ; la carte de l'alerte en cours dit ce que sont devenus les SMS
+   (`n12-8e`, 16 dp de plus) ; « Annuler l'alerte ? » dit que la fin part aussi par SMS (`n12-8f`). Chez le contact :
+   l'alerte, une nouvelle position, la fin (`n12-8d`, schéma).
+4. **Les captures « Actuel »** (`actuel-alerte-envoi`, `actuel-alerte-en-cours`, `actuel-alerte-annuler`) sont celles de
+   P22 (2026-10-29, 0.4.124), tirées de `docs/previews/p22-alerte-emulateur.html` par `tools/sans-reseau/fonds.py`
+   (`fonds/p22-alerte-*.jpg`, sans métadonnées) : 486 × 1080 px agrandis, plus flous que les autres. Les écrans proposés
+   sont reconstitués d'après `GroupAlert.kt` et ces captures : haut de la feuille, voile de 32 %, icônes noires de la
+   barre d'état sous la feuille (`fonds/barre-etat-feuille.png`, nouveau), champ arrondi à 12 dp, carte à 14 dp,
+   couleurs mesurées (#F9DEDC, #410E0B, #B3261E), fenêtre d'annulation aux marges de la capture (24 dp, boutons de
+   48 dp).
+5. **Question 22** (nouvelle) : pendant l'alerte, la position suit-elle par SMS ? La réponse 10 A disait « avec chaque
+   position », écrit pour des membres ; vers des contacts, ce serait 120 SMS par heure. Recommandé : A, si l'on a bougé
+   de plus de 100 m, au plus toutes les 15 min, 8 h au plus.
+6. **Longueurs** (`tools/sans-reseau/longueurs.py`, section nouvelle, cas courant / pire) : alerte sans message 87 / 93,
+   avec un message de 40 caractères 128 / 134, nouvelle position 106 / 112, fin 21 : 1 SMS chacun ; 72 caractères de
+   message tiennent dans 1 SMS (66 au pire) si les lettres hors de l'alphabet GSM (ê, ç, œ…) perdent leur accent ; un
+   « ê » gardé ferait passer le SMS en Unicode, 3 SMS.
+7. **Spec** : § 0, § 3.4 (réglage, contacts, autorisation, envoi, textes, alphabet, longueurs, attente du réseau mobile,
+   écrans, question 22), § 4.6, § 6 (P41.9.5 et ses critères), § 7. `questions.md` : choix de la question 10 et ce qu'il
+   retire, question 7 (images `n12-8a`, `n12-8b`), question 22.
+8. **Non touché, comme demandé** : les questions 18 à 21 et leurs images. `i1-1` montre encore le bloc « Sans réseau »
+   avec la radio seule (« sans l'alerte par SMS tant que la question 10 attend ») : à refaire après la relecture, la
+   ligne de l'alerte au-dessus de la radio, comme dans `n12-8` (spec § 4.6). Le thème sombre des écrans de l'alerte
+   n'est pas dessiné.
+9. **Captures utiles, facultatives** : la feuille « Envoyer une alerte au groupe », l'alerte en cours et « Annuler
+   l'alerte ? » sur la version d'aujourd'hui, en 1080 × 2400 : elles remplaceraient les captures de P22 agrandies, et
+   `n12-8c`, `n12-8e`, `n12-8f` seraient retouchées au lieu d'être reconstituées. Les aperçus servent tels quels.
+
+Contrôles : `python3 tools/sans-reseau/fonds.py && node tools/sans-reseau/apercus.cjs` : 56 images (48 en 256 couleurs,
+8 en couleurs pleines) ; seules les 10 de l'écran 10 changent (`n12-8a`, `n12-8b` refaites, 8 nouvelles), les 46
+autres sont identiques à l'octet près ; les fonds déjà là ne changent pas (7 nouveaux) ; la page charge ses 21 fonds
+sans erreur ; sur les 7 écrans dessinés, aucune couleur écrite dans `index.html` ne bouge de plus de 2 à l'export (sur
+`actuel-alerte-envoi`, des pixels noirs de la capture bougent de 6, invisibles) ; aucun nom, adresse, chemin du poste
+ni position réelle dans les fichiers modifiés, aucune métadonnée dans les captures de P22.
+
+Non vérifié, à ne pas lire comme vérifié : l'autorisation `SEND_SMS` et le menu « Autoriser les paramètres restreints »
+sur un téléphone sous Android 15 ou 16 (Samsung et Xiaomi compris) ; les codes de résultat de `SmsManager` sans réseau
+mobile et l'envoi quand il revient ; le rendu du SMS et de son lien chez le contact (spec § 7).
 
 Conception prête, en attente des choix

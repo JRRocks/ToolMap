@@ -11,6 +11,10 @@ docs/previews/p41-sans-reseau/fonds/:
   transparent background, for the previews to put after their own time.
 - barre-etat-sombre.png: the same status bar on the top bar of the dark theme (shell 0xFF133442, Theme.kt): the
   icons stay white, as in reglages-affichage-sombre.jpg; time and notification icons taken out as above.
+- barre-etat-feuille.png: the same status bar under the scrim of a bottom sheet (32 % black, ModalBottomSheet):
+  the petrol dims to 15,39,50, and Android draws the icons black, as on the capture of the alert sheet of P22
+  (docs/previews/p22-alerte-emulateur.html, 2026-10-29: bar 13,40,51, icons 0,0,0); time and notification icons
+  taken out as above (the previews put them back black: heure-<hhmm>-noir.png, icones-notification.png darkened).
 - barre-fiche-claire.png: the status bar of fiche-waypoint.jpg (24 dp) without its time and its shield, the map under
   them filled from the pixels around each stroke; the previews write their own time over it, then the shield.
 - barre-fiche-sombre.png: the same, its system icons turned white, as Android draws them over a dark theme
@@ -21,12 +25,19 @@ docs/previews/p41-sans-reseau/fonds/:
   (8 dp) wide, the colon 9 px, the first digit at the place of the captures' own. 48 x 24 dp, transparent around the
   digits, white or black (the clock of the sheets over a light map, fiche-waypoint.jpg, is pure black).
 
+- p22-alerte-envoi.jpg, p22-alerte-en-cours.jpg, p22-alerte-annuler.jpg: the captures of the alert to the group
+  that docs/previews/p22-alerte-emulateur.html carries (2026-10-29, Medium_Phone, 486 × 1080 px for the same 411 ×
+  914 dp), copied as they are: the sheet that sends it, the alert in progress, the confirmation of its cancel. The
+  previews show them as « today » next to the alert by SMS (screen 10).
+
 The maps centred on the point (alpe-carte.jpg and the others of 41cde6e) need no reworking: the previews use them
 as they are, and copy the few pixels they change from other captures of the same phone (« 1067 », the « 3 »).
 
 Run from the repository root: python3 tools/sans-reseau/fonds.py (Pillow and numpy).
 """
 
+import base64
+import re
 from pathlib import Path
 
 import numpy as np
@@ -37,6 +48,7 @@ CAPTURES = ROOT / "docs/previews/p41-captures"
 OUT = ROOT / "docs/previews/p41-sans-reseau/fonds"
 DENSITY = 2.625  # px per dp
 SCRIM = 0.6  # the dim of an Android dialog, measured on nouveau-waypoint-clavier.jpg (petrol 22,58,74 -> 9,24,31)
+SHEET_SCRIM = 0.32  # the dim of a bottom sheet (BottomSheetDefaults.ScrimColor), measured on the P22 capture (white -> 173)
 LUMA = np.array([0.299, 0.587, 0.114])
 PETROL = np.array([22.0, 58.0, 74.0])  # the top bar of the app
 BATTERY = np.array([24.0, 204.0, 71.0])  # the battery of the emulator's status bar, the same under a dialog
@@ -71,6 +83,12 @@ def dimmed_status_bar() -> None:
         # icons are kept apart, white on a transparent background, to follow the time wherever it ends.
         recoloured[:, : px(92)] = bar
         Image.fromarray(recoloured.round().clip(0, 255).astype(np.uint8)).save(OUT / name, optimize=True)
+    # Under a bottom sheet the icons turn black, the battery too: each pixel is the dimmed petrol and black, in the
+    # share of the icon that covers it.
+    bar = PETROL * (1 - SHEET_SCRIM)
+    recoloured = bar * (1 - cover)[..., None]
+    recoloured[:, : px(92)] = bar
+    Image.fromarray(recoloured.round().clip(0, 255).astype(np.uint8)).save(OUT / "barre-etat-feuille.png", optimize=True)
     x0, x1, y0, y1 = NOTIFICATION_ICONS
     icons = np.zeros((y1 - y0, x1 - x0, 4), dtype=np.uint8)
     icons[..., :3] = 255
@@ -173,11 +191,14 @@ CLOCKS = (
     ("08:07", "blanc"),
     ("08:09", "blanc"),
     ("14:32", "blanc"),
+    ("14:32", "noir"),
     ("14:34", "blanc"),
     ("14:39", "blanc"),
     ("14:40", "noir"),
     ("14:41", "blanc"),
     ("14:41", "noir"),
+    ("15:40", "blanc"),
+    ("15:41", "noir"),
     ("21:20", "blanc"),
     ("21:20", "noir"),
 )
@@ -231,6 +252,20 @@ def status_clocks() -> None:
         Image.fromarray(image, "RGBA").save(OUT / f"heure-{time.replace(':', '')}-{colour}.png", optimize=True)
 
 
+# The captures of P22 in docs/previews/p22-alerte-emulateur.html (its table IMG), and the names they get here.
+P22_PAGE = ROOT / "docs/previews/p22-alerte-emulateur.html"
+P22_CAPTURES = {"sheet": "p22-alerte-envoi.jpg", "sent": "p22-alerte-en-cours.jpg", "confirm": "p22-alerte-annuler.jpg"}
+
+
+def p22_captures() -> None:
+    page = P22_PAGE.read_text(encoding="utf-8")
+    for key, name in P22_CAPTURES.items():
+        found = re.search(rf"\b{key}:'data:image/jpeg;base64,([A-Za-z0-9+/=]+)'", page)
+        if found is None:
+            raise SystemExit(f"{P22_PAGE.name}: capture « {key} » introuvable")
+        (OUT / name).write_bytes(base64.b64decode(found.group(1)))
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.glob("heure-*.png"):
@@ -238,6 +273,7 @@ def main() -> None:
     dimmed_status_bar()
     sheet_status_bars()
     status_clocks()
+    p22_captures()
     for path in sorted(OUT.iterdir()):
         print(path.relative_to(ROOT), path.stat().st_size, "octets")
 

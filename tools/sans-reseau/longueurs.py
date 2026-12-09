@@ -128,6 +128,35 @@ def shortest_variants(lat, lon, alt, acc, hhmm):
     }
 
 
+# The alert to the group, also by SMS to the contacts chosen in the phone (question 10, answer of 2026-12-09: « a, aux
+# contacts choisis »). The text keeps to the GSM alphabet, so that a message of up to 72 characters stays in one SMS:
+# the letters outside it are written without their accent, as the note of question 17 asks for the shortest form.
+GSM_PLAIN = {
+    "â": "a", "ê": "e", "î": "i", "ô": "o", "û": "u", "ë": "e", "ï": "i", "ÿ": "y", "ç": "c", "œ": "oe",
+    "À": "A", "Â": "A", "È": "E", "Ê": "E", "Ë": "E", "Î": "I", "Ï": "I", "Ô": "O", "Û": "U", "Ù": "U", "Ÿ": "Y",
+    "Œ": "OE", "’": "'", "‘": "'", "«": '"', "»": '"', "“": '"', "”": '"', "\u00a0": " ", "\u202f": " ", "…": "...",
+    "–": "-", "—": "-",
+}
+
+
+def gsm_plain(text):
+    """[text] in the GSM alphabet: each letter of GSM_PLAIN replaced, anything else outside the alphabet as « ? »."""
+    out = "".join(GSM_PLAIN.get(c, c) for c in text)
+    return "".join(c if c in BASIC or c in EXTENSION else "?" for c in out)
+
+
+def alert_variants(lat, lon, alt, acc, stamp):
+    link = f"{PAGE}p#{lat},{lon},{alt},{acc},{stamp}"
+    return {
+        "alerte sans message": f"ALERTE ToolMap : {link}",
+        "alerte et message": f"ALERTE ToolMap : Cheville tordue, on redescend doucement. {link}",
+        "alerte, message avec « ê » tel quel": f"ALERTE ToolMap : Genou bloqué, on attend sous la tête du télésiège. {link}",
+        "alerte, le même message sans l'accent": f"ALERTE ToolMap : {gsm_plain('Genou bloqué, on attend sous la tête du télésiège.')} {link}",
+        "nouvelle position (question 22, A)": f"ALERTE ToolMap, nouvelle position : {link}",
+        "fin de l'alerte": "Alerte ToolMap levée.",
+    }
+
+
 def main():
     print("## SMS de la version simple (P41.9)\n")
     print("| Format | Cas | Caractères | Codage | Unités | SMS | Hors GSM-7 |")
@@ -163,6 +192,20 @@ def main():
             enc, units, msgs = sms_cost(text)
             print(f"| {name} | {case} | {len(text)} | {enc} | {units} | {msgs} |")
     print(f"\nLien seul (courant) : `{shortest_variants(*cases['courant'])['lien seul (proposé)']}`")
+
+    print("\n## Alerte au groupe aussi par SMS, aux contacts choisis (question 10, réponse du 2026-12-09)\n")
+    print("| SMS | Cas | Caractères | Codage | Unités | SMS | Hors GSM-7 |")
+    print("|---|---|---:|---|---:|---:|---|")
+    alert_cases = {"courant": cases["courant"][:4] + (STAMP,), "pire": cases["pire"][:4] + (4102444799,)}
+    for case, values in alert_cases.items():
+        for name, text in alert_variants(*values).items():
+            enc, units, msgs = sms_cost(text)
+            bad = "".join(outside_gsm(text)) or "—"
+            print(f"| {name} | {case} | {len(text)} | {enc} | {units} | {msgs} | {bad} |")
+    for case, values in alert_cases.items():
+        room = 160 - len(alert_variants(*values)["alerte sans message"]) - 1
+        print(f"\nPlace pour le message dans 1 SMS ({case}) : {room} caractères GSM-7")
+    print(f"\nExemple (courant) : `{alert_variants(*alert_cases['courant'])['alerte et message']}`")
 
     print("\n## Trames scellées (Wire.kt) sur un SMS (secours automatique, non retenu le 2026-12-09, question 7 C)\n")
     print("| Trame | Octets | Base64url (car.) | phrase longue + page /g# | « ToolMap : » + page /g# | « ToolMap : » + toolmap://g?d= |")

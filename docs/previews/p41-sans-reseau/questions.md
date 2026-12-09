@@ -22,7 +22,7 @@ Aperçus : `index.html` (à ouvrir dans un navigateur) et `img/` (une image par 
   reçoit.
 
 Détails : `docs/specs/sans-reseau.md`. Pour chaque question, la réponse **A** est ma recommandation. Une réponse libre
-est possible. Les questions 16 et 17, ajoutées après l'essai sur émulateur, puis 18 à 21, nées des choix du 2026-12-09,
+est possible. Les questions 16 et 17, ajoutées après l'essai sur émulateur, puis 18 à 22, nées des choix du 2026-12-09,
 sont à la fin.
 
 ## Choix de l'utilisateur du 2026-12-09
@@ -51,6 +51,11 @@ Transmis par la session maître (page de choix du 2026-12-09), tels quels :
 
 Sans réponse : Sans réseau 6, Sans réseau 17 (réponses libres, ci-dessus).
 
+Puis, à la question de la session maître sur la réponse 10 (A envoyait « aux membres qui ont donné leur numéro », et
+avec 8 B personne ne le donne), le même jour :
+
+10. l'alerte par SMS, à qui : a, aux contacts choisis
+
 **Ce que ces choix retirent** :
 - **pas de secours automatique par SMS** (7 C) : ni réglage « Secours par SMS », ni envoi par ToolMap quand le serveur
   ne répond plus, ni état « Par SMS » des membres, ni pastille ou notification « secours SMS », ni liaison SMS dans
@@ -59,9 +64,9 @@ Sans réponse : Sans réseau 6, Sans réseau 17 (réponses libres, ci-dessus).
   voient », pas de message `PHONE` dans le groupe ;
 - **ToolMap ne lit jamais les SMS** (9 B) : pas d'autorisation de lecture (`RECEIVE_SMS`) ; un SMS reçu s'ouvre en
   touchant son lien ;
-- **l'alerte au groupe par SMS** (10 A) envoyait « aux membres qui ont donné leur numéro » : avec 8 B, personne ne le
-  donne. La session maître pose la question à l'utilisateur ; l'alerte par SMS n'est pas redessinée d'ici là. Si elle
-  reste, c'est elle seule qui demande l'autorisation d'envoyer des SMS et son déblocage sous Android 15 (`n12-8b`) ;
+- **l'alerte au groupe par SMS** (10 A) part **aux contacts choisis du téléphone**, en clair (réponse à la question de
+  la session maître) : écran 10 de `index.html`, refait. C'est elle seule qui demande l'autorisation d'envoyer des SMS
+  et son déblocage sous Android 15 (`n12-8b`) ; la position par SMS pendant l'alerte : question 22 ;
 - **Meshtastic** (11 C) : la partie radio est refaite pour MeshCore (spec § 4) ; les questions dont le sens change sont
   reposées à la fin (questions 20 et 21) ;
 - l'ordre 15 A sera celui du code, plus tard, sur ordre de la session maître.
@@ -197,11 +202,13 @@ choisi.
 ### 7. Le secours automatique par SMS dans un groupe
 
 **Choix du 2026-12-09 : C**, non, la version simple suffit. Non retenus : `n12-6b`, `n12-7b` (et `n12-7b-sombre`), `n12-7c`,
-`n12-7d` ; `n12-7a` (la carte et son bouton) : question 18 ; `n12-8a` et `n12-8b` : en attente de la question 10.
+`n12-7d` ; `n12-7a` (la carte et son bouton) : question 18 ; `n12-8a` et `n12-8b` : refaites pour l'alerte
+(question 10).
 
 Images : `img/n12-6b.png` (les réglages ; aujourd'hui : `img/actuel-reglages-partage.png`), `img/n12-7b.png` (A),
 `img/n12-7c.png` (B), `img/n12-7a.png` (C), `img/n12-7d.png` (la pastille de la carte et la notification pendant le
-secours), `img/n12-8a.png` et `img/n12-8b.png` (l'autorisation) ; aujourd'hui : `img/actuel-partage-groupe.png`,
+secours), `img/n12-8a.png` et `img/n12-8b.png` (l'autorisation, refaite pour l'alerte : question 10) ; aujourd'hui :
+`img/actuel-partage-groupe.png`,
 `img/actuel-carte-partage.png`.
 
 Aujourd'hui, quand le serveur ne répond plus, rien ne le dit en grand : « Serveur injoignable (réseau coupé ?) » en rouge
@@ -251,12 +258,25 @@ Images (non retenues) : `img/n12-6b.png` (« Lire les SMS de position du groupe 
 
 ### 10. L'alerte au groupe par SMS
 
-**Choix du 2026-12-09 : A**, réglage à part, tout de suite. En attente : la réponse A envoie « aux membres qui ont donné leur
-numéro », et avec la réponse 8 B personne ne le donne ; la session maître pose la question à l'utilisateur (contacts
-choisis, ou membres). L'alerte par SMS n'est pas redessinée d'ici là ; si elle reste, c'est elle seule qui demande
-l'autorisation d'envoyer des SMS et son déblocage sous Android 15 (`n12-8a`, `n12-8b`).
+**Choix du 2026-12-09 : A**, réglage à part, tout de suite ; à qui : **a, aux contacts choisis** (réponse à la question
+de la session maître). L'alerte au groupe part aussi par SMS, tout de suite, même si le serveur répond, vers des contacts
+choisis du téléphone, en clair : « ALERTE ToolMap : », le message de l'alerte et le lien de la position (question 4,
+A) ; puis la fin de l'alerte, « Alerte ToolMap levée. ». Les options ci-dessous sont celles du 2026-12-08.
 
-Image (non retenue) : `img/n12-6b.png` (« Alerte au groupe aussi par SMS »).
+Images (écran 10 de `index.html`) : `img/n12-8.png` (le réglage, dans « Réglages du partage », bloc « Sans réseau »,
+au-dessus de la radio), `img/n12-8a.png` (avant la demande d'Android), `img/n12-8b.png` (si Android bloque),
+`img/n12-8c.png` (la feuille d'envoi : « Aussi par SMS à … »), `img/n12-8e.png` (l'alerte en cours : ce que sont devenus
+les SMS), `img/n12-8f.png` (« Annuler l'alerte ? » : la fin part aussi par SMS), `img/n12-8d.png` (chez le contact) ;
+aujourd'hui : `img/actuel-alerte-envoi.png`, `img/actuel-alerte-en-cours.png`, `img/actuel-alerte-annuler.png` (captures
+de P22, 2026-10-29). Non retenu : `img/n12-6b.png` (« Alerte au groupe aussi par SMS », aux membres).
+
+Ce qui est dessiné : un réglage éteint par défaut ; les contacts choisis un par un par le sélecteur d'Android (ToolMap
+ne lit pas le carnet d'adresses), les derniers destinataires de « Ma position par SMS » proposés ; l'autorisation « SMS »
+demandée en allumant le réglage. Le message de l'alerte part sans les accents qui sortent de l'alphabet des SMS (ê, â,
+î, ô, û, ç…) : avec le lien, un message de 72 caractères tient en 1 SMS (66 au pire) ; un « ê » gardé ferait passer
+tout le SMS en Unicode, 3 SMS (note de la question 17 : le plus court ; `tools/sans-reseau/longueurs.py`). Sans réseau
+mobile, les SMS partent dès qu'il revient, tant que l'alerte dure. Ce que la réponse laisse ouvert : question 22.
+
 - **A (recommandé)** : un réglage à part, qui ne dépend pas du secours par SMS (il marche même si le secours est
   éteint) : l'alerte part aussi par SMS, tout de suite, même si le serveur répond, aux membres qui ont donné leur
   numéro ; puis avec chaque position tant qu'elle dure ; sa fin aussi. 1 SMS par envoi (2 avec un texte). Même
@@ -473,6 +493,21 @@ spec § 4.3, `tools/sans-reseau/temps-antenne.py`).
   869,495 MHz) : une chaîne de randonneurs porte plus loin, à l'écart du réseau public ; aucun relais public n'entend le
   groupe ni ne l'aide ; jusqu'à 13,2 % du canal près du groupe ; ToolMap change le réglage de la radio (et le rétablit
   quand on l'oublie).
+
+### 22. (N12) Pendant l'alerte, la position par SMS
+
+Images : `img/n12-8d.png` (chez le contact, A), `img/n12-8.png` (le coût, A), `img/n12-8e.png` et `img/n12-8f.png`
+(« Position envoyée par SMS à 14:52 », A).
+
+La réponse 10 A disait « puis avec chaque position tant qu'elle dure », écrit le 2026-12-08 pour des membres du groupe.
+Vers des contacts (réponse du 2026-12-09), chaque position du partage (toutes les 30 s) ferait 120 SMS par heure et par
+contact. Une nouvelle position par SMS : « ALERTE ToolMap, nouvelle position : » et le lien, 106 caractères (112 au
+pire), 1 SMS.
+- **A (recommandé)** : une nouvelle position par SMS si vous avez bougé de plus de 100 m depuis le dernier SMS, au plus
+  toutes les 15 min, pendant 8 h au plus ; immobile, rien ne part. Une heure de marche : 4 SMS par contact.
+- **B** : non : l'alerte et sa fin seulement (2 SMS par contact) ; pour une position plus récente, « Ma position par
+  SMS », à la main.
+- **C** : une position toutes les 15 min tant que l'alerte dure, même sans bouger : 4 SMS par heure et par contact.
 
 ## Thème sombre (pas une question)
 
