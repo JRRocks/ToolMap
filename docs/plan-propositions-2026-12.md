@@ -64,6 +64,7 @@ Mots de l'utilisateur :
   https://meteofrance.com/meteo-montagne/alpes-du-nord/risques-avalanche et adapter la OpenSnowMap et IGN pente en
   fonction des calculs du BERA. Donc taux de risque selon versan avec jeux de couleur pour les risques de 1 à 5 ou »
   (la note s'arrête là : le Master lui demande la suite et te la transmettra).
+  Suite de la note, 2026-12-09 (page de choix, mot pour mot ; transmise à la session le jour même) : « Rien ».
 - N2 : « Idée très intéressante ce sera ma P2 ».
 
 À étudier :
@@ -192,6 +193,11 @@ et le 6 aussi à la session `p41-sortie`) :
 
 La question 7 est restée sans réponse : le Master la repose.
 
+**Choix de l'utilisateur, 2026-12-09** (question 7 reposée, page de choix, mot pour mot ; transmis à la session le
+jour même) :
+
+7. les altitudes hors ligne : a, ligne Altitudes dans Enregistrer une zone
+
 ### 3.4 `p41-sortie` : P41.6 (N4), P41.7 (A8) et P41.8 (N8)
 
 À étudier :
@@ -273,6 +279,32 @@ La question 7 est restée sans réponse : le Master la repose.
 - **Ce qui existe ailleurs** : L’« Opération » vise la montagne sans réseau ; « Ce qu’on voit d’ici » (N6) aiderait à placer un relais.
 - **Limites** : Depuis juin 2026, l’application Meshtastic n’offre plus d’accès aux autres applications : ToolMap devrait parler lui-même aux radios en Bluetooth. Gros chantier, à reprendre après les essais terrain.
 - **Effort estimé** : gros
+
+**Choix de l'utilisateur sur les aperçus, 2026-12-09** (page de choix, mot pour mot ; transmis à la session le jour même) :
+
+1. l’écran d’une position reçue : A, fiche en bas de la carte
+2. par où entre une position : A, les quatre portes
+3. plusieurs positions dans un texte : A, liste avec « Tout enregistrer »
+4. le lien dans le SMS : A, page ToolMap avec heure et altitude
+5. la page et l’ouverture directe : A, la page et son bouton
+6. où trouver « Ma position par SMS » : pas de choix — Partage depuis le bouton en haut à gauche de l'écran uniquement, rien depuis le menu "position"
+7. le secours automatique par SMS : C, non, la version simple suffit
+8. à qui le secours envoie : B, contacts choisis du téléphone
+9. la réception des SMS du groupe : B, toucher le lien seulement
+10. l’alerte au groupe par SMS : A, réglage à part, tout de suite
+11. la licence du code radio : C, MeshCore au lieu de Meshtastic
+12. le matériel pour essayer : A, deux SenseCAP T1000-E
+13. quand la radio envoie : A, toute seule, toujours ou sans serveur
+14. le canal de la radio : A, canal ToolMap du groupe
+15. l’ordre des trois propositions : A, position reçue, SMS, puis radio
+16. le même geste pour enregistrer : A, fenêtre remplie partout
+17. les unités dans le SMS : pas de choix — Le format le plus court en caractères pour la légèreté de transfer, l'application réadapte ensuit au format utilisateur
+
+« Sans réponse : Sans réseau 6, Sans réseau 17 » : les deux portent une note, à dessiner en nouvel aperçu. Réponse 11 C :
+la radio passe de Meshtastic à MeshCore ; la session refait la partie I1 pour MeshCore (questions 12 à 14 comprises).
+La réponse 10 A envoie l'alerte « aux membres qui ont donné leur numéro » (le numéro de la réponse 8 A), alors que la
+réponse 8 est B : le Master pose la question à l'utilisateur, et la session attend sa réponse pour dessiner l'alerte
+par SMS.
 
 ### 3.6 `p41-couches` : P41.12 (N15) et P41.13 (N16)
 
