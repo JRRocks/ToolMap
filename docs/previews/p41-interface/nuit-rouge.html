@@ -10,7 +10,8 @@
   Every screen is built on a capture of the real app (0.4.293, emulator 1080 x 2400 px at 420 dpi = 411 x 914 dp, so
   1 dp = 1 CSS px here): docs/previews/p41-captures/ of the branch conception/groupes-hierarchiques. What changes is laid
   over the capture: bands of the capture moved up or down (class cb), new texts placed on their measured baseline
-  (Roboto, M3 sizes, letter spacing calibrated on the captures), and a few pieces made by tools of the session from
+  (Roboto, M3 sizes, letter spacing calibrated on the captures; in the colours the code gives them, read in Theme.kt,
+  not the ones measured on the JPEG captures, which are a few units off), and a few pieces made by tools of the session from
   carte-mode-nuit-60: img/z11-dessus.png (what the app draws over the map: boxes, ring and arrow, + -, bar; edges
   anti-aliased from the fitted shapes, in the element's own colour), img/z11-ombres.png (the shadow of + and -, measured
   on premier-lancement-sombre, where they sit on a plain sea) and img/z11-carte.jpg (the map alone at full brightness:
@@ -23,8 +24,14 @@
   negative: q1-b, and under the menu (q2-a, q12-b) img/menu-carte.jpg inverted: the map of premier-lancement-sombre,
   the same view as menu-mode-nuit-sombre at full brightness (that capture's map is it x 0.4, checked: scale 2.499,
   mean residual 4.5), with its + and - painted over by the plain sea they sit on and its two boxes, with 1.5 dp around
-  them, filled in from the map nearby; clipped to what the menu screen shows of the map (class negmenu: the two boxes,
-  the panel and the bar measured on the capture, cut out with 0.25 dp to spare, corners 12.25 and 16 dp).
+  them, filled in from the map nearby, and its bar replaced by the map mirrored (else the inverted bar bleeds into the
+  last row of map when the image is scaled down: the light seam of version 5); over it, not inverted, img/menu-dessus.png
+  (2 px per dp): what the app draws on the map under the menu, i.e. the shadow of the panel (two blurred copies of the
+  panel shifted down, a 0.058, 0.08 dp, sigma 2.05 dp and a 0.201, 10.95 dp, sigma 6.77 dp, fitted on the capture's
+  map: 0.80 just under the panel, 0.92 at the bar, 0.88 beside it), the - button (shape of z11-dessus, colour #11222A of
+  the captures) and its shadow (z11-ombres), so the bottom of the - shows under the panel's corner as on the capture;
+  both clipped to what the menu screen shows of the map (class negmenu: the two boxes, the panel and the bar measured on
+  the capture, cut out with 0.25 dp to spare, corners 12.25 and 16 dp).
   How the phone does it, and how this page imitates it:
   - today's night mode multiplies the raster layers by 1 - 60 % (raster-brightness-max): the capture carte-mode-nuit-60
     is that map; img/z11-carte.jpg is the map at full brightness, invert(1) gives its negative (CSS filters work on
@@ -64,9 +71,9 @@
   /* M3 segmented buttons, without the check mark (the app has none: Réglages ▸ Affichage ▸ Thème). */
   .seg { position: absolute; display: flex; height: 40px; box-sizing: border-box; border-radius: 20px; overflow: hidden; }
   .seg span { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; letter-spacing: .1px; }
-  .seg.dark { border: 1px solid #70878F; color: #E1EDF2; }
-  .seg.dark span + span { border-left: 1px solid #70878F; }
-  .seg.dark span.sel { background: #0E4F4B; color: #C0F6F2; }
+  .seg.dark { border: 1px solid #6F8790; color: #DDE7EA; }
+  .seg.dark span + span { border-left: 1px solid #6F8790; }
+  .seg.dark span.sel { background: #0E4F4B; color: #BFEFEB; }
   .seg.light { border: 1px solid #B7C6CC; color: #122027; }
   .seg.light span + span { border-left: 1px solid #B7C6CC; }
   .seg.light span.sel { background: #D3EEEC; color: #0B5B57; }
@@ -118,23 +125,23 @@
   <div class="cb" style="left:0;top:452.67px;width:411.43px;height:503.3px;background-image:url(../p41-captures/reglages-affichage-sombre.jpg);background-position:0 -386.67px"></div>
   <div class="fill" style="left:0;top:256px;width:411px;height:196.67px;background:#11222A"></div>
   <div class="cb" style="left:12px;top:274px;width:32px;height:30px;background-image:url(../p41-captures/reglages-affichage-sombre.jpg);background-position:-12px -264px"></div>
-  <span class="tx s16" style="left:56px;--b:284.1px;color:#E0ECF1">Mode nuit</span>
-  <span class="tx b14" style="left:56px;--b:305.5px;color:#AEBFC7">Ce que fait « Mode nuit » du menu.</span>
+  <span class="tx s16" style="left:56px;--b:284.1px;color:#DDE7EA">Mode nuit</span>
+  <span class="tx b14" style="left:56px;--b:305.5px;color:#A9BAC1">Ce que fait « Mode nuit » du menu.</span>
   <div class="seg dark" style="left:16px;top:320.67px;width:379.43px"><span>Carte sombre</span><span class="sel">Tout en rouge</span></div>
-  <div class="fill" style="left:57.9px;top:393.1px;width:319.3px;height:16px;border-radius:8px 2px 2px 8px;background:#7FD6D0"></div>
-  <div class="fill" style="left:383.1px;top:378.67px;width:4px;height:44px;border-radius:2px;background:#83D4D2"></div>
-  <span class="tx b14" style="left:56px;--b:439.5px;color:#AEBFC7">Luminosité de l'écran en rouge : celle du téléphone</span>
+  <div class="fill" style="left:57.9px;top:393.1px;width:319.3px;height:16px;border-radius:8px 2px 2px 8px;background:#7FD6D1"></div>
+  <div class="fill" style="left:383.1px;top:378.67px;width:4px;height:44px;border-radius:2px;background:#7FD6D1"></div>
+  <span class="tx b14" style="left:56px;--b:439.5px;color:#A9BAC1">Luminosité de l'écran en rouge : celle du téléphone</span>
 </template>
 <template id="reglages-carte-sombre">
   <div class="full" style="background-image:url(../p41-captures/reglages-affichage-sombre.jpg)"></div>
   <div class="cb" style="left:0;top:452.67px;width:411.43px;height:503.3px;background-image:url(../p41-captures/reglages-affichage-sombre.jpg);background-position:0 -386.67px"></div>
   <div class="fill" style="left:0;top:256px;width:411px;height:196.67px;background:#11222A"></div>
   <div class="cb" style="left:12px;top:274px;width:32px;height:30px;background-image:url(../p41-captures/reglages-affichage-sombre.jpg);background-position:-12px -264px"></div>
-  <span class="tx s16" style="left:56px;--b:284.1px;color:#E0ECF1">Mode nuit</span>
-  <span class="tx b14" style="left:56px;--b:305.5px;color:#AEBFC7">Ce que fait « Mode nuit » du menu.</span>
+  <span class="tx s16" style="left:56px;--b:284.1px;color:#DDE7EA">Mode nuit</span>
+  <span class="tx b14" style="left:56px;--b:305.5px;color:#A9BAC1">Ce que fait « Mode nuit » du menu.</span>
   <div class="seg dark" style="left:16px;top:320.67px;width:379.43px"><span class="sel">Carte sombre</span><span>Tout en rouge</span></div>
   <div class="cb" style="left:50px;top:376.67px;width:350px;height:48px;background-image:url(../p41-captures/reglages-affichage-sombre.jpg);background-position:-50px -310.67px"></div>
-  <span class="tx b14" style="left:56px;--b:439.5px;color:#AEBFC7">Carte assombrie à 60 %</span>
+  <span class="tx b14" style="left:56px;--b:439.5px;color:#A9BAC1">Carte assombrie à 60 %</span>
 </template>
 <!-- The capture's gesture band (the app's own bottom inset, darker) and the system's status icons and gesture handle. -->
 <template id="gesture-band">
@@ -193,9 +200,9 @@
   <div class="cap">2 a · choisi le 2026-12-08 · le même interrupteur, en rouge<small>Thème clair ou sombre, le rouge prend la palette sombre ; la carte, au-dessus, en négatif (1 b). Seul le sous-titre change (cadre orange) : ce que fait « Mode nuit » se choisit dans Réglages.</small></div>
   <div class="screen"><div class="layer red">
     <div class="full" style="background-image:url(../p41-captures/menu-mode-nuit-sombre.jpg)"></div>
-    <img class="pc inv negmenu" src="img/menu-carte.jpg" style="left:0;top:0;width:411.43px">
+    <div class="layer negmenu"><img class="pc inv" src="img/menu-carte.jpg" style="left:0;top:0;width:411.43px"><div class="ov" style="background-image:url(img/menu-dessus.png)"></div></div>
     <div class="fill" style="left:75px;top:686px;width:150px;height:15px;background:#11222A"></div>
-    <span class="tx b12" style="left:76.5px;--b:697.2px;color:#ADBEC6">Tout l'écran en rouge</span>
+    <span class="tx b12" style="left:76.5px;--b:697.2px;color:#A9BAC1">Tout l'écran en rouge</span>
   </div>
   <div class="new" style="left:14px;top:655px;width:383px;height:53px"></div></div>
 </section>
@@ -205,7 +212,7 @@
   <div class="screen">
     <div class="full" style="background-image:url(../p41-captures/menu.jpg)"></div>
     <div class="fill" style="left:75px;top:686px;width:160px;height:15px;background:#FFFFFF"></div>
-    <span class="tx b12" style="left:76.5px;--b:697.2px;color:#515A5E">Met tout l'écran en rouge</span>
+    <span class="tx b12" style="left:76.5px;--b:697.2px;color:#506169">Met tout l'écran en rouge</span>
     <div class="new" style="left:14px;top:655px;width:383px;height:53px"></div>
   </div>
 </section>
@@ -219,7 +226,7 @@
     <div class="cb" style="left:12.2px;top:335.8px;width:387px;height:289.9px;border-radius:28px 28px 0 0;background-image:url(../p41-captures/menu.jpg);background-position:-12.2px -363.8px"></div>
     <div class="fill" style="left:12.2px;top:625.7px;width:387px;height:84px;background:#FFFFFF"></div>
     <div class="cb" style="left:22px;top:625.7px;width:36px;height:36px;background-image:url(../p41-captures/menu.jpg);background-position:-22px -663.7px"></div>
-    <span class="tx b16" style="left:76.17px;--b:649.4px;color:#111A1E">Mode nuit</span>
+    <span class="tx b16" style="left:76.17px;--b:649.4px;color:#122027">Mode nuit</span>
     <div class="seg light" style="left:76.2px;top:658.7px;width:311px"><span class="sel">Non</span><span>Rouge</span><span>Carte sombre</span></div>
     <div class="new" style="left:14px;top:627px;width:383px;height:81px"></div>
   </div>
@@ -233,8 +240,8 @@
     <div class="cb" style="left:12.2px;top:307.8px;width:387px;height:345.9px;border-radius:28px 28px 0 0;background-image:url(../p41-captures/menu.jpg);background-position:-12.2px -363.8px"></div>
     <div class="fill" style="left:22px;top:660px;width:300px;height:44px;background:#FFFFFF"></div>
     <svg class="fill" style="left:28.2px;top:669.7px;width:24px;height:24px;fill:#0E1C21"><use href="#i-drop"/></svg>
-    <span class="tx b16" style="left:76.17px;--b:679.4px;color:#111A1E">Écran rouge</span>
-    <span class="tx b12" style="left:76.5px;--b:697.2px;color:#515A5E">Garde la vision de nuit</span>
+    <span class="tx b16" style="left:76.17px;--b:679.4px;color:#122027">Écran rouge</span>
+    <span class="tx b12" style="left:76.5px;--b:697.2px;color:#506169">Garde la vision de nuit</span>
     <div class="new" style="left:14px;top:655px;width:383px;height:53px"></div>
   </div>
 </section>
@@ -266,7 +273,7 @@
 <section id="q4-b">
   <div class="cap">4 b · non retenu · barres laissées comme aujourd'hui<small>Hors de la carte, l'heure, les icônes et le trait du bas gardent leurs couleurs (batterie verte comprise) : ToolMap ne peut pas les teinter.</small></div>
   <div class="screen"><div class="layer red"><div data-use="reglages-rouge"></div><div data-use="gesture-band"></div>
-    <div class="fill" style="left:0;top:0;width:411px;height:24.4px;background:#133443"></div></div>
+    <div class="fill" style="left:0;top:0;width:411px;height:24.4px;background:#133442"></div></div>
     <div data-use="system-icons"></div></div>
 </section>
 
@@ -295,7 +302,7 @@
   <div class="cap">12 b · choisi le 2026-12-08 · couleurs telles quelles<small>La matrice seule, comme sur les autres images en rouge ; la carte en négatif (1 b). Sur le fond du menu : titres à 4,10:1, deuxièmes lignes à 2,85:1 (repère d'un texte courant : 4,5:1).</small></div>
   <div class="screen"><div class="layer red">
     <div class="full" style="background-image:url(../p41-captures/menu-mode-nuit-sombre.jpg)"></div>
-    <img class="pc inv negmenu" src="img/menu-carte.jpg" style="left:0;top:0;width:411.43px">
+    <div class="layer negmenu"><img class="pc inv" src="img/menu-carte.jpg" style="left:0;top:0;width:411.43px"><div class="ov" style="background-image:url(img/menu-dessus.png)"></div></div>
     <div class="ov" style="background-image:url(img/q12-textes-b.png)"></div>
     <div class="fill" style="left:75px;top:686px;width:150px;height:15px;background:#11222A"></div>
     <span class="tx b12" style="left:76.5px;--b:697.2px;color:#A9BAC1">Tout l'écran en rouge</span>
