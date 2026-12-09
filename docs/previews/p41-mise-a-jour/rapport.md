@@ -21,7 +21,8 @@ P41.20 seulement, `docs/specs/ui-index.md` et `docs/RECETTE.md`.
 | Réponses de l'utilisateur du 2026-12-08 (A aux questions 1 à 7), écrites mot pour mot sous chaque question ; trois questions nouvelles (8 à 10) | `questions.md` | 0b34358, 849fff3 |
 | 18 aperçus de plus (20 à 37) : textes courts avec émojis, téléphone trop ancien, « Partager l'app » ; la page « Nouveautés » avant / après (33, assemblée à partir des images 15 et 20) | `index.html`, `img/` | 0b34358, 849fff3 |
 | Spec : variantes A retenues ; § 3.8, vérifier que la version va sur le téléphone ; § 3.9, « Partager l'app » ; règles d'écriture des « Nouveautés » ; textes récrits (§ 6) | `docs/specs/app-update.md` | 849fff3, dernier commit |
-| Contre-essai de la session maître sur la 3ᵉ version (20 points, fin du rapport) : 16 aperçus refaits (03, 09, 12, 20 à 24, 28 à 32, 35 à 37), 2 de l'état actuel ajoutés (38, 39), le montage 33 refait et décrit dans la page ; spec, questions et rapport accordés | `index.html`, `img/`, `questions.md`, `docs/specs/app-update.md` | 1d9f3a0, dernier commit |
+| Contre-essai de la session maître sur la 3ᵉ version (20 points, fin du rapport) : 16 aperçus refaits (03, 09, 12, 20 à 24, 28 à 32, 35 à 37), 2 de l'état actuel ajoutés (38, 39), le montage 33 refait et décrit dans la page ; spec, questions et rapport accordés | `index.html`, `img/`, `questions.md`, `docs/specs/app-update.md` | 1d9f3a0, 713d71d |
+| Contre-essai de la session maître sur la 4ᵉ version (10 points, § 14) : une release sans la ligne de vérification n'est plus proposée ; 16 aperçus refaits (04, 06, 09, 16 à 18, 20, 22, 23, 28, 29, 31, 33, 34, 36, 39) ; spec, questions et rapport accordés | `index.html`, `img/`, `questions.md`, `docs/specs/app-update.md` | fec0579, dernier commit |
 | Ce rapport | `rapport.md` | 72dfb51, dernier commit |
 
 **Les aperçus de l'état actuel** sont des reconstitutions fidèles du code de la 0.4.292 (`UpdateViews.kt`,
@@ -241,15 +242,17 @@ et 23)
 29)
 - Critères : l'étape de publication de `ci.yml` ajoute à la note de la release la ligne
   `<!-- toolmap: minSdk=… abis=… -->`, tirée de l'APK publié par `aapt2 dump badging` (script essayé hors CI sur l'APK
-  de release de la 0.4.293 : `minSdk=26 abis=arm64-v8a,armeabi-v7a,x86_64`) ; `Release` lit `body`. Tests JVM de
+  de release de la 0.4.293 : `minSdk=26 abis=arm64-v8a,armeabi-v7a,x86_64`), et l'étape échoue sans ces deux valeurs ;
+  `Release` lit `body`. Tests JVM de
   `UpdateDecision` : `minSdk` au-dessus du téléphone (aucune offre, raison « Android trop ancien » avec le minimum),
   aucune famille de processeur commune (raison « processeur »), la plus haute version qui va choisie quand la plus
-  récente ne va pas, release sans ligne (proposée comme aujourd'hui), version refusée retenue et plus proposée, version
-  plus haute proposée ensuite ; table des versions d'Android (API 26 à 37) testée ; `STATUS_FAILURE_INCOMPATIBLE`
+  récente ne va pas, release sans ligne (pas proposée : la plus haute version vérifiée qui va l'est ;
+  `update.requirements` signalé), version refusée retenue et plus proposée, version plus haute proposée ensuite ; table des versions d'Android (API 26 à 37) testée ; `STATUS_FAILURE_INCOMPATIBLE`
   séparé de `STATUS_FAILURE_CONFLICT` (test). Sur l'émulateur : une note de release d'essai qui dit `minSdk=99`
   (réglage d'essai de l'APK de debug, comme `installed_override`) donne le bandeau (réponse 9) et la ligne de « Mises à
-  jour », avec « Rechercher » et sans « Mettre à jour » (captures à côté des aperçus 27 et 28) ; un APK d'essai de `minSdk` 35 sur l'émulateur API 34 donne
-  « 📵 Pas pour ce téléphone » (capture à côté de l'aperçu 29), jamais le message de la clé.
+  jour », avec « Rechercher » et sans « Mettre à jour » (captures à côté des aperçus 27 et 28) ; une note d'essai sans
+  la ligne ne donne aucune offre ; un APK d'essai de `minSdk` 35 dont la ligne dit `minSdk=26` (une ligne fausse) donne
+  sur l'émulateur API 34 « 📵 Pas pour ce téléphone » (capture à côté de l'aperçu 29), jamais le message de la clé.
 
 **P41.18.10 — « Partager l'app » dit pour quels téléphones** (spec § 3.9 ; question 10 ; aperçus 30, 31 et 32)
 - Critères : la ligne « 📱 Pour Android 8 ou plus » sous le lien (exigence de la dernière release vue, sinon celle de
@@ -428,7 +431,8 @@ questions 1 à 7 ; les variantes écartées passent dans les alternatives rejet�
 ### ADR-… — Mise à jour : vérifier qu'une version va sur le téléphone avant de la proposer ; le minimum d'Android ne monte que par une décision écrite
 
 - **Date / statut** : 2026-12-08 — Proposé (P41.18 ; spec § 3.8 et § 3.9, aperçus 27 à 32), sur la remarque de
-  l'utilisateur à la réponse 7 ; ce que voit l'utilisateur attend les réponses 9 et 10. Complète ADR-007 (minSdk 26),
+  l'utilisateur à la réponse 7 ; ce que voit l'utilisateur attend les réponses 9 et 10. Complété le 2026-12-09 : une
+  release sans la ligne n'est pas proposée. Complète ADR-007 (minSdk 26),
   ADR-094 et ADR-104 (mise à jour depuis GitHub) et ADR-137 (lien fixe de « Partager l'app »).
 - **Contexte** : « Certain utilisateur ont de vieux téléphone, fait vérifier les versions avant toute installation »
   (réponse 7, 2026-12-08). Aujourd'hui, ToolMap propose toute version plus haute ; une version qui demanderait un
@@ -440,24 +444,28 @@ questions 1 à 7 ; les variantes écartées passent dans les alternatives rejet�
   vérifie pas les `uses-feature`.
 - **Décision** :
   1. La CI tire de l'APK publié (`aapt2 dump badging`) son `minSdk` et ses familles de processeur, et les écrit dans la
-     note de la release : `<!-- toolmap: minSdk=26 abis=arm64-v8a,armeabi-v7a,x86_64 -->`.
+     note de la release : `<!-- toolmap: minSdk=26 abis=arm64-v8a,armeabi-v7a,x86_64 -->` ; sans eux, l'étape échoue.
   2. ToolMap lit cette ligne dans la réponse de l'API qu'il lit déjà (`body`) et propose la plus haute version, plus
      haute que l'installée, **qui va sur le téléphone** (`Build.VERSION.SDK_INT`, `Build.SUPPORTED_ABIS`) ; une version
      qui ne va pas n'est jamais téléchargée, et l'utilisateur le sait (réponse 9).
-  3. Sans la ligne, la version est proposée comme aujourd'hui ; un refus `STATUS_FAILURE_INCOMPATIBLE` est dit
-     simplement (« 📵 Pas pour ce téléphone ») et la version est retenue pour ne plus être proposée ; seul
+  3. Sans la ligne, la version n'est pas proposée : rien ne se télécharge sans vérification ; une note réécrite à la
+     main qui l'a perdue est signalée comme bogue (`Problems.report("update.requirements", …)`). Un refus
+     `STATUS_FAILURE_INCOMPATIBLE`, rare désormais (ligne fausse, règle d'un Android plus récent), est dit simplement
+     (« 📵 Pas pour ce téléphone ») et la version est retenue pour ne plus être proposée ; seul
      `STATUS_FAILURE_CONFLICT` garde le message de la clé.
   4. « Partager l'app » dit pour quelles versions d'Android est la version du lien, le message envoyé aussi ; selon la
      réponse 10, un téléphone trop ancien peut envoyer sa propre version (l'APK installé, sans copie).
   5. Le `minSdk` ne monte, et une famille de processeur ne sort de l'APK, que par un ADR, une fois cette vérification
      publiée et installée (au moins une version publique avant) ; armeabi-v7a reste.
-- **Conséquences** : aucune requête de plus ; un vieux téléphone garde sa version au lieu de perdre ToolMap ; la
-  vérification ne vaut que pour les releases qui portent la ligne (les plus anciennes passent par le refus d'Android,
-  désormais bien dit) ; une bibliothèque qui relèverait son minimum (MapLibre, WebRTC, CameraX) fait de la hausse une
-  décision écrite.
+- **Conséquences** : aucune requête de plus ; un vieux téléphone garde sa version au lieu de perdre ToolMap ; rien ne
+  se télécharge sans vérification (une release sans la ligne n'est pas proposée, et une release d'avant cette fonction
+  n'est jamais plus haute qu'une version installée qui vérifie) ; une bibliothèque qui relèverait son minimum
+  (MapLibre, WebRTC, CameraX) fait de la hausse une décision écrite.
 - **Alternatives rejetées** : un fichier de plus par release (`.json`) : une requête et un fichier à archiver de plus ;
-  lire le manifeste dans l'APK (il faut d'abord le télécharger) ; ne rien vérifier et seulement corriger le message
-  (l'utilisateur télécharge 34 Mo pour rien à chaque recherche).
+  lire le `minSdk` et les familles de processeur dans l'APK téléchargé, avant de le confier à Android (faisable, mais
+  un vieux téléphone télécharge 34 Mo pour rien) ; proposer sans vérification une release sans la ligne (34 Mo, puis
+  le refus d'Android) ; ne rien vérifier et seulement corriger le message (l'utilisateur télécharge 34 Mo pour rien à
+  chaque recherche).
 
 ## 9. P41.20 : l'entretien de la documentation
 
@@ -587,7 +595,7 @@ du plan : P11.4 et P11.6 collées à la ligne 203, P13.5 et P13.7 à la ligne 22
 
 - Je n'ai pas pu répondre à vos messages : `SendMessage` répond 401, et `send_message` demande une confirmation de
   l'utilisateur sur un appareil approuvé (une question à l'utilisateur, que la consigne exclut). Ce rapport et les
-  commits poussés sont ma réponse ; les lignes datées du bas disent ce qui a changé à chaque tour.
+  commits poussés sont ma réponse ; les §§ 12 à 14 disent ce qui a changé à chaque tour.
 - Montrer à l'utilisateur les questions 8 à 10 de `questions.md` et leurs images (20 à 39 ; 33 : la page
   « Nouveautés » avant / après, côte à côte ; 38 et 39 : l'état d'aujourd'hui, avant de 23 et de 29), puis transmettre
   ses réponses mot pour mot.
@@ -602,6 +610,8 @@ du plan : P11.4 et P11.6 collées à la ligne 203, P13.5 et P13.7 à la ligne 22
 - La Library : enrichir la fiche `maj-auto-github` une fois le code vu sur un téléphone (§ 5) ; la vérification du
   téléphone (cinquième décision) y a aussi sa place.
 - `docs/BRIEF-p41-mise-a-jour.md` est à supprimer à la fin de la conception P41 (sa propre consigne).
+
+## 12. Essais sur l'émulateur et réponses de l'utilisateur (2026-12-08)
 
 2026-12-08, après l'essai de la session maître sur l'émulateur : aperçus 14 et 16 refaits à la taille réelle de la
 fenêtre « Nouveautés » (presque toute la hauteur, 24 dp sur les côtés, la carte assombrie visible sur les bords
@@ -627,6 +637,8 @@ version d'Android et `minSdk`, famille de processeur ; clé, numéro, place et e
 vérifie pas les `uses-feature`), avec ce que voit un téléphone trop ancien (27 à 29) et « Partager l'app » (§ 3.9, 30 à
 32). Trois questions nouvelles, 8 à 10. Découpage (§ 7 : P41.18.9 et P41.18.10 ajoutées, P41.19.3 retirée) et
 décisions (§ 8 : une cinquième) mis à jour. Les 19 premières images sont identiques à l'octet près.
+
+## 13. Contre-essai de la 3ᵉ version (aa27fb2)
 
 2026-12-08, contre-essai de la session maître sur la 3ᵉ version (aa27fb2) : ses 20 points, corrigés dans 1d9f3a0
 (aperçus) et dans le commit de ce paragraphe (spec, questions, rapport).
@@ -694,5 +706,57 @@ En plus : le cadre orange du titre de 09 ne couvre plus « 21 / 34 Mo ». Identi
 04 à 08, 10, 11, 13 à 19, 25 à 27 et 34. Tous les émojis restent d'Emoji 1.0 au plus (vérifiés dans `emoji-test.txt`),
 et les lignes des « Nouveautés » font 70 caractères au plus (66 pour la plus longue). Chaque image changée a été
 regardée après le dernier rendu.
+
+## 14. Contre-essai de la 4ᵉ version (1d9f3a0, 713d71d)
+
+2026-12-09, contre-essai de la session maître : ses 10 points, corrigés dans fec0579 (aperçus) et dans le commit de ce
+paragraphe (spec, questions, rapport).
+
+1. **Vérifier avant toute installation (réponse 7 ; spec § 3.7, § 3.8, § 3.9, § 5 et § 7 ; question 9 ; légende de
+   29 ; § 7 et § 8 de ce rapport).** Une release sans la ligne `toolmap:` n'est plus proposée : ToolMap propose la plus
+   haute version vérifiée qui va, sinon rien. L'utilisateur n'en voit pas plus ; pour qui débogue, c'est un défaut de
+   publication (`Problems.report("update.requirements", …)`, un ticket, regroupé par empreinte). La CI échoue si
+   `aapt2` ne donne pas les deux valeurs, et une release d'avant cette fonction n'est jamais plus haute qu'une version
+   installée qui vérifie : seule une note réécrite à la main peut perdre la ligne. Écarté, et dit dans la spec et
+   l'ADR : lire `minSdk` et familles de processeur dans l'APK téléchargé (faisable, mais 34 Mo pour rien). La fenêtre
+   29 devient le filet de sécurité, rare : Android refuse une version vérifiée (ligne fausse, règle d'un Android plus
+   récent) ; la version est retenue et n'est plus proposée, donc le point rouge de « Menu » s'éteint (29 n'en a pas, et
+   la spec le dit). La ligne d'exemple du point 8 est vraie du coup.
+2. **Ce qui est vérifié avant de proposer (questions, avant la question 8 ; spec § 3.8).** « version d'Android et
+   processeur ». Le tableau du § 3.8 dit maintenant quand ToolMap vérifie chaque chose : avant de proposer (version
+   d'Android, processeur, numéro), quand le téléchargement commence (place, `UpdateController.kt:166`), après
+   (empreinte) ; la clé ne se voit qu'au refus d'Android.
+3. **Point rouge de 39.** `data-dot="1"` : l'offre reste après ce refus (`UpdateController.kt:221` garde `available` ;
+   `MapScreen.kt:1861`).
+4. **Couleur du texte des fenêtres.** `.db b` ne pose plus de couleur, le gras ne change que la graisse, et les
+   `style="color:var(--on)"` de 17, 18, 22 et 28 sont retirés : le corps est en `onSurfaceVariant` (#A9BAC1, relevé au
+   pixel dans 17, 22, 28 et 39). Même cause, même correction pour « Rechercher au lancement » (`.swrow` : 17, 18, 22,
+   28) et pour « 21 Mo / 34 Mo » de 06 (`.figs`), qui sont aussi dans l'emplacement `text` de la fenêtre, et pour le
+   gras de 04, 16 et 34. Seul l'intertitre « Ce qui change » (18, 22) reste en `onSurface`, comme le titre : la spec
+   § 6 le dit, avec la règle.
+5. **Refus qui ouvrent « Installation refusée ».** Légende de 39 et ligne 39 des questions : « pour un refus de clé ou
+   d'incompatibilité, donc aussi pour un téléphone trop ancien ». La spec § 3.8 ajoute que la place mène à « Pas assez
+   de place » et les autres échecs à « Téléchargement interrompu » (`UpdateController.kt:235-246`).
+6. **« Envoyer ma version » (31 ; spec § 3.9 et § 6 ; ligne 31 des questions).** « Le fichier de l'app pour Android 8
+   ou plus, 34 Mo, par Quick Share ou Bluetooth » ; « Android 8 » vient de `applicationInfo.minSdkVersion`, par la
+   table des versions d'Android du § 3.8. Espaces insécables dans « Android 8 » et « 34 Mo » : le premier rendu coupait
+   entre « 34 » et « Mo ».
+7. **« 21 Mo / 34 Mo ».** Le format du code (`update_progress_bytes`, `formatShortFileSize`) dans 09 et 36, dans la
+   spec (§ 3.2 point 7, § 3.6, § 6) et dans la question 2.
+8. **Deux lignes des « Nouveautés » (20, 22, 33 ; spec § 3.5).** « 🗺️ « Rando été » passe aux photos aériennes à
+   partir du zoom 19 » (vrai : `ign-ortho` à partir du zoom 19, `Workspace.kt:189`) et « 🛡️ Une mise à jour que votre
+   téléphone refuse n'est plus proposée ». Dans la règle d'écriture, 🛡️ montre « une protection ». 33 refaite : la
+   moitié gauche est identique au pixel près, la droite change à partir de la ligne 🛡️.
+9. **« Aujourd'hui » (questions).** « images 01, 02, 03, 14, 17, 38 et 39 », avec une phrase pour 38 (la notification
+   « prête à installer » ramène à ToolMap, où la confirmation attend) et une pour 39 (un refus de clé comme celui d'un
+   téléphone trop ancien : la fenêtre parle de clé et conseille de désinstaller).
+10. **« § 3.6 » (23).** Espace insécable.
+
+En plus : la spec § 6 dit que le code garde les tailles de Material (texte 14 sp, titres 24 sp), alors que les aperçus
+dessinent depuis la première version le texte des fenêtres en 15 px et leurs titres en 23 px (sauf le texte de 14 et
+16, mesuré sur l'émulateur) : un écart de dessin, que je n'ai pas repris pour ne pas changer toutes les fenêtres à ce
+tour. Images changées : 04, 06, 09, 16, 17, 18, 20, 22, 23, 28, 29, 31, 33, 34, 36 et 39, chacune regardée après le
+dernier rendu ; les 23 autres sont identiques à l'octet près à 1d9f3a0. Aucun émoji nouveau ; la plus longue ligne des
+« Nouveautés » fait toujours 66 caractères.
 
 Conception prête, en attente des choix

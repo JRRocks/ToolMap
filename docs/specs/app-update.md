@@ -145,7 +145,7 @@ téléphone (Android la garde sur disque) ; on y écrit la suite au lieu de la j
    passe dans un `Worker` de WorkManager (déjà dans la pile) unique, avec la contrainte « réseau » ; en avant-plan
    (`dataSync`, déjà déclaré) quand il démarre ToolMap à l'écran, sinon en tâche ordinaire : une tâche arrêtée par
    Android au bout de ses 10 minutes reprend à la suivante, là où elle s'est arrêtée. Notification « ⏸️ En attente du
-   réseau · 21 / 34 Mo » avec « Annuler » (aperçu `36` ; première version : `09`). Écarté (B) : reprendre au toucher de
+   réseau · 21 Mo / 34 Mo » avec « Annuler » (aperçu `36` ; première version : `09`). Écarté (B) : reprendre au toucher de
    « Reprendre » (aperçu `08`).
 8. **Fenêtre de coupure** (aperçu `35` ; première version : `07`) : « 📶 Réseau coupé à 21 Mo sur 34. La suite se
    télécharge seule quand il revient. » · « Annuler la mise à jour » · « Fermer ». Le cas « Pas assez de place » garde
@@ -220,7 +220,7 @@ pas à l'écran. Écartés : B (toujours sans confirmation, même pendant un enr
 ## 2026-12-15
 - ⏯️ Une mise à jour coupée reprend où elle s'était arrêtée
 - 📲 Android 12 et plus ne demande plus de confirmer chaque mise à jour
-- 🛡️ ToolMap vérifie qu'une mise à jour va sur votre téléphone
+- 🛡️ Une mise à jour que votre téléphone refuse n'est plus proposée
 - 📦 34 Mo à télécharger au lieu de 83
 
 ## 2026-11-25
@@ -231,12 +231,13 @@ pas à l'écran. Écartés : B (toujours sans confirmation, même pendant un enr
 utilise plus d'émoji et dit des choses simple, exemple ''Un nouveau mode opération, aller le tester en groupe" ». Donc :
 
 - **un émoji en tête, qui montre ce qui change** : la chose ou le geste (⏯️ une reprise, 📲 l'installation sur le
-  téléphone, 🛡️ une vérification, 📤 un envoi, ↩️ le bouton Retour, 🎨 une icône) ;
+  téléphone, 🛡️ une protection, 📤 un envoi, ↩️ le bouton Retour, 🎨 une icône) ;
 - **toujours le même émoji pour un sujet qui revient**, pour qu'on le reconnaisse d'une version à l'autre. C'est une
   règle, et sa liste est fermée : 👥 partage de position et groupes, 🗺️ cartes et calques, 📍 points, 🚶 traces,
   🖨️ impression, 📦 taille de l'application, 🔧 petites corrections. Une ligne sur l'un de ces sujets prend son émoji,
-  même si un autre montrerait mieux le détail (« Rando été » change de carte : 🗺️, pas 🔍) ; un sujet hors de la liste
-  (la mise à jour elle-même, « Partager l'app ») prend l'émoji de ce qui change. Allonger la liste se décide ici ;
+  même si un autre montrerait mieux le détail (« Rando été » passe aux photos aériennes au zoom 19 : 🗺️, pas 🔍) ;
+  un sujet hors de la liste (la mise à jour elle-même, « Partager l'app ») prend l'émoji de ce qui change. Allonger la
+  liste se décide ici ;
 - **puis ce que l'utilisateur gagne ou peut faire, avec ses mots, et où le trouver quand ce n'est pas sous ses yeux** :
   « allez le tester en groupe », « à activer dans « Qualité et marges » » ; ni le comment, ni la cause technique, ni le
   nom d'une tâche. Une ligne ne promet pas plus que ce qui arrive : une option désactivée au départ se dit « à
@@ -293,7 +294,7 @@ Textes complets : § 6.
 |---|---|---|
 | offre | bandeau « 🎁 ToolMap 0.4.293 est là » ; « Mises à jour » avec « Ce qui change » | — |
 | offre, pas d'autorisation | « 🔓 Autoriser les mises à jour » (§ 3.1) | — |
-| téléchargement | « Téléchargement de la 0.4.293 » · barre · « 21 / 34 Mo » · « Annuler » (inchangé) | progression (inchangée) |
+| téléchargement | « Téléchargement de la 0.4.293 » · barre · « 21 Mo / 34 Mo » · « Annuler » (inchangé) | progression (inchangée) |
 | coupé (session gardée) | « 📶 Réseau coupé à 21 Mo sur 34… » (§ 3.2) | « ⏸️ En attente du réseau » |
 | prêt, installation retenue | « 📦 La 0.4.293 est prête » (§ 3.3) | « 📦 ToolMap 0.4.293 est prête » |
 | installation | « 📦 Installation… » | — |
@@ -318,28 +319,33 @@ Textes complets : § 6.
 | Débogage | chaque étape a son événement (`update.permission`, `update.resume` avec l'offset, `update.digest`, `update.silent`, `update.done`) ; aucun échec silencieux (`Problems`, ADR-116) |
 | Le téléphone passe à un Android plus récent (mise à jour du système) | la vérification du § 3.8 se refait à chaque recherche : une version écartée est proposée dès qu'elle va |
 | La plus récente ne va pas, une autre, plus haute que l'installée, va | c'est celle-là qui est proposée ; la ligne « 📵 » de « Mises à jour » dit pourquoi pas la plus récente |
-| Release sans la ligne `toolmap:` (publiée avant cette fonction, ou note réécrite à la main) | proposée sans vérification, comme aujourd'hui ; un refus d'Android est dit simplement et retenu (§ 3.8) |
+| Release sans la ligne `toolmap:` (note réécrite à la main ; une release d'avant cette fonction n'est jamais plus haute que l'installée) | pas proposée : la plus haute version vérifiée qui va l'est, s'il y en a une ; rien de plus pour l'utilisateur, un ticket GitHub pour qui débogue (`update.requirements`) (§ 3.8) |
+| Android refuse quand même une version vérifiée (ligne fausse, règle d'un Android plus récent) | « 📵 Pas pour ce téléphone » ; la version est retenue et n'est plus proposée (§ 3.8) |
 
 ### 3.8 Vérifier que la version va sur le téléphone, avant de la proposer
 
 Demande de l'utilisateur (2026-12-08, réponse 7) : « Certain utilisateur ont de vieux téléphone, fait vérifier les
 versions avant toute installation ». Aujourd'hui rien ne le fait (§ 1.2, point 5).
 
-**Ce qu'Android vérifie quand il installe un APK, et donc ce que ToolMap vérifie avant.** Lu dans le code d'Android 14
+**Ce qu'Android vérifie quand il installe un APK, et ce que ToolMap vérifie, à quel moment.** Lu dans le code d'Android 14
 (branche `android14-release` de https://github.com/aosp-mirror/platform_frameworks_base :
 `FrameworkParsingPackageUtils.computeMinSdkVersion`, `PackageInstallerSession.extractNativeLibraries`,
 `InstallPackageHelper`, `ParsingPackageUtils.parseUsesFeature` et `PackageManager.installStatusToPublicStatus`) :
 
-| Ce qui est vérifié | Refus d'Android | ToolMap 0.4.293 | Comment ToolMap le vérifie avant |
+| Ce qui est vérifié | Refus d'Android | ToolMap 0.4.293 | Ce que fait ToolMap, et quand |
 |---|---|---|---|
-| **Version d'Android** : le `minSdk` de l'APK ne dépasse pas la version du téléphone | `INSTALL_FAILED_OLDER_SDK` → `STATUS_FAILURE_INCOMPATIBLE` | `minSdk` 26 : Android 8.0 et plus | `Build.VERSION.SDK_INT` au moins égal au `minSdk` de la release |
-| **Famille de processeur** : l'APK a les bibliothèques natives d'une famille du téléphone | `INSTALL_FAILED_NO_MATCHING_ABIS` (bibliothèques extraites à l'installation, § 4.4) → `STATUS_FAILURE_INCOMPATIBLE` | arm64-v8a, armeabi-v7a (téléphones 64 et 32 bits), x86_64 (émulateurs) | une famille de la release est dans `Build.SUPPORTED_ABIS` |
-| **Clé de signature** : la même que la version installée | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` → `STATUS_FAILURE_CONFLICT` | clé de publication (ADR-121) | déjà traité : « Installation refusée » (inchangé) |
-| **Numéro de version** : plus haut que celui installé | `INSTALL_FAILED_VERSION_DOWNGRADE` → `STATUS_FAILURE_INVALID` | `versionCode` 400293 | déjà fait : seule une version plus haute est proposée (`UpdateDecision.offer`) |
-| **Place libre** | `INSTALL_FAILED_INSUFFICIENT_STORAGE` → `STATUS_FAILURE_STORAGE` | — | déjà fait, porté à deux fois la taille de l'APK (§ 4.4) |
-| **Fichier entier** | APK illisible → `STATUS_FAILURE_INVALID` | — | empreinte SHA-256 de l'API de GitHub (§ 3.2, point 5) |
+| **Version d'Android** : le `minSdk` de l'APK ne dépasse pas la version du téléphone | `INSTALL_FAILED_OLDER_SDK` → `STATUS_FAILURE_INCOMPATIBLE` | `minSdk` 26 : Android 8.0 et plus | **avant de proposer** : `Build.VERSION.SDK_INT` au moins égal au `minSdk` de la release |
+| **Famille de processeur** : l'APK a les bibliothèques natives d'une famille du téléphone | `INSTALL_FAILED_NO_MATCHING_ABIS` (bibliothèques extraites à l'installation, § 4.4) → `STATUS_FAILURE_INCOMPATIBLE` | arm64-v8a, armeabi-v7a (téléphones 64 et 32 bits), x86_64 (émulateurs) | **avant de proposer** : une famille de la release est dans `Build.SUPPORTED_ABIS` |
+| **Clé de signature** : la même que la version installée | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` → `STATUS_FAILURE_CONFLICT` | clé de publication (ADR-121) | rien avant : la clé ne se voit qu'au refus d'Android, qui ouvre « Installation refusée » (inchangé) |
+| **Numéro de version** : plus haut que celui installé | `INSTALL_FAILED_VERSION_DOWNGRADE` → `STATUS_FAILURE_INVALID` | `versionCode` 400293 | **avant de proposer** (déjà fait) : seule une version plus haute est proposée (`UpdateDecision.offer`) |
+| **Place libre** | `INSTALL_FAILED_INSUFFICIENT_STORAGE` → `STATUS_FAILURE_STORAGE` | — | au début du téléchargement que lance « Mettre à jour » (déjà fait : `lacksRoomFor`, `UpdateController.kt:166`), porté à deux fois la taille de l'APK (§ 4.4) |
+| **Fichier entier** | APK illisible → `STATUS_FAILURE_INVALID` | — | après le téléchargement : empreinte SHA-256 de l'API de GitHub (§ 3.2, point 5) |
 | SDK visé trop ancien (moins de 23, refusé depuis Android 14) | `INSTALL_FAILED_DEPRECATED_SDK_VERSION` | vise 36 | rien à faire |
 | Fonctions matérielles (`uses-feature`) | aucun : Android les note sans les vérifier, seuls les magasins trient | GPS, caméra et Wi-Fi facultatifs | rien à faire ; une fonction rendue obligatoire un jour se vérifierait comme les deux premières lignes (`PackageManager.hasSystemFeature`) |
+
+Avant de proposer une version, ToolMap vérifie donc la version d'Android et le processeur (et, comme aujourd'hui, le
+numéro) ; la place se vérifie quand le téléchargement commence, l'empreinte après, et la clé ne se voit qu'au refus
+d'Android.
 
 **Où ToolMap lit les exigences d'une version.**
 
@@ -347,17 +353,20 @@ versions avant toute installation ». Aujourd'hui rien ne le fait (§ 1.2, point
   `native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'`, lues le 2026-12-08 sur l'APK de release de la 0.4.293) et les écrit
   dans la note de la release `android-<version>`, en une ligne cachée à côté du bloc des « Nouveautés » (§ 3.5) :
   `<!-- toolmap: minSdk=26 abis=arm64-v8a,armeabi-v7a,x86_64 -->`. GitHub n'affiche pas un commentaire HTML : la page
-  de la release reste lisible.
+  de la release reste lisible. Si `aapt2` ne donne pas ces deux lignes, l'étape échoue : aucune release ne sort sans la
+  ligne.
 - L'application la trouve dans la réponse de l'API qu'elle lit déjà (champ `body` de chaque release, à ajouter à
   `Release` dans `AppUpdate.kt`) : pas de requête de plus.
 - La décision est du code pur dans `:core` (`UpdateDecision`), couvert par des tests JVM : releases publiées, version
   installée, `SDK_INT` et familles du téléphone donnent la version à proposer, ou aucune avec la raison (Android trop
-  ancien, avec le minimum demandé ; processeur).
+  ancien, avec le minimum demandé ; processeur). Une release sans la ligne n'est jamais retenue (plus bas).
 - Les versions d'Android en clair (« Android 9 » pour l'API 28, « Android 8.1 » pour l'API 27…) viennent d'une table de
   `:core`, testée ; celle du téléphone, de `Build.VERSION.RELEASE`.
 
 **La règle.** ToolMap propose la plus haute version publiée qui est plus haute que l'installée **et qui va sur le
 téléphone**. Une version plus haute qui ne va pas n'est pas téléchargée ; la version installée continue de marcher.
+Une version dont ToolMap ne peut pas savoir si elle va (release sans la ligne) n'est pas proposée non plus : rien ne se
+télécharge sans avoir été vérifié (réponse 7 : « avant toute installation »).
 
 **Ce que voit l'utilisateur d'un téléphone trop ancien** (exemple : une future 0.5.0 qui demanderait Android 9, sur un
 téléphone en Android 8.1). **Question 9** :
@@ -375,15 +384,30 @@ proposée (`UpdateViews.kt:163-169`, `updates_check`).
 Pour un processeur que la version n'a plus : « 📵 La 0.5.0 ne va pas sur le processeur de ce téléphone. Il garde la
 0.4.293, qui marche toujours. »
 
-**Si la vérification n'a pas pu se faire** (release sans la ligne : publiée avant cette fonction, ou note réécrite à la
-main) : la version est proposée comme aujourd'hui. Si Android la refuse (`STATUS_FAILURE_INCOMPATIBLE`), ToolMap ne
-parle plus de clé. Les deux refus sont à séparer : `UpdateController.kt:219` traite aujourd'hui ensemble
-`STATUS_FAILURE_CONFLICT` et `STATUS_FAILURE_INCOMPATIBLE`, d'où « Installation refusée » et son conseil de désinstaller
-(aperçu `39`). Fenêtre proposée (aperçu `29`) : 📵 à la place de l'icône, au-dessus du titre centré, comme la fenêtre
-d'autorisation (`34`) et comme l'icône ambre d'« Installation refusée » aujourd'hui ; « Pas pour ce téléphone / Android
-a refusé la 0.5.0 : elle ne va pas sur ce téléphone. Vous gardez la 0.4.293, qui marche toujours. » · « Fermer ». La
-version refusée est retenue (`update_incompatible` dans les préférences `updates`) : elle n'est plus proposée ni
-retéléchargée ; une version plus haute l'est, vérifiée à son tour.
+**Release sans la ligne : pas proposée.** Sans la ligne, rien ne dit que la version va sur le téléphone ; la proposer
+ferait télécharger 34 Mo à un vieux téléphone, puis refuser par Android. ToolMap l'écarte donc comme une version qui
+ne va pas et propose la plus haute version vérifiée qui va, s'il y en a une ; sinon rien, comme quand aucune version
+n'est plus haute (« Mises à jour » montre « Rechercher »). L'utilisateur n'en voit pas plus ; pour qui débogue, c'est un
+défaut de publication : `Problems.report("update.requirements", …)`, un ticket GitHub, le même pour tous les téléphones
+(rapports regroupés par empreinte, `docs/specs/problems.md`). Le cas ne se présente que si la note est réécrite à la
+main : la CI écrit la ligne dans chaque release et échoue sans elle, et une release publiée avant cette fonction est
+plus ancienne que toute version qui fait la vérification (seule une version plus haute que l'installée est proposée).
+Écarté : lire le `minSdk` et les familles de processeur dans l'APK téléchargé, avant de le confier à Android
+(`PackageManager.getPackageArchiveInfo`, dossiers `lib/` de l'APK) ; c'est faisable, mais le vieux téléphone aurait
+téléchargé 34 Mo pour rien.
+
+**Si Android refuse quand même** une version vérifiée (`STATUS_FAILURE_INCOMPATIBLE` : une ligne fausse, ou une règle
+d'un Android plus récent que ToolMap ne vérifie pas ; c'est rare), ToolMap ne parle plus de clé. Les deux refus sont à
+séparer : `UpdateController.kt:219-221` traite aujourd'hui ensemble `STATUS_FAILURE_CONFLICT` et
+`STATUS_FAILURE_INCOMPATIBLE`, d'où « Installation refusée » et son conseil de désinstaller (aperçu `39` ; l'offre
+reste, et le point rouge de « Menu » avec elle). Seuls ces deux refus ouvrent cette fenêtre : la place
+(`STATUS_FAILURE_STORAGE`) mène à « Pas assez de place », les autres échecs à « Téléchargement interrompu »
+(`UpdateController.kt:235-246`). Fenêtre proposée (aperçu `29`) : 📵 à la place de l'icône, au-dessus du titre centré,
+comme la fenêtre d'autorisation (`34`) et comme l'icône ambre d'« Installation refusée » aujourd'hui ; « Pas pour ce
+téléphone / Android a refusé la 0.5.0 : elle ne va pas sur ce téléphone. Vous gardez la 0.4.293, qui marche
+toujours. » · « Fermer ». La version refusée est retenue (`update_incompatible` dans les préférences `updates`) : elle
+n'est plus proposée ni retéléchargée, et le point rouge de « Menu » s'éteint (aperçu `29`) ; une version plus haute
+l'est, vérifiée à son tour.
 
 **Ce que cela demande au projet.**
 
@@ -402,15 +426,17 @@ retéléchargée ; une version plus haute l'est, vérifiée à son tour.
   arrondis et lien compris) : « 📱 Pour Android 8 ou plus ».
   L'exigence est celle de la dernière release, lue à la dernière recherche (§ 3.8) et gardée dans les préférences
   `updates` ; si ToolMap est lui-même la dernière version, c'est la sienne (`applicationInfo.minSdkVersion`) ; inconnue
-  (aucune recherche faite, mode hors ligne) : pas de ligne.
+  (aucune recherche faite, mode hors ligne, release sans la ligne du § 3.8) : pas de ligne.
 - Le message envoyé avec le lien (« Envoyer le lien », `share_app_message`, aujourd'hui « ToolMap pour Android :
   <lien> ») dit la même chose : « 🗺️ ToolMap (Android 8 ou plus) : <lien> ».
 - Sur un téléphone où la dernière version ne va pas (§ 3.8), la ligne devient « 📱 Ce lien donne la 0.5.0, pour
   Android 9 ou plus » (aperçus `31` et `32`). **Question 10** :
-  - A (conseillé) : en plus, « 📲 **Envoyer ma version (0.4.293)** · Le fichier de l'app, 34 Mo, par Quick Share ou
-    Bluetooth » (aperçu `31`), une carte qu'on touche, bordée du contour `outline` du thème (#6F8790 : 4,7:1 sur le
-    fond de la page ; `outlineVariant`, #2C4049, ne donnerait que 1,6:1, sous les 3:1 demandés pour la limite d'un
-    élément qu'on touche). ToolMap partage son propre APK, celui qui est installé (`applicationInfo.sourceDir`, un
+  - A (conseillé) : en plus, « 📲 **Envoyer ma version (0.4.293)** · Le fichier de l'app pour Android 8 ou plus,
+    34 Mo, par Quick Share ou Bluetooth » (aperçu `31`), une carte qu'on touche, bordée du contour `outline` du thème
+    (#6F8790 : 4,7:1 sur le fond de la page ; `outlineVariant`, #2C4049, ne donnerait que 1,6:1, sous les 3:1 demandés
+    pour la limite d'un élément qu'on touche). « Android 8 » vient du `minSdk` de l'app installée
+    (`applicationInfo.minSdkVersion`, 26), par la table du § 3.8 : l'ami sait avant l'envoi si le fichier ira sur son
+    téléphone. ToolMap partage son propre APK, celui qui est installé (`applicationInfo.sourceDir`, un
     seul fichier : ToolMap n'a pas d'APK partiels), par le menu de partage d'Android (`ACTION_SEND`, type
     `application/vnd.android.package-archive`, nom « ToolMap-0.4.293.apk »). Un petit `ContentProvider` non exporté, en
     lecture seule, le sert sans le copier, avec une permission de lecture donnée à l'application choisie pour l'envoi.
@@ -523,8 +549,9 @@ après.
 
 L'émulateur de la CI (Android 14, API 34) peut montrer, une fois codés : la fenêtre d'autorisation, la reprise
 (réseau coupé par `adb`), l'installation sans confirmation d'une version d'essai, la notification et le bandeau ; la
-vérification du § 3.8 avec une release d'essai dont la ligne dit `minSdk=99` (bandeau, fenêtre « Mises à jour ») ; le
-refus d'Android avec un APK d'essai de `minSdk` 35 (fenêtre « 📵 Pas pour ce téléphone »).
+vérification du § 3.8 avec une release d'essai dont la ligne dit `minSdk=99` (bandeau, fenêtre « Mises à jour ») ; une
+release d'essai sans la ligne, pas proposée (`update.requirements` au journal) ; le refus d'Android avec un APK d'essai
+de `minSdk` 35 dont la ligne dit `minSdk=26`, une ligne fausse (fenêtre « 📵 Pas pour ce téléphone »).
 
 ## 6. Textes proposés (question 8)
 
@@ -533,7 +560,12 @@ Exemple : la 0.4.293 installée, la 0.4.293 ou une future 0.5.0 proposée. Dans 
 notifications, l'émoji dit l'état, toujours le même : 🎁 une version proposée, 📦 une version prête ou qui s'installe,
 ⏸️ l'attente du réseau, 📶 une coupure, 🔓 l'autorisation, ✅ à jour, 🎉 installée, 📱 votre version, 📵 pas pour ce
 téléphone. Dans un bandeau ou une fenêtre qui a une icône, l'émoji prend la place de l'icône ; dans une fenêtre, une
-ligne qui commence par un émoji et passe à la ligne s'aligne sous le texte (§ 3.5).
+ligne qui commence par un émoji et passe à la ligne s'aligne sous le texte (§ 3.5). Le texte d'une fenêtre garde la
+couleur que Material lui donne, `onSurfaceVariant` (#A9BAC1 dans le thème sombre), gras compris : le gras ne change que
+la graisse, comme aujourd'hui (`UpdateViews.kt:257` et `labelled`) ; seul l'intertitre « Ce qui change » est en
+`onSurface` (#DDE7EA), comme le titre. Tailles : celles de Material, comme aujourd'hui (texte `bodyMedium`, 14 sp ;
+titre `headlineSmall`, 24 sp) ; les aperçus dessinent le texte des fenêtres en 15 px (14 px dans `14` et `16`, mesurées
+sur l'émulateur) et leurs titres en 23 px : un écart de dessin, pas un changement.
 
 | Où | Texte | Aperçu (avant) |
 |---|---|---|
@@ -541,9 +573,9 @@ ligne qui commence par un émoji et passe à la ligne s'aligne sous le texte (§
 | Fenêtre « Mises à jour » | « 📱 Vous avez la 0.4.292 » ; « 🎁 La 0.4.293 est là (15 déc.) · 34 Mo » (la date de la release, comme aujourd'hui) ; « Ce qui change » ; « … et d'autres nouveautés » ; rien de visible : « 🔧 Petites corrections : rien ne change à l'écran » ; « Rechercher au lancement » ; « Fermer » ; « Mettre à jour » | `22` (`18`, `17`) |
 | Fenêtre « Mises à jour », autres états (sans aperçu : à montrer avant le code) | « 🔎 Recherche de la dernière version… » ; « 📡 GitHub ne répond pas » ; « ✅ C'est la dernière version » | — |
 | Fenêtre d'autorisation | 🔓 à la place de l'icône ; « Autoriser les mises à jour » ; « Android demande votre accord, une seule fois : activez « Autoriser depuis cette source », puis revenez avec Retour. » ; « Plus tard » ; « Ouvrir les réglages » | `34` (`04`) |
-| Téléchargement | « Téléchargement de la 0.4.293 » ; « 21 / 34 Mo » ; « Annuler » (inchangés) | `06` |
+| Téléchargement | « Téléchargement de la 0.4.293 » ; « 21 Mo / 34 Mo » ; « Annuler » (inchangés) | `06` |
 | Coupure | « 📶 Réseau coupé à 21 Mo sur 34. La suite se télécharge seule quand il revient. » ; « Annuler la mise à jour » ; « Fermer » | `35` (`07`) |
-| Notification d'attente | « ⏸️ En attente du réseau » ; « 21 / 34 Mo » ; « Annuler » ; petite icône de la progression d'aujourd'hui (`stat_sys_download`) | `36` (`09`) |
+| Notification d'attente | « ⏸️ En attente du réseau » ; « 21 Mo / 34 Mo » ; « Annuler » ; petite icône de la progression d'aujourd'hui (`stat_sys_download`) | `36` (`09`) |
 | Installation | « 📦 Installation… » ; « ToolMap va se fermer pour s'installer. Rouvrez-le ensuite. » | `37` (`10`) |
 | Installation retenue | « 📦 La 0.4.293 est prête » ; « Vous enregistrez une trace : l'installation va l'arrêter. Rouvrez ToolMap ensuite pour la reprendre. » ; « Après l'enregistrement » ; « Installer ». Partage : « Vous partagez votre position : l'installation va la couper. Rouvrez ToolMap ensuite pour la reprendre. » ; « Après le partage ». Guidage : « Vous suivez un itinéraire : l'installation va l'arrêter. Rouvrez ToolMap ensuite pour le reprendre. » ; « Après le guidage ». Activité finie : « ToolMap va se fermer pour s'installer. Rouvrez-le ensuite. » ; « Plus tard » ; « Installer » | `26` (`11`) |
 | Notification « prête » (confirmation d'Android, ou ToolMap pas à l'écran) | « 📦 ToolMap 0.4.293 est prête » ; « Touchez pour l'installer » ; petite icône inchangée (`stat_sys_download_done`) ; aujourd'hui : « ToolMap 0.4.293 prête à installer » ; « Touchez pour installer la mise à jour » | `23` (`38`) |
@@ -554,7 +586,7 @@ ligne qui commence par un émoji et passe à la ligne s'aligne sous le texte (§
 | Bandeau, téléphone trop ancien (question 9, A) | 📵 à la place de l'icône ; « La 0.5.0 ne va pas sur ce téléphone » ; « Il faut Android 9 · vous gardez la 0.4.293 » | `27` |
 | « Mises à jour », téléphone trop ancien | « 📱 Vous avez la 0.4.293 » ; « 📵 La 0.5.0 demande Android 9. Ce téléphone a Android 8.1 : il garde la 0.4.293, qui marche toujours. » ; processeur : « 📵 La 0.5.0 ne va pas sur le processeur de ce téléphone. Il garde la 0.4.293, qui marche toujours. » ; « Rechercher au lancement » ; « Fermer » ; « Rechercher » (inchangés) | `28` (`17`) |
 | Refus d'Android, pas pour ce téléphone | 📵 à la place de l'icône ; « Pas pour ce téléphone » ; « Android a refusé la 0.5.0 : elle ne va pas sur ce téléphone. Vous gardez la 0.4.293, qui marche toujours. » ; « Fermer » | `29` (`39`) |
-| « Partager l'app » | « 📱 Pour Android 8 ou plus » ; téléphone trop ancien : « 📱 Ce lien donne la 0.5.0, pour Android 9 ou plus » ; question 10 A : « 📲 Envoyer ma version (0.4.293) » ; « Le fichier de l'app, 34 Mo, par Quick Share ou Bluetooth » ; message envoyé avec le lien : « 🗺️ ToolMap (Android 8 ou plus) : <lien> » | `30`, `31`, `32` (`partager-app/img/03-A-page.png`) |
+| « Partager l'app » | « 📱 Pour Android 8 ou plus » ; téléphone trop ancien : « 📱 Ce lien donne la 0.5.0, pour Android 9 ou plus » ; question 10 A : « 📲 Envoyer ma version (0.4.293) » ; « Le fichier de l'app pour Android 8 ou plus, 34 Mo, par Quick Share ou Bluetooth » ; message envoyé avec le lien : « 🗺️ ToolMap (Android 8 ou plus) : <lien> » | `30`, `31`, `32` (`partager-app/img/03-A-page.png`) |
 | Inchangés | « Pas assez de place » (P31, variante A) ; « Installation refusée » (autre clé seulement, aperçu `39`) ; « Téléchargement interrompu » (erreur qui n'est pas une coupure) ; les écrans d'Android | — |
 
 ## 7. Décisions d'architecture proposées
@@ -574,6 +606,7 @@ Texte complet dans `docs/previews/p41-mise-a-jour/rapport.md` § 8 (le Master le
 4. L'APK de release est réduit par R8 sans renommage et ses bibliothèques natives sont compressées : un seul APK pour
    tous, environ 34 Mo (question 7, A ; remplace « R8 désactivé » d'ADR-027 et de `release.md` § 4).
 5. Avant de proposer une version, ToolMap vérifie qu'elle va sur le téléphone (version d'Android, famille de
-   processeur), d'après une ligne que la CI tire de l'APK et écrit dans la note de la release ; un refus d'Android pour
+   processeur), d'après une ligne que la CI tire de l'APK et écrit dans la note de la release ; une version sans cette
+   ligne n'est pas proposée ; un refus d'Android pour
    un téléphone trop ancien n'est plus pris pour une autre clé. Le `minSdk` ne monte, et une famille de processeur ne
    sort de l'APK, que par un ADR, une fois cette vérification installée (complète ADR-007).

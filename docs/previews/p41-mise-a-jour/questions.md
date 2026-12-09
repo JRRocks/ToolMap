@@ -15,13 +15,16 @@ A », ou « 1 A, 2 B, … ». L'entretien de la documentation (P41.20) ne demand
 **Réponses du 2026-12-08** (page de choix, transmises par la session maître) : tout en A, écrites mot pour mot sous
 chaque question. Elles amènent trois questions nouvelles, 8 à 10, en bas.
 
-## Aujourd'hui (images 01, 02, 03, 14 et 17)
+## Aujourd'hui (images 01, 02, 03, 14, 17, 38 et 39)
 
 Au lancement, un bandeau propose la nouvelle version (01). « Mettre à jour » télécharge 83 Mo ; une coupure de réseau
 jette tout ce qui était reçu (02). La première fois, Android demande l'autorisation **après** le téléchargement (03),
 et le retour des réglages ne ramène pas toujours à l'installation : il faut alors tout retélécharger. Android demande
 ensuite de confirmer à chaque mise à jour, ferme ToolMap et revient à l'écran d'accueil sans rien dire. « Nouveautés »
-(14) montre des notes de développement, et la fenêtre « Mises à jour » (17) ne dit pas ce qui change.
+(14) montre des notes de développement, et la fenêtre « Mises à jour » (17) ne dit pas ce qui change. Quand Android
+demande de confirmer, une notification « ToolMap 0.4.293 prête à installer » ramène à ToolMap, où la confirmation
+attend (38). Et quand Android refuse une version, pour une autre clé de signature comme pour un téléphone trop ancien,
+la fenêtre « Installation refusée » parle de clé et conseille de désinstaller (39).
 
 ## Sans question
 
@@ -51,7 +54,7 @@ Images : 04-autorisation, puis 06-telechargement (A) ou 05-autorisation-donnee-B
 
 **2. Après une coupure de réseau, quand la suite se télécharge-t-elle ?**
 - **A (recommandé) : seule, dès que le réseau revient**, même ToolMap fermé (image 07). Pendant l'attente, une
-  notification « Mise à jour en attente du réseau · 21 / 34 Mo » garde un bouton « Annuler » (image 09). Seul ce qui
+  notification « Mise à jour en attente du réseau · 21 Mo / 34 Mo » garde un bouton « Annuler » (image 09). Seul ce qui
   manque est téléchargé.
 - B : quand vous touchez « Reprendre », dans la fenêtre ou dans la notification (image 08).
 
@@ -136,7 +139,7 @@ Image : 19-tailles.
 Les textes qui annoncent une mise à jour, et ceux des autres écrans de la mise à jour, sont récrits comme vous l'avez
 demandé : courts, simples, un émoji devant (images 20 à 26 et 34 à 37 ; avant : 15, 01, 18 et 17, 38, 12, 13, 11, 04,
 07, 09 et 10 ; la page « Nouveautés » avant / après côte à côte : image 33). Et avant de proposer une version, ToolMap
-vérifie qu'elle va sur le téléphone : version d'Android, processeur, clé de signature, place libre.
+vérifie qu'elle va sur le téléphone : version d'Android et processeur.
 
 Les écrans d'Android (volet des notifications, écran d'accueil, fenêtre d'Android) sont dessinés : ce sont des
 schémas, pas des captures, et c'est écrit sur l'image.
@@ -160,8 +163,10 @@ ToolMap ne la télécharge pas et garde la version installée, qui marche toujou
 Dans « Mises à jour », pas de bouton « Mettre à jour » : « Rechercher », comme quand aucune version n'est proposée.
 Aujourd'hui, la version y serait proposée quand même (image 17).
 
-Si la vérification n'a pas pu se faire avant (ancienne release), Android refuse l'installation et ToolMap le dit
-simplement (image 29), au lieu du message d'aujourd'hui sur la clé de signature, faux dans ce cas (image 39).
+Une version que ToolMap ne peut pas vérifier n'est pas proposée : rien ne se télécharge sans vérification. Si Android
+refuse quand même une version (une règle que ToolMap ne connaît pas encore : c'est rare), ToolMap le dit simplement
+(image 29) et ne la propose plus, au lieu du message d'aujourd'hui sur la clé de signature, faux dans ce cas
+(image 39).
 
 Images : 27-ancien-telephone-bandeau, 28-ancien-telephone-mises-a-jour, 29-refusee-par-android ; aujourd'hui :
 17-actuel-mises-a-jour, 39-actuel-installation-refusee.
@@ -210,9 +215,9 @@ Images : 30-partager-app (téléphone récent), 31-partager-ancien-A, 32-partage
 | 26-installer-maintenant-apres | 8 : pendant un enregistrement (avant : image 11). |
 | 27-ancien-telephone-bandeau | 9 A : la nouvelle version demande Android 9, le téléphone a Android 8.1 (exemple) : un bandeau, une fois. |
 | 28-ancien-telephone-mises-a-jour | 9 : « Mises à jour » sur ce téléphone : « Rechercher » au lieu de « Mettre à jour » (avant : image 17, la version proposée quand même). |
-| 29-refusee-par-android | 9 : Android a refusé l'installation (ancienne release, sans la vérification d'avant) ; l'émoji à la place de l'icône (avant : image 39). |
+| 29-refusee-par-android | 9 : Android refuse quand même une version vérifiée (rare : une version que ToolMap ne peut pas vérifier n'est pas proposée) ; l'émoji à la place de l'icône ; plus de point rouge sur « Menu » : la version n'est plus proposée (avant : image 39). |
 | 30-partager-app | 10 : « Partager l'app » sur un téléphone récent : pour quels téléphones est la version (avant : `docs/previews/partager-app/img/03-A-page.png`). |
-| 31-partager-ancien-A | 10 A : sur le téléphone ancien, « Envoyer ma version » (avant : la même image 03-A-page de « Partager l'app »). |
+| 31-partager-ancien-A | 10 A : sur le téléphone ancien, « Envoyer ma version », le fichier de l'app pour Android 8 ou plus (avant : la même image 03-A-page de « Partager l'app »). |
 | 32-partager-ancien-B | 10 B : sur le téléphone ancien, la ligne seulement (avant : la même image 03-A-page). |
 | 33-nouveautes-avant-apres | 8 : la page « Nouveautés » avant (image 15, vue avec vos réponses) et après (image 20), côte à côte ; un montage des deux images, pas un écran de la page. |
 | 34-autorisation-apres | 8 : la fenêtre d'autorisation, une seule fois (avant : image 04). |
@@ -220,4 +225,4 @@ Images : 30-partager-app (téléphone récent), 31-partager-ancien-A, 32-partage
 | 36-attente-reseau-apres | 8 : la notification pendant l'attente du réseau (avant : image 09) ; schéma du volet d'Android. |
 | 37-installation-apres | 8 : l'installation, « ToolMap va se fermer pour s'installer. Rouvrez-le ensuite. » (avant : image 10). |
 | 38-actuel-notification-prete | Aujourd'hui : la notification « ToolMap 0.4.293 prête à installer » (schéma du volet d'Android). |
-| 39-actuel-installation-refusee | Aujourd'hui : « Installation refusée », montrée pour tout refus d'Android, même celui d'un téléphone trop ancien : elle parle de clé et conseille de désinstaller. |
+| 39-actuel-installation-refusee | Aujourd'hui : « Installation refusée », montrée pour un refus de clé ou d'incompatibilité, donc aussi pour un téléphone trop ancien : elle parle de clé et conseille de désinstaller ; le point rouge reste sur « Menu ». |
