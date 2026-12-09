@@ -1,9 +1,11 @@
 # Bibliothèque : créer depuis la liste, effacer les tuiles d'une zone (P41.15, proposition A13)
 
-Statut : **conception du 2026-12-08, choix de l'utilisateur du 2026-12-09 appliqués** : Q13 A, Q14 A, Q15 A, Q16 A
-(transmis par la session maître). Rien n'est codé. Aperçus, questions et rapport : `docs/previews/p41-waypoints/`.
-« Q13 »… renvoient à `questions.md` ; la variante écrite ici est la variante choisie, les autres restent décrites,
-marquées « non retenue ». Les photos des waypoints (A10) sont dans `docs/specs/waypoint-photos.md`.
+Statut : **conception du 2026-12-08, choix de l'utilisateur du 2026-12-09 appliqués** : Q13 A, Q14 A, Q15 A, Q16 A.
+Réponses transmises par la session maître, recopiées telles quelles : Q13 « a, bouton « Nouveau » + feuille » ; Q14 « a,
+position, sinon centre » ; Q15 « a, deux entrées » ; Q16 « a, pétrole, comme le reste ». Rien n'est codé. Aperçus,
+questions et rapport : `docs/previews/p41-waypoints/`. « Q13 »… renvoient à `questions.md` ; la variante écrite ici est
+la variante choisie, les autres restent décrites, marquées « non retenue ». Les photos des waypoints (A10) sont dans
+`docs/specs/waypoint-photos.md`.
 
 Les aperçus sont dessinés sur les captures de l'application réelle (APK 0.4.293, émulateur, 411 × 914 dp, en français :
 `docs/previews/p41-captures/`). Les nombres s'écrivent comme l'application les écrit (`formatBytes` : « 7,2 Mo »,

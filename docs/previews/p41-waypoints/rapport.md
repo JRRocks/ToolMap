@@ -1022,4 +1022,4 @@ les 92 captures une à une et en lisant leur légende dans le `README.md` de ce 
 - `.conception-privee` est toujours à la racine ; seuls changent `docs/previews/p41-waypoints/`, les deux
   spécifications et, par le `git rm`, les 15 captures ; ni code, ni `version.properties`, ni journal, plan ou décisions.
 
-Conception prête, en attente des choix
+Contre-essai du 9 décembre (8e message) en cours : aperçus et spécifications faits, questions et rapport à suivre.
