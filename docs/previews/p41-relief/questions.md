@@ -121,8 +121,9 @@ le coucher du soleil sans relief), et le dit : spécification § 11.1.
 
 **7. Les altitudes d'une zone hors ligne**
 - **a (recommandé) : « Enregistrer une zone » propose une ligne « Altitudes (soleil, vue) »**, cochée quand l'outil a
-  déjà servi : les altitudes autour de la zone jusqu'à 60 km, environ 14 Mo pour une zone de 10 × 10 km (23 Mo pour
-  20 × 20 km). La ligne existe déjà pour les cartes selon l'altitude ; son aperçu se fera avec la tâche P41.4.6.
+  déjà servi : les altitudes autour de la zone jusqu'à 60 km, environ 15 Mo pour une zone de 10 × 10 km (24 Mo pour
+  20 × 20 km ; la question posée disait 14 et 23 Mo, des Mio, corrigés le 2026-12-09). La ligne existe déjà pour les
+  cartes selon l'altitude ; son aperçu se fera avec la tâche P41.4.6.
 - b : pas de ligne en plus : hors ligne, les outils ne marchent que là où des altitudes sont déjà enregistrées (par
   les cartes selon l'altitude), et l'outil dit « Altitudes manquantes ici ».
 
@@ -255,8 +256,9 @@ Les totaux, comptés avec la tâche P41.4.6, qui donne 124 Kio à une tuile d'al
 poids d'une tuile de carte : « Altitudes (pour IGN Pentes) » annonce 720 Ko pour environ 4,6 Mo, image 27) :
 - sans la ligne de l'outil (décochée, ou l'outil n'a pas servi) : 545 tuiles, 14,8 Mo (10,9 Mo aujourd'hui : images 26
   et 27, et 07c et 07e de la session « sortie ») ;
-- avec elle, en a comme en b : 607 tuiles, 22,6 Mo. L'outil ajoute donc 62 tuiles et 7,9 Mo à la zone, ce que dit sa
-  ligne en a, et non 90 tuiles et 11,4 Mo : c'est le coût de la ligne dans la question 17 de la session « sortie » ;
+- avec elle, en a comme en b : 607 tuiles, 22,6 Mo. L'outil ajoute 62 tuiles et 7,9 Mo à la zone (les totaux sont
+  arrondis), ce que dit sa ligne en a, et non 90 tuiles et 11,4 Mo : c'est le coût de la ligne dans la question 17 de la
+  session « sortie » ;
 - l'image 07d de la session « sortie » disait 635 tuiles et 22,3 Mo : elle compte deux fois les 28 tuiles communes. Le
   total monte de 22,3 à 22,6 Mo quand les tuiles baissent de 635 à 607, car les 36 tuiles d'« Altitudes (pour IGN
   Pentes) » passent de 20 Ko à 124 Kio (+3,85 Mo) et les 28 tuiles comptées deux fois, à 124 Kio, sortent (−3,56 Mo).
@@ -271,9 +273,9 @@ voient que dans le total. Dépliée, la liste montre trois lignes (image 27) ; u
 - **a (recommandé) : le résumé nomme les altitudes et leur poids** (image 30) : « IGN Pentes (montagne), OpenTopoMap · 2
   sur 2 · altitudes 12,4 Mo ». Sans rien déplier, on voit que les altitudes partent avec la zone, et ce qu'elles pèsent
   (12,4 Mo des 22,6). La mention passe à la ligne d'un bloc ; quand la place manque, ce sont les noms des cartes qui se
-  coupent, jamais « 2 sur 2 » ni la mention (image 32, quatre cartes). C'est à coder : aujourd'hui, le résumé tient en
-  deux lignes et coupe sa fin, ce qui couperait la mention. Elle vaut aussi quand « Altitudes (pour IGN Pentes) » est la
-  seule ligne d'altitudes cochée.
+  coupent, par la fin, jamais « 2 sur 2 » ni la mention (image 32, quatre cartes : seul le dernier nom est coupé). C'est
+  à coder : aujourd'hui, le résumé tient en deux lignes et coupe sa fin, ce qui couperait la mention. Elle vaut aussi
+  quand « Altitudes (pour IGN Pentes) » est la seule ligne d'altitudes cochée.
 - b : comme aujourd'hui (image 31) : le total compte les altitudes, le résumé ne les nomme pas.
 
 ## Ce que montre chaque image
@@ -303,11 +305,11 @@ voient que dans le total. Dépliée, la liste montre trois lignes (image 27) ; u
 | 17, 19, 20, 22, 24 | Retirées le 2026-12-09 avec les autres (SCAN 25 de l'IGN sur les captures) et non refaites : a et c, non retenues. |
 | 26-zone-replie-actuel | 10 et 11 : aujourd'hui, « Enregistrer une zone » à l'ouverture (rendu du vrai panneau) : IGN Pentes (montagne) au-dessus de 1500 m et OpenTopoMap, 10,9 Mo, 545 tuiles ; « Cartes » repliée ne nomme que les cartes. |
 | 27-zone-depliee-actuel | 10 et 11 : aujourd'hui, « Cartes » dépliée : trois lignes, dont « Altitudes (pour IGN Pentes (montagne)) », 36 tuiles annoncées 720 Ko (20 Ko la tuile). Son rendu (`rendus/zone-depliee-actuel.png`, sans la légende) est identique à l'octet à l'image 07c de la session « sortie ». |
-| 28-zone-deux-lignes | 10 a : « Altitudes (soleil, vue) » cochée sous « Altitudes (pour IGN Pentes) » : 62 tuiles, 7,9 Mo, ce qu'elle ajoute ; « Altitudes (pour IGN Pentes) » : 36 tuiles, 4,6 Mo au lieu de 720 Ko (encadré « MODIFIÉE ») ; total 22,6 Mo, 607 tuiles ; liste défilée jusqu'en bas. Sur chaque barre de zooms, le petit trait rouge marque le zoom de la carte à l'écran ; celui sous « 2 sur 2 » est le bas du repère d'IGN Pentes, passée au-dessus en défilant (comme en 07d). |
-| 29-zone-une-ligne | 10 b : une ligne « Altitudes (pour IGN Pentes (montagne), soleil, vue) », 98 tuiles, 12,4 Mo, même total ; le libellé sur deux lignes. La liste telle qu'elle s'ouvre : la barre de zooms de la ligne élargie est sous le bord ; la liste ne défile que de 14 dp, trop peu pour cacher le titre de la 1re ligne, qu'un défilement couperait à mi-hauteur. |
+| 28-zone-deux-lignes | 10 a : « Altitudes (soleil, vue) » cochée sous « Altitudes (pour IGN Pentes) » : 62 tuiles, 7,9 Mo, ce qu'elle ajoute ; « Altitudes (pour IGN Pentes) » : 36 tuiles, 4,6 Mo au lieu de 720 Ko (encadré « MODIFIÉE ») ; total 22,6 Mo, 607 tuiles ; liste défilée jusqu'en bas. Sur chaque barre des zooms, le petit trait rouge marque le zoom de la carte à l'écran ; celui sous le résumé est le bas du repère d'IGN Pentes, passée au-dessus en défilant (comme en 07d). |
+| 29-zone-une-ligne | 10 b : une ligne « Altitudes (pour IGN Pentes (montagne), soleil, vue) », 98 tuiles, 12,4 Mo, même total ; le libellé sur deux lignes. La liste telle qu'elle s'ouvre : la barre des zooms de la ligne élargie est sous le bord ; la liste ne défile que de 14 dp, trop peu pour cacher le titre de la 1re ligne, qu'un défilement couperait à mi-hauteur. |
 | 30-zone-replie-altitudes | 11 a : à l'ouverture, « Cartes » repliée : « IGN Pentes (montagne), OpenTopoMap · 2 sur 2 · altitudes 12,4 Mo ». |
 | 31-zone-replie-sans-mention | 11 b : à l'ouverture, comme aujourd'hui : le total (22,6 Mo) compte les altitudes, le résumé ne les nomme pas. |
-| 32-zone-replie-noms-coupes | 11 a quand la place manque : quatre cartes (OpenStreetMap et IGN Photographies aériennes en plus), 32,8 Mo, 1117 tuiles ; les noms se coupent (« IGN Phot… »), « 4 sur 4 » et « altitudes 12,4 Mo » restent entiers. À coder : aujourd'hui le résumé coupe sa fin. |
+| 32-zone-replie-noms-coupes | 11 a quand la place manque : quatre cartes (OpenStreetMap et IGN Photographies aériennes en plus), 32,8 Mo, 1117 tuiles ; le dernier nom se coupe (« IGN Phot… »), « 4 sur 4 » et « altitudes 12,4 Mo » restent entiers. À coder : aujourd'hui le résumé coupe sa fin. |
 
 Crédits des cartes des images 16, 18, 21, 23 et 25 (sources intégrées, `core/src/main/resources/builtin-sources.aqx`) :
 OpenStreetMap : « © les contributeurs d'OpenStreetMap » ; SnowBase Map et Pistes Layer : « contributeurs OpenStreetMap

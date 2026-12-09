@@ -90,7 +90,7 @@ session (la fusion du § 21 apporte ceux de la branche de conception).
 | Vue depuis le haut du relief au Brévent selon la règle près de l'œil (`test_view.py`, partie 4) | visible 15,4 % (sol au mètre), 12,4 % (nœuds de la grille), 15,5 % (une maille ignorée), 20,9, 31,5 et 39,7 % (sol plus bas que l'œil ignoré jusqu'à 30, 60, 100 m), 52,9 % (altitude connue, 2 525 m) ; Chamonix vu seulement avec 100 m ignorés ou l'altitude connue ; même verdict que la ligne de vue sur 1 489 à 1 498 points sur 1 500, les autres à moins de 3,4 m de la limite |
 | Relief lissé comme le SRTM contre relief à 10 m (Innsbruck, 9 sommets, `near_field.py`) | même verdict 84,7 % (sol au mètre), 83,9 à 86,0 % (autres règles), **90,8 % avec l'altitude connue** (lissage 20 m ; 10 m : 86,5 → 93,1 % ; 30 m : 83,6 → 89,4 %) ; ignorer le sol plus bas que l'œil sur 60 à 100 m fait « voir » depuis une crête 95 à 100 % d'un lieu caché |
 | Coût des règles près de l'œil (Rust, 5 km) | 25 à 28 ms (sol au mètre), 24 à 31 ms (altitude connue), 24 à 35 ms (autres règles) : dans le bruit de la machine |
-| Altitudes d'une zone hors ligne (zooms 9 à 13, marges jusqu'à 60 km) | 12 Mo (5 km), 14 Mo (10 km), 23 Mo (20 km), 49 Mo (40 km) |
+| Altitudes d'une zone hors ligne (zooms 9 à 13, marges jusqu'à 60 km) | 12 Mo (5 km), 15 Mo (10 km), 24 Mo (20 km), 51 Mo (40 km), en Mo de 10^6 octets (11,9, 14,4, 22,5 et 48,5 Mio) |
 
 ## 4. Brique de la Library reprise : `astro-soleil-lune`
 
@@ -681,8 +681,8 @@ Mot pour mot : « Soleil et vue (N3, N6) — 7. les altitudes hors ligne : a, li
 zone ». Écrite sous la question 7 (`questions.md`), dans le statut de la spécification et à ses § 9 et § 11.1.
 
 - **Retenu** : « Enregistrer une zone » propose une ligne « Altitudes (soleil, vue) », cochée quand l'outil a déjà
-  servi : les altitudes autour de la zone jusqu'à 60 km, environ 14 Mo pour une zone de 10 × 10 km, 23 Mo pour
-  20 × 20 km (spécification § 9).
+  servi : les altitudes autour de la zone jusqu'à 60 km, environ 15 Mo pour une zone de 10 × 10 km, 24 Mo pour
+  20 × 20 km (spécification § 9 ; 14 et 23 Mo jusqu'au 2026-12-09 : c'étaient des Mio, § 22.7).
 - **Ce qu'elle retire** : la variante b (pas de ligne en plus, et hors ligne des outils réduits aux altitudes déjà
   enregistrées par les cartes selon l'altitude) ; la réserve « si la question 7 la retient » de la tâche P41.4.6
   (§ 6), qui devient ferme ; la question 7 des questions ouvertes (il reste la question 9, et la réserve de 3 a,
@@ -910,7 +910,7 @@ les trois captures de la question 9.
 
 Rien n'est codé.
 
-## 22. La ligne « Altitudes (soleil, vue) » à côté de celle d'IGN Pentes (message de la session maître du 2026-12-09)
+## 22. La ligne « Altitudes (soleil, vue) » à côté d'« Altitudes (pour IGN Pentes) » (session maître, 2026-12-09)
 
 Deux remarques de la session maître, venues du contre-essai de la session « sortie », qui dessine la ligne pour sa
 question 17 (images 07d et 07e, branche `claude/gifted-bell-dgm6e5`) : (1) la ligne lit la même source que « Altitudes
@@ -928,14 +928,14 @@ arrêté ; pas de code.
   (20 Ko et 124 Kio la tuile).
 - **Le poids d'une tuile d'altitude** : sans 20 tuiles enregistrées de la source pour faire la moyenne (`ZoneEstimator`,
   `MIN_SAMPLE`), l'estimation compte 20 Ko (`TilePlanner.DEFAULT_TILE_BYTES`), le poids d'une tuile de carte ; une tuile
-  Terrarium de montagne pèse 124 à 149 Kio (spécification § 9, premier point). Aujourd'hui, « Altitudes (pour IGN
+  Terrarium de montagne pèse 124 à 149 Kio (spécification § 9, point « Hors ligne »). Aujourd'hui, « Altitudes (pour IGN
   Pentes) » annonce donc 720 Ko pour environ 4,6 Mo (07c, 27). Avec P41.4.6, la spécification (§ 9) compte 124 Kio tant
   que la moyenne manque, la moyenne ensuite.
-- **Les tailles du § 9** (14 Mo pour 10 × 10 km, 8 Mo pour un point) venaient de `measure_multires.py`, qui compte une
-  tuile de plus par côté : la pire place dans la grille. Sur 400 zones de 10 × 10 km tirées au hasard dans les Alpes, 68
-  à 109 tuiles (médiane 87), soit 8,6 à 13,8 Mo à 124 Kio la tuile ; pour un point, 32 à 59 (médiane 45), 7,5 Mo au plus
-  à 124 Kio, 9,0 Mo à 149 Kio : les « 8 Mo au plus » d'un point comptent 124 Kio la tuile (`zone_tiles.py --draw`). Le
-  § 9 le dit.
+- **Les tailles du § 9** (15 Mo pour 10 × 10 km, 8 Mo pour un point) viennent de `measure_multires.py`, qui compte une
+  tuile de plus par côté : la pire place dans la grille (109 tuiles pour 10 × 10 km). Sur 400 zones de 10 × 10 km tirées
+  au hasard dans les Alpes, 68 à 109 tuiles (médiane 87), soit 8,6 à 13,8 Mo à 124 Kio la tuile ; pour un point, 32 à 59
+  (médiane 45), 7,5 Mo au plus à 124 Kio, 9,0 Mo à 149 Kio : les « 8 Mo au plus » d'un point comptent 124 Kio la tuile
+  (`zone_tiles.py --draw`). Le § 9 le dit.
 
 ### 22.2 Une ligne de plus, ou la même ligne élargie (question 10)
 
@@ -947,11 +947,11 @@ arrêté ; pas de code.
 - **b : « Altitudes (pour IGN Pentes) » élargie** (98 tuiles, 12,4 Mo, même total) : une ligne de moins et le modèle
   d'aujourd'hui (une ligne par source), mais une case pour deux usages (la décocher retire aussi les altitudes dont IGN
   Pentes a besoin hors ligne) et un libellé sur deux lignes, qui fait défiler la liste dès deux cartes (29).
-- **Les totaux** (`zone_tiles.py`, avec P41.4.6 : 124 Kio la tuile d'altitude) : sans la ligne de l'outil, 545 tuiles
-  et 14,8 Mo (10,9 Mo aujourd'hui) ; avec elle, en a comme en b, 607 tuiles et 22,6 Mo : l'outil ajoute 62 tuiles et
-  7,9 Mo, et non 90 et 11,4 comme en 07d. Le total monte de 22,3 à 22,6 Mo quand les tuiles baissent de 635 à 607 : les
-  36 tuiles d'« Altitudes (pour IGN Pentes) » comptées à 124 Kio au lieu de 20 Ko ajoutent 3,85 Mo, les 28 tuiles
-  comptées deux fois en retirent 3,56.
+- **Les totaux** (`zone_tiles.py`, avec P41.4.6 : 124 Kio la tuile d'altitude) : sans la ligne de l'outil, 545 tuiles et
+  14,8 Mo (10,9 Mo aujourd'hui) ; avec elle, en a comme en b, 607 tuiles et 22,6 Mo. L'outil ajoute 62 tuiles et 7,9 Mo
+  (les totaux sont arrondis), et non 90 et 11,4 comme en 07d. Le total monte de 22,3 à 22,6 Mo quand les tuiles baissent
+  de 635 à 607 : les 36 tuiles d'« Altitudes (pour IGN Pentes) » comptées à 124 Kio au lieu de 20 Ko ajoutent 3,85 Mo,
+  les 28 tuiles comptées deux fois en retirent 3,56.
 - **Pour le code**, avec a comme avec b : `ZoneRequest` n'a qu'une forme pour toutes les sources, et la source
   d'altitude a besoin d'une étendue par zoom (la zone, ou la zone et ses marges) ; avec a, une ligne n'est plus repérée
   par sa source (`AreaRow`, `setAreaChecked`, `rowFigures`, `ZoneEstimate.perSource` : deux lignes `terrarium`), et une
@@ -998,13 +998,18 @@ arrêté ; pas de code.
 
 1. Avec 10 b, la 4e ligne de 07d et 07e disparaît : la question 17 de la session « sortie » (cocher la ligne quand
    « Heure de demi-tour » est activée, ou seulement quand l'outil a servi) porterait sur la ligne élargie, et ses images
-   seraient à refaire. Avec 10 a, les chiffres de 07d et de 07e changent : « Altitudes (pour IGN Pentes) » 4,6 Mo au
-   lieu de 720 Ko dans les deux, la ligne de l'outil 62 tuiles et 7,9 Mo au lieu de 90 et 11,4, cochée (07d) ou non
-   (07e) ; total 607 tuiles et 22,6 Mo en 07d (au lieu de 635 et 22,3), 545 tuiles et 14,8 Mo en 07e (au lieu de 545 et
-   10,9). La réponse A de la question 17 coûte donc 7,9 Mo de plus sur 14,8 Mo, et non 11,4 Mo sur 10,9.
-2. Les tailles que cite la question 17 de la session « sortie » sont celles du § 9 : « jusqu'à environ 14 Mo » pour une
-   zone de 10 × 10 km est la pire place dans la grille, au poids moyen mesuré à chaque zoom (le tirage donne 8,6 à
-   13,8 Mo à 124 Kio la tuile) ; « 8 Mo » pour un point compte 124 Kio la tuile (9,0 Mo au plus à 149 Kio).
+   seraient à refaire. Avec 10 a, des chiffres de 07d et de 07e changent. En 07d : « Altitudes (pour IGN Pentes) »
+   4,6 Mo au lieu de 720 Ko, la ligne de l'outil 62 tuiles et 7,9 Mo au lieu de 90 et 11,4, le total 607 tuiles et
+   22,6 Mo au lieu de 635 et 22,3. En 07e, la ligne de l'outil, décochée, affiche « Non cochée » sans chiffres
+   (`sa_row_unchecked`) et le resterait : seuls changent « 4,6 Mo » au lieu de 720 Ko et le total, 14,8 Mo au lieu de
+   10,9 (545 tuiles, inchangées). Avec 10 a, la réponse A de la question 17 coûte 7,9 Mo de plus, sur 14,8 Mo, et non
+   11,4 Mo sur 10,9.
+2. Les tailles que cite la question 17 de la session « sortie » viennent du § 9, où `measure_multires.py` les donnait en
+   Mio sous le nom de Mo : « jusqu'à environ 14 Mo » pour 10 × 10 km, 12 Mo pour 5 × 5 km, 23 Mo pour 20 × 20 km et
+   49 Mo pour 40 × 40 km sont 14,4, 11,9, 22,5 et 48,5 Mio, soit 15, 12, 24 et 51 Mo de 10^6 octets (§ 9 corrigé). Pour
+   10 × 10 km, c'est la pire place dans la grille (109 tuiles, le haut du tirage), au poids moyen mesuré à chaque zoom :
+   15,1 Mo ; à 124 Kio la tuile, ces 109 tuiles font 13,8 Mo, et le tirage donne 8,6 à 13,8 Mo. « 8 Mo » pour un point
+   compte 124 Kio la tuile (7,5 Mo au plus ; 8,4 Mo au poids moyen de chaque zoom, 9,0 Mo à 149 Kio).
 3. Le poids de 20 Ko par tuile d'altitude touche aujourd'hui toute zone avec une carte selon l'altitude (P20), sans
    l'outil : prévu avec P41.4.6, à avancer si la session maître le juge utile.
 
@@ -1017,26 +1022,26 @@ Les chiffres, recomptés à part par la session maître, étaient justes (36, 90
    fait 1,5 dp (2 dp ailleurs) et son bord haut passe à 0,5 dp du texte : 2 dp jusqu'à l'encre de la ligne du dessus,
    1 dp jusqu'aux lettres de la mention. Les pointillés qui suivent un « · » (28 et 32) laissent 2 dp à ce point.
 2. **29** : la liste est montrée telle qu'elle s'ouvre, le titre « IGN Pentes (montagne) » entier : elle ne défile que
-   de 14 dp, trop peu pour cacher ce titre (environ 24 dp) ; la légende le dit, avec la barre de zooms de la ligne
+   de 14 dp, trop peu pour cacher ce titre (environ 24 dp) ; la légende le dit, avec la barre des zooms de la ligne
    élargie restée sous le bord.
 3. **28** : « 4,6 Mo » encadré « MODIFIÉE » (720 Ko aujourd'hui). Légende et `questions.md` : le petit trait rouge des
-   barres de zooms marque le zoom de la carte à l'écran ; celui sous « 2 sur 2 » est le bas du repère d'IGN Pentes,
+   barres des zooms marque le zoom de la carte à l'écran ; celui sous le résumé est le bas du repère d'IGN Pentes,
    passée au-dessus en défilant, comme en 07d.
 4. **Réponse 11 a quand la place manque** : à coder, dit dans la question 11, la spécification (§ 9) et P41.4.6, le
    résumé d'aujourd'hui coupant sa fin (`maxLines = 2`, points de suspension). Image 32 : quatre cartes (OpenStreetMap
-   et IGN Photographies aériennes en plus), les noms coupés (« IGN Phot… »), « 4 sur 4 » et « altitudes 12,4 Mo »
-   entiers ; le rendu mesure le texte et raccourcit les noms (`P41SummaryText`, retouche de `apply.py`).
+   et IGN Photographies aériennes en plus), le dernier nom coupé (« IGN Phot… »), « 4 sur 4 » et « altitudes 12,4 Mo »
+   entiers ; le rendu mesure le texte et raccourcit les noms par la fin (`P41SummaryText`, retouche de `apply.py`).
 5. C'est le rendu de 27 (`rendus/zone-depliee-actuel.png`) qui est identique à l'octet à 07c, pas `img/27`, qui a la
    légende en plus : corrigé (questions, § 22.4, README).
 6. Légende 27 : espace insécable avant « : ». « Altitudes (pour IGN Pentes) » au lieu de « la ligne d'IGN Pentes » ou
    « la ligne des cartes » : légende 27, questions 10 et 11, tableau des images, spécification § 9, ce § 22, README.
 7. **Le total sans la ligne de l'outil**, calculé par `zone_tiles.py` à 124 Kio la tuile d'altitude : 545 tuiles,
-   14,8 Mo ; avec elle 607 et 22,6 : l'outil ajoute 62 tuiles et 7,9 Mo. Écrit dans la question 10 et au § 9 ; avec
-   10 a, 07e change aussi (§ 22.5).
+   14,8 Mo ; avec elle 607 et 22,6 ; l'outil ajoute 62 tuiles et 7,9 Mo (totaux arrondis). Écrit dans la question 10 et
+   au § 9 ; avec 10 a, 07e change aussi (§ 22.5).
 8. **Le total monte quand les tuiles baissent** : +3,85 Mo pour les 36 tuiles d'« Altitudes (pour IGN Pentes) »
    comptées à 124 Kio au lieu de 20 Ko, −3,56 Mo pour les 28 doublons (`zone_tiles.py`) : question 10, § 9, § 22.2.
-9. Les « 124 à 149 Kio » renvoient au § 9 (premier point), plus au § 10 ; « tant qu'aucune n'est enregistrée » devient
-   « tant que moins de 20 tuiles de la source sont enregistrées » (`MIN_SAMPLE`).
+9. Les « 124 à 149 Kio » renvoient au § 9 (point « Hors ligne »), plus au § 10 ; « tant qu'aucune n'est enregistrée »
+   devient « tant que moins de 20 tuiles de la source sont enregistrées » (`MIN_SAMPLE`).
 10. Spécification § 9, « Retenu » : ajusté à la question 10 (une ligne de plus, ou « Altitudes (pour IGN Pentes) »
     élargie ; le résumé, question 11 ; images 26 à 32).
 11. **Le tirage** est dans le dépôt : `zone_tiles.py --draw` (400 zones de 10 × 10 km et 400 points pris au hasard dans
@@ -1046,6 +1051,31 @@ Les chiffres, recomptés à part par la session maître, étaient justes (36, 90
 Vérifié : `zone_tiles.py` redonne ces chiffres, et 545 tuiles et 14,8 Mo sans la ligne de l'outil ; les sept rendus,
 refaits depuis une copie neuve de la branche « sortie » (d3ae078), sont identiques à l'octet à ceux de `rendus/` ;
 légendes de trois lignes au plus ; images sans métadonnées ; aucun fichier de l'application touché.
+
+### 22.7 Contre-essai de cc64a64 (message de la session maître du 2026-12-09)
+
+Les onze retouches de 9c8c37b sont faites, et tous les chiffres sont recomptés à part et justes, le tirage des 400 zones
+compris (mêmes graines). Sept retouches de texte, poussées sans CI (`[skip ci]`) :
+
+1. Les « 124 à 149 Kio » renvoient au point « Hors ligne » du § 9, dont le premier point est « En ligne » :
+   spécification, § 22.1, § 22.6.
+2. En 07e, la ligne de l'outil affiche « Non cochée » sans chiffres (`sa_row_unchecked`, `SaveAreaPanel.kt`), et le
+   resterait avec 10 a : seuls « 4,6 Mo » et le total (14,8 Mo au lieu de 10,9 ; 545 tuiles) y changent (§ 22.5).
+3. Le trait rouge de 28 est sous la fin d'« OpenTopoMap », pas sous « 2 sur 2 » : « sous le résumé » (légende 28,
+   `questions.md`, § 22.6) ; image 28 refaite.
+4. « L'outil ajoute 62 tuiles et 7,9 Mo » sans « donc », avec « les totaux sont arrondis » (22,6 − 14,8 donne 7,8) :
+   question 10, § 22.2, § 22.6.
+5. Seul le dernier nom est coupé en 32 : légende 32 et `questions.md`, et « par la fin » dans la règle (question 11,
+   spécification § 9). « Barre des zooms », le mot de la spécification des cartes multi-zoom, pour la « frise » et la
+   « barre de zooms » (légende 29, spécification § 9, `questions.md`, § 22.6). « La forme de cette ligne fait la
+   question 10 » (spécification § 9). Images 29 et 32 refaites.
+6. Les tailles de `measure_multires.py` étaient des Mio : en Mo de 10^6 octets, 15 Mo pour 10 × 10 km (au lieu de 14),
+   12, 24 et 51 Mo pour 5, 20 et 40 km (au lieu de 12, 23 et 49), dans la spécification (§ 9), au § 3, au § 18, sous la
+   question 7 (avec ce que disait la question posée) et aux § 22.1 et 22.5 ; le script écrit maintenant les deux.
+7. Titre du § 22 : « à côté d'« Altitudes (pour IGN Pentes) » ».
+
+Vérifié : légendes de trois lignes au plus ; images 28, 29 et 32 refaites (822 × 1988 px, sans métadonnées), leurs
+rendus inchangés ; aucun fichier de l'application touché. Plus rien ne change avant les réponses de l'utilisateur.
 
 Rien n'est codé.
 
@@ -1132,5 +1162,10 @@ nomme les altitudes), avec les images 26 à 31, rendus du vrai panneau ; spécif
 place manque, à coder) ; total sans la ligne de l'outil (545 tuiles, 14,8 Mo) et raison de la hausse du total (question
 10, spécification § 9) ; « Altitudes (pour IGN Pentes) » partout ; renvois au § 9 ; tirage des 400 zones dans
 `zone_tiles.py --draw` (§ 22.6). Rien n'est codé.
+
+2026-12-09, après le contre-essai de cc64a64 (message de la session maître) : renvois au point « Hors ligne » du § 9 ;
+07e avec 10 a (seuls « 4,6 Mo » et le total changent) ; trait rouge « sous le résumé » ; totaux arrondis ; dernier nom
+coupé en 32, « barre des zooms » ; tailles de `measure_multires.py` en Mo de 10^6 octets (15 Mo au lieu de 14 pour
+10 × 10 km) ; titre du § 22 ; légendes 28, 29 et 32 refaites (§ 22.7). Rien n'est codé.
 
 Conception prête, en attente des choix

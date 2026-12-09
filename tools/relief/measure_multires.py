@@ -138,4 +138,5 @@ def tiles(zone_km, margins):
     return tot, parts
 for zone in (5, 10, 20, 40):
     full, p1 = tiles(zone, ((13, 3.0), (12, 6.0), (11, 12.0), (10, 30.0), (9, 60.0)))
-    print(f"zone {zone} km x {zone} km: {full/1048576:.1f} MiB ({' '.join(p1)})")
+    # Mo of 10^6 bytes, as the app and spec § 9 write them; MiB as this script printed them until 2026-12-09.
+    print(f"zone {zone} km x {zone} km: {full/1e6:.1f} Mo, {full/1048576:.1f} MiB ({' '.join(p1)})")

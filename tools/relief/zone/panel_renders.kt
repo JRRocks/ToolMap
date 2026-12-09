@@ -30,7 +30,9 @@
     @Test
     fun p41ReliefFoldedPlain() = p41Relief("31-zone-replie-sans-mention", P41Variant.TWO_ROWS, unfold = false)
 
-    /** 32: question 11 a when the summary does not hold in two lines: four maps, their names cut, the mention whole. */
+    /**
+     * 32: question 11 a when the summary does not hold in two lines: four maps, the last name cut, the mention whole.
+     */
     @Test
     fun p41ReliefFoldedCut() =
         p41Relief(
