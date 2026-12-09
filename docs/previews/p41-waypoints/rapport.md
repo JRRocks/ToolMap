@@ -927,10 +927,11 @@ retirées) et suivant (spécifications, questions, ce rapport).
 | Q5 | A, avec « Les côtes apparaise à un certain zoom, 17 » | `04-cone-17-office` et `04-cone-17-toucher` ; **Q18** |
 | Q6 à Q16 | A | variantes A marquées « choisie », les autres « non retenue », pâlies dans `index.html` et rangées en fin de section ; spécifications au même pas |
 
-Q2 B disait « pas de direction : elle ne pourrait être lue qu'au retour, une fois le téléphone baissé ». Avec ce choix,
-la direction se donne au retour par un geste voulu, pas par une lecture à l'insu : on vise de nouveau ce que montre la
-photo, quelques secondes après, au même endroit, ou on tourne le cône d'un doigt ; ✕ garde la photo sans direction.
-C'est l'écran `02-direction`, un outil sur la carte construit comme « Enregistrer une zone ».
+Q2 B disait « pas de direction (elle ne pourrait être lue qu'au retour dans ToolMap, une fois le téléphone baissé : elle
+serait fausse) ». Avec ce choix, la direction se donne au retour par un geste voulu, pas par une lecture à l'insu : on
+vise de nouveau ce que montre la photo, quelques secondes après, au même endroit, ou on tourne le cône d'un doigt ; ✕
+garde la photo sans direction. C'est l'écran `02-direction`, un outil sur la carte construit comme « Enregistrer une
+zone ».
 
 Deux contraintes d'Android trouvées en écrivant le § 5 de la spécification : ToolMap déclare déjà la permission
 `CAMERA` (QR codes), et Android refuse alors `ACTION_IMAGE_CAPTURE` tant qu'elle n'est pas accordée : ToolMap doit la
@@ -995,10 +996,10 @@ les 92 captures une à une et en lisant leur légende dans le `README.md` de ce 
 - Mesures de `02-direction` : bandeau de 56 dp aux coins de 18 dp, pris sur `enregistrer-une-zone.jpg` (bord
   supérieur à y 584, bas à 640 ; ? et ✕ copiés de la capture) ; + et − : disques de 43,4 dp centrés en x 377,14, y 743,62
   et 795,9 sur `waypoint-sur-la-carte.jpg`, à 52,28 dp l'un de l'autre, posés 12,24 dp au-dessus de la feuille comme
-  sur la capture de la zone (le − y finit à 571,76, la feuille commence à 584) ; feuille à y 600, bouton à y 850,29 comme
+  sur la capture de la zone (le disque du − finit à y 571,76, la feuille commence à y 584) ; feuille à y 600, bouton à y 850,29 comme
   celui de la zone ; le cône à 240° part du lieu de la prise de vue (45.87942, 6.88951).
-- Les cadres et étiquettes orange (`14-*`, `04-cone-17-office`) montrent ce qui change ou disent ce qu'est l'image : ils
-  ne sont pas dans l'application.
+- Les cadres et étiquettes orange (`14-galerie`, `14-galerie-effacee-A`, `14-galerie-effacee-B`, `04-cone-17-office`)
+  montrent ce qui change ou disent ce qu'est l'image : ils ne sont pas dans l'application.
 
 ### Spécifications
 
