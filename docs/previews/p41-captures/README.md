@@ -18,14 +18,7 @@ un élément nouveau à sa vraie taille, sur la vraie carte. Pour les récupére
 | `alerte-bandeau.jpg` | Une alerte quand l'application est ouverte : bandeau « Arrivée … Compris » sur la carte. |
 | `menu.jpg` | Le Menu : « Plus » replié, réglages, interrupteurs, rangée de quatre tuiles (Masquer, Verrouiller, Imprimer, Mesurer). |
 | `menu-plus.jpg` | Le Menu avec « Plus » déplié : Nouveautés, Signaler une erreur, Mises à jour, Diagnostic des tuiles. |
-| `rando-hiver-z14.jpg` | La carte avec le favori « Rando Hiver » au zoom 14, près d'Argentière : ses cinq cartes réelles, les trois pastilles du haut, + − et ⇄ en bas à droite, l'anneau du centre, aucun onglet allumé. |
-| `cartes-et-calques-rando-hiver.jpg` | Cartes et calques avec « Rando Hiver » : en-tête, puces des favoris, les cinq calques, « Cartes disponibles » et « Hors ligne… ». |
-| `fiche-ign-pentes.jpg` | La fiche du calque « IGN Pentes (montagne) » : actif au zoom 14, visible à partir du zoom 13, opacité 30 %. |
-| `conditions-zoom-altitude-et-ou.jpg` | Conditions d'affichage avec un zoom et une altitude réglés : pastilles, barres, ET / OU, phrase du bas. |
-| `conditions-snowbase.jpg` | Conditions d'affichage de « SnowBase Map » : zoom « tous », altitude « dès 1550 m ». |
 | `reglages-unites.jpg` | Réglages ▸ Unités : format de position, distance, surface, cap, pente (pourcents par défaut), pression ; barre d'état et onglets. |
-| `dialogue-zoom-du-calque.jpg` | La fenêtre « Zoom du calque » : champs De / À, aide, Annuler / OK. |
-| `croquis-forme-zone.jpg` | Traces ▸ Croquis, outil Forme : Ligne / Zone, motifs et couleurs (« Hachures rouges : Interdit »). |
 
 Série du même jour, prise pendant l'essai de la conception « Sans réseau » : position simulée à L'Alpe d'Huez
 (lieu public), groupe de partage d'un seul membre créé réseau coupé, nom de l'appareil « sdk_gphone64_x86_64 ».
@@ -82,19 +75,11 @@ Waypoints, bibliothèque, partage dans le groupe, stockage et sauvegarde (0.4.29
 
 | Fichier | Ce qu'il montre |
 |---|---|
-| `rando-hiver-z14-reference.jpg` | Le même état que `rando-hiver-z14.jpg`, toutes les tuiles chargées : « 1:84,059 », boîte GPS « ±5 m ↑ 1802 m » (baromètre actif), anneau du centre, ⇄ + −, barre du bas, onglet Cartes éteint. Base des comparaisons au pixel. |
-| `rando-hiver-z14-sans-ign-pentes.jpg` | IGN Pentes (montagne) masquée (« Rando Hiver (modifié) · 4 dessinées au zoom 14 ») : le relief gris de SnowBase au-dessus de 1550 m, le SCAN 25 en dessous, traces bleues et pistes. |
-| `rando-hiver-z14-ign-pentes-100.jpg` | IGN Pentes à 100 % (curseur de sa fiche au bout) : classes jaune, orange, rouge et violet pleines ; en haut à droite, un carré grossier de la couche, tel quel dans l'application. |
-| `rando-hiver-z14-sans-snowbase.jpg` | SnowBase Map masquée : le SCAN 25 Touristique partout, IGN Pentes à 30 % dessus, traces et pistes. |
 | `rando-hiver-z14-snowbase-toutes-altitudes.jpg` | SnowBase Map à toutes les altitudes (« Tous les zooms · toutes altitudes ») : la vallée dessinée par SnowBase au lieu du SCAN 25. |
-| `rando-hiver-z14-mode-nuit.jpg` | Menu ▸ « Mode nuit » (« Carte assombrie à 60 % ») : seule la carte s'assombrit ; boîtes, ⇄ + −, anneau et barre du bas gardent leur éclat. |
-| `rando-hiver-z11-chamonix.jpg` | Zoom 11 centré sur Chamonix (45.92370, 6.86940), « 1:673,139 », barre « 5 km » : 2 cartes dessinées à ce zoom (SnowBase Map et IGN SCAN 25 Touristique) ; IGN Pentes, Traces_ski_yeti_api et Pistes Layer « inactif à ce zoom ». En Suisse et en Italie, fonds de vallée blancs sous 1550 m. |
-| `rando-hiver-z10-chamonix-zermatt.jpg` | Zoom 10 entre Chamonix et Zermatt (45.97000, 7.31000), « 1:1,345,154 », barre « 10 km » : relief SnowBase, vallées blanches, SCAN 25 au bord gauche seulement. |
 | `reglages-onglets-fin.jpg` | Réglages, barre d'onglets défilée au bout : « …pères · Position · Enregistreur · Alertes · Stockage » (9 onglets, d'Unités à Stockage) ; page Unités dessous, avec la barre d'état. |
 | `reglages-stockage.jpg` | L'onglet « Stockage » : « Emplacement de stockage — Mémoire du téléphone », puis « Sauvegarde et restauration… ». |
 | `cartes-disponibles-calques.jpg` | Cartes disponibles ▸ « ✓ Calques » : groupes ouverts avec leur crédit et leur taille (« Cartes OpenStreetMap » 4,3 Mo, « France · Cartes officielles IGN » 3,8 Mo, « Autres cartes » 686 Ko), interrupteurs et ⋮, « Ajouter une carte ». |
 | `cartes-et-calques-rando-hiver-modifie.jpg` | « Cartes et calques » avec le favori modifié : « Rando Hiver (modifié) · 5 cartes », puce en pointillé avec un point, « Ajoutée depuis le favori », « Mettre à jour » et « + Nouveau… ». |
-| `conditions-zoom-altitude-sombre.jpg` | Le panneau « Conditions d'affichage » d'IGN Pentes en thème sombre : « dès 13 », « toutes », « 0 m / centre 1854 m / 4800 m et + ». |
 | `carte-position-eteinte.jpg` | La carte en thème clair, GPS éteint, à Chamonix (45.92370, 6.86940), « 1:21,036 », barre « 200 m » : deux boîtes blanches seulement (coordonnées, échelle), + − ronds blancs en bas à droite, barre du bas sombre ; ni boîte GPS ni pastille d'enregistrement. |
 | `carte-position-eteinte-sombre.jpg` | La même carte en thème sombre : boîtes et + − sombres. |
 | `cartes-disponibles-calques-sombre.jpg` | Cartes disponibles ▸ « ✓ Calques » en thème sombre, installation neuve : « Fond : OpenStreetMap · 1 calque » ; trois groupes (« Cartes OpenStreetMap » 164 Ko, « France · Cartes officielles IGN » 259 Ko, « Autres cartes » 135 Ko), IGN Pentes allumé, « Ajouter une carte ». |
@@ -116,6 +101,7 @@ Waypoints, bibliothèque, partage dans le groupe, stockage et sauvegarde (0.4.29
 | `suivi-sens-inverse-arrive.jpg` | Le suivi de la trace en cours après « Sens inverse » : barre vers 45 %, mais « Arrivé » et « Écart : 15 m » (vu une fois sur l'émulateur, à reproduire) ; la trace suivie garde sa couleur. |
 | `enregistrer-une-trace-dialogue.jpg` | Le dialogue « Enregistrer une trace », centré, 320 dp, panneau Position voilé derrière : « Activité » (Marche, Randonnée, Course à pied, Trail, Toutes…), « Nom » « Sortie du 8 déc. 2026 à 19:41 », « Précision des points » (Précise, Normale cochée, Espacée, Économie), « Annuler », « Démarrer ». |
 | `aller-vers-feuille-depart.jpg` | La feuille de départ d'« Aller vers » : « Aller vers Planpraz — 5,94 km · ↑ 990 m · 4 h 04 · arrivée 23:43 », « Par les chemins » et « À vol d'oiseau », profils (Randonnée, Vélo, VTT, Voiture…), « Recalculer toutes les » 1, 2, 5 ou 10 min, « Partir ». |
+| `notification-aller-vers.jpg` | La notification d'« Aller vers » dans le volet d'Android 16 (découpe, 1080 × 230) : icône du lanceur de ToolMap (calques en couleurs) sur un disque clair, « ToolMap est actif en arrière-plan • now », « Vers Planpraz · 5,94 km · arrivée 23:44 », chevron pour déplier à droite. |
 | `position-panneau-enregistrement.jpg` | Le panneau « Positionnement » pendant un enregistrement (puce « 8 min · 3,07 km ») : « Position en temps réel — ± 5 m · alt. 1056 m · GPS + baromètre », « La carte suit » (Libre, Suivi, Boussole, Explorer), « Enregistreur de trace — En cours · 8 min · 3,07 km », « Baromètre — Corrige l'altitude du GPS · calée », « Caler l'altitude… », « Partage de position — Aucun groupe ». |
 | `trace-fiche.jpg` | La fiche d'une trace « Randonnée · Sortie du 8 déc. 2026 » : 1,42 km, 61 m, 0 m, 27 min ; profil d'altitude « De 982 m à 1043 m » (sans espace dans les milliers) ; « Afficher sur la carte », « Tous les chiffres », « Télécharger autour de cette trace », « Imprimer le long de cette trace… », « Suivre cette trace — Alerte d'écart », « Modifier le tracé », « Inverser le sens ». |
 | `reglages-reperes-aller-vers.jpg` | Réglages ▸ Repères, partie « Aller vers un point » : « Par les chemins (BRouter) », « Profil — Randonnée », « Recalculer toutes les — 2 min », « Recalculer si je m'écarte de plus de — 50 m », « Vibrer en quittant le chemin » ; au-dessus, « Flèches de sens », « Liseré autour des traces », « Sans données BRouter ». |
@@ -127,3 +113,24 @@ Waypoints, bibliothèque, partage dans le groupe, stockage et sauvegarde (0.4.29
 | `alpe-position-panneau-sombre.jpg` | Le même panneau en thème sombre. |
 | `alpe-menu-point-central.jpg` | Le menu du point central à L'Alpe d'Huez : « 45.09210, 6.07030 » avec « DD », « 1824 m · relief », « Définir comme cible », « Créer un waypoint… », « Mesurer depuis ici », puis « Copier », « Partager », « Ouvrir avec ». |
 | `alpe-nouveau-waypoint-clavier.jpg` | « Créer un waypoint… » depuis ce menu : dialogue « Nouveau waypoint », nom « Waypoint 1 » sélectionné, « 45.092100, 6.070298 » avec « DD », « 1824 m · relief » avec le crayon, « Ajouter une description », « Annuler », « Y aller », « Enregistrer » ; clavier ouvert (Gboard, « FR • EN »), carte voilée derrière. |
+
+Série du 2026-12-09, sur cartes libres (licences des cartes, choix 1 a) : prise par la session principale sur
+l'émulateur du poste, APK de debug 0.4.293 de la CI, thème clair, sans barre d'état ; JPEG de qualité 92, couleurs
+4:4:4, sans métadonnées. Dans le favori « Rando Hiver », OpenStreetMap remplace le SCAN 25, retiré de la pile ; la
+position est simulée au Tour (lieu public), avec le cadrage des captures retirées pour les trois premières.
+
+| Fichier | Ce qu'il montre |
+|---|---|
+| `osm-z14-ign-pentes-30.jpg` | « Rando Hiver » sur OpenStreetMap au Tour (45.97860, 6.95670), « 1:84,059 », barre « 500 m », boîte GPS « ±5 m ↑ 1802 m » : IGN Pentes à 30 %, SnowBase au-dessus de 1550 m, traces de ski et pistes ; mêmes boîtes, boutons et repères, au pixel près, que la capture retirée `rando-hiver-z14-reference.jpg`. |
+| `osm-z14-ign-pentes-100.jpg` | La même vue, IGN Pentes à 100 %. |
+| `osm-z14-sans-ign-pentes.jpg` | La même vue, IGN Pentes masquée (œil). |
+| `cartes-et-calques-osm.jpg` | « Cartes et calques » sur cette vue : « Rando Hiver (modifié) · 5 cartes — 5 dessinées au zoom 14 », du dessus vers le dessous IGN Pentes (montagne), Traces_ski_yeti_api, Pistes Layer, SnowBase Map, OpenStreetMap (« Ajoutée depuis le favori ») ; « Mettre à jour », « + Nouveau… », « Cartes disponibles », « Hors ligne… ». |
+| `fiche-rando-ete-ign-pentes.jpg` | La fiche de la première carte du favori « Rando été », sur la France entière (46.50000, 2.50000), zoom 7, GPS éteint, où seules IGN Pentes et OpenStreetMap sont dessinées : « IGN Pentes (montagne) — Rando été · 1re carte sur 6 », « Actif au zoom 7 — Visible à tous les zooms », opacité « 31 % », « Conditions d'affichage — Tous les zooms · toutes altitudes », « Couleurs — Normal · couleurs retouchées », « Ordre — 1re sur 6 », « Plus ». |
+| `traces-panneau-osm.jpg` | Le panneau « Traces et waypoints » (onglet Traces) sur OpenStreetMap seule, à Chamonix (45.92370, 6.86940), « 1:84,142 », barre « 500 m », GPS éteint : recherche, tuiles « Waypoint ici », « Croquis », « Dessiner un itinéraire », « Liste des traces et waypoints », « Importer un fichier… », « Tout afficher sur la carte ». |
+
+## Retirées le 2026-12-09
+
+Choix de l'utilisateur du 2026-12-09 (licences des cartes, question 1, réponse a) : les captures qui montrent le
+SCAN 25 de l'IGN, ou une autre carte IGN de la clé `ign_scan_ws` (« IGN Cartes », SCAN 25 Touristique), sortent
+du dépôt ; l'historique git les garde. Les captures de remplacement se prennent sur des cartes libres
+(OpenStreetMap, IGN Pentes), à la demande des sessions. Retirées : `cartes-et-calques-rando-hiver.jpg`, `conditions-snowbase.jpg`, `conditions-zoom-altitude-et-ou.jpg`, `conditions-zoom-altitude-sombre.jpg`, `croquis-forme-zone.jpg`, `dialogue-zoom-du-calque.jpg`, `fiche-ign-pentes.jpg`, `rando-hiver-z10-chamonix-zermatt.jpg`, `rando-hiver-z11-chamonix.jpg`, `rando-hiver-z14-ign-pentes-100.jpg`, `rando-hiver-z14-mode-nuit.jpg`, `rando-hiver-z14-reference.jpg`, `rando-hiver-z14-sans-ign-pentes.jpg`, `rando-hiver-z14-sans-snowbase.jpg`, `rando-hiver-z14.jpg`.

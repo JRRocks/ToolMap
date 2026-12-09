@@ -33,6 +33,12 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # Maven Central through Google's copy of it, as in the cloud sessions (ADR-147): on 2026-12-08, with ten branches
+      # building at once and no Gradle cache left on main, repo.maven.apache.org answered 429 Too Many Requests and Gradle
+      # gave up on it (run 48093540610).
+      - name: Maven Central through Google's mirror
+        run: mkdir -p ~/.gradle/init.d && cp scripts/gradle-init/cloud-mirror.init.gradle ~/.gradle/init.d/
+
       # Robolectric fetches its Android jars from Maven Central into ~/.m2 on first use (ADR-013), outside Gradle and its
       # cache: on 2026-10-28 a failed download failed 16 test classes of :data before they ran. Kept between runs, the
       # jars are fetched once per Robolectric version.
@@ -94,7 +100,11 @@ jobs:
       - name: Problem import tests
         run: node --test tools/problems/reports.test.mjs
 
+      # 8 to 17 min. Run 48080593879 (2026-12-08, commit without code) stayed in this step until the 45 min of the job
+      # ran out, and left no log at all: the step now stops at 30 min, while the job can still keep its log, and a watch
+      # writes memory, swap and the heaviest processes every 3 min (log, and build/reports/ci-watch.txt in "reports").
       - name: Style, lint, unit tests, debug APK, release APK
+        timeout-minutes: 30
         env:
           # Optional: the coordination server built into the APK (repository secrets; empty = none built in).
           TOOLMAP_FIREBASE_DB_URL: ${{ secrets.TOOLMAP_FIREBASE_DB_URL }}
@@ -103,7 +113,35 @@ jobs:
           TOOLMAP_KEYSTORE_PASSWORD: ${{ secrets.TOOLMAP_KEYSTORE_PASSWORD }}
           TOOLMAP_KEY_ALIAS: ${{ secrets.TOOLMAP_KEY_ALIAS }}
           TOOLMAP_KEY_PASSWORD: ${{ secrets.TOOLMAP_KEY_PASSWORD }}
-        run: ./gradlew check assembleDebug $RELEASE_TASK
+        run: |
+          mkdir -p build/reports
+          watch_build() {
+            set +e +o pipefail
+            while sleep 180 </dev/null >/dev/null 2>&1; do
+              { date -u +%H:%M:%S; free -m; ps -eo pid,rss,pcpu,etime,args --sort=-rss | head -n 6 | cut -c1-200; } 2>&1 |
+                tee -a build/reports/ci-watch.txt
+            done
+          }
+          watch_build &
+          watch_pid=$!
+          trap 'kill "$watch_pid" 2>/dev/null || true' EXIT
+          ./gradlew check assembleDebug $RELEASE_TASK
+
+      # When the step above failed or ran out of time: what the build was doing. Memory, processes the system killed,
+      # and the threads of each JVM still there (Gradle, Kotlin, tests); full dumps in build/reports/ci-stall/.
+      - name: Show what the build was doing
+        if: failure()
+        continue-on-error: true
+        run: |
+          free -m; uptime
+          sudo dmesg 2>/dev/null | grep -iE 'out of memory|killed process' | tail -n 5 || true
+          mkdir -p build/reports/ci-stall
+          for p in $(jps -q 2>/dev/null); do
+            jstack "$p" > "build/reports/ci-stall/jstack-$p.txt" 2>&1 || true
+            echo "::group::$(jps -l | grep "^$p ")"
+            grep -A 8 -E '^"(Test worker|Daemon worker|Execution worker|main)' "build/reports/ci-stall/jstack-$p.txt" | head -n 80 || true
+            echo "::endgroup::"
+          done
 
       # The signer of the APKs, as the SHA-256 of its certificate (public, not a secret). It changes when the publication
       # key starts signing (ADR-047): docs/specs/release.md §2 gives the fingerprint of the public debug key to compare with.
