@@ -1,20 +1,25 @@
 # P41.1 et P41.2 — Pente, avalanche (BERA), zone et saison : rapport de conception
 
-Session cloud `p41-pente-zone` du 2026-12-08, consigne `docs/BRIEF-p41-pente-zone.md`. Conception seulement : aucun
+Session cloud `p41-pente-zone` des 2026-12-08 et 2026-12-09, consigne `docs/BRIEF-p41-pente-zone.md`. Conception seulement : aucun
 code de l'application, ni journal, ni plan, ni `version.properties` ; `.conception-privee` gardé à la racine.
 
-**Cinquième version.** La première (26 écrans dessinés à main levée, 13 questions) a reçu 12 remarques de la session
+**Sixième version.** La première (26 écrans dessinés à main levée, 13 questions) a reçu 12 remarques de la session
 maître (§ 3). La deuxième (37e6069 : 42 écrans sur 16 captures de l'application 0.4.293, 16 questions) a été essayée
 à son tour : 6 remarques corrigées, 6 en partie, 22 points nouveaux ; les captures que demandait son rapport sont
 arrivées avec ce contre-essai (41 captures, 6052442). La troisième (7ad682b) a repris chaque point (§ 2) : 48 écrans,
 où tout ce qui ne change pas est pris dans une capture avec son opacité exacte, et un contrôle des renvois entre
 écrans, questions, spec et rapport (`preview_screens.py check`). Son contre-essai : 20 points sur 22 corrigés, 2 en
 partie, 13 défauts nouveaux, dont 5 qui comptent. La quatrième (e90cb1d) a corrigé les 13 et les 2 (§ 15). Son
-contre-essai : 11 défauts nouveaux, dont 4 qui comptent. Cette cinquième version les corrige (§ 16) : PNG en couleurs
-vraies (la palette de 256 couleurs de la quatrième perdait des teintes), coins des dialogues à 18 dp, barres du
-système sous le voile de `16`, couleurs du bandeau prises dans le thème, contour violet plein de Q11 D, un seul sens
-pour « Détails », vrai texte du bandeau de `08-B`, hauteur du bandeau qui suit son texte, `10-massifs` rangé avec la
-couche de risque, pourcents dans les légendes, formulation du bandeau sous les feuilles.
+contre-essai : 11 défauts nouveaux, dont 4 qui comptent. La cinquième (4e9a35c) les a corrigés (§ 16) : PNG en
+couleurs vraies (la palette de 256 couleurs de la quatrième perdait des teintes), coins des dialogues à 18 dp, barres
+du système sous le voile de `16`, couleurs du bandeau prises dans le thème, contour violet plein de Q11 D, un seul
+sens pour « Détails », vrai texte du bandeau de `08-B`, hauteur du bandeau qui suit son texte, `10-massifs` rangé
+avec la couche de risque, pourcents dans les légendes, formulation du bandeau sous les feuilles. Son contre-essai :
+12 points, dont 6 qui comptent. Cette sixième version les corrige (§ 17) : cases des niveaux absents visibles en
+thème sombre, liste du favori modifié à la hauteur de sa capture, listes des unités de Q2 et Q13 (vérifiées par
+`check`), phrase fausse sur les clés retirée, légende d'IGN Pentes en pourcents, règle d'arrondi entre degrés et
+pourcents avec la saisie en pourcents, haut du bandeau, échelle C, onglets pendant le bulletin, « et + », ligne du
+menu rapide, guillemets isolés (signalés par `capture.js`).
 
 ## 1. Ce que j'ai fait
 
@@ -33,7 +38,7 @@ couche de risque, pourcents dans les légendes, formulation du bandeau sous les 
    mesuré les coûts et vérifié la parité au bit près entre Java et Rust.
 4. Écrit la spécification `docs/specs/slope-zone-maps.md`, mise à jour à chaque version (pour la troisième : § 4.4,
    4.5, 5.3, 5.6, 5.10, 5.11, 6.1, 6.2 et 7 ; pour la quatrième : § 5.6, 5.9, 5.11, 7 et 8 ; pour la cinquième :
-   § 5.6 et 5.11).
+   § 5.6 et 5.11 ; pour la sixième : § 3.4, 4.1, 4.2, 4.4, 5.3, 5.6, 5.9 et 5.10).
 5. Refait les aperçus : **48 écrans** (7 groupes, de « Aujourd'hui » aux petites décisions) sur les captures de
    `docs/previews/p41-captures/` (les 16 premières, les 41 du deuxième envoi et 3 des 32 du troisième, § 9), un PNG
    par écran dans ce dossier, son HTML
@@ -140,13 +145,14 @@ clé, les noms des régions suisses, une légende officielle d'IGN Pentes, la li
 - **Écrans** : catalogue (`16`, `17`), menu rapide (`19`), Réglages (`07`) et favori modifié (`15-calques-A-modifie`)
   sont posés sur leurs captures, et ce qui est nouveau est écrit en HTML aux places, tailles et couleurs relevées au
   pixel (par exemple les barres du panneau vont de 154,1 à 341,1 dp, le texte des pastilles fait 13,1 dp, la feuille
-  « Cartes et calques » commence à 327,2 dp). Pièces découpées des captures : barre du bas, + − ⇄, clavier, barre
+  « Cartes et calques » commence à 327,6 dp). Pièces découpées des captures : barre du bas, + − ⇄, clavier, barre
   d'état et barre du haut des Réglages, barre de gestes, vignettes, puces et boutons du favori ; sous le voile d'un
   dialogue (`16`), les barres du système, séparées en fond et icônes d'après `stockage-tout-effacer-confirmation`.
 - **Contrôles** : `preview_screens.py calibrate` redessine en HTML trois écrans réels (conditions de SnowBase Map,
   « Cartes et calques », fiche d'IGN Pentes) ; `capture.js --phone 2.625` les capture à l'échelle des captures ;
   `compare` les met côte à côte et soustrait : textes et contrôles tombent au dp près. `preview_screens.py check`
-  vérifie les renvois et les unités (§ 2.2).
+  vérifie les renvois et les unités (§ 2.2), dont les listes des écrans en degrés et en pourcents de Q2 et Q13 ;
+  `capture.js` signale un guillemet seul en fin ou en début de ligne et une citation courte coupée (§ 17).
 - **PNG** : Chromium (Playwright) à l'échelle 2, enregistré en couleurs vraies (24 bits, sans perte ; Pillow ne fait
   que recompresser) : chaque pixel est celui que Chromium dessine, et une nouvelle capture des 48 écrans est
   identique au pixel près aux PNG livrés. La quatrième version les réduisait à 256 couleurs, ce qui perdait des
@@ -161,7 +167,8 @@ clé, les noms des régions suisses, une légende officielle d'IGN Pentes, la li
 - **Pente et orientation**, deux nouvelles conditions d'affichage de tout calque, à côté du zoom et de l'altitude,
   ajoutées par « Ajouter une condition » : tirées des mêmes tuiles d'altitudes (Terrarium, ≈ 30 m dans les Alpes),
   par le même chemin (requête de l'URL des tuiles, intercepteur, masque par pixel, moteur Rust) ; en degrés ou en
-  pourcents selon le réglage « Unité de pente ».
+  pourcents selon le réglage « Unité de pente », la pente étant gardée en millièmes de tangente (chaque unité relit
+  l'entier qu'on y a tapé).
 - **Le bulletin de Météo-France** lu par l'application, avec la clé gratuite de chaque utilisateur (Réglages ▸
   Avalanche), gardé hors ligne, jamais utilisé après sa fin de validité.
 - **Une couche « Risque d'avalanche »** dessinée par l'application (groupe « Calculées par ToolMap » du catalogue) :
@@ -240,7 +247,7 @@ Toutes sur le conteneur de la session ; détail et méthode dans la spec (§ 3.1
   saison non vus. **Conditions d'usage de l'API** et droit de montrer le bulletin dans une application : non lus
   (la Licence Ouverte annoncée vaut pour l'archive de data.gouv.fr).
 - **Légende officielle d'IGN Pentes** : serveurs fermés. Les quatre classes des aperçus (30-35°, 35-40°, 40-45°,
-  45° et plus, en jaune, orange, rouge, violet) sont relevées sur la vignette de la couche dans l'application.
+  45° et +, en jaune, orange, rouge, violet) sont relevées sur la vignette de la couche dans l'application.
 - **Noms des régions suisses** : les contours EAWS n'ont que des numéros (`CH-1111`…) ; les noms de l'aperçu `12`
   (« Bas-Valais, partie ouest ») sont à reprendre du SLF avant P41.1.9.
 - **Licences des services CAAML** des autres pays (page des données ouvertes d'avalanche.report fermée ; CC BY 4.0
@@ -315,8 +322,9 @@ CI vert (contrôle sur émulateur compris).
    (ADR-068) ; pente et orientation viennent des tuiles Terrarium par le gradient de Horn, sans trigonométrie par
    pixel (tangentes calculées en Kotlin) ; nouvelles fonctions du moteur `terrainAlphas` et `riskPixels`, au bit près
    avec Kotlin (ADR-119).
-2. **Bulletins d'avalanche : la clé Météo-France de chaque utilisateur, sans serveur ToolMap** (Q9). Aucune clé dans
-   le dépôt ; la clé est rangée et sauvegardée comme les clés de carte, jamais partagée ni journalisée.
+2. **Bulletins d'avalanche : la clé Météo-France de chaque utilisateur, sans serveur ToolMap** (Q9). Aucune clé de
+   Météo-France dans le dépôt ; la clé est rangée et sauvegardée comme les clés de carte, jamais partagée ni
+   journalisée.
 3. **La couche « Risque d'avalanche » est dessinée par l'application et n'est jamais un feu vert** : seulement les
    pentes de 30° et plus, jamais de vert ni les mots « sûr », « autorisé », « OK » ; gris uni quand aucun
    bulletin valable ; bulletin expiré jamais utilisé ; mention « Bulletin : Météo-France ».
@@ -348,15 +356,15 @@ Joignables : `gitlab.com` (contours EAWS), `s3.amazonaws.com` (altitudes Terrari
 
 ## 14. Fichiers livrés
 
-- `docs/specs/slope-zone-maps.md` : la spécification (cinquième version).
-- `docs/previews/p41-pente-zone/` : `index.html`, 48 PNG en couleurs vraies (71,9 Mo), leur HTML dans `ecrans/` (avec
+- `docs/specs/slope-zone-maps.md` : la spécification (sixième version).
+- `docs/previews/p41-pente-zone/` : `index.html`, 48 PNG en couleurs vraies (72,2 Mo), leur HTML dans `ecrans/` (avec
   `ecran.css` et les images dans `ecrans/img/` : pièces des captures, cartes calculées en JPEG), `questions.md`, ce
   rapport.
 - `docs/previews/p41-captures/` : les 89 captures de l'émulateur (16 de la première demande, 41 du contre-essai de
   la deuxième version, 32 de celui de la troisième) et leur `README.md`, poussées par la session maître.
 - `tools/p41-pente/` : prototype, mesures Java et Rust, générateurs des cartes (`real_maps.py`) et des écrans
   (`preview_screens.py` : `write`, `pack`, `calibrate`, `compare`, `check` ; `capture.js`, dont `--boxes` qui relève
-  la place des bandeaux et des feuilles) ; mode d'emploi dans `README.md`.
+  la place des bandeaux et des feuilles, et qui signale les guillemets isolés) ; mode d'emploi dans `README.md`.
 
 ## 15. Le contre-essai de la troisième version et ce que j'en ai fait
 
@@ -368,7 +376,7 @@ les 5 premiers comptent. Tous sont repris ; mesures faites sur les PNG livrés (
 | 1 | Voile des dialogues deux fois trop clair (32 % de noir) | Voile à 60 % de noir, celui de l'application (mesuré sur `stockage-tout-effacer-confirmation` et `enregistrer-une-trace-dialogue`) : un blanc devient #666666, comme sur la seconde, et la barre d'état #08171D (#09181F sur la première) ; dans `02-A-dialogue`, les `14-*` et `16`. Le clavier de `02-A-dialogue` reste sans voile. |
 | 2 | Dialogues de saison trop hauts | Centrés à 456,8 dp, comme les dialogues sans clavier de l'application (457 dp) et comme `16` : `14-saison` de 287,5 à 626 dp, `14-B-mois` de 301,5 à 612 dp, `14-C-prereglages` de 274 à 639,5 dp. |
 | 3 | Nouveautés non marquées, vert pâle à 1,02:1 | Un vert qui se voit : fond #DDF2E3 (1,13:1 sur le fond du panneau) et surtout un filet #2E9E6B de 4 dp à gauche de chaque ligne nouvelle (3,24:1, au-dessus du seuil de 3:1 des éléments graphiques) ; fond vert et contour vert de 1,5 dp pour « + Ajouter une condition » (`02-A-ajout`, `02-A-panneau`, `02-A-pourcents`, `09-neige-propose`, les `14-*` sous le voile), les puces nouvelles de `04-C` et le texte nouveau du menu rapide (`19`) ; le groupe « Calculées par ToolMap » marqué comme une ligne dans `17` et sous le voile de `16`. L'en-tête de `questions.md` dit la règle (le vert est celui de l'aperçu, pas de l'application) et ce qui n'est pas marqué parce que tout y est nouveau : bandeaux, feuille du bulletin, onglet Avalanche, feuilles Zone, dialogues Pente, Saison et Risque d'avalanche, liste d'« Ajouter une condition ». |
-| 4 | Images en degrés sans pourcents | Quatorze images en pourcents, le réglage par défaut : `02-A-pourcents`, toute la couche de risque (`05-A`, `05-B`, `05-C`, `05-Q4B`, `05-Q5B`, `05-Q5C`, `06-bulletin`, `06-fiche-risque` avec « Pente minimale 58 % », `10-massifs`, `15-calques-B`, `15-calques-A-modifie`), `16` et `19`. Restent en degrés, chacune avec ses pentes redonnées en pourcents dans sa légende : le panneau (`02-A-ajout`, `02-A-panneau`, `02-A-dialogue`, `03-B`, `04-C` : « dès 35° », soit 70 %), IGN Pentes et la légende d'IGN (`08-ign-bulletin`, `15-calques-A`, `15-fiche` : 58-70 %, 70-84 %, 84-100 %, 100 % et plus), `05-E` (35°, 40° et 45° : 70 %, 84 % et 100 %) et les exemples en degrés de Q13 (`06-sans-bulletin`, `20-nuit`, `20-sombre`). `check` le vérifie : une pente en degrés sur un écran sans son équivalent en pourcents dans la légende est une erreur. Corrigés aussi : `questions.md` (Q2, et Q4 C : 47 % à 70 %), ce rapport (§ 2.1, point 16), la spec (§ 5.6, 5.9 ; § 8 : l'impression suit l'unité). |
+| 4 | Images en degrés sans pourcents | Quatorze images en pourcents, le réglage par défaut : `02-A-pourcents`, toute la couche de risque (`05-A`, `05-B`, `05-C`, `05-Q4B`, `05-Q5B`, `05-Q5C`, `06-bulletin`, `06-fiche-risque` avec « Pente minimale 58 % », `10-massifs`, `15-calques-B`, `15-calques-A-modifie`), `16` et `19`. Restent en degrés, chacune avec ses pentes redonnées en pourcents dans sa légende : le panneau (`02-A-ajout`, `02-A-panneau`, `02-A-dialogue`, `03-B`, `04-C` : « dès 35° », soit 70 %), IGN Pentes et la légende d'IGN (`08-ign-bulletin`, `15-calques-A`, `15-fiche` : 58-70 %, 70-84 %, 84-100 %, 100 % et +), `05-E` (35°, 40° et 45° : 70 %, 84 % et 100 %) et les exemples en degrés de Q13 (`06-sans-bulletin`, `20-nuit`, `20-sombre`). `check` le vérifie : une pente en degrés sur un écran sans son équivalent en pourcents dans la légende est une erreur. Corrigés aussi : `questions.md` (Q2, et Q4 C : 47 % à 70 %), ce rapport (§ 2.1, point 16), la spec (§ 5.6, 5.9 ; § 8 : l'impression suit l'unité). |
 | 5 | Bandeau absent de `06-bulletin` et de `06-fiche-risque` ; spec muette | Règle décidée d'après le code, écrite dans la spec (§ 5.6, 5.11) et dans Q3 : une feuille se dessine par-dessus le haut de la carte, comme aujourd'hui (`MapScreen.kt` compose `MapsRootPanel` après `MapTopChrome`, et la hauteur d'une feuille ne dépend pas des bandeaux) ; aucune feuille ne déplace le bandeau. Plus basse que lui, la feuille le laisse voir en entier : `06-bulletin` (haut de la feuille à 370 dp), `15-calques-A` (326 dp), `15-calques-B` (270 dp) ; plus haute, elle passe dessus et n'en laisse voir que le haut : `06-fiche-risque` (183 dp : titre et chiffres), `15-calques-A-modifie` (218 dp), `15-fiche` (251 dp) ; il revient en entier quand elle se ferme. Un seul bandeau quand deux couches en ont un, celui de la plus haute dans la pile (`15-calques-B`, `15-calques-A-modifie`). Bandeau de 129,5 à 256,5 dp (259 dp pour celui d'IGN Pentes). |
 | 6 | Séparateurs de la fiche jusqu'au bord | Comme `fiche-ign-pentes` : d'un bord à l'autre de la carte (12 à 399 dp) sous la ligne du haut et sous l'opacité, à 16 dp du bord (dès 28 dp) entre deux lignes d'un même bloc ; couleur #D5DEE2 (`outlineVariant` du thème) ; `06-fiche-risque` et `15-fiche`. |
 | 7 | « Ajoutée depuis le favori » en #0B5B57 | Le turquoise de l'application, #14918C en demi-gras (`changedStateLine` de `StackRows.kt`, `MaterialTheme.toolMap.accent` ; médiane #2E8F8A dans le JPEG de la capture). Les sous-titres nouveaux (« selon le bulletin », « au-dessus de la neige du bulletin ») sont gris #506169, comme « inactif à ce zoom » : le turquoise garde son seul sens, « diffère du favori ». |
@@ -446,8 +454,10 @@ les PNG livrés, à 2 px par dp ; un « carré » est un carré de 2 × 2 dp, co
    sur `secondaryContainer`, texte `onSurface`, action en `primary`). Thème sombre : fond #0E4F4B, titre et niveaux
    #DDE7EA (7,46:1), source #A9BAC1 (`onSurfaceVariant`, 4,68:1), « Détails » #7FD6D1 (5,56:1). Thème clair :
    fond #D3EEEC, #122027 (13,64:1), #506169 (5,29:1), « Détails » #163A4A (9,90:1). Sans bulletin valable : fond
-   #E2ECEF (`surfaceVariant` ; 13,85:1 et 5,37:1). En sombre, les cases des niveaux absents sont mêlées à 20 % du
-   nouveau fond : leur chiffre #DDE7EA reste à 4,6:1 au moins (échelle B). Règle écrite dans la spec (§ 5.6).
+   #E2ECEF (`surfaceVariant` ; 13,85:1 et 5,37:1). En sombre, les cases des niveaux absents étaient mêlées à 20 %
+   du nouveau fond (chiffre #DDE7EA à 4,6:1 au moins, échelle B). Cette règle n'était pas dans la spec, contrairement
+   à ce que disait cette ligne, et elle effaçait les cases : remplacée dans la sixième version (§ 17, point 1 ; spec,
+   § 5.10).
 5. **Contour violet de `12-Q11D-sans-pays`.** Un trait violet plein, #8E24AA (le violet de Croquis, `Sketch.kt`), de
    2,6 dp, comme le contour bleu de `13-zone-forme`. Le tracé est la frontière suisse simplifiée comme on la
    tracerait à la main (Douglas-Peucker, 212 points, le nombre que dit la liste) ; la carte suisse s'arrête au tracé
@@ -473,8 +483,8 @@ les PNG livrés, à 2 px par dp ; un « carré » est un carré de 2 × 2 dp, co
 9. **`10-massifs` dans l'index.** Rangé dans le groupe de la couche de risque, après `20-sombre` : le générateur
    range les écrans par groupe.
 10. **Degrés sans pourcents.** `01-actuel-carte` : « une pente de 70 % (35°) tournée au SW » ; `08-B-ign-niveaux` :
-    « ses quatre classes (58-70 %, 70-84 %, 84-100 %, 100 % et plus ; en degrés 30-35°, 35-40°, 40-45°, 45° et
-    plus) ». Revus aussi : `05-E-couleurs` (la règle de la méthode avec ses pourcents), `06-sans-bulletin` (bandeau en
+    « ses quatre classes (58-70 %, 70-84 %, 84-100 %, 100 % et + ; en degrés 30-35°, 35-40°, 40-45°, 45° et
+    +) ». Revus aussi : `05-E-couleurs` (la règle de la méthode avec ses pourcents), `06-sans-bulletin` (bandeau en
     pourcents, le réglage par défaut, et « en degrés : 30° » dans la légende), Q3 E. `check` vérifie maintenant les
     légendes elles-mêmes : chaque pente qu'une légende écrit en degrés doit y être redonnée en pourcents (un écart
     « 5° de plus » n'est pas une pente).
@@ -488,5 +498,99 @@ problem » ; nouvelle capture des 48 écrans identique au pixel près aux PNG li
 session maître le note : le rendu sur un téléphone, le bandeau d'alerte en thème sombre (aucune capture), l'ordre de
 dessin des feuilles et du bandeau et le panneau au-dessus du clavier (déduits du code), le tracé d'une zone dans
 Croquis, les cartes calculées, le calendrier, les sources et les poids.
+
+## 17. Le contre-essai de la cinquième version et ce que j'en ai fait
+
+Contre-essai de 4e9a35c : 12 points, les 6 premiers qui comptent, les 6 autres mineurs. Chacun est repris ci-dessous.
+Mesures faites dans le navigateur (`capture.js --boxes`) et sur les PNG livrés, à 2 px par dp.
+
+1. **Cases des niveaux absents en thème sombre.** Mêlées à 20 % du fond #0E4F4B, elles disparaissaient (#3E6E5C,
+   #364641, #1E424C : 1,60, 1,06 et 1,15:1 contre le bandeau) et perdaient leur teinte. Règle nouvelle, la même dans
+   les deux thèmes, écrite dans la spec (§ 5.10) : un niveau absent du bulletin prend sa couleur mêlée à 62 % de
+   blanc, un filet de 1 dp noir à 12 % et un chiffre #122027 ; un niveau du bulletin garde sa couleur pleine, cerclée
+   de 2 dp dans la couleur du texte du bandeau (#122027 en clair, #DDE7EA en sombre). Échelle B : #FFF8DB, #FFECB6,
+   #FFD29E, #EFACA7, #C3A4BC ; le 1 reste crème, sans vert. Chiffre à 7,42:1 au moins ; contre le bandeau sombre,
+   4,18:1 au moins pour B (4,75 pour A, 5,38 pour C) ; contre le bandeau clair, 1,01 à 1,84:1 : la case s'y distingue
+   par sa teinte et son filet. Dessiné dans `20-sombre` et dans tous les bandeaux. La phrase fausse du § 16, point 4
+   (« Règle écrite dans la spec (§ 5.6) »), y est corrigée.
+2. **Hauteur de la liste du favori modifié.** Écarts relevés sur les deux captures « Cartes et calques » et repris
+   tels quels : titre « Du dessus vers le dessous » (13,9 dp au-dessus, 5 dp en dessous), pied (6,4 dp au-dessus du
+   bas de la feuille), boutons « Mettre à jour » et « + Nouveau… » (10,2 dp sous la dernière ligne). Avec eux,
+   `15-calques-A` commence à 327,6 dp, comme sa capture (327,62), ses lignes à 0,4 dp près ; `15-calques-A-modifie`
+   commence à 213,7 dp, la capture `cartes-et-calques-rando-hiver-modifie` montant à 269,3 dp avec une ligne de moins
+   (56 dp). Du centre de la dernière ligne au haut visible des boutons : 40,5 dp (capture : 40,4) ; de là au bas de la
+   feuille : 100,9 dp (101,0). Les 0,4 dp qui restent viennent du bas des feuilles, à 813,7 dp dans tous les aperçus
+   contre 813,3 dans les captures (1 px de la capture). Corrigés : la spec (§ 5.6 : 213,7 dp, et 327,6 et 271,6 dp
+   pour `15-calques-A` et `15-calques-B`) et la légende, qui dit aussi que la quatrième ligne du bandeau passe sous le
+   bord de la feuille.
+3. **Listes des unités de Q2 et Q13.** `06-sans-bulletin` est en pourcents : rangé avec eux dans Q2 et Q13. Avec les
+   points 5 et 6, `02-A-dialogue`, `08-ign-bulletin`, `15-calques-A` et `15-fiche` passent aussi en pourcents. Ces
+   listes sont maintenant vérifiées : `check` relève l'unité de chaque écran (degrés s'il écrit une pente en degrés,
+   sinon pourcents s'il écrit un pourcentage) et la compare aux deux listes de Q2 et aux « (en pourcents) » et
+   « (en degrés) » qui suivent des noms d'images ; sur les listes de la cinquième version, il signale l'erreur de
+   `06-sans-bulletin`.
+4. **Clés d'API.** La phrase de `07-cle` (« Le seul réglage de l'application qui demande une clé : chacun crée la
+   sienne, aucune clé dans ToolMap. ») était fausse : l'application demande déjà des clés (« Clé d'API : %1$s » et
+   « Cette carte demande une clé gratuite, à créer sur %1$s. Elle reste sur ce téléphone. » pour une carte du
+   catalogue, « Paramètres (clés d'API) » dans l'assistant, « Clé API web du projet » pour le serveur du partage).
+   Nouvelle légende : la clé des bulletins se règle comme celle d'une carte du catalogue qui en demande une ; chacun
+   crée la sienne, elle reste sur le téléphone, et ToolMap n'en livre aucune pour les bulletins. Même correction dans
+   Q9 A (« aucune clé dans ToolMap » devient « ToolMap n'en livre aucune »), dans la spec (§ 5.3) et au § 11
+   (« aucune clé de Météo-France dans le dépôt » : le dépôt contient déjà une clé publique d'IGN, dans une fixture).
+5. **Bandeau d'IGN Pentes en pourcents.** Sa légende suit l'unité de pente : 58-70 %, 70-84 %, 84-100 %, 100 % et +
+   en pourcents, le réglage par défaut, maintenant dessiné dans `08-ign-bulletin`, `15-calques-A` et `15-fiche` ; en
+   degrés, celle d'IGN (30-35°, 35-40°, 40-45°, 45° et +), dans les légendes. Pour que les pourcents de l'opacité ne
+   se lisent pas comme des pentes, la ligne les nomme : « Opacité : 75 % sur les versants NW à E au-dessus de 2200 m
+   (niveau 3), 55 % en dessous ; 30 % ailleurs », comme la ligne de la fiche (« Opacité 75 % ou 55 % sur les versants
+   du bulletin, 30 % ailleurs »). Spec, § 5.9. Le bandeau garde ses 129 dp.
+6. **Arrondi entre degrés et pourcents.** Règle écrite dans la spec (§ 4.1, et § 3.4, 4.2 et 4.4) : une pente est
+   gardée en millièmes de tangente, un entier de 0 à 1732 (700 = 70 % ≈ 35°) ; elle s'affiche en pourcents
+   (millièmes ÷ 10) ou en degrés (l'angle), arrondie à l'entier, une moitié vers le haut ; elle se saisit en entier
+   dans l'unité du réglage et se garde exactement (p % → 10 × p, d° → tan d au millième), un champ laissé tel quel
+   gardant sa valeur ; la barre avance d'un pas de l'unité (1 % de 0 à 173 %, 1° de 0 à 60°), son bout voulant dire
+   sans borne ; l'URL (`slope=700,`) et la pente minimale de la couche de risque (`min=577`) portent la valeur
+   gardée. Vérifié : chaque entier de 0 à 173 % et de 0 à 60° se relit tel quel dans son unité, et changer d'unité ne
+   change rien à la carte (71 % se lit 35°, puis de nouveau 71 %). `02-A-dialogue` est maintenant dessiné en
+   pourcents (champ « 70 », aide « 0 à 173 % · vide = sans limite », le panneau derrière en pourcents), la saisie en
+   degrés dans sa légende ; Q2 dit la règle sous ses trois choix.
+7. **Haut du bandeau.** 128,4 dp : 8 dp sous la troisième pastille, qui finit à 120,4 dp (316 px de la capture),
+   l'écart de la pile du haut (`CHROME_GAP`, `MapChromeLayout.kt`). Relevé sur tous les écrans : 128,4 à 255,4 dp
+   pour la légende de la couche, 257,4 dp pour celle d'IGN Pentes, 275,4 et 293,4 dp pour `05-Q5B-heure` et
+   `05-Q5C-matin`, 227,4 et 229,4 dp pour `05-E-couleurs` et `06-sans-bulletin` ; au plus 170 dp, bas à 298,4 dp.
+   Corrigés : la spec (§ 5.6) et les légendes de `06-fiche-risque`, `06-bulletin` et `15-fiche`. Les chiffres des
+   massifs de `10-massifs` évitaient déjà le bandeau jusqu'à 264 dp.
+8. **Échelle C.** La règle des cases pâlies reste la même pour toutes les échelles, et ce qu'elle fait à C est dit :
+   le 5 absent a la couleur du 2 présent et le 3 absent celle du 1 (1,0:1), le 4 absent est proche des deux (1,1:1) ;
+   seul l'anneau dit quels niveaux sont au bulletin. Écrit dans Q3 C, la légende de `05-C-couleurs` et la spec
+   (§ 5.10), avec ce que fait B (le 2 absent proche du 1 présent, 1,0:1) ; dans A, aucune case pâlie n'approche une
+   couleur pleine.
+9. **Onglets pendant le bulletin.** `06-bulletin` le montre ouvert par « Détails », depuis la carte : aucun onglet
+   allumé (fond sans l'onglet Cartes). Règle écrite dans la spec (§ 5.6) et dans la légende : depuis la carte
+   (« Détails », un massif), le bulletin n'allume aucun onglet, puisque Cartes ne s'allume aujourd'hui que pendant la
+   liste et les fiches (`mapsOpen = mapsPage == MapsPage.ROOT`, appel de `MapBottomBar` dans `MapScreen.kt`) ; depuis
+   la fiche, il passe par-dessus elle, Cartes reste allumé et ← y ramène.
+10. **« et + ».** Une borne ouverte s'écrit « et + » dans un libellé, une liste ou une classe (« 173 % et + »,
+    « 60° et + », « 100 % et + », « 45° et + »), comme « 4800 m et + » dans l'application (`cond_alt_end`) ; « et
+    plus » reste dans les phrases (« Pentes de 58 % et plus. Une pente sans couleur n'est pas sûre. »), comme
+    l'application écrit « Android 12 et plus ». Corrigés : la légende de `08-B-ign-niveaux`, la légende d'IGN Pentes,
+    la spec (§ 5.9) et les classes citées dans ce rapport (§ 8, 15 et 16).
+11. **Ligne du menu rapide.** Descendue de 1,5 dp (haut à 147 dp au lieu de 145,5) : le bas de son texte tombe sur la
+    même rangée de pixels que dans la capture (481 px dans les deux PNG) ; les chiffres de Roboto dessinés par
+    Chromium sont 1 dp plus hauts que ceux de la capture, d'où un haut à 461 px contre 463.
+12. **Guillemets isolés.** Le générateur lie maintenant « et » à leur mot par une espace insécable, un nombre à son
+    unité (%, °, m, dp…), et garde sur une ligne une citation courte (16 caractères au plus, comme « DD ▾ ») ;
+    `capture.js` signale à chaque capture un guillemet seul en fin ou en début de ligne, une citation courte coupée et
+    un % ou un ° seul en début de ligne. Sur la cinquième version, il en trouve 24, dont les cinq du contre-essai ;
+    sur celle-ci, aucun, `index.html` compris.
+
+Rien dans ces aperçus ne suppose la réponse de la session « Soleil, ombre du relief, vue d'ici » (§ 11.3 de sa spec :
+déclarer les couches de risque comme « couches de pentes »).
+
+Contrôle final : `preview_screens.py check` → « 48 images, 45 options, 55 choice tags, 24 slopes in ° and %, no
+problem » ; `capture.js` → « typography: no problem » ; nouvelle capture des 48 écrans identique au pixel près aux PNG
+livrés (72,2 Mo). Reste non vérifié (§ 8), comme pour la cinquième version : le rendu sur un téléphone, le bandeau
+d'alerte en thème sombre (aucune capture), l'ordre de dessin des feuilles et du bandeau et le panneau au-dessus du
+clavier (déduits du code), le tracé d'une zone dans Croquis, les cartes calculées, le calendrier, les sources et les
+poids.
 
 Conception prête, en attente des choix

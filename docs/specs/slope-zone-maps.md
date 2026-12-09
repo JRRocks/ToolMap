@@ -24,6 +24,13 @@
 > ramène ← du bulletin, la hauteur du bandeau (elle suit son texte, avec un plus et un moins) et ses couleurs, celles
 > du thème comme le bandeau d'alerte (§ 5.6) ; une formulation moins ambiguë du bandeau sous les feuilles (§ 5.6,
 > 5.11).
+>
+> **Sixième version** (2026-12-09) : après le contre-essai de la cinquième (4e9a35c). La pente gardée en millièmes
+> de tangente, avec ses règles d'arrondi, de saisie et de pas en degrés et en pourcents (§ 3.4, 4.1, 4.2) ; les cases
+> des niveaux absents, pâlies vers le blanc dans les deux thèmes, et l'anneau qui dit les niveaux du bulletin
+> (§ 5.10) ; la légende d'IGN Pentes en pourcents et sa ligne qui nomme l'opacité (§ 5.9) ; le haut du bandeau à
+> 128,4 dp, la place des feuilles et les onglets pendant le bulletin (§ 5.6) ; la clé des bulletins, réglée comme
+> celle d'une carte du catalogue (§ 5.3).
 
 ## 1. La demande
 
@@ -128,12 +135,12 @@ dz/dsud = ((g + 2h + i) − (a + 2b + c)) / (8 × taille du pixel)
 
 ### 3.4 Seuils sans trigonométrie par pixel
 
-Les bornes choisies en degrés sont converties **une fois par calque**, en Kotlin, en tangentes (`Float`) : le pixel ne
-compare que des tangentes et des produits.
+Les bornes, gardées en millièmes de tangente (§ 4.1), deviennent **une fois par calque**, en Kotlin, des tangentes
+(`Float`, millièmes ÷ 1000) : le pixel ne compare que des tangentes et des produits.
 
 - **Tangente de la pente** : t = √(e² + s²), e et s les composantes du gradient (√ correctement arrondie des deux
   côtés).
-- **Bornes de pente** : rampe d'opacité large d'un degré autour de chaque borne, en tangente :
+- **Bornes de pente** : rampe d'opacité large d'un degré autour de chaque borne b (son angle), en tangente :
   largeur = tan(b + 0,5°) − tan(b − 0,5°) ; opacité = clamp((t − tan b) / largeur + 0,5 ; 0 ; 1), et l'inverse pour une
   borne haute.
 - **Orientation** (sens de la descente, est = −e, nord = s) : avec T = tan 22,5°,
@@ -197,7 +204,7 @@ d'architecture proposée dans le rapport.
 
 | Champ | Type | Sens |
 |---|---|---|
-| `displayMinSlope`, `displayMaxSlope` | `Int?`, degrés 0 à 60 | bande de pente ; `null` = sans borne ; « 60° et + » en bout de barre |
+| `displayMinSlope`, `displayMaxSlope` | `Int?`, millièmes de tangente, 0 à 1732 | bande de pente (700 = 70 % ≈ 35°, règle ci-dessous) ; `null` = sans borne ; « 173 % et + » ou « 60° et + » en bout de barre |
 | `displayAspects` | `Int`, 8 bits (N = 1 … NW = 128) | orientations dessinées ; 0 = toutes (pas de condition) |
 | `displayZone` | `ZoneCondition?` | pays, massif ou zone de Croquis ; dedans ou dehors (§ 6) |
 | `displaySeason` | `SeasonCondition?` | du jour J/M au jour J/M, chaque année (§ 7) |
@@ -208,6 +215,18 @@ d'architecture proposée dans le rapport.
   plage ; aux autres zooms, seulement là où les autres conditions sont vraies ».
 - `RangeLogic`, `displayMinElevation` et les autres champs ne changent pas. Une configuration enregistrée sans les
   nouveaux champs se lit comme avant (valeurs par défaut).
+- **Degrés et pourcents** (Q2) : une pente est gardée en **millièmes de tangente**, un entier (700 = 70 % ≈ 35°), de
+  0 à 1732 (60°). Le masque compare des tangentes (§ 3.4) et chaque unité retrouve l'entier qu'on y a tapé.
+  - **Affichage** : en pourcents, les millièmes divisés par 10 ; en degrés, l'angle ; arrondis à l'entier le plus
+    proche, une moitié vers le haut (577 → « 58 % », « 30° » ; 710 → « 71 % », « 35° »).
+  - **Saisie** (aperçu `02-A-dialogue`, aide « 0 à 173 % » ou « 0 à 60° ») : un entier de l'unité du réglage, gardé
+    exactement : p % → 10 × p ; d° → tan d arrondie au millième (35° → 700, 30° → 577). Un champ laissé tel quel
+    garde la valeur (577, montré « 58 », reste 577). Changer d'unité ne change pas la valeur gardée, donc pas la
+    carte : 71 % se lit « 35° » en degrés, puis de nouveau « 71 % ».
+  - **Barre** : un pas de l'unité affichée, 1 % de 0 à 173 % ou 1° de 0 à 60° ; la poignée lâchée garde la valeur
+    de son pas (70 % → 700, 35° → 700). Le bout de la barre, « 173 % et + » ou « 60° et + », veut dire sans borne
+    (`null`), comme « 4800 m et + » pour l'altitude.
+  - **Pente minimale de la couche de risque** (§ 5.6) : même règle, 577 par défaut (« 58 % », « 30° »).
 
 ### 4.2 Dans l'URL des tuiles
 
@@ -216,13 +235,13 @@ quand la condition existe :
 
 | Paramètre | Exemple | Sens |
 |---|---|---|
-| `slope` | `slope=30,` ; `slope=,45` | bande de pente en degrés, comme `alt` |
+| `slope` | `slope=700,` ; `slope=,1000` | bande de pente en millièmes de tangente, la valeur gardée (700 = 70 % ≈ 35°, § 4.1), comme `alt` |
 | `asp` | `asp=87` | orientations, 8 bits en hexadécimal (`87` = N, NE, E, NW) |
 | `zone` | `zone=c:FRA,in` ; `zone=m:FR-03,out` ; `zone=f:<id>.<version>,in` | pays (ISO 3166 alpha-3), massif (id EAWS), forme (id et version de la forme) |
 | `bra` | `bra=20261208T16` | édition des bulletins utilisée (la plus récente des massifs concernés) : un nouveau bulletin change l'URL et redessine |
 | `snow` | `snow=1` | condition « Neige du bulletin » : limite basse d'altitude = enneigement du bulletin (nord / sud) |
 | `bop` | `bop=75,55,30` | opacité selon le bulletin, en % : versants signalés dans la bande du niveau le plus fort, dans l'autre bande, ailleurs |
-| `pal`, `min` | `pal=B&min=30` | couche de risque seulement : jeu de couleurs, pente minimale |
+| `pal`, `min` | `pal=B&min=577` | couche de risque seulement : jeu de couleurs, pente minimale (millièmes de tangente, § 4.1) |
 
 La saison n'est pas dans l'URL : elle allume ou éteint le calque dans le style (§ 7). Lecture et écriture : comme
 `ElevationMask.parse` aujourd'hui (paramètre mal formé = requête rejetée, tuile entière ; testé).
@@ -255,8 +274,9 @@ Aperçus `02` à `04` de `docs/previews/p41-pente-zone/`, dessinés sur la captu
   si les bulletins sont réglés, § 5.3) (aperçu `02-A-ajout`).
 - **Pente** : pastille en gras « dès 35° » (toucher = dialogue de saisie sur le modèle de « Zoom du calque », aperçu
   `02-A-dialogue`), barre à deux poignées de 0 à « 60° et + » par pas de 1°, repère brun à la pente du centre
-  (« centre 35° ») ; en pourcents quand le réglage « Unité de pente » est sur Pourcents, son défaut : « dès 70 % »
-  (Q2, aperçu `02-A-pourcents`) ; phrase « Pentes adoucies en dessous du zoom 12 » sous le zoom 12.
+  (« centre 35° ») ; en pourcents quand le réglage « Unité de pente » est sur Pourcents, son défaut : « dès 70 % »,
+  barre de 0 à « 173 % et + » par pas de 1 % (Q2, règle d'arrondi au § 4.1, aperçus `02-A-pourcents` et
+  `02-A-dialogue`) ; phrase « Pentes adoucies en dessous du zoom 12 » sous le zoom 12.
 - **Orientation** : rose de 8 secteurs à toucher (allumé = dessiné), lettres de l'application N, NE, E, SE, S, SW, W,
   NW (Q14, aperçu `18`) ; pastille « NW à E » (secteurs voisins) ou la liste (« N, S »).
 - **Zone** : pastille (« Suisse », « Hors de Suisse », « Mont-Blanc », « Croquis du 8 déc. · zone 1 ») ; toucher ouvre
@@ -315,7 +335,8 @@ en CAAML v6). **La description officielle du format** (`descriptif_bulletinrisqu
 
 ### 5.3 La clé : celle de l'utilisateur (Q9)
 
-Aucune clé dans le dépôt, aucun serveur de ToolMap entre l'utilisateur et Météo-France : chacun saisit **sa** clé.
+Aucune clé de Météo-France dans le dépôt, aucun serveur de ToolMap entre l'utilisateur et Météo-France : chacun
+saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
 
 - Onglet **« Avalanche »** des Réglages, entre Alertes et Stockage, avec la barre d'état et les onglets des autres
   pages (aperçu `07`) : interrupteur « Bulletins d'avalanche » ; « Source » (« Météo-France · massifs français ») ;
@@ -356,7 +377,7 @@ Aucune clé dans le dépôt, aucun serveur de ToolMap entre l'utilisateur et Mé
   ToolMap »** (crédit sur deux lignes, une par source : « Bulletins : Météo-France » et « Relief : Mapzen, AWS
   Terrain Tiles » ; pas de taille, la couche ne se télécharge pas ; carte « Risque d'avalanche », « Zooms 0 à 20 »,
   « Calculée sur le téléphone » ; aperçu `17`), sans serveur : ses tuiles sont dessinées par
-  l'intercepteur à partir des altitudes et des bulletins (`https://tiles.toolmap.local/bera/{z}/{x}/{y}?bra=…&pal=B&min=30`).
+  l'intercepteur à partir des altitudes et des bulletins (`https://tiles.toolmap.local/bera/{z}/{x}/{y}?bra=…&pal=B&min=577`).
   Elle ne se télécharge pas ; seuls les altitudes et les bulletins se gardent hors ligne.
 - Par pixel, dès le zoom 12 :
   1. le massif du pixel (contours EAWS, § 5.7) donne le bulletin ; aucun bulletin valable → pentes de 30° et plus en **gris
@@ -376,28 +397,33 @@ Aucune clé dans le dépôt, aucun serveur de ToolMap entre l'utilisateur et Mé
   ce massif ou la ligne « Bulletin du Mont-Blanc » de la fiche de la couche. Dans le bulletin, ← revient d'où l'on
   vient : à la carte s'il a été ouvert par « Détails » ou par un massif, à la fiche s'il l'a été par sa ligne. Rien à
   voir avec « Plus ▸ Détails » de la fiche, qui garde son sens d'aujourd'hui (les détails de la carte).
-- **Légende** : un bandeau **sous les trois pastilles** (haut à 129,5 dp), à la place et dans le style du bandeau
+- **Onglets de la barre du bas** pendant le bulletin : ouvert depuis la carte (« Détails », un massif), il n'en
+  allume aucun (aperçu `06-bulletin`) ; aujourd'hui Cartes ne s'allume que pendant la liste et les fiches
+  (`MapBottomBar`, `mapsOpen = mapsPage == MapsPage.ROOT`), et le bulletin n'en est pas une page. Ouvert depuis la
+  fiche, il passe par-dessus elle : Cartes reste allumé, et ← ramène à la fiche.
+- **Légende** : un bandeau **sous les trois pastilles** (haut à 128,4 dp), à la place et dans le style du bandeau
   d'alerte (« Arrivée … Compris », capture `alerte-bandeau`) : « Risque d'avalanche · Mont-Blanc », les chiffres 1 à 5
-  (ceux du massif cerclés), « 3 au-dessus de 2200 m, 2 en dessous · surtout NW à E », « Météo-France, 8 déc. à
-  16:00 · Pentes de 58 % et plus. Une pente sans couleur n'est pas sûre. » (« 30° » en degrés), action « Détails ». + − ⇄ et le bas de la
-  carte restent libres (aperçus `05`).
-- **Hauteur du bandeau** : il commence toujours à 129,5 dp, sous les pastilles ; sa hauteur suit son texte : le
-  titre, les chiffres quand il y en a, puis ses lignes, chacune sur une ou deux lignes selon sa longueur. Dans les
-  aperçus : 127 dp pour la légende de la couche (129,5 à 256,5 dp : `05-A`, `05-B`, `05-C`, `05-Q4B`, `06-bulletin`,
-  `06-fiche-risque`, `08-B-ign-niveaux`, `10-massifs`, `15-calques-B`, `15-calques-A-modifie`, `20-nuit`,
-  `20-sombre`) ; 129 dp pour celui d'IGN Pentes selon le bulletin (129,5 à 258,5 dp : `08-ign-bulletin`,
-  `15-calques-A`, `15-fiche`) ; 147 et 165 dp quand le niveau change dans la journée (`05-Q5B-heure`,
-  `05-Q5C-matin`) ; 99 et 101 dp sans chiffres (`05-E-couleurs`, `06-sans-bulletin`). Au moins le titre et une ligne
-  (61 dp) ; au plus 170 dp (bas à 299,5 dp) : au-delà, la dernière ligne se coupe par « … » et le bulletin
-  (« Détails ») la donne en entier.
+  (ceux du massif cerclés), « 3 au-dessus de 2200 m, 2 en dessous · surtout NW à E », « Météo-France, 8 déc. à 16:00 ·
+  Pentes de 58 % et plus. Une pente sans couleur n'est pas sûre. » (« 30° » en degrés), action « Détails ». + − ⇄ et
+  le bas de la carte restent libres (aperçus `05`).
+- **Hauteur du bandeau** : il commence toujours à 128,4 dp, 8 dp sous la troisième pastille (qui finit à 120,4 dp),
+  l'écart de la pile du haut (`CHROME_GAP`, `MapChromeLayout.kt`) ; sa hauteur suit son texte : le titre, les chiffres
+  quand il y en a, puis ses lignes, chacune sur une ou deux lignes selon sa longueur. Dans les aperçus : 127 dp pour
+  la légende de la couche (128,4 à 255,4 dp : `05-A`, `05-B`, `05-C`, `05-Q4B`, `06-bulletin`, `06-fiche-risque`,
+  `08-B-ign-niveaux`, `10-massifs`, `15-calques-B`, `15-calques-A-modifie`, `20-nuit`, `20-sombre`) ; 129 dp pour
+  celui d'IGN Pentes selon le bulletin (128,4 à 257,4 dp : `08-ign-bulletin`, `15-calques-A`, `15-fiche`) ; 147 et 165
+  dp quand le niveau change dans la journée (`05-Q5B-heure`, `05-Q5C-matin`) ; 99 et 101 dp sans chiffres
+  (`05-E-couleurs`, `06-sans-bulletin`). Au moins le titre et une ligne (61 dp) ; au plus 170 dp (bas à 298,4 dp) :
+  au-delà, la dernière ligne se coupe par « … » et le bulletin (« Détails ») la donne en entier.
 - **Le bandeau et les feuilles** : une feuille du bas (bulletin, fiche, « Cartes et calques ») se dessine par-dessus
   le haut de la carte, comme aujourd'hui (`MapScreen.kt` compose `MapsRootPanel` après `MapTopChrome`, et la hauteur
   d'une feuille ne dépend pas des bandeaux) ; aucune ne déplace le bandeau. Une feuille dont le haut reste sous le
   bandeau le laisse voir en entier (feuille du bulletin, haut à 370 dp : `06-bulletin` ; liste de « Rando Hiver »,
-  326 dp : `15-calques-A` ; 270 dp : `15-calques-B`). Une feuille qui monte plus haut se dessine par-dessus lui et
-  n'en laisse voir que le haut (fiche de la couche, 183 dp : `06-fiche-risque` ; liste de « Rando Hiver (modifié) »,
-  218 dp : `15-calques-A-modifie` ; fiche d'IGN Pentes, 251 dp : `15-fiche`) ; il revient en entier quand elle se
-  ferme.
+  327,6 dp : `15-calques-A`, comme la capture ; 271,6 dp : `15-calques-B`). Une feuille qui monte plus haut se dessine
+  par-dessus lui et n'en laisse voir que le haut (fiche de la couche, 183 dp : `06-fiche-risque` ; liste de « Rando
+  Hiver (modifié) », 213,7 dp : `15-calques-A-modifie`, une ligne de 56 dp plus haut que la liste de la capture
+  `cartes-et-calques-rando-hiver-modifie`, à 269,3 dp ; fiche d'IGN Pentes, 251 dp : `15-fiche`) ; il revient en
+  entier quand elle se ferme.
 - **Un seul bandeau** : la couche de risque et IGN Pentes « selon le bulletin » (§ 5.9) ont chacune le leur ; quand
   les deux sont affichées, seul se montre celui de la plus haute des deux dans la pile (`15-calques-B` : la couche
   de risque) ; l'autre revient si elle se cache.
@@ -437,12 +463,17 @@ CC BY 4.0), Autriche et Bavière (`static.lawinen-warnung.eu`), Italie AINEVA (`
 
 - **IGN Pentes « selon le bulletin »** (Q6, aperçus `08-ign-bulletin` et `15-fiche`) : une ligne nouvelle de sa
   fiche, « Selon le bulletin » avec un interrupteur, sous l'opacité qu'elle fait varier (`bulletinOpacity`). La couche
-  garde **ses** couleurs (classes de pente de l'IGN : 30-35°, 35-40°, 40-45°, 45° et plus, soit 58-70 %, 70-84 %,
-  84-100 %, 100 % et plus ; la légende de son bandeau suit l'unité de pente, Q2) ; le bulletin règle son
-  opacité : **75 %** sur les versants signalés dans la bande d'altitude du niveau le plus fort, **55 %** sur ces
-  versants dans l'autre bande, **30 %** (l'opacité d'aujourd'hui) ailleurs. Les couleurs de l'IGN gardent leur
-  sens (la pente) et le niveau n'est que dans le bandeau « IGN Pentes · bulletin Mont-Blanc », à la même place que
-  celui de la couche de risque et selon les mêmes règles (§ 5.6). Recolorer IGN Pentes aux couleurs du niveau (`08-B`) donnerait
+  garde **ses** couleurs (classes de pente de l'IGN : 58-70 %, 70-84 %, 84-100 %, 100 % et + en pourcents, l'unité
+  par défaut ; 30-35°, 35-40°, 40-45°, 45° et + en degrés ; la légende de son bandeau suit l'unité de pente, Q2) ; le
+  bulletin règle son opacité : **75 %** sur les versants signalés dans la bande d'altitude du niveau le plus fort,
+  **55 %** sur ces versants dans l'autre bande, **30 %** (l'opacité d'aujourd'hui) ailleurs. Les couleurs de l'IGN
+  gardent leur sens (la pente) et le niveau n'est que dans le bandeau « IGN Pentes · bulletin Mont-Blanc », à la
+  même place que celui de la couche de risque et selon les mêmes règles (§ 5.6) : les quatre classes, puis
+  « Opacité : 75 % sur les versants NW à E au-dessus de 2200 m (niveau 3), 55 % en dessous ; 30 % ailleurs », puis
+  « Météo-France, 8 déc. à 16:00 · les couleurs disent la pente ». La ligne nomme l'opacité, comme la fiche
+  (« Opacité … 30 % ») : en pourcents, ses 75 %, 55 % et 30 % ne doivent pas se lire comme des pentes. Dans la
+  fiche, la ligne « Selon le bulletin » dit de même « Opacité 75 % ou 55 % sur les versants du bulletin, 30 %
+  ailleurs ». Recolorer IGN Pentes aux couleurs du niveau (`08-B`) donnerait
   deux sens aux mêmes couleurs : déconseillé.
 - **SnowBase Map « Neige du bulletin »** (Q7, aperçus `09`) : une condition de plus du panneau
   (`displaySnowLine`) : versants NW, N, NE au-dessus de `LimiteNord`, versants SE, S, SW au-dessus de `LimiteSud`, E
@@ -470,7 +501,22 @@ bulletin d'exemple (niveau 3 au-dessus de 2200 m, 2 en dessous, NW à E).
 
 Dans tous les jeux : bandeau sous les pastilles avec les chiffres 1 à 5 (§ 5.6), date et heure du bulletin en HH:mm,
 phrase « Pentes de 58 % et plus » (« 30° » en degrés) ; les noms des niveaux (faible, limité, marqué, fort, très fort)
-dans le bulletin. Les niveaux absents du bulletin : fond pâli, chiffre lisible.
+dans le bulletin.
+
+**Les cases des niveaux** (bandeau, fiche, bulletin) :
+
+- un niveau du bulletin : sa couleur pleine, cerclée de 2 dp dans la couleur du texte du bandeau (#122027 en
+  clair, #DDE7EA en sombre), son chiffre #122027 (blanc sur le violet sombre du 5) ;
+- un niveau absent du bulletin, dans les deux thèmes : **sa couleur mêlée à 62 % de blanc** (fond pâli, teinte
+  gardée), un filet de 1 dp noir à 12 %, son chiffre #122027. Échelle B : #FFF8DB, #FFECB6, #FFD29E, #EFACA7, #C3A4BC ;
+  le 1 reste crème, sans vert. Chiffre lisible partout (7,42:1 au moins). Sur le bandeau sombre (#0E4F4B), chaque
+  case pâlie se voit (4,18:1 au moins pour l'échelle B, 4,75:1 pour A, 5,38:1 pour C) ; sur le bandeau clair
+  (#D3EEEC), elle se distingue par sa teinte et son filet. Mêler la couleur au fond sombre à la place du blanc lui
+  faisait perdre sa teinte et sa visibilité (1,06:1 pour le 4 : version précédente des aperçus).
+- c'est l'anneau, pas la couleur, qui dit quels niveaux sont au bulletin : pâlie, une case prend presque la couleur
+  d'un niveau plus bas, présent peut-être. Échelle C (une seule teinte) : le 5 absent a la couleur du 2 présent et le
+  3 absent celle du 1 (1,0:1), le 4 absent est proche du 1 et du 2 (1,1:1) ; échelle B : le 2 absent est proche du 1
+  présent (1,0:1, même jaune pâle) ; échelle A : aucune case pâlie n'approche une couleur pleine.
 
 ### 5.11 Ce que l'application dit (jamais un feu vert)
 

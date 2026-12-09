@@ -3,13 +3,13 @@
 Aperçus : `index.html` (toutes les images, à ouvrir dans un navigateur), une image PNG par écran dans ce dossier et
 son HTML dans `ecrans/`. Spécification : `docs/specs/slope-zone-maps.md`. Rapport : `rapport.md`.
 
-**Cinquième version** (2026-12-08), après le contre-essai de la quatrième (e90cb1d) : PNG en couleurs vraies (la
-palette de la quatrième perdait des teintes : anneau, icône GPS, pistes bleues, contours violets, vignettes), coins
-des dialogues à 18 dp comme dans l'application, barres du système sous le voile de `16` comme sous un dialogue de
-l'application, bandeau aux couleurs du thème en clair et en sombre, frontière tracée à la main en violet plein dans
-`12-Q11D-sans-pays`, « Détails » qui ouvre le bulletin, vrai texte du bandeau de `08-B-ign-niveaux`, hauteur du
-bandeau qui suit son texte, `10-massifs` rangé avec la couche de risque, légendes en pourcents (détail :
-`rapport.md`, § 16 ; la quatrième version : § 15). Captures de l'application 0.4.293, 411 × 914 dp.
+**Sixième version** (2026-12-09), après le contre-essai de la cinquième (4e9a35c) : cases des niveaux absents
+pâlies vers le blanc dans les deux thèmes (en sombre, elles disparaissaient), liste du favori modifié à la hauteur
+de la capture, légende d'IGN Pentes en pourcents avec sa ligne d'opacité, saisie de la pente en pourcents et règle
+d'arrondi entre degrés et pourcents (question 2), bandeau 8 dp sous les pastilles comme dans l'application, bulletin
+ouvert depuis la carte sans onglet allumé, « et + » pour les bornes ouvertes, espaces insécables dans les légendes
+(détail : `rapport.md`, § 17 ; les versions précédentes : § 15 et 16). Captures de l'application 0.4.293,
+411 × 914 dp.
 
 Les étiquettes de chaque image suivent une seule règle, dans cet ordre (`preview_screens.py check` la vérifie) :
 
@@ -73,13 +73,17 @@ montrer le risque), je la dessine dès qu'elle m'arrive.
 
 **2. En quelle unité écrire les pentes ?** Images `02-A-pourcents` (en pourcents), `02-A-panneau` (en degrés).
 Réglages ▸ Unités ▸ « Unité de pente » vaut d'office Pourcents (%), au choix Degrés. 30° = 58 %, 35° = 70 %,
-40° = 84 %, 45° = 100 %, 60° = 173 %. Sont dessinés en pourcents, le réglage par défaut : 02-A-pourcents, la couche
-de risque (05-A, 05-B, 05-C, 05-Q4B, 05-Q5B, 05-Q5C, 06-fiche-risque, 06-bulletin, 10-massifs, 15-calques-B,
-15-calques-A-modifie), 16-premiere-fois et 19-menu-rapide. Sont en degrés : le panneau (02-A-ajout, 02-A-panneau,
-02-A-dialogue, 03-B, 04-C), IGN Pentes (08-ign-bulletin, 15-calques-A, 15-fiche), 05-E et les exemples en degrés de
-la question 13
-(06-sans-bulletin, 20-nuit, 20-sombre) ; la légende de chacun redonne en pourcents chaque pente que l'écran écrit en
-degrés (`preview_screens.py check` le vérifie).
+40° = 84 %, 45° = 100 %, 60° = 173 %. Sont dessinés en pourcents, le réglage par défaut : 02-A-dialogue,
+02-A-pourcents, la couche de risque (05-A, 05-B, 05-C, 05-Q4B, 05-Q5B, 05-Q5C, 06-fiche-risque, 06-bulletin,
+06-sans-bulletin, 10-massifs, 15-calques-B, 15-calques-A-modifie), IGN Pentes (08-ign-bulletin, 15-calques-A,
+15-fiche), 16-premiere-fois et 19-menu-rapide. Sont en degrés : le panneau (02-A-ajout, 02-A-panneau, 03-B, 04-C),
+05-E et les exemples en degrés de la question 13 (20-nuit, 20-sombre) ; la légende de chacun redonne en pourcents
+chaque pente que l'écran écrit en degrés (`preview_screens.py check` le vérifie, comme ces deux listes).
+
+Quel que soit le choix, la pente est **gardée en millièmes de tangente** (70 % → 700, 35° → 700) : on tape un nombre
+entier dans l'unité du réglage, et chaque unité relit ce qu'on y a tapé ; l'autre unité montre la valeur arrondie
+(71 % se lit « 35° »), et changer d'unité ne change rien à la carte. La barre avance d'un pas de l'unité : 1 % de 0 à
+« 173 % et + », ou 1° de 0 à « 60° et + » (spec, § 4.1).
 
 - **A. Suivre le réglage, partout** (recommandé) : pastille, barre, saisie, phrase, légendes de la couche de risque et
   d'IGN Pentes, menu rapide, impression. Un seul réglage pour toutes les pentes de l'application ; qui pense en
@@ -92,14 +96,16 @@ degrés (`preview_screens.py check` le vérifie).
 ## La couche « Risque d'avalanche »
 
 **3. Quelles couleurs pour les niveaux 1 à 5 ?** Images `05-B-couleurs`, `05-A-couleurs`, `05-C-couleurs`,
-`08-ign-bulletin`, `05-E-couleurs` (même lieu, même bulletin). Les niveaux absents du bulletin ont leur fond pâli et
-leur chiffre lisible.
+`08-ign-bulletin`, `05-E-couleurs` (même lieu, même bulletin). Dans la légende, les niveaux du bulletin ont leur
+couleur pleine et un anneau ; les niveaux absents, leur couleur pâlie (mêlée à 62 % de blanc) et un chiffre lisible.
 
 - **B. Échelle chaude, sans vert** (recommandé) : crème, jaune, orange, rouge, violet sombre. Aucun vert, donc rien qui
   dise « vas-y » ; la couleur fonce du 1 au 5, lisible par les daltoniens et en gris.
 - **A. Échelle européenne (EAWS)** : vert-jaune, jaune, orange, rouge, rouge et noir, les couleurs du bulletin. Le 1
   vert se lit « sans danger » ; le jaune pur se voit mal sur la neige.
-- **C. Une seule couleur** : un rouge de plus en plus fort. Deux niveaux voisins se distinguent mal.
+- **C. Une seule couleur** : un rouge de plus en plus fort. Deux niveaux voisins se distinguent mal ; dans la
+  légende, un niveau absent pâli prend la couleur d'un niveau plus bas (le 5 absent celle du 2 présent, le 4 absent
+  presque), et seul l'anneau les distingue.
 - **D. Pas de couche : IGN Pentes selon le bulletin** (question 6). Le niveau n'est que dans la légende.
 - **E. Méthode de réduction** : rouge seulement au-delà de la pente limite du niveau (2 : 40° (84 %), 3 : 35°
   (70 %), 4 : 30° (58 %) sur les versants signalés, 5° de plus ailleurs). Déconseillé : tout ce qui n'est pas rouge
@@ -174,8 +180,8 @@ Pentes, question 6) et `09-neige-propose` (SnowBase Map, question 7).
 `16-premiere-fois`.
 
 - **A. De Météo-France, avec la clé gratuite de chaque utilisateur** (recommandé) : API « Données Publiques BRA » ;
-  chacun crée son compte et colle sa clé dans un nouvel onglet Réglages ▸ Avalanche ; aucune clé dans ToolMap,
-  aucun serveur entre le téléphone et Météo-France. Puis, sans clé, les bulletins européens (Suisse, Italie,
+  chacun crée son compte et colle sa clé dans un nouvel onglet Réglages ▸ Avalanche, comme la clé d'une carte du
+  catalogue ; ToolMap n'en livre aucune, et aucun serveur n'est entre le téléphone et Météo-France. Puis, sans clé, les bulletins européens (Suisse, Italie,
   Autriche…) dans une tâche à part.
 - **B. Par l'API de camptocamp** (`07-Q9B-camptocamp`, bulletins déjà convertis au format européen) : rien à régler
   pour l'utilisateur, mais ToolMap dépendrait d'un service tiers dont les conditions d'usage restent à demander.
@@ -215,8 +221,8 @@ Croquis.)
 
 ## Textes et petites décisions
 
-**13. Les phrases de mise en garde vous conviennent-elles ?** Images `16-premiere-fois` et `05-B-couleurs` (en
-pourcents), `06-sans-bulletin`, `20-nuit`, `20-sombre` (en degrés). Chaque phrase suit l'unité de pente, en
+**13. Les phrases de mise en garde vous conviennent-elles ?** Images `16-premiere-fois`, `05-B-couleurs` et
+`06-sans-bulletin` (en pourcents), `20-nuit` et `20-sombre` (en degrés). Chaque phrase suit l'unité de pente, en
 pourcents par défaut :
 
 | En pourcents (par défaut) | En degrés |

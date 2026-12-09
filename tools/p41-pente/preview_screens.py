@@ -52,7 +52,9 @@ SETS = {
     "B": ["#FFECA0", "#FFCE40", "#FF8800", "#D62418", "#601050"],
     "C": ["#F9D2D2", "#F4B3B3", "#EE8B8B", "#E76262", "#E13A3A"],
 }
-IGN_LEGEND = [("30-35°", "#FAE128"), ("35-40°", "#F0A523"), ("40-45°", "#CD2323"), ("45°{NB}+", "#A02878")]
+# The classes of IGN Pentes, in percent (the default unit); in degrees: 30-35°, 35-40°, 40-45°, 45° et +.
+IGN_LEGEND = [("58-70{NB}%", "#FAE128"), ("70-84{NB}%", "#F0A523"), ("84-100{NB}%", "#CD2323"),
+              ("100{NB}%{NB}et{NB}+", "#A02878")]
 # The real pills of the capture (px): left, top, right, bottom.
 PILL_BOXES = [(32, 31, 429, 116), (32, 132, 505, 216), (32, 232, 379, 316)]
 
@@ -64,6 +66,17 @@ def icon(name, size=24, color="currentColor"):
 
 def esc(text):
     return html.escape(text, quote=False)
+
+
+def tie(text):
+    """French typography of the captions and titles: a no-break space inside « » and between a number and its unit,
+    so that no guillemet nor unit ends or starts a line alone, and a short quotation (16 characters or less, « DD ▾ »)
+    kept on one line."""
+    text = re.sub(r"« ", "«" + NB, text)
+    text = re.sub(r" »", NB + "»", text)
+    text = re.sub(r"(\d) (%|°|m\b|dp\b|px\b|Mo\b|Ko\b|km\b|h\b|s\b)", r"\1" + NB + r"\2", text)
+    return re.sub("«" + NB + r"([^«»<]{1,16}?)" + NB + "»",
+                  lambda m: "«" + NB + m.group(1).replace(" ", NB) + NB + "»", text)
 
 
 CSS = """@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
@@ -170,7 +183,9 @@ box-shadow:0 1px 5px rgba(0,0,0,.22)}
 .hd .ic{position:absolute;top:50%;margin-top:-12px}
 .chips{display:flex;gap:6.9px;padding:16.9px 16px 0 11.4px}
 .chips img{height:33.52px;display:block}
-.sec{font-size:12.4px;line-height:17px;font-weight:500;letter-spacing:.3px;color:var(--mut);padding:14.6px 16.8px 5px}
+/* header to the centre of the first row 114.3 dp, last row centre to the bottom 83.4 dp, button top 40.4 dp under the
+last row centre and 101 dp above the bottom: measured on cartes-et-calques-rando-hiver(-modifie) (round 6, point 2) */
+.sec{font-size:12.4px;line-height:17px;font-weight:500;letter-spacing:.3px;color:var(--mut);padding:13.9px 16.8px 5px}
 .lrow{position:relative;height:56px;display:flex;align-items:center}
 .lrow .dr{position:absolute;left:11.6px;color:#506169}
 .lrow img.th{position:absolute;left:47.2px;width:35.6px;height:35.6px;border-radius:9px}
@@ -182,7 +197,7 @@ overflow:hidden;text-overflow:ellipsis}
 .lrow .ey{position:absolute;left:322.5px;color:var(--tq)}
 .lrow .cv{position:absolute;left:358.3px;color:#3D4D54}
 .lrow.new{background:var(--nw);box-shadow:inset 4px 0 0 var(--nwb)}
-.foot{display:flex;align-items:center;height:49px;margin-bottom:7.2px;padding:0 16px;gap:28px;font-size:13.6px;letter-spacing:.2px;color:var(--on)}
+.foot{display:flex;align-items:center;height:49px;margin-bottom:6.4px;padding:0 16px;gap:28px;font-size:13.6px;letter-spacing:.2px;color:var(--on)}
 .foot span{display:flex;align-items:center;gap:12px}
 .top1{position:relative;display:flex;align-items:center;gap:14px;padding:19.8px 16px 12.2px;min-height:88.3px}
 .top1 img{width:56px;height:56px;border-radius:9px;display:block;flex:none}
@@ -214,7 +229,7 @@ color:var(--tq);font-weight:700;font-size:14.2px;display:flex;align-items:center
 .sld .i1{position:absolute;right:0;top:0;height:16.8px;border-radius:2px 8.4px 8.4px 2px;background:var(--sec)}
 .sld .d1{position:absolute;right:6px;top:6.4px;width:4px;height:4px;border-radius:2px;background:var(--pet)}
 /* banners under the three pills (the place and the style of the alert banner « Arrivée … Compris ») */
-.ban{position:absolute;left:12.2px;width:386.6px;top:129.5px;background:#D3EEEC;border-radius:12px;
+.ban{position:absolute;left:12.2px;width:386.6px;top:128.4px;background:#D3EEEC;border-radius:12px;
 padding:9px 14px 10px 16px;color:var(--on);box-shadow:0 1px 3px rgba(0,0,0,.16)}
 .ban .b1{font-size:16.5px;line-height:22px;font-weight:500;padding-right:80px}
 .ban .b2{font-size:14.5px;line-height:20px;color:var(--on)}
@@ -228,12 +243,12 @@ justify-content:center;color:#122027;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
 .lv span.dim.w{color:#122027}
 .lv span.on{box-shadow:inset 0 0 0 2px #122027}
 .lv span.w{color:#fff}
-.lv.ign span{width:58px}
+.lv.ign span{width:auto;padding:0 7px}
 .lv.ign span.w{color:#fff}
 .ban.dark{background:#0E4F4B;color:#DDE7EA}
 .ban.dark .b2{color:#DDE7EA}.ban.dark .b3{color:#A9BAC1}.ban.dark .act{color:var(--pill)}
 .ban.dark .lv span.on{box-shadow:inset 0 0 0 2px #DDE7EA}
-.ban.dark .lv span.dim{color:#DDE7EA}
+
 .ban.grey{background:#E2ECEF}
 .fabh{position:absolute;left:342.86px;top:659.05px;width:68.57px;height:166.86px}
 .lbl{position:absolute;font-size:12.5px;font-weight:700;color:#122027;background:rgba(255,255,255,.88);
@@ -298,7 +313,7 @@ font-size:14px;font-weight:500;color:var(--on);gap:6px;background:#fff}
 .chip.on.new{background:var(--sec)}
 .kbd{position:absolute;left:0;bottom:0;width:411px;height:337.1px}
 /* the quick menu of the capture menu-point-central: its second line, rewritten */
-.qline{position:absolute;left:90.5px;top:145.5px;width:262px;height:22px;background:#E2ECEE;font-size:14.5px;
+.qline{position:absolute;left:90.5px;top:147px;width:262px;height:22px;background:#E2ECEE;font-size:14.5px;
 line-height:22px;color:#475457;white-space:nowrap;padding-left:2.4px}
 .qline b{color:#122027;font-weight:500;background:var(--nw);box-shadow:inset 0 0 0 1.5px var(--nwb);border-radius:4px;
 padding:0 3px}
@@ -467,12 +482,12 @@ def cond_panel(layer, rows, sentence=None, add=True, body_style=""):
 
 
 def faded(colour, dark=False):
-    """A level absent from the bulletin: its colour 62 % towards white (light theme) or 80 % towards the dark banner
-    (secondaryContainer #0E4F4B: the digit, onSurface #DDE7EA, keeps 4.6:1 at least with the colours of B), computed
-    here as one flat colour (a CSS gradient over it is dithered by the browser)."""
+    """A level absent from the bulletin: its colour 62 % towards white, in both themes, the digit #122027 (7.4:1 at
+    least). On the dark banner (#0E4F4B) each faded chip stays visible (4.18:1 at least with the colours of B) and keeps
+    its hue; mixed towards the dark banner instead, it lost both (round 6, point 1). One flat colour (a CSS gradient over
+    it is dithered by the browser); [dark] is kept for the callers."""
     rgb = [int(colour[i:i + 2], 16) for i in (1, 3, 5)]
-    over, keep = ((14, 79, 75), 0.20) if dark else ((255, 255, 255), 0.38)
-    return "#" + "".join(f"{round(c * keep + o * (1 - keep)):02X}" for c, o in zip(rgb, over))
+    return "#" + "".join(f"{round(c * 0.38 + 255 * 0.62):02X}" for c in rgb)
 
 
 def level_chips(colours, present=(2, 3), white_text=(5,), checker5=False, dark=False):
@@ -560,7 +575,7 @@ def layers_sheet(rows_html, band_title, band_count, drawn, modified=False):
              'alt=""></div>')
     # « Mettre à jour » and « + Nouveau… » under the list once the favourite is changed (piece of the capture).
     buttons = ('<img src="img/boutons-favori-modifie.png" style="display:block;width:373.3px;height:44.2px;'
-               'margin:6px 0 2px 6.8px" alt="">' if modified else "")
+               'margin:10.2px 0 3.6px 6.8px" alt="">' if modified else "")
     foot = (f'<div class="foot"><span>{icon("map", 22)}Cartes disponibles</span>'
             f'<span>{icon("cloud_off", 22)}Hors ligne…</span></div>')
     return (f'<div class="sheet">{hd}{chips}<div class="sec">Du dessus vers le dessous</div>'
@@ -714,35 +729,38 @@ def build():
            "Unité de pente sur « Degrés » ; en pourcents, le réglage par défaut (02-A-pourcents) : « dès 70 % », "
            "barre « 0 % … centre 70 % … 173 % et + », « pentes dès 70 % » dans la phrase. " + APPROX_IGN, g2)
 
+    # Drawn in percent, the default unit (question 2); the caption gives the same window in degrees.
+    rows_pc = (zoom_row(13) + altitude_rows(None) + slope_rows(35, "pct")
+               + aspect_row(["NW", "N", "NE", "E"], "NW à E"))
+    sentence_pc = f"Visible à partir du zoom 13, sur les pentes dès 70{NB}% des versants NW à E seulement."
     dlg_body = (f'<div style="display:flex;gap:16px"><div class="fld focus" style="flex:1"><span class="fl">De</span>'
-                f'35<span class="caret"></span></div><div class="fld" style="flex:1"><span class="ph">À</span></div>'
-                f'</div><div class="help">0 à 60° · vide = sans limite</div>')
+                f'70<span class="caret"></span></div><div class="fld" style="flex:1"><span class="ph">À</span></div>'
+                f'</div><div class="help">0 à 173{NB}% · vide = sans limite</div>')
     # The keyboard takes the bottom 337 dp: the window above it shrinks to 577 dp, the panel keeps its height and
     # pushes the bar up to the top; the map has no room left (capture dialogue-zoom-du-calque: same rule, shorter
     # panel, so some map stays).
     lifted = ('<div class="a" style="left:0;top:0;width:411px;height:577px;overflow:hidden">'
               '<img src="img/nav.png" style="width:411px;height:76.2px;display:block" alt="">'
               '<div style="height:12.2px;background:#d8dde0 url(img/rh-ign-conditions.jpg) 0 -800px/411px 914px">'
-              '</div>' + cond_panel("IGN Pentes (montagne)", rows_a, SENTENCE_A,
+              '</div>' + cond_panel("IGN Pentes (montagne)", rows_pc, sentence_pc,
                                     body_style="height:432px;overflow:hidden") + '</div>')
     screen("02-A-dialogue", "A · Saisie de la pente", ["Proposé", "Q1-A", "Approché : carte"],
            phone(lifted + scrim_dialog("Pente du calque", dlg_body, ["Annuler", "OK"], 161)
                  + '<img class="kbd" src="img/clavier.png" alt="">'),
            "Le crayon de la pastille ouvre la même fenêtre que « Zoom du calque » (capture "
-           "dialogue-zoom-du-calque, mêmes place et taille : 320 × 255 dp, 161 dp du haut) : De / À, aide « 0 à 60° · "
-           "vide = sans limite », Annuler / OK en bleu foncé. Le clavier numérique (pièce de la capture) réduit "
-           "l'écran : le panneau remonte au-dessus de lui avec la barre du bas, comme dans la capture ; plus haut "
-           "que celui de la capture, il ne laisse plus de place à la carte, et sa fin (ET / OU, phrase) défile "
-           "sous le clavier. Le voile (noir à 60 %, comme celui des dialogues de l'application) couvre tout sauf le "
-           "clavier. Ce que l'image suppose, déduit du code sans essai sur l'émulateur : la fenêtre se réduit "
-           "au-dessus du clavier comme dans la capture, le panneau s'arrête au-dessus de lui et son contenu défile "
-           "(colonne à verticalScroll de DisplayConditionsPanel.kt). En pourcents : aide « 0 à 173 % · vide = sans "
-           "limite », champ « 70 », pastille « dès 70 % ».", g2)
+           "dialogue-zoom-du-calque, mêmes place et taille : 320 × 255 dp, 161 dp du haut) : De / À, aide « 0 à "
+           "173 % · vide = sans limite », Annuler / OK en bleu foncé. Dessinée en pourcents, le réglage par défaut ; "
+           "en degrés, aide « 0 à 60° · vide = sans limite », champ « 35 », pastille « dès 35° ». On tape un nombre "
+           "entier, gardé tel quel : la pente est enregistrée en millièmes de tangente (70 % → 700, 35° → 700), "
+           "si bien que chaque unité relit ce qu'on y a tapé (spec, § 4.1). Le clavier numérique (pièce de la "
+           "capture) réduit l'écran : le panneau remonte au-dessus de lui avec la barre du bas, comme dans la "
+           "capture ; plus haut que celui de la capture, il ne laisse plus de place à la carte, et sa fin (ET / OU, "
+           "phrase) défile sous le clavier. Le voile (noir à 60 %, comme celui des dialogues de l'application) "
+           "couvre tout sauf le clavier. Ce que l'image suppose, déduit du code sans essai sur l'émulateur : la "
+           "fenêtre se réduit au-dessus du clavier comme dans la capture, le panneau s'arrête au-dessus de lui et "
+           "son contenu défile (colonne à verticalScroll de DisplayConditionsPanel.kt).", g2)
 
-    rows_pc = (zoom_row(13) + altitude_rows(None) + slope_rows(35, "pct")
-               + aspect_row(["NW", "N", "NE", "E"], "NW à E"))
-    p = cond_panel("IGN Pentes (montagne)", rows_pc,
-                   f"Visible à partir du zoom 13, sur les pentes dès 70{NB}% des versants NW à E seulement.")
+    p = cond_panel("IGN Pentes (montagne)", rows_pc, sentence_pc)
     screen("02-A-pourcents", "A · En pourcents, le réglage par défaut", ["Proposé", "Q1-A", "Q2-A",
                                                                        "Approché : carte"],
            phone(dock(p), "rh-ign-conditions.jpg"),
@@ -796,12 +814,15 @@ def build():
              "(30°) et plus seulement, fortes sur les versants du bulletin (NW à E), pâles ailleurs (question 4). En "
              "pourcents, le réglage par défaut (question 2) : « Pentes de 58 % et plus ». La légende se pose <b>sous "
              "les trois pastilles</b>, à la place et dans le style du bandeau d'alerte « Arrivée … Compris » : + − ⇄ "
-             "et le bas de la carte restent libres. « Détails » ouvre le bulletin du massif (06-bulletin). Niveaux "
-             "absents du bulletin : couleur "
-             "pâlie, chiffre lisible.",
+             "et le bas de la carte restent libres. « Détails » ouvre le bulletin du massif (06-bulletin). Dans la "
+             "légende, les niveaux du bulletin (2 et 3) en couleur pleine cerclée ; les niveaux absents, leur couleur "
+             "mêlée à 62 % de blanc, chiffre sombre, fin filet.",
         "A": "Les couleurs du bulletin européen : le 1 vert-jaune se lit « sans danger », le 2 jaune pur se voit mal "
              "sur la neige claire de SnowBase Map. Le 5 en damier rouge et noir, comme sur l'échelle européenne.",
-        "C": "Un rouge de plus en plus fort : le 2 et le 3 se distinguent mal, surtout sous IGN Pentes.",
+        "C": "Un rouge de plus en plus fort : le 2 et le 3 se distinguent mal, surtout sous IGN Pentes. Dans la "
+             "légende, une case pâlie prend la couleur d'un niveau plus bas : le 5 absent a celle du 2 présent "
+             "(contraste 1,0:1), le 4 absent en est proche (1,1:1) ; seul l'anneau dit quels niveaux sont au "
+             "bulletin.",
     }
     names = {"B": "Échelle chaude, sans vert", "A": "Échelle européenne (EAWS)", "C": "Une seule couleur"}
     for key, tag in (("B", ["Proposé", "Q3-B", "Q4-A", "Q5-A", "Q13-A", "Approché : carte"]),
@@ -865,7 +886,7 @@ def build():
            "minimale</b> seulement si la question 4 choisit C : 58 % (30°) par défaut, réglable de 47 % à 70 % (25° "
            "à 35°). Séparateurs comme dans la fiche réelle : d'un bord à l'autre sous la ligne du haut et sous "
            "l'Opacité, à 16 dp du bord ailleurs. La fiche monte jusqu'à 183 dp : elle passe sur le bandeau de la "
-           "couche (129,5 à 256,5 dp), comme aujourd'hui toute feuille sur les bandeaux du haut de la carte, et on "
+           "couche (128,4 à 255,4 dp), comme aujourd'hui toute feuille sur les bandeaux du haut de la carte, et on "
            "n'en voit plus que le titre et les chiffres ; il revient en entier quand elle se ferme. Sa ligne Bulletin "
            "en redit l'essentiel.", g3)
 
@@ -888,14 +909,15 @@ def build():
         '</div></div>'
         + frow("open", "Bulletin complet", "Le texte de Météo-France, avec les avalanches attendues")
         + frow("download", "Mettre à jour", "Reçu le 8 déc. à 16:12", end=None) + '<div class="end"></div></div>')
-    screen("06-bulletin", "Le bulletin, depuis la fiche ou « Détails »", ["Proposé", "Q5-A", "Approché : carte"],
-           phone(risk_banner("B", unit="pct") + bulletin, "rh-risque-B-cartes.jpg"),
+    screen("06-bulletin", "Le bulletin, ouvert par « Détails »", ["Proposé", "Q5-A", "Approché : carte"],
+           phone(risk_banner("B", unit="pct") + bulletin, "rh-risque-B.jpg"),
            "Le bulletin en clair, heures en HH:mm. « Dans la journée » : la carte garde le niveau le plus fort de la "
            "journée (question 5, A). « Bulletin complet » ouvre le texte de Météo-France. On l'ouvre par « Détails » "
-           "du bandeau, en touchant un massif ou par la ligne « Bulletin du Mont-Blanc » de la fiche ; ← revient "
-           "d'où l'on vient (la carte, ou la fiche). La "
-           "feuille s'arrête à 370 dp : le bandeau de la carte (129,5 à 256,5 dp) reste visible au-dessus d'elle, "
-           "sous les pastilles.", g3)
+           "du bandeau (l'image), en touchant un massif ou par la ligne « Bulletin du Mont-Blanc » de la fiche ; ← "
+           "revient d'où l'on vient (la carte, ou la fiche). Ouvert depuis la carte, il n'allume aucun onglet de la "
+           "barre du bas : Cartes ne s'allume que pendant la liste et les fiches, comme aujourd'hui ; ouvert depuis "
+           "la fiche, Cartes reste allumé. La feuille s'arrête à 370 dp : le bandeau de la carte (128,4 à 255,4 dp) "
+           "reste visible au-dessus d'elle, sous les pastilles.", g3)
 
     screen("06-sans-bulletin", "Pas de bulletin valable", ["Proposé", "Q13-A", "Approché : carte"],
            phone(banner("Bulletin du 7 déc. expiré", [
@@ -929,9 +951,12 @@ def build():
         f'<span class="on{" w" if i >= 2 else ""}" style="background:{c}">{esc(t.format(NB=NB))}</span>'
         for i, (t, c) in enumerate(IGN_LEGEND)) + '</div>')
     ign_banner = banner("IGN Pentes · bulletin Mont-Blanc", [
-        ("b2", f"Versants NW à E : 75{NB}% au-dessus de 2200{NB}m (niveau 3), 55{NB}% en dessous ; 30{NB}% ailleurs"),
+        ("b2", f"Opacité : 75{NB}% sur les versants NW à E au-dessus de 2200{NB}m (niveau 3), 55{NB}% en dessous ; "
+               f"30{NB}% ailleurs"),
         ("b3", "Météo-France, 8 déc. à 16:00 · les couleurs disent la pente")], ign_leg)
-    ign_pct = "Légende en degrés, celle d'IGN ; en pourcents, le réglage par défaut : 58-70 %, 70-84 %, 84-100 %, 100 % et +. "
+    ign_pct = ("Légende en pourcents, le réglage par défaut (58-70 %, 70-84 %, 84-100 %, 100 % et +) ; en degrés, "
+               "celle d'IGN : 30-35°, 35-40°, 40-45°, 45° et +. "
+               "La ligne nomme l'opacité, comme la fiche (« Opacité … 30 % ») : ses pourcents ne sont pas des pentes. ")
     screen("08-ign-bulletin", "A · IGN Pentes selon le bulletin", ["Proposé", "Q3-D", "Q6-A", "Approché : carte"],
            phone(ign_banner, "rh-ign-bulletin.jpg"),
            "IGN Pentes garde ses couleurs (elles disent la pente) ; le bulletin règle seulement son opacité. Les "
@@ -943,8 +968,8 @@ def build():
                level_chips(SETS["B"])), "rh-ign-niveaux.jpg"),
            "Les pentes d'IGN Pentes prennent la couleur du niveau, aux opacités de A (75 % sur les versants NW à E "
            "au-dessus de 2200 m, 55 % en dessous, 30 % ailleurs) : la même carte voudrait dire tantôt la pente, "
-           "tantôt le risque, et ses quatre classes (58-70 %, 70-84 %, 84-100 %, 100 % et plus ; en degrés 30-35°, "
-           "35-40°, 40-45°, 45° et plus) disparaissent. Le bandeau dit les niveaux, comme celui de la couche de "
+           "tantôt le risque, et ses quatre classes (58-70 %, 70-84 %, 84-100 %, 100 % et + ; en degrés 30-35°, "
+           "35-40°, 40-45°, 45° et +) disparaissent. Le bandeau dit les niveaux, comme celui de la couche de "
            "risque. <span class=w>Carte calculée comme A, IGN Pentes recoloré là où il dessine.</span>", g4)
 
     screen("09-neige-actuel", "SnowBase Map aujourd'hui", ["Aujourd'hui", "Q7-B", "Capture"],
@@ -1003,14 +1028,16 @@ def build():
            "dans l'application : StackRows.kt), « Mettre à jour » et « + Nouveau… » (puce et "
            "boutons : pièces de cette capture). « Mettre à jour » range la couche dans le favori de l'utilisateur. "
            "Un seul bandeau, celui de la couche de risque, la plus haute de la pile qui en a un ; la liste, plus "
-           "longue, monte jusqu'à 218 dp et passe dessus : on n'en voit plus que le haut. "
+           "longue d'une ligne que celle de la capture (56 dp), monte jusqu'à 213,7 dp et passe dessus : on n'en "
+           "voit plus que le titre, les chiffres et la ligne du niveau ; la quatrième ligne passe sous le bord de la "
+           "feuille. "
            "<span class=w>Carte : celle de 15-calques-A, la couche de risque de 05-B au-dessus.</span>", g4)
     fiche15 = ('<div class="sheet">' + head("IGN Pentes (montagne)", "Rando Hiver · 1re carte sur 5", back=True)
                + '<div class="top1"><img src="img/vignette-ign-pentes-grande.png" alt=""><div><div class="tt">'
                  'Actif au zoom 14</div><div class="ts">Visible à partir du zoom 13</div></div>'
                  '<span class="sw" style="top:33px"></span></div>'
                + opacity_block(30, 0.30)
-               + frow("warning", "Selon le bulletin", "75 % ou 55 % sur les versants du bulletin, 30 % ailleurs",
+               + frow("warning", "Selon le bulletin", "Opacité 75 % ou 55 % sur les versants du bulletin, 30 % ailleurs",
                       end=None, new=True, extra='<span class="sw" style="top:50%;margin-top:-16px"></span>',
                       style="padding-right:84px", full=True)
                + frow("tune", "Conditions d" + Q + "affichage", "À partir du zoom 13 · toutes altitudes")
@@ -1022,7 +1049,7 @@ def build():
            "La fiche réelle (01-actuel-fiche) et une ligne nouvelle, <b>Selon le bulletin</b> (marquée en vert), sous "
            "l'opacité qu'elle fait varier. Tout le reste est le texte d'aujourd'hui ; séparateurs comme dans la "
            "fiche réelle : d'un bord à l'autre sous la ligne du haut et sous l'Opacité, à 16 dp du bord ailleurs. "
-           "La fiche monte jusqu'à 251 dp : elle passe sur le bas du bandeau d'IGN Pentes (129,5 à 258,5 dp), comme "
+           "La fiche monte jusqu'à 251 dp : elle passe sur le bas du bandeau d'IGN Pentes (128,4 à 257,4 dp), comme "
            "aujourd'hui toute feuille sur les bandeaux du haut de la carte ; il revient en entier quand elle se "
            "ferme. " + ign_pct + rando_bulletin, g4)
 
@@ -1067,9 +1094,10 @@ def build():
            phone(settings),
            "Un onglet <b>Avalanche</b> de plus dans Réglages, entre Alertes et Stockage ; les onglets sont ceux de la "
            "capture reglages-onglets-fin, défilés jusqu'au bout, à leur taille et à leurs écarts. Barre d'état, "
-           "barre du haut et barre de gestes : pièces des captures. Le seul réglage de l'application qui demande "
-           "une clé : chacun crée la sienne, aucune clé dans ToolMap. On y arrive aussi par la première activation "
-           "(16) et par le bandeau « clé absente ».", g5)
+           "barre du haut et barre de gestes : pièces des captures. La clé se règle comme celle d'une carte du "
+           "catalogue qui en demande une (« Cette carte demande une clé gratuite, à créer sur … Elle reste sur ce "
+           "téléphone. ») : chacun crée la sienne, elle reste sur le téléphone, et ToolMap n'en livre aucune pour "
+           "les bulletins. On y arrive aussi par la première activation (16) et par le bandeau « clé absente ».", g5)
     screen("07-Q9B-camptocamp", "Q9 B · Par l'API de camptocamp", ["Proposé", "Q9-B"],
            phone(settings_page("camptocamp.org · bulletins de Météo-France au format européen", key=False,
                                others="Suisse, Italie, Autriche… : par la même source", dim_others=False)),
@@ -1333,7 +1361,7 @@ def page(body, title):
 
 def card(s):
     return (f'<div class="card"><div class="tags">{tagline(s["tags"])}</div><h1><span class="no">{s["num"]}'
-            f'</span>{esc(s["title"])}</h1>{s["body"]}<p class="cap">{s["cap"]}</p></div>')
+            f'</span>{esc(tie(s["title"]))}</h1>{s["body"]}<p class="cap">{tie(s["cap"])}</p></div>')
 
 
 def write():
@@ -1376,7 +1404,7 @@ def write_index():
             groups.append((s["group"], []))
         groups[-1][1].append(s)
     parts = ['<div class="idx"><h1 style="font-size:24px">P41.1 et P41.2 — pente, avalanche, zone, saison : '
-             'aperçus</h1><p class="cap">Cinquième version, sur les captures réelles de l' + Q + 'application '
+             'aperçus</h1><p class="cap">Sixième version, sur les captures réelles de l' + Q + 'application '
              '(411 × 914 dp, 0.4.293). Chaque image ouvre son écran HTML. Questions : <code>questions.md</code> ; '
              'rapport : <code>rapport.md</code> ; spécification : <code>docs/specs/slope-zone-maps.md</code>.</p>']
     for title, items in groups:
@@ -1386,7 +1414,7 @@ def write_index():
             parts.append(f'<a href="ecrans/{s["name"]}.html" style="text-decoration:none;width:230px">'
                          f'<img src="{s["name"]}.png" style="width:230px;display:block;border-radius:6px;'
                          f'box-shadow:0 0 0 1px #B7C6CC" alt=""><div class="cap" style="margin-top:6px"><b>'
-                         f'{esc(s["name"])}</b> · {esc(s["title"])}</div></a>')
+                         f'{esc(s["name"])}</b> · {esc(tie(s["title"]))}</div></a>')
         parts.append("</div>")
     parts.append("</div>")
     with open(os.path.join(OUT, "index.html"), "w") as f:
@@ -1499,7 +1527,9 @@ def check():
     image is shown by a question; the tags follow the one rule (the choices an image shows are those of the questions
     that name it, each with its letter, after « Recommandé » if it is the first choice of its question, after
     « Variante » if not); every slope given in degrees and in percent agrees (100 tan); every slope a screen writes in
-    degrees is also given in percent by its caption; the example bulletin is the same everywhere."""
+    degrees is also given in percent by its caption; the unit questions.md says a screen is drawn in (the lists of
+    question 2, the « (en pourcents) » and « (en degrés) » after image names) is the one its slopes are drawn in; the
+    example bulletin is the same everywhere."""
     pngs = sorted(f[:-4] for f in os.listdir(OUT) if f.endswith(".png"))
     texts = {name: open(path, encoding="utf-8").read() for name, path in (
         ("questions.md", os.path.join(OUT, "questions.md")), ("rapport.md", os.path.join(OUT, "rapport.md")),
@@ -1563,6 +1593,38 @@ def check():
                 if not re.search(rf"(?<![\d,]){pct}(?:[ \u202f\u00a0]?%|\s?(?:[-–]|à)\s?\d+[ \u202f\u00a0]?%)",
                                  cap):
                     problems.append(f"{name}: its {where} writes {d:g}°, its caption does not give {pct} %")
+
+    # The unit of each screen: degrees if it writes a slope in degrees, else percent if it writes a percentage (the
+    # opacities of IGN Pentes sit next to its classes in percent), else none.
+    unit = {}
+    for name, (tags, body, cap) in screens.items():
+        if degrees_in(body):
+            unit[name] = "degrés"
+        elif re.search(r"\d[ \u202f\u00a0]?%", body):
+            unit[name] = "pourcents"
+
+    def resolve(tok):
+        return [tok] if tok in screens else [n for n in screens if n.startswith(tok + "-")]
+
+    q_text = texts["questions.md"]
+    for m in re.finditer(r"((?:`[^`]+`(?:,\s|\set\s)?)+)\s\(en (pourcents|degrés)\)", q_text):
+        for tok in re.findall(r"`(\d\d-[\w-]+)`", m.group(1)):
+            for n in resolve(tok):
+                if unit.get(n) != m.group(2):
+                    problems.append(f"questions.md: {n} « (en {m.group(2)}) », drawn in {unit.get(n, 'no unit')}")
+    m = re.search(r"Sont dessinés en pourcents[^:]*:(.*?)\.\s+Sont en degrés\s*:(.*?)[;.]", q_text, re.S)
+    if not m:
+        problems.append("questions.md: no lists of the screens in percent and in degrees")
+    else:
+        listed = {}
+        for u, part in zip(("pourcents", "degrés"), m.groups()):
+            for tok in re.findall(r"\b(\d\d-[A-Za-z][\w-]*)", part):
+                for n in resolve(tok):
+                    listed.setdefault(n, []).append(u)
+        for n in sorted(set(listed) | set(unit)):
+            if listed.get(n) != [unit[n]] if n in unit else True:
+                problems.append(f"questions.md, question 2: {n} listed in {listed.get(n, 'no list')}, drawn in "
+                                f"{unit.get(n, 'no unit')}")
 
     sp_ = r"[   ]?"
     pairs = 0

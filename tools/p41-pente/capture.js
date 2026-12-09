@@ -3,6 +3,9 @@
 // With --boxes, also writes where each banner (.ban) and sheet of a screen lies, in dp from the top of the screen.
 // With --phone <scale>, shoots the .phone element alone at that device scale (2.625 = the 1080 x 2400 px of the
 // captures), for the calibration pages ecrans/_calib-*.html.
+// Also reports, for the title and the caption of each card, a guillemet alone at the end (« ) or at the start ( »)
+// of a line, a short quotation (16 characters or less, « DD ▾ ») cut over two lines, and a % or ° alone at the start
+// of a line (the generator ties them with no-break spaces).
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -27,6 +30,7 @@ const path = require('path');
     viewport: { width: phoneScale ? 411 : 960, height: phoneScale ? 914 : 1100 },
     deviceScaleFactor: phoneScale || 2,
   });
+  let typoProblems = 0;
   for (const f of files) {
     await page.goto('file://' + path.join(dir, f), { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
@@ -43,8 +47,48 @@ const path = require('path');
         });
       });
     }
+    const typo = phoneScale ? [] : await page.evaluate(() => {
+      const found = [];
+      for (const el of document.querySelectorAll('.card > h1, .card > .cap')) {
+        const chars = [];
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          for (let i = 0; i < n.data.length; i++) {
+            const r = document.createRange();
+            r.setStart(n, i);
+            r.setEnd(n, i + 1);
+            const rect = r.getClientRects()[0];
+            if (rect) chars.push({ c: n.data[i], top: rect.top });
+          }
+        }
+        const seen = (from, step) => {
+          for (let j = from + step; j >= 0 && j < chars.length; j += step) if (!/\s/.test(chars[j].c)) return chars[j];
+          return null;
+        };
+        const around = (i) => chars.slice(Math.max(0, i - 24), i + 8).map((x) => x.c).join('');
+        chars.forEach((ch, i) => {
+          const next = seen(i, 1);
+          const prev = seen(i, -1);
+          if (ch.c === '«' && next && next.top > ch.top + 3) found.push(`« ends a line: ${around(i)}`);
+          if (ch.c === '»' && prev && prev.top + 3 < ch.top) found.push(`» starts a line: ${around(i)}`);
+          if ((ch.c === '%' || ch.c === '°') && prev && /\d/.test(prev.c) && prev.top + 3 < ch.top) {
+            found.push(`${ch.c} starts a line: ${around(i)}`);
+          }
+          if (ch.c === '«') {
+            const end = chars.findIndex((x, j) => j > i && x.c === '»');
+            if (end > i && end - i - 1 <= 16 && chars[end].top > ch.top + 3) {
+              found.push(`short quotation cut: ${chars.slice(i, end + 1).map((x) => x.c).join('')}`);
+            }
+          }
+        });
+      }
+      return found;
+    });
+    typo.forEach((t) => console.log(`${f}: ${t}`));
+    typoProblems += typo.length;
     console.log(f);
   }
+  if (!phoneScale) console.log(typoProblems ? `${typoProblems} typography problems` : 'typography: no problem');
   await browser.close();
   if (boxesFile) fs.writeFileSync(boxesFile, JSON.stringify(boxes, null, 1));
 })();
