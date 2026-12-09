@@ -11,6 +11,7 @@ from PIL import Image, ImageFilter
 
 src, out = sys.argv[1], sys.argv[2]
 H = 63  # 24 dp at 2.625 px/dp
+GREEN = np.array([24.0, 204.0, 71.0])  # the battery's body, #18CC47 on the captures
 lum = lambda a: a @ np.array([0.299, 0.587, 0.114])
 
 
@@ -34,8 +35,8 @@ def make(name, glyph, ranges, outname):
     else:
         a = (lf - lb) / (255 - lb)
     a = a.clip(0, 1)
-    # the battery: green body
-    green = np.array([39.0, 196.0, 79.0])
+    # the battery: green body, #18CC47 on every capture
+    green = GREEN
     isg = (im[..., 1] - np.maximum(im[..., 0], im[..., 2])) > 30
     gd = green[None, None] - B
     ag = (((im - B) * gd).sum(-1) / (gd * gd).sum(-1)).clip(0, 1)
@@ -65,7 +66,7 @@ rgba = make('waypoint-fiche-menu.jpg', 0, [(4, 205), (740, 1012)], 'barre-etat-f
 # the same bar in white glyphs, for the black screens opened from the fiche (camera, viewer): Android draws light icons
 # over a dark background; the battery keeps its green
 white = rgba.copy()
-notgreen = ~((white[..., 0] == 39) & (white[..., 1] == 196) & (white[..., 2] == 79))
+notgreen = ~(white[..., :3] == GREEN).all(-1)
 white[notgreen, :3] = 255
 Image.fromarray(np.clip(white, 0, 255).round().astype(np.uint8), 'RGBA').save(out + 'barre-etat-fiche-blanche.png', optimize=True)
 make('waypoint-fiche-sombre.jpg', 255, [(36, 300), (740, 1012)], 'barre-etat-fiche-sombre.png')

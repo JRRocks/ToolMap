@@ -149,7 +149,9 @@
     const k = kind || 'text';
     const bg = { text: 'transparent', outlined: 'transparent', tonal: t.secC, filled: t.primary, disabled: t.dark ? 'rgba(221,231,234,.12)' : 'rgba(18,32,39,.12)' }[k];
     const fg = { text: q.c || t.primary, outlined: q.c || t.primary, tonal: t.onSecC, filled: t.onPrimary, disabled: t.dark ? 'rgba(221,231,234,.38)' : 'rgba(18,32,39,.38)' }[k];
-    const border = k === 'outlined' ? `border:1px solid ${q.border || t.outline};` : '';
+    // the outline of an OutlinedButton of the app: 1.5 dp of primary (Controls.kt outlinedBorder), drawn inside the
+    // button as an inset shadow (a border of 1.5 px is drawn 1 dp wide by the renderer of the PNG)
+    const border = k === 'outlined' ? `box-shadow:inset 0 0 0 1.5px ${q.border || t.primary};` : '';
     const icon = q.icon ? `<div style="margin-right:8px;display:flex">${ic(q.icon, fg, 18)}</div>` : '';
     return `<div style="flex:none;height:40px;${q.w ? `width:${q.w}px;` : ''}padding:0 ${k === 'text' ? 12 : 16}px;box-sizing:border-box;border-radius:12px;${border}background:${bg};display:flex;align-items:center;justify-content:center">${icon}<div style="${tcss('labelLarge', fg)};white-space:nowrap">${label}</div></div>`;
   }

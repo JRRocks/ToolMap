@@ -124,8 +124,8 @@ Viseur plein écran (CameraX `Preview` + `ImageCapture`, aperçu `02-viseur.png`
   photo sera notée « direction imprécise » ». Une photo prise alors garde sa direction avec `bearingQuality = ROUGH` ;
 - après la prise (aperçu `02-viseur-garder.png`) : la photo figée, la pastille « 344° N · notée », la ligne « Photo 4
   de « Aiguille du Midi » · direction 344° N », et deux boutons de l'application (40 dp, coins de 12 dp) :
-  « **Reprendre** » (contour blanc, à gauche) et « **Garder** » (tonal, à droite). Garder enregistre et revient au
-  viseur pour la suivante ; ✕ revient à la fiche.
+  « **Reprendre** » (contour blanc de 1,5 dp, l'épaisseur des boutons à contour de l'application, à gauche) et
+  « **Garder** » (tonal, à droite). Garder enregistre et revient au viseur pour la suivante ; ✕ revient à la fiche.
 
 Direction mesurée **au déclenchement** : moyenne circulaire des mesures de la dernière demi-seconde, axe de l'objectif
 arrière (et non le haut du téléphone : matrice de rotation remappée par `SensorManager.remapCoordinateSystem(AXIS_X,

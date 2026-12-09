@@ -119,9 +119,18 @@
   S['02-dialogue-actuel'] = () => P.cap(MOD);
   S['02-dialogue'] = () => P.cap(MOD) + modDialog();
   S['02-dialogue-clavier'] = () => {
-    // The keyboard is out (Nom touched): the map gets shorter, its + and − and the bar of the app go up with it.
-    const up = 825.9 - 489.5;
-    return P.mapLayer({ dialog: true, scrim: false, dy: -168 }) + P.patch(P.SUR, 352, 718, 50, 104, 352, 718 - up) + P.scrim() +
+    // The keyboard is out (Nom touched), over the map of 02-dialogue (waypoint-modifier-dialogue.jpg, under its scrim):
+    // the map gets shorter and keeps its centre, as on nouveau-waypoint-clavier.jpg, whose box gives the position of its
+    // dialog; it goes up by half of what it loses, (825.9 − 489.5) / 2 = 168.2 dp. Its boxes stay at the top (the same
+    // texts: « 45.87861, 6.88750 »), its + and − go up with the bar of the app (336.4 dp). The boxes: pills of 32 dp,
+    // corners of 12 dp; the buttons: discs of 22 dp, centred at x 377.14 (y 743.5 and 796.5 on the capture), taken with
+    // the shadow under them and not the map around them. A road name runs along the rim of the + on the capture: the +
+    // gets the rim and the shadow of the −, and only its inside from its own disc.
+    const up = 825.9 - 489.5, PLUS_Y = 743.5, MINUS_Y = 796.5;
+    const pill = (y, x1) => P.cap(MOD, 0, 0, `clip-path:inset(${y}px ${CW - x1}px ${CH - y - 32}px 12.19px round 12px)`);
+    const minusDisc = (to) => P.cap(MOD, 0, to - MINUS_Y - up, `clip-path:circle(23.5px at 377.14px ${MINUS_Y + 1.5}px)`);
+    const zoom = minusDisc(PLUS_Y) + P.cap(MOD, 0, -up, `clip-path:circle(21.6px at 377.14px ${PLUS_Y}px)`) + minusDisc(MINUS_Y);
+    return P.cap(MOD, 0, -up / 2) + pill(12.19, 162.67) + pill(50.29, 214.48) + pill(88.38, 136.76) + zoom +
       P.patch(P.KB, 0, 489.5, CW, CH - 489.5, 0, 489.5) +
       modDialog({ y1: P.KB_TOP, nameOpts: { focus: true, caret: true } });
   };
@@ -165,7 +174,7 @@
       h += `<div style="position:absolute;left:0;width:${CW}px;top:690px;text-align:center;${tcss('bodyMedium', 'rgba(255,255,255,.85)')}">Photo 4 de « Aiguille du Midi » · direction 344° N</div>` +
         // the buttons of the app (40 dp, 12 dp corners): outlined in white on the dark view, tonal
         `<div style="position:absolute;left:24px;right:24px;top:746px;display:flex;justify-content:space-between">${
-          P.btn(L, 'Reprendre', 'outlined', { icon: 'replay', c: '#FFFFFF', border: 'rgba(255,255,255,.6)' })}${P.btn(L, 'Garder', 'tonal', { icon: 'check' })}</div>`;
+          P.btn(L, 'Reprendre', 'outlined', { icon: 'replay', c: '#FFFFFF', border: '#FFFFFF' })}${P.btn(L, 'Garder', 'tonal', { icon: 'check' })}</div>`;
     }
     return h + fill(151.6, 900.6, 107.8, 3.8, 'rgba(255,255,255,.85)', 'border-radius:2px');
   }
@@ -379,6 +388,13 @@
     h += P.patch(BK, 0, 561.05, CW, 36.19, 0, y) + P.patch(BK, 16, 597.24, 379.43, 821.24 - 597.24, 16, y + 36.19, 'border-radius:14px 14px 0 0');
     const rowAt = (src, k) => P.patch(BK, 24, src + 8, 268, 42, 24, 653 + dy + k * 57.14 + 8);
     h += rowAt(767.29, 0) + rowAt(653, 1) + rowAt(710.14, 2);
+    // Each bar is the weight of its map against the heaviest, 3 % at least (BackupScreen.kt: share = bytes / heaviest,
+    // MAP_BAR_MIN): Terrarium, 296 Ko against 7,2 Mo, fills 4,1 % of the 120 dp, 1,3 dp more than the 3 % of the capture;
+    // SnowBase and IGN stay at 3 %. The fill of the capture is lengthened from 78 dp (past its rounded end), in the
+    // outline colour, on the bar of the capture: 39,09 dp under the top of the row, in the patch of the row, which the
+    // renderer puts on a whole dp like any box (the fill too: a translation of the rest puts it on the bar).
+    const barTop = Math.round(653 + dy + 8) - 8 + 39.09, barEnd = 76 + 120 * Math.max(0.03, 296 / 7230);
+    h += fill(78, Math.round(barTop), barEnd - 78, 4, t.outline, `transform:translateY(${(barTop - Math.round(barTop)).toFixed(2)}px)`);
     const val = (yy, v) => fill(296, yy + 615 - 597.24 - 2, 48, 20, '#FFFFFF') + `<div style="position:absolute;right:${CW - 343.43}px;top:${yy + 615 - 597.24}px;${tcss('bodyMedium', t.on2)}">${v}</div>`;
     const r0 = 597.24 + dy;
     h += val(r0, '7,2 Mo') + val(r0 + 57.14, '296 Ko') + val(r0 + 2 * 57.14, '192 Ko') + val(r0 + 3 * 57.14, '156 Ko');
@@ -420,10 +436,15 @@
     tx(56.6, 61.9, `7 traces · aucun itinéraire · ${n} waypoints`, 'bodySmall', t.dark ? '#B4C7CF' : '#C9D6DC');
   /** A row of the list as TracksScreen.kt lays it: a line on top, the mark in its 40 dp box (the line of a track in its
    *  colour, 26 dp, a pale halo at night; the disc of a waypoint, 32 dp), the name over its figures, the eye, the ⋮; a
-   *  root item 20 dp to the left of an item of the folder. hl: the row just created. */
-  function libRow(t, y, r, last) {
+   *  root item 20 dp to the left of an item of the folder. hl: the row just created. dy: where the list lies on the
+   *  screen (whole dp); the line, 1 dp, is put on a whole dp of the screen, where the capture's line of 3 px has its
+   *  middle: the renderer of the PNG puts every edge on a whole dp, and a line of 1.14 dp became 1 or 2 dp by its
+   *  place. first: the row that follows the captured ones, whose fill starts 1 dp higher to cover the capture's own
+   *  line under it (a single line at the junction). */
+  function libRow(t, y, r, last, dy, first) {
     const x = r.root ? -20 : 0, card = t.dark ? D.sheet : '#FFFFFF', line = t.dark ? '#2D4047' : '#D9DDE0';
-    let h = fill(12.19, y, 387.05, ROW, r.hl ? t.secC : card, last ? 'border-radius:0 0 14px 14px' : '') + fill(12.19, y - 0.4, 387.05, 1.14, line);
+    const ly = Math.round(y - 0.4 + 1.14 / 2 - 0.5 + dy) - dy, top = first ? ly - 1 : ly;
+    let h = fill(12.19, top, 387.05, y + ROW - top, r.hl ? t.secC : card, last ? 'border-radius:0 0 14px 14px' : '') + fill(12.19, ly, 387.05, 1, line);
     if (r.track) {
       if (t.dark) h += box(50.1 + x, y + 14.6, 29, 29, '', ic('polyline', 'rgba(255,255,255,.55)', 29));
       h += box(51.6 + x, y + 16.1, 26, 26, '', ic('polyline', r.track, 26));
@@ -444,9 +465,13 @@
     const f = t.dark ? BS : BL, n = 11 + q.more.length;
     let dy = q.top - TOP_NOW - q.scroll;
     if (q.end) dy = q.foot - (ROW0 + n * ROW + (q.endPad || 88));
-    const inner = libClean(t.dark) + q.more.map((r, i) => libRow(t, ROW0 + (11 + i) * ROW, r, i === q.more.length - 1)).join('');
+    // the list and its clip on whole dp, where the renderer puts them anyway, so that the lines of the rows are placed
+    // against the capture as it is drawn
+    dy = Math.round(dy);
+    const clipTop = Math.round(q.top);
+    const inner = libClean(t.dark) + q.more.map((r, i) => libRow(t, ROW0 + (11 + i) * ROW, r, i === q.more.length - 1, dy, i === 0)).join('');
     const html = P.patch(f, 0, 0, CW, q.top, 0, 0) + libCount(t, 7 + q.more.filter((r) => r.root).length) + fill(0, q.top, CW, CH - q.top, t.bg) +
-      `<div style="position:absolute;left:0;top:${q.top}px;width:${CW}px;height:${q.foot - q.top}px;overflow:hidden"><div style="position:absolute;left:0;top:${dy - q.top}px;width:${CW}px;height:${ROW0 + (n + 2) * ROW}px">${inner}</div></div>` +
+      `<div style="position:absolute;left:0;top:${clipTop}px;width:${CW}px;height:${q.foot - clipTop}px;overflow:hidden"><div style="position:absolute;left:0;top:${dy - clipTop}px;width:${CW}px;height:${ROW0 + (n + 2) * ROW}px">${inner}</div></div>` +
       (q.foot === FOOT ? P.gestureBar(t) : '');
     return { html, dy };
   }
@@ -662,18 +687,24 @@
    *  menu closed). */
   const DL = 'telechargements-menu.jpg';
   S['13-telechargements-actuel'] = () => P.cap(DL);
-  /** Q15 A: the menu of the capture one item longer (44.5 dp): its lower edge and shadow moved down, white between, its
-   *  edges copies of a straight band of the capture's own edges, then « Effacer ses tuiles » laid out as the item above
-   *  (icon box at 157.1, texts at 193.1, glyphs measured on the capture). */
+  /** Q15 A: the menu of the capture one item longer. An item is 48 dp: DownloadScreen.kt draws a DropdownMenuItem of
+   *  Material 3 (48 dp at least; its two lines take 36) in a menu with 8 dp above and under its items; on the capture
+   *  the card of one item runs from y 186.7 to 250.5 (63.8 dp). Its lower edge and shadow moved down by 48 dp, white
+   *  between, its edges copies of a straight band of the capture's own edges, then « Effacer ses tuiles » laid out as
+   *  the item above, 48 dp under it (icon box at x 157.1, texts at x 193.1; on the capture, the glyphs of « Retirer de
+   *  la liste » start at y 205.0, its icon's box at y 207). */
   S['13-telechargements-menu'] = () => {
     // Card sides: copies of the band y 220–236, where both edges are straight (from y 215.5 to 237 in the capture), from
     // y 236 down under the lower edge, each overlapping the previous one; clipped captures, so no kink where they meet.
-    const band = (x, y, w, h, ty) => P.clipCap(DL, x, y, w, h, x, ty);
+    const ITEM = 48, band = (x, y, w, h, ty) => P.clipCap(DL, x, y, w, h, x, ty);
     let side = '';
-    for (let y = 236; y < 287; y += 15) side += band(136, 220, 11, 16, y) + band(391, 220, 13, 16, y);
-    return P.cap(DL) + fill(147, 242.7, 244, 44.5, '#FFFFFF') + side + band(136, 238.7, 268, 26, 286.7) +
-      box(157.1, 254.7, 24, 24, '', ic('layers_clear', L.on2, 24)) +
-      tx(193.1, 248.9, 'Effacer ses tuiles', 'labelLarge', L.on) + tx(193.1, 268.8, '299 Ko ; les autres zones restent', 'bodySmall', L.on2);
+    for (let y = 236; y < 238.7 + ITEM; y += 15) side += band(136, 220, 11, 16, y) + band(391, 220, 13, 16, y);
+    return P.cap(DL) + fill(147, 242.7, 244, ITEM, '#FFFFFF') + side + band(136, 238.7, 268, 26, 238.7 + ITEM) +
+      box(157.1, 207 + ITEM, 24, 24, '', ic('layers_clear', L.on2, 24)) +
+      // the renderer puts a text box on a whole dp, its glyphs 4.5 dp under it: moved by half a dp, they start exactly 48 dp
+      // under those of the capture
+      `<div style="position:absolute;left:0;top:0;transform:translateY(0.5px)">${tx(193.1, 200 + ITEM, 'Effacer ses tuiles', 'labelLarge', L.on) +
+        tx(193.1, 220 + ITEM, '299 Ko ; les autres zones restent', 'bodySmall', L.on2)}</div>`;
   };
 
 

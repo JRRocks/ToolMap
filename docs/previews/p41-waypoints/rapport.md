@@ -8,7 +8,8 @@ tuiles d'une zone (P41.15, proposition A13) ; § 3.7 de `docs/plan-propositions-
 Deuxième version : la première (commit 0d504c5) a été essayée sur l'émulateur par la session principale contre
 l'application réelle, qui a relevé 18 points (§ 2). Tous les aperçus ont été refaits sur les captures de l'émulateur.
 Troisième version : la deuxième (commit cdcb11e) a été contre-essayée par la session principale, qui a relevé 13 défauts ;
-ce que j'en ai fait est au § 12.
+ce que j'en ai fait est au § 12. Quatrième version : la troisième (commit b287b80) a été contre-essayée à son tour ; ses
+7 points et ce que j'en ai fait sont au § 13.
 
 ## 1. Ce que j'ai fait
 
@@ -432,7 +433,8 @@ octet. Ce sont les écrans qu'aucun point ne touchait, ou ceux dont seule la lé
    24.04 et budgie-backgrounds 3.0 », comme l'introduction de la section 7 d'`index.html`.
 2. **Téléchargements.** `13-telechargements-actuel.png` est la capture `telechargements-menu.jpg` telle quelle : la
    barre n'a aucune action, et la zone s'appelle « Zone du 8 déc. 2026 à 18:11 » (19 tuiles · 299 Ko ·
-   OpenStreetMap). `13-telechargements-menu.png` part de la même capture, avec un menu plus long d'une ligne (44,5 dp) :
+   OpenStreetMap). `13-telechargements-menu.png` part de la même capture, avec un menu plus long d'une ligne de 48 dp
+   (cette version disait 44,5 dp, à tort : § 13, point 17) :
    - le bas du menu et son ombre descendent, et le fond est blanc entre les deux ;
    - les bords sont des copies d'un morceau droit des bords de la capture, en recouvrement, sans raccord visible ;
    - « Effacer ses tuiles · 299 Ko ; les autres zones restent » se place comme la ligne du dessus (icône à x 157,1 dp,
@@ -453,7 +455,8 @@ octet. Ce sont les écrans qu'aucun point ne touchait, ou ceux dont seule la lé
    - « 6:07 » avec l'icône de localisation, celle de `waypoint-fiche-menu.jpg` ;
    - « 6:19 » pour `01-fiche-sombre`, celle de `waypoint-fiche-sombre.jpg`.
 
-   Le script `outils/fichebar.py` découpe les seules icônes de ces deux barres en PNG transparents
+   Le script `outils/fichebar.py` (vert de la batterie corrigé au § 13, point 15) découpe les seules icônes de ces deux
+   barres en PNG transparents
    (`assets/barre-etat-fiche.png`, `barre-etat-fiche-sombre.png`). Il estime le fond de chaque colonne au-dessus et
    au-dessous des icônes, puis sépare chaque pixel de ce fond. Recomposé sur ce fond, l'écart à la capture dans la zone des
    icônes est de 2,7 à 2,8 en moyenne, de 19 à 25 au plus (sur 0 à 255). La barre est posée sur la carte déplacée et
@@ -495,12 +498,13 @@ octet. Ce sont les écrans qu'aucun point ne touchait, ou ceux dont seule la lé
     - les lignes 6 et 7 : `bibliotheque-dossier-menu.jpg`, les mêmes lignes sans menu.
 
     Vérifié par un script qui compare, pour chaque trait, son profil vertical à x 160, 200, 225, 250, 320 et 380 dp :
-    aucun écart dans les 15 écrans de la bibliothèque, hors du bouton « Nouveau » ou (+) et de son ombre.
+    aucun écart dans les 15 écrans de la bibliothèque, hors du bouton « Nouveau » ou (+) et de son ombre. Ce contrôle ne
+    voyait pas un trait trop épais d'un bout à l'autre : il en restait quatre, corrigés au § 13, point 14.
 11. **Bulle du viseur.** Elle a la largeur de sa plus longue ligne, centrée, à 24 dp au moins de chaque bord. Son texte
     tient sur deux lignes : « Faites des huit avec le téléphone ; / la photo sera notée « direction imprécise » ».
 12. **Reprendre / Garder.** Ce sont les boutons de l'application : 40 dp de haut, coins de 12 dp
     (`MaterialTheme.shapes.small`). « Reprendre » est à contour blanc, « Garder » tonal. La légende et la spec
-    (`waypoint-photos.md`, § 5) le disent.
+    (`waypoint-photos.md`, § 5) le disent ; l'image dessinait pourtant un contour gris (§ 13, point 18).
 13. **Boîte GPS des 04-cone.** Gardée, et dite : les légendes de 04-cone-A, B et C finissent par « Boîte GPS ajoutée à
     la capture de la carte, comme sur la fiche ».
 
@@ -516,5 +520,132 @@ Vérifications :
 - aucune adresse, aucun nom, aucun chemin du poste dans les fichiers changés ;
 - relancés, les deux scripts redonnent les fichiers d'`assets/` à l'octet près.
 
-Reprise en cours après le contre-essai du b287b80 (7 points) : la photo de la forêt est remplacée, les images
-PNG et le § 13 ne sont pas encore à jour. Ne pas transmettre.
+
+## 13. Les 7 points du contre-essai du b287b80
+
+Les 70 PNG ont été rendus de nouveau : 41 changent, les 29 autres sont identiques à ceux de b287b80, pixel pour pixel,
+et n'ont pas été réécrits. Les 41 : les 26 barres d'état du point 15 (dont `02-viseur-garder`, aussi au point 18, et
+`07-qualite`, aussi au point 1), `02-dialogue-clavier` (point 16), `13-telechargements-menu` (point 17), les trois
+`08-sauvegarde` (point 19) et dix écrans de la liste (point 14 : `09-bibliotheque-A`, `-A-fin`, `-A-replie`, `-B`,
+`-C`, `-actuel`, `-dossier`, `-ligne`, `-sombre`, `10-waypoint-enregistre`).
+
+**1. Forêt de `07-qualite`** (commit 7e2dbc8).
+- Retirée : `assets/foret-vue.jpg`, `foret-detail.jpg` et `foret-groupe.webp` sont supprimés ; aucun fichier ne la
+  montre ni ne la cite plus, hors de ce rapport. Elle reste dans l'historique de cette branche (commits f108181, cdcb11e
+  et b287b80, avec les `img/07-qualite.png` de ces versions), jamais dans `conception/groupes-hierarchiques` : fusionnée
+  en un seul commit (« squash »), cette branche la laisse hors de l'historique de la branche de conception et de `main`.
+- Remplacée par une plantation de thé, `tea-gardens.jpg` du paquet Ubuntu `budgie-backgrounds` 3.0-1, sous
+  **CC0-1.0** (§ 6) :
+  - le bloc `Files: *` du fichier `copyright` du paquet ;
+  - les fichiers `copyright` que publie Ubuntu en ligne pour 3.0-1 (identique à l'octet), 3.0-2 et 4.2-1, lus le
+    2026-12-09 : même bloc, même licence ;
+  - la version 3.0 du projet amont, à la signature bonne pour la clé du projet : son `README.md` n'admet que CC0 ou le
+    domaine public, exige la source d'une image dont le contributeur n'est pas l'auteur, et dit toutes les images revues
+    et conformes ; son `LICENSE` est CC0 1.0.
+
+  La phrase fausse de l'ancien § 6 (« Les deux sites cités en Comment: publient leurs photos sous CC0 ») est retirée ;
+  chaque photo y est citée avec ce qui a été vérifié et ce qui ne l'a pas été.
+- **Limite** : la page propre de cette photo n'a pas pu être lue. La version 3.0 n'a pas de crédits image par image :
+  l'auteur, la licence et la source d'une image se donnent dans la demande de fusion qui l'ajoute (modèle
+  `.github/PULL_REQUEST_TEMPLATE.md` : « Author », « License: (Must be CC0 or Public Domain) », « Source: (If any) »),
+  sur GitHub, que cette session ne lit que pour le dépôt ToolMap ; les sites de photos sont refusés par le proxy (§ 10).
+  Les métadonnées de la photo amont ne nomment ni auteur ni droits (un Canon EOS 60D, développée dans Lightroom 6.7 en
+  2016). À vérifier si la session principale peut ouvrir GitHub : la demande de fusion qui a ajouté
+  `backgrounds/tea-gardens.jpg` à `buddiesofbudgie/budgie-backgrounds`, et la page qu'elle donne pour source s'il y en
+  a une. Si cette page dit autre chose que CC0 : garder le lac seul (« Le lac peut rester »), ou une autre image du même
+  paquet après la même vérification.
+- L'exemple « la photo descend à 400 px » ne reste pas. La plantation reste à 480 px, c'est sa qualité qui descend, à
+  40 (le lac reste à 50) ; le titre de la section devient « Plantation de thé (feuillage : la qualité descend à 40) ».
+  Une image qui descend de taille reste montrée par la première mesure (§ 3 : herbe et gravier, 240 px).
+- Valeurs refaites : gardée 2048 × 1365 · 652 Ko ; envoyée 480 × 320 · 11 Ko (11 652 o, qualité 40) ; variante B
+  (1280 px) 98 358 à 186 480 o. Dans ce rapport (§ 2 point 13, § 3, § 6, § 12 point 1), `waypoint-photos.md`
+  (l. 90-92 et 271-273), `questions.md` (l. 56-57 et 124-126, Q3 et Q9) et `index.html` (l. 101-102).
+- Remarque pour le code de P41.14 : la même photo telle que la publie le projet (1 604 871 o, avant le
+  `scripts/optimizeImage.sh` du paquet) pèse 11 810 o en qualité 40, 34 octets de trop ; la règle prend alors la
+  qualité 30, 9 234 o. Avec des pas de 10, une photo trop lourde de 0,3 % perd 22 % de ses octets. Des pas de 5 (ceux
+  des colonnes de comparaison de `tools/photos/group-photo-size.py`) ou une recherche par dichotomie garderaient plus
+  de détail. Sans effet sur les questions.
+
+**14. Traits doublés.**
+- Cause : le moteur qui rend les PNG (Chromium) pose chaque bord d'une boîte sur un dp entier, avant de doubler (essai :
+  une boîte placée à 10,5 dp tombe sur les rangées 22 et 23). Un trait de 1,14 dp posé entre deux dp devenait un trait de
+  1 ou de 2 dp. Là où une ligne dessinée suit une ligne recopiée de la capture, les deux traits se touchaient : 4 px.
+- Correction (`p41-ecrans.js`, `library()` et `libRow()`) : la liste est décalée d'un nombre entier de dp (son décalage
+  et le haut de sa découpe sont arrondis) ; chaque trait dessiné fait 1 dp, posé sur un dp entier ; la première ligne
+  ajoutée commence 1 dp plus haut, et son fond couvre le trait de la capture à cet endroit.
+- Résultat : un seul trait de 1 dp (deux rangées de #D9DDE0) aux quatre raccords cités : y 1536-1537 de
+  `09-bibliotheque-A-replie`, y 1260-1261 de `09-bibliotheque-A-fin` et de `09-bibliotheque-ligne`, y 1140-1141 de
+  `10-waypoint-enregistre`. Sept autres traits de 3 px aux raccords des mêmes listes ont disparu aussi (y 1649-1651 de
+  `09-bibliotheque-A`, `-B`, `-dossier` et `-sombre`, y 1745-1747 de `-C` et `-actuel`, y 683-685 de
+  `10-waypoint-enregistre`).
+- Contrôle de chaque trait de chaque image, par deux scripts, avant et après :
+  - les traits aux couleurs des séparateurs (liste, `outlineVariant`, `outline`, feuille d'Android, gris des
+    captures) : toute suite d'au moins 150 px de long, rangée par rangée ; ceux de 3 px ou plus passent de 68 à 57. Les
+    57 restants ne sont pas des séparateurs : barres des cartes (sauvegarde, stockage) et jauge du stockage ; ombres des
+    menus, des boutons flottants (« Nouveau », « Nouvelle zone ») et du message en bas ; bouton grisé « Enregistrer » de
+    `10-waypoint-liste-C` ; barre de gestes ; contenu des photos et des cartes ; traits des captures elles-mêmes, que le
+    passage de 2,625 à 2 px par dp étale sur 3 rangées (le poids d'un trait de 2 px) ;
+  - tous les traits, de toute couleur (une suite d'au moins 120 px d'une couleur qui tranche à 4 px au-dessus et
+    au-dessous) : les seuls nouveaux traits épais sont le contour de « Reprendre » (3 px, point 18) et des rangs de la
+    plantation ; les quatre traits doublés ont disparu ; dans `09-bibliotheque-A-fin` et `-ligne`, les traits des lignes
+    recopiées de la capture montent de 1 dp avec leur part de la liste (décalage arrondi) ;
+  - les traits verticaux, par le premier script sur les images tournées : aucun séparateur, seulement le bord droit des
+    ombres des menus et le contenu des captures.
+
+  Dans les listes, les séparateurs sont à 114 ou 116 px l'un de l'autre (57 ou 58 dp : 57,14 dp posés sur des dp
+  entiers) et chacun pèse 1,8 à 2,1 px.
+
+**15. Vert de la batterie.** `outils/fichebar.py` écrit maintenant le vert des captures, **#18CC47** (24, 204, 71), au
+lieu de #27C44F. `outils/statusbar.py`, ajouté, est le script qui fait `assets/barre-etat-noire.png` et
+`barre-etat-blanche.png` : il était resté hors du dépôt ; il écrit aussi #18CC47. Relancés, les deux scripts redonnent
+les cinq barres d'`assets/` à l'octet près. Les 26 images citées sont refaites. Le corps de la batterie est #18CC47 dans
+les 53 images qui en montrent une ; à 3 près de #27C44F, il ne reste que 1 à 15 pixels du bord de certaines batteries,
+où leur vert se mêle au fond.
+
+**16. Dialogue avec le clavier.** `02-dialogue-clavier` part maintenant de la carte de `02-dialogue`
+(`waypoint-modifier-dialogue.jpg`, sous son voile), comme le fait l'application (`nouveau-waypoint-clavier.jpg`) : la
+carte raccourcit en gardant son centre, donc remonte de la moitié de ce qu'elle perd, (825,9 − 489,5) / 2 = 168,2 dp.
+Les trois boîtes restent en haut avec leurs textes, dont « 45.87861, 6.88750 », comme dans `02-dialogue` et
+`02-dialogue-actuel`. Le + et le − remontent avec la barre de l'application (336,4 dp), au-dessus du clavier. Sur la
+capture, un nom de route longe le bord du + : le + prend le bord et l'ombre du −, et de son propre disque seulement
+l'intérieur.
+
+**17. Menu des téléchargements.** J'ai gardé 48 dp, et corrigé le rapport (§ 12, point 2). Sur
+`telechargements-menu.jpg`, je mesure le menu d'une ligne à 168 px, pas 160 : son bord haut entre les rangées 489 et 490
+(186,5 dp), son bord bas entre 657 et 658 (250,5 dp), aux colonnes x 200, 300 et 380 dp, soit **64 dp = 8 + 48 + 8**.
+C'est le menu de Material 3 : `DownloadScreen.kt` y met un `DropdownMenuItem` de `androidx.compose.material3`, haut de
+48 dp au moins (`MenuTokens.ListItemContainerHeight`), dans un menu de 8 dp de marge en haut et en bas ; ses deux lignes
+de texte font 36 dp. Une 2e ligne allonge donc le menu de 48 dp. L'image le faisait déjà (bord du bas déplacé de 238,7 à
+286,7 dp) ; ce qui était faux : le fond blanc ajouté (44,5 dp), le rapport, et « Effacer ses tuiles » posé 97 px sous
+« Retirer de la liste ». Maintenant : fond blanc de 48 dp ; icône et deux lignes de texte exactement 48 dp (96 px) sous
+celles de la 1re ligne (mesuré sur l'image : lettres aux rangées 410-430 et 447-469, puis 506-526 et 543-563). Les
+boîtes de texte sont décalées d'un demi-dp, parce que le moteur pose une boîte de texte sur un dp entier.
+
+**18. Contour de « Reprendre ».** L'image dessine maintenant un contour **blanc de 1,5 dp** (3 px), l'épaisseur des
+boutons à contour de l'application (`Controls.kt`, `outlinedBorder` : `BorderStroke(1.5.dp, primary)`), blanc parce que
+le viseur est noir. La spec le dit (`waypoint-photos.md` l. 127 : « contour blanc de 1,5 dp, l'épaisseur des boutons à
+contour de l'application »). Dans `p41-ui.js`, le contour est une ombre intérieure : un bord CSS de 1,5 px est dessiné
+large de 1 dp par le moteur, et il élargissait le bouton de 2 dp, ce que le contour de Compose ne fait pas. « Reprendre »
+est le seul bouton à contour des aperçus.
+
+**19. Barre de Terrarium.** 296 Ko sur 7 230 Ko font 4,09 %, soit 4,91 dp des 120 dp de la barre, au lieu des 3,6 dp
+(3 %) de la capture. Dans les trois `08-sauvegarde`, le remplissage de la capture est prolongé de 78 dp (après son bout
+arrondi) à 80,9 dp, couleur `outline` (#B7C6CC, celle d'une carte non cochée), sur les mêmes rangées que la barre de la
+capture et avec les mêmes bords flous (rangées 1384-1392 de `-actuel`, 1538-1546 de `-A`, 1398-1406 de `-B`). Il couvre
+maintenant x 152 à 161 px, contre 152 à 158 pour SnowBase (192 Ko, 2,7 %) et IGN (156 Ko, 2,2 %), qui restent au
+minimum de 3 %.
+
+Vérifications :
+- `index.html` charge les 70 écrans sans erreur, chacun une fois ;
+- les 70 PNG sont en RGB, 822 × 1828, sans métadonnée ; les 41 PNG changés ont été relus en planches, et les quatre
+  raccords, le menu, le contour et les barres au pixel ;
+- aucune adresse, aucun nom, aucun chemin du poste dans les fichiers changés ;
+- aucun fichier hors de `docs/previews/p41-waypoints/` et de `docs/specs/waypoint-photos.md` n'a changé dans cette
+  version ; `.conception-privee` est toujours à la racine.
+
+Remarque pour la session principale : `conception/groupes-hierarchiques` a avancé depuis le départ de cette branche
+(c28eaa1) : journal, plan, nouvelles captures (dernière vue : 4d0fc78). Cette branche n'en a rien repris. Ses
+captures (`docs/previews/p41-captures/`, copiées au commit 81fba63) sont celles de la branche de conception, sauf
+`notification-aller-vers.jpg` et la ligne du `README.md` qui la décrit, ajoutées depuis là-bas.
+
+Conception prête, en attente des choix
