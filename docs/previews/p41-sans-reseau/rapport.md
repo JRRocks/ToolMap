@@ -26,7 +26,7 @@ par SMS accordée à 22 A, ses états et son thème sombre, questions 18 à 22 p
    temps d'antenne, chiffrement, matériel, portée). Synthèse : spec §§ 3 et 4 ; sources : § 3 ci-dessous et spec § 9.
 3. **Mesuré** : longueur des SMS et taille des trames scellées (`tools/sans-reseau/longueurs.py`), temps d'antenne et
    rythme de la radio (`tools/sans-reseau/temps-antenne.py`), mesures des écrans sur les captures de l'émulateur (§ 4).
-4. **Dessiné** 15 bandes d'aperçus (`index.html`), 43 écrans le 2026-12-08 (74 le 2026-12-09, § 2) : 11 « actuel » (captures de l'application sur
+4. **Dessiné** 15 bandes d'aperçus (`index.html`), 43 écrans le 2026-12-08 (76 le 2026-12-09, § 2) : 11 « actuel » (captures de l'application sur
    l'émulateur, `docs/previews/p41-captures/`, dont une retouchée : la phrase tapée dans « Recherche ») et 32 proposés,
    dont des variantes pour l'écran du point reçu, le SMS reçu, la carte « Serveur injoignable » et l'envoi par la radio,
    et 3 en thème sombre. Écrans de 411 × 914 dp (PNG de 822 × 1828 px), faits sur les captures par
@@ -46,7 +46,7 @@ version), ni journal, plan, décisions, `version.properties` ou fichiers Gradle.
 |---|---|
 | `docs/specs/sans-reseau.md` | la spec : A4 (§ 2), N12 (§ 3), I1 (§ 4), liaisons lentes de `MeshNode` (§ 5), découpage (§ 6), vérifications sur téléphone (§ 7), décisions proposées (§ 8), sources (§ 9) |
 | `docs/previews/p41-sans-reseau/index.html` | les aperçus et leurs explications |
-| `docs/previews/p41-sans-reseau/img/` | 74 PNG de 822 × 1828 px, un par écran de `index.html` : `actuel-*` (15 : aujourd'hui, captures de l'émulateur et de P22, dont une en thème sombre ; `actuel-partage-android`, la feuille de partage d'Android, en schéma), `a4-*` (9), `n12-*` (34), `i1-*` (7) (proposés, variantes et non retenus), `*-sombre` (9 de plus, thème sombre) |
+| `docs/previews/p41-sans-reseau/img/` | 76 PNG de 822 × 1828 px, un par écran de `index.html` : `actuel-*` (15 : aujourd'hui, captures de l'émulateur et de P22, dont une en thème sombre ; `actuel-partage-android`, la feuille de partage d'Android, en schéma), `a4-*` (9), `n12-*` (35), `i1-*` (8) (proposés, variantes et non retenus), `*-sombre` (9 de plus, thème sombre) |
 | `docs/previews/p41-sans-reseau/fonds/` | les fonds tirés des captures par `fonds.py` : la barre d'état sous le voile d'une fenêtre, sans son heure, et ses deux icônes de notification à part ; la barre d'état de la fiche d'un waypoint sans son heure, en clair et en sombre, et son bouclier noir et blanc (les captures centrées sur le point, `p41-captures/alpe-*.jpg`, servent telles quelles) ; la barre d'état du thème sombre, seule, sous le voile d'une fenêtre et sous celui d'une feuille ; la barre d'état sous le voile d'une feuille, en clair ; les heures repeintes (`heure-*.png`) ; les trois captures de l'alerte de P22 (`p22-alerte-*.jpg`) |
 | `docs/previews/p41-sans-reseau/questions.md` | 22 questions : 1 à 17, avec les choix de l'utilisateur du 2026-12-09 ; 18 à 22, ouvertes (la 21 posée avant la 20) ; choix en lettres, recommandation en premier, images à regarder pour aujourd'hui et chaque variante |
 | `docs/previews/p41-sans-reseau/rapport.md` | ce rapport |
@@ -336,7 +336,7 @@ les numérote.
 
 ## 9. Pour la session principale
 
-État du 2026-12-09 (§ 17 ; celui du 2026-12-08 est dans l'historique du dépôt).
+État du 2026-12-09 (§§ 17 et 18 ; celui du 2026-12-08 est dans l'historique du dépôt).
 - Réponses attendues : questions 18 à 22, dans l'ordre de la page de choix : 18 (A ou C), 19, 21, 20, 22. Les images de
   chacune, aujourd'hui puis chaque variante, sont listées dans `questions.md` et au § 17. Gestes de l'utilisateur : activer
   GitHub Pages sur le dépôt (5 A, retenu) ; acheter deux T1000-E (12 A, retenu), et un relais selon la question 20.
@@ -954,8 +954,9 @@ et `i1-5-sombre`.
 
 **Une correction de plus, trouvée en dessinant les écrans sombres** : les filtres qui recolorent les morceaux des
 captures claires comptaient les rangées transparentes de leur zone comme de l'encre pleine : une ligne #A9BAC1 en
-travers de la page des réglages sombre. La couverture est maintenant multipliée par l'alpha de la source
-(`mask()` du générateur) ; sur `i1-5-sombre` et `n12-7b-sombre`, déjà là, 9 270 pixels bougent d'une unité au plus.
+travers de la page des réglages sombre. La couverture est maintenant multipliée par l'alpha de la source (les filtres de
+l'écran 15 d'`index.html`) ; sur `i1-5-sombre` et `n12-7b-sombre`, déjà là, 9 270 pixels bougent d'une unité au plus,
+sur chacune des deux images.
 
 Contrôles :
 - `python3 tools/sans-reseau/fonds.py && node tools/sans-reseau/apercus.cjs` : 74 images, 57 en 256 couleurs et 17 en
@@ -989,5 +990,74 @@ le journal, le plan et le reste viennent tels quels de la branche de conception.
 `docs/previews/p41-captures/README.md`, pris de la branche de conception. Aucun fichier de cette conception ne change, ni
 `version.properties` ; aucune capture qu'utilisent les aperçus n'est modifiée (10 captures nouvelles, inutilisées ici) ;
 la page charge toujours ses 23 fonds ; `.conception-privee` gardé.
+
+## 18. Neuvième tour : relecture de la session maître du 2026-12-09, suite
+
+La session maître a relu le tour 8 (§ 17) : six points et deux ajouts. Point par point :
+
+1. **Sans réseau mobile, il n'y a pas de serveur non plus.** `n12-8e-attente` et `n12-8f-attente` montraient le groupe
+   en ligne. En montagne, sans réseau mobile, le serveur ne répond plus : les deux écrans sont refaits sur la page de
+   `n12-7e`, telle que la capture la donne (« Partage actif · 0 connecté(s) », « Hors ligne », « Serveur injoignable
+   (réseau coupé ?) » en rouge à côté de « Membres »), avec les membres en « Synchronisation perdue · il y a
+   7 minutes ». La carte « Serveur injoignable depuis 7 min » (question 18, A ; avec 18 C, celle de `n12-7f`, plus
+   courte de 32 dp) vient **sous la carte de l'alerte**, à 12 dp, et avant celle de la batterie : `ShareScreen.kt` place
+   la carte de l'alerte (`OwnAlertCard`) avant les cartes d'avertissement (`ShareAlertCards`, dont celle de la
+   batterie), et celle du serveur sera la première de ces cartes. Les légendes le disent. Le refuge (du Wi-Fi sans
+   réseau mobile) tient en une phrase au § 3.4 de la spec : le serveur répond, le groupe reçoit l'alerte, et seule la
+   ligne du SMS attend (sauf si l'opérateur fait passer les SMS par le Wi-Fi). C'est ce que montraient les deux anciens
+   dessins.
+   Remarqué en dessinant, et écrit dans la légende de `n12-8e-attente` et au § 3.4 : sans lien, l'alerte au groupe
+   attend elle aussi, et part dès qu'un lien s'ouvre (`MeshNode.startSos`) ; mais la carte compte ses 2 min de
+   répétitions à partir de l'envoi (`GroupAlert.kt`), comme aujourd'hui : elle affiche « Répétée encore 1 min 40 s »
+   alors que rien n'est parti. Je n'ai rien changé et je ne pose pas de question : à la session maître de dire s'il en
+   faut une.
+2. **Critères de P41.9.5** (spec § 6) : « 87, 128 et 21 unités au cas courant ; 106 unités et une seule position en
+   attente : avec 22 A ou C » ; « rendus conformes aux images de la réponse choisie ; avec B ou C, les écrans dessinés
+   pour A sont redessinés et validés avant le code », puis la liste des images. Au § 3.4 : « une nouvelle position en
+   attente remplace la précédente (22 A ou C ; il n'en part qu'une, la plus récente) ».
+3. **Légendes de `n12-8a-sombre` et de `n12-8b-sombre`** : « dessinée pour 22 A ».
+4. **Questions 21 et 20** : « Aujourd'hui : ToolMap n'a pas de radio. » avant leurs images ; question 20 : « B et C
+   n'ont pas d'image : ils changent du matériel, pas un écran. »
+5. **Rapport, § 17** : « les filtres de l'écran 15 d'`index.html` » au lieu de `mask()` du générateur, et « 9 270 pixels
+   bougent d'une unité au plus, sur chacune des deux images ». Recompté sur les images des commits `0af5a14~1` et
+   `0af5a14` : 9 270 pixels changés sur chacune, d'une unité au plus.
+6. **Spec § 4.6, mot pour mot** : pour `i1-4`, « Sans relais : seules les radios à portée directe (quelques km)
+   reçoivent ces positions. L'alerte passe aussi par les relais. » ; pour `i1-5`, « T1000-E : position envoyée à 14:31,
+   sans relais ; Paul et Galaxy A54 entendus par la radio. », votre ligne « sdk_gphone64_x86_64 (vous) · Par la radio »
+   et l'âge de chaque membre comme sur l'image. La ligne « T1000-E · connectée » est maintenant **dessinée** : `i1-1b`
+   (nouvelle, écran 12). C'est le bloc « Sans réseau » au retour de l'association : la ligne de la radio est repliée et
+   dit « T1000-E · connectée », avec une flèche › qui ouvre la page « Radio LoRa » (`i1-4`, à côté). L'autre état,
+   « T1000-E · non connectée » (radio éteinte, hors de portée du Bluetooth ou reliée à l'application MeshCore), est
+   écrit dans la légende et dans la spec, pas dessiné.
+
+Ajouts :
+- **Le cas mixte** (spec § 3.4) : Maison a reçu l'alerte, le SMS à Gardien du refuge attend son nouvel essai, puis on
+  annule. Chaque contact reçoit la suite de ce qu'il a reçu : la fin à Maison, rien à Gardien du refuge. La fenêtre
+  dit : « Le groupe verra « Alerte levée par sdk_gphone64_x86_64 ». Maison recevra « Alerte ToolMap levée. » par SMS.
+  Le SMS de l'alerte à Gardien du refuge n'est pas encore parti : il ne partira pas. » C'est écrit dans la spec et
+  dessiné : `n12-8f-echec` (nouvelle, écran 10), sur `n12-8e-echec` à 14:33. Le critère de P41.9.5 le reprend : « après
+  un envoi en partie refusé, sa fin ne part qu'aux contacts qui l'ont reçue ».
+- **Crédit des fonds** : « Fonds de carte des captures : © les contributeurs d'OpenStreetMap » sous la page (lien vers
+  https://www.openstreetmap.org/copyright) et dans la liste des aperçus, en tête de `questions.md`.
+
+Contrôles :
+- `python3 tools/sans-reseau/fonds.py && node tools/sans-reseau/apercus.cjs` : 76 images, 59 en 256 couleurs et 17 en
+  couleurs pleines (les mêmes qu'au tour 8) ; un second export donne les mêmes fichiers à l'octet près. Par rapport au
+  tour 8 : 2 images nouvelles (`i1-1b`, `n12-8f-echec`), 2 changées (`n12-8e-attente`, `n12-8f-attente`) et 72
+  identiques à l'octet près ; les fonds sont identiques.
+- La page charge ses 23 fonds sans erreur ; chaque écran de `index.html` a son image, et chaque image son écran (76).
+- Sur les 4 images nouvelles ou changées, aucune couleur écrite dans `index.html` ne bouge de plus de 2 (l'export en
+  256 couleurs comparé au rendu en couleurs pleines).
+- Mesures dans la page : dans `n12-8e-attente`, la carte « Serveur injoignable » commence à 326,6 dp, 12,12 dp sous la
+  carte de l'alerte (184,48 + 130), et fait 107 dp, comme dans `n12-7e`. Les quatre écrans de l'alerte (en ligne, sans
+  serveur, `n12-7e`, le cas mixte), réduits côte à côte, relus un par un.
+- Rien de privé dans les fichiers modifiés ; aucune métadonnée dans les PNG. `.conception-privee` est gardé ; ce tour ne
+  touche ni `version.properties`, ni le code de l'application, ni le journal, le plan ou les décisions.
+
+Non vérifié, à ne pas lire comme vérifié : la place de la carte « Serveur injoignable » est déduite de l'ordre du code
+(`ShareScreen.kt`), pas vue sur l'émulateur, puisque cette carte n'existe pas encore. Les captures du partage et des
+réglages ont été prises réseau coupé : l'icône du réseau mobile de leur barre d'état (barres grises et « ! ») reste
+telle quelle, y compris sur les écrans dessinés en ligne ; elle n'est pas repeinte, faute de capture en ligne. Le
+reste est listé au § 17.
 
 Conception prête, en attente des choix

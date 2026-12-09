@@ -18,8 +18,9 @@ Aperçus : `index.html` (à ouvrir dans un navigateur) et `img/` (une image par 
   téléphone.
 - Thème sombre : écran 15 de `index.html` (`img/*-sombre.png`), en fin de fichier.
 - Les noms, numéros (masqués) et positions des aperçus sont inventés ; les positions sont des lieux publics. Dans les
-  aperçus N12, la position envoyée est à L'Alpe d'Huez (45.09210, 6.07030, 1824 m), à 112,0 km de celui qui la
-  reçoit.
+  aperçus N12, la position envoyée est à L'Alpe d'Huez (45.09210, 6.07030, 1824 m), à 112,0 km de celui qui la reçoit.
+- Fonds de carte des captures : © les contributeurs d'OpenStreetMap (https://www.openstreetmap.org/copyright) ; les
+  captures ne portent pas cette mention.
 
 Détails : `docs/specs/sans-reseau.md`. Pour chaque question, la réponse **A** est ma recommandation. Une réponse libre
 est possible. Les questions 16 et 17, ajoutées après l'essai sur émulateur, puis 18 à 22, nées des choix du 2026-12-09 (la 21
@@ -270,13 +271,15 @@ au-dessus de la radio), `img/n12-8a.png` (avant la demande d'Android), `img/n12-
 `img/n12-8c.png` (la feuille d'envoi : « Aussi par SMS à … »), `img/n12-8e.png` (l'alerte en cours : ce que sont devenus
 les SMS), `img/n12-8f.png` (« Annuler l'alerte ? » : la fin part aussi par SMS), `img/n12-8d.png` (chez le contact),
 tous dessinés pour la question 22, A ; les autres états, nouveaux le 2026-12-09 : `img/n12-8-sans-contact.png`
-(« Choisissez au moins un contact »), `img/n12-8e-attente.png` (« SMS en attente du réseau mobile »),
-`img/n12-8e-echec.png` (« SMS non envoyé à Gardien du refuge · nouvel essai »), `img/n12-8f-attente.png` (l'alerte
-annulée avant que son SMS soit parti : « Le SMS de l'alerte n'est pas encore parti : il ne partira pas. ») ; en thème
-sombre : `img/n12-8-sombre.png`, `img/n12-8a-sombre.png`, `img/n12-8b-sombre.png`, `img/n12-8c-sombre.png`,
-`img/n12-8e-sombre.png`, `img/n12-8f-sombre.png` (écran 15) ; aujourd'hui : `img/actuel-alerte-envoi.png`,
-`img/actuel-alerte-en-cours.png`, `img/actuel-alerte-annuler.png` (captures de P22, 2026-10-29). Non retenu :
-`img/n12-6b.png` (« Alerte au groupe aussi par SMS », aux membres).
+(« Choisissez au moins un contact »), `img/n12-8e-attente.png` (« SMS en attente du réseau mobile », sans serveur : la
+carte « Serveur injoignable » sous celle de l'alerte), `img/n12-8e-echec.png` (« SMS non envoyé à Gardien du refuge ·
+nouvel essai »), `img/n12-8f-attente.png` (l'alerte annulée avant que son SMS soit parti : « Le SMS de l'alerte n'est
+pas encore parti : il ne partira pas. »), `img/n12-8f-echec.png` (Maison a reçu l'alerte, pas Gardien du refuge :
+« Maison recevra « Alerte ToolMap levée. » par SMS. Le SMS de l'alerte à Gardien du refuge n'est pas encore parti : il
+ne partira pas. ») ; en thème sombre : `img/n12-8-sombre.png`, `img/n12-8a-sombre.png`, `img/n12-8b-sombre.png`,
+`img/n12-8c-sombre.png`, `img/n12-8e-sombre.png`, `img/n12-8f-sombre.png` (écran 15) ; aujourd'hui :
+`img/actuel-alerte-envoi.png`, `img/actuel-alerte-en-cours.png`, `img/actuel-alerte-annuler.png` (captures de P22,
+2026-10-29). Non retenu : `img/n12-6b.png` (« Alerte au groupe aussi par SMS », aux membres).
 
 Ce qui est dessiné : un réglage éteint par défaut ; les contacts choisis un par un par le sélecteur d'Android (ToolMap
 ne lit pas le carnet d'adresses), les derniers destinataires de « Ma position par SMS » proposés ; l'autorisation « SMS »
@@ -474,8 +477,8 @@ du centre de la carte ou du point touché, en texte, dans le format choisi, sans
 
 ### 21. (I1) Par où passent les positions : les relais de MeshCore
 
-Images : `img/i1-6.png` (les trois façons, sur le terrain) ; `img/i1-1.png` (la ligne de la radio, écrite pour A ;
-les phrases de B et de C sont dans sa légende), `img/i1-4.png` et `img/i1-5.png` (A).
+Aujourd'hui : ToolMap n'a pas de radio. Images : `img/i1-6.png` (les trois façons, sur le terrain) ; `img/i1-1.png` (la
+ligne de la radio, écrite pour A ; les phrases de B et de C sont dans sa légende), `img/i1-4.png` et `img/i1-5.png` (A).
 
 La question 13 a retenu A : la radio envoie toute seule, « Toujours » ou « Sans serveur », toutes les 2 min si l'on a
 bougé. Avec Meshtastic, toutes les radios relaient. Avec MeshCore, par défaut, seuls les relais fixes relaient, et une
@@ -497,7 +500,8 @@ en CR 4/8 ; spec § 4.3, `tools/sans-reseau/temps-antenne.py`).
 
 ### 20. (I1) Le matériel pour essayer, avec MeshCore : un relais ?
 
-Images : `img/i1-6.png` (le terrain), `img/i1-1.png` (ce qu'il faut, dans la ligne « Radio LoRa (MeshCore) »).
+Aujourd'hui : ToolMap n'a pas de radio. Images : `img/i1-6.png` (le terrain), `img/i1-1.png` (ce qu'il faut, dans la
+ligne « Radio LoRa (MeshCore) ») ; B et C n'ont pas d'image : ils changent du matériel, pas un écran.
 
 La question 12 a retenu deux SenseCAP T1000-E. Avec MeshCore (question 11, C), le T1000-E est pris en charge : Seeed vend
 une version « for MeshCore » (39,90 $ hors taxes, prix relevé dans un extrait), et une version Meshtastic se reprogramme
