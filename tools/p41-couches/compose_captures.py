@@ -203,10 +203,11 @@ for suffix in ("", "-sombre"):
 figures["chamonix_shares"] = shares(cls_c, 2168)
 
 # ---------- The favourite « Couverture » on Chamonix (answer 8 of 2026-12-09) ----------
-# Its stack, from the top: « Ombre du soleil » (over every map, answer 9 b of p41-relief: « tout au-dessus »), the
-# quiet zones (drawn by make_pages.py), « Risque d'avalanche », « Réseau mobile », OpenStreetMap. So the layer of the
-# sun is a picture of its own (ombre-<hour>.png, RGBA, the whole screen), that make_pages.py lays over the zones and
-# cuts out of the chrome as it cuts the zones. The two layers of the other sessions are
+# Its stack as proposed (question 20 A), from the top: « Ombre du soleil » (a proposed name; over every map, answer
+# 9 b of p41-relief: « tout au-dessus »), the quiet zones (drawn by make_pages.py), « Risque d'avalanche », « Réseau
+# mobile », OpenStreetMap. So the layer of the sun is a picture of its own (ombre-<hour>.png, RGBA, the whole screen),
+# that make_pages.py lays over the zones and cuts out of the chrome as it cuts the zones; the risk alone
+# (risque-avalanche.png) serves question 20 B, the risk over the zones. The two layers of the other sessions are
 # computed by terrain_layers.py with the rules of their specs: the bulletin of the p41-pente-zone previews (Mont-Blanc,
 # 8 December at 16:00, for the 9th: 3 above 2200 m, 2 below, mostly NW to E) and the sun of 9 December 2026 at 13:00
 # (12:00 UTC), when the shadow of the Aiguilles covers the south of the town and the sun strikes the slopes of the
@@ -241,11 +242,20 @@ def sun_picture(shadow, face, name):
     Image.fromarray(np.dstack([c8, a8]), "RGBA").save(os.path.join(DST, name), optimize=True)
 
 
+def risk_picture(name):
+    """The layer « Risque d'avalanche » alone, RGBA (its colour and opacity per pixel), for question 20 B: the risk
+    over the quiet zones, laid by the page on chamonix-<op>-A.jpg (the same map with the network only)."""
+    a8 = np.clip(av_a * 255 + 0.5, 0, 255).astype(np.uint8)
+    c8 = np.where(a8[..., None] > 0, np.clip(av_col * 255 + 0.5, 0, 255), 0).astype(np.uint8)
+    Image.fromarray(np.dstack([c8, a8]), "RGBA").save(os.path.join(DST, name), optimize=True)
+
+
 for suffix in ("", "-sombre"):
     capc = load(f"carte-position-eteinte{suffix}.jpg")
     save(couverture(capc, chrome_c), f"couverture-A{suffix}.jpg")
 sun_picture(sh_a, or_a, "ombre-1300.png")
 sun_picture(sh_late, or_late, "ombre-1355.png")
+risk_picture("risque-avalanche.png")
 # under the sheet « Cartes et calques » (cartes-et-calques-calque-masque.jpg: the same map, the sheet from 1174)
 capl = load("cartes-et-calques-calque-masque.jpg")
 save(couverture(capl, np.maximum(chrome_c, mask_of([("rect", 32, 1174, 1048, 2400, 42)]))), "couverture-liste-A.jpg")

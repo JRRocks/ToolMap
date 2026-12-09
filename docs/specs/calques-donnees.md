@@ -1,20 +1,22 @@
 # Calques de données : réseau mobile et zones de quiétude de la faune (P41.12, P41.13)
 
-> Conception du 2026-12-08 (session cloud `p41-couches`, consigne `docs/BRIEF-p41-couches.md`) des propositions N15
-> et N16, retenues par l'utilisateur le 2026-12-08 (`docs/plan-propositions-2026-12.md` § 3.6). **Rien n'est codé** :
+> Conception du 2026-12-08 (session cloud `p41-couches`, consigne `docs/BRIEF-p41-couches.md`) des propositions N15 et
+> N16, retenues par l'utilisateur le 2026-12-08 (`docs/plan-propositions-2026-12.md` § 3.6). **Rien n'est codé** :
 > aperçus `docs/previews/p41-couches/index.html` (PNG dans `docs/previews/p41-couches/img/`), questions
 > `docs/previews/p41-couches/questions.md`, sources, mesures et découpage en tâches
 > `docs/previews/p41-couches/rapport.md`. Aperçus refaits le même jour sur les captures réelles de l'application,
 > après le contrôle sur émulateur de la session principale (rapport § 10), puis corrigés le 2026-12-09 après ses
-> contre-essais (rapport § 12 à 14) : les textes, formats et chiffres de cette spec sont ceux des aperçus.
+> contre-essais (rapport § 12 à 14 et § 16) : les textes, formats et chiffres de cette spec sont ceux des aperçus.
 >
 > **Réponses de l'utilisateur du 2026-12-09** (questions 1 à 16, relayées par la session principale ; rapport § 15) :
 > appliquées ici, notées « **choix n x** » ; les variantes écartées sont retirées de la spec (elles restent dans
-> l'historique du dépôt ; `questions.md` cite chaque réponse). Ses notes ajoutent le favori fourni **« Couverture »**
-> (§ 3.7), **une seule pastille « Légende »** pour toutes les couches de données (§ 3.6) et les **options de la ligne du
-> réseau** au point central (§ 4.8). Trois questions nouvelles attendent sa réponse, notées **Q 17**, **Q 18** et
-> **Q 19** ; la spec suit la recommandation en attendant. Depuis la même date, aucun aperçu ne montre le SCAN 25 de
-> l'IGN ni une autre carte de la clé `ign_scan_ws` (règle 11 du plan détaillé, réponse 1 a sur les licences).
+> l'historique du dépôt ; `questions.md` cite chaque réponse et nomme les variantes non retenues). Ses notes ajoutent
+> trois écrans nouveaux, qu'il n'a pas encore vus : le favori fourni **« Couverture »** (§ 3.7), **une seule pastille
+> « Légende »** pour toutes les couches de données (§ 3.6) et les **options de la ligne du réseau** au point central
+> (§ 4.8) ; eux et les choix faits ici pour les dessiner sont **à valider** (notés ainsi). Cinq questions nouvelles
+> attendent sa réponse, notées **Q 17** à **Q 21** ; la spec suit la recommandation en attendant. Depuis la même date,
+> aucun aperçu ne montre le SCAN 25 de l'IGN ni une autre carte de la clé `ign_scan_ws` (règle 11 du plan détaillé,
+> réponse 1 a sur les licences).
 
 Mots de l'utilisateur sur N15 (2026-12-08) : « 1 mode calculé selon la position des antennes, 1 mode calque des
 carte déjà créé par des services en ligne ».
@@ -76,11 +78,12 @@ directement à son API.
   (ADR-031). Elle n'a ni URL de serveur, ni AQX, ni « Mettre à jour » de carte ; elle ne s'exporte pas en AQX.
 - **Crédits** : comme toute source, elle porte sa mention (`copyright` : « ANFR » en mode Calculé, « ARCEP » en mode
   Carte ARCEP, celle de ce qui est dessiné en mode Auto, « Biodiv'Sports ») ; la ligne des crédits de la carte
-  (`Credits.short`, montrée 4 s à chaque changement de cartes) la nomme après les cartes de la pile (aperçu
-  07-quietude-carte-A : « © OSM · Biodiv'Sports » ; favori « Couverture », aperçu 14-favori-couverture-carte :
-  « © OSM · ANFR · Météo-France · Mapzen · Biodiv'Sports », les mentions du risque d'avalanche et de l'ombre venant de
-  leurs specs). Le crédit complet de chaque source : « Plus ▸ Détails » de la fiche du calque (§ 5.5 pour
-  Biodiv'Sports).
+  (`Credits.short`, montrée 4 s à chaque changement de cartes) nomme les sources des calques visibles du bas de la
+  pile vers le haut, chacune une fois (aperçu 07-quietude-carte-A : « © OSM · Biodiv'Sports » ; favori « Couverture »,
+  aperçu 14-favori-couverture-carte : « © OSM · ANFR · Météo-France · Mapzen · Biodiv'Sports », et dans l'ordre B de
+  la **Q 20**, aperçu 19-ordre-B : « © OSM · ANFR · Biodiv'Sports · Météo-France · Mapzen » ; les mentions du risque
+  d'avalanche et de l'ombre viennent de leurs specs). Le crédit complet de chaque source : « Plus ▸ Détails » de la
+  fiche du calque (§ 5.5 pour Biodiv'Sports).
 - **Tuiles dessinées** : MapLibre demande `https://donnees.toolmap.local/<jeu>/{z}/{x}/{y}?<réglages>` ; un
   intercepteur (`DataLayerInterceptor`, à côté de `CoverageInterceptor`) dessine la tuile à partir des données
   stockées et la rend en PNG (encodeur rapide du moteur natif quand il est là, `Compute.encodePng`). Une tuile
@@ -96,21 +99,36 @@ directement à son API.
   intérêt ici mais sans danger), couleurs et fusion (ADR-111 : la tuile dessinée passe dans la même recette),
   ordre, favoris, partage d'un favori (les réglages voyagent avec), impression (§ 7).
 - **Ce qui change dans la fiche du calque** (P34, ADR-076) : une ligne de plus, propre au jeu, entre l'opacité et
-  « Conditions d'affichage » : « Réseau affiché » (§ 4.6) ou « Zones affichées » (§ 5.2), qui ouvre un panneau sur
-  le modèle de « Conditions d'affichage » (barre de l'application et + − au-dessus, en-tête, ×). Les autres lignes ne changent pas
-  (état et vignette, « Opacité » et sa pastille, « Conditions d'affichage », « Couleurs », « Ordre », « Plus »).
-  « Plus » garde ses quatre entrées : « Détails » montre, pour un calque de données, les sources, leurs dates et
-  leurs licences (pas d'AQX) ; « Forcer la mise à jour » retélécharge les données (et refait le calcul du réseau) ;
-  « Ne plus afficher les autres », « Ne plus afficher » comme pour une carte.
-- **Où on les ajoute** (choix 8 a) : « Cartes disponibles ▸ Calques », dans un groupe nouveau **« Données
-  ouvertes »** (`MapCatalog.GroupKind.DATA`, après les cartes IGN ; sous le titre, « ANFR · ARCEP · Biodiv'Sports ·
-  dessinées par ToolMap »), deux lignes : « Réseau mobile » et « Zones de quiétude de la faune », faites comme les
-  autres : vignette dessinée à partir des données, nom, « Zooms 0 à 19 », interrupteur, ⋮. Tant que rien n'est
-  stocké, ni poids à droite du groupe ni ligne « … sur l'appareil », comme pour une carte. L'interrupteur l'ajoute en
-  haut de la pile, comme un autre calque ; l'en-tête compte les calques allumés. Les sessions de la pente et du relief
-  rangent leurs calques calculés (risque d'avalanche, ombre du soleil) dans un groupe « Calculées par ToolMap » :
-  un groupe ou deux, à accorder entre les trois conceptions avant le codage (rapport § 15.3). Le moyen le plus court
-  d'avoir les quatre calques à la fois est le favori « Couverture » (§ 3.7).
+  « Conditions d'affichage » : « Réseau affiché » (§ 4.6) ou « Zones affichées » (§ 5.2), qui ouvre un panneau sur le
+  modèle de « Conditions d'affichage » (barre de l'application et + − au-dessus, en-tête, ×). Les autres lignes ne
+  changent pas (état et vignette, « Opacité » et sa pastille, « Conditions d'affichage », « Couleurs », « Ordre »,
+  « Plus »). « Plus » garde ses quatre entrées : « Détails » montre, pour un calque de données, les sources, leurs
+  dates et leurs licences (pas d'AQX) ; « Forcer la mise à jour » retélécharge les données (et refait le calcul du
+  réseau) ; « Ne plus afficher les autres », « Ne plus afficher » comme pour une carte.
+- **Où on les ajoute** (choix 8 a) : « Cartes disponibles ▸ Calques », dans un groupe nouveau **« Données ouvertes »**
+  (`MapCatalog.GroupKind.DATA`, après les cartes IGN ; sous le titre, « ANFR · ARCEP · Biodiv'Sports · dessinées par
+  ToolMap »), deux lignes : « Réseau mobile » et « Zones de quiétude de la faune », faites comme les autres : vignette
+  dessinée à partir des données, nom, « Zooms 0 à 19 », interrupteur, ⋮. Tant que rien n'est stocké, ni poids à droite
+  du groupe ni ligne « … sur l'appareil », comme pour une carte. L'interrupteur l'ajoute **en haut de la pile, sous
+  les couches du relief** (l'ombre du soleil reste au-dessus de tout : réponse de l'utilisateur à la question 9 de la
+  conception du relief, « b, tout au-dessus ») ; l'en-tête compte les calques allumés. Le moyen le plus court d'avoir
+  les quatre calques à la fois est le favori « Couverture » (§ 3.7).
+- **Un groupe ou deux** (**Q 21**) : la spec de la pente range sa couche « Risque d'avalanche » dans un groupe
+  nouveau, « Calculées par ToolMap » (`slope-zone-maps.md` § 5.6, son aperçu 17-catalogue) ; celle du relief
+  (`relief-soleil-vue.md`) n'a ni groupe au catalogue ni nom de calque : elle parle de l'outil « Soleil et vue », du
+  « calque du soleil » et de ses entrées « Ombre du relief » et « Soleil de face ». **Proposé ici** : le calque du
+  soleil a aussi sa ligne au catalogue, pour le remettre dans une pile d'où on l'a ôté sans passer par l'outil ni par
+  le favori, sous le nom **« Ombre du soleil »** (celui de la note 9 de l'utilisateur ; nom proposé, à accorder avec
+  le relief), « Zooms 0 à 20 » en attendant sa spec. **A** (recommandé ; aperçu 02-cartes-disponibles-un-groupe) : un
+  seul groupe, « Données ouvertes », pour les quatre calques ; sous le titre, « ANFR · ARCEP · Biodiv'Sports ·
+  Météo-France · relief Mapzen », puis « dessinées par ToolMap » ; chaque ligne n'a que son nom et ses zooms (« Zooms
+  0 à 20 » pour le risque, comme dans sa spec) : la ligne « Calculée sur le téléphone » du risque n'y est plus,
+  l'en-tête le disant pour les quatre. **B** : deux groupes, « Données ouvertes » pour le réseau et les zones (aperçu
+  02-cartes-disponibles-A) et « Calculées par ToolMap » pour le risque et l'ombre (aperçu 17-catalogue de la pente,
+  l'ombre sous le risque). Pourquoi A : un groupe de moins à ouvrir ; quatre calques que ToolMap dessine de la même
+  façon à partir de données ouvertes (le mot de l'utilisateur en 8 a, que l'en-tête dit déjà) ; et sa demande pour le
+  relief, « il faudra travail sur les menus pour ne pas encombré les options » (`docs/plan-propositions-2026-12.md`,
+  N3). La réponse vaut pour les trois specs (rapport § 15.3).
 
 ### 3.2 Pourquoi des tuiles dessinées plutôt que des couches vectorielles MapLibre
 
@@ -172,9 +190,15 @@ quiétude qui contient le point. La fiche s'ouvre comme celle d'un waypoint (feu
 Note de l'utilisateur à la question 9 : « nous avons plusieurs carte, couverture réseau, risque avalanche, ombre
 soleil, wone quiétude, donc 1 pastile nommé "légende" qui ouvre la légende de toute les couverture ».
 
-- **Une seule pastille**, « Légende », pour tous les calques de données de la pile : réseau mobile, zones de
-  quiétude, et les calques calculés des autres conceptions (risque d'avalanche, ombre du soleil). Elle remplace les
-  deux pastilles de la première version (« Réseau Free · appels et SMS », « Quiétude · décembre »).
+Écran nouveau, **à valider** : l'utilisateur ne l'a pas vu ; aujourd'hui, la carte n'a pas de pastille de légende
+(capture `carte-position-eteinte.jpg` de `docs/previews/p41-captures/`). Choix faits ici, à valider avec lui : la
+pastille sous les boîtes, en dernier, sans nombre ni couleur ; **un calque caché n'a pas de section** ; les sections
+dans l'ordre de la pile (proposé : **Q 20**) ; le panneau ne règle rien.
+
+- **Une seule pastille**, « Légende », pour tous les calques de données de la pile : réseau mobile, zones de quiétude,
+  et les calques calculés des autres conceptions (le risque d'avalanche de la pente, le calque du soleil du relief,
+  nommé ici « Ombre du soleil », nom proposé : § 3.1). Elle remplace les deux pastilles de la première version
+  (« Réseau Free · appels et SMS », « Quiétude · décembre »).
 - **Le bandeau du risque d'avalanche** (spec de la pente, `slope-zone-maps.md` § 5.6 ; sa § 5.12 laisse à cette
   spec ce que devient la pastille à côté de lui) : tant que la pastille est à l'écran, il ne se montre pas ; ses
   lignes et son action « Bulletin » sont dans la section « Risque d'avalanche » de la légende (aperçu 18-bandeau-A).
@@ -192,13 +216,14 @@ soleil, wone quiétude, donc 1 pastile nommé "légende" qui ouvre la légende d
 - **Quand** : dès qu'un calque de données visible (œil ouvert) et sans bandeau est dessiné au zoom de la carte ;
   sinon, pas de pastille. Elle ne change pas d'un calque à l'autre : ni nombre, ni couleur.
 - **Le panneau « Légende »** (aperçus 15-legende et 15-legende-sombre) : un appui l'ouvre, panneau du bas sur le
-  modèle de « Conditions d'affichage » (barre de l'application et + − au-dessus, en-tête aux couleurs de la barre,
-  ×), la carte visible au-dessus. En-tête « Légende », sous-titre « Couverture · 4 calques de données » (le favori
+  modèle de « Conditions d'affichage » (barre de l'application et + − au-dessus, en-tête aux couleurs de la barre, ×),
+  la carte visible au-dessus. En-tête « Légende », sous-titre « Couverture · 4 calques de données » (le favori
   appliqué, sinon « 4 calques de données »). Puis **une section par calque de données dessiné**, du dessus vers le
   dessous de la pile, séparées par un filet : le nom du calque en `titleMedium` avec son réglage, à droite une action
-  éventuelle dans la couleur des actions (`#163A4A` en clair, `#7FD6D1` en sombre : « Bulletin ») ; les entrées, des carrés de 16 dp à coins de 4 dp suivis de leur mot en
-  `bodyMedium` (8 dp entre carré et mot, 16 dp entre deux entrées, sur une ligne) ; une ligne de source en
-  `bodySmall`. Un calque caché, ou pas dessiné à ce zoom, n'a pas de section.
+  éventuelle dans la couleur des actions (`#163A4A` en clair, `#7FD6D1` en sombre : « Bulletin ») ; les entrées, des
+  carrés de 16 dp à coins de 4 dp suivis de leur mot en `bodyMedium` (8 dp entre carré et mot, 16 dp entre deux
+  entrées, sur une ligne) ; une ligne de source en `bodySmall`. Un calque caché, ou pas dessiné à ce zoom, n'a pas de
+  section (à valider).
 - **Couleurs des carrés** : celles que chaque calque donne à une carte blanche, les mêmes dans les deux thèmes (la
   carte ne change pas avec le thème). L'ombre, `#23395B` à 46 %, et le soleil de face, `#F5B041` à 60 % (spec du
   relief § 13), donnent ainsi des carrés pleins `#9AA4B4` et `#F9D08D`.
@@ -206,9 +231,9 @@ soleil, wone quiétude, donc 1 pastile nommé "légende" qui ouvre la légende d
 
 | Calque | Titre | Entrées | Dessous | D'où |
 |---|---|---|---|---|
-| Ombre du soleil | « Ombre du soleil » | « Ombre du relief à 13:00 » et « Soleil de face », sur une ligne ; la nuit, « Soleil couché » seul ; sans altitudes, « Altitudes manquantes ici » | — | spec `relief-soleil-vue.md` § 13 ; l'heure : **Q 17** |
+| Ombre du soleil | « Ombre du soleil » (nom proposé, § 3.1) | « Ombre du relief à 13:00 » et « Soleil de face », sur une ligne ; la nuit, « Soleil couché » seul ; sans altitudes, « Altitudes manquantes ici » | — | spec `relief-soleil-vue.md` § 13 ; l'heure : **Q 17** |
 | Zones de quiétude | « Zones de quiétude · décembre » (le mois choisi) | « en vigueur » (vert à points), « autre saison » (gris pointillé), « règle » (hachures violettes) | « Données Biodiv'Sports du 08/12/2026 » | § 5.2, § 5.5 |
-| Risque d'avalanche | « Risque d'avalanche · Mont-Blanc » (massif du centre de l'écran), action « Bulletin » (le bulletin du massif) | les cases des niveaux 1 à 5 du bandeau de la pente (34 × 19 dp ; ceux du bulletin pleins et cerclés de 2 dp, les autres mêlés à 62 % de blanc), puis « 3 au-dessus de 2200 m, 2 en dessous · surtout NW à E » | « Météo-France, 8 déc. à 16:00 · Pentes de 30° et plus. Une pente sans couleur n'est pas sûre. » (la pente minimale réglée, en degrés) ; sans bulletin valable, l'entrée grise et les lignes de la spec de la pente | spec de la pente (`slope-zone-maps.md`, neuvième version) § 5.6 et § 5.12 |
+| Risque d'avalanche | « Risque d'avalanche · Mont-Blanc » (massif du centre de l'écran), action « Bulletin » (le bulletin du massif ; « Détails » si la pente retient B à sa question 19) | les cases des niveaux 1 à 5 du bandeau de la pente (34 × 19 dp ; ceux du bulletin pleins et cerclés de 2 dp, les autres mêlés à 62 % de blanc), puis « 3 au-dessus de 2200 m, 2 en dessous · surtout NW à E » | « Météo-France, 8 déc. à 16:00 · Pentes de 30° et plus. Une pente sans couleur n'est pas sûre. » (la pente minimale réglée, en degrés) ; sans bulletin valable, l'entrée grise et les lignes de la spec de la pente | spec de la pente (`slope-zone-maps.md`, neuvième version) § 5.6 et § 5.12 |
 | Réseau mobile | « Réseau Free · appels et SMS » (opérateur, usage) | bon, moyen, faible, aucun (en mode Carte ARCEP : très bonne, bonne, limitée, aucune) | la source de ce qui est dessiné au centre de l'écran : « Calculé ici d'après les antennes de l'ANFR (fichier du 03/12/2026) et le relief : une estimation, pas une mesure. » ou « Carte de l'ARCEP du 30/06/2026 (Mon Réseau Mobile), simulée par les opérateurs. » ; pas encore calculé : « Pas encore calculé ici » | § 4.7 |
 
 - **Thème sombre** : panneau `#11222A`, en-tête `#123642`, textes clairs ; carrés inchangés ; cases des niveaux
@@ -220,40 +245,51 @@ soleil, wone quiétude, donc 1 pastile nommé "légende" qui ouvre la légende d
 Note de l'utilisateur : « Crée moi un nouveau groupe de carte en favorie en plus de été et hiver, et nomme le
 couverture, il prendra en compte tout les nouveautés mis en place ».
 
+Écran nouveau, **à valider** : l'utilisateur ne l'a pas vu ; aujourd'hui, « Cartes et calques » n'a que les deux
+favoris fournis (capture `cartes-et-calques-calque-masque.jpg`). Choix faits ici, à valider avec lui : le fond
+**OpenStreetMap** ; la règle « toutes les nouveautés » (plus bas) ; les réglages du tableau ; l'ordre de la pile est
+une question (**Q 20**).
+
 - **Un troisième favori fourni**, « Couverture », après « Rando été » et « Rando Hiver » dans la rangée des puces de
-  « Cartes et calques » (aperçu 14-favori-couverture-liste). Sa vignette est celle de sa carte du dessous,
-  OpenStreetMap, comme pour les autres puces. Appliqué et inchangé : la puce choisie (`secondaryContainer`), le
-  bandeau « Couverture · 5 cartes » et « 5 dessinées au zoom 16 », pas d'« Enregistrer comme favori… » ; modifié,
-  les boutons « Mettre à jour » et « Nouveau… » de tout favori (P25.9).
-- **Contenu**, du dessus vers le dessous de la pile :
+  « Cartes et calques » (aperçu 14-favori-couverture-liste). Sa vignette, comme pour toute puce, est celle de la plus
+  haute carte de sa pile qui n'est pas un calque (`coverOf`), ici son fond, OpenStreetMap. Appliqué et inchangé : la
+  puce choisie (`secondaryContainer`), le bandeau « Couverture · 5 cartes » et « 5 dessinées au zoom 16 », pas
+  d'« Enregistrer comme favori… » ; modifié, les boutons « Mettre à jour » et « Nouveau… » de tout favori (P25.9).
+- **Contenu**, du dessus vers le dessous de la pile, dans l'ordre proposé (**Q 20**, A) :
 
 | Calque | Données et réglages | Opacité, couleurs | Conditions d'affichage |
 |---|---|---|---|
-| Ombre du soleil (spec du relief) | relief Mapzen ; l'ombre de maintenant, à l'heure du téléphone, recalculée tous les 5 minutes, et le soleil de face avec elle (**Q 17**) ; au-dessus de tout | 100 %, Normal ; ombre `#23395B` à 46 %, soleil de face `#F5B041` jusqu'à 34 % | celles de sa spec |
+| Ombre du soleil (nom proposé ; le « calque du soleil » de la spec du relief) | relief Mapzen ; l'ombre de maintenant, à l'heure du téléphone, recalculée tous les 5 minutes, et le soleil de face avec elle (**Q 17**) ; au-dessus de tout | 100 %, Normal ; ombre `#23395B` à 46 %, soleil de face `#F5B041` jusqu'à 34 % | celles de sa spec |
 | Zones de quiétude de la faune | Biodiv'Sports ; le mois en cours, toutes les pratiques, alerte à l'entrée éteinte (choix 4 a, 5 a, 12 a) | 100 %, Normal | tous les zooms, toutes altitudes |
 | Risque d'avalanche (spec de la pente) | bulletin de Météo-France du massif, relief Mapzen ; pentes de 30° et plus (réglable de 25° à 35°) | 100 %, Normal ; 78 % sur les versants du bulletin, 30 % ailleurs | tous les zooms (pentes dès le zoom 12, massifs teintés en dessous) |
 | Réseau mobile | Auto, opérateur de la carte SIM, appels et SMS, antennes sur la carte (choix 1 a, 3 a, 14 a) | 100 %, Produit | tous les zooms, toutes altitudes |
 | OpenStreetMap | la carte de fond | 100 %, Normal | tous les zooms |
 
-- **L'ordre** : l'ombre du soleil au-dessus de tout, zones de quiétude comprises (réponse de l'utilisateur à la
+- **L'ordre** (**Q 20**) : l'ombre du soleil au-dessus de tout dans les deux variantes (réponse de l'utilisateur à la
   question 9 de la conception du relief, « b, tout au-dessus » ; `relief-soleil-vue.md` § 6.2 : « au-dessus de toutes
-  les cartes, sous les traces ») ; les zones de quiétude au-dessus du risque d'avalanche, qui, à 78 %, cacherait leurs
-  points et leurs bords ; puis le risque, le réseau et OpenStreetMap. La spec de la pente place sa couche, à l'ajout,
-  « au-dessus de toutes les autres » sous les couches du relief (§ 5.13) : l'ordre du favori est le sien, à accorder
-  (rapport § 15.3). L'utilisateur le change comme celui de toute pile.
-- **La carte** (aperçus 14-favori-couverture-carte et -sombre, Chamonix le 9 décembre 2026 à 13:00) : le réseau en
-  bleus pâles, le risque d'avalanche sur les pentes de 30° et plus, les zones de quiétude, puis, sur tout, l'ombre du
-  relief et le soleil de face ; les antennes à partir du zoom 13 ; une seule pastille, « Légende » (§ 3.6) ; les
-  crédits de la carte nomment les sources des calques après OSM (§ 3.1).
+  les cartes, sous les traces »). **A** (recommandé ; aperçu 14-favori-couverture-carte) : les zones de quiétude
+  au-dessus du risque d'avalanche, qui, à 78 %, cacherait leurs points et leurs bords ; puis le risque, le réseau et
+  OpenStreetMap. **B** (aperçu 19-ordre-B) : le risque au-dessus des zones, l'ordre de la spec de la pente (§ 5.13 : à
+  l'ajout, sous les couches du relief et au-dessus de toutes les autres) ; sur l'aperçu, le jaune du risque couvre les
+  points et le bord de la zone active là où les pentes dépassent 30°, et le pointillé d'une zone d'une autre saison se
+  perd dans la pente. La réponse vaut pour les deux specs (rapport § 15.3). L'utilisateur change l'ordre comme celui
+  de toute pile.
+- **La carte** (aperçus 14-favori-couverture-carte et -sombre, Chamonix le 9 décembre 2026 à 13:00, dans l'ordre A) :
+  le réseau en bleus pâles, le risque d'avalanche sur les pentes de 30° et plus, les zones de quiétude, puis, sur
+  tout, l'ombre du relief et le soleil de face ; les antennes à partir du zoom 13 ; une seule pastille, « Légende »
+  (§ 3.6) ; les crédits de la carte nomment les sources des calques après OSM, du bas de la pile vers le haut (§ 3.1).
 - **ADR** : l'ADR-069 limite les favoris fournis à deux (« Rando été » et « Rando Hiver » depuis l'ADR-107) ; un
   troisième demande un ADR nouveau qui le remplace sur ce point (à écrire par la session principale, rapport § 15.3).
   La puce « Rétablir » ramène les trois.
-- **« Tout les nouveautés »** : le favori suit les versions de l'application : une conception qui ajoute un calque de
-  données l'ajoute au favori, et sa spec le dit ; un favori que l'utilisateur a modifié garde ses changements.
+- **« Tout les nouveautés »** (à valider) : le favori suit les versions de l'application : une conception qui ajoute
+  un calque de données l'ajoute au favori, et sa spec le dit ; un favori que l'utilisateur a modifié garde ses
+  changements.
 - **Sans données** (hors de France, zone pas enregistrée et hors ligne) : chaque calque fait ce que dit sa spec ; le
   favori ne change pas.
 - **Le nom** : « Couverture » est aussi l'interrupteur de « Hors ligne… » qui montre les zones enregistrées ; il
-  devient « Zones enregistrées », sous-titre inchangé (**Q 18**, recommandé ; aperçu 17-hors-ligne-zones-enregistrees).
+  devient « Zones enregistrées », sous-titre inchangé, et l'aide de « Cartes et calques » (`maps_help_text`),
+  « Couverture, montre sur la carte les zones enregistrées », change avec lui : « Zones enregistrées, les montre sur
+  la carte » (**Q 18**, recommandé ; aperçu 17-hors-ligne-zones-enregistrees).
 
 ## 4. Réseau mobile (P41.12)
 
@@ -350,12 +386,12 @@ reprend ; l'inverse si P41.5 passe d'abord.
   6 à 10 dB.
 - **Antennes partagées** : le balayage du relief se fait une fois par site ; seules les lignes de budget (bande,
   opérateur, azimuts) diffèrent. Un site de quatre opérateurs ne coûte guère plus qu'un site d'un seul.
-- **Poids d'une zone** (cadre de l'aperçu 10, 0,96 × 1,05 km à Chamonix) : 37 tuiles d'altitudes (une au zoom 12
-  pour le cadre, 36 au zoom 11 pour la marge), 5,3 Mo, effacées après le calcul ; ≈ 3 Ko de niveaux gardés (les
-  37 × 41 cases du cadre, 10 couches, pas de 2 dB ; 4,0 Ko au pas de 1 dB). La marge de 30 km fait presque tout
-  le poids : une petite zone ou un écran demandent ≈ 4 à 5 Mo d'altitudes (« Calculer ici » : 37 tuiles, 5,3 Mo
-  pour l'écran de Chamonix de l'aperçu 04-fiche-reseau-calculer-ici ; 31 tuiles, 4,4 Mo pour celui de L'Alpe d'Huez
-  de 05-point-central-pas-calcule). Le fichier des antennes de France n'entre dans le poids d'aucune zone (§ 3.3, § 3.5).
+- **Poids d'une zone** (cadre de l'aperçu 10, 0,96 × 1,05 km à Chamonix) : 37 tuiles d'altitudes (une au zoom 12 pour
+  le cadre, 36 au zoom 11 pour la marge), 5,3 Mo, effacées après le calcul ; ≈ 3 Ko de niveaux gardés (les
+  37 × 41 cases du cadre, 10 couches, pas de 2 dB ; 4,0 Ko au pas de 1 dB). La marge de 30 km fait presque tout le
+  poids : une petite zone ou un écran demandent ≈ 4 à 5 Mo d'altitudes (« Calculer ici » : 37 tuiles, 5,3 Mo pour
+  l'écran de Chamonix de l'aperçu 04-fiche-reseau-calculer-ici ; 31 tuiles, 4,4 Mo pour celui de L'Alpe d'Huez de
+  05-point-central-pas-calcule). Le fichier des antennes de France n'entre dans le poids d'aucune zone (§ 3.3, § 3.5).
 - **Temps** (prototype Python et numpy, un cœur ; rapport § 4.2) : 169 sites pour l'écran des premiers aperçus
   (5,5 × 12,2 km au-dessus d'Argentière, au zoom 14) en 72 s ; 268 sites pour un écran du Vercors en 57 s ;
   116 sites pour 226 km² à Cervières en 164 s. En Rust sur le téléphone, attendu de l'ordre de 10 à 30 s pour une zone
@@ -415,12 +451,12 @@ reprend ; l'inverse si P41.5 passe d'abord.
 
 ### 4.7 Affichage et légende
 
-- **Palette** (choix 2 a) : des bleus du plus foncé (bon) au plus clair (faible), et des hachures rouges là où il n'y a
-  aucun réseau (le motif « Interdit » des croquis) : `#BDD9FA`, `#D6EAFC`, `#EBF5FE`, et `#FCEBEB` haché de `#EA6161`,
-  en « Produit ». Les bleus sont pâles : sous le plus foncé, les noms de la carte gardent 87 à 96 % de leur contraste
-  (rapport § 12, D9) ; en ville, où tout est « bon », la carte reste lisible (aperçu 03-reseau-carte-A-osm) ; en
-  montagne, sur « Rando Hiver » au Tour, les quatre classes, sous lesquelles IGN Pentes, les pistes et les traces
-  restent visibles (aperçu 03-reseau-carte-A-montagne).
+- **Palette** (choix 2 a) : des bleus du plus foncé (bon) au plus clair (faible), et des hachures rouges là où il n'y
+  a aucun réseau (le motif « Interdit » des croquis) : `#BDD9FA`, `#D6EAFC`, `#EBF5FE`, et `#FCEBEB` haché de
+  `#EA6161`, en « Produit ». Les bleus sont pâles : sous le plus foncé, les noms de la carte gardent 87 à 96 % de leur
+  contraste (rapport § 12, D9) ; en ville, où tout est « bon », la carte reste lisible (aperçu
+  03-reseau-carte-A-osm) ; en montagne, sur « Rando Hiver » au Tour, les quatre classes, sous lesquelles IGN Pentes,
+  les pistes et les traces restent visibles (aperçu 03-reseau-carte-A-montagne).
 - **Légende** : une section du panneau « Légende » commun à tous les calques de données (§ 3.6, choix 9 a) :
   « Réseau Free · appels et SMS », les quatre carrés et leurs mots, la source de ce qui est dessiné au centre de
   l'écran. Les carrés sont les couleurs que le calque donne à une carte blanche, les mêmes dans les deux thèmes.
@@ -437,6 +473,11 @@ reprend ; l'inverse si P41.5 passe d'abord.
   ARCEP).
 
 ### 4.8 Au point central et pour le groupe
+
+La ligne et ses options sont un écran nouveau, **à valider** : l'utilisateur ne les a pas vues ; aujourd'hui, le menu
+du point central n'a pas de ligne du réseau (capture `menu-point-central.jpg`). Choix faits ici, à valider avec lui :
+la ligne dans le bloc du haut, sous le relief, avec ▾ (pas de rangée de plus) ; l'option **« Tous les opérateurs
+ici »**, à côté de « Réseau le plus proche » qu'il a demandée.
 
 - **La ligne du réseau** (choix 10 b et note de l'utilisateur : « cliquable pour plus d'option comme réseau le plus
   proche ») : quand le calque est dans la pile, le bloc teinté du menu du point central (G12) gagne **une ligne**,
@@ -512,12 +553,12 @@ reprend ; l'inverse si P41.5 passe d'abord.
 La fiche d'un waypoint (feuille du bas, appui sur la zone ; aperçus 08-fiche-zone et 08-fiche-zone-menu) : pastille
 verte et pictogramme, nom, « Zone de quiétude · <espèce> » ; distance et cap jusqu'au **bord le plus proche**, depuis
 la position, aux formats de la fiche d'un waypoint (« 111,5 km », « cap 211° SW ») ; quand la position est **dans** la
-zone, « Vous êtes dans cette zone » à leur place (non dessiné). Puis la période en clair (« À préserver du
-1er décembre au 30 juin ») et la **barre des douze mois**, la période en vert comme la zone sur la carte, le mois en
-cours marqué ; pratiques concernées ; recommandations (texte de Biodiv'Sports, sans HTML) ; en petit, la structure qui
-a saisi la zone et la date de sa mise à jour (« Saisie par <structure>, mise à jour le <date> »), puis la date des
-données (« Données Biodiv'Sports du 08/12/2026 ») (choix 15 b, § 5.5). Pas d'« Aller vers ce point » ni de tuiles : une zone à
-préserver ne se rejoint pas. Le ⋮ de l'en-tête donne « Page de la zone » (la page de la zone sur le site de
+zone, « Vous êtes dans cette zone » à leur place (non dessiné). Puis la période en clair (« À préserver du 1er
+décembre au 30 juin ») et la **barre des douze mois**, la période en vert comme la zone sur la carte, le mois en cours
+marqué ; pratiques concernées ; recommandations (texte de Biodiv'Sports, sans HTML) ; en petit, la structure qui a
+saisi la zone et la date de sa mise à jour (« Saisie par <structure>, mise à jour le <date> »), puis la date des
+données (« Données Biodiv'Sports du 08/12/2026 ») (choix 15 b, § 5.5). Pas d'« Aller vers ce point » ni de tuiles :
+une zone à préserver ne se rejoint pas. Le ⋮ de l'en-tête donne « Page de la zone » (la page de la zone sur le site de
 Biodiv'Sports, en ligne). « Éviter » est dans le panneau de l'itinéraire (§ 5.4).
 
 ### 5.4 En préparant un itinéraire
@@ -584,11 +625,11 @@ La date est celle du dernier téléchargement des zones à l'écran (la plus anc
     données » ne se confondent pas) ;
   - les calques calculés des autres conceptions (risque d'avalanche, ombre du soleil, par exemple avec le favori
     « Couverture ») y prennent leur ligne comme le disent leurs specs ; les tuiles d'altitudes qu'ils partagent avec
-    le calcul du réseau ne se comptent et ne se téléchargent qu'une fois.
-  Le total en tête du panneau compte, comme aujourd'hui, ce qui sera téléchargé, altitudes du calcul comprises
-  (« 20,4 Mo », « 599 tuiles à télécharger · 44 déjà stockées » pour le cadre de l'aperçu 10 : 15,1 Mo de cartes et
-  5,3 Mo d'altitudes) ; la ligne du réseau dit ce qui est effacé et ce qui est gardé. Le fichier des antennes de France
-  (2,5 Mo) n'y entre pas : il est sur le téléphone depuis l'ajout du calque et n'appartient à aucune zone (§ 3.3).
+    le calcul du réseau ne se comptent et ne se téléchargent qu'une fois. Le total en tête du panneau compte, comme
+    aujourd'hui, ce qui sera téléchargé, altitudes du calcul comprises (« 20,4 Mo », « 599 tuiles à télécharger · 44
+    déjà stockées » pour le cadre de l'aperçu 10 : 15,1 Mo de cartes et 5,3 Mo d'altitudes) ; la ligne du réseau dit
+    ce qui est effacé et ce qui est gardé. Le fichier des antennes de France (2,5 Mo) n'y entre pas : il est sur le
+    téléphone depuis l'ajout du calque et n'appartient à aucune zone (§ 3.3).
 - **Téléchargements** : la zone montre une étape de plus, « Calcul du réseau mobile », avec son avancement.
 - **Stockage** : une ligne « Données ouvertes » (poids par jeu) ; « Mettre à jour » retélécharge les données des
   zones et recalcule si le fichier des antennes a changé.
@@ -637,16 +678,16 @@ extraite par un projet tiers.
 | Couvert, Bouygues Telecom | 69,4 % | 80,1 % |
 | Couvert, Free | 54,3 % | 61,1 % |
 
-- Les deux cartes classent pareil (réseau ou pas) **80 %** de la zone ; des 53 km² sans réseau de l'ARCEP, le calcul en
-  trouve 45 % ; 61 % de ce qu'il dit sans réseau l'est aussi pour l'ARCEP.
+- Les deux cartes classent pareil (réseau ou pas) **80 %** de la zone ; des 53 km² sans réseau de l'ARCEP, le calcul
+  en trouve 45 % ; 61 % de ce qu'il dit sans réseau l'est aussi pour l'ARCEP.
 - Le calcul est **optimiste** : il faudrait placer le seuil « Aucun » à −14,3 dB au lieu de −20 dB pour retrouver la
   surface de l'ARCEP. L'accord point par point n'en progresse pas (78 % au lieu de 80 %) : les écarts tiennent surtout
   à **l'endroit** (vallons, forêt, sites que le calcul voit trop bien), pas au niveau moyen ; un seuil seul ne suffit
   pas à caler. L'écart d'Orange vient surtout de la 3G (sa 2G est éteinte) : les paramètres de la 3G sont trop
   favorables.
-- **Calage prévu** (P41.12.9) : sur une dizaine de zones de montagne et de moyenne montagne, ajuster par technologie la
-  PIRE et les seuils pour que le calcul retrouve les cartes de l'ARCEP (surfaces et accord point par point), essayer
-  une perte de sol (forêt, d'après une carte d'occupation du sol ouverte) ; la référence Kotlin et le moteur Rust
-  gardent les mêmes constantes (ADR-119). Puis les relevés de l'utilisateur sur le terrain.
+- **Calage prévu** (P41.12.9) : sur une dizaine de zones de montagne et de moyenne montagne, ajuster par technologie
+  la PIRE et les seuils pour que le calcul retrouve les cartes de l'ARCEP (surfaces et accord point par point),
+  essayer une perte de sol (forêt, d'après une carte d'occupation du sol ouverte) ; la référence Kotlin et le moteur
+  Rust gardent les mêmes constantes (ADR-119). Puis les relevés de l'utilisateur sur le terrain.
 - Tant que le calage n'est pas fait, la source du mode Calculé dit « une estimation, pas une mesure », et le mode
   Auto prend la carte de l'ARCEP là où elle est enregistrée (choix 14 a).
