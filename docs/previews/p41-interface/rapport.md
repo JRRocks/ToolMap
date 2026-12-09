@@ -40,7 +40,8 @@ illustrations refaits) et 00c37b3 (specs, questions, rapport : § 17) ; après l
 refaites) et 0d94793 (licences, questions 13 et 17, rapport : § 18) ; après les choix du 2026-12-09 : 2f9dfa8 (images
 sorties du dépôt et refaites, specs, questions, rapport : § 19) ; après le contre-essai de 2f9dfa8 : 26a3933 (légendes
 et textes) et 2991e85 (question 19 ; `t3`, `t4`, `t5` sur les captures : § 20) ; après le contre-essai de 26a3933 et
-2991e85 : celui de ce rapport (question 19 complétée, planche `illus-libres`, légende de `t3-b` : § 21).
+2991e85 : 0f04d77 (question 19 complétée, planche `illus-libres`, légende de `t3-b` : § 21), b011223 (fusion de la
+branche de base, demandée par la session principale : § 21.4) et celui de ce rapport (la fusion notée).
 
 Comment les aperçus sont faits :
 
@@ -1099,13 +1100,13 @@ contenus différents, et celui de cette branche décrivait encore les sept captu
 principale devait garder le README de la branche de conception (mis à jour par 8554efb). Depuis 2991e85, le dossier est
 repris tel quel de la branche de base, README compris (§ 20.4).
 
-Hors du dossier de cette session, 8554efb a aussi retiré de la branche de base les images plus anciennes qui
-servaient ici (liste complète : `docs/previews/IMAGES-RETIREES.md` de la branche de base) : `p28/emu-tuile.jpg` (une
-carte de l'IGN autour du panneau Traces ; `t5` n'en garde que le panneau, § 19.3) et les sources des premières
-illustrations, `p24-images/emulateur-0.4.76-pdf-jonction.jpg`, `p20-images/impression-sortie-ski-avant-apres.jpg` et
-`p26/map-ign-scan25.jpg`. Cette branche, partie de c28eaa1, les a encore et n'y touche pas : à la fusion, leur retrait
-l'emporte. Aucune page de cette session ne les charge. `p26/map-ign-plan.jpg` (le Plan IGN, compté parmi les cartes
-libres dans cette liste, « IGN Plan v2 ») reste.
+Hors du dossier de cette session, 8554efb a aussi retiré de la branche de base les images plus anciennes qui servaient
+ici (liste complète : `docs/previews/IMAGES-RETIREES.md` de la branche de base) : `p28/emu-tuile.jpg` (une carte de
+l'IGN autour du panneau Traces ; `t5` n'en garde que le panneau, § 19.3) et les sources des premières illustrations,
+`p24-images/emulateur-0.4.76-pdf-jonction.jpg`, `p20-images/impression-sortie-ski-avant-apres.jpg` et
+`p26/map-ign-scan25.jpg`. Cette branche, partie de c28eaa1, les avait encore sans y toucher ; elle ne les a plus depuis
+la fusion de la branche de base (b011223, § 21.4). Aucune page de cette session ne les charge. `p26/map-ign-plan.jpg`
+(le Plan IGN, compté parmi les cartes libres dans cette liste, « IGN Plan v2 ») reste.
 
 ### 19.3 Les images refaites
 
@@ -1374,15 +1375,26 @@ maintenant « la réponse 19 ».
 ### 21.4 Contrôles, commits, CI
 
 - Contrôles : les 48 sections des trois pages gardent leur légende dans ses 78 px ; les 27 images qu'elles chargent
-  existent ; `.conception-privee` gardé ; rien hors de `docs/previews/p41-interface/` et de
-  `docs/specs/first-launch.md` (ni l'application, ni le journal, le plan, les décisions, `ui-index.md`, `CLAUDE.md`
-  ou `version.properties`).
+  existent, avant et après la fusion ; `.conception-privee` gardé ; 0f04d77 ne touche rien hors de
+  `docs/previews/p41-interface/` et de `docs/specs/first-launch.md` (ni l'application, ni le journal, le plan, les
+  décisions, `ui-index.md`, `CLAUDE.md` ou `version.properties`).
 - Branche de base : son dernier commit, bb88484 (images de cartes IGN intégrées aux anciennes pages de
-  `docs/previews/`), ne touche aucun fichier de cette session ; le dossier `p41-captures` est le même des deux côtés,
-  et une fusion d'essai (`git merge-tree`) passe sans conflit.
-- Commit : celui de ce rapport.
+  `docs/previews/`), ne touche aucun fichier de cette session, et le dossier `p41-captures` est le même des deux côtés.
+  À la demande de la session principale (« à ta prochaine poussée, fusionne la branche de conception dans la tienne »),
+  elle est fusionnée dans cette branche : b011223, sans conflit. La fusion retire d'ici les 65 images aux cartes de la
+  clé `ign_scan_ws` qui y restaient (`design-images` 12, `p17-format-sans-place` 11, `p20-images` 1, `p24-images` 12,
+  `p26` 7, `p28` 7, `p39-groupes` 15 ; les 80 images de la liste de `docs/previews/IMAGES-RETIREES.md` sont toutes
+  absentes) et remplace les 44 anciennes pages dont les images intégrées les montraient. Elle apporte les autres
+  fichiers de la branche de base tels quels (journal, plan, CI, outils de l'émulateur, `CLAUDE.md`), sans que cette
+  session y change rien : par rapport à la branche de base, cette branche n'ajoute que `docs/previews/p41-interface/`,
+  `docs/specs/first-launch.md` et `docs/specs/red-night-mode.md`. `.conception-privee` est gardé ; `version.properties`
+  (0.4.293) et les sources de l'application ne changent pas.
+- Commits : 0f04d77 (§ 21.1 à § 21.3) ; b011223, la fusion de la branche de base ; celui de ce rapport (la fusion notée
+  au § 1, au § 19.2 et ici).
 - CI : le run de 26a3933 (48314792291) a été arrêté par le push de 2991e85 (le plus récent remplace l'autre sur la
-  branche) ; celui de 2991e85 (48316342898) a fini vert, contrôle sur l'émulateur compris, publication sautée
-  (« Publish the Android release » : skipped, `.conception-privee`).
+  branche) ; celui de 2991e85 (48316342898) a fini vert, contrôle sur l'émulateur compris, publication sautée (« Publish
+  the Android release » : skipped, `.conception-privee`) ; celui de 0f04d77 (48323009406) tournait encore quand la
+  fusion a été poussée, ce qui l'arrête s'il n'est pas fini : le dernier run de la conception est celui du commit de ce
+  rapport.
 
 Conception prête, en attente des choix
