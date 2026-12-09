@@ -3,7 +3,7 @@
 Session cloud `p41-pente-zone` des 2026-12-08 et 2026-12-09, consigne `docs/BRIEF-p41-pente-zone.md`. Conception seulement : aucun
 code de l'application, ni journal, ni plan, ni `version.properties` ; `.conception-privee` gardé à la racine.
 
-**Sixième version.** La première (26 écrans dessinés à main levée, 13 questions) a reçu 12 remarques de la session
+**Septième version.** La première (26 écrans dessinés à main levée, 13 questions) a reçu 12 remarques de la session
 maître (§ 3). La deuxième (37e6069 : 42 écrans sur 16 captures de l'application 0.4.293, 16 questions) a été essayée
 à son tour : 6 remarques corrigées, 6 en partie, 22 points nouveaux ; les captures que demandait son rapport sont
 arrivées avec ce contre-essai (41 captures, 6052442). La troisième (7ad682b) a repris chaque point (§ 2) : 48 écrans,
@@ -19,7 +19,12 @@ avec la couche de risque, pourcents dans les légendes, formulation du bandeau s
 thème sombre, liste du favori modifié à la hauteur de sa capture, listes des unités de Q2 et Q13 (vérifiées par
 `check`), phrase fausse sur les clés retirée, légende d'IGN Pentes en pourcents, règle d'arrondi entre degrés et
 pourcents avec la saisie en pourcents, haut du bandeau, échelle C, onglets pendant le bulletin, « et + », ligne du
-menu rapide, guillemets isolés (signalés par `capture.js`).
+menu rapide, guillemets isolés (signalés par `capture.js`). Son contre-essai (6ee5e31) : 11 points sur 12 corrigés,
+le 12e en partie, et 10 points nouveaux, dont 2 qui comptent. Cette septième version les reprend (§ 18) : anneau du 3
+de l'après-midi sous Q5 B et C, anneau dans la feuille du bulletin, chiffres de l'échelle A, chiffre de chaque case
+pleine à 4,5:1 au moins avec une planche des cases (`05-cases`), icônes et pied des listes, bord de la feuille sur
+le bandeau, format de la pente, tirets insécables dans les plages, espaces insécables restants, et la phrase de Q3
+sur le thème clair. La note sur N1 n'a pas de suite (« Rien », 2026-12-09).
 
 ## 1. Ce que j'ai fait
 
@@ -38,8 +43,9 @@ menu rapide, guillemets isolés (signalés par `capture.js`).
    mesuré les coûts et vérifié la parité au bit près entre Java et Rust.
 4. Écrit la spécification `docs/specs/slope-zone-maps.md`, mise à jour à chaque version (pour la troisième : § 4.4,
    4.5, 5.3, 5.6, 5.10, 5.11, 6.1, 6.2 et 7 ; pour la quatrième : § 5.6, 5.9, 5.11, 7 et 8 ; pour la cinquième :
-   § 5.6 et 5.11 ; pour la sixième : § 3.4, 4.1, 4.2, 4.4, 5.3, 5.6, 5.9 et 5.10).
-5. Refait les aperçus : **48 écrans** (7 groupes, de « Aujourd'hui » aux petites décisions) sur les captures de
+   § 5.6 et 5.11 ; pour la sixième : § 3.4, 4.1, 4.2, 4.4, 5.3, 5.6, 5.9 et 5.10 ; pour la septième : § 1, 4.1,
+   4.5, 5.6 et 5.10).
+5. Refait les aperçus : **49 écrans** (7 groupes, de « Aujourd'hui » aux petites décisions) sur les captures de
    `docs/previews/p41-captures/` (les 16 premières, les 41 du deuxième envoi et 3 des 32 du troisième, § 9), un PNG
    par écran dans ce dossier, son HTML
    dans `ecrans/`, la page `index.html` qui les rassemble ; méthode au § 4.
@@ -338,8 +344,8 @@ CI vert (contrôle sur émulateur compris).
 
 ## 12. Ce qui reste ouvert
 
-- **La fin de la note sur N1** (« … pour les risques de 1 à 5 ou ») n'est toujours pas arrivée. La question 3
-  propose cinq jeux ; je dessinerai la suite dès qu'elle me sera transmise.
+- **La note sur N1** s'arrête sur « … pour les risques de 1 à 5 ou » et n'a pas de suite (« Rien », réponse de
+  l'utilisateur du 2026-12-09, § 18) : les cinq jeux de la question 3 restent à choisir sur les aperçus.
 - **Les réponses aux 16 questions** : la spec suit mes recommandations en attendant ; chaque choix y est marqué (Qn).
 
 ## 13. Domaines réseau fermés à la session
@@ -356,15 +362,16 @@ Joignables : `gitlab.com` (contours EAWS), `s3.amazonaws.com` (altitudes Terrari
 
 ## 14. Fichiers livrés
 
-- `docs/specs/slope-zone-maps.md` : la spécification (sixième version).
-- `docs/previews/p41-pente-zone/` : `index.html`, 48 PNG en couleurs vraies (72,2 Mo), leur HTML dans `ecrans/` (avec
+- `docs/specs/slope-zone-maps.md` : la spécification (septième version).
+- `docs/previews/p41-pente-zone/` : `index.html`, 49 PNG en couleurs vraies (72,7 Mo), leur HTML dans `ecrans/` (avec
   `ecran.css` et les images dans `ecrans/img/` : pièces des captures, cartes calculées en JPEG), `questions.md`, ce
   rapport.
 - `docs/previews/p41-captures/` : les 89 captures de l'émulateur (16 de la première demande, 41 du contre-essai de
   la deuxième version, 32 de celui de la troisième) et leur `README.md`, poussées par la session maître.
 - `tools/p41-pente/` : prototype, mesures Java et Rust, générateurs des cartes (`real_maps.py`) et des écrans
   (`preview_screens.py` : `write`, `pack`, `calibrate`, `compare`, `check` ; `capture.js`, dont `--boxes` qui relève
-  la place des bandeaux et des feuilles, et qui signale les guillemets isolés) ; mode d'emploi dans `README.md`.
+  la place des bandeaux et des feuilles, et qui signale les guillemets isolés et les plages coupées) ; mode d'emploi
+  dans `README.md`.
 
 ## 15. Le contre-essai de la troisième version et ce que j'en ai fait
 
@@ -509,20 +516,25 @@ Mesures faites dans le navigateur (`capture.js --boxes`) et sur les PNG livrés,
    les deux thèmes, écrite dans la spec (§ 5.10) : un niveau absent du bulletin prend sa couleur mêlée à 62 % de
    blanc, un filet de 1 dp noir à 12 % et un chiffre #122027 ; un niveau du bulletin garde sa couleur pleine, cerclée
    de 2 dp dans la couleur du texte du bandeau (#122027 en clair, #DDE7EA en sombre). Échelle B : #FFF8DB, #FFECB6,
-   #FFD29E, #EFACA7, #C3A4BC ; le 1 reste crème, sans vert. Chiffre à 7,42:1 au moins ; contre le bandeau sombre,
-   4,18:1 au moins pour B (4,75 pour A, 5,38 pour C) ; contre le bandeau clair, 1,01 à 1,84:1 : la case s'y distingue
-   par sa teinte et son filet. Dessiné dans `20-sombre` et dans tous les bandeaux. La phrase fausse du § 16, point 4
-   (« Règle écrite dans la spec (§ 5.6) »), y est corrigée.
+   #FFD29E, #EFACA7, #C3A4BC ; le 1 reste crème, sans vert. Chiffre à 7,42:1 au moins avec B ; contre le bandeau
+   sombre, 4,18:1 au moins pour B (5,38 pour C, 4,75 pour A) ; contre le bandeau clair, 1,01 à 1,84:1 : la case s'y
+   distingue par sa teinte et son filet. Dessiné dans `20-sombre` et dans tous les bandeaux. La phrase fausse du
+   § 16, point 4 (« Règle écrite dans la spec (§ 5.6) »), y est corrigée. *Corrigé à la septième version (§ 18,
+   point 3) : le damier pâli du 5 de A est rose et gris, et ce gris #9E9E9E fait 6,21:1 avec le chiffre, 3,50:1
+   contre le bandeau sombre et 2,20:1 contre le clair ; en clair, une case absente se voit à peine, montrée par son
+   filet et son chiffre.*
 2. **Hauteur de la liste du favori modifié.** Écarts relevés sur les deux captures « Cartes et calques » et repris
    tels quels : titre « Du dessus vers le dessous » (13,9 dp au-dessus, 5 dp en dessous), pied (6,4 dp au-dessus du
    bas de la feuille), boutons « Mettre à jour » et « + Nouveau… » (10,2 dp sous la dernière ligne). Avec eux,
-   `15-calques-A` commence à 327,6 dp, comme sa capture (327,62), ses lignes à 0,4 dp près ; `15-calques-A-modifie`
+   `15-calques-A` commence à 327,6 dp, comme sa capture (327,62), ses lignes à 0,4 dp près (textes et vignettes
+   seulement : icônes et pied corrigés à la septième version, § 18, point 5) ; `15-calques-A-modifie`
    commence à 213,7 dp, la capture `cartes-et-calques-rando-hiver-modifie` montant à 269,3 dp avec une ligne de moins
    (56 dp). Du centre de la dernière ligne au haut visible des boutons : 40,5 dp (capture : 40,4) ; de là au bas de la
    feuille : 100,9 dp (101,0). Les 0,4 dp qui restent viennent du bas des feuilles, à 813,7 dp dans tous les aperçus
    contre 813,3 dans les captures (1 px de la capture). Corrigés : la spec (§ 5.6 : 213,7 dp, et 327,6 et 271,6 dp
    pour `15-calques-A` et `15-calques-B`) et la légende, qui dit aussi que la quatrième ligne du bandeau passe sous le
-   bord de la feuille.
+   bord de la feuille. *Inexact, corrigé à la septième version (§ 18, point 6) : le haut de ses lettres dépasse d'un
+   fil, 1 dp environ dans l'image, un peu moins dans l'application.*
 3. **Listes des unités de Q2 et Q13.** `06-sans-bulletin` est en pourcents : rangé avec eux dans Q2 et Q13. Avec les
    points 5 et 6, `02-A-dialogue`, `08-ign-bulletin`, `15-calques-A` et `15-fiche` passent aussi en pourcents. Ces
    listes sont maintenant vérifiées : `check` relève l'unité de chaque écran (degrés s'il écrit une pente en degrés,
@@ -563,7 +575,8 @@ Mesures faites dans le navigateur (`capture.js --boxes`) et sur les PNG livrés,
    le 5 absent a la couleur du 2 présent et le 3 absent celle du 1 (1,0:1), le 4 absent est proche des deux (1,1:1) ;
    seul l'anneau dit quels niveaux sont au bulletin. Écrit dans Q3 C, la légende de `05-C-couleurs` et la spec
    (§ 5.10), avec ce que fait B (le 2 absent proche du 1 présent, 1,0:1) ; dans A, aucune case pâlie n'approche une
-   couleur pleine.
+   couleur pleine. *Faux pour A, corrigé à la septième version (§ 18, point 3) : le 4 et le 5 absents ont la clarté
+   du 3 présent (1,08:1), le 2 absent celle du 1 présent (1,11:1), sans leur teinte.*
 9. **Onglets pendant le bulletin.** `06-bulletin` le montre ouvert par « Détails », depuis la carte : aucun onglet
    allumé (fond sans l'onglet Cartes). Règle écrite dans la spec (§ 5.6) et dans la légende : depuis la carte
    (« Détails », un massif), le bulletin n'allume aucun onglet, puisque Cartes ne s'allume aujourd'hui que pendant la
@@ -592,5 +605,89 @@ livrés (72,2 Mo). Reste non vérifié (§ 8), comme pour la cinquième version 
 d'alerte en thème sombre (aucune capture), l'ordre de dessin des feuilles et du bandeau et le panneau au-dessus du
 clavier (déduits du code), le tracé d'une zone dans Croquis, les cartes calculées, le calendrier, les sources et les
 poids.
+
+## 18. Le contre-essai de la sixième version et ce que j'en ai fait
+
+Contre-essai de 6ee5e31 : 11 points sur 12 corrigés, le 12e (espaces insécables) en partie ; 10 points nouveaux, dont
+2 qui comptent (1 et 2), 7 mineurs (3 à 9) et une phrase pour l'utilisateur (10). Chacun est repris ci-dessous.
+Mesures sur les PNG livrés (2 px par dp) et sur les captures (2,625 px par dp) ; contrastes calculés selon WCAG 2.
+
+1. **L'anneau sous Q5 B et C.** Le 3 de l'après-midi est au bulletin du jour : il est maintenant cerclé dans
+   `05-Q5B-heure` et `05-Q5C-matin`, comme le 2, selon la règle du § 5.10 (l'anneau dit le bulletin, pas l'heure).
+   Les deux légendes et la spec (§ 5.10) disent comment le 3 se lit : la carte de 10:00 (B) ou du matin (C) ne
+   dessine que le 2, et la ligne « 2 ce matin · 3 dès 12:00 au-dessus de 2200 m » dit quand le 3 vient. J'ai gardé
+   l'anneau du bulletin plutôt qu'un anneau des niveaux dessinés : la légende ne cache pas le 3 qui vient.
+2. **L'anneau dans la feuille du bulletin.** Les cases 3 et 2 de la feuille de `06-bulletin` (30 × 22 dp) ont
+   l'anneau de 2 dp #122027 du bandeau à la place du filet à 22 %, et leur chiffre suit la règle du point 4. Bandeau,
+   fiche et bulletin dessinent donc les cases de la même façon ; le § 5.10 donne les deux tailles.
+3. **Chiffres de l'échelle A.** Corrigés dans la spec (§ 5.10) et au § 17 (points 1 et 8, corrections en italique) :
+   le damier pâli du 5 de A est rose et gris, et ce gris #9E9E9E fait 6,21:1 avec le chiffre (7,42:1 était le chiffre
+   de B), 3,50:1 contre le bandeau sombre, 2,20:1 contre le clair. La phrase « aucune case pâlie n'approche une
+   couleur pleine » était fausse : pâlie, une case de A prend la clarté d'un niveau plus bas, sans sa teinte (le 4 et
+   le 5 absents, rose #FF9E9E, contre le 3 présent, orange #FF9900 : 1,08:1 ; le 2 absent contre le 1 présent :
+   1,11:1 ; écart de couleur CIEDE2000 de 10,8 au moins), alors que dans C et dans B elle peut prendre sa couleur même
+   (écart de 0,3 dans C, de 4,5 dans B). J'ai gardé les couleurs pâlies de A : la règle reste la même pour les trois
+   échelles, et c'est l'anneau qui dit le bulletin. La légende de `05-A-couleurs` le dit aussi.
+4. **Le chiffre des cases pleines.** Règle écrite au § 5.10 et appliquée par le générateur (`digit_colour`, vérifiée
+   à la construction de chaque case) : #122027 s'il fait 4,5:1 au moins sur la case, sinon blanc, sinon noir. Donc
+   #122027 sur le 1, le 2 et le 3 de chaque échelle et sur le 4 de C (5,01:1) ; blanc sur le 4 et le 5 de B (5,09:1 et
+   12,45:1) ; noir sur le 4 de A (5,25:1) et sur le 5 de C (4,87:1). Sur le damier rouge et noir du 5 de A, aucune
+   couleur ne fait 4,5:1 à la fois sur le rouge et sur le noir (plus clair que le rouge, il faudrait plus clair que
+   le blanc ; plus sombre, il se perd dans le noir) : chiffre blanc cerné de 1 dp de noir. Nouvelle planche
+   `05-cases`, citée dans Q3 : les échelles B, A et C, chaque niveau au bulletin puis absent, sur le bandeau clair
+   puis sur le sombre, à la taille du bandeau ; sa légende donne les contrastes. Dans les autres images, un 4 ou un 5
+   n'est jamais au bulletin : leurs cases ne changent pas, hors de l'anneau des points 1 et 2. La légende d'IGN Pentes
+   suit la même règle sans changer (#122027 sur les deux classes claires, blanc sur les deux sombres).
+5. **Icônes et pied de « Cartes et calques ».** Les icônes de chaque ligne étaient posées sur la ligne de base d'une
+   boîte de texte, d'où les 2,1 dp de trop ; sorties de la ligne, elles tombent à la place de la capture. Dans
+   `15-calques-A`, ligne 1 : œil 498,5-513,5 dp (capture 498,7-513,5), poignée 498,0-514,0 (497,9-514,3), même écart
+   sur les cinq lignes ; chevron à 0,4 dp de la capture. Le pied est maintenant dessiné comme les deux boutons de
+   texte de la capture : icônes de 20 dp (et non 22), libellé à 8 dp, texte de 14 en graisse moyenne #163A4A (et non
+   13,6 en graisse normale #122027), 0,9 dp plus haut ; icône 774,5-789,5 dp (capture 774,1-789,7), texte
+   776,5-790,0 (776,0-789,7), second bouton à 0,8 dp de la capture. Même chose dans `15-calques-B` et dans
+   `15-calques-A-modifie` (comparé à `cartes-et-calques-rando-hiver-modifie`, lignes alignées par le bas : icônes et
+   pied à 0,5 dp au plus ; boutons « Mettre à jour » et « + Nouveau… » 0,7 dp plus bas, dont 0,4 dp du bas des
+   feuilles, § 17, point 2). La phrase du § 17, point 2 (« ses lignes à 0,4 dp près ») ne valait que pour les textes
+   et les vignettes : corrigée.
+6. **Le bord de la feuille sur le bandeau.** Dans `15-calques-A-modifie`, le bord de la feuille (213,7 dp) passe
+   juste sous le haut des lettres de la quatrième ligne du bandeau : 1 dp environ en dépasse dans l'image (haut des
+   accents et des capitales, rangées de pixels 629 à 631), un peu moins dans l'application, où la feuille s'arrête à
+   213,3 dp. La légende et la spec (§ 5.6) le disent ; le bandeau n'est ni raccourci ni recoupé à une ligne entière,
+   comme aujourd'hui ce qu'une feuille couvre en haut de la carte. La phrase du § 17, point 2 (« passe sous le bord »)
+   était inexacte : corrigée.
+7. **Format de la pente.** Une phrase dans la spec (§ 4.1, avec un renvoi au § 4.5) : `SlopeFormat` (`UnitFormats.kt`,
+   profil d'altitude d'une trace) écrit la pente d'un trajet, signée et au dixième en degrés (« +9 % », « +5,4° ») ;
+   une pente de terrain n'a pas de sens de marche, et le relief au pas de 30 m ne la donne pas au dixième : elle
+   s'écrit sans signe et en entier (« 9 % », « 5° »), comme on la saisit, dans un format à part ; `SlopeFormat` ne
+   change pas.
+8. **Plages coupées.** `tie` écrit un tiret insécable U+2011 entre deux nombres (« 58-70 % », « 30-35° ») et des
+   liants (U+2060) autour d'un tiret demi-cadratin, dans les titres et les légendes, jamais dans les textes du
+   téléphone ; Roboto le dessine comme le tiret ordinaire. `capture.js` signale maintenant une plage coupée à son
+   tiret (il retrouve celle de `15-calques-A` dans le HTML de la sixième version) et `check` lit les plages aux
+   trois tirets.
+9. **Espaces insécables restants.** Les titres des sept groupes de `index.html` passent par `tie` (« Conditions
+   d'affichage », « Risque d'avalanche », « Rando Hiver ») ; l'étiquette « cap 265° W » de `18-points-cardinaux` est
+   liée. Les textes du téléphone de `07-cle`, `07-Q9B-camptocamp` et `07-Q9C-relais` restent ceux de l'application.
+10. **La phrase pour l'utilisateur.** Dans Q3 : en thème clair, les cases absentes de l'exemple (1, 4 et 5) font 1,14
+    à 1,84:1 sur le fond #D3EEEC du bandeau, et le filet du 1 1,16:1 (couleur rendue #E0D9C0) ; en sombre, elles se
+    voient ; la planche `05-cases` les montre toutes.
+
+**La note sur N1.** À la question de sa suite (« … jeux de couleur pour les risques de 1 à 5 ou »), l'utilisateur a
+répondu le 2026-12-09, par la session maître : « Rien ». La note s'arrête donc là ; les jeux de couleurs de la
+question 3 restent ses choix, à faire sur les aperçus. Écrit dans `questions.md` (avant les questions), la spec (§ 1)
+et le § 12.
+
+Toujours en attente, sans rien dessiner : la question 9 de la session « Soleil, ombre du relief, vue d'ici »
+(couches de pentes) et les licences des cartes (SnowBase Map d'OpenSnowMap, SCAN 25) ; les cartes des images ne
+changent pas.
+
+Contrôle final : `preview_screens.py check` → « 49 images, 45 options, 58 choice tags, 24 slopes in ° and %, no
+problem » ; `capture.js` → « typography: no problem » ; nouvelle capture des 49 écrans identique au pixel près aux PNG
+livrés (72,7 Mo). Ont changé : `05-A-couleurs`, `05-Q5B-heure`, `05-Q5C-matin`, `06-bulletin`, `08-B-ign-niveaux`,
+`08-ign-bulletin`, `15-calques-A`, `15-calques-A-modifie`, `15-calques-B` et `15-fiche` ; `05-cases` est nouvelle ;
+les 38 autres sont identiques à ceux de la sixième version. Reste non vérifié (§ 8), comme pour la sixième : le rendu
+sur un téléphone (contrastes calculés, non mesurés sur un écran), le bandeau d'alerte en thème sombre (aucune
+capture), l'ordre de dessin des feuilles et du bandeau et le panneau au-dessus du clavier (déduits du code), le tracé
+d'une zone dans Croquis, les cartes calculées, le calendrier, les sources et les poids.
 
 Conception prête, en attente des choix

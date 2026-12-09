@@ -106,18 +106,23 @@ box-shadow:0 1px 5px rgba(0,0,0,.22)}
 last row centre and 101 dp above the bottom: measured on cartes-et-calques-rando-hiver(-modifie) (round 6, point 2) */
 .sec{font-size:12.4px;line-height:17px;font-weight:500;letter-spacing:.3px;color:var(--mut);padding:13.9px 16.8px 5px}
 .lrow{position:relative;height:56px;display:flex;align-items:center}
-.lrow .dr{position:absolute;left:11.6px;color:#506169}
+/* icons out of the line box (display:flex): on a text baseline they sat 2.1 dp too high (round 7, point 5) */
+.lrow .dr{position:absolute;left:11.6px;color:#506169;display:flex}
 .lrow img.th{position:absolute;left:47.2px;width:35.6px;height:35.6px;border-radius:9px}
 .lrow .nm{position:absolute;left:96.4px;right:70px;font-size:13.8px;line-height:19px;letter-spacing:.2px;color:var(--on);white-space:nowrap;
 overflow:hidden;text-overflow:ellipsis}
 .lrow .nm small{display:block;font-size:12px;line-height:16px;color:var(--mut)}
 /* a line that says how a layer differs from the favourite (StackRows.changedStateLine): accent, medium */
 .lrow .nm small.chg{color:var(--tq);font-weight:500}
-.lrow .ey{position:absolute;left:322.5px;color:var(--tq)}
-.lrow .cv{position:absolute;left:358.3px;color:#3D4D54}
+.lrow .ey{position:absolute;left:322.5px;color:var(--tq);display:flex}
+.lrow .cv{position:absolute;left:358.4px;color:#3D4D54;display:flex}
 .lrow.new{background:var(--nw);box-shadow:inset 4px 0 0 var(--nwb)}
-.foot{display:flex;align-items:center;height:49px;margin-bottom:6.4px;padding:0 16px;gap:28px;font-size:13.6px;letter-spacing:.2px;color:var(--on)}
-.foot span{display:flex;align-items:center;gap:12px}
+/* the two text buttons of the foot, as the capture draws them: 20 dp icon, 8 dp to the label, label 14 medium in
+the primary colour #163A4A, padding 12 dp before the icon and 16 after the label; letter-spacing 0, not the 0.1 of
+labelLarge: Chromium's Roboto Medium is wider than Android's (round 7, point 5) */
+.foot{display:flex;align-items:center;height:47.2px;margin-bottom:8.2px;padding:0 0 0 8.2px;font-size:14px;
+font-weight:500;letter-spacing:0;color:var(--pet)}
+.foot span{display:flex;align-items:center;gap:8px;padding:0 16px 0 12px;height:40px}
 .top1{position:relative;display:flex;align-items:center;gap:14px;padding:19.8px 16px 12.2px;min-height:88.3px}
 .top1 img{width:56px;height:56px;border-radius:9px;display:block;flex:none}
 .top1 .tt{font-size:17px;line-height:23px;color:var(--on)}
@@ -159,14 +164,22 @@ display:flex;align-items:center}
 .lv span{width:34px;height:19px;border-radius:4px;font-size:12.5px;font-weight:700;display:flex;align-items:center;
 justify-content:center;color:#122027;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
 .lv span.dim{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
-.lv span.dim.w{color:#122027}
 .lv span.on{box-shadow:inset 0 0 0 2px #122027}
-.lv span.w{color:#fff}
+.lv span.e{color:#fff;text-shadow:-1px -1px 0 #000,0 -1px 0 #000,1px -1px 0 #000,-1px 0 0 #000,1px 0 0 #000,
+-1px 1px 0 #000,0 1px 0 #000,1px 1px 0 #000}
 .lv.ign span{width:auto;padding:0 7px}
-.lv.ign span.w{color:#fff}
 .ban.dark{background:#0E4F4B;color:#DDE7EA}
 .ban.dark .b2{color:#DDE7EA}.ban.dark .b3{color:#A9BAC1}.ban.dark .act{color:var(--pill)}
 .ban.dark .lv span.on{box-shadow:inset 0 0 0 2px #DDE7EA}
+/* the planche of the level chips (05-cases): two banners, light and dark, one row per scale and state */
+.board{width:411px;padding:4px 0 0}
+.ban.pl{position:relative;top:auto;left:auto;margin:0 12.2px 12px;padding-bottom:8px}
+.ban.pl .b1{padding-right:0}
+.ban.pl .ps{font-size:14.5px;line-height:20px;margin:7px 0 2px}
+.ban.pl .pr{display:flex;align-items:center;gap:10px;height:25px}
+.ban.pl .pk{width:84px;font-size:13.5px;line-height:18px;color:var(--mut)}
+.ban.pl .lv{margin:0}
+.ban.pl.dark .pk{color:#A9BAC1}
 
 .ban.grey{background:#E2ECEF}
 .fabh{position:absolute;left:342.86px;top:659.05px;width:68.57px;height:166.86px}

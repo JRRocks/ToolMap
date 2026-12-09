@@ -3,13 +3,11 @@
 Aperçus : `index.html` (toutes les images, à ouvrir dans un navigateur), une image PNG par écran dans ce dossier et
 son HTML dans `ecrans/`. Spécification : `docs/specs/slope-zone-maps.md`. Rapport : `rapport.md`.
 
-**Sixième version** (2026-12-09), après le contre-essai de la cinquième (4e9a35c) : cases des niveaux absents
-pâlies vers le blanc dans les deux thèmes (en sombre, elles disparaissaient), liste du favori modifié à la hauteur
-de la capture, légende d'IGN Pentes en pourcents avec sa ligne d'opacité, saisie de la pente en pourcents et règle
-d'arrondi entre degrés et pourcents (question 2), bandeau 8 dp sous les pastilles comme dans l'application, bulletin
-ouvert depuis la carte sans onglet allumé, « et + » pour les bornes ouvertes, espaces insécables dans les légendes
-(détail : `rapport.md`, § 17 ; les versions précédentes : § 15 et 16). Captures de l'application 0.4.293,
-411 × 914 dp.
+**Septième version** (2026-12-09), après le contre-essai de la sixième (6ee5e31) : chiffre de chaque case pleine
+lisible (4,5:1 au moins) et planche des cases `05-cases` (question 3), anneau sur les niveaux du bulletin partout, y
+compris sous Q5 B et C et dans la feuille du bulletin, icônes et pied de « Cartes et calques » à la place de la
+capture, plages de nombres jamais coupées dans les légendes (détail : `rapport.md`, § 18 ; les versions
+précédentes : § 15 à 17). Captures de l'application 0.4.293, 411 × 914 dp.
 
 Les étiquettes de chaque image suivent une seule règle, dans cet ordre (`preview_screens.py check` la vérifie) :
 
@@ -53,9 +51,8 @@ Les étiquettes de chaque image suivent une seule règle, dans cet ordre (`previ
 
 Chaque question a ses choix en lettres ; **le premier est ma recommandation**.
 
-**Votre note sur N1 s'arrête sur « jeux de couleur pour les risques de 1 à 5 ou ».** En attendant la suite, la
-question 3 propose plusieurs jeux de couleurs. Si la suite décrit autre chose (un autre jeu, une autre façon de
-montrer le risque), je la dessine dès qu'elle m'arrive.
+**Votre note sur N1 s'arrête sur « jeux de couleur pour les risques de 1 à 5 ou »**, et elle n'a pas de suite
+(« Rien », votre réponse du 2026-12-09) : les jeux de couleurs sont à choisir à la question 3, sur les aperçus.
 
 ## Le panneau « Conditions d'affichage »
 
@@ -96,8 +93,12 @@ entier dans l'unité du réglage, et chaque unité relit ce qu'on y a tapé ; l'
 ## La couche « Risque d'avalanche »
 
 **3. Quelles couleurs pour les niveaux 1 à 5 ?** Images `05-B-couleurs`, `05-A-couleurs`, `05-C-couleurs`,
-`08-ign-bulletin`, `05-E-couleurs` (même lieu, même bulletin). Dans la légende, les niveaux du bulletin ont leur
-couleur pleine et un anneau ; les niveaux absents, leur couleur pâlie (mêlée à 62 % de blanc) et un chiffre lisible.
+`08-ign-bulletin`, `05-E-couleurs` (même lieu, même bulletin) et la planche des cases `05-cases`. Dans la
+légende, les niveaux du bulletin ont leur couleur pleine, un anneau et un chiffre sombre, blanc ou noir selon la
+case (4,5:1 au moins) ; les niveaux absents, leur couleur pâlie (mêlée à 62 % de blanc), un fin filet et un
+chiffre sombre. En thème clair, les cases absentes se voient à peine sur le bandeau : celles de l'exemple (1, 4
+et 5) font 1,14 à 1,84:1 sur son fond #D3EEEC, et le filet du 1 1,16:1 ; en sombre, elles se voient (planche
+`05-cases` : chaque niveau au bulletin puis absent, en clair et en sombre, pour B, A et C).
 
 - **B. Échelle chaude, sans vert** (recommandé) : crème, jaune, orange, rouge, violet sombre. Aucun vert, donc rien qui
   dise « vas-y » ; la couleur fonce du 1 au 5, lisible par les daltoniens et en gris.

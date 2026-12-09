@@ -68,10 +68,17 @@ def esc(text):
     return html.escape(text, quote=False)
 
 
+NBH = "\u2011"  # no-break hyphen
+WJ = "\u2060"  # word joiner
+
+
 def tie(text):
     """French typography of the captions and titles: a no-break space inside « » and between a number and its unit,
-    so that no guillemet nor unit ends or starts a line alone, and a short quotation (16 characters or less, « DD ▾ »)
-    kept on one line."""
+    so that no guillemet nor unit ends or starts a line alone, a short quotation (16 characters or less, « DD ▾ »)
+    kept on one line, and a range of numbers (« 58-70 % », « 30-35° ») never cut at its hyphen: a no-break hyphen
+    U+2011, or word joiners around an en dash (round 7, point 8). Not for the texts of the phone, which are the app's."""
+    text = re.sub(r"(?<=\d)-(?=\d)", NBH, text)
+    text = re.sub(r"(?<=\d)–(?=\d)", WJ + "–" + WJ, text)
     text = re.sub(r"« ", "«" + NB, text)
     text = re.sub(r" »", NB + "»", text)
     text = re.sub(r"(\d) (%|°|m\b|dp\b|px\b|Mo\b|Ko\b|km\b|h\b|s\b)", r"\1" + NB + r"\2", text)
@@ -187,18 +194,23 @@ box-shadow:0 1px 5px rgba(0,0,0,.22)}
 last row centre and 101 dp above the bottom: measured on cartes-et-calques-rando-hiver(-modifie) (round 6, point 2) */
 .sec{font-size:12.4px;line-height:17px;font-weight:500;letter-spacing:.3px;color:var(--mut);padding:13.9px 16.8px 5px}
 .lrow{position:relative;height:56px;display:flex;align-items:center}
-.lrow .dr{position:absolute;left:11.6px;color:#506169}
+/* icons out of the line box (display:flex): on a text baseline they sat 2.1 dp too high (round 7, point 5) */
+.lrow .dr{position:absolute;left:11.6px;color:#506169;display:flex}
 .lrow img.th{position:absolute;left:47.2px;width:35.6px;height:35.6px;border-radius:9px}
 .lrow .nm{position:absolute;left:96.4px;right:70px;font-size:13.8px;line-height:19px;letter-spacing:.2px;color:var(--on);white-space:nowrap;
 overflow:hidden;text-overflow:ellipsis}
 .lrow .nm small{display:block;font-size:12px;line-height:16px;color:var(--mut)}
 /* a line that says how a layer differs from the favourite (StackRows.changedStateLine): accent, medium */
 .lrow .nm small.chg{color:var(--tq);font-weight:500}
-.lrow .ey{position:absolute;left:322.5px;color:var(--tq)}
-.lrow .cv{position:absolute;left:358.3px;color:#3D4D54}
+.lrow .ey{position:absolute;left:322.5px;color:var(--tq);display:flex}
+.lrow .cv{position:absolute;left:358.4px;color:#3D4D54;display:flex}
 .lrow.new{background:var(--nw);box-shadow:inset 4px 0 0 var(--nwb)}
-.foot{display:flex;align-items:center;height:49px;margin-bottom:6.4px;padding:0 16px;gap:28px;font-size:13.6px;letter-spacing:.2px;color:var(--on)}
-.foot span{display:flex;align-items:center;gap:12px}
+/* the two text buttons of the foot, as the capture draws them: 20 dp icon, 8 dp to the label, label 14 medium in
+the primary colour #163A4A, padding 12 dp before the icon and 16 after the label; letter-spacing 0, not the 0.1 of
+labelLarge: Chromium's Roboto Medium is wider than Android's (round 7, point 5) */
+.foot{display:flex;align-items:center;height:47.2px;margin-bottom:8.2px;padding:0 0 0 8.2px;font-size:14px;
+font-weight:500;letter-spacing:0;color:var(--pet)}
+.foot span{display:flex;align-items:center;gap:8px;padding:0 16px 0 12px;height:40px}
 .top1{position:relative;display:flex;align-items:center;gap:14px;padding:19.8px 16px 12.2px;min-height:88.3px}
 .top1 img{width:56px;height:56px;border-radius:9px;display:block;flex:none}
 .top1 .tt{font-size:17px;line-height:23px;color:var(--on)}
@@ -240,14 +252,22 @@ display:flex;align-items:center}
 .lv span{width:34px;height:19px;border-radius:4px;font-size:12.5px;font-weight:700;display:flex;align-items:center;
 justify-content:center;color:#122027;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
 .lv span.dim{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
-.lv span.dim.w{color:#122027}
 .lv span.on{box-shadow:inset 0 0 0 2px #122027}
-.lv span.w{color:#fff}
+.lv span.e{color:#fff;text-shadow:-1px -1px 0 #000,0 -1px 0 #000,1px -1px 0 #000,-1px 0 0 #000,1px 0 0 #000,
+-1px 1px 0 #000,0 1px 0 #000,1px 1px 0 #000}
 .lv.ign span{width:auto;padding:0 7px}
-.lv.ign span.w{color:#fff}
 .ban.dark{background:#0E4F4B;color:#DDE7EA}
 .ban.dark .b2{color:#DDE7EA}.ban.dark .b3{color:#A9BAC1}.ban.dark .act{color:var(--pill)}
 .ban.dark .lv span.on{box-shadow:inset 0 0 0 2px #DDE7EA}
+/* the planche of the level chips (05-cases): two banners, light and dark, one row per scale and state */
+.board{width:411px;padding:4px 0 0}
+.ban.pl{position:relative;top:auto;left:auto;margin:0 12.2px 12px;padding-bottom:8px}
+.ban.pl .b1{padding-right:0}
+.ban.pl .ps{font-size:14.5px;line-height:20px;margin:7px 0 2px}
+.ban.pl .pr{display:flex;align-items:center;gap:10px;height:25px}
+.ban.pl .pk{width:84px;font-size:13.5px;line-height:18px;color:var(--mut)}
+.ban.pl .lv{margin:0}
+.ban.pl.dark .pk{color:#A9BAC1}
 
 .ban.grey{background:#E2ECEF}
 .fabh{position:absolute;left:342.86px;top:659.05px;width:68.57px;height:166.86px}
@@ -482,34 +502,69 @@ def cond_panel(layer, rows, sentence=None, add=True, body_style=""):
 
 
 def faded(colour, dark=False):
-    """A level absent from the bulletin: its colour 62 % towards white, in both themes, the digit #122027 (7.4:1 at
-    least). On the dark banner (#0E4F4B) each faded chip stays visible (4.18:1 at least with the colours of B) and keeps
-    its hue; mixed towards the dark banner instead, it lost both (round 6, point 1). One flat colour (a CSS gradient over
-    it is dithered by the browser); [dark] is kept for the callers."""
+    """A level absent from the bulletin: its colour 62 % towards white, in both themes, the digit #122027 (6.21:1 at
+    least, on the grey #9E9E9E of the European 5; 7.42:1 with the colours of B). On the dark banner (#0E4F4B) each faded
+    chip stays visible (4.18:1 at least with the colours of B, 3.50:1 for that grey) and keeps its hue; mixed towards
+    the dark banner instead, it lost both (round 6, point 1). On the light banner (#D3EEEC) it hardly stands out
+    (1.01 to 2.20:1): its filet and its digit show it. One flat colour (a CSS gradient over it is dithered by the
+    browser); [dark] is kept for the callers."""
     rgb = [int(colour[i:i + 2], 16) for i in (1, 3, 5)]
     return "#" + "".join(f"{round(c * 0.38 + 255 * 0.62):02X}" for c in rgb)
 
 
-def level_chips(colours, present=(2, 3), white_text=(5,), checker5=False, dark=False):
-    """The five levels; those of the bulletin outlined, the others with their colour faded (the digit stays dark and
-    readable). [checker5]: level 5 as a red and black checkerboard (the European scale)."""
+def contrast(a, b):
+    """The WCAG contrast ratio of two colours #RRGGBB."""
+    def lum(h):
+        c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        c = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+INK = "#122027"
+
+
+def digit_colour(fill):
+    """The digit of a full chip (round 7, point 4): the banner's text colour #122027 if it reaches 4.5:1 on the chip,
+    else white, else black. So #122027 on the 1 to 3 of every scale and on the 4 of C, white on the 4 and the 5 of B
+    (5.09:1, 12.45:1), black on the red 4 of A (5.25:1) and on the 5 of C (4.87:1)."""
+    for c in (INK, "#FFFFFF", "#000000"):
+        if contrast(c, fill) >= 4.5:
+            return c
+    raise ValueError(fill)
+
+
+def level_chips(colours, present=(2, 3), checker5=False, dark=False):
+    """The five levels (§ 5.10). Those of the bulletin: their full colour, ringed (.on) in the banner's text colour,
+    their digit from digit_colour. The others: their colour faded, a thin filet (.dim), the digit #122027.
+    [checker5]: level 5 as a red and black checkerboard (the European scale); present, its digit is white edged in
+    black (.e), since no colour reaches 4.5:1 on both red (white 4.00:1, black 5.25:1) and black."""
     cells = []
     for lv in range(1, 6):
-        cls = ["on" if lv in present else "dim"]
-        bg = f"background-color:{colours[lv - 1] if lv in present else faded(colours[lv - 1], dark)}"
+        on = lv in present
+        fill = colours[lv - 1] if on else faded(colours[lv - 1], dark)
+        cls, ink = ("on", digit_colour(fill)) if on else ("dim", INK)
+        assert contrast(ink, fill) >= 4.5, (fill, ink)
+        style = f"background-color:{fill};color:{ink}"
         if lv == 5 and checker5:
-            red, black = ("#FF0000", "#000000") if lv in present else (faded("#FF0000", dark), faded("#000000", dark))
-            bg = f"background:repeating-conic-gradient({black} 0 25%,{red} 0 50%) 0 0/8px 8px"
-        if lv in white_text:
-            cls.append("w")
-        cells.append(f'<span class="{" ".join(cls)}" style="{bg}">{lv}</span>')
+            red, black = ("#FF0000", "#000000") if on else (faded("#FF0000", dark), faded("#000000", dark))
+            style = f"background:repeating-conic-gradient({black} 0 25%,{red} 0 50%) 0 0/8px 8px"
+            if on:
+                cls += " e"
+            else:
+                assert min(contrast(INK, red), contrast(INK, black)) >= 4.5
+                style += f";color:{INK}"
+        cells.append(f'<span class="{cls}" style="{style}">{lv}</span>')
     return f'<div class="lv">{"".join(cells)}</div>'
 
 
 def lvbox(colour, level):
+    """A level of the bulletin in its sheet (06-bulletin), 30 x 22 dp: the chip of the banner, full colour, 2 dp ring
+    #122027, digit from digit_colour (§ 5.10: banner, sheet, bulletin; round 7, point 2)."""
     return (f'<span style="width:30px;height:22px;border-radius:4px;display:inline-flex;align-items:center;'
-            f'justify-content:center;font-size:13px;font-weight:700;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);'
-            f'background:{colour}">{level}</span>')
+            f'justify-content:center;font-size:13px;font-weight:700;box-shadow:inset 0 0 0 2px {INK};'
+            f'background:{colour};color:{digit_colour(colour)}">{level}</span>')
 
 
 def banner(title, lines, chips="", action="Détails", cls=""):
@@ -576,8 +631,8 @@ def layers_sheet(rows_html, band_title, band_count, drawn, modified=False):
     # « Mettre à jour » and « + Nouveau… » under the list once the favourite is changed (piece of the capture).
     buttons = ('<img src="img/boutons-favori-modifie.png" style="display:block;width:373.3px;height:44.2px;'
                'margin:10.2px 0 3.6px 6.8px" alt="">' if modified else "")
-    foot = (f'<div class="foot"><span>{icon("map", 22)}Cartes disponibles</span>'
-            f'<span>{icon("cloud_off", 22)}Hors ligne…</span></div>')
+    foot = (f'<div class="foot"><span>{icon("map", 20)}Cartes disponibles</span>'
+            f'<span>{icon("cloud_off", 20)}Hors ligne…</span></div>')
     return (f'<div class="sheet">{hd}{chips}<div class="sec">Du dessus vers le dessous</div>'
             f'{rows_html}{buttons}{foot}</div>')
 
@@ -818,7 +873,10 @@ def build():
              "légende, les niveaux du bulletin (2 et 3) en couleur pleine cerclée ; les niveaux absents, leur couleur "
              "mêlée à 62 % de blanc, chiffre sombre, fin filet.",
         "A": "Les couleurs du bulletin européen : le 1 vert-jaune se lit « sans danger », le 2 jaune pur se voit mal "
-             "sur la neige claire de SnowBase Map. Le 5 en damier rouge et noir, comme sur l'échelle européenne.",
+             "sur la neige claire de SnowBase Map. Le 5 en damier rouge et noir, comme sur l'échelle européenne. Dans "
+             "la légende, une case pâlie garde sa teinte mais prend la clarté d'un niveau plus bas : le 4 et le 5 "
+             "absents (rose) celle du 3 présent (orange, contraste 1,08:1), le 2 absent celle du 1 présent (1,11:1) ; "
+             "le 5 absent est un damier rose et gris (planche 05-cases).",
         "C": "Un rouge de plus en plus fort : le 2 et le 3 se distinguent mal, surtout sous IGN Pentes. Dans la "
              "légende, une case pâlie prend la couleur d'un niveau plus bas : le 5 absent a celle du 2 présent "
              "(contraste 1,0:1), le 4 absent en est proche (1,1:1) ; seul l'anneau dit quels niveaux sont au "
@@ -831,6 +889,31 @@ def build():
                phone(risk_banner(key, unit="pct"), f"rh-risque-{key}.jpg"),
                caps[key] + " Bulletin d'exemple : Mont-Blanc, 3 au-dessus de 2200 m, 2 en dessous, versants NW à E.",
                g3)
+    def chips_board(dark):
+        """The planche of the chips on one banner: for each scale, the five levels in the bulletin, then absent."""
+        rows = []
+        for key in ("B", "A", "C"):
+            rows.append(f'<div class="ps">{key} · {esc(names[key])}</div>')
+            for label, present in (("au bulletin", (1, 2, 3, 4, 5)), ("absents", ())):
+                rows.append(f'<div class="pr"><span class="pk">{label}</span>'
+                            f'{level_chips(SETS[key], present=present, checker5=key == "A", dark=dark)}</div>')
+        title = "Thème sombre · bandeau #0E4F4B" if dark else "Thème clair · bandeau #D3EEEC"
+        return f'<div class="ban pl{" dark" if dark else ""}"><div class="b1">{title}</div>{"".join(rows)}</div>'
+
+    screen("05-cases", "Q3 · Les cases des niveaux, au bulletin et absents", ["Proposé", "Q3-B", "Q3-A", "Q3-C",
+                                                                              "Dessiné"],
+           f'<div class="board">{chips_board(False)}{chips_board(True)}</div>',
+           "Les cases de la légende à leur taille (34 × 19 dp), sur le bandeau clair puis sur le sombre ; pour "
+           "chaque échelle, les cinq niveaux au bulletin, puis absents. <b>Au bulletin</b> : couleur pleine, anneau "
+           "de 2 dp (#122027 en clair, #DDE7EA en sombre), chiffre #122027 s'il y fait 4,5:1 au moins, sinon blanc, "
+           "sinon noir : blanc sur le 4 et le 5 de B (5,09:1 et 12,45:1), noir sur le 4 de A (5,25:1) et sur le 5 de "
+           "C (4,87:1), blanc cerné de noir sur le damier du 5 de A (aucune couleur ne fait 4,5:1 à la fois sur son "
+           "rouge et sur son noir). <b>Absents</b> : couleur mêlée à 62 % de blanc, filet de 1 dp, chiffre #122027 "
+           "(6,21:1 au moins, sur le gris #9E9E9E du damier de A). En clair, une case absente se voit à peine sur le "
+           "bandeau : 1,01 à 1,84:1, 2,20:1 pour ce gris, 1,16:1 pour le filet du 1 de B ; c'est son filet et son "
+           "chiffre qui la montrent. En sombre, elle se voit : 4,18:1 au moins, 3,50:1 pour ce gris. Pâlie, une case "
+           "prend la clarté d'un niveau plus bas (parfois sa couleur, dans B et C) : c'est l'anneau qui dit qu'un "
+           "niveau est au bulletin.", g3)
     screen("05-E-couleurs", "Q3 E · Méthode de réduction", ["Proposé", "Q3-E", "Déconseillé", "Approché : carte"],
            phone(banner("Pentes trop raides pour le niveau", [
                ("b2", f"Mont-Blanc · 3 au-dessus de 2200{NB}m, 2 en dessous"),
@@ -851,19 +934,23 @@ def build():
         return banner("Risque d" + Q + "avalanche · Mont-Blanc",
                       [("b2", f"2 ce matin · 3 dès 12:00 au-dessus de 2200{NB}m · surtout NW à E"),
                        ("b3", line3)],
-                      level_chips(SETS["B"], present=(2,)))
+                      level_chips(SETS["B"]))
 
     screen("05-Q5B-heure", "Q5 B · Le niveau de l'heure, ici à 10:00", ["Proposé", "Q5-B", "Approché : carte"],
            phone(morning_banner(f"Météo-France, 8 déc. à 16:00 · à 10:00 · {warn_line('pct')}"),
                  "rh-risque-matin.jpg"),
            "La carte de l'heure : le 2 du matin partout à 10:00 ; à 12:00, elle passe au 3 au-dessus de 2200 m (la "
            "carte de 05-B). Juste à l'heure dite, mais elle change pendant la course : on peut partir sur une carte "
-           "jaune et arriver dans une carte orange, sans l'avoir regardée.", g3)
+           "jaune et arriver dans une carte orange, sans l'avoir regardée. Dans la légende, les deux niveaux du "
+           "bulletin du jour sont cerclés, 2 et 3, comme dans toutes les images : l'anneau dit le bulletin, pas "
+           "l'heure ; la ligne « 2 ce matin · 3 dès 12:00 au-dessus de 2200 m » dit quand le 3 vient sur la carte.",
+           g3)
     screen("05-Q5C-matin", "Q5 C · Le niveau du matin, toute la journée", ["Proposé", "Q5-C", "Approché : carte"],
            phone(morning_banner(f"Météo-France, 8 déc. à 16:00 · l{Q}après-midi : voir le bulletin · "
                                 + warn_line("pct")), "rh-risque-matin.jpg"),
-           "La même carte qu'en B à 10:00, mais toute la journée : le 3 de l'après-midi n'est que dans le bandeau et "
-           "le bulletin. La carte sous-estime alors le risque l'après-midi.", g3)
+           "La même carte qu'en B à 10:00, mais toute la journée : le 3 de l'après-midi n'est que dans le bandeau "
+           "(cerclé, comme tout niveau du bulletin, et dans la ligne « 3 dès 12:00 au-dessus de 2200 m ») et dans le "
+           "bulletin. La carte sous-estime alors le risque l'après-midi.", g3)
 
     fiche_risk = (
         '<div class="sheet">' + head("Risque d" + Q + "avalanche", "Rando Hiver (modifié) · 1re carte sur 6",
@@ -948,8 +1035,8 @@ def build():
 
     # --- Q3, Q4, Q8 -------------------------------------------------------------------------------------------
     ign_leg = ('<div class="lv ign">' + "".join(
-        f'<span class="on{" w" if i >= 2 else ""}" style="background:{c}">{esc(t.format(NB=NB))}</span>'
-        for i, (t, c) in enumerate(IGN_LEGEND)) + '</div>')
+        f'<span class="on" style="background:{c};color:{digit_colour(c)}">{esc(t.format(NB=NB))}</span>'
+        for t, c in IGN_LEGEND) + '</div>')
     ign_banner = banner("IGN Pentes · bulletin Mont-Blanc", [
         ("b2", f"Opacité : 75{NB}% sur les versants NW à E au-dessus de 2200{NB}m (niveau 3), 55{NB}% en dessous ; "
                f"30{NB}% ailleurs"),
@@ -1029,8 +1116,10 @@ def build():
            "boutons : pièces de cette capture). « Mettre à jour » range la couche dans le favori de l'utilisateur. "
            "Un seul bandeau, celui de la couche de risque, la plus haute de la pile qui en a un ; la liste, plus "
            "longue d'une ligne que celle de la capture (56 dp), monte jusqu'à 213,7 dp et passe dessus : on n'en "
-           "voit plus que le titre, les chiffres et la ligne du niveau ; la quatrième ligne passe sous le bord de la "
-           "feuille. "
+           "voit plus que le titre, les chiffres et la ligne du niveau. Le bord de la feuille coupe la quatrième "
+           "ligne juste sous le haut de ses lettres, qui dépasse d'un fil : 1 dp environ dans l'image (accents et "
+           "capitales), un peu moins dans l'application, où la feuille s'arrête à 213,3 dp ; le bandeau n'est pas "
+           "recoupé à une ligne entière, comme aujourd'hui sous une feuille. "
            "<span class=w>Carte : celle de 15-calques-A, la couche de risque de 05-B au-dessus.</span>", g4)
     fiche15 = ('<div class="sheet">' + head("IGN Pentes (montagne)", "Rando Hiver · 1re carte sur 5", back=True)
                + '<div class="top1"><img src="img/vignette-ign-pentes-grande.png" alt=""><div><div class="tt">'
@@ -1319,7 +1408,8 @@ def build():
     roses = ('<div style="display:flex;gap:20px;justify-content:center;align-items:flex-start;padding:8px 0 4px">'
              f'<div style="text-align:center;width:190px">{rose(["NW", "N", "NE", "E"], 150, None)}'
              '<div class="note" style="margin-top:8px"><b style="color:#122027;font-weight:500">A · N, NE, E, SE, S, '
-             'SW, W, NW</b><br>les lettres de l' + Q + 'application aujourd' + Q + 'hui (« cap 265° W »)</div></div>'
+             'SW, W, NW</b><br>les lettres de l' + Q + 'application aujourd' + Q + f'hui («{NB}cap{NB}265°{NB}W{NB}»)'
+             '</div></div>'
              f'<div style="text-align:center;width:190px">{rose(["NW", "N", "NE", "E"], 150, None, SECT_FR)}'
              '<div class="note" style="margin-top:8px"><b style="color:#122027;font-weight:500">B · N, NE, E, SE, S, '
              'SO, O, NO</b><br>en français, partout (le cap compris)</div></div></div>')
@@ -1404,11 +1494,11 @@ def write_index():
             groups.append((s["group"], []))
         groups[-1][1].append(s)
     parts = ['<div class="idx"><h1 style="font-size:24px">P41.1 et P41.2 — pente, avalanche, zone, saison : '
-             'aperçus</h1><p class="cap">Sixième version, sur les captures réelles de l' + Q + 'application '
+             'aperçus</h1><p class="cap">Septième version, sur les captures réelles de l' + Q + 'application '
              '(411 × 914 dp, 0.4.293). Chaque image ouvre son écran HTML. Questions : <code>questions.md</code> ; '
              'rapport : <code>rapport.md</code> ; spécification : <code>docs/specs/slope-zone-maps.md</code>.</p>']
     for title, items in groups:
-        parts.append(f'<h2 style="font:500 19px Roboto;color:#163A4A;margin:28px 0 10px">{esc(title)}</h2>'
+        parts.append(f'<h2 style="font:500 19px Roboto;color:#163A4A;margin:28px 0 10px">{esc(tie(title))}</h2>'
                      '<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">')
         for s in items:
             parts.append(f'<a href="ecrans/{s["name"]}.html" style="text-decoration:none;width:230px">'
@@ -1516,9 +1606,11 @@ def cited(text):
 
 
 def degrees_in(text):
-    """The slopes a text writes in degrees (not the heading « cap 265° »)."""
-    out = [float(v) for pair in re.findall(r"(\d+)\s?[-–]\s?(\d+)\s?°", text) for v in pair]
-    out += [float(v.replace(",", ".")) for v in re.findall(r"(?<!cap )(?<![\d,–-])(\d+(?:,\d)?)\s?°", text)]
+    """The slopes a text writes in degrees (not the heading « cap 265° »). A range is written with a hyphen, a no-break
+    hyphen or an en dash, between word joiners or not (tie)."""
+    out = [float(v) for pair in re.findall(r"(\d+)\s?\u2060?[-–\u2011]\u2060?\s?(\d+)\s?°", text) for v in pair]
+    out += [float(v.replace(",", ".")) for v in re.findall(r"(?<!cap[ \u00a0])(?<![\d,–\u2011\u2060-])(\d+(?:,\d)?)\s?°",
+                                                           text)]
     return [d for d in out if d <= 90]
 
 
@@ -1590,8 +1682,8 @@ def check():
             for d in degrees_in(text):
                 pct = round(100 * math.tan(math.radians(d)))
                 # « 58 % », or the start of a range: « 58-70 % », « 0 à 173 % »
-                if not re.search(rf"(?<![\d,]){pct}(?:[ \u202f\u00a0]?%|\s?(?:[-–]|à)\s?\d+[ \u202f\u00a0]?%)",
-                                 cap):
+                if not re.search(rf"(?<![\d,]){pct}(?:[ \u202f\u00a0]?%|\s?(?:\u2060?[-–\u2011]\u2060?|à)\s?\d+"
+                                 r"[ \u202f\u00a0]?%)", cap):
                     problems.append(f"{name}: its {where} writes {d:g}°, its caption does not give {pct} %")
 
     # The unit of each screen: degrees if it writes a slope in degrees, else percent if it writes a percentage (the

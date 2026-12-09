@@ -4,8 +4,9 @@
 // With --phone <scale>, shoots the .phone element alone at that device scale (2.625 = the 1080 x 2400 px of the
 // captures), for the calibration pages ecrans/_calib-*.html.
 // Also reports, for the title and the caption of each card, a guillemet alone at the end (« ) or at the start ( »)
-// of a line, a short quotation (16 characters or less, « DD ▾ ») cut over two lines, and a % or ° alone at the start
-// of a line (the generator ties them with no-break spaces).
+// of a line, a short quotation (16 characters or less, « DD ▾ ») cut over two lines, a % or ° alone at the start
+// of a line (the generator ties them with no-break spaces), and a range of numbers cut at its hyphen or en dash
+// (« 58- » / « 70 % » : the generator writes a no-break hyphen U+2011, or word joiners around an en dash).
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -62,7 +63,9 @@ const path = require('path');
           }
         }
         const seen = (from, step) => {
-          for (let j = from + step; j >= 0 && j < chars.length; j += step) if (!/\s/.test(chars[j].c)) return chars[j];
+          for (let j = from + step; j >= 0 && j < chars.length; j += step) {
+            if (!/[\s\u2060]/.test(chars[j].c)) return chars[j];
+          }
           return null;
         };
         const around = (i) => chars.slice(Math.max(0, i - 24), i + 8).map((x) => x.c).join('');
@@ -73,6 +76,10 @@ const path = require('path');
           if (ch.c === '»' && prev && prev.top + 3 < ch.top) found.push(`» starts a line: ${around(i)}`);
           if ((ch.c === '%' || ch.c === '°') && prev && /\d/.test(prev.c) && prev.top + 3 < ch.top) {
             found.push(`${ch.c} starts a line: ${around(i)}`);
+          }
+          if (/[-\u2011–]/.test(ch.c) && prev && next && /\d/.test(prev.c) && /\d/.test(next.c)
+              && (next.top > ch.top + 3 || prev.top + 3 < ch.top)) {
+            found.push(`range cut: ${around(i)}`);
           }
           if (ch.c === '«') {
             const end = chars.findIndex((x, j) => j > i && x.c === '»');

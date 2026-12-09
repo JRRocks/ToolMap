@@ -31,13 +31,20 @@
 > (§ 5.10) ; la légende d'IGN Pentes en pourcents et sa ligne qui nomme l'opacité (§ 5.9) ; le haut du bandeau à
 > 128,4 dp, la place des feuilles et les onglets pendant le bulletin (§ 5.6) ; la clé des bulletins, réglée comme
 > celle d'une carte du catalogue (§ 5.3).
+>
+> **Septième version** (même jour) : après le contre-essai de la sixième (6ee5e31). Les cases des niveaux : chiffre
+> de chaque case pleine à 4,5:1 au moins, chiffres de l'échelle A corrigés, anneau dans la feuille du bulletin et
+> sous les variantes de la question 5, planche `05-cases` (§ 5.10) ; le bord d'une feuille sur le bandeau (§ 5.6) ;
+> la pente de terrain sans signe et en entier, à côté du format du profil d'altitude (§ 4.1, 4.5) ; la note sur N1
+> sans suite (§ 1).
 
 ## 1. La demande
 
 - **N1**, priorité 1 : « Ceci est ma P1 des ajouts intéressant, vois même pour inclure récupérer les données du BERA
   https://meteofrance.com/meteo-montagne/alpes-du-nord/risques-avalanche et adapter la OpenSnowMap et IGN pente en
   fonction des calculs du BERA. Donc taux de risque selon versan avec jeux de couleur pour les risques de 1 à 5 ou »
-  (la note s'arrête là ; la suite sera transmise par le Master).
+  (la note s'arrête là : à la question de sa suite, l'utilisateur a répondu « Rien », le 2026-12-09 ; les jeux
+  de couleurs restent à choisir sur les aperçus, § 5.10).
 - **N2**, priorité 2 : « Idée très intéressante ce sera ma P2 » (carte selon la zone, le pays ou la saison).
 
 Ce que cette spec en retient :
@@ -227,6 +234,11 @@ d'architecture proposée dans le rapport.
     de son pas (70 % → 700, 35° → 700). Le bout de la barre, « 173 % et + » ou « 60° et + », veut dire sans borne
     (`null`), comme « 4800 m et + » pour l'altitude.
   - **Pente minimale de la couche de risque** (§ 5.6) : même règle, 577 par défaut (« 58 % », « 30° »).
+  - **Pas le format du profil d'altitude.** `SlopeFormat` (`UnitFormats.kt`, profil d'une trace,
+    `ElevationProfileView.kt`) écrit la pente d'un trajet : signée, puisqu'on y monte ou descend, et au dixième en
+    degrés (« +9 % », « +5,4° »). Une pente de terrain n'a pas de sens de marche, et le relief, au pas de 30 m, ne la
+    donne pas au dixième : elle s'écrit sans signe et en entier, comme on la saisit (« 9 % », « 5° » ; panneau,
+    menu rapide § 4.5, bandeau, légendes). Un format à part, à côté de `SlopeFormat`, qui ne change pas.
 
 ### 4.2 Dans l'URL des tuiles
 
@@ -297,8 +309,8 @@ Aperçus `02` à `04` de `docs/previews/p41-pente-zone/`, dessinés sur la captu
 
 Aperçus `19` (sur la capture `menu-point-central`) : la ligne d'altitude du menu qui s'ouvre en touchant l'anneau du
 centre (`CenterQuickMenu`) reçoit la pente et le versant tirés du même relief : « 1844 m · pente 9 % S · relief »
-(« pente 5° S » en degrés) ; le format « DD ▾ » et le reste du menu ne changent pas. Aucun coût hors de l'ouverture
-du menu.
+(« pente 5° S » en degrés : sans signe et en entier, pas au format du profil d'altitude, § 4.1) ; le format « DD ▾ »
+et le reste du menu ne changent pas. Aucun coût hors de l'ouverture du menu.
 
 ## 5. Le bulletin d'avalanche
 
@@ -423,7 +435,10 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
   par-dessus lui et n'en laisse voir que le haut (fiche de la couche, 183 dp : `06-fiche-risque` ; liste de « Rando
   Hiver (modifié) », 213,7 dp : `15-calques-A-modifie`, une ligne de 56 dp plus haut que la liste de la capture
   `cartes-et-calques-rando-hiver-modifie`, à 269,3 dp ; fiche d'IGN Pentes, 251 dp : `15-fiche`) ; il revient en
-  entier quand elle se ferme.
+  entier quand elle se ferme. Le bord de la feuille peut couper une ligne du bandeau : dans `15-calques-A-modifie`, il
+  passe juste sous le haut des lettres de sa quatrième ligne, qui dépasse d'un fil (1 dp environ dans l'image, haut
+  des accents et des capitales ; un peu moins dans l'application, où la feuille s'arrête à 213,3 dp). Le bandeau
+  n'est ni raccourci ni recoupé à une ligne entière, comme aujourd'hui ce qu'une feuille couvre en haut de la carte.
 - **Un seul bandeau** : la couche de risque et IGN Pentes « selon le bulletin » (§ 5.9) ont chacune le leur ; quand
   les deux sont affichées, seul se montre celui de la plus haute des deux dans la pile (`15-calques-B` : la couche
   de risque) ; l'autre revient si elle se cache.
@@ -503,20 +518,34 @@ Dans tous les jeux : bandeau sous les pastilles avec les chiffres 1 à 5 (§ 5.6
 phrase « Pentes de 58 % et plus » (« 30° » en degrés) ; les noms des niveaux (faible, limité, marqué, fort, très fort)
 dans le bulletin.
 
-**Les cases des niveaux** (bandeau, fiche, bulletin) :
+**Les cases des niveaux** (bandeau, fiche, bulletin ; 34 × 19 dp dans le bandeau, 30 × 22 dp dans la feuille du
+bulletin ; planche `05-cases` : chaque niveau des échelles B, A et C, au bulletin puis absent, en clair et en sombre) :
 
 - un niveau du bulletin : sa couleur pleine, cerclée de 2 dp dans la couleur du texte du bandeau (#122027 en
-  clair, #DDE7EA en sombre), son chiffre #122027 (blanc sur le violet sombre du 5) ;
+  clair, #DDE7EA en sombre ; en sombre, cet anneau détache aussi les cases sombres, comme le 5 de B, à 1,33:1 sur le
+  bandeau). Son chiffre : #122027 s'il fait 4,5:1 au moins sur la case, sinon blanc, sinon noir. Donc #122027 sur
+  le 1, le 2 et le 3 de chaque échelle et sur le 4 de C (5,01:1) ; blanc sur le 4 et le 5 de B (5,09:1 et 12,45:1 ;
+  #122027 ne fait que 3,27:1 sur le 4) ; noir sur le 4 rouge de A (5,25:1 ; #122027 4,16:1, blanc 4,00:1) et sur le
+  5 de C (4,87:1 ; #122027 3,86:1, blanc 4,31:1). Sur le damier rouge et noir du 5 de A, aucune couleur ne fait
+  4,5:1 à la fois sur le rouge et sur le noir : chiffre blanc cerné de 1 dp de noir ;
 - un niveau absent du bulletin, dans les deux thèmes : **sa couleur mêlée à 62 % de blanc** (fond pâli, teinte
   gardée), un filet de 1 dp noir à 12 %, son chiffre #122027. Échelle B : #FFF8DB, #FFECB6, #FFD29E, #EFACA7, #C3A4BC ;
-  le 1 reste crème, sans vert. Chiffre lisible partout (7,42:1 au moins). Sur le bandeau sombre (#0E4F4B), chaque
-  case pâlie se voit (4,18:1 au moins pour l'échelle B, 4,75:1 pour A, 5,38:1 pour C) ; sur le bandeau clair
-  (#D3EEEC), elle se distingue par sa teinte et son filet. Mêler la couleur au fond sombre à la place du blanc lui
-  faisait perdre sa teinte et sa visibilité (1,06:1 pour le 4 : version précédente des aperçus).
-- c'est l'anneau, pas la couleur, qui dit quels niveaux sont au bulletin : pâlie, une case prend presque la couleur
-  d'un niveau plus bas, présent peut-être. Échelle C (une seule teinte) : le 5 absent a la couleur du 2 présent et le
-  3 absent celle du 1 (1,0:1), le 4 absent est proche du 1 et du 2 (1,1:1) ; échelle B : le 2 absent est proche du 1
-  présent (1,0:1, même jaune pâle) ; échelle A : aucune case pâlie n'approche une couleur pleine.
+  le 1 reste crème, sans vert. Échelle A : le damier du 5 devient rose et gris (#FF9E9E, #9E9E9E). Chiffre lisible
+  partout : 6,21:1 au moins (sur ce gris), 7,42:1 avec les couleurs de B. Sur le bandeau sombre (#0E4F4B), chaque
+  case pâlie se voit : 4,18:1 au moins pour B, 5,38:1 pour C, 4,75:1 pour A hors du gris de son damier, qui fait
+  3,50:1. Sur le bandeau clair (#D3EEEC), elle s'en distingue à peine : 1,01 à 1,84:1, 2,20:1 pour ce gris, 1,16:1
+  pour le filet du 1 de B ; ce sont son filet et son chiffre qui la montrent. Mêler la couleur au fond sombre à la
+  place du blanc lui faisait perdre sa teinte et sa visibilité (1,06:1 pour le 4 : version précédente des aperçus) ;
+- c'est l'anneau, pas la couleur, qui dit quels niveaux sont au bulletin : pâlie, une case prend la clarté d'un
+  niveau plus bas, présent peut-être, et parfois sa couleur. Échelle C (une seule teinte) : le 3 et le 5 absents ont
+  la couleur du 1 et du 2 présents (écart CIEDE2000 de 0,3 : la même à l'œil), le 2 et le 4 absents en sont proches
+  (écart de 4,2 à 5,2) ; échelle B : le 2 absent a presque la couleur du 1 présent (#FFECB6 et #FFECA0, écart 4,5) ;
+  échelle A : la clarté seulement, la teinte reste autre (écart de 10,8 au moins) : le 4 et le 5 absents (rose
+  #FF9E9E) ont la clarté du 3 présent (orange #FF9900, 1,08:1), le 2 absent (#FFFF9E) celle du 1 présent (#CCFF66,
+  1,11:1), le 1 absent (#ECFFC5) celle du 2 présent (#FFFF00, 1,01:1) ;
+- sous les variantes B et C de la question 5 (le niveau de l'heure, le niveau du matin), l'anneau garde ce sens :
+  les niveaux du bulletin du jour sont cerclés, 2 et 3, même quand la carte ne dessine encore que le 2 ; la ligne du
+  bandeau dit quand le 3 vient (« 2 ce matin · 3 dès 12:00 au-dessus de 2200 m »).
 
 ### 5.11 Ce que l'application dit (jamais un feu vert)
 
