@@ -163,7 +163,9 @@ voulu (A7, « Limites »).
   le rouge, ces textes restent donc sous le repère : c'est le choix de l'utilisateur, fait sur ces chiffres (question
   12). Mesures sur les images, méthode du contre-essai (cœur des lettres au 99,5e centile du rouge, fond à la médiane
   des 30 % les plus sombres, dans la boîte de chaque ligne) : `q12-b` est enregistrée sans palette, ses textes reposés
-  aux couleurs exactes (rapport, § 1) ; on y retrouve ces chiffres à 0,01 près. Les autres images en rouge ont une
+  aux couleurs exactes (rapport, § 1) ; on y retrouve à 0,01 près les chiffres des textes reposés (lignes du menu,
+  « Version », tuiles, boîtes). « ToolMap » et les mots de la barre du bas, pris tels quels de la capture JPEG, y
+  mesurent 4,66 à 4,72:1 selon le mot (4,70:1 calculés ; rapport, § 17). Les autres images en rouge ont une
   palette de 256 couleurs et des lettres venues de captures JPEG ramenées de 2,625 à 2 px par dp : leurs textes y
   mesurent jusqu'à 0,2 de moins, sans rien changer. Non retenus : 12 a, textes éclaircis (`q12-a` : 4,96:1 et 4,51:1
   sur le fond du menu) ; 12 c, tout en blanc.

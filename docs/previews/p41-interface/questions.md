@@ -1,12 +1,15 @@
 # Mode nuit rouge (A7) et premier lancement guidé (A12) : vos choix
 
-Conception du 2026-12-08. Vos réponses du 2026-12-08 aux questions 1 à 12 sont écrites sous chacune, mot pour mot ;
-**les questions 13 à 15 (le tuto) attendent vos choix**. Rien n'est codé.
+Conception du 2026-12-08, reprise le 2026-12-09 après une relecture de la session principale (`rapport.md`, § 17).
+Vos réponses du 2026-12-08 aux questions 1 à 12 sont écrites sous chacune, mot pour mot ; **les questions 13 à 18
+attendent vos choix** : 13 à 17 pour le tuto, 18 pour deux images du mode rouge refaites après vos réponses, à valider
+(`q2-reglages` et `q2-reglages-carte-sombre`). Rien n'est codé.
 
 Vos mots du 2026-12-08 : « A7 Mode nuit rouge : à faire » ; « A12 Premier lancement guidé : à faire — Avec auto
 suppressions du tuto poir garder de la place ».
 
-Aperçus : `nuit-rouge.html`, `accueil.html` (l'ancien accueil, non retenu) et `tuto.html` (le tuto, questions 13 à 15)
+Aperçus : `nuit-rouge.html` (question 18 comprise), `accueil.html` (l'ancien accueil, non retenu, et la ligne de
+« Plus » : questions 11 et 16) et `tuto.html` (le tuto : questions 13 à 15 et 17)
 (à ouvrir dans un navigateur ; `#q1-a`, `#t1-a`… à la fin de l'adresse n'en montrent qu'un) et les images de `img/`. Les écrans « actuel » sont des **captures de l'application réelle** (0.4.293
 sur l'émulateur, 411 dp de large, à Chamonix ou au centre de la France par défaut, selon la capture : liste dans
 `rapport.md`, § 13, point 15) ; les écrans proposés sont posés sur ces captures, à la même taille. Seule
@@ -25,15 +28,20 @@ Pour chaque question, la réponse recommandée est la première (a). Répondre �
   Le rouge éteint, votre thème revient.
 - « Garder l'écran allumé sur la carte » et « Afficher par-dessus l'écran verrouillé » (Réglages ▸ Affichage) restent
   tels quels ; ils servent aussi la nuit, et l'aide du mode les cite.
-- Le tuto ne s'impose jamais : « Passer », sur chaque bulle, le ferme d'un toucher ; Retour revient à l'étape d'avant.
+- Le tuto ne s'impose jamais : « Passer le tuto », sur chaque bulle, le ferme tout entier d'un toucher ; Retour revient
+  à l'étape d'avant.
   Il ouvre lui-même les panneaux : on lit, puis on touche « Suivant » (toucher l'endroit mis en avant fait de même).
-- « Passer » dès l'accueil garde la carte affichée derrière : « Rando été », conseillée d'office (réponse 9 c), ou
-  celle que vous avez touchée. Pour retrouver le départ d'aujourd'hui, toucher « OpenStreetMap ».
+- « Passer le tuto » dès l'accueil garde la carte affichée derrière : « Rando été », conseillée d'office (réponse 9 c),
+  ou celle que vous avez touchée. Pour retrouver le départ d'aujourd'hui, toucher « OpenStreetMap ».
 - Le tuto ne demande aucune autorisation (elles restent demandées au moment où une fonction en a besoin, comme
   aujourd'hui) et n'enregistre aucune zone (réponse 8).
-- Les six illustrations (≈ 396 Ko en tout, en WebP) se téléchargent dès l'accueil, depuis une publication fixe du dépôt
-  GitHub, et sont effacées à la fin du tuto, à « Passer », ou au lancement suivant si ToolMap a été fermé avant.
-  Sans réseau, le tuto se fait sans images (image `g-b`). Le petit guide n'en a jamais (réponse 10).
+- Les six illustrations (≈ 396 Ko en tout, en WebP ; ≈ 309 Ko avec les cartes libres de la question 17) portent
+  chacune, en bas à droite, le crédit de ses cartes (« © OpenStreetMap contributors », « © IGN »), dans une pastille
+  comme le « © OSM » de la carte. Elles se téléchargent dès l'accueil, depuis une publication fixe du dépôt GitHub,
+  `tuto-1`, qui n'est créée qu'après votre « oui » sur les six images refaites sur l'application codée et votre feu
+  vert pour la publication (le dépôt est public, et toutes les installations la liront). Elles sont effacées à la fin
+  du tuto, à « Passer le tuto », ou au lancement suivant si ToolMap a été fermé avant. Sans réseau, le tuto se fait
+  sans images (image `g-b`). Le petit guide n'en a jamais (réponse 10).
 
 ## Mode nuit rouge
 
@@ -65,11 +73,14 @@ thème clair) et `q2-reglages-actuel` (Réglages ▸ Affichage).
 
 > **Votre réponse du 2026-12-08, mot pour mot :** allumer et éteindre le rouge : A, le même interrupteur, choix dans Réglages
 
-Retenu : **a**. L'image `q2-reglages` est refaite selon les réponses 1 et 3 : sans la sortie au lever du soleil, et un seul curseur à la fois (§ « Ce que montre chaque image »).
+Retenu : **a**. L'image `q2-reglages` est refaite selon les réponses 1 et 3 : sans la sortie au lever du soleil, et un
+seul curseur à la fois ; l'image `q2-reglages-carte-sombre` montre le même bloc avec « Carte sombre ». **Ces deux
+images sont à valider : question 18.**
 
 **3. Sortir du rouge tout seul**
 - **a (recommandé) : le rouge s'éteint au lever du soleil qui suit son allumage, là où vous êtes ; réglage « Quitter le
-  rouge au lever du soleil », allumé d'office** (image `q2-reglages`). Sinon, un rouge oublié la veille donne au matin un
+  rouge au lever du soleil », allumé d'office** (dans la première version de l'image `q2-reglages` ; l'interrupteur en
+  est retiré depuis votre réponse d). Sinon, un rouge oublié la veille donne au matin un
   écran rouge et sombre, illisible en plein jour. Un rouge allumé en plein jour (dans une tente, par exemple) reste allumé
   jusqu'au lever suivant.
 - b : la même chose, mais le réglage est éteint d'office.
@@ -104,7 +115,9 @@ Retenu : **a**.
 **12. Les textes pendant le rouge** (ajoutée après coup : elle garde son numéro pour ne pas changer les autres)
 Sous le rouge, un texte ne garde que sa luminosité : sur le fond sombre des menus, le rouge le plus vif plafonne à
 4,96:1 de contraste ; le repère pour un texte courant est 4,5:1. Chiffres calculés depuis les couleurs du thème sombre
-(`Theme.kt`) passées par la matrice, et retrouvés à 0,01 près sur les images `q12-a` et `q12-b`. Aujourd'hui, sur le
+(`Theme.kt`) passées par la matrice, et retrouvés à 0,01 près sur les textes reposés des images `q12-a` et `q12-b`
+(« ToolMap » et les mots de la barre du bas, gardés tels quels de la capture, y mesurent 4,66 à 4,72:1, pour 4,70:1
+calculés). Aujourd'hui, sur le
 fond du menu, les titres sont à 4,10:1 et les deuxièmes lignes (« Position, échelle, GPS ») à 2,85:1 ; « Version », sur
 le bandeau du haut, à 3,0:1 ; les tuiles à 3,8:1 ; dans les boîtes de la carte, 4,1:1 pour les valeurs et 2,8:1 pour
 « 100 km » ou « ↑ 990 m ». Sans le rouge, ces deuxièmes lignes sont à 8:1.
@@ -119,6 +132,19 @@ le bandeau du haut, à 3,0:1 ; les tuiles à 3,8:1 ; dans les boîtes de la cart
 > **Votre réponse du 2026-12-08, mot pour mot :** les textes pendant le rouge : B, couleurs telles quelles
 
 Retenu : **b**. Rien n'est éclairci pendant le rouge : les textes gardent les couleurs du thème sombre (contrastes ci-dessus).
+
+**18. Réglages ▸ Affichage, refait après vos réponses** (ajoutée le 2026-12-09 : deux images à valider)
+
+Après vos réponses 1 b et 3 d, l'image `q2-reglages` est refaite : plus d'interrupteur « Quitter le rouge au lever du
+soleil », et un seul curseur, celui de la luminosité (en rouge, la carte en négatif n'est pas assombrie) ; le reste de
+la page descend de 66 dp au lieu de 194. L'image `q2-reglages-carte-sombre` est nouvelle : le même bloc avec « Carte
+sombre » choisi, où le curseur de l'assombrissement (votre réglage actuel, 60 %) prend la place de celui de la
+luminosité. Aucune des deux n'existait au moment de vos choix ; le code de ces réglages attend votre « oui ».
+
+- **a (recommandé) : les deux images conviennent telles quelles.**
+- b : à revoir : dites ce qui ne va pas.
+
+Aujourd'hui : image `q2-reglages-actuel` (capture de Réglages ▸ Affichage).
 
 ## Premier lancement guidé
 
@@ -242,12 +268,16 @@ l'option skip tout. Descriptif simple, juste de simple surbrillance/ flèche ou 
 
 Le tuto proposé (`tuto.html`, thème clair, sur des captures de l'application) :
 
-1. **Accueil** (image `t0`) : « Bienvenue dans ToolMap », la carte conseillée pour la France (réponse 9 c), « Passer »
-   ou « Faire le tour ».
+1. **Accueil** (images `t0-ajoute` et `t0`, question 13) : « Bienvenue dans ToolMap », la carte conseillée pour la
+   France (réponse 9 c), « Passer le tuto » ou « Faire le tour ».
 2. **Six étapes** (images `t1-a` à `t6`) : à chaque étape, ToolMap ouvre lui-même le bon panneau et montre où toucher,
    l'onglet du bas puis la ligne ou la tuile, numérotés dans l'ordre. Une bulle en haut donne le nom de la fonction, une
-   phrase et le chemin (« Menu ▸ Imprimer »), avec son illustration téléchargée ; « Passer » et « Suivant » au pied.
-3. **Fin** (image `t7`) : où retrouver le guide, Menu ▸ Plus ▸ Revoir l'accueil ; « Terminer ».
+   phrase et le chemin (« Menu ▸ Imprimer »), avec son illustration téléchargée ; « Passer le tuto » et « Suivant » au
+   pied.
+3. **Fin** (image `t7`) : où retrouver le guide, Menu ▸ Plus ▸ Revoir l'accueil (son nom : question 16) ; « Terminer ».
+
+Dans ces images, le menu porte déjà le sous-titre de « Mode nuit » de votre réponse 2 a, « Met tout l'écran en
+rouge ».
 
 Aujourd'hui : image `q6-actuel` (capture d'une installation neuve : la carte de France, sans un mot).
 
@@ -275,6 +305,16 @@ carte, cartes multi-zoom, menu du point central, mode gants). Raisons, une par u
 - b : les trois que vous avez nommées : impression, partage, cartes selon l'altitude.
 - c : les six, plus l'assistant d'ajout de carte (« n'importe quelle carte, sans fichier à écrire ») : sept étapes.
 
+La phrase qui annonce le tour, à l'accueil et en tête du guide, disait « ce que ToolMap est seul à faire » : c'est
+vrai seulement si ces fonctions manquent bien à AlpineQuest, ce que la session n'a pas pu vérifier (voir plus haut).
+
+- d'office : « Choisissez votre carte, puis faites le tour de ce que ToolMap ajoute : six étapes, une minute. » et,
+  en tête du guide, « Où trouver ce que ToolMap ajoute » (images `t0-ajoute`, `g-a-ajoute`) : juste dans tous les
+  cas ;
+- si vous confirmez que ces fonctions manquent à AlpineQuest : « …le tour de ce que ToolMap est seul à faire… » et
+  « Où sont les fonctions propres à ToolMap » (images `t0`, `g-a`). Pour celle-ci, ajoutez « seul » à votre réponse,
+  par exemple « 13 a, seul ».
+
 **14. Comment montrer « où est quoi »**
 
 Les trois formes que vous avez citées, sur la même étape (imprimer) :
@@ -298,6 +338,33 @@ image `t7`).
 - b : le tour du premier lancement, refait sans illustrations (image `g-b`) : pour retrouver une fonction, il faut
   passer les étapes une à une.
 
+**16. Le nom de la ligne du guide dans « Plus »**
+
+À la réponse 11, la ligne « Revoir l'accueil » rouvrait l'accueil ; elle ouvre maintenant le petit guide (réponses 10
+et 11), et ce nom ne dit plus ce qu'elle fait. Le sous-titre reste « Impression, partage, altitude, croquis… ».
+
+- **a (recommandé) : « Guide des fonctions », avec une icône de livre** (image `q16-a`) : le nom dit ce que la ligne
+  ouvre ; « revoir » irait mal avec la page « Où est quoi » (15 a), que l'on n'a encore jamais vue.
+- b : « Revoir le guide », avec la flèche de relecture (image `q16-b`) : va bien avec 15 b, le tour refait.
+- c : garder « Revoir l'accueil » (image `q11-a`).
+
+Le chemin donné à la fin du tuto (« Menu ▸ Plus ▸ … », image `t7`) suit le nom retenu.
+
+**17. Les cartes des illustrations**
+
+Trois illustrations sont faites sur des cartes de l'IGN ou d'OpenSnowMap : l'impression (une page de la carte IGN,
+image `t1-a`), l'altitude (le SCAN 25 de l'IGN sous 1550 m, OpenSnowMap au-dessus, image `t3`) et les couleurs (le
+SCAN 25 et le Plan IGN, image `t4`). Une autre session de conception relève que l'IGN dit le SCAN 25 « pas libre de
+droit » et que les conditions d'OpenSnowMap ne couvrent pas tout : publier ces images sur le dépôt public, lu par
+toutes les installations, n'est donc pas sûr. La session principale vérifie ces conditions et vous en donne le
+résultat. Les trois autres illustrations sont déjà sur OpenStreetMap.
+
+- **a (recommandé) : des cartes libres partout** (planche `illus-libres`) : l'impression sur une page OpenStreetMap
+  imprimée par ToolMap, les couleurs sur OpenStreetMap seule puis teintée en orange par « Teinter », l'altitude sur
+  des cartes libres (OpenStreetMap, OpenTopoMap ou IGN Pentes), ici en schéma en attendant l'image faite sur
+  l'application codée ; ≈ 309 Ko en tout.
+- b : garder l'IGN et OpenSnowMap, si leurs conditions permettent cette publication (images `t1-a`, `t3`, `t4`).
+
 ## Ce que montre chaque image
 
 | Image | Ce qu'elle montre |
@@ -315,8 +382,8 @@ image `t7`).
 | `q2-b` | 2 b, non retenu : trois choix dans la ligne « Mode nuit », rouge éteint. |
 | `q2-c` | 2 c, non retenu : une deuxième ligne « Écran rouge », rouge éteint. |
 | `q2-reglages-actuel` | Aujourd'hui (capture) : Réglages ▸ Affichage, thème sombre. |
-| `q2-reglages` | 2 a et 5 a, **choisis** : Réglages ▸ Affichage, bloc « Mode nuit » retenu, « Tout en rouge » choisi. **Refaite après vos réponses 1 b et 3 d** : plus d'interrupteur « Quitter le rouge au lever du soleil », et un seul curseur, celui de la luminosité (en rouge, la carte en négatif n'est pas assombrie). |
-| `q2-reglages-carte-sombre` | Nouvelle : le même bloc avec « Carte sombre » choisi : le curseur de l'assombrissement (réglage actuel, 60 %) à la place de celui de la luminosité. |
+| `q2-reglages` | 2 a et 5 a, **choisis** : Réglages ▸ Affichage, bloc « Mode nuit » retenu, « Tout en rouge » choisi. **Refaite après vos réponses 1 b et 3 d** : plus d'interrupteur « Quitter le rouge au lever du soleil », et un seul curseur, celui de la luminosité (en rouge, la carte en négatif n'est pas assombrie). **À valider : question 18.** |
+| `q2-reglages-carte-sombre` | Nouvelle, **à valider (question 18)** : le même bloc avec « Carte sombre » choisi : le curseur de l'assombrissement (réglage actuel, 60 %) à la place de celui de la luminosité. |
 | `q4-a` | 4 a, **choisi** : Réglages en rouge, barres du téléphone masquées. |
 | `q4-b` | 4 b, non retenu : Réglages en rouge, barres visibles (l'heure, les icônes et le trait du bas gardent leurs couleurs). |
 | `q12-a` | 12 a, non retenu : le menu en rouge, textes éclaircis (titres 4,96:1, deuxièmes lignes 4,51:1, « Version » 4,28:1). Enregistrée sans palette, pour la mesure. |
@@ -326,12 +393,14 @@ image `t7`).
 | `q6-a-2`, `q6-a-3` | 6 a, non retenu : 2 et 3 sur 3, les autorisations, la zone autour de vous. |
 | `q6-b-1`, `q6-b-2`, `q6-b-3` | 6 b, non retenu : les trois pages entières. |
 | `q6-c` | 6 c, non retenu : la page unique. |
-| `q11-a` | 11 a, **choisi** : « Revoir l'accueil » dans « Plus » (capture du menu, une ligne de plus) ; son sous-titre est maintenant celui de `t7`. |
-| `t0` | Tuto, accueil : la carte conseillée pour la France, « Passer » ou « Faire le tour ». Toutes les images du tuto sont en thème clair. |
+| `q11-a` | 11 a, **choisi** : « Revoir l'accueil » dans « Plus » (capture du menu, une ligne de plus) ; son sous-titre est maintenant celui de `t7` ; son nom suit la question 16 (c : le garder). |
+| `q16-a`, `q16-b` | 16 a et 16 b : la même ligne, nommée « Guide des fonctions » (icône de livre) ou « Revoir le guide » (flèche de relecture). |
+| `t0-ajoute`, `t0` | Tuto, accueil : la carte conseillée pour la France (capture : OpenStreetMap seule ; à ce zoom, « Rando été » y ajoute IGN Pentes à 31 %), « Passer le tuto » ou « Faire le tour » ; la phrase « ce que ToolMap ajoute » (d'office) ou « ce que ToolMap est seul à faire » (question 13). Toutes les images du tuto sont en thème clair. |
 | `t1-a`, `t1-b`, `t1-c` | Tuto, étape 1 (imprimer) : en surbrillance, en flèches, en surlignement (question 14). |
-| `t2`, `t3`, `t4`, `t5`, `t6` | Tuto, étapes 2 à 6 en surbrillance : partage, altitude, couleurs, croquis (sur une capture plus ancienne), mode nuit rouge. |
-| `t7` | Tuto, fin : Menu ▸ Plus ▸ Revoir l'accueil, numérotés. |
-| `g-a`, `g-a-2` | 15 a : la page « Où est quoi », puis une ligne touchée. |
+| `t2`, `t3`, `t4`, `t5`, `t6` | Tuto, étapes 2 à 6 en surbrillance : partage, altitude et couleurs (sur la fiche d'une carte de « Rando Hiver », la capture disponible), croquis (sur une capture plus ancienne), mode nuit rouge. |
+| `t7` | Tuto, fin : Menu ▸ Plus ▸ Revoir l'accueil, numérotés (nom de la ligne : question 16). |
+| `g-a-ajoute`, `g-a`, `g-a-2` | 15 a : la page « Où est quoi », sous-titrée « Où trouver ce que ToolMap ajoute » (d'office) ou « Où sont les fonctions propres à ToolMap » (question 13), puis une ligne touchée. |
 | `g-b` | 15 b : le tour sans illustrations (c'est aussi le tuto quand les illustrations n'ont pas pu se télécharger). |
-| `illus-imprimer`, `illus-partage`, `illus-altitude`, `illus-couleurs`, `illus-croquis`, `illus-rouge` (`.webp`) | Les six illustrations du tuto, 1080 × 480 px : faites pour l'aperçu à partir d'images du dépôt (un PDF fait par ToolMap, des captures) ; les vraies seront refaites sur l'application codée. |
+| `illus-imprimer`, `illus-partage`, `illus-altitude`, `illus-couleurs`, `illus-croquis`, `illus-rouge` (`.webp`) | Les six illustrations du tuto, 1080 × 480 px : faites pour l'aperçu à partir d'images du dépôt (un PDF fait par ToolMap, des captures), chacune avec le crédit de ses cartes en bas à droite ; sur l'impression, une règle de 15 cm à l'échelle de la page. Les dates des pages imprimées sont au format de l'émulateur anglais des essais (« 10/26/26 ») : les vraies illustrations seront refaites sur l'application codée, en français, et vous seront montrées avant toute publication. |
+| `illus-libres` ; `illus-imprimer-libre`, `illus-altitude-libre`, `illus-couleurs-libre` (`.webp`) | 17 a : la planche des variantes sur cartes libres, et ses trois illustrations : une page OpenStreetMap imprimée par ToolMap (essai de P37), un schéma de l'altitude (sans données de carte), OpenStreetMap seule puis teintée en orange. |
 | `rendu-menu-sombre`, `rendu-menu-clair`, `rendu-reglages-affichage-sombre` | Rendus du code de la 0.4.293 (tests Robolectric du dépôt) : 360 dp de large, sans carte, « Mode nuit » éteint. Gardés pour mémoire : les captures font foi. |

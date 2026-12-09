@@ -1,11 +1,15 @@
 # Tuto du premier lancement et petit guide (P41.17, proposition A12)
 
-> Conception du 2026-12-08, session cloud (branche `claude/wonderful-sagan-hkhxqz`). Réponses de l'utilisateur du
-> 2026-12-08 aux questions 6 à 11 reçues (`docs/previews/p41-interface/questions.md`, écrites mot pour mot sous chaque
-> question) : **la conception retenue est décrite ici** ; trois choix restent ouverts, **questions 13 à 15, en attente**.
-> Aperçus : `docs/previews/p41-interface/tuto.html` (images `img/t0.png` à `img/t7.png`, `img/g-*.png`, illustrations
-> `img/illus-*.webp`) ; l'ancien accueil (`accueil.html`, images `q6-*`) n'est pas retenu. Rien n'est codé ; chaque
-> écran repasse par un aperçu validé avant le code. Rapport : `docs/previews/p41-interface/rapport.md`, § 16.
+> Conception du 2026-12-08, session cloud (branche `claude/wonderful-sagan-hkhxqz`), reprise le 2026-12-09 après le
+> contre-essai de la session principale (rapport, § 17). Réponses de l'utilisateur du 2026-12-08 aux questions 6 à 11
+> reçues (`docs/previews/p41-interface/questions.md`, écrites mot pour mot sous chaque question) : **la conception
+> retenue est décrite ici** ; cinq choix restent ouverts, **questions 13 à 17, en attente** (13 : les fonctions et la
+> phrase qui les annonce ; 14 : la mise en avant ; 15 : le petit guide ; 16 : le nom de sa ligne dans « Plus » ; 17 :
+> les cartes des illustrations). Aperçus : `docs/previews/p41-interface/tuto.html` (images `img/t0.png` à `img/t7.png`,
+> `img/t0-ajoute.png`, `img/g-*.png`, illustrations `img/illus-*.webp`, planche des variantes libres
+> `img/illus-libres.png`) ; `accueil.html` : la ligne de « Plus » (`q11-a`, `q16-a`, `q16-b`) et l'ancien accueil
+> (images `q6-*`, non retenu). Rien n'est codé ; chaque écran repasse par un aperçu validé avant le code. Rapport :
+> `docs/previews/p41-interface/rapport.md`, § 16 et § 17.
 
 ## 1. Le besoin
 
@@ -25,9 +29,9 @@ Réponses du 2026-12-08, mot pour mot :
 - question 11 (qui voit l'accueil) : « A, première installation, avec « Revoir l'accueil » ».
 
 Ce qui en découle : au premier lancement, un **tuto guidé** des fonctions propres à ToolMap, illustré par des images
-**téléchargées puis effacées** ; ensuite, un **petit guide permanent dessiné par le code**, sans image, rouvert par
-« Revoir l'accueil ». Le tuto ne demande aucune autorisation et n'enregistre aucune zone (questions 7 et 8 sans objet ;
-la question 8 n'est pas reposée, puisque aucune étape n'enregistre de zone).
+**téléchargées puis effacées** ; ensuite, un **petit guide permanent dessiné par le code**, sans image, rouvert par la
+ligne « Revoir l'accueil » de « Plus » (son nom : question 16). Le tuto ne demande aucune autorisation et n'enregistre
+aucune zone (questions 7 et 8 sans objet ; la question 8 n'est pas reposée, puisque aucune étape n'enregistre de zone).
 
 ## 2. Aujourd'hui (0.4.293)
 
@@ -48,31 +52,45 @@ la question 8 n'est pas reposée, puisque aucune étape n'enregistre de zone).
 
 | Étape | Ce que le tuto ouvre | Mis en avant, dans l'ordre des touchers | Bulle : chemin · titre · texte | Illustration |
 |---|---|---|---|---|
-| Accueil (`t0`) | rien : la carte | — (voile léger, 40 %) | « Bienvenue dans ToolMap » · « Choisissez votre carte, puis faites le tour de ce que ToolMap est seul à faire : six étapes, une minute. » · cartes conseillées (§ 3.3) · **Passer** / **Faire le tour** | aucune |
+| Accueil (`t0-ajoute`, `t0`) | rien : la carte | — (voile léger, 40 %) | « Bienvenue dans ToolMap » · « Choisissez votre carte, puis faites le tour de ce que ToolMap ajoute : six étapes, une minute. » (conseillée ; ou « …de ce que ToolMap est seul à faire… », question 13) · cartes conseillées (§ 3.3) · **Passer le tuto** / **Faire le tour** | aucune |
 | 1 (`t1-a`) | le menu | onglet Menu, tuile Imprimer | « 1 sur 6 · Menu ▸ Imprimer » · « Imprimer à l'échelle » · « Un PDF à 1:25 000 qui se mesure à la règle, comme une carte papier, avec grille, nord et légende. » | `illus-imprimer` |
 | 2 (`t2`) | Position | onglet Position, ligne « Partage de position » | « 2 sur 6 · Position ▸ Partage de position » · « Partager sa position » · « Voyez votre groupe sur la carte, chiffré de bout en bout et sans compte ; alertez-le d'un appui long. » | `illus-partage` |
 | 3 (`t3`) | Cartes, fiche de la première carte de la pile | onglet Cartes, ligne « Conditions d'affichage » | « 3 sur 6 · Cartes ▸ une carte ▸ Conditions d'affichage » · « Cartes selon l'altitude » · « Une carte peut ne s'afficher qu'au-dessus d'une altitude, la neige dès 1550 m par exemple, ou qu'à certains zooms. » | `illus-altitude` |
 | 4 (`t4`) | la même fiche | onglet Cartes, ligne « Couleurs » | « 4 sur 6 · Cartes ▸ une carte ▸ Couleurs » · « Mélanger les cartes » · « Superposez deux cartes comme des calques de dessin : fusion, teinte, contraste. » | `illus-couleurs` |
 | 5 (`t5`) | Traces | onglet Traces, tuile « Croquis » | « 5 sur 6 · Traces ▸ Croquis » · « Croquis » · « Dessinez à main levée sur la carte : un passage, une zone, une idée. Le trait reste attaché au terrain. » | `illus-croquis` |
 | 6 (`t6`) | le menu | onglet Menu, ligne « Mode nuit » | « 6 sur 6 · Menu ▸ Mode nuit » · « Mode nuit rouge » · « Tout l'écran en rouge, pour garder la vision de nuit. La carte seule assombrie se choisit dans Réglages ▸ Affichage. » | `illus-rouge` |
-| Fin (`t7`) | le menu, « Plus » déplié | onglet Menu, ligne « Plus », ligne « Revoir l'accueil » | « Menu ▸ Plus ▸ Revoir l'accueil » · « C'est tout ! » · « Si vous oubliez où est une fonction, le guide reste ici, à tout moment. » · **Terminer** | aucune |
+| Fin (`t7`) | le menu, « Plus » déplié | onglet Menu, ligne « Plus », ligne « Revoir l'accueil » (nom : question 16) | « Menu ▸ Plus ▸ Revoir l'accueil » · « C'est tout ! » · « Si vous oubliez où est une fonction, le guide reste ici, à tout moment. » · **Terminer** | aucune |
 
 - Les fonctions et leur ordre suivent la **question 13** (a, conseillé : ces six ; b : impression, partage, altitude ;
   c : les six et l'assistant d'ajout de carte). Le nombre d'étapes du texte d'accueil et des « N sur M » suit la liste
-  retenue.
+  retenue. La phrase qui les annonce aussi : « ce que ToolMap ajoute » (conseillée, `t0-ajoute` ; dans le guide,
+  « Où trouver ce que ToolMap ajoute », `g-a-ajoute`) n'affirme rien ; « ce que ToolMap est seul à faire » (`t0` ; dans
+  le guide, « Où sont les fonctions propres à ToolMap », `g-a`) suppose que l'utilisateur confirme que ces fonctions
+  manquent à AlpineQuest, ce que la session n'a pas pu vérifier pour l'altitude, la fusion, le croquis et le rouge
+  (rapport, § 16.4).
 - L'étape 6 n'existe que si le mode nuit rouge (P41.16, `docs/specs/red-night-mode.md`) est codé avant le tuto ; sinon
-  le tuto a cinq étapes. Son sous-titre « Met tout l'écran en rouge » est celui de la réponse 2 a.
-- Chaque étape ouvre elle-même son panneau, par l'état de navigation qui existe (menu, Position, Cartes et la fiche d'une
-  carte, Traces, « Plus » déplié) ; à la fin, à « Passer » ou par Retour depuis l'accueil, le tuto referme ce qu'il a
-  ouvert. Les étapes 3 et 4 ouvrent la fiche de la **première carte de la pile** (avec « Rando été », OpenStreetMap ;
-  l'aperçu est fait sur une fiche de « Rando Hiver »).
+  le tuto a cinq étapes. Son sous-titre « Met tout l'écran en rouge » est celui de la réponse 2 a ; les aperçus du menu
+  (`t1-*`, `t6`, `g-a-2`, `g-b`) le portent donc tous.
+- Chaque étape ouvre elle-même son panneau, par l'état de navigation qui existe (menu, Position, Cartes et la fiche
+  d'une carte, Traces, « Plus » déplié) ; à la fin, à « Passer le tuto » ou par Retour depuis l'accueil, le tuto referme
+  ce qu'il a ouvert. Les étapes 3 et 4 ouvrent la fiche de la **première carte de la pile**, comptée depuis le haut
+  (`LayerSheet`) : avec « Rando été », IGN Pentes à 31 %, en haut de la pile et sans limite de zoom
+  (`Workspaces.randoEte`, dernière couche de la liste), si bien que la fiche dit « Rando été · 1re carte sur 6 » ;
+  OpenStreetMap y est deux fois, jamais en premier. L'aperçu est fait sur une fiche de « Rando Hiver »
+  (« 1re carte sur 5 »), où IGN Pentes est aussi en haut.
+- **Textes** : dans un chemin, « ▸ » est collé à ses voisins par une espace insécable de chaque côté (`\u00A0` dans
+  `strings.xml`) : « Réglages ▸ Affichage » ne se coupe jamais à la flèche, même avec « Mode gants » ou un grand texte.
+  « 1:25 000 » s'écrit comme l'impression (`PrintFormat.scale`, espace insécable avant « 000 »).
 
 ### 3.2 La bulle et la mise en avant (question 14)
 
 - **Bulle** : carte Material 3, coins de 16 dp, ombre, couleur `surface` du thème, 12 dp des bords (largeur 387 dp sur
   un téléphone de 411 dp, 420 dp au plus) ; en haut l'illustration (387 × 172 dp, rapport 2,25), puis le chemin
-  (12 sp, `onSurfaceVariant`), le titre (18 sp, medium), le texte (14 sp, deux ou trois lignes), et au pied « Passer »
-  (bouton texte, à gauche) et « Suivant » (bouton plein, à droite). Sur un téléphone, la bulle se pose en haut quand les
+  (12 sp, `onSurfaceVariant`), le titre (18 sp, medium), le texte (14 sp, deux ou trois lignes), et au pied « Passer
+  le tuto » (bouton texte, à gauche : le libellé dit qu'il ferme tout le tuto, « l'option skip tout » de la réponse 6)
+  et « Suivant » (bouton plein, à droite). **La bulle garde la même hauteur à chaque étape** : le texte réserve trois
+  lignes (`minLines = 3`), si bien que les boutons ne bougent pas d'une étape à l'autre et qu'une bulle courte ne
+  laisse pas voir à moitié la bande d'un panneau (aperçu `t4`). Sur un téléphone, la bulle se pose en haut quand les
   cibles sont dans la moitié basse (étapes 1 à 6), en bas sinon (fin) ; elle ne couvre jamais une cible. Si elle ne
   tient pas (mode gants, grand texte, écran bas), l'illustration est retirée de cette étape.
 - **Mise en avant, forme conseillée 14 a (surbrillance)** : voile noir à 60 % sur tout l'écran, barre du bas comprise,
@@ -81,10 +99,12 @@ la question 8 n'est pas reposée, puisque aucune étape n'enregistre de zone).
   touchers (l'onglet du bas d'abord). Variantes : 14 b, flèches numérotées depuis la bulle, sans voile ; 14 c, bande
   jaune de surligneur sur le nom de la cible et trait jaune sous l'onglet, sans voile.
 - **Gestes** : « Suivant », ou un toucher dans une zone mise en avant, passe à l'étape suivante ; Retour revient à
-  l'étape d'avant, et ferme le tuto depuis l'accueil ; « Passer » le ferme d'un toucher depuis chaque étape. Pendant le
-  tuto, les panneaux dessous ne reçoivent pas les touchers (le tuto ne peut pas être cassé par un toucher de travers).
+  l'étape d'avant, et ferme le tuto depuis l'accueil ; « Passer le tuto » le ferme d'un toucher depuis chaque étape.
+  Pendant le tuto, les panneaux dessous ne reçoivent pas les touchers (le tuto ne peut pas être cassé par un toucher de
+  travers).
 - **TalkBack** : la bulle est lue en entier (« Étape 1 sur 6, Menu, puis Imprimer : Imprimer à l'échelle… ») ; les
-  zones mises en avant sont décrites ; « Passer » et « Suivant » sont des boutons.
+  zones mises en avant sont décrites ; « Passer le tuto » et « Suivant » sont des boutons ; l'illustration est lue avec
+  son crédit (« Illustration : © OpenStreetMap contributors »).
 - **Cibles** : chaque élément montré porte `Modifier.tutorialTarget(cible)`, qui inscrit ses bornes à l'écran
   (`onGloballyPositioned`, `boundsInRoot`) ; le tuto attend que les cibles de l'étape soient posées (panneau ouvert,
   animation finie) avant d'afficher trous et bulle. Une cible introuvable (écran trop petit, élément absent) : l'étape
@@ -95,9 +115,9 @@ la question 8 n'est pas reposée, puisque aucune étape n'enregistre de zone).
 ### 3.3 Accueil : les cartes conseillées (question 9, réponse c)
 
 Pas de détection du pays : **la France d'office**, « Changer » ouvre la liste des autres pays. La carte touchée
-s'affiche aussitôt derrière ; « Rando été » est choisie et affichée dès l'accueil. **« Passer » garde la carte affichée**
-(celle qu'on a touchée, sinon « Rando été ») ; pour retrouver le départ d'aujourd'hui, toucher « OpenStreetMap ».
-Table dans `:core` (`RecommendedMaps`), la première carte est « Conseillée » :
+s'affiche aussitôt derrière ; « Rando été » est choisie et affichée dès l'accueil. **« Passer le tuto » garde la carte
+affichée** (celle qu'on a touchée, sinon « Rando été ») ; pour retrouver le départ d'aujourd'hui, toucher
+« OpenStreetMap ». Table dans `:core` (`RecommendedMaps`), la première carte est « Conseillée » :
 
 | Pays | Conseillée | Autres choix |
 |---|---|---|
@@ -115,16 +135,53 @@ que la France) : c'est la conséquence de la réponse 9 c, d'où « Changer » t
 ### 3.4 Les illustrations : téléchargées, puis effacées (question 10, réponse c)
 
 - **Six fichiers WebP de 1080 × 480 px** (qualité 80), un par étape : `illus-imprimer.webp`, `illus-partage.webp`,
-  `illus-altitude.webp`, `illus-couleurs.webp`, `illus-croquis.webp`, `illus-rouge.webp`. Ceux des aperçus pèsent 58,
-  61, 124, 67, 60 et 25 Ko, **≈ 396 Ko en tout** ; l'APK n'en porte aucun.
+  `illus-altitude.webp`, `illus-couleurs.webp`, `illus-croquis.webp`, `illus-rouge.webp`. Ceux des aperçus pèsent 54,
+  62, 124, 68, 60 et 28 Ko, **≈ 396 Ko en tout** ; avec les variantes libres de la question 17 (23, 70 et 67 Ko pour
+  l'impression, l'altitude et les couleurs), ≈ 309 Ko. L'APK n'en porte aucun.
+- **Crédit** : chaque illustration porte celui de ses cartes, dans l'image, en bas à droite, comme le « © OSM » de la
+  carte (pastille blanche, texte foncé ; en rouge dans l'illustration du mode rouge, comme ce mode le dessine) : la
+  chaîne `copyright` de la source dans `builtin-sources.aqx`, « (c) » écrit « © ». Un changement de fond change donc le
+  crédit avec l'image. `TutorialAssets` garde le même texte, que TalkBack lit avec l'illustration.
+- **Licences des fonds**. Les pages des licences n'étaient pas joignables depuis la session de conception : ce qui
+  suit vient des chaînes de l'application et de ce que la session en sait, **à vérifier** ; la session principale
+  vérifie l'IGN et OpenSnowMap et pose la question à l'utilisateur (question 17).
+
+  | Fond | Illustrations | Crédit écrit | Licence (à vérifier) |
+  |---|---|---|---|
+  | OpenStreetMap | `illus-partage`, `illus-croquis`, `illus-rouge` ; variantes libres `illus-imprimer-libre`, `illus-couleurs-libre` | « © OpenStreetMap contributors » (`builtin-sources.aqx`, source `osm`) | données sous ODbL 1.0 ; rendu des tuiles d'openstreetmap.org sous CC BY-SA 2.0 ; publier une image de la carte avec ce crédit est l'usage prévu |
+  | IGN SCAN 25 | `illus-altitude` (sous 1550 m), `illus-couleurs` (dessous) | « © IGN » (source `ign-scan25`) | une autre session P41 (« Couverture mobile et faune ») relève que l'IGN le dit « pas libre de droit » ; l'ouverture des données de l'IGN (2021, Licence Ouverte Etalab 2.0) l'aurait laissé de côté |
+  | IGN Cartes (la page PDF) | `illus-imprimer` | « © IGN » (source `ign-maps`) | aux grandes échelles, la carte IGN est le SCAN 25 : même question |
+  | Plan IGN | `illus-couleurs` (dessus, en « Produit ») | « © IGN » (source `ign-plan`) | données ouvertes de l'IGN, Licence Ouverte Etalab 2.0 |
+  | OpenSnowMap (SnowBase Map) | `illus-altitude` (au-dessus de 1550 m) | « OpenStreetMap contributors (CC-BY-SA) » (source `OSMSNOWM`), qui ne nomme pas OpenSnowMap | données OSM (ODbL), tuiles sous CC BY-SA d'après la chaîne de l'application ; la même session relève que les conditions d'OpenSnowMap ne couvrent pas tout |
+  | aucun (schéma dessiné) | `illus-altitude-libre` | « Schéma, sans données de carte » | rien à créditer |
+
+  Pour la vraie variante libre de l'altitude (P41.17.4), les cartes libres nommées par la session principale :
+  OpenStreetMap, OpenTopoMap (« (c) OpenStreetMap contributors, SRTM | Style : (c) OpenTopoMap (CC-BY-SA) ») et
+  IGN Pentes (« IGN », données ouvertes de l'IGN).
+- **Fonds libres (question 17)** : d'ici la réponse de l'utilisateur, chaque illustration au SCAN 25, au Plan IGN ou à
+  OpenSnowMap a sa variante sur une carte libre (planche `illus-libres`) : l'impression sur la page OpenStreetMap
+  imprimée par ToolMap pour P37 ; les couleurs sur OpenStreetMap, seule puis teintée par « Teinter » (orange, 50 %) ;
+  l'altitude en schéma dessiné, la vraie image sur des cartes libres se faisant à P41.17.4. Les trois autres
+  illustrations sont déjà sur OpenStreetMap.
 - **Où** : une publication GitHub fixe, `tuto-1`, du dépôt `JRRocks/ToolMap`
-  (`https://github.com/JRRocks/ToolMap/releases/download/tuto-1/<fichier>`). Créée une fois, à la main, par la session
-  qui code (`gh release create tuto-1 <les six fichiers> --prerelease --latest=false`), jamais par la CI. Vérifié dans
-  le code : la CI n'efface que les publications `android-*` (`ci.yml`, étape de publication), et la recherche de mises à
-  jour ne lit que `android-` et `debug-` (`AppUpdate.APK_TAGS`). **`--prerelease` est obligatoire** : sans lui, GitHub
-  ferait de `tuto-1` la « dernière » publication, et le lien fixe de « Partager l'app »
-  (`releases/latest/download/ToolMap.apk`, ADR-137) ne trouverait plus l'APK. Changer une illustration : publier
-  `tuto-2` et changer les empreintes du code ; ne jamais effacer une publication `tuto-N` lue par une version publiée.
+  (`https://github.com/JRRocks/ToolMap/releases/download/tuto-1/<fichier>`). **`tuto-1` n'est créée qu'après le « oui »
+  de l'utilisateur sur les six images refaites et son feu vert pour la publication** : elle est sur le dépôt public et
+  toutes les installations la lisent. Créée une fois, à la main, par la session qui code
+  (`gh release create tuto-1 <les six fichiers> --prerelease --latest=false`), jamais par la CI. Vérifié dans le code :
+  l'étape « Publish the Android release » de `.github/workflows/ci.yml` n'efface que des publications `android-*` (et
+  jamais la passerelle `android-0.4.231`), et la recherche de mises à jour ne lit que `android-` et `debug-`
+  (`AppUpdate.APK_TAGS`). **`--prerelease --latest=false` sont obligatoires** : sans eux, GitHub pourrait faire de
+  `tuto-1` la « dernière » publication, et le lien fixe de « Partager l'app »
+  (`releases/latest/download/ToolMap.apk`, ADR-137) ne trouverait plus l'APK.
+- **Changer une illustration** : publier `tuto-2` (puis `tuto-3`…), avec le même accord de l'utilisateur, et changer les
+  empreintes du code. **Ce qui se passe quand les `tuto-N` s'accumulent** : la CI n'en efface aucune ; la recherche de
+  mises à jour ne lit que les 10 publications les plus récentes (`GitHubReleases.API_URL`, `per_page=10`), puis n'y
+  garde que `android-` et `debug-`. Chaque nouvelle version publiée par la CI passe devant toutes les `tuto-N` déjà là :
+  une `tuto-N` ne précède l'APK que de sa création à la version suivante, et il en faudrait dix créées d'affilée pour
+  sortir la dernière `android-` de la liste lue. Règles : une `tuto-N` se crée dans la session qui pousse le code qui la
+  lit, une à la fois ; une `tuto-N` qu'aucune des deux versions gardées par la CI ne lit plus peut s'effacer
+  (`gh release delete tuto-N --cleanup-tag --yes`) : une version plus ancienne installée ensuite (archive du Drive, par
+  exemple) fait alors son tuto sans images, sans message, et l'échec se signale comme prévu (`tutorial.download`).
 - **Quand** : dès que l'accueil s'affiche, dans l'ordre des étapes, un fichier à la fois, par le client OkHttp de
   l'application ; délai de 10 s par fichier.
 - **Contrôle** : taille et SHA-256 de chaque fichier écrits dans `:core` (`TutorialAssets`). Un fichier tronqué, une
@@ -134,8 +191,9 @@ que la France) : c'est la conséquence de la réponse 9 c, d'où « Changer » t
 - **Affichage** : une étape dont l'image est là la montre. Si son fichier est en cours, la place de l'image garde sa
   taille, fond `surfaceVariant` et fine barre de progression ; s'il n'est pas arrivé 5 s après l'ouverture de l'étape,
   la bulle se montre sans image (aperçu `g-b`), sans message. Sans réseau, tout le tuto se fait ainsi.
-- **Effacement** : le dossier `cacheDir/tuto/` est effacé à « Terminer », à « Passer », et à tout lancement qui ne montre
-  pas le tuto (reste d'un tuto interrompu). Il ne reste rien du tuto que le drapeau `welcomeSeen` des réglages.
+- **Effacement** : le dossier `cacheDir/tuto/` est effacé à « Terminer », à « Passer le tuto », et à tout lancement qui
+  ne montre pas le tuto (reste d'un tuto interrompu). Il ne reste rien du tuto que le drapeau `welcomeSeen` des
+  réglages.
 
 ### 3.5 Qui voit le tuto (question 11, réponse a)
 
@@ -147,14 +205,18 @@ que la France) : c'est la conséquence de la réponse 9 c, d'où « Changer » t
 - `welcomeSeen` passe à vrai **dès que l'accueil s'affiche** : un tuto interrompu (application fermée, plantage) ne
   revient pas en boucle ; le petit guide reste.
 - « Revoir l'accueil » dans « Plus », sous « Nouveautés » (aperçus `q11-a`, `t7`) : icône de relecture, sous-titre
-  « Impression, partage, altitude, croquis… ». Il ouvre le petit guide (§ 4), jamais le tuto illustré.
+  « Impression, partage, altitude, croquis… ». Il ouvre le petit guide (§ 4), jamais le tuto illustré. Son nom, choisi
+  à la réponse 11 quand la ligne rouvrait l'accueil, est reposé à la **question 16** : a (conseillé) « Guide des
+  fonctions », icône de livre (`q16-a`) ; b « Revoir le guide » (`q16-b`) ; c garder « Revoir l'accueil » (`q11-a`).
+  Le chemin de la fin du tuto (`t7`) et les légendes suivent le nom retenu.
 
 ## 4. Le petit guide permanent (question 10, réponse a ; question 15)
 
 Dessiné par le code, sans image ni téléchargement, avec les textes du tuto. Deux formes proposées :
 
-- **15 a (conseillé) : une page « Où est quoi »** (aperçus `g-a`, `g-a-2`) : un panneau comme le menu (12 dp des bords,
-  coins de 20 dp, au-dessus de la barre), bandeau « Guide », « Où sont les fonctions propres à ToolMap », ✕ ; une ligne
+- **15 a (conseillé) : une page « Où est quoi »** (aperçus `g-a-ajoute`, `g-a`, `g-a-2`) : un panneau comme le menu
+  (12 dp des bords, coins de 20 dp, au-dessus de la barre), bandeau « Guide », sous-titre « Où trouver ce que ToolMap
+  ajoute » (conseillé) ou « Où sont les fonctions propres à ToolMap » (question 13), ✕ ; une ligne
   par fonction (icône, titre, chemin, chevron) ; en pied : « Touchez une ligne : ToolMap ouvre le bon panneau et vous
   montre où toucher. » Une ligne touchée ferme le guide et joue son étape seule : panneau ouvert, mise en avant, bulle
   sans image avec « Guide » (retour à la liste) et « OK » (ferme).
@@ -174,10 +236,10 @@ Dessiné par le code, sans image ni téléchargement, avec les textes du tuto. D
 | Tâche | Contenu | Critères d'acceptation |
 |---|---|---|
 | P41.17.1 | `:core` : `RecommendedMaps` (table du § 3.3, France d'office), `TutorialSteps` (étapes de la question 13, textes, cibles, ordre), `TutorialAssets` (noms, tailles, SHA-256), drapeau `welcomeSeen` | Tests JVM : la France donne « Rando été » d'abord, un pays de la liste « Changer » sa carte conseillée ; sans le mode rouge, cinq étapes et « cinq étapes » dans le texte ; un ancien fichier de réglages se relit |
-| P41.17.2 | `:app` : détection de la première installation, accueil (cartes, « Changer », « Passer », « Faire le tour ») | Montré après une première installation, pas après une mise à jour (test Robolectric des deux cas) ; « Passer » garde la carte affichée ; captures de l'émulateur à côté de l'aperçu validé |
-| P41.17.3 | Tuto : voile et trous (forme de la question 14), bulle, `Modifier.tutorialTarget`, panneaux ouverts par le tuto et refermés, Retour, « Passer », toucher dans une zone mise en avant | Test Robolectric : chaque étape ouvre son panneau et trouve ses cibles ; « Passer » ferme depuis chaque étape et referme les panneaux ; Retour revient d'une étape ; aperçu en thème sombre validé ; captures de l'émulateur à côté des aperçus validés |
-| P41.17.4 | Illustrations : six images refaites sur l'application codée (captures de l'émulateur, 1080 × 480, WebP 80 ; aperçu validé), publication `tuto-1` (`--prerelease`), téléchargement, contrôle, affichage, effacement | Tests avec un serveur HTTP de test (OkHttp `MockWebServer`) : fichiers pris dans l'ordre, empreinte fausse refusée et signalée, échec réseau sans message et signalé comme prévu, dossier effacé à la fin, à « Passer » et au lancement suivant ; après publication, `releases/latest/download/ToolMap.apk` donne toujours l'APK |
-| P41.17.5 | Petit guide (forme de la question 15), « Revoir l'accueil » dans « Plus », `ui-index.md`, texte des Nouveautés | Captures de l'émulateur à côté des aperçus validés |
+| P41.17.2 | `:app` : détection de la première installation, accueil (cartes, « Changer », « Passer le tuto », « Faire le tour ») | Montré après une première installation, pas après une mise à jour (test Robolectric des deux cas) ; « Passer le tuto » garde la carte affichée ; captures de l'émulateur à côté de l'aperçu validé |
+| P41.17.3 | Tuto : voile et trous (forme de la question 14), bulle de hauteur fixe, `Modifier.tutorialTarget`, panneaux ouverts par le tuto et refermés, Retour, « Passer le tuto », toucher dans une zone mise en avant | Test Robolectric : chaque étape ouvre son panneau et trouve ses cibles ; « Passer le tuto » ferme depuis chaque étape et referme les panneaux ; Retour revient d'une étape ; la bulle a la même hauteur à chaque étape ; un chemin ne se coupe pas à « ▸ » en mode gants ; aperçu en thème sombre validé ; captures de l'émulateur à côté des aperçus validés |
+| P41.17.4 | Illustrations : six images refaites sur l'application codée, avec les cartes de la réponse 17 (captures de l'émulateur **réglé en français**, 1080 × 480, WebP 80, crédit des cartes en bas à droite ; pour l'impression, une page faite en français et une règle à l'échelle de la page : 1 cm de règle pour 1 cm de page) ; puis, **seulement après le « oui » de l'utilisateur sur les six images refaites et son feu vert pour la publication**, publication `tuto-1` (`--prerelease --latest=false`) ; téléchargement, contrôle, affichage, effacement | Images montrées à l'utilisateur et acceptées avant la publication (consigné au journal) ; dates et nombres des images au format français ; tests avec un serveur HTTP de test (OkHttp `MockWebServer`) : fichiers pris dans l'ordre, empreinte fausse refusée et signalée, échec réseau sans message et signalé comme prévu, dossier effacé à la fin, à « Passer le tuto » et au lancement suivant ; la recherche de mises à jour trouve l'APK quand `tuto-1` est la publication la plus récente (réponse d'API de test) ; après publication, `releases/latest/download/ToolMap.apk` donne toujours l'APK |
+| P41.17.5 | Petit guide (forme de la question 15), sa ligne dans « Plus » (nom de la question 16), `ui-index.md`, texte des Nouveautés | Captures de l'émulateur à côté des aperçus validés |
 | P41.17.6 | Essai par l'utilisateur : installation par « Partager l'app » sur un autre téléphone, tuto parcouru avec et sans réseau, guide rouvert | Consigné au journal |
 
 ## 7. Constat en passant
@@ -194,8 +256,9 @@ L'utilisateur peut décocher des cartes, mais ne voit pas ce que chacune apporte
 1. Le tuto est dessiné par Compose par-dessus les vrais écrans : il ouvre lui-même les panneaux par l'état de navigation
    existant, et les éléments montrés se déclarent par un modificateur (`tutorialTarget`) ; aucun écran nouveau.
 2. Les illustrations ne sont pas dans l'APK : publication GitHub fixe `tuto-1` (pré-publication, jamais « dernière »,
-   ignorée par la recherche de mises à jour), fichiers contrôlés par taille et SHA-256 écrits dans le code, gardés dans
-   `cacheDir/tuto` le temps du tuto, puis effacés.
+   ignorée par la recherche de mises à jour), créée seulement après l'accord de l'utilisateur sur ses images, fichiers
+   contrôlés par taille et SHA-256 écrits dans le code, gardés dans `cacheDir/tuto` le temps du tuto, puis effacés ;
+   chaque image porte le crédit de ses cartes.
 3. Le tuto n'est montré qu'après une première installation (`firstInstallTime == lastUpdateTime`) et tant que
    `welcomeSeen` est faux ; `welcomeSeen` passe à vrai dès l'accueil.
 4. Les cartes conseillées partent de la France, sans détection du pays ; les autres pays sont sous « Changer ».
