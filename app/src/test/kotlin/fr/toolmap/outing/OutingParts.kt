@@ -494,11 +494,13 @@ fun SheetNote(
 
 /**
  * The pill of « Aller vers » as TargetHud draws it (same rows, same strings), with [band] at its bottom: the only
- * change of variant A.
+ * change of variant A. With [durationInOneBlock], the duration of the figures line keeps its parts together, as
+ * P41.6.5 asks (no-break spaces in « 2 h 07 »); without it, the line breaks where today's code lets it.
  */
 @Composable
 fun TargetPillWithBand(
     ui: GoToUi,
+    durationInOneBlock: Boolean = false,
     band: @Composable () -> Unit,
 ) {
     val target = ui.target ?: return
@@ -515,7 +517,7 @@ fun TargetPillWithBand(
                         stringResource(R.string.goto_title, target.name.orEmpty()),
                         style = MaterialTheme.typography.titleSmall,
                     )
-                    Text(mainLine(ui), style = MaterialTheme.typography.bodyMedium)
+                    Text(figuresLine(ui, durationInOneBlock), style = MaterialTheme.typography.bodyMedium)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             statusLine(ui),
@@ -537,6 +539,24 @@ fun TargetPillWithBand(
             }
             band()
         }
+    }
+}
+
+/**
+ * TargetHud's figures line; with [oneBlock], the spaces of its final duration become no-break spaces, so that
+ * « 2 h 07 » or « 45 min » moves to the next line whole (P41.6.5).
+ */
+@Composable
+private fun figuresLine(
+    ui: GoToUi,
+    oneBlock: Boolean,
+): String {
+    val line = mainLine(ui)
+    val duration = ui.progress?.remainingMillis?.let { TrackFormat.duration(it) }
+    return if (oneBlock && duration != null && line.endsWith(duration)) {
+        line.removeSuffix(duration) + duration.replace(' ', '\u00A0')
+    } else {
+        line
     }
 }
 

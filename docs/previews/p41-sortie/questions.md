@@ -3,6 +3,9 @@
 Aperçus : `index.html` (à ouvrir dans un navigateur) et `img/`. Spécification : `docs/specs/sortie.md`. Rapport,
 tâches et décisions proposées : `rapport.md`.
 
+Dans la pastille d'« Aller vers », la durée coupée en fin de ligne vient du code d'aujourd'hui ; P41.6.5 la garde d'un
+bloc (image 3b, à côté de l'image 3 ; images où elle se coupe : spécification, § 2.6).
+
 ## Vos réponses (page de choix du 2026-12-09)
 
 Transmises par la session principale, mot pour mot :
@@ -44,14 +47,18 @@ Ce qui en découle (spécification et `index.html` alignés ; rapport, § 15) :
 - Après le second contre-essai (2026-12-09, rapport § 17) : la question 17 a ses images, « Enregistrer une zone »
   aujourd'hui (7c), avec la ligne « Altitudes (soleil, vue) » cochée (7d, A) ou non (7e, B) ; la question 16 montre
   aussi l'état d'aujourd'hui (image 10).
+- Après le troisième contre-essai (2026-12-09, rapport § 18) : une image de plus à valider, 3b (l'image 3 avec la durée
+  d'un bloc, tâche P41.6.5) ; la question 17 dit maintenant qu'à l'ouverture du panneau la ligne « Altitudes (soleil,
+  vue) » est hors de vue, et que le total de 7d compte 28 tuiles deux fois.
 
 ## Les aperçus et les questions, tels que posés
 
 - **Toutes les images sont des rendus du code de l'application**, à la taille du téléphone de l'essai (411 × 914 dp ;
-  images de 822 × 1828 px), en français. « Aujourd'hui » : l'écran tel que le code le dessine aujourd'hui.
-  « Proposé » : le même écran, où ce qui est nouveau est dessiné avec les pièces de l'application (mêmes composants,
-  mêmes couleurs) et entouré d'un pointillé vert marqué « NOUVEAU ». Les images 3 à 7 et 21 à 23 existent aussi en
-  thème sombre (`-nuit`). Depuis vos réponses, `index.html` marque chaque image « Retenu » ou « Non retenu ».
+  images de 822 × 1828 px), en français. « Aujourd'hui » : l'écran tel que le code le dessine aujourd'hui. « Proposé » :
+  le même écran, où ce qui est nouveau est dessiné avec les pièces de l'application (mêmes composants, mêmes couleurs)
+  et entouré d'un pointillé vert marqué « NOUVEAU ». Les images 1d, 3, 3b, 4, 5, 5a, 6, 7, 7c, 7d, 7e, 21, 21a, 21b,
+  21c, 22 et 23 existent aussi en thème sombre (`-nuit`) ; 5b et 22b, non. Depuis vos réponses, `index.html` marque
+  chaque image « Retenu » ou « Non retenu ».
 - **L'exemple est inventé**, sur une carte inventée posée sur Chamonix. Mardi 8 décembre 2026 : départ du parking des
   Granges (1041 m) à 09:07 vers la Pointe de la Combe (1932 m) ; dernier soleil derrière les crêtes au parking 16:06,
   coucher du soleil 16:48, fin du crépuscule civil 17:22 ; il est 12:05 quand on regarde « Aller vers ». Samedi 12
@@ -342,7 +349,7 @@ par le même chemin » et « Ma sortie » : pendant « Aller vers », il ne tien
 - **B** : le menu s'arrête 8 dp sous la pastille, qui reste entière, et ce qui ne tient pas défile. « Ma sortie », la
   dernière ligne, est alors coupée en bas du menu : il faut faire défiler pour l'atteindre, et seule la ligne coupée le
   signale (les panneaux de ToolMap n'ont pas de barre de défilement). La règle vaudrait pour tous les panneaux de la
-  barre (Menu, Cartes, Traces et Dessins, Position), sous une pastille ou un bandeau du haut de la carte ; sans eux,
+  barre (Menu, Cartes, Traces et Croquis, Position), sous une pastille ou un bandeau du haut de la carte ; sans eux,
   rien ne change.
 
 ### Question 17 — Les altitudes de l'heure de demi-tour, hors réseau
@@ -355,9 +362,18 @@ cartes libres, IGN Pentes (montrée au-dessus de 1500 m seulement) et OpenTopoMa
 (montagne)) » existe déjà (7c) : le panneau l'ajoute pour les cartes selon l'altitude. La ligne « Altitudes (soleil,
 vue) » de 7d et 7e est faite sur son modèle : une case, le nom, la taille et les zooms. Son dessin définitif viendra de
 la session relief (sa tâche P41.4.6, avant le code) ; seule la case change selon votre réponse. Pour cette zone, elle
-compte 90 tuiles et 11,4 Mo, et le total passe de 10,9 Mo (7c et 7e) à 22,3 Mo (7d). Avec une ligne de plus, la liste
-des cartes, limitée à 216 dp, défile : en 7d et 7e, IGN Pentes est passée au-dessus (le petit trait rouge sous
-« 2 sur 2 » est le bas de son repère de zoom).
+compte 90 tuiles et 11,4 Mo, et le total passe de 10,9 Mo (7c et 7e) à 22,3 Mo (7d). Ce total compte 28 tuiles deux
+fois : les deux lignes d'altitudes lisent la même source (Terrarium), et 28 des 36 tuiles de « Altitudes (pour IGN
+Pentes (montagne)) » sont parmi les 90 (le banc de rendu donne à la ligne nouvelle une source à part) ; il y a 607
+tuiles distinctes, pas 635.
+
+« Cartes » dépliée, repliée à l'ouverture ; en 7d et 7e, liste défilée jusqu'en bas : à l'ouverture, la ligne nouvelle
+est hors de vue. À l'ouverture du panneau, « Cartes » est repliée, et son sous-titre ne cite que les cartes (« IGN
+Pentes (montagne), OpenTopoMap · 2 sur 2 ») ; dépliée, sa liste, limitée à 216 dp, part du haut : ses trois premières
+lignes prennent environ 212 dp, et de la quatrième, « Altitudes (soleil, vue) », on ne voit que le trait qui la sépare.
+Le banc de rendu l'a fait défiler jusqu'en bas : en 7d et 7e, IGN Pentes est passée au-dessus (le petit trait rouge sous
+« 2 sur 2 » est le bas de son repère de zoom). Avec A, les 11,4 Mo de la ligne s'ajoutent donc au total sans qu'elle se
+voie.
 
 La ligne d'aujourd'hui annonce 720 Ko pour ses 36 tuiles : tant que moins de 20 tuiles d'une source sont enregistrées,
 le panneau compte 20 Ko par tuile, alors qu'une tuile d'altitude de montagne pèse de 124 à 149 Kio (spécification du
@@ -373,8 +389,9 @@ session relief l'a retenue (sa réponse 7 a), la ligne est cochée quand l'outil
 - **A (recommandé)** : la cocher aussi quand « Heure de demi-tour » est allumée. Ce que cela coûte en place : les
   altitudes autour de la zone, jusqu'à 60 km, soit jusqu'à environ 14 Mo pour une zone de 10 × 10 km (11,4 Mo pour celle
   de l'image 7d : le nombre de tuiles dépend de la place de la zone dans leur grille), 12 Mo pour 5 × 5 km, 23 Mo pour
-  20 × 20 km, 49 Mo pour 40 × 40 km, en plus des tuiles des cartes ; on peut la décocher avant d'enregistrer. L'alerte
-  arrive coupée (14 B) : seuls ceux qui l'allument paient cette place, et c'est hors réseau qu'elle sert le plus.
+  20 × 20 km, 49 Mo pour 40 × 40 km, en plus des tuiles des cartes ; la ligne reste décochable en dépliant « Cartes »
+  puis en faisant défiler. L'alerte arrive coupée (14 B) : seuls ceux qui l'allument paient cette place, et c'est hors
+  réseau qu'elle sert le plus.
 - **B** : ne la cocher que si l'outil « Soleil et vue » a servi, la règle de la session relief telle quelle (image 7e :
   la ligne est là, « Non cochée »). Pas de place en plus ; sans réseau au départ et sans zone enregistrée avec ses
   altitudes, l'heure de demi-tour vise le coucher du soleil (image 7b) : 20 min plus tard dans l'exemple (13:20 au lieu

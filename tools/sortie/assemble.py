@@ -193,6 +193,8 @@ def main(src, dst):
         "02-suivi-actuel",
         "03-demi-tour-A",
         "03-demi-tour-A-nuit",
+        "03b-demi-tour-A-duree",
+        "03b-demi-tour-A-duree-nuit",
         "04-demi-tour-B",
         "04-demi-tour-B-nuit",
         "05-demi-tour-C",

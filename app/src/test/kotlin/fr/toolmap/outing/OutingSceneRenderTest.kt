@@ -313,6 +313,26 @@ class OutingSceneRenderTest {
         }
 
     @Test
+    fun turnAWholeDuration() = turnAWholeDuration(night = false)
+
+    @Test
+    fun turnAWholeDurationNight() = turnAWholeDuration(night = true)
+
+    /** 3b: image 3 with the duration in one block (P41.6.5), to set beside image 3 before any code. */
+    private fun turnAWholeDuration(night: Boolean) =
+        shot("03b-demi-tour-A-duree", night) {
+            MapScene(map("noon"), CAMERA, gps(1511.0), recording(178, 5_200.0)) {
+                TargetPillWithBand(goTo(tue(12, 5), "midi", 3_060.0, 421.0, 127), durationInOneBlock = true) {
+                    TurnBand(
+                        Turn.CALM,
+                        "Demi-tour avant 13:00 · dernier soleil 16:06",
+                        Modifier.newMark(outset = (-2).dp),
+                    )
+                }
+            }
+        }
+
+    @Test
     fun turnASoon() = turnASoon(night = false)
 
     @Test
