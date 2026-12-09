@@ -598,8 +598,9 @@ mais aucune ne ressemble plus à la légende) ; b dans le visible 27,0, 26,7 et 
 Le masque (aucune ombre sous les couleurs de la couche) garde les écarts sans l'outil, mais découpe l'ombre en
 dentelle.
 
-**L'orange hors de la couche, à 30 %** : 32 482 points de la carte sous l'orange, à 3 pixels au moins de tout point
-que la couche colore ; le voile d'une classe sur un point vaut 0,30 × la couleur de sa légende + 0,70 × la carte.
+**L'orange hors de la couche, à 30 %**, ou le risque d'une pente de 35 à 40° lue là où la couche n'en montre pas
+(§ 6.2, question 9 a) : 32 482 points de la carte sous l'orange, à 3 pixels au moins de tout point que la couche
+colore ; le voile d'une classe sur un point vaut 0,30 × la couleur de sa légende + 0,70 × la carte.
 
 | Sous l'orange | Sans l'outil (23) | a (24) | b (25) |
 |---|---|---|---|
