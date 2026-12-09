@@ -103,6 +103,9 @@ Le code Kotlin reste en place, inchangé, sous le nom `…Reference` : il sert d
 `./gradlew :data:testDebugUnitTest --tests '*TilePipelineBenchmark*' -Ptoolmap.engine.bench=true`, médianes, tuiles
 de 256 px découpées dans `docs/previews/p26/map-ign-scan25.jpg` et `map-ign-plan.jpg`. La JVM d'un poste compile le
 Kotlin bien mieux qu'un téléphone : pour les calculs par pixel, ces gains sont un **plancher**.
+Depuis le 2026-12-09, `map-ign-scan25.jpg` n'est plus dans le dépôt (licence de l'IGN,
+`docs/previews/IMAGES-RETIREES.md`) : le banc découpe à sa place des tuiles dessinées (`drawn`), et ses chiffres
+« SCAN 25 » ne se comparent plus à ceux du tableau ci-dessous.
 
 | Étape (une tuile de 256 px) | Kotlin | Rust | Gain |
 |---|---|---|---|
