@@ -1,7 +1,8 @@
-// Gradle init script for the Claude Code cloud sandbox ONLY (installed by .claude/hooks/session-start.sh).
-// repo.maven.apache.org answers "429 Too Many Requests" on bursts from the shared egress IP, which makes
-// Gradle disable the repository and fail the build. Google's Maven Central mirror does not throttle.
-// The project's own build files are untouched, so CI and local builds keep using the real Maven Central.
+// Gradle init script for the Claude Code cloud sandbox (installed by .claude/hooks/session-start.sh, ADR-009) and the
+// CI (step "Maven Central through Google's mirror" of .github/workflows/ci.yml, ADR-147).
+// repo.maven.apache.org answers "429 Too Many Requests" on bursts from a shared egress IP or from many CI runs at
+// once, which makes Gradle disable the repository and fail the build. Google's Maven Central mirror does not throttle.
+// The project's own build files are untouched, so local builds keep using the real Maven Central.
 def mirror = 'https://maven-central.storage-download.googleapis.com/maven2'
 
 def redirect = { RepositoryHandler repos ->
