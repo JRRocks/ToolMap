@@ -440,3 +440,9 @@ privé) n'a pas bougé.
 ci-dessus sont prises sur les PNG ; relancé sur un dossier neuf, le rendu redonne les 42 images octet pour octet ;
 `./gradlew spotlessCheck` vert. Rien n'est codé dans l'application : tout est dans les tests de rendu (`src/test`),
 `tools/sortie/` et la documentation.
+
+**CI** : run 48247451931, commit 1392285, vert en 32 min : style, Lint, tests, APK de debug et de release, puis le
+contrôle sur émulateur ; aucune release publiée (`.conception-privee`, étape « Publish the Android release » sautée).
+Les commits qui suivent ne changent que ce rapport (`[skip ci]`).
+
+Conception prête, en attente des choix
