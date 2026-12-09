@@ -38,6 +38,8 @@ Ce qui en découle (spécification et `index.html` alignés ; rapport, § 15) :
 - Les quatre images nouvelles (5a, 9a, 21a, 21b) et les deux refaites (19, 20) sont à valider avec le feu vert ; les
   variantes non retenues sont marquées « Non retenu » dans `index.html`. Rien n'est codé avant le feu vert.
 
+## Les aperçus et les questions, tels que posés
+
 - **Toutes les images sont des rendus du code de l'application**, à la taille du téléphone de l'essai (411 × 914 dp ;
   images de 822 × 1828 px), en français. « Aujourd'hui » : l'écran tel que le code le dessine aujourd'hui.
   « Proposé » : le même écran, où ce qui est nouveau est dessiné avec les pièces de l'application (mêmes composants,
