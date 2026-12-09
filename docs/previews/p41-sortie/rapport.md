@@ -464,3 +464,9 @@ carte en 19. Le bruit seul : 6 et 6-nuit. L'étiquette et le bruit : 1, 2, 3, 3-
 **Vérifié** : les 20 images changées regardées une à une ; rendus refaits sur un dossier neuf : les 42 images et les
 9 cartes des scènes identiques octet pour octet ; `trace.json` inchangé. Rien n'est codé dans l'application : seuls
 `tools/sortie/carte.py`, `tools/sortie/scenes.py`, la carte, les images et ce rapport changent.
+
+**CI** : run 48256944225, commit 4e2cac1, vert en 31 min : style, Lint, tests, APK de debug et de release, puis le
+contrôle sur émulateur ; aucune release publiée (`.conception-privee`, étape « Publish the Android release » sautée).
+Le commit qui suit ne change que ce rapport (`[skip ci]`).
+
+Conception prête, en attente des choix
