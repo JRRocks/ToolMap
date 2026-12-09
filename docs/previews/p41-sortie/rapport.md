@@ -340,6 +340,10 @@ En session cloud, Robolectric doit trouver son jar hors ligne : un script d'init
 tâches `Test` les propriétés `robolectric.offline=true` et `robolectric.dependency.dir=<dossier du jar>`, passé par
 `RENDUS_INIT=<script> bash tools/sortie/rendus.sh /tmp/rendus`.
 
+Le fond de carte n'est pas refait par le script : après un changement de `tools/sortie/carte.py` (ses noms, son
+relief), lancer d'abord `python3 -I tools/sortie/carte.py`, qui réécrit `docs/previews/p41-sortie/carte.svg` et
+`tools/sortie/trace.json`.
+
 ## 10. Vu en passant (code d'aujourd'hui)
 
 - **Durée coupée en deux dans la pastille d'« Aller vers »** : « 3,06 km par les chemins · ↑ 421 m · 1 h » puis
