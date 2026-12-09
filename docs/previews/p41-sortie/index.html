@@ -61,7 +61,9 @@ pas. Rien n'est codé avant le feu vert de la session principale.</p>
 montre d'office, et <a href="#i21c">21c</a>, le menu Position arrêté sous la pastille ; et <b>deux questions
 nouvelles</b>, en bas du tableau et dans <code>questions.md</code> (recommandation en premier) : la <b>16</b>, le menu
 Position par-dessus la pastille d'« Aller vers » (<a href="#i21a">21a</a>) ou arrêté sous elle (<a href="#i21c">21c</a>) ;
-la <b>17</b>, sans image, les altitudes de l'heure de demi-tour hors réseau. Elles attendent vos réponses.</p>
+la <b>17</b>, les altitudes de l'heure de demi-tour hors réseau, dans « Enregistrer une zone » : aujourd'hui
+(<a href="#i07c">7c</a>), la ligne « Altitudes (soleil, vue) » cochée (<a href="#i07d">7d</a>) ou non
+(<a href="#i07e">7e</a>). Elles attendent vos réponses.</p>
 <ul>
 <li><span class="tag cur">Aujourd'hui</span> : l'écran tel que le code d'aujourd'hui le dessine (mêmes composants que
 l'application : pastilles, panneaux, réglages, partage).</li>
@@ -71,11 +73,13 @@ réponse qui en décide (« 1 A » : question 1, réponse a). Les variantes rép
 <code>questions.md</code>, qui garde vos réponses en tête ; la recommandée était toujours la A.
 <span class="tag q">Nouveau, à valider</span> : un aperçu ajouté après vos choix ; <span class="tag q">Refaite sur la
 carte</span> : une image refaite pour la même raison. <span class="tag reco">16 A, recommandé</span>
-<span class="tag alt">16 B</span> : les deux réponses d'une question nouvelle, encore ouverte.</li>
+<span class="tag alt">16 B</span> : les deux réponses d'une question nouvelle, encore ouverte (de même 17 A et
+17 B).</li>
 <li>Les rendus viennent de <code>app/src/test/kotlin/fr/toolmap/outing/OutingSceneRenderTest.kt</code> (Robolectric)
 et sont assemblés par <code>tools/sortie/assemble.py</code> ; tout se refait avec
 <code>bash tools/sortie/rendus.sh</code> (rapport, § 9). La carte est inventée (<code>carte.svg</code>, dessinée par
-<code>tools/sortie/carte.py</code>) : aucune image ne montre le SCAN 25 de l'IGN, ni aucune autre carte.</li>
+<code>tools/sortie/carte.py</code> ; pour 7c à 7e, la même région vue de plus haut, <code>carte-zone.svg</code>, par
+<code>tools/sortie/carte_zone.py</code>) : aucune image ne montre le SCAN 25 de l'IGN, ni aucune autre carte.</li>
 <li><b>L'exemple est inventé</b>, sur Chamonix. Mardi 8 décembre 2026 : départ du parking des Granges (1041 m) à 09:07
 vers la Pointe de la Combe (1932 m) ; dernier soleil derrière les crêtes au parking 16:06 (l'heure à ne pas dépasser,
 votre choix du 2026-12-08), coucher du soleil 16:48, fin du crépuscule civil 17:22 ; à votre allure, demi-tour avant
@@ -99,8 +103,8 @@ votre choix du 2026-12-08), coucher du soleil 16:48, fin du crépuscule civil 17
 <tr><td>13. Les mots</td><td>a, tournures neutres</td><td><a href="#i17">17</a>, <a href="#i19">19</a>, <a href="#i21a">21a</a>, <a href="#i21b">21b</a>, <a href="#i22">22</a>, <a href="#i22b">22b</a>, <a href="#i23">23</a>, <a href="#i24">24</a></td></tr>
 <tr><td>14. Active d'office</td><td>b, coupée d’office</td><td><a href="#i09a">9a</a> (comme ToolMap arrive), <a href="#i01d">1d</a> (la feuille de départ d'office), <a href="#i09">9</a> (une fois allumée) ; aujourd'hui <a href="#i08">8</a></td></tr>
 <tr><td>15. Sans les altitudes du point d'arrivée</td><td>a, le coucher, dit partout</td><td><a href="#i07b">7b</a> (avec : <a href="#i07">7</a>)</td></tr>
-<tr><td>16. Le menu Position et la pastille</td><td><i>à choisir</i></td><td>a (recommandé) : <a href="#i21a">21a</a>, le menu passe sur le bas de la pastille ; b : <a href="#i21c">21c</a>, arrêté sous elle</td></tr>
-<tr><td>17. Les altitudes de l'heure de demi-tour, hors réseau</td><td><i>à choisir</i></td><td>sans image : l'aperçu de la ligne « Altitudes (soleil, vue) » se fera avec la tâche P41.4.6 de la session relief</td></tr>
+<tr><td>16. Le menu Position et la pastille</td><td><i>à choisir</i></td><td>a (recommandé) : <a href="#i21a">21a</a>, le menu passe sur le bas de la pastille ; b : <a href="#i21c">21c</a>, arrêté sous elle ; aujourd'hui : <a href="#i10">10</a></td></tr>
+<tr><td>17. Les altitudes de l'heure de demi-tour, hors réseau</td><td><i>à choisir</i></td><td>a (recommandé) : <a href="#i07d">7d</a>, la ligne « Altitudes (soleil, vue) » cochée ; b : <a href="#i07e">7e</a>, décochée ; aujourd'hui : <a href="#i07c">7c</a> ; sans les altitudes : <a href="#i07b">7b</a></td></tr>
 </table>
 </div>
 
@@ -258,7 +262,57 @@ dernier soleil, coucher, fin du crépuscule, heure choisie), <b>« Marge »</b>,
 <p>Le dernier soleil derrière les crêtes n'est pas connu : l'heure suit le <b>coucher du soleil (16:48)</b>, et c'est
 dit. Demi-tour avant 13:20, au parking à 16:40 ; « Rentrer avant » : « … · pas connu ici » ; une note ambre explique
 pourquoi et comment avoir les altitudes : enregistrer la zone avec ses altitudes, par la ligne « Altitudes » d'« Enregistrer
-une zone » (réponse 7 a de la session relief). La bande de la pastille dit « Demi-tour avant 13:20 · coucher 16:48 ».</p>
+une zone » (réponse 7 a de la session relief ; images <a href="#i07c">7c</a> à <a href="#i07e">7e</a>). La bande de la pastille dit « Demi-tour avant 13:20 · coucher 16:48 ».</p>
+</div>
+</section>
+
+<section class="fig" id="i07c">
+<div class="shots"><a href="img/07c-zone-actuel.png"><img src="img/07c-zone-actuel.png" alt="Image 7c" loading="lazy"><span>Clair</span></a><a href="img/07c-zone-actuel-nuit.png"><img src="img/07c-zone-actuel-nuit.png" alt="Image 7c, sombre" loading="lazy"><span>Sombre</span></a></div>
+<div class="txt">
+<span class="tag cur">Aujourd'hui</span>
+<h3>7c — « Enregistrer une zone », aujourd'hui</h3>
+<p>Le vrai panneau du code d'aujourd'hui (<code>SaveAreaPanel</code>), pour une zone de 10 × 10 km qui prend le
+parking et la Pointe de la Combe, et deux cartes libres : IGN Pentes, montrée au-dessus de 1500 m seulement (une carte
+selon l'altitude), et OpenTopoMap. Pour la première, le panneau ajoute déjà la ligne <b>« Altitudes (pour IGN Pentes
+(montagne)) »</b> : une case, le nom, les zooms, le nombre de tuiles, la taille et la frise des zooms. En tout,
+545 tuiles et 10,9 Mo. C'est la question 17 telle qu'elle se pose aujourd'hui : rien ne garde les altitudes autour de
+la zone, celles du dernier soleil derrière les crêtes.</p>
+<p>Cette ligne annonce 720 Ko pour 36 tuiles : tant que moins de 20 tuiles d'une source sont enregistrées, le
+panneau compte 20 Ko par tuile (<code>ZoneEstimator</code>), alors qu'une tuile d'altitude de montagne pèse de 124 à
+149 Kio (spécification du relief, § 9), soit 4,6 à 5,5 Mo pour ces 36 tuiles. C'est un défaut d'aujourd'hui, signalé
+à la session relief (rapport, § 17) ; il ne change pas la question.</p>
+</div>
+</section>
+
+<section class="fig" id="i07d">
+<div class="shots"><a href="img/07d-zone-altitudes-A.png"><img src="img/07d-zone-altitudes-A.png" alt="Image 7d" loading="lazy"><span>Clair</span></a><a href="img/07d-zone-altitudes-A-nuit.png"><img src="img/07d-zone-altitudes-A-nuit.png" alt="Image 7d, sombre" loading="lazy"><span>Sombre</span></a></div>
+<div class="txt">
+<span class="tag reco">17 A, recommandé</span>
+<h3>7d — La même zone, « Altitudes (soleil, vue) » cochée</h3>
+<p>« Heure de demi-tour » est allumée : la ligne <b>« Altitudes (soleil, vue) »</b> est cochée d'office (réponse A
+de la question 17, que je recommande) ; on peut la décocher avant d'enregistrer. Elle est faite sur le modèle de la
+ligne d'aujourd'hui (case, nom, zooms, taille) et posée par le vrai panneau ; le banc de rendu ne lui donne que son nom
+et ses chiffres : zooms 9 à 13, <b>90 tuiles, 11,4 Mo</b>, comptés comme la spécification du relief (§ 9 : zoom 13
+jusqu'à 3 km autour de la zone, puis 12, 11 et 10, zoom 9 jusqu'à 60 km ; 124 Kio par tuile). Le total passe à
+635 tuiles, <b>22,3 Mo</b> au lieu de 10,9. Pour une zone de 10 × 10 km, la ligne pèse de 9 à 14 Mo selon la place de
+la zone dans la grille des tuiles.</p>
+<p>Avec une ligne de plus, la liste des cartes, limitée à 216 dp, défile : IGN Pentes est passée au-dessus, et le
+petit trait rouge sous « 2 sur 2 » est le bas de son repère de zoom. <b>Le dessin définitif de cette ligne viendra de
+la session relief (sa tâche P41.4.6, avant le code) ; seule la case change selon la réponse.</b></p>
+</div>
+</section>
+
+<section class="fig" id="i07e">
+<div class="shots"><a href="img/07e-zone-altitudes-B.png"><img src="img/07e-zone-altitudes-B.png" alt="Image 7e" loading="lazy"><span>Clair</span></a><a href="img/07e-zone-altitudes-B-nuit.png"><img src="img/07e-zone-altitudes-B-nuit.png" alt="Image 7e, sombre" loading="lazy"><span>Sombre</span></a></div>
+<div class="txt">
+<span class="tag alt">17 B</span>
+<h3>7e — La même zone, « Altitudes (soleil, vue) » décochée</h3>
+<p>La règle de la session relief telle quelle : la ligne n'est cochée que si l'outil « Soleil et vue » a déjà servi.
+Ici il n'a pas servi : <b>« Non cochée »</b>, et le total reste 545 tuiles, 10,9 Mo. Sans réseau au départ et sans
+autre zone enregistrée avec ses altitudes, l'heure de demi-tour vise alors le coucher du soleil (image
+<a href="#i07b">7b</a> : 13:20 au lieu de 13:00).</p>
+<p>Comme en 7d, la liste défile ; <b>le dessin définitif de cette ligne viendra de la session relief (sa tâche
+P41.4.6, avant le code) ; seule la case change selon la réponse.</b></p>
 </div>
 </section>
 
@@ -279,7 +333,7 @@ une zone » (réponse 7 a de la session relief). La bande de la pastille dit « 
 <h3>9a — Réglages ▸ Alertes, comme ToolMap arrive</h3>
 <p><b>« Heure de demi-tour »</b>, coupée d'office (votre choix 14 B), entre « Écart toléré » et « Vibration » ; « Rentrer
 avant » n'apparaît qu'une fois l'interrupteur allumé (image 9). Coupée, rien du demi-tour ne se montre : ni ligne du
-retour dans la feuille de départ (celle de l'image 1b, aux chiffres de votre allure), ni bande, ni alerte, même pour
+retour dans la feuille de départ (celle de l'image <a href="#i01d">1d</a>, aux chiffres de votre allure), ni bande, ni alerte, même pour
 une sortie confiée à un veilleur.</p>
 </div>
 </section>
@@ -371,7 +425,8 @@ s'ajoute en bas (image 21a).</p>
 parcourus, 4,71 km restants, « Écart : 6 m » et, quand « Heure de demi-tour » est allumée, « Au parking vers 16:05 ·
 dernier soleil 16:06 ». Pas de « Sens inverse ». L'enregistrement continue (4 h 48 · 8,35 km).</p>
 <p>Cette dernière ligne n'est là que si « Heure de demi-tour » est allumée (elle arrive coupée : 14 B, image
-<a href="#i09a">9a</a>) ; coupée, la pastille s'arrête à « Écart : 6 m ». Le retour, lui, se lance toujours (5 A).</p>
+<a href="#i09a">9a</a>) ; coupée, la pastille finit au bouton « Arrêter », sans la bande du bas. Le retour, lui, se
+lance toujours (5 A).</p>
 </div>
 </section>
 
@@ -515,8 +570,8 @@ sortie » comprise, et la pastille revient entière dès que le menu se ferme. L
 recalcul dans 1 min 40 »). Ce qui ne tient pas défile : « Ma sortie » est coupée par le bas du panneau, et il faut
 faire défiler le menu pour l'atteindre. Les panneaux de ToolMap n'ont pas de barre de défilement : la ligne coupée est
 le seul signe qu'il y a une suite.</p>
-<p>La règle vaudrait pour tous les panneaux de la barre (Cartes, Traces, Position), sous une pastille ou un bandeau
-du haut de la carte ; sans eux, rien ne change. L'image est faite du panneau du code à cette hauteur, des deux lignes
+<p>La règle vaudrait pour tous les panneaux de la barre (Menu, Cartes, Traces et Dessins, Position), sous une
+pastille ou un bandeau du haut de la carte ; sans eux, rien ne change. L'image est faite du panneau du code à cette hauteur, des deux lignes
 de 21a posées dedans, et de son bas coupé dans ses coins arrondis, comme Compose le coupe.</p>
 </div>
 </section>

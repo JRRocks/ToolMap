@@ -180,14 +180,14 @@ coucher du soleil, dit partout, choix 15 A : ci-dessous).
 | **Heure choisie** | une heure donnée par l'utilisateur (dernier bus, fermeture du refuge) | tout de suite |
 | **Heure de retour confiée au veilleur** | si une sortie est confiée (P41.8), son heure de retour : on vise la plus tôt des deux | avec P41.8 |
 
-**L'horizon du point d'arrivée** (`Horizon.of`, P41.4) se calcule **une fois par sortie**, au lancement d'« Aller
-vers » ou du suivi : il ne dépend pas de l'heure, et le point d'arrivée ne bouge pas. En aller et retour, c'est là où
-l'on part : au parking, il y a souvent du réseau. Il lit les altitudes autour du point jusqu'à 60 km, par bandes de
-zooms (zoom 13 jusqu'à 3 km, puis 12, 11 et 10, zoom 9 jusqu'à 60 km : spec du relief § 4.1), soit environ 60
-tuiles et 8 Mo pour un seul point (spec du relief § 9 ; ma première estimation, une quarantaine, était trop basse) :
-en ligne à travers l'intercepteur, les tuiles enregistrées d'abord ; hors ligne, celles d'une zone enregistrée avec
-ses altitudes (ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone », ou cartes selon l'altitude : § 5). Le
-résultat est gardé avec la sortie (quelques millisecondes de calcul attendues en Kotlin, spec du relief § 5).
+**L'horizon du point d'arrivée** (`Horizon.of`, P41.4) se calcule **une fois par sortie**, au lancement d'« Aller vers »
+ou du suivi : il ne dépend pas de l'heure, et le point d'arrivée ne bouge pas. En aller et retour, c'est là où l'on
+part : au parking, il y a souvent du réseau. Il lit les altitudes autour du point jusqu'à 60 km, par bandes de zooms
+(zoom 13 jusqu'à 3 km, puis 12, 11 et 10, zoom 9 jusqu'à 60 km : spec du relief § 4.1), soit, pour un seul point,
+jusqu'à environ 60 tuiles et 8 Mo (une quarantaine en général ; spec du relief § 9) : en ligne à travers l'intercepteur,
+les tuiles enregistrées d'abord ; hors ligne, celles d'une zone enregistrée avec ses altitudes (ligne « Altitudes
+(soleil, vue) » d'« Enregistrer une zone », ou cartes selon l'altitude : § 5). Le résultat est gardé avec la sortie
+(quelques millisecondes de calcul attendues en Kotlin, spec du relief § 5).
 
 **Quand les altitudes manquent** (choix 15 A) :
 
@@ -379,7 +379,10 @@ bande en bas de la pastille (choix 1 A) dit chaque état.
   Alertes (réponse B de la question 14 : « on l'allume dans Réglages ▸ Alertes »).
 - **Réglages ▸ Repères ▸ Aller vers un point** (images 9b et 9c) : « Allure de marche » sous « Profil » (§ 2.2).
 - La pastille d'« Aller vers » donne la durée et l'arrivée à l'allure apprise (« 2 h 07 · arrivée 14:12 », image 3) ;
-  celle du suivi gagne une arrivée (« Arrivée vers 16:20 »), qu'elle n'a pas aujourd'hui.
+  celle du suivi gagne une arrivée (« Arrivée vers 16:20 »), qu'elle n'a pas aujourd'hui. La durée y garde ses chiffres
+  ensemble : une espace insécable entre « 2 h » et « 07 ». Aujourd'hui `TrackFormat.duration` met une espace simple, et
+  la ligne de la pastille (`TargetHud`) se coupe entre « 1 h » et « 47 » (image 10, code d'aujourd'hui), comme entre
+  « 2 h » et « 07 » dans les rendus 21a et 21c, faits avec ce code.
 
 ### 2.7 Ce qui reste hors de P41.6
 
@@ -401,7 +404,8 @@ heure de départ : pourra venir avec P41.8, qui en a une) ; la météo.
   (recommandée, image 21a), garder ce recouvrement, toutes les lignes visibles, la pastille entière dès que le menu se
   ferme, rien à changer ; **B** (image 21c), arrêter le menu 8 dp sous la pastille, qui reste entière, et faire défiler
   le reste : « Ma sortie » est alors coupée en bas du menu (pas de barre de défilement dans les panneaux), et la règle
-  vaudrait pour tous les panneaux de la barre sous une pastille ou un bandeau du haut. Le code suit la réponse.
+  vaudrait pour tous les panneaux de la barre (Menu, Cartes, Traces et Dessins, Position) sous une pastille ou un
+  bandeau du haut. Le code suit la réponse.
 - Non retenu (5 B, image 13) : un bouton « Revenir par le même chemin » dans le panneau de la puce d'enregistrement ;
   ni la C (les deux). La puce reste celle d'aujourd'hui (image 12).
 - **Alerte de demi-tour**, quand elle est allumée : son bouton « Revenir par le même chemin » (§ 2.5, images 5b et 6).
@@ -424,9 +428,9 @@ heure de départ : pourra venir avec P41.8, qui en a une) ; la météo.
   départ), et un état d'arrivée **neuf** (§ 3.4).
 - **Pastille** (image 14) : « Retour au départ » au lieu de « Suivi : <nom> », la barre, « 1,82 km parcourus · 4,71 km
   restants », « Écart : 6 m », « Arrêter » (arrête le guidage, pas l'enregistrement), et avec P41.6, quand « Heure de
-  demi-tour » est allumée, la ligne « Au parking vers 16:05 · dernier soleil 16:06 » (elle arrive coupée, choix 14 B :
-  la pastille s'arrête alors à « Écart »). Pas de « Sens inverse » : il ramènerait vers le point de demi-tour. La puce
-  d'enregistrement continue (« 4 h 48 · 8,35 km »).
+  demi-tour » est allumée, la ligne « Au parking vers 16:05 · dernier soleil 16:06 » (« Heure de demi-tour » arrive
+  coupée, choix 14 B ; coupée, la pastille finit au bouton « Arrêter », sans la bande du bas). Pas de « Sens inverse » :
+  il ramènerait vers le point de demi-tour. La puce d'enregistrement continue (« 4 h 48 · 8,35 km »).
 - Arrivé au départ : le message d'arrivée du suivi ; l'enregistrement continue jusqu'à ce que l'utilisateur l'arrête.
 - Enregistrement arrêté pendant le retour : le guidage continue sur la trace figée.
 
@@ -712,13 +716,18 @@ Aucun journal ni ticket ne contient ces textes (`ProblemScrubber`).
   ses altitudes là où une zone a été enregistrée avec elles ; ailleurs, elle vit sur le repli du § 2.3 (le coucher, dit
   partout : choix 15 A), dont la note renvoie à cette ligne. **Question 17**, posée à l'utilisateur le 2026-12-09 (la
   session maître transmettra la réponse à `p41-relief`) : **A** (recommandée), cocher aussi la ligne quand « Heure de
-  demi-tour » est allumée, au prix des altitudes autour de la zone jusqu'à 60 km (≈ 14 Mo pour une zone de 10 × 10 km,
-  12 Mo pour 5 × 5 km, 23 Mo pour 20 × 20 km, 49 Mo pour 40 × 40 km ; décochable avant d'enregistrer) : l'alerte arrive
-  coupée (choix 14 B), seuls ceux qui l'allument paient cette place, et c'est hors réseau qu'elle sert le plus ; **B**,
-  la règle de `p41-relief` telle quelle (cochée quand l'outil a servi) : rien de plus, et sans réseau au départ ni zone
-  enregistrée avec ses altitudes, l'alerte vise le coucher (13:20 au lieu de 13:00 dans l'exemple). Sans image : la
-  ligne est un écran de `p41-relief`, dont aucune image ne la montre encore ; son aperçu se fera avec P41.4.6, selon la
-  réponse.
+  demi-tour » est allumée, au prix des altitudes autour de la zone jusqu'à 60 km (jusqu'à environ 14 Mo pour une zone de
+  10 × 10 km, selon sa place dans la grille des tuiles, 12 Mo pour 5 × 5 km, 23 Mo pour 20 × 20 km, 49 Mo pour
+  40 × 40 km ; décochable avant d'enregistrer) : l'alerte arrive coupée (choix 14 B), seuls ceux qui l'allument paient
+  cette place, et c'est hors réseau qu'elle sert le plus ; **B**, la règle de `p41-relief` telle quelle (cochée quand
+  l'outil a servi) : rien de plus, et sans réseau au départ ni zone enregistrée avec ses altitudes, l'alerte vise le
+  coucher (13:20 au lieu de 13:00 dans l'exemple). Images 7c (aujourd'hui : le vrai panneau, sa ligne « Altitudes (pour
+  IGN Pentes (montagne)) » d'une carte selon l'altitude), 7d (A : la ligne « Altitudes (soleil, vue) » sur le modèle de
+  celle-ci, cochée, 90 tuiles et 11,4 Mo pour la zone de 10 × 10 km de l'image, 22,3 Mo en tout au lieu de 10,9) et 7e
+  (B : la même, décochée). Le dessin définitif de la ligne vient de `p41-relief` (sa tâche P41.4.6, avant le code) ;
+  seule la case change selon la réponse. La ligne d'aujourd'hui sous-estime ses tuiles (20 Ko chacune tant que moins de
+  20 tuiles de la source sont enregistrées, `ZoneEstimator`, au lieu de 124 à 149 Kio en montagne) : signalé à
+  `p41-relief` (rapport, § 17).
 - **`p41-sans-reseau` (P41.9)** : le SMS chiffré entre membres pourra porter l'état court d'une sortie (« terminée »,
   « nouvelle heure ») et la dernière position (§ 4.5).
 - **`p41-interface` (P41.16, mode nuit rouge)** : l'écran d'alarme du veilleur suit le thème ; en mode nuit rouge, le

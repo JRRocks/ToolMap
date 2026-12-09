@@ -25,9 +25,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +48,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -59,6 +62,7 @@ import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -74,8 +78,14 @@ import fr.toolmap.core.alert.FollowKind
 import fr.toolmap.core.alert.FollowStatus
 import fr.toolmap.core.altitude.Altitude
 import fr.toolmap.core.altitude.AltitudeSource
+import fr.toolmap.core.download.ZoneShape
+import fr.toolmap.core.geo.Bounds
 import fr.toolmap.core.geo.CoordinateFormat
 import fr.toolmap.core.geo.NavTarget
+import fr.toolmap.core.geo.ZoomMapping
+import fr.toolmap.core.layers.RangeLogic
+import fr.toolmap.core.maps.AreaCorner
+import fr.toolmap.core.maps.AreaSelection
 import fr.toolmap.core.p2p.MemberLook
 import fr.toolmap.core.p2p.MemberStatus
 import fr.toolmap.core.p2p.MemberView
@@ -91,14 +101,21 @@ import fr.toolmap.core.route.GoToProgress
 import fr.toolmap.core.route.RoutingProfiles
 import fr.toolmap.core.settings.AppSettings
 import fr.toolmap.core.state.CameraState
+import fr.toolmap.core.tiles.DownloadArea
+import fr.toolmap.core.tiles.TilePlanner
 import fr.toolmap.data.altitude.AltitudeStatus
 import fr.toolmap.data.settings.SettingsStore
+import fr.toolmap.download.SourceEstimate
+import fr.toolmap.download.ZoneEstimate
 import fr.toolmap.map.FollowChoice
 import fr.toolmap.map.MemberMarkerBitmap
 import fr.toolmap.map.MenuRow
 import fr.toolmap.map.PanelChevron
 import fr.toolmap.map.PositionMenuPanel
 import fr.toolmap.map.PositionMenuState
+import fr.toolmap.maps.AreaRow
+import fr.toolmap.maps.MapsPanelFixture
+import fr.toolmap.maps.SaveAreaUi
 import fr.toolmap.navigate.GoToStartSheet
 import fr.toolmap.navigate.GoToUi
 import fr.toolmap.navigate.TargetHud
@@ -130,8 +147,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowStatFs
 import org.robolectric.shadows.ShadowSystemClock
 import java.io.File
 import java.io.FileOutputStream
@@ -140,6 +159,7 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.Locale
 import java.util.TimeZone
+import kotlin.math.cos
 
 /**
  * The screens of the previews of P41.6 to P41.8 (`docs/previews/p41-sortie/`), at the size of the phone of the
@@ -1372,6 +1392,140 @@ class OutingSceneRenderTest {
         )
     }
 
+    // ---- Question 17: « Enregistrer une zone » ----------------------------------------------------------------------
+
+    /**
+     * 7c: « Enregistrer une zone » today (P29.7, P20), the real panel over a zone of 10 x 10 km around the outing:
+     * OpenTopoMap under the IGN slopes shown above 1500 m, so the panel has its row « Altitudes (pour IGN Pentes
+     * (montagne)) ». The maps unfolded and scrolled down to it; the estimate is the app's.
+     */
+    @Test
+    fun zoneToday() = zone("07c-zone-actuel", relief = null, night = false)
+
+    @Test
+    fun zoneTodayNight() = zone("07c-zone-actuel", relief = null, night = true)
+
+    /**
+     * 7d: question 17 A, the row « Altitudes (soleil, vue) » under it, checked as when « Heure de demi-tour » is on.
+     */
+    @Test
+    fun zoneReliefChecked() = zone("07d-zone-altitudes-A", relief = true, night = false)
+
+    @Test
+    fun zoneReliefCheckedNight() = zone("07d-zone-altitudes-A", relief = true, night = true)
+
+    /** 7e: question 17 B, the same row unchecked: the tool « Soleil et vue » has not been used. */
+    @Test
+    fun zoneReliefUnchecked() = zone("07e-zone-altitudes-B", relief = false, night = false)
+
+    @Test
+    fun zoneReliefUncheckedNight() = zone("07e-zone-altitudes-B", relief = false, night = true)
+
+    private fun zone(
+        name: String,
+        relief: Boolean?,
+        night: Boolean,
+    ) {
+        val out = folder()
+        val fixture = MapsPanelFixture(builtin = true)
+        try {
+            // « 5,0 Go libres », as in the renders of the panel (OfflineRenderTest, P29.7).
+            ShadowStatFs.registerStats(RuntimeEnvironment.getApplication().filesDir, 1_250_000, 1_220_000, 1_220_000)
+            val vm = fixture.vm
+            for (layer in vm.state.value.stack.topToBottom()) vm.removeLayer(layer.id)
+            vm.addLayer("opentopomap")
+            vm.addLayer("ign-pentes")
+            val slopes = vm.state.value.stack.topToBottom().first { it.sourceId == "ign-pentes" }
+            vm.setElevationRange(slopes.id, SLOPES_FROM, null, RangeLogic.AND)
+            val density = RuntimeEnvironment.getApplication().resources.displayMetrics.density
+            val frame = ZoneMap.frame(density)
+            val camera = ZoneMap.camera
+            // As MapScreen opens the mode, over what the screen shows; then the handles moved to the zone.
+            val (north, west) = frame.ground(0.0, 0.0)
+            val (south, east) = frame.ground(SCREEN_WIDTH.value.toDouble(), SCREEN_HEIGHT_DP)
+            val tileZoom = ZoomMapping.forScreen(density.toDouble(), 1.0).toTileZoom(camera.zoom).toInt()
+            fixture.maps.openSaveArea(ZoneShape.Rectangle(west, south, east, north), tileZoom, vm.state.value.stack)
+            val zone = ZoneMap.zone
+            fixture.maps.dragCorner(AreaCorner.NORTH_WEST, zone.north, zone.west)
+            fixture.maps.dragCorner(AreaCorner.SOUTH_EAST, zone.south, zone.east)
+            var shown by mutableStateOf<SaveAreaUi?>(null)
+            var board: MarkBoard? = null
+            rule.setContent {
+                Themed(night) {
+                    MarkLayer(Modifier.fillMaxSize()) {
+                        val marks = LocalMarkBoard.current
+                        SideEffect { board = marks }
+                        val base = LocalResources.current
+                        val labels = remember(base) { ReliefLabelResources(base) }
+                        shown?.let { ZoneScene(map("zone"), camera, frame, it, fixture.maps, labels) }
+                    }
+                }
+            }
+            val end = System.currentTimeMillis() + ESTIMATE_TIMEOUT_MS
+            while (fixture.maps.area.value?.estimating != false || fixture.maps.storageFigures.value == null) {
+                check(System.currentTimeMillis() < end) { "Timed out waiting for the estimate of the zone" }
+                rule.waitForIdle()
+                Thread.sleep(POLL_MS)
+            }
+            val today = checkNotNull(fixture.maps.area.value)
+            shown = if (relief == null) today else withRelief(today, relief)
+            rule.waitForIdle()
+            rule.onNodeWithText("Cartes").performClick()
+            rule.waitForIdle()
+            rule.onNode(hasText(if (relief == null) "Altitudes (pour" else "Altitudes ($RELIEF_FOR)", substring = true))
+                .performScrollTo()
+            rule.waitForIdle()
+            val file = if (night) "$name-nuit" else name
+            val panel = rule.onNodeWithTag(PANEL_TAG, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            val found = mutableListOf(PANEL_TAG to panel, "altitudes" to row("Altitudes (pour", substring = true))
+            if (relief != null) {
+                val line = row("Altitudes ($RELIEF_FOR)")
+                found += "soleil" to line
+                val edge = 4 * density
+                val outset = Rect(edge, edge, edge, edge)
+                rule.runOnIdle { checkNotNull(board).marks["relief"] = MarkedArea(line, outset, true, 12 * density) }
+                rule.waitForIdle()
+            }
+            save(rule.onRoot().captureToImage(), out, file)
+            bounds(out, file, *found.toTypedArray())
+        } finally {
+            fixture.close()
+        }
+    }
+
+    /** The row of question 17 under the rows of today, its figures in the estimate of the zone when it is checked. */
+    private fun withRelief(
+        today: SaveAreaUi,
+        checked: Boolean,
+    ): SaveAreaUi {
+        val dem = today.rows.first { it.isElevation }.source
+        val row =
+            AreaRow(dem.copy(id = RELIEF_ID), checked, forMaps = listOf(RELIEF_FOR), minZoom = 9, maxZoom = 13)
+        val ready = today.estimate as ZoneEstimate.Ready
+        val estimate =
+            if (checked) ZoneEstimate.Ready(ready.perSource + (RELIEF_ID to reliefFigures(today.selection))) else ready
+        return today.copy(rows = today.rows + row, estimate = estimate)
+    }
+
+    /**
+     * The elevation tiles the relief tools need around a zone, as the spec of p41-relief counts them (§ 9): zoom 13
+     * over the zone and 3 km around it, 12 to 6 km, 11 to 12 km, 10 to 30 km, 9 to 60 km; each tile at 124 Kio, the
+     * size behind its 110 tiles and 14 Mo for a zone of 10 x 10 km (the Terrarium tiles of mountains it measured: 124
+     * to 149 Kio).
+     */
+    private fun reliefFigures(zone: AreaSelection): SourceEstimate {
+        val middle = Math.toRadians((zone.north + zone.south) / 2)
+        val perZoom =
+            RELIEF_BANDS.associate { (z, km) ->
+                val dLat = km * 1000 / 111_132.0
+                val dLon = km * 1000 / (111_320.0 * cos(middle))
+                val box = Bounds(zone.west - dLon, zone.south - dLat, zone.east + dLon, zone.north + dLat)
+                z to TilePlanner.count(DownloadArea.Rectangle(box), z..z).getValue(z)
+            }
+        val tiles = perZoom.values.sum()
+        return SourceEstimate(tiles, tiles * RELIEF_TILE_BYTES, perZoom)
+    }
+
     /** One screen, put together by [content], saved as [name] (and « -nuit » by night, unless not [suffix]). */
     private fun shot(
         name: String,
@@ -1475,6 +1629,15 @@ class OutingSceneRenderTest {
         const val SCRIM = 0.32f
         const val PART = "part"
         const val PANEL_TAG = "panneau"
+        const val SCREEN_HEIGHT_DP = 914.0
+
+        /** IGN Pentes shown above this altitude (m): the map drawn in an elevation band of 7c to 7e. */
+        const val SLOPES_FROM = 1500
+        const val ESTIMATE_TIMEOUT_MS = 30_000L
+        const val POLL_MS = 20L
+        const val RELIEF_ID = "relief-soleil-vue"
+        const val RELIEF_TILE_BYTES = 124L * 1024
+        val RELIEF_BANDS = listOf(13 to 3.0, 12 to 6.0, 11 to 12.0, 10 to 30.0, 9 to 60.0)
 
         /** Height of the bar of the map without its bleed (barDp of MapScreen): 88.4 dp on the emulator, less 12 dp. */
         val BAR = 76.dp
@@ -1769,6 +1932,40 @@ private fun Color.luminanceOf(): Float = if (alpha < 0.5f) 0f else 0.2126f * red
 
 /** The icons of the operations, under a name that does not clash with the other icon sets. */
 private val OperationIconsAlias = fr.toolmap.operation.OperationIcons
+
+/**
+ * The map of « Enregistrer une zone » (tools/sortie/carte_zone.py) and its zone of 10 x 10 km (tools/sortie/zone.json).
+ */
+private object ZoneMap {
+    private val json: JSONObject by lazy {
+        val root = File(System.getProperty("fixtures.dir").orEmpty()).parentFile
+        JSONObject(File(root, "tools/sortie/zone.json").readText())
+    }
+
+    val camera: CameraState
+        get() =
+            json.getJSONObject("centre").let {
+                CameraState(it.getDouble("lat"), it.getDouble("lon"), json.getDouble("zoom"), 0.0)
+            }
+
+    val zone: AreaSelection
+        get() =
+            json.getJSONObject("zone").let {
+                AreaSelection(it.getDouble("west"), it.getDouble("south"), it.getDouble("east"), it.getDouble("north"))
+            }
+
+    fun frame(density: Float): ZoneFrame =
+        json.getJSONObject("park").let {
+            ZoneFrame(
+                it.getDouble("x"),
+                it.getDouble("y"),
+                it.getDouble("lat"),
+                it.getDouble("lon"),
+                json.getDouble("metersPerDp"),
+                density,
+            )
+        }
+}
 
 /** The made-up places of `tools/sortie/carte.py`, read from `tools/sortie/trace.json`. */
 private object Trace {

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The map of each scene of the previews of P41.6 to P41.8: carte.svg with what ToolMap draws over it at that moment.
 
-    python3 tools/sortie/carte.py && python3 tools/sortie/scenes.py <folder>
+    python3 tools/sortie/carte.py && python3 tools/sortie/carte_zone.py && python3 tools/sortie/scenes.py <folder>
 
 writes <folder>/maps/<scene>.svg, then tools/sortie/rasterise.cjs turns them into PNG for OutingSceneRenderTest. The
 lines follow the app (TrackOverlay, TrailLayers, NavLayers): the recorded track in its colour (#E53935) over a white
@@ -18,6 +18,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.join(HERE, "..", "..", "docs", "previews", "p41-sortie", "carte.svg")
+# The map of « Enregistrer une zone » (images 7c to 7e, question 17): tools/sortie/carte_zone.py, nothing drawn over it.
+ZONE = os.path.join(HERE, "..", "..", "docs", "previews", "p41-sortie", "carte-zone.svg")
 DATA = json.load(open(os.path.join(HERE, "trace.json"), encoding="utf-8"))
 TRAIL = [tuple(p) for p in DATA["trail"]]
 M_PER_DP = DATA["metersPerDp"]
@@ -203,7 +205,9 @@ def main():
         svg = base.replace("</svg>", draw() + "\n</svg>")
         with open(os.path.join(out, f"{name}.svg"), "w", encoding="utf-8") as f:
             f.write(svg)
-    print("scenes:", ", ".join(SCENES))
+    with open(os.path.join(out, "zone.svg"), "w", encoding="utf-8") as f:
+        f.write(open(ZONE, encoding="utf-8").read())
+    print("scenes:", ", ".join(SCENES), "and zone")
     for name, km in (("12:05", 5.2), ("13:10", 6.77), ("13:40", TURN_KM), ("14:30", 5.90), ("16:42 samedi", 0.74)):
         x, y = point(km)
         print(f"  {name}: {km} km at {x:.0f},{y:.0f}")

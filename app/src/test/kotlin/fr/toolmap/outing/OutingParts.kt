@@ -1,5 +1,6 @@
 package fr.toolmap.outing
 
+import android.content.res.Resources
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -75,7 +76,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextLayoutResult
@@ -106,6 +110,10 @@ import fr.toolmap.map.MapTopChrome
 import fr.toolmap.map.MapZoomButtons
 import fr.toolmap.map.MenuIcons
 import fr.toolmap.map.bleed
+import fr.toolmap.maps.MapsViewModel
+import fr.toolmap.maps.SaveAreaOverlay
+import fr.toolmap.maps.SaveAreaPanel
+import fr.toolmap.maps.SaveAreaUi
 import fr.toolmap.navigate.GoToUi
 import fr.toolmap.navigate.arrivalOf
 import fr.toolmap.navigate.mainLine
@@ -1584,6 +1592,157 @@ const val SCHEMA_LOCK =
 
 const val SCHEMA_ALARM =
     "Schéma de l'écran d'alarme, pas une capture : son aspect dépend du téléphone et de la version d'Android"
+
+// ---- Question 17: « Enregistrer une zone » --------------------------------------------------------------------------
+
+/**
+ * Where the map of tools/sortie/carte_zone.py puts the ground (tools/sortie/zone.json): the same flat projection about
+ * the car park as tools/sortie/carte.py, [metersPerDp] at its zoom, in pixels of a screen of [density].
+ */
+class ZoneFrame(
+    private val parkX: Double,
+    private val parkY: Double,
+    private val parkLat: Double,
+    private val parkLon: Double,
+    private val metersPerDp: Double,
+    private val density: Float,
+) {
+    private val metersPerDegreeEast = 111_320.0 * kotlin.math.cos(Math.toRadians(parkLat))
+
+    fun project(
+        lat: Double,
+        lon: Double,
+    ): Offset =
+        Offset(
+            ((parkX + (lon - parkLon) * metersPerDegreeEast / metersPerDp) * density).toFloat(),
+            ((parkY - (lat - parkLat) * METERS_PER_DEGREE_NORTH / metersPerDp) * density).toFloat(),
+        )
+
+    /** Latitude and longitude of a point of the screen, in dp. */
+    fun ground(
+        x: Double,
+        y: Double,
+    ): Pair<Double, Double> =
+        parkLat + (parkY - y) * metersPerDp / METERS_PER_DEGREE_NORTH to
+            parkLon + (x - parkX) * metersPerDp / metersPerDegreeEast
+
+    private companion object {
+        const val METERS_PER_DEGREE_NORTH = 111_132.0
+    }
+}
+
+/**
+ * « Enregistrer une zone » as MapScreen shows it (P29.7, MapsPage.SAVE_AREA): the map with the rectangle of the zone
+ * (SaveAreaOverlay: the outside dimmed and the frame under the boxes of the top, the four handles over them), the
+ * centre point, the boxes of the top, the zoom buttons 12 dp above the panel, no bar, and SaveAreaPanel at the bottom
+ * of the screen, the system bars being hidden on the map. [resources] stand in for the app's own around the panel.
+ */
+@Composable
+fun ZoneScene(
+    map: ImageBitmap,
+    camera: CameraState,
+    frame: ZoneFrame,
+    ui: SaveAreaUi,
+    maps: MapsViewModel,
+    resources: Resources? = null,
+) {
+    val density = LocalDensity.current
+    val mapping = remember(density) { ZoomMapping.forScreen(density.density.toDouble(), 1.0) }
+    var panel by remember { mutableIntStateOf(0) }
+    Box(Modifier.fillMaxSize()) {
+        Image(map, contentDescription = null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
+        SaveAreaOverlay(
+            selection = ui.selection,
+            camera = camera,
+            project = frame::project,
+            unproject = { _, _ -> null },
+            onDrag = { _, _, _ -> },
+            handles = false,
+        )
+        CenterPoint(
+            menuEnabled = false,
+            menuOpen = false,
+            onTap = { _, _ -> },
+            onMenu = {},
+            onDismiss = {},
+            menu = {},
+            modifier = Modifier.align(Alignment.Center),
+        )
+        Box(Modifier.fillMaxSize().padding(12.dp)) {
+            MapTopChrome(
+                boxes = {
+                    MapInfoBoxes(
+                        camera = camera,
+                        grid = null,
+                        mapping = mapping,
+                        baseMaxZoom = null,
+                        gps = null,
+                        satellites = null,
+                        targetMeters = null,
+                        onAltitudeClick = {},
+                    )
+                },
+                panels = {},
+            )
+            MapBottomChrome(
+                modifier = Modifier.padding(bottom = with(density) { panel.toDp() }),
+                attribution = {},
+                bar = {},
+                end = {
+                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        MapZoomButtons(onZoomIn = {}, onZoomOut = {})
+                    }
+                },
+            )
+        }
+        SaveAreaOverlay(
+            selection = ui.selection,
+            camera = camera,
+            project = frame::project,
+            unproject = { _, _ -> null },
+            onDrag = { _, _, _ -> },
+            shade = false,
+        )
+        val own = LocalResources.current
+        CompositionLocalProvider(LocalResources provides (resources ?: own)) {
+            SaveAreaPanel(
+                ui = ui,
+                currentTileZoom = mapping.toTileZoom(camera.zoom),
+                maps = maps,
+                onSave = {},
+                onClose = {},
+                onHelp = {},
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .onSizeChanged { panel = it.height }
+                        .testTag("panneau"),
+            )
+        }
+    }
+}
+
+/** What the « Altitudes » row of the relief tools gives to its label (`sa_elevation_row`) instead of map names. */
+const val RELIEF_FOR = "soleil, vue"
+
+/**
+ * The resources of the app, but the row « Altitudes » asked by the relief tools reads « Altitudes (soleil, vue) », the
+ * label of the spec of p41-relief (§ 9), where the row of a map drawn in an elevation band reads « Altitudes (pour
+ * IGN Pentes (montagne)) »: so the real panel draws the row of question 17. Every other text is the app's.
+ */
+class ReliefLabelResources(
+    base: Resources,
+) : Resources(base.assets, base.displayMetrics, base.configuration) {
+    override fun getString(
+        id: Int,
+        vararg formatArgs: Any?,
+    ): String =
+        if (id == R.string.sa_elevation_row && formatArgs.singleOrNull() == RELIEF_FOR) {
+            "Altitudes ($RELIEF_FOR)"
+        } else {
+            super.getString(id, *formatArgs)
+        }
+}
 
 /** The share icons, kept here so that the scenes read alike. */
 val EMERGENCY_ICON = ShareIcons.EmergencyShare

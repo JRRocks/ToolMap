@@ -143,7 +143,7 @@ l'allure de ce marcheur, ce jour-là, dit 13:00, à 1,3 km : en suivant la règl
 ne sont pas les mêmes choses.
 
 **Votre choix (2026-12-09) : A**, « apprise partout, rythme du jour ». Images 1c, 3, 7 et 9c. Avec la réponse 14 B,
-l'allure sert aussi quand l'heure de demi-tour est coupée : la feuille de départ est alors celle de l'image 1b, aux
+l'allure sert aussi quand l'heure de demi-tour est coupée : la feuille de départ est alors celle de l'image 1d, aux
 chiffres de votre allure.
 
 ## P41.7 — Revenir par le même chemin (images 10 à 14b)
@@ -327,7 +327,7 @@ Posées après le contre-essai de la session principale ; elles attendent vos r�
 
 ### Question 16 — Pendant la sortie, le menu Position et la pastille d'« Aller vers »
 
-À regarder : image 21a (A) et image 21c (B).
+À regarder : image 21a (A) et image 21c (B) ; aujourd'hui : image 10.
 
 Avec la sortie confiée (7 B) et l'enregistrement en cours (5 A), le menu Position a deux lignes de plus, « Revenir
 par le même chemin » et « Ma sortie » : pendant « Aller vers », il ne tient plus sous la pastille.
@@ -337,30 +337,44 @@ par le même chemin » et « Ma sortie » : pendant « Aller vers », il ne tien
   14:12 · recalcul dans 1 min 40 » est cachée tant que le menu est ouvert ; toutes les lignes du menu se voient, « Ma
   sortie » comprise, et la pastille revient entière dès qu'il se ferme. Rien ne change dans le code d'aujourd'hui.
 - **B** : le menu s'arrête 8 dp sous la pastille, qui reste entière, et ce qui ne tient pas défile. « Ma sortie », la
-  dernière ligne, est alors coupée en bas du menu : il faut faire défiler pour l'atteindre, et seule la ligne coupée
-  le signale (les panneaux de ToolMap n'ont pas de barre de défilement). La règle vaudrait pour tous les panneaux de
-  la barre (Cartes, Traces, Position), sous une pastille ou un bandeau du haut de la carte ; sans eux, rien ne change.
+  dernière ligne, est alors coupée en bas du menu : il faut faire défiler pour l'atteindre, et seule la ligne coupée le
+  signale (les panneaux de ToolMap n'ont pas de barre de défilement). La règle vaudrait pour tous les panneaux de la
+  barre (Menu, Cartes, Traces et Dessins, Position), sous une pastille ou un bandeau du haut de la carte ; sans eux,
+  rien ne change.
 
 ### Question 17 — Les altitudes de l'heure de demi-tour, hors réseau
 
-Sans image. La ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » est un écran de la session relief :
-aucune de ses images ne la montre encore, son aperçu se fera avec sa tâche P41.4.6, avant le code (spécification du
-relief, § 9). Elle ressemble à la ligne qui existe déjà pour les cartes selon l'altitude, « Altitudes (pour …) » : une
-case, le nom, la taille et les zooms. Seule la case, cochée ou non, change selon votre réponse.
+À regarder : image 7c (aujourd'hui), image 7d (A) et image 7e (B) ; image 7b pour l'heure de demi-tour sans les
+altitudes.
 
-Le dernier soleil derrière les crêtes se calcule sur les altitudes autour du point d'arrivée, jusqu'à 60 km (environ
-60 tuiles et 8 Mo). Avec du réseau au départ, ToolMap les lit au lancement d'« Aller vers ». Sans réseau (fréquent au
-parking, en montagne), il lui faut celles d'une zone enregistrée avec la ligne « Altitudes (soleil, vue) » ; sinon
-l'alerte vise le coucher du soleil, et le dit (votre choix 15 A). Telle que la session relief l'a retenue (sa réponse
-7 a), la ligne est cochée quand l'outil « Soleil et vue » a déjà servi.
+Les trois images montrent le vrai panneau « Enregistrer une zone » d'aujourd'hui, pour une zone de 10 × 10 km et deux
+cartes libres, IGN Pentes (montrée au-dessus de 1500 m seulement) et OpenTopoMap. La ligne « Altitudes (pour IGN Pentes
+(montagne)) » existe déjà (7c) : le panneau l'ajoute pour les cartes selon l'altitude. La ligne « Altitudes (soleil,
+vue) » de 7d et 7e est faite sur son modèle : une case, le nom, la taille et les zooms. Son dessin définitif viendra de
+la session relief (sa tâche P41.4.6, avant le code) ; seule la case change selon votre réponse. Pour cette zone, elle
+compte 90 tuiles et 11,4 Mo, et le total passe de 10,9 Mo (7c et 7e) à 22,3 Mo (7d). Avec une ligne de plus, la liste
+des cartes, limitée à 216 dp, défile : en 7d et 7e, IGN Pentes est passée au-dessus (le petit trait rouge sous
+« 2 sur 2 » est le bas de son repère de zoom).
+
+La ligne d'aujourd'hui annonce 720 Ko pour ses 36 tuiles : tant que moins de 20 tuiles d'une source sont enregistrées,
+le panneau compte 20 Ko par tuile, alors qu'une tuile d'altitude de montagne pèse de 124 à 149 Kio (spécification du
+relief, § 9), soit 4,6 à 5,5 Mo pour ces 36 tuiles. La ligne « Altitudes (soleil, vue) » est comptée à 124 Kio par
+tuile ; le défaut de la ligne d'aujourd'hui est signalé à la session relief, il ne change pas la question.
+
+Le dernier soleil derrière les crêtes se calcule sur les altitudes autour du point d'arrivée, jusqu'à 60 km : jusqu'à
+environ 60 tuiles et 8 Mo (une quarantaine en général). Avec du réseau au départ, ToolMap les lit au lancement d'« Aller
+vers ». Sans réseau (fréquent au parking, en montagne), il lui faut celles d'une zone enregistrée avec la ligne
+« Altitudes (soleil, vue) » ; sinon l'alerte vise le coucher du soleil, et le dit (votre choix 15 A). Telle que la
+session relief l'a retenue (sa réponse 7 a), la ligne est cochée quand l'outil « Soleil et vue » a déjà servi.
 
 - **A (recommandé)** : la cocher aussi quand « Heure de demi-tour » est allumée. Ce que cela coûte en place : les
-  altitudes autour de la zone, jusqu'à 60 km, soit environ 14 Mo pour une zone de 10 × 10 km (12 Mo pour 5 × 5 km,
-  23 Mo pour 20 × 20 km, 49 Mo pour 40 × 40 km), en plus des tuiles des cartes ; on peut la décocher avant
-  d'enregistrer. L'alerte arrive coupée (14 B) : seuls ceux qui l'allument paient cette place, et c'est hors réseau
-  qu'elle sert le plus.
-- **B** : ne la cocher que si l'outil « Soleil et vue » a servi, la règle de la session relief telle quelle. Pas de
-  place en plus ; sans réseau au départ et sans zone enregistrée avec ses altitudes, l'heure de demi-tour vise le
-  coucher du soleil (image 7b) : 20 min plus tard dans l'exemple (13:20 au lieu de 13:00).
+  altitudes autour de la zone, jusqu'à 60 km, soit jusqu'à environ 14 Mo pour une zone de 10 × 10 km (11,4 Mo pour celle
+  de l'image 7d : le nombre de tuiles dépend de la place de la zone dans leur grille), 12 Mo pour 5 × 5 km, 23 Mo pour
+  20 × 20 km, 49 Mo pour 40 × 40 km, en plus des tuiles des cartes ; on peut la décocher avant d'enregistrer. L'alerte
+  arrive coupée (14 B) : seuls ceux qui l'allument paient cette place, et c'est hors réseau qu'elle sert le plus.
+- **B** : ne la cocher que si l'outil « Soleil et vue » a servi, la règle de la session relief telle quelle (image 7e :
+  la ligne est là, « Non cochée »). Pas de place en plus ; sans réseau au départ et sans zone enregistrée avec ses
+  altitudes, l'heure de demi-tour vise le coucher du soleil (image 7b) : 20 min plus tard dans l'exemple (13:20 au lieu
+  de 13:00).
 
 La réponse ira à la session relief, qui dessine cette ligne.
