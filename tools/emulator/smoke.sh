@@ -47,6 +47,11 @@ for _ in $(seq 1 120); do
 done
 [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] || fail "the emulator did not finish booting"
 adb shell getprop ro.build.version.release | tr -d '\r' | sed 's/^/Android /'
+# No system window « … isn't responding » or « … has stopped » over ToolMap: the Pixel Launcher of the CI emulator,
+# frozen after the boot, hid the screen of the sharing behind one (run 48128327924, 2026-12-08). Android then stops
+# the app at fault without a window. A crash or an ANR of ToolMap still fails the check: the log tells it, and ToolMap
+# then shows its own report screen or is gone. The setting stays on this test emulator.
+adb shell settings put global hide_error_dialogs 1 || fail "the error windows of the system cannot be hidden"
 
 adb install -r -g "$apk" || fail "the APK does not install"
 adb logcat -c || true
