@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from pages_core import *  # noqa: F401,F403,E402
 from pages_core import CHROME, svg_clip_path  # noqa: E402
-from capgeo import SHEET_BOXES, ROUTE_CHROME, ROUTE_PANEL_TOP, ROUTE_PILLS_BOTTOM, ROUTE_RING  # noqa: E402
+from capgeo import ROUTE_CHROME, ROUTE_PANEL_TOP, ROUTE_PILLS_BOTTOM, ROUTE_RING  # noqa: E402
 
 OUT = os.path.join(REPO, "docs", "previews", "p41-couches", "index.html")
 F = json.load(open(sys.argv[1]))
@@ -24,15 +24,25 @@ CEN = F["centre"]
 ANT = F["antennas"]
 LT = CAPS + "rando-hiver-z14-sans-snowbase.jpg"
 
-# Credits of what each figure shows (rapport § 2.8): the maps of the captures and the data drawn on them.
-_RANDO = ("SCAN 25 Touristique et IGN Pentes © IGN ; Pistes Layer © www.opensnowmap.org (CC BY-SA), données © "
-          "contributeurs OpenStreetMap (ODbL) ; traces de ski de randonnée de Yéti (ENSG)")
+# Credits of what each figure shows (rapport § 2.8, licences read on 2026-12-09): the maps of the captures (taken on
+# 2026-12-08, the date of their tiles: the update dates of the records of the Géoplateforme could not be read) and the
+# data drawn on them.
+SHOWN = "tuiles affichées le 08/12/2026"
+OSM = "© contributeurs OpenStreetMap, données sous ODbL (openstreetmap.org/copyright)"
+PENTES = "IGN Pentes © IGN (Licence Ouverte 2.0)"
+PISTES = ("Pistes Layer : données © contributeurs OpenStreetMap (ODbL, openstreetmap.org/copyright) et "
+          "www.opensnowmap.org (CC BY-SA)")
+TRACES = "traces de ski de randonnée © Fondation Petzl (Licence Ouverte), outil Yéti de l'ENSG"
+SNOWBASE = "SnowBase Map © www.opensnowmap.org (CC BY-SA)"
+_RANDO = f"SCAN 25 Touristique © IGN – 2026 ; {PENTES} ; {PISTES} ; {TRACES}"
+NET = "antennes de l'ANFR (fichier du 03/12/2026), relief Mapzen, AWS Open Data Terrain Tiles"
 CR = dict(
-    rando=f"Fond : « Rando Hiver » sans SnowBase Map ({_RANDO}).",
-    rando_full=f"Fond : « Rando Hiver » ({_RANDO} ; SnowBase Map © www.opensnowmap.org).",
-    osm="Fond : OpenStreetMap © contributeurs OpenStreetMap (ODbL).",
-    osm_ign="Fond : OpenStreetMap © contributeurs OpenStreetMap (ODbL) ; IGN Pentes © IGN.",
-    net="Réseau calculé : antennes de l'ANFR (fichier du 03/12/2026), relief Mapzen, AWS Open Data Terrain Tiles.",
+    rando=f"Fond : « Rando Hiver » sans SnowBase Map ({_RANDO} ; {SHOWN}).",
+    rando_full=f"Fond : « Rando Hiver » ({_RANDO} ; {SNOWBASE} ; {SHOWN}).",
+    osm=f"Fond : OpenStreetMap {OSM}.",
+    osm_ign=f"Fond : OpenStreetMap {OSM} ; {PENTES}, {SHOWN}.",
+    net=f"Réseau calculé : {NET}.",
+    net_thumb=f"Réseau calculé (vignette) : {NET}.",
     zones="Zones de quiétude inventées pour l'aperçu.",
     zones_track="Zones de quiétude et trace enregistrée inventées pour l'aperçu.",
     zone_sheet="Zone de quiétude et sa fiche (texte, structure, dates) inventées pour l'aperçu.",
@@ -457,7 +467,7 @@ def figs_layer_sheet():
         "Q 7, <b>A</b> : hors des zones enregistrées, rien ne se calcule tout seul. La fiche le dit sous l'état, avec "
         "le poids réel pour cet écran (35 tuiles d'altitudes, 5,0 Mo) ; le point central dit la même chose (image "
         "05-point-central-pas-calcule). Dans une zone enregistrée, le calcul se fait au téléchargement de la zone.",
-        img(FICHE) + sheet, cr=credit("rando_full"))
+        img(FICHE) + sheet, cr=credit("rando_full", "net_thumb"))
     sheet, top = layer_sheet(FICHE_D, DARK, [net_row], "Réseau mobile", "1re carte sur 3",
                              AS + "vignette-reseau.png", "Actif au zoom 7", "Visible à tous les zooms", 1.0,
                              "Tous les zooms · toutes altitudes", "1re sur 3")
@@ -465,7 +475,7 @@ def figs_layer_sheet():
     fig("04-plus-donnees", [reco("A · « Plus »")],
         "« Plus » d'un calque de données : <b>le menu réel, inchangé</b>. « Détails » y dit les sources, leurs dates "
         "et leurs licences ; « Forcer la mise à jour » reprend les données (antennes, cartes de l'ARCEP, zones) et "
-        "refait le calcul.", img(PLUS_D) + sheet + menu, dark=True, cr=credit("osm_ign"))
+        "refait le calcul.", img(PLUS_D) + sheet + menu, dark=True, cr=credit("osm_ign", "net_thumb"))
 
 
 # ================================================================ 05: at the point central (Q 10)
@@ -651,8 +661,10 @@ def zone_sheet(menu=False):
 
 def figs_quiet_sheets():
     band("5, 12, 15", "La fiche du calque des zones de quiétude, et celle d'une zone",
-         "Même fiche que tout calque, avec « Zones affichées » ; la fiche d'une zone est celle d'un waypoint. Zones "
-         "<b>inventées</b>.")
+         "Même fiche que tout calque, avec « Zones affichées » ; la fiche d'une zone est celle d'un waypoint "
+         "(fiche-waypoint.jpg : waypoint de L'Alpe d'Huez à 112,0 km, cap 211°, de la position de la capture, "
+         "retrouvée à 45.95787, 6.80499, à 6,3 km au nord-ouest du centre de Chamonix : rapport § 13, point 6). "
+         "Zones <b>inventées</b>.")
     over = img(FICHE) + zones_svg(ZONES, clip=CLIP_LT) + legend_quiet(330)
     zrow = ("pets", "Zones affichées", ["Toutes les pratiques · décembre · alerte éteinte",
                                         "Données Biodiv'Sports du 08/12/2026"])
@@ -1118,10 +1130,19 @@ def catalog(dark, rows):
     return s + crop(398, 2364, 284, 10, src, 398, 2364)
 
 
-VIGN = ("Vignettes de la capture, sauf « Réseau mobile » (réseau calculé : antennes de l'ANFR du 03/12/2026, relief "
-        "Mapzen, AWS Open Data Terrain Tiles) et « Zones de quiétude de la faune » (zones inventées).")
-VIGN_B = VIGN[:-2] + (") et « Couverture ARCEP » (ARCEP, Mon Réseau Mobile, situation au 30/06/2026, polygones "
-                      "extraits par le projet tracesblanches).")
+# The thumbnails of « Cartes disponibles » (cartes-disponibles-calques*.jpg): four layers in the light capture,
+# three in the dark one (no SnowBase Map); then the rows added by the previews.
+_TH_SNOW = "SnowBase Map et Pistes Layer (données © contributeurs OpenStreetMap, ODbL, et www.opensnowmap.org, CC BY-SA)"
+_TH_PISTES = "Pistes Layer (données © contributeurs OpenStreetMap, ODbL, et www.opensnowmap.org, CC BY-SA)"
+_TH_REST = ("IGN Pentes (© IGN, Licence Ouverte 2.0), Traces_ski_yeti_api (traces © Fondation Petzl, Licence Ouverte, "
+            f"outil Yéti de l'ENSG), {SHOWN}")
+VIGN_NOW = f"Vignettes : {_TH_SNOW}, {_TH_REST}."
+VIGN_NOW_D = f"Vignettes : {_TH_PISTES}, {_TH_REST}."
+_NEW = f"« Réseau mobile » : réseau calculé, {NET} ; « Zones de quiétude de la faune » : zones inventées"
+VIGN = f"Vignettes : {_TH_SNOW}, {_TH_REST} ; {_NEW}."
+VIGN_D = f"Vignettes : {_TH_PISTES}, {_TH_REST} ; {_NEW}."
+VIGN_B = (f"Vignettes : {_TH_PISTES}, {_TH_REST} ; {_NEW} ; « Couverture ARCEP » : ARCEP, Mon Réseau Mobile "
+          "(situation au 30/06/2026), polygones extraits par le projet tracesblanches.")
 
 
 def figs_available():
@@ -1131,10 +1152,11 @@ def figs_available():
          "sont éteints (rien n'est encore dans la pile) : l'en-tête garde son compte de calques allumés. « Autres "
          "cartes » descend d'autant ; la liste défile, le bouton flottant reste.")
     capfig("cartes-disponibles-calques.jpg", [NOW],
-           "Aujourd'hui : groupes OpenStreetMap, IGN et « Autres cartes », quatre calques allumés (« 4 calques »).")
+           "Aujourd'hui : groupes OpenStreetMap, IGN et « Autres cartes », quatre calques allumés (« 4 calques »).",
+           cr=VIGN_NOW)
     capfig("cartes-disponibles-calques-sombre.jpg", [NOW_D],
            "En thème sombre (un autre jour) : un seul calque allumé, IGN Pentes (« 1 calque ») ; titres de groupe "
-           "sarcelle.")
+           "sarcelle.", cr=VIGN_NOW_D)
     zones = lambda dark: (lambda x, y: zones_thumb(x, y, 126, dark))  # noqa: E731
     fig("02-cartes-disponibles-A", [reco("A · recommandé")],
         "<b>A</b> (Q 8) : deux lignes, « Réseau mobile » (ses deux modes, calculé et carte de l'ARCEP, sont dans sa "
@@ -1147,7 +1169,7 @@ def figs_available():
     fig("02-cartes-disponibles-A-sombre", [reco("A · thème sombre")],
         "Le même groupe en thème sombre, titre sarcelle comme les autres groupes ; « 1 calque », IGN Pentes.",
         catalog(True, [(net_thumb(True), "Réseau mobile", 1), (zones(True), "Zones de quiétude de la faune", 2)]),
-        dark=True, cr=VIGN)
+        dark=True, cr=VIGN_D)
     fig("02-cartes-disponibles-B", [alt("Q 1 · B")],
         "Q 1, <b>B</b> : deux calques pour le réseau, « Réseau mobile calculé » et « Couverture ARCEP » (vignette : la "
         "vraie carte de l'ARCEP de la mesure de Cervières), chacun sa ligne, sa fiche et son interrupteur ; on peut "

@@ -65,7 +65,8 @@ def chrome_mask(size, shapes):
     return im.resize((w, h), Image.LANCZOS)
 
 
-# Chrome of the map captures, measured on the JPEGs (edges of the white boxes and buttons, 2026-12-08): the boxes are
+# Chrome of the map captures, measured on the JPEGs (edges of the white boxes and buttons, 2026-12-08; right edges of
+# the boxes measured again on 2026-12-09: the first column of map, 564 for the scale of Chamonix, not 566): the boxes are
 # MapPills of 32 px corners, 12 dp (32 px) from the edges and 8 dp (21 px) apart less their height; + and − are discs
 # of 57.75 px radius (44 dp), ⇄ a rounded square; the bottom bar starts at 2168. A modal sheet brings the status bar
 # back: the boxes come down by 63 px, the map does not move.
@@ -73,7 +74,7 @@ BOX_R = 32
 PLUS, MINUS = ("circle", 990, 1952, 57.75), ("circle", 990, 2089, 57.75)
 BAR = ("rect", 0, 2168, 1080, 2400, 0)
 CHROME = {
-    "carte-position-eteinte": [("rect", 32, 32, 429, 116, BOX_R), ("rect", 32, 132, 566, 216, BOX_R), PLUS, MINUS,
+    "carte-position-eteinte": [("rect", 32, 32, 429, 116, BOX_R), ("rect", 32, 132, 564, 216, BOX_R), PLUS, MINUS,
                                BAR],
     "rando-hiver-z14": [("rect", 32, 32, 429, 116, BOX_R), ("rect", 32, 132, 505, 216, BOX_R),
                         ("rect", 32, 232, 379, 316, BOX_R), ("rect", 928, 1757, 1038, 1862, 31.5), PLUS, MINUS, BAR],
@@ -86,7 +87,7 @@ CHROME = {
                             ("rect", 32, 295, 360, 379, BOX_R), ("circle", 540, 1200, 31),
                             ("rect", 0, 1389, 1080, 2400, 73.5)],
     # the route editor (itineraire-vide.jpg): + and − above its panel (from 1321), the crosshair at (540, 768)
-    "itineraire-vide": [("rect", 32, 32, 429, 116, BOX_R), ("rect", 32, 132, 566, 216, BOX_R),
+    "itineraire-vide": [("rect", 32, 32, 429, 116, BOX_R), ("rect", 32, 132, 564, 216, BOX_R),
                         ("circle", 990, 1105, 57.75), ("circle", 990, 1242, 57.75),
                         ("rect", 32, 1321, 1047, 2135, 42), BAR],
 }
@@ -100,10 +101,6 @@ ROUTE_PILLS_BOTTOM = 512
 ROUTE_RING = (540.5, 769.5)
 ROUTE_CHROME = [("rect", 32, ROUTE_PANEL_TOP, 1048, 2136, 42), ("circle", 990, 809, 58), ("circle", 990, 945.5, 58),
                 BAR]
-# The boxes of fiche-waypoint.jpg (L'Alpe d'Huez, the same sheet): coordinates, scale, GPS.
-SHEET_BOXES = {"waypoint-fiche-menu": CHROME["waypoint-fiche-menu"][:3],
-               "fiche-waypoint": [("rect", 32, 95, 429, 179, BOX_R), ("rect", 32, 195, 564, 279, BOX_R),
-                                  ("rect", 32, 295, 360, 379, BOX_R)]}
 
 
 def svg_clip_path(shapes, height=2168):

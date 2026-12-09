@@ -8,8 +8,8 @@ données ouvertes et enregistrés avec les zones hors ligne :
   un itinéraire en traverse une.
 
 Aperçus : `index.html` (à ouvrir dans un navigateur) et `img/` (un PNG par écran proposé). Ils ont été **refaits le
-même jour** après le contrôle sur émulateur de la session principale, puis corrigés le 2026-12-09 après son
-contre-essai : chaque écran part d'une **capture réelle** de l'application (dossier `docs/previews/p41-captures`,
+même jour** après le contrôle sur émulateur de la session principale, puis corrigés le 2026-12-09 après ses
+deux contre-essais : chaque écran part d'une **capture réelle** de l'application (dossier `docs/previews/p41-captures`,
 émulateur 1080 × 2400, version 0.4.293). « Aujourd'hui » montre la capture telle quelle, en clair et en sombre ;
 « Proposé » la retouche : ce qui change est dessiné à la taille réelle, le reste est la capture. Le réseau est
 **calculé pour de vrai** à partir des antennes réelles de l'ANFR et du relief, pour une carte SIM Free, sur les vraies
@@ -42,8 +42,10 @@ Images : `img/03-reseau-carte-A.png`, `img/03-reseau-carte-B.png`, `img/03-resea
 - **A (recommandé)** : des bleus, du plus foncé (bon) au plus clair (faible), et des hachures rouges là où rien ne passe
   (le motif « Interdit » des croquis). Sur la carte « Rando Hiver », où les glaciers, l'eau et les traces sont déjà
   bleus : à juger sur l'image. Les hachures sont des traits : elles se distinguent des plages unies rouge-orangé
-  d'IGN Pentes. Les bleus sont pâles (le plus foncé garde 87 à 96 % du contraste des noms de la carte) : en ville,
-  où tout est « bon », les noms restent lisibles.
+  d'IGN Pentes. Les bleus sont pâles : sous le plus foncé, les noms de la carte gardent 87 à 96 % de leur contraste
+  à la taille de l'écran, et en ville, où tout est « bon », ils restent lisibles. Les PNG, réduits à 256 couleurs, en
+  montrent un peu moins (75 % pour le nom le plus touché) ; `index.html` montre les couleurs pleines (rapport § 13,
+  point 4).
 - **B** : feu tricolore (vert, jaune, orange, rouge), en aplats : plus parlant seul, mais un aplat n'a ni bord ni
   motif : le vert se perd dans les forêts, l'orange et le rouge dans les pentes de l'IGN. (Les zones de quiétude sont
   vertes elles aussi, mais avec un contour foncé et des points.)
@@ -87,11 +89,11 @@ Images : `img/09-itineraire-A.png`, `img/09-itineraire-A-evite.png`, `img/09-iti
   « Chamois, à préserver jusqu'au 31 mars (74 m). »), avec « Éviter » et « Voir ». « Éviter » fait de la zone une
   **« Zone à éviter » de l'éditeur**, la même que « Outils ▸ Éviter une zone », à son contour, et recalcule (BRouter
   la contourne s'il existe un autre chemin : ici 48 m et 1 min de plus) ; le viseur dans la zone donne « Retirer la
-  zone », qui revient au tracé d'avant. Une réserve traversée reste dite après « Éviter ». L'avertissement vient même
-  si le calque est caché, dès que les zones sont sur le téléphone.
+  zone », qui revient au tracé d'avant. L'avertissement vient même si le calque est caché, dès que les zones sont sur
+  le téléphone.
 - **B** : l'avertissement seul (« Voir ») ; on contourne à la main (Outils ▸ Éviter une zone).
 - **C** : les zones actives sont toujours contournées ; l'encart dit seulement le détour (« Contourne 1 zone de
-  quiétude active », « Chamois : détour de 48 m, 1 min de plus. »). Une réserve traversée est signalée comme en A.
+  quiétude active », « Chamois : détour de 48 m, 1 min de plus. »).
 
 ### 7. Le calcul du réseau hors des zones enregistrées
 
@@ -198,20 +200,26 @@ Visorando, Geotrek…).
 
 ### 16. Les captures de la carte SCAN 25 de l'IGN dans le dépôt public
 
-Images : toutes celles de « Rando Hiver » (03-A, B, C et sans légende, 04 sauf 04-plus-donnees, 05, 07,
-08-fiche-calque-quietude, 08-zones-affichees, 12), plus la vignette des traces dans 02 ; détail dans `rapport.md`
-§ 2.8.
+Images : les 18 PNG sur « Rando Hiver » (03-A, B, C et sans légende ; 04 sauf 04-plus-donnees ; 05 ; 07 ;
+08-fiche-calque-quietude, 08-zones-affichees ; 12) ; les 5 cartes composées d'`assets/` dont ils sont faits
+(`letour-free-A.jpg`, `letour-free-B.jpg`, `letour-free-C.jpg`, `fiche-free-A.jpg`, `reference-free-A.jpg`) ; 4
+captures de `p41-captures` que la page montre ou reprend (`rando-hiver-z14-sans-snowbase.jpg`,
+`rando-hiver-z14-reference.jpg`, `fiche-ign-pentes.jpg`, `conditions-zoom-altitude-et-ou.jpg`). Détail, image par
+image, dans `rapport.md` § 2.8.
 
-Relevé fait pour ces aperçus (rapport § 2.8) : OpenStreetMap, IGN Pentes, le relief, l'ARCEP et l'ANFR peuvent figurer
-dans des images publiques avec leur crédit, désormais écrit sous chaque image. Le **SCAN 25** de l'IGN, non : l'IGN le
-dit « pas libre de droit », et le reproduire en illustration demande sa licence de « reproduction graphique » (avec
-redevance ; gratuite sous un seuil de surface d'après une note de la FFRandonnée de 2022, non confirmée pour 2026). Les
-**traces de Yéti** (Fondation Petzl) n'ont pas de licence trouvée. Les deux sont dans les images « Rando Hiver » de
-ces aperçus, dans les captures de `p41-captures` et dans des aperçus plus anciens du dépôt (P14, P20, P23, P25, P26,
-pages « design »).
-- **A (recommandé)** : demander à l'IGN la licence de reproduction graphique pour les aperçus (et à la Fondation Petzl
-  l'accord pour les traces) ; d'ici là, les nouveaux aperçus publics se font sur OpenStreetMap, IGN Pentes ou une
-  autre carte libre, et ceux qui existent restent.
+La session principale vous a posé cette question pour toutes les conceptions à la fois : votre réponse vaut aussi ici.
+Faits relevés (rapport § 2.8, d'après les textes officiels lus par la session principale le 2026-12-09) :
+OpenStreetMap, IGN Pentes (Licence Ouverte 2.0), les pistes d'OpenSnowMap, les traces de ski de randonnée de la
+Fondation Petzl (Licence Ouverte), le relief, l'ARCEP et l'ANFR peuvent figurer dans des images publiques avec leur
+crédit, écrit sous chaque image. Le **SCAN 25** de l'IGN, non : il n'est « pas libre de droit », et le montrer en
+image demande la **Licence de Reproduction Graphique** de l'IGN, avec « © IGN – année d'édition » et « Copie et
+reproduction interdite » ; elle est gratuite pour les impressions de moins de 100 000 dm² (barème de l'IGN), mais se
+demande quand même. La tolérance de la FAQ de l'IGN (images d'au plus 1000 × 1000 pixels, sans coordonnées, pour un
+usage documentaire sans but lucratif, écrite pour cartes.gouv.fr) ne couvre pas ces captures : 1080 × 2400 pixels,
+coordonnées dans la boîte du haut. Le SCAN 25 est aussi dans les autres captures « Rando Hiver » de `p41-captures` et
+dans des aperçus plus anciens du dépôt (P14, P20, P23, P25, P26, pages « design »).
+- **A (recommandé)** : demander à l'IGN la Licence de Reproduction Graphique pour les aperçus ; d'ici là, les nouveaux
+  aperçus publics se font sur OpenStreetMap, IGN Pentes ou une autre carte libre, et ceux qui existent restent.
 - **B** : continuer comme aujourd'hui, avec le crédit « © IGN » sous chaque image.
 - **C** : refaire ces aperçus sur OpenStreetMap et retirer du dépôt les images au SCAN 25 (elles restent dans
   l'historique git).

@@ -30,7 +30,8 @@ IV_DY = -431  # itineraire-vide.jpg: the map of carte-position-eteinte.jpg moved
 
 # Palettes in the blend « Produit »: each class multiplies the map by a colour, the colour it gives a white map, which
 # is also the swatch of the legend. A: blues, from the darkest (bon) to the lightest (faible), chosen so that the
-# names of the map keep 89 % or more of their contrast under « bon » (rapport § 12, D9); « aucun »: the red hatching
+# names of the map keep 87 to 96 % of their contrast under « bon » at the size of the screen (rapport § 12, D9; the
+# PNG of the previews, reduced to 256 colours, keep a little less); « aucun »: the red hatching
 # of the sketches (« Interdit », SketchFills: 9 dp apart, 2.4 dp wide) on a faint red ground. B: traffic light,
 # plain. C: nothing where there is a network; orange hatching (faible), red hatching (aucun).
 PAL = {
