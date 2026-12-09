@@ -2,16 +2,16 @@
 
 Session cloud `p41-couches`, 2026-12-08 (corrections des contre-essais le 2026-12-09, § 12 à § 14 ; reprise sur les
 réponses de l'utilisateur le même jour, § 15 ; contre-essai de cette reprise et fusion de la branche de conception,
-§ 16). Consigne : `docs/BRIEF-p41-couches.md` de la branche `conception/groupes-hierarchiques` (commit `c28eaa1`,
-version 0.4.293), § 3.6 de `docs/plan-propositions-2026-12.md` (propositions N15 et N16). Branche de travail :
-`claude/zealous-johnson-lidpin`. Le marqueur `.conception-privee` est resté à la racine ; ni le code de l'application,
-ni `version.properties`, ni le journal, le plan ou les décisions n'ont été touchés par cette session (la fusion du
-§ 16 y apporte ceux de la branche de conception, tels quels).
+§ 16 ; contre-essai de ces corrections, § 17). Consigne : `docs/BRIEF-p41-couches.md` de la branche
+`conception/groupes-hierarchiques` (commit `c28eaa1`, version 0.4.293), § 3.6 de `docs/plan-propositions-2026-12.md`
+(propositions N15 et N16). Branche de travail : `claude/zealous-johnson-lidpin`. Le marqueur `.conception-privee` est
+resté à la racine ; ni le code de l'application, ni `version.properties`, ni le journal, le plan ou les décisions
+n'ont été touchés par cette session (la fusion du § 16 y apporte ceux de la branche de conception, tels quels).
 
 | Livré | Contenu |
 |---|---|
-| `docs/specs/calques-donnees.md` | La spec, alignée sur les réponses de l'utilisateur (§ 15) et sur le contre-essai de la reprise (§ 16) : calque de données (nouveau genre de calque), pastille « Légende » commune et favori fourni « Couverture » (écrans nouveaux, à valider), réseau mobile (un calque ; modes Auto, Calculé et Carte ARCEP), zones de quiétude et crédit de Biodiv'Sports, téléchargement avec la zone, impression, vérifications, calage ; les questions 17 à 21 là où elles jouent |
-| `docs/previews/p41-couches/index.html` | Les aperçus, refaits sur les captures réelles (§ 10), corrigés (§ 12 à § 14), puis repris sur les réponses de l'utilisateur (§ 15) et sur le contre-essai de la reprise (§ 16) : 17 bandes, chacune « Aujourd'hui » (captures, clair et sombre) puis « Proposé » : le choix retenu, et les variantes des questions 17 à 21 ; les trois écrans nouveaux (bandes 2, 3 et 6) marqués « à valider », avec les choix faits pour les dessiner ; les choix ou les questions concernés dans le titre de chaque bande ; sous chaque image, ses crédits (§ 2.8) |
+| `docs/specs/calques-donnees.md` | La spec, alignée sur les réponses de l'utilisateur (§ 15) et sur les contre-essais de la reprise (§ 16 et § 17) : calque de données (nouveau genre de calque), pastille « Légende » commune et favori fourni « Couverture » (écrans nouveaux, à valider), réseau mobile (un calque ; modes Auto, Calculé et Carte ARCEP), zones de quiétude et crédit de Biodiv'Sports, téléchargement avec la zone, impression, vérifications, calage ; les questions 17 à 21 là où elles jouent |
+| `docs/previews/p41-couches/index.html` | Les aperçus, refaits sur les captures réelles (§ 10), corrigés (§ 12 à § 14), puis repris sur les réponses de l'utilisateur (§ 15) et sur les contre-essais de la reprise (§ 16 et § 17) : 17 bandes, chacune « Aujourd'hui » (captures, clair et sombre) puis « Proposé » : le choix retenu, et les variantes des questions 17 à 21 ; les trois écrans nouveaux (bandes 2, 3 et 6) marqués « à valider », avec les choix faits pour les dessiner ; les choix ou les questions concernés dans le titre de chaque bande ; sous chaque image, ses crédits (§ 2.8) |
 | `docs/previews/p41-couches/img/` | 41 PNG, un par écran proposé, 800 px de large (400 px CSS à l'échelle 2), légende et crédits compris, 15,7 Mo en tout (256 couleurs ; les couleurs unies de l'interface, celles des légendes, fonds et bords des pastilles compris, et celles des petites marques gardées exactement, le reste comparé au rendu comme l'œil le voit : § 12, D2, § 13, point 1, et § 14, points 1 et 5) |
 | `docs/previews/p41-couches/assets/` | 21 fichiers, 7,7 Mo : captures composées (réseau calculé posé sous les boîtes, les boutons et les panneaux de l'application, en mode « Produit » ; carte du favori « Couverture »), l'ombre du soleil à 13:00 et à 13:55 et le risque d'avalanche seul, pour l'ordre B de la question 20 (PNG transparents), vignettes des calques (réseau, risque d'avalanche, ombre), deux morceaux d'interface découpés à la main (aucun script ne les produit, § 16), capture de P30, images du calage ; aucun ne montre le SCAN 25 (§ 15.2) |
 | `docs/previews/p41-couches/questions.md` | Les questions 17 à 21, nées des notes de l'utilisateur et du contre-essai de la reprise (réponse A recommandée, images à regarder) ; les trois écrans nouveaux à valider, chacun avec son image d'aujourd'hui et les choix faits pour le dessiner ; puis ses réponses aux questions 1 à 16, citées mot pour mot (apostrophes comprises), ce qui en a été fait et, sous chacune, les variantes non retenues |
@@ -48,14 +48,16 @@ ni `version.properties`, ni le journal, le plan ou les décisions n'ont été to
    OpenStreetMap (Le Tour) ; l'ombre du soleil et le risque d'avalanche du favori « Couverture » sont calculés sur le
    même relief, aux règles des specs des sessions relief et pente. Puis, après le contre-essai de cette reprise
    (§ 16) : l'ordre des calques et le groupe du catalogue posés en questions (20 et 21, une image par variante), les
-   trois écrans nouveaux présentés « à valider » à côté de leur état d'aujourd'hui.
+   trois écrans nouveaux présentés « à valider » à côté de leur état d'aujourd'hui. Puis, après le contre-essai de ces
+   corrections (§ 17) : « Cartes disponibles » redessiné sur les mesures de l'application, la ligne « Calculée sur le
+   téléphone » du risque et de l'ombre, des étiquettes qui ne coupent plus le nom des images.
 6. **Spec** `docs/specs/calques-donnees.md`, **questions** `questions.md`.
 7. **Prototypes** rangés sous `tools/p41-couches/` (`README.md`) : relancés de zéro le 2026-12-09, pour la reprise
-   puis pour son contre-essai (grilles des quatre vues, itinéraire, captures composées, page, rendu, réduction), ils
-   redonnent `index.html`, les 16 fichiers d'`assets/` qu'écrivent les scripts et les 41 PNG de `img/` à l'octet
-   près ; seul le temps de calcul noté dans les grilles change (§ 16). Les trois images du calage ne se refont qu'avec
-   `P41_CALIB` (§ 4.4) ; les deux morceaux d'interface, `ui-fiche-calque.png` et `ui-conditions.png`, ont été découpés
-   à la main : aucun script ne les produit.
+   puis pour chacun de ses deux contre-essais (grilles des quatre vues, itinéraire, captures composées, page, rendu,
+   réduction), ils redonnent `index.html`, les 16 fichiers d'`assets/` qu'écrivent les scripts et les 41 PNG de `img/`
+   à l'octet près ; seul le temps de calcul noté dans les grilles change (§ 16 et § 17). Les trois images du calage ne
+   se refont qu'avec `P41_CALIB` (§ 4.4) ; les deux morceaux d'interface, `ui-fiche-calque.png` et
+   `ui-conditions.png`, ont été découpés à la main : aucun script ne les produit.
 
 ## 2. Sources vérifiées
 
@@ -882,7 +884,11 @@ inchangés.
    calque (elle parle de l'outil « Soleil et vue », du « calque du soleil » et des entrées « Ombre du relief » et
    « Soleil de face »). Recommandé : A, un seul groupe « Données ouvertes » pour les quatre calques
    (02-cartes-disponibles-un-groupe), l'ombre au catalogue sous le nom proposé « Ombre du soleil » ; la réponse vaut
-   pour les trois specs (spec § 3.1).
+   pour les trois specs (spec § 3.1). Décidé depuis par la session principale (§ 17), pour les deux variantes : le
+   risque garde sa ligne « Calculée sur le téléphone » (proposé ici, par la même règle : l'ombre, calculée aussi, a la
+   même) ; la vignette du risque montre la couche seule sur le fond de la ligne ; les groupes nouveaux viennent juste
+   avant « Autres cartes », qui reste le dernier ; dans les aperçus, ce qui est nouveau se dit par les étiquettes et
+   les légendes, pas par un fond de couleur. La pente refait son aperçu 17-catalogue de la même façon.
 2. **Le troisième favori fourni** : l'ADR-069 n'en admet que deux (« Rando été » et « Rando Hiver » depuis
    l'ADR-107) ; un ADR nouveau, à écrire par la session principale (§ 7, point 6), le remplace sur ce point. Le
    contenu du favori suit les specs voisines du 2026-12-09 (nom des calques, réglages par défaut, conditions
@@ -944,7 +950,7 @@ jour.
 | 2. Groupe et nom prêtés au relief | Seule la pente a le groupe « Calculées par ToolMap » (son § 5.6) : la spec § 3.1, la question 17 et le § 15.3 ne le prêtent plus au relief, dont la spec n'a ni groupe de catalogue ni nom de calque (elle parle de l'outil « Soleil et vue », du « calque du soleil » et des entrées « Ombre du relief » et « Soleil de face »). « Ombre du soleil », le mot de la note 9 de l'utilisateur, est dit « nom proposé », à accorder avec le relief (spec § 3.6 et § 3.7, questions 17 et 21 ; § 2.8 et § 15.3 ici). Question 21, « un groupe ou deux » dans « Cartes disponibles ▸ Calques » : **A** (recommandé), un seul groupe « Données ouvertes » pour le réseau, les zones, le risque et l'ombre (02-cartes-disponibles-un-groupe, nouveau ; sous le titre, toutes leurs sources puis « dessinées par ToolMap ») ; **B**, deux groupes, « Données ouvertes » (02-cartes-disponibles-A) et « Calculées par ToolMap » (17-catalogue de la pente ; l'ombre, sous le risque, n'est pas dessinée). Pourquoi A : un groupe de moins à ouvrir ; quatre calques que ToolMap dessine de la même façon à partir de données ouvertes, le mot de la réponse 8 a que l'en-tête dit déjà ; et le mot de l'utilisateur sur le relief (N3), « il faudra travail sur les menus pour ne pas encombré les options ». L'ombre est au catalogue, et c'est une proposition de cette conception : une ligne « Ombre du soleil », pour la remettre dans une pile d'où on l'a ôtée. |
 | 3. Trois écrans nouveaux | Réponses 8, 9 et 10 de `questions.md` (« À valider ») et bandes 2, 3 et 6 de la page : chacun marqué « écran nouveau, à valider », à côté de son état d'aujourd'hui (`cartes-et-calques-calque-masque.jpg`, `carte-position-eteinte.jpg`, `menu-point-central.jpg`), avec les choix faits pour le dessiner, à valider aussi : le fond OpenStreetMap du favori et la règle « toutes les nouveautés » (une conception future ajoute son calque au favori ; un favori modifié garde ses changements) ; la pastille sous les boîtes, et « un calque caché n'a pas de section » ; la ligne dans le bloc du haut et l'option « Tous les opérateurs ici ». Questions 17 et 19 : une phrase dit pourquoi il n'y a pas d'image « Aujourd'hui » (rien de ce qu'elles montrent n'existe encore dans l'application) et renvoie à la carte d'aujourd'hui, `carte-position-eteinte.jpg`. Spec § 3.6, § 3.7 et § 4.8 : « Écran nouveau, à valider ». |
 | 4. Apostrophes | Les citations de l'utilisateur gardent ses « ’ » : réponses 3 (« d’office »), 12 (« l’entrée d’une zone », « éteinte d’office »), 14 (« l’ajout »), 15 (« Biodiv’Sports »), licences, point 2 (« dans l’application », ici au § 15.5) ; ailleurs, les documents gardent l'apostrophe droite. Vérifié par un script (hors dépôt) qui compare au texte transmis par la session principale chaque citation de `questions.md`, de la spec et de ce rapport qui porte une apostrophe : 19 citations, toutes justes. |
-| 5. Les deux morceaux d'interface | `ui-conditions.png` : les coins droits du bouton ⇄ (x 1011 à 1023, y 996 à 1098) gardaient le bleu de la carte retirée ; refaits sur le reflet de ses coins gauches, ils sont transparents hors de l'arrondi. En les reprenant, les bords des deux morceaux (`ui-fiche-calque.png` aussi) gardaient un liseré teinté par la carte : sur 3 px depuis la partie transparente, chaque pixel prend la couleur de l'interface à l'intérieur, et l'ombre de la feuille (alpha sous 30) le noir ; l'alpha ne change pas. 11 676 pixels de bord et 5 436 pixels d'ombre dans `ui-fiche-calque.png`, 10 354 et 3 578 dans `ui-conditions.png`. Aucun script ne produit ces deux fichiers : découpés à la main le 2026-12-09 (commit `daf5a35`) dans `fiche-ign-pentes.jpg` et `conditions-zoom-altitude-et-ou.jpg`, deux captures retirées depuis (§ 15.2), la carte rendue transparente ; `make_pages.py` ne fait que les lire. C'est écrit au README et au § 15.1, dont la phrase « les 20 fichiers d'`assets/` redonnent les mêmes octets » est corrigée. |
+| 5. Les deux morceaux d'interface | `ui-conditions.png` : les coins droits du bouton ⇄ (x 1011 à 1023, y 996 à 1098) gardaient le bleu de la carte retirée ; repeints sur le reflet de ses coins gauches, couleur et alpha (§ 17), ils sont, comme eux, transparents hors de l'arrondi. En les reprenant, les bords des deux morceaux (`ui-fiche-calque.png` aussi) gardaient un liseré teinté par la carte : sur 3 px depuis la partie transparente, chaque pixel prend la couleur de l'interface à l'intérieur, et l'ombre de la feuille (alpha sous 30) le noir ; l'alpha ne change pas. 11 676 pixels de bord et 5 436 pixels d'ombre dans `ui-fiche-calque.png`, 10 354 et 3 578 dans `ui-conditions.png`. Aucun script ne produit ces deux fichiers : découpés à la main le 2026-12-09 (commit `daf5a35`) dans `fiche-ign-pentes.jpg` et `conditions-zoom-altitude-et-ou.jpg`, deux captures retirées depuis (§ 15.2), la carte rendue transparente ; `make_pages.py` ne fait que les lire. C'est écrit au README et au § 15.1, dont la phrase « les 20 fichiers d'`assets/` redonnent les mêmes octets » est corrigée. |
 | 6. Retouches | a) La vignette du favori est celle de la plus haute carte de sa pile qui n'est pas un calque (`coverOf`), ici OpenStreetMap : légende de 14-favori-couverture-liste, note 8 de `questions.md`, spec § 3.7. b) Question 18, A : l'aide de « Cartes et calques », « Couverture, montre sur la carte les zones enregistrées », change aussi (« Zones enregistrées, les montre sur la carte ») : question, légende de 17-hors-ligne-zones-enregistrees, spec § 3.7. c) 02-cartes-disponibles-A : l'en-tête dit « Fond : OpenStreetMap », comme la version sombre. d) 16-ombre-A-nuit : la légende dit le bulletin du « 9 déc. à 16:00 », paru pour le 10. e) Sous chaque question de `questions.md`, une ligne « Non retenu » nomme les variantes écartées (leurs images sont au commit `5f8a337`). |
 
 **Fusion** : `git merge origin/conception/groupes-hierarchiques` (commit `bb88484` de la branche de conception),
@@ -984,12 +990,87 @@ questions, spec, mode d'emploi, page et scripts) ; aucune métadonnée dans les 
 d'`assets/` ; les positions montrées sont celles, simulées, des captures de l'émulateur (Chamonix, l'Aiguille du Midi,
 L'Alpe d'Huez, Le Tour).
 
+**Ce qui reste** : au § 17.
+
+## 17. Contre-essai des corrections (commits `4fd2120`, `b49f003` et `ba78b59`), et ce qui en a été fait
+
+La session principale a refait l'essai sur les trois commits du § 16. Corrigés selon elle : les points 1 à 4 et 6 a à
+e ; la fusion, « aucune des images IGN retirées n'est revenue » ; le bleu du ⇄ de `ui-conditions.png`, « repeint au
+lieu d'être transparent, mais il ne reste plus de frange sur les images, ça suffit ». Les questions 20 et 21 sont,
+selon elle, bien posées. Elle a relevé cinq défauts et tranché les points communs avec la session de la pente (la
+ligne du risque au catalogue, sa vignette, la place des groupes nouveaux, le marquage du nouveau), avec cette
+consigne : « Suite : corrige, pousse, et termine rapport.md par « Conception prête, en attente des choix ». Pas de
+code avant mon ordre. » Le code de l'application n'est pas touché. Dans ce rapport sont mis à jour le début (en-tête
+et tableau), le § 1 (points 5 et 7), le § 15.3 (point 1) et le § 16 (point 5 ; sa liste « Ce qui reste » passe ici).
+
+| Point | Ce qui a été fait |
+|---|---|
+| 1. La ligne du risque (02-cartes-disponibles-un-groupe) | Tranché par la session principale : « Risque d'avalanche » garde sa troisième ligne, « Calculée sur le téléphone », dans les deux variantes de la question 21 (spec de la pente, § 5.6 : « la ligne de la couche ne change pas » ; son 17-catalogue). Dans l'application, une ligne de calque a trois lignes, nom, zooms et poids sur l'appareil (`MapRow` : la troisième dès que des tuiles sont stockées) ; une couche calculée n'a pas de poids, et cette phrase en tient lieu. Refait : la ligne du risque dit son nom, « Zooms 0 à 20 » et « Calculée sur le téléphone ». Proposé ici, par la même règle : l'ombre du soleil, calculée elle aussi, a la même ligne (à accorder avec le relief, comme son nom). Le réseau et les zones, qui stockent des données, gardent deux lignes tant que rien n'est stocké. Écrit dans la légende de l'image, à la question 21, dans la spec (§ 3.1, deux points nouveaux : « La ligne d'une couche calculée » et « Accords avec la pente ») et au § 15.3. |
+| 2. Le bouton sur « Ombre du soleil » | La liste de 02-cartes-disponibles-un-groupe est défilée d'une ligne, 202 px (une ligne de trois lignes de texte, 199 px, et son trait) : « Cartes OpenStreetMap » est passé sous les onglets « Fonds de carte » et « Calques », « Ombre du soleil » est entière et sa carte finit 6 px au-dessus du bouton « Ajouter une carte » ; « Autres cartes » passe dessous (son titre à gauche du bouton ; le haut de la ligne Traces_ski_yeti_api au bord de la barre de gestes, d'où sa vignette, ajoutée aux crédits). La liste est découpée comme dans l'application (`AvailableMapsScreen`, `LazyColumn`) : sous les onglets, à y 400 (12 dp, leurs 48 dp et 4 dp sous la barre de l'application), et au-dessus de la barre de gestes, à y 2337 ; le bouton flottant reste par-dessus. La légende le dit. |
+| 3. Nom de fichier coupé (14-favori-couverture-carte) | La rangée des étiquettes passe à la ligne quand elle ne tient pas (`flex-wrap`) : le nom du fichier va seul sur une deuxième ligne, à droite, entier. Vérifié sur les 62 figures de la page (41 images et 21 captures) par un script hors dépôt, qui mesure chaque rangée dans le navigateur : plus aucune étiquette ni aucun nom ne dépasse le cadre. Six rangées passent sur deux lignes, celles qui dépassaient : 14-favori-couverture-carte (de 101 px), 05-point-central-pas-calcule (de 20 px avant même l'étiquette du point 5), 02-cartes-disponibles-un-groupe (3 px), 04-reseau-affiche-arcep (1,4 px, dans la marge) et, sur la page seulement, les captures `enregistrer-zone-cartes-depliees-sombre.jpg` (29 px) et `cartes-disponibles-calques-sombre.jpg` (moins d'un pixel). |
+| 4. Crédits répétés (02-cartes-disponibles-un-groupe) | « « Risque d'avalanche » : bulletin d'exemple des aperçus de p41-pente-zone (…) » et « « Ombre du soleil » : le 9 décembre 2026 à 13:00, calculée sur le relief Mapzen (…) », sans le nom de la couche une deuxième fois. Les douze autres images qui créditent le risque et l'ombre les nomment dans une liste de calques (« Calques : réseau calculé (…) ; risque d'avalanche : bulletin… ; ombre du soleil du 9 décembre… ») : rien n'y est répété (vérifié par un script sur les crédits de la page). |
+| 5. « Note 10 · à valider » (05-point-central-pas-calcule) | Ajoutée devant « Choix 7 a · pas encore calculé » ; le nom du fichier passe à la ligne, entier. Les trois images que `questions.md` range sous la note 10 portent maintenant l'étiquette de la note (05-point-central-options : « Note 10 · options · à valider »). |
+
+**Accords avec la pente** (tranchés par la session principale ; la pente reçoit les mêmes) :
+- la ligne du risque dit son nom, « Zooms 0 à 20 » et « Calculée sur le téléphone » : fait (point 1) ;
+- la vignette du risque est celle de l'application, la couche seule sur le fond de la ligne : c'était déjà le cas,
+  `vignette-avalanche.png` étant le risque posé sur du blanc par `compose_captures.py`, le fond des lignes en thème
+  clair (elle ne paraît que dans 02-cartes-disponibles-un-groupe, en clair) ;
+- les groupes nouveaux viennent juste avant « Autres cartes », qui reste le dernier : déjà le cas dans les images 02 ;
+  la spec (§ 3.1) le dit maintenant (après les cartes IGN et, quand ils sont là, « Cartes multi-zoom », « Mes cartes »
+  et « Cartes locales », absents des captures) ;
+- ce qui est nouveau se dit par les étiquettes et les légendes, pas par un fond de couleur : déjà le cas.
+
+**Chemin et page des choix** : l'image de la pente est `docs/previews/p41-pente-zone/17-catalogue.png`, sur la branche
+`claude/modest-albattani-z1ltvt` (vérifié sur son commit `0659e0e`), écrit ainsi à la question 21. En tête de
+`questions.md`, une phrase dit que ces questions portent « Couches » devant leur numéro sur la page des choix (la
+pente a aussi des questions 17 à 19), puis viennent les notes 8, 9 et 10 à valider.
+
+**« Cartes disponibles » mesuré de nouveau** (trouvé en dessinant la troisième ligne) : les images 02 plaçaient les
+lignes d'après leurs textes, pas d'après les bords des cartes. Mesuré sur les deux captures et dans le code (`MapRow`,
+`GroupHeader`) : une ligne de trois lignes de texte fait 199 px (10 dp, 26 px, en haut et en bas ; 63 + 42 + 42 px de
+texte), une ligne d'un titre et de ses zooms 178 px (la vignette, 126 px, en fixe la hauteur), d'un titre sur deux
+lignes et de ses zooms 220 px, le trait 3 px ; l'en-tête d'un groupe à une ligne de crédit, 148 px du bas de la carte
+du dessus au haut de la sienne. Les images avaient 193 et 214 px, et prenaient « Autres cartes » trop haut et trop
+court : la carte IGN perdait 5 px de son bas (4 en sombre), ses coins arrondis coupés, celle de « Autres cartes » 6 px
+du sien (5 en sombre), et le bas de la carte IGN, recopié avec « Autres cartes », doublait le bas de la carte
+nouvelle. Refaits : 02-cartes-disponibles-A, -A-sombre et -un-groupe ; la carte nouvelle monte de 5 px, la ligne des
+zones gagne 6 px, et dans chaque ligne la vignette, les textes, l'interrupteur et ⋮ sont placés comme dans la ligne
+SnowBase Map de la capture (titre 71 px sous le haut de la ligne, puis 48 et 42 px ; ⋮ centré à y 701 dans les deux
+thèmes, 1 px plus haut qu'avant en sombre). Au-dessus de la carte nouvelle, 02-cartes-disponibles-A et -A-sombre sont
+les mêmes qu'avant, à 1 niveau de couleur près sur une colonne ou une rangée de pixels (le bord de la liste découpée).
+
+**Le ⇄ de `ui-conditions.png`** : vérifié de nouveau, ses coins droits ont, au pixel près, l'alpha du reflet de ses
+coins gauches (0 hors de l'arrondi, le même bord adouci) et les mêmes couleurs de bord : ils ont été repeints sur ce
+reflet, alpha compris. Le point 5 du § 16 le dit maintenant.
+
+**Rendu** : 17 bandes, 41 PNG, 48,1 Mo à la sortie du navigateur, 15,7 Mo après réduction ; `--check` : 0 pixel changé
+dans les couleurs imposées des 41 images, pire bloc de 6 × 6 px à 5,9 (02-cartes-disponibles-un-groupe ; 6 au plus
+visé) ; rendu 8 s, réduction 387 s. Les 41 PNG ont changé d'octets. Six ont changé de contenu :
+02-cartes-disponibles-A et -A-sombre (lignes mesurées), 02-cartes-disponibles-un-groupe (troisième ligne, liste
+défilée, légende et crédits), 05-point-central-pas-calcule (étiquette de la note 10, nom du fichier à la ligne) et,
+par la seule règle nouvelle de la rangée des étiquettes, 14-favori-couverture-carte et 04-reseau-affiche-arcep (nom du
+fichier à la ligne). Les 35 autres ont le même HTML qu'au commit `ba78b59` et la même hauteur CSS : seule leur place
+dans la page a changé (06-fiche-antenne : de 19 463,91 à 19 629,39 px CSS), d'où le lissage des lettres et, pour 19
+d'entre elles, une image plus haute ou plus basse de 2 px (l'arrondi de la découpe). Vérifié comme au § 16 : la page
+du commit `ba78b59`, rendue aujourd'hui, redonne ses PNG à l'octet près (cinq images essayées).
+
+**Reproduction** : relancés de zéro (tuiles d'altitude en cache ; 113 s pour les grilles des quatre vues, 16 s pour
+les fonds, puis la page, le rendu et la réduction, 425 s en tout), les grilles, l'itinéraire, `figures.json`, les 16
+fichiers d'`assets/` qu'écrivent les scripts (15 par `compose_captures.py`, la capture de P30 par `make_pages.py`),
+`index.html` et les 41 PNG redonnent les mêmes octets ; seul le temps de calcul noté dans les grilles change. Les
+trois images du calage (`P41_CALIB`) et les deux morceaux d'interface ne sont pas refaits.
+
+**Rien de privé** : aucune adresse, aucun nom d'utilisateur ni chemin du poste dans les fichiers changés (rapport,
+questions, spec, mode d'emploi, page et script) ; aucune métadonnée dans les 41 PNG ; les positions montrées sont
+celles, simulées, des captures de l'émulateur.
+
 **Ce qui reste**
 
 - Les réponses de l'utilisateur aux questions 17 à 21, et sa validation des trois écrans nouveaux (bandes 2, 3 et 6)
   avec les choix faits pour les dessiner.
-- Les deux captures du § 15.4, que la session principale prend sur l'émulateur du poste après celles de la pente, puis
-  les aperçus 09 et 12 refaits sur elles.
+- Les deux captures du § 15.4, que la session principale prendra sur l'émulateur du poste quand sa mémoire le
+  permettra (elle préviendra), puis les aperçus 09 et 12 refaits sur elles.
 - Les points à accorder du § 15.3, avec les sessions de la pente et du relief.
 - Le contre-essai de la session principale sur le commit qui porte ce paragraphe.
 - Pas de code avant l'ordre de la session principale.

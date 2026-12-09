@@ -12,12 +12,14 @@ le SCAN 25** ni une autre carte de la clé `ign_scan_ws` : les fonds sont OpenSt
 pour de vrai (antennes de l'ANFR, relief) ; l'ombre du soleil et le risque d'avalanche sont calculés sur le même
 relief, avec les couleurs et le bulletin d'exemple des sessions p41-relief et p41-pente-zone ; les zones de quiétude,
 l'itinéraire et les membres du groupe sont inventés. Sous chaque image, en italique, la source de la carte et des
-données. Spec : `docs/specs/calques-donnees.md` ; sources, mesures et tâches : `rapport.md` (§ 15 et § 16 pour cette
+données. Spec : `docs/specs/calques-donnees.md` ; sources, mesures et tâches : `rapport.md` (§ 15 à § 17 pour cette
 reprise).
 
 Pour chaque question, la réponse **A** est ma recommandation. Répondre par exemple « 17 A, 18 A, 19 B, 20 A, 21 A »,
 ou « tout comme recommandé » ; une réponse libre est possible. Pour les trois écrans : « 8, 9 et 10 validés », ou ce
-qui est à changer.
+qui est à changer. Sur la page des choix de la session principale, ces questions portent « Couches » devant leur
+numéro (« Couches 17 » à « Couches 21 ») : la session p41-pente-zone a aussi des questions 17 à 19 ; puis viennent
+les notes 8, 9 et 10 à valider.
 
 ## À répondre : questions 17 à 21
 
@@ -91,7 +93,8 @@ du relief, et vous changez l'ordre comme celui de toute pile (Ordre ▸ ↑ ↓ 
 ### 21. Un groupe ou deux dans « Cartes disponibles ▸ Calques » ?
 
 Images : `img/02-cartes-disponibles-un-groupe.png` (A) ; `img/02-cartes-disponibles-A.png` et, pour l'autre groupe,
-`17-catalogue.png` de la session p41-pente-zone (B) ; aujourd'hui : `../p41-captures/cartes-disponibles-calques.jpg`.
+`docs/previews/p41-pente-zone/17-catalogue.png` de la session p41-pente-zone, sur sa branche
+`claude/modest-albattani-z1ltvt` (B) ; aujourd'hui : `../p41-captures/cartes-disponibles-calques.jpg`.
 
 Votre réponse 8 a met le réseau mobile et les zones de quiétude dans un groupe « Données ouvertes ». La session
 p41-pente-zone range sa couche « Risque d'avalanche » dans un groupe nouveau, « Calculées par ToolMap » ; la session
@@ -99,13 +102,20 @@ p41-relief ne met son calque du soleil dans aucun groupe (il vient avec l'outil 
 calque du soleil a aussi sa ligne au catalogue, pour le remettre dans une pile d'où on l'a ôté, sous le nom « Ombre du
 soleil » (celui de votre note 9 ; à accorder avec p41-relief).
 - **A (recommandé)** : un seul groupe, « Données ouvertes », pour les quatre calques ; sous le titre, toutes leurs
-  sources (« ANFR · ARCEP · Biodiv'Sports · Météo-France · relief Mapzen ») puis « dessinées par ToolMap » ; chaque
-  ligne n'a que son nom et ses zooms. Pourquoi : un groupe de moins à ouvrir ; quatre calques que ToolMap dessine de
-  la même façon à partir de données ouvertes (le mot de votre réponse 8 a, que l'en-tête dit déjà) ; et votre mot sur
-  le relief, « il faudra travail sur les menus pour ne pas encombré les options ».
+  sources (« ANFR · ARCEP · Biodiv'Sports · Météo-France · relief Mapzen ») puis « dessinées par ToolMap ». Pourquoi :
+  un groupe de moins à ouvrir ; quatre calques que ToolMap dessine de la même façon à partir de données ouvertes (le
+  mot de votre réponse 8 a, que l'en-tête dit déjà) ; et votre mot sur le relief, « il faudra travail sur les menus
+  pour ne pas encombré les options ».
 - **B** : deux groupes : « Données ouvertes » pour le réseau et les zones (image `02-cartes-disponibles-A`),
   « Calculées par ToolMap » pour le risque (image `17-catalogue` de p41-pente-zone) et, sous lui, l'ombre (non
   dessinée).
+
+Dans les deux cas (accords entre les sessions, transmis par la session principale) : le risque garde sa troisième
+ligne, « Calculée sur le téléphone », qui tient la place du poids sur l'appareil, qu'une couche calculée n'a pas ;
+l'ombre, calculée elle aussi, a la même (proposé ici, par la même règle) ; la vignette du risque montre la couche
+seule sur le fond de la ligne ; les groupes nouveaux viennent juste avant « Autres cartes », qui reste le dernier.
+Dans l'image A, la liste est défilée d'une ligne, pour que « Ombre du soleil » soit entière au-dessus du bouton
+« Ajouter une carte ».
 
 ## À valider : trois écrans nouveaux (notes 8, 9 et 10)
 

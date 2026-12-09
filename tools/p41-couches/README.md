@@ -122,15 +122,15 @@ python3 -I tools/p41-couches/shrink.py docs/previews/p41-couches/img --check
 
    `--check` dit, pour chaque PNG, combien de couleurs sont gardées telles quelles (dont celles des légendes et des
    marques) et combien de leurs pixels ont changé de couleur (0 attendu), combien de couleurs ont été ajoutées pour
-   des blocs et l'écart moyen du pire bloc de 6 × 6 px (6 au plus visé). La réduction prend 379 s (≈ 6 min) pour les
+   des blocs et l'écart moyen du pire bloc de 6 × 6 px (6 au plus visé). La réduction prend 387 s (≈ 6 min) pour les
    41 images (un cœur ; les k-moyennes et les tramages répétés en prennent l'essentiel). Un PNG déjà réduit est laissé
    tel quel : après un rendu partiel, la réduction ne touche que les images tout juste rendues.
 
-Vérifié le 2026-12-09, pour la reprise sur les réponses de l'utilisateur puis pour son contre-essai (rapport § 15.1 et
-§ 16) : relancées de zéro (tuiles d'altitude en cache), les étapes 2, 3 et 5 redonnent `index.html`, les 16 fichiers
-d'`assets/` qu'elles écrivent (15 par `compose_captures.py`, la capture de P30 par `make_pages.py`) et les 41 PNG de
-`img/` à l'octet près ; seul le temps de calcul noté dans les grilles change. Les images du calage (sans `P41_CALIB`)
-et les deux morceaux d'interface restent tels quels.
+Vérifié le 2026-12-09, pour la reprise sur les réponses de l'utilisateur puis pour ses deux contre-essais (rapport
+§ 15.1, § 16 et § 17) : relancées de zéro (tuiles d'altitude en cache), les étapes 2, 3 et 5 redonnent `index.html`,
+les 16 fichiers d'`assets/` qu'elles écrivent (15 par `compose_captures.py`, la capture de P30 par `make_pages.py`) et
+les 41 PNG de `img/` à l'octet près ; seul le temps de calcul noté dans les grilles change. Les images du calage (sans
+`P41_CALIB`) et les deux morceaux d'interface restent tels quels.
 
 **Deux fichiers d'`assets/` qu'aucun script ne produit** : `ui-fiche-calque.png` (l'habillage d'une fiche de calque)
 et `ui-conditions.png` (celui du panneau « Conditions d'affichage », avec les boutons de la carte), posés par la page

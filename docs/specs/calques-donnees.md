@@ -106,13 +106,15 @@ directement à son API.
   dates et leurs licences (pas d'AQX) ; « Forcer la mise à jour » retélécharge les données (et refait le calcul du
   réseau) ; « Ne plus afficher les autres », « Ne plus afficher » comme pour une carte.
 - **Où on les ajoute** (choix 8 a) : « Cartes disponibles ▸ Calques », dans un groupe nouveau **« Données ouvertes »**
-  (`MapCatalog.GroupKind.DATA`, après les cartes IGN ; sous le titre, « ANFR · ARCEP · Biodiv'Sports · dessinées par
-  ToolMap »), deux lignes : « Réseau mobile » et « Zones de quiétude de la faune », faites comme les autres : vignette
-  dessinée à partir des données, nom, « Zooms 0 à 19 », interrupteur, ⋮. Tant que rien n'est stocké, ni poids à droite
-  du groupe ni ligne « … sur l'appareil », comme pour une carte. L'interrupteur l'ajoute **en haut de la pile, sous
-  les couches du relief** (l'ombre du soleil reste au-dessus de tout : réponse de l'utilisateur à la question 9 de la
-  conception du relief, « b, tout au-dessus ») ; l'en-tête compte les calques allumés. Le moyen le plus court d'avoir
-  les quatre calques à la fois est le favori « Couverture » (§ 3.7).
+  (`MapCatalog.GroupKind.DATA`, juste avant « Autres cartes », qui reste le dernier groupe : après les cartes IGN et,
+  quand ils sont là, « Cartes multi-zoom », « Mes cartes » et « Cartes locales », absents des captures ; sous le
+  titre, « ANFR · ARCEP · Biodiv'Sports · dessinées par ToolMap »), deux lignes : « Réseau mobile » et « Zones de
+  quiétude de la faune », faites comme les autres : vignette dessinée à partir des données, nom, « Zooms 0 à 19 »,
+  interrupteur, ⋮. Tant que rien n'est stocké, ni poids à droite du groupe ni ligne « … sur l'appareil », comme pour
+  une carte. L'interrupteur l'ajoute **en haut de la pile, sous les couches du relief** (l'ombre du soleil reste
+  au-dessus de tout : réponse de l'utilisateur à la question 9 de la conception du relief, « b, tout au-dessus ») ;
+  l'en-tête compte les calques allumés. Le moyen le plus court d'avoir les quatre calques à la fois est le favori
+  « Couverture » (§ 3.7).
 - **Un groupe ou deux** (**Q 21**) : la spec de la pente range sa couche « Risque d'avalanche » dans un groupe
   nouveau, « Calculées par ToolMap » (`slope-zone-maps.md` § 5.6, son aperçu 17-catalogue) ; celle du relief
   (`relief-soleil-vue.md`) n'a ni groupe au catalogue ni nom de calque : elle parle de l'outil « Soleil et vue », du
@@ -121,14 +123,25 @@ directement à son API.
   le favori, sous le nom **« Ombre du soleil »** (celui de la note 9 de l'utilisateur ; nom proposé, à accorder avec
   le relief), « Zooms 0 à 20 » en attendant sa spec. **A** (recommandé ; aperçu 02-cartes-disponibles-un-groupe) : un
   seul groupe, « Données ouvertes », pour les quatre calques ; sous le titre, « ANFR · ARCEP · Biodiv'Sports ·
-  Météo-France · relief Mapzen », puis « dessinées par ToolMap » ; chaque ligne n'a que son nom et ses zooms (« Zooms
-  0 à 20 » pour le risque, comme dans sa spec) : la ligne « Calculée sur le téléphone » du risque n'y est plus,
-  l'en-tête le disant pour les quatre. **B** : deux groupes, « Données ouvertes » pour le réseau et les zones (aperçu
-  02-cartes-disponibles-A) et « Calculées par ToolMap » pour le risque et l'ombre (aperçu 17-catalogue de la pente,
-  l'ombre sous le risque). Pourquoi A : un groupe de moins à ouvrir ; quatre calques que ToolMap dessine de la même
-  façon à partir de données ouvertes (le mot de l'utilisateur en 8 a, que l'en-tête dit déjà) ; et sa demande pour le
-  relief, « il faudra travail sur les menus pour ne pas encombré les options » (`docs/plan-propositions-2026-12.md`,
-  N3). La réponse vaut pour les trois specs (rapport § 15.3).
+  Météo-France · relief Mapzen », puis « dessinées par ToolMap ». **B** : deux groupes, « Données ouvertes » pour le
+  réseau et les zones (aperçu 02-cartes-disponibles-A) et « Calculées par ToolMap » pour le risque et l'ombre (aperçu
+  17-catalogue de la pente, l'ombre sous le risque). Pourquoi A : un groupe de moins à ouvrir ; quatre calques que
+  ToolMap dessine de la même façon à partir de données ouvertes (le mot de l'utilisateur en 8 a, que l'en-tête dit
+  déjà) ; et sa demande pour le relief, « il faudra travail sur les menus pour ne pas encombré les options »
+  (`docs/plan-propositions-2026-12.md`, N3). La réponse vaut pour les trois specs (rapport § 15.3).
+- **La ligne d'une couche calculée, dans les deux variantes** (décision de la session principale, 2026-12-09) : le
+  risque garde sa troisième ligne, « Calculée sur le téléphone », comme dans la spec de la pente (§ 5.6, « la ligne de
+  la couche ne change pas ») : une ligne du catalogue a trois lignes (nom, zooms, poids sur l'appareil) dès que des
+  tuiles sont stockées, et cette phrase tient la place du poids, qu'une couche calculée n'a jamais. L'ombre du soleil,
+  calculée elle aussi, a la même (proposé ici, par la même règle ; à accorder avec le relief, comme son nom). Le
+  réseau et les zones, qui stockent des données, n'ont pas de troisième ligne tant que rien n'est stocké, puis « … sur
+  l'appareil » comme une carte.
+- **Accords avec la pente** (transmis par la session principale le 2026-12-09 ; la pente refait son aperçu
+  17-catalogue de la même façon) : la ligne du risque dit son nom, « Zooms 0 à 20 » et « Calculée sur le téléphone » ;
+  la vignette du risque est celle de l'application, la couche seule sur le fond de la ligne (aperçus :
+  `vignette-avalanche.png`, le risque sur blanc, le fond des lignes en thème clair) ; les groupes nouveaux viennent
+  juste avant « Autres cartes », qui reste le dernier ; dans les aperçus, ce qui est nouveau se dit par les étiquettes
+  et les légendes des images, pas par un fond de couleur.
 
 ### 3.2 Pourquoi des tuiles dessinées plutôt que des couches vectorielles MapLibre
 

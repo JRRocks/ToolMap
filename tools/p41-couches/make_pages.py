@@ -639,7 +639,7 @@ def figs_point_central():
         base + centre_menu(net, items), cr=credit("osm", "net"))
     w = CW["alpemenu"]
     calc = [("calculate", f"Calculer ici · ≈ {fr(w['mb'])} Mo", False), ("tune", "Réseau affiché…", False)]
-    fig("05-point-central-pas-calcule", [reco("Choix 7 a · pas encore calculé")],
+    fig("05-point-central-pas-calcule", [reco("Note 10 · à valider"), reco("Choix 7 a · pas encore calculé")],
         f"Le même endroit avant tout calcul (le calque est dans la pile, rien n'est dessiné). La ligne dit « Réseau pas "
         f"encore calculé ici » ; ses options proposent <b>Calculer ici</b>, avec le poids : les altitudes de l'écran et "
         f"de 30 km autour ({w['tiles']} tuiles, {fr(w['mb'])} Mo), effacées après le calcul. Ensuite, le menu devient "
@@ -1137,13 +1137,20 @@ def figs_member():
 
 # ================================================================ 02: « Cartes disponibles ▸ Calques » (Q 8, Q 1)
 CD = {False: CAPS + "cartes-disponibles-calques.jpg", True: CAPS + "cartes-disponibles-calques-sombre.jpg"}
-# Colours sampled on the two captures; places: the IGN header (its chevron is cut out for the new group), « Autres
-# cartes » from its header to the bottom of its card (« Données ouvertes » takes its place, it comes down), a row.
+# Colours sampled on the two captures; places measured on them (the edges of the cards, 2026-12-09): the IGN header
+# starts at the bottom of the OpenStreetMap card (« ign »: its chevron is cut out for the new group), « Autres cartes »
+# from the bottom of the IGN card to the bottom of its own card (« other »: « Données ouvertes » takes its place, it
+# comes down), the ⋮ of the first row centred at y 701 (« dots »).
 CDC = {False: dict(page="#f1f5f6", card="#ffffff", title="#17333e", attr="#515c60", on="#121b20", onv="#555f62",
-                   div="#d6dde0", ign=997, other=(1344, 1648), row=606),
+                   div="#d6dde0", ign=1002, other=(1349, 1654), dots=701),
        True: dict(page="#0c191f", card="#11222a", title="#8dd6d2", attr="#afbdc4", on="#deeaef", onv="#aabbc3",
-                  div="#2e4249", ign=795, other=(1143, 1447), row=607)}
-CD_HDR = 158  # a group header with its credit line (« © IGN · data.geopf.fr »)
+                  div="#2e4249", ign=800, other=(1147, 1452), dots=701)}
+# A group header (GroupHeader: 14 dp above, the title in titleSmall, its credit, 6 dp under) with one line of credit
+# (« © IGN · data.geopf.fr »): 148 px from the bottom of the card above to the top of its own, 42 px more a line.
+CD_HDR = 148
+# The list (LazyColumn) runs from under the segmented buttons (12 dp, their 48 dp, 4 dp: y 400) to the gesture bar
+# (y 2337); what it scrolls goes under both.
+LIST_TOP, LIST_END = 400, 2337
 
 
 def net_thumb(dark):
@@ -1151,20 +1158,29 @@ def net_thumb(dark):
     return lambda x, y: img(AS + "vignette-reseau.png", x, y, 126, 126, "border-radius:21px")
 
 
-def catalog_row(top, thumb, title, lines, dark, sub="Zooms 0 à 19"):
+def catalog_row(top, thumb, title, lines, dark, sub="Zooms 0 à 19", note=None):
     """A row of the catalogue (AvailableMapsScreen.MapRow) of a layer not added yet: thumbnail of 48 dp, name in
-    bodyLarge on one or two lines, its zooms, the switch off and ⋮; no « … sur l'appareil » line, nothing being
-    stored. Heights from the rows of the capture (three lines: 193 px, column centred)."""
+    bodyLarge on one or two lines, its zooms, the switch off and ⋮. No « … sur l'appareil » line, nothing being
+    stored; `note` takes its place for a layer computed on the phone, which never has a weight (« Calculée sur le
+    téléphone », spec of p41-pente-zone § 5.6). Sizes of Compose in pixels: 10 dp above and under (26 px), the
+    thumbnail of 126 px and the column (63 px a line of title, 42 px a line under it) centred on each other: 178 px
+    for a title and its zooms, 199 px with a third line, as SnowBase Map on the capture (title baseline 71 px under
+    the top of its row, the next lines 48 and 42 px lower)."""
     c = CDC[dark]
-    h = 178.5 if lines == 1 else 214
-    col_top = top + (h - (98.5 + 63 * (lines - 1))) / 2
-    mid = top + h / 2
-    s = thumb(74, top + (h - 126) / 2)
-    s += T(232, col_top + 39.75, title, "row_title", c["on"], w=469, lh=63)
-    s += T(233, col_top + 39.75 + 63 * (lines - 1) + 48, sub, "body_s", c["onv"])
+    col = 63 * lines + 42 * (2 if note else 1)
+    inner = max(126, col)
+    col_top = top + 26 + (inner - col) / 2
+    mid = top + 26 + inner / 2
+    s = thumb(74, mid - 63)
+    base = col_top + 45
+    s += T(232, base, title, "row_title", c["on"], w=469, lh=63)
+    base += 63 * (lines - 1) + 48
+    s += T(233, base, sub, "body_s", c["onv"])
+    if note:
+        s += T(233, base + 42, note, "body_s", c["onv"])
     s += crop(732, mid - 42, 137, 84, CD[True], 732, 659) if dark else switch(732, mid - 42, False)
-    s += crop(935, mid - 30, 60, 60, CD[dark], 935, c["row"] + 95 - 30)
-    return s, h
+    s += crop(935, mid - 30, 60, 60, CD[dark], 935, c["dots"] - 30)
+    return s, inner + 52
 
 
 # The light capture was taken with « Rando Hiver » on the SCAN 25: its bar says « Fond : IGN SCAN 25 Touristique ·
@@ -1191,35 +1207,38 @@ def osm_subtitle():
 DATA_CREDIT = "ANFR · ARCEP · Biodiv'Sports · dessinées par ToolMap"
 
 
-def catalog(dark, rows, credit=(DATA_CREDIT,)):
+def catalog(dark, rows, credit=(DATA_CREDIT,), scroll=0):
     """« Cartes disponibles ▸ Calques » as captured, with the group « Données ouvertes » after the IGN group: header
-    (title, its sources on one line or more, chevron; no size, nothing being stored), a card of rows (thumbnail,
-    title, lines of the title[, zooms]); « Autres cartes » comes down under it, the floating button and the gesture
-    bar stay (the list scrolls under the button, as any long list)."""
+    (title, its sources on one line or more, chevron; no size, nothing being stored), a card of rows (catalog_row:
+    thumbnail, title, lines of the title, zooms[, the line of a computed layer]); « Autres cartes » comes down under
+    it. The list is scrolled up by `scroll` px: what leaves it goes under the segmented buttons, and its bottom
+    stops at the gesture bar; the floating button stays over it (the list scrolls under the button, as any long
+    list)."""
     c, src = CDC[dark], CD[dark]
     o_top, o_end = c["other"]
-    s = img(src) + ("" if dark else osm_subtitle()) + box(0, o_top, 1080, 2400 - o_top, c["page"])
+    lst = crop(0, LIST_TOP, 1080, o_top - LIST_TOP, src)  # the groups OpenStreetMap and IGN, as captured
     # x 47: the stem of its « D » starts at x 50 of the capture, as the stem of the « F » of « France » (D21)
-    s += T(47, o_top + 79, "Données ouvertes", "title_s", c["title"])
+    lst += T(47, o_top + 74, "Données ouvertes", "title_s", c["title"])
     for i, line in enumerate(credit):  # 42 px apart, as the two lines of the credit of the OpenStreetMap group
-        s += T(47, o_top + 124 + 42 * i, line, "body_s", c["attr"])
+        lst += T(47, o_top + 119 + 42 * i, line, "body_s", c["attr"])
     # the size and the chevron are centred on the header: 21 px lower per line of credit (as for OpenStreetMap)
-    s += crop(990, o_top + 70 + 21 * (len(credit) - 1), 45, 35, src, 990, c["ign"] + 70)
+    lst += crop(990, o_top + 65 + 21 * (len(credit) - 1), 45, 35, src, 990, c["ign"] + 65)
     top = y = o_top + CD_HDR + 42 * (len(credit) - 1)
     parts = []
-    for k, (thumb, title, lines, *sub) in enumerate(rows):
-        if k:
+    for k, (thumb, title, lines, *more) in enumerate(rows):
+        if k:  # the divider of a row (1 dp: 3 px), above it
             parts.append(box(42, y, 996, 3, c["div"]))
             y += 3
-        r, h = catalog_row(y, thumb, title, lines, dark, *sub)
+        r, h = catalog_row(y, thumb, title, lines, dark, *more)
         parts.append(r)
         y += h
-    s += box(42, top, 996, y - top, c["card"], 31.5) + "".join(parts)
-    s += crop(0, y, 1080, o_end - o_top, src, 0, o_top)
-    # the list stops above the gesture bar (24 dp: the floating button is 16 dp above y 2337, as on the capture)
-    s += box(0, 2337, 1080, 63, c["page"]) if y + o_end - o_top > 2337 else ""
-    s += crop(563, 2148, 475, 147, src, 563, 2148, "border-radius:42px;box-shadow:0 4px 10px rgba(0,0,0,.28)")
-    return s + crop(398, 2364, 284, 10, src, 398, 2364)
+    lst += box(42, top, 996, y - top, c["card"], 31.5) + "".join(parts)
+    lst += crop(0, y, 1080, o_end - o_top, src, 0, o_top)
+    # the list, cut out between the segmented buttons and the gesture bar, its content in the screen's coordinates
+    inner = box(0, -LIST_TOP - scroll, 1080, 2400 + scroll, inner=lst)
+    s = img(src) + ("" if dark else osm_subtitle())
+    s += box(0, LIST_TOP, 1080, LIST_END - LIST_TOP, c["page"], extra="overflow:hidden", inner=inner)
+    return s + crop(563, 2148, 475, 147, src, 563, 2148, "border-radius:42px;box-shadow:0 4px 10px rgba(0,0,0,.28)")
 
 
 # The thumbnails of « Cartes disponibles » (cartes-disponibles-calques*.jpg): four layers in the light capture,
@@ -1233,10 +1252,13 @@ VIGN_NOW_D = f"Vignettes : {_TH_PISTES}, {_TH_REST}."
 _NEW = f"« Réseau mobile » : réseau calculé, {NET} ; « Zones de quiétude de la faune » : zones inventées"
 VIGN = f"Vignettes : {_TH_SNOW}, {_TH_REST} ; {_NEW}."
 VIGN_D = f"Vignettes : {_TH_PISTES}, {_TH_REST} ; {_NEW}."
-# question 21 A: « Autres cartes » (Traces_ski_yeti_api) is pushed under the screen; the two layers of the other
-# sessions are drawn on white, as in the rows of the favourite (compose_captures.py)
-VIGN_ONE = (f"Vignettes : {_TH_SNOW}, IGN Pentes (© IGN, Licence Ouverte 2.0), {SHOWN} ; {_NEW} ; « Risque "
-            f"d'avalanche » : {AVAL} ; « Ombre du soleil » : {SUN}.")
+# question 21 A: the list scrolled by a row, the top of the thumbnail of Traces_ski_yeti_api still shows under
+# « Autres cartes »; the two layers of the other sessions are drawn on white, as in the rows of the favourite
+# (compose_captures.py). Their sources without the name of the layer again (« « Risque d'avalanche » : bulletin… »).
+AVAL_SRC = AVAL.split(" : ", 1)[1]
+SUN_SRC = "le " + SUN.removeprefix("ombre du soleil du ")
+VIGN_ONE = (f"Vignettes : {_TH_SNOW}, {_TH_REST} ; {_NEW} ; « Risque d'avalanche » : {AVAL_SRC} ; « Ombre du "
+            f"soleil » : {SUN_SRC}.")
 
 
 def figs_available():
@@ -1279,18 +1301,23 @@ def figs_available():
         catalog(True, [(net_thumb(True), "Réseau mobile", 1), (zones(True), "Zones de quiétude de la faune", 2)]),
         dark=True, cr=VIGN_D)
     pic = lambda name: (lambda x, y: img(AS + name, x, y, 126, 126, "border-radius:21px"))  # noqa: E731
+    on_phone = "Calculée sur le téléphone"
+    # scrolled by a row of three lines and its divider (199 + 3 px): the card ends 6 px above the floating button
     fig("02-cartes-disponibles-un-groupe", [reco("Q 21 · A · recommandé")],
         "<b>A</b> : un seul groupe, « Données ouvertes », pour les quatre calques que ToolMap dessine : « Réseau "
         "mobile », « Zones de quiétude de la faune », « Risque d'avalanche » et « Ombre du soleil » (nom proposé). "
         "Sous le titre, toutes leurs sources (ANFR, ARCEP, Biodiv'Sports, Météo-France et le relief de Mapzen), puis "
-        "« dessinées par ToolMap » ; chaque ligne n'a que son nom et ses zooms (0 à 20 pour le risque, comme dans sa "
-        "spec, et ici pour l'ombre, en attendant la sienne). La ligne « Calculée sur le téléphone » du risque dans "
-        "17-catalogue (p41-pente-zone) n'y est plus : l'en-tête le dit pour les quatre. La liste défile sous le "
-        "bouton flottant, qui passe ici sur la dernière ligne ; « Autres cartes » vient dessous.",
+        "« dessinées par ToolMap ». Le risque garde sa troisième ligne, « Calculée sur le téléphone », comme dans "
+        "17-catalogue (p41-pente-zone) et avec B : elle tient la place du poids sur l'appareil, qu'une couche "
+        "calculée n'a jamais ; l'ombre, calculée elle aussi, a la même. Zooms 0 à 20 pour le risque, comme dans sa "
+        "spec, et ici pour l'ombre, en attendant la sienne. La liste est défilée d'une ligne : « Cartes "
+        "OpenStreetMap » est passé sous les onglets, « Ombre du soleil » est entière au-dessus du bouton flottant, "
+        "« Autres cartes » passe dessous.",
         catalog(False, [(net_thumb(False), "Réseau mobile", 1), (zones(False), "Zones de quiétude de la faune", 2),
-                        (pic("vignette-avalanche.png"), "Risque d'avalanche", 1, "Zooms 0 à 20"),
-                        (pic("vignette-ombre.png"), "Ombre du soleil", 1, "Zooms 0 à 20")],
-                credit=("ANFR · ARCEP · Biodiv'Sports · Météo-France · relief Mapzen", "dessinées par ToolMap")),
+                        (pic("vignette-avalanche.png"), "Risque d'avalanche", 1, "Zooms 0 à 20", on_phone),
+                        (pic("vignette-ombre.png"), "Ombre du soleil", 1, "Zooms 0 à 20", on_phone)],
+                credit=("ANFR · ARCEP · Biodiv'Sports · Météo-France · relief Mapzen", "dessinées par ToolMap"),
+                scroll=202),
         cr=VIGN_ONE)
 
 
@@ -1778,7 +1805,8 @@ table.fav td:first-child { color: var(--fg); font-weight: 600; }
 .phones { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
 figure.shot { margin: 0; width: 400px; padding: 14px 20px 16px; box-sizing: border-box; background: var(--bg);
   display: flex; flex-direction: column; gap: 8px; }
-.ftag { display: flex; gap: 6px; align-items: center; min-height: 26px; font-family: Roboto, sans-serif; }
+.ftag { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; min-height: 26px;
+  font-family: Roboto, sans-serif; }
 .ftag span { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: 13px;
   font-size: 13.5px; font-weight: 500; white-space: nowrap; }
 .ftag .cur { background: #e2ecef; color: #163a4a; } .ftag .reco { background: #163a4a; color: #fff; }
@@ -1868,7 +1896,7 @@ def render_page():
 <header>
 <h1>P41.12 et P41.13 — Réseau mobile et zones de quiétude de la faune : aperçus</h1>
 <p class="lead">Conception du 2026-12-08, reprise le 2026-12-09 sur les réponses de l'utilisateur aux questions 1 à
-16 (rapport § 15 et § 16) : chaque bande dit le choix qu'elle montre. <b>Cinq questions nouvelles</b>
+16 (rapport § 15 à § 17) : chaque bande dit le choix qu'elle montre. <b>Cinq questions nouvelles</b>
 (<code>questions.md</code>) : 17, 18 et 19 dans les trois dernières bandes, 20 (l'ordre des calques) dans la bande 2,
 21 (un groupe ou deux) dans la bande 1. <b>Trois écrans nouveaux, à valider</b>, nés des notes 8, 9 et 10 : le favori
 « Couverture » (bande 2), la pastille et le panneau « Légende » (bande 3), la ligne du réseau au point central
