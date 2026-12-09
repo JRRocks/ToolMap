@@ -53,6 +53,14 @@
     `rapport.md` « Conception prête, en attente des choix », pousse, et arrête-toi. La suite viendra par message du
     Master.
 
+11. **Licences des cartes** (choix de l'utilisateur, 2026-12-09, page de choix, mot pour mot ; transmis à toutes les
+    sessions le jour même) : « 1. les images avec le SCAN 25 : a, retirer, refaire sur cartes libres » ; « 2. le SCAN 25 dans l’application : pas de choix — les clés sont ouvert depuis 2025, revérifie » ;
+    « 3. OpenSnowMap : pas de choix — ne change rien » ; « Sans réponse : Licences des cartes 2, Licences des cartes 3, Photos des waypoints, bibliothèque 4 » : la 4 des waypoints porte aussi une note.
+    Aucune image nouvelle ne montre le SCAN 25 de l'IGN : les aperçus se font sur des cartes libres (OpenStreetMap,
+    IGN Pentes), captures de l'application comprises, et les fichiers qui le montrent sortent du dépôt (l'historique
+    les garde). Le Master revérifie les conditions de l'IGN pour le SCAN 25 de l'application. « SnowBase Map »
+    (OpenSnowMap) ne change pas.
+
 ## 3. Les sessions et leurs tâches
 
 Chaque session a sa consigne, `docs/BRIEF-p41-<sujet>.md` (même texte que son message de lancement).
@@ -64,6 +72,7 @@ Mots de l'utilisateur :
   https://meteofrance.com/meteo-montagne/alpes-du-nord/risques-avalanche et adapter la OpenSnowMap et IGN pente en
   fonction des calculs du BERA. Donc taux de risque selon versan avec jeux de couleur pour les risques de 1 à 5 ou »
   (la note s'arrête là : le Master lui demande la suite et te la transmettra).
+  Suite de la note, 2026-12-09 (page de choix, mot pour mot ; transmise à la session le jour même) : « Rien ».
 - N2 : « Idée très intéressante ce sera ma P2 ».
 
 À étudier :
@@ -103,6 +112,30 @@ Mots de l'utilisateur :
 - **Ce qui existe ailleurs** : AlpineQuest et la plupart des applications obligent à changer de carte à la frontière.
 - **Ce qui existe déjà dans ToolMap** : « Conditions d’affichage » et le masque par pixel ; les contours des pays pèsent quelques centaines de Ko.
 - **Effort estimé** : moyen
+
+**Choix de l'utilisateur sur les aperçus, 2026-12-09** (page de choix, mot pour mot ; transmis à la session le jour même) :
+
+1. ranger les conditions : a, une ligne par condition
+2. unité des pentes : b, toujours en degrés
+3. couleurs des niveaux : b, échelle chaude sans vert
+4. pentes à colorer : c, comme a, pente minimale réglable
+5. niveau changeant dans la journée : a, le plus fort de la journée
+6. IGN Pentes et bulletin : a, opacité selon le bulletin
+7. SnowBase Map et bulletin : a, au-dessus de la neige du bulletin
+8. « Rando Hiver » et bulletin : a, oui, calques selon le bulletin
+9. source des bulletins : a, Météo-France, clé personnelle
+10. quelles zones : a, pays, massifs, Croquis
+11. contours des pays : a, monde à 100 m, OpenStreetMap
+12. régler la saison : a, jour au jour, préréglages
+13. phrases de mise en garde : a, oui, telles quelles — Avec lien du bulletin
+14. lettres des versants : a, lettres de l’application
+15. pente dans le menu rapide : a, oui, pente et versant
+16. ordre du code : a, pente et orientation d’abord
+
+Transmis aussi à la session : la réponse 9 de `p41-relief` (« 9. l’ombre sur une couche de pentes : b, tout au-dessus » ; la question disait que la même
+règle vaut pour les niveaux de risque), les réponses 8 et 9 de `p41-couches` (un favori « Couverture » et une seule
+pastille « légende » pour toutes les couches, risque d'avalanche compris) et la règle 11 du § 2. La note de la 13 se
+dessine d'abord en aperçu.
 
 ### 3.2 `p41-barometre` : P41.3 (N7, priorité 3)
 
@@ -192,6 +225,20 @@ et le 6 aussi à la session `p41-sortie`) :
 
 La question 7 est restée sans réponse : le Master la repose.
 
+**Choix de l'utilisateur, 2026-12-09** (question 7 reposée, page de choix, mot pour mot ; transmis à la session le
+jour même) :
+
+7. les altitudes hors ligne : a, ligne Altitudes dans Enregistrer une zone
+
+**Choix de l'utilisateur, 2026-12-09** (question 3 reposée et question 9, page de choix, mot pour mot ; transmis à la
+session le jour même, et la 9 aussi à la session `p41-pente-zone`) :
+
+3. la fiche du soleil d’un point : a, garder la bande d’horizon
+9. l’ombre sur une couche de pentes : b, tout au-dessus
+
+Transmis aussi : les réponses 8 et 9 de `p41-couches` (un favori « Couverture » et une seule pastille « légende »
+pour toutes les couches, ombre du soleil comprise) et la règle 11 du § 2.
+
 ### 3.4 `p41-sortie` : P41.6 (N4), P41.7 (A8) et P41.8 (N8)
 
 À étudier :
@@ -235,6 +282,24 @@ La question 7 est restée sans réponse : le Master la repose.
 **Choix de l'utilisateur, 2026-12-08** (question 6 de `p41-relief`, mot pour mot ; transmis à la session le jour même) :
 « 6. l’heure de la nuit pour le demi-tour : c, dernier soleil derrière les crêtes ».
 
+**Choix de l'utilisateur sur les aperçus, 2026-12-09** (page de choix, mot pour mot ; transmis à la session le jour même) :
+
+1. voir l’heure de demi-tour : a, bande dans la pastille
+2. marge avant le dernier soleil : a, aucune marge
+3. le retour avec « Aller vers » : a, aller et retour
+4. ton allure apprise sur tes traces : a, apprise partout, rythme du jour
+5. où lancer le retour : a, ligne du menu Position
+6. le crochet de l’aller : a, sauter les culs-de-sac
+7. où confier ta sortie : b, ligne du menu Position
+8. marge avant l’alarme du veilleur : a, 30 minutes
+9. ta position pendant la sortie : a, toutes les 5 min
+10. la sonnerie du veilleur : a, plein écran, comme un réveil
+11. si le veilleur ne réagit pas : a, les autres sonnent 15 min après
+12. comment terminer la sortie : a, seulement à la main
+13. les mots de la sortie confiée : a, tournures neutres
+14. l’heure de demi-tour d’office : b, coupée d’office
+15. sans les altitudes de l’arrivée : a, le coucher, dit partout
+
 ### 3.5 `p41-sans-reseau` : P41.9 (N12), P41.10 (A4) et P41.11 (I1)
 
 À étudier :
@@ -274,6 +339,35 @@ La question 7 est restée sans réponse : le Master la repose.
 - **Limites** : Depuis juin 2026, l’application Meshtastic n’offre plus d’accès aux autres applications : ToolMap devrait parler lui-même aux radios en Bluetooth. Gros chantier, à reprendre après les essais terrain.
 - **Effort estimé** : gros
 
+**Choix de l'utilisateur sur les aperçus, 2026-12-09** (page de choix, mot pour mot ; transmis à la session le jour même) :
+
+1. l’écran d’une position reçue : A, fiche en bas de la carte
+2. par où entre une position : A, les quatre portes
+3. plusieurs positions dans un texte : A, liste avec « Tout enregistrer »
+4. le lien dans le SMS : A, page ToolMap avec heure et altitude
+5. la page et l’ouverture directe : A, la page et son bouton
+6. où trouver « Ma position par SMS » : pas de choix — Partage depuis le bouton en haut à gauche de l'écran uniquement, rien depuis le menu "position"
+7. le secours automatique par SMS : C, non, la version simple suffit
+8. à qui le secours envoie : B, contacts choisis du téléphone
+9. la réception des SMS du groupe : B, toucher le lien seulement
+10. l’alerte au groupe par SMS : A, réglage à part, tout de suite
+11. la licence du code radio : C, MeshCore au lieu de Meshtastic
+12. le matériel pour essayer : A, deux SenseCAP T1000-E
+13. quand la radio envoie : A, toute seule, toujours ou sans serveur
+14. le canal de la radio : A, canal ToolMap du groupe
+15. l’ordre des trois propositions : A, position reçue, SMS, puis radio
+16. le même geste pour enregistrer : A, fenêtre remplie partout
+17. les unités dans le SMS : pas de choix — Le format le plus court en caractères pour la légèreté de transfer, l'application réadapte ensuit au format utilisateur
+
+« Sans réponse : Sans réseau 6, Sans réseau 17 » : les deux portent une note, à dessiner en nouvel aperçu. Réponse 11 C :
+la radio passe de Meshtastic à MeshCore ; la session refait la partie I1 pour MeshCore (questions 12 à 14 comprises).
+La réponse 10 A envoie l'alerte « aux membres qui ont donné leur numéro » (le numéro de la réponse 8 A), alors que la
+réponse 8 est B : le Master pose la question à l'utilisateur, et la session attend sa réponse pour dessiner l'alerte
+par SMS.
+
+**Réponse de l'utilisateur, 2026-12-09** (question posée par le Master, page de choix, mot pour mot ; transmise à la
+session le jour même) : « 10. l’alerte par SMS, à qui : a, aux contacts choisis ».
+
 ### 3.6 `p41-couches` : P41.12 (N15) et P41.13 (N16)
 
 Mots de l'utilisateur sur N15 : « 1 mode calculé selon la position des antennes, 1 mode calque des carte déjà créé par
@@ -308,6 +402,29 @@ des services en ligne ».
 - **Limites** : Couvre surtout les massifs français où des partenaires ont saisi les zones.
 - **Effort estimé** : petit à moyen
 
+**Choix de l'utilisateur sur les aperçus, 2026-12-09** (page de choix, mot pour mot ; transmis à la session le jour même) :
+
+1. un ou deux calques de réseau : a, un calque, deux modes
+2. couleurs du réseau sur la carte : a, bleus et hachures rouges
+3. quel opérateur afficher d’office : a, celui de la carte SIM
+4. zones de quiétude hors période : a, contour gris pointillé
+5. mois des zones de quiétude : a, mois en cours, réglable
+6. itinéraire qui traverse une zone : a, alerte avec « Éviter »
+7. réseau hors des zones enregistrées : a, à la demande, avec le poids
+8. où ajouter les deux calques : a, groupe « Données ouvertes » — Crée moi un nouveau groupe de carte en favorie en plus de été et hiver, et nomme le couverture, il prendra en compte tout les nouveautés mis en place
+9. pastille de légende sur la carte : a, une pastille sous les boîtes — nous avons plusieurs carte, couverture réseau, risque avalanche, ombre soleil, wone quiétude, donc 1 pastile nommé "légende" qui ouvre la légende de toute les couverture
+10. réseau le plus proche : b, la ligne du réseau seule — cliquable pour plus d'option comme réseau le plus proche
+11. membre silencieux sans réseau : a, dire « sans réseau »
+12. alerte à l’entrée d’une zone : a, option, éteinte d’office
+13. source des données du réseau : a, GitHub prépare les données
+14. mode du réseau à l’ajout : a, ARCEP si enregistrée, sinon calcul
+15. accord ou licence de Biodiv’Sports : b, publier en citant la source
+
+Les notes des 8, 9 et 10 se dessinent d'abord en aperçu. Le favori « Couverture » (8) et la pastille « légende » (9)
+réunissent aussi le risque d'avalanche (`p41-pente-zone`) et l'ombre du soleil (`p41-relief`) : cette session les
+dessine, avec les légendes de ces deux sessions, qui en sont prévenues. Sa question 16 (les captures sur le SCAN 25)
+a sa réponse dans la règle 11 du § 2.
+
 ### 3.7 `p41-waypoints` : P41.14 (A10) et P41.15 (A13)
 
 Mots de l'utilisateur sur A10 : « Et pouvoir partager le waypoints la photo ».
@@ -325,6 +442,7 @@ Mots de l'utilisateur sur A10 : « Et pouvoir partager le waypoints la photo ».
 #### Proposition A10 — Photos sur les waypoints
 
 - **Aujourd'hui** : Un waypoint n’a ni photo ni note ; les liens d’un GPX sont gardés mais jamais montrés.
+  - Correction du Master, 2026-12-08 : la note existe déjà, c'est la description du waypoint (« + Ajouter une description » dans « Modifier le waypoint », affichée par sa fiche) ; il ne lui manque que les photos.
 - **Proposition** : Joindre des photos (appareil photo ou galerie) à un waypoint, avec la direction de prise de vue dessinée en cône sur la carte.
 - **Exemple** : Repérer un passage, signaler un arbre tombé, montrer le point de rendez-vous.
 - **Effort estimé** : moyen
@@ -334,6 +452,27 @@ Mots de l'utilisateur sur A10 : « Et pouvoir partager le waypoints la photo ».
 - **Aujourd'hui** : On ne peut pas créer une trace, un itinéraire ou un waypoint depuis la bibliothèque, ni purger les tuiles stockées d’une zone précise.
 - **Proposition** : Ajouter ces deux gestes.
 - **Effort estimé** : petit
+
+**Choix de l'utilisateur sur les aperçus, 2026-12-09** (page de choix, mot pour mot ; transmis à la session le jour même) :
+
+1. photos dans la fiche : a, bande de vignettes
+2. l’appareil photo : b, appareil du téléphone
+3. taille des photos gardées : b, l’original, 3 à 12 Mo
+4. photos dans la galerie : pas de choix — Prise avec l'app photo du téléphone, donc dossier dans la gallerie
+5. quand dessiner les cônes : a, pastille, cônes au toucher — Les côtes apparaise à un certain zoom, 17
+6. d’où part le cône : a, lieu de prise de vue
+7. partager hors de ToolMap : a, feuille à quatre lignes
+8. fichier avec les photos : a, fichier KMZ avec les photos
+9. photo envoyée au groupe : a, petite photo dans le point
+10. limite par membre : a, 10 par membre
+11. photos dans la sauvegarde : a, ligne « Photos » à part
+12. position dans les photos partagées : a, oui, avec leur position
+13. créer depuis la bibliothèque : a, bouton « Nouveau » + feuille
+14. position du waypoint créé : a, position, sinon centre
+15. effacer les tuiles d’une zone : a, deux entrées
+16. couleur de l’effacement : a, pétrole, comme le reste
+
+La 4 est restée « sans réponse » avec une note : les notes des 4 et 5 se dessinent d'abord en aperçu.
 
 ### 3.8 `p41-interface` : P41.16 (A7) et P41.17 (A12)
 
@@ -377,6 +516,15 @@ question 12 suit la 5 ; transmis à la session le jour même) :
 10. l’accueil qui s’efface : C, illustrations téléchargées puis effacées — Fait un tuto plus élaborer au lancement de l'app puisque l'application est générallement lancé juste après avoir été télécharger (soit pendant qu'on est dans une zone couvert de réseau). Et garde la réponse A pour un petit guide permanent comme rappel pour ceux qui aurait oublié
 11. qui voit l’accueil : A, première installation, avec « Revoir l’accueil »
 ```
+
+**Choix de l'utilisateur sur les aperçus, 2026-12-09** (page de choix, mot pour mot ; transmis à la session le jour même) :
+
+13. les fonctions du tuto : a, les six, environ une minute
+14. comment montrer où est quoi : a, surbrillance, le reste assombri
+15. le petit guide permanent : a, la page « Où est quoi »
+16. la ligne du guide dans « Plus » : a, « Guide des fonctions »
+17. les cartes des illustrations : a, cartes libres partout
+18. les réglages du mode nuit : a, les deux images conviennent
 
 ### 3.9 `p41-mise-a-jour` : P41.18 (A1), P41.19 (A2) et P41.20 (A14)
 
@@ -429,6 +577,16 @@ question 12 suit la 5 ; transmis à la session le jour même) :
 
 Lecture du Master pour la 7, transmise à la session et dite à l'utilisateur : avant d'installer une mise à jour,
 l'application vérifie qu'elle convient au téléphone.
+
+
+**Choix de l'utilisateur sur les aperçus, 2026-12-09** (page de choix, mot pour mot ; transmis à la session le jour même) :
+
+8. les nouveaux textes avec émojis : b, à reprendre — Le format est bon, les icons seront à me faire validé avant release
+9. un téléphone trop ancien : a, un bandeau, une fois — Et envoie un ticket sur github avec le modèle et sa version qui échoue afin que nous ayons un suivi des échecs
+10. « Partager l’app », téléphone ancien : a, en plus, « Envoyer ma version »
+
+Les notes des 8 et 9 passent dans la spec ; la 8 demande que les icônes soient validées par l'utilisateur avant la
+release, et le ticket de la 9 suit `docs/specs/problems.md` (rien de privé).
 
 ## 4. Après la conception
 
