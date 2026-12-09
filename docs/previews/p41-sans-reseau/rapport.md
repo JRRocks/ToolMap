@@ -981,4 +981,13 @@ défaut de Material 3, que `Theme.kt` ne change pas d'après sa lecture) et les 
 d'envoi en thème sombre, dessinées blanches : à voir sur l'émulateur ; l'aspect de la feuille de partage d'Android
 (`actuel-partage-android`, `n12-1e`, schémas) selon le téléphone ; tout ce que liste le § 16.
 
+**Fusion de la branche de conception** (demandée par la session maître, commit `645afb1`) :
+`origin/conception/groupes-hierarchiques` est fusionnée dans cette branche. Elle retire les 65 images aux cartes de la clé
+`ign_scan_ws` encore au bout de la branche (`design-images`, `p17-format-sans-place`, `p20-images`, `p24-images`, `p26`,
+`p28`, `p39-groupes`) et remplace les pages dont les images intégrées les montraient (`docs/previews/IMAGES-RETIREES.md`) ;
+le journal, le plan et le reste viennent tels quels de la branche de conception. Seul conflit :
+`docs/previews/p41-captures/README.md`, pris de la branche de conception. Aucun fichier de cette conception ne change, ni
+`version.properties` ; aucune capture qu'utilisent les aperçus n'est modifiée (10 captures nouvelles, inutilisées ici) ;
+la page charge toujours ses 23 fonds ; `.conception-privee` gardé.
+
 Conception prête, en attente des choix
