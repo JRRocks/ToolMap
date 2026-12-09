@@ -1,22 +1,32 @@
 #!/usr/bin/env python3
 """Map backgrounds of the P41.1 / P41.2 previews, made from the real captures of the app (docs/previews/p41-captures).
 
-The base is rando-hiver-z14-reference.jpg: the favourite « Rando Hiver » at Le Tour (1080 x 2400 px, 420 dpi,
-411 x 914 dp). The other z14 shots have the same framing, boxes and buttons: IGN Pentes hidden and at 100 %, SnowBase
-Map hidden and at all altitudes, « Mode nuit ». So the previews compute nothing the app would not:
-- the chrome (pills, ring, + − ⇄, bottom bar) is cut out exactly: the night shot darkens the map, not the chrome,
-  which gives its opacity on every edge and shadow (chrome_alpha);
-- IGN Pentes at any opacity is the shot without it plus that opacity times (the shot at 100 % minus the shot without
-  it): the layer's own opacity rule (checked against the reference, at 30 %);
-- SnowBase Map above any limit is, pixel by pixel, the shot without it or the shot at all altitudes;
+No image shows the SCAN 25 of the IGN (rule 11 of docs/plan-propositions-2026-12.md, 2026-12-09): the previews show
+« Rando Hiver » with OpenStreetMap as its bottom map, as in the capture cartes-et-calques-rando-hiver-modifie, and
+SnowBase Map at all altitudes, as in the capture rando-hiver-z14-snowbase-toutes-altitudes (1080 x 2400 px, 420 dpi,
+411 x 914 dp, at Le Tour), which covers the whole map: nothing of the map below it shows. Where the subject is the
+altitude limit of SnowBase Map, the map below it shows: OpenStreetMap, whose tiles this session cannot fetch (every tile
+server is closed to it), so the app's white, as where a map has no tile.
+
+The captures that show the SCAN 25 left the repository; they stay in the git history (HISTORY), and these scripts read
+there only what other layers draw over it: the chrome (pills, ring, + − ⇄, bottom bar), the panels, IGN Pentes, the
+traces and the pistes. So the previews compute nothing the app would not:
+- the chrome is cut out exactly: the night shot darkens the map, not the chrome, which gives its opacity on every edge
+  and shadow (chrome_alpha);
+- IGN Pentes is opaque: it covers a pixel with one of its four colours or not at all; its coverage comes from the
+  shots without it and at 100 % (free_layers), and any opacity is its own rule (checked at 30 %);
+- the traces and pistes are what the shot with the SCAN 25 everywhere and the one with SnowBase Map everywhere have in
+  common (they are drawn over both);
 - what is new (slope, aspect, zones, the risk layer) is computed from the Terrarium elevations, georeferenced on the
   shots (13.3 m per dp at zoom 14: zoom 13 + log2(2.625) in 256 px tiles; centre 45.97860, 6.95670, 1854 m).
-The zoom 11 and 10 shots (Chamonix, Chamonix – Zermatt) give their own map, pills, ring and buttons.
+The zoom 11 and 10 shots (Chamonix, Chamonix – Zermatt) give their own pills, ring and buttons; at zoom 11, below the
+limit of SnowBase Map, the app's white (the SCAN 25 of France taken out); at zoom 10, the maps are drawn.
 
     python3 real_maps.py <out dir> [all|assets|maps|synthetic]   # backgrounds and pieces for preview_screens.py
 """
 import math
 import os
+import subprocess
 import sys
 
 import numpy as np
@@ -59,8 +69,33 @@ DIALOG_SHOT = "stockage-tout-effacer-confirmation.jpg"
 # Capture, terrain, chrome
 # ---------------------------------------------------------------------------------------------------------------
 
+# The captures that show the SCAN 25 left docs/previews/p41-captures (rule 11): read in the git history, at the last
+# commit that has them, and kept in the cache.
+HISTORY = "b60d2b3a80dca1236f68e539ab270758638f9786"
+REMOVED = ["rando-hiver-z10-chamonix-zermatt.jpg", "rando-hiver-z11-chamonix.jpg", "rando-hiver-z14-ign-pentes-100.jpg",
+           "rando-hiver-z14-mode-nuit.jpg", "rando-hiver-z14-reference.jpg", "rando-hiver-z14-sans-ign-pentes.jpg",
+           "rando-hiver-z14-sans-snowbase.jpg", "rando-hiver-z14.jpg", "conditions-zoom-altitude-et-ou.jpg",
+           "conditions-zoom-altitude-sombre.jpg", "conditions-snowbase.jpg", "cartes-et-calques-rando-hiver.jpg",
+           "fiche-ign-pentes.jpg", "dialogue-zoom-du-calque.jpg", "croquis-forme-zone.jpg"]
+
+
+def capture_path(name):
+    path = os.path.join(CAPS, name)
+    if os.path.exists(path):
+        return path
+    cached = os.path.join(CACHE, "captures", name)
+    if not os.path.exists(cached):
+        os.makedirs(os.path.dirname(cached), exist_ok=True)
+        data = subprocess.run(["git", "-C", ROOT, "show", f"{HISTORY}:docs/previews/p41-captures/{name}"],
+                              check=True, capture_output=True).stdout
+        with open(cached + ".part", "wb") as f:
+            f.write(data)
+        os.replace(cached + ".part", cached)
+    return cached
+
+
 def capture(name):
-    return np.asarray(Image.open(os.path.join(CAPS, name)).convert("RGB")).astype(np.float32)
+    return np.asarray(Image.open(capture_path(name)).convert("RGB")).astype(np.float32)
 
 
 def terrain():
@@ -259,6 +294,101 @@ def shot_at_other_zoom(name):
     return Shot(name, stretch(a), chrome_region(pill2_right=PILLS[1][2] + shift), stretch(chrome_premultiplied()))
 
 
+FREE_SHOT = "rando-hiver-z14-snowbase-toutes-altitudes.jpg"  # SnowBase Map at all altitudes: no SCAN 25 shows
+IGN_SEEDS = [(248, 232, 8), (248, 112, 24), (232, 8, 8), (200, 136, 184)]  # 30–35°, 35–40°, 40–45°, 45° and more
+
+
+def free_layers():
+    """The layers of « Rando Hiver » that are free maps, at the z14 framing, without the SCAN 25 (rule 11):
+    S: what lies under IGN Pentes with SnowBase Map at all altitudes (SnowBase Map, the pistes and traces over it):
+       the free shot, IGN Pentes taken out;
+    V: what lies under IGN Pentes where SnowBase Map is hidden: the traces and pistes over the app's white (the
+       bottom map, OpenStreetMap, has no tile here);
+    a, P: IGN Pentes, opaque: its coverage (0 to 1) and colour. Over the same map, the shot at 100 % is that map or
+       one of the four colours (P), mixed only on the edges: a is the share of the colour that explains the shot.
+    Of the removed shots (IGN Pentes at 0 and 100 %, the SCAN 25 everywhere), nothing is kept where IGN Pentes, the
+    traces and the pistes draw nothing. Cached: the shots take a while to clean."""
+    path = os.path.join(CACHE, "free-layers-z14.npz")
+    if "free" in _MEMO:
+        return _MEMO["free"]
+    if os.path.exists(path):
+        d = np.load(path)
+        _MEMO["free"] = {k: d[k] for k in d.files}
+        return _MEMO["free"]
+    from scipy import ndimage
+    sans, full = Shot("rando-hiver-z14-sans-ign-pentes.jpg"), Shot("rando-hiver-z14-ign-pentes-100.jpg")
+    s0, sall = Shot("rando-hiver-z14-sans-snowbase.jpg"), Shot(FREE_SHOT)
+    d = full.map - sans.map
+    mag = np.abs(d).max(-1)
+    # The four colours, as the shot draws them (JPEG): medians of the pixels plainly of each.
+    pal = np.array(IGN_SEEDS, np.float32)
+    sel = mag > 80
+    sel[:330] = False
+    sel[NAV_TOP:] = False
+    px = full.map[sel]
+    for _ in range(3):
+        dist = np.linalg.norm(px[:, None, :] - pal[None], axis=2)
+        k = dist.argmin(1)
+        near = dist[np.arange(len(px)), k] < 60
+        pal = np.array([np.median(px[near & (k == j)], axis=0) for j in range(len(pal))], np.float32)
+    best_a = np.zeros((H, W), np.float32)
+    best_r = np.full((H, W), 1e9, np.float32)
+    best_p = np.zeros((H, W), np.int8)
+    for j, colour in enumerate(pal):
+        v = colour[None, None, :] - sans.map
+        share = np.clip((d * v).sum(-1) / np.maximum((v * v).sum(-1), 1.0), 0, 1)
+        r = np.linalg.norm(d - share[..., None] * v, axis=-1)
+        better = r < best_r
+        best_a, best_r = np.where(better, share, best_a), np.where(better, r, best_r)
+        best_p = np.where(better, j, best_p)
+    a = np.where(mag < 14, 0.0, best_a).astype(np.float32)  # under 14: JPEG noise
+    # Inside a patch, the shot's own pixel (a mix of two neighbouring colours on their border); on its edge, where the
+    # shot is partly the map below, the colour alone.
+    P = np.where((a >= 0.97)[..., None], full.map, pal[best_p]).astype(np.float32)
+    # SnowBase Map everywhere, under IGN Pentes: the free shot is (1 − 0.3 a) S + 0.3 a P.
+    keep = 1.0 - IGN_OPACITY * a
+    S = (sall.map - IGN_OPACITY * a[..., None] * P) / np.maximum(keep, 0.3)[..., None]
+    # Traces and pistes: drawn over both maps, so the same on the shot with the SCAN 25 everywhere and on the free
+    # one (IGN Pentes is over them on both); coloured (traces, pistes) or dark (lifts, icons); specks taken out.
+    x = (s0.map + sall.map) / 2.0
+    xl = (x - IGN_OPACITY * a[..., None] * P) / np.maximum(keep, 0.3)[..., None]
+    same = np.abs(s0.map - sall.map).max(-1) < 16
+    line = same & ((xl.max(-1) - xl.min(-1) > 70) | (xl.mean(-1) < 110))
+    lab, n = ndimage.label(line)
+    sizes = ndimage.sum(line, lab, range(1, n + 1))
+    line = np.isin(lab, np.nonzero(sizes >= 8)[0] + 1)
+    edge = np.clip(ndimage.gaussian_filter(line.astype(np.float32), 0.6) * 1.6, 0, 1) * 0.6
+    cov = np.where(line, 1.0, edge)
+    idx = ndimage.distance_transform_edt(~line, return_indices=True)[1]
+    V = 255.0 + cov[..., None] * (xl[idx[0], idx[1]] - 255.0)
+    out = {"S": S.astype(np.float32), "V": V.astype(np.float32), "a": a, "P": P, "pal": pal,
+           "scan": s0.map.astype(np.float32), "free": sall.map.astype(np.float32)}
+    np.savez_compressed(path, **out)
+    _MEMO["free"] = out
+    return out
+
+
+def compose(opacity, snow=None):
+    """IGN Pentes at [opacity] (number or per pixel) over SnowBase Map at all altitudes, or only where [snow] (0 to 1
+    per pixel): elsewhere, the traces and pistes over the app's white."""
+    fl = free_layers()
+    base = fl["S"] if snow is None else snow[..., None] * fl["S"] + (1.0 - snow[..., None]) * fl["V"]
+    o = np.broadcast_to(np.asarray(opacity, np.float32), (H, W))[..., None] * fl["a"][..., None]
+    return base + o * (fl["P"] - base)
+
+
+def scan_share(x, where=None):
+    """Share of the pixels of [x] (a map, chrome taken out) that are the SCAN 25: as on the shot with the SCAN 25
+    everywhere, where that one differs from the free one (so neither a trace, nor a piste, nor IGN Pentes) and is
+    not white (the white of its paper is the white the app shows without a map)."""
+    fl = free_layers()
+    own = (np.abs(fl["scan"] - fl["free"]).max(-1) > 40) & (fl["scan"].min(-1) < 230)
+    if where is not None:
+        own &= where
+    hit = own & (np.abs(x - fl["scan"]).max(-1) < 12)
+    return hit.sum() / max(own.sum(), 1)
+
+
 def soft_step(value, limit, width=8.0):
     return np.clip((value - limit) / width + 0.5, 0, 1).astype(np.float32)
 
@@ -362,99 +492,110 @@ def draw_all(out):
     tr = terrain()
     a, region = chrome_alpha()
     ref = Shot(REF)
-    sans, full = Shot("rando-hiver-z14-sans-ign-pentes.jpg"), Shot("rando-hiver-z14-ign-pentes-100.jpg")
-    s0, sall = Shot("rando-hiver-z14-sans-snowbase.jpg"), Shot("rando-hiver-z14-snowbase-toutes-altitudes.jpg")
+    free = Shot(FREE_SHOT)
     night = Shot(NIGHT_SHOT)
-    cc = capture("cartes-et-calques-rando-hiver.jpg")
+    cc = capture("cartes-et-calques-rando-hiver.jpg")  # only its bottom bar, « Cartes » lit
+    fl = free_layers()
     deg = np.degrees(np.arctan(tr["t"]))
     print(f"  centre: {tr['elev'][1200, 540]:.0f} m, {deg[1200, 540]:.1f}°, sector {sp.SECTORS[tr['sector'][1200, 540]]}")
-    free = ~region
+    clear = ~region
+    m1550 = soft_step(tr["elev"], 1550.0)
+    above = clear & (m1550 > 0.99)
+    below = clear & (m1550 < 0.01)
+    today = free.map  # the free shot: IGN Pentes at 30 % over SnowBase Map at all altitudes
+    print(f"  check, IGN Pentes at 30 % over SnowBase Map: {np.abs(compose(IGN_OPACITY) - today)[clear].mean():.1f}"
+          f" / 255 from the free shot")
+    print(f"  check, SnowBase Map from 1550 m: {np.abs(compose(IGN_OPACITY, m1550) - ref.map)[above].mean():.1f} / 255"
+          f" from the reference above 1550 m; below, white, traces and pistes: SCAN 25 on "
+          f"{scan_share(compose(IGN_OPACITY, m1550), below) * 100:.2f} % of its own pixels (reference: "
+          f"{scan_share(ref.map, below) * 100:.0f} %)")
+    shares = {}
 
-    def ign_at(opacity):
-        return sans.map + np.broadcast_to(opacity, (H, W))[..., None] * (full.map - sans.map)
-
-    def snow_above(mask):
-        return s0.map + mask[..., None] * (sall.map - s0.map)
-
-    print(f"  check, IGN Pentes at 30 %: {np.abs(ign_at(IGN_OPACITY) - ref.map)[free].mean():.1f} / 255 from the "
-          f"reference (without it: {np.abs(sans.map - ref.map)[free].mean():.1f})")
-    print(f"  check, SnowBase from 1550 m: {np.abs(snow_above(soft_step(tr['elev'], 1550.0)) - ref.map)[free].mean():.1f}"
-          f" / 255 from the reference (at all altitudes: {np.abs(sall.map - ref.map)[free].mean():.1f})")
+    def save(img_map, name, shot=ref, x=None, base=None):
+        """[shot] with the map [img_map]: the free layers and what the preview computes, nothing else."""
+        save_jpeg(shot.with_map(img_map) if x is None else x, out, name)
 
     def lit(img, other):
         r = img.copy()
         r[NAV_TOP:] = other[NAV_TOP:]
         return r
 
-    # Today, and with the « Cartes » tab lit.
-    save_jpeg(ref.img, out, "rh.jpg")
-    save_jpeg(lit(ref.img, cc), out, "rh-cartes.jpg")
+    # Today (the free shot itself), and with the « Cartes » tab lit.
+    save_jpeg(free.img, out, "rh.jpg")
+    save_jpeg(lit(free.img, cc), out, "rh-cartes.jpg")
+    # Today, SnowBase Map from 1550 m as in the favourite: below, the app's white (the panels of 01 and 09).
+    save(compose(IGN_OPACITY, m1550), "rh-1550.jpg")
 
     # Q1: IGN Pentes (montagne) with the conditions of the example: slopes of 35° and more, NW to E faces.
     keep = sp.slope_alpha(tr["t"], 35.0) * sp.aspect_alpha(tr["sector"], BULLETIN["exposed"])
-    save_jpeg(ref.with_map(ign_at(IGN_OPACITY * keep)), out, "rh-ign-conditions.jpg")
+    save(compose(IGN_OPACITY * keep), "rh-ign-conditions.jpg")
 
     # Q3: the risk layer on top of « Rando Hiver ».
     for name in ("A", "B", "C"):
         rgba = risk(tr, name, checker=8 if name == "A" else None)
-        save_jpeg(ref.with_map(over(ref.map, rgba)), out, f"rh-risque-{name}.jpg")
+        save(over(today, rgba), f"rh-risque-{name}.jpg", base=today)
     rgba = sp.risk_rgba(tr["elev"], tr["t"], tr["sector"], BULLETIN, "E")
-    save_jpeg(ref.with_map(over(ref.map, rgba)), out, "rh-risque-E.jpg")
+    save(over(today, rgba), "rh-risque-E.jpg", base=today)
 
     # Q6 A (= Q3 D): IGN Pentes at 75 % / 55 % on the faces of the bulletin, 30 % elsewhere.
     lv = level_map(tr)
     exposed = sp.aspect_alpha(tr["sector"], BULLETIN["exposed"])
     top = (lv == BULLETIN["above"]).astype(np.float32)
     opacity = IGN_OPACITY + exposed * (0.45 * top + 0.25 * (1 - top))
-    save_jpeg(ref.with_map(ign_at(opacity)), out, "rh-ign-bulletin.jpg")
+    save(compose(opacity), "rh-ign-bulletin.jpg")
     # Q6 B: the same opacities, IGN Pentes in the colour of the level where it is drawn.
-    drawn = np.clip(np.linalg.norm(full.map - sans.map, axis=-1) / 60.0, 0, 1)
-    colours = sans.map.copy()
+    colours = np.zeros((H, W, 3), np.float32)
     for level in (2, 3):
         colours[lv == level] = sp.PALETTES["B"][level]
-    x = sans.map + (opacity * drawn)[..., None] * (colours - sans.map)
-    save_jpeg(ref.with_map(x), out, "rh-ign-niveaux.jpg")
+    save(fl["S"] + (opacity * fl["a"])[..., None] * (colours - fl["S"]), "rh-ign-niveaux.jpg", base=fl["S"])
 
     # Q4 B: only the faces of the bulletin. No valid bulletin: grey slopes.
-    save_jpeg(ref.with_map(over(ref.map, risk(tr, "B", other_alpha=0.0))), out, "rh-risque-versants.jpg")
+    save(over(today, risk(tr, "B", other_alpha=0.0)), "rh-risque-versants.jpg", base=today)
     # Q5 B and C: the morning of the example (2 everywhere, 3 above 2200 m from noon).
     morning = dict(BULLETIN, above=2)
-    save_jpeg(ref.with_map(over(ref.map, risk(tr, "B", bulletin=morning))), out, "rh-risque-matin.jpg")
-    save_jpeg(ref.with_map(over(ref.map, grey_slopes(tr))), out, "rh-sans-bulletin.jpg")
+    save(over(today, risk(tr, "B", bulletin=morning)), "rh-risque-matin.jpg", base=today)
+    save(over(today, grey_slopes(tr)), "rh-sans-bulletin.jpg", base=today)
 
     # Night mode: the night shot, its map with the risk layer, darkened like the rest of the map.
-    risk_b = over(ref.map, risk(tr, "B"))
-    save_jpeg(night.with_map(NIGHT_FACTOR * risk_b), out, "rh-nuit.jpg")
+    risk_b = over(today, risk(tr, "B"))
+    save(risk_b, "rh-nuit.jpg", x=night.with_map(NIGHT_FACTOR * risk_b), base=today)
     # Dark theme: the shot of the panel in dark theme has the same map, pixel for pixel, and the same pills and ring
     # (same opacity as the light ones); its + − ⇄ are lifted by the panel: they are put back at their place.
-    save_jpeg(dark_screen(ref, risk_b), out, "rh-sombre.jpg")
-    save_jpeg(lit(ref.with_map(risk_b), cc), out, "rh-risque-B-cartes.jpg")
+    save(risk_b, "rh-sombre.jpg", x=dark_screen(ref, risk_b), base=today)
+    save(risk_b, "rh-risque-B-cartes.jpg", x=lit(ref.with_map(risk_b), cc), base=today)
 
-    # Q7 A: SnowBase Map above the snow of the bulletin, face by face.
-    snow = snow_above(soft_step(tr["elev"], snow_limit(tr)))
-    save_jpeg(ref.with_map(snow), out, "rh-neige.jpg")
+    # Q7 A: SnowBase Map above the snow of the bulletin, face by face; below, the bottom map (white here).
+    snow = soft_step(tr["elev"], snow_limit(tr))
+    save(compose(IGN_OPACITY, snow), "rh-neige.jpg")
     # Q8 A: « Rando Hiver » once the bulletins are set, both at once: IGN Pentes at the opacity of Q6 A over SnowBase
-    # Map above the snow of Q7 A (« Cartes » tab lit), and with the risk layer added on top. The snow shots carry
-    # IGN Pentes at 30 %: the rest of its opacity is added with the difference of the shots at 100 % and without it
-    # (exact where the snow is the reference's, IGN Pentes being on top of SnowBase Map).
-    rando = snow + (opacity - IGN_OPACITY)[..., None] * (full.map - sans.map)
-    save_jpeg(lit(ref.with_map(rando), cc), out, "rh-bulletin-cartes.jpg")
-    save_jpeg(lit(ref.with_map(over(rando, risk(tr, "B"))), cc), out, "rh-risque-B-bulletin-cartes.jpg")
+    # Map above the snow of Q7 A (« Cartes » tab lit), and with the risk layer added on top.
+    rando = compose(opacity, snow)
+    save(rando, "rh-bulletin-cartes.jpg", x=lit(ref.with_map(rando), cc))
+    save(over(rando, risk(tr, "B")), "rh-risque-B-bulletin-cartes.jpg",
+         x=lit(ref.with_map(over(rando, risk(tr, "B"))), cc), base=rando)
 
     # Q10: IGN Pentes only inside a zone of « Croquis », or only inside the Mont-Blanc massif (with its outline).
     inside = polygon_px_mask(ZONE_PX)
-    save_jpeg(ref.with_map(ign_at(IGN_OPACITY * inside)), out, "rh-zone-forme.jpg")
+    save(compose(IGN_OPACITY * inside), "rh-zone-forme.jpg")
     lon_lat = [px_to_lonlat(tr, x, y) for x, y in ZONE_PX]
     print("  zone:", ", ".join(f"{lat:.5f} {lon:.5f}" for lon, lat in lon_lat))
     import preview_images as pi
     regions = pi.load_regions("eaws-FR_micro-regions.geojson.json")
     x0, y0 = int(tr["x0"]), int(tr["y0"])
     fr03 = sp.polygon_mask(regions["FR-03"], ZOOM, x0, y0, W, H, 3)
-    img = Image.fromarray(np.clip(ign_at(IGN_OPACITY * fr03) + 0.5, 0, 255).astype(np.uint8))
+    img = Image.fromarray(np.clip(compose(IGN_OPACITY * fr03) + 0.5, 0, 255).astype(np.uint8))
     pi.draw_outline(img, regions["FR-03"], ZOOM, x0, y0, (22, 58, 74, 235), width=6)
-    save_jpeg(ref.with_map(np.asarray(img).astype(np.float32)), out, "rh-massif.jpg")
-    gone = (np.abs(full.map - sans.map).sum(-1) > 60) & (fr03 < 0.5)
+    save(np.asarray(img).astype(np.float32), "rh-massif.jpg", base=compose(IGN_OPACITY * fr03))
+    gone = (fl["a"] > 0.5) & (fr03 < 0.5)
     print(f"  massif: IGN Pentes taken out on {gone[340:900].mean() * 100:.1f} % of the rows 130 to 343 dp")
+    # Every map above is made of the free layers (S, V, IGN Pentes), of the free shot and of what the preview computes
+    # (risk, grey slopes, outlines): so they are checked, not each image (the colours of a computed layer can match
+    # one of the SCAN 25 by chance).
+    for name, layer in (("SnowBase Map, traces, pistes (S)", fl["S"]), ("traces and pistes on white (V)", fl["V"]),
+                        ("free shot", today)):
+        shares[name] = scan_share(layer, clear)
+        print(f"  SCAN 25 in {name}: {shares[name] * 100:.3f} % of its own pixels")
+    assert max(shares.values()) < 0.001, "a free layer still shows the SCAN 25"
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -490,18 +631,61 @@ def write_assets(out):
     save_png(alerts[2340:], out, "barre-gestes.png")
     # The number keyboard under a dialog.
     save_png(dialog[1515:], out, "clavier.png")
-    # Thumbnails of the five maps of « Rando Hiver » (with their turquoise ring) and of the favourite chips.
-    for i, name in enumerate(["ign-pentes", "traces-ski", "pistes", "snowbase", "scan25"]):
-        y = 1281 + 147 * i
-        save_png(cc[y:y + 94, 158:252], out, f"vignette-{name}.png")
+    # Thumbnails of the five maps of « Rando Hiver » (with their turquoise ring), from the capture where OpenStreetMap
+    # is its bottom map (the SCAN 25's thumbnail is not shown, rule 11), and of the favourite chips.
+    modified = capture("cartes-et-calques-rando-hiver-modifie.jpg")
+    for i, name in enumerate(["ign-pentes", "traces-ski", "pistes", "snowbase", "osm"]):
+        y = 1127 + 147 * i
+        save_png(modified[y:y + 94, 158:252], out, f"vignette-{name}.png")
     save_png(fiche[1040:1186, 74:220], out, "vignette-ign-pentes-grande.png")
     save_png(cc[1073:1161, 62:358], out, "puce-rando-ete.png")
     save_png(cc[1073:1161, 371:711], out, "puce-rando-hiver.png")
     # The favourite once changed: dotted chip with a dot, and « Mettre à jour » / « + Nouveau… ».
-    modified = capture("cartes-et-calques-rando-hiver-modifie.jpg")
     save_png(modified[919:1009, 371:752], out, "puce-rando-hiver-modifie.png")
     save_png(modified[1864:1980, 50:1030], out, "boutons-favori-modifie.png")
     catalogue_base(out)
+    today_shots(out)
+
+
+def recompose(name, x, ref):
+    """The capture [name], a panel or a sheet over the reference's map (same framing, same layers), with that map
+    replaced by [x]. Per pixel, the share k of the map that the capture lets through: 1 where it shows the map, less
+    under a shadow (the same share on the three channels), 0 on what is opaque (a panel, a button, a pill); the
+    capture + k × (x − map). So the panels, buttons and their shadows stay as the app drew them."""
+    from scipy import ndimage
+    cap = capture(name)
+    m = ref.map
+    k = np.clip((cap * m).sum(-1) / np.maximum((m * m).sum(-1), 1.0), 0, 1)
+    resid = np.abs(cap - k[..., None] * m).max(-1)
+    k = np.where(resid < 14, k, 0.0)
+    k = ndimage.median_filter(k, size=3)  # single pixels where the map and the panel happen to agree
+    k[NAV_TOP - 4:] = np.where(np.abs(cap - m)[NAV_TOP - 4:].max(-1) < 10, 1.0, 0.0)
+    return cap + k[..., None] * (x - m), k
+
+
+def today_shots(out):
+    """The captures of today shown whole (01, 09, 18): free ones copied; the others, a panel or a sheet over the
+    reference's map, with their map replaced by the free one: SnowBase Map from 1550 m (white below, as the app shows
+    a map without tiles) for the panels of SnowBase Map; at all altitudes for the sheet of IGN Pentes."""
+    import shutil
+    for name in ("rando-hiver-z14-snowbase-toutes-altitudes", "cartes-et-calques-rando-hiver-modifie",
+                 "menu-point-central"):
+        shutil.copyfile(capture_path(name + ".jpg"), os.path.join(out, f"cap-{name}.jpg"))
+        print(f"  cap-{name}.jpg")
+    tr = terrain()
+    ref = Shot(REF)
+    m1550 = soft_step(tr["elev"], 1550.0)
+    maps = {"conditions-zoom-altitude-et-ou": compose(IGN_OPACITY, m1550),
+            "conditions-snowbase": compose(IGN_OPACITY, m1550),
+            "fiche-ign-pentes": compose(IGN_OPACITY)}
+    for name, x in maps.items():
+        img, k = recompose(name + ".jpg", x, ref)
+        shown = k > 0.5
+        share = scan_share(img, shown & ~chrome_region())
+        save_jpeg(img, out, f"rc-{name}.jpg")
+        print(f"    map shown on {shown[:NAV_TOP].mean() * 100:.0f} % of the screen; SCAN 25 on {share * 100:.3f} % "
+              f"of its own pixels")
+        assert share < 0.001, name + " still shows the SCAN 25"
 
 
 def catalogue_base(out):
@@ -644,11 +828,22 @@ def draw_synthetic(out):
     s = pi.Scene(45.92370, 6.86940, app_zoom_to_tiles(11), w=W, h=H)
     white = z11.map.min(-1) > 238
     low = s.elev < 1550
-    print(f"  zoom 11 check: {np.mean(white[~z11.region] == low[~z11.region]) * 100:.0f} % of the pixels agree "
+    countries = pi.load_countries("FRA")
+    france = s.mask(countries["FRA"], supersample=2) > 0.5
+    outside = ~z11.region & ~france
+    print(f"  zoom 11 check: {np.mean(white[outside] == low[outside]) * 100:.0f} % of the pixels outside France agree "
           f"(white valley = under 1550 m)")
+    # Below the limit of SnowBase Map, the shot shows the SCAN 25 in France (and a little past its border): the app's
+    # white instead, as outside France, where no map of the favourite has tiles. The limit is the app's, from the
+    # elevations at its own resolution: 60 m of margin and 4 px around, so that no pixel of the SCAN 25 is left.
+    from scipy import ndimage
+    under = ndimage.binary_dilation(s.elev < 1610, iterations=4)
+    x = np.where(under[..., None], 255.0, z11.map)
+    left = (z11.map[..., 1] - z11.map[..., 0] > 18) & ~under & ~z11.region  # green: the SCAN 25's forests
+    print(f"  zoom 11, SCAN 25 taken out: {under[~z11.region].mean() * 100:.0f} % of the map white; green left on "
+          f"{left.mean() * 100:.2f} % of it")
     regions = pi.load_regions("eaws-FR_micro-regions.geojson.json", "eaws-CH_micro-regions.geojson.json",
                               "eaws-IT-23_micro-regions.geojson.json")
-    x = z11.map.copy()
     shown = {}
     for rid, rings in regions.items():
         if not s.touches(rings):
@@ -670,11 +865,12 @@ def draw_synthetic(out):
     print("  z11-massifs.jpg:", ", ".join(sorted(shown)))
 
     # Chamonix to Zermatt, zoom 10: the example's maps (a Swiss and an Italian one, which the user would add) drawn
-    # from the elevations at the shot's centre and scale, under the shot's own chrome.
+    # from the elevations at the shot's centre and scale, under the shot's own chrome. In France, the favourite's base
+    # map: OpenStreetMap in the previews, in its colours (rule of 2026-12-09: no image shows the SCAN 25).
     z10 = shot_at_other_zoom("rando-hiver-z10-chamonix-zermatt.jpg")
     s3 = pi.Scene(45.97000, 7.31000, app_zoom_to_tiles(10), w=W, h=H)
     countries = pi.load_countries("FRA", "CHE", "ITA")
-    fr, ch, it = (style(s3.elev, s3.east, s3.south) for style in (pi.style_fr, pi.style_ch, pi.style_it))
+    fr, ch, it = (style(s3.elev, s3.east, s3.south) for style in (pi.style_osm, pi.style_ch, pi.style_it))
     masks = {code: s3.mask(countries[code], supersample=3) for code in ("FRA", "CHE", "ITA")}
     rest = np.clip(1 - masks["FRA"] - masks["CHE"] - masks["ITA"], 0, 1)
     blank = 0.93 + 0.05 * sp.hillshade(s3.east, s3.south)[..., None] * np.ones(3)

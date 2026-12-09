@@ -760,4 +760,6 @@ rendu sur un téléphone (contrastes calculés, non mesurés sur un écran), le 
 capture), l'ordre de dessin des feuilles et du bandeau et le panneau au-dessus du clavier (déduits du code), le tracé
 d'une zone dans Croquis, les cartes calculées, le calendrier, les sources et les poids.
 
-Conception prête, en attente des choix
+## 20. Vos réponses du 2026-12-09 et la neuvième version
+
+En cours : les aperçus et `questions.md` suivent vos réponses ; la spec et ce paragraphe suivent au prochain envoi.

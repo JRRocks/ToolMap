@@ -186,6 +186,19 @@ def style_fr(elev, east, south):
     return np.clip(_lines(rgb, elev, 200.0, (0.62, 0.40, 0.22), 0.5), 0, 1)
 
 
+def style_osm(elev, east, south):
+    """The colours of OpenStreetMap's standard style, flat as its tiles are (no relief shading, no contours): woods
+    below the tree line, grassland above it, bare rock, then glaciers. Stands for OpenStreetMap, the base map of the
+    previews (no image shows the IGN SCAN 25 Touristique since 2026-12-09); east and south are unused."""
+    wood, grass = np.array([173, 209, 158]) / 255.0, np.array([205, 235, 176]) / 255.0
+    rock, ice = np.array([238, 229, 220]) / 255.0, np.array([221, 236, 236]) / 255.0
+    k1 = np.clip((elev - 1900.0) / 150.0, 0, 1)[..., None]
+    k2 = np.clip((elev - 2600.0) / 200.0, 0, 1)[..., None]
+    k3 = np.clip((elev - 3000.0) / 200.0, 0, 1)[..., None]
+    rgb = ((wood * (1 - k1) + grass * k1) * (1 - k2) + rock * k2) * (1 - k3) + ice * k3
+    return np.clip(rgb, 0, 1)
+
+
 def style_ch(elev, east, south):
     """White paper, strong grey-blue relief shading (stands for a swisstopo map)."""
     hs = sp.hillshade(east, south)[..., None]

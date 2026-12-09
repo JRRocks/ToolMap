@@ -11,6 +11,7 @@ font-weight:500;white-space:nowrap}
 .tag.cur{background:#E2ECEF;color:#163A4A}.tag.new{background:#14918C;color:#fff}
 .tag.reco{background:#163A4A;color:#fff}.tag.alt{background:#D3EEEC;color:#0B5B57}
 .tag.warn{background:#FBDCC2;color:#3A1E05}.tag.src{background:#F2F5F6;color:#506169;font-weight:400}
+.tag.off{background:#EEF1F2;color:#6B7B82}
 h1{font-size:18px;line-height:24px;font-weight:500;color:var(--pet);margin:0 0 10px;display:flex;gap:8px;
 align-items:baseline}
 h1 .no{flex:none;font-size:13px;font-weight:700;color:#fff;background:var(--pet);border-radius:10px;
@@ -96,6 +97,22 @@ align-items:center;padding:0 14px;color:var(--on)}
 .fld .ph{color:var(--mut);font-size:17px}
 .caret{display:inline-block;width:2px;height:22px;background:var(--pet);margin-left:1px;vertical-align:middle}
 .help{font-size:13px;line-height:18px;color:var(--mut);margin:7px 0 0 15px}
+/* a link in a dialog's text: the primary colour, underlined (the « bulletin complet » of 16, question 18) */
+.dlg .tx .lk{color:var(--pet);font-weight:500;text-decoration:underline;text-underline-offset:2.5px}
+/* the slider of « Pente minimale » (06-pente-minimale): Material 3, the slider of Opacité in a layer's sheet, with a
+tick per degree (on the active track in the colour of the inactive one, and the other way round) */
+.dsl{position:relative;height:44px;margin:10px 0 0}
+.dsl .a1{position:absolute;left:0;top:13.6px;height:16.8px;border-radius:8.4px 2px 2px 8.4px;background:var(--pet)}
+.dsl .t1{position:absolute;top:0;width:4px;height:44px;border-radius:2px;background:var(--pet)}
+.dsl .i1{position:absolute;right:0;top:13.6px;height:16.8px;border-radius:2px 8.4px 8.4px 2px;background:var(--sec)}
+.dsl i{position:absolute;top:20px;width:4px;height:4px;border-radius:2px;margin-left:-2px}
+.dval{font-size:36px;line-height:44px;font-weight:400;color:var(--pet);text-align:center}
+.dsc{display:flex;justify-content:space-between;font-size:12.5px;line-height:17px;color:var(--mut);margin-top:4px}
+/* the full bulletin (06-bulletin-complet): a page with the status bar and an app bar, like Réglages */
+.bc{position:absolute;left:0;right:0;top:88px;bottom:24px;overflow:hidden;padding:4px 0 0}
+.bc h3{font-size:14.5px;line-height:20px;font-weight:500;color:var(--pet);margin:14px 16px 3px}
+.bc p{font-size:14.5px;line-height:20.5px;color:var(--on);margin:0 16px}
+.bc .src{font-size:12.5px;line-height:17px;color:var(--mut);margin:12px 16px 0}
 /* floating sheets (Cartes et calques, a layer's sheet) */
 .sheet{position:absolute;left:12.2px;width:386.6px;bottom:100.3px;background:#fff;border-radius:18px;overflow:hidden;
 box-shadow:0 1px 5px rgba(0,0,0,.22)}

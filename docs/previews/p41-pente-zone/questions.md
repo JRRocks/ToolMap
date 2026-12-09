@@ -3,24 +3,38 @@
 Aperçus : `index.html` (toutes les images, à ouvrir dans un navigateur), une image PNG par écran dans ce dossier et
 son HTML dans `ecrans/`. Spécification : `docs/specs/slope-zone-maps.md`. Rapport : `rapport.md`.
 
-**Huitième version** (2026-12-09), après le contre-essai de la septième (83aa8a3) : noms d'image jamais coupés à
-leur tiret dans les légendes, contrastes de la question 3 donnés pour chaque échelle, avec l'exception du 5 de A,
-étiquette « Dessiné : planche » définie ci-dessous, pour `05-cases` et `18-points-cardinaux` (détail :
-`rapport.md`, § 19 ; les versions précédentes : § 15 à 18). Captures de l'application 0.4.293, 411 × 914 dp.
+**Neuvième version** (2026-12-09), après vos réponses aux seize questions : chaque réponse est notée sous sa
+question ; sur les images, les choix retenus et ceux qui ne le sont pas sont marqués ; toutes les pentes sont en
+degrés (question 2) ; deux aperçus nouveaux et deux questions nouvelles, pour le réglage de la pente minimale
+(question 4, c : question 17) et pour le lien du bulletin (question 13 : question 18). Aucune image ne montre plus
+IGN SCAN 25 Touristique (règle du 2026-12-09, ci-dessous). Détail : `rapport.md`, § 20 ; les versions précédentes :
+§ 15 à 19. Captures de l'application 0.4.293, 411 × 914 dp.
 
 Les étiquettes de chaque image suivent une seule règle, dans cet ordre (`preview_screens.py check` la vérifie) :
 
 1. **Aujourd'hui** (l'écran réel) ou **Proposé** (un écran nouveau, dessiné à sa vraie taille sur l'écran réel,
    ou une planche hors de l'écran : **Dessiné : planche**, ci-dessous).
 2. Les choix qu'elle montre, toujours avec leur lettre (« Q1-A ») : ceux des questions qui la nomment, dans leur
-   liste « Images » ou dans un de leurs choix. Après **Recommandé**, ceux que je recommande (le premier choix de leur
-   question) ; après **Variante**, les autres (`08-ign-bulletin` et `18-points-cardinaux` ont les deux). Une capture
-   d'aujourd'hui ne porte un choix que s'il est « comme aujourd'hui » (Q6-C, Q7-B, Q8-C, Q15-B).
+   liste « Images » ou dans un de leurs choix. Pour les questions auxquelles vous avez répondu : après **Retenu**,
+   votre réponse ; après **Non retenu**, les autres choix, gardés pour mémoire. Pour les questions nouvelles (17 et
+   18) : après **Recommandé**, ce que je recommande (leur premier choix) ; après **Variante**, les autres. Une
+   capture d'aujourd'hui ne porte un choix que s'il est « comme aujourd'hui » (Q6-C, Q7-B, Q8-C, Q15-B, tous non
+   retenus).
 3. Comment elle est faite : **Capture**, **Approché : carte**, **Dessiné : cartes**, **Dessiné : planche**,
    **Exemple** (ci-dessous) ; **Déconseillé** sur `05-E-couleurs`. Sans aucune de ces étiquettes, un écran
    **Proposé** est dessiné sur une capture, sans carte calculée.
 
-- **Capture** : l'écran réel, tel quel.
+**Cartes libres seulement** (votre règle du 2026-12-09) : aucune image nouvelle ne montre IGN SCAN 25 Touristique.
+Les quinze captures qui le montraient (dont huit des « rando-hiver-* ») sont retirées de la branche, l'historique
+les garde ; les aperçus en gardent les mesures et ce qui n'est pas la carte (pastilles, anneau, + − ⇄, barre du
+bas, découpés avec leur opacité exacte). Dans les aperçus, le fond de « Rando Hiver » est OpenStreetMap, comme dans
+la capture `cartes-et-calques-rando-hiver-modifie`. SnowBase Map, qui couvre tout ce qui est dessous, vient de la
+capture où elle est réglée à toutes les altitudes ; là où une image montre sa limite (1550 m, ou la neige du
+bulletin), la carte du dessous est laissée blanche : la session ne peut pas charger les tuiles d'OpenStreetMap.
+Les captures sur OpenStreetMap qui rendraient ces images exactes sont demandées dans `rapport.md`, § 20.
+
+- **Capture** : l'écran réel, tel quel. Avec **Approché : carte** (`01-actuel-conditions`, `01-actuel-fiche`,
+  `09-neige-actuel`), seule la carte, au-dessus du panneau ou de la fiche, est refaite sur des cartes libres.
 - Sur un écran **Proposé**, tout ce qui ne change pas vient d'une capture : sur les cartes, les pastilles, l'anneau
   du centre, + − ⇄ et la barre du bas sont ceux de la capture au même zoom (14, 11 ou 10), découpés avec leur
   opacité exacte (la capture en mode nuit assombrit la carte et pas eux) ; en thème sombre, pastilles, anneau et
@@ -32,31 +46,33 @@ Les étiquettes de chaque image suivent une seule règle, dans cet ordre (`previ
   dessine pas ce vert) : fond vert pâle et filet vert à gauche pour une ligne (panneau, fiche, liste des calques) ou
   un groupe (groupe « Calculées par ToolMap » du catalogue : 16, 17) ; contour vert pour un bouton (« Ajouter une
   condition »), une puce (04-C) ou un mot (19). Ne sont pas marqués les éléments entièrement nouveaux qui se voient
-  seuls : bandeaux de la carte, feuille du bulletin, onglet Réglages ▸ Avalanche, feuilles « Zone du calque »,
-  dialogues « Pente du calque », « Saison du calque » et « Risque d'avalanche », liste d'« Ajouter une condition » ;
-  leur étiquette « Proposé » et leur titre le disent.
+  seuls : bandeaux de la carte, feuille du bulletin, page du bulletin complet, onglet Réglages ▸ Avalanche, feuilles
+  « Zone du calque », dialogues « Pente du calque », « Pente minimale », « Saison du calque » et « Risque
+  d'avalanche », liste d'« Ajouter une condition » ; leur étiquette « Proposé » et leur titre le disent.
 - Sur une ligne de calque, le turquoise de l'application (#14918C) garde son sens d'aujourd'hui : ce qui diffère du
   favori (« Ajoutée depuis le favori », `15-calques-A-modifie`) ; les lignes nouvelles (« selon le bulletin »)
   sont grises (#506169), comme « inactif à ce zoom ».
-- **Approché : carte** : la carte est calculée sur les captures, comme l'application la dessinerait. IGN Pentes à une
-  opacité donnée : pixel par pixel entre la capture sans IGN Pentes et celle à 100 % (à 30 %, l'écart moyen avec la
-  capture de référence est de 2,6 / 255) ; SnowBase Map au-dessus d'une limite : la capture sans SnowBase Map dessous,
-  celle de SnowBase Map partout dessus (0,1 / 255 à 1550 m) ; les deux à la fois (`15-*`) : la seconde, plus l'opacité
-  d'IGN Pentes au-delà de 30 % tirée de la première ; mode nuit : la carte × 0,40 (mesuré). Ce qui est nouveau (pente,
-  versant, couche de risque, zone) est tiré du relief Terrarium, pas de celui de l'application : juste aux pentes
-  près, pas au pixel près.
+- **Approché : carte** : la carte est calculée sur des cartes libres, comme l'application la dessinerait. SnowBase
+  Map : la capture où elle couvre toutes les altitudes ; IGN Pentes à une opacité donnée : sa couverture et ses
+  couleurs, tirées des captures sans elle et à 100 %, posées pixel par pixel sur SnowBase Map ; SnowBase Map
+  au-dessus d'une limite : blanc dessous, avec les traces et les pistes (au-dessus de 1550 m, le calcul redonne la
+  capture de référence au pixel près) ; mode nuit : la carte × 0,40 (mesuré). Ce qui est nouveau (pente, versant,
+  couche de risque, zone) est tiré du relief Terrarium, pas de celui de l'application : juste aux pentes près, pas
+  au pixel près.
 - **Dessiné : cartes** : les cartes suisse et italienne de l'exemple Chamonix – Zermatt n'existent pas dans
-  l'application : elles sont dessinées d'après le relief, sous le cadre réel de la capture au zoom 10.
+  l'application : elles sont dessinées d'après le relief, avec OpenStreetMap en France (aux couleurs de son style
+  standard), sous le cadre réel de la capture au zoom 10.
 - **Dessiné : planche** : une planche, hors de l'écran, sans téléphone ni rien d'une capture : les cases des
   niveaux à leur taille dans le bandeau (`05-cases`) et les lettres des versants sur deux roses
   (`18-points-cardinaux`).
-- **Exemple** : les bulletins (3 au-dessus de 2200 m, 2 en dessous, versants NW à E, massif du Mont-Blanc) et les
-  cartes suisse et italienne de Chamonix – Zermatt ne sont pas réels.
+- **Exemple** : les bulletins (3 au-dessus de 2200 m, 2 en dessous, versants NW à E, massif du Mont-Blanc), le texte
+  du bulletin complet et les cartes suisse et italienne de Chamonix – Zermatt ne sont pas réels.
 
-Chaque question a ses choix en lettres ; **le premier est ma recommandation**.
+Chaque question a ses choix en lettres ; le premier était ma recommandation. Votre réponse est sous les choix
+(« Réponse »), avec vos mots.
 
 **Votre note sur N1 s'arrête sur « jeux de couleur pour les risques de 1 à 5 ou »**, et elle n'a pas de suite
-(« Rien », votre réponse du 2026-12-09) : les jeux de couleurs sont à choisir à la question 3, sur les aperçus.
+(« Rien », votre réponse du 2026-12-09) : les jeux de couleurs sont choisis à la question 3.
 
 ## Le panneau « Conditions d'affichage »
 
@@ -72,27 +88,23 @@ Chaque question a ses choix en lettres ; **le premier est ma recommandation**.
 - **C. Une puce par condition** : les conditions en puces résumées, une seule ouverte à la fois en dessous. Panneau
   court, mais deux gestes pour changer une valeur, et Zoom et Altitude quittent leur place.
 
-**2. En quelle unité écrire les pentes ?** Images `02-A-pourcents` (en pourcents), `02-A-panneau` (en degrés).
-Réglages ▸ Unités ▸ « Unité de pente » vaut d'office Pourcents (%), au choix Degrés. 30° = 58 %, 35° = 70 %,
-40° = 84 %, 45° = 100 %, 60° = 173 %. Sont dessinés en pourcents, le réglage par défaut : 02-A-dialogue,
-02-A-pourcents, la couche de risque (05-A, 05-B, 05-C, 05-Q4B, 05-Q5B, 05-Q5C, 06-fiche-risque, 06-bulletin,
-06-sans-bulletin, 10-massifs, 15-calques-B, 15-calques-A-modifie), IGN Pentes (08-ign-bulletin, 15-calques-A,
-15-fiche), 16-premiere-fois et 19-menu-rapide. Sont en degrés : le panneau (02-A-ajout, 02-A-panneau, 03-B, 04-C),
-05-E et les exemples en degrés de la question 13 (20-nuit, 20-sombre) ; la légende de chacun redonne en pourcents
-chaque pente que l'écran écrit en degrés (`preview_screens.py check` le vérifie, comme ces deux listes).
+**Réponse (2026-12-09) : A.** « a, une ligne par condition ».
 
-Quel que soit le choix, la pente est **gardée en millièmes de tangente** (70 % → 700, 35° → 700) : on tape un nombre
-entier dans l'unité du réglage, et chaque unité relit ce qu'on y a tapé ; l'autre unité montre la valeur arrondie
-(71 % se lit « 35° »), et changer d'unité ne change rien à la carte. La barre avance d'un pas de l'unité : 1 % de 0 à
-« 173 % et + », ou 1° de 0 à « 60° et + » (spec, § 4.1).
+**2. En quelle unité écrire les pentes ?** Images `02-A-panneau` et `02-A-dialogue` (en degrés), `02-A-pourcents`
+(en pourcents). Toutes les autres images sont en degrés.
 
-- **A. Suivre le réglage, partout** (recommandé) : pastille, barre, saisie, phrase, légendes de la couche de risque et
-  d'IGN Pentes, menu rapide, impression. Un seul réglage pour toutes les pentes de l'application ; qui pense en
-  degrés (la culture de l'avalanche : « pentes de 30° », légende d'IGN Pentes) passe le réglage sur Degrés.
+- **A. Suivre le réglage, partout** (recommandé) : Réglages ▸ Unités ▸ « Unité de pente », Pourcents (%) d'office,
+  aurait valu pour la pastille, la barre, la saisie, la phrase, les légendes, le menu rapide et l'impression
+  (`02-A-pourcents` : « dès 70 % », 35° = 70 %).
 - **B. Toujours en degrés** pour la pente, l'orientation et l'avalanche, quel que soit le réglage (qui garde les
-  profils et les itinéraires).
+  profils et les itinéraires) : `02-A-panneau`, `02-A-dialogue`.
 - **C. Le réglage, et les degrés entre parenthèses** quand il est sur Pourcents : « dès 70 % (35°) ». Plus long dans
   les pastilles.
+
+**Réponse (2026-12-09) : B.** « b, toujours en degrés ». La pente se tape en degrés entiers, de 0 à 60 (« 60° et + »
+au bout de la barre, sans borne), la barre avance de 1° ; elle est gardée telle quelle, en degrés (spec, § 4.1).
+Partout : panneau, saisie, phrase, légende de la couche de risque (« Pentes de 30° et plus »), classes d'IGN Pentes
+(30-35°, 35-40°, 40-45°, 45° et +), pente minimale, menu rapide (« pente 5° S »), impression.
 
 ## La couche « Risque d'avalanche »
 
@@ -114,29 +126,32 @@ A et C).
   légende, un niveau absent pâli prend la couleur d'un niveau plus bas (le 5 absent celle du 2 présent, le 4 absent
   presque), et seul l'anneau les distingue.
 - **D. Pas de couche : IGN Pentes selon le bulletin** (question 6). Le niveau n'est que dans la légende.
-- **E. Méthode de réduction** : rouge seulement au-delà de la pente limite du niveau (2 : 40° (84 %), 3 : 35°
-  (70 %), 4 : 30° (58 %) sur les versants signalés, 5° de plus ailleurs). Déconseillé : tout ce qui n'est pas rouge
-  paraît permis.
+- **E. Méthode de réduction** : rouge seulement au-delà de la pente limite du niveau (2 : 40°, 3 : 35°, 4 : 30° sur
+  les versants signalés, 5° de plus ailleurs). Déconseillé : tout ce qui n'est pas rouge paraît permis.
+
+**Réponse (2026-12-09) : B.** « b, échelle chaude sans vert ».
 
 Où va la légende : **sous les trois pastilles**, à la place et dans le style du bandeau d'alerte (« Arrivée …
 Compris »), avec le résumé du bulletin ; + − ⇄ et le bas de la carte restent libres (images `05-…`). Sa hauteur
-suit son texte (127 dp le plus souvent) ; son action « Détails » ouvre le bulletin du massif (`06-bulletin`).
-Aucune feuille ne le déplace. Une feuille qui reste sous lui le laisse voir en entier (`06-bulletin`,
-`15-calques-A`, `15-calques-B`) ; une feuille qui monte plus haut (la fiche de la couche, une longue liste de
-« Cartes et calques ») se dessine par-dessus, comme l'application le fait aujourd'hui avec les bandeaux du haut de
-la carte, et n'en laisse voir que le haut (`06-fiche-risque`, `15-fiche`, `15-calques-A-modifie`) ; il revient en
-entier quand elle se ferme. Avec la couche de
-risque et IGN Pentes selon le bulletin, un seul bandeau : celui de la plus haute des deux dans la pile
-(`15-calques-B`). Sous le zoom 12, la couche montre le niveau de chaque massif, teinte et chiffre (`10-massifs`).
+suit son texte (127 dp le plus souvent) ; son action, « Bulletin » (« Détails » jusqu'ici : question 18), ouvre le
+bulletin du massif (`06-bulletin`). Aucune feuille ne le déplace. Une feuille qui reste sous lui le laisse voir en
+entier (`06-bulletin`, `15-calques-A`, `15-calques-B`) ; une feuille qui monte plus haut (la fiche de la couche, une
+longue liste de « Cartes et calques ») se dessine par-dessus, comme l'application le fait aujourd'hui avec les
+bandeaux du haut de la carte, et n'en laisse voir que le haut (`06-fiche-risque`, `15-fiche`,
+`15-calques-A-modifie`) ; il revient en entier quand elle se ferme. Avec la couche de risque et IGN Pentes selon le
+bulletin, un seul bandeau : celui de la plus haute des deux dans la pile (`15-calques-B`). Sous le zoom 12, la couche
+montre le niveau de chaque massif, teinte et chiffre (`10-massifs`).
 
-**4. Quelles pentes colorer ?** Images `05-B-couleurs`, `05-Q4B-versants`, `06-fiche-risque`.
+**4. Quelles pentes colorer ?** Images `05-B-couleurs`, `05-Q4B-versants`, `06-fiche-risque`, `06-pente-minimale`.
 
 - **A. Toutes les pentes de 30° et plus, fort sur les versants du bulletin, pâle sur les autres** (recommandé) :
   « taux de risque selon versant » sans laisser croire qu'un versant non signalé est sans danger.
 - **B. Seulement les versants signalés par le bulletin** (`05-Q4B-versants`) : plus lisible, mais les autres
   versants raides restent sans couleur.
-- **C. Comme A, avec la pente minimale réglable** (25° à 35°, soit 47 % à 70 % ; 30° = 58 % par défaut) : ligne
-  « Pente minimale » de la fiche (`06-fiche-risque`).
+- **C. Comme A, avec la pente minimale réglable** de 25° à 35°, 30° par défaut (la carte de `05-B-couleurs`) :
+  ligne « Pente minimale » de la fiche (`06-fiche-risque`), qui ouvre son réglage (`06-pente-minimale`).
+
+**Réponse (2026-12-09) : C.** « c, comme a, pente minimale réglable ». Le réglage est dessiné : question 17.
 
 **5. Quand le niveau change dans la journée, que montre la carte ?** Images `06-bulletin`, `05-B-couleurs` (A),
 `05-Q5B-heure`, `05-Q5C-matin`. Exemple : 2 le matin, 3 l'après-midi au-dessus de 2200 m.
@@ -146,6 +161,8 @@ risque et IGN Pentes selon le bulletin, un seul bandeau : celui de la plus haute
   course sans qu'on la regarde.
 - **C. Le niveau du matin** (`05-Q5C-matin`), l'évolution seulement dans le bandeau et le bulletin : la carte
   sous-estime le risque l'après-midi.
+
+**Réponse (2026-12-09) : A.** « a, le plus fort de la journée ».
 
 ## IGN Pentes, SnowBase Map et « Rando Hiver »
 
@@ -160,12 +177,16 @@ risque et IGN Pentes selon le bulletin, un seul bandeau : celui de la plus haute
 - **C. IGN Pentes inchangée** (`01-actuel-carte`, `01-actuel-fiche`) : seule la couche « Risque d'avalanche » suit
   le bulletin.
 
+**Réponse (2026-12-09) : A.** « a, opacité selon le bulletin ».
+
 **7. Comment « adapter OpenSnowMap » au bulletin ?** Images `09-neige-actuel` (aujourd'hui), `09-neige-propose`.
 
 - **A. SnowBase Map au-dessus de la neige du bulletin** (recommandé) : condition « Neige du bulletin » ; nord et sud
   chacun à sa limite, est et ouest à mi-chemin ; sans bulletin valable, l'altitude réglée à la main (1550 m dans
   « Rando Hiver »).
 - **B. Rien ne change** (`09-neige-actuel`) : SnowBase Map reste au-dessus de 1550 m.
+
+**Réponse (2026-12-09) : A.** « a, au-dessus de la neige du bulletin ».
 
 (Recolorer la Pistes Layer selon le risque, proposé dans la première version, est retiré : les pistes des domaines
 sont sécurisées, les colorer ferait croire le contraire.)
@@ -181,6 +202,8 @@ Pentes, question 6) et `09-neige-propose` (SnowBase Map, question 7).
 - **B. A, et la couche « Risque d'avalanche » dans le favori fourni** (six cartes).
 - **C. Non** (`01-actuel-calques`) : chacun règle ses calques lui-même.
 
+**Réponse (2026-12-09) : A.** « a, oui, calques selon le bulletin ».
+
 ## Le bulletin
 
 **9. D'où viennent les bulletins ?** Images `07-cle`, `07-Q9B-camptocamp`, `07-Q9C-relais`, `17-catalogue`,
@@ -188,12 +211,14 @@ Pentes, question 6) et `09-neige-propose` (SnowBase Map, question 7).
 
 - **A. De Météo-France, avec la clé gratuite de chaque utilisateur** (recommandé) : API « Données Publiques BRA » ;
   chacun crée son compte et colle sa clé dans un nouvel onglet Réglages ▸ Avalanche, comme la clé d'une carte du
-  catalogue ; ToolMap n'en livre aucune, et aucun serveur n'est entre le téléphone et Météo-France. Puis, sans clé, les bulletins européens (Suisse, Italie,
-  Autriche…) dans une tâche à part.
+  catalogue ; ToolMap n'en livre aucune, et aucun serveur n'est entre le téléphone et Météo-France. Puis, sans clé,
+  les bulletins européens (Suisse, Italie, Autriche…) dans une tâche à part.
 - **B. Par l'API de camptocamp** (`07-Q9B-camptocamp`, bulletins déjà convertis au format européen) : rien à régler
   pour l'utilisateur, mais ToolMap dépendrait d'un service tiers dont les conditions d'usage restent à demander.
 - **C. Par un relais ToolMap** (`07-Q9C-relais`, serveur de coordination Firebase) qui garde une clé : rien à
   régler, mais une clé et un service à tenir pour tous les utilisateurs, et des conditions d'usage à vérifier.
+
+**Réponse (2026-12-09) : A.** « a, Météo-France, clé personnelle ».
 
 La couche se trouve dans Cartes disponibles ▸ Calques, groupe nouveau « Calculées par ToolMap » (`17-catalogue`).
 
@@ -204,6 +229,8 @@ La couche se trouve dans Cartes disponibles ▸ Calques, groupe nouveau « Calcu
 - **A. Pays, massifs et zones de Croquis** (recommandé) : trois onglets ; une zone se trace avec l'outil Forme ▸ Zone
   de Traces ▸ Croquis, et la condition garde une copie de son contour.
 - **B. Pays et massifs seulement** : les mêmes feuilles sans l'onglet Croquis.
+
+**Réponse (2026-12-09) : A.** « a, pays, massifs, Croquis ».
 
 (Un éditeur de forme propre au panneau, proposé dans la première version, est retiré : il referait l'outil Forme de
 Croquis.)
@@ -219,6 +246,8 @@ Croquis.)
 - **D. Pas de pays** (`12-Q11D-sans-pays`) : massifs et zones de Croquis seulement ; une frontière se trace à la
   main.
 
+**Réponse (2026-12-09) : A.** « a, monde à 100 m, OpenStreetMap ».
+
 **12. Comment régler la saison ?** Images `14-saison`, `14-B-mois`, `14-C-prereglages`.
 
 - **A. Du jour au jour, chaque année, avec des préréglages** (recommandé) : Hiver, Été, Saison des bulletins, Toute
@@ -226,35 +255,42 @@ Croquis.)
 - **B. Par mois entiers.**
 - **C. Les préréglages seulement.**
 
+**Réponse (2026-12-09) : A.** « a, jour au jour, préréglages ».
+
 ## Textes et petites décisions
 
-**13. Les phrases de mise en garde vous conviennent-elles ?** Images `16-premiere-fois`, `05-B-couleurs` et
-`06-sans-bulletin` (en pourcents), `20-nuit` et `20-sombre` (en degrés). Chaque phrase suit l'unité de pente, en
-pourcents par défaut :
+**13. Les phrases de mise en garde vous conviennent-elles ?** Images `16-premiere-fois`, `05-B-couleurs`,
+`06-sans-bulletin`, `20-nuit`, `20-sombre`. Toutes en degrés (question 2) :
 
-| En pourcents (par défaut) | En degrés |
+| Phrase | Où |
 |---|---|
-| « Pentes de 58 % et plus. Une pente sans couleur n'est pas sûre. » | « Pentes de 30° et plus. Une pente sans couleur n'est pas sûre. » |
-| « Cette couche colore les pentes de 58 % et plus selon le bulletin de Météo-France de leur massif et de leur altitude. » | « … les pentes de 30° et plus … » |
-| « Une pente sans couleur n'est pas sûre : le bulletin ne voit ni les plaques locales ni la neige du jour, et le relief est calculé au pas de 30 m. » | (la même) |
-| « Lisez le bulletin complet avant de partir. » | (la même) |
-| « Bulletin du 7 déc. expiré » | (la même) |
-| « Pentes de 58 % et plus en gris : aucun niveau sans bulletin valable. » | « Pentes de 30° et plus en gris : aucun niveau sans bulletin valable. » |
+| « Pentes de 30° et plus. Une pente sans couleur n'est pas sûre. » | bandeau de la couche |
+| « Cette couche colore les pentes de 30° et plus selon le bulletin de Météo-France de leur massif et de leur altitude. » | première activation |
+| « Une pente sans couleur n'est pas sûre : le bulletin ne voit ni les plaques locales ni la neige du jour, et le relief est calculé au pas de 30 m. » | première activation |
+| « Lisez le bulletin complet avant de partir. » | première activation ; « bulletin complet » est le lien du bulletin (question 18) |
+| « Bulletin du 7 déc. expiré » | bandeau sans bulletin valable |
+| « Pentes de 30° et plus en gris : aucun niveau sans bulletin valable. » | bandeau sans bulletin valable |
 
 - **A. Oui.**
 - **B. À revoir** : dites lesquelles.
+
+**Réponse (2026-12-09) : A.** « a, oui, telles quelles — Avec lien du bulletin ». Le lien est dessiné : question 18.
 
 **14. Quelles lettres pour les versants ?** Image `18-points-cardinaux`.
 
 - **A. Celles de l'application : N, NE, E, SE, S, SW, W, NW** (recommandé) : le cap s'écrit déjà « 265° W ».
 - **B. En français partout : N, NE, E, SE, S, SO, O, NO**, le cap compris.
 
+**Réponse (2026-12-09) : A.** « a, lettres de l'application ».
+
 **15. Le menu rapide du centre doit-il dire la pente et le versant ?** Images `19-menu-rapide-actuel`,
 `19-menu-rapide`.
 
-- **A. Oui** (recommandé) : « 1844 m · pente 9 % S · relief » au point de la capture (en degrés : « pente 5° S »),
-  tirés du même relief que l'altitude.
+- **A. Oui** (recommandé) : « 1844 m · pente 5° S · relief » au point de la capture, tirés du même relief que
+  l'altitude.
 - **B. Non** : « 1844 m · relief » comme aujourd'hui (`19-menu-rapide-actuel`, la capture).
+
+**Réponse (2026-12-09) : A.** « a, oui, pente et versant ».
 
 **16. Dans quel ordre coder ?**
 
@@ -262,3 +298,31 @@ pourcents par défaut :
   « Risque d'avalanche », IGN Pentes et SnowBase Map selon le bulletin, la zone, la saison, et enfin les bulletins des
   autres pays.
 - **B. Le bulletin et la couche de risque d'abord**, les conditions de pente et d'orientation ensuite.
+
+**Réponse (2026-12-09) : A.** « a, pente et orientation d'abord ».
+
+## Questions nouvelles, après vos réponses
+
+**17. Le réglage de la pente minimale vous convient-il ?** Image `06-pente-minimale`. Votre réponse c à la
+question 4 ajoute ce réglage à la couche de risque : la ligne « Pente minimale » de sa fiche (`06-fiche-risque`)
+ouvre une fenêtre à curseur, de 25° à 35°, une coche par degré, la valeur en grand au-dessus, 30° par défaut ; OK
+l'applique, Annuler la laisse. Les pentes plus douces restent sans couleur, et la légende le redit (« Pentes de 28°
+et plus » si l'on choisit 28°).
+
+- **A. Oui** (recommandé).
+- **B. À revoir** : dites quoi (par exemple un champ à taper, comme « Zoom du calque », ou d'autres bornes).
+
+**18. Le lien du bulletin vous convient-il ?** Images `16-premiere-fois`, `06-bulletin-complet`, `06-bulletin`,
+`05-B-couleurs`. Votre réponse à la question 13, « avec lien du bulletin », en trois points :
+
+1. Dans la fenêtre de première activation, la phrase « Lisez le bulletin complet avant de partir. » reste telle
+   quelle ; « bulletin complet », souligné, est le lien (`16-premiere-fois`).
+2. Il ouvre le bulletin complet du massif du centre (`06-bulletin-complet`) : le texte de Météo-France, gardé sur le
+   téléphone avec le bulletin, lisible hors ligne pendant 7 jours, et en bas « Sur meteofrance.com », la page du
+   bulletin chez Météo-France, dans le navigateur (réseau nécessaire). Sans bulletin sur le téléphone (pas encore de
+   clé, ou pas de réseau depuis), le lien mène droit à cette page.
+3. Dans le bandeau de la carte, l'action « Détails » devient « Bulletin » : elle ouvre le bulletin du massif
+   (`06-bulletin`, `05-B-couleurs`), dont la ligne « Bulletin complet » mène à la même page que le lien.
+
+- **A. Oui, les trois** (recommandé).
+- **B. À revoir** : dites lesquels.
