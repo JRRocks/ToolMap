@@ -5,8 +5,10 @@ Session cloud `p41-sans-reseau`, 2026-12-08. Consigne : `docs/BRIEF-p41-sans-res
 `claude/nifty-fermi-ho7om1`, partie de `main` et avancée sur `origin/conception/groupes-hierarchiques` (avance rapide
 réussie) ; marqueur `.conception-privee` gardé.
 
-À lire avec : `questions.md` (17 questions), `index.html` et `img/` (aperçus), `docs/specs/sans-reseau.md` (spec).
-Corrigé le même jour après l'essai des aperçus sur émulateur par la session principale : § 10.
+À lire avec : `questions.md` (21 questions), `index.html` et `img/` (aperçus), `docs/specs/sans-reseau.md` (spec).
+Corrigé le même jour après l'essai des aperçus sur émulateur par la session principale : § 10. Choix de l'utilisateur
+du 2026-12-09, radio refaite pour MeshCore et questions 18 à 21 : § 15 ; les §§ 3, 4.2, 6 et 7 décrivent la conception
+du 2026-12-08, la spec est à jour.
 
 ## 1. Ce que j'ai fait
 
@@ -717,5 +719,93 @@ pas ; aucun nom, adresse, chemin du poste ni position réelle dans les fichiers 
 `i1-3` changent dans `index.html`.
 
 Non vérifié, à ne pas lire comme vérifié : comme au § 13.
+
+## 15. Choix de l'utilisateur du 2026-12-09
+
+La session maître a transmis les choix de l'utilisateur (page de choix du 2026-12-09) : 1 A, 2 A, 3 A, 4 A, 5 A, 6 une
+note, 7 C, 8 B, 9 B, 10 A, 11 C, 12 A, 13 A, 14 A, 15 A, 16 A, 17 une note. Ils sont recopiés tels quels en tête de
+`questions.md`, avec ce qu'ils retirent, et reportés dans la spec (§§ 0 à 8). Les images des variantes non retenues
+restent dans `img/`, marquées « Non retenu » dans `index.html` et `questions.md` ; « En attente » pour la question 10.
+Ce que j'en ai fait :
+
+1. **A4 (1 A, 2 A, 3 A, 16 A)** : rien à redessiner. `a4-3a` (fiche en bas de la carte) est retenu, `a4-3b` et `a4-3c`
+   non retenus (la fenêtre de `a4-3c` reste celle qu'ouvre « Enregistrer comme waypoint… », 16 A) ; spec § 2 : les
+   quatre portes, la liste avec « Tout enregistrer », la fenêtre remplie partout.
+2. **Le lien et la page (4 A, 5 A)** : `n12-4` (la page, avec l'heure et l'altitude) et `n12-5` (la position ouverte
+   dans ToolMap) retenus ; spec § 3.3 : le bouton de la page ouvre ToolMap par `intent://p?d=…`, pas de page `g`.
+3. **Note 6** (« Partage depuis le bouton en haut à gauche de l'écran uniquement, rien depuis le menu "position" ») :
+   nouvel aperçu `n12-1c` : « Ma position par SMS » dans le menu de la boîte des coordonnées, en haut à gauche de la
+   carte ; rien dans le panneau « Positionnement » (`actuel-positionnement`, « ne change pas »). `n12-1` (6 A) et
+   `n12-1b` (6 B et C) non retenus. Deux points restent ouverts, posés en questions : la carte « Serveur injoignable »,
+   qui proposait aussi l'envoi (question 18, `n12-7e` nouveau), et les deux « Partager » d'aujourd'hui, qui envoient un
+   point de la carte et pas la position du GPS (question 19).
+4. **Note 17** (« Le format le plus court en caractères… ») : le SMS n'est plus que le lien de la page, 70 caractères
+   (76 au pire) au lieu de 140, toujours 1 SMS. Le lien porte toujours des degrés décimaux à 5 décimales, l'altitude et
+   la précision en mètres, l'heure en secondes Unix ; ToolMap du destinataire réécrit dans ses propres réglages.
+   `n12-2` refait, l'ancien message gardé à côté (`n12-2-avant`), `n12-3b` nouveau (le SMS reçu). Mesures
+   (`longueurs.py`) : « Ma position : » et le lien, 84 caractères ; le lien sans « https:// », 62, pas retenu tant qu'on
+   ne sait pas s'il reste cliquable dans toutes les applications de messages (à essayer sur un téléphone, spec § 7).
+5. **Pas de secours automatique (7 C, 8 B, 9 B)** : retirés de la spec et des aperçus : le réglage « Secours par SMS »,
+   l'envoi par ToolMap quand le serveur ne répond plus, l'état « Par SMS », sa pastille et sa notification, la liaison
+   SMS de `MeshNode`, le numéro dans le groupe (message `PHONE`), la lecture des SMS (`RECEIVE_SMS`). Non retenus :
+   `n12-6b`, `n12-6c`, `n12-7b`, `n12-7c`, `n12-7d`, `n12-7b-sombre` ; `n12-7a` devient la réponse B de la question 18.
+   Décisions proposées 4 et 5 retirées (spec § 8) ; le dessin d'avant reste dans l'historique (commit `37cc12f`).
+6. **L'alerte au groupe par SMS (10 A)** : en attente, comme l'a demandé la session maître, qui pose la question à
+   l'utilisateur : elle partait « aux membres qui ont donné leur numéro », et avec 8 B personne ne le donne. Elle n'est
+   pas redessinée ; `n12-8a` et `n12-8b` sont marqués « En attente · question 10 ». Si elle reste, c'est elle seule qui
+   demande l'autorisation d'envoyer des SMS et son déblocage sous Android 15 (`n12-8b` ; spec § 3.4, tâche P41.9.5).
+7. **MeshCore au lieu de Meshtastic (11 C)** : partie radio refaite (spec § 4 ; sources § 9 : code et documentation de
+   MeshCore, wiki de Seeed, et des extraits de moteur de recherche, signalés « extrait ») :
+   - **licence MIT** : ToolMap peut écrire ou reprendre le code qui parle aux radios sans changer de licence ;
+   - **le T1000-E** est pris en charge : version « for MeshCore » de Seeed (39,90 $ hors taxes, extrait), ou une radio
+     Meshtastic reprogrammée depuis un ordinateur (`flasher.meshcore.io`, rôle « Companion Bluetooth ») ; jamais la
+     version LoRaWAN, que le flasher dit pouvoir rendre inutilisable ;
+   - **le protocole « compagnon »** en Bluetooth (UART de Nordic) : ToolMap ajoute un canal à la radio
+     (`CMD_SET_CHANNEL`) et y envoie ses trames en données binaires (`CMD_SEND_CHANNEL_DATA`), sans relais (« zéro
+     saut ») ou par les relais (« flood ») ; un type de données propre à ToolMap sera à demander au projet MeshCore,
+     avec l'adresse du dépôt comme contact (tâche P41.11.8) ;
+   - **le canal (14 A, retenu)** : sa clé de 16 octets est tirée de celle du groupe (HKDF-SHA256). Le chiffrement du
+     canal (AES-128, 2 octets d'authentification, sans identité de l'expéditeur) ne suffit pas : la trame scellée de
+     ToolMap (AES-GCM) passe telle quelle ; une position fait 85 octets à l'antenne ;
+   - **les relais** : les radios des randonneurs ne relaient pas ; au-delà de la portée directe (2 à 5 km d'après
+     Seeed, plus loin à vue, rien derrière une crête), il faut un relais fixe en hauteur, public ou à soi. Ce que cela
+     change sur le terrain : schéma `i1-6`, nouveau ;
+   - **le temps d'antenne avec 13 A** (`temps-antenne.py`) : 0,63 s par position (0,90 s au réglage CR 4/8 des
+     communautés française et suisse) ; une position toutes les 2 min, 19 s par heure, 0,5 % de l'heure (limite :
+     10 %) ; tout par les relais, chaque relais qui entend un groupe de 5 radios émet 95 s par heure pour lui (26 % de
+     ce qu'il peut émettre à 10 %) ;
+   - **écrans** : `i1-1` (bloc « Sans réseau », ce qu'il faut), `i1-2` et `i1-3` (association, radios
+     « MeshCore-… »), `i1-4` (page de la radio : réglage EU/UK (Narrow), canal, envoi, relais, temps d'antenne), `i1-5`
+     et `i1-5-sombre` (carte bleue, « Envoyer par les relais ») refaits ; `i1-6` nouveau ; `i1-5c` (13 C, non retenu)
+     ne change pas.
+8. **Les questions radio qui changent de sens** : 12 A tient (le T1000-E est pris en charge), mais les relais posent la
+   question 20 ; 13 A tient, mais ce que coûtent les positions aux relais pose la question 21 ; 14 A tient, son sens
+   avec MeshCore est redit sous la question.
+9. **Ordre (15 A)** : position reçue, SMS, puis radio ; c'est l'ordre du découpage (spec § 6 : P41.10, P41.9, P41.11).
+   Le code viendra plus tard, sur ordre de la session maître : rien n'est codé ici.
+
+**Questions nouvelles** (à la fin de `questions.md`, la recommandation en premier) :
+- **18** (N12) La carte « Serveur injoignable » et le SMS : A, elle dit où trouver l'envoi, sans bouton (`n12-7e`) ;
+  B, elle garde son bouton « Envoyer ma position par SMS » (`n12-7a`) ; C, elle ne parle pas du SMS.
+- **19** (N12) Les deux « Partager » d'aujourd'hui (boîte des coordonnées et point central) : A, ils ne changent pas ;
+  B, ils envoient le lien de la page ; C, « Partager cette position » quitte le menu de la boîte.
+- **20** (I1) Le matériel pour essayer, avec MeshCore : A, deux T1000-E « for MeshCore », sans relais ; B, plus un
+  relais solaire à soi (≈ 94 $) ; C, trois T1000-E, dont un reprogrammé en relais.
+- **21** (I1) Par où passent les positions : A, les positions sans relais, l'alerte, sa fin et « Envoyer par les
+  relais » par les relais ; B, tout par les relais ; C, « relais hors réseau » entre les radios du groupe.
+
+Toujours en attente de l'utilisateur, par la session maître : la question 10.
+
+Contrôles : `python3 tools/sans-reseau/fonds.py && node tools/sans-reseau/apercus.cjs` (les 48 images : 40 en 256
+couleurs, 8 en couleurs pleines, dont `n12-1c`, qui n'atteint pas la qualité 95) ; chaque écran de la page a son
+image et chaque image son écran ; la page charge ses 17 fonds sans erreur ; sur les 12 images nouvelles ou refaites,
+aucune couleur écrite dans `index.html` ne bouge de plus de 2 à l'export ; `fonds/` et `docs/previews/p41-captures/` ne
+changent pas ; aucun nom, adresse, chemin du poste ni position réelle dans les fichiers modifiés. Commit `8fde390`.
+
+Non vérifié, à ne pas lire comme vérifié : que deux radios aux réglages CR 4/5 et CR 4/8 se comprennent (attendu,
+l'en-tête LoRa portant le taux de codage) ; qu'une trame envoyée sans relais soit bien reçue et déchiffrée par un
+compagnon à portée ; la portée entre un T1000-E et un relais de sommet ; la carte des relais (`map.meshcore.io`, non
+joignable depuis la session) ; le voile qu'Android met sous ses fenêtres d'association ; tout ce qui demande un
+téléphone, des radios ou le terrain (spec § 7).
 
 Conception prête, en attente des choix
