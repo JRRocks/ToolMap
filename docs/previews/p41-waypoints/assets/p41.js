@@ -109,6 +109,13 @@
       <rect x="196" y="166" width="26" height="34" fill="#5A3F25"/><rect x="164" y="160" width="20" height="16" fill="#CFE0EC"/><rect x="236" y="160" width="20" height="16" fill="#CFE0EC"/>
       <path d="M0 300 L0 236 Q140 214 260 226 T400 222 L400 300Z" fill="#FBFDFE"/>
       ${[[96, 190], [104, 192], [300, 196], [310, 194]].map(([x, y]) => `<rect x="${x}" y="${y}" width="4" height="46" rx="2" fill="#D9452F" transform="rotate(-8 ${x} ${y})"/>`).join('')}`,
+    // The icefall of « Séracs »: blocks of blue ice under a ridge (its one photo, Q5 note: 04-cone-17-toucher).
+    seracs: (id) => `<defs><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B7BC3"/><stop offset="1" stop-color="#D0E4F3"/></linearGradient></defs>
+      <rect width="400" height="300" fill="url(#${id}s)"/>
+      <path d="M0 128 L70 98 L140 116 L220 72 L300 106 L400 88 L400 300 L0 300Z" fill="#BFCFDC"/>
+      <path d="M0 300 L0 196 L40 168 L72 184 L98 148 L132 170 L162 136 L198 166 L228 128 L264 158 L294 126 L332 156 L366 134 L400 158 L400 300Z" fill="#EAF2F8"/>
+      <path d="M40 168 L72 184 L68 228 L34 218Z M98 148 L132 170 L126 224 L94 212Z M162 136 L198 166 L192 220 L156 208Z M228 128 L264 158 L258 214 L222 202Z M294 126 L332 156 L324 212 L290 198Z" fill="#9CC3DD"/>
+      <path d="M0 300 L0 244 Q120 224 220 236 T400 230 L400 300Z" fill="#F7FAFC"/>`,
   };
   /** A drawing standing for a photo, w × h, corners r, with html laid over it. */
   function pic(kind, w, h, r, over, css) {
@@ -118,10 +125,11 @@
 
   /* ---------- the photos of « Aiguille du Midi » (one story everywhere) ---------- */
   // 1: from the equipped ridge, 180 m east-north-east of the station, towards it (240° SW); 2: from the station, down
-  // to Chamonix (344° N); 3: from the gallery, no direction. Directions in the app's eight points.
+  // to Chamonix (344° N); 3: from the gallery, no direction. Directions in the app's eight points. 1 and 2 were taken
+  // with the camera of the phone (Q2 B), their direction given on return: aimed with the phone (1), set by hand (2).
   const PHOTOS = [
-    { art: 'arete', deg: 240, pt: 'SW', date: '8 déc. à 10:42', how: 'Notée par la boussole · fiable', origin: true },
-    { art: 'vallee', deg: 344, pt: 'N', date: '8 déc. à 11:05', how: 'Notée par la boussole · fiable' },
+    { art: 'arete', deg: 240, pt: 'SW', date: '8 déc. à 10:42', how: 'Visée avec le téléphone', origin: true },
+    { art: 'vallee', deg: 344, pt: 'N', date: '8 déc. à 11:05', how: 'Réglée à la main' },
     { art: 'panneau', deg: null, date: '8 déc. à 11:20', how: 'Photo de la galerie, sans direction' },
   ];
   /** The bearing written on a photo (« ↑ 224° »), bottom left; big on a large photo. */

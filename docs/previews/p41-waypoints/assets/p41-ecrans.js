@@ -37,16 +37,18 @@
   const slide = (T, w) => Math.min(-84, Math.round((144.4 + T) / 2 - at(w.lat, w.lon)[1]));
   /** Aiguille du Midi on the map: its disc with the camera badge (Q5 A); its cones when it is tapped (sel: the photo
    *  shown, darker), photo 1 from the place where it was taken, joined by a dotted line (Q6 A), or from the
-   *  waypoint (fromWpt, Q6 B). */
+   *  waypoint (fromWpt, Q6 B); gone: 0, photo 1 deleted from the gallery and nothing kept by ToolMap (Q17 B), its
+   *  cone goes. */
   function aig(o) {
     const q = o || {}, dy = q.dy || 0;
     const [wx, wy] = at(AIG.lat, AIG.lon, dy);
     if (!q.cones) return P.wpt(wx, wy, { badge: q.badge !== false });
+    const one = q.gone !== 0, far = one && !q.fromWpt;
     const [sx, sy] = q.fromWpt ? [wx, wy] : at(SHOT1.lat, SHOT1.lon, dy);
-    let h = P.cone(sx, sy, 240, { strong: q.sel === 0 }) + P.cone(wx, wy, 344, { strong: q.sel === 1 });
-    if (!q.fromWpt) h += P.dotted(sx, sy, wx, wy);
+    let h = (one ? P.cone(sx, sy, 240, { strong: q.sel === 0 }) : '') + P.cone(wx, wy, 344, { strong: q.sel === 1 });
+    if (far) h += P.dotted(sx, sy, wx, wy);
     h += P.wpt(wx, wy, { badge: q.badge !== false });
-    if (!q.fromWpt) h += P.shotPlace(sx, sy);
+    if (far) h += P.shotPlace(sx, sy);
     return h;
   }
   /** The other waypoints of the phone on this map: « Séracs » (one photo) and « Abri Simond » (imported). */
@@ -58,11 +60,16 @@
 
   /* ---------- 1. The sheet of a waypoint and its photos (Q1) ---------- */
   /** The strip of photos under the name (Q1 A): 72 dp thumbnails, 8 apart, the direction on each, « Ajouter » last;
-   *  sel: the photo whose cone is darker on the map. */
-  const strip = (t, sel) => ({ h: 84, html: (y) => {
+   *  sel: the photo whose cone is darker on the map; o.photos: its photos (those of Aiguille du Midi by default);
+   *  o.gone: the index of a photo deleted from the gallery when ToolMap keeps nothing of it (Q17 B). */
+  const strip = (t, sel, o) => ({ h: 84, html: (y) => {
+    const q = o || {};
     let h = '', x = 16;
-    PH.forEach((p, i) => {
-      h += `<div style="position:absolute;left:${x}px;top:${y + 4}px">${P.pic(p.art, 72, 72, 12, p.deg != null ? P.bearingChip(p.deg) : '', i === sel ? `box-shadow:0 0 0 2px ${t.sheet},0 0 0 4px ${t.primary}` : '')}</div>`;
+    (q.photos || PH).forEach((p, i) => {
+      h += i === q.gone
+        ? box(x, y + 4, 72, 72, `border-radius:12px;background:${t.tile};display:flex;flex-direction:column;align-items:center;justify-content:center`,
+          ic('broken_image', t.on2, 24) + `<div style="margin-top:4px;${tcss('labelMedium', t.on2)}">Effacée</div>`)
+        : `<div style="position:absolute;left:${x}px;top:${y + 4}px">${P.pic(p.art, 72, 72, 12, p.deg != null ? P.bearingChip(p.deg) : '', i === sel ? `box-shadow:0 0 0 2px ${t.sheet},0 0 0 4px ${t.primary}` : '')}</div>`;
       x += 80;
     });
     return h + box(x, y + 4, 72, 72, `border-radius:12px;background:${t.tile};display:flex;flex-direction:column;align-items:center;justify-content:center`,
@@ -72,9 +79,9 @@
    *  leaves out the status bar, for a caller that lays a scrim over the sheet (the bar stays above every scrim). */
   function ficheAParts(t, o) {
     const q = Object.assign({ sel: 0 }, o);
-    const fi = wptFiche(t, AIG, { after: { head: [strip(t, q.sel)] } });
+    const fi = wptFiche(t, AIG, { after: { head: [strip(t, q.sel, { gone: q.gone })] } });
     const dy = slide(fi.top, AIG);
-    return { html: P.mapLayer({ sheet: true, dark: t.dark, bar: q.bar, dy, marks: others({ dy }) + aig({ dy, cones: true, sel: q.sel, fromWpt: q.fromWpt }) }) + fi.html, top: fi.top };
+    return { html: P.mapLayer({ sheet: true, dark: t.dark, bar: q.bar, dy, marks: others({ dy }) + aig({ dy, cones: true, sel: q.sel, fromWpt: q.fromWpt, gone: q.gone }) }) + fi.html, top: fi.top };
   }
   const ficheA = (t, o) => ficheAParts(t, o).html;
   const FL = P.FL, FD = P.FD;
@@ -141,7 +148,9 @@
   };
   const rowCam = P.sheetRow(L, 'photo_camera', 'Prendre une photo', 'Avec ToolMap : la direction de prise de vue est notée');
   const rowGal = P.sheetRow(L, 'photo_library', 'Choisir dans la galerie', "Jusqu'à 10 photos ; leur direction est souvent inconnue");
-  S['02-ajout'] = () => addSheet([rowCam, rowGal]);
+  // Q2 B, chosen on 2026-12-09: the camera of the phone, the direction given on return (02-direction).
+  const rowPhone = P.sheetRow(L, 'photo_camera', 'Prendre une photo', 'Appareil photo du téléphone, puis la direction');
+  S['02-ajout'] = () => addSheet([rowPhone, rowGal]);
   S['02-ajout-C'] = () => addSheet([rowCam, P.sheetRow(L, 'phone_android', 'Appareil photo du téléphone', 'Ses meilleures photos, sans la direction'), rowGal]);
 
   /** The camera of ToolMap (Q2 A): the view, the compass tape over it, the shutter. state: 'ok', 'calibrate', 'kept'. */
@@ -182,9 +191,43 @@
   S['02-viseur-calibrer'] = () => viewfinder('calibrate');
   S['02-viseur-garder'] = () => viewfinder('kept');
 
-  /* ---------- 3. The viewer (Q4) ---------- */
-  function viewer(menu) {
-    const p = PH[0], G = '#B4C7CF';
+  /** + and − of the map of the captures (discs of 43.4 dp at x 377.14, y 743.62 and 795.9 on waypoint-sur-la-carte.jpg),
+   *  moved so that the − ends 12.24 dp above a sheet whose top is T, 52.28 dp between them, as in the zone tool
+   *  (measured on enregistrer-une-zone.jpg). A road name runs along the rim of the + on the captures: the + gets the
+   *  rim and the shadow of the −, and only its inside from its own disc. */
+  function zoomAbove(T) {
+    const PLUS_Y = 743.62, MINUS_Y = 795.9, minus = T - 12.24 - 21.71, plus = minus - 52.28;
+    const minusDisc = (to) => P.cap(P.SUR, 0, to - MINUS_Y, `clip-path:circle(23.5px at 377.14px ${MINUS_Y + 1.5}px)`);
+    return minusDisc(plus) + P.cap(P.SUR, 0, plus - PLUS_Y, `clip-path:circle(21.6px at 377.14px ${PLUS_Y}px)`) + minusDisc(minus);
+  }
+  /** The band of a tool on the map (PanelBand, as on enregistrer-une-zone.jpg): 56 dp of petrol, corners of 18 dp, the
+   *  title in 18 sp, ? and ✕ copied from the capture; over any map (zoneBand copies the map of its capture as well). */
+  const toolBand = (title, top) => fill(0, top, CW, 56, L.primary, 'border-radius:18px 18px 0 0') + P.patch(ZN, 316, ZTOP + 12, 84, 34, 316, top + 12) +
+    tx(16, top + 16, title, 'titleMedium', '#FFFFFF', 'font-size:18px;line-height:24px;letter-spacing:0');
+  /**
+   * Back from the camera of the phone (Q2 B): « Direction de la photo », a tool on the map like « Enregistrer une zone »
+   * (its band, its main button, + and − above its sheet). Photo 4 of Aiguille du Midi, taken on the ridge where photo 1
+   * was: its cone from the place of the shot follows the compass of the phone (the phone aimed at what the photo shows)
+   * until « Garder la direction »; a finger turns it (then « Réglée à la main »); ✕ keeps the photo without a direction.
+   */
+  const DIR_TOP = 600;
+  S['02-direction'] = () => {
+    const T = DIR_TOP, y0 = T + 56;
+    const [sx, sy] = at(SHOT1.lat, SHOT1.lon), [wx, wy] = at(AIG.lat, AIG.lon);
+    let h = P.mapLayer({ marks: P.cone(sx, sy, 240, { strong: true }) + P.dotted(sx, sy, wx, wy) + P.wpt(wx, wy, { badge: true }) + P.shotPlace(sx, sy) }) +
+      zoomAbove(T) + toolBand('Direction de la photo', T) + fill(0, y0, CW, CH - y0, '#FFFFFF');
+    h += `<div style="position:absolute;left:16px;top:${y0 + 16}px">${P.pic('arete', 96, 72, 12)}</div>` +
+      tx(128, y0 + 14, '240° SW', 'headlineMedium', L.on) +
+      `<div style="position:absolute;left:128px;top:${y0 + 54}px;display:flex;align-items:center;gap:6px;white-space:nowrap">${ic('explore', L.accent, 18)}<span style="${tcss('bodyMedium', L.on2)}">Suit la boussole du téléphone</span></div>` +
+      `<div style="position:absolute;left:16px;width:${CW - 32}px;top:${y0 + 104}px;${tcss('bodyMedium', L.on2)};white-space:normal">Visez ce que montre la photo, comme pour la prendre, puis touchez «\u00A0Garder la direction\u00A0». Ou tournez le cône d'un doigt\u00A0; ✕\u00A0garde la photo sans direction.</div>` +
+      zoneButton(L.primary, `<div style="${tcss('labelLarge', '#FFFFFF')}">Garder la direction</div>`);
+    return h; // no gesture bar over the map screens
+  };
+
+  /* ---------- 3. The viewer (Q4: the photo is in the gallery, album « ToolMap ») ---------- */
+  /** o.menu: its ⋮ open; o.gone: the original deleted from the gallery, the copy kept by ToolMap shown (Q17 A). */
+  function viewer(o) {
+    const q = o || {}, p = PH[0], G = '#B4C7CF';
     let h = fill(0, 0, CW, CH, '#000') + P.ficheBar(false, true) +
       box(4, 32, 48, 48, 'display:flex;align-items:center;justify-content:center', ic('arrow_back', '#fff', 24)) +
       tx(60, 32, 'Aiguille du Midi', 'titleLarge', '#fff') + tx(60, 60, 'Photo 1 sur 3', 'bodySmall', G) +
@@ -192,14 +235,17 @@
       `<div style="position:absolute;left:0;top:206px">${P.pic(p.art, CW, 308, 0)}</div>` +
       `<div style="position:absolute;left:0;width:${CW}px;top:530px;display:flex;justify-content:center;gap:8px">${[1, 0, 0].map((on) => `<div style="width:8px;height:8px;border-radius:50%;background:${on ? '#fff' : 'rgba(255,255,255,.4)'}"></div>`).join('')}</div>`;
     const line = (y, icon, a, b, rot) => `<div style="position:absolute;left:20px;top:${y}px;display:flex;align-items:flex-start;gap:14px">${ic(icon, G, 20, rot ? `transform:rotate(${rot}deg);margin-top:2px` : 'margin-top:2px')}<div><div style="${tcss('bodyLarge', '#fff')}">${a}</div>${b ? `<div style="${tcss('bodySmall', G)}">${b}</div>` : ''}</div></div>`;
-    h += line(600, 'schedule', '8 déc. à 10:42', 'Prise avec ToolMap') + line(656, 'arrow_upward', 'Direction 240° SW', p.how, 240) + line(712, 'place', 'Prise à 180 m du waypoint', '45.87942, 6.88951') +
-      `<div style="position:absolute;left:20px;right:20px;top:790px;height:48px;border-radius:12px;background:#D3EEEC;display:flex;align-items:center;justify-content:center;gap:8px;${tcss('labelLarge', '#0B5B57')}">${ic('map', '#0B5B57', 20)}Voir sur la carte</div>` +
+    h += line(578, 'schedule', '8 déc. à 10:42', 'Appareil photo du téléphone') + line(630, 'arrow_upward', 'Direction 240° SW', p.how, 240) + line(682, 'place', 'Prise à 180 m du waypoint', '45.87942, 6.88951') +
+      (q.gone ? line(734, 'image', 'Copie de ToolMap', "L'original n'est plus dans la galerie · 2048 × 1536") : line(734, 'photo_library', 'Dans la galerie', 'Album ToolMap · 4000 × 3000 · 3,6 Mo')) +
+      `<div style="position:absolute;left:20px;right:20px;top:806px;height:48px;border-radius:12px;background:#D3EEEC;display:flex;align-items:center;justify-content:center;gap:8px;${tcss('labelLarge', '#0B5B57')}">${ic('map', '#0B5B57', 20)}Voir sur la carte</div>` +
       fill(151.6, 900.6, 107.8, 3.8, 'rgba(255,255,255,.85)', 'border-radius:2px');
-    if (menu) h += P.menu(L, ['Partager cette photo', 'Enregistrer dans la galerie', 'Mettre en premier', 'Régler la direction', 'Supprimer la photo'], { right: 407.33, top: 80 });
+    // The line that changes when the original is gone, framed in orange in the preview (not in the app).
+    if (q.gone) h += box(10, 726, CW - 20, 56, `border:2px solid ${MARK};border-radius:10px`);
+    if (q.menu) h += P.menu(L, ['Partager cette photo', 'Ouvrir dans la galerie', 'Mettre en premier', 'Régler la direction', 'Retirer du waypoint'], { right: 407.33, top: 80 });
     return h;
   }
-  S['03-visionneuse'] = () => viewer(false);
-  S['03-visionneuse-menu'] = () => viewer(true);
+  S['03-visionneuse'] = () => viewer();
+  S['03-visionneuse-menu'] = () => viewer({ menu: true });
 
   /* ---------- 4. Directions on the map (Q5, Q6) ---------- */
   S['04-cone-A'] = () => P.mapLayer({ marks: others() + aig() });
@@ -211,6 +257,17 @@
   S['04-cone-C'] = () => P.mapLayer({ marks: others({ badge: false }) + aig({ badge: false }) });
   S['04-origine-A'] = () => ficheA(L, { sel: 0 });
   S['04-origine-B'] = () => ficheA(L, { sel: 0, fromWpt: true });
+  /* Q18, the note of Q5 (« the cones appear at a certain zoom, 17 »): the map of the captures is at zoom 17 (1:10,527).
+   * A: from zoom 17 every cone is drawn without a touch. B: from zoom 17, those of a waypoint when it is touched (at
+   * rest, the map of 04-cone-A). Under zoom 17, in both, the badges only, and a touched waypoint opens its sheet without
+   * cones. */
+  S['04-cone-17-office'] = () => P.mapLayer({ marks: others({ cones: true }) + aig({ cones: true }) }) + markLabel(CW / 2, 776, "Zoom 17 : les cônes sont dessinés d'office");
+  S['04-cone-17-toucher'] = () => {
+    const fi = wptFiche(L, SERACS, { after: { head: [strip(L, 0, { photos: [{ art: 'seracs', deg: SERACS.deg }] })] } });
+    const dy = slide(fi.top, SERACS);
+    const [sx, sy] = at(SERACS.lat, SERACS.lon, dy), [ax, ay] = at(ABRI.lat, ABRI.lon, dy);
+    return P.mapLayer({ sheet: true, dy, marks: aig({ dy }) + P.cone(sx, sy, SERACS.deg, { strong: true }) + P.wpt(sx, sy, { badge: true }) + P.wpt(ax, ay) }) + fi.html;
+  };
 
   /* ---------- 5. Sharing a waypoint and its photos out of ToolMap (Q7, Q8) ---------- */
   /** The ⋮ of the sheet of a waypoint: upwards, flush with the right edge, its foot 51 dp under the top of the sheet
@@ -225,7 +282,7 @@
   S['05-partage-actuel'] = () => P.cap(FL);
   S['05-partage-A'] = () => overFiche('Partager « Aiguille du Midi »', 'Waypoint et 3 photos', [
     P.sheetRow(L, 'photo_library', 'Photos et position', 'Pour une messagerie : 3 photos, nom et coordonnées', { ic: L.on2 }),
-    P.sheetRow(L, 'map', 'Fichier KMZ', 'Pour une application de cartes, photos comprises · 1,5 Mo', { ic: L.on2 }),
+    P.sheetRow(L, 'map', 'Fichier KMZ', 'Pour une application de cartes, photos comprises · 10,8 Mo', { ic: L.on2 }),
     P.sheetRow(L, 'route', 'Fichier GPX', "Sans les photos, comme aujourd'hui", { ic: L.on2 }),
     P.sheetRow(L, 'groups', 'Envoyer au groupe', 'Avec une photo réduite (10 Ko) ; dans un groupe seulement', { ic: L.on2 }),
   ]);
@@ -257,7 +314,7 @@
   };
   /** « Exporter » of the sheet (Q8 C, and A when the waypoint has photos): which file. */
   S['05-exporter'] = () => overFiche('Exporter « Aiguille du Midi »', 'Le fichier est enregistré là où vous le choisissez', [
-    P.sheetRow(L, 'map', 'Fichier KMZ', 'Avec les 3 photos · 1,5 Mo', { ic: L.on2 }),
+    P.sheetRow(L, 'map', 'Fichier KMZ', 'Avec les 3 photos · 10,8 Mo', { ic: L.on2 }),
     P.sheetRow(L, 'route', 'Fichier GPX', 'Sans les photos', { ic: L.on2 }),
   ]);
 
@@ -314,26 +371,26 @@
   S['06-groupe-recu-actuel'] = () => sharePage() + P.scrim() + itemSheet(false);
   S['06-groupe-recu'] = () => sharePage() + P.scrim() + itemSheet(true);
 
-  /* ---------- 7. The photo kept and the photo of the group (Q3, Q9): two real landscape photos (CC0) ---------- */
+  /* ---------- 7. The copy of ToolMap and the photo of the group (Q17 A, Q9 A): two real landscape photos (CC0) ---------- */
   S['07-qualite'] = () => {
     const t = L, w = (CW - 32 - 12) / 2;
-    let h = fill(0, 0, CW, CH, t.bg) + P.statusBar(false) + tx(16, 36, 'Photo gardée, photo du groupe', 'titleLarge', t.on) +
-      `<div style="position:absolute;left:16px;width:${CW - 32}px;top:70px;${tcss('bodyMedium', t.on2)};white-space:normal">Deux vraies photos de paysage, réduites par les règles prévues (Q3 A, Q9 A). Dessous, le même détail agrandi, comme en zoomant sur le téléphone.</div>`;
+    let h = fill(0, 0, CW, CH, t.bg) + P.statusBar(false) + tx(16, 36, 'Copie de ToolMap, photo du groupe', 'titleLarge', t.on) +
+      `<div style="position:absolute;left:16px;width:${CW - 32}px;top:70px;${tcss('bodyMedium', t.on2)};white-space:normal">L'original reste dans la galerie (Q3 B) ; ToolMap en garde une copie de 2048 px (Q17 A), le groupe reçoit 480 px (Q9 A). Dessous, le même détail agrandi.</div>`;
     const img = (x, y, ww, hh, css) => box(x, y, ww, hh, `border-radius:12px;background:#ccc ${css};image-rendering:auto`);
     const caption = (x, y, a, b) => tx(x, y, a, 'bodySmall', t.on) + tx(x, y + 16, b, 'bodySmall', t.on2);
     const block = (y, title, f, kept, group, gpos) => {
       const dh = w * 289 / 488;
       return tx(16, y, title, 'titleSmall', t.on) +
         img(16, y + 26, w, 124, `url(assets/${f}-vue.jpg) center/cover`) + img(16 + w + 12, y + 26, w, 124, `url(assets/${f}-groupe.webp) center/cover`) +
-        caption(16, y + 156, 'Gardée par ToolMap', kept) + caption(28 + w, y + 156, 'Envoyée au groupe', group) +
+        caption(16, y + 156, 'Copie de ToolMap', kept) + caption(28 + w, y + 156, 'Envoyée au groupe', group) +
         img(16, y + 198, w, dh, `url(assets/${f}-detail.jpg) center/cover`) + img(16 + w + 12, y + 198, w, dh, `url(assets/${f}-groupe.webp) ${gpos}`) +
         tx(16, y + 202 + dh, 'Détail', 'bodySmall', t.on2) + tx(28 + w, y + 202 + dh, 'Le même détail', 'bodySmall', t.on2);
     };
     // The detail is the region (234, 436)–(722, 725) of the 2048 px lake, (1180, 1020)–(1668, 1309) of the tea garden:
     // the group photo is drawn 2048/488 times the width of a box, moved to that region.
     const gw = w * 2048 / 488;
-    h += block(140, 'Lac sous la neige', 'lac', '2048 × 1536 · 482 Ko', '480 × 360 · 10 Ko', `${(-234 / 2048 * gw).toFixed(1)}px ${(-436 / 1536 * gw * 1536 / 2048).toFixed(1)}px/${gw.toFixed(1)}px auto no-repeat`);
-    h += block(495, 'Plantation de thé (feuillage : la qualité descend à 40)', 'plantation', '2048 × 1365 · 652 Ko', '480 × 320 · 11 Ko', `${(-1180 / 2048 * gw).toFixed(1)}px ${(-1020 / 2048 * gw).toFixed(1)}px/${gw.toFixed(1)}px auto no-repeat`);
+    h += block(140, 'Lac sous la neige · original 3840 × 2880, 2,2 Mo', 'lac', '2048 × 1536 · 482 Ko', '480 × 360 · 10 Ko', `${(-234 / 2048 * gw).toFixed(1)}px ${(-436 / 1536 * gw * 1536 / 2048).toFixed(1)}px/${gw.toFixed(1)}px auto no-repeat`);
+    h += block(495, 'Plantation de thé · original 3840 × 2560, 1,4 Mo', 'plantation', '2048 × 1365 · 652 Ko', '480 × 320 · 11 Ko · qualité 40', `${(-1180 / 2048 * gw).toFixed(1)}px ${(-1020 / 2048 * gw).toFixed(1)}px/${gw.toFixed(1)}px auto no-repeat`);
     h += `<div style="position:absolute;left:16px;top:846px;width:${CW - 32}px;${tcss('bodySmall', t.on2)};white-space:normal">Photos sous CC0 : paquets Ubuntu budgie-wallpapers 24.04 et budgie-backgrounds 3.0</div>`;
     return h + P.gestureBar(t);
   };
@@ -343,12 +400,15 @@
   /**
    * « Sauvegarde et restauration » ▸ Sauvegarder, from its capture, with the values of the common set (rapport.md):
    * the heading card redrawn (BackupScreen.kt WeightGauge), the offline maps in their order of weight. o.photos: 'row'
-   * (Q11 A: a row « Photos », three parts in the gauge), 'in' (Q11 B: in « Traces et waypoints »), none: today.
+   * (Q11 A: a row « Photos », three parts in the gauge), 'in' (Q11 B: in « Traces et waypoints »), none: today;
+   * o.orig: the row holds the 4 originals read from the gallery, 4 × 3,6 Mo (Q17 B), not the copies of ToolMap.
    */
   function backup(o) {
     const q = o || {}, t = L, pc = t.tertiary; // the colour of the photos, here and in Stockage hors ligne
-    const total = { row: '9,4 Mo', in: '9,4 Mo' }[q.photos] || '7,4 Mo'; // the sum, as WeightGauge: 149 Ko + 7,23 Mo (+ 1,98 Mo)
-    const parts = q.photos === 'row' ? [['Données 149 Ko', t.primary, 149], ['Photos 2,0 Mo', pc, 2000], ['Cartes hors ligne 7,2 Mo', t.accent, 7230]]
+    // the sum, as WeightGauge: 149 Ko + 7,23 Mo (+ 1,98 Mo of copies, or + 14,4 Mo of originals)
+    const total = q.orig ? '21,8 Mo' : { row: '9,4 Mo', in: '9,4 Mo' }[q.photos] || '7,4 Mo';
+    const phW = q.orig ? '14,4 Mo' : '2,0 Mo';
+    const parts = q.photos === 'row' ? [['Données 149 Ko', t.primary, 149], ['Photos ' + phW, pc, q.orig ? 14400 : 2000], ['Cartes hors ligne 7,2 Mo', t.accent, 7230]]
       : q.photos === 'in' ? [['Données 2,1 Mo', t.primary, 2149], ['Cartes hors ligne 7,2 Mo', t.accent, 7230]]
         : [['Données 149 Ko', t.primary, 149], ['Cartes hors ligne 7,2 Mo', t.accent, 7230]];
     const legendH = parts.length > 2 ? 36 : 16, cardB = 258.48 + legendH - 16 + 12, grow = cardB - 270.48;
@@ -375,8 +435,8 @@
       h += P.patch(BK, 16, 306.95, 379.43, 355.38 - 306.95, 16, y, 'border-radius:14px 14px 0 0'); y += 355.38 - 306.95;
       if (q.photos === 'row') {
         h += fill(72, y, 322.67, 1.14, t.outlineVar) + fill(16, y + 1.14, 379.43, 56, '#FFFFFF') +
-          box(32, y + 17.14, 24, 24, '', ic('photo_library', t.on2, 24)) + tx(72, y + 9.14, 'Photos', 'bodyLarge', t.on) + tx(72, y + 33.14, '4 photos des waypoints', 'bodySmall', t.on2) +
-          `<div style="position:absolute;right:${CW - 343.43}px;top:${y + 19.14}px;${tcss('bodyMedium', t.on2)}">2,0 Mo</div>` + P.patch(BK, 343.43, 316, 48, 30, 343.43, y + 14.14);
+          box(32, y + 17.14, 24, 24, '', ic('photo_library', t.on2, 24)) + tx(72, y + 9.14, 'Photos', 'bodyLarge', t.on) + tx(72, y + 33.14, q.orig ? '4 photos de la galerie' : '4 photos des waypoints', 'bodySmall', t.on2) +
+          `<div style="position:absolute;right:${CW - 343.43}px;top:${y + 19.14}px;${tcss('bodyMedium', t.on2)}">${phW}</div>` + P.patch(BK, 343.43, 316, 48, 30, 343.43, y + 14.14);
         y += 57.14;
       }
       h += P.patch(BK, 16, 355.38, 379.43, 561.05 - 355.38, 16, y); y += 561.05 - 355.38;
@@ -405,7 +465,7 @@
     h += val(r0, '7,2 Mo') + val(r0 + 57.14, '296 Ko') + val(r0 + 2 * 57.14, '192 Ko') + val(r0 + 3 * 57.14, '156 Ko');
     // The foot stays: « Sans les cartes hors ligne : » and its weight, « Créer une sauvegarde… ».
     h += P.patch(BK, 0, 821.24, CW, CH - 821.24, 0, 821.24) + fill(16, 856.5, 60, 18, '#FFFFFF') +
-      tx(16.6, 855.5, q.photos ? '2,1 Mo' : '149 Ko', 'bodySmall', t.on2);
+      tx(16.6, 855.5, q.orig ? '14,5 Mo' : q.photos ? '2,1 Mo' : '149 Ko', 'bodySmall', t.on2);
     return h;
   }
   S['08-sauvegarde-actuel'] = () => backup();
@@ -728,6 +788,34 @@
         tx(193.1, 220 + ITEM, '299 Ko ; les autres zones restent', 'bodySmall', L.on2)}</div>`;
   };
 
+  /* ---------- 14. Where a photo is: the gallery of the phone (the note of Q4, Q17) ---------- */
+  /** A schema of the gallery of the phone (it differs from one phone to another: generic colours): its albums, the
+   *  album « ToolMap » where the camera of the phone puts the photos taken from ToolMap (Q2 B) opened under them, and
+   *  the file of photo 1. The photo chosen in the gallery (the signposts) stays where it was, in « Appareil photo ». */
+  S['14-galerie'] = () => {
+    const on = '#1B1B1F', on2 = '#46464F', w = (CW - 32 - 12) / 2, tw = (CW - 32 - 8) / 3;
+    let h = fill(0, 0, CW, CH, '#FFFFFF') + P.statusBar(false) + tx(16, 44, 'Albums', 'headlineSmall', on);
+    const album = (x, art, name, count) => `<div style="position:absolute;left:${x}px;top:96px">${P.pic(art, w, w, 16)}</div>` +
+      tx(x + 2, 104 + w, name, 'bodyLarge', on) + tx(x + 2, 128 + w, count, 'bodySmall', on2);
+    h += album(16, 'panneau', 'Appareil photo', '214 photos') + album(28 + w, 'arete', 'ToolMap', '3 photos') +
+      box(22 + w, 90, w + 12, w + 62, `border:2px solid ${MARK};border-radius:20px`);
+    const y2 = 192 + w;
+    h += tx(16, y2, 'ToolMap', 'titleLarge', on) + tx(16, y2 + 30, '3 photos · DCIM/ToolMap', 'bodyMedium', on2);
+    ['arete', 'vallee', 'seracs'].forEach((a, i) => { h += `<div style="position:absolute;left:${16 + i * (tw + 4)}px;top:${y2 + 64}px">${P.pic(a, tw, tw, 4)}</div>`; });
+    const y3 = y2 + 84 + tw;
+    h += box(16, y3, CW - 32, 88, 'border-radius:16px;background:#F1F0F4') + `<div style="position:absolute;left:32px;top:${y3 + 16}px">${P.pic('arete', 56, 56, 8)}</div>` +
+      tx(100, y3 + 18, 'ToolMap_20261208_104212.jpg', 'bodyLarge', on) + tx(100, y3 + 44, '4000 × 3000 · 3,6 Mo · DCIM/ToolMap', 'bodySmall', on2);
+    return h + P.gestureBar(L) + markLabel(CW / 2, CH - 72, 'Schéma de la galerie du téléphone');
+  };
+  /** Q17 A: photo 1 deleted from the gallery; the viewer shows the copy kept by ToolMap. */
+  S['14-galerie-effacee-A'] = () => viewer({ gone: true });
+  /** Q17 B: ToolMap keeps nothing of photo 1; deleted from the gallery, its thumbnail says so and its cone goes. */
+  S['14-galerie-effacee-B'] = () => {
+    const f = ficheAParts(L, { sel: 1, gone: 0 });
+    return f.html + box(11, f.top + 101, 82, 82, `border:2px solid ${MARK};border-radius:15px`);
+  };
+  /** Q17 B: the backup reads the 4 originals from the gallery (4 × 3,6 Mo); under A it takes the copies (08-sauvegarde-A). */
+  S['14-sauvegarde-originaux'] = () => backup({ photos: 'row', orig: true });
 
   P.E = { at, fromMe, AIG, ABRI, SERACS, SHOT1, sub, wptFiche, slide, aig, others, ficheA, ficheAParts, strip, photosBlock, MOD, ficheMenu, overFiche, PIXEL };
 })();

@@ -26,9 +26,14 @@ figure{margin:0;width:413.43px}
 .scr{position:relative;width:411.43px;height:914.29px;overflow:hidden;font-family:Roboto,sans-serif;background:#F2F5F6}
 .tag{display:inline-flex;align-items:center;height:26px;padding:0 12px;border-radius:13px;font-size:13.5px;font-weight:500;margin-bottom:8px;white-space:nowrap}
 .tag.cur{background:#E2ECEF;color:#163A4A}
-.tag.reco{background:#163A4A;color:#fff}
-.tag.var{background:#fff;color:#163A4A;border:1.5px solid #163A4A}
+.tag.chosen{background:#163A4A;color:#fff}
+.tag.off{background:#EEF0F1;color:#7A8A90}
 .tag.new{background:#14918C;color:#fff}
+.tag.reco{background:#9A5B1E;color:#fff}
+.tag.var{background:#fff;color:#9A5B1E;border:1.5px solid #9A5B1E}
+body:not(.one) figure.off .ph{opacity:.55}
+.q.done{background:#E2ECEF;color:#163A4A}
+.q.open{background:#9A5B1E}
 figcaption{font-size:14px;line-height:20px;color:var(--on2);margin-top:8px}
 .file{display:block;font-size:12px;line-height:16px;color:#6F8790;margin-top:4px}
 /* One screen alone, for its PNG (?shot=<file>). */
@@ -52,103 +57,115 @@ body.one .row{margin:0;display:block}
 <script>
 (function () {
   'use strict';
-  // kind: cur (today's app), reco (recommended), var (other variant), new (new screen, no choice to make).
+  // kind: cur (today's app), chosen (chosen on 2026-12-09), off (not kept, shown faded), new (new screen, no choice to
+  // make), reco and var (a question still open: the recommended variant, the others). done: the choices of the section;
+  // open: its question still open.
+  const MAP90 = "Carte de la capture « waypoint sur la carte » remontée de 90 dp : le waypoint reste au-dessus de la fiche.";
   const SECTIONS = [
-    { n: 1, title: "La fiche d'un waypoint et ses photos", q: 'Q1', intro: "Aujourd'hui un waypoint n'a pas de photo. La fiche reste posée sur la carte voilée ; dans les variantes, la carte glisse pour garder le waypoint visible au-dessus de la fiche (aujourd'hui elle ne bouge pas), et les cônes des photos d'« Aiguille du Midi » y sont dessinés (Q5 A, Q6 A).", shots: [
+    { n: 1, title: "La fiche d'un waypoint et ses photos", q: 'Q1', done: 'Choix du 9 déc. : A', intro: "Aujourd'hui un waypoint n'a pas de photo. Choix du 9 décembre : la bande de vignettes (A). La fiche reste posée sur la carte voilée ; la carte glisse pour garder le waypoint visible au-dessus de la fiche (aujourd'hui elle ne bouge pas), et les cônes des photos d'« Aiguille du Midi » y sont dessinés (Q5 A, Q6 A), au zoom 17 de la capture (Q18).", shots: [
       ['01-fiche-actuel', 'cur', 'Actuel', "Capture de l'émulateur, le menu ⋮ retiré : nom, altitude et coordonnées, distance et cap depuis votre position, « Aller vers ce point », « Alerte de proximité », « Modifier »."],
-      ['01-fiche-A', 'reco', 'A · recommandée', "Une bande de vignettes de 72 dp sous le nom, la direction écrite sur chaque photo, « Ajouter » au bout ; la bande défile au-delà de trois photos. Carte de la capture « waypoint sur la carte » remontée de 90 dp : le waypoint reste au-dessus de la fiche."],
-      ['01-fiche-A-sans-photo', 'reco', 'A · sans photo', "« Abri Simond », importé d'un GPX : une 3e tuile « Photo », la fiche garde sa hauteur. Le lien du GPX (gardé, jamais montré aujourd'hui) s'affiche enfin. Carte de la capture « waypoint sur la carte » remontée de 296 dp : « Abri Simond » reste au-dessus de la fiche."],
-      ['01-fiche-B', 'var', 'B', "Une grande photo en tête, « 1 / 3 », glisser pour la suivante : la fiche monte et cache la carte. Carte de la capture « waypoint sur la carte » remontée de 154 dp : le waypoint reste au-dessus de la fiche."],
-      ['01-fiche-C', 'var', 'C', "Une tuile « Photos · 3 » seulement : la fiche ne grandit pas, mais on ne voit aucune photo sans la toucher. Carte de la capture « waypoint sur la carte » remontée de 84 dp : le waypoint reste au-dessus de la fiche."],
-      ['01-fiche-sombre', 'reco', 'A · thème sombre', "La même fiche en thème sombre, avec la barre d'état et les boîtes de la capture sombre. Carte de la capture « waypoint sur la carte » remontée de 90 dp : le waypoint reste au-dessus de la fiche."],
+      ['01-fiche-A', 'chosen', 'A · choisie', "Une bande de vignettes de 72 dp sous le nom, la direction écrite sur chaque photo, « Ajouter » au bout ; la bande défile au-delà de trois photos. " + MAP90],
+      ['01-fiche-A-sans-photo', 'chosen', 'A · sans photo', "« Abri Simond », importé d'un GPX : une 3e tuile « Photo », la fiche garde sa hauteur. Le lien du GPX (gardé, jamais montré aujourd'hui) s'affiche enfin. Carte de la capture « waypoint sur la carte » remontée de 296 dp : « Abri Simond » reste au-dessus de la fiche."],
+      ['01-fiche-sombre', 'chosen', 'A · thème sombre', "La même fiche en thème sombre, avec la barre d'état et les boîtes de la capture sombre. " + MAP90],
+      ['01-fiche-B', 'off', 'B · non retenue', "Une grande photo en tête, « 1 / 3 », glisser pour la suivante : la fiche monte et cache la carte. Carte de la capture « waypoint sur la carte » remontée de 154 dp : le waypoint reste au-dessus de la fiche."],
+      ['01-fiche-C', 'off', 'C · non retenue', "Une tuile « Photos · 3 » seulement : la fiche ne grandit pas, mais on ne voit aucune photo sans la toucher. Carte de la capture « waypoint sur la carte » remontée de 84 dp : le waypoint reste au-dessus de la fiche."],
     ] },
-    { n: 2, title: 'Ajouter une photo', q: 'Q2, Q3', intro: "Depuis la fiche (« Ajouter », tuile « Photo ») ou le dialogue du waypoint. Q2 A : l'appareil photo de ToolMap (CameraX, déjà là pour lire les QR codes), qui note la direction au déclenchement. Q2 B : celui du téléphone, sans direction (elle ne pourrait être lue qu'au retour, une fois le téléphone baissé). La galerie est là dans tous les cas.", shots: [
-      ['02-ajout', 'reco', 'A · recommandée', "« Ajouter une photo » : l'appareil photo de ToolMap, ou la galerie (sélecteur de photos d'Android, jusqu'à 10 photos, aucune permission demandée). Carte de la capture « waypoint sur la carte » remontée de 90 dp : le waypoint reste au-dessus de la fiche."],
-      ['02-ajout-C', 'var', 'C', "Les deux appareils : celui de ToolMap, et celui du téléphone, sans la direction. Carte de la capture « waypoint sur la carte » remontée de 90 dp : le waypoint reste au-dessus de la fiche."],
-      ['02-viseur', 'reco', 'A · le viseur', "La direction lue en continu sur la règle du haut, notée au déclenchement ; flash automatique, forcé ou coupé ; « Aiguille du Midi · 3 photos », la dernière (le panneau) en vignette ; ✕ revient à la fiche."],
-      ['02-viseur-calibrer', 'reco', 'A · boussole imprécise', "« Boussole à calibrer » : la règle pâlit, l'aide dit quoi faire ; la photo peut être prise quand même, notée « direction imprécise »."],
-      ['02-viseur-garder', 'reco', 'A · après la photo', "« Photo 4 de « Aiguille du Midi » », la direction notée rappelée ; « Reprendre » ou « Garder », boutons de l'application (coins de 12 dp)."],
+    { n: 2, title: 'Ajouter une photo', q: 'Q2, Q3', done: 'Choix du 9 déc. : B, B', intro: "Depuis la fiche (« Ajouter », tuile « Photo ») ou le dialogue du waypoint. Choix du 9 décembre : l'appareil photo du téléphone (Q2 B), qui range la photo dans la galerie, album « ToolMap » (section 14) ; l'original y reste tel quel, 3 à 12 Mo (Q3 B). La direction se donne au retour : on vise avec le téléphone, ou on tourne le cône d'un doigt. La galerie est là dans tous les cas. L'appareil photo de ToolMap (Q2 A, ses trois écrans) n'est pas retenu.", shots: [
+      ['02-ajout', 'chosen', 'B · choisie', "« Ajouter une photo » : l'appareil photo du téléphone, puis la direction (image suivante), ou la galerie (sélecteur de photos d'Android, jusqu'à 10 photos, aucune permission demandée). " + MAP90],
+      ['02-direction', 'new', "B · au retour de l'appareil photo", "« Direction de la photo », un outil sur la carte comme « Enregistrer une zone » (bandeau, bouton, + et − 12 dp au-dessus de la feuille). Le cône part du lieu de la prise de vue et suit la boussole du téléphone pointé vers ce que montre la photo ; « Garder la direction » la note (« Visée avec le téléphone »), un doigt sur le cône la règle (« Réglée à la main »), ✕ garde la photo sans direction. Ici la photo 4, prise sur l'arête comme la 1re."],
       ['02-dialogue-actuel', 'cur', 'Actuel', "Capture : « Modifier le waypoint » d'« Aiguille du Midi »."],
       ['02-dialogue', 'new', 'Proposé', "Un bloc « Photos » sous la position : vignettes de 56 dp, une tuile pour en ajouter."],
       ['02-dialogue-clavier', 'new', 'Proposé · clavier sorti', "Le dialogue s'ouvre clavier sorti sur « Nom », comme aujourd'hui : il se place au-dessus du clavier, ses boutons restent visibles."],
+      ['02-ajout-C', 'off', 'C · non retenue', "Les deux appareils : celui de ToolMap, et celui du téléphone, sans la direction. " + MAP90],
+      ['02-viseur', 'off', 'A · non retenue · le viseur', "L'appareil photo de ToolMap : la direction lue en continu sur la règle du haut, notée au déclenchement ; flash automatique, forcé ou coupé ; ✕ revient à la fiche."],
+      ['02-viseur-calibrer', 'off', 'A · non retenue · boussole', "« Boussole à calibrer » : la règle pâlit, l'aide dit quoi faire ; la photo peut être prise quand même, notée « direction imprécise »."],
+      ['02-viseur-garder', 'off', 'A · non retenue · après la photo', "« Photo 4 de « Aiguille du Midi » », la direction notée rappelée ; « Reprendre » ou « Garder »."],
     ] },
-    { n: 3, title: 'La visionneuse', q: 'Q4, Q12', intro: "Plein écran, glisser pour passer d'une photo à l'autre. Les photos restent dans ToolMap (dossier privé, compris dans la sauvegarde) ; Q4 : la copie dans la galerie du téléphone se fait à la demande (A) ou toujours (B).", shots: [
-      ['03-visionneuse', 'new', 'Proposé', "Date et appareil, direction et sa fiabilité, lieu de la prise de vue ; « Voir sur la carte » ferme la visionneuse sur le cône de la photo."],
-      ['03-visionneuse-menu', 'reco', 'A · recommandée', "Le ⋮ : Partager cette photo, Enregistrer dans la galerie (à la demande), Mettre en premier, Régler la direction, Supprimer la photo."],
+    { n: 3, title: 'La visionneuse', q: 'Q4, Q12', done: 'Choix du 9 déc. : galerie, A', intro: "Plein écran, glisser pour passer d'une photo à l'autre. Q4 est tranchée par Q2 B : la photo prise est dans la galerie du téléphone, album « ToolMap » ; la visionneuse le dit et l'ouvre. Ce que ToolMap en garde de son côté : Q17 (section 14). Q12 A : les photos partagées gardent leur position.", shots: [
+      ['03-visionneuse', 'new', 'Proposé', "Date et appareil, direction et la façon dont elle a été donnée, lieu de la prise de vue, place de l'original (« Dans la galerie · Album ToolMap · 4000 × 3000 · 3,6 Mo ») ; « Voir sur la carte » ferme la visionneuse sur le cône de la photo."],
+      ['03-visionneuse-menu', 'new', 'Proposé · le ⋮', "Partager cette photo (l'original), Ouvrir dans la galerie, Mettre en premier, Régler la direction (l'écran « Direction de la photo »), Retirer du waypoint : la photo reste dans la galerie."],
     ] },
-    { n: 4, title: 'La direction en cône sur la carte', q: 'Q5, Q6', intro: "Le cône garde la même taille à l'écran à tous les zooms ; son angle est celui de l'objectif. Sur la carte : « Aiguille du Midi » (3 photos), « Séracs » (1 photo) et « Abri Simond » (aucune).", shots: [
-      ['04-cone-A', 'reco', 'Q5 · A · recommandée', "Une pastille d'appareil photo sur les waypoints qui ont des photos ; aucun cône tant qu'on n'en touche pas un. Boîte GPS ajoutée à la capture de la carte, comme sur la fiche."],
-      ['04-cone-A-choisi', 'reco', 'Q5 · A · waypoint touché', "Ses cônes apparaissent sous le voile de la fiche ; toucher une vignette fonce le cône de sa photo (ici la 2e, la vallée). Carte de la capture « waypoint sur la carte » remontée de 90 dp : le waypoint reste au-dessus de la fiche."],
-      ['04-cone-B', 'var', 'Q5 · B', "Les cônes toujours dessinés : tout se voit d'un coup d'œil, la carte se charge. Boîte GPS ajoutée à la capture de la carte, comme sur la fiche."],
-      ['04-cone-C', 'var', 'Q5 · C', "Rien tant qu'on ne touche pas le waypoint : rien ne dit qu'il a des photos. Boîte GPS ajoutée à la capture de la carte, comme sur la fiche."],
-      ['04-origine-A', 'reco', 'Q6 · A · recommandée', "La 1re photo, prise sur l'arête à 180 m de la gare : son cône part du lieu de la prise de vue, un pointillé le relie au waypoint. Carte de la capture « waypoint sur la carte » remontée de 90 dp : le waypoint reste au-dessus de la fiche."],
-      ['04-origine-B', 'var', 'Q6 · B', "Le cône part toujours du waypoint : il pointe à côté de ce que montre la photo. Carte de la capture « waypoint sur la carte » remontée de 90 dp : le waypoint reste au-dessus de la fiche."],
+    { n: 4, title: 'La direction en cône sur la carte', q: 'Q5, Q6, Q18', done: 'Choix du 9 déc. : A, A', open: 'Q18 à trancher', intro: "Le cône garde la même taille à l'écran à tous les zooms ; son angle est celui de l'objectif. Sur la carte : « Aiguille du Midi » (3 photos), « Séracs » (1 photo) et « Abri Simond » (aucune). Choix du 9 décembre : la pastille et les cônes au toucher (Q5 A), avec la note « les cônes apparaissent à un certain zoom, 17 », que Q18 précise ; le cône part du lieu de la prise de vue (Q6 A). Les cartes des aperçus sont au zoom 17 (1:10 527, celui des captures) ; au-dessous du zoom 17, dans les deux lectures de Q18, la pastille seule, et la fiche s'ouvre sans cône.", shots: [
+      ['04-cone-A', 'chosen', 'Q5 · A · choisie', "Une pastille d'appareil photo sur les waypoints qui ont des photos. Au zoom 17, la carte au repos si Q18 B ; au-dessous du zoom 17, la carte de Q18 A et B. Boîte GPS ajoutée à la capture de la carte, comme sur la fiche."],
+      ['04-cone-A-choisi', 'chosen', 'Q5 · A · waypoint touché', "Ses cônes apparaissent sous le voile de la fiche ; toucher une vignette fonce le cône de sa photo (ici la 2e, la vallée). Au-dessous du zoom 17, la fiche s'ouvre sans cône. " + MAP90],
+      ['04-cone-17-office', 'reco', 'Q18 · A · recommandée', "À partir du zoom 17, tous les cônes sont dessinés sans toucher la carte (« Aiguille du Midi », « Séracs ») ; toucher un waypoint fonce celui de la photo choisie. Au-dessous, la pastille seule. L'étiquette orange n'est pas dans l'application. Boîte GPS ajoutée à la capture de la carte."],
+      ['04-cone-17-toucher', 'var', 'Q18 · B', "À partir du zoom 17, les cônes d'un waypoint quand on le touche, les siens seulement : « Séracs » et sa photo ; « Aiguille du Midi » garde sa pastille. Au repos, la carte de « Q5 · A · choisie ». Carte de la capture remontée de 252 dp : « Séracs » reste au-dessus de la fiche."],
+      ['04-origine-A', 'chosen', 'Q6 · A · choisie', "La 1re photo, prise sur l'arête à 180 m de la gare : son cône part du lieu de la prise de vue, un pointillé le relie au waypoint. " + MAP90],
+      ['04-cone-B', 'off', 'Q5 · B · non retenue', "Les cônes toujours dessinés, à tous les zooms. Boîte GPS ajoutée à la capture de la carte, comme sur la fiche."],
+      ['04-cone-C', 'off', 'Q5 · C · non retenue', "Rien tant qu'on ne touche pas le waypoint : rien ne dit qu'il a des photos. Boîte GPS ajoutée à la capture de la carte, comme sur la fiche."],
+      ['04-origine-B', 'off', 'Q6 · B · non retenue', "Le cône part toujours du waypoint : il pointe à côté de ce que montre la photo. " + MAP90],
     ] },
-    { n: 5, title: 'Partager hors de ToolMap', q: 'Q7, Q8, Q12', intro: "Aujourd'hui « Partager » (⋮ de la fiche) envoie un fichier GPX par la feuille d'Android, et « Envoyer au groupe » ne se fait que depuis l'écran du partage. Un waypoint sans photo garde le geste d'aujourd'hui.", shots: [
+    { n: 5, title: 'Partager hors de ToolMap', q: 'Q7, Q8, Q12', done: 'Choix du 9 déc. : A, A, A', intro: "Aujourd'hui « Partager » (⋮ de la fiche) envoie un fichier GPX par la feuille d'Android, et « Envoyer au groupe » ne se fait que depuis l'écran du partage. Un waypoint sans photo garde le geste d'aujourd'hui. Les photos qui sortent de ToolMap sont les originaux de la galerie (Q3 B), avec leur position (Q12 A) : 3 photos de 3,6 Mo font un KMZ de 10,8 Mo.", shots: [
       ['05-partage-actuel', 'cur', 'Actuel', "Capture : le ⋮ de la fiche, ouvert vers le haut (Partager, Exporter, Masquer, Supprimer)."],
-      ['05-partage-A', 'reco', 'A · recommandée', "Une feuille : Photos et position (messagerie), Fichier KMZ avec les photos (Q8), Fichier GPX sans, Envoyer au groupe (dans un groupe seulement). Carte de la capture « waypoint sur la carte » remontée de 90 dp : le waypoint reste au-dessus de la fiche."],
-      ['05-partage-B', 'var', 'B', "Des entrées dans le ⋮ : « Partager (GPX) », « Partager les photos », « Envoyer au groupe ». Carte de la capture « waypoint sur la carte » remontée de 90 dp : le waypoint reste au-dessus de la fiche."],
-      ['05-partage-C', 'var', 'C', "Un seul envoi qui contient tout (3 photos, le GPX, le texte) par la feuille d'Android ; chaque application en garde ce qu'elle sait lire. Un schéma, et l'image le dit : la feuille varie d'un téléphone à l'autre, applications aux noms génériques. Carte de la capture « waypoint sur la carte » remontée de 90 dp : le waypoint reste au-dessus de la fiche."],
-      ['05-exporter', 'reco', 'Q8 · A · « Exporter »', "Pour un waypoint qui a des photos : KMZ avec les photos, ou GPX sans. Carte de la capture « waypoint sur la carte » remontée de 90 dp : le waypoint reste au-dessus de la fiche."],
+      ['05-partage-A', 'chosen', 'A · choisie', "Une feuille : Photos et position (messagerie), Fichier KMZ avec les photos (Q8 A), Fichier GPX sans, Envoyer au groupe (dans un groupe seulement). " + MAP90],
+      ['05-exporter', 'chosen', 'Q8 · A · « Exporter »', "Pour un waypoint qui a des photos : KMZ avec les originaux, ou GPX sans. " + MAP90],
+      ['05-partage-B', 'off', 'B · non retenue', "Des entrées dans le ⋮ : « Partager (GPX) », « Partager les photos », « Envoyer au groupe ». " + MAP90],
+      ['05-partage-C', 'off', 'C · non retenue', "Un seul envoi qui contient tout (3 photos, le GPX, le texte) par la feuille d'Android ; schéma, applications aux noms génériques. " + MAP90],
     ] },
-    { n: 6, title: 'Avec le groupe', q: 'Q9, Q10', intro: "Un point du groupe porte au plus 12 288 octets de forme (P27). La photo réduite y tient (moins de 12 Ko), sans rien changer au serveur ; une version d'avant montre le waypoint sans sa photo. Le point reçu vient de « Pixel 8 ».", shots: [
+    { n: 6, title: 'Avec le groupe', q: 'Q9, Q10', done: 'Choix du 9 déc. : A, A', intro: "Un point du groupe porte au plus 12 288 octets de forme (P27). La photo réduite y tient (moins de 12 Ko), sans rien changer au serveur ; une version d'avant montre le waypoint sans sa photo. 10 points avec photo par membre (Q10 A). Le point reçu vient de « Pixel 8 ».", shots: [
       ['06-groupe-actuel', 'cur', 'Actuel', "Capture : « Envoyer au groupe » d'un waypoint (nom, durée et mode)."],
-      ['06-groupe-A', 'reco', 'A · recommandée', "« Joindre une photo » : réduite, dans le point lui-même (480 × 360 · 10 Ko), la 1re par défaut ; « Autre photo… » pour en choisir une autre."],
-      ['06-groupe-B', 'var', 'B', "Une photo de bonne qualité (1280 × 960 · 115 Ko) envoyée en 10 messages, invisible pour un membre qui n'a pas mis ToolMap à jour."],
+      ['06-groupe-A', 'chosen', 'A · choisie', "« Joindre une photo » : réduite, dans le point lui-même (480 × 360 · 10 Ko), la 1re par défaut ; « Autre photo… » pour en choisir une autre."],
       ['06-groupe-recu-actuel', 'cur', 'Actuel', "La feuille d'un point reçu (GroupItemSheet), redessinée d'après le code sur la capture du partage : Voir sur la carte, Garder dans mes waypoints, Retirer du groupe (en rouge)."],
       ['06-groupe-recu', 'new', 'Proposé', "La photo en tête, sa direction dessus ; « Garder dans mes waypoints » garde la photo (et le symbole, perdu aujourd'hui)."],
+      ['06-groupe-B', 'off', 'B · non retenue', "Une photo de bonne qualité (1280 × 960 · 115 Ko) envoyée en 10 messages, invisible pour un membre qui n'a pas mis ToolMap à jour."],
     ] },
-    { n: 7, title: 'Photo gardée, photo du groupe', q: 'Q3, Q9', intro: "Deux vraies photos de paysage (CC0, paquets Ubuntu budgie-wallpapers 24.04 et budgie-backgrounds 3.0 : rapport § 6) réduites par les règles prévues : mesure de <code>tools/photos/group-photo-size.py</code>.", shots: [
-      ['07-qualite', 'new', 'Mesure', "Gardées en 2048 px (482 Ko et 652 Ko) ; envoyées au groupe en 480 px (10 Ko et 11 Ko), en qualité 40 pour le feuillage. Dessous, le même détail agrandi."],
+    { n: 7, title: 'Copie de ToolMap, photo du groupe', q: 'Q3, Q9, Q17', intro: "L'original reste dans la galerie (Q3 B). Deux vraies photos de paysage (CC0, paquets Ubuntu budgie-wallpapers 24.04 et budgie-backgrounds 3.0 : rapport § 6), réduites par les règles prévues : la copie que ToolMap garderait (2048 px, Q17 A) et la photo envoyée au groupe (480 px, Q9 A) ; mesure de <code>tools/photos/group-photo-size.py</code>.", shots: [
+      ['07-qualite', 'new', 'Mesure', "Originaux de 3840 px (2,2 Mo et 1,4 Mo) ; copies de ToolMap en 2048 px (482 Ko et 652 Ko) ; envoyées au groupe en 480 px (10 Ko et 11 Ko), en qualité 40 pour le feuillage. Dessous, le même détail agrandi."],
     ] },
-    { n: 8, title: 'Sauvegarde', q: 'Q11', intro: "Les photos entrent dans la sauvegarde (format 3, qu'une version d'avant refuse en demandant une mise à jour). Valeurs communes à tous les aperçus : données 149 Ko, cartes hors ligne 7,2 Mo, 4 photos 2,0 Mo.", shots: [
+    { n: 8, title: 'Sauvegarde', q: 'Q11', done: 'Choix du 9 déc. : A', intro: "Les photos entrent dans la sauvegarde (format 3, qu'une version d'avant refuse en demandant une mise à jour). Valeurs communes à tous les aperçus : données 149 Ko, cartes hors ligne 7,2 Mo, 4 photos 2,0 Mo, les copies de ToolMap (Q17 A) ; les originaux de la galerie pèseraient 14,4 Mo (Q17 B, section 14).", shots: [
       ['08-sauvegarde-actuel', 'cur', 'Actuel', "Capture retouchée de « Sauvegarde et restauration », aux valeurs communes : 7,4 Mo en tout. Les cartes y pèsent ce qu'elles pèsent dans « Stockage hors ligne », et l'ordre change avec leurs poids : de la plus lourde à la plus légère, « Terrarium (altitudes) » passe en 2e."],
-      ['08-sauvegarde-A', 'reco', 'A · recommandée', "Une ligne « Photos · 4 photos des waypoints · 2,0 Mo », cochée ; la jauge en trois parts, les photos de la même couleur que dans « Stockage hors ligne » ; 9,4 Mo."],
-      ['08-sauvegarde-B', 'var', 'B', "Les photos comptent dans « Traces et waypoints » (2,1 Mo, « dont 4 photos ») : pas de sauvegarde légère possible."],
+      ['08-sauvegarde-A', 'chosen', 'A · choisie', "Une ligne « Photos · 4 photos des waypoints · 2,0 Mo », cochée ; la jauge en trois parts, les photos de la même couleur que dans « Stockage hors ligne » ; 9,4 Mo."],
+      ['08-sauvegarde-B', 'off', 'B · non retenue', "Les photos comptent dans « Traces et waypoints » (2,1 Mo, « dont 4 photos ») : pas de sauvegarde légère possible."],
     ] },
-    { n: 9, title: 'Créer depuis la bibliothèque', q: 'Q13', intro: "Aujourd'hui on ne crée qu'un dossier depuis la bibliothèque ; une trace, un itinéraire ou un waypoint se créent sur la carte. Les trois variantes ouvrent la même feuille « Créer ».", shots: [
+    { n: 9, title: 'Créer depuis la bibliothèque', q: 'Q13', done: 'Choix du 9 déc. : A', intro: "Aujourd'hui on ne crée qu'un dossier depuis la bibliothèque ; une trace, un itinéraire ou un waypoint se créent sur la carte. Choix du 9 décembre : le bouton « Nouveau » et sa feuille « Créer » (A).", shots: [
       ['09-bibliotheque-actuel', 'cur', 'Actuel', "Capture retouchée : son ⋮ ouvert effacé (lignes recopiées d'autres lignes de la capture), 10 waypoints dans le titre (8 sur la capture), comme sur la carte, et les lignes au-delà de la capture redessinées. « + Nouveau dossier » en haut."],
-      ['09-bibliotheque-A', 'reco', 'A · recommandée', "Un bouton « Nouveau » en bas à droite, comme « Nouvelle zone » des Téléchargements ; « + Nouveau dossier » passe dans sa feuille, une ligne de plus à l'écran. Au repos, le bouton passe sur la ligne du bas ; dès qu'on fait défiler, il se replie (images suivantes)."],
-      ['09-bibliotheque-A-creer', 'reco', 'A · la feuille « Créer »', "Nouveau waypoint, Nouveau tracé (dessiné sur la carte), Nouvel itinéraire, Nouveau dossier."],
-      ['09-bibliotheque-A-replie', 'reco', 'A · liste défilée', "Dès qu'on fait défiler, le bouton se replie en (+)."],
-      ['09-bibliotheque-A-fin', 'reco', 'A · fin de la liste', "88 dp de marge sous la dernière ligne : chaque ligne, la dernière comprise, peut remonter au-dessus du bouton."],
+      ['09-bibliotheque-A', 'chosen', 'A · choisie', "Un bouton « Nouveau » en bas à droite, comme « Nouvelle zone » des Téléchargements ; « + Nouveau dossier » passe dans sa feuille, une ligne de plus à l'écran. Au repos, le bouton passe sur la ligne du bas ; dès qu'on fait défiler, il se replie (images suivantes)."],
+      ['09-bibliotheque-A-creer', 'chosen', 'A · la feuille « Créer »', "Nouveau waypoint, Nouveau tracé (dessiné sur la carte), Nouvel itinéraire, Nouveau dossier."],
+      ['09-bibliotheque-A-replie', 'chosen', 'A · liste défilée', "Dès qu'on fait défiler, le bouton se replie en (+)."],
+      ['09-bibliotheque-A-fin', 'chosen', 'A · fin de la liste', "88 dp de marge sous la dernière ligne : chaque ligne, la dernière comprise, peut remonter au-dessus du bouton."],
       ['09-bibliotheque-dossier-actuel', 'cur', 'Actuel', "Capture retouchée : 10 waypoints dans le titre (8 sur la capture). Le ⋮ d'un dossier, avec « Nouveau sous-dossier »."],
-      ['09-bibliotheque-dossier', 'reco', "A · le ⋮ d'un dossier", "« Créer dans ce dossier… » à la place de « Nouveau sous-dossier » ; « Exporter en KMZ… » s'ajoute (Q8)."],
-      ['09-bibliotheque-dossier-creer', 'reco', 'A · créer dans un dossier', "La même feuille ; ce qui est créé va dans le dossier."],
+      ['09-bibliotheque-dossier', 'chosen', "A · le ⋮ d'un dossier", "« Créer dans ce dossier… » à la place de « Nouveau sous-dossier » ; « Exporter en KMZ… » s'ajoute (Q8)."],
+      ['09-bibliotheque-dossier-creer', 'chosen', 'A · créer dans un dossier', "La même feuille ; ce qui est créé va dans le dossier."],
       ['09-bibliotheque-ligne-actuel', 'cur', 'Actuel', "Capture retouchée : 10 waypoints dans le titre (8 sur la capture). Le ⋮ d'une ligne."],
-      ['09-bibliotheque-ligne', 'reco', "A · le ⋮ d'une ligne", "« Exporter en KMZ… » sous « Exporter en GPX… » ; près du bas de la liste, le menu s'ouvre au-dessus de son ⋮."],
-      ['09-bibliotheque-vide', 'reco', 'A · bibliothèque vide', "Le bouton est là dès la première fois, sous l'accueil d'aujourd'hui."],
+      ['09-bibliotheque-ligne', 'chosen', "A · le ⋮ d'une ligne", "« Exporter en KMZ… » sous « Exporter en GPX… » ; près du bas de la liste, le menu s'ouvre au-dessus de son ⋮."],
+      ['09-bibliotheque-vide', 'chosen', 'A · bibliothèque vide', "Le bouton est là dès la première fois, sous l'accueil d'aujourd'hui."],
       ['09-bibliotheque-sombre-actuel', 'cur', 'Actuel · thème sombre', "Capture retouchée, en thème sombre : 10 waypoints dans le titre (8 sur la capture)."],
-      ['09-bibliotheque-sombre', 'reco', 'A · thème sombre', "Le bouton aux couleurs des boutons pleins du thème sombre."],
-      ['09-bibliotheque-B', 'var', 'B', "Un « + » dans la barre du haut : les compteurs du titre se coupent."],
-      ['09-bibliotheque-C', 'var', 'C', "« + Nouveau dossier » devient « + Nouveau… » : rien ne bouge, mais il disparaît quand on fait défiler la liste."],
+      ['09-bibliotheque-sombre', 'chosen', 'A · thème sombre', "Le bouton aux couleurs des boutons pleins du thème sombre."],
+      ['09-bibliotheque-B', 'off', 'B · non retenue', "Un « + » dans la barre du haut : les compteurs du titre se coupent."],
+      ['09-bibliotheque-C', 'off', 'C · non retenue', "« + Nouveau dossier » devient « + Nouveau… » : rien ne bouge, mais il disparaît quand on fait défiler la liste."],
     ] },
-    { n: 10, title: 'Un waypoint créé depuis la liste', q: 'Q14', intro: "« Nouveau waypoint » s'ouvre sur la liste, clavier sorti sur « Nom », comme le dialogue d'aujourd'hui depuis la carte. Votre position est celle de l'émulateur des captures (centre de Chamonix, lieu public).", shots: [
-      ['10-waypoint-liste', 'reco', 'A · recommandée', "Votre position (GPS récent, ± 5 m) ; la pastille se touche pour prendre le centre de la carte."],
-      ['10-waypoint-liste-centre', 'reco', 'A · sans GPS récent', "Le centre de la carte (sa dernière vue), dit par la pastille ; la toucher reprend votre position dès qu'il y en a une."],
-      ['10-waypoint-liste-B', 'var', 'B', "Toujours le centre de la carte."],
-      ['10-waypoint-liste-C', 'var', 'C', "Toujours votre position : sans GPS, on l'attend ou on saisit les coordonnées ; « Enregistrer » attend."],
-      ['10-waypoint-enregistre', 'new', 'A, B ou C · enregistré', "La liste défile jusqu'au waypoint nouveau, un instant surligné ; « Waypoint enregistré. » et « Voir sur la carte ». Le bouton remonte au-dessus du message et la marge sous la dernière ligne grandit d'autant : rien n'est caché."],
+    { n: 10, title: 'Un waypoint créé depuis la liste', q: 'Q14', done: 'Choix du 9 déc. : A', intro: "« Nouveau waypoint » s'ouvre sur la liste, clavier sorti sur « Nom », comme le dialogue d'aujourd'hui depuis la carte. Choix du 9 décembre : votre position, sinon le centre de la carte (A). Votre position est celle de l'émulateur des captures (centre de Chamonix, lieu public).", shots: [
+      ['10-waypoint-liste', 'chosen', 'A · choisie', "Votre position (GPS récent, ± 5 m) ; la pastille se touche pour prendre le centre de la carte."],
+      ['10-waypoint-liste-centre', 'chosen', 'A · sans GPS récent', "Le centre de la carte (sa dernière vue), dit par la pastille ; la toucher reprend votre position dès qu'il y en a une."],
+      ['10-waypoint-enregistre', 'new', 'Enregistré', "La liste défile jusqu'au waypoint nouveau, un instant surligné ; « Waypoint enregistré. » et « Voir sur la carte ». Le bouton remonte au-dessus du message et la marge sous la dernière ligne grandit d'autant : rien n'est caché."],
+      ['10-waypoint-liste-B', 'off', 'B · non retenue', "Toujours le centre de la carte."],
+      ['10-waypoint-liste-C', 'off', 'C · non retenue', "Toujours votre position : sans GPS, on l'attend ou on saisit les coordonnées ; « Enregistrer » attend."],
     ] },
-    { n: 11, title: "Effacer les tuiles d'une zone : depuis le stockage", q: 'Q15', intro: "La fonction existe dans le code (<code>StorageManager.purgeArea</code>, testée) sans aucun bouton. Valeurs communes : 4 cartes, 7,9 Mo de tuiles.", shots: [
+    { n: 11, title: "Effacer les tuiles d'une zone : depuis le stockage", q: 'Q15', done: 'Choix du 9 déc. : A', intro: "La fonction existe dans le code (<code>StorageManager.purgeArea</code>, testée) sans aucun bouton. Valeurs communes : 4 cartes, 7,9 Mo de tuiles. Choix du 9 décembre : deux entrées, le stockage et les téléchargements (A).", shots: [
       ['11-stockage-actuel', 'cur', 'Actuel', "Capture : le ⋮ d'une carte de « Stockage hors ligne »."],
-      ['11-stockage-menu', 'reco', 'A · recommandée', "« Effacer une zone… » dans le ⋮ d'une carte ; la jauge et la légende montrent aussi les photos des waypoints (2,0 Mo · 4 photos)."],
+      ['11-stockage-menu', 'chosen', 'A · choisie', "« Effacer une zone… » dans le ⋮ d'une carte ; la jauge et la légende montrent aussi les photos des waypoints (2,0 Mo · 4 photos : les copies de ToolMap, Q17 A)."],
     ] },
-    { n: 12, title: "Effacer les tuiles d'une zone : le cadre", q: 'Q15, Q16', intro: "Le même cadre qu'« Enregistrer une zone ». Zooms par défaut : à partir du premier où le cadre couvre 2 × 2 tuiles (ici 13 : une tuile y fait 3,4 km, le cadre 7,7 × 8,2 km), jusqu'au plus haut zoom stocké.", shots: [
+    { n: 12, title: "Effacer les tuiles d'une zone : le cadre", q: 'Q15, Q16', done: 'Choix du 9 déc. : A, A', intro: "Le même cadre qu'« Enregistrer une zone ». Zooms par défaut : à partir du premier où le cadre couvre 2 × 2 tuiles (ici 13 : une tuile y fait 3,4 km, le cadre 7,7 × 8,2 km), jusqu'au plus haut zoom stocké. Choix du 9 décembre : un outil à part, en pétrole (Q15 A, Q16 A).", shots: [
       ['12-zone-actuel', 'cur', 'Actuel', "Capture : « Enregistrer une zone »."],
-      ['12-purge-A', 'reco', 'A · recommandée', "« Effacer une zone » : 1,0 Mo, 36 tuiles, zooms 13 à 17, les cartes touchées ; cadre et bouton pétrole (Q16 A)."],
-      ['12-purge-A-rouge', 'var', 'Q16 · B', "Le même écran en rouge : cadre, poignées, curseur et bouton."],
-      ['12-purge-confirmation', 'reco', 'A · confirmation', "Titrée du nom de la carte, comme « Tout effacer » : ce qui part ; Annuler, Confirmer."],
-      ['12-purge-effacement', 'reco', 'A · effacement', "Le bouton suit le travail : « Effacement… 24 sur 36 tuiles » ; la feuille peut être fermée."],
-      ['12-purge-compactage', 'reco', 'A · compactage', "Puis « Compactage du fichier… », qui rend la place au téléphone."],
-      ['12-purge-fin', 'reco', 'A · terminé', "Retour à « Stockage hors ligne » : OpenStreetMap à 6,2 Mo (211 tuiles) ; « Tuiles effacées : 36 · 1,0 Mo libérés »."],
+      ['12-purge-A', 'chosen', 'A · choisie', "« Effacer une zone » : 1,0 Mo, 36 tuiles, zooms 13 à 17, les cartes touchées ; cadre et bouton pétrole (Q16 A)."],
+      ['12-purge-confirmation', 'chosen', 'A · confirmation', "Titrée du nom de la carte, comme « Tout effacer » : ce qui part ; Annuler, Confirmer."],
+      ['12-purge-effacement', 'chosen', 'A · effacement', "Le bouton suit le travail : « Effacement… 24 sur 36 tuiles » ; la feuille peut être fermée."],
+      ['12-purge-compactage', 'chosen', 'A · compactage', "Puis « Compactage du fichier… », qui rend la place au téléphone."],
+      ['12-purge-fin', 'chosen', 'A · terminé', "Retour à « Stockage hors ligne » : OpenStreetMap à 6,2 Mo (211 tuiles) ; « Tuiles effacées : 36 · 1,0 Mo libérés »."],
       ['12-hors-ligne-actuel', 'cur', 'Actuel', "Capture : la page « Hors ligne » de Cartes et calques, avec « Enregistrer une zone · Pour l'utiliser hors ligne ». A garde ce nom."],
-      ['12-purge-B', 'var', 'B', "Un seul outil, « Zone hors ligne » : Enregistrer | Effacer sous le bandeau."],
-      ['12-hors-ligne-B', 'var', 'B · page Hors ligne', "Sur la capture, seule l'entrée change : « Zone hors ligne · Enregistrer ou effacer les tuiles d'une zone ». Le cadre orange la montre ici ; il n'est pas dans l'application."],
+      ['12-purge-A-rouge', 'off', 'Q16 · B · non retenue', "Le même écran en rouge : cadre, poignées, curseur et bouton."],
+      ['12-purge-B', 'off', 'B · non retenue', "Un seul outil, « Zone hors ligne » : Enregistrer | Effacer sous le bandeau."],
+      ['12-hors-ligne-B', 'off', 'B · non retenue · page Hors ligne', "Sur la capture, seule l'entrée change : « Zone hors ligne · Enregistrer ou effacer les tuiles d'une zone ». Le cadre orange la montre ici ; il n'est pas dans l'application."],
     ] },
-    { n: 13, title: "Effacer les tuiles d'une zone : depuis les téléchargements", q: 'Q15', intro: "La zone est connue : pas de cadre à régler. Les tuiles d'une autre zone terminée restent.", shots: [
+    { n: 13, title: "Effacer les tuiles d'une zone : depuis les téléchargements", q: 'Q15', done: 'Choix du 9 déc. : A', intro: "La zone est connue : pas de cadre à régler. Les tuiles d'une autre zone terminée restent.", shots: [
       ['13-telechargements-actuel', 'cur', 'Actuel', "Capture : le ⋮ de la zone terminée « Zone du 8 déc. 2026 à 18:11 » (19 tuiles · 299 Ko · OpenStreetMap) n'a que « Retirer de la liste »."],
-      ['13-telechargements-menu', 'reco', 'A · recommandée', "Sur la capture, le menu gagne une ligne sous « Retirer de la liste » : « Effacer ses tuiles · 299 Ko ; les autres zones restent »."],
+      ['13-telechargements-menu', 'chosen', 'A · choisie', "Sur la capture, le menu gagne une ligne sous « Retirer de la liste » : « Effacer ses tuiles · 299 Ko ; les autres zones restent »."],
+    ] },
+    { n: 14, title: 'Où est la photo : la galerie du téléphone', q: 'Q4, Q17', open: 'Q17 à trancher', intro: "Note de Q4 : « pas de choix — prise avec l'app photo du téléphone, donc dossier dans la galerie ». ToolMap donne à l'appareil photo un fichier de l'album « ToolMap » (DCIM/ToolMap) : la photo est une photo de la galerie comme les autres, l'original y reste (Q3 B) ; une photo choisie dans la galerie reste où elle était. Reste à savoir ce que ToolMap en garde de son côté, pour le jour où elle quitte la galerie (effacée, ou retirée du téléphone par une application de sauvegarde en ligne qui « libère de l'espace ») : Q17.", shots: [
+      ['14-galerie', 'new', 'Schéma', "La galerie du téléphone (elle change d'un téléphone à l'autre : couleurs génériques ; l'étiquette et le cadre orange ne sont pas dans le téléphone) : l'album « ToolMap » et ses 3 photos prises depuis ToolMap ; le panneau, choisi dans la galerie, est resté dans « Appareil photo ». En bas, le fichier de la photo 1."],
+      ['14-galerie-effacee-A', 'reco', 'Q17 · A · recommandée', "ToolMap garde une copie de 2048 px (0,5 à 0,7 Mo, section 7). La photo 1 effacée de la galerie : le waypoint la garde, un peu moins nette, et la visionneuse le dit (cadre orange : ce qui change, pas dans l'application). La sauvegarde prend les copies : 2,0 Mo (section 8)."],
+      ['14-galerie-effacee-B', 'var', 'Q17 · B', "ToolMap ne garde que le lien vers la galerie. La photo 1 effacée : sa vignette dit « Effacée », son cône disparaît (reste celui de la vallée), la visionneuse dit « Photo effacée de la galerie ». Cadre orange : ce qui change. " + MAP90],
+      ['14-sauvegarde-originaux', 'var', 'Q17 · B · sauvegarde', "La sauvegarde lit les originaux dans la galerie : « Photos · 4 photos de la galerie · 14,4 Mo » ; 21,8 Mo en tout, 14,5 Mo sans les cartes (9,4 Mo et 2,1 Mo avec les copies de A). Q17 C, une copie entière, aurait cette sauvegarde, et chaque photo prendrait deux fois sa place sur le téléphone."],
     ] },
   ];
   const root = document.getElementById('root');
@@ -156,16 +173,17 @@ body.one .row{margin:0;display:block}
   let count = 0;
   SECTIONS.forEach((s) => { count += s.shots.length; });
   let html = `<div class="intro"><h1>P41.14 et P41.15 — Photos des waypoints, deux gestes de la bibliothèque</h1>
-    <p>Conception du 8 décembre 2026, <b>rien n'est codé</b>. Spécifications : <code>docs/specs/waypoint-photos.md</code> (A10) et <code>docs/specs/library-create-purge.md</code> (A13). Questions : <code>questions.md</code> (Q1 à Q16) ; rapport : <code>rapport.md</code>.</p>
-    <ul><li>Chaque écran fait <b>411 × 914 dp</b>, l'écran de l'émulateur des captures (<code>docs/previews/p41-captures/</code>, ToolMap 0.4.293 en français) ; il est dessiné sur ces captures, ce qui est nouveau posé à la taille et aux couleurs mesurées sur elles.</li>
-    <li><b>Actuel</b> : la capture de l'application d'aujourd'hui (un menu retiré ou des valeurs alignées quand la légende le dit), ou, sans capture, l'écran redessiné d'après le code. <b>Proposé</b> : un écran nouveau, sans choix à faire. <b>A · recommandée</b>, <b>B</b>, <b>C</b> : les variantes d'une question.</li>
-    <li>Une seule histoire partout : votre position au centre de Chamonix (celle de l'émulateur), le waypoint « Aiguille du Midi » (3842 m) et ses trois photos, les mêmes cartes et les mêmes poids d'un écran à l'autre. Les photos des waypoints sont des <b>dessins</b> ; la section 7 montre deux vraies photos sous CC0.</li>
+    <p>Conception du 8 décembre 2026, <b>rien n'est codé</b>. Spécifications : <code>docs/specs/waypoint-photos.md</code> (A10) et <code>docs/specs/library-create-purge.md</code> (A13). Questions : <code>questions.md</code> (Q1 à Q18) ; rapport : <code>rapport.md</code>.</p>
+    <p><b>Choix du 9 décembre 2026 appliqués</b> (Q1 à Q16) : la bande de vignettes, l'appareil photo du téléphone avec la direction donnée au retour, l'original gardé dans la galerie, la pastille et les cônes au toucher, puis la variante A partout ailleurs. <b>Restent à trancher</b> : Q17, ce que ToolMap garde d'une photo de la galerie (section 14), et Q18, les cônes à partir du zoom 17 (section 4).</p>
+    <ul><li>Chaque écran fait <b>411 × 914 dp</b>, l'écran de l'émulateur des captures (<code>docs/previews/p41-captures/</code>, ToolMap 0.4.293 en français) ; il est dessiné sur ces captures, ce qui est nouveau posé à la taille et aux couleurs mesurées sur elles. Les cartes sont celles d'OpenStreetMap (© les contributeurs d'OpenStreetMap, ODbL).</li>
+    <li><b>Actuel</b> : la capture de l'application d'aujourd'hui (un menu retiré ou des valeurs alignées quand la légende le dit), ou, sans capture, l'écran redessiné d'après le code. <b>Choisie</b> : la variante retenue le 9 décembre ; <b>non retenue</b> : gardée pâlie, pour mémoire. <b>Proposé</b> : un écran nouveau, sans choix à faire. <b>Q17 · A · recommandée</b>, <b>Q17 · B</b>… (en brun) : les variantes d'une question encore ouverte.</li>
+    <li>Une seule histoire partout : votre position au centre de Chamonix (celle de l'émulateur), le waypoint « Aiguille du Midi » (3842 m) et ses trois photos (l'arête et la vallée, prises avec l'appareil photo du téléphone ; le panneau, choisi dans la galerie), « Séracs » et sa photo, les mêmes cartes et les mêmes poids d'un écran à l'autre. Les photos des waypoints sont des <b>dessins</b> ; la section 7 montre deux vraies photos sous CC0.</li>
     <li>${count} écrans, chacun aussi en PNG dans <code>img/</code> (nom sous l'image).</li></ul>
     <nav class="toc">${SECTIONS.map((s) => `<a href="#s${s.n}">${s.n}. ${s.title}</a>`).join('')}</nav></div>`;
   for (const s of SECTIONS) {
-    html += `<section id="s${s.n}"><h2>${s.n}. ${s.title}<span class="q">${s.q}</span></h2><p>${s.intro}</p><div class="row">`;
+    html += `<section id="s${s.n}"><h2>${s.n}. ${s.title}<span class="q">${s.q}</span>${s.done ? `<span class="q done">${s.done}</span>` : ''}${s.open ? `<span class="q open">${s.open}</span>` : ''}</h2><p>${s.intro}</p><div class="row">`;
     for (const [file, kind, tag, cap] of s.shots) {
-      html += `<figure id="f-${file}"><span class="tag ${kind}">${tag}</span><div class="ph"><div class="scr" data-shot="${file}"></div></div><figcaption>${cap}<span class="file">img/${file}.png</span></figcaption></figure>`;
+      html += `<figure id="f-${file}" class="${kind}"><span class="tag ${kind}">${tag}</span><div class="ph"><div class="scr" data-shot="${file}"></div></div><figcaption>${cap}<span class="file">img/${file}.png</span></figcaption></figure>`;
     }
     html += '</div></section>';
   }

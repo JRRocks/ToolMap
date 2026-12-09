@@ -910,4 +910,7 @@ Vérifications :
   de l'auteur et l'adresse de sa page, lus dans le fichier `copyright`, n'y figurent pas (recherche faite sans les
   écrire) ; `.conception-privee` est toujours à la racine.
 
-Conception prête, en attente des choix
+## 16. Les choix du 9 décembre (en cours)
+
+Travail en cours : aperçus alignés sur les réponses (index, 77 écrans) ; spécifications, `questions.md` (Q17, Q18) et
+la suite de cette section à venir.
