@@ -30,15 +30,21 @@ const JPEG = new Set(["s16", "s17", "s18", "s19", "s20", "s21", "s22", "s23", "s
   await page.evaluate(() => document.fonts.ready);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "p41-shots-"));
   const pairs = [];
+  let written = 0;
   for (const [id, name] of Object.entries(NAMES)) {
+    const section = page.locator("section#" + id);
+    // The screens of question 9 (16 to 25) were withdrawn on 2026-12-09, their captures showing IGN SCAN 25: a screen
+    // that is not on the page is named and skipped.
+    if (await section.count() === 0) { console.log("not on the page, skipped:", name); continue; }
     const png = path.join(JPEG.has(id) ? tmp : path.join(dir, "img"), name + ".png");
-    await page.locator("section#" + id).screenshot({ path: png });
+    await section.screenshot({ path: png });
     if (JPEG.has(id)) pairs.push(png, path.join(dir, "img", name + ".jpg"));
+    written++;
   }
   await browser.close();
   if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
-  const py = spawnSync(process.env.PYTHON || "python3", ["-I", path.join(__dirname, "jpeg444.py"), ...pairs], { stdio: "inherit" });
+  const py = pairs.length ? spawnSync(process.env.PYTHON || "python3", ["-I", path.join(__dirname, "jpeg444.py"), ...pairs], { stdio: "inherit" }) : { status: 0 };
   fs.rmSync(tmp, { recursive: true, force: true });
   if (py.status !== 0) process.exit(1);
-  console.log("written", Object.keys(NAMES).length, "images");
+  console.log("written", written, "images");
 })();

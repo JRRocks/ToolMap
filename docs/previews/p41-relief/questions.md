@@ -1,9 +1,9 @@
 # Soleil, ombre du relief et ce qu'on voit d'ici (P41.4, P41.5) : questions
 
-**Choix de l'utilisateur du 2026-12-08** (page de choix, transmis par la session maître), écrits mot pour mot sous
-chaque question : questions 1 à 6 et 8 tranchées ; la question 7, restée sans réponse, lui a été reposée et
-**tranchée le 2026-12-09** (a, page de choix) ; **la question 9 est nouvelle** (l'ombre, l'orange et le visible sur
-une couche de pentes ; session de conception `p41-relief`).
+**Choix de l'utilisateur** (pages de choix du 2026-12-08 et du 2026-12-09, transmis par la session maître), écrits mot
+pour mot sous chaque question : questions 1 à 6 et 8 tranchées le 2026-12-08 ; le 2026-12-09, la question 7 (restée sans
+réponse, reposée), la question 3 (reposée : la bande d'horizon gardée) et la question 9 (b, tout au-dessus) l'ont été à
+leur tour. **Toutes les questions sont tranchées.**
 
 Mots de l'utilisateur sur N3, le 2026-12-08 :
 
@@ -11,14 +11,15 @@ Mots de l'utilisateur sur N3, le 2026-12-08 :
 > encombré les options
 
 Aperçus : `index.html` (à ouvrir dans un navigateur) et `img/`. Les écrans « Aujourd'hui » sont des rendus de
-l'application, en français ; les autres reconstituent les écrans avec le changement proposé, encadré en orange
-pointillé (le cadre ne sert qu'à l'aperçu). **Le fond de carte est simulé** (relief ombré et courbes de niveau tirés
-des altitudes), mais **les ombres, les heures du soleil et le champ de vision sont vraiment calculés** sur le relief
-de la vallée de Chamonix, lieu public choisi pour son relief, le mardi 8 décembre 2026. Les images 16 à 25 montrent
-des **captures de l'application entières**, barre du bas comprise (favori « Rando Hiver », au-dessus du Tour :
-position simulée, lieu public), avec l'ombre et le visible calculés sur le même relief ; outil ouvert, les boutons de
-droite montent au-dessus du panneau, comme dans l'application, et la carte qu'ils cachaient est devinée à partir de
-ses bords. Spécification : `docs/specs/relief-soleil-vue.md`.
+l'application, en français ; les autres reconstituent les écrans avec le changement proposé, encadré en orange pointillé
+(le cadre ne sert qu'à l'aperçu). **Le fond de carte est simulé** (relief ombré et courbes de niveau tirés des
+altitudes), mais **les ombres, les heures du soleil et le champ de vision sont vraiment calculés** sur le relief de la
+vallée de Chamonix, lieu public choisi pour son relief, le mardi 8 décembre 2026. Les images 16 à 25 (question 9)
+étaient posées sur des captures de l'application (favori « Rando Hiver », au-dessus du Tour : position simulée, lieu
+public) qui montraient le SCAN 25 de l'IGN : elles sont **retirées** (choix de l'utilisateur du 2026-12-09 sur les
+licences des cartes, mot pour mot : « 1. les images avec le SCAN 25 : a, retirer, refaire sur cartes libres »). L'état
+actuel et la variante retenue (b) seront refaits sur une carte libre, à partir de captures demandées à la session maître
+(`rapport.md` § 19) ; les chiffres de la question 9 restent. Spécification : `docs/specs/relief-soleil-vue.md`.
 
 Pour chaque question, la réponse recommandée est la première (a).
 
@@ -82,6 +83,9 @@ menu, étaye, si aucun intérêt par pour le b ». Ce que le relief apporte à c
 les vraies heures de soleil du point (au centre de Chamonix le 8 décembre, 3 h 57 de soleil sur 8 h 47 de jour). La
 bande d'horizon (a) est retenue si cet argument convainc l'utilisateur, sinon b (le dôme, qui dessine le même relief
 autrement).
+
+**Réponse de l'utilisateur (2026-12-09, page de choix, question reposée)** : « 3. la fiche du soleil d’un point : a,
+garder la bande d’horizon ». Retenu : la bande d'horizon (a, image 09). Non retenu : le dôme du ciel (b, image 10).
 
 **4. Le champ de vision sur la carte**
 - **a (recommandé) : le visible coloré** (image 11), comme le dit la proposition N6 (« colorer tout ce qui est
@@ -215,6 +219,13 @@ plus près du voile d'une plage que de la carte, 0,1 % sans l'outil, 9,8 % avec 
 proche est celui de 35–40°) ; là où l'orange est fort (opacité 0,15 à 0,25), 25 % (9 %). Détail : `rapport.md`
 § 15 et § 16.
 
+**Réponse de l'utilisateur (2026-12-09, page de choix)** : « 9. l’ombre sur une couche de pentes : b, tout au-dessus ».
+Retenu : b, l'ombre, l'orange et le visible par-dessus toutes les cartes, couches de pentes comprises, sans note ni
+« Masquer » (spécification § 6.2). **Non retenu** : a et c. Le risque de l'orange à 30 % demeure (b l'a comme a) : pour
+le lever, on masque la couche dans « Cartes et calques ». La session maître a transmis la réponse à la session « Pente,
+avalanche, zone et saison », pour ses niveaux de risque. Les images 16 à 25 citées dans cette question sont retirées
+(SCAN 25, en tête de ce fichier) ; leurs chiffres restent.
+
 ## Ce que montre chaque image
 
 | Image | Ce qu'elle montre |
@@ -227,20 +238,11 @@ proche est celui de 35–40°) ; là où l'orange est fort (opacité 0,15 à 0,2
 | 06-carte-actuel | Aujourd'hui : la carte sans soleil (fond simulé), Chamonix au centre. |
 | 07-ombre-A | 2 a : onglet Soleil à 10:30 le 8 décembre : la vallée et les versants nord sont à l'ombre (71 % de la carte montrée), les pentes sud-est au soleil. Panneau : date, curseur de l'heure (lever 08:01, midi 12:24, coucher 16:48), hauteur et azimut du soleil, légende. |
 | 08-ombre-B-pentes | 2 b : la même ombre, et l'orange des pentes face au soleil. |
-| 09-fiche-A-bande | 3 a (retenue si l'argument du rapport, § 14, convainc ; sinon b) : la fiche du centre de Chamonix, ouverte par la ligne « Soleil et vue d'ici » du menu d'un point (1 b) ou en touchant la carte dans l'onglet Soleil : soleil direct de 12:09 à 16:06 (3 h 57), bande d'horizon avec la course du soleil (pointillée là où le relief le cache), heures du jour. |
-| 10-fiche-B-dome | 3 b : la même fiche avec le dôme du ciel. |
+| 09-fiche-A-bande | 3 a, retenue (confirmée le 2026-12-09) : la fiche du centre de Chamonix, ouverte par la ligne « Soleil et vue d'ici » du menu d'un point (1 b) ou en touchant la carte dans l'onglet Soleil : soleil direct de 12:09 à 16:06 (3 h 57), bande d'horizon avec la course du soleil (pointillée là où le relief le cache), heures du jour. |
+| 10-fiche-B-dome | 3 b, non retenue : la même fiche avec le dôme du ciel. |
 | 11-vue-A-visible | 4 a, 5 a et 8 a : depuis le waypoint du Brévent (2525 m ; le relief y dit 2466 m), œil à 1,7 m, une personne visée, rayon 5 km : le visible en sarcelle (63 % de la partie montrée). |
 | 12-vue-B-cache | 4 b : le même calcul, le caché assombri. |
 | 13-mesure-actuel | Aujourd'hui : l'outil Mesure (rendu de l'application, en français), distance et cap sans relief. |
 | 14-ligne-de-vue | Ligne de vue du Brévent (A, waypoint à 2525 m) vers un point à 3,57 km (B) : un relief à 3,29 km la coupe de 67 m ; profil et phrase de verdict. |
 | 15-fiche-ete | 3 a en été : la même fiche le lundi 21 juin 2027 : soleil direct de 07:37 à 18:48 (11 h 11) ; la bande va du nord-est au nord-ouest (44° à 316°) et monte à 72°, le soleil de midi étant à 68° ; heures dorées toutes deux cachées par le relief. |
-| 16-pentes-actuel | Aujourd'hui (capture de l'application entière, sans l'outil) : « Rando Hiver » au zoom 14, au-dessus du Tour, IGN Pentes à 100 %. |
-| 17-pentes-soleil-A | 9 a, onglet Soleil, 8 décembre à 11:00 : l'ombre (66 % de la carte) et le soleil de face sous les couleurs des pentes ; les plages gardent leur couleur, leurs bords en prennent une part ; note du panneau et « Masquer » ; heures du curseur au point de l'outil (lever 08:01, midi 12:24, coucher 16:47). |
-| 18-pentes-soleil-B | 9 b : l'ombre et l'orange par-dessus : jaune olive, orange brun, rouge éclairé tirant vers l'orange. |
-| 19-pentes-soleil-C | 9 c : comme 17, et l'ombre hachurée sur les pentes ; note propre à C, sans « Masquer ». |
-| 20-pentes-vue-A | 9 a, onglet Vue : depuis 1570 m, rayon 2 km, 54 % visible ; la sarcelle sous les couleurs des pentes, leurs bords en prennent une part ; note et « Masquer ». |
-| 21-pentes-vue-B | 9 b : la sarcelle par-dessus : les pentes visibles virent au vert et au gris. |
-| 22-pentes-vue-C | 9 c : comme 20, et le visible hachuré sur les pentes ; note propre à C, sans « Masquer ». |
-| 23-pentes30-actuel | Aujourd'hui (capture de l'application entière, sans l'outil) : IGN Pentes à 30 %, son réglage dans « Rando Hiver ». |
-| 24-pentes30-soleil-A | 9 a à 30 % : l'ombre se voit à travers le voile des pentes, qui garde ses teintes ; hors des plages, l'orange imite le voile d'une pente (35–40°). |
-| 25-pentes30-soleil-B | 9 b à 30 % : l'ombre et l'orange par-dessus le voile : ses teintes s'effacent. |
+| 16 à 25 | Retirées le 2026-12-09 : posées sur des captures de l'application qui montraient le SCAN 25 de l'IGN (licences des cartes, réponse 1 a). Elles montraient la question 9 : IGN Pentes à 100 % (16) et à 30 % (23) sans l'outil, puis a, b et c dans les onglets Soleil et Vue. À refaire sur une carte libre : l'état actuel et b, retenue (`rapport.md` § 19). |

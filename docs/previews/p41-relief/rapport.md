@@ -1,16 +1,16 @@
 # Rapport de la session de conception `p41-relief` (P41.4 N3, P41.5 N6)
 
-Session cloud du 2026-12-08, branche `claude/wizardly-curie-wtp8y9`, partie de `conception/groupes-hierarchiques`
-(marqueur `.conception-privee` gardé). Consigne : `docs/BRIEF-p41-relief.md`.
+Session cloud des 2026-12-08 et 2026-12-09, branche `claude/wizardly-curie-wtp8y9`, partie de
+`conception/groupes-hierarchiques` (marqueur `.conception-privee` gardé). Consigne : `docs/BRIEF-p41-relief.md`.
 
 Livré :
 
 | Fichier | Contenu |
 |---|---|
 | `docs/specs/relief-soleil-vue.md` | La spécification : soleil, altitudes par bandes, horizon et soleil derrière les crêtes, ombre en calque, champ de vision, ligne de vue, moteur natif, hors ligne, mesures, interfaces pour P41.6 et P41.12. |
-| `docs/previews/p41-relief/index.html`, `img/` | 14 aperçus (PNG de 412 px CSS à l'échelle 2, et leur HTML) : 4 écrans d'aujourd'hui (rendus de l'application), 10 proposés. |
-| `docs/previews/p41-relief/questions.md` | 8 questions numérotées, réponse recommandée en premier, image à regarder ; sous chacune, la réponse de l'utilisateur du 2026-12-08, mot pour mot. |
-| `docs/previews/p41-relief/carte/`, `rendus/` | Fonds des aperçus calculés (`make_previews.py`) et rendus Robolectric des écrans actuels. |
+| `docs/previews/p41-relief/index.html`, `img/` | 15 aperçus (PNG de 412 px CSS à l'échelle 2, et leur HTML) : 4 écrans d'aujourd'hui (rendus de l'application), 11 proposés ; ceux de la question 9 (16 à 25), posés sur des captures qui montraient le SCAN 25 de l'IGN, sont retirés (§ 19). |
+| `docs/previews/p41-relief/questions.md` | 9 questions numérotées, réponse recommandée en premier, image à regarder ; sous chacune, la réponse de l'utilisateur (2026-12-08 ou 2026-12-09), mot pour mot. |
+| `docs/previews/p41-relief/carte/`, `rendus/` | Fonds des aperçus calculés depuis les altitudes (`make_previews.py`), chiffres de la question 9 (`pentes.js`) et rendus Robolectric des écrans actuels. |
 | `tools/relief/` | Le prototype (Python, Rust, Java) et son mode d'emploi, hors du build. |
 
 Aucun fichier de l'application, du journal, du plan, des décisions ni `version.properties` n'a été touché.
@@ -47,6 +47,10 @@ Aucun fichier de l'application, du journal, du plan, des décisions ni `version.
 11. **Corrigé** après le contre-essai de la septième version (septième message) ; voir le § 17.
 12. **Reçu la réponse à la question 7** (2026-12-09) : a, la ligne « Altitudes » d'« Enregistrer une zone » ; voir le
     § 18.
+13. **Reçu les réponses aux questions 3 et 9** (2026-12-09) : la bande d'horizon gardée (3 a), l'ombre, l'orange et le
+    visible par-dessus les couches de pentes (9 b) ; écrit la section « Légende » de la spécification pour la pastille
+    commune ; retiré les aperçus et les fonds tirés des captures qui montraient le SCAN 25, et demandé des captures sur
+    une carte libre ; voir le § 19.
 
 ## 2. Sources consultées
 
@@ -100,8 +104,8 @@ Aucun fichier de l'application, du journal, du plan, des décisions ni `version.
   en général plus lent que celui de la JVM du conteneur), donc le gain réel du moteur Rust, le pas du curseur d'heure
   et le nombre de tuiles d'ombre calculables pendant un glissement ; la chaleur et la batterie pendant l'usage.
 - **Sur la vraie carte** : la lisibilité de l'ombre et du champ de vision au-dessus des cartes réelles (IGN, OSM), en
-  plein soleil et en mode nuit ; les aperçus ont un fond simulé, sauf ceux de la question 9, posés sur des captures de
-  « Rando Hiver » (§ 15.2).
+  plein soleil et en mode nuit ; les aperçus ont un fond simulé ; ceux de la question 9, posés sur des captures de
+  « Rando Hiver », sont retirés (SCAN 25 de l'IGN, § 19).
 - **Sur le terrain** : l'heure réelle d'arrivée du soleil derrière une crête comparée au calcul (erreurs du SRTM dans
   les falaises, arbres) ; un point visible annoncé et vraiment vu.
 - **Sur un relief fin en France** : le service d'altitudes de l'IGN (`data.geopf.fr`) est fermé à ce conteneur (refus
@@ -125,12 +129,12 @@ l'écran (les aperçus de cette session, une fois choisis, en tiennent lieu).
 | P41.4.1 | `:core` `fr.toolmap.core.sun` : `Sun.position`, `Sun.refractionDeg`, `SunDay` (NOAA de la Library, itéré), tests. | Contre une table de référence SPA gardée en test (6 lieux, 2026–2030) : hauteur ≤ 0,02°, azimut ≤ 0,1° ; lever, coucher, crépuscules ≤ 10 s aux latitudes moyennes ; jour et nuit polaires rendent `null` et `polar` juste ; `./gradlew :core:test` vert. |
 | P41.4.2 | `:core` `fr.toolmap.core.relief` : `ReliefSampler`, bandes de distance, courbure et réfraction, `Horizon`, `TerrainSun` ; `:data` : cache de tuiles décodées partagé avec le masque d'altitude. | Sur relief synthétique : un mur de hauteur et distance connues donne l'angle attendu à 0,01° ; la chute à 10 km vaut 6,8 m (k = 0,13) ; un horizon incomplet le dit, rayon par rayon ; soleil direct d'un point au relief connu à 5 s près ; avec des altitudes retirées, `lastDirectSun` n'est jamais plus tôt qu'avec le relief complet et se dit incomplet quand il en manque dans les directions utiles (spécification § 11.1) ; aucune tuile lue deux fois (cache). |
 | P41.4.3 | Ombre et pentes au soleil (question 2 b) : `ShadowSweep` en Kotlin (référence), avec l'éclairement des pentes pour l'orange, noyau Rust `reliefShadow`, parité, mesure sur l'émulateur. | `EngineParityTest` au bit près sur grilles et soleils tirés au hasard, ombre et orange ; ≥ 99,5 % de pixels identiques au lancer de rayons de référence ; une pente plane face au soleil reçoit l'orange attendu (formule de la spécification § 6.2) ; temps par tuile mesuré sur l'émulateur (Kotlin et Rust), ombre et orange ensemble, et consigné ; le noyau qui refuse retombe sur Kotlin et le signale. |
-| P41.4.4 | `:data` : calque `relief-shadow` (ombre et orange) servi par `TileInterceptor` (soleil dans l'adresse), calcul par tuile d'altitude, découpe aux zooms 14 à 17, altitudes manquantes. | Tuile identique à la référence pour une position du soleil ; hors ligne, aucune requête réseau ; altitudes absentes : tuile non dessinée et `Problems.expected` ; tests d'adresse et de découpe. |
-| P41.4.5 | `:app` : l'outil « Soleil et vue » (onglets), onglet Soleil (date, curseur, légende « Ombre du relief » et « Soleil de face »), calque de l'ombre et de l'orange (2 b, aperçu 8), fiche du point, aperçu 9 (3 a) ou 10 (3 b) selon la réponse à la question 3, ligne « Soleil et vue d'ici » du menu d'un point sous « Mesurer depuis ici » (1 b, aperçu 3) ; l'outil part du waypoint ou de la position sous le point central (spécification § 1). | Rendus Robolectric conformes aux aperçus validés le 2026-12-08 (3, 8) et à l'aperçu 9 (3 a) ou 10 (3 b) selon la réponse à la question 3 ; capture de l'émulateur à côté de l'aperçu ; avec 3 a, bande d'un jour d'été conforme à l'aperçu 15 (écart : nouvel aperçu) ; ombre et orange sur une couche de pentes selon la réponse à la question 9 (aperçus 16 à 25, spécification § 6.2) ; ombre recalculée au lâcher du curseur ; `docs/specs/ui-index.md` à jour. |
+| P41.4.4 | `:data` : calque `relief-shadow` (ombre et orange) servi par `TileInterceptor` (soleil dans l'adresse), calcul par tuile d'altitude, découpe aux zooms 14 à 17, altitudes manquantes ; si la proposition de la spécification § 13 est retenue, l'ombre de maintenant dans un favori, au pas de 5 minutes. | Tuile identique à la référence pour une position du soleil ; hors ligne, aucune requête réseau ; altitudes absentes : tuile non dessinée et `Problems.expected` ; tests d'adresse et de découpe. |
+| P41.4.5 | `:app` : l'outil « Soleil et vue » (onglets), onglet Soleil (date, curseur, légende « Ombre du relief » et « Soleil de face »), calque de l'ombre et de l'orange (2 b, aperçu 8), fiche du point avec la bande d'horizon (3 a, aperçu 9), ligne « Soleil et vue d'ici » du menu d'un point sous « Mesurer depuis ici » (1 b, aperçu 3) ; l'outil part du waypoint ou de la position sous le point central (spécification § 1). | Rendus Robolectric conformes aux aperçus validés (3 et 8 le 2026-12-08, 9 le 2026-12-09) ; capture de l'émulateur à côté de l'aperçu ; bande d'un jour d'été conforme à l'aperçu 15 (écart : nouvel aperçu) ; ombre et orange par-dessus une couche de pentes, sans note ni « Masquer » (9 b, spécification § 6.2), conformes aux aperçus à refaire sur une carte libre (§ 19.5) ; légende du panneau aux couleurs de la spécification § 13 ; ombre recalculée au lâcher du curseur ; `docs/specs/ui-index.md` à jour. |
 | P41.4.6 | Hors ligne : la ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » (question 7 a, 2026-12-09), après son aperçu validé. | Taille annoncée à 20 % près de la taille téléchargée ; l'outil marche hors ligne sur la zone enregistrée et dit « Altitudes manquantes » ailleurs. |
 | P41.5.1 | `:core` : `Viewshed` (résultat polaire, dégagement en mètres, réfraction lumière ou radio) et `LineOfSight`, le sol lu au mètre sur les 100 premiers mètres, l'œil sur `max(relief, altitude connue)` (question 8) ; noyau Rust `viewshedRays` et parité. | Sur un plan, l'horizon visible est à `√(2Rh / (1 − k))` à 1 % près ; un mur cache ce qu'il doit, dans toutes les directions ; A voit B si et seulement si B voit A à hauteurs égales ; bandes ≥ 98 % identiques au zoom 13 partout ; pour des points P tirés au hasard autour d'un sommet, d'un fond de vallée et d'une pente, le champ de vision en P et `LineOfSight(A, P)` donnent le même verdict, sauf à quelques mètres de la limite (comme `tools/relief/test_view.py`) ; depuis des sommets abaissés par le relief, avec leur altitude connue, même verdict qu'un relief plus fin sur au moins 5 points de pourcentage de plus qu'avec le relief seul (`tools/relief/near_field.py` : 90,8 % au lieu de 84,7 %) ; une altitude connue plus basse que le relief ne change rien ; l'altitude de la position n'est prise qu'une fois son incertitude retranchée ; parité au bit près. |
 | P41.5.2 | `:data` : calque `relief-view`, du résultat polaire aux tuiles sans trigonométrie. | Tuile conforme au résultat polaire ; parité ; cache par observateur et réglages. |
-| P41.5.3 | `:app` : onglets Vue et Ligne de vue : visible coloré (4 a), une personne visée au départ (5 a), altitude connue du point (8 a), sur une couche de pentes selon la question 9 (aperçus 20 à 22) ; profil d'altitude existant avec la ligne de vue (aperçus 11 et 14). | Rendus conformes aux aperçus validés, capture de l'émulateur ; verdict et dégagement justes sur un cas de test ; le panneau dit l'altitude de départ et sa source (waypoint, position, relief). |
+| P41.5.3 | `:app` : onglets Vue et Ligne de vue : visible coloré (4 a), une personne visée au départ (5 a), altitude connue du point (8 a), par-dessus une couche de pentes (9 b) ; profil d'altitude existant avec la ligne de vue (aperçus 11 et 14). | Rendus conformes aux aperçus validés, capture de l'émulateur ; verdict et dégagement justes sur un cas de test ; le panneau dit l'altitude de départ et sa source (waypoint, position, relief). |
 | P41.5.4 | Pour P41.12 : hauteur de mât, réfraction radio, union de plusieurs antennes (meilleur dégagement), résultats gardés par antenne. | Test : l'union vaut le maximum des dégagements ; coût mesuré pour 10 antennes à 20 km ; interface relue avec la session `p41-couches`. |
 
 Ordre conseillé : P41.4.1 et P41.4.2 (sans écran, débloquent P41.6), puis P41.4.3 et P41.5.1 (calculs et mesures sur
@@ -178,13 +182,18 @@ l'ai placé dans `~/.m2` depuis `maven-central.storage-download.googleapis.com`,
   Avec la réponse a de la question 7 (2026-12-09), ces altitudes s'enregistrent aussi avec une zone (ligne
   « Altitudes (soleil, vue) ») : hors réseau, l'alerte les a quand le point d'arrivée est dans une zone enregistrée
   avec cette ligne, et garde son repli ailleurs (§ 18).
-- **`p41-couches` (P41.12, mode antennes)** : `Viewshed.compute` avec hauteur de mât, cible à 1,5 m, réfraction radio,
-  dégagement en mètres et union des antennes (spécification § 11.2, tâche P41.5.4). Le modèle radio reste à eux.
-- **`p41-pente-zone` (P41.1, pente et orientation)** : la carte des pentes lit les mêmes altitudes. `ReliefSampler`,
-  le cache de tuiles décodées et le calcul de la pente et de l'orientation par pixel peuvent être communs.
-  L'utilisateur a retenu l'orange des pentes au soleil (2 b) : posé sur leurs couches (IGN Pentes, niveaux de risque,
-  jaune, orange, rouge), il en change le sens des couleurs, et l'ombre aussi. C'est la question 9 (§ 15.2) ; la règle
-  retenue, à leur transmettre, et ce qu'elle leur demande : spécification § 11.3.
+- **`p41-couches` (P41.12, mode antennes ; favori « Couverture » et pastille « Légende »)** : `Viewshed.compute` avec
+  hauteur de mât, cible à 1,5 m, réfraction radio, dégagement en mètres et union des antennes (spécification § 11.2,
+  tâche P41.5.4). Le modèle radio reste à eux. Pour le favori « Couverture » et la pastille « Légende » commune (leurs
+  réponses 8 et 9 du 2026-12-09) : les couleurs et les libellés de l'ombre, du soleil de face et du visible sont à la
+  spécification § 13 ; à accorder avec eux, l'heure que montre l'ombre dans le favori, hors de l'outil (proposé :
+  maintenant, § 19.3).
+- **`p41-pente-zone` (P41.1, pente et orientation)** : la carte des pentes lit les mêmes altitudes. `ReliefSampler`, le
+  cache de tuiles décodées et le calcul de la pente et de l'orientation par pixel peuvent être communs. L'utilisateur a
+  retenu l'orange des pentes au soleil (2 b) : posé sur leurs couches (IGN Pentes, niveaux de risque, jaune, orange,
+  rouge), il en change le sens des couleurs, et l'ombre aussi. C'est la question 9 (§ 15.2) : l'utilisateur a répondu b,
+  tout au-dessus (2026-12-09), réponse que la session maître leur a transmise ; rien à déclarer de leur côté, et ce que
+  cela fait à leurs couleurs : spécification § 11.3.
 
 ## 10. Idées pour plus tard (à classer par le Master dans `docs/idees-futur.md`)
 
@@ -362,12 +371,13 @@ retenue (statut en tête, § 1, 2, 5, 6.2, 6.3, 7.1, 8, 9 et 11.1).
 |---|---|---|---|
 | 1. Où ouvrir l'outil | b | Ligne « Soleil et vue d'ici » du menu d'un point, sous « Mesurer depuis ici » | 03 |
 | 2. L'ombre sur la carte | b | Ombre bleu-gris et pentes au soleil en orange, légende « Soleil de face » | 08 |
-| 3. La fiche du soleil d'un point | a, à étayer | Bande d'horizon, retenue si l'argument du § 14.1 convainc l'utilisateur, sinon b (dôme du ciel) | 09 (sinon 10) |
+| 3. La fiche du soleil d'un point | a, à étayer ; confirmé le 2026-12-09 | Bande d'horizon (argument du § 14.1 ; « a, garder la bande d’horizon », § 19) | 09 |
 | 4. Le champ de vision | a | Visible coloré en sarcelle | 11 |
 | 5. Ce que la vue cherche à voir | a | Une personne debout (1,7 m) au départ, le sol au choix | 11 |
 | 6. L'heure limite du demi-tour | c | Dernier soleil derrière les crêtes au point d'arrivée, repli écrit (§ 14.2) | aucun : écrans de `p41-sortie` |
 | 7. Les altitudes hors ligne | sans réponse ; a le 2026-12-09 | Reposée par la session maître, puis ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » (§ 18, spécification § 9) | aucun : aperçu avec la tâche P41.4.6 |
 | 8. L'altitude d'où part la vue | a | Altitude connue du point : waypoint, ou position moins son incertitude | 11 et 14 |
+| 9. L'ombre sur une couche de pentes (posée le 2026-12-08) | b le 2026-12-09 | Tout au-dessus : l'ombre, l'orange et le visible par-dessus les couches de pentes, sans note ni « Masquer » (§ 19, spécification § 6.2) | à refaire sur une carte libre (§ 19.5) |
 
 L'aperçu 14 (ligne de vue, sans question) accompagne les aperçus retenus. Les images n'ont pas été refaites : la
 légende de l'aperçu 09 parle encore de « l'icône du menu d'un point » (variante 1 a) ; avec le choix 1 b, la fiche
@@ -681,6 +691,103 @@ zone ». Écrite sous la question 7 (`questions.md`), dans le statut de la spéc
 
 Rien n'est codé.
 
+## 19. Les réponses aux questions 3 et 9, la légende commune et le SCAN 25 (message de la session maître du 2026-12-09)
+
+Réponses de l'utilisateur (page de choix du 2026-12-09), mot pour mot :
+
+- « 3. la fiche du soleil d’un point : a, garder la bande d’horizon »
+- « 9. l’ombre sur une couche de pentes : b, tout au-dessus »
+
+Toutes les questions sont tranchées. Rien n'est codé : le code attend le feu vert de la session maître.
+
+### 19.1 Question 3 : la bande d'horizon gardée
+
+Écrite mot pour mot sous la question 3 (`questions.md`). La réserve « retenue si l'argument du § 14 convainc
+l'utilisateur, sinon b » est levée partout : statut et § 1 et 5 de la spécification, légendes 09 (« A retenue ») et 10
+(« B non retenue »), introduction et table de la page, tâche P41.4.5 (§ 6), tableau du § 14. Images 09 et 10 refaites :
+leur légende change ; sous la légende, seul l'anticrénelage bouge (80 et 1 264 pixels ; aucun et 73 de plus de 8
+niveaux). Les autres images, de 01 à 15, sont gardées telles quelles : refaites, elles ne changeaient que par
+l'anticrénelage.
+
+### 19.2 Question 9 : tout au-dessus
+
+- **Retenu** : b. L'ombre, l'orange et le visible se posent par-dessus toutes les cartes, couches de pentes comprises,
+  sous les traces ; le panneau n'a ni note ni « Masquer » (spécification § 6.2 et § 7.1). L'outil n'a plus à reconnaître
+  une couche de pentes : `p41-pente-zone` n'a rien à déclarer (spécification § 11.3).
+- **Non retenu** : a et c, marqués ainsi dans la spécification (§ 6.2, § 10, § 11.3), sous la question 9 et dans la
+  page. Le code des aperçus propre à a et c (note, « Masquer », hachures) est retiré de `index.html`.
+- **Ce que b fait aux couleurs**, écrit dans la spécification (§ 6.2) : à 100 %, plus aucune pente à l'ombre ou dans le
+  visible ne ressemble à sa légende, et au soleil de face 23 % du rouge (40–45°) se lit comme l'orange (35–40°) ; à
+  30 %, deux plages voisines se rapprochent (à l'ombre, 35–40° et 40–45° à 9,2 l'une de l'autre au lieu de 13,4). Le
+  risque de l'orange à 30 % demeure (avec b, 26,2 % et 2,4 %, comme avec a) ; sans « Masquer », on le lève en masquant
+  la couche dans « Cartes et calques », comme aujourd'hui.
+- **Transmis** par la session maître à « Pente, avalanche, zone et saison » ; ce qui la concerne : spécification § 11.3.
+
+### 19.3 La section « Légende », pour la pastille commune
+
+- **Écrite** : spécification § 13. Libellés « Ombre du relief », « Soleil de face » et « Visible depuis ce point » ;
+  couleurs sur la carte (`#23395B` à 46 %, `#F5B041` jusqu'à 34 %, `#14918C` à 40 %) et dans les carrés de la légende,
+  tels que dans les aperçus validés 8 et 11 (`#23395B` à 46 %, `#F5B041` à 60 %, `#14918C` à 55 %) ; quand chaque entrée
+  s'affiche. Aucune pastille n'est dessinée : la session « Couverture mobile et faune » la dessine et reprend ces
+  entrées depuis cette branche.
+- **À accorder avec elle** : l'heure que montre l'ombre dans le favori « Couverture », hors de l'outil. Proposé
+  (spécification § 13) : maintenant, à la date et à l'heure du téléphone, au pas de 5 minutes, l'heure dite dans
+  l'entrée de la légende (« Ombre du relief à 14:35 ») ; rien la nuit (« Soleil couché »), la carte grisée de nuit
+  restant à l'outil ; le visible n'est pas un calque de favori (il dépend d'un point). Coût à mesurer avec P41.4.3.
+  C'est un changement visible : il passe par l'aperçu de cette session.
+
+### 19.4 Le SCAN 25 : images retirées
+
+Réponses de l'utilisateur sur les licences des cartes (2026-12-09), mot pour mot : « 1. les images avec le SCAN 25 : a,
+retirer, refaire sur cartes libres » ; « 2. le SCAN 25 dans l’application : pas de choix — les clés sont ouvert depuis
+2025, revérifie » ; « 3. OpenSnowMap : pas de choix — ne change rien ». Règle 11 de `docs/plan-propositions-2026-12.md`
+§ 2. La 2 est revérifiée par la session maître ; la 3 ne touche pas cette session.
+
+Retirés de la branche (`git rm` ; l'historique les garde) :
+
+| Fichiers | Ce qu'ils montraient |
+|---|---|
+| `img/16-pentes-actuel.jpg` à `img/25-pentes30-soleil-B.jpg` (10 images) | Les aperçus de la question 9, posés sur les captures de « Rando Hiver » (SCAN 25 de l'IGN sous IGN Pentes) |
+| `carte/pentes.jpg`, `carte/pentes30.jpg` | Ces captures, à 100 % et à 30 %, en fond des aperçus 16 et 23 |
+| `carte/pentes-soleil-a.jpg`, `-b.jpg`, `-c.jpg`, `carte/pentes-vue-a.jpg`, `-b.jpg`, `-c.jpg`, `carte/pentes30-soleil-a.jpg`, `-b.jpg` | Les fonds des aperçus 17 à 22, 24 et 25 : les captures, l'outil calculé dessus |
+| `carte/boutons.png` | La colonne ⇄ + − découpée de ces captures (les boutons seuls, transparente ailleurs) |
+
+Dans la page, les sections 16 à 25 sont remplacées par une note (aperçus retirés, b retenue, a et c non retenues, à
+refaire) ; `tools/relief/shoot.js` nomme et saute un écran absent de la page ; `tools/relief/README.md` et l'en-tête de
+`tools/relief/slope_layers.py` disent d'où viendront les captures et que seule b est retenue.
+
+Gardés, sans SCAN 25 : les rendus Robolectric (`rendus/`, images 01 à 05 et 13 : aucune carte) ; les fonds tirés des
+altitudes (`carte/carte*.jpg`, images 06 à 15, `make_previews.py`) ; `carte/pentes.js` et `carte/data.js`, des nombres.
+Les mesures de la spécification (§ 10) restent : des nombres, faits sur les captures retirées.
+
+### 19.5 Captures demandées à la session maître, sur une carte libre
+
+Pour refaire l'état actuel et b (aperçus 16, 18, 21, 23 et 25) ; a et c, non retenues, ne sont pas refaites :
+
+1. **Cadrage** des captures retirées : centre 45.97860, 6.95670 (au-dessus du Tour, position simulée), échelle 1:84 059
+   (zoom 14,385), nord en haut ; même émulateur, écran 1080 × 2400 de densité 2,625, thème clair ; boîtes d'information
+   affichées, outil fermé, aucun panneau ouvert.
+2. **Fond** : OpenStreetMap, ou une autre carte libre au choix de la session maître, sans le SCAN 25.
+3. **Trois captures**, le reste identique : IGN Pentes à 100 % ; IGN Pentes à 30 % (le réglage de « Rando Hiver ») ; IGN
+   Pentes masquée (pour lire ce que la couche colore). Noms proposés : `osm-z14-ign-pentes-100.jpg`,
+   `osm-z14-ign-pentes-30.jpg`, `osm-z14-sans-ign-pentes.jpg`, dans `docs/previews/p41-captures/`.
+
+Avec elles, `slope_layers.py` recale et refait les fonds, `pentes.js` et `boutons.png`, puis la page reprend les écrans
+16, 18, 21, 23 et 25 et `shoot.js` les rend. Les mesures du § 10 de la spécification peuvent être refaites sur ce fond
+(les chiffres à 30 % dépendent de la carte sous le voile) ; la réponse 9 b n'en dépend pas. Ce travail attend les
+captures et l'ordre de la session maître.
+
+### 19.6 Points pour la session maître
+
+1. Les captures du § 19.5.
+2. L'heure de l'ombre dans le favori « Couverture » (§ 19.3), à accorder avec « Couverture mobile et faune ».
+3. `docs/previews/p41-captures/rando-hiver-z14-*.jpg` : mes documents les citent comme source des mesures (spécification
+   § 6.2 et § 10, `tools/relief/README.md`) et disent qu'elles sortent du dépôt.
+4. Je n'ai retiré que mes images (§ 19.4). Les autres dossiers de `docs/previews/` de cette branche viennent de sa base
+   (`conception/groupes-hierarchiques`) : je ne les ai pas regardés.
+
+Rien n'est codé.
+
 2026-12-08, après l'essai de la session maître : champ de vision et ligne de vue lus au mètre sur les 100 premiers
 mètres (le champ de vision manquait le haut arrondi du sommet), test `tools/relief/test_view.py` ajouté (orientation,
 tuiles, même verdict sur des points tirés au hasard), aperçus 11, 12 et 14 refaits (17 % visible au lieu de 19 % ; B,
@@ -735,4 +842,11 @@ P41.4.6) ; rapport § 1, 6, 9, 14 et 18. Rien n'est codé.
 de 3 pixels de tout point que la couche colore ») ; § 16.9 recompté ; commentaires de `slope_layers.py` (§ 17). Rien
 n'est codé.
 
-Conception prête, en attente des choix
+2026-12-09, après les réponses aux questions 3 et 9 et la règle des licences des cartes (message de la session maître) :
+réponses écrites mot pour mot (questions 3 et 9, spécification, § 19) ; bande d'horizon confirmée, réserve levée,
+légendes 09 et 10 refaites ; 9 b, tout au-dessus, dans la spécification (statut, § 6.2, § 7.1, § 10 et § 11.3), a et c
+non retenus ; section « Légende » (spécification § 13) pour la pastille commune du favori « Couverture » ; aperçus 16 à
+25, fonds `carte/pentes*.jpg` et `carte/boutons.png` retirés (SCAN 25, règle 11) et captures sur une carte libre
+demandées (§ 19.5). Rien n'est codé.
+
+Conception arrêtée, en attente du feu vert pour le code

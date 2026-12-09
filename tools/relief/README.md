@@ -13,8 +13,8 @@ l'application** : rien ici n'est compilé par Gradle ni livré dans l'APK.
 | `view.py` | Champ de vision (rayons, bandes de distance, premier hectomètre au mètre, œil sur l'altitude connue quand elle dépasse le relief) et ligne de vue, partagés par les aperçus et les tests ; les règles du voisinage de l'œil mesurées et non retenues (nœuds de la grille, une maille ignorée, sol plus bas que l'œil ignoré) y sont en option. |
 | `test_view.py` | Test du champ de vision et de la ligne de vue : orientation sur un relief de synthèse (un mur dans six directions), tuiles d'altitude (sommets connus), même verdict des deux calculs sur des points tirés au hasard ; partie 4, le sommet arrondi : chaque règle près de l'œil depuis le haut du relief au Brévent (part visible, Chamonix vu ou non, accord avec la ligne de vue, temps), puis le waypoint du Brévent à 2 525 m doit voir Chamonix. Code de sortie 1 en cas d'échec. |
 | `near_field.py` | Les mêmes règles et l'altitude connue contre un relief plus fin : autour d'Innsbruck (relief à 10 m), une copie lissée comme le SRTM (10, 20 ou 30 m) comparée au relief fin depuis 9 sommets et 20 points tirés au hasard ; puis un point de crête d'où le relief fin ne voit pas la vieille ville. Télécharge lui-même ses tuiles (≈ 19 Mo). |
-| `make_previews.py`, `shoot.js`, `jpeg444.py` | Fonds de carte et chiffres des aperçus (`docs/previews/p41-relief/carte/`), puis leurs images (Playwright, 412 px CSS à l'échelle 2 ; PNG, et pour celles posées sur une capture JPEG sans sous-échantillonnage de la couleur, 4:4:4, par `jpeg444.py` : en 4:2:0, la couleur des traits fins débordait sur leurs voisins). |
-| `slope_layers.py`, `colour.py` | Question 9 : l'ombre, l'orange et le visible sur une couche de pentes, posés sur des captures de l'application entières (IGN Pentes à 100 % et à 30 %, recalées sur le relief ; ce que la couche couvre, lu entre les captures avec et sans elle) en trois variantes, et l'écart de couleur qu'elles font, sur les plages, leurs bords et la carte sous l'orange (CIEDE2000, vérifié sur les paires de Sharma) ; écrit aussi `pentes.js` (mesures, géométrie de l'écran) et `boutons.png` (la colonne ⇄ + −, relevée par la page au-dessus du panneau). |
+| `make_previews.py`, `shoot.js`, `jpeg444.py` | Fonds de carte et chiffres des aperçus (`docs/previews/p41-relief/carte/`), puis leurs images (Playwright, 412 px CSS à l'échelle 2 ; PNG, et pour celles posées sur une capture JPEG sans sous-échantillonnage de la couleur, 4:4:4, par `jpeg444.py` : en 4:2:0, la couleur des traits fins débordait sur leurs voisins). Un écran absent de la page est nommé et sauté. |
+| `slope_layers.py`, `colour.py` | Question 9 : l'ombre, l'orange et le visible sur une couche de pentes, posés sur des captures de l'application entières (IGN Pentes à 100 % et à 30 %, recalées sur le relief ; ce que la couche couvre, lu entre les captures avec et sans elle) en trois variantes (b retenue ; a et c, non retenues), et l'écart de couleur qu'elles font, sur les plages, leurs bords et la carte sous l'orange (CIEDE2000, vérifié sur les paires de Sharma) ; écrit aussi `pentes.js` (mesures, géométrie de l'écran) et `boutons.png` (la colonne ⇄ + −, relevée par la page au-dessus du panneau). Les captures du 2026-12-08 montraient le SCAN 25 de l'IGN : les images qui en étaient tirées sont retirées (ci-dessous). |
 | `bench/` | Les mêmes calculs en Rust, sans dépendance, pour le coût (le langage du moteur natif, ADR-119) ; à la fin, les règles près de l'œil et l'altitude connue, à 5 km, mesurées tour à tour. |
 | `jbench/Bench.java` | Les mêmes calculs sur la JVM, pour approcher le coût du repli Kotlin. |
 | `validate_sun.py`, `validate_library.py` | Comparaison avec l'algorithme SPA du NREL (bibliothèque `pvlib`). |
@@ -39,10 +39,18 @@ java tools/relief/jbench/Bench.java cham_z13.f32 1536 13.2927
 venv/bin/python -I tools/relief/test_view.py cache/cham
 venv/bin/python -I tools/relief/near_field.py cache/ibk 20 10 30
 venv/bin/python -I tools/relief/make_previews.py cache/cham docs/previews/p41-relief/carte
-git fetch origin conception/groupes-hierarchiques && mkdir -p cap && for f in ign-pentes-100 sans-ign-pentes reference; do git show origin/conception/groupes-hierarchiques:docs/previews/p41-captures/rando-hiver-z14-$f.jpg > cap/$f.jpg; done
-venv/bin/python -I tools/relief/slope_layers.py cap/ign-pentes-100.jpg cache/cham docs/previews/p41-relief/carte cap/sans-ign-pentes.jpg cap/reference.jpg
+# cap/ : captures de l'application sur une carte libre, IGN Pentes à 100 %, masquée et à 30 % (rapport § 19)
+venv/bin/python -I tools/relief/slope_layers.py cap/ign-pentes-100.jpg cache/cham docs/previews/p41-relief/carte cap/sans-ign-pentes.jpg cap/ign-pentes-30.jpg
 PYTHON=venv/bin/python node tools/relief/shoot.js docs/previews/p41-relief
 ```
+
+**Captures de la question 9.** Celles du 2026-12-08 (`rando-hiver-z14-*.jpg` de `docs/previews/p41-captures/`, branche
+`conception/groupes-hierarchiques`) montraient le SCAN 25 de l'IGN sous la couche : elles sortent du dépôt (règle 11 de
+`docs/plan-propositions-2026-12.md` § 2), et aucune image ne doit plus en être tirée. Les fonds `carte/pentes*.jpg`,
+`carte/boutons.png` et les aperçus 16 à 25 qui en venaient sont retirés ; les mesures de la spécification (§ 10) ont été
+faites sur elles. Avec les captures demandées sur une carte libre (même cadrage, même écran :
+`docs/previews/p41-relief/rapport.md` § 19), `slope_layers.py` refait les fonds, `pentes.js` et `boutons.png`, et
+`shoot.js` les aperçus que la page montre.
 
 `validate_library.py` prend en premier argument le dossier de `sun.py` (comme les autres) ; il refait le calcul
 de la brique de la Library (déclinaison prise à midi) pour mesurer son écart.

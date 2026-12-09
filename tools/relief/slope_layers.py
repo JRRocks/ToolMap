@@ -2,9 +2,9 @@
 captures of the app in three variants, with how much each one changes what the slope layer shows.
 
 Usage: slope_layers.py <capture at 100 %> <dem cache> <output folder> <capture with no slope layer> <capture at 30 %>
-The captures (favourite « Rando Hiver », displayed zoom 14.4, same view; IGN Pentes at 100 %, hidden, and at 30 %, its
-setting in the favourite), from origin/conception/groupes-hierarchiques:docs/previews/p41-captures/:
-  rando-hiver-z14-ign-pentes-100.jpg, rando-hiver-z14-sans-ign-pentes.jpg, rando-hiver-z14-reference.jpg
+The captures: the app on a free map (OpenStreetMap), displayed zoom 14.4, same view; IGN Pentes at 100 %, hidden, and
+at 30 % (its setting in the favourite « Rando Hiver »), as requested in docs/previews/p41-relief/rapport.md § 19.5.
+Those of 2026-12-08 (rando-hiver-z14-*.jpg) showed the IGN SCAN 25 under the layer: no image may come from them.
 
 Georeferencing: the centre point, the ring at the centre of the 1080 x 2400 screen, is at the coordinates of the first
 info box; the second gives the scale, 1:84,059 on a 2.625 density screen (ScaleBar.denominator): 5.08 m per pixel, the
@@ -27,10 +27,10 @@ make_previews.py; the viewshed of the « Vue » tab from OBSERVER, radius 2 km, 
 
 Variants, for the layer at opacity o (1, or 0.30 in the favourite), D being what the overlay changes on the bare map B
 (D = overlay(B) - B):
-- a: the slope layer above the overlays (layer order): capture + (1 - o c) D. At 100 %, nothing changes where the
-  layer covers the map, and its edges get the part of the overlay that their coverage lets through;
-- b: the overlays above every layer, as validated: overlay(capture);
-- c: as a, plus the hatching of the shadow (Soleil) or of the visible area (Vue) above every layer.
+- a (not retained): the slope layer above the overlays (layer order): capture + (1 - o c) D. At 100 %, nothing changes
+  where the layer covers the map, and its edges get the part of the overlay that their coverage lets through;
+- b (retained, question 9, 2026-12-09): the overlays above every layer, as validated: overlay(capture);
+- c (not retained): as a, plus the hatching of the shadow (Soleil) or of the visible area (Vue) above every layer.
 
 The screens show the whole capture, its bottom bar included (16 and 23 as captured; one more row of the bar makes
 them 916 CSS px tall, a whole number, so that the page draws the map pixel for pixel). With the tool open (17 to 25),

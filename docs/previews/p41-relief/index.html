@@ -18,6 +18,7 @@
   .intro h1 { font-size: 22px; font-weight: 500; margin: 0 0 8px; }
   .intro table { border-collapse: collapse; margin-top: 8px; font-size: 14px; }
   .intro td { padding: 3px 10px 3px 0; vertical-align: top; }
+  .intro td:first-child { white-space: nowrap; }
   .grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 0 28px; }
   section { width: 412px; margin: 0 0 28px; }
   .cap { height: 64px; box-sizing: border-box; padding: 9px 4px 0; color: #122027; font-size: 15px; font-weight: 500; line-height: 1.3; }
@@ -120,10 +121,10 @@
   svg.over { position: absolute; left: 0; top: 0; width: 412px; height: 892px; pointer-events: none; }
   .scale { position: absolute; left: 12px; font-size: 12px; font-weight: 500; color: #1B2328; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
   .scale i { display: block; height: 5px; border: 2px solid #1B2328; border-top: 0; margin-top: 2px; }
-  .slopenote { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13.5px; line-height: 1.3; color: var(--onv); }
-  .slopenote .chip { flex: none; }
+  .gone { background: #fff; border-radius: 12px; padding: 2px 16px; font-size: 14px; line-height: 20px; color: var(--onv); }
+  .gone p { margin: 12px 0; }
 
-  /* Screens over a capture of the app (16 to 25): the whole capture, its own bottom bar included; the tool panel 12 dp
+  /* Screens over a capture of the app (question 9; withdrawn on 2026-12-09, to be redone on a free map): the whole capture, its own bottom bar included; the tool panel 12 dp
      above that bar, and the end column (swap, +, −) lifted 8 dp above the panel, as the app places them (MapScreen,
      MapChromeLayout). Sizes from carte/pentes.js (slope_layers.py). */
   .screen.full .map { background-size: 100% 100%; }
@@ -174,20 +175,18 @@
   changement proposé (encadré orange pointillé). <b>Le fond de carte est simulé</b> : relief ombré et courbes de niveau
   calculés à partir des altitudes Terrarium, sans les cartes réelles. En revanche <b>les ombres, les heures et le champ de
   vision sont réellement calculés</b> par le prototype (<code>tools/relief/make_previews.py</code>) sur le relief de la vallée de
-  Chamonix (lieu public choisi pour son relief), le mardi 8 décembre 2026. Les aperçus 16 à 25 sont posés sur des
-  captures de l'application (<code>tools/relief/slope_layers.py</code>), montrées en entier, barre du bas comprise ; l'outil
-  ouvert, les boutons ⇄ + − y sont relevés au-dessus du panneau comme dans l'application, et leur place sur la carte est
-  comblée depuis ses bords. Les légendes disent la variante <b>retenue</b> par l'utilisateur le 2026-12-08 (choix 1 b, 2 b,
-  4 a ; 3 a si l'argument du rapport, § 14, le convainc, sinon 3 b).
+  Chamonix (lieu public choisi pour son relief), le mardi 8 décembre 2026. Les aperçus 16 à 25 (question 9), posés sur des
+  captures de l'application où le SCAN 25 de l'IGN était sous la couche de pentes, sont retirés (choix de l'utilisateur du
+  2026-12-09 sur les licences des cartes) : ils seront refaits sur une carte libre. Les légendes disent la variante
+  <b>retenue</b> par l'utilisateur les 2026-12-08 et 2026-12-09 (choix 1 b, 2 b, 3 a, 4 a ; 9 b).
   <table>
     <tr><td><b>1 à 5</b></td><td>Où vivent les outils : aujourd'hui, puis les variantes A (icône dans le menu d'un point), B (ligne « Soleil et vue d'ici », retenue), C (tuile du menu principal).</td></tr>
     <tr><td><b>6 à 8</b></td><td>La carte ombrée à une date et une heure, avec le réglage du temps : A ombre seule, B ombre et pentes au soleil (retenue).</td></tr>
-    <tr><td><b>9, 10</b></td><td>La fiche d'un point (heures du soleil) : A bande d'horizon, B dôme du ciel ; A est retenue si l'argument du rapport (§ 14) convainc l'utilisateur, sinon B.</td></tr>
+    <tr><td><b>9, 10</b></td><td>La fiche d'un point (heures du soleil) : A bande d'horizon (retenue, confirmée le 2026-12-09), B dôme du ciel.</td></tr>
     <tr><td><b>11, 12</b></td><td>Le champ de vision : A le visible coloré (retenue), B le caché assombri.</td></tr>
     <tr><td><b>13, 14</b></td><td>La ligne de vue : aujourd'hui l'outil Mesure, puis la ligne de vue avec le profil.</td></tr>
     <tr><td><b>15</b></td><td>La fiche du même point un jour de juin : la bande d'horizon s'élargit au lever et au coucher, et monte avec le soleil de midi.</td></tr>
-    <tr><td><b>16 à 22</b></td><td>Question 9 : l'ombre, le soleil de face et le visible sur une couche de pentes (capture d'IGN Pentes à 100 %, favori « Rando Hiver ») : A les pentes au-dessus (recommandée), B tout au-dessus comme validé, C l'ombre ou le visible hachurés sur les pentes.</td></tr>
-    <tr><td><b>23 à 25</b></td><td>La même question au réglage du favori, IGN Pentes à 30 % : aujourd'hui, A, B (onglet Soleil).</td></tr>
+    <tr><td><b>16 à 25</b></td><td>Question 9, l'ombre, le soleil de face et le visible sur une couche de pentes : B, tout au-dessus, retenue ; A et C non retenues. Aperçus retirés (SCAN 25 de l'IGN sur les captures), à refaire sur une carte libre.</td></tr>
   </table>
 </div>
 
@@ -333,7 +332,7 @@
 
 <!-- 9. Point card, variant A -->
 <section id="s09">
-  <div class="cap">9 · Fiche d'un point, A : bande d'horizon<small>Par la ligne « Soleil et vue d'ici » du menu d'un point, ou en touchant la carte (onglet Soleil) ; retenue si le rapport (§ 14) convainc, sinon B</small></div>
+  <div class="cap">9 · Fiche d'un point, A retenue : bande d'horizon<small>Par la ligne « Soleil et vue d'ici » du menu d'un point, ou en touchant la carte (onglet Soleil) : les heures du soleil ici, crêtes comprises</small></div>
   <div class="screen">
     <div class="map" style="background-image:url(carte/carte-ombre-a.jpg)"></div>
     <svg class="over" data-pin="town"></svg>
@@ -349,7 +348,7 @@
 
 <!-- 10. Point card, variant B -->
 <section id="s10">
-  <div class="cap">10 · Fiche d'un point, B : dôme du ciel<small>Choisie si l'argument du rapport (§ 14) ne convainc pas ; le ciel à plat, nord en haut : relief tout autour, course, heures</small></div>
+  <div class="cap">10 · Fiche d'un point, B non retenue : dôme du ciel<small>Tout le ciel à plat, nord en haut, comme la carte : le relief à la ronde, la course du soleil heure par heure</small></div>
   <div class="screen">
     <div class="map" style="background-image:url(carte/carte-ombre-a.jpg)"></div>
     <svg class="over" data-pin="town"></svg>
@@ -433,102 +432,20 @@
   </div>
 </section>
 
-<!-- 16. Question 9, today: IGN Pentes in the favourite (capture) -->
-<section id="s16">
-  <div class="cap">16 · Aujourd'hui : IGN Pentes, favori « Rando Hiver »<small>Capture de l'application entière, sans l'outil : pentes de 30–35° en jaune, 35–40° orange, 40–45° rouge, plus de 45° violet</small></div>
-  <div class="screen full">
-    <div class="map" style="background-image:url(carte/pentes.jpg)"></div>
-  </div>
-</section>
-
-<!-- 17. Question 9, Soleil tab, variant A -->
-<section id="s17">
-  <div class="cap">17 · Soleil sur les pentes, A (recommandée)<small>L'ombre et l'orange passent sous IGN Pentes : ses plages gardent leurs couleurs, leurs bords en prennent une part ; le panneau le dit</small></div>
-  <div class="screen full">
-    <div class="map" style="background-image:url(carte/pentes-soleil-a.jpg)"></div>
-    <div class="panel" data-sunpanel="b" data-q9="a"></div>
-    <img class="endcol" src="carte/boutons.png" alt="">
-  </div>
-</section>
-
-<!-- 18. Question 9, Soleil tab, variant B -->
-<section id="s18">
-  <div class="cap">18 · Soleil sur les pentes, B : tout au-dessus<small>Comme validé : l'ombre et l'orange recouvrent les pentes ; le jaune ombré vire à l'olive, le rouge éclairé à l'orange</small></div>
-  <div class="screen full">
-    <div class="map" style="background-image:url(carte/pentes-soleil-b.jpg)"></div>
-    <div class="panel" data-sunpanel="b" data-q9="b"></div>
-    <img class="endcol" src="carte/boutons.png" alt="">
-  </div>
-</section>
-
-<!-- 19. Question 9, Soleil tab, variant C -->
-<section id="s19">
-  <div class="cap">19 · Soleil sur les pentes, C : hachures<small>Pentes au-dessus comme en A, ombre hachurée par-dessus : la pente se lit entre les traits ; note propre à C, sans « Masquer »</small></div>
-  <div class="screen full">
-    <div class="map" style="background-image:url(carte/pentes-soleil-c.jpg)"></div>
-    <div class="panel" data-sunpanel="b" data-q9="c"></div>
-    <img class="endcol" src="carte/boutons.png" alt="">
-  </div>
-</section>
-
-<!-- 20. Question 9, Vue tab, variant A -->
-<section id="s20">
-  <div class="cap">20 · Vue sur les pentes, A (recommandée)<small>Le visible (sarcelle) passe sous IGN Pentes : ses plages gardent leurs couleurs, leurs bords en prennent une part ; le panneau le dit</small></div>
-  <div class="screen full">
-    <div class="map" style="background-image:url(carte/pentes-vue-a.jpg)"></div>
-    <svg class="over" data-view="pentes"></svg>
-    <div class="panel" data-q9view="a"></div>
-    <img class="endcol" src="carte/boutons.png" alt="">
-  </div>
-</section>
-
-<!-- 21. Question 9, Vue tab, variant B -->
-<section id="s21">
-  <div class="cap">21 · Vue sur les pentes, B : tout au-dessus<small>Comme validé : la sarcelle recouvre les pentes visibles, qui virent au vert et au gris</small></div>
-  <div class="screen full">
-    <div class="map" style="background-image:url(carte/pentes-vue-b.jpg)"></div>
-    <svg class="over" data-view="pentes"></svg>
-    <div class="panel" data-q9view="b"></div>
-    <img class="endcol" src="carte/boutons.png" alt="">
-  </div>
-</section>
-
-<!-- 22. Question 9, Vue tab, variant C -->
-<section id="s22">
-  <div class="cap">22 · Vue sur les pentes, C : hachures<small>Pentes au-dessus comme en A, visible hachuré par-dessus : la pente se lit entre les traits ; note propre à C, sans « Masquer »</small></div>
-  <div class="screen full">
-    <div class="map" style="background-image:url(carte/pentes-vue-c.jpg)"></div>
-    <svg class="over" data-view="pentes"></svg>
-    <div class="panel" data-q9view="c"></div>
-    <img class="endcol" src="carte/boutons.png" alt="">
-  </div>
-</section>
-
-<!-- 23. Question 9 at the favourite's own opacity: IGN Pentes at 30 % (capture) -->
-<section id="s23">
-  <div class="cap">23 · Aujourd'hui : IGN Pentes à 30 %<small>Son réglage dans « Rando Hiver » ; capture de l'application entière, sans l'outil : le voile des pentes sur la carte</small></div>
-  <div class="screen full">
-    <div class="map" style="background-image:url(carte/pentes30.jpg)"></div>
-  </div>
-</section>
-
-<!-- 24. Question 9 at 30 %, Soleil tab, variant A -->
-<section id="s24">
-  <div class="cap">24 · À 30 %, A (recommandée)<small>À l'ombre, les plages voisines restent aussi distinctes qu'en 23 ; l'orange les rapproche un peu et, hors des plages, imite le voile d'une pente</small></div>
-  <div class="screen full">
-    <div class="map" style="background-image:url(carte/pentes30-soleil-a.jpg)"></div>
-    <div class="panel" data-sunpanel="b" data-q9="a"></div>
-    <img class="endcol" src="carte/boutons.png" alt="">
-  </div>
-</section>
-
-<!-- 25. Question 9 at 30 %, Soleil tab, variant B -->
-<section id="s25">
-  <div class="cap">25 · À 30 %, B : tout au-dessus<small>Ombre et orange par-dessus le voile : plages voisines moins distinctes (35–40° et 40–45° surtout) ; hors des plages, comme A</small></div>
-  <div class="screen full">
-    <div class="map" style="background-image:url(carte/pentes30-soleil-b.jpg)"></div>
-    <div class="panel" data-sunpanel="b" data-q9="b"></div>
-    <img class="endcol" src="carte/boutons.png" alt="">
+<!-- 16 to 25 (question 9) withdrawn on 2026-12-09: they lay on captures of the app showing IGN SCAN 25 under the slope
+     layer (rule 11 of docs/plan-propositions-2026-12.md § 2). Today and B are to be redone on a free map. -->
+<section id="q9">
+  <div class="cap">16 à 25 · Question 9 : aperçus retirés<small>Posés sur des captures où le SCAN 25 de l'IGN était sous IGN Pentes ; à refaire sur une carte libre</small></div>
+  <div class="gone">
+    <p>Les aperçus 16 à 25 montraient l'ombre, le soleil de face et le visible sur IGN Pentes (favori « Rando Hiver »,
+      à 100&nbsp;% et à 30&nbsp;%), sur des captures de l'application où le SCAN 25 de l'IGN était sous la couche. Ils sont retirés
+      (choix de l'utilisateur du 2026-12-09 sur les licences des cartes : « 1. les images avec le SCAN 25 : a, retirer,
+      refaire sur cartes libres »).</p>
+    <p>Réponse de l'utilisateur à la question 9, le 2026-12-09 : « b, tout au-dessus ». <b>B est retenue</b> : l'ombre,
+      l'orange et le visible par-dessus toutes les cartes, couches de pentes comprises, sans note ni « Masquer ».
+      <b>A et C : non retenues.</b></p>
+    <p>L'état actuel (IGN Pentes à 100&nbsp;% et à 30&nbsp;%) et B seront refaits sur une carte libre (OpenStreetMap), à partir de
+      captures de l'application demandées à la session maître (rapport, § 19).</p>
   </div>
 </section>
 
@@ -583,23 +500,11 @@ function dayBar(cursor, ev = R.card.events, noon = R.card.noon) {
   </svg>`;
 }
 
-// Question 9 (16 to 25): the overlays over a slope layer, on a capture of the app (carte/pentes.js). The time slider
-// of the Soleil tab gives the day of the tool's point, the centre point of the capture (P.day).
+// Question 9, answered b (everything above): the overlays over a slope layer, on a capture of the app
+// (carte/pentes.js). Its screens (16 to 25) were withdrawn on 2026-12-09, their captures showing IGN SCAN 25; this code
+// draws today and b again once captures on a free map are there. The time slider of the Soleil tab gives the day of
+// the tool's point, the centre point of the capture (P.day).
 const P = window.PENTES;
-const hatched = rgb => `background:repeating-linear-gradient(135deg, rgba(${rgb},.85) 0 1.4px, transparent 1.4px 5px), rgba(${rgb},.42)`;
-function slopeNote(q9, tab) {
-  const ic = icon("i-layers", "width:20px;height:20px;fill:#4F6169");
-  if (q9 === "a") {
-    const what = tab === "Soleil" ? "de l'ombre et du soleil de face" : "du visible coloré";
-    return `<div class="slopenote new" style="margin:8px -6px 0;padding:5px 6px">${ic}<span>IGN Pentes reste au-dessus ${what}.</span>
-      <span class="chip">${icon("i-eyeoff", "width:16px;height:16px")}Masquer</span></div>`;
-  }
-  if (q9 === "c") {
-    const what = tab === "Soleil" ? "l'ombre est hachurée" : "le visible est hachuré";
-    return `<div class="slopenote new" style="margin:8px -6px 0;padding:5px 6px">${ic}<span>Sur IGN Pentes, ${what} : la pente reste lisible entre les traits.</span></div>`;
-  }
-  return "";
-}
 
 function sunPanel(el, variant, q9) {
   const t = q9 ? P.time : R.shadow_time, sun = q9 ? P.sun : R.sun;
@@ -613,9 +518,8 @@ function sunPanel(el, variant, q9) {
         ${q9 ? dayBar(t, P.day, P.day.noon) : dayBar(t)}
       </div>
       <div class="line" style="margin-top:6px">Soleil à ${Math.round(sun.el)}° de hauteur, azimut ${Math.round(sun.az)}° (${compass(sun.az)})</div>
-      <div class="legend" style="margin-top:6px"><span class="sq" style="${q9 === "c" ? hatched("35,57,91") : "background:rgba(35,57,91,.46)"}"></span>Ombre du relief
+      <div class="legend" style="margin-top:6px"><span class="sq" style="background:rgba(35,57,91,.46)"></span>Ombre du relief
         ${variant === "b" ? `<span class="sq" style="background:rgba(245,176,65,.6);margin-left:10px"></span>Soleil de face` : ""}</div>
-      ${slopeNote(q9, "Soleil")}
       <div class="line dim" style="margin-top:6px">Touchez la carte : heures du soleil de ce point.</div>
     </div>`;
 }
@@ -776,19 +680,18 @@ function viewPanel(el, variant) {
     </div>`;
 }
 document.querySelectorAll("[data-viewpanel]").forEach(el => viewPanel(el, el.dataset.viewpanel));
-function viewPanelSlope(el, q9) {
+function viewPanelSlope(el) {
   el.innerHTML = band("i-relief", "Soleil et vue", `Depuis ce point · ${alt(P.observer_ground)}`) + seg("Vue") +
     `<div class="body">
       <div class="line dim">Altitude du relief : aucun waypoint à ce point</div>
       <div class="setrow"><span>Hauteur d'œil</span><div class="stepper"><span class="b">−</span><span class="v">${fr(1.7)} m</span><span class="b">+</span></div></div>
       <div class="setrow"><span>Voir</span><div class="chips"><span class="chip">le sol</span><span class="chip on">${icon("i-check")}une personne</span></div></div>
       <div class="setrow"><span>Rayon</span><div class="chips"><span class="chip on">${icon("i-check")}2 km</span><span class="chip">5 km</span><span class="chip">10 km</span><span class="chip">20 km</span></div></div>
-      <div class="legend" style="margin-top:4px"><span class="sq" style="${q9 === "c" ? hatched("20,145,140") : "background:rgba(20,145,140,.55)"}"></span>Visible depuis ce point
+      <div class="legend" style="margin-top:4px"><span class="sq" style="background:rgba(20,145,140,.55)"></span>Visible depuis ce point
         <span style="margin-left:auto;font-weight:500;color:var(--on)">${P.visible_pct} % visible</span></div>
-      ${slopeNote(q9, "Vue")}
     </div>`;
 }
-document.querySelectorAll("[data-q9view]").forEach(el => viewPanelSlope(el, el.dataset.q9view));
+document.querySelectorAll("[data-q9view]").forEach(el => viewPanelSlope(el));
 
 // Line of sight: A-B on the map, profile in the panel.
 document.querySelectorAll("[data-los]").forEach(s => {
