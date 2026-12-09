@@ -1160,7 +1160,19 @@ marche, vient en dernier.
   transmises (comparées une à une).
 - Rien de privé dans les fichiers changés : ni adresse électronique, ni nom de personne, ni chemin du poste (recherche
   sur le diff) ; la galerie des schémas a des noms génériques.
-- `.conception-privee` est toujours à la racine ; seuls changent `docs/previews/p41-waypoints/` et les deux
-  spécifications ; ni code, ni `version.properties`, ni journal, plan ou décisions.
+- `.conception-privee` est toujours à la racine ; mes commits ne changent que `docs/previews/p41-waypoints/` et les deux
+  spécifications (ni code, ni `version.properties`, ni journal, plan ou décisions) ; la fusion ci-dessous apporte ce qui
+  a changé sur la branche de conception.
+
+### Fusion de la branche de conception
+
+Demandée par la session maître après ce contre-essai : `origin/conception/groupes-hierarchiques` (bb88484) fusionnée
+dans cette branche (commit 178eb4e). Elle retire les 65 images aux cartes de la clé `ign_scan_ws` qui restaient au bout
+de la branche (design-images, p17, p20, p24, p26, p28, p39-groupes) et remplace les anciennes pages dont les images
+intégrées montraient ces cartes (`docs/previews/IMAGES-RETIREES.md`). Seul conflit,
+`docs/previews/p41-captures/README.md` (ajouté des deux côtés) : pris tel qu'il est sur la branche de conception. Les
+captures communes sont les mêmes fichiers des deux côtés ; les 15 captures du SCAN 25 retirées au § 16 n'y sont pas non
+plus ; 7 captures nouvelles arrivent. Rien ne change dans `p41-waypoints/` ni dans les deux spécifications ;
+`.conception-privee` reste à la racine, `version.properties` est inchangé.
 
 Conception prête, en attente des choix
