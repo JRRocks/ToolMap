@@ -281,7 +281,7 @@ une question (**Q 20**).
 - **ADR** : l'ADR-069 limite les favoris fournis à deux (« Rando été » et « Rando Hiver » depuis l'ADR-107) ; un
   troisième demande un ADR nouveau qui le remplace sur ce point (à écrire par la session principale, rapport § 15.3).
   La puce « Rétablir » ramène les trois.
-- **« Tout les nouveautés »** (à valider) : le favori suit les versions de l'application : une conception qui ajoute
+- **La règle « toutes les nouveautés »** (à valider) : le favori suit les versions de l'application : une conception qui ajoute
   un calque de données l'ajoute au favori, et sa spec le dit ; un favori que l'utilisateur a modifié garde ses
   changements.
 - **Sans données** (hors de France, zone pas enregistrée et hors ligne) : chaque calque fait ce que dit sa spec ; le

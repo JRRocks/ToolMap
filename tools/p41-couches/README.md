@@ -20,8 +20,8 @@ pixels de la capture.
 | `capgeo.py` | Outils communs : géoréférence d'une capture, lecture des grilles, masques de l'habillage de la carte |
 | `terrain_layers.py` | Les deux calques des autres conceptions que le favori « Couverture » réunit avec le réseau et les zones, calculés sur la vue d'une capture aux règles de leurs specs : « Risque d'avalanche » (pentes de 30° et plus aux couleurs des niveaux du bulletin, 78 % sur les versants du bulletin et 30 % ailleurs ; `slope-zone-maps.md` § 5.6) et « Ombre du soleil » (position du soleil, ombre portée du relief, soleil de face ; `relief-soleil-vue.md` § 6) ; relief Terrarium au zoom 13, bulletin d'exemple des aperçus de p41-pente-zone |
 | `route_zones.py` | Zones de quiétude **inventées** (sur « Rando Hiver », à Chamonix, à L'Alpe d'Huez), itinéraire d'exemple et son détour sur la carte de `itineraire-vide.jpg`, trace de l'aperçu 12, tracés en pixels sur les captures : coordonnées, longueurs, dénivelés (relief Terrarium), temps de marche DIN 33466, longueur dans chaque zone, distance et cap jusqu'au bord d'une zone (`route.json`) |
-| `compose_captures.py` | Fonds des aperçus : le réseau calculé posé sous l'habillage de l'application (boîtes, boutons, leur ombre), en mode « Produit » ; jamais de miroir : là où l'habillage change, la carte vient d'une autre capture du même lieu ; vignette du calque ; carte du favori « Couverture » (réseau, risque d'avalanche ; l'ombre du soleil à part, en PNG transparents `ombre-1300.png` et `ombre-1355.png`, que la page pose au-dessus des zones de quiétude) ; « Rando Hiver » sur OpenStreetMap au Tour ; `figures.json` (valeurs au point central, réseau le plus proche, antennes à l'écran, cadre et poids d'une zone, poids des tuiles de classes, poids de « Calculer ici » par écran (`calc_weight`), soleil, ombre et pentes du favori) |
-| `pages_core.py`, `make_pages.py` | Assemblent `docs/previews/p41-couches/index.html` (textes Roboto aux tailles de Material 3, icônes Material Symbols) ; écrivent aussi dans `assets/` la capture « Zone à éviter » de P30 (reprise telle quelle de `docs/previews/p30-itineraires-emulateur.html`) et, si `$P41_CALIB` est donné, les images du calage ; sous chaque image, la ligne de crédits de ce qu'elle montre (rapport § 2.8) |
+| `compose_captures.py` | Fonds des aperçus : le réseau calculé posé sous l'habillage de l'application (boîtes, boutons, leur ombre), en mode « Produit » ; jamais de miroir : là où l'habillage change, la carte vient d'une autre capture du même lieu ; vignette du calque ; carte du favori « Couverture » (réseau, risque d'avalanche ; l'ombre du soleil à part, en PNG transparents `ombre-1300.png` et `ombre-1355.png`, que la page pose au-dessus des zones de quiétude ; le risque d'avalanche seul aussi, en PNG transparent `risque-avalanche.png`, que la page pose au-dessus des zones pour l'ordre B de la question 20, image 19-ordre-B) ; « Rando Hiver » sur OpenStreetMap au Tour ; `figures.json` (valeurs au point central, réseau le plus proche, antennes à l'écran, cadre et poids d'une zone, poids des tuiles de classes, poids de « Calculer ici » par écran (`calc_weight`), soleil, ombre et pentes du favori) |
+| `pages_core.py`, `make_pages.py` | Assemblent `docs/previews/p41-couches/index.html` (textes Roboto aux tailles de Material 3, icônes Material Symbols) ; écrivent aussi dans `assets/` la capture « Zone à éviter » de P30 (reprise telle quelle de `docs/previews/p30-itineraires-emulateur.html`) et, si `$P41_CALIB` est donné, les images du calage ; sous chaque image, la ligne de crédits de ce qu'elle montre (rapport § 2.8) ; ils ne font que lire les deux morceaux d'interface `ui-fiche-calque.png` et `ui-conditions.png`, qu'aucun script ne produit (plus bas) |
 | `render.js`, `shrink.py` | Un PNG par écran (Playwright, échelle 2), puis réduction à 256 couleurs qui garde exactement les couleurs unies de l'interface (cartes, panneaux, pages), celles des légendes (remplissages, fonds, hachures, points, bords des pastilles, aussi sous le voile d'une fiche) et celles des petites marques (points, traits, icônes) ; le reste est tramé sur une palette affinée par k-moyennes, puis comparé au rendu comme l'œil le voit (flou de 1,2 px, blocs de 6 × 6 px) : un bloc trop écarté reçoit la couleur qui lui manque ; s'il l'est encore (la trame a porté une erreur d'une zone à l'autre), ses pixels et ceux de ses voisins prennent la couleur la plus proche, sans trame, là où cela le rapproche du rendu ; `--check` le vérifie |
 | `calib_cervieres.py`, `calib_fig.py` | Calage du calcul contre la carte de l'ARCEP à Cervières (Hautes-Alpes), images 13 des aperçus |
 | `fond2.py`, `build_reseau.py` | Premiers aperçus (fond de relief et calque calculé d'un écran du Vercors) : gardés pour la mesure du rapport (§ 4.2 : 268 sites, 57 s) |
@@ -122,13 +122,25 @@ python3 -I tools/p41-couches/shrink.py docs/previews/p41-couches/img --check
 
    `--check` dit, pour chaque PNG, combien de couleurs sont gardées telles quelles (dont celles des légendes et des
    marques) et combien de leurs pixels ont changé de couleur (0 attendu), combien de couleurs ont été ajoutées pour
-   des blocs et l'écart moyen du pire bloc de 6 × 6 px (6 au plus visé). La réduction prend 423 s (≈ 7 min) pour les
-   39 images (un cœur ; les k-moyennes et les tramages répétés en prennent l'essentiel). Un PNG déjà réduit est laissé
+   des blocs et l'écart moyen du pire bloc de 6 × 6 px (6 au plus visé). La réduction prend 379 s (≈ 6 min) pour les
+   41 images (un cœur ; les k-moyennes et les tramages répétés en prennent l'essentiel). Un PNG déjà réduit est laissé
    tel quel : après un rendu partiel, la réduction ne touche que les images tout juste rendues.
 
-Vérifié le 2026-12-09, puis de nouveau pour la reprise sur les réponses de l'utilisateur (rapport § 15.1) : relancées
-de zéro (tuiles d'altitude en cache), les étapes 2, 3 et 5 redonnent `index.html`, `assets/` et les 39 PNG de `img/` à
-l'octet près (images du calage gardées) ; seul le temps de calcul noté dans les grilles change.
+Vérifié le 2026-12-09, pour la reprise sur les réponses de l'utilisateur puis pour son contre-essai (rapport § 15.1 et
+§ 16) : relancées de zéro (tuiles d'altitude en cache), les étapes 2, 3 et 5 redonnent `index.html`, les 16 fichiers
+d'`assets/` qu'elles écrivent (15 par `compose_captures.py`, la capture de P30 par `make_pages.py`) et les 41 PNG de
+`img/` à l'octet près ; seul le temps de calcul noté dans les grilles change. Les images du calage (sans `P41_CALIB`)
+et les deux morceaux d'interface restent tels quels.
+
+**Deux fichiers d'`assets/` qu'aucun script ne produit** : `ui-fiche-calque.png` (l'habillage d'une fiche de calque)
+et `ui-conditions.png` (celui du panneau « Conditions d'affichage », avec les boutons de la carte), posés par la page
+sur les fonds composés. Ils ont été découpés à la main le 2026-12-09 (commit `daf5a35`) dans les captures
+`fiche-ign-pentes.jpg` et `conditions-zoom-altitude-et-ou.jpg`, retirées depuis de `p41-captures` parce qu'elles
+montraient le SCAN 25, la carte rendue transparente ; `make_pages.py` ne fait que les lire. Repris le même jour après
+le contre-essai du commit `d006d20` : les coins droits du bouton ⇄, qui gardaient le bleu de la carte, refaits sur le
+reflet de ses coins gauches, et, sur 3 px depuis la partie transparente, chaque pixel recoloré d'après l'interface à
+l'intérieur (l'ombre de la feuille en noir), alpha inchangé. Les refaire demanderait des captures des mêmes écrans sur
+une carte libre.
 
 6. Premiers aperçus du Vercors (mesure du rapport, § 4.2) :
 
