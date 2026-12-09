@@ -116,7 +116,9 @@ par waypoint pour la liste et la carte (pastille, § 8).
   A, recommandée, l'album « ToolMap » (`DCIM/ToolMap`), où l'on retrouve d'un coup d'œil les photos des waypoints, au
   plus près du « dossier dans la gallerie » de la note de Q4 ; B, le dossier de l'appareil photo (`DCIM/Camera`), où la
   photo se mêle aux autres, comme si on l'avait prise hors de ToolMap (aperçu `14-galerie-B.png`). Dans les deux cas,
-  c'est ToolMap qui choisit le dossier (`EXTRA_OUTPUT`).
+  c'est ToolMap qui choisit le dossier (`EXTRA_OUTPUT`). Une application de sauvegarde en ligne peut ne prendre d'office
+  que le dossier de l'appareil photo (Google Photos sauvegarde les autres dossiers quand on les coche) : en A, l'album
+  « ToolMap » est peut-être à cocher ; à vérifier (§ 14).
 - Permissions : dès Android 10, créer une entrée de la galerie, puis la lire et la changer, ne demande aucune permission
   à l'application qui l'a créée ; **Android 8 et 9** (`minSdk` 26) demandent `WRITE_EXTERNAL_STORAGE`
   (`maxSdkVersion="28"`), demandée au premier ajout. Après une réinstallation (Android 11 et plus), ToolMap ne possède
@@ -497,11 +499,11 @@ Direction visée au retour de l'appareil photo (justesse, téléphone tenu droit
 voiture) ; applications d'appareil photo de plusieurs marques avec `EXTRA_OUTPUT` (photo bien écrite dans l'entrée de
 ToolMap, pas de double dans « Appareil photo », position écrite ou non) ; écriture de la direction dans l'EXIF de
 l'original (Q19 C seulement) ; permissions `CAMERA` et, sur Android 8 et 9, `WRITE_EXTERNAL_STORAGE` ; photo effacée de
-la galerie, et application de sauvegarde en ligne qui libère de l'espace (§ 4.3) ; liens vers la galerie après une
-réinstallation ; poids réels des copies de 2048 px et des originaux ; poids et rendu des WebP d'Android (Skia) par
-rapport à Pillow ; position retirée ou non par le sélecteur de photos ; comportement des messageries avec plusieurs
-photos et un texte ; KMZ ouvert par d'autres applications de cartes (dont AlpineQuest) ; envoi et réception d'une photo
-dans un groupe réel.
+la galerie, et application de sauvegarde en ligne qui libère de l'espace (§ 4.3) ou qui ne prend pas d'office l'album
+« ToolMap » (Q17 bis A, § 4.1) ; liens vers la galerie après une réinstallation ; poids réels des copies de 2048 px et
+des originaux ; poids et rendu des WebP d'Android (Skia) par rapport à Pillow ; position retirée ou non par le sélecteur
+de photos ; comportement des messageries avec plusieurs photos et un texte ; KMZ ouvert par d'autres applications de
+cartes (dont AlpineQuest) ; envoi et réception d'une photo dans un groupe réel.
 
 **Entrée en attente confiée à l'appareil photo** (risque, § 5, point 2). ToolMap crée l'entrée de la galerie avec
 `IS_PENDING = 1`, puis la confie à l'appareil photo du téléphone, une autre application ; or, tant que ce drapeau est

@@ -1,16 +1,20 @@
 # P41.14 et P41.15 — Questions pour l'utilisateur
 
-Conception du 8 décembre 2026 : photos des waypoints et leur partage (A10), deux gestes de la bibliothèque (A13).
-Rien n'est codé. Les images sont dans `docs/previews/p41-waypoints/img/` : écran de 411 × 914 dp, comme celui de
-l'émulateur, dessiné sur les captures de l'application réelle (`docs/previews/p41-captures/`) ; « actuel » = l'écran
-d'aujourd'hui. La page `docs/previews/p41-waypoints/index.html` les montre toutes, rangées comme ci-dessous.
+Conception du 8 décembre 2026 : photos des waypoints et leur partage (A10), deux gestes de la bibliothèque (A13). Rien
+n'est codé. Les images sont dans `docs/previews/p41-waypoints/img/` : écran de 411 × 914 dp, comme celui de l'émulateur,
+dessiné sur les captures de l'application réelle (`docs/previews/p41-captures/`) ; « actuel » = l'écran d'aujourd'hui.
+La page `docs/previews/p41-waypoints/index.html` les montre toutes, rangées par sujet (sections 1 à 15).
 Spécifications : `docs/specs/waypoint-photos.md` et `docs/specs/library-create-purge.md`.
 
 Pour chaque question, la première réponse est celle que je recommande. Une réponse peut être courte : « Q1 A, Q2 C… ».
 
-**Choix du 9 décembre 2026** (transmis par la session maître) : Q1 à Q16 sont répondues ; chaque réponse est écrite
-sous sa question, les aperçus et les spécifications la suivent (`index.html` : « choisie », « non retenue »). Elles
-laissent **deux questions, Q17 et Q18**, juste dessous.
+**Choix du 9 décembre 2026** (transmis par la session maître) : Q1 à Q16 sont répondues. Sous chaque question, la
+réponse est citée mot pour mot (« Réponse transmise ») et chaque variante est marquée « choisie » ou « non retenue »,
+comme dans `index.html` ; « (recommandée) » reste où je l'avais mis le 8 décembre ; les notes datées disent ce qui a
+changé depuis. Les aperçus et les spécifications suivent les réponses. Restent **cinq questions**, juste dessous : Q17
+et Q17 bis (la photo dans la galerie), Q18 (les cônes au zoom 17), Q19 (ce que ToolMap écrit dans la galerie) et Q20
+(l'écran « Direction de la photo »). Chacune a l'état d'aujourd'hui et une image par variante, la recommandée en
+premier.
 
 ---
 
@@ -18,42 +22,128 @@ laissent **deux questions, Q17 et Q18**, juste dessous.
 
 ### Q17. Une photo de la galerie : que garde ToolMap de son côté ?
 
-À regarder : `14-galerie.png`, `03-visionneuse.png`, `14-galerie-effacee-A.png`, `14-galerie-effacee-B.png`,
-`07-qualite.png`, `08-sauvegarde-A.png`, `14-sauvegarde-originaux.png`.
+À regarder : aujourd'hui, `08-sauvegarde-actuel.png` (la sauvegarde de ToolMap, sans photos) ; A :
+`14-galerie-effacee-A.png`, `07-qualite.png` (colonne « Copie de ToolMap »), `08-sauvegarde-A.png` ; B :
+`14-galerie-effacee-B.png`, `14-sauvegarde-originaux.png` ; pour toutes : `14-galerie.png`, `03-visionneuse.png`.
 
-Votre réponse à Q4 : « Prise avec l'app photo du téléphone, donc dossier dans la gallerie ». La photo prise depuis
-ToolMap est rangée dans la galerie, album « ToolMap », à sa pleine qualité (Q3 B ; dans les aperçus, l'exemple de
-4000 × 3000 · 3,6 Mo, 3 à 12 Mo selon le téléphone). Elle peut en partir : effacée à la main, ou retirée du téléphone
-par une application de sauvegarde en ligne qui « libère de l'espace ». « Retirer du waypoint » ne l'efface jamais de la
-galerie.
+Votre réponse à Q4 : « pas de choix — Prise avec l'app photo du téléphone, donc dossier dans la gallerie ». La photo
+prise depuis ToolMap est rangée dans la galerie (son dossier : Q17 bis), à sa pleine qualité : c'est l'original de votre
+réponse à Q3, « b, l’original, 3 à 12 Mo » (dans les aperçus, 4000 × 3000 · 3,6 Mo). Tant qu'il est dans la galerie,
+c'est lui que ToolMap montre en grand, partage et exporte, quelle que soit la réponse. Il peut en partir : effacé à la
+main, ou retiré du téléphone par une application de sauvegarde en ligne qui « libère de l'espace ». « Retirer du
+waypoint » ne l'efface jamais de la galerie.
 
-- **A (recommandée)** : une **copie réduite** dans ToolMap (2048 px, 0,5 à 0,7 Mo : colonne « Copie de ToolMap » de
-  `07-qualite.png`). Si l'original quitte la galerie, le waypoint garde sa photo, un peu moins nette
-  (`14-galerie-effacee-A.png`). La sauvegarde de ToolMap prend les copies : légère, 2,0 Mo pour 4 photos
-  (`08-sauvegarde-A.png`).
+- **A (recommandée)** : une **copie réduite** dans ToolMap, 2048 px, 0,5 à 0,7 Mo (colonne « Copie de ToolMap » de
+  `07-qualite.png`). C'est la taille de Q3 A, que vous n'avez pas choisie : la copie ne remplace pas l'original, elle
+  sert aux vignettes, à la photo envoyée au groupe et en secours. Si l'original quitte la galerie, le waypoint garde sa
+  photo, un peu moins nette (`14-galerie-effacee-A.png`). La sauvegarde de ToolMap ne contient **que ces copies**,
+  jamais les originaux : 2,0 Mo pour 4 photos (`08-sauvegarde-A.png`) ; les originaux se sauvegardent avec la galerie
+  (sauvegarde du téléphone, en ligne…). Je la recommande parce que le waypoint ne perd jamais sa photo et que la
+  sauvegarde de ToolMap reste légère ; si vous voulez les originaux dans la sauvegarde de ToolMap, c'est B ou C.
 - **B** : **rien** que le lien vers la galerie : aucune place prise en double. Si l'original quitte la galerie, la
-  vignette dit « Effacée » et le cône disparaît (`14-galerie-effacee-B.png`). La sauvegarde de ToolMap copie les
-  originaux : 14,4 Mo pour 4 photos au lieu de 2,0 (`14-sauvegarde-originaux.png`).
+  vignette dit « Effacée » et le cône disparaît (`14-galerie-effacee-B.png`). La sauvegarde de ToolMap lit les originaux
+  dans la galerie : 14,4 Mo pour 4 photos au lieu de 2,0 (`14-sauvegarde-originaux.png`). Après une réinstallation de
+  ToolMap, il ne lit plus ces originaux (il ne demande pas l'accès à toutes les photos du téléphone) et n'en a aucune
+  copie : restaurée avec sa ligne « Photos », sa sauvegarde les lui rend ; sinon, chaque vignette dit « Dans la
+  galerie », sans la photo, le cône reste, et la visionneuse propose « Ouvrir dans la galerie » et « Choisir de nouveau
+  dans la galerie… ».
 - **C** : une **copie entière** : rien ne se perd, mais chaque photo prend deux fois sa place sur le téléphone ;
   sauvegarde de 14,4 Mo.
 
-Le dossier : l'album « ToolMap » (`DCIM/ToolMap`), où l'on retrouve d'un coup d'œil les photos des waypoints. Dites-le
-s'il faut plutôt les mêler aux autres, dans le dossier de l'appareil photo.
+### Q17 bis. Les photos prises depuis ToolMap : dans quel dossier de la galerie ?
 
-### Q18. Les cônes « à un certain zoom, 17 » : dessinés d'office, ou au toucher ?
+À regarder : aujourd'hui, `14-galerie-actuel.png` (ToolMap ne met aucune photo dans la galerie) ; A : `14-galerie.png` ;
+B : `14-galerie-B.png`.
 
-À regarder : `04-cone-A.png`, `04-cone-A-choisi.png`, `04-cone-17-office.png`, `04-cone-17-toucher.png`.
+Votre réponse à Q4 dit « dossier dans la gallerie », sans dire lequel ; c'est ToolMap qui le choisit quand il prépare le
+fichier que l'appareil photo remplit. Une photo choisie dans la galerie reste toujours où elle était (le panneau, dans
+« Appareil photo »). Les schémas montrent la photo la plus récente d'abord, comme la galerie d'un téléphone.
 
-Votre réponse à Q5 : « a, pastille, cônes au toucher », avec « Les côtes apparaise à un certain zoom, 17 », lu « les
-cônes apparaissent à un certain zoom, 17 ». Dans les deux lectures, au-dessous du zoom 17 il n'y a aucun cône : la
-pastille seule, et la fiche s'ouvre sans cône (ses vignettes donnent la direction). Les images sont au zoom 17, celui
-des captures (1:10 527) ; le zoom est celui des curseurs de zoom de l'application.
+- **A (recommandée)** : un album à elles, **« ToolMap »** (`DCIM/ToolMap`, `14-galerie.png`) : on retrouve d'un coup
+  d'œil les photos des waypoints, et c'est au plus près du « dossier dans la gallerie » de votre réponse. Selon
+  l'application de sauvegarde en ligne, ce dossier peut être à cocher dans ses réglages : Google Photos, par exemple,
+  prend d'office le dossier de l'appareil photo, les autres quand on les coche.
+- **B** : le dossier de **l'appareil photo** (`DCIM/Camera`, `14-galerie-B.png`) : les photos s'y mêlent aux autres,
+  comme si on les avait prises hors de ToolMap, et partent avec elles dans la sauvegarde en ligne.
 
-- **A (recommandée)** : à partir du zoom 17, **tous les cônes sont dessinés d'office**, sans toucher la carte
-  (`04-cone-17-office.png`) ; toucher un waypoint fonce le cône de la photo choisie. À ce zoom, l'écran couvre moins
-  d'un kilomètre de large : peu de waypoints, les cônes ne chargent pas la carte.
-- **B** : à partir du zoom 17, les cônes d'un waypoint **seulement quand on le touche** (`04-cone-17-toucher.png` :
-  « Séracs » touché, « Aiguille du Midi » garde sa pastille) ; au repos, la carte de `04-cone-A.png`.
+### Q18. Les cônes « à un certain zoom, 17 » : au toucher, ou dessinés d'office ?
+
+À regarder : aujourd'hui, `04-carte-actuel.png` (un waypoint est un disque, sans pastille ni cône) ; au-dessous du
+zoom 17, dans les deux variantes : `04-cone-A.png` ; A : `04-cone-17-toucher.png`, `04-cone-A-choisi.png` ; B :
+`04-cone-17-office.png`, à comparer à `04-cone-B.png`.
+
+Votre réponse à Q5 : « a, pastille, cônes au toucher — Les côtes apparaise à un certain zoom, 17 », que je lis « les
+cônes apparaissent à un certain zoom, 17 ». Au-dessous du zoom 17, dans les deux variantes, aucun cône : la pastille
+seule, et la fiche s'ouvre sans cône (ses vignettes donnent la direction). « Zoom 17 » est celui que dit l'application
+(la pastille d'échelle, touchée, l'écrit ; les curseurs de zoom des calques le comptent ainsi) : la carte dit 17 de 16,5
+à 17,5, soit, à cette latitude, de 1:19 444 à 1:9 722 ; les cônes apparaissent donc dès 1:19 444. Les images sont à
+1:10 527, l'échelle des captures (zoom 17).
+
+- **A (recommandée)** : à partir du zoom 17, les cônes d'un waypoint **seulement quand on le touche**
+  (`04-cone-17-toucher.png` : « Séracs » touché, « Aiguille du Midi » garde sa pastille) ; au repos, la carte de
+  `04-cone-A.png`. C'est la lettre de votre réponse, « cônes au toucher », avec le zoom 17 en plus : la carte reste
+  aussi lisible qu'aujourd'hui, et un cône ne se voit qu'avec la fiche de son waypoint, qui dit de quelle photo il
+  s'agit.
+- **B** : à partir du zoom 17, **tous les cônes dessinés d'office**, sans toucher la carte (`04-cone-17-office.png`) ;
+  toucher un waypoint fonce le cône de la photo choisie. C'est Q5 B, que vous n'avez pas retenue, à partir du zoom 17
+  seulement : l'image ne diffère de `04-cone-B.png` que par les deux pastilles et l'étiquette orange (qui n'est pas dans
+  l'application). À ce zoom, l'écran couvre de 0,6 à 1,3 km de large : peu de waypoints, les cônes chargent peu la
+  carte.
+
+*Note du 9 décembre* : lettres inversées depuis la version précédente de cette question (commit 7ab9381), qui
+recommandait les cônes d'office, en A.
+
+### Q19. Ce que ToolMap écrit dans la galerie
+
+À regarder : aujourd'hui, `14-galerie-actuel.png` (ToolMap n'écrit rien dans la galerie) ; A : `15-ecrit-A.png` ; B :
+`15-ecrit-B.png` ; C : `15-ecrit-C.png` (l'album « ToolMap » ouvert, et les détails de la photo 1, prise par un appareil
+photo réglé pour ne pas noter le lieu).
+
+Au-delà de la photo prise, que l'appareil photo du téléphone écrit lui-même dans la galerie (Q4), ToolMap pourrait y
+écrire trois choses que vos réponses ne disent pas :
+
+1. dans l'original, la **direction et le lieu** de la prise de vue (données EXIF) : l'appareil photo n'écrit jamais la
+   direction, et le lieu seulement si son réglage le permet ;
+2. dans l'album, les **images d'un KMZ importé** (celle d'« Abri Simond ») ;
+3. dans l'album, avec Q17 B, les **originaux rendus par une restauration** de la sauvegarde de ToolMap.
+
+- **A (recommandée)** : **rien d'autre** que la photo prise (`15-ecrit-A.png`). L'original reste tel que l'appareil
+  photo l'a écrit ; la direction et le lieu restent dans ToolMap, qui les écrit seulement dans les copies qu'il partage
+  (Q12 A : « Photos et position », KMZ, « Partager cette photo »). Les images d'un KMZ importé et les photos restaurées
+  restent dans le dossier privé de ToolMap. Ainsi, une photo partagée depuis la galerie, par une messagerie, ne dit où
+  elle a été prise que si l'appareil photo l'a noté, selon votre réglage.
+- **B** : l'original intact, mais les images d'un KMZ importé et les photos restaurées **entrent dans l'album**
+  (`15-ecrit-B.png` : l'image d'« Abri Simond », en bas) : la galerie, ses autres applications et la sauvegarde en ligne
+  les voient. Après une réinstallation, ToolMap ne voit plus ce qu'il avait mis dans l'album : une restauration y
+  mettrait des doubles.
+- **C** : comme B, et ToolMap **écrit dans l'original** la direction et le lieu de la prise de vue (`15-ecrit-C.png`),
+  même quand l'appareil photo est réglé pour ne pas noter le lieu : la galerie les montre, mais la position part alors
+  avec toute photo partagée depuis la galerie, pas seulement avec celles que partage ToolMap (Q12 A ne parlait que de
+  celles-là).
+
+Les trois écritures se choisissent aussi une à une (par exemple « Q19 : 2 oui, 1 et 3 non »).
+
+### Q20. Après une photo de l'appareil photo du téléphone : l'écran « Direction de la photo » ?
+
+À regarder : aujourd'hui, `01-fiche-actuel.png` (un waypoint n'a pas de photo) ; A : `02-direction.png` ; B :
+`02-retour-B.png`, `03-visionneuse-menu.png` (« Régler la direction »).
+
+Votre réponse à Q2 : « b, appareil du téléphone ». Le texte de B disait : « pas de direction (elle ne pourrait être lue
+qu'au retour dans ToolMap, une fois le téléphone baissé : elle serait fausse). La direction se règle alors à la main,
+photo par photo ». L'écran « Direction de la photo » est nouveau : il ne lit pas la boussole d'office au retour ; on
+vise de nouveau, exprès, ce que montre la photo, quelques secondes après l'avoir prise, au même endroit.
+
+- **A (recommandée)** : après chaque photo, l'écran **« Direction de la photo »** s'ouvre (`02-direction.png`) : la
+  carte centrée sur le lieu de la prise de vue, au zoom 17 au moins, et le cône qui suit la boussole du téléphone pointé
+  vers ce que montre la photo ; « Garder la direction » la note, un doigt sur le cône la règle à la main, ✕ garde la
+  photo sans direction. Sans cet écran, une photo de l'appareil photo du téléphone n'a pas de cône tant qu'on n'a pas
+  réglé sa direction à la main ; avec lui, c'est un geste de quelques secondes, la vue encore sous les yeux.
+- **B** : la lettre de Q2 B : **pas d'écran** après la photo (`02-retour-B.png` : retour à la fiche, la photo 4 au bout
+  de la bande, sans direction ni cône). La direction se règle plus tard, à la main, photo par photo : ⋮ de la
+  visionneuse ▸ « Régler la direction » (`03-visionneuse-menu.png`), qui ouvre le même écran, cône à tourner au doigt.
+
+Dans les deux cas, une photo choisie dans la galerie n'a pas cet écran : elle garde la direction qu'elle porte (c'est
+rare), sinon elle n'en a pas, et « Régler la direction » la lui donne.
 
 ---
 
@@ -61,17 +151,18 @@ des captures (1:10 527) ; le zoom est celui des curseurs de zoom de l'applicatio
 
 ### Q1. Où montrer les photos dans la fiche d'un waypoint ?
 
-**Choix du 9 décembre : A** (bande de vignettes).
+**Choix du 9 décembre : A.** Réponse transmise : « a, bande de vignettes ».
 
 À regarder : `01-fiche-actuel.png`, `01-fiche-A.png`, `01-fiche-A-sans-photo.png`, `01-fiche-B.png`, `01-fiche-C.png`,
 `01-fiche-sombre.png` (A en thème sombre).
 
-- **A (recommandée)** : une bande de vignettes sous le nom (trois photos et « Ajouter » tiennent sur l'écran, la bande
-  défile au-delà), la direction de prise de vue écrite sur chaque vignette. Sans photo, la fiche garde sa hauteur et
-  gagne une tuile « Photo » à côté d'« Alerte de proximité » et « Modifier ».
-- **B** : une grande photo en tête de la fiche (« 1 / 3 », glisser pour la suivante) : plus belle, mais la fiche monte
-  et cache la carte.
-- **C** : une tuile « Photos · 3 » seulement : la fiche ne grandit pas, mais on ne voit aucune photo sans la toucher.
+- **A (recommandée) · choisie** : une bande de vignettes sous le nom (trois photos et « Ajouter » tiennent sur l'écran,
+  la bande défile au-delà), la direction de prise de vue écrite sur chaque vignette. Sans photo, la fiche garde sa
+  hauteur et gagne une tuile « Photo » à côté d'« Alerte de proximité » et « Modifier ».
+- **B · non retenue** : une grande photo en tête de la fiche (« 1 / 3 », glisser pour la suivante) : plus belle, mais la
+  fiche monte et cache la carte.
+- **C · non retenue** : une tuile « Photos · 3 » seulement : la fiche ne grandit pas, mais on ne voit aucune photo sans
+  la toucher.
 
 Dans les trois cas, la fiche reste posée sur la carte voilée, comme aujourd'hui, et la carte glisse pour garder le
 waypoint et ses cônes visibles au-dessus de la fiche (aujourd'hui elle ne bouge pas) ; les liens d'un GPX importé
@@ -80,23 +171,23 @@ waypoint et ses cônes visibles au-dessus de la fiche (aujourd'hui elle ne bouge
 
 ### Q2. Quel appareil photo ?
 
-**Choix du 9 décembre : B** (appareil photo du téléphone). La direction se donne au retour dans ToolMap : on vise de
-nouveau ce que montre la photo, avec le téléphone, ou on tourne le cône d'un doigt (`02-direction.png`) ; sans ce
-geste, la photo n'a pas de direction. L'appareil photo dans ToolMap (A) et C ne sont pas retenus.
+**Choix du 9 décembre : B.** Réponse transmise : « b, appareil du téléphone ». Ce que devient ensuite la direction
+de ces photos est Q20, en tête : l'écran « Direction de la photo » (nouveau), ou la lettre de B, à la main, photo par
+photo.
 
 À regarder : `02-ajout.png`, `02-ajout-C.png`, `02-viseur.png`, `02-viseur-calibrer.png`, `02-viseur-garder.png`,
 `02-dialogue-actuel.png`, `02-dialogue.png`, `02-dialogue-clavier.png`.
 
-- **A (recommandée)** : l'appareil photo **dans ToolMap**. Il lit la boussole et note la direction de prise de vue au
-  moment où l'on appuie : c'est ce qui permet de dessiner le cône sur la carte. Il est déjà dans l'application (lecture
-  des QR codes) : rien à ajouter. Flash automatique, forcé ou coupé ; « Boussole à calibrer » quand elle est imprécise ;
-  « Reprendre » ou « Garder » après chaque photo. Les photos peuvent être un peu moins belles que celles de l'appareil
-  photo du téléphone (modes nuit et HDR propres à chaque fabricant).
-- **B** : l'appareil photo **du téléphone** : ses meilleures photos, mais **pas de direction** (elle ne pourrait être
-  lue qu'au retour dans ToolMap, une fois le téléphone baissé : elle serait fausse). La direction se règle alors à la
-  main, photo par photo.
-- **C** : les deux : celui de ToolMap par défaut, et « Appareil photo du téléphone » en plus dans la feuille
-  « Ajouter une photo » (`02-ajout-C.png`).
+- **A (recommandée) · non retenue** : l'appareil photo **dans ToolMap**. Il lit la boussole et note la direction de
+  prise de vue au moment où l'on appuie : c'est ce qui permet de dessiner le cône sur la carte. Il est déjà dans
+  l'application (lecture des QR codes) : rien à ajouter. Flash automatique, forcé ou coupé ; « Boussole à calibrer »
+  quand elle est imprécise ; « Reprendre » ou « Garder » après chaque photo. Les photos peuvent être un peu moins belles
+  que celles de l'appareil photo du téléphone (modes nuit et HDR propres à chaque fabricant).
+- **B · choisie** : l'appareil photo **du téléphone** : ses meilleures photos, mais **pas de direction** (elle ne
+  pourrait être lue qu'au retour dans ToolMap, une fois le téléphone baissé : elle serait fausse). La direction se règle
+  alors à la main, photo par photo.
+- **C · non retenue** : les deux : celui de ToolMap par défaut, et « Appareil photo du téléphone » en plus dans la
+  feuille « Ajouter une photo » (`02-ajout-C.png`).
 
 Dans tous les cas, « Choisir dans la galerie » est là aussi (jusqu'à 10 photos d'un coup, aucune permission demandée) ;
 une photo de la galerie n'a de direction que si elle en porte une. Le dialogue du waypoint gagne un bloc « Photos » ;
@@ -104,144 +195,164 @@ il s'ouvre clavier sorti, comme aujourd'hui, et ses boutons restent visibles (`0
 
 ### Q3. Quelle taille pour les photos gardées par ToolMap ?
 
-**Choix du 9 décembre : B** (« l'original, 3 à 12 Mo »). L'original reste dans la galerie (Q4) ; ce que ToolMap en
-garde de son côté : Q17.
+**Choix du 9 décembre : B.** Réponse transmise : « b, l’original, 3 à 12 Mo ». L'original reste dans la galerie
+(Q4) ; ce que ToolMap en garde de son côté : Q17.
 
-À regarder : `07-qualite.png` (colonne « Gardée par ToolMap »).
+À regarder : `07-qualite.png` (colonne « Copie de ToolMap », appelée « Gardée par ToolMap » quand la question a été
+posée).
 
-- **A (recommandée)** : réduites à **2048 px** de grand côté (JPEG de bonne qualité) : 0,5 à 0,7 Mo par photo (482 Ko
-  et 652 Ko pour les deux photos de l'image), 100 photos ≈ 50 à 70 Mo. Assez pour zoomer sur un panneau ou une trace
-  d'animal.
-- **B** : **l'original**, tel quel : 3 à 12 Mo par photo selon le téléphone, 100 photos ≈ 0,5 à 1 Go ; pleine qualité
-  pour imprimer.
-- **C** : **1280 px** : environ 0,2 à 0,4 Mo par photo, plus léger, moins de détail quand on zoome.
+- **A (recommandée) · non retenue** : réduites à **2048 px** de grand côté (JPEG de bonne qualité) : 0,5 à 0,7 Mo par
+  photo (482 Ko et 652 Ko pour les deux photos de l'image), 100 photos ≈ 50 à 70 Mo. Assez pour zoomer sur un panneau ou
+  une trace d'animal.
+- **B · choisie** : **l'original**, tel quel : 3 à 12 Mo par photo selon le téléphone, 100 photos ≈ 0,5 à 1 Go ; pleine
+  qualité pour imprimer.
+- **C · non retenue** : **1280 px** : environ 0,2 à 0,4 Mo par photo, plus léger, moins de détail quand on zoome.
+
+*Note du 9 décembre* : la taille de A revient en Q17 A, pour une copie de secours gardée par ToolMap ; l'original, lui,
+reste dans la galerie.
 
 ### Q4. Les photos vont-elles aussi dans la galerie du téléphone ?
 
-**Réponse du 9 décembre, sans choix** : « Prise avec l'app photo du téléphone, donc dossier dans la gallerie ». La
-photo est rangée dans l'album « ToolMap » de la galerie (`14-galerie.png`) ; la visionneuse le dit et l'ouvre
-(`03-visionneuse-menu.png` : « Ouvrir dans la galerie » remplace « Enregistrer dans la galerie »). Reste Q17.
+**Réponse du 9 décembre, sans choix.** Réponse transmise : « pas de choix — Prise avec l'app photo du téléphone, donc
+dossier dans la gallerie ». La photo est rangée dans un dossier de la galerie (Q17 bis : l'album « ToolMap »,
+`14-galerie.png`, recommandé) ; la visionneuse le dit et l'ouvre (`03-visionneuse-menu.png` : « Ouvrir dans la
+galerie » remplace « Enregistrer dans la galerie »). Restent Q17, Q17 bis et Q19.
 
 À regarder : `03-visionneuse.png`, `03-visionneuse-menu.png`.
 
-- **A (recommandée)** : **non**, elles restent dans ToolMap (dossier privé de l'application, compris dans la sauvegarde
-  de ToolMap) ; « Enregistrer dans la galerie » dans le menu de la visionneuse en copie une quand on le veut.
-- **B** : **toujours** : chaque photo prise est aussi copiée dans la galerie (album « ToolMap ») ; elle profite de la
-  sauvegarde en ligne du téléphone, mais existe en deux exemplaires, et supprimer l'une ne supprime pas l'autre.
+- **A (recommandée) · non retenue** : **non**, elles restent dans ToolMap (dossier privé de l'application, compris dans
+  la sauvegarde de ToolMap) ; « Enregistrer dans la galerie » dans le menu de la visionneuse en copie une quand on le
+  veut.
+- **B · non retenue telle qu'écrite** : **toujours** : chaque photo prise est aussi copiée dans la galerie (album
+  « ToolMap ») ; elle profite de la sauvegarde en ligne du téléphone, mais existe en deux exemplaires, et supprimer
+  l'une ne supprime pas l'autre.
+
+*Note du 9 décembre* : A contredit votre réponse, puisque la photo prise est dans la galerie. B non plus n'est pas
+retenue telle qu'écrite : la photo est bien dans la galerie, mais c'est l'appareil photo qui l'y écrit, une seule fois,
+et non une copie de celle de ToolMap ; ce que ToolMap en garde de son côté est Q17, son dossier Q17 bis.
 
 ### Q5. Quand dessiner la direction des photos (le cône) sur la carte ?
 
-**Choix du 9 décembre : A** (pastille, cônes au toucher), avec la note « Les côtes apparaise à un certain zoom, 17 » :
-Q18.
+**Choix du 9 décembre : A.** Réponse transmise : « a, pastille, cônes au toucher — Les côtes apparaise à un certain
+zoom, 17 » ; la note est Q18, en tête.
 
 À regarder : `04-cone-A.png`, `04-cone-A-choisi.png`, `04-cone-B.png`, `04-cone-C.png`.
 
-- **A (recommandée)** : une petite **pastille d'appareil photo** sur les waypoints qui ont des photos ; leurs **cônes
-  apparaissent quand on touche le waypoint** (celui de la photo affichée plus foncé), sous le voile de la fiche.
-- **B** : les cônes **toujours** dessinés : tout se voit d'un coup d'œil, mais la carte se charge vite.
-- **C** : **rien** tant qu'on ne touche pas le waypoint : rien ne dit qu'il a des photos.
+- **A (recommandée) · choisie** : une petite **pastille d'appareil photo** sur les waypoints qui ont des photos ; leurs
+  **cônes apparaissent quand on touche le waypoint** (celui de la photo affichée plus foncé), sous le voile de la fiche.
+- **B · non retenue** : les cônes **toujours** dessinés : tout se voit d'un coup d'œil, mais la carte se charge vite.
+- **C · non retenue** : **rien** tant qu'on ne touche pas le waypoint : rien ne dit qu'il a des photos.
 
 Le cône garde la même taille à l'écran à tous les zooms ; son angle est celui de l'objectif.
 
 ### Q6. D'où part le cône ?
 
-**Choix du 9 décembre : A.** Le lieu de la prise de vue est celui de l'EXIF, sinon votre position au retour de
-l'appareil photo.
+**Choix du 9 décembre : A.** Réponse transmise : « a, lieu de prise de vue ». Le lieu de la prise de vue est celui de
+l'EXIF, sinon votre position au retour de l'appareil photo.
 
 À regarder : `04-origine-A.png`, `04-origine-B.png` (photo du sommet prise depuis l'arête, à 180 m du waypoint).
 
-- **A (recommandée)** : du **lieu où la photo a été prise**, quand le GPS le connaît ; un pointillé le relie au
-  waypoint s'il en est à plus de 30 m. Sans ce lieu, le cône part du waypoint.
-- **B** : **toujours du waypoint** : plus simple, mais une photo prise de loin pointe alors à côté de ce qu'elle montre.
+- **A (recommandée) · choisie** : du **lieu où la photo a été prise**, quand le GPS le connaît ; un pointillé le relie
+  au waypoint s'il en est à plus de 30 m. Sans ce lieu, le cône part du waypoint.
+- **B · non retenue** : **toujours du waypoint** : plus simple, mais une photo prise de loin pointe alors à côté de ce
+  qu'elle montre.
 
 ### Q7. Comment partager un waypoint et ses photos hors de ToolMap ?
 
-**Choix du 9 décembre : A** (la feuille à quatre lignes). Les photos qui partent sont les originaux (Q3 B).
+**Choix du 9 décembre : A.** Réponse transmise : « a, feuille à quatre lignes ». Les photos qui partent sont les
+originaux (Q3 B).
 
 À regarder : `05-partage-actuel.png`, `05-partage-A.png`, `05-partage-B.png`, `05-partage-C.png`.
 
-- **A (recommandée)** : « Partager » ouvre une feuille à quatre lignes : **Photos et position** (pour une messagerie :
-  les photos, le nom et les coordonnées en texte), **Fichier KMZ** (pour une application de cartes, avec les photos),
-  **Fichier GPX** (sans les photos, comme aujourd'hui), **Envoyer au groupe** (seulement dans un groupe). Un waypoint
-  sans photo garde le geste d'aujourd'hui.
-- **B** : des entrées dans le ⋮ de la fiche : « Partager (GPX) », « Partager les photos » et, dans un groupe,
-  « Envoyer au groupe ».
-- **C** : un seul envoi qui contient tout (les photos, le GPX et un texte) par la feuille d'Android ; chaque
-  application en garde ce qu'elle sait lire, d'une façon qui change de l'une à l'autre.
+- **A (recommandée) · choisie** : « Partager » ouvre une feuille à quatre lignes : **Photos et position** (pour une
+  messagerie : les photos, le nom et les coordonnées en texte), **Fichier KMZ** (pour une application de cartes, avec
+  les photos), **Fichier GPX** (sans les photos, comme aujourd'hui), **Envoyer au groupe** (seulement dans un groupe).
+  Un waypoint sans photo garde le geste d'aujourd'hui.
+- **B · non retenue** : des entrées dans le ⋮ de la fiche : « Partager (GPX) », « Partager les photos » et, dans un
+  groupe, « Envoyer au groupe ».
+- **C · non retenue** : un seul envoi qui contient tout (les photos, le GPX et un texte) par la feuille d'Android ;
+  chaque application en garde ce qu'elle sait lire, d'une façon qui change de l'une à l'autre.
 
 Aujourd'hui, « Envoyer au groupe » n'existe que depuis l'écran du partage (« Partager un des miens… », puis le
 sélecteur « Partager dans le groupe ») : ce chemin reste dans les trois cas.
 
 ### Q8. Quel fichier pour un waypoint avec ses photos ?
 
-**Choix du 9 décembre : A** (KMZ avec les photos) : 10,8 Mo pour les 3 originaux d'« Aiguille du Midi ».
+**Choix du 9 décembre : A.** Réponse transmise : « a, fichier KMZ avec les photos ». Le KMZ pèse 10,8 Mo pour les
+3 originaux d'« Aiguille du Midi » ; `05-partage-A.png` et `05-exporter.png` disaient 1,5 Mo quand la question a été
+posée (des copies réduites, avant Q3 B).
 
 À regarder : `05-partage-A.png` (ligne « Fichier KMZ »), `05-exporter.png`, `09-bibliotheque-ligne.png`.
 
-- **A (recommandée)** : **KMZ** (Google Earth et la plupart des applications de cartes ouvrent ce format ; les photos
-  sont dans le fichier et s'affichent dans la bulle du point). ToolMap relit ses propres KMZ avec les photos et leur
-  direction. « Exporter » de la fiche propose KMZ ou GPX quand il y a des photos ; dans la bibliothèque, le ⋮ des
+- **A (recommandée) · choisie** : **KMZ** (Google Earth et la plupart des applications de cartes ouvrent ce format ; les
+  photos sont dans le fichier et s'affichent dans la bulle du point). ToolMap relit ses propres KMZ avec les photos et
+  leur direction. « Exporter » de la fiche propose KMZ ou GPX quand il y a des photos ; dans la bibliothèque, le ⋮ des
   lignes et des dossiers garde « Exporter en GPX… » et gagne « Exporter en KMZ… ».
-- **B** : **GPX + photos dans un .zip** : le GPX est lu partout, mais presque aucune application ne suit ses liens vers
-  les photos.
-- **C** : les deux, au choix au moment d'exporter.
+- **B · non retenue** : **GPX + photos dans un .zip** : le GPX est lu partout, mais presque aucune application ne suit
+  ses liens vers les photos.
+- **C · non retenue** : les deux, au choix au moment d'exporter.
 
 ### Q9. Avec le groupe : quelle photo envoyer ?
 
-**Choix du 9 décembre : A** (la petite photo dans le point).
+**Choix du 9 décembre : A.** Réponse transmise : « a, petite photo dans le point ».
 
 À regarder : `06-groupe-actuel.png`, `06-groupe-A.png`, `06-groupe-B.png`, `06-groupe-recu-actuel.png`,
 `06-groupe-recu.png`, `07-qualite.png` (deux vraies photos de paysage réduites par la règle de l'application).
 
-- **A (recommandée)** : une **photo réduite**, dans le point lui-même (moins de 12 Ko) : 480 px pour les deux photos,
-  en qualité 40 au lieu de 50 pour le feuillage de la plantation de thé (une texture plus fine, de l'herbe, descend à
-  240 px) ; assez pour reconnaître un lieu ou un obstacle, pas pour lire un panneau de loin. Rien à changer sur le serveur ; un membre qui
-  n'a pas encore mis ToolMap à jour voit le waypoint sans la photo. « Garder dans mes waypoints » garde la photo (et le
-  symbole, que l'on perd aujourd'hui).
-- **B** : une photo de **bonne qualité** (1280 px, ≈ 115 Ko pour le lac, 186 Ko pour la plantation de thé) envoyée en
-  10 à 16 messages : nouveau type de message, invisible pour les membres qui n'ont pas mis ToolMap à jour, et 10 à
-  16 fois plus de données relues par chaque téléphone à chaque connexion.
-- **C** : **pas de photo** dans le groupe : seulement le partage hors de ToolMap (Q7).
+- **A (recommandée) · choisie** : une **photo réduite**, dans le point lui-même (moins de 12 Ko) : 480 px pour les deux
+  photos, en qualité 40 au lieu de 50 pour le feuillage de la plantation de thé (une texture plus fine, de l'herbe,
+  descend à 240 px) ; assez pour reconnaître un lieu ou un obstacle, pas pour lire un panneau de loin. Rien à changer
+  sur le serveur ; un membre qui n'a pas encore mis ToolMap à jour voit le waypoint sans la photo. « Garder dans mes
+  waypoints » garde la photo (et le symbole, que l'on perd aujourd'hui).
+- **B · non retenue** : une photo de **bonne qualité** (1280 px, ≈ 115 Ko pour le lac, 186 Ko pour la plantation de thé)
+  envoyée en 10 à 16 messages : nouveau type de message, invisible pour les membres qui n'ont pas mis ToolMap à jour, et
+  10 à 16 fois plus de données relues par chaque téléphone à chaque connexion.
+- **C · non retenue** : **pas de photo** dans le groupe : seulement le partage hors de ToolMap (Q7).
 
 ### Q10. Combien de waypoints avec photo chaque membre peut-il avoir dans le groupe ?
 
-**Choix du 9 décembre : A** (10 par membre).
+**Choix du 9 décembre : A.** Réponse transmise : « a, 10 par membre ».
 
 À regarder : rien (limite technique). Chaque point avec photo pèse ≈ 17 Ko sur le serveur, relus par tous les
 téléphones à chaque connexion ; au-delà de 8 Mo en tout, le groupe ne se lit plus (vers 480 points avec photo).
 
-- **A (recommandée)** : **10 par membre** à la fois (20 membres × 10 = 3,4 Mo). Au-delà : « Déjà 10 photos dans le
-  groupe : retirez-en une, ou envoyez sans photo. »
-- **B** : **5 par membre** : plus léger sur un réseau faible, vite atteint pendant une sortie.
-- **C** : pas de limite par membre, **200 pour tout le groupe** : un seul membre peut tout prendre.
+- **A (recommandée) · choisie** : **10 par membre** à la fois (20 membres × 10 = 3,4 Mo). Au-delà : « Déjà 10 photos
+  dans le groupe : retirez-en une, ou envoyez sans photo. »
+- **B · non retenue** : **5 par membre** : plus léger sur un réseau faible, vite atteint pendant une sortie.
+- **C · non retenue** : pas de limite par membre, **200 pour tout le groupe** : un seul membre peut tout prendre.
 
 ### Q11. Les photos dans la sauvegarde de ToolMap ?
 
-**Choix du 9 décembre : A** (une ligne « Photos » à part) ; ce qu'elle contient dépend de Q17.
+**Choix du 9 décembre : A.** Réponse transmise : « a, ligne « Photos » à part » ; ce qu'elle contient dépend de Q17.
 
 À regarder : `08-sauvegarde-actuel.png`, `08-sauvegarde-A.png`, `08-sauvegarde-B.png`.
 
-- **A (recommandée)** : une ligne **« Photos »** à part dans « Données et réglages », cochée : on peut la décocher pour
-  une sauvegarde légère. La jauge montre leur part, de la même couleur que dans « Stockage hors ligne ».
-- **B** : les photos comptent dans « Traces et waypoints » : pas de ligne en plus, mais pas de sauvegarde légère
-  possible.
+- **A (recommandée) · choisie** : une ligne **« Photos »** à part dans « Données et réglages », cochée : on peut la
+  décocher pour une sauvegarde légère. La jauge montre leur part, de la même couleur que dans « Stockage hors ligne ».
+- **B · non retenue** : les photos comptent dans « Traces et waypoints » : pas de ligne en plus, mais pas de sauvegarde
+  légère possible.
 
 Dans les deux cas, une version d'avant qui ouvre une sauvegarde avec des photos demande de mettre l'application à jour
 au lieu de dire que le fichier n'est pas une sauvegarde ToolMap.
 
 ### Q12. Les photos partagées hors de ToolMap gardent-elles leur position ?
 
-**Choix du 9 décembre : A** (oui, avec leur position). « Enregistrer dans la galerie » n'existe plus : la photo y
-est déjà (Q4).
+**Choix du 9 décembre : A.** Réponse transmise : « a, oui, avec leur position ». « Enregistrer dans la galerie »
+n'existe plus : la photo y est déjà (Q4).
 
 À regarder : rien. Une photo prise par ToolMap porte, dans le fichier, la date, la position et la direction
 (données EXIF, que lisent les galeries et les applications de cartes).
 
-- **A (recommandée)** : **oui**, dans « Photos et position », le KMZ, « Partager cette photo » et « Enregistrer dans la
-  galerie » : la photo d'un waypoint sert à dire où il est, et le waypoint partagé le dit déjà. Jamais dans le groupe
-  (la photo y est réencodée, sans ces données).
-- **B** : **retirée** des photos qui sortent de ToolMap ; la position ne part que dans le texte ou le fichier du
-  waypoint.
+- **A (recommandée) · choisie** : **oui**, dans « Photos et position », le KMZ, « Partager cette photo » et
+  « Enregistrer dans la galerie » : la photo d'un waypoint sert à dire où il est, et le waypoint partagé le dit déjà.
+  Jamais dans le groupe (la photo y est réencodée, sans ces données).
+- **B · non retenue** : **retirée** des photos qui sortent de ToolMap ; la position ne part que dans le texte ou le
+  fichier du waypoint.
+
+*Note du 9 décembre* : A cite encore « Enregistrer dans la galerie », retiré depuis (Q4). Et la photo est maintenant
+prise par l'appareil photo du téléphone (Q2 B) : son fichier porte la date, la position selon le réglage de l'appareil
+photo, jamais la direction ; ToolMap écrit la position et la direction dans les copies qu'il partage (« Photos et
+position », KMZ, « Partager cette photo »), et dans l'original de la galerie seulement en Q19 C.
 
 ---
 
@@ -249,7 +360,7 @@ est déjà (Q4).
 
 ### Q13. Comment créer une trace, un itinéraire ou un waypoint depuis la bibliothèque ?
 
-**Choix du 9 décembre : A** (le bouton « Nouveau » et sa feuille).
+**Choix du 9 décembre : A.** Réponse transmise : « a, bouton « Nouveau » + feuille ».
 
 À regarder : `09-bibliotheque-actuel.png`, `09-bibliotheque-A.png`, `09-bibliotheque-A-creer.png`,
 `09-bibliotheque-A-replie.png`, `09-bibliotheque-A-fin.png`, `09-bibliotheque-dossier-actuel.png`,
@@ -257,60 +368,61 @@ est déjà (Q4).
 `09-bibliotheque-ligne.png`, `09-bibliotheque-vide.png`, `09-bibliotheque-sombre-actuel.png`,
 `09-bibliotheque-sombre.png`, `09-bibliotheque-B.png`, `09-bibliotheque-C.png`.
 
-- **A (recommandée)** : un bouton **« Nouveau »** en bas à droite, comme « Nouvelle zone » des Téléchargements ; il
-  ouvre une feuille « Créer » : Nouveau waypoint, Nouveau tracé (dessiné sur la carte), Nouvel itinéraire, Nouveau
-  dossier. « + Nouveau dossier » passe dans cette feuille. Comme tout bouton flottant, il passe sur la ligne du bas ;
-  il se replie en (+) dès qu'on fait défiler la liste, et la fin de la liste remonte au-dessus de lui : chaque ligne,
-  son œil et son ⋮ peuvent venir au-dessus du bouton. Dans le ⋮ d'un dossier, « Nouveau sous-dossier » devient
-  « Créer dans ce dossier… » (même feuille, ce qui est créé va dans le dossier).
-- **B** : un **« + »** dans la barre du haut : rien ne bouge dans la liste, mais les compteurs du titre se coupent.
-- **C** : « + Nouveau dossier » devient **« + Nouveau… »** : rien ne bouge, mais il disparaît quand on fait défiler la
-  liste.
+- **A (recommandée) · choisie** : un bouton **« Nouveau »** en bas à droite, comme « Nouvelle zone » des
+  Téléchargements ; il ouvre une feuille « Créer » : Nouveau waypoint, Nouveau tracé (dessiné sur la carte), Nouvel
+  itinéraire, Nouveau dossier. « + Nouveau dossier » passe dans cette feuille. Comme tout bouton flottant, il passe sur
+  la ligne du bas ; il se replie en (+) dès qu'on fait défiler la liste, et la fin de la liste remonte au-dessus de
+  lui : chaque ligne, son œil et son ⋮ peuvent venir au-dessus du bouton. Dans le ⋮ d'un dossier, « Nouveau
+  sous-dossier » devient « Créer dans ce dossier… » (même feuille, ce qui est créé va dans le dossier).
+- **B · non retenue** : un **« + »** dans la barre du haut : rien ne bouge dans la liste, mais les compteurs du titre se
+  coupent.
+- **C · non retenue** : « + Nouveau dossier » devient **« + Nouveau… »** : rien ne bouge, mais il disparaît quand on
+  fait défiler la liste.
 
 Une trace ou un itinéraire s'ouvrent sur la carte, en mode dessin, comme aujourd'hui depuis la carte.
 
 ### Q14. Un waypoint créé depuis la liste : à quelle position ?
 
-**Choix du 9 décembre : A** (votre position, sinon le centre de la carte).
+**Choix du 9 décembre : A.** Réponse transmise : « a, position, sinon centre ».
 
 À regarder : `10-waypoint-liste.png`, `10-waypoint-liste-centre.png`, `10-waypoint-liste-B.png`,
 `10-waypoint-liste-C.png`, `10-waypoint-enregistre.png`.
 
-- **A (recommandée)** : **votre position** si le GPS en a une récente (moins de 2 minutes), sinon **le centre de la
-  carte** ; une pastille le dit et se touche pour passer de l'une à l'autre. Les coordonnées restent modifiables.
-- **B** : toujours **le centre de la carte** (sa dernière vue).
-- **C** : toujours **votre position** ; sans GPS, on attend la position ou on saisit les coordonnées.
+- **A (recommandée) · choisie** : **votre position** si le GPS en a une récente (moins de 2 minutes), sinon **le centre
+  de la carte** ; une pastille le dit et se touche pour passer de l'une à l'autre. Les coordonnées restent modifiables.
+- **B · non retenue** : toujours **le centre de la carte** (sa dernière vue).
+- **C · non retenue** : toujours **votre position** ; sans GPS, on attend la position ou on saisit les coordonnées.
 
 Dans les trois cas, « Enregistrer » laisse sur la liste, le waypoint nouveau en vue, avec « Waypoint enregistré. » et
 « Voir sur la carte ».
 
 ### Q15. Effacer les tuiles enregistrées d'une zone précise : par où ?
 
-**Choix du 9 décembre : A** (deux entrées).
+**Choix du 9 décembre : A.** Réponse transmise : « a, deux entrées ».
 
 À regarder : `11-stockage-actuel.png`, `11-stockage-menu.png`, `12-zone-actuel.png`, `12-purge-A.png`,
 `12-purge-confirmation.png`, `12-purge-effacement.png`, `12-purge-compactage.png`, `12-purge-fin.png`,
 `12-hors-ligne-actuel.png`, `12-purge-B.png`, `12-hors-ligne-B.png`, `13-telechargements-actuel.png`,
 `13-telechargements-menu.png`.
 
-- **A (recommandée)** : **deux entrées**. Dans « Stockage hors ligne », le ⋮ d'une carte gagne « Effacer une zone… » :
-  on cadre la zone sur la carte (même cadre qu'« Enregistrer une zone »), la feuille dit le poids et le nombre de
-  tuiles, les zooms et les cartes touchées, puis on confirme ; l'effacement se suit sur le bouton. Dans
+- **A (recommandée) · choisie** : **deux entrées**. Dans « Stockage hors ligne », le ⋮ d'une carte gagne « Effacer une
+  zone… » : on cadre la zone sur la carte (même cadre qu'« Enregistrer une zone »), la feuille dit le poids et le nombre
+  de tuiles, les zooms et les cartes touchées, puis on confirme ; l'effacement se suit sur le bouton. Dans
   « Téléchargements », le ⋮ d'une zone terminée gagne « Effacer ses tuiles » : pas de cadre à régler ; les tuiles d'une
   autre zone terminée restent. L'outil de la page Hors ligne garde son nom, « Enregistrer une zone ».
-- **B** : **un seul outil** nommé « Zone hors ligne », avec un choix Enregistrer | Effacer sous son bandeau ; l'entrée
-  de la page Hors ligne devient « Zone hors ligne · Enregistrer ou effacer les tuiles d'une zone ».
-- **C** : **A et B**.
+- **B · non retenue** : **un seul outil** nommé « Zone hors ligne », avec un choix Enregistrer | Effacer sous son
+  bandeau ; l'entrée de la page Hors ligne devient « Zone hors ligne · Enregistrer ou effacer les tuiles d'une zone ».
+- **C · non retenue** : **A et B**.
 
 Des cartes qui partagent les mêmes tuiles les perdent ensemble : la feuille et la confirmation le disent.
 
 ### Q16. Effacer une zone : de quelle couleur, le cadre et le bouton ?
 
-**Choix du 9 décembre : A** (pétrole).
+**Choix du 9 décembre : A.** Réponse transmise : « a, pétrole, comme le reste ».
 
 À regarder : `12-purge-A.png`, `12-purge-A-rouge.png`, `12-purge-confirmation.png`.
 
-- **A (recommandée)** : **pétrole**, comme « Enregistrer la zone » et toutes les confirmations de l'application (y
-  compris « Tout effacer ») : la confirmation, qui dit ce qui part, suffit à prévenir.
-- **B** : **rouge** : cadre, poignées, curseur et bouton en rouge, pour qu'on ne confonde pas avec « Enregistrer une
-  zone » ; ce serait le premier bouton rouge de l'application.
+- **A (recommandée) · choisie** : **pétrole**, comme « Enregistrer la zone » et toutes les confirmations de
+  l'application (y compris « Tout effacer ») : la confirmation, qui dit ce qui part, suffit à prévenir.
+- **B · non retenue** : **rouge** : cadre, poignées, curseur et bouton en rouge, pour qu'on ne confonde pas avec
+  « Enregistrer une zone » ; ce serait le premier bouton rouge de l'application.
