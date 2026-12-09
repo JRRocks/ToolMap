@@ -77,7 +77,7 @@ OUT_W, OUT_H = W_CSS * DPR, int(round(2400 * W_CSS * DPR / 1080.0))   # 824 x 18
 # The page's screen is a whole number of CSS px tall: Chromium paints a 915.5 px box over 916 px and would stretch the
 # map by one row (blurring the hatching and the edges of the patches). The images get one more row of the bar.
 PAGE_H = 2 * math.ceil(OUT_H / 2)             # 1832
-SCALE = W_CSS / 1080.0                        # CSS px per capture px; 1 CSS px = 1.0014 dp
+SCALE = W_CSS / 1080.0                        # CSS px per capture px; 1 dp = 1.0014 CSS px
 BAR_ROW = 2168                                # first row of the app's bottom bar (88.4 dp to the bottom)
 PANEL_GAP_DP, CHROME_GAP_DP = 12.0, 8.0       # tool panel 12 dp above the bar; end column 8 dp above the panel
 BOXES = [(32, 34, 427, 113), (32, 134, 503, 213), (32, 234, 377, 313)]   # info boxes (inclusive px), corner radius
@@ -520,7 +520,7 @@ for tab in OVERLAY:
                 at30["contrast"][tab].setdefault(v, {})[name] = pair_rows(tab, v, base, ALPHA30, mask)
                 show_pairs(f"  neighbouring classes at 30 %, {tab} {v}, {name}", at30["contrast"][tab][v][name])
 
-# What the sun-facing orange makes of the bare map at 30 %: points the layer does not colour, 3 px at least from any
+# What the sun-facing orange makes of the bare map at 30 %: points the layer does not colour, more than 3 px from any
 # point it colours, under the orange out of the shadow. Each is read two ways against the legend veiled at 30 % over
 # its own bare map (0.30 L_k + 0.70 B): as the nearest veiled class when within READ_DE of it (as a reader matches
 # the legend), and as closer to a veiled class than to the bare map itself.

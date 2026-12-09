@@ -164,10 +164,10 @@ Images 16 à 25 : le 8 décembre à 11:00 ; vue depuis 1570 m, rayon 2 km.
   (onglet Vue : « … du visible coloré. »), avec « Masquer », qui cache la couche tant que l'outil est ouvert, sans
   changer le favori.
   **Risque, à 30 % : l'orange imite le voile d'une pente.** Hors des plages, sous l'orange, un point de carte sur
-  quatre (26 %) prend la teinte du voile de 35–40° (à moins de 12 de sa couleur ; 1 % sans l'outil), et 2,4 % en
-  sont même plus près que de la carte (aucun sans l'outil ; 9 % là où l'orange est fort) : **une pente de 35 à 40°
-  peut se lire là où la couche n'en montre pas.** b et c ont le même risque (c'est l'orange lui-même) ; « Masquer »
-  le lève.
+  quatre (26 %) prend la teinte du voile de 35–40° : c'est un point dont le voile le plus proche est celui de
+  35–40°, à moins de 12 (1 % sans l'outil) ; pour 2,4 %, ce voile est même plus près que la carte (aucun sans
+  l'outil ; 9 % là où l'orange est fort) : **une pente de 35 à 40° peut se lire là où la couche n'en montre pas.**
+  b et c ont le même risque (c'est l'orange lui-même) ; « Masquer » le lève.
 - b : tout au-dessus, comme validé (images 18 et 21 ; à 30 %, image 25) : l'ombre et le visible se lisent d'un seul
   tenant, mais à 100 % plus aucune pente à l'ombre ou dans le visible ne ressemble à la légende, et au soleil de face
   23 % du rouge (40–45°) se lit comme l'orange (35–40°) : la pente paraît moins raide qu'elle n'est. À 30 %, deux
@@ -209,10 +209,11 @@ voisines sur le même fond (30–35 | 35–40, 35–40 | 40–45, 40–45 | > 45
 | Sous l'orange | 19, 14, 16 | 17, 13, 15 | 14, 11, 12 | comme a |
 | Dans le visible | 19, 13, 16 | 15, 19, 22 | 9, 9, 10 | 13, 16, 18 |
 
-Hors des plages, sous l'orange (32 482 points de carte à plus de 3 pixels de toute couleur de la couche) : à moins de
-12 du voile de 35–40°, 1,2 % sans l'outil, 26,2 % avec a ou b ; plus près du voile d'une plage que de la carte,
-0,1 % sans l'outil, 9,8 % avec a (2,4 % pour 35–40°) ; là où l'orange est fort (opacité 0,15 à 0,25), 25 % (9 % pour
-35–40°). Détail : `rapport.md` § 15 et § 16.
+Hors des plages, sous l'orange (32 482 points de carte à plus de 3 pixels de tout point que la couche colore) :
+points dont le voile le plus proche est celui de 35–40°, à moins de 12, 1,2 % sans l'outil, 26,2 % avec a ou b ;
+plus près du voile d'une plage que de la carte, 0,1 % sans l'outil, 9,8 % avec a (2,4 % quand le voile le plus
+proche est celui de 35–40°) ; là où l'orange est fort (opacité 0,15 à 0,25), 25 % (9 %). Détail : `rapport.md`
+§ 15 et § 16.
 
 ## Ce que montre chaque image
 

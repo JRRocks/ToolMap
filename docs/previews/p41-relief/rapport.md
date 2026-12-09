@@ -44,8 +44,9 @@ Aucun fichier de l'application, du journal, du plan, des décisions ni `version.
 9. **Répondu au cinquième message** de la session maître : légendes, question 9 (l'ombre, l'orange et le visible sur
    une couche de pentes), fiche d'un jour d'été ; voir le § 15.
 10. **Corrigé** après son contre-essai (sixième message) ; voir le § 16.
-11. **Reçu la réponse à la question 7** (2026-12-09) : a, la ligne « Altitudes » d'« Enregistrer une zone » ; voir le
-    § 17.
+11. **Corrigé** après le contre-essai de la septième version (septième message) ; voir le § 17.
+12. **Reçu la réponse à la question 7** (2026-12-09) : a, la ligne « Altitudes » d'« Enregistrer une zone » ; voir le
+    § 18.
 
 ## 2. Sources consultées
 
@@ -125,7 +126,7 @@ l'écran (les aperçus de cette session, une fois choisis, en tiennent lieu).
 | P41.4.2 | `:core` `fr.toolmap.core.relief` : `ReliefSampler`, bandes de distance, courbure et réfraction, `Horizon`, `TerrainSun` ; `:data` : cache de tuiles décodées partagé avec le masque d'altitude. | Sur relief synthétique : un mur de hauteur et distance connues donne l'angle attendu à 0,01° ; la chute à 10 km vaut 6,8 m (k = 0,13) ; un horizon incomplet le dit, rayon par rayon ; soleil direct d'un point au relief connu à 5 s près ; avec des altitudes retirées, `lastDirectSun` n'est jamais plus tôt qu'avec le relief complet et se dit incomplet quand il en manque dans les directions utiles (spécification § 11.1) ; aucune tuile lue deux fois (cache). |
 | P41.4.3 | Ombre et pentes au soleil (question 2 b) : `ShadowSweep` en Kotlin (référence), avec l'éclairement des pentes pour l'orange, noyau Rust `reliefShadow`, parité, mesure sur l'émulateur. | `EngineParityTest` au bit près sur grilles et soleils tirés au hasard, ombre et orange ; ≥ 99,5 % de pixels identiques au lancer de rayons de référence ; une pente plane face au soleil reçoit l'orange attendu (formule de la spécification § 6.2) ; temps par tuile mesuré sur l'émulateur (Kotlin et Rust), ombre et orange ensemble, et consigné ; le noyau qui refuse retombe sur Kotlin et le signale. |
 | P41.4.4 | `:data` : calque `relief-shadow` (ombre et orange) servi par `TileInterceptor` (soleil dans l'adresse), calcul par tuile d'altitude, découpe aux zooms 14 à 17, altitudes manquantes. | Tuile identique à la référence pour une position du soleil ; hors ligne, aucune requête réseau ; altitudes absentes : tuile non dessinée et `Problems.expected` ; tests d'adresse et de découpe. |
-| P41.4.5 | `:app` : l'outil « Soleil et vue » (onglets), onglet Soleil (date, curseur, légende « Ombre du relief » et « Soleil de face »), calque de l'ombre et de l'orange (2 b, aperçu 8), fiche du point avec la bande d'horizon (3 a, aperçu 9), ligne « Soleil et vue d'ici » du menu d'un point sous « Mesurer depuis ici » (1 b, aperçu 3) ; l'outil part du waypoint ou de la position sous le point central (spécification § 1). | Rendus Robolectric conformes aux aperçus validés le 2026-12-08 (3, 8, 9) ; capture de l'émulateur à côté de l'aperçu ; bande d'un jour d'été conforme à l'aperçu 15 (écart : nouvel aperçu) ; ombre et orange sur une couche de pentes selon la réponse à la question 9 (aperçus 16 à 25, spécification § 6.2) ; ombre recalculée au lâcher du curseur ; `docs/specs/ui-index.md` à jour. |
+| P41.4.5 | `:app` : l'outil « Soleil et vue » (onglets), onglet Soleil (date, curseur, légende « Ombre du relief » et « Soleil de face »), calque de l'ombre et de l'orange (2 b, aperçu 8), fiche du point, aperçu 9 (3 a) ou 10 (3 b) selon la réponse à la question 3, ligne « Soleil et vue d'ici » du menu d'un point sous « Mesurer depuis ici » (1 b, aperçu 3) ; l'outil part du waypoint ou de la position sous le point central (spécification § 1). | Rendus Robolectric conformes aux aperçus validés le 2026-12-08 (3, 8) et à l'aperçu 9 (3 a) ou 10 (3 b) selon la réponse à la question 3 ; capture de l'émulateur à côté de l'aperçu ; avec 3 a, bande d'un jour d'été conforme à l'aperçu 15 (écart : nouvel aperçu) ; ombre et orange sur une couche de pentes selon la réponse à la question 9 (aperçus 16 à 25, spécification § 6.2) ; ombre recalculée au lâcher du curseur ; `docs/specs/ui-index.md` à jour. |
 | P41.4.6 | Hors ligne : la ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » (question 7 a, 2026-12-09), après son aperçu validé. | Taille annoncée à 20 % près de la taille téléchargée ; l'outil marche hors ligne sur la zone enregistrée et dit « Altitudes manquantes » ailleurs. |
 | P41.5.1 | `:core` : `Viewshed` (résultat polaire, dégagement en mètres, réfraction lumière ou radio) et `LineOfSight`, le sol lu au mètre sur les 100 premiers mètres, l'œil sur `max(relief, altitude connue)` (question 8) ; noyau Rust `viewshedRays` et parité. | Sur un plan, l'horizon visible est à `√(2Rh / (1 − k))` à 1 % près ; un mur cache ce qu'il doit, dans toutes les directions ; A voit B si et seulement si B voit A à hauteurs égales ; bandes ≥ 98 % identiques au zoom 13 partout ; pour des points P tirés au hasard autour d'un sommet, d'un fond de vallée et d'une pente, le champ de vision en P et `LineOfSight(A, P)` donnent le même verdict, sauf à quelques mètres de la limite (comme `tools/relief/test_view.py`) ; depuis des sommets abaissés par le relief, avec leur altitude connue, même verdict qu'un relief plus fin sur au moins 5 points de pourcentage de plus qu'avec le relief seul (`tools/relief/near_field.py` : 90,8 % au lieu de 84,7 %) ; une altitude connue plus basse que le relief ne change rien ; l'altitude de la position n'est prise qu'une fois son incertitude retranchée ; parité au bit près. |
 | P41.5.2 | `:data` : calque `relief-view`, du résultat polaire aux tuiles sans trigonométrie. | Tuile conforme au résultat polaire ; parité ; cache par observateur et réglages. |
@@ -176,7 +177,7 @@ l'ai placé dans `~/.m2` depuis `maven-central.storage-download.googleapis.com`,
   du coucher), pour un point d'arrivée à l'ombre tout le jour (coucher) et pour les jours polaires.
   Avec la réponse a de la question 7 (2026-12-09), ces altitudes s'enregistrent aussi avec une zone (ligne
   « Altitudes (soleil, vue) ») : hors réseau, l'alerte les a quand le point d'arrivée est dans une zone enregistrée
-  avec cette ligne, et garde son repli ailleurs (§ 17).
+  avec cette ligne, et garde son repli ailleurs (§ 18).
 - **`p41-couches` (P41.12, mode antennes)** : `Viewshed.compute` avec hauteur de mât, cible à 1,5 m, réfraction radio,
   dégagement en mètres et union des antennes (spécification § 11.2, tâche P41.5.4). Le modèle radio reste à eux.
 - **`p41-pente-zone` (P41.1, pente et orientation)** : la carte des pentes lit les mêmes altitudes. `ReliefSampler`,
@@ -365,7 +366,7 @@ retenue (statut en tête, § 1, 2, 5, 6.2, 6.3, 7.1, 8, 9 et 11.1).
 | 4. Le champ de vision | a | Visible coloré en sarcelle | 11 |
 | 5. Ce que la vue cherche à voir | a | Une personne debout (1,7 m) au départ, le sol au choix | 11 |
 | 6. L'heure limite du demi-tour | c | Dernier soleil derrière les crêtes au point d'arrivée, repli écrit (§ 14.2) | aucun : écrans de `p41-sortie` |
-| 7. Les altitudes hors ligne | sans réponse ; a le 2026-12-09 | Reposée par la session maître, puis ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » (§ 17, spécification § 9) | aucun : aperçu avec la tâche P41.4.6 |
+| 7. Les altitudes hors ligne | sans réponse ; a le 2026-12-09 | Reposée par la session maître, puis ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » (§ 18, spécification § 9) | aucun : aperçu avec la tâche P41.4.6 |
 | 8. L'altitude d'où part la vue | a | Altitude connue du point : waypoint, ou position moins son incertitude | 11 et 14 |
 
 L'aperçu 14 (ligne de vue, sans question) accompagne les aperçus retenus. Les images n'ont pas été refaites : la
@@ -394,7 +395,7 @@ dit ; un jour ou une nuit polaires n'ont pas d'heure du soleil. L'horizon du poi
 connu (en ligne, ses altitudes se lisent à ce moment-là : environ 60 tuiles et 8 Mo) et se garde avec la sortie : il
 sert ensuite tous les jours, sans altitudes ni réseau. Détail : spécification § 11.1. La question 7 dit si ces
 altitudes peuvent s'enregistrer avec une zone pour le hors-réseau ; ce lien est écrit sous la question 7, pour
-l'utilisateur. Réponse du 2026-12-09 : a, elles s'enregistrent avec la zone (§ 17).
+l'utilisateur. Réponse du 2026-12-09 : a, elles s'enregistrent avec la zone (§ 18).
 
 ### 14.3 Points nouveaux pour la session maître
 
@@ -456,11 +457,12 @@ l'utilisateur. Réponse du 2026-12-09 : a, elles s'enregistrent avec la zone (§
   a, 9,2 avec b). Sous l'orange, il les rapproche un peu (35–40° et 40–45° : 12,6 au lieu de 13,5 ; les deux autres
   paires 17,2 et 14,7 au lieu de 18,8 et 16,4). La règle proposée est donc l'ordre des calques (spécification § 6.2).
 - **Risque de l'orange, à 30 %** (ajouté le 2026-12-09, § 16.2) : hors des plages, l'orange du soleil de face imite
-  le voile d'une pente. Sous l'orange, 26,2 % des points de la carte que la couche ne colore pas sont à moins de 12 du
-  voile de 35–40° (1,2 % sans l'outil), et 2,4 % en sont plus près que de la carte (aucun sans l'outil ; 8,7 % là où
-  l'orange est fort, opacité de 0,15 à 0,25) : une pente de 35 à 40° peut se lire là où la couche n'en montre pas.
-  Les trois variantes ont ce risque (c'est l'orange lui-même) ; « Masquer » le lève. Écrit dans la question 9 a et
-  la spécification (§ 6.2 et § 10).
+  le voile d'une pente. Sous l'orange, parmi les points de la carte à plus de 3 pixels de tout point que la couche
+  colore, 26,2 % sont des points dont le voile le plus proche est celui de 35–40°, à moins de 12 (1,2 % sans
+  l'outil), et pour 2,4 %, ce voile est plus près que la carte (aucun sans l'outil ; 8,7 % là où l'orange est fort,
+  opacité de 0,15 à 0,25) : une pente de 35 à 40° peut se lire là où la couche n'en montre pas. Les trois variantes
+  ont ce risque (c'est l'orange lui-même) ; « Masquer » le lève. Écrit dans la question 9 a et la spécification
+  (§ 6.2 et § 10).
 - **Pour la session « Pente, avalanche, zone et saison »** : la règle, et ce qu'elle lui demande (déclarer ses calques
   de risque comme couches de pentes) : spécification § 11.3.
 - **Rien de privé** : les captures viennent de l'émulateur, position simulée au Tour (lieu public), et sont déjà
@@ -522,12 +524,13 @@ Sept points (1 à 5 comptent, 6 et 7 mineurs) et trois remarques. Ce qui en a é
 
 ### 16.2 L'orange hors des plages, à 30 % (point 2)
 
-- **Mesuré** sur 32 482 points de la carte sous l'orange que la couche ne colore pas (à 3 px au moins de tout point
-  coloré) ; le voile d'une classe sur un point vaut 0,30 × sa couleur de légende + 0,70 × la carte de ce point. À
-  moins de 12 du voile de 35–40° : 1,2 % sans l'outil (23), 26,2 % avec a (24) ou b (25). Plus près du voile d'une
-  classe que de la carte : 0,1 % sans l'outil, 9,8 % avec a, dont 2,4 % pour 35–40° ; là où l'orange est fort
-  (opacité de 0,15 à 0,25), 25,2 %, dont 8,7 % pour 35–40°. Votre mesure (47 555 points, autre critère) va dans le
-  même sens : 35,6 % lus comme une classe voilée au lieu de 22,4 %, 16,7 % comme 35–40° au lieu de 2,8 %.
+- **Mesuré** sur 32 482 points de la carte sous l'orange que la couche ne colore pas (à plus de 3 pixels de tout
+  point que la couche colore) ; le voile d'une classe sur un point vaut 0,30 × sa couleur de légende + 0,70 × la
+  carte de ce point. Points dont le voile le plus proche est celui de 35–40°, à moins de 12 : 1,2 % sans l'outil
+  (23), 26,2 % avec a (24) ou b (25). Plus près du voile d'une classe que de la carte : 0,1 % sans l'outil, 9,8 %
+  avec a, dont 2,4 % où le voile le plus proche est celui de 35–40° ; là où l'orange est fort (opacité de 0,15 à
+  0,25), 25,2 %, dont 8,7 %. Votre mesure (47 555 points, autre critère) va dans le même sens : 35,6 % lus comme une
+  classe voilée au lieu de 22,4 %, 16,7 % comme 35–40° au lieu de 2,8 %.
 - **Écrit**, chiffré : question 9 a (« Risque, à 30 % : l'orange imite le voile d'une pente »), spécification § 6.2
   et § 10 (tableau), § 15.2 ci-dessus ; légende 24 (« hors des plages, imite le voile d'une pente »). Les trois
   variantes ont ce risque, c'est l'orange lui-même (avec b, 26,2 % et 9,7 % ; c a l'orange de a) ; « Masquer » le
@@ -606,15 +609,57 @@ propre à C, sans « Masquer » ».
 
 ### 16.9 Le reste
 
-- Rendus 01 à 15 refaits : 01, 04, 06 et 13 identiques ; 02, 03, 05, 07, 08, 11, 12 et 14 ne changent qu'à quelques
-  pixels d'anticrénelage (180 au plus) ; 09, 10 et 15 pour la course (§ 16.4 et 16.5). 16 à 25 : 824 × 1960 px. La
-  rangée de rendus 15 et 16 ne s'étire plus à la hauteur du plus grand.
+- Rendus 01 à 15 refaits : 01, 04, 06 et 13 identiques ; 02, 03, 05, 07, 08, 11, 12 et 14 ne changent que par
+  l'anticrénelage, rien de visible : 81, 104, 563, 4 122, 4 230, 610, 625 et 895 pixels, de 26 à 58 niveaux au plus ;
+  180 au plus changent de plus de 8 niveaux sur 255 ; 07 et 08 ont environ 4 000 pixels qui changent de 1 ou 2
+  niveaux (chiffres corrigés après le septième message, § 17). 09, 10 et 15 changent pour la course (§ 16.4 et
+  16.5). 16 à 25 : 824 × 1960 px. La rangée de rendus 15 et 16 ne s'étire plus à la hauteur du plus grand.
 - `tools/relief` : `slope_layers.py` (couverture de la couche, écran entier de 916 px CSS, colonne relevée, mesures
   des bords et de l'orange hors des plages, JPEG 4:4:4), `shoot.js` (rendus des captures passés par `jpeg444.py`),
   `jpeg444.py` (nouveau), `README.md`.
 - Images sans métadonnées EXIF (vérifié) ; rien de privé ajouté.
 
-## 17. La réponse à la question 7 (page de choix du 2026-12-09, transmise par la session maître)
+## 17. Le septième message de la session maître : contre-essai de la septième version (3daaa5f à 948840d)
+
+Les sept points du sixième message et les trois remarques sont jugés corrigés ; restaient sept défauts, dont trois
+visibles sur la page. Ce qui en a été fait :
+
+1. **Légende 17 coupée** : « (couverts en partie) » retiré ; elle tient en deux lignes (« L'ombre et l'orange
+   passent sous IGN Pentes : ses plages gardent leurs couleurs, leurs bords en prennent une part ; le panneau le
+   dit »). Image 17 refaite.
+2. **Légende 25 coupée** : « Ombre et orange par-dessus le voile : plages voisines moins distinctes (35–40° et
+   40–45° surtout) ; hors des plages, comme A », en deux lignes. Image 25 refaite.
+3. **Légende 09** : les deux accès reviennent, avec la réserve, en deux lignes : « Par la ligne « Soleil et vue
+   d'ici » du menu d'un point, ou en touchant la carte (onglet Soleil) ; retenue si le rapport (§ 14) convainc,
+   sinon B ». En y mettant la réserve de 3 a, j'avais retiré l'accès par le menu d'un point pour tenir en deux
+   lignes, sans l'annoncer. Image 09 refaite. Toutes les légendes ont été mesurées dans Chromium : aucune ne dépasse
+   deux lignes ni n'est coupée par sa boîte de 64 px. Les images refaites, seules 09, 17 et 25 changent, et
+   seulement dans la bande de leur légende.
+4. **Tâche P41.4.5** (§ 6) : « fiche du point, aperçu 9 (3 a) ou 10 (3 b) selon la réponse à la question 3 » ;
+   rendus conformes aux aperçus 3 et 8, et à l'aperçu 9 ou 10 selon cette réponse ; la bande d'été (aperçu 15) avec
+   3 a. Même réserve au § 1 de la spécification (« la fiche du point ouverte (aperçu 9 ; 10 si la réponse à la
+   question 3 est b) »).
+5. **Ce que compte la mesure de l'orange** : partout (question 9 a et texte sous le tableau à 30 % des questions ;
+   spécification § 6.2 et § 10, texte et tableau ; rapport § 15.2 et § 16.2), « dont le voile le plus proche est
+   celui de 35–40°, à moins de 12 ». Le second critère, que le code compte de la même façon, devient « dont le voile
+   le plus proche est celui de 35–40°, plus près que la carte ». La marge est « à plus de 3 pixels de tout point que
+   la couche colore », comme le code (dilatation de 3) ; son commentaire disait « 3 px at least », corrigé. Vos
+   chiffres lus à la lettre (8,7, 58,4 et 59,0 % sur les images 23 à 25) montrent ce que la formulation cachait.
+6. **§ 16.9** : « 180 au plus » ne comptait que les pixels qui changent de plus de 8 niveaux. Recomptés entre
+   6c27e2b et 3daaa5f, je retrouve vos chiffres : 81, 104, 563, 4 122, 4 230, 610, 625 et 895 pixels (02, 03, 05,
+   07, 08, 11, 12, 14), écart maximal de 26 à 58 niveaux, dont 14, 17, 180, 47, 49, 52, 44 et 138 de plus de 8
+   niveaux ; 07 et 08 en ont 3 916 et 4 003 qui changent de 1 ou 2 niveaux. Écrit ainsi au § 16.9.
+7. **`slope_layers.py`** : le commentaire dit maintenant « 1 dp = 1.0014 CSS px » (2,625 × 412 / 1080), comme le
+   code l'emploie. Les deux commentaires corrigés ne changent aucune sortie de l'outil.
+
+Pour information, noté : sur les images livrées, 21,5 et 21,8 % (24 et 25) pour 26,2 % en pleine résolution, même
+ordre de grandeur ; les documents gardent le chiffre en pleine résolution, celle de l'écran du téléphone. Le « 66 %
+de la carte » vient de la sortie de `slope_layers.py` (« shadow on 66 % of the map ») ; `tools/relief/README.md` dit
+comment obtenir le relief (`fetch_dem.py`) et les captures pour le recalculer.
+
+Rien n'est codé.
+
+## 18. La réponse à la question 7 (page de choix du 2026-12-09, transmise par la session maître)
 
 Mot pour mot : « Soleil et vue (N3, N6) — 7. les altitudes hors ligne : a, ligne Altitudes dans Enregistrer une
 zone ». Écrite sous la question 7 (`questions.md`), dans le statut de la spécification et à ses § 9 et § 11.1.
@@ -682,6 +727,12 @@ heure dorée géométrique, heures du panneau au point de l'outil (§ 16). Rien 
 2026-12-09, après la réponse de l'utilisateur à la question 7 (page de choix du 2026-12-09, transmise par la session
 maître) : a, la ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone », écrite mot pour mot sous la question 7
 et dans la spécification (statut, § 9 et § 11.1), avec ce qu'elle retire (la variante b, la réserve de la tâche
-P41.4.6) ; rapport § 1, 6, 9, 14 et 17. Rien n'est codé.
+P41.4.6) ; rapport § 1, 6, 9, 14 et 18. Rien n'est codé.
+
+2026-12-09, après le contre-essai de la septième version (septième message de la session maître) : légendes 09, 17 et
+25 en deux lignes, les deux accès de la fiche revenus dans 09, images refaites ; tâche P41.4.5 sous la réserve de
+3 a ; mesure de l'orange dite comme l'outil la compte (« dont le voile le plus proche est celui de 35–40° », « à plus
+de 3 pixels de tout point que la couche colore ») ; § 16.9 recompté ; commentaires de `slope_layers.py` (§ 17). Rien
+n'est codé.
 
 Conception prête, en attente des choix

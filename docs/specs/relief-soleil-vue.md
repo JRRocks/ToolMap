@@ -23,8 +23,9 @@ Un seul outil, **« Soleil et vue »**, ouvert sur un point de la carte, avec tr
 
 **Ce qui ouvre l'outil** (question 1 b) : une ligne « Soleil et vue d'ici », avec une flèche, dans le menu d'un point
 (le menu rapide du point central, G12 de `docs/specs/ui-index.md`), sous « Mesurer depuis ici » (aperçu 3). Elle ouvre
-l'outil sur ce point, dans l'onglet Soleil, la fiche du point ouverte (aperçu 9) ; les onglets Vue et Ligne de vue
-partent du même point. Ce point est le point central de la carte, sauf dans deux cas :
+l'outil sur ce point, dans l'onglet Soleil, la fiche du point ouverte (aperçu 9 ; 10 si la réponse à la question 3
+est b) ; les onglets Vue et Ligne de vue partent du même point. Ce point est le point central de la carte, sauf dans
+deux cas :
 
 - un waypoint sous le point central (là où un appui l'ouvrirait) : l'outil part du waypoint, avec son nom, sa position
   et son altitude (aperçus 11 et 14) ;
@@ -302,7 +303,8 @@ plus vite, et les bandes de distance n'y changent presque rien (99,94 à 100 %).
     opacité, mais à 30 % il découpe l'ombre en dentelle : non retenu.
   - **Risque, à 30 % : l'orange imite le voile d'une pente.** Sur la carte que la couche ne colore pas, l'orange du
     soleil de face (opacité jusqu'à 0,34) donne une teinte proche du voile à 30 % de l'orange 35–40° : sous l'orange,
-    26,2 % de ces points sont à moins de 12 de ce voile (1,2 % sans l'outil), et 2,4 % en sont plus près que de la
+    26,2 % de ces points (à plus de 3 pixels de tout point que la couche colore) sont des points dont le voile le plus
+    proche est celui de 35–40°, à moins de 12 (1,2 % sans l'outil), et pour 2,4 %, ce voile est plus près que la
     carte (aucun sans l'outil ; 8,7 % là où l'orange est fort, opacité de 0,15 à 0,25). **Une pente de 35 à 40° peut
     se lire là où la couche n'en montre pas.** Les trois variantes ont ce risque (c'est l'orange lui-même, sous la
     couche ou sur elle) ; « Masquer » le lève.
@@ -602,20 +604,21 @@ Le masque (aucune ombre sous les couleurs de la couche) garde les écarts sans l
 dentelle.
 
 **L'orange hors de la couche, à 30 %**, ou le risque d'une pente de 35 à 40° lue là où la couche n'en montre pas
-(§ 6.2, question 9 a) : 32 482 points de la carte sous l'orange, à 3 pixels au moins de tout point que la couche
+(§ 6.2, question 9 a) : 32 482 points de la carte sous l'orange, à plus de 3 pixels de tout point que la couche
 colore ; le voile d'une classe sur un point vaut 0,30 × la couleur de sa légende + 0,70 × la carte.
 
 | Sous l'orange | Sans l'outil (23) | a (24) | b (25) |
 |---|---|---|---|
 | À moins de 12 du voile d'une classe | 47,9 % | 68,0 % | 67,8 % |
-| À moins de 12 du voile de 35–40° | 1,2 % | 26,2 % | 26,2 % |
+| Dont le voile le plus proche est celui de 35–40°, à moins de 12 | 1,2 % | 26,2 % | 26,2 % |
 | Plus près du voile d'une classe que de la carte | 0,1 % | 9,8 % | 9,7 % |
-| … le voile de 35–40° | 0,0 % | 2,4 % | 2,4 % |
+| Dont le voile le plus proche est celui de 35–40°, plus près que la carte | 0,0 % | 2,4 % | 2,4 % |
 
-Par force de l'orange (son opacité), plus près du voile d'une classe que de la carte, avec a : de 0,05 à 0,15
-(25 287 points) 5,1 % (35–40° : 0,6 %) ; de 0,15 à 0,25 (7 087) 25,2 % (8,7 %) ; de 0,25 à 0,34 (108) 97,2 %
-(13,9 %) ; sans l'outil, 0,1 % au plus. Le seuil de 12 est large à 30 % (près de la moitié de la carte nue est déjà à
-moins de 12 du voile d'une classe) : le second critère est le plus parlant.
+Par force de l'orange (son opacité), plus près du voile d'une classe que de la carte, avec a (entre parenthèses, les
+points dont le voile le plus proche est celui de 35–40°) : de 0,05 à 0,15 (25 287 points) 5,1 % (0,6 %) ; de 0,15
+à 0,25 (7 087) 25,2 % (8,7 %) ; de 0,25 à 0,34 (108) 97,2 % (13,9 %) ; sans l'outil, 0,1 % au plus. Le seuil de 12
+est large à 30 % (près de la moitié de la carte nue est déjà à moins de 12 du voile d'une classe) : le second
+critère est le plus parlant.
 
 ## 11. Pour les autres sessions
 
