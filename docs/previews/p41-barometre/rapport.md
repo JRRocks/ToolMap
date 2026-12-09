@@ -15,7 +15,8 @@
 > simulation `tools/baro-sim/` ; rendu des images `tools/previews/render-p41-barometre.mjs` et des fonds
 > `tools/previews/p41-barometre-fonds.py`. Les retours de l'essai et du contre-essai de la session maître, et ce qui a
 > changé : § 11. Les réponses de l'utilisateur du 2026-12-08 et la conception retenue : § 12. Le code de P41.3.1 à
-> P41.3.4 et ce qu'il reste à essayer sur l'émulateur du poste : § 13.
+> P41.3.4 et ce qu'il reste à essayer sur l'émulateur du poste : § 13. L'essai de la session maître du 2026-12-09 et la
+> correction de la veille : § 14.
 
 ## 1. En bref
 
@@ -449,15 +450,70 @@ cette session : je le corrige sur la branche, puis l'essai se refait.
 1. `smoke.sh` : démarrage sans plantage ; rien de changé à l'écran.
 2. ToolMap ouvert puis mis en arrière-plan, aucune position écoutée : `adb shell dumpsys alarm | grep -A3 fr.toolmap`
    montre une alarme `ELAPSED_WAKEUP` vers `fr.toolmap.weather.WATCH` dans les 10 min.
-3. `adb shell dumpsys deviceidle force-idle` (puis `adb shell dumpsys deviceidle unforce`) : au moins un réveil
-   toutes les 15 min pendant 1 h (`dumpsys alarm`, « Alarm Stats » de `fr.toolmap`). Les points eux-mêmes sont dans
-   `no_backup/barometer/history.bin` (8 octets d'en-tête, puis 16 par point) : lisibles seulement avec un APK
-   `-Ptoolmap.debuggable=true` (`adb shell run-as fr.toolmap ls -l no_backup/barometer`), ou à l'écran dès P41.3.5.
-4. `adb shell am set-standby-bucket fr.toolmap rare` : un réveil par heure environ.
+3. `adb shell dumpsys battery unplug` d'abord (branché, l'émulateur lève les limites des seaux d'usage et ne dort
+   pas ; `adb shell dumpsys battery reset` à la fin), puis `adb shell dumpsys deviceidle force-idle` (puis
+   `adb shell dumpsys deviceidle unforce`) : un réveil toutes les 10 min au plus pendant 1 h (`dumpsys alarm`,
+   « Alarm Stats » de `fr.toolmap` ; 15 min au plus dans la première version de ce point, corrigé au § 14). Les
+   points eux-mêmes sont dans `no_backup/barometer/history.bin` (8 octets d'en-tête, puis 16 par point) : lisibles
+   seulement avec un APK `-Ptoolmap.debuggable=true` (`adb shell run-as fr.toolmap ls -l no_backup/barometer`), ou à
+   l'écran dès P41.3.5.
+4. Batterie débranchée (point 3), `adb shell am set-standby-bucket fr.toolmap rare` : un réveil par heure environ.
 5. Réglage « Mesurer aussi GPS éteint » : pas encore à l'écran (P41.3.5). L'option B se vérifie donc par les tests
    (`BarometerWatchTest`) ou après P41.3.5.
 6. Redémarrage de l'émulateur (`adb reboot`) : l'alarme revient sans ouvrir ToolMap (`BarometerBootReceiver`).
 7. Positions écoutées (carte qui suit la position, ou enregistrement) : plus d'alarme ; une fois arrêtées, l'alarme
    revient dans les 10 min.
+
+Le code était prêt pour l'essai le 2026-12-08 (f54c0e9) ; l'essai et la correction : § 14.
+
+## 14. Essai de la session maître sur l'émulateur du poste (2026-12-09) et ce qui a changé
+
+Essai de l'APK de debug 0.4.297 (f54c0e9, artefact du run 48190891539), points du § 13.3 :
+
+| Point | Constat de la session maître | Ce que j'en ai fait |
+|---|---|---|
+| 1. Démarrage | contrôle sur émulateur de la CI vert ; sur l'émulateur du poste, ni plantage ni ANR | rien à faire |
+| 2. Alarme posée | conforme : `*walarm*:fr.toolmap.weather.WATCH`, `ELAPSED_WAKEUP`, 10 min après | l'heure demandée change avec le point 3 |
+| 3. Sommeil forcé | **non conforme** : batterie débranchée, 3 réveils en 67 min, toutes les 17 min 30 s, au lieu de 10 min au plus | **corrigé** (§ 14.1) |
+| 4. Seau « rare » | branché, l'émulateur lève les limites des seaux d'usage (« App Standby Parole ») : sans `dumpsys battery unplug`, « rare » ne change rien. Débranché et en « rare », l'alarme est reportée à 1 h après la mesure ; suite attendue | report voulu (spec § 7.3 : un réveil par heure en « rare ») ; `dumpsys battery unplug` ajouté au § 13.3 (points 3 et 4) et à la spec (§ 11.2) |
+| 5. Option B | pas encore à l'écran (P41.3.5) | rien à faire avant P41.3.5 |
+| 6. Redémarrage, 7. Positions écoutées | résultats attendus dans un second message de la session maître | à reprendre à réception |
+
+### 14.1 Le point 3 : une mesure toutes les 10 min au plus
+
+- **Cause** (relevé de la session maître dans `dumpsys alarm`, retrouvée dans le code d'Android) : Android donne à une
+  alarme inexacte (`setAndAllowWhileIdle`) une fenêtre de 75 % du délai demandé (`AlarmManagerService.maxTriggerTime` :
+  demandée à 10 min, fenêtre jusqu'à 17 min 30 s). Depuis Android 12, il la fait partir à la fin de sa fenêtre quand
+  rien d'autre ne réveille le téléphone ; avant, au début.
+- **Correction** (`AndroidWatchAlarm.triggerFor`, commit 1995a6f, 0.4.298) : depuis Android 12, l'alarme est
+  demandée à 10 min / 1,75 = 5 min 42,857 s de la mesure, et sa fenêtre finit à 10 min (à 1 ms près, arrondi par
+  défaut). Elle part entre les deux : à la fin en sommeil, plus tôt quand autre chose réveille déjà le téléphone, sans
+  coût de plus. Avant Android 12 : demandée à 10 min, comme avant. Toujours sans permission (l'alarme exacte en
+  demanderait une, spec § 7.4). `BarometerWatch` garde dans `watch.json` l'heure au plus tard, 10 min après la mesure.
+- **Ce que l'émulateur doit montrer** (`dumpsys alarm`, Android 12 et plus) : `whenElapsed` à mesure + 5 min 43 s,
+  `maxWhenElapsed` à mesure + 10 min ; batterie débranchée et sommeil forcé, un réveil toutes les 10 min, soit 6 par
+  heure au lieu de 3,4.
+- **Coût** : celui que la spec a toujours compté (une mesure toutes les 10 min, § 7.1) ; à 17 min 30 s, la veille
+  coûtait moins, mais mesurait moins souvent que l'utilisateur l'a choisi, avec un état « Sans mesure » entre deux
+  points et, environ une fois sur sept, pas de tendance (fenêtre ]t − 3 h 15 ; t − 3 h] vide).
+- **Tests** : `AndroidWatchAlarmTest` (Robolectric, Android 8 et 15), 6 cas : heure demandée selon la version
+  d'Android, fin de la fenêtre calculée comme Android, remplacement, annulation, cible. `BarometerWatchTest` est
+  inchangé : il compte déjà en heures au plus tard.
+- **Spec** : § 5.4, § 7.3 (« Au plus tard 10 min après la mesure »), § 11.2 (`dumpsys battery unplug`). **Plan** :
+  critère de P41.3.4, un réveil au plus 10 min après le précédent (15 min au plus dans sa première version).
+- Nettoyés en passant : les deux avertissements du compilateur dans les tests (`WeatherBarometerTest`,
+  `AndroidWatchAlarmTest`).
+
+### 14.2 Vérifications
+
+`./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : **BUILD SUCCESSFUL en 6 min 53 s**, 2 445 tests, 86 ignorés, 0 échec ; 0.4.297 → 0.4.298 ; `CI=true ./gradlew help` vert.
+CI de 1995a6f : verte (run 48284475520), contrôle sur émulateur compris.
+
+### 14.3 À refaire sur l'émulateur du poste
+
+Avec l'APK de debug 0.4.298 (artefact `toolmap-debug-apk` du dernier run vert de la branche) : `dumpsys battery
+unplug`, ToolMap ouvert puis en arrière-plan, `dumpsys deviceidle force-idle` pendant 1 h, un réveil toutes les
+10 min au plus (`dumpsys alarm` : « Alarm Stats » de `fr.toolmap`, et à chaque tour l'heure demandée et la fin de la
+fenêtre) ; puis les points 4, 6 et 7 du § 13.3.
 
 Code prêt pour l'essai : P41.3.1 à P41.3.4
