@@ -23,7 +23,7 @@ P41.20 seulement, `docs/specs/ui-index.md` et `docs/RECETTE.md`.
 | Spec : variantes A retenues ; § 3.8, vérifier que la version va sur le téléphone ; § 3.9, « Partager l'app » ; règles d'écriture des « Nouveautés » ; textes récrits (§ 6) | `docs/specs/app-update.md` | 849fff3, dernier commit |
 | Contre-essai de la session maître sur la 3ᵉ version (20 points, fin du rapport) : 16 aperçus refaits (03, 09, 12, 20 à 24, 28 à 32, 35 à 37), 2 de l'état actuel ajoutés (38, 39), le montage 33 refait et décrit dans la page ; spec, questions et rapport accordés | `index.html`, `img/`, `questions.md`, `docs/specs/app-update.md` | 1d9f3a0, 713d71d |
 | Contre-essai de la session maître sur la 4ᵉ version (10 points, § 14) : une release sans la ligne de vérification n'est plus proposée ; 16 aperçus refaits (04, 06, 09, 16 à 18, 20, 22, 23, 28, 29, 31, 33, 34, 36, 39) ; spec, questions et rapport accordés | `index.html`, `img/`, `questions.md`, `docs/specs/app-update.md` | fec0579, b7461e1 |
-| Contre-essai de la session maître sur la 5ᵉ version (tailles des textes, § 15) : chaque texte dessiné à la taille et à l'interligne du composant qui l'affichera ; 37 aperçus refaits (tous sauf 19) ; spec § 6 et § 3.9 ; une phrase dans les questions | `index.html`, `img/`, `questions.md`, `docs/specs/app-update.md` | 5abe537, dernier commit |
+| Contre-essai de la session maître sur la 5ᵉ version (tailles des textes, § 15) : chaque texte dessiné à la taille et à l'interligne du composant qui l'affichera ; 37 aperçus refaits (tous sauf 19) ; spec § 6 et § 3.9 ; une phrase dans les questions | `index.html`, `img/`, `questions.md`, `docs/specs/app-update.md` | 5abe537, d2eeef7, dernier commit |
 | Ce rapport | `rapport.md` | 72dfb51, dernier commit |
 
 **Les aperçus de l'état actuel** sont des reconstitutions fidèles du code de la 0.4.292 (`UpdateViews.kt`,
@@ -816,7 +816,7 @@ pixel sur chaque capture ; à 1,5 dp près (flou du JPEG, seuils).
 | Bandeau (01) | titre : largeur ; du haut du titre à celui du sous-titre | 170,5 ; 19,1 | 175,5 ; 18,5 |
 | Barre du bas (01) | libellés : haut ; largeurs de « Menu », « Cartes », « Traces », « Position » | 50,5 ; 29,5, 36,2, 37,1, 46,7 | 51,5 ; 29,5, 36,5, 37,5, 45,5 |
 | Pastilles (01) | de l'une à l'autre | 38,1 | 38,0 |
-| Fenêtre d'Android (03) | largeur ; titre ; appli ; 1ʳᵉ ligne du texte ; de ligne en ligne ; boutons, 40 dp sous la dernière ligne | 348 ; 31,4 ; 82,9 ; 156,2 ; 20,0 ; 258,1 (3 lignes) | 348 ; 31,0 ; 83,0 ; 155,5 ; 20,0 ; 297,5 (5 lignes, soit 257,5 pour 3) |
+| Fenêtre d'Android (03) | largeur ; titre ; appli ; 1ʳᵉ ligne du texte ; de ligne en ligne ; libellés des boutons, puis leur écart à la dernière ligne | 348 ; 31,4 ; 82,9 ; 156,2 ; 20,0 ; 258,1 (3 lignes), 61,9 | 348 ; 31,0 ; 83,0 ; 155,5 ; 20,0 ; 297,5 (5 lignes, soit 257,5 pour 3), 62,0 |
 | Notification (38 ; capture de `docs/previews/p21-notification-emulateur.html`) | en-tête (« ToolMap », 46 dp de large : 12 sp) ; titre et texte, hauteur d'encre ; de ligne en ligne | 12 sp ; 13,7 ; 20,5 | 12 ; 13,5 ; 20,0 |
 
 Les largeurs : le Roboto de Chromium dessine de 0 à 3 % plus large que le téléphone (0 % pour « Mises à jour », + 2,9 %
