@@ -719,3 +719,12 @@ lien et chaque fichier présents, balises équilibrées, rendu de la page regard
 `./gradlew spotlessCheck` vert. Rien de privé dans les fichiers changés, et pas de métadonnées dans les PNG. Rien
 n'est codé dans l'application : seuls les tests de rendu (`src/test`), `tools/sortie/`, les images et la
 documentation changent.
+
+**CI** : run 48328566364, commit 4eb3b7d (la fusion, qui porte 69a40f4), vert en 26 min : style, Lint, tests, APK de
+debug et de release, puis le contrôle sur émulateur (les deux APK lancés, sans plantage ni ANR, moteur natif aux
+commandes) ; aucune release publiée (`.conception-privee`, étape « Publish the Android release » sautée). Le workflow
+« Opération, bout en bout » (run 48328566543), lancé par les changements de `tools/emulator/` que la fusion apporte,
+vert lui aussi en 16 min (deux émulateurs, vrai serveur). Les commits qui suivent ne changent que du texte : l'en-tête
+de la spécification et le résumé de `questions.md` (les images 7c à 7e, 432da0a), puis ce rapport, en `[skip ci]`.
+
+Conception prête, en attente des choix
