@@ -676,8 +676,8 @@ ce qu'affiche `index.html`.
 - `tools/p41-couches/README.md` : la réduction (méthode, 472 s pour les 38 images).
 - Le tableau du début et les lignes D1, D2 et D9 du § 12 renvoient à ce paragraphe ; § 2.7, § 2.8, § 5 et § 10 mis à
   jour comme dit ci-dessus. La spec n'a pas changé.
-- Relancés de zéro (tuiles d'altitude en cache), grilles, itinéraire, figures, captures composées (`assets/`) et
-  `index.html` redonnent les mêmes octets ; la comparaison des 38 PNG refaits est en cours.
+- Relancés de zéro (tuiles d'altitude en cache), grilles, itinéraire, figures, captures composées (`assets/`),
+  `index.html` et les 38 PNG (rendu puis réduction) redonnent les mêmes octets.
 
 **Ce qui reste**
 
