@@ -115,6 +115,19 @@ def unit_variants(lat, lon, alt, acc, hhmm):
     }
 
 
+def shortest_variants(lat, lon, alt, acc, hhmm):
+    """Question 17, note of the user (2026-12-09): « Le format le plus court en caractères pour la légèreté de transfer,
+    l'application réadapte ensuit au format utilisateur ». The link of question 4 A carries the position, the altitude,
+    the accuracy and the time of the fix: alone, it is the shortest message that keeps all of them."""
+    link = f"{PAGE}p#{lat},{lon},{alt},{acc},{STAMP}"
+    return {
+        "avant : texte + lien (proposé le 2026-12-08)": f"Ma position à {hhmm} : {lat}, {lon} (alt. {alt} m, précision {acc} m). {link}",
+        "« Ma position : » + lien": f"Ma position : {link}",
+        "lien seul (proposé)": link,
+        "lien seul sans « https:// » (cliquable ? à vérifier)": link.removeprefix("https://"),
+    }
+
+
 def main():
     print("## SMS de la version simple (P41.9)\n")
     print("| Format | Cas | Caractères | Codage | Unités | SMS | Hors GSM-7 |")
@@ -133,7 +146,7 @@ def main():
     for c in "°±·’çêâîôûœ":
         print(f"- « {c} » : {'GSM-7' if c in BASIC else ('extension' if c in EXTENSION else 'absent : tout le SMS passe en UCS-2, 70 caractères')}")
 
-    print("\n## Unités du SMS (question 17), cas courant\n")
+    print("\n## Unités du SMS (question 17, proposées le 2026-12-08, remplacées par la note du 2026-12-09), cas courant\n")
     print("| Variante | Caractères | Codage | Unités | SMS | Hors GSM-7 |")
     print("|---|---:|---|---:|---:|---|")
     for name, text in unit_variants(*cases["courant"]).items():
@@ -142,7 +155,16 @@ def main():
         print(f"| {name} | {len(text)} | {enc} | {units} | {msgs} | {bad} |")
         print(f"|   `{text}` | | | | | |")
 
-    print("\n## Trames scellées (Wire.kt) sur un SMS ou une radio LoRa (P41.9, P41.11)\n")
+    print("\n## Message le plus court (question 17, note du 2026-12-09)\n")
+    print("| Message | Cas | Caractères | Codage | Unités | SMS |")
+    print("|---|---|---:|---|---:|---:|")
+    for case, values in cases.items():
+        for name, text in shortest_variants(*values).items():
+            enc, units, msgs = sms_cost(text)
+            print(f"| {name} | {case} | {len(text)} | {enc} | {units} | {msgs} |")
+    print(f"\nLien seul (courant) : `{shortest_variants(*cases['courant'])['lien seul (proposé)']}`")
+
+    print("\n## Trames scellées (Wire.kt) sur un SMS (secours automatique, non retenu le 2026-12-09, question 7 C)\n")
     print("| Trame | Octets | Base64url (car.) | phrase longue + page /g# | « ToolMap : » + page /g# | « ToolMap : » + toolmap://g?d= |")
     print("|---|---:|---:|---:|---:|---:|")
     for name, payload in FRAMES.items():
@@ -163,7 +185,7 @@ def main():
         enc, units, msgs = sms_cost(alert)
         print(f"\nAlerte du groupe par SMS : {units} unités {enc}, {msgs} SMS : `{alert}`")
 
-    print("\n## Coût d'une sortie (version automatique)\n")
+    print("\n## Coût d'une sortie (version automatique, non retenue le 2026-12-09)\n")
     for minutes in (10, 15, 30, 60):
         per_hour = 60 / minutes
         print(f"- toutes les {minutes} min : {per_hour:g} SMS par heure et par destinataire, "

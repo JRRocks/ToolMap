@@ -5,8 +5,8 @@ session principale (`rapport.md`, § 10). Trois sujets :
 - **A4** (P41.10) : une position reçue (SMS, message, lien de carte) s'ouvre dans ToolMap ;
 - **N12** (P41.9) : envoyer sa position par SMS, à la main (version simple) ou tout seul quand le serveur du groupe ne
   répond plus (secours par SMS) ;
-- **I1** (P41.11) : une petite radio LoRa Meshtastic, reliée au téléphone en Bluetooth, porte les positions du groupe
-  sans aucun réseau.
+- **I1** (P41.11) : une petite radio LoRa, reliée au téléphone en Bluetooth, porte les positions du groupe sans aucun
+  réseau (Meshtastic proposé le 2026-12-08 ; **MeshCore** choisi le 2026-12-09, question 11).
 
 Aperçus : `index.html` (à ouvrir dans un navigateur) et `img/` (une image par écran, 822 × 1828 px : l'écran de
 411 × 914 dp de l'émulateur, à deux fois sa densité).
@@ -22,13 +22,60 @@ Aperçus : `index.html` (à ouvrir dans un navigateur) et `img/` (une image par 
   reçoit.
 
 Détails : `docs/specs/sans-reseau.md`. Pour chaque question, la réponse **A** est ma recommandation. Une réponse libre
-est possible. Les questions 16 et 17, ajoutées après l'essai sur émulateur, sont à la fin.
+est possible. Les questions 16 et 17, ajoutées après l'essai sur émulateur, puis 18 à 21, nées des choix du 2026-12-09,
+sont à la fin.
+
+## Choix de l'utilisateur du 2026-12-09
+
+Transmis par la session maître (page de choix du 2026-12-09), tels quels :
+
+1. l'écran d'une position reçue : A, fiche en bas de la carte
+2. par où entre une position : A, les quatre portes
+3. plusieurs positions dans un texte : A, liste avec « Tout enregistrer »
+4. le lien dans le SMS : A, page ToolMap avec heure et altitude
+5. la page et l'ouverture directe : A, la page et son bouton
+6. où trouver « Ma position par SMS » : pas de choix — Partage depuis le bouton en haut à gauche de l'écran
+   uniquement, rien depuis le menu "position"
+7. le secours automatique par SMS : C, non, la version simple suffit
+8. à qui le secours envoie : B, contacts choisis du téléphone
+9. la réception des SMS du groupe : B, toucher le lien seulement
+10. l'alerte au groupe par SMS : A, réglage à part, tout de suite
+11. la licence du code radio : C, MeshCore au lieu de Meshtastic
+12. le matériel pour essayer : A, deux SenseCAP T1000-E
+13. quand la radio envoie : A, toute seule, toujours ou sans serveur
+14. le canal de la radio : A, canal ToolMap du groupe
+15. l'ordre des trois propositions : A, position reçue, SMS, puis radio
+16. le même geste pour enregistrer : A, fenêtre remplie partout
+17. les unités dans le SMS : pas de choix — Le format le plus court en caractères pour la légèreté de transfer,
+    l'application réadapte ensuit au format utilisateur
+
+Sans réponse : Sans réseau 6, Sans réseau 17 (réponses libres, ci-dessus).
+
+**Ce que ces choix retirent** :
+- **pas de secours automatique par SMS** (7 C) : ni réglage « Secours par SMS », ni envoi par ToolMap quand le serveur
+  ne répond plus, ni état « Par SMS » des membres, ni pastille ou notification « secours SMS », ni liaison SMS dans
+  `MeshNode` ;
+- **les SMS vont à des contacts choisis du téléphone, en clair** (8 B) : aucun numéro à donner dans « Ce que les autres
+  voient », pas de message `PHONE` dans le groupe ;
+- **ToolMap ne lit jamais les SMS** (9 B) : pas d'autorisation de lecture (`RECEIVE_SMS`) ; un SMS reçu s'ouvre en
+  touchant son lien ;
+- **l'alerte au groupe par SMS** (10 A) envoyait « aux membres qui ont donné leur numéro » : avec 8 B, personne ne le
+  donne. La session maître pose la question à l'utilisateur ; l'alerte par SMS n'est pas redessinée d'ici là. Si elle
+  reste, c'est elle seule qui demande l'autorisation d'envoyer des SMS et son déblocage sous Android 15 (`n12-8b`) ;
+- **Meshtastic** (11 C) : la partie radio est refaite pour MeshCore (spec § 4) ; les questions dont le sens change sont
+  reposées à la fin (questions 20 et 21) ;
+- l'ordre 15 A sera celui du code, plus tard, sur ordre de la session maître.
+
+Les images des variantes non retenues restent dans `img/`, marquées « non retenu » ici et dans `index.html`.
 
 ## A4 — une position reçue s'ouvre dans ToolMap
 
 ### 1. L'écran d'une position reçue
 
-Images : `img/a4-3a.png`, `img/a4-3b.png`, `img/a4-3c.png` ; aujourd'hui : `img/actuel-fiche-waypoint.png` (modèle de
+**Choix du 2026-12-09 : A**, fiche en bas de la carte.
+
+Images : `img/a4-3a.png` (retenu), `img/a4-3b.png` et `img/a4-3c.png` (non retenus ; la fenêtre de `a4-3c` reste celle
+qu'ouvre « Enregistrer comme waypoint… », question 16) ; aujourd'hui : `img/actuel-fiche-waypoint.png` (modèle de
 A), `img/actuel-nouveau-waypoint.png` (modèle de C).
 
 La carte s'ouvre centrée sur la position, avec un repère provisoire : rien n'est enregistré sans le demander. Dans les
@@ -45,7 +92,9 @@ question 16 pour « Recherche »).
 
 ### 2. Par où une position reçue entre dans ToolMap
 
-Images : `img/a4-2a.png`, `img/a4-2b.png`, `img/a4-2c.png`, `img/a4-2d.png` ; aujourd'hui :
+**Choix du 2026-12-09 : A**, les quatre portes.
+
+Images (retenues) : `img/a4-2a.png`, `img/a4-2b.png`, `img/a4-2c.png`, `img/a4-2d.png` ; aujourd'hui :
 `img/actuel-recherche-coordonnees.png` et `img/actuel-recherche-phrase.png`.
 
 Aujourd'hui, il faut copier le message, ouvrir ToolMap ▸ onglet Traces ▸ champ « Lieu, trace ou waypoint » (il ouvre
@@ -61,7 +110,9 @@ liens `toolmap://` : d'où plusieurs portes.
 
 ### 3. Plusieurs positions dans un même texte
 
-Images : `img/a4-4a.png` (plusieurs positions), `img/a4-4b.png` (aucune, ou un lien raccourci).
+**Choix du 2026-12-09 : A**, liste avec « Tout enregistrer ».
+
+Images (retenues) : `img/a4-4a.png` (plusieurs positions), `img/a4-4b.png` (aucune, ou un lien raccourci).
 - **A (recommandé)** : une liste numérotée comme les repères de la carte ; toucher une ligne ouvre la fiche du point ;
   « Tout enregistrer » crée un waypoint par position, nommé par le mot qui la précède (dans l'image : « Parking »,
   « télésiège », « lac »).
@@ -75,7 +126,10 @@ ligne avant « Valider ») et, pour un lien raccourci de Google Maps, de l'ouvri
 
 ### 4. Le lien dans le SMS de la version simple
 
-Images : `img/n12-2.png` (le SMS préparé), `img/n12-3.png` (les cinq formes ci-dessous, lettres A à E, telles que les
+**Choix du 2026-12-09 : A**, page ToolMap avec heure et altitude. Avec la note de la question 17, le message n'est plus que ce
+lien (`img/n12-2.png`, 70 caractères) : la phrase qui le précédait n'est pas retenue (`img/n12-2-avant.png`).
+
+Images : `img/n12-2-avant.png` (le SMS préparé, non retenu), `img/n12-3.png` (non retenu : les cinq formes ci-dessous, lettres A à E, telles que les
 reçoit le destinataire), `img/n12-4.png` (la page du lien).
 
 Le message : « Ma position à 14h32 : 45.09210, 6.07030 (alt. 1824 m, précision 5 m). », puis le lien. L'heure s'écrit
@@ -97,7 +151,9 @@ l'application ; les unités du SMS : question 17. Longueurs mesurées par `tools
 
 ### 5. La page du lien et l'ouverture directe dans ToolMap
 
-Images : `img/n12-4.png` (la page), `img/n12-5.png` (la fiche de ToolMap, ouverte par « Ouvrir dans ToolMap »).
+**Choix du 2026-12-09 : A**, la page et son bouton. La page `/g` (secours par SMS) n'a plus lieu d'être (question 7, C).
+
+Images (retenues) : `img/n12-4.png` (la page), `img/n12-5.png` (la fiche de ToolMap, ouverte par « Ouvrir dans ToolMap »).
 
 Les réponses A et B de la question 4 demandent une petite page publiée par GitHub Pages
 (`https://jrrocks.github.io/ToolMap/p`, et `/g` pour le secours par SMS). GitHub Pages n'est pas activé sur le dépôt : il
@@ -115,7 +171,13 @@ fiche d'un waypoint.
 
 ### 6. Où trouver « Ma position par SMS »
 
-Images : `img/n12-1.png`, `img/n12-1b.png`, `img/n12-7a.png` ; aujourd'hui : `img/actuel-positionnement.png`,
+**Choix du 2026-12-09 : pas de choix**, une note : « Partage depuis le bouton en haut à gauche de l'écran uniquement, rien depuis
+le menu "position" ». En haut à gauche de la carte, c'est la boîte des coordonnées ; le menu « position », le panneau
+« Positionnement » du bouton Position. Proposé : une ligne « Ma position par SMS » dans le menu de la boîte, sous
+« Partager cette position » ; elle ouvre l'écran du SMS avec la position du GPS ; le panneau ne change pas
+(`img/n12-1c.png`, à côté de `img/actuel-pastille-coordonnees.png`). Ce que la note laisse ouvert : questions 18 et 19.
+
+Images d'avant : `img/n12-1.png` et `img/n12-1b.png` (non retenus), `img/n12-7a.png` (question 18) ; aujourd'hui : `img/actuel-positionnement.png`,
 `img/actuel-pastille-coordonnees.png`, `img/actuel-menu-point-central.png`.
 
 Deux menus partagent déjà des coordonnées, en texte seul, sans altitude ni lien : la boîte des coordonnées (en haut à
@@ -133,6 +195,9 @@ choisi.
   destinataires récents, pas de compte des caractères).
 
 ### 7. Le secours automatique par SMS dans un groupe
+
+**Choix du 2026-12-09 : C**, non, la version simple suffit. Non retenus : `n12-6b`, `n12-7b` (et `n12-7b-sombre`), `n12-7c`,
+`n12-7d` ; `n12-7a` (la carte et son bouton) : question 18 ; `n12-8a` et `n12-8b` : en attente de la question 10.
 
 Images : `img/n12-6b.png` (les réglages ; aujourd'hui : `img/actuel-reglages-partage.png`), `img/n12-7b.png` (A),
 `img/n12-7c.png` (B), `img/n12-7a.png` (C), `img/n12-7d.png` (la pastille de la carte et la notification pendant le
@@ -162,7 +227,9 @@ gestes, guidés par ToolMap, `n12-8b` ; à vérifier sur un téléphone).
 
 ### 8. À qui le secours par SMS envoie
 
-Images : `img/n12-6b.png` (« Envoyer à »), `img/n12-6c.png` (le numéro).
+**Choix du 2026-12-09 : B**, contacts choisis du téléphone : en clair, pas de numéro des membres.
+
+Images (non retenues) : `img/n12-6b.png` (« Envoyer à »), `img/n12-6c.png` (le numéro).
 - **A (recommandé)** : aux membres du groupe qui ont donné leur numéro. Le numéro est facultatif (un champ sous « Votre
   nom », dans « Ce que les autres voient », `n12-6c`) et circule chiffré dans le groupe, comme le nom et la photo,
   jamais en clair sur le serveur. Chacun coche à qui il envoie ; un membre sans numéro reste dans le groupe, mais ne
@@ -173,7 +240,9 @@ Images : `img/n12-6b.png` (« Envoyer à »), `img/n12-6c.png` (le numéro).
 
 ### 9. La réception des SMS du groupe
 
-Images : `img/n12-6b.png` (« Lire les SMS de position du groupe »), `img/n12-7b.png` (les membres « Par SMS »).
+**Choix du 2026-12-09 : B**, toucher le lien seulement : ToolMap ne lit jamais les SMS.
+
+Images (non retenues) : `img/n12-6b.png` (« Lire les SMS de position du groupe »), `img/n12-7b.png` (les membres « Par SMS »).
 - **A (recommandé)** : les deux : toucher le lien du SMS ouvre toujours la position dans ToolMap (aucune autorisation) ;
   un réglage « Lire les SMS de position du groupe » les lit tout seul, sans toucher (autorisation « SMS », même blocage
   qu'à la question 7).
@@ -182,7 +251,12 @@ Images : `img/n12-6b.png` (« Lire les SMS de position du groupe »), `img/n12-7
 
 ### 10. L'alerte au groupe par SMS
 
-Image : `img/n12-6b.png` (« Alerte au groupe aussi par SMS »).
+**Choix du 2026-12-09 : A**, réglage à part, tout de suite. En attente : la réponse A envoie « aux membres qui ont donné leur
+numéro », et avec la réponse 8 B personne ne le donne ; la session maître pose la question à l'utilisateur (contacts
+choisis, ou membres). L'alerte par SMS n'est pas redessinée d'ici là ; si elle reste, c'est elle seule qui demande
+l'autorisation d'envoyer des SMS et son déblocage sous Android 15 (`n12-8a`, `n12-8b`).
+
+Image (non retenue) : `img/n12-6b.png` (« Alerte au groupe aussi par SMS »).
 - **A (recommandé)** : un réglage à part, qui ne dépend pas du secours par SMS (il marche même si le secours est
   éteint) : l'alerte part aussi par SMS, tout de suite, même si le serveur répond, aux membres qui ont donné leur
   numéro ; puis avec chaque position tant qu'elle dure ; sa fin aussi. 1 SMS par envoi (2 avec un texte). Même
@@ -190,7 +264,11 @@ Image : `img/n12-6b.png` (« Alerte au groupe aussi par SMS »).
 - **B** : par SMS seulement quand le serveur ne répond pas, avec le secours par SMS (pas de réglage à part).
 - **C** : jamais par SMS.
 
-## I1 — radios LoRa Meshtastic
+## I1 — radios LoRa Meshtastic (questions du 2026-12-08)
+
+Le 2026-12-09, l'utilisateur a choisi MeshCore (question 11, C) : la partie radio est refaite pour MeshCore (spec § 4,
+écrans 11 à 14 de `index.html`) ; les questions dont le sens change sont reposées à la fin (questions 20 et 21).
+Le texte ci-dessous est celui du 2026-12-08, pour Meshtastic.
 
 Depuis juillet 2026 (version 2.8.0), l'application Meshtastic n'ouvre plus ses radios aux autres applications : ToolMap
 devrait leur parler lui-même en Bluetooth. Une radio n'accepte qu'un téléphone à la fois : quand ToolMap y est relié,
@@ -198,6 +276,8 @@ l'application Meshtastic ne l'est pas. La radio se règle dans « Réglages du p
 (`img/i1-1.png`). Détails : spec § 4.
 
 ### 11. La licence du code qui parle aux radios
+
+**Choix du 2026-12-09 : C**, MeshCore au lieu de Meshtastic.
 
 Pas d'image (spec § 4.3).
 
@@ -213,7 +293,10 @@ n'embarque que du code sous licences permissives.
 
 ### 12. Le matériel pour essayer
 
-Image : `img/i1-1.png` (ce qu'il faut).
+**Choix du 2026-12-09 : A**, deux SenseCAP T1000-E. Avec MeshCore, le T1000-E est pris en charge (version « for MeshCore »,
+ou reprogrammé) ; ce qui change, les relais : question 20.
+
+Image (refaite pour MeshCore le 2026-12-09) : `img/i1-1.png` (ce qu'il faut).
 
 Il faut deux radios 868 MHz (Europe) et deux téléphones Android.
 - **A (recommandé)** : deux Seeed SenseCAP T1000-E (40 à 55 € chacune) : format carte de crédit, GPS, batterie, étanche,
@@ -225,8 +308,11 @@ Il faut deux radios 868 MHz (Europe) et deux téléphones Android.
 
 ### 13. Quand ToolMap envoie par la radio
 
-Images : `img/i1-4.png` (la page de la radio : « Envoyer ma position par la radio »), `img/i1-5.png` (A et B),
-`img/i1-5c.png` (C).
+**Choix du 2026-12-09 : A**, toute seule, toujours ou sans serveur. Avec MeshCore, le rythme et ce qu'il coûte aux relais :
+question 21.
+
+Images (refaites pour MeshCore le 2026-12-09 ; `i1-5c` non retenu) : `img/i1-4.png` (la page de la radio : « Envoyer ma
+position par la radio »), `img/i1-5.png` (A et B), `img/i1-5c.png` (C).
 
 Une position toutes les 2 min au plus, si l'on a bougé de plus de 25 m, et au moins toutes les 10 min. Votre radio émet
 alors ≈ 1 % de l'heure (limite légale : 10 %) ; mais le canal est partagé : plus souvent, un groupe de 5 radios
@@ -241,7 +327,10 @@ dépasserait 25 % du canal, et les radios retarderaient leurs envois (spec § 4.
 
 ### 14. Le canal de la radio
 
-Image : `img/i1-4.png` (« Canal « ToolMap » du groupe »).
+**Choix du 2026-12-09 : A**, canal ToolMap du groupe : avec MeshCore, un canal privé de la radio, dont la clé (16 octets) vient
+de celle du groupe (spec § 4).
+
+Image (refaite pour MeshCore le 2026-12-09) : `img/i1-4.png` (« Canal « ToolMap » du groupe »).
 - **A (recommandé)** : ToolMap ajoute à la radio un canal « ToolMap » dont la clé vient de celle du groupe : les radios
   des membres le partagent sans rien régler ; les autres radios relaient sans pouvoir lire. Les positions restent en plus
   chiffrées par ToolMap.
@@ -254,6 +343,9 @@ Image : `img/i1-4.png` (« Canal « ToolMap » du groupe »).
 
 ### 15. Dans quel ordre
 
+**Choix du 2026-12-09 : A**, position reçue, SMS, puis radio. Ce sera l'ordre du code, plus tard, sur ordre de la session maître ;
+avec 7 C, la partie SMS se réduit à la version simple (P41.9.1 à P41.9.3) et, si elle reste, à l'alerte par SMS.
+
 Pas d'image.
 - **A (recommandé)** : d'abord la position reçue (P41.10), puis la version simple du SMS (P41.9.1 à P41.9.3), puis le
   secours automatique (P41.9.4 à P41.9.8) ; la radio (P41.11) après l'achat des radios et un premier essai entre deux
@@ -264,6 +356,8 @@ Pas d'image.
 ## Ajoutées après l'essai sur émulateur
 
 ### 16. (A4) « Enregistrer comme waypoint » : le même geste partout
+
+**Choix du 2026-12-09 : A**, fenêtre remplie partout.
 
 Images : `img/actuel-recherche-coordonnees.png` (aujourd'hui), `img/a4-2d.png` (proposé), `img/a4-3c.png` (la fenêtre
 remplie) ; capture `p41-captures/waypoint-ici-message.jpg` (« Waypoint ici » aujourd'hui).
@@ -286,7 +380,18 @@ La fiche proposée pour une position reçue (question 1) ouvre au contraire « N
 
 ### 17. (N12) Les unités dans le SMS
 
-Images : `img/n12-2.png` (le message) ; aujourd'hui : Réglages ▸ Unités (« Format de position », « Unité de
+**Choix du 2026-12-09 : pas de choix**, une note : « Le format le plus court en caractères pour la légèreté de transfer,
+l'application réadapte ensuit au format utilisateur ». Proposé : le message n'est plus que le lien de la page
+(question 4, A), 70 caractères (76 au pire) au lieu de 140, toujours 1 SMS (`img/n12-2.png`, à côté de
+`img/n12-2-avant.png`). Le lien porte la position en degrés décimaux à 5 décimales, l'altitude et la précision en
+mètres, l'heure en secondes Unix : le même quels que soient les réglages de l'expéditeur. Le destinataire qui a ToolMap
+voit la fiche dans ses propres réglages ; un contact sans ToolMap (8 B) lit le SMS, où les coordonnées se lisent
+(« 45.09210,6.07030 »), puis, en touchant le lien (avec des données), la page : coordonnées, « 1824 m · relevée à 14:32
+· ± 5 m » (`img/n12-3b.png`, `img/n12-4.png`). Sans données, il ne lui reste que les deux nombres du lien. Mesures
+(`tools/sans-reseau/longueurs.py`) : « Ma position : » et lien, 84 ; lien sans « https:// », 62, mais cliquable ou non
+selon l'application (à essayer sur un téléphone) : la proposition garde « https:// ».
+
+Images d'avant : `img/n12-2-avant.png` (le message) ; aujourd'hui : Réglages ▸ Unités (« Format de position », « Unité de
 distance » ; capture `docs/previews/p41-captures/reglages-unites.jpg`).
 
 ToolMap écrit les positions dans le format choisi (degrés décimaux, degrés et minutes, degrés, minutes et secondes, UTM,
@@ -301,9 +406,78 @@ mesurées par `tools/sans-reseau/longueurs.py`.
 - **C** : degrés décimaux, plus le format choisi s'il est autre (« (UTM 32T 269465 E 4997358 N) ») : 169 caractères,
   2 SMS.
 
+## Questions nouvelles du 2026-12-09
+
+### 18. (N12) La carte « Serveur injoignable » et le SMS
+
+Images : `img/n12-7e.png` (A), `img/n12-7a.png` (B) ; aujourd'hui : `img/actuel-partage-groupe.png`.
+
+La carte orange « Serveur injoignable » est retenue (question 7, C), avec le bouton « Envoyer ma position par SMS »
+proposé le 2026-12-08. La note de la question 6 dit « uniquement » depuis la boîte des coordonnées, et l'écran du partage
+s'ouvre depuis le panneau « Positionnement ».
+- **A (recommandé)** : la carte dit où trouver l'envoi, sans bouton : « Les autres membres ne reçoivent plus votre
+  position. Pour l'envoyer par SMS : touchez les coordonnées en haut à gauche de la carte. » (`n12-7e`). Un seul chemin,
+  comme le dit la note.
+- **B** : la carte garde son bouton « Envoyer ma position par SMS », qui ouvre le même écran du SMS (`n12-7a`) : un
+  second chemin, là où il sert le plus.
+- **C** : la carte ne parle pas du SMS (« Les autres membres ne reçoivent plus votre position. »).
+
+### 19. (N12) Les deux « Partager » d'aujourd'hui
+
+Images : `img/actuel-pastille-coordonnees.png`, `img/actuel-menu-point-central.png`, `img/n12-1c.png`.
+
+« Partager cette position » (boîte des coordonnées) et « Partager » (point central) envoient aujourd'hui les coordonnées
+du centre de la carte ou du point touché, en texte, dans le format choisi, sans lien (« 45.95600, 6.81020 »).
+- **A (recommandé)** : ils ne changent pas. Ils partagent un point de la carte, pas la position du GPS : « Ma position
+  par SMS » est l'autre ligne du menu de la boîte.
+- **B** : ils envoient le lien de la page, comme le SMS (70 caractères, avec le point au lieu de la position du GPS, sans
+  heure ni précision) : le destinataire ouvre la page ou ToolMap.
+- **C** : « Partager cette position » quitte le menu de la boîte, où « Ma position par SMS » suffit ; « Partager » du
+  point central ne change pas.
+
+### 20. (I1) Le matériel pour essayer, avec MeshCore : un relais ?
+
+Images : `img/i1-6.png` (le terrain), `img/i1-1.png` (ce qu'il faut).
+
+La question 12 a retenu deux SenseCAP T1000-E. Avec MeshCore (question 11, C), le T1000-E est pris en charge : Seeed vend
+une version « for MeshCore » (39,90 $ hors taxes, prix relevé dans un extrait), et une version Meshtastic se reprogramme
+depuis un ordinateur (Chrome ou Edge, `flasher.meshcore.io` ; spec § 4.5). Mais **les radios des randonneurs ne se
+relaient pas** : deux T1000-E se parlent à portée directe (2 à 5 km d'après Seeed, plus loin à vue), pas derrière une
+crête ; au-delà, il faut un relais fixe en hauteur. Pour le code de ToolMap, un relais ne change rien ; il change la
+portée sur le terrain.
+- **A (recommandé)** : deux T1000-E « for MeshCore », sans relais pour commencer : tout le code s'essaie à portée
+  directe ; un relais public proche, s'il y en a un (carte `map.meshcore.io`), sert à l'essai par les relais.
+- **B** : A, plus un relais fixe à soi, solaire (Seeed SenseCAP Solar Node P1-Pro « for MeshCore », ≈ 94 $ en kit),
+  posé en hauteur pour l'essai derrière un relief.
+- **C** : trois T1000-E, dont un reprogrammé en relais (≈ 40 $ de plus ; plus de Bluetooth une fois relais, il se règle
+  par câble USB ; ≈ 2 jours de batterie annoncés).
+
+### 21. (I1) Par où passent les positions : les relais de MeshCore
+
+Images : `img/i1-6.png` (les trois façons, sur le terrain), `img/i1-4.png` et `img/i1-5.png` (A).
+
+La question 13 a retenu A : la radio envoie toute seule, « Toujours » ou « Sans serveur », toutes les 2 min si l'on a
+bougé. Avec Meshtastic, toutes les radios relaient. Avec MeshCore, seuls les relais fixes relaient, et une trame « par les
+relais » (« flood ») va de relais en relais sur tout le réseau public : des relais posés par des particuliers, que les
+communautés française et suisse limitent à 10 % du temps d'émission. MeshCore n'a pas de partage de position
+périodique : ses radios ne s'annoncent que quand on le demande. Une position dure 0,63 s à l'antenne (0,90 s en CR 4/8 ;
+spec § 4.3, `tools/sans-reseau/temps-antenne.py`).
+- **A (recommandé)** : les positions automatiques partent **sans relais** : seules les radios à portée directe les
+  reçoivent, rien ne charge le réseau public (5 radios toutes les 2 min : 2,6 % du canal près du groupe). L'alerte, sa
+  fin et « Envoyer par les relais » (bouton de la carte de la radio, `i1-5`) passent **par les relais** : elles vont loin
+  là où il y a un relais.
+- **B** : tout passe par les relais, positions comprises : la plus grande portée là où il y a des relais ; mais chaque
+  relais qui entend le groupe (5 radios, toutes les 2 min) émet 95 s par heure pour lui (26 % de ce qu'il peut émettre à
+  10 %), et le flood continue de relais en relais.
+- **C** : « relais hors réseau » : les radios du groupe se relaient entre elles (mode de MeshCore 1.13 et plus, sur
+  869,495 MHz) : une chaîne de randonneurs porte plus loin, à l'écart du réseau public ; aucun relais public n'entend le
+  groupe ni ne l'aide ; jusqu'à 13,2 % du canal près du groupe ; ToolMap change le réglage de la radio (et le rétablit
+  quand on l'oublie).
+
 ## Thème sombre (pas une question)
 
-Images : `img/actuel-positionnement-sombre.png` (aujourd'hui), `img/n12-5-sombre.png`, `img/n12-7b-sombre.png`,
-`img/i1-5-sombre.png`. Les éléments nouveaux prennent les couleurs de nuit de l'application : fiche et tuiles pétrole
-foncé, carte orange en brun foncé à texte ambre (comme la carte « Batterie » la nuit), carte bleue de la radio en
-pétrole à texte bleu très clair. Le tableau des couleurs est sous l'écran 15 de `index.html`.
+Images : `img/actuel-positionnement-sombre.png` (aujourd'hui), `img/n12-5-sombre.png`, `img/n12-7b-sombre.png` (non retenu,
+question 7, C), `img/i1-5-sombre.png` (refait pour MeshCore). Les éléments nouveaux prennent les couleurs de nuit de
+l'application : fiche et tuiles pétrole foncé, carte orange en brun foncé à texte ambre (comme la carte « Batterie » la
+nuit ; celle du serveur injoignable, question 18), carte bleue de la radio en pétrole à texte bleu très clair. Le tableau
+des couleurs est sous l'écran 15 de `index.html`.
