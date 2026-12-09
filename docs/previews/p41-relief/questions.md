@@ -19,9 +19,9 @@ vallée de Chamonix, lieu public choisi pour son relief, le mardi 8 décembre 20
 public) qui montraient le SCAN 25 de l'IGN : elles sont **retirées** (choix de l'utilisateur du 2026-12-09 sur les
 licences des cartes, mot pour mot : « 1. les images avec le SCAN 25 : a, retirer, refaire sur cartes libres »). L'état
 actuel et la variante retenue (b) sont **refaits sur OpenStreetMap** le 2026-12-09 (images 16, 18, 21, 23 et 25, sur des
-captures de la session maître) ; a et c, non retenues, ne le sont pas. Les chiffres écrits sous la question 9 sont ceux
-des captures retirées ; refaits sur OpenStreetMap : spécification § 10. Spécification :
-`docs/specs/relief-soleil-vue.md`.
+captures de la session maître), montrés à l'utilisateur sans choix ; a et c, non retenues, ne le sont pas. Les chiffres
+écrits sous la question 9 sont ceux des captures retirées ; refaits sur OpenStreetMap : spécification § 10.
+Spécification : `docs/specs/relief-soleil-vue.md`.
 
 Pour chaque question, la réponse recommandée est la première (a).
 
@@ -159,16 +159,16 @@ Le favori « Rando Hiver » montre la couche IGN Pentes : jaune de 30 à 35°, o
 violet au-delà (image 16 à 100 % ; image 23 à 30 %, son réglage dans le favori). L'ombre, l'orange du soleil de face
 (2 b) et la sarcelle du visible (4 a) se posent sur les cartes : par-dessus ces couleurs, elles en changent le sens.
 Images 16 à 25 : le 8 décembre à 11:00 ; vue depuis 1570 m, rayon 2 km.
-- **a (recommandé) : les couches de pentes restent au-dessus de l'ombre, de l'orange et du visible** (images 17 et
-  20 ; à 30 %, image 24). À 100 %, l'intérieur des plages garde sa couleur ; leurs bords, où la couche ne couvre la
-  carte qu'en partie, prennent une part de l'ombre ou du visible. À l'ombre, 19 % des points jaunes ne se lisent plus
-  comme du jaune, 6 % des orange, 1 % des rouges et des violets, tous au bord d'une plage ; les autres points que la
-  couche colore (bords et mélanges de deux plages : 37 % du nombre des points des plages) s'assombrissent de 6 en
-  moyenne. À 30 %, l'ombre se voit à travers le voile des pentes, et deux plages voisines restent au moins aussi
-  distinctes qu'avant ; sous l'orange, elles se rapprochent un peu, et dans le visible le jaune se rapproche de
-  l'orange (tableau ci-dessous). Le panneau le dit : « IGN Pentes reste au-dessus de l'ombre et du soleil de face. »
-  (onglet Vue : « … du visible coloré. »), avec « Masquer », qui cache la couche tant que l'outil est ouvert, sans
-  changer le favori.
+- **a (recommandé) : les couches de pentes restent au-dessus de l'ombre, de l'orange et du visible** (images 17 et 20,
+  retirées ; à 30 %, image 24, retirée). À 100 %, l'intérieur des plages garde sa couleur ; leurs bords, où la couche ne
+  couvre la carte qu'en partie, prennent une part de l'ombre ou du visible. À l'ombre, 19 % des points jaunes ne se
+  lisent plus comme du jaune, 6 % des orange, 1 % des rouges et des violets, tous au bord d'une plage ; les autres
+  points que la couche colore (bords et mélanges de deux plages : 37 % du nombre des points des plages) s'assombrissent
+  de 6 en moyenne. À 30 %, l'ombre se voit à travers le voile des pentes, et deux plages voisines restent au moins aussi
+  distinctes qu'avant ; sous l'orange, elles se rapprochent un peu, et dans le visible le jaune se rapproche de l'orange
+  (tableau ci-dessous). Le panneau le dit : « IGN Pentes reste au-dessus de l'ombre et du soleil de face. » (onglet
+  Vue : « … du visible coloré. »), avec « Masquer », qui cache la couche tant que l'outil est ouvert, sans changer le
+  favori.
   **Risque, à 30 % : l'orange imite le voile d'une pente.** Hors des plages, sous l'orange, un point de carte sur
   quatre (26 %) prend la teinte du voile de 35–40° : c'est un point dont le voile le plus proche est celui de
   35–40°, à moins de 12 (1 % sans l'outil) ; pour 2,4 %, ce voile est même plus près que la carte (aucun sans
@@ -178,22 +178,22 @@ Images 16 à 25 : le 8 décembre à 11:00 ; vue depuis 1570 m, rayon 2 km.
   tenant, mais à 100 % plus aucune pente à l'ombre ou dans le visible ne ressemble à la légende, et au soleil de face
   23 % du rouge (40–45°) se lit comme l'orange (35–40°) : la pente paraît moins raide qu'elle n'est. À 30 %, deux
   plages voisines se rapprochent (à l'ombre, de 13 à 9 pour 35–40° et 40–45°).
-- c : comme a, et l'ombre (ou le visible) hachurée par-dessus les pentes (images 19 et 22) : l'ombre se voit partout ;
-  entre les traits, la couleur de la pente reste ; sur les traits, elle change (loin des bords des plages, 22 à 26 %
-  des points à l'ombre, 20 à 26 % dans le visible, sur les images 19 et 22). Le panneau a sa note à lui, **sans
-  « Masquer »** (les traits montrent déjà l'ombre sur la couche) : « Sur IGN Pentes, l'ombre est hachurée : la pente
-  reste lisible entre les traits. » (onglet Vue : « Sur IGN Pentes, le visible est hachuré : la pente reste lisible
-  entre les traits. »).
+- c : comme a, et l'ombre (ou le visible) hachurée par-dessus les pentes (images 19 et 22, retirées) : l'ombre se voit
+  partout ; entre les traits, la couleur de la pente reste ; sur les traits, elle change (loin des bords des plages, 22
+  à 26 % des points à l'ombre, 20 à 26 % dans le visible, sur les images 19 et 22, retirées). Le panneau a sa note à
+  lui, **sans « Masquer »** (les traits montrent déjà l'ombre sur la couche) : « Sur IGN Pentes, l'ombre est hachurée :
+  la pente reste lisible entre les traits. » (onglet Vue : « Sur IGN Pentes, le visible est hachuré : la pente reste
+  lisible entre les traits. »).
 
 La même règle vaudra pour les niveaux de risque que propose la session « Pente, avalanche, zone et saison » (jaune,
 orange, rouge).
 
-Mesuré sur la capture à 100 % (image 16) et sur chaque variante calculée : sur les points de chaque plage que l'ombre,
-l'orange ou le visible recouvrent, l'écart de couleur avant / après (CIEDE2000 ; au-delà de 2, il se voit) et la part
-des points qui ne se lisent plus comme leur plage (plus aucune couleur de la légende à moins de 12, ou celle d'une
-autre plage) ; sur les **bords** (les points que la couche colore, à plus de 15 de la carte sans elle, sans qu'ils se
-lisent comme une plage), l'écart et la part assombrie ou teintée de plus de 5. À 11:00, l'ombre recouvre 58 à 68 % des
-points de chaque plage, le soleil de face 14 à 20 %, le visible 9 à 16 %.
+Mesuré sur la capture à 100 % (image 16, capture retirée) et sur chaque variante calculée : sur les points de chaque
+plage que l'ombre, l'orange ou le visible recouvrent, l'écart de couleur avant / après (CIEDE2000 ; au-delà de 2, il se
+voit) et la part des points qui ne se lisent plus comme leur plage (plus aucune couleur de la légende à moins de 12, ou
+celle d'une autre plage) ; sur les **bords** (les points que la couche colore, à plus de 15 de la carte sans elle, sans
+qu'ils se lisent comme une plage), l'écart et la part assombrie ou teintée de plus de 5. À 11:00, l'ombre recouvre 58 à
+68 % des points de chaque plage, le soleil de face 14 à 20 %, le visible 9 à 16 %.
 
 | Plage | a, ombre | a, soleil de face | a, visible | b, ombre | b, soleil de face | b, visible | c, ombre | c, visible |
 |---|---|---|---|---|---|---|---|---|
@@ -255,3 +255,9 @@ avec elles (spécification § 10) : au soleil de face, 18 % du rouge lu comme l'
 | 23-pentes30-actuel | 9, refaite sur OpenStreetMap le 2026-12-09 : aujourd'hui, IGN Pentes à 30 %, son réglage dans le favori. |
 | 25-pentes30-soleil-B | 9 b, retenue, refaite sur OpenStreetMap le 2026-12-09 : onglet Soleil à 30 % ; l'ombre et l'orange par-dessus le voile. |
 | 17, 19, 20, 22, 24 | Retirées le 2026-12-09 avec les autres (SCAN 25 de l'IGN sur les captures) et non refaites : a et c, non retenues. |
+
+Crédits des cartes des images 16, 18, 21, 23 et 25 (sources intégrées, `core/src/main/resources/builtin-sources.aqx`) :
+OpenStreetMap : « © les contributeurs d'OpenStreetMap » ; SnowBase Map et Pistes Layer : « contributeurs OpenStreetMap
+(CC-BY-SA) » ; traces de ski : « PETZL » ; IGN Pentes : « IGN ». Ils sont écrits sous chaque écran de la page : les
+captures n'en portent pas, l'application n'affiche ses crédits que 4 secondes. Le relief des images 01 à 15 et l'ombre,
+l'orange et le visible de 18, 21 et 25 sont calculés sur les altitudes Terrarium (Mapzen, AWS Open Data Terrain Tiles).

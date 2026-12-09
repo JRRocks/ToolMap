@@ -1,17 +1,16 @@
 # Soleil, ombre du relief et ce qu'on voit d'ici (P41.4, P41.5)
 
-> **Statut : conception prête** (session cloud `p41-relief`, 2026-12-08 et 2026-12-09), en attente des choix de
-> l'utilisateur sur les aperçus de la question 9 refaits sur OpenStreetMap (16, 18, 21, 23 et 25, § 6.2), que la session
-> maître lui montre sur sa page de choix, puis du feu vert de la session maître pour le code. Les choix de l'utilisateur
-> du 2026-12-08 et du 2026-12-09 (`docs/previews/p41-relief/questions.md`, réponses écrites mot pour mot sous chaque
-> question) sont la conception décrite ici : ligne « Soleil et vue d'ici » du menu d'un point (1 b), ombre et pentes au
-> soleil en orange (2 b), bande d'horizon (3 a, confirmée le 2026-12-09 : « a, garder la bande d’horizon »), visible
-> coloré (4 a), une personne visée (5 a), dernier soleil derrière les crêtes pour l'alerte de demi-tour (6 c), ligne
-> « Altitudes (soleil, vue) » d'« Enregistrer une zone » (7 a, 2026-12-09, § 9), altitude connue du point (8 a), et
-> l'ombre, l'orange et le visible par-dessus les couches de pentes (9 b, 2026-12-09 : « b, tout au-dessus », § 6.2).
-> Leurs couleurs et leurs libellés pour la pastille « Légende » commune : § 13. Rien n'est codé dans l'application. Le
-> prototype qui a servi aux mesures est dans `tools/relief/` (Python, Rust et Java, hors du build). Propositions N3 et
-> N6 de `docs/plan-propositions-2026-12.md` § 3.3.
+> **Statut : conception arrêtée** (session cloud `p41-relief`, 2026-12-08 et 2026-12-09), en attente du feu vert de la
+> session maître pour le code ; aperçus 16, 18, 21, 23 et 25 refaits sur OpenStreetMap, montrés à l'utilisateur sans
+> choix (§ 6.2). Les choix de l'utilisateur du 2026-12-08 et du 2026-12-09 (`docs/previews/p41-relief/questions.md`,
+> réponses écrites mot pour mot sous chaque question) sont la conception décrite ici : ligne « Soleil et vue d'ici » du
+> menu d'un point (1 b), ombre et pentes au soleil en orange (2 b), bande d'horizon (3 a, confirmée le 2026-12-09 : « a,
+> garder la bande d’horizon »), visible coloré (4 a), une personne visée (5 a), dernier soleil derrière les crêtes pour
+> l'alerte de demi-tour (6 c), ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » (7 a, 2026-12-09, § 9),
+> altitude connue du point (8 a), et l'ombre, l'orange et le visible par-dessus les couches de pentes (9 b, 2026-12-09 :
+> « b, tout au-dessus », § 6.2). Leurs couleurs et leurs libellés pour la pastille « Légende » commune : § 13. Rien
+> n'est codé dans l'application. Le prototype qui a servi aux mesures est dans `tools/relief/` (Python, Rust et Java,
+> hors du build). Propositions N3 et N6 de `docs/plan-propositions-2026-12.md` § 3.3.
 
 ## 1. Ce que l'utilisateur obtient
 

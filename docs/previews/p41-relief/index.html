@@ -23,6 +23,8 @@
   section { width: 412px; margin: 0 0 28px; }
   .cap { height: 64px; box-sizing: border-box; padding: 9px 4px 0; color: #122027; font-size: 15px; font-weight: 500; line-height: 1.3; }
   .cap small { display: block; font-size: 12.5px; font-weight: 400; color: #506169; }
+  .cap.l3 { height: 80px; }
+  .credit { height: 56px; box-sizing: border-box; padding: 6px 4px 0; font-size: 11.5px; line-height: 1.35; color: #506169; }
   .screen { width: 412px; height: 892px; position: relative; overflow: hidden; background: #E6E1D3; }
   .render { position: absolute; left: 0; width: 412px; }
   .map { position: absolute; inset: 0; background-size: 412px 892px; background-repeat: no-repeat; }
@@ -171,12 +173,13 @@
   Aperçus de la session de conception <code>p41-relief</code> (2026-12-08). Les écrans « Aujourd'hui » sont les
   rendus de l'application (tests Robolectric), les autres des reconstitutions fidèles du code Compose avec le
   changement proposé (encadré orange pointillé). <b>Le fond de carte est simulé</b> : relief ombré et courbes de niveau
-  calculés à partir des altitudes Terrarium, sans les cartes réelles. En revanche <b>les ombres, les heures et le champ de
+  calculés à partir des altitudes Terrarium (Mapzen, AWS Open Data Terrain Tiles), sans les cartes réelles. En revanche <b>les ombres, les heures et le champ de
   vision sont réellement calculés</b> par le prototype (<code>tools/relief/make_previews.py</code>) sur le relief de la vallée de
   Chamonix (lieu public choisi pour son relief), le mardi 8 décembre 2026. Les aperçus 16, 18, 21, 23 et 25 (question 9) sont
   posés sur des captures de l'application sur OpenStreetMap (refaites le 2026-12-09 : le SCAN 25 de l'IGN est retiré),
   montrées en entier, barre du bas comprise ; l'outil ouvert, les boutons ⇄ + − y sont relevés au-dessus du panneau comme
-  dans l'application, et leur place sur la carte est comblée depuis ses bords. Les légendes disent la variante
+  dans l'application, et leur place sur la carte est comblée depuis ses bords. Leurs cartes sont créditées sous chaque
+  écran (l'application n'affiche ses crédits que quelques secondes). Les légendes disent la variante
   <b>retenue</b> par l'utilisateur les 2026-12-08 et 2026-12-09 (choix 1 b, 2 b, 3 a, 4 a ; 9 b).
   <table>
     <tr><td><b>1 à 5</b></td><td>Où vivent les outils : aujourd'hui, puis les variantes A (icône dans le menu d'un point), B (ligne « Soleil et vue d'ici », retenue), C (tuile du menu principal).</td></tr>
@@ -434,49 +437,54 @@
 
 <!-- 16. Question 9, today: IGN Pentes in the favourite, on OpenStreetMap (capture) -->
 <section id="s16">
-  <div class="cap">16 · Aujourd'hui : IGN Pentes, favori « Rando Hiver »<small>Refaite sur OpenStreetMap le 2026-12-09. Sans l'outil : 30–35° en jaune, 35–40° orange, 40–45° rouge, plus de 45° violet</small></div>
+  <div class="cap l3">16 · Aujourd'hui : IGN Pentes, favori «&nbsp;Rando&nbsp;Hiver&nbsp;»<small>Refaite sur OpenStreetMap le 2026-12-09. Sans l'outil : 30–35° en jaune, 35–40° orange, 40–45° rouge, plus de 45° violet</small></div>
   <div class="screen full">
     <div class="map" style="background-image:url(carte/pentes.jpg)"></div>
   </div>
+  <div class="credit">Crédits des cartes — OpenStreetMap&nbsp;: ©&nbsp;les contributeurs d'OpenStreetMap&nbsp;; SnowBase Map et Pistes Layer&nbsp;: contributeurs OpenStreetMap (CC-BY-SA)&nbsp;; traces de ski&nbsp;: PETZL&nbsp;; IGN Pentes&nbsp;: IGN</div>
 </section>
 
 <!-- 18. Question 9, Soleil tab, variant B (retained) -->
 <section id="s18">
-  <div class="cap">18 · Soleil sur les pentes, B retenue : tout au-dessus<small>Refaite sur OpenStreetMap le 2026-12-09. L'ombre et l'orange recouvrent les pentes : le jaune ombré vire à l'olive, le rouge éclairé à l'orange</small></div>
+  <div class="cap l3">18 · Soleil sur les pentes, B retenue : tout au-dessus<small>Refaite sur OpenStreetMap le 2026-12-09. L'ombre et l'orange recouvrent les pentes : le jaune ombré vire à l'olive, le rouge éclairé à l'orange</small></div>
   <div class="screen full">
     <div class="map" style="background-image:url(carte/pentes-soleil-b.jpg)"></div>
     <div class="panel" data-sunpanel="b" data-q9="b"></div>
     <img class="endcol" src="carte/boutons.png" alt="">
   </div>
+  <div class="credit">Crédits des cartes — OpenStreetMap&nbsp;: ©&nbsp;les contributeurs d'OpenStreetMap&nbsp;; SnowBase Map et Pistes Layer&nbsp;: contributeurs OpenStreetMap (CC-BY-SA)&nbsp;; traces de ski&nbsp;: PETZL&nbsp;; IGN Pentes&nbsp;: IGN</div>
 </section>
 
 <!-- 21. Question 9, Vue tab, variant B (retained) -->
 <section id="s21">
-  <div class="cap">21 · Vue sur les pentes, B retenue : tout au-dessus<small>Refaite sur OpenStreetMap le 2026-12-09. La sarcelle recouvre les pentes visibles, qui virent au vert et au gris</small></div>
+  <div class="cap l3">21 · Vue sur les pentes, B retenue : tout au-dessus<small>Refaite sur OpenStreetMap le 2026-12-09. La sarcelle recouvre les pentes visibles, qui virent au vert et au gris</small></div>
   <div class="screen full">
     <div class="map" style="background-image:url(carte/pentes-vue-b.jpg)"></div>
     <svg class="over" data-view="pentes"></svg>
     <div class="panel" data-q9view="b"></div>
     <img class="endcol" src="carte/boutons.png" alt="">
   </div>
+  <div class="credit">Crédits des cartes — OpenStreetMap&nbsp;: ©&nbsp;les contributeurs d'OpenStreetMap&nbsp;; SnowBase Map et Pistes Layer&nbsp;: contributeurs OpenStreetMap (CC-BY-SA)&nbsp;; traces de ski&nbsp;: PETZL&nbsp;; IGN Pentes&nbsp;: IGN</div>
 </section>
 
 <!-- 23. Question 9 at the favourite's own opacity: IGN Pentes at 30 %, on OpenStreetMap (capture) -->
 <section id="s23">
-  <div class="cap">23 · Aujourd'hui : IGN Pentes à 30 %<small>Refaite sur OpenStreetMap le 2026-12-09. Son réglage dans « Rando Hiver », sans l'outil : le voile des pentes sur la carte</small></div>
+  <div class="cap l3">23 · Aujourd'hui : IGN Pentes à 30 %<small>Refaite sur OpenStreetMap le 2026-12-09. Son réglage dans «&nbsp;Rando&nbsp;Hiver&nbsp;», sans l'outil : le voile des pentes sur la carte</small></div>
   <div class="screen full">
     <div class="map" style="background-image:url(carte/pentes30.jpg)"></div>
   </div>
+  <div class="credit">Crédits des cartes — OpenStreetMap&nbsp;: ©&nbsp;les contributeurs d'OpenStreetMap&nbsp;; SnowBase Map et Pistes Layer&nbsp;: contributeurs OpenStreetMap (CC-BY-SA)&nbsp;; traces de ski&nbsp;: PETZL&nbsp;; IGN Pentes&nbsp;: IGN</div>
 </section>
 
 <!-- 25. Question 9 at 30 %, Soleil tab, variant B (retained) -->
 <section id="s25">
-  <div class="cap">25 · À 30 %, B retenue : tout au-dessus<small>Refaite sur OpenStreetMap le 2026-12-09. Ombre et orange par-dessus le voile : plages voisines moins distinctes, 35–40° et 40–45° surtout</small></div>
+  <div class="cap l3">25 · À 30 %, B retenue : tout au-dessus<small>Refaite sur OpenStreetMap le 2026-12-09. Ombre et orange par-dessus le voile : plages voisines moins distinctes, 35–40° et 40–45° surtout&nbsp;; hors des plages, l'orange peut imiter le voile de 35–40°</small></div>
   <div class="screen full">
     <div class="map" style="background-image:url(carte/pentes30-soleil-b.jpg)"></div>
     <div class="panel" data-sunpanel="b" data-q9="b"></div>
     <img class="endcol" src="carte/boutons.png" alt="">
   </div>
+  <div class="credit">Crédits des cartes — OpenStreetMap&nbsp;: ©&nbsp;les contributeurs d'OpenStreetMap&nbsp;; SnowBase Map et Pistes Layer&nbsp;: contributeurs OpenStreetMap (CC-BY-SA)&nbsp;; traces de ski&nbsp;: PETZL&nbsp;; IGN Pentes&nbsp;: IGN</div>
 </section>
 
 </div>

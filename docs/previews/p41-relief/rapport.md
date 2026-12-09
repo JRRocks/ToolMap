@@ -2,18 +2,21 @@
 
 Session cloud des 2026-12-08 et 2026-12-09, branche `claude/wizardly-curie-wtp8y9`, partie de
 `conception/groupes-hierarchiques` (marqueur `.conception-privee` gardé). Consigne : `docs/BRIEF-p41-relief.md`.
+Conception arrêtée, en attente du feu vert pour le code ; aperçus 16, 18, 21, 23 et 25 refaits sur OpenStreetMap,
+montrés à l'utilisateur sans choix (§ 20 et § 21).
 
 Livré :
 
 | Fichier | Contenu |
 |---|---|
 | `docs/specs/relief-soleil-vue.md` | La spécification : soleil, altitudes par bandes, horizon et soleil derrière les crêtes, ombre en calque, champ de vision, ligne de vue, moteur natif, hors ligne, mesures, interfaces pour P41.6 et P41.12. |
-| `docs/previews/p41-relief/index.html`, `img/` | 20 aperçus (PNG, ou JPEG pour ceux posés sur une capture, de 412 px CSS à l'échelle 2, et leur HTML) : 6 écrans d'aujourd'hui (rendus et captures de l'application), 14 proposés ; ceux de la question 9 (16, 18, 21, 23 et 25) sont posés sur des captures de l'application sur OpenStreetMap (§ 20). |
+| `docs/previews/p41-relief/index.html`, `img/` | 20 aperçus (PNG, ou JPEG pour ceux posés sur une capture, de 412 px CSS à l'échelle 2, et leur HTML) : 6 écrans d'aujourd'hui (rendus et captures de l'application), 14 proposés ; ceux de la question 9 (16, 18, 21, 23 et 25) sont posés sur des captures de l'application sur OpenStreetMap (§ 20), avec les crédits des cartes sous chaque écran (§ 21). |
 | `docs/previews/p41-relief/questions.md` | 9 questions numérotées, réponse recommandée en premier, image à regarder ; sous chacune, la réponse de l'utilisateur (2026-12-08 ou 2026-12-09), mot pour mot. |
 | `docs/previews/p41-relief/carte/`, `rendus/` | Fonds des aperçus calculés depuis les altitudes (`make_previews.py`), fonds et chiffres de la question 9 tirés des captures sur OpenStreetMap (`slope_layers.py` : `pentes*.jpg`, `boutons.png`, `pentes.js`) et rendus Robolectric des écrans actuels. |
 | `tools/relief/` | Le prototype (Python, Rust, Java) et son mode d'emploi, hors du build. |
 
-Aucun fichier de l'application, du journal, du plan, des décisions ni `version.properties` n'a été touché.
+Aucun fichier de l'application, du journal, du plan, des décisions ni `version.properties` n'a été touché par cette
+session (la fusion du § 21 apporte ceux de la branche de conception).
 
 ## 1. Ce qui a été fait
 
@@ -379,7 +382,7 @@ retenue (statut en tête, § 1, 2, 5, 6.2, 6.3, 7.1, 8, 9 et 11.1).
 | 6. L'heure limite du demi-tour | c | Dernier soleil derrière les crêtes au point d'arrivée, repli écrit (§ 14.2) | aucun : écrans de `p41-sortie` |
 | 7. Les altitudes hors ligne | sans réponse ; a le 2026-12-09 | Reposée par la session maître, puis ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » (§ 18, spécification § 9) | aucun : aperçu avec la tâche P41.4.6 |
 | 8. L'altitude d'où part la vue | a | Altitude connue du point : waypoint, ou position moins son incertitude | 11 et 14 |
-| 9. L'ombre sur une couche de pentes (posée le 2026-12-08) | b le 2026-12-09 | Tout au-dessus : l'ombre, l'orange et le visible par-dessus les couches de pentes, sans note ni « Masquer » (§ 19, spécification § 6.2) | 16, 18, 21, 23 et 25, refaits sur OpenStreetMap (§ 20) |
+| 9. L'ombre sur une couche de pentes (posée le 2026-12-08) | b le 2026-12-09 | Tout au-dessus : l'ombre, l'orange et le visible par-dessus les couches de pentes, sans note ni « Masquer » (§ 19, spécification § 6.2) | 16, 18, 21, 23 et 25, refaits sur OpenStreetMap (§ 20), montrés à l'utilisateur sans choix (§ 21) |
 
 L'aperçu 14 (ligne de vue, sans question) accompagne les aperçus retenus. Les images n'ont pas été refaites : la
 légende de l'aperçu 09 parle encore de « l'icône du menu d'un point » (variante 1 a) ; avec le choix 1 b, la fiche
@@ -808,7 +811,8 @@ dans `claude/wizardly-curie-wtp8y9`, qui n'a pas le dossier `p41-captures` : une
 reviendrait à la fusion si la session maître en retirait un. Regardées une à une : la vallée (le tiers gauche) est en
 OpenStreetMap, le reste en SnowBase sous IGN Pentes ; aucune ne montre le SCAN 25 ni « IGN Cartes » ; aucune n'a de
 métadonnées EXIF. `cartes-et-calques-osm.jpg` n'a pas servi : depuis que les notes de a et c sont retirées, aucun aperçu
-de cette session ne montre le panneau « Cartes et calques ».
+de cette session ne montre le panneau « Cartes et calques ». Depuis la fusion du § 21, les captures sont aussi sur cette
+branche.
 
 ### 20.2 Ce qui est refait
 
@@ -864,6 +868,44 @@ actuelles en laissant le reste.
 2. Les versions nuit (§ 20.4) : à dire s'il en faut, et lesquelles.
 3. Les trois captures restent sur `conception/groupes-hierarchiques` (§ 20.1) : à dire s'il les faut aussi dans cette
    branche.
+
+## 21. Contre-essai de e64fde5 : cinq défauts repris, fusion (message de la session maître du 2026-12-09)
+
+La session maître a refait les fonds 16, 18, 21, 23 et 25 à partir des captures de 4fde72b (reconstruction identique à
+l'octet) : aucune carte au SCAN 25, l'ombre et le visible à la même place qu'avant (corrélations 0,97 et 0,99), les
+chiffres recomptés à moins de 0,01 % près, les réponses citées mot pour mot. Cinq défauts, repris :
+
+1. **Crédits des cartes.** Les captures n'en portent pas (l'application n'affiche les siens que 4 secondes,
+   `AttributionText`), et la page n'en donnait pas. Une ligne sous chacun des écrans 16, 18, 21, 23 et 25, dans l'image,
+   d'après `core/src/main/resources/builtin-sources.aqx` : OpenStreetMap : « © les contributeurs d'OpenStreetMap » ;
+   SnowBase Map et Pistes Layer : « contributeurs OpenStreetMap (CC-BY-SA) » ; traces de ski : « PETZL » ; IGN Pentes :
+   « IGN ». La même sous la table des images de `questions.md`, avec les altitudes Terrarium (Mapzen, AWS Open Data
+   Terrain Tiles) du relief et des calculs, citées aussi dans l'introduction de la page. Les images passent à 824 ×
+   2104 px (légende sur trois lignes au plus, crédits dessous).
+2. **Statut.** Il n'y a rien à choisir : la spécification (statut) et ce rapport (en tête) disent « aperçus 16, 18, 21,
+   23 et 25 refaits sur OpenStreetMap, montrés à l'utilisateur sans choix », `questions.md` aussi, et la dernière ligne
+   redevient « Conception arrêtée, en attente du feu vert pour le code ».
+3. **Images retirées citées comme si elles existaient.** Dans `questions.md` : « retirées » ou « retirée » après les
+   renvois aux images 17 et 20, 24, 19 et 22 (question 9, a et c), « capture retirée » après l'image 16 des mesures de
+   la question 9. Dans le docstring de `slope_layers.py` : les hachures de c sont mesurées « on the page's
+   backgrounds », et c n'est plus dessinée (19 et 22 retirées).
+4. **Légendes.** Celle de 25 dit le risque de l'orange à 30 % : « hors des plages, l'orange peut imiter le voile de
+   35–40° » (19,0 % et 2,2 % des points, spécification § 10). « Rando Hiver » ne se coupe plus (espaces insécables, 16
+   et 23).
+5. **README.** La commande lit les captures au commit 4fde72b (`git show 4fde72b:docs/previews/p41-captures/$f.jpg`),
+   celui que le texte cite, pour refaire le calcul à l'identique ; les trois fichiers y sont ceux qui ont servi (même
+   empreinte qu'au bout de la branche de conception).
+
+Réponses de la session maître au § 20.5 : (1) elle montre 16, 18, 21, 23 et 25 à l'utilisateur sur sa prochaine page,
+sans choix ; (2) pas de versions nuit : 16 à 25 n'en avaient pas, et la demande était une erreur ; si le code change la
+façon dont le mode nuit traite ces couches, un aperçu viendra avec cette tâche ; (3) les captures n'ont pas à être
+copiées à part : la fusion les apporte.
+
+**Fusion.** À cette poussée, `conception/groupes-hierarchiques` est fusionnée dans cette branche, à la demande de la
+session maître : elle retire les 65 images aux cartes de la clé `ign_scan_ws` encore au bout de la branche
+(`design-images`, p17, p20, p24, p26, p28, `p39-groupes`), remplace les pages dont les images intégrées montraient ces
+cartes (`docs/previews/IMAGES-RETIREES.md`, choix 1 a de l'utilisateur) et apporte `docs/previews/p41-captures/`, dont
+les trois captures de la question 9.
 
 Rien n'est codé.
 
@@ -934,4 +976,9 @@ spécification (§ 10) refaites, avec les chiffres cités au § 6.2, au § 11.3 
 citées comme source (spécification, `tools/relief/README.md`, `slope_layers.py`) ; versions nuit à préciser (§ 20.4).
 Rien n'est codé.
 
-Conception prête, en attente des choix
+2026-12-09, après le contre-essai de e64fde5 (message de la session maître) : crédits des cartes sous les écrans 16, 18,
+21, 23 et 25 et dans `questions.md` ; statut « conception arrêtée », aperçus refaits montrés à l'utilisateur sans
+choix ; renvois aux images retirées marqués ; légendes 23 et 25 reprises ; commande du README au commit 4fde72b ; images
+16, 18, 21, 23 et 25 refaites (824 × 2104 px) ; branche de conception fusionnée (§ 21). Rien n'est codé.
+
+Conception arrêtée, en attente du feu vert pour le code

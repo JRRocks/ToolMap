@@ -2,8 +2,8 @@
 of the app: how much each of the three variants changes what the slope layer shows, and the backgrounds of today and b.
 
 Usage: slope_layers.py <capture at 100 %> <dem cache> <output folder> <capture with no slope layer> <capture at 30 %>
-The captures (2026-12-09, origin/conception/groupes-hierarchiques:docs/previews/p41-captures/): the favourite « Rando
-Hiver » on OpenStreetMap, displayed zoom 14.4, same view; IGN Pentes at 100 %, hidden, and at 30 % (its setting in the
+The captures (2026-12-09, docs/previews/p41-captures/ at commit 4fde72b): the favourite « Rando Hiver » on
+OpenStreetMap, displayed zoom 14.4, same view; IGN Pentes at 100 %, hidden, and at 30 % (its setting in the
 favourite): osm-z14-ign-pentes-100.jpg, osm-z14-sans-ign-pentes.jpg, osm-z14-ign-pentes-30.jpg. Those of 2026-12-08
 (rando-hiver-z14-*.jpg) showed the IGN SCAN 25 under the layer: no image may come from them.
 
@@ -45,7 +45,8 @@ changed visibly (over 2) and the share read as another class or as none; on the 
 darkened or tinted by more than 5; per pair of neighbouring classes, their difference drawn on the same spot, before
 and after. At 30 %, the same, and what the sun-facing orange makes of the bare map: read as a veiled class. The
 hatching of c is measured at the screen's resolution and on the page's backgrounds (824 px wide, before the JPEG,
-under the page's panel included); docs/previews/p41-relief cites it on the delivered images 19 and 22.
+under the page's panel included); the specification (§ 10) cites both. c is no longer drawn: images 19 and 22, which
+showed it, are withdrawn.
 """
 import datetime as dt
 import json

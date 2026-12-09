@@ -40,7 +40,7 @@ venv/bin/python -I tools/relief/test_view.py cache/cham
 venv/bin/python -I tools/relief/near_field.py cache/ibk 20 10 30
 venv/bin/python -I tools/relief/make_previews.py cache/cham docs/previews/p41-relief/carte
 # cap/ : les captures sur OpenStreetMap, IGN Pentes à 100 %, masquée et à 30 % (ci-dessous)
-mkdir -p cap && for f in osm-z14-ign-pentes-100 osm-z14-sans-ign-pentes osm-z14-ign-pentes-30; do git show origin/conception/groupes-hierarchiques:docs/previews/p41-captures/$f.jpg > cap/$f.jpg; done
+mkdir -p cap && for f in osm-z14-ign-pentes-100 osm-z14-sans-ign-pentes osm-z14-ign-pentes-30; do git show 4fde72b:docs/previews/p41-captures/$f.jpg > cap/$f.jpg; done
 venv/bin/python -I tools/relief/slope_layers.py cap/osm-z14-ign-pentes-100.jpg cache/cham docs/previews/p41-relief/carte cap/osm-z14-sans-ign-pentes.jpg cap/osm-z14-ign-pentes-30.jpg
 PYTHON=venv/bin/python node tools/relief/shoot.js docs/previews/p41-relief
 ```
