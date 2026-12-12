@@ -8,19 +8,68 @@ Spécifications : `docs/specs/waypoint-photos.md` et `docs/specs/library-create-
 
 Pour chaque question, la première réponse est celle que je recommande. Une réponse peut être courte : « Q1 A, Q2 C… ».
 
-**Choix du 9 décembre 2026** (transmis par la session maître) : Q1 à Q16 sont répondues. Sous chaque question, la
-réponse est citée mot pour mot (« Réponse transmise ») et chaque variante est marquée « choisie » ou « non retenue »,
-comme dans `index.html` ; « (recommandée) » reste où je l'avais mis le 8 décembre ; les notes datées disent ce qui a
-changé depuis. Les aperçus et les spécifications suivent les réponses. Restent **cinq questions**, juste dessous : Q17
-et Q17 bis (la photo dans la galerie), Q18 (les cônes au zoom 17), Q19 (ce que ToolMap écrit dans la galerie) et Q20
-(l'écran « Direction de la photo »). Chacune a l'état d'aujourd'hui et une image par variante, la recommandée en
-premier.
+**Choix du 9 décembre 2026** (transmis par la session maître) : Q1 à Q16 sont répondues. **Choix du 12 décembre 2026**
+(3e page de choix) : Q17, Q17 bis, Q18, Q19 et Q20 le sont aussi ; vos réponses sont recopiées juste dessous. Sous
+chaque question, la réponse est citée mot pour mot (« Réponse transmise ») et chaque variante est marquée « choisie » ou
+« non retenue », comme dans `index.html` ; « (recommandée) » reste où je l'avais mis ; les notes datées disent ce qui a
+changé depuis. Les aperçus et les spécifications suivent les réponses. Il ne reste aucune question sur la conception,
+seulement **V2**, juste dessous : votre avis sur les images redessinées le 12 décembre pour ces choix.
 
 ---
 
-## À trancher après les choix du 9 décembre
+## Vos réponses du 2026-12-12
+
+Transmises par la session maître, mot pour mot :
+
+> Photos des waypoints, bibliothèque (A10, A13)\
+> 17. ce que ToolMap garde : b, rien que le lien\
+> 17 bis. dossier dans la galerie : a, album « ToolMap »\
+> 18. cônes à partir du zoom 17 : a, au toucher, dès le zoom 17\
+> 19. ce qu’écrit ToolMap dans la galerie : a, rien d’autre que la photo\
+> 20. écran « Direction de la photo » : a, l’écran après chaque photo\
+> V. images refaites après le 9 décembre : a, oui, c’est bon
+
+Ce que j'en retiens (`docs/specs/waypoint-photos.md` suit ces choix) :
+
+- Q17 : **B**, ToolMap ne garde que le lien vers l'original de la galerie, aucune copie. Je recommandais A, une copie
+  réduite ; ce que B change au-delà de ce que disait la question est dans la note du 12 décembre, sous Q17.
+- Q17 bis : **A**, l'album « ToolMap » (`DCIM/ToolMap`).
+- Q18 : **A**, les cônes d'un waypoint quand on le touche, à partir du zoom 17 que dit l'application.
+- Q19 : **A**, rien d'autre que la photo prise : ToolMap ne modifie jamais l'original.
+- Q20 : **A**, l'écran « Direction de la photo » après chaque photo de l'appareil photo du téléphone.
+- V : les 20 images refaites après le 9 décembre, jusqu'au commit d99b651, sont validées le 12 décembre. Deux d'entre
+  elles ont changé depuis pour Q17 B, `07-qualite.png` et `14-sauvegarde-originaux.png` : elles reviennent dans V2.
+
+### V2. Les images redessinées le 12 décembre pour ces choix : bonnes ?
+
+À regarder dans `index.html`, sections 7, 8, 11, 12 et 14 (légendes « Changée le 12 décembre » et « Nouvelle le 12
+décembre ») :
+
+- redessinées pour Q17 B : `07-qualite.png` (à gauche, l'original de la galerie, 3840 px, au lieu de la copie de
+  2048 px), `08-sauvegarde-A.png` et `14-sauvegarde-originaux.png` (la même image : la ligne « Photos » avec les
+  originaux, 14,4 Mo ; 21,8 Mo en tout), `11-stockage-menu.png` et `12-purge-fin.png` (plus de ligne « Photos des
+  waypoints » sous la jauge : dans l'histoire des aperçus, ToolMap ne garde lui-même aucune photo) ;
+- nouvelles, des états que Q17 B rend réels : `14-galerie-effacee-B-visionneuse.png` (la visionneuse d'une photo effacée
+  de la galerie : « Choisir de nouveau dans la galerie… », « Retirer du waypoint »), `14-reinstallee.png` (la fiche
+  après une réinstallation de ToolMap, sauvegarde restaurée sans la ligne « Photos » : vignettes « Dans la galerie ») et
+  `14-reinstallee-visionneuse.png` (sa visionneuse : « Ouvrir dans la galerie », « Choisir de nouveau dans la
+  galerie… »).
+
+Votre avis, sur toutes ensemble ou une à une :
+
+- **A (recommandée)** : **oui, c'est bon** ; le code des écrans qu'elles montrent les suivra (visionneuse, sauvegarde,
+  stockage : tâches P41.14.2 et P41.14.7 du rapport).
+- **B** : **à reprendre** : dites lesquelles, et ce qui ne va pas.
+
+---
+
+## Posées après les choix du 9 décembre, choisies le 12 décembre
 
 ### Q17. Une photo de la galerie : que garde ToolMap de son côté ?
+
+**Choix du 12 décembre : B.** Réponse transmise : « b, rien que le lien ». Quand la question a été posée,
+`07-qualite.png` et `08-sauvegarde-A.png` montraient la copie de A ; redessinées le 12 décembre, elles montrent
+l'original (B).
 
 À regarder : aujourd'hui, `08-sauvegarde-actuel.png` (la sauvegarde de ToolMap, sans photos) ; A :
 `14-galerie-effacee-A.png`, `07-qualite.png` (colonne « Copie de ToolMap »), `08-sauvegarde-A.png` ; B :
@@ -34,29 +83,53 @@ c'est lui que ToolMap montre en grand, partage et exporte, quelle que soit la r�
 main, ou retiré du téléphone par une application de sauvegarde en ligne qui « libère de l'espace ». « Retirer du
 waypoint » ne l'efface jamais de la galerie.
 
-- **A (recommandée)** : une **copie réduite** dans ToolMap, 2048 px, 0,5 à 0,7 Mo (colonne « Copie de ToolMap » de
-  `07-qualite.png`). C'est la taille de Q3 A, que vous n'avez pas choisie : la copie ne remplace pas l'original, elle
-  sert aux vignettes, à la photo envoyée au groupe et en secours. Si l'original quitte la galerie, le waypoint garde sa
-  photo, un peu moins nette (`14-galerie-effacee-A.png`). La sauvegarde de ToolMap ne contient **que ces copies**,
-  jamais les originaux : 2,0 Mo pour 4 photos (`08-sauvegarde-A.png`) ; les originaux se sauvegardent avec la galerie
-  (sauvegarde du téléphone, en ligne…). Je la recommande parce que le waypoint ne perd jamais sa photo et que la
-  sauvegarde de ToolMap reste légère ; si vous voulez les originaux dans la sauvegarde de ToolMap, c'est B ou C.
-- **B** : **rien** que le lien vers la galerie : aucune place prise en double. Si l'original quitte la galerie, la
-  vignette dit « Effacée » et le cône disparaît (`14-galerie-effacee-B.png`). La sauvegarde de ToolMap lit les originaux
-  dans la galerie : 14,4 Mo pour 4 photos au lieu de 2,0 (`14-sauvegarde-originaux.png`). Après une réinstallation de
-  ToolMap, il ne lit plus ces originaux (il ne demande pas l'accès à toutes les photos du téléphone) et n'en a aucune
-  copie : restaurée avec sa ligne « Photos », sa sauvegarde les lui rend, mais en Q19 A dans son dossier privé, alors
-  que l'original est encore dans la galerie : chaque photo prend alors deux fois sa place, comme en C ; sinon, chaque
-  vignette dit « Dans la galerie », sans la photo, le cône reste, et la visionneuse propose « Ouvrir dans la galerie »
-  et « Choisir de nouveau dans la galerie… ».
-- **C** : une **copie entière** : rien ne se perd, mais chaque photo prend deux fois sa place sur le téléphone (3,6 Mo
-  dans la galerie et 3,6 Mo chez ToolMap, dans les aperçus). Pas d'image à part, ses écrans sont déjà dessinés : la
-  sauvegarde de ToolMap est celle de `14-sauvegarde-originaux.png`, 14,4 Mo pour 4 photos (21,8 Mo en tout), sa ligne
-  « Photos » disant « 4 photos des waypoints », car elle lit les copies ; tant que l'original est dans la galerie, la
-  visionneuse est `03-visionneuse.png`, comme en A et B ; s'il en part, c'est `14-galerie-effacee-A.png` avec une copie
-  de 4000 × 3000 au lieu de 2048 × 1536, aussi nette que l'original ; après une réinstallation, rien ne manque.
+- **A (recommandée) · non retenue** : une **copie réduite** dans ToolMap, 2048 px, 0,5 à 0,7 Mo (colonne « Copie de
+  ToolMap » de `07-qualite.png`). C'est la taille de Q3 A, que vous n'avez pas choisie : la copie ne remplace pas
+  l'original, elle sert aux vignettes, à la photo envoyée au groupe et en secours. Si l'original quitte la galerie, le
+  waypoint garde sa photo, un peu moins nette (`14-galerie-effacee-A.png`). La sauvegarde de ToolMap ne contient **que
+  ces copies**, jamais les originaux : 2,0 Mo pour 4 photos (`08-sauvegarde-A.png`) ; les originaux se sauvegardent avec
+  la galerie (sauvegarde du téléphone, en ligne…). Je la recommande parce que le waypoint ne perd jamais sa photo et que
+  la sauvegarde de ToolMap reste légère ; si vous voulez les originaux dans la sauvegarde de ToolMap, c'est B ou C.
+- **B · choisie** : **rien** que le lien vers la galerie : aucune place prise en double. Si l'original quitte la
+  galerie, la vignette dit « Effacée » et le cône disparaît (`14-galerie-effacee-B.png`). La sauvegarde de ToolMap lit
+  les originaux dans la galerie : 14,4 Mo pour 4 photos au lieu de 2,0 (`14-sauvegarde-originaux.png`). Après une
+  réinstallation de ToolMap, il ne lit plus ces originaux (il ne demande pas l'accès à toutes les photos du téléphone)
+  et n'en a aucune copie : restaurée avec sa ligne « Photos », sa sauvegarde les lui rend, mais en Q19 A dans son
+  dossier privé, alors que l'original est encore dans la galerie : chaque photo prend alors deux fois sa place, comme en
+  C ; sinon, chaque vignette dit « Dans la galerie », sans la photo, le cône reste, et la visionneuse propose « Ouvrir
+  dans la galerie » et « Choisir de nouveau dans la galerie… ».
+- **C · non retenue** : une **copie entière** : rien ne se perd, mais chaque photo prend deux fois sa place sur le
+  téléphone (3,6 Mo dans la galerie et 3,6 Mo chez ToolMap, dans les aperçus). Pas d'image à part, ses écrans sont déjà
+  dessinés : la sauvegarde de ToolMap est celle de `14-sauvegarde-originaux.png`, 14,4 Mo pour 4 photos (21,8 Mo en
+  tout), sa ligne « Photos » disant « 4 photos des waypoints », car elle lit les copies ; tant que l'original est dans
+  la galerie, la visionneuse est `03-visionneuse.png`, comme en A et B ; s'il en part, c'est `14-galerie-effacee-A.png`
+  avec une copie de 4000 × 3000 au lieu de 2048 × 1536, aussi nette que l'original ; après une réinstallation, rien ne
+  manque.
+
+*Note du 12 décembre* : B n'est pas la variante que je recommandais (A). Ce qu'elle change au-delà de ce que disait la
+question (spécification, § 4.2, 4.3, 6, 7 et 11) :
+
+- une photo choisie dans la galerie ne se lit que par un droit qu'Android garde pour ToolMap, en nombre limité (128
+  jusqu'à Android 10, 512 ensuite ; le sélecteur de photos peut avoir sa propre règle, à vérifier) : au-delà, les plus
+  anciennes passent « Dans la galerie », et « Choisir de nouveau dans la galerie… » les relie ; la question ne le disait
+  pas ;
+- une photo effacée de la galerie : sa visionneuse est dessinée (`14-galerie-effacee-B-visionneuse.png`), avec « Choisir
+  de nouveau dans la galerie… » (elle reprend sa direction) et « Retirer du waypoint » ; partage, KMZ et groupe
+  n'emportent que les photos que ToolMap lit encore ;
+- après une réinstallation, sauvegarde restaurée sans la ligne « Photos » : les vignettes « Dans la galerie » et la
+  visionneuse sont dessinées (`14-reinstallee.png`, `14-reinstallee-visionneuse.png`) ; une sauvegarde restaurée sur un
+  autre téléphone ne retrouve pas la galerie : sans la ligne « Photos », la photo y est « Absente » ;
+- la ligne « Photos » de la sauvegarde contient les originaux et reste cochée par défaut (Q11 A) : 14,4 Mo pour les 4
+  photos des aperçus, 0,5 à 1 Go pour 100 photos ; la décocher donne une sauvegarde légère ;
+- « Stockage hors ligne » ne compte que les images que ToolMap garde lui-même (photos reçues du groupe, images d'un KMZ
+  importé, originaux restaurés) : dans l'histoire des aperçus, il n'en garde aucune, et la ligne « Photos des
+  waypoints » quitte `11-stockage-menu.png` et `12-purge-fin.png`.
+
+Ces images, redessinées ou nouvelles, attendent votre avis : V2, plus haut.
 
 ### Q17 bis. Les photos prises depuis ToolMap : dans quel dossier de la galerie ?
+
+**Choix du 12 décembre : A.** Réponse transmise : « a, album « ToolMap » ».
 
 À regarder : aujourd'hui, `14-galerie-actuel.png` (ToolMap ne met aucune photo dans la galerie) ; A : `14-galerie.png` ;
 B : `14-galerie-B.png`.
@@ -66,14 +139,16 @@ la galerie (A), ou le dossier où l'appareil photo range ses photos (B). C'est T
 fichier que l'appareil photo remplit. Une photo choisie dans la galerie reste toujours où elle était (le panneau, dans
 « Appareil photo »). Les schémas montrent la photo la plus récente d'abord, comme la galerie d'un téléphone.
 
-- **A (recommandée)** : un album à elles, **« ToolMap »** (`DCIM/ToolMap`, `14-galerie.png`) : on retrouve d'un coup
-  d'œil les photos des waypoints, sans les chercher parmi les autres. Selon l'application de sauvegarde en ligne, ce
-  dossier peut être à cocher dans ses réglages : Google Photos, par exemple, prend d'office le dossier de l'appareil
-  photo, les autres quand on les coche.
-- **B** : le dossier de **l'appareil photo** (`DCIM/Camera`, `14-galerie-B.png`) : les photos s'y mêlent aux autres,
-  comme si on les avait prises hors de ToolMap, et partent avec elles dans la sauvegarde en ligne.
+- **A (recommandée) · choisie** : un album à elles, **« ToolMap »** (`DCIM/ToolMap`, `14-galerie.png`) : on retrouve
+  d'un coup d'œil les photos des waypoints, sans les chercher parmi les autres. Selon l'application de sauvegarde en
+  ligne, ce dossier peut être à cocher dans ses réglages : Google Photos, par exemple, prend d'office le dossier de
+  l'appareil photo, les autres quand on les coche.
+- **B · non retenue** : le dossier de **l'appareil photo** (`DCIM/Camera`, `14-galerie-B.png`) : les photos s'y mêlent
+  aux autres, comme si on les avait prises hors de ToolMap, et partent avec elles dans la sauvegarde en ligne.
 
 ### Q18. Les cônes « à un certain zoom, 17 » : au toucher, ou dessinés d'office ?
+
+**Choix du 12 décembre : A.** Réponse transmise : « a, au toucher, dès le zoom 17 ».
 
 À regarder : aujourd'hui, `04-carte-actuel.png` (un waypoint est un disque, sans pastille ni cône) ; au-dessous du
 zoom 17, dans les deux variantes : `04-cone-A.png` ; A : `04-cone-17-toucher.png`, `04-cone-A-choisi.png` ; B :
@@ -86,21 +161,23 @@ seule, et la fiche s'ouvre sans cône (ses vignettes donnent la direction). « Z
 à 17,5, soit, à cette latitude, de 1:19 444 à 1:9 722 ; les cônes apparaissent donc dès 1:19 444. Les images sont à
 1:10 527, l'échelle des captures (zoom 17).
 
-- **A (recommandée)** : à partir du zoom 17, les cônes d'un waypoint **seulement quand on le touche**
+- **A (recommandée) · choisie** : à partir du zoom 17, les cônes d'un waypoint **seulement quand on le touche**
   (`04-cone-17-toucher.png` : « Séracs » touché, « Aiguille du Midi » garde sa pastille) ; au repos, la carte de
   `04-cone-A.png`. C'est la lettre de votre réponse, « cônes au toucher », avec le zoom 17 en plus : la carte reste
   aussi lisible qu'aujourd'hui, et un cône ne se voit qu'avec la fiche de son waypoint, qui dit de quelle photo il
   s'agit.
-- **B** : à partir du zoom 17, **tous les cônes dessinés d'office**, sans toucher la carte (`04-cone-17-office.png`) ;
-  toucher un waypoint fonce le cône de la photo choisie. C'est Q5 B, que vous n'avez pas retenue, à partir du zoom 17
-  seulement : l'image ne diffère de `04-cone-B.png` que par les deux pastilles et l'étiquette orange (qui n'est pas dans
-  l'application). À ce zoom, l'écran couvre de 0,6 à 1,3 km de large : peu de waypoints, les cônes chargent peu la
-  carte.
+- **B · non retenue** : à partir du zoom 17, **tous les cônes dessinés d'office**, sans toucher la carte
+  (`04-cone-17-office.png`) ; toucher un waypoint fonce le cône de la photo choisie. C'est Q5 B, que vous n'avez pas
+  retenue, à partir du zoom 17 seulement : l'image ne diffère de `04-cone-B.png` que par les deux pastilles et
+  l'étiquette orange (qui n'est pas dans l'application). À ce zoom, l'écran couvre de 0,6 à 1,3 km de large : peu de
+  waypoints, les cônes chargent peu la carte.
 
 *Note du 9 décembre* : lettres inversées depuis la version précédente de cette question (commit 7ab9381), qui
 recommandait les cônes d'office, en A.
 
 ### Q19. Ce que ToolMap écrit dans la galerie
+
+**Choix du 12 décembre : A.** Réponse transmise : « a, rien d’autre que la photo ».
 
 À regarder : aujourd'hui, `14-galerie-actuel.png` (ToolMap n'écrit rien dans la galerie) ; A : `15-ecrit-A.png` ; B :
 `15-ecrit-B.png` ; C : `15-ecrit-C.png` (l'album « ToolMap » ouvert, et les détails de la photo 1, prise par un appareil
@@ -117,23 +194,29 @@ Au-delà de la photo prise, que l'appareil photo du téléphone écrit lui-même
    importé avant la marche) ;
 3. dans l'album, avec Q17 B, les **originaux rendus par une restauration** de la sauvegarde de ToolMap.
 
-- **A (recommandée)** : **rien d'autre** que la photo prise (`15-ecrit-A.png`). L'original reste tel que l'appareil
-  photo l'a écrit ; la direction et le lieu restent dans ToolMap, qui les écrit seulement dans les copies qu'il partage
-  (Q12 A : « Photos et position », KMZ, « Partager cette photo »). Les images d'un KMZ importé et les photos restaurées
-  restent dans le dossier privé de ToolMap. Ainsi, une photo partagée depuis la galerie, par une messagerie, ne dit où
-  elle a été prise que si l'appareil photo l'a noté, selon votre réglage.
-- **B** : l'original intact, mais les images d'un KMZ importé et les photos restaurées **entrent dans l'album**
-  (`15-ecrit-B.png` : l'image du « Refuge du Requin », en bas) : la galerie, ses autres applications et la sauvegarde en
-  ligne les voient. Après une réinstallation, ToolMap ne voit plus ce qu'il avait mis dans l'album : une restauration y
-  mettrait des doubles.
-- **C** : comme B, et ToolMap **écrit dans l'original** la direction et le lieu de la prise de vue (`15-ecrit-C.png`),
-  même quand l'appareil photo est réglé pour ne pas noter le lieu : la galerie montre le lieu (les galeries courantes ne
-  montrent pas la direction, qui reste dans le fichier), et la position part alors avec toute photo partagée depuis la
-  galerie, pas seulement avec celles que partage ToolMap (Q12 A ne parlait que de celles-là).
+- **A (recommandée) · choisie** : **rien d'autre** que la photo prise (`15-ecrit-A.png`). L'original reste tel que
+  l'appareil photo l'a écrit ; la direction et le lieu restent dans ToolMap, qui les écrit seulement dans les copies
+  qu'il partage (Q12 A : « Photos et position », KMZ, « Partager cette photo »). Les images d'un KMZ importé et les
+  photos restaurées restent dans le dossier privé de ToolMap. Ainsi, une photo partagée depuis la galerie, par une
+  messagerie, ne dit où elle a été prise que si l'appareil photo l'a noté, selon votre réglage.
+- **B · non retenue** : l'original intact, mais les images d'un KMZ importé et les photos restaurées **entrent dans
+  l'album** (`15-ecrit-B.png` : l'image du « Refuge du Requin », en bas) : la galerie, ses autres applications et la
+  sauvegarde en ligne les voient. Après une réinstallation, ToolMap ne voit plus ce qu'il avait mis dans l'album : une
+  restauration y mettrait des doubles.
+- **C · non retenue** : comme B, et ToolMap **écrit dans l'original** la direction et le lieu de la prise de vue
+  (`15-ecrit-C.png`), même quand l'appareil photo est réglé pour ne pas noter le lieu : la galerie montre le lieu (les
+  galeries courantes ne montrent pas la direction, qui reste dans le fichier), et la position part alors avec toute
+  photo partagée depuis la galerie, pas seulement avec celles que partage ToolMap (Q12 A ne parlait que de celles-là).
 
 Les trois écritures se choisissent aussi une à une (par exemple « Q19 : 2 oui, 1 et 3 non »).
 
+*Note du 12 décembre* : avec Q17 B, une photo prise depuis ToolMap et rendue par une restauration après une
+réinstallation revient dans le dossier privé de ToolMap, alors que l'original est encore dans l'album : elle prend deux
+fois sa place sur le téléphone (Q17 B le disait ; spécification, § 11).
+
 ### Q20. Après une photo de l'appareil photo du téléphone : l'écran « Direction de la photo » ?
+
+**Choix du 12 décembre : A.** Réponse transmise : « a, l’écran après chaque photo ».
 
 À regarder : aujourd'hui, `01-fiche-actuel.png` (un waypoint n'a pas de photo) ; A : `02-direction.png` ; B :
 `02-retour-B.png`, `03-visionneuse-menu.png` (« Régler la direction »).
@@ -144,18 +227,23 @@ photo par photo ». L'écran « Direction de la photo » est nouveau : il ne not
 boussole dès qu'il s'ouvre, on vise de nouveau, exprès, ce que montre la photo, quelques secondes après l'avoir prise,
 au même endroit, et « Garder la direction » la note.
 
-- **A (recommandée)** : après chaque photo, l'écran **« Direction de la photo »** s'ouvre (`02-direction.png`) : la
-  carte centrée sur le lieu de la prise de vue, au zoom 17 au moins, et le cône qui suit la boussole du téléphone pointé
-  vers ce que montre la photo ; « Garder la direction » la note, un doigt sur le cône la règle à la main, ✕ garde la
-  photo sans direction. Sans cet écran, une photo de l'appareil photo du téléphone n'a pas de cône tant qu'on n'a pas
-  réglé sa direction à la main (sauf la rare application d'appareil photo qui l'écrit) ; avec lui, c'est un geste de
-  quelques secondes, la vue encore sous les yeux.
-- **B** : la lettre de Q2 B : **pas d'écran** après la photo (`02-retour-B.png` : retour à la fiche, la photo 4 au bout
-  de la bande, sans direction ni cône). La direction se règle plus tard, à la main, photo par photo : ⋮ de la
-  visionneuse ▸ « Régler la direction » (`03-visionneuse-menu.png`), qui ouvre le même écran, cône à tourner au doigt.
+- **A (recommandée) · choisie** : après chaque photo, l'écran **« Direction de la photo »** s'ouvre
+  (`02-direction.png`) : la carte centrée sur le lieu de la prise de vue, au zoom 17 au moins, et le cône qui suit la
+  boussole du téléphone pointé vers ce que montre la photo ; « Garder la direction » la note, un doigt sur le cône la
+  règle à la main, ✕ garde la photo sans direction. Sans cet écran, une photo de l'appareil photo du téléphone n'a pas
+  de cône tant qu'on n'a pas réglé sa direction à la main (sauf la rare application d'appareil photo qui l'écrit) ; avec
+  lui, c'est un geste de quelques secondes, la vue encore sous les yeux.
+- **B · non retenue** : la lettre de Q2 B : **pas d'écran** après la photo (`02-retour-B.png` : retour à la fiche, la
+  photo 4 au bout de la bande, sans direction ni cône). La direction se règle plus tard, à la main, photo par photo : ⋮
+  de la visionneuse ▸ « Régler la direction » (`03-visionneuse-menu.png`), qui ouvre le même écran, cône à tourner au
+  doigt.
 
 Dans les deux cas, une photo choisie dans la galerie n'a pas cet écran : elle garde la direction qu'elle porte (c'est
 rare), sinon elle n'en a pas, et « Régler la direction » la lui donne.
+
+*Note du 12 décembre* : seul l'état « Suit la boussole du téléphone » de l'écran est dessiné (`02-direction.png`) ; les
+autres, « Réglée à la main », « Boussole à calibrer » et « Lue dans la photo », seront montrés en aperçu avant d'être
+codés (rapport, § 7).
 
 ---
 
@@ -183,9 +271,8 @@ waypoint et ses cônes visibles au-dessus de la fiche (aujourd'hui elle ne bouge
 
 ### Q2. Quel appareil photo ?
 
-**Choix du 9 décembre : B.** Réponse transmise : « b, appareil du téléphone ». Ce que devient ensuite la direction
-de ces photos est Q20, en tête : l'écran « Direction de la photo » (nouveau), ou la lettre de B, à la main, photo par
-photo.
+**Choix du 9 décembre : B.** Réponse transmise : « b, appareil du téléphone ». Ce que devient ensuite la direction de
+ces photos est Q20, plus haut : l'écran « Direction de la photo », choisi le 12 décembre (Q20 A).
 
 À regarder : `02-ajout.png`, `02-ajout-C.png`, `02-viseur.png`, `02-viseur-calibrer.png`, `02-viseur-garder.png`,
 `02-dialogue-actuel.png`, `02-dialogue.png`, `02-dialogue-clavier.png`.
@@ -207,11 +294,11 @@ il s'ouvre clavier sorti, comme aujourd'hui, et ses boutons restent visibles (`0
 
 ### Q3. Quelle taille pour les photos gardées par ToolMap ?
 
-**Choix du 9 décembre : B.** Réponse transmise : « b, l’original, 3 à 12 Mo ». L'original reste dans la galerie
-(Q4) ; ce que ToolMap en garde de son côté : Q17.
+**Choix du 9 décembre : B.** Réponse transmise : « b, l’original, 3 à 12 Mo ». L'original reste dans la galerie (Q4) ;
+ToolMap n'en garde que le lien (Q17 B, choix du 12 décembre).
 
-À regarder : `07-qualite.png` (colonne « Copie de ToolMap », appelée « Gardée par ToolMap » quand la question a été
-posée).
+À regarder : `07-qualite.png` (colonne « Gardée par ToolMap » quand la question a été posée, puis « Copie de ToolMap » ;
+redessinée le 12 décembre pour Q17 B, elle montre l'original de la galerie).
 
 - **A (recommandée) · non retenue** : réduites à **2048 px** de grand côté (JPEG de bonne qualité) : 0,5 à 0,7 Mo par
   photo (482 Ko et 652 Ko pour les deux photos de l'image), 100 photos ≈ 50 à 70 Mo. Assez pour zoomer sur un panneau ou
@@ -223,13 +310,14 @@ posée).
 *Note du 9 décembre* : la taille de A revient en Q17 A, pour une copie de secours gardée par ToolMap ; l'original, lui,
 reste dans la galerie.
 
+*Note du 12 décembre* : Q17 A n'est pas retenue ; ToolMap ne garde aucune copie, la taille de A ne sert plus.
+
 ### Q4. Les photos vont-elles aussi dans la galerie du téléphone ?
 
 **Réponse du 9 décembre, sans choix.** Réponse transmise : « pas de choix — Prise avec l'app photo du téléphone, donc
-dossier dans la gallerie ». La photo est rangée dans un dossier de la galerie (Q17 bis : l'album « ToolMap »,
-`14-galerie.png`, recommandé, ou le dossier de l'appareil photo, `14-galerie-B.png`) ; la visionneuse le dit et l'ouvre
-(`03-visionneuse-menu.png` : « Ouvrir dans la galerie » remplace « Enregistrer dans la galerie »). Restent Q17, Q17 bis
-et Q19.
+dossier dans la gallerie ». La photo est rangée dans l'album « ToolMap » de la galerie (Q17 bis A, choisie le 12
+décembre, `14-galerie.png`) ; la visionneuse le dit et l'ouvre (`03-visionneuse-menu.png` : « Ouvrir dans la galerie »
+remplace « Enregistrer dans la galerie »). Q17, Q17 bis et Q19 sont choisies depuis, le 12 décembre.
 
 À regarder : `03-visionneuse.png`, `03-visionneuse-menu.png`.
 
@@ -247,7 +335,7 @@ et non une copie de celle de ToolMap ; ce que ToolMap en garde de son côté est
 ### Q5. Quand dessiner la direction des photos (le cône) sur la carte ?
 
 **Choix du 9 décembre : A.** Réponse transmise : « a, pastille, cônes au toucher — Les côtes apparaise à un certain
-zoom, 17 » ; la note est Q18, en tête.
+zoom, 17 » ; la note est Q18, plus haut (choix du 12 décembre : A, au toucher, dès le zoom 17).
 
 À regarder : `04-cone-A.png`, `04-cone-A-choisi.png`, `04-cone-B.png`, `04-cone-C.png`.
 
@@ -273,7 +361,7 @@ l'EXIF, sinon votre position au retour de l'appareil photo.
 ### Q7. Comment partager un waypoint et ses photos hors de ToolMap ?
 
 **Choix du 9 décembre : A.** Réponse transmise : « a, feuille à quatre lignes ». Les photos qui partent sont les
-originaux (Q3 B).
+originaux (Q3 B) ; une photo que ToolMap ne lit plus ne part pas (Q17 B).
 
 À regarder : `05-partage-actuel.png`, `05-partage-A.png`, `05-partage-B.png`, `05-partage-C.png`.
 
@@ -307,7 +395,8 @@ posée (des copies réduites, avant Q3 B).
 
 ### Q9. Avec le groupe : quelle photo envoyer ?
 
-**Choix du 9 décembre : A.** Réponse transmise : « a, petite photo dans le point ».
+**Choix du 9 décembre : A.** Réponse transmise : « a, petite photo dans le point ». La photo envoyée est tirée de
+l'original (Q17 B) ; les mesures de `07-qualite.png` en partaient déjà.
 
 À regarder : `06-groupe-actuel.png`, `06-groupe-A.png`, `06-groupe-B.png`, `06-groupe-recu-actuel.png`,
 `06-groupe-recu.png`, `07-qualite.png` (deux vraies photos de paysage réduites par la règle de l'application).
@@ -336,7 +425,8 @@ téléphones à chaque connexion ; au-delà de 8 Mo en tout, le groupe ne se lit
 
 ### Q11. Les photos dans la sauvegarde de ToolMap ?
 
-**Choix du 9 décembre : A.** Réponse transmise : « a, ligne « Photos » à part » ; ce qu'elle contient dépend de Q17.
+**Choix du 9 décembre : A.** Réponse transmise : « a, ligne « Photos » à part » ; avec Q17 B, elle contient les
+originaux (14,4 Mo pour 4 photos, `08-sauvegarde-A.png`, redessinée le 12 décembre).
 
 À regarder : `08-sauvegarde-actuel.png`, `08-sauvegarde-A.png`, `08-sauvegarde-B.png`.
 
@@ -366,6 +456,8 @@ n'existe plus : la photo y est déjà (Q4).
 prise par l'appareil photo du téléphone (Q2 B) : son fichier porte la date, la position selon le réglage de l'appareil
 photo, presque jamais la direction ; ToolMap écrit la position et la direction dans les copies qu'il partage (« Photos
 et position », KMZ, « Partager cette photo »), et dans l'original de la galerie seulement en Q19 C.
+
+*Note du 12 décembre* : Q19 A est choisie ; ToolMap n'écrit jamais dans l'original de la galerie.
 
 ---
 

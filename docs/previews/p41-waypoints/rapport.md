@@ -7,12 +7,13 @@ tuiles d'une zone (P41.15, proposition A13) ; § 3.7 de `docs/plan-propositions-
 
 Deuxième version : la première (commit 0d504c5) a été essayée sur l'émulateur par la session principale contre
 l'application réelle, qui a relevé 18 points (§ 2). Tous les aperçus ont été refaits sur les captures de l'émulateur.
-Troisième version : la deuxième (commit cdcb11e) a été contre-essayée par la session principale, qui a relevé 13 défauts ;
-ce que j'en ai fait est au § 12. Quatrième version : la troisième (commit b287b80) a été contre-essayée à son tour ; ses
-7 points et ce que j'en ai fait sont au § 13. Cinquième et sixième versions : les contre-essais du 6fb5d96 (5 points,
-§ 14) et du 8e6f98f (4 points, § 15). Septième version : les choix de l'utilisateur du 9 décembre, Q1 à Q16 (§ 16,
-commits e26915a à 7ab9381). Huitième version : le contre-essai de ces choix par la session principale, onze points et
-une question Q17 bis (§ 17). Neuvième version : le contre-essai de la huitième et de la fusion, cinq défauts (§ 18).
+Troisième version : la deuxième (commit cdcb11e) a été contre-essayée par la session principale, qui a relevé 13
+défauts ; ce que j'en ai fait est au § 12. Quatrième version : la troisième (commit b287b80) a été contre-essayée à son
+tour ; ses 7 points et ce que j'en ai fait sont au § 13. Cinquième et sixième versions : les contre-essais du 6fb5d96 (5
+points, § 14) et du 8e6f98f (4 points, § 15). Septième version : les choix de l'utilisateur du 9 décembre, Q1 à Q16
+(§ 16, commits e26915a à 7ab9381). Huitième version : le contre-essai de ces choix par la session principale, onze
+points et une question Q17 bis (§ 17). Neuvième version : le contre-essai de la huitième et de la fusion, cinq défauts
+(§ 18). Dixième version : les choix de l'utilisateur du 12 décembre, Q17 à Q20 et Q17 bis (§ 19).
 
 ## 1. Ce que j'ai fait
 
@@ -26,14 +27,16 @@ une question Q17 bis (§ 17). Neuvième version : le contre-essai de la huitièm
     ménage et erreurs, tests, ce qui reste à vérifier sur un téléphone ;
   - `docs/specs/library-create-purge.md` : création depuis la bibliothèque, effacement des tuiles d'une zone.
 - Aperçus : `docs/previews/p41-waypoints/index.html` (s'ouvre tel quel dans un navigateur ; 15 sections, une par sujet)
-  et **84 PNG** dans `img/`, un par écran, de 411 × 914 dp comme l'écran de l'émulateur, rendus au facteur 2
+  et **87 PNG** dans `img/`, un par écran, de 411 × 914 dp comme l'écran de l'émulateur, rendus au facteur 2
   (822 × 1828 px). Les 43 PNG de la première version (360 dp) sont remplacés ou supprimés, comme le fond de carte IGN
   (`assets/carte-ign.jpg`) et les images d'essai de la première mesure (`fusee-*`, `herbe-*`).
-- Mesures : photo gardée et photo envoyée au groupe, sur deux vraies photos de paysage (§ 3).
-- `questions.md` : **21 questions**, la recommandation en premier, les images à regarder pour chacune. Q1 à Q12 pour les
-  photos et Q13 à Q16 pour la bibliothèque, répondues le 9 décembre (§ 16) ; Q16 était nouvelle à la deuxième version :
-  la couleur d'« Effacer une zone » (pétrole ou rouge), posée en choix comme le demandaient les points 2 et 8 de
-  l'essai. Cinq posées depuis, encore ouvertes : Q17, Q17 bis, Q18, Q19 et Q20 (§ 16 et 17).
+- Mesures : photo gardée (Q3 A, puis Q17 A, non retenues) et photo envoyée au groupe, sur deux vraies photos de paysage
+  (§ 3).
+- `questions.md` : **21 questions** et une validation d'images (V2), la recommandation en premier, les images à regarder
+  pour chacune. Q1 à Q12 pour les photos et Q13 à Q16 pour la bibliothèque, répondues le 9 décembre (§ 16) ; Q16 était
+  nouvelle à la deuxième version : la couleur d'« Effacer une zone » (pétrole ou rouge), posée en choix comme le
+  demandaient les points 2 et 8 de l'essai. Cinq posées depuis, Q17, Q17 bis, Q18, Q19 et Q20 (§ 16 et 17), répondues le
+  12 décembre (§ 19) ; reste V2, l'avis de l'utilisateur sur les images redessinées ce jour-là.
 
 ## 2. Les 18 points de l'essai du 0d504c5
 
@@ -111,8 +114,11 @@ sur 24 h, boussole du viseur et directions des cônes, CameraX, liens GPX, recom
 
 ### Photo gardée (Q3)
 
-Règle de la spécification : JPEG, grand côté 2048 px, qualité 85 (Pillow 13, réduction Lanczos, `optimize`). Deux
-photos de 3840 px sous CC0 (§ 6) :
+Plus rien à réduire depuis le 12 décembre : ToolMap ne garde que le lien vers l'original (Q17 B), et Q3 A, la même
+taille, n'était pas retenue non plus. Ces mesures restent pour mémoire.
+
+Règle de la spécification d'alors : JPEG, grand côté 2048 px, qualité 85 (Pillow 13, réduction Lanczos, `optimize`).
+Deux photos de 3840 px sous CC0 (§ 6) :
 
 | Photo | Origine | Gardée (2048 px, qualité 85) | qualité 80 | qualité 90 |
 |---|---|---|---|---|
@@ -183,14 +189,14 @@ Tous les écrans racontent la même sortie, avec les mêmes valeurs d'un écran 
 | Autres waypoints | « Séracs » (1 photo, 200°) ; « Abri Simond » (importé d'un GPX, lien « Fiche de l'abri · refuges.info ») |
 | KMZ importé avant la marche | un point, « Refuge du Requin », et son image (une cabane sur le glacier, skis plantés) : seulement dans `15-ecrit-B` et `15-ecrit-C`, où elle entre dans l'album (§ 18, point 2) |
 | Bibliothèque | le dossier du GPX de démonstration (7 traces, 7 waypoints), puis « Séracs », « Aiguille du Midi », « Abri Simond », du plus récent au plus ancien comme la liste les range : « 7 traces · aucun itinéraire · 10 waypoints », 11 après « Waypoint 1 » ; les captures disent 8 waypoints : les quatre « actuel » sont retouchés et le disent (§ 12, point 4) |
-| Photos des waypoints | 4 photos : originaux 14,4 Mo, dans la galerie ; copies de ToolMap 2,0 Mo (Q17 A) ; KMZ d'« Aiguille du Midi » et ses 3 originaux : 10,8 Mo (1,5 Mo avec des copies, avant le choix de Q3 B) |
+| Photos des waypoints | 4 photos : originaux 14,4 Mo, dans la galerie ; ToolMap n'en garde que le lien (Q17 B) ; KMZ d'« Aiguille du Midi » et ses 3 originaux : 10,8 Mo (1,5 Mo avec des copies, avant le choix de Q3 B) |
 | Groupe | « Pixel 8 » ; son point « Crevasse ouverte », encore 1 h 40 ; photo envoyée : 480 × 360 · 10 Ko (Q9 A) |
 | Nouveau waypoint | « Waypoint 1 » : votre position (± 5 m, 1035 m · relief) ou le centre de la carte (45.877540, 6.885960, 3760 m · relief) |
 | Cartes hors ligne | OpenStreetMap 7,2 Mo · 247 tuiles · zooms 7 à 17 ; Terrarium (altitudes) 296 Ko · 2 tuiles · zoom 13 ; SnowBase Map 192 Ko · 1 tuile · zoom 12 ; IGN Photographies aériennes 156 Ko · 1 tuile · zoom 12 |
 | Stockage | 2,6 Go utilisés sur 8,3 Go ; tuiles de ToolMap 7,9 Mo · 4 cartes ; 5,7 Go libres |
 | Effacer une zone | dans le cadre : 36 tuiles · 1,0 Mo · zooms 13 à 17 (une tuile fait 3,4 km au zoom 13, le cadre 7,7 × 8,2 km) ; après : OpenStreetMap 6,2 Mo · 211 tuiles, tuiles de ToolMap 6,9 Mo |
 | Téléchargements | « Zone du 8 déc. 2026 à 18:11 » : 19 tuiles · 299 Ko · OpenStreetMap · le 8 déc. (captures `telechargements.jpg` et `telechargements-menu.jpg`) |
-| Sauvegarde | données 149 Ko ; cartes hors ligne 7,2 Mo (OpenStreetMap cochée) ; 7,4 Mo en tout, 9,4 Mo avec les copies des photos ; « Sans les cartes hors ligne : 149 Ko » (2,1 Mo avec les copies) ; avec les originaux (Q17 B) : 21,8 Mo, 14,5 Mo sans les cartes |
+| Sauvegarde | données 149 Ko ; photos 14,4 Mo (les originaux, Q17 B, ligne « Photos » cochée) ; cartes hors ligne 7,2 Mo (OpenStreetMap cochée) ; 21,8 Mo en tout (7,4 Mo aujourd'hui, sans photos) ; « Sans les cartes hors ligne : 14,5 Mo » |
 
 Les photos des waypoints sont des **dessins** (une arête, une vallée, un panneau, des séracs, une crevasse) : ni lieu ni
 personne réels. Seul `07-qualite.png` montre de vraies photos.
@@ -214,7 +220,7 @@ personne réels. Seul `07-qualite.png` montre de vraies photos.
 - **Texte** : Roboto variable (paquet `@fontsource-variable/roboto` 5.3.1, la police de Google Fonts), toutes les
   graisses ; l'espacement des lettres de chaque style est réglé pour que les lignes de Chromium aient la longueur de
   celles des captures (Android les dessine 1 à 3 % plus étroites avec les valeurs de Material 3).
-- **PNG** : Chromium (Playwright), facteur 2, recompressés par Pillow (`optimize`). Les PNG (84 aujourd'hui) ont été
+- **PNG** : Chromium (Playwright), facteur 2, recompressés par Pillow (`optimize`). Les PNG (87 aujourd'hui) ont été
   regardés sur des planches, puis un à un ceux dont un détail le demandait.
 - **Page** : `index.html` charge les scripts de `assets/` (`icones.js`, `kit.js`, `p41.js`, `p41-ui.js`,
   `p41-ecrans.js`) et Roboto depuis Google Fonts ; hors ligne, elle prend la police du système : les PNG font
@@ -332,12 +338,13 @@ contourné. Aucune brique reprise.
   de ToolMap, pas de double dans « Appareil photo », position notée ou non) ; entrée de la galerie en attente
   (`IS_PENDING`) confiée à l'appareil photo, risque et repli au § 14 de la spécification (essai sur l'émulateur prévu
   par la session maître) ; applications de sauvegarde en ligne : dossiers pris d'office ou à cocher (Q17 bis), « libérer
-  de l'espace » (original parti, § 4.3 de la spécification) ; liens vers la galerie après une réinstallation ; poids
-  réels des copies de 2048 px à partir de photos de 12 à 50 Mpx ; poids et rendu des WebP faits par Android plutôt que
-  par Pillow ; position retirée ou non des images passées par le sélecteur de photos ; comportement des messageries avec
-  plusieurs photos et un texte ; KMZ ouvert par d'autres applications de cartes (AlpineQuest, Google Earth) ; envoi et
-  réception d'une photo dans un groupe réel, sur un réseau faible ; durée du compactage (`VACUUM`) d'un fichier de
-  tuiles de plusieurs Go, carte SD comprise.
+  de l'espace » (original parti, § 4.3 de la spécification) ; liens vers la galerie après une réinstallation, et version
+  de la galerie (`MediaStore.getVersion`) inchangée par elle ; nombre de droits gardés pour les photos du sélecteur ;
+  photo remise de la corbeille de la galerie ; poids réels des originaux de 12 à 50 Mpx dans la sauvegarde ; poids et
+  rendu des WebP faits par Android plutôt que par Pillow ; position retirée ou non des images passées par le sélecteur
+  de photos ; comportement des messageries avec plusieurs photos et un texte ; KMZ ouvert par d'autres applications de
+  cartes (AlpineQuest, Google Earth) ; envoi et réception d'une photo dans un groupe réel, sur un réseau faible ; durée
+  du compactage (`VACUUM`) d'un fichier de tuiles de plusieurs Go, carte SD comprise.
 - **Pas d'émulateur dans ce conteneur** (pas de KVM) : aucun écran proposé n'a tourné. Les fonds sont les captures de la
   session principale ; un seul écran « actuel » de ToolMap est sans capture et redessiné d'après le code, la feuille
   d'un point reçu (§ 2, point 5) ; `04-carte-actuel` est une capture retouchée (deux waypoints ajoutés, dessinés comme
@@ -347,29 +354,28 @@ contourné. Aucune brique reprise.
   être relues dans la documentation de Google (domaine fermé, § 10).
 - Pas dessinés, à montrer en aperçu avant d'être codés : les autres états de l'écran « Direction de la photo », « Réglée
   à la main », « Boussole à calibrer » et « Lue dans la photo » (seul « Suit la boussole du téléphone » est dessiné,
-  `02-direction.png` ; « Régler la direction » ouvre ce même écran) ; la vignette et la visionneuse « Dans la galerie »
-  d'une photo que ToolMap ne lit plus après une réinstallation (Q17 B) ; la permission `CAMERA` demandée avant la
-  première photo.
+  `02-direction.png` ; « Régler la direction » ouvre ce même écran) ; la vignette et la visionneuse d'une photo
+  « Absente » (sauvegarde restaurée sur un autre téléphone, Q17 B : celles d'une photo effacée, avec leur propre
+  texte) ; la permission `CAMERA` demandée avant la première photo.
 - L'`INDEX.md` de Library (§ 6).
 
 ## 8. Découpage proposé
 
 Chaque tâche suit la règle des aperçus (rendu comparé à l'aperçu validé, capture de l'émulateur) et se termine par
-`./gradlew check assembleDebug` vert et le contrôle sur émulateur de la CI. Les tâches suivent les choix du 9 décembre ;
-les questions encore ouvertes y sont nommées avec leur variante recommandée : P41.14.1 et P41.14.7 attendent Q17,
-P41.14.3 Q17 bis et Q20, P41.14.4 Q18, P41.14.5 Q19.
+`./gradlew check assembleDebug` vert et le contrôle sur émulateur de la CI. Les tâches suivent les choix du 9 et du 12
+décembre ; les écrans redessinés ou nouveaux du 12 décembre attendent la validation V2 (P41.14.2, P41.14.7).
 
 ### P41.14 — Photos des waypoints
 
 | Tâche | Contenu | Critères d'acceptation |
 |---|---|---|
-| **P41.14.1** Modèle, copies, base | `WaypointPhoto` (`:core` : lien vers l'original de la galerie, son nom et son poids, la copie, la direction et sa provenance, le lieu de la prise de vue, l'angle de champ, la source) ; table `waypoint_photos`, base version 4 (`AutoMigration(3, 4)`) ; dossier privé `photos/` et copie de 2048 px (Q17 A, ouverte) ; lecture de l'EXIF ; ménage au démarrage : fichiers sans ligne, entrées de la galerie restées en attente plus de 24 h, originaux partis de la galerie (§ 4.3 de la spécification) ; `TrackRepository` (ajouter, retirer, ordonner, compter) | migration testée (Robolectric) sur une base version 3 : données gardées ; retirer une photo efface sa copie et sa ligne, jamais l'original de la galerie ; supprimer un waypoint efface ses copies, les originaux restent ; un fichier sans ligne de plus de 24 h est effacé ; un original effacé de la galerie : la copie prend le relais (Q17 A) ; aucune erreur silencieuse (`SilentFailureTest`) |
-| **P41.14.2** Galerie, fiche, dialogue, visionneuse | sélecteur de photos (10 au plus, droit de relire gardé) ; bande de vignettes et tuile « Photo » (Q1 A), thèmes clair et sombre ; bloc « Photos » du dialogue ; visionneuse (glisser, pincer ; ⋮ en texte seul : Partager cette photo, Ouvrir dans la galerie, Mettre en premier, Régler la direction, Retirer du waypoint) ; original parti de la galerie ; liens du GPX montrés ; « … et ses 3 photos (elles restent dans la galerie) » à la suppression | rendus Robolectric en `fr-FR` de la fiche (claire, sombre), du dialogue (clavier sorti compris) et de la visionneuse (original présent et parti) conformes aux aperçus validés ; sur l'émulateur : 3 photos choisies dans la galerie apparaissent dans l'ordre, « Mettre en premier » change l'ordre, « Ouvrir dans la galerie » ouvre la photo dans la galerie, « Retirer du waypoint » l'y laisse ; un lien d'un GPX importé s'ouvre dans le navigateur |
-| **P41.14.3** Appareil photo du téléphone, direction | permission `CAMERA` demandée d'abord, `WRITE_EXTERNAL_STORAGE` sur Android 8 et 9 ; entrée de la galerie créée par ToolMap (`DCIM/ToolMap`, Q17 bis A, ouverte ; `IS_PENDING`), `ACTION_IMAGE_CAPTURE` avec `EXTRA_OUTPUT`, retour annulé ou sans photo ; repli par un fichier de ToolMap si l'appareil photo ne peut pas écrire l'entrée en attente (§ 14 de la spécification) ; écran « Direction de la photo » après chaque photo (Q20 A, ouverte) : boussole selon l'axe de l'objectif, déclinaison, moyenne de la dernière demi-seconde, « Boussole à calibrer », cône tourné au doigt, « Lue dans la photo » ; « Régler la direction » ; angle de champ ; lieu de la prise de vue | tests JVM : téléphone droit tourné vers l'est = 90°, moyenne de 350° et 10° = 0°, 26 mm = 67° sur la largeur d'une photo 4:3 ; Robolectric : entrée créée, confirmée, effacée à l'annulation ; sur l'émulateur (caméra simulée, capteurs virtuels réglés) : la photo est dans l'album « ToolMap », sans double dans « Appareil photo », sa direction gardée à 2° près de celle donnée aux capteurs, et l'appareil photo de l'émulateur écrit bien l'entrée en attente (sinon le repli) ; sur le téléphone de l'utilisateur : à 10° près d'un repère connu, avec l'appareil photo du fabricant |
-| **P41.14.4** Cône sur la carte | couche des cônes de taille fixe à l'écran, tournés avec la carte, sous le voile de la fiche ; pastille (Q5 A) ; cônes à partir du zoom 17 que dit l'application, `LayerZoom.cameraRange(17, null, mapping).minZoom` avec le mapping de la carte, `ZoomMapping.forScreen(density, tileMagnification)` (Q18) ; ceux du waypoint touché seulement (Q18 A, ouverte) ; cône foncé de la photo affichée ; origine et pointillé (Q6 A) ; mêmes cônes pour les points du groupe | test JVM du seuil, avec `ZoomMapping.STANDARD` et avec `ZoomMapping.forScreen(2.625, 1.0)` (l'émulateur) : un cône au zoom affiché 16,5, aucun à 16,49 ; captures de l'émulateur aux zooms 16, 17 et 18 : pastilles seules au 16, puis cônes de même taille à l'écran, conformes aux aperçus `04-*` ; mesure de la carte (protocole de `docs/specs/performance.md`) sans écart notable avec 100 waypoints à photos |
-| **P41.14.5** Partage hors de ToolMap, KMZ | feuille « Partager » (Q7 A) ; originaux copiés dans `cache/exports/`, position et direction écrites dans ces copies (Q12 A), jamais dans l'original de la galerie (Q19 A, ouverte) ; `KmlWriter` ; export KMZ (fiche ; « Exporter en KMZ… » du ⋮ des lignes et des dossiers) et import des images d'un KMZ, gardées dans le dossier privé (Q8 A, Q19 A) | tests JVM : aller-retour KMZ (mêmes photos, ordre et directions), chemins `..` ou absolus refusés, image de plus de 20 Mo et archive de plus de 200 Mo refusées ; la copie partagée porte la position et la direction, l'original de la galerie reste identique octet pour octet ; sur l'émulateur : la feuille d'Android reçoit les photos et le texte ; un KMZ exporté puis réimporté donne le même waypoint |
-| **P41.14.6** Photo dans le groupe | bloc photo dans la forme du point, tiré de la copie de ToolMap (de l'original en Q17 B), réduit à 11 776 octets (Q9 A) ; dialogue d'envoi (interrupteur, choix de la photo) ; feuille du point reçu et son cône ; « Garder dans mes waypoints » avec la photo **et le symbole** ; limite par membre (Q10 A) | tests JVM du bloc (écriture, lecture, bloc tronqué, version inconnue, image vide) et de la réduction (une photo ordinaire et une image de feuillage tiennent) ; un point avec photo tient dans 17 000 caractères une fois chiffré ; le lecteur d'aujourd'hui lit ce point et ignore la photo (test de non-régression) ; `firebase/database.rules.json` inchangé ; essai à deux émulateurs, puis sur deux téléphones par l'utilisateur |
-| **P41.14.7** Sauvegarde et stockage | rubrique `photos` et format 3, ligne « Photos » à part (Q11 A), qui contient les copies (Q17 A, ouverte ; les originaux lus dans la galerie en B) ; `photos` restaurée seulement avec `database` ; « Photo absente » ; après une réinstallation, chaque photo montrée depuis sa copie ; jauge à trois parts et total de la sauvegarde ; poids des copies dans la jauge et la légende du stockage, même couleur ; `docs/specs/backup-format.md` complété | tests JVM : manifeste du format 3, restauration de `photos` sans `database` refusée ; sur l'émulateur : sauvegarde avec photos, données de l'application effacées, restauration : photos revenues (les copies), « Ouvrir dans la galerie » marche encore ; une version d'aujourd'hui (format 2 au plus) qui ouvre ce fichier dit « Cette sauvegarde vient d'une version plus récente de ToolMap : mettez l'application à jour. » |
+| **P41.14.1** Modèle, liens, base | `WaypointPhoto` (`:core` : lien vers l'original de la galerie, son nom, son poids et l'état de son accès (`galleryAccess`), l'image gardée s'il y en a une, la direction et sa provenance, le lieu de la prise de vue, l'angle de champ, la source) ; table `waypoint_photos`, base version 4 (`AutoMigration(3, 4)`) ; dossier privé `photos/`, pour les seules images sans original lisible (Q17 B : aucune copie) ; droit gardé des photos choisies dans la galerie, rendu au retrait ; lecture de l'EXIF ; ménage au démarrage : fichiers sans ligne, entrées de la galerie restées en attente plus de 24 h, originaux partis de la galerie (`GONE`), droits perdus (`LOST`) (§ 4.3 et 12 de la spécification) ; `TrackRepository` (ajouter, retirer, ordonner, compter) | migration testée (Robolectric) sur une base version 3 : données gardées ; retirer une photo efface sa ligne et l'image gardée s'il y en a une, et rend son droit, jamais l'original de la galerie ; supprimer un waypoint efface ses lignes et ses images gardées, les originaux restent ; un fichier sans ligne de plus de 24 h est effacé ; un original effacé de la galerie passe à `GONE`, une photo dont le droit a disparu à `LOST` (Q17 B) ; aucune erreur silencieuse (`SilentFailureTest`) |
+| **P41.14.2** Galerie, fiche, dialogue, visionneuse | sélecteur de photos (10 au plus, droit de relire gardé) ; bande de vignettes et tuile « Photo » (Q1 A), thèmes clair et sombre ; bloc « Photos » du dialogue ; visionneuse (glisser, pincer ; ⋮ en texte seul : Partager cette photo, Ouvrir dans la galerie, Mettre en premier, Régler la direction, Retirer du waypoint) ; photo que ToolMap ne lit pas (« Effacée », « Dans la galerie », « Absente ») ; liens du GPX montrés ; « … et ses 3 photos (elles restent dans la galerie) » à la suppression | rendus Robolectric en `fr-FR` de la fiche (claire, sombre), du dialogue (clavier sorti compris) et de la visionneuse (original lu, effacé, illisible après une réinstallation) conformes aux aperçus validés (V2 pour les états de Q17 B) ; sur l'émulateur : 3 photos choisies dans la galerie apparaissent dans l'ordre, « Mettre en premier » change l'ordre, « Ouvrir dans la galerie » ouvre la photo dans la galerie, « Retirer du waypoint » l'y laisse ; un lien d'un GPX importé s'ouvre dans le navigateur |
+| **P41.14.3** Appareil photo du téléphone, direction | permission `CAMERA` demandée d'abord, `WRITE_EXTERNAL_STORAGE` sur Android 8 et 9 ; entrée de la galerie créée par ToolMap (`DCIM/ToolMap`, Q17 bis A ; `IS_PENDING`), `ACTION_IMAGE_CAPTURE` avec `EXTRA_OUTPUT`, retour annulé ou sans photo ; repli par un fichier de ToolMap si l'appareil photo ne peut pas écrire l'entrée en attente (§ 14 de la spécification) ; écran « Direction de la photo » après chaque photo (Q20 A ; ses états autres que « Suit la boussole du téléphone » montrés en aperçu d'abord) : boussole selon l'axe de l'objectif, déclinaison, moyenne de la dernière demi-seconde, « Boussole à calibrer », cône tourné au doigt, « Lue dans la photo » ; « Régler la direction » ; angle de champ ; lieu de la prise de vue | tests JVM : téléphone droit tourné vers l'est = 90°, moyenne de 350° et 10° = 0°, 26 mm = 67° sur la largeur d'une photo 4:3 ; Robolectric : entrée créée, confirmée, effacée à l'annulation ; sur l'émulateur (caméra simulée, capteurs virtuels réglés) : la photo est dans l'album « ToolMap », sans double dans « Appareil photo », sa direction gardée à 2° près de celle donnée aux capteurs, et l'appareil photo de l'émulateur écrit bien l'entrée en attente (sinon le repli) ; sur le téléphone de l'utilisateur : à 10° près d'un repère connu, avec l'appareil photo du fabricant |
+| **P41.14.4** Cône sur la carte | couche des cônes de taille fixe à l'écran, tournés avec la carte, sous le voile de la fiche ; pastille (Q5 A) ; cônes à partir du zoom 17 que dit l'application, `LayerZoom.cameraRange(17, null, mapping).minZoom` avec le mapping de la carte, `ZoomMapping.forScreen(density, tileMagnification)` (Q18) ; ceux du waypoint touché seulement (Q18 A), aucun pour une photo « Effacée » ou « Absente » ; cône foncé de la photo affichée ; origine et pointillé (Q6 A) ; mêmes cônes pour les points du groupe | test JVM du seuil, avec `ZoomMapping.STANDARD` et avec `ZoomMapping.forScreen(2.625, 1.0)` (l'émulateur) : un cône au zoom affiché 16,5, aucun à 16,49 ; captures de l'émulateur aux zooms 16, 17 et 18 : pastilles seules au 16, puis cônes de même taille à l'écran, conformes aux aperçus `04-*` ; mesure de la carte (protocole de `docs/specs/performance.md`) sans écart notable avec 100 waypoints à photos |
+| **P41.14.5** Partage hors de ToolMap, KMZ | feuille « Partager » (Q7 A) ; originaux copiés dans `cache/exports/`, position et direction écrites dans ces copies (Q12 A), jamais dans l'original de la galerie (Q19 A) ; une photo que ToolMap ne lit plus ne part pas (« Avec les 2 photos ») ; `KmlWriter` ; export KMZ (fiche ; « Exporter en KMZ… » du ⋮ des lignes et des dossiers) et import des images d'un KMZ, gardées dans le dossier privé (Q8 A, Q19 A) | tests JVM : aller-retour KMZ (mêmes photos, ordre et directions), chemins `..` ou absolus refusés, image de plus de 20 Mo et archive de plus de 200 Mo refusées ; la copie partagée porte la position et la direction, l'original de la galerie reste identique octet pour octet ; sur l'émulateur : la feuille d'Android reçoit les photos et le texte ; un KMZ exporté puis réimporté donne le même waypoint |
+| **P41.14.6** Photo dans le groupe | bloc photo dans la forme du point, tiré de l'original (Q17 B), réduit à 11 776 octets (Q9 A) ; dialogue d'envoi (interrupteur, choix de la photo) ; feuille du point reçu et son cône ; « Garder dans mes waypoints » avec la photo **et le symbole** ; limite par membre (Q10 A) | tests JVM du bloc (écriture, lecture, bloc tronqué, version inconnue, image vide) et de la réduction (une photo ordinaire et une image de feuillage tiennent) ; un point avec photo tient dans 17 000 caractères une fois chiffré ; le lecteur d'aujourd'hui lit ce point et ignore la photo (test de non-régression) ; `firebase/database.rules.json` inchangé ; essai à deux émulateurs, puis sur deux téléphones par l'utilisateur |
+| **P41.14.7** Sauvegarde et stockage | rubrique `photos` et format 3, ligne « Photos » à part (Q11 A), qui contient les originaux lus dans la galerie et les images gardées (Q17 B) ; version de la galerie dans le manifeste ; `photos` restaurée seulement avec `database` ; tri des liens restaurés : lisible, illisible dans la même galerie (original de la sauvegarde dans le dossier privé, sinon « Dans la galerie »), autre galerie (« Absente » sans la ligne « Photos ») ; jauge à trois parts et total de la sauvegarde ; poids des images gardées dans la jauge et la légende du stockage, même couleur ; `docs/specs/backup-format.md` complété | tests JVM : manifeste du format 3 (version de la galerie comprise), restauration de `photos` sans `database` refusée, tri des liens restaurés ; sur l'émulateur : sauvegarde avec photos, ToolMap désinstallé puis réinstallé, restauration avec la ligne « Photos » : photos revenues (dans le dossier privé), « Ouvrir dans la galerie » marche encore ; sans elle : vignettes « Dans la galerie », et « Choisir de nouveau dans la galerie… » relie la photo ; une version d'aujourd'hui (format 2 au plus) qui ouvre ce fichier dit « Cette sauvegarde vient d'une version plus récente de ToolMap : mettez l'application à jour. » |
 
 ### P41.15 — Bibliothèque
 
@@ -385,8 +391,10 @@ effort) et peut passer avant.
 ## 9. Décisions d'architecture proposées (sans numéro)
 
 1. **Photos des waypoints** : l'original reste dans la galerie du téléphone, dans une entrée créée par ToolMap
-   (`DCIM/ToolMap`, Q17 bis A) ; ToolMap en garde une copie de 2048 px dans un dossier privé (Q17 A) et une table Room
-   `waypoint_photos` (base version 4) ; le modèle `Waypoint` et le GPX ne changent pas.
+   (`DCIM/ToolMap`, Q17 bis A) ; ToolMap n'en garde que le lien (Q17 B), dans une table Room `waypoint_photos` (base
+   version 4), avec ce qu'il en sait et l'état de son accès (`galleryAccess`) ; un dossier privé ne garde que les images
+   sans original lisible (photos du groupe, images d'un KMZ, originaux restaurés) ; le modèle `Waypoint` et le GPX ne
+   changent pas.
 2. **Direction de prise de vue** : l'appareil photo du téléphone (Q2 B) n'en écrit presque jamais (ToolMap la lit quand
    elle y est) ; ToolMap la demande après la photo, sur l'écran « Direction de la photo » (Q20 A) : boussole selon l'axe
    de l'objectif (`remapCoordinateSystem(AXIS_X, AXIS_Z)`), en degrés vrais (déclinaison ajoutée), visée exprès :
@@ -397,8 +405,9 @@ effort) et peut passer avant.
 4. **Photo d'un point du groupe** : dans la forme du message `POINT` d'un waypoint (WebP de 11 776 octets au plus, bloc
    versionné), sans nouveau message ni règle du serveur ; nombre de points avec photo limité par membre. Complète
    ADR-113.
-5. **Sauvegarde format 3** : rubrique `photos` (les copies de ToolMap en Q17 A), restaurée seulement avec la base.
-   Complète `docs/specs/backup-format.md`.
+5. **Sauvegarde format 3** : rubrique `photos` (les originaux lus dans la galerie et les images gardées, Q17 B),
+   restaurée seulement avec la base ; le manifeste note la version de la galerie, qui trie les liens restaurés. Complète
+   `docs/specs/backup-format.md`.
 6. **KMZ pour un export avec photos** : `KmlWriter` dans `:core` ; import des images d'un KMZ avec des bornes de taille
    et de chemin.
 7. **Effacement de tuiles par zone** : `StorageManager.purgeArea` dans un travail en arrière-plan, compactage seulement
@@ -435,13 +444,12 @@ effort) et peut passer avant.
 - Le « Un waypoint n'a ni photo ni note » du § 3.7 n'est plus vrai pour la note : la description existe (« + Ajouter
   une description »). Seules les photos manquent.
 - Défaut trouvé : « Garder dans mes waypoints » d'un point du groupe **perd son symbole** (`ShareViewModel.keepShare`
-  crée le waypoint sans `sym`, alors que `GroupPoint` le porte). Corrigé par P41.14.6 dans la variante recommandée ; à
-  corriger de toute façon, même sans photos.
-- Les spécifications décrivent les variantes choisies le 9 décembre et, pour Q17 à Q20, la variante recommandée ; les
-  réponses à ces questions peuvent changer les § 3 à 5, 8, 9 et 11 de `waypoint-photos.md`.
-- Pour le nouvel essai : `index.html` montre les 84 écrans en 15 sections, une par sujet ; chaque légende dit d'où vient
-  l'écran (capture, capture retouchée, redessiné d'après le code, proposé) et, pour une question ouverte, l'état
-  d'aujourd'hui vient en premier, puis la variante recommandée.
+  crée le waypoint sans `sym`, alors que `GroupPoint` le porte). Corrigé par P41.14.6 dans la variante choisie (Q9 A) ;
+  à corriger de toute façon, même sans photos.
+- Les spécifications décrivent les variantes choisies le 9 et le 12 décembre ; aucune question n'y reste ouverte.
+- Pour le nouvel essai : `index.html` montre les 87 écrans en 15 sections, une par sujet ; chaque légende dit d'où vient
+  l'écran (capture, capture retouchée, redessiné d'après le code, proposé) et la marque de sa variante (choisie, non
+  retenue) ; les variantes non retenues restent, à la fin de leur section.
 
 ## 12. Les 13 points du contre-essai du cdcb11e
 
@@ -1271,4 +1279,121 @@ comparaisons au pixel justes. Cinq défauts, dont le premier venait de sa propre
 - Rien de privé dans les fichiers changés (recherche sur le diff) ; `.conception-privee` est à la racine ; seuls
   `docs/previews/p41-waypoints/` et `docs/specs/waypoint-photos.md` changent.
 
-Conception prête, en attente des choix
+
+## 19. Les choix du 12 décembre
+
+Message de la session principale : la 3e page de choix de l'utilisateur, mot pour mot, recopiée aussi dans
+`questions.md` (section « Vos réponses du 2026-12-12 ») :
+
+> Photos des waypoints, bibliothèque (A10, A13)\
+> 17. ce que ToolMap garde : b, rien que le lien\
+> 17 bis. dossier dans la galerie : a, album « ToolMap »\
+> 18. cônes à partir du zoom 17 : a, au toucher, dès le zoom 17\
+> 19. ce qu’écrit ToolMap dans la galerie : a, rien d’autre que la photo\
+> 20. écran « Direction de la photo » : a, l’écran après chaque photo\
+> V. images refaites après le 9 décembre : a, oui, c’est bon
+
+Elle notait que 17 b n'est pas ma recommandation (A, une copie réduite) et demandait : la conception mise à jour selon
+ces réponses (spécification, `questions.md` avec la section « Vos réponses », rapport), les images que 17 b change
+redessinées, toute contradiction ou question qui bloque écrite ici, puis la ligne « Conception prête, choix reçus » (ou
+la question qui bloque) à la fin de ce rapport.
+
+### Les réponses et ce qu'elles changent
+
+- **Q17 B, rien que le lien** : ToolMap ne garde aucune copie et lit l'original chaque fois qu'il en a besoin.
+  `waypoint-photos.md` en tire les conséquences :
+  - § 3 : `galleryOwned` laisse la place à `galleryAccess`, en cinq états : `OWNED` (entrée créée par ToolMap, lue sans
+    permission), `GRANTED` (photo choisie dans la galerie, droit gardé), `LOST` (illisible : droit perdu, ou ToolMap
+    réinstallé), `GONE` (original parti de la galerie), `NONE` (pas d'original dans la galerie : photo reçue du groupe,
+    image d'un KMZ, lien d'une autre galerie) ; `file` ne sert plus qu'aux images sans original lisible ; la ligne
+    `copyBytes` disparaît ;
+  - § 4.2 : ce qu'il en coûte, dont une limite que la question ne disait pas : le nombre de droits qu'Android garde pour
+    les photos choisies dans la galerie (128 jusqu'à Android 10, 512 ensuite ; le sélecteur de photos peut avoir sa
+    propre règle, à vérifier) ; au-delà, les plus anciennes passent « Dans la galerie ». La légende du stockage ne
+    compte plus que les images gardées par ToolMap ;
+  - § 4.3 : une photo effacée de la galerie (`GONE`) : vignette « Effacée », plus de cône, visionneuse avec « Choisir de
+    nouveau dans la galerie… » et « Retirer du waypoint » ; partage, KMZ et groupe ne comptent que les photos lisibles
+    (« Avec les 2 photos · 7,2 Mo ») ;
+  - § 6 et 7 : le droit gardé, rendu quand la photo est retirée (`releasePersistableUriPermission`) ; les trois états
+    d'une photo que ToolMap ne lit pas, « Effacée », « Dans la galerie » et « Absente » ;
+  - § 11 : la sauvegarde contient les originaux (14,4 Mo pour les 4 photos des aperçus ; « 21,8 Mo » en tout, « Sans les
+    cartes hors ligne : 14,5 Mo ») ; le manifeste note la version de la galerie (`MediaStore.getVersion`), qui trie les
+    liens à la restauration : lisible, rien ne change ; illisible dans la même galerie (réinstallation), l'original de
+    la sauvegarde revient dans le dossier privé si la ligne « Photos » était cochée (la photo prend alors deux fois sa
+    place : Q17 B le disait), sinon « Dans la galerie » ; autre galerie, le lien est effacé, et sans la ligne « Photos »
+    la photo est « Absente » ;
+  - § 9, 10 et 12 à 14 : originaux partagés et exportés ; photo du groupe tirée de l'original (les mesures de
+    `07-qualite.png` en partaient déjà, `tools/photos/group-photo-size.py` sur les photos de 3840 px) ; ménage des
+    droits perdus ; tests (états, tri à la restauration, réinstallation sur l'émulateur) ; à vérifier sur un téléphone
+    (version de la galerie après une réinstallation, nombre de droits, corbeille de la galerie, poids des originaux).
+- **Q17 bis A, Q18 A, Q19 A et Q20 A** : mes recommandations, déjà écrites dans la spécification ; elles y passent de
+  « recommandée » à « choisie » (§ 2, 4.1, 4.4, 5 et 8), et les autres variantes y sont dites non retenues.
+- **V, « a, oui, c’est bon »** : les 20 images refaites après le 9 décembre, jusqu'au commit d99b651 (5 changées, 15
+  nouvelles), sont validées le 12 décembre ; à consigner au journal par la session principale, avec cette date. Deux
+  d'entre elles ont changé depuis pour Q17 B, `07-qualite.png` et `14-sauvegarde-originaux.png` : elles reviennent dans
+  V2.
+
+### Contradictions et questions
+
+Aucune réponse n'en contredit une autre :
+
+- Q17 B et Q19 A : après une réinstallation, une photo rendue par la sauvegarde revient dans le dossier privé alors que
+  l'original est encore dans l'album, et prend deux fois sa place : le texte de Q17 B le disait ;
+- Q17 B et Q11 A : la ligne « Photos », cochée par défaut, porte les originaux, 3 à 12 Mo chacun (100 photos ≈ 0,5 à
+  1 Go) : le texte de Q17 B le disait (« 14,4 Mo pour 4 photos au lieu de 2,0 ») ;
+- Q17 B avec Q3 B, Q9 A et Q12 A : l'original est montré, partagé, réduit pour le groupe ; une photo que ToolMap ne lit
+  plus ne part pas ;
+- Q20 A et Q2 B : Q20 proposait la lettre de Q2 B en B ; A la complète sans la contredire.
+
+Ce que la question ne disait pas, sans bloquer : la limite du nombre de droits gardés (§ 4.2 et 6 de la spécification) ;
+une sauvegarde restaurée sur un autre téléphone, sans la ligne « Photos », y laisse les photos « Absentes » (le texte de
+Q17 B ne parlait que d'une réinstallation) ; retrouver les originaux par leur nom après une réinstallation demanderait
+`READ_MEDIA_IMAGES`, l'accès à toutes les photos du téléphone, que B écartait (« il ne demande pas l'accès à toutes les
+photos du téléphone ») : pas dans cette version.
+
+Une seule question reste, **V2** (`questions.md`) : la validation des images redessinées ou nouvelles du 12 décembre.
+Elle ne bloque ni la conception ni les autres tâches, seulement le code des écrans qu'elle montre (visionneuse d'une
+photo illisible, sauvegarde, stockage : P41.14.2 et P41.14.7), selon la règle des aperçus. **À poser : V2.**
+
+### Images
+
+- Redessinées pour Q17 B (5 PNG, 4 images) : `07-qualite` (l'original de 3840 px, 2,2 Mo et 1,4 Mo, au lieu de la copie
+  de 2048 px ; les détails agrandis recoupés dans les originaux, aux mêmes endroits : `assets/lac-detail.jpg`,
+  `assets/plantation-detail.jpg`) ; `08-sauvegarde-A` et `14-sauvegarde-originaux`, identiques au pixel (la ligne
+  « Photos » avec les originaux, 14,4 Mo ; 21,8 Mo en tout) ; `11-stockage-menu` et `12-purge-fin` (plus de part ni de
+  ligne de légende pour les photos : dans l'histoire, ToolMap n'en garde aucune).
+- Nouvelles (3), section 14 : `14-galerie-effacee-B-visionneuse` (« Photo effacée de la galerie »), `14-reinstallee` (la
+  fiche après une réinstallation, sauvegarde restaurée sans la ligne « Photos » : vignettes « Dans la galerie », cadre
+  et note orange de l'aperçu) et `14-reinstallee-visionneuse` (« Photo dans la galerie, que ToolMap ne lit plus depuis
+  sa réinstallation », le nom du fichier).
+- `08-sauvegarde-B` (Q11 B, non retenue) garde les copies de Q17 A : sa légende le dit.
+- `index.html` : intro (choix du 12 décembre, V2) ; marques des variantes (Q17 B, Q17 bis A, Q18 A, Q19 A et Q20 A
+  choisies, les autres non retenues, à la fin de leur section) ; section 7 renommée « L'original et la photo du
+  groupe » ; légendes « Changée le 12 décembre » et « Nouvelle le 12 décembre » ; celle de `14-galerie-effacee-A` ne
+  renvoie plus aux sections 7 et 8, qui ne montrent plus la copie. 87 écrans, 87 PNG, 15 sections.
+
+### Spécifications
+
+- `waypoint-photos.md` : statut (choix du 12 décembre appliqués, V2), réponses recopiées, § 2 à 14 comme ci-dessus.
+- `library-create-purge.md` : inchangée (la légende des photos du stockage n'y est pas).
+
+### Branche de conception
+
+`origin/conception/groupes-hierarchiques` a trois commits de plus que ma dernière fusion : 3317c4d, 33e07eb et e6f69f4,
+qui ne changent que `docs/JOURNAL.md` et `docs/plan-propositions-2026-12.md` (ces réponses et celles d'une 4e page, pour
+d'autres sujets). Pas fusionnés : ils ne touchent aucun fichier de cette conception, et la fusion n'était pas demandée.
+
+### Vérifications
+
+- `index.html` : 87 écrans, chacun une fois, aucune erreur de page (script de contrôle de l'index).
+- Les 87 écrans rendus de nouveau à 2 px par dp et comparés au pixel aux PNG de la branche : 79 identiques, 5 changés
+  (ceux de la liste), 3 nouveaux, aucun PNG sans écran ; changés et nouveaux regardés un à un.
+- `questions.md` : 55 marques « choisie » ou « non retenue » (43 avant, plus 12 pour Q17 à Q20) ; les réponses du 9
+  décembre citées n'ont pas changé ; celles du 12 décembre sont recopiées telles que la session principale les a
+  transmises (apostrophes typographiques comprises).
+- Les lignes ajoutées ou changées font 120 caractères au plus (hors tableaux) ; les plus longues qui restent, quatre
+  dans la spécification et dix-huit dans ce rapport, n'ont pas changé.
+- Rien de privé dans les fichiers changés (recherche sur le diff) ; `.conception-privee` est à la racine ; seuls
+  `docs/previews/p41-waypoints/` et `docs/specs/waypoint-photos.md` changent.
+
+Conception prête, choix reçus

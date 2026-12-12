@@ -61,12 +61,16 @@
   /* ---------- 1. The sheet of a waypoint and its photos (Q1) ---------- */
   /** The strip of photos under the name (Q1 A): 72 dp thumbnails, 8 apart, the direction on each, « Ajouter » last;
    *  sel: the photo whose cone is darker on the map; o.photos: its photos (those of Aiguille du Midi by default);
-   *  o.gone: the index of a photo deleted from the gallery when ToolMap keeps nothing of it (Q17 B). */
+   *  o.gone: the index of a photo deleted from the gallery when ToolMap keeps nothing of it (Q17 B); o.lost: every
+   *  photo is in the gallery but no longer read by ToolMap (reinstalled, its backup restored without the photos). */
   const strip = (t, sel, o) => ({ h: 84, html: (y) => {
     const q = o || {};
     let h = '', x = 16;
     (q.photos || PH).forEach((p, i) => {
-      h += i === q.gone
+      h += q.lost
+        ? box(x, y + 4, 72, 72, `border-radius:12px;background:${t.tile};display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center${i === sel ? `;box-shadow:0 0 0 2px ${t.sheet},0 0 0 4px ${t.primary}` : ''}`,
+          ic('image', t.on2, 24) + `<div style="margin-top:4px;${tcss('labelMedium', t.on2)};white-space:normal;width:60px">Dans la galerie</div>`)
+        : i === q.gone
         ? box(x, y + 4, 72, 72, `border-radius:12px;background:${t.tile};display:flex;flex-direction:column;align-items:center;justify-content:center`,
           ic('broken_image', t.on2, 24) + `<div style="margin-top:4px;${tcss('labelMedium', t.on2)}">Effacée</div>`)
         : `<div style="position:absolute;left:${x}px;top:${y + 4}px">${P.pic(p.art, 72, 72, 12, p.deg != null ? P.bearingChip(p.deg) : '', i === sel ? `box-shadow:0 0 0 2px ${t.sheet},0 0 0 4px ${t.primary}` : '')}</div>`;
@@ -80,7 +84,7 @@
    *  photos: its photos, when a photo was added (Q20 B). */
   function ficheAParts(t, o) {
     const q = Object.assign({ sel: 0 }, o);
-    const fi = wptFiche(t, AIG, { after: { head: [strip(t, q.sel, { gone: q.gone, photos: q.photos })] } });
+    const fi = wptFiche(t, AIG, { after: { head: [strip(t, q.sel, { gone: q.gone, lost: q.lost, photos: q.photos })] } });
     const dy = slide(fi.top, AIG);
     return { html: P.mapLayer({ sheet: true, dark: t.dark, bar: q.bar, dy, marks: others({ dy }) + aig({ dy, cones: true, sel: q.sel, fromWpt: q.fromWpt, gone: q.gone }) }) + fi.html, top: fi.top };
   }
@@ -241,24 +245,47 @@
   S['02-retour-B'] = () => ficheA(L, { sel: 3, photos: PH.concat([{ art: 'arete', deg: null }]) });
 
   /* ---------- 3. The viewer (Q4: the photo is in the gallery, album « ToolMap ») ---------- */
-  /** o.menu: its ⋮ open; o.gone: the original deleted from the gallery, the copy kept by ToolMap shown (Q17 A). */
+  /** o.menu: its ⋮ open; o.gone: the original deleted from the gallery, the copy kept by ToolMap shown (Q17 A, not
+   *  kept); o.missing: what ToolMap shows instead of the photo when it keeps only the link (Q17 B): 'gone', deleted from
+   *  the gallery (« Effacée »), or 'lost', still in the gallery but no longer read since ToolMap was reinstalled. */
   function viewer(o) {
     const q = o || {}, p = PH[0], G = '#B4C7CF';
     let h = fill(0, 0, CW, CH, '#000') + P.ficheBar(false, true) +
       box(4, 32, 48, 48, 'display:flex;align-items:center;justify-content:center', ic('arrow_back', '#fff', 24)) +
       tx(60, 32, 'Aiguille du Midi', 'titleLarge', '#fff') + tx(60, 60, 'Photo 1 sur 3', 'bodySmall', G) +
       box(CW - 52, 32, 48, 48, 'display:flex;align-items:center;justify-content:center', ic('more_vert', '#fff', 24)) +
-      `<div style="position:absolute;left:0;top:206px">${P.pic(p.art, CW, 308, 0)}</div>` +
+      (q.missing ? missingPanel(q.missing, G) : `<div style="position:absolute;left:0;top:206px">${P.pic(p.art, CW, 308, 0)}</div>`) +
       `<div style="position:absolute;left:0;width:${CW}px;top:530px;display:flex;justify-content:center;gap:8px">${[1, 0, 0].map((on) => `<div style="width:8px;height:8px;border-radius:50%;background:${on ? '#fff' : 'rgba(255,255,255,.4)'}"></div>`).join('')}</div>`;
     const line = (y, icon, a, b, rot) => `<div style="position:absolute;left:20px;top:${y}px;display:flex;align-items:flex-start;gap:14px">${ic(icon, G, 20, rot ? `transform:rotate(${rot}deg);margin-top:2px` : 'margin-top:2px')}<div><div style="${tcss('bodyLarge', '#fff')}">${a}</div>${b ? `<div style="${tcss('bodySmall', G)}">${b}</div>` : ''}</div></div>`;
     h += line(578, 'schedule', '8 déc. à 10:42', 'Appareil photo du téléphone') + line(630, 'arrow_upward', 'Direction 240° SW', p.how, 240) + line(682, 'place', 'Prise à 180 m du waypoint', '45.87942, 6.88951') +
-      (q.gone ? line(734, 'image', 'Copie de ToolMap', "L'original n'est plus dans la galerie · 2048 × 1536") : line(734, 'photo_library', 'Dans la galerie', 'Album ToolMap · 4000 × 3000 · 3,6 Mo')) +
-      `<div style="position:absolute;left:20px;right:20px;top:806px;height:48px;border-radius:12px;background:#D3EEEC;display:flex;align-items:center;justify-content:center;gap:8px;${tcss('labelLarge', '#0B5B57')}">${ic('map', '#0B5B57', 20)}Voir sur la carte</div>` +
+      (q.gone ? line(734, 'image', 'Copie de ToolMap', "L'original n'est plus dans la galerie · 2048 × 1536")
+        : q.missing === 'gone' ? line(734, 'broken_image', 'Effacée de la galerie', SHOT_FILE)
+          : q.missing === 'lost' ? line(734, 'photo_library', 'Dans la galerie', SHOT_FILE)
+            : line(734, 'photo_library', 'Dans la galerie', 'Album ToolMap · 4000 × 3000 · 3,6 Mo')) +
+      // No cone for a deleted photo (§ 4.3 of the spec): nothing to show on the map.
+      (q.missing === 'gone' ? '' : `<div style="position:absolute;left:20px;right:20px;top:806px;height:48px;border-radius:12px;background:#D3EEEC;display:flex;align-items:center;justify-content:center;gap:8px;${tcss('labelLarge', '#0B5B57')}">${ic('map', '#0B5B57', 20)}Voir sur la carte</div>`) +
       fill(151.6, 900.6, 107.8, 3.8, 'rgba(255,255,255,.85)', 'border-radius:2px');
     // The line that changes when the original is gone, framed in orange in the preview (not in the app).
-    if (q.gone) h += box(10, 726, CW - 20, 56, `border:2px solid ${MARK};border-radius:10px`);
+    if (q.gone || q.missing) h += box(10, 726, CW - 20, 56, `border:2px solid ${MARK};border-radius:10px`);
+    if (q.missing) h += box(6, 202, CW - 12, 316, `border:2px solid ${MARK};border-radius:10px`);
     if (q.menu) h += P.menu(L, ['Partager cette photo', 'Ouvrir dans la galerie', 'Mettre en premier', 'Régler la direction', 'Retirer du waypoint'], { right: 407.33, top: 80 });
     return h;
+  }
+  /** The name of the original of photo 1 in the gallery (galleryName), shown when ToolMap no longer reads it. */
+  const SHOT_FILE = 'ToolMap_20261208_104212.jpg';
+  /** In place of the photo (y 206 to 514), on a dark panel: the icon of the state, what happened, and the gestures that
+   *  mend it, as outlined buttons (Q17 B: ToolMap keeps only the link). */
+  function missingPanel(kind, G) {
+    const gone = kind === 'gone';
+    const text = gone ? 'Photo effacée de la galerie' : 'Photo dans la galerie, que ToolMap ne lit plus depuis sa réinstallation';
+    const sub = gone ? "Effacée à la main, ou retirée du téléphone par une application de sauvegarde en ligne" : '';
+    const acts = gone ? ['Choisir de nouveau dans la galerie…', 'Retirer du waypoint'] : ['Ouvrir dans la galerie', 'Choisir de nouveau dans la galerie…'];
+    const button = (y, label) => `<div style="position:absolute;left:50%;top:${y}px;transform:translateX(-50%);height:40px;padding:0 24px;border-radius:20px;border:1px solid rgba(255,255,255,.55);box-sizing:border-box;display:flex;align-items:center;white-space:nowrap;${tcss('labelLarge', '#FFFFFF')}">${label}</div>`;
+    return fill(0, 206, CW, 308, '#1C1C1C') +
+      box(CW / 2 - 24, 236, 48, 48, 'display:flex;align-items:center;justify-content:center', ic(gone ? 'broken_image' : 'image', G, 48)) +
+      `<div style="position:absolute;left:40px;width:${CW - 80}px;top:296px;text-align:center;white-space:normal;${tcss('bodyLarge', '#FFFFFF')}">${text}</div>` +
+      (sub ? `<div style="position:absolute;left:48px;width:${CW - 96}px;top:324px;text-align:center;white-space:normal;${tcss('bodySmall', G)}">${sub}</div>` : '') +
+      button(384, acts[0]) + button(436, acts[1]);
   }
   S['03-visionneuse'] = () => viewer();
   S['03-visionneuse-menu'] = () => viewer({ menu: true });
@@ -389,26 +416,27 @@
   S['06-groupe-recu-actuel'] = () => sharePage() + P.scrim() + itemSheet(false);
   S['06-groupe-recu'] = () => sharePage() + P.scrim() + itemSheet(true);
 
-  /* ---------- 7. The copy of ToolMap and the photo of the group (Q17 A, Q9 A): two real landscape photos (CC0) ---------- */
+  /* ---------- 7. The original and the photo of the group (Q17 B, Q9 A): two real landscape photos (CC0) ---------- */
   S['07-qualite'] = () => {
     const t = L, w = (CW - 32 - 12) / 2;
-    let h = fill(0, 0, CW, CH, t.bg) + P.statusBar(false) + tx(16, 36, 'Copie de ToolMap, photo du groupe', 'titleLarge', t.on) +
-      `<div style="position:absolute;left:16px;width:${CW - 32}px;top:70px;${tcss('bodyMedium', t.on2)};white-space:normal">L'original reste dans la galerie (Q3 B) ; ToolMap en garde une copie de 2048 px (Q17 A), le groupe reçoit 480 px (Q9 A). Dessous, le même détail agrandi.</div>`;
+    let h = fill(0, 0, CW, CH, t.bg) + P.statusBar(false) + tx(16, 36, "L'original et la photo du groupe", 'titleLarge', t.on) +
+      `<div style="position:absolute;left:16px;width:${CW - 32}px;top:70px;${tcss('bodyMedium', t.on2)};white-space:normal">L'original reste dans la galerie (Q3 B) et ToolMap n'en garde que le lien (Q17 B) ; le groupe en reçoit 480 px (Q9 A). Dessous, le même détail agrandi.</div>`;
     const img = (x, y, ww, hh, css) => box(x, y, ww, hh, `border-radius:12px;background:#ccc ${css};image-rendering:auto`);
     const caption = (x, y, a, b) => tx(x, y, a, 'bodySmall', t.on) + tx(x, y + 16, b, 'bodySmall', t.on2);
     const block = (y, title, f, kept, group, gpos) => {
       const dh = w * 289 / 488;
       return tx(16, y, title, 'titleSmall', t.on) +
         img(16, y + 26, w, 124, `url(assets/${f}-vue.jpg) center/cover`) + img(16 + w + 12, y + 26, w, 124, `url(assets/${f}-groupe.webp) center/cover`) +
-        caption(16, y + 156, 'Copie de ToolMap', kept) + caption(28 + w, y + 156, 'Envoyée au groupe', group) +
+        caption(16, y + 156, "L'original, dans la galerie", kept) + caption(28 + w, y + 156, 'Envoyée au groupe', group) +
         img(16, y + 198, w, dh, `url(assets/${f}-detail.jpg) center/cover`) + img(16 + w + 12, y + 198, w, dh, `url(assets/${f}-groupe.webp) ${gpos}`) +
         tx(16, y + 202 + dh, 'Détail', 'bodySmall', t.on2) + tx(28 + w, y + 202 + dh, 'Le même détail', 'bodySmall', t.on2);
     };
-    // The detail is the region (234, 436)–(722, 725) of the 2048 px lake, (1180, 1020)–(1668, 1309) of the tea garden:
-    // the group photo is drawn 2048/488 times the width of a box, moved to that region.
-    const gw = w * 2048 / 488;
-    h += block(140, 'Lac sous la neige · original 3840 × 2880, 2,2 Mo', 'lac', '2048 × 1536 · 482 Ko', '480 × 360 · 10 Ko', `${(-234 / 2048 * gw).toFixed(1)}px ${(-436 / 1536 * gw * 1536 / 2048).toFixed(1)}px/${gw.toFixed(1)}px auto no-repeat`);
-    h += block(495, 'Plantation de thé · original 3840 × 2560, 1,4 Mo', 'plantation', '2048 × 1365 · 652 Ko', '480 × 320 · 11 Ko · qualité 40', `${(-1180 / 2048 * gw).toFixed(1)}px ${(-1020 / 2048 * gw).toFixed(1)}px/${gw.toFixed(1)}px auto no-repeat`);
+    // The detail is the region (439, 818)–(1354, 1360) of the 3840 px lake, (2212, 1912)–(3127, 2454) of the tea garden:
+    // 915 × 542 px of the original, cut from it and shown in a box of 488 × 289 proportions; the group photo is drawn
+    // 3840/915 times the width of a box, moved to that region.
+    const gw = w * 3840 / 915;
+    h += block(140, 'Lac sous la neige', 'lac', '3840 × 2880 · 2,2 Mo', '480 × 360 · 10 Ko', `${(-439 / 3840 * gw).toFixed(1)}px ${(-818 / 3840 * gw).toFixed(1)}px/${gw.toFixed(1)}px auto no-repeat`);
+    h += block(495, 'Plantation de thé', 'plantation', '3840 × 2560 · 1,4 Mo', '480 × 320 · 11 Ko · qualité 40', `${(-2212 / 3840 * gw).toFixed(1)}px ${(-1912 / 3840 * gw).toFixed(1)}px/${gw.toFixed(1)}px auto no-repeat`);
     h += `<div style="position:absolute;left:16px;top:846px;width:${CW - 32}px;${tcss('bodySmall', t.on2)};white-space:normal">Photos sous CC0 : paquets Ubuntu budgie-wallpapers 24.04 et budgie-backgrounds 3.0</div>`;
     return h + P.gestureBar(t);
   };
@@ -419,7 +447,8 @@
    * « Sauvegarde et restauration » ▸ Sauvegarder, from its capture, with the values of the common set (rapport.md):
    * the heading card redrawn (BackupScreen.kt WeightGauge), the offline maps in their order of weight. o.photos: 'row'
    * (Q11 A: a row « Photos », three parts in the gauge), 'in' (Q11 B: in « Traces et waypoints »), none: today;
-   * o.orig: the row holds the 4 originals read from the gallery, 4 × 3,6 Mo (Q17 B), not the copies of ToolMap.
+   * o.orig: the row holds the 4 originals read from the gallery, 4 × 3,6 Mo (Q17 B, chosen), not copies of ToolMap
+   * (Q17 A, not kept: 2,0 Mo; 08-sauvegarde-B keeps them, drawn before the choice).
    */
   function backup(o) {
     const q = o || {}, t = L, pc = t.tertiary; // the colour of the photos, here and in Stockage hors ligne
@@ -453,7 +482,7 @@
       h += P.patch(BK, 16, 306.95, 379.43, 355.38 - 306.95, 16, y, 'border-radius:14px 14px 0 0'); y += 355.38 - 306.95;
       if (q.photos === 'row') {
         h += fill(72, y, 322.67, 1.14, t.outlineVar) + fill(16, y + 1.14, 379.43, 56, '#FFFFFF') +
-          box(32, y + 17.14, 24, 24, '', ic('photo_library', t.on2, 24)) + tx(72, y + 9.14, 'Photos', 'bodyLarge', t.on) + tx(72, y + 33.14, q.orig ? '4 photos de la galerie' : '4 photos des waypoints', 'bodySmall', t.on2) +
+          box(32, y + 17.14, 24, 24, '', ic('photo_library', t.on2, 24)) + tx(72, y + 9.14, 'Photos', 'bodyLarge', t.on) + tx(72, y + 33.14, '4 photos des waypoints', 'bodySmall', t.on2) +
           `<div style="position:absolute;right:${CW - 343.43}px;top:${y + 19.14}px;${tcss('bodyMedium', t.on2)}">${phW}</div>` + P.patch(BK, 343.43, 316, 48, 30, 343.43, y + 14.14);
         y += 57.14;
       }
@@ -487,7 +516,7 @@
     return h;
   }
   S['08-sauvegarde-actuel'] = () => backup();
-  S['08-sauvegarde-A'] = () => backup({ photos: 'row' });
+  S['08-sauvegarde-A'] = () => backup({ photos: 'row', orig: true });
   S['08-sauvegarde-B'] = () => backup({ photos: 'in' });
 
   /* ---------- 9. Creating from the library (Q13) ---------- */
@@ -675,7 +704,9 @@
     const legend = (y, c, text) => box(16, y + 5, 10, 10, `border-radius:2px;background:${c}`) + tx(34, y, text, 'bodyMedium', t.on2);
     h += legend(156, t.accent, `Tuiles de ToolMap : ${q.tiles} · 4 cartes`);
     let y = 176;
-    if (q.photos) { h += legend(180, t.tertiary, 'Photos des waypoints : 2,0 Mo · 4 photos'); y = 200; }
+    // Only the images ToolMap keeps itself (received, imported, restored: spec § 4.2); none in the story (Q17 B), so no
+    // screen sets o.photos since 2026-12-12.
+    if (q.photos) { h += legend(180, t.tertiary, 'Photos des waypoints : 22 Ko · 2 photos'); y = 200; }
     h += tx(20, y + 18, 'De la plus lourde à la plus légère', 'labelLarge', t.on2);
     const top = y + 46, total = q.maps.reduce((s, m) => s + m.kb, 0);
     h += box(16, top, gw, q.maps.length * ROW_ST, 'background:#FFFFFF;border-radius:14px');
@@ -693,7 +724,7 @@
   /** The ⋮ of a map (text only, about 222 dp wide), under its button. */
   const stMenu = (top, items) => P.menu(L, items, { right: 395.43, top: top + 58.96 });
   S['11-stockage-actuel'] = () => P.cap(ST);
-  S['11-stockage-menu'] = () => { const s = storage({ photos: true }); return s.html + stMenu(s.top, ['Exporter', 'Effacer les tuiles de plus de 30 j', 'Effacer une zone…', 'Tout effacer']); };
+  S['11-stockage-menu'] = () => { const s = storage(); return s.html + stMenu(s.top, ['Exporter', 'Effacer les tuiles de plus de 30 j', 'Effacer une zone…', 'Tout effacer']); };
 
   /* ---------- 12. Effacer une zone (Q15) ---------- */
   const ZN = 'enregistrer-une-zone.jpg', ZTOP = 584; // the zone tool: the map of the capture, its sheet from ZTOP
@@ -763,7 +794,7 @@
   S['12-purge-effacement'] = () => purge({ button: working('Effacement… 24 sur 36 tuiles', 24 / 36) });
   S['12-purge-compactage'] = () => purge({ button: working('Compactage du fichier…', null) });
   S['12-purge-fin'] = () => {
-    const s = storage({ photos: true, maps: MAPS_AFTER, tiles: '6,9 Mo' });
+    const s = storage({ maps: MAPS_AFTER, tiles: '6,9 Mo' });
     return s.html + P.snackbar(L, 'Tuiles effacées : 36 · 1,0 Mo libérés', null, { bottom: FOOT - 12 });
   };
   /** Q15 B: one tool for the zone, « Enregistrer | Effacer » under its band. */
@@ -862,8 +893,20 @@
     const f = ficheAParts(L, { sel: 1, gone: 0 });
     return f.html + box(11, f.top + 101, 82, 82, `border:2px solid ${MARK};border-radius:15px`);
   };
-  /** Q17 B: the backup reads the 4 originals from the gallery (4 × 3,6 Mo); under A it takes the copies (08-sauvegarde-A). */
+  /** Q17 B: the viewer of photo 1, deleted from the gallery. */
+  S['14-galerie-effacee-B-visionneuse'] = () => viewer({ missing: 'gone' });
+  /** Q17 B: the backup reads the 4 originals from the gallery (4 × 3,6 Mo): the same screen as 08-sauvegarde-A. */
   S['14-sauvegarde-originaux'] = () => backup({ photos: 'row', orig: true });
+  /** Q17 B, after a reinstall whose backup was restored without its photos: ToolMap no longer reads the originals; the
+   *  thumbnails say « Dans la galerie », the cones stay (the directions are in the base). */
+  S['14-reinstallee'] = () => {
+    const f = ficheAParts(L, { sel: 0, lost: true });
+    // The frame stands 2 dp off the ring of the photo shown (4 dp around its thumbnail); the note sits above the sheet.
+    return f.html + box(8, f.top + 98, 88 + 2 * 80, 88, `border:2px solid ${MARK};border-radius:17px`) +
+      markNote(16, f.top - 12 - 52, CW - 32, 'Après une réinstallation de ToolMap, sauvegarde restaurée sans la ligne « Photos »');
+  };
+  /** The viewer of such a photo: « Ouvrir dans la galerie », « Choisir de nouveau dans la galerie… ». */
+  S['14-reinstallee-visionneuse'] = () => viewer({ missing: 'lost' });
 
   /* ---------- 15. What ToolMap writes in the gallery (Q19) ---------- */
   /** A note of the preview, not in the phone: white on orange like markLabel, on several lines; y is its top, or its
