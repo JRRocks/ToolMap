@@ -1,12 +1,12 @@
 # Soleil, ombre du relief et ce qu'on voit d'ici (P41.4, P41.5) : questions
 
-**Choix de l'utilisateur** (pages de choix du 2026-12-08 et du 2026-12-09, puis 3e page, transmis par la session
+**Choix de l'utilisateur** (pages de choix du 2026-12-08 et du 2026-12-09, puis 3e et 4e pages, transmis par la session
 maître), écrits mot pour mot sous chaque question et rassemblés dans « Vos réponses » : questions 1 à 6 et 8 tranchées
 le 2026-12-08 ; le 2026-12-09, la question 7 (restée sans réponse, reposée), la question 3 (reposée : la bande d'horizon
-gardée) et la question 9 (b, tout au-dessus) l'ont été à leur tour : les questions 1 à 9 sont tranchées. Sur la 3e page
-(réponse transmise le 2026-12-12), les aperçus de la réponse 9 b, refaits sur OpenStreetMap, sont validés. **Les
-questions 10 et 11** (2026-12-09, après deux remarques de la session maître sur la ligne « Altitudes (soleil, vue) »
-d'« Enregistrer une zone ») **sont posées sur la 4e page de choix : leurs réponses viendront plus tard.**
+gardée) et la question 9 (b, tout au-dessus) l'ont été à leur tour. Sur la 3e page, les aperçus de la réponse 9 b,
+refaits sur OpenStreetMap, sont validés ; sur la 4e, les questions 10 et 11 (2026-12-09, après deux remarques de la
+session maître sur la ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone ») ont leur réponse : a et a (réponses
+des 3e et 4e pages transmises le 2026-12-12). **Toutes les questions sont tranchées.**
 
 Mots de l'utilisateur sur N3, le 2026-12-08 :
 
@@ -24,16 +24,19 @@ licences des cartes, mot pour mot : « 1. les images avec le SCAN 25 : a, retire
 actuel et la variante retenue (b) sont **refaits sur OpenStreetMap** le 2026-12-09 (images 16, 18, 21, 23 et 25, sur des
 captures de la session maître) ; a et c, non retenues, ne le sont pas. Les aperçus de b (18, 21 et 25) sont validés par
 l'utilisateur (3e page de choix). Les chiffres écrits sous la question 9 sont ceux des captures retirées ; refaits sur
-OpenStreetMap : spécification § 10. Les images 26 à 32 (questions 10 et 11) sont des rendus du vrai panneau
-« Enregistrer une zone » (Robolectric), sur la carte dessinée de la session « sortie » (lieux inventés) ; ce qui change
-y est encadré en vert pointillé, comme sur ses images 07d et 07e. Spécification : `docs/specs/relief-soleil-vue.md`.
+OpenStreetMap : spécification § 10. Les images 26 à 32 (questions 10 et 11 ; 28, 30 et 32 pour les réponses retenues,
+10 a et 11 a) sont des rendus du vrai panneau « Enregistrer une zone » (Robolectric), sur la carte dessinée de la
+session « sortie » (lieux inventés) ; ce qui change y est encadré en vert pointillé, comme sur ses images 07d et 07e.
+Spécification : `docs/specs/relief-soleil-vue.md`.
 
 Pour chaque question, la réponse recommandée est la première (a).
 
 ## Vos réponses
 
 Transmises par la session maître ; chacune est aussi écrite sous sa question, avec, s'il y a lieu, ce qu'elle retient et
-ce qu'elle retire. Mots de l'utilisateur sur N3 : ci-dessus.
+ce qu'elle retire. Mots de l'utilisateur sur N3 : ci-dessus. Les trois dernières répondent à des questions des sessions
+« sortie » et « couches » qui touchent cette conception : leur suite est sous les questions 10 et 11 et dans la
+spécification (§ 9, § 11.1 et § 13).
 
 | Page de choix | Question | Réponse, mot pour mot |
 |---|---|---|
@@ -50,7 +53,11 @@ ce qu'elle retire. Mots de l'utilisateur sur N3 : ci-dessus.
 | 2026-12-09 | 9. L'ombre, l'orange et le visible sur une couche de pentes | « 9. l’ombre sur une couche de pentes : b, tout au-dessus » |
 | 2026-12-09 | Licences des cartes, question de la session maître | « 1. les images avec le SCAN 25 : a, retirer, refaire sur cartes libres » : images 16 à 25 retirées ; 16, 18, 21, 23 et 25 refaites sur OpenStreetMap |
 | 3e page, transmise le 2026-12-12 | Aperçus de la réponse 9 b (18, 21 et 25) | « Soleil et vue, suite (N3, N6) — 9 b. aperçus de la réponse 9 b : a, oui, c’est bon » |
-| 4e page | 10. Les deux lignes « Altitudes » d'une zone ; 11. Voir les altitudes quand « Cartes » est repliée | posées : réponses à venir |
+| 4e page, transmise le 2026-12-12 | 10. Les deux lignes « Altitudes » d'une zone | « Soleil 10. les deux lignes « Altitudes » : a, deux lignes, chacune sa case » |
+| 4e page, transmise le 2026-12-12 | 11. Voir les altitudes quand « Cartes » est repliée | « Soleil 11. les altitudes, « Cartes » repliée : a, le résumé nomme les altitudes » |
+| Transmise avec la 4e page | Question 17 de la session « sortie » : quand cocher la ligne « Altitudes (soleil, vue) » | « Demi-tour 17. altitudes du demi-tour, hors réseau : a, cochée avec l’heure de demi-tour » |
+| Transmise avec la 4e page | Question 17 de la session « couches » : l'heure de l'ombre dans le favori « Couverture » (la proposition de cette session, spécification § 13) | « Couches 17. heure de l’ombre du relief : a, l’ombre de maintenant » |
+| Transmise avec la 4e page | Question 21 de la session « couches » : un groupe ou deux dans « Cartes disponibles ▸ Calques » | « Couches 21. un groupe ou deux : a, un seul groupe » |
 
 ## Aujourd'hui (images 01, 04, 06, 13)
 
@@ -294,6 +301,15 @@ poids d'une tuile de carte : « Altitudes (pour IGN Pentes) » annonce 720 Ko po
 
 Chiffres : `tools/relief/zone_tiles.py`. Spécification § 9.
 
+**Réponse de l'utilisateur (4e page de choix, transmise par la session maître le 2026-12-12)** : « Soleil 10. les deux
+lignes « Altitudes » : a, deux lignes, chacune sa case ». Retenu : a, deux lignes (image 28) : « Altitudes (pour IGN
+Pentes) » et « Altitudes (soleil, vue) », chacune sa case ; celle de l'outil compte ce qu'elle ajoute (62 tuiles, 7,9 Mo
+ici ; 90 tuiles, 11,4 Mo quand « Altitudes (pour IGN Pentes) » est décochée), et chaque tuile se télécharge une fois.
+**Non retenu** : b, une ligne élargie (image 29). Avec la réponse 17 a de la session « sortie » (« Demi-tour 17.
+altitudes du demi-tour, hors réseau : a, cochée avec l’heure de demi-tour »), la ligne de l'outil est cochée quand
+l'outil a servi, et aussi quand « Heure de demi-tour » est allumée (spécification § 9). La session « sortie » reprend
+ces chiffres dans ses images 07d et 07e.
+
 **11. Voir les altitudes quand « Cartes » est repliée** (nouvelle, 2026-12-09)
 
 À l'ouverture du panneau, « Cartes » est repliée : son résumé ne nomme que les cartes (image 26), et les altitudes ne se
@@ -306,6 +322,12 @@ voient que dans le total. Dépliée, la liste montre trois lignes (image 27) ; u
   à coder : aujourd'hui, le résumé tient en deux lignes et coupe sa fin, ce qui couperait la mention. Elle vaut aussi
   quand « Altitudes (pour IGN Pentes) » est la seule ligne d'altitudes cochée.
 - b : comme aujourd'hui (image 31) : le total compte les altitudes, le résumé ne les nomme pas.
+
+**Réponse de l'utilisateur (4e page de choix, transmise par la session maître le 2026-12-12)** : « Soleil 11. les
+altitudes, « Cartes » repliée : a, le résumé nomme les altitudes ». Retenu : a (image 30) : « IGN Pentes (montagne),
+OpenTopoMap · 2 sur 2 · altitudes 12,4 Mo » ; quand la place manque, les noms des cartes se coupent par la fin, jamais
+« 2 sur 2 » ni la mention (image 32), à coder avec la tâche P41.4.6. **Non retenu** : b, le résumé d'aujourd'hui (image
+31).
 
 ## Ce que montre chaque image
 
@@ -334,11 +356,11 @@ voient que dans le total. Dépliée, la liste montre trois lignes (image 27) ; u
 | 17, 19, 20, 22, 24 | Retirées le 2026-12-09 avec les autres (SCAN 25 de l'IGN sur les captures) et non refaites : a et c, non retenues. |
 | 26-zone-replie-actuel | 10 et 11 : aujourd'hui, « Enregistrer une zone » à l'ouverture (rendu du vrai panneau) : IGN Pentes (montagne) au-dessus de 1500 m et OpenTopoMap, 10,9 Mo, 545 tuiles ; « Cartes » repliée ne nomme que les cartes. |
 | 27-zone-depliee-actuel | 10 et 11 : aujourd'hui, « Cartes » dépliée : trois lignes, dont « Altitudes (pour IGN Pentes (montagne)) », 36 tuiles annoncées 720 Ko (20 Ko la tuile). Son rendu (`rendus/zone-depliee-actuel.png`, sans la légende) est identique à l'octet à l'image 07c de la session « sortie ». |
-| 28-zone-deux-lignes | 10 a : « Altitudes (soleil, vue) » cochée sous « Altitudes (pour IGN Pentes) » : 62 tuiles, 7,9 Mo, ce qu'elle ajoute ; « Altitudes (pour IGN Pentes) » : 36 tuiles, 4,6 Mo au lieu de 720 Ko (encadré « MODIFIÉE ») ; total 22,6 Mo, 607 tuiles ; liste défilée jusqu'en bas. Sur chaque barre des zooms, le petit trait rouge marque le zoom de la carte à l'écran ; celui sous le résumé est le bas du repère d'IGN Pentes, passée au-dessus en défilant (comme en 07d). |
-| 29-zone-une-ligne | 10 b : une ligne « Altitudes (pour IGN Pentes (montagne), soleil, vue) », 98 tuiles, 12,4 Mo, même total ; le libellé sur deux lignes. La liste telle qu'elle s'ouvre : la barre des zooms de la ligne élargie est sous le bord ; la liste ne défile que de 14 dp, trop peu pour cacher le titre de la 1re ligne, qu'un défilement couperait à mi-hauteur. |
-| 30-zone-replie-altitudes | 11 a : à l'ouverture, « Cartes » repliée : « IGN Pentes (montagne), OpenTopoMap · 2 sur 2 · altitudes 12,4 Mo ». |
-| 31-zone-replie-sans-mention | 11 b : à l'ouverture, comme aujourd'hui : le total (22,6 Mo) compte les altitudes, le résumé ne les nomme pas. |
-| 32-zone-replie-noms-coupes | 11 a quand la place manque : quatre cartes (OpenStreetMap et IGN Photographies aériennes en plus), 32,8 Mo, 1117 tuiles ; le dernier nom se coupe (« IGN Phot… »), « 4 sur 4 » et « altitudes 12,4 Mo » restent entiers. À coder : aujourd'hui le résumé coupe sa fin. |
+| 28-zone-deux-lignes | 10 a, retenue : « Altitudes (soleil, vue) » cochée sous « Altitudes (pour IGN Pentes) » : 62 tuiles, 7,9 Mo, ce qu'elle ajoute ; « Altitudes (pour IGN Pentes) » : 36 tuiles, 4,6 Mo au lieu de 720 Ko (encadré « MODIFIÉE ») ; total 22,6 Mo, 607 tuiles ; liste défilée jusqu'en bas. Sur chaque barre des zooms, le petit trait rouge marque le zoom de la carte à l'écran ; celui sous le résumé est le bas du repère d'IGN Pentes, passée au-dessus en défilant (comme en 07d). |
+| 29-zone-une-ligne | 10 b, non retenue : une ligne « Altitudes (pour IGN Pentes (montagne), soleil, vue) », 98 tuiles, 12,4 Mo, même total ; le libellé sur deux lignes. La liste telle qu'elle s'ouvre : la barre des zooms de la ligne élargie est sous le bord ; la liste ne défile que de 14 dp, trop peu pour cacher le titre de la 1re ligne, qu'un défilement couperait à mi-hauteur. |
+| 30-zone-replie-altitudes | 11 a, retenue : à l'ouverture, « Cartes » repliée : « IGN Pentes (montagne), OpenTopoMap · 2 sur 2 · altitudes 12,4 Mo ». |
+| 31-zone-replie-sans-mention | 11 b, non retenue : à l'ouverture, comme aujourd'hui : le total (22,6 Mo) compte les altitudes, le résumé ne les nomme pas. |
+| 32-zone-replie-noms-coupes | 11 a, retenue, quand la place manque : quatre cartes (OpenStreetMap et IGN Photographies aériennes en plus), 32,8 Mo, 1117 tuiles ; le dernier nom se coupe (« IGN Phot… »), « 4 sur 4 » et « altitudes 12,4 Mo » restent entiers. À coder : aujourd'hui le résumé coupe sa fin. |
 
 Crédits des cartes des images 16, 18, 21, 23 et 25 (sources intégrées, `core/src/main/resources/builtin-sources.aqx`) :
 OpenStreetMap : « © les contributeurs d'OpenStreetMap » ; SnowBase Map et Pistes Layer : « contributeurs OpenStreetMap

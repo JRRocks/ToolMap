@@ -1,20 +1,23 @@
 # Soleil, ombre du relief et ce qu'on voit d'ici (P41.4, P41.5)
 
-> **Statut : conception prête, en attente des choix** (session cloud `p41-relief`, 2026-12-08, 2026-12-09 et
-> 2026-12-12) : les questions 10 et 11 (2026-12-09, la ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone »,
-> § 9), posées sur la 4e page de choix, attendent le choix de l'utilisateur ; le reste est arrêté, en attente du feu
-> vert de la session maître pour le code ; aperçus de la réponse 9 b (18, 21 et 25), refaits sur OpenStreetMap avec
+> **Statut : conception prête, choix reçus** (session cloud `p41-relief`, 2026-12-08, 2026-12-09 et 2026-12-12) : toutes
+> les questions sont tranchées, les dernières, 10 et 11 (la ligne « Altitudes (soleil, vue) » d'« Enregistrer une
+> zone », § 9), sur la 4e page de choix (réponses transmises le 2026-12-12) ; la conception est arrêtée, en attente du
+> feu vert de la session maître pour le code ; aperçus de la réponse 9 b (18, 21 et 25), refaits sur OpenStreetMap avec
 > l'état actuel (16 et 23), validés par l'utilisateur (3e page de choix, réponse transmise le 2026-12-12 : « a, oui,
-> c’est bon », § 6.2). Les choix de l'utilisateur du 2026-12-08, du 2026-12-09 et de la 3e page
+> c’est bon », § 6.2). Les choix de l'utilisateur du 2026-12-08, du 2026-12-09 et des 3e et 4e pages
 > (`docs/previews/p41-relief/questions.md`, réponses écrites mot pour mot sous chaque question et dans « Vos réponses »)
 > sont la conception décrite ici : ligne « Soleil et vue d'ici » du menu d'un point (1 b), ombre et pentes au soleil en
 > orange (2 b), bande d'horizon (3 a, confirmée le 2026-12-09 : « a, garder la bande d’horizon »), visible coloré (4 a),
 > une personne visée (5 a), dernier soleil derrière les crêtes pour l'alerte de demi-tour (6 c), ligne « Altitudes
-> (soleil, vue) » d'« Enregistrer une zone » (7 a, 2026-12-09, § 9), altitude connue du point (8 a), et l'ombre,
-> l'orange et le visible par-dessus les couches de pentes (9 b, 2026-12-09 : « b, tout au-dessus », § 6.2). Leurs
-> couleurs et leurs libellés pour la pastille « Légende » commune : § 13. Rien n'est codé dans l'application. Le
-> prototype qui a servi aux mesures est dans `tools/relief/` (Python, Rust et Java, hors du build). Propositions N3 et
-> N6 de `docs/plan-propositions-2026-12.md` § 3.3.
+> (soleil, vue) » d'« Enregistrer une zone » (7 a, 2026-12-09) à côté d'« Altitudes (pour IGN Pentes) », chacune sa case
+> (10 a), cochée aussi quand « Heure de demi-tour » est allumée (réponse 17 a de `p41-sortie`), et résumé de « Cartes »
+> repliée qui nomme les altitudes (11 a, § 9), altitude connue du point (8 a), et l'ombre, l'orange et le visible
+> par-dessus les couches de pentes (9 b, 2026-12-09 : « b, tout au-dessus », § 6.2). Avec les réponses 17 a et 21 a de
+> `p41-couches` : l'ombre de maintenant dans le favori « Couverture », et une ligne « Ombre du soleil » au catalogue,
+> dans le groupe « Données ouvertes » (§ 13). Leurs couleurs et leurs libellés pour la pastille « Légende » commune :
+> § 13. Rien n'est codé dans l'application. Le prototype qui a servi aux mesures est dans `tools/relief/` (Python, Rust
+> et Java, hors du build). Propositions N3 et N6 de `docs/plan-propositions-2026-12.md` § 3.3.
 
 ## 1. Ce que l'utilisateur obtient
 
@@ -270,7 +273,7 @@ plus vite, et les bandes de distance n'y changent presque rien (99,94 à 100 %).
   comprises (question 9 b, ci-dessous), et sous les traces ; pas une recette d'une carte. Elles sont servies par
   `TileInterceptor` comme les tuiles calculées de P20 et P26 (adresse
   `https://tiles.toolmap.local/relief-shadow/{z}/{x}/{y}?sun=<azimut>,<hauteur>`, en dixièmes de degré) et jamais
-  enregistrées.
+  enregistrées. Au catalogue, le calque a sa ligne, « Ombre du soleil » (§ 13).
 - L'ombre et l'éclairement des pentes se calculent par **tuile d'altitude** (zoom ≤ 13) et se gardent en mémoire pour
   la position du soleil ; les tuiles de la carte aux zooms 14 à 17 en sont découpées (interpolées), sans nouveau
   calcul.
@@ -437,13 +440,16 @@ Sous le profil, l'altitude de A et sa source (« 2525 m, altitude du waypoint »
   **Retenu** (question 7, restée sans réponse le 2026-12-08, reposée, puis réponse de l'utilisateur du 2026-12-09 :
   « Soleil et vue (N3, N6) — 7. les altitudes hors ligne : a, ligne Altitudes dans Enregistrer une zone ») : les
   altitudes de l'outil passent par une ligne « Altitudes » de ce panneau, cochée quand l'outil « Soleil et vue » a
-  servi. La forme de cette ligne fait la question 10 (ci-dessous) : une ligne de plus, « Altitudes (soleil, vue) », qui
-  compte ce qu'elle ajoute aux tuiles des autres lignes (10 a), ou « Altitudes (pour IGN Pentes) » élargie aux besoins
-  de l'outil (10 b) ; le résumé de « Cartes » repliée fait la question 11. C'est un changement visible : aperçus 07d et
-  07e de la session `p41-sortie` (sa question 17), puis 26 à 32 ici ; le code de la tâche P41.4.6 attend leur
-  validation. Avec la réponse c de la question 6, cette ligne sert aussi à l'alerte de demi-tour hors réseau (§ 11.1).
-  **Ce que la réponse retire** : la variante b (pas de ligne en plus, et hors ligne des outils réduits aux altitudes
-  déjà enregistrées par les cartes selon l'altitude).
+  servi, et aussi quand « Heure de demi-tour » est allumée (réponse 17 a de la session `p41-sortie`, transmise le
+  2026-12-12 : « Demi-tour 17. altitudes du demi-tour, hors réseau : a, cochée avec l’heure de demi-tour ») ; elle reste
+  décochable. Sa forme (réponses de la 4e page de choix, transmises le 2026-12-12) : une ligne de plus, « Altitudes
+  (soleil, vue) », à côté d'« Altitudes (pour IGN Pentes) », chacune sa case (question 10 a : « Soleil 10. les deux
+  lignes « Altitudes » : a, deux lignes, chacune sa case », point suivant), et le résumé de « Cartes » repliée qui nomme
+  les altitudes (question 11 a : « Soleil 11. les altitudes, « Cartes » repliée : a, le résumé nomme les altitudes »,
+  plus bas). Aperçus validés : 28 et 30, et 32 quand la place manque ; les images 07d et 07e de la session `p41-sortie`
+  reprennent leurs chiffres. Avec la réponse c de la question 6, cette ligne sert aussi à l'alerte de demi-tour hors
+  réseau (§ 11.1). **Ce que la réponse retire** : la variante b (pas de ligne en plus, et hors ligne des outils réduits
+  aux altitudes déjà enregistrées par les cartes selon l'altitude).
 - **Même source que « Altitudes (pour IGN Pentes) »** (remarque de la session maître du 2026-12-09, après le
   contre-essai de la session `p41-sortie`, qui dessine la ligne pour sa question 17, images 07d et 07e) : « Altitudes
   (soleil, vue) » et « Altitudes (pour IGN Pentes) » lisent la même source `terrarium`. Sur la zone de la sortie (10 ×
@@ -452,17 +458,16 @@ Sous le profil, l'altitude de A et sa source (« 2525 m, altitude du waypoint »
   zooms 9 à 13) : 98 tuiles différentes (`tools/relief/zone_tiles.py`, la règle de `TilePlanner.count`). Une tuile ne se
   télécharge et ne se compte qu'une fois : le total de 07d (635 tuiles, 22,3 Mo) en compte 28 deux fois. **Sans la ligne
   de l'outil**, avec P41.4.6 (124 Kio la tuile d'altitude) : 545 tuiles et 14,8 Mo (10,9 Mo aujourd'hui, à 20 Ko la
-  tuile d'altitude : 07c et 07e). **Proposé (question 10 a, en attente du choix de l'utilisateur)** : une ligne de plus,
-  qui compte ce qu'elle ajoute aux lignes au-dessus d'elle : ici 62 tuiles et 7,9 Mo (pas 90 et 11,4), ou 90 tuiles et
-  11,4 Mo quand « Altitudes (pour IGN Pentes) » est décochée ; total 607 tuiles et 22,6 Mo (image 28). Chaque usage
-  garde sa case. Variante (10 b) : « Altitudes (pour IGN Pentes) » élargie aux besoins de l'outil, « Altitudes (pour IGN
-  Pentes (montagne), soleil, vue) » sur deux lignes, 98 tuiles, 12,4 Mo, même total, une seule case pour les deux usages
-  (image 29). Le total monte de 22,3 à 22,6 Mo quand les tuiles baissent de 635 à 607 : les 36 tuiles d'« Altitudes
-  (pour IGN Pentes) » comptent 124 Kio au lieu de 20 Ko (+3,85 Mo), et les 28 tuiles comptées deux fois sortent
-  (−3,56 Mo ; `zone_tiles.py`). Pour le code : avec a comme avec b, une source d'altitude a une étendue par zoom (la
-  zone, ou la zone et ses marges), quand `ZoneRequest` n'a qu'une forme pour toutes les sources ; a demande en plus
-  qu'une ligne d'« Enregistrer une zone » ne soit plus repérée par sa source (`AreaRow`, `setAreaChecked`,
-  `rowFigures` : deux lignes `terrarium`).
+  tuile d'altitude : 07c et 07e). **Retenu (question 10 a)** : une ligne de plus, qui compte ce qu'elle ajoute aux
+  lignes cochées au-dessus d'elle : ici 62 tuiles et 7,9 Mo (pas 90 et 11,4), ou 90 tuiles et 11,4 Mo quand « Altitudes
+  (pour IGN Pentes) » est décochée ; total 607 tuiles et 22,6 Mo (image 28). Chaque usage garde sa case. **Non retenu**
+  (10 b) : « Altitudes (pour IGN Pentes) » élargie aux besoins de l'outil, « Altitudes (pour IGN Pentes (montagne),
+  soleil, vue) » sur deux lignes, 98 tuiles, 12,4 Mo, même total, une seule case pour les deux usages (image 29). Le
+  total monte de 22,3 à 22,6 Mo quand les tuiles baissent de 635 à 607 : les 36 tuiles d'« Altitudes (pour IGN Pentes) »
+  comptent 124 Kio au lieu de 20 Ko (+3,85 Mo), et les 28 tuiles comptées deux fois sortent (−3,56 Mo ;
+  `zone_tiles.py`). Pour le code (P41.4.6) : une source d'altitude a une étendue par zoom (la zone, ou la zone et ses
+  marges), quand `ZoneRequest` n'a qu'une forme pour toutes les sources, et une ligne d'« Enregistrer une zone » n'est
+  plus repérée par sa source (`AreaRow`, `setAreaChecked`, `rowFigures` : deux lignes `terrarium`).
 - **Le poids d'une tuile d'altitude** : 124 Kio, la plus petite des tuiles de montagne mesurées (124 à 149 Kio, point
   « Hors ligne » ci-dessus), tant que moins de 20 tuiles de la source sont enregistrées pour en faire la moyenne
   (`ZoneEstimator`, `MIN_SAMPLE`) ; au-delà, la moyenne, comme pour une carte. Aujourd'hui l'estimation compte alors 20
@@ -471,16 +476,15 @@ Sous le profil, l'altitude de A et sa source (« 2525 m, altitude du waypoint »
 - **Comment l'utilisateur voit la ligne** (seconde remarque) : « Cartes » est repliée à l'ouverture du panneau, et son
   résumé ne nomme que les cartes (« IGN Pentes (montagne), OpenTopoMap · 2 sur 2 », image 26) : les altitudes ne sont
   que dans le total. Dépliée, la liste a 216 dp de haut, trois lignes (image 27) : une 4e se voit en faisant défiler.
-  **Proposé (question 11 a, en attente du choix)** : le résumé nomme les altitudes, avec le poids de celles à
-  télécharger, dès qu'une ligne d'altitudes cochée en a : « IGN Pentes (montagne), OpenTopoMap · 2 sur 2 · altitudes
-  12,4 Mo » (image 30). La mention passe à la ligne d'un bloc, et quand la place manque, ce sont les noms des cartes qui
-  se coupent, par la fin, jamais « 2 sur 2 » ni la mention (image 32, quatre cartes : seul le dernier nom est coupé,
-  « … IGN Phot… · 4 sur 4 · altitudes 12,4 Mo »). **À coder avec P41.4.6** : aujourd'hui le résumé tient en deux lignes
-  et se coupe à la fin (`SaveAreaPanel.kt`, `maxLines = 2`, points de suspension), ce qui couperait la mention ; il faut
-  mesurer le texte et raccourcir d'abord les noms. Elle vaut aussi quand « Altitudes (pour IGN Pentes) » est la seule
-  ligne d'altitudes. Variante (11 b) : comme aujourd'hui (image 31). Avec a comme avec b, la liste dépliée ne change pas
-  (216 dp, défilement) ; avec 10 b, la ligne élargie prend deux lignes de texte et la liste défile déjà avec deux cartes
-  (image 29 : telle qu'elle s'ouvre, la barre des zooms de cette ligne est sous le bord).
+  **Retenu (question 11 a)** : le résumé nomme les altitudes, avec le poids de celles à télécharger, dès qu'une ligne
+  d'altitudes cochée en a : « IGN Pentes (montagne), OpenTopoMap · 2 sur 2 · altitudes 12,4 Mo » (image 30). La mention
+  passe à la ligne d'un bloc, et quand la place manque, ce sont les noms des cartes qui se coupent, par la fin, jamais
+  « 2 sur 2 » ni la mention (image 32, quatre cartes : seul le dernier nom est coupé, « … IGN Phot… · 4 sur 4 ·
+  altitudes 12,4 Mo »). **À coder avec P41.4.6** : aujourd'hui le résumé tient en deux lignes et se coupe à la fin
+  (`SaveAreaPanel.kt`, `maxLines = 2`, points de suspension), ce qui couperait la mention ; il faut mesurer le texte et
+  raccourcir d'abord les noms. Elle vaut aussi quand « Altitudes (pour IGN Pentes) » est la seule ligne d'altitudes.
+  **Non retenu** (11 b) : le résumé d'aujourd'hui (image 31). La liste dépliée ne change pas (216 dp, défilement) : la
+  ligne de l'outil, la 4e, se voit en faisant défiler (image 28).
 - **Pour un point seul** (l'horizon de la fiche, le point d'arrivée de l'alerte de demi-tour) : zoom 13 jusqu'à 3 km,
   puis les mêmes bandes jusqu'à 60 km, soit environ 60 tuiles et **8 Mo** au plus, à 124 Kio la tuile (32 à 59 tuiles
   selon la place du point, médiane 45, sur 400 points tirés de même : 7,5 Mo au plus à 124 Kio, 9,0 Mo à 149 Kio).
@@ -684,10 +688,10 @@ par la session maître le jour même.
 - **L'horizon de ce point** se calcule dès que le point est connu (720 rayons, quelques millisecondes, § 5) et se
   garde avec la sortie (720 angles et l'état de chaque rayon, moins de 3 Ko). Il ne dépend pas de la date : il sert
   tous les jours, sans altitudes ni réseau ; seule la course du soleil se recalcule.
-- **Il faut les altitudes autour du point**, jusqu'à 60 km (environ 60 tuiles et 8 Mo, § 9). En ligne, elles se
-  lisent à ce moment-là. Hors réseau, elles ne sont là que si elles ont été enregistrées : avec une zone, par sa
-  ligne « Altitudes (soleil, vue) » (question 7 a, 2026-12-09, § 9), ou pour les cartes selon l'altitude ; ailleurs,
-  le repli ci-dessous.
+- **Il faut les altitudes autour du point**, jusqu'à 60 km (environ 60 tuiles et 8 Mo, § 9). En ligne, elles se lisent à
+  ce moment-là. Hors réseau, elles ne sont là que si elles ont été enregistrées : avec une zone, par sa ligne
+  « Altitudes (soleil, vue) » (question 7 a, 2026-12-09, § 9), cochée aussi quand « Heure de demi-tour » est allumée
+  (réponse 17 a de `p41-sortie`), ou pour les cartes selon l'altitude ; ailleurs, le repli ci-dessous.
 
 **Quand des altitudes manquent.** Une altitude manquante ne relève jamais l'horizon (§ 5) : le dernier soleil calculé
 avec le relief connu ne peut être que trop tard, jamais trop tôt. L'alerte fait donc ceci :
@@ -787,14 +791,22 @@ n'est dessinée ici.
 - **Sur une couche de pentes** (question 9 b) : rien de plus, ni note ni « Masquer » (§ 6.2).
 - **Le visible n'est pas un calque de favori** : il dépend d'un point, d'une hauteur d'œil et d'un rayon. Il ne se
   montre que l'outil ouvert dans l'onglet Vue, où le panneau donne aussi la part visible en pour cent.
-- **L'ombre dans le favori « Couverture »**, hors de l'outil (proposé ici, à accorder avec `p41-couches` et à montrer
-  dans son aperçu) : le calque montre l'ombre de **maintenant**, à la date et à l'heure du téléphone, recalculée à
-  chaque pas de 5 minutes (le pas du curseur, § 6.2) tant que la carte est à l'écran, et l'entrée de la légende dit
-  l'heure (« Ombre du relief à 14:35 »). Outil ouvert, c'est le même calque, à l'heure du curseur ; il revient à
-  maintenant quand l'outil se ferme. La nuit, il ne dessine rien et l'entrée dit « Soleil couché » : la carte grisée de
-  la nuit (§ 6.2) reste à l'outil. Là où les altitudes manquent, rien n'est dessiné (§ 9) et l'entrée dit « Altitudes
-  manquantes ici ». Coût à mesurer avec la tâche P41.4.3 : un calcul à chaque déplacement de la carte, comme toute tuile
-  calculée, et tous les 5 minutes.
+- **L'ombre dans le favori « Couverture »**, hors de l'outil (retenu : réponse 17 a de `p41-couches`, transmise le
+  2026-12-12 : « Couches 17. heure de l’ombre du relief : a, l’ombre de maintenant », qui reprend cette proposition ;
+  aperçu : `img/16-ombre-A.png` de `p41-couches`) : le calque montre l'ombre de **maintenant**, à la date et à l'heure
+  du téléphone, recalculée à chaque pas de 5 minutes (le pas du curseur, § 6.2) tant que la carte est à l'écran, et
+  l'entrée de la légende dit l'heure (« Ombre du relief à 13:55 », comme dans cet aperçu). Outil ouvert, c'est le même
+  calque, à l'heure du curseur ; il revient à maintenant quand l'outil se ferme. La nuit, il ne dessine rien et l'entrée
+  dit « Soleil couché » : la carte grisée de la nuit (§ 6.2) reste à l'outil. Là où les altitudes manquent, rien n'est
+  dessiné (§ 9) et l'entrée dit « Altitudes manquantes ici ». Coût à mesurer avec la tâche P41.4.3 : un calcul à chaque
+  déplacement de la carte, comme toute tuile calculée, et tous les 5 minutes.
+- **Au catalogue** (réponse 21 a de `p41-couches`, transmise le 2026-12-12 : « Couches 21. un groupe ou deux : a, un
+  seul groupe ») : le calque du soleil a sa ligne dans « Cartes disponibles ▸ Calques », dans le groupe « Données
+  ouvertes » avec le réseau mobile, les zones de quiétude et le risque d'avalanche : on peut ainsi le remettre dans une
+  pile d'où on l'a ôté. Son nom, « Ombre du soleil », proposé par `p41-couches`, est accordé ici ; sous le titre du
+  groupe, sa source parmi les autres (« relief Mapzen ») ; en troisième ligne, « Calculée sur le téléphone », comme le
+  risque. Dessin et texte : `p41-couches` (sa question 21, image `02-cartes-disponibles-un-groupe.png`). Le nom du
+  calque n'est pas celui de ses couleurs : la légende garde « Ombre du relief » et « Soleil de face ».
 
 ## Sources
 

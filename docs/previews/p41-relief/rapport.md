@@ -2,18 +2,18 @@
 
 Session cloud des 2026-12-08, 2026-12-09 et 2026-12-12, branche `claude/wizardly-curie-wtp8y9`, partie de
 `conception/groupes-hierarchiques` (marqueur `.conception-privee` gardé). Consigne : `docs/BRIEF-p41-relief.md`.
-Conception prête, en attente des choix : questions 10 et 11 (2026-12-09, la ligne « Altitudes (soleil, vue) »
-d'« Enregistrer une zone », § 22), posées sur la 4e page de choix ; le reste est arrêté, en attente du feu vert pour le
-code ; aperçus de la réponse 9 b (18, 21 et 25), refaits sur OpenStreetMap avec l'état actuel (16 et 23), validés par
-l'utilisateur sur la 3e page de choix (§ 20, § 21 et § 23).
+Conception prête, choix reçus : toutes les questions sont tranchées, les dernières, 10 et 11 (la ligne « Altitudes
+(soleil, vue) » d'« Enregistrer une zone », § 22), sur la 4e page de choix (§ 24) ; la conception est arrêtée, en
+attente du feu vert pour le code ; aperçus de la réponse 9 b (18, 21 et 25), refaits sur OpenStreetMap avec l'état
+actuel (16 et 23), validés par l'utilisateur sur la 3e page de choix (§ 20, § 21 et § 23).
 
 Livré :
 
 | Fichier | Contenu |
 |---|---|
 | `docs/specs/relief-soleil-vue.md` | La spécification : soleil, altitudes par bandes, horizon et soleil derrière les crêtes, ombre en calque, champ de vision, ligne de vue, moteur natif, hors ligne, mesures, interfaces pour P41.6 et P41.12. |
-| `docs/previews/p41-relief/index.html`, `img/` | 27 aperçus (PNG, ou JPEG pour ceux posés sur une capture, de 412 px CSS, 411 pour 26 à 32, à l'échelle 2, et leur HTML) : 8 écrans d'aujourd'hui (rendus et captures de l'application), 19 proposés ; ceux de la question 9 (16, 18, 21, 23 et 25) sont posés sur des captures de l'application sur OpenStreetMap (§ 20), avec les crédits des cartes sous chaque écran (§ 21) ; ceux des questions 10 et 11 (26 à 32) sont des rendus du vrai panneau « Enregistrer une zone » (§ 22). |
-| `docs/previews/p41-relief/questions.md` | 11 questions numérotées, réponse recommandée en premier, image à regarder ; sous les questions 1 à 9, la réponse de l'utilisateur (2026-12-08 ou 2026-12-09, et la 3e page de choix pour les aperçus de 9 b), mot pour mot, rassemblées dans « Vos réponses » ; 10 et 11, posées sur la 4e page, attendent son choix (§ 22 et § 23). |
+| `docs/previews/p41-relief/index.html`, `img/` | 27 aperçus (PNG, ou JPEG pour ceux posés sur une capture, de 412 px CSS, 411 pour 26 à 32, à l'échelle 2, et leur HTML) : 8 écrans d'aujourd'hui (rendus et captures de l'application), 19 proposés ; ceux de la question 9 (16, 18, 21, 23 et 25) sont posés sur des captures de l'application sur OpenStreetMap (§ 20), avec les crédits des cartes sous chaque écran (§ 21) ; ceux des questions 10 et 11 (26 à 32) sont des rendus du vrai panneau « Enregistrer une zone » (§ 22 ; réponses retenues : 28, 30 et 32, § 24). |
+| `docs/previews/p41-relief/questions.md` | 11 questions numérotées, réponse recommandée en premier, image à regarder ; sous chaque question, la réponse de l'utilisateur (2026-12-08 ou 2026-12-09 ; 3e page de choix pour les aperçus de 9 b, 4e page pour 10 et 11), mot pour mot, rassemblées dans « Vos réponses » avec celles des sessions « sortie » et « couches » qui touchent cette conception (§ 23 et § 24). |
 | `docs/previews/p41-relief/carte/`, `rendus/` | Fonds des aperçus calculés depuis les altitudes (`make_previews.py`), fonds et chiffres de la question 9 tirés des captures sur OpenStreetMap (`slope_layers.py` : `pentes*.jpg`, `boutons.png`, `pentes.js`) et rendus Robolectric des écrans actuels et du panneau « Enregistrer une zone » (questions 10 et 11, § 22). |
 | `tools/relief/` | Le prototype (Python, Rust, Java) et son mode d'emploi, hors du build ; le compte des tuiles d'altitude d'une zone et des totaux du panneau, et le tirage de 400 zones et 400 points (`zone_tiles.py`), et les rendus des images 26 à 32 (`zone/`, § 22). |
 
@@ -136,9 +136,9 @@ l'écran (les aperçus de cette session, une fois choisis, en tiennent lieu).
 | P41.4.1 | `:core` `fr.toolmap.core.sun` : `Sun.position`, `Sun.refractionDeg`, `SunDay` (NOAA de la Library, itéré), tests. | Contre une table de référence SPA gardée en test (6 lieux, 2026–2030) : hauteur ≤ 0,02°, azimut ≤ 0,1° ; lever, coucher, crépuscules ≤ 10 s aux latitudes moyennes ; jour et nuit polaires rendent `null` et `polar` juste ; `./gradlew :core:test` vert. |
 | P41.4.2 | `:core` `fr.toolmap.core.relief` : `ReliefSampler`, bandes de distance, courbure et réfraction, `Horizon`, `TerrainSun` ; `:data` : cache de tuiles décodées partagé avec le masque d'altitude. | Sur relief synthétique : un mur de hauteur et distance connues donne l'angle attendu à 0,01° ; la chute à 10 km vaut 6,8 m (k = 0,13) ; un horizon incomplet le dit, rayon par rayon ; soleil direct d'un point au relief connu à 5 s près ; avec des altitudes retirées, `lastDirectSun` n'est jamais plus tôt qu'avec le relief complet et se dit incomplet quand il en manque dans les directions utiles (spécification § 11.1) ; aucune tuile lue deux fois (cache). |
 | P41.4.3 | Ombre et pentes au soleil (question 2 b) : `ShadowSweep` en Kotlin (référence), avec l'éclairement des pentes pour l'orange, noyau Rust `reliefShadow`, parité, mesure sur l'émulateur. | `EngineParityTest` au bit près sur grilles et soleils tirés au hasard, ombre et orange ; ≥ 99,5 % de pixels identiques au lancer de rayons de référence ; une pente plane face au soleil reçoit l'orange attendu (formule de la spécification § 6.2) ; temps par tuile mesuré sur l'émulateur (Kotlin et Rust), ombre et orange ensemble, et consigné ; le noyau qui refuse retombe sur Kotlin et le signale. |
-| P41.4.4 | `:data` : calque `relief-shadow` (ombre et orange) servi par `TileInterceptor` (soleil dans l'adresse), calcul par tuile d'altitude, découpe aux zooms 14 à 17, altitudes manquantes ; si la proposition de la spécification § 13 est retenue, l'ombre de maintenant dans un favori, au pas de 5 minutes. | Tuile identique à la référence pour une position du soleil ; hors ligne, aucune requête réseau ; altitudes absentes : tuile non dessinée et `Problems.expected` ; tests d'adresse et de découpe. |
-| P41.4.5 | `:app` : l'outil « Soleil et vue » (onglets), onglet Soleil (date, curseur, légende « Ombre du relief » et « Soleil de face »), calque de l'ombre et de l'orange (2 b, aperçu 8), fiche du point avec la bande d'horizon (3 a, aperçu 9), ligne « Soleil et vue d'ici » du menu d'un point sous « Mesurer depuis ici » (1 b, aperçu 3) ; l'outil part du waypoint ou de la position sous le point central (spécification § 1). | Rendus Robolectric conformes aux aperçus validés (3 et 8 le 2026-12-08, 9 le 2026-12-09) ; capture de l'émulateur à côté de l'aperçu ; bande d'un jour d'été conforme à l'aperçu 15 (écart : nouvel aperçu) ; ombre et orange par-dessus une couche de pentes, sans note ni « Masquer » (9 b, spécification § 6.2), conformes aux aperçus 18 et 25 (refaits sur OpenStreetMap, § 20 ; validés sur la 3e page de choix, § 23) ; légende du panneau aux couleurs de la spécification § 13 ; ombre recalculée au lâcher du curseur ; `docs/specs/ui-index.md` à jour. |
-| P41.4.6 | Hors ligne : la ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » (question 7 a, 2026-12-09), telle que les questions 10 et 11 la fixeront (une ligne de plus, ou « Altitudes (pour IGN Pentes) » élargie ; le résumé de « Cartes », qui coupe d'abord les noms des cartes), après leurs aperçus validés ; une étendue par zoom pour la source d'altitude ; 124 Kio la tuile d'altitude tant que moins de 20 tuiles de la source sont enregistrées pour la moyenne (`MIN_SAMPLE`, spécification § 9). | Taille annoncée à 20 % près de la taille téléchargée ; chaque tuile comptée et téléchargée une fois ; rendus conformes aux images retenues parmi 28 à 32 (avec 11 a, « n sur n » et la mention entiers quand la place manque, image 32) ; l'outil marche hors ligne sur la zone enregistrée et dit « Altitudes manquantes » ailleurs. |
+| P41.4.4 | `:data` : calque `relief-shadow` (ombre et orange) servi par `TileInterceptor` (soleil dans l'adresse), calcul par tuile d'altitude, découpe aux zooms 14 à 17, altitudes manquantes ; l'ombre de maintenant dans le favori « Couverture », au pas de 5 minutes (réponse 17 a de `p41-couches`, spécification § 13). | Tuile identique à la référence pour une position du soleil ; hors ligne, aucune requête réseau ; altitudes absentes : tuile non dessinée et `Problems.expected` ; tests d'adresse et de découpe ; dans « Couverture », l'ombre de l'heure du téléphone, recalculée au pas de 5 minutes. |
+| P41.4.5 | `:app` : l'outil « Soleil et vue » (onglets), onglet Soleil (date, curseur, légende « Ombre du relief » et « Soleil de face »), calque de l'ombre et de l'orange (2 b, aperçu 8), fiche du point avec la bande d'horizon (3 a, aperçu 9), ligne « Soleil et vue d'ici » du menu d'un point sous « Mesurer depuis ici » (1 b, aperçu 3) ; ligne « Ombre du soleil » au catalogue, dans le groupe « Données ouvertes » (réponse 21 a de `p41-couches`, spécification § 13) ; l'outil part du waypoint ou de la position sous le point central (spécification § 1). | Rendus Robolectric conformes aux aperçus validés (3 et 8 le 2026-12-08, 9 le 2026-12-09) ; capture de l'émulateur à côté de l'aperçu ; bande d'un jour d'été conforme à l'aperçu 15 (écart : nouvel aperçu) ; ombre et orange par-dessus une couche de pentes, sans note ni « Masquer » (9 b, spécification § 6.2), conformes aux aperçus 18 et 25 (refaits sur OpenStreetMap, § 20 ; validés sur la 3e page de choix, § 23) ; légende du panneau aux couleurs de la spécification § 13 ; ombre recalculée au lâcher du curseur ; ligne « Ombre du soleil » conforme à l'image `02-cartes-disponibles-un-groupe` de `p41-couches` ; `docs/specs/ui-index.md` à jour. |
+| P41.4.6 | Hors ligne : la ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » (question 7 a, 2026-12-09), une ligne de plus, chacune sa case, qui compte ce qu'elle ajoute (10 a, image 28), cochée quand l'outil a servi et aussi quand « Heure de demi-tour » est allumée (réponse 17 a de `p41-sortie`) ; le résumé de « Cartes » repliée qui nomme les altitudes et coupe d'abord les noms des cartes (11 a, images 30 et 32) ; une ligne n'est plus repérée par sa source (`AreaRow`, `setAreaChecked`, `rowFigures`, `ZoneEstimate.perSource`) ; une étendue par zoom pour la source d'altitude ; 124 Kio la tuile d'altitude tant que moins de 20 tuiles de la source sont enregistrées pour la moyenne (`MIN_SAMPLE`, spécification § 9). | Taille annoncée à 20 % près de la taille téléchargée ; chaque tuile comptée et téléchargée une fois ; rendus conformes aux images 28, 30 et 32 (« n sur n » et la mention entiers quand la place manque) ; la ligne cochée quand l'outil a servi ou quand « Heure de demi-tour » est allumée, et décochable ; l'outil marche hors ligne sur la zone enregistrée et dit « Altitudes manquantes » ailleurs. |
 | P41.5.1 | `:core` : `Viewshed` (résultat polaire, dégagement en mètres, réfraction lumière ou radio) et `LineOfSight`, le sol lu au mètre sur les 100 premiers mètres, l'œil sur `max(relief, altitude connue)` (question 8) ; noyau Rust `viewshedRays` et parité. | Sur un plan, l'horizon visible est à `√(2Rh / (1 − k))` à 1 % près ; un mur cache ce qu'il doit, dans toutes les directions ; A voit B si et seulement si B voit A à hauteurs égales ; bandes ≥ 98 % identiques au zoom 13 partout ; pour des points P tirés au hasard autour d'un sommet, d'un fond de vallée et d'une pente, le champ de vision en P et `LineOfSight(A, P)` donnent le même verdict, sauf à quelques mètres de la limite (comme `tools/relief/test_view.py`) ; depuis des sommets abaissés par le relief, avec leur altitude connue, même verdict qu'un relief plus fin sur au moins 5 points de pourcentage de plus qu'avec le relief seul (`tools/relief/near_field.py` : 90,8 % au lieu de 84,7 %) ; une altitude connue plus basse que le relief ne change rien ; l'altitude de la position n'est prise qu'une fois son incertitude retranchée ; parité au bit près. |
 | P41.5.2 | `:data` : calque `relief-view`, du résultat polaire aux tuiles sans trigonométrie. | Tuile conforme au résultat polaire ; parité ; cache par observateur et réglages. |
 | P41.5.3 | `:app` : onglets Vue et Ligne de vue : visible coloré (4 a), une personne visée au départ (5 a), altitude connue du point (8 a), par-dessus une couche de pentes (9 b, aperçu 21, validé sur la 3e page de choix, § 23) ; profil d'altitude existant avec la ligne de vue (aperçus 11 et 14). | Rendus conformes aux aperçus validés, capture de l'émulateur ; verdict et dégagement justes sur un cas de test ; le panneau dit l'altitude de départ et sa source (waypoint, position, relief). |
@@ -382,9 +382,11 @@ retenue (statut en tête, § 1, 2, 5, 6.2, 6.3, 7.1, 8, 9 et 11.1).
 | 4. Le champ de vision | a | Visible coloré en sarcelle | 11 |
 | 5. Ce que la vue cherche à voir | a | Une personne debout (1,7 m) au départ, le sol au choix | 11 |
 | 6. L'heure limite du demi-tour | c | Dernier soleil derrière les crêtes au point d'arrivée, repli écrit (§ 14.2) | aucun : écrans de `p41-sortie` |
-| 7. Les altitudes hors ligne | sans réponse ; a le 2026-12-09 | Reposée par la session maître, puis ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » (§ 18, spécification § 9) | 07d et 07e de `p41-sortie`, puis 28 à 32 : questions 10 et 11 (§ 22) |
+| 7. Les altitudes hors ligne | sans réponse ; a le 2026-12-09 | Reposée par la session maître, puis ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » (§ 18, spécification § 9) | 07d et 07e de `p41-sortie`, puis 28 et 30, et 32 quand la place manque (10 a et 11 a, § 22 et § 24) |
 | 8. L'altitude d'où part la vue | a | Altitude connue du point : waypoint, ou position moins son incertitude | 11 et 14 |
 | 9. L'ombre sur une couche de pentes (posée le 2026-12-08) | b le 2026-12-09 | Tout au-dessus : l'ombre, l'orange et le visible par-dessus les couches de pentes, sans note ni « Masquer » (§ 19, spécification § 6.2) | 18, 21 et 25 (aujourd'hui : 16 et 23), refaits sur OpenStreetMap (§ 20), validés sur la 3e page de choix (§ 23) |
+| 10. Les deux lignes « Altitudes » (posée le 2026-12-09) | a (4e page, transmise le 2026-12-12) | Deux lignes, chacune sa case ; celle de l'outil compte ce qu'elle ajoute, cochée aussi quand « Heure de demi-tour » est allumée (§ 24, spécification § 9) | 28 |
+| 11. Les altitudes, « Cartes » repliée (posée le 2026-12-09) | a (4e page, transmise le 2026-12-12) | Le résumé nomme les altitudes et leur poids ; les noms des cartes se coupent d'abord (§ 24, spécification § 9) | 30 et 32 |
 
 L'aperçu 14 (ligne de vue, sans question) accompagne les aperçus retenus. Les images n'ont pas été refaites : la
 légende de l'aperçu 09 parle encore de « l'icône du menu d'un point » (variante 1 a) ; avec le choix 1 b, la fiche
@@ -692,9 +694,11 @@ zone ». Écrite sous la question 7 (`questions.md`), dans le statut de la spéc
   manquantes ici : enregistrez la zone », et l'alerte de demi-tour garde son repli (heure « au plus tard », § 14.2).
 - **Pour `p41-sortie`** (§ 9) : hors réseau, l'alerte trouve les altitudes de son point d'arrivée dans une zone
   enregistrée avec la ligne.
-- **Reste à faire** : l'aperçu de la ligne, avec la tâche P41.4.6 et avant le code, comme tout changement visible.
-  Un point à y régler avec `p41-sortie` : la ligne est cochée quand l'outil « Soleil et vue » a servi ; quelqu'un qui
-  prépare une sortie avec l'alerte de demi-tour sans avoir ouvert l'outil la trouverait décochée.
+- **Reste à faire** : l'aperçu de la ligne, avec la tâche P41.4.6 et avant le code, comme tout changement visible. Un
+  point à y régler avec `p41-sortie` : la ligne est cochée quand l'outil « Soleil et vue » a servi ; quelqu'un qui
+  prépare une sortie avec l'alerte de demi-tour sans avoir ouvert l'outil la trouverait décochée. Réglés depuis :
+  l'aperçu (images 28 à 32, réponses 10 a et 11 a) et ce point (réponse 17 a de `p41-sortie` : la ligne est cochée aussi
+  quand « Heure de demi-tour » est allumée), § 24.
 
 Rien n'est codé.
 
@@ -1104,6 +1108,50 @@ par page de choix), dans le statut de la spécification et à son § 6.2.
 
 Rien n'est codé.
 
+## 24. Les choix reçus (4e page de choix, transmise par la session maître le 2026-12-12)
+
+Mot pour mot : « Soleil 10. les deux lignes « Altitudes » : a, deux lignes, chacune sa case » et « Soleil 11. les
+altitudes, « Cartes » repliée : a, le résumé nomme les altitudes ». Avec elles, trois réponses à des questions d'autres
+sessions qui touchent cette conception : pour la sortie, sur la même ligne, « Demi-tour 17. altitudes du demi-tour, hors
+réseau : a, cochée avec l’heure de demi-tour » ; pour les couches, « Couches 17. heure de l’ombre du relief : a, l’ombre
+de maintenant » (la proposition de la spécification, § 13) et « Couches 21. un groupe ou deux : a, un seul groupe ».
+Écrites sous les questions 10 et 11 et dans « Vos réponses » (`questions.md`), dans le statut de la spécification et à
+ses § 6.2, 9, 11.1 et 13.
+
+- **10 a, retenu** : deux lignes, « Altitudes (pour IGN Pentes) » et « Altitudes (soleil, vue) », chacune sa case ;
+  celle de l'outil compte ce qu'elle ajoute aux lignes cochées au-dessus d'elle (62 tuiles et 7,9 Mo sur la zone de la
+  sortie, 90 et 11,4 quand « Altitudes (pour IGN Pentes) » est décochée), chaque tuile téléchargée une fois ; total 607
+  tuiles et 22,6 Mo (image 28). **Non retenu** : 10 b, une ligne élargie (image 29).
+- **11 a, retenu** : le résumé de « Cartes » repliée nomme les altitudes et leur poids (« … · 2 sur 2 · altitudes
+  12,4 Mo », image 30) ; quand la place manque, les noms des cartes se coupent par la fin, jamais « n sur n » ni la
+  mention (image 32), à coder. **Non retenu** : 11 b, le résumé d'aujourd'hui (image 31).
+- **Sortie 17 a** : la ligne « Altitudes (soleil, vue) » est cochée quand l'outil a servi (7 a) et aussi quand « Heure
+  de demi-tour » est allumée ; elle reste décochable. Le point laissé ouvert au § 18 est réglé : qui prépare une sortie
+  avec l'alerte de demi-tour sans avoir ouvert l'outil emporte les altitudes de son point d'arrivée. Le libellé reste
+  « Altitudes (soleil, vue) » : la question 17 l'a posée ainsi, et l'heure de demi-tour se calcule sur le soleil
+  derrière les crêtes. La sortie accorde ses chiffres sur ceux d'ici (§ 22.5, point 1) : en 07d, « Altitudes (pour IGN
+  Pentes) » 4,6 Mo, la ligne de l'outil 62 tuiles et 7,9 Mo, total 607 tuiles et 22,6 Mo ; en 07e, la ligne « Non
+  cochée », 4,6 Mo, total 545 tuiles et 14,8 Mo.
+- **Couches 17 a** : dans le favori « Couverture », l'ombre de maintenant, au pas de 5 minutes, et son heure dans la
+  légende (« Ombre du relief à 13:55 ») ; la nuit, « Soleil couché ». C'était la proposition de la spécification (§ 13),
+  retenue pour les deux sessions.
+- **Couches 21 a** : un seul groupe, « Données ouvertes », dans « Cartes disponibles ▸ Calques », pour le réseau mobile,
+  les zones de quiétude, le risque d'avalanche et le calque du soleil. Ce calque y a donc sa ligne, nommée « Ombre du
+  soleil » comme le propose `p41-couches`, d'après la réponse 9 de l'utilisateur à ses questions (« ombre soleil ») :
+  nom accordé ici. Sa troisième ligne : « Calculée sur le téléphone » ; la légende garde « Ombre du relief » et « Soleil
+  de face », les noms de ses couleurs (spécification § 13). Dessin : `p41-couches`.
+
+- **Tâches** (§ 6) : P41.4.4 sans réserve (l'ombre de maintenant dans « Couverture ») ; P41.4.5 avec la ligne « Ombre du
+  soleil » au catalogue ; P41.4.6 fixée (deux lignes, le résumé, la case cochée aussi avec l'heure de demi-tour).
+- **Images** : les légendes de 28, 30 et 32 disent « A retenue », comme celles des autres réponses retenues ; images
+  refaites (822 × 1988 px, sans métadonnées, rendus inchangés), et `index.html` le dit.
+- **Pour le journal** (`CLAUDE.md`, aperçu validé avant le code, point 5) : aperçus validés
+  `docs/previews/p41-relief/img/28-zone-deux-lignes.png`, `30-zone-replie-altitudes.png` et
+  `32-zone-replie-noms-coupes.png` (10 a et 11 a), réponses transmises le 2026-12-12.
+- **Aucune question ne bloque** : la conception est complète ; le code attend l'ordre de la session maître.
+
+Rien n'est codé.
+
 2026-12-08, après l'essai de la session maître : champ de vision et ligne de vue lus au mètre sur les 100 premiers
 mètres (le champ de vision manquait le haut arrondi du sommet), test `tools/relief/test_view.py` ajouté (orientation,
 tuiles, même verdict sur des points tirés au hasard), aperçus 11, 12 et 14 refaits (17 % visible au lieu de 19 % ; B,
@@ -1197,4 +1245,9 @@ coupé en 32, « barre des zooms » ; tailles de `measure_multires.py` en Mo de 
 c’est bon ») ; section « Vos réponses » de `questions.md` ; statut de la spécification et § 6.2 ; tâches P41.4.5 et
 P41.5.3 (l'aperçu 21 passe à P41.5.3) ; questions 10 et 11 posées sur la 4e page (§ 23). Rien n'est codé.
 
-Conception prête, en attente des choix
+2026-12-12, choix reçus (4e page de choix, message de la session maître) : 10 a et 11 a ; ligne cochée aussi avec
+l'heure de demi-tour (sortie 17 a) ; ombre de maintenant dans « Couverture » et ligne « Ombre du soleil » au catalogue,
+groupe « Données ouvertes » (couches 17 a et 21 a) ; spécification (statut, § 6.2, 9, 11.1 et 13), « Vos réponses »,
+tâches P41.4.4 à P41.4.6, légendes 28, 30 et 32 « A retenue » (§ 24). Rien n'est codé.
+
+Conception prête, choix reçus
