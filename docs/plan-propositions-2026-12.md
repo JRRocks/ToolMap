@@ -139,6 +139,9 @@ règle vaut pour les niveaux de risque), les réponses 8 et 9 de `p41-couches` (
 pastille « légende » pour toutes les couches, risque d'avalanche compris) et la règle 11 du § 2. La note de la 13 se
 dessine d'abord en aperçu.
 
+**Choix de l'utilisateur sur les aperçus, 2026-12-12** (4e page de choix, mot pour mot ; transmis à la session le jour même) :
+« Pente 17. le réglage de la pente minimale : a, oui, le curseur convient » ; « Pente 18. le lien vers le bulletin : a, oui, les deux — Rajoute quelque icône pour guidé le regard mais le text doit rester defacto au bulletin » ; « Pente 19. le nom de l’action du bandeau : a, nommée « Bulletin » ». Les icônes du 18 sont à montrer en aperçu.
+
 ### 3.2 `p41-barometre` : P41.3 (N7, priorité 3)
 
 Mots de l'utilisateur : « Ce sera ma P3, le rythm de prise de mesure devra se calé sur le rythm GPS pour la
@@ -244,6 +247,9 @@ pour toutes les couches, ombre du soleil comprise) et la règle 11 du § 2.
 **Choix de l'utilisateur sur les aperçus, 2026-12-12** (3e page de choix, mot pour mot ; transmis à la session le jour même) :
 « 9 b. aperçus de la réponse 9 b : a, oui, c’est bon ». Questions 10 et 11 : posées sur la 4e page.
 
+**Choix de l'utilisateur sur les aperçus, 2026-12-12** (4e page de choix, mot pour mot ; transmis à la session le jour même) :
+« Soleil 10. les deux lignes « Altitudes » : a, deux lignes, chacune sa case » ; « Soleil 11. les altitudes, « Cartes » repliée : a, le résumé nomme les altitudes ».
+
 ### 3.4 `p41-sortie` : P41.6 (N4), P41.7 (A8) et P41.8 (N8)
 
 À étudier :
@@ -307,6 +313,9 @@ pour toutes les couches, ombre du soleil comprise) et la règle 11 du § 2.
 
 **Choix de l'utilisateur sur les aperçus, 2026-12-12** (3e page de choix, mot pour mot ; transmis à la session le jour même) :
 « 16. le menu Position et la pastille : a, menu par-dessus la pastille » ; « 3 b. durée d’un bloc dans la pastille : a, oui, c’est bon » ; « V. images refaites après le 9 décembre : a, oui, c’est bon ». Question 17 : posée sur la 4e page.
+
+**Choix de l'utilisateur sur les aperçus, 2026-12-12** (4e page de choix, mot pour mot ; transmis à la session le jour même) :
+« Demi-tour 17. altitudes du demi-tour, hors réseau : a, cochée avec l’heure de demi-tour ».
 
 ### 3.5 `p41-sans-reseau` : P41.9 (N12), P41.10 (A4) et P41.11 (I1)
 
@@ -435,6 +444,9 @@ Les notes des 8, 9 et 10 se dessinent d'abord en aperçu. Le favori « Couvertur
 réunissent aussi le risque d'avalanche (`p41-pente-zone`) et l'ombre du soleil (`p41-relief`) : cette session les
 dessine, avec les légendes de ces deux sessions, qui en sont prévenues. Sa question 16 (les captures sur le SCAN 25)
 a sa réponse dans la règle 11 du § 2.
+
+**Choix de l'utilisateur sur les aperçus, 2026-12-12** (4e page de choix, mot pour mot ; transmis à la session le jour même) :
+« Couches 17. heure de l’ombre du relief : a, l’ombre de maintenant » ; « Couches 18. l’interrupteur « Couverture » hors ligne : a, renommer en « Zones enregistrées » » ; « Couches 19. bandeau du risque d’avalanche : a, le risque dans la légende » ; « Couches 20. zones ou risque au-dessus : pas de choix — Selon l'ordre des calques, comme tout les cartes / calques » ; « Couches 21. un groupe ou deux : a, un seul groupe » ; « Couches note 8. favori « Couverture » à valider : a, oui, c’est bon » ; « Couches note 9. pastille « Légende » à valider : a, oui, c’est bon » ; « Couches note 10. ligne du réseau à valider : a, oui, c’est bon ».
 
 ### 3.7 `p41-waypoints` : P41.14 (A10) et P41.15 (A13)
 
