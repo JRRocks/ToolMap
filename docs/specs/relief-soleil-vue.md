@@ -1,16 +1,18 @@
 # Soleil, ombre du relief et ce qu'on voit d'ici (P41.4, P41.5)
 
-> **Statut : conception prête, en attente des choix** (session cloud `p41-relief`, 2026-12-08 et 2026-12-09) : les
-> questions 10 et 11 (2026-12-09, la ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone », § 9) attendent le
-> choix de l'utilisateur ; le reste est arrêté, en attente du feu vert de la session maître pour le code ; aperçus 16,
-> 18, 21, 23 et 25 refaits sur OpenStreetMap, montrés à l'utilisateur sans choix (§ 6.2). Les choix de l'utilisateur du
-> 2026-12-08 et du 2026-12-09 (`docs/previews/p41-relief/questions.md`, réponses écrites mot pour mot sous chaque
-> question) sont la conception décrite ici : ligne « Soleil et vue d'ici » du menu d'un point (1 b), ombre et pentes au
-> soleil en orange (2 b), bande d'horizon (3 a, confirmée le 2026-12-09 : « a, garder la bande d’horizon »), visible
-> coloré (4 a), une personne visée (5 a), dernier soleil derrière les crêtes pour l'alerte de demi-tour (6 c), ligne
-> « Altitudes (soleil, vue) » d'« Enregistrer une zone » (7 a, 2026-12-09, § 9), altitude connue du point (8 a), et
-> l'ombre, l'orange et le visible par-dessus les couches de pentes (9 b, 2026-12-09 : « b, tout au-dessus », § 6.2).
-> Leurs couleurs et leurs libellés pour la pastille « Légende » commune : § 13. Rien n'est codé dans l'application. Le
+> **Statut : conception prête, en attente des choix** (session cloud `p41-relief`, 2026-12-08, 2026-12-09 et
+> 2026-12-12) : les questions 10 et 11 (2026-12-09, la ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone »,
+> § 9), posées sur la 4e page de choix, attendent le choix de l'utilisateur ; le reste est arrêté, en attente du feu
+> vert de la session maître pour le code ; aperçus de la réponse 9 b (18, 21 et 25), refaits sur OpenStreetMap avec
+> l'état actuel (16 et 23), validés par l'utilisateur (3e page de choix, réponse transmise le 2026-12-12 : « a, oui,
+> c’est bon », § 6.2). Les choix de l'utilisateur du 2026-12-08, du 2026-12-09 et de la 3e page
+> (`docs/previews/p41-relief/questions.md`, réponses écrites mot pour mot sous chaque question et dans « Vos réponses »)
+> sont la conception décrite ici : ligne « Soleil et vue d'ici » du menu d'un point (1 b), ombre et pentes au soleil en
+> orange (2 b), bande d'horizon (3 a, confirmée le 2026-12-09 : « a, garder la bande d’horizon »), visible coloré (4 a),
+> une personne visée (5 a), dernier soleil derrière les crêtes pour l'alerte de demi-tour (6 c), ligne « Altitudes
+> (soleil, vue) » d'« Enregistrer une zone » (7 a, 2026-12-09, § 9), altitude connue du point (8 a), et l'ombre,
+> l'orange et le visible par-dessus les couches de pentes (9 b, 2026-12-09 : « b, tout au-dessus », § 6.2). Leurs
+> couleurs et leurs libellés pour la pastille « Légende » commune : § 13. Rien n'est codé dans l'application. Le
 > prototype qui a servi aux mesures est dans `tools/relief/` (Python, Rust et Java, hors du build). Propositions N3 et
 > N6 de `docs/plan-propositions-2026-12.md` § 3.3.
 
@@ -317,7 +319,10 @@ plus vite, et les bandes de distance n'y changent presque rien (99,94 à 100 %).
     2026-12-08. Celles-ci (`rando-hiver-z14-*.jpg`) montraient le SCAN 25 de l'IGN sous la couche : elles sont sorties
     du dépôt, avec les aperçus 16 à 25 qui en venaient (règle 11 de `docs/plan-propositions-2026-12.md` § 2 ;
     l'historique les garde). Les variantes a et c, non retenues, ne sont pas refaites (17, 19, 20, 22 et 24). Les
-    mesures du § 10 sont refaites sur les nouvelles captures.
+    mesures du § 10 sont refaites sur les nouvelles captures. **Validés** (3e page de choix, réponse de l'utilisateur
+    transmise par la session maître le 2026-12-12 : « Soleil et vue, suite (N3, N6) — 9 b. aperçus de la réponse 9 b :
+    a, oui, c’est bon ») : les aperçus de b, 18 et 25 (onglet Soleil) et 21 (onglet Vue), sont la référence du code
+    (P41.4.5 pour 18 et 25, P41.5.3 pour 21) ; un écart repasserait par un aperçu.
 - Le curseur d'heure se déplace par pas de 5 minutes ; l'ombre se recalcule **au lâcher** du curseur (pendant le
   glissement, l'ombre précédente reste, comme l'anti-clignotement `BandSwap` de P20). Le soleil bouge de 1,25° en
   azimut par pas de 5 minutes : deux positions voisines ne partagent pas leurs tuiles.

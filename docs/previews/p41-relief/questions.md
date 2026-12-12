@@ -1,11 +1,12 @@
 # Soleil, ombre du relief et ce qu'on voit d'ici (P41.4, P41.5) : questions
 
-**Choix de l'utilisateur** (pages de choix du 2026-12-08 et du 2026-12-09, transmis par la session maître), écrits mot
-pour mot sous chaque question : questions 1 à 6 et 8 tranchées le 2026-12-08 ; le 2026-12-09, la question 7 (restée sans
-réponse, reposée), la question 3 (reposée : la bande d'horizon gardée) et la question 9 (b, tout au-dessus) l'ont été à
-leur tour : les questions 1 à 9 sont tranchées. **Les questions 10 et 11** (2026-12-09, après deux remarques de la
-session maître sur la ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone ») **attendent le choix de
-l'utilisateur.**
+**Choix de l'utilisateur** (pages de choix du 2026-12-08 et du 2026-12-09, puis 3e page, transmis par la session
+maître), écrits mot pour mot sous chaque question et rassemblés dans « Vos réponses » : questions 1 à 6 et 8 tranchées
+le 2026-12-08 ; le 2026-12-09, la question 7 (restée sans réponse, reposée), la question 3 (reposée : la bande d'horizon
+gardée) et la question 9 (b, tout au-dessus) l'ont été à leur tour : les questions 1 à 9 sont tranchées. Sur la 3e page
+(réponse transmise le 2026-12-12), les aperçus de la réponse 9 b, refaits sur OpenStreetMap, sont validés. **Les
+questions 10 et 11** (2026-12-09, après deux remarques de la session maître sur la ligne « Altitudes (soleil, vue) »
+d'« Enregistrer une zone ») **sont posées sur la 4e page de choix : leurs réponses viendront plus tard.**
 
 Mots de l'utilisateur sur N3, le 2026-12-08 :
 
@@ -21,13 +22,35 @@ vallée de Chamonix, lieu public choisi pour son relief, le mardi 8 décembre 20
 public) qui montraient le SCAN 25 de l'IGN : elles sont **retirées** (choix de l'utilisateur du 2026-12-09 sur les
 licences des cartes, mot pour mot : « 1. les images avec le SCAN 25 : a, retirer, refaire sur cartes libres »). L'état
 actuel et la variante retenue (b) sont **refaits sur OpenStreetMap** le 2026-12-09 (images 16, 18, 21, 23 et 25, sur des
-captures de la session maître), montrés à l'utilisateur sans choix ; a et c, non retenues, ne le sont pas. Les chiffres
-écrits sous la question 9 sont ceux des captures retirées ; refaits sur OpenStreetMap : spécification § 10. Les images
-26 à 32 (questions 10 et 11) sont des rendus du vrai panneau « Enregistrer une zone » (Robolectric), sur la carte
-dessinée de la session « sortie » (lieux inventés) ; ce qui change y est encadré en vert pointillé, comme sur ses images
-07d et 07e. Spécification : `docs/specs/relief-soleil-vue.md`.
+captures de la session maître) ; a et c, non retenues, ne le sont pas. Les aperçus de b (18, 21 et 25) sont validés par
+l'utilisateur (3e page de choix). Les chiffres écrits sous la question 9 sont ceux des captures retirées ; refaits sur
+OpenStreetMap : spécification § 10. Les images 26 à 32 (questions 10 et 11) sont des rendus du vrai panneau
+« Enregistrer une zone » (Robolectric), sur la carte dessinée de la session « sortie » (lieux inventés) ; ce qui change
+y est encadré en vert pointillé, comme sur ses images 07d et 07e. Spécification : `docs/specs/relief-soleil-vue.md`.
 
 Pour chaque question, la réponse recommandée est la première (a).
+
+## Vos réponses
+
+Transmises par la session maître ; chacune est aussi écrite sous sa question, avec, s'il y a lieu, ce qu'elle retient et
+ce qu'elle retire. Mots de l'utilisateur sur N3 : ci-dessus.
+
+| Page de choix | Question | Réponse, mot pour mot |
+|---|---|---|
+| 2026-12-08 | 1. Où ouvrir l'outil « Soleil et vue » | « b, ligne dans le menu d’un point » |
+| 2026-12-08 | 2. L'ombre sur la carte | « b, ombre et pentes au soleil en orange » |
+| 2026-12-08 | 3. La fiche du soleil d'un point | « a, bande d’horizon — Je ne comprend pas l'intérêt du relief depuis ce menu, étaye, si aucun intérêt par pour le b » |
+| 2026-12-08 | 4. Le champ de vision sur la carte | « a, visible coloré » |
+| 2026-12-08 | 5. Ce que le champ de vision cherche à voir | « a, une personne debout » |
+| 2026-12-08 | 6. L'heure de la nuit pour l'alerte de demi-tour | « c, dernier soleil derrière les crêtes » |
+| 2026-12-08 | 7. Les altitudes d'une zone hors ligne | « pas de choix » : question reposée |
+| 2026-12-08 | 8. L'altitude d'où part la vue, sur un sommet | « a, altitude connue du point » |
+| 2026-12-09 | 3, reposée | « 3. la fiche du soleil d’un point : a, garder la bande d’horizon » |
+| 2026-12-09 | 7, reposée | « Soleil et vue (N3, N6) — 7. les altitudes hors ligne : a, ligne Altitudes dans Enregistrer une zone » |
+| 2026-12-09 | 9. L'ombre, l'orange et le visible sur une couche de pentes | « 9. l’ombre sur une couche de pentes : b, tout au-dessus » |
+| 2026-12-09 | Licences des cartes, question de la session maître | « 1. les images avec le SCAN 25 : a, retirer, refaire sur cartes libres » : images 16 à 25 retirées ; 16, 18, 21, 23 et 25 refaites sur OpenStreetMap |
+| 3e page, transmise le 2026-12-12 | Aperçus de la réponse 9 b (18, 21 et 25) | « Soleil et vue, suite (N3, N6) — 9 b. aperçus de la réponse 9 b : a, oui, c’est bon » |
+| 4e page | 10. Les deux lignes « Altitudes » d'une zone ; 11. Voir les altitudes quand « Cartes » est repliée | posées : réponses à venir |
 
 ## Aujourd'hui (images 01, 04, 06, 13)
 
@@ -235,6 +258,12 @@ avalanche, zone et saison », pour ses niveaux de risque. Les images 16 à 25 ci
 avec elles (spécification § 10) : au soleil de face, 18 % du rouge lu comme l'orange au lieu de 23 % ; sous l'orange à
 30 %, 19,0 % et 2,2 % au lieu de 26,2 % et 2,4 %.
 
+**Réponse de l'utilisateur (3e page de choix, transmise par la session maître le 2026-12-12)** : « Soleil et vue, suite
+(N3, N6) — 9 b. aperçus de la réponse 9 b : a, oui, c’est bon ». Les aperçus de la réponse 9 b, refaits sur
+OpenStreetMap le 2026-12-09, sont validés : 18 et 25 (onglet Soleil, IGN Pentes à 100 % et à 30 %) et 21 (onglet Vue), à
+comparer à l'état actuel (16 et 23). Ils sont la référence du code (tâches P41.4.5 et P41.5.3, `rapport.md` § 6) ; un
+écart repasserait par un aperçu.
+
 **10. Les deux lignes « Altitudes » d'une zone** (nouvelle, 2026-12-09)
 
 « Altitudes (soleil, vue) » (réponse 7 a) et « Altitudes (pour IGN Pentes (montagne)) », écrite ici « Altitudes (pour
@@ -298,10 +327,10 @@ voient que dans le total. Dépliée, la liste montre trois lignes (image 27) ; u
 | 14-ligne-de-vue | Ligne de vue du Brévent (A, waypoint à 2525 m) vers un point à 3,57 km (B) : un relief à 3,29 km la coupe de 67 m ; profil et phrase de verdict. |
 | 15-fiche-ete | 3 a en été : la même fiche le lundi 21 juin 2027 : soleil direct de 07:37 à 18:48 (11 h 11) ; la bande va du nord-est au nord-ouest (44° à 316°) et monte à 72°, le soleil de midi étant à 68° ; heures dorées toutes deux cachées par le relief. |
 | 16-pentes-actuel | 9, refaite sur OpenStreetMap le 2026-12-09 : aujourd'hui, IGN Pentes à 100 % dans le favori « Rando Hiver » (capture de l'application, sans l'outil) : 30–35° en jaune, 35–40° orange, 40–45° rouge, plus de 45° violet. |
-| 18-pentes-soleil-B | 9 b, retenue, refaite sur OpenStreetMap le 2026-12-09 : onglet Soleil, le 8 décembre à 11:00 ; l'ombre et l'orange par-dessus les pentes. |
-| 21-pentes-vue-B | 9 b, retenue, refaite sur OpenStreetMap le 2026-12-09 : onglet Vue, depuis 1570 m, rayon 2 km ; le visible (54 %) en sarcelle par-dessus les pentes. |
+| 18-pentes-soleil-B | 9 b, retenue, refaite sur OpenStreetMap le 2026-12-09, validée (3e page de choix) : onglet Soleil, le 8 décembre à 11:00 ; l'ombre et l'orange par-dessus les pentes. |
+| 21-pentes-vue-B | 9 b, retenue, refaite sur OpenStreetMap le 2026-12-09, validée (3e page de choix) : onglet Vue, depuis 1570 m, rayon 2 km ; le visible (54 %) en sarcelle par-dessus les pentes. |
 | 23-pentes30-actuel | 9, refaite sur OpenStreetMap le 2026-12-09 : aujourd'hui, IGN Pentes à 30 %, son réglage dans le favori. |
-| 25-pentes30-soleil-B | 9 b, retenue, refaite sur OpenStreetMap le 2026-12-09 : onglet Soleil à 30 % ; l'ombre et l'orange par-dessus le voile. |
+| 25-pentes30-soleil-B | 9 b, retenue, refaite sur OpenStreetMap le 2026-12-09, validée (3e page de choix) : onglet Soleil à 30 % ; l'ombre et l'orange par-dessus le voile. |
 | 17, 19, 20, 22, 24 | Retirées le 2026-12-09 avec les autres (SCAN 25 de l'IGN sur les captures) et non refaites : a et c, non retenues. |
 | 26-zone-replie-actuel | 10 et 11 : aujourd'hui, « Enregistrer une zone » à l'ouverture (rendu du vrai panneau) : IGN Pentes (montagne) au-dessus de 1500 m et OpenTopoMap, 10,9 Mo, 545 tuiles ; « Cartes » repliée ne nomme que les cartes. |
 | 27-zone-depliee-actuel | 10 et 11 : aujourd'hui, « Cartes » dépliée : trois lignes, dont « Altitudes (pour IGN Pentes (montagne)) », 36 tuiles annoncées 720 Ko (20 Ko la tuile). Son rendu (`rendus/zone-depliee-actuel.png`, sans la légende) est identique à l'octet à l'image 07c de la session « sortie ». |
