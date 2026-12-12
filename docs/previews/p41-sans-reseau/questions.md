@@ -23,8 +23,40 @@ Aperçus : `index.html` (à ouvrir dans un navigateur) et `img/` (une image par 
   captures ne portent pas cette mention.
 
 Détails : `docs/specs/sans-reseau.md`. Pour chaque question, la réponse **A** est ma recommandation. Une réponse libre
-est possible. Les questions 16 et 17, ajoutées après l'essai sur émulateur, puis 18 à 22, nées des choix du 2026-12-09 (la 21
-posée avant la 20), sont à la fin.
+est possible. Les questions 16 et 17, ajoutées après l'essai sur émulateur, puis 18 à 22, nées des choix du 2026-12-09
+(la 21 posée avant la 20), sont à la fin ; la question 23, née de la réponse 19 du 2026-12-12, après elles.
+
+## Vos réponses du 2026-12-12
+
+Transmises par la session maître (troisième page de choix), telles quelles :
+
+Sans réseau (A4, N12, I1)
+- 18. la carte « Serveur injoignable » : a, elle dit où trouver l’envoi
+- 19. les deux « Partager » d’aujourd’hui : pas de choix — intégré à "partager ma position"
+- 21. par où passent les positions radio : a, positions sans relais, alerte par relais
+- 20. un relais pour essayer la radio : a, deux T1000-E, sans relais
+- 22. la position par SMS pendant l’alerte : a, nouvelle position si tu as bougé
+- V. images refaites après le 9 décembre : a, oui, c’est bon
+
+**Ce que ces réponses fixent** :
+- **18 A** : la carte « Serveur injoignable » du partage dit où trouver l'envoi, sans bouton : « Pour l'envoyer par
+  SMS : touchez les coordonnées en haut à gauche de la carte. » (`n12-7e`). Sa phrase ne nomme pas la ligne du menu :
+  elle vaut aussi avec la réponse 19. La C (`n12-7f`) n'est pas retenue.
+- **19** : aucune des trois réponses ; la note dit « intégré à "partager ma position" ». **Lecture dessinée, à
+  valider** : un seul point d'entrée. Le menu de la boîte des coordonnées n'a plus qu'une ligne pour partager,
+  « Partager ma position » (`n12-1f`), à la place de « Partager cette position » et de « Ma position par SMS » ; elle
+  ouvre l'écran 6, renommé « Partager ma position », qui envoie la position du GPS par SMS ou par une autre application
+  (`n12-2b`, `n12-1h`) ; « Partager » quitte le menu du point central (`n12-1g`). La note se lit aussi d'une autre
+  façon : question 23, à la fin.
+- **21 A** : les positions automatiques de la radio partent sans relais ; l'alerte, sa fin et « Envoyer par les relais »
+  passent par les relais.
+- **20 A** : deux T1000-E « for MeshCore », sans relais pour commencer ; un relais public proche, s'il y en a un, sert à
+  l'essai par les relais.
+- **22 A** : pendant l'alerte, une nouvelle position par SMS si vous avez bougé de plus de 100 m depuis le dernier SMS,
+  au plus toutes les 15 min, pendant 8 h au plus ; immobile, rien ne part.
+- **V** : les images refaites après le 2026-12-09 sont validées (`rapport.md`, §§ 16 à 18). Celles que la lecture de la
+  réponse 19 ajoute ou change le sont de nouveau à valider : les quatre écrans nouveaux et la dernière phrase de
+  `n12-8b` et de `n12-8b-sombre`, qui nomme « Partager ma position » au lieu de « Ma position par SMS » (question 23).
 
 ## Choix de l'utilisateur du 2026-12-09
 
@@ -444,6 +476,8 @@ mesurées par `tools/sans-reseau/longueurs.py`.
 
 ### 18. (N12) La carte « Serveur injoignable » et le SMS
 
+**Réponse du 2026-12-12 : A**, la carte dit où trouver l'envoi (`n12-7e`).
+
 Images : aujourd'hui : `img/actuel-partage-groupe.png` ; A : `img/n12-7e.png` ; C : `img/n12-7f.png`. Retirée le
 2026-12-09 : `img/n12-7a.png` (l'ancienne B).
 
@@ -458,6 +492,9 @@ du partage s'ouvre depuis le panneau « Positionnement ». Garder le bouton (l'a
   reste dans la boîte des coordonnées, sans que la carte le dise.
 
 ### 19. (N12) Les deux « Partager » d'aujourd'hui
+
+**Réponse du 2026-12-12 : pas de choix — intégré à "partager ma position"** ; la lecture dessinée et
+l'autre : question 23.
 
 Images : aujourd'hui, identique à A : `img/actuel-pastille-coordonnees.png` (le menu de la boîte),
 `img/actuel-menu-point-central.png` (le menu du point central), `img/actuel-partage-android.png` (ce qu'ils envoient) ;
@@ -476,6 +513,8 @@ du centre de la carte ou du point touché, en texte, dans le format choisi, sans
   garde sa hauteur d'aujourd'hui (`n12-1d`). « Partager » du point central ne change pas.
 
 ### 21. (I1) Par où passent les positions : les relais de MeshCore
+
+**Réponse du 2026-12-12 : A**, les positions sans relais, l'alerte par les relais.
 
 Aujourd'hui : ToolMap n'a pas de radio. Images : `img/i1-6.png` (les trois façons, sur le terrain) ; `img/i1-1.png` (la
 ligne de la radio, écrite pour A ; les phrases de B et de C sont dans sa légende), `img/i1-4.png` et `img/i1-5.png` (A).
@@ -500,6 +539,8 @@ en CR 4/8 ; spec § 4.3, `tools/sans-reseau/temps-antenne.py`).
 
 ### 20. (I1) Le matériel pour essayer, avec MeshCore : un relais ?
 
+**Réponse du 2026-12-12 : A**, deux T1000-E, sans relais.
+
 Aujourd'hui : ToolMap n'a pas de radio. Images : `img/i1-6.png` (le terrain), `img/i1-1.png` (ce qu'il faut, dans la
 ligne « Radio LoRa (MeshCore) ») ; B et C n'ont pas d'image : ils changent du matériel, pas un écran.
 
@@ -517,6 +558,8 @@ elles). Pour le code de ToolMap, un relais ne change rien ; il change la portée
   par câble USB ; ≈ 2 jours de batterie annoncés).
 
 ### 22. (N12) Pendant l'alerte, la position par SMS
+
+**Réponse du 2026-12-12 : A**, une nouvelle position si vous avez bougé.
 
 Images : aujourd'hui (pas de SMS) : `img/actuel-alerte-en-cours.png`, `img/actuel-alerte-annuler.png` ; A : `img/n12-8.png`
 (le coût), `img/n12-8e.png` (« SMS envoyé à Maison et Gardien du refuge »), `img/n12-8f.png` (à 15:40, « Position
@@ -537,15 +580,47 @@ la fin à 15:40.
 - **C** : une position toutes les 15 min tant que l'alerte dure, même sans bouger : 4 SMS par heure et par contact.
   Dans l'histoire : 14:47, 15:02, 15:17 et 15:32, les trois dernières au même point ; 6 SMS par contact (`n12-8d-22c`).
 
+## Question nouvelle du 2026-12-12
+
+### 23. (N12) La réponse 19 : « intégré à "partager ma position" »
+
+Images : aujourd'hui : `img/actuel-pastille-coordonnees.png` (le menu de la boîte), `img/actuel-menu-point-central.png`
+(le menu du point central), `img/actuel-partage-android.png` (ce qu'ils envoient) ; lecture A : `img/n12-1f.png` (le
+menu de la boîte), `img/n12-1g.png` (le menu du point central), `img/n12-2b.png` (l'écran « Partager ma position »),
+`img/n12-1h.png` (ce qu'envoie « Autre application ») ; la dernière phrase de `img/n12-8b.png` et de
+`img/n12-8b-sombre.png` nomme « Partager ma position ». Écran 5 de `index.html`.
+
+Votre note se lit de deux façons. Dans les deux, le menu de la boîte des coordonnées n'a plus qu'une ligne pour
+partager, « Partager ma position », à la place de « Partager cette position » et de « Ma position par SMS » (`n12-1f`).
+Elle ouvre l'écran 6, renommé « Partager ma position » : la position du GPS, le message (le lien), les contacts du SMS
+sous « Envoyer par SMS à », puis « Ouvrir l'application SMS » et, nouveau, « Autre application », qui donne le même lien
+au partage d'Android (`n12-2b`, `n12-1h`). « Copier les coordonnées » copie toujours le centre de la carte, comme
+aujourd'hui.
+- **A (recommandé, dessiné)** : un seul point d'entrée : « Partager » quitte aussi le menu du point central, où restent
+  « Copier » et « Ouvrir avec » (`n12-1g`). On ne partage plus un point de la carte, seulement sa position ; pour
+  envoyer un point, « Copier », puis le coller dans un message. C'est la lecture qui suit aussi la note de la question 6
+  (le partage depuis la boîte des coordonnées « uniquement »). Le ⋮ de la fiche d'une position reçue (question 1, A,
+  `a4-3a`) perd aussi « Partager » et garde « Ouvrir avec ».
+- **B** : « Partager » du point central reste et ouvre le même écran pour le point touché (titre « Partager ce
+  point ») : ses coordonnées, dans un lien de 52 caractères, sans altitude, heure ni précision, puisque ce n'est pas un
+  relevé du GPS. Deux portes, un seul écran. « Partager » du ⋮ de la fiche d'une position reçue (`a4-3a`) ouvre le même
+  écran pour la position reçue. L'écran du point n'est pas dessiné : il le serait avant le code.
+
+« Partager ma position » est aussi, aujourd'hui, le nom de la ligne du partage avec le groupe (écran « Partage de
+position », avec son interrupteur) : deux lignes du même nom feraient deux choses différentes, l'une envoyer sa position
+une fois, l'autre la partager en continu avec le groupe. Si votre note visait cette ligne-là (l'envoi rangé dans l'écran
+du groupe), c'est une troisième lecture, non dessinée : la note de la question 6 met l'envoi dans la boîte des
+coordonnées « uniquement ».
+
 ## Thème sombre (pas une question)
 
-Images : `img/actuel-positionnement-sombre.png` (aujourd'hui), `img/n12-5-sombre.png`, `img/n12-7b-sombre.png` (question 7,
-A, non retenue), `img/i1-5-sombre.png` (refait pour MeshCore) et, nouveaux le 2026-12-09, les six écrans de l'alerte par
-SMS (question 10, dessinés pour 22 A) : `img/n12-8-sombre.png` (le réglage), `img/n12-8a-sombre.png` et
+Images : `img/actuel-positionnement-sombre.png` (aujourd'hui), `img/n12-5-sombre.png`, `img/n12-7b-sombre.png` (question
+7, A, non retenue), `img/i1-5-sombre.png` (refait pour MeshCore) et, nouveaux le 2026-12-09, les six écrans de l'alerte
+par SMS (question 10, dessinés pour 22 A) : `img/n12-8-sombre.png` (le réglage), `img/n12-8a-sombre.png` et
 `img/n12-8b-sombre.png` (les fenêtres de l'autorisation), `img/n12-8c-sombre.png` (la feuille d'envoi),
 `img/n12-8e-sombre.png` (l'alerte en cours), `img/n12-8f-sombre.png` (« Annuler l'alerte ? »). Les éléments nouveaux
 prennent les couleurs de nuit de l'application : fiche et tuiles pétrole foncé, carte orange en brun foncé à texte ambre
-(comme la carte « Batterie » la nuit ; celle du serveur injoignable, question 18), carte bleue de la radio en pétrole à
-texte bleu très clair, fenêtres #1A2F38, carte de votre alerte en rouge foncé #8C1D18 à texte #F9DEDC (valeurs par
+(comme la carte « Batterie » la nuit ; celle du serveur injoignable, question 18, A), carte bleue de la radio en pétrole
+à texte bleu très clair, fenêtres #1A2F38, carte de votre alerte en rouge foncé #8C1D18 à texte #F9DEDC (valeurs par
 défaut de Material 3, que l'application ne change pas). À vérifier sur l'émulateur : les icônes de la barre d'état sous
 la feuille d'envoi, dessinées blanches. Le tableau des couleurs est sous l'écran 15 de `index.html`.

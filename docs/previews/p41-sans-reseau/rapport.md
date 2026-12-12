@@ -5,12 +5,13 @@ Session cloud `p41-sans-reseau`, 2026-12-08. Consigne : `docs/BRIEF-p41-sans-res
 `claude/nifty-fermi-ho7om1`, partie de `main` et avancée sur `origin/conception/groupes-hierarchiques` (avance rapide
 réussie) ; marqueur `.conception-privee` gardé.
 
-À lire avec : `questions.md` (22 questions), `index.html` et `img/` (aperçus), `docs/specs/sans-reseau.md` (spec).
-Corrigé le même jour après l'essai des aperçus sur émulateur par la session principale : § 10. Choix de l'utilisateur
-du 2026-12-09, radio refaite pour MeshCore et questions 18 à 21 : § 15 ; images du SCAN 25 retirées et alerte par SMS
-aux contacts choisis (question 22) : § 16 ; relecture de la session maître du 2026-12-09 (variantes dessinées, alerte
-par SMS accordée à 22 A, ses états et son thème sombre, questions 18 à 22 pour la page de choix) : § 17. Les §§ 3, 4.2,
-6 et 7 décrivent la conception du 2026-12-08, la spec est à jour.
+À lire avec : `questions.md` (23 questions), `index.html` et `img/` (aperçus), `docs/specs/sans-reseau.md` (spec).
+Corrigé le même jour après l'essai des aperçus sur émulateur par la session principale : § 10. Choix de l'utilisateur du
+2026-12-09, radio refaite pour MeshCore et questions 18 à 21 : § 15 ; images du SCAN 25 retirées et alerte par SMS aux
+contacts choisis (question 22) : § 16 ; relecture de la session maître du 2026-12-09 (variantes dessinées, alerte par
+SMS accordée à 22 A, ses états et son thème sombre, questions 18 à 22 pour la page de choix) : § 17 ; suite : § 18 ;
+réponses du 2026-12-12 et lecture de la réponse 19 (question 23) : § 19. Les §§ 3, 4.2, 6 et 7 décrivent la conception
+du 2026-12-08, la spec est à jour.
 
 ## 1. Ce que j'ai fait
 
@@ -26,13 +27,13 @@ par SMS accordée à 22 A, ses états et son thème sombre, questions 18 à 22 p
    temps d'antenne, chiffrement, matériel, portée). Synthèse : spec §§ 3 et 4 ; sources : § 3 ci-dessous et spec § 9.
 3. **Mesuré** : longueur des SMS et taille des trames scellées (`tools/sans-reseau/longueurs.py`), temps d'antenne et
    rythme de la radio (`tools/sans-reseau/temps-antenne.py`), mesures des écrans sur les captures de l'émulateur (§ 4).
-4. **Dessiné** 15 bandes d'aperçus (`index.html`), 43 écrans le 2026-12-08 (76 le 2026-12-09, § 2) : 11 « actuel » (captures de l'application sur
-   l'émulateur, `docs/previews/p41-captures/`, dont une retouchée : la phrase tapée dans « Recherche ») et 32 proposés,
-   dont des variantes pour l'écran du point reçu, le SMS reçu, la carte « Serveur injoignable » et l'envoi par la radio,
-   et 3 en thème sombre. Écrans de 411 × 914 dp (PNG de 822 × 1828 px), faits sur les captures par
-   `tools/sans-reseau/fonds.py` et `tools/sans-reseau/apercus.cjs` (Playwright et le Chromium du conteneur) : **le Master
-   n'a pas d'image à faire**. Première version, le matin : 360 × 760 dp sur un fond de carte inventé et des rendus
-   Robolectric, remplacée après l'essai sur émulateur (§ 10).
+4. **Dessiné** 15 bandes d'aperçus (`index.html`), 43 écrans le 2026-12-08 (80 le 2026-12-12, § 2) : 11 « actuel »
+   (captures de l'application sur l'émulateur, `docs/previews/p41-captures/`, dont une retouchée : la phrase tapée dans
+   « Recherche ») et 32 proposés, dont des variantes pour l'écran du point reçu, le SMS reçu, la carte « Serveur
+   injoignable » et l'envoi par la radio, et 3 en thème sombre. Écrans de 411 × 914 dp (PNG de 822 × 1828 px), faits sur
+   les captures par `tools/sans-reseau/fonds.py` et `tools/sans-reseau/apercus.cjs` (Playwright et le Chromium du
+   conteneur) : **le Master n'a pas d'image à faire**. Première version, le matin : 360 × 760 dp sur un fond de carte
+   inventé et des rendus Robolectric, remplacée après l'essai sur émulateur (§ 10).
 5. **Écrit** la spec `docs/specs/sans-reseau.md`, `questions.md` et ce rapport.
 
 Rien d'autre n'a changé : ni code de l'application (le seul fichier sous `app/` est un test, hors de l'empreinte de
@@ -40,15 +41,15 @@ version), ni journal, plan, décisions, `version.properties` ou fichiers Gradle.
 
 ## 2. Fichiers livrés
 
-État du 2026-12-09 (§ 17).
+État du 2026-12-12 (§ 19).
 
 | Fichier | Contenu |
 |---|---|
 | `docs/specs/sans-reseau.md` | la spec : A4 (§ 2), N12 (§ 3), I1 (§ 4), liaisons lentes de `MeshNode` (§ 5), découpage (§ 6), vérifications sur téléphone (§ 7), décisions proposées (§ 8), sources (§ 9) |
 | `docs/previews/p41-sans-reseau/index.html` | les aperçus et leurs explications |
-| `docs/previews/p41-sans-reseau/img/` | 76 PNG de 822 × 1828 px, un par écran de `index.html` : `actuel-*` (15 : aujourd'hui, captures de l'émulateur et de P22, dont une en thème sombre ; `actuel-partage-android`, la feuille de partage d'Android, en schéma), `a4-*` (9), `n12-*` (35), `i1-*` (8) (proposés, variantes et non retenus), `*-sombre` (9 de plus, thème sombre) |
+| `docs/previews/p41-sans-reseau/img/` | 80 PNG de 822 × 1828 px, un par écran de `index.html` : `actuel-*` (15 : aujourd'hui, captures de l'émulateur et de P22, dont une en thème sombre ; `actuel-partage-android`, la feuille de partage d'Android, en schéma), `a4-*` (9), `n12-*` (39), `i1-*` (8) (proposés, variantes et non retenus), `*-sombre` (9 de plus, thème sombre) |
 | `docs/previews/p41-sans-reseau/fonds/` | les fonds tirés des captures par `fonds.py` : la barre d'état sous le voile d'une fenêtre, sans son heure, et ses deux icônes de notification à part ; la barre d'état de la fiche d'un waypoint sans son heure, en clair et en sombre, et son bouclier noir et blanc (les captures centrées sur le point, `p41-captures/alpe-*.jpg`, servent telles quelles) ; la barre d'état du thème sombre, seule, sous le voile d'une fenêtre et sous celui d'une feuille ; la barre d'état sous le voile d'une feuille, en clair ; les heures repeintes (`heure-*.png`) ; les trois captures de l'alerte de P22 (`p22-alerte-*.jpg`) |
-| `docs/previews/p41-sans-reseau/questions.md` | 22 questions : 1 à 17, avec les choix de l'utilisateur du 2026-12-09 ; 18 à 22, ouvertes (la 21 posée avant la 20) ; choix en lettres, recommandation en premier, images à regarder pour aujourd'hui et chaque variante |
+| `docs/previews/p41-sans-reseau/questions.md` | 23 questions : 1 à 17, avec les choix de l'utilisateur du 2026-12-09 ; 18 à 22, avec ses réponses du 2026-12-12 (la 21 posée avant la 20) ; 23, la lecture de la réponse 19, ouverte ; choix en lettres, recommandation en premier, images à regarder pour aujourd'hui et chaque variante |
 | `docs/previews/p41-sans-reseau/rapport.md` | ce rapport |
 | `tools/sans-reseau/longueurs.py` | longueur des SMS proposés, taille des trames scellées, coût d'une sortie |
 | `tools/sans-reseau/temps-antenne.py` | temps d'antenne LoRa et rythme possible d'un groupe de radios |
@@ -336,12 +337,14 @@ les numérote.
 
 ## 9. Pour la session principale
 
-État du 2026-12-09 (§§ 17 et 18 ; celui du 2026-12-08 est dans l'historique du dépôt).
-- Réponses attendues : questions 18 à 22, dans l'ordre de la page de choix : 18 (A ou C), 19, 21, 20, 22. Les images de
-  chacune, aujourd'hui puis chaque variante, sont listées dans `questions.md` et au § 17. Gestes de l'utilisateur : activer
-  GitHub Pages sur le dépôt (5 A, retenu) ; acheter deux T1000-E (12 A, retenu), et un relais selon la question 20.
-- Décisions proposées : spec § 8 (la 4 et la 5 retirées le 2026-12-09), à numéroter dans `docs/DECISIONS.md` ; découpage :
-  spec § 6, à reporter dans `docs/PLAN.md`, une fois les réponses connues. Aucun code avant l'ordre de la session maître.
+État du 2026-12-12 (§ 19 ; les états précédents sont dans l'historique du dépôt).
+- Réponse attendue : la question 23, la lecture de la réponse 19 : A, dessinée (`n12-1f`, `n12-1g`, `n12-1h`, `n12-2b`,
+  et la dernière phrase de `n12-8b` et de `n12-8b-sombre`), à valider, ou B (le point central garde « Partager », écran
+  du point à dessiner). Gestes de l'utilisateur : activer GitHub Pages sur le dépôt (5 A, retenu) ; acheter deux T1000-E
+  « for MeshCore » (12 A et 20 A, retenus).
+- Décisions proposées : spec § 8 (la 4 et la 5 retirées le 2026-12-09), à numéroter dans `docs/DECISIONS.md` ;
+  découpage : spec § 6, à reporter dans `docs/PLAN.md`, une fois la question 23 tranchée. Aucun code avant l'ordre de la
+  session maître.
 - Rien de privé : les noms et numéros des aperçus et des exemples sont inventés (numéros masqués) ; les positions sont
   des lieux publics, celles des captures de l'émulateur.
 - `docs/BRIEF-p41-sans-reseau.md` est à supprimer à la fin de la conception P41 (il le dit).
@@ -1059,5 +1062,87 @@ Non vérifié, à ne pas lire comme vérifié : la place de la carte « Serveur 
 réglages ont été prises réseau coupé : l'icône du réseau mobile de leur barre d'état (barres grises et « ! ») reste
 telle quelle, y compris sur les écrans dessinés en ligne ; elle n'est pas repeinte, faute de capture en ligne. Le
 reste est listé au § 17.
+
+## 19. Dixième tour : réponses du 2026-12-12 (troisième page de choix)
+
+La session maître a transmis les réponses de l'utilisateur aux questions 18 à 22 et à V, recopiées telles quelles dans
+`questions.md` (« Vos réponses du 2026-12-12 ») : 18 A, la carte « Serveur injoignable » dit où trouver l'envoi ; 19,
+pas de choix, « intégré à "partager ma position" » ; 21 A, positions sans relais, alerte par les relais ; 20 A, deux
+T1000-E, sans relais ; 22 A, une nouvelle position par SMS si l'on a bougé ; V, les images refaites après le 9 décembre
+sont bonnes.
+
+**La réponse 19, dessinée** (écran 5 d'`index.html`, à valider) : un seul point d'entrée, « Partager ma position »,
+comme le demandait la session maître.
+- `n12-1f` : le menu de la boîte des coordonnées n'a plus qu'une ligne pour partager, « Partager ma position », à la
+  place de « Partager cette position », avec la même icône ; elle réunit cette ligne et « Ma position par SMS »
+  (`n12-1c`, remplacée). Le menu garde ses trois lignes et sa taille d'aujourd'hui (sa largeur vient de « Format suivant
+  DD ▸ DM ») ; « Copier les coordonnées » copie toujours le centre de la carte. Capture retouchée : le texte de la
+  deuxième ligne repeint en blanc, le nouveau écrit aux mesures de `n12-1d` (60,3 dp, 118,9 dp, 14 sp).
+- `n12-1g` : « Partager » quitte le menu du point central ; « Copier » et « Ouvrir avec » se partagent la rangée. Dans
+  `CenterQuickMenu.kt`, chaque icône a le même poids dans une rangée à 8 dp de marge : avec deux icônes, chacune bouge
+  d'un douzième de la rangée (302,9 dp), 25,2 dp. Capture retouchée : la rangée repeinte en blanc, les deux icônes de la
+  capture, avec leur nom, rapprochées du milieu de 25,2 dp chacune.
+- `n12-2b` : l'écran 6 devient « Partager ma position » : même position, même message (le lien), mêmes contacts, sous
+  « Envoyer par SMS à » au lieu de « Envoyer à », puisque l'autre envoi n'a pas de contacts. Sous « Ouvrir l'application
+  SMS » (monté de 64 dp, à 742 dp) et la phrase du coût, « Autre application » (bouton à contour, icône de partage, de
+  830 à 878 dp : la fin de l'écran reste où elle était dans `n12-2`) ouvre le partage d'Android avec le même lien.
+- `n12-1h` : ce qu'envoie « Autre application » : le lien de 70 caractères, avec la position du GPS, son altitude, sa
+  précision et son heure, au lieu des coordonnées du centre de la carte qu'envoie aujourd'hui « Partager cette
+  position » (`actuel-partage-android`).
+- Ailleurs : la dernière phrase de `n12-8b` et de `n12-8b-sombre` disait « « Ma position par SMS » marche toujours » ;
+  elle nomme maintenant « Partager ma position », et seule cette ligne change sur les deux images. La phrase de `n12-7e`
+  (18 A) ne nomme pas la ligne (« touchez les coordonnées en haut à gauche de la carte ») : elle ne change pas.
+
+**La note se lit de deux façons** (question 23, nouvelle, pour la session maître) :
+- A, dessinée, que je recommande : un seul point d'entrée ; « Partager » quitte aussi le menu du point central. Ce
+  qu'elle retire : on ne partage plus un point de la carte, seulement sa position (« Copier » reste, puis coller). Elle
+  suit aussi la note de la question 6 : le partage depuis la boîte des coordonnées « uniquement ».
+- B : « Partager » du point central reste et ouvre le même écran pour le point touché (« Partager ce point » : ses
+  coordonnées, dans un lien de 52 caractères sans altitude, heure ni précision) : deux portes, un seul écran. Cet écran
+  n'est pas dessiné : il le serait si B est choisie.
+- Dans les deux lectures, le menu de la boîte (`n12-1f`) et l'écran (`n12-2b`) sont les mêmes.
+- La fiche d'une position reçue (question 1, A, `a4-3a`, pas encore codée) a aussi « Partager » dans son ⋮ : avec A, il
+  part et « Ouvrir avec » reste ; avec B, il ouvre le même écran pour la position reçue. Aucune image ne change (le ⋮ y
+  est fermé) ; la légende de `a4-3a`, la question 23 et la spec (§ 2.3) le disent.
+- À savoir : « Partager ma position » est déjà, dans l'application, le nom de la ligne du partage avec le groupe (écran
+  « Partage de position », avec son interrupteur ; chaîne `share_sharing`) : deux lignes du même nom feraient deux
+  choses différentes. Si la note visait cette ligne-là (l'envoi rangé dans l'écran du groupe), c'est une troisième
+  lecture, que je n'ai pas dessinée, puisque la note de la question 6 met l'envoi dans la boîte des coordonnées
+  « uniquement ».
+
+**Les autres réponses, reportées** :
+- Spec : § 0 (tableau), § 3.2 (où, l'écran, « Autre application »), § 3.4 (la carte, 18 A ; la position pendant
+  l'alerte, 22 A ; le nom de la ligne), § 3.5, §§ 4.3 à 4.7 (21 A, 20 A), § 6 (P41.9 : 18 A, 22 A, note 19 ; critères de
+  P41.9.3, P41.9.4 et P41.9.5 ramenés aux réponses retenues ; P41.11 : 21 A, 20 A), § 7 (le relais hors réseau retiré),
+  § 8 (décision 6).
+- `questions.md` : « Vos réponses du 2026-12-12 », telles quelles, puis ce qu'elles fixent ; la réponse en tête des
+  questions 18 à 22 ; la question 23 ; la note du thème sombre.
+- `index.html` : étiquettes « Retenu » (18 A, 21 A, 22 A), « Non retenu » (18 C, 19 B et C, 22 B et C ; 19 A, ne rien
+  changer, le dit dans sa légende), « Remplacé » (`n12-1c`) et « Proposé · réponse 19, à valider » (les quatre écrans
+  nouveaux) ; légendes accordées : les phrases de 21 B et C retirées de celle de `i1-1`, les variantes 18 C et 22 B ou C
+  retirées des légendes de l'alerte, « Partager ma position » dans celles de `n12-8b` et `n12-8b-sombre`. Le schéma
+  `i1-6` garde ses trois façons, qui montrent pourquoi un relais fixe compte ; « A · Sans relais (positions,
+  recommandé) » y reste écrit : l'image n'est pas refaite pour un mot.
+
+Contrôles :
+- `python3 tools/sans-reseau/fonds.py && node tools/sans-reseau/apercus.cjs` : 80 images ; un second export donne les
+  mêmes fichiers à l'octet près. Par rapport au tour 9 : 4 images nouvelles (`n12-1f`, `n12-1g`, `n12-1h`, `n12-2b`), 2
+  changées (`n12-8b`, `n12-8b-sombre`), 74 identiques à l'octet près ; les fonds sont identiques. `n12-1f` et `n12-1g`
+  sont en couleurs pleines (qualité 95 non atteinte, comme les autres retouches de ces deux captures), `n12-1h` en
+  couleurs exactes, `n12-2b` en 256 couleurs.
+- `n12-8b-sombre` : seuls les pixels de la phrase changent (79,5 à 301 dp, 592 à 604 dp). `n12-8b`, en 256 couleurs,
+  change aussi de palette : hors de la phrase, des pixels de bord bougent (au plus de 22, sur le bord de la batterie de
+  la barre d'état).
+- Sur `n12-2b` et `n12-8b`, aucune couleur écrite dans `index.html` ne bouge de plus de 2 (l'export en 256 couleurs
+  comparé au rendu en couleurs pleines).
+- La page charge ses 23 fonds sans erreur ; chaque écran de `index.html` a son image, et chaque image son écran (80).
+- Les quatre écrans nouveaux relus à pleine taille : le texte de `n12-1f` a la taille et la graisse des lignes de la
+  capture ; la rangée de `n12-1g` ne garde aucune trace de « Partager ».
+- Rien de privé dans les fichiers modifiés ; aucune métadonnée dans les PNG. `.conception-privee` est gardé ; ce tour ne
+  touche ni `version.properties`, ni le code de l'application, ni le journal, le plan ou les décisions.
+
+Non vérifié, à ne pas lire comme vérifié : la place des deux icônes de `n12-1g` est calculée d'après le code (poids
+égaux), pas vue sur l'émulateur ; l'écran « Partager ce point » de la lecture B n'est pas dessiné. Le reste est listé au
+§ 17.
 
 Conception prête, en attente des choix
