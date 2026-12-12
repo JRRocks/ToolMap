@@ -4,20 +4,24 @@
 > session maître (23 défauts sur c671569, captures réelles poussées en 41cde6e), puis mise d'accord avec le choix de
 > l'utilisateur du 2026-12-08 : l'heure à ne pas dépasser est **le dernier soleil derrière les crêtes au point
 > d'arrivée** (16:06 dans l'exemple ; § 2.3, avec ce que fait l'alerte quand les altitudes de ce point manquent).
-> **Choix de l'utilisateur du 2026-12-09** (page de choix, réponses mot pour mot en tête de `questions.md`) : 1 A,
-> 2 A, 3 A, 4 A, 5 A, 6 A, **7 B**, 8 A, 9 A, 10 A, 11 A, 12 A, 13 A, **14 B**, 15 A. La spécification les suit ; les
-> variantes non retenues restent nommées, marquées « non retenue ». Après le contre-essai de la session maître du
-> 2026-12-09, deux questions nouvelles attendent l'utilisateur : la **16** (le menu Position par-dessus la pastille
-> d'« Aller vers », ou arrêté sous elle, § 3.1) et la **17** (les altitudes de l'heure de demi-tour hors réseau, § 5).
-> **Conception prête, en attente des choix** : aucun code de l'application n'est écrit.
+> **Choix de l'utilisateur du 2026-12-09** (page de choix, réponses mot pour mot en tête de `questions.md`) : 1 A, 2 A,
+> 3 A, 4 A, 5 A, 6 A, **7 B**, 8 A, 9 A, 10 A, 11 A, 12 A, 13 A, **14 B**, 15 A. La spécification les suit ; les
+> variantes non retenues restent nommées, marquées « non retenue ». **Choix de l'utilisateur du 2026-12-12** (3e et 4e
+> pages de choix, réponses mot pour mot en tête de `questions.md`) : **16 A** (le menu Position par-dessus la pastille
+> d'« Aller vers », § 3.1), **3 b A** (la durée d'un bloc dans la pastille, § 2.6), **V A** (les images refaites après
+> le 9 décembre sont bonnes) et **17 A** (la ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » cochée avec
+> l'heure de demi-tour, § 5) ; avec les réponses 10 a et 11 a de `p41-relief`, cette ligne compte ce qu'elle ajoute, et
+> le résumé de « Cartes » repliée nomme les altitudes (§ 5).
+> **Conception prête, choix reçus** : aucun code de l'application n'est écrit.
 > Aperçus : `docs/previews/p41-sortie/` (`index.html` et `img/`, images 1 à 25 citées ci-dessous, avec 1b, 1c, 1d, 3b,
 > 5a, 5b, 7b, 7c, 7d, 7e, 9a, 9b, 9c, 14a, 14b, 21a, 21b, 21c et 22b, et une version sombre de 17 d'entre elles : 1d, 3,
 > 3b, 4, 5, 5a, 6, 7, 7c, 7d, 7e, 21, 21a, 21b, 21c, 22 et 23 (5b et 22b n'en ont pas) ; 5a, 9a, 21a et 21b sont
 > nouvelles, 19 et 20 refaites, après les choix du 2026-12-09 ; 1d et 21c sont nouvelles après le contre-essai du même
 > jour, 7c à 7e (« Enregistrer une zone », question 17) après le second, 3b (la durée d'un bloc, § 2.6) après le
-> troisième). Ce sont des rendus du vrai code de l'écran à la taille du téléphone de l'essai (411 × 914 dp), où ce qui
-> est proposé est dessiné avec les pièces de l'application, sur une carte inventée (aucune carte réelle, ni le SCAN 25
-> de l'IGN).
+> troisième ; le 2026-12-12, l'utilisateur les a validées (V A, 3 b A) ou choisies (21a : 16 A ; 7d : 17 A), sauf 21c et
+> 7e, non retenues, et 7c, l'écran d'aujourd'hui). Ce sont des rendus du vrai code de l'écran à la taille du téléphone
+> de l'essai (411 × 914 dp), où ce qui est proposé est dessiné avec les pièces de l'application, sur une carte inventée
+> (aucune carte réelle, ni le SCAN 25 de l'IGN).
 > Questions : `docs/previews/p41-sortie/questions.md` ; rapport, tâches et décisions proposées :
 > `docs/previews/p41-sortie/rapport.md`. Propositions d'origine : `docs/plan-propositions-2026-12.md` § 3.4 (N4, A8,
 > N8).
@@ -188,8 +192,9 @@ part : au parking, il y a souvent du réseau. Il lit les altitudes autour du poi
 (zoom 13 jusqu'à 3 km, puis 12, 11 et 10, zoom 9 jusqu'à 60 km : spec du relief § 4.1), soit, pour un seul point,
 jusqu'à environ 60 tuiles et 8 Mo (une quarantaine en général ; spec du relief § 9) : en ligne à travers l'intercepteur,
 les tuiles enregistrées d'abord ; hors ligne, celles d'une zone enregistrée avec ses altitudes (ligne « Altitudes
-(soleil, vue) » d'« Enregistrer une zone », ou cartes selon l'altitude : § 5). Le résultat est gardé avec la sortie
-(quelques millisecondes de calcul attendues en Kotlin, spec du relief § 5).
+(soleil, vue) » d'« Enregistrer une zone », cochée d'office quand « Heure de demi-tour » est allumée, choix 17 A ; ou
+cartes selon l'altitude : § 5). Le résultat est gardé avec la sortie (quelques millisecondes de calcul attendues en
+Kotlin, spec du relief § 5).
 
 **Quand les altitudes manquent** (choix 15 A) :
 
@@ -387,9 +392,10 @@ bande en bas de la pastille (choix 1 A) dit chaque état.
   « 45 min » avec des espaces simples, que la ligne de la pastille (`TargetHud`) reprend telles quelles : elle se coupe
   en fin de ligne (« 2 h » puis « 07 »). Hors 3b, toutes les images où cette ligne se voit sont faites avec ce code et
   montrent la coupure : de jour, 1, 3, 4, 5, 5a, 6, 7, 10, 11, 12, 13, 17, 20, 21a, 21b et 21c (1, 10 et 12 sont l'écran
-  d'aujourd'hui) ; de nuit, 3, 4, 5, 5a, 6, 7, 21a, 21b et 21c. L'image 3b (nouvelle, à valider avant le code) est
+  d'aujourd'hui) ; de nuit, 3, 4, 5, 5a, 6, 7, 21a, 21b et 21c. L'image 3b (validée le 2026-12-12 : choix 3 b A) est
   l'image 3 avec la durée d'un bloc, de jour et de nuit : « 3,06 km par les chemins · ↑ 421 m · », puis « 2 h 07 »
-  entier à la ligne ; la pastille garde sa hauteur.
+  entier à la ligne ; la pastille garde sa hauteur. La règle vaut pour toutes les durées de la pastille : les autres
+  images ne sont pas refaites.
 
 ### 2.7 Ce qui reste hors de P41.6
 
@@ -407,12 +413,11 @@ heure de départ : pourra venir avec P41.8, qui en a une) ; la météo.
   traînée de 30 min ne suffit pas à un retour). Avec une sortie confiée (P41.8), la ligne « Ma sortie » s'ajoute en bas
   du menu : le panneau grandit de deux lignes et passe sur le bas de la pastille d'« Aller vers » (image 21a), comme
   aujourd'hui déjà tout menu long : sa hauteur est limitée à l'écran moins la barre et 96 dp (`menuMaxHeight` de
-  `MapScreen`), il peut donc monter jusqu'à 72 dp du haut de l'écran. **Question 16**, posée à l'utilisateur : **A**
-  (recommandée, image 21a), garder ce recouvrement, toutes les lignes visibles, la pastille entière dès que le menu se
-  ferme, rien à changer ; **B** (image 21c), arrêter le menu 8 dp sous la pastille, qui reste entière, et faire défiler
-  le reste : « Ma sortie » est alors coupée en bas du menu (pas de barre de défilement dans les panneaux), et la règle
-  vaudrait pour tous les panneaux de la barre (Menu, Cartes, Traces et Croquis, Position) sous une pastille ou un
-  bandeau du haut. Le code suit la réponse.
+  `MapScreen`), il peut donc monter jusqu'à 72 dp du haut de l'écran. **Choix 16 A** de l'utilisateur (2026-12-12,
+  « menu par-dessus la pastille ») : ce recouvrement est gardé, toutes les lignes visibles, la pastille entière dès que
+  le menu se ferme ; rien à changer. Non retenue (16 B, image 21c) : arrêter le menu 8 dp sous la pastille, qui reste
+  entière, et faire défiler le reste (« Ma sortie » coupée en bas du menu, sans barre de défilement), pour tous les
+  panneaux de la barre (Menu, Cartes, Traces et Croquis, Position) sous une pastille ou un bandeau du haut.
 - Non retenu (5 B, image 13) : un bouton « Revenir par le même chemin » dans le panneau de la puce d'enregistrement ;
   ni la C (les deux). La puce reste celle d'aujourd'hui (image 12).
 - **Alerte de demi-tour**, quand elle est allumée : son bouton « Revenir par le même chemin » (§ 2.5, images 5b et 6).
@@ -539,13 +544,13 @@ décider avec la reproduction.
 
 - Dans le menu Position, la ligne « Confier ma sortie » devient **« Ma sortie · retour prévu 17:00 »** (image 21a), avec
   en dessous « Envoyée · en attente de son téléphone », puis « Confiée à Galaxy A54 · alarme à 17:30 » ; elle reste la
-  dernière du menu. Pendant « Aller vers », le menu passe sur le bas de la pastille (21a) ou s'arrête sous elle et
-  défile (21c) : question 16, § 3.1. La toucher ferme le menu et ouvre la feuille **« Ma sortie »** par-dessus la carte
-  (image 21b) : « Ma sortie · retour prévu 17:00 », « ✓ Confiée à Galaxy A54, reçue à 09:08 », « Son téléphone sonnera à
-  17:30 sans nouvelles », boutons **« Terminer la sortie »** et « Changer l'heure », ⋮ « Annuler la sortie » : les mots
-  et les boutons du bloc de la variante A (image 21, non retenue), tels quels. L'écran du partage du randonneur ne
-  change pas (image 15). Pas de carte en plus pour l'économiseur de batterie : s'il est allumé, la position toutes les
-  5 min peut partir en retard (§ 4.6), et le veilleur voit son âge.
+  dernière du menu. Pendant « Aller vers », le menu passe sur le bas de la pastille (21a ; choix 16 A, § 3.1). La
+  toucher ferme le menu et ouvre la feuille **« Ma sortie »** par-dessus la carte (image 21b) : « Ma sortie · retour
+  prévu 17:00 », « ✓ Confiée à Galaxy A54, reçue à 09:08 », « Son téléphone sonnera à 17:30 sans nouvelles », boutons
+  **« Terminer la sortie »** et « Changer l'heure », ⋮ « Annuler la sortie » : les mots et les boutons du bloc de la
+  variante A (image 21, non retenue), tels quels. L'écran du partage du randonneur ne change pas (image 15). Pas de
+  carte en plus pour l'économiseur de batterie : s'il est allumé, la position toutes les 5 min peut partir en retard
+  (§ 4.6), et le veilleur voit son âge.
 - La notification de ToolMap (« ToolMap est actif en arrière-plan ») gagne « Sortie confiée · retour 17:00 » et
   l'action « Terminer la sortie ».
 - Rappels **sur le téléphone du randonneur** (alarme locale, sans réseau) : à l'heure de retour, « Il est 17:00 : la
@@ -712,35 +717,37 @@ Aucun journal ni ticket ne contient ces textes (`ProblemScrubber`).
 
 ## 5. Liens avec les autres sessions
 
-- **`p41-relief` (P41.4)**, lu sur sa branche le 2026-12-08 (`docs/specs/relief-soleil-vue.md` § 9 et § 11.1) : **sa
-  question 6 est tranchée** (réponse c, le dernier soleil derrière les crêtes au point d'arrivée, choix de l'utilisateur
-  du 2026-12-08). L'alerte de demi-tour dépend donc de `Horizon` et de `TerrainSun.lastDirectSun` (P41.4) pour sa source
-  par défaut, et de `SunDay` (P41.4.1) pour le repli et les autres sources. La brique `fr.toolmap.core.sun` est
-  commune : la première session à la coder la pose, l'autre la reprend. **Sa question 7 (les altitudes d'une zone hors
-  ligne) est tranchée** (réponse a, transmise le 2026-12-09 : « les altitudes hors ligne : a, ligne Altitudes dans
-  Enregistrer une zone ») : une ligne « Altitudes (soleil, vue) » dans « Enregistrer une zone », cochée quand l'outil
-  « Soleil et vue » a servi (spec du relief § 9 ; son aperçu se fait avec sa tâche P41.4.6). Hors ligne, l'alerte a donc
-  ses altitudes là où une zone a été enregistrée avec elles ; ailleurs, elle vit sur le repli du § 2.3 (le coucher, dit
-  partout : choix 15 A), dont la note renvoie à cette ligne. **Question 17**, posée à l'utilisateur le 2026-12-09 (la
-  session maître transmettra la réponse à `p41-relief`) : **A** (recommandée), cocher aussi la ligne quand « Heure de
-  demi-tour » est allumée, au prix des altitudes autour de la zone jusqu'à 60 km (jusqu'à environ 15 Mo pour une zone de
-  10 × 10 km, selon sa place dans la grille des tuiles, 12 Mo pour 5 × 5 km, 24 Mo pour 20 × 20 km, 51 Mo pour
-  40 × 40 km ; décochable en dépliant « Cartes » puis en faisant défiler) : l'alerte arrive coupée (choix 14 B), seuls
-  ceux qui l'allument paient cette place, et c'est hors réseau qu'elle sert le plus ; **B**, la règle de `p41-relief`
-  telle quelle (cochée quand l'outil a servi) : rien de plus, et sans réseau au départ ni zone enregistrée avec ses
-  altitudes, l'alerte vise le coucher (13:20 au lieu de 13:00 dans l'exemple). Images 7c (aujourd'hui : le vrai panneau,
-  sa ligne « Altitudes (pour IGN Pentes (montagne)) » d'une carte selon l'altitude), 7d (A : la ligne « Altitudes
-  (soleil, vue) » sur le modèle de celle-ci, cochée, 90 tuiles et 11,4 Mo pour la zone de 10 × 10 km de l'image, 22,3 Mo
-  en tout au lieu de 10,9) et 7e (B : la même, décochée). Le total de 7d compte 28 tuiles deux fois : les deux lignes
-  d'altitudes lisent la même source (Terrarium), et 28 des 36 tuiles de « Altitudes (pour IGN Pentes (montagne)) » sont
-  parmi les 90 (le banc de rendu donne à la ligne nouvelle une source à part) ; il y a 607 tuiles distinctes, pas 635.
-  « Cartes » dépliée, repliée à l'ouverture ; en 7d et 7e, liste défilée jusqu'en bas : à l'ouverture, la ligne nouvelle
-  est hors de vue (« Cartes » arrive repliée, et son sous-titre ne cite que les cartes ; dépliée, sa liste, limitée à
-  216 dp, part du haut, et ses trois premières lignes en prennent environ 212) : avec A, ses 11,4 Mo s'ajoutent au total
-  sans qu'elle se voie. Ces deux points vont à `p41-relief` (sa tâche P41.4.6), par la session maître. Le dessin
-  définitif de la ligne vient de `p41-relief` (sa tâche P41.4.6, avant le code) ; seule la case change selon la réponse.
-  La ligne d'aujourd'hui sous-estime ses tuiles (20 Ko chacune tant que moins de 20 tuiles de la source sont
-  enregistrées, `ZoneEstimator`, au lieu de 124 à 149 Kio en montagne) : signalé à `p41-relief` (rapport, § 17).
+- **`p41-relief` (P41.4)**, lu sur sa branche le 2026-12-08, relu le 2026-12-12 (22204111 ;
+  `docs/specs/relief-soleil-vue.md` § 9 et § 11.1) : **sa question 6 est tranchée** (réponse c, le dernier soleil
+  derrière les crêtes au point d'arrivée, choix de l'utilisateur du 2026-12-08). L'alerte de demi-tour dépend donc de
+  `Horizon` et de `TerrainSun.lastDirectSun` (P41.4) pour sa source par défaut, et de `SunDay` (P41.4.1) pour le repli
+  et les autres sources. La brique `fr.toolmap.core.sun` est commune : la première session à la coder la pose, l'autre
+  la reprend. **Sa question 7 (les altitudes d'une zone hors ligne) est tranchée** (réponse a, transmise le 2026-12-09 :
+  « les altitudes hors ligne : a, ligne Altitudes dans Enregistrer une zone ») : une ligne « Altitudes (soleil, vue) »
+  dans « Enregistrer une zone », cochée quand l'outil « Soleil et vue » a servi (spec du relief § 9 ; aperçus 26 à 32 de
+  `p41-relief`, et 7c à 7e ici). Hors ligne, l'alerte a donc ses altitudes là où une zone a été enregistrée avec elles ;
+  ailleurs, elle vit sur le repli du § 2.3 (le coucher, dit partout : choix 15 A), dont la note renvoie à cette ligne.
+  **Choix 17 A** de l'utilisateur (2026-12-12, « cochée avec l’heure de demi-tour ») : la ligne est cochée d'office
+  aussi quand « Heure de demi-tour » est allumée, au prix des altitudes autour de la zone jusqu'à 60 km (quand elle est
+  la seule ligne d'altitudes, jusqu'à environ 15 Mo pour une zone de 10 × 10 km selon sa place dans la grille des
+  tuiles, 12 Mo pour 5 × 5 km, 24 Mo pour 20 × 20 km, 51 Mo pour 40 × 40 km) ; elle reste décochable. L'alerte arrive
+  coupée (choix 14 B) : seuls ceux qui l'allument paient cette place, et c'est hors réseau qu'elle sert le plus. Non
+  retenue (17 B) : la règle de `p41-relief` telle quelle, cochée seulement quand l'outil a servi. **La ligne elle-même
+  suit les réponses 10 a et 11 a de `p41-relief`** (2026-12-12 : « deux lignes, chacune sa case » ; « le résumé nomme
+  les altitudes » ; spec du relief § 9) : « Altitudes (soleil, vue) » est une ligne à part, sous « Altitudes (pour IGN
+  Pentes) » d'une carte selon l'altitude, avec sa propre case ; les deux lisent la même source (Terrarium), et elle
+  compte ce qu'elle ajoute aux tuiles des lignes au-dessus d'elle, à 124 Kio la tuile (« Altitudes (pour IGN Pentes) »
+  aussi, au lieu des 20 Ko d'aujourd'hui). Pour la zone de 10 × 10 km des images 7c à 7e : **62 tuiles et 7,9 Mo** (90
+  tuiles et 11,4 Mo quand « Altitudes (pour IGN Pentes) » est décochée), et en tout **607 tuiles et 22,6 Mo** (545
+  tuiles et 14,8 Mo sans elle). « Cartes » repliée, son résumé nomme les altitudes et leur poids (« IGN Pentes
+  (montagne), OpenTopoMap · 2 sur 2 · altitudes 12,4 Mo ») ; dépliée, la liste garde ses 216 dp, et la ligne, la
+  quatrième, se voit en faisant défiler. Images 7c (aujourd'hui), 7d (17 A, cochée) et 7e (17 B, non retenue), restées
+  comme elles étaient à la demande de la session maître : elles comptent la ligne à part (90 tuiles et 11,4 Mo ; 635
+  tuiles et 22,3 Mo en tout, soit 28 tuiles comptées deux fois), et leur résumé ne nomme que les cartes. La ligne telle
+  qu'elle sera codée est celle des images 28 et 30 de `p41-relief`, posée par sa tâche P41.4.6, qui corrige aussi le
+  poids des tuiles d'altitude d'aujourd'hui (20 Ko chacune tant que moins de 20 tuiles de la source sont enregistrées,
+  `ZoneEstimator`, au lieu de 124 à 149 Kio en montagne) ; la case cochée d'office avec l'alerte vient avec la tâche
+  P41.6.8 (rapport, § 6).
 - **`p41-sans-reseau` (P41.9)** : le SMS chiffré entre membres pourra porter l'état court d'une sortie (« terminée »,
   « nouvelle heure ») et la dernière position (§ 4.5).
 - **`p41-interface` (P41.16, mode nuit rouge)** : l'écran d'alarme du veilleur suit le thème ; en mode nuit rouge, le
@@ -763,8 +770,10 @@ Aucun journal ni ticket ne contient ces textes (`ProblemScrubber`).
   `RescueScriptTest` (texte du 112, coordonnées de `CoordinateFormat`, chaque coordonnée sans coupure).
 - **Robolectric** : les aperçus sont des rendus du vrai code (`OutingSceneRenderTest`, 411 × 914 dp,
   `bash tools/sortie/rendus.sh`) ; chaque tâche d'écran rend ses vrais écrans à la même taille, à côté des aperçus
-  validés (dont 5a, 9a, 21a et 21b, ajoutés après les choix du 2026-12-09, et 1d et 21c, après le contre-essai) ;
-  `OutingAlarmTest` (alarme réglée, relancée au démarrage, notification insistante sans plein écran).
+  validés (dont 1d, 3b, 5a, 9a, 19, 20, 21a et 21b, faits ou refaits après les choix du 2026-12-09 et validés le
+  2026-12-12 ; 7d pour la case de la ligne « Altitudes (soleil, vue) », dont la forme et les chiffres sont ceux des
+  images 28 et 30 de `p41-relief`) ; `OutingAlarmTest` (alarme réglée, relancée au démarrage, notification insistante
+  sans plein écran).
 - **Émulateur (CI)** : contrôle habituel ; reproduction du § 3.4 ; alarme du veilleur avec deux émulateurs et
   l'émulateur Firebase (`scripts/firebase-emulator-test.sh`), écran verrouillé. Les captures se prennent sur des
   cartes libres (OpenStreetMap, IGN Pentes), jamais sur le SCAN 25 de l'IGN (règle 11 du § 2 de

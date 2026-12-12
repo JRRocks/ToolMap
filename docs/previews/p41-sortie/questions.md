@@ -4,7 +4,50 @@ Aperçus : `index.html` (à ouvrir dans un navigateur) et `img/`. Spécification
 tâches et décisions proposées : `rapport.md`.
 
 Dans la pastille d'« Aller vers », la durée coupée en fin de ligne vient du code d'aujourd'hui ; P41.6.5 la garde d'un
-bloc (image 3b, à côté de l'image 3 ; images où elle se coupe : spécification, § 2.6).
+bloc (image 3b, validée le 2026-12-12, à côté de l'image 3 ; images où elle se coupe : spécification, § 2.6).
+
+## Vos réponses (3e et 4e pages de choix, 2026-12-12)
+
+Transmises par la session principale, mot pour mot. Sur la 3e page, sous le titre « Demi-tour, même chemin, veilleur
+(N4, A8, N8) » :
+
+- « 16. le menu Position et la pastille : a, menu par-dessus la pastille »
+- « 3 b. durée d’un bloc dans la pastille : a, oui, c’est bon »
+- « V. images refaites après le 9 décembre : a, oui, c’est bon »
+
+Sur la 4e page :
+
+- « Demi-tour 17. altitudes du demi-tour, hors réseau : a, cochée avec l’heure de demi-tour »
+
+et, sur la même ligne, pour la session relief (« Soleil et vue ») : « Soleil 10. les deux lignes « Altitudes » : a, deux
+lignes, chacune sa case » ; « Soleil 11. les altitudes, « Cartes » repliée : a, le résumé nomme les altitudes ».
+
+Toutes les questions ont leur réponse. Ce qui en découle (spécification, `index.html` et rapport alignés ; rapport,
+§ 19) :
+
+- **16 A** : pendant « Aller vers », le menu Position passe par-dessus le bas de la pastille, comme aujourd'hui tout
+  menu long (image 21a) : la ligne « arrivée 14:12 · recalcul dans 1 min 40 » est cachée tant qu'il est ouvert, et la
+  pastille revient entière dès qu'il se ferme. Rien ne change dans le code d'aujourd'hui. Non retenu : 21c (B) ; la
+  règle des panneaux arrêtés sous une pastille ou un bandeau n'entre pas dans le code.
+- **3 b A** : la durée de la pastille d'« Aller vers » reste d'un bloc (« 2 h 07 », « 45 min »), avec une espace
+  insécable de chaque côté du « h » (tâche P41.6.5, image 3b). La règle vaut pour toutes les durées de la pastille : les
+  autres images où la durée se coupe (spécification, § 2.6) ne sont pas refaites, le code les corrige toutes.
+- **V A** : les 13 images faites ou refaites après vos choix du 2026-12-09 et que vous n'aviez pas encore vues (rapport,
+  § 17) sont bonnes : 1d, 5a, 21a, 21b et 21c, de jour et de nuit, puis 9a, 19 et 20. 21c, la réponse B de la question
+  16, n'est pas retenue : restent 11 images, validées.
+- **17 A** : la ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone » est cochée aussi quand « Heure de
+  demi-tour » est allumée (image 7d), et pas seulement quand l'outil « Soleil et vue » a servi ; elle reste décochable.
+  Non retenu : 7e (B).
+- **Soleil 10 a et 11 a** (session relief) : cette ligne est une ligne à part, sous « Altitudes (pour IGN Pentes) »,
+  avec sa propre case, et elle compte ce qu'elle ajoute aux tuiles des lignes au-dessus d'elle (les deux lignes lisent
+  les mêmes tuiles d'altitude), à 124 Kio la tuile (spécification du relief, § 9) : pour la zone de l'image 7d, **62
+  tuiles et 7,9 Mo** (90 tuiles et 11,4 Mo quand « Altitudes (pour IGN Pentes) » est décochée) ; en tout, **607 tuiles
+  et 22,6 Mo**. « Cartes » repliée, son résumé nomme les altitudes et leur poids : « IGN Pentes (montagne), OpenTopoMap
+  · 2 sur 2 · altitudes 12,4 Mo ». Les images 7d et 7e restent comme elles sont, à la demande de la session principale :
+  elles comptent la ligne à part (90 tuiles et 11,4 Mo ; 635 tuiles et 22,3 Mo en tout) et leur résumé ne nomme que les
+  cartes. La ligne telle qu'elle sera codée est celle des images 28 et 30 de la session relief (sa tâche P41.4.6).
+
+Rien n'est codé avant l'ordre de la session principale.
 
 ## Vos réponses (page de choix du 2026-12-09)
 
@@ -50,6 +93,8 @@ Ce qui en découle (spécification et `index.html` alignés ; rapport, § 15) :
 - Après le troisième contre-essai (2026-12-09, rapport § 18) : une image de plus à valider, 3b (l'image 3 avec la durée
   d'un bloc, tâche P41.6.5) ; la question 17 dit maintenant qu'à l'ouverture du panneau la ligne « Altitudes (soleil,
   vue) » est hors de vue, et que le total de 7d compte 28 tuiles deux fois.
+- Depuis, vos réponses du 2026-12-12 (section précédente) valident ces images et 3b (V A, 3 b A), et tranchent les
+  questions 16 (A) et 17 (A).
 
 ## Les aperçus et les questions, tels que posés
 
@@ -333,7 +378,8 @@ zone ». C'est donc par cette ligne que la note de l'image 7b renvoie (spécific
 
 ## Deux questions nouvelles (2026-12-09)
 
-Posées après le contre-essai de la session principale ; elles attendent vos réponses. Rien n'est codé.
+Posées après le contre-essai de la session principale ; votre choix du 2026-12-12 est écrit sous chacune. Rien n'est
+codé.
 
 ### Question 16 — Pendant la sortie, le menu Position et la pastille d'« Aller vers »
 
@@ -351,6 +397,9 @@ par le même chemin » et « Ma sortie » : pendant « Aller vers », il ne tien
   signale (les panneaux de ToolMap n'ont pas de barre de défilement). La règle vaudrait pour tous les panneaux de la
   barre (Menu, Cartes, Traces et Croquis, Position), sous une pastille ou un bandeau du haut de la carte ; sans eux,
   rien ne change.
+
+**Votre choix (2026-12-12) : A**, « menu par-dessus la pastille ». Image 21a ; rien ne change dans le code
+d'aujourd'hui. Non retenu : 21c (B).
 
 ### Question 17 — Les altitudes de l'heure de demi-tour, hors réseau
 
@@ -398,3 +447,10 @@ session relief l'a retenue (sa réponse 7 a), la ligne est cochée quand l'outil
   de 13:00).
 
 La réponse ira à la session relief, qui dessine cette ligne.
+
+**Votre choix (2026-12-12) : A**, « cochée avec l’heure de demi-tour ». Image 7d. Non retenu : 7e (B). Avec les réponses
+10 a et 11 a de la session relief (« deux lignes, chacune sa case » ; « le résumé nomme les altitudes »), la ligne
+compte ce qu'elle ajoute : 62 tuiles et 7,9 Mo pour cette zone ; en tout 607 tuiles et 22,6 Mo, les 36 tuiles
+d'« Altitudes (pour IGN Pentes (montagne)) » comptées elles aussi à 124 Kio. « Cartes » repliée, son résumé finit par
+« altitudes 12,4 Mo ». C'est ce que montrent les images 28 et 30 de la session relief ; 7d et 7e gardent leurs chiffres
+d'avant cet accord.
