@@ -28,7 +28,8 @@ P41.20 et l'essai R76 (réponse 8), `docs/specs/ui-index.md` et `docs/RECETTE.md
 | Réponses de l'utilisateur du 2026-12-09 (8 B : le format retenu, les émojis validés avant la release ; 9 A, chaque échec suivi dans GitHub ; 10 A), écrites mot pour mot ; spec accordée et § 3.10, le suivi des échecs ; tâches P41.18.11 et P41.18.12 ; essai R76 ; licences des cartes (règle 11) : aucune image de cette session ne montre le SCAN 25 ; conception arrêtée (§ 17) | `questions.md`, `docs/specs/app-update.md`, `docs/RECETTE.md`, ce rapport | a3e4030, ee138b1 |
 | Contre-essai de la session maître sur la 8ᵉ version (dix points, § 18) : statuts d'Android lus dans la table d'Android 14, le refus de Play Protect séparé de l'annulation ; un rapport d'essai dans une file à part, jamais envoyé ; la fusion dans la file garde chaque version refusée ; les noms d'autres applications remplacés par `<paquet>` ; `problems.md` § 1 à § 6 dans la liste du code ; le plafond illisible de l'import ; les titres « chaque échec suivi dans GitHub » ; l'aperçu des trois autres états de « Mises à jour » rattaché à P41.18.7 | `docs/specs/app-update.md`, `questions.md`, ce rapport | b39c446 |
 | Contre-essai de la session maître sur la 9ᵉ version (sept points et une question, § 19) : le code d'Android en tête du message lu en nom ou en nombre ; « Installation refusée » pour une vraie autre clé seulement, et la question 11, la fenêtre d'un conflit de nom ; les critères de P41.18.12 complétés (rang et gravité d'`UPDATE`, tests de la file sans Robolectric) ; la fusion qui garde le pire genre ; l'événement `update.unfit` ; le plafond illisible pour les autres genres ; `files/problems/test/` ; « une ligne par téléphone et par version » ; ce qu'entraîne une restriction du téléphone ; la branche de conception fusionnée | `docs/specs/app-update.md`, `questions.md`, ce rapport | d207f2d, b149443 |
-| Contre-essai de la session maître sur la 10ᵉ version (sept retouches et une question, § 20) : dix codes rendus en nombre, les mêmes dans Android 14, 15 et 16 ; plus de version proposée après un conflit de nom si la réponse 11 est A ; la question 11 précisée (un nom nouveau de la nouvelle version, le texte de la fenêtre B, A retéléchargée et refusée de même) ; la question 11 bis, la fenêtre des autres conflits ; `update.digest` n'est plus un événement ; deux renvois ; quatre copies titrées des images 29 et 02 pour la page de choix (40 à 43) | `docs/specs/app-update.md`, `questions.md`, `index.html`, `img/`, ce rapport | dernier commit |
+| Contre-essai de la session maître sur la 10ᵉ version (sept retouches et une question, § 20) : dix codes rendus en nombre, les mêmes dans Android 14, 15 et 16 ; plus de version proposée après un conflit de nom si la réponse 11 est A ; la question 11 précisée (un nom nouveau de la nouvelle version, le texte de la fenêtre B, A retéléchargée et refusée de même) ; la question 11 bis, la fenêtre des autres conflits ; `update.digest` n'est plus un événement ; deux renvois ; quatre copies titrées des images 29 et 02 pour la page de choix (40 à 43) | `docs/specs/app-update.md`, `questions.md`, `index.html`, `img/`, ce rapport | 2bcce1a |
+| Réponses de l'utilisateur du 2026-12-12 (11 A et 11 bis A : « Pas pour ce téléphone » pour un conflit de nom et pour les autres conflits), écrites mot pour mot, avec la section « Vos réponses » ; spec accordée (la fenêtre de l'aperçu 29 et la version retenue pour ces refus) ; P41.18.9 n'attend plus de réponse ; conception prête, choix reçus (§ 21) | `questions.md`, `docs/specs/app-update.md`, ce rapport | dernier commit |
 | Ce rapport | `rapport.md` | 72dfb51, dernier commit |
 
 **Les aperçus de l'état actuel** sont des reconstitutions fidèles du code de la 0.4.292 (`UpdateViews.kt`,
@@ -188,14 +189,14 @@ d'après et le fichier des nouveautés pourront enrichir la fiche de la Library 
 
 Choix de l'utilisateur : A aux questions 1 à 7 (2026-12-08) ; le 2026-12-09, 8 B (« Le format est bon, les icons seront
 à me faire validé avant release »), 9 A, chaque échec suivi dans GitHub (un ticket par cause, une ligne par téléphone et
-par version), et 10 A. Les questions 11 et 11 bis (la fenêtre d'un conflit de nom, celle des autres conflits, posées le
-2026-12-09) attendent leur réponse : seul P41.18.9 en dépend. Un build par tâche ; chaque changement visible est codé
+par version), et 10 A. Le 2026-12-12, 11 A et 11 bis A : « Pas pour ce téléphone » pour un conflit de nom avec une autre
+application du téléphone comme pour les autres conflits. Un build par tâche ; chaque changement visible est codé
 fidèlement à l'aperçu validé, puis comparé à une capture de l'émulateur prise sur une carte libre (OpenStreetMap ou IGN
 Pentes), jamais sur le SCAN 25 de l'IGN (règle 11 de `docs/plan-propositions-2026-12.md`, 2026-12-09). Les textes de
 toutes les tâches sont ceux du § 6 de la spec (réponse 8 : le format est retenu). Ordre conseillé : P41.19.1, P41.18.1 à
-P41.18.6, l'aperçu des trois autres états de « Mises à jour » validé, P41.18.7, P41.18.9 (une fois les réponses 11 et
-11 bis données), P41.18.12 et P41.18.10, P41.19.2, puis P41.18.11 (les émojis montrés à l'utilisateur) et les essais sur
-téléphone (P41.18.8, P41.19.4), avant toute version publiée ainsi.
+P41.18.6, l'aperçu des trois autres états de « Mises à jour » validé, P41.18.7, P41.18.9, P41.18.12 et P41.18.10,
+P41.19.2, puis P41.18.11 (les émojis montrés à l'utilisateur) et les essais sur téléphone (P41.18.8, P41.19.4), avant
+toute version publiée ainsi.
 
 **P41.18.1 — L'autorisation avant le téléchargement** (spec § 3.1 ; réponse 1 : A ; aperçus 34 et 06)
 - Critères : un test JVM de la décision (offre et autorisation absente : fenêtre, aucun téléchargement ; retour avec
@@ -263,9 +264,8 @@ de la fenêtre : aperçu à faire valider avant le code)
   renvoie par leur numéro R. Les émojis, sur le téléphone de l'utilisateur puis sur le plus vieux à portée, ont déjà
   leur essai : R76 (P41.18.11).
 
-**P41.18.9 — Vérifier que la version va sur le téléphone** (spec § 3.8 ; réponses 7 et 9 : A ; aperçus 27, 28 et 29 ; le
-ticket des échecs : P41.18.12 ; la fenêtre d'un conflit de nom : question 11 ; celle des autres conflits :
-question 11 bis)
+**P41.18.9 — Vérifier que la version va sur le téléphone** (spec § 3.8 ; réponses 7, 9, 11 et 11 bis : A ; aperçus 27,
+28 et 29 ; le ticket des échecs : P41.18.12)
 - Critères : l'étape de publication de `ci.yml` ajoute à la note de la release la ligne
   `<!-- toolmap: minSdk=… abis=… -->`, tirée de l'APK publié par `aapt2 dump badging` (script essayé hors CI sur l'APK
   de release de la 0.4.293 : `minSdk=26 abis=arm64-v8a,armeabi-v7a,x86_64`), et l'étape échoue sans ces deux valeurs ;
@@ -276,18 +276,15 @@ question 11 bis)
   ensuite ; table des versions d'Android (API 26 à 37) testée. Tests JVM de la fenêtre d'un refus, choisie par le statut
   et par le code en tête du message (spec § 3.8 et § 3.10) : `STATUS_FAILURE_INCOMPATIBLE`, « 📵 Pas pour ce téléphone »
   et la version retenue ; `STATUS_FAILURE_CONFLICT` avec `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, « Installation refusée »,
-  le seul cas qui la montre ; avec `INSTALL_FAILED_CONFLICTING_PROVIDER` ou `INSTALL_FAILED_DUPLICATE_PERMISSION`, la
-  fenêtre de la réponse 11 (A : « 📵 Pas pour ce téléphone » et la version retenue ; B : « Téléchargement interrompu » et
-  l'offre gardée) ; avec un autre code ou sans code, la fenêtre de la réponse 11 bis (A : « 📵 Pas pour ce téléphone » et
-  la version retenue ; B : « Téléchargement interrompu » et l'offre gardée ; C : « Installation refusée » et l'offre
-  gardée, comme aujourd'hui) ; les réponses restent écrites ici tant que l'utilisateur n'a pas choisi, le test suit son
-  choix. Sur l'émulateur : une note de release d'essai qui dit `minSdk=99` (réglage d'essai de l'APK de debug, comme
+  le seul cas qui la montre ; avec `INSTALL_FAILED_CONFLICTING_PROVIDER` ou `INSTALL_FAILED_DUPLICATE_PERMISSION`
+  (réponse 11 : A), et avec un autre code ou sans code (réponse 11 bis : A), « 📵 Pas pour ce téléphone » et la version
+  retenue. Sur l'émulateur : une note de release d'essai qui dit `minSdk=99` (réglage d'essai de l'APK de debug, comme
   `installed_override`) donne le bandeau (réponse 9) et la ligne de « Mises à jour », avec « Rechercher » et sans
   « Mettre à jour » (captures à côté des aperçus 27 et 28) ; une note d'essai sans la ligne ne donne aucune offre ; un
   APK d'essai de `minSdk` 35 dont la ligne dit `minSdk=26` (une ligne fausse) donne sur l'émulateur API 34 « 📵 Pas pour
   ce téléphone » (capture à côté de l'aperçu 29), jamais le message de la clé. Ni un conflit de nom ni un autre conflit
-  n'est provoqué sur l'émulateur : leur fenêtre est celle de l'aperçu 29 (A), « Téléchargement interrompu » (B) ou, pour
-  un autre conflit, « Installation refusée » (C), ces deux dernières inchangées.
+  n'est provoqué sur l'émulateur : leur fenêtre est celle de l'aperçu 29, essayée plus haut avec l'APK de `minSdk` 35,
+  et les tests JVM vérifient qu'ils y mènent.
 
 **P41.18.10 — « Partager l'app » dit pour quels téléphones** (spec § 3.9 ; réponse 10 : A ; aperçus 30 et 31)
 - Critères : la ligne « 📱 Pour Android 8 ou plus » sous le lien (exigence de la dernière release vue, sinon celle de
@@ -524,9 +521,9 @@ questions 1 à 7 ; les variantes écartées passent dans les alternatives rejet�
   10 : A, chaque échec suivi dans GitHub, un ticket par cause, une ligne par téléphone et par version (réponse 9) ;
   précisé le même jour aux 8ᵉ, 9ᵉ et 10ᵉ contre-essais (statuts d'Android 14, file d'essai, fusion dans la file, noms de
   paquets ; code d'Android lu en nom ou en nombre, « Installation refusée » pour une vraie autre clé seulement ; les
-  autres conflits). Les fenêtres d'un conflit de nom et des autres conflits attendent les réponses 11 et 11 bis.
-  Complète ADR-007 (minSdk 26), ADR-094 et ADR-104 (mise à jour depuis GitHub), ADR-116 (un genre de rapport de plus,
-  pour un échec prévu) et ADR-137 (lien fixe de « Partager l'app »).
+  autres conflits). Réponses 11 et 11 bis du 2026-12-12 : A, « Pas pour ce téléphone » pour un conflit de nom et pour
+  les autres conflits. Complète ADR-007 (minSdk 26), ADR-094 et ADR-104 (mise à jour depuis GitHub), ADR-116 (un genre
+  de rapport de plus, pour un échec prévu) et ADR-137 (lien fixe de « Partager l'app »).
 - **Contexte** : « Certain utilisateur ont de vieux téléphone, fait vérifier les versions avant toute installation »
   (réponse 7, 2026-12-08). Aujourd'hui, ToolMap propose toute version plus haute ; une version qui demanderait un
   Android plus récent ou une autre famille de processeur serait téléchargée, puis refusée par Android
@@ -549,11 +546,10 @@ questions 1 à 7 ; les variantes écartées passent dans les alternatives rejet�
      (« 📵 Pas pour ce téléphone ») et la version est retenue pour ne plus être proposée. Dans `STATUS_FAILURE_CONFLICT`,
      seule une vraie autre clé (`INSTALL_FAILED_UPDATE_INCOMPATIBLE` en tête du message) garde le message de la clé ; un
      conflit de nom avec une autre application du téléphone (`INSTALL_FAILED_CONFLICTING_PROVIDER`,
-     `INSTALL_FAILED_DUPLICATE_PERMISSION`) ouvre la fenêtre de la réponse 11 (A : « 📵 Pas pour ce téléphone », la
-     version retenue ; B : « Téléchargement interrompu ») ; un autre conflit (paquet déjà là ou en double, utilisateur
-     partagé, ancienne version impossible à retirer : d'après le code d'Android 14, aucun ne peut arriver à ToolMap),
-     celle de la réponse 11 bis (A : « 📵 Pas pour ce téléphone », la version retenue ; B : « Téléchargement
-     interrompu » ; C : « Installation refusée »).
+     `INSTALL_FAILED_DUPLICATE_PERMISSION` ; réponse 11 : A) et un autre conflit (paquet déjà là ou en double,
+     utilisateur partagé, ancienne version impossible à retirer : d'après le code d'Android 14, aucun ne peut arriver à
+     ToolMap ; réponse 11 bis : A) donnent aussi « 📵 Pas pour ce téléphone », la version retenue : un nouvel essai
+     serait refusé de même.
   4. « Partager l'app » dit pour quelles versions d'Android est la version du lien, le message envoyé aussi ; un
      téléphone trop ancien peut aussi envoyer sa propre version, l'APK installé, sans copie (réponse 10 : A).
   5. Le `minSdk` ne monte, et une famille de processeur ne sort de l'APK, que par un ADR, une fois cette vérification
@@ -586,7 +582,10 @@ questions 1 à 7 ; les variantes écartées passent dans les alternatives rejet�
   marquer un rapport d'essai dans la file au lieu d'une file à part (un rapport d'essai et un vrai de même empreinte se
   fusionneraient : un vrai échec resterait sur le téléphone, ou un essai partirait) ; garder « Installation refusée »
   pour tout `STATUS_FAILURE_CONFLICT` (pour un conflit de nom, désinstaller ToolMap ne servirait à rien : la nouvelle
-  version serait refusée de même).
+  version serait refusée de même) ; « Téléchargement interrompu » pour un conflit de nom ou un autre conflit
+  (réponses 11 B et 11 bis B : une cause fausse, et une invitation à réessayer pour un refus de même après 34 Mo) ;
+  « Installation refusée » pour les autres conflits (réponse 11 bis C : une cause fausse, et un conseil qui n'est pas
+  sûr de les régler).
 
 ## 9. P41.20 : l'entretien de la documentation
 
@@ -716,30 +715,18 @@ du plan : P11.4 et P11.6 collées à la ligne 203, P13.5 et P13.7 à la ligne 22
 
 - Je n'ai pas pu répondre à vos messages : `SendMessage` répond 401, et `send_message` demande une confirmation de
   l'utilisateur sur un appareil approuvé (une question à l'utilisateur, que la consigne exclut). Ce rapport et les
-  commits poussés sont ma réponse ; les §§ 12 à 20 disent ce qui a changé à chaque tour.
-- Les réponses 8 à 10 du 2026-12-09 sont intégrées (§ 17). Deux questions nouvelles, la 11 et la 11 bis, sont dans
-  `questions.md`, à montrer à l'utilisateur (§ 19, point 2, et § 20) : la fenêtre d'un conflit de nom avec une autre
-  application du téléphone, A « Pas pour ce téléphone » (recommandé) ou B « Téléchargement interrompu » ; celle des
-  autres conflits, A « Pas pour ce téléphone » (recommandé), B « Téléchargement interrompu » ou C « Installation
-  refusée » ; aujourd'hui, « Installation refusée » pour les deux. Sur la page de choix : les images 40 et 41 pour la
-  question 11, 42 et 43 pour la 11 bis, des copies titrées de 29 (A) et de 02 (B) ; l'image 39 pour C et pour
-  aujourd'hui. La conception est prête, en attente de ces choix, dont seul P41.18.9 dépend ; le code attend votre feu
-  vert. Les émojis seront montrés à l'utilisateur avant la release (P41.18.11, essai R76).
-- La question 11 bis s'écarte de votre message sur un point. Vous demandiez l'état d'aujourd'hui (39) et la fenêtre
-  proposée (02), avec une copie titrée « Proposé ». Relu dans le code d'Android 14 (§ 20), aucun de ces refus ne peut
-  arriver à une mise à jour de ToolMap ; s'il arrivait, un nouvel essai retéléchargerait 34 Mo pour être refusé de même,
-  sans jamais réussir, et « Vérifiez la connexion, puis réessayez » y inviterait pour rien (votre remarque sur la 11 B).
-  Je recommande donc A, « Pas pour ce téléphone », comme à la 11 ; la fenêtre 02 reste une réponse (B), l'état
-  d'aujourd'hui aussi (C). Les copies sont titrées « Question 11 bis · A » (29) et « Question 11 bis · B » (02), pas
-  « Proposé », qui désignerait une réponse que je ne recommande plus. À me renvoyer si vous voulez la question à deux
-  réponses.
+  commits poussés sont ma réponse ; les §§ 12 à 21 disent ce qui a changé à chaque tour.
+- Les réponses 8 à 10 du 2026-12-09 sont intégrées (§ 17), les réponses 11 et 11 bis du 2026-12-12 aussi (§ 21) : « Pas
+  pour ce téléphone » pour un conflit de nom avec une autre application du téléphone comme pour les autres conflits, la
+  version retenue. Toutes les questions ont leur réponse : la conception est prête, choix reçus ; le code attend votre
+  feu vert. Les émojis seront montrés à l'utilisateur avant la release (P41.18.11, essai R76).
 - `docs/PLAN.md` : lignes P41.18.1 à P41.18.12 et P41.19.1 à P41.19.4 (§ 7 ; P41.19.3 retirée), P41.20 ✅, renvois R
   (§ 9.2, et R76 pour P41.18.11), lignes contredites (§ 9.3, soit le § 11 de l'index).
-- `docs/DECISIONS.md` : numéroter les cinq décisions du § 8 ; toutes ont leurs réponses, sauf les fenêtres d'un conflit
-  de nom et des autres conflits dans la cinquième (questions 11 et 11 bis) ; la cinquième porte aussi le suivi des
-  échecs dans GitHub (réponse 9) et complète ADR-116.
-- `docs/JOURNAL.md` : l'entrée de cette session (non écrite ici, consigne § 2), avec les réponses du 2026-12-08 et du
-  2026-12-09.
+- `docs/DECISIONS.md` : numéroter les cinq décisions du § 8 ; toutes ont leurs réponses (pour la cinquième, les
+  réponses 7, 9, 10, 11 et 11 bis) ; la cinquième porte aussi le suivi des échecs dans GitHub (réponse 9) et complète
+  ADR-116.
+- `docs/JOURNAL.md` : l'entrée de cette session (non écrite ici, consigne § 2), avec les réponses du 2026-12-08, du
+  2026-12-09 et du 2026-12-12.
 - Le suivi des échecs (spec § 3.10) : le premier ticket ne s'ouvre qu'une fois le code sur `main` et la mise en place de
   `docs/specs/problems.md` § 5 faite (règles publiées, compte lecteur, secret) : à vérifier alors. Les §§ 1 à 6 de
   `problems.md` sont à reprendre avec ce code (spec § 3.10, « Ce que cela demande au code »).
@@ -1363,4 +1350,47 @@ images sans métadonnées.
 
 **La CI.** Le push relance le run de la branche ; la publication reste écartée par `.conception-privee`.
 
-Conception prête, en attente des choix
+## 21. Réponses du 2026-12-12 : conception prête, choix reçus
+
+La session maître a jugé 2bcce1a conforme (run 48334259681 vert, contrôle sur émulateur compris, la publication écartée
+par `.conception-privee`), puis transmis les réponses de l'utilisateur à la troisième page de choix (« Mise à jour et
+APK plus léger (A1, A2) »), mot pour mot :
+
+- question 11 : « nom déjà pris par une application : a, « Pas pour ce téléphone » » ;
+- question 11 bis : « les autres refus du même genre : a, « Pas pour ce téléphone » ».
+
+**Ce qui a été fait.** Partout où les réponses possibles restaient écrites, seule la réponse A reste ; les réponses
+écartées sont dites en une ligne dans les alternatives de la cinquième décision (§ 8).
+
+1. **`questions.md`** : la réponse mot pour mot sous la question 11 et sous la question 11 bis, comme les précédentes ;
+   une section « Vos réponses » en tête, qui réunit les réponses du 2026-12-08, du 2026-12-09 (mot pour mot comme avant,
+   sous ce titre) et du 2026-12-12 ; la ligne de l'image 39 (demain, pour une vraie autre clé seulement). Le texte des
+   questions et les images, ce que l'utilisateur a vu, ne changent pas.
+2. **Spec** (`docs/specs/app-update.md`) : l'en-tête (11 A et 11 bis A, « Conception prête, choix reçus ») ; § 3.6, les
+   lignes du conflit de nom et des autres conflits ; § 3.8, la ligne « Noms déclarés » et le paragraphe : un conflit de
+   nom donne « 📵 Pas pour ce téléphone », et la version est retenue (`update_incompatible`) comme pour un téléphone trop
+   ancien, les autres conflits aussi ; § 3.10, le tableau des causes (« Installation refusée », le seul refus qui la
+   montre encore), « Quand il part » (après un conflit, de nom ou autre, la version n'est plus proposée) et la liste du
+   code (`UpdateController`) ; § 6, la ligne de la fenêtre 29 et « Inchangés » ; la décision 5 du § 7.
+3. **Ce rapport** : § 1 ; § 7, le choix dans le préambule, P41.18.9 sans attente dans l'ordre conseillé, et ses critères
+   (un conflit de nom ou un autre conflit donne « 📵 Pas pour ce téléphone » et la version retenue ; les tests JVM le
+   vérifient, l'émulateur voit la fenêtre avec l'APK de `minSdk` 35) ; § 8, la cinquième décision (statut, point 3, deux
+   alternatives rejetées : les réponses B et C) ; § 11.
+
+**Sur le téléphone.** Hors d'une vraie autre clé de signature (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`), un refus d'Android
+du statut `STATUS_FAILURE_CONFLICT` montre la fenêtre de l'aperçu 29 : « Pas pour ce téléphone », la version installée
+gardée, la version refusée retenue (plus d'offre, plus de point rouge sur « Menu », plus de téléchargement) ; une
+version plus haute est proposée, vérifiée à son tour. Pour un conflit de nom, une version suivante qui garde le nom en
+conflit est retéléchargée (34 Mo) et refusée de même tant que l'autre application le tient, comme la question 11 le
+disait. Chaque refus fait un rapport, suivi dans GitHub (réponse 9).
+
+**Aucune question ne reste.** Pas d'image nouvelle : la fenêtre retenue est celle de l'aperçu 29, déjà dessinée. Aucun
+code.
+
+**Vérifications.** Lignes de 120 caractères au plus dans les passages récrits (les réponses mot pour mot gardent leur
+ligne, comme les précédentes), tableaux intacts ; plus aucune réponse 11 ou 11 bis attendue dans la spec, dans
+`questions.md` ni dans les §§ 1 à 11 de ce rapport ; rien de privé.
+
+**La CI.** Le push relance le run de la branche ; la publication reste écartée par `.conception-privee`.
+
+Conception prête, choix reçus

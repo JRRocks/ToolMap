@@ -13,6 +13,8 @@ montre ce qui change dans un écran qui existe déjà ; une fenêtre entièremen
 Pour chaque question, la réponse recommandée est la première (**A**). Une réponse peut tenir en une ligne : « tout en
 A », ou « 1 A, 2 B, … ». L'entretien de la documentation (P41.20) ne demande aucun choix.
 
+## Vos réponses
+
 **Réponses du 2026-12-08** (page de choix, transmises par la session maître) : tout en A, écrites mot pour mot sous
 chaque question. Elles amènent trois questions nouvelles, 8 à 10, en bas.
 
@@ -20,8 +22,10 @@ chaque question. Elles amènent trois questions nouvelles, 8 à 10, en bas.
 chaque question : 8 B, mais « Le format est bon » (les émojis seront montrés à l'utilisateur avant la release) ; 9 A,
 et chaque échec suivi dans GitHub (un ticket par cause, une ligne par téléphone et par version) ; 10 A.
 
-**Questions nouvelles du 2026-12-09** : la 11 et la 11 bis, en bas (des cas rares, venus de la réponse 9). La conception
-est prête, en attente de vos choix (`rapport.md` § 20).
+**Réponses du 2026-12-12** aux questions 11 et 11 bis, posées le 2026-12-09 (des cas rares, venus de la réponse 9 ;
+troisième page de choix, transmises par la session maître), mot pour mot sous chaque question, en bas : 11 A et
+11 bis A, « Pas pour ce téléphone », pour un nom déjà pris par une autre application comme pour les autres refus du même
+genre. Toutes les questions ont leur réponse : la conception est prête, choix reçus (`rapport.md` § 21).
 
 ## Aujourd'hui (images 01, 02, 03, 14, 17, 38 et 39)
 
@@ -236,6 +240,8 @@ Dans les deux cas, l'échec est suivi dans GitHub comme les autres (réponse 9),
 Images : A 29-refusee-par-android ; B 02-actuel-coupure ; aujourd'hui 39-actuel-installation-refusee. Les mêmes, titrées
 pour cette question : 40-question-11-A et 41-question-11-B.
 
+> **Réponse de l'utilisateur, 2026-12-12** (mot pour mot) : « nom déjà pris par une application : a, « Pas pour ce téléphone » »
+
 **11 bis. Les autres refus d'Android du même genre**
 
 Android range sous le même refus que l'autre clé de signature quatre autres cas, très rares. D'après le code d'Android,
@@ -263,6 +269,8 @@ Dans les trois cas, l'échec est suivi dans GitHub comme les autres (réponse 9)
 
 Images : A 29-refusee-par-android ; B 02-actuel-coupure ; C et aujourd'hui 39-actuel-installation-refusee. Les mêmes,
 titrées pour cette question : 42-question-11-bis-A et 43-question-11-bis-B.
+
+> **Réponse de l'utilisateur, 2026-12-12** (mot pour mot) : « les autres refus du même genre : a, « Pas pour ce téléphone » »
 
 ## Ce que montre chaque image
 
@@ -306,7 +314,7 @@ titrées pour cette question : 42-question-11-bis-A et 43-question-11-bis-B.
 | 36-attente-reseau-apres | 8 : la notification pendant l'attente du réseau (avant : image 09) ; schéma du volet d'Android. |
 | 37-installation-apres | 8 : l'installation, « ToolMap va se fermer pour s'installer. Rouvrez-le ensuite. » (avant : image 10). |
 | 38-actuel-notification-prete | Aujourd'hui : la notification « ToolMap 0.4.293 prête à installer » (schéma du volet d'Android). |
-| 39-actuel-installation-refusee | Aujourd'hui : « Installation refusée », montrée pour un refus de clé ou d'incompatibilité, donc aussi pour un téléphone trop ancien : elle parle de clé et conseille de désinstaller ; le point rouge reste sur « Menu ». 11 et 11 bis : montrée aujourd'hui aussi pour un conflit de nom et pour les autres conflits ; demain, pour une vraie autre clé (et les autres conflits si la réponse 11 bis est C). |
+| 39-actuel-installation-refusee | Aujourd'hui : « Installation refusée », montrée pour un refus de clé ou d'incompatibilité, donc aussi pour un téléphone trop ancien : elle parle de clé et conseille de désinstaller ; le point rouge reste sur « Menu ». 11 et 11 bis : montrée aujourd'hui aussi pour un conflit de nom et pour les autres conflits ; demain, pour une vraie autre clé seulement (réponses 11 et 11 bis : A). |
 | 40-question-11-A | 11, A : copie de l'image 29, titrée pour la question 11 (un nom nouveau de la 0.5.0, déjà pris par une autre application). |
 | 41-question-11-B | 11, B : copie de l'image 02, titrée pour la question 11 ; la fenêtre nomme la 0.5.0. |
 | 42-question-11-bis-A | 11 bis, A : copie de l'image 29, titrée pour la question 11 bis (les autres refus du même genre). |
