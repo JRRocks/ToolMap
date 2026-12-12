@@ -727,6 +727,9 @@ du plan : P11.4 et P11.6 collées à la ligne 203, P13.5 et P13.7 à la ligne 22
   ADR-116.
 - `docs/JOURNAL.md` : l'entrée de cette session (non écrite ici, consigne § 2), avec les réponses du 2026-12-08, du
   2026-12-09 et du 2026-12-12.
+- Un test de l'application est instable : `MeasureViewModelTest`, « a line is kept as a route or as a track and the tool
+  closes », rouge au run de 4b51a2f (§ 21, « La CI »). Il attend la ligne écrite dans la base, puis vérifie l'outil
+  fermé, que `save()` ne ferme qu'après l'écriture. À corriger du côté du code : attendre `!vm.ui.value.active`.
 - Le suivi des échecs (spec § 3.10) : le premier ticket ne s'ouvre qu'une fois le code sur `main` et la mise en place de
   `docs/specs/problems.md` § 5 faite (règles publiées, compte lecteur, secret) : à vérifier alors. Les §§ 1 à 6 de
   `problems.md` sont à reprendre avec ce code (spec § 3.10, « Ce que cela demande au code »).
@@ -1391,6 +1394,17 @@ code.
 ligne, comme les précédentes), tableaux intacts ; plus aucune réponse 11 ou 11 bis attendue dans la spec, dans
 `questions.md` ni dans les §§ 1 à 11 de ce rapport ; rien de privé.
 
-**La CI.** Le push relance le run de la branche ; la publication reste écartée par `.conception-privee`.
+**La CI.** Le run de 4b51a2f (49031320726) est rouge, à cause d'un test de l'application sans lien avec cette
+conception : le commit ne change que trois fichiers de documentation, et le même code était vert au run de 2bcce1a. Le
+test en échec est `MeasureViewModelTest`, « a line is kept as a route or as a track and the tool closes » (ligne 144,
+`assertFalse(vm.ui.value.active)`). Cause : il attend que la route soit écrite dans la base
+(`waitFor("route stored") { repo.library.first().routes.size == 1 }`), puis vérifie que l'outil est fermé ; or
+`MeasureViewModel.save` ne ferme l'outil (`close()`) qu'après le retour de `createRoute`, dans la même coroutine (le
+répartiteur de test la reprend dès le retour de l'insertion), et la ligne se voit dans la base dès la fin de la
+transaction : entre les deux, le test peut encore lire l'outil ouvert. Le test date du 2026-11-16 et passait jusqu'ici ;
+l'écart est rare. Correction proposée, dans le code de l'application, donc hors de cette session : attendre l'état
+vérifié (`waitFor("tool closed") { !vm.ui.value.active }`) avant les assertions. Je ne touche ni au test ni à
+`version.properties`, et je ne relance pas la CI ; ce commit de documentation fait tourner un nouveau run, dont un vert
+ne corrigerait pas le test. La publication reste écartée par `.conception-privee`.
 
 Conception prête, choix reçus
