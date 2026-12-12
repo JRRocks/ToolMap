@@ -61,6 +61,8 @@
     les garde). Le Master revérifie les conditions de l'IGN pour le SCAN 25 de l'application. « SnowBase Map »
     (OpenSnowMap) ne change pas.
 
+**Licences des cartes, suite** (choix de l'utilisateur, 2026-12-12, 3e page de choix, mot pour mot) : « 1. les images IGN sur main : a, retirer maintenant » (fait le jour même : 65 images et 44 pages, commit `588cf9c` de `main`) ; « 2. le SCAN 25 dans l’application : c, rien ne change ».
+
 ## 3. Les sessions et leurs tâches
 
 Chaque session a sa consigne, `docs/BRIEF-p41-<sujet>.md` (même texte que son message de lancement).
@@ -239,6 +241,9 @@ session le jour même, et la 9 aussi à la session `p41-pente-zone`) :
 Transmis aussi : les réponses 8 et 9 de `p41-couches` (un favori « Couverture » et une seule pastille « légende »
 pour toutes les couches, ombre du soleil comprise) et la règle 11 du § 2.
 
+**Choix de l'utilisateur sur les aperçus, 2026-12-12** (3e page de choix, mot pour mot ; transmis à la session le jour même) :
+« 9 b. aperçus de la réponse 9 b : a, oui, c’est bon ». Questions 10 et 11 : posées sur la 4e page.
+
 ### 3.4 `p41-sortie` : P41.6 (N4), P41.7 (A8) et P41.8 (N8)
 
 À étudier :
@@ -299,6 +304,9 @@ pour toutes les couches, ombre du soleil comprise) et la règle 11 du § 2.
 13. les mots de la sortie confiée : a, tournures neutres
 14. l’heure de demi-tour d’office : b, coupée d’office
 15. sans les altitudes de l’arrivée : a, le coucher, dit partout
+
+**Choix de l'utilisateur sur les aperçus, 2026-12-12** (3e page de choix, mot pour mot ; transmis à la session le jour même) :
+« 16. le menu Position et la pastille : a, menu par-dessus la pastille » ; « 3 b. durée d’un bloc dans la pastille : a, oui, c’est bon » ; « V. images refaites après le 9 décembre : a, oui, c’est bon ». Question 17 : posée sur la 4e page.
 
 ### 3.5 `p41-sans-reseau` : P41.9 (N12), P41.10 (A4) et P41.11 (I1)
 
@@ -367,6 +375,9 @@ par SMS.
 
 **Réponse de l'utilisateur, 2026-12-09** (question posée par le Master, page de choix, mot pour mot ; transmise à la
 session le jour même) : « 10. l’alerte par SMS, à qui : a, aux contacts choisis ».
+
+**Choix de l'utilisateur sur les aperçus, 2026-12-12** (3e page de choix, mot pour mot ; transmis à la session le jour même) :
+« 18. la carte « Serveur injoignable » : a, elle dit où trouver l’envoi » ; « 19. les deux « Partager » d’aujourd’hui : pas de choix — intégré à "partager ma position" » ; « 21. par où passent les positions radio : a, positions sans relais, alerte par relais » ; « 20. un relais pour essayer la radio : a, deux T1000-E, sans relais » ; « 22. la position par SMS pendant l’alerte : a, nouvelle position si tu as bougé » ; « V. images refaites après le 9 décembre : a, oui, c’est bon ». La 19 est à dessiner selon la note, puis à valider en aperçu.
 
 ### 3.6 `p41-couches` : P41.12 (N15) et P41.13 (N16)
 
@@ -474,6 +485,9 @@ Mots de l'utilisateur sur A10 : « Et pouvoir partager le waypoints la photo ».
 
 La 4 est restée « sans réponse » avec une note : les notes des 4 et 5 se dessinent d'abord en aperçu.
 
+**Choix de l'utilisateur sur les aperçus, 2026-12-12** (3e page de choix, mot pour mot ; transmis à la session le jour même) :
+« 17. ce que ToolMap garde : b, rien que le lien » ; « 17 bis. dossier dans la galerie : a, album « ToolMap » » ; « 18. cônes à partir du zoom 17 : a, au toucher, dès le zoom 17 » ; « 19. ce qu’écrit ToolMap dans la galerie : a, rien d’autre que la photo » ; « 20. écran « Direction de la photo » : a, l’écran après chaque photo » ; « V. images refaites après le 9 décembre : a, oui, c’est bon ».
+
 ### 3.8 `p41-interface` : P41.16 (A7) et P41.17 (A12)
 
 Mots de l'utilisateur sur A12 : « Avec auto suppressions du tuto poir garder de la place ».
@@ -525,6 +539,9 @@ question 12 suit la 5 ; transmis à la session le jour même) :
 16. la ligne du guide dans « Plus » : a, « Guide des fonctions »
 17. les cartes des illustrations : a, cartes libres partout
 18. les réglages du mode nuit : a, les deux images conviennent
+
+**Choix de l'utilisateur sur les aperçus, 2026-12-12** (3e page de choix, mot pour mot ; transmis à la session le jour même) :
+« 19. l’exemple de l’étape 3 : a, les pentes dès 1550 m » ; « V. étapes refaites après le 9 décembre : a, oui, c’est bon ».
 
 ### 3.9 `p41-mise-a-jour` : P41.18 (A1), P41.19 (A2) et P41.20 (A14)
 
@@ -587,6 +604,9 @@ l'application vérifie qu'elle convient au téléphone.
 
 Les notes des 8 et 9 passent dans la spec ; la 8 demande que les icônes soient validées par l'utilisateur avant la
 release, et le ticket de la 9 suit `docs/specs/problems.md` (rien de privé).
+
+**Choix de l'utilisateur sur les aperçus, 2026-12-12** (3e page de choix, mot pour mot ; transmis à la session le jour même) :
+« 11. nom déjà pris par une application : a, « Pas pour ce téléphone » » ; « 11 bis. les autres refus du même genre : a, « Pas pour ce téléphone » ».
 
 ## 4. Après la conception
 
