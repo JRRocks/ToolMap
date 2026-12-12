@@ -5,15 +5,16 @@
 > l'utilisateur aux questions 13 à 17 (`docs/previews/p41-interface/questions.md`, écrites mot pour mot sous chaque
 > question, comme celles du 2026-12-08 aux questions 6 à 11) : **13 a** (les six fonctions, sans « seul »), **14 a** (la
 > surbrillance), **15 a** (la page « Où est quoi »), **16 a** (« Guide des fonctions ») et **17 a** (des cartes libres
-> partout). Une question 19, l'exemple de l'étape 3 (« les pentes » ou « la neige » dès 1550 m), est posée le même jour
-> (rapport, § 20) : le § 3.1 et le § 3.4 donnent les deux réponses. Règle 11 du plan
+> partout). Une question 19, l'exemple de l'étape 3 (« les pentes » ou « la neige » dès 1550 m), posée le même jour
+> (rapport, § 20), a reçu sa réponse le 2026-12-12 : **19 a** (« les pentes dès 1550 m ») ; le même jour, l'utilisateur
+> a validé les étapes refaites après ses réponses du 2026-12-09 (`t1-a`, `t3`, `t4`, `t5`, `t7`). Règle 11 du plan
 > (`docs/plan-propositions-2026-12.md`, § 2) : aucune image nouvelle ne montre le SCAN 25 de l'IGN ; celles qui le
 > montraient sont sorties du dépôt (rapport, § 19). Aperçus :
 > `docs/previews/p41-interface/tuto.html` (images `img/t0.png` à `img/t7.png`, `img/g-*.png`, illustrations
 > `img/illus-*.webp`, planche `img/illus-libres.png`) ;
 > `accueil.html` : la ligne de « Plus » (`q16-a`, retenue) et l'ancien accueil (images `q6-*`, non retenu). Rien n'est
 > codé : le code attend le feu vert de la session principale, et chaque écran codé se compare à son aperçu validé.
-> Rapport : `docs/previews/p41-interface/rapport.md`, § 16 à § 20.
+> Rapport : `docs/previews/p41-interface/rapport.md`, § 16 à § 22.
 
 ## 1. Le besoin
 
@@ -44,6 +45,11 @@ Réponses du 2026-12-09, mot pour mot (transmises par la session principale) :
   images avec le SCAN 25 : a, retirer, refaire sur cartes libres » ; « 2. le SCAN 25 dans l’application : pas de choix
   — les clés sont ouvert depuis 2025, revérifie » ; « 3. OpenSnowMap : pas de choix — ne change rien ».
 
+Réponses du 2026-12-12, mot pour mot (3e page de choix, transmises par la session principale) :
+
+- question 19 (l'exemple de l'étape 3) : « a, les pentes dès 1550 m » ;
+- étapes refaites après le 9 décembre : « a, oui, c’est bon ».
+
 Ce qui en découle : au premier lancement, un **tuto guidé** des fonctions propres à ToolMap, illustré par des images
 **téléchargées puis effacées**, faites sur des cartes libres ; ensuite, un **petit guide permanent dessiné par le
 code**, sans image, rouvert par la ligne « Guide des fonctions » de « Plus ». Le tuto ne demande aucune autorisation et
@@ -72,7 +78,7 @@ n'enregistre de zone).
 | Accueil (`t0`) | rien : la carte | — (voile léger, 40 %) | « Bienvenue dans ToolMap » · « Choisissez votre carte, puis faites le tour de ce que ToolMap ajoute : six étapes, une minute. » (réponse 13 a, sans « seul ») · cartes conseillées (§ 3.3) · **Passer le tuto** / **Faire le tour** | aucune |
 | 1 (`t1-a`) | le menu | onglet Menu, tuile Imprimer | « 1 sur 6 · Menu ▸ Imprimer » · « Imprimer à l'échelle » · « Un PDF à 1:25 000 qui se mesure à la règle, comme une carte papier, avec grille, nord et légende. » | `illus-imprimer` (une page OpenStreetMap) |
 | 2 (`t2`) | Position | onglet Position, ligne « Partage de position » | « 2 sur 6 · Position ▸ Partage de position » · « Partager sa position » · « Voyez votre groupe sur la carte, chiffré de bout en bout et sans compte ; alertez-le d'un appui long. » | `illus-partage` |
-| 3 (`t3`, `t3-b`) | Cartes, fiche de la première carte de la pile | onglet Cartes, ligne « Conditions d'affichage » | « 3 sur 6 · Cartes ▸ une carte ▸ Conditions d'affichage » · « Cartes selon l'altitude » · « Une carte peut ne s'afficher qu'au-dessus d'une altitude, les pentes dès 1550 m par exemple, ou qu'à certains zooms. » (question 19 a, recommandée, `t3`) ; en 19 b, « la neige dès 1550 m » (`t3-b`) | `illus-altitude` : en 19 a, le schéma des pentes (`illus-altitude-pentes`), puis OpenStreetMap partout, IGN Pentes par-dessus au-dessus de 1550 m ; en 19 b, le schéma de la neige (`illus-altitude-libre`), gardé |
+| 3 (`t3`) | Cartes, fiche de la première carte de la pile | onglet Cartes, ligne « Conditions d'affichage » | « 3 sur 6 · Cartes ▸ une carte ▸ Conditions d'affichage » · « Cartes selon l'altitude » · « Une carte peut ne s'afficher qu'au-dessus d'une altitude, les pentes dès 1550 m par exemple, ou qu'à certains zooms. » (réponse 19 a, `t3` ; « la neige dès 1550 m », 19 b, `t3-b`, n'est pas retenue) | `illus-altitude` : le schéma des pentes (`illus-altitude-pentes`) dans l'aperçu ; à P41.17.4, OpenStreetMap partout, IGN Pentes par-dessus au-dessus de 1550 m (réponse 19 a) |
 | 4 (`t4`) | la même fiche | onglet Cartes, ligne « Couleurs » | « 4 sur 6 · Cartes ▸ une carte ▸ Couleurs » · « Mélanger les cartes » · « Superposez deux cartes comme des calques de dessin : fusion, teinte, contraste. » | `illus-couleurs` (OpenStreetMap, puis avec IGN Pentes) |
 | 5 (`t5`) | Traces | onglet Traces, tuile « Croquis » | « 5 sur 6 · Traces ▸ Croquis » · « Croquis » · « Dessinez à main levée sur la carte : un passage, une zone, une idée. Le trait reste attaché au terrain. » | `illus-croquis` |
 | 6 (`t6`) | le menu | onglet Menu, ligne « Mode nuit » | « 6 sur 6 · Menu ▸ Mode nuit » · « Mode nuit rouge » · « Tout l'écran en rouge, pour garder la vision de nuit. La carte seule assombrie se choisit dans Réglages ▸ Affichage. » | `illus-rouge` |
@@ -95,6 +101,12 @@ n'enregistre de zone).
   OpenStreetMap y est deux fois, jamais en premier. L'aperçu est fait sur cette fiche même : capture
   `fiche-rando-ete-ign-pentes` du 2026-12-09, à la vue du premier lancement (France, zoom 7), où seules IGN Pentes et
   OpenStreetMap sont dessinées (règle 11 ; rapport, § 20).
+- **Aperçus auxquels se compare chaque écran codé** : `t0`, `t2`, `t6`, `g-a` et `g-a-2`, retenus par les réponses du
+  2026-12-09 (13 a, 14 a, 15 a), et `q16-a` (16 a) ; `t1-a`, `t3`, `t4`, `t5` et `t7`, refaites après ces réponses
+  (règle 11, réponse 16 a, captures de la session principale), validées le 2026-12-12 (réponses 19 a et « étapes
+  refaites après le 9 décembre : a, oui, c’est bon »). Leurs illustrations ne sont pas celles de l'application : elles
+  seront refaites sur l'application codée et montrées avant toute publication (§ 3.4, P41.17.4). Reste à montrer avant
+  le code de P41.17.3 : l'aperçu en thème sombre (§ 3.2).
 - **Textes** : dans un chemin, « ▸ » est collé à ses voisins par une espace insécable de chaque côté (`\u00A0` dans
   `strings.xml`) : « Réglages ▸ Affichage » ne se coupe jamais à la flèche, même avec « Mode gants » ou un grand texte.
   « 1:25 000 » s'écrit comme l'impression (`PrintFormat.scale`, espace insécable avant « 000 »). Entre un nombre et son
@@ -156,13 +168,12 @@ que la France) : c'est la conséquence de la réponse 9 c, d'où « Changer » t
 
 - **Six fichiers WebP de 1080 × 480 px**, un par étape, tous sur des cartes libres (réponse 17 a), nommés dans
   `tuto-1` : `illus-imprimer.webp`, `illus-partage.webp`, `illus-altitude.webp`, `illus-couleurs.webp`,
-  `illus-croquis.webp`, `illus-rouge.webp`. Qualité 80, sauf
-  `illus-rouge.webp`, **sans perte** : en qualité 80, la compression mêlait du vert et du bleu (jusqu'à 45 et 53) aux
-  lettres rouges du crédit et en baissait le contraste (contre-essai du 2026-12-09) ; sans perte, l'image n'a que du
-  rouge (vert et bleu à 0). Ceux des aperçus (`illus-imprimer-libre`, `illus-partage`, `illus-altitude-libre`,
-  `illus-couleurs-libre`, `illus-croquis`, `illus-rouge`) pèsent 23, 62, 70, 67, 60 et 184 Ko, **≈ 465 Ko en tout** ;
-  avec le schéma des pentes (`illus-altitude-pentes`, 77 Ko, réponse 19 a) à la place de celui de la neige, ≈ 472 Ko.
-  L'APK n'en porte aucun.
+  `illus-croquis.webp`, `illus-rouge.webp`. Qualité 80, sauf `illus-rouge.webp`, **sans perte** : en qualité 80, la
+  compression mêlait du vert et du bleu (jusqu'à 45 et 53) aux lettres rouges du crédit et en baissait le contraste
+  (contre-essai du 2026-12-09) ; sans perte, l'image n'a que du rouge (vert et bleu à 0). Ceux des aperçus retenus
+  (`illus-imprimer-libre`, `illus-partage`, `illus-altitude-pentes`, `illus-couleurs-libre`, `illus-croquis`,
+  `illus-rouge` ; réponse 19 a) pèsent 23, 62, 77, 67, 60 et 184 Ko, **≈ 472 Ko en tout** (≈ 465 Ko avec le schéma de la
+  neige, `illus-altitude-libre`, 70 Ko, non retenu). L'APK n'en porte aucun.
 - **Crédit** : chaque illustration porte celui de ses cartes, dans l'image, en bas à droite, comme le « © OSM » de la
   carte (pastille blanche, texte foncé ; en rouge dans l'illustration du mode rouge, comme ce mode le dessine : lettres
   en R 229, comme `onSurface` sous la matrice, 4,30:1 mesurés dans l'image ; `red-night-mode.md`, § 3.6) : la chaîne
@@ -177,34 +188,34 @@ que la France) : c'est la conséquence de la réponse 9 c, d'où « Changer » t
   | IGN SCAN 25 | aucune : les premières illustrations de l'altitude (sous 1550 m) et des couleurs (dessous), faites dessus, sont sorties du dépôt (règle 11) | « © IGN » (source `ign-scan25`) | **pas libre** pour une image : une image qui le montre demande la « Licence de Reproduction Graphique » de l'IGN (« Conditions de licences » du 21 juillet 2021, modifiées le 26 mars 2026 : data.geopf.fr/annexes/ressources/documentation/conditions-de-licence.pdf), souscrite auprès de l'IGN, avec « © IGN – année d'édition » et « Copie et reproduction interdite ». Le seuil de gratuité est dans le barème annexé à la décision de l'IGN n° 2021-295 du 30 juin 2021 (« Les impressions inférieures à 100 000 dm2 sont gratuites ») : gratuit ne dispense pas de demander la licence ; la note de la FFRandonnée dit de même. La FAQ de l'IGN (ign.fr/institut/faq, « Domaine juridique ») tolère sans licence des images de 1000 × 1000 px au plus, sans géoréférencement, avec « © IGN » et l'année, pour un usage documentaire sans but lucratif : elle est écrite pour cartes.gouv.fr, pas pour une application. La carte elle-même reste dans l'application : la session principale revérifie les conditions de l'IGN (réponse de l'utilisateur, 2026-12-09) |
   | IGN Cartes (la page PDF) | aucune : la première illustration de l'impression, une page IGN, est sortie du dépôt (règle 11) | « © IGN » (source `ign-maps`) | aux grandes échelles, la carte IGN est le SCAN 25 : même licence |
   | Plan IGN | aucune (il n'était que dans la première illustration des couleurs, posé sur le SCAN 25 en « Produit ») | « © IGN » (source `ign-plan`) | données ouvertes de l'IGN (Licence Ouverte Etalab 2.0), non vérifié à part ; compté parmi les cartes libres (« IGN Plan v2 ») par la session principale (`docs/previews/IMAGES-RETIREES.md` de la branche de base, 2026-12-09) |
-  | IGN Pentes | les images de P41.17.4 (altitude au-dessus de 1550 m en 19 a, couleurs en « Produit ») | « IGN » aujourd'hui (source `ign-pentes`) : à compléter, « IGN Pentes © IGN » et la date de mise à jour des données | **libre** : Licence Ouverte Etalab 2.0 (décision n° 2021-295, article 1), servie sans clé par data.geopf.fr/wmts ; la licence demande la source et la date de dernière mise à jour, d'où la date dans le crédit |
+  | IGN Pentes | les images de P41.17.4 (altitude au-dessus de 1550 m, réponse 19 a ; couleurs en « Produit ») | « IGN » aujourd'hui (source `ign-pentes`) : à compléter, « IGN Pentes © IGN » et la date de mise à jour des données | **libre** : Licence Ouverte Etalab 2.0 (décision n° 2021-295, article 1), servie sans clé par data.geopf.fr/wmts ; la licence demande la source et la date de dernière mise à jour, d'où la date dans le crédit |
   | OpenSnowMap (SnowBase Map) | aucune : la première illustration de l'altitude (au-dessus de 1550 m) est sortie du dépôt | « OpenStreetMap contributors (CC-BY-SA) » (source `OSMSNOWM`), qui ne nomme pas OpenSnowMap | **pas permis pour une illustration** ; la carte ne change pas dans l'application (réponse de l'utilisateur, 2026-12-09) : « Tile use » (opensnowmap.org) ne permet les tuiles de pistes que sur un site, avec « a valid referer », sans téléchargement en masse, crédit « Data (c) www.openstreetmap.org & contributors ODBL and www.opensnowmap.org CC-BY-SA » ; le fond de carte n'est pas partagé (« too demanding in server ressources to be shared easily ») ; le style des pistes est sous CC BY-NC-SA 4.0 (`licence.txt` du dépôt mapnik-opensnowmap.org) |
-  | aucun (schémas dessinés) | `illus-altitude-libre` (la neige, 19 b), `illus-altitude-pentes` (les pentes, aux couleurs d'IGN Pentes, 19 a) | « Schéma, sans données de carte » | rien à créditer |
+  | aucun (schémas dessinés) | `illus-altitude-pentes` (les pentes, aux couleurs d'IGN Pentes, 19 a, retenu), `illus-altitude-libre` (la neige, 19 b, non retenu) | « Schéma, sans données de carte » | rien à créditer |
 
   **Réponse 17 a (2026-12-09) : des cartes libres partout.** Les trois illustrations faites sur le SCAN 25
   (l'impression, l'altitude, aussi sur le fond d'OpenSnowMap, et les couleurs) sont sorties du dépôt, avec les aperçus
   qui les montraient (règle 11 du plan ; l'historique git les garde) ; leurs versions libres les remplacent (planche
-  `illus-libres`). Pour les vraies images (P41.17.4), les cartes vérifiées libres : en 19 a, l'altitude sur
-  OpenStreetMap partout, IGN Pentes par-dessus au-dessus de 1550 m (en 19 b, le schéma de la neige reste) ; les couleurs
-  sur OpenStreetMap et IGN Pentes en « Produit ». OpenTopoMap, nommée aussi par la session principale, n'a pas été
-  vérifiée. Les crédits de `builtin-sources.aqx` (celui d'OpenSnowMap ne le nomme pas, celui d'IGN Pentes n'a pas de
-  date) relèvent des licences de toute l'application, que suit la session principale.
+  `illus-libres`). Pour les vraies images (P41.17.4), les cartes vérifiées libres : l'altitude sur OpenStreetMap
+  partout, IGN Pentes par-dessus au-dessus de 1550 m (réponse 19 a) ; les couleurs sur OpenStreetMap et IGN Pentes en
+  « Produit ». OpenTopoMap, nommée aussi par la session principale, n'a pas été vérifiée. Les crédits de
+  `builtin-sources.aqx` (celui d'OpenSnowMap ne le nomme pas, celui d'IGN Pentes n'a pas de date) relèvent des licences
+  de toute l'application, que suit la session principale.
 - **Les illustrations des aperçus** : l'impression sur la page OpenStreetMap imprimée par ToolMap pour P37 ; les
   couleurs sur OpenStreetMap, seule puis teintée par « Teinter » (orange, 50 %) : une seule carte, alors que l'étape dit
   « Superposez deux cartes », les serveurs de cartes n'étant pas joignables depuis la session de conception (deux cartes
-  libres en « Produit » à P41.17.4) ; l'altitude en schéma dessiné : les pentes au-dessus de 1550 m (19 a), dont la
-  vraie image sur des cartes libres se fera à P41.17.4, ou la neige (19 b), qui resterait un schéma, aucune carte libre
-  de ToolMap ne montrant la neige ; le partage, le croquis et le mode rouge sur OpenStreetMap.
+  libres en « Produit » à P41.17.4) ; l'altitude en schéma dessiné : les pentes au-dessus de 1550 m (réponse 19 a), dont
+  la vraie image sur des cartes libres se fera à P41.17.4 (le schéma de la neige, 19 b, n'est pas retenu : aucune carte
+  libre de ToolMap ne montre la neige) ; le partage, le croquis et le mode rouge sur OpenStreetMap.
 - **Où** : une publication GitHub fixe, `tuto-1`, du dépôt `JRRocks/ToolMap`
   (`https://github.com/JRRocks/ToolMap/releases/download/tuto-1/<fichier>`). **`tuto-1` n'est créée qu'après le « oui »
-  de l'utilisateur sur les images refaites (six en 19 a ; cinq en 19 b, le schéma de la neige gardé) et son feu vert
-  pour la publication** : elle est sur le dépôt public et toutes les installations la lisent. Créée une fois, à la main,
-  par la session qui code (`gh release create tuto-1 <les six fichiers> --prerelease --latest=false`), jamais par la CI.
-  Vérifié dans le code : l'étape « Publish the Android release » de `.github/workflows/ci.yml` n'efface que des
-  publications `android-*` (et jamais la passerelle `android-0.4.231`), et la recherche de mises à jour ne lit que
-  `android-` et `debug-` (`AppUpdate.APK_TAGS`). **`--prerelease --latest=false` sont obligatoires** : sans eux, GitHub
-  pourrait faire de `tuto-1` la « dernière » publication, et le lien fixe de « Partager l'app »
-  (`releases/latest/download/ToolMap.apk`, ADR-137) ne trouverait plus l'APK.
+  de l'utilisateur sur les six images refaites (réponse 19 a) et son feu vert pour la publication** : elle est sur le
+  dépôt public et toutes les installations la lisent. Créée une fois, à la main, par la session qui code (`gh release
+  create tuto-1 <les six fichiers> --prerelease --latest=false`), jamais par la CI. Vérifié dans le code : l'étape
+  « Publish the Android release » de `.github/workflows/ci.yml` n'efface que des publications `android-*` (et jamais la
+  passerelle `android-0.4.231`), et la recherche de mises à jour ne lit que `android-` et `debug-`
+  (`AppUpdate.APK_TAGS`). **`--prerelease --latest=false` sont obligatoires** : sans eux, GitHub pourrait faire de
+  `tuto-1` la « dernière » publication, et le lien fixe de « Partager l'app » (`releases/latest/download/ToolMap.apk`,
+  ADR-137) ne trouverait plus l'APK.
 - **Changer une illustration** : publier `tuto-2` (puis `tuto-3`…), avec le même accord de l'utilisateur, et changer les
   empreintes du code. **Ce qui se passe quand les `tuto-N` s'accumulent** : la CI n'en efface aucune ; la recherche de
   mises à jour ne lit que les 10 publications les plus récentes (`GitHubReleases.API_URL`, `per_page=10`), puis n'y
@@ -268,10 +279,10 @@ Dessiné par le code, sans image ni téléchargement, avec les textes du tuto, e
 
 | Tâche | Contenu | Critères d'acceptation |
 |---|---|---|
-| P41.17.1 | `:core` : `RecommendedMaps` (table du § 3.3, France d'office), `TutorialSteps` (les six étapes de la réponse 13 a, textes, cibles, ordre), `TutorialAssets` (noms, tailles, SHA-256), drapeau `welcomeSeen` | Tests JVM : la France donne « Rando été » d'abord, un pays de la liste « Changer » sa carte conseillée ; sans le mode rouge, cinq étapes et « cinq étapes » dans le texte ; un ancien fichier de réglages se relit |
+| P41.17.1 | `:core` : `RecommendedMaps` (table du § 3.3, France d'office), `TutorialSteps` (les six étapes de la réponse 13 a, textes, dont l'exemple de l'étape 3 de la réponse 19 a, cibles, ordre), `TutorialAssets` (noms, tailles, SHA-256), drapeau `welcomeSeen` | Tests JVM : la France donne « Rando été » d'abord, un pays de la liste « Changer » sa carte conseillée ; sans le mode rouge, cinq étapes et « cinq étapes » dans le texte ; un ancien fichier de réglages se relit |
 | P41.17.2 | `:app` : détection de la première installation, accueil (cartes, « Changer », « Passer le tuto », « Faire le tour ») | Montré après une première installation, pas après une mise à jour (test Robolectric des deux cas) ; « Passer le tuto » garde la carte affichée ; captures de l'émulateur à côté de l'aperçu validé |
 | P41.17.3 | Tuto : voile et trous (surbrillance, réponse 14 a), bulle de hauteur fixe, `Modifier.tutorialTarget`, panneaux ouverts par le tuto et refermés, Retour, « Passer le tuto », toucher dans une zone mise en avant | Test Robolectric : chaque étape ouvre son panneau et trouve ses cibles ; « Passer le tuto » ferme depuis chaque étape et referme les panneaux ; Retour revient d'une étape ; la bulle a la même hauteur à chaque étape ; un chemin ne se coupe pas à « ▸ » en mode gants ; aperçu en thème sombre validé ; captures de l'émulateur à côté des aperçus validés |
-| P41.17.4 | Illustrations : les images refaites (six en 19 a ; cinq en 19 b, le schéma de la neige gardé) sur l'application codée, sur des cartes libres (réponse 17 a : en 19 a, l'altitude sur OpenStreetMap partout, IGN Pentes par-dessus au-dessus de 1550 m, sur un réglage posé pour l'image, aucun favori ne réglant IGN Pentes ainsi ; les couleurs sur deux cartes libres en « Produit », OpenStreetMap et IGN Pentes ; rien du SCAN 25 ni d'OpenSnowMap, règle 11) (captures de l'émulateur **réglé en français**, 1080 × 480, WebP 80, `illus-rouge` sans perte, crédit des cartes en bas à droite selon les licences du § 3.4, IGN Pentes avec la date de ses données ; pour l'impression, une page faite en français et une règle à l'échelle de la page : 1 cm de règle pour 1 cm de page) ; puis, **seulement après le « oui » de l'utilisateur sur ces images refaites et son feu vert pour la publication**, publication `tuto-1` (`--prerelease --latest=false`) ; téléchargement, contrôle, affichage, effacement | Images montrées à l'utilisateur et acceptées avant la publication (consigné au journal) ; dates et nombres des images au format français ; tests avec un serveur HTTP de test (OkHttp `MockWebServer`) : fichiers pris dans l'ordre, empreinte fausse refusée et signalée, échec réseau sans message et signalé comme prévu, dossier effacé à la fin, à « Passer le tuto » et au lancement suivant ; la recherche de mises à jour trouve l'APK quand `tuto-1` est la publication la plus récente (réponse d'API de test) ; après publication, `releases/latest/download/ToolMap.apk` donne toujours l'APK |
+| P41.17.4 | Illustrations : les six images refaites sur l'application codée, sur des cartes libres (réponse 17 a ; réponse 19 a : l'altitude sur OpenStreetMap partout, IGN Pentes par-dessus au-dessus de 1550 m, sur un réglage posé pour l'image, aucun favori ne réglant IGN Pentes ainsi ; les couleurs sur deux cartes libres en « Produit », OpenStreetMap et IGN Pentes ; rien du SCAN 25 ni d'OpenSnowMap, règle 11) (captures de l'émulateur **réglé en français**, 1080 × 480, WebP 80, `illus-rouge` sans perte, crédit des cartes en bas à droite selon les licences du § 3.4, IGN Pentes avec la date de ses données ; pour l'impression, une page faite en français et une règle à l'échelle de la page : 1 cm de règle pour 1 cm de page) ; puis, **seulement après le « oui » de l'utilisateur sur ces images refaites et son feu vert pour la publication**, publication `tuto-1` (`--prerelease --latest=false`) ; téléchargement, contrôle, affichage, effacement | Images montrées à l'utilisateur et acceptées avant la publication (consigné au journal) ; dates et nombres des images au format français ; tests avec un serveur HTTP de test (OkHttp `MockWebServer`) : fichiers pris dans l'ordre, empreinte fausse refusée et signalée, échec réseau sans message et signalé comme prévu, dossier effacé à la fin, à « Passer le tuto » et au lancement suivant ; la recherche de mises à jour trouve l'APK quand `tuto-1` est la publication la plus récente (réponse d'API de test) ; après publication, `releases/latest/download/ToolMap.apk` donne toujours l'APK |
 | P41.17.5 | Petit guide (la page « Où est quoi », réponse 15 a), sa ligne « Guide des fonctions » dans « Plus » (réponse 16 a), `ui-index.md`, texte des Nouveautés | Captures de l'émulateur à côté des aperçus validés |
 | P41.17.6 | Essai par l'utilisateur : installation par « Partager l'app » sur un autre téléphone, tuto parcouru avec et sans réseau, guide rouvert | Consigné au journal |
 

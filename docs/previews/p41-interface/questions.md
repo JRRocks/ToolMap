@@ -1,12 +1,14 @@
 # Mode nuit rouge (A7) et premier lancement guidé (A12) : vos choix
 
 Conception du 2026-12-08, reprise le 2026-12-09 après deux relectures de la session principale (`rapport.md`, § 17 et
-§ 18), **arrêtée le 2026-12-09**. Vos réponses sont écrites sous chaque question, mot pour mot : celles du 2026-12-08
-aux questions 1 à 12, celles du 2026-12-09 aux questions 13 à 18 (transmises par la session principale). Règle 11 du
-plan, du même jour : aucune image nouvelle ne montre le SCAN 25 de l'IGN ; celles qui le montraient sont sorties du
-dépôt (liste : `rapport.md`, § 19). Une question de plus, la 19 (l'exemple de l'étape 3 du tuto), est posée le
-même jour après une nouvelle relecture de la session principale (`rapport.md`, § 20) : elle attend votre réponse. Rien
-n'est codé : le code attend le feu vert de la session principale.
+§ 18), **arrêtée le 2026-12-09** ; tous vos choix sont reçus depuis le 2026-12-12. Vos réponses sont écrites sous chaque
+question, mot pour mot : celles du 2026-12-08 aux questions 1 à 12, celles du 2026-12-09 aux questions 13 à 18 et celle
+du 2026-12-12 à la question 19 (transmises par la session principale) ; la section « Vos réponses du 2026-12-12 » les
+reprend telles que la session principale les a transmises, avec votre réponse sur les étapes refaites. Règle 11 du plan,
+du 2026-12-09 : aucune image nouvelle ne montre le SCAN 25 de l'IGN ; celles qui le montraient sont sorties du dépôt
+(liste : `rapport.md`, § 19). La question 19 (l'exemple de l'étape 3 du tuto) a été posée le 2026-12-09, après une
+nouvelle relecture de la session principale (`rapport.md`, § 20). Rien n'est codé : le code attend le feu vert de la
+session principale.
 
 Vos mots du 2026-12-08 : « A7 Mode nuit rouge : à faire » ; « A12 Premier lancement guidé : à faire — Avec auto
 suppressions du tuto poir garder de la place ».
@@ -21,6 +23,26 @@ la trace d'exemple des images `q1-*` est ajoutée, dessinée comme ToolMap dessi
 rendus du code (360 dp de large, sans carte), gardés pour mémoire.
 
 Pour chaque question, la réponse recommandée est la première (a). Répondre « tout en a » suffit si elle vous convient.
+
+## Vos réponses du 2026-12-12 (3e page de choix)
+
+Transmises par la session principale, mot pour mot :
+
+> Tuto et nuit rouge, suite (A7, A12)
+>
+> 19. l’exemple de l’étape 3 : a, les pentes dès 1550 m
+>
+> V. étapes refaites après le 9 décembre : a, oui, c’est bon
+
+- **19 a** : l'étape 3 dit « les pentes dès 1550 m » (image `t3`) ; le détail est sous la question 19.
+- **V a (les étapes refaites)** : les étapes du tuto refaites après vos réponses du 2026-12-09 sont validées : `t1-a`
+  (l'illustration libre de l'impression), `t3` et `t4` (illustrations libres, sur la capture de la fiche de « Rando
+  été »), `t5` (sur la capture du panneau Traces, OpenStreetMap seule) et `t7` (« Guide des fonctions », 16 a) ; leurs
+  légendes le disent. Le code du tuto (P41.17.3) les suivra, une fois donné le feu vert de la session principale. Les
+  vraies illustrations, refaites sur l'application codée, vous seront montrées avant toute publication (« Sans
+  question », ci-dessous).
+
+Plus aucune question n'attend de réponse.
 
 ## Sans question
 
@@ -39,15 +61,14 @@ Pour chaque question, la réponse recommandée est la première (a). Répondre �
   ou celle que vous avez touchée. Pour retrouver le départ d'aujourd'hui, toucher « OpenStreetMap ».
 - Le tuto ne demande aucune autorisation (elles restent demandées au moment où une fonction en a besoin, comme
   aujourd'hui) et n'enregistre aucune zone (réponse 8).
-- Les six illustrations (≈ 465 Ko en tout, en WebP, dont 184 Ko pour celle du mode rouge, enregistrée sans perte pour
+- Les six illustrations (≈ 472 Ko en tout, en WebP, dont 184 Ko pour celle du mode rouge, enregistrée sans perte pour
   garder un rouge pur ; toutes sur des cartes libres, réponse 17 a) portent chacune, en bas à droite, le crédit de ses
   cartes (« © OpenStreetMap contributors » ; avec IGN Pentes, « IGN Pentes © IGN » et la date de ses données), dans une
   pastille comme le « © OSM » de la carte. Elles se téléchargent dès l'accueil, depuis une publication fixe du dépôt
-  GitHub, `tuto-1`, qui n'est créée qu'après votre « oui » sur les images refaites sur l'application codée (six en
-  19 a ; cinq en 19 b, le schéma de la neige gardé) et votre feu vert pour la publication (le dépôt est public, et
-  toutes les installations la liront). Elles sont effacées à la fin du tuto, à « Passer le tuto », ou au lancement
-  suivant si ToolMap a été fermé avant. Sans réseau, le tuto se fait sans images (image `g-b`). Le petit guide n'en a
-  jamais (réponse 10).
+  GitHub, `tuto-1`, qui n'est créée qu'après votre « oui » sur les six images refaites sur l'application codée (réponse
+  19 a) et votre feu vert pour la publication (le dépôt est public, et toutes les installations la liront). Elles sont
+  effacées à la fin du tuto, à « Passer le tuto », ou au lancement suivant si ToolMap a été fermé avant. Sans réseau, le
+  tuto se fait sans images (image `g-b`). Le petit guide n'en a jamais (réponse 10).
 
 ## Mode nuit rouge
 
@@ -433,6 +454,8 @@ principale revérifie les conditions de l'IGN. « SnowBase Map » (OpenSnowMap) 
 session principale : la fiche de la première carte de « Rando été », où seules IGN Pentes et OpenStreetMap sont
 dessinées, et le panneau Traces sur OpenStreetMap seule. Les montages qu'elles remplacent sont sortis du dépôt.*
 
+*Le 2026-12-12, vous avez validé ces trois étapes avec `t1-a` et `t7` (V a : section « Vos réponses du 2026-12-12 »).*
+
 ## L'exemple de l'étape 3 (question 19)
 
 Question posée le 2026-12-09, après une relecture de la session principale (`rapport.md`, § 20).
@@ -466,6 +489,14 @@ reprend le réglage d'office de « Rando Hiver » (SnowBase Map dès 1550 m), un
 Les deux schémas dessinent le même versant ; seul le dessus de 1550 m change. Avec 19 a, les six illustrations des
 aperçus pèsent ≈ 472 Ko au lieu de ≈ 465 Ko.
 
+> **Votre réponse du 2026-12-12, mot pour mot :** l’exemple de l’étape 3 : a, les pentes dès 1550 m
+
+Retenu : **a**. La bulle de l'étape 3 dit « Une carte peut ne s'afficher qu'au-dessus d'une altitude, les pentes dès
+1550 m par exemple, ou qu'à certains zooms. » (image `t3`). Son illustration est le schéma des pentes
+(`illus-altitude-pentes`) jusqu'à l'image faite sur l'application codée (P41.17.4) : OpenStreetMap partout, IGN Pentes
+par-dessus au-dessus de 1550 m, sur un réglage posé pour elle. `t3-b` reste, marquée « non retenu », avec le schéma de
+la neige (`illus-altitude-libre`), que la planche `illus-libres` montre aussi (« 19 b, non retenue »).
+
 ## Ce que montre chaque image
 
 | Image | Ce qu'elle montre |
@@ -497,11 +528,11 @@ aperçus pèsent ≈ 472 Ko au lieu de ≈ 465 Ko.
 | `q11-a` | 11 a, **choisi** : la ligne du guide dans « Plus » (capture du menu, une ligne de plus), sous son premier nom « Revoir l'accueil » ; ce nom (16 c) n'est pas retenu. |
 | `q16-a`, `q16-b` | 16 a, **choisi le 2026-12-09** : la même ligne, nommée « Guide des fonctions », icône de livre (`q16-a`) ; 16 b, non retenu : « Revoir le guide », flèche de relecture (`q16-b`). |
 | `t0`, `t0-seul` | Tuto, accueil : la carte conseillée pour la France (capture : OpenStreetMap seule ; à ce zoom, « Rando été » y ajoute IGN Pentes à 31 %), « Passer le tuto » ou « Faire le tour » ; la phrase « ce que ToolMap ajoute » (13 a, **choisie**, `t0`) ou « ce que ToolMap est seul à faire » (variante « seul », non retenue, `t0-seul`). Toutes les images du tuto sont en thème clair. |
-| `t1-a` | Tuto, étape 1 (imprimer), en surbrillance (14 a, **choisie**), avec l'illustration libre de l'impression. `t1-b` (flèches) et `t1-c` (surlignement), non retenues, sont sorties du dépôt (règle 11). |
-| `t2`, `t3`, `t3-b`, `t4`, `t5`, `t6` | Tuto, étapes 2 à 6 en surbrillance : partage ; altitude, avec « les pentes dès 1550 m » (`t3`, 19 a, recommandée) ou « la neige dès 1550 m » (`t3-b`, 19 b), et couleurs, sur la fiche de la première carte de « Rando été » (capture du 2026-12-09, zoom 7 : seules IGN Pentes et OpenStreetMap y sont dessinées) ; croquis, sur le panneau Traces (capture du 2026-12-09, OpenStreetMap seule) ; mode nuit rouge. |
-| `t7` | Tuto, fin : Menu ▸ Plus ▸ Guide des fonctions, numérotés (16 a). |
+| `t1-a` | Tuto, étape 1 (imprimer), en surbrillance (14 a, **choisie**), avec l'illustration libre de l'impression ; refaite le 2026-12-09, **validée le 2026-12-12 (V a)**. `t1-b` (flèches) et `t1-c` (surlignement), non retenues, sont sorties du dépôt (règle 11). |
+| `t2`, `t3`, `t3-b`, `t4`, `t5`, `t6` | Tuto, étapes 2 à 6 en surbrillance : partage ; altitude, avec « les pentes dès 1550 m » (`t3`, 19 a, **choisie le 2026-12-12**) ou « la neige dès 1550 m » (`t3-b`, 19 b, non retenue), et couleurs, sur la fiche de la première carte de « Rando été » (capture du 2026-12-09, zoom 7 : seules IGN Pentes et OpenStreetMap y sont dessinées) ; croquis, sur le panneau Traces (capture du 2026-12-09, OpenStreetMap seule) ; mode nuit rouge. `t3`, `t4` et `t5`, refaites le 2026-12-09, sont **validées le 2026-12-12 (V a)**. |
+| `t7` | Tuto, fin : Menu ▸ Plus ▸ Guide des fonctions, numérotés (16 a) ; refaite le 2026-12-09, **validée le 2026-12-12 (V a)**. |
 | `g-a`, `g-a-seul`, `g-a-2` | 15 a, **choisie** : la page « Où est quoi », sous-titrée « Où trouver ce que ToolMap ajoute » (13 a, `g-a`) ; « Où sont les fonctions propres à ToolMap » (variante « seul », non retenue, `g-a-seul`) ; puis une ligne touchée (`g-a-2`). |
 | `g-b` | 15 b, non retenu : le tour sans illustrations ; l'image reste, c'est aussi le tuto quand les illustrations n'ont pas pu se télécharger. |
-| `illus-imprimer-libre`, `illus-partage`, `illus-altitude-libre`, `illus-altitude-pentes`, `illus-couleurs-libre`, `illus-croquis`, `illus-rouge` (`.webp`) | Les six illustrations du tuto, toutes sur des cartes libres (17 a), 1080 × 480 px : faites pour l'aperçu à partir d'images du dépôt (un PDF fait par ToolMap, des captures), chacune avec le crédit de ses cartes en bas à droite ; l'impression : une page OpenStreetMap imprimée par ToolMap (essai de P37), avec une règle de 15 cm à l'échelle de la page ; l'altitude : un schéma (sans données de carte), la neige au-dessus de 1550 m (`illus-altitude-libre`, 19 b) ou les pentes aux couleurs d'IGN Pentes (`illus-altitude-pentes`, 19 a) ; les couleurs : OpenStreetMap seule puis teintée en orange (une seule carte, alors que l'étape en dit deux) ; celle du mode rouge enregistrée sans perte (lettres du crédit en R 229, comme les textes du mode rouge, sans vert ni bleu). La date de la page imprimée est au format de l'émulateur anglais des essais (« 11/10/26 ») : les vraies illustrations seront refaites sur l'application codée, en français (six en 19 a ; cinq en 19 b, le schéma de la neige gardé), et vous seront montrées avant toute publication. Les premières versions de l'impression, de l'altitude et des couleurs, faites sur l'IGN ou OpenSnowMap, sont sorties du dépôt (règle 11). |
-| `illus-libres` | 17 a, **choisie le 2026-12-09** : la planche des illustrations sur cartes libres ; pour l'étape 3, celle de la neige (19 b). |
+| `illus-imprimer-libre`, `illus-partage`, `illus-altitude-libre`, `illus-altitude-pentes`, `illus-couleurs-libre`, `illus-croquis`, `illus-rouge` (`.webp`) | Les six illustrations du tuto, toutes sur des cartes libres (17 a), 1080 × 480 px : faites pour l'aperçu à partir d'images du dépôt (un PDF fait par ToolMap, des captures), chacune avec le crédit de ses cartes en bas à droite ; l'impression : une page OpenStreetMap imprimée par ToolMap (essai de P37), avec une règle de 15 cm à l'échelle de la page ; l'altitude : un schéma (sans données de carte), les pentes aux couleurs d'IGN Pentes (`illus-altitude-pentes`, 19 a, **choisie le 2026-12-12**) ou la neige au-dessus de 1550 m (`illus-altitude-libre`, 19 b, non retenue) ; les couleurs : OpenStreetMap seule puis teintée en orange (une seule carte, alors que l'étape en dit deux) ; celle du mode rouge enregistrée sans perte (lettres du crédit en R 229, comme les textes du mode rouge, sans vert ni bleu). La date de la page imprimée est au format de l'émulateur anglais des essais (« 11/10/26 ») : les vraies illustrations seront refaites sur l'application codée, en français (les six, réponse 19 a), et vous seront montrées avant toute publication. Les premières versions de l'impression, de l'altitude et des couleurs, faites sur l'IGN ou OpenSnowMap, sont sorties du dépôt (règle 11). |
+| `illus-libres` | 17 a, **choisie le 2026-12-09** : la planche des illustrations sur cartes libres ; pour l'étape 3, celle de la neige (19 b, non retenue le 2026-12-12 : l'étape montrera les pentes, `t3`). |
 | `rendu-menu-sombre`, `rendu-menu-clair`, `rendu-reglages-affichage-sombre` | Rendus du code de la 0.4.293 (tests Robolectric du dépôt) : 360 dp de large, sans carte, « Mode nuit » éteint. Gardés pour mémoire : les captures font foi. |
