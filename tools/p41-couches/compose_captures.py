@@ -204,15 +204,16 @@ for suffix in ("", "-sombre"):
 figures["chamonix_shares"] = shares(cls_c, 2168)
 
 # ---------- The favourite « Couverture » on Chamonix (answer 8 of 2026-12-09) ----------
-# Its stack as proposed (question 20 A), from the top: « Ombre du soleil » (a proposed name; over every map, answer
-# 9 b of p41-relief: « tout au-dessus »), the quiet zones (drawn by make_pages.py), « Risque d'avalanche », « Réseau
-# mobile », OpenStreetMap. So the layer of the sun is a picture of its own (ombre-<hour>.png, RGBA, the whole screen),
-# that make_pages.py lays over the zones and cuts out of the chrome as it cuts the zones; the risk alone
-# (risque-avalanche.png) serves question 20 B, the risk over the zones. The two layers of the other sessions are
-# computed by terrain_layers.py with the rules of their specs: the bulletin of the p41-pente-zone previews (Mont-Blanc,
-# 8 December at 16:00, for the 9th: 3 above 2200 m, 2 below, mostly NW to E) and the sun of 9 December 2026 at 13:00
-# (12:00 UTC), when the shadow of the Aiguilles covers the south of the town and the sun strikes the slopes of the
-# Brévent; the same at 13:55 (question 17: the shadow of « now », its hour in the legend).
+# Its starting stack (answer 20: the user then orders it as any stack), from the top: « Ombre du soleil » (a proposed
+# name; over every map, answer 9 b of p41-relief: « tout au-dessus »), the quiet zones (drawn by make_pages.py),
+# « Risque d'avalanche », « Réseau mobile », OpenStreetMap. So the layer of the sun is a picture of its own
+# (ombre-<hour>.png, RGBA, the whole screen), that make_pages.py lays over the zones and cuts out of the chrome as it
+# cuts the zones; the risk alone (risque-avalanche.png) serves an order the user changed, the risk moved up over the
+# zones (19-ordre-change). The two layers of the other sessions are computed by terrain_layers.py with the rules of
+# their specs: the bulletin of the p41-pente-zone previews (Mont-Blanc, 8 December at 16:00, for the 9th: 3 above
+# 2200 m, 2 below, mostly NW to E) and the sun of 9 December 2026 at 13:00 (12:00 UTC), when the shadow of the
+# Aiguilles covers the south of the town and the sun strikes the slopes of the Brévent; the same at 13:55 (choice
+# 17 a: the shadow of « now », its hour in the legend).
 SUN_DAY, SUN_UTC, SUN_UTC_LATE = (2026, 12, 9), 12.0, 12.0 + 55 / 60
 terr = Terrain("chamonix")
 av_col, av_a, av_info = avalanche_layer(terr, lambda e: np.where(e >= 2200, 3, 2))
@@ -224,7 +225,7 @@ sh_late, or_late, late_info = sun_layer(terr, late_az, late_alt)
 
 def couverture(cap, chrome):
     """The layers of the favourite under the quiet zones, on the map of a capture, under its chrome: the network
-    (« Produit ») and the avalanche risk. The same after sunset (question 17), when the layer of the sun draws
+    (« Produit ») and the avalanche risk. The same after sunset (choice 17 a), when the layer of the sun draws
     nothing."""
     m = over(cap * mult_cA, av_col, av_a)
     a = chrome[..., None]
@@ -244,8 +245,9 @@ def sun_picture(shadow, face, name):
 
 
 def risk_picture(name):
-    """The layer « Risque d'avalanche » alone, RGBA (its colour and opacity per pixel), for question 20 B: the risk
-    over the quiet zones, laid by the page on chamonix-<op>-A.jpg (the same map with the network only)."""
+    """The layer « Risque d'avalanche » alone, RGBA (its colour and opacity per pixel), for an order the user changed
+    (19-ordre-change): the risk over the quiet zones, laid by the page on chamonix-<op>-A.jpg (the same map with the
+    network only)."""
     a8 = np.clip(av_a * 255 + 0.5, 0, 255).astype(np.uint8)
     c8 = np.where(a8[..., None] > 0, np.clip(av_col * 255 + 0.5, 0, 255), 0).astype(np.uint8)
     Image.fromarray(np.dstack([c8, a8]), "RGBA").save(os.path.join(DST, name), optimize=True)

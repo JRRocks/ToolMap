@@ -2,19 +2,20 @@
 
 Session cloud `p41-couches`, 2026-12-08 (corrections des contre-essais le 2026-12-09, § 12 à § 14 ; reprise sur les
 réponses de l'utilisateur le même jour, § 15 ; contre-essai de cette reprise et fusion de la branche de conception,
-§ 16 ; contre-essais de ces corrections, § 17 à § 19). Consigne : `docs/BRIEF-p41-couches.md` de la branche
-`conception/groupes-hierarchiques` (commit `c28eaa1`, version 0.4.293), § 3.6 de `docs/plan-propositions-2026-12.md`
-(propositions N15 et N16). Branche de travail : `claude/zealous-johnson-lidpin`. Le marqueur `.conception-privee` est
-resté à la racine ; ni le code de l'application, ni `version.properties`, ni le journal, le plan ou les décisions
-n'ont été touchés par cette session (la fusion du § 16 y apporte ceux de la branche de conception, tels quels).
+§ 16 ; contre-essais de ces corrections, § 17 à § 19 ; reprise sur ses réponses de la 4e page de choix, le 2026-12-12,
+§ 20). Consigne : `docs/BRIEF-p41-couches.md` de la branche `conception/groupes-hierarchiques` (commit `c28eaa1`,
+version 0.4.293), § 3.6 de `docs/plan-propositions-2026-12.md` (propositions N15 et N16). Branche de travail :
+`claude/zealous-johnson-lidpin`. Le marqueur `.conception-privee` est resté à la racine ; ni le code de l'application,
+ni `version.properties`, ni le journal, le plan ou les décisions n'ont été touchés par cette session (la fusion du
+§ 16 y apporte ceux de la branche de conception, tels quels).
 
 | Livré | Contenu |
 |---|---|
-| `docs/specs/calques-donnees.md` | La spec, alignée sur les réponses de l'utilisateur (§ 15) et sur les contre-essais de la reprise (§ 16 à § 18) : calque de données (nouveau genre de calque), pastille « Légende » commune et favori fourni « Couverture » (écrans nouveaux, à valider), réseau mobile (un calque ; modes Auto, Calculé et Carte ARCEP), zones de quiétude et crédit de Biodiv'Sports, téléchargement avec la zone, impression, vérifications, calage ; les questions 17 à 21 là où elles jouent |
-| `docs/previews/p41-couches/index.html` | Les aperçus, refaits sur les captures réelles (§ 10), corrigés (§ 12 à § 14), puis repris sur les réponses de l'utilisateur (§ 15) et sur les contre-essais de la reprise (§ 16 à § 19) : 17 bandes, chacune « Aujourd'hui » (captures, clair et sombre) puis « Proposé » : le choix retenu, et les variantes des questions 17 à 21 ; les trois écrans nouveaux (bandes 2, 3 et 6) marqués « à valider », avec les choix faits pour les dessiner ; les choix ou les questions concernés dans le titre de chaque bande ; sous chaque image, ses crédits (§ 2.8) |
-| `docs/previews/p41-couches/img/` | 41 PNG, un par écran proposé, 800 px de large (400 px CSS à l'échelle 2), légende et crédits compris, 15,7 Mo en tout (256 couleurs ; les couleurs unies de l'interface, celles des légendes, fonds et bords des pastilles compris, et celles des petites marques gardées exactement, le reste comparé au rendu comme l'œil le voit : § 12, D2, § 13, point 1, et § 14, points 1 et 5) |
-| `docs/previews/p41-couches/assets/` | 21 fichiers, 7,7 Mo : captures composées (réseau calculé posé sous les boîtes, les boutons et les panneaux de l'application, en mode « Produit » ; carte du favori « Couverture »), l'ombre du soleil à 13:00 et à 13:55 et le risque d'avalanche seul, pour l'ordre B de la question 20 (PNG transparents), vignettes des calques (réseau, risque d'avalanche, ombre), deux morceaux d'interface découpés à la main (aucun script ne les produit, § 16), capture de P30, images du calage ; aucun ne montre le SCAN 25 (§ 15.2) |
-| `docs/previews/p41-couches/questions.md` | Les questions 17 à 21, nées des notes de l'utilisateur et du contre-essai de la reprise (réponse A recommandée, images à regarder) ; les trois écrans nouveaux à valider, chacun avec son image d'aujourd'hui et les choix faits pour le dessiner ; puis ses réponses aux questions 1 à 16, citées mot pour mot (apostrophes comprises), ce qui en a été fait et, sous chacune, les variantes non retenues |
+| `docs/specs/calques-donnees.md` | La spec, alignée sur les réponses de l'utilisateur (§ 15 et § 20) et sur les contre-essais de la reprise (§ 16 à § 18) : calque de données (nouveau genre de calque ; un seul groupe « Données ouvertes » au catalogue ; aucun ordre imposé dans la pile), pastille « Légende » commune et favori fourni « Couverture » (écrans nouveaux, validés), réseau mobile (un calque ; modes Auto, Calculé et Carte ARCEP), zones de quiétude et crédit de Biodiv'Sports, téléchargement avec la zone, impression, vérifications, calage |
+| `docs/previews/p41-couches/index.html` | Les aperçus, refaits sur les captures réelles (§ 10), corrigés (§ 12 à § 14), repris sur les réponses de l'utilisateur (§ 15) et sur les contre-essais de la reprise (§ 16 à § 19), puis sur ses réponses de la 4e page de choix (§ 20) : 17 bandes, chacune « Aujourd'hui » (captures, clair et sombre) puis « Proposé » : le choix retenu ; les trois écrans nouveaux (bandes 2, 3 et 6), validés ; l'ordre de départ du favori « Couverture » et un ordre changé par l'utilisateur (bande 2) ; les questions concernées dans le titre de chaque bande ; sous chaque image, ses crédits (§ 2.8) |
+| `docs/previews/p41-couches/img/` | 39 PNG, un par écran proposé, 800 px de large (400 px CSS à l'échelle 2), légende et crédits compris, 14,8 Mo en tout (256 couleurs ; les couleurs unies de l'interface, celles des légendes, fonds et bords des pastilles compris, et celles des petites marques gardées exactement, le reste comparé au rendu comme l'œil le voit : § 12, D2, § 13, point 1, et § 14, points 1 et 5) |
+| `docs/previews/p41-couches/assets/` | 21 fichiers, 7,7 Mo : captures composées (réseau calculé posé sous les boîtes, les boutons et les panneaux de l'application, en mode « Produit » ; carte du favori « Couverture »), l'ombre du soleil à 13:00 et à 13:55 et le risque d'avalanche seul, pour un ordre changé par l'utilisateur (PNG transparents), vignettes des calques (réseau, risque d'avalanche, ombre), deux morceaux d'interface découpés à la main (aucun script ne les produit, § 16), capture de P30, images du calage ; aucun ne montre le SCAN 25 (§ 15.2) |
+| `docs/previews/p41-couches/questions.md` | Les réponses de l'utilisateur, citées mot pour mot (apostrophes comprises), les plus récentes d'abord : aux questions 17 à 21 et aux trois écrans nouveaux (2026-12-12), puis aux questions 1 à 16 (2026-12-09) ; sous chacune, ce qui en a été fait, les images à voir et les variantes non retenues. Plus aucune question n'est ouverte |
 | `docs/previews/p41-couches/rapport.md` | Ce rapport |
 | `tools/p41-couches/` | Prototypes et scripts de mesure, avec leur mode d'emploi (`README.md`) |
 
@@ -51,15 +52,19 @@ n'ont été touchés par cette session (la fusion du § 16 y apporte ceux de la 
    trois écrans nouveaux présentés « à valider » à côté de leur état d'aujourd'hui. Puis, après le contre-essai de ces
    corrections (§ 17) : « Cartes disponibles » redessiné sur les mesures de l'application, la ligne « Calculée sur le
    téléphone » du risque et de l'ombre, des étiquettes qui ne coupent plus le nom des images. Puis (§ 18) : les
-   vignettes sur le gris que l'application pose sous chacune, et celles de la pile du favori à sa géométrie. Enfin
-   (§ 19) : la variante B de la question 21 dite comme l'image de la pente la montre maintenant.
+   vignettes sur le gris que l'application pose sous chacune, et celles de la pile du favori à sa géométrie. Puis
+   (§ 19) : la variante B de la question 21 dite comme l'image de la pente la montre maintenant. Enfin, le 2026-12-12
+   (§ 20), sur les réponses de la 4e page de choix : les choix 17 a, 18 a, 19 a et 21 a, les trois écrans nouveaux
+   validés, l'ordre des calques laissé à l'utilisateur (réponse 20 ; l'image 19-ordre-B devient 19-ordre-change) et
+   les deux variantes non retenues retirées.
 6. **Spec** `docs/specs/calques-donnees.md`, **questions** `questions.md`.
 7. **Prototypes** rangés sous `tools/p41-couches/` (`README.md`) : relancés de zéro le 2026-12-09, pour la reprise
-   puis pour chacun de ses trois contre-essais (grilles des quatre vues, itinéraire, captures composées, page, rendu,
-   réduction), ils redonnent `index.html`, les 16 fichiers d'`assets/` qu'écrivent les scripts et les 41 PNG de `img/`
-   à l'octet près ; seul le temps de calcul noté dans les grilles change (§ 16 à § 18). Les trois images du calage ne
-   se refont qu'avec `P41_CALIB` (§ 4.4) ; les deux morceaux d'interface, `ui-fiche-calque.png` et
-   `ui-conditions.png`, ont été découpés à la main : aucun script ne les produit.
+   puis pour chacun de ses trois contre-essais, et le 2026-12-12, pour la reprise sur la 4e page de choix (grilles des
+   quatre vues, itinéraire, captures composées, page, rendu, réduction), ils redonnent `index.html`, les 16 fichiers
+   d'`assets/` qu'écrivent les scripts et les PNG de `img/` (41, puis 39) à l'octet près ; seul le temps de calcul
+   noté dans les grilles change (§ 16 à § 18 et § 20). Les trois images du calage ne se refont qu'avec `P41_CALIB`
+   (§ 4.4) ; les deux morceaux d'interface, `ui-fiche-calque.png` et `ui-conditions.png`, ont été découpés à la main :
+   aucun script ne les produit.
 
 ## 2. Sources vérifiées
 
@@ -271,24 +276,24 @@ contre-essai [42] à [46] (statut **L**, lu par elle ; les pages de l'IGN, de la
 restent fermées à cette session, § 8), puis après la réponse 16 : plus aucune image au SCAN 25 (§ 15.2), colonne
 « Images » à jour. Sous chaque image d'`index.html`, une ligne dit les crédits de ce qu'elle montre ; la carte de 07-A
 montre en plus les crédits de l'application (spec § 3.1), celle du favori « Couverture » aussi (aperçus 14, et
-19-ordre-B, où ils suivent l'ordre B de la pile). Les dates de mise à jour des fiches de la Géoplateforme n'ont pas pu
-être lues : le crédit des données sous Licence Ouverte, qui demande une date, porte celle où leurs tuiles ont été
-affichées, « tuiles affichées le 08/12/2026 » (le 09/12/2026 pour la capture de « Rando Hiver » sur OpenStreetMap,
-`osm-z14-ign-pentes-30.jpg`).
+19-ordre-change, où ils suivent l'ordre que l'utilisateur a changé). Les dates de mise à jour des fiches de la
+Géoplateforme n'ont pas pu être lues : le crédit des données sous Licence Ouverte, qui demande une date, porte celle
+où leurs tuiles ont été affichées, « tuiles affichées le 08/12/2026 » (le 09/12/2026 pour la capture de « Rando
+Hiver » sur OpenStreetMap, `osm-z14-ign-pentes-30.jpg`).
 
 | Fond ou donnée | Producteur | Licence | Dans un dépôt public | Crédit sous l'image | Images |
 |---|---|---|---|---|---|
 | **SCAN 25 Touristique** (« Cartes IGN », fond de « Rando Hiver », flux `GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR`) | IGN, avec des données de partenaires (FFRandonnée, Club vosgien, collectivités ; traces hivernales de la Fondation Petzl depuis l'édition 2026-09, publiée en octobre) [33][34] | **Pas libre** : « pas libre de droit » [33]. Le montrer en image demande la **Licence de Reproduction Graphique** des « Conditions de licences » de l'IGN (21 juillet 2021, modifiées le 26 mars 2026), souscrite auprès de l'IGN, avec « © IGN – année d'édition » et « Copie et reproduction interdite » [42]. Le barème annexé à la décision IGN n° 2021-295 du 30 juin 2021 dit « Les impressions inférieures à 100 000 dm2 sont gratuites » : gratuit ne dispense pas de demander la licence, comme le dit aussi la note de la FFRandonnée [43][35]. La FAQ de l'IGN (« Domaine juridique ») tolère sans licence des images d'au plus 1000 × 1000 pixels, sans coordonnées de géoréférencement, avec « © IGN » et l'année, pour un usage documentaire sans but lucratif ; elle est écrite pour cartes.gouv.fr, pas pour une application [44] (L) | **Non sans la licence de l'IGN** : ces images dépassent la tolérance de la FAQ (captures de 1080 × 2400 pixels ; dans les PNG, la carte fait environ 720 × 1445 pixels ; la boîte du haut donne les coordonnées). Question 16 | — (plus montré) | **Aucune** depuis le 2026-12-09 (réponse 16 a, « retirer, refaire sur cartes libres ») : des 18 PNG qui le montraient, 9 refaits sur OpenStreetMap et 9 retirés ; les 5 JPEG d'`assets/` retirés ; les captures qui le montraient retirées de `p41-captures` par la session principale (§ 15.2) |
 | **IGN Pentes** (« Carte des pentes », `GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN`) | IGN, d'après le RGE ALTI au pas de 5 m ; servie sans clé par data.geopf.fr/wmts [36] | **Licence Ouverte Etalab 2.0** : les données de l'IGN y sont placées par la décision n° 2021-295, article 1 [43] ; la licence demande la source et la date de la dernière mise à jour [17] (L ; date de la couche non lue) | Oui, avec le crédit et une date | « IGN Pentes © IGN (Licence Ouverte 2.0) », avec « tuiles affichées le 08/12/2026 » (le 09/12/2026 pour 03-reseau-carte-A-montagne) | 7 PNG : 03-reseau-carte-A-montagne (à 30 %), 04-plus-donnees, 10-A et sombre, vignettes des trois 02 |
-| **OpenStreetMap** (tuiles standard) | Contributeurs d'OpenStreetMap ; tuiles de la fondation OSM, style OpenStreetMap Carto [37] | Données **ODbL** ; tuiles : « œuvre produite » sous ODbL depuis le 1er juillet 2020 [37] (L) | Oui, avec « © OpenStreetMap », la mention de l'ODbL et un lien vers openstreetmap.org/copyright [37] | « OpenStreetMap © contributeurs OpenStreetMap, données sous ODbL (openstreetmap.org/copyright) » | 34 PNG : toutes, sauf les trois 02 (vignettes seules), 11 (liste des membres) et les trois 13 (calage) ; sous « Rando Hiver » dans 03-reseau-carte-A-montagne |
+| **OpenStreetMap** (tuiles standard) | Contributeurs d'OpenStreetMap ; tuiles de la fondation OSM, style OpenStreetMap Carto [37] | Données **ODbL** ; tuiles : « œuvre produite » sous ODbL depuis le 1er juillet 2020 [37] (L) | Oui, avec « © OpenStreetMap », la mention de l'ODbL et un lien vers openstreetmap.org/copyright [37] | « OpenStreetMap © contributeurs OpenStreetMap, données sous ODbL (openstreetmap.org/copyright) » | 32 PNG : toutes, sauf les trois 02 (vignettes seules), 11 (liste des membres) et les trois 13 (calage) ; sous « Rando Hiver » dans 03-reseau-carte-A-montagne |
 | **Pistes Layer** d'OpenSnowMap (calque de « Rando Hiver ») | Yves Cainaud et contributeurs, d'après OpenStreetMap [38] | Données ODbL, tuiles « CC-BY-SA ». La page « Tile use » permet les tuiles des pistes seules sur un site, avec « a valid referer », sans téléchargement en masse, et le crédit « Data (c) www.openstreetmap.org & contributors ODBL and www.opensnowmap.org CC-BY-SA » [45]. Le style des pistes est sous CC BY-NC-SA 4.0 (`licence.txt` du dépôt mapnik-opensnowmap.org) [38] (L) | Oui, avec ce crédit ; sans usage commercial si la licence du style vaut pour les tuiles (à demander à OpenSnowMap) | « Pistes Layer : données © contributeurs OpenStreetMap (ODbL, openstreetmap.org/copyright) et www.opensnowmap.org (CC BY-SA) » | 4 PNG : 03-reseau-carte-A-montagne, vignettes des trois 02 |
 | **SnowBase Map** d'OpenSnowMap (`base_snow_map`) | Idem [38] | Contenu « CC-BY-SA » ; la carte de base n'est pas partagée : « too demanding in server ressources to be shared easily » [45][38] (L) | Oui pour le droit d'auteur, avec le crédit ; voir la remarque sous le tableau pour l'usage qu'en fait ToolMap | « SnowBase Map © www.opensnowmap.org (CC BY-SA) » | 3 PNG : 03-reseau-carte-A-montagne, vignettes de 02-A et de 02-cartes-disponibles-un-groupe |
 | **Traces de ski de randonnée** (`Traces_ski_yeti_api`, WMS de l'outil Yéti de l'ENSG) | **Fondation Petzl** (traces, avec Skitourenguru), servies par l'outil Yéti de l'ENSG ; la Géoplateforme publie le même jeu, « PETZL Traces de randonnée hivernale » [39][46] | **Licence Ouverte / Open License**, producteur Fondation Petzl, d'après la fiche du catalogue de la Géoplateforme (identifiant PETZL_TRACES-RANDO-HIVERNALE) ; le service de l'ENSG que lit ToolMap ne déclare rien [46] (L) | Oui, avec la Fondation Petzl, la licence et une date | « traces de ski de randonnée © Fondation Petzl (Licence Ouverte), outil Yéti de l'ENSG », avec « tuiles affichées le 08/12/2026 » ; dans les vignettes de 02 : « Traces_ski_yeti_api (traces © Fondation Petzl, Licence Ouverte, outil Yéti de l'ENSG) » | 3 PNG : 03-reseau-carte-A-montagne, vignettes de 02-A et -A-sombre |
-| **Relief Terrarium** (AWS Terrain Tiles) | Mapzen (Joerd), hébergé par AWS Open Data ; en France : EU-DEM (Copernicus), SRTM, GMTED, ETOPO1 [40] | Pas de licence unique : domaine public (SRTM, GMTED, ETOPO1), EU-DEM avec attribution, etc. [40] (L) | Oui, avec l'attribution ; celle de l'application, « Mapzen, AWS Open Data Terrain Tiles » (`ThirdParty.kt`), la liste complète des sources est dans [40] | « relief Mapzen, AWS Open Data Terrain Tiles » | 30 PNG : réseau calculé (03, 04-fiche-reseau-A, 04-reseau-affiche, 04-reseau-operateur, 05-point-central-ligne et -options, 06, 09, 14, 15, 16, 18, 19), avec le risque d'avalanche et l'ombre du soleil dans 04-fiche-reseau-A, 14, 15, 16, 18 et 19 ; vignette du réseau (les trois 02, 04-fiche-reseau-calculer-ici, 04-plus-donnees), avec celles du risque et de l'ombre dans 02-cartes-disponibles-un-groupe ; 13 |
-| **Antennes de l'ANFR** (fichier du 03/12/2026) | ANFR [12] | Licence Ouverte 2.0 [12] (L) | Oui, avec « ANFR » et la date | « antennes de l'ANFR (fichier du 03/12/2026) » | 29 PNG : les mêmes, sauf 13-calage-arcep |
+| **Relief Terrarium** (AWS Terrain Tiles) | Mapzen (Joerd), hébergé par AWS Open Data ; en France : EU-DEM (Copernicus), SRTM, GMTED, ETOPO1 [40] | Pas de licence unique : domaine public (SRTM, GMTED, ETOPO1), EU-DEM avec attribution, etc. [40] (L) | Oui, avec l'attribution ; celle de l'application, « Mapzen, AWS Open Data Terrain Tiles » (`ThirdParty.kt`), la liste complète des sources est dans [40] | « relief Mapzen, AWS Open Data Terrain Tiles » | 28 PNG : réseau calculé (03, 04-fiche-reseau-A, 04-reseau-affiche, 04-reseau-operateur, 05-point-central-ligne et -options, 06, 09, 14, 15, 16, 18, 19), avec le risque d'avalanche et l'ombre du soleil dans 04-fiche-reseau-A, 14, 15, 16, 18 et 19 ; vignette du réseau (les trois 02, 04-fiche-reseau-calculer-ici, 04-plus-donnees), avec celles du risque et de l'ombre dans 02-cartes-disponibles-un-groupe ; 13 |
+| **Antennes de l'ANFR** (fichier du 03/12/2026) | ANFR [12] | Licence Ouverte 2.0 [12] (L) | Oui, avec « ANFR » et la date | « antennes de l'ANFR (fichier du 03/12/2026) » | 27 PNG : les mêmes, sauf 13-calage-arcep |
 | **Cartes de l'ARCEP** « Mon Réseau Mobile » (2026 T2) | Opérateurs, cartes publiées et contrôlées par l'Arcep ; polygones de Cervières extraits par le projet tracesblanches [15] | Licence Ouverte (fiche data.gouv non lue) ; les logos de l'Arcep ne se réutilisent pas sans accord [41][17] (L) | Oui, avec « Arcep, Mon Réseau Mobile » et la date, sans logo | « Couverture : ARCEP, Mon Réseau Mobile (situation au 30/06/2026), polygones extraits par le projet tracesblanches » | 2 PNG : 13-calage-arcep et accord |
-| **Risque d'avalanche** (calque de la session p41-pente-zone) | Pentes et orientations calculées par ce prototype sur le relief Terrarium (`terrain_layers.py`), aux règles et couleurs de `slope-zone-maps.md` § 5.6 ; bulletin d'exemple de ses aperçus (Mont-Blanc, 8 déc. à 16:00) | Calcul de l'aperçu ; le bulletin est un exemple (la source réelle, Météo-France, est l'affaire de la spec de la pente) | Oui | « risque d'avalanche : bulletin d'exemple des aperçus de p41-pente-zone (…), pentes et orientations du relief Mapzen, AWS Open Data Terrain Tiles » | 13 PNG : 04-fiche-reseau-A, les trois 14, les deux 15, les trois 16, les deux 18, 19-ordre-B, vignette de 02-cartes-disponibles-un-groupe |
-| **Ombre du soleil** (nom proposé, pris à la note 9 de l'utilisateur, à accorder avec la session p41-relief : sa spec dit le « calque du soleil » de l'outil « Soleil et vue », entrées « Ombre du relief » et « Soleil de face » ; § 16) | Calculée par ce prototype sur le relief Terrarium (`terrain_layers.py`) pour Chamonix le 9 décembre 2026 à 13:00 (13:55 dans 16-ombre-A), aux règles et couleurs de `relief-soleil-vue.md` § 6 et § 13 | Calcul de l'aperçu | Oui | « ombre du soleil du 9 décembre 2026 à 13:00, calculée sur le relief Mapzen, AWS Open Data Terrain Tiles, couleurs de p41-relief » | 13 PNG : les mêmes (16-ombre-A-nuit : « rien après le coucher ») |
+| **Risque d'avalanche** (calque de la session p41-pente-zone) | Pentes et orientations calculées par ce prototype sur le relief Terrarium (`terrain_layers.py`), aux règles et couleurs de `slope-zone-maps.md` § 5.6 ; bulletin d'exemple de ses aperçus (Mont-Blanc, 8 déc. à 16:00) | Calcul de l'aperçu ; le bulletin est un exemple (la source réelle, Météo-France, est l'affaire de la spec de la pente) | Oui | « risque d'avalanche : bulletin d'exemple des aperçus de p41-pente-zone (…), pentes et orientations du relief Mapzen, AWS Open Data Terrain Tiles » | 11 PNG : 04-fiche-reseau-A, les trois 14, les deux 15, les deux 16, 18-bandeau-A, 19-ordre-change, vignette de 02-cartes-disponibles-un-groupe |
+| **Ombre du soleil** (nom pris à la note 9 de l'utilisateur, proposé ici et accordé par la session p41-relief le 2026-12-12, § 20 : c'est le « calque du soleil » de l'outil « Soleil et vue » de sa spec, entrées de la légende « Ombre du relief » et « Soleil de face ») | Calculée par ce prototype sur le relief Terrarium (`terrain_layers.py`) pour Chamonix le 9 décembre 2026 à 13:00 (13:55 dans 16-ombre-A), aux règles et couleurs de `relief-soleil-vue.md` § 6 et § 13 | Calcul de l'aperçu | Oui | « ombre du soleil du 9 décembre 2026 à 13:00, calculée sur le relief Mapzen, AWS Open Data Terrain Tiles, couleurs de p41-relief » | 11 PNG : les mêmes (16-ombre-A-nuit : « rien après le coucher ») |
 | Zones de quiétude, fiches de zone, itinéraire, trace, membres du groupe | Inventés pour l'aperçu | — | Oui | « Zones de quiétude inventées pour l'aperçu », etc. | 02 (vignettes), 04-fiche-reseau-A, 07, 08, 09, 11, 14, 15, 16, 18, 19 |
 
 - **Le SCAN 25 : réglé par la réponse 16 a** (« retirer, refaire sur cartes libres »). Aucun PNG d'`img/`, aucun fond
@@ -508,17 +513,17 @@ faits pour les dessiner (`questions.md`, « À valider »).
 
 | Tâche | Contenu | Critères d'acceptation |
 |---|---|---|
-| **P41.12.1** Socle des calques de données | Sources intégrées `toolmap-data:<jeu>`, `DataLayerInterceptor` (`https://donnees.toolmap.local/<jeu>/{z}/{x}/{y}?…`), `LayerConfig.dataParams`, groupe « Données ouvertes » de « Cartes disponibles » (choix 8 a ; un groupe ou deux pour les calques des conceptions voisines : question 21), dossier `datasets/`, fiche du calque avec la date des données, **pastille « Légende » commune** sous les boîtes et son panneau : une section par calque de données dessiné, dans l'ordre de la pile (choix 9 a et note, spec § 3.6 ; écran nouveau, à valider), source dans les crédits de la carte (« ANFR », « ARCEP », « Biodiv'Sports », spec § 3.1) | Tests JVM : aller-retour des réglages, 404 sans donnée, aucune tuile stockée, crédits de la carte (`Credits.short`) avec la source du calque, sections de la légende dans l'ordre de la pile (calque caché : pas de section ; aucun calque de données : pas de pastille) ; `*RenderTest` de « Cartes disponibles », de la fiche et du panneau « Légende » conformes aux aperçus 02 (variante retenue à la question 21), 04 et 15 (une fois validés) ; espace de travail et favoris gardent les réglages ; contrôle sur émulateur vert ; aucune erreur silencieuse (`Problems`) |
+| **P41.12.1** Socle des calques de données | Sources intégrées `toolmap-data:<jeu>`, `DataLayerInterceptor` (`https://donnees.toolmap.local/<jeu>/{z}/{x}/{y}?…`), `LayerConfig.dataParams`, groupe « Données ouvertes » de « Cartes disponibles » (choix 8 a), avec les calques des conceptions voisines (choix 21 a), dossier `datasets/`, fiche du calque avec la date des données, **pastille « Légende » commune** sous les boîtes et son panneau : une section par calque de données dessiné, dans l'ordre de la pile, celui que règle l'utilisateur (choix 9 a et note, spec § 3.6 ; écran nouveau, validé ; réponse 20), le bandeau du risque d'avalanche caché quand la pastille est là (choix 19 a), un calque ajouté en haut de la pile (spec § 3.1), source dans les crédits de la carte (« ANFR », « ARCEP », « Biodiv'Sports », spec § 3.1) | Tests JVM : aller-retour des réglages, 404 sans donnée, aucune tuile stockée, crédits de la carte (`Credits.short`) avec la source du calque, sections de la légende dans l'ordre de la pile (calque caché : pas de section ; aucun calque de données : pas de pastille) ; `*RenderTest` de « Cartes disponibles », de la fiche et du panneau « Légende » conformes aux aperçus 02, 04 et 15 ; le risque d'avalanche seul calque de données garde son bandeau, sans pastille ; espace de travail et favoris gardent les réglages ; contrôle sur émulateur vert ; aucune erreur silencieuse (`Problems`) |
 | **P41.12.2** Fichier France des antennes | Workflow `donnees-anfr.yml` (mensuel) : CSV de l'ANFR → fichier compact (un point par support et opérateur, sans « Projet approuvé »), release `donnees-anfr-<date>` jamais effacée par le ménage des releases ; côté application : téléchargement, `datasets/reseau.db`, mise à jour au-delà d'un mois ; facultatif : hauteurs d'antenne du jeu de plus de 5 W | Fichier ≤ 3 Mo en gzip, 125 000 à 140 000 points ; test d'analyse sur un extrait du CSV (`src/test/resources`) ; champ manquant ou format changé → `Problems.expected`, pas de plantage ; attribution « ANFR » et date dans la fiche |
 | **P41.12.3** Brique d'horizon `RayHorizon` (avec P41.5) | `fr.toolmap.core.terrain.RayHorizon` : rayons, courbure k (paramètre), hauteurs d'observateur et de cible, secteur, sortie « angle manquant » et distance de l'obstacle (spec § 4.3) ; à faire avec la session `p41-relief` | Tests JVM : plateau plat, cône, mur (valeurs exactes) ; la vue de P41.5 et le réseau lisent la même brique ; parité au bit près avec Rust (`EngineParityTest`) |
 | **P41.12.4** Modèle radio et tuiles de niveaux | Référence Kotlin du budget (Hata, J(v), diagramme, PIRE, seuils) avec tables calculées par Kotlin, moteur Rust (ADR-119), tuiles de niveaux au zoom 12 (pas de 1 ou 2 dB), 10 couches, travail en arrière-plan | Cas d'école (espace libre exact, J(v) de l'UIT, mur de 500 m → Aucun, Hata publié) ; parité au bit près ; sur Cervières, mêmes chiffres que le prototype à ± 1 point ; temps mesuré sur l'émulateur pour la zone d'essai, consigné ; repli Kotlin signalé si le moteur refuse |
 | **P41.12.5** Dessin du réseau | Bleus et hachures rouges (choix 2 a), interpolation et seuils au dessin, antennes à partir du zoom 13 et leur fiche, menus « Opérateur » (carte SIM d'office, choix 3 a) et « Usage », mode **Auto** d'office, Calculé ou Carte ARCEP (choix 1 a et 14 a), impression | Rendus conformes aux aperçus 03, 04 et 06 ; changer de palette ne recalcule rien ; Auto dessine la carte de l'ARCEP là où elle est enregistrée et le calcul ailleurs, et la fiche dit lequel ; la page imprimée porte la ligne du calque ; contrôle sur émulateur |
 | **P41.12.6** Téléchargement avec la zone | Ligne « Données » d'« Enregistrer une zone », étape « Calcul du réseau mobile » dans « Téléchargements », ligne « Données ouvertes » de « Stockage », « Mettre à jour », âge des données (3 et 6 mois), « Calculer ici » à la demande, avec le poids (choix 7 a) | Rendu conforme à l'aperçu 10 ; zone enregistrée puis mode avion : les deux calques s'affichent ; altitudes du calcul effacées après ; poids annoncé à ± 20 % du poids réel |
 | **P41.12.7** Mode Carte ARCEP | Workflow `donnees-arcep.yml` (trimestriel) : GeoPackage → tuiles de classes au zoom 12, une couche par opérateur et usage plus « Tous les réseaux », release `donnees-arcep-<trimestre>` ; côté application : tuiles de la zone, légende de l'ARCEP, attribution | Comparaison d'un département avec les GeoPackage (surfaces par classe à ± 1 %) ; temps et poids du workflow consignés ; fiche « Carte ARCEP du <date> » ; rendu conforme à l'aperçu 04 (ARCEP) |
-| **P41.12.8** Au point central | La ligne du réseau seule dans le menu du point central, cliquable (choix 10 b et note) : ses options « Réseau le plus proche » (repère et guidage), « Tous les opérateurs ici », « Réseau affiché… » (écran nouveau, à valider, avec ses options) | Tests JVM de la recherche (case la plus proche, 5 km au plus, dénivelé) ; rendus conformes aux aperçus 05-point-central-ligne et -options, une fois validés ; sans donnée, « Réseau pas encore calculé ici » et « Calculer ici » avec le poids (aperçu 05-point-central-pas-calcule) |
+| **P41.12.8** Au point central | La ligne du réseau seule dans le menu du point central, cliquable (choix 10 b et note) : ses options « Réseau le plus proche » (repère et guidage), « Tous les opérateurs ici », « Réseau affiché… » (écran nouveau, validé avec ses options) | Tests JVM de la recherche (case la plus proche, 5 km au plus, dénivelé) ; rendus conformes aux aperçus 05-point-central-ligne et -options ; sans donnée, « Réseau pas encore calculé ici » et « Calculer ici » avec le poids (aperçu 05-point-central-pas-calcule) |
 | **P41.12.9** Calage du mode Calculé | Une dizaine de zones de montagne et de moyenne montagne contre les cartes de l'ARCEP ; PIRE et seuils par technologie ; essai d'une perte de forêt et d'ITM ; mêmes constantes en Kotlin et en Rust | Objectif proposé : accord point par point ≥ 85 % sur l'ensemble (80 % au départ à Cervières), surfaces « aucun » à ± 5 points ; tableau consigné dans la spec ; puis relevés de l'utilisateur sur le terrain |
 | **P41.12.10** Membre silencieux (choix 11 a) | Mention « Dernière position sans réseau (calcul) » dans la liste des membres du partage | Test JVM (position dans une case Aucun pour tous les réseaux) ; rendu conforme à l'aperçu 11 ; rien n'est envoyé aux autres membres |
-| **P41.12.11** Favori fourni « Couverture » (note à la question 8) | Troisième favori fourni (écran nouveau, à valider, avec son fond OpenStreetMap et la règle « toutes les nouveautés »), après « Rando été » et « Rando Hiver » : OpenStreetMap, réseau mobile, risque d'avalanche, zones de quiétude et ombre du soleil, avec les réglages, les opacités, les modes de fusion et les conditions d'affichage du tableau de la spec § 3.7 ; l'ordre de sa pile selon la question 20 ; l'heure de l'ombre selon la question 17 ; « Rétablir » ramène les trois ; l'interrupteur « Couverture » du panneau « Hors ligne… » selon la question 18 ; ADR nouveau (§ 7, point 6) | Tests JVM : le favori donne la pile du tableau ; « Rétablir » ; un favori modifié garde ses changements ; rendus conformes aux aperçus 14 (liste et carte, clair et sombre ; 19-ordre-B si la question 20 retient B), 16 et 17, une fois validés ; après P41.12.5, P41.13.2 et les calques des sessions p41-pente-zone et p41-relief ; contrôle sur émulateur |
+| **P41.12.11** Favori fourni « Couverture » (note à la question 8) | Troisième favori fourni (écran nouveau, validé avec son fond OpenStreetMap et la règle « toutes les nouveautés »), après « Rando été » et « Rando Hiver » : OpenStreetMap, réseau mobile, risque d'avalanche, zones de quiétude et ombre du soleil, avec les réglages, les opacités, les modes de fusion et les conditions d'affichage du tableau de la spec § 3.7 ; sa pile dans l'ordre de départ du tableau, que l'utilisateur change comme toute pile (réponse 20) ; l'ombre de maintenant (choix 17 a) ; « Rétablir » ramène les trois ; l'interrupteur « Couverture » du panneau « Hors ligne… » renommé « Zones enregistrées », et l'aide de « Cartes et calques » avec lui (choix 18 a) ; ADR nouveau (§ 7, point 6) | Tests JVM : le favori donne la pile du tableau ; « Rétablir » ; un favori modifié garde ses changements ; un ordre changé le rend modifié (« Ordre des cartes changé ») ; rendus conformes aux aperçus 14 (liste et carte, clair et sombre), 19-ordre-change (la carte, la légende et les crédits suivent la pile), 16 et 17 ; après P41.12.5, P41.13.2 et les calques des sessions p41-pente-zone et p41-relief ; contrôle sur émulateur |
 | **P41.13.1** Client Biodiv'Sports | Requêtes par rectangle (`period=ignore`, `page_size=1000`, `fields`), mise à jour par `updated_after`, `datasets/quietude.db`, espèces et pratiques ; crédit exact et lieux d'affichage de la spec § 5.5 (choix 15 b : publier en citant la source, sans accord demandé) | Analyse d'une réponse d'exemple (`src/test/resources`) ; géométrie invalide ou champ manquant → `Problems.expected` ; règles d'usage des serveurs respectées (`performance.md`) ; le crédit de la spec § 5.5 aux huit endroits qu'elle dit, avec la date des données |
 | **P41.13.2** Dessin et fiches | Zones actives vertes, hors période en contour gris pointillé (choix 4 a), réglementaires violettes, mois en cours, réglable (choix 5 a), pratiques, fiche d'une zone (distance et cap jusqu'au bord, ou « Vous êtes dans cette zone » ; barre des douze mois ; structure et date des données ; « Page de la zone » dans le ⋮), section « Zones de quiétude » de la légende | Tests JVM des périodes (décembre à juin, à cheval sur l'année) et du point dans un polygone (trous, multipolygones) ; rendus conformes aux aperçus 07 et 08 ; « Biodiv'Sports » dans les crédits de la carte |
 | **P41.13.3** Téléchargement avec la zone | Ligne « Zones de quiétude » de la ligne « Données », mise à jour (6 mois) | Zone enregistrée puis mode avion : zones et fiches présentes ; poids annoncé à ± 20 % |
@@ -558,9 +563,12 @@ faits pour les dessiner (`questions.md`, « À valider »).
    favoris (un mécanisme de plus pour la même chose).
 7. **Une légende commune aux calques de données** (note de l'utilisateur à la question 9). Tout calque de données
    donne une section (titre et réglage, action éventuelle, entrées, ligne de source) au panneau « Légende », que
-   l'unique pastille « Légende » sous les boîtes ouvre ; pas de pastille par calque. Le bandeau du risque d'avalanche
-   suit la question 19. Pourquoi : quatre calques de données, et d'autres à venir, sans quatre pastilles sur la carte.
-   Conséquence : les specs de la pente et du relief y rangent leurs légendes (leurs § 5.12 et § 13).
+   l'unique pastille « Légende » sous les boîtes ouvre ; pas de pastille par calque. Quand la pastille est là, le
+   bandeau du risque d'avalanche ne se montre pas : ses lignes sont dans la section du risque (choix 19 a) ; seul
+   calque de données à l'écran, le risque garde son bandeau, sans pastille. Les sections suivent l'ordre de la pile,
+   que règle l'utilisateur (réponse 20). Pourquoi : quatre calques de données, et d'autres à venir, sans quatre
+   pastilles sur la carte. Conséquence : les specs de la pente et du relief y rangent leurs légendes (leurs § 5.12 et
+   § 13).
 
 ## 8. Domaines réseau fermés à la session
 
@@ -626,12 +634,12 @@ Le dossier `docs/previews/p41-captures` est repris tel quel sur cette branche, d
 ## 11. Après les réponses
 
 Les réponses aux questions 1 à 16 sont arrivées le 2026-12-09 (§ 15) : la spec suit les choix (les variantes écartées
-en sortent), les aperçus retenus deviennent la référence des tâches. Restent les questions 17 à 21, nées des notes de
-l'utilisateur et du contre-essai de la reprise (§ 16), et la validation des trois écrans nouveaux (favori
+en sortent), les aperçus retenus deviennent la référence des tâches. Les réponses aux questions 17 à 21, nées des
+notes de l'utilisateur et du contre-essai de la reprise (§ 16), et la validation des trois écrans nouveaux (favori
 « Couverture », pastille et panneau « Légende », ligne du réseau au point central), avec les choix faits pour les
-dessiner. Ensuite, le Master reporte les tâches du § 6 dans le plan et les décisions du § 7 dans `docs/DECISIONS.md`.
-La question 15 est tranchée en b, « publier en citant la source » : le message du § 2.4 ne part pas ; le crédit et ses
-lieux sont dans la spec § 5.5.
+dessiner, sont arrivées le 2026-12-12 (§ 20) : plus aucune question n'est ouverte. Le Master reporte les tâches du § 6
+dans le plan et les décisions du § 7 dans `docs/DECISIONS.md`. La question 15 est tranchée en b, « publier en citant
+la source » : le message du § 2.4 ne part pas ; le crédit et ses lieux sont dans la spec § 5.5.
 
 ## 12. Contre-essai de la session principale, et ce qui en a été fait
 
@@ -891,7 +899,9 @@ inchangés.
    même) ; la vignette du risque montre la couche seule sur le gris des vignettes (#E2ECEF en thème clair ; § 18) ;
    les groupes nouveaux viennent juste avant « Autres cartes », qui reste le dernier ; dans les aperçus, ce qui est
    nouveau se dit par les étiquettes et les légendes, pas par un fond de couleur. La pente refait son aperçu
-   17-catalogue de la même façon.
+   17-catalogue de la même façon. **Tranché le 2026-12-12** (choix 21 a, § 20) : un seul groupe ; la spec du relief
+   l'a repris le même jour (le nom « Ombre du soleil » et sa ligne dans « Données ouvertes »), celle de la pente est à
+   aligner.
 2. **Le troisième favori fourni** : l'ADR-069 n'en admet que deux (« Rando été » et « Rando Hiver » depuis
    l'ADR-107) ; un ADR nouveau, à écrire par la session principale (§ 7, point 6), le remplace sur ce point. Le
    contenu du favori suit les specs voisines du 2026-12-09 (nom des calques, réglages par défaut, conditions
@@ -900,18 +910,23 @@ inchangés.
    variantes (réponse 9 b de l'utilisateur à la session relief) ; A, recommandé, les zones de quiétude au-dessus du
    risque d'avalanche, qui, à 78 %, cacherait leurs points et leurs bords (14-favori-couverture-carte) ; B, le risque
    au-dessus des zones, comme le § 5.13 de la spec de la pente (19-ordre-B). La réponse vaut pour les deux specs. Un
-   calque ajouté après coup va en haut de la pile, sous les couches du relief (spec § 3.1).
+   calque ajouté après coup va en haut de la pile, sous les couches du relief (spec § 3.1). **Tranché le 2026-12-12**
+   (réponse 20, § 20) : aucun ordre imposé ; celui du favori n'est qu'un ordre de départ, que l'utilisateur change
+   comme celui de toute pile ; l'image 19-ordre-B est devenue 19-ordre-change.
 4. **Question 19, avec p41-pente-zone** : sa spec (§ 5.12) laisse à cette conception ce que devient la pastille à côté
-   de son bandeau ; la réponse de l'utilisateur vaut pour les deux specs.
+   de son bandeau ; la réponse de l'utilisateur vaut pour les deux specs. **Tranché le 2026-12-12** (choix 19 a,
+   § 20) : le risque dans la légende ; quand la pastille est là, le bandeau ne se montre pas.
 5. **Question 17, avec p41-relief** : la recommandation A est la proposition de sa spec (§ 13) ; la réponse vaut pour
    les deux specs. Le nom « Ombre du soleil », pris à la note 9 de l'utilisateur, est proposé pour le calque du
-   soleil : à accorder avec elle (question 21 pour sa place au catalogue).
+   soleil : à accorder avec elle (question 21 pour sa place au catalogue). **Tranché le 2026-12-12** (choix 17 a,
+   § 20) : l'ombre de maintenant, la proposition de sa spec ; sa spec a repris le même jour le nom « Ombre du soleil »
+   et sa ligne dans « Données ouvertes » (choix 21 a).
 6. **Les crédits de la carte du favori**, « © OSM · ANFR · Météo-France · Mapzen · Biodiv'Sports » (aperçus 14) : les
    noms courts des calques voisins (« Météo-France » pour le risque d'avalanche, « Mapzen » pour l'ombre, d'après le
    relief qu'elle utilise) sont pris ici ; à confirmer par leurs specs. Ils suivent la pile, du bas vers le haut
    (`Credits.short`, `MapScreen`), et nomment chaque source une fois : le risque nomme Météo-France et le relief
-   Mapzen de ses pentes, l'ombre le même relief ; dans l'ordre B de la question 20, « © OSM · ANFR · Biodiv'Sports ·
-   Météo-France · Mapzen » (19-ordre-B).
+   Mapzen de ses pentes, l'ombre le même relief ; le risque monté au-dessus des zones par l'utilisateur, « © OSM ·
+   ANFR · Biodiv'Sports · Météo-France · Mapzen » (19-ordre-change).
 
 ### 15.4 Captures demandées à la session principale
 
@@ -1139,13 +1154,95 @@ jour l'en-tête, le tableau du début (la page) et le § 1 (point 5).
 
 Commit en `[skip ci]`, comme demandé : aucune image ne change.
 
+**Ce qui reste** : au § 20.
+
+## 20. Reprise sur les réponses de la 4e page de choix (2026-12-12)
+
+La session principale a transmis le 2026-12-12 les réponses de l'utilisateur à la 4e page de choix, mot pour mot ;
+`questions.md` les cite chacune (section « Vos réponses du 2026-12-12 », avec ce qui en a été fait et les variantes
+non retenues). Pour la question 20, sa consigne : « Pour la 20 : pas d'ordre imposé. Les zones de quiétude et le
+risque se placent selon l'ordre des calques, que l'utilisateur règle comme pour toute carte ou tout calque. L'ordre du
+favori « Couverture » n'est qu'un ordre de départ, et la légende suit l'ordre de la pile. Dis-le dans la spec ; s'il
+faut une image, montre-la en aperçu. » Puis : « Mets la conception à jour selon toutes ces réponses (spec,
+questions.md avec la section « Vos réponses », rapport), pousse, et termine rapport.md par « Conception prête, choix
+reçus » (ou par la question qui bloque). Pas de code avant mon ordre. » Le code de l'application n'est pas touché.
+
+Dans ce rapport sont mis à jour le début (en-tête et tableau), le § 1 (points 5 et 7), le § 2.8 (le paragraphe des
+crédits, le nombre d'images par source et le nom de l'ombre), le § 6 (P41.12.1, P41.12.8 et P41.12.11), le § 7
+(point 7), le § 11, le § 15.3 (points 1 et 3 à 6) et le § 19 (sa liste « Ce qui reste », qui passe ici). Le reste des
+§ 15 à § 19 est laissé tel quel : il dit ce qui était vrai quand il a été écrit (les variantes, les étiquettes « Q 17
+· A · recommandé », 41 PNG). Les images retirées, 16-ombre-B et 18-bandeau-B, et l'ancienne 19-ordre-B restent dans
+l'historique du dépôt (commit `5fefe49`).
+
+| Réponse | Ce qui a été fait |
+|---|---|
+| 17. Heure de l’ombre du relief : « a, l’ombre de maintenant » | Spec § 3.7 (tableau du favori) : l'ombre de maintenant, à l'heure du téléphone, recalculée tous les 5 minutes. C'est la proposition de la spec du relief (§ 13), qui l'a reprise le même jour. Page, bande 15 : 16-ombre-A (« Choix 17 a », à 13:55) et 16-ombre-A-nuit (« Choix 17 a · la nuit », « Soleil couché ») ; 16-ombre-B retirée, et avec elle, dans `make_pages.py`, l'action « Maintenant » et la ligne « Heure choisie » de la section de l'ombre (`legend_blocks`), qui ne servaient qu'à elle. |
+| 18. L’interrupteur « Couverture » hors ligne : « a, renommer en « Zones enregistrées » » | Spec § 3.7 (« Le nom ») : l'interrupteur du panneau « Hors ligne… » devient « Zones enregistrées », sous-titre inchangé, et l'aide de « Cartes et calques » (`maps_help_text`) change avec lui ; « Couverture » ne nomme plus que le favori. Page, bande 16 : 17-hors-ligne-zones-enregistrees (« Choix 18 a » ; l'étiquette tient de nouveau sur une ligne). |
+| 19. Bandeau du risque d’avalanche : « a, le risque dans la légende » | Spec § 3.6 : quand la pastille « Légende » est là, le bandeau de la couche « Risque d'avalanche » ne se montre pas ; ses lignes et son action « Bulletin » sont dans la section du risque ; seul calque de données à l'écran, le risque garde son bandeau, sans pastille. Le § 7 (point 7) le dit aussi et le § 6 (P41.12.1) le teste. Page, bande 17 : 18-bandeau-A (« Choix 19 a ») ; 18-bandeau-B retirée, et avec elle la fonction `avalanche_band` de `make_pages.py`, qui ne dessinait que ce bandeau. |
+| 20. Zones ou risque au-dessus : « pas de choix — Selon l'ordre des calques, comme tout les cartes / calques » | Spec § 3.7 (« L'ordre ») : aucun ordre imposé ; les zones de quiétude, le risque et le réseau se placent selon l'ordre de la pile, que l'utilisateur règle comme pour toute carte ou tout calque ; l'ordre du tableau n'est qu'un ordre de départ (l'ombre au-dessus de tout, qui garde la règle de la spec du relief, puis les zones, le risque, le réseau et OpenStreetMap) ; changé, il fait du favori un favori modifié ; la carte, la légende et les crédits suivent la pile. § 3.1 : l'interrupteur de « Cartes disponibles » ajoute le calque en haut de la pile, comme toute carte (`LayerStack.add`), sous l'ombre du soleil quand elle est là ; § 3.6 : les sections de la légende dans l'ordre de la pile. Vérifié dans le code que l'utilisateur règle déjà l'ordre de toute carte et de tout calque : « Ordre » et ses flèches ↑ ↓ dans la fiche du calque (`LayerSheet.kt`), la poignée de sa ligne, glissée, dans « Cartes et calques » (`StackRows.kt`, « Faire glisser pour changer l'ordre »), et un favori dont l'ordre a changé devient un favori modifié (`MapsRootPanel.kt` : « Ordre des cartes changé », « Mettre à jour », « Nouveau… »). L'image : 19-ordre-B devient 19-ordre-change (« Réponse 20 · ordre changé ») : la même carte, le risque monté au-dessus des zones par l'utilisateur, avec ses crédits et sa légende, dite comme un ordre changé et non plus comme une variante ; 14-favori-couverture-carte porte « Réponse 20 · ordre de départ » ; la bande 2 le dit. `compose_captures.py` ne change que dans ses commentaires ; dans `make_pages.py`, la constante des crédits `COUV_CREDITS_B` devient `COUV_CREDITS_MOVED`. |
+| 21. Un groupe ou deux : « a, un seul groupe » | Spec § 3.1 (« Un seul groupe ») : « Données ouvertes » réunit les quatre calques que ToolMap dessine ; tant que le risque et l'ombre ne sont pas dans l'application, le groupe n'a que les deux lignes de cette spec. Page, bande 1 : 02-cartes-disponibles-un-groupe (« Choix 21 a ») et 02-cartes-disponibles-A (« Choix 8 a, 1 a », dont la légende dit maintenant qu'avec le risque et l'ombre le groupe a quatre lignes). La spec du relief a repris le même jour le nom « Ombre du soleil » et sa ligne dans « Données ouvertes », avec « Calculée sur le téléphone » (son § 13) : la spec, la page et `questions.md` ne disent plus « nom proposé ». La spec de la pente est à aligner (plus bas). |
+| Notes 8, 9 et 10 : « a, oui, c’est bon » | Les trois écrans nouveaux sont validés avec les choix faits pour les dessiner : spec § 3.7 (favori « Couverture », note 8), § 3.6 (pastille « Légende », note 9) et § 4.8 (ligne du réseau au point central, note 10). Les bandes 2, 3 et 6 de la page disent « validé » au lieu de « à valider », et leurs étiquettes « Note 8 · validé » (14-favori-couverture-liste et -carte), « Note 9 · validé » (15-legende), « Note 10 · validé » et « Note 10 · options validées » (les trois 05). Au § 6, P41.12.1, P41.12.8 et P41.12.11 n'attendent plus de validation. |
+
+- **Les étiquettes** des choix tranchés disent le choix, comme celles des autres bandes depuis le § 15
+  (« Choix 17 a », « Choix 18 a », « Choix 19 a », « Choix 21 a »), et non plus « Q 17 · A · recommandé » ; les
+  variantes non retenues sont retirées de `img/`, comme au § 15 ; les autres images gardent leur nom. Vérifié sur les
+  60 figures de la page (39 aperçus, 21 captures) : aucune étiquette ni aucun nom ne dépasse.
+- **Les crédits et les légendes sous les images** : dans la page du commit `5fefe49`, cinq lignes de crédits passaient
+  à la ligne juste après « © » (« données © » en fin de ligne, « contributeurs OpenStreetMap » au début de la
+  suivante : 02-cartes-disponibles-A et -un-groupe, 03-reseau-carte-A-montagne et deux captures), et quatre légendes
+  coupaient un nombre de son unité (« 37 tuiles », « 31 tuiles » et « 2,5 Mo » dans 04-fiche-reseau-calculer-ici,
+  05-point-central-pas-calcule et 10-enregistrer-zone-A, « 1.94 km » sous une capture) ; trouvé en relisant
+  19-ordre-change, dont la légende cite les crédits de la carte, puis 02-cartes-disponibles-un-groupe (« 2200 » en fin
+  de ligne, « m » au début de la suivante). La page met maintenant une espace insécable après « © », comme elle le
+  fait déjà à l'intérieur des guillemets et devant « : ; ? ! », et, sous les images, entre un nombre et son unité
+  (`nb()`, `pages_core.py`) : mesuré dans le navigateur, plus aucune de ces coupures.
+
+**Rendu** : 17 bandes, 39 PNG, 45,2 Mo à la sortie du navigateur, 14,8 Mo après réduction ; `--check` : 0 pixel changé
+dans les couleurs imposées des 39 images, pire bloc de 6 × 6 px à 6,0 (02-cartes-disponibles-A-sombre,
+07-quietude-carte-A, 08-fiche-zone-menu et 15-legende-sombre ; 6 au plus visé) ; rendu 6 s, réduction 327 s. Comparés
+pixel par pixel aux rendus de la page du commit `5fefe49` (avant réduction), les 38 images gardées ont toutes changé.
+12 ont un HTML changé par ces réponses (étiquette, légende sous l'image ou écran) : 02-cartes-disponibles-A et
+-un-groupe, les trois 05, 14-favori-couverture-liste et -carte, 15-legende, 16-ombre-A et -A-nuit,
+17-hors-ligne-zones-enregistrees (50 px CSS de moins : l'étiquette sur une ligne, la légende plus courte) et
+18-bandeau-A (son écran ne diffère que par le numéro de deux chemins de découpe). 24 autres n'ont changé que par les
+espaces insécables de leurs crédits ou de leur légende ; seules 03-reseau-carte-A-montagne (une ligne de crédits de
+plus), 04-fiche-reseau-calculer-ici et 10-enregistrer-zone-A y changent de mise en ligne. Les deux dernières,
+11-membre-sans-reseau et 13-calage-arcep, ont le même HTML qu'au commit `5fefe49` ; comme les autres, elles sont
+placées autrement dans la page, d'une fraction de pixel (deux images retirées, des légendes plus longues ou plus
+courtes), et leur lissage change un peu. 19-ordre-change est la seule image nouvelle.
+
+**Reproduction** : relancés de zéro (tuiles d'altitude en cache ; 86 s pour les grilles des quatre vues, 12 s pour
+l'itinéraire et les fonds, puis la page, le rendu et la réduction, 324 s en tout), les grilles, l'itinéraire,
+`figures.json`, les 16 fichiers d'`assets/` qu'écrivent les scripts (15 par `compose_captures.py`, la capture de P30
+par `make_pages.py`), `index.html` et les 39 PNG redonnent les mêmes octets ; seul le temps de calcul noté dans les
+grilles change. Les trois images du calage (`P41_CALIB`) et les deux morceaux d'interface ne sont pas refaits.
+
+**Rien de privé** : aucune adresse, aucun nom d'utilisateur ni chemin du poste dans les fichiers changés (rapport,
+questions, spec, mode d'emploi, page et scripts) ; aucune métadonnée dans les 39 PNG ; les positions montrées sont
+celles, simulées, des captures de l'émulateur.
+
+**À accorder (pour la session principale)**
+
+- **Avec p41-pente-zone** (sa spec telle qu'elle est sur sa branche, commit `2dc31bc` du 2026-12-09) : son § 5.6 range
+  le risque d'avalanche dans un groupe « Calculées par ToolMap », qui devient « Données ouvertes » (choix 21 a) ; son
+  bandeau ne se montre pas quand la pastille « Légende » est là (choix 19 a ; son § 5.12 laissait ce point à cette
+  conception) ; son § 5.13 attend la réponse 20 pour la place des zones de quiétude face au risque et cite l'image
+  `19-ordre-B` : aucun ordre imposé, l'image est devenue `19-ordre-change`. Sa règle « à l'ajout » (le risque sous les
+  couches du relief et au-dessus de toutes les autres) est celle de toute carte ajoutée (spec § 3.1).
+- **Avec p41-relief** : rien de plus ; sa spec (commit `dca0d5c` de sa branche, 2026-12-12) a repris les choix 17 a et
+  21 a, le nom « Ombre du soleil » et sa ligne au catalogue.
+- **Le troisième favori fourni** : l'ADR nouveau qui remplace l'ADR-069 sur ce point (§ 7, point 6), à écrire par la
+  session principale.
+- **Les crédits courts** « Météo-France » (risque d'avalanche) et « Mapzen » (ombre du soleil), pris ici, à confirmer
+  par les specs de ces calques (§ 15.3, point 6).
+- **La branche de conception** a avancé depuis la fusion du § 16 (commits `3317c4d`, `33e07eb` et `e6f69f4` : journal,
+  plan et choix de l'utilisateur, dont ces réponses) ; elle n'est pas fusionnée ici : rien ne le demande.
+
 **Ce qui reste**
 
-- Les réponses de l'utilisateur aux questions 17 à 21, et sa validation des trois écrans nouveaux (bandes 2, 3 et 6)
-  avec les choix faits pour les dessiner : la session principale les met sur la prochaine page de choix.
 - Les deux captures du § 15.4, que la session principale prendra sur l'émulateur du poste quand sa mémoire le
   permettra (elle préviendra), puis les aperçus 09 et 12 refaits sur elles.
-- Les points à accorder du § 15.3, avec les sessions de la pente et du relief.
-- Rien ne change plus avant les réponses de l'utilisateur ; pas de code avant l'ordre de la session principale.
+- Les points à accorder, plus haut.
+- Pas de code avant l'ordre de la session principale.
 
-Conception prête, en attente des choix
+Conception prête, choix reçus

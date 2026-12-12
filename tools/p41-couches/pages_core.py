@@ -1,7 +1,7 @@
 """Drawing helpers of the previews made on the real captures (make_pages.py): texts placed by their baseline in the
 pixels of a capture (Roboto, Material 3 sizes), icons, crops of captures, switches, legend pills, the invented quiet
 zones and the lines of the map."""
-import html, json, math, os, sys
+import html, json, math, os, re, sys
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -51,12 +51,16 @@ ST = {
 NB = "\u00a0"
 
 
-def nb(s):
-    """French spacing: no break inside « » nor before : ; ? !"""
-    s = str(s).replace("« ", "«" + NB).replace(" »", NB + "»")
+UNIT = re.compile(r"(\d) (?=(?:m|km|%|°|Mo|Ko|Go|px|dp|h|min|s|tuiles|cases|PNG)(?!\w))")
+
+
+def nb(s, units=False):
+    """French spacing: no break inside « » nor before : ; ? !, nor after © (« © OSM », « © contributeurs »); with
+    units (the text under the images), nor between a number and its unit (« 2200 m », « 37 tuiles », « 2,5 Mo »)"""
+    s = str(s).replace("« ", "«" + NB).replace(" »", NB + "»").replace("© ", "©" + NB)
     for p in (" :", " ;", " ?", " !"):
         s = s.replace(p, NB + p[1])
-    return s
+    return UNIT.sub(lambda m: m.group(1) + NB, s) if units else s
 
 
 def e(s):

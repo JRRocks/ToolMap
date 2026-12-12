@@ -29,7 +29,7 @@ CPE, CPE_D = CAPS + "carte-position-eteinte.jpg", CAPS + "carte-position-eteinte
 CHAM, CHAM_D = AS + f"chamonix-{OP}-A.jpg", AS + f"chamonix-{OP}-A-sombre.jpg"  # with the network layer
 COUV, COUV_D = AS + "couverture-A.jpg", AS + "couverture-A-sombre.jpg"  # the favourite under its quiet zones
 SUN_1300, SUN_1355 = AS + "ombre-1300.png", AS + "ombre-1355.png"  # its layer of the sun, over the zones
-RISK = AS + "risque-avalanche.png"  # its avalanche risk alone: question 20 B lays it over the zones
+RISK = AS + "risque-avalanche.png"  # its avalanche risk alone: over the zones once moved up (19-ordre-change)
 CARTE = CAPS + "carte.jpg"  # OpenStreetMap at Chamonix, 1:42,071: the quiet zones
 # The UI of two captures, without their map: cut out once by hand (no script makes them; this file only reads them).
 UI_SHEET, UI_COND = AS + "ui-fiche-calque.png", AS + "ui-conditions.png"
@@ -160,15 +160,16 @@ def antennas(limit=2168, shapes=CH_BOXES, base=None):
 def sun_over(src, clip):
     """A layer of the favourite drawn as a picture of the whole screen (compose_captures.py): the shadow of the sun
     (ombre-<hour>.png), over every map, quiet zones included (answer 9 b of p41-relief: « tout au-dessus »), or the
-    avalanche risk (risque-avalanche.png, question 20 B); under the chrome: cut out as the zones are."""
+    avalanche risk (risque-avalanche.png, moved up by the user: 19-ordre-change); under the chrome: cut out as the
+    zones are."""
     cid, d = clip_def(clip)
     return svg(f'{d}<g clip-path="url(#{cid})"><image href="{src}" x="0" y="0" width="1080" height="2400"/></g>')
 
 
 def couverture_map(base, dark=False, sheet_top=None, with_pill=True, sun=SUN_1300, risk_on_top=False):
-    """The favourite « Couverture » on the map of Chamonix, in the order proposed (question 20 A): the composed layers
+    """The favourite « Couverture » on the map of Chamonix, in its starting order (answer 20): the composed layers
     (network, avalanche), the quiet zones over them, the layer of the sun over everything (none at night), the
-    antennas, the pill « Légende »; sheet_top: the top of a sheet over the map (clip). risk_on_top (question 20 B):
+    antennas, the pill « Légende »; sheet_top: the top of a sheet over the map (clip). risk_on_top (19-ordre-change):
     the risk over the zones, base being the map with the network only (chamonix-<op>-A.jpg)."""
     shapes = CHROME["carte-position-eteinte"] + [RING, pill_rect(PILL_CH)]
     if sheet_top is not None:
@@ -609,11 +610,12 @@ def centre_menu(net_text, menu_items=None):
 
 
 def figs_point_central():
-    band("7, 10", "Au point central : la ligne du réseau et ses options (écran nouveau, à valider)",
+    band("7, 10", "Au point central : la ligne du réseau et ses options (écran nouveau, validé)",
          "Choix 10 b, avec la note de l'utilisateur : « b, la ligne du réseau seule — cliquable pour plus d'option "
          "comme réseau le plus proche ». Le menu réel du point central (appui sur l'anneau du centre), à L'Alpe d'Huez, "
          "sur OpenStreetMap avec le réseau calculé : la station est couverte, Free et tous les réseaux y sont « bon ». "
-         "<b>Choix faits ici, à valider</b> : la ligne dans le bloc du haut, sous le relief, avec ▾ comme « DD ▾ » "
+         "<b>Validé</b> par l'utilisateur le 12 décembre (note 10 : « a, oui, c’est bon »), avec les choix faits pour "
+         "le dessiner : la ligne dans le bloc du haut, sous le relief, avec ▾ comme « DD ▾ » "
          "(pas de rangée de plus) ; ses trois options : « Réseau le plus proche », <b>« Tous les opérateurs ici »</b> "
          "(une ligne par opérateur, au lieu de l'opérateur choisi et de tous les réseaux) et « Réseau affiché… » (le "
          "panneau du calque) ; avant tout calcul, « Réseau pas encore calculé ici » et « Calculer ici » avec le poids.")
@@ -621,14 +623,14 @@ def figs_point_central():
            "Partager / Ouvrir avec.", cr=credit("osm"))
     base = img(AM) + legend_pill(PILL_AM)
     net = "Free : bon · tous les réseaux : bon"
-    fig("05-point-central-ligne", [reco("Note 10 · à valider")],
+    fig("05-point-central-ligne", [reco("Note 10 · validé")],
         "Une ligne de plus dans le bloc du haut, sous le relief : le réseau <b>au point central</b> (l'opérateur "
         "choisi, puis tous les réseaux), avec ▾ : elle s'ouvre comme « DD ▾ ». Pas de rangée de plus dans le menu.",
         base + centre_menu(net), cr=credit("osm", "net"))
     items = [("near_me", "Réseau le plus proche", False), ("signal_cellular_alt", "Tous les opérateurs ici", False),
              ("tune", "Réseau affiché…", False)]
     n = CEN["nearest"]
-    fig("05-point-central-options", [reco("Note 10 · options · à valider")],
+    fig("05-point-central-options", [reco("Note 10 · options validées")],
         f"Un appui sur la ligne ouvre ses options. <b>Réseau le plus proche</b> cherche, à partir du point central "
         f"(pas de la position GPS), la case la plus proche où l'opérateur passe au moins « moyen », et lance « Aller "
         f"vers » sur elle (le guidage existant) ; ici, à L'Alpe d'Huez, c'est le point même : « Bon ici ». Au-dessus "
@@ -639,7 +641,7 @@ def figs_point_central():
         base + centre_menu(net, items), cr=credit("osm", "net"))
     w = CW["alpemenu"]
     calc = [("calculate", f"Calculer ici · ≈ {fr(w['mb'])} Mo", False), ("tune", "Réseau affiché…", False)]
-    fig("05-point-central-pas-calcule", [reco("Note 10 · à valider"), reco("Choix 7 a · pas encore calculé")],
+    fig("05-point-central-pas-calcule", [reco("Note 10 · validé"), reco("Choix 7 a · pas encore calculé")],
         f"Le même endroit avant tout calcul (le calque est dans la pile, rien n'est dessiné). La ligne dit « Réseau pas "
         f"encore calculé ici » ; ses options proposent <b>Calculer ici</b>, avec le poids : les altitudes de l'écran et "
         f"de 30 km autour ({w['tiles']} tuiles, {fr(w['mb'])} Mo), effacées après le calcul. Ensuite, le menu devient "
@@ -1255,7 +1257,7 @@ VIGN_NOW_D = f"Vignettes : {_TH_PISTES}, {_TH_REST}."
 _NEW = f"« Réseau mobile » : réseau calculé, {NET} ; « Zones de quiétude de la faune » : zones inventées"
 VIGN = f"Vignettes : {_TH_SNOW}, {_TH_REST} ; {_NEW}."
 VIGN_D = f"Vignettes : {_TH_PISTES}, {_TH_REST} ; {_NEW}."
-# question 21 A: the list scrolled by a row, the top of the thumbnail of Traces_ski_yeti_api still shows under
+# choice 21 a: the list scrolled by a row, the top of the thumbnail of Traces_ski_yeti_api still shows under
 # « Autres cartes »; the two layers of the other sessions are drawn on white, as in the rows of the favourite
 # (compose_captures.py). Their sources without the name of the layer again (« « Risque d'avalanche » : bulletin… »).
 AVAL_SRC = AVAL.split(" : ", 1)[1]
@@ -1266,22 +1268,18 @@ VIGN_ONE = (f"Vignettes : {_TH_SNOW}, {_TH_REST} ; {_NEW} ; « Risque d'avalanch
 
 def figs_available():
     band("8, 1, 21", "Où l'on ajoute ces calques : « Cartes disponibles »",
-         "Choix 8 a (un groupe « Données ouvertes ») et 1 a (un calque « Réseau mobile », deux modes). La vraie page "
-         "« Cartes disponibles ▸ Calques ». Le groupe nouveau <b>« Données ouvertes »</b> vient après les cartes IGN, "
-         "ses lignes faites comme les autres : vignette, nom, zooms, interrupteur, ⋮. Les interrupteurs sont éteints "
-         "(rien n'est encore dans la pile) : l'en-tête garde son compte de calques allumés. « Autres cartes » descend "
-         "d'autant ; la liste défile, le bouton flottant reste. <b>Question 21 : un groupe ou deux.</b> La session "
-         "p41-pente-zone range sa couche « Risque d'avalanche » dans un groupe nouveau « Calculées par ToolMap » (sa "
-         "spec § 5.6, son aperçu 17-catalogue) ; la session p41-relief ne met l'ombre dans aucun groupe (son calque "
-         "vient avec l'outil « Soleil et vue » et, hors de l'outil, avec le favori « Couverture »). Proposé ici : "
-         "l'ombre a aussi sa ligne au catalogue, sous le nom proposé « Ombre du soleil » (votre note 9 ; à accorder "
-         "avec p41-relief), pour la remettre dans une pile d'où on l'a ôtée. <b>A</b> (recommandé) : un seul groupe, "
-         "« Données ouvertes », pour les quatre calques (image 02-cartes-disponibles-un-groupe) ; <b>B</b> : deux "
-         "groupes, « Données ouvertes » pour le réseau et les zones (image 02-cartes-disponibles-A) et « Calculées par "
-         "ToolMap » pour le risque et l'ombre (image 17-catalogue de p41-pente-zone, où l'ombre est sous le "
-         "risque). Pourquoi A : un groupe de moins à ouvrir, quatre calques dessinés de la même façon par ToolMap à "
-         "partir de données ouvertes (l'en-tête le dit déjà), et votre mot sur le relief : « il faudra travail sur "
-         "les menus pour ne pas encombré les options ».")
+         "Choix 8 a (un groupe « Données ouvertes »), 1 a (un calque « Réseau mobile », deux modes) et 21 a (un seul "
+         "groupe pour les quatre calques que ToolMap dessine). La vraie page « Cartes disponibles ▸ Calques ». Le "
+         "groupe nouveau <b>« Données ouvertes »</b> vient après les cartes IGN, ses lignes faites comme les autres : "
+         "vignette, nom, zooms, interrupteur, ⋮. Les interrupteurs sont éteints (rien n'est encore dans la pile) : "
+         "l'en-tête garde son compte de calques allumés. « Autres cartes » descend d'autant ; la liste défile, le "
+         "bouton flottant reste. Un interrupteur allumé ajoute le calque en haut de la pile, comme toute carte ou tout "
+         "calque, sous l'ombre du soleil quand elle est là ; l'utilisateur le déplace ensuite comme il veut (réponse "
+         "20, bande 2). Avec la couche « Risque d'avalanche » de p41-pente-zone et le calque du soleil de p41-relief, "
+         "le groupe a quatre lignes (image 02-cartes-disponibles-un-groupe) ; l'ombre y a sa ligne, sous le nom "
+         "« Ombre du soleil » (votre note 9 ; accordé depuis par la spec de p41-relief), pour la remettre dans une "
+         "pile d'où on l'a ôtée. La spec de la pente, qui rangeait le risque dans un groupe à part, « Calculées par "
+         "ToolMap » (§ 5.6), est à accorder avec ce choix.")
     capfig("cartes-disponibles-calques.jpg", [NOW],
            "Aujourd'hui : groupes OpenStreetMap, IGN et « Autres cartes », quatre calques allumés (« 4 calques ») ; "
            "la capture a été prise avec « Rando Hiver » sur le SCAN 25, d'où « Fond : IGN SCAN 25 Touristique ».",
@@ -1290,13 +1288,14 @@ def figs_available():
            "En thème sombre, sur une installation neuve : IGN Pentes seul allumé (« 1 calque ») ; titres de "
            "groupe sarcelle.", cr=VIGN_NOW_D)
     zones = lambda dark: (lambda x, y: zones_thumb(x, y, 126, dark))  # noqa: E731
-    fig("02-cartes-disponibles-A", [reco("Choix 8 a, 1 a"), alt("Q 21 · B")],
+    fig("02-cartes-disponibles-A", [reco("Choix 8 a, 1 a")],
         "Deux lignes, « Réseau mobile » (ses modes, Auto, calculé et carte de l'ARCEP, sont dans sa fiche, images 04) "
         "et « Zones de quiétude de la faune ». Les sources sont sous le titre du groupe, comme « © IGN · "
         "data.geopf.fr ». Pas de poids à droite du groupe ni de ligne « … sur l'appareil » tant que rien n'est "
         "stocké, comme l'application le fait déjà. Toujours « 4 calques » : SnowBase, Pistes, IGN Pentes, Traces, "
-        "sur OpenStreetMap (« Fond : OpenStreetMap »), comme dans toutes les images. Avec B (question 21), le risque "
-        "et l'ombre seraient dans un autre groupe, « Calculées par ToolMap ».",
+        "sur OpenStreetMap (« Fond : OpenStreetMap »), comme dans toutes les images. Tant que le risque d'avalanche et "
+        "l'ombre du soleil ne sont pas dans l'application, le groupe n'a que ces deux lignes ; avec eux, il en a "
+        "quatre (image 02-cartes-disponibles-un-groupe).",
         catalog(False, [(net_thumb(False), "Réseau mobile", 1), (zones(False), "Zones de quiétude de la faune", 2)]),
         cr=VIGN)
     fig("02-cartes-disponibles-A-sombre", [reco("Thème sombre")],
@@ -1306,16 +1305,16 @@ def figs_available():
     pic = lambda name: (lambda x, y: img(AS + name, x, y, 126, 126, "border-radius:21px"))  # noqa: E731
     on_phone = "Calculée sur le téléphone"
     # scrolled by a row of three lines and its divider (199 + 3 px): the card ends 6 px above the floating button
-    fig("02-cartes-disponibles-un-groupe", [reco("Q 21 · A · recommandé")],
-        "<b>A</b> : un seul groupe, « Données ouvertes », pour les quatre calques que ToolMap dessine : « Réseau "
-        "mobile », « Zones de quiétude de la faune », « Risque d'avalanche » et « Ombre du soleil » (nom proposé). "
-        "Sous le titre, toutes leurs sources (ANFR, ARCEP, Biodiv'Sports, Météo-France et le relief de Mapzen), puis "
-        "« dessinées par ToolMap ». Le risque garde sa troisième ligne, « Calculée sur le téléphone », comme dans "
-        "17-catalogue (p41-pente-zone) et avec B : elle tient la place du poids sur l'appareil, qu'une couche "
+    fig("02-cartes-disponibles-un-groupe", [reco("Choix 21 a")],
+        "Un seul groupe, « Données ouvertes », pour les quatre calques que ToolMap dessine : « Réseau mobile », "
+        "« Zones de quiétude de la faune », « Risque d'avalanche » et « Ombre du soleil » (nom accordé avec "
+        "p41-relief). Sous le titre, toutes leurs sources (ANFR, ARCEP, Biodiv'Sports, Météo-France et le relief de "
+        "Mapzen), puis « dessinées par ToolMap ». Le risque garde sa troisième ligne, « Calculée sur le téléphone », "
+        "comme dans 17-catalogue (p41-pente-zone) : elle tient la place du poids sur l'appareil, qu'une couche "
         "calculée n'a jamais ; l'ombre, calculée elle aussi, a la même. Zooms 0 à 20 pour le risque, comme dans sa "
-        "spec, et ici pour l'ombre, en attendant la sienne. La liste est défilée d'une ligne : « Cartes "
-        "OpenStreetMap » est passé sous les onglets, « Ombre du soleil » est entière au-dessus du bouton flottant, "
-        "« Autres cartes » passe dessous.",
+        "spec, et ici pour l'ombre, que la spec du relief ne dit pas encore. La liste est défilée d'une ligne : "
+        "« Cartes OpenStreetMap » est passé sous les onglets, « Ombre du soleil » est entière au-dessus du bouton "
+        "flottant, « Autres cartes » passe dessous.",
         catalog(False, [(net_thumb(False), "Réseau mobile", 1), (zones(False), "Zones de quiétude de la faune", 2),
                         (pic("vignette-avalanche.png"), "Risque d'avalanche", 1, "Zooms 0 à 20", on_phone),
                         (pic("vignette-ombre.png"), "Ombre du soleil", 1, "Zooms 0 à 20", on_phone)],
@@ -1494,15 +1493,16 @@ def favourites_sheet():
 
 
 # the short credits name the copyrights of the visible layers from the bottom of the stack up, each name once
-# (Credits.short, MapScreen): so they follow the order of question 20
+# (Credits.short, MapScreen): so they follow the order of the stack, which the user sets (answer 20): the starting
+# order of the favourite, then the risk moved up over the zones (19-ordre-change)
 COUV_CREDITS = "© OSM · ANFR · Météo-France · Mapzen · Biodiv'Sports"
-COUV_CREDITS_B = "© OSM · ANFR · Biodiv'Sports · Météo-France · Mapzen"
-COUV_TABLE = """<table class="fav"><caption>Le favori « Couverture », du dessus vers le dessous de la pile, dans l'ordre
-proposé (question 20, A)</caption>
+COUV_CREDITS_MOVED = "© OSM · ANFR · Biodiv'Sports · Météo-France · Mapzen"
+COUV_TABLE = """<table class="fav"><caption>Le favori « Couverture », du dessus vers le dessous de la pile, dans son
+ordre de départ (réponse 20 : l'utilisateur le change comme pour toute carte)</caption>
 <tr><th>Calque</th><th>Données et réglages</th><th>Opacité, couleurs</th><th>Conditions d'affichage</th></tr>
-<tr><td>Ombre du soleil (nom proposé ; le « calque du soleil » de la session p41-relief)</td><td>relief Mapzen ;
+<tr><td>Ombre du soleil (le « calque du soleil » de la session p41-relief)</td><td>relief Mapzen ;
 l'ombre de maintenant, à l'heure du téléphone, recalculée tous les 5 minutes, et le soleil de face avec elle
-(question 17) ; au-dessus de tout (votre réponse 9 b à la session relief)</td>
+(choix 17 a) ; au départ, au-dessus de tout (votre réponse 9 b à la session relief)</td>
 <td>100 %, Normal ; ombre #23395B à 46 %, soleil de face #F5B041 jusqu'à 34 %</td><td>celles de sa spec</td></tr>
 <tr><td>Zones de quiétude de la faune</td><td>Biodiv'Sports ; le mois en cours, toutes les pratiques, alerte à
 l'entrée éteinte (choix 4 a, 5 a, 12 a)</td><td>100 %, Normal</td><td>tous les zooms, toutes altitudes</td></tr>
@@ -1517,48 +1517,51 @@ altitudes</td></tr>
 
 
 def figs_couverture():
-    band("8, 20", "Le favori « Couverture » (écran nouveau, à valider)",
+    band("8, 20", "Le favori « Couverture » (écran nouveau, validé)",
          "Note de l'utilisateur à la question 8 : « Crée moi un nouveau groupe de carte en favorie en plus de été et "
          "hiver, et nomme le couverture, il prendra en compte tout les nouveautés mis en place ». Un troisième favori "
          "fourni, à côté de « Rando été » et « Rando Hiver » : OpenStreetMap et les quatre calques de données, avec "
          "leurs réglages (tableau). Sur Chamonix, le 9 décembre 2026 à 13:00 ; le bulletin d'avalanche est celui des "
-         "aperçus de p41-pente-zone (niveau 2 sous 2200 m, toutes les pentes de l'écran sont plus bas). <b>Choix faits "
-         "ici, à valider</b> : le fond <b>OpenStreetMap</b> ; la règle « toutes les nouveautés » (une conception "
-         "future qui ajoute un calque de données l'ajoute au favori, et sa spec le dit ; un favori que vous avez "
-         "modifié garde vos changements) ; les réglages du tableau. <b>L'ordre est proposé, pas décidé (question "
-         "20)</b> : l'ombre sur tout dans les deux cas (votre réponse 9 b à la session relief : « b, tout "
-         "au-dessus ») ; <b>A</b> (recommandé), les zones de quiétude au-dessus du risque d'avalanche, qui, à 78 %, "
-         "cacherait leurs points et leurs bords (image 14-favori-couverture-carte) ; <b>B</b>, le risque au-dessus des "
-         "zones, l'ordre de la spec de p41-pente-zone (§ 5.13 : sous les couches du relief, au-dessus de toutes les "
-         "autres ; image 19-ordre-B). L'ADR-069 limite les favoris fournis à deux : un troisième demande un nouvel "
-         "ADR (rapport § 15.3).", note=COUV_TABLE)
+         "aperçus de p41-pente-zone (niveau 2 sous 2200 m, toutes les pentes de l'écran sont plus bas). <b>Validé</b> "
+         "par l'utilisateur le 12 décembre (note 8 : « a, oui, c’est bon »), avec les choix faits pour le dessiner : "
+         "le fond <b>OpenStreetMap</b> ; la règle « toutes les nouveautés » (une conception future qui ajoute un "
+         "calque de données l'ajoute au favori, et sa spec le dit ; un favori que vous avez modifié garde vos "
+         "changements) ; les réglages du tableau. <b>L'ordre n'est pas imposé</b> (réponse 20 : « pas de choix — Selon "
+         "l'ordre des calques, comme tout les cartes / calques ») : celui du favori n'est qu'un ordre de départ, "
+         "l'ombre sur tout (votre réponse 9 b à la session relief : « b, tout au-dessus »), puis les zones de "
+         "quiétude, le risque d'avalanche et le réseau (image 14-favori-couverture-carte). Vous le changez comme pour "
+         "toute carte ou tout calque (« Ordre » dans la fiche du calque, ou en faisant glisser sa poignée dans "
+         "« Cartes et calques ») ; le favori est alors modifié (« Ordre des cartes changé », « Mettre à jour », "
+         "« Nouveau… »), et la carte, la légende et les crédits suivent la pile (image 19-ordre-change). L'ADR-069 "
+         "limite les favoris fournis à deux : un troisième demande un nouvel ADR (rapport § 15.3).", note=COUV_TABLE)
     capfig("cartes-et-calques-calque-masque.jpg", [NOW], "« Cartes et calques » aujourd'hui : les puces des deux "
            "favoris fournis, la pile, « Enregistrer comme favori… », « Cartes disponibles », « Hors ligne… ».",
            cr=credit("osm_ign"))
     sheet, top = favourites_sheet()
-    fig("14-favori-couverture-liste", [reco("Note 8 · à valider")],
+    fig("14-favori-couverture-liste", [reco("Note 8 · validé")],
         "La puce <b>« Couverture »</b>, choisie, après « Rando été » et « Rando Hiver » ; sa vignette est celle de la "
         "plus haute carte de la pile qui n'est pas un calque (comme pour toute puce : <code>coverOf</code>), ici son "
         "fond, OpenStreetMap. Le bandeau dit « Couverture · 5 cartes », « 5 dessinées au zoom 16 » ; la pile, du "
-        "dessus vers le dessous, dans l'ordre proposé (question 20, A) : ombre du soleil, zones de quiétude, risque "
+        "dessus vers le dessous, dans son ordre de départ (réponse 20) : ombre du soleil, zones de quiétude, risque "
         "d'avalanche, réseau mobile, OpenStreetMap, chacun avec sa vignette cerclée de turquoise (dessiné à ce zoom). "
         "Pas d'« Enregistrer comme favori… » : la pile est le favori, inchangé.",
         img(COUV_LIST) + couverture_map(COUV_LIST, sheet_top=top) + sheet, cr=credit("couverture"))
-    fig("14-favori-couverture-carte", [reco("Note 8 · à valider"), reco("Q 20 · A · recommandé")],
-        "La carte, dans l'ordre proposé (question 20, A) : le réseau (bleu pâle, « Produit »), le risque d'avalanche "
-        "sur les pentes de 30° et plus (niveau 2, jaune), les zones de quiétude au-dessus de lui, puis, sur tout, "
-        "l'ombre du relief à 13:00 (bleu-gris) et le soleil de face (orange) ; les antennes ; une seule pastille, "
-        "« Légende » (image 15). En haut à gauche, la zone active garde ses points et son bord sur le jaune du risque. "
-        "En bas à gauche, les crédits de la carte, montrés 4 s au changement de cartes : les sources des calques après "
-        "OSM (celles du risque et de l'ombre viennent de leurs specs).",
+    fig("14-favori-couverture-carte", [reco("Note 8 · validé"), reco("Réponse 20 · ordre de départ")],
+        "La carte, dans l'ordre de départ du favori (réponse 20) : le réseau (bleu pâle, « Produit »), le risque "
+        "d'avalanche sur les pentes de 30° et plus (niveau 2, jaune), les zones de quiétude au-dessus de lui, puis, "
+        "sur tout, l'ombre du relief à 13:00 (bleu-gris) et le soleil de face (orange) ; les antennes ; une seule "
+        "pastille, « Légende » (image 15). En haut à gauche, la zone active garde ses points et son bord sur le jaune "
+        "du risque. En bas à gauche, les crédits de la carte, montrés 4 s au changement de cartes : les sources des "
+        "calques après OSM, du bas de la pile vers le haut (celles du risque et de l'ombre viennent de leurs specs).",
         couverture_map(COUV) + map_credits(COUV_CREDITS), cr=credit("couverture"))
-    fig("19-ordre-B", [alt("Q 20 · B")],
-        "<b>B</b> : le risque d'avalanche au-dessus des zones de quiétude, l'ordre de la spec de p41-pente-zone "
-        "(§ 5.13 ; l'ombre reste sur tout). En haut à gauche, le jaune du risque, à 78 % sur les versants du bulletin, "
-        "couvre les points de la zone active et son bord là où les pentes dépassent 30° ; en bas à droite, le "
-        "pointillé de la zone d'une autre saison se perd dans la pente. Les crédits de la carte suivent la pile, du "
-        "bas vers le haut : « © OSM · ANFR · Biodiv'Sports · Météo-France · Mapzen ». Le reste ne change pas.",
-        couverture_map(CHAM, risk_on_top=True) + map_credits(COUV_CREDITS_B), cr=credit("couverture"))
+    fig("19-ordre-change", [reco("Réponse 20 · ordre changé")],
+        "Le même favori après un changement d'ordre : l'utilisateur a monté le risque d'avalanche au-dessus des zones "
+        "de quiétude (l'ombre reste sur tout). La carte suit la pile : en haut à gauche, le jaune du risque, à 78 % "
+        "sur les versants du bulletin, couvre les points de la zone active et son bord là où les pentes dépassent "
+        "30° ; en bas à droite, le pointillé de la zone d'une autre saison se perd dans la pente. Les crédits suivent "
+        "aussi, du bas vers le haut : « © OSM · ANFR · Biodiv'Sports · Météo-France · Mapzen » ; dans la légende, la "
+        "section du risque passe avant celle des zones. Le favori est modifié : « Mettre à jour » garde cet ordre.",
+        couverture_map(CHAM, risk_on_top=True) + map_credits(COUV_CREDITS_MOVED), cr=credit("couverture"))
     fig("14-favori-couverture-carte-sombre", [reco("Thème sombre")],
         "La même carte en thème sombre : boîtes, pastille, boutons et crédits sombres ; la carte et ses calques ne "
         "changent pas.", couverture_map(COUV_D, dark=True) + map_credits(COUV_CREDITS, dark=True), dark=True,
@@ -1614,7 +1617,7 @@ def section(title, body_h, body, th, first=False, action=None):
     return block
 
 
-def legend_blocks(th, sun="13:00", night=False, sun_action=None, sun_sub=None, bulletin="8 déc. à 16:00"):
+def legend_blocks(th, sun="13:00", night=False, bulletin="8 déc. à 16:00"):
     """The legend of the favourite « Couverture », from the top of the stack: shadow of the sun (relief spec § 13:
     « Ombre du relief à <heure> » and « Soleil de face » on one line; « Soleil couché » at night), quiet zones,
     avalanche risk (slope-zone-maps.md § 5.12: the lines of its band, action « Bulletin »), network."""
@@ -1625,8 +1628,7 @@ def legend_blocks(th, sun="13:00", night=False, sun_action=None, sun_sub=None, b
     def shade(y):
         if night:
             return T(43, y + 44, "Soleil couché", "body_m", th["on"])
-        s = legend_entries(42, y, [(SQ_SHADOW, f"Ombre du relief à {sun}"), (SQ_FACE, "Soleil de face")], th)
-        return s + (T(43, y + 103, sun_sub, "body_s", th["onv"]) if sun_sub else "")
+        return legend_entries(42, y, [(SQ_SHADOW, f"Ombre du relief à {sun}"), (SQ_FACE, "Soleil de face")], th)
 
     def avalanche(y):
         return (level_squares(42, y, (2, 3), th) +
@@ -1640,8 +1642,8 @@ def legend_blocks(th, sun="13:00", night=False, sun_action=None, sun_sub=None, b
                 T(43, y + 103, "Calculé ici d'après les antennes de l'ANFR (fichier du 03/12/2026) et le relief : une "
                   "estimation, pas une mesure.", "body_s", th["onv"], w=994, lh=42))
 
-    sun_h = 52.5 if night else (63 + 52 if sun_sub else 63)
-    return [section("Ombre du soleil", sun_h, shade, th, first=True, action=sun_action),
+    sun_h = 52.5 if night else 63
+    return [section("Ombre du soleil", sun_h, shade, th, first=True),
             section("Zones de quiétude · décembre", 63 + 52, quiet, th),
             section("Risque d'avalanche · Mont-Blanc", 63 + 52.5 + 84 + 4, avalanche, th, action="Bulletin"),
             section(f"Réseau {OPN} · appels et SMS", 63 + 84 + 8, network, th)]
@@ -1660,24 +1662,26 @@ def legend_panel(base, th=LIGHT, sun_layer=SUN_1300, **kw):
 
 
 def figs_legend():
-    band("9", "La légende de toutes les couches (écran nouveau, à valider)",
+    band("9", "La légende de toutes les couches (écran nouveau, validé)",
          "Note de l'utilisateur à la question 9 : « nous avons plusieurs carte, couverture réseau, risque avalanche, "
          "ombre soleil, wone quiétude, donc 1 pastile nommé \"légende\" qui ouvre la légende de toute les couverture ». "
          "Un appui sur la pastille « Légende » ouvre un panneau sur le modèle de « Conditions d'affichage » : une "
          "section par calque de données de la pile, du dessus vers le dessous, chacune avec les mots et les couleurs "
          "de son calque. L'ombre est reprise telle quelle de la spec de p41-relief (§ 13 : « Ombre du relief » et "
          "« Soleil de face » sur une ligne, carrés de 16 dp à coins de 4 dp ; le titre de la section, « Ombre du "
-         "soleil », est le nom proposé du calque) ; le risque d'avalanche, du bandeau de p41-pente-zone (spec § 5.12 : "
+         "soleil », est le nom du calque) ; le risque d'avalanche, du bandeau de p41-pente-zone (spec § 5.12 : "
          "cases de niveau, niveaux du massif cerclés, « Bulletin » qui l'ouvre). Les carrés sont les couleurs que chaque "
-         "calque donne à une carte blanche, les mêmes dans les deux thèmes. <b>Choix faits ici, à valider</b> : la "
-         "pastille sous les boîtes, en dernier, sans nombre ni couleur ; <b>un calque caché n'a pas de section</b> (ni "
-         "un calque pas dessiné à ce zoom), et sans calque de données à l'écran, pas de pastille ; les sections dans "
-         "l'ordre de la pile (proposé : question 20) ; le panneau ne règle rien (les réglages restent dans la fiche de "
-         "chaque calque). Le bandeau du risque à côté de la pastille : question 19.")
+         "calque donne à une carte blanche, les mêmes dans les deux thèmes. <b>Validé</b> par l'utilisateur le 12 "
+         "décembre (note 9 : « a, oui, c’est bon »), avec les choix faits pour le dessiner : la pastille sous les "
+         "boîtes, en dernier, sans nombre ni couleur ; <b>un calque caché n'a pas de section</b> (ni un calque pas "
+         "dessiné à ce zoom), et sans calque de données à l'écran, pas de pastille ; les sections dans l'ordre de la "
+         "pile, celui que règle l'utilisateur (réponse 20) ; le panneau ne règle rien (les réglages restent dans la "
+         "fiche de chaque calque). Le risque d'avalanche n'a pas de bandeau à côté de la pastille : sa section en "
+         "tient lieu (choix 19 a, bande 17).")
     capfig("carte-position-eteinte.jpg", [NOW], "La carte aujourd'hui, sans pastille : sous les deux boîtes "
            "(coordonnées, échelle), rien ; aucun calque n'a de légende sur la carte.", cr=credit("osm"))
-    fig("15-legende", [reco("Note 9 · à valider")],
-        "La légende du favori « Couverture » le 9 décembre à 13:00, dans l'ordre proposé de la pile (question 20, A) : "
+    fig("15-legende", [reco("Note 9 · validé")],
+        "La légende du favori « Couverture » le 9 décembre à 13:00, dans l'ordre de départ de la pile (réponse 20) : "
         "ombre du relief à 13:00 et soleil de face, zones de quiétude de décembre, risque d'avalanche du Mont-Blanc "
         "(2 et 3 cerclés, « Bulletin » l'ouvre), réseau de Free calculé ici. Un calque caché (œil fermé) n'a pas de "
         "section ; sans calque de données, pas de pastille.", legend_panel(COUV), cr=credit("couverture"))
@@ -1687,107 +1691,66 @@ def figs_legend():
         legend_panel(COUV_D, DARK), dark=True, cr=credit("couverture"))
 
 
-# ================================================================ 16: the hour of the shadow in the favourite (Q 17)
+# ================================================================ 16: the hour of the shadow in the favourite (17 a)
 
 
 def figs_shadow_time():
     sl = F["couverture"]["sun_late"]
     band("17", "L'heure de l'ombre dans le favori « Couverture »",
-         "Question nouvelle, de la session principale : quelle heure montre le calque du soleil de la session "
-         "p41-relief (« Ombre du soleil », nom proposé ici) hors de l'outil « Soleil et vue » ? <b>A</b> est la "
-         "proposition de la session p41-relief (spec relief-soleil-vue § 13) : l'ombre de <b>maintenant</b>, à la date "
-         "et à l'heure du téléphone, recalculée à chaque pas de 5 minutes tant que la carte est à l'écran ; l'entrée de "
-         "la légende dit l'heure. Outil ouvert, c'est le même calque à l'heure de son curseur ; il revient à maintenant "
-         "quand l'outil se ferme. Le visible depuis un point n'entre pas dans le favori : il dépend d'un point, d'une "
-         "hauteur d'œil et d'un rayon. Mêmes calques, même carte et même ordre proposé (question 20) que les images "
-         "14 et 15. Pas d'image « Aujourd'hui » : l'application n'a ni ombre du relief, ni outil « Soleil et vue », "
-         "ni favori « Couverture » ; sa carte d'aujourd'hui est celle de la bande 3 (capture carte-position-eteinte).")
-    fig("16-ombre-A", [reco("Q 17 · A · recommandé")],
-        f"A, à 13:55 : l'ombre a tourné depuis 13:00 (soleil à {fr(sl['azimuth'])}° et {fr(sl['elevation'])}° de "
+         "Choix 17 a, la proposition de la session p41-relief (spec relief-soleil-vue § 13) : hors de l'outil « Soleil "
+         "et vue », le calque du soleil (« Ombre du soleil ») montre l'ombre de <b>maintenant</b>, à "
+         "la date et à l'heure du téléphone, recalculée à chaque pas de 5 minutes tant que la carte est à l'écran ; "
+         "l'entrée de la légende dit l'heure. Outil ouvert, c'est le même calque à l'heure de son curseur ; il revient "
+         "à maintenant quand l'outil se ferme. Le visible depuis un point n'entre pas dans le favori : il dépend d'un "
+         "point, d'une hauteur d'œil et d'un rayon. Mêmes calques, même carte et même ordre de départ (réponse 20) que "
+         "les images 14 et 15. Pas d'image « Aujourd'hui » : l'application n'a ni ombre du relief, ni outil « Soleil "
+         "et vue », ni favori « Couverture » ; sa carte d'aujourd'hui est celle de la bande 3 (capture "
+         "carte-position-eteinte).")
+    fig("16-ombre-A", [reco("Choix 17 a")],
+        f"À 13:55 : l'ombre a tourné depuis 13:00 (soleil à {fr(sl['azimuth'])}° et {fr(sl['elevation'])}° de "
         f"hauteur ; {fr(sl['shadow_share'])} % de l'écran à l'ombre, soleil de face sur {fr(sl['face_share'])} %) et "
         f"la légende dit « Ombre du relief à 13:55 ». Là où les altitudes manquent, rien n'est dessiné et l'entrée dit "
         f"« Altitudes manquantes ici ».", legend_panel(COUV, sun_layer=SUN_1355, sun="13:55"),
         cr=credit("couverture_1355"))
-    fig("16-ombre-A-nuit", [reco("Q 17 · A · la nuit")],
-        "A, le 9 décembre à 18:00, après le coucher du soleil (16:48 à Chamonix) : le calque ne dessine rien, l'entrée "
+    fig("16-ombre-A-nuit", [reco("Choix 17 a · la nuit")],
+        "Le 9 décembre à 18:00, après le coucher du soleil (16:48 à Chamonix) : le calque ne dessine rien, l'entrée "
         "dit « Soleil couché » ; les autres calques restent. La carte grisée de la nuit reste à l'outil. Le risque "
         "d'avalanche suit le bulletin paru le 9 à 16:00 (pour le 10), ici aux niveaux du bulletin d'exemple.",
         legend_panel(COUV, sun_layer=None, night=True, bulletin="9 déc. à 16:00"), cr=credit("couverture_nuit"))
-    fig("16-ombre-B", [alt("Q 17 · B")],
-        "<b>B</b> : l'heure choisie dans l'outil reste après sa fermeture, pour préparer une sortie (la veille au "
-        "soir, l'ombre de demain 10:00) ; la légende dit l'heure et le jour, et <b>« Maintenant »</b> revient à "
-        "l'ombre de maintenant. Ici, à 13:55, la carte garde l'ombre de 13:00 choisie plus tôt. Risque : oublier que "
-        "l'ombre n'est pas celle de l'heure qu'il est ; la nuit, elle se voit toujours.",
-        legend_panel(COUV, sun="13:00", sun_action="Maintenant", sun_sub="Heure choisie : mercredi 9 décembre"),
-        cr=credit("couverture"))
 
 
-# ================================================================ 17: « Couverture » twice (Q 18)
+# ================================================================ 17: the switch « Zones enregistrées » (18 a)
 def figs_offline_switch():
-    band("18", "Deux « Couverture » : l'interrupteur de « Hors ligne… »",
-         "Question nouvelle : le panneau « Hors ligne… » a déjà un interrupteur <b>« Couverture »</b> (« Ce qui est "
-         "stocké, sur la carte » : il montre les zones enregistrées). Avec le favori « Couverture », le même mot "
-         "dirait deux choses à deux gestes d'écart.")
+    band("18", "L'interrupteur « Zones enregistrées » de « Hors ligne… »",
+         "Choix 18 a. Le panneau « Hors ligne… » a un interrupteur <b>« Couverture »</b> (« Ce qui est stocké, sur la "
+         "carte » : il montre les zones enregistrées). Avec le favori « Couverture », le même mot dirait deux choses à "
+         "deux gestes d'écart : l'interrupteur est renommé <b>« Zones enregistrées »</b>.")
     capfig("hors-ligne-clair.jpg", [NOW], "« Hors ligne… » aujourd'hui : Mode hors ligne, Couverture, Enregistrer une "
            "zone, Téléchargements, Stockage.", cr=credit("osm"))
     src = CAPS + "hors-ligne-clair.jpg"
-    fig("17-hors-ligne-zones-enregistrees", [reco("Q 18 · A · recommandé")],
-        "<b>A</b> : l'interrupteur devient « Zones enregistrées », son sous-titre ne change pas. L'aide de "
-        "« Cartes et calques », qui dit aujourd'hui « Couverture, montre sur la carte les zones enregistrées », change "
-        "avec lui : « Zones enregistrées, les montre sur la carte ». <b>B</b> : garder les deux « Couverture » (non "
-        "dessiné).",
+    fig("17-hors-ligne-zones-enregistrees", [reco("Choix 18 a")],
+        "L'interrupteur devient « Zones enregistrées », son sous-titre ne change pas. L'aide de « Cartes et calques », "
+        "qui dit aujourd'hui « Couverture, montre sur la carte les zones enregistrées », change avec lui : « Zones "
+        "enregistrées, les montre sur la carte ».",
         img(src) + box(195, 1545, 520, 50, "#ffffff") + T(202, 1584, "Zones enregistrées", "row_title", LIGHT["on"]),
         cr=credit("osm"))
 
 
-# ================================================================ 18: the band of the avalanche risk and the pill (Q 19)
-def avalanche_band(top_dp=128.4, dark=False):
-    """The band of the layer « Risque d'avalanche » of p41-pente-zone (slope-zone-maps.md § 5.6 and § 5.12, ninth
-    version), as its previews draw it (ecrans/ecran.css, in dp: left 12.2, width 386.6, top 128.4, 12 dp corners,
-    padding 9 14 10 16; title 16.5/22, level line 14.5/20, source 13.5/18; chips 34 × 19, 4 apart; « Bulletin » at
-    14 from the right), with the levels of scale B (answer 3 b) of the bulletin of its previews."""
-    k = DP
-    bg, on, mut, act, ring = (("#0e4f4b", "#dde7ea", "#a9bac1", "#7fd6d1", "#dde7ea") if dark else
-                              ("#d3eeec", "#122027", "#506169", "#163a4a", "#122027"))
-    chips = ""
-    for n in range(1, 6):
-        lit = n in (2, 3)
-        edge = f"inset 0 0 0 {2 * k}px {ring}" if lit else f"inset 0 0 0 {k}px rgba(0,0,0,.12)"
-        chips += (f'<span style="width:{34 * k}px;height:{19 * k}px;border-radius:{4 * k}px;font-size:{12.5 * k}px;'
-                  f'font-weight:700;display:flex;align-items:center;justify-content:center;color:#122027;'
-                  f'background:{(LEVEL_ON if lit else LEVEL_DIM)[n]};box-shadow:{edge}">{n}</span>')
-    return (f'<div class="flow" style="white-space:normal;align-items:stretch;left:{12.2 * k}px;top:{top_dp * k}px;'
-            f'width:{386.6 * k}px;background:{bg};border-radius:{12 * k}px;padding:{9 * k}px {14 * k}px {10 * k}px '
-            f'{16 * k}px;color:{on};box-shadow:0 {k}px {3 * k}px rgba(0,0,0,.16)">'
-            f'<span style="position:absolute;right:{14 * k}px;top:{9 * k}px;height:{22 * k}px;display:flex;'
-            f'align-items:center;font-size:{16 * k}px;font-weight:500;color:{act}">Bulletin</span>'
-            f'<div style="font-size:{16.5 * k}px;line-height:{22 * k}px;font-weight:500;padding-right:{80 * k}px">'
-            f'Risque d\'avalanche · Mont-Blanc</div>'
-            f'<div style="display:flex;gap:{4 * k}px;margin:{5 * k}px 0 {4 * k}px">{chips}</div>'
-            f'<div style="font-size:{14.5 * k}px;line-height:{20 * k}px">3 au-dessus de 2200 m, 2 en dessous · '
-            f'surtout NW à E</div>'
-            f'<div style="font-size:{13.5 * k}px;line-height:{18 * k}px;color:{mut};margin-top:{2 * k}px">'
-            f'Météo-France, 8 déc. à 16:00 · Pentes de 30° et plus. Une pente sans couleur n\'est pas sûre.</div></div>')
-
-
+# ================================================================ 18: the avalanche band and the pill (19 a)
 def figs_band():
-    band("19", "Le bandeau du risque d'avalanche à côté de la pastille « Légende »",
-         "Question nouvelle, à accorder avec la session p41-pente-zone : sa couche « Risque d'avalanche » a sa légende "
-         "dans un <b>bandeau</b> sous les boîtes (niveaux du jour, source, « Bulletin » : sa spec § 5.6), et sa spec "
-         "laisse à cette session ce que devient la pastille à côté de lui (§ 5.12). Votre note 9 demande une seule "
-         "pastille pour la légende de toutes les couches. Ici, le favori « Couverture » à 13:00, dans l'ordre proposé "
-         "(question 20). Pas d'image « Aujourd'hui » : ni la couche du risque, ni son bandeau, ni la pastille "
+    band("19", "Le bandeau du risque d'avalanche et la pastille « Légende »",
+         "Choix 19 a, à accorder avec la session p41-pente-zone : sa couche « Risque d'avalanche » a sa légende dans "
+         "un <b>bandeau</b> sous les boîtes (niveaux du jour, source, « Bulletin » : sa spec § 5.6), et sa spec laisse "
+         "à cette session ce que devient la pastille à côté de lui (§ 5.12). Votre note 9 demande une seule pastille "
+         "pour la légende de toutes les couches : quand elle est là, le risque se lit dans la légende. Ici, le favori "
+         "« Couverture » à 13:00, dans son ordre de départ (réponse 20). Pas d'image « Aujourd'hui » : ni la couche "
+         "du risque, ni son bandeau, ni la pastille "
          "n'existent dans l'application ; sa carte sans pastille est la capture carte-position-eteinte (bande 3).")
-    fig("18-bandeau-A", [reco("Q 19 · A · recommandé")],
-        "<b>A</b> : quand la pastille « Légende » est là, le bandeau ne se montre pas ; ses lignes et son action "
+    fig("18-bandeau-A", [reco("Choix 19 a")],
+        "Quand la pastille « Légende » est là, le bandeau ne se montre pas ; ses lignes et son action "
         "« Bulletin » sont dans la section « Risque d'avalanche » de la légende (image 15), qu'un appui sur la "
         "pastille ouvre. La carte reste libre sous les boîtes. Seul calque de données affiché, le risque garde son "
         "bandeau, sans pastille.", couverture_map(COUV), cr=credit("couverture"))
-    fig("18-bandeau-B", [alt("Q 19 · B")],
-        "<b>B</b> : le bandeau reste sous la pastille, comme dans les aperçus de p41-pente-zone (à 128,4 dp du haut, "
-        "8 dp sous la pastille, 127 dp de haut) : les niveaux du jour se lisent sans un appui, mais le bandeau cache "
-        "le haut de la carte, et le risque se lit à deux endroits (bandeau et légende).",
-        couverture_map(COUV) + avalanche_band(), cr=credit("couverture"))
 
 
 # ================================================================ page
@@ -1857,8 +1820,8 @@ def ftag(tags, fn):
 
 def cap_html(f):
     """The caption of a figure, then its credit line (the sources of the map and the data it shows)."""
-    cr = f'<span class="cr">{nb(f["cr"])}</span>' if f.get("cr") else ""
-    return f'<figcaption>{nb(f["caption"])}{cr}</figcaption>'
+    cr = f'<span class="cr">{nb(f["cr"], units=True)}</span>' if f.get("cr") else ""
+    return f'<figcaption>{nb(f["caption"], units=True)}{cr}</figcaption>'
 
 
 def render_page():
@@ -1906,11 +1869,12 @@ def render_page():
 <header>
 <h1>P41.12 et P41.13 — Réseau mobile et zones de quiétude de la faune : aperçus</h1>
 <p class="lead">Conception du 2026-12-08, reprise le 2026-12-09 sur les réponses de l'utilisateur aux questions 1 à
-16 (rapport § 15 à § 17) : chaque bande dit le choix qu'elle montre. <b>Cinq questions nouvelles</b>
-(<code>questions.md</code>) : 17, 18 et 19 dans les trois dernières bandes, 20 (l'ordre des calques) dans la bande 2,
-21 (un groupe ou deux) dans la bande 1. <b>Trois écrans nouveaux, à valider</b>, nés des notes 8, 9 et 10 : le favori
-« Couverture » (bande 2), la pastille et le panneau « Légende » (bande 3), la ligne du réseau au point central
-(bande 6), chacun avec son état d'aujourd'hui. <b>Chaque écran part d'une capture réelle</b> de
+16 (rapport § 15 à § 19), puis le 2026-12-12 sur ses réponses aux questions 17 à 21 et aux notes 8, 9 et 10
+(rapport § 20) : chaque bande dit le choix qu'elle montre (<code>questions.md</code> cite chaque réponse).
+<b>Trois écrans nouveaux, validés</b>, nés des notes 8, 9 et 10 : le favori « Couverture » (bande 2), la pastille et
+le panneau « Légende » (bande 3), la ligne du réseau au point central (bande 6), chacun avec son état d'aujourd'hui.
+<b>L'ordre des calques n'est pas imposé</b> (réponse 20) : celui du favori n'est qu'un ordre de départ, que
+l'utilisateur change comme pour toute carte (bande 2). <b>Chaque écran part d'une capture réelle</b> de
 l'application (dossier <code>p41-captures</code>, émulateur 1080 × 2400) : « Aujourd'hui » montre la capture telle
 quelle, en clair et en sombre ; « Proposé » la retouche : ce qui change est dessiné en HTML à la taille réelle, le
 reste est la capture, au pixel près. <b>Plus aucune image ne montre le SCAN 25</b> ni une autre carte de la clé
