@@ -825,17 +825,19 @@ def today_shots(out):
         assert share < 0.001, name + " still shows the SCAN 25"
 
 
-# The layers session (branch claude/zealous-johnson-lidpin): its picture of the layer « Ombre du soleil » (the relief
-# session's), alone, RGBA, on its view of Chamonix (compose_captures.py, sun_picture).
-COUCHES = "ba78b59"
+# The layers session (branch claude/zealous-johnson-lidpin, 5fefe49: its last commit on 2026-12-12, when the user
+# answered its question 21): its picture of the layer « Ombre du soleil » (the relief session's), alone, RGBA, on its
+# view of Chamonix (compose_captures.py, sun_picture); the thumbnail of its « Réseau mobile »; its page A of question
+# 21 (02-cartes-disponibles-un-groupe), where the thumbnail of « Zones de quiétude de la faune » is cut from.
+COUCHES = "5fefe49"
 
 
-def couches_asset(name):
-    """A picture of the layers session (docs/previews/p41-couches/assets), read in the git history, cached."""
-    cached = os.path.join(CACHE, "couches", name)
+def couches_asset(name, folder="assets"):
+    """A picture of the layers session (docs/previews/p41-couches/assets, or img), read in the git history, cached."""
+    cached = os.path.join(CACHE, "couches", COUCHES, folder, name)
     if not os.path.exists(cached):
         os.makedirs(os.path.dirname(cached), exist_ok=True)
-        data = subprocess.run(["git", "-C", ROOT, "show", f"{COUCHES}:docs/previews/p41-couches/assets/{name}"],
+        data = subprocess.run(["git", "-C", ROOT, "show", f"{COUCHES}:docs/previews/p41-couches/{folder}/{name}"],
                               check=True, capture_output=True).stdout
         with open(cached + ".part", "wb") as f:
             f.write(data)
@@ -843,10 +845,16 @@ def couches_asset(name):
     return cached
 
 
+# The page A of question 21 of the layers session (catalogue_base): its rows (px) and its scroll, as it draws them.
+LIST_TOP, LIST_END, ONE_GROUP_SCROLL, ONE_GROUP_ROWS = 400, 2337, 202, (178, 220, 199, 199)
+
+
 def catalogue_base(out):
-    """« Cartes disponibles ▸ ✓ Calques » with the group « Calculées par ToolMap » (question 21 B of the layers session)
-    just before « Autres cartes », the app's catch-all group, always the last (GroupKind, MapCatalog.kt), which comes
-    down under it; the floating button stays, over the list (as when it scrolls). Rows as MapRow lays them
+    """« Cartes disponibles ▸ ✓ Calques », two pages. catalogue-base.png: the group « Calculées par ToolMap » (question
+    21 B of the layers session, not retained) just before « Autres cartes », the app's catch-all group, always the last
+    (GroupKind, MapCatalog.kt), which comes down under it; the floating button stays, over the list (as when it
+    scrolls). catalogue-base-A.png: one group, « Données ouvertes » (21 A, retained), as the layers session draws it,
+    the list scrolled by a row (below). Rows as MapRow lays them
     (AvailableMapsScreen.kt): 10 dp above and below, so 76 dp with three lines, 68 with two (the thumbnail and the
     switch: 48), a divider of 1 dp between two rows. The group's header is the IGN group's, cleared, with a second line
     of credit (16 dp more, the chevron 8 dp lower, as in the OpenStreetMap group's); its card, the IGN group's, cleared,
@@ -863,6 +871,7 @@ def catalogue_base(out):
     img[160:205, 240:800] = bl
     img[160:205, 240:480] = bl + (fl - bl) / (fd - bd) * (dark[160:205, 240:480] - bd)
     img[160:205, 477:655] = cap[160:205, 620:798]
+    img_top = img.copy()  # the bar with its subtitle, the tabs and the groups OpenStreetMap and IGN, as captured
     # px of the capture: the IGN group's header (title and one line of credit) from 32 px under the card above, then
     # its card (rows 1150 to 1348), « Autres cartes » (header and card) from 1349 to 1659; a card's divider (1 dp:
     # three rows of the OpenStreetMap group's card); the floating button.
@@ -874,31 +883,75 @@ def catalogue_base(out):
     card[30:170, 60:74] = 255.0  # the thumbnail's left edge, clear of the corners
     dots = cap[1219:1281, 950:980]  # the ⋮ of the IGN row, centred on its row
     line = card[99:100]
-    row2 = 199  # 76 dp: three lines, as the risk's (« Calculée sur le téléphone » too: 98bb618 of the layers session)
-    new_card = np.concatenate([card[:100], np.repeat(line, 99, 0), divider, np.repeat(line, row2 - 100, 0),
-                               card[99:]])
-    y = 1349
-    img[y:2337] = page
-    img[y + 32:y + 142] = head
-    img[y + 32 + 36 + 21:y + 32 + 76 + 21, 976:1040] = chevron  # 21 px (8 dp) lower
-    top = y + 190  # the card: 148 px under the card above with one line of credit, 42 more with two
-    img[top:top + new_card.shape[0]] = new_card
-    for centre in (top + 99.5, top + 199 + 3 + row2 / 2):  # the ⋮ of each row
-        c = int(round(centre))
-        img[c - 31:c + 31, 950:980] = dots
-    bottom = top + new_card.shape[0]
-    img[bottom:bottom + other.shape[0]] = other
-    # The floating button over the list: its box (radius 16 dp), and its shadow (0 4 px 10 px, 28 %, as the layers
-    # session lays it).
-    fab = _round_rect(563, 2148, 1037, 2294, 42, grow=0)
-    shade = ndimage.gaussian_filter(np.roll(fab, 4, axis=0), 5.0) * 0.28
-    img = img * (1.0 - shade[..., None])
-    img = fab[..., None] * cap + (1.0 - fab[..., None]) * img
-    img[2337:] = cap[2337:]
-    save_png(img, out, "catalogue-base.png")
+
+    def group(lst, heights):
+        """From the bottom of the IGN card (y 1349) down: the new group's header (two lines of credit) and its card
+        of rows of [heights] px (a divider of 1 dp between two rows, the ⋮ centred on each), then « Autres cartes »
+        (header and card). Returns the tops of the rows and the top of « Autres cartes »."""
+        y = 1349
+        lst[y:] = page
+        lst[y + 32:y + 142] = head
+        lst[y + 32 + 36 + 21:y + 32 + 76 + 21, 976:1040] = chevron  # 21 px (8 dp) lower
+        top = y + 190  # the card: 148 px under the card above with one line of credit, 42 more with two
+        body, tops, t = [card[:100]], [], top
+        for k, h in enumerate(heights):
+            if k:
+                body.append(divider)
+                t += 3
+            tops.append(t)
+            body.append(np.repeat(line, h - (100 if k == 0 else 0) - (100 if k == len(heights) - 1 else 0), 0))
+            t += h
+        body.append(card[99:])
+        new_card = np.concatenate(body)
+        assert new_card.shape[0] == t - top, (new_card.shape, t, top)
+        lst[top:t] = new_card
+        for r, h in zip(tops, heights):
+            c = int(round(r + h / 2))
+            lst[c - 31:c + 31, 950:980] = dots
+        lst[t:t + other.shape[0]] = other
+        return tops, t
+
+    def finish(img, name):
+        """The floating button over the list: its box (radius 16 dp), and its shadow (0 4 px 10 px, 28 %, as the
+        layers session lays it); the gesture bar of the capture."""
+        fab = _round_rect(563, 2148, 1037, 2294, 42, grow=0)
+        shade = ndimage.gaussian_filter(np.roll(fab, 4, axis=0), 5.0) * 0.28
+        img = img * (1.0 - shade[..., None])
+        img = fab[..., None] * cap + (1.0 - fab[..., None]) * img
+        img[2337:] = cap[2337:]
+        save_png(img, out, name)
+
     dp = lambda v: v / PX_PER_DP  # noqa: E731
-    print(f"  new group: header {dp(y + 32):.1f} dp, card {dp(top):.1f} dp (rows {dp(top):.1f}, "
-          f"{dp(top + 202):.1f}), « Autres cartes » {dp(bottom):.1f} dp")
+    # B: two rows of three lines (76 dp, as the risk's; « Calculée sur le téléphone » too: 98bb618 of the layers
+    # session), the list not scrolled.
+    tops, bottom = group(img, (199, 199))
+    finish(img, "catalogue-base.png")
+    print(f"  B, new group: header {dp(1381):.1f} dp, rows {dp(tops[0]):.1f} and {dp(tops[1]):.1f} dp, « Autres "
+          f"cartes » {dp(bottom):.1f} dp")
+    # A (question 21 of the layers session, the user's answer of 2026-12-12: « a, un seul groupe »): one group,
+    # « Données ouvertes », as the layers session draws it (make_pages.catalog, its image
+    # 02-cartes-disponibles-un-groupe): four rows (MapRow: 68 dp for a name and its zooms, 84 with the name on two
+    # lines, 76 with a third line), the list scrolled by a row of three lines and its divider (202 px): what leaves
+    # it goes under the segmented buttons (the list runs from y 400), its bottom stops at the gesture bar (y 2337);
+    # the floating button stays over it, 6 px under the card.
+    lst = np.empty((3000, 1080, 3), np.float32)  # the whole list, « Autres cartes » included
+    lst[:1349] = img_top[:1349]
+    tops, bottom = group(lst, ONE_GROUP_ROWS)
+    one = img_top.copy()
+    one[LIST_TOP:LIST_END] = lst[LIST_TOP + ONE_GROUP_SCROLL:LIST_END + ONE_GROUP_SCROLL]
+    finish(one, "catalogue-base-A.png")
+    shown = [t - ONE_GROUP_SCROLL for t in tops]
+    print(f"  A, « Données ouvertes »: header {dp(1381 - ONE_GROUP_SCROLL):.1f} dp, rows "
+          + ", ".join(f"{dp(t):.1f}" for t in shown) + f" dp, « Autres cartes » {dp(bottom - ONE_GROUP_SCROLL):.1f}"
+          f" dp, the card {2148 - (shown[-1] + ONE_GROUP_ROWS[-1])} px above the floating button")
+    assert shown[-1] + ONE_GROUP_ROWS[-1] <= 2148
+    # Its thumbnails: « Réseau mobile », the layers session's own (vignette-reseau); « Zones de quiétude de la
+    # faune », cut from its image (drawn there as an SVG, zones_thumb: 83 px of 48 dp at its scale, 1.75 px a dp).
+    Image.open(couches_asset("vignette-reseau.png")).convert("RGB").resize((146, 146), Image.LANCZOS).save(
+        os.path.join(out, "vignette-reseau.png"), optimize=True)
+    theirs = Image.open(couches_asset("02-cartes-disponibles-un-groupe.png", "img")).convert("RGB")
+    theirs.crop((90, 1202, 173, 1285)).resize((146, 146), Image.LANCZOS).save(
+        os.path.join(out, "vignette-quietude.png"), optimize=True)
     # « Ombre du soleil »: its thumbnail as the app draws it, the layer alone on the square under a transparent layer
     # (the part the layers session takes for its own, vignette-ombre).
     sun = np.asarray(Image.open(couches_asset("ombre-1300.png")).convert("RGBA")).astype(np.float32)[1300:2100, 140:940]

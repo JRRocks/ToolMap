@@ -1,14 +1,14 @@
 # Cartes selon la pente, l'orientation, le bulletin d'avalanche, la zone et la saison (P41.1, P41.2)
 
-> **Statut** : conception du 2026-12-08 (session cloud `p41-pente-zone`) ; l'utilisateur a répondu aux questions 1
-> à 16 le 2026-12-09 (`docs/previews/p41-pente-zone/questions.md`) ; **en attente** des questions 17 à 19, nées de
-> ces réponses et du contre-essai de la neuvième version, des questions 20 et 21 de la session des couches (§ 5.13
-> et 5.6), puis de l'ordre de coder. Rien n'est codé. Tout ce qui se voit attend le « oui » sur l'aperçu
-> (`CLAUDE.md`, « Modifications UI/UX »). Un choix marqué **(Qn)** dépend de la question n ; le texte suit la réponse
-> (questions 1 à 16) ou la recommandation (17 à 19 ; pour la 19, le nom de l'action du bandeau, la spec garde les
-> deux noms, « Bulletin » et « Détails », jusqu'au choix), et nomme les choix non retenus comme tels. Prototype et
-> mesures : `tools/p41-pente/` ; aperçus : `docs/previews/p41-pente-zone/` ; rapport, sources et découpage en
-> tâches : `docs/previews/p41-pente-zone/rapport.md`.
+> **Statut** : conception du 2026-12-08 (session cloud `p41-pente-zone`) ; l'utilisateur a répondu aux questions 1 à
+> 16 le 2026-12-09 et aux questions 17 à 19 le 2026-12-12 (`docs/previews/p41-pente-zone/questions.md`), et, le même
+> jour, aux questions 19 à 21 de la session des couches qui touchent la couche de risque (§ 5.6, 5.12, 5.13) ; **en
+> attente** de la question 20, les icônes du dialogue de première activation, née de la réponse à la 18 (§ 5.11),
+> puis de l'ordre de coder. Rien n'est codé. Tout ce qui se voit attend le « oui » sur l'aperçu (`CLAUDE.md`,
+> « Modifications UI/UX »). Un choix marqué **(Qn)** dépend de la question n ; le texte suit la réponse (questions 1
+> à 19) ou la recommandation (20), et nomme les choix non retenus comme tels. Prototype et mesures :
+> `tools/p41-pente/` ; aperçus : `docs/previews/p41-pente-zone/` ; rapport, sources et découpage en tâches :
+> `docs/previews/p41-pente-zone/rapport.md`.
 >
 > **Deuxième version** (même jour) : aperçus refaits sur les captures de l'application réelle (0.4.293,
 > `docs/previews/p41-captures/`) après l'essai de la session maître ; textes, valeurs d'exemple et numéros des
@@ -79,6 +79,16 @@
 > catalogue garde « Calculée sur le téléphone » dans les deux variantes de la question 21 des couches, comme celle de
 > l'ombre du soleil (accord entre les sessions, leur 98bb618) : seuls changent le titre du groupe et sa ligne de
 > crédit (§ 5.6, aperçu `17`).
+>
+> **Quatorzième version** (2026-12-12) : après les réponses de l'utilisateur sur la quatrième page de choix. Question
+> 17, « a, oui, le curseur convient » : le dialogue à curseur (§ 5.6), le champ à taper non retenu. Question 18, « a,
+> oui, les deux — Rajoute quelque icône pour guidé le regard mais le text doit rester defacto au bulletin » : le lien
+> et le bulletin complet tels quels, et des icônes à choisir, question 20 (§ 5.11). Question 19, « a, nommée
+> « Bulletin » » : un seul nom pour l'action du bandeau (§ 5.6, 5.11, 5.12). Questions de la session des couches :
+> 21, « a, un seul groupe » : la couche dans le groupe « Données ouvertes » (§ 5.6) ; 19, « a, le risque dans la
+> légende » : le bandeau cède la place à la légende quand la pastille « Légende » est là (§ 5.12) ; 20, « pas de
+> choix — Selon l'ordre des calques, comme tout les cartes / calques » : aucun ordre imposé, celui de la pile, que
+> l'utilisateur règle ; l'ordre que donnait cette spécification n'est plus que l'ordre de départ (§ 5.13).
 
 ## 1. La demande
 
@@ -438,24 +448,22 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
   télécharge pas ; seuls les altitudes et les bulletins se gardent hors ligne. Sa ligne dans « Cartes disponibles
   ▸ Calques » : « Risque d'avalanche », « Zooms 0 à 20 » et « Calculée sur le téléphone », qui tient la place du
   poids sur l'appareil, qu'une couche calculée n'a pas ; pas de taille à droite de son groupe, rien ne se télécharge
-  (aperçu `17`).
-- **Le groupe** attend la réponse de l'utilisateur à la question 21 de la session des couches
-  (`p41-couches/questions.md`, « Un groupe ou deux dans « Cartes disponibles ▸ Calques » ? » ; sa spécification,
-  `calques-donnees.md` § 3.1). La ligne de la couche ne change pas (« Calculée sur le téléphone » dans les deux,
-  comme l'ombre du soleil : accord entre les sessions, question 21 des couches) ; seuls changent le titre du groupe
-  et sa ligne de crédit. Les groupes nouveaux viennent juste avant « Autres cartes », qui reste le dernier groupe de
-  l'application (`GroupKind`, `MapCatalog.kt`) :
-  - **A**, qu'elle recommande (son aperçu `02-cartes-disponibles-un-groupe`) : un seul groupe, **« Données
-    ouvertes »**, pour ses deux calques (réseau mobile, zones de quiétude), la couche de risque et l'ombre du soleil
-    de la session du relief (« Ombre du soleil », nom qu'elle propose). En-tête : « Données ouvertes », puis « ANFR ·
-    ARCEP · Biodiv'Sports · Météo-France · relief Mapzen », puis « dessinées par ToolMap ». Son « relief Mapzen » est
-    à accorder avec le crédit de B, celui de l'application pour ces altitudes : « Mapzen, AWS Open Data Terrain
-    Tiles ».
-  - **B** (son aperçu `02-cartes-disponibles-A` et, pour l'autre groupe, l'aperçu `17` d'ici) : « Données ouvertes »
-    pour ses deux calques, et le groupe nouveau **« Calculées par ToolMap »** pour la couche de risque et, sous elle,
-    l'ombre du soleil (« Zooms 0 à 20 », en attendant la spécification du relief). Sous son titre, le crédit sur deux
-    lignes, une par source : « Bulletins : Météo-France » et « Relief : Mapzen, AWS Open Data Terrain Tiles » (le
-    crédit de l'application pour ces altitudes, `builtin-sources.aqx`).
+  (aperçus `16-premiere-fois`, sous le dialogue, et `17`).
+- **Le groupe** : **« Données ouvertes »**, un seul groupe pour les couches que ToolMap dessine à partir de données
+  ouvertes : réponse de l'utilisateur à la question 21 de la session des couches, le 2026-12-12 (« a, un seul
+  groupe » ; `p41-couches/questions.md`, sa spécification `calques-donnees.md` § 3.1). Il réunit, dans cet ordre, ses
+  deux calques (réseau mobile, zones de quiétude), la couche de risque et l'ombre du soleil de la session du relief
+  (« Ombre du soleil », nom qu'elle propose) : son aperçu `02-cartes-disponibles-un-groupe` ; ici, la page sous les
+  dialogues de première activation (`16-premiere-fois`, `16-icones-A` à `16-icones-C`). En-tête : « Données
+  ouvertes », puis « ANFR · ARCEP · Biodiv'Sports · Météo-France · relief Mapzen », puis « dessinées par ToolMap » ;
+  pas de taille à droite. Son « relief Mapzen » reste à accorder avec le crédit de l'application pour ces altitudes,
+  « Mapzen, AWS Open Data Terrain Tiles » (`builtin-sources.aqx`). Le groupe vient juste avant « Autres cartes », qui
+  reste le dernier groupe de l'application (`GroupKind`, `MapCatalog.kt`). La ligne de la couche y est celle du point
+  précédent (« Calculée sur le téléphone », comme l'ombre du soleil : accord entre les sessions).
+  - **Non retenu** (B de la même question, aperçu `17`, gardé pour mémoire) : deux groupes, « Données ouvertes » pour
+    les deux calques de la session des couches, et un groupe nouveau, « Calculées par ToolMap », pour la couche de
+    risque et, sous elle, l'ombre du soleil, avec sous son titre « Bulletins : Météo-France » et « Relief : Mapzen,
+    AWS Open Data Terrain Tiles ».
 - Par pixel, dès le zoom 12 :
   1. le massif du pixel (contours EAWS, § 5.7) donne le bulletin ; aucun bulletin valable → pentes dès la pente
      minimale en **gris uni** (aperçu `06-sans-bulletin` ; pas de hachures : elles veulent dire « Interdit » dans
@@ -473,15 +481,13 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
   frontière : aperçu `10`, au zoom 11 (cadre, pastilles et barre de la capture `rando-hiver-z11-chamonix`, retirée le
   2026-12-09 ; carte refaite sur SnowBase Map).
 - Toucher un massif sur la carte (couche affichée) ouvre le bulletin (aperçu `06-bulletin`).
-- **L'action du bandeau** ouvre le bulletin du massif du centre (aperçu `06-bulletin`), comme toucher ce massif ou
-  la ligne « Bulletin du Mont-Blanc » de la fiche de la couche. Son nom reste à choisir (question 19, ma proposition,
-  pas une réponse de l'utilisateur) : **« Bulletin »** (A, recommandé ; aperçus `05-B-couleurs` et toutes les images
-  du bandeau), qui dit où mène l'action et ne se confond pas avec « Plus ▸ Détails » de la fiche, qui garde son sens
-  d'aujourd'hui (les détails de la carte) ; ou **« Détails »** (B, son nom dans les aperçus jusqu'à la huitième
-  version, le bandeau n'existant pas encore dans l'application ; aperçu `05-Q19B-details`). Les deux tiennent à la
-  même place, dans la même couleur. Dans cette spécification, « Bulletin » désigne l'action, quel que soit le nom
-  choisi. Dans le bulletin, ← revient d'où l'on vient : à la carte s'il a été
-  ouvert par l'action ou par un massif, à la fiche s'il l'a été par sa ligne.
+- **L'action du bandeau**, **« Bulletin »** (question 19, réponse de l'utilisateur le 2026-12-12 : « a, nommée
+  « Bulletin » » ; aperçus `05-B-couleurs` et toutes les images du bandeau), ouvre le bulletin du massif du centre
+  (aperçu `06-bulletin`), comme toucher ce massif ou la ligne « Bulletin du Mont-Blanc » de la fiche de la couche. Le
+  mot dit où mène l'action et ne se confond pas avec « Plus ▸ Détails » de la fiche, qui garde son sens d'aujourd'hui
+  (les détails de la carte). Non retenu : « Détails » (B, son nom dans les aperçus jusqu'à la huitième version, le
+  bandeau n'existant pas encore dans l'application ; aperçu `05-Q19B-details`). Dans le bulletin, ← revient d'où l'on
+  vient : à la carte s'il a été ouvert par l'action ou par un massif, à la fiche s'il l'a été par sa ligne.
 - **Le bulletin complet** (Q13, question 18, aperçu `06-bulletin-complet`) : la ligne « Bulletin complet » de la
   feuille du bulletin (icône de document, pas celle d'un lien qui sort de l'application) et le lien « bulletin
   complet » de la première activation (§ 5.11) ouvrent une page entière, comme Réglages : barre d'état, barre
@@ -500,9 +506,10 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
 - **Légende** : un bandeau **sous les trois pastilles** (haut à 128,4 dp), à la place et dans le style du bandeau
   d'alerte (« Arrivée … Compris », capture `alerte-bandeau`) : « Risque d'avalanche · Mont-Blanc », les chiffres 1 à 5
   (ceux du massif cerclés), « 3 au-dessus de 2200 m, 2 en dessous · surtout NW à E », « Météo-France, 8 déc. à 16:00 ·
-  Pentes de 30° et plus. Une pente sans couleur n'est pas sûre. » (la pente minimale réglée), action « Bulletin »
-  (ou « Détails » : question 19).
-  + − ⇄ et le bas de la carte restent libres (aperçus `05`). Ce qu'elle montre : § 5.12.
+  Pentes de 30° et plus. Une pente sans couleur n'est pas sûre. » (la pente minimale réglée), action « Bulletin ».
+  + − ⇄ et le bas de la carte restent libres (aperçus `05`). Ce qu'elle montre : § 5.12. Quand la pastille
+  « Légende » de la session des couches est à l'écran, le bandeau ne se montre pas : ses lignes sont dans la légende
+  (§ 5.12).
 - **Hauteur du bandeau** : il commence toujours à 128,4 dp, 8 dp sous la troisième pastille (qui finit à 120,4 dp),
   l'écart de la pile du haut (`CHROME_GAP`, `MapChromeLayout.kt`) ; sa hauteur suit son texte : le titre, les chiffres
   quand il y en a, puis ses lignes, chacune sur une ou deux lignes selon sa longueur. Dans les aperçus : 127 dp pour
@@ -529,8 +536,8 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
   de risque) ; l'autre revient si elle se cache.
 - **Couleurs du bandeau** : celles du thème, comme le bandeau d'alerte (`FollowHud.kt` : `MapPill` sur
   `secondaryContainer`, texte `onSurface`, action en `primary`, `Theme.kt`). Thème clair : fond #D3EEEC, titre et
-  ligne du niveau #122027, ligne de la source #506169 (`onSurfaceVariant`), l'action (« Bulletin » ou « Détails »)
-  #163A4A (aperçus `05`) ;
+  ligne du niveau #122027, ligne de la source #506169 (`onSurfaceVariant`), l'action « Bulletin » #163A4A
+  (aperçus `05`) ;
   thème sombre : fond #0E4F4B, titre et ligne du niveau #DDE7EA, source #A9BAC1, l'action #7FD6D1 (aperçu
   `20-sombre`) ; sans bulletin valable, fond #E2ECEF (`surfaceVariant`, aperçu `06-sans-bulletin`).
 - **Thème sombre et mode nuit** : en thème sombre, le bandeau prend les couleurs du thème sombre (ci-dessus, aperçu
@@ -540,20 +547,20 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
   ligne **« Pente minimale »** (Q4, réponse c) : « 30° · les pentes plus douces restent sans couleur ». Séparateurs
   de la fiche d'aujourd'hui (aperçu `01-actuel-fiche`) : d'un bord à l'autre de la carte au-dessus du premier bloc
   de lignes et sous l'opacité, à 16 dp du bord entre deux lignes d'un même bloc.
-- **Dialogue « Pente minimale »** (question 17, aperçu `06-pente-minimale`), ouvert par cette ligne : centré, sous
-  le voile noir à 60 %, comme les dialogues de l'application ; texte « Les pentes plus douces restent sans couleur,
-  quel que soit le bulletin. » ; la valeur en grand (« 30° ») ; un curseur Material 3 (`Slider`) de 25° à 35°, une
-  coche par degré (`steps = 9`), « 25° » et « 35° » sous ses bouts ; aide « Un pas de 1° · 30° par défaut » ;
-  « Annuler » et « OK » en bleu foncé. OK garde la valeur (`min=` de l'URL : la couche se redessine), Annuler la
-  laisse. Tout ce qui dit la pente minimale la suit : la ligne de la fiche, le bandeau (« Pentes de 28° et plus » si
-  l'on choisit 28°), le bandeau sans bulletin, l'impression (§ 8). La première activation, qui vient avant tout
-  réglage, dit 30°.
-- **Variante B de la question 17** (« à revoir », un exemple : aperçu `06-Q17B-champ`) : la pente minimale tapée au
-  clavier, dans la fenêtre de « Zoom du calque » et de la saisie de la pente (§ 4.1, aperçu `02-A-dialogue`) : un
-  seul champ, « Dès », un nombre entier de 25 à 35, 30 par défaut, aide « 25 à 35° · 30° par défaut », clavier
-  numérique. Avec le clavier, la fiche se resserre au-dessus de lui (elle est posée dans une boîte à
-  `safeDrawingPadding`, `MapScreen.kt`), ses dernières lignes se cachent, la barre du bas monte sur le clavier et la
-  fenêtre se centre dans la place qui reste : déduit du code, pas essayé sur l'émulateur.
+- **Dialogue « Pente minimale »** (question 17, réponse de l'utilisateur le 2026-12-12 : « a, oui, le curseur
+  convient » ; aperçu `06-pente-minimale`), ouvert par cette ligne : centré, sous le voile noir à 60 %, comme les
+  dialogues de l'application ; texte « Les pentes plus douces restent sans couleur, quel que soit le bulletin. » ; la
+  valeur en grand (« 30° ») ; un curseur Material 3 (`Slider`) de 25° à 35°, une coche par degré (`steps = 9`),
+  « 25° » et « 35° » sous ses bouts ; aide « Un pas de 1° · 30° par défaut » ; « Annuler » et « OK » en bleu foncé.
+  OK garde la valeur (`min=` de l'URL : la couche se redessine), Annuler la laisse. Tout ce qui dit la pente minimale
+  la suit : la ligne de la fiche, le bandeau (« Pentes de 28° et plus » si l'on choisit 28°), le bandeau sans
+  bulletin, l'impression (§ 8). La première activation, qui vient avant tout réglage, dit 30°.
+- **Non retenu : la variante B de la question 17** (« à revoir », un exemple gardé pour mémoire : aperçu
+  `06-Q17B-champ`) : la pente minimale tapée au clavier, dans la fenêtre de « Zoom du calque » et de la saisie de la
+  pente (§ 4.1, aperçu `02-A-dialogue`) : un seul champ, « Dès », un nombre entier de 25 à 35, 30 par défaut, aide
+  « 25 à 35° · 30° par défaut », clavier numérique. Avec le clavier, la fiche se resserre au-dessus de lui (elle est
+  posée dans une boîte à `safeDrawingPadding`, `MapScreen.kt`), ses dernières lignes se cachent, la barre du bas
+  monte sur le clavier et la fenêtre se centre dans la place qui reste : déduit du code, pas essayé sur l'émulateur.
 
 ### 5.7 Contours des massifs
 
@@ -667,13 +674,24 @@ Textes approuvés tels quels (question 13, réponse a : « oui, telles quelles �
   altitude. » ; « Une pente sans couleur **n'est pas sûre** : le bulletin ne voit ni les plaques locales ni la neige
   du jour, et le relief est calculé au pas de 30 m. » ; « Lisez le bulletin complet avant de partir. » ; boutons
   « Annuler » et « Afficher » (aperçu `16-premiere-fois`).
-- **Le lien du bulletin** (Q13, « Avec lien du bulletin » ; question 18) : dans cette dernière phrase, « bulletin
-  complet » est un lien, souligné, dans la couleur des boutons (#163A4A, en gras moyen) ; la phrase reste telle
-  quelle. Il ouvre le bulletin complet du massif du centre de la carte (§ 5.6) s'il est sur le téléphone, sinon la
-  page de Météo-France dans le navigateur (§ 5.2) ; hors de tout massif, la page générale des bulletins. ← ramène au
-  dialogue, qui attend toujours « Annuler » ou « Afficher ». Sur la carte, l'action du bandeau (« Bulletin » ou
-  « Détails » : question 19) ouvre la feuille du bulletin, dont la ligne « Bulletin complet » mène au même texte
-  (§ 5.6).
+- **Le lien du bulletin** (Q13, « Avec lien du bulletin » ; question 18, réponse de l'utilisateur le 2026-12-12 :
+  « a, oui, les deux — Rajoute quelque icône pour guidé le regard mais le text doit rester defacto au bulletin ») :
+  dans cette dernière phrase, « bulletin complet » est un lien, souligné, dans la couleur des boutons (#163A4A, en
+  gras moyen) ; la phrase reste telle quelle. Il ouvre le bulletin complet du massif du centre de la carte (§ 5.6)
+  s'il est sur le téléphone, sinon la page de Météo-France dans le navigateur (§ 5.2) ; hors de tout massif, la page
+  générale des bulletins. ← ramène au dialogue, qui attend toujours « Annuler » ou « Afficher ». Sur la carte,
+  l'action « Bulletin » du bandeau ouvre la feuille du bulletin, dont la ligne « Bulletin complet » mène au même
+  texte (§ 5.6).
+- **Les icônes qui guident le regard vers le lien** (question 20, à valider ; les phrases et le lien ne changent
+  pas) : **A** (recommandé, aperçu `16-icones-A`), une icône de 20 dp devant chaque phrase, sur sa première ligne, à
+  14 dp du texte : la pente (`landscape`, celle de « Pente minimale ») et l'alerte (`warning`) en #506169, puis le
+  bulletin (`article`, celle de la ligne « Bulletin complet » de la feuille du bulletin) dans la couleur du lien ; le
+  texte, 34 dp plus étroit, prend une ligne de plus par phrase, et le dialogue 63 dp de plus ; **B** (aperçu
+  `16-icones-B`), la phrase du bulletin dans un cadre #E2ECEF à coins de 12 dp, l'icône du bulletin devant et un
+  chevron derrière, dans la couleur du lien, tout le cadre ouvrant le bulletin complet (47 dp de plus) ; **C**
+  (aperçu `16-icones-C`), l'icône du bulletin, de 18 dp, dans la phrase, devant « bulletin complet », partie du lien,
+  le soulignement sous les mots seulement (21 dp de plus : « partir. » passe à la ligne). Sans icône, tel que validé
+  à la question 18 : aperçu `16-premiere-fois`.
 - Pas de vert, pas de mot « sûr », « autorisé », « OK » pour dire une pente ou un niveau (le bouton « OK » d'un
   dialogue de réglage, comme « Pente minimale », valide le réglage, comme dans « Zoom du calque ») ; pas de couleur
   sous la pente minimale.
@@ -687,9 +705,15 @@ Textes approuvés tels quels (question 13, réponse a : « oui, telles quelles �
 Ce que montrent la légende de la couche « Risque d'avalanche » et celle d'IGN Pentes selon le bulletin. La session
 des couches (`p41-couches`) dessine une pastille « Légende » commune à toutes les couches et reprend d'ici les
 couleurs, les libellés et l'ordre ; le bandeau du § 5.6 est la forme dessinée ici (aperçus `05`, `08-ign-bulletin`,
-`06-sans-bulletin`). Où et comment la pastille les montre, et ce qu'elle devient à côté du bandeau, est l'affaire de
-la session des couches (sa question 19). Les couleurs sont pures : sur la carte, un niveau se voit à 78 % ou 30 % sur
-le fond (§ 5.6), et sous les couches du relief quand elles sont affichées (§ 5.13).
+`06-sans-bulletin`). Réponse de l'utilisateur à la question 19 de la session des couches, le 2026-12-12 (« a, le
+risque dans la légende ») : quand la pastille « Légende » est à l'écran, le bandeau ne se montre pas ; ses lignes et
+son action « Bulletin » sont dans la section « Risque d'avalanche » de la légende, qu'un appui sur la pastille ouvre.
+Quand la couche de risque est la seule couche de données à l'écran (par exemple ajoutée à « Rando Hiver », comme dans
+tous les aperçus d'ici), elle garde son bandeau, sans pastille. Le bandeau d'IGN Pentes selon le bulletin (§ 5.9)
+suit la même règle (proposé ici, par la même raison). Comment la pastille et sa légende se dessinent est l'affaire de
+la session des couches (son aperçu `15-legende` ; la pastille validée le 2026-12-12, sa note 9 : « a, oui, c’est
+bon »). Les couleurs sont pures : sur la carte, un niveau se voit à 78 % ou 30 % sur le fond (§ 5.6), et sous les
+couches qui le recouvrent dans la pile, celles du relief au départ (§ 5.13).
 
 **Couche « Risque d'avalanche »**, échelle B (Q3, réponse b), dans l'ordre des niveaux, de 1 à 5 : de gauche à droite
 comme dans le bandeau, de haut en bas dans une liste. Les noms sont ceux de l'échelle européenne, comme dans le
@@ -710,7 +734,7 @@ bulletin :
   de la carte) ; les niveaux du jour (« 3 au-dessus de 2200 m, 2 en dessous · surtout NW à E » ; quand le niveau
   change dans la journée, la carte montre le plus fort, Q5, réponse a) ; la source et la pente (« Météo-France, 8 déc.
   à 16:00 · Pentes de 30° et plus. Une pente sans couleur n'est pas sûre. », avec la pente minimale réglée) ; l'action,
-  « Bulletin » ou « Détails » (§ 5.6, question 19).
+  « Bulletin » (§ 5.6, question 19).
 - **Sans bulletin valable** (absent, expiré, hors saison, massif sans bulletin ; aperçu `06-sans-bulletin`) : aucun
   niveau, aucune case ; une seule entrée grise, la couleur des pentes sur la carte : gris #6B737A à 42 % (sur la
   carte, dès la pente minimale) ; lignes « Bulletin du 7 déc. expiré » ; « Pentes de 30° et plus en gris : aucun
@@ -731,8 +755,14 @@ bulletin valable » sur le fond gris #E2ECEF : sans aperçu, à montrer avant le
 
 ### 5.13 L'ordre des couches
 
-De haut en bas, quand tout est affiché (réponse de l'utilisateur à la question 9 de la session « Soleil, ombre du
-relief, vue d'ici », le 2026-12-09 : « b, tout au-dessus ») :
+L'ordre est celui de la pile des calques, que l'utilisateur règle comme pour toute carte ou tout calque (Ordre ▸ ↑ ↓
+de la fiche) : aucun ordre n'est imposé entre la couche de risque et les autres (réponse de l'utilisateur à la
+question 20 de la session des couches, le 2026-12-12 : « pas de choix — Selon l'ordre des calques, comme tout les
+cartes / calques »). La carte, la légende et le bandeau suivent la pile. Ce qui suit n'est que l'**ordre de départ**,
+celui que donnent les ajouts.
+
+Ordre de départ, de haut en bas, quand tout est ajouté (la place des couches du relief : réponse de l'utilisateur à
+la question 9 de la session « Soleil, ombre du relief, vue d'ici », le 2026-12-09 : « b, tout au-dessus ») :
 
 1. les couches de la session du relief : l'ombre du relief, l'orange du soleil, la zone visible ;
 2. la couche « Risque d'avalanche » ;
@@ -740,20 +770,23 @@ relief, vue d'ici », le 2026-12-09 : « b, tout au-dessus ») :
 4. les autres calques et le fond, dans l'ordre du favori (« Rando Hiver » : Traces_ski_yeti_api, Pistes Layer,
    SnowBase Map, puis son fond, IGN SCAN 25 Touristique).
 
-- **À l'ajout** : la couche de risque se place sous les couches du relief déjà là et au-dessus de toutes les autres
-  (« 1re carte sur 6 » dans « Rando Hiver (modifié) », sans couche du relief : aperçu `06-fiche-risque` ; les zones
-  de quiétude : point suivant) ; une couche du relief ajoutée ensuite se place au-dessus d'elle (règle de sa
-  session). L'utilisateur peut toujours changer l'ordre (Ordre ▸ ↑ ↓ de la fiche).
+- **À l'ajout** : la couche de risque se place en haut de la pile, sous les couches du relief déjà là, comme tout
+  calque ajouté par « Cartes disponibles » (règle commune avec la session des couches) : « 1re carte sur 6 » dans
+  « Rando Hiver (modifié) », sans couche du relief (aperçu `06-fiche-risque`) ; une couche du relief ajoutée ensuite
+  se place au-dessus d'elle (règle de sa session). Puis l'utilisateur la monte ou la descend comme tout calque
+  (Ordre ▸ ↑ ↓ de la fiche).
 - **Sous l'ombre et l'orange du soleil**, les couleurs des niveaux changent (plus sombres, ou tirées vers l'orange) :
   la légende (§ 5.12) montre leurs couleurs pures. Les deux couches se voient ensemble sur l'aperçu
   `14-favori-couverture-carte` de la session des couches (le jaune du niveau 2 sous l'ombre du relief à 13:00 et le
   soleil de face) ; aucun aperçu d'ici ne les montre ensemble.
-- **Les zones de quiétude de la faune** (session des couches, `calques-donnees.md` § 3.7, favori « Couverture ») :
-  leur place face à la couche de risque attend la réponse de l'utilisateur à la question 20 de la session des
-  couches, avec deux images (`14-favori-couverture-carte`, A ; `19-ordre-B`, B). La session des couches recommande
-  (question 20, A) de les mettre au-dessus du risque, qui, à 78 %, cacherait leurs points et leurs bords ; la règle
-  « à l'ajout » ci-dessus (B) mettrait le risque au-dessus d'elles. Cette spécification suivra la réponse.
-- **Un seul bandeau** : celui de la plus haute des couches qui en ont un (§ 5.6).
+- **Les zones de quiétude de la faune** (session des couches, `calques-donnees.md` § 3.7, favori « Couverture ») : ni
+  au-dessus ni au-dessous d'office ; comme tout calque, elles prennent leur place dans la pile à l'ajout, puis celle
+  que l'utilisateur leur donne (même réponse, question 20 de la session des couches). Sous la couche de risque, à
+  78 % sur ses versants, leurs points et leurs bords se perdent là où la pente dépasse 30° (image `19-ordre-B` de la
+  session des couches) ; au-dessus, ils restent visibles (`14-favori-couverture-carte`). L'ordre de départ du favori
+  « Couverture » est celui de la session des couches.
+- **Un seul bandeau** : celui de la plus haute des couches qui en ont un (§ 5.6), et seulement sans la pastille
+  « Légende » (§ 5.12).
 
 ## 6. Zones (N2)
 

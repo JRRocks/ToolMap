@@ -100,6 +100,18 @@ align-items:center;padding:0 14px;color:var(--on)}
 .help{font-size:13px;line-height:18px;color:var(--mut);margin:7px 0 0 15px}
 /* a link in a dialog's text: the primary colour, underlined (the « bulletin complet » of 16, question 18) */
 .dlg .tx .lk{color:var(--pet);font-weight:500;text-decoration:underline;text-underline-offset:2.5px}
+/* question 20, icons that lead the eye to the link: A, an icon before each sentence (20 dp, 14 dp to the text, on its
+first line), grey, the bulletin's in the colour of the link; B, the bulletin's sentence in a box (the grey of the
+thumbnails, #E2ECEF), its icon and a chevron in the colour of the link; C, one icon in the sentence, before the link,
+part of it (the underline under the words only) */
+.dlg .ir{display:flex;gap:14px;align-items:flex-start}
+.dlg .ir .ic{flex:none;width:20px;height:21px;display:flex;align-items:center;color:var(--mut)}
+.dlg .ir .ic.lc{color:var(--pet)}
+.dlg .bx{display:flex;align-items:center;gap:12px;background:var(--tile);border-radius:12px;padding:11px 10px 11px 12px}
+.dlg .bx .ic{flex:none;display:flex;color:var(--pet)}
+.dlg .tx .lk.wi{text-decoration:none}
+.dlg .tx .lk.wi .w{text-decoration:underline;text-underline-offset:2.5px}
+.dlg .tx .lk.wi svg{vertical-align:-3px;margin-right:2px}
 /* the slider of « Pente minimale » (06-pente-minimale): Material 3, the slider of Opacité in a layer's sheet, with a
 tick per degree (on the active track in the colour of the inactive one, and the other way round) */
 .dsl{position:relative;height:44px;margin:10px 0 0}

@@ -3,27 +3,27 @@
 Aperçus : `index.html` (toutes les images, à ouvrir dans un navigateur), une image PNG par écran dans ce dossier et
 son HTML dans `ecrans/`. Spécification : `docs/specs/slope-zone-maps.md`. Rapport : `rapport.md`.
 
-**Treizième version** (2026-12-09), après vos réponses aux seize questions : chaque réponse est notée sous sa
-question, avec les choix qui ne sont pas retenus ; sur les images, les uns et les autres sont marqués ; toutes les
-pentes sont en degrés (question 2). Trois questions nouvelles : le réglage de la pente minimale (votre réponse c à la
-question 4 : question 17), le lien du bulletin (votre réponse à la question 13 : question 18) et le nom de l'action
-du bandeau, que je propose de changer (question 19). Deux autres questions sur la couche de risque viennent de la
-session des couches, qui vous les pose avec ses images (`docs/previews/p41-couches/questions.md`) : sa question 20,
-la place de la couche face aux zones de quiétude de la faune, et sa question 21, le groupe du catalogue (A : un seul
-groupe, « Données ouvertes » ; B : deux, dont « Calculées par ToolMap », image `17-catalogue`) ; elles ne sont pas
-répétées ici. Aucune image ne montre plus IGN SCAN 25 Touristique (règle du 2026-12-09, ci-dessous). Détail :
-`rapport.md`, § 24 ; les versions précédentes : § 15 à 23. Captures de l'application 0.4.293, 411 × 914 dp.
+**Quatorzième version** (2026-12-12), après vos réponses de la quatrième page de choix : les questions 17 à 19 ont
+leur réponse, notée sous chacune, et les réponses aux questions 19 à 21 de la session des couches, qui touchent la
+couche de risque, sont suivies (section « Vos réponses du 2026-12-12 », à la fin). Une question nouvelle, la 20 : les
+icônes que vous demandez pour guider le regard vers le lien du bulletin (votre réponse à la question 18), en trois
+images à valider. Vos réponses du 2026-12-09 aux seize premières questions restent notées sous chacune, avec les
+choix qui ne sont pas retenus ; sur les images, les uns et les autres sont marqués ; toutes les pentes sont en degrés
+(question 2). Aucune image ne montre IGN SCAN 25 Touristique (règle du 2026-12-09, ci-dessous). Détail :
+`rapport.md`, § 25 ; les versions précédentes : § 15 à 24. Captures de l'application 0.4.293, 411 × 914 dp.
 
 Les étiquettes de chaque image suivent une seule règle, dans cet ordre (`preview_screens.py check` la vérifie) :
 
 1. **Aujourd'hui** (l'écran réel) ou **Proposé** (un écran nouveau, dessiné à sa vraie taille sur l'écran réel,
    ou une planche hors de l'écran : **Dessiné : planche**, ci-dessous).
 2. Les choix qu'elle montre, toujours avec leur lettre (« Q1-A ») : ceux des questions qui la nomment, dans leur
-   liste « Images » ou dans un de leurs choix. Pour les questions auxquelles vous avez répondu : après **Retenu**,
-   votre réponse ; après **Non retenu**, les autres choix, gardés pour mémoire. Pour les questions nouvelles (17 à
-   19) : après **Recommandé**, ce que je recommande (leur premier choix) ; après **Variante**, les autres. Une
+   liste « Images » ou dans un de leurs choix. Pour les questions auxquelles vous avez répondu (1 à 19) : après
+   **Retenu**, votre réponse ; après **Non retenu**, les autres choix, gardés pour mémoire. Pour la question nouvelle
+   (20) : après **Recommandé**, ce que je recommande (son premier choix) ; après **Variante**, les autres. Une
    capture d'aujourd'hui ne porte un choix que s'il est « comme aujourd'hui » (Q6-C, Q7-B, Q8-C, Q15-B, tous non
-   retenus).
+   retenus). Un choix de la session des couches que montre une image porte « Couches » devant son numéro, avec votre
+   réponse : **Couches Q21-A** (un seul groupe, « Données ouvertes », retenu : la page du catalogue sous les
+   dialogues de 16) et **Couches Q21-B** (deux groupes, dont « Calculées par ToolMap », non retenu : `17-catalogue`).
 3. Comment elle est faite : **Capture**, **Approché : carte**, **Dessiné : cartes**, **Dessiné : planche**,
    **Exemple** (ci-dessous) ; **Déconseillé** sur `05-E-couleurs`. Sans aucune de ces étiquettes, un écran
    **Proposé** est dessiné sur une capture, sans carte calculée.
@@ -62,9 +62,10 @@ l'application (question 11).
   contour vert pour un bouton (« Ajouter une condition »), une puce (04-C) ou un mot (19). Ne sont pas marqués les
   éléments entièrement nouveaux qui se voient seuls : bandeaux de la carte, feuille du bulletin, page du bulletin
   complet, onglet Réglages ▸ Avalanche, feuilles « Zone du calque », dialogues « Pente du calque », « Pente
-  minimale », « Saison du calque » et « Risque d'avalanche », liste d'« Ajouter une condition », groupe « Calculées
-  par ToolMap » du catalogue (16, 17, comme les groupes nouveaux de la session des couches) ; leur étiquette
-  « Proposé » et leur titre ou leur légende le disent.
+  minimale », « Saison du calque » et « Risque d'avalanche » (ses icônes comprises, question 20), liste
+  d'« Ajouter une condition », groupes du catalogue (« Données ouvertes » sous les dialogues de 16, « Calculées par
+  ToolMap » dans 17, comme les groupes nouveaux de la session des couches) ; leur étiquette « Proposé » et leur
+  titre ou leur légende le disent.
 - Sur une ligne de calque, le turquoise de l'application (#14918C) garde son sens d'aujourd'hui : ce qui diffère du
   favori (« Ajoutée depuis le favori », `15-calques-A-modifie`) ; les lignes nouvelles (« selon le bulletin »)
   sont grises (#506169), comme « inactif à ce zoom ».
@@ -84,8 +85,8 @@ l'application (question 11).
 - **Exemple** : les bulletins (3 au-dessus de 2200 m, 2 en dessous, versants NW à E, massif du Mont-Blanc), le texte
   du bulletin complet et les cartes suisse et italienne de Chamonix – Zermatt ne sont pas réels.
 
-Chaque question a ses choix en lettres ; le premier était ma recommandation. Votre réponse est sous les choix
-(« Réponse »), avec vos mots.
+Chaque question a ses choix en lettres ; le premier est ma recommandation. Votre réponse est sous les choix
+(« Réponse », avec la date de la page de choix), avec vos mots.
 
 **Votre note sur N1 s'arrête sur « jeux de couleur pour les risques de 1 à 5 ou »**, et elle n'a pas de suite
 (« Rien », votre réponse du 2026-12-09) : les jeux de couleurs sont choisis à la question 3.
@@ -244,9 +245,10 @@ dans le favori fourni), C (non, chacun règle ses calques).
 **Réponse (2026-12-09) : A.** « a, Météo-France, clé personnelle ». Non retenus : B (l'API de camptocamp), C (un
 relais ToolMap).
 
-La couche se trouve dans Cartes disponibles ▸ Calques, dans le groupe que fixera votre réponse à la question 21 de la
-session des couches : un seul groupe, « Données ouvertes » (A, qu'elle recommande), ou le groupe nouveau « Calculées
-par ToolMap », juste avant « Autres cartes » (B, `17-catalogue`).
+La couche se trouve dans Cartes disponibles ▸ Calques, dans le groupe « Données ouvertes », avec le réseau mobile,
+les zones de quiétude de la faune et l'ombre du soleil : votre réponse à la question 21 de la session des couches, le
+2026-12-12 (« a, un seul groupe » ; la page sous le dialogue de `16-premiere-fois`). Non retenu : le groupe nouveau
+« Calculées par ToolMap », juste avant « Autres cartes » (B, `17-catalogue`), gardé pour mémoire.
 
 ## Zone et saison
 
@@ -331,7 +333,7 @@ lien est dessiné : question 18.
 **Réponse (2026-12-09) : A.** « a, pente et orientation d’abord ». Non retenu : B (le bulletin et la couche de
 risque d'abord).
 
-## Questions nouvelles, après vos réponses
+## Questions 17 à 19, après vos réponses du 2026-12-09
 
 **17. Le réglage de la pente minimale vous convient-il ?** Images `06-pente-minimale` et, pour B, `06-Q17B-champ`.
 Pas d'image d'aujourd'hui : la fonction est nouvelle. Votre réponse c à la question 4 ajoute ce réglage à la couche
@@ -342,6 +344,9 @@ plus douces restent sans couleur, et la légende le redit (« Pentes de 28° et 
 - **A. Oui** (recommandé).
 - **B. À revoir** : dites quoi, par exemple un champ à taper, comme « Zoom du calque » (`06-Q17B-champ` : « Dès »
   30, au clavier, de 25 à 35°), ou d'autres bornes.
+
+**Réponse (2026-12-12) : A.** « a, oui, le curseur convient ». Non retenu : B (à revoir ; le champ à taper de
+`06-Q17B-champ`).
 
 **18. Le lien du bulletin vous convient-il ?** Images `16-premiere-fois`, `06-bulletin-complet`, `06-bulletin`.
 Pas d'image d'aujourd'hui : la fonction est nouvelle. Votre réponse à la question 13, « Avec lien du bulletin », en
@@ -358,14 +363,68 @@ deux points :
 - **A. Oui, les deux** (recommandé).
 - **B. À revoir** (pas d'image) : vous dites quoi changer, et pour lequel des deux points.
 
+**Réponse (2026-12-12) : A.** « a, oui, les deux — Rajoute quelque icône pour guidé le regard mais le text doit
+rester defacto au bulletin ». Non retenu : B (à revoir). Le texte et le lien restent tels quels ; les icônes sont à
+choisir à la question 20.
+
 **19. Comment nommer l'action du bandeau ?** Images `05-B-couleurs` et `05-Q19B-details`. Pas d'image d'aujourd'hui :
 la fonction est nouvelle, le bandeau n'existe pas encore dans l'application. C'est ma proposition, pas une de vos
 réponses : l'action du bandeau de la carte ouvre le bulletin du massif (`06-bulletin`) ; elle s'appelait « Détails »
 dans les aperçus jusqu'à la huitième version ; puisque c'est le bulletin qu'elle ouvre, je propose de l'appeler
-« Bulletin ». La spécification garde les deux noms jusqu'à votre choix.
+« Bulletin ». La spécification gardait les deux noms jusqu'à votre choix.
 
 - **A. « Bulletin »** (recommandé, `05-B-couleurs`) : le mot dit ce qui s'ouvre, et ne se confond pas avec « Plus ▸
   Détails » de la fiche du calque, qui garde son sens d'aujourd'hui (les détails de la carte) ; toutes les autres
   images du bandeau le portent.
 - **B. « Détails »**, son nom dans les aperçus jusqu'à la huitième version (`05-Q19B-details`, redessinée sur des
   cartes libres).
+
+**Réponse (2026-12-12) : A.** « a, nommée « Bulletin » ». Non retenu : B (« Détails »). La spécification ne garde
+que « Bulletin ».
+
+## Question nouvelle, après vos réponses du 2026-12-12
+
+**20. Quelles icônes pour guider le regard vers le lien du bulletin ?** Images `16-icones-A`, `16-icones-B`,
+`16-icones-C`. Sans icône, tel que vous l'avez validé à la question 18 : `16-premiere-fois`. Pas d'image
+d'aujourd'hui : le dialogue est nouveau. Votre réponse à la question 18 : « Rajoute quelque icône pour guidé le
+regard mais le text doit rester defacto au bulletin ». Dans les trois choix, les phrases et le lien « bulletin
+complet » restent tels quels ; l'icône du bulletin est celle de la ligne « Bulletin complet » du bulletin du massif
+(`06-bulletin`), dans la couleur du lien (#163A4A).
+
+- **A. Une icône devant chaque phrase** (recommandé, `16-icones-A`) : la pente, l'alerte et le bulletin, en colonne à
+  gauche du texte ; seule celle du bulletin a la couleur du lien : le regard descend la colonne et s'arrête sur elle.
+  Le texte, 34 dp plus étroit, prend une ligne de plus par phrase ; le dialogue grandit de 63 dp.
+- **B. La phrase du bulletin dans un cadre** (`16-icones-B`) : sur le gris des vignettes, l'icône du bulletin devant,
+  un chevron derrière ; tout le cadre ouvre le bulletin complet, comme le lien. Le plus visible, mais un élément de
+  plus dans le dialogue, qui grandit de 47 dp.
+- **C. Une seule icône, devant le lien** (`16-icones-C`) : dans la phrase, juste devant « bulletin complet », de la
+  couleur du lien et partie du lien. Le plus discret : seule la dernière phrase passe sur deux lignes ; le dialogue
+  grandit de 21 dp.
+
+## Vos réponses du 2026-12-12 (quatrième page de choix)
+
+Mot pour mot, telles que la session principale me les a transmises le jour même, et ce que chacune change.
+
+- « Pente 17. le réglage de la pente minimale : a, oui, le curseur convient » : la fenêtre à curseur reste
+  (`06-pente-minimale`) ; le champ à taper (`06-Q17B-champ`) n'est pas retenu.
+- « Pente 18. le lien vers le bulletin : a, oui, les deux — Rajoute quelque icône pour guidé le regard mais le text
+  doit rester defacto au bulletin » : le lien et le bulletin complet restent tels quels ; les icônes sont la question
+  20, ci-dessus, avec trois images à valider.
+- « Pente 19. le nom de l’action du bandeau : a, nommée « Bulletin » » : la spécification ne garde que « Bulletin » ;
+  `05-Q19B-details` n'est pas retenue.
+- « Couches 19. bandeau du risque d’avalanche : a, le risque dans la légende » (question 19 de la session des
+  couches) : quand la pastille « Légende » est là, le bandeau ne se montre pas ; ses lignes et « Bulletin » sont dans
+  la section « Risque d'avalanche » de la légende, qu'un appui sur la pastille ouvre. Quand la couche de risque est
+  le seul calque de données à l'écran (ajoutée à « Rando Hiver », comme dans les aperçus d'ici), elle garde son
+  bandeau, sans pastille : aucune image d'ici ne change. Spécification, § 5.12.
+- « Couches 20. zones ou risque au-dessus : pas de choix — Selon l'ordre des calques, comme tout les cartes /
+  calques » : aucun ordre n'est imposé entre la couche de risque et les autres ; l'ordre est celui de la pile, que
+  vous réglez comme pour toute carte ou tout calque (Ordre ▸ ↑ ↓ de la fiche). L'ordre que donnait la spécification
+  (les couches du relief en haut, puis le risque, puis IGN Pentes) n'est plus que l'ordre de départ, celui des ajouts
+  (§ 5.13).
+- « Couches 21. un groupe ou deux : a, un seul groupe » : la couche est dans le groupe « Données ouvertes » du
+  catalogue (spécification, § 5.6) ; les dialogues de 16 sont refaits sur cette page ; `17-catalogue` (B, le groupe
+  « Calculées par ToolMap ») n'est pas retenu, gardé pour mémoire.
+
+Sur la même page, « Couches note 9. pastille « Légende » à valider : a, oui, c’est bon » valide la pastille commune
+de la session des couches ; la légende de la couche, qu'elle montre, est au § 5.12 de la spécification.

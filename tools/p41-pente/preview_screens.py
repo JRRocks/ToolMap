@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Screens of the P41.1 / P41.2 previews (docs/previews/p41-pente-zone/), ninth version (after the user's answers of
-2026-12-09: the choices made are tagged « Retenu », the others « Non retenu »; every slope in degrees).
+"""Screens of the P41.1 / P41.2 previews (docs/previews/p41-pente-zone/), fourteenth version (after the user's answers
+of 2026-12-09 and 2026-12-12: the choices made are tagged « Retenu », the others « Non retenu »; every slope in
+degrees; question 20, the icons of the dialog of 16, to choose).
 
 Every phone is 411 x 914 dp, the size of the captures of the app (docs/previews/p41-captures: 1080 x 2400 px at 420
 dpi). The map, the three pills, the centre ring, + − ⇄ and the bottom bar are the real ones: the backgrounds are the
@@ -38,7 +39,7 @@ OUT = os.path.join(ROOT, "docs", "previews", "p41-pente-zone")
 SCREENS = os.path.join(OUT, "ecrans")
 IMG = os.path.join(SCREENS, "img")
 # the commit of the layers session (p41-couches) that these previews follow: real_maps.COUCHES
-COUCHES = "ba78b59"
+COUCHES = "5fefe49"  # the layers session's last commit on 2026-12-12 (real_maps.COUCHES)
 
 
 def couches_images():
@@ -212,6 +213,18 @@ align-items:center;padding:0 14px;color:var(--on)}
 .help{font-size:13px;line-height:18px;color:var(--mut);margin:7px 0 0 15px}
 /* a link in a dialog's text: the primary colour, underlined (the « bulletin complet » of 16, question 18) */
 .dlg .tx .lk{color:var(--pet);font-weight:500;text-decoration:underline;text-underline-offset:2.5px}
+/* question 20, icons that lead the eye to the link: A, an icon before each sentence (20 dp, 14 dp to the text, on its
+first line), grey, the bulletin's in the colour of the link; B, the bulletin's sentence in a box (the grey of the
+thumbnails, #E2ECEF), its icon and a chevron in the colour of the link; C, one icon in the sentence, before the link,
+part of it (the underline under the words only) */
+.dlg .ir{display:flex;gap:14px;align-items:flex-start}
+.dlg .ir .ic{flex:none;width:20px;height:21px;display:flex;align-items:center;color:var(--mut)}
+.dlg .ir .ic.lc{color:var(--pet)}
+.dlg .bx{display:flex;align-items:center;gap:12px;background:var(--tile);border-radius:12px;padding:11px 10px 11px 12px}
+.dlg .bx .ic{flex:none;display:flex;color:var(--pet)}
+.dlg .tx .lk.wi{text-decoration:none}
+.dlg .tx .lk.wi .w{text-decoration:underline;text-underline-offset:2.5px}
+.dlg .tx .lk.wi svg{vertical-align:-3px;margin-right:2px}
 /* the slider of « Pente minimale » (06-pente-minimale): Material 3, the slider of Opacité in a layer's sheet, with a
 tick per degree (on the active track in the colour of the inactive one, and the other way round) */
 .dsl{position:relative;height:44px;margin:10px 0 0}
@@ -611,8 +624,9 @@ def lvbox(colour, level):
 
 def banner(title, lines, chips="", action="Bulletin", cls=""):
     """A banner under the three pills; its action opens the bulletin of the massif of the centre (06-bulletin). Its
-    name, « Bulletin », is my proposal (question 19, choice A); « Détails », its name in the previews until the eighth
-    version (the banner does not exist in the application yet), is choice B (05-Q19B-details)."""
+    name, « Bulletin », is the user's answer to question 19 (2026-12-12: « a, nommée « Bulletin » »); « Détails », its
+    name in the previews until the eighth version (the banner does not exist in the application yet), was choice B
+    (05-Q19B-details, not retained)."""
     act = f'<span class="act">{esc(action)}</span>' if action else ""
     body = "".join(f'<div class="{k}">{t}</div>' for k, t in lines)
     return f'<div class="ban {cls}">{act}<div class="b1">{esc(title)}</div>{chips}{body}</div>'
@@ -729,12 +743,13 @@ def screen(name, title, tags, body, caption, group):
                          "group": group})
 
 
-ANSWER = re.compile(r"\*\*Réponse \(2026-12-09\) : ([A-Z])\.")
+ANSWER = re.compile(r"\*\*Réponse \((\d{4}-\d{2}-\d{2})\) : ([A-Z])\.")
 
 
 def question_choices():
-    """For each question of questions.md: the user's answer, from its line « **Réponse (2026-12-09) : B.** », if it
-    has one; and its first choice, my recommendation, which counts until the question is answered."""
+    """For each question of questions.md: the user's answer, from its line « **Réponse (2026-12-09) : B.** » (the
+    date of the page of choices), if it has one; and its first choice, my recommendation, which counts until the
+    question is answered."""
     answer, first, current = {}, {}, None
     for line in open(os.path.join(OUT, "questions.md"), encoding="utf-8"):
         m = re.match(r"\*\*(\d+)\.", line)
@@ -745,7 +760,7 @@ def question_choices():
             first[current] = m.group(1)
         m = ANSWER.match(line)
         if m and current:
-            answer[current] = m.group(1)
+            answer[current] = m.group(2)
     return answer, first
 
 
@@ -757,13 +772,23 @@ def choice_label(q, x, answer, first):
 
 
 CHOICE = re.compile(r"Q(\d+)-([A-Z])")
+# A choice of the layers session (p41-couches) that an image of this session shows: « Couches Q21-B », choice B of
+# its question 21, with the user's answer to it as the main session passed it on (2026-12-12: « a, un seul groupe »).
+EXT_CHOICE = re.compile(r"Couches Q(\d+)-([A-Z])")
+EXT_ANSWER = {"21": "A"}
+
+
+def ext_label(q, x):
+    """« Retenu » or « Non retenu » for a choice of the layers session (all those shown here are answered)."""
+    return None if q not in EXT_ANSWER else "Retenu" if EXT_ANSWER[q] == x else "Non retenu"
 
 
 def tagline(tags):
     """One rule for every image: what it is (Aujourd'hui or Proposé); then each choice it shows, with its letter:
     after « Retenu » the user's answers, after « Non retenu » the other choices of the questions answered; for the
     questions not answered yet, after « Recommandé » my recommendation (their first choice), after « Variante » the
-    others; then how it is made (Capture, Approché, Dessiné, Exemple)."""
+    others; a choice of the layers session (« Couches Q21-A ») after « Retenu » or « Non retenu », as the user
+    answered it; then how it is made (Capture, Approché, Dessiné, Exemple)."""
     answer, first = question_choices()
     assert not any(re.fullmatch(r"Q\d+", t) or t in LABELS for t in tags), tags
     groups = {k: [] for k in LABELS}
@@ -771,10 +796,14 @@ def tagline(tags):
         m = CHOICE.fullmatch(t)
         if m:
             groups[choice_label(*m.groups(), answer, first)].append(t)
+        m = EXT_CHOICE.fullmatch(t)
+        if m:
+            assert ext_label(*m.groups()), t
+            groups[ext_label(*m.groups())].append(t)
     seq = [tags[0]]
     for k in LABELS:
         seq += [k] + groups[k] if groups[k] else []
-    seq += [t for t in tags[1:] if not CHOICE.fullmatch(t)]
+    seq += [t for t in tags[1:] if not CHOICE.fullmatch(t) and not EXT_CHOICE.fullmatch(t)]
     out = []
     for t in seq:
         k = next((v for key, v in KINDS.items() if t.startswith(key)), "src")
@@ -795,6 +824,10 @@ def recomposed_img(name):
 # The group « Calculées par ToolMap » in catalogue-base.png (dp): its header, the top of its two rows (each white
 # from there; real_maps.catalogue_base).
 CAT_HEAD, CAT_ROW1, CAT_ROW2 = 1381 / 2.625, 1539 / 2.625, 1741 / 2.625
+# The group « Données ouvertes » in catalogue-base-A.png (question 21 A of the layers session, retained), the list
+# scrolled by 202 px as theirs: its header, the tops of its four rows (68, 84, 76 and 76 dp).
+CAT_A_HEAD = (1381 - 202) / 2.625
+CAT_A_ROWS = [(t - 202) / 2.625 for t in (1539, 1720, 1943, 2145)]
 SENTENCE_A = "Visible à partir du zoom 13, sur les pentes dès 35° des versants NW à E seulement."
 APPROX_IGN = ("<span class=w>Carte calculée sur des cartes libres : SnowBase Map telle que la capture la dessine à "
               "toutes les altitudes, IGN Pentes posée dessus à son opacité, pixel par pixel (sa couverture et ses "
@@ -808,7 +841,7 @@ def build():
     g2 = "Le panneau « Conditions d'affichage » (questions 1 et 2)"
     g3 = "La couche « Risque d'avalanche » (questions 3, 4, 5, 13, 17, 18 et 19)"
     g4 = "IGN Pentes, SnowBase Map et « Rando Hiver » selon le bulletin (questions 6 à 8)"
-    g5 = "Où l'on règle et où l'on trouve (questions 9, 13 et 18)"
+    g5 = "Où l'on règle et où l'on trouve (questions 9, 13, 18 et 20)"
     g6 = "Zone et saison (questions 10 à 12)"
     g7 = "Petites décisions (questions 14 et 15)"
 
@@ -959,8 +992,9 @@ def build():
              "plus seulement, la pente minimale par défaut (réglable de 25° à 35° : question 4, C ; "
              "06-pente-minimale), fortes sur les versants du bulletin (NW à E), pâles ailleurs. La légende se pose "
              "<b>sous les trois pastilles</b>, à la place et dans le style du bandeau d'alerte « Arrivée … "
-             "Compris » : + − ⇄ et le bas de la carte restent libres. Son action <b>Bulletin</b> (« Détails » "
-             "dans les aperçus jusqu'à la huitième version : question 19) ouvre le bulletin du massif (06-bulletin), dont la ligne « Bulletin "
+             "Compris » : + − ⇄ et le bas de la carte restent libres. Son action <b>Bulletin</b> (votre réponse "
+             "à la question 19 ; « Détails » dans les aperçus jusqu'à la huitième version) ouvre le bulletin du "
+             "massif (06-bulletin), dont la ligne « Bulletin "
              "complet » mène à la page du lien (question 18). Dans la légende, les niveaux du bulletin (2 et 3) en couleur pleine cerclée ; les "
              "niveaux absents, leur couleur mêlée à 62 % de blanc, chiffre sombre, fin filet.",
         "A": "Les couleurs du bulletin européen : le 1 vert-jaune se lit « sans danger », le 2 jaune pur se voit mal "
@@ -1044,12 +1078,13 @@ def build():
     screen("05-Q19B-details", "Q19 B · L'action du bandeau nommée « Détails »", ["Proposé", "Q19-B",
                                                                               "Approché : carte"],
            phone(risk_banner("B", action="Détails"), "rh-risque-B.jpg"),
-           "La question 19, ma proposition : la carte et le bandeau de 05-B-couleurs, l'action sous le nom qu'elle "
-           "avait dans les aperçus jusqu'à la huitième version, <b>Détails</b> (le bandeau n'existe pas encore dans "
-           "l'application) ; image redessinée sur des cartes libres. Elle ouvre le même bulletin du massif "
-           "(06-bulletin). « Détails » dit qu'il y a plus à lire et se confond avec « Plus ▸ Détails » de la fiche "
-           "du calque ; « Bulletin » (A, toutes les autres images du bandeau) dit ce qui s'ouvre. Même place, même "
-           "couleur (#163A4A). Bulletin d'exemple. "
+           "Non retenu, gardé pour mémoire (question 19 : « a, nommée « Bulletin » », le 2026-12-12) : la carte et "
+           "le bandeau de 05-B-couleurs, l'action sous le nom qu'elle avait dans les aperçus jusqu'à la huitième "
+           "version, <b>Détails</b> (le bandeau n'existe pas encore dans l'application) ; image redessinée sur des "
+           "cartes libres. Elle ouvrait le même bulletin du massif (06-bulletin). « Détails » disait qu'il y a plus "
+           "à lire et se confondait avec « Plus ▸ Détails » de la fiche du calque ; « Bulletin » (A, retenu, toutes "
+           "les autres images du bandeau) dit ce qui s'ouvre. Même place, même couleur (#163A4A). Bulletin "
+           "d'exemple. "
            + APPROX_IGN, g3)
 
     fiche_risk = (
@@ -1101,7 +1136,8 @@ def build():
            "grand au-dessus ; 30° par défaut. OK l'applique à la couche, Annuler la laisse. Les pentes plus douces "
            "restent sans couleur, et la légende le redit : « Pentes de 28° et plus » si l'on choisit 28°. Le "
            "curseur est celui de l'Opacité de la fiche (Material 3), à la largeur de la fenêtre ; fenêtre centrée "
-           "comme celles de l'application, sous le voile noir à 60 %.", g3)
+           "comme celles de l'application, sous le voile noir à 60 %. Votre réponse à la question 17, le "
+           "2026-12-12 : « a, oui, le curseur convient ».", g3)
 
     # Choice B of question 17, an example: the minimum typed, as « Zoom du calque » and the slope of 02-A-dialogue.
     # With the keyboard (337.1 dp), the box of the maps panel (MapScreen.kt: safeDrawingPadding, then 12 dp) ends
@@ -1119,7 +1155,8 @@ def build():
            phone(risk_banner("B") + squeezed + bar_up
                  + scrim_dialog("Pente minimale", typed, ["Annuler", "OK"], centre=288.45)
                  + '<img class="kbd" src="img/clavier.png" alt="">', "rh-risque-B-cartes.jpg"),
-           "Un exemple pour la variante B de la question 17 (« à revoir ») : la pente minimale tapée au clavier, "
+           "Non retenu, gardé pour mémoire (question 17 : « a, oui, le curseur convient », le 2026-12-12) : "
+           "l'exemple de la variante B (« à revoir »), la pente minimale tapée au clavier, "
            "dans la fenêtre de « Zoom du calque » et de la saisie de la pente (02-A-dialogue) : un seul champ, "
            "« Dès », un nombre entier de degrés, de 25 à 35 (30° par défaut) ; OK l'applique, Annuler la laisse. "
            "Rien à faire glisser, mais le clavier cache plus du tiers de l'écran (337 dp sur 914). Ce que l'image suppose, déduit du code "
@@ -1151,7 +1188,8 @@ def build():
            phone(risk_banner("B") + bulletin, "rh-risque-B.jpg"),
            "Le bulletin en clair, heures en HH:mm. « Dans la journée » : la carte garde le niveau le plus fort de la "
            "journée (question 5, A). « Bulletin complet » ouvre le texte entier (06-bulletin-complet). On l'ouvre "
-           "par <b>Bulletin</b>, l'action du bandeau (l'image ; « Détails » dans les aperçus jusqu'à la huitième version, question 19), en touchant un "
+           "par <b>Bulletin</b>, l'action du bandeau (l'image ; le nom retenu à la question 19, « Détails » dans les "
+           "aperçus jusqu'à la huitième version), en touchant un "
            "massif ou par la ligne « Bulletin du Mont-Blanc » de la fiche ; ← "
            "revient d'où l'on vient (la carte, ou la fiche). Ouvert depuis la carte, il n'allume aucun onglet de la "
            "barre du bas : Cartes ne s'allume que pendant la liste et les fiches, comme aujourd'hui ; ouvert depuis "
@@ -1192,7 +1230,8 @@ def build():
         '</div>')
     screen("06-bulletin-complet", "Le bulletin complet, où mène le lien", ["Proposé", "Q18-A", "Exemple"],
            phone(full),
-           "Ce qu'ouvre le lien du bulletin (votre réponse à la question 13 ; question 18) : « bulletin complet » "
+           "Ce qu'ouvre le lien du bulletin (votre réponse à la question 13 ; question 18, « a, oui, les deux ») : "
+           "« bulletin complet » "
            "dans la fenêtre de première activation (16-premiere-fois) et la ligne « Bulletin complet » du bulletin "
            "(06-bulletin). Le texte entier du bulletin du massif du centre, tel que Météo-France le donne (le XML de "
            "son API : résumé, départs spontanés et provoqués, stabilité, neige fraîche, enneigement, météo, "
@@ -1425,43 +1464,138 @@ def build():
             f'<span class="sw off" style="left:278.9px;right:auto;top:{r2 + 22.1:.1f}px"></span>'
             f'{extra}</div>')
 
-    screen("17-catalogue", "Cartes disponibles ▸ Calques", ["Proposé", "Q9-A"],
+    def catalogue_a(extra=""):
+        """The page A of question 21 of the layers session, retained (« a, un seul groupe », 2026-12-12): one group,
+        « Données ouvertes », after the IGN group, as the layers session draws it (its image
+        02-cartes-disponibles-un-groupe: the list scrolled by a row, the floating button over it); its four rows at
+        the places MapRow gives them: « Réseau mobile » (two lines, 68 dp), « Zones de quiétude de la faune » (the
+        name on two lines, 24 dp apart: 84 dp), « Risque d'avalanche » and « Ombre du soleil » (three lines, 76 dp,
+        as in 17). Thumbnails: the layers session's for the network and the quiet zones, those of this session
+        (15, 06-fiche-risque, 17) for the risk and the shade."""
+        rn, rz, rr, ro = CAT_A_ROWS
+        rows = ""
+        for r, thumb, top, title, lines in (
+                (rn, "vignette-reseau.png", 9.9, "Réseau mobile", ["Zooms 0 à 19"]),
+                (rz, "vignette-quietude.png", 17.9, "Zones de quiétude de<br>la faune", ["Zooms 0 à 19"]),
+                (rr, "vignette-risque-grande.png", 14.1, "Risque d" + Q + "avalanche",
+                 ["Zooms 0 à 20", "Calculée sur le téléphone"]),
+                (ro, "vignette-ombre.png", 14.1, "Ombre du soleil", ["Zooms 0 à 20", "Calculée sur le téléphone"])):
+            two = "<br>" in title
+            # The text column centred on the row: a name of one line and its zooms 105 px, its 3 lines 147 px, a name
+            # of two lines and its zooms 168 px; 10 dp above and under (MapRow).
+            mt = {True: 9.9, False: 15.9 if len(lines) == 1 else 11.9}[two]
+            ms = mt + (24 + 21.7 + 2.0 if two else 21.7)
+            sw = {True: 26.1, False: 18.1 if len(lines) == 1 else 22.1}[two]
+            rows += (f'<img class="a" src="img/{thumb}" style="left:28px;top:{r + top:.1f}px;width:48px;height:48px;'
+                     f'border-radius:8px" alt="">'
+                     f'<div class="cat mt" style="left:88.2px;top:{r + mt:.1f}px'
+                     + (';line-height:24px' if two else '') + f'">{title}</div>'
+                     + "".join(f'<div class="cat ms" style="left:88.2px;top:{r + ms + 16 * k:.1f}px">{t}</div>'
+                               for k, t in enumerate(lines))
+                     + f'<span class="sw off" style="left:278.9px;right:auto;top:{r + sw:.1f}px"></span>')
+        return (
+            '<div class="page"><img class="full" src="img/catalogue-base-A.png" alt="">'
+            f'<div class="cat gt" style="top:{CAT_A_HEAD + 3.1:.1f}px">Données ouvertes</div>'
+            f'<div class="cat gc" style="top:{CAT_A_HEAD + 20.8:.1f}px;line-height:16px">ANFR · ARCEP · '
+            "Biodiv'Sports · Météo-France · relief Mapzen<br>dessinées par ToolMap</div>"
+            f'{rows}{extra}</div>')
+
+    screen("17-catalogue", "Cartes disponibles ▸ Calques", ["Proposé", "Q9-A", "Couches Q21-B"],
            phone(catalogue()),
-           "Où trouver la couche si la question 21 de la session des couches reçoit B (deux groupes) : un groupe "
-           "nouveau, <b>Calculées par ToolMap</b>, juste avant « Autres cartes » (le groupe fourre-tout, toujours le "
-           "dernier : GroupKind, MapCatalog.kt), avec le risque et, dessous, « Ombre du soleil », le calque de la "
-           "session du relief. Chacun a trois lignes : son nom, ses zooms et « Calculée sur le téléphone », qui "
-           "tient la place du poids sur l'appareil, qu'une couche calculée n'a pas (accord entre les sessions, "
-           "question 21 des couches : dans ses deux variantes). C'est l'image B de leur question 21, à côté de leur 02-cartes-disponibles-A (le groupe "
-           "« Données ouvertes ») : même page, même barre, « Fond : OpenStreetMap · 4 calques » (les aperçus sont sur "
-           "OpenStreetMap, réponse 1 a). La page est la capture cartes-disponibles-calques (« ✓ Calques », groupes "
-           "ouverts, barre de gestes) ; le groupe nouveau prend l'en-tête et la carte du groupe IGN, textes, vignettes "
-           "et interrupteurs réécrits à leurs places ; « Autres cartes » descend dessous, le bouton flottant reste "
-           "au-dessus de la liste. Le crédit tient sur deux lignes (une par source) ; pas de taille à droite du "
-           "titre : ces calques ne se téléchargent pas, et l'application ne montre la taille d'un groupe que si elle "
-           "n'est pas nulle (GroupHeader). Vignettes telles que l'application les dessine : le calque seul, sur le "
-           "carré qu'elle pose sous un calque transparent (comme sous Traces_ski_yeti_api) ; celle du risque est la "
-           "même dans la liste du favori (15) et dans sa fiche (06-fiche-risque). Rien n'est marqué en vert : les "
-           "étiquettes et cette légende disent ce qui est nouveau. L'interrupteur ajoute la couche en tête de la "
-           "pile ; la première fois, il ouvre 16. Avec A, un seul groupe, « Données ouvertes », réunit les quatre "
-           "calques, ces deux lignes telles quelles (leur image 02-cartes-disponibles-un-groupe).", g5)
-    warn = ('<div class="tx">Cette couche colore les pentes de <b>30° et plus</b> selon le bulletin de '
-            'Météo-France de leur massif et de leur altitude.</div><div class="tx" style="margin-top:10px">Une pente sans couleur '
-            '<b>n' + Q + 'est pas sûre</b> : le bulletin ne voit ni les plaques locales ni la neige du jour, et le '
-            'relief est calculé au pas de 30 m.</div><div class="tx" style="margin-top:10px">Lisez le <span '
-            'class="lk">bulletin complet</span> avant de partir.</div>')
-    screen("16-premiere-fois", "Première activation", ["Proposé", "Q9-A", "Q13-A", "Q18-A"],
-           phone(catalogue(scrim_dialog("Risque d" + Q + "avalanche", warn, ["Annuler", "Afficher"])
-                           + SYSTEM_BARS_UNDER_SCRIM)),
-           "Une seule fois, à la première activation (interrupteur de 17). Les phrases de la question 13, telles "
-           "quelles, en degrés ; <b>bulletin complet</b>, souligné, est le lien du bulletin (votre réponse à la 13 ; "
-           "question 18) : il ouvre le bulletin complet du massif du centre (06-bulletin-complet) s'il est sur le "
-           "téléphone, sinon la page du bulletin chez Météo-France, dans le navigateur. Dialogue centré, "
-           "boutons en bleu foncé ; le voile (noir à 60 %, comme celui de l'application) couvre toute la page, groupe "
-           "nouveau compris. Barres du système comme sous les dialogues de l'application (capture "
-           "stockage-tout-effacer-confirmation) : l'heure et les icônes de la barre d'état gardent leur éclat, seul "
-           "son fond s'assombrit ; la poignée de la barre de gestes devient claire (#F4F4F4 sur #606262). Sans clé "
-           "réglée, « Afficher » mène d'abord à Réglages ▸ Avalanche (07).", g5)
+           "Non retenu, gardé pour mémoire : la question 21 de la session des couches a reçu A (« a, un seul "
+           "groupe », le 2026-12-12 ; la page de 16). Avec B, deux groupes, la couche serait dans un groupe nouveau, "
+           "<b>Calculées par ToolMap</b>, juste avant « Autres cartes » (le groupe fourre-tout, toujours le dernier : "
+           "GroupKind, MapCatalog.kt), avec le risque et, dessous, « Ombre du soleil », le calque de la session du "
+           "relief. Chacun a trois lignes : son nom, ses zooms et « Calculée sur le téléphone », qui tient la place "
+           "du poids sur l'appareil, qu'une couche calculée n'a pas (accord entre les sessions, question 21 des "
+           "couches : dans ses deux variantes). C'est l'image B de leur question 21, à côté de leur "
+           "02-cartes-disponibles-A (le groupe « Données ouvertes ») : même page, même barre, « Fond : "
+           "OpenStreetMap · 4 calques » (les aperçus sont sur OpenStreetMap, réponse 1 a). La page est la capture "
+           "cartes-disponibles-calques (« ✓ Calques », groupes ouverts, barre de gestes) ; le groupe nouveau prend "
+           "l'en-tête et la carte du groupe IGN, textes, vignettes et interrupteurs réécrits à leurs places ; "
+           "« Autres cartes » descend dessous, le bouton flottant reste au-dessus de la liste. Le crédit tient sur "
+           "deux lignes (une par source) ; pas de taille à droite du titre : ces calques ne se téléchargent pas, et "
+           "l'application ne montre la taille d'un groupe que si elle n'est pas nulle (GroupHeader). Vignettes "
+           "telles que l'application les dessine : le calque seul, sur le carré qu'elle pose sous un calque "
+           "transparent (comme sous Traces_ski_yeti_api) ; celle du risque est la même dans la liste du favori (15) "
+           "et dans sa fiche (06-fiche-risque). Rien n'est marqué en vert : les étiquettes et cette légende disent "
+           "ce qui est nouveau. Avec A, retenu, un seul groupe, « Données ouvertes », réunit les quatre calques, ces "
+           "deux lignes telles quelles (16 ; leur image 02-cartes-disponibles-un-groupe).", g5)
+
+    sentences = [
+        "Cette couche colore les pentes de <b>30° et plus</b> selon le bulletin de Météo-France de leur massif et de "
+        "leur altitude.",
+        "Une pente sans couleur <b>n" + Q + "est pas sûre</b> : le bulletin ne voit ni les plaques locales ni la "
+        "neige du jour, et le relief est calculé au pas de 30" + NB + "m.",
+        'Lisez le <span class="lk">bulletin complet</span> avant de partir.']
+
+    def warn(icons=None):
+        """The three sentences of question 13, as they are (13 A), « bulletin complet » the link (18 A); [icons]: a
+        choice of question 20, the icons that lead the eye to the link (the CSS .ir, .bx, .lk.wi says how)."""
+        gap = '<div style="height:10px"></div>'
+        if icons == "A":  # an icon before each sentence: the slope, the alert, the bulletin (the colour of the link)
+            marks = [("landscape", ""), ("warning", ""), ("article", " lc")]
+            return gap.join(f'<div class="ir"><span class="ic{c}">{icon(n, 20)}</span><div class="tx">{t}</div>'
+                            "</div>" for (n, c), t in zip(marks, sentences))
+        if icons == "B":  # the bulletin's sentence in a box, its icon before it and a chevron after it
+            return (gap.join(f'<div class="tx">{t}</div>' for t in sentences[:2]) + '<div style="height:14px"></div>'
+                    f'<div class="bx"><span class="ic">{icon("article", 20)}</span><div class="tx">{sentences[2]}'
+                    f'</div><span class="ic">{icon("chevron", 20)}</span></div>')
+        if icons == "C":  # one icon in the sentence, before the words of the link, part of it
+            third = ('Lisez le <span class="lk wi">' + icon("article", 18) + '<span class="w">bulletin complet</span>'
+                     "</span> avant de partir.")
+            return gap.join(f'<div class="tx">{t}</div>' for t in sentences[:2] + [third])
+        return (f'<div class="tx">{sentences[0]}</div>'
+                + "".join(f'<div class="tx" style="margin-top:10px">{t}</div>' for t in sentences[1:]))
+
+    def first_time(icons=None):
+        return phone(catalogue_a(scrim_dialog("Risque d" + Q + "avalanche", warn(icons), ["Annuler", "Afficher"])
+                                 + SYSTEM_BARS_UNDER_SCRIM))
+
+    page_a = ("La page est celle de la réponse A de la session des couches à sa question 21, que vous avez retenue "
+              "(« a, un seul groupe ») : un seul groupe, « Données ouvertes », pour ses deux calques et les deux "
+              "couches calculées, la liste défilée d" + Q + "une ligne comme dans son image "
+              "02-cartes-disponibles-un-groupe, refaite ici sur la capture cartes-disponibles-calques (même place "
+              "pour chaque ligne) ; vignettes du réseau et des zones : les siennes, du risque et de l" + Q + "ombre : "
+              "celles de 15 et de 17.")
+    screen("16-premiere-fois", "Première activation", ["Proposé", "Q9-A", "Q13-A", "Q18-A", "Couches Q21-A"],
+           first_time(),
+           "Une seule fois, à la première activation (interrupteur de la ligne « Risque d" + Q + "avalanche »). Les "
+           "phrases de la question 13, telles quelles, en degrés ; <b>bulletin complet</b>, souligné, est le lien du "
+           "bulletin (question 18, « a, oui, les deux », le 2026-12-12) : il ouvre le bulletin complet du massif du "
+           "centre (06-bulletin-complet) s" + Q + "il est sur le téléphone, sinon la page du bulletin chez "
+           "Météo-France, dans le navigateur. Le dialogue tel que vous l" + Q + "avez validé, sans icône ; les "
+           "icônes que vous demandez sont à choisir à la question 20 (16-icones-A, 16-icones-B, 16-icones-C). "
+           "Dialogue centré, boutons en bleu foncé ; le voile (noir à 60 %, comme celui de l" + Q + "application) "
+           "couvre toute la page. " + page_a + " Barres du système comme sous les dialogues de l" + Q + "application "
+           "(capture stockage-tout-effacer-confirmation) : l" + Q + "heure et les icônes de la barre d" + Q + "état "
+           "gardent leur éclat, seul son fond s" + Q + "assombrit ; la poignée de la barre de gestes devient claire "
+           "(#F4F4F4 sur #606262). Sans clé réglée, « Afficher » mène d" + Q + "abord à Réglages ▸ Avalanche (07).",
+           g5)
+    same = (" Le texte et le lien restent tels quels (votre réponse à la question 18 : « le text doit rester defacto "
+            "au bulletin ») ; même dialogue, même page que 16-premiere-fois.")
+    screen("16-icones-A", "Q20 A · Une icône devant chaque phrase", ["Proposé", "Q20-A", "Couches Q21-A"],
+           first_time("A"),
+           "Une icône devant chaque phrase, sur sa première ligne, de 20 dp, à 14 dp du texte : la pente (celle de "
+           "« Pente minimale » dans la fiche de la couche, 06-fiche-risque), l" + Q + "alerte, puis le bulletin, "
+           "l" + Q + "icône de la ligne « Bulletin complet » du bulletin du massif (06-bulletin), dans la couleur "
+           "du lien (#163A4A). Le regard descend les trois icônes et s" + Q + "arrête sur la seule qui a la couleur "
+           "du lien, à sa gauche ; l" + Q + "alerte souligne aussi « n" + Q + "est pas sûre »." + same
+           + " Le texte est 34 dp plus étroit : chaque phrase prend une ligne de plus, la dernière finit par "
+           "« partir. » seul sur sa seconde ligne ; le dialogue grandit de 63 dp.", g5)
+    screen("16-icones-B", "Q20 B · La phrase du bulletin dans un cadre", ["Proposé", "Q20-B", "Couches Q21-A"],
+           first_time("B"),
+           "La phrase du bulletin dans un cadre, sur le gris des vignettes (#E2ECEF), coins de 12 dp : l" + Q +
+           "icône du bulletin devant (celle de la ligne « Bulletin complet » de 06-bulletin), un chevron derrière, "
+           "dans la couleur du lien ; tout le cadre ouvre le bulletin complet, comme le lien. Les deux autres "
+           "phrases restent sans icône. Le cadre attire le plus l" + Q + "œil, mais c" + Q + "est un élément de plus "
+           "dans un dialogue de mise en garde." + same + " Le dialogue grandit de 47 dp.", g5)
+    screen("16-icones-C", "Q20 C · Une icône devant le lien", ["Proposé", "Q20-C", "Couches Q21-A"],
+           first_time("C"),
+           "Une seule icône, dans la phrase, juste devant « bulletin complet » : celle du bulletin (la ligne "
+           "« Bulletin complet » de 06-bulletin), de 18 dp, dans la couleur du lien et partie du lien (le "
+           "soulignement reste sous les mots). Le plus discret : l" + Q + "icône prend 20 dp, et seule la dernière "
+           "phrase passe sur deux lignes (« partir. » sur la seconde) ; le dialogue grandit de 21 dp." + same, g5)
 
     # --- Q9, Q10, Q11: zone and season ------------------------------------------------------------------------
     labels = json.load(open(os.path.join(IMG, "syn-labels.json")))
@@ -1706,9 +1840,12 @@ def write_index():
             groups.append((s["group"], []))
         groups[-1][1].append(s)
     parts = ['<div class="idx"><h1 style="font-size:24px">P41.1 et P41.2 — pente, avalanche, zone, saison : '
-             'aperçus</h1><p class="cap">Treizième version, après vos réponses du 2026-12-09 : choix « Retenu » et '
-             '« Non retenu », pentes en degrés ; trois questions nouvelles : le réglage de la pente minimale (17), '
-             'le lien du bulletin (18), le nom de l' + Q + 'action du bandeau (19, ma proposition) ; sur les '
+             'aperçus</h1><p class="cap">Quatorzième version, après vos réponses du 2026-12-12 : le curseur de la '
+             'pente minimale (17), le lien du bulletin (18) et l' + Q + 'action « Bulletin » (19) retenus ; la couche '
+             'dans le groupe « Données ouvertes » (votre réponse à la question 21 de la session des couches : les '
+             'dialogues de 16 sur cette page) ; une question nouvelle, les icônes qui guident le regard vers le lien '
+             'du bulletin (20 : trois images, à valider). Choix « Retenu » et « Non retenu » (réponses du 2026-12-09 '
+             'et du 2026-12-12), pentes en degrés ; sur les '
              'captures réelles de l' + Q + 'application (411 × 914 dp, 0.4.293) et sur des cartes libres seulement '
              '(SnowBase Map, IGN Pentes, OpenStreetMap). Une légende qui nomme une capture retirée le 2026-12-09 '
              '(elle montrait IGN SCAN 25 Touristique) le dit. Chaque image ouvre son écran HTML. Questions : '
@@ -1849,7 +1986,8 @@ def check():
     image is shown by a question; the tags follow the one rule (the choices an image shows are those of the questions
     that name it, each with its letter: after « Retenu » the user's answer, after « Non retenu » the other choices of
     a question answered, after « Recommandé » or « Variante » those of a question not answered yet, as its first
-    choice or not; every other tag is defined, in bold, by the rule of questions.md); every slope in degrees (question
+    choice or not; a choice of the layers session after « Retenu » or « Non retenu » as the user answered it; every
+    other tag is defined, in bold, by the rule of questions.md); every slope in degrees (question
     2, answer B): no screen but 02-A-pourcents (choice A, not retained) writes a slope in percent; every slope given
     in degrees and in percent agrees (100 tan); the example bulletin is the same everywhere."""
     pngs = sorted(f[:-4] for f in os.listdir(OUT) if f.endswith(".png"))
@@ -1882,7 +2020,7 @@ def check():
 
     qs = parse_questions(texts["questions.md"])
     answer, first = question_choices()
-    n_tags = 0
+    n_tags = n_ext = 0
     for name, (tags, body, cap) in screens.items():
         today = tags[0] == "Aujourd'hui"
         if tags[0] not in ("Aujourd'hui", "Proposé"):
@@ -1893,6 +2031,14 @@ def check():
                 problems.append(f"{name}: tag {t} without its letter")
             if t in LABELS:
                 label = t
+            e = EXT_CHOICE.fullmatch(t)
+            if e:
+                n_ext += 1
+                if f"**{t}**" not in texts["questions.md"]:
+                    problems.append(f"{name}: tag « {t} » defined nowhere in questions.md")
+                elif label != ext_label(*e.groups()):
+                    problems.append(f"{name}: {t} after « {label} »")
+                continue
             m = CHOICE.fullmatch(t)
             if not m:
                 if f"**{t}**" not in texts["questions.md"]:  # each tag is defined by the rule of questions.md
@@ -1949,8 +2095,8 @@ def check():
             if m.groups() != ("3", "2"):
                 problems.append(f"{name}: another example bulletin, {m.group(0)}")
     opts = sum(len(d["options"]) for d in qs.values())
-    print(f"{len(pngs)} images, {opts} options, {n_tags} choice tags, {pairs} slopes in ° and %, "
-          f"{n_removed} removed captures named")
+    print(f"{len(pngs)} images, {opts} options, {n_tags} choice tags, {n_ext} of the layers session, {pairs} slopes "
+          f"in ° and %, {n_removed} removed captures named")
     print("\n".join(problems) if problems else "no problem")
 
 
