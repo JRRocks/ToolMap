@@ -70,11 +70,17 @@ class RiskTileInterceptorTest {
             mask: TerrainMask,
             terrain: TerrainGrid?,
             bulletin: BulletinZones?,
+            zone: ((Int) -> ByteArray)?,
         ): ByteArray {
             this.bulletin = bulletin
             this.terrain = terrain
             return byteArrayOf(1)
         }
+
+        override fun cut(
+            tile: ByteArray,
+            alphas: (Int) -> ByteArray,
+        ): ByteArray = byteArrayOf(1)
 
         override fun png(
             pixels: IntArray,

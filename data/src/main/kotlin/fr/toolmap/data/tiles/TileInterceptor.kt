@@ -75,6 +75,8 @@ class TileInterceptor(
     private val massifs: () -> MassifMap = { MassifMap.FRANCE },
     /** The bulletin of a massif that may colour the map now (never an expired one); `null`: none, drawn grey. */
     private val bulletins: (Int) -> AvalancheBulletin? = { null },
+    /** The contours of the zones the layers are drawn in or out of (P41.2). */
+    private val zones: ZoneAreas = ZoneAreas(massifs),
 ) : Interceptor {
     private val rotation = ConcurrentHashMap<String, AtomicInteger>()
     private val gates = ConcurrentHashMap<String, RecentFirstGate>()
@@ -217,6 +219,19 @@ class TileInterceptor(
         val start = System.nanoTime()
         // At a zoom where the layer is drawn whole (« OU »), only the opacity of the bulletin is left (P41.1.8).
         val mask = if (layerMask.isWholeAt(key.z)) TerrainMask(null, null, bop = layerMask.bop) else layerMask
+        // The zone first (P41.2): it needs nothing read, and a tile outside it reads nothing at all (spec § 4.3).
+        val area = mask.zone?.let(zones::area)
+        val inZone = area?.coverage(key.z, key.x, key.y) ?: TerrainMask.Coverage.ALL
+        if (inZone == TerrainMask.Coverage.NONE) {
+            stats.record(TileOutcome.MASKED, key.z)
+            log?.invoke("mask z=${key.z} zone=none")
+            return reply(request, HTTP_NOT_FOUND, "outside the zone")
+        }
+        val zoneAlphas =
+            area?.takeIf { inZone == TerrainMask.Coverage.PART }?.let { a ->
+                { size: Int -> a.alphas(key.z, key.x, key.y, size) }
+            }
+        if (!mask.needsTerrain) return zoned(chain, request, key, source, zoneAlphas)
         val follows = mask.snow || mask.bop != null
         val demSource = sources.find(demSourceId) ?: return plain(chain, request, key, source)
         val window = DemWindow.of(key.z, key.x, key.y)
@@ -226,8 +241,9 @@ class TileInterceptor(
                 ?: return failure ?: reply(request, HTTP_NOT_FOUND, "no elevation here")
         val demReady = System.nanoTime()
         var coverage = TerrainRaster.coverage(mask, dem.elevations, dem.size, window)
-        // The opacity of the bulletin is drawn on every pixel: never the tile as it is.
-        if (mask.bop != null && coverage == TerrainMask.Coverage.ALL) coverage = TerrainMask.Coverage.PART
+        // The opacity of the bulletin is drawn on every pixel, the edge of a zone on some: never the tile as it is.
+        val cut = mask.bop != null || zoneAlphas != null
+        if (cut && coverage == TerrainMask.Coverage.ALL) coverage = TerrainMask.Coverage.PART
         // Slopes and aspects read the 8 neighbouring elevation tiles too (the border of the gradient); a neighbour
         // that is missing (offline and not stored, or a failure) leaves the tile's own edge repeated (spec § 3.2).
         val terrain =
@@ -237,7 +253,7 @@ class TileInterceptor(
                 }.also {
                     if (mask.hasSlope) {
                         coverage = TerrainRaster.coverage(mask, dem.elevations, dem.size, window, it.padded, it.spans)
-                        if (mask.bop != null && coverage == TerrainMask.Coverage.ALL) {
+                        if (cut && coverage == TerrainMask.Coverage.ALL) {
                             coverage = TerrainMask.Coverage.PART
                         }
                     }
@@ -262,7 +278,7 @@ class TileInterceptor(
         val bytes = tile.use { it.body?.bytes() }?.takeIf { it.isNotEmpty() }
         val tileReady = System.nanoTime()
         chain.throwIfCanceled()
-        val zones =
+        val bulletinZones =
             if (follows) {
                 BulletinZones { size ->
                     val tile = massifs().zones(key.z, key.x, key.y, size)
@@ -271,7 +287,7 @@ class TileInterceptor(
             } else {
                 null
             }
-        val image = bytes?.let { masker.mask(it, dem, window, mask, terrain, zones) }
+        val image = bytes?.let { masker.mask(it, dem, window, mask, terrain, bulletinZones, zoneAlphas) }
         val demMs = millis(demReady - start)
         val tileMs = millis(tileReady - demReady)
         log?.invoke(
@@ -279,6 +295,27 @@ class TileInterceptor(
         )
         if (image == null) return reply(request, HTTP_NOT_FOUND, "undecodable tile")
         stats.record(TileOutcome.MASKED, key.z)
+        return ok(request, image, COMPOSED_CONTENT_TYPE)
+    }
+
+    /**
+     * A tile of a layer with a zone and no terrain condition (P41.2): the plain tile, cut along the edge of the zone
+     * when [alphas] are given (the tile crosses it), else as it is (wholly inside). No elevation is read.
+     */
+    private fun zoned(
+        chain: Interceptor.Chain,
+        request: Request,
+        key: TileKey,
+        source: TileSource,
+        alphas: ((Int) -> ByteArray)?,
+    ): Response {
+        val tile = plain(chain, request, key, source)
+        if (alphas == null || !tile.isSuccessful) return tile
+        val bytes = tile.use { it.body?.bytes() }?.takeIf { it.isNotEmpty() }
+        chain.throwIfCanceled()
+        val image = bytes?.let { masker.cut(it, alphas) } ?: return reply(request, HTTP_NOT_FOUND, "undecodable tile")
+        stats.record(TileOutcome.MASKED, key.z)
+        log?.invoke("mask z=${key.z} zone=part")
         return ok(request, image, COMPOSED_CONTENT_TYPE)
     }
 

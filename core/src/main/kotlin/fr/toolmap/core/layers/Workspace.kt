@@ -2,6 +2,7 @@ package fr.toolmap.core.layers
 
 import fr.toolmap.core.avalanche.BulletinTargets
 import fr.toolmap.core.problem.catchReported
+import fr.toolmap.core.zone.ZoneCondition
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -33,6 +34,8 @@ data class WorkspaceLayer(
     /** « Neige du bulletin » and « Selon le bulletin » (P41.1.8), see [LayerConfig.displaySnowLine]. */
     val displaySnowLine: Boolean = false,
     val bulletinOpacity: Boolean = false,
+    /** The zone (P41.2), see [LayerConfig.displayZone]: a Croquis zone travels with its copy of the contour. */
+    val displayZone: ZoneCondition? = null,
 ) {
     /** True when both a zoom range and a terrain condition are set: only then does [rangeLogic] change the drawing. */
     val combinesRanges: Boolean
@@ -41,6 +44,7 @@ data class WorkspaceLayer(
                 (
                     displayMinElevation != null || displayMaxElevation != null ||
                         (displayMinSlope ?: 0) > 0 || displayMaxSlope != null || displaySnowLine ||
+                        displayZone != null ||
                         (displayAspects and ALL_ASPECTS).let { it != 0 && it != ALL_ASPECTS }
                 )
 
@@ -96,6 +100,7 @@ data class Workspace(
                     displayAspects = layer.displayAspects,
                     displaySnowLine = layer.displaySnowLine,
                     bulletinOpacity = layer.bulletinOpacity,
+                    displayZone = layer.displayZone,
                 )
             }
         return AppliedWorkspace(
@@ -146,6 +151,7 @@ data class Workspace(
                     want.displayMaxSlope != have.displayMaxSlope ||
                     want.displayAspects != have.displayAspects ||
                     want.displaySnowLine != have.displaySnowLine ||
+                    want.displayZone != have.displayZone ||
                     (want.combinesRanges && want.rangeLogic != have.rangeLogic)
                 ) {
                     add(LayerField.ELEVATION)
@@ -194,6 +200,7 @@ data class Workspace(
                         it.displayAspects,
                         it.displaySnowLine,
                         it.bulletinOpacity,
+                        it.displayZone,
                     )
                 },
             )

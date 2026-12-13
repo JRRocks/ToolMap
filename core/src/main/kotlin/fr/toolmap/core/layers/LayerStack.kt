@@ -1,6 +1,7 @@
 package fr.toolmap.core.layers
 
 import fr.toolmap.core.terrain.TerrainMask
+import fr.toolmap.core.zone.ZoneCondition
 import kotlinx.serialization.Serializable
 
 /**
@@ -134,6 +135,12 @@ data class LayerStack(
         id: String,
         on: Boolean,
     ): LayerStack = update(id) { it.copy(displaySnowLine = on) }
+
+    /** The zone of [id] (P41.2), `null` for none. */
+    fun setZone(
+        id: String,
+        zone: ZoneCondition?,
+    ): LayerStack = update(id) { it.copy(displayZone = zone) }
 
     /** « Selon le bulletin » of layer [id] (P41.1.8): the bulletin sets its opacity, aspect by aspect. */
     fun setBulletinOpacity(

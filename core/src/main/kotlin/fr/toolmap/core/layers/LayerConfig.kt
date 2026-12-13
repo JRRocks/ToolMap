@@ -1,5 +1,6 @@
 package fr.toolmap.core.layers
 
+import fr.toolmap.core.zone.ZoneCondition
 import kotlinx.serialization.Serializable
 import kotlin.math.cos
 import kotlin.math.sin
@@ -51,6 +52,8 @@ data class LayerConfig(
     val displaySnowLine: Boolean = false,
     /** « Selon le bulletin » (P41.1.8, spec § 5.9): the bulletin sets the layer's opacity on the aspects it marks. */
     val bulletinOpacity: Boolean = false,
+    /** The zone the layer is drawn in or out of (P41.2, spec § 6): countries, massifs or a Croquis zone. */
+    val displayZone: ZoneCondition? = null,
 ) {
     /** True when a color adjustment differs from the neutral value. */
     val hasAdjustments: Boolean

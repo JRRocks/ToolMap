@@ -1003,6 +1003,18 @@ La partie maritime des pays (eaux territoriales) est sans effet en montagne.
 - Mesure (Java, tuile de zoom 14 traversée par la frontière franco-suisse au col de Balme) : découpe des 225 points de
   la case de zoom 8 en 0,005 ms, remplissage en **0,08 ms**. Négligeable devant la lecture d'une tuile ; pas besoin du
   moteur natif (le masque obtenu passe par `applyAlphas`, déjà natif).
+- Codé (P41.2.1) : `fr.toolmap.core.zone` : `ZoneCondition` (`LayerConfig.displayZone`, gardée dans les favoris,
+  copie du contour d'une zone de Croquis comprise), `ZoneRef` (l'adresse : `zone=c:FRA,in`, plusieurs pays séparés
+  par des virgules, `zone=c:CHE,ITA,out`, le dernier mot dit dedans ou dehors ; `zone=m:FR-03,in` ;
+  `zone=f:<id>.<version>,in`, la version étant une empreinte des points de la copie), `ZoneShape` (découpe en cases de
+  zoom 8 gardées en mémoire), `ZoneArea` (tri rapide, remplissage). Plusieurs pays ou massifs : l'union des segments de
+  chaque sous-rangée, sans couture le long d'une frontière commune. Les contours d'une zone de Croquis sont retrouvés
+  par `ZoneForms`, rempli là où l'adresse d'un calque est construite (`LayerElevation.maskOf`). Dans l'intercepteur
+  (`ZoneAreas`), la zone passe avant tout : une tuile hors zone ne lit ni altitude ni tuile (404) ; une zone seule ne
+  lit jamais d'altitude ; une tuile traversée est découpée, avec les conditions de terrain quand il y en a. Un contour
+  inconnu (pays avant P41.2.2) : le calque est dessiné sans sa zone, le bogue signalé une fois. Mesure (JVM de la
+  machine de build, `ZoneRasterTest`) : 0,3 à 0,6 ms pour remplir une tuile de zoom 14 traversée. Pas encore : la zone
+  sous un calque fusionné (comme « Neige du bulletin »), à l'impression (§ 8).
 
 ### 6.4 L'exemple Chamonix–Zermatt
 

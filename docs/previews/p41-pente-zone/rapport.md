@@ -2451,4 +2451,41 @@ celle du favori. Codé : laisser ainsi.
 
 P41.1.8 est terminée.
 
-Code prêt pour l'essai : P41.1.1 à P41.1.8, réponse « Pente 22 » (commit de cette section)
+## 54. Code, 2026-12-13 : P41.2.1, zone d'un calque dans le moteur des tuiles
+
+**Fait** (rien de visible : la feuille « Zone du calque » vient en P41.2.3) : un calque peut porter une zone, pays,
+massifs ou zone de Croquis, dedans ou dehors (spec § 6). Elle voyage dans l'adresse de ses tuiles (`zone=c:CHE,in`,
+`zone=c:CHE,ITA,out`, `zone=m:FR-03,in`, `zone=f:<id>.<version>,in`) et dans les favoris, copie du contour de Croquis
+comprise. Dans l'intercepteur, la zone passe avant tout le reste : une tuile hors de la zone n'est ni lue ni
+téléchargée, et l'altitude n'est pas lue non plus ; une tuile entièrement dedans est la tuile telle quelle ; une tuile
+que la frontière traverse est découpée (quatre sous-rangées par rangée de pixels, bord lissé sur un pixel), avec les
+conditions de terrain s'il y en a.
+
+**Écarts, sans question** :
+
+- Plusieurs pays dans l'adresse : séparés par des virgules, le dernier mot dit dedans ou dehors (la spec ne montrait
+  qu'un pays).
+- Deux zones voisines (deux pays cochés) : la couverture de leur union, segment par segment, sans couture le long de
+  leur frontière commune.
+- Le contour d'une zone de Croquis est retrouvé par son id et sa version (une empreinte de ses points) dans un registre
+  rempli là où l'adresse du calque est construite.
+- Un contour inconnu (aucun pays avant P41.2.2) : le calque est dessiné sans sa zone, et le bogue est signalé une fois.
+- Pas encore : la zone sous un calque fusionné (comme « Neige du bulletin », rapport § 50) et à l'impression (§ 8 de
+  la spec, à faire avec elle).
+
+**Vérifié** :
+
+- `ZoneRasterTest` (10/0) : adresse lue et écrite, adresses mal formées refusées ; zone dans l'adresse avec les autres
+  conditions, sans altitude, entière aux zooms de « OU » ; favori qui garde la zone et sa copie ; tri rapide (dedans,
+  dehors, traversée, « Partout sauf », coin de quatre cases de zoom 8 dedans en entier) ; bord vertical à sa part
+  exacte sur un pixel ; bord horizontal en quarts ; trou ; deux zones voisines sans couture ; massif du Mont-Blanc
+  d'accord à 99 % avec la carte des massifs du bulletin ; remplissage d'une tuile traversée en 0,3 à 0,6 ms.
+- `TerrainTileInterceptorTest` (9/0) : **une carte limitée à la Suisse, sur une tuile de Chamonix, ne lit ni tuile ni
+  altitude** (contour suisse de test, en attendant les contours de P41.2.2) ; « Partout sauf en Suisse » au-dessus de
+  la Suisse non plus ; dedans, la tuile telle quelle ; traversée, découpée sans altitude ; avec une bande d'altitude,
+  découpée avec elle ; contour inconnu, tuile entière.
+- `TileInterceptorTest` (35/0), `RiskTileInterceptorTest` (8/0) inchangés.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
+  erreur de version.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1, réponse « Pente 22 » (commit de cette section)

@@ -550,7 +550,7 @@ Tuiles **Terrarium** (AWS open data `elevation-tiles-prod`) traitées comme une 
 | P41.1.8.5 | ✅ | Favori « Rando Hiver » : IGN Pentes et SnowBase Map suivent le bulletin quand les bulletins sont réglés | Aperçus `15-calques-A`, `15-calques-A-modifie` ; tests JVM ; rendu comparé le 2026-12-13 (rapport § 53), capture de l'émulateur à l'essai |
 | P41.1.9 | ⬜ | Autres pays (CAAML v6) | Licences consignées ; lecteur testé |
 | P41.2 | 🔄 | **Carte selon la zone, le pays ou la saison** (N2, priorité 2) : un calque ne s'affiche que dans un pays ou une zone dessinée (une seule carte continue de part et d'autre d'une frontière) ; en option, seulement à une saison | Conception : session `p41-pente-zone` |
-| P41.2.1 | ⬜ | Zone dans `:core` et l'intercepteur : `ZoneCondition`, `ZoneRaster`, tri rapide | Tests JVM ; une carte limitée à la Suisse ne télécharge rien au-dessus de la France |
+| P41.2.1 | ✅ | Zone dans `:core` et l'intercepteur : `ZoneCondition`, `ZoneRaster`, tri rapide | Tests JVM ; une carte limitée à la Suisse ne télécharge rien au-dessus de la France ; fait le 2026-12-13 (rapport § 54), contour suisse de test en attendant P41.2.2 |
 | P41.2.2 | ⬜ | Contours des pays dans l'APK, mention ODbL (les massifs français : P41.1.7.1) | Poids mesuré ; attribution présente |
 | P41.2.3 | ⬜ | Feuille « Zone du calque » | Aperçus `11` à `13` ; capture de l'émulateur |
 | P41.2.4 | ⬜ | Saison du calque | Aperçu `14` ; 1er janvier et 29 février testés |

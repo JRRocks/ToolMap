@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.2.1] Zone d'un calque dans le moteur des tuiles
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : un calque ne s'affiche que dans une zone (pays, massif, zone de Croquis) ou en dehors ; rien n'est téléchargé hors de sa zone.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` `fr.toolmap.core.zone` : `ZoneCondition` (dans `LayerConfig` et les favoris), `ZoneRef` (`zone=` de l'adresse des tuiles), `ZoneShape` (cases de zoom 8), `ZoneArea` (tri rapide, remplissage à quatre sous-rangées, union sans couture), `ZoneForms`.
+  - `:data` : `ZoneAreas` (massifs, formes, pays branchés en P41.2.2) ; `TileInterceptor` : la zone d'abord (hors zone : rien lu, 404), découpe d'une tuile traversée, avec ou sans conditions de terrain (`ElevationMasker.cut`).
+  - Rien de visible : la feuille « Zone du calque » vient en P41.2.3.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `ZoneRasterTest` (10/0, dont le remplissage d'une tuile traversée en 0,3 à 0,6 ms), `TerrainTileInterceptorTest` (9/0 : carte limitée à la Suisse sur une tuile française, ni tuile ni altitude lues), `TileInterceptorTest` (35/0), `RiskTileInterceptorTest` (8/0) ; `./gradlew check assembleDebug` : rapport § 54.
+- **Problèmes / dette technique** : la zone ne passe pas encore sous un calque fusionné ni à l'impression ; pays inconnus jusqu'à P41.2.2.
+- **Prochaine étape recommandée** : P41.2.2.
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.8.5] « Rando Hiver » suit le bulletin
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : bulletins réglés, IGN Pentes et SnowBase Map du favori « Rando Hiver » suivent le bulletin ; la liste des calques le dit.

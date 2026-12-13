@@ -86,7 +86,8 @@ interface ElevationMasker {
     /**
      * [tile] (PNG or JPEG bytes) with its pixels outside [mask] made transparent, as a PNG; `null` if undecodable.
      * Slopes and aspects are read on [terrain]; without it, only the elevation band is drawn. A layer that follows
-     * the bulletin (P41.1.8) gets the massifs of the tile and their bulletins from [bulletin].
+     * the bulletin (P41.1.8) gets the massifs of the tile and their bulletins from [bulletin]; a layer with a zone
+     * (P41.2) gets the opacity of each pixel in it from [zone] (the size of the tile in pixels).
      */
     fun mask(
         tile: ByteArray,
@@ -95,6 +96,16 @@ interface ElevationMasker {
         mask: TerrainMask,
         terrain: TerrainGrid? = null,
         bulletin: BulletinZones? = null,
+        zone: ((Int) -> ByteArray)? = null,
+    ): ByteArray?
+
+    /**
+     * [tile] (PNG or JPEG bytes) with each pixel's opacity scaled by [alphas] (the size of the tile in pixels), as a
+     * PNG; `null` if undecodable: a layer cut to its zone only (P41.2), with no elevation to read.
+     */
+    fun cut(
+        tile: ByteArray,
+        alphas: (Int) -> ByteArray,
     ): ByteArray?
 
     /**
@@ -170,6 +181,21 @@ class BitmapElevationMasker(
         mask: TerrainMask,
         terrain: TerrainGrid?,
         bulletin: BulletinZones?,
+        zone: ((Int) -> ByteArray)?,
+    ): ByteArray? =
+        draw(tile) { size ->
+            MaskedAlphas.of(dem, window, size, mask, terrain, bulletin, zone?.invoke(size))
+        }
+
+    override fun cut(
+        tile: ByteArray,
+        alphas: (Int) -> ByteArray,
+    ): ByteArray? = draw(tile, alphas)
+
+    /** [tile] decoded, each pixel's opacity scaled by [alphasOf] its size, written as a PNG; `null` if undecodable. */
+    private fun draw(
+        tile: ByteArray,
+        alphasOf: (Int) -> ByteArray,
     ): ByteArray? {
         val start = SystemClock.elapsedRealtimeNanos()
         val options =
@@ -182,7 +208,7 @@ class BitmapElevationMasker(
         try {
             if (bitmap.width != bitmap.height) return null
             val size = bitmap.width
-            val alphas = MaskedAlphas.of(dem, window, size, mask, terrain, bulletin)
+            val alphas = alphasOf(size)
             val computed = SystemClock.elapsedRealtimeNanos()
             // Each pixel's own opacity scaled by the mask's (colours unpremultiplied, as getPixels gives them).
             val pixels = IntArray(size * size)
@@ -285,6 +311,28 @@ fun interface BulletinZones {
 /** The opacity of each pixel of a masked tile: its terrain conditions, times what the bulletin says (P41.1.8). */
 internal object MaskedAlphas {
     fun of(
+        dem: DemGrid,
+        window: DemWindow,
+        size: Int,
+        mask: TerrainMask,
+        terrain: TerrainGrid?,
+        bulletin: BulletinZones?,
+        zone: ByteArray? = null,
+    ): ByteArray = times(terrainAndBulletin(dem, window, size, mask, terrain, bulletin), zone)
+
+    /** [alphas] scaled by the opacity of each pixel in the zone (P41.2), in place; unchanged without a zone. */
+    private fun times(
+        alphas: ByteArray,
+        zone: ByteArray?,
+    ): ByteArray {
+        if (zone == null) return alphas
+        for (i in alphas.indices) {
+            alphas[i] = (((alphas[i].toInt() and BYTE) * (zone[i].toInt() and BYTE) + HALF) / BYTE).toByte()
+        }
+        return alphas
+    }
+
+    private fun terrainAndBulletin(
         dem: DemGrid,
         window: DemWindow,
         size: Int,

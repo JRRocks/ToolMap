@@ -6,11 +6,15 @@ import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.source.ZoomSet
 import fr.toolmap.core.terrain.Horn
 import fr.toolmap.core.terrain.TerrainMask
+import fr.toolmap.core.zone.ZoneShape
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okio.Buffer
+import kotlin.math.PI
+import kotlin.math.atan
+import kotlin.math.sinh
 import kotlin.math.tan
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -39,6 +43,7 @@ class TerrainTileInterceptorTest {
         val asked = mutableListOf<String>()
         var masked = 0
         var terrain: TerrainGrid? = null
+        var zone: ((Int) -> ByteArray)? = null
 
         override fun dem(
             key: String,
@@ -57,10 +62,24 @@ class TerrainTileInterceptorTest {
             mask: TerrainMask,
             terrain: TerrainGrid?,
             bulletin: BulletinZones?,
+            zone: ((Int) -> ByteArray)?,
         ): ByteArray {
             masked++
             this.terrain = terrain
+            this.zone = zone
             return byteArrayOf(1)
+        }
+
+        var cut = 0
+        var zoneAlphas: ByteArray? = null
+
+        override fun cut(
+            tile: ByteArray,
+            alphas: (Int) -> ByteArray,
+        ): ByteArray {
+            cut++
+            zoneAlphas = alphas(side)
+            return byteArrayOf(2)
         }
     }
 
@@ -77,7 +96,10 @@ class TerrainTileInterceptorTest {
                 ),
         )
 
-    private fun client(masker: ElevationMasker): OkHttpClient =
+    private fun client(
+        masker: ElevationMasker,
+        zones: ZoneAreas = ZoneAreas(),
+    ): OkHttpClient =
         OkHttpClient
             .Builder()
             .addInterceptor(
@@ -87,14 +109,16 @@ class TerrainTileInterceptorTest {
                     TileStats(),
                     OfflineMode(),
                     masker = masker,
+                    zones = zones,
                 ),
             ).build()
 
     private fun code(
         masker: ElevationMasker,
         query: String,
+        zones: ZoneAreas = ZoneAreas(),
     ): Int =
-        client(masker)
+        client(masker, zones)
             .newCall(Request.Builder().url("https://${TileHost.HOST}/s/$Z/$X/$Y?$query").build())
             .execute()
             .use { it.code }
@@ -146,6 +170,74 @@ class TerrainTileInterceptorTest {
         assertEquals(200, code(masker, "asp=40"))
         assertEquals(1, masker.masked)
         assertNotNull(masker.terrain)
+    }
+
+    /** « Suisse » for the tests: a box from [west] (pixels into the tile, 256 a side) eastwards, over the tile's rows. */
+    private fun switzerland(west: Double): ZoneAreas {
+        val n = (1 shl Z).toDouble()
+
+        fun lon(px: Double) = (X + px / 256) / n * 360 - 180
+
+        fun lat(px: Double) = Math.toDegrees(atan(sinh(PI * (1 - 2 * (Y + px / 256) / n))))
+
+        fun micro(d: Double) = Math.round(d * 1_000_000).toInt()
+        val ring =
+            intArrayOf(
+                micro(lon(west)),
+                micro(lat(1024.0)),
+                micro(lon(2048.0)),
+                micro(lat(1024.0)),
+                micro(lon(2048.0)),
+                micro(lat(-1024.0)),
+                micro(lon(west)),
+                micro(lat(-1024.0)),
+            )
+        return ZoneAreas(countries = { if (it == "CHE") ZoneShape(listOf(ring)) else null })
+    }
+
+    @Test
+    fun `a map kept to Switzerland downloads nothing over France and reads no elevation`() {
+        val masker = PlaneMasker(30.0)
+        assertEquals(404, code(masker, "zone=c:CHE,in", switzerland(west = 600.0)))
+        assertEquals(0, server.requestCount)
+        assertTrue(masker.asked.isEmpty())
+        // « Partout sauf en Suisse » over Switzerland: nothing either.
+        assertEquals(404, code(masker, "zone=c:CHE,out", switzerland(west = -600.0)))
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun `inside its zone a tile is the plain one, crossed by its edge it is cut, without elevation`() {
+        server.enqueue(MockResponse().setBody(Buffer().write(png)).addHeader("Content-Type", "image/png"))
+        server.enqueue(MockResponse().setBody(Buffer().write(png)).addHeader("Content-Type", "image/png"))
+        val masker = PlaneMasker(30.0)
+        assertEquals(200, code(masker, "zone=c:CHE,in", switzerland(west = -600.0)))
+        assertEquals(0, masker.cut)
+        assertEquals(200, code(masker, "zone=c:CHE,in", switzerland(west = 128.0)))
+        assertEquals(1, masker.cut)
+        assertEquals(2, server.requestCount)
+        assertTrue(masker.asked.isEmpty())
+        val alphas = assertNotNull(masker.zoneAlphas)
+        assertEquals(listOf(0, 0, 255, 255), (0 until 4).map { alphas[it].toInt() and 0xFF })
+    }
+
+    @Test
+    fun `with an elevation band, the zone is cut out with it`() {
+        server.enqueue(MockResponse().setBody(Buffer().write(png)).addHeader("Content-Type", "image/png"))
+        val masker = PlaneMasker(30.0)
+        assertEquals(200, code(masker, "alt=1000,&zone=c:CHE,in", switzerland(west = 128.0)))
+        assertEquals(1, masker.masked)
+        assertNotNull(masker.zone)
+        assertTrue(masker.asked.isNotEmpty())
+    }
+
+    @Test
+    fun `a zone whose contour is unknown here is left aside, the tile drawn whole`() {
+        server.enqueue(MockResponse().setBody(Buffer().write(png)).addHeader("Content-Type", "image/png"))
+        val masker = PlaneMasker(30.0)
+        assertEquals(200, code(masker, "zone=c:ITA,in", switzerland(west = 128.0)))
+        assertEquals(0, masker.cut)
+        assertEquals(1, server.requestCount)
     }
 
     private companion object {

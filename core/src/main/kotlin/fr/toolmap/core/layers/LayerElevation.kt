@@ -2,6 +2,7 @@ package fr.toolmap.core.layers
 
 import fr.toolmap.core.terrain.BulletinOpacity
 import fr.toolmap.core.terrain.TerrainMask
+import fr.toolmap.core.zone.ZoneForms
 
 /** A layer's elevation band (P20) as the map draws it. */
 object LayerElevation {
@@ -16,7 +17,7 @@ object LayerElevation {
      * the bulletin nor opacity set by the bulletin).
      */
     fun maskOf(layer: LayerConfig): TerrainMask? {
-        if (!layer.hasTerrainConditions && !layer.bulletinOpacity) return null
+        if (!layer.hasTerrainConditions && !layer.bulletinOpacity && layer.displayZone == null) return null
         val whole =
             if (layer.rangeLogic == RangeLogic.OR && layer.hasZoomRange) {
                 (layer.displayMinZoom ?: 0)..(layer.displayMaxZoom ?: MAX_TILE_ZOOM)
@@ -32,6 +33,11 @@ object LayerElevation {
             if (layer.hasAspects) layer.displayAspects else 0,
             layer.displaySnowLine,
             if (layer.bulletinOpacity) bulletinOpacityOf(layer) else null,
+            layer.displayZone?.let {
+                // The URL names a Croquis zone by id and version: its contour must be found again (P41.2).
+                ZoneForms.remember(it)
+                it.ref()
+            },
         )
     }
 

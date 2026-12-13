@@ -1,5 +1,7 @@
 package fr.toolmap.core.terrain
 
+import fr.toolmap.core.zone.ZoneRef
+
 /**
  * The terrain conditions a layer is drawn under (P20, P41.1): its pixels outside the elevation band [min]..[max] metres,
  * outside the slope band [minSlope]..[maxSlope] degrees (inclusive bounds, `null` = unbounded), or on a slope facing
@@ -21,6 +23,8 @@ data class TerrainMask(
     val snow: Boolean = false,
     /** « Selon le bulletin » (P41.1.8): the opacity of each pixel set by the bulletin; null when the layer has none. */
     val bop: BulletinOpacity? = null,
+    /** The zone the layer is drawn in or out of (P41.2, spec § 6); it needs no elevation. */
+    val zone: ZoneRef? = null,
 ) {
     val hasElevation: Boolean get() = min != null || max != null
 
@@ -35,19 +39,20 @@ data class TerrainMask(
     /** True when the tiles need the elevations: a condition, or the opacity set by the bulletin. */
     val needsTerrain: Boolean get() = hasConditions || bop != null
 
-    /** True when the tiles of zoom [z] are drawn whole, without looking at the terrain. */
-    fun isWholeAt(z: Int): Boolean = !hasConditions || (whole != null && z in whole)
+    /** True when the tiles of zoom [z] are drawn whole, without looking at the terrain nor the zone. */
+    fun isWholeAt(z: Int): Boolean = (!hasConditions && zone == null) || (whole != null && z in whole)
 
     /** `alt=1500,` / `alt=,1200&whole=8,16` / `slope=35,&asp=87`: the URL query that carries these conditions. */
     fun query(): String =
         buildList {
             val slopes = minSlope != null || maxSlope != null
-            val other = slopes || aspects != 0 || snow || bop != null
+            val other = slopes || aspects != 0 || snow || bop != null || zone != null
             if (hasElevation || !other) add("$ALT=${min ?: ""},${max ?: ""}")
             if (slopes) add("$SLOPE=${minSlope ?: ""},${maxSlope ?: ""}")
             if (aspects != 0) add("$ASP=${Integer.toHexString(aspects and ALL_ASPECTS)}")
             if (snow) add("$SNOW=1")
             bop?.let { add("$BOP=${it.marked},${it.other},${it.elsewhere}") }
+            zone?.let { add("$ZONE=${it.query()}") }
             whole?.let { add("$WHOLE=${it.first},${it.last}") }
         }.joinToString("&")
 
@@ -134,6 +139,7 @@ data class TerrainMask(
         private const val WHOLE = "whole"
         private const val SNOW = "snow"
         private const val BOP = "bop"
+        private const val ZONE = "zone"
         private const val HEX = 16
 
         /**
@@ -147,7 +153,7 @@ data class TerrainMask(
                     val eq = part.indexOf('=')
                     if (eq <= 0) null else part.substring(0, eq) to part.substring(eq + 1)
                 }.toMap()
-            if (listOf(ALT, SLOPE, ASP, SNOW, BOP).none { it in params }) return null
+            if (listOf(ALT, SLOPE, ASP, SNOW, BOP, ZONE).none { it in params }) return null
             var low: Int? = null
             var high: Int? = null
             params[ALT]?.let { alt ->
@@ -187,7 +193,8 @@ data class TerrainMask(
                     if (parts.size != 3 || parts.any { it !in 0..PERCENT }) return null
                     BulletinOpacity(parts[0], parts[1], parts[2])
                 }
-            return TerrainMask(low, high, whole, minSlope, maxSlope, aspects, snow, bop)
+            val zone = params[ZONE]?.let { ZoneRef.parse(it) ?: return null }
+            return TerrainMask(low, high, whole, minSlope, maxSlope, aspects, snow, bop, zone)
         }
 
         private const val PERCENT = 100
