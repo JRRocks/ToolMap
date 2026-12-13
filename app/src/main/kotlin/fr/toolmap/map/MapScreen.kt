@@ -2479,6 +2479,7 @@ fun MapScreen(
                 onStart = { name, profile, activity ->
                     showRecordStart = false
                     activity?.let(recording::rememberActivity)
+                    recording.startingFor(activity, profile)
                     val named =
                         activity?.let {
                             resources.getString(R.string.record_named, resources.getString(it.labelRes()), name)

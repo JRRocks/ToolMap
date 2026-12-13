@@ -140,7 +140,9 @@ class AlertController(
     fun followBack(
         trackId: Long,
         nowMillis: Long = clock(),
-    ) = store.update { it.copy(follow = FollowRef(FollowKind.TRACK, trackId, reversed = true, untilMillis = nowMillis)) }
+    ) = store.update {
+        it.copy(follow = FollowRef(FollowKind.TRACK, trackId, reversed = true, untilMillis = nowMillis))
+    }
 
     fun stopFollowing() = store.update { it.copy(follow = null) }
 

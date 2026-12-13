@@ -19,6 +19,7 @@ import fr.toolmap.eventlog.SystemEvents
 import fr.toolmap.perf.EngineBench
 import fr.toolmap.problem.AppProblems
 import fr.toolmap.problem.ProblemUpload
+import fr.toolmap.record.PaceController
 import fr.toolmap.storage.TileStorages
 import okhttp3.OkHttpClient
 import org.maplibre.android.MapLibre
@@ -39,6 +40,10 @@ class ToolMapApp : Application() {
     /** The live-test tools (`:debugkit`); none since that module left the build (ADR-072). */
     @Inject
     lateinit var extensions: Lazy<Set<@JvmSuppressWildcards AppExtension>>
+
+    /** Keeps the learned walking pace up to date (P41.6.2), in the main process. */
+    @Inject
+    lateinit var paceController: Lazy<PaceController>
 
     private var mapLibreReady = false
 
@@ -72,6 +77,7 @@ class ToolMapApp : Application() {
         if (TileLocation(filesDir).requestedMove() != null) return
         ensureMapLibre()
         migrateTileStorage()
+        if (CrashReporter.isMainProcess(this)) paceController.get().start()
     }
 
     /**

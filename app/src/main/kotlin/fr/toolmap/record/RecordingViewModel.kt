@@ -18,6 +18,7 @@ class RecordingViewModel
     @Inject
     constructor(
         private val controller: RecordingController,
+        private val pace: PaceController,
         @ApplicationContext private val context: Context,
     ) : ViewModel() {
         private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -52,6 +53,12 @@ class RecordingViewModel
             prefs.getString(KEY_ACTIVITIES, null).orEmpty().split(',').mapNotNull { name ->
                 TrackActivity.entries.firstOrNull { it.name == name }
             }
+
+        /** The recording about to start is for [activity] (`null`: none chosen), kept with its track for the learned pace. */
+        fun startingFor(
+            activity: TrackActivity?,
+            profile: RecorderProfile,
+        ) = pace.nextRecording(activity, profile)
 
         /** The caller holds the location permission. */
         fun start(
