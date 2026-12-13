@@ -1486,3 +1486,76 @@ place de `assertFalse(vm.ui.value.active)`, commit `7457e5d1`).
    fusionner sa branche d'abord (recommandé), ou que cette session écrive sa propre brique ?
 
 Question pour l'utilisateur
+
+### 21.6 P41.13.4 et P41.13.5 (commits `9330714d` et suivant)
+
+**Réponses de l'utilisateur (13/12/2026, par la session principale)** : « 1 oui, 2a » : aperçus 09-itineraire-A et
+-A-evite validés, bandeau A (teal, comme « Arrivée ») pour l'alerte d'entrée ; puis à la question 3 : « a, reprendre
+l'outil » : la brique d'horizon sera celle de la session `p41-relief`, réunie dans cette branche par la session
+principale après son essai vert ; cette session n'écrit pas la sienne et ne fusionne rien.
+
+**Ce qui marche (P41.13.4, commit `9330714d`, 0.4.512)**
+
+- Un itinéraire (calculé ou dessiné) qui traverse une zone de quiétude en vigueur au mois en cours le dit sous
+  « Suivre les chemins » : encart sable des alertes de Partage, « Traverse 1 zone de quiétude active », « Chamois, à
+  préserver jusqu'au 31 mars (378 m). », **Éviter** (seulement quand l'itinéraire suit les chemins) et **Voir** (cadre
+  la carte sur la zone, entre les boîtes du haut et le panneau). Le calque n'a pas besoin d'être affiché : les zones
+  enregistrées sur le téléphone suffisent.
+- **Éviter** fait de chaque zone traversée une zone à éviter de l'éditeur, à son contour (anneaux extérieurs), dessinée
+  comme les cercles (rouge pâle, bord pointillé, sens interdit) et sans poignée ; elle part à BRouter en polygone pesé
+  (`polygons`, poids 100, ADR-174), « 1 zone évitée » s'ajoute aux chiffres du haut, et l'encart devient « Évite 1 zone
+  de quiétude », « Chamois : détour de 318 m, 5 min de plus. », **Voir**. Le détour est mesuré contre les chemins sans
+  la zone, gardés dans le cache des tronçons, avec le calcul des chiffres du haut. Un « Annuler » revient en arrière.
+- Viseur dans une zone évitée, sur aucune étape : « Retirer la zone » ; la rangée BRouter reste (pas de consigne de
+  poignée). La zone évitée est gardée dans le fichier de l'itinéraire (`<tm:area>`).
+- Rendus Robolectric du panneau, à comparer aux aperçus validés : `img/code-09-itineraire-A.png`,
+  `img/code-09-itineraire-A-evite.png`, `img/code-09-itineraire-A-nuit.png` (carte vide : le rendu ne dessine pas
+  MapLibre ; 360 dp de large, d'où « (378 m). » à la ligne là où l'aperçu en a 400).
+
+**Ce qui marche (P41.13.5)**
+
+- Interrupteur « Alerte à l'entrée d'une zone » du panneau « Zones affichées » allumé (éteint d'office) et une sortie
+  en cours (enregistrement non en pause, ou trace suivie) : le GPS est écouté toutes les 2 s, les zones d'un carré de
+  4 km autour de la position sont lues sur le téléphone, et l'entrée dans une zone en vigueur au mois en cours lève
+  l'alerte : notification, vibration et son selon Réglages ▸ Alertes, et le bandeau des alertes aux couleurs
+  d'« Arrivée » : « Zone de quiétude », « Vous entrez dans « Chamois », à préserver jusqu'au 31 mars. », **Compris**
+  (aperçu 12-alerte-entree-A).
+- Une fois par zone et par sortie ; deux positions de suite dans la zone pour l'entrée ; une position dehors ne remet
+  le compte à zéro qu'à plus de 25 m du bord (hystérésis) ; une position à plus de 150 m de précision est ignorée.
+
+**Comment c'est vérifié**
+
+- `:core` : `ZoneCrossingTest` (mètres dans une zone, trous exclus ; zones traversées dans l'ordre du trajet, au mois et
+  pour la pratique terrestre ; fin de la période à cheval sur l'année ; `polygons` de BRouter ; « Éviter » ne
+  recalcule que les tronçons touchés, détour, « Retirer », « Annuler » ; fichier de l'itinéraire) et
+  `QuietEntryWatchTest` (confirmation, hystérésis au bord, précision, une fois par sortie, zones surveillées).
+- `:app` : `DrawViewModelTest` (zone traversée, évitée, toujours traversée sans BRouter, retirée au viseur) ;
+  `AlertControllerTest` (interrupteur éteint : pas de GPS ; entrée annoncée une fois ; nouvel enregistrement,
+  nouvelle annonce ; trois passages de suite verts).
+- `./gradlew check assembleDebug` vert à 0.4.512, run CI 49137809634 de `9330714d` (résultat à la ligne de fin).
+
+**Écarts, à confirmer**
+
+- **Textes non dessinés sur les aperçus** : zone réglementaire « Entre aussi dans 1 zone réglementée (n m). » et, seule,
+  « Entre dans 1 zone réglementée », « n m du trajet : ses règles sont dans sa fiche. » (la spec dit « réserve
+  naturelle », mais un arrêté de biotope n'en est pas une) ; zone évitée que BRouter traverse quand même : titre
+  « Traverse 1 zone de quiétude active », texte « Pas d'autre chemin : Chamois, à préserver … », Voir ; détour inconnu
+  (itinéraire rouvert, cache vide) : « Chamois : contournée par l'itinéraire. » ; sans minute de plus : « Chamois :
+  détour de 40 m. » ; sans détour : « Chamois : sans détour. ». Recommandation : garder ces textes.
+- **Mois** : le mois en cours, pas le mois choisi dans le panneau du calque (la spec dit « le mois choisi, le mois en
+  cours par défaut ») : un itinéraire se prépare pour une sortie proche, et l'encart doit venir calque caché.
+  Recommandation : garder.
+- **Pratiques** : zones de la pratique terrestre (ou sans pratique donnée), quelles que soient les pratiques gardées
+  dans le panneau du calque (un itinéraire est à pied, à vélo ou en voiture). Recommandation : garder.
+- **Boutons** : au rayon des cartes d'alerte de Partage (le bouton du thème), pas en pilule comme sur l'aperçu.
+- **Nom dans l'alerte** : celui de la zone chez Biodiv'Sports (« Chamois ») ; le service ne donne pas de lieu (« · Les
+  Plans » de l'aperçu).
+- **Poids 100** de BRouter : valeur de départ, à vérifier sur l'émulateur avec BRouter (`tools/emulator/brouter-setup.sh`).
+
+**Ce qui reste**
+
+- Essai sur l'émulateur : itinéraire calculé qui traverse une zone (zones de quiétude enregistrées avec une zone
+  hors ligne, BRouter et ses cases), « Éviter », « Voir », « Retirer la zone » ; position simulée qui entre dans une
+  zone pendant un enregistrement, interrupteur allumé.
+- P41.12.3, .5, .6, .8 à .11 : attendent la brique d'horizon de `p41-relief` (réunion par la session principale).
+

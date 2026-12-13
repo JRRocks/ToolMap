@@ -1552,6 +1552,9 @@
   <string name="alert_back_text">Vous êtes à nouveau sur le tracé.</string>
   <string name="alert_arrived_title">Arrivée</string>
   <string name="alert_arrived_text">Vous avez atteint la fin de la trace.</string>
+  <string name="alert_quiet_title">Zone de quiétude</string>
+  <string name="alert_quiet_text">Vous entrez dans « %1$s », à préserver jusqu\'au %2$s.</string>
+  <string name="alert_quiet_text_all_year">Vous entrez dans « %1$s », à préserver toute l\'année.</string>
   <string name="follow_title">Suivi : %1$s</string>
   <string name="follow_progress">%1$s parcourus · %2$s restants</string>
   <string name="follow_off">Écart : %1$s</string>

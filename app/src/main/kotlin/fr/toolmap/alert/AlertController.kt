@@ -7,12 +7,16 @@ import fr.toolmap.core.alert.AlertState
 import fr.toolmap.core.alert.FollowKind
 import fr.toolmap.core.alert.FollowRef
 import fr.toolmap.core.alert.FollowStatus
+import fr.toolmap.core.alert.QuietEntryWatch
 import fr.toolmap.core.alert.TrackFollower
 import fr.toolmap.core.alert.WatchEntry
 import fr.toolmap.core.alert.WatchedPlace
+import fr.toolmap.core.datalayer.LonLatBox
 import fr.toolmap.core.geo.LonLat
 import fr.toolmap.core.problem.Problems
+import fr.toolmap.core.quiet.QuietZone
 import fr.toolmap.data.alert.AlertStateStore
+import fr.toolmap.data.datasets.QuietZoneLookup
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
@@ -22,6 +26,7 @@ import fr.toolmap.map.UiMessage
 import fr.toolmap.record.LocationSource
 import fr.toolmap.record.isGpsRefusal
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,6 +41,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** How an alert reaches the user outside the app: notification, vibration, sound. */
 interface AlertNotifier {
@@ -92,6 +98,12 @@ class AlertController(
     private val notifier: AlertNotifier,
     private val service: AlertServiceControl,
     private val scope: CoroutineScope,
+    /** The quiet zones stored on the device (P41.13.5): those around the position are watched. */
+    private val quietZones: QuietZoneLookup = QuietZoneLookup.NONE,
+    /** A recording runs: an outing, as following a line is. */
+    private val recording: StateFlow<Boolean> = MutableStateFlow(false),
+    /** The month of the zones, 1 to 12. */
+    private val month: () -> Int = { java.time.LocalDate.now().monthValue },
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private val engine = AlertEngine(settings.settings.value.alerts)
@@ -106,6 +118,10 @@ class AlertController(
     /** What the saved state mentioned when the process started: the only things the first library reading may drop. */
     private val restored = store.state.value
 
+    /** « Alerte à l'entrée d'une zone » of the quiet zones layer, and the zones entered in the outing (P41.13.5). */
+    private val quietAlert = MutableStateFlow(false)
+    private val quietWatch = QuietEntryWatch()
+
     init {
         scope.launch {
             settings.settings.collect { s ->
@@ -117,6 +133,53 @@ class AlertController(
         scope.launch { repository.library.collect { lib -> onLibrary(lib) } }
         scope.launch { store.state.map { it.follow }.distinctUntilChanged().collectLatest { loadFollow(it) } }
         scope.launch { store.state.map { !it.isIdle }.distinctUntilChanged().collectLatest { run(it) } }
+        // The alert on entering a quiet zone (P41.13.5): while it is on and an outing goes on (a recording, a line
+        // followed). Each outing starts anew: a zone is announced once per outing.
+        scope.launch {
+            combine(quietAlert, recording, store.state.map { it.follow != null }) { on, rec, follows ->
+                on && (rec || follows)
+            }.distinctUntilChanged().collectLatest { if (it) watchQuiet() }
+        }
+    }
+
+    /** « Alerte à l'entrée d'une zone » of the quiet zones layer (off by default, spec § 5.2). */
+    fun setQuietAlert(on: Boolean) {
+        quietAlert.value = on
+    }
+
+    private suspend fun watchQuiet() {
+        quietWatch.reset()
+        var box: LonLatBox? = null
+        var zones: List<QuietZone> = emptyList()
+        location
+            .fixes(UPDATE_MILLIS, 0f)
+            .catch { e ->
+                if (e.isGpsRefusal()) Problems.expected("alert.quiet.gps", e) else Problems.report("alert.quiet.gps", e)
+            }.collect { fix ->
+                // The zones of a square around the position, read again when the position nears its edge.
+                val known = box
+                val nearEdge =
+                    known == null ||
+                        fix.lon < known.west + QUIET_MARGIN_DEG ||
+                        fix.lon > known.east - QUIET_MARGIN_DEG ||
+                        fix.lat < known.south + QUIET_MARGIN_DEG ||
+                        fix.lat > known.north - QUIET_MARGIN_DEG
+                if (nearEdge) {
+                    val around =
+                        LonLatBox(
+                            fix.lon - QUIET_BOX_DEG,
+                            fix.lat - QUIET_BOX_DEG,
+                            fix.lon + QUIET_BOX_DEG,
+                            fix.lat + QUIET_BOX_DEG,
+                        )
+                    zones = withContext(Dispatchers.IO) { quietZones.zonesIn(around) }
+                    box = around
+                }
+                val m = month()
+                for (zone in quietWatch.onFix(fix, zones, m)) {
+                    raise(AlertEvent.QuietZoneEntered(zone.id, zone.name, QuietEntryWatch.untilMonth(zone, m)))
+                }
+            }
     }
 
     // --- what the user asks for ---------------------------------------------------------------------------------
@@ -274,5 +337,9 @@ class AlertController(
     private companion object {
         /** Alerts need a position every few seconds, not every second: easier on the battery. */
         const val UPDATE_MILLIS = 2_000L
+
+        /** The square of zones read around the position (about 4 km a side), read again 1 km before its edge. */
+        const val QUIET_BOX_DEG = 0.02
+        const val QUIET_MARGIN_DEG = 0.01
     }
 }

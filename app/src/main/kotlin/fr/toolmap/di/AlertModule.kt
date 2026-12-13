@@ -11,13 +11,19 @@ import fr.toolmap.alert.AlertNotifier
 import fr.toolmap.alert.AlertServiceControl
 import fr.toolmap.alert.AndroidAlertNotifier
 import fr.toolmap.alert.AndroidAlertServiceControl
+import fr.toolmap.core.record.RecorderState
 import fr.toolmap.data.alert.AlertStateStore
+import fr.toolmap.data.datasets.QuietZoneLookup
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.tracks.TrackRepository
 import fr.toolmap.record.LocationSource
+import fr.toolmap.record.RecordingController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import java.io.File
 import javax.inject.Singleton
 
@@ -53,14 +59,25 @@ object AlertModule {
         location: LocationSource,
         notifier: AlertNotifier,
         service: AlertServiceControl,
-    ): AlertController =
-        AlertController(
+        recording: RecordingController,
+        quietZones: QuietZoneLookup,
+    ): AlertController {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        // The alert on entering a quiet zone runs during a recording (P41.13.5), paused ones left out.
+        val recordingNow =
+            recording.state
+                .map { it.phase == RecorderState.RECORDING }
+                .stateIn(scope, SharingStarted.Eagerly, false)
+        return AlertController(
             repository,
             settings,
             store,
             location,
             notifier,
             service,
-            CoroutineScope(SupervisorJob() + Dispatchers.Default),
+            scope,
+            quietZones = quietZones,
+            recording = recordingNow,
         )
+    }
 }

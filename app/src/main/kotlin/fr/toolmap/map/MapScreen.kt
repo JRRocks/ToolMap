@@ -514,6 +514,12 @@ fun MapScreen(
     LaunchedEffect(quietShown, state.camera) {
         if (quietShown) controller.visibleArea()?.let { vm.refreshQuietZones(it.toBox()) }
     }
+    // « Alerte à l'entrée d'une zone » (P41.13.5): the switch of the top quiet zones layer of the stack, shown or not.
+    val quietAlertOn =
+        state.stack.layers
+            .firstOrNull { it.sourceId == DataSet.QUIET_ZONES.sourceId }
+            ?.let { QuietParams.alert(DataParams.parse(it.dataParams)) } == true
+    LaunchedEffect(quietAlertOn) { alerts.setQuietAlert(quietAlertOn) }
     // A tap on a quiet zone opens its sheet (spec § 3.4, § 5.3), with the settings of the top quiet layer.
     val quietParams = legendSections.firstOrNull { it.dataSet == DataSet.QUIET_ZONES }?.params
     QuietZoneTaps(controller, vm, quietParams) { navPosition?.let { it.lat to it.lon } ?: controller.lastPosition() }

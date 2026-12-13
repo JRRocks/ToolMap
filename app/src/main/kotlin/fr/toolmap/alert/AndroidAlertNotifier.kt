@@ -99,6 +99,7 @@ class AndroidAlertNotifier(
             is AlertEvent.OffTrack -> longArrayOf(0, 600, 200, 600, 200, 600)
             AlertEvent.BackOnTrack -> longArrayOf(0, 150)
             AlertEvent.Arrived -> longArrayOf(0, 200, 100, 200, 100, 600)
+            is AlertEvent.QuietZoneEntered -> longArrayOf(0, 300, 150, 300)
         }
 
     private fun notificationId(event: AlertEvent): Int =
@@ -116,6 +117,10 @@ class AndroidAlertNotifier(
             AlertEvent.Arrived -> {
                 ARRIVED_ID
             }
+
+            is AlertEvent.QuietZoneEntered -> {
+                QUIET_BASE + (event.zoneId xor (event.zoneId ushr 32)).toInt().and(ID_MASK)
+            }
         }
 
     private companion object {
@@ -123,6 +128,7 @@ class AndroidAlertNotifier(
         const val OFF_TRACK_ID = 4300
         const val ARRIVED_ID = 4301
         const val PROXIMITY_BASE = 4400
+        const val QUIET_BASE = 4700
         const val ID_MASK = 0xFF
         const val NO_REPEAT = -1
         const val BACK_ON_TRACK_TIMEOUT_MILLIS = 15_000L

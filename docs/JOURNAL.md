@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.5] Alerte à l'entrée d'une zone de quiétude
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `9330714d`. Commit de cette entrée.
+- **Objectif** : prévenir, interrupteur allumé, à l'entrée dans une zone de quiétude active pendant un enregistrement ou le suivi d'une trace, par le bandeau des alertes (celui de « Arrivée »), fidèle à l'aperçu 12-alerte-entree-A (validé le 2026-12-13 : « 2a »).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : `:core` : `QuietEntryWatch` (zones en vigueur au mois et à pratique terrestre, deux positions de suite dans la zone, une position dehors ne compte qu'à plus de 25 m du bord, une fois par zone et par sortie), `AlertEvent.QuietZoneEntered` ; `:app` : `AlertController` écoute le GPS tant que l'interrupteur « Alerte à l'entrée d'une zone » du calque est allumé et qu'une sortie a lieu (enregistrement en cours ou trace suivie), lit les zones d'un carré de 4 km autour de la position, et lève l'alerte (notification, vibration et son de Réglages ▸ Alertes, bandeau « Zone de quiétude » / « Vous entrez dans « Chamois », à préserver jusqu'au 31 mars. » / Compris) ; l'interrupteur est lu dans la pile par l'écran de la carte.
+- **Écarts (dans le rapport)** : le nom écrit est celui de la zone chez Biodiv'Sports (« Chamois ») : le service ne donne pas de lieu (« · Les Plans » de l'aperçu) ; un enregistrement en pause n'est pas une sortie en cours.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew :core:test --tests '*QuietEntryWatchTest*' --tests '*AlertEngineTest*'` vert (3 tests nouveaux) ; `./gradlew :app:testDebugUnitTest --tests '*AlertControllerTest*' --rerun` vert trois fois de suite (test nouveau : interrupteur, entrée, une fois par sortie, nouvelle sortie) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (BUILD SUCCESSFUL, 0.4.513).
+- **Problèmes / dette technique** : aucune.
+- **Prochaine étape recommandée** : essai sur l'émulateur (position simulée qui entre dans une zone pendant un enregistrement) ; puis les tâches de P41.12 qui attendent la brique d'horizon du relief.
+
+---
+
 ## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.4] Zones de quiétude sur l'itinéraire : encart, « Éviter » et « Voir »
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `70ab6629`. Commit de cette entrée.
 - **Objectif** : prévenir quand un itinéraire traverse une zone de quiétude active, et la faire contourner par BRouter d'un appui, fidèle aux aperçus 09-itineraire-A et 09-itineraire-A-evite (validés le 2026-12-13 : « 1 oui »).
