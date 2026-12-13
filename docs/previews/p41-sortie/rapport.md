@@ -941,3 +941,31 @@ Reste à essayer : un enregistrement en direct avec une activité choisie, la m�
 groupes, le relief (P41.6.8).
 
 Code prêt pour l'essai : P41.6.1, P41.6.2, P41.6.3, P41.6.4, P41.7.1, P41.7.3, P41.8.1, P41.8.5, outil `dumpsys … sortie` (80fabca)
+
+### 22. P41.6.5 codé : l'allure apprise dans tous les temps de marche (2026-12-13)
+
+**Ce qui marche** : un seul temps de marche partout, celui de l'allure apprise sur vos traces de randonnée (le rythme
+du jour compris pendant un enregistrement) : feuille de départ et pastille d'« Aller vers », résumé d'un itinéraire
+dessiné, fiche d'une trace ou d'un itinéraire enregistré. Réglages ▸ Repères ▸ Aller vers un point gagne « Allure de
+marche » sous « Profil » (« Apprise sur mes traces » ; Apprise · Règle DIN). Les durées de la pastille sont d'un bloc
+(« 2 h 07 », « 1 min 40 » : espaces insécables), même à la police la plus grande d'Android.
+
+**Vérifié** : `WalkTimeAgreementTest` (le même temps par « Aller vers », le résumé et la fiche d'une trace, appris et
+DIN ; la règle DIN donne l'ancien calcul ; anciens réglages lus en « Apprise »), `GoToTest` ; rendus du vrai code à
+côté des aperçus validés : `code/01d-apercu-code.png` (feuille de départ, 4 h 25 · arrivée 13:32),
+`code/03b-apercu-code.png` (pastille, police 100 % et 200 % : « 2 h 07 » entier à la ligne),
+`code/09c-apercu-code.png` (Réglages ▸ Repères) ; `./gradlew check assembleDebug` vert (0.4.703) ; CI 49123591594
+(e668d145) verte, contrôle sur émulateur compris.
+
+**Écarts et choix** :
+- Le facteur du jour s'applique à tous les temps de marche, fiche d'une trace comprise (un seul temps pour une même
+  ligne, choix 4 A).
+- Le texte du repli DIN (« Règle DIN, pas encore assez de traces de randonnée ») n'a pas de place dans les aperçus de
+  P41.6.5 : il se lit dans la ligne « Votre allure » de la feuille « Heure de demi-tour » (P41.6.7, image 7).
+- L'arrivée dans la pastille du suivi (« Arrivée vers 16:20 ») vient avec la bande du suivi (P41.7.2).
+
+**Pour l'essai** : avec au moins une trace de randonnée de plus de 30 min, « Aller vers » un waypoint : la feuille
+de départ et la pastille donnent le même temps que `dumpsys … sortie` (ligne `turnaround learned`) ; Réglages ▸
+Repères ▸ « Allure de marche » ▸ « Règle DIN » : les temps reviennent à ceux d'avant.
+
+Code prêt pour l'essai : P41.6.5 (e668d145)
