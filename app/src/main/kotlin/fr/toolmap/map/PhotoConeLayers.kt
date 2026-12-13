@@ -24,15 +24,20 @@ import kotlin.math.abs
  * every zoom, of the colour of the waypoint's symbol, turned to its bearing with the map; from the place of the shot,
  * which a dashed line ties to the waypoint and a pastille marks beyond 30 m (Q6 A).
  *
- * This first part draws the cone of « Direction de la photo » (§ 5, P41.14.3), at every zoom: the tool, not the layer
- * of the cones of the waypoints.
+ * Two sources: the cones of the waypoint whose sheet is open, from the zoom 17 (P41.14.4), and the cone of « Direction
+ * de la photo », at every zoom (§ 5, P41.14.3). Plus the pastille of the waypoints that have photos.
  */
 object PhotoConeLayers {
     private const val TOOL_SOURCE = "tm-photo-tool"
-    private const val TOOL_LINE_LAYER = "tm-photo-tool-line"
-    private const val TOOL_FILL_LAYER = "tm-photo-tool-fill"
-    private const val TOOL_EDGE_LAYER = "tm-photo-tool-edge"
-    private const val TOOL_ORIGIN_LAYER = "tm-photo-tool-origin"
+    private const val TOOL_PREFIX = "tm-photo-tool-"
+    private const val CONES_SOURCE = "tm-photo-cones"
+    private const val CONES_PREFIX = "tm-photo-cones-"
+    private const val BADGE_LAYER = "tm-photo-badge"
+    private val NO_BADGE: Expression = Expression.literal(false)
+
+    /** The pastille stands at the top right of the waypoint's disc (preview `04-cone-A.png`), in dp. */
+    private const val BADGE_DX = 11f
+    private const val BADGE_DY = -10f
     private const val EMPTY = """{"type":"FeatureCollection","features":[]}"""
 
     private const val FILL_IMAGE = "tm-photo-cone-fill-"
@@ -48,9 +53,11 @@ object PhotoConeLayers {
     private const val ORIGIN_BORDER_DP = 1.5f
     private const val GLYPH_SHARE = 0.6f
 
-    /** The photo shown: fill at 50 %, edge at 95 % (§ 8). */
+    /** The photo shown: fill at 50 %, edge at 95 %; the others at 30 % and 70 % (§ 8). */
     private const val FILL_OPACITY = 0.5f
     private const val EDGE_OPACITY = 0.95f
+    private const val FILL_OPACITY_PALE = 0.3f
+    private const val EDGE_OPACITY_PALE = 0.7f
     private const val LINE_COLOR = "#1E2A30"
     private const val LINE_WIDTH = 2.5f
     private const val DASH_ON = 2f
@@ -65,15 +72,39 @@ object PhotoConeLayers {
             style.addImage(EDGE_IMAGE + angle, coneBitmap(angle, density, edge = true), true)
         }
         style.addImage(ORIGIN_IMAGE, originBitmap(density))
-        style.addSource(GeoJsonSource(TOOL_SOURCE, EMPTY))
+        addCones(style, CONES_SOURCE, CONES_PREFIX)
+        addCones(style, TOOL_SOURCE, TOOL_PREFIX)
+        // The pastille of a waypoint that has photos (Q5 A), at every zoom, over its disc.
+        val badge =
+            SymbolLayer(BADGE_LAYER, TrackOverlay.POINTS_SOURCE)
+                .withFilter(NO_BADGE)
+                .withProperties(
+                    PropertyFactory.iconImage(ORIGIN_IMAGE),
+                    PropertyFactory.iconTranslate(arrayOf(BADGE_DX, BADGE_DY)),
+                    PropertyFactory.iconAllowOverlap(true),
+                    PropertyFactory.iconIgnorePlacement(true),
+                )
+        if (style.getLayer(TrackOverlay.POINTS_ICON_LAYER) != null) {
+            style.addLayerAbove(badge, TrackOverlay.POINTS_ICON_LAYER)
+        } else {
+            style.addLayer(badge)
+        }
+    }
+
+    /** A source of cones: its dashed lines and cones under the waypoints (§ 8), the pastilles of the places over them. */
+    private fun addCones(
+        style: Style,
+        source: String,
+        prefix: String,
+    ) {
+        style.addSource(GeoJsonSource(source, EMPTY))
         val isCone = Expression.eq(Expression.get("kind"), Expression.literal("cone"))
-        // Under the waypoints (§ 8), the pastille of the place of the shot over them.
         val below = TrackOverlay.POINTS_SHADOW_LAYER.takeIf { style.getLayer(it) != null }
         val add = { layer: org.maplibre.android.style.layers.Layer ->
             if (below != null) style.addLayerBelow(layer, below) else style.addLayer(layer)
         }
         add(
-            LineLayer(TOOL_LINE_LAYER, TOOL_SOURCE)
+            LineLayer(prefix + "line", source)
                 .withFilter(Expression.eq(Expression.get("kind"), Expression.literal("line")))
                 .withProperties(
                     PropertyFactory.lineColor(LINE_COLOR),
@@ -81,16 +112,32 @@ object PhotoConeLayers {
                     PropertyFactory.lineDasharray(arrayOf(DASH_ON, DASH_OFF)),
                 ),
         )
-        for ((id, prefix, opacity) in listOf(
-            Triple(TOOL_FILL_LAYER, FILL_IMAGE, FILL_OPACITY),
-            Triple(TOOL_EDGE_LAYER, EDGE_IMAGE, EDGE_OPACITY),
+        for ((suffix, image, opacity) in listOf(
+            Triple(
+                "fill",
+                FILL_IMAGE,
+                Expression.switchCase(
+                    Expression.get("dark"),
+                    Expression.literal(FILL_OPACITY),
+                    Expression.literal(FILL_OPACITY_PALE),
+                ),
+            ),
+            Triple(
+                "edge",
+                EDGE_IMAGE,
+                Expression.switchCase(
+                    Expression.get("dark"),
+                    Expression.literal(EDGE_OPACITY),
+                    Expression.literal(EDGE_OPACITY_PALE),
+                ),
+            ),
         )) {
             add(
-                SymbolLayer(id, TOOL_SOURCE)
+                SymbolLayer(prefix + suffix, source)
                     .withFilter(isCone)
                     .withProperties(
                         PropertyFactory.iconImage(
-                            Expression.concat(Expression.literal(prefix), Expression.get("angle")),
+                            Expression.concat(Expression.literal(image), Expression.get("angle")),
                         ),
                         PropertyFactory.iconRotate(Expression.get("bearing")),
                         PropertyFactory.iconColor(Expression.get("color")),
@@ -103,7 +150,7 @@ object PhotoConeLayers {
             )
         }
         style.addLayer(
-            SymbolLayer(TOOL_ORIGIN_LAYER, TOOL_SOURCE)
+            SymbolLayer(prefix + "origin", source)
                 .withFilter(Expression.eq(Expression.get("kind"), Expression.literal("origin")))
                 .withProperties(
                     PropertyFactory.iconImage(ORIGIN_IMAGE),
@@ -111,6 +158,43 @@ object PhotoConeLayers {
                     PropertyFactory.iconIgnorePlacement(true),
                 ),
         )
+    }
+
+    /**
+     * The cones of the waypoint whose sheet is open (Q18 A), drawn from the camera zoom [minZoom] (the map saying 17,
+     * [fr.toolmap.core.track.PhotoCones]); none when empty.
+     */
+    fun showCones(
+        style: Style,
+        cones: List<PhotoCone>,
+        minZoom: Float,
+    ) {
+        for (suffix in listOf("line", "fill", "edge", "origin")) {
+            style.getLayer(CONES_PREFIX + suffix)?.minZoom =
+                minZoom
+        }
+        style.getSourceAs<GeoJsonSource>(CONES_SOURCE)?.setGeoJson(geoJson(cones))
+    }
+
+    /** The pastille on the waypoints [ids] (those that have photos), placed for the placemarks' size [factor]. */
+    fun showBadges(
+        style: Style,
+        ids: Set<Long>,
+        factor: Float,
+    ) {
+        val filter =
+            if (ids.isEmpty()) {
+                NO_BADGE
+            } else {
+                // Few waypoints have photos: one comparison each.
+                Expression.any(
+                    *ids.map { Expression.eq(Expression.get("id"), Expression.literal(it)) }.toTypedArray(),
+                )
+            }
+        style.getLayerAs<SymbolLayer>(BADGE_LAYER)?.let {
+            it.setFilter(filter)
+            it.setProperties(PropertyFactory.iconTranslate(arrayOf(BADGE_DX * factor, BADGE_DY * factor)))
+        }
     }
 
     /** The cone of « Direction de la photo », or nothing (`null`). */
@@ -122,23 +206,26 @@ object PhotoConeLayers {
     }
 
     /** The GeoJSON of [cone]: the dashed line and the pastille beyond [PhotoCone.ORIGIN_SHOWN_METERS], the cone. */
-    fun geoJson(cone: PhotoCone): String {
+    fun geoJson(cone: PhotoCone): String = geoJson(listOf(cone))
+
+    /** The GeoJSON of [cones]: dashed lines and pastilles beyond [PhotoCone.ORIGIN_SHOWN_METERS], cones. */
+    fun geoJson(cones: List<PhotoCone>): String {
         val features = mutableListOf<String>()
-        val origin = point(cone.originLat, cone.originLon)
-        if (cone.originShown) {
-            val waypoint = point(cone.waypointLat, cone.waypointLon)
+        for (cone in cones) {
+            val origin = point(cone.originLat, cone.originLon)
+            if (cone.originShown) {
+                val waypoint = point(cone.waypointLat, cone.waypointLon)
+                features +=
+                    """{"type":"Feature","properties":{"kind":"line"},""" +
+                    """"geometry":{"type":"LineString","coordinates":[$origin,$waypoint]}}"""
+                features +=
+                    """{"type":"Feature","properties":{"kind":"origin"},""" +
+                    """"geometry":{"type":"Point","coordinates":$origin}}"""
+            }
+            val color = String.format(Locale.ROOT, "#%06X", cone.colorArgb and 0xFFFFFF)
             features +=
-                """{"type":"Feature","properties":{"kind":"line"},""" +
-                """"geometry":{"type":"LineString","coordinates":[$origin,$waypoint]}}"""
-        }
-        val color = String.format(Locale.ROOT, "#%06X", cone.colorArgb and 0xFFFFFF)
-        features +=
-            """{"type":"Feature","properties":{"kind":"cone","angle":"${nearestAngle(cone.fovDeg)}",""" +
-            """"bearing":${fmt(cone.bearingDeg)},"color":"$color"},""" +
-            """"geometry":{"type":"Point","coordinates":$origin}}"""
-        if (cone.originShown) {
-            features +=
-                """{"type":"Feature","properties":{"kind":"origin"},""" +
+                """{"type":"Feature","properties":{"kind":"cone","angle":"${nearestAngle(cone.fovDeg)}",""" +
+                """"bearing":${fmt(cone.bearingDeg)},"color":"$color","dark":${cone.dark}},""" +
                 """"geometry":{"type":"Point","coordinates":$origin}}"""
         }
         return """{"type":"FeatureCollection","features":[${features.joinToString(",")}]}"""
@@ -225,6 +312,8 @@ data class PhotoCone(
     val colorArgb: Int,
     /** The place of the shot is more than [ORIGIN_SHOWN_METERS] from the waypoint: line and pastille (Q6 A). */
     val originShown: Boolean,
+    /** The photo shown (the first one with a cone): drawn darker (§ 8). */
+    val dark: Boolean = true,
 ) {
     companion object {
         const val ORIGIN_SHOWN_METERS = 30.0

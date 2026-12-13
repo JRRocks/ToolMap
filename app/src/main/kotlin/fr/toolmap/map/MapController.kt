@@ -137,6 +137,8 @@ class MapController(
     private var grid: Pair<String, String>? = null
     private var watches: String? = null
     private var photoTool: PhotoCone? = null
+    private var photoCones: Pair<List<PhotoCone>, Float> = emptyList<PhotoCone>() to 0f
+    private var photoBadges: Set<Long> = emptySet()
     private var sketches: String? = null
 
     /** True once the style is loaded and layers can be synchronised. */
@@ -450,6 +452,25 @@ class MapController(
         catchReported("map.overlay.photos") { PhotoConeLayers.showTool(s, cone) }
     }
 
+    /** The cones of the waypoint whose sheet is open, drawn from the camera zoom [minZoom] (P41.14.4). */
+    fun showPhotoCones(
+        cones: List<PhotoCone>,
+        minZoom: Float,
+    ) {
+        photoCones = cones to minZoom
+        val s = style ?: return
+        catchReported("map.overlay.cones") { PhotoConeLayers.showCones(s, cones, minZoom) }
+    }
+
+    /** The pastille of the waypoints that have photos (P41.14.4). */
+    fun showPhotoBadges(ids: Set<Long>) {
+        photoBadges = ids
+        val s = style ?: return
+        catchReported("map.overlay.badges") {
+            PhotoConeLayers.showBadges(s, ids, placemarks.size.factor.toFloat())
+        }
+    }
+
     /** The radius circles of the watched waypoints, as GeoJSON; applied as soon as the style exists. */
     fun showWatches(geoJson: String) {
         watches = geoJson
@@ -564,6 +585,8 @@ class MapController(
         catchReported("map.install.watches") { AlertLayers.install(s) }
         catchReported("map.install.photos") { PhotoConeLayers.install(s) }
         photoTool?.let(::showPhotoTool)
+        showPhotoCones(photoCones.first, photoCones.second)
+        showPhotoBadges(photoBadges)
         tracks?.let(::showTracks)
         showCursor(cursor)
         edit?.let { drawEdit(s, it, keepLine = false) }
@@ -742,6 +765,7 @@ class MapController(
             ShareLayers.showLabels(it, settings.labels)
         }
         nav?.let { showTarget(it.from, it.target, it.way, it.pale) }
+        showPhotoBadges(photoBadges)
     }
 
     /** Brings the gestures in line with the « Map canvas settings » (pinch zoom, manual rotation, perspective). */

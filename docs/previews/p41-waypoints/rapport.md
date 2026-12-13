@@ -1468,6 +1468,20 @@ Consigne : `docs/BRIEF-code-p41-waypoints.md` de `conception/groupes-hierarchiqu
     calibrer », état « Lue dans la photo », et « Régler la direction » du ⋮ de la visionneuse (il ouvre l'écran réglé
     à la main). Aperçu proposé : `img/02-direction-etats.png` (l'état codé à gauche, puis A, B, C).
 
+### P41.14.4 — Pastille et cônes sur la carte (en partie)
+
+- Ce qui marche : pastille d'appareil photo en haut à droite de chaque waypoint qui a des photos, à tout zoom ; cônes
+  du waypoint touché dès que la carte dit 17 (seuil `LayerZoom.cameraRange(17, null, mapping)` avec le mapping de la
+  carte), la première photo à cône plus foncée, pointillé et pastille du lieu au-delà de 30 m.
+- Vérifié : `PhotoConesTest` (cône au zoom affiché 16,5, aucun à 16,49, avec `ZoomMapping.STANDARD` et
+  `ZoomMapping.forScreen(2.625, 1.0)`), `PhotoConeLayersTest` (GeoJSON) ; la couche MapLibre ne se rend pas sous
+  Robolectric : à voir sur l'émulateur ; `./gradlew check assembleDebug` vert.
+- À essayer sur l'émulateur (session maître) : un waypoint à photos porte la pastille ; touché au zoom 16, aucun cône ;
+  au zoom 17, ses cônes, comparés à `img/04-cone-17-toucher.png` ; une photo prise à plus de 30 m : pointillé et
+  pastille du lieu (`img/04-origine-A.png`).
+- Reste : la pastille sur l'icône du waypoint dans la liste de la bibliothèque (aucun aperçu ne la dessine : à
+  montrer) ; la carte qui glisse pour garder le waypoint et ses cônes au-dessus de la fiche (§ 7).
+
 Les trois états de « Direction de la photo » dessinés dans `img/02-direction-etats.png` : A « Réglée à la main »
 (icône de main, gris), B « Boussole à calibrer : faites des huit avec le téléphone » (icône `compass_calibration`,
 jaune foncé, comme le dit le § 5), C « Lue dans la photo » (icône d'image, gris) ; le reste du panneau ne change pas.

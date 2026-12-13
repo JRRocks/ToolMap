@@ -20,6 +20,21 @@
 
 ---
 
+## 2026-12-13 — Session 129 (suite) — [P41.14.4] Photos des waypoints : pastille et cônes sur la carte
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : voir sur la carte quels waypoints ont des photos, et la direction de leurs photos quand on en touche un.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Pastille d'appareil photo (disque pétrole de 15 dp, bord blanc) en haut à droite de chaque waypoint qui a des photos, à tout zoom, suivant la taille des repères (aperçu `04-cone-A.png`).
+  - Cônes du waypoint touché (fiche ouverte), dès que la carte dit 17 (`PhotoCones.minCameraZoom` = `LayerZoom.cameraRange(17, null, mapping)` avec le mapping de la carte) ; celui de la première photo à cône plus foncé (50 % et 95 %, les autres 30 % et 70 %) ; pointillé et pastille du lieu de la prise de vue au-delà de 30 m (aperçus `04-cone-17-toucher.png`, `04-origine-A.png`). Rien de la fiche pendant « Direction de la photo ».
+- **Aperçus validés** : `04-cone-A.png`, `04-cone-A-choisi.png`, `04-cone-17-toucher.png`, `04-origine-A.png` (2026-12-09 et 2026-12-12).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `PhotoConesTest` (JVM : cône au zoom affiché 16,5, aucun à 16,49, avec `ZoomMapping.STANDARD` et `ZoomMapping.forScreen(2.625, 1.0)`) ; `PhotoConeLayersTest` (GeoJSON des cônes) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : la pastille sur l'icône du waypoint dans la liste de la bibliothèque n'a pas d'aperçu (à montrer) ; la carte ne glisse pas encore pour garder le waypoint et ses cônes au-dessus de la fiche (§ 7).
+- **Prochaine étape recommandée** : P41.14.7 (sauvegarde format 3).
+
+---
+
 ## 2026-12-13 — Session 129 (suite) — [P41.14.3] Photos des waypoints : appareil photo du téléphone, « Direction de la photo »
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : prendre une photo d'un waypoint avec l'appareil photo du téléphone, puis viser ce qu'elle montre pour en garder la direction.

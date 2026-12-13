@@ -11,10 +11,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.toolmap.R
 import fr.toolmap.core.geo.ZoomMapping
 import fr.toolmap.core.track.BearingQuality
 import fr.toolmap.core.track.Geodesy
+import fr.toolmap.core.track.PhotoCones
 import fr.toolmap.core.track.WaypointPhoto
 import fr.toolmap.core.track.WaypointSymbols
 import fr.toolmap.data.tracks.WaypointEntity
@@ -23,6 +25,7 @@ import fr.toolmap.photos.PhotoDirectionPanel
 import fr.toolmap.photos.PhotoHeading
 import fr.toolmap.photos.PhotoHeadingSensor
 import fr.toolmap.photos.PhotosViewModel
+import fr.toolmap.photos.shownPhotoIndex
 
 /**
  * « Direction de la photo » on the map (`docs/specs/waypoint-photos.md` § 5, Q20 A): the map centred on the place of
@@ -92,4 +95,49 @@ internal fun PhotoDirectionTool(
             title = stringResource(R.string.photo_direction_title),
         ) { help = false }
     }
+}
+
+/**
+ * The photos of the waypoints on the map (§ 8, P41.14.4): the pastille of each waypoint that has photos, and the cones
+ * of the waypoint whose sheet is open ([waypointId] and its [waypointPhotos]), from the zoom 17; the photo shown first
+ * darker. Nothing of the sheet's cones while « Direction de la photo » is open ([toolOpen]).
+ */
+@Composable
+internal fun PhotoMapLayers(
+    controller: MapController,
+    mapping: ZoomMapping,
+    photos: PhotosViewModel,
+    waypoints: List<WaypointEntity>?,
+    waypointId: Long?,
+    waypointPhotos: List<WaypointPhoto>,
+    toolOpen: Boolean,
+) {
+    val counts by photos.counts.collectAsStateWithLifecycle()
+    LaunchedEffect(counts.keys) { controller.showPhotoBadges(counts.keys) }
+    val waypoint = waypointId?.let { id -> waypoints?.firstOrNull { it.id == id } }
+    val cones =
+        if (waypoint == null || toolOpen) {
+            emptyList()
+        } else {
+            val dark = shownPhotoIndex(waypointPhotos)
+            waypointPhotos.mapIndexedNotNull { index, photo ->
+                val bearing = photo.bearingDeg?.takeIf { photo.hasCone } ?: return@mapIndexedNotNull null
+                val lat = photo.originLat ?: waypoint.lat
+                val lon = photo.originLon ?: waypoint.lon
+                PhotoCone(
+                    waypointLat = waypoint.lat,
+                    waypointLon = waypoint.lon,
+                    originLat = lat,
+                    originLon = lon,
+                    bearingDeg = bearing,
+                    fovDeg = photo.fovDeg ?: WaypointPhoto.DEFAULT_FOV_DEG,
+                    colorArgb = WaypointSymbols.colorOf(waypoint.sym),
+                    originShown =
+                        Geodesy.distance(lat, lon, waypoint.lat, waypoint.lon) > PhotoCone.ORIGIN_SHOWN_METERS,
+                    dark = index == dark,
+                )
+            }
+        }
+    val minZoom = PhotoCones.minCameraZoom(mapping)
+    LaunchedEffect(cones, minZoom) { controller.showPhotoCones(cones, minZoom) }
 }

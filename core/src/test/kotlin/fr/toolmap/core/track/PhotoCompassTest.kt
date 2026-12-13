@@ -70,3 +70,17 @@ class PhotoCompassTest {
         assertEquals(55.0, window.add(1200, 0.0)!!, 1e-9)
     }
 }
+
+class PhotoConesTest {
+    @Test
+    fun `cones show from the displayed zoom 16_5`() {
+        for (mapping in listOf(
+            fr.toolmap.core.geo.ZoomMapping.STANDARD,
+            fr.toolmap.core.geo.ZoomMapping.forScreen(2.625, 1.0),
+        )) {
+            val min = PhotoCones.minCameraZoom(mapping)
+            kotlin.test.assertTrue(mapping.toCameraZoom(16.5).toFloat() >= min, "16.5 with $mapping")
+            kotlin.test.assertTrue(mapping.toCameraZoom(16.49).toFloat() < min, "16.49 with $mapping")
+        }
+    }
+}

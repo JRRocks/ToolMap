@@ -2204,6 +2204,15 @@ fun MapScreen(
                         ).onSizeChanged { saveAreaPanelHeight = it.height },
             )
         }
+        PhotoMapLayers(
+            controller = controller,
+            mapping = mapping,
+            photos = photos,
+            waypoints = library?.waypoints,
+            waypointId = tappedWaypointId,
+            waypointPhotos = tappedPhotos,
+            toolOpen = directionPhoto != null,
+        )
         directionPhoto?.let { photo ->
             PhotoDirectionTool(
                 photo = photo,
