@@ -20,6 +20,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import fr.toolmap.core.relief.ReliefSampler
 import fr.toolmap.data.relief.ReliefTiles
+import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.tracks.TrackDatabase
 import fr.toolmap.data.tracks.TrackRepository
 import fr.toolmap.map.LocationMode
@@ -71,6 +72,7 @@ class ReliefToolTest {
 
     private lateinit var db: TrackDatabase
     private lateinit var vm: ReliefViewModel
+    private lateinit var settings: SettingsStore
     private var zone: TimeZone = TimeZone.getDefault()
     private var locale: Locale = Locale.getDefault()
 
@@ -80,7 +82,14 @@ class ReliefToolTest {
         TimeZone.setDefault(TimeZone.getTimeZone("Europe/Paris"))
         Locale.setDefault(Locale.FRANCE)
         db = TrackDatabase.inMemory(RuntimeEnvironment.getApplication())
-        vm = ReliefViewModel(Valley, ReliefTiles(encode = { _, _ -> ByteArray(0) }), TrackRepository(db))
+        settings = SettingsStore(File(RuntimeEnvironment.getApplication().filesDir, "settings.json").apply { delete() })
+        vm =
+            ReliefViewModel(
+                Valley,
+                ReliefTiles(encode = { _, _ -> ByteArray(0) }),
+                TrackRepository(db),
+                settings,
+            )
     }
 
     @After
@@ -95,6 +104,8 @@ class ReliefToolTest {
     /** The tool on the valley floor, 8 December 2026 at 10:30, the sheet computed. */
     private fun openAtChamonix() {
         vm.open(ReliefOrigin(LAT, LON))
+        // « Enregistrer une zone » now offers « Altitudes (soleil, vue) » checked (spec § 9).
+        assertTrue(settings.settings.value.maps.reliefUsed)
         val today = vm.ui.value.date
         vm.shiftDay(
             java.time.temporal.ChronoUnit.DAYS

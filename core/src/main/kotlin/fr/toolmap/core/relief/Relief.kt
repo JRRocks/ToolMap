@@ -182,6 +182,19 @@ class DistanceBands(
         val VIEW =
             DistanceBands(doubleArrayOf(2_500.0, 6_000.0, 12_000.0, 25_000.0, 60_000.0), intArrayOf(13, 12, 11, 10, 9))
 
+        /**
+         * What « Altitudes (soleil, vue) » saves around a zone (spec § 9): zoom 13 on the zone and 3 km around it, 12 and
+         * 6 km, 11 and 12 km, 10 and 30 km, 9 and 60 km, so that shadow and view work offline anywhere in the zone.
+         */
+        val OFFLINE_MARGINS: Map<Int, Double> =
+            mapOf(
+                13 to 3_000.0,
+                12 to 6_000.0,
+                11 to 12_000.0,
+                10 to 30_000.0,
+                9 to 60_000.0,
+            )
+
         /** Shadow: zoom 13 to 3 km, 12 to 6 km, 11 to 12 km, 10 to 30 km. */
         val SHADOW = DistanceBands(doubleArrayOf(3_000.0, 6_000.0, 12_000.0, 30_000.0), intArrayOf(13, 12, 11, 10))
     }

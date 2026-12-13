@@ -20,6 +20,24 @@
 
 ---
 
+## 2026-12-13 — Session code-p41-relief (3) — [P41.4.6] « Enregistrer une zone » garde les altitudes de « Soleil et vue » : une ligne de plus, comptée une fois, nommée dans le résumé
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.6]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : que l'ombre et la vue marchent hors ligne sur une zone enregistrée (spécification `relief-soleil-vue.md` § 9, questions 7 a, 10 a, 11 a).
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` 0.4.604 (référence, cette session).
+- **Réalisé** :
+  - `:core` : `ZoneMargin` (tuiles d'une source autour de la zone, une marge par zoom, repérée par la ligne du panneau) et `ZoneBox` (boîte d'une zone, agrandie comme `tools/relief/zone_tiles.py`) ; `ZoneRequest.margins` ; `DistanceBands.OFFLINE_MARGINS` (13 et 3 km, 12 et 6 km, 11 et 12 km, 10 et 30 km, 9 et 60 km) ; réglage `reliefUsed`, mis par l'ouverture de l'outil.
+  - `:data` : `ZoneDownloader.plan` compte ce que la marge ajoute aux tuiles de la zone (une tuile une fois), et ses tuiles déjà enregistrées ; `run` les télécharge sans redemander celles de la zone.
+  - `:app` : `AreaRow.key` (une ligne n'est plus repérée par sa source : `setAreaChecked`, `rowFigures`, `ZoneEstimate.perSource`) ; ligne « Altitudes (soleil, vue) » sous « Altitudes (pour …) », cochée quand l'outil a servi, jusqu'au « Zoom maximal » comme les autres lignes ; 124 Kio la tuile d'altitude tant que moins de 20 sont enregistrées (`ZoneEstimator.ELEVATION_TILE_BYTES`) ; résumé de « Cartes » repliée qui nomme les altitudes et coupe d'abord les noms des cartes (mesure du texte, « 2 sur 2 » et la mention d'un bloc).
+  - Rendus comparés aux images 28, 30 et 32 : `docs/previews/p41-relief/img/code-6-zone-deux-lignes.png`, `code-7-zone-replie.png`, `code-8-zone-noms-coupes.png` ; `docs/specs/ui-index.md` (T5).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :data:testDebugUnitTest --tests '*ZoneDownloader*'` : la marge compte la boîte agrandie moins la zone à chaque zoom partagé, toute la boîte seule ; chaque tuile téléchargée une fois (requêtes = tuiles du plan) ; tout compté comme enregistré au second calcul.
+  - `./gradlew :app:testDebugUnitTest --tests '*MapsViewModelTest*' --tests '*ReliefToolTest*' --tests '*OfflineRenderTest*'` : ligne décochée tant que l'outil n'a pas servi, cochée ensuite ; rien au-dessous du zoom 9 ; zooms 9 à 12 avec un zoom maximal de 12 ; 124 Kio la tuile ; demande avec la marge ; décochée par sa clé, l'autre ligne d'altitudes reste cochée ; l'ouverture de l'outil met le réglage. Rendus sur la zone de la session `sortie` : 36 tuiles et 4,6 Mo, 62 tuiles et 7,9 Mo, total 607 tuiles et 22,6 Mo ; repliée « altitudes 12,4 Mo » ; quatre cartes : 1117 tuiles, 32,8 Mo, le dernier nom coupé, « 4 sur 4 » et la mention entiers, comme la spécification § 9.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : la ligne cochée aussi quand « Heure de demi-tour » est allumée attend le code de la session `p41-sortie` (absent de cette branche) ; la taille annoncée contre la taille téléchargée (20 %) et l'outil hors ligne sur la zone se vérifient à l'essai sur l'émulateur (réseau).
+- **Prochaine étape recommandée** : essai sur l'émulateur du poste (outil ouvert, zone enregistrée puis mode hors ligne) ; P41.5.4 avec P41.12.
+
 ## 2026-12-13 — Session code-p41-relief (2) — [P41.4.4, P41.5.2, P41.4.5, P41.5.3] L'outil « Soleil et vue » : ombre du relief à l'heure choisie, heures du soleil d'un point, ce qu'on voit d'ici et ligne de vue
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commits `b756847` (P41.4.4, P41.5.2) et `[P41.4.5][P41.5.3]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : servir l'ombre et la vue en calques de tuiles, puis l'outil de l'application qui les montre, fidèle aux aperçus validés (consigne `docs/BRIEF-code-p41-relief.md`, ordre de l'utilisateur du 2026-12-13).

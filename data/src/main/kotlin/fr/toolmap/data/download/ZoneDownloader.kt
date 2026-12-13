@@ -75,8 +75,14 @@ data class ZonePlan(
     val stored: Map<String, Long> = emptyMap(),
     /** Like [stored], by map whose server serves the tiles: a stored tile is not asked again ([BulkPolicy] limits). */
     val storedPerMember: Map<String, Long> = emptyMap(),
+    /** Margin key ([ZoneMargin.key]) → tile zoom → tiles it adds to those of the zone (P41.4.6). */
+    val perMargin: Map<String, Map<Int, Long>> = emptyMap(),
+    /** Margin key → how many of the tiles it adds are already stored (filled only when asked, for estimates). */
+    val storedMargin: Map<String, Long> = emptyMap(),
+    /** Margin key → zooms where the zone itself fetches the same tiles: the margin leaves them to the zone. */
+    val marginOverlap: Map<String, Set<Int>> = emptyMap(),
 ) {
-    val total: Long get() = perSource.values.sumOf { it.values.sum() }
+    val total: Long get() = perSource.values.sumOf { it.values.sum() } + perMargin.values.sumOf { it.values.sum() }
 }
 
 /** A map of a plan whose server limits bulk downloads to fewer tiles than the plan needs. */
@@ -158,7 +164,40 @@ class ZoneDownloader(
             }
             perSource[id] = perZoom
         }
-        return ZonePlan(perSource, fetches, perMember, stored, storedPerMember)
+        val perMargin = LinkedHashMap<String, Map<Int, Long>>()
+        val storedMargin = LinkedHashMap<String, Long>()
+        val overlap = LinkedHashMap<String, Set<Int>>()
+        val marginCounted = HashSet<Pair<String, Int>>()
+        for (margin in request.margins) {
+            val source = sources.find(margin.sourceId) ?: continue
+            val perZoom = sortedMapOf<Int, Long>()
+            val shared = sortedSetOf<Int>()
+            for (z in margin.metersPerZoom.keys.sorted()) {
+                if (z !in source.minZoom..source.maxZoom) continue
+                if (source.levelFor(z)?.isLocalOnly != false) continue
+                val storage = store.storageIdOf(TileKey(source.id, z, 0, 0)) ?: continue
+                // Two margins over the same tiles: the first counts them.
+                if (!marginCounted.add(storage to z)) continue
+                val grown = margin.areaAt(request.shape, z) ?: continue
+                val inZone = (storage to z) in counted
+                val zone = if (inZone) counts.getOrPut(z) { TilePlanner.count(area, z..z)[z] ?: 0L } else 0L
+                val n = ((TilePlanner.count(grown, z..z)[z] ?: 0L) - zone).coerceAtLeast(0L)
+                total += n
+                if (total > TilePlanner.MAX_TILES) throw TooManyTilesException(TilePlanner.MAX_TILES)
+                perZoom[z] = n
+                if (inZone) shared += z
+                perMember[source.id] = (perMember[source.id] ?: 0L) + n
+                if (withStored) {
+                    val already =
+                        (storedIn(storage, z, grown) - if (inZone) storedIn(storage, z, area) else 0L).coerceAtLeast(0L)
+                    storedMargin[margin.key] = (storedMargin[margin.key] ?: 0L) + already
+                    storedPerMember[source.id] = (storedPerMember[source.id] ?: 0L) + already
+                }
+            }
+            perMargin[margin.key] = perZoom
+            overlap[margin.key] = shared
+        }
+        return ZonePlan(perSource, fetches, perMember, stored, storedPerMember, perMargin, storedMargin, overlap)
     }
 
     /** Tiles of [area] at [zoom] already in the storage [storageId] (a download skips them). */
@@ -231,6 +270,20 @@ class ZoneDownloader(
             for ((id, zooms) in plan.fetches) {
                 val member = sources.find(id) ?: continue
                 download(member, zooms, counters) { zooms.asSequence().flatMap { TilePlanner.tiles(area, it..it) } }
+            }
+            for (margin in request.margins) {
+                val source = sources.find(margin.sourceId) ?: continue
+                val zooms = plan.perMargin[margin.key].orEmpty().filterValues { it > 0 }.keys
+                if (zooms.isEmpty()) continue
+                val shared = plan.marginOverlap[margin.key].orEmpty()
+                download(source, zooms, counters) {
+                    zooms.asSequence().flatMap { z ->
+                        val grown = margin.areaAt(request.shape, z) ?: return@flatMap emptySequence()
+                        // The tiles of the zone itself were fetched (and counted) with the zone.
+                        val zone = if (z in shared) TilePlanner.tiles(area, z..z).toHashSet() else emptySet()
+                        TilePlanner.tiles(grown, z..z).filter { it !in zone }
+                    }
+                }
             }
         } catch (e: ZoneInterrupted) {
             // Too many tiles failed in a row (network down, server refusing): the zone can be resumed later.

@@ -16,7 +16,7 @@
 > par-dessus les couches de pentes (9 b, 2026-12-09 : « b, tout au-dessus », § 6.2). Avec les réponses 17 a et 21 a de
 > `p41-couches` : l'ombre de maintenant dans le favori « Couverture », et une ligne « Ombre du soleil » au catalogue,
 > dans le groupe « Données ouvertes » (§ 13). Leurs couleurs et leurs libellés pour la pastille « Légende » commune :
-> § 13. Rien n'est codé dans l'application. Le prototype qui a servi aux mesures est dans `tools/relief/` (Python, Rust
+> § 13. Code (session de code `p41-relief`, 2026-12-13) : P41.4.1 à P41.4.6 et P41.5.1 à P41.5.3 sur la branche `claude/loving-wright-hqyz7u`, ce qui reste dans le rapport (§ 25 à 27). Le prototype qui a servi aux mesures est dans `tools/relief/` (Python, Rust
 > et Java, hors du build). Propositions N3 et N6 de `docs/plan-propositions-2026-12.md` § 3.3.
 
 ## 1. Ce que l'utilisateur obtient

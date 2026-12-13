@@ -18,6 +18,7 @@ import fr.toolmap.core.sun.SunSheet
 import fr.toolmap.data.relief.ReliefTiles
 import fr.toolmap.data.relief.SunParam
 import fr.toolmap.data.relief.ViewParam
+import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.tracks.TrackRepository
 import fr.toolmap.map.ReliefOverlay
 import kotlinx.coroutines.Dispatchers
@@ -110,6 +111,7 @@ class ReliefViewModel
         private val sampler: ReliefSampler,
         private val tiles: ReliefTiles,
         private val repository: TrackRepository,
+        private val settingsStore: SettingsStore,
     ) : ViewModel() {
         private val mutableUi = MutableStateFlow(ReliefUi())
         val ui: StateFlow<ReliefUi> = mutableUi.asStateFlow()
@@ -143,6 +145,8 @@ class ReliefViewModel
             waypointId: Long? = null,
         ) {
             missingAtOpen = tiles.missing.value
+            // « Enregistrer une zone » then offers the elevation tiles of the tool checked (spec § 9).
+            settingsStore.update { s -> s.copy(maps = s.maps.copy(reliefUsed = true)) }
             val now = System.currentTimeMillis()
             val local = Instant.ofEpochMilli(now).atZone(zone)
             mutableUi.value =

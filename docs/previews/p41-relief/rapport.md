@@ -1294,4 +1294,25 @@ Session de code `p41-relief` (consigne `docs/BRIEF-code-p41-relief.md`), branche
     carte) ;
   - P41.4.6, puis P41.5.4 avec P41.12.
 
+## 27. Code : les altitudes de « Soleil et vue » dans « Enregistrer une zone » (2026-12-13)
+
+- **Ce qui marche** (P41.4.6) : la ligne « Altitudes (soleil, vue) » sous « Altitudes (pour IGN Pentes) », chacune sa
+  case (10 a), cochée quand l'outil a servi, décochable ; elle compte ce qu'elle ajoute aux lignes cochées au-dessus
+  (zone et ses marges aux zooms 9 à 13, une tuile comptée et téléchargée une fois) ; 124 Kio la tuile d'altitude tant
+  que moins de 20 sont enregistrées ; « Cartes » repliée : le résumé nomme les altitudes à télécharger et coupe d'abord
+  les noms des cartes (11 a).
+- **Comment c'est vérifié** : tests de `ZoneDownloader` (comptage, téléchargement une fois) et de `MapsViewModel` ;
+  rendus côte à côte avec les images validées : `img/code-6-zone-deux-lignes.png` (28), `img/code-7-zone-replie.png`
+  (30), `img/code-8-zone-noms-coupes.png` (32). Les chiffres des rendus sont ceux de la spécification § 9 : 36 tuiles et
+  4,6 Mo, 62 tuiles et 7,9 Mo, 607 tuiles et 22,6 Mo, « altitudes 12,4 Mo », 1117 tuiles et 32,8 Mo. Écarts vus : le
+  rendu est plus étroit (360 dp au lieu de 411) : dans le 32, c'est « OpenStreetMap… » qui se coupe au lieu de « IGN
+  Phot… », selon la même règle ; dans le 28, « Altitudes (pour IGN Pentes (montagn… » se coupe, comme aujourd'hui ; les
+  rendus Robolectric écrivent « 22.6 Mo » (locale des tests), l'application « 22,6 Mo ». Unfolded, le résumé ne nomme pas
+  les altitudes, comme l'image 28 (les lignes le disent).
+- **Choix faits sans aperçu** (rien de visible sur les images) : la ligne suit le « Zoom maximal » comme les autres (avec
+  un zoom maximal de 11, elle garde les zooms 9 à 11) ; le réglage « l'outil a servi » reste après un redémarrage.
+- **Ce qui reste** : la case cochée aussi quand « Heure de demi-tour » est allumée (réponse 17 a de `p41-sortie`, code
+  absent de cette branche) ; à l'essai sur l'émulateur : taille annoncée contre taille téléchargée, puis l'outil en
+  mode hors ligne sur la zone (« Altitudes manquantes » ailleurs).
+
 Code prêt pour l'essai : P41.4.1 à P41.4.3, P41.5.1 (96a27f9)
