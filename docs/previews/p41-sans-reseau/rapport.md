@@ -1303,3 +1303,29 @@ Questions (non codées, sans aperçu) :
   refusée », « Autorisations ▸ SMS ▸ Autoriser » et « Ouvrir les infos ».
 
 Code prêt pour l'essai : corrections 1 à 7, avec P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (564df03)
+
+## 24. Code, 2026-12-13 : second essai sur l'émulateur du poste (essai de `564df03`)
+
+Corrigés dans `b378ff1` (0.4.814), CI verte (run 49147317448, contrôle sur émulateur compris) :
+- **a4-4a** : les numéros 1, 2, 3 sont des images dessinées par Android (disque, anneau blanc, chiffre blanc en gras),
+  plus un texte de la carte, qui ne s'affichait pas. La carte cadre les repères entre les boîtes du haut (coordonnées,
+  précision) et la feuille ; le cadrage ne laisse plus de marge sur la caméra après la fermeture de la feuille.
+- **A** : localisation coupée juste après une position, le titre dit « Position désactivée », la dernière position reste
+  dessous, avec « Activer la position ».
+
+Réponses :
+- **E** : oui, « 1824 m » est l'altitude du relief hors ligne. La fiche ne dit pas « relief », comme le demande la spec
+  (§ 2.2, point 6 : « La fiche n'ajoute pas « relief » », `a4-3a`, `n12-5`) ; « Nouveau waypoint » l'écrit « 1824 m ·
+  relief ». Si vous voulez « · relief » sur la fiche aussi, c'est un changement de l'aperçu validé.
+
+Questions pour l'utilisateur (non codées) :
+- **B, « dernier envoi aujourd'hui »** après « Ouvrir l'application SMS » puis un retour sans rien envoyer : ToolMap ne
+  sait pas si le SMS est parti. Le texte vient de l'aperçu validé `n12-2b`. Recommandation : « ouvert dans Messages
+  aujourd'hui » (de même « hier », « le 12/12 »), à la même place.
+- **Refus définitif de l'autorisation SMS** (refusée deux fois, APK d'une boutique ou d'`adb`) : aperçu
+  `img/q-sms-refus-definitif.png`, la fenêtre de `n12-8b` avec « Autorisation SMS refusée », « Android ne la demande plus
+  après deux refus. Pour l'accorder : », « 1. « Ouvrir les infos » ci-dessous », « 2. Autorisations ▸ SMS ▸
+  **Autoriser** », la note « Sans elle, l'alerte part au groupe seulement ; « Partager ma position » marche toujours. »,
+  et « Fermer », « Ouvrir les infos ». Recommandation : oui.
+
+Code prêt pour l'essai : a4-4a (numéros et cadrage) et « Position désactivée », avec P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (b378ff1)
