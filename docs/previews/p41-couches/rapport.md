@@ -1296,3 +1296,49 @@ dirait pas les zones retirées par Biodiv'Sports.
 réglages ont changé est dit « réglages changés », sur le modèle de « couleurs changées ». Recommandation : le garder.
 
 Code prêt pour l'essai : P41.12.1, P41.13.1 (`9ef173d`)
+
+### 21.2 P41.13.2 (commits `c49a2c7`, `9dcea2b` et `13d5f91`, run CI 49108461911 vert du 2026-12-13)
+
+- **Dessin** (aperçu 07-quietude-carte-A, choix 4 a et 5 a) : zones en vigueur ce mois-ci en vert (fond léger,
+  points verts, trait plein), hors de leur période en contour gris pointillé, zones réglementaires violettes
+  hachurées ; motifs ancrés sur le monde, raccordés d'une tuile à l'autre ; tuile vide (404) là où il n'y a rien. La
+  carte redessine ses tuiles quand des zones arrivent (`g=` dans l'adresse de la source, l'ancien dessin restant
+  visible pendant le chargement).
+- **Fiche d'une zone** (aperçus 08-fiche-zone et 08-fiche-zone-menu) : un appui sur une zone qui ne touche aucun
+  objet ouvre sa fiche : nom, espèce, distance et cap jusqu'au bord le plus proche ou « Vous êtes dans cette zone »,
+  barre des douze mois, pratiques concernées, texte de la structure, structure et date des données ; « Page de la
+  zone » dans le ⋮ quand Biodiv'Sports en donne une.
+- **« Zones affichées »** (aperçus 08-fiche-calque-quietude et 08-zones-affichees) : ligne de la fiche du calque
+  au-dessus de « Conditions d'affichage » (« Toutes les pratiques · décembre · alerte éteinte », puis « Données
+  Biodiv'Sports du <date> ») ; elle ouvre le panneau, en bas de la carte comme « Conditions d'affichage » : « Mois »
+  (le mois en cours, qui suit le calendrier, et les douze mois), « Pratiques » (« Toutes » et celles de
+  Biodiv'Sports), « Alerte à l'entrée d'une zone » (interrupteur gardé dans les réglages du calque ; l'alerte
+  elle-même : P41.13.5), légende et source. Les réglages vont dans la pile et les favoris ; la carte se redessine.
+- « Plus ▸ Détails » du calque : le crédit complet de la spec § 5.5, avec la date des données.
+
+**Vérifié :** tests JVM et Robolectric (`QuietTileRendererTest` : couleurs, pointillés, hachures, raccord entre
+tuiles, 404 sans zone ; `QuietGeometry` : bord le plus proche ; `QuietZoneSheetTest` ; `QuietSettingsPanelTest` :
+réglages d'office, une pratique, un autre mois, « Toutes », retour au mois en cours non gardé, résumé de la ligne ;
+`DataLayersTest` : génération des données dans l'adresse) ; `./gradlew check assembleDebug` vert ; run CI
+49108461911 vert : contrôle sur émulateur (API 34) des APK de release et de debug, ToolMap au premier plan sans
+plantage ni ANR, moteur natif aux commandes ; textes de l'écran lus dans le journal du job : écran de départ inchangé
+(sans calque de données, donc rien de nouveau à voir sur la capture de départ). Branche privée : pas de release
+`android-0.4.504`, l'APK de debug est l'artefact du run.
+
+**Écarts, sans aperçu, à confirmer :**
+
+- Textes écrits sans aperçu : « Zone de quiétude · règle » (titre de la fiche d'une zone réglementaire),
+  « À préserver toute l'année », « … et du … au … » (deux périodes), « Mise à jour le <date> ». Recommandation : les
+  garder.
+- La source du panneau et de « Détails » ne parle pas des réserves de l'INPN : ToolMap ne télécharge pas ces données
+  (spec § 5.1, complément possible, non vérifié). Recommandation : laisser de côté tant qu'elles ne sont pas
+  téléchargées.
+- La date de la ligne « Zones affichées » est celle de la case sous le centre de la carte, non la plus ancienne de
+  l'écran (la fiche du calque ne connaît pas le cadre de la carte). Recommandation : la garder.
+- « Forcer la mise à jour » de « Plus » reste celui des cartes pour ce calque ; le nouveau téléchargement des zones
+  attend l'aperçu de la mise à jour (§ 21.3).
+
+**Ce qui reste :** la réponse réelle de Biodiv'Sports, à voir sur l'émulateur (calque ajouté sur Chamonix, en ligne) :
+dessin conforme à l'aperçu 07, fiche conforme à l'aperçu 08.
+
+Code prêt pour l'essai : P41.13.2 (`13d5f91`)
