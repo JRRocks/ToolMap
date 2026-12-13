@@ -20,6 +20,23 @@
 
 ---
 
+## 2026-12-13 — Session code P41 mise à jour — [P41.19.1, P41.18.1 à P41.18.7, P41.18.9, P41.18.12] Mise à jour intégrée sans accrocs : le code
+- **Branche / commit** : `claude/eager-fermi-sh7zkz` (partie de `claude/practical-babbage-4ltzo4` ; `.conception-privee` gardé : rien n'est publié), versions 0.4.1100 à 0.4.1103.
+- **Objectif** : coder la mise à jour intégrée sans accrocs et l'APK plus léger, tels que conçus et validés (`docs/specs/app-update.md`, `docs/previews/p41-mise-a-jour/`), sur la branche privée seulement.
+- **Agent** : Claude (session cloud de code, ordre de l'utilisateur relayé par la session principale : « Exécute docs/BRIEF-code-p41-mise-a-jour.md »).
+- **Copies** : base `origin/claude/practical-babbage-4ltzo4` (0.4.292, conception sans code) ; `main` non touché.
+- **Réalisé** :
+  - Test instable `MeasureViewModelTest` réparé (cause : la ligne de la base est visible avant que la coroutine de `save` ferme l'outil ; le test attend maintenant l'outil fermé) ; premier commit en 0.4.1100.
+  - P41.19.1 : bibliothèques natives compressées (`useLegacyPackaging`) : APK de debug de 83 à 47 Mo.
+  - P41.18.1 à P41.18.5 : autorisation demandée avant le téléchargement ; reprise dans la même session de l'installateur (`Range`, `206`/`200`/`416`, empreinte SHA-256 de l'API de GitHub) ; travail unique de WorkManager qui reprend au retour du réseau, notification d'attente avec « Annuler » ; installation sans confirmation sur Android 12 et plus (`USER_ACTION_NOT_REQUIRED`), fenêtre « prête » pendant un enregistrement, un partage ou un guidage ; notification « ToolMap est à jour » posée par la nouvelle version (`MY_PACKAGE_REPLACED`), bandeau de 15 s.
+  - P41.18.6 : « Nouveautés » en page, lues dans `app/src/main/assets/nouveautes.md` (`WhatsNewFileTest`) ; `WhatsNewTask` et le journal sortis de l'APK et de l'empreinte ; `CLAUDE.md` § Numéro de version mis à jour.
+  - P41.18.7 (partie) : « Ce qui change » dans « Mises à jour » ; note de release écrite par `tools/release/release-note.mjs` (bloc « nouveautes » et ligne cachée `minSdk`/`abis` lue par `aapt2`), étape « Write the release note » de `ci.yml` à chaque push. Les trois autres états de la fenêtre : aperçu `img/44` à `49` et `50-etats-avant-apres.png`, à valider.
+  - P41.18.9 et P41.18.12 : `UpdateCheck` (la plus haute version qui va sur le téléphone), `InstallRefusal` (fenêtre selon le statut et le code), rapport `UPDATE` (un ticket par cause, une ligne par téléphone) côté application et côté `tools/problems`.
+- **Décisions (ADR)** : ADR-230 à ADR-233 (reprises du rapport § 8 : reprise et autorisation ; installation sans confirmation ; « Nouveautés » et empreinte ; vérification et suivi des échecs). ADR-059 et P16.3 remplacés sur le point du journal par ADR-232.
+- **Tests / vérifications** : `./gradlew :core:test` vert ; `node --test tools/problems/reports.test.mjs` (13 réussis) et `node --test tools/release/release-note.test.mjs` (4 réussis) ; `./gradlew spotlessApply` seul puis `./gradlew check assembleDebug --continue` vert (APK de debug 0.4.1103, 47 310 884 octets) ; `CI=true ./gradlew help` vert avant et après une retouche de `docs/JOURNAL.md` seul (même numéro).
+- **Problèmes / dette technique** : pas d'émulateur dans le conteneur cloud : les essais des critères (captures à côté des aperçus) restent à faire par la session principale. Le cas « processeur » n'a pas de texte de bandeau validé (seule la ligne de « Mises à jour ») : question dans le rapport.
+- **Prochaine étape recommandée** : validation de l'aperçu des trois états, puis P41.18.7 (fin), P41.18.10, P41.19.2, P41.18.11.
+
 ## 2026-12-08 — Session 128 — [P41] Prochaines fonctions choisies : leur conception commence
 - **Branche / commit** : `conception/groupes-hierarchiques` (`.conception-privee` présent : la CI ne publie rien), commit de cette entrée.
 - **Objectif** : parmi 33 propositions, retenir les fonctions qui viendront dans ToolMap (en tête : la carte selon la pente et le risque d'avalanche du jour, la carte selon la zone ou la saison, le baromètre qui annonce la dégradation du temps) et lancer leur conception ; chaque écran sera montré en aperçu avant d'être codé.

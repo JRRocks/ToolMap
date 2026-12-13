@@ -535,7 +535,22 @@ Tuiles **Terrarium** (AWS open data `elevation-tiles-prod`) traitées comme une 
 | P41.16 | 🔄 | **Mode nuit rouge** (A7) : tout l'écran en rouge sombre, cartes et menus | Conception : session `p41-interface` |
 | P41.17 | 🔄 | **Premier lancement guidé** (A12) : trois écrans passables d'un geste (cartes conseillées selon le pays, « Enregistrer la zone autour de moi », autorisations expliquées). Mots de l'utilisateur : « Avec auto suppressions du tuto poir garder de la place ». **2026-12-09** : devenu, par les réponses de l'utilisateur sur les aperçus (6 à 11 le 2026-12-08, 13 à 17 le 2026-12-09, `docs/plan-propositions-2026-12.md` § 3.8), un tuto guidé des six grandes fonctions, passable d'un geste, la France d'office pour les cartes conseillées, la zone autour de soi laissée de côté (« A passer »), un guide permanent « Où est quoi » ouvert par « Guide des fonctions » dans « Plus », des illustrations sur cartes libres téléchargées puis effacées (spécification `docs/specs/first-launch.md`) | Conception : session `p41-interface` |
 | P41.18 | 🔄 | **Mise à jour intégrée sans accrocs** (A1) : autorisation d'installer demandée avant le téléchargement, reprise d'un téléchargement coupé, notification « ToolMap est à jour · Ouvrir », « Nouveautés » écrites pour l'utilisateur | Conception : session `p41-mise-a-jour` |
+| P41.18.1 | 🔄 | Mise à jour : l'autorisation d'installer demandée avant le téléchargement (aperçu 34) | Codé (2026-12-13), essai sur l'émulateur à faire ; critères : `docs/previews/p41-mise-a-jour/rapport.md` § 7 |
+| P41.18.2 | 🔄 | Mise à jour : un téléchargement coupé repris dans la même session de l'installateur (aperçu 35) | Codé (2026-12-13), essai sur l'émulateur à faire |
+| P41.18.3 | 🔄 | Mise à jour : reprise seule dès que le réseau revient, notification d'attente (aperçu 36) | Codé (2026-12-13), essai sur l'émulateur à faire |
+| P41.18.4 | 🔄 | Mise à jour : installation sans confirmation (Android 12 et plus), sauf enregistrement, partage ou guidage (aperçus 37, 26, 23) | Codé (2026-12-13), essai sur l'émulateur à faire |
+| P41.18.5 | 🔄 | Mise à jour : notification « ToolMap est à jour », puis bandeau à la réouverture (aperçus 24, 25) | Codé (2026-12-13), essai sur l'émulateur à faire |
+| P41.18.6 | 🔄 | « Nouveautés » écrites pour l'utilisateur (`nouveautes.md`), en page ; le journal hors de l'APK et de l'empreinte (aperçus 20, 33) | Codé (2026-12-13), capture de l'émulateur à faire |
+| P41.18.7 | 🔄 | Note de release (bloc « nouveautes ») et « Ce qui change » ; les 3 autres états de « Mises à jour » | Note et « Ce qui change » codés ; 3 états : aperçu `img/50-etats-avant-apres.png` en attente de validation |
+| P41.18.8 | ⬜ | Essais sur téléphone de la mise à jour (`docs/RECETTE.md`) | Après P41.18.11 |
+| P41.18.9 | 🔄 | Vérifier qu'une version va sur le téléphone (ligne `<!-- toolmap: minSdk=… abis=… -->`, aperçus 27, 28, 29) | Codé (2026-12-13), essai sur l'émulateur à faire |
+| P41.18.10 | ⬜ | « Partager l'app » dit pour quels téléphones ; « Envoyer ma version » (aperçus 30, 31) | — |
+| P41.18.11 | ⬜ | Écran de debug « Textes de la mise à jour » : émojis à faire valider avant la release | — |
+| P41.18.12 | 🔄 | Échecs de mise à jour suivis dans GitHub (rapport `UPDATE`, un ticket par cause) | Codé (2026-12-13) |
 | P41.19 | 🔄 | **APK plus léger** (A2) : un APK par famille de processeurs, code compacté ; la mise à jour intégrée prend le bon, le lien de « Partager l'app » reste valable | Conception : session `p41-mise-a-jour`, tailles mesurées |
+| P41.19.1 | ✅ | Bibliothèques natives compressées dans l'APK (`useLegacyPackaging`) : APK de debug de 83 à 47 Mo | 2026-12-13, CI verte |
+| P41.19.2 | ⬜ | APK de release : R8 sans renommage | — |
+| P41.19.4 | ⬜ | Essai sur téléphone de l'APK plus léger | — |
 | P41.20 | 🔄 | **Entretien de la documentation** (A14, sans effet visible) : `docs/specs/ui-index.md` remis d'accord avec le code et le plan ; les 56 vérifications sur téléphone de P1 à P16 reprises dans `docs/RECETTE.md` | Les deux fichiers à jour, relus par le Master (session `p41-mise-a-jour`) |
 
 ## 4. Stratégie de test

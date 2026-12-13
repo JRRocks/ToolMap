@@ -1408,3 +1408,58 @@ vérifié (`waitFor("tool closed") { !vm.ui.value.active }`) avant les assertion
 ne corrigerait pas le test. La publication reste écartée par `.conception-privee`.
 
 Conception prête, choix reçus
+
+## 2026-12-13 — Code (session de code P41 mise à jour, branche `claude/eager-fermi-sh7zkz`)
+
+**Ce qui marche, codé fidèlement aux aperçus validés.**
+- Test instable `MeasureViewModelTest` réparé : la route est visible dans la base dès la fin de la transaction, sur le
+  fil de Room, alors que la coroutine de `save` n'a pas encore fermé l'outil ; le test attend maintenant l'outil fermé
+  (`waitFor("tool closed")`) avant ses assertions.
+- P41.19.1 : bibliothèques natives compressées dans l'APK (`useLegacyPackaging`) : APK de debug de 83 à 47 Mo ;
+  `aapt2` : `minSdk` 26, `native-code` arm64-v8a, armeabi-v7a, x86_64.
+- P41.18.1 : fenêtre « 🔓 Autoriser les mises à jour » avant tout téléchargement, version notée (`pending_permission`),
+  téléchargement lancé seul au retour quand l'autorisation est donnée et la version la même.
+- P41.18.2 et P41.18.3 : session de l'installateur gardée après une coupure, reprise par `Range` (`206` : la suite ;
+  `200` : depuis 0 ; `416` ou autre taille : session neuve), SHA-256 comparé au `digest` de l'API de GitHub (un nouvel
+  essai, puis « Téléchargement interrompu »), travail unique de WorkManager avec la contrainte « réseau », fenêtre de
+  coupure (aperçu 35) et notification d'attente avec « Annuler » (aperçu 36).
+- P41.18.4 et P41.18.5 : `USER_ACTION_NOT_REQUIRED` (API 31 et plus) et `UPDATE_PACKAGES_WITHOUT_USER_ACTION` ;
+  « 📦 Installation… » (aperçu 37) ; pendant un enregistrement, un partage ou un guidage, « 📦 La … est prête »
+  (aperçu 26) ; notification « prête » quand ToolMap n'est pas à l'écran (aperçu 23) ; « 🎉 ToolMap … est à jour »
+  posée par la nouvelle version (`MY_PACKAGE_REPLACED`, note de moins de 24 h) et bandeau de 15 s (aperçus 24, 25).
+- P41.18.6 : page « Nouveautés » (aperçu 20) lue dans `app/src/main/assets/nouveautes.md`, sous-titre du menu « Ce qui
+  a changé récemment » ; `WhatsNewTask` retiré, le journal hors de l'empreinte ; `CLAUDE.md` mis à jour.
+- P41.18.7, partie sans question : « Ce qui change » dans « Mises à jour » (aperçu 22) ; la note de release écrite par
+  `tools/release/release-note.mjs` (10 dernières dates entre `<!-- nouveautes -->` et `<!-- /nouveautes -->`, ligne
+  `<!-- toolmap: minSdk=… abis=… -->` tirée de `aapt2 dump badging`, échec sans elle), étape « Write the release note »
+  de `ci.yml` à chaque push (branche privée comprise), publication par `--notes-file`.
+- P41.18.9 : seule la plus haute version qui va sur le téléphone est proposée ; bandeau et ligne « 📵 » pour un
+  téléphone trop ancien (aperçus 27, 28) ; refus d'Android : « 📵 Pas pour ce téléphone » (aperçu 29) et version
+  retenue, « Installation refusée » pour la seule autre clé de signature.
+- P41.18.12 : rapport `UPDATE` (un ticket par cause, une ligne par téléphone et par version), côté application et
+  côté `tools/problems`.
+
+**Comment c'est vérifié.** `./gradlew :core:test` ; `node --test` des scripts `tools/problems` (13) et
+`tools/release` (4) ; `./gradlew spotlessApply` seul puis `./gradlew check assembleDebug` vert (0.4.1103) ;
+`CI=true ./gradlew help` vert avant et après une retouche du journal seul. Run « CI » du commit poussé : ci-dessous.
+
+**Ce qui reste.** Les essais sur l'émulateur des critères (captures à côté des aperçus 20 à 37) : pas d'émulateur dans
+le conteneur cloud, à faire par la session principale (`tools/emulator/branch-check.sh`). P41.18.7 (les trois états
+ci-dessous), P41.18.10, P41.19.2, P41.18.11, puis les essais sur téléphone (P41.18.8, P41.19.4).
+
+**Écart à signaler, sans texte validé.** Un téléphone dont le processeur ne convient à aucune version publiée (cause
+« processeur », réponse 9) n'a de texte validé que pour la ligne de « Mises à jour » ; l'aperçu 27 ne montre le bandeau
+que pour un Android trop ancien. Le code ne montre donc **aucun bandeau** dans le cas du processeur, seulement la ligne
+« 📵 » de « Mises à jour ». Recommandation : garder ainsi (cas presque impossible : les trois familles de processeurs
+d'Android sont dans l'APK).
+
+**Les trois autres états de « Mises à jour »** (P41.18.7), sans aperçu jusqu'ici : `img/44-actuel-recherche.png` à
+`img/49-a-jour-apres.png`, côte à côte dans `img/50-etats-avant-apres.png` (`index.html#45-recherche-apres`, etc.).
+Même disposition que l'offre validée (aperçu 22) : « 📱 Vous avez la 0.4.293 », puis « 🔎 Recherche de la dernière
+version… » (bouton « Rechercher » grisé), « 📡 GitHub ne répond pas » (« Rechercher » réessaie), « ✅ C'est la dernière
+version » (la date de la version disparaît : elle est dans « Nouveautés »). Textes du § 6 de la spec, émojis d'Emoji 1.0.
+
+Question : les trois états proposés (images 45, 47 et 49) vous conviennent-ils tels quels ? Recommandation : oui, tels
+quels ; autre choix possible : garder la date dans l'état à jour (« ✅ C'est la dernière version (15 déc.) »).
+
+Question pour l'utilisateur

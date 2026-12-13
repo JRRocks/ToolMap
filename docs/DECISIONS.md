@@ -2124,3 +2124,178 @@
   - relancer le run : le 429 revient tant que plusieurs branches compilent ensemble ;
   - les réglages de reprise de Gradle : plusieurs minutes d'attente par artefact (ADR-009) ;
   - écrire le cache Gradle depuis chaque branche : le stockage des caches est limité à 10 Go et déjà partagé avec le NDK, Rust et l'émulateur, et les branches `claude/…` n'en profiteraient pas.
+
+## ADR-230 — Mise à jour : l'autorisation d'installer avant le téléchargement, et un téléchargement coupé repris dans la même session de l'installateur
+
+- **Date / statut** : 2026-12-08 — Accepté le 2026-12-13 (codé sur la branche privée de la session de code P41 mise à jour, pas encore publié) (P41.18, conception `p41-mise-a-jour` ; `docs/specs/app-update.md` § 3.1 et
+  § 3.2, aperçus 34, 06, 35 et 36), réponses 1 et 2 : A. Complète le point 5 d'ADR-094 et ADR-104 ; reprend une
+  brique de la Library (`maj-auto-github` : l'autorisation vérifiée avant le téléchargement).
+- **Contexte** : proposition A1, retenue le 2026-12-08 : « Demander l'autorisation avant de télécharger ; reprendre un
+  téléchargement coupé là où il s'est arrêté ». En 0.4.292, Android demande l'autorisation « Installer des applications
+  inconnues » après les 83 Mo, et le retour des réglages finit parfois la session (`STATUS_FAILURE_ABORTED`) : tout est
+  à retélécharger. Toute `IOException` abandonne la session : « Réessayer » repart de zéro.
+- **Décision** :
+  1. Avant tout téléchargement, si `canRequestPackageInstalls()` est faux : la fenêtre « Autoriser les mises à jour »
+     (aperçu 04) ; « Ouvrir les réglages » note la version voulue (`pending_permission`) et ouvre
+     `ACTION_MANAGE_UNKNOWN_APP_SOURCES` pour `package:fr.toolmap`. Au retour, l'autorisation donnée et la même version
+     proposée : le téléchargement démarre seul.
+  2. Une coupure n'abandonne plus la session de l'installateur : seuls « Annuler », une erreur qui n'est pas une coupure
+     (place, fichier refusé) ou une version plus récente l'abandonnent.
+  3. Reprise : la session retrouvée (`getSessionInfo`), les octets déjà écrits relus (`openRead`), une requête
+     `Range: bytes=<écrits>-` et l'écriture de la suite à ce décalage (`openWrite(nom, écrits, reste)`). `206` : la
+     suite ; `200` : réécriture depuis 0 ; `416` ou une autre taille totale : session neuve.
+  4. Avant l'installation, le SHA-256 du fichier écrit est comparé au `digest` que l'API de GitHub donne pour ce
+     fichier ; différent : un nouvel essai depuis zéro, puis « Téléchargement interrompu » (`Problems.expected`).
+  5. Quand reprendre : dès que le réseau revient, par un travail unique de WorkManager avec la contrainte « réseau » et
+     une notification d'attente avec « Annuler ».
+  6. Ce qui est retenu (préférences `updates`) : numéro de session, version, adresse, taille, empreinte.
+- **Conséquences** : toujours une seule copie de l'APK ; une session non finie dure au plus 3 jours (Android la retire
+  ensuite) ; une mise à jour peut se finir en arrière-plan sur le réseau mobile, seulement ce qui manque ; l'empreinte
+  s'ajoute à la signature (ADR-094 n'en vérifiait pas) ; événements `update.permission` et `update.resume` ; un fichier
+  différent de l'empreinte passe par `Problems.expected("update.digest", …)`.
+- **Alternatives rejetées** : au retour des réglages, une fenêtre qui attend un toucher (réponse 1 B) ; reprendre au
+  toucher de « Reprendre » (réponse 2 B) ; un fichier `.part` dans le stockage privé, copié ensuite dans la session (la
+  brique de la Library : deux copies, deux fois la place) ; le `DownloadManager` d'Android (il n'écrit pas dans une session de
+  l'installateur) ; `If-Range` avec l'`ETag` (la taille et l'empreinte suffisent à reconnaître le fichier).
+
+## ADR-231 — Mise à jour : installation sans confirmation sur Android 12 et plus, et notification « ToolMap est à jour » posée par la nouvelle version
+
+- **Date / statut** : 2026-12-08 — Accepté le 2026-12-13 (codé sur la branche privée de la session de code P41 mise à jour, pas encore publié) (P41.18 ; spec § 3.3 et § 3.4, aperçus 37, 26, 23, 24 et 25), réponses 3
+  et 4 : A. Remplace, au point 5 d'ADR-094, « Android demande lui-même la confirmation », sur Android 12 et plus quand les
+  conditions d'Android tiennent.
+- **Contexte** : A1 : « après l'installation, une notification « ToolMap est à jour · Ouvrir » […] Sur Android 12 et
+  plus, les mises à jour suivantes pourraient même s'installer sans nouvelle confirmation (à vérifier) ». Vérifié dans
+  le code d'Android 14 (`computeUserActionRequirement`) et la documentation de `setRequireUserAction` : sans
+  confirmation quand la session le demande, que l'application se met à jour elle-même, déclare
+  `UPDATE_PACKAGES_WITHOUT_USER_ACTION`, est autorisée comme source, qu'aucun magasin n'a réclamé ses mises à jour,
+  que le nouvel APK vise un SDK assez récent (29 sur Android 12 … 35 sur Android 17 ; ToolMap vise 36) et qu'il n'y a
+  pas eu d'autre installation silencieuse depuis 30 s. Aujourd'hui, l'installation arrête ToolMap et rien ne dit que
+  c'est fait.
+- **Décision** :
+  1. La session demande `USER_ACTION_NOT_REQUIRED` (API 31 et plus) et le manifeste déclare
+     `UPDATE_PACKAGES_WITHOUT_USER_ACTION` (permission normale). Le chemin `STATUS_PENDING_USER_ACTION` (écrans
+     d'Android) reste pour tous les autres cas.
+  2. Sans confirmation seulement quand ni enregistrement, ni partage de position, ni guidage ne tourne ; sinon la
+     fenêtre « 📦 La … est prête » d'abord, avec « Après l'enregistrement » et « Installer ».
+  3. Avant de remettre la session à Android, ToolMap note `update_started` (version, heure). Un récepteur de
+     `ACTION_MY_PACKAGE_REPLACED`, dans la nouvelle version, poste « ✅ ToolMap est à jour · Version … · touchez pour
+     ouvrir » avec « Ouvrir » si la version est celle notée et la note de moins de 24 h, puis l'efface.
+  4. Un canal « ToolMap mis à jour », importance haute sans son, et à la réouverture un bandeau de 15 s réglé sur la
+     dernière version vue.
+- **Conséquences** : plus d'écran d'Android à chaque mise à jour sur Android 12 et plus quand les conditions tiennent ;
+  Android 8 à 11 gardent la confirmation ; Play Protect peut encore intervenir ; la marche du SDK cible monte à chaque
+  version d'Android (à surveiller) ; un enregistrement arrêté par l'installation est proposé à la reprise à la
+  réouverture, avec un trou ; une installation faite à la main n'a pas de notification (pas de note), mais a le
+  bandeau ; événements `update.silent`, `update.done`.
+- **Alternatives rejetées** : toujours sans confirmation, même pendant un enregistrement (réponse 3 B) ; garder la
+  confirmation d'Android à chaque fois (3 C) ; la notification seule, sans bandeau (4 B) ; les « Nouveautés » ouvertes
+  seules à la réouverture (4 C) ; rouvrir ToolMap tout seul après l'installation (Android refuse qu'une application lance
+  son écran depuis l'arrière-plan) ; une notification posée par l'ancienne version (son processus est arrêté avant la
+  fin de l'installation).
+
+## ADR-232 — Les « Nouveautés » viennent d'un fichier écrit pour l'utilisateur ; le journal de bord sort de l'APK et de l'empreinte de version
+
+- **Date / statut** : 2026-12-08 — Accepté le 2026-12-13 (codé sur la branche privée de la session de code P41 mise à jour, pas encore publié) (P41.18 ; spec § 3.5, aperçus 20, 22 et 33), réponses 5 et 6 : A.
+  Remplace, au point 2 d'ADR-059, « et des lignes de `docs/JOURNAL.md` que « Nouveautés » copie dans l'APK » et la
+  phrase « Une nouvelle entrée du journal change donc le numéro » ; remplace le fonctionnement de P16.3
+  (`WhatsNewTask`).
+- **Contexte** : A1 : « des « Nouveautés » écrites pour l'utilisateur ». Aujourd'hui, « Nouveautés » montre les titres
+  et objectifs des 5 dernières entrées du journal (« [P39.19] », « Session 126 (suite) ») ; parce qu'ils entrent dans
+  l'APK, ils entrent dans l'empreinte de version : une retouche d'un titre du journal change le numéro, d'où la règle
+  « écrire l'entrée du journal avant le dernier build ».
+- **Décision** :
+  1. `app/src/main/assets/nouveautes.md`, écrit à la main : une section `## AAAA-MM-JJ` par date, la plus récente en
+     haut ; au plus quatre lignes, chacune courte (70 caractères au plus), un émoji qu'Android 8 affiche en tête, des
+     mots simples, au vouvoiement, sans numéro de tâche, de session ni de fichier (réponse 5 : « Réduit les texts,
+     trop IA slop, utilise plus d'émoji et dit des choses simple ») ; un test le vérifie (`WhatsNewFileTest`) ; rien
+     pour un changement invisible ; pas de numéro de version (il n'est pas connu à l'avance, ADR-059).
+  2. La session qui fait un changement visible écrit sa ligne dans le même commit, avant le dernier build ; le Master
+     relit les lignes au passage dans `main`.
+  3. `WhatsNewTask` et la lecture du journal par `appSourceFingerprint` disparaissent ; le fichier, dans `app/src/main`,
+     entre dans l'empreinte comme le reste.
+  4. « Plus ▸ Nouveautés » : une page entière, les 5 dernières dates en clair, la version installée en tête.
+  5. La CI écrit en tête de la note de chaque release `android-<version>` les 10 dernières dates du fichier, entre
+     `<!-- nouveautes -->` et `<!-- /nouveautes -->`, puis le paragraphe technique.
+  6. La fenêtre « Mises à jour » montre les lignes de la note de la release proposée qui ne sont pas dans le fichier
+     installé, six au plus ; aucune : « 🔧 Petites corrections : rien ne change à l'écran ».
+- **Conséquences** : retoucher le journal ne change plus le numéro de version ; la règle de `CLAUDE.md` devient
+  « écrire la ligne de `nouveautes.md` avant le dernier build » ; une ligne oubliée ne se voit pas dans l'application
+  (relecture du Master) ; une ligne reformulée d'une version à l'autre paraît comme nouvelle dans « Ce qui change » ;
+  aucune requête de plus (le champ `body` est déjà dans la réponse de l'API) ; la page de la release sur GitHub devient
+  lisible par une personne qui arrive par le lien.
+- **Alternatives rejetées** : la fenêtre d'aujourd'hui, aussi haute que l'écran (réponse 5 B) ; filtrer le journal
+  (ses titres restent des notes de développement) ; un numéro de version
+  par section (inconnu à l'avance) ; une page web des nouveautés (réseau nécessaire).
+
+## ADR-233 — Mise à jour : vérifier qu'une version va sur le téléphone avant de la proposer, et suivre chaque échec dans GitHub ; le minimum d'Android ne monte que par une décision écrite
+
+- **Date / statut** : 2026-12-08 — Accepté le 2026-12-13 (codé sur la branche privée de la session de code P41 mise à jour, pas encore publié) (P41.18 ; spec § 3.8 à § 3.10, aperçus 27 à 31), sur la remarque de
+  l'utilisateur à la réponse 7. Complété le 2026-12-09 : une release sans la ligne n'est pas proposée ; réponses 9 et
+  10 : A, chaque échec suivi dans GitHub, un ticket par cause, une ligne par téléphone et par version (réponse 9) ;
+  précisé le même jour aux 8ᵉ, 9ᵉ et 10ᵉ contre-essais (statuts d'Android 14, file d'essai, fusion dans la file, noms de
+  paquets ; code d'Android lu en nom ou en nombre, « Installation refusée » pour une vraie autre clé seulement ; les
+  autres conflits). Réponses 11 et 11 bis du 2026-12-12 : A, « Pas pour ce téléphone » pour un conflit de nom et pour
+  les autres conflits. Complète ADR-007 (minSdk 26), ADR-094 et ADR-104 (mise à jour depuis GitHub), ADR-116 (un genre
+  de rapport de plus, pour un échec prévu) et ADR-137 (lien fixe de « Partager l'app »).
+- **Contexte** : « Certain utilisateur ont de vieux téléphone, fait vérifier les versions avant toute installation »
+  (réponse 7, 2026-12-08). Aujourd'hui, ToolMap propose toute version plus haute ; une version qui demanderait un
+  Android plus récent ou une autre famille de processeur serait téléchargée, puis refusée par Android
+  (`STATUS_FAILURE_INCOMPATIBLE`), et ToolMap conseillerait de désinstaller pour installer une version qui ne s'installe
+  pas : le refus est pris pour celui d'une autre clé (`UpdateController.kt:219`), comme le serait un conflit de nom avec
+  une autre application du téléphone, qui arrive dans le même statut que l'autre clé (`STATUS_FAILURE_CONFLICT`). Lu
+  dans le code d'Android 14 : il refuse un APK dont le `minSdk` dépasse le téléphone, qui n'a les bibliothèques d'aucune
+  de ses familles de processeur (bibliothèques extraites à l'installation), signé par une autre clé, qui déclare un nom
+  qu'une autre application tient déjà, de numéro plus bas, ou faute de place ; il ne vérifie pas les `uses-feature`.
+- **Décision** :
+  1. La CI tire de l'APK publié (`aapt2 dump badging`) son `minSdk` et ses familles de processeur, et les écrit dans la
+     note de la release : `<!-- toolmap: minSdk=26 abis=arm64-v8a,armeabi-v7a,x86_64 -->` ; sans eux, l'étape échoue.
+  2. ToolMap lit cette ligne dans la réponse de l'API qu'il lit déjà (`body`) et propose la plus haute version, plus
+     haute que l'installée, **qui va sur le téléphone** (`Build.VERSION.SDK_INT`, `Build.SUPPORTED_ABIS`) ; une version
+     qui ne va pas n'est jamais téléchargée, et l'utilisateur le sait : un bandeau, une fois, puis la ligne de « Mises
+     à jour » (réponse 9 : A).
+  3. Sans la ligne, la version n'est pas proposée : rien ne se télécharge sans vérification ; une note réécrite à la
+     main qui l'a perdue est signalée comme bogue (`Problems.report("update.requirements", …)`). Un refus
+     `STATUS_FAILURE_INCOMPATIBLE`, rare désormais (ligne fausse, règle d'un Android plus récent), est dit simplement
+     (« 📵 Pas pour ce téléphone ») et la version est retenue pour ne plus être proposée. Dans `STATUS_FAILURE_CONFLICT`,
+     seule une vraie autre clé (`INSTALL_FAILED_UPDATE_INCOMPATIBLE` en tête du message) garde le message de la clé ; un
+     conflit de nom avec une autre application du téléphone (`INSTALL_FAILED_CONFLICTING_PROVIDER`,
+     `INSTALL_FAILED_DUPLICATE_PERMISSION` ; réponse 11 : A) et un autre conflit (paquet déjà là ou en double,
+     utilisateur partagé, ancienne version impossible à retirer : d'après le code d'Android 14, aucun ne peut arriver à
+     ToolMap ; réponse 11 bis : A) donnent aussi « 📵 Pas pour ce téléphone », la version retenue : un nouvel essai
+     serait refusé de même.
+  4. « Partager l'app » dit pour quelles versions d'Android est la version du lien, le message envoyé aussi ; un
+     téléphone trop ancien peut aussi envoyer sa propre version, l'APK installé, sans copie (réponse 10 : A).
+  5. Le `minSdk` ne monte, et une famille de processeur ne sort de l'APK, que par un ADR, une fois cette vérification
+     publiée et installée (au moins une version publique avant) ; armeabi-v7a reste.
+  6. Chaque échec sur un téléphone devient un rapport automatique d'un genre nouveau, `UPDATE`, par le chemin d'ADR-116
+     (file du téléphone, serveur de coordination, `problems.yml`), une fois par version refusée et par téléphone : la
+     version écartée avant l'offre, et le refus d'Android à l'installation, lu dans son statut et dans le code en tête
+     de son message, son nom ou, quand Android ne le nomme pas, son nombre (le refus du vérificateur d'applications,
+     Play Protect, arrive en `STATUS_FAILURE_ABORTED` comme l'annulation, et seul `INSTALL_FAILED_ABORTED` est une
+     annulation) ; pas de rapport pour la place, l'annulation, le réseau. Chaque échec est suivi dans GitHub : un ticket
+     par cause, précisée par ce qui n'est pas tenu (Android demandé, familles de processeur, code d'Android), une ligne
+     par téléphone et par version, étiquettes `rapport-auto` et `echec-mise-a-jour`, jamais rouvert. Rien de privé :
+     modèle et versions, mots de listes fixes, message d'Android nettoyé par `ProblemScrubber`, puis les noms d'autres
+     applications remplacés par `<paquet>`. Deux rapports fusionnés dans la file gardent chaque version refusée ; un
+     rapport né d'un réglage d'essai reste dans une file à part, jamais envoyée ; l'écart d'une version s'écrit aussi au
+     journal du téléphone (`update.unfit`) (réponse 9 ; spec § 3.10).
+- **Conséquences** : aucune requête de plus ; un vieux téléphone garde sa version au lieu de perdre ToolMap ; rien ne
+  se télécharge sans vérification (une release sans la ligne n'est pas proposée, et une release d'avant cette fonction
+  n'est jamais plus haute qu'une version installée qui vérifie) ; une bibliothèque qui relèverait son minimum
+  (MapLibre, WebRTC, CameraX) fait de la hausse une décision écrite ; les échecs se suivent dans GitHub, avec les
+  modèles et les versions des téléphones restés en arrière.
+- **Alternatives rejetées** : un fichier de plus par release (`.json`) : une requête et un fichier à archiver de plus ;
+  lire le `minSdk` et les familles de processeur dans l'APK téléchargé, avant de le confier à Android (faisable, mais un
+  vieux téléphone télécharge 34 Mo pour rien) ; proposer sans vérification une release sans la ligne (34 Mo, puis le
+  refus d'Android) ; ne rien vérifier et seulement corriger le message (l'utilisateur télécharge 34 Mo pour rien à
+  chaque recherche) ; un ticket par version refusée (la CI publie une release à chaque push : un ticket de plus à chaque
+  push pour les mêmes téléphones) ; un rapport à chaque recherche (le même téléphone renverrait le même échec à chaque
+  lancement) ; rouvrir un ticket fermé comme un bogue (la version installée ne dit rien d'un échec de mise à jour) ;
+  tenir tout `STATUS_FAILURE_ABORTED` pour une annulation (un refus de Play Protect y arrive aussi dans Android 14) ;
+  marquer un rapport d'essai dans la file au lieu d'une file à part (un rapport d'essai et un vrai de même empreinte se
+  fusionneraient : un vrai échec resterait sur le téléphone, ou un essai partirait) ; garder « Installation refusée »
+  pour tout `STATUS_FAILURE_CONFLICT` (pour un conflit de nom, désinstaller ToolMap ne servirait à rien : la nouvelle
+  version serait refusée de même) ; « Téléchargement interrompu » pour un conflit de nom ou un autre conflit
+  (réponses 11 B et 11 bis B : une cause fausse, et une invitation à réessayer pour un refus de même après 34 Mo) ;
+  « Installation refusée » pour les autres conflits (réponse 11 bis C : une cause fausse, et un conseil qui n'est pas
+  sûr de les régler).
