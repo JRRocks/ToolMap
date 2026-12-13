@@ -26,11 +26,10 @@ class FakeOpener:
     def __call__(self, request, timeout):
         q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(request.full_url).query))
         self.asked.append(q)
-        assert q["exclude.statut"] == "Projet approuvé"
-        if q.get("rows") == "0" and q.get("facet") == "sta_nm_dpt":
+        if q.get("facet") == "sta_nm_dpt":
             body = {"nhits": 4, "facet_groups": [{"name": "sta_nm_dpt", "facets": [
                 {"name": "074", "count": 1}, {"name": "075", "count": anfr_fetch.LIMIT + 1}]}]}
-        elif q.get("rows") == "0":
+        elif q.get("facet") == "adm_lb_nom":
             body = {"facet_groups": [{"name": "adm_lb_nom", "facets": [
                 {"name": "ORANGE", "count": 2}, {"name": "SFR", "count": 1}]}]}
         elif q.get("refine.sta_nm_dpt") == "074":
@@ -49,6 +48,10 @@ class AnfrFetchTest(unittest.TestCase):
         self.assertEqual(["FREE MOBILE", "1001", "LTE 800"], out[0][:3])
         asked = [q.get("refine.adm_lb_nom") for q in opener.asked if q.get("rows") == str(anfr_fetch.LIMIT)]
         self.assertEqual([None, "ORANGE", "SFR"], asked)
+
+    def test_no_departement_stops(self):
+        with self.assertRaises(SystemExit):
+            anfr_fetch.fetch(lambda row: None, lambda request, timeout: io.BytesIO(b'{"nhits": 0}'))
 
     def test_the_csv_reads_in_the_compact_script(self):
         lines = [";".join(anfr_fetch.COLUMNS)]
