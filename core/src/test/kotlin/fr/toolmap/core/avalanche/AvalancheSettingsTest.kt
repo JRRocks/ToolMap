@@ -84,6 +84,13 @@ class AvalancheSettingsTest {
         assertEquals(27, AppSettingsCodec.decodeOrDefault(AppSettingsCodec.encode(kept)).avalanche.slope)
     }
 
+    @Test
+    fun `the window of the first activation is shown until Afficher, and kept in the file`() {
+        assertFalse(AvalancheSettings().introSeen)
+        val seen = AppSettings(avalanche = AvalancheSettings(introSeen = true))
+        assertTrue(AppSettingsCodec.decodeOrDefault(AppSettingsCodec.encode(seen)).avalanche.introSeen)
+    }
+
     private companion object {
         /** A made-up key, of the shape of the real ones. */
         const val KEY = "eyJ0ZXN0IjoidG9vbG1hcCJ9.c2FtcGxlS2V5Rm9yVGVzdHM3ZjlhMTIz"

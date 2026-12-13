@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import fr.toolmap.core.avalanche.BulletinPage
 import fr.toolmap.core.avalanche.MassifLabels
 import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.download.ZoneShape
@@ -49,6 +50,61 @@ class AvalancheMapViewModel
             val slope = degrees.coerceIn(RiskLayer.MIN_SLOPES)
             settings.update { it.copy(avalanche = it.avalanche.copy(minSlope = slope)) }
         }
+
+        private val mutableIntro = MutableStateFlow(false)
+
+        /** The window of the first activation of the risk layer is open (P41.1.7.5.5); kept while its bulletin is read. */
+        val intro: StateFlow<Boolean> = mutableIntro.asStateFlow()
+
+        /** The risk layer is being turned on: true when its window of the first activation opens instead. */
+        fun askIntro(): Boolean {
+            if (settings.settings.value.avalanche.introSeen) return false
+            mutableIntro.value = true
+            return true
+        }
+
+        fun cancelIntro() {
+            mutableIntro.value = false
+        }
+
+        /** « Afficher »: never asked again; true when a key is set, else Réglages ▸ Avalanche comes first. */
+        fun acceptIntro(): Boolean {
+            mutableIntro.value = false
+            settings.update { it.copy(avalanche = it.avalanche.copy(introSeen = true)) }
+            return settings.settings.value.avalanche.hasKey
+        }
+
+        private val mutableFromIntro = MutableStateFlow(false)
+
+        /** The full bulletin open on top of the window of the first activation: ← goes back to it, not to the map. */
+        val bulletinFromIntro: StateFlow<Boolean> = mutableFromIntro.asStateFlow()
+
+        /**
+         * « bulletin complet » of the window of the first activation: the massif at [lat], [lon] when its bulletin is
+         * kept (its sheet is then ready for the full bulletin), else null; [page] is the page of Météo-France to open
+         * instead, that of the massif or, out of every massif, the general one.
+         */
+        suspend fun introBulletin(
+            lat: Double,
+            lon: Double,
+        ): IntroBulletin {
+            val massif = withContext(Dispatchers.IO) { bulletins.massifAt(lat, lon) }
+            val sheet = massif?.let { withContext(Dispatchers.IO) { bulletins.sheet(it) } }
+            if (massif == null || sheet == null) {
+                return IntroBulletin(shown = false, page = massif?.let(BulletinPage::url) ?: BulletinPage.GENERAL)
+            }
+            mutableBulletinOf.value = massif
+            mutableFromSheet.value = false
+            mutableFromIntro.value = true
+            mutableSheet.value = sheet
+            return IntroBulletin(shown = true, page = BulletinPage.url(massif))
+        }
+
+        /** What « bulletin complet » of the window of the first activation opens. */
+        class IntroBulletin(
+            val shown: Boolean,
+            val page: String,
+        )
 
         init {
             viewModelScope.launch {
@@ -133,6 +189,7 @@ class AvalancheMapViewModel
         fun closeBulletin() {
             mutableBulletinOf.value = null
             mutableFromSheet.value = false
+            mutableFromIntro.value = false
             mutableSheet.value = null
         }
 

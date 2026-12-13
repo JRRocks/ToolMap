@@ -2234,4 +2234,46 @@ Comparaisons, aperçu à gauche, code à droite : `rendus/47-pente-minimale.png`
 - Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
   erreur de version.
 
-Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1 à P41.1.7.4, P41.1.7.5.1 à P41.1.7.5.4, réponse « Pente 22 » (commit de cette section)
+## 48. Code, 2026-12-13 : P41.1.7.5.5, la première activation et le passage sans clé
+
+**Fait** : la première fois qu'on allume « Risque d'avalanche » dans « Cartes disponibles » (interrupteur, ou « Ajouter
+comme calque » du ⋮), la fenêtre de l'aperçu `16-icones-B` s'ouvre au lieu d'allumer la couche : « Cette couche colore
+les pentes de **30° et plus** selon le bulletin de Météo-France de leur massif et de leur altitude. » (la pente minimale
+réglée), « Une pente sans couleur **n'est pas sûre** : … au pas de 30 m. », puis le cadre « Lisez le bulletin complet
+avant de partir. » (icône du bulletin, lien souligné, chevron). Le cadre ouvre le bulletin complet du massif du centre
+de la carte quand il est gardé, sinon la page de Météo-France de ce massif, ou la page générale hors de tout massif ;
+← du bulletin complet revient à la fenêtre, qui attend toujours. « Annuler » laisse la couche éteinte (la fenêtre
+reviendra la prochaine fois). « Afficher » allume la couche, ne montre plus jamais la fenêtre, et, sans clé, ouvre
+Réglages ▸ Avalanche ; avec une clé, on reste au catalogue. Plus tard, allumer la couche ne demande plus rien.
+P41.1.7 est terminée.
+
+Comparaison, aperçu à gauche, code à droite : `rendus/48-premiere-activation.png`. Mêmes phrases, mêmes gras, même
+cadre ; la fenêtre du rendu est plus large (Robolectric, comme au § 47), d'où des lignes plus longues.
+
+**Écarts, sans question** :
+
+- « Afficher » ne montre pas le message « Carte affichée » du catalogue (la fenêtre vient de le dire).
+- L'adresse de la page générale (`https://meteofrance.com/meteo-montagne`) suit celles de N1 ; elle n'a pas pu être
+  vérifiée (site fermé à la session).
+- « Rétablir les réglages par défaut » remet la fenêtre et la pente minimale (30°) d'office ; la clé reste.
+
+**Vérifié** :
+
+- `RiskIntroDialogTest` : les phrases avec la pente réglée (28°), le cadre, Afficher, Annuler ; rendu.
+- `AvalancheSettingsTest` : la fenêtre se montre jusqu'à « Afficher », ce qui se garde dans le fichier.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
+  erreur de version.
+
+**Question pour l'utilisateur, non bloquante** (rien n'est codé pour ces cas en attendant ; la spec, § 5.11, demande
+un aperçu de leurs textes avant le code) : le bandeau de la couche sans clé, et hors saison. Proposition rendue avec
+le code du bandeau gris (`rendus/48-proposition-sans-cle-hors-saison.png`) :
+
+- Sans clé (recommandé) : « Pas de clé Météo-France » ; « Pentes de 30° et plus en gris : aucun niveau sans
+  bulletin. » ; « Ajoutez votre clé dans Réglages ▸ Avalanche. » ; action « Réglages », qui ouvre cet onglet.
+- Hors saison (recommandé) : « Pas de bulletin (hors saison) » ; « Pentes de 30° et plus en gris : aucun niveau sans
+  bulletin valable. » ; « Météo-France publie les bulletins pendant la saison de ski. » ; action « Réessayer ».
+- Autre choix : pas de bandeau dans ces deux cas, les pentes restant grises.
+
+D'ici là, sans clé, la couche allumée montre ses pentes en gris, sans bandeau, et aucune demande ne part.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.7, réponse « Pente 22 » (commit de cette section)

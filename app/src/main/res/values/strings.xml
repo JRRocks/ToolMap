@@ -1919,6 +1919,14 @@
   <string name="risk_sheet_line_sub">%1$s · %2$s à %3$s</string>
   <string name="maps_risk_scale">Échelle chaude, sans vert</string>
   <string name="maps_min_slope">Pente minimale</string>
+  <string name="risk_intro_title">Risque d\'avalanche</string>
+  <string name="risk_intro_colours" formatted="false">Cette couche colore les pentes de %1$s selon le bulletin de Météo-France de leur massif et de leur altitude.</string>
+  <string name="risk_intro_colours_bold">%1$d° et plus</string>
+  <string name="risk_intro_unsafe" formatted="false">Une pente sans couleur %1$s : le bulletin ne voit ni les plaques locales ni la neige du jour, et le relief est calculé au pas de 30 m.</string>
+  <string name="risk_intro_unsafe_bold">n\'est pas sûre</string>
+  <string name="risk_intro_read" formatted="false">Lisez le %1$s avant de partir.</string>
+  <string name="risk_intro_link">bulletin complet</string>
+  <string name="risk_intro_show">Afficher</string>
   <string name="maps_min_slope_sub">%1$d° · les pentes plus douces restent sans couleur</string>
   <string name="min_slope_text">Les pentes plus douces restent sans couleur, quel que soit le bulletin.</string>
   <string name="min_slope_value">%1$d°</string>

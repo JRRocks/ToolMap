@@ -216,7 +216,7 @@ private fun sourceLine(
 }
 
 /** The page of Météo-France in the browser; none on the phone opens it: noted, nothing else. */
-private fun openPage(
+internal fun openPage(
     context: Context,
     url: String,
 ) {

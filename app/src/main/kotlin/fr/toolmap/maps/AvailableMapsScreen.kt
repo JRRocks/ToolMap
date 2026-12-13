@@ -83,6 +83,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.toolmap.R
+import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.maps.CatalogEntry
 import fr.toolmap.core.maps.GroupKind
 import fr.toolmap.core.maps.MapCatalog
@@ -121,6 +122,8 @@ class AvailableMapsActions(
     val onSaveZone: (sourceId: String) -> Unit = {},
     /** A new map of the kind chosen in the sheet « Ajouter une carte » (P29.6): the wizard starts at its address. */
     val onNewMap: (WizardKind) -> Unit = {},
+    /** The risk layer is being turned on (P41.1.7.5.5): true when the window of its first activation opens instead. */
+    val onShowRisk: () -> Boolean = { false },
 )
 
 /** `.aqx` files have no registered type: the picker is asked for plain bytes, as in the wizard. */
@@ -376,10 +379,12 @@ private fun AvailableMapsContent(
                                                 asBase && source.id == bottomBase -> Unit
                                                 asBase -> showWithUndo(source)
                                                 displayed -> vm.hideSource(source.id)
+                                                source.id == RiskLayer.SOURCE_ID && actions.onShowRisk() -> Unit
                                                 else -> showWithUndo(source)
                                             }
                                         },
-                                        onAddLayer = {
+                                        onAddLayer = add@{
+                                            if (source.id == RiskLayer.SOURCE_ID && actions.onShowRisk()) return@add
                                             vm.addLayer(source.id)
                                             scope.launch {
                                                 snackbar.showSnackbar(

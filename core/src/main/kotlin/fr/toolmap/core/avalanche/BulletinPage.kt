@@ -18,6 +18,9 @@ object BulletinPage {
             else -> "pyrenees"
         }
 
+    /** The page of all the bulletins, for a place out of every massif: the root of N1's addresses, not checked. */
+    const val GENERAL = "https://meteofrance.com/meteo-montagne"
+
     private val NORTH = 1..15
     private val SOUTH = 16..23
     private val CORSICA = 40..41

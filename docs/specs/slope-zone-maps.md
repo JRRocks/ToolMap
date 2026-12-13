@@ -518,6 +518,10 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
   200 / 401 / 403 ; autre réponse ou réseau absent : rien de changé à l'écran, `bera.key.check` noté pour qui débogue),
   onglet « Avalanche » (`AvalancheEntries.kt`). Le chemin « Afficher » sans clé ▸ Réglages ▸ Avalanche
   (`SettingsViewModel.open`) se branche avec la couche (P41.1.7).
+- **Codé (P41.1.7.5.5)** : allumer la couche au catalogue ouvre d'abord `RiskIntroDialog` (§ 5.11) tant que
+  « Afficher » n'a jamais été touché (`AvalancheSettings.introSeen`) ; « Afficher » ajoute la couche et, sans clé,
+  ouvre Réglages ▸ Avalanche ; « Annuler » la laisse éteinte. Le bandeau « clé absente » attend l'aperçu de ses
+  textes (§ 5.11 ; proposition au rapport, § 48).
 
 ### 5.4 Quand l'application télécharge
 

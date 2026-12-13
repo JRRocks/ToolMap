@@ -47,8 +47,11 @@ import fr.toolmap.alert.AlertController
 import fr.toolmap.altitude.AltitudeController
 import fr.toolmap.avalanche.AvalancheMapViewModel
 import fr.toolmap.avalanche.FullBulletinScreen
+import fr.toolmap.avalanche.RiskIntroDialog
+import fr.toolmap.avalanche.openPage
 import fr.toolmap.backup.BackupScreen
 import fr.toolmap.backup.BackupViewModel
+import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.eventlog.EventLog
 import fr.toolmap.core.geo.CoordinateSystem
 import fr.toolmap.core.geo.LonLat
@@ -105,6 +108,7 @@ import fr.toolmap.print.PrintViewModel
 import fr.toolmap.record.RecordingViewModel
 import fr.toolmap.search.SearchScreen
 import fr.toolmap.search.SearchViewModel
+import fr.toolmap.settings.SettingsCategory
 import fr.toolmap.settings.SettingsScreen
 import fr.toolmap.settings.SettingsViewModel
 import fr.toolmap.share.AlertLiftedDialog
@@ -591,7 +595,19 @@ class MainActivity : ComponentActivity() {
 
                                         Screen.BULLETIN -> {
                                             val sheet by avalancheViewModel.sheet.collectAsStateWithLifecycle()
-                                            sheet?.let { FullBulletinScreen(it, onBack = ::back) }
+                                            sheet?.let {
+                                                FullBulletinScreen(
+                                                    it,
+                                                    onBack = {
+                                                        // Opened by the window of the first activation: back to it,
+                                                        // and the map keeps no sheet of the bulletin.
+                                                        if (avalancheViewModel.bulletinFromIntro.value) {
+                                                            avalancheViewModel.closeBulletin()
+                                                        }
+                                                        back()
+                                                    },
+                                                )
+                                            }
                                         }
 
                                         Screen.SHARE_APP -> {
@@ -799,8 +815,37 @@ class MainActivity : ComponentActivity() {
                                                             openWizard(null)
                                                             wizardViewModel.chooseKind(kind)
                                                         },
+                                                        onShowRisk = avalancheViewModel::askIntro,
                                                     ),
                                             )
+                                            val intro by avalancheViewModel.intro.collectAsStateWithLifecycle()
+                                            val minSlope by avalancheViewModel.minSlope.collectAsStateWithLifecycle()
+                                            if (intro) {
+                                                RiskIntroDialog(
+                                                    minSlope = minSlope,
+                                                    onBulletin = {
+                                                        val camera = viewModel.state.value.camera
+                                                        scope.launch {
+                                                            val found =
+                                                                avalancheViewModel.introBulletin(camera.lat, camera.lon)
+                                                            if (found.shown) {
+                                                                open(Screen.BULLETIN)
+                                                            } else {
+                                                                openPage(this@MainActivity, found.page)
+                                                            }
+                                                        }
+                                                    },
+                                                    onShow = {
+                                                        viewModel.addLayer(RiskLayer.SOURCE_ID)
+                                                        // Without a key, Réglages ▸ Avalanche first (spec § 5.3).
+                                                        if (!avalancheViewModel.acceptIntro()) {
+                                                            settingsViewModel.open(SettingsCategory.AVALANCHE)
+                                                            open(Screen.SETTINGS)
+                                                        }
+                                                    },
+                                                    onDismiss = avalancheViewModel::cancelIntro,
+                                                )
+                                            }
                                         }
 
                                         Screen.MAP -> {

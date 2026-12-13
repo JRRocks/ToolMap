@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.5.5] Première activation de la couche du risque
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : dire, la première fois qu'on allume la couche « Risque d'avalanche », ce qu'elle colore et qu'une pente sans couleur n'est pas sûre ; sans clé, mener à Réglages ▸ Avalanche.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `AvalancheSettings.introSeen`, `BulletinPage.GENERAL`.
+  - `:app` : `RiskIntroDialog` (deux phrases, cadre « Lisez le bulletin complet avant de partir. », Annuler / Afficher) ouvert par l'interrupteur du catalogue ; le cadre ouvre le bulletin complet du massif du centre de la carte, sinon la page de Météo-France ; ← y revient ; « Afficher » sans clé ouvre Réglages ▸ Avalanche. P41.1.7 terminée.
+- **Aperçu validé** : `16-icones-B` (questions 18 a et 20 b, retenues) ; comparaison `rendus/48-premiere-activation.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `RiskIntroDialogTest` (phrases avec la pente réglée, cadre, boutons, rendu), `AvalancheSettingsTest` ; `./gradlew check assembleDebug` : rapport § 48.
+- **Problèmes / dette technique** : bandeaux « clé absente » et « hors saison » non codés, textes proposés au rapport (§ 48) en attente de l'aperçu validé.
+- **Prochaine étape recommandée** : P41.1.8.
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.7.5.4] La pente minimale de la couche du risque
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : choisir de 25° à 35° la pente dès laquelle la couche « Risque d'avalanche » colore.

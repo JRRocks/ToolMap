@@ -142,6 +142,43 @@ class RiskBannerTest {
             }
         }
 
+    /** Not coded: the proposals of rapport § 48, without a key and out of season (spec § 5.11 asks for a preview). */
+    @Test
+    fun renderNoKeyProposal() =
+        renderWith("48-proposition-sans-cle") {
+            rule.setContent {
+                ToolMapTheme {
+                    Box(Modifier.width(411.dp).background(MAP).padding(horizontal = 12.2.dp, vertical = 8.dp)) {
+                        RiskBannerGrey(
+                            title = "Pas de clé Météo-France",
+                            line = "Pentes de 30° et plus en gris : aucun niveau sans bulletin.",
+                            source = "Ajoutez votre clé dans Réglages ▸ Avalanche.",
+                            action = "Réglages",
+                            onAction = {},
+                        )
+                    }
+                }
+            }
+        }
+
+    @Test
+    fun renderOutOfSeasonProposal() =
+        renderWith("48-proposition-hors-saison") {
+            rule.setContent {
+                ToolMapTheme {
+                    Box(Modifier.width(411.dp).background(MAP).padding(horizontal = 12.2.dp, vertical = 8.dp)) {
+                        RiskBannerGrey(
+                            title = "Pas de bulletin (hors saison)",
+                            line = "Pentes de 30° et plus en gris : aucun niveau sans bulletin valable.",
+                            source = "Météo-France publie les bulletins pendant la saison de ski.",
+                            action = "Réessayer",
+                            onAction = {},
+                        )
+                    }
+                }
+            }
+        }
+
     @Test
     fun renderDay() = render(dark = false, "42-bandeau-jour")
 
