@@ -1382,3 +1382,72 @@ Recommandation : les trois comme dessinés. Ces aperçus sont schématiques (pic
 est celle des lignes existantes de la fiche du calque et de « Stockage ».
 
 Code prêt pour l'essai : P41.13.3 (`1940a4e`)
+
+### 21.4 P41.12.2, P41.12.4 et P41.12.7 (commits `7a224ea0` à `81cb2c5b`, run CI 49119538369 du 2026-12-13)
+
+**Codé :**
+
+- **P41.12.2, fichier France des antennes** : workflow `donnees-anfr.yml` (le 3 de chaque mois) qui lit l'observatoire
+  de l'ANFR par l'API de recherche de data.anfr.fr (`tools/data/anfr_fetch.py` : le portail n'exporte pas le CSV sans
+  identifiant de ressource, ne rend pas de facettes et répond 0 à `rows=0` ; une requête par département, partagée par
+  opérateur, génération puis système au-delà de 10 000 lignes ; le total comparé à celui du jeu), le réduit
+  (`tools/data/anfr_compact.py`) et le publie en release `donnees-anfr-<date>`, jamais « latest » (ADR-172). Côté
+  application : téléchargement du fichier entier, `datasets/reseau.db`, mise à jour au-delà d'un mois, une fois par
+  jour, réseau non facturé seulement.
+- **P41.12.4, budget radio** (référence Kotlin, `RadioModel`) : PIRE et seuils par technologie, espace libre,
+  Okumura-Hata et COST-231, lame unique J(v), diagramme de secteur, classes.
+- **P41.12.7, cartes de l'ARCEP** : workflow `donnees-arcep.yml` (le 20 du mois qui suit un trimestre) : 8 GeoPackage,
+  niveaux brûlés sur la grille des tuiles au zoom 12, contrôle des surfaces, paquet `tools/data/arcep_pack.py`, release
+  `donnees-arcep-<trimestre>` (ADR-173) ; lecture de l'index et des tuiles dans `:core` (`ArcepIndex`, `ArcepTile`) ;
+  côté application, l'index du trimestre puis les tuiles d'une zone, une requête `Range` par tuile, dans
+  `datasets/arcep.db` (`ArcepFiles`). Le dessin, la légende et l'attribution viennent avec P41.12.5.
+
+**Mesuré par les workflows (2026-12-13) :**
+
+| | ANFR (run 49116139549) | ARCEP, trimestre 2026_T2 (run 49116323918) |
+|---|---|---|
+| Lu | 808 835 lignes de l'observatoire en 18 min | 8 GeoPackage de 107 à 387 Mo en 7z (2,2 Go), 690 à 970 Mo décompressés, Lambert-93, une entité par département et niveau (TBC, BC, CL) |
+| Préparé | 719 277 émetteurs gardés, **66 942 supports**, **3 464 441 octets** | rastérisation 21 min (2 à 3,5 min par carte) ; paquet 7,5 min |
+| Publié | `antennes-france.tsv.gz` | 176 × 166 tuiles, **12 755 avec couverture**, `arcep-tuiles.bin` **183 Mo** (14 Ko par tuile en moyenne pour les 10 couches), `arcep-index.bin.gz` 92 Ko |
+| Contrôle | 99 % au moins des lignes du jeu | Isère, Free 4G : très bonne 4 422 / 4 428 km², bonne 1 791 / 1 793 km², limitée 990 / 991 km² (GeoPackage / tuiles) : écarts de 0,11 à 0,16 % (critère ± 1 %) ; niveaux disjoints |
+
+**Écarts, à confirmer :**
+
+- **Aucune release depuis cette branche** : ADR-124 (une branche qui porte `.conception-privee` ne publie rien) ; le
+  GitHub de la branche l'a d'ailleurs refusé (HTTP 403). Les fichiers restent dans les artefacts des runs
+  (`donnees-anfr`, `donnees-arcep`, 7 jours). La première release `donnees-anfr-<date>` et `donnees-arcep-2026_T2`
+  viendra du premier passage sur `main` après la fusion (à la main par « Run workflow », ou au calendrier).
+  Recommandation : lancer les deux workflows sur `main` juste après la fusion.
+- **Fichier des antennes de 3,46 Mo** au lieu de 3 Mo au plus (critère de P41.12.2), pour 66 942 supports (un point par
+  support, ADR-172 ; le critère de 125 000 à 140 000 points comptait un point par support et par opérateur). Une fois,
+  au premier usage du calque, puis chaque mois en Wi-Fi. Recommandation : l'accepter (seuil du workflow : 4 Mo).
+- **Un seul fichier de tuiles de l'ARCEP** au lieu d'un par couche (spec § 4.5) : une tuile vient avec ses 10 couches
+  en une requête au lieu de dix (ADR-173). Recommandation : le garder.
+- **Poids des tuiles de l'ARCEP** : 14 Ko par tuile pour les 10 couches, au lieu des ≈ 39 Ko estimés (spec § 4.5) :
+  une zone de 20 × 20 km (9 à 16 tuiles) pèse 0,1 à 0,25 Mo. Les annonces de poids (P41.12.6) partiront de la mesure.
+
+**Bloqué :**
+
+- **P41.12.3, brique d'horizon** : la session `p41-relief` l'a déjà écrite sur sa branche (`origin/claude/loving-wright-hqyz7u` :
+  `core/relief/Horizon.kt`, `Viewshed`, `LineOfSight`, avec la parité Rust). La spec § 4.3 veut une seule brique pour la
+  vue (P41.5) et le réseau ; le réseau y ajoute l'angle manquant et la distance de l'obstacle par échantillon. Je ne
+  fusionne pas d'autre branche (brief). Recommandation : la session principale fusionne d'abord `p41-relief`, puis cette
+  session étend sa brique (P41.12.3) et branche le balayage du relief, les tuiles de niveaux et la parité Rust
+  (P41.12.4).
+- **P41.12.5, .6, .8 à .11** suivent P41.12.3 (le mode Calculé dessine les tuiles de niveaux) ; le mode Carte ARCEP
+  pourrait être dessiné seul dès maintenant, mais le dessin, le menu et le mode Auto sont communs aux deux modes : les
+  coder deux fois coûterait plus que d'attendre la brique.
+- **P41.13.4 et P41.13.5** attendent leurs aperçus refaits sur les captures demandées (§ 15.4).
+
+**Aussi :** deux tests d'autres tâches, rouges une fois sur la machine de build chargée, corrigés à la cause
+(`MeasureViewModelTest` : l'outil se ferme sur le fil de la base, juste après que l'itinéraire est visible ;
+`OperationScreensTest` : le premier état stable d'un téléphone sert de départ et n'est jamais annoncé, le membre 7
+n'avait pas eu le temps de se stabiliser avant le changement de fréquence).
+
+La suite du réseau mobile (P41.12.3 à P41.12.11) attend la brique d'horizon de la session `p41-relief` : faut-il
+fusionner sa branche d'abord (recommandé), ou que cette session écrive sa propre brique ?
+
+Code prêt pour l'essai : P41.12.2, P41.12.4, P41.12.7 (`81cb2c5b`), sans rien de visible à l'écran (téléchargements et
+calculs que P41.12.5 dessinera)
+
+Question pour l'utilisateur
