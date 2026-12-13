@@ -119,4 +119,15 @@ class StyleDiffTest {
         assertEquals(0.5f, pentes.brightnessMax)
         assertEquals(-1f, pentes.saturation)
     }
+
+    @Test
+    fun `the risk layer's style source carries the bulletins and the minimum slope`() {
+        val stack = LayerStack().add("osm").add("bera")
+        val plain = StackToStyle.desired(stack) { true }
+        assertEquals(listOf("osm", "bera?bra=0&pal=B&min=30"), plain.map { it.sourceId })
+        // New bulletins or another minimum slope: another source, so the map asks for its tiles again.
+        val later = StackToStyle.desired(stack, risk = RiskTiles(stamp = 42L, minSlope = 40)) { true }
+        assertEquals("bera?bra=42&pal=B&min=35", later.last().sourceId)
+        assertEquals("bera", StyleSources.sourceOf(later.last().sourceId))
+    }
 }

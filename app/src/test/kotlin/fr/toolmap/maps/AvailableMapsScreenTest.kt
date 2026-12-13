@@ -9,6 +9,9 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -17,6 +20,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import fr.toolmap.ui.Formats
 import fr.toolmap.ui.LocalFormats
@@ -41,7 +45,7 @@ class AvailableMapsScreenTest {
     @get:Rule
     val rule = createComposeRule()
 
-    private val fixture = MapsPanelFixture()
+    private var fixture = MapsPanelFixture()
     private val calls = ArrayList<String>()
     private val switch = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)
     private val radio = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
@@ -123,6 +127,34 @@ class AvailableMapsScreenTest {
         rule.onAllNodesWithText("Afficher comme fond de carte").assertCountEquals(0)
         rule.onNodeWithText("Ajouter comme calque").assertExists()
         rule.onNodeWithText("Copier pour modifier").assertExists()
+        rule.onNodeWithText("Masquer de la liste").assertExists()
+    }
+
+    @Test
+    fun `the risk layer is in Donnees ouvertes, drawn on the phone, with nothing to save or export`() {
+        // The maps provided with the app, the risk layer among them.
+        fixture.close()
+        fixture = MapsPanelFixture(builtin = true)
+        setContent()
+        rule.onNodeWithText("Calques").performClick()
+        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Risque d'avalanche"))
+        rule.onNodeWithText("Données ouvertes").assertExists()
+        rule.onNodeWithText("ANFR · ARCEP · Biodiv'Sports · Météo-France · relief Mapzen").assertExists()
+        rule.onNodeWithText("dessinées par ToolMap").assertExists()
+        rule.onNode(switch and hasText("Risque d'avalanche", substring = true)).assertIsOff()
+        rule.onNodeWithText("Zooms 0 à 20").assertExists()
+        rule.onNodeWithText("Calculée sur le téléphone").assertExists()
+        // Its own ⋮: « Autres cartes » comes after the group.
+        rule
+            .onNode(
+                hasContentDescription("Menu de la carte") and
+                    hasAnyAncestor(hasText("Risque d'avalanche", substring = true)),
+            )
+            .performClick()
+        rule.onAllNodesWithText("Télécharger une zone…").assertCountEquals(0)
+        rule.onAllNodesWithText("Exporter en .aqx…").assertCountEquals(0)
+        rule.onAllNodesWithText("Créer une carte multi-zoom", substring = true).assertCountEquals(0)
+        rule.onAllNodesWithText("Copier pour modifier").assertCountEquals(0)
         rule.onNodeWithText("Masquer de la liste").assertExists()
     }
 

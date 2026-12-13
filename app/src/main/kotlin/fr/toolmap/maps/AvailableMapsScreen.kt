@@ -698,6 +698,19 @@ private fun GroupHeader(
             group.credit?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = muted)
             }
+            if (group.kind == GroupKind.OPEN_DATA) {
+                // Where the data comes from, then who draws it (P41, Q21 A of the layers): no size, nothing is stored.
+                Text(
+                    stringResource(R.string.am_group_open_data_credit),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = muted,
+                )
+                Text(
+                    stringResource(R.string.am_group_open_data_drawn),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = muted,
+                )
+            }
         }
         if (bytes > 0) {
             Text(
@@ -723,6 +736,7 @@ private fun groupTitle(kind: GroupKind): Int =
         GroupKind.MULTI_ZOOM -> R.string.am_group_multizoom
         GroupKind.IMPORTED -> R.string.am_group_imported
         GroupKind.LOCAL -> R.string.am_group_local
+        GroupKind.OPEN_DATA -> R.string.am_group_open_data
         GroupKind.OTHER -> R.string.am_group_other
     }
 
@@ -824,7 +838,14 @@ private fun MapRow(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (!hidden && stored != null && stored.first > 0) {
+                if (!hidden && source.isComputed) {
+                    // In place of the stored size, which a layer drawn on the phone does not have (spec P41, § 5.6).
+                    Text(
+                        stringResource(R.string.am_computed),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else if (!hidden && stored != null && stored.first > 0) {
                     Text(
                         stringResource(R.string.am_stored, formatBytes(stored.second)),
                         style = MaterialTheme.typography.bodySmall,
@@ -920,7 +941,7 @@ private fun RowMenu(
                         action = actions.onEdit,
                     )
                 }
-                if (supported) {
+                if (supported && !source.isComputed) {
                     item(
                         R.string.am_derive_multizoom,
                         icon = SettingsIcons.StackedChart,
@@ -929,9 +950,10 @@ private fun RowMenu(
                 }
             }
             // F4: the zone, the stored tiles and the file of this map.
-            val canSave = supported && !source.isLocalOnly
-            val storedTiles = stored?.takeIf { it.first > 0 && !source.isMultiZoom }?.first
-            val canExport = !source.isMultiZoom && !source.isLocalOnly
+            // A layer drawn on the phone has nothing to save, store or export (P41.1.7).
+            val canSave = supported && !source.isLocalOnly && !source.isComputed
+            val storedTiles = stored?.takeIf { it.first > 0 && !source.isMultiZoom && !source.isComputed }?.first
+            val canExport = !source.isMultiZoom && !source.isLocalOnly && !source.isComputed
             if (canSave || storedTiles != null || canExport) {
                 HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                 if (canSave) {

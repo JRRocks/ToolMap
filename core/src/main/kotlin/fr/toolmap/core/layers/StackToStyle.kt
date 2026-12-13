@@ -1,6 +1,15 @@
 package fr.toolmap.core.layers
 
+import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.geo.ZoomMapping
+
+/** What the tiles of the avalanche risk layer depend on: the kept bulletins ([stamp]) and the minimum slope. */
+data class RiskTiles(
+    val stamp: Long = 0L,
+    val minSlope: Int = RiskLayer.DEFAULT_MIN_SLOPE,
+) {
+    fun query(): String = RiskLayer.query(stamp, minSlope)
+}
 
 /** Translation of the user's [LayerStack] into the [AppliedLayer]s the style should hold. */
 object StackToStyle {
@@ -12,6 +21,7 @@ object StackToStyle {
         stack: LayerStack,
         mapping: ZoomMapping = ZoomMapping.STANDARD,
         darkening: Float = 0f,
+        risk: RiskTiles = RiskTiles(),
         isKnownSource: (String) -> Boolean,
     ): List<AppliedLayer> {
         val keep = 1f - darkening.coerceIn(0f, 1f)
@@ -30,7 +40,13 @@ object StackToStyle {
                 AppliedLayer(
                     id = layer.id,
                     // A layer drawn in an elevation band has its own source: its tiles carry the band (P20).
-                    sourceId = StyleSources.id(layer.sourceId, LayerElevation.maskOf(layer)),
+                    sourceId =
+                        if (layer.sourceId == RiskLayer.SOURCE_ID) {
+                            // Its tiles carry the bulletins and the minimum slope (P41.1.7): new ones, new tiles.
+                            StyleSources.id(layer.sourceId, risk.query())
+                        } else {
+                            StyleSources.id(layer.sourceId, LayerElevation.maskOf(layer))
+                        },
                     props =
                         LayerProps(
                             visible = layer.visible,

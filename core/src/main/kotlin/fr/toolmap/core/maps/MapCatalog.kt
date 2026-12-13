@@ -23,6 +23,9 @@ enum class GroupKind {
     /** Packages of tiles with no server (an imported `.mbtiles`). */
     LOCAL,
 
+    /** Layers the app draws from open data (avalanche risk…), just before « Autres cartes » (P41, Q21 A of the layers). */
+    OPEN_DATA,
+
     OTHER,
 }
 
@@ -142,6 +145,7 @@ object MapCatalog {
     ): GroupKind =
         when {
             source.isLocalOnly -> GroupKind.LOCAL
+            source.isComputed -> GroupKind.OPEN_DATA
             source.isMultiZoom -> GroupKind.MULTI_ZOOM
             isImported(source.id) -> GroupKind.IMPORTED
             else -> providerOf(source) ?: GroupKind.OTHER

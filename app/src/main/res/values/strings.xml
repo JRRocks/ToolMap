@@ -1603,6 +1603,10 @@
   <string name="am_group_imported">Mes cartes</string>
   <string name="am_group_local">Cartes locales (paquets .mbtiles)</string>
   <string name="am_group_other">Autres cartes</string>
+  <string name="am_group_open_data">Données ouvertes</string>
+  <string name="am_group_open_data_credit">ANFR · ARCEP · Biodiv\'Sports · Météo-France · relief Mapzen</string>
+  <string name="am_group_open_data_drawn">dessinées par ToolMap</string>
+  <string name="am_computed">Calculée sur le téléphone</string>
   <string name="am_group_size">%1$s</string>
   <string name="am_expand">Déplier le groupe</string>
   <string name="am_collapse">Replier le groupe</string>

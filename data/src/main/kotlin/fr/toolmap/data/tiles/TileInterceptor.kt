@@ -121,10 +121,13 @@ class TileInterceptor(
         source: TileSource,
         mask: TerrainMask?,
     ): Response =
-        if (mask != null && !mask.isWholeAt(key.z)) {
-            masked(chain, request, key, source, mask)
-        } else {
-            plain(chain, request, key, source)
+        when {
+            // Under a blended layer, the risk layer is drawn as on its own: it has no server to ask (P41.1.7).
+            source.isComputed -> riskTile(chain, request, key)
+
+            mask != null && !mask.isWholeAt(key.z) -> masked(chain, request, key, source, mask)
+
+            else -> plain(chain, request, key, source)
         }
 
     /**

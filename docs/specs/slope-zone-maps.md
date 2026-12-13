@@ -281,6 +281,17 @@ comme pour les conditions de pente ; la pente la plus forte sous le minimum, rie
 avec le bulletin gardé de chaque massif (`BulletinRepository.forMapNow`, le plus récent gardé en mémoire jusqu'à la
 tournée ou la purge suivante, jamais un expiré), écrit en PNG rapide, jamais stocké.
 
+**Codé (P41.1.7.3.2, 2026-12-13)** : la couche est la source intégrée `bera` de `builtin-sources.aqx` (calque,
+« Risque d'avalanche », zooms 0 à 20, serveur `toolmap-computed:bera`, qui n'est pas une adresse). Une source dont
+tous les niveaux ont ce préfixe est « calculée » (`LevelDef.isComputed`, `TileSource.isComputed`) : pas de serveur
+(`hasServer` faux, donc ni identité de tuiles, ni assistant, ni téléchargement, ni impression depuis un serveur),
+rien à télécharger, effacer ou exporter dans son menu ⋮, absente des listes de « Télécharger une zone » et du
+stockage. Quand elle est affichée, la ligne « Altitudes » de la zone à garder hors ligne la compte, dès le zoom 12.
+Au catalogue : `GroupKind.OPEN_DATA`, « Données ouvertes », juste avant « Autres cartes », en-tête sur deux lignes
+(« ANFR · ARCEP · Biodiv'Sports · Météo-France · relief Mapzen », « dessinées par ToolMap »), sans taille ; la ligne
+de la couche dit « Calculée sur le téléphone » à la place du poids sur l'appareil. Sa source de style porte
+`bra=…&pal=B&min=…` (`StackToStyle`, `RiskTiles`) ; sous un calque fusionné, elle se dessine comme seule.
+
 ## 4. Conditions d'affichage : modèle, URL, panneau
 
 ### 4.1 Champs de `LayerConfig`

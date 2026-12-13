@@ -95,6 +95,12 @@ object StyleSources {
         recipe: BlendRecipe,
     ): String = "$sourceId$QUERY${recipe.query()}"
 
+    /** A layer whose tiles carry their own [query] (the avalanche risk layer, P41.1.7). */
+    fun id(
+        sourceId: String,
+        query: String,
+    ): String = "$sourceId$QUERY$query"
+
     /** The map a style source shows. */
     fun sourceOf(styleId: String): String = styleId.substringBefore(QUERY)
 

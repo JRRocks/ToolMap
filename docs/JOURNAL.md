@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.3.2] La couche « Risque d'avalanche » au catalogue, groupe « Données ouvertes »
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.7.3.1 en fa05fc5.
+- **Objectif** : montrer la couche « Risque d'avalanche » dans « Cartes disponibles ▸ Calques », dans le groupe « Données ouvertes », juste avant « Autres cartes ».
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : source intégrée `bera` (serveur `toolmap-computed:bera`) ; `LevelDef.isComputed` / `TileSource.isComputed` (pas de serveur) ; `GroupKind.OPEN_DATA` ; `RiskTiles` et source de style `bera?bra=…&pal=B&min=…` dans `StackToStyle`.
+  - `:data` : sous un calque fusionné, la couche se dessine comme seule (`layerTile`).
+  - `:app` : en-tête du groupe sur deux lignes, sans taille ; ligne « Calculée sur le téléphone » ; menu ⋮ sans téléchargement, effacement, export, copie ni multi-zoom ; absente des listes de téléchargement et du stockage ; « Altitudes » proposée dans la zone hors ligne quand elle est affichée.
+- **Aperçu validé** : `docs/previews/p41-pente-zone/16-icones-B` (page sous le dialogue, Q21 A des couches, validée le 2026-12-12) ; rendu Robolectric comparé (rapport).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `MapCatalogTest` (groupe, couche calculée), `BuiltinSourcesTest`, `StyleDiffTest` (source de style), `AvailableMapsScreenTest` (groupe, lignes, menu) ; rendus `open-data-day` / `open-data-night` ; `./gradlew check assembleDebug` : rapport § 37.
+- **Problèmes / dette technique** : l'en-tête nomme ANFR, ARCEP et Biodiv'Sports, dont les calques viennent d'autres sessions (texte de l'aperçu retenu) ; le `bra=` reste à 0 jusqu'aux déclencheurs (P41.1.7.3.3).
+- **Prochaine étape recommandée** : P41.1.7.3.3 (déclencheurs du téléchargement, `bra=` changé avec les bulletins).
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.7.3.1] Tuiles de la couche de risque dessinées sur le téléphone
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.7.2 en 4c3928f.
 - **Objectif** : servir les tuiles de la couche « Risque d'avalanche » sans serveur, à partir des massifs, des altitudes et des bulletins gardés.

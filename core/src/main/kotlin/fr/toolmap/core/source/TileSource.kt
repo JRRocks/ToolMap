@@ -37,16 +37,25 @@ data class LevelDef(
     /** True for a level that has no server: its tiles only exist in local storage (an imported `.mbtiles`). */
     val isLocalOnly: Boolean get() = servers.isNotEmpty() && servers.all { it.startsWith(LOCAL_ONLY_PREFIX) }
 
+    /**
+     * True for a level whose tiles are drawn by the app itself, from other data (the avalanche risk layer, P41.1.7):
+     * nothing to request, store, save or export.
+     */
+    val isComputed: Boolean get() = servers.isNotEmpty() && servers.all { it.startsWith(COMPUTED_PREFIX) }
+
     /** The map this level shows instead of calling a server (multi-zoom maps, ADR-031), or `null`. */
     val mapRef: MapRef? by lazy(LazyThreadSafetyMode.PUBLICATION) { servers.singleOrNull()?.let(MapRef::parse) }
 
     /** True for an ordinary level whose tiles come from a server. */
-    val hasServer: Boolean get() = !isLocalOnly && mapRef == null
+    val hasServer: Boolean get() = !isLocalOnly && !isComputed && mapRef == null
 
     companion object {
         /** `<server>` value of a local-only level: not a URL, never requested. */
         const val LOCAL_ONLY_SERVER = "offline://stored-tiles"
         const val LOCAL_ONLY_PREFIX = "offline:"
+
+        /** `<server>` prefix of a level drawn by the app (`toolmap-computed:bera`): not a URL, never requested. */
+        const val COMPUTED_PREFIX = "toolmap-computed:"
         const val DEFAULT_MAX_THREADS = 3
         const val DEFAULT_TILE_SIZE = 256
         const val CRS_WGS84 = "EPSG:4326"
@@ -81,6 +90,9 @@ data class TileSource(
 
     /** True for a map that only shows tiles stored on the device (imported package): nothing to download. */
     val isLocalOnly: Boolean get() = levels.isNotEmpty() && levels.all { it.isLocalOnly }
+
+    /** True for a map drawn by the app from other data (avalanche risk): no server, nothing stored. */
+    val isComputed: Boolean get() = levels.isNotEmpty() && levels.all { it.isComputed }
 
     /** True for a map assembled from other maps by zoom range (at least one level is a [MapRef]). */
     val isMultiZoom: Boolean get() = levels.any { it.mapRef != null }

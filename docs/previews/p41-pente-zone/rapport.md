@@ -1839,3 +1839,49 @@ aperçus ? Les aperçus marquent en vert ce qui est nouveau, et ce vert n'est pa
 elles aussi vertes dans les aperçus. Si oui, un aperçu du bouton à contour sera fait d'abord.
 
 Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1, P41.1.7.2, P41.1.7.3.1 (commit de cette section)
+
+## 37. Code, 2026-12-13 : P41.1.7.3.2, la couche « Risque d'avalanche » au catalogue
+
+**CI de P41.1.7.2 (4c3928f)** : verte, run 49110477711, contrôle sur émulateur compris. Le moteur natif est aux
+commandes (`abi=3`) et mesuré contre le code Kotlin sur l'émulateur (tuile de 256 px, temps médians) :
+`risk_pixels` Kotlin 4,905 ms, Rust 2,469 ms (gain 1,99) ; `terrain_mask` 8,477 ms contre 2,391 ms ; tuile de pente
+et d'orientation complète 18,983 ms contre 6,348 ms. Critère de P41.1.7.2 (mesure) rempli.
+
+**Fait** :
+
+- La couche est une carte intégrée, `bera` (`builtin-sources.aqx`) : calque « Risque d'avalanche », zooms 0 à 20,
+  sans serveur (`toolmap-computed:bera`, qui n'est pas une adresse). Une telle carte est « calculée » : rien à
+  télécharger, effacer, exporter, copier ni changer en carte multi-zoom dans son menu ⋮ (reste « Masquer de la
+  liste ») ; absente des listes de « Télécharger une zone » et du stockage. Quand elle est affichée, la ligne
+  « Altitudes » de la zone à garder hors ligne la compte, dès le zoom 12 (le relief qu'elle lit).
+- Catalogue, « Calques » : groupe **« Données ouvertes »** juste avant « Autres cartes » (réponse a de la question 21
+  des couches), en-tête « ANFR · ARCEP · Biodiv'Sports · Météo-France · relief Mapzen » puis « dessinées par
+  ToolMap », sans taille ; ligne « Risque d'avalanche », « Zooms 0 à 20 », « Calculée sur le téléphone » à la place
+  du poids sur l'appareil.
+- La source de style de la couche porte `bra=…&pal=B&min=…` : de nouveaux bulletins ou une autre pente minimale
+  changent l'adresse des tuiles. `bra=` reste à 0 tant que les déclencheurs (P41.1.7.3.3) ne sont pas là.
+- Sous un calque fusionné (P26), la couche se dessine comme seule : elle n'a pas de serveur à interroger.
+
+**Rendu comparé** à la page retenue sous le dialogue (`16-icones-B`, Couches Q21-A) : `rendus/37-donnees-ouvertes-jour.png`
+et `rendus/37-donnees-ouvertes-nuit.png` (Robolectric, cartes fournies avec l'application). Même groupe, même place,
+mêmes textes d'en-tête et de ligne, sans taille. Trois différences, aucune n'est un écart au code :
+
+- le rendu fait 360 dp de large, l'aperçu 411 dp : d'où les retours à la ligne du crédit et du nom ;
+- le groupe ne contient que la couche de risque : réseau mobile, zones de quiétude et ombre du soleil viennent des
+  sessions des couches et du relief. L'en-tête nomme déjà ANFR, ARCEP et Biodiv'Sports, comme l'aperçu retenu, alors
+  que leurs calques ne sont pas encore dans l'application ;
+- la vignette : sans réseau dans le test, c'est l'icône de calque. Sur le téléphone, elle est dessinée par la couche
+  elle-même (Chamonix, zoom 13) : en gris tant qu'aucun bulletin n'est gardé.
+
+**Vérifié** :
+
+- `MapCatalogTest` (groupe « Données ouvertes » avant « Autres cartes », couche calculée sans serveur, sans identité
+  de tuiles ni assistant), `BuiltinSourcesTest`, `StyleDiffTest` (adresse `bera?bra=0&pal=B&min=30`, puis
+  `bra=42&…&min=35`), `AvailableMapsScreenTest` (en-tête, lignes, interrupteur, menu sans téléchargement ni export).
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert (`ToolMap-debug-0.4.409.apk`) ;
+  `CI=true ./gradlew help` sans erreur de version.
+
+**Reste** : P41.1.7.3.3 (déclencheurs ; les favoris n'ont pas de lieu, seuls les massifs à l'écran et ceux des zones
+hors ligne seront demandés), P41.1.7.4, P41.1.7.5, P41.1.8, P41.2, P41.1.9.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1, P41.1.7.2, P41.1.7.3.1, P41.1.7.3.2 (commit de cette section)
