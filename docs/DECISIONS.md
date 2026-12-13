@@ -2124,3 +2124,15 @@
   - relancer le run : le 429 revient tant que plusieurs branches compilent ensemble ;
   - les réglages de reprise de Gradle : plusieurs minutes d'attente par artefact (ADR-009) ;
   - écrire le cache Gradle depuis chaque branche : le stockage des caches est limité à 10 Go et déjà partagé avec le NDK, Rust et l'émulateur, et les branches `claude/…` n'en profiteraient pas.
+
+## ADR-180 — Relief (soleil, ombre, vue) : les noyaux natifs reçoivent des grilles déjà lues, la lecture des tuiles reste en Kotlin
+
+- **Date / statut** : 2026-12-13 — Accepté (session de code `p41-relief`, P41.4.3 et P41.5.1). Précise ADR-119 pour l'ombre du relief et le champ de vision ; `docs/specs/relief-soleil-vue.md` § 8 propose que le noyau `reliefShadow` fasse aussi « le remplissage de la grille tournée ».
+- **Contexte** : remplir la grille tournée de l'ombre, ou les échantillons des rayons du champ de vision, demande de lire les tuiles d'altitude de plusieurs zooms (bandes de distance, § 4.1), tuiles que donne `ReliefSampler` (cache partagé avec le masque d'altitude, intercepteur, mode hors ligne). Les passer au moteur natif voudrait dire copier par JNI toutes les tuiles touchées (jusqu'à plusieurs dizaines par tuile d'ombre) ou rappeler la JVM depuis Rust.
+- **Décision** :
+  1. **Kotlin lit les altitudes** : `ShadowSweep.tile` remplit la grille tournée (bilinéaire, bandes `DistanceBands.SHADOW` comptées depuis la tuile, le relief de la tuile bordé d'un pixel pour les pentes) ; `Viewshed.compute` remplit la matrice rayons × distances (`DistanceBands.VIEW`, le premier hectomètre au mètre). Les sinus et cosinus du soleil et des rayons sont calculés là, une fois.
+  2. **Le moteur natif fait les boucles par cellule et par pixel**, sans trigonométrie, avec leur référence Kotlin (`…Reference`) et la parité au bit près d'`EngineParityTest` : `reliefShadow` (courbure, balayage, retour aux pixels, incidence du soleil sur les pentes), `reliefShade` (couleurs de l'ombre et de l'orange, découpe aux zooms plus fins), `viewshedRays` (maximum courant des pentes des obstacles), `viewshedClearances` (dégagement de chaque pixel d'une tuile de vue, rayon trouvé par une division et un arrondi vers le bord d'un carré).
+  3. **Version de la porte JNI : 2** (`ABI_VERSION`).
+  4. Les nouvelles fonctions d'`Accelerator` ont une implémentation par défaut qui refuse (`false`) : un accélérateur qui ne les connaît pas laisse le travail à Kotlin.
+- **Conséquences** : le remplissage, quelques centaines de milliers d'interpolations par tuile, reste sur ART (mesuré avec le reste par `EngineBench`, lignes `relief_shadow_tile` et `relief_viewshed_5km`, tuile entière Kotlin contre moteur). Si la mesure sur l'émulateur montre que le remplissage domine, une copie des tuiles vers Rust se décidera par un nouvel ADR.
+- **Alternatives rejetées** : rappeler `ReliefSampler` depuis Rust (appels JNI par tuile dans la boucle, exceptions à remonter, code `unsafe` hors de `lib.rs`) ; copier une grande grille carrée autour de la tuile (jusqu'à 4 700 × 4 700 cellules au zoom 13 pour 30 km, 90 Mo).
