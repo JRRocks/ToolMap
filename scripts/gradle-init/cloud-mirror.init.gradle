@@ -17,3 +17,13 @@ beforeSettings { settings ->
     redirect(settings.pluginManagement.repositories)
     redirect(settings.dependencyResolutionManagement.repositories)
 }
+
+// Robolectric fetches its Android jars (android-all-instrumented) from Maven Central itself, outside Gradle, when they
+// are not in ~/.m2: run 49112477647 (2026-12-13) found no cache left (storage shared by many branches) and its download
+// failed (IOException), failing every Robolectric test class before it ran. The same mirror for it.
+allprojects {
+    tasks.withType(Test).configureEach {
+        systemProperty 'robolectric.dependency.repo.url', mirror
+        systemProperty 'robolectric.dependency.repo.id', 'google-maven-central-mirror'
+    }
+}
