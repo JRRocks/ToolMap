@@ -1587,3 +1587,67 @@ aperçus validés avec les seules couleurs du thème sombre déjà dans l'applic
 autres dialogues.
 
 Question pour l'utilisateur
+
+## 25. 2026-12-13 — Accueil, bulle, voile et liste des pays (P41.17.2, P41.17.3, mise en avant du guide)
+
+Réponse de l'utilisateur, relayée par la session maître, mot pour mot : « Tuto 20. accueil, bulle et liste des pays :
+a, oui pour les trois ». Les aperçus `img/code-t0-sombre.png`, `img/code-t1-sombre.png` et `img/code-pays.png` sont
+validés (2026-12-13) ; le code les suit, avec `t0`, `t1-a`, `t7` et `g-b` pour le thème clair.
+
+### 25.1 Ce qui marche
+
+- **Accueil** (première installation seulement) : « Bienvenue dans ToolMap », le pays, les cartes conseillées cochées
+  (France d'office : Rando été, Rando Hiver, IGN Cartes, OpenStreetMap), « Changer » ouvre la liste des pays de
+  `code-pays`, « Faire le tour » et « Passer ». Les cartes cochées s'affichent seules au départ. La carte défile sur un
+  petit écran.
+- **Étapes** : six (cinq sans le rouge). Le tuto ouvre le panneau de l'étape ; le voile est percé sur les boutons à
+  toucher, entourés d'un anneau, avec des pastilles numérotées ; la bulle dit « n sur 6 · chemin », le titre et le
+  texte, avec « Passer le tuto » et « Suivant », puis « Terminer » à la fin (bulle en bas). Toucher dans un trou passe à
+  l'étape suivante ; ailleurs, rien ; le retour arrière revient à l'étape précédente.
+- **Guide** : une ligne touchée ouvre le panneau de sa fonction et montre de même où toucher, bulle « Guide » / « OK ».
+- Thèmes clair et sombre ; le mode nuit rouge passe aussi sur le tuto (filtre de la fenêtre, P41.16).
+- Un bouton visé qui n'apparaît pas dans les 2 s : l'étape s'affiche quand même et c'est signalé (`Problems`).
+
+### 25.2 Comment c'est vérifié
+
+- `./gradlew :core:test` : `TutorialFlowTest` (ordre, retour, numéros, mode « une seule ligne »).
+- `./gradlew :app:testDebugUnitTest` : `TutorialLayerTest` (Robolectric : accueil, « Passer », « Faire le tour »,
+  étapes et « Terminer », retour, ligne du guide, liste des pays) et `TutorialRenderTest` (rendus ci-dessous).
+- Rendus Robolectric (écran 411 × 891 dp) comparés aux aperçus validés :
+
+| Rendu du code | Aperçu validé |
+|---|---|
+| `img/code-rendu-tuto-welcome-day.png` | `img/t0.png` |
+| `img/code-rendu-tuto-welcome-night.png` | `img/code-t0-sombre.png` |
+| `img/code-rendu-tuto-step1-day.png` | `img/t1-a.png`, `img/g-b.png` |
+| `img/code-rendu-tuto-step1-night.png` | `img/code-t1-sombre.png` |
+| `img/code-rendu-tuto-end-day.png` | `img/t7.png` |
+
+  Place de la bulle, trous, anneaux #5CC9C2, pastilles et couleurs : conformes. Le dialogue des pays se rend mal sous
+  Robolectric (collé en haut) : pas de rendu, à voir sur l'émulateur.
+- `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : vert ; CI « CI » de c24ce5c (49122958182) : verte,
+  contrôle sur l'émulateur compris ; sur cette installation neuve, les textes de l'écran relevés par `smoke.sh` montrent
+  l'accueil (« Bienvenue dans ToolMap », « Cartes conseillées pour la France · Changer », Rando été « Conseillée »,
+  Rando Hiver, IGN Cartes…) au-dessus de la carte, sans plantage ni ANR.
+- Les tests de l'application entière (`NavigationBackTest`, `TracksFoldersScreenTest`) démarrent comme une première
+  installation : ils touchent d'abord « Passer le tuto » (`SkipWelcome.kt`).
+
+### 25.3 Écarts et choix faits ici
+
+- Sous-titres des cartes hors de France, sans aperçu, écrits sur le modèle de ceux de la France : Swisstopo « La carte
+  nationale suisse », BKG TopPlusOpen « La carte topographique allemande », USGS Topo « La carte topographique des
+  États-Unis », Ordnance Survey Outdoor « La carte de randonnée britannique, clé à saisir », CyclOSM « OpenStreetMap
+  pour le vélo », OpenTopoMap « Le monde entier, avec le relief ».
+- Pastilles placées à 28 dp du bord gauche du trou, comme dans les aperçus ; anneau des lignes de panneau rentré de
+  4 dp, celui des onglets de 10 dp, pour rester dans l'écran.
+- Code du tuto hors de `MapScreen` (`tutorial/MapTutorial.kt`, ADR-229) : sans effet visible.
+
+### 25.4 Ce qui reste
+
+- Essai sur l'émulateur par la session maître, sur une installation neuve (`adb uninstall fr.toolmap`, puis
+  installation) : accueil, « Changer », six étapes, retour, « Terminer », puis une ligne du guide.
+- P41.17.4 : les six images refaites sur l'émulateur (cartes libres), à montrer ; publication `tuto-1` seulement après
+  le « oui » de l'utilisateur.
+- P41.17.6 : essai par l'utilisateur ; P41.16.7 : mesures.
+
+Code prêt pour l'essai : P41.16.1 à P41.16.5, P41.17.1, P41.17.2, P41.17.3, P41.17.5 et la partie sans image de P41.17.4 (c24ce5c)
