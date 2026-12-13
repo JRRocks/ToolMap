@@ -39,6 +39,11 @@ data class LayerConfig(
     /** A colour (`0xRRGGBB`) the layer is tinted with, `null` = none (P26), at [tintStrength] (0..1). */
     val tint: Int? = null,
     val tintStrength: Float = DEFAULT_TINT_STRENGTH,
+    /** Slope band in whole degrees, 0..60, `null` = unbounded (P41.1): the layer is drawn on slopes inside it. */
+    val displayMinSlope: Int? = null,
+    val displayMaxSlope: Int? = null,
+    /** Aspects the layer is drawn on, one bit per sector of [fr.toolmap.core.terrain.Aspect]; 0 = any (P41.1). */
+    val displayAspects: Int = 0,
 ) {
     /** True when a color adjustment differs from the neutral value. */
     val hasAdjustments: Boolean
@@ -47,6 +52,13 @@ data class LayerConfig(
     val hasZoomRange: Boolean get() = displayMinZoom != null || displayMaxZoom != null
 
     val hasElevationRange: Boolean get() = displayMinElevation != null || displayMaxElevation != null
+
+    /** True when a slope band or an aspect condition is set (P41.1). */
+    val hasSlopeConditions: Boolean
+        get() = (displayMinSlope ?: 0) > 0 || displayMaxSlope != null || displayAspects != 0
+
+    /** True when the layer's tiles are cut by the terrain: elevation, slope or aspect (P20, P41.1). */
+    val hasTerrainConditions: Boolean get() = hasElevationRange || hasSlopeConditions
 
     /** True when the layer's tiles are drawn with the ones under it: a blend mode or a tint (P26). */
     val isBlended: Boolean get() = blend != BlendMode.NORMAL || (tint != null && tintStrength > 0f)

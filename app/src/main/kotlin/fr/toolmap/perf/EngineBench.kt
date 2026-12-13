@@ -11,13 +11,13 @@ import fr.toolmap.BuildConfig
 import fr.toolmap.core.compute.Accelerator
 import fr.toolmap.core.compute.Compute
 import fr.toolmap.core.elevation.DemWindow
-import fr.toolmap.core.elevation.ElevationMask
 import fr.toolmap.core.elevation.MaskRaster
 import fr.toolmap.core.layers.Blend
 import fr.toolmap.core.layers.BlendMode
 import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.RasterAdjust
 import fr.toolmap.core.problem.catchReported
+import fr.toolmap.core.terrain.TerrainMask
 import fr.toolmap.core.track.PathSimplifier
 import fr.toolmap.data.tiles.BitmapElevationMasker
 import fr.toolmap.data.tiles.BitmapTileBlender
@@ -177,7 +177,7 @@ object EngineBench {
         }
         val dem = dem()
         val window = DemWindow.of(DemWindow.MAX_DEM_ZOOM + 2, 3, 1)
-        val band = ElevationMask(BAND_LOW, null)
+        val band = TerrainMask(BAND_LOW, null)
         step(
             "elevation_mask",
             { MaskRaster.alphas(MaskRaster.elevations(dem, SIZE, window, SIZE), SIZE, band) },
@@ -248,7 +248,7 @@ object EngineBench {
         val masker = BitmapElevationMasker()
         val grid = DemGrid(SIZE, dem())
         val window = DemWindow.of(DemWindow.MAX_DEM_ZOOM + 2, 3, 1)
-        val band = ElevationMask(BAND_LOW, null)
+        val band = TerrainMask(BAND_LOW, null)
         val photoBytes = layers[0].second
         val nativeBlend = time { blender.blend(layers) }
         val nativeMask = time { masker.mask(photoBytes, grid, window, band) }

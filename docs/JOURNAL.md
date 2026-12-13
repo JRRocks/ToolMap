@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-13 — Session code P41 pente 1 — [P41.1.1] Pente et orientation dans le calcul des cartes
+- **Branche / commit** : `claude/peaceful-brahmagupta-xv1a4h`, partie de `origin/claude/modest-albattani-z1ltvt` (36a29f7) ; `.conception-privee` gardé (rien n'est publié, ADR-124).
+- **Objectif** : préparer le calcul des cartes selon la pente et l'orientation du terrain (première étape de P41.1, rien de visible encore).
+- **Agent** : Claude, session cloud de code lancée par la session maître (consigne `docs/BRIEF-code-p41-pente.md` de `conception/groupes-hierarchiques`).
+- **Copies** : GitHub `claude/modest-albattani-z1ltvt` 0.4.293 (référence de cette branche, consigne de départ) ; plage de versions de la session 0.4.400 à 0.4.499 (`version=0.4.400`, `sourceHash` vidé). Drive et poste local non joignables depuis le cloud.
+- **Réalisé** :
+  - `fr.toolmap.core.terrain` : `TerrainMask` remplace `ElevationMask` (ADR-160), requête `slope=a,b` et `asp=<hex>` en plus de `alt` (inchangée pour une bande d'altitude seule), tri rapide par la tangente la plus forte (`gradientCoverage`), combinaison « ET » (`Coverage.and`) ; `TerrainThresholds` (tangentes des bornes, rampe d'un degré, plat sous 5°, tan 22,5°, calculés en Kotlin une fois par calque) ; `Horn` (taille des pixels par rangée, fenêtre avec les 8 voisines ou le bord répété, gradient en `Float` dans l'ordre de la spec) ; `TerrainRaster` (secteur, opacités de référence altitude + pente + orientation, tangente la plus forte sous une tuile).
+  - `LayerConfig` : `displayMinSlope`, `displayMaxSlope`, `displayAspects` (valeurs par défaut : anciens calques inchangés), `hasSlopeConditions`, `hasTerrainConditions` ; `LayerElevation.maskOf` porte pente et orientation ; « OU » vaut pour toute condition de terrain ; altitudes à télécharger avec une zone dès qu'un calque a une condition de terrain.
+  - Renommage dans `:data`, `:engine`, `:app` et leurs tests (aucun changement de comportement : pas encore de saisie de pente).
+- **Décisions (ADR)** : ADR-160.
+- **Tests / vérifications** : `./gradlew :core:test` vert (nouveaux `TerrainMaskTest`, `TerrainRasterTest`) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (0.4.400), `CI=true ./gradlew help` vert. Conteneur cloud : Robolectric n'a pas pu télécharger ses jars Android (`android-all-instrumented` 15 et 8.0.0) depuis Maven Central, récupérés à la main par le miroir de Google dans `~/.m2` ; le rapport des tests de `:app` demande `LC_ALL=C.UTF-8` (noms de tests accentués).
+- **Problèmes / dette technique** : écart à la spec § 4.3 (tri rapide de la pente) : « toute » n'est pas déduit d'une borne basse, ni « aucune » d'une borne haute, parce que le gradient interpolé peut être plus doux que celui des pixels d'altitudes (vallon étroit) ; sans effet visible, la tuile est découpée au lieu d'être servie entière.
+- **Prochaine étape recommandée** : P41.1.2 (moteur natif `terrainAlphas`, fenêtre d'altitudes avec ses voisines dans l'intercepteur, tri rapide, parité au bit près).
+
 ## 2026-12-08 — Session 128 — [P41] Prochaines fonctions choisies : leur conception commence
 - **Branche / commit** : `conception/groupes-hierarchiques` (`.conception-privee` présent : la CI ne publie rien), commit de cette entrée.
 - **Objectif** : parmi 33 propositions, retenir les fonctions qui viendront dans ToolMap (en tête : la carte selon la pente et le risque d'avalanche du jour, la carte selon la zone ou la saison, le baromètre qui annonce la dégradation du temps) et lancer leur conception ; chaque écran sera montré en aperçu avant d'être codé.

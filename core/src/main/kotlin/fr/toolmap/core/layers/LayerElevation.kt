@@ -1,6 +1,7 @@
 package fr.toolmap.core.layers
 
-import fr.toolmap.core.elevation.ElevationMask
+import fr.toolmap.core.terrain.Aspect
+import fr.toolmap.core.terrain.TerrainMask
 
 /** A layer's elevation band (P20) as the map draws it. */
 object LayerElevation {
@@ -10,23 +11,33 @@ object LayerElevation {
     /** Highest tile zoom an open zoom range stands for in a mask. */
     private const val MAX_TILE_ZOOM = 30
 
-    /** The mask of [layer]'s tiles, or `null` when they are drawn whole (no elevation band). */
-    fun maskOf(layer: LayerConfig): ElevationMask? {
-        if (!layer.hasElevationRange) return null
+    /**
+     * The mask of [layer]'s tiles, or `null` when they are drawn whole (no elevation band, slope band or aspect). A
+     * lower slope bound of 0° is no bound; slopes beyond [TerrainMask.MAX_SLOPE] are clamped.
+     */
+    fun maskOf(layer: LayerConfig): TerrainMask? {
+        if (!layer.hasTerrainConditions) return null
         val whole =
             if (layer.rangeLogic == RangeLogic.OR && layer.hasZoomRange) {
                 (layer.displayMinZoom ?: 0)..(layer.displayMaxZoom ?: MAX_TILE_ZOOM)
             } else {
                 null
             }
-        return ElevationMask(layer.displayMinElevation, layer.displayMaxElevation, whole)
+        return TerrainMask(
+            layer.displayMinElevation,
+            layer.displayMaxElevation,
+            whole,
+            minSlope = layer.displayMinSlope?.coerceIn(0, TerrainMask.MAX_SLOPE)?.takeIf { it > 0 },
+            maxSlope = layer.displayMaxSlope?.coerceIn(0, TerrainMask.MAX_SLOPE),
+            aspects = layer.displayAspects and Aspect.ALL,
+        )
     }
 
     /**
      * Whether the layer is hidden outside its zoom range: always, except when « OU » joins the range to an elevation
      * band (the band is then drawn at the other zooms).
      */
-    fun limitsZoom(layer: LayerConfig): Boolean = !(layer.hasElevationRange && layer.rangeLogic == RangeLogic.OR)
+    fun limitsZoom(layer: LayerConfig): Boolean = !(layer.hasTerrainConditions && layer.rangeLogic == RangeLogic.OR)
 
     /** True when [layer] is drawn (whole or in its band) at the displayed zoom [displayedZoom]. */
     fun isDrawnAt(
@@ -79,7 +90,7 @@ object StyleSources {
 
     fun id(
         sourceId: String,
-        mask: ElevationMask?,
+        mask: TerrainMask?,
     ): String = if (mask == null) sourceId else "$sourceId$QUERY${mask.query()}"
 
     /** A blended layer's own source (P26): its tiles carry the whole [recipe], band included. */

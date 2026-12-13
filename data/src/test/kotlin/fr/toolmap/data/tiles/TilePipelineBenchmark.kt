@@ -8,7 +8,6 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import fr.toolmap.core.elevation.DemWindow
-import fr.toolmap.core.elevation.ElevationMask
 import fr.toolmap.core.elevation.MaskRaster
 import fr.toolmap.core.layers.Blend
 import fr.toolmap.core.layers.BlendMode
@@ -17,6 +16,7 @@ import fr.toolmap.core.layers.RasterAdjust
 import fr.toolmap.core.source.LevelDef
 import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.source.ZoomSet
+import fr.toolmap.core.terrain.TerrainMask
 import fr.toolmap.core.tiles.TileId
 import fr.toolmap.core.tiles.TileRecipe
 import fr.toolmap.core.track.PathSimplifier
@@ -267,7 +267,7 @@ class TilePipelineBenchmark {
         val dem =
             FloatArray(256 * 256) { i -> (1200.0 + 600.0 * sin((i % 256) / 37.0) * sin((i / 256) / 23.0)).toFloat() }
         val window = DemWindow.of(15, 16803, 11601)
-        val band = ElevationMask(1300, null)
+        val band = TerrainMask(1300, null)
         row(
             "elevation mask (heights + opacities)",
             time { MaskRaster.alphas(MaskRaster.elevations(dem, 256, window, 256), 256, band) },
