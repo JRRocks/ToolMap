@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.12.7] Les cartes de l'ARCEP en tuiles de classes
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `2f75ec4e`. Commit de cette entrée.
+- **Objectif** : préparer chaque trimestre les cartes de couverture de l'ARCEP en tuiles de classes au zoom 12 publiées en release, et les lire dans `:core`.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : workflow `donnees-arcep.yml` (dernier trimestre de data.arcep.fr, les 8 GeoPackage 2G/3G voix et 4G data des quatre opérateurs, reprojetés, niveaux brûlés sur la grille des tuiles au zoom 12, contrôle des surfaces d'un département à ± 1 %, `tools/data/arcep_pack.py`, release `donnees-arcep-<trimestre>`) ; format du paquet (ADR-173 : un index, un fichier de tuiles, un bloc zlib de 10 couches de 2 bits par tuile) ; lecture dans `fr.toolmap.core.network.ArcepIndex` et `ArcepTile`. Pour P41.12.2 : lecture de l'API de l'ANFR par département (le portail ne donne pas de facettes et répond 0 à `rows=0`), caches Python retirés du dépôt.
+- **Écarts (dans le rapport)** : un seul fichier de tuiles au lieu d'un par couche (une requête par tuile au lieu de dix). Le téléchargement des tuiles d'une zone et le dessin attendent P41.12.5.
+- **Décisions (ADR)** : ADR-173 ; ADR-172 précisé (requêtes de l'ANFR).
+- **Tests / vérifications** : `python3 -I -m unittest discover -s tools/data/test` vert (14 tests) ; `./gradlew :core:test --tests '*ArcepTilesTest*'` vert (paquet écrit par le script Python, lu en Kotlin). `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (BUILD SUCCESSFUL, 0.4.508).
+- **Problèmes / dette technique** : aucune.
+- **Prochaine étape recommandée** : relire les runs « Données ARCEP » et « Données ANFR » (temps, poids, surfaces), puis le rapport § 21.4.
+
+---
+
 ## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.12.4] Le budget radio du mode Calculé (sans le balayage du relief)
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `7a224ea0`. Commit de cette entrée.
 - **Objectif** : écrire dans `:core` la référence Kotlin du budget radio du réseau mobile calculé (puissances, pertes, diffraction, diagramme d'antenne, classes), avec ses cas d'école.

@@ -22,6 +22,11 @@ object DataReleases {
     const val ANFR_PREFIX = "donnees-anfr-"
     const val ANFR_ASSET = "antennes-france.tsv.gz"
 
+    /** The ARCEP maps (ADR-173): `donnees-arcep-<quarter>`, an index and the tiles. */
+    const val ARCEP_PREFIX = "donnees-arcep-"
+    const val ARCEP_INDEX = "arcep-index.bin.gz"
+    const val ARCEP_TILES = "arcep-tuiles.bin"
+
     private val json = Json { ignoreUnknownKeys = true }
 
     /**
