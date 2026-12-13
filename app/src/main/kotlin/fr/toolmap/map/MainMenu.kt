@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.toolmap.BuildConfig
 import fr.toolmap.R
+import fr.toolmap.core.settings.NightKind
 import fr.toolmap.maps.MapsIcons
 import fr.toolmap.settings.SettingsIcons
 import fr.toolmap.ui.theme.toolMap
@@ -100,9 +101,10 @@ enum class MenuAction {
 /** What the menu shows, read from the screen each time it is composed. */
 data class MainMenuState(
     val showCoordinates: Boolean,
-    /** « Mode nuit » (F14): the maps darkened by [nightPercent]. */
+    /** « Mode nuit » (F14): the maps darkened by [nightPercent], or the whole screen in red ([nightKind], P41.16). */
     val nightMode: Boolean = false,
     val nightPercent: Int = 60,
+    val nightKind: NightKind = NightKind.RED,
     val measureAllowed: Boolean,
     val printAllowed: Boolean,
     /** « Diagnostic des tuiles », a tool for developers: shown in debug builds only (N4). */
@@ -206,10 +208,22 @@ fun MainMenuPanel(
             stringResource(R.string.menu_night_mode),
             icon = SettingsIcons.Bedtime,
             subtitle =
-                stringResource(
-                    if (state.nightMode) R.string.menu_night_mode_sub else R.string.menu_night_mode_sub_off,
-                    state.nightPercent,
-                ),
+                when {
+                    state.nightKind == NightKind.RED && state.nightMode -> {
+                        stringResource(R.string.menu_night_mode_red_sub)
+                    }
+
+                    state.nightKind == NightKind.RED -> {
+                        stringResource(R.string.menu_night_mode_red_sub_off)
+                    }
+
+                    else -> {
+                        stringResource(
+                            if (state.nightMode) R.string.menu_night_mode_sub else R.string.menu_night_mode_sub_off,
+                            state.nightPercent,
+                        )
+                    }
+                },
             switchOn = state.nightMode,
         ) {
             onNightMode(!state.nightMode)

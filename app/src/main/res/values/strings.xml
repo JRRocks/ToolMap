@@ -1280,9 +1280,14 @@
   <string name="settings_dynamic_color">Couleurs du fond d\'écran (Android 12 et plus)</string>
   <string name="settings_gloves">Mode gants</string>
   <string name="settings_gloves_hint">Boutons plus grands et texte agrandi de 20 %</string>
-  <string name="settings_night_map">Mode nuit de la carte</string>
-  <string name="settings_night_map_hint">Assombrit les cartes, pas les traces ni les menus.</string>
-  <string name="settings_night_intensity">Intensité : %1$d %%</string>
+  <string name="settings_night_mode">Mode nuit</string>
+  <string name="settings_night_mode_hint">Ce que fait «\u00A0Mode nuit\u00A0» du menu.</string>
+  <string name="settings_night_dark_map">Carte sombre</string>
+  <string name="settings_night_red">Tout en rouge</string>
+  <string name="settings_night_darkening_word">Carte assombrie</string>
+  <string name="settings_red_brightness_word">Luminosité de l\'écran en rouge</string>
+  <string name="settings_red_brightness_phone">Luminosité de l\'écran en rouge\u00A0: celle du téléphone</string>
+  <string name="settings_red_brightness">Luminosité de l\'écran en rouge\u00A0: %1$d\u00A0%%</string>
   <string name="settings_keep_screen_on">Garder l\'écran allumé sur la carte</string>
   <string name="settings_coordinates">Format de position</string>
   <string name="settings_coord_dd">Degrés décimaux</string>
@@ -1367,6 +1372,7 @@
   <string name="about_limits_background">Un service de premier plan (notification permanente) est nécessaire pour continuer écran éteint ; Android peut refuser de le démarrer depuis l\'arrière-plan.</string>
   <string name="about_limits_altitude">Altitude : avant Android 14, l\'altitude du GPS n\'est qu\'un indice (hauteur au-dessus de l\'ellipsoïde) ; le relief des tuiles Terrarium peut se tromper de plusieurs dizaines de mètres sur une falaise. Sans baromètre, c\'est le GPS seul.</string>
   <string name="about_limits_labels">La carte n\'affiche pas de texte (noms de lieux, de sommets) : les cartes raster le portent déjà.</string>
+  <string name="about_limits_red_night">Le clavier, les notifications, la feuille de partage, le choix des fichiers et les fenêtres du téléphone ne passent pas en rouge. «\u00A0Garder l\'écran allumé sur la carte\u00A0» et «\u00A0Afficher par-dessus l\'écran verrouillé\u00A0» (Réglages\u00A0▸\u00A0Affichage) servent aussi la nuit.</string>
   <string name="about_data_title">Cartes et données</string>
   <string name="about_data_text">Les cartes appartiennent à leurs fournisseurs : vérifiez leurs conditions d\'utilisation, notamment pour le téléchargement hors ligne et l\'impression.</string>
   <string name="about_licenses_title">Licences des logiciels utilisés</string>
@@ -1472,7 +1478,9 @@
   <string name="report_subject">Rapport d\'erreur ToolMap</string>
   <string name="menu_info_coordinates">Informations à l\'écran</string>
   <string name="menu_night_mode">Mode nuit</string>
-  <string name="menu_night_mode_sub">Carte assombrie à %1$d %%</string>
+  <string name="menu_night_mode_sub">Carte assombrie à %1$d\u00A0%%</string>
+  <string name="menu_night_mode_red_sub">Tout l\'écran en rouge</string>
+  <string name="menu_night_mode_red_sub_off">Met tout l\'écran en rouge</string>
   <string name="menu_help">Aide et à propos</string>
   <string name="zoom_in">Zoomer</string>
   <string name="zoom_out">Dézoomer</string>
@@ -2071,7 +2079,7 @@
   <string name="update_ready_title">ToolMap %1$s prête à installer</string>
   <string name="update_ready_text">Touchez pour installer la mise à jour</string>
   <string name="menu_diagnostics_sub">APK de debug seulement</string>
-  <string name="menu_night_mode_sub_off">Assombrit la carte à %1$d %%</string>
+  <string name="menu_night_mode_sub_off">Assombrit la carte à %1$d\u00A0%%</string>
   <string name="exit_running">Ceci continue en arrière-plan :</string>
   <string name="exit_recording">Enregistrement de trace</string>
   <string name="exit_recording_paused">Enregistrement en pause</string>

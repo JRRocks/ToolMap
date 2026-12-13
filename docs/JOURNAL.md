@@ -20,6 +20,24 @@
 
 ---
 
+## 2026-12-13 — Session code P41 interface (1) — [P41.16] Mode nuit rouge : tout l'écran en rouge, cartes en négatif
+- **Branche / commit** : `claude/amazing-wright-zbaqpk`, partie de `origin/claude/wonderful-sagan-hkhxqz` (conception validée) ; `.conception-privee` gardé (rien n'est publié). Plage de versions 0.4.1000 à 0.4.1099, ADR-220 à ADR-229 (consigne `docs/BRIEF-code-p41-interface.md` de la branche `conception/groupes-hierarchiques`).
+- **Objectif** : « Mode nuit » peut mettre tout l'écran en rouge sombre, cartes et menus compris, pour garder la vision de nuit ; « Carte sombre » reste au choix dans Réglages ▸ Affichage.
+- **Agent** : Claude (session cloud de codage lancée par la session maître, ordre de l'utilisateur du 2026-12-13).
+- **Copies** : version de départ 0.4.293 (branche de conception, à jour) ; la branche de session ne portait que `main` (0.4.292) ; référence : `claude/wonderful-sagan-hkhxqz`. Drive : non joignable depuis le conteneur cloud.
+- **Réalisé** :
+  - P41.16.1 (`:core`) : `NightKind` (`DARK_MAP`, `RED`, défaut `RED`), `redBrightness` (`null` = celle du téléphone), `MapDisplaySettings.redNight` ; `darkening` seulement avec « Carte sombre » ; `RedNight` (matrice, luminosité de la fenêtre, couleurs des traces et du fond) ; `StackToStyle.desired(…, negative)` (cartes en négatif) ; tests `RedNightTest`.
+  - P41.16.2 : filtre rouge sur la fenêtre de l'activité (`RedNightWindow`), palette sombre imposée pendant le rouge, luminosité de la fenêtre, barres masquées sur tous les écrans ; `MapView` en TextureView pendant le rouge, recréée avec son contrôleur au changement.
+  - P41.16.3 : enveloppes `ModalBottomSheet`, `Dialog`, `Popup` (`ui/theme/Windows.kt`) ; `AlertDialog` et `DropdownMenu` posent aussi le filtre ; 17 fichiers à feuilles et 4 écrans du mode « Opération » passés aux enveloppes ; `WindowWrappersTest` ; aperçu de l'appareil photo en mode compatible ; le `Toast` de « Ouvrir avec » remplacé par le message de bas d'écran pendant le rouge.
+  - P41.16.4 : fond du style noir et traces en blanc sur bordure noire à 55 % pendant le rouge.
+  - P41.16.5 : menu (« Met tout l'écran en rouge » / « Tout l'écran en rouge ») ; bloc « Mode nuit » de Réglages ▸ Affichage selon `q2-reglages` et `q2-reglages-carte-sombre` (aperçus validés le 2026-12-09, réponse 18 a) : boutons « Carte sombre · Tout en rouge », un seul curseur, celui du choix ; aide du mode (À propos ▸ Limites) ; espaces insécables des textes du § 3.9 ; `ui-index.md`.
+- **Décisions (ADR)** : ADR-220 (filtre par fenêtre, TextureView), ADR-221 (enveloppes des fenêtres), ADR-222 (négatif, traces claires), ADR-223 (palette sombre), ADR-224 (jamais d'automatisme).
+- **Tests / vérifications** : `./gradlew :core:test` vert (dont `RedNightTest`, `WindowWrappersTest`) ; `./gradlew :app:testDebugUnitTest --tests '*MainMenuPanelTest*' --tests '*Settings*'` vert ; `./gradlew check assembleDebug` : voir le rapport (`docs/previews/p41-interface/rapport.md`, § 23) ; pas d'émulateur dans le conteneur : le contrôle sur émulateur est celui de la CI, l'essai des écrans par la session maître.
+- **Problèmes / dette technique** : en local, Robolectric recevait « 429 » de Maven Central pour `android-all-instrumented` : jar pris au miroir de Google dans `~/.m2` (conteneur seulement). Captures de l'émulateur à côté des aperçus et mesures des pixels (critères de P41.16.2 à P41.16.5) : à faire par la session maître sur le PC.
+- **Prochaine étape recommandée** : essai sur l'émulateur du PC (captures en rouge, thème clair et sombre, 20 allers-retours) ; puis P41.17 (tuto du premier lancement).
+
+---
+
 ## 2026-12-08 — Session 128 — [P41] Prochaines fonctions choisies : leur conception commence
 - **Branche / commit** : `conception/groupes-hierarchiques` (`.conception-privee` présent : la CI ne publie rien), commit de cette entrée.
 - **Objectif** : parmi 33 propositions, retenir les fonctions qui viendront dans ToolMap (en tête : la carte selon la pente et le risque d'avalanche du jour, la carte selon la zone ou la saison, le baromètre qui annonce la dégradation du temps) et lancer leur conception ; chaque écran sera montré en aperçu avant d'être codé.

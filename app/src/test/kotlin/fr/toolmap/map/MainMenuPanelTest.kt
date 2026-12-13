@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
+import fr.toolmap.core.settings.NightKind
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -97,15 +98,27 @@ class MainMenuPanelTest {
     }
 
     @Test
+    fun `the red night line says what the switch does`() {
+        setContent(night = false, kind = NightKind.RED)
+        rule.onNodeWithText("Met tout l'écran en rouge").assertExists()
+    }
+
+    @Test
+    fun `the red night line, switched on`() {
+        setContent(night = true, kind = NightKind.RED)
+        rule.onNodeWithText("Tout l'écran en rouge").assertExists()
+    }
+
+    @Test
     fun `the night mode line says what the switch does, then what it did`() {
-        setContent(night = false)
-        rule.onNodeWithText("Assombrit la carte à 60 %").assertExists()
+        setContent(night = false, kind = NightKind.DARK_MAP)
+        rule.onNodeWithText("Assombrit la carte à 60\u00A0%").assertExists()
     }
 
     @Test
     fun `the night mode line, switched on`() {
-        setContent(night = true)
-        rule.onNodeWithText("Carte assombrie à 60 %").assertExists()
+        setContent(night = true, kind = NightKind.DARK_MAP)
+        rule.onNodeWithText("Carte assombrie à 60\u00A0%").assertExists()
         val switch = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)
         rule.onNode(switch and hasText("Mode nuit", substring = true)).assertIsOn()
     }
@@ -177,6 +190,7 @@ class MainMenuPanelTest {
         diagnostics: Boolean = false,
         toolsAllowed: Boolean = true,
         night: Boolean = false,
+        kind: NightKind = NightKind.RED,
         maxHeight: Int = 2000,
         onCoordinates: (Boolean) -> Unit = {},
     ) {
@@ -186,6 +200,7 @@ class MainMenuPanelTest {
                     MainMenuState(
                         showCoordinates = false,
                         nightMode = night,
+                        nightKind = kind,
                         measureAllowed = toolsAllowed,
                         printAllowed = toolsAllowed,
                         diagnostics = diagnostics,

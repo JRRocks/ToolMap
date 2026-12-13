@@ -2124,3 +2124,34 @@
   - relancer le run : le 429 revient tant que plusieurs branches compilent ensemble ;
   - les réglages de reprise de Gradle : plusieurs minutes d'attente par artefact (ADR-009) ;
   - écrire le cache Gradle depuis chaque branche : le stockage des caches est limité à 10 Go et déjà partagé avec le NDK, Rust et l'émulateur, et les branches `claude/…` n'en profiteraient pas.
+
+## ADR-220 — Mode nuit rouge : un filtre de couleur sur chaque fenêtre, la carte en TextureView pendant le rouge
+
+- **Date / statut** : 2026-12-13 — Accepté (session de codage P41 interface, P41.16 ; conception validée par l'utilisateur, `docs/specs/red-night-mode.md` § 3.2 et § 5.1, plage d'ADR 220 à 229 donnée par la session maître).
+- **Contexte** : le rouge doit toucher chaque pixel que dessine ToolMap (carte, traces, icônes, 49 couleurs écrites en dur, 367 dessins vectoriels) : un oubli suffit à défaire la vision de nuit.
+- **Décision** : `RedNightWindow()` (`ui/theme/RedNightWindow.kt`) pose sur la vue racine de sa fenêtre une couche matérielle dont le `Paint` porte la matrice `RedNight.MATRIX` de `:core` (`R' = 0,2126 R + 0,7152 G + 0,0722 B`, `G' = B' = 0`). Elle est appelée dans l'activité et dans chaque enveloppe de fenêtre (ADR-221). La `MapView` est créée avec `MapLibreMapOptions.textureMode(true)` pendant le rouge seulement (elle est dessinée avec les autres vues et prend le filtre) ; changer de mode recrée la vue et son `MapController` (caméra gardée par le modèle de vue, position par `keptLocation`). L'aperçu de l'appareil photo du scanner passe en `ImplementationMode.COMPATIBLE` pendant le rouge.
+- **Conséquences** : la carte se recharge (≈ 1 s) à l'allumage et à l'extinction du rouge ; le coût de la TextureView et de la couche hors écran reste à mesurer (P41.16.7). Ce que dessine le système (barres, clavier, feuille de partage, choix de fichiers, notifications, `Toast`) reste hors du rouge (dit dans l'aide).
+- **Alternatives rejetées** : un thème rouge avec tuiles, style et icônes recolorés (T2 : oublis inévitables) ; un post-traitement OpenGL dans MapLibre (T4 : code natif de plus). Repli prévu si la TextureView coûte trop : T3 (tuiles recolorées par le moteur natif), par un nouvel ADR.
+
+## ADR-221 — Les fenêtres de Compose ne s'ouvrent que par les enveloppes de `ui/theme`
+
+- **Date / statut** : 2026-12-13 — Accepté (P41.16.3, `red-night-mode.md` § 3.3 et § 5.2).
+- **Décision** : `AlertDialog`, `DropdownMenu` (`Controls.kt`), `ModalBottomSheet`, `Dialog` et `Popup` (`Windows.kt`) ont des enveloppes de même signature que Material et Compose, qui appellent `RedNightWindow()` dans le contenu de leur fenêtre. Les 17 fichiers à feuilles, les 4 écrans du mode « Opération » (qui importaient l'`AlertDialog` et le `DropdownMenu` de Material), `ShareScreen` et `MapOverlays` passent par elles. `WindowWrappersTest` (`:core`, dans `./gradlew check`) refuse tout import ou appel qualifié des fonctions de Material ou de Compose hors de `ui/theme`, et vérifie que chaque enveloppe appelle `RedNightWindow()`.
+- **Conséquences** : les dialogues et menus du mode « Opération » prennent le style « Crête » des autres (fond `popup`, sans teinte d'élévation).
+- **Alternatives rejetées** : poser le filtre à la main dans chaque écran (oublis) ; un `WindowManager` intercepté (API cachée).
+
+## ADR-222 — Pendant le rouge, les cartes raster en négatif et les traces en trait clair
+
+- **Date / statut** : 2026-12-13 — Accepté (P41.16.1 et P41.16.4, réponse 1 b de l'utilisateur, § 3.5 et § 5.3).
+- **Décision** : `StackToStyle.desired(…, negative = true)` retourne la plage de luminosité de chaque calque (`1 − min`, `1 − max` : `raster-brightness-min` 1 et `-max` 0 pour une carte ordinaire, quel que soit `nightPercent`) ; une tuile composée par les modes de fusion reçoit 1 et 0 comme les autres ; le fond du style (`bg`) passe en noir ; `TrackOverlay.applyRed` dessine les traces en blanc sur une bordure noire à 55 %. MapLibre accepte une plage inversée (déjà utilisée par « Inverser » d'un calque) : pas besoin du repli par l'intercepteur.
+- **Conséquences** : l'ombrage du relief s'inverse ; les couleurs des traces ne se lisent plus (voulu, A7) ; un calque déjà inversé par l'utilisateur revient à son positif.
+
+## ADR-223 — Pendant le rouge, la palette sombre, sans retouche de couleur
+
+- **Date / statut** : 2026-12-13 — Accepté (P41.16.2, réponse 12 b, § 3.8 et § 5.4).
+- **Décision** : `ToolMapTheme(darkTheme = thème sombre || rouge)`, sans recréer l'activité ; les couleurs du thème sombre ne changent pas ; la luminosité de la fenêtre suit `redBrightness` (`null` = celle du téléphone) ; les barres du téléphone sont masquées sur tous les écrans pendant le rouge (réponse 4 a).
+
+## ADR-224 — Le rouge ne change jamais seul
+
+- **Date / statut** : 2026-12-13 — Accepté (réponse 3 d, § 3.7 et § 5.5).
+- **Décision** : ni l'heure ni le soleil n'allument ou n'éteignent le rouge : il reste tel que l'interrupteur « Mode nuit » du menu l'a laissé, d'un lancement à l'autre (`MapDisplaySettings.nightMode` et `nightKind`, « Tout en rouge » par défaut).

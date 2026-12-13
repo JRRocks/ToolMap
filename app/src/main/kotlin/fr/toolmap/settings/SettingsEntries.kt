@@ -19,6 +19,7 @@ import fr.toolmap.R
 import fr.toolmap.core.geo.CoordinateSystem
 import fr.toolmap.core.geo.TileSharpness
 import fr.toolmap.core.geo.ZoomMapping
+import fr.toolmap.core.night.RedNight
 import fr.toolmap.core.print.GridKind
 import fr.toolmap.core.route.GoToRules
 import fr.toolmap.core.settings.AltitudeMode
@@ -32,6 +33,7 @@ import fr.toolmap.core.settings.InfoBoxBackground
 import fr.toolmap.core.settings.InfoBoxSize
 import fr.toolmap.core.settings.LongPressAction
 import fr.toolmap.core.settings.MapDisplaySettings
+import fr.toolmap.core.settings.NightKind
 import fr.toolmap.core.settings.NorthReference
 import fr.toolmap.core.settings.PlacemarkSettings
 import fr.toolmap.core.settings.PlacemarkSize
@@ -209,16 +211,8 @@ private fun displayEntries(
             short = { it.shortRes() },
             full = { it.labelRes() },
         ) { v -> vm.update { it.copy(theme = v) } },
-        // « Mode nuit de la carte » (F14, ADR-067): how much the night mode darkens; its switch is in the main menu.
-        sliderEntry(
-            icon = SettingsIcons.Bedtime,
-            title = R.string.settings_night_map,
-            hint = R.string.settings_night_map_hint,
-            value = settings.maps.nightPercent,
-            range = MapDisplaySettings.MIN_NIGHT_PERCENT..MapDisplaySettings.MAX_NIGHT_PERCENT,
-            step = MapDisplaySettings.NIGHT_STEP_PERCENT,
-            label = { stringResource(R.string.settings_night_intensity, it) },
-        ) { p -> vm.update { it.copy(maps = it.maps.copy(nightPercent = p)) } },
+        // « Mode nuit » (F14, ADR-067, P41.16): what the switch of the main menu does, and its one slider.
+        nightEntry(settings, vm),
         switchEntry(SettingsIcons.Palette, R.string.settings_dynamic_color, settings.wallpaperColors) { on ->
             vm.update { it.copy(wallpaperColors = on) }
         },
@@ -733,6 +727,63 @@ private fun switchEntry(
     val name = stringResource(title)
     val help = hint?.let { stringResource(it) }
     return SettingEntry(title, listOfNotNull(name, help)) { SwitchRow(icon, name, help, checked, onChange) }
+}
+
+/**
+ * « Mode nuit » (P41.16, `docs/specs/red-night-mode.md` § 3.8): « Carte sombre » or « Tout en rouge », and the slider
+ * of the chosen kind only: the darkening of the map, or the brightness of the screen while red (all the way right:
+ * the phone's own).
+ */
+@Composable
+private fun nightEntry(
+    settings: AppSettings,
+    vm: SettingsViewModel,
+): SettingEntry {
+    val name = stringResource(R.string.settings_night_mode)
+    val hint = stringResource(R.string.settings_night_mode_hint)
+    val kinds = listOf(NightKind.DARK_MAP, NightKind.RED)
+    val names = listOf(stringResource(R.string.settings_night_dark_map), stringResource(R.string.settings_night_red))
+    val sliders =
+        listOf(
+            stringResource(R.string.settings_night_darkening_word),
+            stringResource(R.string.settings_red_brightness_word),
+        )
+    val maps = settings.maps
+    return SettingEntry(R.string.settings_night_mode, listOf(name, hint) + names + sliders) {
+        NightModeRow(
+            icon = SettingsIcons.Bedtime,
+            title = name,
+            subtitle = hint,
+            kinds = names,
+            selected = kinds.indexOf(maps.nightKind),
+            onSelect = { i -> vm.update { it.copy(maps = it.maps.copy(nightKind = kinds[i])) } },
+        ) {
+            if (maps.nightKind == NightKind.RED) {
+                StepSlider(
+                    value = maps.redBrightness ?: RedNight.MAX_PERCENT,
+                    range = 0..RedNight.MAX_PERCENT,
+                    step = RedNight.BRIGHTNESS_STEP,
+                    label = { v ->
+                        if (v >= RedNight.MAX_PERCENT) {
+                            stringResource(R.string.settings_red_brightness_phone)
+                        } else {
+                            stringResource(R.string.settings_red_brightness, v)
+                        }
+                    },
+                ) { v ->
+                    val chosen = v.takeIf { it < RedNight.MAX_PERCENT }
+                    vm.update { it.copy(maps = it.maps.copy(redBrightness = chosen)) }
+                }
+            } else {
+                StepSlider(
+                    value = maps.nightPercent,
+                    range = MapDisplaySettings.MIN_NIGHT_PERCENT..MapDisplaySettings.MAX_NIGHT_PERCENT,
+                    step = MapDisplaySettings.NIGHT_STEP_PERCENT,
+                    label = { stringResource(R.string.menu_night_mode_sub, it) },
+                ) { p -> vm.update { it.copy(maps = it.maps.copy(nightPercent = p)) } }
+            }
+        }
+    }
 }
 
 /** A choice of two or three options on a segmented button, [short] naming the segments, [full] the second line. */
