@@ -51,6 +51,18 @@ class AvalancheMapViewModel
             settings.update { it.copy(avalanche = it.avalanche.copy(minSlope = slope)) }
         }
 
+        /**
+         * « Bulletins d'avalanche » is on (P41.1.8.3): « Selon le bulletin » and « Neige du bulletin » are offered on the
+         * layers of the user, with or without a key (spec § 5.3).
+         */
+        val enabled: StateFlow<Boolean> =
+            settings.settings
+                .map { it.avalanche.enabled }
+                .stateIn(viewModelScope, SharingStarted.Eagerly, settings.settings.value.avalanche.enabled)
+
+        /** A key is set: without one, turning on a setting that follows the bulletin opens Réglages ▸ Avalanche. */
+        val hasKey: Boolean get() = settings.settings.value.avalanche.hasKey
+
         private val mutableIntro = MutableStateFlow(false)
 
         /** The window of the first activation of the risk layer is open (P41.1.7.5.5); kept while its bulletin is read. */

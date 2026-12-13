@@ -120,6 +120,8 @@ internal fun LayerSheet(
     riskLine: RiskSheetLine? = null,
     /** « Pente minimale », on the sheet of the risk layer only (P41.1.7.5.4). */
     minSlopeLine: MinSlopeLine? = null,
+    /** « Selon le bulletin », on the sheet of IGN Pentes while the bulletins are on (P41.1.8.3). */
+    onBulletinOpacity: ((Boolean) -> Unit)? = null,
 ) {
     val rest = Modifier.alpha(fade.shown)
     StateBlock(layer, name, thumbnails, currentZoom, onVisible, rest)
@@ -151,6 +153,19 @@ internal fun LayerSheet(
     }
     HorizontalDivider(rest, color = MaterialTheme.colorScheme.outlineVariant)
     Column(rest) {
+        if (onBulletinOpacity != null) {
+            // Under the opacity it changes (aperçu `15-fiche`): 75 % or 55 % on the aspects of the bulletin, the
+            // layer's own opacity elsewhere.
+            MenuRow(
+                label = stringResource(R.string.maps_follow_bulletin),
+                icon = Icons.Filled.Warning,
+                subtitle = stringResource(R.string.maps_follow_bulletin_sub, percentOf(layer.opacity)),
+                switchOn = layer.bulletinOpacity,
+                switchEnd = 8.dp,
+                onClick = { onBulletinOpacity(!layer.bulletinOpacity) },
+            )
+            RowDivider()
+        }
         MenuRow(
             label = stringResource(R.string.maps_layer_conditions),
             icon = MapsIcons.Tune,

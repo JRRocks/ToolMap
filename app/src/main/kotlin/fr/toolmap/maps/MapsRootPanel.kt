@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.toolmap.R
+import fr.toolmap.core.avalanche.BulletinTargets
 import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.layers.FavoriteChange
 import fr.toolmap.core.layers.FavoriteChanges
@@ -137,6 +138,8 @@ fun MapsRootPanel(
     /** The bulletin line of the sheet of the risk layer, when the massif at the centre has a valid bulletin. */
     riskLine: RiskSheetLine? = null,
     minSlopeLine: MinSlopeLine? = null,
+    /** « Selon le bulletin » of the sheet of IGN Pentes (P41.1.8.3); null while the bulletins are off. */
+    onBulletinOpacity: ((layerId: String, on: Boolean) -> Unit)? = null,
 ) {
     val favorites by vm.favorites.collectAsStateWithLifecycle()
     val hiddenBuiltins by vm.hiddenBuiltins.collectAsStateWithLifecycle()
@@ -233,6 +236,10 @@ fun MapsRootPanel(
                 fade = fade,
                 riskLine = riskLine?.takeIf { layers[sheet].sourceId == RiskLayer.SOURCE_ID },
                 minSlopeLine = minSlopeLine?.takeIf { layers[sheet].sourceId == RiskLayer.SOURCE_ID },
+                onBulletinOpacity =
+                    onBulletinOpacity
+                        ?.takeIf { layers[sheet].sourceId == BulletinTargets.IGN_SLOPES }
+                        ?.let { change -> { on: Boolean -> change(layers[sheet].id, on) } },
             )
         } else if (offlinePage) {
             val jobs by maps.jobs.collectAsStateWithLifecycle()
@@ -439,6 +446,7 @@ private fun LayerSheetContent(
     fade: PanelFade,
     riskLine: RiskSheetLine?,
     minSlopeLine: MinSlopeLine?,
+    onBulletinOpacity: ((Boolean) -> Unit)?,
 ) {
     var typing by remember(layer.id) { mutableStateOf(false) }
     var details by remember(layer.id) { mutableStateOf(false) }
@@ -461,6 +469,7 @@ private fun LayerSheetContent(
         onDown = { vm.moveLayerDown(layer.id) },
         riskLine = riskLine,
         minSlopeLine = minSlopeLine,
+        onBulletinOpacity = onBulletinOpacity,
         more =
             MoreActions(
                 forced = isForced,

@@ -35,8 +35,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import fr.toolmap.R
 import fr.toolmap.core.geo.Navigation
 import fr.toolmap.core.layers.ElevationBar
@@ -84,6 +90,11 @@ fun DisplayConditionsPanel(
     onAspects: (aspects: Int) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    /** « Neige du bulletin » is offered by « Ajouter une condition »: the bulletins are on (P41.1.8.3, spec § 4.4). */
+    snowOffered: Boolean = false,
+    /** The bulletin of the massif at the centre, said under « Neige du bulletin »; null without a valid one. */
+    snowBulletin: SnowBulletin? = null,
+    onSnowLine: (on: Boolean) -> Unit = {},
 ) {
     // What the bars show while a finger moves them; the layer itself changes when it lifts.
     val zoomBar = ZoomBar.rangeOf(layer.displayMinZoom, layer.displayMaxZoom)
@@ -288,11 +299,14 @@ fun DisplayConditionsPanel(
                         }
                     }
                 }
-                if (!showSlope || !showAspects) {
+                if (layer.displaySnowLine) SnowLine(layer, snowBulletin, onRemove = { onSnowLine(false) })
+                val offerSnow = snowOffered && !layer.displaySnowLine
+                if (!showSlope || !showAspects || offerSnow) {
                     AddCondition(
                         slope = !showSlope,
                         aspects = !showAspects,
-                        onAdd = { added = added + it },
+                        snow = offerSnow,
+                        onAdd = { if (it == Added.SNOW) onSnowLine(true) else added = added + it },
                     )
                 }
                 // ET / OU changes the drawing only when both a zoom range and another condition are set.
@@ -364,16 +378,102 @@ fun DisplayConditionsPanel(
 private enum class Typed { ZOOM, ELEVATION, SLOPE }
 
 /** A condition line added by « Ajouter une condition » (P41.1). */
-private enum class Added { SLOPE, ASPECTS }
+private enum class Added { SLOPE, ASPECTS, SNOW }
 
 /**
- * « Ajouter une condition » and its menu anchored on it (preview `02-A-ajout`): the conditions not shown yet. Zone,
- * Saison and Neige du bulletin join it with their own tasks (P41.2, P41.1.6).
+ * What the bulletin of the massif at the centre of the map says of the snow (P41.1.8.3, aperçu `09-neige-propose`):
+ * [massif] (« Mont-Blanc »), the [day] it was issued (« 8 déc. ») and its snow lines, north and south (m, `null` when
+ * not given).
+ */
+class SnowBulletin(
+    val massif: String,
+    val day: String,
+    val north: Int?,
+    val south: Int?,
+)
+
+/**
+ * « Neige du bulletin » (aperçu `09-neige-propose`): its name, the pill « limite du jour » (no pencil: nothing is typed,
+ * as for the aspects, « Pente 22 »), ✕, then what the bulletin at the centre says and what stands in for it without one.
+ */
+@Composable
+private fun SnowLine(
+    layer: LayerConfig,
+    bulletin: SnowBulletin?,
+    onRemove: () -> Unit,
+) {
+    val label = stringResource(R.string.cond_section_snow)
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 8.dp)) {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = muted)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ValuePill(stringResource(R.string.cond_snow_pill), label, onClick = null)
+            Spacer(Modifier.weight(1f))
+            IconButton(onClick = onRemove) {
+                Icon(
+                    Icons.Filled.Close,
+                    contentDescription = stringResource(R.string.cond_remove, label),
+                    tint = muted,
+                )
+            }
+        }
+        Text(
+            snowText(layer, bulletin),
+            // The size of the aperçu: no letter spacing, 17 sp a line.
+            style = MaterialTheme.typography.bodyMedium.copy(letterSpacing = 0.sp, lineHeight = 17.sp),
+            color = muted,
+            modifier = Modifier.padding(end = 12.dp),
+        )
+    }
+}
+
+/** « Mont-Blanc, 8 déc. : dès 1400 m au nord, … Sans bulletin valable : l'altitude ci-dessus, dès 1550 m. » */
+@Composable
+internal fun snowText(
+    layer: LayerConfig,
+    bulletin: SnowBulletin?,
+): AnnotatedString {
+    val fallback =
+        layer.displayMinElevation?.let { stringResource(R.string.cond_snow_fallback, it) }
+            ?: stringResource(R.string.cond_snow_fallback_all)
+    if (bulletin == null) return AnnotatedString(stringResource(R.string.cond_snow_no_bulletin) + " " + fallback)
+    val north = bulletin.north
+    val south = bulletin.south
+    val limits =
+        when {
+            north != null && south != null -> {
+                stringResource(R.string.cond_snow_both, north, south, ((north + south) / 2.0).roundToInt())
+            }
+
+            north != null || south != null -> {
+                stringResource(R.string.cond_snow_one, north ?: south ?: 0)
+            }
+
+            else -> {
+                stringResource(R.string.cond_snow_none)
+            }
+        }
+    val head = stringResource(R.string.cond_snow_head, bulletin.massif, bulletin.day)
+    return buildAnnotatedString {
+        withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)) {
+            append(head)
+        }
+        append(" ")
+        append(limits)
+        append(" ")
+        append(fallback)
+    }
+}
+
+/**
+ * « Ajouter une condition » and its menu anchored on it (preview `02-A-ajout`): the conditions not shown yet; Neige du
+ * bulletin only while the bulletins are on (P41.1.8.3). Zone and Saison join it with P41.2.
  */
 @Composable
 private fun AddCondition(
     slope: Boolean,
     aspects: Boolean,
+    snow: Boolean,
     onAdd: (Added) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -402,6 +502,16 @@ private fun AddCondition(
                 ) {
                     open = false
                     onAdd(Added.ASPECTS)
+                }
+            }
+            if (snow) {
+                AddItem(
+                    title = stringResource(R.string.cond_section_snow),
+                    subtitle = stringResource(R.string.cond_add_snow_sub),
+                    icon = { Icon(SettingsIcons.AcUnit, contentDescription = null) },
+                ) {
+                    open = false
+                    onAdd(Added.SNOW)
                 }
             }
         }

@@ -756,6 +756,11 @@ CC BY 4.0), Autriche et Bavière (`static.lawinen-warnung.eu`), Italie AINEVA (`
   255 par pixel, multiplié dans le masque du calque). L'intercepteur lit le voisinage (gradient de Horn) et les
   massifs de la tuile pour tout calque qui suit le bulletin, même sans autre condition et aux zooms où il serait
   entier. En Kotlin seul pour l'instant (pas encore dans le moteur natif).
+- Codé (P41.1.8.3) : ligne « Selon le bulletin » de la fiche d'IGN Pentes (`ign-pentes`) et condition « Neige du
+  bulletin » du panneau, proposées tant que l'interrupteur « Bulletins d'avalanche » est allumé, avec ou sans clé
+  (§ 5.3 ; sans clé, les allumer ouvre aussi Réglages ▸ Avalanche). La ligne du panneau dit le bulletin du massif du
+  centre de la carte. Tout calque visible qui suit le bulletin fait télécharger les bulletins des massifs à l'écran,
+  comme la couche de risque (`BulletinTargets.needs`).
 
 ### 5.10 Les couleurs (Q3)
 

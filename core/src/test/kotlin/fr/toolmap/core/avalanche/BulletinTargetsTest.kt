@@ -20,6 +20,21 @@ class BulletinTargetsTest {
     }
 
     @Test
+    fun `a layer that follows the bulletin needs it, without the banner of the risk layer`() {
+        val stack = LayerStack().add("osm").add(BulletinTargets.IGN_SLOPES)
+        assertFalse(BulletinTargets.needs(stack))
+        val following = stack.setBulletinOpacity("l2", true)
+        assertTrue(following.layers[1].bulletinOpacity)
+        assertTrue(BulletinTargets.needs(following))
+        assertFalse(BulletinTargets.follows(following))
+        assertFalse(BulletinTargets.needs(following.setVisible("l2", false)))
+        val snow = stack.setSnowLine("l1", true)
+        assertTrue(snow.layers[0].displaySnowLine)
+        assertTrue(BulletinTargets.needs(snow))
+        assertTrue(BulletinTargets.needs(LayerStack().add(RiskLayer.SOURCE_ID)))
+    }
+
+    @Test
     fun `the massifs on a screen of Chamonix, none on a screen of Paris`() {
         val chamonix = BulletinTargets.inBox(france, 45.88, 6.82, 45.96, 6.92)
         assertTrue(3 in chamonix, chamonix.toString())

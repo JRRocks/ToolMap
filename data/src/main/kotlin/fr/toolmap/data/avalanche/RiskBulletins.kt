@@ -8,6 +8,7 @@ import fr.toolmap.core.avalanche.MassifLabels
 import fr.toolmap.core.avalanche.MassifMap
 import fr.toolmap.core.avalanche.RiskLevels
 import fr.toolmap.core.avalanche.RiskSummary
+import fr.toolmap.core.avalanche.SnowCover
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.layers.LayerStack
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,7 +56,7 @@ class RiskBulletins(
     ): BulletinRepository.Refresh {
         val avalanche = settings()
         // Without bulletins or a key nothing is marked asked: they are asked as soon as the key is there.
-        if (!BulletinTargets.follows(stack) || !avalanche.enabled ||
+        if (!BulletinTargets.needs(stack) || !avalanche.enabled ||
             !avalanche.hasKey
         ) {
             return BulletinRepository.Refresh()
@@ -102,6 +103,8 @@ class RiskBulletins(
         val massif: Int,
         val summary: RiskSummary?,
         val expired: LocalDateTime? = null,
+        /** The snow cover of the valid bulletin (« Neige du bulletin », P41.1.8.3); null without one. */
+        val snow: SnowCover? = null,
     )
 
     /**
@@ -113,9 +116,10 @@ class RiskBulletins(
         lon: Double,
     ): Centre? {
         val massif = massifs().massifAt(lat, lon) ?: return null
-        val summary = repository.forMapNow(massif.number)?.let(RiskSummary::of)
+        val bulletin = repository.forMapNow(massif.number)
+        val summary = bulletin?.let(RiskSummary::of)
         val expired = if (summary == null) repository.newestNow(massif.number)?.issued else null
-        return Centre(massif.number, summary, expired)
+        return Centre(massif.number, summary, expired, bulletin?.snow)
     }
 
     /** The massif under [lat], [lon] (a tap on the map opens its bulletin), null outside every massif. */

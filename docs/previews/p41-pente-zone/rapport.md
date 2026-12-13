@@ -2333,4 +2333,50 @@ condition de pente.
 - Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
   erreur de version.
 
-Code prêt pour l'essai : P41.1.1 à P41.1.7, P41.1.8.1 et P41.1.8.2, réponse « Pente 22 » (commit de cette section)
+## 51. Code, 2026-12-13 : P41.1.8.3, « Selon le bulletin » et « Neige du bulletin » à l'écran
+
+**Fait** :
+
+- Fiche d'IGN Pentes : la ligne « Selon le bulletin » sous l'opacité (aperçu `15-fiche`), « Opacité 75 % ou 55 % sur
+  les versants du bulletin, 30 % ailleurs » (le dernier chiffre suit l'opacité du calque) et son interrupteur.
+- Panneau des conditions : « Neige du bulletin » (« au-dessus de la limite du jour ») dans « Ajouter une condition »
+  (aperçu `02-A-ajout`) ; la ligne (aperçu `09-neige-propose`) porte la pastille « limite du jour », ✕, et dit le
+  bulletin du massif du centre de la carte : « Mont-Blanc, 8 déc. : dès 1400 m au nord, 1800 m au sud, 1600 m à l'est
+  et à l'ouest. Sans bulletin valable : l'altitude ci-dessus, dès 1550 m. »
+- Les deux sont proposées tant que l'interrupteur « Bulletins d'avalanche » est allumé, avec ou sans clé (spec
+  § 5.3) ; sans clé, les allumer ouvre aussi Réglages ▸ Avalanche, comme « Afficher » de la première activation.
+- Un calque visible qui suit le bulletin fait télécharger les bulletins des massifs à l'écran, comme la couche de
+  risque ; il ne montre pas pour autant le bandeau de la couche de risque (le sien : P41.1.8.4).
+
+Comparaison, aperçu à gauche, code à droite : `rendus/51-fiche-selon-bulletin.png`,
+`rendus/51-neige-du-bulletin.png`. Mêmes lignes, mêmes textes, même place. Le vert des aperçus marque ce qui est
+nouveau, il n'est pas dans l'application ; la vignette de la carte manque dans le rendu (pas de réseau dans les tests) ;
+le texte de la neige passe à la ligne un mot plus tôt (polices plus larges dans le rendu de Robolectric).
+
+**Écarts, sans question** (textes absents des aperçus, écrits sur le modèle de celui de `09-neige-propose`) :
+
+- Une seule limite dans le bulletin : « dès 1800 m sur tous les versants. » ; aucune : « Pas de limite de neige dans
+  le bulletin. »
+- Pas de bulletin valable au centre : « Pas de bulletin valable au centre de la carte. Sans bulletin valable :
+  l'altitude ci-dessus, dès 1550 m. » ; un calque sans altitude basse : « … l'altitude ci-dessus, toutes altitudes. »
+- `MapScreen` : le bloc « Cartes et calques » est sorti dans sa propre fonction (sans effet visible) ; la méthode
+  dépassait la taille que la JVM permet.
+
+**Question pour l'utilisateur, non bloquante** : la pastille « limite du jour » porte un crayon dans l'aperçu
+`09-neige-propose`, mais rien ne s'y saisit (la limite est celle du bulletin).
+
+- Recommandé (codé) : pas de crayon, et la pastille ne s'ouvre pas, comme celle de l'orientation (« Pente 22 »,
+  réponse a : une pastille sans rien derrière ne porte pas de crayon).
+- Autre choix : le crayon, qui ouvrirait la feuille du bulletin du massif du centre (où sont les limites de neige).
+
+**Vérifié** :
+
+- `BulletinLayersTest` (8/0) : textes et interrupteur de « Selon le bulletin », absente quand les bulletins sont
+  éteints ; « Neige du bulletin » proposée seulement bulletins allumés, ajoutée par le menu, retirée par ✕ ; textes
+  avec et sans bulletin au centre.
+- `BulletinTargetsTest` (5/0) : un calque qui suit le bulletin le demande, sans le bandeau de la couche de risque ;
+  `RiskLayerSheetTest` (4/0), `DisplayConditionsTypingTest` (4/0) inchangés.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
+  erreur de version. Capture de l'émulateur : à faire à l'essai (pas d'émulateur dans la session cloud).
+
+Code prêt pour l'essai : P41.1.1 à P41.1.7, P41.1.8.1 à P41.1.8.3, réponse « Pente 22 » (commit de cette section)

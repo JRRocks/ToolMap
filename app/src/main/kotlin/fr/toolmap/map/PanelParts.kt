@@ -343,6 +343,8 @@ internal fun MenuRow(
     subtitleDot: Color? = null,
     /** The [subtitle] on one line, cut by « … » (the conditions of a layer, P41.1). */
     subtitleOneLine: Boolean = false,
+    /** More room after the switch: 16 dp from the edge in all, as the switch of a layer's sheet (P41.1.8.3). */
+    switchEnd: Dp = 0.dp,
     onClick: () -> Unit,
 ) {
     val color =
@@ -409,7 +411,12 @@ internal fun MenuRow(
                 }
             }
         }
-        if (switchOn != null) PanelSwitch(checked = switchOn) else trailing?.invoke()
+        if (switchOn != null) {
+            PanelSwitch(checked = switchOn)
+            if (switchEnd > 0.dp) Spacer(Modifier.width(switchEnd))
+        } else {
+            trailing?.invoke()
+        }
     }
 }
 

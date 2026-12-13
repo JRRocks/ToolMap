@@ -1928,6 +1928,9 @@
   <string name="risk_intro_link">bulletin complet</string>
   <string name="risk_intro_show">Afficher</string>
   <string name="maps_min_slope_sub">%1$d° · les pentes plus douces restent sans couleur</string>
+  <!-- P41.1.8.3: « Selon le bulletin » on the sheet of IGN Pentes (aperçu 15-fiche); %1$d is the layer's opacity. -->
+  <string name="maps_follow_bulletin">Selon le bulletin</string>
+  <string name="maps_follow_bulletin_sub">Opacité 75\u00A0%% ou 55\u00A0%% sur les versants du bulletin, %1$d\u00A0%% ailleurs</string>
   <string name="min_slope_text">Les pentes plus douces restent sans couleur, quel que soit le bulletin.</string>
   <string name="min_slope_value">%1$d°</string>
   <string name="min_slope_help">Un pas de 1° · %1$d° par défaut</string>
@@ -2450,6 +2453,18 @@
   <string name="cond_add">Ajouter une condition</string>
   <string name="cond_add_slope_sub">de 0° à 60° et +</string>
   <string name="cond_add_aspect_sub">les 8 versants</string>
+  <!-- P41.1.8.3: « Neige du bulletin » of the panel (aperçus 02-A-ajout, 09-neige-propose). -->
+  <string name="cond_section_snow">Neige du bulletin</string>
+  <string name="cond_add_snow_sub">au-dessus de la limite du jour</string>
+  <string name="cond_snow_pill">limite du jour</string>
+  <!-- %1$s massif, %2$s day (« 8 déc. »): the bold head of the line. -->
+  <string name="cond_snow_head">%1$s, %2$s\u00A0:</string>
+  <string name="cond_snow_both">dès %1$d\u00A0m au nord, %2$d\u00A0m au sud, %3$d\u00A0m à l\'est et à l\'ouest.</string>
+  <string name="cond_snow_one">dès %1$d\u00A0m sur tous les versants.</string>
+  <string name="cond_snow_none">Pas de limite de neige dans le bulletin.</string>
+  <string name="cond_snow_no_bulletin">Pas de bulletin valable au centre de la carte.</string>
+  <string name="cond_snow_fallback">Sans bulletin valable\u00A0: l\'altitude ci-dessus, dès %1$d\u00A0m.</string>
+  <string name="cond_snow_fallback_all">Sans bulletin valable\u00A0: l\'altitude ci-dessus, toutes altitudes.</string>
   <string name="cond_remove">Retirer la condition %1$s</string>
   <string name="cond_short_slope_all">toutes</string>
   <string name="cond_short_slope_from">dès %1$d°</string>

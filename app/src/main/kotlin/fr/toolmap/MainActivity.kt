@@ -467,6 +467,10 @@ class MainActivity : ComponentActivity() {
                                         settingsViewModel.openList()
                                         open(Screen.SETTINGS)
                                     },
+                                    onOpenAvalancheSettings = {
+                                        settingsViewModel.open(SettingsCategory.AVALANCHE)
+                                        open(Screen.SETTINGS)
+                                    },
                                     onOpenShareApp = { open(Screen.SHARE_APP) },
                                     onOpenAbout = { section ->
                                         helpSection = section

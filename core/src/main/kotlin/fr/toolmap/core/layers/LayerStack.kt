@@ -129,6 +129,18 @@ data class LayerStack(
         aspects: Int,
     ): LayerStack = update(id) { it.copy(displayAspects = aspects and TerrainMask.ALL_ASPECTS) }
 
+    /** « Neige du bulletin » of layer [id] (P41.1.8): its lower bound is the snow line of the bulletin. */
+    fun setSnowLine(
+        id: String,
+        on: Boolean,
+    ): LayerStack = update(id) { it.copy(displaySnowLine = on) }
+
+    /** « Selon le bulletin » of layer [id] (P41.1.8): the bulletin sets its opacity, aspect by aspect. */
+    fun setBulletinOpacity(
+        id: String,
+        on: Boolean,
+    ): LayerStack = update(id) { it.copy(bulletinOpacity = on) }
+
     fun setAdjustments(
         id: String,
         contrast: Float,

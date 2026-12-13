@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.8.3] « Selon le bulletin » et « Neige du bulletin » à l'écran
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : régler à l'écran les calques qui suivent le bulletin : ligne de la fiche d'IGN Pentes, condition du panneau.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - Fiche d'IGN Pentes : « Selon le bulletin » sous l'opacité, interrupteur ; panneau des conditions : « Neige du bulletin » dans « Ajouter une condition », ligne avec « limite du jour », ✕ et le bulletin du massif du centre.
+  - Proposées tant que « Bulletins d'avalanche » est allumé ; sans clé, les allumer ouvre aussi Réglages ▸ Avalanche. Tout calque qui suit le bulletin fait télécharger les bulletins à l'écran (`BulletinTargets.needs`).
+  - `MapScreen` : le bloc « Cartes et calques » sorti dans `MapsRootLayer` (la méthode dépassait la taille permise par la JVM).
+- **Aperçu validé** : `15-fiche` et `09-neige-propose` (conception, rapport § 26) ; rendus comparés : `rendus/51-fiche-selon-bulletin.png`, `rendus/51-neige-du-bulletin.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `BulletinLayersTest` (8/0), `BulletinTargetsTest` (5/0), `RiskLayerSheetTest` (4/0), `DisplayConditionsTypingTest` (4/0) ; `./gradlew check assembleDebug` : rapport § 51.
+- **Problèmes / dette technique** : pastille « limite du jour » sans crayon (question non bloquante, rapport § 51) ; capture de l'émulateur à faire à l'essai.
+- **Prochaine étape recommandée** : P41.1.8.4.
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.8.2] Calques selon le bulletin : dessin des tuiles
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : dessiner les tuiles d'un calque qui suit le bulletin : limite de neige selon le versant, opacités selon les versants marqués.

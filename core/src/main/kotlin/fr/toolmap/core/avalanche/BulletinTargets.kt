@@ -19,8 +19,20 @@ object BulletinTargets {
 
     private const val METERS_PER_DEGREE = 111_320.0
 
+    /** « IGN Pentes (montagne) »: its sheet offers « Selon le bulletin » (spec § 5.9). */
+    const val IGN_SLOPES = "ign-pentes"
+
+    /** « SnowBase Map », drawn above the snow line of the bulletin in « Rando Hiver » (spec § 5.9). */
+    const val SNOWBASE = "OSMSNOWM"
+
     /** Whether [stack] shows a layer that follows the bulletin: the risk layer, visible. */
     fun follows(stack: LayerStack): Boolean = stack.layers.any { it.visible && it.sourceId == RiskLayer.SOURCE_ID }
+
+    /**
+     * Whether [stack] needs the bulletins of the massifs on screen: the risk layer, or a layer of the user that follows
+     * them (« Neige du bulletin », « Selon le bulletin », P41.1.8), visible.
+     */
+    fun needs(stack: LayerStack): Boolean = stack.layers.any { it.visible && it.followsBulletin } || follows(stack)
 
     /** The massifs that meet the box (degrees). */
     fun inBox(

@@ -232,6 +232,16 @@ class MapViewModel
             aspects: Int,
         ) = mutableState.update { it.withStack(it.stack.setAspects(id, aspects)) }
 
+        fun setSnowLine(
+            id: String,
+            on: Boolean,
+        ) = mutableState.update { it.withStack(it.stack.setSnowLine(id, on)) }
+
+        fun setBulletinOpacity(
+            id: String,
+            on: Boolean,
+        ) = mutableState.update { it.withStack(it.stack.setBulletinOpacity(id, on)) }
+
         /** Replaces the layer stack with [workspace]; layers whose map is not available here are left out. */
         fun applyWorkspace(workspace: Workspace) {
             // A map hidden from the list (F3) is left out like a missing one: « Cartes indisponibles ignorées ».
