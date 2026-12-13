@@ -2,10 +2,13 @@ package fr.toolmap.draw
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -18,7 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import fr.toolmap.R
 import fr.toolmap.share.alertColors
 import fr.toolmap.ui.theme.Button
@@ -82,11 +87,28 @@ fun RouteQuietCard(
         colors = CardDefaults.cardColors(containerColor = colors.container, contentColor = colors.content),
         modifier = modifier.fillMaxWidth(),
     ) {
-        Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Icon(painterResource(R.drawable.ic_wp_animal), contentDescription = null, modifier = Modifier.size(24.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(title, style = MaterialTheme.typography.titleMedium)
-                for (line in lines) Text(line, style = MaterialTheme.typography.bodySmall)
+        // Compact, as in the aperçus (≈ 95 dp for a title, a line and a button: titleSmall, bodySmall without its
+        // letter spacing, 34 dp pills): the panel stays low over the map.
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(painterResource(R.drawable.ic_wp_animal), contentDescription = null, modifier = Modifier.size(20.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                for (line in lines) {
+                    Text(
+                        line,
+                        style = MaterialTheme.typography.bodySmall.copy(letterSpacing = 0.sp),
+                        maxLines = LINE_MAX,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -94,6 +116,9 @@ fun RouteQuietCard(
                     if (avoid) {
                         Button(
                             onClick = onAvoid,
+                            modifier = Modifier.heightIn(min = BUTTON_HEIGHT),
+                            shape = CircleShape,
+                            contentPadding = PILL_PADDING,
                             colors =
                                 ButtonDefaults.buttonColors(
                                     containerColor = colors.button,
@@ -102,13 +127,21 @@ fun RouteQuietCard(
                         ) {
                             Text(stringResource(R.string.route_quiet_avoid))
                         }
-                        TextButton(onClick = onShow) {
+                        TextButton(
+                            onClick = onShow,
+                            modifier = Modifier.heightIn(min = BUTTON_HEIGHT),
+                            shape = CircleShape,
+                            contentPadding = PILL_PADDING,
+                        ) {
                             Text(stringResource(R.string.route_quiet_show), color = colors.button)
                         }
                     } else {
                         // Alone, « Voir » takes the filled button (aperçu 09-itineraire-A-evite).
                         Button(
                             onClick = onShow,
+                            modifier = Modifier.heightIn(min = BUTTON_HEIGHT),
+                            shape = CircleShape,
+                            contentPadding = PILL_PADDING,
                             colors =
                                 ButtonDefaults.buttonColors(
                                     containerColor = colors.button,
@@ -157,6 +190,11 @@ private fun meters(value: Double): Int = value.roundToInt()
 private fun dayOf(month: Int): String =
     "${YearMonth.of(NON_LEAP_YEAR, month).lengthOfMonth()} " +
         Month.of(month).getDisplayName(TextStyle.FULL, Locale.FRENCH)
+
+/** The buttons are pills (aperçus 09-itineraire-A and -A-evite), 34 dp high as in the aperçus. */
+private val BUTTON_HEIGHT = 34.dp
+private val PILL_PADDING = PaddingValues(horizontal = 20.dp, vertical = 4.dp)
+private const val LINE_MAX = 3
 
 private const val NON_LEAP_YEAR = 2025
 private const val MINUTE = 60_000L

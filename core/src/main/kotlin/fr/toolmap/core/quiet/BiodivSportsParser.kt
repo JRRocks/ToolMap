@@ -12,6 +12,8 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
+import java.text.Normalizer
+import java.util.Locale
 
 /** A zone read, with its feature as the service sent it (kept as is in the store, read again from there). */
 class ParsedZone(
@@ -32,7 +34,50 @@ data class QuietPage(
 data class QuietPractice(
     val id: Int,
     val name: String,
-)
+) {
+    companion object {
+        /**
+         * The French label of a practice named [name] by the service, which writes some without their accents
+         * (« Aerien »): the known ones from a table, the others as given, with a capital letter and entities read.
+         */
+        fun label(name: String): String {
+            val text = Html.decode(name).trim()
+            return LABELS[fold(text)] ?: text.replaceFirstChar { it.titlecase(Locale.FRENCH) }
+        }
+
+        private fun fold(text: String): String =
+            Normalizer
+                .normalize(text.lowercase(Locale.FRENCH), Normalizer.Form.NFD)
+                .replace(MARKS, "")
+                .replace(SPACES, " ")
+
+        private val MARKS = Regex("\\p{M}+")
+        private val SPACES = Regex("\\s+")
+
+        private val LABELS =
+            mapOf(
+                "aerien" to "Aérien",
+                "terrestre" to "Terrestre",
+                "vertical" to "Vertical",
+                "aquatique" to "Aquatique",
+                "nautique" to "Nautique",
+                "sports aeriens" to "Sports aériens",
+                "sports nautiques" to "Sports nautiques",
+                "sports terrestres" to "Sports terrestres",
+                "sports verticaux" to "Sports verticaux",
+                "ski de randonnee" to "Ski de randonnée",
+                "randonnee" to "Randonnée",
+                "raquettes" to "Raquettes",
+                "escalade" to "Escalade",
+                "parapente" to "Parapente",
+                "vol libre" to "Vol libre",
+                "speleologie" to "Spéléologie",
+                "canyonisme" to "Canyonisme",
+                "alpinisme" to "Alpinisme",
+                "vtt" to "VTT",
+            )
+    }
+}
 
 /** The answer of the service is not what ToolMap knows how to read (format changed, error page…). */
 class QuietFormatException(
@@ -89,7 +134,7 @@ object BiodivSportsParser {
             val o = element as? JsonObject ?: return@mapNotNull null
             val id = (o["id"] as? JsonPrimitive)?.intOrNull ?: return@mapNotNull null
             val name = text(o["name"]) ?: return@mapNotNull null
-            QuietPractice(id, name)
+            QuietPractice(id, QuietPractice.label(name))
         }
     }
 
@@ -114,17 +159,17 @@ object BiodivSportsParser {
         val practices = (props["practices"] as? JsonArray)?.mapNotNull { practiceId(it) }.orEmpty()
         return QuietZone(
             id = id,
-            name = text(props["name"]) ?: "",
+            name = text(props["name"])?.let(Html::decode) ?: "",
             description = Html.toText(text(props["description"]).orEmpty()),
             months = months,
             practices = practices,
             speciesId = (props["species_id"] as? JsonPrimitive)?.longOrNull,
-            structure = structureName(props["structure"]),
+            structure = structureName(props["structure"])?.let(Html::decode),
             infoUrl = text(props["info_url"])?.takeIf { it.startsWith("https://") || it.startsWith("http://") },
             updated = text(props["update_datetime"])?.takeIf { it.length >= DATE_LENGTH }?.substring(0, DATE_LENGTH),
             rules =
                 (props["rules"] as? JsonArray)
-                    ?.mapNotNull { (it as? JsonObject)?.let { r -> text(r["name"]) } }
+                    ?.mapNotNull { (it as? JsonObject)?.let { r -> text(r["name"])?.let(Html::decode) } }
                     .orEmpty(),
             shape = shape,
         )
@@ -212,35 +257,85 @@ object BiodivSportsParser {
     private const val MIN_RING = 3
 }
 
-/** HTML of the service as plain text: tags dropped, paragraphs and line breaks kept, common entities read. */
+/**
+ * HTML of the service as plain text: tags dropped, paragraphs and line breaks kept, entities read (named ones of
+ * Latin-1 and of typography, decimal and hexadecimal ones). Some texts of the service are encoded twice
+ * (`o&amp;ugrave;`): the entities are read again while that changes something, a few times at most.
+ */
 object Html {
     fun toText(html: String): String {
         if (html.isBlank()) return ""
-        var s = html.replace(BREAK, "\n").replace(BLOCK_END, "\n").replace(TAG, "")
-        for ((entity, char) in ENTITIES) s = s.replace(entity, char)
-        s = s.replace(NUMERIC) { m -> m.groupValues[1].toIntOrNull()?.let { String(Character.toChars(it)) } ?: "" }
+        val s = decode(html.replace(BREAK, "\n").replace(BLOCK_END, "\n").replace(TAG, ""))
         return s.lines().map { it.replace(SPACES, " ").trim() }.filter { it.isNotEmpty() }.joinToString("\n")
     }
 
+    /** [text] with its entities read, without touching anything else (names of zones, of rules). */
+    fun decode(text: String): String {
+        var s = text
+        repeat(PASSES) {
+            if ('&' !in s) return s
+            val next = s.replace(ENTITY) { m -> entity(m.groupValues[1]) ?: m.value }
+            if (next == s) return s
+            s = next
+        }
+        return s
+    }
+
+    private fun entity(body: String): String? {
+        val code =
+            when {
+                body.startsWith("#x") || body.startsWith("#X") -> body.substring(2).toIntOrNull(HEX)
+                body.startsWith("#") -> body.substring(1).toIntOrNull()
+                else -> return NAMED[body]
+            }
+        return code?.takeIf { Character.isValidCodePoint(it) && it != 0 }?.let { String(Character.toChars(it)) }
+    }
+
+    private const val PASSES = 3
+    private const val HEX = 16
+    private const val LATIN1_FIRST = 160
     private val BREAK = Regex("(?i)<br\\s*/?>")
     private val BLOCK_END = Regex("(?i)</(p|div|li|h[1-6])>")
     private val TAG = Regex("<[^>]*>")
-    private val NUMERIC = Regex("&#(\\d{1,6});")
+    private val ENTITY = Regex("&(#[xX][0-9a-fA-F]{1,6}|#[0-9]{1,7}|[A-Za-z][A-Za-z0-9]{1,7});")
     private val SPACES = Regex("[ \\t\\u00A0]+")
-    private val ENTITIES =
-        listOf(
-            "&nbsp;" to " ",
-            "&lt;" to "<",
-            "&gt;" to ">",
-            "&quot;" to "\"",
-            "&#39;" to "'",
-            "&apos;" to "'",
-            "&rsquo;" to "’",
-            "&eacute;" to "é",
-            "&egrave;" to "è",
-            "&agrave;" to "à",
-            "&ccedil;" to "ç",
-            "&ecirc;" to "ê",
-            "&amp;" to "&",
-        )
+
+    /** The names of HTML 4 for the characters 160 to 255, in their order. */
+    private val LATIN1 =
+        (
+            "nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 " +
+                "acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute Acirc " +
+                "Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve " +
+                "Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute " +
+                "acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde " +
+                "ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml"
+        ).split(' ')
+
+    private val NAMED: Map<String, String> =
+        LATIN1.mapIndexed { i, name -> name to (LATIN1_FIRST + i).toChar().toString() }.toMap() +
+            mapOf(
+                "amp" to "&",
+                "lt" to "<",
+                "gt" to ">",
+                "quot" to "\"",
+                "apos" to "'",
+                "OElig" to "Œ",
+                "oelig" to "œ",
+                "Yuml" to "Ÿ",
+                "lsquo" to "‘",
+                "rsquo" to "’",
+                "sbquo" to "‚",
+                "ldquo" to "“",
+                "rdquo" to "”",
+                "bdquo" to "„",
+                "ndash" to "–",
+                "mdash" to "—",
+                "hellip" to "…",
+                "bull" to "•",
+                "euro" to "€",
+                "trade" to "™",
+                "thinsp" to "\u2009",
+                "ensp" to "\u2002",
+                "emsp" to "\u2003",
+            )
 }

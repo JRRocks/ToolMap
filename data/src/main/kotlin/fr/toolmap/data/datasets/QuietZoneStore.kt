@@ -171,7 +171,7 @@ class QuietZoneStore(
 
     fun practices(): List<QuietPractice> =
         db.rawQuery("SELECT id, name FROM practices ORDER BY id", null).use { c ->
-            buildList { while (c.moveToNext()) add(QuietPractice(c.getInt(0), c.getString(1))) }
+            buildList { while (c.moveToNext()) add(QuietPractice(c.getInt(0), QuietPractice.label(c.getString(1)))) }
         }
 
     /**

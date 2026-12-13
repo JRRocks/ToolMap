@@ -177,4 +177,27 @@ class ZoneCrossingTest {
         assertEquals(listOf(area), back.areas)
         assertEquals(e.plan.key(0), back.key(0))
     }
+
+    @Test
+    fun `the no-entry sign stands inside the zone, a bent one too`() {
+        // A « U » open to the north: the middle of its box is in the notch, out of the zone.
+        val u =
+            listOf(
+                TrackPoint(45.0, 6.0),
+                TrackPoint(45.0, 6.03),
+                TrackPoint(45.03, 6.03),
+                TrackPoint(45.03, 6.02),
+                TrackPoint(45.01, 6.02),
+                TrackPoint(45.01, 6.01),
+                TrackPoint(45.03, 6.01),
+                TrackPoint(45.03, 6.0),
+            )
+        val area = AvoidArea(1, "U", listOf(u))
+        assertFalse(area.contains(45.015, 6.015))
+        val sign = area.signPoint
+        assertTrue(area.contains(sign.lat, sign.lon), "$sign")
+        val square = AvoidArea.of(zone(9, square(6.0, 45.0, 0.01)))!!
+        assertEquals(45.005, square.signPoint.lat, 1e-9)
+        assertEquals(6.005, square.signPoint.lon, 1e-9)
+    }
 }

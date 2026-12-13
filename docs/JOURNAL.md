@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.4] Encart de l'itinéraire plus bas, boutons en pilule, fiche sans entités HTML
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `410a65e0`. Commit de cette entrée.
+- **Objectif** : corriger les défauts relevés par la session principale à l'essai de `2ae02150` (0.4.514) sur l'émulateur du poste.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : l'encart des zones de quiétude de l'itinéraire a des boutons en pilule, comme l'aperçu validé, et il est plus bas (marges et espaces resserrés, boutons de 36 dp, titre sur une ligne, phrases sur trois lignes au plus) ; le panneau sens interdit d'une zone évitée se pose toujours dans la zone (au milieu de sa boîte, ou du plus large passage intérieur sur ce parallèle pour une zone courbée) ; le bord pointillé d'une zone évitée a des angles arrondis ; les textes de Biodiv'Sports lisent toutes les entités HTML, y compris celles encodées deux fois (`o&amp;ugrave;` devient « où »), dans la description, le nom, les règles et la structure ; les pratiques prennent leur libellé français (« Aerien » devient « Aérien »), aussi pour celles déjà enregistrées ; planche `img/questions-textes-itineraire.png` des textes de l'encart encore à valider.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : tests nouveaux `QuietZonesTest` (entités, libellés des pratiques) et `ZoneCrossingTest` (panneau dans une zone en U) ; rendu `ToolsRenderTest.routeQuietTexts` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : bord pointillé absent de la zone évitée à l'essai : cause non trouvée ici (pas d'émulateur dans le conteneur), la couche est au-dessus des calques et le GeoJSON est juste ; à revoir à l'essai.
+- **Prochaine étape recommandée** : nouvel essai de P41.13.4 sur l'émulateur ; réponse de l'utilisateur sur les textes de l'encart.
+
+---
+
 ## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.1] Biodiv'Sports refusait la demande des zones (HTTP 406)
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `d614ed85`. Commit de cette entrée.
 - **Objectif** : corriger les défauts relevés par la session principale à l'essai de `d28864b5` (0.4.513) sur l'émulateur du poste.

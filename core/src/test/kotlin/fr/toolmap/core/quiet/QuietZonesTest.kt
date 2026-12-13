@@ -124,4 +124,22 @@ class QuietZonesTest {
         assertEquals(45.94, corner.first, 1e-9)
         assertEquals(6.88, corner.second, 1e-9)
     }
+
+    @Test
+    fun `the HTML of the service is read, entities encoded twice included`() {
+        assertEquals("Zone où l'on passe", Html.toText("<p>Zone o&amp;ugrave; l&#x27;on passe</p>"))
+        assertEquals(
+            "Été «\u00A0calme » – œufs…",
+            Html.decode("&Eacute;t&eacute; &laquo;&nbsp;calme &raquo; &ndash; &oelig;ufs&hellip;"),
+        )
+        assertEquals("A & B &unknown; &#0;", Html.decode("A &amp; B &unknown; &#0;"))
+    }
+
+    @Test
+    fun `the practices take their French labels`() {
+        assertEquals("Aérien", QuietPractice.label("Aerien"))
+        assertEquals("Aérien", QuietPractice.label(" aérien "))
+        assertEquals("Ski de randonnée", QuietPractice.label("Ski de randonnee"))
+        assertEquals("Kitesurf", QuietPractice.label("kitesurf"))
+    }
 }

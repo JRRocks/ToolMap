@@ -3,10 +3,12 @@ package fr.toolmap.draw
 import android.app.Application
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -116,6 +118,38 @@ class ToolsRenderTest {
             "route-quiet-night",
             RouteQuiet(crossed = listOf(QuietPass("Chamois", 3, 378.0)), frame = LonLatBox(5.9, 45.4, 6.0, 45.5)),
         )
+
+    /**
+     * The texts of the card still to be validated, one card per case (planche questions-textes-itineraire): a regulated
+     * area only, a zone and a regulated area, no other way, gone round without a measured detour.
+     */
+    @Test
+    fun routeQuietTexts() {
+        val out = folder()
+        val chamois = QuietPass("Chamois", 3, 378.0)
+        val cases =
+            listOf(
+                RouteQuiet(rules = listOf(QuietPass("Réserve naturelle", null, 234.0))),
+                RouteQuiet(crossed = listOf(chamois), rules = listOf(QuietPass("Réserve naturelle", null, 756.0))),
+                RouteQuiet(stillCrossed = listOf(chamois)),
+                RouteQuiet(avoided = listOf("Chamois")),
+            )
+        rule.setContent {
+            ToolMapTheme(darkTheme = false) {
+                Column(
+                    Modifier.fillMaxSize().background(Color.White).padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    cases.forEachIndexed { i, quiet ->
+                        Text("${i + 1}")
+                        RouteQuietCard(quiet, routing = true, onAvoid = {}, onShow = {})
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        save(out, "route-quiet-texts")
+    }
 
     @Test
     fun frameDay() = renderFrame(night = false, "frame-day")
