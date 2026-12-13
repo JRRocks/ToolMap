@@ -291,6 +291,8 @@ fun MapScreen(
     updates: UpdateController,
     /** The avalanche bulletins of the risk layer (P41.1.7): rounds and the `bra=` of its tiles. */
     avalanche: AvalancheMapViewModel,
+    /** « Bulletin complet » of the bulletin sheet: its full page (P41.1.7.5.2). */
+    onOpenFullBulletin: () -> Unit = {},
     /** A full screen is open over the map: it is kept alive and stopped, not rebuilt on return (PF1). */
     covered: Boolean = false,
 ) {
@@ -2057,7 +2059,7 @@ fun MapScreen(
                     maxHeight = (maxHeight - bottom - BULLETIN_SHEET_TOP + 12.dp).coerceAtLeast(BULLETIN_SHEET_MIN),
                     onBack = avalanche::closeBulletin,
                     onClose = avalanche::closeBulletin,
-                    onFull = {},
+                    onFull = onOpenFullBulletin,
                     onUpdate = { avalanche.updateBulletin(sheet.details.summary.massif) },
                     modifier = Modifier.align(Alignment.BottomStart).padding(bottom = bottom),
                 )

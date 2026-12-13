@@ -538,7 +538,7 @@ Tuiles **Terrarium** (AWS open data `elevation-tiles-prod`) traitées comme une 
 | P41.1.7.4.4 | ✅ | Bandeau sans bulletin valable (absent, expiré, illisible ; « Réessayer »), de nuit et en thème sombre | Aperçus `06-sans-bulletin`, `20-nuit`, `20-sombre` ; capture comparée |
 | P41.1.7.5 | 🔄 | Feuille du bulletin, page du bulletin complet, fiche de la couche, pente minimale, première activation et passage sans clé ▸ Réglages ▸ Avalanche | Aperçus `06-bulletin`, `06-bulletin-complet`, `06-fiche-risque`, `06-pente-minimale`, `16-icones-B` ; capture comparée ; découpée le 2026-12-13 en P41.1.7.5.1 à P41.1.7.5.5, un commit chacune |
 | P41.1.7.5.1 | ✅ | Feuille du bulletin : dates, rose des versants, niveaux, journée, neige, lendemain, « Bulletin complet », « Mettre à jour » ; ouverte par « Bulletin » du bandeau et en touchant un massif | Aperçu `06-bulletin` ; capture comparée |
-| P41.1.7.5.2 | ⬜ | Page du bulletin complet (textes du bulletin gardé, lisible hors ligne, « Sur meteofrance.com ») | Aperçu `06-bulletin-complet` ; capture comparée |
+| P41.1.7.5.2 | ✅ | Page du bulletin complet (textes du bulletin gardé, lisible hors ligne, « Sur meteofrance.com ») | Aperçu `06-bulletin-complet` ; capture comparée |
 | P41.1.7.5.3 | ⬜ | Fiche de la couche (ligne « Bulletin du Mont-Blanc », ← de la feuille qui y revient) | Aperçu `06-fiche-risque` ; capture comparée |
 | P41.1.7.5.4 | ⬜ | Réglage de la pente minimale (25° à 35°) | Aperçu `06-pente-minimale` ; capture comparée |
 | P41.1.7.5.5 | ⬜ | Première activation et passage sans clé ▸ Réglages ▸ Avalanche | Aperçu `16-icones-B` ; capture comparée |

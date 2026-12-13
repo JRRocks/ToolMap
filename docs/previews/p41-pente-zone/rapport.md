@@ -2150,4 +2150,34 @@ Comparaison, aperçu à gauche, code en clair puis en sombre, à la même échel
 - Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert (`ToolMap-debug-0.4.417.apk`) ;
   `CI=true ./gradlew help` sans erreur de version.
 
-Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1 à P41.1.7.4, P41.1.7.5.1, réponse « Pente 22 » (commit de cette section)
+## 45. Code, 2026-12-13 : P41.1.7.5.2, la page du bulletin complet
+
+**Fait** : « Bulletin complet » de la feuille ouvre la page entière de l'aperçu `06-bulletin-complet`, comme Réglages :
+barre « Bulletin du Mont-Blanc » / « Météo-France · bulletin complet » et ←, qui revient à la feuille restée ouverte
+sur la carte. En tête, les cases et « au-dessus de 2200 m », « en dessous », puis « Pentes les plus exposées : NW à E ·
+le plus fort de la journée : 3, l'après-midi ». Puis les textes du bulletin gardé, dans l'ordre du XML : Départs
+spontanés, Déclenchements provoqués, Stabilité du manteau, Enneigement, Tendance (« Le 10 déc. : 3, stable. »). En
+bas, « Sur meteofrance.com » (la page dans le navigateur) et la source (« Bulletin : Météo-France · publié le 8 déc. à
+16:00, reçu à 16:12 · gardé 7 jours sur ce téléphone, lisible hors ligne »). Tout se lit hors ligne.
+
+Comparaison, aperçu à gauche, code à droite (sans la barre d'état du téléphone), à la même échelle :
+`rendus/45-bulletin-complet.png`. Mêmes coupures de lignes pour les mêmes textes.
+
+**Écarts, sans question** :
+
+- « Neige fraîche » et « Météo du 9 déc. » manquent : le lecteur du bulletin (P41.1.4) ne lit pas encore `NEIGEFRAICHE`
+  ni `METEO`, dont le format reste à relever sur un bulletin réel (hôtes de Météo-France fermés à la session). Elles
+  viendront quand un bulletin réel les montrera. Une section que le bulletin laisse vide ne s'écrit pas.
+- « Sur meteofrance.com » ouvre la page des bulletins de la région du massif (Alpes du Nord, Alpes du Sud, Corse,
+  Pyrénées), sur le modèle de l'adresse que cite N1 ; les adresses des trois autres régions n'ont pas pu être
+  vérifiées (site fermé à la session) : à essayer sur le téléphone.
+- Reçu un autre jour que publié : « reçu le 9 déc. à 08:00 ».
+
+**Vérifié** :
+
+- `BulletinPageTest` : la région de chaque plage de massifs.
+- `FullBulletinScreenTest` : les sections de l'aperçu, la ligne de tête, la source, ← ; rendu.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert (`ToolMap-debug-0.4.418.apk`) ;
+  `CI=true ./gradlew help` sans erreur de version.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1 à P41.1.7.4, P41.1.7.5.1 et P41.1.7.5.2, réponse « Pente 22 » (commit de cette section)

@@ -605,6 +605,11 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
   réseau nécessaire) et la source (« Bulletin : Météo-France · publié le 8 déc. à 16:00, reçu à 16:12 · gardé 7 jours
   sur ce téléphone, lisible hors ligne »). Les textes sont ceux du XML gardé (§ 5.5) : la page se lit hors ligne.
   Page entière, sans la barre du bas de la carte, comme Réglages.
+  Codé (P41.1.7.5.2) : `FullBulletinScreen`, page `BULLETIN` de `MainActivity` ; ← revient à la feuille, restée
+  ouverte sur la carte. « Neige fraîche » et « Météo du 9 déc. » attendent la lecture de `NEIGEFRAICHE` et `METEO`
+  (§ 5.1, format à relever sur un bulletin réel) ; une section que le bulletin laisse vide ne s'écrit pas. Page de
+  Météo-France par région (`BulletinPage` : Alpes du Nord 1 à 15, Alpes du Sud 16 à 23, Corse 40 et 41, Pyrénées 64
+  à 74), adresses à vérifier sur le site.
 - **Onglets de la barre du bas** pendant le bulletin : ouvert depuis la carte (« Bulletin », un massif), il n'en
   allume aucun (aperçu `06-bulletin`) ; aujourd'hui Cartes ne s'allume que pendant la liste et les fiches
   (`MapBottomBar`, `mapsOpen = mapsPage == MapsPage.ROOT`), et le bulletin n'en est pas une page. Ouvert depuis la

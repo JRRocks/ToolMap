@@ -124,17 +124,19 @@ class RiskBulletins(
         lon: Double,
     ): Int? = massifs().massifAt(lat, lon)?.number
 
-    /** What the sheet of a bulletin shows: its [details] and when the phone received it. */
+    /** What the sheet of a bulletin shows: its [details], when the phone received it, and the [bulletin] itself. */
     data class Sheet(
         val details: BulletinDetails,
         val received: LocalDateTime,
+        /** The whole bulletin, for its full page (P41.1.7.5.2): its texts, read off the phone. */
+        val bulletin: AvalancheBulletin? = null,
     )
 
     /** The sheet of the newest bulletin kept of [massif] (valid or not: it says until when), null without one. */
     suspend fun sheet(massif: Int): Sheet? {
         val kept = repository.history(massif).firstOrNull() ?: return null
         val details = BulletinDetails.of(kept.bulletin) ?: return null
-        return Sheet(details, LocalDateTime.ofInstant(kept.receivedAt, AvalancheBulletin.FRENCH_TIME))
+        return Sheet(details, LocalDateTime.ofInstant(kept.receivedAt, AvalancheBulletin.FRENCH_TIME), kept.bulletin)
     }
 
     /** « Réessayer » of the banner without a valid bulletin: [massif] asked now, whatever the schedule says. */

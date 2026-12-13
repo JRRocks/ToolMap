@@ -268,7 +268,7 @@ private fun publishedLine(
 
 /** The rows of the levels: the case, then where (« au-dessus de 2200 m », « en dessous »). */
 @Composable
-private fun levelRows(split: RiskSummary.Split): List<Pair<Int, String>> {
+internal fun levelRows(split: RiskSummary.Split): List<Pair<Int, String>> {
     val fmt = LocalFormats.current
     return when (split) {
         is RiskSummary.Split.Altitude -> {
@@ -322,7 +322,7 @@ private fun dayLine(details: BulletinDetails): String? {
 
 /** « dès 1400 m au nord, 1800 m au sud. » */
 @Composable
-private fun snowLine(snow: BulletinDetails.Snow?): String? {
+internal fun snowLine(snow: BulletinDetails.Snow?): String? {
     snow ?: return null
     val fmt = LocalFormats.current
     val north = snow.north
@@ -356,7 +356,7 @@ private fun snowLine(snow: BulletinDetails.Snow?): String? {
 
 /** « 3, stable. » */
 @Composable
-private fun tomorrowLine(tomorrow: BulletinDetails.Tomorrow?): String? {
+internal fun tomorrowLine(tomorrow: BulletinDetails.Tomorrow?): String? {
     tomorrow ?: return null
     val id =
         when {

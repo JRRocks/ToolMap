@@ -46,6 +46,7 @@ import fr.toolmap.about.HelpSection
 import fr.toolmap.alert.AlertController
 import fr.toolmap.altitude.AltitudeController
 import fr.toolmap.avalanche.AvalancheMapViewModel
+import fr.toolmap.avalanche.FullBulletinScreen
 import fr.toolmap.backup.BackupScreen
 import fr.toolmap.backup.BackupViewModel
 import fr.toolmap.core.eventlog.EventLog
@@ -161,6 +162,9 @@ private enum class Screen {
 
     /** « Nouvelle opération » (P39.8). */
     OPERATION_NEW,
+
+    /** The full bulletin of a massif (P41.1.7.5.2). */
+    BULLETIN,
 }
 
 @AndroidEntryPoint
@@ -468,6 +472,7 @@ class MainActivity : ComponentActivity() {
                                     altitude = altitudeController,
                                     updates = updateController,
                                     avalanche = avalancheViewModel,
+                                    onOpenFullBulletin = { open(Screen.BULLETIN) },
                                     onOpenSearch = {
                                         val camera = viewModel.state.value.camera
                                         searchViewModel.open(camera.lat, camera.lon)
@@ -582,6 +587,11 @@ class MainActivity : ComponentActivity() {
 
                                         Screen.ABOUT -> {
                                             AboutScreen(onBack = ::back, section = helpSection)
+                                        }
+
+                                        Screen.BULLETIN -> {
+                                            val sheet by avalancheViewModel.sheet.collectAsStateWithLifecycle()
+                                            sheet?.let { FullBulletinScreen(it, onBack = ::back) }
                                         }
 
                                         Screen.SHARE_APP -> {

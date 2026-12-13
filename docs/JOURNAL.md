@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.5.2] La page du bulletin complet
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : lire le bulletin entier gardé sur le téléphone, hors ligne, et ouvrir la page de Météo-France.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `BulletinPage` (page de Météo-France de la région du massif).
+  - `:data` : `RiskBulletins.Sheet.bulletin` (le bulletin entier, pour ses textes).
+  - `:app` : `FullBulletinScreen` (niveaux, versants et plus fort de la journée, Départs spontanés, Déclenchements provoqués, Stabilité du manteau, Enneigement, Tendance, « Sur meteofrance.com », source) ; écran `BULLETIN` de `MainActivity`, ouvert par « Bulletin complet ».
+- **Aperçu validé** : `06-bulletin-complet` (Q13 et question 18 a, retenues) ; comparaison `rendus/45-bulletin-complet.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `BulletinPageTest`, `FullBulletinScreenTest` (sections, source, ←, rendu) ; `./gradlew check assembleDebug` : rapport § 45.
+- **Problèmes / dette technique** : « Neige fraîche » et « Météo » pas encore lues dans le XML (format inconnu sans bulletin réel) ; adresses des pages de Météo-France à vérifier.
+- **Prochaine étape recommandée** : P41.1.7.5.3 (fiche de la couche).
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.7.5.1] La feuille du bulletin du massif
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : montrer le bulletin d'un massif en clair : dates, versants, niveaux, journée, neige, lendemain.
