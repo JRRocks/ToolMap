@@ -850,3 +850,48 @@ contre-essayé conforme par la session maître.
 de leurs dépendances (P41.6.8 après P41.4 et P41.4.6 de la session relief).
 
 Conception prête, choix reçus
+
+## 20. Code (2026-12-13) : les calculs de P41.6, P41.7 et P41.8, sans écran
+
+Session de codage, branche `claude/charming-albattani-nkz5by` (partie de cette branche de conception, plage 0.4.700 à
+0.4.799, ADR-190 à ADR-194 posés). Rien n'est publié (`.conception-privee`). Un commit par tâche.
+
+**Ce qui marche** (tout dans `:core`, sauf mention) :
+
+- **P41.6.1** (8f16543) : `PaceLearner` et `PaceModel`, l'allure de marche apprise (ADR-190 : médiane reprise en
+  passes, sans quoi la vitesse de descente s'écartait de 2 % sur 25 %).
+- **P41.6.2** (e1062a7) : `files/pace.json` (`PaceFile`, `PaceSelection` ; `PaceRepository` dans `:data`),
+  `PaceController` dans `:app`, démarré au lancement : l'activité choisie au départ d'un enregistrement est notée
+  dans le fichier (une trace ne la garde pas), l'allure est apprise de nouveau à la fin d'un enregistrement et quand la
+  liste des traces reste 5 s sans changer (ADR-194). Les écrans ne la lisent pas encore (P41.6.5).
+- **P41.6.3** (f4c9414) : `fr.toolmap.core.sun` posé ici avec l'interface de la spécification du relief (ADR-191 : à
+  la fusion avec `p41-relief`, garder sa version), et `ReturnLimit`.
+- **P41.6.4** (423c067) : `Turnaround` et `TurnaroundAlert`.
+- **P41.7.1** (d0d993e) et **P41.7.3** (9c616b8) : `FollowRef.untilMillis`, `FollowLine`, `SpurCutter`,
+  `AlertController.followBack` (ADR-193), sans entrée à l'écran (P41.7.2).
+- **P41.8.1** (ed2f066) : trame `OUTING` (17), fusion des deux moitiés, gardée et rejouée par `MeshNode` (ADR-192).
+- **P41.8.5** (79d7396) : `RescueScript`, le texte de l'image 25.
+
+**Comment c'est vérifié** : `./gradlew check assembleDebug` vert (0.4.701) ; tests de la spécification § 6 :
+`SunTest` (Chamonix le 8 décembre 2026 : coucher 16:48, fin du crépuscule 17:22), `ReturnLimitTest` (une crête à
+l'ouest : 16:25, refait à la main), `TurnaroundTest` (13:00, « à 1,3 km, vers 1696 m » ; 12:50 et 12:40 avec les
+marges ; 13:20 à la règle DIN, calcul 13:21 ; 13:20 au coucher, calcul 13:24 ; moins de 5 ms sur 2000 points),
+`SpurCutterTest` (le crochet du Lac Vert sauté, lacets et boucle gardés), `FollowRefTest` (champ lu et écrit, ancien
+JSON, filtrage, pas d'arrivée au départ du retour), `OutingWireTest` (247 octets avant scellement, mesuré),
+`MeshNodeOutingTest`, `RescueScriptTest` (l'image 25 au caractère près, sans téléphone, sans dernière position),
+`PaceRepositoryTest` (fichier absent ou abîmé : règle DIN ; 10 traces de 5000 points en 16,3 ms). Émulateur Firebase
+dans le conteneur (`scripts/firebase-emulator-test.sh`) : une sortie gardée par le serveur est rendue au veilleur qui
+arrive après le départ du randonneur, règles inchangées. Aucun envoi au vrai serveur de coordination.
+
+**Ce qui reste** : les écrans, chacun selon son aperçu validé, avec la capture de l'émulateur à côté (P41.6.5 à
+P41.6.7, P41.7.2, P41.8.2 à P41.8.4, P41.8.6) ; P41.6.8 attend P41.4 et P41.4.6 de la session relief ; P41.7.0 demande
+un émulateur (session maître) ; le test du manifeste sans `CALL_PHONE` vient avec l'écran « Que faire » (P41.8.5).
+
+Question non bloquante (pour l'écran « Que faire », P41.8.5) : le texte de l'image 25 dit « au parking des Granges, à
+Chamonix », mais la spécification ne dit pas d'où vient ce nom de lieu. `RescueScript` le reçoit tout fait, et
+la feuille « Confier ma sortie » (§ 4.3) n'a pas de ligne pour lui. Je recommande le nom du point de l'utilisateur
+(waypoint) le plus proche du départ, à moins de 200 m, et sinon aucun nom : la phrase dit alors « de retour à 17:00 au
+point de départ », suivie de ses coordonnées (le format prévu par la spécification pour le départ). Ni recherche en
+ligne, ni champ de plus.
+
+Code prêt pour l'essai : P41.6.1, P41.6.2, P41.6.3, P41.6.4, P41.7.1, P41.7.3, P41.8.1, P41.8.5 (e1062a7)
