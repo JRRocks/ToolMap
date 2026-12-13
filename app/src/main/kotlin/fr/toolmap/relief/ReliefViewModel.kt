@@ -419,6 +419,7 @@ class ReliefViewModel
             val param = SunParam.of(sun.azimuthDeg, sun.elevationDeg)
             val sunTab = ui.tab == ReliefTab.SUN
             val features = ArrayList<String>()
+            var radius: String? = null
             when (ui.tab) {
                 ReliefTab.SUN -> {
                     ui.sheet?.let { features += point("pin", it.lat, it.lon) }
@@ -426,7 +427,7 @@ class ReliefViewModel
 
                 ReliefTab.VIEW -> {
                     features += point("eye", ui.origin.lat, ui.origin.lon)
-                    features += circle(ui.origin.lat, ui.origin.lon, ui.view.radiusM)
+                    radius = circle(ui.origin.lat, ui.origin.lon, ui.view.radiusM)
                 }
 
                 ReliefTab.LINE -> {
@@ -453,6 +454,7 @@ class ReliefViewModel
                     night = sunTab && !param.isUp,
                     viewTemplate = if (ui.tab == ReliefTab.VIEW) ReliefTiles.viewTemplate(viewParam()) else null,
                     marksGeoJson = """{"type":"FeatureCollection","features":[${features.joinToString(",")}]}""",
+                    radiusGeoJson = radius?.let { """{"type":"FeatureCollection","features":[$it]}""" },
                 )
             if (overlay.shadowTemplate != previous.shadowTemplate || overlay.viewTemplate != previous.viewTemplate) {
                 // Other tiles: « Altitudes manquantes ici » says what these lack, not what the previous ones lacked.

@@ -156,7 +156,8 @@ class ReliefToolTest {
         assertTrue("\"img\":\"tm-relief-pin\"" in vm.overlay.value.marksGeoJson.orEmpty())
         vm.setTab(ReliefTab.VIEW)
         assertTrue("\"img\":\"tm-relief-eye\"" in vm.overlay.value.marksGeoJson.orEmpty())
-        assertTrue("\"kind\":\"radius\"" in vm.overlay.value.marksGeoJson.orEmpty())
+        assertTrue("\"kind\":\"radius\"" in vm.overlay.value.radiusGeoJson.orEmpty())
+        org.json.JSONObject(vm.overlay.value.radiusGeoJson!!)
         org.json.JSONObject(vm.overlay.value.marksGeoJson!!)
     }
 

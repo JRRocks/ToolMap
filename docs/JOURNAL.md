@@ -20,6 +20,21 @@
 
 ---
 
+## 2026-12-13 — Session code-p41-relief (6) — [P41.5.3] Cercle du rayon tracé sur la carte
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.5.3]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : le cercle en pointillés du rayon, que MapLibre ne dessinait pas (CI de b80d975 et e21f37b).
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` 0.4.610 (référence, cette session).
+- **Réalisé** :
+  - Les calques témoins de l'outil d'essai (CI de e21f37b) l'ont dit : un trait en pointillés sans filtre dessine le cercle (1), mais aucun filtre (sorte « radius », type de géométrie) ne le retrouve dans la source des repères (0), alors que les mêmes filtres trouvent le trait A–B. Le cercle passe sur une source à lui (`tm-relief-radius`), tracé par un calque sans filtre.
+  - Calques témoins retirés de l'outil d'essai.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :app:testDebugUnitTest --tests '*ReliefToolTest*'` : le cercle est dans le GeoJSON du rayon, lisible (`JSONObject`).
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : le cercle ne se voit que sur l'émulateur ; le journal de la CI (« Marks of « Soleil et vue » on the map », onglet Vue) le dira.
+- **Prochaine étape recommandée** : nouvel essai de la session maître ; P41.5.4 avec P41.12.
+
 ## 2026-12-13 — Session code-p41-relief (5) — [P41.4.5] [P41.5.3] Second essai : repères de la carte vérifiés par la CI, obstacle sur la carte, vue confirmée par la ligne de vue
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5][P41.5.3]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : ce que le second essai de la session maître (c1df083, 0.4.607) a laissé : repères de la carte absents, B à trancher, petits écarts ; API de l'horizon documentée pour la session des couches.

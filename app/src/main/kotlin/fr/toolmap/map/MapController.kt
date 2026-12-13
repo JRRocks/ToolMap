@@ -691,7 +691,6 @@ class MapController(
     ): List<String> {
         val m = map ?: return listOf("no map")
         val s = style ?: return listOf("no style")
-        ReliefLayers.probes(s)
         val out = ArrayList<String>()
         out += "camera " + m.cameraPosition.target + " zoom " + m.cameraPosition.zoom
         out += "layers " + s.layers.joinToString(" ") { it.id }

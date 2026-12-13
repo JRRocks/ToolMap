@@ -34,6 +34,8 @@ data class ReliefOverlay(
     val night: Boolean = false,
     val viewTemplate: String? = null,
     val marksGeoJson: String? = null,
+    /** The circle of the radius, on a source of its own (a filter on it matched nothing in MapLibre, CI 2026-12-13). */
+    val radiusGeoJson: String? = null,
 )
 
 /**
@@ -44,6 +46,7 @@ object ReliefLayers {
     private const val SHADOW_SOURCE = "tm-relief-shadow"
     private const val VIEW_SOURCE = "tm-relief-view"
     private const val MARKS_SOURCE = "tm-relief-marks"
+    private const val RADIUS_SOURCE = "tm-relief-radius"
     private const val SHADOW_LAYER = "tm-relief-shadow-layer"
     private const val VIEW_LAYER = "tm-relief-view-layer"
     private const val NIGHT_LAYER = "tm-relief-night"
@@ -93,7 +96,7 @@ object ReliefLayers {
                 ),
             )
         }
-        marks(style, overlay.marksGeoJson)
+        marks(style, overlay.marksGeoJson, overlay.radiusGeoJson)
     }
 
     private fun raster(
@@ -116,19 +119,22 @@ object ReliefLayers {
     private fun marks(
         style: Style,
         geoJson: String?,
+        radiusGeoJson: String?,
     ) {
         // Each piece is checked on its own: one missing (a style rebuilt, a call that failed half way) is added again.
         images(style)
         if (style.getSource(MARKS_SOURCE) == null) style.addSource(GeoJsonSource(MARKS_SOURCE, EMPTY))
+        if (style.getSource(RADIUS_SOURCE) == null) style.addSource(GeoJsonSource(RADIUS_SOURCE, EMPTY))
         val kind = Expression.get("kind")
         top(
             style,
-            LineLayer(CIRCLE_LAYER, MARKS_SOURCE)
-                .withProperties(
-                    PropertyFactory.lineColor("#16303F"),
-                    PropertyFactory.lineWidth(2f),
-                    PropertyFactory.lineDasharray(arrayOf(3f, 2f)),
-                ).withFilter(Expression.eq(kind, Expression.literal("radius"))),
+            // No filter: on the marks' source, a filter on the circle (its kind, its geometry type) matched nothing in
+            // MapLibre on the emulator of the CI, while an unfiltered line drew it (ReliefMarksCheck, 2026-12-13).
+            LineLayer(CIRCLE_LAYER, RADIUS_SOURCE).withProperties(
+                PropertyFactory.lineColor("#16303F"),
+                PropertyFactory.lineWidth(2f),
+                PropertyFactory.lineDasharray(arrayOf(3f, 2f)),
+            ),
         )
         top(
             style,
@@ -161,34 +167,7 @@ object ReliefLayers {
                 ).withFilter(Expression.all(Expression.has("img"), Expression.eq(kind, Expression.literal("pin")))),
         )
         style.getSourceAs<GeoJsonSource>(MARKS_SOURCE)?.setGeoJson(geoJson ?: EMPTY)
-    }
-
-    /**
-     * Testing tools only (`ReliefMarksCheck`): two lines that differ from the circle of the radius by one thing each, to
-     * tell which one MapLibre does not draw (the circle: drawn=0 on the emulator of the CI, 2026-12-13).
-     */
-    fun probes(style: Style) {
-        val radius = Expression.eq(Expression.get("kind"), Expression.literal("radius"))
-        top(
-            style,
-            LineLayer("tm-relief-probe-nodash", MARKS_SOURCE)
-                .withProperties(PropertyFactory.lineColor("#16303F"), PropertyFactory.lineWidth(2f))
-                .withFilter(radius),
-        )
-        top(
-            style,
-            LineLayer("tm-relief-probe-nofilter", MARKS_SOURCE).withProperties(
-                PropertyFactory.lineColor("#16303F"),
-                PropertyFactory.lineWidth(2f),
-                PropertyFactory.lineDasharray(arrayOf(3f, 2f)),
-            ),
-        )
-        top(
-            style,
-            LineLayer("tm-relief-probe-geometry", MARKS_SOURCE)
-                .withProperties(PropertyFactory.lineColor("#16303F"), PropertyFactory.lineWidth(2f))
-                .withFilter(Expression.eq(Expression.geometryType(), Expression.literal("LineString"))),
-        )
+        style.getSourceAs<GeoJsonSource>(RADIUS_SOURCE)?.setGeoJson(radiusGeoJson ?: EMPTY)
     }
 
     /**
