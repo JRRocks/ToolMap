@@ -637,6 +637,7 @@ Réponses de l'utilisateur, mot pour mot :
 - « Mise à jour 12. trois états de « Mises à jour » : a, tels quels »
 - « Sans réseau 24. « Ouvrir par défaut » : b, carte sur la fiche »
 - « Sans réseau 25. trois états ajoutés : a, oui, les trois »
+- Couches, 13/12/2026 : « 1 oui, 2a » (aperçus 09-itineraire-A et -A-evite validés ; alerte d'entrée A, teal) ; question 3 (brique d'horizon) : « a, reprendre l'outil »
 
 ## 4. Après la conception
 
