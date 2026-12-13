@@ -21,3 +21,9 @@ N° 12, E 45
 Train 6512 à 7.05, arrivée 9.48
 Lot 2.34567 de 1.23456 kg
 v1.2345.6789 build 2026.1213
+https://example.com/page?id=45.09211&x=6.07031
+Voir https://www.toolmap.fr/v2.4.1/notes
+https://www.google.com/maps/search/restaurant
+geo:0,0
+https://jrrocks.github.io/ToolMap/p#
+https://www.openstreetmap.org/user/someone

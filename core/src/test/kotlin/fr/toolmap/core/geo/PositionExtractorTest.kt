@@ -147,4 +147,29 @@ class PositionExtractorTest {
         assertEquals(emptyList(), r.positions)
         assertTrue(!PositionExtractor.extract("45.0921, 6.0703").truncated)
     }
+
+    @Test
+    fun `every form of map link of the corpus is there`() {
+        val text = File(dir, "positives.txt").readText()
+        for (marker in listOf("geo:", "google.", "maps.apple", "openstreetmap.org", "osm.org/go", "osmand.net", "omaps.app",
+            "ge0.me", "waze.com", "ToolMap/p#", "toolmap://p", "maps.app.goo.gl")) {
+            assertTrue(marker in text, marker)
+        }
+        val forms = cases("positives.txt").flatMap { PositionExtractor.extract(it.text).positions.map { p -> p.form } }.toSet()
+        assertEquals(PositionForm.entries.toSet(), forms)
+    }
+
+    @Test
+    fun `the extractor and the link reader never touch the network`() {
+        val sources = requireNotNull(System.getProperty("main.sources")).split(File.pathSeparator).map(::File)
+        val files = sources.flatMap { root -> listOf("PositionExtractor.kt", "MapLinks.kt").map { File(root, "kotlin/fr/toolmap/core/geo/$it") } }
+            .filter { it.isFile }
+        assertEquals(2, files.size, "sources found: $files")
+        for (f in files) {
+            val code = f.readText()
+            for (word in listOf("java.net", "URL(", "Socket", "HttpURLConnection", "okhttp", "openConnection")) {
+                assertTrue(word !in code, "${f.name} uses $word")
+            }
+        }
+    }
 }

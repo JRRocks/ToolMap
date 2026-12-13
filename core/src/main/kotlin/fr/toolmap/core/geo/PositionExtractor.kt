@@ -124,15 +124,13 @@ object PositionExtractor {
             RegexOption.IGNORE_CASE,
         )
 
-    /** Any web or `geo:` link: blanked before the written coordinates are looked for. */
-    private val ANY_LINK = Regex("""(?:https?://|geo:|www\.)\S+""", RegexOption.IGNORE_CASE)
-
     private val WORD = Regex("""[\p{L}\p{N}'’-]+""")
     private val SMALL_WORDS =
         setOf(
             "a", "à", "au", "aux", "de", "du", "des", "d", "le", "la", "les", "l", "en", "et", "est", "sur", "vers",
             "chez", "un", "une", "ici", "on", "ma", "mon", "ta", "ton", "sa", "son", "notre", "votre", "nous", "je",
             "il", "elle", "suis", "sommes", "c", "the", "at", "to", "in", "of", "is", "par", "pour", "sous", "dans",
+            "puis", "ensuite", "voici", "voilà", "voir", "rdv", "avec", "ou", "and", "or", "then",
         )
 
     fun extract(text: String): ExtractedPositions {
@@ -143,7 +141,7 @@ object PositionExtractor {
 
         val links = MapLinks.find(input)
         for (link in links.positions) found += link
-        for (range in ANY_LINK.findAll(input).map { it.range }) blankOut(blank, range.first, range.last + 1)
+        for (range in MapLinks.LINK.findAll(input).map { it.range }) blankOut(blank, range.first, range.last + 1)
 
         scan(blank, MGRS, PositionForm.MGRS, found) { validateGrid(it) }
         scan(blank, LAMBERT, PositionForm.LAMBERT93, found) { m -> lambert(m) }

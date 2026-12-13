@@ -70,3 +70,109 @@
 
 > Départ 45.0921, 6.0703 le 08.12.2026 à 14.30, 12,50 € la place
 = 45.0921 6.0703 Départ
+
+# Liens de cartes décodés hors ligne (P41.10.2)
+
+> geo:45.0921,6.0703
+= 45.0921 6.0703
+
+> geo:45.0921,6.0703,1824;u=5
+= 45.0921 6.0703
++alt 1824.0
+
+> geo:45.0921,6.0703?z=15
+= 45.0921 6.0703
+
+> Voir geo:0,0?q=45.0921,6.0703(Parking%20des%20Bergers)
+= 45.0921 6.0703 Parking des Bergers
+
+> geo:0,0?q=Pic+Blanc
+!unresolved Pic Blanc
+
+> Je suis là : https://www.google.com/maps/place/Parking/@45.0921,6.0703,17z/data=!3m1!4b1!4m6!3m5!1s0x0:0x0!8m2!3d45.09215!4d6.07035
+= 45.09215 6.07035 Parking
+
+> https://maps.google.com/?q=45.0921,6.0703
+= 45.0921 6.0703
+
+> https://www.google.com/maps/search/?api=1&query=45.0921%2C6.0703
+= 45.0921 6.0703
+
+> https://www.google.com/maps/dir/?api=1&destination=45.0921,6.0703
+= 45.0921 6.0703
+
+> https://www.google.fr/maps/@45.0921,6.0703,15z
+= 45.0921 6.0703
+
+> https://www.google.com/maps?ll=45.0921,6.0703&z=14
+= 45.0921 6.0703
+
+> Lien court : https://maps.app.goo.gl/AbCdEf123
+!unresolved -
+
+> https://goo.gl/maps/AbCdEf123
+!unresolved -
+
+> https://maps.apple.com/?ll=45.0921,6.0703&q=Parking
+= 45.0921 6.0703 Parking
+
+> https://maps.apple.com/?coordinate=45.0921,6.0703
+= 45.0921 6.0703
+
+> https://maps.apple.com/?sll=45.0921,6.0703
+= 45.0921 6.0703
+
+> https://maps.apple/p/AbCdEf.GhIj
+!unresolved -
+
+> https://www.openstreetmap.org/?mlat=45.0921&mlon=6.0703#map=16/45.0921/6.0703
+= 45.0921 6.0703
+
+> https://www.openstreetmap.org/#map=16/45.0921/6.0703
+= 45.0921 6.0703
+
+> Londres : http://osm.org/go/0EEQjE--
+= 51.510772705078125 0.054931640625
+
+> https://osm.org/go/0CAmA0JA?m=
+= 45.092096329 6.070289612
+
+> https://osmand.net/go?lat=45.0921&lon=6.0703&z=16
+= 45.0921 6.0703
+
+> https://osmand.net/map?pin=45.0921,6.0703#16/45.0921/6.0703
+= 45.0921 6.0703
+
+> https://omaps.app/o4B4pYZsRs/Zurich
+= 47.385930323401396 8.576659709215164 Zurich
+
+> http://ge0.me/s4BAZA4GAN/Parking_des_Bergers
+= 45.092099807 6.070299000 Parking des Bergers
+
+> https://waze.com/ul?ll=45.0921%2C6.0703&navigate=yes
+= 45.0921 6.0703
+
+> Ma position : https://jrrocks.github.io/ToolMap/p#45.09210,6.07030,1824,5,1796736720
+= 45.0921 6.0703
++alt 1824.0
++acc 5.0
++time 1796736720
+
+> https://jrrocks.github.io/ToolMap/p#45.09210,6.07030,,5,1796736720
+= 45.0921 6.0703
++acc 5.0
++time 1796736720
+
+> https://jrrocks.github.io/ToolMap/p#-33.85680,151.21530
+= -33.8568 151.2153
+
+> toolmap://p?d=45.09210,6.07030,1824,5,1796736720
+= 45.0921 6.0703
++alt 1824.0
+
+> Parking 45.0921, 6.0703 https://maps.google.com/?q=45.0921,6.0703 (le lien)
+= 45.0921 6.0703 Parking
+
+> Rdv https://www.google.com/maps/@45.0921,6.0703,15z, puis télésiège 45.0945, 6.0738.
+= 45.0921 6.0703
+= 45.0945 6.0738 télésiège
