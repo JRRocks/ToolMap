@@ -7,7 +7,10 @@ import fr.toolmap.core.elevation.MaskRaster
 import fr.toolmap.core.layers.Blend
 import fr.toolmap.core.layers.BlendMode
 import fr.toolmap.core.problem.Problems
+import fr.toolmap.core.terrain.Horn
+import fr.toolmap.core.terrain.TerrainLimits
 import fr.toolmap.core.terrain.TerrainMask
+import fr.toolmap.core.terrain.TerrainRaster
 import fr.toolmap.core.track.PathSimplifier
 import java.io.File
 
@@ -177,6 +180,7 @@ object NativeEngine {
                 CHECK_HIGH.toFloat(),
             )
         if (nativeAlphas == null || !nativeAlphas.contentEquals(alphas)) return "mask"
+        if (terrainDisagrees(dem, window)) return "terrain"
         val png =
             NativeBridge.encodePng(
                 below.copyOf(CHECK_TILE * CHECK_TILE),
@@ -195,6 +199,42 @@ object NativeEngine {
         val nativeKept = NativeBridge.keptIndices(xs, ys, CHECK_TOLERANCE)
         if (nativeKept == null || !nativeKept.contentEquals(kept)) return "simplify"
         return null
+    }
+
+    /**
+     * The slope and aspect mask of a small padded elevation tile (a bowl: every aspect, slopes from flat to steep),
+     * under a band, slope bounds and three aspects, by both engines.
+     */
+    private fun terrainDisagrees(
+        dem: FloatArray,
+        window: DemWindow,
+    ): Boolean {
+        val bowl =
+            FloatArray(CHECK_DEM * CHECK_DEM) { i ->
+                val x = i % CHECK_DEM - CHECK_DEM / 2 + 0.5f
+                val y = i / CHECK_DEM - CHECK_DEM / 2 + 0.5f
+                dem[i] + (x * x + y * y) * 9f
+            }
+        val padded = Horn.pad(bowl, CHECK_DEM, List(8) { null })
+        val spans = Horn.rowSpans(DemWindow.MAX_DEM_ZOOM, CHECK_DEM_Y, CHECK_DEM)
+        val mask = TerrainMask(CHECK_LOW, null, minSlope = 20, maxSlope = 45, aspects = CHECK_ASPECTS)
+        val limits = TerrainLimits.of(mask)
+        val expected = TerrainRaster.tileAlphasReference(padded, CHECK_DEM, spans, window, CHECK_TILE, mask, limits)
+        val actual =
+            NativeBridge.terrainAlphas(
+                padded,
+                CHECK_DEM,
+                spans,
+                window.depth,
+                window.col,
+                window.row,
+                CHECK_TILE,
+                CHECK_LOW.toFloat(),
+                Float.NaN,
+                limits.toArray(),
+                limits.aspects,
+            )
+        return actual == null || !actual.contentEquals(expected)
     }
 
     /** A pixel of the check: every alpha and colour comes up, a quarter of them opaque (the table's own path). */
@@ -238,6 +278,22 @@ object NativeEngine {
             high: Float,
         ): ByteArray? =
             NativeBridge.maskAlphas(dem, demSize, depth, col, row, size, low, high) ?: declined("maskAlphas", null)
+
+        override fun terrainAlphas(
+            padded: FloatArray,
+            demSize: Int,
+            spans: FloatArray,
+            depth: Int,
+            col: Int,
+            row: Int,
+            size: Int,
+            low: Float,
+            high: Float,
+            limits: FloatArray,
+            aspects: Int,
+        ): ByteArray? =
+            NativeBridge.terrainAlphas(padded, demSize, spans, depth, col, row, size, low, high, limits, aspects)
+                ?: declined("terrainAlphas", null)
 
         override fun applyAlphas(
             pixels: IntArray,
@@ -306,6 +362,8 @@ object NativeEngine {
     private const val CHECK_TILE = 32
     private const val CHECK_LOW = 1000
     private const val CHECK_HIGH = 1300
+    private const val CHECK_DEM_Y = 2915
+    private const val CHECK_ASPECTS = TerrainMask.N or TerrainMask.E or TerrainMask.SW
     private const val CHECK_PATH = 300
     private const val CHECK_TOLERANCE = 4.0
     private val PNG_SIGNATURE = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)

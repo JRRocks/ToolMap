@@ -44,6 +44,27 @@ interface Accelerator {
         high: Float,
     ): ByteArray?
 
+    /**
+     * [fr.toolmap.core.terrain.TerrainRaster.tileAlphasReference]: from the [padded] elevation tile (([demSize] + 2)²,
+     * a one pixel border) and its row [spans] (8 × the pixel size), the opacity of each pixel of a [size] px map tile
+     * under the cell ([col], [row]) of a 2^[depth] grid. [low] and [high] are the elevation band in metres, NaN for
+     * none; [limits] holds, in this order, the tangent and ramp width of the lower and of the upper slope bound (NaN
+     * for none), tan 22.5° and tan² 5°; [aspects] the sectors drawn (0 = all).
+     */
+    fun terrainAlphas(
+        padded: FloatArray,
+        demSize: Int,
+        spans: FloatArray,
+        depth: Int,
+        col: Int,
+        row: Int,
+        size: Int,
+        low: Float,
+        high: Float,
+        limits: FloatArray,
+        aspects: Int,
+    ): ByteArray?
+
     /** [fr.toolmap.core.elevation.MaskRaster.applyAlphasReference]. */
     fun applyAlphas(
         pixels: IntArray,

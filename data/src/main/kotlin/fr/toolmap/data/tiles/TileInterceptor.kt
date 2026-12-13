@@ -1,7 +1,6 @@
 package fr.toolmap.data.tiles
 
 import fr.toolmap.core.elevation.DemWindow
-import fr.toolmap.core.elevation.MaskRaster
 import fr.toolmap.core.layers.BlendRecipe
 import fr.toolmap.core.layers.LayerElevation
 import fr.toolmap.core.problem.Problems
@@ -9,6 +8,7 @@ import fr.toolmap.core.source.LevelDef
 import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.source.UpdateDelay
 import fr.toolmap.core.terrain.TerrainMask
+import fr.toolmap.core.terrain.TerrainRaster
 import fr.toolmap.core.tiles.ScalingPolicy
 import fr.toolmap.core.tiles.TileRecipe
 import fr.toolmap.core.tiles.TileResolver
@@ -182,10 +182,11 @@ class TileInterceptor(
         }
 
     /**
-     * A tile of a layer drawn in an elevation band (P20). The elevation tile under it (`terrarium`, at most zoom
-     * [DemWindow.MAX_DEM_ZOOM], read like any tile: store, offline mode, server) says whether the band covers none of
-     * it (no tile: nothing to read), all of it (the plain tile, untouched) or part of it (the plain tile cut out along
-     * the contour, never stored). Without the elevations (offline and not stored), the layer shows nothing here.
+     * A tile of a layer drawn under terrain conditions (P20, P41.1: elevation band, slopes, aspects). The elevation
+     * tile under it (`terrarium`, at most zoom [DemWindow.MAX_DEM_ZOOM], read like any tile: store, offline mode,
+     * server), with its 8 neighbours for slopes and aspects, says whether the conditions keep none of it (no tile:
+     * nothing to read), all of it (the plain tile, untouched) or part of it (the plain tile cut out, never stored).
+     * Without the elevations (offline and not stored), the layer shows nothing here.
      */
     private fun masked(
         chain: Interceptor.Chain,
@@ -199,32 +200,27 @@ class TileInterceptor(
         val window = DemWindow.of(key.z, key.x, key.y)
         var failure: Response? = null
         val dem =
-            masker.dem("${window.demZ}/${window.demX}/${window.demY}", isCancelled = { chain.call().isCanceled() }) {
-                val leaf = resolver.resolve(demSource, window.demZ, window.demX, window.demY, ScalingPolicy.OFF)
-                if (leaf !is TileRecipe.Direct) {
-                    null
-                } else {
-                    serve(chain, request, leaf).use { response ->
-                        if (response.isSuccessful) {
-                            response.body?.bytes()?.takeIf { it.isNotEmpty() }
-                        } else {
-                            if (response.code !=
-                                HTTP_NOT_FOUND
-                            ) {
-                                failure = reply(request, response.code, response.message)
-                            }
-                            null
-                        }
-                    }
-                }
-            } ?: return failure ?: reply(request, HTTP_NOT_FOUND, "no elevation here")
+            demTile(chain, request, demSource, window.demZ, window.demX, window.demY) { failure = it }
+                ?: return failure ?: reply(request, HTTP_NOT_FOUND, "no elevation here")
         val demReady = System.nanoTime()
-        val (low, high) = MaskRaster.range(dem.elevations, dem.size, window)
-        val coverage = mask.coverage(low, high)
+        var coverage = TerrainRaster.coverage(mask, dem.elevations, dem.size, window)
+        // Slopes and aspects read the 8 neighbouring elevation tiles too (the border of the gradient); a neighbour
+        // that is missing (offline and not stored, or a failure) leaves the tile's own edge repeated (spec § 3.2).
+        val terrain =
+            if (coverage != TerrainMask.Coverage.NONE && (mask.hasSlope || mask.hasAspects)) {
+                TerrainGrid.of(window, dem) { x, y ->
+                    demTile(chain, request, demSource, window.demZ, x, y) { }
+                }.also {
+                    coverage = TerrainRaster.coverage(mask, dem.elevations, dem.size, window, it.padded, it.spans)
+                }
+            } else {
+                null
+            }
         if (coverage == TerrainMask.Coverage.NONE) {
+            // The map tile is neither read nor downloaded (spec § 4.3).
             stats.record(TileOutcome.MASKED, key.z)
             log?.invoke("mask z=${key.z} coverage=none dem_ms=${millis(demReady - start)}")
-            return reply(request, HTTP_NOT_FOUND, "outside the elevation band")
+            return reply(request, HTTP_NOT_FOUND, "outside the terrain conditions")
         }
         chain.throwIfCanceled()
         val tile = plain(chain, request, key, source)
@@ -237,7 +233,7 @@ class TileInterceptor(
         val bytes = tile.use { it.body?.bytes() }?.takeIf { it.isNotEmpty() }
         val tileReady = System.nanoTime()
         chain.throwIfCanceled()
-        val image = bytes?.let { masker.mask(it, dem, window, mask) }
+        val image = bytes?.let { masker.mask(it, dem, window, mask, terrain) }
         val demMs = millis(demReady - start)
         val tileMs = millis(tileReady - demReady)
         log?.invoke(
@@ -247,6 +243,35 @@ class TileInterceptor(
         stats.record(TileOutcome.MASKED, key.z)
         return ok(request, image, COMPOSED_CONTENT_TYPE)
     }
+
+    /**
+     * The elevation tile ([z], [x], [y]) decoded, read like any tile (memory, store, offline mode, server); `null` when
+     * not available. A failure other than « no tile here » goes to [onFailure] (the response to give MapLibre).
+     */
+    private fun demTile(
+        chain: Interceptor.Chain,
+        request: Request,
+        demSource: TileSource,
+        z: Int,
+        x: Int,
+        y: Int,
+        onFailure: (Response) -> Unit,
+    ): DemGrid? =
+        masker.dem("$z/$x/$y", isCancelled = { chain.call().isCanceled() }) {
+            val leaf = resolver.resolve(demSource, z, x, y, ScalingPolicy.OFF)
+            if (leaf !is TileRecipe.Direct) {
+                null
+            } else {
+                serve(chain, request, leaf).use { response ->
+                    if (response.isSuccessful) {
+                        response.body?.bytes()?.takeIf { it.isNotEmpty() }
+                    } else {
+                        if (response.code != HTTP_NOT_FOUND) onFailure(reply(request, response.code, response.message))
+                        null
+                    }
+                }
+            }
+        }
 
     private fun millis(nanos: Long): String = "%.1f".format(java.util.Locale.ROOT, nanos / 1_000_000.0)
 

@@ -49,6 +49,7 @@ Une bibliothèque Rust, `libtoolmap_engine.so` (0,3 à 0,5 Mo par architecture, 
 | `composite` | `Blend.compositeReference` | tuiles d'un calque fusionné, bandes du PDF, vignettes de la feuille « Fusion » |
 | `tint`, `adjust` | `Blend.tintReference`, `Blend.adjustReference` | teinte et réglages de couleur d'un calque fusionné |
 | `maskAlphas`, `applyAlphas` | `MaskRaster.alphas(elevations(…))`, boucle de `BitmapElevationMasker` | tuiles d'un calque à bande d'altitude (écran et PDF) |
+| `terrainAlphas` (P41.1.2, porte version 2) | `TerrainRaster.tileAlphasReference` (gradient de Horn, interpolation, pente, orientation, bande d'altitude) | tuiles d'un calque à condition de pente ou d'orientation (écran et PDF) ; parité : `TerrainParityTest` sur `fixtures/terrarium` |
 | `encodePng` | `Bitmap.compress(PNG)` pour les tuiles dessinées | tuiles fusionnées, découpées, complétées (zoom forcé, zoom manquant) |
 | `keptIndices` | `PathSimplifier.keptIndicesReference` (à partir de 256 points) | tracés affichés, couloirs de téléchargement, croquis |
 

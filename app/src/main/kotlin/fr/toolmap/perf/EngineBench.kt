@@ -17,11 +17,15 @@ import fr.toolmap.core.layers.BlendMode
 import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.RasterAdjust
 import fr.toolmap.core.problem.catchReported
+import fr.toolmap.core.terrain.Horn
+import fr.toolmap.core.terrain.TerrainLimits
 import fr.toolmap.core.terrain.TerrainMask
+import fr.toolmap.core.terrain.TerrainRaster
 import fr.toolmap.core.track.PathSimplifier
 import fr.toolmap.data.tiles.BitmapElevationMasker
 import fr.toolmap.data.tiles.BitmapTileBlender
 import fr.toolmap.data.tiles.DemGrid
+import fr.toolmap.data.tiles.TerrainGrid
 import fr.toolmap.engine.NativeEngine
 import java.io.ByteArrayOutputStream
 import java.util.Locale
@@ -194,6 +198,30 @@ object EngineBench {
                 )
             },
         )
+        // Slopes and aspects (P41.1.2): Horn's gradient, its interpolation and the opacities, one tile.
+        val padded = Horn.pad(dem, SIZE, List(8) { null })
+        val spans = Horn.rowSpans(DemWindow.MAX_DEM_ZOOM, DEM_Y, SIZE)
+        val terrainMask = TerrainMask(BAND_LOW, null, minSlope = 30, aspects = TerrainMask.N or TerrainMask.NE)
+        val limits = TerrainLimits.of(terrainMask)
+        step(
+            "terrain_mask",
+            { TerrainRaster.tileAlphasReference(padded, SIZE, spans, window, SIZE, terrainMask, limits) },
+            {
+                accelerator.terrainAlphas(
+                    padded,
+                    SIZE,
+                    spans,
+                    window.depth,
+                    window.col,
+                    window.row,
+                    SIZE,
+                    BAND_LOW.toFloat(),
+                    Float.NaN,
+                    limits.toArray(),
+                    limits.aspects,
+                )
+            },
+        )
         val xs = DoubleArray(PATH_POINTS)
         val ys = DoubleArray(PATH_POINTS)
         val walk = Random(11)
@@ -252,10 +280,19 @@ object EngineBench {
         val photoBytes = layers[0].second
         val nativeBlend = time { blender.blend(layers) }
         val nativeMask = time { masker.mask(photoBytes, grid, window, band) }
+        val terrain = TerrainGrid.of(window, grid) { _, _ -> grid }
+        val slopeMask = TerrainMask(BAND_LOW, null, minSlope = 30, aspects = TerrainMask.N or TerrainMask.NE)
+        val nativeTerrain = time { masker.mask(photoBytes, grid, window, slopeMask, terrain) }
         NativeEngine.uninstall()
         try {
             val kotlinBlend = time { blender.blend(layers) }
             val kotlinMask = time { masker.mask(photoBytes, grid, window, band) }
+            val kotlinTerrain = time { masker.mask(photoBytes, grid, window, slopeMask, terrain) }
+            say(
+                "tile=slope_aspect kotlin_ms=${ms(
+                    kotlinTerrain,
+                )} native_ms=${ms(nativeTerrain)} gain=${ms(kotlinTerrain / nativeTerrain)}",
+            )
             say(
                 "tile=blended_3_layers kotlin_ms=${ms(
                     kotlinBlend,
@@ -355,6 +392,9 @@ object EngineBench {
 
     private const val TINT = 0x3366CC
     private const val BAND_LOW = 1300
+
+    /** The row of the elevation tile of the measures (Chamonix, zoom 13): the size of its pixels. */
+    private const val DEM_Y = 2915
     private const val GRAIN = 24
     private const val OPAQUE = -0x1000000
 }

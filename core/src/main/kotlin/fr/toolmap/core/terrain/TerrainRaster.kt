@@ -1,5 +1,6 @@
 package fr.toolmap.core.terrain
 
+import fr.toolmap.core.compute.Compute
 import fr.toolmap.core.elevation.DemWindow
 import fr.toolmap.core.elevation.MaskRaster
 import kotlin.math.abs
@@ -21,6 +22,9 @@ data class TerrainLimits(
     val aspects: Int,
 ) {
     val hasSlope: Boolean get() = !lowTan.isNaN() || !highTan.isNaN()
+
+    /** The limits as the native engine reads them: the four slope values, tan 22.5°, tan² 5°. */
+    fun toArray(): FloatArray = floatArrayOf(lowTan, lowWidth, highTan, highWidth, SECTOR_TAN, FLAT_TAN2)
 
     companion object {
         /** No slope or aspect condition: only the elevation band is drawn. */
@@ -137,6 +141,77 @@ object TerrainRaster {
             }
         }
         return out
+    }
+
+    /**
+     * The opacity (0..255) of each pixel of a [size] × [size] map tile under [window] for [mask], from the [padded]
+     * elevation tile ([Horn.pad], [demSize] a side) and its row [spans] ([Horn.rowSpans]): done by the
+     * [Compute.accelerator] when there is one (same bytes, ADR-119), else by [tileAlphasReference].
+     */
+    fun tileAlphas(
+        padded: FloatArray,
+        demSize: Int,
+        spans: FloatArray,
+        window: DemWindow,
+        size: Int,
+        mask: TerrainMask,
+    ): ByteArray {
+        val limits = TerrainLimits.of(mask)
+        return Compute.accelerator?.terrainAlphas(
+            padded,
+            demSize,
+            spans,
+            window.depth,
+            window.col,
+            window.row,
+            size,
+            mask.min?.toFloat() ?: Float.NaN,
+            mask.max?.toFloat() ?: Float.NaN,
+            limits.toArray(),
+            limits.aspects,
+        ) ?: tileAlphasReference(padded, demSize, spans, window, size, mask, limits)
+    }
+
+    /** [tileAlphas] in Kotlin: the reference the accelerator is checked against. */
+    fun tileAlphasReference(
+        padded: FloatArray,
+        demSize: Int,
+        spans: FloatArray,
+        window: DemWindow,
+        size: Int,
+        mask: TerrainMask,
+        limits: TerrainLimits = TerrainLimits.of(mask),
+    ): ByteArray {
+        val east = FloatArray(demSize * demSize)
+        val south = FloatArray(demSize * demSize)
+        Horn.gradient(padded, demSize, spans, east, south)
+        val elevations = MaskRaster.elevations(Horn.center(padded, demSize), demSize, window, size)
+        return alphas(
+            elevations,
+            interpolate(east, demSize, window, size),
+            interpolate(south, demSize, window, size),
+            size,
+            mask,
+            limits,
+        )
+    }
+
+    /**
+     * Whether [mask] keeps none, all or part of the map tile under [window]: the elevations of the DEM tile [dem]
+     * ([demSize] a side) under it, and, with a slope condition and the [padded] tile and its [spans] at hand, the
+     * highest slope tangent there ([Horn.maxTangent], an upper bound: the lowest is taken as 0).
+     */
+    fun coverage(
+        mask: TerrainMask,
+        dem: FloatArray,
+        demSize: Int,
+        window: DemWindow,
+        padded: FloatArray? = null,
+        spans: FloatArray? = null,
+    ): TerrainMask.Coverage {
+        val (low, high) = MaskRaster.range(dem, demSize, window)
+        if (!mask.hasSlope || padded == null || spans == null) return mask.coverage(low, high)
+        return mask.coverage(low, high, 0f, Horn.maxTangent(padded, demSize, spans, window))
     }
 
     /**

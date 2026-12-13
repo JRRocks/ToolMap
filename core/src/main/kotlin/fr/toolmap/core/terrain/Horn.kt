@@ -1,7 +1,9 @@
 package fr.toolmap.core.terrain
 
+import fr.toolmap.core.elevation.DemWindow
 import kotlin.math.PI
 import kotlin.math.cosh
+import kotlin.math.sqrt
 
 /**
  * Horn's gradient of a DEM tile (spec P41, § 3.2): for each pixel, from its 8 neighbours (window a b c / d · f / g h i,
@@ -106,6 +108,58 @@ object Horn {
                 south[r * size + c] = (g + 2f * h + i - (a + 2f * b + cc)) / span
             }
         }
+    }
+
+    /**
+     * The highest slope tangent of the DEM pixels under [window], one pixel beyond its edges (those its interpolation
+     * reads): an upper bound for every pixel of the map tile, a blend of gradient vectors being never longer than the
+     * longest of them. Used to drop a tile before reading it (spec § 4.3).
+     */
+    fun maxTangent(
+        padded: FloatArray,
+        size: Int,
+        spans: FloatArray,
+        window: DemWindow,
+    ): Float {
+        val side = size + 2
+        val cells = 1 shl window.depth
+        val x0 = (window.col * size / cells - 1).coerceAtLeast(0)
+        val y0 = (window.row * size / cells - 1).coerceAtLeast(0)
+        val x1 = ((window.col + 1) * size / cells).coerceAtMost(size - 1)
+        val y1 = ((window.row + 1) * size / cells).coerceAtMost(size - 1)
+        var high = 0f
+        for (r in y0..y1) {
+            val up = r * side
+            val mid = up + side
+            val down = mid + side
+            val span = spans[r]
+            for (c in x0..x1) {
+                val east =
+                    (
+                        padded[up + c + 2] + 2f * padded[mid + c + 2] + padded[down + c + 2] -
+                            (padded[up + c] + 2f * padded[mid + c] + padded[down + c])
+                    ) / span
+                val south =
+                    (
+                        padded[down + c] + 2f * padded[down + c + 1] + padded[down + c + 2] -
+                            (padded[up + c] + 2f * padded[up + c + 1] + padded[up + c + 2])
+                    ) / span
+                val t2 = east * east + south * south
+                if (t2 > high) high = t2
+            }
+        }
+        return sqrt(high)
+    }
+
+    /** The centre of a [padded] tile ([size] × [size]): the elevations the band of altitude reads. */
+    fun center(
+        padded: FloatArray,
+        size: Int,
+    ): FloatArray {
+        val side = size + 2
+        val out = FloatArray(size * size)
+        for (r in 0 until size) padded.copyInto(out, r * size, (r + 1) * side + 1, (r + 1) * side + 1 + size)
+        return out
     }
 
     private const val NEIGHBOURS = 8

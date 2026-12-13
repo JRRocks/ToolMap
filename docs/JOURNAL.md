@@ -20,6 +20,21 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.2] Pente et orientation dessinées par le moteur natif et l'intercepteur
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.1 en f696f56.
+- **Objectif** : les tuiles d'un calque avec une condition de pente ou d'orientation sont découpées sur le relief, par le moteur natif quand il est là, et une tuile sans aucun pixel gardé n'est ni lue ni téléchargée.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:engine` : `terrain.rs` (gradient de Horn, interpolation ou copie, opacités de pente et d'orientation), porte JNI `terrainAlphas` (version de la porte 2), autocontrôle au chargement sur une cuvette (tous les versants, du plat au raide), `Compute.Accelerator.terrainAlphas` ; un refus retombe sur le code Kotlin et se signale (`engine.declined`).
+  - `:core` : `TerrainRaster.tileAlphas` (moteur ou référence `tileAlphasReference`), `TerrainRaster.coverage` (altitudes et plus forte tangente sous la tuile), `Horn.maxTangent`, `Horn.center`.
+  - `:data` : `TerrainGrid` (tuile d'altitudes avec le bord pris aux 8 voisines, x qui fait le tour du monde, rien au-delà des pôles) ; `TileInterceptor.masked` lit les voisines seulement si la tuile n'est pas déjà hors de la bande d'altitude ; tri rapide aucune / toute / en partie ; l'impression (`AndroidBandRenderer`) fait de même.
+  - Mesure sur l'émulateur de la CI : `terrain_mask` (une tuile, Kotlin contre Rust) et `tile=slope_aspect` (octets reçus → PNG) dans la mesure du moteur que lance `smoke.sh`.
+  - `fixtures/terrarium/` : trois tuiles d'altitudes réelles (Mapzen, AWS Terrain Tiles, attribution dans le README) pour la parité.
+- **Décisions (ADR)** : aucune nouvelle (ADR-160, ADR-119).
+- **Tests / vérifications** : `TerrainParityTest` (3 tuiles réelles × 4 fenêtres × 7 masques, plat, pentes de part et d'autre des bornes, limites des secteurs, voisines, arguments refusés) au bit près dès le premier passage ; `TerrainTileInterceptorTest` (tuile trop douce : 404, aucune demande au serveur de la carte ; hors de la bande : aucune voisine lue ; tuile raide : téléchargée et découpée avec ses voisines ; borne haute partout tenue : tuile entière ; orientations : toujours découpées) ; `./gradlew check assembleDebug` : rapport § 29.
+- **Problèmes / dette technique** : le tri rapide de la pente prend 0 comme plus faible tangente (seule la plus forte est bornée sans interpoler) : une tuile n'est écartée que par une borne basse, et gardée entière que par une borne haute.
+- **Prochaine étape recommandée** : P41.1.3 (panneau et fiche du calque), d'après les aperçus validés `02-A`, `15-fiche`, `18`, `19`.
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.1] Pente et orientation calculées dans `:core`
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée. Copies : la branche partait de 36a29f7 (fin de la conception, 0.4.293) ; plage de versions de cette session 0.4.400 à 0.4.499 (consigne `docs/BRIEF-code-p41-pente.md` de la session maître).
 - **Objectif** : première étape du codage de la carte selon la pente et l'orientation : le calcul, sans rien changer à l'écran.

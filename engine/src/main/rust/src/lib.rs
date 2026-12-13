@@ -11,6 +11,7 @@
 pub mod blend;
 pub mod mask;
 pub mod simplify;
+pub mod terrain;
 pub mod tile_png;
 
 use jni_sys::{
@@ -22,7 +23,7 @@ use std::ptr;
 
 /// Raised whenever a function of the door changes its arguments or its results: the Kotlin side refuses a library
 /// that does not announce the version it was written for (a stale file left by an earlier build).
-const ABI_VERSION: jint = 1;
+const ABI_VERSION: jint = 2;
 
 const OK: jint = 0;
 /// The arguments are not ones the engine works on; nothing was written.
@@ -270,6 +271,68 @@ pub unsafe extern "system" fn Java_fr_toolmap_engine_NativeBridge_maskAlphas(
         let bound = |v: jfloat| if v.is_nan() { None } else { Some(v) };
         let heights = mask::elevations(&elevations, dem_size, depth, col, row, size);
         env.new_bytes(&mask::alphas(&heights, size, bound(low), bound(high)))
+    })
+}
+
+/// `TerrainRaster.tileAlphasReference`: the opacity of each pixel of a map tile for an elevation band, slope bounds and
+/// aspects, from the padded elevation tile and its row spans. `low` and `high` are the band in metres, NaN for none;
+/// `limits` holds the tangent and width of the lower and upper slope bounds (NaN for none), tan 22.5° and tan² 5°.
+/// Null when the arguments are refused.
+///
+/// # Safety
+/// Called by the JVM with its own environment and array references.
+#[no_mangle]
+pub unsafe extern "system" fn Java_fr_toolmap_engine_NativeBridge_terrainAlphas(
+    env: *mut JNIEnv,
+    _class: jclass,
+    padded: jfloatArray,
+    dem_size: jint,
+    spans: jfloatArray,
+    depth: jint,
+    col: jint,
+    row: jint,
+    size: jint,
+    low: jfloat,
+    high: jfloat,
+    limits: jfloatArray,
+    aspects: jint,
+) -> jbyteArray {
+    guarded_array(|| {
+        let env = Env(env);
+        let (Ok(dem_size), Ok(size)) = (usize::try_from(dem_size), usize::try_from(size)) else {
+            return ptr::null_mut();
+        };
+        let sides_ok = (1..=mask::MAX_SIDE).contains(&dem_size) && (1..=mask::MAX_SIDE).contains(&size);
+        if !sides_ok
+            || !(0..=mask::MAX_DEPTH).contains(&depth)
+            || !(0..=0xFF).contains(&aspects)
+            || env.len(padded) != Some((dem_size + 2) * (dem_size + 2))
+            || env.len(spans) != Some(dem_size)
+            || env.len(limits) != Some(6)
+        {
+            return ptr::null_mut();
+        }
+        let mut grid = vec![0f32; (dem_size + 2) * (dem_size + 2)];
+        let mut row_spans = vec![0f32; dem_size];
+        let mut values = [0f32; 6];
+        let read = env.get_floats(padded, &mut grid)
+            && env.get_floats(spans, &mut row_spans)
+            && env.get_floats(limits, &mut values);
+        if !read {
+            return ptr::null_mut();
+        }
+        let bound = |v: jfloat| if v.is_nan() { None } else { Some(v) };
+        let l = terrain::Limits {
+            low_tan: values[0],
+            low_width: values[1],
+            high_tan: values[2],
+            high_width: values[3],
+            aspects: aspects as u32,
+            sector_tan: values[4],
+            flat_tan2: values[5],
+        };
+        let out = terrain::tile_alphas(&grid, dem_size, &row_spans, depth, col, row, size, bound(low), bound(high), &l);
+        env.new_bytes(&out)
     })
 }
 

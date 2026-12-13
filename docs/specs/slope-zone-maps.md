@@ -323,7 +323,11 @@ Avant tout calcul par pixel, chaque condition dit **aucune**, **toute** ou **en 
 
 - altitude : comme aujourd'hui (étendue des altitudes sous la tuile) ;
 - pente : tangentes minimale et maximale du gradient sous la tuile (fenêtre déjà calculée) : aucune si la plus forte
-  est sous la borne basse, toute si la plus faible est au-dessus et sous la borne haute ;
+  est sous la borne basse, toute si la plus faible est au-dessus et sous la borne haute. **Codé (P41.1.2)** : la plus
+  forte est celle des pixels d'altitudes sous la tuile et d'un pixel autour (`Horn.maxTangent`, une borne : un mélange
+  de vecteurs n'est jamais plus long que le plus long) ; la plus faible est prise à 0, sans interpoler. Une tuile n'est
+  donc écartée que par une borne basse, et gardée entière que par une borne haute ; les voisines ne sont lues que si
+  la tuile n'est pas déjà hors de la bande d'altitude ;
 - orientation : toute seulement sans condition d'orientation, sinon en partie ;
 - zone : la forme ne touche pas la tuile et son centre est dehors → aucune (dedans) ; dedans sans bord qui traverse →
   toute (§ 6.3).

@@ -1510,3 +1510,38 @@ fiche). Tant que l'intercepteur ne lit pas la pente, une condition de pente seul
 écran ne permet encore d'en régler une.
 
 Code prêt pour l'essai : P41.1.1 (commit de cette section)
+
+## 29. Code, 2026-12-13 : P41.1.2, pente et orientation dessinées par le moteur natif et l'intercepteur
+
+**Ce qui marche** (toujours rien à régler à l'écran : le panneau vient avec P41.1.3) :
+
+- Un calque avec une condition de pente ou d'orientation est découpé sur le relief : la tuile d'altitudes Terrarium et
+  ses 8 voisines (`TerrainGrid` : x fait le tour du monde, rien au-delà des pôles), gradient de Horn, interpolation
+  au zoom de la carte, rampe d'un degré, huit secteurs, ET avec la bande d'altitude.
+- Moteur natif : `terrain.rs` et la porte `terrainAlphas` (version 2 de la porte) ; autocontrôle au chargement sur une
+  cuvette qui a tous les versants et toutes les pentes ; un refus du moteur retombe sur le code Kotlin et se signale
+  (`engine.declined`). Le moteur donne les mêmes octets que le Kotlin, au bit près, dès le premier essai.
+- Tri rapide (spec § 4.3) : une tuile trop douce partout (sous la borne basse) répond 404 **sans lire ni télécharger
+  la tuile de la carte** ; une tuile dont aucune pente ne dépasse la borne haute, sans autre condition, reste entière ;
+  les 8 voisines ne sont lues que si la tuile n'est pas déjà hors de la bande d'altitude. L'impression (PDF) suit les
+  mêmes règles.
+- Mesure : la mesure du moteur que lance `smoke.sh` sur l'émulateur de la CI compte maintenant `terrain_mask` (une
+  tuile, Kotlin contre Rust) et `tile=slope_aspect` (des octets reçus au PNG découpé).
+
+**Écart, petit, écrit dans la spec § 4.3** : le tri rapide prend 0 pour la plus faible pente sous la tuile (seule la
+plus forte est bornée, sans interpoler). Une tuile n'est donc gardée entière que par une borne haute ; avec une borne
+basse, elle est découpée pixel par pixel même si toutes ses pentes passent : le résultat est le même, il coûte le
+calcul de la tuile.
+
+**Vérifié** : `cargo test` (18 tests) ; `TerrainParityTest` (3 tuiles d'altitudes réelles de `fixtures/terrarium/`,
+Mapzen / AWS Terrain Tiles, × 4 fenêtres × 7 masques, plus le plat, les pentes de part et d'autre des bornes, les
+limites des secteurs, les voisines et les arguments refusés) et `EngineParityTest` au bit près, aucun test sauté ;
+`TerrainTileInterceptorTest` (tuile trop douce : 404 et aucune demande au serveur de la carte ; hors de la bande
+d'altitude : aucune voisine lue ; tuile raide : téléchargée et découpée ; borne haute tenue partout : tuile entière ;
+orientations : toujours découpées) ; `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert
+(`ToolMap-debug-0.4.401.apk`) ; `CI=true ./gradlew help` sans erreur de version. La CI du commit suit ; ses mesures sur
+l'émulateur seront reprises dans la section suivante.
+
+**Reste** : P41.1.3 (panneau, fiche du calque, menu rapide du centre), puis P41.1.4 à P41.1.8, P41.2 et P41.1.9.
+
+Code prêt pour l'essai : P41.1.1, P41.1.2 (commit de cette section)

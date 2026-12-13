@@ -11,7 +11,7 @@ package fr.toolmap.engine
  */
 internal object NativeBridge {
     /** The version of the door this code was written for (`ABI_VERSION` in `lib.rs`). */
-    const val ABI_VERSION = 1
+    const val ABI_VERSION = 2
 
     const val OK = 0
     const val REFUSED = -1
@@ -56,6 +56,21 @@ internal object NativeBridge {
         size: Int,
         low: Float,
         high: Float,
+    ): ByteArray?
+
+    @JvmStatic
+    external fun terrainAlphas(
+        padded: FloatArray,
+        demSize: Int,
+        spans: FloatArray,
+        depth: Int,
+        col: Int,
+        row: Int,
+        size: Int,
+        low: Float,
+        high: Float,
+        limits: FloatArray,
+        aspects: Int,
     ): ByteArray?
 
     @JvmStatic
