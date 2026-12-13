@@ -3,6 +3,7 @@ package fr.toolmap.data.relief
 import fr.toolmap.core.elevation.DemWindow
 import fr.toolmap.core.elevation.MaskRaster
 import fr.toolmap.core.problem.Problems
+import fr.toolmap.core.relief.DistanceBands
 import fr.toolmap.core.relief.MissingElevationException
 import fr.toolmap.core.relief.PolarViewshed
 import fr.toolmap.core.relief.ReliefGrid
@@ -201,6 +202,38 @@ class ReliefTiles(
         return encode(pixels, TILE)?.let { Result.Png(it) } ?: Result.Empty
     }
 
+    /**
+     * The share of the disc visible from the observer of [param] (« 63 % visible », aperçu 11), counted on a grid of
+     * [steps] × [steps] points of the relief at zoom 13; `null` when elevations are missing.
+     */
+    fun visibleShare(
+        param: ViewParam,
+        sampler: ReliefSampler,
+        steps: Int = SHARE_STEPS,
+    ): Double? {
+        val polar = polar(param, sampler)
+        if (polar.anyMissing) return null
+        val relief = ReliefGrid(sampler)
+        val z = DistanceBands.FINEST_ZOOM
+        val m = ReliefMath.metresPerPixel(param.lat, z)
+        val ox = ReliefMath.pixelX(param.lon, z)
+        val oy = ReliefMath.pixelY(param.lat, z)
+        val step = 2 * param.radiusM / steps
+        val east0 = -param.radiusM + step / 2
+        val north0 = param.radiusM - step / 2
+        val grounds = FloatArray(steps * steps)
+        for (row in 0 until steps) {
+            for (col in 0 until steps) {
+                val px = ox + (east0 + col * step) / m
+                val py = oy - (north0 - row * step) / m
+                grounds[row * steps + col] = relief.sample(z, px, py).toFloat()
+            }
+        }
+        val clearances = DoubleArray(steps * steps)
+        Viewshed.clearances(grounds, steps, east0, north0, step, polar, clearances)
+        return Viewshed.visibleShare(clearances)
+    }
+
     private fun clamp(
         v: Double,
         lo: Double,
@@ -241,6 +274,7 @@ class ReliefTiles(
         /** About 512 KB each (two floats per pixel): a screen and its neighbours at one position of the sun. */
         const val CACHED_FIELDS = 48
         const val CACHED_VIEWS = 4
+        const val SHARE_STEPS = 128
 
         /** The address MapLibre asks for the shadow layer: `https://tiles.toolmap.local/relief-shadow/{z}/{x}/{y}?sun=…`. */
         fun shadowTemplate(sun: SunParam): String =

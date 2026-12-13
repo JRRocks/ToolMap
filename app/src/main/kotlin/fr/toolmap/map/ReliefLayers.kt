@@ -1,0 +1,243 @@
+package fr.toolmap.map
+
+import android.content.res.Resources
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.graphics.Typeface
+import androidx.core.graphics.createBitmap
+import fr.toolmap.core.geo.ZoomMapping
+import org.maplibre.android.maps.Style
+import org.maplibre.android.style.expressions.Expression
+import org.maplibre.android.style.layers.BackgroundLayer
+import org.maplibre.android.style.layers.Layer
+import org.maplibre.android.style.layers.LineLayer
+import org.maplibre.android.style.layers.Property
+import org.maplibre.android.style.layers.PropertyFactory
+import org.maplibre.android.style.layers.RasterLayer
+import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.sources.GeoJsonSource
+import org.maplibre.android.style.sources.RasterSource
+import org.maplibre.android.style.sources.TileSet
+import kotlin.math.roundToInt
+
+/**
+ * What the map shows of the « Soleil et vue » tool (P41.4.5, P41.5.3, `docs/specs/relief-soleil-vue.md` § 6.2, § 7):
+ * the computed tiles of the shadow and of the visible ([shadowTemplate], [viewTemplate], served by the tile
+ * interceptor), the grey of the night, and the marks drawn as GeoJSON ([marksGeoJson]: the point of the sheet, the eye,
+ * A, B, the line between them and the circle of the radius).
+ */
+data class ReliefOverlay(
+    val shadowTemplate: String? = null,
+    val night: Boolean = false,
+    val viewTemplate: String? = null,
+    val marksGeoJson: String? = null,
+)
+
+/**
+ * The layers of [ReliefOverlay]: above every map (slope layers included, question 9 b), under the tracks. The computed
+ * tiles are 256 pixels, made from zoom 8 and cut from the elevation tiles up to zoom 17 (stretched beyond).
+ */
+object ReliefLayers {
+    private const val SHADOW_SOURCE = "tm-relief-shadow"
+    private const val VIEW_SOURCE = "tm-relief-view"
+    private const val MARKS_SOURCE = "tm-relief-marks"
+    private const val SHADOW_LAYER = "tm-relief-shadow-layer"
+    private const val VIEW_LAYER = "tm-relief-view-layer"
+    private const val NIGHT_LAYER = "tm-relief-night"
+    private const val CIRCLE_LAYER = "tm-relief-circle"
+    private const val LINE_LAYER = "tm-relief-line"
+    private const val POINT_LAYER = "tm-relief-points"
+    private const val EMPTY = """{"type":"FeatureCollection","features":[]}"""
+    private const val TILEJSON_VERSION = "2.2.0"
+    private const val TILE_PIXELS = 256
+    private const val MIN_ZOOM = 8f
+    private const val MAX_ZOOM = 17f
+    private const val NIGHT_COLOR = "#23395B"
+    private const val NIGHT_OPACITY = 0.46f
+    private const val NAVY = 0xFF16303F.toInt()
+    private const val TEAL = "#14918C"
+    private const val PIN_RED = 0xFFD23F31.toInt()
+    private const val WHITE = 0xFFFFFFFF.toInt()
+
+    /** Shows [overlay]; [previous] is what the style already has, `null` for a new style (everything is rebuilt). */
+    fun show(
+        style: Style,
+        overlay: ReliefOverlay,
+        previous: ReliefOverlay?,
+        mapping: ZoomMapping,
+    ) {
+        val rebuild = previous == null
+        if (rebuild || overlay.shadowTemplate != previous.shadowTemplate) {
+            raster(style, SHADOW_LAYER, SHADOW_SOURCE, overlay.shadowTemplate, mapping)
+        }
+        if (rebuild || overlay.viewTemplate != previous.viewTemplate) {
+            raster(style, VIEW_LAYER, VIEW_SOURCE, overlay.viewTemplate, mapping)
+        }
+        style.removeLayer(NIGHT_LAYER)
+        if (overlay.night) {
+            below(
+                style,
+                BackgroundLayer(NIGHT_LAYER).withProperties(
+                    PropertyFactory.backgroundColor(NIGHT_COLOR),
+                    PropertyFactory.backgroundOpacity(NIGHT_OPACITY),
+                ),
+            )
+        }
+        marks(style, overlay.marksGeoJson)
+    }
+
+    private fun raster(
+        style: Style,
+        layerId: String,
+        sourceId: String,
+        template: String?,
+        mapping: ZoomMapping,
+    ) {
+        style.removeLayer(layerId)
+        style.removeSource(sourceId)
+        if (template == null) return
+        val tileSet = TileSet(TILEJSON_VERSION, template)
+        tileSet.setMinZoom(MIN_ZOOM)
+        tileSet.setMaxZoom(MAX_ZOOM)
+        style.addSource(RasterSource(sourceId, tileSet, mapping.declaredTileSize(TILE_PIXELS)))
+        below(style, RasterLayer(layerId, sourceId).withProperties(PropertyFactory.rasterFadeDuration(0f)))
+    }
+
+    private fun marks(
+        style: Style,
+        geoJson: String?,
+    ) {
+        if (style.getSource(MARKS_SOURCE) == null) {
+            style.addSource(GeoJsonSource(MARKS_SOURCE, EMPTY))
+            images(style)
+            val kind = Expression.get("kind")
+            style.addLayer(
+                LineLayer(CIRCLE_LAYER, MARKS_SOURCE)
+                    .withProperties(
+                        PropertyFactory.lineColor("#16303F"),
+                        PropertyFactory.lineWidth(2f),
+                        PropertyFactory.lineDasharray(arrayOf(3f, 2f)),
+                    ).withFilter(Expression.eq(kind, Expression.literal("radius"))),
+            )
+            style.addLayer(
+                LineLayer(LINE_LAYER, MARKS_SOURCE)
+                    .withProperties(
+                        PropertyFactory.lineColor(TEAL),
+                        PropertyFactory.lineWidth(4f),
+                        PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+                    ).withFilter(Expression.eq(kind, Expression.literal("ab"))),
+            )
+            style.addLayer(
+                SymbolLayer(POINT_LAYER, MARKS_SOURCE)
+                    .withProperties(
+                        PropertyFactory.iconImage(Expression.concat(Expression.literal("tm-relief-"), kind)),
+                        PropertyFactory.iconAllowOverlap(true),
+                        PropertyFactory.iconIgnorePlacement(true),
+                        PropertyFactory.iconAnchor(
+                            Expression.match(
+                                kind,
+                                Expression.literal(Property.ICON_ANCHOR_CENTER),
+                                Expression.stop("pin", Expression.literal(Property.ICON_ANCHOR_BOTTOM)),
+                            ),
+                        ),
+                    ).withFilter(Expression.eq(Expression.geometryType(), Expression.literal("Point"))),
+            )
+        }
+        style.getSourceAs<GeoJsonSource>(MARKS_SOURCE)?.setGeoJson(geoJson ?: EMPTY)
+    }
+
+    /** Above the maps and their coverage, under the tracks: the shadow, then the visible, then the night. */
+    private fun below(
+        style: Style,
+        layer: Layer,
+    ) {
+        val over =
+            when (layer.id) {
+                SHADOW_LAYER -> listOf(VIEW_LAYER, NIGHT_LAYER, TrackOverlay.CASING_LAYER)
+                VIEW_LAYER -> listOf(NIGHT_LAYER, TrackOverlay.CASING_LAYER)
+                else -> listOf(TrackOverlay.CASING_LAYER)
+            }
+        val target = over.firstOrNull { style.getLayer(it) != null }
+        if (target != null) style.addLayerBelow(layer, target) else style.addLayer(layer)
+    }
+
+    private fun images(style: Style) {
+        val density = Resources.getSystem().displayMetrics.density
+        style.addImage("tm-relief-pin", pin(density))
+        style.addImage("tm-relief-eye", disc(density, null))
+        style.addImage("tm-relief-a", disc(density, "A"))
+        style.addImage("tm-relief-b", disc(density, "B"))
+    }
+
+    /** The red pin of the point of the sheet (aperçu 9), its tip at the bottom. */
+    private fun pin(density: Float): Bitmap {
+        val w = (30 * density).roundToInt()
+        val h = (40 * density).roundToInt()
+        val bitmap = createBitmap(w, h)
+        val canvas = Canvas(bitmap)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val r = w / 2f
+        val path =
+            Path().apply {
+                addArc(RectF(0f, 0f, w.toFloat(), w.toFloat()), 140f, 260f)
+                lineTo(r, h.toFloat())
+                close()
+            }
+        paint.color = WHITE
+        canvas.drawPath(path, paint)
+        val inset = 2.5f * density
+        val inner =
+            Path().apply {
+                addArc(RectF(inset, inset, w - inset, w - inset), 140f, 260f)
+                lineTo(r, h - inset * 1.6f)
+                close()
+            }
+        paint.color = PIN_RED
+        canvas.drawPath(inner, paint)
+        paint.color = WHITE
+        canvas.drawCircle(r, r, 5f * density, paint)
+        return bitmap
+    }
+
+    /** The round marks of the eye (aperçu 11) and of A and B (aperçu 14): navy, a white ring, a white sign. */
+    private fun disc(
+        density: Float,
+        letter: String?,
+    ): Bitmap {
+        val size = (30 * density).roundToInt()
+        val bitmap = createBitmap(size, size)
+        val canvas = Canvas(bitmap)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val r = size / 2f
+        paint.color = WHITE
+        canvas.drawCircle(r, r, r, paint)
+        paint.color = NAVY
+        canvas.drawCircle(r, r, r - 2.5f * density, paint)
+        paint.color = WHITE
+        if (letter != null) {
+            paint.textSize = 15f * density
+            paint.typeface = Typeface.DEFAULT_BOLD
+            paint.textAlign = Paint.Align.CENTER
+            canvas.drawText(letter, r, r - (paint.descent() + paint.ascent()) / 2, paint)
+        } else {
+            // An eye: an almond and its pupil.
+            val e = 7.5f * density
+            val almond =
+                Path().apply {
+                    moveTo(r - e, r)
+                    quadTo(r, r - e * 1.1f, r + e, r)
+                    quadTo(r, r + e * 1.1f, r - e, r)
+                    close()
+                }
+            canvas.drawPath(almond, paint)
+            paint.color = NAVY
+            canvas.drawCircle(r, r, 3f * density, paint)
+            paint.color = WHITE
+            canvas.drawCircle(r, r, 1.3f * density, paint)
+        }
+        return bitmap
+    }
+}

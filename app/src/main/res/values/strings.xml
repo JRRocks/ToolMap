@@ -472,6 +472,7 @@
   <string name="point_target">Définir comme cible</string>
   <string name="point_waypoint">Créer un waypoint…</string>
   <string name="point_measure">Mesurer depuis ici</string>
+  <string name="point_relief">Soleil et vue d\'ici</string>
   <string name="point_copy">Copier</string>
   <string name="point_share">Partager ce point</string>
   <string name="point_open_with">Ouvrir avec</string>
@@ -2534,4 +2535,64 @@
     <item>rouges</item><item>orange</item><item>jaunes</item><item>vertes</item>
     <item>bleues</item><item>violettes</item><item>noires</item><item>blanches</item>
   </string-array>
+  <!-- « Soleil et vue » (P41.4.5, P41.5.3, docs/specs/relief-soleil-vue.md) -->
+  <string name="relief_title">Soleil et vue</string>
+  <string name="relief_tab_sun">Soleil</string>
+  <string name="relief_tab_view">Vue</string>
+  <string name="relief_tab_line">Ligne de vue</string>
+  <string name="relief_band_sun">Ombre du relief · %1$s</string>
+  <string name="relief_previous_day">Jour précédent</string>
+  <string name="relief_next_day">Jour suivant</string>
+  <string name="relief_now">Maintenant</string>
+  <string name="relief_sun_figures">Soleil à %1$s de hauteur, azimut %2$s</string>
+  <string name="relief_sun_down">Soleil couché</string>
+  <string name="relief_legend_shadow">Ombre du relief</string>
+  <string name="relief_legend_sun">Soleil de face</string>
+  <string name="relief_hint_tap">Touchez la carte : heures du soleil de ce point.</string>
+  <string name="relief_missing">Altitudes manquantes ici : enregistrez la zone</string>
+  <string name="relief_sheet_title">Soleil ici · %1$s</string>
+  <string name="relief_sheet_reach">%1$s · relief pris en compte jusqu\'à %2$s</string>
+  <string name="relief_sheet_reach_missing">%1$s · relief pris en compte jusqu\'à %2$s : altitudes manquantes au-delà</string>
+  <string name="relief_sheet_loading">Calcul de l\'horizon…</string>
+  <string name="relief_sheet_direct">Soleil direct ici, derrière les crêtes</string>
+  <string name="relief_sheet_no_sun">Pas de soleil direct ici ce jour-là</string>
+  <string name="relief_sheet_total">%1$s de soleil</string>
+  <string name="relief_sheet_rise_set">Lever · coucher sans relief</string>
+  <string name="relief_sheet_noon">Midi solaire</string>
+  <string name="relief_sheet_golden">Heure dorée</string>
+  <string name="relief_sheet_blue">Heure bleue</string>
+  <string name="relief_sheet_night">Nuit (crépuscule civil)</string>
+  <string name="relief_hidden">caché</string>
+  <string name="relief_polar_day">Soleil levé tout le jour</string>
+  <string name="relief_polar_night">Soleil couché tout le jour</string>
+  <string name="relief_band_view">Depuis %1$s · %2$s</string>
+  <string name="relief_this_point">ce point</string>
+  <string name="relief_view_alt_waypoint">Altitude du waypoint ; celle du relief : %1$s</string>
+  <string name="relief_view_alt_position">Altitude de la position ; celle du relief : %1$s</string>
+  <string name="relief_view_alt_relief">Altitude du relief</string>
+  <string name="relief_eye">Hauteur d\'œil</string>
+  <string name="relief_eye_less">Baisser la hauteur d\'œil</string>
+  <string name="relief_eye_more">Monter la hauteur d\'œil</string>
+  <string name="relief_see">Voir</string>
+  <string name="relief_see_ground">le sol</string>
+  <string name="relief_see_person">une personne</string>
+  <string name="relief_radius">Rayon</string>
+  <string name="relief_legend_visible">Visible depuis ce point</string>
+  <string name="relief_visible_share">%1$s visible</string>
+  <string name="relief_computing">Calcul…</string>
+  <string name="relief_band_line">De A à B · %1$s</string>
+  <string name="relief_band_line_empty">De A à B</string>
+  <string name="relief_line_visible">B est visible depuis A</string>
+  <string name="relief_line_visible_detail">La ligne de vue passe à %1$s au-dessus du relief.</string>
+  <string name="relief_line_hidden">B n\'est pas visible depuis A</string>
+  <string name="relief_line_hidden_detail">Un relief à %1$s (%2$s) dépasse la ligne de vue de %3$s.</string>
+  <string name="relief_line_a">A : %1$s (%2$s, %3$s), œil à %4$s</string>
+  <string name="relief_line_b_person">B : une personne (%1$s)</string>
+  <string name="relief_line_b_ground">B : le sol</string>
+  <string name="relief_alt_waypoint">altitude du waypoint</string>
+  <string name="relief_alt_position">altitude de la position</string>
+  <string name="relief_alt_relief">relief</string>
+  <string name="relief_line_aim">Viser B ici</string>
+  <string name="relief_line_swap">Échanger A et B</string>
+  <string name="relief_line_hint">Visez B avec la croix, puis « Viser B ici ».</string>
 </resources>

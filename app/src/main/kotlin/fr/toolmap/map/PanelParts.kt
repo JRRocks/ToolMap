@@ -446,6 +446,8 @@ internal fun ToolPanel(
     leading: (@Composable () -> Unit)? = null,
     /** Before the close button: « Pour le groupe » of a track drawn for the group (P27). */
     tag: (@Composable () -> Unit)? = null,
+    /** Two lines for a long subtitle (the reach of the relief of the sheet of a point, P41.4.5). */
+    subtitleLines: Int = 1,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     BarPanel(
@@ -453,7 +455,7 @@ internal fun ToolPanel(
         modifier = modifier,
         footer = footer,
         header = {
-            PanelBand(title = title, subtitle = subtitle, leading = leading) {
+            PanelBand(title = title, subtitle = subtitle, leading = leading, subtitleLines = subtitleLines) {
                 tag?.invoke()
                 if (onClose != null) {
                     IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = closeDescription) }

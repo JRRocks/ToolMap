@@ -1250,4 +1250,48 @@ l'heure de demi-tour (sortie 17 a) ; ombre de maintenant dans « Couverture » e
 groupe « Données ouvertes » (couches 17 a et 21 a) ; spécification (statut, § 6.2, 9, 11.1 et 13), « Vos réponses »,
 tâches P41.4.4 à P41.4.6, légendes 28, 30 et 32 « A retenue » (§ 24). Rien n'est codé.
 
-Conception prête, choix reçus
+## 25. Code : soleil, horizon, ombre et champ de vision dans le cœur (2026-12-13, CI verte)
+
+Session de code `p41-relief` (consigne `docs/BRIEF-code-p41-relief.md`), branche `claude/loving-wright-hqyz7u`.
+
+- **Ce qui marche** : P41.4.1 (`Sun`, `SunDay`), P41.4.2 (`ReliefSampler`, `Horizon`, `TerrainSun`, tuiles d'altitude
+  partagées avec le masque d'altitude), P41.4.3 (`ShadowSweep`, couleurs de 2 b, noyaux Rust `reliefShadow` et
+  `reliefShade`), P41.5.1 (`Viewshed`, `LineOfSight`, noyaux `viewshedRays` et `viewshedClearances`) ; ADR-180.
+- **Comment c'est vérifié** : tests de `:core` contre le SPA du NREL et l'exemple du § 3.3 de la spécification, ombre
+  ≥ 99,5 % identique au lancer de rayons, horizon d'un plan à 1 %, ligne de vue symétrique et d'accord avec le champ
+  de vision ; parité au bit près (`EngineParityTest`) ; journal (session code-p41-relief (1)). CI 49102650826 du
+  commit `96a27f9` verte, contrôle sur émulateur compris, moteur natif actif ; temps relevés sur l'émulateur (médiane,
+  une tuile de 256 px) : ombre et couleurs 155,5 ms en Kotlin, 150,1 ms par le moteur ; champ de vision de 5 km
+  189,5 ms en Kotlin, 161,9 ms par le moteur.
+- **Ce qui reste** : les calques et l'outil (§ 26), puis P41.4.6.
+
+## 26. Code : l'outil « Soleil et vue » (2026-12-13)
+
+- **Ce qui marche** :
+  - P41.4.4 et P41.5.2 : calques `relief-shadow` et `relief-view` servis par `TileInterceptor`, sans réseau ; tuile non
+    dessinée et `Problems.expected` quand les altitudes manquent ; part visible.
+  - P41.4.5 : ligne « Soleil et vue d'ici › » du menu du point (aperçu 3) ; onglet Soleil (date, « Maintenant »,
+    curseur du ciel au pas de 5 min, ombre recalculée au lâcher, légende, « Altitudes manquantes », carte grisée la
+    nuit ; aperçu 8) ; fiche du point par un appui sur la carte, avec la bande d'horizon (aperçu 9) ; départ de la
+    position suivie (altitude moins son incertitude), du waypoint sous le point central ou du centre.
+  - P41.5.3 : onglet Vue (aperçu 11) et onglet Ligne de vue (aperçu 14), altitude de départ et sa source.
+- **Comment c'est vérifié** : tests Robolectric sur une vallée synthétique (`ReliefToolTest`, `CenterPointTest`),
+  `SunSheetTest`, `HorizonBandTest` ; `./gradlew check assembleDebug` vert ; rendus comparés aux aperçus, côte à côte
+  (à gauche l'aperçu validé, à droite le rendu du code ; la carte est vide sous Robolectric, MapLibre n'y dessine pas) :
+  `img/code-1-menu.png`, `img/code-2-soleil.png`, `img/code-3-fiche.png`, `img/code-4-vue.png`,
+  `img/code-5-ligne-de-vue.png`. Écarts vus : aucun de disposition ; quelques tailles de texte un peu plus grandes que
+  l'aperçu (polices de l'application).
+- **Textes que les aperçus ne montraient pas** (écrits dans le ton des autres) : « B est visible depuis A » et son
+  détail « La ligne de vue passe à 43 m au-dessus du relief. » ; « B : le sol » ; « Visez B avec la croix, puis « Viser
+  B ici ». » ; « Pas de soleil direct ici ce jour-là » ; « Soleil levé tout le jour » et « Soleil couché tout le jour »
+  (jour et nuit polaires) ; « Altitudes manquantes ici : enregistrez la zone ».
+- **Ce qui reste** :
+  - l'ombre de maintenant dans le favori « Couverture » (P41.4.4) et la ligne « Ombre du soleil » du groupe « Données
+    ouvertes » (P41.4.5) : ce favori et ce groupe viennent du code de la session `p41-couches`, absent de cette branche ;
+    à brancher quand les deux branches se rejoignent ;
+  - capture de l'émulateur avec l'outil ouvert, ombre et vue par-dessus une couche de pentes (aperçus 18, 21, 25) et
+    bande d'un jour d'été (aperçu 15) : à regarder à l'essai sur l'émulateur du poste (la CI ne lance que l'écran de
+    carte) ;
+  - P41.4.6, puis P41.5.4 avec P41.12.
+
+Code prêt pour l'essai : P41.4.1 à P41.4.3, P41.5.1 (96a27f9)

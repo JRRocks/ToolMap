@@ -20,6 +20,25 @@
 
 ---
 
+## 2026-12-13 — Session code-p41-relief (2) — [P41.4.4, P41.5.2, P41.4.5, P41.5.3] L'outil « Soleil et vue » : ombre du relief à l'heure choisie, heures du soleil d'un point, ce qu'on voit d'ici et ligne de vue
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commits `b756847` (P41.4.4, P41.5.2) et `[P41.4.5][P41.5.3]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : servir l'ombre et la vue en calques de tuiles, puis l'outil de l'application qui les montre, fidèle aux aperçus validés (consigne `docs/BRIEF-code-p41-relief.md`, ordre de l'utilisateur du 2026-12-13).
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` 0.4.602 (référence, cette session) ; Drive et poste Windows non joignables depuis le conteneur.
+- **Réalisé** :
+  - Mesure de la CI 49102650826 (commit `96a27f9`, émulateur API 34, moteur natif actif) : tuile d'ombre au zoom 13 et ses couleurs 155,5 ms en Kotlin, 150,1 ms par le moteur ; champ de vision de 5 km 189,5 ms en Kotlin, 161,9 ms par le moteur. P41.4.3 et P41.5.1 passent à ✅.
+  - P41.4.4 et P41.5.2 (`b756847`) : `ReliefTiles` (`:data`) sert `relief-shadow` (`?sun=az,el` en dixièmes de degré) et `relief-view` (`?from=&eye=&target=&radius=&known=`) par `TileInterceptor` : ombre calculée par tuile d'altitude gardée en mémoire et découpée aux zooms 14 à 17, champ de vision polaire gardé par observateur et réglages, tuile non dessinée et `Problems.expected` quand les altitudes manquent ; part visible (`visibleShare`).
+  - P41.4.5 : `:core` `SunSheet` (premier et dernier soleil, soleil direct, heures dorées coupées au soleil direct, heures bleues) et `HorizonBand` (mise en page de la bande d'horizon de la fiche : course du soleil, marques toutes les 2 h, étiquettes qui évitent les traits) ; `:app` `relief/ReliefViewModel.kt`, `relief/ReliefPanel.kt`, `relief/ReliefDrawings.kt` (curseur du ciel au pas de 5 min, bande d'horizon, profil), `map/ReliefLayers.kt` (calques raster sous les traces, carte grisée la nuit, marques du point, du cercle et du segment A–B), `di/ReliefModule.kt` ; ligne « Soleil et vue d'ici › » du menu du point central sous « Mesurer depuis ici » (aperçu 3) ; l'outil part de la position suivie (altitude moins son incertitude), sinon du waypoint sous le point central ou du centre ; ombre recalculée au lâcher du curseur ; un appui sur la carte ouvre la fiche de ce point (aperçu 9).
+  - P41.5.3 : onglet Vue (hauteur de l'œil ± au pas de 0,1 m, sol ou haut des objets, rayon, part visible ; aperçu 11) et onglet Ligne de vue (A et B, viser B au centre, échanger, verdict, profil avec l'obstacle ; aperçu 14) ; le panneau dit l'altitude de départ et sa source.
+  - `docs/specs/ui-index.md` : G12 et nouvelle ligne T6. Rendus comparés aux aperçus : `docs/previews/p41-relief/img/code-1-menu.png` à `code-5-ligne-de-vue.png`.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :core:test --tests '*HorizonBandTest*' --tests '*SunSheetTest*'` : 5 tests verts (heures de la fiche à la minute sur l'exemple de la spécification § 3.3 ; bande d'hiver et d'été : étiquettes sans chevauchement ni trait dessous).
+  - `./gradlew :app:testDebugUnitTest --tests '*ReliefToolTest*' --tests '*CenterPointTest*' --tests '*CenterQuickMenuRenderTest*'` (Robolectric, vallée synthétique orientée SO-NE) : ombre de l'heure choisie dans l'adresse du calque, fiche « derrière les crêtes » (matin caché, dernier soleil avant le coucher sans relief), vue et ligne de vue (verdict, obstacle, dégagement), rendus des quatre écrans ; ligne du menu.
+  - `./gradlew check assembleDebug` vert avant le push ; CI « CI » du commit poussé : voir le rapport.
+- **Problèmes / dette technique** : l'ombre de maintenant dans le favori « Couverture » et la ligne « Ombre du soleil » du groupe « Données ouvertes » attendent le code de la session `p41-couches` (absent de cette branche) ; capture de l'émulateur de l'outil ouvert à faire à l'essai (la CI ne lance que l'écran de carte) ; ombre et vue par-dessus une couche de pentes (aperçus 18, 21, 25) et bande d'été (aperçu 15) à regarder à l'essai.
+- **Prochaine étape recommandée** : P41.4.6 (ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone »).
+
 ## 2026-12-13 — Session code-p41-relief (1) — [P41.4.1 à P41.4.3, P41.5.1] Soleil, horizon, ombre du relief et champ de vision dans le cœur de l'application
 - **Branche / commit** : `claude/loving-wright-hqyz7u`, partie de `claude/wizardly-curie-wtp8y9` (conception validée) ; `.conception-privee` gardé, rien n'est publié. Commits `93fca25` (P41.4.1), `2e11e80` (P41.4.2), `646325f` (P41.4.3, P41.5.1) et celui de cette entrée.
 - **Objectif** : calculer hors ligne le soleil, l'horizon d'un point, l'ombre du relief et ce qu'on voit d'un point (consigne `docs/BRIEF-code-p41-relief.md` de la session maître, ordre de l'utilisateur du 2026-12-13).

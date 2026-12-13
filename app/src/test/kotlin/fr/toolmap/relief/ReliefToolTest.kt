@@ -1,0 +1,277 @@
+package fr.toolmap.relief
+
+import android.app.Application
+import android.graphics.Bitmap
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.dp
+import fr.toolmap.core.relief.ReliefSampler
+import fr.toolmap.data.relief.ReliefTiles
+import fr.toolmap.data.tracks.TrackDatabase
+import fr.toolmap.data.tracks.TrackRepository
+import fr.toolmap.map.LocationMode
+import fr.toolmap.map.MapBottomBar
+import fr.toolmap.ui.theme.ToolMapTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assume.assumeTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.io.FileOutputStream
+import java.time.LocalDate
+import java.util.Locale
+import java.util.TimeZone
+import kotlin.math.PI
+import kotlin.math.atan
+import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.sinh
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/**
+ * The « Soleil et vue » tool (P41.4.5, P41.5.3) on a synthetic valley running south-west to north-east, like the one of
+ * Chamonix: what the map is given in each tab, the sheet of a point, the view and the line of sight. The renders of the
+ * panels, for the comparison with the validated previews where no emulator is at hand, are made on request:
+ * `./gradlew :app:testDebugUnitTest --tests '*ReliefToolTest*' -Ptoolmap.renders=<folder>`.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], application = Application::class, qualifiers = "fr-rFR-w360dp-h760dp-xxhdpi")
+class ReliefToolTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private lateinit var db: TrackDatabase
+    private lateinit var vm: ReliefViewModel
+    private var zone: TimeZone = TimeZone.getDefault()
+    private var locale: Locale = Locale.getDefault()
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        TimeZone.setDefault(TimeZone.getTimeZone("Europe/Paris"))
+        Locale.setDefault(Locale.FRANCE)
+        db = TrackDatabase.inMemory(RuntimeEnvironment.getApplication())
+        vm = ReliefViewModel(Valley, ReliefTiles(encode = { _, _ -> ByteArray(0) }), TrackRepository(db))
+    }
+
+    @After
+    fun tearDown() {
+        vm.close()
+        Dispatchers.resetMain()
+        TimeZone.setDefault(zone)
+        Locale.setDefault(locale)
+        db.close()
+    }
+
+    /** The tool on the valley floor, 8 December 2026 at 10:30, the sheet computed. */
+    private fun openAtChamonix() {
+        vm.open(ReliefOrigin(LAT, LON))
+        val today = vm.ui.value.date
+        vm.shiftDay(
+            java.time.temporal.ChronoUnit.DAYS
+                .between(today, LocalDate.of(2026, 12, 8)),
+        )
+        vm.drag(10 * 60 + 30)
+        vm.release()
+        waitFor { vm.ui.value.sheet?.sheet != null }
+    }
+
+    @Test
+    fun sunTabDrawsTheShadowOfTheTimeChosen() {
+        openAtChamonix()
+        val ui = vm.ui.value
+        assertEquals(ReliefTab.SUN, ui.tab)
+        assertEquals(630, ui.minute)
+        val overlay = vm.overlay.value
+        val template = assertNotNull(overlay.shadowTemplate)
+        assertTrue(template.startsWith("https://tiles.toolmap.local/relief-shadow/{z}/{x}/{y}?sun="))
+        assertNull(overlay.viewTemplate)
+        assertTrue("\"kind\":\"pin\"" in overlay.marksGeoJson.orEmpty())
+        // Dragging keeps the shadow; letting go changes it.
+        vm.drag(14 * 60)
+        assertEquals(template, vm.overlay.value.shadowTemplate)
+        vm.release()
+        assertTrue(template != vm.overlay.value.shadowTemplate)
+        // At night the map is greyed and nothing is computed.
+        vm.drag(22 * 60)
+        vm.release()
+        assertNull(vm.overlay.value.shadowTemplate)
+        assertTrue(vm.overlay.value.night)
+    }
+
+    @Test
+    fun sheetSaysTheSunBehindTheRidges() {
+        openAtChamonix()
+        val sheet = assertNotNull(vm.ui.value.sheet?.sheet)
+        val first = assertNotNull(sheet.firstSunMs)
+        val last = assertNotNull(sheet.lastSunMs)
+        val day = sheet.day
+        // The south-east ridge hides the morning; the sun sets down the valley, in the south-west.
+        assertTrue(first > day.sunrise!! + 60 * 60_000L)
+        assertTrue(last <= day.sunset!! && last > day.sunset!! - 30 * 60_000L)
+        // Another day keeps the horizon and recomputes the sun.
+        val horizon = vm.ui.value.sheet?.horizon
+        vm.shiftDay(1)
+        waitFor { vm.ui.value.sheet?.sheet?.day?.noon != day.noon }
+        assertTrue(horizon === vm.ui.value.sheet?.horizon)
+    }
+
+    @Test
+    fun viewAndLineOfSight() {
+        openAtChamonix()
+        vm.setTab(ReliefTab.VIEW)
+        assertNull(vm.ui.value.sheet)
+        waitFor { vm.ui.value.view.share != null }
+        val share = vm.ui.value.view.share!!
+        assertTrue(share in 0.05..0.95, "share $share")
+        assertTrue(vm.overlay.value.viewTemplate!!.contains("radius=5000"))
+        assertNull(vm.overlay.value.shadowTemplate)
+        vm.setTab(ReliefTab.LINE)
+        // Along the valley floor, B is seen; across the ridge, it is not.
+        vm.aimB(LAT + 0.02, LON + 0.03)
+        waitFor { vm.ui.value.line.result != null && !vm.ui.value.line.computing }
+        assertTrue(vm.ui.value.line.result!!.visible)
+        vm.aimB(LAT - 0.05, LON + 0.05)
+        waitFor { !vm.ui.value.line.computing && vm.ui.value.line.b?.lat == LAT - 0.05 }
+        assertTrue(!vm.ui.value.line.result!!.visible)
+        assertTrue("\"kind\":\"ab\"" in vm.overlay.value.marksGeoJson.orEmpty())
+    }
+
+    @Test
+    fun renders() {
+        val out = folder()
+        openAtChamonix()
+        vm.closeSheet()
+        render(out, "relief-sun")
+        vm.openSheet(LAT, LON)
+        waitFor { vm.ui.value.sheet?.sheet != null }
+        render(out, "relief-sheet")
+        vm.setTab(ReliefTab.VIEW)
+        waitFor { vm.ui.value.view.share != null }
+        render(out, "relief-view")
+        vm.setTab(ReliefTab.LINE)
+        vm.aimB(LAT - 0.02, LON + 0.04)
+        waitFor { vm.ui.value.line.result != null && !vm.ui.value.line.computing }
+        render(out, "relief-line")
+    }
+
+    private var content = false
+
+    private fun render(
+        out: File,
+        name: String,
+    ) {
+        if (!content) {
+            rule.setContent {
+                val ui by vm.ui.collectAsState()
+                ToolMapTheme { OnMap { ReliefPanel(ui = ui, vm = vm, center = { LAT to LON }, maxHeight = 600.dp) } }
+            }
+            content = true
+        }
+        rule.waitForIdle()
+        save(out, name)
+    }
+
+    private fun waitFor(condition: () -> Boolean) {
+        val end = System.currentTimeMillis() + TIMEOUT_MS
+        while (!condition()) {
+            check(System.currentTimeMillis() < end) { "Timed out" }
+            Thread.sleep(POLL_MS)
+        }
+    }
+
+    private fun folder(): File {
+        val folder = System.getProperty("toolmap.renders").orEmpty()
+        assumeTrue("Renders are made with -Ptoolmap.renders=<folder>", folder.isNotEmpty())
+        return File(folder).apply { mkdirs() }
+    }
+
+    private fun save(
+        out: File,
+        name: String,
+    ) {
+        val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
+        FileOutputStream(File(out, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** A valley 1040 m high running south-west to north-east through ([LAT], [LON]), ridges of 3 000 m on each side. */
+    private object Valley : ReliefSampler {
+        override fun tile(
+            z: Int,
+            x: Int,
+            y: Int,
+        ): FloatArray {
+            val size = ReliefSampler.TILE_SIZE
+            val n = (1 shl z) * size.toDouble()
+            val cosLat = cos(LAT * PI / 180)
+            return FloatArray(size * size) { i ->
+                val px = x * size + i % size + 0.5
+                val py = y * size + i / size + 0.5
+                val lon = px / n * 360.0 - 180.0
+                val lat = atan(sinh(PI * (1 - 2 * py / n))) * 180 / PI
+                val east = (lon - LON) * 111_320.0 * cosLat
+                val north = (lat - LAT) * 111_320.0
+                // Distance across the valley's axis (towards 45°, north-east).
+                val across = (east - north) / Math.sqrt(2.0)
+                (1040.0 + 2400.0 * (1 - exp(-(across / 2800.0) * (across / 2800.0)))).toFloat()
+            }
+        }
+    }
+
+    private companion object {
+        const val LAT = 45.9237
+        const val LON = 6.8694
+        const val TIMEOUT_MS = 60_000L
+        const val POLL_MS = 20L
+    }
+}
+
+private val MAP = Color(0xFFE4EBCF)
+
+@Composable
+private fun OnMap(panel: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize().background(MAP)) {
+        Column(Modifier.align(Alignment.BottomCenter)) {
+            Box(Modifier.padding(start = 10.dp, end = 10.dp, bottom = 10.dp)) { panel() }
+            MapBottomBar(
+                locationMode = LocationMode.FREE,
+                tracksOpen = false,
+                positionOpen = false,
+                onMenu = {},
+                onMaps = {},
+                onTracks = {},
+                onPosition = {},
+                onPositionLongPress = {},
+            )
+        }
+    }
+}

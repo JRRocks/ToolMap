@@ -31,6 +31,7 @@ import fr.toolmap.core.tiles.ScalingPolicy
 import fr.toolmap.core.track.TrackGeoJson
 import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.data.tracks.DisplayData
+import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
 import fr.toolmap.share.ShareMapData
 import fr.toolmap.sketch.SketchLayers
@@ -123,6 +124,8 @@ class MapController(
             }
         }
     private var coverage: List<CoverageSpan> = emptyList()
+    private var relief = ReliefOverlay()
+    private var reliefShown: ReliefOverlay? = null
     private var findSource: (String) -> TileSource? = { null }
     private var tracks: DisplayData? = null
 
@@ -221,6 +224,8 @@ class MapController(
                 }
                 liveCamera = readCamera(m)
                 installTracks(m, loaded)
+                reliefShown = null
+                showRelief(relief)
                 isReady = true
             }
         }
@@ -277,6 +282,8 @@ class MapController(
             appliedSignatures = signatures
         }
         showCoverage(coverage)
+        reliefShown = null
+        showRelief(relief)
     }
 
     /**
@@ -650,6 +657,23 @@ class MapController(
         catchReported("map.overlay.coverage") {
             StyleApplier.setCoverage(s, spans, findSource, mapping, System.currentTimeMillis())
         }
+    }
+
+    /** The layers of the « Soleil et vue » tool (P41.4.5): computed tiles, night and marks. */
+    fun showRelief(overlay: ReliefOverlay) {
+        relief = overlay
+        val s = style ?: return
+        catchReported("map.overlay.relief") {
+            ReliefLayers.show(s, overlay, reliefShown, mapping)
+            reliefShown = overlay
+        }
+    }
+
+    /** The waypoint drawn under the centre point, where a touch would open it (spec § 1), or `null`. */
+    fun waypointAtCentre(): Long? {
+        val m = map ?: return null
+        val camera = liveCamera
+        return itemAt(m, LatLng(camera.lat, camera.lon))?.takeIf { it.kind == ItemKind.WAYPOINT }?.id
     }
 
     fun moveTo(camera: CameraState) {
