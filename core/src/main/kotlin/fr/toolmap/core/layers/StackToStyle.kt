@@ -2,6 +2,7 @@ package fr.toolmap.core.layers
 
 import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.geo.ZoomMapping
+import java.time.LocalDate
 
 /** What the tiles of the avalanche risk layer depend on: the kept bulletins ([stamp]) and the minimum slope. */
 data class RiskTiles(
@@ -19,23 +20,31 @@ object StackToStyle {
     /**
      * [mapping] turns the displayed zoom ranges of the layers into camera zooms (ADR-016, ADR-032). [darkening], from 0
      * to 1, lowers the brightness of every map for the night mode (F14): the maps only, the tracks are other layers.
+     * [today] turns off the layers out of their season (P41.2.4, [LayerSeason]); `null` = every layer in season.
      */
     fun desired(
         stack: LayerStack,
         mapping: ZoomMapping = ZoomMapping.STANDARD,
         darkening: Float = 0f,
         risk: RiskTiles = RiskTiles(),
+        today: LocalDate? = null,
         isKnownSource: (String) -> Boolean,
     ): List<AppliedLayer> {
         val keep = 1f - darkening.coerceIn(0f, 1f)
-        val known = LayerStack(stack.layers.filter { isKnownSource(it.sourceId) })
+        // Out of season, a layer is off like a hidden one: blended layers above it no longer draw it either.
+        val known =
+            LayerStack(
+                stack.layers
+                    .filter { isKnownSource(it.sourceId) }
+                    .map { if (it.visible && LayerSeason.hidden(it, today)) it.copy(visible = false) else it },
+            )
         return known.layers
             .map { layer ->
                 val recipe = BlendRecipe.of(known, layer)
-                if (recipe != null) return@map blended(layer, recipe, keep, mapping)
+                if (recipe != null) return@map blended(layer, recipe, keep, mapping, today)
                 val brightness = RasterAdjust.brightnessRange(layer.brightness, layer.inverted)
                 val range =
-                    if (LayerElevation.limitsZoom(layer)) {
+                    if (LayerSeason.limitsZoom(layer, today)) {
                         LayerZoom.cameraRange(layer.displayMinZoom, layer.displayMaxZoom, mapping)
                     } else {
                         LayerZoom.CameraRange(null, null)
@@ -82,9 +91,10 @@ object StackToStyle {
         recipe: BlendRecipe,
         keep: Float,
         mapping: ZoomMapping,
+        today: LocalDate?,
     ): AppliedLayer {
         val range =
-            if (LayerElevation.limitsZoom(layer)) {
+            if (LayerSeason.limitsZoom(layer, today)) {
                 LayerZoom.cameraRange(layer.displayMinZoom, layer.displayMaxZoom, mapping)
             } else {
                 LayerZoom.CameraRange(null, null)

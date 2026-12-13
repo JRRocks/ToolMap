@@ -54,6 +54,8 @@ data class LayerConfig(
     val bulletinOpacity: Boolean = false,
     /** The zone the layer is drawn in or out of (P41.2, spec § 6): countries, massifs or a Croquis zone. */
     val displayZone: ZoneCondition? = null,
+    /** The days of the year the layer is drawn on (P41.2.4, spec § 7), `null` = all year. */
+    val displaySeason: Season? = null,
 ) {
     /** True when a color adjustment differs from the neutral value. */
     val hasAdjustments: Boolean
@@ -72,8 +74,11 @@ data class LayerConfig(
     /** True when a terrain condition (elevation, slope or aspect) clears some of the layer's pixels. */
     val hasTerrainConditions: Boolean get() = hasElevationRange || hasSlopeRange || hasAspects || displaySnowLine
 
-    /** True when a condition besides the zoom range is set: a terrain condition or a zone (P41.2), joined by ET / OU. */
-    val hasDisplayConditions: Boolean get() = hasTerrainConditions || displayZone != null
+    /**
+     * True when a condition besides the zoom range is set: a terrain condition, a zone or a season (P41.2), joined by
+     * ET / OU.
+     */
+    val hasDisplayConditions: Boolean get() = hasTerrainConditions || displayZone != null || displaySeason != null
 
     /** True when the bulletins change the layer's tiles (P41.1.8): new bulletins, new tiles. */
     val followsBulletin: Boolean get() = displaySnowLine || bulletinOpacity

@@ -1067,6 +1067,17 @@ année · vide = toute l'année », préréglages en puces, « Annuler » / « O
   plage de zoom (« inactif en cette saison » dans la liste). Revue à l'ouverture, au retour au premier plan et à minuit.
   **Aucun coût par pixel**, rien dans l'URL.
 
+> **Codé (P41.2.4, 2026-12-13)** : `LayerConfig.displaySeason` (`Season`, `fr.toolmap.core.layers` : jours écrits
+> `mois × 100 + jour`, `1201` = 1er décembre ; gardée dans les favoris et la sauvegarde) ; `LayerSeason` : hors saison,
+> le calque est éteint dans le style (`StackToStyle`, la date du téléphone `LocalToday`, relue au retour au premier plan
+> et à minuit), sauf avec OU et une plage de zoom : il reste alors entier dans sa plage de zoom (la saison est une des
+> conditions des autres zooms). Un calque en mode de fusion au-dessus ne le dessine plus non plus. Ligne Saison du
+> panneau (pastille « 1 déc. au 30 avr. » à crayon, ✕), entrée « Saison » de « + Ajouter une condition » (elle ouvre le
+> dialogue ; la ligne n'apparaît qu'au premier OK), phrase « … du 1er décembre au 30 avril seulement », ligne de la
+> fiche « 1 déc. au 30 avr. · à partir du zoom 13 » ; « Inactif en cette saison » (fiche), « inactif en cette saison »
+> (liste). Dialogue `SeasonDialog` : OK grisé tant qu'un seul champ est rempli. 1er janvier et 29 février testés
+> (`LayerSeasonTest`). Comparaison : `docs/previews/p41-pente-zone/rendus/57-saison.png` (rapport § 57).
+
 ## 8. Impression, favoris, sauvegarde, partage
 
 - **Impression et PDF** : les tuiles passent par l'intercepteur, les conditions s'appliquent. La couche de risque

@@ -20,6 +20,22 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.2.4] Saison du calque
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : une carte ne s'affiche qu'à une saison choisie, du 1er décembre au 30 avril par exemple, chaque année.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - Condition « Saison » des « Conditions d'affichage » (aperçu `14-saison`, validé) : ligne Saison, dialogue « Saison du calque » (Du / Au par le calendrier, puces Hiver, Été, Saison des bulletins, Toute l'année), phrase « … du 1er décembre au 30 avril seulement ».
+  - Hors saison, la carte est éteinte comme hors de sa plage de zoom (avec OU, seule sa plage de zoom la montre) ; « Inactif en cette saison » sur la fiche, « inactif en cette saison » dans la liste ; date relue au retour dans l'application et à minuit.
+  - La saison est gardée avec la carte, dans les favoris et la sauvegarde.
+  - Test instable réparé : `OperationScreensTest` (rythme des positions, P39.15) a échoué dans un build complet après 120 s d'attente. Cause trouvée : un téléphone de la démonstration dit ce qui a changé depuis sa vue « posée » (1,2 s sans changement) ; un changement arrivé avant ce premier repos devient sa vue de départ et n'est dit à personne. Reproduit à coup sûr par un test d'essai (changement aussitôt après avoir montré le Membre 7 : aucun message en 20 s) ; le test laisse maintenant la vue se poser (2 s d'horloge) avant « Appliquer ». Le même cas existe dans l'application pour un changement reçu dans la seconde qui suit l'ouverture : noté au rapport § 57.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `LayerSeasonTest` (7/0 : saison qui passe le 1er janvier, 29 février les années bissextiles et les autres, style éteint hors saison, OU, favoris), `SeasonDialogTest` (5/0) ; comparaison `docs/previews/p41-pente-zone/rendus/57-saison.png` ; `./gradlew check assembleDebug` : rapport § 57.
+- **Problèmes / dette technique** : sous un calque en mode de fusion, une carte hors saison avec OU reste comptée dans tout son dessin (cas rare) ; l'impression ne lit pas la saison.
+- **Prochaine étape recommandée** : P41.1.9.
+
+---
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.2.3] Feuille « Zone du calque »
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : dans « Conditions d'affichage », une carte se limite à des pays, à des massifs des bulletins ou à une zone tracée dans Croquis, ou se montre partout sauf là.

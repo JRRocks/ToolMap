@@ -237,6 +237,10 @@ class OperationScreensTest {
         session.show(1)
         session.show(1, OperationNav(sheet = OpSheet.Frequency(draft = 30, typing = true)))
         absent("Moins de 30 s")
+        // The phones first settle their view (1.2 s without change): a phone tells what changed since its settled view,
+        // so a change that comes before would be its first view, told to no one. Without this, the test depended on
+        // how far the clock of the main thread had moved since Membre 7 was shown (failed in a full build).
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SETTLE_WAIT_MS))
         // « Appliquer » with 45 s: the line of every phone says so, and a message at its bottom (F4 B, `06-f4` B).
         session.setPositionInterval(45)
         var waited = 0
@@ -264,5 +268,8 @@ class OperationScreensTest {
         const val DEMO_WAIT_MS = 120_000
         const val POLL_MS = 100L
         const val MESSAGE_SHOWN_MS = 1_000L
+
+        /** More than the 1.2 s a phone of the demonstration waits for its view to settle. */
+        const val SETTLE_WAIT_MS = 2_000L
     }
 }

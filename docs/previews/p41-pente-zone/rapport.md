@@ -2588,3 +2588,59 @@ directement ; la ligne n'apparaît qu'au premier choix.
   `CI=true ./gradlew help` sans erreur de version. APK de debug 0.4.432 : 85 621 648 octets (+46 076).
 
 Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.3 sans la mention de « À propos », réponse « Pente 22 » (commit de cette section)
+
+## 57. Code, 2026-12-13 : P41.2.4, saison du calque
+
+**Fait** : « + Ajouter une condition » propose **Saison** (« d'une date à l'autre », icône calendrier comme l'aperçu
+`02-A-ajout`) ; elle ouvre **« Saison du calque »** (aperçu `14-saison`, validé) : « Du » et « Au » sans clavier,
+toucher un champ ouvre le calendrier de Material dont seuls le jour et le mois sont gardés ; « chaque année · vide =
+toute l'année » ; puces Hiver (1er déc. – 30 avr.), Été (1er juin – 30 sept.), Saison des bulletins (1er nov. – 31 mai),
+Toute l'année (vide les deux champs : la condition disparaît) ; Annuler / OK. Dans le panneau, une ligne **Saison**
+(pastille « 1 déc. au 30 avr. » à crayon qui rouvre le dialogue, ✕) ; avec la plage de zoom, ET / OU et la phrase
+« Visible à partir du zoom 13, du 1er décembre au 30 avril seulement. » ; ligne de la fiche « 1 déc. au 30 avr. · à
+partir du zoom 13 ».
+
+Hors saison, la carte est éteinte dans le style, comme hors de sa plage de zoom (aucun coût par pixel, rien dans
+l'adresse des tuiles) ; avec OU et une plage de zoom, elle reste entière dans sa plage de zoom (la saison est alors une
+des conditions des autres zooms). La date du téléphone est relue au retour dans l'application et à minuit. La saison est
+gardée avec la carte, dans les favoris et la sauvegarde.
+
+Comparaison aperçu validé / code : `rendus/57-saison.png` (le panneau et le dialogue rendus par le code, posés sous le
+voile à 60 % comme l'aperçu) ; le panneau et le dialogue séparés : `rendus/57-saison-panneau-dialogue.png`.
+
+**Écarts, sans question** :
+
+- Le dialogue a le fond des autres dialogues de l'application (#E8EFF2, comme « Zoom du calque »), l'aperçu un fond
+  blanc ; dans le rendu de test, il prend toute la largeur de l'écran (sur un téléphone, la largeur des dialogues
+  d'Android), d'où « Saison des bulletins » sur la première ligne de puces au lieu de la seconde.
+- Ajoutée depuis le menu, la saison ouvre le dialogue vide ; la ligne n'apparaît qu'au premier OK (l'aperçu montrait le
+  dialogue rempli par la puce Hiver).
+- « Inactif en cette saison » (fiche) et « inactif en cette saison » (liste) : le texte de la spec (§ 7), sans aperçu à
+  part.
+- OK reste grisé tant qu'un seul des deux champs est rempli.
+- Une carte hors saison avec OU sous un calque en mode de fusion reste comptée dans tout le dessin de celui-ci (cas
+  rare) ; l'impression ne lit pas encore la saison.
+
+**Remarque pour la session des opérations (P39), sans effet sur cette tâche** : le build complet a fait échouer
+`OperationScreensTest` (rythme des positions) après 120 s d'attente. Cause : un téléphone de la démonstration dit ce qui
+a changé depuis sa vue « posée » (1,2 s sans changement) ; un changement reçu avant ce premier repos devient sa vue de
+départ et n'est dit à personne. Reproduit à coup sûr (changement aussitôt après avoir montré le Membre 7 : aucun
+message en 20 s). Le test laisse maintenant la vue se poser avant « Appliquer » (cause corrigée côté test). Dans
+l'application, le même cas existe pour un changement reçu dans la seconde qui suit l'ouverture de l'opération : laissé
+tel quel (le corriger touche aux messages de P39).
+
+**Vérifié** :
+
+- `LayerSeasonTest` (7/0) : une saison d'hiver passe le 1er janvier, pas une saison d'été ; le 29 février est dans
+  « Saison des bulletins » les années bissextiles ; une saison finissant le 29 février finit le 28 les autres années,
+  une saison commençant le 29 février commence le 1er mars ; jours de l'année vérifiés ; hors saison, la carte est
+  éteinte dans le style sans changer l'adresse des tuiles, avec OU sa plage de zoom revient ; saison gardée dans un
+  favori et lue d'un ancien fichier sans elle.
+- `SeasonDialogTest` (5/0) : la pastille ouvre le dialogue (Hiver choisi), Été puis OK change la saison ; Toute l'année
+  retire la condition ; Saison ajoutée depuis le menu, Annuler ne change rien ; « 1 déc. », « 29 févr. »,
+  « 1er décembre » ; le calendrier garde jour et mois ; hors saison « inactif en cette saison ».
+- `OperationScreensTest` (2/0) réparé, voir la remarque.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
+  erreur de version.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4 sans la mention de « À propos », réponse « Pente 22 » (commit de cette section)

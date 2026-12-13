@@ -36,6 +36,8 @@ data class WorkspaceLayer(
     val bulletinOpacity: Boolean = false,
     /** The zone (P41.2), see [LayerConfig.displayZone]: a Croquis zone travels with its copy of the contour. */
     val displayZone: ZoneCondition? = null,
+    /** The season (P41.2.4), see [LayerConfig.displaySeason]. */
+    val displaySeason: Season? = null,
 ) {
     /** True when both a zoom range and a terrain condition are set: only then does [rangeLogic] change the drawing. */
     val combinesRanges: Boolean
@@ -44,7 +46,7 @@ data class WorkspaceLayer(
                 (
                     displayMinElevation != null || displayMaxElevation != null ||
                         (displayMinSlope ?: 0) > 0 || displayMaxSlope != null || displaySnowLine ||
-                        displayZone != null ||
+                        displayZone != null || displaySeason != null ||
                         (displayAspects and ALL_ASPECTS).let { it != 0 && it != ALL_ASPECTS }
                 )
 
@@ -101,6 +103,7 @@ data class Workspace(
                     displaySnowLine = layer.displaySnowLine,
                     bulletinOpacity = layer.bulletinOpacity,
                     displayZone = layer.displayZone,
+                    displaySeason = layer.displaySeason,
                 )
             }
         return AppliedWorkspace(
@@ -152,6 +155,7 @@ data class Workspace(
                     want.displayAspects != have.displayAspects ||
                     want.displaySnowLine != have.displaySnowLine ||
                     want.displayZone != have.displayZone ||
+                    want.displaySeason != have.displaySeason ||
                     (want.combinesRanges && want.rangeLogic != have.rangeLogic)
                 ) {
                     add(LayerField.ELEVATION)
@@ -201,6 +205,7 @@ data class Workspace(
                         it.displaySnowLine,
                         it.bulletinOpacity,
                         it.displayZone,
+                        it.displaySeason,
                     )
                 },
             )

@@ -50,6 +50,7 @@ import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.LayerElevation
 import fr.toolmap.core.layers.LayerZoom
 import fr.toolmap.core.layers.RangeLogic
+import fr.toolmap.core.layers.Season
 import fr.toolmap.core.layers.ZoomBar
 import fr.toolmap.core.terrain.AspectRose
 import fr.toolmap.core.terrain.SlopeBar
@@ -99,7 +100,10 @@ fun DisplayConditionsPanel(
     /** « Zone » (P41.2.3): opens the sheet « Zone du calque » in place of the panel. */
     onOpenZone: () -> Unit = {},
     onZone: (ZoneCondition?) -> Unit = {},
+    /** « Saison » (P41.2.4): `null` for all year. */
+    onSeason: (Season?) -> Unit = {},
 ) {
+    var seasonOpen by remember { mutableStateOf(false) }
     // What the bars show while a finger moves them; the layer itself changes when it lifts.
     val zoomBar = ZoomBar.rangeOf(layer.displayMinZoom, layer.displayMaxZoom)
     val bandBar = ElevationBar.rangeOf(layer.displayMinElevation, layer.displayMaxElevation)
@@ -304,19 +308,25 @@ fun DisplayConditionsPanel(
                     }
                 }
                 layer.displayZone?.let { zone -> ZoneLine(zone, onOpen = onOpenZone, onRemove = { onZone(null) }) }
+                layer.displaySeason?.let { season ->
+                    SeasonLine(season, onOpen = { seasonOpen = true }, onRemove = { onSeason(null) })
+                }
                 if (layer.displaySnowLine) SnowLine(layer, snowBulletin, onRemove = { onSnowLine(false) })
                 val offerSnow = snowOffered && !layer.displaySnowLine
                 val offerZone = layer.displayZone == null
-                if (!showSlope || !showAspects || offerZone || offerSnow) {
+                val offerSeason = layer.displaySeason == null
+                if (!showSlope || !showAspects || offerZone || offerSeason || offerSnow) {
                     AddCondition(
                         slope = !showSlope,
                         aspects = !showAspects,
                         zone = offerZone,
+                        season = offerSeason,
                         snow = offerSnow,
                         onAdd = {
                             when (it) {
                                 Added.SNOW -> onSnowLine(true)
                                 Added.ZONE -> onOpenZone()
+                                Added.SEASON -> seasonOpen = true
                                 else -> added = added + it
                             }
                         },
@@ -340,6 +350,7 @@ fun DisplayConditionsPanel(
             }
         }
     }
+    if (seasonOpen) SeasonDialog(layer.displaySeason, onDone = onSeason, onDismiss = { seasonOpen = false })
     when (typing) {
         Typed.ZOOM -> {
             RangeDialog(
@@ -391,7 +402,7 @@ fun DisplayConditionsPanel(
 private enum class Typed { ZOOM, ELEVATION, SLOPE }
 
 /** A condition line added by « Ajouter une condition » (P41.1). */
-private enum class Added { SLOPE, ASPECTS, ZONE, SNOW }
+private enum class Added { SLOPE, ASPECTS, ZONE, SEASON, SNOW }
 
 /**
  * What the bulletin of the massif at the centre of the map says of the snow (P41.1.8.3, aperçu `09-neige-propose`):
@@ -422,6 +433,36 @@ private fun ZoneLine(
         Text(label, style = MaterialTheme.typography.labelMedium, color = muted)
         Row(verticalAlignment = Alignment.CenterVertically) {
             ValuePill(zoneShort(zone), label, onClick = onOpen, modifier = Modifier.weight(1f, fill = false))
+            Spacer(Modifier.weight(1f))
+            IconButton(onClick = onRemove) {
+                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.cond_remove, label), tint = muted)
+            }
+        }
+    }
+}
+
+/** « 1 déc. au 30 avr. »: the season in its pill and in the line of the sheet. */
+@Composable
+internal fun seasonPill(season: Season): String =
+    stringResource(
+        R.string.cond_season_pill,
+        SeasonText.short(season.from).orEmpty(),
+        SeasonText.short(season.to).orEmpty(),
+    )
+
+/** « Saison » (preview `14-saison`): its name, the pill « 1 déc. au 30 avr. » that opens « Saison du calque », ✕. */
+@Composable
+private fun SeasonLine(
+    season: Season,
+    onOpen: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    val label = stringResource(R.string.cond_section_season)
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)) {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = muted)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ValuePill(seasonPill(season), label, onClick = onOpen)
             Spacer(Modifier.weight(1f))
             IconButton(onClick = onRemove) {
                 Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.cond_remove, label), tint = muted)
@@ -505,13 +546,14 @@ internal fun snowText(
 
 /**
  * « Ajouter une condition » and its menu anchored on it (preview `02-A-ajout`): the conditions not shown yet; Neige du
- * bulletin only while the bulletins are on (P41.1.8.3); Zone opens its sheet (P41.2.3). Saison joins it with P41.2.4.
+ * bulletin only while the bulletins are on (P41.1.8.3); Zone opens its sheet (P41.2.3), Saison its dialog (P41.2.4).
  */
 @Composable
 private fun AddCondition(
     slope: Boolean,
     aspects: Boolean,
     zone: Boolean,
+    season: Boolean,
     snow: Boolean,
     onAdd: (Added) -> Unit,
 ) {
@@ -551,6 +593,16 @@ private fun AddCondition(
                 ) {
                     open = false
                     onAdd(Added.ZONE)
+                }
+            }
+            if (season) {
+                AddItem(
+                    title = stringResource(R.string.cond_section_season),
+                    subtitle = stringResource(R.string.cond_add_season_sub),
+                    icon = { Icon(SettingsIcons.Event, contentDescription = null) },
+                ) {
+                    open = false
+                    onAdd(Added.SEASON)
                 }
             }
             if (snow) {
@@ -933,7 +985,13 @@ private fun terrainPhrase(layer: LayerConfig): String? {
                 zoneNames(it),
             )
         }
-    return listOfNotNull(band, ground, zone).reduceOrNull { a, b -> stringResource(R.string.cond_join, a, b) }
+    val season =
+        layer.displaySeason?.let {
+            stringResource(R.string.cond_terrain_season, SeasonText.long(it.from), SeasonText.long(it.to))
+        }
+    return listOfNotNull(band, ground, zone, season).reduceOrNull { a, b ->
+        stringResource(R.string.cond_join, a, b)
+    }
 }
 
 /** The sentence under ET / OU saying where the layer is drawn, whole or under its other conditions. */
@@ -983,6 +1041,7 @@ internal fun terrainLineText(
             slopeLine(layer),
             if (layer.hasAspects) aspectShort(layer.displayAspects) else null,
             layer.displayZone?.let { zoneShort(it) },
+            layer.displaySeason?.let { seasonPill(it) },
         )
     if (parts.isEmpty()) return null
     val line = parts.joinToString(" · ")

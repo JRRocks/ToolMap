@@ -183,6 +183,7 @@ import fr.toolmap.draw.openBRouter
 import fr.toolmap.maps.DisplayConditionsPanel
 import fr.toolmap.maps.HelpDialog
 import fr.toolmap.maps.LayerZoneSheet
+import fr.toolmap.maps.LocalToday
 import fr.toolmap.maps.MapsIcons
 import fr.toolmap.maps.MapsPage
 import fr.toolmap.maps.MapsRootActions
@@ -504,9 +505,11 @@ fun MapScreen(
     val darkening = appSettings.maps.darkening
     val riskStamp by avalanche.stamp.collectAsStateWithLifecycle()
     val minSlope by avalanche.minSlope.collectAsStateWithLifecycle()
+    // The seasons of the layers (P41.2.4) are read on the date of the phone: a new day can turn a layer on or off.
+    val today = LocalToday.current
     val desired =
-        remember(state.stack, sources, mapping, darkening, riskStamp, minSlope) {
-            StackToStyle.desired(state.stack, mapping, darkening, RiskTiles(riskStamp, minSlope)) { id ->
+        remember(state.stack, sources, mapping, darkening, riskStamp, minSlope, today) {
+            StackToStyle.desired(state.stack, mapping, darkening, RiskTiles(riskStamp, minSlope), today) { id ->
                 sources.any { it.id == id }
             }
         }
@@ -2883,6 +2886,7 @@ private fun BoxScope.ConditionsPanelLayer(
         },
         onOpenZone = { zoneOpen = true },
         onZone = { vm.setZone(layer.id, it) },
+        onSeason = { vm.setSeason(layer.id, it) },
         modifier = panelModifier,
     )
 }

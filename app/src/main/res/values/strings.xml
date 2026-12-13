@@ -33,6 +33,7 @@
   <string name="layers_display_single">Visible au zoom %1$d</string>
   <string name="layers_display_bar">Plage de zoom du calque</string>
   <string name="layers_inactive_here">inactif à ce zoom</string>
+  <string name="layers_inactive_season">inactif en cette saison</string>
 
   <!-- « Conditions d'affichage » of a layer: zoom range and elevation band joined by ET / OU (P20) -->
   <string name="cond_section_zoom">Zoom</string>
@@ -2422,6 +2423,7 @@
   <string name="maps_sheet_hidden">Masquée</string>
   <string name="maps_sheet_hidden_sub">Non dessinée sur la carte</string>
   <string name="maps_sheet_inactive">Inactif au zoom %1$d</string>
+  <string name="maps_sheet_inactive_season">Inactif en cette saison</string>
   <string name="maps_sheet_active">Actif au zoom %1$d</string>
   <string name="maps_order">Ordre</string>
   <string name="maps_order_rank">%1$s sur %2$d</string>
@@ -2484,6 +2486,18 @@
   <string name="cond_snow_fallback">Sans bulletin valable\u00A0: l\'altitude ci-dessus, dès %1$d\u00A0m.</string>
   <string name="cond_snow_fallback_all">Sans bulletin valable\u00A0: l\'altitude ci-dessus, toutes altitudes.</string>
   <!-- P41.2.3: zone of a layer (spec slope-zone-maps.md § 4.4, 6.1, previews 12-zone-pays, 12-zone-massif, 13-zone-forme) -->
+  <string name="cond_section_season">Saison</string>
+  <string name="cond_add_season_sub">d\'une date à l\'autre</string>
+  <string name="cond_season_title">Saison du calque</string>
+  <string name="cond_season_from">Du</string>
+  <string name="cond_season_to">Au</string>
+  <string name="cond_season_hint">chaque année · vide = toute l\'année</string>
+  <string name="cond_season_winter">Hiver</string>
+  <string name="cond_season_summer">Été</string>
+  <string name="cond_season_bulletins">Saison des bulletins</string>
+  <string name="cond_season_all">Toute l\'année</string>
+  <string name="cond_season_pill">%1$s au %2$s</string>
+  <string name="cond_terrain_season">du %1$s au %2$s</string>
   <string name="cond_section_zone">Zone</string>
   <string name="cond_add_zone_sub">pays, massif ou zone de Croquis</string>
   <string name="cond_zone_out">Hors de %1$s</string>

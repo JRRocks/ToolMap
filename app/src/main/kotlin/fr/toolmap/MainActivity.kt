@@ -90,10 +90,12 @@ import fr.toolmap.maps.AvailableMapsScreen
 import fr.toolmap.maps.FavoritesImportViewModel
 import fr.toolmap.maps.FavoritesShareViewModel
 import fr.toolmap.maps.FavoritesToGroup
+import fr.toolmap.maps.LocalToday
 import fr.toolmap.maps.MapKeyDialog
 import fr.toolmap.maps.MapsViewModel
 import fr.toolmap.maps.ReceiveFavoritesSheet
 import fr.toolmap.maps.ShareFavoritesScreen
+import fr.toolmap.maps.rememberToday
 import fr.toolmap.measure.MeasureViewModel
 import fr.toolmap.multizoom.MultiZoomScreen
 import fr.toolmap.multizoom.MultiZoomViewModel
@@ -275,7 +277,11 @@ class MainActivity : ComponentActivity() {
             }
             val formats = Formats(settings)
             ToolMapTheme(darkTheme = dark, wallpaperColors = settings.wallpaperColors, gloves = settings.gloves) {
-                CompositionLocalProvider(LocalFormats provides formats, LocalAppSettings provides settings) {
+                CompositionLocalProvider(
+                    LocalFormats provides formats,
+                    LocalAppSettings provides settings,
+                    LocalToday provides rememberToday(),
+                ) {
                     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         // The screens opened from the map, the shown one last: Back shows the one it was opened from.
                         var stack by rememberSaveable(stateSaver = ScreenStackSaver) {

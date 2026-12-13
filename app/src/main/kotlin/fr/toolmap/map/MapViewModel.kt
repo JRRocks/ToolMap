@@ -11,6 +11,7 @@ import fr.toolmap.core.layers.BlendMode
 import fr.toolmap.core.layers.Favorites
 import fr.toolmap.core.layers.LayerStack
 import fr.toolmap.core.layers.RangeLogic
+import fr.toolmap.core.layers.Season
 import fr.toolmap.core.layers.Workspace
 import fr.toolmap.core.layers.Workspaces
 import fr.toolmap.core.maps.MapCatalog
@@ -254,6 +255,11 @@ class MapViewModel
             id: String,
             zone: ZoneCondition?,
         ) = mutableState.update { it.withStack(it.stack.setZone(id, zone)) }
+
+        fun setSeason(
+            id: String,
+            season: Season?,
+        ) = mutableState.update { it.withStack(it.stack.setSeason(id, season)) }
 
         fun setBulletinOpacity(
             id: String,

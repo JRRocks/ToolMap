@@ -64,8 +64,8 @@ import fr.toolmap.core.layers.FavoriteChange
 import fr.toolmap.core.layers.FavoriteChanges
 import fr.toolmap.core.layers.Favorites
 import fr.toolmap.core.layers.LayerConfig
-import fr.toolmap.core.layers.LayerElevation
 import fr.toolmap.core.layers.LayerField
+import fr.toolmap.core.layers.LayerSeason
 import fr.toolmap.core.layers.LayerZoom
 import fr.toolmap.core.layers.Workspace
 import fr.toolmap.core.source.TileSource
@@ -158,7 +158,8 @@ fun MapsRootPanel(
     // The favourite the stack came from, changed since: « Mettre à jour » replaces it (P25.9, variant B).
     val modified = Favorites.modified(favorites, state.favorite, state.stack)
     val changes = remember(modified, state.stack) { modified?.let { FavoriteChanges.of(it, state.stack) }.orEmpty() }
-    val drawn = layers.count { it.visible && it.opacity > 0f && LayerElevation.isDrawnAt(it, currentZoom) }
+    val today = LocalToday.current
+    val drawn = layers.count { it.visible && it.opacity > 0f && LayerSeason.isDrawnAt(it, currentZoom, today) }
     val fade = rememberPanelFade()
     val favoriteName = applied?.name ?: modified?.let { stringResource(R.string.maps_band_modified, it.name) }
     // The layer whose sheet is open (P34); gone from the stack, the list comes back.

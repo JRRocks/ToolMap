@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.dp
 import fr.toolmap.R
 import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.layers.LayerConfig
-import fr.toolmap.core.layers.LayerElevation
+import fr.toolmap.core.layers.LayerSeason
 import fr.toolmap.core.layers.LayerZoom
 import fr.toolmap.core.layers.RangeLogic
 import fr.toolmap.map.MenuRow
@@ -292,10 +292,12 @@ private fun StateBlock(
     modifier: Modifier,
 ) {
     val zoom = LayerZoom.shownZoom(currentZoom)
+    val today = LocalToday.current
     val title =
         when {
             !layer.visible -> stringResource(R.string.maps_sheet_hidden)
-            LayerElevation.isDrawnAt(layer, currentZoom) -> stringResource(R.string.maps_sheet_active, zoom)
+            LayerSeason.isDrawnAt(layer, currentZoom, today) -> stringResource(R.string.maps_sheet_active, zoom)
+            LayerSeason.hidden(layer, today) -> stringResource(R.string.maps_sheet_inactive_season)
             else -> stringResource(R.string.maps_sheet_inactive, zoom)
         }
     val subtitle =

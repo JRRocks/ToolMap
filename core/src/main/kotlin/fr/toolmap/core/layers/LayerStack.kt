@@ -142,6 +142,12 @@ data class LayerStack(
         zone: ZoneCondition?,
     ): LayerStack = update(id) { it.copy(displayZone = zone) }
 
+    /** The season of [id] (P41.2.4), `null` for all year. */
+    fun setSeason(
+        id: String,
+        season: Season?,
+    ): LayerStack = update(id) { it.copy(displaySeason = season) }
+
     /** « Selon le bulletin » of layer [id] (P41.1.8): the bulletin sets its opacity, aspect by aspect. */
     fun setBulletinOpacity(
         id: String,
