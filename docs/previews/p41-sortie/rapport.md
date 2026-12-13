@@ -1064,3 +1064,62 @@ Code prêt pour l'essai : P41.6.7 (72234f63)
 pastille de position ▸ « Revenir par le même chemin » (essai laissé à la session maître).
 
 Code prêt pour l'essai : P41.7.2 (c82acd1d)
+
+### 26. P41.8.2 codé : « Confier ma sortie » dans le menu Position (2026-12-13)
+
+**Ce qui marche** (dans un groupe d'au moins deux membres) :
+- la ligne **Confier ma sortie** sous « Partage de position » du menu Position (image 17) ;
+- elle ouvre la feuille « Confier ma sortie » (images 19 et 20) :
+  - le veilleur, avec « Changer » ;
+  - l'heure de retour, proposée d'après « Aller vers » et votre allure, au quart d'heure, avec « avant la nuit (17:22) », ou en ambre « après la nuit » ;
+  - la marge (15 min, 30 min, 1 h, 2 h) ;
+  - l'itinéraire, avec une petite image du chemin et sa description ;
+  - les informations pour les secours, gardées pour les sorties suivantes ;
+  - « Ma position pendant la sortie » et « Si … ne réagit pas » ;
+  - le bouton « Confier à … », toujours visible en bas ;
+- une fois la sortie confiée, la ligne devient « Ma sortie · retour prévu 17:00 » (image 21a), avec l'état :
+  - en attente ;
+  - confiée, alarme à … ;
+  - pas encore reçu (après « Changer l'heure ») ;
+  - pas de réponse au bout de 2 min en ligne ;
+  - en ambre, le refus du veilleur ;
+- sa feuille « Ma sortie » (image 21b) : **Terminer la sortie**, **Changer l'heure**, ⋮ **Annuler la sortie** ; après un refus, **Choisir un autre veilleur** ;
+- la sortie est gardée d'un lancement à l'autre (`ShareStore`).
+
+**Vérifié** :
+- tests `OutingPlanTest` (heure au quart d'heure, nuit, champs pour les secours, état de la ligne) et `OutingControllerTest` (faux groupe : proposition, envoi, fin, changement d'heure, refus ; rien ne part vers le serveur) ;
+- rendus du vrai code à côté des aperçus validés : `code/17-apercu-code.png`, `code/19-apercu-code.png`, `code/20-apercu-code.png`, `code/21a-apercu-code.png` et `code/21b-apercu-code.png` ;
+- `./gradlew check assembleDebug` vert (0.4.707) ;
+- CI 49133444479 (165dcaa0, qui contient a7a5dbdf) verte, contrôle sur émulateur compris.
+
+**Écarts** :
+- **La petite image de l'itinéraire n'a pas de fond de carte** : le trait seul, sur le fond de la feuille. Dessiner la carte demanderait une carte de plus dans la feuille. Recommandation : garder le trait seul.
+- **Sans « Aller vers », 4 h sont proposées** (l'aperçu ne montre que le cas avec « Aller vers »). Recommandation : garder.
+- **« Changer » le veilleur ouvre une petite liste** des membres sous la ligne, qui n'a pas d'aperçu. Recommandation : la garder.
+- La trace suivie n'est pas encore envoyée comme itinéraire : seule la cible d'« Aller vers » part.
+- La phrase sur la vie privée (§ 4.8 de la spec : « les membres du groupe peuvent lire la sortie ») n'est pas dans la feuille. Recommandation : l'ajouter sous « Si … ne réagit pas » ; je le ferai après accord.
+
+Question pour l'utilisateur : faut-il ajouter sous « Si … ne réagit pas », dans la feuille « Confier ma sortie », la phrase « Les membres du groupe peuvent lire cette sortie » ? (recommandé : oui)
+
+Code prêt pour l'essai : P41.8.2, ligne et feuilles (a7a5dbdf)
+
+### 27. P41.8.2, suite : notification d'arrière-plan et rappels de la sortie (2026-12-13)
+
+**Ce qui marche** (sur le téléphone du randonneur, sans réseau) :
+- la notification « ToolMap est actif en arrière-plan » gagne « Sortie confiée · retour 17:00 », avec le bouton **Terminer la sortie** ;
+- à l'heure de retour, « Il est 17:00 : la sortie est-elle terminée ? », avec **Terminer la sortie** et **+1 h** (la nouvelle heure part au veilleur) ;
+- « De nouveau au départ : terminer la sortie ? » quand on revient à moins de 200 m du départ après s'en être éloigné de plus de 1 km, ou quand on arrête l'enregistrement près du départ ;
+- le téléphone ne termine jamais la sortie tout seul (choix 12 A).
+
+**Vérifié** :
+- tests `OutingPlanTest` (retour au départ, une seule fois) et `OutingControllerTest` (faux notificateur : ligne, alarme, rappels, « +1 h ») ;
+- `./gradlew check assembleDebug` vert (0.4.708) ;
+- CI 49133444479 (165dcaa0) verte, contrôle sur émulateur compris.
+
+**Écarts** :
+- L'alarme de l'heure de retour est approchée (pas d'autorisation d'alarme exacte chez le randonneur) : la question peut venir quelques minutes en retard.
+- Les deux notifications de rappel n'ont pas d'aperçu dessiné : leurs textes sont ceux de la spec (§ 4.3).
+
+**Pour l'essai** : sur l'émulateur, confier une sortie dont l'heure de retour est dans 2 minutes, puis attendre la question (essai laissé à la session maître).
+
+Code prêt pour l'essai : P41.8.2, notification et rappels (165dcaa0)
