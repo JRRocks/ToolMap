@@ -1486,3 +1486,104 @@ et (252, 252, 252) pour `t7` ; aucun pixel ne change hors des lignes collées ; 
   Android release » : skipped, `.conception-privee`) ; le run de ce commit est le dernier de la conception.
 
 Conception prête, choix reçus
+
+## 23. Code, 2026-12-13 : P41.16, le mode nuit rouge
+
+Session de codage (consigne `docs/BRIEF-code-p41-interface.md`), branche `claude/amazing-wright-zbaqpk`, partie de cette
+branche de conception (9eb4197) ; `.conception-privee` gardé : rien n'est publié. Versions 0.4.1000 et suivantes,
+ADR-220 à ADR-224.
+
+### 23.1 Ce qui marche
+
+- **P41.16.1** (`:core`) : `NightKind` (« Carte sombre », « Tout en rouge », par défaut « Tout en rouge »),
+  `redBrightness` (vide = celle du téléphone), `MapDisplaySettings.redNight` ; l'assombrissement ne joue qu'avec
+  « Carte sombre » ; `RedNight` (matrice § 3.2, luminosité de la fenêtre, couleurs des traces et du fond) ;
+  `StackToStyle.desired(…, negative)` met chaque calque en négatif (plage de luminosité retournée).
+- **P41.16.2** : le filtre rouge sur la fenêtre de l'activité, la palette sombre imposée pendant le rouge (réponse 12 b),
+  la luminosité de la fenêtre, les barres du téléphone masquées sur tous les écrans (réponse 4 a) ; la carte en
+  TextureView pendant le rouge seulement, recréée au changement (caméra et position gardées).
+- **P41.16.3** : chaque fenêtre (dialogues, menus déroulants, feuilles, `Dialog`, `Popup`) passe par une enveloppe de
+  `ui/theme` qui pose le filtre ; 17 fichiers à feuilles, les 4 écrans du mode « Opération », le partage et les
+  bulles de la carte y sont passés ; `WindowWrappersTest` refuse un oubli ; l'aperçu de l'appareil photo du scanner
+  prend le filtre ; le message « Ouvrir avec » passe par le bandeau de bas d'écran pendant le rouge (un `Toast` est
+  dessiné par le système, hors du filtre).
+- **P41.16.4** : fond noir, traces en blanc sur bordure noire à 55 % (réponse 1 b).
+- **P41.16.5** : menu (« Met tout l'écran en rouge », « Tout l'écran en rouge ») ; bloc « Mode nuit » de Réglages ▸
+  Affichage fidèle à `q2-reglages` et `q2-reglages-carte-sombre` (réponse 18 a) ; aide (À propos ▸ Limites : ce que
+  dessine le système reste hors du rouge) ; espaces insécables du § 3.9 ; `ui-index.md`.
+
+### 23.2 Comment c'est vérifié
+
+- `./gradlew :core:test` : `RedNightTest` (matrice, blanc → rouge 255, luminosité, négatif de chaque plage),
+  `WindowWrappersTest`, `AppSettingsTest` (ancien fichier relu, « Carte sombre » seule assombrit) ;
+  `./gradlew :app:testDebugUnitTest` : `MainMenuPanelTest` (sous-titres, espaces insécables), tests des réglages.
+- `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : vert ; `CI=true ./gradlew help` : numéro
+  conforme aux sources.
+- CI « CI » : le run de dafe151 (49103145008) a été annulé par le push suivant ; celui de 2a09478 (49104777305), qui
+  contient tout P41.16, a fini vert, contrôle sur l'émulateur compris (APK de release puis de debug lancés, carte
+  affichée, aucun plantage ni ANR, moteur natif aux commandes ; « Texts on the screen » : la carte, ses boutons et
+  l'échelle, mode nuit éteint par défaut), publication sautée (`.conception-privee`).
+
+### 23.3 Ce qui reste
+
+- Captures de l'émulateur à côté des aperçus validés (`q2-*`, menu, carte en négatif, thème clair et sombre),
+  20 allers-retours du rouge sans fuite, mesure de la couche hors écran : essai par la session maître (pas d'émulateur
+  dans le conteneur cloud).
+- P41.16.7 : mesures sur le téléphone et essai de nuit par l'utilisateur.
+
+Code prêt pour l'essai : P41.16.1 à P41.16.5 (2a09478)
+
+## 24. Code, 2026-12-13 : P41.17, la base du tuto et le guide des fonctions
+
+### 24.1 Ce qui marche
+
+- **P41.17.1** (`:core`) : `RecommendedMaps` (France d'office, « Rando été » d'abord ; une carte conseillée par pays de
+  « Changer »), `TutorialSteps` (les six étapes de la réponse 13 a, cinq quand l'appareil n'a pas le rouge ; panneau à ouvrir, cibles, illustration), `TutorialAssets` (tag `tuto-1`, liste vide
+  tant que les images ne sont pas acceptées), `FirstLaunch`, drapeau `welcomeSeen` (un ancien fichier se relit).
+- **P41.17.2, partie sans écran** : `TutorialLaunch` dit si le tuto se montre (première installation : les deux dates
+  du paquet égales, `welcomeSeen` faux) ; tout lancement qui ne le montre pas efface ce qu'un tuto interrompu a laissé.
+- **P41.17.4, partie sans image** : `TutorialDownloader` prend les fichiers dans l'ordre, contrôle taille et SHA-256,
+  signale une empreinte fausse comme bogue, ne dit rien d'un échec réseau ou d'un fichier tronqué (signalés comme prévus), efface le dossier.
+- **P41.17.5** : « Guide des fonctions » sous « Nouveautés » dans « Plus » (réponse 16 a) ; panneau « Guide » (`g-a`,
+  `g-a-2` : bandeau, sous-titre « Où trouver ce que ToolMap ajoute », une ligne par fonction avec icône, titre, chemin
+  et chevron, pied « Touchez une ligne… ») ; une ligne ferme le guide et ouvre le panneau de sa fonction ; textes
+  `tuto_*` partagés avec le tuto ; `ui-index.md` (P12).
+
+### 24.2 Comment c'est vérifié
+
+- `./gradlew :core:test` : `TutorialTest` (France, pays de « Changer », cinq étapes sans le rouge, première
+  installation contre mise à jour, ancien fichier de réglages relu).
+- `./gradlew :data:testDebugUnitTest` : `TutorialDownloaderTest` (`MockWebServer` : ordre des fichiers, empreinte
+  fausse refusée et signalée, échec réseau signalé comme prévu, dossier effacé).
+- `./gradlew :app:testDebugUnitTest` : `TutorialLaunchTest` (Robolectric : première installation montrée une fois,
+  mise à jour non, restes effacés), `GuidePanelTest` (lignes, chemins, sans le rouge), `MainMenuPanelTest` (la ligne
+  sous « Nouveautés »).
+- `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : vert ; CI « CI » de 2a09478 (49104777305) : verte, contrôle
+  sur l'émulateur compris (aucun tuto ni accueil n'apparaît : ils ne sont pas codés).
+
+### 24.3 Ce qui attend un aperçu (règle 1 de la consigne)
+
+La spécification demande un aperçu en thème sombre avant le code de la bulle (§ 3.2 et P41.17.3) ; les aperçus validés
+(`t0` à `t7`) sont en thème clair. Je n'ai donc codé ni l'accueil, ni la bulle, ni le voile et la mise en avant (ni
+celle d'une ligne du guide, qui ouvre seulement le panneau pour l'instant). Aperçus proposés, tirés des aperçus
+validés avec les couleurs du thème sombre de l'application (bulle `popup` #1A2F38, texte clair, bouton et liens
+#7FD6D1, contour de mise en avant #7FD6D1 ; carte OpenStreetMap) :
+
+- `img/code-t0-sombre.png` : l'accueil en thème sombre ;
+- `img/code-t1-sombre.png` : la bulle de l'étape 1 et la mise en avant en thème sombre.
+
+La liste qu'ouvre « Changer » n'a pas d'aperçu validé : je propose `img/code-pays.png`, un dialogue « Crête » comme
+les autres (« Cartes conseillées pour » : la France, la Suisse, l'Allemagne, les États-Unis, le Royaume-Uni, un autre
+pays ; « Annuler ») ; choisir un pays ferme le dialogue et met à jour la liste de l'accueil.
+
+Reste aussi, sans question : les six images refaites sur l'émulateur réglé en français (cartes libres), à montrer à
+l'utilisateur ; la publication `tuto-1` seulement après son « oui » et son feu vert.
+
+Code prêt pour l'essai : P41.17.1, P41.17.5 et les parties sans écran de P41.17.2 et P41.17.4 (2a09478)
+
+Les aperçus `img/code-t0-sombre.png` et `img/code-t1-sombre.png` (accueil et bulle du tuto en thème sombre) et
+`img/code-pays.png` (liste de « Changer ») vous conviennent-ils ? Ma recommandation : oui pour les trois, ce sont les
+aperçus validés avec les seules couleurs du thème sombre déjà dans l'application, et la liste prend la forme des
+autres dialogues.
+
+Question pour l'utilisateur
