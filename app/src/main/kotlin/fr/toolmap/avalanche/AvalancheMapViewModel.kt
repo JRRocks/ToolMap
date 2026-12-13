@@ -6,16 +6,19 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.toolmap.core.avalanche.MassifLabels
+import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.layers.LayerStack
 import fr.toolmap.data.avalanche.RiskBulletins
 import fr.toolmap.data.settings.SettingsStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -30,10 +33,22 @@ class AvalancheMapViewModel
     constructor(
         @ApplicationContext context: Context,
         private val bulletins: RiskBulletins,
-        settings: SettingsStore,
+        private val settings: SettingsStore,
     ) : ViewModel() {
         /** The `bra=` of the risk layer's tiles: new bulletins, new tiles. */
         val stamp: StateFlow<Long> = bulletins.stamp
+
+        /** « Pente minimale » of the risk layer (P41.1.7.5.4): the `min=` of its tiles, the banners, the sheet. */
+        val minSlope: StateFlow<Int> =
+            settings.settings
+                .map { it.avalanche.slope }
+                .stateIn(viewModelScope, SharingStarted.Eagerly, settings.settings.value.avalanche.slope)
+
+        /** OK of the window « Pente minimale »: the layer is drawn again with its new `min=`. */
+        fun setMinSlope(degrees: Int) {
+            val slope = degrees.coerceIn(RiskLayer.MIN_SLOPES)
+            settings.update { it.copy(avalanche = it.avalanche.copy(minSlope = slope)) }
+        }
 
         init {
             viewModelScope.launch {

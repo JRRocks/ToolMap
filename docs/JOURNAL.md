@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.5.4] La pente minimale de la couche du risque
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : choisir de 25° à 35° la pente dès laquelle la couche « Risque d'avalanche » colore.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `AvalancheSettings.minSlope` (30° d'office, ramenée à 25°–35°).
+  - `:app` : ligne « Pente minimale » de la fiche de la couche, fenêtre `MinSlopeDialog` (valeur en grand, curseur à une coche par degré, Annuler / OK) ; la valeur suit dans le `min=` des tuiles, le bandeau et le bandeau sans bulletin.
+- **Aperçu validé** : `06-pente-minimale` et `06-fiche-risque` (Q4 c et question 17 a, retenues) ; comparaisons `rendus/47-pente-minimale.png`, `rendus/47-fiche-pente-minimale.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `AvalancheSettingsTest` (bornes, défaut, relecture), `RiskLayerSheetTest` (fenêtre, OK, Annuler, rendus) ; `./gradlew check assembleDebug` : rapport § 47.
+- **Problèmes / dette technique** : l'impression suivra la pente minimale avec P41.2.
+- **Prochaine étape recommandée** : P41.1.7.5.5 (première activation et passage sans clé).
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.7.5.3] La fiche de la couche du risque
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : retrouver le bulletin du massif depuis la fiche de la couche « Risque d'avalanche ».

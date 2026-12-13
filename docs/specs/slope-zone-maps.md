@@ -674,6 +674,10 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
   OK garde la valeur (`min=` de l'URL : la couche se redessine), Annuler la laisse. Tout ce qui dit la pente minimale
   la suit : la ligne de la fiche, le bandeau (« Pentes de 28° et plus » si l'on choisit 28°), le bandeau sans
   bulletin, l'impression (§ 8). La première activation, qui vient avant tout réglage, dit 30°.
+  Codé (P41.1.7.5.4) : `AvalancheSettings.minSlope` (gardée avec les réglages, donc dans la sauvegarde ; ramenée à
+  25°–35° à la lecture), `MinSlopeDialog`, ligne « Pente minimale » de `LayerSheet` sous « Couleurs » ; la valeur
+  va dans le `min=` des tuiles (`RiskTiles`), le bandeau et le bandeau sans bulletin. Une seule valeur pour le
+  téléphone, comme il n'y a qu'une couche du risque. L'impression la suivra avec P41.2.
 - **Non retenu : la variante B de la question 17** (« à revoir », un exemple gardé pour mémoire : aperçu
   `06-Q17B-champ`) : la pente minimale tapée au clavier, dans la fenêtre de « Zoom du calque » et de la saisie de la
   pente (§ 4.1, aperçu `02-A-dialogue`) : un seul champ, « Dès », un nombre entier de 25 à 35, 30 par défaut, aide

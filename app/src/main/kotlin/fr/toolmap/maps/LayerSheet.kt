@@ -118,6 +118,8 @@ internal fun LayerSheet(
     more: MoreActions,
     /** « Bulletin du Mont-Blanc », on the sheet of the risk layer only (P41.1.7.5.3). */
     riskLine: RiskSheetLine? = null,
+    /** « Pente minimale », on the sheet of the risk layer only (P41.1.7.5.4). */
+    minSlopeLine: MinSlopeLine? = null,
 ) {
     val rest = Modifier.alpha(fade.shown)
     StateBlock(layer, name, thumbnails, currentZoom, onVisible, rest)
@@ -166,6 +168,27 @@ internal fun LayerSheet(
             onClick = onColors,
         )
         RowDivider()
+        if (minSlopeLine != null) {
+            var choosing by remember { mutableStateOf(false) }
+            MenuRow(
+                label = stringResource(R.string.maps_min_slope),
+                icon = SettingsIcons.Terrain,
+                subtitle = stringResource(R.string.maps_min_slope_sub, minSlopeLine.degrees),
+                trailing = { PanelChevron() },
+                onClick = { choosing = true },
+            )
+            RowDivider()
+            if (choosing) {
+                MinSlopeDialog(
+                    degrees = minSlopeLine.degrees,
+                    onDone = {
+                        choosing = false
+                        minSlopeLine.onChange(it)
+                    },
+                    onDismiss = { choosing = false },
+                )
+            }
+        }
         OrderRow(rank, count, onUp, onDown)
         RowDivider()
         MoreRow(more)

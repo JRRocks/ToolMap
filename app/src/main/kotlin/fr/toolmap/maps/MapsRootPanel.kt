@@ -108,6 +108,12 @@ class RiskSheetLine(
     val onClick: () -> Unit,
 )
 
+/** « Pente minimale » of the sheet of the risk layer (P41.1.7.5.4): [degrees] now, [onChange] with OK of its window. */
+class MinSlopeLine(
+    val degrees: Int,
+    val onChange: (Int) -> Unit,
+)
+
 /*
  * « Cartes et calques » since P29.3 (« Strates »), lightened by P34 (style 4 « Fiche du calque », docs/previews/
  * p34-cartes-onglets.html, band 4): the layer stack is the panel itself. The band says what is shown and how many maps
@@ -130,6 +136,7 @@ fun MapsRootPanel(
     modifier: Modifier = Modifier,
     /** The bulletin line of the sheet of the risk layer, when the massif at the centre has a valid bulletin. */
     riskLine: RiskSheetLine? = null,
+    minSlopeLine: MinSlopeLine? = null,
 ) {
     val favorites by vm.favorites.collectAsStateWithLifecycle()
     val hiddenBuiltins by vm.hiddenBuiltins.collectAsStateWithLifecycle()
@@ -225,6 +232,7 @@ fun MapsRootPanel(
                 currentZoom = currentZoom,
                 fade = fade,
                 riskLine = riskLine?.takeIf { layers[sheet].sourceId == RiskLayer.SOURCE_ID },
+                minSlopeLine = minSlopeLine?.takeIf { layers[sheet].sourceId == RiskLayer.SOURCE_ID },
             )
         } else if (offlinePage) {
             val jobs by maps.jobs.collectAsStateWithLifecycle()
@@ -430,6 +438,7 @@ private fun LayerSheetContent(
     currentZoom: Double,
     fade: PanelFade,
     riskLine: RiskSheetLine?,
+    minSlopeLine: MinSlopeLine?,
 ) {
     var typing by remember(layer.id) { mutableStateOf(false) }
     var details by remember(layer.id) { mutableStateOf(false) }
@@ -451,6 +460,7 @@ private fun LayerSheetContent(
         onUp = { vm.moveLayerUp(layer.id) },
         onDown = { vm.moveLayerDown(layer.id) },
         riskLine = riskLine,
+        minSlopeLine = minSlopeLine,
         more =
             MoreActions(
                 forced = isForced,

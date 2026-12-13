@@ -2205,4 +2205,33 @@ verts de l'aperçu marquent les lignes nouvelles : ils ne sont pas dans l'applic
 - Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
   erreur de version.
 
-Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1 à P41.1.7.4, P41.1.7.5.1 à P41.1.7.5.3, réponse « Pente 22 » (commit de cette section)
+## 47. Code, 2026-12-13 : P41.1.7.5.4, la pente minimale
+
+**Fait** : la fiche de la couche a la ligne « Pente minimale » (« 30° · les pentes plus douces restent sans couleur »)
+sous « Couleurs », comme l'aperçu `06-fiche-risque`. Touchée, elle ouvre la fenêtre de l'aperçu `06-pente-minimale` :
+« Les pentes plus douces restent sans couleur, quel que soit le bulletin. », la valeur en grand, le curseur de
+Material de 25° à 35° avec une coche par degré, « 25° » et « 35° » sous ses bouts, « Un pas de 1° · 30° par
+défaut », Annuler et OK. OK garde la valeur : la couche se redessine (`min=` de ses tuiles), le bandeau dit
+« Pentes de 28° et plus » si l'on a choisi 28°, de même le bandeau sans bulletin. Annuler la laisse.
+
+Comparaisons, aperçu à gauche, code à droite : `rendus/47-pente-minimale.png` (la fenêtre) et
+`rendus/47-fiche-pente-minimale.png` (la fiche, avec ses deux lignes nouvelles).
+
+**Écarts, sans question** :
+
+- La fenêtre du rendu est plus large que sur l'aperçu : Robolectric donne aux fenêtres toute la largeur de l'écran,
+  le téléphone la largeur des autres fenêtres de l'application (celle de l'aperçu). D'où « quel que » sur la
+  première ligne du texte dans le rendu.
+- La pente minimale est une seule valeur pour le téléphone, gardée avec les réglages d'avalanche (donc dans la
+  sauvegarde), comme il n'y a qu'une couche du risque. Elle ne suit pas un favori.
+- L'impression (§ 8) la suivra quand l'impression saura la couche (P41.2).
+
+**Vérifié** :
+
+- `AvalancheSettingsTest` : 30° d'office, 25° à 35°, relue après écriture.
+- `RiskLayerSheetTest` : la ligne, la fenêtre et ses textes, le curseur posé à 28° puis OK (28 gardé), Annuler (rien
+  ne change) ; rendus de la fiche et de la fenêtre.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
+  erreur de version.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1 à P41.1.7.4, P41.1.7.5.1 à P41.1.7.5.4, réponse « Pente 22 » (commit de cette section)

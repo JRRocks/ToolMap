@@ -183,6 +183,7 @@ import fr.toolmap.maps.MapsPage
 import fr.toolmap.maps.MapsRootActions
 import fr.toolmap.maps.MapsRootPanel
 import fr.toolmap.maps.MapsViewModel
+import fr.toolmap.maps.MinSlopeLine
 import fr.toolmap.maps.RiskSheetLine
 import fr.toolmap.maps.SaveAreaOverlay
 import fr.toolmap.maps.SaveAreaPanel
@@ -492,9 +493,10 @@ fun MapScreen(
     // The night mode darkens the maps alone (F14): the tracks, the waypoints and the menus keep their colours.
     val darkening = appSettings.maps.darkening
     val riskStamp by avalanche.stamp.collectAsStateWithLifecycle()
+    val minSlope by avalanche.minSlope.collectAsStateWithLifecycle()
     val desired =
-        remember(state.stack, sources, mapping, darkening, riskStamp) {
-            StackToStyle.desired(state.stack, mapping, darkening, RiskTiles(riskStamp)) { id ->
+        remember(state.stack, sources, mapping, darkening, riskStamp, minSlope) {
+            StackToStyle.desired(state.stack, mapping, darkening, RiskTiles(riskStamp, minSlope)) { id ->
                 sources.any { it.id == id }
             }
         }
@@ -1901,7 +1903,7 @@ fun MapScreen(
                             if (followsBulletin && riskSummary != null) {
                                 RiskBanner(
                                     summary = riskSummary,
-                                    minSlope = RiskLayer.DEFAULT_MIN_SLOPE,
+                                    minSlope = minSlope,
                                     onBulletin = { avalanche.openBulletin(riskSummary.massif) },
                                 )
                             } else {
@@ -1911,7 +1913,7 @@ fun MapScreen(
                                 if (followsBulletin && expired != null && massif != null) {
                                     RiskBannerExpired(
                                         issued = expired,
-                                        minSlope = RiskLayer.DEFAULT_MIN_SLOPE,
+                                        minSlope = minSlope,
                                         onRetry = { avalanche.retry(massif) },
                                     )
                                 }
@@ -2253,6 +2255,7 @@ fun MapScreen(
                                 onClick = { avalanche.openBulletin(summary.massif, fromSheet = true) },
                             )
                         },
+                    minSlopeLine = MinSlopeLine(minSlope, avalanche::setMinSlope),
                     modifier =
                         Modifier
                             .align(Alignment.BottomStart)

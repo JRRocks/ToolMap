@@ -9,11 +9,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasProgressBarRangeInfo
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.layers.LayerConfig
@@ -34,7 +39,7 @@ import kotlin.test.assertEquals
 
 /**
  * The sheet of the risk layer (P41.1.7.5.3, aperçu `06-fiche-risque`): the line « Bulletin du Mont-Blanc » and the
- * colours of the layer; with `-Ptoolmap.renders=<folder>`, its render at 2 px per dp.
+ * colours of the layer, « Pente minimale » and its window (P41.1.7.5.4); with `-Ptoolmap.renders=<folder>`, its render at 2 px per dp.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -46,7 +51,10 @@ class RiskLayerSheetTest {
     private val thumbnails =
         MapThumbnails(OkHttpClient(), SourceRepository(File(createTempDirectory("risk-sheet").toFile(), "s"), listOf()))
 
-    private fun show(onBulletin: () -> Unit = {}) {
+    private fun show(
+        onBulletin: () -> Unit = {},
+        onSlope: (Int) -> Unit = {},
+    ) {
         val noop = {}
         rule.setContent {
             ToolMapTheme {
@@ -79,6 +87,7 @@ class RiskLayerSheetTest {
                                     "3 au-dessus de 2200 m, 2 en dessous · 8 déc. à 16:00",
                                     onBulletin,
                                 ),
+                            minSlopeLine = MinSlopeLine(30, onSlope),
                         )
                     }
                 }
@@ -89,11 +98,43 @@ class RiskLayerSheetTest {
     @Test
     fun `the line of the bulletin opens it, the colours say the scale`() {
         var opened = 0
-        show { opened++ }
+        show(onBulletin = { opened++ })
         rule.onNodeWithText("3 au-dessus de 2200 m, 2 en dessous · 8 déc. à 16:00").assertExists()
         rule.onNodeWithText("Échelle chaude, sans vert · normal").assertExists()
         rule.onNodeWithText("Bulletin du Mont-Blanc").performClick()
         assertEquals(1, opened)
+    }
+
+    @Test
+    fun `the minimum slope opens its window, OK gives the value, Annuler leaves it`() {
+        val chosen = mutableListOf<Int>()
+        show(onSlope = { chosen += it })
+        rule.onNodeWithText("30° · les pentes plus douces restent sans couleur").performClick()
+        rule.onNodeWithText("Les pentes plus douces restent sans couleur, quel que soit le bulletin.").assertExists()
+        rule.onNodeWithText("Un pas de 1° · 30° par défaut").assertExists()
+        rule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo(30f, 25f..35f, 9))).performSemanticsAction(
+            SemanticsActions.SetProgress,
+        ) { it(28f) }
+        rule.onNodeWithText("28°").assertExists()
+        rule.onNodeWithText("OK").performClick()
+        assertEquals(listOf(28), chosen)
+        rule.onNodeWithText("30° · les pentes plus douces restent sans couleur").performClick()
+        rule.onNodeWithText("Annuler").performClick()
+        assertEquals(listOf(28), chosen)
+    }
+
+    @Test
+    fun renderDialog() {
+        val folder = System.getProperty("toolmap.renders").orEmpty()
+        if (folder.isEmpty()) return
+        show()
+        rule.onNodeWithText("30° · les pentes plus douces restent sans couleur").performClick()
+        rule.waitForIdle()
+        val bitmap = rule.onNode(isDialog()).captureToImage().asAndroidBitmap()
+        File(folder).mkdirs()
+        FileOutputStream(File(folder, "47-pente-minimale.png")).use {
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
     }
 
     @Test

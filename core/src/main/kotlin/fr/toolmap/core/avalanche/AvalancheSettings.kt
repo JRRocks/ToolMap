@@ -22,7 +22,12 @@ data class AvalancheSettings(
     val dailyDownload: Boolean = true,
     /** « Garder »: days a downloaded bulletin is kept; an expired one is never drawn. */
     val keepDays: Int = KEEP_DAYS,
+    /** « Pente minimale » of the risk layer (Q4, answer c): gentler slopes stay uncoloured, whatever the bulletin. */
+    val minSlope: Int = RiskLayer.DEFAULT_MIN_SLOPE,
 ) {
+    /** [minSlope] within 25° to 35°: a value from an older or edited file never leaves the range. */
+    val slope: Int get() = minSlope.coerceIn(RiskLayer.MIN_SLOPES)
+
     val hasKey: Boolean get() = apiKey.isNotBlank()
 
     /** These settings with [key] as the key: the answer of « Vérifier » belonged to the old one. */
@@ -31,7 +36,7 @@ data class AvalancheSettings(
     /** Never the key itself: these settings may end up in a log through the data class of the settings. */
     override fun toString(): String =
         "AvalancheSettings(enabled=$enabled, apiKey=${if (hasKey) "<clé>" else "<aucune>"}, keyCheck=$keyCheck, " +
-            "dailyDownload=$dailyDownload, keepDays=$keepDays)"
+            "dailyDownload=$dailyDownload, keepDays=$keepDays, minSlope=$minSlope)"
 
     companion object {
         const val KEEP_DAYS = 7

@@ -74,6 +74,16 @@ class AvalancheSettingsTest {
         assertEquals(AvalancheSettings(apiKey = KEY, keyCheck = check), reset.avalanche)
     }
 
+    @Test
+    fun `the minimum slope stays within 25 to 35 degrees, 30 by default`() {
+        assertEquals(30, AvalancheSettings().slope)
+        assertEquals(28, AvalancheSettings(minSlope = 28).slope)
+        assertEquals(25, AvalancheSettings(minSlope = 5).slope)
+        assertEquals(35, AvalancheSettings(minSlope = 60).slope)
+        val kept = AppSettings(avalanche = AvalancheSettings(minSlope = 27))
+        assertEquals(27, AppSettingsCodec.decodeOrDefault(AppSettingsCodec.encode(kept)).avalanche.slope)
+    }
+
     private companion object {
         /** A made-up key, of the shape of the real ones. */
         const val KEY = "eyJ0ZXN0IjoidG9vbG1hcCJ9.c2FtcGxlS2V5Rm9yVGVzdHM3ZjlhMTIz"

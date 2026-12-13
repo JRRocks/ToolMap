@@ -540,7 +540,7 @@ Tuiles **Terrarium** (AWS open data `elevation-tiles-prod`) traitées comme une 
 | P41.1.7.5.1 | ✅ | Feuille du bulletin : dates, rose des versants, niveaux, journée, neige, lendemain, « Bulletin complet », « Mettre à jour » ; ouverte par « Bulletin » du bandeau et en touchant un massif | Aperçu `06-bulletin` ; capture comparée |
 | P41.1.7.5.2 | ✅ | Page du bulletin complet (textes du bulletin gardé, lisible hors ligne, « Sur meteofrance.com ») | Aperçu `06-bulletin-complet` ; capture comparée |
 | P41.1.7.5.3 | ✅ | Fiche de la couche (ligne « Bulletin du Mont-Blanc », ← de la feuille qui y revient) | Aperçu `06-fiche-risque` ; capture comparée |
-| P41.1.7.5.4 | ⬜ | Réglage de la pente minimale (25° à 35°) | Aperçu `06-pente-minimale` ; capture comparée |
+| P41.1.7.5.4 | ✅ | Réglage de la pente minimale (25° à 35°) | Aperçu `06-pente-minimale` ; capture comparée |
 | P41.1.7.5.5 | ⬜ | Première activation et passage sans clé ▸ Réglages ▸ Avalanche | Aperçu `16-icones-B` ; capture comparée |
 | P41.1.8 | ⬜ | IGN Pentes et SnowBase Map selon le bulletin | Aperçus `08`, `09`, `15` ; sans bulletin, les réglages d'aujourd'hui |
 | P41.1.9 | ⬜ | Autres pays (CAAML v6) | Licences consignées ; lecteur testé |

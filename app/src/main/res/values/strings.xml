@@ -1918,6 +1918,11 @@
   <string name="bulletin_sheet_received">Reçu le %1$s à %2$s</string>
   <string name="risk_sheet_line_sub">%1$s · %2$s à %3$s</string>
   <string name="maps_risk_scale">Échelle chaude, sans vert</string>
+  <string name="maps_min_slope">Pente minimale</string>
+  <string name="maps_min_slope_sub">%1$d° · les pentes plus douces restent sans couleur</string>
+  <string name="min_slope_text">Les pentes plus douces restent sans couleur, quel que soit le bulletin.</string>
+  <string name="min_slope_value">%1$d°</string>
+  <string name="min_slope_help">Un pas de 1° · %1$d° par défaut</string>
   <string name="bulletin_full_subtitle">Météo-France · bulletin complet</string>
   <string name="bulletin_full_day_highest">le plus fort de la journée : %1$d, %2$s</string>
   <string name="bulletin_full_morning">le matin</string>
