@@ -17,6 +17,12 @@ object ReliefMarksCheck {
     private const val LAT = 46.0
     private const val LON = 6.937
     private const val ZOOM = 13.5
+
+    /**
+     * The view tab: the circle of the radius (5 km) is wider than the screen of the emulator at [ZOOM] (320 × 640 px), so
+     * MapLibre had no part of it to give back (run of f00ea61); zoom 11 shows it whole.
+     */
+    private const val VIEW_ZOOM = 11.0
     private const val STEP_MS = 6_000L
 
     @Volatile
@@ -40,11 +46,12 @@ object ReliefMarksCheck {
                 "close" to { vm.close() },
             )
         steps.forEachIndexed { i, (name, action) ->
+            val zoom = if (name == "view") VIEW_ZOOM else ZOOM
             main.postDelayed({
                 // What the previous step left on the map, then the next step.
                 if (i > 0) report(steps[i - 1].first)
                 // The camera on the Tour before each step: an animation of the map may have taken it elsewhere.
-                MapControllerDev.current?.get()?.centreNow(LAT, LON, ZOOM)
+                MapControllerDev.current?.get()?.centreNow(LAT, LON, zoom)
                 action()
                 Log.i(TAG, "step $name")
                 if (i == steps.lastIndex) {
@@ -53,7 +60,7 @@ object ReliefMarksCheck {
                 }
             }, i * STEP_MS)
             // Again halfway, so that the map has drawn the Tour when the next report reads it.
-            main.postDelayed({ MapControllerDev.current?.get()?.centreNow(LAT, LON, ZOOM) }, i * STEP_MS + STEP_MS / 2)
+            main.postDelayed({ MapControllerDev.current?.get()?.centreNow(LAT, LON, zoom) }, i * STEP_MS + STEP_MS / 2)
         }
         return true
     }

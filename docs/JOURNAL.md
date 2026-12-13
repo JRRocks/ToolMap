@@ -32,6 +32,7 @@
 - **Tests / vérifications** :
   - `./gradlew :app:testDebugUnitTest --tests '*ReliefToolTest*'` : le cercle est dans le GeoJSON du rayon, lisible (`JSONObject`).
   - `./gradlew check assembleDebug` vert avant le push.
+- **Résultat de la CI (run 49148361185, f00ea61)** : vert ; le cercle toujours compté 0. La cause est l'outil d'essai, pas le cercle : à zoom 13,5, l'écran de l'émulateur (320 × 640 px, ≈ 1,5 × 3 km) tient tout entier dans le cercle de 5 km, et MapLibre ne rend que ce qui est à l'écran (le « 1 » du calque témoin sans filtre était l'œil). L'onglet Vue de l'outil d'essai passe à zoom 11.
 - **Problèmes / dette technique** : le cercle ne se voit que sur l'émulateur ; le journal de la CI (« Marks of « Soleil et vue » on the map », onglet Vue) le dira.
 - **Prochaine étape recommandée** : nouvel essai de la session maître ; P41.5.4 avec P41.12.
 
