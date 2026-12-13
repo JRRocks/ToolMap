@@ -1,0 +1,23 @@
+Rdv à 14.30 au parking
+Ça fait 12,50 € par personne
+Le 08.12.2026 à 8h
+Version 2.4.1 installée
+Serveur 192.168.1.20 en panne
+Appelle-moi au 06 12 34 56 78
+Tél 06.12.34.56.78
+1.5, 2.5
+On part à 7h, retour 18h
+Le score était 3,1415 contre 2,7182
+Route N7 puis E5 vers Lyon
+0.0000, 0.0000
+95.12345, 6.12345
+45.12345, 190.12345
+Texte sans aucun chiffre.
+Code 1234.5678 9012.3456
+IBAN FR76 3000 6000 0112 3456 7890 189
+Il fait 12.5° dehors et 3.2° dedans
+Mardi 14/12/2026 à 10:30
+N° 12, E 45
+Train 6512 à 7.05, arrivée 9.48
+Lot 2.34567 de 1.23456 kg
+v1.2345.6789 build 2026.1213
