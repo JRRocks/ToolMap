@@ -1,0 +1,59 @@
+package fr.toolmap.avalanche
+
+import android.content.Context
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import fr.toolmap.core.download.ZoneShape
+import fr.toolmap.core.layers.LayerStack
+import fr.toolmap.data.avalanche.RiskBulletins
+import fr.toolmap.data.settings.SettingsStore
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+/**
+ * The avalanche bulletins seen from the map (P41.1.7.3.3): the rounds when the map opens, comes back to the foreground
+ * or shows new massifs, the `bra=` stamp of the risk layer's tiles, and the daily round kept after the settings.
+ */
+@HiltViewModel
+class AvalancheMapViewModel
+    @Inject
+    constructor(
+        @ApplicationContext context: Context,
+        private val bulletins: RiskBulletins,
+        settings: SettingsStore,
+    ) : ViewModel() {
+        /** The `bra=` of the risk layer's tiles: new bulletins, new tiles. */
+        val stamp: StateFlow<Long> = bulletins.stamp
+
+        init {
+            viewModelScope.launch {
+                settings.settings
+                    .map { it.avalanche }
+                    .distinctUntilChanged()
+                    .collect { BulletinDaily.schedule(context, it) }
+            }
+        }
+
+        /** The map came (back) to the foreground: the massifs on screen are asked again. */
+        fun foreground(
+            stack: LayerStack,
+            area: ZoneShape.Rectangle?,
+        ) {
+            bulletins.forget()
+            onScreen(stack, area)
+        }
+
+        /** The camera stopped, or the stack changed: the massifs on screen not asked yet, if the risk layer shows. */
+        fun onScreen(
+            stack: LayerStack,
+            area: ZoneShape.Rectangle?,
+        ) {
+            area ?: return
+            viewModelScope.launch { bulletins.onScreen(stack, area.south, area.west, area.north, area.east) }
+        }
+    }

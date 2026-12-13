@@ -98,8 +98,10 @@ import fr.toolmap.alert.FollowHud
 import fr.toolmap.alert.WatchDialog
 import fr.toolmap.altitude.AltitudeController
 import fr.toolmap.altitude.AltitudeDialog
+import fr.toolmap.avalanche.AvalancheMapViewModel
 import fr.toolmap.core.alert.AlertGeoJson
 import fr.toolmap.core.altitude.AltitudeSource
+import fr.toolmap.core.avalanche.BulletinTargets
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.geo.Bounds
 import fr.toolmap.core.geo.GridFigureLine
@@ -113,6 +115,7 @@ import fr.toolmap.core.geo.ScreenGridPlan
 import fr.toolmap.core.geo.ZoomMapping
 import fr.toolmap.core.layers.CoverageSpans
 import fr.toolmap.core.layers.LayerConfig
+import fr.toolmap.core.layers.RiskTiles
 import fr.toolmap.core.layers.StackToStyle
 import fr.toolmap.core.p2p.GroupItemKind
 import fr.toolmap.core.p2p.MemberStatus
@@ -279,6 +282,8 @@ fun MapScreen(
     altitude: AltitudeController,
     /** The update of the app from GitHub (P31): banner, menu row, dialogs. */
     updates: UpdateController,
+    /** The avalanche bulletins of the risk layer (P41.1.7): rounds and the `bra=` of its tiles. */
+    avalanche: AvalancheMapViewModel,
     /** A full screen is open over the map: it is kept alive and stopped, not rebuilt on return (PF1). */
     covered: Boolean = false,
 ) {
@@ -472,10 +477,31 @@ fun MapScreen(
     // The style is rebuilt incrementally from the layer stack whenever the stack or the catalogue changes.
     // The night mode darkens the maps alone (F14): the tracks, the waypoints and the menus keep their colours.
     val darkening = appSettings.maps.darkening
+    val riskStamp by avalanche.stamp.collectAsStateWithLifecycle()
     val desired =
-        remember(state.stack, sources, mapping, darkening) {
-            StackToStyle.desired(state.stack, mapping, darkening) { id -> sources.any { it.id == id } }
+        remember(state.stack, sources, mapping, darkening, riskStamp) {
+            StackToStyle.desired(state.stack, mapping, darkening, RiskTiles(riskStamp)) { id ->
+                sources.any { it.id == id }
+            }
         }
+    // The bulletins of the massifs on screen (spec P41, § 5.4): when the risk layer comes on, and at each return to
+    // the foreground; the camera asks for the massifs that come on screen ([MapController.onCameraIdle] below).
+    val followsBulletin = remember(state.stack) { BulletinTargets.follows(state.stack) }
+    LaunchedEffect(controller.isReady, followsBulletin) {
+        if (controller.isReady && followsBulletin) avalanche.onScreen(vm.state.value.stack, controller.visibleArea())
+    }
+    DisposableEffect(lifecycleOwner, controller) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event ==
+                    Lifecycle.Event.ON_START
+                ) {
+                    avalanche.foreground(vm.state.value.stack, controller.visibleArea())
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     val scaling by vm.scaling.collectAsStateWithLifecycle()
     LaunchedEffect(controller.isReady, desired, sources, scaling, mapping) {
         if (controller.isReady) {
@@ -1588,7 +1614,10 @@ fun MapScreen(
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = {
-                controller.onCameraIdle = vm::setCamera
+                controller.onCameraIdle = { camera ->
+                    vm.setCamera(camera)
+                    avalanche.onScreen(vm.state.value.stack, controller.visibleArea())
+                }
                 controller.onItemTap = tracks::onMapTap
                 controller.onMemberTap = share::select
                 mapView.also {

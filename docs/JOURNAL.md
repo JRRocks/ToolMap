@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.3.3] Bulletins demandés à l'ouverture de la carte, avec une zone hors ligne et chaque jour
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.7.3.2 en e0cf2bf.
+- **Objectif** : demander les bulletins des massifs utiles sans que l'utilisateur ait rien à faire, et redessiner la couche de risque quand un bulletin nouveau arrive.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `BulletinTargets` (couche qui suit le bulletin, massifs d'un écran et d'une zone hors ligne, prochaine tournée de 16:30 heure française).
+  - `:data` : `RiskBulletins` (tournée à l'écran, d'une zone, du jour ; `bra=` des tuiles changé quand un bulletin nouveau arrive).
+  - `:app` : `AvalancheMapViewModel` (retour au premier plan, caméra arrêtée, couche allumée ; `bra=` dans le style) ; `BulletinDaily` (travail quotidien de WorkManager vers 16:30, suivant les réglages) ; `ZoneDownloadWorker` demande les bulletins de la zone une fois terminée.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `BulletinTargetsTest` (4), `RiskBulletinsTest` (4 : écran avec et sans couche, une fois jusqu'au retour puis selon le calendrier, sans clé, zone et tournée du jour) ; `./gradlew check assembleDebug` : rapport § 38.
+- **Problèmes / dette technique** : les favoris n'ont pas de lieu, leurs massifs ne peuvent pas être demandés (spec § 5.4, rapport) ; la tournée du jour n'est pas essayée sur l'émulateur (WorkManager, réseau et clé réels).
+- **Prochaine étape recommandée** : P41.1.7.4 (bandeau, teinte sous le zoom 12, sans bulletin).
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.7.3.2] La couche « Risque d'avalanche » au catalogue, groupe « Données ouvertes »
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.7.3.1 en fa05fc5.
 - **Objectif** : montrer la couche « Risque d'avalanche » dans « Cartes disponibles ▸ Calques », dans le groupe « Données ouvertes », juste avant « Autres cartes ».

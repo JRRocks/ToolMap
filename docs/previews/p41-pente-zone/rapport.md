@@ -1885,3 +1885,43 @@ mêmes textes d'en-tête et de ligne, sans taille. Trois différences, aucune n'
 hors ligne seront demandés), P41.1.7.4, P41.1.7.5, P41.1.8, P41.2, P41.1.9.
 
 Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1, P41.1.7.2, P41.1.7.3.1, P41.1.7.3.2 (commit de cette section)
+
+## 38. Code, 2026-12-13 : P41.1.7.3.3, les bulletins se demandent seuls
+
+La CI de P41.1.7.3.1 (fa05fc5) tournait quand cette section a été écrite ; P41.1.7.3.2 (e0cf2bf) attend son tour.
+
+**Fait** (sans écran nouveau) :
+
+- **À l'écran**, si la couche de risque est affichée : quand elle s'allume, à chaque retour au premier plan (la carte
+  ouverte y compris), puis pour chaque massif qui entre à l'écran quand la caméra s'arrête, une fois jusqu'au retour
+  suivant. Le calendrier de P41.1.6 décide ensuite si le massif est vraiment demandé (pas avant la publication
+  suivante, jamais plus d'une demande toutes les 10 minutes de 15 h 30 à 18 h 30, toutes les heures sinon). Sans
+  bulletins ni clé, rien n'est demandé, et rien n'est compté comme demandé : la clé posée, les massifs viennent.
+- **Zone hors ligne** : une fois la zone téléchargée, les bulletins des massifs de son cadre (un couloir élargi de son
+  rayon). La zone est marquée terminée avant : un arrêt pendant les bulletins ne la remet pas en pause.
+- **Chaque jour vers 16:30** (heure française, « Télécharger chaque jour ») : les massifs de toutes les zones hors
+  ligne terminées, par un travail périodique de WorkManager qui attend le réseau ; il est retiré quand les bulletins,
+  la clé ou la case manquent.
+- **Redessin** : le `bra=` des tuiles change quand une tournée apporte un bulletin nouveau (et à chaque démarrage),
+  la carte redemande alors les tuiles de la couche.
+
+**Écart à la spécification, sans question** : le § 5.4 dit « les massifs visibles et ceux des favoris qui en ont ».
+Un favori n'a pas de lieu dans l'application (un nom et des calques, `Workspace`) : ses massifs ne peuvent pas être
+connus. Seuls les massifs à l'écran et ceux des zones hors ligne sont demandés ; un favori ouvert ailleurs demande
+ses massifs dès qu'ils sont à l'écran.
+
+**Vérifié** :
+
+- `BulletinTargetsTest` (4) : seule la couche de risque visible suit le bulletin ; massifs d'un écran de Chamonix,
+  aucun à Paris ; zone en rectangle, couloir élargi de son rayon ; tournée du jour à 16:30 heure française (hiver et
+  été).
+- `RiskBulletinsTest` (4, serveur simulé) : rien sans la couche, puis les massifs de l'écran et le `bra=` changé ;
+  une seule demande jusqu'au retour au premier plan, puis selon le calendrier (rien à 9:10, de nouveau à 16:40) ;
+  sans clé rien, la clé posée les massifs ; zone hors ligne, aucune à Paris, tournée du jour coupée par sa case.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert (`ToolMap-debug-0.4.410.apk`) ;
+  `CI=true ./gradlew help` sans erreur de version.
+- Pas essayé sur l'émulateur : la tournée réelle demande une clé de Météo-France, qui ne se demande pas ici.
+
+**Reste** : P41.1.7.4, P41.1.7.5, P41.1.8, P41.2, P41.1.9.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1 à P41.1.7.3 (commit de cette section)

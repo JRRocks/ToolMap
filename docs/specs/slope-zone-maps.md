@@ -292,6 +292,20 @@ Au catalogue : `GroupKind.OPEN_DATA`, « Données ouvertes », juste avant « Au
 de la couche dit « Calculée sur le téléphone » à la place du poids sur l'appareil. Sa source de style porte
 `bra=…&pal=B&min=…` (`StackToStyle`, `RiskTiles`) ; sous un calque fusionné, elle se dessine comme seule.
 
+**Codé (P41.1.7.3.3, 2026-12-13)** : les tournées (`RiskBulletins`, `BulletinTargets`) :
+- à l'écran, si la couche de risque est affichée : quand elle s'allume, au retour au premier plan (la carte ouverte
+  y compris), puis pour chaque massif qui entre à l'écran quand la caméra s'arrête, une fois jusqu'au retour suivant ;
+  le calendrier de `BulletinSchedule` décide ensuite si le massif est vraiment demandé. Sans bulletins ni clé, rien
+  n'est demandé ni compté comme demandé ;
+- après une zone hors ligne téléchargée : les massifs de son cadre (un couloir élargi de son rayon) ;
+- chaque jour vers 16:30 heure française (« Télécharger chaque jour ») : les massifs de toutes les zones hors ligne
+  terminées, par un travail périodique de WorkManager (réseau requis), retiré quand les bulletins, la clé ou la case
+  manquent ;
+- le `bra=` des tuiles change quand une tournée apporte un bulletin nouveau (et à chaque démarrage de l'application) :
+  la carte redemande les tuiles de la couche.
+Les favoris n'ont pas de lieu (`Workspace` : un nom et des calques) : « ceux des favoris qui en ont » (§ 5.4) ne
+peut pas se faire tel quel ; seuls les massifs à l'écran et ceux des zones hors ligne sont demandés.
+
 ## 4. Conditions d'affichage : modèle, URL, panneau
 
 ### 4.1 Champs de `LayerConfig`

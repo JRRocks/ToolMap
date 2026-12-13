@@ -20,6 +20,7 @@ import fr.toolmap.core.download.ZoneJob
 import fr.toolmap.core.download.ZoneProgress
 import fr.toolmap.core.download.ZoneStatus
 import fr.toolmap.core.problem.Problems
+import fr.toolmap.data.avalanche.RiskBulletins
 import fr.toolmap.data.download.RefusalReason
 import fr.toolmap.data.download.ZoneDownloader
 import fr.toolmap.data.download.ZoneJobStore
@@ -35,6 +36,8 @@ interface DownloadEntryPoint {
     fun jobs(): ZoneJobStore
 
     fun downloader(): ZoneDownloader
+
+    fun bulletins(): RiskBulletins
 }
 
 /**
@@ -85,19 +88,23 @@ class ZoneDownloadWorker(
         jobs.update(current)
         val manager = applicationContext.getSystemService(NotificationManager::class.java)
         val startNanos = SystemClock.elapsedRealtimeNanos()
-        try {
-            val result =
+        val result =
+            try {
                 entry.downloader().run(job.request) { progress ->
                     current = current.copy(progress = progress, updatedAtMillis = System.currentTimeMillis())
                     jobs.update(current)
                     manager.notify(notificationId, notification(progress))
                 }
-            if (BuildConfig.PERF_LOG) logTiming(result, (SystemClock.elapsedRealtimeNanos() - startNanos) / 1_000_000L)
-            return finish(jobs, current, result, manager, notificationId)
-        } catch (e: CancellationException) {
-            jobs.update(current.copy(status = ZoneStatus.PAUSED, updatedAtMillis = System.currentTimeMillis()))
-            throw e
-        }
+            } catch (e: CancellationException) {
+                jobs.update(current.copy(status = ZoneStatus.PAUSED, updatedAtMillis = System.currentTimeMillis()))
+                throw e
+            }
+        if (BuildConfig.PERF_LOG) logTiming(result, (SystemClock.elapsedRealtimeNanos() - startNanos) / 1_000_000L)
+        val outcome = finish(jobs, current, result, manager, notificationId)
+        // The bulletins of the massifs of the zone, kept offline with it (spec P41, § 5.4): a few kilobytes. The zone
+        // is already done: a stop here leaves it done, the bulletins come with the next round.
+        if (result is ZoneResult.Completed) entry.bulletins().zone(job.request.shape)
+        return outcome
     }
 
     private fun finish(

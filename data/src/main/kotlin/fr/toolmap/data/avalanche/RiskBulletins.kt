@@ -1,0 +1,77 @@
+package fr.toolmap.data.avalanche
+
+import fr.toolmap.core.avalanche.AvalancheSettings
+import fr.toolmap.core.avalanche.BulletinTargets
+import fr.toolmap.core.avalanche.MassifMap
+import fr.toolmap.core.download.ZoneShape
+import fr.toolmap.core.layers.LayerStack
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * The rounds of bulletins of the risk layer (P41.1.7.3.3, spec § 5.4) and the [stamp] its tile URLs carry (`bra=`): it
+ * changes when a round brings a new bulletin, so that the map asks for the tiles of the layer again.
+ *
+ * - On screen: when the map opens or comes back to the foreground ([forget]), the massifs on screen if a layer follows
+ *   the bulletin; then each massif that comes on screen, once until the next [forget]. The schedule of the repository
+ *   ([fr.toolmap.core.avalanche.BulletinSchedule]) decides whether a massif is really asked.
+ * - An offline zone, when it is downloaded; every offline zone, each day towards 16:30 ([daily]).
+ */
+class RiskBulletins(
+    private val repository: BulletinRepository,
+    private val settings: () -> AvalancheSettings,
+    /** The shapes of the offline zones, for the daily round. */
+    private val zones: () -> List<ZoneShape>,
+    private val massifs: () -> MassifMap = { MassifMap.FRANCE },
+    private val clock: () -> Long = System::currentTimeMillis,
+) {
+    // A new process starts with a new stamp: nothing drawn before can be taken for the tiles of now.
+    private val mutableStamp = MutableStateFlow(clock())
+
+    /** The `bra=` of the risk layer's tiles. */
+    val stamp: StateFlow<Long> = mutableStamp.asStateFlow()
+
+    /** The massifs asked since the map opened or came back to the foreground. */
+    private val asked = ConcurrentHashMap.newKeySet<Int>()
+
+    /** The map opened or came back to the foreground: the massifs on screen are asked again. */
+    fun forget() = asked.clear()
+
+    /** The massifs on screen (box in degrees), if [stack] shows a layer that follows the bulletin. */
+    suspend fun onScreen(
+        stack: LayerStack,
+        south: Double,
+        west: Double,
+        north: Double,
+        east: Double,
+    ): BulletinRepository.Refresh {
+        val avalanche = settings()
+        // Without bulletins or a key nothing is marked asked: they are asked as soon as the key is there.
+        if (!BulletinTargets.follows(stack) || !avalanche.enabled ||
+            !avalanche.hasKey
+        ) {
+            return BulletinRepository.Refresh()
+        }
+        val wanted = BulletinTargets.inBox(massifs(), south, west, north, east).filter { asked.add(it) }
+        return refresh(wanted)
+    }
+
+    /** The massifs of an offline zone just downloaded. */
+    suspend fun zone(shape: ZoneShape): BulletinRepository.Refresh = refresh(BulletinTargets.ofZone(massifs(), shape))
+
+    /** « Télécharger chaque jour »: the massifs of every offline zone. */
+    suspend fun daily(): BulletinRepository.Refresh {
+        if (!settings().dailyDownload) return BulletinRepository.Refresh()
+        val map = massifs()
+        return refresh(zones().flatMap { BulletinTargets.ofZone(map, it) }.toSortedSet())
+    }
+
+    private suspend fun refresh(massifs: Collection<Int>): BulletinRepository.Refresh {
+        if (massifs.isEmpty()) return BulletinRepository.Refresh()
+        val round = repository.refresh(massifs)
+        if (round.updated.isNotEmpty()) mutableStamp.value = maxOf(clock(), mutableStamp.value + 1)
+        return round
+    }
+}

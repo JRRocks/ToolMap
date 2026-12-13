@@ -45,6 +45,7 @@ import fr.toolmap.about.AboutScreen
 import fr.toolmap.about.HelpSection
 import fr.toolmap.alert.AlertController
 import fr.toolmap.altitude.AltitudeController
+import fr.toolmap.avalanche.AvalancheMapViewModel
 import fr.toolmap.backup.BackupScreen
 import fr.toolmap.backup.BackupViewModel
 import fr.toolmap.core.eventlog.EventLog
@@ -191,6 +192,7 @@ class MainActivity : ComponentActivity() {
     lateinit var operation: OperationFeature
 
     private val viewModel: MapViewModel by viewModels()
+    private val avalancheViewModel: AvalancheMapViewModel by viewModels()
     private val downloadViewModel: DownloadViewModel by viewModels()
     private val storageViewModel: StorageViewModel by viewModels()
     private val wizardViewModel: SourceWizardViewModel by viewModels()
@@ -465,6 +467,7 @@ class MainActivity : ComponentActivity() {
                                     alerts = alertController,
                                     altitude = altitudeController,
                                     updates = updateController,
+                                    avalanche = avalancheViewModel,
                                     onOpenSearch = {
                                         val camera = viewModel.state.value.camera
                                         searchViewModel.open(camera.lat, camera.lon)
