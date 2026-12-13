@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import fr.toolmap.BuildConfig
+import fr.toolmap.core.avalanche.RiskLevels
 import fr.toolmap.core.compute.Accelerator
 import fr.toolmap.core.compute.Compute
 import fr.toolmap.core.elevation.DemWindow
@@ -18,6 +19,9 @@ import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.RasterAdjust
 import fr.toolmap.core.problem.catchReported
 import fr.toolmap.core.terrain.Horn
+import fr.toolmap.core.terrain.RiskRaster
+import fr.toolmap.core.terrain.RiskStyle
+import fr.toolmap.core.terrain.RiskTable
 import fr.toolmap.core.terrain.TerrainLimits
 import fr.toolmap.core.terrain.TerrainMask
 import fr.toolmap.core.terrain.TerrainRaster
@@ -219,6 +223,61 @@ object EngineBench {
                     Float.NaN,
                     limits.toArray(),
                     limits.aspects,
+                )
+            },
+        )
+        // Avalanche risk (P41.1.7.2): the same gradient, two massifs split by a diagonal, a bulletin split at 2200 m.
+        val riskZones = ByteArray(SIZE * SIZE) { p -> if (p % SIZE > p / SIZE) 1 else 2 }
+        val riskTable =
+            RiskLevels.table(
+                listOf(null, null),
+            ).let { blank ->
+                val levels = blank.levels.copyOf()
+                for (s in 0 until 8) {
+                    levels[RiskTable.PER_ZONE + s] = 3
+                    levels[RiskTable.PER_ZONE + RiskTable.BELOW + s] = 2
+                }
+                RiskTable(
+                    floatArrayOf(Float.NaN, BAND_LOW.toFloat(), Float.NaN),
+                    levels,
+                    intArrayOf(0, TerrainMask.N, 0),
+                )
+            }
+        val minTan = TerrainLimits.tangent(30)
+        val minWidth = TerrainLimits.rampWidth(30)
+        val style = RiskStyle.B
+        step(
+            "risk_pixels",
+            {
+                RiskRaster.tilePixelsReference(
+                    padded,
+                    SIZE,
+                    spans,
+                    window,
+                    SIZE,
+                    riskZones,
+                    riskTable,
+                    style,
+                    minTan,
+                    minWidth,
+                )
+            },
+            {
+                accelerator.riskPixels(
+                    padded,
+                    SIZE,
+                    spans,
+                    window.depth,
+                    window.col,
+                    window.row,
+                    SIZE,
+                    riskZones,
+                    riskTable.altitudes,
+                    riskTable.levels,
+                    riskTable.exposed,
+                    style.colors,
+                    style.alphas,
+                    floatArrayOf(minTan, minWidth, TerrainLimits.SECTOR_TAN, TerrainLimits.FLAT_TAN2),
                 )
             },
         )

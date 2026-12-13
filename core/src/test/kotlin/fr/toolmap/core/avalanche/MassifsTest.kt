@@ -119,6 +119,44 @@ class MassifsTest {
     }
 
     @Test
+    fun `the zones of a tile are the massifs of its pixel centres`() {
+        // Zoom 10 around Chamonix and the Aravis (several massifs), zoom 13 on a limit, and a tile of Paris.
+        for ((z, x, y) in listOf(
+            Triple(10, 531, 364),
+            Triple(9, 265, 183),
+            Triple(13, 4252, 2917),
+            Triple(12, 2072, 1408),
+        )) {
+            val size = 256
+            val tile = france.zones(z, x, y, size)
+            val side = size.toDouble() * (1L shl z)
+            var inside = 0
+            for (j in 0 until size step 3) {
+                val fy = (y * size + j + 0.5) / side
+                val lat = Math.toDegrees(Math.atan(Math.sinh(Math.PI * (1 - 2 * fy))))
+                for (i in 0 until size step 3) {
+                    val lon = (x * size + i + 0.5) / side * 360 - 180
+                    val zone = tile.zones[j * size + i].toInt()
+                    val expected = france.massifAt(lat, lon)
+                    assertEquals(
+                        expected?.number,
+                        if (zone ==
+                            0
+                        ) {
+                            null
+                        } else {
+                            tile.massifs[zone - 1].number
+                        },
+                        "$z/$x/$y $i,$j",
+                    )
+                    if (zone != 0) inside++
+                }
+            }
+            if (z == 12) assertEquals(0, inside) else assertTrue(inside > 0, "$z/$x/$y")
+        }
+    }
+
+    @Test
     fun `the label point of a massif is inside it`() {
         for (massif in france.massifs) {
             val (lon, lat) = massif.labelPoint()

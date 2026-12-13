@@ -44,17 +44,18 @@ data class TerrainLimits(
             val high = mask.maxSlope
             return TerrainLimits(
                 lowTan = low?.let(::tangent) ?: Float.NaN,
-                lowWidth = low?.let(::width) ?: Float.NaN,
+                lowWidth = low?.let(::rampWidth) ?: Float.NaN,
                 highTan = high?.let(::tangent) ?: Float.NaN,
-                highWidth = high?.let(::width) ?: Float.NaN,
+                highWidth = high?.let(::rampWidth) ?: Float.NaN,
                 aspects = if (mask.hasAspects) mask.aspects and TerrainMask.ALL_ASPECTS else 0,
             )
         }
 
-        private fun tangent(degrees: Int): Float = tan(Math.toRadians(degrees.toDouble())).toFloat()
+        /** The tangent of a slope bound of [degrees], as the pixels compare it. */
+        fun tangent(degrees: Int): Float = tan(Math.toRadians(degrees.toDouble())).toFloat()
 
         /** The ramp is one degree wide around the bound, measured in tangent. */
-        private fun width(degrees: Int): Float =
+        fun rampWidth(degrees: Int): Float =
             (tan(Math.toRadians(degrees + HALF_RAMP)) - tan(Math.toRadians(degrees - HALF_RAMP))).toFloat()
     }
 }

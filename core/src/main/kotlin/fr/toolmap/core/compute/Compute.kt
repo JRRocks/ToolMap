@@ -65,6 +65,30 @@ interface Accelerator {
         aspects: Int,
     ): ByteArray?
 
+    /**
+     * [fr.toolmap.core.terrain.RiskRaster.tilePixelsReference]: the ARGB of each pixel of the avalanche risk layer on a
+     * [size] px map tile under the cell ([col], [row]) of a 2^[depth] grid of the [padded] elevation tile (as
+     * [terrainAlphas]); [zones] gives the zone of each pixel (0 outside every massif), [altitudes], [levels] and
+     * [exposed] the bulletin of each zone (`RiskTable`), [colors] and [alphas] the style (`RiskStyle`), [slope] the
+     * tangent and ramp width of the minimum slope, tan 22.5° and tan² 5°.
+     */
+    fun riskPixels(
+        padded: FloatArray,
+        demSize: Int,
+        spans: FloatArray,
+        depth: Int,
+        col: Int,
+        row: Int,
+        size: Int,
+        zones: ByteArray,
+        altitudes: FloatArray,
+        levels: ByteArray,
+        exposed: IntArray,
+        colors: IntArray,
+        alphas: FloatArray,
+        slope: FloatArray,
+    ): IntArray? = null
+
     /** [fr.toolmap.core.elevation.MaskRaster.applyAlphasReference]. */
     fun applyAlphas(
         pixels: IntArray,

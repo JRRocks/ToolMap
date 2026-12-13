@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.2] Couleurs du risque d'avalanche par pixel
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.7.1 en 5d90553.
+- **Objectif** : colorer chaque pixel d'une tuile selon le massif, l'altitude, la pente, le versant et le bulletin, en Kotlin (référence) et dans le moteur Rust, au bit près.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `RiskRaster`, `RiskStyle.B`, `RiskTable` (terrain) ; `RiskLevels` et `MassifMap.zones` (avalanche) ; `TerrainLimits.tangent` et `rampWidth` publiques.
+  - `:engine` : `risk.rs`, porte JNI `riskPixels` (version 3), accélérateur, contrôle au chargement « risk ».
+  - `:app` : mesure `risk_pixels` dans `EngineBench` (Kotlin contre Rust sur l'émulateur de la CI).
+- **Décisions (ADR)** : aucune nouvelle (spec § 3.6, 5.6 ; ADR-119).
+- **Tests / vérifications** : `RiskRasterTest` (6), `RiskLevelsTest` (6), `MassifsTest` (zones d'une tuile = `massifAt` aux centres des pixels, 4 tuiles), `RiskParityTest` (3 : tuiles réelles en trois découpes et trois pentes minimales, cas limites, arguments refusés), `cargo test` (21) ; `./gradlew check assembleDebug` : rapport § 35.
+- **Problèmes / dette technique** : un bulletin sans versant marqué colore tout à 78 % ; ordre de `RISQUE1` et `RISQUE2` lu aussi dans les `LOC` (aucun vrai bulletin n'a pu être téléchargé, rapport § 31).
+- **Prochaine étape recommandée** : P41.1.7.3 (hôte `bera`, couche intégrée, déclencheurs).
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.7.1] Contours des massifs français dans l'APK
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.6 en 9838cdd.
 - **Objectif** : savoir hors ligne dans quel massif de Météo-France tombe chaque point de la carte, pour colorer la couche « Risque d'avalanche » avec le bon bulletin.

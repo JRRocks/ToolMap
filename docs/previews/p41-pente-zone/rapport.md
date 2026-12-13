@@ -1745,3 +1745,53 @@ chaque limite commune un massif de chaque côté ; massifs d'un écran ; point d
 **Reste** : P41.1.7.2 à P41.1.7.5, P41.1.8, P41.2, P41.1.9.
 
 Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1 (commit de cette section)
+
+## 35. Code, 2026-12-13 : P41.1.7.2, couleurs du risque d'avalanche par pixel
+
+La CI de P41.1.5 (e1a2310, run 49107315624) est **verte**, contrôle sur émulateur compris. Le moteur natif y est aux
+commandes (« native engine in charge », porte version 2), et `terrain_mask` prend 11,9 ms en Kotlin contre 2,5 ms
+en Rust (gain 4,8). P41.1.6, P41.1.7.1 et ce commit partent ensemble.
+
+**Fait** (sans effet visible : la couche n'est pas encore au catalogue, P41.1.7.3) :
+
+- `RiskRaster` (`:core`, référence Kotlin) : pour chaque pixel situé dans un massif, sur les pentes dès la pente
+  minimale (rampe de 1°), la couleur du niveau de son versant, au-dessus ou en dessous de l'altitude du bulletin.
+  L'opacité est de 78 % sur les versants marqués et de 30 % ailleurs. Sans bulletin valable, le pixel est en gris
+  uni #6B737A à 42 % (le gris des aperçus `06-sans-bulletin`). Hors des massifs, rien.
+- `RiskStyle.B` (les couleurs du § 5.10) et `RiskTable` (par massif de la tuile : altitude, 8 versants au-dessus et
+  8 en dessous, versants marqués).
+- `RiskLevels` passe d'un bulletin à cette table. La carte prend le niveau le plus fort de la journée. Pour un
+  partage N / S ou E / O, les versants entre les deux moitiés prennent le niveau le plus fort. Deux niveaux sans
+  partage connu donnent aussi le plus fort, et le cas est noté pour le débogage.
+- `MassifMap.zones` donne le massif de chaque pixel d'une tuile, par une ligne de balayage par rangée. Le résultat
+  est le même que `massifAt` au centre de chaque pixel.
+- Moteur Rust `riskPixels` (`risk.rs`, porte version 3), au bit près. Le contrôle au chargement le vérifie
+  (« risk »). La mesure `risk_pixels` est ajoutée à `EngineBench` : elle paraîtra dans le journal du job de ce
+  commit et sera reportée dans la section suivante (critère « coût mesuré sur l'émulateur de la CI »).
+
+**Deux lectures, non bloquantes** (aucun vrai bulletin n'a pu être téléchargé, § 31) :
+
+- Un bulletin qui ne marque aucun versant colore toutes les pentes à 78 %, par prudence. Le § 5.6 ne dit rien de ce
+  cas ; à 30 % partout, la carte paraîtrait plus rassurante.
+- `RISQUE1` est au-dessus de `ALTITUDE` (§ 5.6), sauf quand les `LOC` disent « <2200 » puis « >2200 ». C'est la
+  forme de l'exemple écrit au § 31, où le premier niveau est celui du bas.
+
+**Réponse à la session maître** (essai de ef2c197 sur le poste ; un message direct est refusé, 401) : le contour vert
+de « + Ajouter une condition » n'est pas un défaut. Dans les aperçus, le vert marque ce qui est nouveau et
+n'appartient qu'à l'aperçu. `questions.md` le dit : « l'application ne dessine pas ce vert » ; « contour vert pour un
+bouton (« Ajouter une condition »), une puce (04-C) ou un mot (19) ». Dans `ecran.css`, `.addc` prend les mêmes
+variables (`--nw`, `--nwb`) que les lignes nouvelles `.row.new`, qui ne sont pas codées en vert non plus. Sans ce
+vert, la forme de l'aperçu est un bouton texte de 40 dp en pilule : le `TextButton` codé. Rien n'est changé. Un
+vrai contour demanderait un nouvel aperçu validé par l'utilisateur.
+
+**Vérifié** :
+
+- Tests : `RiskRasterTest` (6), `RiskLevelsTest` (6), `MassifsTest` (zones de 4 tuiles égales à `massifAt`),
+  `RiskParityTest` (3, non sautés avec `-Ptoolmap.engine.required=true` : tuiles réelles en trois découpes et trois
+  pentes minimales, cas limites, arguments refusés), `cargo test` (21).
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert (`ToolMap-debug-0.4.407.apk`) ;
+  `CI=true ./gradlew help` sans erreur de version.
+
+**Reste** : P41.1.7.3 à P41.1.7.5, P41.1.8, P41.2, P41.1.9.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1, P41.1.7.2 (commit de cette section)

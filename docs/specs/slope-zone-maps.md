@@ -264,6 +264,16 @@ Mesures sur le conteneur de la session (`tools/p41-pente/bench-java`, `bench-rus
 `ElevationMask` devient `TerrainMask` (même rôle, plus de champs ; la requête `alt=` garde sa forme) : décision
 d'architecture proposée dans le rapport.
 
+**Codé (P41.1.7.2, 2026-12-13)** : `RiskRaster` (`fr.toolmap.core.terrain`, `pixels`, `tilePixels`,
+`tilePixelsReference`), `RiskStyle.B` (couleurs du § 5.10 ; sans bulletin valable, gris #6B737A à 42 %, celui des
+aperçus) et `RiskTable` (par zone : altitude, 8 versants au-dessus puis 8 en dessous, versants marqués) ; dans
+`fr.toolmap.core.avalanche`, `RiskLevels` (bulletin → niveaux du § 5.6, point 2 : le plus fort de la journée ;
+`RISQUE1` au-dessus de `ALTITUDE` sauf si les `LOC` disent « <2200 » puis « >2200 » ; partage N / S ou E / O, les
+versants entre les deux moitiés au plus fort ; deux niveaux sans partage connu : le plus fort, signalé) et
+`MassifMap.zones` (massif de chaque pixel d'une tuile, une ligne de balayage par rangée, comme `massifAt`). Un
+bulletin qui ne marque aucun versant colore toutes les pentes à 78 % (prudence ; le § 5.6 ne dit rien de ce cas).
+Moteur : `riskPixels` (`engine/src/main/rust/src/risk.rs`, porte version 3), au bit près (`RiskParityTest`).
+
 ## 4. Conditions d'affichage : modèle, URL, panneau
 
 ### 4.1 Champs de `LayerConfig`

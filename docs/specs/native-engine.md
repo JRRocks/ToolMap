@@ -50,6 +50,7 @@ Une bibliothèque Rust, `libtoolmap_engine.so` (0,3 à 0,5 Mo par architecture, 
 | `tint`, `adjust` | `Blend.tintReference`, `Blend.adjustReference` | teinte et réglages de couleur d'un calque fusionné |
 | `maskAlphas`, `applyAlphas` | `MaskRaster.alphas(elevations(…))`, boucle de `BitmapElevationMasker` | tuiles d'un calque à bande d'altitude (écran et PDF) |
 | `terrainAlphas` (P41.1.2, porte version 2) | `TerrainRaster.tileAlphasReference` (gradient de Horn, interpolation, pente, orientation, bande d'altitude) | tuiles d'un calque à condition de pente ou d'orientation (écran et PDF) ; parité : `TerrainParityTest` sur `fixtures/terrarium` |
+| `riskPixels` (P41.1.7.2, porte version 3) | `RiskRaster.tilePixelsReference` (même gradient et mêmes altitudes, puis couleur du niveau de la zone du pixel, de son versant et de son altitude, dès la pente minimale, opacité selon les versants marqués) | tuiles de la couche « Risque d'avalanche » ; parité : `RiskParityTest` sur `fixtures/terrarium` découpées en zones, contrôle au chargement (« risk ») ; mesure `risk_pixels` |
 | `encodePng` | `Bitmap.compress(PNG)` pour les tuiles dessinées | tuiles fusionnées, découpées, complétées (zoom forcé, zoom manquant) |
 | `keptIndices` | `PathSimplifier.keptIndicesReference` (à partir de 256 points) | tracés affichés, couloirs de téléchargement, croquis |
 

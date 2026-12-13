@@ -3,7 +3,11 @@ package fr.toolmap.core.avalanche
 import fr.toolmap.core.problem.Problems
 import java.io.ByteArrayInputStream
 import java.io.IOException
+import java.util.Arrays
 import java.util.zip.GZIPInputStream
+import kotlin.math.PI
+import kotlin.math.atan
+import kotlin.math.sinh
 
 /**
  * One massif of the avalanche bulletins: its [number] (the `id-massif` of the BRA API, and `FR-<nn>` of EAWS) and its
@@ -51,6 +55,33 @@ class Massif(
             }
         }
         return inside
+    }
+
+    /**
+     * The longitudes (millionths of a degree) where the contour crosses the parallel [lat], written in [out]; their
+     * count. The same edges as [contains] counts (half-open in latitude), so a point is inside where an odd number of
+     * them lie at or west of it.
+     */
+    internal fun crossings(
+        lat: Int,
+        out: DoubleArray,
+    ): Int {
+        var count = 0
+        for (ring in rings) {
+            val n = ring.size / 2
+            var j = n - 1
+            for (i in 0 until n) {
+                val xi = ring[2 * i]
+                val yi = ring[2 * i + 1]
+                val xj = ring[2 * j]
+                val yj = ring[2 * j + 1]
+                if ((yi > lat) != (yj > lat)) {
+                    out[count++] = xi + (lat - yi).toDouble() * (xj - xi) / (yj - yi)
+                }
+                j = i
+            }
+        }
+        return count
     }
 
     /**
@@ -151,8 +182,56 @@ class MassifMap(
         return massifs.filter { it.east >= w && it.west <= e && it.north >= s && it.south <= n }
     }
 
+    /**
+     * The massif of each pixel centre of a [size] px Web Mercator tile ([zoom], [x], [y]), as [massifAt] gives it at
+     * that centre rounded to the millionth of a degree (the first massif where two overlap): one scan line per pixel
+     * row rather than a point test per pixel (P41.1.7.2).
+     */
+    fun zones(
+        zoom: Int,
+        x: Int,
+        y: Int,
+        size: Int,
+    ): TileZones {
+        val side = size.toDouble() * (1L shl zoom)
+        val lons =
+            IntArray(size) { i -> Math.round(((x * size + i + 0.5) / side * FULL_TURN - HALF_TURN) * MICRO).toInt() }
+        val lats = IntArray(size) { j -> Math.round(latitude((y * size + j + 0.5) / side) * MICRO).toInt() }
+        val here =
+            massifs.filter { m ->
+                m.east >= lons.first() && m.west <= lons.last() && m.north >= lats.last() && m.south <= lats.first()
+            }
+        val zones = ByteArray(size * size)
+        if (here.isEmpty()) return TileZones(here, zones)
+        val crossings = DoubleArray(here.maxOf { m -> m.rings.sumOf { it.size / 2 } })
+        for (j in 0 until size) {
+            val lat = lats[j]
+            here.forEachIndexed { k, massif ->
+                if (lat < massif.south || lat > massif.north) return@forEachIndexed
+                val count = massif.crossings(lat, crossings)
+                if (count == 0) return@forEachIndexed
+                Arrays.sort(crossings, 0, count)
+                // Inside where an odd number of crossings lie at or west of the pixel: the even-odd rule of contains.
+                var c = 0
+                for (i in 0 until size) {
+                    val lon = lons[i]
+                    while (c < count && crossings[c] <= lon) c++
+                    val at = j * size + i
+                    if (c % 2 == 1 && zones[at].toInt() == 0) zones[at] = (k + 1).toByte()
+                }
+            }
+        }
+        return TileZones(here, zones)
+    }
+
     companion object {
         const val MICRO = 1_000_000.0
+        private const val FULL_TURN = 360.0
+        private const val HALF_TURN = 180.0
+
+        /** The latitude (degrees) of the Web Mercator row at [fy] (0 at the top of the world, 1 at the bottom). */
+        private fun latitude(fy: Double): Double = Math.toDegrees(atan(sinh(PI * (1 - 2 * fy))))
+
         private const val RESOURCE = "/massifs-fr.bin"
         private val MAGIC = "TMMS".toByteArray(Charsets.US_ASCII)
 
@@ -233,3 +312,9 @@ class MassifMap(
         }
     }
 }
+
+/** The massifs that meet a map tile, and the zone of each pixel: 0 outside them, else 1 + its massif's index. */
+class TileZones(
+    val massifs: List<Massif>,
+    val zones: ByteArray,
+)
