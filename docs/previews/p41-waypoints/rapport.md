@@ -1718,3 +1718,7 @@ Code prêt pour l'essai : P41.15.1, P41.14.3 (9aab819)
 - À essayer sur l'émulateur (session maître) : toucher un waypoint au bas de l'écran : la carte le remonte au-dessus
   de la fiche, comme sur `img/01-fiche-A.png` et `img/04-cone-17-toucher.png`.
 
+CI verte du ba4fccf (2026-12-13), qui porte aussi les commits 6e0b5bd et b933472 (leurs runs ont été annulés par le
+push suivant) ; contrôle sur émulateur : écran de carte, moteur natif aux commandes.
+
+Code prêt pour l'essai : P41.15.2, P41.15.3, P41.14.4 (ba4fccf)
