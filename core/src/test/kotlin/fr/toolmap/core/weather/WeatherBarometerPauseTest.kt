@@ -84,10 +84,11 @@ class WeatherBarometerPauseTest {
         // 1.5 hPa at once (the test of the main session): a lift, not the weather.
         barometer.onListening(back)
         barometer.onPressure(station(1013.5, 1000.0), back)
-        val first = barometer.gpsOn(back + 1_000L, 1, 1013.5)
-        assertEquals(WeatherState.WALK, first.single().state)
-        barometer.gpsOn(back + 2_000L, 600, 1013.5)
-        assertEquals(WeatherState.REST, barometer.state(back + 602_000L), "at rest again 3 minutes later")
+        assertTrue(barometer.gpsOn(back + 1_000L, 1, 1013.5).isEmpty(), "no point before the state is known")
+        assertEquals(WeatherState.WALK, barometer.state(back + 1_000L))
+        val points = barometer.gpsOn(back + 2_000L, 600, 1013.5)
+        assertEquals(WeatherState.REST, points.first().state, "at rest again 3 minutes later")
+        assertEquals(Math.floorDiv(back + 181_000L, 60_000L), points.first().minute)
         assertTrue(abs(barometer.seaLevelHpa!! - before) < 0.1, "from $before to ${barometer.seaLevelHpa}")
     }
 
@@ -97,8 +98,12 @@ class WeatherBarometerPauseTest {
         val back = restThenAway(barometer)
         barometer.onListening(back)
         barometer.onPressure(station(1015.0, 1000.0), back)
-        val first = barometer.gpsOn(back + 1_000L, 1, 1015.0, northMeters = 200.0)
-        assertEquals(WeatherState.WALK, first.single().state)
+        assertTrue(barometer.gpsOn(back + 1_000L, 1, 1015.0, northMeters = 200.0).isEmpty())
+        assertEquals(WeatherState.WALK, barometer.state(back + 1_000L))
+        // Still there 3 minutes later: a new rest, its first point then.
+        val points = barometer.gpsOn(back + 2_000L, 200, 1015.0, northMeters = 200.0)
+        assertEquals(WeatherState.REST, points.first().state)
+        assertEquals(Math.floorDiv(back + 181_000L, 60_000L), points.first().minute)
     }
 
     @Test
@@ -157,7 +162,8 @@ class WeatherBarometerPauseTest {
         val again = WeatherBarometer(snapshot = older)
         again.onListening(back)
         again.onPressure(station(1015.0, 1000.0), back)
-        assertEquals(WeatherState.WALK, again.gpsOn(back + 1_000L, 1, 1015.0).single().state)
+        assertTrue(again.gpsOn(back + 1_000L, 1, 1015.0).isEmpty())
+        assertEquals(WeatherState.WALK, again.state(back + 1_000L))
     }
 
     @Test

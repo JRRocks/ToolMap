@@ -20,6 +20,26 @@
 
 ---
 
+## 2026-12-13 — Session 129 (suite) — [P41.3.2, P41.3.7] Baromètre : courbe immobile au démarrage, téléphone immobile ; scripts de l'émulateur sous Git Bash
+- **Branche / commit** : `claude/laughing-babbage-4z941r` (session cloud `p41-barometre`, `.conception-privee` gardé : la CI ne publie rien), après d3db83c (0.4.303). Copies : GitHub `claude/laughing-babbage-4z941r` 0.4.303 (d3db83c) = local, la plus haute, de référence ; `conception/groupes-hierarchiques` 0.4.293 (2429e6e), `main` 0.4.292 ; Drive pas joignable depuis le conteneur cloud.
+- **Objectif** : avec le capteur et la position constants, garder immobile la pression au niveau de la mer de la courbe : au retour sur la carte, le premier point attend que l'état soit connu ; et faire tourner les scripts de l'émulateur sous Git Bash.
+- **Agent** : Claude (session cloud `p41-barometre`, à la demande de la session principale « ToolMap (Master) », après son essai de 0.4.303 sur l'émulateur du poste).
+- **Réalisé** :
+  - Défaut 1 de l'essai (rapport de conception, § 20.2) : `level=` baissait de 5,76 hPa par point, capteur et position constants. Cause trouvée dans le code et reproduite sur la JVM : `level=` est la médiane des points des 15 dernières minutes ; les points ne faisaient qu'un saut, de −11,52 hPa, entre le premier (pris à la première position avec l'étalonnage d'avant, 1016,28 hPa, l'altitude du GPS rejetée) et le suivant (le filtre reparti du GPS au 5ᵉ rejet, 8 s après le premier point). Pas de boucle entre l'altitude et le niveau : le baromètre météo reçoit l'altitude du GPS, jamais celle du baromètre.
+  - Correction, `:core` : `WeatherBarometer` ; à la reprise de l'écoute, le premier point attend que l'état soit connu : au repos (continué dès la première position, ou établi par 3 min de positions), aveugle, ou décidé par une position 3 min après la première ; les 3 min se comptent sur les positions. Aucun texte ni écran ne change.
+  - Défaut 2 (rapport, § 20.3) : `export MSYS_NO_PATHCONV=1` en tête de `tools/emulator/baro.sh`, `smoke.sh` et `operation-screens.sh` (Git Bash réécrivait `/sdcard/…`) ; les chemins locaux donnés à `adb` (APK, `ui.xml`) passent par `winpath` (`cygpath -w`), comme dans `brouter-setup.sh`.
+  - Spec § 4.3 (« Premier point après la reprise »), § 5.1, § 11.2 (`level=` expliqué ; essai à la main) ; rapport de conception, § 20.
+- **Décisions (ADR)** : aucune nouvelle (règle de la spec § 4.3 précisée, à la demande de la session principale).
+- **Tests / vérifications** :
+  - Avant la correction, sur la JVM : état d'avant à 1016,28 hPa, 875,50 hPa et 1146,4 m constants, une position toutes les 2 s : premier point à 1016,28 hPa (« en marche ») à la première position, filtre à 1004,757 hPa à 9 s, points suivants à 1004,757 (« au repos ») ; leurs médianes donnent 1016,28, 1010,52 et 1004,76, la séquence de l'essai.
+  - `WeatherBarometerStartTest` (5, nouveaux) : l'essai de la session principale (« en marche » 3 min puis « au repos », premier point à 3 min, au repos ; points et `level=` dans 0,1 hPa sur 16 min, à 1004,76 hPa à 0,05 près) ; l'étalonnage d'ailleurs renversé avant le premier point ; relief 30 m au-dessus du GPS ; téléphone qui marche dès le début (premier point à 3 min, en marche) ; aucune position (aveugle à 3 min). Adaptés : 3 tests de `WeatherBarometerPauseTest`, 3 de `WeatherServiceTest` (premier point de la mesure continue à 3 min).
+  - `./gradlew :core:test --tests 'fr.toolmap.core.weather.*' :data:testDebugUnitTest --tests 'fr.toolmap.data.weather.*' --tests '*AltitudeServiceTest*' :app:testDebugUnitTest --tests '*Weather*' --tests '*Barometer*' --tests '*Pressure*'` : vert (`:core` 85, `:data` 47, `:app` 42).
+  - Scripts : `bash -n` sur les trois ; `winpath` sans `cygpath` (Linux) rend le chemin tel quel.
+  - `./gradlew spotlessApply` seul, puis `LC_ALL=C.UTF-8 ./gradlew check assembleDebug` : **BUILD SUCCESSFUL in 7m 12s**, 2 540 tests, 105 ignorés (dont les 19 rendus, sans `-Ptoolmap.renders`), 0 échec (`:core` 1 428, `:data` 430, `:app` 638, `:p2p` 34, `:engine` 10) ; moteur natif compris ; 0.4.303 → **0.4.304** ; `ToolMap-debug-0.4.304.apk` (APK de debug, outil de conception, non publié). `CI=true ./gradlew help` : vert.
+- **Problèmes / dette technique** :
+  - Pas essayé sur l'émulateur du poste : l'écran verrouillé, le dépliage de la notification avec « Voir la courbe », le son et la vibration (P41.3.8, sur téléphone).
+- **Prochaine étape recommandée** : CI de cette poussée ; nouvel essai de la session principale sur l'émulateur du poste (rapport § 20.4 : `level=` immobile, `baro.sh` sous Git Bash, § 18.3) ; P41.3.8 sur un téléphone (utilisateur).
+
 ## 2026-12-09 — Session 129 (suite) — [P41.3.2] Baromètre : au retour sur la carte, un téléphone immobile reste « au repos »
 - **Branche / commit** : `claude/laughing-babbage-4z941r` (session cloud `p41-barometre`, `.conception-privee` gardé : la CI ne publie rien), après 7902b46 (0.4.302) ; fusion 8d3b597 de `conception/groupes-hierarchiques` (bb88484), puis 03ecd3b (0.4.303), la correction.
 - **Objectif** : au retour sur la carte, ne plus noter « en mouvement, sans position » un téléphone qui n'a pas bougé, et garder dans la courbe la baisse de pression survenue pendant qu'un autre écran couvrait la carte.

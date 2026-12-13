@@ -117,7 +117,8 @@ class WeatherServiceTest {
         continuous(service, 31)
         val status = service.status.value
         assertTrue(status.loaded)
-        assertEquals((0L..30L step 5).map { t0 / 60_000L + it }, status.points.map { it.minute })
+        // The first one once the state is known (3 minutes of positions, spec § 4.3), then one every 5 minutes.
+        assertEquals((3L..28L step 5).map { t0 / 60_000L + it }, status.points.map { it.minute })
         val file = historyOf(dir)
         assertEquals(status.points.map { it.minute to it.state }, file.map { it.minute to it.state })
         status.points.zip(file).forEach { (memory, disk) ->
@@ -129,7 +130,7 @@ class WeatherServiceTest {
         // Written again when the sensor stopped, with the last reading.
         val state = WeatherSnapshotCodec.decodeOrNull(File(dir, WeatherFiles.STATE).readText())
         assertNotNull(state)
-        assertEquals(t0 + 30 * 60_000L, state.lastPointMillis)
+        assertEquals(t0 + 28 * 60_000L, state.lastPointMillis)
         assertEquals(t0 + (31 * 60 - 1) * 1000L, state.lastMeasureMillis)
         assertTrue(problems.isEmpty(), "$problems")
     }
@@ -221,7 +222,7 @@ class WeatherServiceTest {
         assertTrue(service.status.value.points.isEmpty())
         assertNull(service.status.value.seaLevelHpa)
         assertEquals(setOf("weather.history.read", "weather.state.decode"), problems.map { it.where }.toSet())
-        continuous(service, 6)
+        continuous(service, 9)
         assertEquals(2, historyOf(dir).size)
         assertNotNull(WeatherSnapshotCodec.decodeOrNull(File(dir, WeatherFiles.STATE).readText()))
     }
@@ -230,9 +231,9 @@ class WeatherServiceTest {
     fun `a measure of the watch without a point still writes the state`() {
         val dir = File(temp.root, "a")
         val service = service(dir)
-        continuous(service, 21)
-        // In the same minute as the last point of the continuous measure (minute 20): no new point.
-        val t = t0 + 20 * 60_000L + 59_500L
+        continuous(service, 19)
+        // In the same minute as the last point of the continuous measure (minute 18): no new point.
+        val t = t0 + 18 * 60_000L + 59_500L
         val update = runBlocking { service.onWatchMeasure(station(1015.0), false, t) }
         assertNull(update)
         val state = WeatherSnapshotCodec.decodeOrNull(File(dir, WeatherFiles.STATE).readText())

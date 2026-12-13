@@ -148,6 +148,16 @@ Auparavant, la première lecture du capteur, avant toute position, donnait « av
 sans position » dès 3 min hors de la carte (ou après une mesure de la veille), et le repos repartait de l'altitude du
 moment, la baisse de la pause comprise.
 
+**Premier point après la reprise** (corrigé le 2026-12-13 après l'essai de la session principale, rapport de
+conception § 20) : le premier point attend que l'état soit connu : au repos (continué dès la première position, ou
+établi par 3 min de positions), aveugle (3 min sans position), ou décidé par une position 3 min après la première (en
+marche). Les lectures du capteur entre-temps nourrissent le filtre sans faire de point. Jusque-là, un téléphone
+immobile serait noté « en marche », et un étalonnage venu d'ailleurs (pris à une autre altitude, sous une autre
+pression) peut encore être renversé par les premières références : après 5 rejets de suite, le filtre repart de la
+référence (`BarometricAltimeter`), un saut que la courbe prendrait pour de la météo. Auparavant, le premier point se
+prenait à la première position : sur l'émulateur de l'essai, 1016,28 hPa (l'étalonnage d'avant, l'altitude du GPS
+rejetée), puis 1004,76 hPa au point suivant (le filtre reparti du GPS 8 s après le premier point).
+
 **Saut de pression, GPS allumé** (ajouté en écrivant le code, P41.3.2) : dans un ascenseur, les positions ne bougent
 pas ; 30 m de montée font 3,4 hPa que le repos donnerait à la météo. Plus de 1 hPa d'écart entre la pression du moment
 et l'une de celles des 3 dernières minutes (une toutes les 10 s) : pas de repos ; il reprend 3 min après, à la nouvelle
@@ -168,8 +178,9 @@ vérifie sur un vrai téléphone (§ 11.3).
 
 ### 5.1 Un point
 
-Un point au plus toutes les 5 min pendant une mesure continue, et un à chaque mesure de la veille (§ 7.3) : l'heure,
-la pression au niveau de la mer du filtre météo, la pression lue, l'état (§ 4.3), et si la mesure vient de la veille.
+Un point au plus toutes les 5 min pendant une mesure continue (à la reprise de l'écoute, le premier une fois l'état
+connu, § 4.3), et un à chaque mesure de la veille (§ 7.3) : l'heure, la pression au niveau de la mer du filtre météo,
+la pression lue, l'état (§ 4.3), et si la mesure vient de la veille.
 
 ### 5.2 Fichier
 
@@ -663,7 +674,7 @@ aperçu ne la place (sous la courbe ? dans la bulle d'un trou ?). La courbe mont
   | `story` | l'histoire des aperçus remplace l'historique, sa fin à l'heure de l'appel : 72 h, 562 points, l'alerte de 04:25 donnée 2 h 05 avant la fin (pas de seconde alerte tant que la pression n'est pas remontée) |
   | `drop [hPa]`, `rise [hPa]` | les 3 dernières heures refaites pour que la tendance vaille exactement −x ou +x hPa (par défaut : le seuil + 1 hPa, et 1 hPa), puis un point maintenant, qui passe par l'alerte comme une vraie mesure (notification, bandeau, une par épisode) |
   | `clear` | historique vide, alerte réarmée, sans cloche |
-  | `status` | points, première et dernière heure, état du dernier point (`state=rest`, `walk`, `blind`), pression, tendance, alerte armée, cloche, notification dans le volet, bandeau, réglages (alerte, seuil, veille, unité) |
+  | `status` | points, première et dernière heure, état du dernier point (`state=rest`, `walk`, `blind`), pression au niveau de la mer (`level=` : la médiane des points des 15 dernières minutes, le « maintenant » de la tendance, pas le dernier point), tendance, alerte armée, cloche, notification dans le volet, bandeau, réglages (alerte, seuil, veille, unité) |
   | `unit hpa\|mmhg\|inhg`, `alert on\|off`, `watch on\|off` | l'unité, « Alerte de chute de pression », « Mesurer aussi GPS éteint » |
   | `sensor` | une lecture du baromètre de l'appareil (« none » sans capteur) |
 
@@ -698,6 +709,11 @@ moins ; ouvrir le Baromètre 4 min et, pendant ce temps, baisser le baromètre v
 pressure …` ; un pas de plus de 1 hPa serait un saut, donc un mouvement) ; revenir sur la carte : aucun point avant la
 première position, puis « au repos » (`weather status` : `state=rest`) ; au bout de 10 min, `level=` plus bas d'environ
 0,3 hPa (un peu plus en altitude : 0,35 hPa vers 1200 m, où 1 hPa lu en fait 1,16 au niveau de la mer).
+
+**Étalonnage à la reprise (§ 4.3, corrigé le 2026-12-13), à la main** : baromètre virtuel constant (875,50 hPa),
+position constante (1200 m, toutes les 2 s), téléphone immobile, même après un état pris ailleurs (autre pression,
+autre position) : le premier point 3 min après la première position, « au repos » (`state=rest`), aucun point « en
+marche » ; `level=` ne bouge pas de plus de 0,1 hPa en 10 min.
 
 ### 11.3 Seulement sur un vrai téléphone
 

@@ -1059,3 +1059,99 @@ temps ; au retour sur la carte, aucun point avant la première position, puis «
 `state=rest`) ; au bout de 10 min, `level=` plus bas d'environ 0,3 hPa (0,35 hPa vers 1200 m).
 
 Code prêt pour l'essai : P41.3.7 et la correction du § 19.3 (03ecd3b)
+
+## 20. Essai de 03ecd3b par la session principale (2026-12-13) ; deux défauts corrigés
+
+Essai de 0.4.303 sur l'émulateur du poste, demandé au § 19.4. La session principale demande de corriger deux défauts
+sur cette branche, et rien d'autre en code de l'application avant son ordre.
+
+### 20.1 Résultats
+
+- **Conforme** : le § 19.3 (aucun point avant la première position au retour sur la carte, puis `state=rest`, jamais
+  « en mouvement, sans position ») ; la bulle et le glissé de la courbe (aperçu 07) ; le texte de la notification
+  (aperçu 10, canal `pressure`, visibilité publique) ; le bandeau de la carte. Aucun plantage ni ANR.
+- **Pas essayé sur cet émulateur** : l'écran verrouillé (pas de verrouillage), le dépliage de la notification avec
+  « Voir la courbe », le son et la vibration : sur téléphone (P41.3.8).
+- **Deux défauts** : la pression au niveau de la mer qui baisse sans raison (§ 20.2) ; `baro.sh` qui échoue sous Git
+  Bash (§ 20.3).
+
+### 20.2 Défaut 1 : `level=` qui baisse de 5,76 hPa par point, capteur et position constants
+
+**L'essai** : baromètre virtuel à 875,50 hPa, position fixe à 1200 m toutes les 2 s, téléphone immobile. `weather
+status` donne 1016,28 hPa (02:25, « en marche »), 1010,52 (02:30, « au repos »), 1004,76 (02:35 ; le capteur baissé de
+0,3 hPa entre-temps), puis 1004,59, 1004,50 et 1004,48. Le 9 décembre, même signature : 1016,78, 1010,77, 1004,76. La
+position dit 1200 m, ToolMap affiche « alt. 1149 m · GPS + baromètre », puis 1148 et 1147 m, et l'écran « Baromètre »
+« 875,25 hPa à 1146 m ». La piste de la session principale : une boucle entre l'altitude du baromètre et la pression
+au niveau de la mer.
+
+**La cause**, trouvée dans le code et reproduite sur la JVM avant toute correction :
+
+- `level=` n'est pas la pression du dernier point : c'est la médiane des points des 15 dernières minutes
+  (`PressureTendency.level`, le « maintenant » de la tendance). Les points valaient 1016,28 hPa (02:25), puis 1004,76
+  (02:30), puis environ 1004,41 (02:35 : 0,3 hPa de moins au capteur font 0,34 hPa au niveau de la mer). La médiane
+  d'un point est ce point (1016,28) ; celle de deux, leur moyenne (1010,52) ; celle de trois, la valeur du milieu
+  (1004,76). Il n'y a donc eu qu'un saut, de −11,52 hPa, vu en deux moitiés ; les valeurs suivantes sont la baisse de
+  0,3 hPa du capteur, vue à travers la médiane.
+- Ce saut : le premier point se prenait à la première position, avec l'étalonnage d'avant, 1016,28 hPa, pris à la
+  place et sous la pression d'avant de l'émulateur (à 875,50 hPa, il fait 1240 m). L'altitude du GPS, 1200 m au-dessus
+  de l'ellipsoïde, soit 1146 m au-dessus de la mer une fois l'ondulation du géoïde retirée (environ 54 m, déduits des
+  valeurs de l'essai), donne 1004,76 hPa : 11,5 hPa d'écart, plus de 4 écarts types, la référence est rejetée. Au 5ᵉ
+  rejet de suite, 8 s plus tard à une position toutes les 2 s, le filtre repart de la référence
+  (`BarometricAltimeter`, comme le filtre de l'altitude) : 1004,76 hPa, que le repos tient ensuite. Le 9 décembre,
+  même chose avec un étalonnage d'avant à 1016,78 hPa.
+- Reproduit sur la JVM avec l'état d'avant à 1016,28 hPa, 875,50 hPa et 1146,4 m constants, une position toutes les
+  2 s : premier point à 1016,28 hPa, « en marche », à la première position ; le filtre à 1004,757 hPa à 9 s ; les
+  points suivants à 1004,757, « au repos ». Les médianes donnent exactement 1016,28, 1010,52 et 1004,76.
+- Pas de boucle entre l'altitude et le niveau. Le baromètre météo reçoit l'altitude du GPS (`AltitudeService.enrich`,
+  avant tout mélange avec le baromètre), et la référence « repos » est sa propre altitude au début du repos.
+  L'altitude affichée vient du filtre de l'altitude, séparé : 1149 m, puis 1148, 1147 et 1146 m, c'est ce filtre qui
+  rejoint les 1146 m du GPS (d'où « 875,25 hPa à 1146 m »).
+
+**La correction** (logique seulement, aucun texte ni écran ne change) : à la reprise de l'écoute (retour sur la carte,
+écran rallumé, lancement), le premier point attend que l'état soit connu : au repos (continué dès la première
+position, § 19.3, ou établi par 3 min de positions), aveugle (3 min sans position), ou décidé par une position 3 min
+après la première (en marche). Les lectures du capteur entre-temps nourrissent le filtre sans faire de point. Un
+étalonnage venu d'ailleurs est ainsi renversé avant le premier point (en 10 s ici), et un téléphone immobile n'a plus
+de point « en marche » au début. Avec l'essai : premier point à 3 min, « au repos », à 1004,76 hPa, et `level=`
+immobile. Les 3 min se comptent sur les positions : une lecture du capteur qui arriverait juste avant la position de
+la 3ᵉ minute ne prend pas le point « en marche ». Spec § 4.3 (« Premier point après la reprise »), § 5.1, § 11.2
+(`level=` y est expliqué).
+
+**Tests** : `WeatherBarometerStartTest` (5, nouveaux). L'essai de la session principale : état d'avant à 1016,28 hPa,
+puis 875,50 hPa et 1146,4 m constants, une position toutes les 2 s, 16 min ; « en marche » 3 min, puis « au repos » ;
+premier point à 3 min, au repos, puis 3 points en tout ; les points et `level=` restent dans 0,1 hPa, à 1004,76 hPa à
+0,05 près. Les autres : l'étalonnage d'ailleurs renversé avant le premier point ; le relief 30 m au-dessus du GPS,
+sans effet sur la courbe ; un téléphone qui marche dès le début (premier point à 3 min, en marche) ; aucune position
+(aveugle à 3 min, comme avant). Adaptés à la règle : trois tests du retour sur la carte quand le repos ne continue pas
+(`WeatherBarometerPauseTest` : plus de point « en marche » à la première position, le premier 3 min plus tard), trois
+de `WeatherServiceTest` (premier point de la mesure continue à 3 min, puis toutes les 5 min).
+
+### 20.3 Défaut 2 : `baro.sh` sous Git Bash
+
+**Cause** (de la session principale) : `adb shell uiautomator dump /sdcard/…` sans `MSYS_NO_PATHCONV` ; Git Bash
+réécrit le chemin en « C:/Program Files/Git/sdcard/… », `ui.xml` fait 0 octet et `baro.sh` conclut que l'écran
+« Baromètre » n'est pas là. Même appel dans `operation-screens.sh` et `smoke.sh`.
+
+**Correction** : `export MSYS_NO_PATHCONV=1` en tête des trois scripts, comme `operation-release.sh` et
+`brouter-setup.sh`. Les arguments restent alors tels qu'écrits, y compris les chemins locaux que reçoit `adb`, un
+programme Windows : ceux-là passent par `winpath` (`cygpath -w`, comme dans `brouter-setup.sh`), l'APK installé par
+`smoke.sh` et les `ui.xml` rapatriés. Rien ne change sous Linux (CI) : pas de `cygpath`, les chemins restent tels
+quels.
+
+### 20.4 Ce qui est poussé
+
+- **Les scripts** (commit `[P41.3.7]`, sans changement de version : les scripts ne sont pas dans l'APK) : `baro.sh`,
+  `smoke.sh`, `operation-screens.sh`.
+- **Le baromètre** (commit `[P41.3.2]`, 0.4.304) : `WeatherBarometer` (le premier point après la reprise de l'écoute),
+  `WeatherBarometerStartTest`, les tests adaptés, la spec, le journal, le plan et ce rapport.
+- **Tests** : ceux du baromètre de `:core`, `:data` et `:app` sont verts (`:core` 85 dont `WeatherBarometerStartTest`
+  5 et `WeatherBarometerPauseTest` 10, `:data` 47 dont `WeatherServiceTest` 9, `:app` 42) ; build complet
+  (`./gradlew check assembleDebug`) vert : 2 540 tests, 0 échec, 105 ignorés ; 0.4.303 → 0.4.304, moteur natif
+  compris ; `CI=true ./gradlew help` vert.
+
+**À essayer sur l'émulateur du poste** : baromètre virtuel constant (875,50 hPa), position constante (1200 m, toutes
+les 2 s), téléphone immobile, même après un état pris ailleurs : le premier point 3 min après la première position,
+« au repos » (`state=rest`), aucun point « en marche » ; `level=` ne bouge pas de plus de 0,1 hPa en 10 min. Puis
+`bash tools/emulator/baro.sh` sous Git Bash, et le § 18.3.
+
+En attente de la CI : les deux corrections du § 20

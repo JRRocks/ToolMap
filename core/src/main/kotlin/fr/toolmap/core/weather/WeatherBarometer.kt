@@ -62,6 +62,10 @@ data class WeatherConfig(
  * - **Back after a pause** (the map shown again, the screen on): no state and no point until the first position. The
  *   rest goes on, with the same altitude, when that position is where the phone rested and the pressure did not jump
  *   since the last measure: the change of pressure of the pause goes to the weather. Otherwise it is a walk.
+ * - **The first point after positions are listened to again** waits until the state is known: at rest, blind, or
+ *   3 minutes after the first position. Until then a phone that does not move would show as walking, and a calibration
+ *   brought from elsewhere may still be overturned by the first references (5 outliers in a row: [BarometricAltimeter]
+ *   starts again from the reference), a step that the curve would take for the weather.
  *
  * The altitude shown is not this filter's: the altitude's own is unchanged. A calibration by hand is not given here: it
  * corrects the altitude shown; in the curve it would make a step taken for the weather.
@@ -98,6 +102,12 @@ class WeatherBarometer(
     private var listeningSince: Long? = null
     private var pauseMillis: Long? = null
     private var pauseHpa: Double? = null
+
+    // Since positions are listened to again, no point has been made yet: the first one waits until the state is known,
+    // at rest, blind, or decided by a position 3 minutes after the first one.
+    private var settling = false
+    private var firstFixMillis: Long? = null
+    private var windowSeen = false
 
     // The last position at rest: a measure of the watch forgets the window of positions, not this; kept in the snapshot.
     private var restPlace: Place? = null
@@ -162,12 +172,16 @@ class WeatherBarometer(
 
     /**
      * Positions are listened to again from [timeMillis] (the map shown again, the screen on; spec § 4.3): no state and
-     * no point until the first position, or until 3 minutes without any.
+     * no point until the first position, or until 3 minutes without any; the first point then waits until the state is
+     * known (at rest, blind, or decided by a position 3 minutes after the first one).
      */
     fun onListening(timeMillis: Long) {
         listeningSince = timeMillis
         pauseMillis = lastMeasureMillis
         pauseHpa = lastMeasureHpa
+        settling = true
+        firstFixMillis = null
+        windowSeen = false
     }
 
     /** A position, the pressure being read alongside ([onPressure]); a point every 5 min. */
@@ -179,6 +193,7 @@ class WeatherBarometer(
         val since = listeningSince
         val firstAfterPause = since != null && lastFixMillis.let { it == null || it < since }
         lastFixMillis = timeMillis
+        if (firstAfterPause) firstFixMillis = timeMillis
         val atRest =
             if (accurate) {
                 feedGps(fix, timeMillis)
@@ -191,6 +206,8 @@ class WeatherBarometer(
             }
         setState(if (atRest) WeatherState.REST else WeatherState.WALK, timeMillis)
         if (atRest) restPlace = Place(fix.lat, fix.lon)
+        val first = firstFixMillis
+        if (first != null && (timeMillis < first || timeMillis - first >= config.restWindowMillis)) windowSeen = true
         return pointIfDue(timeMillis)
     }
 
@@ -247,6 +264,9 @@ class WeatherBarometer(
         forgetPositions()
         lastFixMillis = null
         listeningSince = null
+        settling = false
+        firstFixMillis = null
+        windowSeen = false
         filter.onPressure(hpa, timeMillis)
         val pressure = filter.pressureHpa(timeMillis) ?: return null
         val jumped =
@@ -415,8 +435,16 @@ class WeatherBarometer(
     private fun pointIfDue(timeMillis: Long): PressurePoint? {
         val last = lastPointMillis
         if (last != null && timeMillis - last < config.pointEveryMillis) return null
+        if (settling && !settled()) return null
+        settling = false
         return point(timeMillis, fromWatch = false)
     }
+
+    /**
+     * Since positions are listened to again, the state is known: at rest, blind, or decided by a position 3 minutes
+     * after the first one (the readings in between wait for it: one of them may come just before that position).
+     */
+    private fun settled(): Boolean = state == WeatherState.REST || state == WeatherState.BLIND || windowSeen
 
     private fun point(
         timeMillis: Long,
