@@ -1,10 +1,10 @@
 name: Données ARCEP
 
 # The maps of the ARCEP for the « Carte ARCEP » mode of the « Réseau mobile » layer (P41.12.7, spec
-# docs/specs/calques-donnees.md § 4.5). First step: find the newest quarter of the « couvertures théoriques », download
-# the GeoPackage of the four operators (2G/3G voice for « Appels et SMS », 4G data for « Internet »), and write in the
-# log what they hold (layers, fields, levels, size) and how long it took. The rasterisation into tiles of classes and
-# their publication come once these figures are known (rapport § 21). Nothing is published by this step.
+# docs/specs/calques-donnees.md § 4.5, ADR-173). Each quarter: find the newest quarter of the « couvertures
+# théoriques », download the GeoPackage of the four operators (2G/3G voice for « Appels et SMS », 4G data for
+# « Internet »), rasterise their levels on the grid of the tiles at zoom 12, check the areas of one département against
+# the GeoPackage, pack the tiles (tools/data/arcep_pack.py) and publish them in the release donnees-arcep-<quarter>.
 
 on:
   schedule:
@@ -14,9 +14,10 @@ on:
   push:
     paths:
       - .github/workflows/donnees-arcep.yml
+      - tools/data/arcep_pack.py
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: donnees-arcep
@@ -25,13 +26,18 @@ concurrency:
 jobs:
   arcep:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
     steps:
       - name: Tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq gdal-bin p7zip-full > /dev/null
+          sudo apt-get install -y -qq gdal-bin python3-gdal python3-numpy p7zip-full > /dev/null
           ogrinfo --version
+
+      - uses: actions/checkout@v4
+
+      - name: Tests of the packing script
+        run: python3 -I -m unittest discover -s tools/data/test -p 'test_arcep*' -v
 
       - name: Files of the newest quarter
         run: |
@@ -50,6 +56,7 @@ jobs:
           index "$root" | head -60 | tee work/root.txt
           quarter="$(grep -oE '20[0-9]{2}_T[1-4]' work/root.txt | sort -u | tail -1)"
           echo "Newest quarter: $quarter"
+          echo "QUARTER=$quarter" >> "$GITHUB_ENV"
           folder="$root$quarter/Metropole/00_Metropole/"
           echo "Index of $folder:"
           index "$folder" | grep -iE '\.gpkg' | sed "s#^#$folder#" | tee work/couv.txt
@@ -69,33 +76,103 @@ jobs:
             exit 1
           fi
 
-      - name: Download and describe the GeoPackage
+      - name: Rasterise the levels on the grid of the tiles at zoom 12
         run: |
           set -u
           cd work
-          while read -r url; do
-            name="$(basename "$url")"
-            start=$(date +%s)
-            if ! curl -fsSL --retry 3 --max-time 3600 -o "$name" "$url"; then
-              echo "$name: not downloaded"
-              continue
-            fi
-            echo "== $name: $(stat -c %s "$name") bytes downloaded in $(( $(date +%s) - start )) s"
-            case "$name" in
-              *.7z) 7z e -y "$name" > /dev/null ;;
-              *.zip) unzip -o -q "$name" ;;
-            esac
-            rm -f "$name"
-            gpkg="$(ls -S *.gpkg 2>/dev/null | head -1)"
-            [ -z "$gpkg" ] && { echo "  no GeoPackage inside"; continue; }
-            echo "  $gpkg: $(stat -c %s "$gpkg") bytes"
-            ogrinfo -ro -so -al "$gpkg" | grep -v '^  *[A-Z_]*=' | head -40
-            layer="$(ogrinfo -ro -q "$gpkg" | head -1 | sed -E 's/^[0-9]+: ([^ ]+).*/\1/')"
-            for field in niveau NIVEAU niveau_couv; do
-              ogrinfo -ro -q -sql "SELECT \"$field\", COUNT(*) FROM \"$layer\" GROUP BY \"$field\"" "$gpkg" 2>/dev/null \
-                | grep -E '=|Feature' | head -12 && break
+          # Metropole from 5.6° W to 9.8° E and from 41.2° N to 51.2° N: tiles (1984, 1367) to (2159, 1532) at zoom
+          # 12, 256 cases of 38.2185 m (EPSG:3857) per tile (tools/data/arcep_pack.py).
+          grid="-te -626172.1357121654 5038728.904558819 1095801.2374962866 6662862.881562244 -tr 38.21851414258813 38.21851414258813"
+          : > layers.txt
+          for op in OF:orange SFR0:sfr BOUY:bouygues FREE:free; do
+            for kind in 2G3G_voix:voix 4G_data:internet; do
+              url="$(grep -E "_${op%%:*}_${kind%%:*}\.gpkg" selected.txt | head -1 || true)"
+              name="${op#*:}-${kind#*:}"
+              [ -z "$url" ] && { echo "::error::No file for $name"; exit 1; }
+              start=$(date +%s)
+              curl -fsSL --retry 3 --max-time 3600 -o in.7z "$url"
+              7z e -y in.7z > /dev/null && rm -f in.7z
+              gpkg="$(ls -S *.gpkg | head -1)"
+              layer="$(ogrinfo -ro -q "$gpkg" | head -1 | sed -E 's/^[0-9]+: ([^ ]+).*/\1/')"
+              echo "== $name: $gpkg, $(stat -c %s "$gpkg") bytes, in $(( $(date +%s) - start )) s"
+              ogrinfo -ro -so "$gpkg" "$layer" | grep -E '^[A-Za-z_]+: ' | grep -v -E '^(Geometry|Extent|Layer)' || true
+              # Levels as classes, lowest first so that the best one is burnt last where they overlap.
+              ogr2ogr -f GPKG -t_srs EPSG:3857 -nln levels -nlt MULTIPOLYGON levels.gpkg "$gpkg" -dialect SQLite \
+                -sql "SELECT *, CASE niveau WHEN 'TBC' THEN 3 WHEN 'BC' THEN 2 WHEN 'CL' THEN 1 ELSE 0 END AS v FROM \"$layer\""
+              gdal_rasterize -q -sql "SELECT * FROM levels ORDER BY v" -a v -init 0 -ot Byte $grid \
+                -co TILED=YES -co COMPRESS=DEFLATE -co BIGTIFF=YES levels.gpkg "$name.tif"
+              echo "   rasterised in $(( $(date +%s) - start )) s, $(stat -c %s "$name.tif") bytes"
+              if [ "$name" = free-internet ]; then
+                # Check: the areas of each level in one département, GeoPackage against tiles (± 1 %, P41.12.7).
+                field="$(ogrinfo -ro -so "$gpkg" "$layer" | grep -oiE '^(code_?)?(dep|dept|departement|insee_dep)[a-z_]*' | head -1 || true)"
+                echo "   field of the département: ${field:-none}"
+                if [ -n "$field" ]; then
+                  dep="$(ogrinfo -ro -q -geom=NO -sql "SELECT DISTINCT \"$field\" FROM \"$layer\"" "$gpkg" | grep -oE '= .*' | sed 's/^= //' | grep -E '^0?38$' | head -1 || true)"
+                  echo "   département: ${dep:-not found}"
+                  if [ -n "$dep" ]; then
+                    ogrinfo -ro -q -geom=NO -dialect OGRSQL -sql "SELECT niveau, OGR_GEOM_AREA AS area FROM \"$layer\" WHERE \"$field\" = '$dep'" "$gpkg" \
+                      | grep -E 'niveau|area' | paste - - | sed -E 's/.*= ([A-Z]+).*= ([0-9.e+]+).*/\1 \2/' > check-gpkg.txt
+                    cat check-gpkg.txt
+                    gdal_rasterize -q -sql "SELECT * FROM levels WHERE \"$field\" = '$dep' ORDER BY v" -a v -init 0 -ot Byte $grid \
+                      -co TILED=YES -co COMPRESS=DEFLATE -co BIGTIFF=YES levels.gpkg check.tif
+                    python3 -I ../tools/data/arcep_pack.py area check.tif | tee check-tif.txt
+                    python3 -I - <<'PY'
+          gpkg = {}
+          for line in open("check-gpkg.txt"):
+              level, area = line.split()
+              gpkg[level] = gpkg.get(level, 0) + float(area)
+          tif = [float(a) for a in open("check-tif.txt").read().split()]
+          disjoint = [gpkg.get("CL", 0), gpkg.get("BC", 0), gpkg.get("TBC", 0)]
+          nested = [disjoint[0] - disjoint[1], disjoint[1] - disjoint[2], disjoint[2]]
+          for label, ref in (("disjoint", disjoint), ("nested", nested)):
+              gaps = [abs(t - r) / r * 100 if r else 0 for t, r in zip(tif[1:], ref)]
+              print(label, " ".join(f"{g:.2f} %" for g in gaps))
+              if max(gaps) <= 1:
+                  print(f"areas of the levels within 1 % ({label} levels)")
+                  break
+          else:
+              raise SystemExit("areas of the levels more than 1 % away from the GeoPackage")
+          PY
+                    rm -f check.tif
+                  fi
+                fi
+              fi
+              rm -f "$gpkg" levels.gpkg
+              echo "$name=$name.tif" >> layers.txt
             done
-            rm -f "$gpkg"
-            touch "$name.done"
-          done < selected.txt
-          ls *.done > /dev/null 2>&1 || { echo "::error::No GeoPackage of the ARCEP downloaded"; exit 1; }
+          done
+          ls -l *.tif
+
+      - name: Pack the tiles
+        run: |
+          cd work
+          year="${QUARTER%_T*}"
+          case "${QUARTER#*_T}" in 1) date="$year-03-31" ;; 2) date="$year-06-30" ;; 3) date="$year-09-30" ;; *) date="$year-12-31" ;; esac
+          echo "DATE=$date" >> "$GITHUB_ENV"
+          mkdir -p out
+          start=$(date +%s)
+          python3 -I ../tools/data/arcep_pack.py "$date" out $(cat layers.txt)
+          echo "packed in $(( $(date +%s) - start )) s"
+          ls -l out
+          size=$(stat -c %s out/arcep-tuiles.bin)
+          # About 29 000 tiles, most on land, of a few Ko (spec § 4.5): far less is a broken run, more than 2 Go one asset
+          # too many.
+          if [ "$size" -lt 10000000 ] || [ "$size" -gt 2000000000 ]; then
+            echo "::error::Unexpected size of the tiles: $size bytes"
+            exit 1
+          fi
+
+      - name: Publish the release donnees-arcep-<quarter>
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="donnees-arcep-$QUARTER"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "$tag already published"
+            exit 0
+          fi
+          gh release create "$tag" work/out/arcep-index.bin.gz work/out/arcep-tuiles.bin \
+            --target "$GITHUB_SHA" --latest=false \
+            --title "Cartes ARCEP du $DATE" \
+            --notes "Couvertures théoriques de l'Arcep (Mon Réseau Mobile, data.arcep.fr) du $DATE, Licence Ouverte : niveaux très bonne, bonne et limitée des cartes 2G/3G voix et 4G des quatre opérateurs, en tuiles de classes au zoom 12 (tools/data/arcep_pack.py), pour le mode « Carte ARCEP » du calque « Réseau mobile » de ToolMap."
