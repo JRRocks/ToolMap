@@ -626,6 +626,18 @@ release, et le ticket de la 9 suit `docs/specs/problems.md` (rien de privé).
 **Choix de l'utilisateur sur les aperçus, 2026-12-12** (3e page de choix, mot pour mot ; transmis à la session le jour même) :
 « 11. nom déjà pris par une application : a, « Pas pour ce téléphone » » ; « 11 bis. les autres refus du même genre : a, « Pas pour ce téléphone » ».
 
+### 3.10 Choix pendant le codage (6e page, 13/12/2026)
+
+Réponses de l'utilisateur, mot pour mot :
+
+- « Pente 22. crayon de la pastille d’orientation : a, sans crayon »
+- « Waypoints 21. trois états de « Direction de la photo » : a, oui, tels quels »
+- « Waypoints 22. photo d’un waypoint nouveau : a, à « Enregistrer » »
+- « Tuto 20. accueil, bulle et liste des pays : a, oui pour les trois »
+- « Mise à jour 12. trois états de « Mises à jour » : a, tels quels »
+- « Sans réseau 24. « Ouvrir par défaut » : b, carte sur la fiche »
+- « Sans réseau 25. trois états ajoutés : a, oui, les trois »
+
 ## 4. Après la conception
 
 - Le Master lit `questions.md`, `rapport.md` et les aperçus de chaque branche, les montre à l'utilisateur et transmet
