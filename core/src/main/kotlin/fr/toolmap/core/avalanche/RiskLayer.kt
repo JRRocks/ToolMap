@@ -22,7 +22,10 @@ object RiskLayer {
     fun query(
         stamp: Long,
         minSlope: Int,
-    ): String = "bra=$stamp&pal=B&min=${minSlope.coerceIn(MIN_SLOPES)}"
+    ): String = "${bulletins(stamp)}&pal=B&min=${minSlope.coerceIn(MIN_SLOPES)}"
+
+    /** `bra=…` alone: the bulletins of a layer of the user that follows them (P41.1.8, spec § 4.2). */
+    fun bulletins(stamp: Long): String = "bra=$stamp"
 
     /** The minimum slope of a tile URL's [query]: its `min`, within 25° to 35°, else 30°. */
     fun minSlopeOf(query: String?): Int {

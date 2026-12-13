@@ -20,6 +20,18 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.8.1] Calques selon le bulletin : modèle et adresse des tuiles
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : faire porter à un calque « Neige du bulletin » et « Selon le bulletin », jusque dans l'adresse de ses tuiles.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `LayerConfig.displaySnowLine` et `bulletinOpacity`, aussi dans les favoris (`WorkspaceLayer`) ; `TerrainMask.snow` et `bop` (`BulletinOpacity`), `snow=1` et `bop=75,55,30` dans la requête, lus et refusés quand ils sont mal formés ; `bra=` ajouté à la source d'un calque qui suit le bulletin, opacité à 100 % dans le style avec « Selon le bulletin ». P41.1.8 découpée en cinq sous-tâches.
+- **Aperçu validé** : sans effet visible (aucun réglage ne s'y touche encore).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `TerrainMaskTest`, `LayerElevationTest`, `WorkspaceTest` ; `./gradlew check assembleDebug` : rapport § 49.
+- **Problèmes / dette technique** : l'intercepteur ne lit pas encore `snow` ni `bop` (P41.1.8.2) ; calque fusionné : pas encore dans la recette.
+- **Prochaine étape recommandée** : P41.1.8.2.
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.7.5.5] Première activation de la couche du risque
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : dire, la première fois qu'on allume la couche « Risque d'avalanche », ce qu'elle colore et qu'une pente sans couleur n'est pas sûre ; sans clé, mener à Réglages ▸ Avalanche.

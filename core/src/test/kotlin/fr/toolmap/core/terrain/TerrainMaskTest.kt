@@ -121,4 +121,19 @@ class TerrainMaskTest {
         assertEquals(TerrainMask.Coverage.ALL, band.coverage(1100f, 1900f))
         assertEquals(TerrainMask.Coverage.PART, band.coverage(1900f, 2100f))
     }
+
+    @Test
+    fun `the snow line and the opacities of the bulletin travel in the query`() {
+        val snow = TerrainMask(1550, null, snow = true)
+        assertEquals("alt=1550,&snow=1", snow.query())
+        assertEquals(snow, TerrainMask.parse(snow.query()))
+        val bop = TerrainMask(null, null, bop = BulletinOpacity(75, 55, 30))
+        assertEquals("bop=75,55,30", bop.query())
+        assertEquals(bop, TerrainMask.parse("bop=75,55,30&bra=20261208"))
+        // The snow line may go below the fallback: a tile is never cleared nor kept whole by its elevations alone.
+        assertEquals(TerrainMask.Coverage.PART, snow.coverage(200f, 1400f))
+        assertNull(TerrainMask.parse("snow=2"))
+        assertNull(TerrainMask.parse("bop=75,55"))
+        assertNull(TerrainMask.parse("bop=75,155,30"))
+    }
 }

@@ -1,5 +1,6 @@
 package fr.toolmap.core.layers
 
+import fr.toolmap.core.terrain.BulletinOpacity
 import fr.toolmap.core.terrain.TerrainMask
 
 /** A layer's elevation band (P20) as the map draws it. */
@@ -10,9 +11,12 @@ object LayerElevation {
     /** Highest tile zoom an open zoom range stands for in a mask. */
     private const val MAX_TILE_ZOOM = 30
 
-    /** The mask of [layer]'s tiles, or `null` when they are drawn whole (no elevation band, slope or aspect). */
+    /**
+     * The mask of [layer]'s tiles, or `null` when they are drawn whole (no elevation band, slope, aspect, snow line of
+     * the bulletin nor opacity set by the bulletin).
+     */
     fun maskOf(layer: LayerConfig): TerrainMask? {
-        if (!layer.hasTerrainConditions) return null
+        if (!layer.hasTerrainConditions && !layer.bulletinOpacity) return null
         val whole =
             if (layer.rangeLogic == RangeLogic.OR && layer.hasZoomRange) {
                 (layer.displayMinZoom ?: 0)..(layer.displayMaxZoom ?: MAX_TILE_ZOOM)
@@ -26,8 +30,20 @@ object LayerElevation {
             layer.displayMinSlope?.takeIf { it > 0 },
             layer.displayMaxSlope,
             if (layer.hasAspects) layer.displayAspects else 0,
+            layer.displaySnowLine,
+            if (layer.bulletinOpacity) bulletinOpacityOf(layer) else null,
         )
     }
+
+    /** « Selon le bulletin »: 75 % and 55 % on the aspects of the bulletin, the layer's own opacity elsewhere. */
+    fun bulletinOpacityOf(layer: LayerConfig): BulletinOpacity =
+        BulletinOpacity(
+            BulletinOpacity.MARKED,
+            BulletinOpacity.OTHER,
+            Math.round(layer.opacity.coerceIn(0f, 1f) * PERCENT),
+        )
+
+    private const val PERCENT = 100
 
     /**
      * Whether the layer is hidden outside its zoom range: always, except when « OU » joins the range to terrain

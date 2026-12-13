@@ -4,6 +4,7 @@ import fr.toolmap.core.terrain.TerrainMask
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -143,5 +144,25 @@ class LayerElevationTest {
         assertNull(or.props.maxZoom)
         // Unknown maps are left out by their own id, not by the band's.
         assertEquals(listOf("l1"), StackToStyle.desired(stack) { it == "opentopomap" }.map { it.id })
+    }
+
+    @Test
+    fun `a layer that follows the bulletin carries its snow line, its opacities and the bulletins in its source`() {
+        val stack =
+            LayerStack()
+                .add("opentopomap")
+                .add("ign-slopes")
+                .add("snowbase")
+                .update("l2") { it.copy(opacity = 0.3f, bulletinOpacity = true) }
+                .update("l3") { it.copy(displayMinElevation = 1550, displaySnowLine = true) }
+        val layers = StackToStyle.desired(stack, risk = RiskTiles(stamp = 42)) { true }
+        assertEquals("ign-slopes?bop=75,55,30&bra=42", layers[1].sourceId)
+        // The opacity is in the pixels: the style draws them as they are.
+        assertEquals(1f, layers[1].props.opacity)
+        assertEquals("snowbase?alt=1550,&snow=1&bra=42", layers[2].sourceId)
+        val ign = assertNotNull(LayerElevation.maskOf(stack.layers[1]))
+        assertFalse(ign.hasConditions)
+        assertTrue(ign.needsTerrain)
+        assertTrue(assertNotNull(LayerElevation.maskOf(stack.layers[2])).hasConditions)
     }
 }

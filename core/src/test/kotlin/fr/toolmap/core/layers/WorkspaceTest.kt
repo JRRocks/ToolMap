@@ -172,6 +172,21 @@ class WorkspaceTest {
     }
 
     @Test
+    fun `the snow line and the opacity of the bulletin survive a workspace and break the match`() {
+        val stack =
+            LayerStack().add("snowbase").add("ign-slopes")
+                .update("l1") { it.copy(displayMinElevation = 1550, displaySnowLine = true) }
+                .update("l2") { it.copy(bulletinOpacity = true) }
+        val workspace = Workspace.of("mine", "x", stack)
+        val back = WorkspaceCodec.decodeOrNull(WorkspaceCodec.encode(workspace))!!.toStack { true }.stack.layers
+        assertTrue(back[0].displaySnowLine)
+        assertTrue(back[1].bulletinOpacity)
+        assertTrue(workspace.matches(stack))
+        assertFalse(workspace.matches(stack.update("l1") { it.copy(displaySnowLine = false) }))
+        assertFalse(workspace.matches(stack.update("l2") { it.copy(bulletinOpacity = false) }))
+    }
+
+    @Test
     fun `an old workspace file without the inverted flag still loads`() {
         val json = """{"id":"a","name":"Old","layers":[{"sourceId":"osm"}]}"""
         val workspace = assertNotNull(WorkspaceCodec.decodeOrNull(json))

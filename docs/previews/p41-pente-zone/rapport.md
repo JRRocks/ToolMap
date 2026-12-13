@@ -2276,4 +2276,28 @@ le code du bandeau gris (`rendus/48-proposition-sans-cle-hors-saison.png`) :
 
 D'ici là, sans clé, la couche allumée montre ses pentes en gris, sans bandeau, et aucune demande ne part.
 
-Code prêt pour l'essai : P41.1.1 à P41.1.7, réponse « Pente 22 » (commit de cette section)
+## 49. Code, 2026-12-13 : P41.1.8.1, calques selon le bulletin, modèle et adresse des tuiles
+
+**Fait** (sans effet visible) : P41.1.8 est découpée en cinq sous-tâches (modèle, intercepteur, fiche et panneau,
+bandeau, favori). Un calque peut maintenant porter « Neige du bulletin » (`displaySnowLine`) et « Selon le bulletin »
+(`bulletinOpacity`), gardés dans les favoris. Ils passent dans l'adresse de ses tuiles (`snow=1`, `bop=75,55,30`, la
+dernière valeur étant l'opacité du calque), avec `bra=` pour que de nouveaux bulletins redessinent ses tuiles ; avec
+« Selon le bulletin », le style le dessine à 100 % : l'opacité sera dans ses pixels (P41.1.8.2).
+
+**Écarts, sans question** :
+
+- Rien ne se règle encore à l'écran (fiche et panneau : P41.1.8.3) : aucun calque ne change d'ici là.
+- Sous un calque fusionné (mode de fusion, teinte), ces deux réglages ne passent pas encore dans la recette de la
+  tuile composée.
+
+**Vérifié** :
+
+- `TerrainMaskTest` : requête et lecture de `snow` et `bop`, valeurs mal formées refusées, une tuile jamais effacée ni
+  gardée entière par ses seules altitudes sous la limite de neige.
+- `LayerElevationTest` : source du style (`ign-slopes?bop=75,55,30&bra=42`, `snowbase?alt=1550,&snow=1&bra=42`),
+  opacité 100 % dans le style.
+- `WorkspaceTest` : les deux réglages traversent un favori et changent sa correspondance.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
+  erreur de version.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.7, P41.1.8.1, réponse « Pente 22 » (commit de cette section)

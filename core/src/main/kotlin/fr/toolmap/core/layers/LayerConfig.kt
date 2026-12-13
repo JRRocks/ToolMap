@@ -44,6 +44,13 @@ data class LayerConfig(
     val displayMinSlope: Int? = null,
     val displayMaxSlope: Int? = null,
     val displayAspects: Int = 0,
+    /**
+     * « Neige du bulletin » (P41.1.8, spec § 5.9): the lower elevation bound is the snow line of the bulletin of the
+     * day, north and south; [displayMinElevation] is the fallback without a valid bulletin.
+     */
+    val displaySnowLine: Boolean = false,
+    /** « Selon le bulletin » (P41.1.8, spec § 5.9): the bulletin sets the layer's opacity on the aspects it marks. */
+    val bulletinOpacity: Boolean = false,
 ) {
     /** True when a color adjustment differs from the neutral value. */
     val hasAdjustments: Boolean
@@ -60,7 +67,10 @@ data class LayerConfig(
     val hasAspects: Boolean get() = displayAspects and ALL_ASPECTS != 0 && displayAspects and ALL_ASPECTS != ALL_ASPECTS
 
     /** True when a terrain condition (elevation, slope or aspect) clears some of the layer's pixels. */
-    val hasTerrainConditions: Boolean get() = hasElevationRange || hasSlopeRange || hasAspects
+    val hasTerrainConditions: Boolean get() = hasElevationRange || hasSlopeRange || hasAspects || displaySnowLine
+
+    /** True when the bulletins change the layer's tiles (P41.1.8): new bulletins, new tiles. */
+    val followsBulletin: Boolean get() = displaySnowLine || bulletinOpacity
 
     /** True when the layer's tiles are drawn with the ones under it: a blend mode or a tint (P26). */
     val isBlended: Boolean get() = blend != BlendMode.NORMAL || (tint != null && tintStrength > 0f)

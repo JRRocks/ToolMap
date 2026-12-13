@@ -9,6 +9,9 @@ data class RiskTiles(
     val minSlope: Int = RiskLayer.DEFAULT_MIN_SLOPE,
 ) {
     fun query(): String = RiskLayer.query(stamp, minSlope)
+
+    /** `bra=…`: the bulletins the tiles of a layer that follows them were drawn from (P41.1.8). */
+    fun bulletins(): String = RiskLayer.bulletins(stamp)
 }
 
 /** Translation of the user's [LayerStack] into the [AppliedLayer]s the style should hold. */
@@ -44,13 +47,20 @@ object StackToStyle {
                         if (layer.sourceId == RiskLayer.SOURCE_ID) {
                             // Its tiles carry the bulletins and the minimum slope (P41.1.7): new ones, new tiles.
                             StyleSources.id(layer.sourceId, risk.query())
+                        } else if (layer.followsBulletin) {
+                            // Its tiles read the bulletins too (P41.1.8): new bulletins, new tiles.
+                            StyleSources.id(
+                                layer.sourceId,
+                                "${LayerElevation.maskOf(layer)?.query().orEmpty()}&${risk.bulletins()}",
+                            )
                         } else {
                             StyleSources.id(layer.sourceId, LayerElevation.maskOf(layer))
                         },
                     props =
                         LayerProps(
                             visible = layer.visible,
-                            opacity = layer.opacity.coerceIn(0f, 1f),
+                            // « Selon le bulletin »: the opacity is in the pixels of its tiles (P41.1.8).
+                            opacity = if (layer.bulletinOpacity) 1f else layer.opacity.coerceIn(0f, 1f),
                             contrast = layer.contrast.coerceIn(-1f, 1f),
                             brightnessMin = brightness.min * keep,
                             brightnessMax = brightness.max * keep,

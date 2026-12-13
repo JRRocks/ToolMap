@@ -745,6 +745,12 @@ CC BY 4.0), Autriche et Bavière (`static.lawinen-warnung.eu`), Italie AINEVA (`
   bulletin dès que les bulletins sont réglés, et reviennent aux réglages d'aujourd'hui sinon. La couche de risque
   s'ajoute à la main (le favori devient « Rando Hiver (modifié) ») ; non retenues : B (elle est dans le favori
   fourni, six cartes) et C (le favori ne suit pas le bulletin).
+- Codé (P41.1.8.1) : `LayerConfig.displaySnowLine` et `bulletinOpacity` (gardés dans les favoris ; le premier compte
+  comme condition d'altitude, le second comme opacité) ; `TerrainMask.snow` et `bop` (`BulletinOpacity` : 75, 55 et
+  l'opacité du calque), `snow=1` et `bop=75,55,30` dans la requête ; un calque qui suit le bulletin ajoute `bra=…`
+  à sa source (de nouveaux bulletins, de nouvelles tuiles) et, avec « Selon le bulletin », se dessine à 100 % dans le
+  style : l'opacité est dans ses pixels. Sous un calque fusionné, ces deux réglages ne passent pas encore dans la
+  recette.
 
 ### 5.10 Les couleurs (Q3)
 

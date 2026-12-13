@@ -17,6 +17,10 @@ data class TerrainMask(
     val minSlope: Int? = null,
     val maxSlope: Int? = null,
     val aspects: Int = 0,
+    /** « Neige du bulletin » (P41.1.8): the lower bound is the snow line of the bulletin, [min] the fallback. */
+    val snow: Boolean = false,
+    /** « Selon le bulletin » (P41.1.8): the opacity of each pixel set by the bulletin; null when the layer has none. */
+    val bop: BulletinOpacity? = null,
 ) {
     val hasElevation: Boolean get() = min != null || max != null
 
@@ -26,7 +30,10 @@ data class TerrainMask(
     /** No sector or all eight sectors: no condition. */
     val hasAspects: Boolean get() = aspects and ALL_ASPECTS != 0 && aspects and ALL_ASPECTS != ALL_ASPECTS
 
-    val hasConditions: Boolean get() = hasElevation || hasSlope || hasAspects
+    val hasConditions: Boolean get() = hasElevation || hasSlope || hasAspects || snow
+
+    /** True when the tiles need the elevations: a condition, or the opacity set by the bulletin. */
+    val needsTerrain: Boolean get() = hasConditions || bop != null
 
     /** True when the tiles of zoom [z] are drawn whole, without looking at the terrain. */
     fun isWholeAt(z: Int): Boolean = !hasConditions || (whole != null && z in whole)
@@ -35,9 +42,12 @@ data class TerrainMask(
     fun query(): String =
         buildList {
             val slopes = minSlope != null || maxSlope != null
-            if (hasElevation || (!slopes && aspects == 0)) add("$ALT=${min ?: ""},${max ?: ""}")
+            val other = slopes || aspects != 0 || snow || bop != null
+            if (hasElevation || !other) add("$ALT=${min ?: ""},${max ?: ""}")
             if (slopes) add("$SLOPE=${minSlope ?: ""},${maxSlope ?: ""}")
             if (aspects != 0) add("$ASP=${Integer.toHexString(aspects and ALL_ASPECTS)}")
+            if (snow) add("$SNOW=1")
+            bop?.let { add("$BOP=${it.marked},${it.other},${it.elsewhere}") }
             whole?.let { add("$WHOLE=${it.first},${it.last}") }
         }.joinToString("&")
 
@@ -52,7 +62,8 @@ data class TerrainMask(
         minTan: Float = Float.NaN,
         maxTan: Float = Float.NaN,
     ): Coverage {
-        val elevation = elevationCoverage(low, high)
+        // The snow line moves the lower bound: below the fallback it may be, so the band is only known per pixel.
+        val elevation = if (snow) Coverage.PART else elevationCoverage(low, high)
         val slope = slopeCoverage(minTan, maxTan)
         val aspect = if (hasAspects) Coverage.PART else Coverage.ALL
         return when {
@@ -121,6 +132,8 @@ data class TerrainMask(
         private const val SLOPE = "slope"
         private const val ASP = "asp"
         private const val WHOLE = "whole"
+        private const val SNOW = "snow"
+        private const val BOP = "bop"
         private const val HEX = 16
 
         /**
@@ -134,7 +147,7 @@ data class TerrainMask(
                     val eq = part.indexOf('=')
                     if (eq <= 0) null else part.substring(0, eq) to part.substring(eq + 1)
                 }.toMap()
-            if (ALT !in params && SLOPE !in params && ASP !in params) return null
+            if (listOf(ALT, SLOPE, ASP, SNOW, BOP).none { it in params }) return null
             var low: Int? = null
             var high: Int? = null
             params[ALT]?.let { alt ->
@@ -162,8 +175,22 @@ data class TerrainMask(
                     val b = zooms[1].toIntOrNull() ?: return null
                     a..b
                 }
-            return TerrainMask(low, high, whole, minSlope, maxSlope, aspects)
+            val snow =
+                when (params[SNOW]) {
+                    null -> false
+                    "1" -> true
+                    else -> return null
+                }
+            val bop =
+                params[BOP]?.let { value ->
+                    val parts = value.split(',').map { it.toIntOrNull() ?: return null }
+                    if (parts.size != 3 || parts.any { it !in 0..PERCENT }) return null
+                    BulletinOpacity(parts[0], parts[1], parts[2])
+                }
+            return TerrainMask(low, high, whole, minSlope, maxSlope, aspects, snow, bop)
         }
+
+        private const val PERCENT = 100
 
         /** `1500,` / `,1200` / `1000,1600`: two bounds, each empty (unbounded) or a whole number; `null` if malformed. */
         private fun bounds(value: String): Pair<Int?, Int?>? {
@@ -173,5 +200,21 @@ data class TerrainMask(
             val b = parts[1].takeIf { it.isNotEmpty() }?.let { it.toIntOrNull() ?: return null }
             return a to b
         }
+    }
+}
+
+/**
+ * « Selon le bulletin » (P41.1.8, spec § 5.9), in percent: the opacity on the aspects the bulletin marks in the band of
+ * its strongest level ([marked], 75), on those aspects in the other band ([other], 55), and everywhere else
+ * ([elsewhere], the layer's own opacity, 30 for IGN Pentes).
+ */
+data class BulletinOpacity(
+    val marked: Int,
+    val other: Int,
+    val elsewhere: Int,
+) {
+    companion object {
+        const val MARKED = 75
+        const val OTHER = 55
     }
 }

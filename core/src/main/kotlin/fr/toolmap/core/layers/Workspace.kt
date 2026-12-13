@@ -29,6 +29,9 @@ data class WorkspaceLayer(
     val displayMinSlope: Int? = null,
     val displayMaxSlope: Int? = null,
     val displayAspects: Int = 0,
+    /** « Neige du bulletin » and « Selon le bulletin » (P41.1.8), see [LayerConfig.displaySnowLine]. */
+    val displaySnowLine: Boolean = false,
+    val bulletinOpacity: Boolean = false,
 ) {
     /** True when both a zoom range and a terrain condition are set: only then does [rangeLogic] change the drawing. */
     val combinesRanges: Boolean
@@ -36,7 +39,7 @@ data class WorkspaceLayer(
             (displayMinZoom != null || displayMaxZoom != null) &&
                 (
                     displayMinElevation != null || displayMaxElevation != null ||
-                        (displayMinSlope ?: 0) > 0 || displayMaxSlope != null ||
+                        (displayMinSlope ?: 0) > 0 || displayMaxSlope != null || displaySnowLine ||
                         (displayAspects and ALL_ASPECTS).let { it != 0 && it != ALL_ASPECTS }
                 )
 
@@ -90,6 +93,8 @@ data class Workspace(
                     displayMinSlope = layer.displayMinSlope,
                     displayMaxSlope = layer.displayMaxSlope,
                     displayAspects = layer.displayAspects,
+                    displaySnowLine = layer.displaySnowLine,
+                    bulletinOpacity = layer.bulletinOpacity,
                 )
             }
         return AppliedWorkspace(
@@ -128,7 +133,9 @@ data class Workspace(
         ): Set<LayerField> =
             buildSet {
                 if (want.visible != have.visible) add(LayerField.VISIBILITY)
-                if (!near(want.opacity, have.opacity)) add(LayerField.OPACITY)
+                if (!near(want.opacity, have.opacity) || want.bulletinOpacity != have.bulletinOpacity) {
+                    add(LayerField.OPACITY)
+                }
                 if (want.displayMinZoom != have.displayMinZoom || want.displayMaxZoom != have.displayMaxZoom) {
                     add(LayerField.ZOOM)
                 }
@@ -137,6 +144,7 @@ data class Workspace(
                     want.displayMinSlope != have.displayMinSlope ||
                     want.displayMaxSlope != have.displayMaxSlope ||
                     want.displayAspects != have.displayAspects ||
+                    want.displaySnowLine != have.displaySnowLine ||
                     (want.combinesRanges && want.rangeLogic != have.rangeLogic)
                 ) {
                     add(LayerField.ELEVATION)
@@ -183,6 +191,8 @@ data class Workspace(
                         it.displayMinSlope,
                         it.displayMaxSlope,
                         it.displayAspects,
+                        it.displaySnowLine,
+                        it.bulletinOpacity,
                     )
                 },
             )
