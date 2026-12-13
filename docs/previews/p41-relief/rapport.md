@@ -1441,3 +1441,19 @@ de la vue sont bons. Ce qui restait :
 - Changement de cette session qui touche l'API : `angleAt` ne descend plus sous `floorDeg` (horizon de la mer vu de
   l'œil, 0° si l'œil est inconnu) ; `anglesDeg` garde les valeurs brutes (−90 pour un rayon où rien n'a été lu).
 
+
+**Repères de la carte, vérifiés par la CI** (outil d'essai `ReliefMarksCheck`, run 49152340628, 1d2b542, vert, contrôle
+sur émulateur compris) : MapLibre dessine chaque repère, onglet par onglet, au Tour :
+
+| Onglet | Repères dessinés |
+|---|---|
+| Fiche (appui long) | épingle 1 |
+| Vue (zoom 11) | œil 1, cercle du rayon en pointillés 1 |
+| Ligne de vue | trait A–B 2 (deux tuiles), A et obstacle 2 (B caché par le relief) |
+
+Pour le cercle : il était compté 0 dans les deux runs d'avant parce que l'outil d'essai regardait à zoom 13,5, où l'écran
+de l'émulateur (320 × 640 px) tient entier dans le cercle de 5 km. Il passe aussi sur une source à lui
+(`tm-relief-radius`), sans filtre. À l'essai : onglet Vue, dézoomer jusqu'à voir le cercle (5 km par défaut).
+L'horizon n'a pas changé depuis la description ci-dessus.
+
+Code prêt pour l'essai : P41.4.1 à P41.4.6, P41.5.1 à P41.5.3, corrections des deux essais du 2026-12-13 (1d2b542)
