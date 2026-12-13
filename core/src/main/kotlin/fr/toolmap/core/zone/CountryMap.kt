@@ -21,6 +21,8 @@ class CountryMap private constructor(
     private class Block(
         val offset: Long,
         val length: Int,
+        /** West, south, east, north, in millionths of a degree. */
+        val box: IntArray,
     )
 
     private val shapes = ConcurrentHashMap<String, ZoneShape>()
@@ -42,6 +44,30 @@ class CountryMap private constructor(
             }
         return ZoneShape(rings).also { shapes[code] = it }
     }
+
+    /**
+     * The countries less than [radiusKm] from the point ([lat], [lon]), nearest first, with their distance in km (0 for
+     * the country the point is in). Only the countries whose bounding box comes that near are read, and their contours
+     * are not kept: this is for a list, not for tiles.
+     */
+    fun nearby(
+        lat: Double,
+        lon: Double,
+        radiusKm: Double,
+    ): List<Pair<String, Double>> =
+        blocks
+            .filter { (_, block) -> ZoneDistance.toBox(lat, lon, block.box) < radiusKm }
+            .mapNotNull { (code, block) ->
+                val rings =
+                    shapes[code]?.rings ?: try {
+                        read(block)
+                    } catch (e: IOException) {
+                        Problems.report("zone.countries.read_near", e)
+                        return@mapNotNull null
+                    }
+                val km = ZoneDistance.toRings(lat, lon, rings)
+                (code to km).takeIf { km < radiusKm }
+            }.sortedWith(compareBy({ it.second }, { it.first }))
 
     private fun read(block: Block): List<IntArray> {
         val bytes =
@@ -75,7 +101,7 @@ class CountryMap private constructor(
     companion object {
         private const val RESOURCE = "/countries-100m.bin"
         private val MAGIC = "TMCO".toByteArray(Charsets.US_ASCII)
-        private const val VERSION: Byte = 1
+        private const val VERSION: Byte = 2
         private const val CODE_LENGTH = 3
 
         /** The countries of the world, the index read once. */
@@ -84,36 +110,68 @@ class CountryMap private constructor(
         /** The map behind [open]; a missing or damaged index gives no country, and is reported (it ships in the APK). */
         fun read(open: () -> InputStream?): CountryMap =
             try {
-                val head = (open() ?: throw IOException("Missing resource $RESOURCE")).use { it.readNBytes(HEAD_BYTES) }
-                CountryMap(open, index(head))
+                val blocks = (open() ?: throw IOException("Missing resource $RESOURCE")).use(::index)
+                CountryMap(open, blocks)
             } catch (e: IOException) {
                 Problems.report("zone.countries.read_index", e)
                 CountryMap(open, emptyMap())
             }
 
-        private fun index(head: ByteArray): Map<String, Block> {
-            if (head.size <= MAGIC.size || !head.copyOfRange(0, MAGIC.size).contentEquals(MAGIC) ||
-                head[MAGIC.size] != VERSION
+        private fun index(stream: InputStream): Map<String, Block> {
+            val start = stream.readNBytes(MAGIC.size + 1)
+            if (start.size <= MAGIC.size || !start.copyOfRange(0, MAGIC.size).contentEquals(MAGIC) ||
+                start[MAGIC.size] != VERSION
             ) {
                 throw IOException("Not a country file")
             }
-            val input = Varints(head, MAGIC.size + 1)
-            val count = input.next()
+            val length = varint(stream)
+            if (length > MAX_INDEX) throw IOException("Index too long")
+            val head = stream.readNBytes(length)
+            if (head.size < length) throw IOException("Index cut short")
+            val input = Varints(head, 0)
             val entries =
-                List(count) {
+                List(input.next()) {
                     if (input.at + CODE_LENGTH > head.size) throw IOException("Index cut short")
                     val code = String(head, input.at, CODE_LENGTH, Charsets.US_ASCII)
                     input.at += CODE_LENGTH
-                    code to input.next()
+                    Triple(code, input.next(), IntArray(BOX) { input.nextSigned() })
                 }
-            var offset = input.at.toLong()
-            return entries.associate { (code, length) ->
-                (code to Block(offset, length)).also { offset += length }
+            var offset = (start.size + varintSize(length) + length).toLong()
+            return entries.associate { (code, size, box) ->
+                (code to Block(offset, size, box)).also { offset += size }
             }
         }
 
-        /** Enough for the index of a few hundred countries (3 bytes and a varint each). */
-        private const val HEAD_BYTES = 4096
+        private fun varint(stream: InputStream): Int {
+            var result = 0
+            var shift = 0
+            while (shift <= MAX_SHIFT) {
+                val b = stream.read()
+                if (b < 0) throw IOException("Varint cut short")
+                result = result or ((b and LOW) shl shift)
+                if (b and HIGH == 0) return result
+                shift += SEVEN
+            }
+            throw IOException("Varint too long")
+        }
+
+        private fun varintSize(n: Int): Int {
+            var size = 1
+            var rest = n ushr SEVEN
+            while (rest != 0) {
+                size++
+                rest = rest ushr SEVEN
+            }
+            return size
+        }
+
+        /** Far more than the index of a few hundred countries (3 bytes and five varints each). */
+        private const val MAX_INDEX = 1 shl 16
+        private const val BOX = 4
+        private const val LOW = 0x7F
+        private const val HIGH = 0x80
+        private const val SEVEN = 7
+        private const val MAX_SHIFT = 28
     }
 
     private class Varints(

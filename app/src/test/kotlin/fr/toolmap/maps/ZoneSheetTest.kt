@@ -1,0 +1,257 @@
+package fr.toolmap.maps
+
+import android.app.Application
+import android.graphics.Bitmap
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import fr.toolmap.core.layers.LayerConfig
+import fr.toolmap.core.layers.RangeLogic
+import fr.toolmap.core.sketch.SketchFill
+import fr.toolmap.core.sketch.SketchPalette
+import fr.toolmap.core.zone.CountryMap
+import fr.toolmap.core.zone.CountryNames
+import fr.toolmap.core.zone.ZoneCondition
+import fr.toolmap.core.zone.ZoneForm
+import fr.toolmap.core.zone.ZoneKind
+import fr.toolmap.ui.theme.ToolMapTheme
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.io.FileOutputStream
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+/**
+ * « Zone du calque » (P41.2.3, previews `12-zone-pays`, `12-zone-massif`, `13-zone-forme`): Dedans | Dehors, the three
+ * tabs, the choice applied at once, and the pill of the line Zone. With `-Ptoolmap.renders=<folder>`, the three tabs
+ * rendered at 2 px per dp for the comparison with the previews.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], application = Application::class, qualifiers = "w411dp-h914dp-xhdpi")
+class ZoneSheetTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private val names = CountryNames()
+
+    /** The order the app gives the countries at the centre of the previews (Valais, 45.97° N 7.31° E). */
+    private fun countries(ticked: List<String>): List<String> {
+        val world = CountryMap.WORLD
+        return (ticked + world.nearby(PREVIEW_LAT, PREVIEW_LON, NEAR_KM).map { it.first } + names.sorted(world.codes))
+            .distinct()
+    }
+
+    private val sketchZones =
+        listOf(
+            SketchZone("s2-1", "Croquis du 8 déc.", 1, SketchFill.NONE, SketchPalette.COLORS[4], ring(6)),
+            SketchZone("s1-1", "Croquis du 2 déc.", 1, SketchFill.HATCH, SketchPalette.COLORS[0], ring(9)),
+        )
+
+    private fun ring(points: Int) =
+        ZoneForm(
+            listOf(
+                (0 until points).flatMap {
+                    listOf(
+                        6_900_000 + it * 1000,
+                        45_900_000 + it * it * 100,
+                    )
+                },
+            ),
+        )
+
+    private var zone: ZoneCondition? by mutableStateOf(null)
+
+    private fun sheet(initial: ZoneCondition?) {
+        zone = initial
+        rule.setContent {
+            ToolMapTheme {
+                Box(Modifier.fillMaxSize().background(MAP)) {
+                    LayerZoneSheet(
+                        zone = zone,
+                        name = "Carte suisse (exemple)",
+                        countries = countries(initial?.takeIf { it.kind == ZoneKind.COUNTRY }?.ids.orEmpty()),
+                        countryNames = names,
+                        sketchZones = sketchZones,
+                        onZone = { zone = it },
+                        onBack = {},
+                        onClose = {},
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+    }
+
+    private fun render(file: String) {
+        val folder = System.getProperty("toolmap.renders").orEmpty()
+        if (folder.isEmpty()) return
+        rule.waitForIdle()
+        val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
+        File(folder).mkdirs()
+        FileOutputStream(File(folder, file)).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
+    fun `countries are ticked and unticked at once, Dehors keeps them, the last one unticked takes the zone away`() {
+        sheet(ZoneCondition(ZoneKind.COUNTRY, listOf("CHE")))
+        render("zone-pays.png")
+        rule.onNodeWithText("Suisse").assertIsOn()
+        rule.onNodeWithText("Contours des pays : © contributeurs OpenStreetMap (ODbL)").assertExists()
+        rule.onNodeWithText("Italie").performClick()
+        assertEquals(ZoneCondition(ZoneKind.COUNTRY, listOf("CHE", "ITA")), zone)
+        rule.onNodeWithText("Dehors").performClick()
+        assertEquals(false, zone?.inside)
+        rule.onNodeWithText("Suisse").performClick()
+        rule.onNodeWithText("Italie").performClick()
+        assertNull(zone)
+        // Dehors is kept for the next choice.
+        rule.onNodeWithText("France").performClick()
+        assertEquals(ZoneCondition(ZoneKind.COUNTRY, listOf("FRA"), inside = false), zone)
+    }
+
+    @Test
+    fun `the search finds a country without its accents`() {
+        sheet(null)
+        rule.onNode(hasSetTextAction()).performTextInput("cote d")
+        rule.onNodeWithText("Côte", substring = true).assertExists()
+        rule.onNodeWithText("Suisse").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the massifs of the bulletins are grouped by service, Switzerland greyed until its bulletins`() {
+        sheet(ZoneCondition(ZoneKind.MASSIF, listOf("FR-03")))
+        render("zone-massif.png")
+        rule.onNodeWithText("France · Météo-France").assertExists()
+        rule.onNodeWithText("Mont-Blanc").assertIsOn()
+        rule.onNodeWithText("Chablais").assertIsOff()
+        rule.onNodeWithText("Contours des massifs : EAWS (CC0)").assertExists()
+        rule.onNodeWithText("Chablais").performClick()
+        assertEquals(ZoneCondition(ZoneKind.MASSIF, listOf("FR-03", "FR-01")), zone)
+    }
+
+    @Test
+    fun `one Croquis zone is chosen, its contour copied with its name`() {
+        sheet(
+            ZoneCondition(
+                ZoneKind.FORM,
+                listOf("s2-1"),
+                form = sketchZones[0].form,
+                name = "Croquis du 8 déc. · zone 1",
+            ),
+        )
+        render("zone-forme.png")
+        rule.onNodeWithText("Croquis du 8 déc. · zone 1").assertIsSelected()
+        rule.onNodeWithText("Contour bleu · 6 points").assertExists()
+        rule.onNodeWithText("Croquis du 2 déc. · zone 1").performClick()
+        assertEquals(
+            ZoneCondition(
+                ZoneKind.FORM,
+                listOf("s1-1"),
+                form = sketchZones[1].form,
+                name = "Croquis du 2 déc. · zone 1",
+            ),
+            zone,
+        )
+    }
+
+    @Test
+    fun `the pill names the zone, or what lies outside it`() {
+        val cases =
+            listOf(
+                ZoneCondition(ZoneKind.COUNTRY, listOf("CHE")) to "Suisse",
+                ZoneCondition(ZoneKind.COUNTRY, listOf("CHE"), inside = false) to "Hors de Suisse",
+                ZoneCondition(ZoneKind.COUNTRY, listOf("ITA"), inside = false) to "Hors d'Italie",
+                ZoneCondition(ZoneKind.COUNTRY, listOf("CHE", "ITA")) to "Suisse, Italie",
+                ZoneCondition(ZoneKind.MASSIF, listOf("FR-03")) to "Mont-Blanc",
+                ZoneCondition(ZoneKind.MASSIF, listOf("FR-03"), inside = false) to "Hors du Mont-Blanc",
+                ZoneCondition(ZoneKind.FORM, listOf("s2-1"), form = ring(6), name = "Croquis du 8 déc. · zone 1") to
+                    "Croquis du 8 déc. · zone 1",
+            )
+        rule.setContent {
+            ToolMapTheme {
+                Column {
+                    cases.forEach { (zone, _) -> Text(zoneShort(zone)) }
+                    // The line of the layer in « Cartes et calques » and its sheet: the pill, after the other conditions.
+                    val layer =
+                        LayerConfig(id = "l", sourceId = "s", displayMinSlope = 30, displayZone = cases[1].first)
+                    Text(conditionsLineText(layer) ?: "-")
+                }
+            }
+        }
+        cases.forEach { (_, text) -> rule.onNodeWithText(text).assertExists() }
+        rule.onNodeWithText("Pentes dès 30° · Hors de Suisse").assertExists()
+    }
+
+    @Test
+    fun `the line Zone of the panel opens the sheet from its pill and its cross takes the zone away`() {
+        var opened = 0
+        val zones = mutableListOf<ZoneCondition?>()
+        val layer =
+            LayerConfig(
+                id = "l",
+                sourceId = "s",
+                displayMinSlope = 30,
+                displayZone = ZoneCondition(ZoneKind.COUNTRY, listOf("CHE"), inside = false),
+            )
+        rule.setContent {
+            ToolMapTheme {
+                Box(Modifier.fillMaxSize().background(MAP)) {
+                    DisplayConditionsPanel(
+                        layer = layer,
+                        name = "Carte suisse (exemple)",
+                        currentZoom = 14.0,
+                        centerElevation = 1854.0,
+                        centerTerrain = null,
+                        onZoomRange = { _, _ -> },
+                        onElevationRange = { _, _, _: RangeLogic -> },
+                        onSlopeRange = { _, _ -> },
+                        onAspects = {},
+                        onClose = {},
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                        onOpenZone = { opened++ },
+                        onZone = { zones += it },
+                    )
+                }
+            }
+        }
+        render("zone-ligne.png")
+        rule.onNodeWithText("Hors de Suisse").performClick()
+        assertEquals(1, opened)
+        rule.onNodeWithContentDescription("Retirer la condition Zone").performClick()
+        assertEquals(listOf<ZoneCondition?>(null), zones)
+    }
+
+    private companion object {
+        val MAP = Color(0xFFDDE5DA)
+        const val PREVIEW_LAT = 45.97
+        const val PREVIEW_LON = 7.31
+        const val NEAR_KM = 300.0
+    }
+}

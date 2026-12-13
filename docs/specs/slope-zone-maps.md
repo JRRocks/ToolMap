@@ -979,6 +979,20 @@ panneau : pas d'Annuler / OK.
   zone supprimée de Croquis ou partagée avec un favori garde son effet.
 - Un éditeur de forme propre au panneau : retiré (il referait l'outil Forme de Croquis).
 
+> **Codé (P41.2.3, 2026-12-13)** : `maps/ZoneSheet.kt` (`LayerZoneSheet`, `ZoneFormOverlay`), ligne Zone du panneau
+> (`DisplayConditionsPanel`, entre Orientation et Neige du bulletin, comme cette dernière : nom, pastille à crayon
+> qui rouvre la feuille, ✕), entrée « Zone » de « + Ajouter une condition » (elle ouvre la feuille ; la ligne
+> n'apparaît qu'au premier choix), phrase « … dans la zone Suisse » / « … hors de la zone Suisse » ; pastille
+> « Suisse », « Hors de Suisse », « Hors d'Italie », « Hors du Mont-Blanc » ; ET / OU dès qu'une zone et la plage de
+> zoom sont posées (`LayerConfig.hasDisplayConditions`). Pays dans l'ordre : cochés, puis ceux à moins de 300 km du
+> centre de la carte du plus proche au plus loin (`CountryMap.nearby`), puis les autres par ordre alphabétique ;
+> recherche sans accents (`CountryNames`, noms français du système, `XKX` → Kosovo). Massifs : les 35 de Météo-France
+> par numéro (`MassifNames`, noms d'EAWS) ; « Suisse · SLF (2e étape) » : titre grisé seul, sans lignes, jusqu'à
+> P41.1.9. Croquis : `SketchZones` (formes fermées de Croquis, une zone par forme, numérotées dans leur croquis) ; la
+> condition garde le nom (« Croquis du 8 déc. · zone 1 ») avec la copie du contour ; contour tracé sur la carte
+> avec le motif et la couleur de Croquis, ou en turquoise quand la zone n'est plus dans Croquis. Comparaisons :
+> `docs/previews/p41-pente-zone/rendus/56-*.png` (rapport § 56).
+
 ### 6.2 Contours des pays (Q11)
 
 | Choix | Licence | Précision | Poids (compressé, mesuré) |
@@ -997,7 +1011,8 @@ La partie maritime des pays (eaux territoriales) est sans effet en montagne.
 > quatre pays des Alpes en ≈ 4 ms sur la machine de build). France et Italie se raccordent sans couture le long du
 > Mont-Blanc. La mention dans « À propos » attend la validation de l'aperçu
 > `docs/previews/p41-pente-zone/rendus/55-a-propos-credits.png` (rapport, § 55) ; celle de l'onglet Pays vient avec
-> la feuille (P41.2.3).
+> la feuille (P41.2.3). Depuis P41.2.3, le fichier est en version 2 : l'index donne aussi le rectangle de chaque pays
+> (pays proches sans lire leurs contours), **1 984 090 octets**.
 
 ### 6.3 Le calcul
 

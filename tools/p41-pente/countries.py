@@ -6,8 +6,10 @@ derived from OpenStreetMap, data under ODbL 1.0: « © contributeurs OpenStreetM
 3166 alpha-3 code (property A3).
 
 Format (integers are varints; each country's block is gzip-compressed on its own, so one country is read alone):
-  "TMCO" magic, version byte 1, country count (varint)
-  index, per country in code order: the code (3 ASCII bytes), the byte length of its block (varint)
+  "TMCO" magic, version byte 2, the byte length of the index (varint), then the index:
+    country count (varint), then per country in code order: the code (3 ASCII bytes), the byte length of its block
+    (varint), its bounding box as zigzag varints in millionths of a degree (west, south, east, north: the countries
+    nearest the centre of the map are found without reading every contour)
   then the blocks, in the same order; inside a block:
     polygon count (varint)
       per polygon: ring count (varint), the outer ring first
@@ -54,7 +56,10 @@ def block(geometry):
                 varint(zigzag(y - py), out)
                 px, py = x, y
             points += len(ring)
-    return gzip.compress(bytes(out), compresslevel=9, mtime=0), points
+    xs = [lon for polygon in polygons for lon, _ in polygon[0]]
+    ys = [lat for polygon in polygons for _, lat in polygon[0]]
+    box = [round(min(xs) * 1e6), round(min(ys) * 1e6), round(max(xs) * 1e6), round(max(ys) * 1e6)]
+    return gzip.compress(bytes(out), compresslevel=9, mtime=0), points, box
 
 
 def main(src, dst):
@@ -70,16 +75,21 @@ def main(src, dst):
     blocks = []
     points = 0
     for code in sorted(countries):
-        data, n = block(countries[code])
-        blocks.append((code, data))
+        data, n, box = block(countries[code])
+        blocks.append((code, data, box))
         points += n
+    index = bytearray()
+    varint(len(blocks), index)
+    for code, data, box in blocks:
+        index += code.encode("ascii")
+        varint(len(data), index)
+        for v in box:
+            varint(zigzag(v), index)
     out = bytearray(b"TMCO")
-    out.append(1)
-    varint(len(blocks), out)
-    for code, data in blocks:
-        out += code.encode("ascii")
-        varint(len(data), out)
-    for _, data in blocks:
+    out.append(2)
+    varint(len(index), out)
+    out += index
+    for _, data, _ in blocks:
         out += data
     open(dst, "wb").write(out)
     print(f"{len(blocks)} countries, {points} points, {len(out)} bytes")

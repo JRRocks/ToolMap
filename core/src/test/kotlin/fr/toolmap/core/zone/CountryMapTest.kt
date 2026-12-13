@@ -81,6 +81,36 @@ class CountryMapTest {
     }
 
     @Test
+    fun `the countries near the centre of the map come nearest first`() {
+        // Above Sion (Valais): Switzerland, Italy a few km south, France beyond the Mont Blanc.
+        val near = CountryMap.WORLD.nearby(46.20, 7.36, 300.0)
+        assertEquals(listOf("CHE", "ITA", "FRA"), near.take(3).map { it.first })
+        assertEquals(0.0, near.first().second)
+        assertTrue(near.map { it.first }.containsAll(listOf("DEU", "AUT", "LIE")), near.toString())
+        assertTrue("ESP" !in near.map { it.first })
+        // Chamonix is in France, some 10 km from Italy and Switzerland.
+        val chamonix = CountryMap.WORLD.nearby(45.923, 6.869, 30.0)
+        assertEquals("FRA", chamonix.first().first)
+        assertEquals(setOf("FRA", "ITA", "CHE"), chamonix.map { it.first }.toSet())
+    }
+
+    @Test
+    fun `the names are French, sorted and found without their accents`() {
+        val names = CountryNames()
+        assertEquals("Suisse", names.of("CHE"))
+        assertEquals("Italie", names.of("ITA"))
+        assertEquals("Kosovo", names.of("XKX"))
+        assertEquals("QQQ", names.of("QQQ"))
+        assertEquals(listOf("EGY", "FRA", "SWE"), names.sorted(listOf("SWE", "FRA", "EGY")))
+        assertTrue(names.matches("CIV", "cote d'iv"))
+        assertTrue(names.matches("CHE", "SUI"))
+        assertTrue(names.matches("CHE", ""))
+        assertTrue(!names.matches("CHE", "ital"))
+        // Every country of the map has a name of its own.
+        assertTrue(CountryMap.WORLD.codes.all { names.of(it) != it })
+    }
+
+    @Test
     fun `a missing or damaged file gives no country instead of a crash`() {
         assertTrue(CountryMap.read { null }.codes.isEmpty())
         assertTrue(CountryMap.read { ByteArrayInputStream("NOPE".toByteArray()) }.codes.isEmpty())

@@ -54,6 +54,7 @@ import fr.toolmap.core.layers.ZoomBar
 import fr.toolmap.core.terrain.AspectRose
 import fr.toolmap.core.terrain.SlopeBar
 import fr.toolmap.core.terrain.TerrainPoint
+import fr.toolmap.core.zone.ZoneCondition
 import fr.toolmap.layers.RangeBar
 import fr.toolmap.map.PanelBand
 import fr.toolmap.settings.SettingsIcons
@@ -95,6 +96,9 @@ fun DisplayConditionsPanel(
     /** The bulletin of the massif at the centre, said under « Neige du bulletin »; null without a valid one. */
     snowBulletin: SnowBulletin? = null,
     onSnowLine: (on: Boolean) -> Unit = {},
+    /** « Zone » (P41.2.3): opens the sheet « Zone du calque » in place of the panel. */
+    onOpenZone: () -> Unit = {},
+    onZone: (ZoneCondition?) -> Unit = {},
 ) {
     // What the bars show while a finger moves them; the layer itself changes when it lifts.
     val zoomBar = ZoomBar.rangeOf(layer.displayMinZoom, layer.displayMaxZoom)
@@ -299,18 +303,27 @@ fun DisplayConditionsPanel(
                         }
                     }
                 }
+                layer.displayZone?.let { zone -> ZoneLine(zone, onOpen = onOpenZone, onRemove = { onZone(null) }) }
                 if (layer.displaySnowLine) SnowLine(layer, snowBulletin, onRemove = { onSnowLine(false) })
                 val offerSnow = snowOffered && !layer.displaySnowLine
-                if (!showSlope || !showAspects || offerSnow) {
+                val offerZone = layer.displayZone == null
+                if (!showSlope || !showAspects || offerZone || offerSnow) {
                     AddCondition(
                         slope = !showSlope,
                         aspects = !showAspects,
+                        zone = offerZone,
                         snow = offerSnow,
-                        onAdd = { if (it == Added.SNOW) onSnowLine(true) else added = added + it },
+                        onAdd = {
+                            when (it) {
+                                Added.SNOW -> onSnowLine(true)
+                                Added.ZONE -> onOpenZone()
+                                else -> added = added + it
+                            }
+                        },
                     )
                 }
                 // ET / OU changes the drawing only when both a zoom range and another condition are set.
-                if (layer.hasZoomRange && layer.hasTerrainConditions) {
+                if (layer.hasZoomRange && layer.hasDisplayConditions) {
                     LogicChoice(
                         selected = layer.rangeLogic,
                         onSelect = { onElevationRange(layer.displayMinElevation, layer.displayMaxElevation, it) },
@@ -378,7 +391,7 @@ fun DisplayConditionsPanel(
 private enum class Typed { ZOOM, ELEVATION, SLOPE }
 
 /** A condition line added by « Ajouter une condition » (P41.1). */
-private enum class Added { SLOPE, ASPECTS, SNOW }
+private enum class Added { SLOPE, ASPECTS, ZONE, SNOW }
 
 /**
  * What the bulletin of the massif at the centre of the map says of the snow (P41.1.8.3, aperçu `09-neige-propose`):
@@ -391,6 +404,31 @@ class SnowBulletin(
     val north: Int?,
     val south: Int?,
 )
+
+/**
+ * « Zone » (P41.2.3, spec § 4.4): its name, the pill naming the zone (« Suisse », « Hors de Suisse », « Mont-Blanc »,
+ * « Croquis du 8 déc. · zone 1 »), which opens « Zone du calque », and ✕. Laid out as « Neige du bulletin »: a long
+ * name of Croquis needs the width of the panel.
+ */
+@Composable
+private fun ZoneLine(
+    zone: ZoneCondition,
+    onOpen: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    val label = stringResource(R.string.cond_section_zone)
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)) {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = muted)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ValuePill(zoneShort(zone), label, onClick = onOpen, modifier = Modifier.weight(1f, fill = false))
+            Spacer(Modifier.weight(1f))
+            IconButton(onClick = onRemove) {
+                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.cond_remove, label), tint = muted)
+            }
+        }
+    }
+}
 
 /**
  * « Neige du bulletin » (aperçu `09-neige-propose`): its name, the pill « limite du jour » (no pencil: nothing is typed,
@@ -467,12 +505,13 @@ internal fun snowText(
 
 /**
  * « Ajouter une condition » and its menu anchored on it (preview `02-A-ajout`): the conditions not shown yet; Neige du
- * bulletin only while the bulletins are on (P41.1.8.3). Zone and Saison join it with P41.2.
+ * bulletin only while the bulletins are on (P41.1.8.3); Zone opens its sheet (P41.2.3). Saison joins it with P41.2.4.
  */
 @Composable
 private fun AddCondition(
     slope: Boolean,
     aspects: Boolean,
+    zone: Boolean,
     snow: Boolean,
     onAdd: (Added) -> Unit,
 ) {
@@ -502,6 +541,16 @@ private fun AddCondition(
                 ) {
                     open = false
                     onAdd(Added.ASPECTS)
+                }
+            }
+            if (zone) {
+                AddItem(
+                    title = stringResource(R.string.cond_section_zone),
+                    subtitle = stringResource(R.string.cond_add_zone_sub),
+                    icon = { Icon(SettingsIcons.Public, contentDescription = null) },
+                ) {
+                    open = false
+                    onAdd(Added.ZONE)
                 }
             }
             if (snow) {
@@ -877,10 +926,14 @@ private fun terrainPhrase(layer: LayerConfig): String? {
             aspects != null -> stringResource(R.string.cond_terrain_aspect, aspects)
             else -> null
         }
-    return when {
-        band != null && ground != null -> stringResource(R.string.cond_join, band, ground)
-        else -> band ?: ground
-    }
+    val zone =
+        layer.displayZone?.let {
+            stringResource(
+                if (it.inside) R.string.cond_terrain_zone_in else R.string.cond_terrain_zone_out,
+                zoneNames(it),
+            )
+        }
+    return listOfNotNull(band, ground, zone).reduceOrNull { a, b -> stringResource(R.string.cond_join, a, b) }
 }
 
 /** The sentence under ET / OU saying where the layer is drawn, whole or under its other conditions. */
@@ -929,6 +982,7 @@ internal fun terrainLineText(
             if (layer.hasElevationRange) bandSummary(layer.displayMinElevation, layer.displayMaxElevation) else null,
             slopeLine(layer),
             if (layer.hasAspects) aspectShort(layer.displayAspects) else null,
+            layer.displayZone?.let { zoneShort(it) },
         )
     if (parts.isEmpty()) return null
     val line = parts.joinToString(" · ")

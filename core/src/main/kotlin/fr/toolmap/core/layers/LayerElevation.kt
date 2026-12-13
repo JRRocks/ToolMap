@@ -55,7 +55,7 @@ object LayerElevation {
      * Whether the layer is hidden outside its zoom range: always, except when « OU » joins the range to terrain
      * conditions (they are then drawn at the other zooms).
      */
-    fun limitsZoom(layer: LayerConfig): Boolean = !(layer.hasTerrainConditions && layer.rangeLogic == RangeLogic.OR)
+    fun limitsZoom(layer: LayerConfig): Boolean = !(layer.hasDisplayConditions && layer.rangeLogic == RangeLogic.OR)
 
     /** True when [layer] is drawn (whole or in its band) at the displayed zoom [displayedZoom]. */
     fun isDrawnAt(

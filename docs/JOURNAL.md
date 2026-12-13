@@ -20,6 +20,21 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.2.3] Feuille « Zone du calque »
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : dans « Conditions d'affichage », une carte se limite à des pays, à des massifs des bulletins ou à une zone tracée dans Croquis, ou se montre partout sauf là.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - Feuille « Zone du calque » (aperçus `12-zone-pays`, `12-zone-massif`, `13-zone-forme`, validés le 2026-12-12) : Dedans | Dehors, onglets Pays, Massif, Croquis, choix appliqué tout de suite ; contour de la zone de Croquis dessiné sur la carte tant que la feuille est ouverte.
+  - Ligne « Zone » du panneau et entrée « Zone » de « + Ajouter une condition » ; pastille « Hors de Suisse », phrase « … hors de la zone Suisse ».
+  - `:core` : pays proches (`CountryMap.nearby`, rectangles dans l'index du fichier des pays, version 2), noms français des pays (`CountryNames`) et des massifs (`MassifNames`), nom de la zone de Croquis gardé avec la condition.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `ZoneSheetTest` (6/0 : cases, Dehors, dernier choix retiré ; recherche sans accents ; massifs groupés ; zone de Croquis copiée avec son nom ; pastilles ; ligne Zone du panneau), `CountryMapTest` (7/0, dont les pays proches de Sion et de Chamonix) ; comparaisons `docs/previews/p41-pente-zone/rendus/56-*.png` ; `./gradlew check assembleDebug` : rapport § 56.
+- **Problèmes / dette technique** : la zone ne s'applique pas encore sous un calque en mode de fusion ni à l'impression (comme la pente) ; écarts aux aperçus relevés au rapport § 56.
+- **Prochaine étape recommandée** : P41.2.4.
+
+---
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.2.2] Contours des pays dans l'APK
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : une carte peut être limitée à un pays (ou à plusieurs), ou montrée partout sauf là, sans téléchargement ni serveur.

@@ -157,6 +157,9 @@ import fr.toolmap.core.track.NameDates
 import fr.toolmap.core.track.TrackFormat
 import fr.toolmap.core.track.Waypoint
 import fr.toolmap.core.track.WaypointNames
+import fr.toolmap.core.zone.CountryMap
+import fr.toolmap.core.zone.CountryNames
+import fr.toolmap.core.zone.ZoneKind
 import fr.toolmap.crash.CrashReporter
 import fr.toolmap.data.avalanche.RiskBulletins
 import fr.toolmap.data.tiles.TileOutcome
@@ -179,6 +182,7 @@ import fr.toolmap.draw.installBRouter
 import fr.toolmap.draw.openBRouter
 import fr.toolmap.maps.DisplayConditionsPanel
 import fr.toolmap.maps.HelpDialog
+import fr.toolmap.maps.LayerZoneSheet
 import fr.toolmap.maps.MapsIcons
 import fr.toolmap.maps.MapsPage
 import fr.toolmap.maps.MapsRootActions
@@ -191,7 +195,9 @@ import fr.toolmap.maps.SaveAreaPanel
 import fr.toolmap.maps.SaveAreaUi
 import fr.toolmap.maps.SaveCorridorOverlay
 import fr.toolmap.maps.SaveRefusal
+import fr.toolmap.maps.SketchZones
 import fr.toolmap.maps.SnowBulletin
+import fr.toolmap.maps.ZoneFormOverlay
 import fr.toolmap.maps.tilesText
 import fr.toolmap.measure.MeasureBar
 import fr.toolmap.measure.MeasureViewModel
@@ -2307,6 +2313,7 @@ fun MapScreen(
                 vm = vm,
                 tracks = tracks,
                 avalanche = avalanche,
+                sketch = sketch,
                 onOpenAvalancheSettings = onOpenAvalancheSettings,
                 onHeight = { conditionsPanelHeight = it },
             )
@@ -2797,11 +2804,28 @@ private fun BoxScope.ConditionsPanelLayer(
     vm: MapViewModel,
     tracks: TracksViewModel,
     avalanche: AvalancheMapViewModel,
+    sketch: SketchViewModel,
     onOpenAvalancheSettings: () -> Unit,
     onHeight: (Int) -> Unit,
 ) {
     val sources by maps.sources.collectAsStateWithLifecycle()
     val camera = controller.liveCamera
+    val name =
+        sources.firstOrNull { it.id == layer.sourceId }?.name
+            ?: stringResource(R.string.layers_missing_source, layer.sourceId)
+    val panelModifier =
+        Modifier
+            .align(Alignment.BottomCenter)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+            .onSizeChanged { onHeight(it.height) }
+    // « Zone du calque » in place of the panel (P41.2.3): ← comes back to it.
+    var zoneOpen by rememberSaveable(layer.id) { mutableStateOf(false) }
+    if (zoneOpen) {
+        ZoneSheetLayer(controller, layer, name, vm, sketch, onBack = {
+            zoneOpen = false
+        }, onClose = maps::closeConditions, modifier = panelModifier)
+        return
+    }
     val bulletinsOn by avalanche.enabled.collectAsStateWithLifecycle()
     val riskStamp by avalanche.stamp.collectAsStateWithLifecycle()
     // What the bulletin of the massif at the centre says of the snow, under « Neige du bulletin » (P41.1.8.3).
@@ -2841,9 +2865,7 @@ private fun BoxScope.ConditionsPanelLayer(
     }
     DisplayConditionsPanel(
         layer = layer,
-        name =
-            sources.firstOrNull { it.id == layer.sourceId }?.name
-                ?: stringResource(R.string.layers_missing_source, layer.sourceId),
+        name = name,
         currentZoom = mapping.toTileZoom(camera.zoom),
         centerElevation = centerElevation,
         centerTerrain = centerTerrain,
@@ -2859,14 +2881,65 @@ private fun BoxScope.ConditionsPanelLayer(
             // Without a key, Réglages ▸ Avalanche first (spec § 5.3).
             if (on && !avalanche.hasKey) onOpenAvalancheSettings()
         },
-        modifier =
-            Modifier
-                .align(Alignment.BottomCenter)
-                .windowInsetsPadding(
-                    WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
-                ).onSizeChanged { onHeight(it.height) },
+        onOpenZone = { zoneOpen = true },
+        onZone = { vm.setZone(layer.id, it) },
+        modifier = panelModifier,
     )
 }
+
+/**
+ * « Zone du calque » of [layer] (P41.2.3): the countries near the centre of the map when it opens first, then all of
+ * them in alphabetical order; the zones of Croquis; and over the map, the contour of the Croquis zone chosen.
+ */
+@Composable
+private fun BoxScope.ZoneSheetLayer(
+    controller: MapController,
+    layer: LayerConfig,
+    name: String,
+    vm: MapViewModel,
+    sketch: SketchViewModel,
+    onBack: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier,
+) {
+    val countryNames = remember { CountryNames() }
+    val countries by produceState(emptyList<String>(), layer.id) {
+        val centre = controller.liveCamera
+        val ticked = layer.displayZone?.takeIf { it.kind == ZoneKind.COUNTRY }?.ids.orEmpty()
+        value =
+            withContext(Dispatchers.Default) {
+                val world = CountryMap.WORLD
+                val near = world.nearby(centre.lat, centre.lon, ZONE_NEAR_KM).map { it.first }
+                (ticked + near + countryNames.sorted(world.codes)).distinct()
+            }
+    }
+    val sketches by sketch.sketches.collectAsStateWithLifecycle()
+    val sketchZones = remember(sketches) { SketchZones.of(sketches) }
+    val zone = layer.displayZone
+    val form = zone?.form?.takeIf { zone.kind == ZoneKind.FORM }
+    if (form != null) {
+        ZoneFormOverlay(
+            form = form,
+            style = sketchZones.firstOrNull { it.form == form },
+            camera = controller.liveCamera,
+            project = controller::latLonToScreen,
+        )
+    }
+    LayerZoneSheet(
+        zone = zone,
+        name = name,
+        countries = countries,
+        countryNames = countryNames,
+        sketchZones = sketchZones,
+        onZone = { vm.setZone(layer.id, it) },
+        onBack = onBack,
+        onClose = onClose,
+        modifier = modifier,
+    )
+}
+
+/** The countries this near the centre of the map come first in the tab Pays (P41.2.3). */
+private const val ZONE_NEAR_KM = 300.0
 
 /**
  * The frame of the print, fixed on the ground: it reads the camera itself, so a move recomposes it alone (P15.7). While

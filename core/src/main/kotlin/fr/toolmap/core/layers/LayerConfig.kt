@@ -72,6 +72,9 @@ data class LayerConfig(
     /** True when a terrain condition (elevation, slope or aspect) clears some of the layer's pixels. */
     val hasTerrainConditions: Boolean get() = hasElevationRange || hasSlopeRange || hasAspects || displaySnowLine
 
+    /** True when a condition besides the zoom range is set: a terrain condition or a zone (P41.2), joined by ET / OU. */
+    val hasDisplayConditions: Boolean get() = hasTerrainConditions || displayZone != null
+
     /** True when the bulletins change the layer's tiles (P41.1.8): new bulletins, new tiles. */
     val followsBulletin: Boolean get() = displaySnowLine || bulletinOpacity
 

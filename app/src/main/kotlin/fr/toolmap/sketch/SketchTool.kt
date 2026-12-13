@@ -692,7 +692,7 @@ private fun FillSwatch(
 
 /** « Hachures rouges : Interdit », or « Points orange » for a combination without a name. */
 @Composable
-private fun fillNote(
+internal fun fillNote(
     fill: SketchFill,
     colorIndex: Int,
     color: Int,

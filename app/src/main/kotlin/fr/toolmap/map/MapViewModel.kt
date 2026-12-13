@@ -21,6 +21,7 @@ import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.state.CameraState
 import fr.toolmap.core.state.WorkState
 import fr.toolmap.core.tiles.ScalingPolicy
+import fr.toolmap.core.zone.ZoneCondition
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.sources.DuplicatePolicy
 import fr.toolmap.data.sources.ImportPreview
@@ -247,6 +248,12 @@ class MapViewModel
             id: String,
             on: Boolean,
         ) = mutableState.update { it.withStack(it.stack.setSnowLine(id, on)) }
+
+        /** The zone a layer is drawn in or out of (P41.2.3), `null` to take it away. */
+        fun setZone(
+            id: String,
+            zone: ZoneCondition?,
+        ) = mutableState.update { it.withStack(it.stack.setZone(id, zone)) }
 
         fun setBulletinOpacity(
             id: String,

@@ -26,6 +26,7 @@ enum class ZoneKind(
  * The zone a layer is drawn in, or out of (P41.2, spec § 6, `LayerConfig.displayZone`): [ids] of countries or massifs
  * (several possible), or the id of one Croquis zone with a copy of its contour ([form]): a zone deleted from Croquis,
  * or given away with a favorite, keeps its effect. [inside]: « Seulement en … » (true) or « Partout sauf en … ».
+ * [name]: the name of a Croquis zone when it was chosen (« Croquis du 8 déc. · zone 1 »), kept with its copy.
  */
 @Serializable
 data class ZoneCondition(
@@ -33,6 +34,7 @@ data class ZoneCondition(
     val ids: List<String>,
     val inside: Boolean = true,
     val form: ZoneForm? = null,
+    val name: String? = null,
 ) {
     /** What the tile URL carries (§ 4.2): the form's id with the version of its copy, so a new contour is a new URL. */
     fun ref(): ZoneRef =

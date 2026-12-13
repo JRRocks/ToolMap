@@ -2531,3 +2531,60 @@ La mention sous l'onglet Pays de la feuille vient avec elle (P41.2.3, aperçu `1
   erreur de version.
 
 Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1, P41.2.2 sans la mention de « À propos », réponse « Pente 22 » (commit de cette section)
+
+## 56. Code, 2026-12-13 : P41.2.3, feuille « Zone du calque »
+
+**Fait** : dans « Conditions d'affichage », « + Ajouter une condition » propose **Zone** (« pays, massif ou zone de
+Croquis ») ; elle ouvre la feuille **« Zone du calque »** à la place du panneau (aperçus `12-zone-pays`,
+`12-zone-massif`, `13-zone-forme`, validés). Dedans | Dehors, « appliqué tout de suite » ; onglets Pays (recherche
+sans accents, cases, « Contours des pays : © contributeurs OpenStreetMap (ODbL) »), Massif (« France ·
+Météo-France », les 35 massifs ; « Contours des massifs : EAWS (CC0) ») et Croquis (zones fermées de Croquis, une à
+la fois, son contour dessiné sur la carte avec son motif tant que la feuille est ouverte). ← et Retour reviennent au
+panneau ; décocher le dernier choix retire la zone. Dans le panneau, une ligne **Zone** (pastille « Suisse »,
+« Hors de Suisse », « Hors d'Italie », « Hors du Mont-Blanc », ou le nom de la zone de Croquis) ; la ligne de la
+carte dans la fiche dit « Pentes dès 30° · Hors de Suisse », la phrase « … hors de la zone Suisse ».
+
+Comparaisons aperçu validé / code (rendus par le code de l'application, 2 px par dp) :
+`rendus/56-zone-pays.png`, `rendus/56-zone-massif.png`, `rendus/56-zone-forme.png` ; ligne du panneau :
+`rendus/56-ligne-zone.png`. La capture de l'émulateur est celle du contrôle de la CI (écran de carte au lancement).
+
+**Écarts, sans question** :
+
+- Massif : « Suisse · SLF (2e étape) » est un titre grisé seul ; l'aperçu montre dessous une ligne grisée
+  (« Bas-Valais, partie ouest ») : les noms des massifs suisses arrivent avec leurs bulletins (P41.1.9). Sans elle, la
+  feuille garde la hauteur de l'onglet Pays (440 dp au plus) au lieu des ≈ 480 dp de l'aperçu.
+- Massif : les massifs dans l'ordre de leur numéro (Chablais, Aravis, Mont-Blanc…) ; l'aperçu, en exemple, montrait
+  Chablais, Mont-Blanc, Beaufortain.
+- Croquis : une zone retirée de Croquis garde son effet (copie du contour) ; son contour se dessine alors en turquoise,
+  faute de motif à reprendre.
+- Le fichier des pays passe en version 2 : l'index donne le rectangle de chaque pays (pays proches trouvés sans lire
+  leurs contours) : 1 984 090 octets, +4 046.
+- Comme la pente, la zone ne s'applique pas encore sous un calque en mode de fusion ni à l'impression.
+
+**Question pour l'utilisateur, non bloquante** (ordre des pays ; recommandation : a) : l'aperçu `12-zone-pays`
+montrait, en exemple, France, Italie, Suisse, Liechtenstein. Le code range :
+- **a (recommandé, codé)** : les pays cochés, puis ceux à moins de 300 km du centre de la carte, du plus proche au plus
+  loin, puis tous les autres par ordre alphabétique (au-dessus du Valais : Suisse, Italie, France, Allemagne…) ;
+- **b** : les cochés, puis tous par ordre alphabétique ;
+- **c** : tous par ordre alphabétique, cochés compris.
+
+**Question pour l'utilisateur, non bloquante** (ligne Zone du panneau ; recommandation : a) : aucun aperçu validé ne
+montrait la ligne elle-même. Elle est faite comme « Neige du bulletin » : nom, pastille à crayon (la toucher rouvre
+la feuille), ✕, placée après Orientation (`rendus/56-ligne-zone.png`). « Zone » choisie dans le menu ouvre la feuille
+directement ; la ligne n'apparaît qu'au premier choix.
+- **a (recommandé, codé)** : ainsi ;
+- **b** : une ligne avec la phrase « Seulement en Suisse » / « Partout sauf en Suisse » sous la pastille ;
+- **c** : autre, à donner.
+
+**Vérifié** :
+
+- `ZoneSheetTest` (6/0) : un pays coché ou décoché change la carte tout de suite, Dehors garde les pays, le dernier
+  décoché retire la zone, Dehors reste pour le choix suivant ; « cote d » trouve « Côte d'Ivoire » ; massifs groupés
+  par service ; la zone de Croquis copiée avec son contour et son nom ; pastilles et ligne de la fiche ; la ligne Zone
+  du panneau rouvre la feuille et son ✕ retire la zone.
+- `CountryMapTest` (7/0) : à Sion, Suisse, Italie puis France en tête, Allemagne, Autriche et Liechtenstein à moins
+  de 300 km, pas l'Espagne ; à Chamonix, la France d'abord ; noms français et recherche sans accents.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert (2 597 tests, 0 échec) ;
+  `CI=true ./gradlew help` sans erreur de version. APK de debug 0.4.432 : 85 621 648 octets (+46 076).
+
+Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.3 sans la mention de « À propos », réponse « Pente 22 » (commit de cette section)
