@@ -214,6 +214,8 @@ import fr.toolmap.sketch.SketchRow
 import fr.toolmap.sketch.SketchSpacePanel
 import fr.toolmap.sketch.SketchTool
 import fr.toolmap.sketch.SketchViewModel
+import fr.toolmap.smsshare.SharePositionViewModel
+import fr.toolmap.smsshare.SharedFix
 import fr.toolmap.sources.ImportDialog
 import fr.toolmap.tracks.TappedItemSheet
 import fr.toolmap.tracks.TrackSharing
@@ -288,6 +290,9 @@ fun MapScreen(
     received: ReceivedViewModel? = null,
     /** « Chercher « mots » » of a text without position: « Recherche » with those words, nothing sent yet. */
     onSearchWords: (String) -> Unit = {},
+    /** « Partager ma position » (P41.9.3): the position of the GPS given to its screen while it is open. */
+    sharePosition: SharePositionViewModel? = null,
+    onOpenSharePosition: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -564,27 +569,9 @@ fun MapScreen(
     LaunchedEffect(controller.isReady, trackCursor, drawCursor) {
         if (controller.isReady) controller.showCursor(drawCursor ?: trackCursor)
     }
-    // The provisional markers of a received text, and the map on them (P41.10.4); the selected one when chosen in the list.
-    LaunchedEffect(controller.isReady, receivedText?.serial) {
-        if (!controller.isReady) return@LaunchedEffect
-        val positions = receivedText?.found?.positions.orEmpty()
-        controller.showReceived(ReceivedLayers.geoJson(positions))
-        if (positions.isNotEmpty()) {
-            controller.fitBounds(
-                positions.minOf { it.lat },
-                positions.minOf { it.lon },
-                positions.maxOf { it.lat },
-                positions.maxOf { it.lon },
-            )
-        }
-    }
-    LaunchedEffect(controller.isReady, receivedText?.serial, receivedText?.selected) {
-        val text = receivedText ?: return@LaunchedEffect
-        val p = text.selected?.let { text.found.positions.getOrNull(it) }
-        if (controller.isReady && p != null && text.found.positions.size > 1) {
-            controller.fitBounds(p.lat, p.lon, p.lat, p.lon)
-        }
-    }
+
+    SharePositionFeed(covered, sharePosition, controller, altitude)
+    ReceivedMarkers(controller, receivedText)
     LaunchedEffect(controller.isReady, mapRequest) {
         val request = mapRequest
         if (controller.isReady && request != null) {
@@ -1035,6 +1022,12 @@ fun MapScreen(
             controller.disableLocation(northOffset)
         }
     }
+    // « Activer la position » of « Partager ma position » (P41.9.3): the position on, the map left where it is.
+    LaunchedEffect(sharePosition) {
+        sharePosition?.locationRequests?.drop(1)?.collect {
+            withLocationPermission { controller.applyLocationMode(LocationMode.FREE) }
+        }
+    }
     // « La carte suit » (R4): the four ways to follow, the position turned on first when it is off.
     val onFollow: (FollowChoice) -> Unit = { choice ->
         withLocationPermission {
@@ -1144,9 +1137,7 @@ fun MapScreen(
     // printing, saving an area, or while the screen is locked.
     val pointMenuAllowed =
         !locked && !drawUi.active && !measureUi.active && !printUi.active && mapsPage != MapsPage.SAVE_AREA
-    val pointShareTitle = stringResource(R.string.point_share)
     val pointCopiedText = stringResource(R.string.point_copied)
-    val positionShareTitle = stringResource(R.string.position_box_share)
     val pointChooserTitle = stringResource(R.string.point_open_title)
     val pointNoAppMessage = stringResource(R.string.point_open_none)
     LaunchedEffect(pointMenuAllowed) {
@@ -1696,10 +1687,6 @@ fun MapScreen(
                             copyToClipboard(context, text)
                             scope.launch { snackbar.showSnackbar(pointCopiedText) }
                         },
-                        onShare = { text ->
-                            pointMenu = false
-                            shareText(context, pointShareTitle, text)
-                        },
                         onOpenWith = {
                             pointMenu = false
                             val c = controller.liveCamera
@@ -1766,7 +1753,14 @@ fun MapScreen(
                                         copyToClipboard(context, text)
                                         scope.launch { snackbar.showSnackbar(pointCopiedText) }
                                     },
-                                    onShare = { text -> shareText(context, positionShareTitle, text) },
+                                    // « Partager ma position » (P41.9.3): the GPS position, not the centre shown.
+                                    onShare = { _ ->
+                                        sharePosition?.update(
+                                            sharedFix(controller, altitudeStatus),
+                                            locationOff = !controller.locationOn,
+                                        )
+                                        onOpenSharePosition()
+                                    },
                                     onNextFormat = {
                                         vm.updateSettings {
                                             it.copy(coordinates = nextCoordinateSystem(it.coordinates))
@@ -2437,45 +2431,16 @@ fun MapScreen(
                 profileOf = tracks::profileOf,
             )
         }
-        val receivedNow = receivedText
-        if (receivedNow != null && received != null && waypointDraft == null && !goToUi.previewing) {
-            ReceivedOverlay(
-                received = receivedNow,
+        if (received != null && waypointDraft == null && !goToUi.previewing) {
+            ReceivedHost(
+                received = received,
+                text = receivedText,
                 from = navPosition?.let { it.lat to it.lon } ?: controller.lastPosition(),
-                terrainElevation = tracks::terrainElevation,
-                onSelect = received::select,
-                onGoTo = { target ->
-                    received.dismiss()
-                    navigation.askTarget(target)
-                },
-                onSave = { prefill ->
-                    waypointDraft = WaypointDraft(null, prefill.lat to prefill.lon, prefill)
-                },
-                onSaveAll = { waypoints ->
-                    received.dismiss()
-                    waypoints.forEach { tracks.saveWaypoint(null, it) }
-                    scope.launch {
-                        snackbar.showSnackbar(
-                            resources.getQuantityString(R.plurals.received_saved_all, waypoints.size, waypoints.size),
-                        )
-                    }
-                },
-                onCopy = { p ->
-                    copyToClipboard(context, formats.position(p.lat, p.lon).text)
-                    scope.launch { snackbar.showSnackbar(pointCopiedText) }
-                },
-                onOpenWith = { p ->
-                    openPoint(context, p.lat, p.lon, null, pointChooserTitle, pointNoAppMessage)
-                },
-                onOpenLink = { link ->
-                    received.dismiss()
-                    openLink(context, link)
-                },
-                onSearch = { words ->
-                    received.dismiss()
-                    onSearchWords(words)
-                },
-                onDismiss = received::dismiss,
+                tracks = tracks,
+                navigation = navigation,
+                snackbar = snackbar,
+                onSave = { prefill -> waypointDraft = WaypointDraft(null, prefill.lat to prefill.lon, prefill) },
+                onSearchWords = onSearchWords,
             )
         }
         if (showAltitude) {

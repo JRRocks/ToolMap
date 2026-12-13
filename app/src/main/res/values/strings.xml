@@ -2142,7 +2142,7 @@
   <!-- F6 : menu de la boîte Position (aperçu validé le 2026-10-20) -->
   <string name="position_box_menu">Ouvrir le menu de la position</string>
   <string name="position_box_copy">Copier les coordonnées</string>
-  <string name="position_box_share">Partager cette position</string>
+  <string name="position_box_share">Partager ma position</string>
   <string name="position_box_next_format">Format suivant</string>
   <string name="position_box_format_step">%1$s ▸ %2$s</string>
   <string name="position_off">Désactivée</string>
@@ -2564,4 +2564,32 @@
   <string name="received_short_link_any">Ce lien est raccourci : il ne contient pas la position. Il faut Internet pour l\'ouvrir.</string>
   <string name="received_open_link">Ouvrir le lien</string>
   <string name="received_search">Chercher « %1$s »</string>
+  <!-- P41.9.3: « Partager ma position » (docs/specs/sans-reseau.md § 3.2) -->
+  <string name="sms_share_title">Partager ma position</string>
+  <string name="sms_share_message">Message</string>
+  <string name="sms_share_link_hint">Position, altitude, précision et heure sont dans le lien : le destinataire le touche pour les voir.</string>
+  <plurals name="sms_share_length">
+    <item quantity="one">%1$d caractère</item>
+    <item quantity="many">%1$d caractères</item>
+    <item quantity="other">%1$d caractères</item>
+  </plurals>
+  <plurals name="sms_share_count">
+    <item quantity="one">%1$d SMS</item>
+    <item quantity="many">%1$d SMS</item>
+    <item quantity="other">%1$d SMS</item>
+  </plurals>
+  <string name="sms_share_to">Envoyer par SMS à</string>
+  <string name="sms_share_pick">Choisir dans les contacts</string>
+  <string name="sms_share_open_sms">Ouvrir l\'application SMS</string>
+  <string name="sms_share_send_last">Envoyer la dernière position connue (%1$s)</string>
+  <string name="sms_share_cost">Coût d\'un SMS selon votre forfait (souvent compris, sauf à l\'étranger).</string>
+  <string name="sms_share_other_app">Autre application</string>
+  <string name="sms_share_waiting">Position en attente…</string>
+  <string name="sms_share_location_off">Position désactivée</string>
+  <string name="sms_share_enable">Activer la position</string>
+  <string name="sms_share_age_seconds">il y a %1$d s</string>
+  <string name="sms_share_age_minutes">il y a %1$d min</string>
+  <string name="sms_share_sent_today">dernier envoi aujourd\'hui</string>
+  <string name="sms_share_sent_yesterday">dernier envoi hier</string>
+  <string name="sms_share_sent_day">dernier envoi le %1$s</string>
 </resources>

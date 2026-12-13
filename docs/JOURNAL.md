@@ -20,6 +20,26 @@
 
 ---
 
+## 2026-12-13 — Session P41 « sans réseau » (code, suite 2) — [P41.9.3] « Partager ma position » : le lien par l'application SMS
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : un seul « Partager ma position » dans la boîte de position, qui prépare le SMS (`docs/specs/sans-reseau.md` § 3.1, aperçu validé `n12-2b`, question 19/23 A).
+- **Copies** : suite de l'entrée précédente (0.4.803 poussée) ; Drive et poste local hors d'atteinte d'une session cloud.
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** :
+  - Écran « Partager ma position » (`smsshare/`) : carte de la position (coordonnées, « ± 5 m · alt. 1824 m · GPS + baromètre · il y a 20 s », « Position en attente… » après 2 min, « Position désactivée » et « Activer la position »), « Message » (le lien de la page, 70 caractères · 1 SMS), « Envoyer par SMS à » : destinataires récents cochables (numéro masqué « 06 •• •• •• 78 », dernier envoi ; appui long : oublier), « Choisir dans les contacts » (sélecteur du système, aucune permission de lecture des contacts) ; « Ouvrir l'application SMS » (texte prêt, rien ne part sans l'utilisateur ; « Envoyer la dernière position connue (il y a 12 min) » quand la position est ancienne), coût du SMS, « Autre application ».
+  - `SmsRecipients` (`:core`) : 8 destinataires au plus, gardés sur le téléphone seulement, plus récent en tête.
+  - « Partager » retiré du menu du point central (une seule entrée, question 19 A).
+  - Correction de P41.10.5 : la CI du commit `840beb7` était rouge, la liste de trois positions s'ouvrait à mi-hauteur sur l'émulateur et cachait « Tout enregistrer » (`received-intents.sh`) ; elle s'ouvre maintenant en entier, comme sur `a4-4a`.
+  - Code du partage et de la position reçue sorti de `MapScreen` vers `map/MapReceived.kt` (limite de taille d'une méthode de la JVM).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** :
+  - `./gradlew :core:test --tests '*SmsRecipientsTest*'` : vert (masque, ajout, ordre, limite, aller-retour du format, `smsto:`).
+  - `./gradlew :app:testDebugUnitTest --tests '*SharePositionScreenTest*' --tests '*CenterPointTest*' --tests '*CenterQuickMenuRenderTest*'` : verts.
+  - Rendus Robolectric jour et nuit comparés à `n12-2b` : `img/code-partager-ma-position.png`, `img/code-partager-ma-position-sombre.png` (bouton SMS grisé : pas d'application SMS dans Robolectric).
+  - `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : aucun SMS réel envoyé pendant les essais.
+- **Prochaine étape recommandée** : P41.9.4 (« Serveur injoignable »), P41.9.5 (alerte par SMS).
+
 ## 2026-12-13 — Session P41 « sans réseau » (code, suite) — [P41.10.4, P41.10.5, P41.9.2, P41.11.1] Une position reçue ouvre la carte et sa fiche, page du lien par SMS, codec MeshCore
 - **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commits de cette entrée.
 - **Objectif** : les portes d'entrée d'une position venue d'une autre application et ce qu'elle montre sur la carte (`docs/specs/sans-reseau.md` § 2.1, § 2.3, aperçus validés `a4-3a`, `n12-5`, `a4-4a`, `a4-4b`).

@@ -821,6 +821,13 @@ class MapController(
         return map?.locationComponent?.lastKnownLocation?.let { it.latitude to it.longitude }
     }
 
+    /** The last fix of the marker while the real-time position is on (accuracy, time), or null (P41.9.3). */
+    @SuppressLint("MissingPermission")
+    fun lastLocation(): android.location.Location? {
+        if (!locationOn || !locationActivated) return null
+        return map?.locationComponent?.lastKnownLocation
+    }
+
     /**
      * Turns the position off (« Position en temps réel », P11.9): the marker stops and the camera no longer follows it.
      * The track recorder and the sharing have their own location and carry on. An explorer mode that was on ends too:

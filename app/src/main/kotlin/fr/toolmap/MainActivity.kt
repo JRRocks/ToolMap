@@ -113,6 +113,8 @@ import fr.toolmap.share.ShareScreen
 import fr.toolmap.share.ShareService
 import fr.toolmap.share.ShareViewModel
 import fr.toolmap.sketch.SketchViewModel
+import fr.toolmap.smsshare.SharePositionScreen
+import fr.toolmap.smsshare.SharePositionViewModel
 import fr.toolmap.sources.UriReader
 import fr.toolmap.storage.StorageMoveActivity
 import fr.toolmap.storage.StorageScreen
@@ -162,6 +164,9 @@ private enum class Screen {
 
     /** « Nouvelle opération » (P39.8). */
     OPERATION_NEW,
+
+    /** « Partager ma position » (P41.9.3). */
+    SHARE_POSITION,
 }
 
 @AndroidEntryPoint
@@ -199,6 +204,7 @@ class MainActivity : ComponentActivity() {
     private val mapsViewModel: MapsViewModel by viewModels()
     private val tracksViewModel: TracksViewModel by viewModels()
     private val receivedViewModel: ReceivedViewModel by viewModels()
+    private val sharePositionViewModel: SharePositionViewModel by viewModels()
     private val drawViewModel: DrawViewModel by viewModels()
     private val sketchViewModel: SketchViewModel by viewModels()
     private val recordingViewModel: RecordingViewModel by viewModels()
@@ -485,6 +491,11 @@ class MainActivity : ComponentActivity() {
                                         searchViewModel.onQueryChange(words)
                                         open(Screen.SEARCH)
                                     },
+                                    sharePosition = sharePositionViewModel,
+                                    onOpenSharePosition = {
+                                        sharePositionViewModel.open()
+                                        open(Screen.SHARE_POSITION)
+                                    },
                                 )
                             }
                             if (covered) {
@@ -593,6 +604,10 @@ class MainActivity : ComponentActivity() {
 
                                         Screen.ABOUT -> {
                                             AboutScreen(onBack = ::back, section = helpSection)
+                                        }
+
+                                        Screen.SHARE_POSITION -> {
+                                            SharePositionScreen(vm = sharePositionViewModel, onBack = ::back)
                                         }
 
                                         Screen.SHARE_APP -> {
