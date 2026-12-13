@@ -12,6 +12,7 @@ import fr.toolmap.navigate.AndroidGoToPlatform
 import fr.toolmap.navigate.GoToController
 import fr.toolmap.navigate.GoToPlatform
 import fr.toolmap.record.LocationSource
+import fr.toolmap.record.WalkPace
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -34,6 +35,8 @@ object GoToModule {
         brouter: BRouterEngine,
         settings: SettingsStore,
         platform: GoToPlatform,
+        walkPace: WalkPace,
     ): GoToController =
         GoToController(location, brouter, settings, platform, CoroutineScope(SupervisorJob() + Dispatchers.Default))
+            .also { controller -> controller.pace = { walkPace.model.value } }
 }

@@ -1,6 +1,7 @@
 package fr.toolmap.core.sortie
 
 import fr.toolmap.core.record.TrackActivity
+import fr.toolmap.core.track.TrackStats
 import fr.toolmap.core.track.TrackStatsCalculator
 
 /**
@@ -89,3 +90,10 @@ data class PaceModel(
         val DIN = PaceModel()
     }
 }
+
+/**
+ * The walking time of a measured line at this pace: the one figure of every screen that times a walk (start sheet and
+ * pill of « Aller vers », route summary, track sheet), so that two screens never give two times for the same line.
+ */
+fun PaceModel.walkMillis(stats: TrackStats): Long =
+    walkMillis(stats.distance2dMeters, stats.ascentMeters, stats.descentMeters)

@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import fr.toolmap.core.route.RoutePoi
+import fr.toolmap.core.sortie.PaceModel
 import fr.toolmap.data.elevation.ElevationCompleter
 import fr.toolmap.data.elevation.ElevationTiles
 import fr.toolmap.data.routing.BRouterEngine
@@ -75,7 +76,9 @@ class ToolPanelsTest {
     private fun drawVm(): DrawViewModel {
         val app = RuntimeEnvironment.getApplication()
         val terrain = ElevationCompleter(ElevationTiles { _, _, _ -> null })
-        return DrawViewModel(repo, BRouterEngine(app), SettingsStore(File(app.filesDir, "settings.json")), terrain)
+        return DrawViewModel(repo, BRouterEngine(app), SettingsStore(File(app.filesDir, "settings.json")), terrain) {
+            PaceModel.DIN
+        }
     }
 
     @Test

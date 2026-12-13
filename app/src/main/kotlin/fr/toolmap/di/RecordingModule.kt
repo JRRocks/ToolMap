@@ -9,6 +9,7 @@ import dagger.hilt.components.SingletonComponent
 import fr.toolmap.R
 import fr.toolmap.altitude.AltitudeAwareLocationSource
 import fr.toolmap.core.sortie.PaceCandidate
+import fr.toolmap.core.sortie.PaceModel
 import fr.toolmap.core.track.NameDates
 import fr.toolmap.data.altitude.AltitudeService
 import fr.toolmap.data.settings.SettingsStore
@@ -19,6 +20,7 @@ import fr.toolmap.record.AndroidLocationSource
 import fr.toolmap.record.LocationSource
 import fr.toolmap.record.PaceController
 import fr.toolmap.record.RecordingController
+import fr.toolmap.record.WalkPace
 import kotlinx.coroutines.flow.first
 import java.io.File
 import javax.inject.Singleton
@@ -80,4 +82,17 @@ object RecordingModule {
         tracks: TrackRepository,
         recording: RecordingController,
     ): PaceController = PaceController(pace, tracks, recording)
+
+    @Provides
+    @Singleton
+    fun walkPace(
+        pace: PaceRepository,
+        settings: SettingsStore,
+        recording: RecordingController,
+        tracks: TrackRepository,
+    ): WalkPace = WalkPace(pace, settings, recording, tracks)
+
+    /** The walking pace of the moment, for a view model that reads it when it computes ([WalkPace.model]). */
+    @Provides
+    fun paceModel(walkPace: WalkPace): PaceModel = walkPace.model.value
 }

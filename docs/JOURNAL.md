@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-13 — Session code p41-sortie — [P41.6.5] L'allure apprise dans tous les temps de marche
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : que chaque temps de marche affiché (feuille « Aller vers », pastille de suivi, résumé d'un itinéraire dessiné, fiche d'une trace ou d'un itinéraire enregistré) vienne de l'allure apprise sur les traces, avec le réglage « Allure de marche » (Apprise / Règle DIN) dans Réglages ▸ Repères, selon les aperçus 1d, 3b et 9c validés.
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.702 (80fabca, CI verte) ; pas de Drive ni de poste local.
+- **Réalisé** : `PaceModel.walkMillis(TrackStats)` ; `GoToRules.pace`, `RouteSummary.of(…, pace)`, `SavedRouteInfo.of(…, pace)` (DIN par défaut : les anciens appels ne changent pas) ; `WalkPace` (app) combine `pace.json`, le réglage `goToPace` et le facteur du jour (trace en cours, recalculé chaque minute) en un `PaceModel` du groupe randonnée, donné à l'écran par `LocalWalkPace` et aux contrôleurs par Hilt ; réglage `PlacemarkSettings.goToPace` (`LEARNED` par défaut, les anciens réglages se lisent ainsi) ; durées insécables (espaces fines « 2 h 07 », « 1 min 40 ») dans la pastille et le compte à rebours, pour la police agrandie.
+- **Décisions (ADR)** : aucune nouvelle (ADR-190, ADR-194).
+- **Tests / vérifications** : `WalkTimeAgreementTest` (3 tests : même temps par Aller vers, résumé et trace, appris et DIN ; DIN égale l'ancien calcul ; format insécable ; anciens réglages lus en « Apprise »), `GoToTest` mis à jour, rendus `OutingSceneRenderTest` `codePill`, `codePillLargestFont` (police à 200 %), `codeStartSheet`, `codeMarks` comparés aux aperçus (`docs/previews/p41-sortie/code/`). `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : voir le rapport § 22.
+- **Problèmes / dette technique** : le texte du repli DIN n'a pas de place dans les aperçus de P41.6.5 (proposé dans la feuille de P41.6.7) ; l'heure d'arrivée de la pastille vient avec P41.6.6.
+- **Prochaine étape recommandée** : P41.6.6 (ligne de retour et bande de l'heure de demi-tour).
+
 ## 2026-12-13 — Session code p41-sortie — [P41.6.4] Outil d'essai : l'allure apprise et l'heure de demi-tour lues par dumpsys
 - **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
 - **Objectif** : donner à la session maître un moyen de contrôler les calculs de P41.6 sur l'émulateur avant leurs écrans (demande de la session maître après son essai de e1062a7 : « ajoute une ligne de journal ou une commande dumpsys (DEV_TOOLS) qui donne l'allure apprise et l'heure de demi-tour »).

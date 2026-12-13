@@ -124,7 +124,7 @@ internal fun mainLine(ui: GoToUi): String {
             listOfNotNull(
                 stringResource(R.string.goto_by_ways_left, fmt.distance(progress.remainingMeters)),
                 progress.remainingAscentMeters?.let { stringResource(R.string.goto_ascent, fmt.elevation(it)) },
-                progress.remainingMillis?.let { TrackFormat.duration(it) },
+                progress.remainingMillis?.let { TrackFormat.duration(it, unbroken = true) },
             ).joinToString(" · ")
         }
 

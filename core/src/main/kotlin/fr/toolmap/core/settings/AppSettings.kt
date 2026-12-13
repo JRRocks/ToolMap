@@ -216,6 +216,10 @@ data class MapCanvasSettings(
 @Serializable
 enum class RoutingNoData { LEG_BY_HAND, ALL_BY_HAND }
 
+/** The walking pace of every walking time (P41.6.5, docs/specs/sortie.md § 2.2): learned on my tracks, or DIN 33466. */
+@Serializable
+enum class WalkPaceChoice { LEARNED, DIN }
+
 /** The placemarks: paths, waypoints and icons drawn on the map (AlpineQuest's « Placemarks »). */
 @Serializable
 data class PlacemarkSettings(
@@ -246,6 +250,8 @@ data class PlacemarkSettings(
     val goToRouted: Boolean = true,
     /** BRouter profile of « Aller vers un point ». */
     val goToProfile: String = RoutingProfiles.HIKING,
+    /** The pace of the walking times (« Allure de marche », under « Profil »): the profile chooses the way, this the times. */
+    val goToPace: WalkPaceChoice = WalkPaceChoice.LEARNED,
     /** Minutes between two computations of the way to the target (one of [GoToRules.INTERVAL_MINUTES]). */
     val goToIntervalMinutes: Int = 2,
     /** Meters off the way that have it computed again at once (one of [GoToRules.OFF_ROUTE_METERS]). */

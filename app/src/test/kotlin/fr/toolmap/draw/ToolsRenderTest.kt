@@ -18,6 +18,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
+import fr.toolmap.core.sortie.PaceModel
 import fr.toolmap.data.elevation.ElevationCompleter
 import fr.toolmap.data.elevation.ElevationTiles
 import fr.toolmap.data.routing.BRouterEngine
@@ -108,7 +109,10 @@ class ToolsRenderTest {
         val out = folder()
         val app = RuntimeEnvironment.getApplication()
         val terrain = ElevationCompleter(ElevationTiles { _, _, _ -> null })
-        val vm = DrawViewModel(repo, BRouterEngine(app), SettingsStore(File(app.filesDir, "settings.json")), terrain)
+        val vm =
+            DrawViewModel(repo, BRouterEngine(app), SettingsStore(File(app.filesDir, "settings.json")), terrain) {
+                PaceModel.DIN
+            }
         vm.startNewRoute()
         // Five stops, by hand: BRouter is not installed under Robolectric.
         for (i in 0 until STOPS) {

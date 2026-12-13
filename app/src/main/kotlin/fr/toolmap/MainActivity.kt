@@ -22,6 +22,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -102,8 +103,10 @@ import fr.toolmap.p2p.FirebaseRelayFactory
 import fr.toolmap.perf.EngineBench
 import fr.toolmap.perf.PerfIntent
 import fr.toolmap.print.PrintViewModel
+import fr.toolmap.record.LocalWalkPace
 import fr.toolmap.record.RecordingViewModel
 import fr.toolmap.record.SortieDump
+import fr.toolmap.record.WalkPace
 import fr.toolmap.search.SearchScreen
 import fr.toolmap.search.SearchViewModel
 import fr.toolmap.settings.SettingsScreen
@@ -202,6 +205,9 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var trackRepository: TrackRepository
 
+    @Inject
+    lateinit var walkPace: WalkPace
+
     private val viewModel: MapViewModel by viewModels()
     private val downloadViewModel: DownloadViewModel by viewModels()
     private val storageViewModel: StorageViewModel by viewModels()
@@ -276,8 +282,13 @@ class MainActivity : ComponentActivity() {
                 onDispose {}
             }
             val formats = Formats(settings)
+            val pace by walkPace.model.collectAsState()
             ToolMapTheme(darkTheme = dark, wallpaperColors = settings.wallpaperColors, gloves = settings.gloves) {
-                CompositionLocalProvider(LocalFormats provides formats, LocalAppSettings provides settings) {
+                CompositionLocalProvider(
+                    LocalFormats provides formats,
+                    LocalAppSettings provides settings,
+                    LocalWalkPace provides pace,
+                ) {
                     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         // The screens opened from the map, the shown one last: Back shows the one it was opened from.
                         var stack by rememberSaveable(stateSaver = ScreenStackSaver) {

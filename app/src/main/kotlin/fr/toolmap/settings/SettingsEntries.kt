@@ -41,6 +41,7 @@ import fr.toolmap.core.settings.SlopeUnit
 import fr.toolmap.core.settings.StorageLocation
 import fr.toolmap.core.settings.ThemeMode
 import fr.toolmap.core.settings.UnitSystem
+import fr.toolmap.core.settings.WalkPaceChoice
 import fr.toolmap.core.settings.ZoomStep
 import fr.toolmap.core.tiles.ScalingPolicy
 import fr.toolmap.draw.profileLabel
@@ -525,6 +526,36 @@ private fun goToEntries(
             selected = placemarks.goToProfile,
             label = { profileLabel(it) },
             onSelect = { v -> vm.update { it.copy(placemarks = it.placemarks.copy(goToProfile = v)) } },
+        ),
+        // The profile chooses the way, the pace gives the times (P41.6.5, image 9c of docs/previews/p41-sortie).
+        choiceEntry(
+            icon = SettingsIcons.Hiking,
+            title = R.string.settings_goto_pace,
+            options = WalkPaceChoice.entries,
+            selected = placemarks.goToPace,
+            label = {
+                stringResource(
+                    if (it ==
+                        WalkPaceChoice.LEARNED
+                    ) {
+                        R.string.settings_goto_pace_learned_choice
+                    } else {
+                        R.string.settings_goto_pace_din
+                    },
+                )
+            },
+            onSelect = { v -> vm.update { it.copy(placemarks = it.placemarks.copy(goToPace = v)) } },
+            value = {
+                stringResource(
+                    if (it ==
+                        WalkPaceChoice.LEARNED
+                    ) {
+                        R.string.settings_goto_pace_learned
+                    } else {
+                        R.string.settings_goto_pace_din
+                    },
+                )
+            },
         ),
         choiceEntry(
             icon = SettingsIcons.Replay,

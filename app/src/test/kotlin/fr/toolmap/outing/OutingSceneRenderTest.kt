@@ -66,6 +66,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -589,6 +590,53 @@ class OutingSceneRenderTest {
                 SettingRow(SettingsIcons.Hiking, "Allure de marche", subtitle = "Apprise sur mes traces")
             }
         }
+
+    // ---- Code (session de codage p41-sortie), set beside the validated previews -----------------------------------
+
+    /** 3b, code: the real pill of « Aller vers » (P41.6.5: the duration in one block), before the band of P41.6.6. */
+    @Test
+    fun codePill() = codePill("code-03b-pastille", fontScale = 1f)
+
+    /** The same at the largest font size of Android (200 %): the duration still in one block. */
+    @Test
+    fun codePillLargestFont() = codePill("code-03b-pastille-police-max", fontScale = 2f)
+
+    private fun codePill(
+        name: String,
+        fontScale: Float,
+    ) = shot(name, night = false) {
+        val density = LocalDensity.current
+        CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+            MapScene(map("noon"), CAMERA, gps(1511.0), recording(178, 5_200.0)) {
+                TargetHud(ui = goTo(tue(12, 5), "midi", 3_060.0, 421.0, 127), mapBearing = 0.0, onStop = {
+                }, onProfile = {})
+            }
+        }
+    }
+
+    /** 1d, code: the real start sheet (the figures at the learned pace come from GoTo, WalkTimeAgreementTest). */
+    @Test
+    fun codeStartSheet() = startSheet("code-01d-depart", minutes = 265)
+
+    /** 9c, code: the real « Réglages ▸ Repères » with « Allure de marche » under « Profil ». */
+    @Test
+    fun codeMarks() {
+        val out = folder()
+        val vm = SettingsViewModel(SettingsStore(File.createTempFile("settings", ".json").apply { delete() }))
+        vm.category = SettingsCategory.PLACEMARKS
+        rule.setContent {
+            val settings: AppSettings by vm.settings.collectAsState()
+            ToolMapTheme(darkTheme = false) {
+                CompositionLocalProvider(LocalAppSettings provides settings, LocalFormats provides Formats(settings)) {
+                    Page("12:05") { SettingsScreen(vm = vm, onBack = {}, onOpenBackup = {}, onOpenMultiZoom = {}) }
+                }
+            }
+        }
+        rule.waitForIdle()
+        rule.onNode(hasText("Bordures des repères")).performScrollTo()
+        rule.waitForIdle()
+        save(rule.onRoot().captureToImage(), out, "code-09c-reperes")
+    }
 
     // ---- P41.7 ------------------------------------------------------------------------------------------------------
 

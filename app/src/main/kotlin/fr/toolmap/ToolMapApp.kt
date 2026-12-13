@@ -20,6 +20,7 @@ import fr.toolmap.perf.EngineBench
 import fr.toolmap.problem.AppProblems
 import fr.toolmap.problem.ProblemUpload
 import fr.toolmap.record.PaceController
+import fr.toolmap.record.WalkPace
 import fr.toolmap.storage.TileStorages
 import okhttp3.OkHttpClient
 import org.maplibre.android.MapLibre
@@ -44,6 +45,10 @@ class ToolMapApp : Application() {
     /** Keeps the learned walking pace up to date (P41.6.2), in the main process. */
     @Inject
     lateinit var paceController: Lazy<PaceController>
+
+    /** The walking pace of the screens, today's rhythm included (P41.6.5). */
+    @Inject
+    lateinit var walkPace: Lazy<WalkPace>
 
     private var mapLibreReady = false
 
@@ -77,7 +82,10 @@ class ToolMapApp : Application() {
         if (TileLocation(filesDir).requestedMove() != null) return
         ensureMapLibre()
         migrateTileStorage()
-        if (CrashReporter.isMainProcess(this)) paceController.get().start()
+        if (CrashReporter.isMainProcess(this)) {
+            paceController.get().start()
+            walkPace.get().start()
+        }
     }
 
     /**

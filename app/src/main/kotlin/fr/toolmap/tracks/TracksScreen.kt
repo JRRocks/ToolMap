@@ -109,6 +109,7 @@ import fr.toolmap.data.tracks.WaypointEntity
 import fr.toolmap.map.MenuIcons
 import fr.toolmap.map.libraryCounts
 import fr.toolmap.maps.MapsIcons
+import fr.toolmap.record.LocalWalkPace
 import fr.toolmap.settings.SettingsIcons
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.ToolMapTopBar
@@ -1170,13 +1171,15 @@ private fun itemSubtitle(row: LibraryRow.Item): String {
 
         is LibraryRow.Route -> {
             val r = row.route
+            val pace = LocalWalkPace.current
             val time =
-                remember(r.pointsJson, r.extrasJson) {
+                remember(r.pointsJson, r.extrasJson, pace) {
                     r.extrasJson?.let {
                         SavedRouteInfo
                             .of(
                                 TrackJson.decodeWaypoints(r.pointsJson).map { TrackPoint(it.lat, it.lon, it.ele) },
                                 TrackJson.decodeExtras(it),
+                                pace,
                             ).summary
                     }
                 }

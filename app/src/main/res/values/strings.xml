@@ -760,6 +760,10 @@
   <string name="settings_goto_routed">Par les chemins (BRouter)</string>
   <string name="settings_goto_routed_hint">Sinon : à vol d\'oiseau, comme avant</string>
   <string name="settings_goto_profile">Profil</string>
+  <string name="settings_goto_pace">Allure de marche</string>
+  <string name="settings_goto_pace_learned">Apprise sur mes traces</string>
+  <string name="settings_goto_pace_learned_choice">Apprise</string>
+  <string name="settings_goto_pace_din">Règle DIN</string>
   <string name="settings_goto_interval">Recalculer toutes les</string>
   <string name="settings_goto_off_route">Recalculer si je m\'écarte de plus de</string>
   <string name="settings_goto_vibrate">Vibrer en quittant le chemin</string>
