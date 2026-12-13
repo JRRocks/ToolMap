@@ -471,13 +471,17 @@ class TracksViewModel
         fun saveWaypoint(
             id: Long?,
             waypoint: Waypoint,
+            /** A new waypoint goes in this folder (the library's sheet « Créer », P41.15.1). */
+            folderId: Long? = null,
+            /** `false` when the screen says it itself (with « Voir sur la carte » in the library). */
+            announce: Boolean = true,
             /** Called on the main thread with the id of the saved waypoint (the photos picked before it had one). */
             then: (Long) -> Unit = {},
         ) {
             viewModelScope.launch(Dispatchers.IO) {
-                val saved = id ?: repository.createWaypoint(waypoint)
+                val saved = id ?: repository.createWaypoint(waypoint, folderId)
                 if (id != null) repository.updateWaypoint(id, waypoint)
-                mutableMessages.tryEmit(UiMessage(R.string.waypoint_saved))
+                if (announce) mutableMessages.tryEmit(UiMessage(R.string.waypoint_saved))
                 withContext(Dispatchers.Main) { then(saved) }
             }
         }

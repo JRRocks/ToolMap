@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- P41.15.1: create from the library (docs/specs/library-create-purge.md § 1, previews 09-bibliotheque-*, 10-waypoint-*) -->
+  <string name="library_new">Nouveau</string>
+  <string name="library_create_title">Créer</string>
+  <string name="library_create_in">Créer dans « %1$s »</string>
+  <string name="library_create_in_folder">Créer dans ce dossier…</string>
+  <string name="library_new_waypoint">Nouveau waypoint</string>
+  <string name="library_new_waypoint_sub">À votre position ou au centre de la carte</string>
+  <string name="library_new_track">Nouveau tracé</string>
+  <string name="library_new_track_sub">Dessiné sur la carte</string>
+  <string name="library_new_route">Nouvel itinéraire</string>
+  <string name="library_new_route_sub">Calculé sur les chemins, étape par étape</string>
+  <string name="library_new_folder">Nouveau dossier</string>
+  <string name="library_new_folder_sub">Pour ranger traces et waypoints</string>
+  <string name="library_saved_show">Voir sur la carte</string>
+  <string name="waypoint_origin_position">Votre position · ± %1$s</string>
+  <string name="waypoint_origin_position_plain">Votre position</string>
+  <string name="waypoint_origin_center">Centre de la carte</string>
+  <string name="waypoint_origin_swap">Changer : votre position ou le centre de la carte</string>
+</resources>

@@ -324,6 +324,20 @@ class TracksViewModelTest {
     }
 
     @Test
+    fun `a waypoint created in a folder of the library stays in it, and the library says it itself`() {
+        val folder = runBlocking { requireNotNull(repository.createFolder(null, "cerknicko-jezero")) }
+        var saved: Long? = null
+        vm.saveWaypoint(null, Waypoint(45.5, 6.5, name = "Waypoint 1"), folderId = folder, announce = false) {
+            saved = it
+        }
+        eventually("created") { saved != null }
+        val waypoint = runBlocking { repository.library.first().waypoints.single() }
+        assertEquals(saved, waypoint.id)
+        assertEquals(folder, waypoint.folderId)
+        assertTrue(messages.none { it.resId == R.string.waypoint_saved })
+    }
+
+    @Test
     fun `Waypoint ici records at once, with the terrain altitude and the symbol of the last waypoint`() {
         // No waypoint yet: the default flag.
         val first = runBlocking { vm.quickWaypoint(45.5, 6.5, "Waypoint 1") }

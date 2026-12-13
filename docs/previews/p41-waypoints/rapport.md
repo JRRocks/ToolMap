@@ -1579,6 +1579,34 @@ Code prêt pour l'essai : P41.14.5 (bcda10a)
   Envoyer au groupe ▸ Envoyer ; sur l'autre, toucher le point : la photo et sa direction ; « Garder dans mes
   waypoints » : le waypoint garde la photo (fiche) et son symbole.
 
+### P41.15.1 — Créer depuis la bibliothèque
+
+- Bouton flottant « Nouveau » (étendu, pétrole, coins de 14 dp) sur « Traces et waypoints », liste vide comprise ; il
+  se replie en (+) quand la liste défile vers le bas et reprend « Nouveau » quand elle remonte ; la liste garde 88 dp
+  sous sa dernière ligne (148 dp le temps du message « Waypoint enregistré. »). Le bouton texte « + Nouveau dossier »
+  quitte le haut de la liste. Rendus `code/library-new.png` et `code/library-new-folded.png` à côté de
+  `img/09-bibliotheque-A.png` et `img/09-bibliotheque-A-replie.png` : conformes.
+- Feuille « Créer » (lignes de 64 dp) : Nouveau waypoint, Nouveau tracé, Nouvel itinéraire, Nouveau dossier, avec les
+  sous-titres du § 1. Rendu `code/library-create.png` à côté de `img/09-bibliotheque-A-creer.png` : conforme.
+- ⋮ d'un dossier : « Nouveau sous-dossier » devient « Créer dans ce dossier… », qui ouvre la feuille titrée
+  « Créer dans « Chartreuse » » ; le waypoint, le dossier, et la trace ou l'itinéraire dessinés sur la carte vont dans
+  ce dossier (`DrawViewModel` garde le dossier visé jusqu'à l'enregistrement). Rendus `code/library-folder-menu.png`,
+  `code/library-create-folder.png` à côté de `img/09-bibliotheque-dossier.png` et `img/09-bibliotheque-dossier-creer.png`.
+- Nouveau waypoint : dialogue par-dessus la liste, « Waypoint 1 » choisi ; votre position si le GPS en a une de moins
+  de 2 minutes, sinon le centre de la dernière vue de la carte ; puce « Votre position · ± 5 m » / « Centre de la
+  carte » sous les coordonnées, qui se touche pour passer de l'un à l'autre, l'altitude suit. Enregistrer laisse sur la
+  liste, l'élément déplié, en vue et surligné deux secondes (`secondaryContainer`), avec « Waypoint enregistré. » et
+  « Voir sur la carte ». Rendus `code/library-waypoint-position.png`, `code/library-waypoint-center.png` (la puce
+  touchée) à côté de `img/10-waypoint-liste.png` et `img/10-waypoint-liste-centre.png` : conformes.
+- Vérifié : `DrawViewModelTest` (une trace et un itinéraire commencés depuis un dossier y sont enregistrés),
+  `TracksViewModelTest` (un waypoint créé dans un dossier y reste), `LibraryCreateRenderTest`,
+  `./gradlew check assembleDebug` vert.
+- Écart, fait ainsi en attendant : sans position du GPS, la puce dit « Centre de la carte » sans l'icône d'échange
+  (il n'y a pas de position vers laquelle passer ; rendu `code/library-waypoint-no-position.png`).
+- À essayer sur l'émulateur (session maître) : Traces et waypoints ▸ Nouveau ▸ chaque ligne ; ⋮ d'un dossier ▸ Créer
+  dans ce dossier… ▸ Nouveau tracé, dessiner, enregistrer : la trace est dans le dossier ; Nouveau waypoint avec et
+  sans position, puce touchée, Enregistrer ▸ Voir sur la carte.
+
 Les trois états de « Direction de la photo » dessinés dans `img/02-direction-etats.png` : A « Réglée à la main »
 (icône de main, gris), B « Boussole à calibrer : faites des huit avec le téléphone » (icône `compass_calibration`,
 jaune foncé, comme le dit le § 5), C « Lue dans la photo » (icône d'image, gris) ; le reste du panneau ne change pas.

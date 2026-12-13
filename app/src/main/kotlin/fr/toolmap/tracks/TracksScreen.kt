@@ -51,6 +51,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -111,7 +112,9 @@ import fr.toolmap.data.tracks.WaypointEntity
 import fr.toolmap.map.MenuIcons
 import fr.toolmap.map.libraryCounts
 import fr.toolmap.maps.MapsIcons
+import fr.toolmap.photos.PhotoFix
 import fr.toolmap.photos.PhotoIcons
+import fr.toolmap.photos.PhotosViewModel
 import fr.toolmap.settings.SettingsIcons
 import fr.toolmap.share.ShareViewModel
 import fr.toolmap.ui.LocalFormats
@@ -124,6 +127,7 @@ import fr.toolmap.ui.theme.minTouchTarget
 import fr.toolmap.ui.theme.toolMap
 import fr.toolmap.waypoints.WaypointDialog
 import fr.toolmap.waypoints.WaypointIconBadge
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -353,6 +357,13 @@ fun TracksScreen(
     onGoTo: (Waypoint) -> Unit = {},
     /** The sharing with the group, for « Envoyer au groupe » of the sheet « Partager » of a waypoint (P41.14.6). */
     group: ShareViewModel? = null,
+    /** « Nouveau tracé » and « Nouvel itinéraire » of the sheet « Créer », in a folder or not (P41.15.1). */
+    onNewTrack: (Long?) -> Unit = {},
+    onNewRoute: (Long?) -> Unit = { onDrawRoute() },
+    /** The phone's last position, for a new waypoint (Q14 A). */
+    lastFix: () -> PhotoFix? = { null },
+    /** The photos of the waypoints, in the dialogs « Nouveau waypoint » and « Modifier… » (P41.14.2). */
+    photos: PhotosViewModel? = null,
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -375,8 +386,8 @@ fun TracksScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var selected by remember { mutableStateOf(emptySet<ItemRef>()) }
     val selecting = selected.isNotEmpty()
-    // « Modifier… » of a waypoint: the dialog of the map, over the list.
-    var editing by remember { mutableStateOf<Pair<Long, Waypoint>?>(null) }
+    // « Nouveau », « Créer dans ce dossier… » and « Modifier… » of a waypoint: their windows over the list (P41.15.1).
+    val creation = remember { LibraryCreateState() }
 
     LaunchedEffect(vm) {
         vm.messages.collect { snackbar.showSnackbar(resources.getString(it.resId, *it.args.toTypedArray())) }
@@ -493,6 +504,11 @@ fun TracksScreen(
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },
+        floatingActionButton = {
+            if (!selecting && library != null) {
+                LibraryNewButton(listState) { creation.sheet = CreateTarget(null, null) }
+            }
+        },
     ) { padding ->
         Column(Modifier.padding(padding).consumeWindowInsets(padding).safeDrawingPadding()) {
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -502,15 +518,6 @@ fun TracksScreen(
                 if (!searchOpen) EmptyLibrary(onImport = onImport, onDrawRoute = onDrawRoute)
             } else if (lib != null) {
                 ViewChips(view, onSort = vm::setLibrarySort, onFilter = vm::setLibraryFilter)
-                if (!selecting) {
-                    TextButton(
-                        onClick = { dialog = Dialog.NewFolder(null) },
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                    ) {
-                        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text(stringResource(R.string.tracks_new_folder), modifier = Modifier.padding(start = 6.dp))
-                    }
-                }
                 val list = remember(lib, expanded, view, query) { rows(lib, expanded, view, query) }
                 if (list.isEmpty()) {
                     Text(
@@ -523,10 +530,12 @@ fun TracksScreen(
                         style = MaterialTheme.typography.bodyLarge,
                     )
                 }
+                // Room under the last row for the button « Nouveau », and for the message above it while it shows.
+                val bottom = if (snackbar.currentSnackbarData != null) LIST_END_MESSAGE else LIST_END
                 LazyColumn(
                     Modifier.fillMaxSize(),
                     state = listState,
-                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 16.dp),
+                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = bottom),
                 ) {
                     itemsIndexed(list, key = { _, row -> row.key }) { index, row ->
                         // One white block for the whole list, a thin line between two rows (P29.0).
@@ -549,12 +558,14 @@ fun TracksScreen(
                                 onShowOnMap = onShowOnMap,
                                 onOpenOnMap = onOpenOnMap,
                                 onEditWaypoint = { id ->
-                                    scope.launch { vm.waypoint(id)?.let { editing = id to it } }
+                                    scope.launch { vm.waypoint(id)?.let { creation.editing = id to it } }
                                 },
+                                highlighted = row is LibraryRow.Item && row.ref == creation.highlighted,
                                 onDialog = { dialog = it },
                                 onExport = export,
                                 onExportKmz = exportKmz,
                                 onShare = share,
+                                onCreateIn = { creation.sheet = it },
                             )
                         }
                     }
@@ -563,25 +574,51 @@ fun TracksScreen(
         }
     }
 
-    editing?.let { (id, waypoint) ->
-        val unnamed = stringResource(R.string.tracks_unnamed)
-        WaypointDialog(
-            initial = waypoint,
-            start = waypoint.lat to waypoint.lon,
-            defaultName = waypoint.name ?: unnamed,
-            center = mapCenter,
-            terrainElevation = vm::terrainElevation,
-            onSave = {
-                editing = null
-                vm.saveWaypoint(id, it)
-            },
-            onSaveAndGo = {
-                editing = null
-                vm.saveWaypoint(id, it)
-                onGoTo(it)
-            },
-            onDismiss = { editing = null },
-        )
+    LibraryCreateWindows(
+        state = creation,
+        vm = vm,
+        photos = photos,
+        actions =
+            LibraryCreateActions(
+                lastFix = lastFix,
+                mapCenter = mapCenter,
+                onNewTrack = onNewTrack,
+                onNewRoute = onNewRoute,
+                onNewFolder = { dialog = Dialog.NewFolder(it) },
+                onCreated = { ref, w ->
+                    creation.highlighted = ref
+                    scope.launch {
+                        val shown =
+                            snackbar.showSnackbar(
+                                resources.getString(R.string.waypoint_saved),
+                                actionLabel = resources.getString(R.string.library_saved_show),
+                            )
+                        if (shown ==
+                            SnackbarResult.ActionPerformed
+                        ) {
+                            onOpenOnMap(ref, MapRequest(w.lat, w.lon, w.lat, w.lon))
+                        }
+                    }
+                },
+                onGoTo = onGoTo,
+                onOpenOnMap = onOpenOnMap,
+            ),
+    )
+    // The waypoint just created: its folder open, in view and marked a moment (preview `10-waypoint-enregistre.png`).
+    val highlighted = creation.highlighted
+    LaunchedEffect(highlighted) {
+        if (highlighted == null) return@LaunchedEffect
+        delay(HIGHLIGHT_MILLIS)
+        creation.highlighted = null
+    }
+    LaunchedEffect(highlighted, library) {
+        val lib = library ?: return@LaunchedEffect
+        val ref = highlighted ?: return@LaunchedEffect
+        val folder = lib.folderOf(ref)
+        if (folder != null && folder !in expanded) vm.expandFolder(folder)
+        val list = rows(lib, expanded, view, query)
+        val index = list.indexOfFirst { it is LibraryRow.Item && it.ref == ref }
+        if (index >= 0) listState.animateScrollToItem(index)
     }
 
     dialog?.let { d ->
@@ -873,13 +910,15 @@ private fun LibraryRowView(
     onExport: (TrackSelection, String?) -> Unit,
     onExportKmz: (TrackSelection, String?) -> Unit,
     onShare: (TrackSelection, String?) -> Unit,
+    highlighted: Boolean = false,
+    onCreateIn: (CreateTarget) -> Unit = {},
 ) {
     val unnamed = stringResource(R.string.tracks_unnamed)
     var menu by remember { mutableStateOf(false) }
     val indent = (row.depth * INDENT_DP).dp
     val selecting = selection != null
     val picked = row is LibraryRow.Item && selection?.contains(row.ref) == true
-    val background = if (picked) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
+    val background = if (picked || highlighted) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
 
     Row(
         modifier = Modifier.fillMaxWidth().background(background).padding(start = indent),
@@ -928,7 +967,7 @@ private fun LibraryRowView(
                         { menu = it },
                         listOf(
                             R.string.tracks_rename to { onDialog(Dialog.Rename(null, f.id, f.name)) },
-                            R.string.tracks_new_subfolder to { onDialog(Dialog.NewFolder(f.id)) },
+                            R.string.library_create_in_folder to { onCreateIn(CreateTarget(f.id, f.name)) },
                             R.string.tracks_move to { onDialog(Dialog.Move(null, f.id, f.name, f.parentId)) },
                             R.string.tracks_export to { onExport(folderSelection, f.name) },
                             R.string.tracks_export_kmz to { onExportKmz(folderSelection, f.name) },
@@ -1290,6 +1329,13 @@ private val DAY_MONTH = DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)
 private val DAY_MONTH_YEAR = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.FRENCH)
 
 private const val INDENT_DP = 20
+
+/** Room under the last row for the button « Nouveau » (88 dp), and for the message above it (148 dp, § 1). */
+private val LIST_END = 88.dp
+private val LIST_END_MESSAGE = 148.dp
+
+/** How long the waypoint just created stays marked. */
+private const val HIGHLIGHT_MILLIS = 2_000L
 private const val DIM_ALPHA = 0.45f
 private val ROW_MIN_HEIGHT = 56.dp
 private val MARK_SIZE = 32.dp

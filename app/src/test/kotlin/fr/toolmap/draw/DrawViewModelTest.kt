@@ -196,6 +196,32 @@ class DrawViewModelTest {
     }
 
     @Test
+    fun `a track or a route started from a folder of the library is saved in it`() {
+        val folder = runBlocking { requireNotNull(repo.createFolder(null, "cerknicko-jezero")) }
+        vm.startNewTrack(folder)
+        vm.addAt(45.0, 6.0)
+        vm.addAt(45.001, 6.0)
+        vm.save("Tour du lac")
+        waitFor("track stored") { repo.library.first().tracks.size == 1 }
+        waitFor("track in its folder") { repo.library.first().tracks.single().folderId == folder }
+        waitFor("editor closed") { !vm.ui.value.active }
+        vm.startNewRoute(folder)
+        vm.addAt(45.0, 6.0)
+        vm.addAt(45.01, 6.0)
+        vm.save("Vers le lac")
+        waitFor("route in its folder") { repo.library.first().routes.singleOrNull()?.folderId == folder }
+        waitFor("editor closed") { !vm.ui.value.active }
+        // The next one, started from the top, stays at the top.
+        vm.startNewTrack()
+        vm.addAt(45.0, 6.0)
+        vm.addAt(45.002, 6.0)
+        vm.save("Ailleurs")
+        waitFor("second track stored") { repo.library.first().tracks.size == 2 }
+        val other = runBlocking { repo.library.first().tracks.first { it.name == "Ailleurs" } }
+        assertNull(other.folderId)
+    }
+
+    @Test
     fun `editing a track with one segment saves over it and keeps the name and style`() {
         val id = runBlocking { repo.createTrack("Aller", listOf(walk(4)), PathStyle(colorArgb = 0xFF336699.toInt())) }
         vm.startEditTrack(id)

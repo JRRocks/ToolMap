@@ -56,6 +56,8 @@ import fr.toolmap.core.geo.ParsedCoordinate
 import fr.toolmap.core.track.Waypoint
 import fr.toolmap.core.track.WaypointPhoto
 import fr.toolmap.core.track.WaypointSymbols
+import fr.toolmap.map.MenuIcons
+import fr.toolmap.maps.MapsIcons
 import fr.toolmap.photos.DialogPhotoBlock
 import fr.toolmap.photos.PhotoIcons
 import fr.toolmap.settings.SettingsIcons
@@ -130,6 +132,8 @@ fun WaypointDialog(
     photos: List<WaypointPhoto>? = null,
     onAddPhoto: () -> Unit = {},
     onOpenPhoto: (Int) -> Unit = {},
+    /** A new waypoint of the library (P41.15.1, Q14 A): the chip under the position, which swaps it for the other. */
+    origin: WaypointOrigin? = null,
 ) {
     val creating = initial == null
     val fmt = LocalFormats.current
@@ -149,6 +153,7 @@ fun WaypointDialog(
         mutableStateOf(written(system, initial?.lat ?: start.first, initial?.lon ?: start.second))
     }
     var editing by remember { mutableStateOf(false) }
+    var atPosition by remember { mutableStateOf(origin?.position != null) }
     var altitude by remember { mutableStateOf(initial?.ele?.let { String.format(Locale.ROOT, "%.0f", it) }.orEmpty()) }
     // The altitude comes from the terrain until the user types one; only a new waypoint asks the terrain.
     var altitudeTyped by remember { mutableStateOf(!creating) }
@@ -303,6 +308,16 @@ fun WaypointDialog(
                             )
                         },
                         onEdit = { editing = true },
+                        origin =
+                            origin?.let { o ->
+                                {
+                                    OriginChip(o, atPosition) {
+                                        val there = if (atPosition) o.center else o.position ?: o.center
+                                        atPosition = !atPosition && o.position != null
+                                        coordinates = written(system, there.first, there.second)
+                                    }
+                                }
+                            },
                     )
                 }
                 if (photos != null && photos.isNotEmpty()) {
@@ -400,6 +415,7 @@ private fun PositionSummary(
     altitude: String,
     format: @Composable () -> Unit,
     onEdit: () -> Unit,
+    origin: (@Composable () -> Unit)? = null,
 ) {
     Column(
         modifier =
@@ -421,6 +437,7 @@ private fun PositionSummary(
             )
             format()
         }
+        origin?.invoke()
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(SettingsIcons.Terrain, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
@@ -433,6 +450,74 @@ private fun PositionSummary(
             IconButton(onClick = onEdit) {
                 Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.waypoint_edit_position))
             }
+        }
+    }
+}
+
+/**
+ * Where a new waypoint of the library starts (P41.15.1, Q14 A): [position], the phone's when it has one of less than
+ * two minutes (with its [accuracyMeters]), else [center], the last view of the map.
+ */
+class WaypointOrigin(
+    val position: Pair<Double, Double>?,
+    val accuracyMeters: Double?,
+    val center: Pair<Double, Double>,
+) {
+    /** Where the dialog opens. */
+    val start: Pair<Double, Double> get() = position ?: center
+}
+
+/** « Votre position · ± 5 m ⇄ » or « Centre de la carte ⇄ »: touching it swaps one for the other. */
+@Composable
+private fun OriginChip(
+    origin: WaypointOrigin,
+    atPosition: Boolean,
+    onSwap: () -> Unit,
+) {
+    val fmt = LocalFormats.current
+    val label =
+        when {
+            !atPosition -> {
+                stringResource(R.string.waypoint_origin_center)
+            }
+
+            origin.accuracyMeters != null -> {
+                stringResource(
+                    R.string.waypoint_origin_position,
+                    fmt.distance(origin.accuracyMeters),
+                )
+            }
+
+            else -> {
+                stringResource(R.string.waypoint_origin_position_plain)
+            }
+        }
+    val swappable = origin.position != null
+    val color = MaterialTheme.colorScheme.primary
+    Row(
+        Modifier
+            .padding(start = 26.dp, top = 2.dp, bottom = 2.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.secondaryContainer)
+            .clickable(
+                enabled = swappable,
+                onClickLabel = stringResource(R.string.waypoint_origin_swap),
+                onClick = onSwap,
+            )
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            if (atPosition) MenuIcons.MyLocation else MapsIcons.CropFree,
+            contentDescription = null,
+            tint = color,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(label, style = MaterialTheme.typography.labelLarge, color = color)
+        if (swappable) {
+            Spacer(Modifier.width(8.dp))
+            Icon(MenuIcons.SwapHoriz, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
         }
     }
 }

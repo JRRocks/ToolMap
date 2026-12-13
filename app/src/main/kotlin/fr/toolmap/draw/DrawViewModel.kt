@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.toolmap.R
 import fr.toolmap.core.geo.LonLat
+import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.route.AvoidZone
 import fr.toolmap.core.route.HandLegElevations
 import fr.toolmap.core.route.LegKey
@@ -254,7 +255,13 @@ class DrawViewModel
         /** The point of the route under the cursor of its elevation profile. */
         val cursor: StateFlow<TrackPoint?> = mutableCursor.asStateFlow()
 
-        fun startNewTrack() = begin(DrawTarget.NewTrack, emptyList())
+        /** The folder a new track or route goes in once saved: the library's « Créer dans ce dossier… » (P41.15.1). */
+        private var newInFolder: Long? = null
+
+        fun startNewTrack(folderId: Long? = null) {
+            begin(DrawTarget.NewTrack, emptyList())
+            newInFolder = folderId
+        }
 
         /** « Nouveau tracé » of the group (P27): drawn as a new track, then sent instead of saved. */
         fun startGroupTrack() = begin(DrawTarget.GroupTrack, emptyList())
@@ -262,7 +269,22 @@ class DrawViewModel
         /** The points of the track drawn for the group, as they will be sent. */
         fun groupPoints(): List<LonLat> = editor.points.map { LonLat(it.lon, it.lat) }
 
-        fun startNewRoute() = beginRoute(DrawTarget.NewRoute, RoutePlan())
+        fun startNewRoute(folderId: Long? = null) {
+            beginRoute(DrawTarget.NewRoute, RoutePlan())
+            newInFolder = folderId
+        }
+
+        /** Puts a line just created in the folder it was started from. */
+        private suspend fun intoFolder(ref: ItemRef) {
+            val folder = newInFolder ?: return
+            if (!repository.moveItem(
+                    ref,
+                    folder,
+                )
+            ) {
+                Problems.expected("draw.save.folder", IllegalStateException("folder gone"))
+            }
+        }
 
         fun startEditTrack(id: Long) {
             viewModelScope.launch {
@@ -1176,7 +1198,7 @@ class DrawViewModel
                             ItemRef(
                                 ItemKind.TRACK,
                                 repository.createTrack(name, listOf(points), PathStyle(colorArgb = defaultColor)),
-                            )
+                            ).also { intoFolder(it) }
                         }
 
                         is DrawTarget.Track -> {
@@ -1230,7 +1252,9 @@ class DrawViewModel
                         }
 
                         else -> {
-                            ItemRef(ItemKind.ROUTE, repository.createRoute(name, points, extras = extras))
+                            ItemRef(ItemKind.ROUTE, repository.createRoute(name, points, extras = extras)).also {
+                                intoFolder(it)
+                            }
                         }
                     }
                 mutableMessages.tryEmit(UiMessage(R.string.draw_saved))
@@ -1268,6 +1292,7 @@ class DrawViewModel
             movingPoiAt = null
             editor = PolylineEditor()
             pendingTrack = null
+            newInFolder = null
             mutableUi.value = DrawUi()
             mutableOverlay.value = null
             mutableCursor.value = null

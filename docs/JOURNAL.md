@@ -20,6 +20,23 @@
 
 ---
 
+## 2026-12-13 — Session 129 (suite) — [P41.15.1] Bibliothèque : créer un waypoint, un tracé, un itinéraire ou un dossier depuis la liste
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : créer depuis « Traces et waypoints » sans passer par la carte, au besoin dans un dossier.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Bouton flottant « Nouveau », replié en (+) quand la liste défile ; feuille « Créer » : waypoint, tracé, itinéraire, dossier.
+  - « Créer dans ce dossier… » remplace « Nouveau sous-dossier » ; ce qui est créé y va, trace et itinéraire dessinés compris.
+  - Nouveau waypoint à votre position (moins de 2 minutes) ou au centre de la carte, puce pour passer de l'un à l'autre.
+  - Après l'enregistrement : élément surligné, « Waypoint enregistré. » et « Voir sur la carte ».
+- **Aperçus validés** : `09-bibliotheque-A.png`, `09-bibliotheque-A-creer.png`, `09-bibliotheque-A-replie.png`, `09-bibliotheque-dossier.png`, `09-bibliotheque-dossier-creer.png`, `10-waypoint-liste.png`, `10-waypoint-liste-centre.png` (2026-12-09) ; rendus `code/library-*.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `DrawViewModelTest`, `TracksViewModelTest`, `LibraryCreateRenderTest` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : sans position, la puce « Centre de la carte » n'a pas d'icône d'échange.
+- **Prochaine étape recommandée** : P41.15.2 (effacer les tuiles d'une zone du stockage).
+
+---
+
 ## 2026-12-13 — Session 129 (suite) — [P41.14.6] Photos des waypoints : la photo part avec le point du groupe
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : envoyer au groupe un waypoint avec une photo réduite, la voir sur les autres téléphones et la garder.

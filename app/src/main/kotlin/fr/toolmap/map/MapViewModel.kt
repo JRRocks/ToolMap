@@ -31,6 +31,7 @@ import fr.toolmap.data.tiles.OfflineMode
 import fr.toolmap.data.tiles.TileStats
 import fr.toolmap.data.workspaces.WorkspaceStore
 import fr.toolmap.download.PendingZone
+import fr.toolmap.photos.PhotoFix
 import fr.toolmap.record.GnssSatellites
 import fr.toolmap.record.SatelliteCount
 import kotlinx.coroutines.Dispatchers
@@ -74,6 +75,12 @@ class MapViewModel
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(store.load().withoutRetiredMaps())
         val state: StateFlow<WorkState> = mutableState.asStateFlow()
+
+        /**
+         * The phone's last position on the map, given by the map screen while it is composed: the library's « Nouveau
+         * waypoint » starts there (P41.15.1, Q14 A).
+         */
+        var lastFix: () -> PhotoFix? = { null }
 
         /** The satellites seen and used by the GPS, while the map collects it (the GPS box, the positioning panel). */
         fun satellites(): Flow<SatelliteCount> = gnss.counts()

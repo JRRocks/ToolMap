@@ -657,6 +657,16 @@ class MainActivity : ComponentActivity() {
                                                 },
                                                 mapCenter = { viewModel.state.value.camera.let { it.lat to it.lon } },
                                                 group = shareViewModel,
+                                                onNewTrack = { folder ->
+                                                    drawViewModel.startNewTrack(folder)
+                                                    toMap()
+                                                },
+                                                onNewRoute = { folder ->
+                                                    drawViewModel.startNewRoute(folder)
+                                                    toMap()
+                                                },
+                                                lastFix = { viewModel.lastFix() },
+                                                photos = photosViewModel,
                                                 onGoTo = { w ->
                                                     // « Aller vers ce point »: the start sheet on the map (P30.3).
                                                     navigationViewModel.askTarget(

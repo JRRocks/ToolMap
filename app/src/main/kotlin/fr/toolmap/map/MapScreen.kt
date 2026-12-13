@@ -334,17 +334,24 @@ fun MapScreen(
     val targetPointName = stringResource(R.string.target_point_name)
 
     val controller = remember { MapController(context.applicationContext) }
-    val photoHost =
-        rememberPhotoHost(photos) {
-            controller.lastFix()?.let {
-                PhotoFix(
-                    it.latitude,
-                    it.longitude,
-                    if (it.hasAccuracy()) it.accuracy else Float.MAX_VALUE,
-                    (SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos) / 1_000_000,
-                )
+    val lastFix =
+        remember(controller) {
+            {
+                controller.lastFix()?.let {
+                    PhotoFix(
+                        it.latitude,
+                        it.longitude,
+                        if (it.hasAccuracy()) it.accuracy else Float.MAX_VALUE,
+                        (SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos) / 1_000_000,
+                    )
+                }
             }
         }
+    val photoHost = rememberPhotoHost(photos, lastFix)
+    DisposableEffect(lastFix) {
+        vm.lastFix = lastFix
+        onDispose { vm.lastFix = { null } }
+    }
     // The reference north « Nord de référence »: the map and the compass turn with it (P11.8). It is read where it is
     // used (P15.7): read here, the whole screen would be composed again at every frame of a camera move.
     val northSetting by rememberUpdatedState(appSettings.north)
