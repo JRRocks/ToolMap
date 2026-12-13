@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-13 — Session code p41-sortie — [P41.8.4] L'alarme du veilleur : sonnerie, plein écran, « Je m'en occupe », « Reporter 30 min »
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : à l'heure de retour plus la marge, faire sonner le téléphone du veilleur comme un réveil, en plein écran même verrouillé quand Android l'accorde, sinon par une notification insistante, avec « Je m'en occupe », « Sortie terminée » et « Reporter 30 min », selon les aperçus 23 et 24 validés.
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.709 (P41.8.3, b260e27b) ; pas de Drive ni de poste local.
+- **Réalisé** : canal « Alarme des sorties » (son d'alarme `USAGE_ALARM`, vibration, indépendant de « Silencieux / Alerte ») ; notification insistante (`FLAG_INSISTENT`) avec « Je m'en occupe » et « Sortie terminée », écran plein `OutingAlarmActivity` (par-dessus l'écran verrouillé) quand `canUseFullScreenIntent()` le permet ; `OutingAlarmScreen` (image 23) ; `WatchController.handle` (état « je m'en occupe » envoyé au groupe), `postpone` (sonne de nouveau 30 min plus tard), `finish` ; le premier bouton touché arrête la sonnerie.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `WatchControllerTest` (7 : « Reporter 30 min » puis nouvelle sonnerie, « Je m'en occupe » sans nouvelle sonnerie), `OutingAlarmTest` (4 : canal d'alarme, notification insistante, plein écran seulement quand Android l'accorde, arrêt au premier bouton), rendu `codeAlarm` à côté de l'aperçu 23 (`docs/previews/p41-sortie/code/23-apercu-code.png`). Build et CI : rapport § 29.
+- **Problèmes / dette technique** : « Je m'en occupe » ouvre pour l'instant l'écran du partage (« Que faire », image 25, vient ensuite) ; « 740 m du départ » au lieu de « 0,74 km du parking des Granges » ; le passage du mode silencieux et de « Ne pas déranger » est à vérifier sur de vrais téléphones.
+- **Prochaine étape recommandée** : l'écran « Que faire » (image 25) avec « Quoi dire au 112 », puis P41.8.6.
+
 ## 2026-12-13 — Session code p41-sortie — [P41.8.3] Chez le veilleur : alarme réglée à la réception, bloc « Vous veillez sur … », « Je ne peux pas »
 - **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
 - **Objectif** : chez le veilleur, régler l'alarme dès que la sortie arrive, sans rien ouvrir, le dire au randonneur et par une notification, et montrer le bloc « Vous veillez sur … » avec « Sortie terminée », « Voir sur la carte » et « Je ne peux pas », selon les aperçus 22 et 22b validés.

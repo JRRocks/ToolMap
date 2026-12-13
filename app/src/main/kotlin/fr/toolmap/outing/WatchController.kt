@@ -2,6 +2,7 @@ package fr.toolmap.outing
 
 import fr.toolmap.core.p2p.AlarmKind
 import fr.toolmap.core.p2p.Outing
+import fr.toolmap.core.p2p.PeerFix
 import fr.toolmap.core.p2p.WatcherState
 import fr.toolmap.core.problem.catchReported
 import fr.toolmap.core.sortie.WatchPlan
@@ -49,11 +50,15 @@ interface WatchPlatform {
         walkerName: String,
     )
 
-    /** The alarm of [o] (P41.8.4). */
+    /** The alarm of [o] (P41.8.4): its sound goes on until [stopRing]. [lastFix] is the walker's last position. */
     fun ring(
         o: Outing,
         walkerName: String,
+        lastFix: PeerFix?,
     )
+
+    /** The first button touched stops the alarm. */
+    fun stopRing(id: Long)
 
     fun read(): WatchMemory
 
@@ -69,9 +74,12 @@ data class Watched(
     val ringSec: Long,
     /** « Refus envoyé · votre alarme reste réglée tant que Pixel 7 ne l'a pas reçu ». */
     val declineSent: Boolean,
-    /** Epoch seconds of the walker's last position received, `null` without one. */
-    val lastFixSec: Long?,
-)
+    /** The walker's last position received, `null` without one. */
+    val lastFix: PeerFix?,
+) {
+    /** Epoch seconds of [lastFix]. */
+    val lastFixSec: Long? get() = lastFix?.timeSec
+}
 
 /**
  * The watcher's side of an outing (P41.8.3, docs/specs/sortie.md § 4.4): on reception, the alarm is set at once,
@@ -162,7 +170,7 @@ class WatchController(
                         alarm = kind,
                         ringSec = ringSec,
                         declineSent = o.watcherState == WatcherState.DECLINED,
-                        lastFixSec = ui.members.firstOrNull { it.id == o.walker }?.fix?.timeSec,
+                        lastFix = ui.members.firstOrNull { it.id == o.walker }?.fix,
                     ).also { w ->
                         // Its time came (the alarm, or the phone started after it): rings once (§ 4.4).
                         if (ringMs <= nowMs + EARLY_MS && rings(o, ringSec) && rung.add(o.id to ringSec)) due += w
@@ -183,7 +191,7 @@ class WatchController(
         // Outside the lock: the group's state changes, and comes back here.
         answers.forEach { send(it) }
         for (w in due) {
-            platform.ring(w.outing, w.walkerName)
+            platform.ring(w.outing, w.walkerName, w.lastFix)
             val o = share.value.outings.firstOrNull { it.id == w.outing.id } ?: w.outing
             if (o.watcherState == WatcherState.NONE) send(WatchPlan.rang(o, clock() / MS_PER_S))
         }
@@ -210,9 +218,28 @@ class WatchController(
 
     /** « Sortie terminée »: the walker called; the outing is closed for everyone. */
     fun finish(id: Long) {
+        platform.stopRing(id)
         val o = find(id) ?: return
         send(WatchPlan.finish(o, clock() / MS_PER_S))
     }
+
+    /** « Je m'en occupe » (P41.8.4): the alarm stops, the group is told. */
+    fun handle(id: Long) {
+        platform.stopRing(id)
+        val o = find(id) ?: return
+        if (o.watcherState != WatcherState.HANDLING) send(WatchPlan.handle(o, clock() / MS_PER_S))
+    }
+
+    /** « Reporter 30 min »: the alarm stops and rings again 30 min from now. */
+    fun postpone(id: Long) {
+        platform.stopRing(id)
+        val toSec = clock() / MS_PER_S + WatchPlan.POSTPONE_S
+        synchronized(lock) { remember { it.copy(postponedToSec = it.postponedToSec + (id to toSec)) } }
+        update(share.value)
+    }
+
+    /** The outing [id] as this phone watches it, for the screen of the alarm. */
+    fun watchedOf(id: Long): Watched? = mutableWatched.value.firstOrNull { it.outing.id == id }
 
     /** The plain notification of the return time, if the outing is still on. */
     fun onReturnTime(id: Long) {

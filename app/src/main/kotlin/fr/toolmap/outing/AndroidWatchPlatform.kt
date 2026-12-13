@@ -1,12 +1,15 @@
 package fr.toolmap.outing
 
 import android.app.AlarmManager
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.os.Build
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
@@ -21,6 +24,7 @@ import fr.toolmap.core.eventlog.EventLog
 import fr.toolmap.core.p2p.AlarmKind
 import fr.toolmap.core.p2p.MeshNode
 import fr.toolmap.core.p2p.Outing
+import fr.toolmap.core.p2p.PeerFix
 import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.share.ShareEntryPoint
 import fr.toolmap.share.ShareService
@@ -32,6 +36,8 @@ import fr.toolmap.share.ShareService
  */
 class AndroidWatchPlatform(
     private val context: Context,
+    /** Whether Android lets the alarm take the whole screen; the tests give their answer. */
+    private val fullScreenAllowed: (() -> Boolean)? = null,
 ) : WatchPlatform {
     private val alarms get() = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
     private val notifications get() = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -117,11 +123,90 @@ class AndroidWatchPlatform(
     override fun ring(
         o: Outing,
         walkerName: String,
+        lastFix: PeerFix?,
     ) {
+        ensureAlarmChannel()
         val title = context.getString(R.string.outing_watch_ring_title, walkerName)
-        val text = context.getString(R.string.outing_watch_ring_text, clock(o.returnSec * MS_PER_S), o.marginMin)
-        notify(RING_ID, o.id, title, text, openShare(o.id))
+        var text = context.getString(R.string.outing_watch_ring_text, clock(o.returnSec * MS_PER_S), o.marginMin)
+        if (lastFix != null) {
+            text += " " + context.getString(R.string.outing_watch_ring_fix, clock(lastFix.timeSec * MS_PER_S))
+        }
+        val screen = alarmScreen(o.id)
+        val builder =
+            NotificationCompat
+                .Builder(context, ALARM_CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.ic_dialog_map)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+                .setContentIntent(screen)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setOngoing(true)
+                .addAction(
+                    0,
+                    context.getString(R.string.outing_alarm_handle),
+                    broadcast(WatchActionReceiver.ACTION_HANDLE, o.id),
+                ).addAction(
+                    0,
+                    context.getString(R.string.outing_watch_finished),
+                    broadcast(WatchActionReceiver.ACTION_FINISH, o.id),
+                )
+        // Full screen as an alarm clock when Android allows it (choice 10 A); else the sound repeats until touched.
+        if (canUseFullScreen()) builder.setFullScreenIntent(screen, true)
+        val notification = builder.build().apply { flags = flags or Notification.FLAG_INSISTENT }
+        EventLog.event("outing.watch.ring", "fullScreen" to canUseFullScreen())
+        catchExpected("outing.watch.ring", SecurityException::class) {
+            notifications.notify(tag(o.id), RING_ID, notification)
+        }
     }
+
+    override fun stopRing(id: Long) {
+        notifications.cancel(tag(id), RING_ID)
+    }
+
+    private fun canUseFullScreen(): Boolean =
+        fullScreenAllowed?.invoke()
+            ?: (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || notifications.canUseFullScreenIntent())
+
+    /**
+     * « Veille des sorties » (alarme): the alarm's sound (`USAGE_ALARM`, it goes through the silent mode and, on most
+     * phones, « Ne pas déranger »), whatever « Silencieux / Alerte » says, and the vibration.
+     */
+    private fun ensureAlarmChannel() {
+        if (notifications.getNotificationChannel(ALARM_CHANNEL_ID) != null) return
+        notifications.createNotificationChannel(
+            NotificationChannel(
+                ALARM_CHANNEL_ID,
+                context.getString(R.string.outing_alarm_channel),
+                NotificationManager.IMPORTANCE_HIGH,
+            ).apply {
+                setSound(
+                    RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
+                    AudioAttributes
+                        .Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build(),
+                )
+                enableVibration(true)
+                vibrationPattern = ALARM_VIBRATION
+                setBypassDnd(true)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            },
+        )
+    }
+
+    private fun alarmScreen(id: Long): PendingIntent =
+        PendingIntent.getActivity(
+            context,
+            ("alarm" + id).hashCode(),
+            Intent(context, OutingAlarmActivity::class.java)
+                .putExtra(WatchActionReceiver.EXTRA_OUTING, id)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
 
     override fun read(): WatchMemory {
         val p = prefs
@@ -221,6 +306,8 @@ class AndroidWatchPlatform(
         const val RECEIVED_ID = 4310
         const val RETURN_ID = 4311
         const val RING_ID = 4312
+        const val ALARM_CHANNEL_ID = "outing-alarm"
+        val ALARM_VIBRATION = longArrayOf(0, 800, 400, 800, 400, 800)
     }
 }
 
@@ -253,6 +340,14 @@ class WatchActionReceiver : BroadcastReceiver() {
                 controller.onReturnTime(id)
             }
 
+            ACTION_HANDLE -> {
+                controller.handle(id)
+            }
+
+            ACTION_FINISH -> {
+                controller.finish(id)
+            }
+
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
             Intent.ACTION_TIME_CHANGED,
@@ -267,6 +362,8 @@ class WatchActionReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_ALARM = "fr.toolmap.outing.WATCH_ALARM"
         const val ACTION_RETURN_TIME = "fr.toolmap.outing.WATCH_RETURN_TIME"
+        const val ACTION_HANDLE = "fr.toolmap.outing.WATCH_HANDLE"
+        const val ACTION_FINISH = "fr.toolmap.outing.WATCH_FINISH"
         const val EXTRA_OUTING = "outing"
     }
 }

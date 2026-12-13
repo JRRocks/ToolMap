@@ -1686,6 +1686,12 @@
   <string name="outing_watch_return_passed">%1$s devait être de retour à %2$s · alarme à %3$s</string>
   <string name="outing_watch_ring_title">%1$s n\'est pas de retour</string>
   <string name="outing_watch_ring_text">Retour prévu %1$s, marge de %2$d min passée.</string>
+  <string name="outing_watch_ring_fix">Dernière position reçue à %1$s.</string>
+  <string name="outing_alarm_channel">Alarme des sorties</string>
+  <string name="outing_alarm_return">Retour prévu à %1$s (marge %2$d min).</string>
+  <string name="outing_alarm_last_fix">Dernière position reçue à %1$s, à %2$s du départ.</string>
+  <string name="outing_alarm_handle">Je m\'en occupe</string>
+  <string name="outing_alarm_postpone">Reporter 30 min</string>
   <string name="outing_watch_title">Vous veillez sur %1$s</string>
   <string name="outing_watch_times">Retour prévu %1$s · alarme à %2$s</string>
   <string name="outing_watch_alarm_set">Alarme réglée sur ce téléphone</string>

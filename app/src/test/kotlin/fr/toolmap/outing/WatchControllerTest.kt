@@ -111,8 +111,13 @@ class WatchControllerTest {
             override fun ring(
                 o: Outing,
                 walkerName: String,
+                lastFix: PeerFix?,
             ) {
-                did += "ring $walkerName"
+                did += "ring $walkerName${lastFix?.let { " ${it.timeSec}" }.orEmpty()}"
+            }
+
+            override fun stopRing(id: Long) {
+                did += "stop"
             }
 
             override fun read() = memory
@@ -185,10 +190,10 @@ class WatchControllerTest {
 
         now = outing.alarmDueSec * 1_000
         c.onAlarm(outing.id)
-        assertEquals(listOf("ring Pixel 7"), did)
+        assertEquals(listOf("ring Pixel 7 1000000"), did)
         assertEquals(WatcherState.RANG, sent.last().watcherState)
         c.onAlarm(outing.id)
-        assertEquals(listOf("ring Pixel 7"), did)
+        assertEquals(listOf("ring Pixel 7 1000000"), did)
     }
 
     @Test
@@ -197,7 +202,7 @@ class WatchControllerTest {
         memory = WatchMemory(told = setOf(outing.id))
         now = (outing.alarmDueSec + 600) * 1_000
         controller().rearm()
-        assertEquals(listOf("ring Pixel 7"), did)
+        assertEquals(listOf("ring Pixel 7 1000000"), did)
         assertEquals(WatcherState.RANG, sent.last().watcherState)
     }
 
@@ -208,12 +213,38 @@ class WatchControllerTest {
         did.clear()
         c.finish(outing.id)
         assertTrue(share.value.outings.single().closed)
-        assertEquals(listOf("cancel"), did)
+        assertEquals(listOf("stop", "cancel"), did)
 
         did.clear()
         arrive(outing.copy(id = 0x52))
         did.clear()
         arrive(share.value.outings.first { it.id == 0x52L }.copy(walkerRev = 2, walkerState = WalkerState.FINISHED))
         assertEquals(listOf("cancel"), did)
+    }
+
+    @Test
+    fun `« Je m en occupe » stops the sound and tells the group, « Reporter 30 min » rings again later`() {
+        val c = controller().also { it.start() }
+        arrive(outing)
+        now = outing.alarmDueSec * 1_000
+        c.onAlarm(outing.id)
+        did.clear()
+
+        c.postpone(outing.id)
+        assertEquals(listOf("stop", "set 3600"), did)
+        assertEquals(outing.alarmDueSec + 1_800, c.watched.value.single().ringSec)
+        did.clear()
+        now += 1_800 * 1_000
+        c.onAlarm(outing.id)
+        assertEquals(listOf("ring Pixel 7 1000000"), did)
+        did.clear()
+
+        c.handle(outing.id)
+        assertEquals(listOf("stop"), did)
+        assertEquals(WatcherState.HANDLING, sent.last().watcherState)
+        // Still watched, without ringing again, until the outing is closed.
+        c.onAlarm(outing.id)
+        assertEquals(listOf("stop"), did)
+        assertEquals(1, c.watched.value.size)
     }
 }

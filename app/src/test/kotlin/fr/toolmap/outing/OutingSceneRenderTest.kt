@@ -1725,7 +1725,14 @@ class OutingSceneRenderTest {
                 startLon = 6.8694,
             )
         val watched =
-            Watched(outing, "Pixel 7", AlarmKind.EXACT, sat(17, 30) / 1000, false, lastFixSec = sat(9, 8) / 1000)
+            Watched(
+                outing,
+                "Pixel 7",
+                AlarmKind.EXACT,
+                sat(17, 30) / 1000,
+                false,
+                lastFix = PeerFix(45.93, 6.87, timeSec = sat(9, 8) / 1000),
+            )
         rule.setContent {
             Themed(night = false) {
                 Page("09:08") {
@@ -1772,6 +1779,33 @@ class OutingSceneRenderTest {
                 }
                 // At the top: the buttons of the alarm take the bottom of the screen.
                 SchemaNote(SCHEMA_ALARM, Modifier.padding(top = 40.dp))
+            }
+        }
+
+    /** 23, code: the real screen of the alarm (P41.8.4), the last position 0,74 km from the start. */
+    @Test
+    fun codeAlarm() =
+        shot("code-23-alarme", night = false) {
+            val outing =
+                Outing(
+                    id = 0x51L,
+                    walker = 1L,
+                    watcher = 2L,
+                    walkerRev = 1,
+                    createdSec = sat(9, 7) / 1000,
+                    startSec = sat(9, 7) / 1000,
+                    returnSec = sat(17, 0) / 1000,
+                    marginMin = 30,
+                    startLat = 45.9237,
+                    startLon = 6.8694,
+                )
+            val fix = PeerFix(45.9237 + 740.0 / 111_195.0, 6.8694, timeSec = sat(16, 42) / 1000)
+            val watched = Watched(outing, "Pixel 7", AlarmKind.EXACT, sat(17, 30) / 1000, false, fix)
+            val texts = alarmTexts(LocalResources.current, watched, Formats())
+            Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+                StatusStrip("17:30", light = false, color = Color.Transparent)
+                Box(Modifier.weight(1f)) { OutingAlarmScreen(sat(17, 30), texts, {}, {}, {}) }
+                GestureStrip(MaterialTheme.colorScheme.surface)
             }
         }
 

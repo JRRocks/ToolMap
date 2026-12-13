@@ -85,4 +85,13 @@ object WatchPlan {
         o: Outing,
         nowSec: Long,
     ): Outing = o.copy(watcherRev = o.watcherRev + 1, watcherState = WatcherState.RANG, watcherStateSec = nowSec)
+
+    /** « Je m'en occupe »: the group knows someone handles it, and the others do not ring (§ 4.4, P41.8.6). */
+    fun handle(
+        o: Outing,
+        nowSec: Long,
+    ): Outing = o.copy(watcherRev = o.watcherRev + 1, watcherState = WatcherState.HANDLING, watcherStateSec = nowSec)
+
+    /** « Reporter 30 min ». */
+    const val POSTPONE_S = 30 * 60L
 }
