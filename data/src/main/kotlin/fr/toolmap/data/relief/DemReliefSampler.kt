@@ -1,0 +1,73 @@
+package fr.toolmap.data.relief
+
+import fr.toolmap.core.problem.Problems
+import fr.toolmap.core.relief.MissingElevationException
+import fr.toolmap.core.relief.ReliefSampler
+import fr.toolmap.data.elevation.SourceElevationTiles
+import fr.toolmap.data.tiles.ElevationMasker
+import fr.toolmap.data.tiles.TileHost
+import okhttp3.HttpUrl
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.io.IOException
+
+/**
+ * The relief of the sun and view computations (P41.4.2, `docs/specs/relief-soleil-vue.md` § 4.1): Terrarium tiles
+ * decoded once and kept in the [masker]'s memory, the same cache as the maps drawn by elevation (P20), so a tile the
+ * map has already decoded costs nothing. [fetch] gives a tile's PNG bytes, `null` when it is not available.
+ */
+class DemReliefSampler(
+    private val masker: ElevationMasker,
+    private val fetch: (z: Int, x: Int, y: Int) -> ByteArray?,
+) : ReliefSampler {
+    override fun tile(
+        z: Int,
+        x: Int,
+        y: Int,
+    ): FloatArray? {
+        val grid =
+            try {
+                masker.dem("$z/$x/$y") { fetch(z, x, y) }
+            } catch (e: IOException) {
+                Problems.expected("relief.dem.load", e, "z" to z, "x" to x, "y" to y)
+                null
+            }
+        if (grid == null || grid.size != ReliefSampler.TILE_SIZE) {
+            // Nothing is invented: the computation goes on without this tile and says so (spec § 9).
+            Problems.expected("relief.dem.missing", MissingElevationException("elevation tile not available"), "z" to z)
+            return null
+        }
+        return grid.elevations
+    }
+
+    companion object {
+        /**
+         * The tile bytes through the app's tile client: the source `terrarium` goes through the interceptor (stored
+         * tiles first, offline mode, User-Agent), as [SourceElevationTiles] does, but blocking (background threads).
+         */
+        fun fetcher(
+            client: OkHttpClient,
+            sourceId: String = SourceElevationTiles.TERRARIUM_SOURCE_ID,
+        ): (Int, Int, Int) -> ByteArray? =
+            { z, x, y ->
+                val url =
+                    HttpUrl
+                        .Builder()
+                        .scheme("https")
+                        .host(TileHost.HOST)
+                        .addPathSegment(sourceId)
+                        .addPathSegment(z.toString())
+                        .addPathSegment(x.toString())
+                        .addPathSegment(y.toString())
+                        .build()
+                try {
+                    client.newCall(Request.Builder().url(url).get().build()).execute().use { response ->
+                        if (response.isSuccessful) response.body?.bytes() else null
+                    }
+                } catch (e: IOException) {
+                    Problems.expected("relief.dem.fetch", e, "z" to z, "x" to x, "y" to y)
+                    null
+                }
+            }
+    }
+}
