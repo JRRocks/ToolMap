@@ -1,0 +1,24 @@
+# Nouveautés de ToolMap
+<!-- Une ligne courte par changement que l'utilisateur voit ou peut faire : un émoji, puis des mots simples.
+     Quatre lignes au plus par date. Rien pour un changement invisible. Règles : docs/specs/app-update.md § 3.5. -->
+
+## 2026-12-13
+- ⏯️ Une mise à jour coupée reprend où elle s'était arrêtée
+- 📲 Android 12 et plus ne demande plus de confirmer chaque mise à jour
+- 🛡️ Une mise à jour que votre téléphone refuse n'est plus proposée
+- 📦 Une application presque deux fois plus légère à télécharger
+
+## 2026-11-25
+- 👥 Nouveau mode Opération : allez le tester en groupe
+
+## 2026-11-24
+- 📤 « Partager l'app » : un QR code pour installer ToolMap chez un ami
+- ↩️ Pour fermer ToolMap : Retour sur la carte
+
+## 2026-11-10
+- 🖨️ PDF géoréférencé pour QGIS : à activer dans « Qualité et marges »
+- 🗺️ « Rando été » passe aux photos aériennes à partir du zoom 19
+
+## 2026-11-05
+- 🎨 Nouvelle icône
+- 🗺️ « Cartes et calques » plus simple : une fiche par carte
