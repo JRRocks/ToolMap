@@ -7,6 +7,8 @@ import fr.toolmap.core.source.BuiltinSources
 import fr.toolmap.core.source.LevelDef
 import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.source.ZoomSet
+import fr.toolmap.data.datasets.AntennaFiles
+import fr.toolmap.data.datasets.AntennaStore
 import fr.toolmap.data.datasets.QuietZoneSource
 import fr.toolmap.data.datasets.QuietZoneStore
 import fr.toolmap.data.datasets.QuietZones
@@ -98,6 +100,7 @@ class MapsPanelFixture(
             settingsStore = settings,
             gnss = GnssSatellites(RuntimeEnvironment.getApplication()),
             quietZones = offlineQuietZones(File(root, "datasets")),
+            antennas = offlineAntennas(File(root, "datasets")),
         ).apply {
             for (layer in state.value.stack.topToBottom()) removeLayer(layer.id)
             if (builtin) {
@@ -121,6 +124,9 @@ class MapsPanelFixture(
         root.deleteRecursively()
     }
 }
+
+/** The antenna file that never reaches a service: the tests of the panels draw no network. */
+fun offlineAntennas(dir: File): AntennaFiles = AntennaFiles({ AntennaStore(dir) }, OkHttpClient(), { true }, { true })
 
 /** Quiet zones that never reach a service: the tests of the panels draw no zone. */
 fun offlineQuietZones(dir: File): QuietZones =

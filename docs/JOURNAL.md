@@ -20,6 +20,23 @@
 
 ---
 
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.12.2] Le fichier France des antennes, préparé chaque mois
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `c863062`. Commit de cette entrée.
+- **Objectif** : préparer chaque mois le fichier des antennes de téléphonie mobile de l'ANFR pour toute la France, et le télécharger dans l'application dès que le calque « Réseau mobile » est dans la pile.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - Workflow `donnees-anfr.yml` (le 3 de chaque mois, à la main, et à chaque changement du workflow ou du script) : CSV de l'observatoire de l'ANFR (data.anfr.fr, sinon data.gouv.fr, ou la variable `ANFR_CSV_URL`), réduit par `tools/data/anfr_compact.py` (un point par support des quatre opérateurs, sans les projets approuvés), publié en release `donnees-anfr-<date>`, jamais « latest », jamais effacée par le ménage de la CI. Tests du script (`tools/data/test`, extrait de CSV).
+  - `:core` : `AntennaFile` (format 1) et `DataReleases` (la release la plus récente d'un jeu).
+  - `:data` : `AntennaStore` (`datasets/reseau.db`, remplacé d'un coup : un fichier raté garde le précédent) et `AntennaFiles` (téléchargement dès que le calque est dans la pile et l'application en ligne ; au-delà d'un mois, une recherche par jour sur un réseau non facturé à l'usage ; une heure d'attente après un échec ; échecs par `Problems.expected`).
+- **Écarts (dans le rapport)** : un point par support (et non par support et opérateur) dans le fichier, même information. La mention « ANFR » et la date dans la fiche du calque viennent avec sa ligne « Réseau affiché » (P41.12.5, aperçu 04).
+- **Décisions (ADR)** : ADR-172 (fichier France des antennes, release `donnees-anfr-<date>`, format).
+- **Tests / vérifications** : `python3 -I -m unittest discover -s tools/data/test` (4 tests) ; `./gradlew :core:test --tests '*network.*'` (`AntennaFileTest`, `DataReleasesTest`) ; `:data:testDebugUnitTest --tests '*AntennaFilesTest*'` (téléchargement, un mois sans rien, réseau facturé, une recherche par jour, nouvelle release, fichier abîmé et erreur HTTP qui gardent le précédent, hors ligne) verts. `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (BUILD SUCCESSFUL, 0.4.506).
+- **Problèmes / dette technique** : l'adresse du CSV sur data.anfr.fr n'a pas pu être vérifiée (hôte fermé au conteneur) : le premier passage du workflow le dira.
+- **Prochaine étape recommandée** : P41.12.3 (brique d'horizon, avec P41.5), P41.12.4 (modèle radio).
+
+---
+
 ## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.3] Les zones de quiétude gardées avec une zone enregistrée
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `13d5f91` (fin de P41.13.2). Commit de cette entrée.
 - **Objectif** : « Enregistrer une zone » garde aussi les zones de quiétude de la zone, avec leur ligne dans « Données » comme l'aperçu 10-enregistrer-zone-A, pour les avoir hors ligne.

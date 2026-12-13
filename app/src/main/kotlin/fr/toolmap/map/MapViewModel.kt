@@ -7,6 +7,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.toolmap.R
 import fr.toolmap.core.datalayer.DataLayers
 import fr.toolmap.core.datalayer.DataParams
+import fr.toolmap.core.datalayer.DataSet
 import fr.toolmap.core.datalayer.LonLatBox
 import fr.toolmap.core.datalayer.QuietParams
 import fr.toolmap.core.download.ZoneShape
@@ -27,6 +28,7 @@ import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.state.CameraState
 import fr.toolmap.core.state.WorkState
 import fr.toolmap.core.tiles.ScalingPolicy
+import fr.toolmap.data.datasets.AntennaFiles
 import fr.toolmap.data.datasets.QuietZones
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.sources.DuplicatePolicy
@@ -50,7 +52,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -80,6 +84,7 @@ class MapViewModel
         private val settingsStore: SettingsStore,
         private val gnss: GnssSatellites,
         private val quietZones: QuietZones,
+        private val antennas: AntennaFiles,
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(store.load().withoutRetiredMaps())
         val state: StateFlow<WorkState> = mutableState.asStateFlow()
@@ -134,6 +139,21 @@ class MapViewModel
             }
             viewModelScope.launch {
                 offlineMode.enabled.collect { value -> mutableState.update { it.copy(offline = value) } }
+            }
+            // The France file of the antennas, once the « Réseau mobile » layer is in the stack (P41.12.2, spec § 2.1):
+            // looked at again when the stack or the offline mode changes.
+            viewModelScope.launch {
+                combine(
+                    mutableState.map { s ->
+                        s.stack.layers.any { it.sourceId == DataSet.NETWORK.sourceId }
+                    },
+                    offlineMode.enabled,
+                ) {
+                    network,
+                    offline,
+                    ->
+                    network && !offline
+                }.distinctUntilChanged().collect { due -> if (due) withContext(Dispatchers.IO) { antennas.ensure() } }
             }
         }
 

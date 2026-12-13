@@ -1,0 +1,9 @@
+id;adm_lb_nom;sup_id;emr_lb_systeme;generation;statut;emr_dt;sup_nm_haut;coordonnees;list_azimut;adr_lb_lieu;com_cd_insee
+1;FREE MOBILE;1722557;LTE 700;4G;En service;2024-05-31;21;45.87861 , 6.88722;200|240|340;Aiguille du Midi;74056
+2;FREE MOBILE;1722557;5G NR 3500;5G;Techniquement opérationnel;2024-09-02;21;45.87861 , 6.88722;200|240|340;Aiguille du Midi;74056
+3;SFR;1722557;GSM 900;2G;En service;2017-07-18;21,5;45.87861 , 6.88722;ND;Aiguille du Midi;74056
+4;ORANGE;1722557;LTE 800;4G;Projet approuvé;2026-11-30;21;45.87861 , 6.88722;90;Aiguille du Midi;74056
+5;BOUYGUES TELECOM;900123;UMTS 2100;3G;En service;12/03/2011;30;45.10000 , 5.90000;0|120|240;Le Sappey;38442
+6;TDF;900124;FM;;En service;2001-01-01;80;45.20000 , 5.80000;;Chamrousse;38567
+7;ORANGE;900125;LTE 1800;4G;En service;2019-01-01;25;pas de position;0;Nulle part;38000
+8;ORANGE;900126;LTE 1800;4G;En service;;;45.30000 , 5.70000;370|10;Sans hauteur;38001

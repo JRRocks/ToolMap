@@ -1,0 +1,101 @@
+name: Données ANFR
+
+# The France file of the mobile antennas (P41.12.2, spec docs/specs/calques-donnees.md § 2.1, ADR-172): each month, the
+# CSV of the ANFR observatory becomes antennes-france.tsv.gz (tools/data/anfr_compact.py), published as the release
+# donnees-anfr-<date>. The app downloads the newest of these releases once, then each month. These releases are never
+# deleted by the clean-up of the CI (it only deletes android-<version>), and never become the « latest » release, which
+# « Partager l'app » links to (ADR-137).
+
+on:
+  schedule:
+    # The 3rd of each month at 04:17 UTC (the ANFR updates its file each week).
+    - cron: "17 4 3 * *"
+  workflow_dispatch:
+  # A change of the workflow or of the script runs it once, so that it is tried before the first month.
+  push:
+    paths:
+      - .github/workflows/donnees-anfr.yml
+      - tools/data/anfr_compact.py
+
+permissions:
+  contents: write
+
+concurrency:
+  group: donnees-anfr
+  cancel-in-progress: false
+
+jobs:
+  anfr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Tests of the script
+        run: python3 -I -m unittest discover -s tools/data/test -v
+
+      - name: Download the CSV of the ANFR observatory
+        env:
+          # A repository variable can name the file when the ANFR moves it.
+          ANFR_CSV_URL: ${{ vars.ANFR_CSV_URL }}
+        run: |
+          set -u
+          mkdir -p work
+          candidates=()
+          [ -n "${ANFR_CSV_URL:-}" ] && candidates+=("$ANFR_CSV_URL")
+          candidates+=("https://data.anfr.fr/d4c/api/records/1.0/download/?dataset=observatoire_2g_3g_4g&format=csv")
+          # data.gouv.fr: the newest CSV or 7z resource of the observatory data set of the ANFR.
+          gouv="$(curl -fsSL --retry 3 'https://www.data.gouv.fr/api/1/datasets/?q=observatoire%202G%203G%204G%205G%20ANFR&page_size=5' \
+            | jq -r '[.data[] | select(.organization.name // "" | test("ANFR|Agence nationale des fréquences"; "i")) | .resources[]
+                | select((.format // "" | ascii_downcase) as $f | $f == "csv" or $f == "7z" or $f == "zip")]
+                | sort_by(.last_modified) | reverse | .[0].url // empty' || true)"
+          [ -n "$gouv" ] && candidates+=("$gouv")
+          for url in "${candidates[@]}"; do
+            echo "Trying $url"
+            rm -f work/download
+            curl -fsSL --retry 3 --max-time 900 -o work/download "$url" || { echo "  not reached"; continue; }
+            case "$(head -c 6 work/download | od -An -tx1 | tr -d ' \n')" in
+              377abcaf271c*) (cd work && 7z e -y download '*.csv' > /dev/null && mv "$(ls -S *.csv | head -1)" anfr.csv) ;;
+              504b0304*) (cd work && unzip -o -q download '*.csv' && mv "$(ls -S *.csv | head -1)" anfr.csv) ;;
+              *) mv work/download work/anfr.csv ;;
+            esac
+            if [ -f work/anfr.csv ] && head -c 4000 work/anfr.csv | grep -qi 'sup_id'; then
+              echo "  CSV of $(wc -l < work/anfr.csv) lines, $(stat -c %s work/anfr.csv) bytes"
+              exit 0
+            fi
+            echo "  not the CSV of the observatory"
+            rm -f work/anfr.csv
+          done
+          echo "::error::No CSV of the ANFR observatory could be downloaded"
+          exit 1
+
+      - name: Compact file
+        run: |
+          date="$(date -u +%Y-%m-%d)"
+          echo "DATE=$date" >> "$GITHUB_ENV"
+          python3 -I tools/data/anfr_compact.py work/anfr.csv work/antennes-france.tsv.gz "$date"
+          supports=$(($(zcat work/antennes-france.tsv.gz | wc -l) - 1))
+          size=$(stat -c %s work/antennes-france.tsv.gz)
+          echo "$supports supports, $size bytes"
+          # About 70 000 supports carry the four operators (2026-12): far less means a broken file, far more a new one.
+          if [ "$supports" -lt 50000 ] || [ "$supports" -gt 150000 ] || [ "$size" -gt 4000000 ]; then
+            echo "::error::Unexpected file: $supports supports, $size bytes"
+            exit 1
+          fi
+
+      - name: Publish the release donnees-anfr-<date>
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="donnees-anfr-$DATE"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "$tag already published"
+            exit 0
+          fi
+          gh release create "$tag" work/antennes-france.tsv.gz \
+            --target "$GITHUB_SHA" --latest=false \
+            --title "Antennes ANFR du $DATE" \
+            --notes "Antennes de téléphonie mobile de l'ANFR (observatoire 2G, 3G, 4G et 5G, data.anfr.fr) du $DATE, Licence Ouverte 2.0 : un point par support des quatre opérateurs, sans les projets approuvés. Préparé par tools/data/anfr_compact.py pour le calque « Réseau mobile » de ToolMap."

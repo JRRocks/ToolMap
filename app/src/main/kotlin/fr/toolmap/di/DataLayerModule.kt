@@ -1,6 +1,7 @@
 package fr.toolmap.di
 
 import android.content.Context
+import android.net.ConnectivityManager
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -11,6 +12,8 @@ import fr.toolmap.core.datalayer.DataCell
 import fr.toolmap.core.datalayer.DataGrid
 import fr.toolmap.core.datalayer.DataSet
 import fr.toolmap.core.download.ZoneJob
+import fr.toolmap.data.datasets.AntennaFiles
+import fr.toolmap.data.datasets.AntennaStore
 import fr.toolmap.data.datasets.BiodivSportsClient
 import fr.toolmap.data.datasets.QuietZoneStore
 import fr.toolmap.data.datasets.QuietZones
@@ -39,6 +42,23 @@ object DataLayerModule {
             source = BiodivSportsClient(OkHttpClient()),
             isOffline = offline::isOffline,
             keptCells = { keptCells(jobs.jobs.value, DataSet.QUIET_ZONES) },
+        )
+    }
+
+    @Provides
+    @Singleton
+    fun antennaFiles(
+        @ApplicationContext context: Context,
+        offline: OfflineMode,
+    ): AntennaFiles {
+        val store by lazy { AntennaStore(File(context.filesDir, DATASETS)) }
+        val connectivity = context.getSystemService(ConnectivityManager::class.java)
+        // Its own client, like the quiet zones: the file is not a tile.
+        return AntennaFiles(
+            store = { store },
+            client = OkHttpClient(),
+            isOffline = offline::isOffline,
+            isMetered = { connectivity?.isActiveNetworkMetered ?: true },
         )
     }
 
