@@ -46,6 +46,12 @@ data class PublishedApk(
     val url: String,
     val sizeBytes: Long,
     val publishedAt: String?,
+    /** The SHA-256 GitHub gives for the file (`digest`, « sha256:… »), as 64 hex characters; `null` when absent. */
+    val sha256: String? = null,
+    /** What the version asks of the phone, from the hidden line of its release note (P41.18.9); `null`: unknown. */
+    val requirements: ApkRequirements? = null,
+    /** The note of its release (`body`): « Ce qui change » comes from its block (P41.18.7). */
+    val note: String? = null,
 )
 
 /** Reads the answer of the GitHub API (`GET /repos/<owner>/<repo>/releases`). */
@@ -64,23 +70,38 @@ object GitHubReleases {
     private val json = Json { ignoreUnknownKeys = true }
 
     /** The highest Android APK of [body], or `null` when there is none or the text is not a list of releases. */
-    fun latestApk(body: String): PublishedApk? {
+    fun latestApk(body: String): PublishedApk? = apks(body).maxByOrNull { it.version }
+
+    /** Every Android APK of [body] (one per release), in no order; empty when the text is not a list of releases. */
+    fun apks(body: String): List<PublishedApk> {
         val releases =
             catchExpected(
                 "update.releases.decode",
                 SerializationException::class,
                 IllegalArgumentException::class,
-            ) { json.decodeFromString<List<Release>>(body) }.getOrNull() ?: return null
+            ) { json.decodeFromString<List<Release>>(body) }.getOrNull() ?: return emptyList()
         return releases
             .asSequence()
             .filter { release -> !release.draft && APK_TAGS.any { release.tag.startsWith(it) } }
             .flatMap { release ->
                 release.assets.asSequence().mapNotNull { asset ->
                     val version = APK_NAME.matchEntire(asset.name)?.groupValues?.get(1)?.let(AppVersion::parse)
-                    version?.let { PublishedApk(it, asset.url, asset.size, release.publishedAt) }
+                    version?.let {
+                        PublishedApk(
+                            version = it,
+                            url = asset.url,
+                            sizeBytes = asset.size,
+                            publishedAt = release.publishedAt,
+                            sha256 = DIGEST.matchEntire(asset.digest.orEmpty())?.groupValues?.get(1)?.lowercase(),
+                            requirements = ApkRequirements.fromNote(release.body),
+                            note = release.body,
+                        )
+                    }
                 }
-            }.maxByOrNull { it.version }
+            }.toList()
     }
+
+    private val DIGEST = Regex("""sha256:([0-9a-fA-F]{64})""")
 
     /** `android-<version>` (every branch, ADR-099) and the former `debug-<sha7>`; `ios-<version>` carries no APK. */
     private val APK_TAGS = listOf("android-", "debug-")
@@ -90,6 +111,7 @@ object GitHubReleases {
         @SerialName("tag_name") val tag: String = "",
         val draft: Boolean = false,
         @SerialName("published_at") val publishedAt: String? = null,
+        val body: String? = null,
         val assets: List<Asset> = emptyList(),
     )
 
@@ -98,6 +120,7 @@ object GitHubReleases {
         val name: String = "",
         @SerialName("browser_download_url") val url: String = "",
         val size: Long = 0,
+        val digest: String? = null,
     )
 }
 
