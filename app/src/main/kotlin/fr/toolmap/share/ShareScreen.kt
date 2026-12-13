@@ -91,6 +91,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -111,12 +112,16 @@ import fr.toolmap.core.p2p.PeerState
 import fr.toolmap.core.p2p.RelayConfig
 import fr.toolmap.core.p2p.ShareCadence
 import fr.toolmap.core.settings.ValueEntry
+import fr.toolmap.core.sms.SmsAlertCancel
+import fr.toolmap.core.sms.SmsAlertLine
 import fr.toolmap.draw.RouteIcons
 import fr.toolmap.map.MenuIcons
 import fr.toolmap.maps.MapsIcons
 import fr.toolmap.operation.ShareOperationEntry
 import fr.toolmap.settings.SettingsIcons
 import fr.toolmap.sketch.SketchIcons
+import fr.toolmap.smsshare.SmsAlertActions
+import fr.toolmap.smsshare.SmsAlertCard
 import fr.toolmap.ui.EntryField
 import fr.toolmap.ui.GroupBlock
 import fr.toolmap.ui.LocalFormats
@@ -179,6 +184,8 @@ fun ShareScreen(
     operationEntry: ShareOperationEntry? = null,
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
+    val smsAlert by vm.smsAlert.collectAsStateWithLifecycle()
+    val smsLine by vm.smsLine.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val resources = LocalResources.current
     val snackbar = remember { SnackbarHostState() }
@@ -271,6 +278,8 @@ fun ShareScreen(
                 onOpenShare = { openShare = it.id },
                 onShare = { shareChoice = true },
                 operationEntry = operationEntry,
+                smsLine = smsLine,
+                smsCancel = vm::smsCancelPreview,
             )
         }
 
@@ -296,6 +305,26 @@ fun ShareScreen(
                 } else {
                     GroupBlock(rows = listOf({ MapDisplayCard(ui, vm) }, { ServerCard(ui, vm) }))
                 }
+                // A setting of the phone, for every group (P41.9.5, n12-8).
+                Text(
+                    stringResource(R.string.sms_alert_section),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+                )
+                GroupBlock(
+                    rows =
+                        listOf({
+                            SmsAlertCard(
+                                smsAlert,
+                                SmsAlertActions(
+                                    recent = vm::smsRecent,
+                                    setOn = vm::setSmsAlertOn,
+                                    add = vm::addSmsContact,
+                                    remove = vm::removeSmsContact,
+                                ),
+                            )
+                        }),
+                )
             }
         }
 
@@ -428,6 +457,7 @@ fun ShareScreen(
     }
     if (sosDialog) {
         AlertSendSheet(
+            smsTo = remember { vm.smsRecipients() },
             onSend = {
                 sosDialog = false
                 vm.startSos(it)
@@ -509,6 +539,8 @@ internal fun MainPage(
     onOpenShare: (GroupPoint) -> Unit = {},
     onShare: () -> Unit = {},
     operationEntry: ShareOperationEntry? = null,
+    smsLine: SmsAlertLine? = null,
+    smsCancel: () -> SmsAlertCancel? = { null },
 ) {
     var menu by remember { mutableStateOf(false) }
     Scaffold(
@@ -611,7 +643,13 @@ internal fun MainPage(
                 )
                 // The alert of the group (P22, variant C): the line that sends it, or your alert in progress.
                 if (ui.ownSos) {
-                    OwnAlertCard(sinceMs = ui.ownSosAtMs, myName = ui.myName, onCancel = onCancelSos)
+                    OwnAlertCard(
+                        sinceMs = ui.ownSosAtMs,
+                        myName = ui.myName,
+                        onCancel = onCancelSos,
+                        smsLine = smsLine,
+                        smsCancel = smsCancel,
+                    )
                 } else {
                     GroupBlock(rows = listOf({ SendAlertLine(onSos) }))
                 }
@@ -1233,9 +1271,10 @@ private fun OneOrTwoLines(label: String) {
  * settings of the sharing screen use it, so that the actions stay in sight.
  */
 @Composable
-private fun FoldCard(
+internal fun FoldCard(
     title: String,
     summary: String?,
+    titleStyle: TextStyle = MaterialTheme.typography.bodyLarge,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     var open by rememberSaveable(title) { mutableStateOf(false) }
@@ -1249,7 +1288,7 @@ private fun FoldCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge)
+                Text(title, style = titleStyle)
                 if (summary != null) {
                     Text(
                         summary,

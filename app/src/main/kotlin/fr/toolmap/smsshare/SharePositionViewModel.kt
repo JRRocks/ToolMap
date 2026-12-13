@@ -118,7 +118,7 @@ class SharePositionViewModel
             mutableUi.update { it.copy(recipients = list) }
         }
 
-        private companion object {
+        internal companion object {
             const val PREFS = "toolmap_sms_recipients"
             const val KEY = "recipients"
         }

@@ -20,6 +20,25 @@
 
 ---
 
+## 2026-12-13 — Session P41 « sans réseau » (code, suite 4) — [P41.9.5] L'alerte au groupe aussi par SMS aux contacts choisis
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : l'alerte part aussi par SMS, envoyés par ToolMap lui-même, aux contacts choisis (`docs/specs/sans-reseau.md` § 3.4, questions 10 A et 22 A ; aperçus validés `n12-8`, `n12-8a`, `n12-8b`, `n12-8c`, `n12-8e`, `n12-8f` et leurs états).
+- **Copies** : suite de l'entrée précédente (0.4.808, commit local poussé avec celui-ci) ; Drive et poste local hors d'atteinte d'une session cloud.
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** :
+  - `SmsAlertPlan` (`:core`, sans Android) : un SMS par contact au départ de l'alerte (même si le serveur répond), le message ramené à l'alphabet GSM (`SmsText`) ; une nouvelle position après plus de 100 m depuis la dernière envoyée, au plus toutes les 15 min, pendant 8 h au plus ; une seule position en attente par contact, la plus récente (un contact dont l'alerte n'est pas partie la reçoit dans son alerte) ; sans réseau mobile, le SMS attend ; un autre échec est réessayé après 1 min, 5 min, puis toutes les 15 min tant que l'alerte dure ; à l'annulation, rien de ce qui attend ne part, la fin ne va qu'aux contacts qui ont reçu l'alerte (et à celui dont l'alerte partait à ce moment, si elle arrive) ; ce que disent la carte et « Annuler l'alerte ? ».
+  - `AndroidSmsAlerts` : envoi par `SmsManager` (`sendMultipartTextMessage`, un envoi par numéro), résultat de chaque partie par son `sentIntent` (récepteur non exporté), nouvel essai programmé ; branché sur `ShareController` (`startSos`, positions pendant l'alerte, `cancelSos`). Sans réseau mobile, le SMS est retenté chaque minute (rien ne part sans service ; la spec dit « dès que le téléphone retrouve le réseau » : pas d'écoute de l'état du réseau mobile, qui demanderait une autorisation de plus). Sans position connue au départ, l'alerte par SMS part avec la première position.
+  - Réglage (Réglages du partage ▸ « Sans réseau » ▸ « Alerte au groupe aussi par SMS », `n12-8`) : texte, interrupteur éteint par défaut, « Choisissez au moins un contact » sans contact (`n12-8-sans-contact`), contacts cochés (numéros masqués), destinataires récents de « Partager ma position » proposés décochés, « Choisir dans les contacts » (sélecteur d'Android, sans `READ_CONTACTS`), exemple du SMS et coût. Réglage du téléphone, gardé hors de la sauvegarde. La ligne « Radio LoRa (MeshCore) » du même bloc attend P41.11 (radios).
+  - Autorisation `SEND_SMS` (manifeste, `android.hardware.telephony` facultatif) demandée après la fenêtre « Alerte aussi par SMS » (`n12-8a`) ; refusée sans fenêtre sur Android 15 et plus : « Android a bloqué l'autorisation » et « Ouvrir les infos » (`n12-8b`).
+  - Feuille d'envoi : « Aussi par SMS à Maison et Gardien du refuge » (`n12-8c`) ; carte de l'alerte : « SMS envoyé à … », « Position envoyée par SMS à 14:47 », « SMS en attente du réseau mobile », « SMS non envoyé à … · nouvel essai » (`n12-8e*`) ; « Annuler l'alerte ? » : « … recevra/recevront « Alerte ToolMap levée. » par SMS. » et « Le SMS de l'alerte (à …) n'est pas encore parti : il ne partira pas. » (`n12-8f*`).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** :
+  - `./gradlew :core:test --tests '*SmsAlertPlanTest*'` : 10 tests verts (longueurs 87, 128, 106 et 21 unités de `longueurs.py`, aucun caractère hors de l'alphabet GSM, 100 m / 15 min / 8 h, une seule position en attente, attente du réseau, nouveaux essais 1, 5, 15, 15 min, alerte annulée avant l'envoi : rien, alerte en partie refusée : la fin seulement à qui l'a reçue, annulation pendant l'envoi, contact choisi deux fois).
+  - `./gradlew :app:testDebugUnitTest --tests '*SmsAlertSettingsTest*'` : verts (éteint par défaut, interrupteur sans contact, contacts cochés et récents, ligne de la carte) ; rendus comparés à `n12-8`, `n12-8-sombre` et `n12-8e` : `img/code-alerte-sms-reglage.png`, `img/code-alerte-sms-reglage-sombre.png`, `img/code-alerte-sms-carte.png`. Robolectric ne dessine pas les fenêtres (feuille, fenêtres `n12-8a`, `n12-8b`, `n12-8f`) : à comparer sur l'émulateur.
+  - `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : reste du critère de P41.9.5, l'essai sur l'émulateur (un SMS par contact dans le journal du modem, `adb emu`, aucun réglage éteint) : il faut accorder `SEND_SMS` et déclencher une alerte dans un groupe, à écrire dans `tools/emulator/`. Aucun SMS réel envoyé.
+- **Prochaine étape recommandée** : essai du modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
+
 ## 2026-12-13 — Session P41 « sans réseau » (code, suite 3) — [P41.9.4] Carte « Serveur injoignable » du partage
 - **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
 - **Objectif** : dire en grand que le serveur ne répond plus et où trouver l'envoi par SMS (`docs/specs/sans-reseau.md` § 3.3, question 18 A, aperçu validé `n12-7e`).

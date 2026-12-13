@@ -20,6 +20,7 @@ import fr.toolmap.record.LocationSource
 import fr.toolmap.share.AndroidNetworkWatch
 import fr.toolmap.share.AndroidPhoneChecks
 import fr.toolmap.share.ShareController
+import fr.toolmap.smsshare.AndroidSmsAlerts
 import java.io.File
 import javax.inject.Singleton
 
@@ -53,6 +54,7 @@ object ShareModule {
         transports: TransportFactory,
         relays: RelayTransportFactory,
         location: LocationSource,
+        smsAlerts: AndroidSmsAlerts,
     ): ShareController =
         ShareController(
             store = store,
@@ -68,6 +70,7 @@ object ShareModule {
             },
             network = AndroidNetworkWatch(context),
             phone = AndroidPhoneChecks(context),
+            smsAlerts = smsAlerts,
         )
 
     private const val PERCENT_MAX = 100

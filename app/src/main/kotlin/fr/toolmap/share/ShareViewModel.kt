@@ -17,12 +17,18 @@ import fr.toolmap.core.p2p.ShareGeoJson
 import fr.toolmap.core.p2p.ShareSettings
 import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.core.sketch.SketchStroke
+import fr.toolmap.core.sms.SmsAlertCancel
+import fr.toolmap.core.sms.SmsAlertLine
+import fr.toolmap.core.sms.SmsRecipient
 import fr.toolmap.core.track.PathStyle
 import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.core.track.Waypoint
 import fr.toolmap.data.tracks.SketchRepository
 import fr.toolmap.data.tracks.TrackRepository
 import fr.toolmap.map.UiMessage
+import fr.toolmap.smsshare.AndroidSmsAlerts
+import fr.toolmap.smsshare.SmsAlertSettings
+import fr.toolmap.smsshare.SmsAlertStore
 import fr.toolmap.tracks.MapRequest
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -80,8 +86,31 @@ class ShareViewModel
         private val tracks: TrackRepository,
         private val sketches: SketchRepository,
         @ApplicationContext private val context: Context,
+        private val smsAlerts: AndroidSmsAlerts,
+        private val smsStore: SmsAlertStore,
     ) : ViewModel() {
         val ui: StateFlow<ShareUi> = controller.state
+
+        /** « Alerte au groupe aussi par SMS » (P41.9.5): the setting, and what the card of the alert says of it. */
+        val smsAlert: StateFlow<SmsAlertSettings> = smsStore.state
+        val smsLine: StateFlow<SmsAlertLine?> = smsAlerts.line
+
+        /** The names the next alert goes to by SMS (the line of the sheet); empty: the group only. */
+        fun smsRecipients(): List<String> = smsAlerts.recipients()
+
+        /** What « Annuler l'alerte ? » says of the SMS. */
+        fun smsCancelPreview(): SmsAlertCancel? = smsAlerts.cancelPreview()
+
+        fun smsRecent(): List<SmsRecipient> = smsStore.recent()
+
+        fun setSmsAlertOn(on: Boolean) = smsStore.setOn(on)
+
+        fun addSmsContact(
+            name: String,
+            number: String,
+        ) = smsStore.add(name, number)
+
+        fun removeSmsContact(number: String) = smsStore.remove(number)
 
         private val mutableSelected = MutableStateFlow<Long?>(null)
 

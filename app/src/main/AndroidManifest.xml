@@ -25,6 +25,9 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- The update from GitHub hands the downloaded APK to Android's installer, which asks the user (P31, ADR-094). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- The alert to the group also by SMS to the chosen contacts (P41.9.5), asked only when its switch is turned on.
+         ToolMap never reads SMS: no RECEIVE_SMS, no READ_SMS. -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
 
     <!-- Apps that open a geographic position, for « Ouvrir avec » of the centre point (ADR-044): from Android 11 the
          other apps are hidden unless they are declared here, the handlers of geo: links and Waze. -->
@@ -41,6 +44,7 @@
     <!-- Position is optional: the app works as a plain map without a GPS. -->
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
     <!-- usesCleartextTraffic: many map servers in AQX files only speak http://; the wizard warns about them (ADR-017).
          networkSecurityConfig keeps that and also trusts the authorities the user installed (ADR-066). -->

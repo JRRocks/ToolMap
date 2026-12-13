@@ -376,7 +376,7 @@ private fun openSms(
 }
 
 /** The name and the number of the contact picked in the contacts of Android (granted for this one URI only). */
-private fun readContact(
+internal fun readContact(
     context: Context,
     uri: Uri,
 ): Pair<String, String>? =

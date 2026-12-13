@@ -200,6 +200,8 @@ class ShareController(
     private val deviceName: () -> String = { "ToolMap" },
     private val batteryPercent: () -> Int? = { null },
     private val clockMs: () -> Long = System::currentTimeMillis,
+    /** The alert also by SMS to the chosen contacts (P41.9.5); `null`: the group only. */
+    private val smsAlerts: SmsAlertChannel? = null,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
     /** Follows the default network for the server connection (P21.5 f, h); `null` in the tests that need none. */
     private val network: NetworkWatch? = null,
@@ -709,6 +711,7 @@ class ShareController(
     private fun onFix(fix: Fix) {
         val peerFix = toPeerFix(fix)
         lastFix = peerFix
+        if (state.value.ownSos) smsAlerts?.position(peerFix)
         val now = clockMs()
         lastFixAtMs = now
         val cadence = settings.cadence()
@@ -758,6 +761,7 @@ class ShareController(
     fun startSos(text: String) {
         EventLog.event("share.sos.start", "fix" to (lastFix != null))
         node?.startSos(lastFix, text.trim())
+        smsAlerts?.start(text.trim(), lastFix)
         mutableState.update { it.copy(ownSos = true, ownSosAtMs = clockMs()) }
     }
 
@@ -765,6 +769,7 @@ class ShareController(
     fun cancelSos() {
         EventLog.event("share.sos.cancel")
         node?.cancelSos()
+        smsAlerts?.cancel()
         mutableState.update { it.copy(ownSos = false) }
     }
 
