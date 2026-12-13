@@ -1498,6 +1498,45 @@ Consigne : `docs/BRIEF-code-p41-waypoints.md` de `conception/groupes-hierarchiqu
 - À essayer sur l'émulateur (session maître) : sauvegarde avec deux photos (une prise, une de la galerie), puis
   restauration ; restauration avec « Traces et waypoints » décochée : « Photos » grisée.
 
+### P41.14.5 — Partager et exporter un waypoint avec ses photos, KMZ
+
+- Ce qui marche : « Exporter en KMZ… » sous « Exporter en GPX… » dans le ⋮ des traces, itinéraires, waypoints et
+  dossiers de la bibliothèque (rendu `code/library-kmz-menu.png` à côté de `img/09-bibliotheque-ligne.png`) ;
+  le KMZ contient `doc.kml` (un `Placemark` par waypoint, ses photos en `<img src="files/…" width="480"/>`, leurs
+  directions dans `toolmap:photoBearing`, les traces et itinéraires en `LineString`) et les copies des originaux,
+  non compressées, dans lesquelles ToolMap écrit la position et la direction (JPEG ; jamais dans l'original).
+  L'import d'un KMZ joint ses images aux waypoints (`IMPORT`, dossier privé, image entière).
+- Fait au passage : la pastille d'appareil photo sur l'icône des waypoints de la liste (P41.14.4) : l'aperçu
+  `img/09-bibliotheque-ligne.png` la dessine bien (mon rapport du P41.14.4 disait le contraire) ; rendu
+  `code/library-badge.png`.
+- Bogue corrigé : le nom des images que ToolMap garde n'était jamais reconnu (`\{36\}`, des accolades littérales,
+  au lieu du quantificateur `{36}`) : ces images n'auraient été ni effacées ni sauvegardées.
+- Vérifié : `KmlWriterTest` (aller-retour waypoints, photos, directions, traces, couleurs ; images du web et chemins
+  qui sortent de l'archive laissés dans le texte ; limites de 20 Mo par image), `KmzFilesTest` (export puis import
+  dans la bibliothèque : mêmes photos et directions, copies non compressées, seul le JPEG marqué, photo illisible ou
+  HEIC sautée), `./gradlew check assembleDebug` vert.
+- Écarts, faits ainsi en attendant :
+  - Une photo HEIC (format de certains téléphones) ne part pas dans le KMZ : les applications de cartes ne la lisent
+    pas, et l'import n'accepte que JPEG, PNG et WebP (§ 9.1).
+  - Un KMZ de plus de 64 Mo reste refusé à l'import, comme tout fichier aujourd'hui (le § 9.1 dit 200 Mo d'images) :
+    le lire par morceaux depuis le fichier demanderait de revoir l'import.
+- Feuilles « Partager » (⋮ de la fiche et menu d'une ligne de la bibliothèque) et « Exporter » (⋮ de la fiche) d'un
+  waypoint qui a des photos lisibles : « Photos et position » (copies nommées `Aiguille_du_Midi-1.jpg`, position et
+  direction écrites dans les JPEG, texte : nom, coordonnées au format choisi, altitude, description), « Fichier KMZ »
+  (avec le poids des originaux), « Fichier GPX » (le geste d'avant). Sans photo lisible, le GPX d'avant. Rendus
+  `code/photos-share.png` et `code/photos-export.png` à côté de `img/05-partage-A.png` et `img/05-exporter.png` :
+  conformes ; pour que « … photos comprises · 10,8 Mo » tienne sur une ligne comme dans l'aperçu, la marge de droite
+  de ces lignes est de 8 dp et le sous-titre un peu plus serré.
+- Pas encore : la ligne « Envoyer au groupe » de la feuille « Partager » (« dans un groupe seulement ») vient avec
+  P41.14.6 (photo réduite pour le groupe).
+- À essayer sur l'émulateur (session maître) : ⋮ de la fiche d'un waypoint à photos ▸ Partager ▸ Photos et position
+  (la feuille d'Android propose les images et le texte) ; ▸ Exporter ▸ Fichier KMZ, puis l'importer : mêmes photos et
+  directions ; bibliothèque ▸ ⋮ d'un dossier ▸ Exporter en KMZ….
+
+CI verte du 9162b3f (2026-12-13), qui porte aussi les commits c87a5db et 39dba94.
+
+Code prêt pour l'essai : P41.14.1, P41.14.2, P41.14.3, P41.14.4, P41.14.7 (9162b3f)
+
 Les trois états de « Direction de la photo » dessinés dans `img/02-direction-etats.png` : A « Réglée à la main »
 (icône de main, gris), B « Boussole à calibrer : faites des huit avec le téléphone » (icône `compass_calibration`,
 jaune foncé, comme le dit le § 5), C « Lue dans la photo » (icône d'image, gris) ; le reste du panneau ne change pas.

@@ -40,6 +40,8 @@ import fr.toolmap.data.tracks.TrackLibrary
 import fr.toolmap.data.tracks.WaypointEntity
 import fr.toolmap.maps.MapThumbnails
 import fr.toolmap.tracks.TappedItemSheet
+import fr.toolmap.tracks.WaypointExportSheet
+import fr.toolmap.tracks.WaypointShareSheet
 import fr.toolmap.ui.Formats
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.theme.ToolMapTheme
@@ -166,6 +168,36 @@ class PhotosRenderTest {
 
     @Test
     fun sheetWithoutPhoto() = renderSheet(night = false, "photos-sheet-none", emptyList(), ref = 8)
+
+    /** « Partager » and « Exporter » of a waypoint with photos (P41.14.5), beside `05-partage-A.png` and `05-exporter.png`. */
+    @Test
+    fun shareSheet() {
+        val out = folder()
+        rule.setContent {
+            Themed(false) {
+                OnMap {
+                    WaypointShareSheet("Aiguille du Midi", 3, 10_800_000L, onPhotos = {
+                    }, onKmz = {}, onGpx = {}, onDismiss = {})
+                }
+            }
+        }
+        rule.waitForIdle()
+        save(out, "photos-share")
+    }
+
+    @Test
+    fun exportSheet() {
+        val out = folder()
+        rule.setContent {
+            Themed(false) {
+                OnMap {
+                    WaypointExportSheet("Aiguille du Midi", 3, 10_800_000L, onKmz = {}, onGpx = {}, onDismiss = {})
+                }
+            }
+        }
+        rule.waitForIdle()
+        save(out, "photos-export")
+    }
 
     @Test
     fun addSheet() {

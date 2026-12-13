@@ -223,6 +223,7 @@ import fr.toolmap.sources.ImportDialog
 import fr.toolmap.tracks.TappedItemSheet
 import fr.toolmap.tracks.TrackSharing
 import fr.toolmap.tracks.TracksViewModel
+import fr.toolmap.tracks.rememberWaypointSharing
 import fr.toolmap.ui.LocalAppSettings
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.rememberNotificationAsk
@@ -2375,6 +2376,22 @@ fun MapScreen(
         SegmentChooser(sizes = sizes, onPick = draw::chooseSegment, onCancel = draw::cancel)
     }
 
+    // « Partager » and « Exporter » of a waypoint with photos open their sheets (P41.14.5); the rest, the GPX.
+    val sharing =
+        rememberWaypointSharing(
+            tracks,
+            onGpxShare = { ref, name ->
+                scope.launch {
+                    tracks
+                        .exportToCache(TrackSharing.directory(context), TrackSharing.fileName(name), ref.selection())
+                        ?.let { TrackSharing.share(context, it, resources.getString(R.string.tracks_share)) }
+                }
+            },
+            onGpxExport = { ref, name ->
+                pendingGpx = ref.selection()
+                saveGpx.launch(TrackSharing.fileName(name))
+            },
+        )
     // The sheets and dialogs are windows of their own: they would stay on top of the screen that covers the map.
     if (!covered) {
         if (showAreaHelp) {
@@ -2391,20 +2408,11 @@ fun MapScreen(
                 from = navPosition?.let { it.lat to it.lon } ?: controller.lastPosition(),
                 onShare = { ref, name ->
                     tracks.onMapTap(null)
-                    scope.launch {
-                        tracks
-                            .exportToCache(
-                                TrackSharing.directory(context),
-                                TrackSharing.fileName(name),
-                                ref.selection(),
-                            )
-                            ?.let { TrackSharing.share(context, it, resources.getString(R.string.tracks_share)) }
-                    }
+                    sharing.share(ref, name)
                 },
                 onExport = { ref, name ->
                     tracks.onMapTap(null)
-                    pendingGpx = ref.selection()
-                    saveGpx.launch(TrackSharing.fileName(name))
+                    sharing.export(ref, name)
                 },
                 onDelete = { ref -> tracks.delete(ref) },
                 onDetails = { id ->

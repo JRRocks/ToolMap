@@ -18,12 +18,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import fr.toolmap.alert.AlertUi
+import fr.toolmap.core.track.PhotoSource
 import fr.toolmap.core.track.Waypoint
+import fr.toolmap.core.track.WaypointPhoto
 import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
 import fr.toolmap.map.LocationMode
@@ -34,6 +40,7 @@ import fr.toolmap.ui.Formats
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.theme.ToolMapTheme
 import fr.toolmap.waypoints.WaypointDialog
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
@@ -74,6 +81,32 @@ class TracksRenderTest {
 
     @Test
     fun listNight() = renderList(night = true, "list-night")
+
+    /** A waypoint with photos: the pastille of its icon, and the ⋮ of a track with « Exporter en KMZ… » (P41.14.4-5). */
+    @Test
+    fun listPhotos() {
+        val out = folder()
+        fixture.fill()
+        fixture.await(rule::waitForIdle) { fixture.isFilled(fixture.vm.library.value) }
+        runBlocking {
+            fixture.repository.addPhoto(
+                WaypointPhoto(waypointId = fixture.tetes, order = 0, file = "a.webp", source = PhotoSource.IMPORT),
+            )
+        }
+        fixture.await(rule::waitForIdle) { fixture.vm.photoCounts.value.isNotEmpty() }
+        fixture.vm.library.value?.folders?.firstOrNull()?.let { fixture.vm.expandFolder(it.id) }
+        rule.setContent {
+            Themed(false) {
+                TracksScreen(vm = fixture.vm, onBack = {}, onImport = {}, onOpenDetail = {}, onShowOnMap = {})
+            }
+        }
+        rule.waitForIdle()
+        save(out, "list-photos")
+        rule.onAllNodesWithContentDescription("Menu")[1].performClick()
+        rule.waitForIdle()
+        rule.onAllNodesWithText("Exporter en KMZ…").assertCountEquals(1)
+        save(out, "list-photos-menu")
+    }
 
     @Test
     fun emptyDay() = renderList(night = false, "empty-day", empty = true)

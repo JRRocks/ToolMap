@@ -49,6 +49,7 @@ object KmlReader {
         var styleUrl: String? = null
         var inlineStyle: StyleBuilder? = null
         var timeMillis: Long? = null
+        var photoBearings: String? = null
         val points = ArrayList<TrackPoint>()
         val lines = ArrayList<List<TrackPoint>>()
         val rings = ArrayList<List<TrackPoint>>()
@@ -74,6 +75,8 @@ object KmlReader {
         private var styleMapId: String? = null
         private var pairKey: String? = null
         private var pairUrl: String? = null
+        private var dataName: String? = null
+        private val waypointPhotos = HashMap<Int, List<KmzPhoto>>()
 
         private var placemark: PlacemarkBuilder? = null
         private var gxTimes = ArrayList<Long?>()
@@ -101,6 +104,7 @@ object KmlReader {
                 tracks = tracks.mapIndexed { i, t -> t.copy(style = resolve(trackStyleRefs[i])) },
                 issues = issues.toList(),
                 format = SourceFormat.KML,
+                waypointPhotos = waypointPhotos,
             )
         }
 
@@ -154,6 +158,10 @@ object KmlReader {
                 "Pair" -> {
                     pairKey = null
                     pairUrl = null
+                }
+
+                "Data" -> {
+                    dataName = attributes.getValue("name")
                 }
 
                 "Track", "MultiTrack" -> {
@@ -245,6 +253,10 @@ object KmlReader {
 
                 "key" -> {
                     if (parent == "Pair") pairKey = value
+                }
+
+                "value" -> {
+                    if (parent == "Data" && dataName == KmlPhotos.BEARING_DATA) placemark?.photoBearings = value
                 }
 
                 "color" -> {
@@ -347,7 +359,10 @@ object KmlReader {
             val pm = placemark ?: return
             placemark = null
             val folder = folders.filter { it.isNotEmpty() }.joinToString(" / ").ifEmpty { null }
-            for (p in pm.points) {
+            // The images of the archive go to the photos of the first point; the text keeps the rest (§ 9.1).
+            val split = pm.desc?.takeIf { pm.points.isNotEmpty() }?.let { KmlPhotos.split(it, pm.photoBearings) }
+            for ((i, p) in pm.points.withIndex()) {
+                if (i == 0 && split != null && split.second.isNotEmpty()) waypointPhotos[waypoints.size] = split.second
                 waypoints +=
                     Waypoint(
                         lat = p.lat,
@@ -355,7 +370,7 @@ object KmlReader {
                         ele = p.ele,
                         timeMillis = pm.timeMillis,
                         name = pm.name,
-                        desc = pm.desc,
+                        desc = if (split != null) split.first else pm.desc,
                         folder = folder,
                     )
             }

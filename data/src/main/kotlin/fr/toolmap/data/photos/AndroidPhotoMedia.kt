@@ -14,6 +14,7 @@ import fr.toolmap.core.track.WaypointPhotos
 import fr.toolmap.data.backup.PhotoSource
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 
 /**
  * [PhotoMedia] on a phone: the private folder `filesDir/photos/`, the persisted rights of the content resolver and the
@@ -22,7 +23,8 @@ import java.io.IOException
 class AndroidPhotoMedia(
     private val context: Context,
     private val now: () -> Long = System::currentTimeMillis,
-) : PhotoMedia {
+) : PhotoMedia,
+    PhotoStore {
     private val resolver: ContentResolver = context.applicationContext.contentResolver
 
     /** The private folder of the images ToolMap keeps itself (§ 4.2). */
@@ -80,27 +82,34 @@ class AndroidPhotoMedia(
      */
     fun backupSources(photos: List<WaypointPhoto>): List<PhotoSource> =
         photos.filter { WaypointPhotos.backedUp(it) }.map { photo ->
-            val path = BackupPaths.PHOTOS_FOLDER + "/" + WaypointPhotos.backupName(photo)
-            val file = photo.file?.takeIf { PhotoFiles.isSafeName(it) }?.let { File(folder, it) }
-            val uri = photo.galleryUri?.takeIf { photo.galleryAccess.readsOriginal }
-            PhotoSource(path) {
-                when {
-                    uri != null -> {
-                        catchExpected("photos.backup.open", SecurityException::class, java.io.IOException::class) {
-                            resolver.openInputStream(Uri.parse(uri))
-                        }.getOrNull()
-                    }
+            PhotoSource(BackupPaths.PHOTOS_FOLDER + "/" + WaypointPhotos.backupName(photo)) { open(photo) }
+        }
 
-                    file != null && file.isFile -> {
-                        file.inputStream()
-                    }
+    /** The original ToolMap reads in the gallery, or the image it keeps; `null` when it reads neither. */
+    override fun open(photo: WaypointPhoto): InputStream? {
+        val uri = photo.galleryUri?.takeIf { photo.galleryAccess.readsOriginal }
+        val file = photo.file?.takeIf { PhotoFiles.isSafeName(it) }?.let { File(folder, it) }
+        return when {
+            uri != null -> {
+                catchExpected("photos.original.open", SecurityException::class, IOException::class) {
+                    resolver.openInputStream(Uri.parse(uri))
+                }.getOrNull() ?: file?.takeIf { it.isFile }?.inputStream()
+            }
 
-                    else -> {
-                        null
-                    }
-                }
+            file != null && file.isFile -> {
+                file.inputStream()
+            }
+
+            else -> {
+                null
             }
         }
+    }
+
+    override fun keep(
+        extension: String,
+        source: InputStream,
+    ): Pair<String, Long> = PhotoFiles.write(folder, extension, source)
 
     override fun heldGrants(): Set<String> =
         resolver.persistedUriPermissions.filter { it.isReadPermission }.map { it.uri.toString() }.toSet()

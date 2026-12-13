@@ -11,7 +11,9 @@ import java.util.UUID
  */
 object PhotoFiles {
     private val EXTENSIONS = setOf("jpg", "png", "webp")
-    private val SAFE_NAME = Regex("""[0-9a-f-]\{36\}\.(jpg|png|webp)(\.tmp)?""")
+
+    // A quantifier, not literal braces: `\{36\}` matched no name, and no image was ever deleted or saved (P41.14.5).
+    private val SAFE_NAME = Regex("""[0-9a-f-]{36}\.(jpg|png|webp)(\.tmp)?""")
 
     /** Whether [name] is one of the names [write] gives (no path, no other extension), or its temporary file. */
     fun isSafeName(name: String): Boolean = SAFE_NAME.matches(name)

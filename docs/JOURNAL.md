@@ -20,6 +20,24 @@
 
 ---
 
+## 2026-12-13 — Session 129 (suite) — [P41.14.5] Photos des waypoints : KMZ avec les photos
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : exporter un waypoint, une trace ou un dossier en KMZ avec les photos, et retrouver ces photos à l'import.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - `KmlWriter` dans `:core` (waypoints avec leurs photos et directions, traces et itinéraires en `LineString`, dossiers) ; `KmlReader` sort les images de l'archive de la description ; `TrackImporter.readKmzImages` (20 Mo par image, 200 Mo en tout, chemins sûrs).
+  - `KmzFiles` dans `:data` : KMZ de la bibliothèque, copies des originaux non compressées avec position et direction écrites dans l'EXIF (JPEG), import des images jointes aux waypoints (`IMPORT`).
+  - « Exporter en KMZ… » dans le ⋮ des lignes et des dossiers de la bibliothèque ; pastille d'appareil photo sur l'icône des waypoints de la liste (P41.14.4).
+  - Feuilles « Partager » (Photos et position, Fichier KMZ, Fichier GPX) et « Exporter » (Fichier KMZ, Fichier GPX) d'un waypoint qui a des photos, depuis la fiche et la bibliothèque (`WaypointSharing`) ; « Envoyer au groupe » viendra avec P41.14.6.
+  - Corrigé : `PhotoFiles.isSafeName` ne reconnaissait aucun nom (`\{36\}` au lieu de `{36}`).
+- **Aperçus validés** : `05-partage-A.png`, `05-exporter.png`, `09-bibliotheque-ligne.png`, `09-bibliotheque-dossier.png` (2026-12-09) ; rendus `code/photos-share.png`, `code/photos-export.png`, `code/library-kmz-menu.png`, `code/library-badge.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `KmlWriterTest`, `KmzFilesTest`, `TracksRenderTest.listPhotos`, `PhotosRenderTest.shareSheet` et `exportSheet` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : un KMZ de plus de 64 Mo reste refusé à l'import ; une photo HEIC ne part pas dans le KMZ.
+- **Prochaine étape recommandée** : P41.14.6 (bloc photo du groupe, et « Envoyer au groupe » de la feuille « Partager »).
+
+---
+
 ## 2026-12-13 — Session 129 (suite) — [P41.14.7] Photos des waypoints : sauvegarde au format 3
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : garder les photos des waypoints dans la sauvegarde, et les retrouver après une restauration.

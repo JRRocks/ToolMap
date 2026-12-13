@@ -73,4 +73,31 @@
     <item quantity="many">Supprimer « %1$s » et ses %2$d photos (elles restent dans la galerie) ?</item>
     <item quantity="other">Supprimer « %1$s » et ses %2$d photos (elles restent dans la galerie) ?</item>
   </plurals>
+  <!-- P41.14.5 : KMZ avec les photos (aperçus 09-bibliotheque-ligne.png, 09-bibliotheque-dossier.png) -->
+  <string name="tracks_export_kmz">Exporter en KMZ…</string>
+  <!-- P41.14.5 : feuilles « Partager » et « Exporter » d'un waypoint qui a des photos (aperçus 05-partage-A.png, 05-exporter.png) -->
+  <string name="waypoint_share_title">Partager « %1$s »</string>
+  <plurals name="waypoint_share_subtitle">
+    <item quantity="one">Waypoint et %d photo</item>
+    <item quantity="many">Waypoint et %d photos</item>
+    <item quantity="other">Waypoint et %d photos</item>
+  </plurals>
+  <string name="waypoint_share_photos">Photos et position</string>
+  <plurals name="waypoint_share_photos_detail">
+    <item quantity="one">Pour une messagerie : %d photo, nom et coordonnées</item>
+    <item quantity="many">Pour une messagerie : %d photos, nom et coordonnées</item>
+    <item quantity="other">Pour une messagerie : %d photos, nom et coordonnées</item>
+  </plurals>
+  <string name="waypoint_share_kmz">Fichier KMZ</string>
+  <string name="waypoint_share_kmz_detail">Pour une application de cartes, photos comprises · %1$s</string>
+  <string name="waypoint_share_gpx">Fichier GPX</string>
+  <string name="waypoint_share_gpx_detail">Sans les photos, comme aujourd\'hui</string>
+  <string name="waypoint_export_title">Exporter « %1$s »</string>
+  <string name="waypoint_export_subtitle">Le fichier est enregistré là où vous le choisissez</string>
+  <plurals name="waypoint_export_kmz_detail">
+    <item quantity="one">Avec la photo · %2$s</item>
+    <item quantity="many">Avec les %1$d photos · %2$s</item>
+    <item quantity="other">Avec les %1$d photos · %2$s</item>
+  </plurals>
+  <string name="waypoint_export_gpx_detail">Sans les photos</string>
 </resources>

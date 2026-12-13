@@ -5,6 +5,8 @@ import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.core.track.Waypoint
 import fr.toolmap.data.elevation.ElevationCompleter
 import fr.toolmap.data.elevation.ElevationTiles
+import fr.toolmap.data.photos.KmzFiles
+import fr.toolmap.data.photos.PhotoStore
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
@@ -35,6 +37,7 @@ class TracksFixture {
             TrackDisplay(repository),
             ElevationCompleter(ElevationTiles { _, _, _ -> null }),
             SettingsStore(File(dir, "settings.json")),
+            KmzFiles(repository, PhotoStore.None, File(dir, "kmz")),
         )
 
     var fbt = 0L

@@ -183,10 +183,21 @@ data class TrackDocument(
     val namespaces: Map<String, String> = emptyMap(),
     val issues: List<TrackIssue> = emptyList(),
     val format: SourceFormat? = null,
+    /**
+     * The photos of the waypoints of a KMZ (P41.14.5, `docs/specs/waypoint-photos.md` § 9.1), by index in [waypoints]:
+     * the images its descriptions show from inside the archive, in order, with their bearings.
+     */
+    val waypointPhotos: Map<Int, List<KmzPhoto>> = emptyMap(),
 ) {
     val isEmpty: Boolean get() = waypoints.isEmpty() && routes.isEmpty() && tracks.isEmpty()
     val pointCount: Int get() = tracks.sumOf { it.pointCount } + routes.sumOf { it.points.size } + waypoints.size
 }
+
+/** A photo of a waypoint in a KMZ: its path in the archive (`files/Aiguille_du_Midi-1.jpg`) and its true bearing. */
+data class KmzPhoto(
+    val path: String,
+    val bearingDeg: Double? = null,
+)
 
 /** The file is not a track file we can read, or is one we refuse to read. */
 class TrackFormatException(

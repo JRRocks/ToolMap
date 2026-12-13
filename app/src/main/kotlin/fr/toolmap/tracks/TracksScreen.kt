@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -98,6 +99,7 @@ import fr.toolmap.core.track.TrackJson
 import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.core.track.Waypoint
 import fr.toolmap.core.track.WaypointSymbols
+import fr.toolmap.data.photos.KmzFiles
 import fr.toolmap.data.tracks.FolderEntity
 import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
@@ -109,6 +111,7 @@ import fr.toolmap.data.tracks.WaypointEntity
 import fr.toolmap.map.MenuIcons
 import fr.toolmap.map.libraryCounts
 import fr.toolmap.maps.MapsIcons
+import fr.toolmap.photos.PhotoIcons
 import fr.toolmap.settings.SettingsIcons
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.ToolMapTopBar
@@ -395,11 +398,40 @@ fun TracksScreen(
         pendingExport = selection
         exportLauncher.launch(TrackSharing.fileName(name))
     }
-    val share: (TrackSelection, String?) -> Unit = { selection, name ->
+    var pendingKmz by remember { mutableStateOf<TrackSelection?>(null) }
+    val kmzLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(KmzFiles.MIME)) { uri ->
+            val selection = pendingKmz
+            if (uri != null && selection != null) vm.exportKmzTo(context.contentResolver, uri, selection)
+            pendingKmz = null
+        }
+    val exportKmz: (TrackSelection, String?) -> Unit = { selection, name ->
+        pendingKmz = selection
+        kmzLauncher.launch(TrackSharing.fileName(name, TrackSharing.KMZ_EXTENSION))
+    }
+    val shareGpx: (TrackSelection, String?) -> Unit = { selection, name ->
         scope.launch {
             vm.exportToCache(TrackSharing.directory(context), TrackSharing.fileName(name), selection)?.let {
                 TrackSharing.share(context, it, resources.getString(R.string.tracks_share))
             }
+        }
+    }
+    // « Partager » of a waypoint with photos opens its sheet (P41.14.5, § 9).
+    val sharing =
+        rememberWaypointSharing(
+            vm,
+            onGpxShare = { ref, name -> shareGpx(TrackSelection(waypointIds = listOf(ref.id)), name) },
+            onGpxExport = { ref, name -> export(TrackSelection(waypointIds = listOf(ref.id)), name) },
+        )
+    val share: (TrackSelection, String?) -> Unit = { selection, name ->
+        val waypoint = selection.waypointIds.singleOrNull()
+        val only = selection.trackIds.isEmpty() && selection.routeIds.isEmpty() && selection.folderIds.isEmpty()
+        if (waypoint != null &&
+            only
+        ) {
+            sharing.share(ItemRef(ItemKind.WAYPOINT, waypoint), name)
+        } else {
+            shareGpx(selection, name)
         }
     }
 
@@ -517,6 +549,7 @@ fun TracksScreen(
                                 },
                                 onDialog = { dialog = it },
                                 onExport = export,
+                                onExportKmz = exportKmz,
                                 onShare = share,
                             )
                         }
@@ -834,6 +867,7 @@ private fun LibraryRowView(
     onEditWaypoint: (Long) -> Unit,
     onDialog: (Dialog) -> Unit,
     onExport: (TrackSelection, String?) -> Unit,
+    onExportKmz: (TrackSelection, String?) -> Unit,
     onShare: (TrackSelection, String?) -> Unit,
 ) {
     val unnamed = stringResource(R.string.tracks_unnamed)
@@ -893,6 +927,7 @@ private fun LibraryRowView(
                             R.string.tracks_new_subfolder to { onDialog(Dialog.NewFolder(f.id)) },
                             R.string.tracks_move to { onDialog(Dialog.Move(null, f.id, f.name, f.parentId)) },
                             R.string.tracks_export to { onExport(folderSelection, f.name) },
+                            R.string.tracks_export_kmz to { onExportKmz(folderSelection, f.name) },
                             R.string.tracks_share to { onShare(folderSelection, f.name) },
                             R.string.tracks_delete to { onDialog(Dialog.Delete(null, f.id, f.name)) },
                         ),
@@ -929,6 +964,8 @@ private fun LibraryRowView(
                             R.string.tracks_style to
                                 { onDialog(Dialog.Style(ref, PathStyle(t.colorArgb, t.widthDp, t.dashed, t.arrows))) },
                             R.string.tracks_export to { onExport(TrackSelection(trackIds = listOf(t.id)), t.name) },
+                            R.string.tracks_export_kmz to
+                                { onExportKmz(TrackSelection(trackIds = listOf(t.id)), t.name) },
                             R.string.tracks_share to { onShare(TrackSelection(trackIds = listOf(t.id)), t.name) },
                             R.string.tracks_delete to { onDialog(Dialog.Delete(ref, null, t.name ?: unnamed)) },
                         ),
@@ -964,6 +1001,8 @@ private fun LibraryRowView(
                             R.string.tracks_style to
                                 { onDialog(Dialog.Style(ref, PathStyle(r.colorArgb, r.widthDp, r.dashed, r.arrows))) },
                             R.string.tracks_export to { onExport(TrackSelection(routeIds = listOf(r.id)), r.name) },
+                            R.string.tracks_export_kmz to
+                                { onExportKmz(TrackSelection(routeIds = listOf(r.id)), r.name) },
                             R.string.tracks_share to { onShare(TrackSelection(routeIds = listOf(r.id)), r.name) },
                             R.string.tracks_delete to { onDialog(Dialog.Delete(ref, null, r.name ?: unnamed)) },
                         ),
@@ -976,7 +1015,10 @@ private fun LibraryRowView(
                 val ref = row.ref
                 val fit = MapRequest(w.lat, w.lon, w.lat, w.lon)
                 ItemColumn(
-                    mark = { WaypointIconBadge(WaypointSymbols.iconOf(w.sym), MARK_SIZE) },
+                    mark = {
+                        val photos by vm.photoCounts.collectAsStateWithLifecycle()
+                        PhotoMark(w.id in photos) { WaypointIconBadge(WaypointSymbols.iconOf(w.sym), MARK_SIZE) }
+                    },
                     kind = stringResource(R.string.tracks_waypoint),
                     title = w.name ?: unnamed,
                     subtitle = itemSubtitle(row),
@@ -999,6 +1041,8 @@ private fun LibraryRowView(
                                 { onDialog(Dialog.Move(ref, null, w.name ?: unnamed, w.folderId)) },
                             R.string.tracks_export to
                                 { onExport(TrackSelection(waypointIds = listOf(w.id)), w.name) },
+                            R.string.tracks_export_kmz to
+                                { onExportKmz(TrackSelection(waypointIds = listOf(w.id)), w.name) },
                             R.string.tracks_share to { onShare(TrackSelection(waypointIds = listOf(w.id)), w.name) },
                             R.string.tracks_delete to { onDialog(Dialog.Delete(ref, null, w.name ?: unnamed)) },
                         ),
@@ -1245,6 +1289,42 @@ private const val INDENT_DP = 20
 private const val DIM_ALPHA = 0.45f
 private val ROW_MIN_HEIGHT = 56.dp
 private val MARK_SIZE = 32.dp
+
+/**
+ * The icon of a waypoint with, when it has photos, the camera pastille at its top right (P41.14.4, preview
+ * `09-bibliotheque-ligne.png`): a petrol disc with a white edge and a white camera, as on the map.
+ */
+@Composable
+private fun PhotoMark(
+    hasPhotos: Boolean,
+    icon: @Composable () -> Unit,
+) {
+    Box(contentAlignment = Alignment.Center) {
+        icon()
+        if (hasPhotos) {
+            Box(
+                Modifier
+                    .offset(x = 11.dp, y = (-10).dp)
+                    .size(13.dp)
+                    .clip(CircleShape)
+                    .background(Color.White)
+                    .padding(1.5.dp)
+                    .clip(CircleShape)
+                    .background(Color(PHOTO_PASTILLE)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    PhotoIcons.PhotoCamera,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(7.dp),
+                )
+            }
+        }
+    }
+}
+
+private const val PHOTO_PASTILLE = 0xFF163A4A
 private val LINE_MARK_SIZE = 26.dp
 private val HALO = Color.White.copy(alpha = 0.55f)
 private const val NIGHT_LUMINANCE = 0.5f

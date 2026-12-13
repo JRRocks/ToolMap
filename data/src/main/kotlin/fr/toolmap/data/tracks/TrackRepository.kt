@@ -158,11 +158,13 @@ class TrackRepository(
             var points = 0
             // The points of interest of a route of the file are in its plan (P30.1): their `<wpt>` copies, written for
             // the other apps, are not taken a second time.
+            val waypointIds = HashMap<Int, Long>()
             val waypoints = document.waypoints.filterNot { RoutePlanGpx.isPoiOf(it, document.routes) }
-            for (w in waypoints) {
+            document.waypoints.forEachIndexed { i, w ->
+                if (RoutePlanGpx.isPoiOf(w, document.routes)) return@forEachIndexed
                 val row = waypointEntity(w, folderFor(w.folder), created, format)
                 requireReadable(row.extrasJson?.length ?: 0)
-                dao.insertWaypoint(row)
+                waypointIds[i] = dao.insertWaypoint(row)
             }
             document.routes.forEachIndexed { i, r ->
                 val row = routeEntity(r, folderFor(r.folder), created, format, i)
@@ -186,6 +188,7 @@ class TrackRepository(
                 waypoints = waypoints.size,
                 points = points + waypoints.size,
                 issues = document.issues,
+                waypointIds = waypointIds,
             )
         }
 
@@ -491,7 +494,13 @@ class TrackRepository(
         loadTrack(trackId)?.let { TrackStatsCalculator.compute(it.segments) }
 
     /** The selection as a document ready for [fr.toolmap.core.track.GpxWriter]. */
-    suspend fun document(selection: TrackSelection): TrackDocument {
+    suspend fun document(selection: TrackSelection): TrackDocument = documentWithIds(selection).first
+
+    /**
+     * The selection as a document, with the id of each of its waypoints in order (`null` for the points of interest
+     * of a route): the KMZ joins their photos (P41.14.5).
+     */
+    suspend fun documentWithIds(selection: TrackSelection): Pair<TrackDocument, List<Long?>> {
         val lib = library.first()
         val folderIds = selection.folderIds.flatMapTo(linkedSetOf()) { lib.descendants(it) }
         // Ids grow in file order, so sorting them writes items in the order they were imported or drawn.
@@ -535,11 +544,13 @@ class TrackRepository(
                     )
                 }
             }
+        val ids = ArrayList<Long?>()
         val waypoints =
             waypointIds.mapNotNull { id ->
                 if (id !in waypointFolders) return@mapNotNull null
                 val waypoint = loadWaypoint(id) ?: return@mapNotNull null
                 val folderId = waypointFolders[id]
+                ids += id
                 namespaces.adopt(folderId) { f -> waypoint.copy(extras = f(waypoint.extras)) }
             }
         // The points of interest of the routes (P30.1) as waypoints too, for the apps that do not read the plan.
@@ -554,7 +565,7 @@ class TrackRepository(
             routes = routes,
             tracks = tracks,
             namespaces = namespaces.merged,
-        )
+        ) to ids + List(pois.size) { null }
     }
 
     suspend fun setVisible(
