@@ -127,6 +127,7 @@ import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.theme.ToolMapTheme
 import fr.toolmap.update.ShareAppScreen
 import fr.toolmap.update.UpdateController
+import fr.toolmap.update.WhatsNewScreen
 import fr.toolmap.wizard.SourceWizardScreen
 import fr.toolmap.wizard.SourceWizardViewModel
 import kotlinx.coroutines.Dispatchers
@@ -157,6 +158,9 @@ private enum class Screen {
 
     /** « Partager l'app » (P40.1). */
     SHARE_APP,
+
+    /** « Nouveautés », a full page (P41.18.6). */
+    WHATS_NEW,
 
     /** « Nouvelle opération » (P39.8). */
     OPERATION_NEW,
@@ -458,6 +462,7 @@ class MainActivity : ComponentActivity() {
                                         open(Screen.SETTINGS)
                                     },
                                     onOpenShareApp = { open(Screen.SHARE_APP) },
+                                    onOpenWhatsNew = { open(Screen.WHATS_NEW) },
                                     onOpenAbout = { section ->
                                         helpSection = section
                                         open(Screen.ABOUT)
@@ -583,6 +588,10 @@ class MainActivity : ComponentActivity() {
 
                                         Screen.SHARE_APP -> {
                                             ShareAppScreen(onBack = ::back)
+                                        }
+
+                                        Screen.WHATS_NEW -> {
+                                            WhatsNewScreen(onBack = ::back)
                                         }
 
                                         Screen.DIAGNOSTICS -> {
@@ -892,8 +901,15 @@ class MainActivity : ComponentActivity() {
         if (BuildConfig.DEV_TOOLS && args != null) operation.dump(args, writer)
     }
 
+    override fun onStop() {
+        super.onStop()
+        updateController.onHidden()
+    }
+
     override fun onStart() {
         super.onStart()
+        // Back from Android's « Installer des applis inconnues », or a held update (P41.18.1, P41.18.4).
+        updateController.onShown()
         // Back on screen: what Android refused out of sight is asked again (the service of an operation, P39.14.8).
         operation.onAppShown()
     }
