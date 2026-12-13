@@ -14,6 +14,8 @@ import fr.toolmap.core.datalayer.DataSet
 import fr.toolmap.core.download.ZoneJob
 import fr.toolmap.data.datasets.AntennaFiles
 import fr.toolmap.data.datasets.AntennaStore
+import fr.toolmap.data.datasets.ArcepFiles
+import fr.toolmap.data.datasets.ArcepStore
 import fr.toolmap.data.datasets.BiodivSportsClient
 import fr.toolmap.data.datasets.QuietZoneStore
 import fr.toolmap.data.datasets.QuietZones
@@ -55,6 +57,23 @@ object DataLayerModule {
         val connectivity = context.getSystemService(ConnectivityManager::class.java)
         // Its own client, like the quiet zones: the file is not a tile.
         return AntennaFiles(
+            store = { store },
+            client = OkHttpClient(),
+            isOffline = offline::isOffline,
+            isMetered = { connectivity?.isActiveNetworkMetered ?: true },
+        )
+    }
+
+    /** The ARCEP maps (P41.12.7, ADR-173): index of the quarter, tiles of the zones; drawn by P41.12.5. */
+    @Provides
+    @Singleton
+    fun arcepFiles(
+        @ApplicationContext context: Context,
+        offline: OfflineMode,
+    ): ArcepFiles {
+        val store by lazy { ArcepStore(File(context.filesDir, DATASETS)) }
+        val connectivity = context.getSystemService(ConnectivityManager::class.java)
+        return ArcepFiles(
             store = { store },
             client = OkHttpClient(),
             isOffline = offline::isOffline,

@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.12.7] Les tuiles de l'ARCEP d'une zone, téléchargées par plages
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `69bd6b9c`. Commit de cette entrée.
+- **Objectif** : télécharger l'index du trimestre de l'ARCEP, puis les tuiles d'une zone par des requêtes `Range` sur la release, et les garder sur le téléphone.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : `ArcepStore` (`datasets/arcep.db` : index, release, lien du fichier des tuiles, tuiles ; un nouveau trimestre vide les tuiles) et `ArcepFiles` (index cherché quand il manque, puis une fois par jour au-delà de 120 jours, réseau non facturé seulement ; tuiles d'un cadre, une requête par tuile manquante, 64 au plus ; réponse sans plage refusée ; échecs signalés, nouvel essai après une heure), fournis par `DataLayerModule`. Rien ne les appelle encore : le dessin du mode Carte ARCEP (P41.12.5) et l'enregistrement avec la zone (P41.12.6) les liront.
+- **Écarts (dans le rapport)** : aucun nouveau.
+- **Décisions (ADR)** : aucune (ADR-173).
+- **Tests / vérifications** : `./gradlew :data:testDebugUnitTest --tests '*ArcepFilesTest*'` vert (index, tuiles d'un cadre une seule fois, hors de la grille, trimestre en cours, hors ligne, serveur sans plage). `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (BUILD SUCCESSFUL, 0.4.509).
+- **Problèmes / dette technique** : aucune.
+- **Prochaine étape recommandée** : relire les runs « Données ARCEP » et « Données ANFR », puis le rapport § 21.4.
+
+---
+
 ## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.12.7] Les cartes de l'ARCEP en tuiles de classes
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `2f75ec4e`. Commit de cette entrée.
 - **Objectif** : préparer chaque trimestre les cartes de couverture de l'ARCEP en tuiles de classes au zoom 12 publiées en release, et les lire dans `:core`.
