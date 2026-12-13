@@ -1,6 +1,9 @@
 package fr.toolmap.maps
 
 import android.app.Application
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -13,6 +16,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import fr.toolmap.core.layers.LayerStack
 import fr.toolmap.core.layers.RangeLogic
+import fr.toolmap.core.terrain.TerrainMask
 import fr.toolmap.ui.theme.ToolMapTheme
 import org.junit.Rule
 import org.junit.Test
@@ -34,13 +38,14 @@ class DisplayConditionsTypingTest {
     private fun setContent(
         minElevation: Int?,
         maxElevation: Int?,
+        aspects: Int = 0,
     ) {
         val layer =
             LayerStack()
                 .add("osm")
                 .layers
                 .single()
-                .copy(displayMinElevation = minElevation, displayMaxElevation = maxElevation)
+                .copy(displayMinElevation = minElevation, displayMaxElevation = maxElevation, displayAspects = aspects)
         rule.setContent {
             ToolMapTheme {
                 DisplayConditionsPanel(
@@ -97,5 +102,15 @@ class DisplayConditionsTypingTest {
         rule.onNodeWithText("OK").performClick()
         rule.waitForIdle()
         assertEquals(listOf<Pair<Int?, Int?>>(null to 22), zooms)
+    }
+
+    @Test
+    fun `the aspect pill names the aspects, with no pencil and nothing to touch`() {
+        setContent(null, null, aspects = TerrainMask.NW or TerrainMask.N or TerrainMask.NE or TerrainMask.E)
+        rule.onNodeWithContentDescription("Modifier Orientation", substring = true).assertDoesNotExist()
+        rule
+            .onNodeWithContentDescription("Orientation : NW à E", useUnmergedTree = false)
+            .assertExists()
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnClick))
     }
 }

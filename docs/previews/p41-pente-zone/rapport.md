@@ -1986,3 +1986,30 @@ Comparaison des cases, aperçu à gauche, code à droite à la même échelle : 
 **Reste** : P41.1.7.4.3 et P41.1.7.4.4, P41.1.7.5, P41.1.8, P41.2, P41.1.9.
 
 Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1 à P41.1.7.3, P41.1.7.4.1, P41.1.7.4.2 (commit de cette section)
+
+## 41. Code, 2026-12-13 : réponse « Pente 22 », la pastille d'orientation sans crayon
+
+Réponse de l'utilisateur à la question du § 30, transmise par la session maître : « Pente 22. crayon de la pastille
+d'orientation : a, sans crayon » (6e page de choix, 2026-12-13).
+
+**Fait** : dans « Conditions d'affichage », la pastille d'orientation (« NW à E », « N, S ») garde son contour et son
+texte, sans crayon ; elle ne réagit plus au toucher (elle n'ouvrait rien) et se lit « Orientation : NW à E » au
+lecteur d'écran, au lieu de « Modifier … ». La rose reste le seul moyen de choisir les versants. Les autres pastilles
+(zoom, altitude, pente) gardent leur crayon et leur fenêtre.
+
+Rendus : `rendus/41-orientation-sans-crayon-jour.png` et `-nuit.png` (à comparer avec `02-A-panneau`, où seul le
+crayon de cette pastille est retiré).
+
+**Toujours ouvert** : le contour vert de « + Ajouter une condition » (question du § 36). Le message de la session
+maître le dit « à corriger » sans relayer de réponse de l'utilisateur ; les aperçus réservent ce vert à ce qui est
+nouveau et l'application ne le dessine pas. Rien n'est changé avant la réponse de l'utilisateur.
+
+**Vérifié** :
+
+- `DisplayConditionsTypingTest` : la pastille d'orientation n'a pas d'action de clic ni de description « Modifier » ;
+  les autres tests du panneau passent.
+- `MapsPanelRenderTest` (11 rendus).
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert (`ToolMap-debug-0.4.414.apk`) ;
+  `CI=true ./gradlew help` sans erreur de version.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1 à P41.1.7.3, P41.1.7.4.1, P41.1.7.4.2, réponse « Pente 22 » (commit de cette section)

@@ -260,8 +260,9 @@ fun DisplayConditionsPanel(
                     BarRow(
                         label = aspectLabel,
                         value = {
-                            // The rose is the way to change the aspects: the pill names them (no window behind it).
-                            ValuePill(aspectText, aspectLabel, onClick = {})
+                            // The rose is the way to change the aspects: the pill only names them, with no pencil and
+                            // nothing behind it (« Pente 22 », answer a, 2026-12-13).
+                            ValuePill(aspectText, aspectLabel, onClick = null)
                             if (centreIndex >= 0) {
                                 Text(
                                     stringResource(R.string.cond_aspect_center, Navigation.POINTS[centreIndex]),

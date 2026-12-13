@@ -413,6 +413,8 @@ a) : **variante A**, « Ajouter une condition » ; B (toutes les lignes) et C (u
   `02-A-pourcents`) ; phrase « Pentes adoucies en dessous du zoom 12 » sous le zoom 12.
 - **Orientation** : rose de 8 secteurs à toucher (allumé = dessiné), lettres de l'application N, NE, E, SE, S, SW, W,
   NW (Q14, réponse a, aperçu `18`) ; pastille « NW à E » (secteurs voisins) ou la liste (« N, S »).
+  La pastille ne porte pas de crayon et ne s'ouvre pas : seule la rose choisit les versants (« Pente 22 », réponse a,
+  2026-12-13 ; le crayon de l'aperçu `02-A-panneau` est retiré).
 - **Zone** : pastille (« Suisse », « Hors de Suisse », « Mont-Blanc », « Croquis du 8 déc. · zone 1 ») ; toucher ouvre
   la feuille « Zone du calque » (§ 6.1).
 - **Saison** : pastille (« 1 déc. au 30 avr. ») ; toucher ouvre le dialogue « Saison du calque » (§ 7).

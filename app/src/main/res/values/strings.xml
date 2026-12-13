@@ -2412,6 +2412,7 @@
   <string name="point_slope">pente %1$d°</string>
   <string name="point_slope_aspect">pente %1$d° %2$s</string>
   <string name="value_edit_desc">Modifier %1$s : %2$s</string>
+  <string name="value_desc">%1$s : %2$s</string>
   <string name="value_from">De</string>
   <string name="value_to">À</string>
   <string name="value_limits">%1$s à %2$s</string>

@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.3] La pastille d'orientation sans crayon
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.7.4.2 en e2d3f24.
+- **Objectif** : appliquer la réponse de l'utilisateur à la question du rapport § 30 (« Pente 22. crayon de la pastille d'orientation : a, sans crayon », 6e page de choix, 2026-12-13, transmise par la session maître).
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** : `ValuePill` sans `onClick` : ni crayon, ni toucher, description « Orientation : NW à E » ; la pastille d'orientation du panneau « Conditions d'affichage » l'utilise.
+- **Aperçu validé** : `02-A-panneau` (2026-12-09), crayon retiré par la réponse a de « Pente 22 » (2026-12-13) ; rendus `rendus/41-orientation-sans-crayon-{jour,nuit}.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `DisplayConditionsTypingTest` (pastille sans action de clic), `MapsPanelRenderTest` (11) ; `./gradlew check assembleDebug` : rapport § 41.
+- **Problèmes / dette technique** : le contour vert de « + Ajouter une condition » (question du rapport § 36) attend toujours la réponse de l'utilisateur.
+- **Prochaine étape recommandée** : P41.1.7.4.3 (bandeau de la couche sous les pastilles).
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.7.4.2] Sous le zoom 12, le chiffre de chaque massif
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.7.4.1 en ce74518 (poussé avec P41.1.7.3.2 et P41.1.7.3.3 après le run vert de fa05fc5, 49113854076).
 - **Objectif** : lire le niveau de chaque massif sur la vue d'ensemble, comme sur la carte du bulletin.

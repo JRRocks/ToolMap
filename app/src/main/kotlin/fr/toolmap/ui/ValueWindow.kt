@@ -56,17 +56,20 @@ import fr.toolmap.ui.theme.toolMap
 fun ValuePill(
     text: String,
     label: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     small: Boolean = false,
 ) {
     val accent = MaterialTheme.toolMap.accent
-    val description = stringResource(R.string.value_edit_desc, label, text)
+    // Without [onClick] the pill only names a value set elsewhere (the aspects, by the rose: « Pente 22 », answer a):
+    // no pencil, nothing to touch.
+    val description =
+        stringResource(if (onClick == null) R.string.value_desc else R.string.value_edit_desc, label, text)
     Row(
         modifier
             .minimumInteractiveComponentSize()
             .border(BorderStroke(1.dp, accent), RoundedCornerShape(50))
-            .clickable(role = Role.Button, onClick = onClick)
+            .then(if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick))
             .semantics(mergeDescendants = true) { contentDescription = description }
             .padding(horizontal = if (small) 8.dp else 10.dp, vertical = if (small) 1.dp else 3.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -79,12 +82,14 @@ fun ValuePill(
             style = if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium,
             maxLines = 1,
         )
-        Icon(
-            Icons.Filled.Edit,
-            contentDescription = null,
-            tint = accent,
-            modifier = Modifier.size(if (small) 12.dp else 14.dp),
-        )
+        if (onClick != null) {
+            Icon(
+                Icons.Filled.Edit,
+                contentDescription = null,
+                tint = accent,
+                modifier = Modifier.size(if (small) 12.dp else 14.dp),
+            )
+        }
     }
 }
 
