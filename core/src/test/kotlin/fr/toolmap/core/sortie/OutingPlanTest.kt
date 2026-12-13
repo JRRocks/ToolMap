@@ -91,4 +91,18 @@ class OutingPlanTest {
     fun `an outing kept between launches reads back the same`() {
         assertEquals(sent, Outing.fromBytes(sent.toBytes()))
     }
+
+    @Test
+    fun `back at the start after a kilometre away, asked once`() {
+        val watch = StartReturnWatch(45.9237, 6.8694)
+        val metre = 1.0 / 111_195.0
+        // Around the car park: not yet away, nothing asked.
+        assertEquals(false, watch.update(45.9237 + 100 * metre, 6.8694))
+        assertEquals(false, watch.update(45.9237 + 1_200 * metre, 6.8694))
+        assertEquals(false, watch.update(45.9237 + 400 * metre, 6.8694))
+        assertEquals(true, watch.update(45.9237 + 150 * metre, 6.8694))
+        assertEquals(false, watch.update(45.9237 + 50 * metre, 6.8694))
+        assertEquals(true, watch.near(45.9237 + 150 * metre, 6.8694))
+        assertEquals(false, watch.near(45.9237 + 250 * metre, 6.8694))
+    }
 }

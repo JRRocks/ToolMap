@@ -14,6 +14,7 @@ import fr.toolmap.navigate.AndroidGoToPlatform
 import fr.toolmap.navigate.GoToController
 import fr.toolmap.navigate.GoToPlatform
 import fr.toolmap.navigate.TurnaroundController
+import fr.toolmap.outing.AndroidOutingNotifier
 import fr.toolmap.outing.OutingController
 import fr.toolmap.record.LocationSource
 import fr.toolmap.record.RecordingController
@@ -69,6 +70,7 @@ object GoToModule {
     @Provides
     @Singleton
     fun outingController(
+        @ApplicationContext context: Context,
         share: ShareController,
         goTo: GoToController,
         recording: RecordingController,
@@ -85,5 +87,6 @@ object GoToModule {
             pace = { walkPace.model.value },
             firstPoint = { id -> tracks.loadTrack(id)?.segments?.firstOrNull { it.isNotEmpty() }?.first() },
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+            notifier = AndroidOutingNotifier(context, settings),
         )
 }

@@ -77,12 +77,36 @@ class OutingControllerTest {
         return share.value.outings.first { it.id == o.id }
     }
 
+    private val recording = MutableStateFlow(RecordingUi())
+    private val told = ArrayList<String>()
+    private val notifier =
+        object : OutingNotifier {
+            override fun line(returnMs: Long?) {
+                told += "line ${returnMs?.let { (it - now) / 60_000 }}"
+            }
+
+            override fun schedule(atMs: Long?) {
+                told += "alarm ${atMs != null}"
+            }
+
+            override fun ask(
+                reminder: OutingReminder,
+                returnMs: Long,
+            ) {
+                told += "ask $reminder"
+            }
+
+            override fun clearAsk() {
+                told += "clear"
+            }
+        }
+
     private val controller =
         OutingController(
             share = share,
             send = ::send,
             goTo = MutableStateFlow(GoToUi()),
-            recording = MutableStateFlow(RecordingUi()),
+            recording = recording,
             settings = settings,
             pace = { PaceModel.DIN },
             firstPoint = { null },
@@ -90,6 +114,7 @@ class OutingControllerTest {
             clock = { now },
             zone = { zone },
             random = { ++ids },
+            notifier = notifier,
         )
 
     private val carPark = LonLat(6.8694, 45.9237)
@@ -167,5 +192,56 @@ class OutingControllerTest {
             controller.start()
             assertEquals(false, controller.canEntrust())
             assertNull(controller.draft(carPark))
+        }
+
+    @Test
+    fun `the phone asks by itself, and never ends the outing alone`() =
+        runBlocking {
+            controller.start()
+            val draft = assertNotNull(controller.draft(carPark))
+            controller.entrust(draft)
+            // 13:15, 250 min from 09:05: the line of the notification and the alarm.
+            assertEquals(listOf("line 250", "alarm true"), told)
+            told.clear()
+
+            // The alarm comes a little early: still asked; « +1 h » sends the new time.
+            now = draft.returnMs - 30_000L
+            controller.onReturnTime()
+            controller.plusHour()
+            assertEquals("ask RETURN_TIME", told.first())
+            assertEquals(draft.returnMs / 1000 + 3_600, sent.last().returnSec)
+            told.clear()
+
+            // A kilometre north, then back within 200 m: asked once.
+            val metre = 1.0 / 111_195.0
+
+            fun at(m: Double) =
+                RecordingUi(
+                    phase = fr.toolmap.core.record.RecorderState.RECORDING,
+                    trackId = 5L,
+                    live =
+                        fr.toolmap.core.record.LiveStats(
+                            lastFix =
+                                fr.toolmap.core.record.Fix(
+                                    carPark.lat + m * metre,
+                                    carPark.lon,
+                                    timeMillis = now,
+                                ),
+                        ),
+                )
+            recording.value = at(1_100.0)
+            recording.value = at(120.0)
+            recording.value = at(60.0)
+            assertEquals(listOf("ask BACK_AT_START"), told)
+            told.clear()
+
+            // The recording stopped near the start: the same question.
+            recording.value = at(60.0).copy(phase = fr.toolmap.core.record.RecorderState.IDLE)
+            assertEquals(listOf("ask STOPPED_NEAR_START"), told)
+            assertEquals(WalkerState.ONGOING, sent.last().walkerState)
+
+            told.clear()
+            controller.finish()
+            assertTrue("line null" in told && "alarm false" in told)
         }
 }

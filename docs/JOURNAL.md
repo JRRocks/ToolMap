@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-13 — Session code p41-sortie — [P41.8.2] Sortie confiée : notification d'arrière-plan et rappels locaux
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : pendant une sortie confiée, garder la ligne « Sortie confiée · retour 17:00 » avec « Terminer la sortie » dans la notification d'arrière-plan, et faire demander par le téléphone, sans rien terminer seul, « la sortie est-elle terminée ? » à l'heure de retour (« +1 h ») et de retour au départ.
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.707 (P41.8.2, feuilles) ; pas de Drive ni de poste local.
+- **Réalisé** : `StartReturnWatch` (`:core`) : de nouveau à moins de 200 m du départ après s'en être éloigné de plus de 1 km, une seule fois ; `OutingNotifier` et `OutingReminder` (`OutingController`) : ligne de la notification, alarme locale à l'heure de retour, rappel « Il est 17:00 : la sortie est-elle terminée ? » avec « +1 h », « De nouveau au départ : terminer la sortie ? » (trace qui revient, ou enregistrement arrêté près du départ) ; `AndroidOutingNotifier` (ligne `OUTING` de `BackgroundNotification`, alarme `setAndAllowWhileIdle`, rappels sur le canal des alertes) et `OutingActionReceiver`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `OutingPlanTest` (retour au départ), `OutingControllerTest` (faux notificateur : ligne, alarme, rappels, « +1 h », jamais de fin automatique). Build et CI : rapport § 27.
+- **Problèmes / dette technique** : alarme non exacte (pas de droit d'alarme exacte demandé) : elle peut venir quelques minutes en retard ; le texte des rappels suit la spec (`docs/specs/sortie.md`), sans aperçu dessiné de la notification.
+- **Prochaine étape recommandée** : P41.8.3 (réception chez le veilleur, alarme, bloc « Vous veillez sur … », « Je ne peux pas »).
+
 ## 2026-12-13 — Session code p41-sortie — [P41.8.2] « Confier ma sortie » : ligne du menu Position et feuilles
 - **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
 - **Objectif** : confier sa sortie à un membre du groupe depuis le menu Position (heure de retour, marge, itinéraire, informations pour les secours), puis la suivre, la terminer, changer l'heure ou l'annuler, selon les aperçus 17, 19, 20, 21a et 21b validés.

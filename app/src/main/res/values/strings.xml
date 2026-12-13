@@ -1674,6 +1674,10 @@
   <string name="outing_warn_group">Si %1$s ne réagit pas</string>
   <string name="outing_warn_group_sub">Les autres membres sonnent 15 min après lui, sauf si quelqu\'un a répondu</string>
   <string name="outing_send">Confier à %1$s</string>
+  <string name="outing_background_line">Sortie confiée · retour %1$s</string>
+  <string name="outing_reminder_return">Il est %1$s : la sortie est-elle terminée ?</string>
+  <string name="outing_reminder_back">De nouveau au départ : terminer la sortie ?</string>
+  <string name="outing_plus_hour">+1 h</string>
   <string name="follow_title">Suivi : %1$s</string>
   <string name="follow_progress">%1$s parcourus · %2$s restants</string>
   <string name="follow_off">Écart : %1$s</string>

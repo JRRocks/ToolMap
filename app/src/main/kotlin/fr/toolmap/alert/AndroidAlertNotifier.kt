@@ -64,6 +64,25 @@ class AndroidAlertNotifier(
         title: String,
         body: String,
         actions: List<NotificationCompat.Action>,
+    ) = raiseOn(TURNAROUND_ID, title, body, actions)
+
+    /** A question of the walker's outing (P41.8.2): « Il est 17:00 : la sortie est-elle terminée ? ». */
+    fun raiseOuting(
+        title: String,
+        body: String,
+        actions: List<NotificationCompat.Action>,
+    ) = raiseOn(OUTING_ID, title, body, actions)
+
+    fun clearOuting() {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.cancel(OUTING_ID)
+    }
+
+    private fun raiseOn(
+        id: Int,
+        title: String,
+        body: String,
+        actions: List<NotificationCompat.Action>,
     ) {
         val alerts = settings.settings.value.alerts
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -87,7 +106,7 @@ class AndroidAlertNotifier(
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
         actions.forEach(builder::addAction)
-        manager.notify(TURNAROUND_ID, builder.build())
+        manager.notify(id, builder.build())
         if (alerts.vibrate) vibrate(TURNAROUND_PATTERN)
         if (alerts.sound) sound()
     }
@@ -165,6 +184,7 @@ class AndroidAlertNotifier(
         const val OFF_TRACK_ID = 4300
         const val ARRIVED_ID = 4301
         const val TURNAROUND_ID = 4302
+        const val OUTING_ID = 4303
         val TURNAROUND_PATTERN = longArrayOf(0, 400, 150, 400, 150, 400)
         const val PROXIMITY_BASE = 4400
         const val ID_MASK = 0xFF

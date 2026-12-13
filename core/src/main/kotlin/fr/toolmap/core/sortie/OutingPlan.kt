@@ -4,6 +4,7 @@ import fr.toolmap.core.p2p.AlarmKind
 import fr.toolmap.core.p2p.Outing
 import fr.toolmap.core.p2p.WalkerState
 import fr.toolmap.core.p2p.WatcherState
+import fr.toolmap.core.track.Geodesy
 import java.time.ZoneId
 
 /** The walker's side of an outing entrusted to a watcher (P41.8.2, docs/specs/sortie.md § 4.2 and 4.3). */
@@ -127,5 +128,42 @@ sealed interface WalkerView {
                     Confirmed(o.alarmSec, o.watcherStateSec, o.alarmKind == AlarmKind.APPROXIMATE)
                 }
             }
+    }
+}
+
+/**
+ * « De nouveau au départ : terminer la sortie ? » (spec § 4.3): asked once, when the walker comes back within
+ * [NEAR_M] of the start after going [AWAY_M] from it. Never ends the outing by itself (choice 12 A).
+ */
+class StartReturnWatch(
+    private val startLat: Double,
+    private val startLon: Double,
+) {
+    private var away = false
+    private var asked = false
+
+    /** `true` once, at the first position back near the start after being away. */
+    fun update(
+        lat: Double,
+        lon: Double,
+    ): Boolean {
+        val d = Geodesy.distance(startLat, startLon, lat, lon)
+        if (d >= AWAY_M) away = true
+        if (away && !asked && d <= NEAR_M) {
+            asked = true
+            return true
+        }
+        return false
+    }
+
+    /** The recording stopped here: near the start, the same question (spec § 4.3). */
+    fun near(
+        lat: Double,
+        lon: Double,
+    ): Boolean = Geodesy.distance(startLat, startLon, lat, lon) <= NEAR_M
+
+    companion object {
+        const val AWAY_M = 1_000.0
+        const val NEAR_M = 200.0
     }
 }

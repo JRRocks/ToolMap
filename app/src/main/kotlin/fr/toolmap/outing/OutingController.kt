@@ -13,6 +13,7 @@ import fr.toolmap.core.sortie.Leg
 import fr.toolmap.core.sortie.OutingPlan
 import fr.toolmap.core.sortie.PaceModel
 import fr.toolmap.core.sortie.RescueInfo
+import fr.toolmap.core.sortie.StartReturnWatch
 import fr.toolmap.core.sortie.WalkerView
 import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.data.settings.SettingsStore
@@ -56,6 +57,38 @@ data class EntrustDraft(
     val alarmMs: Long get() = returnMs + marginMinutes * 60_000L
 }
 
+/** The questions the walker's phone asks by itself, without network (spec § 4.3); never an end of outing. */
+enum class OutingReminder {
+    /** « Il est 17:00 : la sortie est-elle terminée ? », with « Terminer la sortie » and « +1 h ». */
+    RETURN_TIME,
+
+    /** « De nouveau au départ : terminer la sortie ? », back within 200 m after going 1 km away. */
+    BACK_AT_START,
+
+    /** The same question, the recording stopped near the start. */
+    STOPPED_NEAR_START,
+}
+
+/** What the platform does for the walker's outing: the line of the background notification, reminders, an alarm. */
+interface OutingNotifier {
+    /** « Sortie confiée · retour 17:00 » and « Terminer la sortie » in ToolMap's notification; `null` takes it out. */
+    fun line(returnMs: Long?) {}
+
+    /** Wakes the phone at [atMs] to ask [OutingReminder.RETURN_TIME]; `null` cancels it. */
+    fun schedule(atMs: Long?) {}
+
+    fun ask(
+        reminder: OutingReminder,
+        returnMs: Long,
+    ) {}
+
+    fun clearAsk() {}
+
+    companion object {
+        val NONE = object : OutingNotifier {}
+    }
+}
+
 /** The walker's own outing as the line « Ma sortie » and its sheet show it (images 21a and 21b). */
 data class MyOuting(
     val outing: Outing,
@@ -84,6 +117,7 @@ class OutingController(
     private val clock: () -> Long = System::currentTimeMillis,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     private val random: () -> Long = { SecureRandom().nextLong() },
+    private val notifier: OutingNotifier = OutingNotifier.NONE,
 ) {
     private val mutableMine = MutableStateFlow<MyOuting?>(null)
 
@@ -97,6 +131,58 @@ class OutingController(
         scope.launch {
             share.collect { ui -> catchReported("outing.mine.update") { update(ui) } }
         }
+        scope.launch {
+            recording.collect { rec -> catchReported("outing.reminder.recording") { onRecording(rec) } }
+        }
+    }
+
+    /** The return time last told to the platform, to schedule and show it again only when it changes. */
+    private var shownReturnMs: Long? = null
+    private var watch: Pair<Long, StartReturnWatch>? = null
+    private var recordingBefore: Boolean = false
+
+    private fun tell(mine: MyOuting?) {
+        val returnMs = mine?.outing?.returnSec?.times(MS_PER_S)
+        if (returnMs == shownReturnMs) return
+        shownReturnMs = returnMs
+        notifier.line(returnMs)
+        notifier.schedule(returnMs)
+        if (returnMs == null) notifier.clearAsk()
+    }
+
+    /** The alarm of [OutingNotifier.schedule] rang: the question, if the outing is still on. */
+    fun onReturnTime() {
+        val mine = mutableMine.value ?: return
+        val returnMs = mine.outing.returnSec * MS_PER_S
+        if (clock() >= returnMs - EARLY_MS) notifier.ask(OutingReminder.RETURN_TIME, returnMs)
+    }
+
+    /** « +1 h » of the reminder: the new time goes to the watcher like « Changer l'heure ». */
+    fun plusHour() {
+        val own = mutableMine.value?.outing ?: return
+        notifier.clearAsk()
+        changeReturn((own.returnSec + PLUS_S) * MS_PER_S)
+    }
+
+    private fun onRecording(rec: RecordingUi) {
+        val mine = mutableMine.value
+        val running = rec.phase != fr.toolmap.core.record.RecorderState.IDLE
+        val fix = rec.live.lastFix
+        if (mine == null) {
+            recordingBefore = running
+            return
+        }
+        val o = mine.outing
+        val w =
+            watch?.takeIf { it.first == o.id }?.second ?: StartReturnWatch(o.startLat, o.startLon).also {
+                watch = o.id to it
+            }
+        val returnMs = o.returnSec * MS_PER_S
+        if (fix != null && w.update(fix.lat, fix.lon)) notifier.ask(OutingReminder.BACK_AT_START, returnMs)
+        if (recordingBefore && !running && fix != null && w.near(fix.lat, fix.lon)) {
+            notifier.ask(OutingReminder.STOPPED_NEAR_START, returnMs)
+        }
+        recordingBefore = running
     }
 
     /** « Confier ma sortie » is offered in a group with at least one other member (§ 4.2). */
@@ -117,6 +203,7 @@ class OutingController(
                 val since = onlineSince[o.watcher]?.let { it / MS_PER_S }
                 MyOuting(o, nameOf(ui, o.watcher), WalkerView.of(o, now / MS_PER_S, since))
             }
+        tell(mutableMine.value)
     }
 
     /** Called again by the screens every few seconds: « pas de réponse » comes with time alone. */
@@ -230,7 +317,10 @@ class OutingController(
     }
 
     /** « Terminer la sortie »: final, for the watcher too (choice 12 A: only by hand). */
-    fun finish() = change { it.copy(walkerState = WalkerState.FINISHED) }
+    fun finish() {
+        notifier.clearAsk()
+        change { it.copy(walkerState = WalkerState.FINISHED) }
+    }
 
     /** ⋮ « Annuler la sortie ». */
     fun cancel() = change { it.copy(walkerState = WalkerState.CANCELLED) }
@@ -248,6 +338,10 @@ class OutingController(
 
     private companion object {
         const val MS_PER_S = 1_000L
+
+        /** The alarm of the return time may come a little early (inexact alarm): still asked. */
+        const val EARLY_MS = 60_000L
+        const val PLUS_S = 3_600L
 
         /** Without « Aller vers », the sheet proposes 4 h from now, to be changed. */
         const val DEFAULT_OUTING_MS = 4 * 3_600_000L

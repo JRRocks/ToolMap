@@ -210,6 +210,11 @@
                 android:value="Receives in real time, screen off, the alerts and messages of a private group of hikers the user joined; no location unless the user shares it (type location then)." />
         </service>
 
+        <!-- « Terminer la sortie », « +1 h » and the return time of an entrusted outing (P41.8.2). -->
+        <receiver
+            android:name=".outing.OutingActionReceiver"
+            android:exported="false" />
+
         <receiver
             android:name=".share.ShareBootReceiver"
             android:exported="false">

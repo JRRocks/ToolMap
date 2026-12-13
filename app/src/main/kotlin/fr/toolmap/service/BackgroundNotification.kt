@@ -24,9 +24,10 @@ internal object BackgroundNotification {
     /**
      * The services that share the notification, in the order of their lines and buttons; « Aller vers un point »
      * (P30.3) before the alerts. Android shows three buttons at most: with all four at work, the alerts' has none.
-     * [OPERATION]: the sharing of an operation (P39.14, L4), right after the one of « Entre amis ».
+     * [OPERATION]: the sharing of an operation (P39.14, L4), right after the one of « Entre amis ». [OUTING]: an
+     * outing entrusted to a watcher (P41.8.2), « Sortie confiée · retour 17:00 » and « Terminer la sortie ».
      */
-    enum class Part { SHARING, OPERATION, RECORDING, GOTO, ALERTS }
+    enum class Part { SHARING, OPERATION, OUTING, RECORDING, GOTO, ALERTS }
 
     /**
      * What one service shows: its line, and its stop button (none for the listening to the group, P22.3); [open] is
@@ -78,7 +79,12 @@ internal object BackgroundNotification {
     ) {
         val rest =
             synchronized(lines) {
-                if (lines.remove(part) == null || lines.isEmpty()) return
+                if (lines.remove(part) == null) return
+                if (lines.isEmpty()) {
+                    // The line of an outing can be the only one, with no service at work: it goes with it.
+                    if (part == Part.OUTING) manager(context).cancel(NOTIFICATION_ID)
+                    return
+                }
                 build(context)
             }
         manager(context).notify(NOTIFICATION_ID, rest)
