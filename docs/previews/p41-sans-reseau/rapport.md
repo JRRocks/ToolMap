@@ -1266,3 +1266,40 @@ Réponses de l'utilisateur (sixième page de choix, transmises par la session ma
   texte, « Plus tard », « Réglages ») au-dessus de « Position reçue » au premier lien de la page, plus au second.
 
 Code prêt pour l'essai : P41.10.5 (carte « Ouvrir par défaut »), avec P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (aec82b5)
+
+## 23. Code, 2026-12-13 : défauts relevés sur l'émulateur du poste (essai de `aec82b5`)
+
+Corrigés dans `564df03` (0.4.813), CI verte (run 49133431886, contrôle sur émulateur compris) :
+1. « Ouvrir l'application SMS » n'est plus grisé : `SENDTO smsto:` est déclaré dans `<queries>` (sans cela, Android 11+
+   cachait l'application SMS). Le rendu `img/code-partager-ma-position.png` le montre toujours grisé : Robolectric n'a
+   pas d'application SMS.
+2. **Plus Codes** : mon § 21 les annonçait à tort, ils n'étaient pas codés. Ils le sont maintenant : un Plus Code complet
+   (`8FQ833RC+R4`) se lit sans réseau, dans un texte partagé comme dans « Recherche » (spec § 2.2 complétée). Un code
+   court (`33RC+R4 Grenoble`) demande un lieu, donc le réseau : il n'est pas lu. « Chercher « … » » ne prend plus les
+   lettres collées à des chiffres.
+3. « Activer la position » démarre le GPS sans quitter l'écran (l'écran a son propre GPS, la carte étant arrêtée sous
+   lui). Localisation du téléphone coupée : l'écran dit « Position désactivée » avec « Activer la position », qui ouvre
+   alors les réglages de localisation d'Android.
+4. Avec la carte « Ouvrir par défaut », la fiche s'ouvre entière.
+5. Les repères restent vifs et numérotés (1, 2, 3 cerclés de blanc ; pastille cerclée pour une seule position) : la
+   carte est voilée par une couche sombre posée sous eux, à la place du voile de la fiche, qui les assombrissait. La
+   carte cadre les repères au-dessus de la fiche.
+6. n12-8b ne paraît que pour un APK installé depuis le navigateur ou un gestionnaire de fichiers (source d'installation
+   donnée par Android 13+). Refusée deux fois par l'utilisateur, ou installée autrement (boutique, `adb`), l'autorisation
+   laisse l'interrupteur éteint, comme après un premier refus. Espace rétablie après « ▸ ».
+7. « Recherche » : une position tapée ou trouvée dans un texte est à « 112,0 km » de ma position, comme sur sa fiche ;
+   les lieux et la bibliothèque restent mesurés depuis le centre de la carte, qui les classe.
+
+Voulu : à la réouverture de « Partager ma position », seuls les destinataires du dernier SMS sont cochés de nouveau ;
+« Maison », ajouté sans envoi, reste proposé, décoché.
+
+À voir sur l'émulateur du poste : les repères et la fiche contre `a4-4a`, `a4-3a` et `q-ouvrir-defaut-b` ; les boîtes de
+la carte (coordonnées, échelle) ne sont plus voilées sous une fiche de position reçue, à l'inverse des aperçus (voile de
+la carte dessiné par MapLibre, sous les boîtes).
+
+Questions (non codées, sans aperçu) :
+- n12-8b, refus définitif hors paramètres restreints (APK d'une boutique ou d'`adb`, refusé deux fois) : rien ne dit
+  comment rallumer. Recommandation : la même fenêtre sans les étapes des paramètres restreints, « Autorisation SMS
+  refusée », « Autorisations ▸ SMS ▸ Autoriser » et « Ouvrir les infos ».
+
+Code prêt pour l'essai : corrections 1 à 7, avec P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (564df03)
