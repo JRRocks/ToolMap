@@ -136,6 +136,7 @@ class MapController(
     private var measure: Triple<String, String, String>? = null
     private var grid: Pair<String, String>? = null
     private var watches: String? = null
+    private var photoTool: PhotoCone? = null
     private var sketches: String? = null
 
     /** True once the style is loaded and layers can be synchronised. */
@@ -442,6 +443,13 @@ class MapController(
         catchReported("map.overlay.sketches") { SketchLayers.show(s, geoJson) }
     }
 
+    /** The cone of « Direction de la photo » (P41.14.3), or none; applied as soon as the style exists. */
+    fun showPhotoTool(cone: PhotoCone?) {
+        photoTool = cone
+        val s = style ?: return
+        catchReported("map.overlay.photos") { PhotoConeLayers.showTool(s, cone) }
+    }
+
     /** The radius circles of the watched waypoints, as GeoJSON; applied as soon as the style exists. */
     fun showWatches(geoJson: String) {
         watches = geoJson
@@ -554,6 +562,8 @@ class MapController(
         catchReported("map.install.measure") { MeasureLayers.install(s) }
         catchReported("map.install.grid") { GridLayers.install(s) }
         catchReported("map.install.watches") { AlertLayers.install(s) }
+        catchReported("map.install.photos") { PhotoConeLayers.install(s) }
+        photoTool?.let(::showPhotoTool)
         tracks?.let(::showTracks)
         showCursor(cursor)
         edit?.let { drawEdit(s, it, keepLine = false) }
@@ -802,6 +812,16 @@ class MapController(
         if (mode == LocationMode.FREE) relockArmed = false
         locationMode = mode
         locationOn = true
+    }
+
+    /**
+     * The last fix of the marker while the real-time position is on, with its accuracy and its age: the place of a photo
+     * taken now when the photo does not say it (P41.14.3).
+     */
+    @SuppressLint("MissingPermission")
+    fun lastFix(): android.location.Location? {
+        if (!locationOn || !locationActivated) return null
+        return map?.locationComponent?.lastKnownLocation
     }
 
     /** The last position of the marker while the real-time position is on, or null. */

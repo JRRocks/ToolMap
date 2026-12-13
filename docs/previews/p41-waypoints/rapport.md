@@ -1435,3 +1435,43 @@ Consigne : `docs/BRIEF-code-p41-waypoints.md` de `conception/groupes-hierarchiqu
   « Aiguille du Midi » et ses 3 photos (elles restent dans la galerie) ? » (titre de la question d'aujourd'hui, la
   ligne « Cette action est définitive. » reste dessous) ; une photo gardée par ToolMap (reçue, importée) n'a pas
   encore de ligne « place de l'original » dans la visionneuse (elle n'existe qu'avec P41.14.5 à 7).
+
+### P41.14.3 — Appareil photo du téléphone, « Direction de la photo » (en partie)
+
+- Ce qui marche : « Prendre une photo » dans la feuille « Ajouter une photo » (fiche et dialogue) ; permission
+  `CAMERA` demandée d'abord (et `WRITE_EXTERNAL_STORAGE` sur Android 8 et 9), refus : « Sans l'appareil photo,
+  ajoutez une photo de la galerie. » ; entrée de l'album « ToolMap » créée en attente (`IS_PENDING = 1`), confiée à
+  l'appareil photo du téléphone (`TakePicture`), publiée au retour, effacée à l'annulation ; retour sans photo :
+  « L'appareil photo n'a pas enregistré de photo. », et la photo suivante passe par le repli du § 14 (fichier
+  `cache/camera/` donné par le `FileProvider`, versé ensuite dans l'album) ; EXIF lu, lieu de la prise de vue = EXIF,
+  sinon la position de moins de 30 s et meilleure que 50 m, sinon le waypoint. Puis l'écran « Direction de la photo »
+  (aperçu `img/02-direction.png`) : carte centrée sur le lieu de la prise de vue au zoom 17 au moins, cône foncé de la
+  couleur du waypoint dessiné à tout zoom (secteur de l'angle de champ, 64 dp), pointillé et pastille du lieu à plus de
+  30 m ; le cône suit la boussole (axe de l'objectif, à plat le haut de l'écran, déclinaison, moyenne de la dernière
+  demi-seconde) ; « Garder la direction » note `AIMED` ou, boussole imprécise, `AIMED_ROUGH` ; ✕ et Retour gardent la
+  photo sans direction ; ? ouvre l'aide (la boîte d'aide de « Enregistrer une zone », avec le texte du panneau).
+- Vérifié : tests JVM `PhotoCompassTest` (téléphone droit tourné vers l'est = 90°, vers le nord = 0°, à plat, en
+  paysage, incliné de 30°, moyenne de 350° et 10° = 0°, fenêtre d'une demi-seconde ; 26 mm = 67° était déjà vérifié) ;
+  Robolectric `CameraCaptureTest` (entrée créée en attente dans `DCIM/ToolMap/`, publiée, effacée vide ou annulée,
+  fichier vide non versé) ; rendu `code/photos-direction.png` ↔ `img/02-direction.png` (même panneau ; la carte du
+  rendu est un fond uni) ; `./gradlew check assembleDebug` vert.
+- À essayer sur l'émulateur (session maître) : prendre une photo avec la caméra simulée depuis la fiche d'un waypoint ;
+  la photo est dans l'album « ToolMap », sans double dans « Appareil photo » ; l'appareil photo de l'émulateur écrit-il
+  l'entrée en attente (sinon le message, puis la photo suivante par le repli) ; capteurs virtuels réglés à une
+  direction connue : direction gardée à 2° près ; ✕ garde la photo sans cône.
+- Écarts, faits ainsi en attendant :
+  - Un waypoint nouveau : la photo prise attend son enregistrement (comme celles de la galerie), au lieu d'enregistrer
+    le waypoint au retour (§ 5) ; puis « Direction de la photo » s'ouvre. De même, depuis le dialogue d'un waypoint
+    existant, l'écran s'ouvre quand le dialogue est fermé (sinon les champs en cours seraient perdus).
+  - Une photo dont l'EXIF porte une direction la garde (« Lue dans la photo ») sans ouvrir l'écran.
+  - Pas encore codés, faute d'aperçu validé : cône tourné au doigt (« Réglée à la main »), ligne « Boussole à
+    calibrer », état « Lue dans la photo », et « Régler la direction » du ⋮ de la visionneuse (il ouvre l'écran réglé
+    à la main). Aperçu proposé : `img/02-direction-etats.png` (l'état codé à gauche, puis A, B, C).
+
+Les trois états de « Direction de la photo » dessinés dans `img/02-direction-etats.png` : A « Réglée à la main »
+(icône de main, gris), B « Boussole à calibrer : faites des huit avec le téléphone » (icône `compass_calibration`,
+jaune foncé, comme le dit le § 5), C « Lue dans la photo » (icône d'image, gris) ; le reste du panneau ne change pas.
+Recommandation : les trois tels quels (« oui »). Et pour un waypoint nouveau, garder la photo jusqu'à « Enregistrer »
+(fait ainsi), plutôt qu'enregistrer le waypoint au retour de l'appareil photo ?
+Question pour l'utilisateur
+

@@ -20,6 +20,22 @@
 
 ---
 
+## 2026-12-13 — Session 129 (suite) — [P41.14.3] Photos des waypoints : appareil photo du téléphone, « Direction de la photo »
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : prendre une photo d'un waypoint avec l'appareil photo du téléphone, puis viser ce qu'elle montre pour en garder la direction.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - « Prendre une photo » (feuille « Ajouter une photo ») : permission `CAMERA` demandée d'abord (`WRITE_EXTERNAL_STORAGE` sur Android 8 et 9) ; entrée de l'album « ToolMap » créée en attente, écrite par l'appareil photo du téléphone, publiée ou effacée (`data/photos/CameraCapture`) ; repli par un fichier de ToolMap après un retour sans photo (§ 14).
+  - Écran « Direction de la photo » (aperçu `02-direction.png`) : outil sur la carte, centré sur le lieu de la prise de vue au zoom 17 au moins ; cône de la photo dessiné à tout zoom (`map/PhotoConeLayers`, images SDF de 40°, 60° et 80°), pointillé et pastille du lieu au-delà de 30 m ; cône qui suit la boussole (`core/track/PhotoCompass` : axe de l'objectif, à plat le haut de l'écran ; déclinaison ; moyenne d'une demi-seconde) ; « Garder la direction », ✕, Retour, aide.
+  - Aperçu proposé des trois autres états de l'écran (`img/02-direction-etats.png`), non codés en attendant sa validation, comme « Régler la direction ».
+- **Aperçus validés** : `docs/previews/p41-waypoints/img/02-direction.png` et `02-ajout.png` (validés les 2026-12-09 et 2026-12-12) ; rendu du code `code/photos-direction.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `PhotoCompassTest` (JVM), `CameraCaptureTest` (Robolectric), rendu `PhotosRenderTest.direction` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : `MapScreen` dépassait la taille d'une méthode JVM : l'outil est dans `map/PhotoDirectionTool.kt`. Un waypoint nouveau garde la photo prise jusqu'à « Enregistrer » (écart noté au rapport, § 20).
+- **Prochaine étape recommandée** : P41.14.7 attend P41.14.4 : faire P41.14.4 (cônes et pastille sur la carte).
+
+---
+
 ## 2026-12-13 — Session 129 (suite) — [P41.14.2] Photos des waypoints : galerie, fiche, dialogue, visionneuse
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : joindre à un waypoint des photos choisies dans la galerie, les voir dans sa fiche (bande de vignettes) et en grand dans une visionneuse, sans que ToolMap en garde de copie.

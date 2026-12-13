@@ -50,6 +50,15 @@
   <string name="photo_missing_title">Photo absente de ce téléphone</string>
   <string name="photo_repick">Choisir de nouveau dans la galerie…</string>
 
+  <string name="photo_direction_title">Direction de la photo</string>
+  <string name="photo_direction_value">%1$s %2$s</string>
+  <string name="photo_follows_compass">Suit la boussole du téléphone</string>
+  <string name="photo_direction_help">Visez ce que montre la photo, comme pour la prendre, puis touchez « Garder la direction ». Ou tournez le cône d\'un doigt ; ✕ garde la photo sans direction.</string>
+  <string name="photo_keep_direction">Garder la direction</string>
+  <string name="photo_direction_close">Garder la photo sans direction</string>
+  <string name="photo_camera_denied">Sans l\'appareil photo, ajoutez une photo de la galerie.</string>
+  <string name="photo_camera_empty">L\'appareil photo n\'a pas enregistré de photo.</string>
+
   <string name="photo_unreadable">Cette image n\'a pas pu être lue.</string>
   <plurals name="photo_delete_waypoint_title">
     <item quantity="one">Supprimer « %1$s » et sa photo (elle reste dans la galerie) ?</item>

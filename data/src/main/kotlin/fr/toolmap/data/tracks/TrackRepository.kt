@@ -681,6 +681,9 @@ class TrackRepository(
     /** The photos of a waypoint, in the order of its strip. */
     suspend fun photos(waypointId: Long): List<WaypointPhoto> = dao.photos(waypointId).map { photoOf(it) }
 
+    /** One photo, or `null` once it is gone. */
+    suspend fun photo(id: Long): WaypointPhoto? = dao.photo(id)?.let { photoOf(it) }
+
     fun observePhotos(waypointId: Long): Flow<List<WaypointPhoto>> =
         dao.observePhotos(waypointId).map { rows -> rows.map { photoOf(it) } }
 

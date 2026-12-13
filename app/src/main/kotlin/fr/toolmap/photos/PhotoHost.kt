@@ -1,6 +1,11 @@
 package fr.toolmap.photos
 
+import android.Manifest
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -12,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.toolmap.core.track.GalleryAccess
 import fr.toolmap.core.track.PhotoSource
@@ -36,10 +42,15 @@ class PhotoHost internal constructor() {
     var pending by mutableStateOf<List<Uri>>(emptyList())
         internal set
 
+    /** The photos taken with the camera for the waypoint being created (entries of the album « ToolMap »). */
+    var pendingTaken by mutableStateOf<List<Uri>>(emptyList())
+        internal set
+
     internal var pickFor: Long? = null
     internal var repick: WaypointPhoto? = null
     internal var launchPick: () -> Unit = {}
     internal var launchRepick: () -> Unit = {}
+    internal var launchTake: (Long) -> Unit = {}
 
     fun add(waypointId: Long) {
         addFor = waypointId
@@ -53,26 +64,38 @@ class PhotoHost internal constructor() {
     }
 
     /** The photos picked for the waypoint being created, as photos of the dialog (no id, read by their link). */
-    fun pendingPhotos(): List<WaypointPhoto> =
-        pending.mapIndexed { i, uri ->
+    fun pendingPhotos(): List<WaypointPhoto> {
+        val taken = pendingTaken.map { it to true }
+        return (taken + pending.map { it to false }).mapIndexed { i, (uri, own) ->
             WaypointPhoto(
                 id = -1L - i,
                 waypointId = NEW,
                 order = i,
                 galleryUri = uri.toString(),
-                galleryAccess = GalleryAccess.GRANTED,
-                source = PhotoSource.GALLERY,
+                galleryAccess = if (own) GalleryAccess.OWNED else GalleryAccess.GRANTED,
+                source = if (own) PhotoSource.PHONE_CAMERA else PhotoSource.GALLERY,
             )
         }
+    }
+
+    /** Number of photos waiting for the waypoint being created. */
+    val pendingCount: Int get() = pending.size + pendingTaken.size
 
     /** The waypoint being created was saved as [id], or given up (`null`): its picked photos follow it or go. */
     fun settlePending(
         vm: PhotosViewModel,
         id: Long?,
     ) {
-        if (id != null) vm.addFromGallery(id, pending)
+        if (id != null) {
+            vm.addCapturedToNew(id, pendingTaken, fix())
+            vm.addFromGallery(id, pending)
+        }
+        // A waypoint given up: the photos taken for it stay in the gallery (§ 4.1).
         pending = emptyList()
+        pendingTaken = emptyList()
     }
+
+    internal var fix: () -> PhotoFix? = { null }
 
     companion object {
         /** The waypoint being created, before it has an id. */
@@ -83,10 +106,59 @@ class PhotoHost internal constructor() {
     }
 }
 
-/** A [PhotoHost] with its two pickers: several photos to join, one to relink. */
+/**
+ * A [PhotoHost] with its two pickers (several photos to join, one to relink) and the phone's camera; [fix] gives the
+ * last position of the phone (§ 5).
+ */
 @Composable
-fun rememberPhotoHost(vm: PhotosViewModel): PhotoHost {
+fun rememberPhotoHost(
+    vm: PhotosViewModel,
+    fix: () -> PhotoFix? = { null },
+): PhotoHost {
     val host = remember { PhotoHost() }
+    host.fix = fix
+    val context = LocalContext.current
+    val camera =
+        rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { taken ->
+            vm.finishCapture(taken, host.fix()) { uri ->
+                host.pendingTaken = (host.pendingTaken + uri).take(WaypointPhoto.MAX_PER_WAYPOINT)
+            }
+        }
+    val launchCamera = { waypointId: Long ->
+        vm.prepareCapture(waypointId)?.let { uri ->
+            try {
+                camera.launch(uri)
+            } catch (e: ActivityNotFoundException) {
+                vm.cameraMissing(e)
+            }
+        }
+    }
+    var cameraFor by remember { mutableStateOf<Long?>(null) }
+    val permission =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { answers ->
+            val target = cameraFor ?: return@rememberLauncherForActivityResult
+            cameraFor = null
+            if (answers.values.all { it }) launchCamera(target) else vm.cameraRefused()
+        }
+    host.launchTake = { waypointId ->
+        // Android refuses the camera app while CAMERA is declared and not granted (§ 5, point 1); Android 8 and 9 also
+        // need the storage permission to write into the album.
+        val missing =
+            buildList {
+                if (!granted(context, Manifest.permission.CAMERA)) add(Manifest.permission.CAMERA)
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+                    !granted(context, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                ) {
+                    add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                }
+            }
+        if (missing.isEmpty()) {
+            launchCamera(waypointId)
+        } else {
+            cameraFor = waypointId
+            permission.launch(missing.toTypedArray())
+        }
+    }
     val pick =
         rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(PhotoHost.PICK_MAX)) { uris ->
             val target = host.pickFor ?: return@rememberLauncherForActivityResult
@@ -108,6 +180,11 @@ fun rememberPhotoHost(vm: PhotosViewModel): PhotoHost {
     host.launchRepick = { repick.launch(request) }
     return host
 }
+
+private fun granted(
+    context: Context,
+    permission: String,
+) = ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 
 /** Where the viewer shows a waypoint and what « Voir sur la carte » does. */
 class PhotoWaypoint(
@@ -131,7 +208,7 @@ fun PhotoHostWindows(
     val context = LocalContext.current
     val counts by vm.counts.collectAsStateWithLifecycle()
     host.addFor?.let { id ->
-        val count = if (id == PhotoHost.NEW) host.pending.size else counts[id] ?: 0
+        val count = if (id == PhotoHost.NEW) host.pendingCount else counts[id] ?: 0
         AddPhotoSheet(
             waypointName = if (id == PhotoHost.NEW) newWaypointName() else waypointOf(id)?.name.orEmpty(),
             count = count,
@@ -141,6 +218,10 @@ fun PhotoHostWindows(
                 host.launchPick()
             },
             onDismiss = { host.addFor = null },
+            onTake = {
+                host.addFor = null
+                host.launchTake(id)
+            },
         )
     }
     val viewer = host.viewer

@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -180,6 +181,7 @@ import fr.toolmap.navigate.GoToStartSheet
 import fr.toolmap.navigate.NavigationViewModel
 import fr.toolmap.navigate.TargetHud
 import fr.toolmap.perf.MapPerfLog
+import fr.toolmap.photos.PhotoFix
 import fr.toolmap.photos.PhotoHost
 import fr.toolmap.photos.PhotoHostWindows
 import fr.toolmap.photos.PhotoWaypoint
@@ -302,7 +304,6 @@ fun MapScreen(
     val mapRequest by tracks.mapRequest.collectAsStateWithLifecycle()
     val tapped by tracks.tapped.collectAsStateWithLifecycle()
     val library by tracks.library.collectAsStateWithLifecycle()
-    val photoHost = rememberPhotoHost(photos)
     val tappedWaypointId = tapped?.takeIf { it.kind == ItemKind.WAYPOINT }?.id
     val tappedPhotos by remember(tappedWaypointId) {
         tappedWaypointId?.let { photos.photos(it) } ?: flowOf(emptyList())
@@ -332,6 +333,17 @@ fun MapScreen(
     val targetPointName = stringResource(R.string.target_point_name)
 
     val controller = remember { MapController(context.applicationContext) }
+    val photoHost =
+        rememberPhotoHost(photos) {
+            controller.lastFix()?.let {
+                PhotoFix(
+                    it.latitude,
+                    it.longitude,
+                    if (it.hasAccuracy()) it.accuracy else Float.MAX_VALUE,
+                    (SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos) / 1_000_000,
+                )
+            }
+        }
     // The reference north « Nord de référence »: the map and the compass turn with it (P11.8). It is read where it is
     // used (P15.7): read here, the whole screen would be composed again at every frame of a camera move.
     val northSetting by rememberUpdatedState(appSettings.north)
@@ -449,10 +461,19 @@ fun MapScreen(
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
     val safe = WindowInsets.safeDrawing.asPaddingValues()
+    val directionQueued by photos.direction.collectAsStateWithLifecycle()
+    // « Direction de la photo » (P41.14.3, § 5): after a photo taken with the phone's camera, once the waypoint's dialog
+    // is closed.
+    val directionPhoto = directionQueued?.takeIf { waypointDraft == null }
+    var directionPanelHeight by remember { mutableIntStateOf(0) }
     val bottomClearance =
         when {
             mapsPage == MapsPage.SAVE_AREA -> {
                 with(density) { saveAreaPanelHeight.toDp() }
+            }
+
+            directionPhoto != null -> {
+                with(density) { directionPanelHeight.toDp() }
             }
 
             conditionsLayer != null -> {
@@ -787,6 +808,7 @@ fun MapScreen(
         }
     }
     BackHandler(enabled = mapsPage == MapsPage.SAVE_AREA) { maps.close() }
+    BackHandler(enabled = directionPhoto != null) { directionPhoto?.let(photos::closeDirection) }
     // Back from the conditions comes back to the maps panel, the line of the layer still unfolded (P29.3).
     BackHandler(enabled = mapsPage == MapsPage.CONDITIONS) { maps.closeConditions() }
     SideEffect {
@@ -1132,7 +1154,8 @@ fun MapScreen(
     // The quick menu of the centre point works where the map is only looked at: not while drawing, measuring,
     // printing, saving an area, or while the screen is locked.
     val pointMenuAllowed =
-        !locked && !drawUi.active && !measureUi.active && !printUi.active && mapsPage != MapsPage.SAVE_AREA
+        !locked && !drawUi.active && !measureUi.active && !printUi.active && mapsPage != MapsPage.SAVE_AREA &&
+            directionPhoto == null
     val pointShareTitle = stringResource(R.string.point_share)
     val pointCopiedText = stringResource(R.string.point_copied)
     val positionShareTitle = stringResource(R.string.position_box_share)
@@ -1304,7 +1327,7 @@ fun MapScreen(
                 !sketchUi.active &&
                 !printUi.active && mapsPage != MapsPage.SAVE_AREA && mapsPage != MapsPage.ROOT &&
                 mapsPage != MapsPage.CONDITIONS && !locked &&
-                !chromeHidden &&
+                !chromeHidden && directionPhoto == null &&
                 !drawUi.active && !measureUi.active,
     ) { exitAsked = true }
     if (exitAsked) {
@@ -1857,6 +1880,9 @@ fun MapScreen(
                         // A framing too (P29.7, « Poids »): the bar comes back with ✕ or Back.
                         mapsPage == MapsPage.SAVE_AREA -> {}
 
+                        // « Direction de la photo » is a tool on the map like « Enregistrer une zone » (§ 5).
+                        directionPhoto != null -> {}
+
                         chromeHidden -> {
                             MenuLogoButton(
                                 onClick = { chromeHidden = false },
@@ -2178,6 +2204,21 @@ fun MapScreen(
                         ).onSizeChanged { saveAreaPanelHeight = it.height },
             )
         }
+        directionPhoto?.let { photo ->
+            PhotoDirectionTool(
+                photo = photo,
+                waypoints = library?.waypoints,
+                controller = controller,
+                mapping = mapping,
+                photos = photos,
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .windowInsetsPadding(
+                            WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                        ).onSizeChanged { directionPanelHeight = it.height },
+            )
+        }
         conditionsLayer?.let { layer ->
             ConditionsPanelLayer(
                 controller = controller,
@@ -2334,7 +2375,7 @@ fun MapScreen(
         }
         val tappedRef = tapped
         val lib = library
-        if (tappedRef != null && lib != null) {
+        if (tappedRef != null && lib != null && directionPhoto == null) {
             TappedItemSheet(
                 ref = tappedRef,
                 library = lib,
@@ -2727,7 +2768,7 @@ private fun SaveAreaLayer(
 }
 
 /** « Voir sur la carte » of a photo moves the map to this zoom at least, where the cones show (§ 8). */
-private const val CONE_SHOWN_ZOOM = 17.0
+internal const val CONE_SHOWN_ZOOM = 17.0
 
 /** A waypoint being created at [at] or edited ([existing] = id and value). */
 private class WaypointDraft(

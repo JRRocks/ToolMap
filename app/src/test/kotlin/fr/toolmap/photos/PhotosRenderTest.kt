@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -197,6 +198,27 @@ class PhotosRenderTest {
         }
         rule.mainClock.advanceTimeBy(1_000L)
         save(out, "photos-dialog-day")
+    }
+
+    @Test
+    fun direction() {
+        val out = folder()
+        rule.setContent {
+            Themed(false) {
+                Box(Modifier.fillMaxSize().background(Color(0xFFE4EBCF))) {
+                    PhotoDirectionPanel(
+                        photo = photo(4, null),
+                        bearingDeg = 45.0,
+                        onKeep = {},
+                        onClose = {},
+                        onHelp = {},
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        save(out, "photos-direction")
     }
 
     @Test

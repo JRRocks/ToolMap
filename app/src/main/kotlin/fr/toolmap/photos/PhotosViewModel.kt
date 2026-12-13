@@ -20,6 +20,7 @@ import fr.toolmap.core.track.PhotoSource
 import fr.toolmap.core.track.WaypointPhoto
 import fr.toolmap.core.track.WaypointPhotos
 import fr.toolmap.data.photos.AndroidPhotoMedia
+import fr.toolmap.data.photos.CameraCapture
 import fr.toolmap.data.photos.PhotoInfo
 import fr.toolmap.data.photos.PhotoInfoReader
 import fr.toolmap.data.tracks.TrackRepository
@@ -28,12 +29,16 @@ import fr.toolmap.tracks.TrackSharing
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
 
@@ -50,6 +55,21 @@ class PhotosViewModel
         private val media: AndroidPhotoMedia,
     ) : ViewModel() {
         private val reader = PhotoInfoReader(context.contentResolver)
+        private val capture = CameraCapture(context)
+        private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+        /** What the camera is writing into, for which waypoint; kept across a rotation of the screen. */
+        private var captureFor: Pair<Long, CaptureTarget>? = null
+
+        /** The photos waiting for « Direction de la photo » (§ 5), the first one on screen. */
+        private val directionQueue = MutableStateFlow<List<Long>>(emptyList())
+
+        /** The photo « Direction de la photo » is open for, or `null`. */
+        val direction: StateFlow<WaypointPhoto?> =
+            directionQueue
+                .map { queue -> queue.firstOrNull()?.let { repository.photo(it) } }
+                .flowOn(Dispatchers.IO)
+                .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
         private val mutableMessages = MutableSharedFlow<UiMessage>(extraBufferCapacity = 8)
         val messages: SharedFlow<UiMessage> = mutableMessages.asSharedFlow()
@@ -121,6 +141,169 @@ class PhotosViewModel
                     ),
                 )
                 PhotoImages.clear()
+            }
+        }
+
+        /**
+         * The address the phone's camera writes the photo of [waypointId] into (§ 5, point 2): a new entry of the album
+         * « ToolMap », or, once the camera of this phone has failed to write such an entry, a file of ToolMap (§ 14).
+         * `null` when the gallery refuses.
+         */
+        fun prepareCapture(waypointId: Long): Uri? {
+            captureFor?.let { (_, old) -> discard(old) }
+            val target =
+                if (prefs.getBoolean(KEY_VIA_FILE, false)) {
+                    capture.newCacheFile()?.let { file ->
+                        CaptureTarget(
+                            FileProvider.getUriForFile(context, TrackSharing.authority(context), file),
+                            file,
+                        )
+                    }
+                } else {
+                    capture.createEntry()?.let { CaptureTarget(it, null) }
+                }
+            if (target == null) {
+                mutableMessages.tryEmit(UiMessage(R.string.photo_camera_empty))
+                return null
+            }
+            captureFor = waypointId to target
+            return target.uri
+        }
+
+        /**
+         * The camera came back ([taken]: a photo was taken). The photo is joined to its waypoint, then « Direction de
+         * la photo » opens for it; for the waypoint being created ([PhotoHost.NEW]) it waits in [onNew] until the
+         * waypoint is saved. [fix] is the last position, for the place of the shot when the photo does not say it.
+         */
+        fun finishCapture(
+            taken: Boolean,
+            fix: PhotoFix?,
+            onNew: (Uri) -> Unit,
+        ) {
+            val (waypointId, target) = captureFor ?: return
+            captureFor = null
+            if (!taken) {
+                discard(target)
+                return
+            }
+            viewModelScope.launch(Dispatchers.IO) {
+                val uri =
+                    if (target.file != null) {
+                        capture.publish(target.file)
+                    } else {
+                        target.uri.takeIf { capture.confirm(it) }
+                    }
+                if (uri == null) {
+                    // A camera app that does not honour EXTRA_OUTPUT, or that cannot write a pending entry (§ 14):
+                    // the next photo goes through a file of ToolMap.
+                    Problems.expected(
+                        "photos.capture.empty",
+                        IllegalStateException("camera wrote no photo"),
+                        "viaFile" to (target.file != null),
+                    )
+                    prefs.edit().putBoolean(KEY_VIA_FILE, true).apply()
+                    mutableMessages.tryEmit(UiMessage(R.string.photo_camera_empty))
+                    return@launch
+                }
+                if (waypointId == PhotoHost.NEW) {
+                    withContext(Dispatchers.Main) { onNew(uri) }
+                } else {
+                    addCaptured(waypointId, uri, fix)
+                }
+            }
+        }
+
+        /** The camera permission was refused (§ 5, point 1). */
+        fun cameraRefused() {
+            Problems.expected("photos.camera.denied", SecurityException("camera permission refused"))
+            mutableMessages.tryEmit(UiMessage(R.string.photo_camera_denied))
+        }
+
+        /** No camera app on the phone. */
+        fun cameraMissing(error: Throwable) {
+            Problems.expected("photos.camera.missing", error)
+            captureFor?.let { (_, target) -> discard(target) }
+            captureFor = null
+            mutableMessages.tryEmit(UiMessage(R.string.photo_camera_empty))
+        }
+
+        /** Photos taken with the camera for the waypoint being created, now saved as [waypointId]. */
+        fun addCapturedToNew(
+            waypointId: Long,
+            uris: List<Uri>,
+            fix: PhotoFix?,
+        ) {
+            if (uris.isEmpty()) return
+            viewModelScope.launch(Dispatchers.IO) { uris.forEach { addCaptured(waypointId, it, fix) } }
+        }
+
+        /** « Garder la direction » (§ 5): the bearing, aimed with the phone, kept by ToolMap only. */
+        fun keepDirection(
+            photo: WaypointPhoto,
+            bearingDeg: Double,
+            quality: BearingQuality,
+        ) {
+            nextDirection(photo.id)
+            viewModelScope.launch(Dispatchers.IO) {
+                repository.updatePhoto(
+                    photo.copy(bearingDeg = PhotoExif.normalized(bearingDeg), bearingQuality = quality),
+                )
+            }
+        }
+
+        /** ✕ or Back: the photo stays without a bearing. */
+        fun closeDirection(photo: WaypointPhoto) = nextDirection(photo.id)
+
+        private fun nextDirection(photoId: Long) {
+            directionQueue.value = directionQueue.value.filterNot { it == photoId }
+        }
+
+        private suspend fun addCaptured(
+            waypointId: Long,
+            uri: Uri,
+            fix: PhotoFix?,
+        ) {
+            val info = reader.read(uri)
+            val photo =
+                if (info == null) {
+                    // Written but not readable as an image: kept, its figures unknown.
+                    WaypointPhoto(
+                        waypointId = waypointId,
+                        order = 0,
+                        galleryUri = uri.toString(),
+                        galleryAccess = GalleryAccess.OWNED,
+                        takenAtMillis = System.currentTimeMillis(),
+                        source = PhotoSource.PHONE_CAMERA,
+                    )
+                } else {
+                    val read = fromGallery(waypointId, uri, info)
+                    val origin = fix?.takeIf { read.originLat == null && it.usable }
+                    read.copy(
+                        galleryAccess = GalleryAccess.OWNED,
+                        source = PhotoSource.PHONE_CAMERA,
+                        takenAtMillis = read.takenAtMillis ?: System.currentTimeMillis(),
+                        originLat = read.originLat ?: origin?.lat,
+                        originLon = read.originLon ?: origin?.lon,
+                    )
+                }
+            val id = repository.addPhoto(photo)
+            if (id == null) {
+                // The strip is full (20) or the waypoint is gone: the photo stays in the gallery.
+                Problems.expected("photos.capture.full", IllegalStateException("photo not joined"))
+                return
+            }
+            // A photo whose EXIF gives a bearing keeps it (« Lue dans la photo ») : the screen's state for it waits for
+            // its preview (rapport, § 20).
+            if (photo.bearingDeg == null) directionQueue.value = directionQueue.value + id
+        }
+
+        private fun discard(target: CaptureTarget) {
+            if (target.file != null) {
+                if (target.file.exists() && !target.file.delete()) {
+                    Problems.expected("photos.capture.cache", java.io.IOException("camera file kept"))
+                }
+            } else {
+                capture.discard(target.uri)
             }
         }
 
@@ -257,6 +440,13 @@ class PhotosViewModel
             )
         }
 
+        private companion object {
+            const val PREFS = "photos"
+
+            /** The camera of this phone could not write a pending album entry: it writes into a file (§ 14). */
+            const val KEY_VIA_FILE = "capture.viaFile"
+        }
+
         private fun trueBearing(
             magnetic: Double,
             lat: Double,
@@ -266,3 +456,25 @@ class PhotosViewModel
             return PhotoExif.normalized(magnetic + field.declination)
         }
     }
+
+/** What the camera writes into: an album entry, or a file of ToolMap shared by [uri] ([file], fallback of § 14). */
+class CaptureTarget(
+    val uri: Uri,
+    val file: File?,
+)
+
+/** The last position of the phone when a photo was taken (§ 5): its place when the photo does not say it. */
+data class PhotoFix(
+    val lat: Double,
+    val lon: Double,
+    val accuracyMeters: Float,
+    val ageMillis: Long,
+) {
+    /** Less than 30 s old and better than 50 m (§ 5). */
+    val usable: Boolean get() = ageMillis in 0..MAX_AGE_MILLIS && accuracyMeters in 0f..MAX_ACCURACY_METERS
+
+    companion object {
+        const val MAX_AGE_MILLIS = 30_000L
+        const val MAX_ACCURACY_METERS = 50f
+    }
+}

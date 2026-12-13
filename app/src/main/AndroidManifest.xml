@@ -21,8 +21,14 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Alerts (proximity, off the followed track) vibrate; the user can switch that off in the settings. -->
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- The camera only reads the QR codes of the position sharing; it is optional (a link can be pasted instead). -->
+    <!-- The camera reads the QR codes of the position sharing; it is optional (a link can be pasted instead). Android
+         refuses the phone's camera app (photos of the waypoints, P41.14.3) while this permission is declared and not
+         granted: ToolMap asks for it first. -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Android 8 and 9 only: the photos taken for a waypoint go into the album « ToolMap » of the gallery (P41.14.3). -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
     <!-- The update from GitHub hands the downloaded APK to Android's installer, which asks the user (P31, ADR-094). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
