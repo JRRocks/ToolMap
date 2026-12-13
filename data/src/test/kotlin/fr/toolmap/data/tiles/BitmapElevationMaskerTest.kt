@@ -5,7 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import fr.toolmap.core.elevation.DemWindow
-import fr.toolmap.core.elevation.ElevationMask
+import fr.toolmap.core.terrain.TerrainMask
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -49,7 +49,7 @@ class BitmapElevationMaskerTest {
     @Test
     fun `pixels below the band become transparent, the others keep their colour`() {
         val window = DemWindow.of(13, 0, 0)
-        val out = masker.mask(solid(Color.RED), ramp, window, ElevationMask(1500, null))
+        val out = masker.mask(solid(Color.RED), ramp, window, TerrainMask(1500, null))
         val bitmap = BitmapFactory.decodeByteArray(assertNotNull(out), 0, out.size)
         assertEquals(0, alphaAt(bitmap, 10)) // 1040 m
         assertEquals(0, alphaAt(bitmap, 120)) // 1480 m
@@ -65,7 +65,7 @@ class BitmapElevationMaskerTest {
                 solid(Color.BLUE, Bitmap.CompressFormat.JPEG),
                 ramp,
                 DemWindow.of(13, 0, 0),
-                ElevationMask(null, 1500),
+                TerrainMask(null, 1500),
             )
         val bitmap = BitmapFactory.decodeByteArray(assertNotNull(out), 0, out.size)
         assertEquals(255, alphaAt(bitmap, 10))

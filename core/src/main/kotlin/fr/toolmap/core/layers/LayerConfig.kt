@@ -10,7 +10,9 @@ import kotlin.math.sqrt
  * [displayMinZoom] / [displayMaxZoom] (inclusive, in tile zoom, `null` = unbounded) are the per-layer
  * display range of feature N3 (phase P3). [displayMinElevation] / [displayMaxElevation] (inclusive, metres, `null` =
  * unbounded) are the elevation band the layer is drawn in (P20); [rangeLogic] says how the two combine when both are
- * set. [hue] turns the colours round the colour wheel (P26.6).
+ * set. [hue] turns the colours round the colour wheel (P26.6). [displayMinSlope] / [displayMaxSlope] (inclusive, whole
+ * degrees 0 to 60, `null` = unbounded) are its slope band and [displayAspects] the slopes it is drawn on (8 bits, N = 1 …
+ * NW = 128, 0 = all) (P41.1).
  */
 @Serializable
 data class LayerConfig(
@@ -39,6 +41,9 @@ data class LayerConfig(
     /** A colour (`0xRRGGBB`) the layer is tinted with, `null` = none (P26), at [tintStrength] (0..1). */
     val tint: Int? = null,
     val tintStrength: Float = DEFAULT_TINT_STRENGTH,
+    val displayMinSlope: Int? = null,
+    val displayMaxSlope: Int? = null,
+    val displayAspects: Int = 0,
 ) {
     /** True when a color adjustment differs from the neutral value. */
     val hasAdjustments: Boolean
@@ -48,16 +53,26 @@ data class LayerConfig(
 
     val hasElevationRange: Boolean get() = displayMinElevation != null || displayMaxElevation != null
 
+    /** A slope band: a lower bound of 0° keeps every pixel and is none. */
+    val hasSlopeRange: Boolean get() = (displayMinSlope ?: 0) > 0 || displayMaxSlope != null
+
+    /** Some aspects but not all eight. */
+    val hasAspects: Boolean get() = displayAspects and ALL_ASPECTS != 0 && displayAspects and ALL_ASPECTS != ALL_ASPECTS
+
+    /** True when a terrain condition (elevation, slope or aspect) clears some of the layer's pixels. */
+    val hasTerrainConditions: Boolean get() = hasElevationRange || hasSlopeRange || hasAspects
+
     /** True when the layer's tiles are drawn with the ones under it: a blend mode or a tint (P26). */
     val isBlended: Boolean get() = blend != BlendMode.NORMAL || (tint != null && tintStrength > 0f)
 
     companion object {
         const val DEFAULT_TINT_STRENGTH = 0.5f
+        private const val ALL_ASPECTS = 0xFF
     }
 }
 
 /**
- * How a layer's zoom range and elevation band combine when both are set (P20): [AND] draws it where both hold (the
+ * How a layer's zoom range and its terrain conditions (elevation band, slopes, aspects) combine when both are set (P20): [AND] draws it where both hold (the
  * band, at the zooms of the range), [OR] where either holds (whole at the zooms of the range, the band elsewhere).
  */
 @Serializable

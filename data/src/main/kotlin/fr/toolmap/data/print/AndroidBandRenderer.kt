@@ -9,7 +9,6 @@ import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.graphics.Rect
 import fr.toolmap.core.elevation.DemWindow
-import fr.toolmap.core.elevation.ElevationMask
 import fr.toolmap.core.elevation.MaskRaster
 import fr.toolmap.core.layers.Blend
 import fr.toolmap.core.layers.LayerConfig
@@ -21,6 +20,7 @@ import fr.toolmap.core.print.PrintLayer
 import fr.toolmap.core.print.PrintPagePlan
 import fr.toolmap.core.print.RenderedBand
 import fr.toolmap.core.print.TilePlacement
+import fr.toolmap.core.terrain.TerrainMask
 import fr.toolmap.core.tiles.TileId
 import fr.toolmap.data.download.BulkPolicy
 import fr.toolmap.data.tiles.BitmapElevationMasker
@@ -165,15 +165,15 @@ class AndroidBandRenderer(
             } ?: return TileFetch.Unavailable
         val (low, high) = MaskRaster.range(dem.elevations, dem.size, window)
         return when (band.mask.coverage(low, high)) {
-            ElevationMask.Coverage.NONE -> {
+            TerrainMask.Coverage.NONE -> {
                 TileFetch.Empty
             }
 
-            ElevationMask.Coverage.ALL -> {
+            TerrainMask.Coverage.ALL -> {
                 fetcher.fetch(layer.source, tile)
             }
 
-            ElevationMask.Coverage.PART -> {
+            TerrainMask.Coverage.PART -> {
                 when (val plain = fetcher.fetch(layer.source, tile)) {
                     is TileFetch.Found -> {
                         masker.mask(plain.bytes, dem, window, band.mask)?.let(TileFetch::Found) ?: TileFetch.Unavailable

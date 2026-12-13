@@ -1,9 +1,9 @@
 package fr.toolmap.core.print
 
-import fr.toolmap.core.elevation.ElevationMask
 import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.LayerElevation
 import fr.toolmap.core.source.TileSource
+import fr.toolmap.core.terrain.TerrainMask
 import kotlin.math.floor
 
 /** A layer that will be drawn on the page, with the tile zoom it is read at. */
@@ -20,7 +20,7 @@ data class PrintLayer(
 
 /** A layer drawn in an elevation band: its pixels outside [mask] are left out, the elevations read from [dem]. */
 data class PrintBand(
-    val mask: ElevationMask,
+    val mask: TerrainMask,
     val dem: TileSource,
 )
 

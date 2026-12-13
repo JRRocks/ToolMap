@@ -1,76 +1,11 @@
 package fr.toolmap.core.elevation
 
 import fr.toolmap.core.compute.Compute
+import fr.toolmap.core.terrain.TerrainMask
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
-
-/**
- * The elevation band a layer is drawn in (P20): its pixels below [min] or above [max] metres (inclusive bounds, `null`
- * = unbounded) are transparent, so the map under it shows there. [whole] are the tile zooms where the layer is drawn
- * whole whatever the elevation (a zoom range joined by « OU »); `null` = never.
- *
- * The band travels in the query of the layer's tile URL ([query], [parse]): the tile interceptor reads it, and a new
- * band is a new URL, so MapLibre asks for the tiles again.
- */
-data class ElevationMask(
-    val min: Int?,
-    val max: Int?,
-    val whole: IntRange? = null,
-) {
-    /** True when the tiles of zoom [z] are drawn whole, without looking at the elevations. */
-    fun isWholeAt(z: Int): Boolean = (min == null && max == null) || (whole != null && z in whole)
-
-    /** `alt=1500,` / `alt=,1200&whole=8,16`: the URL query that carries this band. */
-    fun query(): String =
-        buildString {
-            append(ALT).append('=').append(min ?: "").append(',').append(max ?: "")
-            whole?.let { append('&').append(WHOLE).append('=').append(it.first).append(',').append(it.last) }
-        }
-
-    /** Whether a tile (or the part of a DEM tile under it), whose elevations go from [low] to [high], is shown. */
-    fun coverage(
-        low: Float,
-        high: Float,
-    ): Coverage {
-        val above = min?.toFloat() ?: Float.NEGATIVE_INFINITY
-        val below = max?.toFloat() ?: Float.POSITIVE_INFINITY
-        return when {
-            high < above || low > below -> Coverage.NONE
-            low >= above && high <= below -> Coverage.ALL
-            else -> Coverage.PART
-        }
-    }
-
-    enum class Coverage { NONE, PART, ALL }
-
-    companion object {
-        private const val ALT = "alt"
-        private const val WHOLE = "whole"
-
-        /** The band in a tile URL [query], or `null` when the query has none (a plain layer). */
-        fun parse(query: String?): ElevationMask? {
-            if (query.isNullOrEmpty()) return null
-            val params =
-                query.split('&').mapNotNull { part ->
-                    val eq = part.indexOf('=')
-                    if (eq <= 0) null else part.substring(0, eq) to part.substring(eq + 1)
-                }.toMap()
-            val alt = params[ALT]?.split(',') ?: return null
-            if (alt.size != 2) return null
-            val low = alt[0].takeIf { it.isNotEmpty() }?.let { it.toIntOrNull() ?: return null }
-            val high = alt[1].takeIf { it.isNotEmpty() }?.let { it.toIntOrNull() ?: return null }
-            val whole =
-                params[WHOLE]?.split(',')?.let { zooms ->
-                    val a = zooms.getOrNull(0)?.toIntOrNull() ?: return null
-                    val b = zooms.getOrNull(1)?.toIntOrNull() ?: return null
-                    a..b
-                }
-            return ElevationMask(low, high, whole)
-        }
-    }
-}
 
 /**
  * Where the elevations of tile ([z], x, y) are read: the DEM tile ([demZ], [demX], [demY]) at zoom `min(z, maxDemZoom)`,
@@ -180,7 +115,7 @@ object MaskRaster {
     fun alphas(
         elevations: FloatArray,
         size: Int,
-        mask: ElevationMask,
+        mask: TerrainMask,
     ): ByteArray {
         val out = ByteArray(size * size)
         val low = mask.min?.toFloat()
@@ -214,7 +149,7 @@ object MaskRaster {
         demSize: Int,
         window: DemWindow,
         size: Int,
-        mask: ElevationMask,
+        mask: TerrainMask,
     ): ByteArray =
         Compute.accelerator?.maskAlphas(
             dem,

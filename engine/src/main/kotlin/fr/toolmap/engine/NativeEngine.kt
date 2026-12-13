@@ -3,11 +3,11 @@ package fr.toolmap.engine
 import fr.toolmap.core.compute.Accelerator
 import fr.toolmap.core.compute.Compute
 import fr.toolmap.core.elevation.DemWindow
-import fr.toolmap.core.elevation.ElevationMask
 import fr.toolmap.core.elevation.MaskRaster
 import fr.toolmap.core.layers.Blend
 import fr.toolmap.core.layers.BlendMode
 import fr.toolmap.core.problem.Problems
+import fr.toolmap.core.terrain.TerrainMask
 import fr.toolmap.core.track.PathSimplifier
 import java.io.File
 
@@ -163,7 +163,7 @@ object NativeEngine {
         }
         val dem = FloatArray(CHECK_DEM * CHECK_DEM) { i -> 900f + (i % CHECK_DEM) * 37.5f + (i / CHECK_DEM) * 11.25f }
         val window = DemWindow.of(DemWindow.MAX_DEM_ZOOM + 1, 1, 0)
-        val mask = ElevationMask(CHECK_LOW, CHECK_HIGH)
+        val mask = TerrainMask(CHECK_LOW, CHECK_HIGH)
         val alphas = MaskRaster.alphas(MaskRaster.elevations(dem, CHECK_DEM, window, CHECK_TILE), CHECK_TILE, mask)
         val nativeAlphas =
             NativeBridge.maskAlphas(

@@ -1476,4 +1476,37 @@ Ma question : m'autorisez-vous, dans cette session, à modifier le code de l'app
 Recommandation : oui, en le disant directement dans cette session (une réponse transmise par la session maître ne
 suffit pas au contrôle des actions).
 
-Question pour l'utilisateur
+**Suite (2026-12-13)** : l'ordre de coder est arrivé directement dans cette session (« Exécute
+docs/BRIEF-code-p41-pente.md de la branche conception/groupes-hierarchiques ») : la question ci-dessus est réglée.
+
+## 28. Code, 2026-12-13 : P41.1.1, pente et orientation calculées dans `:core`
+
+**Ce qui marche** (rien de visible à l'écran : c'est le calcul) :
+
+- `TerrainMask` remplace `ElevationMask` (ADR-160) : la bande d'altitude d'aujourd'hui, la bande de pente en degrés
+  entiers (0 à 60) et les orientations (8 bits). L'adresse des tuiles garde `alt=` telle quelle ; `slope=35,`,
+  `slope=,45` et `asp=87` ne s'ajoutent que si la condition existe ; un paramètre mal formé fait dessiner la tuile
+  entière, comme avant. `coverage()` dit « aucune », « toute » ou « en partie » d'après les altitudes et les tangentes
+  de pente sous la tuile (spec § 4.3).
+- `Horn` : gradient de Horn en `Float` dans l'ordre exact de la spec (§ 3.2), taille des pixels par rangée calculée
+  en Kotlin, bord d'un pixel pris aux 8 tuiles voisines, bord répété quand une voisine manque.
+- `TerrainRaster` : rampe d'un degré autour des bornes de pente (tangentes calculées une fois par calque), huit
+  secteurs (tan 22,5°), terrain plat sous 5° sans orientation, conditions jointes par ET ; sans pente ni orientation,
+  les octets sont ceux du masque d'altitude, au bit près.
+- Calques, favoris et pile : `displayMinSlope`, `displayMaxSlope`, `displayAspects` ; un favori enregistré avant se lit
+  comme avant ; « OU » joint la plage de zoom à toute condition du terrain.
+- Deux choix de détail, écrits dans ADR-160 : une borne basse de 0° et les huit versants à la fois ne sont pas des
+  conditions (0° aurait rendu le terrain plat à demi transparent, par la rampe d'un degré).
+
+**Vérifié** : `./gradlew :core:test` vert (nouveaux `TerrainMaskTest`, `HornTest`, `TerrainRasterTest`,
+`TerrainConditionsTest` : aller-retour de la requête, 16 requêtes mal formées rejetées, plans inclinés connus,
+secteurs de part et d'autre de 22,5°, terrain plat, voisine absente, ancien favori) ; `./gradlew spotlessApply` seul,
+puis `./gradlew check assembleDebug` vert (`ToolMap-debug-0.4.400.apk`) ; `CI=true ./gradlew help` sans erreur de
+version. Le premier essai avait échoué sur l'écriture du rapport HTML des tests de `:app` (un nom de test accentué et
+une locale POSIX dans le conteneur) ; relancé avec `LC_ALL=C.UTF-8`, sans rien changer au code. La CI du commit suit.
+
+**Reste** : P41.1.2 (moteur natif, intercepteur avec les 8 tuiles voisines, tri rapide), puis P41.1.3 (panneau et
+fiche). Tant que l'intercepteur ne lit pas la pente, une condition de pente seule laisse la tuile entière ; aucun
+écran ne permet encore d'en régler une.
+
+Code prêt pour l'essai : P41.1.1 (commit de cette section)

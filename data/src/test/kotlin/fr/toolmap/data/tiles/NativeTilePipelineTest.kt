@@ -8,7 +8,6 @@ import android.graphics.Color
 import android.graphics.Paint
 import fr.toolmap.core.compute.Compute
 import fr.toolmap.core.elevation.DemWindow
-import fr.toolmap.core.elevation.ElevationMask
 import fr.toolmap.core.elevation.MaskRaster
 import fr.toolmap.core.elevation.PngDecoder
 import fr.toolmap.core.elevation.PngImage
@@ -18,6 +17,7 @@ import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.source.LevelDef
 import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.source.ZoomSet
+import fr.toolmap.core.terrain.TerrainMask
 import fr.toolmap.core.tiles.TileId
 import fr.toolmap.core.tiles.TileRecipe
 import fr.toolmap.engine.NativeEngine
@@ -160,7 +160,7 @@ class NativeTilePipelineTest {
     fun `a tile cut out along a contour holds the pixels of the Kotlin code`() {
         val ramp = DemGrid(256, FloatArray(256 * 256) { i -> 1000f + (i % 256) * 4f + (i / 256) * 0.5f })
         val window = DemWindow.of(14, 1, 0)
-        val mask = ElevationMask(1500, 1700)
+        val mask = TerrainMask(1500, 1700)
         for (tile in listOf(mapTile(3), overlayTile())) {
             val out = assertNotNull(BitmapElevationMasker().mask(tile, ramp, window, mask))
             val expected = pixelsOf(tile)
@@ -180,7 +180,7 @@ class NativeTilePipelineTest {
             }.toByteArray()
         val ramp = DemGrid(256, FloatArray(256 * 256) { i -> 1000f + (i % 256) * 4f })
         val out =
-            assertNotNull(BitmapElevationMasker().mask(jpeg, ramp, DemWindow.of(13, 0, 0), ElevationMask(null, 1500)))
+            assertNotNull(BitmapElevationMasker().mask(jpeg, ramp, DemWindow.of(13, 0, 0), TerrainMask(null, 1500)))
         val bitmap = BitmapFactory.decodeByteArray(out, 0, out.size)
         assertEquals(255, Color.alpha(bitmap.getPixel(10, 128)))
         assertEquals(0, Color.alpha(bitmap.getPixel(250, 128)))

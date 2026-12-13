@@ -1,11 +1,11 @@
 package fr.toolmap.core.print
 
-import fr.toolmap.core.elevation.ElevationMask
 import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.LayerElevation
 import fr.toolmap.core.layers.RangeLogic
 import fr.toolmap.core.layers.Workspaces
 import fr.toolmap.core.source.BuiltinSources
+import fr.toolmap.core.terrain.TerrainMask
 import fr.toolmap.core.tiles.TileMath
 import java.util.Locale
 import kotlin.math.abs
@@ -114,7 +114,7 @@ class PrintPlanTest {
         val scan = p.layers.single { it.source.id == "ign-scan25" }
         val snow = p.layers.single { it.source.id == "OSMSNOWM" }
         assertNull(scan.band)
-        assertEquals(ElevationMask(1550, null), assertNotNull(snow.band).mask)
+        assertEquals(TerrainMask(1550, null), assertNotNull(snow.band).mask)
         assertEquals(LayerElevation.DEM_SOURCE_ID, snow.band?.dem?.id)
         // Ignoring the zoom ranges does not drop the elevation band.
         assertNotNull(plan(ski, respect = false).layers.single { it.source.id == "OSMSNOWM" }.band)

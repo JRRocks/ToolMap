@@ -25,12 +25,24 @@ data class WorkspaceLayer(
     val blend: BlendMode = BlendMode.NORMAL,
     val tint: Int? = null,
     val tintStrength: Float = LayerConfig.DEFAULT_TINT_STRENGTH,
+    /** Slope band and aspects (P41.1), see [LayerConfig.displayMinSlope] and [LayerConfig.displayAspects]. */
+    val displayMinSlope: Int? = null,
+    val displayMaxSlope: Int? = null,
+    val displayAspects: Int = 0,
 ) {
-    /** True when both a zoom range and an elevation band are set: only then does [rangeLogic] change the drawing. */
+    /** True when both a zoom range and a terrain condition are set: only then does [rangeLogic] change the drawing. */
     val combinesRanges: Boolean
         get() =
             (displayMinZoom != null || displayMaxZoom != null) &&
-                (displayMinElevation != null || displayMaxElevation != null)
+                (
+                    displayMinElevation != null || displayMaxElevation != null ||
+                        (displayMinSlope ?: 0) > 0 || displayMaxSlope != null ||
+                        (displayAspects and ALL_ASPECTS).let { it != 0 && it != ALL_ASPECTS }
+                )
+
+    private companion object {
+        const val ALL_ASPECTS = 0xFF
+    }
 }
 
 /** The result of putting a workspace on the map. */
@@ -75,6 +87,9 @@ data class Workspace(
                     blend = layer.blend,
                     tint = layer.tint,
                     tintStrength = layer.tintStrength,
+                    displayMinSlope = layer.displayMinSlope,
+                    displayMaxSlope = layer.displayMaxSlope,
+                    displayAspects = layer.displayAspects,
                 )
             }
         return AppliedWorkspace(
@@ -119,6 +134,9 @@ data class Workspace(
                 }
                 if (want.displayMinElevation != have.displayMinElevation ||
                     want.displayMaxElevation != have.displayMaxElevation ||
+                    want.displayMinSlope != have.displayMinSlope ||
+                    want.displayMaxSlope != have.displayMaxSlope ||
+                    want.displayAspects != have.displayAspects ||
                     (want.combinesRanges && want.rangeLogic != have.rangeLogic)
                 ) {
                     add(LayerField.ELEVATION)
@@ -162,6 +180,9 @@ data class Workspace(
                         it.blend,
                         it.tint,
                         it.tintStrength,
+                        it.displayMinSlope,
+                        it.displayMaxSlope,
+                        it.displayAspects,
                     )
                 },
             )

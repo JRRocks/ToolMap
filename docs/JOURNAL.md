@@ -20,6 +20,21 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.1] Pente et orientation calculées dans `:core`
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée. Copies : la branche partait de 36a29f7 (fin de la conception, 0.4.293) ; plage de versions de cette session 0.4.400 à 0.4.499 (consigne `docs/BRIEF-code-p41-pente.md` de la session maître).
+- **Objectif** : première étape du codage de la carte selon la pente et l'orientation : le calcul, sans rien changer à l'écran.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2 ; ordre de l'utilisateur dans cette session : « Exécute docs/BRIEF-code-p41-pente.md de la branche conception/groupes-hierarchiques »).
+- **Réalisé** :
+  - `ElevationMask` devient `fr.toolmap.core.terrain.TerrainMask` (ADR-160) : bande d'altitude d'aujourd'hui, plus `minSlope`, `maxSlope` (degrés entiers, 0 à 60) et `aspects` (8 bits, N = 1 … NW = 128) ; requête `alt=` inchangée, `slope=` et `asp=` seulement quand la condition existe ; paramètre mal formé = requête rejetée ; `coverage()` dit aucune / toute / en partie à partir des altitudes et des tangentes de pente (spec § 4.3).
+  - `Horn` : gradient de Horn en `Float` dans l'ordre exact de la spec (§ 3.2), tailles de pixel par rangée calculées en Kotlin, bord d'un pixel pris aux 8 voisines (bord répété quand une voisine manque).
+  - `TerrainRaster` : rampe d'un degré autour des bornes de pente (tangentes calculées une fois par calque), huit secteurs d'orientation (tan 22,5°), terrain plat sous 5° sans orientation, combinaison ET ; sans pente ni orientation, au bit près les octets du masque d'altitude ; interpolation du gradient (copie au zoom des altitudes) ; étendue des tangentes d'une grille.
+  - `LayerConfig`, `WorkspaceLayer` (favoris) et `LayerStack` : `displayMinSlope`, `displayMaxSlope`, `displayAspects` (bornes ramenées dans 0 à 60) ; « OU » joint la plage de zoom à toute condition du terrain ; un favori enregistré avant se lit comme avant.
+  - `MaskRaster` et `DemWindow` restent dans `fr.toolmap.core.elevation` (fichier `MaskRaster.kt`, tests `MaskRasterTest`).
+- **Décisions (ADR)** : ADR-160.
+- **Tests / vérifications** : `./gradlew :core:test` vert (nouveaux `TerrainMaskTest`, `HornTest`, `TerrainRasterTest`, `TerrainConditionsTest`) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : résultat ci-dessous dans le rapport (§ 28) et la CI du commit.
+- **Problèmes / dette technique** : tant que l'intercepteur ne lit pas la pente (P41.1.2), une tuile avec une condition de pente seule est dessinée entière ; aucun écran ne permet encore d'en régler une.
+- **Prochaine étape recommandée** : P41.1.2 (moteur natif `terrainAlphas`, fenêtre d'altitudes avec ses 8 voisines dans l'intercepteur, tri rapide).
+
 ## 2026-12-08 — Session 128 — [P41] Prochaines fonctions choisies : leur conception commence
 - **Branche / commit** : `conception/groupes-hierarchiques` (`.conception-privee` présent : la CI ne publie rien), commit de cette entrée.
 - **Objectif** : parmi 33 propositions, retenir les fonctions qui viendront dans ToolMap (en tête : la carte selon la pente et le risque d'avalanche du jour, la carte selon la zone ou la saison, le baromètre qui annonce la dégradation du temps) et lancer leur conception ; chaque écran sera montré en aperçu avant d'être codé.

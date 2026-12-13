@@ -6,10 +6,10 @@ import android.os.SystemClock
 import android.util.LruCache
 import fr.toolmap.core.compute.Compute
 import fr.toolmap.core.elevation.DemWindow
-import fr.toolmap.core.elevation.ElevationMask
 import fr.toolmap.core.elevation.MaskRaster
 import fr.toolmap.core.elevation.TerrariumTile
 import fr.toolmap.core.problem.Problems
+import fr.toolmap.core.terrain.TerrainMask
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
@@ -45,7 +45,7 @@ interface ElevationMasker {
         tile: ByteArray,
         dem: DemGrid,
         window: DemWindow,
-        mask: ElevationMask,
+        mask: TerrainMask,
     ): ByteArray?
 }
 
@@ -109,7 +109,7 @@ class BitmapElevationMasker(
         tile: ByteArray,
         dem: DemGrid,
         window: DemWindow,
-        mask: ElevationMask,
+        mask: TerrainMask,
     ): ByteArray? {
         val start = SystemClock.elapsedRealtimeNanos()
         val options =

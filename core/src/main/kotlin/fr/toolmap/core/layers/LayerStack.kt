@@ -1,5 +1,6 @@
 package fr.toolmap.core.layers
 
+import fr.toolmap.core.terrain.TerrainMask
 import kotlinx.serialization.Serializable
 
 /**
@@ -107,6 +108,26 @@ data class LayerStack(
             }
         return update(id) { it.copy(displayMinElevation = low, displayMaxElevation = high, rangeLogic = logic) }
     }
+
+    /**
+     * Sets the slope band of layer [id] (whole degrees, inclusive, `null` = unbounded, P41.1); bounds are clamped to
+     * 0..[TerrainMask.MAX_SLOPE] and a minimum above the maximum raises the maximum to it.
+     */
+    fun setSlopeRange(
+        id: String,
+        min: Int?,
+        max: Int?,
+    ): LayerStack {
+        val low = min?.coerceIn(0, TerrainMask.MAX_SLOPE)
+        val high = max?.coerceIn(0, TerrainMask.MAX_SLOPE)?.let { if (low != null && it < low) low else it }
+        return update(id) { it.copy(displayMinSlope = low, displayMaxSlope = high) }
+    }
+
+    /** Sets the aspects layer [id] is drawn on (8 bits, N = 1 … NW = 128, 0 = all, P41.1). */
+    fun setAspects(
+        id: String,
+        aspects: Int,
+    ): LayerStack = update(id) { it.copy(displayAspects = aspects and TerrainMask.ALL_ASPECTS) }
 
     fun setAdjustments(
         id: String,

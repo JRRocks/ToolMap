@@ -1,7 +1,6 @@
 package fr.toolmap.data.tiles
 
 import fr.toolmap.core.elevation.DemWindow
-import fr.toolmap.core.elevation.ElevationMask
 import fr.toolmap.core.elevation.MaskRaster
 import fr.toolmap.core.layers.BlendRecipe
 import fr.toolmap.core.layers.LayerElevation
@@ -9,6 +8,7 @@ import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.source.LevelDef
 import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.source.UpdateDelay
+import fr.toolmap.core.terrain.TerrainMask
 import fr.toolmap.core.tiles.ScalingPolicy
 import fr.toolmap.core.tiles.TileRecipe
 import fr.toolmap.core.tiles.TileResolver
@@ -97,7 +97,7 @@ class TileInterceptor(
                 return reply(request, 404, "unknown source")
             }
         BlendRecipe.parse(request.url.encodedQuery)?.let { return blended(chain, request, key, it) }
-        return layerTile(chain, request, key, source, ElevationMask.parse(request.url.query))
+        return layerTile(chain, request, key, source, TerrainMask.parse(request.url.query))
     }
 
     /** The tile of [source] in its elevation band [mask] (`null`: none), as a plain layer shows it. */
@@ -106,7 +106,7 @@ class TileInterceptor(
         request: Request,
         key: TileKey,
         source: TileSource,
-        mask: ElevationMask?,
+        mask: TerrainMask?,
     ): Response =
         if (mask != null && !mask.isWholeAt(key.z)) {
             masked(chain, request, key, source, mask)
@@ -192,7 +192,7 @@ class TileInterceptor(
         request: Request,
         key: TileKey,
         source: TileSource,
-        mask: ElevationMask,
+        mask: TerrainMask,
     ): Response {
         val start = System.nanoTime()
         val demSource = sources.find(demSourceId) ?: return plain(chain, request, key, source)
@@ -221,14 +221,14 @@ class TileInterceptor(
         val demReady = System.nanoTime()
         val (low, high) = MaskRaster.range(dem.elevations, dem.size, window)
         val coverage = mask.coverage(low, high)
-        if (coverage == ElevationMask.Coverage.NONE) {
+        if (coverage == TerrainMask.Coverage.NONE) {
             stats.record(TileOutcome.MASKED, key.z)
             log?.invoke("mask z=${key.z} coverage=none dem_ms=${millis(demReady - start)}")
             return reply(request, HTTP_NOT_FOUND, "outside the elevation band")
         }
         chain.throwIfCanceled()
         val tile = plain(chain, request, key, source)
-        if (coverage == ElevationMask.Coverage.ALL || !tile.isSuccessful) {
+        if (coverage == TerrainMask.Coverage.ALL || !tile.isSuccessful) {
             log?.invoke(
                 "mask z=${key.z} coverage=${coverage.name.lowercase()} total_ms=${millis(System.nanoTime() - start)}",
             )

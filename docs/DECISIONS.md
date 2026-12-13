@@ -2124,3 +2124,17 @@
   - relancer le run : le 429 revient tant que plusieurs branches compilent ensemble ;
   - les réglages de reprise de Gradle : plusieurs minutes d'attente par artefact (ADR-009) ;
   - écrire le cache Gradle depuis chaque branche : le stockage des caches est limité à 10 Go et déjà partagé avec le NDK, Rust et l'émulateur, et les branches `claude/…` n'en profiteraient pas.
+
+## ADR-160 — `TerrainMask` remplace `ElevationMask` : pente et orientation dans le masque des calques
+
+- **Date / statut** : 2026-12-13 — Accepté (session de codage de P41.1, P41.1.1 ; ordre de coder de l'utilisateur dans cette session : « Exécute docs/BRIEF-code-p41-pente.md », spec `docs/specs/slope-zone-maps.md` § 3.6).
+- **Contexte** : le masque d'un calque (P20, ADR-068) ne connaissait que la bande d'altitude (`ElevationMask`, requête `alt=`). P41.1 ajoute deux conditions tirées des mêmes altitudes : la pente et l'orientation.
+- **Décision** :
+  1. `ElevationMask` devient `fr.toolmap.core.terrain.TerrainMask` : mêmes champs `min`, `max`, `whole`, plus `minSlope`, `maxSlope` (degrés entiers, 0 à 60, `null` = sans borne) et `aspects` (8 bits, N = 1 … NW = 128, 0 = toutes). `MaskRaster` et `DemWindow` restent dans `fr.toolmap.core.elevation`.
+  2. **La requête `alt=` garde sa forme** ; `slope=35,`, `slope=,45` et `asp=87` (hexadécimal) ne s'écrivent que si la condition existe. Un paramètre mal formé fait rejeter toute la requête : tuile entière, comme avant.
+  3. Une borne basse de 0° et les huit versants à la fois ne sont pas des conditions (aucun pixel ne serait effacé ; 0° donnerait sinon un terrain plat à demi transparent par la rampe d'un degré).
+  4. `Horn` (gradient de Horn en `Float`, tailles de pixel par rangée calculées en Kotlin) et `TerrainRaster` (opacités, référence Kotlin du futur `terrainAlphas` du moteur, ADR-119) : sans condition de pente ni d'orientation, `TerrainRaster.alphas` donne au bit près les octets de `MaskRaster.alphas`.
+  5. « ET / OU » : « OU » joint la plage de zoom à toute condition du terrain (altitude, pente, orientation), plus seulement à l'altitude. Les favoris (`WorkspaceLayer`) gardent pente et orientation ; un favori enregistré avant se lit comme avant ; un changement de pente ou d'orientation compte comme un changement des conditions d'affichage (`LayerField.ELEVATION`).
+- **Conséquences** : la pente et l'orientation sont calculables et testées dans `:core` ; le moteur natif, l'intercepteur (fenêtre d'altitudes avec ses 8 voisines, tri rapide) et le panneau viennent avec P41.1.2 et P41.1.3. Tant que l'intercepteur ne lit pas la pente, une tuile avec une condition de pente seule est dessinée entière (aucun écran ne permet encore d'en régler une).
+- **Alternatives rejetées** : un second masque à côté d'`ElevationMask` (deux requêtes à lire et deux passes par pixel pour un même relief) ; un alias de type (les classes imbriquées comme `Coverage` ne se lisent pas par un alias) ; garder des pentes en millièmes de tangente (variante A de la question 2, non retenue).
+

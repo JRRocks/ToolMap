@@ -1,0 +1,177 @@
+package fr.toolmap.core.terrain
+
+/**
+ * The terrain conditions a layer is drawn under (P20, P41.1): its pixels outside the elevation band [min]..[max] metres,
+ * outside the slope band [minSlope]..[maxSlope] degrees (inclusive bounds, `null` = unbounded), or on a slope facing
+ * none of the [aspects] (8 bits, [N] = 1 … [NW] = 128; 0 = all) are transparent, so the map under it shows there.
+ * [whole] are the tile zooms where the layer is drawn whole whatever the terrain (a zoom range joined by « OU »);
+ * `null` = never.
+ *
+ * The conditions travel in the query of the layer's tile URL ([query], [parse]): the tile interceptor reads them, and
+ * new conditions are a new URL, so MapLibre asks for the tiles again. `alt=` keeps the form it had before slopes.
+ */
+data class TerrainMask(
+    val min: Int?,
+    val max: Int?,
+    val whole: IntRange? = null,
+    val minSlope: Int? = null,
+    val maxSlope: Int? = null,
+    val aspects: Int = 0,
+) {
+    val hasElevation: Boolean get() = min != null || max != null
+
+    /** A lower slope bound of 0° keeps every pixel: it is no condition. */
+    val hasSlope: Boolean get() = (minSlope != null && minSlope > 0) || maxSlope != null
+
+    /** No sector or all eight sectors: no condition. */
+    val hasAspects: Boolean get() = aspects and ALL_ASPECTS != 0 && aspects and ALL_ASPECTS != ALL_ASPECTS
+
+    val hasConditions: Boolean get() = hasElevation || hasSlope || hasAspects
+
+    /** True when the tiles of zoom [z] are drawn whole, without looking at the terrain. */
+    fun isWholeAt(z: Int): Boolean = !hasConditions || (whole != null && z in whole)
+
+    /** `alt=1500,` / `alt=,1200&whole=8,16` / `slope=35,&asp=87`: the URL query that carries these conditions. */
+    fun query(): String =
+        buildList {
+            val slopes = minSlope != null || maxSlope != null
+            if (hasElevation || (!slopes && aspects == 0)) add("$ALT=${min ?: ""},${max ?: ""}")
+            if (slopes) add("$SLOPE=${minSlope ?: ""},${maxSlope ?: ""}")
+            if (aspects != 0) add("$ASP=${Integer.toHexString(aspects and ALL_ASPECTS)}")
+            whole?.let { add("$WHOLE=${it.first},${it.last}") }
+        }.joinToString("&")
+
+    /**
+     * Whether a tile is shown, from the lowest and highest elevations under it ([low], [high]) and the lowest and
+     * highest slope tangents ([minTan], [maxTan], NaN when they were not read): [Coverage.NONE] when one condition
+     * clears the whole tile, [Coverage.ALL] when every condition keeps it whole, [Coverage.PART] otherwise.
+     */
+    fun coverage(
+        low: Float,
+        high: Float,
+        minTan: Float = Float.NaN,
+        maxTan: Float = Float.NaN,
+    ): Coverage {
+        val elevation = elevationCoverage(low, high)
+        val slope = slopeCoverage(minTan, maxTan)
+        val aspect = if (hasAspects) Coverage.PART else Coverage.ALL
+        return when {
+            elevation == Coverage.NONE || slope == Coverage.NONE -> Coverage.NONE
+            elevation == Coverage.ALL && slope == Coverage.ALL && aspect == Coverage.ALL -> Coverage.ALL
+            else -> Coverage.PART
+        }
+    }
+
+    private fun elevationCoverage(
+        low: Float,
+        high: Float,
+    ): Coverage {
+        val above = min?.toFloat() ?: Float.NEGATIVE_INFINITY
+        val below = max?.toFloat() ?: Float.POSITIVE_INFINITY
+        return when {
+            high < above || low > below -> Coverage.NONE
+            low >= above && high <= below -> Coverage.ALL
+            else -> Coverage.PART
+        }
+    }
+
+    /**
+     * The opacity of a slope is the lower of a ramp that rises with the tangent (lower bound) and one that falls
+     * (upper bound): their values at the ends of the tile's range of tangents decide.
+     */
+    private fun slopeCoverage(
+        minTan: Float,
+        maxTan: Float,
+    ): Coverage {
+        if (!hasSlope) return Coverage.ALL
+        if (minTan.isNaN() || maxTan.isNaN()) return Coverage.PART
+        val limits = TerrainLimits.of(this)
+        return when {
+            TerrainRaster.lowerOpacity(maxTan, limits) == 0f || TerrainRaster.upperOpacity(minTan, limits) == 0f -> {
+                Coverage.NONE
+            }
+
+            TerrainRaster.lowerOpacity(minTan, limits) == 1f && TerrainRaster.upperOpacity(maxTan, limits) == 1f -> {
+                Coverage.ALL
+            }
+
+            else -> {
+                Coverage.PART
+            }
+        }
+    }
+
+    enum class Coverage { NONE, PART, ALL }
+
+    companion object {
+        const val N = 1
+        const val NE = 2
+        const val E = 4
+        const val SE = 8
+        const val S = 16
+        const val SW = 32
+        const val W = 64
+        const val NW = 128
+        const val ALL_ASPECTS = 0xFF
+
+        /** Slopes are typed, kept and written in whole degrees, 0 to [MAX_SLOPE] (spec P41, § 4.1). */
+        const val MAX_SLOPE = 60
+
+        private const val ALT = "alt"
+        private const val SLOPE = "slope"
+        private const val ASP = "asp"
+        private const val WHOLE = "whole"
+        private const val HEX = 16
+
+        /**
+         * The conditions in a tile URL [query], or `null` when the query has none (a plain layer) or one of them is
+         * malformed (the tile is then drawn whole).
+         */
+        fun parse(query: String?): TerrainMask? {
+            if (query.isNullOrEmpty()) return null
+            val params =
+                query.split('&').mapNotNull { part ->
+                    val eq = part.indexOf('=')
+                    if (eq <= 0) null else part.substring(0, eq) to part.substring(eq + 1)
+                }.toMap()
+            if (ALT !in params && SLOPE !in params && ASP !in params) return null
+            var low: Int? = null
+            var high: Int? = null
+            params[ALT]?.let { alt ->
+                val (a, b) = bounds(alt) ?: return null
+                low = a
+                high = b
+            }
+            var minSlope: Int? = null
+            var maxSlope: Int? = null
+            params[SLOPE]?.let { slope ->
+                val (a, b) = bounds(slope) ?: return null
+                if ((a != null && a !in 0..MAX_SLOPE) || (b != null && b !in 0..MAX_SLOPE)) return null
+                minSlope = a
+                maxSlope = b
+            }
+            val aspects =
+                params[ASP]?.let { asp ->
+                    if (asp.isEmpty() || asp.length > 2) return null
+                    asp.toIntOrNull(HEX) ?: return null
+                } ?: 0
+            val whole =
+                params[WHOLE]?.split(',')?.let { zooms ->
+                    if (zooms.size != 2) return null
+                    val a = zooms[0].toIntOrNull() ?: return null
+                    val b = zooms[1].toIntOrNull() ?: return null
+                    a..b
+                }
+            return TerrainMask(low, high, whole, minSlope, maxSlope, aspects)
+        }
+
+        /** `1500,` / `,1200` / `1000,1600`: two bounds, each empty (unbounded) or a whole number; `null` if malformed. */
+        private fun bounds(value: String): Pair<Int?, Int?>? {
+            val parts = value.split(',')
+            if (parts.size != 2) return null
+            val a = parts[0].takeIf { it.isNotEmpty() }?.let { it.toIntOrNull() ?: return null }
+            val b = parts[1].takeIf { it.isNotEmpty() }?.let { it.toIntOrNull() ?: return null }
+            return a to b
+        }
+    }
+}
