@@ -1163,3 +1163,53 @@ les 2 s), téléphone immobile, même après un état pris ailleurs : le premier
 `bash tools/emulator/baro.sh` sous Git Bash, et le § 18.3.
 
 Code prêt pour l'essai : les deux corrections du § 20 (18f47ff)
+
+## 21. Essai de 18f47ff par la session principale (2026-12-13) : conforme
+
+### 21.1 Résultats
+
+- **Conforme**, sur l'émulateur du poste, 18f47ff (0.4.304) : `smoke.sh` passe en entier sous Git Bash (§ 20.3).
+  Avec un étalonnage venu d'ailleurs (1016,78 hPa), le premier point vient environ 3 min après la reprise, au repos,
+  à 1004,76 hPa ; `level=` reste immobile tant que le capteur et la position sont constants ; il baisse de 0,26 hPa
+  après une baisse lue du capteur de 0,25 hPa, et les points d'environ 0,3 hPa. Ni point « en marche », ni point
+  avant la première position, ni plantage, ni ANR. La bulle et la notification sont conformes aux aperçus.
+- **Un écart, sans gravité** : `baro.sh` a pris 15 écrans du baromètre sur le poste, sans avertissement, contre 17 sur
+  la CI (§ 20.4).
+- **Reste** : l'essai sur un vrai téléphone (P41.3.8).
+
+### 21.2 15 écrans au lieu de 17 : d'où vient l'écart
+
+Ce n'est un défaut ni de ToolMap ni du compte. Deux captures ne se prennent que sur un écran court, quand la première
+capture ne montre pas tout : `06-barometre-24h-bas.png` quand « Seuil d'alerte » n'est pas sur la première capture de
+l'écran « Baromètre », `12-reglages-alertes-bas.png` quand « Mesurer aussi GPS éteint » n'est pas sur celle de
+Réglages ▸ Alertes. L'émulateur de la CI a un écran de 320 × 640 dp : il faut les deux, d'où 17. Celui du poste a
+411 × 914 dp, comme les aperçus : tout tient sans défiler, d'où 15. C'était annoncé au § 18.4 (« sur la CI : 17
+captures désormais ; sur un écran comme celui des aperçus : 15 ») ; l'essai à blanc du § 18, avec un faux `adb` et un
+écran de 1080 × 2400 px à 420 dpi, en prenait aussi 15.
+
+Un défaut du script empêchait pourtant de le prouver par le seul compte : l'écran « 3 jours » de nuit
+(`09-barometre-3-jours-nuit.png`) manquait sans avertissement quand l'appui sur « 3 jours » échouait. « 15 écrans,
+0 avertissement » pouvait donc aussi vouloir dire un bas d'écran pris et cet écran-là manquant. Corrigé dans
+`tools/emulator/baro.sh` seulement (`[skip ci]`) :
+
+- « 3 jours » introuvable de nuit : un avertissement, comme pour les autres écrans qui peuvent manquer (07, 10) ;
+- le résultat nomme les bas d'écran qui n'ont pas servi : « OK: 15 screens of the barometer taken in barometer/ (not
+  needed, the screen shows it all: 06-barometre-24h-bas 12-reglages-alertes-bas), the alert checked (0 warnings). »
+
+Vérifié : `bash -n` ; essai à blanc avec le faux `adb` du § 18 : écran de 1080 × 2400 px, 15 écrans et les deux bas
+d'écran nommés ; écran court, 16 écrans et un nommé (ce faux `adb` montre tout Réglages ▸ Alertes après un
+défilement) ; « 3 jours » retiré de la fenêtre de nuit, 14 écrans et un avertissement. La CI fera tourner le script à
+la prochaine poussée de code.
+
+Pour le vérifier sur le poste sans rien relancer : le dossier `barometer/` du dernier `smoke.sh` n'a ni
+`06-barometre-24h-bas.png` ni `12-reglages-alertes-bas.png`, et il a `09-barometre-3-jours-nuit.png`.
+
+### 21.3 Statut
+
+P41.3.5, P41.3.6 et P41.3.7 passent à ✅ dans `docs/PLAN.md` : leurs critères sont tenus (§ 18.4, § 18.5, § 19.1,
+§ 20, ci-dessus) ; P41.3.2 l'était déjà, avec ses corrections (§ 19.4, § 20.2). Ce qui reste (l'écran verrouillé, le
+son, la vibration ressentie, le coût de la veille sur deux nuits) se fait sur un téléphone (P41.3.8), avec l'APK de
+debug de 18f47ff (0.4.304) : l'artefact `toolmap-debug-apk` du run 49056327128 tant qu'il existe (chaque run de CI,
+de toute branche, efface les plus anciens), sinon un build de la branche à 18f47ff.
+
+Code prêt pour l'essai : P41.3.8 sur téléphone, avec l'APK de debug de 18f47ff (0.4.304)
