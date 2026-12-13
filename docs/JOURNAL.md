@@ -37,6 +37,7 @@
   - `./gradlew :app:testDebugUnitTest --tests '*ReliefToolTest*'` : repère de l'obstacle dans les repères de la ligne de vue ; GeoJSON des repères lisible (`JSONObject`) ; rendus de la fiche et du profil revus.
   - Essai de B sur de vraies altitudes : test jetable sous Robolectric (tuiles Terrarium publiques), non gardé.
   - `./gradlew check assembleDebug` vert avant le push.
+- **Résultat de la CI (run 49136944513, b80d975)** : l'épingle, l'œil, A, B et l'obstacle sont dessinés par MapLibre (1 à 3 repères par onglet) ; le cercle du rayon ne l'est pas (0, son tracé présent dans la source). Trois calques témoins ajoutés à l'outil d'essai (sans pointillés, sans filtre, filtre par géométrie) pour dire lequel des deux, du filtre ou des pointillés, MapLibre refuse.
 - **Problèmes / dette technique** : les repères ne se voient que sur l'émulateur ; le journal de la CI le dira.
 - **Prochaine étape recommandée** : lire « Marks of « Soleil et vue » on the map » dans le journal du job « CI » ; nouvel essai de la session maître ; P41.5.4 avec P41.12.
 

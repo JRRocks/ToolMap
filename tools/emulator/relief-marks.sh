@@ -31,5 +31,5 @@ for _ in $(seq 1 60); do
 done
 adb logcat -d -s ToolMapRelief:I > "$out/relief/logcat.txt" || true
 echo "Marks of « Soleil et vue » on the map (layers, and features drawn by MapLibre):"
-grep -oE 'ToolMapRelief *: .*' "$out/relief/logcat.txt" | sed -E 's/^ToolMapRelief *: /  /' | cut -c1-400
+grep -oE 'ToolMapRelief *: .*' "$out/relief/logcat.txt" | sed -E 's/^ToolMapRelief *: /  /' | cut -c1-2000
 exit 0

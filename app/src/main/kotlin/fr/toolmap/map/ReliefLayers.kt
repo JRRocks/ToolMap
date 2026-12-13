@@ -164,6 +164,34 @@ object ReliefLayers {
     }
 
     /**
+     * Testing tools only (`ReliefMarksCheck`): two lines that differ from the circle of the radius by one thing each, to
+     * tell which one MapLibre does not draw (the circle: drawn=0 on the emulator of the CI, 2026-12-13).
+     */
+    fun probes(style: Style) {
+        val radius = Expression.eq(Expression.get("kind"), Expression.literal("radius"))
+        top(
+            style,
+            LineLayer("tm-relief-probe-nodash", MARKS_SOURCE)
+                .withProperties(PropertyFactory.lineColor("#16303F"), PropertyFactory.lineWidth(2f))
+                .withFilter(radius),
+        )
+        top(
+            style,
+            LineLayer("tm-relief-probe-nofilter", MARKS_SOURCE).withProperties(
+                PropertyFactory.lineColor("#16303F"),
+                PropertyFactory.lineWidth(2f),
+                PropertyFactory.lineDasharray(arrayOf(3f, 2f)),
+            ),
+        )
+        top(
+            style,
+            LineLayer("tm-relief-probe-geometry", MARKS_SOURCE)
+                .withProperties(PropertyFactory.lineColor("#16303F"), PropertyFactory.lineWidth(2f))
+                .withFilter(Expression.eq(Expression.geometryType(), Expression.literal("LineString"))),
+        )
+    }
+
+    /**
      * [layer] on top of the map when the style does not have it. Never removed and added again: a symbol layer added
      * anew fades in from transparent (essai du 2026-12-13: the eye seen almost transparent).
      */
