@@ -33,7 +33,7 @@ class FakeOpener:
         hits = [(o, d) for o, d in self.DATA if op in (None, o) and dpt in (None, d)]
         total = len(hits) + (self.extra if dpt is None else 0)
         body = {"nhits": total}
-        if q["rows"] != "0":
+        if q["rows"] != "1":
             body["records"] = [record(i, d, o) for i, (o, d) in enumerate(hits[: int(q["rows"])])]
         return io.BytesIO(json.dumps(body).encode())
 
@@ -51,7 +51,7 @@ class AnfrFetchTest(unittest.TestCase):
         out = []
         self.assertEqual(4, anfr_fetch.fetch(out.append, opener))
         self.assertEqual(["FREE MOBILE", "1000", "LTE 800"], out[0][:3])
-        asked = [(q.get("refine.sta_nm_dpt"), q.get("refine.adm_lb_nom")) for q in opener.asked if q["rows"] != "0"]
+        asked = [(q.get("refine.sta_nm_dpt"), q.get("refine.adm_lb_nom")) for q in opener.asked if q["rows"] != "1"]
         self.assertEqual([("074", None), ("075", None), ("075", "ORANGE"), ("075", "SFR")], asked)
 
     def test_rows_missing_stop(self):

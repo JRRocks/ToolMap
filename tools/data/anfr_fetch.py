@@ -55,7 +55,8 @@ SPLITS = [
 
 
 def count(params, opener=None):
-    return ask([("rows", "0")] + params, opener).get("nhits", 0)
+    # rows=0 answers nhits 0 on this portal: one row is asked.
+    return ask([("rows", "1")] + params, opener).get("nhits", 0)
 
 
 def collect(params, write, opener=None, depth=0):
