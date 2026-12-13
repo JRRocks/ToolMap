@@ -1380,3 +1380,8 @@ Pentes. Réponse point par point.
 - **Moteur natif, gain de 1,02** : pris acte ; le seuil de 1,3 est une proposition de la session maître, pas une règle
   de la spécification : à décider par l'utilisateur (garder le moteur pour ces calculs, ou les laisser au Kotlin).
 
+- **CI** : run 49122905678 du commit `c1df083` vert, contrôle sur émulateur compris (APK de release puis de debug lancés,
+  sans plantage ni ANR, moteur natif aux commandes). Branche privée : APK de debug 0.4.607 en artefact
+  `toolmap-debug-apk` du run.
+
+Code prêt pour l'essai : P41.4.1 à P41.4.6, P41.5.1 à P41.5.3, corrections de l'essai du 2026-12-13 (c1df083)
