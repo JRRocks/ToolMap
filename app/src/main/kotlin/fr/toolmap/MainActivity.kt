@@ -67,12 +67,14 @@ import fr.toolmap.crash.CrashReporter
 import fr.toolmap.data.hierarchy.HierarchyKeysCheck
 import fr.toolmap.data.hierarchy.HierarchyOperationCheck
 import fr.toolmap.data.hierarchy.OperationEndToEnd
+import fr.toolmap.data.sortie.PaceRepository
 import fr.toolmap.data.sources.SourceRepository
 import fr.toolmap.data.tiles.OfflineMode
 import fr.toolmap.data.tiles.TileLocation
 import fr.toolmap.data.tiles.TileStats
 import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
+import fr.toolmap.data.tracks.TrackRepository
 import fr.toolmap.debug.SpikeScreen
 import fr.toolmap.download.DownloadScreen
 import fr.toolmap.download.DownloadViewModel
@@ -101,6 +103,7 @@ import fr.toolmap.perf.EngineBench
 import fr.toolmap.perf.PerfIntent
 import fr.toolmap.print.PrintViewModel
 import fr.toolmap.record.RecordingViewModel
+import fr.toolmap.record.SortieDump
 import fr.toolmap.search.SearchScreen
 import fr.toolmap.search.SearchViewModel
 import fr.toolmap.settings.SettingsScreen
@@ -130,11 +133,14 @@ import fr.toolmap.update.UpdateController
 import fr.toolmap.wizard.SourceWizardScreen
 import fr.toolmap.wizard.SourceWizardViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileDescriptor
 import java.io.PrintWriter
+import java.time.ZoneId
 import javax.inject.Inject
 
 /** The app's screens; swapped in place over the map, kept in a back stack (no navigation library, RS1). */
@@ -189,6 +195,12 @@ class MainActivity : ComponentActivity() {
     // The « Opération » mode (P39.8, ADR-146), in every build type.
     @Inject
     lateinit var operation: OperationFeature
+
+    @Inject
+    lateinit var paceRepository: PaceRepository
+
+    @Inject
+    lateinit var trackRepository: TrackRepository
 
     private val viewModel: MapViewModel by viewModels()
     private val downloadViewModel: DownloadViewModel by viewModels()
@@ -887,9 +899,32 @@ class MainActivity : ComponentActivity() {
                 "$prefix${HierarchyOperationCheck.DUMP_ARGUMENT} ${if (started) "started" else "already running"}",
             )
         }
+        // `… sortie [relearn]`: the learned pace and a turnaround time on the newest track (P41.6), debug only.
+        if (BuildConfig.DEV_TOOLS && args?.contains(SortieDump.DUMP_ARGUMENT) == true) {
+            dumpSortie(args.contains(SortieDump.RELEARN_ARGUMENT), writer)
+        }
         // `… operation-screens …`: the demonstration and the screens of the « Opération » mode, for the captures of
         // the CI (P39.8, tools/emulator/operation-screens.sh); testing tools only (ADR-146).
         if (BuildConfig.DEV_TOOLS && args != null) operation.dump(args, writer)
+    }
+
+    /** On the dump's binder thread: reading the library and a track takes a few milliseconds. */
+    private fun dumpSortie(
+        relearn: Boolean,
+        writer: PrintWriter,
+    ) = runBlocking {
+        val file = if (relearn) paceRepository.relearn(force = true) else paceRepository.paces.value
+        val newest =
+            trackRepository.library
+                .first()
+                .tracks
+                .filter { it.startTimeMillis != null && it.endTimeMillis != null }
+                .maxByOrNull { it.endTimeMillis!! }
+        val points = newest?.let { t -> trackRepository.loadTrack(t.id)?.segments?.flatten() }
+        val track = if (newest != null && points != null && points.size >= 2) newest.id to points else null
+        for (line in SortieDump.lines(file, track, System.currentTimeMillis(), ZoneId.systemDefault())) {
+            writer.println(line)
+        }
     }
 
     override fun onStart() {

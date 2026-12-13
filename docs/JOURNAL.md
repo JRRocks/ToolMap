@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-13 — Session code p41-sortie — [P41.6.4] Outil d'essai : l'allure apprise et l'heure de demi-tour lues par dumpsys
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : donner à la session maître un moyen de contrôler les calculs de P41.6 sur l'émulateur avant leurs écrans (demande de la session maître après son essai de e1062a7 : « ajoute une ligne de journal ou une commande dumpsys (DEV_TOOLS) qui donne l'allure apprise et l'heure de demi-tour »).
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.701 (c38aec4, CI verte) ; pas de Drive ni de poste local.
+- **Réalisé** : `adb shell dumpsys activity fr.toolmap/.MainActivity sortie` (ajouter `relearn` pour apprendre de nouveau d'abord), APK de debug seulement (`BuildConfig.DEV_TOOLS`, outil d'essai : sans aperçu, règle du projet). `SortieDump` écrit : le registre de `pace.json`, l'allure de chaque groupe (trois vitesses, appris ou DIN, pauses, nombre de traces), puis un essai sur la trace à heures la plus récente : partir maintenant de son premier point, son dernier point pour objectif, retour par le même chemin, avant le coucher du soleil au départ (pas de relief : repli dit, `fallback=NO_RELIEF`) ; l'heure de demi-tour à la règle DIN et à l'allure apprise. Aucune coordonnée écrite.
+- **Décisions (ADR)** : aucune (outil d'essai).
+- **Tests / vérifications** : `SortieDumpTest` (2 tests verts : allure apprise et DIN, limite au coucher avec le repli, une ligne par allure, pas de coordonnée ; sans trace à heures, la ligne le dit). Exemple de sortie du test (6 km, 900 m de montée, départ à 11:00 le 8 décembre 2026) : « limit … source=SUNSET fallback=NO_RELIEF time=16:47 night=17:21 », « turnaround din: turn by=14:25 (exact 14:26) ahead=5.52 km elevation=1868 home=16:47 », « turnaround learned: reach target=14:08 leaveBy=14:25 (exact 14:28) home=16:26 ». `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : BUILD SUCCESSFUL (0.4.702) ; `CI=true ./gradlew help` vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : les écrans de P41.6 (P41.6.5 à P41.6.7).
+
 ## 2026-12-13 — Session code p41-sortie — [P41.6.2, P41.6.3, P41.6.4, P41.7.1, P41.7.3, P41.8.1, P41.8.5] Les calculs de la sortie : allure rangée, heure de demi-tour, retour figé, sortie confiée, texte du 112
 - **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié), un commit par tâche.
 - **Objectif** : poser tous les calculs sans écran de P41.6, P41.7 et P41.8 : l'allure apprise rangée et tenue à jour, l'heure à ne pas dépasser et l'heure de demi-tour, le suivi figé du retour sans ses culs-de-sac, la trame de la sortie confiée, le texte à lire au 112.
