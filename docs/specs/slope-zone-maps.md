@@ -860,6 +860,9 @@ bulletin :
   #E2ECEF (`surfaceVariant`). Jamais l'absence de couleur ni de légende. Hors saison et sans clé, la première ligne
   dit pourquoi (« Pas de bulletin (hors saison) », § 5.4 ; clé absente, § 5.3) : textes à montrer en aperçu avant le
   code.
+  Codé (P41.1.7.4.4) : le bulletin le plus récent gardé a expiré (`RiskBannerExpired`, « Réessayer » redemande le
+  massif aussitôt, hors du calendrier). Massif dont aucun bulletin n'a jamais été reçu : pas encore de bandeau, texte
+  proposé dans le rapport (§ 43) ; de nuit, le bandeau garde le thème clair (la nuit n'assombrit que les cartes).
 
 **IGN Pentes selon le bulletin** (Q6, réponse a ; aperçu `08-ign-bulletin`) : ses quatre classes, dans l'ordre de la
 pente, en degrés (Q2) : 30-35° #FAE128, 35-40° #F0A523, 40-45° #CD2323, 45° et + #A02878 ; puis « Opacité : 75 % sur

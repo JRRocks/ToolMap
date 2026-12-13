@@ -33,6 +33,7 @@ import fr.toolmap.core.avalanche.RiskSummary
 import fr.toolmap.core.terrain.RiskStyle
 import fr.toolmap.maps.aspectShort
 import fr.toolmap.ui.LocalFormats
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -49,18 +50,88 @@ fun RiskBanner(
     onBulletin: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    BannerShell(
+        container = MaterialTheme.colorScheme.secondaryContainer,
+        title = stringResource(R.string.risk_banner_title, summary.name),
+        action = stringResource(R.string.risk_banner_action),
+        onAction = onBulletin,
+        modifier = modifier,
+    ) {
+        LevelCases(summary.levels, Modifier.padding(top = 5.dp, bottom = 4.dp))
+        BannerLine(levelsLine(summary))
+        SourceLine(sourceLine(summary, minSlope))
+    }
+}
+
+/**
+ * The banner without a valid bulletin (P41.1.7.4.4, spec § 5.12, aperçu `06-sans-bulletin`): no level, no case, on the
+ * grey of `surfaceVariant`: « Bulletin du 7 déc. expiré », the slopes in grey, « Connectez-vous pour le mettre à
+ * jour. » and « Réessayer ».
+ */
+@Composable
+fun RiskBannerExpired(
+    issued: LocalDateTime,
+    minSlope: Int,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    RiskBannerGrey(
+        title = stringResource(R.string.risk_banner_expired_title, DAY.format(issued)),
+        line = stringResource(R.string.risk_banner_expired_grey, minSlope),
+        source = stringResource(R.string.risk_banner_expired_connect),
+        action = stringResource(R.string.risk_banner_retry),
+        onAction = onRetry,
+        modifier = modifier,
+    )
+}
+
+/**
+ * The grey banner of the slopes without a level: the expired bulletin, and the texts still to show in an aperçu (no
+ * bulletin received, out of season, no key: rapport § 43), rendered by the tests only.
+ */
+@Composable
+internal fun RiskBannerGrey(
+    title: String,
+    line: String,
+    source: String,
+    action: String,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BannerShell(
+        container = MaterialTheme.colorScheme.surfaceVariant,
+        title = title,
+        action = action,
+        onAction = onAction,
+        modifier = modifier,
+    ) {
+        BannerLine(line)
+        SourceLine(source)
+    }
+}
+
+/** The frame, the title and the action of the banners of the risk layer, at the place of the alert banner. */
+@Composable
+private fun BannerShell(
+    container: Color,
+    title: String,
+    action: String,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        color = colors.secondaryContainer,
+        color = container,
         contentColor = colors.onSurface,
         shadowElevation = 1.dp,
     ) {
         Box(Modifier.padding(start = 16.dp, end = 14.dp, top = 9.dp, bottom = 10.dp)) {
             Column {
                 Text(
-                    stringResource(R.string.risk_banner_title, summary.name),
+                    title,
                     fontSize = 16.5.sp,
                     letterSpacing = 0.sp,
                     lineHeight = 22.sp,
@@ -69,38 +140,20 @@ fun RiskBanner(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(end = ACTION_ROOM),
                 )
-                LevelCases(summary.levels, Modifier.padding(top = 5.dp, bottom = 4.dp))
-                Text(
-                    levelsLine(summary),
-                    fontSize = 14.5.sp,
-                    letterSpacing = 0.sp,
-                    lineHeight = 20.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    sourceLine(summary, minSlope),
-                    fontSize = 13.5.sp,
-                    letterSpacing = 0.sp,
-                    lineHeight = 18.sp,
-                    color = colors.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 2.dp),
-                )
+                content()
             }
-            // « Bulletin » at the top right, in a touch target of 48 dp centred on its line.
+            // The action at the top right, in a touch target of 48 dp centred on its line.
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
                     .offset(x = 8.dp, y = (-13).dp)
                     .sizeIn(minHeight = 48.dp)
-                    .clickable(role = Role.Button, onClick = onBulletin)
+                    .clickable(role = Role.Button, onClick = onAction)
                     .padding(horizontal = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    stringResource(R.string.risk_banner_action),
+                    action,
                     fontSize = 16.sp,
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.Medium,
@@ -109,6 +162,34 @@ fun RiskBanner(
             }
         }
     }
+}
+
+/** The second line of a banner: what the map shows. */
+@Composable
+private fun BannerLine(text: String) {
+    Text(
+        text,
+        fontSize = 14.5.sp,
+        letterSpacing = 0.sp,
+        lineHeight = 20.sp,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+/** The last line of a banner, in grey. */
+@Composable
+private fun SourceLine(text: String) {
+    Text(
+        text,
+        fontSize = 13.5.sp,
+        letterSpacing = 0.sp,
+        lineHeight = 18.sp,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(top = 2.dp),
+    )
 }
 
 /** The five cases of the levels (34 × 19 dp, § 5.10): those of the bulletin full and ringed, the others faded. */

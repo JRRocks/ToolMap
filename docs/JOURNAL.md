@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.4.4] Le bandeau sans bulletin valable
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : quand le bulletin du massif du centre a expiré, le dire en gris et proposer « Réessayer ».
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:data` : `BulletinRepository.refresh(force)` (hors du calendrier) et `newestNow` (bulletin le plus récent gardé, valable ou non) ; `RiskBulletins.Centre.expired` et `retry`.
+  - `:app` : `RiskBannerExpired` (« Bulletin du 7 déc. expiré », pentes en gris, « Connectez-vous pour le mettre à jour. », « Réessayer ») sur `surfaceVariant`, même cadre que le bandeau des niveaux ; `AvalancheMapViewModel.retry`.
+- **Aperçu validé** : `06-sans-bulletin` (question 13, réponse A, retenue), `20-nuit` et `20-sombre` ; comparaison `rendus/43-sans-bulletin.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `RiskBulletinsTest` (bulletin expiré, « Réessayer »), `RiskBannerTest` (lignes de l'aperçu 06, « Réessayer », rendus clair et sombre) ; `./gradlew check assembleDebug` : rapport § 43.
+- **Problèmes / dette technique** : massif dont aucun bulletin n'a été reçu : pas de bandeau, texte proposé (rapport § 43, question).
+- **Prochaine étape recommandée** : P41.1.7.5 (feuille du bulletin, page complète, réglage de la pente minimale, première activation).
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.7.4.3] Le bandeau de la couche de risque
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; réponse « Pente 22 » en bc7faa9.
 - **Objectif** : dire sous les pastilles le bulletin du massif du centre : niveaux, pentes exposées, source, pente minimale.

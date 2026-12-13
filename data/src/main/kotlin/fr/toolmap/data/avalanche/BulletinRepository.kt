@@ -39,9 +39,12 @@ class BulletinRepository(
 
     /**
      * Asks the bulletins of [massifs] that are due (the visible massifs, those of the favourites, of an offline zone),
-     * then deletes the bulletins older than the days kept.
+     * or all of them when [force]d (« Réessayer »), then deletes the bulletins older than the days kept.
      */
-    suspend fun refresh(massifs: Collection<Int>): Refresh {
+    suspend fun refresh(
+        massifs: Collection<Int>,
+        force: Boolean = false,
+    ): Refresh {
         val avalanche = settings()
         if (!avalanche.enabled || !avalanche.hasKey) return Refresh()
         return lock.withLock {
@@ -49,7 +52,7 @@ class BulletinRepository(
             for (massif in massifs.distinct()) {
                 val now = clock()
                 val known = withContext(Dispatchers.IO) { store.known(massif) }
-                if (!BulletinSchedule.shouldRequest(known, now)) continue
+                if (!force && !BulletinSchedule.shouldRequest(known, now)) continue
                 when (val fetch = client.bulletin(avalanche.apiKey, massif)) {
                     is BraClient.Fetch.KeyRefused -> {
                         return@withLock Refresh(updated, fetch.status)
@@ -86,12 +89,12 @@ class BulletinRepository(
      * [forMap] for the tile interceptor, on its own threads and without waiting for a round: the newest bulletin of
      * each massif is read once and kept in memory until a round or a purge changes it.
      */
-    fun forMapNow(massif: Int): AvalancheBulletin? {
-        val newest = newest.getOrPut(massif) { listOfNotNull(store.history(massif).firstOrNull()) }.firstOrNull()
-        return newest?.bulletin?.takeIf {
-            BulletinSchedule.usableOnMap(it, clock().atZone(AvalancheBulletin.FRENCH_TIME))
-        }
-    }
+    fun forMapNow(massif: Int): AvalancheBulletin? =
+        newestNow(massif)?.takeIf { BulletinSchedule.usableOnMap(it, clock().atZone(AvalancheBulletin.FRENCH_TIME)) }
+
+    /** The newest bulletin kept of [massif], valid or not (the banner says « Bulletin du 7 déc. expiré »). */
+    fun newestNow(massif: Int): AvalancheBulletin? =
+        newest.getOrPut(massif) { listOfNotNull(store.history(massif).firstOrNull()) }.firstOrNull()?.bulletin
 
     /** The bulletins of [massif] kept, newest first, for the sheet and the full page (« Bulletin d'hier »). */
     suspend fun history(massif: Int): List<BulletinStore.Kept> =

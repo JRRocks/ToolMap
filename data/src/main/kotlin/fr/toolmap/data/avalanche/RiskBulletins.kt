@@ -11,6 +11,7 @@ import fr.toolmap.core.layers.LayerStack
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.time.LocalDateTime
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -91,10 +92,14 @@ class RiskBulletins(
         return MassifLabels.geoJson(MassifLabels.place(map, levels, screen, free, density))
     }
 
-    /** The massif at the centre of the map and the summary of its valid bulletin (`null`: none valid). */
+    /**
+     * The massif at the centre of the map and the summary of its valid bulletin (`null`: none valid); without one, the
+     * time its newest kept bulletin was issued ([expired]), if any.
+     */
     data class Centre(
         val massif: Int,
         val summary: RiskSummary?,
+        val expired: LocalDateTime? = null,
     )
 
     /**
@@ -106,7 +111,16 @@ class RiskBulletins(
         lon: Double,
     ): Centre? {
         val massif = massifs().massifAt(lat, lon) ?: return null
-        return Centre(massif.number, repository.forMapNow(massif.number)?.let(RiskSummary::of))
+        val summary = repository.forMapNow(massif.number)?.let(RiskSummary::of)
+        val expired = if (summary == null) repository.newestNow(massif.number)?.issued else null
+        return Centre(massif.number, summary, expired)
+    }
+
+    /** « Réessayer » of the banner without a valid bulletin: [massif] asked now, whatever the schedule says. */
+    suspend fun retry(massif: Int): BulletinRepository.Refresh {
+        val round = repository.refresh(listOf(massif), force = true)
+        if (round.updated.isNotEmpty()) mutableStamp.value = maxOf(clock(), mutableStamp.value + 1)
+        return round
     }
 
     private suspend fun refresh(massifs: Collection<Int>): BulletinRepository.Refresh {

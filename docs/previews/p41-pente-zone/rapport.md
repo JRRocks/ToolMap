@@ -2060,4 +2060,44 @@ dire.
 - Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert (`ToolMap-debug-0.4.415.apk`) ;
   `CI=true ./gradlew help` sans erreur de version.
 
-Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1 à P41.1.7.3, P41.1.7.4.1 à P41.1.7.4.3, réponse « Pente 22 » (commit de cette section)
+## 43. Code, 2026-12-13 : P41.1.7.4.4, le bandeau sans bulletin valable
+
+**Fait** : quand le massif du centre n'a plus de bulletin valable mais en a gardé un, la couche peint ses pentes en
+gris (P41.1.7.3) et le bandeau gris de l'aperçu `06-sans-bulletin` remplace celui des niveaux : « Bulletin du 7 déc.
+expiré », « Pentes de 30° et plus en gris : aucun niveau sans bulletin valable. », « Connectez-vous pour le mettre à
+jour. » et « Réessayer ». « Réessayer » redemande le bulletin de ce massif aussitôt, sans attendre le calendrier des
+demandes (§ 5.4) ; s'il arrive, le bandeau des niveaux et les couleurs reviennent. Fond `surfaceVariant` (#E2ECEF en
+clair), aucune case. Même cadre, mêmes tailles de texte et même place de l'action que le bandeau des niveaux.
+
+De nuit (`20-nuit`), la nuit n'assombrit que les cartes : le bandeau garde le thème clair, comme l'aperçu. En thème
+sombre (`20-sombre`), ses couleurs sont celles du thème.
+
+Comparaison, aperçu en haut, code en clair puis en sombre, à la même échelle (2 px par dp) :
+`rendus/43-sans-bulletin.png`. Mêmes lignes, mêmes coupures que l'aperçu.
+
+**Écarts, sans question** :
+
+- Le bulletin « illisible » de la spec n'est jamais gardé (§ 5.4 : il est signalé et le bulletin d'avant reste) : le
+  bandeau dit alors la date de ce bulletin d'avant, expiré ou non.
+- Hors saison et clé absente : la spec demande un aperçu de leurs textes avant le code ; ils viennent avec le
+  parcours de la clé (P41.1.7.5). D'ici là, sans clé, aucune demande ne part : le bandeau dit la date du dernier
+  bulletin gardé, s'il y en a un, et « Réessayer » ne change rien.
+
+**Question pour l'utilisateur, non bloquante** (rien n'est codé pour ce cas en attendant) : un massif dont **aucun**
+bulletin n'a jamais été reçu n'a pas de date à dire. Ses pentes sont grises (§ 5.11) ; il n'a pas encore de bandeau.
+Proposition rendue avec le code du bandeau (`rendus/43-proposition-jamais-recu.png`) :
+
+- A (recommandé) : « Pas de bulletin valable » ; « Pentes de 30° et plus en gris : aucun niveau sans bulletin
+  valable. » ; « Connectez-vous pour le recevoir. » ; « Réessayer ».
+- B : la même chose avec le nom du massif dans le titre (« Pas de bulletin · Mont-Blanc »).
+- C : pas de bandeau dans ce cas.
+
+**Vérifié** :
+
+- `RiskBulletinsTest` : un bulletin expiré donne sa date au bandeau (bulletin du 12 déc. lu le 14), et « Réessayer »
+  redemande le massif aussitôt, hors du calendrier.
+- `RiskBannerTest` : les lignes de l'aperçu 06, aucune case, « Réessayer » ; rendus clair, sombre et la proposition.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert (`ToolMap-debug-0.4.416.apk`) ;
+  `CI=true ./gradlew help` sans erreur de version.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1 à P41.1.7.4, réponse « Pente 22 » (commit de cette section)

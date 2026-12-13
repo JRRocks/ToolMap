@@ -168,6 +168,19 @@ class RiskBulletinsTest {
         assertEquals(setOf(3), centre.summary?.levels)
     }
 
+    @Test
+    fun `an expired bulletin gives its date to the banner, and « Réessayer » asks again at once`() {
+        chamonix()
+        now = paris("2026-12-14T09:00")
+        val centre = requireNotNull(bulletins.centre(45.9237, 6.8694))
+        assertEquals(null, centre.summary)
+        assertEquals(LocalDateTime.parse("2026-12-12T16:00"), centre.expired)
+        // The schedule would wait (just asked); « Réessayer » does not.
+        asked.clear()
+        runBlocking { bulletins.retry(3) }
+        assertEquals(listOf(3), asked.toList())
+    }
+
     private companion object {
         /** A made-up key, of the shape of the real ones. */
         const val KEY = "eyJ0ZXN0IjoidG9vbG1hcCJ9.c2FtcGxlS2V5Rm9yVGVzdHM3ZjlhMTIz"

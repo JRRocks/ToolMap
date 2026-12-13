@@ -92,6 +92,56 @@ class RiskBannerTest {
         rule.onNodeWithText("3 sur les versants N, 2 sur les versants S").assertExists()
     }
 
+    private fun showExpired(
+        dark: Boolean = false,
+        onRetry: () -> Unit = {},
+    ) {
+        rule.setContent {
+            ToolMapTheme(darkTheme = dark) {
+                Box(Modifier.width(411.dp).background(MAP).padding(horizontal = 12.2.dp, vertical = 8.dp)) {
+                    RiskBannerExpired(LocalDateTime.of(2026, 12, 7, 16, 0), minSlope = 30, onRetry = onRetry)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `without a valid bulletin, the lines of the aperçu 06 and « Réessayer »`() {
+        var asked = 0
+        showExpired(onRetry = { asked++ })
+        rule.onNodeWithText("Bulletin du 7 déc. expiré").assertExists()
+        rule.onNodeWithText("Pentes de 30° et plus en gris : aucun niveau sans bulletin valable.").assertExists()
+        rule.onNodeWithText("Connectez-vous pour le mettre à jour.").assertExists()
+        rule.onNodeWithContentDescription("Niveaux du bulletin", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("Réessayer").performClick()
+        assertEquals(1, asked)
+    }
+
+    @Test
+    fun renderExpired() = renderWith("43-sans-bulletin-jour") { showExpired() }
+
+    @Test
+    fun renderExpiredDark() = renderWith("43-sans-bulletin-sombre") { showExpired(dark = true) }
+
+    /** Not coded: the proposal of rapport § 43 for a massif of which no bulletin was ever received. */
+    @Test
+    fun renderNeverReceivedProposal() =
+        renderWith("43-proposition-jamais-recu") {
+            rule.setContent {
+                ToolMapTheme {
+                    Box(Modifier.width(411.dp).background(MAP).padding(horizontal = 12.2.dp, vertical = 8.dp)) {
+                        RiskBannerGrey(
+                            title = "Pas de bulletin valable",
+                            line = "Pentes de 30° et plus en gris : aucun niveau sans bulletin valable.",
+                            source = "Connectez-vous pour le recevoir.",
+                            action = "Réessayer",
+                            onAction = {},
+                        )
+                    }
+                }
+            }
+        }
+
     @Test
     fun renderDay() = render(dark = false, "42-bandeau-jour")
 
@@ -111,9 +161,16 @@ class RiskBannerTest {
         name: String,
         summary: RiskSummary = example,
     ) {
+        renderWith(name) { show(summary, dark = dark) }
+    }
+
+    private fun renderWith(
+        name: String,
+        content: () -> Unit,
+    ) {
         val folder = System.getProperty("toolmap.renders").orEmpty()
         if (folder.isEmpty()) return
-        show(summary, dark = dark)
+        content()
         rule.waitForIdle()
         val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
         File(folder).mkdirs()

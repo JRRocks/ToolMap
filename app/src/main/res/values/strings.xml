@@ -1882,6 +1882,10 @@
   <string name="risk_banner_aspects">%1$s · surtout %2$s</string>
   <string name="risk_banner_source">Météo-France, %1$s à %2$s · Pentes de %3$d° et plus. Une pente sans couleur n\'est pas sûre.</string>
   <string name="risk_banner_levels_desc">Niveaux du bulletin : %1$s</string>
+  <string name="risk_banner_expired_title">Bulletin du %1$s expiré</string>
+  <string name="risk_banner_expired_grey">Pentes de %1$d° et plus en gris : aucun niveau sans bulletin valable.</string>
+  <string name="risk_banner_expired_connect">Connectez-vous pour le mettre à jour.</string>
+  <string name="risk_banner_retry">Réessayer</string>
   <string name="settings_search">Rechercher un réglage</string>
   <string name="settings_search_clear">Effacer la recherche</string>
   <string name="settings_search_empty">Aucun réglage ne contient ce mot.</string>

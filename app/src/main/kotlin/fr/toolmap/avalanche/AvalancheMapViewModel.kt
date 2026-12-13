@@ -66,6 +66,11 @@ class AvalancheMapViewModel
             lon: Double,
         ): RiskBulletins.Centre? = withContext(Dispatchers.IO) { bulletins.centre(lat, lon) }
 
+        /** « Réessayer » of the banner without a valid bulletin (P41.1.7.4.4): asks the massif again at once. */
+        fun retry(massif: Int) {
+            viewModelScope.launch { bulletins.retry(massif) }
+        }
+
         private val mutableBulletinOf = MutableStateFlow<Int?>(null)
 
         /** The massif whose bulletin « Bulletin » asked for; its sheet comes with P41.1.7.5. */

@@ -100,6 +100,7 @@ import fr.toolmap.altitude.AltitudeController
 import fr.toolmap.altitude.AltitudeDialog
 import fr.toolmap.avalanche.AvalancheMapViewModel
 import fr.toolmap.avalanche.RiskBanner
+import fr.toolmap.avalanche.RiskBannerExpired
 import fr.toolmap.core.alert.AlertGeoJson
 import fr.toolmap.core.altitude.AltitudeSource
 import fr.toolmap.core.avalanche.BulletinTargets
@@ -1888,6 +1889,17 @@ fun MapScreen(
                                     minSlope = RiskLayer.DEFAULT_MIN_SLOPE,
                                     onBulletin = { avalanche.openBulletin(riskSummary.massif) },
                                 )
+                            } else {
+                                // P41.1.7.4.4: the newest bulletin kept has expired; its slopes are grey.
+                                val expired = riskCentre?.expired
+                                val massif = riskCentre?.massif
+                                if (followsBulletin && expired != null && massif != null) {
+                                    RiskBannerExpired(
+                                        issued = expired,
+                                        minSlope = RiskLayer.DEFAULT_MIN_SLOPE,
+                                        onRetry = { avalanche.retry(massif) },
+                                    )
+                                }
                             }
                         }
                     }
