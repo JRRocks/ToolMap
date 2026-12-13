@@ -37,3 +37,4 @@ engine/src/main/rust/target/
 
 # Local emulator check output (tools/emulator/smoke.sh): test logs, never in this public repository
 /emulator-check/
+__pycache__/

@@ -18,36 +18,45 @@ def record(i, dpt, op):
 
 
 class FakeOpener:
-    """The search API on two départements, the second over the limit for one query."""
+    """The search API with a page of 2 rows: one Free row in 074, two Orange and one SFR row in 075."""
 
-    def __init__(self):
+    DATA = [("FREE MOBILE", "074"), ("ORANGE", "075"), ("ORANGE", "075"), ("SFR", "075")]
+
+    def __init__(self, extra=0):
         self.asked = []
+        self.extra = extra
 
     def __call__(self, request, timeout):
         q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(request.full_url).query))
         self.asked.append(q)
-        if q.get("facet") == "sta_nm_dpt":
-            body = {"nhits": 4, "facet_groups": [{"name": "sta_nm_dpt", "facets": [
-                {"name": "074", "count": 1}, {"name": "075", "count": anfr_fetch.LIMIT + 1}]}]}
-        elif q.get("facet") == "adm_lb_nom":
-            body = {"facet_groups": [{"name": "adm_lb_nom", "facets": [
-                {"name": "ORANGE", "count": 2}, {"name": "SFR", "count": 1}]}]}
-        elif q.get("refine.sta_nm_dpt") == "074":
-            body = {"records": [record(1, "074", "FREE MOBILE")]}
-        else:
-            op = q["refine.adm_lb_nom"]
-            body = {"records": [record(i, "075", op) for i in range(2 if op == "ORANGE" else 1)]}
+        op, dpt = q.get("refine.adm_lb_nom"), q.get("refine.sta_nm_dpt")
+        hits = [(o, d) for o, d in self.DATA if op in (None, o) and dpt in (None, d)]
+        total = len(hits) + (self.extra if dpt is None else 0)
+        body = {"nhits": total}
+        if q["rows"] != "0":
+            body["records"] = [record(i, d, o) for i, (o, d) in enumerate(hits[: int(q["rows"])])]
         return io.BytesIO(json.dumps(body).encode())
 
 
 class AnfrFetchTest(unittest.TestCase):
-    def test_by_departement_then_by_operator(self):
+    def setUp(self):
+        self.limit = anfr_fetch.LIMIT
+        anfr_fetch.LIMIT = 2
+
+    def tearDown(self):
+        anfr_fetch.LIMIT = self.limit
+
+    def test_by_departement_split_by_operator(self):
         opener = FakeOpener()
         out = []
         self.assertEqual(4, anfr_fetch.fetch(out.append, opener))
-        self.assertEqual(["FREE MOBILE", "1001", "LTE 800"], out[0][:3])
-        asked = [q.get("refine.adm_lb_nom") for q in opener.asked if q.get("rows") == str(anfr_fetch.LIMIT)]
-        self.assertEqual([None, "ORANGE", "SFR"], asked)
+        self.assertEqual(["FREE MOBILE", "1000", "LTE 800"], out[0][:3])
+        asked = [(q.get("refine.sta_nm_dpt"), q.get("refine.adm_lb_nom")) for q in opener.asked if q["rows"] != "0"]
+        self.assertEqual([("074", None), ("075", None), ("075", "ORANGE"), ("075", "SFR")], asked)
+
+    def test_rows_missing_stop(self):
+        with self.assertRaises(SystemExit):
+            anfr_fetch.fetch(lambda row: None, FakeOpener(extra=1))
 
     def test_no_departement_stops(self):
         with self.assertRaises(SystemExit):

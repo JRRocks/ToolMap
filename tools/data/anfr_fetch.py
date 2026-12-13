@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Downloads the ANFR observatory (data.anfr.fr, data set `observatoire_2g_3g_4g`) into the CSV that anfr_compact.py
 reads (P41.12.2, ADR-172). The portal's search API gives at most 10 000 rows per query (start + rows <= 10 000) and
-no export without a resource id: the rows are asked by département (facet `sta_nm_dpt`), then by operator when a
-département has more (the approved projects are left out by anfr_compact.py). Usage: anfr_fetch.py <out.csv>."""
+no export without a resource id, nor facets: the rows are asked by département, split by operator, generation then
+system when one has more (the approved projects are left out by anfr_compact.py). Usage: anfr_fetch.py <out.csv>."""
 import csv
 import json
 import sys
@@ -33,14 +33,6 @@ def ask(params, opener=None):
             time.sleep(10 * (attempt + 1))
 
 
-def facets(answer, name):
-    """{value: count} of the facet [name] of a search answer."""
-    for group in answer.get("facet_groups", []):
-        if group.get("name") == name:
-            return {f["name"]: f["count"] for f in group.get("facets", [])}
-    return {}
-
-
 def rows(answer):
     """The rows of a search answer, with the columns of the CSV (missing values empty)."""
     out = []
@@ -50,28 +42,50 @@ def rows(answer):
     return out
 
 
+# The départements as the ANFR writes them (« 015 »), Corse in both usual spellings, then the overseas ones; the total
+# is checked against the whole dataset, so a missing code stops the run.
+DEPARTEMENTS = [f"{n:03d}" for n in range(1, 96) if n != 20] + ["02A", "02B", "2A", "2B"] + [
+    str(n) for n in range(971, 979)] + ["986", "987", "988"]
+# Fields to split a query on when it has more rows than one page: their usual values, with those seen on that page.
+SPLITS = [
+    ("adm_lb_nom", ["ORANGE", "SFR", "BOUYGUES TELECOM", "FREE MOBILE"]),
+    ("generation", ["2G", "3G", "4G", "5G"]),
+    ("emr_lb_systeme", []),
+]
+
+
+def count(params, opener=None):
+    return ask([("rows", "0")] + params, opener).get("nhits", 0)
+
+
+def collect(params, write, opener=None, depth=0):
+    """The rows of one query, split on SPLITS while it has more than LIMIT; returns how many were written."""
+    answer = ask(params + [("rows", str(LIMIT))], opener)
+    found = rows(answer)
+    hits = answer.get("nhits", len(found))
+    if hits <= LIMIT:
+        for row in found:
+            write(row)
+        return len(found)
+    if depth == len(SPLITS):
+        raise SystemExit(f"{hits} rows in {params}, more than {LIMIT} and nothing left to split on")
+    field, usual = SPLITS[depth]
+    seen = {str(r.get("fields", {}).get(field, "")) for r in answer.get("records", [])}
+    values = sorted((seen | set(usual)) - {""})
+    parts = [params + [(f"refine.{field}", v)] for v in values]
+    return sum(collect(part, write, opener, depth + 1) for part in parts if count(part, opener))
+
+
 def fetch(write, opener=None):
-    total = ask([("rows", "1"), ("facet", "sta_nm_dpt")], opener)
-    departements = facets(total, "sta_nm_dpt")
-    expected = total.get("nhits", 0)
-    print(f"{expected} rows, {len(departements)} départements")
-    if not departements or expected == 0:
-        raise SystemExit("no département in the answer: " + json.dumps(total)[:600])
+    """Every row, by département (split when needed); stops when less than 99 % of the dataset came."""
+    expected = count([], opener)
     got = 0
-    for dpt, count in sorted(departements.items()):
-        parts = [[("refine.sta_nm_dpt", dpt)]]
-        if count > LIMIT:
-            by_op = facets(ask([("rows", "1"), ("refine.sta_nm_dpt", dpt), ("facet", "adm_lb_nom")], opener), "adm_lb_nom")
-            if max(by_op.values(), default=0) > LIMIT:
-                raise SystemExit(f"département {dpt}: more than {LIMIT} rows for one operator")
-            parts = [[("refine.sta_nm_dpt", dpt), ("refine.adm_lb_nom", op)] for op in by_op]
-        for part in parts:
-            found = rows(ask(part + [("rows", str(LIMIT))], opener))
-            for row in found:
-                write(row)
-            got += len(found)
-    print(f"{got} rows written")
-    if got < expected * 0.99 or got == 0:
+    for dpt in DEPARTEMENTS:
+        part = [("refine.sta_nm_dpt", dpt)]
+        if count(part, opener):
+            got += collect(part, write, opener)
+    print(f"{got} rows of {expected}")
+    if expected == 0 or got < expected * 0.99:
         raise SystemExit(f"only {got} rows of {expected}")
     return got
 
