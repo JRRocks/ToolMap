@@ -1,14 +1,13 @@
 # Cartes selon la pente, l'orientation, le bulletin d'avalanche, la zone et la saison (P41.1, P41.2)
 
 > **Statut** : conception du 2026-12-08 (session cloud `p41-pente-zone`) ; l'utilisateur a répondu aux questions 1 à
-> 16 le 2026-12-09 et aux questions 17 à 19 le 2026-12-12 (`docs/previews/p41-pente-zone/questions.md`), et, le même
-> jour, aux questions 19 à 21 de la session des couches qui touchent la couche de risque (§ 5.6, 5.12, 5.13) ; **en
-> attente** de la question 20, les icônes du dialogue de première activation, née de la réponse à la 18 (§ 5.11),
-> puis de l'ordre de coder. Rien n'est codé. Tout ce qui se voit attend le « oui » sur l'aperçu (`CLAUDE.md`,
-> « Modifications UI/UX »). Un choix marqué **(Qn)** dépend de la question n ; le texte suit la réponse (questions 1
-> à 19) ou la recommandation (20), et nomme les choix non retenus comme tels. Prototype et mesures :
-> `tools/p41-pente/` ; aperçus : `docs/previews/p41-pente-zone/` ; rapport, sources et découpage en tâches :
-> `docs/previews/p41-pente-zone/rapport.md`.
+> 16 le 2026-12-09 et aux questions 17 à 21 le 2026-12-12, sur les quatrième et cinquième pages de choix
+> (`docs/previews/p41-pente-zone/questions.md`), et, le même jour, aux questions 19 à 21 de la session des couches
+> qui touchent la couche de risque (§ 5.6, 5.12, 5.13) ; aucune question n'est ouverte ; **en attente** de l'ordre de
+> coder. Rien n'est codé. Tout ce qui se voit attend le « oui » sur l'aperçu (`CLAUDE.md`, « Modifications UI/UX »).
+> Un choix marqué **(Qn)** dépend de la question n ; le texte suit la réponse et nomme les choix non retenus comme
+> tels. Prototype et mesures : `tools/p41-pente/` ; aperçus : `docs/previews/p41-pente-zone/` ; rapport, sources et
+> découpage en tâches : `docs/previews/p41-pente-zone/rapport.md`.
 >
 > **Deuxième version** (même jour) : aperçus refaits sur les captures de l'application réelle (0.4.293,
 > `docs/previews/p41-captures/`) après l'essai de la session maître ; textes, valeurs d'exemple et numéros des
@@ -89,6 +88,13 @@
 > légende » : le bandeau cède la place à la légende quand la pastille « Légende » est là (§ 5.12) ; 20, « pas de
 > choix — Selon l'ordre des calques, comme tout les cartes / calques » : aucun ordre imposé, celui de la pile, que
 > l'utilisateur règle ; l'ordre que donnait cette spécification n'est plus que l'ordre de départ (§ 5.13).
+>
+> **Quinzième version** (2026-12-13) : après les réponses de l'utilisateur sur la cinquième page de choix, le
+> 2026-12-12. Question 20, « b, la phrase dans un cadre » : la dernière phrase du dialogue de première activation
+> dans un cadre, l'icône du bulletin devant, un chevron derrière, tout le cadre ouvrant le bulletin complet (§ 5.11,
+> aperçu `16-icones-B`) ; A et C non retenus. Question 21, « a, oui, comme le risque » : le bandeau d'IGN Pentes
+> selon le bulletin laisse lui aussi la place à la légende quand la pastille « Légende » est là (§ 5.9, 5.12). Aucune
+> question n'est plus ouverte.
 
 ## 1. La demande
 
@@ -583,20 +589,21 @@ CC BY 4.0), Autriche et Bavière (`static.lawinen-warnung.eu`), Italie AINEVA (`
 
 ### 5.9 Le bulletin sur les calques de l'utilisateur
 
-- **IGN Pentes « selon le bulletin »** (Q6, réponse a, aperçus `08-ign-bulletin` et `15-fiche`) : une ligne nouvelle de sa
-  fiche, « Selon le bulletin » avec un interrupteur, sous l'opacité qu'elle fait varier (`bulletinOpacity`). La couche
-  garde **ses** couleurs (classes de pente de l'IGN, en degrés comme toute pente, Q2 : 30-35°, 35-40°, 40-45°,
-  45° et +) ; le
-  bulletin règle son opacité : **75 %** sur les versants signalés dans la bande d'altitude du niveau le plus fort,
-  **55 %** sur ces versants dans l'autre bande, **30 %** (l'opacité d'aujourd'hui) ailleurs. Les couleurs de l'IGN
-  gardent leur sens (la pente) et le niveau n'est que dans le bandeau « IGN Pentes · bulletin Mont-Blanc », à la
-  même place que celui de la couche de risque et selon les mêmes règles (§ 5.6) : les quatre classes, puis
-  « Opacité : 75 % sur les versants NW à E au-dessus de 2200 m (niveau 3), 55 % en dessous ; 30 % ailleurs », puis
-  « Météo-France, 8 déc. à 16:00 · les couleurs disent la pente ». La ligne nomme l'opacité, comme la fiche
-  (« Opacité … 30 % ») : ses pourcents sont ceux de l'opacité, jamais une pente. Dans la
-  fiche, la ligne « Selon le bulletin » dit de même « Opacité 75 % ou 55 % sur les versants du bulletin, 30 %
-  ailleurs ». Recolorer IGN Pentes aux couleurs du niveau (`08-B`, non
-  retenu) donnerait deux sens aux mêmes couleurs ; la laisser inchangée (C) n'est pas retenu non plus.
+- **IGN Pentes « selon le bulletin »** (Q6, réponse a, aperçus `08-ign-bulletin` et `15-fiche`) : une ligne nouvelle
+  de sa fiche, « Selon le bulletin » avec un interrupteur, sous l'opacité qu'elle fait varier (`bulletinOpacity`). La
+  couche garde **ses** couleurs (classes de pente de l'IGN, en degrés comme toute pente, Q2 : 30-35°, 35-40°, 40-45°,
+  45° et +) ; le bulletin règle son opacité : **75 %** sur les versants signalés dans la bande d'altitude du niveau
+  le plus fort, **55 %** sur ces versants dans l'autre bande, **30 %** (l'opacité d'aujourd'hui) ailleurs. Les
+  couleurs de l'IGN gardent leur sens (la pente) et le niveau n'est que dans le bandeau « IGN Pentes · bulletin
+  Mont-Blanc », à la même place que celui de la couche de risque et selon les mêmes règles (§ 5.6) : les quatre
+  classes, puis « Opacité : 75 % sur les versants NW à E au-dessus de 2200 m (niveau 3), 55 % en dessous ; 30 %
+  ailleurs », puis « Météo-France, 8 déc. à 16:00 · les couleurs disent la pente ». Quand la pastille « Légende » de
+  la session des couches est à l'écran, ce bandeau ne se montre pas, comme celui de la couche de risque : ses lignes
+  sont dans la légende (question 21, réponse de l'utilisateur le 2026-12-12 : « a, oui, comme le risque » ; § 5.12).
+  La ligne nomme l'opacité, comme la fiche (« Opacité … 30 % ») : ses pourcents sont ceux de l'opacité, jamais une
+  pente. Dans la fiche, la ligne « Selon le bulletin » dit de même « Opacité 75 % ou 55 % sur les versants du
+  bulletin, 30 % ailleurs ». Recolorer IGN Pentes aux couleurs du niveau (`08-B`, non retenu) donnerait deux sens aux
+  mêmes couleurs ; la laisser inchangée (C) n'est pas retenu non plus.
 - **SnowBase Map « Neige du bulletin »** (Q7, réponse a, aperçu `09-neige-propose` ; « rien ne change », non retenu :
   `09-neige-actuel`) : une condition de plus du panneau
   (`displaySnowLine`) : versants NW, N, NE au-dessus de `LimiteNord`, versants SE, S, SW au-dessus de `LimiteSud`, E
@@ -673,7 +680,8 @@ Textes approuvés tels quels (question 13, réponse a : « oui, telles quelles �
   couche colore les pentes de **30° et plus** selon le bulletin de Météo-France de leur massif et de leur
   altitude. » ; « Une pente sans couleur **n'est pas sûre** : le bulletin ne voit ni les plaques locales ni la neige
   du jour, et le relief est calculé au pas de 30 m. » ; « Lisez le bulletin complet avant de partir. » ; boutons
-  « Annuler » et « Afficher » (aperçu `16-premiere-fois`).
+  « Annuler » et « Afficher » (aperçu `16-icones-B`, la dernière phrase dans le cadre retenu à la question 20,
+  ci-dessous ; sans le cadre : `16-premiere-fois`).
 - **Le lien du bulletin** (Q13, « Avec lien du bulletin » ; question 18, réponse de l'utilisateur le 2026-12-12 :
   « a, oui, les deux — Rajoute quelque icône pour guidé le regard mais le text doit rester defacto au bulletin ») :
   dans cette dernière phrase, « bulletin complet » est un lien, souligné, dans la couleur des boutons (#163A4A, en
@@ -682,16 +690,16 @@ Textes approuvés tels quels (question 13, réponse a : « oui, telles quelles �
   générale des bulletins. ← ramène au dialogue, qui attend toujours « Annuler » ou « Afficher ». Sur la carte,
   l'action « Bulletin » du bandeau ouvre la feuille du bulletin, dont la ligne « Bulletin complet » mène au même
   texte (§ 5.6).
-- **Les icônes qui guident le regard vers le lien** (question 20, à valider ; les phrases et le lien ne changent
-  pas) : **A** (recommandé, aperçu `16-icones-A`), une icône de 20 dp devant chaque phrase, sur sa première ligne, à
-  14 dp du texte : la pente (`landscape`, celle de « Pente minimale ») et l'alerte (`warning`) en #506169, puis le
-  bulletin (`article`, celle de la ligne « Bulletin complet » de la feuille du bulletin) dans la couleur du lien ; le
-  texte, 34 dp plus étroit, prend une ligne de plus par phrase, et le dialogue 63 dp de plus ; **B** (aperçu
-  `16-icones-B`), la phrase du bulletin dans un cadre #E2ECEF à coins de 12 dp, l'icône du bulletin devant et un
-  chevron derrière, dans la couleur du lien, tout le cadre ouvrant le bulletin complet (47 dp de plus) ; **C**
-  (aperçu `16-icones-C`), l'icône du bulletin, de 18 dp, dans la phrase, devant « bulletin complet », partie du lien,
-  le soulignement sous les mots seulement (21 dp de plus : « partir. » passe à la ligne). Sans icône, tel que validé
-  à la question 18 : aperçu `16-premiere-fois`.
+- **Le cadre du bulletin** (question 20, réponse de l'utilisateur le 2026-12-12 : « b, la phrase dans un cadre » ;
+  aperçu `16-icones-B`, la forme retenue du dialogue ; les phrases et le lien ne changent pas) : la dernière phrase,
+  « Lisez le bulletin complet avant de partir. », dans un cadre #E2ECEF (le gris des vignettes,
+  `MaterialTheme.toolMap.tile`) à coins de 12 dp, 14 dp sous la phrase précédente, marges intérieures de 11 dp en
+  haut et en bas, 12 dp à gauche et 10 dp à droite ; devant, l'icône du bulletin (`article`, celle de la ligne
+  « Bulletin complet » de la feuille du bulletin), derrière, un chevron, tous deux de 20 dp, à 12 dp du texte, dans
+  la couleur du lien (#163A4A) ; le texte garde sa couleur, et « bulletin complet » son soulignement. Tout le cadre
+  est une seule cible, qui ouvre le bulletin complet comme le lien. Le dialogue grandit de 47 dp (404 dp au lieu de
+  357). Non retenus : **A** (aperçu `16-icones-A`), une icône devant chaque phrase, et **C** (aperçu `16-icones-C`),
+  une icône dans la phrase, devant le lien. Sans icône, tel que validé à la question 18 : aperçu `16-premiere-fois`.
 - Pas de vert, pas de mot « sûr », « autorisé », « OK » pour dire une pente ou un niveau (le bouton « OK » d'un
   dialogue de réglage, comme « Pente minimale », valide le réglage, comme dans « Zoom du calque ») ; pas de couleur
   sous la pente minimale.
@@ -710,10 +718,11 @@ risque dans la légende ») : quand la pastille « Légende » est à l'écran, 
 son action « Bulletin » sont dans la section « Risque d'avalanche » de la légende, qu'un appui sur la pastille ouvre.
 Quand la couche de risque est la seule couche de données à l'écran (par exemple ajoutée à « Rando Hiver », comme dans
 tous les aperçus d'ici), elle garde son bandeau, sans pastille. Le bandeau d'IGN Pentes selon le bulletin (§ 5.9)
-suit la même règle (proposé ici, par la même raison). Comment la pastille et sa légende se dessinent est l'affaire de
-la session des couches (son aperçu `15-legende` ; la pastille validée le 2026-12-12, sa note 9 : « a, oui, c’est
-bon »). Les couleurs sont pures : sur la carte, un niveau se voit à 78 % ou 30 % sur le fond (§ 5.6), et sous les
-couches qui le recouvrent dans la pile, celles du relief au départ (§ 5.13).
+suit la même règle (question 21, réponse de l'utilisateur le 2026-12-12 : « a, oui, comme le risque »). Comment la
+pastille et sa légende se dessinent est l'affaire de la session des couches (son aperçu `15-legende` ; la pastille
+validée le 2026-12-12, sa note 9 : « a, oui, c’est bon »). Les couleurs sont pures : sur la carte, un niveau se voit
+à 78 % ou 30 % sur le fond (§ 5.6), et sous les couches qui le recouvrent dans la pile, celles du relief au départ
+(§ 5.13).
 
 **Couche « Risque d'avalanche »**, échelle B (Q3, réponse b), dans l'ordre des niveaux, de 1 à 5 : de gauche à droite
 comme dans le bandeau, de haut en bas dans une liste. Les noms sont ceux de l'échelle européenne, comme dans le

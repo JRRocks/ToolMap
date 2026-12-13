@@ -1,10 +1,10 @@
 # P41.1 et P41.2 — Pente, avalanche (BERA), zone et saison : rapport de conception
 
-Session cloud `p41-pente-zone` des 2026-12-08, 2026-12-09 et 2026-12-12, consigne `docs/BRIEF-p41-pente-zone.md`.
-Conception seulement : aucun code de l'application, ni journal, ni plan, ni `version.properties` ;
-`.conception-privee` gardé à la racine.
+Session cloud `p41-pente-zone` des 2026-12-08, 2026-12-09, 2026-12-12 et 2026-12-13, consigne
+`docs/BRIEF-p41-pente-zone.md`. Conception seulement : aucun code de l'application, ni journal, ni plan, ni
+`version.properties` ; `.conception-privee` gardé à la racine.
 
-**Quatorzième version.** La première (26 écrans dessinés à main levée, 13 questions) a reçu 12 remarques de la session
+**Quinzième version.** La première (26 écrans dessinés à main levée, 13 questions) a reçu 12 remarques de la session
 maître (§ 3). La deuxième (37e6069 : 42 écrans sur 16 captures de l'application 0.4.293, 16 questions) a été essayée
 à son tour : 6 remarques corrigées, 6 en partie, 22 points nouveaux ; les captures que demandait son rapport sont
 arrivées avec ce contre-essai (41 captures, 6052442). La troisième (7ad682b) a repris chaque point (§ 2) : 48 écrans,
@@ -40,10 +40,12 @@ une phrase fausse du § 22, « cette session » ambigu), puis les décisions de 
 catalogue. La douzième (536bb5b) les a repris (§ 23). Son contre-essai : quatre points, dont la ligne « Calculée sur
 le téléphone », que la session des couches a tranchée, et un nom de lieu du SCAN 25 resté, à peine visible, dans la
 première pastille des cartes du zoom 14. La treizième (2dc31bc) les a repris (§ 24). Vos réponses du 2026-12-12
-(quatrième page de choix) tranchent les questions 17 à 19 et, pour la session des couches, ses questions 19 à 21 :
-cette quatorzième version les note, montre la page du catalogue à un seul groupe, « Données ouvertes », et pose une
-question nouvelle, la 20 : les icônes qui guident le regard vers le lien du bulletin, en trois images à valider
-(§ 25). La note sur N1 n'a pas de suite (« Rien », 2026-12-09).
+(quatrième page de choix) ont tranché les questions 17 à 19 et, pour la session des couches, ses questions 19 à 21 :
+la quatorzième (58c7e05) les a notées, a montré la page du catalogue à un seul groupe, « Données ouvertes », et a
+posé une question nouvelle, la 20, sur les icônes qui guident le regard vers le lien du bulletin (§ 25). Vos réponses
+de la cinquième page, le même jour, tranchent la 20 (B, la phrase dans un cadre) et la 21, que la session maître a
+posée d'après ma proposition sur le bandeau d'IGN Pentes (A, comme le risque) : cette quinzième version les note
+(§ 26). Aucune question ne reste ouverte. La note sur N1 n'a pas de suite (« Rien », 2026-12-09).
 
 ## 1. Ce que j'ai fait
 
@@ -66,15 +68,16 @@ question nouvelle, la 20 : les icônes qui guident le regard vers le lien du bul
    5.6 et 5.10 ; pour la huitième : § 5.10 ; pour la neuvième : statut, § 2 à 9 et 11, 5.12 et 5.13 nouveaux ; pour
    la dixième : § 5.6, 5.11 et 5.12 ; pour la onzième : statut, § 5.6, 5.10, 5.11 et 5.13 ; pour la douzième :
    statut, § 5.6, 5.12 et 5.13 ; pour la treizième : statut et § 5.6 ; pour la quatorzième : statut, § 5.6, 5.11,
-   5.12 et 5.13).
+   5.12 et 5.13 ; pour la quinzième : statut, § 5.9, 5.11 et 5.12).
 5. Refait les aperçus : **56 écrans** (7 groupes, de « Aujourd'hui » aux petites décisions) sur les captures de
    `docs/previews/p41-captures/` (les 16 premières, les 41 du deuxième envoi et 3 des 32 du troisième, § 9), un PNG
    par écran dans ce dossier, son HTML dans `ecrans/`, la page `index.html` qui les rassemble ; méthode au § 4.
-6. Tenu `questions.md` : **20 questions**, ma recommandation en premier, chaque question avec ses images ; les
+6. Tenu `questions.md` : **21 questions**, ma recommandation en premier, chaque question avec ses images ; les
    variantes qui n'avaient que du texte ont maintenant la leur (Q5 B et C, Q9 B et C, Q11 D, Q17 B, Q19 B). Les
    questions 1 à 16 ont votre réponse du 2026-12-09 ; les questions 17 à 19, nées de ces réponses et du contre-essai
-   de la neuvième version, ont la vôtre du 2026-12-12 ; la question 20, nouvelle, vient de votre réponse à la 18
-   (des icônes vers le lien du bulletin) et attend la vôtre.
+   de la neuvième version, ont la vôtre du 2026-12-12 ; les questions 20 (les icônes vers le lien du bulletin, née de
+   votre réponse à la 18) et 21 (le bandeau d'IGN Pentes et la légende, posée par la session maître d'après ma
+   proposition) l'ont aussi, du même jour, sur la cinquième page de choix. Toutes ont leur réponse.
 
 ## 2. Le contre-essai de la deuxième version et ce que j'en ai fait
 
@@ -370,10 +373,8 @@ CI vert (contrôle sur émulateur compris).
 
 - **La note sur N1** s'arrête sur « … pour les risques de 1 à 5 ou » et n'a pas de suite (« Rien », réponse de
   l'utilisateur du 2026-12-09, § 18) ; le jeu de couleurs est choisi (question 3, réponse b, § 20).
-- **La question 20**, née de votre réponse à la question 18 du 2026-12-12 (§ 25) : les icônes qui guident le regard
-  vers le lien du bulletin, dans le dialogue de la première activation (`16-icones-A`, `16-icones-B`,
-  `16-icones-C`) ; le texte et le lien ne changent pas. La spec (§ 5.11) décrit les trois et suit ma recommandation,
-  A, en attendant. Les questions 1 à 19 ont leur réponse, notée sous chacune dans `questions.md`.
+- **Aucune question ouverte** : les questions 1 à 21 ont leur réponse, notée sous chacune dans `questions.md` (les
+  dernières, 20 et 21, sur la cinquième page de choix, le 2026-12-12 : § 26).
 - **Le crédit du relief** dans la ligne du groupe « Données ouvertes » : « relief Mapzen » de la session des couches,
   face à « Mapzen, AWS Open Data Terrain Tiles », le crédit de l'application pour ces altitudes (spec, § 5.6).
 - **Les cartes approchées à refaire sur les captures sur OpenStreetMap** demandées au § 20, arrivées sur la branche
@@ -395,7 +396,7 @@ Joignables : `gitlab.com` (contours EAWS), `s3.amazonaws.com` (altitudes Terrari
 
 ## 14. Fichiers livrés
 
-- `docs/specs/slope-zone-maps.md` : la spécification (quatorzième version).
+- `docs/specs/slope-zone-maps.md` : la spécification (quinzième version).
 - `docs/previews/p41-pente-zone/` : `index.html`, 56 PNG en couleurs vraies (75,3 Mo), leur HTML dans `ecrans/` (avec
   `ecran.css` et les images dans `ecrans/img/` : pièces des captures, cartes calculées en JPEG), `questions.md`, ce
   rapport.
@@ -1400,4 +1401,56 @@ feuilles et du bandeau, le panneau et la fiche au-dessus du clavier, le tracé d
 calculées, le calendrier, les sources et les poids, les coches du curseur de la pente minimale et le texte réel d'un
 bulletin complet.
 
-Conception prête, en attente des choix
+## 26. Vos réponses du 2026-12-12 (cinquième page) et la quinzième version
+
+La session maître m'a transmis vos réponses de la cinquième page de choix, du 2026-12-12, mot pour mot
+(`questions.md`, « Vos réponses du 2026-12-12 (cinquième page de choix) ») : « Pente 20. icônes autour du lien
+bulletin : b, la phrase dans un cadre » et « Pente 21. bandeau d’IGN Pentes et légende : a, oui, comme le risque ».
+Ses consignes : noter les deux réponses mot pour mot, les appliquer dans la spec et dans le rapport, mettre
+« Retenu » et « Non retenu » sur les variantes A, B et C, et finir par « Conception prête, choix reçus » s'il ne
+reste aucune question ouverte, sans lancer la CI (« [skip ci] »). Ce que j'en ai fait (quinzième version) :
+
+1. **Question 20, B, la phrase dans un cadre**, qui n'était pas ma recommandation (A) : la spec (§ 5.11) décrit le
+   cadre comme la forme retenue du dialogue de première activation, avec ses mesures pour le code : cadre #E2ECEF
+   (`MaterialTheme.toolMap.tile`) à coins de 12 dp, 14 dp sous la phrase précédente, marges de 11 dp en haut et en
+   bas, 12 dp à gauche et 10 dp à droite, icône du bulletin et chevron de 20 dp à 12 dp du texte, dans la couleur du
+   lien ; le texte garde sa couleur, « bulletin complet » son soulignement ; tout le cadre est une seule cible, qui
+   ouvre le bulletin complet ; le dialogue grandit de 47 dp. La ligne « Première activation » du § 5.11 renvoie à
+   `16-icones-B` ; A et C y sont nommés non retenus. Dans `questions.md`, la réponse est notée sous la question 20,
+   et la note de la question 18 dit que les icônes sont choisies.
+2. **Les images de la question 20** : `16-icones-B` porte « Retenu · Q20-B », et sa légende finit par votre réponse ;
+   elle ne dit plus que le cadre est « un élément de plus dans un dialogue de mise en garde ». `16-icones-A` et
+   `16-icones-C` portent « Non retenu · Q20-A » et « Non retenu · Q20-C », et leur légende commence par « Non retenu,
+   gardé pour mémoire (question 20 : « b, la phrase dans un cadre », le 2026-12-12) ». La légende de
+   `16-premiere-fois` dit que la forme retenue est `16-icones-B` ; son dessin ne change pas (le dialogue sans icône,
+   tel que validé à la question 18).
+3. **Question 21, A, comme le risque** : c'était ma proposition du § 5.12 (quatorzième version), que la session
+   maître a mise sur la page. Je l'ai notée dans `questions.md` comme la question 21, son numéro sur la page, avec
+   son contexte, deux choix (A, ma proposition ; B, le bandeau reste avec la pastille) et votre réponse. La spec
+   retire « proposé ici, par la même raison » du § 5.12, qui cite votre réponse, et le § 5.9 le redit pour le bandeau
+   d'IGN Pentes : quand la pastille « Légende » est à l'écran, il ne se montre pas, et ses lignes sont dans la
+   légende. Aucune image ne change : aucune ne montre la pastille.
+4. **Ailleurs** : dans la spec, le statut (aucune question ouverte, en attente de l'ordre de coder) et une note de la
+   quinzième version ; dans ce rapport, l'en-tête, les § 1, 12 (aucune question ouverte) et 14, et ce § 26 ;
+   l'en-tête de `index.html` ; `tools/p41-pente/README.md` (la variante B du dialogue, retenue).
+
+**Pas de CI** pour ce commit, à la demande de la session maître (« [skip ci] ») : il ne touche ni le code ni ce qui
+entre dans l'APK. La dernière CI de la branche, celle de la quatorzième version (run 49035460607, 58c7e05), est
+passée du premier coup.
+
+Contrôle final : `preview_screens.py check` → « 56 images, 56 options, 70 choice tags, 5 of the layers session, 6
+slopes in ° and %, 15 removed captures named », puis « no problem » ; `capture.js` → « typography: no problem » (56
+écrans et `index.html`, titres compris) ; 56 PNG en couleurs vraies, 75,3 Mo, sans métadonnée. Quatre PNG changent :
+`16-icones-A`, `16-icones-B` et `16-icones-C` (étiquettes et légende), `16-premiere-fois` (légende) ; les 52 autres
+sont, à l'octet près, ceux de la quatorzième version. Rien de privé dans ce qui change ; seuls les fichiers de P41
+ont bougé (aperçus, spec, `tools/p41-pente/`).
+
+Reste, sans question pour vous : l'accord sur le crédit du relief avec la session des couches (§ 25, point 7) ; les
+cartes approchées à refaire sur les captures sur OpenStreetMap, sur l'ordre de la session maître ; l'adresse de la
+page de Météo-France d'un massif (spec, § 5.2) ; l'ordre de coder, qui viendra de la session maître. Reste non
+vérifié, comme pour la quatorzième : le rendu sur un téléphone (dont le cadre du dialogue), le bandeau d'alerte en
+thème sombre, l'ordre de dessin des feuilles et du bandeau, le panneau et la fiche au-dessus du clavier, le tracé
+d'une zone dans Croquis, les cartes calculées, le calendrier, les sources et les poids, les coches du curseur de la
+pente minimale et le texte réel d'un bulletin complet.
+
+Conception prête, choix reçus

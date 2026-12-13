@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Screens of the P41.1 / P41.2 previews (docs/previews/p41-pente-zone/), fourteenth version (after the user's answers
-of 2026-12-09 and 2026-12-12: the choices made are tagged « Retenu », the others « Non retenu »; every slope in
-degrees; question 20, the icons of the dialog of 16, to choose).
+"""Screens of the P41.1 / P41.2 previews (docs/previews/p41-pente-zone/), fifteenth version (after the user's answers
+of 2026-12-09 and 2026-12-12, every question answered: the choices made are tagged « Retenu », the others « Non
+retenu »; every slope in degrees).
 
 Every phone is 411 x 914 dp, the size of the captures of the app (docs/previews/p41-captures: 1080 x 2400 px at 420
 dpi). The map, the three pills, the centre ring, + − ⇄ and the bottom bar are the real ones: the backgrounds are the
@@ -1564,19 +1564,21 @@ def build():
            "phrases de la question 13, telles quelles, en degrés ; <b>bulletin complet</b>, souligné, est le lien du "
            "bulletin (question 18, « a, oui, les deux », le 2026-12-12) : il ouvre le bulletin complet du massif du "
            "centre (06-bulletin-complet) s" + Q + "il est sur le téléphone, sinon la page du bulletin chez "
-           "Météo-France, dans le navigateur. Le dialogue tel que vous l" + Q + "avez validé, sans icône ; les "
-           "icônes que vous demandez sont à choisir à la question 20 (16-icones-A, 16-icones-B, 16-icones-C). "
+           "Météo-France, dans le navigateur. Le dialogue tel que vous l" + Q + "avez validé à la question 18, sans "
+           "icône ; la forme retenue est 16-icones-B, la phrase du bulletin dans un cadre (question 20, « b, la "
+           "phrase dans un cadre », le 2026-12-12). "
            "Dialogue centré, boutons en bleu foncé ; le voile (noir à 60 %, comme celui de l" + Q + "application) "
            "couvre toute la page. " + page_a + " Barres du système comme sous les dialogues de l" + Q + "application "
            "(capture stockage-tout-effacer-confirmation) : l" + Q + "heure et les icônes de la barre d" + Q + "état "
            "gardent leur éclat, seul son fond s" + Q + "assombrit ; la poignée de la barre de gestes devient claire "
            "(#F4F4F4 sur #606262). Sans clé réglée, « Afficher » mène d" + Q + "abord à Réglages ▸ Avalanche (07).",
            g5)
+    kept = ("Non retenu, gardé pour mémoire (question 20 : « b, la phrase dans un cadre », le 2026-12-12). ")
     same = (" Le texte et le lien restent tels quels (votre réponse à la question 18 : « le text doit rester defacto "
             "au bulletin ») ; même dialogue, même page que 16-premiere-fois.")
     screen("16-icones-A", "Q20 A · Une icône devant chaque phrase", ["Proposé", "Q20-A", "Couches Q21-A"],
            first_time("A"),
-           "Une icône devant chaque phrase, sur sa première ligne, de 20 dp, à 14 dp du texte : la pente (celle de "
+           kept + "Une icône devant chaque phrase, sur sa première ligne, de 20 dp, à 14 dp du texte : la pente (celle de "
            "« Pente minimale » dans la fiche de la couche, 06-fiche-risque), l" + Q + "alerte, puis le bulletin, "
            "l" + Q + "icône de la ligne « Bulletin complet » du bulletin du massif (06-bulletin), dans la couleur "
            "du lien (#163A4A). Le regard descend les trois icônes et s" + Q + "arrête sur la seule qui a la couleur "
@@ -1588,11 +1590,12 @@ def build():
            "La phrase du bulletin dans un cadre, sur le gris des vignettes (#E2ECEF), coins de 12 dp : l" + Q +
            "icône du bulletin devant (celle de la ligne « Bulletin complet » de 06-bulletin), un chevron derrière, "
            "dans la couleur du lien ; tout le cadre ouvre le bulletin complet, comme le lien. Les deux autres "
-           "phrases restent sans icône. Le cadre attire le plus l" + Q + "œil, mais c" + Q + "est un élément de plus "
-           "dans un dialogue de mise en garde." + same + " Le dialogue grandit de 47 dp.", g5)
+           "phrases restent sans icône. Le cadre attire le plus l" + Q + "œil." + same + " Le dialogue grandit de 47 dp. "
+           "Votre réponse à la question 20, le 2026-12-12 : « b, la phrase dans un cadre » ; c" + Q + "est la forme "
+           "retenue du dialogue.", g5)
     screen("16-icones-C", "Q20 C · Une icône devant le lien", ["Proposé", "Q20-C", "Couches Q21-A"],
            first_time("C"),
-           "Une seule icône, dans la phrase, juste devant « bulletin complet » : celle du bulletin (la ligne "
+           kept + "Une seule icône, dans la phrase, juste devant « bulletin complet » : celle du bulletin (la ligne "
            "« Bulletin complet » de 06-bulletin), de 18 dp, dans la couleur du lien et partie du lien (le "
            "soulignement reste sous les mots). Le plus discret : l" + Q + "icône prend 20 dp, et seule la dernière "
            "phrase passe sur deux lignes (« partir. » sur la seconde) ; le dialogue grandit de 21 dp." + same, g5)
@@ -1840,12 +1843,13 @@ def write_index():
             groups.append((s["group"], []))
         groups[-1][1].append(s)
     parts = ['<div class="idx"><h1 style="font-size:24px">P41.1 et P41.2 — pente, avalanche, zone, saison : '
-             'aperçus</h1><p class="cap">Quatorzième version, après vos réponses du 2026-12-12 : le curseur de la '
-             'pente minimale (17), le lien du bulletin (18) et l' + Q + 'action « Bulletin » (19) retenus ; la couche '
-             'dans le groupe « Données ouvertes » (votre réponse à la question 21 de la session des couches : les '
-             'dialogues de 16 sur cette page) ; une question nouvelle, les icônes qui guident le regard vers le lien '
-             'du bulletin (20 : trois images, à valider). Choix « Retenu » et « Non retenu » (réponses du 2026-12-09 '
-             'et du 2026-12-12), pentes en degrés ; sur les '
+             'aperçus</h1><p class="cap">Quinzième version, après vos réponses du 2026-12-12 : le curseur de la '
+             'pente minimale (17), le lien du bulletin (18), l' + Q + 'action « Bulletin » (19), la phrase du bulletin '
+             'dans un cadre (20 : 16-icones-B) et le bandeau d' + Q + 'IGN Pentes qui laisse, comme celui du risque, '
+             'la place à la légende (21 : aucune image ne change) ; la couche dans le groupe « Données ouvertes » '
+             '(votre réponse à la question 21 de la session des couches : les dialogues de 16 sur cette page). Toutes '
+             'les questions ont leur réponse. Choix « Retenu » et « Non retenu » (réponses du 2026-12-09 et du '
+             '2026-12-12), pentes en degrés ; sur les '
              'captures réelles de l' + Q + 'application (411 × 914 dp, 0.4.293) et sur des cartes libres seulement '
              '(SnowBase Map, IGN Pentes, OpenStreetMap). Une légende qui nomme une capture retirée le 2026-12-09 '
              '(elle montrait IGN SCAN 25 Touristique) le dit. Chaque image ouvre son écran HTML. Questions : '

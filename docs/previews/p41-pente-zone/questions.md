@@ -3,27 +3,27 @@
 Aperçus : `index.html` (toutes les images, à ouvrir dans un navigateur), une image PNG par écran dans ce dossier et
 son HTML dans `ecrans/`. Spécification : `docs/specs/slope-zone-maps.md`. Rapport : `rapport.md`.
 
-**Quatorzième version** (2026-12-12), après vos réponses de la quatrième page de choix : les questions 17 à 19 ont
-leur réponse, notée sous chacune, et les réponses aux questions 19 à 21 de la session des couches, qui touchent la
-couche de risque, sont suivies (section « Vos réponses du 2026-12-12 », à la fin). Une question nouvelle, la 20 : les
-icônes que vous demandez pour guider le regard vers le lien du bulletin (votre réponse à la question 18), en trois
-images à valider. Vos réponses du 2026-12-09 aux seize premières questions restent notées sous chacune, avec les
-choix qui ne sont pas retenus ; sur les images, les uns et les autres sont marqués ; toutes les pentes sont en degrés
-(question 2). Aucune image ne montre IGN SCAN 25 Touristique (règle du 2026-12-09, ci-dessous). Détail :
-`rapport.md`, § 25 ; les versions précédentes : § 15 à 24. Captures de l'application 0.4.293, 411 × 914 dp.
+**Quinzième version** (2026-12-13), après vos réponses de la cinquième page de choix (2026-12-12) : la question 20,
+les icônes vers le lien du bulletin, a votre réponse (B, la phrase dans un cadre), et la question 21, que la session
+principale a posée d'après ma proposition sur le bandeau d'IGN Pentes, aussi (A, comme le risque). Toutes les
+questions ont maintenant leur réponse, notée sous chacune avec les choix qui ne sont pas retenus ; sur les images,
+les uns et les autres sont marqués. Les réponses aux questions 19 à 21 de la session des couches, qui touchent la
+couche de risque, sont suivies ; toutes les pentes sont en degrés (question 2). Vos réponses mot pour mot : sections
+« Vos réponses », à la fin. Aucune image ne montre IGN SCAN 25 Touristique (règle du 2026-12-09, ci-dessous).
+Détail : `rapport.md`, § 26 ; les versions précédentes : § 15 à 25. Captures de l'application 0.4.293, 411 × 914 dp.
 
 Les étiquettes de chaque image suivent une seule règle, dans cet ordre (`preview_screens.py check` la vérifie) :
 
 1. **Aujourd'hui** (l'écran réel) ou **Proposé** (un écran nouveau, dessiné à sa vraie taille sur l'écran réel,
    ou une planche hors de l'écran : **Dessiné : planche**, ci-dessous).
 2. Les choix qu'elle montre, toujours avec leur lettre (« Q1-A ») : ceux des questions qui la nomment, dans leur
-   liste « Images » ou dans un de leurs choix. Pour les questions auxquelles vous avez répondu (1 à 19) : après
-   **Retenu**, votre réponse ; après **Non retenu**, les autres choix, gardés pour mémoire. Pour la question nouvelle
-   (20) : après **Recommandé**, ce que je recommande (son premier choix) ; après **Variante**, les autres. Une
-   capture d'aujourd'hui ne porte un choix que s'il est « comme aujourd'hui » (Q6-C, Q7-B, Q8-C, Q15-B, tous non
-   retenus). Un choix de la session des couches que montre une image porte « Couches » devant son numéro, avec votre
-   réponse : **Couches Q21-A** (un seul groupe, « Données ouvertes », retenu : la page du catalogue sous les
-   dialogues de 16) et **Couches Q21-B** (deux groupes, dont « Calculées par ToolMap », non retenu : `17-catalogue`).
+   liste « Images » ou dans un de leurs choix. Toutes les questions ont votre réponse (1 à 21) : après **Retenu**,
+   votre réponse ; après **Non retenu**, les autres choix, gardés pour mémoire (avant votre réponse, **Recommandé**
+   marquait ce que je recommandais, son premier choix, et **Variante** les autres). Une capture d'aujourd'hui ne
+   porte un choix que s'il est « comme aujourd'hui » (Q6-C, Q7-B, Q8-C, Q15-B, tous non retenus). Un choix de la
+   session des couches que montre une image porte « Couches » devant son numéro, avec votre réponse :
+   **Couches Q21-A** (un seul groupe, « Données ouvertes », retenu : la page du catalogue sous les dialogues de 16)
+   et **Couches Q21-B** (deux groupes, dont « Calculées par ToolMap », non retenu : `17-catalogue`).
 3. Comment elle est faite : **Capture**, **Approché : carte**, **Dessiné : cartes**, **Dessiné : planche**,
    **Exemple** (ci-dessous) ; **Déconseillé** sur `05-E-couleurs`. Sans aucune de ces étiquettes, un écran
    **Proposé** est dessiné sur une capture, sans carte calculée.
@@ -364,8 +364,8 @@ deux points :
 - **B. À revoir** (pas d'image) : vous dites quoi changer, et pour lequel des deux points.
 
 **Réponse (2026-12-12) : A.** « a, oui, les deux — Rajoute quelque icône pour guidé le regard mais le text doit
-rester defacto au bulletin ». Non retenu : B (à revoir). Le texte et le lien restent tels quels ; les icônes sont à
-choisir à la question 20.
+rester defacto au bulletin ». Non retenu : B (à revoir). Le texte et le lien restent tels quels ; les icônes :
+question 20 (réponse B, la phrase dans un cadre).
 
 **19. Comment nommer l'action du bandeau ?** Images `05-B-couleurs` et `05-Q19B-details`. Pas d'image d'aujourd'hui :
 la fonction est nouvelle, le bandeau n'existe pas encore dans l'application. C'est ma proposition, pas une de vos
@@ -382,7 +382,7 @@ dans les aperçus jusqu'à la huitième version ; puisque c'est le bulletin qu'e
 **Réponse (2026-12-12) : A.** « a, nommée « Bulletin » ». Non retenu : B (« Détails »). La spécification ne garde
 que « Bulletin ».
 
-## Question nouvelle, après vos réponses du 2026-12-12
+## Questions 20 et 21, après vos réponses du 2026-12-12 (quatrième page de choix)
 
 **20. Quelles icônes pour guider le regard vers le lien du bulletin ?** Images `16-icones-A`, `16-icones-B`,
 `16-icones-C`. Sans icône, tel que vous l'avez validé à la question 18 : `16-premiere-fois`. Pas d'image
@@ -400,6 +400,25 @@ complet » restent tels quels ; l'icône du bulletin est celle de la ligne « Bu
 - **C. Une seule icône, devant le lien** (`16-icones-C`) : dans la phrase, juste devant « bulletin complet », de la
   couleur du lien et partie du lien. Le plus discret : seule la dernière phrase passe sur deux lignes ; le dialogue
   grandit de 21 dp.
+
+**Réponse (2026-12-12) : B.** « b, la phrase dans un cadre ». Non retenus : A (une icône devant chaque phrase, que je
+recommandais), C (une seule icône, devant le lien). La spécification (§ 5.11) suit B : `16-icones-B` est la forme
+retenue du dialogue de première activation.
+
+**21. Le bandeau d'IGN Pentes selon le bulletin laisse-t-il, lui aussi, la place à la légende ?** Pas d'image :
+aucune ne montre la pastille « Légende » de la session des couches. C'est ma proposition du § 5.12 de la
+spécification (quatorzième version), que la session principale a mise sur la cinquième page de choix : votre réponse
+à la question 19 de la session des couches (« a, le risque dans la légende ») cache le bandeau de la couche de risque
+quand la pastille « Légende » est à l'écran ; le bandeau d'IGN Pentes selon le bulletin (`08-ign-bulletin`), à la
+même place et selon les mêmes règles (§ 5.9), ferait de même, par la même raison.
+
+- **A. Oui, comme le risque** (recommandé, ma proposition) : quand la pastille « Légende » est à l'écran, le bandeau
+  d'IGN Pentes ne se montre pas ; ses lignes (les quatre classes, l'opacité, la source) sont dans sa section de la
+  légende.
+- **B. Non** : le bandeau d'IGN Pentes reste à l'écran, avec la pastille.
+
+**Réponse (2026-12-12) : A.** « a, oui, comme le risque ». Non retenu : B (le bandeau reste avec la pastille).
+Spécification, § 5.9 et 5.12.
 
 ## Vos réponses du 2026-12-12 (quatrième page de choix)
 
@@ -428,3 +447,17 @@ Mot pour mot, telles que la session principale me les a transmises le jour même
 
 Sur la même page, « Couches note 9. pastille « Légende » à valider : a, oui, c’est bon » valide la pastille commune
 de la session des couches ; la légende de la couche, qu'elle montre, est au § 5.12 de la spécification.
+
+## Vos réponses du 2026-12-12 (cinquième page de choix)
+
+Mot pour mot, telles que la session principale me les a transmises, et ce que chacune change.
+
+- « Pente 20. icônes autour du lien bulletin : b, la phrase dans un cadre » : la phrase du bulletin va dans un cadre
+  gris (#E2ECEF), l'icône du bulletin devant, un chevron derrière ; tout le cadre ouvre le bulletin complet
+  (`16-icones-B`, la forme retenue du dialogue de première activation ; spécification, § 5.11). `16-icones-A` et
+  `16-icones-C` ne sont pas retenues, gardées pour mémoire.
+- « Pente 21. bandeau d’IGN Pentes et légende : a, oui, comme le risque » : quand la pastille « Légende » est à
+  l'écran, le bandeau d'IGN Pentes selon le bulletin ne se montre pas, comme celui de la couche de risque ; ses
+  lignes sont dans la légende (spécification, § 5.9 et 5.12). Aucune image ne change : aucune ne montre la pastille.
+
+Toutes les questions ont maintenant leur réponse.
