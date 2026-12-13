@@ -45,12 +45,19 @@ jobs:
           mkdir -p work
           candidates=()
           [ -n "${ANFR_CSV_URL:-}" ] && candidates+=("$ANFR_CSV_URL")
-          candidates+=("https://data.anfr.fr/d4c/api/records/1.0/download/?dataset=observatoire_2g_3g_4g&format=csv")
-          # data.gouv.fr: the newest CSV or 7z resource of the observatory data set of the ANFR.
-          gouv="$(curl -fsSL --retry 3 'https://www.data.gouv.fr/api/1/datasets/?q=observatoire%202G%203G%204G%205G%20ANFR&page_size=5' \
-            | jq -r '[.data[] | select(.organization.name // "" | test("ANFR|Agence nationale des fréquences"; "i")) | .resources[]
-                | select((.format // "" | ascii_downcase) as $f | $f == "csv" or $f == "7z" or $f == "zip")]
-                | sort_by(.last_modified) | reverse | .[0].url // empty' || true)"
+          candidates+=(
+            "https://data.anfr.fr/d4c/api/records/1.0/download/?dataset=observatoire_2g_3g_4g&format=csv"
+            "https://data.anfr.fr/api/explore/v2.1/catalog/datasets/observatoire_2g_3g_4g/exports/csv?delimiter=%3B"
+            "https://data.anfr.fr/d4c/api/v2/catalog/datasets/observatoire_2g_3g_4g/exports/csv"
+          )
+          # data.gouv.fr: the newest CSV, 7z or zip resource of a data set of the ANFR about the observatory.
+          curl -fsSL --retry 3 'https://www.data.gouv.fr/api/1/datasets/?q=observatoire%20antennes%20ANFR&page_size=10' \
+            -o work/gouv.json || echo '{"data":[]}' > work/gouv.json
+          jq -r '.data[] | "data.gouv: \(.title) · \(.organization.name // "?") · \(.resources | length) resources"' work/gouv.json || true
+          gouv="$(jq -r '[.data[] | select((.organization.name // "") | test("ANFR|fréquences"; "i")) | .resources[]
+                | select((.format // "" | ascii_downcase) as $f | $f == "csv" or $f == "7z" or $f == "zip")
+                | select((.title // "") + (.url // "") | test("observatoire"; "i"))]
+                | sort_by(.last_modified) | reverse | .[0].url // empty' work/gouv.json || true)"
           [ -n "$gouv" ] && candidates+=("$gouv")
           for url in "${candidates[@]}"; do
             echo "Trying $url"
@@ -65,7 +72,7 @@ jobs:
               echo "  CSV of $(wc -l < work/anfr.csv) lines, $(stat -c %s work/anfr.csv) bytes"
               exit 0
             fi
-            echo "  not the CSV of the observatory"
+            echo "  not the CSV of the observatory: $(head -c 300 work/anfr.csv 2>/dev/null | tr -d '\0' | tr '\n' ' ')"
             rm -f work/anfr.csv
           done
           echo "::error::No CSV of the ANFR observatory could be downloaded"
