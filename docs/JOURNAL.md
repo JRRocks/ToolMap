@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.12.4] Le budget radio du mode Calculé (sans le balayage du relief)
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `7a224ea0`. Commit de cette entrée.
+- **Objectif** : écrire dans `:core` la référence Kotlin du budget radio du réseau mobile calculé (puissances, pertes, diffraction, diagramme d'antenne, classes), avec ses cas d'école.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : `fr.toolmap.core.network.RadioModel` (spec § 4.2, prototype `tools/p41-couches/reseau2.py`) : technologie et bande d'un système de l'ANFR (« LTE 800 », « 5G NR 3500 »…), PIRE et seuil « bon » par technologie, portée par bande, espace libre, Okumura-Hata en terrain dégagé (COST-231 au-dessus de 1 500 MHz), lame unique J(v) et paramètre v, diagramme de secteur (3GPP TR 36.814), niveau reçu et classe (bon, moyen, faible, aucun).
+- **Écarts (dans le rapport)** : le balayage du relief (P41.12.3), les tuiles de niveaux, le moteur Rust et sa parité attendent la brique d'horizon de la session `p41-relief`, déjà codée sur sa branche : question au rapport.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew :core:test --tests '*RadioModelTest*'` vert (espace libre, Hata publié à 900 MHz, COST-231, J(v) de l'UIT, v d'un obstacle, secteurs, classes). `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (BUILD SUCCESSFUL, 0.4.507).
+- **Problèmes / dette technique** : aucune.
+- **Prochaine étape recommandée** : P41.12.7 (cartes de l'ARCEP), indépendant du relief.
+
+---
+
 ## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.12.2] Le fichier France des antennes, préparé chaque mois
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `c863062`. Commit de cette entrée.
 - **Objectif** : préparer chaque mois le fichier des antennes de téléphonie mobile de l'ANFR pour toute la France, et le télécharger dans l'application dès que le calque « Réseau mobile » est dans la pile.
