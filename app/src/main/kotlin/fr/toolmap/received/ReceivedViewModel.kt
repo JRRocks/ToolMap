@@ -24,6 +24,8 @@ data class ReceivedText(
     val selected: Int? = if (found.positions.size == 1) 0 else null,
     /** Grows with each text, so that the map moves to every new one, even the same text again. */
     val serial: Long,
+    /** Pixels of the screen under the open sheet (with its card), so that the map frames the markers above it. */
+    val sheetPx: Int = 0,
 )
 
 /**
@@ -58,6 +60,11 @@ class ReceivedViewModel
         /** Opens the sheet of position [index] of the list (several positions, question 3 A). */
         fun select(index: Int?) {
             mutableState.update { it?.copy(selected = index) }
+        }
+
+        /** The height of the open sheet, measured once drawn. */
+        fun sheetHeight(px: Int) {
+            mutableState.update { if (it == null || it.sheetPx == px) it else it.copy(sheetPx = px) }
         }
 
         /** The sheet is closed: the provisional marker goes with it. */

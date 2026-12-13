@@ -123,7 +123,8 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
 2. **Puis les coordonnées écrites**, dans le texte dont les liens ont été blanchis (les positions dans le texte restent
    justes) : des expressions régulières **trouvent des candidats** (paire décimale, DMS ou DDM avec °, ', ", ′, ″ et
    lettres d'hémisphère, UTM `31T 452482 5011717`, MGRS `31T DQ 52482 11717`, Lambert 93 précédé de « L93 » ou
-   « Lambert 93 », paires étiquetées « lat … lon … »), puis **les analyseurs existants les valident**
+   « Lambert 93 », paires étiquetées « lat … lon … », Plus Code complet `8FQ833RC+R4` décodé par `PlusCode`, ajouté le
+   2026-12-13 ; un Plus Code court `33RC+R4 Grenoble` demande un lieu et n'est pas lu), puis **les analyseurs existants les valident**
    (`CoordinateParser.parse`, `GridReference.parse`) : une seule logique de lecture dans l'application.
 3. **Pas de faux positifs** : une paire de nombres décimaux sans « ° », sans lettre d'hémisphère et sans étiquette doit
    avoir **au moins 4 décimales** de chaque côté (≈ 10 m) ; un nombre collé à d'autres chiffres, points ou barres (date

@@ -5,6 +5,8 @@ import fr.toolmap.data.text.GlyphInterceptor
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
+import org.maplibre.android.style.layers.FillLayer
+import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
@@ -12,10 +14,20 @@ import java.util.Locale
 
 /**
  * The provisional marker of a received position (P41.10, docs/specs/sans-reseau.md § 2.3): a teal disc ringed with
- * white in a light halo, not yet a waypoint; numbered like the list when the text has several positions.
+ * white in a light halo, not yet a waypoint; numbered like the list when the text has several positions. While they
+ * show, the map under them is dimmed as by the scrim of the sheet, which has none: a scrim would dim them too, and the
+ * previews (`img/a4-3a.png`, `img/a4-4a.png`) draw them bright over the dimmed map.
  */
 object ReceivedLayers {
     private const val SOURCE = "tm-r-points"
+    private const val DIM_SOURCE = "tm-r-dim"
+    private const val DIM_LAYER = "tm-r-dim"
+    private const val WORLD =
+        """{"type":"Feature","geometry":{"type":"Polygon","coordinates":""" +
+            """[[[-180,-85],[180,-85],[180,85],[-180,85],[-180,-85]]]},"properties":{}}"""
+
+    /** The scrim of Material 3: black at 32 %. */
+    private const val DIM_OPACITY = 0.32f
     private const val HALO_LAYER = "tm-r-halo"
     private const val DISC_LAYER = "tm-r-disc"
     private const val DOT_LAYER = "tm-r-dot"
@@ -34,6 +46,14 @@ object ReceivedLayers {
     fun install(style: Style) {
         if (style.getSource(SOURCE) != null) return
         style.addSource(GeoJsonSource(SOURCE, EMPTY))
+        style.addSource(GeoJsonSource(DIM_SOURCE, WORLD))
+        style.addLayer(
+            FillLayer(DIM_LAYER, DIM_SOURCE).withProperties(
+                PropertyFactory.fillColor("#000000"),
+                PropertyFactory.fillOpacity(DIM_OPACITY),
+                PropertyFactory.visibility(Property.NONE),
+            ),
+        )
         val numbered = Expression.neq(Expression.get("n"), Expression.literal(""))
         style.addLayer(
             CircleLayer(HALO_LAYER, SOURCE).withProperties(
@@ -84,6 +104,10 @@ object ReceivedLayers {
         geoJson: String,
     ) {
         style.getSourceAs<GeoJsonSource>(SOURCE)?.setGeoJson(geoJson)
+        val shown = "\"Feature\"" in geoJson
+        style.getLayer(
+            DIM_LAYER,
+        )?.setProperties(PropertyFactory.visibility(if (shown) Property.VISIBLE else Property.NONE))
     }
 
     /** The points as GeoJSON: numbered from 1 when there are several, unnumbered when alone. */

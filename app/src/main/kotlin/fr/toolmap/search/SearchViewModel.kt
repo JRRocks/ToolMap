@@ -83,6 +83,11 @@ class SearchViewModel
         /** The map centre when the screen opened (latitude, longitude), for the distance shown on each result. */
         val center: StateFlow<Pair<Double, Double>?> = mutableCenter.asStateFlow()
 
+        private val mutableHere = MutableStateFlow<Pair<Double, Double>?>(null)
+
+        /** The user's position when the screen opened, if known: the distance of a position typed or pasted (a4-2d). */
+        val here: StateFlow<Pair<Double, Double>?> = mutableHere.asStateFlow()
+
         private var items: List<LibraryItem> = emptyList()
         private var near: LonLat? = null
         private var job: Job? = null
@@ -100,9 +105,11 @@ class SearchViewModel
         fun open(
             lat: Double,
             lon: Double,
+            here: Pair<Double, Double>? = null,
         ) {
             near = LonLat(lon, lat)
             mutableCenter.value = lat to lon
+            mutableHere.value = here
         }
 
         fun onQueryChange(text: String) {

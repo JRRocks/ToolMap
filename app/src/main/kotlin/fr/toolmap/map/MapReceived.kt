@@ -1,5 +1,10 @@
 package fr.toolmap.map
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.location.LocationManager
+import android.provider.Settings
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -11,10 +16,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.core.location.LocationManagerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.toolmap.R
 import fr.toolmap.altitude.AltitudeController
 import fr.toolmap.core.altitude.AltitudeSource
+import fr.toolmap.core.problem.Problems
+import fr.toolmap.core.problem.catchExpected
+import fr.toolmap.core.record.Fix
 import fr.toolmap.data.altitude.AltitudeStatus
 import fr.toolmap.navigate.NavigationViewModel
 import fr.toolmap.received.OpenByDefault
@@ -23,11 +32,14 @@ import fr.toolmap.received.ReceivedOverlay
 import fr.toolmap.received.ReceivedText
 import fr.toolmap.received.ReceivedViewModel
 import fr.toolmap.received.WaypointPrefillFromText
+import fr.toolmap.record.AndroidLocationSource
+import fr.toolmap.record.isGpsRefusal
 import fr.toolmap.smsshare.SharePositionViewModel
 import fr.toolmap.smsshare.SharedFix
 import fr.toolmap.tracks.TracksViewModel
 import fr.toolmap.ui.LocalFormats
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
 /*
@@ -52,7 +64,11 @@ internal fun sharedFix(
         )
     }
 
-/** While « Partager ma position » covers the map, the GPS is read every second for it (P41.9.3). */
+/**
+ * While « Partager ma position » covers the map, its position is read every second (P41.9.3). The map is stopped
+ * behind a full screen, and its position with it: the screen has a GPS of its own while the position is on. The
+ * position counts as off when the location of the phone is (« GPS coupé : « Activer la position » », spec § 3.1).
+ */
 @Composable
 internal fun SharePositionFeed(
     covered: Boolean,
@@ -60,16 +76,56 @@ internal fun SharePositionFeed(
     controller: MapController,
     altitude: AltitudeController,
 ) {
+    val context = LocalContext.current
+    var own by remember { mutableStateOf<SharedFix?>(null) }
+    LaunchedEffect(covered, sharePosition, controller.locationOn) {
+        own = null
+        if (sharePosition == null || !covered || !controller.locationOn) return@LaunchedEffect
+        AndroidLocationSource(context)
+            .fixes(SHARE_FIX_REFRESH_MS, 0f)
+            .catch { e -> if (e.isGpsRefusal()) Problems.expected("sms.share.gps", e) else throw e }
+            .collect { f -> own = sharedFix(f, altitude.status.value) }
+    }
     LaunchedEffect(covered, sharePosition) {
         val share = sharePosition ?: return@LaunchedEffect
         while (covered) {
-            share.update(sharedFix(controller, altitude.status.value), locationOff = !controller.locationOn)
+            val off = !controller.locationOn || !deviceLocationOn(context)
+            share.update(own ?: sharedFix(controller, altitude.status.value), locationOff = off)
             delay(SHARE_FIX_REFRESH_MS)
         }
     }
 }
 
-/** The provisional markers of a received text, and the map on them (P41.10.4); the one chosen in the list. */
+private fun sharedFix(
+    f: Fix,
+    status: AltitudeStatus,
+): SharedFix {
+    val altitude = status.altitude
+    return SharedFix(
+        lat = f.lat,
+        lon = f.lon,
+        accuracyMeters = f.accuracyMeters,
+        altitudeMeters = altitude?.meters ?: f.ele,
+        altitudeFromBarometer = altitude?.source == AltitudeSource.BAROMETER,
+        timeMillis = f.timeMillis,
+    )
+}
+
+/** Whether the location of the phone is on (true when the phone cannot say). */
+internal fun deviceLocationOn(context: Context): Boolean =
+    context.getSystemService(LocationManager::class.java)?.let { LocationManagerCompat.isLocationEnabled(it) } ?: true
+
+/** The location settings of the phone, where its location is turned back on. */
+internal fun openLocationSettings(context: Context) {
+    catchExpected("sms.share.location.settings", ActivityNotFoundException::class) {
+        context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+    }
+}
+
+/**
+ * The provisional markers of a received text, and the map on them (P41.10.4), framed above the open sheet once it is
+ * measured: all of them for the list (`img/a4-4a.png`), the one whose sheet is open otherwise (`img/a4-3a.png`).
+ */
 @Composable
 internal fun ReceivedMarkers(
     controller: MapController,
@@ -77,25 +133,37 @@ internal fun ReceivedMarkers(
 ) {
     LaunchedEffect(controller.isReady, receivedText?.serial) {
         if (!controller.isReady) return@LaunchedEffect
-        val positions = receivedText?.found?.positions.orEmpty()
-        controller.showReceived(ReceivedLayers.geoJson(positions))
-        if (positions.isNotEmpty()) {
-            controller.fitBounds(
+        controller.showReceived(ReceivedLayers.geoJson(receivedText?.found?.positions.orEmpty()))
+    }
+    LaunchedEffect(controller.isReady, receivedText?.serial, receivedText?.selected, receivedText?.sheetPx) {
+        val text = receivedText ?: return@LaunchedEffect
+        val positions = text.found.positions
+        if (!controller.isReady || positions.isEmpty() || text.sheetPx <= 0) return@LaunchedEffect
+        val p = text.selected?.let { positions.getOrNull(it) }
+        if (p != null) {
+            controller.fitBoundsInside(
+                p.lat - POINT_HALF_SPAN,
+                p.lon - POINT_HALF_SPAN,
+                p.lat + POINT_HALF_SPAN,
+                p.lon + POINT_HALF_SPAN,
+                top = 0,
+                bottom = text.sheetPx,
+            )
+        } else {
+            controller.fitBoundsInside(
                 positions.minOf { it.lat },
                 positions.minOf { it.lon },
                 positions.maxOf { it.lat },
                 positions.maxOf { it.lon },
+                top = 0,
+                bottom = text.sheetPx,
             )
         }
     }
-    LaunchedEffect(controller.isReady, receivedText?.serial, receivedText?.selected) {
-        val text = receivedText ?: return@LaunchedEffect
-        val p = text.selected?.let { text.found.positions.getOrNull(it) }
-        if (controller.isReady && p != null && text.found.positions.size > 1) {
-            controller.fitBounds(p.lat, p.lon, p.lat, p.lon)
-        }
-    }
 }
+
+/** Half the side of the box framed around one position, in degrees (≈ 250 m): about zoom 15, as before. */
+private const val POINT_HALF_SPAN = 0.0025
 
 /** The sheet, the list or « Aucune position » of a received text, and what their buttons do on the map (P41.10.5). */
 @Composable
@@ -124,6 +192,7 @@ internal fun ReceivedHost(
         from = from,
         terrainElevation = tracks::terrainElevation,
         onSelect = received::select,
+        onSheetHeight = received::sheetHeight,
         onGoTo = { target ->
             received.dismiss()
             navigation.askTarget(target)

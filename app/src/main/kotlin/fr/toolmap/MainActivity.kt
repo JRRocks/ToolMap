@@ -478,9 +478,9 @@ class MainActivity : ComponentActivity() {
                                     alerts = alertController,
                                     altitude = altitudeController,
                                     updates = updateController,
-                                    onOpenSearch = {
+                                    onOpenSearch = { here ->
                                         val camera = viewModel.state.value.camera
-                                        searchViewModel.open(camera.lat, camera.lon)
+                                        searchViewModel.open(camera.lat, camera.lon, here)
                                         open(Screen.SEARCH)
                                     },
                                     covered = covered,

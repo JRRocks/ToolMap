@@ -279,7 +279,8 @@ fun MapScreen(
     onOpenShareApp: () -> Unit,
     /** The help page, at the section of the panel whose « ? » was touched (`null`: the main menu, at the top). */
     onOpenAbout: (HelpSection?) -> Unit,
-    onOpenSearch: () -> Unit,
+    /** Opens « Recherche », with the user's position when known. */
+    onOpenSearch: (Pair<Double, Double>?) -> Unit,
     alerts: AlertController,
     altitude: AltitudeController,
     /** The update of the app from GitHub (P31): banner, menu row, dialogs. */
@@ -1022,10 +1023,14 @@ fun MapScreen(
             controller.disableLocation(northOffset)
         }
     }
-    // « Activer la position » of « Partager ma position » (P41.9.3): the position on, the map left where it is.
+    // « Activer la position » of « Partager ma position » (P41.9.3): the position on, the map left where it is; the
+    // location settings of the phone when its location is off.
     LaunchedEffect(sharePosition) {
         sharePosition?.locationRequests?.drop(1)?.collect {
-            withLocationPermission { controller.applyLocationMode(LocationMode.FREE) }
+            withLocationPermission {
+                controller.applyLocationMode(LocationMode.FREE)
+                if (!deviceLocationOn(context)) openLocationSettings(context)
+            }
         }
     }
     // « La carte suit » (R4): the four ways to follow, the position turned on first when it is off.
@@ -1204,7 +1209,7 @@ fun MapScreen(
             }
 
             MenuAction.SEARCH -> {
-                onOpenSearch()
+                onOpenSearch(navPosition?.let { it.lat to it.lon } ?: controller.lastPosition())
             }
 
             MenuAction.SKETCH -> {

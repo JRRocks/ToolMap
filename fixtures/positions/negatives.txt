@@ -27,3 +27,6 @@ https://www.google.com/maps/search/restaurant
 geo:0,0
 https://jrrocks.github.io/ToolMap/p#
 https://www.openstreetmap.org/user/someone
+33RC+R4 Grenoble
+8FQ833RC+R
+FFQ833RC+R4

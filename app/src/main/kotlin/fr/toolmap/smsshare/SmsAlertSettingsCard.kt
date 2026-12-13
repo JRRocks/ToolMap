@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
+import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -100,8 +101,10 @@ fun SmsAlertCard(
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) {
                 actions.setOn(true)
-            } else if (Build.VERSION.SDK_INT >= RESTRICTED_SDK && !rationale(context)) {
-                // Refused without a window: Android blocks it for an app installed by hand (restricted setting).
+            } else if (Build.VERSION.SDK_INT >= RESTRICTED_SDK && !rationale(context) && restrictedInstall(context)) {
+                // Refused without a window, for an app installed from the browser or a file: Android blocks it
+                // (restricted setting). Refused twice by the user, or installed otherwise (a store, adb), it is not
+                // that: the switch stays off, as after a first refusal.
                 blocked = true
             }
         }
@@ -388,6 +391,20 @@ private val SettingsLock: ImageVector get() = fr.toolmap.settings.SettingsIcons.
 
 private fun granted(context: Context) =
     ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
+
+/**
+ * Whether Android holds back restricted settings from this install: an APK opened from the browser or a file manager
+ * (docs/specs/sans-reseau.md § 3.4). A store, `adb` or an unknown source are not held back.
+ */
+private fun restrictedInstall(context: Context): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+    val source =
+        catchExpected("sms.alert.install.source", PackageManager.NameNotFoundException::class) {
+            context.packageManager.getInstallSourceInfo(context.packageName).packageSource
+        }.getOrNull() ?: return false
+    return source == PackageInstaller.PACKAGE_SOURCE_DOWNLOADED_FILE ||
+        source == PackageInstaller.PACKAGE_SOURCE_LOCAL_FILE
+}
 
 private fun rationale(context: Context): Boolean {
     var c: Context? = context

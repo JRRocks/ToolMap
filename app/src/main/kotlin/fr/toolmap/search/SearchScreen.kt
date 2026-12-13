@@ -93,6 +93,7 @@ fun SearchScreen(
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val center by vm.center.collectAsStateWithLifecycle()
+    val here by vm.here.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
     val focus = remember { FocusRequester() }
@@ -159,11 +160,11 @@ fun SearchScreen(
             Notices(ui, onRetry = vm::submit)
             if (ui.here.isNotEmpty()) {
                 GroupCaption(stringResource(R.string.search_section_here))
-                ResultGroup(ui.here, center, onShow, onGoTo, onSave)
+                ResultGroup(ui.here, center, here, onShow, onGoTo, onSave)
             }
             if (ui.online.isNotEmpty()) {
                 GroupCaption(stringResource(R.string.search_section_online))
-                ResultGroup(ui.online, center, onShow, onGoTo, onSave)
+                ResultGroup(ui.online, center, here, onShow, onGoTo, onSave)
             }
             Credits(ui)
         }
@@ -281,13 +282,22 @@ private fun failureText(failure: ProviderFailure): String {
 private fun ResultGroup(
     results: List<SearchResult>,
     center: Pair<Double, Double>?,
+    here: Pair<Double, Double>?,
     onShow: (SearchResult) -> Unit,
     onGoTo: (SearchResult) -> Unit,
     onSave: (SearchResult) -> Unit,
 ) {
+    // A position typed or found in a text is measured from the user, as on its sheet (« à 112,0 km », a4-2d); places
+    // and the user's items from the map centre, which also ranks them.
     GroupBlock(
         modifier = Modifier.padding(horizontal = 16.dp),
-        rows = results.map { result -> { ResultRow(result, center, onShow, onGoTo, onSave) } },
+        rows =
+            results.map { result ->
+                {
+                    val origin = if (result.source == SearchSource.COORDINATES) here ?: center else center
+                    ResultRow(result, origin, onShow, onGoTo, onSave)
+                }
+            },
     )
 }
 

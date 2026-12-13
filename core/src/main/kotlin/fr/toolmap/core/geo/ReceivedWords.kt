@@ -10,7 +10,9 @@ object ReceivedWords {
     const val MAX_WORDS = 4
 
     private val URL = Regex("""(?i)\b(?:https?://|www\.|geo:|toolmap://)\S*""")
-    private val WORD = Regex("""\p{L}[\p{L}'’-]*""")
+
+    /** A word not glued to digits: a code such as `8FQ833RC+R4` gives no « FQ RC R ». */
+    private val WORD = Regex("""(?<![\p{L}\p{N}])\p{L}[\p{L}'’-]*(?![\p{N}])""")
 
     /**
      * The words to search: the address of a `geo:0,0?q=…` link, else the longest run of capitalised words that does not

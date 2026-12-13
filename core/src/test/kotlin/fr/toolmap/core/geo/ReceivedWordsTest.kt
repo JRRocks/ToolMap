@@ -18,5 +18,6 @@ class ReceivedWordsTest {
         assertNull(ReceivedWords.of("12:30 https://maps.app.goo.gl/7Kq2wX", null))
         assertEquals("Plans", ReceivedWords.shortLinkApp("https://maps.apple/p/abc"))
         assertNull(ReceivedWords.shortLinkApp("https://example.org"))
+        assertEquals("Sommet", ReceivedWords.of("Sommet 33RC+R4", null))
     }
 }

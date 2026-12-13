@@ -10,6 +10,7 @@ enum class PositionForm {
     UTM,
     MGRS,
     LAMBERT93,
+    PLUS_CODE,
     GEO_URI,
     GOOGLE_MAPS,
     APPLE_MAPS,
@@ -130,6 +131,13 @@ object PositionExtractor {
             RegexOption.IGNORE_CASE,
         )
 
+    /** A full Plus Code, `8FQ833RC+R4` ([PlusCode]); a short one needs a place and is not read. */
+    private val PLUS =
+        Regex(
+            """(?<![\p{L}\p{N}+])[2-9CFGHJMPQRVWX]{8}\+(?:[2-9CFGHJMPQRVWX]{2,7})?(?![\p{L}\p{N}+])""",
+            RegexOption.IGNORE_CASE,
+        )
+
     private val WORD = Regex("""[\p{L}\p{N}'’-]+""")
     private val SMALL_WORDS =
         setOf(
@@ -203,6 +211,7 @@ object PositionExtractor {
         for (link in links.positions) found += link
         for (range in MapLinks.LINK.findAll(input).map { it.range }) blankOut(blank, range.first, range.last + 1)
 
+        scan(blank, PLUS, PositionForm.PLUS_CODE, found) { PlusCode.decode(it.value) }
         scan(blank, MGRS, PositionForm.MGRS, found) { validateGrid(it) }
         scan(blank, LAMBERT, PositionForm.LAMBERT93, found) { m -> lambert(m) }
         scan(blank, UTM, PositionForm.UTM, found) { validateGrid(it) }

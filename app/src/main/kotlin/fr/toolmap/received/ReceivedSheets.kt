@@ -6,12 +6,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -39,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -93,6 +96,8 @@ fun ReceivedOverlay(
     onDismiss: () -> Unit,
     /** The card « Ouvrir par défaut » over the sheet of a position (question 24 B), when it is offered. */
     banner: (@Composable () -> Unit)? = null,
+    /** The height of the open sheet, in pixels, for the framing of the markers above it. */
+    onSheetHeight: (Int) -> Unit = {},
 ) {
     val positions = received.found.positions
     val selected = received.selected
@@ -105,6 +110,7 @@ fun ReceivedOverlay(
             val title = positions[selected].label ?: stringResource(R.string.received_title)
             ReceivedPositionSheet(
                 banner = banner,
+                onSheetHeight = onSheetHeight,
                 text = received.text,
                 position = positions[selected],
                 title = title,
@@ -120,7 +126,7 @@ fun ReceivedOverlay(
         }
 
         else -> {
-            ReceivedListSheet(received, from, onSelect, onSaveAll, onDismiss)
+            ReceivedListSheet(received, from, onSelect, onSaveAll, onDismiss, onSheetHeight)
         }
     }
 }
@@ -134,27 +140,35 @@ fun ReceivedOverlay(
 private fun SheetWithBanner(
     banner: (@Composable () -> Unit)?,
     onDismiss: () -> Unit,
+    onSheetHeight: (Int) -> Unit,
     content: @Composable () -> Unit,
 ) {
     if (banner == null) {
-        ModalBottomSheet(onDismissRequest = onDismiss) { content() }
+        ModalBottomSheet(onDismissRequest = onDismiss, scrimColor = Color.Transparent) {
+            Column(Modifier.onSizeChanged { onSheetHeight(it.height) }) { content() }
+        }
         return
     }
+    // The whole sheet under its card, as on `q-ouvrir-defaut-b.png`: never half open. The insets go inside the sheet,
+    // whose window is transparent, so that no gap shows the map under it.
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Color.Transparent,
         tonalElevation = 0.dp,
         shape = RectangleShape,
         dragHandle = null,
+        scrimColor = Color.Transparent,
+        contentWindowInsets = { WindowInsets(0) },
     ) {
-        Column {
+        Column(Modifier.onSizeChanged { onSheetHeight(it.height) }) {
             Box(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp)) { banner() }
             Surface(
                 shape = BottomSheetDefaults.ExpandedShape,
                 color = BottomSheetDefaults.ContainerColor,
                 tonalElevation = BottomSheetDefaults.Elevation,
             ) {
-                Column {
+                Column(Modifier.windowInsetsPadding(BottomSheetDefaults.windowInsets)) {
                     BottomSheetDefaults.DragHandle(Modifier.align(Alignment.CenterHorizontally))
                     content()
                 }
@@ -187,6 +201,7 @@ private fun ReceivedPositionSheet(
     onOpenWith: (FoundPosition) -> Unit,
     onDismiss: () -> Unit,
     banner: (@Composable () -> Unit)? = null,
+    onSheetHeight: (Int) -> Unit = {},
 ) {
     val fmt = LocalFormats.current
     var menu by remember { mutableStateOf(false) }
@@ -196,7 +211,7 @@ private fun ReceivedPositionSheet(
     }
     val figures = listOfNotNull(altitude?.let(fmt::elevation), fmt.position(position.lat, position.lon).text)
     val guide = from?.let { Navigation.guide(it.first, it.second, NavTarget(position.lat, position.lon)) }
-    SheetWithBanner(banner, onDismiss) {
+    SheetWithBanner(banner, onDismiss, onSheetHeight) {
         Column(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -350,16 +365,25 @@ private fun ReceivedListSheet(
     onSelect: (Int?) -> Unit,
     onSaveAll: (List<Waypoint>) -> Unit,
     onDismiss: () -> Unit,
+    onSheetHeight: (Int) -> Unit,
 ) {
     val fmt = LocalFormats.current
     val resources = LocalResources.current
     val positions = received.found.positions
-    // Open in full, as drawn (a4-4a): half open, a short screen hides « Tout enregistrer » under the fold.
+    // Open in full, as drawn (a4-4a): half open, a short screen hides « Tout enregistrer » under the fold. The map is
+    // dimmed under its markers instead of by a scrim, which would dim them too (ReceivedLayers).
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        scrimColor = Color.Transparent,
     ) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .onSizeChanged { onSheetHeight(it.height) }
+                .navigationBarsPadding()
+                .padding(bottom = 12.dp),
+        ) {
             Column(Modifier.padding(horizontal = PANEL_INSET + 4.dp)) {
                 Text(
                     pluralStringResource(R.plurals.received_list_title, positions.size, positions.size),

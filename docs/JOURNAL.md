@@ -20,6 +20,24 @@
 
 ---
 
+## 2026-12-13 — Session P41 « sans réseau » (code, suite 7) — [P41.9.3, P41.9.5, P41.10] Défauts relevés sur l'émulateur du poste
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : corriger les sept défauts que la session maître a relevés sur `aec82b5` (0.4.812), sur l'émulateur du poste.
+- **Copies** : suite de l'entrée précédente (0.4.812 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** :
+  1. « Ouvrir l'application SMS » grisé partout depuis Android 11 : `SENDTO smsto:` ajouté aux `<queries>` du manifeste.
+  2. Plus Codes : `PlusCode` (`:core`) décode un Plus Code complet (`8FQ833RC+R4`, sans réseau, écrit d'après la spécification publiée) ; `PositionExtractor` le lit (forme `PLUS_CODE`), donc aussi « Recherche » et un texte partagé. Un code court (`33RC+R4 Grenoble`) demande un lieu et n'est pas lu. Mon § 21 du rapport annonçait les Plus Codes à tort : la spec ne les avait pas, elle les a maintenant (§ 2.2). « Chercher » ne prend plus les lettres collées à des chiffres (« FQ RC R »).
+  3. « Activer la position » : la carte est arrêtée sous un écran plein, son GPS aussi ; l'écran a maintenant son propre GPS (`AndroidLocationSource`) tant que la position est allumée. Localisation du téléphone coupée : comptée comme « GPS coupé » (« Activer la position »), et le bouton ouvre ensuite les réglages de localisation d'Android.
+  4. Carte « Ouvrir par défaut » : la fiche s'ouvre entière (plus à mi-hauteur), les marges du système dans la fiche.
+  5. Repères : le voile des fiches de position reçue est remplacé par une couche sombre de la carte, posée sous les repères (noir 32 %, comme le voile de Material 3) : les repères restent vifs, numérotés, comme sur `a4-4a` et `a4-3a`. La carte cadre les repères au-dessus de la fiche, une fois sa hauteur mesurée.
+  6. n12-8b ne paraît que pour un APK installé depuis le navigateur ou un fichier (`getInstallSourceInfo().packageSource`, Android 13+) ; refusé deux fois par l'utilisateur, ou installé autrement (boutique, `adb`), l'interrupteur reste éteint, comme après un premier refus. Espace rendue après « ▸ » (Android retirait l'espace finale de la chaîne).
+  7. « Recherche » : une position tapée ou trouvée dans un texte est mesurée depuis ma position (« à 112,0 km », a4-2d), les lieux et la bibliothèque toujours depuis le centre de la carte.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `PlusCodeTest` (valeurs de `decoding.csv` d'Open Location Code), corpus `fixtures/positions` (Plus Codes complets, minuscules, sans chiffres après « + » ; codes courts et impossibles refusés), `ReceivedWordsTest` ; tests de `:app` des écrans touchés verts ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : les boîtes de la carte (coordonnées, échelle) ne sont plus voilées sous une fiche de position reçue, contrairement aux aperçus (le voile de la carte est une couche de MapLibre) ; à voir sur l'émulateur.
+- **Prochaine étape recommandée** : essai du modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
+
 ## 2026-12-13 — Session P41 « sans réseau » (code, suite 6) — [P41.10.5] Robolectric par le miroir de Maven Central en CI
 - **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
 - **Objectif** : rendre vert le run CI de `c08c7d8` (carte « Ouvrir par défaut »).

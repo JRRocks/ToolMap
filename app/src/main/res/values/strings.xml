@@ -2605,9 +2605,9 @@
   <string name="sms_alert_blocked_title">Android a bloqué l\'autorisation</string>
   <string name="sms_alert_blocked_text">ToolMap ne vient pas d\'une boutique d\'applications : Android demande de lever d\'abord cette protection.</string>
   <string name="sms_alert_blocked_step1">« Ouvrir les infos » ci-dessous</string>
-  <string name="sms_alert_blocked_step2">⋮  en haut à droite ▸ </string>
+  <string name="sms_alert_blocked_step2">⋮  en haut à droite ▸\u0020</string>
   <string name="sms_alert_blocked_step2_bold">Autoriser les paramètres restreints</string>
-  <string name="sms_alert_blocked_step3">Autorisations ▸ SMS ▸ </string>
+  <string name="sms_alert_blocked_step3">Autorisations ▸ SMS ▸\u0020</string>
   <string name="sms_alert_blocked_step3_bold">Autoriser</string>
   <string name="sms_alert_blocked_note">Sur certains téléphones, le menu ⋮ n\'a pas cette ligne : l\'alerte part alors au groupe seulement ; « Partager ma position » marche toujours.</string>
   <string name="sms_alert_open_info">Ouvrir les infos</string>

@@ -36,6 +36,11 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="geo" />
         </intent>
+        <!-- "Partager ma position": the SMS app, opened with the message (P41.9.3). -->
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="smsto" />
+        </intent>
         <package android:name="com.waze" />
         <!-- BRouter: routing of the computed routes through its service (P19, ADR-064). -->
         <package android:name="btools.routingapp" />
