@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.4.1] Sous le zoom 12, chaque massif teinté de son niveau
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.7.3.3 en a273138.
+- **Objectif** : montrer la couche de risque aux petits zooms, où le relief est trop grossier pour colorer les pentes.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `MassifTint` (teinte à 25 % du niveau le plus fort de chaque massif, gris sans bulletin, limites en gris sombre sur deux pixels).
+  - `:data` : `TileInterceptor.riskTile` dessine cette teinte sous le zoom 12, sans lire les altitudes.
+  - P41.1.7.4 découpée en quatre sous-tâches (PLAN).
+- **Aperçu validé** : `docs/previews/p41-pente-zone/10-massifs` (exemple de la spécification, couleurs B retenues le 2026-12-09).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `MassifTintTest` (2), `RiskTileInterceptorTest` (zoom 10 autour de Chamonix : rouge du niveau 4 à 25 %, gris sans bulletin, limites, rien de lu) ; `./gradlew check assembleDebug` : rapport § 39.
+- **Problèmes / dette technique** : les chiffres des massifs viennent avec P41.1.7.4.2.
+- **Prochaine étape recommandée** : P41.1.7.4.2 (chiffres des massifs sous le zoom 12).
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.7.3.3] Bulletins demandés à l'ouverture de la carte, avec une zone hors ligne et chaque jour
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.7.3.2 en e0cf2bf.
 - **Objectif** : demander les bulletins des massifs utiles sans que l'utilisateur ait rien à faire, et redessiner la couche de risque quand un bulletin nouveau arrive.

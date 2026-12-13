@@ -12,6 +12,7 @@ import fr.toolmap.core.source.LevelDef
 import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.source.UpdateDelay
 import fr.toolmap.core.terrain.Horn
+import fr.toolmap.core.terrain.MassifTint
 import fr.toolmap.core.terrain.RiskRaster
 import fr.toolmap.core.terrain.RiskStyle
 import fr.toolmap.core.terrain.TerrainLimits
@@ -271,12 +272,20 @@ class TileInterceptor(
         key: TileKey,
     ): Response {
         val start = System.nanoTime()
-        if (key.z < RiskLayer.PIXEL_ZOOM) return reply(request, HTTP_NOT_FOUND, "below the zoom of the risk pixels")
         val size = RiskLayer.TILE_SIZE
         val tile = massifs().zones(key.z, key.x, key.y, size)
         if (tile.zones.all { it.toInt() == 0 }) {
             stats.record(TileOutcome.MASKED, key.z)
             return reply(request, HTTP_NOT_FOUND, "outside the massifs")
+        }
+        // Below the pixel zoom the relief is too coarse: each massif tinted whole, no elevation read (P41.1.7.4).
+        if (key.z < RiskLayer.PIXEL_ZOOM) {
+            val highest = MassifTint.highest(RiskLevels.table(tile.massifs.map { bulletins(it.number) }))
+            val image =
+                masker.png(MassifTint.pixels(tile.zones, size, highest), size)
+                    ?: return reply(request, HTTP_NOT_FOUND, "unwritable tile")
+            stats.record(TileOutcome.COMPOSED, key.z)
+            return ok(request, image, COMPOSED_CONTENT_TYPE)
         }
         val demSource = sources.find(demSourceId) ?: return reply(request, HTTP_NOT_FOUND, "no elevation map")
         val window = DemWindow.of(key.z, key.x, key.y)

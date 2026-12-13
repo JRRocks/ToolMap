@@ -1,12 +1,15 @@
 package fr.toolmap.data.tiles
 
 import fr.toolmap.core.avalanche.AvalancheBulletin
+import fr.toolmap.core.avalanche.MassifMap
 import fr.toolmap.core.avalanche.Risk
+import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.elevation.DemWindow
 import fr.toolmap.core.source.LevelDef
 import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.source.ZoomSet
 import fr.toolmap.core.terrain.Horn
+import fr.toolmap.core.terrain.MassifTint
 import fr.toolmap.core.terrain.TerrainMask
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -139,10 +142,35 @@ class RiskTileInterceptorTest {
     }
 
     @Test
-    fun `below zoom 12 nothing is drawn pixel by pixel`() {
+    fun `below zoom 12 each massif is tinted whole with its highest level, outlined, without reading the relief`() {
         val masker = PlaneMasker(40.0)
-        assertEquals(404, code(masker, "11/1063/729"))
-        assertTrue(masker.asked.isEmpty())
+        // Zoom 10 around Chamonix: the Mont-Blanc (3) and its neighbours, without a bulletin.
+        assertEquals(200, code(masker, "10/531/364", bulletins = { if (it == 3) bulletin(4) else null }))
+        assertTrue(masker.asked.isEmpty(), "no elevation read below zoom 12")
+        assertEquals(0, server.requestCount)
+        val pixels = assertNotNull(masker.written)
+        val tile = MassifMap.FRANCE.zones(10, 531, 364, RiskLayer.TILE_SIZE)
+        val red = (64 shl 24) or 0xD62418
+        val grey = (64 shl 24) or 0x6B737A
+        assertTrue(pixels.count { it == red } > 500, "the Mont-Blanc at 25 % of the red of level 4")
+        assertTrue(pixels.count { it == grey } > 500, "the massifs without a bulletin in grey")
+        assertTrue(pixels.count { it == MassifTint.OUTLINE } > 100, "the outlines")
+        // A pixel well inside the Mont-Blanc has its tint; outside every massif nothing.
+        val mont = tile.massifs.indexOfFirst { it.number == 3 } + 1
+        val inside =
+            (1 until RiskLayer.TILE_SIZE - 1).flatMap { y ->
+                (1 until RiskLayer.TILE_SIZE - 1).map { x -> y * RiskLayer.TILE_SIZE + x }
+            }.first { i ->
+                val s = RiskLayer.TILE_SIZE
+                listOf(i, i - 1, i + 1, i - s, i + s).all { tile.zones[it].toInt() == mont }
+            }
+        assertEquals(red, pixels[inside])
+        assertTrue(
+            tile.zones.indices.filter { tile.zones[it].toInt() == 0 }.all {
+                pixels[it] == 0 ||
+                    pixels[it] == MassifTint.OUTLINE
+            },
+        )
     }
 
     @Test

@@ -303,6 +303,12 @@ de la couche dit « Calculée sur le téléphone » à la place du poids sur l'a
   manquent ;
 - le `bra=` des tuiles change quand une tournée apporte un bulletin nouveau (et à chaque démarrage de l'application) :
   la carte redemande les tuiles de la couche.
+**Codé (P41.1.7.4.1, 2026-12-13)** : sous le zoom 12, `TileInterceptor.riskTile` ne lit pas le relief : chaque
+massif de la tuile est teinté à 25 % de la couleur de son niveau le plus fort de la journée (au-dessus et en dessous
+de l'altitude, tous versants ; gris sans bulletin valable), et ses limites, avec un autre massif ou avec le dehors,
+sont tracées en gris sombre (40, 40, 48) à 200 / 255 sur deux pixels, comme dans l'aperçu `10-massifs`
+(`MassifTint`). Calcul en Kotlin : une table par zone, sans calcul par pixel qui vaille le moteur natif.
+
 Les favoris n'ont pas de lieu (`Workspace` : un nom et des calques) : « ceux des favoris qui en ont » (§ 5.4) ne
 peut pas se faire tel quel ; seuls les massifs à l'écran et ceux des zones hors ligne sont demandés.
 

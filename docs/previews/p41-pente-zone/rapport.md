@@ -1925,3 +1925,29 @@ ses massifs dès qu'ils sont à l'écran.
 **Reste** : P41.1.7.4, P41.1.7.5, P41.1.8, P41.2, P41.1.9.
 
 Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1 à P41.1.7.3 (commit de cette section)
+
+## 39. Code, 2026-12-13 : P41.1.7.4.1, sous le zoom 12 chaque massif teinté de son niveau
+
+P41.1.7.4 est découpée en quatre (PLAN) : la teinte des massifs (ici), leurs chiffres, le bandeau, le bandeau sans
+bulletin avec la nuit et le thème sombre.
+
+**Fait** : sous le zoom 12, la couche ne lit plus le relief. Chaque massif de la tuile est teinté à 25 % de la
+couleur de son niveau le plus fort de la journée (au-dessus et en dessous de l'altitude, tous versants), en gris
+sans bulletin valable ; ses limites, avec un autre massif ou avec le dehors, sont tracées en gris sombre (40, 40, 48)
+à 200 / 255 sur deux pixels de tuile, environ 1 dp, comme dans l'aperçu `10-massifs`. Le calcul reste en Kotlin : une
+couleur par massif et une comparaison de voisins, rien qui vaille le moteur natif.
+
+**Pas encore** : les chiffres au centre des massifs (P41.1.7.4.2) et le bandeau (P41.1.7.4.3) de l'aperçu `10`.
+Sans eux, la teinte est déjà celle de l'aperçu ; la comparaison sur capture se fera avec le bandeau.
+
+**Vérifié** :
+
+- `MassifTintTest` (2) : deux zones et le dehors, couleurs à 25 % et limites ; niveau le plus fort d'une zone.
+- `RiskTileInterceptorTest` : au zoom 10 autour de Chamonix, le Mont-Blanc (niveau 4) en rouge à 25 %, ses voisins
+  sans bulletin en gris, plus de 100 pixels de limite, rien hors des massifs, et aucune tuile d'altitude lue.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert (`ToolMap-debug-0.4.411.apk`) ;
+  `CI=true ./gradlew help` sans erreur de version.
+
+**Reste** : P41.1.7.4.2 à P41.1.7.4.4, P41.1.7.5, P41.1.8, P41.2, P41.1.9.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1 à P41.1.7.3, P41.1.7.4.1 (commit de cette section)
