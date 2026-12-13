@@ -2155,3 +2155,27 @@
 
 - **Date / statut** : 2026-12-13 — Accepté (réponse 3 d, § 3.7 et § 5.5).
 - **Décision** : ni l'heure ni le soleil n'allument ou n'éteignent le rouge : il reste tel que l'interrupteur « Mode nuit » du menu l'a laissé, d'un lancement à l'autre (`MapDisplaySettings.nightMode` et `nightKind`, « Tout en rouge » par défaut).
+
+## ADR-225 — Les illustrations du tuto hors de l'APK, publication fixe `tuto-1`, effacées après le tuto
+
+- **Date / statut** : 2026-12-13 — Accepté (P41.17.4, `docs/specs/first-launch.md` § 3.4 et § 8.2, réponse 10 c de l'utilisateur).
+- **Décision** : `TutorialAssets` (`:core`) donne le tag `tuto-1`, et pour chaque image son nom, sa taille et son SHA-256, écrits dans le code ; `TutorialDownloader` (`:data`) les prend dans l'ordre des étapes dans `cacheDir/tuto`, refuse une empreinte fausse (signalée comme bogue, `Problems.unexpected`), ne dit rien à l'utilisateur d'un échec réseau ou d'un fichier tronqué (signalés comme prévus), et efface le dossier à la fin du tuto, à « Passer le tuto » et à tout lancement qui ne montre pas le tuto (`TutorialLaunch.clearLeftovers`). La liste `TutorialAssets.published` reste vide tant que l'utilisateur n'a pas accepté les images refaites et donné son feu vert à la publication (pré-publication, `--latest=false`) : sans elle, le tuto passe à la bulle sans image (§ 3.4).
+- **Conséquences** : l'APK ne grossit pas ; un APK installé ne pouvant pas être modifié, seuls ces fichiers téléchargés peuvent s'effacer.
+- **Alternatives rejetées** : images dans l'APK (impossibles à effacer, réponse de l'utilisateur « auto suppressions ») ; téléchargement depuis la dernière publication (la recherche de mises à jour et `releases/latest` doivent garder l'APK).
+
+## ADR-226 — Le tuto après une première installation seulement
+
+- **Date / statut** : 2026-12-13 — Accepté (P41.17.1 et P41.17.2, § 3.5 et § 8.3, réponse 11 a).
+- **Décision** : `FirstLaunch.showTutorial(firstInstallTime, lastUpdateTime, welcomeSeen)` (`:core`) : vrai seulement quand les deux dates du paquet sont égales (une mise à jour change la seconde) et que `AppSettings.welcomeSeen` est faux ; `welcomeSeen` passe à vrai dès l'accueil. `TutorialLaunch` (`:app`) lit les dates par le `PackageManager` ; un paquet introuvable se signale comme prévu et ne montre pas le tuto.
+- **Conséquences** : un ancien fichier de réglages se relit avec `welcomeSeen = false`, mais ses dates de paquet diffèrent : aucun utilisateur existant ne voit le tuto ; une restauration de sauvegarde sur une installation neuve le montre une fois.
+
+## ADR-227 — Les cartes conseillées partent de la France, sans détection du pays
+
+- **Date / statut** : 2026-12-13 — Accepté (P41.17.1, § 3.3 et § 8.4, réponse 9 c).
+- **Décision** : `RecommendedMaps` (`:core`) donne la France d'office (« Rando été » d'abord) et une carte conseillée par pays de la liste « Changer » ; ni le réseau, ni la SIM, ni la langue ne choisissent le pays.
+
+## ADR-228 — Le guide « Où est quoi » dessiné par le code, avec les textes du tuto
+
+- **Date / statut** : 2026-12-13 — Accepté (P41.17.5, § 4 et § 8.5, réponses 15 a et 16 a).
+- **Décision** : `GuidePanel` (`:app`, `map/GuidePanel.kt`) reprend le panneau du menu (`ToolPanel`, lignes `MenuRow`, chevron) ; ses lignes viennent de `TutorialSteps.guide` (sans l'étape du rouge quand l'appareil ne l'a pas) et ses textes des chaînes `tuto_*` partagées avec le tuto ; il s'ouvre par la ligne « Guide des fonctions » de « Plus ». Toucher une ligne ferme le guide et ouvre le panneau de la fonction par l'état de navigation existant ; la mise en avant et la bulle viendront avec le tuto (P41.17.3, après l'aperçu en thème sombre).
+

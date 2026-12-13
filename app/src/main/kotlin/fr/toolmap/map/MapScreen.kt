@@ -143,6 +143,7 @@ import fr.toolmap.core.track.NameDates
 import fr.toolmap.core.track.TrackFormat
 import fr.toolmap.core.track.Waypoint
 import fr.toolmap.core.track.WaypointNames
+import fr.toolmap.core.tutorial.TutorialPanel
 import fr.toolmap.crash.CrashReporter
 import fr.toolmap.data.tiles.TileOutcome
 import fr.toolmap.data.tracks.ItemKind
@@ -169,6 +170,7 @@ import fr.toolmap.maps.MapsPage
 import fr.toolmap.maps.MapsRootActions
 import fr.toolmap.maps.MapsRootPanel
 import fr.toolmap.maps.MapsViewModel
+import fr.toolmap.maps.RootView
 import fr.toolmap.maps.SaveAreaOverlay
 import fr.toolmap.maps.SaveAreaPanel
 import fr.toolmap.maps.SaveAreaUi
@@ -387,6 +389,8 @@ fun MapScreen(
     val conditionsLayer = conditionsLayerId?.let { state.stack[it] }?.takeIf { mapsPage == MapsPage.CONDITIONS }
     var conditionsPanelHeight by remember { mutableIntStateOf(0) }
     var showMenu by remember { mutableStateOf(false) }
+    // « Guide », the page « Où est quoi » of « Plus » (P41.17.5), in the place of the menu.
+    var showGuide by remember { mutableStateOf(false) }
     // The positioning panel of the position button (P11.9): it closes like the main menu does.
     var showPositioning by remember { mutableStateOf(false) }
     // The tracks and waypoints panel of the flag (P14.3), and the quick menu of the centre point (F1, ADR-043).
@@ -400,6 +404,7 @@ fun MapScreen(
     LaunchedEffect(covered) {
         if (covered) {
             showMenu = false
+            showGuide = false
             showPositioning = false
             showTracks = false
             showSketches = false
@@ -1137,6 +1142,10 @@ fun MapScreen(
     val runMenuAction: (MenuAction) -> Unit = { action ->
         showMenu = false
         when (action) {
+            MenuAction.GUIDE -> {
+                showGuide = true
+            }
+
             MenuAction.WHATS_NEW -> {
                 whatsNew =
                     catchReported("map.whats_new.read") {
@@ -1268,6 +1277,7 @@ fun MapScreen(
             } - bottomClearance - barDp - 96.dp
         ).coerceAtLeast(160.dp)
     BackHandler(enabled = showMenu) { showMenu = false }
+    BackHandler(enabled = showGuide) { showGuide = false }
     BackHandler(enabled = showPositioning) { showPositioning = false }
     BackHandler(enabled = showTracks) { showTracks = false }
     BackHandler(enabled = showSketches) {
@@ -1286,7 +1296,8 @@ fun MapScreen(
     // were registered does not matter.
     BackHandler(
         enabled =
-            appSettings.confirmExit && !exitAsked && !showMenu && !showPositioning && !showTracks && !showSketches &&
+            appSettings.confirmExit && !exitAsked && !showMenu && !showGuide && !showPositioning && !showTracks &&
+                !showSketches &&
                 !sketchUi.active &&
                 !printUi.active && mapsPage != MapsPage.SAVE_AREA && mapsPage != MapsPage.ROOT &&
                 mapsPage != MapsPage.CONDITIONS && !locked &&
@@ -1508,7 +1519,8 @@ fun MapScreen(
         }
     }
     val barPanelOpen =
-        showMenu || showTracks || showSketches || showPositioning || (mapsPage == MapsPage.ROOT && !covered)
+        showMenu || showGuide || showTracks || showSketches || showPositioning ||
+            (mapsPage == MapsPage.ROOT && !covered)
     // The saved sketches on the map, again when the zoom makes one appear or disappear (thinner than a pixel, ADR-110).
     val sketchesThick by remember(savedSketches) {
         derivedStateOf {
@@ -1879,7 +1891,7 @@ fun MapScreen(
                                 tracksOpen = showTracks,
                                 positionOpen = showPositioning,
                                 mapsOpen = mapsPage == MapsPage.ROOT,
-                                menuOpen = showMenu,
+                                menuOpen = showMenu || showGuide,
                                 menuBadge = updateUi.available != null,
                                 onMenu = { showMenu = true },
                                 onMaps = {
@@ -1960,6 +1972,51 @@ fun MapScreen(
                     onCoordinates = onCoordinates,
                     onNightMode = { on -> vm.updateSettings { it.copy(maps = it.maps.copy(nightMode = on)) } },
                     maxHeight = menuMaxHeight,
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(bottom = bottomClearance + barDp + 12.dp)
+                            .onSizeChanged { barPanelHeight = it.height },
+                )
+            }
+        }
+        if (showGuide) {
+            Box(
+                modifier =
+                    Modifier.fillMaxSize().clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                    ) { showGuide = false },
+            )
+            Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
+                GuidePanel(
+                    maxHeight = menuMaxHeight,
+                    // The line's panel opens (P41.17.5); its highlight and its bubble come with the tutorial (P41.17.3).
+                    onStep = { step ->
+                        showGuide = false
+                        when (step.panel) {
+                            TutorialPanel.MENU, TutorialPanel.MENU_MORE -> {
+                                showMenu = true
+                            }
+
+                            TutorialPanel.POSITION -> {
+                                showPositioning = true
+                            }
+
+                            TutorialPanel.TRACKS -> {
+                                showTracks = true
+                            }
+
+                            TutorialPanel.FIRST_LAYER -> {
+                                maps.open(MapsPage.ROOT)
+                                // The first map of the stack, counted from the top (§ 3.1).
+                                state.stack.layers.lastOrNull()?.let { maps.show(RootView(it.id)) }
+                            }
+
+                            TutorialPanel.NONE -> {}
+                        }
+                    },
+                    onClose = { showGuide = false },
                     modifier =
                         Modifier
                             .align(Alignment.BottomStart)

@@ -145,6 +145,18 @@ class MainMenuPanelTest {
     }
 
     @Test
+    fun `Guide des fonctions stands under Nouveautes in Plus and opens the guide`() {
+        setContent()
+        rule.onNodeWithText("Plus").performClick()
+        val top = { text: String -> rule.onNodeWithText(text).fetchSemanticsNode().boundsInRoot.top }
+        assertTrue(top("Nouveautés") < top("Guide des fonctions"))
+        assertTrue(top("Guide des fonctions") < top("Signaler une erreur"))
+        rule.onNodeWithText("Impression, partage, altitude, croquis…").assertExists()
+        rule.onNodeWithText("Guide des fonctions").performScrollTo().performClick()
+        assertEquals(listOf(MenuAction.GUIDE), actions)
+    }
+
+    @Test
     fun `Back folds Plus before anything else`() {
         setContent()
         rule.onNodeWithText("Plus").performClick()

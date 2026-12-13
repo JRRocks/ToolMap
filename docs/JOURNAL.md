@@ -20,6 +20,23 @@
 
 ---
 
+## 2026-12-13 — Session code P41 interface (2) — [P41.17] Guide des fonctions dans « Plus », base du tuto du premier lancement
+- **Branche / commit** : `claude/amazing-wright-zbaqpk` (suite de l'entrée précédente) ; `.conception-privee` gardé.
+- **Objectif** : « Guide des fonctions », dans « Plus », montre où trouver l'impression, le partage, les cartes selon l'altitude, les couleurs, le croquis et le mode nuit rouge, et ouvre le bon panneau.
+- **Agent** : Claude (session cloud de codage lancée par la session maître).
+- **Copies** : 0.4.1000 et suivantes sur la branche de session, seule copie en avance.
+- **Réalisé** :
+  - P41.17.1 (`:core`) : `RecommendedMaps` (France d'office), `TutorialSteps` (six étapes, cinq sans le rouge, panneaux, cibles, illustrations), `TutorialAssets` (tag `tuto-1`, liste vide tant que les images ne sont pas acceptées), `FirstLaunch`, drapeau `AppSettings.welcomeSeen` ; tests `TutorialTest`.
+  - P41.17.2 (partie sans écran) : `TutorialLaunch` (première installation selon les dates du paquet, effacement au lancement de ce qu'un tuto interrompu a laissé) ; test Robolectric `TutorialLaunchTest`.
+  - P41.17.4 (partie sans image) : `TutorialDownloader` (`:data`) : fichiers pris dans l'ordre, taille et SHA-256 contrôlés, échecs signalés, dossier effacé ; tests `TutorialDownloaderTest` (`MockWebServer`).
+  - P41.17.5 : ligne « Guide des fonctions » sous « Nouveautés » dans « Plus », panneau « Guide » (aperçus `g-a`, `g-a-2`) ; une ligne ouvre le panneau de sa fonction ; textes `tuto_*` (espaces insécables) ; `ui-index.md` (P12) ; tests `GuidePanelTest`, `MainMenuPanelTest`.
+- **Décisions (ADR)** : ADR-225 (illustrations hors de l'APK, `tuto-1`), ADR-226 (première installation), ADR-227 (France d'office), ADR-228 (guide dessiné par le code).
+- **Tests / vérifications** : voir le rapport (`docs/previews/p41-interface/rapport.md`, § 24).
+- **Problèmes / dette technique** : l'accueil, la bulle et la mise en avant (P41.17.2, P41.17.3, et la mise en avant d'une ligne du guide) attendent l'aperçu en thème sombre demandé par la spécification (§ 3.2) ; la liste des pays de « Changer » n'a pas d'aperçu validé : question au rapport. Images et publication `tuto-1` : émulateur et accord de l'utilisateur.
+- **Prochaine étape recommandée** : réponse de l'utilisateur sur les aperçus sombres et la liste des pays, puis P41.17.3 ; essai du guide sur l'émulateur.
+
+---
+
 ## 2026-12-13 — Session code P41 interface (1) — [P41.16] Mode nuit rouge : tout l'écran en rouge, cartes en négatif
 - **Branche / commit** : `claude/amazing-wright-zbaqpk`, partie de `origin/claude/wonderful-sagan-hkhxqz` (conception validée) ; `.conception-privee` gardé (rien n'est publié). Plage de versions 0.4.1000 à 0.4.1099, ADR-220 à ADR-229 (consigne `docs/BRIEF-code-p41-interface.md` de la branche `conception/groupes-hierarchiques`).
 - **Objectif** : « Mode nuit » peut mettre tout l'écran en rouge sombre, cartes et menus compris, pour garder la vision de nuit ; « Carte sombre » reste au choix dans Réglages ▸ Affichage.
