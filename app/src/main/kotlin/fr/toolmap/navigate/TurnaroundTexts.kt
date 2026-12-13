@@ -187,13 +187,7 @@ class TurnaroundTexts(
                     }
                 }
             }
-        val note =
-            if (limit.fallback == LimitFallback.NO_RELIEF && limit.time != null) {
-                " " + res.getString(R.string.turn_no_relief_note, time(limit.time ?: 0L))
-            } else {
-                ""
-            }
-        return tone to line + note
+        return tone to listOfNotNull(line, noReliefNote(limit)).joinToString(" ")
     }
 
     /** « Il est 13:00 : faites demi-tour » and « En revenant maintenant, au départ vers 16:05. » (image 6). */
@@ -269,6 +263,90 @@ class TurnaroundTexts(
             is TurnaroundResult.TurnBefore -> r.turnBy
             is TurnaroundResult.ReachTarget -> r.leaveBy
             else -> null
+        }
+
+    /** The head of the sheet (image 7): « Demi-tour avant 13:00 pour rentrer au départ au soleil (jusqu'à 16:06), … ». */
+    fun header(state: TurnaroundState): String {
+        val r = state.result
+        val goal = reason(state.limit).trimEnd('.').replaceFirstChar { it.lowercase() }
+        return when (r) {
+            is TurnaroundResult.TurnBefore -> {
+                res.getString(R.string.turn_sheet_header_turn, time(r.turnBy), goal)
+            }
+
+            is TurnaroundResult.ReachTarget -> {
+                res.getString(R.string.turn_sheet_header_leave, time(r.leaveBy), goal)
+            }
+
+            is TurnaroundResult.TooLate -> {
+                res.getString(
+                    R.string.turn_too_late_body,
+                    time(r.homeIfNow),
+                    after(state.limit, r.homeIfNow),
+                )
+            }
+
+            is TurnaroundResult.Arrival -> {
+                band(state.copy(phase = TurnaroundPhase.LARGE, silenced = false))
+            }
+        }
+    }
+
+    /** « Rentrer avant » in the sheet: the source with its time, or why it fell back (§ 2.3). */
+    fun limitRow(limit: ReturnLimitResult): String {
+        val t = limit.time?.let(::time)
+        return when (limit.fallback) {
+            LimitFallback.NO_RELIEF -> {
+                res.getString(R.string.turn_limit_row_unknown)
+            }
+
+            LimitFallback.NO_SUN_TODAY -> {
+                res.getString(R.string.turn_limit_row_no_sun, t.orEmpty())
+            }
+
+            LimitFallback.SUN_ALREADY_GONE -> {
+                res.getString(R.string.turn_limit_row_gone, time(limit.sunGoneAt ?: 0L), t.orEmpty())
+            }
+
+            LimitFallback.POLAR_DAY -> {
+                res.getString(R.string.turn_limit_row_polar_day)
+            }
+
+            LimitFallback.POLAR_NIGHT -> {
+                res.getString(R.string.turn_limit_row_polar_night)
+            }
+
+            else -> {
+                when (limit.source) {
+                    LimitSource.LAST_SUN -> {
+                        res.getString(R.string.turn_limit_row_last_sun, t.orEmpty())
+                    }
+
+                    LimitSource.SUNSET -> {
+                        res.getString(R.string.turn_limit_row_sunset, t.orEmpty())
+                    }
+
+                    LimitSource.CIVIL_DUSK -> {
+                        res.getString(R.string.turn_limit_row_dusk, t.orEmpty())
+                    }
+
+                    LimitSource.CHOSEN, LimitSource.WATCHER -> {
+                        res.getString(
+                            R.string.turn_limit_row_chosen,
+                            t.orEmpty(),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    /** The amber note under the choices when the elevations around the start are missing (image 7b). */
+    fun noReliefNote(limit: ReturnLimitResult): String? =
+        if (limit.fallback == LimitFallback.NO_RELIEF && limit.time != null) {
+            res.getString(R.string.turn_no_relief_note, time(limit.time ?: 0L))
+        } else {
+            null
         }
 
     private fun TurnaroundResult.viaTarget(): Long? =

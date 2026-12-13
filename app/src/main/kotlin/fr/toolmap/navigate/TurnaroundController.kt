@@ -2,6 +2,7 @@ package fr.toolmap.navigate
 
 import fr.toolmap.core.problem.catchReported
 import fr.toolmap.core.route.RoutingProfiles
+import fr.toolmap.core.settings.AlertSettings
 import fr.toolmap.core.settings.AppSettings
 import fr.toolmap.core.sortie.Leg
 import fr.toolmap.core.sortie.PaceModel
@@ -17,6 +18,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.time.ZoneId
 
@@ -52,6 +56,19 @@ class TurnaroundController(
     /** The line of the start sheet (image 1c); `null` while the alert is off or there is no way yet. */
     val preview: StateFlow<TurnaroundState?> = mutablePreview.asStateFlow()
 
+    private val mutableSheet = MutableStateFlow(false)
+
+    /** « Détails » of a notification asked for the sheet « Heure de demi-tour »; the map opens it and consumes it. */
+    val sheetRequested: StateFlow<Boolean> = mutableSheet.asStateFlow()
+
+    fun requestSheet() {
+        mutableSheet.value = true
+    }
+
+    fun sheetShown() {
+        mutableSheet.value = false
+    }
+
     private var outing: TurnaroundOuting? = null
     private var outingTarget: Any? = null
 
@@ -65,7 +82,15 @@ class TurnaroundController(
         if (started) return
         started = true
         scope.launch {
-            goTo.collect { ui -> catchReported("sortie.turn.update") { onGoTo(ui) } }
+            // A choice of the sheet or of the settings counts at once, without waiting for the next 30 s.
+            var lastAlerts: AlertSettings? = null
+            goTo.combine(
+                settings.settings.map { it.alerts }.distinctUntilChanged(),
+            ) { ui, a -> ui to a }.collect { (ui, a) ->
+                if (lastAlerts != null && a != lastAlerts) lastAt = 0L
+                lastAlerts = a
+                catchReported("sortie.turn.update") { onGoTo(ui) }
+            }
         }
     }
 
@@ -140,6 +165,9 @@ class TurnaroundController(
 
     companion object {
         const val RECOMPUTE_MILLIS = 30_000L
+
+        /** The extra of the intent of « Détails »: open the sheet of the turnaround time. */
+        const val EXTRA_DETAILS = "fr.toolmap.TURN_DETAILS"
 
         /** On, on foot, by the ways (§ 2.4: no turnaround time for the bike and car profiles). */
         fun applies(

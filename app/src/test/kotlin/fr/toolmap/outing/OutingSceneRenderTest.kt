@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -101,7 +102,10 @@ import fr.toolmap.core.record.TrackActivity
 import fr.toolmap.core.route.GoToProgress
 import fr.toolmap.core.route.RoutingProfiles
 import fr.toolmap.core.settings.AppSettings
+import fr.toolmap.core.sortie.LimitFallback
 import fr.toolmap.core.sortie.LimitSource
+import fr.toolmap.core.sortie.Pace
+import fr.toolmap.core.sortie.PaceModel
 import fr.toolmap.core.sortie.ReturnLimitResult
 import fr.toolmap.core.sortie.ReturnMode
 import fr.toolmap.core.sortie.TurnaroundPhase
@@ -126,6 +130,8 @@ import fr.toolmap.maps.SaveAreaUi
 import fr.toolmap.navigate.GoToStartSheet
 import fr.toolmap.navigate.GoToUi
 import fr.toolmap.navigate.TargetHud
+import fr.toolmap.navigate.TurnChoices
+import fr.toolmap.navigate.TurnaroundSheetContent
 import fr.toolmap.navigate.TurnaroundUi
 import fr.toolmap.record.RecordStartDialog
 import fr.toolmap.record.RecordingUi
@@ -509,6 +515,117 @@ class OutingSceneRenderTest {
                 GestureStrip(MaterialTheme.colorScheme.surfaceContainerLow)
             }
         }
+    }
+
+    /** 7, code: the real sheet « Heure de demi-tour » over the map (P41.6.7). */
+    @Test
+    fun codeTurnSheet() =
+        shot("code-07-feuille-demi-tour", night = false) {
+            CodeTurnSheetScreen(turnUi(TurnaroundPhase.LARGE, tue(12, 5), tue(14, 28)))
+        }
+
+    /** 7b, code: without the altitudes around the start, the sunset and its note. */
+    @Test
+    fun codeTurnSheetWithoutRelief() =
+        shot("code-07b-feuille-sans-altitudes", night = false) {
+            val base = turnUi(TurnaroundPhase.LARGE, tue(12, 5), tue(14, 28))
+            val sunset =
+                ReturnLimitResult(
+                    deadline = tue(16, 48),
+                    time = tue(16, 48),
+                    source = LimitSource.SUNSET,
+                    requested = LimitSource.LAST_SUN,
+                    fallback = LimitFallback.NO_RELIEF,
+                    night = tue(17, 22),
+                )
+            val result =
+                TurnaroundResult.TurnBefore(
+                    targetArrival = tue(14, 12),
+                    turnBy = tue(13, 20),
+                    turnByExact = tue(13, 24),
+                    metersAhead = 1_900.0,
+                    elevation = 1_774.0,
+                    home = tue(16, 40),
+                    homeViaTarget = tue(18, 11),
+                )
+            CodeTurnSheetScreen(base.copy(state = base.state.copy(limit = sunset, result = result)))
+        }
+
+    @Composable
+    private fun CodeTurnSheetScreen(turn: TurnaroundUi) {
+        val pace =
+            PaceModel(
+                pace = Pace(4_200.0, 330.0, 480.0, 0.12),
+                learnedFrom = 8,
+                dayFactor = 1.15,
+            )
+        Box(Modifier.fillMaxSize()) {
+            MapScene(map("noon"), CAMERA, gps(1511.0), recording(178, 5_200.0), topInset = 24.dp) {
+                TargetHud(
+                    ui = goTo(tue(12, 5), "midi", 3_060.0, 421.0, 127),
+                    mapBearing = 0.0,
+                    onStop = {},
+                    onProfile = {},
+                    turn = turn,
+                )
+            }
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = SCRIM)))
+            StatusStrip("12:05", light = false, color = Color.Transparent)
+            Column(Modifier.align(Alignment.BottomCenter)) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    shadowElevation = 6.dp,
+                ) {
+                    Column {
+                        Box(
+                            Modifier
+                                .padding(top = 16.dp, bottom = 12.dp)
+                                .size(width = 32.dp, height = 4.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
+                                .align(Alignment.CenterHorizontally),
+                        )
+                        TurnaroundSheetContent(
+                            turn = turn,
+                            choices = TurnChoices(LimitSource.LAST_SUN, null, 0, false),
+                            pace = pace,
+                            onChange = {},
+                        )
+                    }
+                }
+                GestureStrip(MaterialTheme.colorScheme.surfaceContainerLow)
+            }
+        }
+    }
+
+    /** 9a and 9, code: the real « Réglages ▸ Alertes », the turnaround time off then on. */
+    @Test
+    fun codeAlertsOff() = codeAlerts("code-09a-reglages-coupee", on = false)
+
+    @Test
+    fun codeAlertsOn() = codeAlerts("code-09-reglages", on = true)
+
+    private fun codeAlerts(
+        name: String,
+        on: Boolean,
+    ) {
+        val out = folder()
+        val store = SettingsStore(File.createTempFile("settings", ".json").apply { delete() })
+        if (on) store.update { it.copy(alerts = it.alerts.copy(turnaroundEnabled = true)) }
+        val vm = SettingsViewModel(store)
+        vm.category = SettingsCategory.ALERTS
+        rule.setContent {
+            val settings: AppSettings by vm.settings.collectAsState()
+            ToolMapTheme(darkTheme = false) {
+                CompositionLocalProvider(LocalAppSettings provides settings, LocalFormats provides Formats(settings)) {
+                    Page("12:05") { SettingsScreen(vm = vm, onBack = {}, onOpenBackup = {}, onOpenMultiZoom = {}) }
+                }
+            }
+        }
+        rule.waitForIdle()
+        save(rule.onRoot().captureToImage(), out, name)
     }
 
     /** 8: « Réglages ▸ Alertes » as today, default settings. */

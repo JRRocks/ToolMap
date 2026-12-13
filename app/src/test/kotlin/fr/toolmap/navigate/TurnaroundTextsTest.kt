@@ -123,4 +123,17 @@ class TurnaroundTextsTest {
         )
         assertEquals("Vers X · 1 km", texts.background("Vers X · 1 km", null))
     }
+
+    @Test
+    fun `the sheet says where the time comes from`() {
+        assertEquals(
+            "Demi-tour avant 13:00 pour rentrer au départ au soleil (jusqu'à 16:06), par le même chemin et à votre allure.",
+            texts.header(state(TurnaroundPhase.LARGE, tue(14, 28))),
+        )
+        assertEquals("Le dernier soleil, derrière les crêtes · 16:06", texts.limitRow(lastSun))
+        val noRelief = lastSun.copy(source = LimitSource.SUNSET, fallback = LimitFallback.NO_RELIEF, time = tue(16, 48))
+        assertEquals("Le dernier soleil, derrière les crêtes · pas connu ici", texts.limitRow(noRelief))
+        assertEquals(true, texts.noReliefNote(noRelief)?.startsWith("Sans les altitudes autour du départ"))
+        assertEquals(null, texts.noReliefNote(lastSun))
+    }
 }

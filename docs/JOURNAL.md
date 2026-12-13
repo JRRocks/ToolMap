@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-13 — Session code p41-sortie — [P41.6.7] Feuille « Heure de demi-tour » et Réglages ▸ Alertes
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : donner la feuille « Heure de demi-tour » (d'où vient l'heure, frise des deux retours, Rentrer avant, Marge, Compter le retour, Votre allure) ouverte par la bande ou la notification, et l'interrupteur « Heure de demi-tour » (coupé d'office) avec « Rentrer avant » dans Réglages ▸ Alertes, selon les aperçus 7, 7b, 9a et 9 validés.
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.704 (c12553ac) ; pas de Drive ni de poste local.
+- **Réalisé** : `TurnaroundSheet` (frise générale : bornes selon l'heure, la nuit et les retours ; une barre en aller seulement, « Demi-tour maintenant » quand c'est trop tard), textes de la feuille dans `TurnaroundTexts` (en-tête, ligne de la limite et ses replis, note sans altitudes), réglages « Heure de demi-tour » et « Rentrer avant » (`TurnaroundSettings.kt`, horloge Material pour « Heure choisie »), icône `SettingsIcons.WbTwilight`, choix retenus dans `AlertSettings` et pris en compte tout de suite par `TurnaroundController`, « Détails » de la notification ouvre la feuille.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `TurnaroundTextsTest` (4 : en-tête, ligne de la limite, note sans altitudes en plus), `TurnaroundOutingTest` (anciens réglages lus coupés), rendus `codeTurnSheet`, `codeTurnSheetWithoutRelief`, `codeAlertsOff`, `codeAlertsOn` à côté des aperçus 7, 7b, 9a et 9 (`docs/previews/p41-sortie/code/`). Build et CI : rapport § 24.
+- **Problèmes / dette technique** : la fenêtre de l'horloge d'« Heure choisie » n'a pas d'aperçu (composant Material standard, au rapport) ; « au départ » au lieu de « au parking » (question du rapport § 23).
+- **Prochaine étape recommandée** : P41.7.2 (entrée « Revenir par le même chemin », pastille « Retour au départ »).
+
 ## 2026-12-13 — Session code p41-sortie — [P41.6.6] Heure de demi-tour pendant « Aller vers » : bande, bandeau, ligne de la feuille de départ, notifications
 - **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
 - **Objectif** : quand « Heure de demi-tour » est allumée, dire pendant « Aller vers » à pied l'heure à laquelle faire demi-tour pour rentrer à temps : bande grise, ambre puis rouge en bas de la pastille, bandeau « Il est 13:00 : faites demi-tour » avec « Continuer » et « Revenir par le même chemin », une notification par état, la ligne du retour dans la feuille de départ, selon les aperçus 1c, 3, 5a, 5b et 6 validés ; rien de tout cela quand elle est coupée (son état d'office).

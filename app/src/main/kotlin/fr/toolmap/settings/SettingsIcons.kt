@@ -56,6 +56,17 @@ object SettingsIcons {
         )
     }
 
+    /** The sun going down behind the horizon (« wb_twilight »): « Rentrer avant » the last sun or the sunset (P41.6.7). */
+    val WbTwilight: ImageVector by lazy {
+        icon(
+            "WbTwilight",
+            listOf(
+                "M16.95 8.66l2.12-2.12 1.41 1.41-2.12 2.12-1.41-1.41zM2 18h20v2H2v-2zm9-14h2v3h-2V4z" +
+                    "M3.54 7.93l1.41-1.41 2.12 2.12-1.41 1.41-2.12-2.12zM5 16h14c0-3.87-3.13-7-7-7s-7 3.13-7 7z",
+            ),
+        )
+    }
+
     val Terrain: ImageVector by lazy {
         icon(
             "Terrain",

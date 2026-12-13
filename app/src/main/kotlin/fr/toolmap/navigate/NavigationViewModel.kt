@@ -8,6 +8,7 @@ import fr.toolmap.core.geo.Guidance
 import fr.toolmap.core.geo.NavTarget
 import fr.toolmap.core.record.Fix
 import fr.toolmap.core.sortie.TurnaroundState
+import fr.toolmap.data.settings.SettingsStore
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -25,7 +26,27 @@ class NavigationViewModel
         private val goTo: GoToController,
         private val turnaround: TurnaroundController,
         private val alerts: AlertController,
+        private val settings: SettingsStore,
     ) : ViewModel() {
+        /** « Détails » of a notification asked for the sheet of the turnaround time. */
+        val turnSheetRequested: StateFlow<Boolean> = turnaround.sheetRequested
+
+        fun turnSheetShown() = turnaround.sheetShown()
+
+        /** A choice of the sheet « Heure de demi-tour », kept for the next outings. */
+        fun setTurnChoices(c: TurnChoices) =
+            settings.update {
+                it.copy(
+                    alerts =
+                        it.alerts.copy(
+                            turnaroundLimit = c.source,
+                            turnaroundChosenMinute = c.chosenMinute,
+                            turnaroundMarginMinutes = c.marginMinutes,
+                            turnaroundOneWay = c.oneWay,
+                        ),
+                )
+            }
+
         /** « Heure de demi-tour » during the walk (P41.6.6); `null` while it is off. */
         val turn: StateFlow<TurnaroundUi?> = turnaround.ui
 

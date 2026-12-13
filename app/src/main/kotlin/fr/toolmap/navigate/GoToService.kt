@@ -166,7 +166,7 @@ class GoToService : Service() {
             ),
         )
 
-    /** « Détails »: opens the app (the sheet of the turnaround time comes with P41.6.7). */
+    /** « Détails »: the sheet « Heure de demi-tour » over the map (P41.6.7). */
     private fun openAction(): NotificationCompat.Action =
         NotificationCompat.Action(
             0,
@@ -174,7 +174,9 @@ class GoToService : Service() {
             PendingIntent.getActivity(
                 this,
                 ACTION_DETAILS.hashCode(),
-                Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                Intent(this, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    .putExtra(TurnaroundController.EXTRA_DETAILS, true),
                 PendingIntent.FLAG_IMMUTABLE,
             ),
         )

@@ -96,6 +96,7 @@ import fr.toolmap.measure.MeasureViewModel
 import fr.toolmap.multizoom.MultiZoomScreen
 import fr.toolmap.multizoom.MultiZoomViewModel
 import fr.toolmap.navigate.NavigationViewModel
+import fr.toolmap.navigate.TurnaroundController
 import fr.toolmap.operation.OperationFeature
 import fr.toolmap.operation.OperationRequest
 import fr.toolmap.p2p.FileAuthStore
@@ -207,6 +208,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var walkPace: WalkPace
+
+    @Inject
+    lateinit var turnaround: TurnaroundController
 
     private val viewModel: MapViewModel by viewModels()
     private val downloadViewModel: DownloadViewModel by viewModels()
@@ -964,6 +968,8 @@ class MainActivity : ComponentActivity() {
         if (BuildConfig.PERF_INTENT && intent?.hasCategory(Intent.CATEGORY_BROWSABLE) != true && intent?.data == null) {
             PerfIntent.handle(intent, viewModel, zoneQueue)
         }
+        // « Détails » of a notification of the turnaround time (P41.6.7): the sheet « Heure de demi-tour ».
+        if (intent?.getBooleanExtra(TurnaroundController.EXTRA_DETAILS, false) == true) turnaround.requestSheet()
         val data = intent?.data
         EventLog.event("app.intent", "action" to intent?.action, "scheme" to data?.scheme)
         // An invitation to an operation (`toolmap://operation?d=…`, P39.8).

@@ -179,6 +179,8 @@ import fr.toolmap.measure.MeasureViewModel
 import fr.toolmap.navigate.GoToStartSheet
 import fr.toolmap.navigate.NavigationViewModel
 import fr.toolmap.navigate.TargetHud
+import fr.toolmap.navigate.TurnChoices
+import fr.toolmap.navigate.TurnaroundSheet
 import fr.toolmap.perf.MapPerfLog
 import fr.toolmap.print.PrintActions
 import fr.toolmap.print.PrintConfirmSheet
@@ -195,6 +197,7 @@ import fr.toolmap.print.PrintTrackActions
 import fr.toolmap.print.PrintUi
 import fr.toolmap.print.PrintViewModel
 import fr.toolmap.print.pageCorners
+import fr.toolmap.record.LocalWalkPace
 import fr.toolmap.record.RecordStartDialog
 import fr.toolmap.record.RecordingChip
 import fr.toolmap.record.RecordingRecoveryDialog
@@ -305,6 +308,14 @@ fun MapScreen(
     val goToUi by navigation.ui.collectAsStateWithLifecycle()
     val turnUi by navigation.turn.collectAsStateWithLifecycle()
     val turnPreview by navigation.turnPreview.collectAsStateWithLifecycle()
+    val turnSheetRequested by navigation.turnSheetRequested.collectAsStateWithLifecycle()
+    var turnSheet by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(turnSheetRequested) {
+        if (turnSheetRequested) {
+            turnSheet = true
+            navigation.turnSheetShown()
+        }
+    }
     val alertUi by alerts.ui.collectAsStateWithLifecycle()
     val altitudeStatus by altitude.status.collectAsStateWithLifecycle()
     var showAltitude by remember { mutableStateOf(false) }
@@ -1787,6 +1798,7 @@ fun MapScreen(
                                         navigation.choose(true, profile, goToUi.intervalMinutes)
                                     },
                                     turn = turnUi,
+                                    onTurnDetails = { turnSheet = true },
                                     onContinue = navigation::continueOuting,
                                     onReturn = { recordingUi.trackId?.let(navigation::returnSameWay) },
                                 )
@@ -2437,6 +2449,17 @@ fun MapScreen(
             )
         }
         // « Aller vers ce point » of a waypoint: the start sheet, the way drawn behind it (P30.3, variant C).
+        // « Heure de demi-tour » (P41.6.7): opened by the band or by « Détails » of a notification.
+        val turnShown = turnUi
+        if (turnSheet && turnShown != null) {
+            TurnaroundSheet(
+                turn = turnShown,
+                choices = TurnChoices.of(appSettings.alerts),
+                pace = LocalWalkPace.current,
+                onChange = navigation::setTurnChoices,
+                onDismiss = { turnSheet = false },
+            )
+        }
         if (goToUi.previewing) {
             GoToStartSheet(
                 ui = goToUi,

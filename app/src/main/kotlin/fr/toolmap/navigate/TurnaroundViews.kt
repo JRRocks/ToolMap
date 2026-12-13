@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -82,6 +83,7 @@ fun TurnSheetLine(
     tone: TurnTone,
     text: String,
     modifier: Modifier = Modifier,
+    icon: ImageVector = OperationIcons.HourglassTop,
 ) {
     val (background, content) = turnColors(tone)
     Row(
@@ -93,7 +95,7 @@ fun TurnSheetLine(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Icon(OperationIcons.HourglassTop, contentDescription = null, tint = content, modifier = Modifier.size(18.dp))
+        Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(18.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium, color = content)
     }
 }
