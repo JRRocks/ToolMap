@@ -201,7 +201,11 @@ fun AlertDialog(
     properties: DialogProperties = DialogProperties(),
 ) = M3AlertDialog(
     onDismissRequest = onDismissRequest,
-    confirmButton = confirmButton,
+    // Composed in the dialog's window: the red filter goes on it (P41.16).
+    confirmButton = {
+        RedNightWindow()
+        confirmButton()
+    },
     modifier = modifier,
     dismissButton = dismissButton,
     icon = icon,
@@ -234,5 +238,7 @@ fun DropdownMenu(
     containerColor = MaterialTheme.toolMap.popup,
     tonalElevation = 0.dp,
     shadowElevation = MenuDefaults.ShadowElevation,
-    content = content,
-)
+) {
+    RedNightWindow()
+    content()
+}

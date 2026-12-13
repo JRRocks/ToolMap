@@ -48,7 +48,6 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import fr.toolmap.R
@@ -61,6 +60,7 @@ import fr.toolmap.core.settings.AltitudeMode
 import fr.toolmap.core.state.CameraState
 import fr.toolmap.data.altitude.AltitudeStatus
 import fr.toolmap.ui.LocalFormats
+import fr.toolmap.ui.theme.Popup
 import fr.toolmap.ui.theme.minTouchTarget
 import fr.toolmap.ui.theme.toolMap
 import kotlinx.coroutines.delay

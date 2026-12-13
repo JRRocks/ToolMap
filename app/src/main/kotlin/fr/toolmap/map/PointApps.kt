@@ -34,6 +34,8 @@ fun pointApps(context: Context): List<PointApp> {
 /**
  * Hands the position to the default app [app] when it can open it. Otherwise the system asks which app to use, among the
  * apps that open `geo:` links and Waze when it is installed. [chooserTitle] and [noAppMessage] come from the composition.
+ * [showMessage], when given, shows [noAppMessage] in the app instead of a `Toast`, which the system draws out of the red
+ * of the red night (P41.16, `docs/specs/red-night-mode.md` § 3.4).
  */
 fun openPoint(
     context: Context,
@@ -42,6 +44,7 @@ fun openPoint(
     app: String?,
     chooserTitle: String,
     noAppMessage: String,
+    showMessage: ((String) -> Unit)? = null,
 ) {
     val pm = context.packageManager
     val direct = app?.let { pointIntent(it, lat, lon) }
@@ -52,7 +55,11 @@ fun openPoint(
     val generic = pointIntent(null, lat, lon)
     val waze = pointIntent(PointLinks.WAZE_PACKAGE, lat, lon).takeIf { it.resolveActivity(pm) != null }
     if (generic.resolveActivity(pm) == null && waze == null) {
-        Toast.makeText(context, noAppMessage, Toast.LENGTH_LONG).show()
+        if (showMessage != null) {
+            showMessage(noAppMessage)
+        } else {
+            Toast.makeText(context, noAppMessage, Toast.LENGTH_LONG).show()
+        }
         return
     }
     val chooser = Intent.createChooser(generic, chooserTitle)

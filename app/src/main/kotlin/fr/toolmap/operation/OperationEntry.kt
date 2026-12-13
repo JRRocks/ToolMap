@@ -29,7 +29,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
@@ -38,7 +37,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -77,6 +75,8 @@ import fr.toolmap.share.ShareIcons
 import fr.toolmap.ui.GroupBlock
 import fr.toolmap.ui.ToolMapTopBar
 import fr.toolmap.ui.screenInsets
+import fr.toolmap.ui.theme.AlertDialog
+import fr.toolmap.ui.theme.ModalBottomSheet
 import fr.toolmap.ui.theme.toolMap
 import kotlinx.coroutines.launch
 

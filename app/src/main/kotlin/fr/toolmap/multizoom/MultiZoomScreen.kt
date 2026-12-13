@@ -41,7 +41,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.Scaffold
@@ -76,6 +75,7 @@ import fr.toolmap.ui.groupedShape
 import fr.toolmap.ui.screenInsets
 import fr.toolmap.ui.theme.AlertDialog
 import fr.toolmap.ui.theme.DropdownMenu
+import fr.toolmap.ui.theme.ModalBottomSheet
 import fr.toolmap.ui.theme.OutlinedButton
 import fr.toolmap.ui.theme.Switch
 import fr.toolmap.ui.theme.TextButton

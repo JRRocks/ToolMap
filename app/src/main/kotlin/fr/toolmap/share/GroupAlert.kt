@@ -29,7 +29,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,6 +60,7 @@ import fr.toolmap.core.p2p.PeerFix
 import fr.toolmap.core.track.Geodesy
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.theme.AlertDialog
+import fr.toolmap.ui.theme.ModalBottomSheet
 import fr.toolmap.ui.theme.OutlinedButton
 import fr.toolmap.ui.theme.TextButton
 import kotlinx.coroutines.delay

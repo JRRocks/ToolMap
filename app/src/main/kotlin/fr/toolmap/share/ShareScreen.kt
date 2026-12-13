@@ -54,7 +54,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -130,6 +129,7 @@ import fr.toolmap.ui.screenInsets
 import fr.toolmap.ui.theme.AlertDialog
 import fr.toolmap.ui.theme.Button
 import fr.toolmap.ui.theme.DropdownMenu
+import fr.toolmap.ui.theme.ModalBottomSheet
 import fr.toolmap.ui.theme.OutlinedButton
 import fr.toolmap.ui.theme.Switch
 import fr.toolmap.ui.theme.TextButton
@@ -1542,7 +1542,7 @@ private fun ScanDialog(
             denied = !ok
         }
     LaunchedEffect(Unit) { if (!granted) launcher.launch(Manifest.permission.CAMERA) }
-    androidx.compose.ui.window.Dialog(
+    fr.toolmap.ui.theme.Dialog(
         onDismissRequest = onClose,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
     ) {
