@@ -6,9 +6,15 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import fr.toolmap.core.datalayer.DataArea
+import fr.toolmap.core.datalayer.DataCell
+import fr.toolmap.core.datalayer.DataGrid
+import fr.toolmap.core.datalayer.DataSet
+import fr.toolmap.core.download.ZoneJob
 import fr.toolmap.data.datasets.BiodivSportsClient
 import fr.toolmap.data.datasets.QuietZoneStore
 import fr.toolmap.data.datasets.QuietZones
+import fr.toolmap.data.download.ZoneJobStore
 import fr.toolmap.data.tiles.OfflineMode
 import okhttp3.OkHttpClient
 import java.io.File
@@ -23,14 +29,27 @@ object DataLayerModule {
     fun quietZones(
         @ApplicationContext context: Context,
         offline: OfflineMode,
+        jobs: ZoneJobStore,
     ): QuietZones {
         // Opened at the first use, off the main thread.
         val store by lazy { QuietZoneStore.open(File(context.filesDir, DATASETS)) }
         // Its own client: the tile client draws the zones (TileModule), it cannot be the one that fetches them.
-        return QuietZones(store = {
-            store
-        }, source = BiodivSportsClient(OkHttpClient()), isOffline = offline::isOffline)
+        return QuietZones(
+            store = { store },
+            source = BiodivSportsClient(OkHttpClient()),
+            isOffline = offline::isOffline,
+            keptCells = { keptCells(jobs.jobs.value, DataSet.QUIET_ZONES) },
+        )
     }
+
+    /** The cells of the saved zones that keep [set] with them (P41.13.3): their data stays as long as the zone. */
+    fun keptCells(
+        jobs: List<ZoneJob>,
+        set: DataSet,
+    ): Set<DataCell> =
+        jobs
+            .filter { set.key in it.request.dataSets }
+            .flatMapTo(HashSet()) { DataGrid.cellsOf(DataArea.boxOf(it.request.shape)) }
 
     const val DATASETS = "datasets"
 }

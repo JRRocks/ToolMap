@@ -1,6 +1,8 @@
 package fr.toolmap.maps
 
 import android.app.Application
+import fr.toolmap.core.datalayer.DataLayers
+import fr.toolmap.core.datalayer.DataSet
 import fr.toolmap.core.download.ZoneRequest
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.download.ZoomLimit
@@ -103,6 +105,7 @@ class MapsViewModelTest {
                 thumbnails = MapThumbnails(OkHttpClient(), repository),
                 settingsStore = settings,
                 jobStore = ZoneJobStore(File(root, "jobs")),
+                quietZones = offlineQuietZones(File(root, "datasets")),
             )
     }
 
@@ -334,6 +337,30 @@ class MapsViewModelTest {
         assertEquals(0..7, request.zooms)
         assertEquals(ui.selection.toShape(), request.shape)
         assertNotNull(request.createdAtMillis.takeIf { it > 0 })
+    }
+
+    @Test
+    fun `the quiet zones of the stack are offered under « Données » and kept with the zone (P41-13-3)`() {
+        build(listOf(osm) + DataLayers.sources)
+        vm.openSaveArea(visible, 8, stack("osm", DataSet.QUIET_ZONES.sourceId))
+        val row = vm.area.value!!.dataRows.single()
+        assertEquals(DataSet.QUIET_ZONES, row.set)
+        assertTrue(row.checked)
+        awaitEstimate()
+        // The service of the tests never answers: the row says so, the zone still keeps them once saved.
+        val deadline = System.currentTimeMillis() + AWAIT_MS
+        while (vm.area.value!!.dataFigures[DataSet.QUIET_ZONES] != DataAreaFigures.NoAnswer) {
+            check(System.currentTimeMillis() < deadline) { "no figures: ${vm.area.value}" }
+            scheduler.advanceTimeBy(SETTLE_MS)
+            scheduler.runCurrent()
+            Thread.sleep(POLL_MS)
+        }
+        assertNull(vm.saveArea("Zone test"))
+        assertEquals(listOf(DataSet.QUIET_ZONES.key), queued.last().dataSets)
+
+        vm.setDataChecked(DataSet.QUIET_ZONES, false)
+        assertNull(vm.saveArea("Zone test"))
+        assertEquals(emptyList(), queued.last().dataSets)
     }
 
     @Test

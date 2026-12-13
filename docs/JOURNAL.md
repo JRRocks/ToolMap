@@ -20,6 +20,23 @@
 
 ---
 
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.3] Les zones de quiétude gardées avec une zone enregistrée
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `13d5f91` (fin de P41.13.2). Commit de cette entrée.
+- **Objectif** : « Enregistrer une zone » garde aussi les zones de quiétude de la zone, avec leur ligne dans « Données » comme l'aperçu 10-enregistrer-zone-A, pour les avoir hors ligne.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - Panneau « Enregistrer une zone » : sous « Cartes », la ligne repliable « Données » (« Zones de quiétude de la faune · 1 sur 1 ») et une ligne cochée d'office par calque de données de la pile : « 4 zones · 9 Ko · Biodiv'Sports du 08/12/2026 » ou « Aucune zone ici · Biodiv'Sports du … ». Les zones de la zone sont demandées à Biodiv'Sports pendant le calcul (cases non demandées depuis un jour, jusqu'à 36 cases, ≈ 150 km de côté), puis comptées dans la base.
+  - Enregistrement : la demande de téléchargement garde les jeux cochés (`ZoneRequest.dataSets`) ; les cases de la zone ne sont plus oubliées après 7 jours tant que la zone existe (`QuietZones.keptCells`, tirées des téléchargements). Supprimer la zone les rend au cache.
+  - Le bouton « Enregistrer la zone » reste possible pour une zone dont les cartes sont déjà toutes stockées, quand une donnée est cochée.
+- **Écarts (dans le rapport)** : états non dessinés écrits sans aperçu : « Biodiv'Sports · calcul… », « Zone trop étendue pour Biodiv'Sports : zones non gardées », « Biodiv'Sports n'a pas répondu : nouvel essai à l'enregistrement ». La ligne « Données » est repliée d'office, comme « Cartes ». Le cadre compté est le rectangle autour de la zone (ou de la bande). Ne sont pas codés, faute d'aperçu validé : la date en couleur d'avertissement et « Mettre à jour » après 6 mois, « Pas de données ici : enregistrez la zone » hors ligne, la ligne « Données ouvertes » de « Stockage » (aperçus et questions dans le rapport).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew :core:test --tests '*DataAreaTest*'`, `:data:testDebugUnitTest --tests '*QuietZonesTest*'` (cases gardées après 7 jours, zone large, chiffres), `:app:testDebugUnitTest --tests '*SaveAreaDataTest*' --tests '*MapsViewModelTest*'` (ligne et états, jeux gardés à l'enregistrement, décochés) verts. `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (BUILD SUCCESSFUL, 0.4.505).
+- **Problèmes / dette technique** : réponse réelle de Biodiv'Sports toujours à voir sur l'émulateur (service injoignable du conteneur).
+- **Prochaine étape recommandée** : P41.12.2 (réseau mobile), P41.13.4 et P41.13.5 attendant leurs aperçus.
+
+---
+
 ## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.2] « Zones affichées » : la ligne de la fiche du calque et son panneau
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `9dcea2b` (fiche d'une zone). Commit de cette entrée (fin de P41.13.2).
 - **Objectif** : régler ce que montre le calque des zones de quiétude, comme les aperçus 08-fiche-calque-quietude et 08-zones-affichees : mois, pratiques, alerte ; légende et source ; crédit complet dans « Plus ▸ Détails ».

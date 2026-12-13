@@ -1734,6 +1734,17 @@
   <string name="sa_row_none">Aucune tuile à ces zooms</string>
   <string name="sa_row_waiting">Zooms %1$d à %2$d (sur %3$d) · calcul…</string>
   <string name="sa_row_unchecked">Non cochée</string>
+  <!-- « Données » of « Enregistrer une zone »: the data layers kept with the zone (P41.13.3, aperçu 10) -->
+  <string name="sa_data">Données</string>
+  <plurals name="sa_data_quiet">
+    <item quantity="one">%1$d zone · %2$s · Biodiv\'Sports du %3$s</item>
+    <item quantity="many">%1$d zones · %2$s · Biodiv\'Sports du %3$s</item>
+    <item quantity="other">%1$d zones · %2$s · Biodiv\'Sports du %3$s</item>
+  </plurals>
+  <string name="sa_data_quiet_none">Aucune zone ici · Biodiv\'Sports du %1$s</string>
+  <string name="sa_data_computing">Biodiv\'Sports · calcul…</string>
+  <string name="sa_data_too_wide">Zone trop étendue pour Biodiv\'Sports : zones non gardées</string>
+  <string name="sa_data_no_answer">Biodiv\'Sports n\'a pas répondu : nouvel essai à l\'enregistrement</string>
   <string name="sa_row_stored">Zooms %1$d à %2$d (sur %3$d) · %4$s à télécharger · %5$s · %6$s</string>
   <string name="sa_row_all_stored">Zooms %1$d à %2$d (sur %3$d) · déjà enregistrée</string>
   <!-- The elevation tiles the maps drawn in an elevation band need offline (P20) -->

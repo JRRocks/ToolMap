@@ -32,6 +32,16 @@ object DataLayerIcons {
         )
     }
 
+    /** « database »: the line « Données » of « Enregistrer une zone » (aperçu 10-enregistrer-zone-A). */
+    val Database: ImageVector by lazy {
+        icon(
+            "Database",
+            "M12,2C7.58,2 4,3.34 4,5v2c0,1.66 3.58,3 8,3s8,-1.34 8,-3V5c0,-1.66 -3.58,-3 -8,-3z" +
+                "M4,9.5v3c0,1.66 3.58,3 8,3s8,-1.34 8,-3v-3c-1.6,1.3 -4.6,2 -8,2s-6.4,-0.7 -8,-2z" +
+                "M4,15v4c0,1.66 3.58,3 8,3s8,-1.34 8,-3v-4c-1.6,1.3 -4.6,2 -8,2s-6.4,-0.7 -8,-2z",
+        )
+    }
+
     private fun icon(
         name: String,
         pathData: String,

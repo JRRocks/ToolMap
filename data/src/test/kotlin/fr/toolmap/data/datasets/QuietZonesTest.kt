@@ -129,6 +129,39 @@ class QuietZonesTest {
     }
 
     @Test
+    fun `the cells of a saved zone keep their zones past seven days`() {
+        val source = FakeSource(BiodivSportsParser.parseZones(zoneJson).zones)
+        val kept = DataGrid.cellsOf(area).toSet()
+        val zones = QuietZones({ store }, source, { offline }, { time }, keptCells = { kept })
+        zones.refresh(area)
+        time += 8 * QuietZones.DAY_MILLIS
+        zones.refresh(LonLatBox(2.30, 48.80, 2.35, 48.85))
+        assertEquals(listOf(101L), zones.zonesIn(area).map { it.id })
+        assertTrue(zones.dataTime(area) != null)
+    }
+
+    @Test
+    fun `a saved zone asks for more cells than the screen, then counts its zones and their weight`() {
+        val source = FakeSource(BiodivSportsParser.parseZones(zoneJson).zones)
+        val zones = zones(source)
+        // About 5 cells by 5: wider than the screen allows, within a saved zone.
+        val wide = LonLatBox(6.5, 45.7, 7.9, 46.6)
+        val cells = DataGrid.cellsOf(wide).size
+        assertTrue(cells > QuietZones.MAX_CELLS && cells <= QuietZones.MAX_AREA_CELLS)
+        assertNull(zones.figures(wide))
+        assertEquals(0, zones.refresh(wide))
+        assertEquals(cells, zones.refresh(wide, QuietZones.MAX_AREA_CELLS))
+        val figures = zones.figures(wide)!!
+        assertEquals(1, figures.zones)
+        assertTrue(figures.bytes > 200, "the feature of the zone: ${figures.bytes} bytes")
+        assertEquals(time, figures.dataTime)
+        // A place with no zone: none, but data.
+        val empty = LonLatBox(2.30, 48.80, 2.35, 48.85)
+        zones.refresh(empty)
+        assertEquals(0, zones.figures(empty)!!.zones)
+    }
+
+    @Test
     fun `the client asks every page of the rectangle with an identifying User-Agent`() {
         MockWebServer().use { server ->
             val page2 = server.url("/api/v2/sensitivearea/?page=2").toString()

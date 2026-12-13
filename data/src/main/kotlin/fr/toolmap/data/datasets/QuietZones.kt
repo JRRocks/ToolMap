@@ -14,6 +14,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
+/** The quiet zones a saved zone keeps: how many, what they weigh, when they were asked. */
+data class QuietAreaFigures(
+    val zones: Int,
+    val bytes: Long,
+    val dataTime: Long,
+)
+
 /** Where the zones come from: the service, or a fake one in the tests. */
 interface QuietZoneSource {
     /** Every zone of [cell], whatever its period. @throws IOException, [QuietFormatException] */
@@ -35,6 +42,8 @@ class QuietZones(
     private val source: QuietZoneSource,
     private val isOffline: () -> Boolean,
     private val now: () -> Long = System::currentTimeMillis,
+    /** The cells of the saved zones that keep the zones (P41.13.3, spec § 6): never forgotten after 7 days. */
+    private val keptCells: () -> Set<DataCell> = { emptySet() },
 ) {
     private val failedAt = ConcurrentHashMap<DataCell, Long>()
     private val changes = MutableStateFlow(0L)
@@ -46,12 +55,15 @@ class QuietZones(
     /**
      * Asks the service for the cells of [area] not asked for a day, unless offline or the area is too wide (zoomed out
      * on a whole country: nothing is asked, and nothing drawn there will need it before the user zooms in). Returns the
-     * number of cells stored.
+     * number of cells stored. A saved zone asks for its own cells with a wider [maxCells] (P41.13.3).
      */
-    fun refresh(area: LonLatBox): Int {
+    fun refresh(
+        area: LonLatBox,
+        maxCells: Int = MAX_CELLS,
+    ): Int {
         if (isOffline() || !area.isValid) return 0
         val cells = DataGrid.cellsOf(area)
-        if (cells.size > MAX_CELLS) return 0
+        if (cells.size > maxCells) return 0
         val time = now()
         var stored = 0
         val s = store()
@@ -73,7 +85,7 @@ class QuietZones(
         }
         if (stored > 0) {
             refreshPractices(s, time)
-            s.purge(before = time - CACHE_MILLIS)
+            s.purge(before = time - CACHE_MILLIS, keep = keptCells())
             changes.value = time
         }
         return stored
@@ -109,6 +121,17 @@ class QuietZones(
 
     fun practices(): List<QuietPractice> = store().practices()
 
+    /**
+     * What a zone to save over [area] keeps (« Enregistrer une zone », spec § 6): its zones and their weight, the date
+     * of the data, or `null` when a cell of [area] has none yet (the service was not reached).
+     */
+    fun figures(area: LonLatBox): QuietAreaFigures? {
+        val s = store()
+        val time = s.dataTime(DataGrid.cellsOf(area)) ?: return null
+        val (count, bytes) = s.weightIn(area)
+        return QuietAreaFigures(count, bytes, time)
+    }
+
     companion object {
         const val DAY_MILLIS = 24L * 3600 * 1000
         private const val RETRY_MILLIS = 3600L * 1000
@@ -117,5 +140,8 @@ class QuietZones(
 
         /** About two screens of a phone at zoom 9: wider, nothing is asked. */
         const val MAX_CELLS = 16
+
+        /** A saved zone: up to a département or two (≈ 150 km square); wider, its zones are not asked. */
+        const val MAX_AREA_CELLS = 36
     }
 }

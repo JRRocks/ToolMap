@@ -9,6 +9,11 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.toolmap.core.aqx.AqxWriter
+import fr.toolmap.core.datalayer.DataArea
+import fr.toolmap.core.datalayer.DataGrid
+import fr.toolmap.core.datalayer.DataLayers
+import fr.toolmap.core.datalayer.DataSet
+import fr.toolmap.core.datalayer.LonLatBox
 import fr.toolmap.core.download.ZoneJob
 import fr.toolmap.core.download.ZoneRequest
 import fr.toolmap.core.download.ZoneShape
@@ -30,6 +35,8 @@ import fr.toolmap.core.problem.catchReported
 import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.core.wizard.SourceIds
+import fr.toolmap.data.datasets.QuietAreaFigures
+import fr.toolmap.data.datasets.QuietZones
 import fr.toolmap.data.download.ZoneJobStore
 import fr.toolmap.data.elevation.SourceElevationTiles
 import fr.toolmap.data.settings.SettingsStore
@@ -105,6 +112,28 @@ data class AreaRow(
     val isElevation: Boolean get() = forMaps.isNotEmpty()
 }
 
+/** A data layer of the stack offered with the zone (« Données », P41.13.3, spec § 6): no zoom, checked by default. */
+data class DataAreaRow(
+    val set: DataSet,
+    val name: String,
+    val checked: Boolean = true,
+)
+
+/** What the data of one row would keep over the zone. */
+sealed interface DataAreaFigures {
+    data object Computing : DataAreaFigures
+
+    /** Wider than [QuietZones.MAX_AREA_CELLS]: its data are not asked. */
+    data object TooWide : DataAreaFigures
+
+    /** A cell of the zone has no data: the service was not reached. */
+    data object NoAnswer : DataAreaFigures
+
+    data class Quiet(
+        val figures: QuietAreaFigures,
+    ) : DataAreaFigures
+}
+
 /**
  * State of the "Select and save an area" mode. With a [corridor] (« Télécharger autour », P30.2), the zone is the band
  * around a track or a route instead of the rectangle; [selection] is then the rectangle around the band.
@@ -118,10 +147,18 @@ data class SaveAreaUi(
     val estimate: ZoneEstimate? = null,
     val estimating: Boolean = true,
     val corridor: AreaCorridor? = null,
+    /** The data layers of the stack (« Données », P41.13.3), and what each would keep. */
+    val dataRows: List<DataAreaRow> = emptyList(),
+    val dataFigures: Map<DataSet, DataAreaFigures> = emptyMap(),
 ) {
-    /** Something to fetch: a zone already stored in full has nothing left to save. */
+    /** Something to fetch: a zone already stored in full has nothing left to save, but for its data. */
     val canSave: Boolean
-        get() = estimate is ZoneEstimate.Ready && estimate.missing > 0 && rows.any { it.checked }
+        get() =
+            estimate is ZoneEstimate.Ready && rows.any { it.checked } &&
+                (estimate.missing > 0 || dataRows.any { it.checked })
+
+    /** The ground of the zone for its data: the rectangle around the zone or the band. */
+    val dataBox: LonLatBox get() = DataArea.boxOf(corridor?.toShape() ?: selection.toShape())
 }
 
 /** Why a save could not start. */
@@ -146,6 +183,7 @@ class MapsViewModel
         val thumbnails: MapThumbnails,
         private val settingsStore: SettingsStore,
         jobStore: ZoneJobStore,
+        private val quietZones: QuietZones,
     ) : ViewModel() {
         /** The zone downloads, newest first: their state on the « Hors ligne » page of the panel (P34). */
         val jobs: StateFlow<List<ZoneJob>> = jobStore.jobs
@@ -332,7 +370,65 @@ class MapsViewModel
                     .debounce(ESTIMATE_DEBOUNCE_MS)
                     .collect { input -> if (input != null) recompute(input) }
             }
+            viewModelScope.launch {
+                mutableArea
+                    .map { ui -> ui?.takeIf { row -> row.dataRows.any { it.set == DataSet.QUIET_ZONES } }?.dataBox }
+                    .distinctUntilChanged()
+                    .debounce(ESTIMATE_DEBOUNCE_MS)
+                    .collect { box -> if (box != null) recomputeQuiet(box) }
+            }
         }
+
+        /**
+         * The quiet zones of the zone (P41.13.3): asked to Biodiv'Sports for its cells not asked for a day, then
+         * counted; the zone will keep them once saved.
+         */
+        private suspend fun recomputeQuiet(box: LonLatBox) {
+            setDataFigures(box, DataAreaFigures.Computing)
+            val figures =
+                withContext(Dispatchers.IO) {
+                    if (DataGrid.cellsOf(box).size > QuietZones.MAX_AREA_CELLS) {
+                        DataAreaFigures.TooWide
+                    } else {
+                        quietZones.refresh(box, QuietZones.MAX_AREA_CELLS)
+                        quietZones.figures(box)?.let(DataAreaFigures::Quiet) ?: DataAreaFigures.NoAnswer
+                    }
+                }
+            setDataFigures(box, figures)
+        }
+
+        private fun setDataFigures(
+            box: LonLatBox,
+            figures: DataAreaFigures,
+        ) = mutableArea.update { ui ->
+            // The zone moved meanwhile: its own figures are on the way.
+            if (ui == null ||
+                ui.dataBox != box
+            ) {
+                ui
+            } else {
+                ui.copy(dataFigures = ui.dataFigures + (DataSet.QUIET_ZONES to figures))
+            }
+        }
+
+        /** Checks or unchecks the data layer [set] in « Données ». */
+        fun setDataChecked(
+            set: DataSet,
+            checked: Boolean,
+        ) = mutableArea.update { ui ->
+            ui?.copy(dataRows = ui.dataRows.map { if (it.set == set) it.copy(checked = checked) else it })
+        }
+
+        /** The data layers of [stack] that a zone keeps (only the quiet zones so far: the network comes with P41.12). */
+        private fun dataRows(stack: LayerStack): List<DataAreaRow> =
+            stack.layers
+                .mapNotNull { layer -> repository.find(layer.sourceId) }
+                .distinctBy { it.id }
+                .mapNotNull { source ->
+                    DataLayers.dataSetOf(source)?.takeIf {
+                        it == DataSet.QUIET_ZONES
+                    }?.let { DataAreaRow(it, source.name) }
+                }.asReversed()
 
         fun open(page: MapsPage) {
             if (page != MapsPage.SAVE_AREA) mutableArea.value = null
@@ -444,6 +540,7 @@ class MapsViewModel
                     rows = all,
                     maxZoom = ZoneStrips.defaultMax(tileZoom, EXTRA_ZOOMS, sliderMax),
                     sliderMax = sliderMax,
+                    dataRows = dataRows(stack),
                 )
             mutablePage.value = MapsPage.SAVE_AREA
             // The room left on the phone, beside the weight of the zone (P29.7).
@@ -472,6 +569,7 @@ class MapsViewModel
                     maxZoom = CORRIDOR_MAX_ZOOM.coerceAtMost(sliderMax),
                     sliderMax = sliderMax,
                     corridor = corridor,
+                    dataRows = dataRows(stack),
                 )
             mutablePage.value = MapsPage.SAVE_AREA
             refreshStorage()
@@ -575,9 +673,25 @@ class MapsViewModel
         fun saveArea(name: String): SaveRefusal? {
             val ui = mutableArea.value ?: return SaveRefusal.NOTHING
             val checked = ui.rows.filter { it.checked }
-            if (checked.isEmpty() || ui.estimate !is ZoneEstimate.Ready) return SaveRefusal.NOTHING
+            if (checked.isEmpty() || !ui.canSave) return SaveRefusal.NOTHING
             if (offlineMode.isOffline()) return SaveRefusal.OFFLINE
-            queue.start(request(ui.selection, checked, ui.maxZoom, name, ui.corridor))
+            val sets =
+                ui.dataRows
+                    .filter { it.checked && ui.dataFigures[it.set] != DataAreaFigures.TooWide }
+                    .map { it.set }
+            queue.start(
+                request(ui.selection, checked, ui.maxZoom, name, ui.corridor).copy(
+                    dataSets =
+                        sets.map {
+                            it.key
+                        },
+                ),
+            )
+            if (DataSet.QUIET_ZONES in sets) {
+                // Already asked by the figures, unless the service did not answer then.
+                val box = ui.dataBox
+                viewModelScope.launch(Dispatchers.IO) { quietZones.refresh(box, QuietZones.MAX_AREA_CELLS) }
+            }
             return null
         }
 

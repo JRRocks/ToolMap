@@ -125,6 +125,15 @@ class QuietZoneStore(
         return ids.mapNotNull(::zone)
     }
 
+    /** How many zones meet [box], and the size of their features in bytes (the weight of a saved zone). */
+    fun weightIn(box: LonLatBox): Pair<Int, Long> =
+        db
+            .rawQuery(
+                "SELECT COUNT(*), COALESCE(SUM(LENGTH(feature)), 0) FROM zones " +
+                    "WHERE west <= ? AND east >= ? AND south <= ? AND north >= ?",
+                arrayOf(box.east, box.west, box.north, box.south).map { it.toString() }.toTypedArray(),
+            ).use { c -> if (c.moveToFirst()) c.getInt(0) to c.getLong(1) else 0 to 0L }
+
     /** One zone, read from memory or from its feature; a feature that no longer reads is reported and left out. */
     fun zone(id: Long): QuietZone? {
         zones[id]?.let { return it }

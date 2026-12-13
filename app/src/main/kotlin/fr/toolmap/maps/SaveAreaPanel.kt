@@ -85,6 +85,7 @@ import fr.toolmap.core.route.AvoidZone
 import fr.toolmap.core.state.CameraState
 import fr.toolmap.core.track.PathSimplifier
 import fr.toolmap.core.track.TrackPoint
+import fr.toolmap.datalayers.SaveAreaData
 import fr.toolmap.download.SourceEstimate
 import fr.toolmap.download.ZoneEstimate
 import fr.toolmap.download.formatBytes
@@ -334,6 +335,7 @@ fun SaveAreaPanel(
                     }
                 }
             }
+            SaveAreaData(ui) { row, checked -> maps.setDataChecked(row.set, checked) }
             Button(
                 onClick = onSave,
                 enabled = ui.canSave && !ui.estimating,

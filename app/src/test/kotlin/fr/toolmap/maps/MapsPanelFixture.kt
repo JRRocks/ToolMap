@@ -85,6 +85,7 @@ class MapsPanelFixture(
             thumbnails = MapThumbnails(OkHttpClient(), repository),
             settingsStore = settings,
             jobStore = jobs,
+            quietZones = offlineQuietZones(File(root, "datasets-maps")),
         )
 
     val vm =
