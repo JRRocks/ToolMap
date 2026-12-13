@@ -1157,3 +1157,62 @@ Code prêt pour l'essai : P41.8.2, notification et rappels (165dcaa0)
 **Pour l'essai** : sur deux émulateurs du même groupe, confier une sortie de l'un à l'autre, avec un retour dans 3 min et une marge de 15 min. Voir chez le veilleur la notification, le bloc, puis le réveil dans la barre d'état. Ensuite, redémarrer le veilleur et vérifier que l'alarme est toujours réglée (essai laissé à la session maître).
 
 Code prêt pour l'essai : P41.8.3 (b2775b29)
+
+### 29. P41.8.4 codé : l'alarme du veilleur sonne, plein écran (2026-12-13)
+
+**Ce qui marche** :
+- à l'heure de retour plus la marge, sans « Je suis rentré » reçu, le téléphone du veilleur sonne : son d'alarme (canal « Alarme des sorties », usage alarme, vibration, passe le mode « Ne pas déranger » quand Android le permet), répété tant que personne n'y touche ;
+- écran verrouillé, l'écran d'alarme s'ouvre en plein écran (image 23) : « Pixel 7 n'est pas rentré », « Retour prévu 17:00 », la dernière position reçue et son âge, puis **Je m'en occupe** et **Reporter 30 min** ;
+- téléphone déverrouillé, la notification porte les mêmes boutons, plus **Sortie terminée** ;
+- « Je m'en occupe » coupe la sonnerie, dit au randonneur et aux autres que quelqu'un s'en occupe (état « s'en occupe »), et ouvre « Que faire » ;
+- « Reporter 30 min » coupe la sonnerie et la refait sonner 30 min plus tard ; rien n'est envoyé ;
+- « Sortie terminée », chez le randonneur ou chez le veilleur, coupe la sonnerie partout ;
+- sans l'autorisation du plein écran (Android 14 et plus), la notification sonne quand même, sans ouvrir l'écran.
+
+**Vérifié** :
+- tests : `WatchControllerTest` (sonne une fois à l'échéance, « Je m'en occupe », reporté) ; `OutingAlarmTest` (Robolectric : canal d'alarme, notification insistante avec ses actions, plein écran seulement s'il est permis) ;
+- rendu du vrai code à côté de l'aperçu validé : `code/23-apercu-code.png` ;
+- `./gradlew check assembleDebug` vert (0.4.711) ; CI : § 31.
+
+**Écarts** :
+- La carte de la dernière position, sur l'écran d'alarme, n'a pas de fond de carte : un point et l'itinéraire seulement. Recommandation : garder pour cette étape ; un fond de carte demanderait MapLibre dans un écran qui s'ouvre verrouillé.
+- Le mode silencieux et « Ne pas déranger » se vérifient sur un vrai téléphone : l'émulateur ne dit pas si le son passe.
+
+**Pour l'essai** : sur deux émulateurs, confier une sortie de 3 min avec 15 min de marge, verrouiller le veilleur et attendre l'alarme. Puis « Reporter 30 min », et « Je m'en occupe » à la sonnerie suivante.
+
+### 30. P41.8.5 codé : l'écran « Que faire » (2026-12-13)
+
+**Ce qui marche** :
+- après « Je m'en occupe », l'écran « Que faire » (image 25) : la dernière position reçue (âge, précision, altitude, batterie), « Prévu : … », une petite image de l'itinéraire, du départ et de la dernière position ;
+- « Appeler le 112 » et « Appeler Pixel 7 » ouvrent le composeur avec le numéro : ToolMap n'appelle personne lui-même, et ne demande ni `CALL_PHONE` ni l'accès aux contacts ;
+- « Quoi dire au 112 » : le texte de `RescueScript` rempli avec ce que le téléphone a reçu, et **Copier**.
+
+**Vérifié** :
+- tests : `WhatToDoTest` (3, Robolectric : textes avec et sans position ni numéro ; le manifeste ne demande ni `CALL_PHONE`, ni contacts, ni `USE_EXACT_ALARM`) ;
+- rendu du vrai code à côté de l'aperçu validé : `code/25-apercu-code.png` ;
+- `./gradlew check assembleDebug` vert (0.4.712) ; CI : § 31.
+
+**Écarts** :
+- Pas de fond de carte dans la petite image (même raison qu'au § 29).
+- Le nom de la cible (« la Pointe de la Combe ») ne voyage pas dans la sortie : le texte dit « le point 45.92370, 6.86940 ». Le départ s'écrit aussi en coordonnées (question « au départ » ou « au parking » du § 23).
+
+### 31. P41.8.6 codé : les autres membres sonnent 15 min après, position toutes les 5 min (2026-12-13)
+
+**Ce qui marche** :
+- quand « Si Galaxy A54 ne réagit pas » est allumé dans la feuille (image 20), les autres membres du groupe voient la sortie et leur téléphone sonne 15 min après celui du veilleur, avec le même écran d'alarme ;
+- « Je m'en occupe » ou « Sortie terminée » reçu avant annule leur alarme ; « Reporter 30 min » chez le veilleur la repousse d'autant ; elle est retenue après un redémarrage ;
+- quand « Ma position pendant la sortie » est allumé (choix 9 A), le téléphone du randonneur envoie sa position au groupe toutes les 5 min pendant la sortie, même si « Partager ma position » est coupé ; allumer le partage reprend son propre rythme ; la fin de la sortie arrête l'envoi.
+
+**Vérifié** :
+- tests : `WatchControllerTest` (les autres sonnent 15 min après ; pas après « Je m'en occupe » ; reporté) ; `OutingControllerTest` (position allumée au départ, éteinte à la fin) ; `ShareControllerTest` (un point toutes les 5 min partage coupé, rien après la fin) ;
+- `./gradlew check assembleDebug` vert (0.4.713) ;
+- CI 49140559456 (af24ed02) verte, contrôle sur émulateur compris (elle couvre P41.8.4, P41.8.5 et P41.8.6).
+
+**Écarts** :
+- **Un membre qui touche « Je m'en occupe »** écrit l'état « s'en occupe » à la place du veilleur (la trame n'a qu'une moitié pour la veille). Le randonneur voit « Galaxy A54 s'en occupe » même si c'est un autre membre. Recommandation : garder pour cette étape, et ajouter le nom de qui s'en occupe dans une prochaine version de la trame.
+- **Après un redémarrage du processus en arrière-plan** (Android a fermé ToolMap), Android ne rend pas au service le droit de position en arrière-plan : la position reprend à la prochaine ouverture de ToolMap. Le veilleur voit l'âge de la dernière position.
+- `MeshNodeOutingTest`, prévu au rapport § 6, est remplacé par `WatchControllerTest` et `ShareControllerTest`, qui passent par le même chemin.
+
+**Pour l'essai** : sur trois émulateurs du même groupe, confier une sortie avec « Si Galaxy A54 ne réagit pas » allumé, laisser sonner le veilleur sans toucher, et vérifier que le troisième sonne 15 min plus tard. Partage coupé chez le randonneur, vérifier qu'un point arrive chez le veilleur toutes les 5 min (essai laissé à la session maître).
+
+Code prêt pour l'essai : P41.8.4 (0ed92220), P41.8.5 (b1c20c75), P41.8.6 (af24ed02)
