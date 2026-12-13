@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -105,6 +106,7 @@ import fr.toolmap.core.datalayer.DataLegend
 import fr.toolmap.core.datalayer.DataSet
 import fr.toolmap.core.datalayer.LonLatBox
 import fr.toolmap.core.datalayer.NetworkParams
+import fr.toolmap.core.datalayer.QuietParams
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.geo.Bounds
 import fr.toolmap.core.geo.GridFigureLine
@@ -125,8 +127,10 @@ import fr.toolmap.core.p2p.PeerState
 import fr.toolmap.core.p2p.ShareGeoJson
 import fr.toolmap.core.print.CameraFit
 import fr.toolmap.core.print.PrintViewport
+import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.core.problem.catchReported
+import fr.toolmap.core.quiet.QuietZone
 import fr.toolmap.core.record.PositionTrail
 import fr.toolmap.core.record.RecorderProfile
 import fr.toolmap.core.record.RecorderState
@@ -155,6 +159,8 @@ import fr.toolmap.data.tracks.SavedSketch
 import fr.toolmap.data.tracks.TrackSelection
 import fr.toolmap.datalayers.LegendFacts
 import fr.toolmap.datalayers.LegendPanel
+import fr.toolmap.datalayers.QuietZoneFacts
+import fr.toolmap.datalayers.QuietZoneSheet
 import fr.toolmap.datalayers.simOperator
 import fr.toolmap.download.ZoneEstimate
 import fr.toolmap.download.formatBytes
@@ -497,6 +503,23 @@ fun MapScreen(
     val quietShown = legendSections.any { it.dataSet == DataSet.QUIET_ZONES }
     LaunchedEffect(quietShown, state.camera) {
         if (quietShown) controller.visibleArea()?.let { vm.refreshQuietZones(it.toBox()) }
+    }
+    // A tap on a quiet zone opens its sheet (spec § 3.4, § 5.3), with the settings of the top quiet layer.
+    var tappedZone by remember { mutableStateOf<Pair<QuietZone, QuietZoneFacts>?>(null) }
+    val quietParams = legendSections.firstOrNull { it.dataSet == DataSet.QUIET_ZONES }?.params
+    SideEffect {
+        controller.onDataTap = { lat, lon ->
+            if (quietParams != null) {
+                scope.launch {
+                    val zone = vm.quietZoneAt(lat, lon, quietParams) ?: return@launch
+                    val (names, time) = vm.quietFacts(lat, lon)
+                    val from = navPosition?.let { it.lat to it.lon } ?: controller.lastPosition()
+                    val month = QuietParams.month(quietParams) ?: LocalDate.now().monthValue
+                    val day = time?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() }
+                    tappedZone = zone to QuietZoneFacts(month, names, day, from)
+                }
+            }
+        }
     }
 
     // The style is rebuilt incrementally from the layer stack whenever the stack or the catalogue changes.
@@ -2197,6 +2220,21 @@ fun MapScreen(
                         .windowInsetsPadding(
                             WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
                         ).onSizeChanged { saveAreaPanelHeight = it.height },
+            )
+        }
+        tappedZone?.let { (zone, facts) ->
+            QuietZoneSheet(
+                zone = zone,
+                facts = facts,
+                onOpenPage = { page ->
+                    try {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(page)))
+                    } catch (e: ActivityNotFoundException) {
+                        // No browser on the phone: the menu does nothing.
+                        Problems.expected("donnees.quietude.page", e)
+                    }
+                },
+                onDismiss = { tappedZone = null },
             )
         }
         if (legendOpen && conditionsLayer == null && mapsPage != MapsPage.SAVE_AREA) {

@@ -107,4 +107,21 @@ class QuietZonesTest {
         assertEquals(listOf(chamonix), DataGrid.cellsOfTile(14, 8504, 5834))
         assertTrue(DataGrid.boxOf(chamonix).contains(6.87, 45.92))
     }
+
+    @Test
+    fun `the nearest point of the edge, from outside and from inside a hole`() {
+        val tetras = BiodivSportsParser.parseZones(sample()).zones[0].zone
+        // West of the square 6.86 to 6.88: the nearest point is on its west edge, at the same latitude.
+        val (lat, lon) = QuietGeometry.nearestEdge(tetras, 45.93, 6.85)!!
+        assertEquals(45.93, lat, 1e-9)
+        assertEquals(6.86, lon, 1e-9)
+        assertFalse(tetras.shape.contains(6.85, 45.93))
+        // In the hole (6.865 to 6.875): outside the zone, the nearest edge is the hole's.
+        assertFalse(tetras.shape.contains(6.866, 45.93))
+        assertEquals(6.865, QuietGeometry.nearestEdge(tetras, 45.93, 6.866)!!.second, 1e-9)
+        // Beyond a corner: the corner itself.
+        val corner = QuietGeometry.nearestEdge(tetras, 45.95, 6.89)!!
+        assertEquals(45.94, corner.first, 1e-9)
+        assertEquals(6.88, corner.second, 1e-9)
+    }
 }

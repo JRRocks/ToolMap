@@ -195,3 +195,51 @@ enum class QuietLook {
             }
     }
 }
+
+/** Where to go to reach a zone from outside (spec § 5.3): the nearest point of its edge. */
+object QuietGeometry {
+    private const val METERS_PER_DEGREE = 111_320.0
+
+    /**
+     * The point of the edge of [zone] nearest to [lat], [lon] (holes included), as latitude and longitude, or `null`
+     * for a zone without an edge. Computed on a local flat projection around the point: good to a few metres over
+     * tens of kilometres, which is what the sheet shows.
+     */
+    fun nearestEdge(
+        zone: QuietZone,
+        lat: Double,
+        lon: Double,
+    ): Pair<Double, Double>? {
+        val kx = METERS_PER_DEGREE * kotlin.math.cos(Math.toRadians(lat))
+        val ky = METERS_PER_DEGREE
+        var best = Double.MAX_VALUE
+        var bestLat = 0.0
+        var bestLon = 0.0
+        for (polygon in zone.shape.polygons) {
+            for (ring in polygon.rings) {
+                val n = ring.size
+                if (n < 2) continue
+                for (i in 0 until n) {
+                    val j = (i + 1) % n
+                    val ax = (ring.lon(i) - lon) * kx
+                    val ay = (ring.lat(i) - lat) * ky
+                    val bx = (ring.lon(j) - lon) * kx
+                    val by = (ring.lat(j) - lat) * ky
+                    val dx = bx - ax
+                    val dy = by - ay
+                    val len = dx * dx + dy * dy
+                    val t = if (len == 0.0) 0.0 else (-(ax * dx + ay * dy) / len).coerceIn(0.0, 1.0)
+                    val px = ax + t * dx
+                    val py = ay + t * dy
+                    val d = px * px + py * py
+                    if (d < best) {
+                        best = d
+                        bestLon = lon + px / kx
+                        bestLat = lat + py / ky
+                    }
+                }
+            }
+        }
+        return if (best == Double.MAX_VALUE) null else bestLat to bestLon
+    }
+}

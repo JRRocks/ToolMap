@@ -1246,3 +1246,53 @@ celles, simulées, des captures de l'émulateur.
 - Pas de code avant l'ordre de la session principale.
 
 Conception prête, choix reçus
+
+## 21. Codage (session `p41-couches`, branche `claude/epic-cannon-mlnbm6`), 2026-12-13
+
+Ordre de l'utilisateur relayé par la session maître : exécuter `docs/BRIEF-code-p41-couches.md`. Versions 0.4.500 et
+suivantes, ADR-170 et suivants. Chaque pas : un commit, `./gradlew spotlessApply` puis `./gradlew check assembleDebug`
+vert, push, run « CI » vert avec son contrôle sur émulateur.
+
+### 21.1 P41.12.1 et P41.13.1 (commits `3a3292f` et `9ef173d`, run CI vert du 2026-12-13)
+
+**Ce qui marche :**
+
+- ADR-170 : troisième favori fourni « Couverture » (remplace ADR-069 sur le nombre de favoris fournis) ; crédits
+  courts « Météo-France » et « Mapzen » confirmés d'après leurs licences (Licence Ouverte 2.0 des bulletins BERA ;
+  liste des fournisseurs d'altitudes de Mapzen dans « Détails »).
+- ADR-171 : les calques de données. « Réseau mobile » et « Zones de quiétude de la faune » sont dans « Cartes
+  disponibles ▸ Calques », groupe « Données ouvertes » juste avant « Autres cartes », sous-titre « ANFR · ARCEP ·
+  Biodiv'Sports · dessinées par ToolMap » ; ils s'ajoutent à la pile comme tout calque (le réseau en « Produit ») ;
+  leurs réglages vont dans la pile, les favoris (« réglages changés ») et l'adresse des tuiles ; leurs crédits
+  (« ANFR », « ARCEP », « Biodiv'Sports ») suivent la pile ; « Enregistrer une zone », « Téléchargements »,
+  « Stockage » et l'export AQX les laissent de côté (leur ligne « Données » : P41.12.6, P41.13.3).
+- Pastille « Légende » sous les boîtes dès qu'un calque de données est dessiné, et panneau « Légende » (une section par
+  calque, dans l'ordre de la pile) ; opérateur de la carte SIM pour le réseau ; « Pas encore calculé ici » tant que le
+  réseau n'a pas de données.
+- Zones de quiétude : client Biodiv'Sports (API v2 de Geotrek-admin, `period=ignore`, `page_size=1000`, toutes les
+  pages, `User-Agent` de ToolMap, seul le rectangle est envoyé), `datasets/quietude.db`, index par cases du zoom 10,
+  au plus une requête par case et par jour, une heure d'attente après un échec, rien hors ligne ni dézoomé sur tout un
+  pays, cache de 7 jours, pratiques tous les 30 jours ; échecs par `Problems.expected` ; date des données dans la
+  légende ; phrase de « Aide et à propos ▸ Vie privée et données » (spec § 5.5).
+
+**Vérifié :** tests JVM (`DataLayersTest`, `DataTileInterceptorTest`, `QuietZonesTest` de `:core` et de `:data`,
+`SourceRepositoryTest`) ; `./gradlew check assembleDebug` vert ; run CI 49104664806 vert : contrôle sur émulateur
+(API 34) des APK de release et de debug, ToolMap lancé au premier plan sans plantage ni ANR, moteur natif aux
+commandes ; textes de l'écran lus dans le journal du job (« Showing a Map created with MapLibre », boîtes, échelle,
+barre « Menu · Cartes · Traces et waypoints · Ma position ») : l'écran de départ est inchangé, sans calque de données,
+donc sans pastille. Le premier run (`3a3292f`) avait échoué avant tout test du code : Robolectric n'avait pas pu
+télécharger `android-all-instrumented` depuis Maven Central (branche neuve sans cache, huit sessions en parallèle) ;
+le run du commit suivant l'a fait.
+
+**Ce qui reste :** la fiche du calque n'a pas encore ses lignes « Réseau affiché » (P41.12.5) ni « Zones affichées »
+(fin de P41.13.2) ; l'impression refuse encore un niveau sans serveur (P41.12.5) ; la forme des réponses de
+Biodiv'Sports suit la documentation de Geotrek-admin, l'API n'étant pas joignable depuis le conteneur cloud : à
+vérifier sur l'émulateur (calque ajouté sur Chamonix, en ligne). Écart sans effet visible (ADR-171) : les tuiles des
+calques de données passent par l'hôte des cartes, pas par un hôte à part, pour que la fusion et le masque d'altitude
+s'y appliquent. Écart sans effet visible : la mise à jour redemande toute la case plutôt que `updated_after`, qui ne
+dirait pas les zones retirées par Biodiv'Sports.
+
+**Texte ajouté sans aperçu, à confirmer :** dans la fenêtre « Mettre à jour le favori », un calque de données dont les
+réglages ont changé est dit « réglages changés », sur le modèle de « couleurs changées ». Recommandation : le garder.
+
+Code prêt pour l'essai : P41.12.1, P41.13.1 (`9ef173d`)

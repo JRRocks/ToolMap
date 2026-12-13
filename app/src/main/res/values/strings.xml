@@ -2571,5 +2571,16 @@
   <string name="quiet_class_active">en vigueur</string>
   <string name="quiet_class_off">autre saison</string>
   <string name="quiet_class_rule">règle</string>
+  <string name="quiet_zone_kind">Zone de quiétude · %1$s</string>
+  <string name="quiet_zone_kind_rule">Zone de quiétude · règle</string>
+  <string name="quiet_zone_inside">Vous êtes dans cette zone</string>
+  <string name="quiet_zone_period">À préserver du %1$s au %2$s</string>
+  <string name="quiet_zone_period_and">%1$s et du %2$s au %3$s</string>
+  <string name="quiet_zone_all_year">À préserver toute l\'année</string>
+  <string name="quiet_zone_first_day">1er %1$s</string>
+  <string name="quiet_zone_entered_by">Saisie par %1$s, mise à jour le %2$s</string>
+  <string name="quiet_zone_updated">Mise à jour le %1$s</string>
+  <string name="quiet_zone_page">Page de la zone</string>
+  <string name="quiet_zone_current_month">%1$s, le mois affiché</string>
   <string name="quiet_source">Données Biodiv\'Sports du %1$s</string>
 </resources>

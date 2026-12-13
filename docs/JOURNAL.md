@@ -20,6 +20,23 @@
 
 ---
 
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.2] Fiche d'une zone de quiétude
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `c49a2c7` (zones dessinées). Commit de cette entrée (deuxième partie de P41.13.2).
+- **Objectif** : un appui sur une zone dessinée ouvre sa fiche, comme les aperçus 08-fiche-zone et 08-fiche-zone-menu.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - `MapController.onDataTap` : un appui sur aucun waypoint, trace ou membre demande la zone sous le doigt au calque des zones le plus haut de la pile (une zone en vigueur d'abord, puis une règle, puis une zone hors période ; les pratiques non gardées ne répondent pas).
+  - `QuietGeometry.nearestEdge` (`:core`) : le point du bord le plus proche (trous compris), sur une projection plane locale.
+  - `QuietZoneSheet` : feuille du bas d'un waypoint ; pastille verte (violette pour une règle) et pictogramme « pets », nom, « Zone de quiétude · <espèce> » ; distance et cap jusqu'au bord (la lecture de la fiche d'un waypoint, `BearingReading`, rendue partageable) ou « Vous êtes dans cette zone » ; « À préserver du 1er décembre au 30 juin » et la barre des douze mois (période en vert, mois affiché souligné) ; pratiques ; règles et recommandations sans HTML ; « Saisie par <structure>, mise à jour le <date> » ; « Données Biodiv'Sports du <date> » ; ⋮ « Page de la zone ». Ni « Aller vers ce point » ni tuiles.
+- **Écarts (dans le rapport)** : « Page de la zone » ouvre le lien que donne Biodiv'Sports pour la zone (`info_url`) ; sans lien, pas de ⋮ (l'adresse d'une page de zone sur biodiv-sports.fr n'a pas pu être vérifiée depuis le conteneur). Textes sans aperçu, tirés de la spec : « Zone de quiétude · règle » pour une zone réglementaire, « À préserver toute l'année », « … et du … au … » pour deux périodes, « Mise à jour le <date> » quand la structure manque.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew :core:test --tests '*Quiet*' :app:testDebugUnitTest --tests '*QuietZoneSheetTest*'` vert (bord le plus proche depuis l'extérieur, depuis un trou, au-delà d'un coin ; fiche : nom, espèce, période, mois affiché, pratiques, recommandation, structure et date, date des données, lecture depuis la position, pas d'« Aller vers ce point » ; « Vous êtes dans cette zone » ; ⋮ « Page de la zone » ; zone réglementaire sans page). `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert (BUILD SUCCESSFUL, 0.4.503). Run CI de `9ef173d` (P41.12.1 et P41.13.1) vert, contrôle sur émulateur compris : rapport § 21.1.
+- **Problèmes / dette technique** : la ligne « Zones affichées » de la fiche du calque et son panneau restent à faire (fin de P41.13.2).
+- **Prochaine étape recommandée** : ligne et panneau « Zones affichées » (fin de P41.13.2).
+
+---
+
 ## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.2] Zones de quiétude dessinées sur la carte
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `9ef173d` (P41.13.1). Commit de cette entrée (première partie de P41.13.2 ; les fiches suivent).
 - **Objectif** : le calque « Zones de quiétude de la faune » dessine les zones comme l'aperçu 07-quietude-carte-A : en vigueur au mois affiché, vert léger à points et contour plein ; hors période, contour gris pointillé ; zones réglementaires, hachures et contour violets, toujours.
