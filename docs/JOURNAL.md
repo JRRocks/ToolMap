@@ -21,7 +21,7 @@
 ---
 
 ## 2026-12-13 — Session 129 (suite) — [P41.3.2, P41.3.7] Baromètre : courbe immobile au démarrage, téléphone immobile ; scripts de l'émulateur sous Git Bash
-- **Branche / commit** : `claude/laughing-babbage-4z941r` (session cloud `p41-barometre`, `.conception-privee` gardé : la CI ne publie rien), après d3db83c (0.4.303). Copies : GitHub `claude/laughing-babbage-4z941r` 0.4.303 (d3db83c) = local, la plus haute, de référence ; `conception/groupes-hierarchiques` 0.4.293 (2429e6e), `main` 0.4.292 ; Drive pas joignable depuis le conteneur cloud.
+- **Branche / commit** : `claude/laughing-babbage-4z941r` (session cloud `p41-barometre`, `.conception-privee` gardé : la CI ne publie rien), après d3db83c (0.4.303) : 2dd880f (les scripts), puis 18f47ff (0.4.304, le baromètre). Copies : GitHub `claude/laughing-babbage-4z941r` 0.4.303 (d3db83c) = local, la plus haute, de référence ; `conception/groupes-hierarchiques` 0.4.293 (2429e6e), `main` 0.4.292 ; Drive pas joignable depuis le conteneur cloud.
 - **Objectif** : avec le capteur et la position constants, garder immobile la pression au niveau de la mer de la courbe : au retour sur la carte, le premier point attend que l'état soit connu ; et faire tourner les scripts de l'émulateur sous Git Bash.
 - **Agent** : Claude (session cloud `p41-barometre`, à la demande de la session principale « ToolMap (Master) », après son essai de 0.4.303 sur l'émulateur du poste).
 - **Réalisé** :
@@ -36,6 +36,7 @@
   - `./gradlew :core:test --tests 'fr.toolmap.core.weather.*' :data:testDebugUnitTest --tests 'fr.toolmap.data.weather.*' --tests '*AltitudeServiceTest*' :app:testDebugUnitTest --tests '*Weather*' --tests '*Barometer*' --tests '*Pressure*'` : vert (`:core` 85, `:data` 47, `:app` 42).
   - Scripts : `bash -n` sur les trois ; `winpath` sans `cygpath` (Linux) rend le chemin tel quel.
   - `./gradlew spotlessApply` seul, puis `LC_ALL=C.UTF-8 ./gradlew check assembleDebug` : **BUILD SUCCESSFUL in 7m 12s**, 2 540 tests, 105 ignorés (dont les 19 rendus, sans `-Ptoolmap.renders`), 0 échec (`:core` 1 428, `:data` 430, `:app` 638, `:p2p` 34, `:engine` 10) ; moteur natif compris ; 0.4.303 → **0.4.304** ; `ToolMap-debug-0.4.304.apk` (APK de debug, outil de conception, non publié). `CI=true ./gradlew help` : vert.
+  - CI de 18f47ff (run 49056327128) : verte en 31 min ; contrôle sur émulateur (API 34) : ni plantage ni ANR, moteur natif aux commandes ; `baro.sh` : 17 écrans du baromètre, l'alerte vérifiée, aucun avertissement ; avant l'histoire, `weather status` donne 2 points, `state=rest`, `level=1016.79` (comme au run de 03ecd3b), le premier 4 min après le lancement de l'APK de debug (1 min 30 au run de 03ecd3b). « Opération, bout en bout » (run 49056327139) : vert. APK de debug 0.4.304 : artefact `toolmap-debug-apk` du run.
 - **Problèmes / dette technique** :
   - Pas essayé sur l'émulateur du poste : l'écran verrouillé, le dépliage de la notification avec « Voir la courbe », le son et la vibration (P41.3.8, sur téléphone).
 - **Prochaine étape recommandée** : CI de cette poussée ; nouvel essai de la session principale sur l'émulateur du poste (rapport § 20.4 : `level=` immobile, `baro.sh` sous Git Bash, § 18.3) ; P41.3.8 sur un téléphone (utilisateur).

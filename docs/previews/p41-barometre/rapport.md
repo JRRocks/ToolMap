@@ -1140,18 +1140,26 @@ quels.
 
 ### 20.4 Ce qui est poussé
 
-- **Les scripts** (commit `[P41.3.7]`, sans changement de version : les scripts ne sont pas dans l'APK) : `baro.sh`,
-  `smoke.sh`, `operation-screens.sh`.
-- **Le baromètre** (commit `[P41.3.2]`, 0.4.304) : `WeatherBarometer` (le premier point après la reprise de l'écoute),
-  `WeatherBarometerStartTest`, les tests adaptés, la spec, le journal, le plan et ce rapport.
+- **Les scripts** (2dd880f, `[P41.3.7]`, sans changement de version : les scripts ne sont pas dans l'APK) :
+  `baro.sh`, `smoke.sh`, `operation-screens.sh`.
+- **Le baromètre** (18f47ff, `[P41.3.2]`, 0.4.304) : `WeatherBarometer` (le premier point après la reprise de
+  l'écoute), `WeatherBarometerStartTest`, les tests adaptés, la spec, le journal, le plan et ce rapport.
 - **Tests** : ceux du baromètre de `:core`, `:data` et `:app` sont verts (`:core` 85 dont `WeatherBarometerStartTest`
   5 et `WeatherBarometerPauseTest` 10, `:data` 47 dont `WeatherServiceTest` 9, `:app` 42) ; build complet
   (`./gradlew check assembleDebug`) vert : 2 540 tests, 0 échec, 105 ignorés ; 0.4.303 → 0.4.304, moteur natif
   compris ; `CI=true ./gradlew help` vert.
+
+**CI** : run 49056327128 de 18f47ff, vert en 31 min : compilation, tests, puis contrôle sur émulateur (API 34) :
+ToolMap lancé (APK de release, puis de debug), ni plantage ni ANR, moteur natif aux commandes ; `baro.sh` : 17 écrans
+du baromètre pris, l'alerte vérifiée, aucun avertissement. Avant l'histoire, `weather status` donne 2 points,
+`state=rest`, `level=1016.79`, comme au run de 03ecd3b ; le premier 4 min après le lancement de l'APK de debug (au
+run de 03ecd3b : 1 min 30 après) : il attend que l'état soit connu. « Opération, bout en bout » (run 49056327139) :
+vert, 101 écrans. L'APK de debug 0.4.304 est l'artefact `toolmap-debug-apk` du run 49056327128 (aucune release :
+`.conception-privee`).
 
 **À essayer sur l'émulateur du poste** : baromètre virtuel constant (875,50 hPa), position constante (1200 m, toutes
 les 2 s), téléphone immobile, même après un état pris ailleurs : le premier point 3 min après la première position,
 « au repos » (`state=rest`), aucun point « en marche » ; `level=` ne bouge pas de plus de 0,1 hPa en 10 min. Puis
 `bash tools/emulator/baro.sh` sous Git Bash, et le § 18.3.
 
-En attente de la CI : les deux corrections du § 20
+Code prêt pour l'essai : les deux corrections du § 20 (18f47ff)
