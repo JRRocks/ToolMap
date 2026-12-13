@@ -46,13 +46,17 @@ jobs:
           candidates=()
           [ -n "${ANFR_CSV_URL:-}" ] && candidates+=("$ANFR_CSV_URL")
           # data.anfr.fr is a CKAN portal (Data4Citizen): its resources say where the CSV is, and their id.
-          curl -fsSL --retry 3 'https://data.anfr.fr/d4c/api/3/action/package_show?id=observatoire_2g_3g_4g' \
+          curl -fsSL --retry 3 'https://data.anfr.fr/d4c/api/3/action/package_search?q=observatoire&rows=20' \
             -o work/package.json || echo '{}' > work/package.json
-          jq -r '.result.resources[]? | "ANFR resource: \(.id) · \(.format) · \(.name) · \(.url)"' work/package.json || true
-          for id in $(jq -r '.result.resources[]? | select((.format // "" | ascii_downcase) | test("csv|7z|zip")) | .id' work/package.json); do
+          jq -r '.result.results[]? | "ANFR data set: \(.name) · \(.title)"' work/package.json || true
+          jq -r '.result.results[]? | select((.name + " " + .title) | test("observatoire"; "i")) | .resources[]?
+            | "ANFR resource: \(.id) · \(.format) · \(.name) · \(.url)"' work/package.json || true
+          resources='.result.results[]? | select((.name + " " + .title) | test("observatoire"; "i")) | .resources[]?
+            | select((.format // "" | ascii_downcase) | test("csv|7z|zip"))'
+          for id in $(jq -r "$resources | .id" work/package.json); do
             candidates+=("https://data.anfr.fr/d4c/api/records/1.0/download/?resource_id=$id&format=csv")
           done
-          for url in $(jq -r '.result.resources[]? | select((.format // "" | ascii_downcase) | test("csv|7z|zip")) | .url' work/package.json); do
+          for url in $(jq -r "$resources | .url" work/package.json); do
             candidates+=("$url")
           done
           candidates+=(
