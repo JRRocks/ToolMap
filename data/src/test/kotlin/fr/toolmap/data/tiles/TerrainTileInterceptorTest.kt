@@ -232,10 +232,22 @@ class TerrainTileInterceptorTest {
     }
 
     @Test
+    fun `with the contours shipped in the app, Chamonix is out of Switzerland and in France`() {
+        server.enqueue(MockResponse().setBody(Buffer().write(png)).addHeader("Content-Type", "image/png"))
+        val masker = PlaneMasker(30.0)
+        assertEquals(404, code(masker, "zone=c:CHE,in"))
+        assertEquals(0, server.requestCount)
+        assertEquals(200, code(masker, "zone=c:FRA,in"))
+        assertEquals(0, masker.cut)
+        assertEquals(1, server.requestCount)
+        assertTrue(masker.asked.isEmpty())
+    }
+
+    @Test
     fun `a zone whose contour is unknown here is left aside, the tile drawn whole`() {
         server.enqueue(MockResponse().setBody(Buffer().write(png)).addHeader("Content-Type", "image/png"))
         val masker = PlaneMasker(30.0)
-        assertEquals(200, code(masker, "zone=c:ITA,in", switzerland(west = 128.0)))
+        assertEquals(200, code(masker, "zone=c:XXX,in", switzerland(west = 128.0)))
         assertEquals(0, masker.cut)
         assertEquals(1, server.requestCount)
     }

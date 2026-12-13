@@ -991,6 +991,14 @@ Retenu : le monde à 100 m dans l'APK (l'Europe seule, B, non retenue) (2 Mo, �
 de 100 m vaut 15 pixels au zoom 14 : sur une frontière de crête, on peut voir la carte voisine sur une bande étroite.
 La partie maritime des pays (eaux territoriales) est sans effet en montagne.
 
+> **Codé (P41.2.2, 2026-12-13)** : `core/src/main/resources/countries-100m.bin` (écrit par
+> `tools/p41-pente/countries.py`) : 250 pays, 556 886 points, **1 980 044 octets** (déjà compressés : autant dans
+> l'APK), un bloc gzip par pays ; `CountryMap` lit l'index, puis le seul contour d'un pays qu'une zone nomme (les
+> quatre pays des Alpes en ≈ 4 ms sur la machine de build). France et Italie se raccordent sans couture le long du
+> Mont-Blanc. La mention dans « À propos » attend la validation de l'aperçu
+> `docs/previews/p41-pente-zone/rendus/55-a-propos-credits.png` (rapport, § 55) ; celle de l'onglet Pays vient avec
+> la feuille (P41.2.3).
+
 ### 6.3 Le calcul
 
 - Le contour choisi est découpé une fois en **cases de zoom 8** (≈ 100 km) à sa première utilisation ; les morceaux

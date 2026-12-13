@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.2.2] Contours des pays dans l'APK
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : une carte peut être limitée à un pays (ou à plusieurs), ou montrée partout sauf là, sans téléchargement ni serveur.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `core/src/main/resources/countries-100m.bin` : 250 pays à 100 m dérivés d'OpenStreetMap (ODbL), 1 980 044 octets, un bloc gzip par pays ; écrit par `tools/p41-pente/countries.py`.
+  - `:core` `CountryMap` : l'index lu une fois, le contour d'un pays lu la première fois qu'une zone le nomme ; `ZoneAreas` s'en sert par défaut.
+  - Mention « © contributeurs OpenStreetMap (ODbL) » dans « À propos » : aperçu `docs/previews/p41-pente-zone/rendus/55-a-propos-credits.png`, en attente de validation (rien de visible n'est codé).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `CountryMapTest` (5/0 : 250 pays ; Berne dans la Suisse, Chamonix et Paris dehors, Genève traversée ; France et Italie sans couture le long du Mont-Blanc ; fichier absent ou abîmé ; pays des Alpes lus en ≈ 4 ms), `TerrainTileInterceptorTest` (10/0, dont Chamonix hors de la Suisse et dans la France avec les vrais contours) ; `./gradlew check assembleDebug` : rapport § 55.
+- **Problèmes / dette technique** : la mention dans « À propos » attend la réponse à la question du rapport § 55.
+- **Prochaine étape recommandée** : P41.2.3.
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.2.1] Zone d'un calque dans le moteur des tuiles
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : un calque ne s'affiche que dans une zone (pays, massif, zone de Croquis) ou en dehors ; rien n'est téléchargé hors de sa zone.

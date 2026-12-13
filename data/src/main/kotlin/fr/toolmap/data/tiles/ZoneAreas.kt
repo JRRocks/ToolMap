@@ -2,6 +2,7 @@ package fr.toolmap.data.tiles
 
 import fr.toolmap.core.avalanche.MassifMap
 import fr.toolmap.core.problem.Problems
+import fr.toolmap.core.zone.CountryMap
 import fr.toolmap.core.zone.ZoneArea
 import fr.toolmap.core.zone.ZoneForms
 import fr.toolmap.core.zone.ZoneKind
@@ -11,12 +12,12 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The contours behind the zones of the tile URLs (P41.2, spec § 6): the massifs of the bulletins, the countries
- * ([countries], the contours shipped with the app, P41.2.2) and the Croquis zones of the layers on screen
+ * ([countries], the contours shipped with the app: [CountryMap.WORLD], P41.2.2) and the Croquis zones of the layers on screen
  * ([ZoneForms]). Each zone is cut once, and kept while it is in use.
  */
 class ZoneAreas(
     private val massifs: () -> MassifMap = { MassifMap.FRANCE },
-    private val countries: (String) -> ZoneShape? = { null },
+    private val countries: (String) -> ZoneShape? = { CountryMap.WORLD.shape(it) },
 ) {
     private val areas = ConcurrentHashMap<ZoneRef, ZoneArea>()
     private val reported = ConcurrentHashMap.newKeySet<String>()

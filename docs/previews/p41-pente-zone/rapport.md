@@ -2489,3 +2489,45 @@ conditions de terrain s'il y en a.
   erreur de version.
 
 Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1, réponse « Pente 22 » (commit de cette section)
+
+## 55. Code, 2026-12-13 : P41.2.2, contours des pays dans l'APK
+
+**Fait** : les contours des 250 pays du monde à 100 m, dérivés d'OpenStreetMap (paquet `@geo-maps/countries-maritime-100m`
+0.6.0, réponse a de la question 11), sont dans l'APK : `core/src/main/resources/countries-100m.bin`, écrit par
+`tools/p41-pente/countries.py`, un bloc compressé par pays. Seul l'index est lu d'abord ; le contour d'un pays est lu
+la première fois qu'une zone le nomme, puis gardé. Le moteur des tuiles (P41.2.1) s'en sert : une carte limitée à la
+Suisse ne télécharge rien au-dessus de Chamonix, une carte limitée à la France la montre telle quelle. Rien de
+visible encore : on choisit un pays dans la feuille « Zone du calque » (P41.2.3).
+
+**Poids** : 1 980 044 octets (1,98 Mo, la spec en prévoyait 2,0), déjà compressés : autant dans l'APK.
+APK de debug : 85 575 572 octets contre 83 579 012 au commit précédent (0.4.430), **+1 996 560 octets (+2,4 %)**,
+le fichier rangé tel quel à la racine de l'APK.
+
+**Écart, sans question** : en montagne, la frontière de deux pays de ce paquet se raccorde sans couture : France et
+Italie cochées ensemble couvrent chaque pixel des tuiles du Mont-Blanc, du Petit-Saint-Bernard et du Mont-Cenis.
+
+**Question pour l'utilisateur, non bloquante** (rien de visible n'est codé en attendant ; recommandation : les deux
+lignes) : la licence ODbL demande la mention « © contributeurs OpenStreetMap (ODbL) » partout où les contours sont
+fournis. La spec la place dans « À propos » (§ 6.2) sans montrer la ligne. Aperçu
+`rendus/55-a-propos-credits.png` (« Aide et à propos », partie « Cartes et données » : à gauche aujourd'hui, à droite
+proposé ; rendu par le code de l'application, `AboutRenderTest`) : deux lignes de plus en fin de liste,
+« Contours des pays » (« © contributeurs OpenStreetMap (ODbL), paquet geo-maps à 100 m ») et « Massifs des bulletins »
+(« EAWS (CC0) » : les contours des massifs de P41.1.7.1, sous CC0, n'exigent rien, mais la liste nomme ses sources).
+- **a (recommandé)** : les deux lignes, comme l'aperçu ;
+- **b** : « Contours des pays » seule ;
+- **c** : autre texte, à donner.
+En attendant, l'APK de debug de la CI contient les contours sans la mention ; cette branche ne publie aucune release.
+La mention sous l'onglet Pays de la feuille vient avec elle (P41.2.3, aperçu `12-zone-pays` validé).
+
+**Vérifié** :
+
+- `CountryMapTest` (5/0) : 250 pays dont ceux des Alpes ; un contour lu une fois ; carte limitée à la Suisse entière
+  à Berne, absente à Chamonix et à Paris, traversée à l'aéroport de Genève, l'inverse pour « Partout sauf » ; France
+  et Italie sans couture ; fichier absent ou abîmé : aucun pays, signalé (`Problems`), sans plantage ; France, Suisse,
+  Italie et Autriche lues en ≈ 4 ms sur la machine de build.
+- `TerrainTileInterceptorTest` (10/0) : avec les contours de l'APK, sur la tuile de Chamonix, « Suisse » renvoie 404
+  sans rien lire ni télécharger, « France » sert la tuile telle quelle, sans découpe ni altitude.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
+  erreur de version.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1, P41.2.2 sans la mention de « À propos », réponse « Pente 22 » (commit de cette section)
