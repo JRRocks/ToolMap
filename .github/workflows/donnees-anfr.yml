@@ -1,7 +1,7 @@
 name: Données ANFR
 
 # The France file of the mobile antennas (P41.12.2, spec docs/specs/calques-donnees.md § 2.1, ADR-172): each month, the
-# CSV of the ANFR observatory becomes antennes-france.tsv.gz (tools/data/anfr_compact.py), published as the release
+# ANFR observatory (tools/data/anfr_fetch.py) becomes antennes-france.tsv.gz (tools/data/anfr_compact.py), published as the release
 # donnees-anfr-<date>. The app downloads the newest of these releases once, then each month. These releases are never
 # deleted by the clean-up of the CI (it only deletes android-<version>), and never become the « latest » release, which
 # « Partager l'app » links to (ADR-137).
@@ -16,6 +16,7 @@ on:
     paths:
       - .github/workflows/donnees-anfr.yml
       - tools/data/anfr_compact.py
+      - tools/data/anfr_fetch.py
 
 permissions:
   contents: write
@@ -36,65 +37,20 @@ jobs:
       - name: Tests of the script
         run: python3 -I -m unittest discover -s tools/data/test -v
 
-      - name: Download the CSV of the ANFR observatory
+      - name: Download the ANFR observatory
         env:
-          # A repository variable can name the file when the ANFR moves it.
+          # A repository variable can name a CSV file instead, if the portal changes.
           ANFR_CSV_URL: ${{ vars.ANFR_CSV_URL }}
         run: |
-          set -u
           mkdir -p work
-          candidates=()
-          [ -n "${ANFR_CSV_URL:-}" ] && candidates+=("$ANFR_CSV_URL")
-          # data.anfr.fr is a CKAN portal (Data4Citizen): its resources say where the CSV is, and their id.
-          curl -fsSL --retry 3 'https://data.anfr.fr/d4c/api/3/action/package_search?q=observatoire&rows=20' \
-            -o work/package.json || echo '{}' > work/package.json
-          echo "package_search: $(head -c 400 work/package.json)"
-          echo "search: $(curl -sSL --max-time 60 'https://data.anfr.fr/d4c/api/records/1.0/search/?dataset=observatoire_2g_3g_4g&rows=1' | head -c 1200)"
-          echo "api/3: $(curl -sSL --max-time 60 'https://data.anfr.fr/api/3/action/package_show?id=observatoire_2g_3g_4g' | head -c 600)"
-          echo "d4c/api/3 show: $(curl -sSL --max-time 60 'https://data.anfr.fr/d4c/api/3/action/package_show?id=observatoire_2g_3g_4g' | head -c 600)"
-          jq -r '.result.results[]? | "ANFR data set: \(.name) · \(.title)"' work/package.json || true
-          jq -r '.result.results[]? | select((.name + " " + .title) | test("observatoire"; "i")) | .resources[]?
-            | "ANFR resource: \(.id) · \(.format) · \(.name) · \(.url)"' work/package.json || true
-          resources='.result.results[]? | select((.name + " " + .title) | test("observatoire"; "i")) | .resources[]?
-            | select((.format // "" | ascii_downcase) | test("csv|7z|zip"))'
-          for id in $(jq -r "$resources | .id" work/package.json); do
-            candidates+=("https://data.anfr.fr/d4c/api/records/1.0/download/?resource_id=$id&format=csv")
-          done
-          for url in $(jq -r "$resources | .url" work/package.json); do
-            candidates+=("$url")
-          done
-          candidates+=(
-            "https://data.anfr.fr/d4c/api/records/1.0/download/?dataset=observatoire_2g_3g_4g&format=csv"
-            "https://data.anfr.fr/api/explore/v2.1/catalog/datasets/observatoire_2g_3g_4g/exports/csv?delimiter=%3B"
-            "https://data.anfr.fr/d4c/api/v2/catalog/datasets/observatoire_2g_3g_4g/exports/csv"
-          )
-          # data.gouv.fr: the newest CSV, 7z or zip resource of a data set of the ANFR about the observatory.
-          curl -fsSL --retry 3 'https://www.data.gouv.fr/api/1/datasets/?q=observatoire%20antennes%20ANFR&page_size=10' \
-            -o work/gouv.json || echo '{"data":[]}' > work/gouv.json
-          jq -r '.data[] | "data.gouv: \(.title) · \(.organization.name // "?") · \(.resources | length) resources"' work/gouv.json || true
-          gouv="$(jq -r '[.data[] | select((.organization.name // "") | test("ANFR|fréquences"; "i")) | .resources[]
-                | select((.format // "" | ascii_downcase) as $f | $f == "csv" or $f == "7z" or $f == "zip")
-                | select((.title // "") + (.url // "") | test("observatoire"; "i"))]
-                | sort_by(.last_modified) | reverse | .[0].url // empty' work/gouv.json || true)"
-          [ -n "$gouv" ] && candidates+=("$gouv")
-          for url in "${candidates[@]}"; do
-            echo "Trying $url"
-            rm -f work/download
-            curl -fsSL --retry 3 --max-time 900 -o work/download "$url" || { echo "  not reached"; continue; }
-            case "$(head -c 6 work/download | od -An -tx1 | tr -d ' \n')" in
-              377abcaf271c*) (cd work && 7z e -y download '*.csv' > /dev/null && mv "$(ls -S *.csv | head -1)" anfr.csv) ;;
-              504b0304*) (cd work && unzip -o -q download '*.csv' && mv "$(ls -S *.csv | head -1)" anfr.csv) ;;
-              *) mv work/download work/anfr.csv ;;
-            esac
-            if [ -f work/anfr.csv ] && head -c 4000 work/anfr.csv | grep -qi 'sup_id'; then
-              echo "  CSV of $(wc -l < work/anfr.csv) lines, $(stat -c %s work/anfr.csv) bytes"
-              exit 0
-            fi
-            echo "  not the CSV of the observatory: $(head -c 300 work/anfr.csv 2>/dev/null | tr -d '\0' | tr '\n' ' ')"
-            rm -f work/anfr.csv
-          done
-          echo "::error::No CSV of the ANFR observatory could be downloaded"
-          exit 1
+          start=$(date +%s)
+          if [ -n "${ANFR_CSV_URL:-}" ]; then
+            curl -fsSL --retry 3 --max-time 1800 -o work/anfr.csv "$ANFR_CSV_URL"
+          else
+            # The search API of data.anfr.fr, by département (tools/data/anfr_fetch.py).
+            python3 -I tools/data/anfr_fetch.py work/anfr.csv
+          fi
+          echo "CSV of $(wc -l < work/anfr.csv) lines, $(stat -c %s work/anfr.csv) bytes, in $(( $(date +%s) - start )) s"
 
       - name: Compact file
         run: |
