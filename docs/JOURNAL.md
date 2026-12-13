@@ -20,6 +20,22 @@
 
 ---
 
+## 2026-12-13 — Session 129 (code des photos des waypoints) — [P41.14.1] Photos des waypoints : le modèle et la base
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, partie de `origin/claude/adoring-brown-uijdij` (conception validée, 0.4.293) ; `.conception-privee` gardé : rien n'est publié (ADR-124). Version 0.4.900 (plage 0.4.900 à 0.4.999 donnée par la session maître, `sourceHash` vidé).
+- **Objectif** : préparer les photos des waypoints : chaque photo garde le lien vers l'original de la galerie, sans copie (choix Q17 B), et le ménage se fait au démarrage. Rien de visible encore.
+- **Agent** : Claude, session cloud de code lancée par la session maître sur l'ordre de l'utilisateur (« 6. Exécute docs/BRIEF-code-p41-waypoints.md de la branche conception/groupes-hierarchiques »).
+- **Copies** : GitHub `claude/adoring-brown-uijdij` 0.4.293 (référence, point de départ de la consigne) ; branche de session repartie de lui. Drive et postes Windows : non joignables depuis le cloud.
+- **Réalisé** :
+  - `:core` : `WaypointPhoto` (lien, `GalleryAccess`, image gardée, direction et `BearingQuality`, lieu, angle de champ, `PhotoSource`), `availability` (lisible, « Effacée », « Dans la galerie », « Absente »), `hasCone` ; `WaypointPhotos` (taille admise, fichiers à effacer, contrôle de l'accès, ordre) ; `PhotoExif` (angle de champ par la focale équivalente, date EXIF).
+  - `:data` : table `waypoint_photos`, base version 4 (`AutoMigration(3, 4)`, schéma `4.json`) ; `TrackRepository` : `photos`, `observePhotos`, `photoCounts`, `addPhoto` (20 au plus), `updatePhoto`, `removePhoto`, `movePhoto` ; suppression d'un waypoint ou d'un dossier : images gardées effacées, droits rendus, originaux laissés ; `PhotoMedia` et `AndroidPhotoMedia` (dossier privé, droits gardés, album « ToolMap », entrées en attente) ; `PhotoFiles` (écriture par fichier temporaire puis renommage) ; `PhotoInfoReader` (taille, nom, poids, EXIF par l'`ExifInterface` d'Android) ; `PhotoHousekeeping`.
+  - `:app` : `TrackModule` fournit `AndroidPhotoMedia` et `PhotoHousekeeping` ; `ToolMapApp` lance le ménage au démarrage (fil de basse priorité, événement `photos.sweep`).
+- **Décisions (ADR)** : ADR-210.
+- **Tests / vérifications** : `./gradlew :core:test --tests '*WaypointPhotoTest*' :data:testDebugUnitTest --tests '*WaypointPhoto*'` : 8 + 9 tests verts (dont la migration d'une base version 3 construite depuis `3.json` : données gardées, photo ajoutée ensuite) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert (4 min 43 s, 0.4.900 ; dans le conteneur, `LC_ALL=C.UTF-8` est nécessaire, sinon le rapport HTML des tests de `:app` ne s'écrit pas, noms de tests accentués). Dans le conteneur cloud, Robolectric télécharge son Android par le miroir de Google (script d'initialisation de Gradle hors du dépôt, `~/.gradle/init.d/`).
+- **Problèmes / dette technique** : aucun écran encore ; le contrôle des originaux (`GONE`) et des droits (`LOST`) ne se voit qu'avec P41.14.2.
+- **Prochaine étape recommandée** : P41.14.2 (galerie, fiche, dialogue, visionneuse).
+
+---
+
 ## 2026-12-08 — Session 128 — [P41] Prochaines fonctions choisies : leur conception commence
 - **Branche / commit** : `conception/groupes-hierarchiques` (`.conception-privee` présent : la CI ne publie rien), commit de cette entrée.
 - **Objectif** : parmi 33 propositions, retenir les fonctions qui viendront dans ToolMap (en tête : la carte selon la pente et le risque d'avalanche du jour, la carte selon la zone ou la saison, le baromètre qui annonce la dégradation du temps) et lancer leur conception ; chaque écran sera montré en aperçu avant d'être codé.

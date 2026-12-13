@@ -2,9 +2,12 @@ package fr.toolmap.data.tracks
 
 import androidx.room.withTransaction
 import fr.toolmap.core.route.RoutePlanGpx
+import fr.toolmap.core.track.BearingQuality
+import fr.toolmap.core.track.GalleryAccess
 import fr.toolmap.core.track.Geodesy
 import fr.toolmap.core.track.GpxLink
 import fr.toolmap.core.track.PathStyle
+import fr.toolmap.core.track.PhotoSource
 import fr.toolmap.core.track.PointCodec
 import fr.toolmap.core.track.RawXml
 import fr.toolmap.core.track.Route
@@ -17,11 +20,15 @@ import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.core.track.TrackStats
 import fr.toolmap.core.track.TrackStatsCalculator
 import fr.toolmap.core.track.Waypoint
+import fr.toolmap.core.track.WaypointPhoto
+import fr.toolmap.core.track.WaypointPhotos
 import fr.toolmap.data.elevation.CompletionResult
 import fr.toolmap.data.elevation.ElevationCompleter
+import fr.toolmap.data.photos.PhotoMedia
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -45,6 +52,8 @@ class AppendedSince(
 class TrackRepository(
     private val db: TrackDatabase,
     private val now: () -> Long = System::currentTimeMillis,
+    /** The images and gallery links behind the photos of the waypoints (P41.14). */
+    private val media: PhotoMedia = PhotoMedia.None,
 ) {
     private val dao = db.dao()
 
@@ -612,9 +621,19 @@ class TrackRepository(
 
     suspend fun delete(ref: ItemRef) {
         when (ref.kind) {
-            ItemKind.TRACK -> dao.deleteTrack(ref.id)
-            ItemKind.ROUTE -> dao.deleteRoute(ref.id)
-            ItemKind.WAYPOINT -> dao.deleteWaypoint(ref.id)
+            ItemKind.TRACK -> {
+                dao.deleteTrack(ref.id)
+            }
+
+            ItemKind.ROUTE -> {
+                dao.deleteRoute(ref.id)
+            }
+
+            ItemKind.WAYPOINT -> {
+                val photos = dao.photos(ref.id)
+                dao.deleteWaypoint(ref.id)
+                photos.forEach { forget(it) }
+            }
         }
     }
 
@@ -643,8 +662,135 @@ class TrackRepository(
         dao.folder(folderId)?.let { dao.update(it.copy(name = value)) }
     }
 
-    /** Deletes the folder and everything in it. */
-    suspend fun deleteFolder(folderId: Long) = dao.deleteFolder(folderId)
+    /** Deletes the folder and everything in it; the photos of its waypoints stay in the gallery. */
+    suspend fun deleteFolder(folderId: Long) {
+        val folders = dao.allFolders()
+        val inside = mutableSetOf(folderId)
+        var grew = true
+        while (grew) {
+            grew =
+                folders.filter { it.parentId in inside }.map { it.id }.fold(false) { any, id -> inside.add(id) || any }
+        }
+        val photos = dao.photosInFolders(inside.toList())
+        dao.deleteFolder(folderId)
+        photos.forEach { forget(it) }
+    }
+
+    // ---- Photos of the waypoints (P41.14, docs/specs/waypoint-photos.md § 3) ----
+
+    /** The photos of a waypoint, in the order of its strip. */
+    suspend fun photos(waypointId: Long): List<WaypointPhoto> = dao.photos(waypointId).map { photoOf(it) }
+
+    fun observePhotos(waypointId: Long): Flow<List<WaypointPhoto>> =
+        dao.observePhotos(waypointId).map { rows -> rows.map { photoOf(it) } }
+
+    /** Every photo, for the start-up check (§ 12) and the backup. */
+    suspend fun allPhotos(): List<WaypointPhoto> = dao.allPhotos().map { photoOf(it) }
+
+    /** Number of photos of each waypoint that has some: the badge of the map and of the list (§ 8). */
+    val photoCounts: Flow<Map<Long, Int>> =
+        dao.observeAllPhotos().map { rows -> rows.groupingBy { it.waypointId }.eachCount() }
+
+    /**
+     * Joins [photo] to its waypoint, at the end of the strip. `null` when the waypoint is gone or already has
+     * [WaypointPhoto.MAX_PER_WAYPOINT] photos.
+     */
+    suspend fun addPhoto(photo: WaypointPhoto): Long? =
+        db.withTransaction {
+            dao.waypoint(photo.waypointId) ?: return@withTransaction null
+            val count = dao.photoCount(photo.waypointId)
+            if (count >= WaypointPhoto.MAX_PER_WAYPOINT) return@withTransaction null
+            dao.insertPhoto(photoEntity(photo.copy(id = 0, order = count)))
+        }
+
+    /** Rewrites what ToolMap knows of a photo (bearing, access, kept image); its waypoint and rank stay. */
+    suspend fun updatePhoto(photo: WaypointPhoto) {
+        db.withTransaction {
+            val current = dao.photo(photo.id) ?: return@withTransaction
+            dao.update(photoEntity(photo.copy(waypointId = current.waypointId, order = current.rank)))
+        }
+    }
+
+    /**
+     * « Retirer du waypoint » : deletes the photo's row and the image ToolMap keeps for it, and gives back the right
+     * to read a photo picked in the gallery; never the original of the gallery (Q19 A).
+     */
+    suspend fun removePhoto(photoId: Long) {
+        val removed =
+            db.withTransaction {
+                val row = dao.photo(photoId) ?: return@withTransaction null
+                dao.deletePhoto(photoId)
+                val rest = WaypointPhotos.renumbered(dao.photos(row.waypointId).map { photoOf(it) })
+                dao.updatePhotos(rest.map { photoEntity(it) })
+                row
+            } ?: return
+        forget(removed)
+    }
+
+    /** Moves a photo to rank [to] of its strip (« Mettre en premier » : 0). */
+    suspend fun movePhoto(
+        photoId: Long,
+        to: Int,
+    ) {
+        db.withTransaction {
+            val row = dao.photo(photoId) ?: return@withTransaction
+            val all = dao.photos(row.waypointId).map { photoOf(it) }
+            dao.updatePhotos(WaypointPhotos.moved(all, photoId, to).map { photoEntity(it) })
+        }
+    }
+
+    /** What lies outside the database once a photo row is gone: its kept image, its right to read the original. */
+    private fun forget(row: WaypointPhotoEntity) {
+        row.file?.let { media.deleteFile(it) }
+        if (row.galleryAccess == GalleryAccess.GRANTED.name) row.galleryUri?.let { media.releaseGrant(it) }
+    }
+
+    private fun photoOf(e: WaypointPhotoEntity) =
+        WaypointPhoto(
+            id = e.id,
+            waypointId = e.waypointId,
+            order = e.rank,
+            galleryUri = e.galleryUri,
+            galleryName = e.galleryName,
+            galleryAccess = enumOr(e.galleryAccess, GalleryAccess.NONE),
+            file = e.file,
+            widthPx = e.widthPx,
+            heightPx = e.heightPx,
+            bytes = e.bytes,
+            takenAtMillis = e.takenAtMillis,
+            originLat = e.originLat,
+            originLon = e.originLon,
+            bearingDeg = e.bearingDeg,
+            bearingQuality = e.bearingQuality?.let { q -> BearingQuality.entries.firstOrNull { it.name == q } },
+            fovDeg = e.fovDeg,
+            source = enumOr(e.source, PhotoSource.IMPORT),
+        )
+
+    private fun photoEntity(p: WaypointPhoto) =
+        WaypointPhotoEntity(
+            id = p.id,
+            waypointId = p.waypointId,
+            rank = p.order,
+            galleryUri = p.galleryUri,
+            galleryName = p.galleryName,
+            galleryAccess = p.galleryAccess.name,
+            file = p.file,
+            widthPx = p.widthPx,
+            heightPx = p.heightPx,
+            bytes = p.bytes,
+            takenAtMillis = p.takenAtMillis,
+            originLat = p.originLat,
+            originLon = p.originLon,
+            bearingDeg = p.bearingDeg,
+            bearingQuality = p.bearingQuality?.name,
+            fovDeg = p.fovDeg,
+            source = p.source.name,
+        )
+
+    private inline fun <reified E : Enum<E>> enumOr(
+        name: String,
+        default: E,
+    ): E = enumValues<E>().firstOrNull { it.name == name } ?: default
 
     /** A new empty folder under [parentId] (`null` = at the top of the library); `null` when the name is blank. */
     suspend fun createFolder(
