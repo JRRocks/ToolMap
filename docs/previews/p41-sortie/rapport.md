@@ -895,3 +895,28 @@ point de départ », suivie de ses coordonnées (le format prévu par la spécif
 ligne, ni champ de plus.
 
 Code prêt pour l'essai : P41.6.1, P41.6.2, P41.6.3, P41.6.4, P41.7.1, P41.7.3, P41.8.1, P41.8.5 (e1062a7)
+
+## 21. Outil d'essai des calculs (2026-12-13), à la demande de la session maître
+
+La session maître a essayé e1062a7 (0.4.701) sur l'émulateur du poste : conforme, mais les calculs ne se voient nulle
+part. Ajouté (80fabca, 0.4.702, APK de debug seulement, `BuildConfig.DEV_TOOLS`) :
+
+```bash
+adb shell dumpsys activity fr.toolmap/.MainActivity sortie relearn
+```
+
+(`relearn` facultatif : apprend de nouveau d'abord.) Lignes écrites : `sortie pace.json` (registre des activités),
+`sortie pace <GROUPE>` (trois vitesses, « learned » ou « DIN », pauses, nombre de traces), puis, sur la trace à heures
+la plus récente prise comme chemin à faire depuis maintenant (premier point au départ, dernier point pour objectif,
+retour par le même chemin), `sortie limit` (coucher du soleil au départ, `fallback=NO_RELIEF` : le relief vient avec
+P41.6.8) et `sortie turnaround din` / `sortie turnaround learned` (heure de demi-tour, arrondie et exacte, distance et
+altitude du point de demi-tour, retour). Aucune coordonnée écrite.
+
+**Vérifié** : `SortieDumpTest` (2 tests) ; `./gradlew check assembleDebug` vert ; CI 49115991420 verte, contrôle sur
+émulateur compris.
+
+**Pour l'essai** : enregistrer avec des positions simulées une trace de plus de 30 min de marche (sinon l'allure reste
+celle de la règle DIN, « tracks=0 »), l'arrêter, puis lancer la commande : la ligne `pace HIKE` doit montrer des
+vitesses « learned », et la ligne `turnaround learned` différer de `turnaround din`.
+
+Code prêt pour l'essai : P41.6.1, P41.6.2, P41.6.3, P41.6.4, P41.7.1, P41.7.3, P41.8.1, P41.8.5, outil `dumpsys … sortie` (80fabca)
