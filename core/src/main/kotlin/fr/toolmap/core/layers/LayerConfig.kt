@@ -39,6 +39,11 @@ data class LayerConfig(
     /** A colour (`0xRRGGBB`) the layer is tinted with, `null` = none (P26), at [tintStrength] (0..1). */
     val tint: Int? = null,
     val tintStrength: Float = DEFAULT_TINT_STRENGTH,
+    /**
+     * The settings of a data layer (P41.12, ADR-171), as a query string (`mode=calc&op=sfr`), `null` = its defaults;
+     * they travel in the URL of its tiles, so a change is a new source. Unused by a map of tiles.
+     */
+    val dataParams: String? = null,
 ) {
     /** True when a color adjustment differs from the neutral value. */
     val hasAdjustments: Boolean

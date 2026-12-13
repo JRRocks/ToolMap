@@ -1,5 +1,6 @@
 package fr.toolmap.core.source
 
+import fr.toolmap.core.data.DataRef
 import fr.toolmap.core.geo.LonLat
 import fr.toolmap.core.geo.LonLatZoom
 
@@ -40,8 +41,11 @@ data class LevelDef(
     /** The map this level shows instead of calling a server (multi-zoom maps, ADR-031), or `null`. */
     val mapRef: MapRef? by lazy(LazyThreadSafetyMode.PUBLICATION) { servers.singleOrNull()?.let(MapRef::parse) }
 
+    /** The data set whose tiles the app draws instead of calling a server (data layers, ADR-171), or `null`. */
+    val dataSet: String? by lazy(LazyThreadSafetyMode.PUBLICATION) { servers.singleOrNull()?.let(DataRef::parse) }
+
     /** True for an ordinary level whose tiles come from a server. */
-    val hasServer: Boolean get() = !isLocalOnly && mapRef == null
+    val hasServer: Boolean get() = !isLocalOnly && mapRef == null && dataSet == null
 
     companion object {
         /** `<server>` value of a local-only level: not a URL, never requested. */
@@ -84,6 +88,12 @@ data class TileSource(
 
     /** True for a map assembled from other maps by zoom range (at least one level is a [MapRef]). */
     val isMultiZoom: Boolean get() = levels.any { it.mapRef != null }
+
+    /** The data set this layer draws (P41.12, ADR-171), or `null` for a map of tiles. */
+    val dataSet: String? get() = levels.firstNotNullOfOrNull { it.dataSet }
+
+    /** True for a layer whose tiles the app draws from its own data (P41.12, ADR-171). */
+    val isData: Boolean get() = dataSet != null
 
     /** Lowest zoom served by any level. */
     val minZoom: Int get() = levels.minOf { it.zooms.min }

@@ -29,8 +29,9 @@ object StackToStyle {
                     }
                 AppliedLayer(
                     id = layer.id,
-                    // A layer drawn in an elevation band has its own source: its tiles carry the band (P20).
-                    sourceId = StyleSources.id(layer.sourceId, LayerElevation.maskOf(layer)),
+                    // A layer drawn in an elevation band has its own source: its tiles carry the band (P20);
+                    // a data layer's tiles carry its settings (P41.12).
+                    sourceId = StyleSources.id(layer.sourceId, LayerElevation.maskOf(layer), layer.dataParams),
                     props =
                         LayerProps(
                             visible = layer.visible,

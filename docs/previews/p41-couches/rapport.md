@@ -1246,3 +1246,46 @@ celles, simulées, des captures de l'émulateur.
 - Pas de code avant l'ordre de la session principale.
 
 Conception prête, choix reçus
+
+## 21. Codage (consigne du 2026-12-13)
+
+Consigne `docs/BRIEF-code-p41-couches.md` de la branche `conception/groupes-hierarchiques` (commit `d0b484b`),
+exécutée dans cette session à la demande de l'utilisateur le 2026-12-13 (accord donné à la session principale :
+« Lance le codage de tout les projets qui n'ont en pas. ») : P41.12 et P41.13, sur cette branche, dans l'ordre du
+§ 6, versions 0.4.500 à 0.4.599, ADR-170 à ADR-179 ;
+avant le code, l'ADR du troisième favori fourni et les crédits courts « Météo-France » et « Mapzen » ; chaque écart
+qu'une contrainte technique rendrait nécessaire, écrit ici avec son aperçu et sa question, sans avancer sur ce point.
+
+### 21.1 2026-12-13 : ADR du favori, crédits, plomberie des calques de données (P41.12.1, début)
+
+- **ADR-170** (`docs/DECISIONS.md`) : troisième favori fourni « Couverture », qui remplace le point 4 d'ADR-069 ;
+  règle « toutes les nouveautés » ; ordre de départ seulement (réponse 20) ; « Zones enregistrées » (choix 18 a).
+- **Crédits courts confirmés** (ADR-170, point 5) : les bulletins d'estimation du risque d'avalanche sont sous Licence
+  Ouverte 2.0 (jeu « Bulletin d'estimation du risque d'avalanche » de data.gouv.fr ; la licence demande la source et
+  la date de dernière mise à jour) : « Météo-France » dans la ligne des crédits, la date du bulletin dans la légende
+  et dans « Détails ». Les tuiles Terrarium demandent la ligne « Mapzen » **et** une ligne par source d'altitude
+  (`docs/attribution.md` du projet tilezen/joerd, lu le 2026-12-13) : « Mapzen » suffit dans la ligne des crédits de
+  la carte ; les lignes complètes iront dans « Détails » des calques calculés et dans « À propos », qui ne dit
+  aujourd'hui que « Mapzen, AWS Open Data Terrain Tiles » (texte visible : aperçu à faire avant de le changer, point
+  à décider par la session principale). Les pages de data.gouv.fr et d'Etalab ne s'ouvrent pas depuis la session :
+  la licence et son obligation de paternité viennent des extraits du moteur de recherche.
+- **ADR-171 et code, sans effet visible** : source `toolmap-data:<jeu>` sans serveur de tuiles ; réglages d'un calque
+  de données dans `LayerConfig.dataParams` (favoris et sauvegarde compris), dans l'adresse des tuiles (`?data=`) et la
+  recette de fusion ; `TileInterceptor` demande ces tuiles à un `DataTileRenderer` (404 sans donnée, jamais
+  stockées). **Écart technique, sans effet visible** : les tuiles passent par l'hôte des cartes plutôt que par un hôte
+  à part (`donnees.toolmap.local`), pour garder la bande d'altitude et la fusion sans code de plus (spec § 3.1).
+- **Vérifié** : tests JVM `DataLayerSettingsTest` (serveur, adresse, recette de fusion, favoris anciens et
+  nouveaux), `DataTileInterceptorTest` (dessin avec les réglages, rien de stocké, 404 sans donnée, hors ligne, données
+  illisibles, zoom hors plage, calque de données fusionné) et les tests voisins (`BlendRecipeTest`, `WorkspaceTest`,
+  `BlendInterceptorTest`, `TileInterceptorTest`) ; `./gradlew check assembleDebug` ; CI de la branche.
+- **Reste dans P41.12.1** : le groupe « Données ouvertes » de « Cartes disponibles », la fiche du calque avec la date
+  des données, la pastille et le panneau « Légende », les crédits de la carte, avec le premier calque réel (les zones
+  de quiétude, P41.13.1 et P41.13.2), pour que l'écran ne montre pas un calque qui ne dessine rien.
+- **À décider (session principale)** : un favori dont seul le réglage d'un calque de données change (le mois des
+  zones, l'opérateur du réseau) n'est pas encore vu comme modifié : il faut une ligne de plus dans « Ce qui a changé »
+  (texte visible, aperçu à faire au moment des panneaux de réglages, P41.13.2).
+- **Biodiv'Sports** : `biodiv-sports.fr` est fermé à cette session (refus du proxy) : le client (P41.13.1) se teste sur
+  une réponse d'exemple écrite d'après les champs de l'API (§ 2.3) ; la première vraie réponse se verra sur l'émulateur
+  du poste.
+
+Code prêt pour l'essai : aucune tâche encore (P41.12.1 commencé, plomberie sans effet visible)

@@ -20,6 +20,21 @@
 
 ---
 
+## 2026-12-13 — Session cloud p41-couches — [P41.12.1] Calques de données : premières fondations dans le code
+- **Branche / commit** : `claude/zealous-johnson-lidpin` (`.conception-privee` gardé : la CI ne publie rien), commit de cette entrée. Copies : la branche partait de `conception/groupes-hierarchiques` (0.4.293, `main` 0.4.292) ; celle-ci a avancé de 7 commits (journal, plan, choix), non fusionnés (ordre de la session principale : ne fusionner aucune branche). Version : 0.4.500, début de la plage donnée par la session principale (0.4.500 à 0.4.599), `sourceHash` vidé.
+- **Objectif** : préparer dans l'application les calques que ToolMap dessine lui-même (réseau mobile, zones de quiétude de la faune), sans rien changer à l'écran pour l'instant.
+- **Agent** : Claude (session cloud `p41-couches`), sur la consigne `docs/BRIEF-code-p41-couches.md` de la branche `conception/groupes-hierarchiques` (commit `d0b484b`), que l'utilisateur a demandé d'exécuter dans cette session le 2026-12-13 (accord donné à la session principale : « Lance le codage de tout les projets qui n'ont en pas. », « 1 tu as mon feu vert »). Un premier ordre de la session principale, retiré le même jour, n'avait rien fait pousser.
+- **Réalisé** :
+  - ADR-170 : troisième favori fourni « Couverture » (remplace le point 4 d'ADR-069), règle « toutes les nouveautés », crédits courts « Météo-France » et « Mapzen » vérifiés d'après leurs licences (Licence Ouverte 2.0 pour les bulletins ; pour Terrarium, « Mapzen » et les lignes de chaque source d'altitude, à mettre dans « Détails » et « À propos »).
+  - ADR-171 et code (sans effet visible) : source `toolmap-data:<jeu>` (`DataRef`, `LevelDef.dataSet`, `TileSource.isData`, sans serveur de tuiles) ; réglages d'un calque de données dans `LayerConfig.dataParams` et `WorkspaceLayer.dataParams` (favoris, sauvegarde), envoyés dans l'adresse des tuiles (`?data=`, `StyleSources.id`) et dans la recette de fusion (16e champ, `QueryText` partagé) ; `TileInterceptor` demande ces tuiles à un `DataTileRenderer` (404 sans donnée ou si elles sont illisibles, signalé par `Problems.expected`, jamais stockées).
+  - Spec `docs/specs/calques-donnees.md` § 3.1 mise d'accord (hôte des cartes au lieu d'un hôte à part, ADR-171 point 2).
+- **Décisions (ADR)** : ADR-170, ADR-171.
+- **Tests / vérifications** : `./gradlew :core:test --tests '*DataLayerSettingsTest*' --tests '*BlendRecipeTest*' --tests '*WorkspaceTest*'` vert ; `./gradlew :data:testDebugUnitTest --tests '*DataTileInterceptorTest*' --tests '*BlendInterceptorTest*' --tests '*TileInterceptorTest*'` vert ; puis `./gradlew spotlessApply` seul et `./gradlew check assembleDebug` : **BUILD SUCCESSFUL** (APK `ToolMap-debug-0.4.500.apk`). Un premier essai avait échoué sur l'environnement du conteneur, pas sur le code : `AppStartupTest` (API 26) ne trouvait pas le jar Robolectric `android-all-instrumented-8.0.0_r4-robolectric-r1-i7`, que le conteneur ne peut pas télécharger directement (repris par le miroir de Google dans `~/.m2`), et le rapport des tests ne s'écrivait pas sans locale UTF-8 (`LC_ALL=C.UTF-8`). CI de la branche : voir le rapport, § 21.
+- **Problèmes / dette technique** : un favori dont seul le réglage d'un calque de données change n'est pas encore « modifié » (une ligne de « Ce qui a changé » à montrer en aperçu).
+- **Prochaine étape recommandée** : suite de P41.12.1 avec le premier calque réel (zones de quiétude, P41.13.1 et P41.13.2) : groupe « Données ouvertes », dessin, fiche, pastille « Légende ».
+
+---
+
 ## 2026-12-08 — Session 128 — [P41] Prochaines fonctions choisies : leur conception commence
 - **Branche / commit** : `conception/groupes-hierarchiques` (`.conception-privee` présent : la CI ne publie rien), commit de cette entrée.
 - **Objectif** : parmi 33 propositions, retenir les fonctions qui viendront dans ToolMap (en tête : la carte selon la pente et le risque d'avalanche du jour, la carte selon la zone ou la saison, le baromètre qui annonce la dégradation du temps) et lancer leur conception ; chaque écran sera montré en aperçu avant d'être codé.

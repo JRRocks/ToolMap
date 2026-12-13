@@ -77,10 +77,26 @@ object ElevationBar {
 object StyleSources {
     private const val QUERY = '?'
 
+    /** Query key of the settings of a data layer in the URL of its tiles. */
+    const val DATA_PARAM = "data"
+
     fun id(
         sourceId: String,
         mask: ElevationMask?,
-    ): String = if (mask == null) sourceId else "$sourceId$QUERY${mask.query()}"
+    ): String = id(sourceId, mask, null)
+
+    /**
+     * The same with the settings of a data layer (P41.12, ADR-171): `quietude?data=month%3D12`, after the band when
+     * there is one, so a change of settings is a new source too.
+     */
+    fun id(
+        sourceId: String,
+        mask: ElevationMask?,
+        dataParams: String?,
+    ): String {
+        val query = listOfNotNull(mask?.query(), dataParams?.let { "$DATA_PARAM=${QueryText.escape(it)}" })
+        return if (query.isEmpty()) sourceId else sourceId + QUERY + query.joinToString("&")
+    }
 
     /** A blended layer's own source (P26): its tiles carry the whole [recipe], band included. */
     fun id(

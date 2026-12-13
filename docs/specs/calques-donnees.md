@@ -1,7 +1,8 @@
 # Calques de données : réseau mobile et zones de quiétude de la faune (P41.12, P41.13)
 
 > Conception du 2026-12-08 (session cloud `p41-couches`, consigne `docs/BRIEF-p41-couches.md`) des propositions N15 et
-> N16, retenues par l'utilisateur le 2026-12-08 (`docs/plan-propositions-2026-12.md` § 3.6). **Rien n'est codé** :
+> N16, retenues par l'utilisateur le 2026-12-08 (`docs/plan-propositions-2026-12.md` § 3.6). **Codage commencé le
+> 2026-12-13** (ordre de la session principale ; ADR-170 et suivants, état au rapport, dernière section) ;
 > aperçus `docs/previews/p41-couches/index.html` (PNG dans `docs/previews/p41-couches/img/`), questions
 > `docs/previews/p41-couches/questions.md`, sources, mesures et découpage en tâches
 > `docs/previews/p41-couches/rapport.md`. Aperçus refaits le même jour sur les captures réelles de l'application,
@@ -91,15 +92,19 @@ directement à son API.
   au-dessus des zones par l'utilisateur, aperçu 19-ordre-change : « © OSM · ANFR · Biodiv'Sports · Météo-France ·
   Mapzen » ; les mentions du risque d'avalanche et de l'ombre viennent de leurs specs). Le crédit complet de chaque
   source : « Plus ▸ Détails » de la fiche du calque (§ 5.5 pour Biodiv'Sports).
-- **Tuiles dessinées** : MapLibre demande `https://donnees.toolmap.local/<jeu>/{z}/{x}/{y}?<réglages>` ; un
-  intercepteur (`DataLayerInterceptor`, à côté de `CoverageInterceptor`) dessine la tuile à partir des données
-  stockées et la rend en PNG (encodeur rapide du moteur natif quand il est là, `Compute.encodePng`). Une tuile
-  dessinée **n'est jamais stockée** : seules les données le sont. Pas de donnée à cet endroit → 404 (rien dessiné,
-  la carte du dessous se voit), comme une tuile d'altitudes absente pour le masque d'altitude (ADR-068).
-- **Réglages dans l'URL** : les réglages propres au calque (mode, opérateur, usage, palette, mois, pratiques…)
-  voyagent dans la requête des tuiles (`?mode=calc&op=sfr&use=voix`), comme la bande d'altitude (`?alt=`, ADR-068)
-  et la recette de fusion (`?blend=`, ADR-111). Un réglage changé est une nouvelle source : MapLibre redemande les
-  tuiles de l'écran sans vider son cache des autres. Ils sont gardés dans la configuration du calque :
+- **Tuiles dessinées** (ADR-171) : MapLibre demande les tuiles du calque à l'hôte des cartes,
+  `https://tiles.toolmap.local/<jeu>/{z}/{x}/{y}?data=<réglages>` ; `TileInterceptor` reconnaît la source de données
+  et demande la tuile à un `DataTileRenderer`, qui la dessine à partir des données stockées et la rend en PNG
+  (encodeur rapide du moteur natif quand il est là, `Compute.encodePng`). Une tuile dessinée **n'est jamais
+  stockée** : seules les données le sont. Pas de donnée à cet endroit → 404 (rien dessiné, la carte du dessous se
+  voit), comme une tuile d'altitudes absente pour le masque d'altitude (ADR-068). La conception prévoyait un hôte à
+  part (`donnees.toolmap.local`, à côté de `CoverageInterceptor`) ; passer par l'hôte des cartes garde la bande
+  d'altitude et la fusion sans code de plus, et rien de visible ne change (codage du 2026-12-13).
+- **Réglages dans l'URL** : les réglages propres au calque (mode, opérateur, usage, palette, mois, pratiques…) sont
+  une chaîne de requête (`mode=calc&op=sfr&use=voix`) qui voyage, échappée, dans la requête des tuiles
+  (`?data=mode%3Dcalc%26op%3Dsfr…`), comme la bande d'altitude (`?alt=`, ADR-068), et dans la recette de fusion
+  (`?blend=`, ADR-111, où chaque calque garde les siens). Un réglage changé est une nouvelle source : MapLibre
+  redemande les tuiles de l'écran sans vider son cache des autres. Ils sont gardés dans la configuration du calque :
   `LayerConfig.dataParams: String?` (la même chaîne de requête), donc dans l'espace de travail, les favoris et la
   sauvegarde, sans nouveau fichier.
 - **Ce qui marche sans rien ajouter** : œil, opacité, conditions d'affichage (zoom ; la bande d'altitude aussi, sans

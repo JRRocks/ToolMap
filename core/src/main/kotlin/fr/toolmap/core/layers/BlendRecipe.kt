@@ -27,7 +27,7 @@ data class BlendRecipe(
         const val PARAM = "blend"
         private const val PART_SEPARATOR = ';'
         private const val FIELD_SEPARATOR = ','
-        private const val FIELDS = 15
+        private const val FIELDS = 16
         private const val ZOOM_MIN_FIELD = 8
         private const val ELEVATION_MAX_FIELD = 11
 
@@ -61,11 +61,12 @@ data class BlendRecipe(
         /**
          * One part: map (with `%XX` for anything but letters, digits, `-`, `_` and `.`), mode, opacity, contrast,
          * brightness, saturation, hue, inverted (`1` / empty), zoom range, elevation band, `or` / empty, tint
-         * (`rrggbb`), tint strength. An empty field is the default value.
+         * (`rrggbb`), tint strength, settings of a data layer (P41.12, escaped like the map). An empty field is the
+         * default value; a recipe written before a field existed reads it as empty.
          */
         private fun encode(part: LayerConfig): String =
             listOf(
-                escape(part.sourceId),
+                QueryText.escape(part.sourceId),
                 part.blend.key.takeIf { part.blend != BlendMode.NORMAL } ?: "",
                 number(part.opacity, 1f),
                 number(part.contrast, 0f),
@@ -80,6 +81,7 @@ data class BlendRecipe(
                 if (part.rangeLogic == RangeLogic.OR) "or" else "",
                 part.tint?.let { "%06x".format(Locale.ROOT, it and RGB) } ?: "",
                 number(part.tintStrength, LayerConfig.DEFAULT_TINT_STRENGTH),
+                part.dataParams?.let(QueryText::escape) ?: "",
             ).joinToString(FIELD_SEPARATOR.toString()).trimEnd(FIELD_SEPARATOR)
 
         private fun decode(text: String): LayerConfig? {
@@ -89,7 +91,7 @@ data class BlendRecipe(
             if ((ZOOM_MIN_FIELD..ELEVATION_MAX_FIELD).any { f[it].isNotEmpty() && f[it].toIntOrNull() == null }) {
                 return null
             }
-            val source = unescape(f[0])?.takeIf { it.isNotEmpty() } ?: return null
+            val source = QueryText.unescape(f[0])?.takeIf { it.isNotEmpty() } ?: return null
             return LayerConfig(
                 id = "",
                 sourceId = source,
@@ -107,6 +109,7 @@ data class BlendRecipe(
                 rangeLogic = if (f[12] == "or") RangeLogic.OR else RangeLogic.AND,
                 tint = if (f[13].isEmpty()) null else f[13].toIntOrNull(HEX) ?: return null,
                 tintStrength = float(f[14], LayerConfig.DEFAULT_TINT_STRENGTH) ?: return null,
+                dataParams = if (f[15].isEmpty()) null else QueryText.unescape(f[15]) ?: return null,
             )
         }
 
@@ -124,38 +127,6 @@ data class BlendRecipe(
             return if (text == "-0") "0" else text
         }
 
-        private fun escape(text: String): String =
-            buildString {
-                for (byte in text.toByteArray(Charsets.UTF_8)) {
-                    val c = (byte.toInt() and BYTE).toChar()
-                    if ((c.isLetterOrDigit() && c.code < ASCII) || c == '-' || c == '_' || c == '.') {
-                        append(c)
-                    } else {
-                        append('%').append("%02X".format(Locale.ROOT, byte.toInt() and BYTE))
-                    }
-                }
-            }
-
-        private fun unescape(text: String): String? {
-            val bytes = java.io.ByteArrayOutputStream()
-            var i = 0
-            while (i < text.length) {
-                val c = text[i]
-                if (c == '%') {
-                    if (i + 2 >= text.length) return null
-                    val hex = text.substring(i + 1, i + 3)
-                    bytes.write(hex.toIntOrNull(HEX) ?: return null)
-                    i += 3
-                } else {
-                    bytes.write(c.code)
-                    i++
-                }
-            }
-            return bytes.toString(Charsets.UTF_8.name())
-        }
-
-        private const val BYTE = 0xFF
-        private const val ASCII = 128
         private const val HEX = 16
         private const val RGB = 0xFFFFFF
     }
