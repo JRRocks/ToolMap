@@ -54,6 +54,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -316,7 +317,10 @@ fun MapScreen(
     val formats = LocalFormats.current
     val targetPointName = stringResource(R.string.target_point_name)
 
-    val controller = remember { MapController(context.applicationContext) }
+    // The red night draws the map in a TextureView (P41.16): another view, so another controller, the camera and the
+    // position kept by the view model and by `keptLocation` below.
+    val redMap = appSettings.maps.redNight
+    val controller = remember(redMap) { MapController(context.applicationContext, redNight = redMap) }
     // The reference north « Nord de référence »: the map and the compass turn with it (P11.8). It is read where it is
     // used (P15.7): read here, the whole screen would be composed again at every frame of a camera move.
     val northSetting by rememberUpdatedState(appSettings.north)
@@ -363,7 +367,7 @@ fun MapScreen(
     // The zoom of the base map, the "/18" after the zoom shown in the top left corner.
     val baseMaxZoom =
         state.stack.baseLayer(vm::isBase)?.sourceId?.let { id -> sources.firstOrNull { it.id == id }?.maxZoom }
-    val mapView = rememberMapViewWithLifecycle(covered)
+    val mapView = rememberMapViewWithLifecycle(covered, textureMode = redMap)
     // Timing of the return to the map after a full screen (debug and benchmark builds only).
     val perfLog = remember { arrayOfNulls<MapPerfLog>(1) }
     var wasCovered by remember { mutableStateOf(false) }
@@ -469,11 +473,12 @@ fun MapScreen(
     }
 
     // The style is rebuilt incrementally from the layer stack whenever the stack or the catalogue changes.
-    // The night mode darkens the maps alone (F14): the tracks, the waypoints and the menus keep their colours.
+    // « Carte sombre » darkens the maps alone (F14); « Tout en rouge » draws them in negative (P41.16).
     val darkening = appSettings.maps.darkening
+    val negative = appSettings.maps.redNight
     val desired =
-        remember(state.stack, sources, mapping, darkening) {
-            StackToStyle.desired(state.stack, mapping, darkening) { id -> sources.any { it.id == id } }
+        remember(state.stack, sources, mapping, darkening, negative) {
+            StackToStyle.desired(state.stack, mapping, darkening, negative) { id -> sources.any { it.id == id } }
         }
     val scaling by vm.scaling.collectAsStateWithLifecycle()
     LaunchedEffect(controller.isReady, desired, sources, scaling, mapping) {
@@ -1089,6 +1094,7 @@ fun MapScreen(
             showCoordinates = appSettings.showCoordinates,
             nightMode = appSettings.maps.nightMode,
             nightPercent = appSettings.maps.nightPercent,
+            nightKind = appSettings.maps.nightKind,
             measureAllowed = !drawUi.active && !measureUi.active && !printUi.active,
             printAllowed = !drawUi.active && !measureUi.active && !printUi.active,
             diagnostics = BuildConfig.DEV_TOOLS,
@@ -1584,19 +1590,21 @@ fun MapScreen(
                 .onSizeChanged { rootSize = it }
                 .onGloballyPositioned { rootTop = it.positionInRoot().y.roundToInt() },
     ) {
-        AndroidView(
-            modifier = Modifier.fillMaxSize(),
-            factory = {
-                controller.onCameraIdle = vm::setCamera
-                controller.onItemTap = tracks::onMapTap
-                controller.onMemberTap = share::select
-                mapView.also {
-                    controller.attach(it, vm.state.value.camera)
-                    // Timing lines for the measures of P15 (debug and benchmark builds only).
-                    if (BuildConfig.PERF_LOG) perfLog[0] = MapPerfLog.watch(it, vm.tileStats)
-                }
-            },
-        )
+        key(mapView) {
+            AndroidView(
+                modifier = Modifier.fillMaxSize(),
+                factory = {
+                    controller.onCameraIdle = vm::setCamera
+                    controller.onItemTap = tracks::onMapTap
+                    controller.onMemberTap = share::select
+                    mapView.also {
+                        controller.attach(it, vm.state.value.camera)
+                        // Timing lines for the measures of P15 (debug and benchmark builds only).
+                        if (BuildConfig.PERF_LOG) perfLog[0] = MapPerfLog.watch(it, vm.tileStats)
+                    }
+                },
+            )
+        }
         val figureLines = gridPlan?.figureLines.orEmpty()
         if (figureLines.isNotEmpty() && !framing && mapsPage != MapsPage.SAVE_AREA) {
             // The boxes, the bar and the buttons are measured in the root; the map view starts at rootTop.
@@ -1672,7 +1680,21 @@ fun MapScreen(
                         onOpenWith = {
                             pointMenu = false
                             val c = controller.liveCamera
-                            openPoint(context, c.lat, c.lon, appSettings.pointApp, pointChooserTitle, pointNoAppMessage)
+                            val inApp: ((String) -> Unit)? =
+                                if (appSettings.maps.redNight) {
+                                    { message -> scope.launch { snackbar.showSnackbar(message) } }
+                                } else {
+                                    null
+                                }
+                            openPoint(
+                                context,
+                                c.lat,
+                                c.lon,
+                                appSettings.pointApp,
+                                pointChooserTitle,
+                                pointNoAppMessage,
+                                inApp,
+                            )
                         },
                     )
                 },

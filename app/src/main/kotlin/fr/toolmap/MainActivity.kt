@@ -56,6 +56,7 @@ import fr.toolmap.core.geo.ZoomMapping
 import fr.toolmap.core.layers.FavoritesExport
 import fr.toolmap.core.layers.FavoritesFileCodec
 import fr.toolmap.core.maps.OnlineCatalog
+import fr.toolmap.core.night.RedNight
 import fr.toolmap.core.p2p.RelayConfig
 import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.problem.catchExpected
@@ -124,6 +125,7 @@ import fr.toolmap.ui.BackStack
 import fr.toolmap.ui.Formats
 import fr.toolmap.ui.LocalAppSettings
 import fr.toolmap.ui.LocalFormats
+import fr.toolmap.ui.theme.RedNightWindow
 import fr.toolmap.ui.theme.ToolMapTheme
 import fr.toolmap.update.ShareAppScreen
 import fr.toolmap.update.UpdateController
@@ -243,12 +245,16 @@ class MainActivity : ComponentActivity() {
         setContent {
             val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
             val systemDark = isSystemInDarkTheme()
+            // The red night takes the dark palette whatever the theme: under the filter, the white of the light
+            // theme would become the brightest red (P41.16, `docs/specs/red-night-mode.md` § 3.8).
+            val redNight = settings.maps.redNight
             val dark =
-                when (settings.theme) {
-                    ThemeMode.SYSTEM -> systemDark
-                    ThemeMode.LIGHT -> false
-                    ThemeMode.DARK -> true
-                }
+                redNight ||
+                    when (settings.theme) {
+                        ThemeMode.SYSTEM -> systemDark
+                        ThemeMode.LIGHT -> false
+                        ThemeMode.DARK -> true
+                    }
             // The bars follow the theme the user chose, not only the system's.
             DisposableEffect(dark) {
                 enableEdgeToEdge(
@@ -264,8 +270,23 @@ class MainActivity : ComponentActivity() {
                 onDispose {}
             }
             val formats = Formats(settings)
-            ToolMapTheme(darkTheme = dark, wallpaperColors = settings.wallpaperColors, gloves = settings.gloves) {
+            ToolMapTheme(
+                darkTheme = dark,
+                wallpaperColors = settings.wallpaperColors,
+                gloves = settings.gloves,
+                redNight = redNight,
+            ) {
                 CompositionLocalProvider(LocalFormats provides formats, LocalAppSettings provides settings) {
+                    RedNightWindow()
+                    // The brightness of the window while red: the phone's, or lower (§ 3.6).
+                    val brightness = if (redNight) RedNight.windowBrightness(settings.maps.redBrightness) else null
+                    DisposableEffect(brightness) {
+                        window.attributes =
+                            window.attributes.apply {
+                                screenBrightness = brightness ?: WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                            }
+                        onDispose {}
+                    }
                     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         // The screens opened from the map, the shown one last: Back shows the one it was opened from.
                         var stack by rememberSaveable(stateSaver = ScreenStackSaver) {
@@ -384,8 +405,9 @@ class MainActivity : ComponentActivity() {
                             onDispose { view.keepScreenOn = false }
                         }
                         // The bars are hidden on the map only. A swipe from an edge shows them for a moment.
-                        val hideStatus = settings.hideStatusBar && screen == Screen.MAP
-                        val hideNavigation = settings.hideNavigationBar && screen == Screen.MAP
+                        // While red, on every screen: the system draws them out of the red (§ 3.4, answer 4 a).
+                        val hideStatus = redNight || (settings.hideStatusBar && screen == Screen.MAP)
+                        val hideNavigation = redNight || (settings.hideNavigationBar && screen == Screen.MAP)
                         DisposableEffect(hideStatus, hideNavigation) {
                             val insets = WindowCompat.getInsetsController(window, view)
                             insets.systemBarsBehavior =

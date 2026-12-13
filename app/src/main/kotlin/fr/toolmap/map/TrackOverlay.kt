@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import androidx.core.graphics.createBitmap
+import fr.toolmap.core.night.RedNight
 import fr.toolmap.core.settings.PlacemarkSettings
 import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
@@ -180,6 +181,19 @@ object TrackOverlay {
             PropertyFactory.visibility(visible(placemarks.labels)),
             *MapLabels.sized(POINT_RADIUS * factor, factor),
         )
+    }
+
+    /**
+     * The tracks of the red night (P41.16, `docs/specs/red-night-mode.md` § 3.5): a white line on a black border, the
+     * brightest stroke over the negative map; their own colours no longer read, as wanted.
+     */
+    fun applyRed(style: Style) {
+        style.getLayerAs<LineLayer>(CASING_LAYER)?.setProperties(
+            PropertyFactory.lineColor(RedNight.TRACK_CASING_COLOR),
+            PropertyFactory.lineOpacity(CASING_OPACITY),
+        )
+        style.getLayerAs<LineLayer>(SOLID_LAYER)?.setProperties(PropertyFactory.lineColor(RedNight.TRACK_LINE_COLOR))
+        style.getLayerAs<LineLayer>(DASHED_LAYER)?.setProperties(PropertyFactory.lineColor(RedNight.TRACK_LINE_COLOR))
     }
 
     private fun visible(on: Boolean): String = if (on) Property.VISIBLE else Property.NONE

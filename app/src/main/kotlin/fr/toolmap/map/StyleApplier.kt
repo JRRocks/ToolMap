@@ -13,6 +13,7 @@ import fr.toolmap.data.text.GlyphInterceptor
 import fr.toolmap.data.tiles.CoverageHost
 import fr.toolmap.data.tiles.TileHost
 import org.maplibre.android.maps.Style
+import org.maplibre.android.style.layers.BackgroundLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.RasterLayer
@@ -23,6 +24,7 @@ import org.maplibre.android.style.sources.TileSet
 object StyleApplier {
     /** An invisible layer kept above every raster layer: new raster layers are inserted below it. */
     const val ANCHOR_LAYER = "tm-top"
+    const val BACKGROUND_LAYER = "bg"
     const val LAYER_PREFIX = "tm-l-"
 
     /**
@@ -43,10 +45,18 @@ object StyleApplier {
     /** Style JSON the map starts from: a background plus the anchor, and the glyphs made on the device (ADR-062). */
     const val BASE_STYLE =
         """{"version":8,"glyphs":"${GlyphInterceptor.STYLE_URL}","sources":{},"layers":[""" +
-            """{"id":"bg","type":"background","paint":{"background-color":"#d9d9d9"}},""" +
+            """{"id":"$BACKGROUND_LAYER","type":"background","paint":{"background-color":"#d9d9d9"}},""" +
             """{"id":"$ANCHOR_LAYER","type":"background","paint":{"background-opacity":0}}]}"""
 
     fun layerId(id: String): String = LAYER_PREFIX + id
+
+    /** The colour of the base style's background, where no tile is drawn (black in the red night, P41.16). */
+    fun setBackground(
+        style: Style,
+        color: String,
+    ) {
+        style.getLayerAs<BackgroundLayer>(BACKGROUND_LAYER)?.setProperties(PropertyFactory.backgroundColor(color))
+    }
 
     fun ghostId(id: String): String = GHOST_PREFIX + id
 

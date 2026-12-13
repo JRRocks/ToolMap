@@ -8,17 +8,31 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 
 /**
  * A [MapView] whose lifecycle follows the current [androidx.lifecycle.LifecycleOwner], except that it is kept stopped
  * (no rendering, no location updates) while a full screen [covered] it: the map stays alive under that screen, so coming
  * back does not rebuild it (PF1).
+ *
+ * [textureMode] draws the map in a TextureView instead of a SurfaceView: it is drawn with the other views and takes
+ * the red filter of the window (P41.16, `docs/specs/red-night-mode.md` § 3.2). Another value is another view.
  */
 @Composable
-fun rememberMapViewWithLifecycle(covered: Boolean = false): MapView {
+fun rememberMapViewWithLifecycle(
+    covered: Boolean = false,
+    textureMode: Boolean = false,
+): MapView {
     val context = LocalContext.current
-    val mapView = remember { MapView(context) }
+    val mapView =
+        remember(textureMode) {
+            if (textureMode) {
+                MapView(context, MapLibreMapOptions.createFromAttributes(context).textureMode(true))
+            } else {
+                MapView(context)
+            }
+        }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val phases = remember(mapView) { MapViewPhases(mapView) }
     SideEffect {

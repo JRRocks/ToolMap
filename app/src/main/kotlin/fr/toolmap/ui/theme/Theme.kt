@@ -200,6 +200,7 @@ fun ToolMapTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     wallpaperColors: Boolean = false,
     gloves: Boolean = false,
+    redNight: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val colors =
@@ -223,6 +224,7 @@ fun ToolMapTheme(
         LocalDensity provides adjusted,
         LocalMinimumInteractiveComponentSize provides if (gloves) GLOVES_TARGET else DEFAULT_TARGET,
         LocalToolMapColors provides if (darkTheme) DarkToolMapColors else LightToolMapColors,
+        LocalRedNight provides redNight,
     ) {
         MaterialTheme(colorScheme = colors, shapes = ToolMapShapes, content = content)
     }
