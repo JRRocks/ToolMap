@@ -32,6 +32,9 @@ data class AvalancheSettings(
 
     val hasKey: Boolean get() = apiKey.isNotBlank()
 
+    /** The bulletins are set: switched on, with a key. « Rando Hiver » then follows them (spec § 5.9). */
+    val bulletinsSet: Boolean get() = enabled && hasKey
+
     /** These settings with [key] as the key: the answer of « Vérifier » belonged to the old one. */
     fun withKey(key: String): AvalancheSettings = if (key == apiKey) this else copy(apiKey = key, keyCheck = null)
 

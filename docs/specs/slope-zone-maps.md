@@ -767,6 +767,12 @@ CC BY 4.0), Autriche et Bavière (`static.lawinen-warnung.eu`), Italie AINEVA (`
   seul niveau ; « sur tous les versants » sans versant marqué), la source et « Bulletin ». Un seul bandeau, celui du
   calque le plus haut de la pile qui en a un ; hors massif ou sans bulletin valable au centre, pas de bandeau d'IGN
   Pentes.
+- Codé (P41.1.8.5) : bulletins réglés (interrupteur allumé et clé : `AvalancheSettings.bulletinsSet`), la liste des
+  favoris montre « Rando Hiver » tel que livré avec IGN Pentes « selon le bulletin » et SnowBase Map « au-dessus de
+  la neige du bulletin » (`Workspaces.randoHiverWithBulletin`, `Favorites.followingBulletins`, `WorkspaceStore.setBulletins`) ; la version de
+  l'utilisateur (« Mettre à jour ») garde ce qu'il a enregistré. Les deux formes sont « le favori livré » : pas de
+  « Rétablir l'original », et l'enregistrer tel quel remet l'original (`Favorites.isShipped`). Dans « Cartes et
+  calques », la deuxième ligne grise du calque le dit : « selon le bulletin », « au-dessus de la neige du bulletin ».
 
 ### 5.10 Les couleurs (Q3)
 

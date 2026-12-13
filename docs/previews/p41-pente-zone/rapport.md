@@ -2411,4 +2411,44 @@ Comparaison, aperçu en haut, code en bas : `rendus/52-bandeau-ign.png`. Mêmes 
 - Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
   erreur de version. Capture de l'émulateur : à faire à l'essai.
 
-Code prêt pour l'essai : P41.1.1 à P41.1.7, P41.1.8.1 à P41.1.8.4, réponse « Pente 22 » (commit de cette section)
+## 53. Code, 2026-12-13 : P41.1.8.5, « Rando Hiver » suit le bulletin
+
+**Fait** : dès que les bulletins sont réglés (interrupteur « Bulletins d'avalanche » allumé et clé saisie), le favori
+« Rando Hiver » tel qu'il est livré met IGN Pentes « selon le bulletin » et SnowBase Map au-dessus de la neige du
+bulletin ; sinon il reste comme aujourd'hui. L'appliquer donne ces deux réglages sans que le favori se dise
+« modifié » ; ajouter la couche de risque le rend « Rando Hiver (modifié) · 6 cartes », avec « Ajoutée depuis le
+favori » sous elle seule (aperçu `15-calques-A-modifie`). Dans la liste, la deuxième ligne grise des deux calques le
+dit : « selon le bulletin », « au-dessus de la neige du bulletin ». La version de l'utilisateur (« Mettre à jour »)
+garde ce qu'il a enregistré ; enregistrer le favori tel qu'il est livré, avec ou sans le bulletin, remet l'original.
+
+Comparaison, aperçu à gauche, code à droite : `rendus/53-rando-hiver-modifie.png`. Mêmes lignes, même ordre, mêmes
+textes. Différences dues au rendu de test : vignettes non chargées (pas de réseau), SCAN 25 en bas là où l'aperçu met
+OpenStreetMap (les aperçus ne montrent plus le SCAN 25 depuis le 2026-12-09), pas de carte ni de bandeau derrière la
+feuille ; le vert des lignes ne sert dans l'aperçu qu'à marquer ce qui est nouveau.
+
+**Écarts, sans question** : un calque qui suit le bulletin et n'est pas dessiné au zoom de la carte a les deux :
+« selon le bulletin · inactif à ce zoom ».
+
+**Question non bloquante (recommandation : laisser ainsi)** : quand on éteint les bulletins (ou qu'on retire la clé)
+après avoir appliqué « Rando Hiver », la pile garde « Selon le bulletin » et « Neige du bulletin » ; la liste dit
+alors « Rando Hiver (modifié) ». Sans bulletin, ces deux réglages dessinent déjà comme aujourd'hui (§ 5.9) : rien ne
+change sur la carte. Autre choix possible : retirer ces deux réglages de la pile à ce moment-là, si elle est encore
+celle du favori. Codé : laisser ainsi.
+
+**Vérifié** :
+
+- `RandoHiverBulletinTest` (6/0) : les deux réglages du favori et rien d'autre (opacité 30 %, zoom 13, « dès
+  1550 m » gardés), la liste avec et sans bulletins, la version de l'utilisateur gardée, appliqué non modifié, couche
+  de risque seule ajoutée, formes livrées (« Rando été » qui suivrait le bulletin est une version de l'utilisateur),
+  interrupteur et clé.
+- `WorkspaceStoreTest` (11/0) : bulletins réglés, la liste montre « Rando Hiver » qui suit le bulletin et garde la
+  version de l'utilisateur ; enregistrer « Rando Hiver » qui suit le bulletin remet l'original, aucun fichier.
+- `RandoHiverPanelTest` (3/0) : lignes grises et favori non modifié bulletins réglés ; modifié avec la couche de
+  risque ; sans bulletins, aucune ligne du bulletin et les réglages d'aujourd'hui.
+- `FavoriteChangesTest` (10/0) inchangé.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
+  erreur de version. Capture de l'émulateur : à faire à l'essai.
+
+P41.1.8 est terminée.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.8, réponse « Pente 22 » (commit de cette section)

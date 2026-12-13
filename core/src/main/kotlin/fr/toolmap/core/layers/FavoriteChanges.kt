@@ -85,8 +85,32 @@ object Favorites {
     /** The built-in preset [id] as shipped, or null for a favorite of the user. */
     fun original(id: String): Workspace? = Workspaces.builtin.firstOrNull { it.id == id }
 
+    /**
+     * True for a built-in preset as shipped: the original, or « Rando Hiver » following the bulletin
+     * ([Workspaces.randoHiverWithBulletin]), which is what the list shows of it while the bulletins are set.
+     */
+    fun isShipped(favorite: Workspace): Boolean {
+        val original = original(favorite.id) ?: return false
+        return favorite == original ||
+            (original == Workspaces.randoHiver && favorite == Workspaces.randoHiverWithBulletin)
+    }
+
     /** True for a built-in preset the user updated: « Rétablir l'original » brings back the shipped one. */
-    fun isOverridden(favorite: Workspace): Boolean = original(favorite.id)?.let { it != favorite } ?: false
+    fun isOverridden(favorite: Workspace): Boolean = original(favorite.id) != null && !isShipped(favorite)
+
+    /**
+     * [favorites] as the panel shows them when [bulletins] are set (spec § 5.9, Q8 answer a): « Rando Hiver » as
+     * shipped follows the bulletin; the user's version of it keeps what the user saved. Unchanged otherwise.
+     */
+    fun followingBulletins(
+        favorites: List<Workspace>,
+        bulletins: Boolean,
+    ): List<Workspace> =
+        if (!bulletins) {
+            favorites
+        } else {
+            favorites.map { if (it == Workspaces.randoHiver) Workspaces.randoHiverWithBulletin else it }
+        }
 
     /**
      * The favorite shown as applied: the [origin] (the last one applied or saved) while the stack is still it, else

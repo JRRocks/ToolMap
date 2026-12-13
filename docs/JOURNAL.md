@@ -20,6 +20,21 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.8.5] « Rando Hiver » suit le bulletin
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : bulletins réglés, IGN Pentes et SnowBase Map du favori « Rando Hiver » suivent le bulletin ; la liste des calques le dit.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `Workspaces.randoHiverWithBulletin`, `Favorites.followingBulletins`, `Favorites.isShipped` (les deux formes du favori livré), `AvalancheSettings.bulletinsSet` (interrupteur et clé).
+  - `WorkspaceStore.setBulletins` (appelé par `MapViewModel` quand les réglages changent) recalcule la liste sur place ; `WorkspaceStore.save` remet l'original quand on enregistre l'une des deux formes livrées. Un premier essai par `combine` dans `MapViewModel` mettait la liste à jour en différé : quatre tests de `MapsRootPanelTest` échouaient, corrigé avant le commit.
+  - « Cartes et calques » : deuxième ligne grise « selon le bulletin » et « au-dessus de la neige du bulletin ».
+  - P41.1.8 terminée.
+- **Aperçus validés** : `15-calques-A`, `15-calques-A-modifie` (conception, rapport § 26) ; rendu comparé : `rendus/53-rando-hiver-modifie.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `RandoHiverBulletinTest` (6/0), `FavoriteChangesTest` (10/0), `WorkspaceStoreTest` (11/0), `MapsRootPanelTest` (20/0), `RandoHiverPanelTest` (3/0) ; `./gradlew check assembleDebug` : rapport § 53.
+- **Problèmes / dette technique** : capture de l'émulateur à faire à l'essai ; bulletins éteints après coup, la pile garde les deux réglages et le favori se dit « modifié » (rapport § 53, question non bloquante).
+- **Prochaine étape recommandée** : P41.2.1.
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.8.4] Bandeau « IGN Pentes · bulletin Mont-Blanc »
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : dire sur la carte ce que le bulletin fait d'IGN Pentes « selon le bulletin ».

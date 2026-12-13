@@ -91,6 +91,29 @@ class WorkspaceStoreTest {
     }
 
     @Test
+    fun `with the bulletins set, Rando Hiver as shipped follows them and the user's version does not`() {
+        val store = WorkspaceStore(dir)
+        store.setBulletins(true)
+        assertEquals(listOf(Workspaces.randoEte, Workspaces.randoHiverWithBulletin), store.favorites.value)
+        val mine = Workspaces.randoHiver.copy(name = "Mon hiver")
+        store.save(mine)
+        assertEquals(mine, store.favorites.value.last())
+        store.restoreOriginal(mine.id)
+        store.setBulletins(false)
+        assertEquals(Workspaces.builtin, store.favorites.value)
+    }
+
+    @Test
+    fun `saving Rando Hiver as it follows the bulletin puts back its original`() {
+        val store = WorkspaceStore(dir)
+        store.save(Workspaces.randoHiver.copy(layers = Workspaces.randoHiver.layers.take(2)))
+        // « Mettre à jour » with the bulletins set saves the preset as the list shows it (P41.1.8.5).
+        store.save(Workspaces.randoHiverWithBulletin)
+        assertEquals(Workspaces.builtin, WorkspaceStore(dir).favorites.value)
+        assertTrue(dir.listFiles().orEmpty().none { it.name.endsWith(".json") })
+    }
+
+    @Test
     fun `saving a built-in preset as shipped puts back its original, an unknown one is refused`() {
         val store = WorkspaceStore(dir)
         store.save(Workspaces.randoHiver.copy(name = "Rando Hiver", layers = Workspaces.randoHiver.layers.take(2)))

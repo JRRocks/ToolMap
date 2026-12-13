@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.toolmap.R
+import fr.toolmap.core.avalanche.BulletinTargets
 import fr.toolmap.core.layers.BlendMode
 import fr.toolmap.core.layers.FavoriteChange
 import fr.toolmap.core.layers.LayerConfig
@@ -167,9 +168,12 @@ private fun LayerLine(
     val dragLabel = stringResource(R.string.maps_layer_drag)
     val second =
         change?.let { changedStateLine(layer, it, currentZoom) }
-            ?: stringResource(R.string.layers_inactive_here).takeIf {
-                layer.visible && !LayerElevation.isDrawnAt(layer, currentZoom)
-            }
+            ?: listOfNotNull(
+                bulletinLine(layer),
+                stringResource(R.string.layers_inactive_here).takeIf {
+                    layer.visible && !LayerElevation.isDrawnAt(layer, currentZoom)
+                },
+            ).joinToString(" · ").ifEmpty { null }
     Row(
         Modifier
             .fillMaxWidth()
@@ -255,6 +259,26 @@ private fun LayerLine(
         )
     }
 }
+
+/**
+ * What the bulletin does to a layer (spec § 5.9, previews `15-calques-A`, `15-calques-A-modifie`): « selon le
+ * bulletin » for IGN Pentes, « au-dessus de la neige du bulletin » for a layer drawn above its snow line.
+ */
+@Composable
+internal fun bulletinLine(layer: LayerConfig): String? =
+    when {
+        layer.bulletinOpacity && layer.sourceId == BulletinTargets.IGN_SLOPES -> {
+            stringResource(R.string.maps_layer_line_bulletin)
+        }
+
+        layer.displaySnowLine -> {
+            stringResource(R.string.maps_layer_line_snow)
+        }
+
+        else -> {
+            null
+        }
+    }
 
 /** The values of a layer that can be typed in a window (P23.4): its opacity on its sheet, its colours on its page. */
 internal enum class Adjust { OPACITY, CONTRAST, BRIGHTNESS, SATURATION, HUE }

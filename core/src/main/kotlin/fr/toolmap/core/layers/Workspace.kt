@@ -1,5 +1,6 @@
 package fr.toolmap.core.layers
 
+import fr.toolmap.core.avalanche.BulletinTargets
 import fr.toolmap.core.problem.catchReported
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -251,6 +252,22 @@ object Workspaces {
                     ),
                     WorkspaceLayer("ign-pentes", opacity = 0.3f, displayMinZoom = 13),
                 ),
+        )
+
+    /**
+     * [randoHiver] while the bulletins are set (spec § 5.9, Q8 answer a): IGN Pentes « selon le bulletin » and SnowBase
+     * Map above the snow line of the bulletin. Without a valid bulletin both draw as [randoHiver] does.
+     */
+    val randoHiverWithBulletin =
+        randoHiver.copy(
+            layers =
+                randoHiver.layers.map {
+                    when (it.sourceId) {
+                        BulletinTargets.IGN_SLOPES -> it.copy(bulletinOpacity = true)
+                        BulletinTargets.SNOWBASE -> it.copy(displaySnowLine = true)
+                        else -> it
+                    }
+                },
         )
 
     /** Id of the built-in multi-zoom map that [randoEte] showed until it became a stack of maps (ADR-063). */

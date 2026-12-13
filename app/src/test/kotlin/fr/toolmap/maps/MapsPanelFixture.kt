@@ -62,7 +62,9 @@ class MapsPanelFixture(
         )
     private val store = MbTilesStore(File(root, "tiles"), repository)
     private val offline = OfflineMode()
-    private val settings = SettingsStore(File(root, "settings.json"))
+
+    /** The settings both view models read: the tests of the bulletins set a key there (P41.1.8.5). */
+    val settings = SettingsStore(File(root, "settings.json"))
 
     /** The zone downloads the « Hors ligne » page of the panel counts (P34). */
     val jobs = ZoneJobStore(File(root, "jobs"))

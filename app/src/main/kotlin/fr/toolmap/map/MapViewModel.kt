@@ -44,6 +44,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -95,7 +96,10 @@ class MapViewModel
         /** Workspaces saved by the user (the built-in presets are `Workspaces.builtin`). */
         val savedWorkspaces: StateFlow<List<Workspace>> = workspaceStore.workspaces
 
-        /** The favorites: built-in presets the user kept, then the saved workspaces. */
+        /**
+         * The favorites: built-in presets the user kept, then the saved workspaces; « Rando Hiver » follows the
+         * bulletin while the bulletins are set (spec § 5.9).
+         */
         val favorites: StateFlow<List<Workspace>> = workspaceStore.favorites
 
         /** Ids of the built-in presets the user deleted (they can be shown again). */
@@ -125,6 +129,13 @@ class MapViewModel
             }
             viewModelScope.launch {
                 offlineMode.enabled.collect { value -> mutableState.update { it.copy(offline = value) } }
+            }
+            // « Rando Hiver » follows the bulletin while the bulletins are set (P41.1.8.5, spec § 5.9).
+            viewModelScope.launch {
+                settingsStore.settings
+                    .map { it.avalanche.bulletinsSet }
+                    .distinctUntilChanged()
+                    .collect(workspaceStore::setBulletins)
             }
         }
 

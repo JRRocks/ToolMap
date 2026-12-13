@@ -2412,6 +2412,8 @@
   <string name="maps_layer_line_opacity_was">Opacité %1$d %% (%2$d %% dans le favori)</string>
   <string name="maps_layer_line_zoom_was">%1$s (%2$s dans le favori)</string>
   <string name="maps_layer_line_added">Ajoutée depuis le favori</string>
+  <string name="maps_layer_line_bulletin">selon le bulletin</string>
+  <string name="maps_layer_line_snow">au-dessus de la neige du bulletin</string>
   <string name="maps_layer_open">ouvrir sa fiche</string>
   <string name="maps_offline_link">Hors ligne…</string>
   <string name="maps_rank_first">1re</string>

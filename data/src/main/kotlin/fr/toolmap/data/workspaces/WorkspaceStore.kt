@@ -29,6 +29,9 @@ class WorkspaceStore(
     private val overrides =
         MutableStateFlow(loaded.filter { Favorites.original(it.id) != null }.associateBy { it.id })
     private val hidden = MutableStateFlow(loadHidden())
+
+    // The bulletins are set: « Rando Hiver » as shipped follows them (P41.1.8.5, spec § 5.9).
+    private var bulletins = false
     private val favoritesState = MutableStateFlow(Favorites.list(hidden.value, overrides.value, state.value))
 
     /** Saved workspaces, oldest first (the user's versions of built-in presets are in [favorites] only). */
@@ -39,7 +42,7 @@ class WorkspaceStore(
 
     /**
      * What the favorites list shows: the built-in presets not deleted (the user's version of each when there is one),
-     * then the saved workspaces.
+     * then the saved workspaces; « Rando Hiver » as shipped follows the bulletin while [setBulletins] says they are set.
      */
     val favorites: StateFlow<List<Workspace>> = favoritesState.asStateFlow()
 
@@ -50,7 +53,7 @@ class WorkspaceStore(
     fun save(workspace: Workspace) {
         val original = Favorites.original(workspace.id)
         require(!workspace.isBuiltin || original != null) { "Unknown built-in preset ${workspace.id}" }
-        if (workspace == original) return restoreOriginal(workspace.id)
+        if (Favorites.isShipped(workspace)) return restoreOriginal(workspace.id)
         dir.mkdirs()
         val target = fileFor(workspace.id)
         val temp = File(dir, target.name + ".tmp")
@@ -98,8 +101,16 @@ class WorkspaceStore(
         refresh()
     }
 
+    /** Tells whether the bulletins are set (switched on, with a key): « Rando Hiver » as shipped then follows them. */
+    fun setBulletins(on: Boolean) {
+        if (on == bulletins) return
+        bulletins = on
+        refresh()
+    }
+
     private fun refresh() {
-        favoritesState.value = Favorites.list(hidden.value, overrides.value, state.value)
+        favoritesState.value =
+            Favorites.followingBulletins(Favorites.list(hidden.value, overrides.value, state.value), bulletins)
     }
 
     private fun writeHidden(ids: Set<String>) {
