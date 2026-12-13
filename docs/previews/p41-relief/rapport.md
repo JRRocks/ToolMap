@@ -1309,6 +1309,9 @@ Session de code `p41-relief` (consigne `docs/BRIEF-code-p41-relief.md`), branche
   Phot… », selon la même règle ; dans le 28, « Altitudes (pour IGN Pentes (montagn… » se coupe, comme aujourd'hui ; les
   rendus Robolectric écrivent « 22.6 Mo » (locale des tests), l'application « 22,6 Mo ». Unfolded, le résumé ne nomme pas
   les altitudes, comme l'image 28 (les lignes le disent).
+- **Pour `p41-sortie`** (spécification § 11.1) : `HorizonCodec`, l'horizon d'un point gardé avec une sortie, moins de
+  3 Ko (720 angles au centième de degré, l'état de chaque rayon) ; le dernier soleil direct calculé sur l'horizon gardé
+  est le même à 10 s près.
 - **Choix faits sans aperçu** (rien de visible sur les images) : la ligne suit le « Zoom maximal » comme les autres (avec
   un zoom maximal de 11, elle garde les zooms 9 à 11) ; le réglage « l'outil a servi » reste après un redémarrage.
 - **Ce qui reste** : la case cochée aussi quand « Heure de demi-tour » est allumée (réponse 17 a de `p41-sortie`, code
