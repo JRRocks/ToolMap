@@ -2133,3 +2133,19 @@
   - **Médiane reprise en passes** : la première passe prend les rapports aux temps DIN (la spécification) ; les trois suivantes, aux temps de l'allure trouvée à la passe d'avant. Raison : dans le temps DIN d'un tronçon en pente, la moitié du temps horizontal reste comptée à 4 km/h ; la vitesse de descente apprise d'un marcheur à 4,2 km/h s'en écartait de 2 % sur une pente de 25 %, hors du critère (2 % près). Les passes suivantes retirent ce biais sans changer ni les tronçons, ni la médiane, ni les bornes (chaque vitesse reste entre la vitesse DIN divisée par 2,5 et par 0,5).
 - **Écarté** : un modèle plus riche (régression sur la pente) : moins lisible, et dix traces ne le nourrissent pas.
 
+
+## ADR-191 — Heure à ne pas dépasser : `ReturnLimit` et la brique du soleil posée par P41.6
+
+- **Date** : 2026-12-13 (P41.6.3 et P41.6.4, session code p41-sortie ; conception : `docs/specs/sortie.md` § 2.3 et § 2.4, rapport § 7, décision 2).
+- **Contexte** : l'heure de demi-tour vise par défaut le dernier soleil derrière les crêtes au point d'arrivée (choix de l'utilisateur, 2026-12-08). Le soleil (`fr.toolmap.core.sun`) devait venir de P41.4.1 (session `p41-relief`), qui code en parallèle sur sa propre branche et ne l'a pas encore poussé.
+- **Décision** :
+  1. **P41.6 pose `fr.toolmap.core.sun`** (`Sun`, `SunPosition`, `SunDay`, `Polar`) avec l'interface de `docs/specs/relief-soleil-vue.md` § 3 : formules NOAA, réfraction comprise, levers et couchers trouvés par itération (lever et coucher, aubes et crépuscules civil, nautique et astronomique, heures dorées, midi solaire, jour et nuit polaires). Vérifié à la minute sur Chamonix le 8 décembre 2026 (coucher 16:48, fin du crépuscule 17:22). **À la fusion avec la branche de `p41-relief`, garder sa version** et supprimer celle-ci si les deux diffèrent ; `ReturnLimitTest` et `SunTest` diront si un appel change.
+  2. **`ReturnLimit`** (`:core`, `fr.toolmap.core.sortie`) retient la plus tôt des heures possibles (source choisie, heure confiée au veilleur), moins la marge (aucune d'office, choix 2 A). Le dernier soleil sur le terrain lui arrive tout calculé (`TerrainSunInfo`) : P41.6.8 le branchera sur `Horizon` et `TerrainSun` de P41.4. Sans lui, le coucher du soleil, avec la raison du repli (`LimitFallback`) que l'écran dit toujours (choix 15 A).
+  3. **`Turnaround`** trouve l'heure de demi-tour par dichotomie sur le chemin restant (aller et retour, boucle, aller seulement), à l'allure de `PaceModel`, arrondie aux 5 min d'en dessous ; `TurnaroundAlert` tient les états, l'hystérésis de 10 min et la règle « une notification par état ».
+- **Écarté** : attendre le soleil de `p41-relief` (P41.6 serait bloqué) ; une marge fixe retranchée du coucher pour deviner le relief (fausse d'une vallée à l'autre).
+
+## ADR-192 — Sortie confiée : la trame `OUTING` (17) à deux auteurs
+
+- **Date** : 2026-12-13 (P41.8.1, session code p41-sortie ; conception : `docs/specs/sortie.md` § 4.5, rapport § 7, décision 4).
+- **Décision** : nouveau type de trame `OUTING` (17), `Msg.OutingMsg` dans `Wire`, champs de `Outing` (`fr.toolmap.core.p2p`) au format du § 4.5 de la spécification (247 octets avant scellement pour la sortie de l'exemple, mesurés par `OutingWireTest`). Chaque téléphone n'écrit que sa moitié (randonneur ou veilleur) et augmente sa révision ; la fusion prend chaque moitié à la plus grande révision ; « terminée » et « annulée » sont définitifs. `MeshNode` la garde comme un point du groupe, dans la case `RelayPaths.point(id)` (`b/w/p<id>`, règles du serveur inchangées), la rejoue à l'ouverture d'un lien, l'efface 24 h après sa clôture (7 jours au plus après une alarme) ; le drapeau de rejeu est celui des points (`POINT_REPLAY`). L'alarme est réglée dans le téléphone du veilleur (P41.8.3).
+- **Écarté** : un minuteur sur le serveur (fonction Cloud : coût, dépendance, le serveur devrait lire la sortie) ; un SMS automatique (P41.9 pourra porter l'état court).
