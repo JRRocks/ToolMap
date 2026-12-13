@@ -969,3 +969,44 @@ de départ et la pastille donnent le même temps que `dumpsys … sortie` (ligne
 Repères ▸ « Allure de marche » ▸ « Règle DIN » : les temps reviennent à ceux d'avant.
 
 Code prêt pour l'essai : P41.6.5 (e668d145)
+
+### 23. P41.6.6 codé : l'heure de demi-tour pendant « Aller vers » (2026-12-13)
+
+**Ce qui marche** (« Heure de demi-tour » allumée dans Réglages ▸ Alertes, à pied par les chemins) :
+- la bande au bas de la pastille d'« Aller vers » : « Demi-tour avant 13:00 · dernier soleil 16:06 », grise, ambre dans
+  les 30 dernières minutes, rouge à l'heure (« Demi-tour maintenant ») ;
+- à l'heure, le bandeau rose sous la pastille : « Il est 13:00 : faites demi-tour », « En revenant maintenant, au départ
+  vers 16:05. », avec **Continuer** (plus de notification ; la bande dit alors « Par le sommet : au départ vers … ») et
+  **Revenir par le même chemin** (suit la trace en cours à l'envers) ;
+- les notifications, une par état, sur le canal des alertes, avec leurs boutons ;
+- « · demi-tour 13:00 » dans la notification d'arrière-plan ;
+- la ligne du retour dans la feuille de départ : « Aller et retour : au départ vers 17:00, après le dernier soleil
+  (16:06). Demi-tour avant 13:00 pour rentrer au soleil. ».
+
+Le calcul se refait à chaque nouveau chemin et au plus toutes les 30 s. Le départ est le premier point de
+l'enregistrement, sinon la position au moment de partir.
+
+**Vérifié** :
+- tests `TurnaroundOutingTest`, `TurnaroundControllerTest` (coupée d'office, rien ne s'affiche ; allumée, la ligne puis
+  la bande ; rien pour un autre profil que la marche) et `TurnaroundTextsTest` ;
+- rendus du vrai code à côté des aperçus validés : `code/01c-apercu-code.png`, `code/03-apercu-code.png`,
+  `code/05a-apercu-code.png` et `code/06-apercu-code.png` ;
+- `./gradlew check assembleDebug` vert (0.4.704) ;
+- CI 49126618044 (c12553ac) verte, contrôle sur émulateur compris.
+
+**Écarts** :
+- **« au départ » au lieu de « au parking »** : aucune source ne donne le nom du lieu de départ. Même question que pour
+  le texte du 112 (§ 20). Recommandation : le waypoint le plus proche du départ à moins de 200 m (« au parking des
+  Granges »), sinon « au départ ».
+- « Quitter le sommet avant 14:15 » s'écrit aussi pour une cible qui n'est pas un sommet (« quitter le sommet » reste
+  compréhensible ; « quitter <nom> » serait possible).
+- Le titre de la notification trop tard est « Demi-tour maintenant ».
+
+**Pour l'essai** : avec des positions simulées sur l'émulateur, c'est-à-dire un « Aller vers » à pied, « Heure de
+demi-tour » allumée et l'horloge avancée, voir la bande changer de couleur, puis le bandeau et les notifications (essai
+laissé à la session maître).
+
+Question pour l'utilisateur : pour « au départ vers 16:05 », faut-il nommer le départ par le waypoint le plus proche à
+moins de 200 m (« au parking des Granges »), et sinon garder « au départ » ? (recommandé : oui)
+
+Code prêt pour l'essai : P41.6.6 (c12553ac)
