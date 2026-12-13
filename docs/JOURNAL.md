@@ -20,6 +20,21 @@
 
 ---
 
+## 2026-12-13 — Session P41 « sans réseau » (code, suite 8) — [P41.10.5, P41.9.3] Repères numérotés, cadrage au-dessus de la fiche, « Position désactivée »
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : second essai de la session maître sur `564df03` (0.4.813) : défaut 5 non corrigé pour `a4-4a`, écart A.
+- **Copies** : suite de l'entrée précédente (0.4.813 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** :
+  - Repères d'une liste : chaque numéro est une image dessinée par Android (disque, anneau blanc, chiffre blanc en gras), plus un texte de MapLibre, qui ne s'affichait pas sur l'émulateur.
+  - Cadrage : `MapController.fitBoundsBetween` calcule le zoom qui loge les repères entre les boîtes du haut et la fiche, puis déplace le centre de la carte (`MapShift`, `:core`) au lieu de laisser une marge sur la caméra, qui restait après la fermeture de la fiche ; le haut tient compte des boîtes de coordonnées et de précision.
+  - « Partager ma position », localisation coupée juste après une position : le titre dit « Position désactivée », la dernière position reste dessous.
+  - Aperçu proposé pour le refus définitif de l'autorisation SMS : `docs/previews/p41-sans-reseau/img/q-sms-refus-definitif.png` (non codé, rapport § 24).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `MapShiftTest` ; tests de `:app` des écrans touchés ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : aucun nouveau.
+- **Prochaine étape recommandée** : essai du modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
+
 ## 2026-12-13 — Session P41 « sans réseau » (code, suite 7) — [P41.9.3, P41.9.5, P41.10] Défauts relevés sur l'émulateur du poste
 - **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
 - **Objectif** : corriger les sept défauts que la session maître a relevés sur `aec82b5` (0.4.812), sur l'émulateur du poste.

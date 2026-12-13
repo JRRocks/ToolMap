@@ -219,8 +219,11 @@ private fun PositionCard(
         Column(Modifier.weight(1f)) {
             val title =
                 when {
-                    ui.locationOff && fix == null -> stringResource(R.string.sms_share_location_off)
+                    // Off, even right after a fix: the title says so, the last fix stays below it (validated state, 25 A).
+                    ui.locationOff -> stringResource(R.string.sms_share_location_off)
+
                     fix == null || stale -> stringResource(R.string.sms_share_waiting)
+
                     else -> fmt.position(fix.lat, fix.lon).text
                 }
             Text(title, style = MaterialTheme.typography.titleMedium)
@@ -241,7 +244,7 @@ private fun PositionCard(
                         age(now - fix.timeMillis),
                     )
                 Text(
-                    (if (stale) listOf(fmt.position(fix.lat, fix.lon).text) + details else details)
+                    (if (stale || ui.locationOff) listOf(fmt.position(fix.lat, fix.lon).text) + details else details)
                         .joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

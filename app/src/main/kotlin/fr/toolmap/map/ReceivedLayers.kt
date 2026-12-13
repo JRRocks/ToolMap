@@ -1,7 +1,12 @@
 package fr.toolmap.map
 
+import android.content.res.Resources
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Typeface
 import fr.toolmap.core.geo.FoundPosition
-import fr.toolmap.data.text.GlyphInterceptor
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
@@ -42,6 +47,7 @@ object ReceivedLayers {
     private const val DOT_RADIUS = 5f
     private const val DOT_RING = 2.5f
     private const val NUMBER_SIZE = 15f
+    private const val IMAGE_PREFIX = "tm-r-n"
 
     fun install(style: Style) {
         if (style.getSource(SOURCE) != null) return
@@ -74,7 +80,7 @@ object ReceivedLayers {
                 PropertyFactory.circleColor(TEAL),
                 PropertyFactory.circleStrokeColor("#ffffff"),
                 PropertyFactory.circleStrokeWidth(RING_WIDTH),
-            ),
+            ).withFilter(Expression.not(numbered)),
         )
         // A single position: a white ring around a teal centre, as in the preview a4-3a.
         style.addLayer(
@@ -86,15 +92,14 @@ object ReceivedLayers {
                     PropertyFactory.circleStrokeWidth(DOT_RING),
                 ).withFilter(Expression.not(numbered)),
         )
+        // Several positions: a picture per number (teal disc, white ring, white figure), drawn by Android rather than
+        // by the glyphs of the map style, so that the figure always shows (a4-4a).
         style.addLayer(
             SymbolLayer(NUMBER_LAYER, SOURCE)
                 .withProperties(
-                    PropertyFactory.textField(Expression.get("n")),
-                    PropertyFactory.textFont(arrayOf(GlyphInterceptor.FONT)),
-                    PropertyFactory.textSize(NUMBER_SIZE),
-                    PropertyFactory.textColor("#ffffff"),
-                    PropertyFactory.textAllowOverlap(true),
-                    PropertyFactory.textIgnorePlacement(true),
+                    PropertyFactory.iconImage(Expression.concat(Expression.literal(IMAGE_PREFIX), Expression.get("n"))),
+                    PropertyFactory.iconAllowOverlap(true),
+                    PropertyFactory.iconIgnorePlacement(true),
                 ).withFilter(numbered),
         )
     }
@@ -103,11 +108,37 @@ object ReceivedLayers {
         style: Style,
         geoJson: String,
     ) {
+        val count = Regex("\"n\":\"(\\d+)\"").findAll(geoJson).count()
+        for (n in 1..count) {
+            if (style.getImage("$IMAGE_PREFIX$n") == null) style.addImage("$IMAGE_PREFIX$n", numbered(n))
+        }
         style.getSourceAs<GeoJsonSource>(SOURCE)?.setGeoJson(geoJson)
         val shown = "\"Feature\"" in geoJson
         style.getLayer(
             DIM_LAYER,
         )?.setProperties(PropertyFactory.visibility(if (shown) Property.VISIBLE else Property.NONE))
+    }
+
+    /** The marker of position [n] of a list, at the density of the screen. */
+    private fun numbered(n: Int): Bitmap {
+        val density = Resources.getSystem().displayMetrics.density
+        val radius = NUMBERED_RADIUS * density
+        val ring = RING_WIDTH * density
+        val side = ((radius + ring) * 2).toInt() + 2
+        val bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val c = side / 2f
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        paint.color = Color.WHITE
+        canvas.drawCircle(c, c, radius + ring, paint)
+        paint.color = Color.parseColor(TEAL)
+        canvas.drawCircle(c, c, radius, paint)
+        paint.color = Color.WHITE
+        paint.textSize = NUMBER_SIZE * density
+        paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        paint.textAlign = Paint.Align.CENTER
+        canvas.drawText(n.toString(), c, c - (paint.descent() + paint.ascent()) / 2, paint)
+        return bitmap
     }
 
     /** The points as GeoJSON: numbered from 1 when there are several, unnumbered when alone. */

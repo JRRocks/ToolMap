@@ -130,6 +130,8 @@ internal fun openLocationSettings(context: Context) {
 internal fun ReceivedMarkers(
     controller: MapController,
     receivedText: ReceivedText?,
+    /** Pixels of the map under the boxes of its top. */
+    top: Int = 0,
 ) {
     LaunchedEffect(controller.isReady, receivedText?.serial) {
         if (!controller.isReady) return@LaunchedEffect
@@ -141,21 +143,21 @@ internal fun ReceivedMarkers(
         if (!controller.isReady || positions.isEmpty() || text.sheetPx <= 0) return@LaunchedEffect
         val p = text.selected?.let { positions.getOrNull(it) }
         if (p != null) {
-            controller.fitBoundsInside(
+            controller.fitBoundsBetween(
                 p.lat - POINT_HALF_SPAN,
                 p.lon - POINT_HALF_SPAN,
                 p.lat + POINT_HALF_SPAN,
                 p.lon + POINT_HALF_SPAN,
-                top = 0,
+                top = top,
                 bottom = text.sheetPx,
             )
         } else {
-            controller.fitBoundsInside(
+            controller.fitBoundsBetween(
                 positions.minOf { it.lat },
                 positions.minOf { it.lon },
                 positions.maxOf { it.lat },
                 positions.maxOf { it.lon },
-                top = 0,
+                top = top,
                 bottom = text.sheetPx,
             )
         }
