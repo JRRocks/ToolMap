@@ -1,6 +1,7 @@
 package fr.toolmap.core.search
 
 import fr.toolmap.core.geo.Bounds
+import fr.toolmap.core.geo.FoundPosition
 
 /** Where a search result comes from. */
 enum class SearchSource {
@@ -32,4 +33,6 @@ data class SearchResult(
     val bounds: Bounds? = null,
     val libraryKind: LibraryKind? = null,
     val libraryId: Long? = null,
+    /** A position found inside a sentence (P41.10.3): its label and altitude; `null` for a typed position. */
+    val inText: FoundPosition? = null,
 )

@@ -3,6 +3,7 @@ package fr.toolmap.core.search
 import fr.toolmap.core.geo.Bounds
 import fr.toolmap.core.geo.CoordinateParser
 import fr.toolmap.core.geo.ParsedCoordinate
+import fr.toolmap.core.geo.PositionExtractor
 import java.text.Normalizer
 import java.util.Locale
 
@@ -111,6 +112,18 @@ object CoordinateQuery {
     fun resolve(text: String): SearchResult? {
         val parsed = CoordinateParser.parse(text) as? ParsedCoordinate.Success ?: return null
         return SearchResult("", "", parsed.lat, parsed.lon, SearchSource.COORDINATES)
+    }
+
+    /**
+     * The typed position, or else the positions found in a sentence pasted in the box (P41.10.3, ADR-200):
+     * « Rdv au parking 45.0921, 6.0703 à 8h » gives 45.0921, 6.0703 with the label « parking ».
+     */
+    fun resolveAll(text: String): List<SearchResult> {
+        resolve(text)?.let { return listOf(it) }
+        if (text.none { it.isDigit() }) return emptyList()
+        return PositionExtractor.extract(text).positions.map {
+            SearchResult(it.label.orEmpty(), "", it.lat, it.lon, SearchSource.COORDINATES, inText = it)
+        }
     }
 }
 

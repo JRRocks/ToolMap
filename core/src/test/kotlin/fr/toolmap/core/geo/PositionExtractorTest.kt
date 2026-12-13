@@ -44,9 +44,18 @@ class PositionExtractorTest {
         }
         for (line in File(dir, name).readLines()) {
             when {
-                line.isBlank() -> close()
-                line.startsWith("#") -> Unit
-                line.startsWith("> ") || line == ">" -> text += line.removePrefix(">").removePrefix(" ")
+                line.isBlank() -> {
+                    close()
+                }
+
+                line.startsWith("#") -> {
+                    Unit
+                }
+
+                line.startsWith("> ") || line == ">" -> {
+                    text += line.removePrefix(">").removePrefix(" ")
+                }
+
                 line.startsWith("=") || line.startsWith("~") -> {
                     val noLabel = line.startsWith("=-")
                     val parts = line.removePrefix("=-").drop(if (noLabel) 0 else 1).trim().split(' ', limit = 3)
@@ -66,11 +75,26 @@ class PositionExtractorTest {
                         expected += e
                     }
                 }
-                line.startsWith("+alt ") -> expected.last().altitude = line.substring(5).toDouble()
-                line.startsWith("+acc ") -> expected.last().accuracy = line.substring(5).toDouble()
-                line.startsWith("+time ") -> expected.last().time = line.substring(6).toLong()
-                line.startsWith("!unresolved ") -> unresolved = line.substring(12)
-                else -> fail("$name: unreadable line '$line'")
+
+                line.startsWith("+alt ") -> {
+                    expected.last().altitude = line.substring(5).toDouble()
+                }
+
+                line.startsWith("+acc ") -> {
+                    expected.last().accuracy = line.substring(5).toDouble()
+                }
+
+                line.startsWith("+time ") -> {
+                    expected.last().time = line.substring(6).toLong()
+                }
+
+                line.startsWith("!unresolved ") -> {
+                    unresolved = line.substring(12)
+                }
+
+                else -> {
+                    fail("$name: unreadable line '$line'")
+                }
             }
         }
         close()
@@ -122,13 +146,14 @@ class PositionExtractorTest {
     @Test
     fun `a text of ten thousand characters is read in under 50 ms`() {
         val filler = "Rdv à 14.30, 12,50 € le 08.12.2026, v2.4.1 au 06 12 34 56 78. "
-        val text = buildString {
-            var i = 0
-            while (length < PositionExtractor.MAX_LENGTH) {
-                append(filler)
-                if (i++ % 20 == 0) append("Parking 45.09").append(i % 10).append("1, 6.0703 ")
-            }
-        }.take(PositionExtractor.MAX_LENGTH)
+        val text =
+            buildString {
+                var i = 0
+                while (length < PositionExtractor.MAX_LENGTH) {
+                    append(filler)
+                    if (i++ % 20 == 0) append("Parking 45.09").append(i % 10).append("1, 6.0703 ")
+                }
+            }.take(PositionExtractor.MAX_LENGTH)
         repeat(20) { PositionExtractor.extract(text) }
         val runs = 10
         val start = System.nanoTime()
@@ -151,19 +176,39 @@ class PositionExtractorTest {
     @Test
     fun `every form of map link of the corpus is there`() {
         val text = File(dir, "positives.txt").readText()
-        for (marker in listOf("geo:", "google.", "maps.apple", "openstreetmap.org", "osm.org/go", "osmand.net", "omaps.app",
-            "ge0.me", "waze.com", "ToolMap/p#", "toolmap://p", "maps.app.goo.gl")) {
+        for (marker in listOf(
+            "geo:",
+            "google.",
+            "maps.apple",
+            "openstreetmap.org",
+            "osm.org/go",
+            "osmand.net",
+            "omaps.app",
+            "ge0.me",
+            "waze.com",
+            "ToolMap/p#",
+            "toolmap://p",
+            "maps.app.goo.gl",
+        )) {
             assertTrue(marker in text, marker)
         }
-        val forms = cases("positives.txt").flatMap { PositionExtractor.extract(it.text).positions.map { p -> p.form } }.toSet()
+        val forms =
+            cases("positives.txt").flatMap {
+                PositionExtractor.extract(it.text).positions.map { p ->
+                    p.form
+                }
+            }.toSet()
         assertEquals(PositionForm.entries.toSet(), forms)
     }
 
     @Test
     fun `the extractor and the link reader never touch the network`() {
         val sources = requireNotNull(System.getProperty("main.sources")).split(File.pathSeparator).map(::File)
-        val files = sources.flatMap { root -> listOf("PositionExtractor.kt", "MapLinks.kt").map { File(root, "kotlin/fr/toolmap/core/geo/$it") } }
-            .filter { it.isFile }
+        val files =
+            sources.flatMap { root ->
+                listOf("PositionExtractor.kt", "MapLinks.kt").map { File(root, "kotlin/fr/toolmap/core/geo/$it") }
+            }
+                .filter { it.isFile }
         assertEquals(2, files.size, "sources found: $files")
         for (f in files) {
             val code = f.readText()

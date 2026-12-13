@@ -4,6 +4,8 @@ import fr.toolmap.core.geo.LonLat
 import fr.toolmap.core.search.SearchResult
 import fr.toolmap.core.search.SearchSource
 import fr.toolmap.core.track.Waypoint
+import fr.toolmap.data.elevation.ElevationCompleter
+import fr.toolmap.data.elevation.ElevationTiles
 import fr.toolmap.data.search.GeocodeOutcome
 import fr.toolmap.data.search.Geocoder
 import fr.toolmap.data.tiles.OfflineMode
@@ -38,7 +40,7 @@ class SearchSamples {
     private val db = TrackDatabase.inMemory(RuntimeEnvironment.getApplication())
     val repo = TrackRepository(db)
     val geocoder = FakeGeocoder()
-    val vm = SearchViewModel(repo, geocoder, OfflineMode())
+    val vm = SearchViewModel(repo, geocoder, OfflineMode(), ElevationCompleter(ElevationTiles { _, _, _ -> null }))
 
     init {
         runBlocking {

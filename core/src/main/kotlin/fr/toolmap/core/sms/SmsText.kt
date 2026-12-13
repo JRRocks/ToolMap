@@ -38,10 +38,39 @@ object SmsText {
     /** Letters outside the GSM alphabet and what they become (`GSM_PLAIN` of `longueurs.py`, § 3.4). */
     private val PLAIN =
         mapOf(
-            'â' to "a", 'ê' to "e", 'î' to "i", 'ô' to "o", 'û' to "u", 'ë' to "e", 'ï' to "i", 'ÿ' to "y", 'ç' to "c",
-            'œ' to "oe", 'À' to "A", 'Â' to "A", 'È' to "E", 'Ê' to "E", 'Ë' to "E", 'Î' to "I", 'Ï' to "I", 'Ô' to "O",
-            'Û' to "U", 'Ù' to "U", 'Ÿ' to "Y", 'Œ' to "OE", '’' to "'", '‘' to "'", '«' to "\"", '»' to "\"",
-            '“' to "\"", '”' to "\"", ' ' to " ", ' ' to " ", '…' to "...", '–' to "-", '—' to "-",
+            'â' to "a",
+            'ê' to "e",
+            'î' to "i",
+            'ô' to "o",
+            'û' to "u",
+            'ë' to "e",
+            'ï' to "i",
+            'ÿ' to "y",
+            'ç' to "c",
+            'œ' to "oe",
+            'À' to "A",
+            'Â' to "A",
+            'È' to "E",
+            'Ê' to "E",
+            'Ë' to "E",
+            'Î' to "I",
+            'Ï' to "I",
+            'Ô' to "O",
+            'Û' to "U",
+            'Ù' to "U",
+            'Ÿ' to "Y",
+            'Œ' to "OE",
+            '’' to "'",
+            '‘' to "'",
+            '«' to "\"",
+            '»' to "\"",
+            '“' to "\"",
+            '”' to "\"",
+            ' ' to " ",
+            ' ' to " ",
+            '…' to "...",
+            '–' to "-",
+            '—' to "-",
         )
 
     fun isGsm(c: Char): Boolean = c in BASIC || c in EXTENSION
@@ -74,9 +103,18 @@ object SmsText {
                     out.append('?')
                     i++
                 }
-                PLAIN.containsKey(c) -> out.append(PLAIN.getValue(c))
-                isGsm(c) -> out.append(c)
-                else -> out.append('?')
+
+                PLAIN.containsKey(c) -> {
+                    out.append(PLAIN.getValue(c))
+                }
+
+                isGsm(c) -> {
+                    out.append(c)
+                }
+
+                else -> {
+                    out.append('?')
+                }
             }
             i++
         }

@@ -1490,6 +1490,9 @@
   <string name="search_offline">Mode hors ligne : la recherche en ligne n\'est pas envoyée. Seuls mes éléments et les coordonnées sont cherchés.</string>
   <string name="search_none">Aucun résultat.</string>
   <string name="search_kind_position">Position</string>
+  <!-- P41.10.3: a position found in a sentence pasted in the box, with the word before it (« parking »). -->
+  <string name="search_kind_in_text">Dans le texte</string>
+  <string name="search_kind_in_text_label">Dans le texte : %1$s</string>
   <string name="search_kind_track">Trace</string>
   <string name="search_kind_route">Itinéraire</string>
   <string name="search_kind_waypoint">Waypoint</string>
@@ -1497,7 +1500,7 @@
   <string name="search_actions">Actions</string>
   <string name="search_action_show">Voir sur la carte</string>
   <string name="search_action_go">Aller vers</string>
-  <string name="search_action_save">Enregistrer comme waypoint</string>
+  <string name="search_action_save">Enregistrer comme waypoint…</string>
   <string name="search_service_ign">IGN Géoplateforme</string>
   <string name="search_service_osm">OpenStreetMap</string>
   <string name="search_failure_network">%1$s : pas de réponse (réseau ?).</string>

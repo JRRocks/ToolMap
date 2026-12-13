@@ -27,6 +27,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
 import kotlin.test.assertEquals
 
 /**
@@ -95,7 +96,7 @@ class SearchScreenTest {
         rule.onAllNodesWithContentDescription("Actions")[0].performClick()
         rule.onAllNodesWithText("Voir sur la carte").assertCountEquals(1)
         rule.onAllNodesWithText("Aller vers").assertCountEquals(1)
-        rule.onAllNodesWithText("Enregistrer comme waypoint").assertCountEquals(0)
+        rule.onAllNodesWithText("Enregistrer comme waypoint…").assertCountEquals(0)
     }
 
     @Test
@@ -121,7 +122,36 @@ class SearchScreenTest {
         assertEquals("", samples.vm.ui.value.query)
     }
 
+    @Test
+    fun `a sentence gives its position in the text, and saving it opens a filled waypoint dialog`() {
+        // The caret of a focused field blinks for ever: the clock is moved by hand, or the rule would never be idle.
+        rule.mainClock.autoAdvance = false
+        setContent()
+        settle()
+        samples.vm.onQueryChange("Rdv au parking 45.0921, 6.0703 à 8h")
+        settle()
+        rule.onAllNodesWithText("45.09210, 6.07030").assertCountEquals(1)
+        rule.onAllNodesWithText("Dans le texte : parking · à ", substring = true).assertCountEquals(1)
+        rule.onAllNodesWithContentDescription("Actions")[0].performClick()
+        settle()
+        rule.onNodeWithText("Enregistrer comme waypoint…").performClick()
+        settle()
+        rule.onAllNodesWithText("Nouveau waypoint").assertCountEquals(1)
+        rule.onAllNodesWithText("parking").assertCountEquals(1)
+        rule.onAllNodesWithText("Rdv au parking 45.0921, 6.0703 à 8h").assertCountEquals(2)
+    }
+
+    private fun settle() {
+        repeat(SETTLE_STEPS) {
+            rule.mainClock.advanceTimeBy(SETTLE_STEP_MS)
+            // Menus and dialogs are windows added through the main looper.
+            ShadowLooper.idleMainLooper()
+        }
+    }
+
     private companion object {
+        const val SETTLE_STEPS = 40
+        const val SETTLE_STEP_MS = 50L
         const val TIMEOUT_MS = 5_000L
     }
 }

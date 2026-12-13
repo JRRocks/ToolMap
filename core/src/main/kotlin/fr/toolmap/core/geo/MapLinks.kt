@@ -18,11 +18,13 @@ object MapLinks {
     /** Any link: blanked by [PositionExtractor] before it looks for written coordinates. */
     internal val LINK =
         Regex(
-            """(?:https?://|geo:|toolmap://|www\.|(?:maps\.app\.goo\.gl|goo\.gl/maps|osm\.org/go|omaps\.app|ge0\.me)/)""" +
+            """(?:https?://|geo:|toolmap://|www\.|""" +
+                """(?:maps\.app\.goo\.gl|goo\.gl/maps|osm\.org/go|omaps\.app|ge0\.me)/)""" +
                 """[^\s<>"«»]+""",
             RegexOption.IGNORE_CASE,
         )
-    private val PAIR = Regex("""^\s*([-+]?\d{1,3}(?:\.\d+)?)\s*,\s*([-+]?\d{1,3}(?:\.\d+)?)(?:\s*,\s*([-+]?\d+(?:\.\d+)?))?""")
+    private val PAIR =
+        Regex("""^\s*([-+]?\d{1,3}(?:\.\d+)?)\s*,\s*([-+]?\d{1,3}(?:\.\d+)?)(?:\s*,\s*([-+]?\d+(?:\.\d+)?))?""")
     private val PIN = Regex("""!3d([-+]?\d{1,3}(?:\.\d+)?)!4d([-+]?\d{1,3}(?:\.\d+)?)""")
     private val AT = Regex("""@([-+]?\d{1,3}(?:\.\d+)?),([-+]?\d{1,3}(?:\.\d+)?)""")
     private val MAP_HASH = Regex("""map=\d{1,2}(?:\.\d+)?/([-+]?\d{1,3}(?:\.\d+)?)/([-+]?\d{1,3}(?:\.\d+)?)""")
@@ -87,7 +89,13 @@ object MapLinks {
                 lower.startsWith("toolmap://p") -> toolmapApp(link)
                 else -> web(link, lower)
             }
-        return if (reading is Reading.Position && !PositionExtractor.plausible(reading.lat, reading.lon)) null else reading
+        return if (reading is Reading.Position &&
+            !PositionExtractor.plausible(reading.lat, reading.lon)
+        ) {
+            null
+        } else {
+            reading
+        }
     }
 
     /** `geo:lat,lon[,alt][;u=…][?z=…]`, `geo:0,0?q=lat,lon(label)`, `geo:0,0?q=address` (RFC 5870 and Android's `q`). */
@@ -124,20 +132,32 @@ object MapLinks {
         val params = query(original)
         val fragment = original.substringAfter('#', "")
         return when {
-            host == "jrrocks.github.io" && path.startsWith("/toolmap/p") -> pageFields(decode(fragment))
+            host == "jrrocks.github.io" && path.startsWith("/toolmap/p") -> {
+                pageFields(decode(fragment))
+            }
 
-            host == "maps.app.goo.gl" || (host == "goo.gl" && path.startsWith("/maps")) -> Reading.Unresolved(null)
+            host == "maps.app.goo.gl" || (host == "goo.gl" && path.startsWith("/maps")) -> {
+                Reading.Unresolved(null)
+            }
 
-            host == "maps.apple" || (host == "maps.apple.com" && path.startsWith("/p/")) -> Reading.Unresolved(null)
+            host == "maps.apple" || (host == "maps.apple.com" && path.startsWith("/p/")) -> {
+                Reading.Unresolved(null)
+            }
 
             host.endsWith("maps.apple.com") -> {
                 val p = sequenceOf("ll", "coordinate", "sll").firstNotNullOfOrNull { params[it]?.let(::pair) }
-                p?.let { Reading.Position(it.first, it.second, PositionForm.APPLE_MAPS, params["q"]?.takeUnless(::isPair)) }
+                p?.let {
+                    Reading.Position(it.first, it.second, PositionForm.APPLE_MAPS, params["q"]?.takeUnless(::isPair))
+                }
             }
 
-            isGoogle(host, path) -> google(original, params)
+            isGoogle(host, path) -> {
+                google(original, params)
+            }
 
-            host == "osm.org" && path.startsWith("/go/") -> osmShort(original.substring(original.indexOf("/go/") + 4))
+            host == "osm.org" && path.startsWith("/go/") -> {
+                osmShort(original.substring(original.indexOf("/go/") + 4))
+            }
 
             host.endsWith("openstreetmap.org") || host == "osm.org" -> {
                 val lat = params["mlat"]?.toDoubleOrNull()
@@ -153,17 +173,33 @@ object MapLinks {
                 val lat = params["lat"]?.toDoubleOrNull()
                 val lon = params["lon"]?.toDoubleOrNull()
                 when {
-                    lat != null && lon != null -> Reading.Position(lat, lon, PositionForm.OSMAND, params["name"])
-                    params["pin"] != null -> pair(params["pin"]!!)?.let { Reading.Position(it.first, it.second, PositionForm.OSMAND) }
-                    else -> ZOOM_HASH.find(fragment)?.let { pos(it, PositionForm.OSMAND) }
+                    lat != null && lon != null -> {
+                        Reading.Position(lat, lon, PositionForm.OSMAND, params["name"])
+                    }
+
+                    params["pin"] != null -> {
+                        pair(params["pin"]!!)?.let {
+                            Reading.Position(it.first, it.second, PositionForm.OSMAND)
+                        }
+                    }
+
+                    else -> {
+                        ZOOM_HASH.find(fragment)?.let { pos(it, PositionForm.OSMAND) }
+                    }
                 }
             }
 
-            host == "omaps.app" || host == "ge0.me" -> ge0(original.substringAfter('/', ""))
+            host == "omaps.app" || host == "ge0.me" -> {
+                ge0(original.substringAfter('/', ""))
+            }
 
-            host.endsWith("waze.com") -> params["ll"]?.let(::pair)?.let { Reading.Position(it.first, it.second, PositionForm.WAZE) }
+            host.endsWith("waze.com") -> {
+                params["ll"]?.let(::pair)?.let { Reading.Position(it.first, it.second, PositionForm.WAZE) }
+            }
 
-            else -> null
+            else -> {
+                null
+            }
         }
     }
 
@@ -184,7 +220,9 @@ object MapLinks {
         for (key in listOf("q", "ll", "query", "destination", "daddr")) {
             val value = params[key] ?: continue
             val label = LABEL_IN_BRACKETS.find(value)?.groupValues?.get(1) ?: place
-            pair(LABEL_IN_BRACKETS.replace(value, ""))?.let { return Reading.Position(it.first, it.second, PositionForm.GOOGLE_MAPS, label) }
+            pair(LABEL_IN_BRACKETS.replace(value, ""))?.let {
+                return Reading.Position(it.first, it.second, PositionForm.GOOGLE_MAPS, label)
+            }
         }
         return AT.find(link)?.let { pos(it, PositionForm.GOOGLE_MAPS, place) }
     }

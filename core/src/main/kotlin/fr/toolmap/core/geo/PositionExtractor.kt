@@ -86,7 +86,8 @@ object PositionExtractor {
 
     /** One coordinate led by a hemisphere letter, without a degree sign: `N 45 05.526`, `E6.0703`. */
     private const val LETTER_FIRST =
-        "$H_BEFORE$HEMI\\s?\\d{1,3}(?:[.,]\\d+)?(?:\\s\\d{1,2}(?:[.,]\\d+)?)?(?:\\s\\d{1,2}(?:[.,]\\d+)?)?(?![\\d.,]\\d)"
+        "$H_BEFORE$HEMI\\s?\\d{1,3}(?:[.,]\\d+)?" +
+            "(?:\\s\\d{1,2}(?:[.,]\\d+)?)?(?:\\s\\d{1,2}(?:[.,]\\d+)?)?(?![\\d.,]\\d)"
 
     /** One decimal coordinate followed by its hemisphere letter: `45.0921N`. */
     private const val LETTER_LAST = """(?<![\d.,])\d{1,3}[.,]\d+\s?$HEMI$H_AFTER"""
@@ -111,15 +112,20 @@ object PositionExtractor {
         )
 
     private val MGRS =
-        Regex("""(?<![\p{L}\p{N}.])(?:MGRS\s*)?\d{1,2}\s?[C-HJ-NP-X]\s?[A-HJ-NP-Z][A-HJ-NP-V]\s?(?:\d{1,5}\s\d{1,5}|\d{2,10})(?![\p{L}\p{N}]|[.,]\d)""")
+        Regex(
+            """(?<![\p{L}\p{N}.])(?:MGRS\s*)?\d{1,2}\s?[C-HJ-NP-X]\s?[A-HJ-NP-Z][A-HJ-NP-V]\s?""" +
+                """(?:\d{1,5}\s\d{1,5}|\d{2,10})(?![\p{L}\p{N}]|[.,]\d)""",
+        )
     private val UTM =
         Regex(
-            """(?<![\p{L}\p{N}.])(?:UTM\s*)?\d{1,2}\s?[C-HJ-NP-X](?:\s+|\s?E\s?)\d{5,7}(?:\.\d+)?\s?(?:m\s?)?(?:E\s?)?[,;]?\s*""" +
+            """(?<![\p{L}\p{N}.])(?:UTM\s*)?\d{1,2}\s?[C-HJ-NP-X](?:\s+|\s?E\s?)""" +
+                """\d{5,7}(?:\.\d+)?\s?(?:m\s?)?(?:E\s?)?[,;]?\s*""" +
                 """(?:N\s?)?\d{6,8}(?:\.\d+)?(?:\s?m)?(?:\s?N)?(?![\p{L}\p{N}]|[.,]\d)""",
         )
     private val LAMBERT =
         Regex(
-            """(?<![\p{L}])(?:L[\s-]?93|Lambert[\s-]*93)\s*:?\s*(?:[XE]\s*[:=]?\s*)?(\d{5,7}(?:[.,]\d+)?)\s*(?:m\s*)?""" +
+            """(?<![\p{L}])(?:L[\s-]?93|Lambert[\s-]*93)\s*:?\s*(?:[XE]\s*[:=]?\s*)?""" +
+                """(\d{5,7}(?:[.,]\d+)?)\s*(?:m\s*)?""" +
                 """(?:E\s*)?[,;]?\s*(?:[YN]\s*[:=]?\s*)?(\d{7}(?:[.,]\d+)?)(?:\s*m)?(?:\s*N(?![\p{L}]))?""",
             RegexOption.IGNORE_CASE,
         )
@@ -127,10 +133,64 @@ object PositionExtractor {
     private val WORD = Regex("""[\p{L}\p{N}'’-]+""")
     private val SMALL_WORDS =
         setOf(
-            "a", "à", "au", "aux", "de", "du", "des", "d", "le", "la", "les", "l", "en", "et", "est", "sur", "vers",
-            "chez", "un", "une", "ici", "on", "ma", "mon", "ta", "ton", "sa", "son", "notre", "votre", "nous", "je",
-            "il", "elle", "suis", "sommes", "c", "the", "at", "to", "in", "of", "is", "par", "pour", "sous", "dans",
-            "puis", "ensuite", "voici", "voilà", "voir", "rdv", "avec", "ou", "and", "or", "then",
+            "a",
+            "à",
+            "au",
+            "aux",
+            "de",
+            "du",
+            "des",
+            "d",
+            "le",
+            "la",
+            "les",
+            "l",
+            "en",
+            "et",
+            "est",
+            "sur",
+            "vers",
+            "chez",
+            "un",
+            "une",
+            "ici",
+            "on",
+            "ma",
+            "mon",
+            "ta",
+            "ton",
+            "sa",
+            "son",
+            "notre",
+            "votre",
+            "nous",
+            "je",
+            "il",
+            "elle",
+            "suis",
+            "sommes",
+            "c",
+            "the",
+            "at",
+            "to",
+            "in",
+            "of",
+            "is",
+            "par",
+            "pour",
+            "sous",
+            "dans",
+            "puis",
+            "ensuite",
+            "voici",
+            "voilà",
+            "voir",
+            "rdv",
+            "avec",
+            "ou",
+            "and",
+            "or",
+            "then",
         )
 
     fun extract(text: String): ExtractedPositions {
@@ -151,7 +211,16 @@ object PositionExtractor {
         scan(blank, DECIMAL_DOT, PositionForm.DECIMAL, found) { m -> decimal(m.value) }
         scan(blank, DECIMAL_COMMA, PositionForm.DECIMAL, found) { m -> decimal(m.value) }
 
-        val ordered = found.sortedBy { it.start }.map { if (it.label == null) it.copy(label = labelBefore(input, it, found)) else it }
+        val ordered =
+            found.sortedBy { it.start }.map {
+                if (it.label ==
+                    null
+                ) {
+                    it.copy(label = labelBefore(input, it, found))
+                } else {
+                    it
+                }
+            }
         return ExtractedPositions(dedupe(ordered).take(MAX_POSITIONS), links.unresolved, truncated)
     }
 
@@ -182,7 +251,8 @@ object PositionExtractor {
     internal fun plausible(
         lat: Double,
         lon: Double,
-    ): Boolean = lat in -90.0..90.0 && lon in -180.0..180.0 && !(lat == 0.0 && lon == 0.0) && !lat.isNaN() && !lon.isNaN()
+    ): Boolean =
+        lat in -90.0..90.0 && lon in -180.0..180.0 && !(lat == 0.0 && lon == 0.0) && !lat.isNaN() && !lon.isNaN()
 
     private fun success(text: String): Pair<Double, Double>? =
         (CoordinateParser.parse(text) as? ParsedCoordinate.Success)?.let { it.lat to it.lon }
@@ -202,7 +272,10 @@ object PositionExtractor {
      */
     private fun degrees(text: String): Pair<Double, Double>? {
         val numbers = DECIMAL_NUMBER.findAll(text).map { it.value }.toList()
-        val precise = numbers.any { n -> n.substringAfter('.', "").length >= 3 || n.substringAfter(',', "").length >= 3 }
+        val precise =
+            numbers.any { n ->
+                n.substringAfter('.', "").length >= 3 || n.substringAfter(',', "").length >= 3
+            }
         if (!DEGREE_SIGN.containsMatchIn(text) && !precise && numbers.size < 4) return null
         return success(text)
     }

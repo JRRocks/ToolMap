@@ -151,4 +151,20 @@ class SearchMergeTest {
         val merged = SearchMerge.merge(listOf(one, two), limit = 7)
         assertEquals(listOf("A0", "A1", "A2", "A3", "A4", "B0", "B1"), merged.map { it.title })
     }
+
+    @Test
+    fun `a sentence with a position gives that position with its label, a typed position stays plain`() {
+        val found = CoordinateQuery.resolveAll("Rdv au parking 45.0921, 6.0703 à 8h").single()
+        assertEquals(45.0921, found.lat, 1e-9)
+        assertEquals(6.0703, found.lon, 1e-9)
+        assertEquals("parking", found.inText?.label)
+        assertEquals("parking", found.title)
+        assertEquals(SearchSource.COORDINATES, found.source)
+        val typed = CoordinateQuery.resolveAll("44.8386, 5.5108").single()
+        assertNull(typed.inText)
+        assertEquals(emptyList(), CoordinateQuery.resolveAll("Grand Veymont"))
+        assertEquals(emptyList(), CoordinateQuery.resolveAll("Rdv à 14.30 au parking"))
+        val three = "Parking 45.0921, 6.0703 · télésiège 45.0945, 6.0738 · lac 45.0962, 6.0683"
+        assertEquals(3, CoordinateQuery.resolveAll(three).size)
+    }
 }

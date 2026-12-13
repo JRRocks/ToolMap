@@ -40,7 +40,10 @@ class SmsTextTest {
         assertEquals(112, SmsText.cost(SmsText.alertMoved(worst)).units)
         val accented = SmsText.alert("Genou bloqué, on attend sous la tête du télésiège.", usual)
         assertEquals(SmsCost(true, 138, 1), SmsText.cost(accented))
-        assertEquals(SmsCost(false, 138, 3), SmsText.cost("ALERTE ToolMap : Genou bloqué, on attend sous la tête du télésiège. $usual"))
+        assertEquals(
+            SmsCost(false, 138, 3),
+            SmsText.cost("ALERTE ToolMap : Genou bloqué, on attend sous la tête du télésiège. $usual"),
+        )
     }
 
     @Test
@@ -60,8 +63,20 @@ class SmsTextTest {
             val lon = random.nextDouble(-180.0, 180.0)
             val alt = if (random.nextBoolean()) random.nextDouble(-400.0, 8_900.0) else null
             val acc = if (random.nextBoolean()) random.nextDouble(0.0, 5_000.0) else null
-            val link = SmsText.link(lat, lon, alt, acc, if (random.nextBoolean()) random.nextLong(1, 4_102_444_799) else null)
-            for (text in listOf(link, SmsText.alert("Message « tête » … — ok", link), SmsText.alertMoved(link), SmsText.ALERT_END)) {
+            val link =
+                SmsText.link(
+                    lat,
+                    lon,
+                    alt,
+                    acc,
+                    if (random.nextBoolean()) random.nextLong(1, 4_102_444_799) else null,
+                )
+            for (text in listOf(
+                link,
+                SmsText.alert("Message « tête » … — ok", link),
+                SmsText.alertMoved(link),
+                SmsText.ALERT_END,
+            )) {
                 assertTrue(text.all(SmsText::isGsm), text)
                 assertEquals(1, SmsText.cost(text).messages, text)
             }

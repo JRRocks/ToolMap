@@ -111,7 +111,9 @@ private fun errorText(reason: ParsedCoordinate.Reason): Int =
  * Creates or edits a waypoint. Only what serves every time is shown: symbol, name (a new waypoint gets [defaultName],
  * selected so that typing replaces it), the position on one line and its altitude (read from the terrain for a new
  * waypoint). The pencil opens the coordinates typed in any common format and the altitude; the description opens on
- * request. [center] is where the map is looking, to move an existing waypoint there.
+ * request. [center] is where the map is looking, to move an existing waypoint there. A position received in a text
+ * (P41.10, question 16 A) opens a new waypoint filled: its label as [defaultName], the text as [initialDescription]
+ * and, when the text gives one, [initialAltitude] (otherwise the terrain's).
  */
 @Composable
 fun WaypointDialog(
@@ -123,6 +125,8 @@ fun WaypointDialog(
     onSave: (Waypoint) -> Unit,
     onSaveAndGo: (Waypoint) -> Unit,
     onDismiss: () -> Unit,
+    initialDescription: String = "",
+    initialAltitude: Double? = null,
 ) {
     val creating = initial == null
     val fmt = LocalFormats.current
@@ -132,7 +136,7 @@ fun WaypointDialog(
             TextFieldValue(text, selection = if (creating) TextRange(0, text.length) else TextRange(text.length)),
         )
     }
-    var description by remember { mutableStateOf(initial?.desc.orEmpty()) }
+    var description by remember { mutableStateOf(initial?.desc ?: initialDescription) }
     var describing by remember { mutableStateOf(description.isNotEmpty()) }
     var symbol by remember { mutableStateOf(WaypointSymbols.canonical(initial?.sym)) }
     var picking by remember { mutableStateOf(false) }
@@ -142,9 +146,12 @@ fun WaypointDialog(
         mutableStateOf(written(system, initial?.lat ?: start.first, initial?.lon ?: start.second))
     }
     var editing by remember { mutableStateOf(false) }
-    var altitude by remember { mutableStateOf(initial?.ele?.let { String.format(Locale.ROOT, "%.0f", it) }.orEmpty()) }
-    // The altitude comes from the terrain until the user types one; only a new waypoint asks the terrain.
-    var altitudeTyped by remember { mutableStateOf(!creating) }
+    var altitude by remember {
+        mutableStateOf((initial?.ele ?: initialAltitude)?.let { String.format(Locale.ROOT, "%.0f", it) }.orEmpty())
+    }
+    // The altitude comes from the terrain until the user types one; only a new waypoint asks the terrain, and not when
+    // the received text gave one.
+    var altitudeTyped by remember { mutableStateOf(!creating || initialAltitude != null) }
     var fromTerrain by remember { mutableStateOf(false) }
     var lookingUp by remember { mutableStateOf(false) }
 
