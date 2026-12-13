@@ -18,6 +18,10 @@ import fr.toolmap.core.layers.BlendMode
 import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.RasterAdjust
 import fr.toolmap.core.problem.catchReported
+import fr.toolmap.core.relief.ReliefGrid
+import fr.toolmap.core.relief.ReliefSampler
+import fr.toolmap.core.relief.ShadowSweep
+import fr.toolmap.core.relief.Viewshed
 import fr.toolmap.core.track.PathSimplifier
 import fr.toolmap.data.tiles.BitmapElevationMasker
 import fr.toolmap.data.tiles.BitmapTileBlender
@@ -116,7 +120,47 @@ object EngineBench {
         steps(accelerator, pixels(photo), pixels(plan), pixels(slopes))
         pngs(accelerator, plan, photo)
         wholeTiles(plan, photo, slopes)
+        relief(accelerator)
         say("done ms=${(SystemClock.elapsedRealtimeNanos() - started) / 1_000_000}")
+    }
+
+    /**
+     * The relief (P41.4.3, P41.5.1): a shadow tile at zoom 13 with its colours, and a viewshed of 5 km, on a synthetic
+     * mountain relief read from memory, the whole computation with the engine and with the Kotlin code alone.
+     */
+    private fun relief(accelerator: Accelerator) {
+        val sampler =
+            ReliefSampler { _, x, y ->
+                FloatArray(SIZE * SIZE) { i ->
+                    val gx = (x.toLong() * SIZE + i % SIZE).toDouble()
+                    val gy = (y.toLong() * SIZE + i / SIZE).toDouble()
+                    (1_800.0 + 1_200.0 * sin(gx / 61.0) * cos(gy / 83.0) + 300.0 * sin(gy / 17.0)).toFloat()
+                }
+            }
+        val grid = ReliefGrid(sampler)
+
+        fun shadow() {
+            val field = ShadowSweep.tile(grid, 13, 4_252, 2_930, 152.6, 16.7) ?: return
+            ShadowSweep.shade(field, 0, 0, 0, SIZE)
+        }
+
+        fun view() {
+            Viewshed.compute(grid, 45.9786, 6.9567, radiusM = 5_000.0)
+        }
+        for ((name, work) in listOf("relief_shadow_tile" to ::shadow, "relief_viewshed_5km" to ::view)) {
+            step(
+                name,
+                kotlin = {
+                    Compute.accelerator = null
+                    try {
+                        work()
+                    } finally {
+                        Compute.accelerator = accelerator
+                    }
+                },
+                native = { work() },
+            )
+        }
     }
 
     /** Each computation alone, on one tile: the Kotlin reference, then the same call through the engine. */
