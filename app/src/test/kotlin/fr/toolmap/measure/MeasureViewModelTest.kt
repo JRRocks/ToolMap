@@ -141,7 +141,9 @@ class MeasureViewModelTest {
         vm.save(ItemKind.ROUTE, "Plan du jour")
         waitFor("route stored") { repo.library.first().routes.size == 1 }
         assertEquals("Plan du jour", runBlocking { repo.library.first().routes.single().name })
-        assertFalse(vm.ui.value.active)
+        // The tool closes once the store has answered, on the thread of the base (Main is unconfined here): the route
+        // can be seen a moment before.
+        waitFor("tool closed") { !vm.ui.value.active }
         assertNull(vm.overlay.value)
         assertTrue(messages.any { it.resId == R.string.draw_saved })
 
