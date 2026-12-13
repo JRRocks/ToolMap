@@ -20,6 +20,7 @@ import fr.toolmap.data.relief.SunParam
 import fr.toolmap.data.relief.ViewParam
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.tracks.TrackRepository
+import fr.toolmap.map.ReliefLayers
 import fr.toolmap.map.ReliefOverlay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -435,20 +436,37 @@ class ReliefViewModel
                     b?.let { features += point("b", it.lat, it.lon) }
                 }
             }
-            mutableOverlay.value =
+            val previous = mutableOverlay.value
+            val overlay =
                 ReliefOverlay(
                     shadowTemplate = if (sunTab && param.isUp) ReliefTiles.shadowTemplate(param) else null,
                     night = sunTab && !param.isUp,
                     viewTemplate = if (ui.tab == ReliefTab.VIEW) ReliefTiles.viewTemplate(viewParam()) else null,
                     marksGeoJson = """{"type":"FeatureCollection","features":[${features.joinToString(",")}]}""",
                 )
+            if (overlay.shadowTemplate != previous.shadowTemplate || overlay.viewTemplate != previous.viewTemplate) {
+                // Other tiles: « Altitudes manquantes ici » says what these lack, not what the previous ones lacked.
+                missingAtOpen = tiles.missing.value
+                mutableUi.update { it.copy(missing = false) }
+            }
+            mutableOverlay.value = overlay
         }
 
         private fun point(
             kind: String,
             lat: Double,
             lon: Double,
-        ) = """{"type":"Feature","properties":{"kind":"$kind"},"geometry":{"type":"Point","coordinates":[$lon,$lat]}}"""
+        ): String {
+            val image =
+                when (kind) {
+                    "pin" -> ReliefLayers.PIN_IMAGE
+                    "eye" -> ReliefLayers.EYE_IMAGE
+                    "a" -> ReliefLayers.A_IMAGE
+                    else -> ReliefLayers.B_IMAGE
+                }
+            return """{"type":"Feature","properties":{"kind":"$kind","img":"$image"},""" +
+                """"geometry":{"type":"Point","coordinates":[$lon,$lat]}}"""
+        }
 
         private fun segment(
             a: ReliefOrigin,

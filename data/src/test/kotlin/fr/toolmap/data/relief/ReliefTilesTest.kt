@@ -67,6 +67,25 @@ class ReliefTilesTest {
         val before = tiles.missing.value
         assertEquals(ReliefTiles.Result.Missing, tiles.shadow(13, x13, y13, SunParam.of(180.0, 20.0), none))
         assertEquals(before + 1, tiles.missing.value)
+        // Nothing of it is kept: once the elevations are there (online again, a request not cancelled), it is drawn.
+        assertIs<ReliefTiles.Result.Png>(tiles.shadow(13, x13, y13, SunParam.of(180.0, 20.0), mountains))
+    }
+
+    @Test
+    fun aViewWithMissingElevationsIsNotKept() {
+        val param = ViewParam(45.98, 6.95, 1.7, 1.7, 2_000.0, null)
+        assertTrue(tiles.polar(param, ReliefSampler { _, _, _ -> null }).anyMissing)
+        assertTrue(!tiles.polar(param, mountains).anyMissing)
+    }
+
+    @Test
+    fun aCancelledComputationStopsWithoutCountingMissing() {
+        val before = tiles.missing.value
+        val cancelled = ReliefSampler { _, _, _ -> throw java.io.IOException("Canceled") }
+        kotlin.test.assertFailsWith<java.io.IOException> {
+            tiles.shadow(13, x13, y13, SunParam.of(180.0, 20.0), cancelled)
+        }
+        assertEquals(before, tiles.missing.value)
     }
 
     @Test
@@ -108,5 +127,50 @@ class ReliefTilesTest {
         val inside = assertIs<ReliefTiles.Result.Png>(tiles.view(13, x13, y13, param, mountains))
         assertTrue(pixelsOf(inside.bytes).any { it != 0 })
         assertEquals(ReliefTiles.Result.Empty, tiles.view(13, x13 + 5, y13, param, mountains))
+    }
+
+    @Test
+    fun aBowlIsSeenAllAroundNorthAsSouth() {
+        // A bowl around the observer: every point of the disc is seen, north of the observer as south, east and west.
+        val n = 256.0 * (1 shl 13)
+        val lon = (x13 + 0.3) * 256 / n * 360.0 - 180.0
+        val lat = Math.toDegrees(kotlin.math.atan(kotlin.math.sinh(Math.PI * (1 - 2 * (y13 + 0.6) * 256 / n))))
+        val ox = (x13 + 0.3) * 256
+        val oy = (y13 + 0.6) * 256
+        val m13 = fr.toolmap.core.relief.ReliefMath.metresPerPixel(lat, 13)
+        val bowl =
+            ReliefSampler { z, x, y ->
+                val scale = (1 shl (13 - z)).toDouble()
+                FloatArray(256 * 256) { i ->
+                    val gx = (x.toLong() * 256 + i % 256 + 0.5) * scale
+                    val gy = (y.toLong() * 256 + i / 256 + 0.5) * scale
+                    val d = kotlin.math.hypot(gx - ox, gy - oy) * m13
+                    (1_500.0 + 0.0002 * d * d).toFloat()
+                }
+            }
+        val param = ViewParam(lat, lon, 1.7, 1.7, 1_500.0, null)
+        val m = fr.toolmap.core.relief.ReliefMath.metresPerPixel(lat, 14)
+        val ox14 = fr.toolmap.core.relief.ReliefMath.pixelX(lon, 14)
+        val oy14 = fr.toolmap.core.relief.ReliefMath.pixelY(lat, 14)
+        // Zoom 14: the tile of the observer and those around it.
+        for (dy in -1..1) {
+            for (dx in -1..1) {
+                val tx = 2 * x13 + dx
+                val ty = 2 * y13 + 1 + dy
+                val result = tiles.view(14, tx, ty, param, bowl)
+                val pixels = (result as? ReliefTiles.Result.Png)?.let { pixelsOf(it.bytes) } ?: IntArray(256 * 256)
+                var inDisc = 0
+                var seen = 0
+                for (i in pixels.indices) {
+                    val e = (tx.toLong() * 256 + i % 256 + 0.5 - ox14) * m
+                    val nn = -(ty.toLong() * 256 + i / 256 + 0.5 - oy14) * m
+                    if (e * e + nn * nn < 1_450.0 * 1_450.0) {
+                        inDisc++
+                        if (pixels[i] != 0) seen++
+                    }
+                }
+                assertTrue(seen >= inDisc * 0.99, "tile $dx,$dy: $seen of $inDisc seen")
+            }
+        }
     }
 }

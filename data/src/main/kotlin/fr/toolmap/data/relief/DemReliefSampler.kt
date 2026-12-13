@@ -15,9 +15,13 @@ import java.io.IOException
  * The relief of the sun and view computations (P41.4.2, `docs/specs/relief-soleil-vue.md` § 4.1): Terrarium tiles
  * decoded once and kept in the [masker]'s memory, the same cache as the maps drawn by elevation (P20), so a tile the
  * map has already decoded costs nothing. [fetch] gives a tile's PNG bytes, `null` when it is not available.
+ *
+ * A computation for a request that [isCancelled] (MapLibre no longer shows its tile) stops with the `IOException` of
+ * the cancelled load: it is neither counted as missing elevations nor kept (code-p41-relief, essai du 2026-12-13).
  */
 class DemReliefSampler(
     private val masker: ElevationMasker,
+    private val isCancelled: () -> Boolean = { false },
     private val fetch: (z: Int, x: Int, y: Int) -> ByteArray?,
 ) : ReliefSampler {
     override fun tile(
@@ -27,8 +31,9 @@ class DemReliefSampler(
     ): FloatArray? {
         val grid =
             try {
-                masker.dem("$z/$x/$y") { fetch(z, x, y) }
+                masker.dem("$z/$x/$y", isCancelled) { fetch(z, x, y) }
             } catch (e: IOException) {
+                if (isCancelled()) throw e
                 Problems.expected("relief.dem.load", e, "z" to z, "x" to x, "y" to y)
                 null
             }

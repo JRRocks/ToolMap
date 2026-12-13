@@ -1331,3 +1331,52 @@ Session de code `p41-relief` (consigne `docs/BRIEF-code-p41-relief.md`), branche
   commandes) ; temps : ombre 58,5 ms en Kotlin, 52,6 ms par le moteur ; champ de vision de 5 km 59,1 ms et 63,1 ms.
 
 Code prêt pour l'essai : P41.4.1 à P41.4.6, P41.5.1 à P41.5.3 (38426e4)
+
+## 28. Code : corrections après l'essai de la session maître (2026-12-13)
+
+Essai de la session maître sur l'émulateur du poste : APK 0.4.606 (commit `38426e4`), au Tour, OpenStreetMap et IGN
+Pentes. Réponse point par point.
+
+- **A. « Altitudes manquantes ici » en ligne, et pour toujours** : corrigé. Cause : une tuile que MapLibre annule
+  (elle a quitté l'écran) pendant son calcul était comptée comme des altitudes manquantes (journal : `relief.dem.load
+  … Canceled` puis `relief.dem.missing`), et le calcul incomplet restait en mémoire. Maintenant l'annulation arrête le
+  calcul sans rien compter ni garder ; un champ d'ombre ou une vue à qui il manque des altitudes n'est plus gardé ; le
+  message se remet à zéro quand les tuiles changent (heure, jour, « Maintenant », onglet, réglages de la vue). En mode
+  avion sur la zone enregistrée juste après le redémarrage : même cause (les premières tuiles annulées au démarrage de
+  la carte), à revoir à l'essai.
+- **B. Vue coupée au nord à la latitude de A** : pas reproduit. Sur de vraies altitudes du Tour (tuiles Terrarium, 25
+  tuiles autour du point, calcul Kotlin ; le moteur natif donne les mêmes résultats au bit près, `EngineParityTest`),
+  le visible monte au nord-est du point comme il descend au sud ; un test d'une cuvette vue tout autour le vérifie. La
+  cause la plus probable est A : un calcul annulé, gardé en mémoire et servi ensuite à toutes les tuiles. À revoir à
+  l'essai ; si la coupure reste, dire où était A (coordonnées) pour que je la refasse ici.
+- **Repères absents de la carte** (épingle, œil, cercle du rayon, A et B) : la cause n'a pas pu être vue ici (MapLibre ne
+  tourne pas sous Robolectric). Le code les recrée maintenant pièce par pièce (chaque image et chaque calque vérifié à
+  part, remis au-dessus de tout à chaque affichage), l'image est nommée par le repère comme pour les membres du groupe
+  (forme qui marche déjà sur l'émulateur), l'épingle a son propre calque. À vérifier à l'essai.
+- **« Altitude du relief : aucun waypoint à ce point »** (aperçu 21) : corrigé quand le point n'a pas d'altitude connue
+  (« Altitude du relief » seule reste pour un waypoint plus bas que le relief).
+- **C. Hors ligne hors zone : « 00:00 → 00:00 », « 24 h 00 de soleil »** : corrigé. Sans altitude, chaque rayon de
+  l'horizon valait −90° : le soleil passait la nuit. L'horizon ne descend plus sous l'horizon de la mer vu de l'œil (0°
+  quand l'œil est inconnu ; −1,4° depuis 2 000 m). Sans altitude au point, la fiche dit « Altitudes manquantes ici :
+  enregistrez la zone » (sous-titre et contenu), au lieu de « Calcul de l'horizon… » puis de chiffres faux. **Écart sans
+  aperçu** : aucune image ne montre la fiche dans ce cas ; le texte est celui, validé, du panneau (aperçus 8 et 11),
+  en rouge comme lui. Recommandation : le garder ; sinon, une preview de la fiche vide à faire.
+- **Fiche (aperçus 9 et 15)** : les lignes 10° à 40° continuent en clair par-dessus le relief avec leur graduation
+  (qui laisse la place aux heures) ; plus de place au-dessus du relief et du soleil (6° au lieu de 4°, et « 30° » sous
+  le bord comme dans l'aperçu) ; lignes du tableau en 13 sp, la taille de l'aperçu : « Heure dorée » tient sur une
+  ligne. Rendu côte à côte : `img/code-9-fiche-corrigee.png`. Épingle rouge sur la carte : voir « Repères » ci-dessus.
+- **Ligne de vue (aperçu 14)** : place au-dessus du relief pour l'épingle de l'obstacle et son altitude (« 2378 m » au-
+  dessus de l'épingle, ni sous elle ni coupée), à côté de l'épingle, vers le milieu du profil, s'il en manque encore.
+  Rendu : `img/code-10-ligne-corrigee.png`. Repères A et B sur la carte : voir « Repères ». Vue : `img/code-11-vue-
+  corrigee.png`.
+- **« Soleil et vue d'ici » ouvre d'abord la fiche** : voulu. Spécification § 1 : « l'outil sur ce point, dans l'onglet
+  Soleil, la fiche du point ouverte (aperçu 9) » ; la fiche se ferme par sa croix et laisse l'outil à onglets.
+- **Taille de la zone : 27,5 Mo annoncés, 16,4 Mo téléchargés** : la tuile d'altitude pèse 142 Kio en moyenne, plus que
+  les 124 Kio comptés : les altitudes sont sous-estimées, pas sur-estimées. L'écart vient donc des cartes : tant que
+  moins de 20 tuiles d'une carte sont enregistrées, l'estimation compte 20 Ko la tuile (`TilePlanner.DEFAULT_TILE_BYTES`,
+  inchangé par cette session), plus que les tuiles OpenStreetMap ou IGN Pentes de montagne ; les tuiles déjà
+  enregistrées ou en erreur ne sont pas téléchargées non plus. Pour le dire sûrement : les chiffres de chaque ligne du
+  panneau avant l'enregistrement (tuiles, Mo), et la taille de chaque carte après. Aucune correction faite.
+- **Moteur natif, gain de 1,02** : pris acte ; le seuil de 1,3 est une proposition de la session maître, pas une règle
+  de la spécification : à décider par l'utilisateur (garder le moteur pour ces calculs, ou les laisser au Kotlin).
+

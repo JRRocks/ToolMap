@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -51,6 +52,7 @@ private val NAVY = Color(0xFF16303F)
 private val SKY = Color(0xFFEAF1F4)
 private val GRID = Color(0xFFCBD7DD)
 private val RELIEF = Color(0xFF7F8E83)
+private val GRID_ON_RELIEF = Color(0x59FFFFFF)
 private val SUN_LINE = Color(0xFFF0A81A)
 private val LABEL = Color(0xFF4A5560)
 private val PROFILE_FILL = Color(0xFFB7CBAE)
@@ -203,6 +205,7 @@ internal fun HorizonBandView(
     val measurer = rememberTextMeasurer()
     val zone = ZoneId.systemDefault()
     val labelStyle = TextStyle(fontSize = 12.sp, color = LABEL)
+    val labelOnRelief = TextStyle(fontSize = 12.sp, color = Color.White.copy(alpha = 0.85f))
     val directionStyle = TextStyle(fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
     Canvas(modifier) {
         val directionsH = 22.dp.toPx()
@@ -236,7 +239,13 @@ internal fun HorizonBandView(
         band.horizon.forEachIndexed { i, p -> if (i == 0) ground.moveTo(p.x, p.y) else ground.lineTo(p.x, p.y) }
         ground.close()
         drawPath(ground, RELIEF)
-        for (t in band.lineLabels) drawText(measurer, t.text, Offset(t.at.x, t.at.y), labelStyle)
+        // The lines go on over the relief, light, so that high ridges do not hide them (essai du 2026-12-13).
+        clipPath(ground) {
+            for (y in band.lines) drawLine(GRID_ON_RELIEF, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+        }
+        for (t in band.lineLabels) {
+            drawText(measurer, t.text, Offset(t.at.x, t.at.y), if (t.overGround) labelOnRelief else labelStyle)
+        }
         for (stroke in band.strokes) {
             val path = Path()
             stroke.points.forEachIndexed { i, p -> if (i == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y) }
@@ -291,7 +300,8 @@ internal fun LineProfileView(
             val axisH = 20.dp.toPx()
             val pad = 16.dp.toPx()
             val plotW = size.width - 2 * pad
-            val plotTop = 10.dp.toPx()
+            // Room above the highest ground for the obstacle's pin and altitude (essai du 2026-12-13: cut at the top).
+            val plotTop = if (!result.visible && result.obstacleIndex >= 0) 34.dp.toPx() else 10.dp.toPx()
             val plotBottom = size.height - axisH
             drawRect(SKY, Offset(pad, 0f), Size(plotW, plotBottom))
             val values = (result.groundM.filter { !it.isNaN() } + result.lineM.filter { !it.isNaN() })
@@ -329,8 +339,20 @@ internal fun LineProfileView(
                 drawLine(OBSTACLE, o, o.copy(y = o.y - 10.dp.toPx()), 2.dp.toPx())
                 drawCircle(OBSTACLE, 5.dp.toPx(), o.copy(y = o.y - 12.dp.toPx()))
                 val t = measurer.measure(fmt.elevation(result.groundM[i]), red)
-                val left = min(o.x - t.size.width / 2, size.width - t.size.width.toFloat())
-                drawText(t, topLeft = Offset(left, max(0f, o.y - 26.dp.toPx() - t.size.height)))
+                val head = o.copy(y = o.y - 12.dp.toPx())
+                val above = head.y - 9.dp.toPx() - t.size.height
+                val topLeft =
+                    if (above >= 0f) {
+                        // Above the pin, as aperçu 14, when there is room.
+                        Offset(min(max(0f, head.x - t.size.width / 2), size.width - t.size.width), above)
+                    } else {
+                        // Else beside the pin, never under it nor cut by the top (essai du 2026-12-13).
+                        // Towards the middle of the profile, away from the A and B badges at its ends.
+                        val right = head.x + 9.dp.toPx()
+                        val x = if (head.x < size.width / 2) right else head.x - 9.dp.toPx() - t.size.width
+                        Offset(x, max(0f, head.y - t.size.height / 2))
+                    }
+                drawText(t, topLeft = topLeft)
             }
             val altA = result.eyeA.baseM
             if (!altA.isNaN()) {

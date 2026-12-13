@@ -34,6 +34,8 @@ class BandMark(
 class BandText(
     val text: String,
     val at: BandPoint,
+    /** Written over the relief (a light text), not over the sky. */
+    val overGround: Boolean = false,
 )
 
 /**
@@ -69,7 +71,8 @@ class HorizonBand(
         const val MIN_TO_DEG = 265.0
         const val MARGIN_DEG = 10.0
         const val MIN_TOP_DEG = 30.0
-        const val TOP_ROOM_DEG = 4.0
+        const val TOP_ROOM_DEG = 6.0
+        const val TOP_EDGE_DEG = 3.0
         const val LINE_STEP_DEG = 10.0
         const val DIRECTION_EDGE_DEG = 4.0
         const val PATH_STEP_MS = 60_000L
@@ -136,7 +139,9 @@ class HorizonBand(
                 az += horizon.stepDeg
             }
             val noon = up.maxOfOrNull { it.el } ?: 0.0
-            val top = maxOf(MIN_TOP_DEG, highest + TOP_ROOM_DEG, noon + TOP_ROOM_DEG)
+            // Room above the ridges and the sun (essai du 2026-12-13: the top touched the edge); « 30° » stays under
+            // the top edge, as in aperçu 9.
+            val top = maxOf(MIN_TOP_DEG + TOP_EDGE_DEG, highest + TOP_ROOM_DEG, noon + TOP_ROOM_DEG)
             val bottom = if (lowest.isFinite()) min(0.0, floor(lowest) - 1.0) else 0.0
             val xOf = { a: Double -> ((a - from) / (to - from) * widthPx).toFloat() }
             val yOf = { e: Double -> ((top - e) / (top - bottom) * heightPx).toFloat() }
@@ -186,6 +191,7 @@ class HorizonBand(
             val lines = ArrayList<Float>()
             val lineLabels = ArrayList<BandText>()
             val taken = ArrayList<FloatArray>()
+            val lineBoxes = ArrayList<FloatArray>()
             var e = ceil(bottom / LINE_STEP_DEG) * LINE_STEP_DEG
             while (e <= top) {
                 if (e > bottom) {
@@ -195,11 +201,15 @@ class HorizonBand(
                     val (w, h) = textSize(text)
                     val pad = 3f * density
                     val box = floatArrayOf(pad, y - h / 2, pad + w, y + h / 2)
-                    // Not cut by an edge, and over the sky at that place.
+                    // Not cut by an edge; over the relief it is written light (essai du 2026-12-13: the lines of
+                    // 10° to 40° were all hidden under high ridges).
                     val groundY = yOf(horizon.angleAt(from + (box[2] / widthPx) * (to - from)).coerceAtLeast(bottom))
-                    if (box[1] >= 0f && box[3] <= heightPx && box[3] < groundY && box[3] < yOf(horizon.angleAt(from))) {
-                        lineLabels += BandText(text, BandPoint(box[0], box[1]))
-                        taken += box
+                    if (box[1] >= 0f && box[3] <= heightPx) {
+                        val overGround = box[3] >= groundY || box[3] >= yOf(horizon.angleAt(from))
+                        lineLabels += BandText(text, BandPoint(box[0], box[1]), overGround)
+                        // Over the relief a line's label gives way to the hours (below); over the sky it is kept.
+                        lineBoxes += box
+                        if (!overGround) taken += box
                     }
                 }
                 e += LINE_STEP_DEG
@@ -238,6 +248,18 @@ class HorizonBand(
                 marks += BandMark(hour, isLit, at, label)
             }
 
+            val keptLineLabels =
+                lineLabels.filterIndexed { i, t ->
+                    val box = lineBoxes[i]
+                    !t.overGround ||
+                        (
+                            taken.none { it !== box && overlaps(it, box) } &&
+                                clear(box, solid, CLEAR_SOLID_DP * density) &&
+                                clear(box, dotted, CLEAR_DOTTED_DP * density) &&
+                                clear(box, points, CLEAR_MARK_DP * density)
+                        )
+                }
+
             val directions = ArrayList<BandText>()
             for (i in 0 until 8) {
                 val a = i * 45.0
@@ -256,7 +278,7 @@ class HorizonBand(
                 strokes,
                 marks,
                 lines,
-                lineLabels,
+                keptLineLabels,
                 directions,
             )
         }

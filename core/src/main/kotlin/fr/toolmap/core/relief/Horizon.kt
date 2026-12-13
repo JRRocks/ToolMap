@@ -1,5 +1,6 @@
 package fr.toolmap.core.relief
 
+import kotlin.math.acos
 import kotlin.math.atan
 import kotlin.math.cos
 import kotlin.math.floor
@@ -35,10 +36,23 @@ class Horizon(
     /** Relief taken into account in every direction up to this distance (spec § 9: "relief pris en compte jusqu'à…"). */
     val reachM: Double get() = readToM.minOrNull() ?: 0.0
 
-    /** Horizon angle towards [azimuthDeg], linear between the two nearest rays. */
+    /**
+     * The lowest the horizon can be: the sea-level horizon seen from the eye, 0 when the eye is unknown. A ray where
+     * nothing was read (−90) or read only down to lower ground nearby never lets the sun through below it (essai du
+     * 2026-12-13: « 24 h 00 de soleil » outside the saved zone).
+     */
+    val floorDeg: Double
+        get() =
+            if (eyeAltitudeM.isNaN() || eyeAltitudeM <= 0.0) {
+                0.0
+            } else {
+                -Math.toDegrees(acos(ReliefMath.EARTH_RADIUS_M / (ReliefMath.EARTH_RADIUS_M + eyeAltitudeM)))
+            }
+
+    /** Horizon angle towards [azimuthDeg], linear between the two nearest rays, never below [floorDeg]. */
     fun angleAt(azimuthDeg: Double): Double {
         val (i, j, t) = neighbours(azimuthDeg)
-        return anglesDeg[i] + (anglesDeg[j] - anglesDeg[i]) * t
+        return max(anglesDeg[i] + (anglesDeg[j] - anglesDeg[i]) * t, floorDeg)
     }
 
     /** Whether the two rays around [azimuthDeg] are complete. */

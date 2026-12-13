@@ -50,6 +50,11 @@ object ReliefLayers {
     private const val CIRCLE_LAYER = "tm-relief-circle"
     private const val LINE_LAYER = "tm-relief-line"
     private const val POINT_LAYER = "tm-relief-points"
+    private const val PIN_LAYER = "tm-relief-pin-layer"
+    const val PIN_IMAGE = "tm-relief-pin"
+    const val EYE_IMAGE = "tm-relief-eye"
+    const val A_IMAGE = "tm-relief-a"
+    const val B_IMAGE = "tm-relief-b"
     private const val EMPTY = """{"type":"FeatureCollection","features":[]}"""
     private const val TILEJSON_VERSION = "2.2.0"
     private const val TILE_PIXELS = 256
@@ -110,43 +115,60 @@ object ReliefLayers {
         style: Style,
         geoJson: String?,
     ) {
-        if (style.getSource(MARKS_SOURCE) == null) {
-            style.addSource(GeoJsonSource(MARKS_SOURCE, EMPTY))
-            images(style)
-            val kind = Expression.get("kind")
-            style.addLayer(
-                LineLayer(CIRCLE_LAYER, MARKS_SOURCE)
-                    .withProperties(
-                        PropertyFactory.lineColor("#16303F"),
-                        PropertyFactory.lineWidth(2f),
-                        PropertyFactory.lineDasharray(arrayOf(3f, 2f)),
-                    ).withFilter(Expression.eq(kind, Expression.literal("radius"))),
-            )
-            style.addLayer(
-                LineLayer(LINE_LAYER, MARKS_SOURCE)
-                    .withProperties(
-                        PropertyFactory.lineColor(TEAL),
-                        PropertyFactory.lineWidth(4f),
-                        PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
-                    ).withFilter(Expression.eq(kind, Expression.literal("ab"))),
-            )
-            style.addLayer(
-                SymbolLayer(POINT_LAYER, MARKS_SOURCE)
-                    .withProperties(
-                        PropertyFactory.iconImage(Expression.concat(Expression.literal("tm-relief-"), kind)),
-                        PropertyFactory.iconAllowOverlap(true),
-                        PropertyFactory.iconIgnorePlacement(true),
-                        PropertyFactory.iconAnchor(
-                            Expression.match(
-                                kind,
-                                Expression.literal(Property.ICON_ANCHOR_CENTER),
-                                Expression.stop("pin", Expression.literal(Property.ICON_ANCHOR_BOTTOM)),
-                            ),
-                        ),
-                    ).withFilter(Expression.eq(Expression.geometryType(), Expression.literal("Point"))),
-            )
-        }
+        // Each piece is checked on its own: one missing (a style rebuilt, a call that failed half way) is added again,
+        // and the marks always end on top of everything the map draws.
+        images(style)
+        if (style.getSource(MARKS_SOURCE) == null) style.addSource(GeoJsonSource(MARKS_SOURCE, EMPTY))
+        val kind = Expression.get("kind")
+        top(
+            style,
+            LineLayer(CIRCLE_LAYER, MARKS_SOURCE)
+                .withProperties(
+                    PropertyFactory.lineColor("#16303F"),
+                    PropertyFactory.lineWidth(2f),
+                    PropertyFactory.lineDasharray(arrayOf(3f, 2f)),
+                ).withFilter(Expression.eq(kind, Expression.literal("radius"))),
+        )
+        top(
+            style,
+            LineLayer(LINE_LAYER, MARKS_SOURCE)
+                .withProperties(
+                    PropertyFactory.lineColor(TEAL),
+                    PropertyFactory.lineWidth(4f),
+                    PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+                ).withFilter(Expression.eq(kind, Expression.literal("ab"))),
+        )
+        // The image named by the feature, as the members of the group (ShareLayers); the pin stands on its tip.
+        top(
+            style,
+            SymbolLayer(POINT_LAYER, MARKS_SOURCE)
+                .withProperties(
+                    PropertyFactory.iconImage(Expression.get("img")),
+                    PropertyFactory.iconAllowOverlap(true),
+                    PropertyFactory.iconIgnorePlacement(true),
+                    PropertyFactory.iconAnchor(Property.ICON_ANCHOR_CENTER),
+                ).withFilter(Expression.all(Expression.has("img"), Expression.neq(kind, Expression.literal("pin")))),
+        )
+        top(
+            style,
+            SymbolLayer(PIN_LAYER, MARKS_SOURCE)
+                .withProperties(
+                    PropertyFactory.iconImage(Expression.get("img")),
+                    PropertyFactory.iconAllowOverlap(true),
+                    PropertyFactory.iconIgnorePlacement(true),
+                    PropertyFactory.iconAnchor(Property.ICON_ANCHOR_BOTTOM),
+                ).withFilter(Expression.all(Expression.has("img"), Expression.eq(kind, Expression.literal("pin")))),
+        )
         style.getSourceAs<GeoJsonSource>(MARKS_SOURCE)?.setGeoJson(geoJson ?: EMPTY)
+    }
+
+    /** [layer] on top of the map, unless the style has it already (and it is moved on top again). */
+    private fun top(
+        style: Style,
+        layer: Layer,
+    ) {
+        if (style.getLayer(layer.id) != null) style.removeLayer(layer.id)
+        style.addLayer(layer)
     }
 
     /** Above the maps and their coverage, under the tracks: the shadow, then the visible, then the night. */
@@ -166,10 +188,10 @@ object ReliefLayers {
 
     private fun images(style: Style) {
         val density = Resources.getSystem().displayMetrics.density
-        style.addImage("tm-relief-pin", pin(density))
-        style.addImage("tm-relief-eye", disc(density, null))
-        style.addImage("tm-relief-a", disc(density, "A"))
-        style.addImage("tm-relief-b", disc(density, "B"))
+        if (style.getImage(PIN_IMAGE) == null) style.addImage(PIN_IMAGE, pin(density))
+        if (style.getImage(EYE_IMAGE) == null) style.addImage(EYE_IMAGE, disc(density, null))
+        if (style.getImage(A_IMAGE) == null) style.addImage(A_IMAGE, disc(density, "A"))
+        if (style.getImage(B_IMAGE) == null) style.addImage(B_IMAGE, disc(density, "B"))
     }
 
     /** The red pin of the point of the sheet (aperçu 9), its tip at the bottom. */

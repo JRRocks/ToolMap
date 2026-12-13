@@ -12,6 +12,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.ByteArrayOutputStream
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -53,5 +54,21 @@ class DemReliefSamplerTest {
     fun aMissingTileIsNull() {
         val sampler = DemReliefSampler(BitmapElevationMasker()) { _, _, _ -> null }
         assertNull(sampler.tile(13, 4252, 2930))
+    }
+
+    @Test
+    fun aCancelledRequestStopsInsteadOfCountingTheTileMissing() {
+        // Essai du 2026-12-13: MapLibre cancelled tiles, and their elevations were reported missing for good.
+        val masker = BitmapElevationMasker()
+        var cancelled = false
+        val sampler =
+            DemReliefSampler(masker, isCancelled = { cancelled }) { _, _, _ ->
+                cancelled = true
+                throw java.io.IOException("Canceled")
+            }
+        assertFailsWith<java.io.IOException> { sampler.tile(13, 4252, 2930) }
+        // The same tile, asked again by a request still shown, is loaded: nothing of the cancelled one was kept.
+        val again = DemReliefSampler(masker) { _, _, _ -> flat }
+        assertNotNull(again.tile(13, 4252, 2930))
     }
 }

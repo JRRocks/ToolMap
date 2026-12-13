@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -261,8 +262,12 @@ private fun SunSheetPanel(
     val facts = sheet.sheet
     val known = ui.origin.knownAltitudeM?.takeIf { sheet.lat == ui.origin.lat && sheet.lon == ui.origin.lon }
     val ground = known ?: horizon?.groundM?.takeIf { !it.isNaN() }
+    // No elevation at the point (offline, outside the saved zones): nothing to compute, and the sheet says so.
+    val unknown = horizon != null && ground == null
     val subtitle =
-        if (horizon == null || ground == null) {
+        if (unknown) {
+            stringResource(R.string.relief_missing)
+        } else if (horizon == null || ground == null) {
             stringResource(R.string.relief_sheet_loading)
         } else {
             // The bands end on round distances (« 60 km », « 12 km »).
@@ -285,6 +290,14 @@ private fun SunSheetPanel(
         onClose = vm::closeSheet,
         subtitleLines = 2,
     ) {
+        if (unknown) {
+            Text(
+                stringResource(R.string.relief_missing),
+                modifier = Modifier.padding(16.dp),
+                color = MaterialTheme.colorScheme.error,
+            )
+            return@ToolPanel
+        }
         if (horizon == null || facts == null) {
             Text(
                 stringResource(R.string.relief_sheet_loading),
@@ -356,10 +369,10 @@ private fun SheetRow(
 ) {
     HorizontalDivider()
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(label, style = SHEET_TEXT, modifier = Modifier.weight(1f))
         Text(
             value,
-            style = MaterialTheme.typography.bodyLarge,
+            style = SHEET_TEXT,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.End,
         )
@@ -376,9 +389,11 @@ private fun SpanRow(
     if (morning == null && evening == null) return
     HorizontalDivider()
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        // On one line, as aperçu 9: the hours take the room they need, the label keeps its words together.
+        Text(label, style = SHEET_TEXT, maxLines = 1, softWrap = false)
+        Spacer(Modifier.weight(1f).widthIn(min = 8.dp))
         listOfNotNull(morning, evening).forEachIndexed { index, span ->
-            if (index > 0) Text(" · ", style = MaterialTheme.typography.bodyLarge)
+            if (index > 0) Text(" · ", style = SHEET_TEXT)
             SpanText(span)
         }
     }
@@ -391,13 +406,15 @@ private fun SpanText(span: SheetSpan) {
     if (span.hidden || litStart == null || litEnd == null) {
         Text(
             "${hm(span.startMs)}–${hm(span.endMs)} ${stringResource(R.string.relief_hidden)}",
-            style = MaterialTheme.typography.bodyLarge,
+            style = SHEET_TEXT,
+            maxLines = 1,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
         )
     } else {
         Text(
             "${hm(litStart)}–${hm(litEnd)}",
-            style = MaterialTheme.typography.bodyLarge,
+            style = SHEET_TEXT,
+            maxLines = 1,
             fontWeight = FontWeight.Medium,
         )
     }
@@ -422,6 +439,10 @@ private fun ViewTab(
                 ui.origin.source == AltitudeSource.POSITION && relief != null &&
                     (ui.origin.knownAltitudeM ?: 0.0) > relief -> {
                     stringResource(R.string.relief_view_alt_position, fmt.elevation(relief))
+                }
+
+                ui.origin.knownAltitudeM == null -> {
+                    stringResource(R.string.relief_view_alt_none)
                 }
 
                 else -> {
@@ -685,6 +706,9 @@ private fun VerdictCard(
         }
     }
 }
+
+/** The rows of the sheet: 13 sp, as aperçu 9, so that « Heure dorée » and its two spans hold on one line. */
+private val SHEET_TEXT = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, letterSpacing = 0.sp)
 
 private val BUTTON_PADDING = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
 private val BUTTON_TEXT = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.sp)

@@ -20,6 +20,27 @@
 
 ---
 
+## 2026-12-13 — Session code-p41-relief (4) — [P41.4.5] [P41.5.3] Corrections après l'essai sur l'émulateur : altitudes « manquantes » à tort, fiche hors zone, repères de la carte, fiche et profil fidèles aux aperçus
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5][P41.5.3]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : corriger ce que l'essai de la session maître (APK 0.4.606, commit `38426e4`, Le Tour, OSM et IGN Pentes) a trouvé : défauts A, B, C et écarts aux aperçus 9, 14 et 21.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` 0.4.606 (référence, cette session).
+- **Réalisé** :
+  - A (« Altitudes manquantes ici » en ligne, pour toujours) : une tuile que MapLibre annule pendant son calcul était comptée comme des altitudes manquantes (`relief.dem.load … Canceled` puis `relief.dem.missing`). `DemReliefSampler` reçoit `isCancelled` (l'appel de l'intercepteur) et laisse passer l'`IOException` de l'annulation : rien n'est compté ni gardé. `ReliefTiles` ne garde plus un champ d'ombre ni une vue à qui il manque des altitudes (recalculés quand elles sont là). Le panneau remet le message à zéro quand les tuiles changent (heure, jour, « Maintenant », onglet, réglages de la vue).
+  - B (vue coupée au nord) : pas reproduit sur de vraies altitudes du Tour (tuiles Terrarium, calcul Kotlin, 25 tuiles autour du point : du visible au nord comme au sud) ; la cause la plus probable est A (calcul annulé gardé en mémoire), corrigée. Repères de la carte refaits pour qu'aucun ne puisse manquer : chaque image et chaque calque vérifié à part et remis au-dessus à chaque affichage, image nommée par le repère (comme les membres du groupe), épingle sur son propre calque.
+  - C (hors ligne hors zone : « 00:00 → 00:00 », « 24 h 00 de soleil ») : l'horizon ne descend jamais sous l'horizon de la mer vu de l'œil (`Horizon.floorDeg`, 0° quand l'œil est inconnu) ; sans altitude au point, la fiche dit « Altitudes manquantes ici : enregistrez la zone » au lieu de « Calcul de l'horizon… » et de chiffres faux.
+  - Fiche (aperçu 9) : lignes 10° à 40° prolongées en clair par-dessus le relief, avec leur graduation ; plus de place au-dessus du relief et du soleil ; lignes du tableau en 13 sp, « Heure dorée » sur une ligne.
+  - Profil (aperçu 14) : place au-dessus du relief pour l'épingle de l'obstacle et son altitude, à côté de l'épingle s'il en manque encore.
+  - Vue (aperçu 21) : « Altitude du relief : aucun waypoint à ce point » quand le point n'a pas d'altitude connue.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :core:test --tests '*Horizon*'` : sans altitude, jamais de soleil à minuit, moins de 10 h de soleil le 8 décembre ; de 2 000 m, l'horizon de la mer à −1,43° ; graduations sur le relief qui laissent la place aux heures.
+  - `./gradlew :data:testDebugUnitTest --tests '*Relief*' --tests '*DemRelief*'` : une demande annulée s'arrête par une `IOException` sans compter de manque ; la même tuile se lit ensuite ; un champ ou une vue incomplets ne sont pas gardés ; vue d'une cuvette visible tout autour (nord, sud, est, ouest).
+  - `./gradlew :app:testDebugUnitTest --tests '*ReliefToolTest*'` : le message disparaît au changement de jour ; repères nommés par leur image (épingle, œil, cercle) ; rendus côte à côte : `docs/previews/p41-relief/img/code-9-fiche-corrigee.png`, `code-10-ligne-corrigee.png`, `code-11-vue-corrigee.png`.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : les repères de la carte ne se voient que sur l'émulateur (MapLibre ne tourne pas sous Robolectric) : à revoir à l'essai. Écart de taille de la zone (27,5 Mo annoncés, 16,4 Mo téléchargés) : expliqué dans le rapport, chiffres par ligne demandés à l'essai.
+- **Prochaine étape recommandée** : nouvel essai de la session maître sur l'émulateur (en ligne, puis mode avion sur la zone et hors de la zone) ; P41.5.4 avec P41.12.
+
 ## 2026-12-13 — Session code-p41-relief (3) — [P41.4.6] « Enregistrer une zone » garde les altitudes de « Soleil et vue » : une ligne de plus, comptée une fois, nommée dans le résumé
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.6]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : que l'ombre et la vue marchent hors ligne sur une zone enregistrée (spécification `relief-soleil-vue.md` § 9, questions 7 a, 10 a, 11 a).

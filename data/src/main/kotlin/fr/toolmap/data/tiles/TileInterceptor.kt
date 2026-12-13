@@ -270,7 +270,7 @@ class TileInterceptor(
         val start = System.nanoTime()
         val demSource = sources.find(demSourceId) ?: return reply(request, HTTP_NOT_FOUND, "no elevation source")
         val sampler =
-            DemReliefSampler(masker) { z, x, y ->
+            DemReliefSampler(masker, isCancelled = { chain.call().isCanceled() }) { z, x, y ->
                 chain.throwIfCanceled()
                 val leaf = resolver.resolve(demSource, z, x, y, ScalingPolicy.OFF)
                 if (leaf !is TileRecipe.Direct) {

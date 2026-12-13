@@ -2572,6 +2572,7 @@
   <string name="relief_view_alt_waypoint">Altitude du waypoint ; celle du relief : %1$s</string>
   <string name="relief_view_alt_position">Altitude de la position ; celle du relief : %1$s</string>
   <string name="relief_view_alt_relief">Altitude du relief</string>
+  <string name="relief_view_alt_none">Altitude du relief : aucun waypoint à ce point</string>
   <string name="relief_eye">Hauteur d\'œil</string>
   <string name="relief_eye_less">Baisser la hauteur d\'œil</string>
   <string name="relief_eye_more">Monter la hauteur d\'œil</string>

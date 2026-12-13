@@ -19,5 +19,5 @@ object ReliefModule {
     fun reliefSampler(
         masker: BitmapElevationMasker,
         client: OkHttpClient,
-    ): ReliefSampler = DemReliefSampler(masker, DemReliefSampler.fetcher(client))
+    ): ReliefSampler = DemReliefSampler(masker, fetch = DemReliefSampler.fetcher(client))
 }

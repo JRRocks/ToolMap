@@ -147,6 +147,37 @@ class HorizonTest {
     }
 
     @Test
+    fun nothingReadNeverGivesSunAtNight() {
+        // Essai du 2026-12-13, offline outside the saved zone: no elevation at all, every ray at −90°, and the sheet
+        // said « 00:00 → 00:00 », « 24 h 00 de soleil ». The horizon is never below the sea-level horizon.
+        val rays = 720
+
+        fun horizon(eye: Double) =
+            Horizon(
+                0.5,
+                DoubleArray(rays) { -90.0 },
+                DoubleArray(rays),
+                DoubleArray(rays),
+                BooleanArray(rays),
+                DoubleArray(rays),
+                Double.NaN,
+                eye,
+                60_000.0,
+            )
+        val day = midnight(2026, 12, 8)
+        val unknown = TerrainSun.directSun(horizon(Double.NaN), lat, lon, day, day + 86_400_000L)
+        assertEquals(1, unknown.size)
+        assertTrue(unknown[0].durationMs < 10 * 3_600_000L, "${unknown[0]}")
+        assertFalse(TerrainSun.isLit(horizon(Double.NaN), lat, lon, day))
+        // From 2 000 m the sea-level horizon is 1.4° down: the sun is seen a little longer, never at midnight.
+        val high = horizon(2_000.0)
+        assertEquals(-1.435, high.floorDeg, 0.01)
+        val seen = TerrainSun.directSun(high, lat, lon, day, day + 86_400_000L)
+        assertTrue(seen[0].durationMs > unknown[0].durationMs)
+        assertFalse(TerrainSun.isLit(high, lat, lon, day))
+    }
+
+    @Test
     fun lastSunNeverEarlierWithMissingElevationsAndSaysIncomplete() {
         // A high ridge to the south-west hides the afternoon sun.
         val shape = ridge(225.0, 3_000.0, 900.0, sigma = 1_500.0)

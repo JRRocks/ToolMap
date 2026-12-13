@@ -132,7 +132,8 @@ class ReliefTiles(
         val field =
             fields.get(key) ?: ShadowSweep
                 .tile(ReliefGrid(sampler), window.demZ, window.demX, window.demY, sun.azimuthDeg, sun.elevationDeg)
-                ?.also { fields.put(key, it) }
+                // A field with unknown elevations is not kept: computed again once they are there (spec § 9).
+                ?.also { if (!it.anyUnknown) fields.put(key, it) }
         if (field == null || field.anyUnknown) {
             Problems.expected(
                 "relief.dem.missing",
@@ -161,7 +162,7 @@ class ReliefTiles(
                 targetHeightM = param.targetM,
                 observerHeightM = param.eyeM,
                 radiusM = param.radiusM,
-            ).also { views.put(key, it) }
+            ).also { if (!it.anyMissing) views.put(key, it) }
     }
 
     fun view(

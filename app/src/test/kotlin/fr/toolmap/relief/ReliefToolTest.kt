@@ -20,6 +20,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import fr.toolmap.core.relief.ReliefSampler
 import fr.toolmap.data.relief.ReliefTiles
+import fr.toolmap.data.relief.SunParam
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.tracks.TrackDatabase
 import fr.toolmap.data.tracks.TrackRepository
@@ -73,6 +74,7 @@ class ReliefToolTest {
     private lateinit var db: TrackDatabase
     private lateinit var vm: ReliefViewModel
     private lateinit var settings: SettingsStore
+    private lateinit var tiles: ReliefTiles
     private var zone: TimeZone = TimeZone.getDefault()
     private var locale: Locale = Locale.getDefault()
 
@@ -83,10 +85,11 @@ class ReliefToolTest {
         Locale.setDefault(Locale.FRANCE)
         db = TrackDatabase.inMemory(RuntimeEnvironment.getApplication())
         settings = SettingsStore(File(RuntimeEnvironment.getApplication().filesDir, "settings.json").apply { delete() })
+        tiles = ReliefTiles(encode = { _, _ -> ByteArray(0) })
         vm =
             ReliefViewModel(
                 Valley,
-                ReliefTiles(encode = { _, _ -> ByteArray(0) }),
+                tiles,
                 TrackRepository(db),
                 settings,
             )
@@ -137,6 +140,23 @@ class ReliefToolTest {
         vm.release()
         assertNull(vm.overlay.value.shadowTemplate)
         assertTrue(vm.overlay.value.night)
+    }
+
+    @Test
+    fun missingElevationsAreSaidForTheTilesShownOnly() {
+        // Essai du 2026-12-13: « Altitudes manquantes ici » stayed after « Maintenant », another day, another tab.
+        openAtChamonix()
+        assertTrue(!vm.ui.value.missing)
+        val sun = assertNotNull(SunParam.parse(vm.overlay.value.shadowTemplate!!.substringAfter("sun=")))
+        tiles.shadow(13, 4252, 2930, sun, ReliefSampler { _, _, _ -> null })
+        waitFor { vm.ui.value.missing }
+        vm.shiftDay(1)
+        assertTrue(!vm.ui.value.missing)
+        // The marks of the map name their image.
+        assertTrue("\"img\":\"tm-relief-pin\"" in vm.overlay.value.marksGeoJson.orEmpty())
+        vm.setTab(ReliefTab.VIEW)
+        assertTrue("\"img\":\"tm-relief-eye\"" in vm.overlay.value.marksGeoJson.orEmpty())
+        assertTrue("\"kind\":\"radius\"" in vm.overlay.value.marksGeoJson.orEmpty())
     }
 
     @Test

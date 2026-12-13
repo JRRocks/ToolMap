@@ -94,7 +94,7 @@ object TerrainSun {
     ): LastSun {
         val last = directSun(horizon, lat, lon, fromMs, toMs).lastOrNull()?.endMs
         // Directions the sun goes through from then until it is below the lowest horizon of all.
-        val lowest = horizon.anglesDeg.minOrNull() ?: -90.0
+        val lowest = maxOf(horizon.anglesDeg.minOrNull() ?: -90.0, horizon.floorDeg)
         var complete = true
         var t = last ?: fromMs
         while (t <= toMs) {
