@@ -549,7 +549,7 @@ Tuiles **Terrarium** (AWS open data `elevation-tiles-prod`) traitées comme une 
 | P41.18.12 | 🔄 | Échecs de mise à jour suivis dans GitHub (rapport `UPDATE`, un ticket par cause) | Codé (2026-12-13) |
 | P41.19 | 🔄 | **APK plus léger** (A2) : un APK par famille de processeurs, code compacté ; la mise à jour intégrée prend le bon, le lien de « Partager l'app » reste valable | Conception : session `p41-mise-a-jour`, tailles mesurées |
 | P41.19.1 | ✅ | Bibliothèques natives compressées dans l'APK (`useLegacyPackaging`) : APK de debug de 83 à 47 Mo | 2026-12-13, CI verte |
-| P41.19.2 | 🔄 | APK de release : R8 sans renommage | Codé (2026-12-13) : 34,3 Mo, noms gardés ; CI à confirmer |
+| P41.19.2 | ✅ | APK de release : R8 sans renommage | 2026-12-13 : 34,3 Mo, noms gardés, run CI 49109739352 vert (APK de release lancé sur l'émulateur) |
 | P41.19.4 | ⬜ | Essai sur téléphone de l'APK plus léger | R84 |
 | P41.20 | 🔄 | **Entretien de la documentation** (A14, sans effet visible) : `docs/specs/ui-index.md` remis d'accord avec le code et le plan ; les 56 vérifications sur téléphone de P1 à P16 reprises dans `docs/RECETTE.md` | Les deux fichiers à jour, relus par le Master (session `p41-mise-a-jour`) |
 
