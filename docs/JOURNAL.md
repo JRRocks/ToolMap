@@ -20,6 +20,22 @@
 
 ---
 
+## 2026-12-13 — Session 129 (suite) — [P41.14.4] La carte glisse au-dessus de la fiche d'un waypoint
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : garder le waypoint touché et ses cônes visibles au-dessus de sa fiche.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - `MapController.slidePointTo` : glissement court de la carte, même zoom, qui amène un point sous un pixel donné.
+  - La fiche donne sa hauteur (`TappedItemSheet.onHeight`) ; la carte met le waypoint au milieu de la bande entre les boîtes du haut et la fiche.
+  - Dialogue du waypoint sorti de `MapScreen` (taille maximale d'une méthode Java).
+- **Aperçus validés** : `01-fiche-A.png`, `04-cone-17-toucher.png` (2026-12-09), dessinés avec la carte qui a glissé.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `RouteSheetTest` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : `MapScreen` toujours au bord de la taille maximale d'une méthode.
+- **Prochaine étape recommandée** : essai sur l'émulateur des P41.14 et P41.15 par la session maître.
+
+---
+
 ## 2026-12-13 — Session 129 (suite) — [P41.15.3] Téléchargements : effacer les tuiles d'une zone
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : effacer les tuiles d'une zone terminée depuis la liste des téléchargements.

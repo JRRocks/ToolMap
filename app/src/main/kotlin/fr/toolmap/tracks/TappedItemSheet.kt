@@ -33,6 +33,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -110,6 +112,8 @@ fun TappedItemSheet(
     profileOf: suspend (Long) -> ElevationProfile? = { null },
     /** The photos of a waypoint (P41.14.2): the strip under its name, or the « Photo » tile without any. */
     photos: SheetPhotos? = null,
+    /** The height of the sheet in px, once laid out: the map slides above it (P41.14.4). */
+    onHeight: (Int) -> Unit = {},
 ) {
     val fmt = LocalFormats.current
     val unnamed = stringResource(R.string.tracks_unnamed)
@@ -168,9 +172,14 @@ fun TappedItemSheet(
         alerts.follow?.let { f ->
             f.id == ref.id && (f.kind == FollowKind.TRACK) == (ref.kind == ItemKind.TRACK)
         } == true
+    val handle = with(LocalDensity.current) { SHEET_HANDLE.roundToPx() }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp),
+            Modifier
+                .fillMaxWidth()
+                .onGloballyPositioned { onHeight(it.size.height + handle) }
+                .navigationBarsPadding()
+                .padding(bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(
@@ -399,3 +408,6 @@ private fun PrimaryAction(
         Button(onClick = onClick, modifier = modifier, content = content)
     }
 }
+
+// The drag handle above the content of a sheet (4 dp between two paddings of 22 dp), part of the height it covers.
+private val SHEET_HANDLE = 48.dp

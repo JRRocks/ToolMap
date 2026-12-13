@@ -1705,3 +1705,16 @@ Code prêt pour l'essai : P41.15.1, P41.14.3 (9aab819)
 - À essayer sur l'émulateur (session maître) : deux zones qui se chevauchent, « Effacer ses tuiles » de l'une : la
   zone quitte la liste, le message s'affiche, l'autre zone s'affiche toujours hors ligne en entier.
 
+### P41.14.4 (suite) — La carte glisse au-dessus de la fiche
+
+- À l'ouverture de la fiche d'un waypoint, la carte glisse (250 ms, même zoom) pour mettre le waypoint au milieu de la
+  bande visible entre les boîtes du haut et le haut de la fiche, poignée comprise (§ 7) ; une fois par waypoint
+  touché (la fiche qui grandit quand ses photos arrivent ne relance pas le glissement). La boîte des coordonnées suit
+  le centre de la carte, comme avant.
+- Vérifié : `RouteSheetTest` (la fiche donne sa hauteur, poignée comprise) ; le mouvement de MapLibre ne se joue pas
+  sous Robolectric : à voir sur l'émulateur ; `./gradlew check assembleDebug` vert.
+- `MapScreen` dépassait de nouveau la taille maximale d'une méthode Java : le dialogue du waypoint est sorti dans sa
+  propre fonction (aucun changement visible).
+- À essayer sur l'émulateur (session maître) : toucher un waypoint au bas de l'écran : la carte le remonte au-dessus
+  de la fiche, comme sur `img/01-fiche-A.png` et `img/04-cone-17-toucher.png`.
+

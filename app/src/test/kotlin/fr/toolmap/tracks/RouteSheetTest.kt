@@ -31,8 +31,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * The sheet of a saved route (P19.6, screen 6 of `docs/previews/p19-routing.html`): the line « km · ↑ · ↓ · durée ·
@@ -88,6 +90,7 @@ class RouteSheetTest {
         route: RouteEntity,
         onConvert: (ItemRef, String) -> Unit = { _, _ -> },
         onDownloadAround: (ItemRef, String) -> Unit = { _, _ -> },
+        onHeight: (Int) -> Unit = {},
     ) {
         rule.setContent {
             ToolMapTheme {
@@ -110,6 +113,7 @@ class RouteSheetTest {
                         onDismiss = {},
                         onConvert = onConvert,
                         onDownloadAround = onDownloadAround,
+                        onHeight = onHeight,
                     )
                 }
             }
@@ -124,6 +128,18 @@ class RouteSheetTest {
         val fmt = Formats()
         val line = "${fmt.distance(2224.0)} · ↑ ${fmt.elevation(s.ascentMeters)} · ↓ ${fmt.elevation(s.descentMeters)}"
         rule.onNodeWithText("$line · 15 min · Vélo").assertExists()
+    }
+
+    @Test
+    fun `the sheet tells its height, with its handle, for the map to slide above it`() {
+        var height = 0
+        show(route(plan.geometry, TrackJson.encodeExtras(RoutePlanGpx.attach(emptyList(), plan))), onHeight = {
+            height =
+                it
+        })
+        rule.waitForIdle()
+        val handle = (48 * RuntimeEnvironment.getApplication().resources.displayMetrics.density).toInt()
+        assertTrue(height > handle, "height $height")
     }
 
     @Test

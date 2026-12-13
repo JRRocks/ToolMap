@@ -149,6 +149,7 @@ import fr.toolmap.data.tiles.TileOutcome
 import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
 import fr.toolmap.data.tracks.SavedSketch
+import fr.toolmap.data.tracks.TrackLibrary
 import fr.toolmap.data.tracks.TrackSelection
 import fr.toolmap.download.ZoneEstimate
 import fr.toolmap.download.formatBytes
@@ -316,6 +317,8 @@ fun MapScreen(
         tappedWaypointId?.let { photos.photos(it) } ?: flowOf(emptyList())
     }.collectAsStateWithLifecycle(emptyList())
     LaunchedEffect(tappedWaypointId, tappedPhotos.isEmpty()) { photos.verify(tappedPhotos) }
+    // The height of the sheet of the waypoint touched, for the slide of the map above it (P41.14.4).
+    var tappedSheetHeight by remember(tappedWaypointId) { mutableIntStateOf(0) }
     val drawUi by draw.ui.collectAsStateWithLifecycle()
     val editOverlay by draw.overlay.collectAsStateWithLifecycle()
     val drawCursor by draw.cursor.collectAsStateWithLifecycle()
@@ -1585,6 +1588,14 @@ fun MapScreen(
             )
         }
     }
+    TappedSlideEffect(
+        controller = controller,
+        id = tappedWaypointId,
+        point = library?.waypoints?.firstOrNull { it.id == tappedWaypointId }?.let { it.lat to it.lon },
+        top = centreTop,
+        sheetHeight = tappedSheetHeight,
+        size = rootSize,
+    )
     val centreBottom = (rootSize.height - (toolPanelTop - rootTop)).coerceAtLeast(0)
     val centreShifted =
         toolShown && (drawUi.active || measureUi.active) && toolPanelTop > 0 &&
@@ -2445,6 +2456,7 @@ fun MapScreen(
                 },
                 onDismiss = { tracks.onMapTap(null) },
                 profileOf = tracks::profileOf,
+                onHeight = { tappedSheetHeight = it },
                 photos =
                     tappedWaypointId?.let { id ->
                         SheetPhotos(
@@ -2490,40 +2502,16 @@ fun MapScreen(
             )
         }
         waypointDraft?.let { draft ->
-            val existingId = draft.existing?.first
-            val savedPhotos by remember(existingId) {
-                existingId?.let { photos.photos(it) } ?: flowOf(emptyList())
-            }.collectAsStateWithLifecycle(emptyList())
-            val draftPhotos = if (existingId == null) photoHost.pendingPhotos() else savedPhotos
-            val defaultName =
-                remember(draft) {
-                    val prefix = resources.getString(R.string.waypoint_default_prefix)
-                    val next = WaypointNames.nextNumber(library?.waypoints.orEmpty().map { it.name }, prefix)
-                    resources.getString(R.string.waypoint_default_name, prefix, next)
-                }
-            WaypointDialog(
-                initial = draft.existing?.second,
-                start = draft.at,
-                defaultName = defaultName,
-                center = { controller.liveCamera.let { it.lat to it.lon } },
-                terrainElevation = tracks::terrainElevation,
-                onSave = { waypoint ->
-                    waypointDraft = null
-                    tracks.saveWaypoint(draft.existing?.first, waypoint) { id -> photoHost.settlePending(photos, id) }
-                    scope.launch { snackbar.showSnackbar(resources.getString(R.string.waypoint_saved)) }
-                },
-                onSaveAndGo = { waypoint ->
-                    waypointDraft = null
-                    tracks.saveWaypoint(draft.existing?.first, waypoint) { id -> photoHost.settlePending(photos, id) }
-                    navigation.setTarget(NavTarget(waypoint.lat, waypoint.lon, waypoint.name, waypoint.sym))
-                },
-                onDismiss = {
-                    waypointDraft = null
-                    photoHost.settlePending(photos, null)
-                },
-                photos = draftPhotos,
-                onAddPhoto = { photoHost.add(draft.existing?.first ?: PhotoHost.NEW) },
-                onOpenPhoto = { index -> draft.existing?.first?.let { photoHost.open(it, index) } },
+            WaypointDraftWindow(
+                draft = draft,
+                library = library,
+                photos = photos,
+                photoHost = photoHost,
+                controller = controller,
+                tracks = tracks,
+                navigation = navigation,
+                onSaved = { scope.launch { snackbar.showSnackbar(resources.getString(R.string.waypoint_saved)) } },
+                onClose = { waypointDraft = null },
             )
         }
         PhotoHostWindows(
@@ -3012,3 +3000,77 @@ private val CENTRE_MIN_ROOM = 96.dp
 private val FIGURE_MARGIN = 5.dp
 
 private const val METERS_PER_DEGREE_OF_LATITUDE = 111_320.0
+
+/**
+ * At the opening of the sheet of a waypoint, the map slides (short animation, same zoom) to put the waypoint in the
+ * middle of the band between the boxes at the top and the top of the sheet ([top] to [bottom] px of the view), so that
+ * the sheet hides neither it nor its cones (`docs/specs/waypoint-photos.md` § 7, P41.14.4). Once per waypoint.
+ */
+@Composable
+private fun TappedSlideEffect(
+    controller: MapController,
+    id: Long?,
+    point: Pair<Double, Double>?,
+    top: Int,
+    sheetHeight: Int,
+    size: IntSize,
+) {
+    val bottom = size.height - sheetHeight
+    val ready = point != null && sheetHeight > 0 && size.width > 0 && bottom > top && controller.isReady
+    LaunchedEffect(id, ready) {
+        if (point != null && ready) {
+            controller.slidePointTo(point.first, point.second, size.width / 2f, (top + bottom) / 2f)
+        }
+    }
+}
+
+/** The dialog of a waypoint created or edited from the map, with its photos (moved out of [MapScreen]: its size). */
+@Composable
+private fun WaypointDraftWindow(
+    draft: WaypointDraft,
+    library: TrackLibrary?,
+    photos: PhotosViewModel,
+    photoHost: PhotoHost,
+    controller: MapController,
+    tracks: TracksViewModel,
+    navigation: NavigationViewModel,
+    onSaved: () -> Unit,
+    onClose: () -> Unit,
+) {
+    val resources = LocalResources.current
+    val existingId = draft.existing?.first
+    val savedPhotos by remember(existingId) {
+        existingId?.let { photos.photos(it) } ?: flowOf(emptyList())
+    }.collectAsStateWithLifecycle(emptyList())
+    val draftPhotos = if (existingId == null) photoHost.pendingPhotos() else savedPhotos
+    val defaultName =
+        remember(draft) {
+            val prefix = resources.getString(R.string.waypoint_default_prefix)
+            val next = WaypointNames.nextNumber(library?.waypoints.orEmpty().map { it.name }, prefix)
+            resources.getString(R.string.waypoint_default_name, prefix, next)
+        }
+    WaypointDialog(
+        initial = draft.existing?.second,
+        start = draft.at,
+        defaultName = defaultName,
+        center = { controller.liveCamera.let { it.lat to it.lon } },
+        terrainElevation = tracks::terrainElevation,
+        onSave = { waypoint ->
+            onClose()
+            tracks.saveWaypoint(draft.existing?.first, waypoint) { id -> photoHost.settlePending(photos, id) }
+            onSaved()
+        },
+        onSaveAndGo = { waypoint ->
+            onClose()
+            tracks.saveWaypoint(draft.existing?.first, waypoint) { id -> photoHost.settlePending(photos, id) }
+            navigation.setTarget(NavTarget(waypoint.lat, waypoint.lon, waypoint.name, waypoint.sym))
+        },
+        onDismiss = {
+            onClose()
+            photoHost.settlePending(photos, null)
+        },
+        photos = draftPhotos,
+        onAddPhoto = { photoHost.add(draft.existing?.first ?: PhotoHost.NEW) },
+        onOpenPhoto = { index -> draft.existing?.first?.let { photoHost.open(it, index) } },
+    )
+}

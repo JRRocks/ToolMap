@@ -740,6 +740,27 @@ class MapController(
         )
     }
 
+    /**
+     * Slides the map, at the same zoom, so that [lat], [lon] comes under the pixel [x], [y] of the view: the waypoint
+     * of the sheet in the band its sheet leaves visible (`docs/specs/waypoint-photos.md` § 7, P41.14.4).
+     */
+    fun slidePointTo(
+        lat: Double,
+        lon: Double,
+        x: Float,
+        y: Float,
+    ) {
+        val m = map ?: return
+        val now = m.projection.toScreenLocation(LatLng(lat, lon))
+        val camera = m.cameraPosition.target ?: return
+        val centre = m.projection.toScreenLocation(camera)
+        val target =
+            m.projection.fromScreenLocation(
+                android.graphics.PointF(centre.x + now.x - x, centre.y + now.y - y),
+            )
+        m.animateCamera(CameraUpdateFactory.newLatLng(target), SLIDE_MILLIS)
+    }
+
     /** One zoom level in or out, from the + and − buttons. */
     fun zoomBy(levels: Double) {
         map?.animateCamera(CameraUpdateFactory.zoomBy(levels))
@@ -979,3 +1000,6 @@ class MapController(
 
 /** The slide of the map when a tool panel opens or closes; the centre point moves as long. */
 internal const val CENTRE_SHIFT_MILLIS = 300
+
+// The short slide of the map under the sheet of a waypoint (P41.14.4).
+private const val SLIDE_MILLIS = 250
