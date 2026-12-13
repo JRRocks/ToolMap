@@ -2124,3 +2124,12 @@
   - relancer le run : le 429 revient tant que plusieurs branches compilent ensemble ;
   - les réglages de reprise de Gradle : plusieurs minutes d'attente par artefact (ADR-009) ;
   - écrire le cache Gradle depuis chaque branche : le stockage des caches est limité à 10 Go et déjà partagé avec le NDK, Rust et l'émulateur, et les branches `claude/…` n'en profiteraient pas.
+
+## ADR-190 — Allure de marche apprise : la règle DIN 33466 aux vitesses personnelles
+
+- **Date** : 2026-12-13 (P41.6.1, session code p41-sortie ; conception : `docs/specs/sortie.md` § 2.2, rapport § 7, décision 1).
+- **Contexte** : ToolMap estime les temps de marche par la règle DIN 33466 (4 km/h, 300 m/h en montée, 500 m/h en descente), la même pour tous. L'heure de demi-tour (P41.6) demande l'allure du marcheur.
+- **Décision** : la forme de la règle est gardée ; ses trois vitesses deviennent personnelles, par groupe d'activités (`PaceGroup`), apprises par `PaceLearner` (`:core`, `fr.toolmap.core.sortie`) sur les 10 dernières traces enregistrées : tronçons de 200 m, classes de pente à ±5 %, médiane pondérée par le temps des rapports « temps réel / temps prévu » (bornés entre 0,5 et 2,5), classe sous 20 min laissée à la vitesse DIN, pauses médianes (40 % au plus), rythme du jour (0,7 à 1,6). Une seule allure pour tous les temps de ToolMap (choix 4 A), `PaceModel.DIN` donnant les temps d'avant.
+  - **Médiane reprise en passes** : la première passe prend les rapports aux temps DIN (la spécification) ; les trois suivantes, aux temps de l'allure trouvée à la passe d'avant. Raison : dans le temps DIN d'un tronçon en pente, la moitié du temps horizontal reste comptée à 4 km/h ; la vitesse de descente apprise d'un marcheur à 4,2 km/h s'en écartait de 2 % sur une pente de 25 %, hors du critère (2 % près). Les passes suivantes retirent ce biais sans changer ni les tronçons, ni la médiane, ni les bornes (chaque vitesse reste entre la vitesse DIN divisée par 2,5 et par 0,5).
+- **Écarté** : un modèle plus riche (régression sur la pente) : moins lisible, et dix traces ne le nourrissent pas.
+
