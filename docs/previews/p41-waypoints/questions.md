@@ -12,8 +12,9 @@ Pour chaque question, la première réponse est celle que je recommande. Une ré
 (3e page de choix) : Q17, Q17 bis, Q18, Q19 et Q20 le sont aussi ; vos réponses sont recopiées juste dessous. Sous
 chaque question, la réponse est citée mot pour mot (« Réponse transmise ») et chaque variante est marquée « choisie » ou
 « non retenue », comme dans `index.html` ; « (recommandée) » reste où je l'avais mis ; les notes datées disent ce qui a
-changé depuis. Les aperçus et les spécifications suivent les réponses. Il ne reste aucune question sur la conception,
-seulement **V2**, juste dessous : votre avis sur les images redessinées le 12 décembre pour ces choix.
+changé depuis. Les aperçus et les spécifications suivent les réponses. V2, votre avis sur les images redessinées le 12
+décembre pour ces choix (juste dessous), est répondue le même jour, sur la 5e page de choix : il ne reste aucune
+question.
 
 ---
 
@@ -29,6 +30,10 @@ Transmises par la session maître, mot pour mot :
 > 20. écran « Direction de la photo » : a, l’écran après chaque photo\
 > V. images refaites après le 9 décembre : a, oui, c’est bon
 
+Puis, sur la 5e page de choix, transmise de même :
+
+> Waypoints V2. images redessinées pour 17 b : a, oui, c’est bon
+
 Ce que j'en retiens (`docs/specs/waypoint-photos.md` suit ces choix) :
 
 - Q17 : **B**, ToolMap ne garde que le lien vers l'original de la galerie, aucune copie. Je recommandais A, une copie
@@ -39,8 +44,11 @@ Ce que j'en retiens (`docs/specs/waypoint-photos.md` suit ces choix) :
 - Q20 : **A**, l'écran « Direction de la photo » après chaque photo de l'appareil photo du téléphone.
 - V : les 20 images refaites après le 9 décembre, jusqu'au commit d99b651, sont validées le 12 décembre. Deux d'entre
   elles ont changé depuis pour Q17 B, `07-qualite.png` et `14-sauvegarde-originaux.png` : elles reviennent dans V2.
+- V2 : **A**, les images redessinées ou nouvelles du 12 décembre sont validées le même jour.
 
 ### V2. Les images redessinées le 12 décembre pour ces choix : bonnes ?
+
+**Choix du 12 décembre : A.** Réponse transmise (5e page de choix) : « a, oui, c’est bon ».
 
 À regarder dans `index.html`, sections 7, 8, 11, 12 et 14 (légendes « Changée le 12 décembre » et « Nouvelle le 12
 décembre ») :
@@ -57,9 +65,9 @@ décembre ») :
 
 Votre avis, sur toutes ensemble ou une à une :
 
-- **A (recommandée)** : **oui, c'est bon** ; le code des écrans qu'elles montrent les suivra (visionneuse, sauvegarde,
-  stockage : tâches P41.14.2 et P41.14.7 du rapport).
-- **B** : **à reprendre** : dites lesquelles, et ce qui ne va pas.
+- **A (recommandée) · choisie** : **oui, c'est bon** ; le code des écrans qu'elles montrent les suivra (visionneuse,
+  sauvegarde, stockage : tâches P41.14.2 et P41.14.7 du rapport).
+- **B · non retenue** : **à reprendre** : dites lesquelles, et ce qui ne va pas.
 
 ---
 

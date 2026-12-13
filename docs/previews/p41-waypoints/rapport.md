@@ -1396,4 +1396,4 @@ d'autres sujets). Pas fusionnés : ils ne touchent aucun fichier de cette concep
 - Rien de privé dans les fichiers changés (recherche sur le diff) ; `.conception-privee` est à la racine ; seuls
   `docs/previews/p41-waypoints/` et `docs/specs/waypoint-photos.md` changent.
 
-Conception prête, en attente des choix
+Conception prête, choix reçus
