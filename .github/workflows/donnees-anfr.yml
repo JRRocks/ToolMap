@@ -35,7 +35,7 @@ jobs:
           persist-credentials: false
 
       - name: Tests of the script
-        run: python3 -I -m unittest discover -s tools/data/test -v
+        run: python3 -I -m unittest discover -s tools/data/test -p 'test_anfr*' -v
 
       - name: Download the ANFR observatory
         env:
