@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-13 — Session code p41-sortie — [P41.7.2] « Revenir par le même chemin » dans le menu Position
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : pendant un enregistrement, revenir au départ par la trace en cours, à l'envers, depuis le menu Position, avec la pastille « Retour au départ » et l'heure d'arrivée au départ, selon les aperçus 11 et 14 validés.
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.705 (fb2ac4b4) ; pas de Drive ni de poste local.
+- **Réalisé** : ligne « Revenir par le même chemin » sous l'enregistreur (`PositionMenuState.returnLine`, au moins 2 points et 50 m, temps à l'allure des temps de marche, montées et descentes échangées) ; `FollowUi.returning` (trace suivie à l'envers et figée : « Retour au départ », sans « Sens inverse ») ; `AlertController.followBack` dit quand il remplace un autre suivi (« Suivi de … remplacé par le retour ») ; `TurnaroundController.returnUi` : sur le retour, la sortie reprend le départ de la trace et ce qui reste de l'aller (distance restante sur la ligne, montées au prorata, faites en descente), bande « Au départ vers 16:05 · dernier soleil 16:06 » en bas de la pastille de suivi, qui ouvre la feuille « Heure de demi-tour ».
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `TurnaroundControllerTest` (bande du retour : coupée sans réglage, arrivée au départ au départ puis à mi-chemin, rien pour un suivi ordinaire), rendus `codeReturn` et `codePositionReturn` à côté des aperçus 14 et 11 (`docs/previews/p41-sortie/code/`). Build et CI : rapport § 25.
+- **Problèmes / dette technique** : « Au départ » au lieu de « Au parking » (question du rapport § 23) ; l'essai sur l'émulateur avec des positions simulées reste à faire (session maître).
+- **Prochaine étape recommandée** : P41.8.2 (veilleur : « Confier ma sortie »).
+
 ## 2026-12-13 — Session code p41-sortie — [P41.6.7] Feuille « Heure de demi-tour » et Réglages ▸ Alertes
 - **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
 - **Objectif** : donner la feuille « Heure de demi-tour » (d'où vient l'heure, frise des deux retours, Rentrer avant, Marge, Compter le retour, Votre allure) ouverte par la bande ou la notification, et l'interrupteur « Heure de demi-tour » (coupé d'office) avec « Rentrer avant » dans Réglages ▸ Alertes, selon les aperçus 7, 7b, 9a et 9 validés.

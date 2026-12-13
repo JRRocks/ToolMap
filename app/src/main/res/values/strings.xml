@@ -1621,6 +1621,10 @@
   <string name="alert_back_text">Vous êtes à nouveau sur le tracé.</string>
   <string name="alert_arrived_title">Arrivée</string>
   <string name="alert_arrived_text">Vous avez atteint la fin de la trace.</string>
+  <string name="follow_return_title">Retour au départ</string>
+  <string name="follow_replaced_by_return">Suivi de %1$s remplacé par le retour</string>
+  <string name="position_return">Revenir par le même chemin</string>
+  <string name="position_return_sub">Vers le départ · %1$s · %2$s</string>
   <string name="follow_title">Suivi : %1$s</string>
   <string name="follow_progress">%1$s parcourus · %2$s restants</string>
   <string name="follow_off">Écart : %1$s</string>

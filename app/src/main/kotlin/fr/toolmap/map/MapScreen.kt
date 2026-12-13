@@ -136,6 +136,7 @@ import fr.toolmap.core.settings.withBarometer
 import fr.toolmap.core.sketch.Sketch
 import fr.toolmap.core.sketch.SketchScale
 import fr.toolmap.core.sketch.XY
+import fr.toolmap.core.sortie.PaceModel
 import fr.toolmap.core.source.Credits
 import fr.toolmap.core.state.CameraState
 import fr.toolmap.core.track.NameDates
@@ -179,8 +180,10 @@ import fr.toolmap.measure.MeasureViewModel
 import fr.toolmap.navigate.GoToStartSheet
 import fr.toolmap.navigate.NavigationViewModel
 import fr.toolmap.navigate.TargetHud
+import fr.toolmap.navigate.TurnBand
 import fr.toolmap.navigate.TurnChoices
 import fr.toolmap.navigate.TurnaroundSheet
+import fr.toolmap.navigate.TurnaroundTexts
 import fr.toolmap.perf.MapPerfLog
 import fr.toolmap.print.PrintActions
 import fr.toolmap.print.PrintConfirmSheet
@@ -201,6 +204,7 @@ import fr.toolmap.record.LocalWalkPace
 import fr.toolmap.record.RecordStartDialog
 import fr.toolmap.record.RecordingChip
 import fr.toolmap.record.RecordingRecoveryDialog
+import fr.toolmap.record.RecordingUi
 import fr.toolmap.record.RecordingViewModel
 import fr.toolmap.record.SatelliteCount
 import fr.toolmap.record.labelRes
@@ -308,6 +312,7 @@ fun MapScreen(
     val goToUi by navigation.ui.collectAsStateWithLifecycle()
     val turnUi by navigation.turn.collectAsStateWithLifecycle()
     val turnPreview by navigation.turnPreview.collectAsStateWithLifecycle()
+    val returnTurn by navigation.returnTurn.collectAsStateWithLifecycle()
     val turnSheetRequested by navigation.turnSheetRequested.collectAsStateWithLifecycle()
     var turnSheet by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(turnSheetRequested) {
@@ -1808,6 +1813,16 @@ fun MapScreen(
                                 onReverse = alerts::reverseFollow,
                                 onStop = alerts::stopFollowing,
                                 onDismissBanner = alerts::dismissBanner,
+                                band =
+                                    returnTurn?.let { turn ->
+                                        {
+                                            val texts = TurnaroundTexts(LocalResources.current)
+                                            TurnBand(texts.tone(turn.state), texts.band(turn.state), onClick = {
+                                                turnSheet =
+                                                    true
+                                            })
+                                        }
+                                    },
                             )
                         }
                     }
@@ -2070,6 +2085,7 @@ fun MapScreen(
                     recordingPaused = recordingUi.phase == RecorderState.PAUSED,
                     recordedMeters = recordingUi.live.distanceMeters,
                     recordedMillis = recordingUi.live.elapsedMillis,
+                    returnLine = returnLine(recordingUi, LocalWalkPace.current),
                     sharing = shareUi.sharing,
                     groupMembers = if (shareUi.inGroup) shareUi.members.size else 0,
                     barometerAvailable = altitudeStatus.barometerAvailable,
@@ -2103,6 +2119,10 @@ fun MapScreen(
                         onOpenAbout(HelpSection.POSITIONING)
                     },
                     onCalibrate = { showAltitude = true },
+                    onReturn = {
+                        showPositioning = false
+                        recordingUi.trackId?.let(navigation::returnSameWay)
+                    },
                     maxHeight = menuMaxHeight,
                     modifier =
                         Modifier
@@ -2450,7 +2470,7 @@ fun MapScreen(
         }
         // « Aller vers ce point » of a waypoint: the start sheet, the way drawn behind it (P30.3, variant C).
         // « Heure de demi-tour » (P41.6.7): opened by the band or by « Détails » of a notification.
-        val turnShown = turnUi
+        val turnShown = turnUi ?: returnTurn
         if (turnSheet && turnShown != null) {
             TurnaroundSheet(
                 turn = turnShown,
@@ -2764,3 +2784,25 @@ private val CENTRE_MIN_ROOM = 96.dp
 private val FIGURE_MARGIN = 5.dp
 
 private const val METERS_PER_DEGREE_OF_LATITUDE = 111_320.0
+
+/**
+ * « Vers le départ · 5,20 km · 2 h 23 » of « Revenir par le même chemin » (P41.7): what was recorded, walked back at the
+ * pace of the times on foot (its climbs become descents); `null` before 2 points and 50 m.
+ */
+@Composable
+private fun returnLine(
+    ui: RecordingUi,
+    pace: PaceModel,
+): String? {
+    val live = ui.live
+    if (ui.phase == RecorderState.IDLE || live.pointCount < 2 || live.distanceMeters < RETURN_MIN_METERS) return null
+    val back = pace.walkMillis(live.distanceMeters, live.descentMeters, live.ascentMeters)
+    return stringResource(
+        R.string.position_return_sub,
+        LocalFormats.current.distance(live.distanceMeters),
+        TrackFormat.duration(back),
+    )
+}
+
+/** Below this, there is no way back to speak of (spec § 3.1). */
+private const val RETURN_MIN_METERS = 50.0

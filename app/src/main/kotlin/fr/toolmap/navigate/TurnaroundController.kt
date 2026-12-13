@@ -1,5 +1,6 @@
 package fr.toolmap.navigate
 
+import fr.toolmap.alert.AlertUi
 import fr.toolmap.core.problem.catchReported
 import fr.toolmap.core.route.RoutingProfiles
 import fr.toolmap.core.settings.AlertSettings
@@ -47,7 +48,19 @@ class TurnaroundController(
     private val scope: CoroutineScope,
     private val clock: () -> Long = System::currentTimeMillis,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
+    /** The followed line: « Retour au départ » gets the arrival of the way back (P41.7, image 14). */
+    private val alerts: StateFlow<AlertUi> = MutableStateFlow(AlertUi()),
 ) {
+    private val mutableReturn = MutableStateFlow<TurnaroundUi?>(null)
+
+    /** The band of « Retour au départ »: « Au départ vers 16:05 · dernier soleil 16:06 »; `null` while off. */
+    val returnUi: StateFlow<TurnaroundUi?> = mutableReturn.asStateFlow()
+
+    private var returnOuting: TurnaroundOuting? = null
+    private var returnId: Long? = null
+    private var returnOut: Leg = Leg.ZERO
+    private var returnAt = 0L
+
     private val mutableUi = MutableStateFlow<TurnaroundUi?>(null)
     val ui: StateFlow<TurnaroundUi?> = mutableUi.asStateFlow()
 
@@ -90,6 +103,13 @@ class TurnaroundController(
                 if (lastAlerts != null && a != lastAlerts) lastAt = 0L
                 lastAlerts = a
                 catchReported("sortie.turn.update") { onGoTo(ui) }
+            }
+        }
+        scope.launch {
+            alerts.combine(
+                settings.settings.map { it.alerts }.distinctUntilChanged(),
+            ) { ui, a -> ui to a }.collect { (ui, a) ->
+                catchReported("sortie.turn.return") { onFollow(ui, a) }
             }
         }
     }
@@ -145,6 +165,40 @@ class TurnaroundController(
         // On arrival, « Aller vers » is over: nothing more to say about turning back before it.
         val shown = if (ui.arrived && state.phase != TurnaroundPhase.TOO_LATE) null else state
         mutableUi.value = shown?.let { TurnaroundUi(it, now, recordingId != null) }
+    }
+
+    /**
+     * On the way back: the start is the first point of the frozen track, what is left is the way out, scaled down to
+     * the distance left along the line (its climbs become descents when walked back).
+     */
+    private suspend fun onFollow(
+        ui: AlertUi,
+        a: AlertSettings,
+    ) {
+        val follow = ui.follow?.takeIf { it.returning }
+        if (follow == null || !a.turnaroundEnabled) {
+            returnOuting = null
+            returnId = null
+            mutableReturn.value = null
+            return
+        }
+        val now = clock()
+        if (returnOuting == null || returnId != follow.id) {
+            val start = firstPoint(follow.id) ?: return
+            val live = recording.value.live
+            returnOut = Leg(live.distanceMeters, live.ascentMeters, live.descentMeters)
+            returnOuting = TurnaroundOuting(start, now, ReturnMode.ROUND_TRIP, zone())
+            returnId = follow.id
+            returnAt = 0L
+        }
+        val status = follow.status ?: return
+        if (mutableReturn.value != null && now - returnAt < RECOMPUTE_MILLIS) return
+        returnAt = now
+        val outing = returnOuting ?: return
+        val f = if (status.totalMeters > 0) (status.remainingMeters / status.totalMeters).coerceIn(0.0, 1.0) else 0.0
+        val left = Leg(status.remainingMeters, returnOut.ascent * f, returnOut.descent * f)
+        val state = outing.update(now, listOf(outing.start), left, pace(), a.turnaroundChoice, returning = true)
+        mutableReturn.value = state?.let { TurnaroundUi(it, now, recording = true) }
     }
 
     /** Without a recording: the first way of the outing from its start to the point nearest the walker. */

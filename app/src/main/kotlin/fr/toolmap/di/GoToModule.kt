@@ -6,6 +6,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import fr.toolmap.alert.AlertController
 import fr.toolmap.data.routing.BRouterEngine
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.tracks.TrackRepository
@@ -51,6 +52,7 @@ object GoToModule {
         tracks: TrackRepository,
         settings: SettingsStore,
         walkPace: WalkPace,
+        alerts: AlertController,
     ): TurnaroundController =
         TurnaroundController(
             goTo = goTo.ui,
@@ -59,5 +61,6 @@ object GoToModule {
             pace = { walkPace.model.value },
             firstPoint = { id -> tracks.loadTrack(id)?.segments?.firstOrNull { it.isNotEmpty() }?.first() },
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+            alerts = alerts.ui,
         )
 }

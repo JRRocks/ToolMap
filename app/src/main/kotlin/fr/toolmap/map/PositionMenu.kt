@@ -49,6 +49,8 @@ data class PositionMenuState(
     val recordingPaused: Boolean = false,
     val recordedMeters: Double = 0.0,
     val recordedMillis: Long = 0,
+    /** « Vers le départ · 5,20 km · 2 h 23 »: a recording with 2 points and 50 m at least can be walked back (P41.7). */
+    val returnLine: String? = null,
     /** The position is shared with a group. */
     val sharing: Boolean = false,
     /** The members of the group, this phone included; 0 out of a group. */
@@ -90,6 +92,7 @@ fun PositionMenuPanel(
     modifier: Modifier = Modifier,
     onBarometer: (Boolean) -> Unit = {},
     onCalibrate: () -> Unit = {},
+    onReturn: () -> Unit = {},
 ) {
     val fmt = LocalFormats.current
     BarPanel(
@@ -170,6 +173,16 @@ fun PositionMenuPanel(
             trailing = { PanelSwitch(checked = state.recording) },
         ) {
             onRecorder(!state.recording)
+        }
+        // « Revenir par le même chemin » (P41.7, choice 5 A, image 11), under the recorder as the calibration under
+        // the barometer; it closes the panel and starts the way back.
+        state.returnLine?.let { line ->
+            MenuRow(
+                stringResource(R.string.position_return),
+                subtitle = line,
+                trailing = { PanelChevron() },
+                onClick = onReturn,
+            )
         }
         // The same choice as « Altitude » in the settings, which stays the one place that picks the barometer alone
         // (ADR-053): ticked from « GPS seulement » it gives the automatic mode, cleared it gives GPS.

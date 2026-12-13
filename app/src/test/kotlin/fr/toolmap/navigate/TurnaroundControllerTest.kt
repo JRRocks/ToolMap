@@ -1,7 +1,12 @@
 package fr.toolmap.navigate
 
+import fr.toolmap.alert.AlertUi
+import fr.toolmap.alert.FollowUi
+import fr.toolmap.core.alert.FollowKind
+import fr.toolmap.core.alert.FollowStatus
 import fr.toolmap.core.geo.NavTarget
 import fr.toolmap.core.record.Fix
+import fr.toolmap.core.record.LiveStats
 import fr.toolmap.core.route.GoToWay
 import fr.toolmap.core.route.RoutingProfiles
 import fr.toolmap.core.sortie.LimitSource
@@ -35,8 +40,19 @@ class TurnaroundControllerTest {
     private val recording = MutableStateFlow(RecordingUi())
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     private var now = ZonedDateTime.of(2026, 12, 8, 9, 7, 0, 0, zone).toInstant().toEpochMilli()
+    private val alerts = MutableStateFlow(AlertUi())
     private val controller =
-        TurnaroundController(goTo, recording, settings, { PaceModel.DIN }, { null }, scope, { now }, { zone })
+        TurnaroundController(
+            goTo,
+            recording,
+            settings,
+            { PaceModel.DIN },
+            { points[0] },
+            scope,
+            { now },
+            { zone },
+            alerts,
+        )
     private val peak = NavTarget(45.97616, 6.90824, "Pointe de la Combe", "summit")
 
     /** 8 km north, climbing 900 m, a point every 100 m. */
@@ -93,5 +109,33 @@ class TurnaroundControllerTest {
         // « Aller vers » stopped.
         goTo.value = GoToUi()
         assertNull(controller.ui.value)
+    }
+
+    @Test
+    fun `on the way back, the band gives the arrival at the start`() {
+        controller.start()
+        val back = FollowUi(FollowKind.TRACK, 7L, "Sortie", reversed = true, returning = true)
+        recording.value =
+            RecordingUi(trackId = 7L, live = LiveStats(pointCount = 50, distanceMeters = 5_000.0, ascentMeters = 560.0))
+        alerts.value = AlertUi(follow = back.copy(status = FollowStatus(5.0, 0.0, 5_000.0, 5_000.0, false, false)))
+        // Off: nothing.
+        assertNull(controller.returnUi.value)
+
+        settings.update { it.copy(alerts = it.alerts.copy(turnaroundEnabled = true)) }
+        val first = assertNotNull(controller.returnUi.value)
+        assertEquals(TurnaroundPhase.RETURNING, first.state.phase)
+        // 5 km down 560 m at DIN: 1 h 15 on the flat, 1 h 52 down, the larger plus half the smaller.
+        val walk = PaceModel.DIN.walkMillis(5_000.0, 0.0, 560.0)
+        assertEquals(now + walk, first.state.homeIfNow)
+
+        // Half the way back done, 31 min later: half of it left.
+        now += 31 * 60_000L
+        alerts.value = AlertUi(follow = back.copy(status = FollowStatus(5.0, 2_500.0, 2_500.0, 5_000.0, false, false)))
+        val half = assertNotNull(controller.returnUi.value)
+        assertEquals(now + PaceModel.DIN.walkMillis(2_500.0, 0.0, 280.0), half.state.homeIfNow)
+
+        // A follow that is not the way back: no band.
+        alerts.value = AlertUi(follow = back.copy(returning = false))
+        assertNull(controller.returnUi.value)
     }
 }

@@ -40,6 +40,8 @@ fun FollowHud(
     onStop: () -> Unit,
     onDismissBanner: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The arrival of the way back, when « Heure de demi-tour » is on (P41.6, image 14). */
+    band: (@Composable () -> Unit)? = null,
 ) {
     val fmt = LocalFormats.current
     val resources = androidx.compose.ui.platform.LocalResources.current
@@ -83,49 +85,62 @@ fun FollowHud(
         if (follow != null) {
             val status = follow.status
             MapPill {
-                Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                    Text(
-                        stringResource(R.string.follow_title, follow.name ?: stringResource(R.string.tracks_unnamed)),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    if (status == null) {
-                        Text(stringResource(R.string.follow_waiting), style = MaterialTheme.typography.bodySmall)
-                    } else {
-                        LinearProgressIndicator(
-                            progress = { status.fraction.toFloat() },
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                        )
+                Column {
+                    Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                         Text(
-                            if (status.arrived) {
-                                stringResource(R.string.follow_arrived)
+                            if (follow.returning) {
+                                stringResource(R.string.follow_return_title)
                             } else {
                                 stringResource(
-                                    R.string.follow_progress,
-                                    fmt.distance(status.alongMeters),
-                                    fmt.distance(status.remainingMeters),
+                                    R.string.follow_title,
+                                    follow.name ?: stringResource(R.string.tracks_unnamed),
                                 )
                             },
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.titleSmall,
                         )
-                        Text(
-                            if (status.offTrack) {
-                                stringResource(R.string.follow_off_warning, fmt.distance(status.offMeters))
-                            } else {
-                                stringResource(R.string.follow_off, fmt.distance(status.offMeters))
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color =
-                                if (status.offTrack) {
-                                    MaterialTheme.colorScheme.error
+                        if (status == null) {
+                            Text(stringResource(R.string.follow_waiting), style = MaterialTheme.typography.bodySmall)
+                        } else {
+                            LinearProgressIndicator(
+                                progress = { status.fraction.toFloat() },
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                            )
+                            Text(
+                                if (status.arrived) {
+                                    stringResource(R.string.follow_arrived)
                                 } else {
-                                    MaterialTheme.colorScheme.onSurface
+                                    stringResource(
+                                        R.string.follow_progress,
+                                        fmt.distance(status.alongMeters),
+                                        fmt.distance(status.remainingMeters),
+                                    )
                                 },
-                        )
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            Text(
+                                if (status.offTrack) {
+                                    stringResource(R.string.follow_off_warning, fmt.distance(status.offMeters))
+                                } else {
+                                    stringResource(R.string.follow_off, fmt.distance(status.offMeters))
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color =
+                                    if (status.offTrack) {
+                                        MaterialTheme.colorScheme.error
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            // No « Sens inverse » on the way back: it would lead back to the turnaround point (P41.7).
+                            if (!follow.returning) {
+                                TextButton(onClick = onReverse) { Text(stringResource(R.string.follow_reverse)) }
+                            }
+                            TextButton(onClick = onStop) { Text(stringResource(R.string.follow_stop)) }
+                        }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = onReverse) { Text(stringResource(R.string.follow_reverse)) }
-                        TextButton(onClick = onStop) { Text(stringResource(R.string.follow_stop)) }
-                    }
+                    if (follow.returning) band?.invoke()
                 }
             }
         }

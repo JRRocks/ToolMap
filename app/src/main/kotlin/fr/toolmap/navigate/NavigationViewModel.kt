@@ -53,6 +53,9 @@ class NavigationViewModel
         /** The line of the start sheet (image 1c); `null` while the alert is off. */
         val turnPreview: StateFlow<TurnaroundState?> = turnaround.preview
 
+        /** The arrival of « Retour au départ » when « Heure de demi-tour » is on (P41.7, image 14). */
+        val returnTurn: StateFlow<TurnaroundUi?> = turnaround.returnUi
+
         /** « Continuer » of the banner « Il est 13:00 : faites demi-tour ». */
         fun continueOuting() = turnaround.silence()
 

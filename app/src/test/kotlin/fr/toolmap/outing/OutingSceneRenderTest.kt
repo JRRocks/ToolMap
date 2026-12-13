@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import fr.toolmap.R
 import fr.toolmap.alert.AlertUi
 import fr.toolmap.alert.FollowHud
 import fr.toolmap.alert.FollowUi
@@ -132,6 +133,7 @@ import fr.toolmap.navigate.GoToUi
 import fr.toolmap.navigate.TargetHud
 import fr.toolmap.navigate.TurnChoices
 import fr.toolmap.navigate.TurnaroundSheetContent
+import fr.toolmap.navigate.TurnaroundTexts
 import fr.toolmap.navigate.TurnaroundUi
 import fr.toolmap.record.RecordStartDialog
 import fr.toolmap.record.RecordingUi
@@ -174,6 +176,7 @@ import java.time.ZonedDateTime
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.math.cos
+import fr.toolmap.navigate.TurnBand as CodeTurnBand
 
 /**
  * The screens of the previews of P41.6 to P41.8 (`docs/previews/p41-sortie/`), at the size of the phone of the
@@ -980,6 +983,93 @@ class OutingSceneRenderTest {
             altitude = 1422.0,
             walked = recording(284, 8_670.0, ascent = 656.0, descent = 276.0),
         )
+
+    /** 14, code: the real pill of « Retour au départ » (FollowHud, returning) with the band of the arrival (P41.7.2). */
+    @Test
+    fun codeReturn() =
+        shot("code-14-retour-pastille", night = false) {
+            MapScene(map("return"), CAMERA, gps(1467.0), recording(288, 8_350.0, ascent = 707.0, descent = 282.0)) {
+                val turn = turnUi(TurnaroundPhase.RETURNING, tue(13, 55), tue(16, 5))
+                FollowHud(
+                    ui =
+                        AlertUi(
+                            follow =
+                                FollowUi(
+                                    kind = FollowKind.TRACK,
+                                    id = 7L,
+                                    name = "Sortie",
+                                    reversed = true,
+                                    status =
+                                        FollowStatus(
+                                            6.0,
+                                            1_820.0,
+                                            4_710.0,
+                                            6_530.0,
+                                            offTrack = false,
+                                            arrived = false,
+                                        ),
+                                    returning = true,
+                                ),
+                        ),
+                    onReverse = {},
+                    onStop = {},
+                    onDismissBanner = {},
+                    band = {
+                        val texts = TurnaroundTexts(LocalResources.current)
+                        CodeTurnBand(texts.tone(turn.state), texts.band(turn.state), onClick = {})
+                    },
+                )
+            }
+        }
+
+    /** 11, code: the real Position menu at 12:05 with « Revenir par le même chemin » under the recorder (P41.7.2). */
+    @Test
+    fun codePositionReturn() {
+        val out = folder()
+        rule.setContent {
+            Themed(night = false) {
+                Box(Modifier.fillMaxSize()) {
+                    MapScene(map("noon"), CAMERA, gps(1511.0), recording(178, 5_200.0), positionOpen = true) {
+                        TargetHud(goTo(tue(12, 5), "midi", 3_060.0, 421.0, 107), 0.0, onStop = {}, onProfile = {})
+                    }
+                    Box(Modifier.fillMaxSize().padding(12.dp)) {
+                        PositionMenuPanel(
+                            state =
+                                PositionMenuState(
+                                    realTime = true,
+                                    follow = FollowChoice.FREE,
+                                    recording = true,
+                                    recordedMeters = 5_200.0,
+                                    recordedMillis = 178 * MIN,
+                                    // As MapScreen.returnLine: 5,20 km walked back at the learned pace of the example.
+                                    returnLine =
+                                        LocalResources.current.getString(
+                                            R.string.position_return_sub,
+                                            "5,20\u00a0km",
+                                            "2\u00a0h\u00a023",
+                                        ),
+                                    barometerAvailable = true,
+                                    barometer = true,
+                                    accuracyMeters = 4.0,
+                                    altitudeMeters = 1511.0,
+                                    altitudeFromBarometer = true,
+                                    barometerCalibrated = true,
+                                ),
+                            onFollow = {},
+                            onRealTime = {},
+                            onRecorder = {},
+                            onShare = {},
+                            onHelp = {},
+                            maxHeight = 914.dp - BAR - 96.dp,
+                            modifier = Modifier.align(Alignment.BottomStart).padding(bottom = BAR + 12.dp),
+                        )
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        save(rule.onRoot().captureToImage(), out, "code-11-position")
+    }
 
     private fun returnShot(
         name: String,

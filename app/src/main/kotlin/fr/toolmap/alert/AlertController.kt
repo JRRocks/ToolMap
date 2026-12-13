@@ -58,6 +58,8 @@ data class FollowUi(
     val reversed: Boolean,
     /** `null` until the first usable position. */
     val status: FollowStatus? = null,
+    /** « Revenir par le même chemin » (P41.7): the track being recorded, followed back, frozen. */
+    val returning: Boolean = false,
 )
 
 /** The last alert raised, kept on the map until dismissed (or until the situation is over). */
@@ -140,8 +142,15 @@ class AlertController(
     fun followBack(
         trackId: Long,
         nowMillis: Long = clock(),
-    ) = store.update {
-        it.copy(follow = FollowRef(FollowKind.TRACK, trackId, reversed = true, untilMillis = nowMillis))
+    ) {
+        // Another line was followed: it is replaced, and the map says so (spec § 3.2).
+        val other = mutableUi.value.follow?.takeIf { !it.returning }
+        if (other != null) {
+            mutableMessages.tryEmit(UiMessage(R.string.follow_replaced_by_return, listOf(other.name.orEmpty())))
+        }
+        store.update {
+            it.copy(follow = FollowRef(FollowKind.TRACK, trackId, reversed = true, untilMillis = nowMillis))
+        }
     }
 
     fun stopFollowing() = store.update { it.copy(follow = null) }
@@ -264,7 +273,10 @@ class AlertController(
             return
         }
         synchronized(engine) { engine.setFollow(line) }
-        mutableUi.update { it.copy(follow = FollowUi(ref.kind, ref.id, loaded.first, ref.reversed)) }
+        val returning = ref.kind == FollowKind.TRACK && ref.reversed && ref.untilMillis != null
+        mutableUi.update {
+            it.copy(follow = FollowUi(ref.kind, ref.id, loaded.first, ref.reversed, returning = returning))
+        }
     }
 
     private fun refreshWatched() {
