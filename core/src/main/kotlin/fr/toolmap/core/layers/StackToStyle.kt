@@ -7,20 +7,24 @@ object StackToStyle {
     /**
      * [mapping] turns the displayed zoom ranges of the layers into camera zooms (ADR-016, ADR-032). [darkening], from 0
      * to 1, lowers the brightness of every map for the night mode (F14): the maps only, the tracks are other layers.
+     * [negative] draws every map in negative for the red night (P41.16, `docs/specs/red-night-mode.md` § 3.5): its
+     * brightness range turned over (`1 − c` for a plain map), in place of the darkening.
      */
     fun desired(
         stack: LayerStack,
         mapping: ZoomMapping = ZoomMapping.STANDARD,
         darkening: Float = 0f,
+        negative: Boolean = false,
         isKnownSource: (String) -> Boolean,
     ): List<AppliedLayer> {
-        val keep = 1f - darkening.coerceIn(0f, 1f)
+        val keep = if (negative) 1f else 1f - darkening.coerceIn(0f, 1f)
         val known = LayerStack(stack.layers.filter { isKnownSource(it.sourceId) })
         return known.layers
             .map { layer ->
                 val recipe = BlendRecipe.of(known, layer)
-                if (recipe != null) return@map blended(layer, recipe, keep, mapping)
-                val brightness = RasterAdjust.brightnessRange(layer.brightness, layer.inverted)
+                if (recipe != null) return@map blended(layer, recipe, keep, negative, mapping)
+                val own = RasterAdjust.brightnessRange(layer.brightness, layer.inverted)
+                val brightness = if (negative) BrightnessRange(1f - own.min, 1f - own.max) else own
                 val range =
                     if (LayerElevation.limitsZoom(layer)) {
                         LayerZoom.cameraRange(layer.displayMinZoom, layer.displayMaxZoom, mapping)
@@ -55,6 +59,7 @@ object StackToStyle {
         layer: LayerConfig,
         recipe: BlendRecipe,
         keep: Float,
+        negative: Boolean,
         mapping: ZoomMapping,
     ): AppliedLayer {
         val range =
@@ -69,7 +74,8 @@ object StackToStyle {
             props =
                 LayerProps(
                     visible = layer.visible,
-                    brightnessMax = keep,
+                    brightnessMin = if (negative) 1f else 0f,
+                    brightnessMax = if (negative) 0f else keep,
                     minZoom = range.minZoom,
                     maxZoom = range.maxZoom,
                 ),
