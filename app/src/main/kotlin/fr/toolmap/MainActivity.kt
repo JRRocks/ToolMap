@@ -121,6 +121,7 @@ import fr.toolmap.tracks.MapRequest
 import fr.toolmap.tracks.TrackDetailScreen
 import fr.toolmap.tracks.TracksScreen
 import fr.toolmap.tracks.TracksViewModel
+import fr.toolmap.tutorial.TutorialLaunch
 import fr.toolmap.ui.BackStack
 import fr.toolmap.ui.Formats
 import fr.toolmap.ui.LocalAppSettings
@@ -241,6 +242,13 @@ class MainActivity : ComponentActivity() {
         (application as ToolMapApp).ensureMapLibre()
         // A new start of the app asks GitHub for a newer version (P31); a turned screen is not a start.
         if (savedInstanceState == null) updateController.checkAtLaunch()
+        // A start that does not show the tutorial deletes the pictures an interrupted one left (P41.17, § 3.4). The
+        // welcome itself waits for its preview in the dark theme (P41.17.2, P41.17.3).
+        if (savedInstanceState == null &&
+            !TutorialLaunch.showTutorial(this, settingsViewModel.settings.value.welcomeSeen)
+        ) {
+            TutorialLaunch.clearLeftovers(this)
+        }
         enableEdgeToEdge()
         setContent {
             val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
