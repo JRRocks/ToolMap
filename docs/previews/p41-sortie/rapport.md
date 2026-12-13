@@ -1010,3 +1010,57 @@ Question pour l'utilisateur : pour « au départ vers 16:05 », faut-il nommer l
 moins de 200 m (« au parking des Granges »), et sinon garder « au départ » ? (recommandé : oui)
 
 Code prêt pour l'essai : P41.6.6 (c12553ac)
+
+### 24. P41.6.7 codé : la feuille « Heure de demi-tour » et Réglages ▸ Alertes (2026-12-13)
+
+**Ce qui marche** :
+- la feuille « Heure de demi-tour », ouverte par la bande de la pastille ou par « Détails » de la notification :
+  - d'où vient l'heure ;
+  - la frise des deux retours (par le même chemin, par le sommet), avec ses bornes selon l'heure, la nuit et les
+    retours ; une seule barre pour un aller simple, « Demi-tour maintenant » quand il est trop tard ;
+  - « Rentrer avant », « Marge », « Compter le retour », « Votre allure » ;
+- dans Réglages ▸ Alertes, l'interrupteur « Heure de demi-tour » (coupé d'office) et, quand il est allumé, « Rentrer
+  avant » : dernier soleil, nuit, ou « Heure choisie » ;
+- les choix sont gardés, et la pastille en tient compte tout de suite.
+
+**Vérifié** :
+- tests `TurnaroundTextsTest` (en-tête, ligne de la limite, note sans altitudes) et `TurnaroundOutingTest` (d'anciens
+  réglages se lisent avec l'interrupteur coupé) ;
+- rendus du vrai code à côté des aperçus validés : `code/07-apercu-code.png`, `code/07b-apercu-code.png`,
+  `code/09a-apercu-code.png` et `code/09-apercu-code.png` ;
+- `./gradlew check assembleDebug` vert (0.4.705) ;
+- CI 49129437880 (c82acd1d, qui contient 72234f63) verte, contrôle sur émulateur compris.
+
+**Écarts** :
+- **La fenêtre d'« Heure choisie » n'a pas d'aperçu** : c'est l'horloge standard de Material, sans changement.
+  Recommandation : la garder.
+- « au départ » au lieu de « au parking » : même question qu'au § 23.
+
+Code prêt pour l'essai : P41.6.7 (72234f63)
+
+### 25. P41.7.2 codé : « Revenir par le même chemin » dans le menu Position (2026-12-13)
+
+**Ce qui marche** (pendant un enregistrement d'au moins 2 points et 50 m) :
+- la ligne « Revenir par le même chemin » sous l'enregistreur du menu Position, avec le temps du retour (allure des
+  temps de marche, montées et descentes échangées) ;
+- la toucher suit la trace en cours, à l'envers et figée, avec la pastille « Retour au départ » (sans « Sens
+  inverse ») ; si un autre suivi était en cours, il est remplacé, et le message le dit ;
+- heure de demi-tour allumée, la bande en bas de la pastille dit « Au départ vers 16:05 · dernier soleil 16:06 » et ouvre
+  la feuille « Heure de demi-tour » ; le calcul repart de ce qui reste de la trace.
+
+**Vérifié** :
+- `TurnaroundControllerTest` : la bande du retour est absente sans le réglage ; l'heure d'arrivée est juste au point de
+  départ puis à mi-chemin ; rien ne s'affiche pour un suivi ordinaire ;
+- rendus du vrai code à côté des aperçus validés : `code/11-apercu-code.png` et `code/14-apercu-code.png` ;
+- `./gradlew check assembleDebug` vert (0.4.706) ;
+- CI 49129437880 (c82acd1d) verte, contrôle sur émulateur compris.
+
+**Écarts** :
+- « Au départ » au lieu de « Au parking » : même question qu'au § 23.
+- L'heure d'arrivée dans la pastille d'un suivi ordinaire, annoncée au § 22, n'est pas faite : seul le retour la
+  montre, par la bande. Recommandation : la laisser au retour.
+
+**Pour l'essai** : sur l'émulateur, avec des positions simulées, enregistrer un peu plus de 50 m, puis appuyer sur la
+pastille de position ▸ « Revenir par le même chemin » (essai laissé à la session maître).
+
+Code prêt pour l'essai : P41.7.2 (c82acd1d)
