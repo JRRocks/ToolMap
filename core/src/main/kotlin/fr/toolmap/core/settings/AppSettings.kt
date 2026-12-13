@@ -8,6 +8,8 @@ import fr.toolmap.core.print.GridKind
 import fr.toolmap.core.problem.catchReported
 import fr.toolmap.core.route.GoToRules
 import fr.toolmap.core.route.RoutingProfiles
+import fr.toolmap.core.sortie.LimitChoice
+import fr.toolmap.core.sortie.LimitSource
 import fr.toolmap.core.tiles.ScalingPolicy
 import fr.toolmap.core.track.LibraryFilter
 import fr.toolmap.core.track.LibrarySort
@@ -141,7 +143,21 @@ data class AlertSettings(
     val offTrackMeters: Int = 50,
     val vibrate: Boolean = true,
     val sound: Boolean = true,
-)
+    /** « Heure de demi-tour » (P41.6): off by default (choice 14 B); nothing of the turnaround shows while off. */
+    val turnaroundEnabled: Boolean = false,
+    /** « Rentrer avant »: the last sun behind the ridges by default; never [LimitSource.WATCHER]. */
+    val turnaroundLimit: LimitSource = LimitSource.LAST_SUN,
+    /** For « Heure choisie »: minutes after local midnight. */
+    val turnaroundChosenMinute: Int? = null,
+    /** « Marge »: none by default (choice 2 A), 15 or 30 min. */
+    val turnaroundMarginMinutes: Int = 0,
+    /** « Compter le retour »: « Aller seulement » rather than « Aller et retour » (the default, choice 3 A). */
+    val turnaroundOneWay: Boolean = false,
+) {
+    /** The choices of the limit, kept from one outing to the next. */
+    val turnaroundChoice: LimitChoice
+        get() = LimitChoice(turnaroundLimit, turnaroundChosenMinute, turnaroundMarginMinutes)
+}
 
 /** How maps are drawn: sharpness of the tiles (ADR-032) and outside the zooms they serve (ADR-031). */
 @Serializable

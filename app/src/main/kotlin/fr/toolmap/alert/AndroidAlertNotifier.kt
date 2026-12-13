@@ -56,6 +56,48 @@ class AndroidAlertNotifier(
         if (alerts.sound && event != AlertEvent.BackOnTrack) sound()
     }
 
+    /**
+     * A notification of the turnaround time (P41.6.6, docs/specs/sortie.md § 2.5): the channel of the alerts, the
+     * vibration and the sound of Réglages ▸ Alertes; each new state replaces the last one.
+     */
+    fun raiseTurnaround(
+        title: String,
+        body: String,
+        actions: List<NotificationCompat.Action>,
+    ) {
+        val alerts = settings.settings.value.alerts
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        ensureChannel(manager)
+        val open =
+            PendingIntent.getActivity(
+                context,
+                0,
+                Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
+        val builder =
+            NotificationCompat
+                .Builder(context, CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.ic_dialog_map)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+        actions.forEach(builder::addAction)
+        manager.notify(TURNAROUND_ID, builder.build())
+        if (alerts.vibrate) vibrate(TURNAROUND_PATTERN)
+        if (alerts.sound) sound()
+    }
+
+    /** The turnaround of an outing is over (« Aller vers » stopped): its notification goes. */
+    fun clearTurnaround() {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.cancel(TURNAROUND_ID)
+    }
+
     private fun ensureChannel(manager: NotificationManager) {
         if (manager.getNotificationChannel(CHANNEL_ID) != null) return
         manager.createNotificationChannel(
@@ -122,6 +164,8 @@ class AndroidAlertNotifier(
         const val CHANNEL_ID = "alerts"
         const val OFF_TRACK_ID = 4300
         const val ARRIVED_ID = 4301
+        const val TURNAROUND_ID = 4302
+        val TURNAROUND_PATTERN = longArrayOf(0, 400, 150, 400, 150, 400)
         const val PROXIMITY_BASE = 4400
         const val ID_MASK = 0xFF
         const val NO_REPEAT = -1

@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -32,6 +33,7 @@ import fr.toolmap.core.geo.Navigation
 import fr.toolmap.core.route.GoTo
 import fr.toolmap.core.route.GoToRules
 import fr.toolmap.core.route.RoutingError
+import fr.toolmap.core.sortie.TurnaroundPhase
 import fr.toolmap.core.track.TrackFormat
 import fr.toolmap.draw.profileIcon
 import fr.toolmap.draw.profileLabel
@@ -47,7 +49,8 @@ import java.time.format.DateTimeFormatter
  * « Vers Refuge du Pré » (P30.3, variants A and C of `docs/previews/p30-itineraires.html`): an arrow that points along
  * the way to follow (or to the target in a straight line) as the map is drawn on screen, what remains of the way
  * (« 3,8 km par les chemins · ↑ 92 m · 1 h 15 »), « arrivée 15:20 · recalcul dans 1 min 40 » with the profile, which a
- * touch changes, and « Arrêter »; under it, in red, the walker off the way while a new one is computed.
+ * touch changes, and « Arrêter »; at its bottom, the band of the turnaround time when it is on (P41.6.6), and under it
+ * « Il est 13:00 : faites demi-tour » then, in red, the walker off the way while a new one is computed.
  */
 @Composable
 fun TargetHud(
@@ -56,37 +59,49 @@ fun TargetHud(
     onStop: () -> Unit,
     onProfile: (String) -> Unit,
     modifier: Modifier = Modifier,
+    turn: TurnaroundUi? = null,
+    onTurnDetails: () -> Unit = {},
+    onContinue: () -> Unit = {},
+    onReturn: (() -> Unit)? = null,
 ) {
     val target = ui.target ?: return
+    val texts = TurnaroundTexts(LocalResources.current)
     val fmt = LocalFormats.current
     val name = target.name ?: stringResource(R.string.target_unnamed)
     val progress = ui.progress?.takeIf { ui.routed }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         MapPill {
-            Row(
-                modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val heading = progress?.headingDegrees ?: ui.guidance?.bearingDegrees
-                if (heading != null && !ui.arrived) Arrow(rotation = (heading - mapBearing).toFloat())
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.goto_title, name), style = MaterialTheme.typography.titleSmall)
-                    Text(mainLine(ui), style = MaterialTheme.typography.bodyMedium)
-                    if (ui.routed && !ui.arrived && ui.position != null) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                statusLine(ui),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.weight(1f, fill = false),
-                            )
-                            ProfileButton(ui.profile, onProfile)
+            Column {
+                Row(
+                    modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val heading = progress?.headingDegrees ?: ui.guidance?.bearingDegrees
+                    if (heading != null && !ui.arrived) Arrow(rotation = (heading - mapBearing).toFloat())
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.goto_title, name), style = MaterialTheme.typography.titleSmall)
+                        Text(mainLine(ui), style = MaterialTheme.typography.bodyMedium)
+                        if (ui.routed && !ui.arrived && ui.position != null) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    statusLine(ui),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.weight(1f, fill = false),
+                                )
+                                ProfileButton(ui.profile, onProfile)
+                            }
                         }
                     }
+                    TextButton(onClick = onStop) { Text(stringResource(R.string.goto_stop)) }
                 }
-                TextButton(onClick = onStop) { Text(stringResource(R.string.goto_stop)) }
+                if (turn != null) TurnBand(texts.tone(turn.state), texts.band(turn.state), onTurnDetails)
             }
+        }
+        if (turn != null && turn.state.phase == TurnaroundPhase.NOW && !turn.state.silenced) {
+            val (title, body) = texts.nowBanner(turn.state, turn.nowMs)
+            TurnNowBanner(title, body, onContinue, onReturn.takeIf { turn.recording })
         }
         val off = ui.rerouteMeters
         if (ui.rerouting && off != null) {

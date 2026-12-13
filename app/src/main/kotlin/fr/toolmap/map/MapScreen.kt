@@ -303,6 +303,8 @@ fun MapScreen(
     val navGuidance by navigation.guidance.collectAsStateWithLifecycle()
     val navPosition by navigation.position.collectAsStateWithLifecycle()
     val goToUi by navigation.ui.collectAsStateWithLifecycle()
+    val turnUi by navigation.turn.collectAsStateWithLifecycle()
+    val turnPreview by navigation.turnPreview.collectAsStateWithLifecycle()
     val alertUi by alerts.ui.collectAsStateWithLifecycle()
     val altitudeStatus by altitude.status.collectAsStateWithLifecycle()
     var showAltitude by remember { mutableStateOf(false) }
@@ -1784,6 +1786,9 @@ fun MapScreen(
                                     onProfile = { profile ->
                                         navigation.choose(true, profile, goToUi.intervalMinutes)
                                     },
+                                    turn = turnUi,
+                                    onContinue = navigation::continueOuting,
+                                    onReturn = { recordingUi.trackId?.let(navigation::returnSameWay) },
                                 )
                             }
                             FollowHud(
@@ -2438,6 +2443,7 @@ fun MapScreen(
                 onChoose = navigation::choose,
                 onGo = navigation::go,
                 onDismiss = navigation::cancelStart,
+                turn = turnPreview,
             )
         }
         waypointDraft?.let { draft ->

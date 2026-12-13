@@ -2,12 +2,14 @@ package fr.toolmap.core.sortie
 
 import fr.toolmap.core.sun.Polar
 import fr.toolmap.core.sun.SunDay
+import kotlinx.serialization.Serializable
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 
 /** Where the time not to pass comes from (docs/specs/sortie.md § 2.3); the same words on every screen. */
+@Serializable
 enum class LimitSource {
     /** The last direct sun behind the ridges at the arrival point: the default (choice of 2026-12-08). */
     LAST_SUN,

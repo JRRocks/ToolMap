@@ -8,10 +8,13 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import fr.toolmap.data.routing.BRouterEngine
 import fr.toolmap.data.settings.SettingsStore
+import fr.toolmap.data.tracks.TrackRepository
 import fr.toolmap.navigate.AndroidGoToPlatform
 import fr.toolmap.navigate.GoToController
 import fr.toolmap.navigate.GoToPlatform
+import fr.toolmap.navigate.TurnaroundController
 import fr.toolmap.record.LocationSource
+import fr.toolmap.record.RecordingController
 import fr.toolmap.record.WalkPace
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,4 +42,22 @@ object GoToModule {
     ): GoToController =
         GoToController(location, brouter, settings, platform, CoroutineScope(SupervisorJob() + Dispatchers.Default))
             .also { controller -> controller.pace = { walkPace.model.value } }
+
+    @Provides
+    @Singleton
+    fun turnaroundController(
+        goTo: GoToController,
+        recording: RecordingController,
+        tracks: TrackRepository,
+        settings: SettingsStore,
+        walkPace: WalkPace,
+    ): TurnaroundController =
+        TurnaroundController(
+            goTo = goTo.ui,
+            recording = recording.state,
+            settings = settings,
+            pace = { walkPace.model.value },
+            firstPoint = { id -> tracks.loadTrack(id)?.segments?.firstOrNull { it.isNotEmpty() }?.first() },
+            scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+        )
 }

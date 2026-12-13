@@ -1,0 +1,285 @@
+package fr.toolmap.navigate
+
+import android.content.res.Resources
+import fr.toolmap.R
+import fr.toolmap.core.sortie.LimitFallback
+import fr.toolmap.core.sortie.LimitSource
+import fr.toolmap.core.sortie.ReturnLimitResult
+import fr.toolmap.core.sortie.ReturnMode
+import fr.toolmap.core.sortie.TurnaroundPhase
+import fr.toolmap.core.sortie.TurnaroundResult
+import fr.toolmap.core.sortie.TurnaroundState
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+/** The colour of the band, the start-sheet line and the alerts: grey, amber, red (choice 1 A). */
+enum class TurnTone { CALM, SOON, NOW }
+
+/**
+ * The words of the turnaround time (docs/specs/sortie.md § 2.5): they follow the source of the limit (« dernier soleil
+ * 16:06 », « coucher 16:48 »…), and the night stays said when an arrival passes it, whatever the source.
+ */
+class TurnaroundTexts(
+    private val res: Resources,
+    private val zone: ZoneId = ZoneId.systemDefault(),
+) {
+    fun time(ms: Long): String = HHMM.format(Instant.ofEpochMilli(ms).atZone(zone))
+
+    /** « dernier soleil 16:06 », « coucher 16:48 », « nuit 17:22 », « limite 16:30 », « retour prévu 17:00 ». */
+    fun limitShort(limit: ReturnLimitResult): String {
+        val t = time(limit.time ?: return "")
+        return when (limit.source) {
+            LimitSource.LAST_SUN -> res.getString(R.string.turn_limit_last_sun, t)
+            LimitSource.SUNSET -> res.getString(R.string.turn_limit_sunset, t)
+            LimitSource.CIVIL_DUSK -> res.getString(R.string.turn_limit_dusk, t)
+            LimitSource.CHOSEN -> res.getString(R.string.turn_limit_chosen, t)
+            LimitSource.WATCHER -> res.getString(R.string.turn_limit_watcher, t)
+        }
+    }
+
+    /** « après le dernier soleil (16:06) », or « de nuit (17:22) » when [arrivalMs] passes the night. */
+    fun after(
+        limit: ReturnLimitResult,
+        arrivalMs: Long,
+    ): String {
+        val night = limit.night
+        if (night != null && arrivalMs > night) return res.getString(R.string.turn_after_night, time(night))
+        val t = time(limit.time ?: return "")
+        return when (limit.source) {
+            LimitSource.LAST_SUN -> res.getString(R.string.turn_after_last_sun, t)
+            LimitSource.SUNSET -> res.getString(R.string.turn_after_sunset, t)
+            LimitSource.CIVIL_DUSK -> res.getString(R.string.turn_after_night, t)
+            LimitSource.CHOSEN -> res.getString(R.string.turn_after_chosen, t)
+            LimitSource.WATCHER -> res.getString(R.string.turn_after_watcher, t)
+        }
+    }
+
+    /** « pour rentrer au soleil », « pour rentrer avant le coucher du soleil »… */
+    fun goal(limit: ReturnLimitResult): String =
+        when (limit.source) {
+            LimitSource.LAST_SUN -> res.getString(R.string.turn_goal_last_sun)
+            LimitSource.SUNSET -> res.getString(R.string.turn_goal_sunset)
+            LimitSource.CIVIL_DUSK -> res.getString(R.string.turn_goal_dusk)
+            LimitSource.CHOSEN -> res.getString(R.string.turn_goal_chosen, time(limit.time ?: 0L))
+            LimitSource.WATCHER -> res.getString(R.string.turn_goal_watcher)
+        }
+
+    /** The colour of [state] in the pill. */
+    fun tone(state: TurnaroundState): TurnTone =
+        when (state.phase) {
+            TurnaroundPhase.LARGE -> TurnTone.CALM
+            TurnaroundPhase.SOON -> TurnTone.SOON
+            TurnaroundPhase.NOW, TurnaroundPhase.TOO_LATE -> TurnTone.NOW
+            TurnaroundPhase.RETURNING -> if (late(state)) TurnTone.SOON else TurnTone.CALM
+        }
+
+    private fun late(state: TurnaroundState): Boolean {
+        val deadline = state.limit.deadline ?: return false
+        return state.homeIfNow > deadline
+    }
+
+    /** The band at the bottom of the guidance pill (images 3, 5a and 6). */
+    fun band(state: TurnaroundState): String {
+        val limit = state.limit
+        val short = limitShort(limit)
+        val r = state.result
+        if (state.silenced && state.phase == TurnaroundPhase.NOW) {
+            val via = r.viaTarget() ?: return res.getString(R.string.turn_band_now, short)
+            return viaTarget(limit, via)
+        }
+        return when (state.phase) {
+            TurnaroundPhase.NOW -> {
+                res.getString(R.string.turn_band_now, short)
+            }
+
+            TurnaroundPhase.RETURNING -> {
+                arrivalLine(limit, state.homeIfNow, late(state))
+            }
+
+            else -> {
+                when (r) {
+                    is TurnaroundResult.TurnBefore -> {
+                        res.getString(R.string.turn_band_turn_by, time(r.turnBy), short)
+                    }
+
+                    is TurnaroundResult.ReachTarget -> {
+                        res.getString(R.string.turn_band_leave_by, time(r.leaveBy), short)
+                    }
+
+                    is TurnaroundResult.TooLate -> {
+                        res.getString(R.string.turn_band_home_late, time(r.homeIfNow), after(limit, r.homeIfNow))
+                    }
+
+                    is TurnaroundResult.Arrival -> {
+                        if (r.late) {
+                            res.getString(R.string.turn_band_arrival_late, time(r.arrival), after(limit, r.arrival))
+                        } else {
+                            res.getString(R.string.turn_band_arrival, time(r.arrival), short)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun arrivalLine(
+        limit: ReturnLimitResult,
+        home: Long,
+        late: Boolean,
+    ): String =
+        if (late) {
+            res.getString(R.string.turn_band_home_late, time(home), after(limit, home))
+        } else {
+            res.getString(R.string.turn_band_home_ok, time(home), limitShort(limit))
+        }
+
+    private fun viaTarget(
+        limit: ReturnLimitResult,
+        home: Long,
+    ): String {
+        val deadline = limit.deadline
+        return if (deadline != null && home > deadline) {
+            res.getString(R.string.turn_band_via_target, time(home), after(limit, home))
+        } else {
+            res.getString(R.string.turn_band_via_target_ok, time(home), limitShort(limit))
+        }
+    }
+
+    /**
+     * The line of the start sheet (image 1c): grey when the outing ends before the limit, amber when it ends after,
+     * with the turnaround time; without elevations around the start, the note of the sunset follows (§ 2.3).
+     */
+    fun sheetLine(state: TurnaroundState): Pair<TurnTone, String> {
+        val limit = state.limit
+        val r = state.result
+        val (tone, line) =
+            if (state.mode == ReturnMode.ONE_WAY) {
+                val arrival = (r as? TurnaroundResult.Arrival)?.arrival ?: r.targetArrival
+                val late = (r as? TurnaroundResult.Arrival)?.late == true
+                if (late) {
+                    TurnTone.SOON to
+                        res.getString(R.string.turn_sheet_one_way_late, time(arrival), after(limit, arrival))
+                } else {
+                    TurnTone.CALM to res.getString(R.string.turn_sheet_one_way_ok, time(arrival), limitShort(limit))
+                }
+            } else {
+                val home = r.viaTarget() ?: state.homeIfNow
+                when (r) {
+                    is TurnaroundResult.TurnBefore -> {
+                        TurnTone.SOON to
+                            res.getString(
+                                R.string.turn_sheet_round_late,
+                                time(home),
+                                after(limit, home),
+                                time(r.turnBy),
+                                goal(limit),
+                            )
+                    }
+
+                    is TurnaroundResult.TooLate -> {
+                        TurnTone.NOW to
+                            res.getString(R.string.turn_band_home_late, time(r.homeIfNow), after(limit, r.homeIfNow))
+                    }
+
+                    else -> {
+                        TurnTone.CALM to res.getString(R.string.turn_sheet_round_ok, time(home), limitShort(limit))
+                    }
+                }
+            }
+        val note =
+            if (limit.fallback == LimitFallback.NO_RELIEF && limit.time != null) {
+                " " + res.getString(R.string.turn_no_relief_note, time(limit.time ?: 0L))
+            } else {
+                ""
+            }
+        return tone to line + note
+    }
+
+    /** « Il est 13:00 : faites demi-tour » and « En revenant maintenant, au départ vers 16:05. » (image 6). */
+    fun nowBanner(
+        state: TurnaroundState,
+        nowMs: Long,
+    ): Pair<String, String> =
+        res.getString(R.string.turn_now_title, time(nowMs)) to
+            res.getString(R.string.turn_now_body, time(state.homeIfNow))
+
+    /** A notification: its title and its text (§ 2.5, image 5b); `null` for a state that is not notified. */
+    fun notification(
+        state: TurnaroundState,
+        phase: TurnaroundPhase,
+        nowMs: Long,
+    ): Pair<String, String>? {
+        val r = state.result
+        return when (phase) {
+            TurnaroundPhase.SOON -> {
+                val h = turnTime(r) ?: return null
+                val via = r.viaTarget()
+                val parts =
+                    listOfNotNull(
+                        reason(state.limit),
+                        via?.let { res.getString(R.string.turn_reason_via_target, time(r.targetArrival), time(it)) },
+                    )
+                res.getString(R.string.turn_notify_soon_title, time(h)) to parts.joinToString(" ")
+            }
+
+            TurnaroundPhase.NOW -> {
+                nowBanner(state, nowMs)
+            }
+
+            TurnaroundPhase.TOO_LATE -> {
+                res.getString(R.string.turn_too_late_title) to
+                    res.getString(
+                        R.string.turn_too_late_body,
+                        time(state.homeIfNow),
+                        after(state.limit, state.homeIfNow),
+                    )
+            }
+
+            else -> {
+                null
+            }
+        }
+    }
+
+    /** « Pour rentrer au départ au soleil (jusqu'à 16:06). », and the like for the other sources. */
+    fun reason(limit: ReturnLimitResult): String {
+        val t = time(limit.time ?: return "")
+        return when (limit.source) {
+            LimitSource.LAST_SUN -> res.getString(R.string.turn_reason_last_sun, t)
+            LimitSource.SUNSET -> res.getString(R.string.turn_reason_sunset, t)
+            LimitSource.CIVIL_DUSK -> res.getString(R.string.turn_reason_dusk, t)
+            LimitSource.CHOSEN -> res.getString(R.string.turn_reason_chosen, t)
+            LimitSource.WATCHER -> res.getString(R.string.turn_reason_watcher, t)
+        }
+    }
+
+    /** « Vers Pointe de la Combe · 3,06 km · arrivée 14:12 · demi-tour 13:00 », with the screen off. */
+    fun background(
+        line: String,
+        state: TurnaroundState?,
+    ): String {
+        val h = state?.let { turnTime(it.result) } ?: return line
+        return res.getString(R.string.turn_background, line, time(h))
+    }
+
+    /** H: the turnaround time, or the time to leave the objective; `null` when there is none to say. */
+    fun turnTime(r: TurnaroundResult): Long? =
+        when (r) {
+            is TurnaroundResult.TurnBefore -> r.turnBy
+            is TurnaroundResult.ReachTarget -> r.leaveBy
+            else -> null
+        }
+
+    private fun TurnaroundResult.viaTarget(): Long? =
+        when (this) {
+            is TurnaroundResult.TurnBefore -> homeViaTarget
+            is TurnaroundResult.ReachTarget -> homeViaTarget
+            is TurnaroundResult.TooLate -> homeViaTarget
+            is TurnaroundResult.Arrival -> null
+        }
+
+    private companion object {
+        val HHMM: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+    }
+}

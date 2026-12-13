@@ -10,14 +10,20 @@ import android.os.IBinder
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import dagger.hilt.android.AndroidEntryPoint
+import fr.toolmap.MainActivity
 import fr.toolmap.R
+import fr.toolmap.alert.AlertController
+import fr.toolmap.alert.AndroidAlertNotifier
 import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.core.problem.catchReported
+import fr.toolmap.core.sortie.TurnaroundPhase
 import fr.toolmap.data.settings.SettingsStore
+import fr.toolmap.record.RecordingController
 import fr.toolmap.service.BackgroundNotification
 import fr.toolmap.service.ServiceWakeLock
 import fr.toolmap.ui.Formats
@@ -26,6 +32,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
@@ -44,6 +51,18 @@ class GoToService : Service() {
 
     @Inject
     lateinit var settings: SettingsStore
+
+    @Inject
+    lateinit var turnaround: TurnaroundController
+
+    @Inject
+    lateinit var recording: RecordingController
+
+    @Inject
+    lateinit var alerts: AlertController
+
+    private val notifier by lazy { AndroidAlertNotifier(this, settings) }
+    private val turnTexts by lazy { TurnaroundTexts(resources) }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var observer: Job? = null
@@ -64,6 +83,20 @@ class GoToService : Service() {
         if (intent?.action == ACTION_STOP) {
             controller.stop()
             stopSelf()
+            return START_NOT_STICKY
+        }
+        // « Continuer » and « Revenir par le même chemin » of a notification of the turnaround time (P41.6.6).
+        if (intent?.action == ACTION_CONTINUE) {
+            turnaround.silence()
+            notifier.clearTurnaround()
+            return START_NOT_STICKY
+        }
+        if (intent?.action == ACTION_RETURN) {
+            notifier.clearTurnaround()
+            recording.state.value.trackId?.let { id ->
+                controller.stop()
+                alerts.followBack(id)
+            }
             return START_NOT_STICKY
         }
         try {
@@ -88,13 +121,15 @@ class GoToService : Service() {
         if (observer != null) return
         observer =
             scope.launch {
-                controller.ui.collect { ui ->
+                launch { turnaround.ui.collect { turn -> catchReported("goto.turn.notify") { onTurn(turn) } } }
+                controller.ui.combine(turnaround.ui) { ui, turn -> ui to turn }.collect { (ui, turn) ->
                     if (ui.target == null || ui.previewing) {
+                        notifier.clearTurnaround()
                         stopSelf()
                         return@collect
                     }
                     wakeLock.hold()
-                    val text = textFor(ui)
+                    val text = turnTexts.background(textFor(ui), turn?.state)
                     if (text != lastText) {
                         lastText = text
                         BackgroundNotification.update(this@GoToService, BackgroundNotification.Part.GOTO, line())
@@ -102,6 +137,47 @@ class GoToService : Service() {
                 }
             }
     }
+
+    /** The notification of a new state of the turnaround time, once per state and per outing (§ 2.5). */
+    private fun onTurn(turn: TurnaroundUi?) {
+        val phase = turn?.state?.notify ?: return
+        val (title, body) = turnTexts.notification(turn.state, phase, turn.nowMs) ?: return
+        val actions =
+            buildList {
+                if (phase == TurnaroundPhase.NOW) add(action(ACTION_CONTINUE, R.string.turn_continue))
+                if (turn.recording) add(action(ACTION_RETURN, R.string.turn_return_same_way))
+                if (phase != TurnaroundPhase.NOW) add(openAction())
+            }
+        notifier.raiseTurnaround(title, body, actions)
+    }
+
+    private fun action(
+        name: String,
+        label: Int,
+    ): NotificationCompat.Action =
+        NotificationCompat.Action(
+            0,
+            getString(label),
+            PendingIntent.getService(
+                this,
+                name.hashCode(),
+                Intent(this, GoToService::class.java).setAction(name),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            ),
+        )
+
+    /** « Détails »: opens the app (the sheet of the turnaround time comes with P41.6.7). */
+    private fun openAction(): NotificationCompat.Action =
+        NotificationCompat.Action(
+            0,
+            getString(R.string.turn_notify_details),
+            PendingIntent.getActivity(
+                this,
+                ACTION_DETAILS.hashCode(),
+                Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_IMMUTABLE,
+            ),
+        )
 
     private fun textFor(ui: GoToUi): String {
         val name = ui.target?.name ?: getString(R.string.target_unnamed)
@@ -127,7 +203,7 @@ class GoToService : Service() {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
         return BackgroundNotification.Line(
-            lastText.ifEmpty { textFor(controller.ui.value) },
+            lastText.ifEmpty { turnTexts.background(textFor(controller.ui.value), turnaround.ui.value?.state) },
             getString(R.string.goto_stop),
             stop,
         )
@@ -142,6 +218,9 @@ class GoToService : Service() {
 
     companion object {
         private const val ACTION_STOP = "fr.toolmap.navigate.STOP"
+        private const val ACTION_CONTINUE = "fr.toolmap.navigate.TURN_CONTINUE"
+        private const val ACTION_RETURN = "fr.toolmap.navigate.TURN_RETURN"
+        private const val ACTION_DETAILS = "fr.toolmap.navigate.TURN_DETAILS"
         private val ZONE: ZoneId = ZoneId.systemDefault()
     }
 }

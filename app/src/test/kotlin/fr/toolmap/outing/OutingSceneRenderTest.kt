@@ -101,6 +101,12 @@ import fr.toolmap.core.record.TrackActivity
 import fr.toolmap.core.route.GoToProgress
 import fr.toolmap.core.route.RoutingProfiles
 import fr.toolmap.core.settings.AppSettings
+import fr.toolmap.core.sortie.LimitSource
+import fr.toolmap.core.sortie.ReturnLimitResult
+import fr.toolmap.core.sortie.ReturnMode
+import fr.toolmap.core.sortie.TurnaroundPhase
+import fr.toolmap.core.sortie.TurnaroundResult
+import fr.toolmap.core.sortie.TurnaroundState
 import fr.toolmap.core.state.CameraState
 import fr.toolmap.core.tiles.DownloadArea
 import fr.toolmap.core.tiles.TilePlanner
@@ -120,6 +126,7 @@ import fr.toolmap.maps.SaveAreaUi
 import fr.toolmap.navigate.GoToStartSheet
 import fr.toolmap.navigate.GoToUi
 import fr.toolmap.navigate.TargetHud
+import fr.toolmap.navigate.TurnaroundUi
 import fr.toolmap.record.RecordStartDialog
 import fr.toolmap.record.RecordingUi
 import fr.toolmap.settings.SettingRow
@@ -613,6 +620,99 @@ class OutingSceneRenderTest {
             }
         }
     }
+
+    /** The state of the turnaround time at a moment of the example (§ 2.4), the last sun as the relief gives it. */
+    private fun turnUi(
+        phase: TurnaroundPhase,
+        now: Long,
+        homeIfNow: Long,
+        homeViaTarget: Long = tue(18, 11),
+    ) = TurnaroundUi(
+        state =
+            TurnaroundState(
+                phase = phase,
+                result =
+                    TurnaroundResult.TurnBefore(
+                        targetArrival = tue(14, 12),
+                        turnBy = tue(13, 0),
+                        turnByExact = tue(13, 0),
+                        metersAhead = 1_300.0,
+                        elevation = 1_696.0,
+                        home = tue(16, 5),
+                        homeViaTarget = homeViaTarget,
+                    ),
+                limit =
+                    ReturnLimitResult(
+                        deadline = tue(16, 6),
+                        time = tue(16, 6),
+                        source = LimitSource.LAST_SUN,
+                        requested = LimitSource.LAST_SUN,
+                        night = tue(17, 22),
+                    ),
+                mode = ReturnMode.ROUND_TRIP,
+                homeIfNow = homeIfNow,
+                notify = null,
+                silenced = false,
+                hasElevation = true,
+            ),
+        nowMs = now,
+        recording = true,
+    )
+
+    /** 3, code: the real pill of « Aller vers » with the band of the turnaround time (P41.6.6). */
+    @Test
+    fun codeTurn() =
+        shot("code-03-demi-tour", night = false) {
+            MapScene(map("noon"), CAMERA, gps(1511.0), recording(178, 5_200.0)) {
+                TargetHud(
+                    ui = goTo(tue(12, 5), "midi", 3_060.0, 421.0, 127),
+                    mapBearing = 0.0,
+                    onStop = {},
+                    onProfile = {},
+                    turn = turnUi(TurnaroundPhase.LARGE, tue(12, 5), tue(14, 28)),
+                )
+            }
+        }
+
+    /** 5a, code: half an hour before, the band in amber. */
+    @Test
+    fun codeTurnSoon() =
+        shot("code-05a-demi-tour-bientot", night = false) {
+            MapScene(map("soon"), CAMERA, gps(1594.0), recording(203, 5_800.0, ascent = 603.0)) {
+                TargetHud(
+                    ui = goTo(tue(12, 30), "bientot", 2_460.0, 338.0, 102),
+                    mapBearing = 0.0,
+                    onStop = {},
+                    onProfile = {},
+                    turn = turnUi(TurnaroundPhase.SOON, tue(12, 30), tue(15, 20)),
+                )
+            }
+        }
+
+    /** 6, code: at 13:00, the band in red and the banner under the pill. */
+    @Test
+    fun codeTurnNow() =
+        shot("code-06-demi-tour-maintenant", night = false) {
+            MapScene(map("turn"), CAMERA, gps(1694.0), recording(233, 6_530.0, ascent = 703.0)) {
+                TargetHud(
+                    ui = goTo(tue(13, 0), "demi-tour", 1_730.0, 238.0, 72),
+                    mapBearing = 0.0,
+                    onStop = {},
+                    onProfile = {},
+                    turn = turnUi(TurnaroundPhase.NOW, tue(13, 0), tue(16, 5)),
+                    onReturn = {},
+                )
+            }
+        }
+
+    /** 1c, code: the real start sheet with the line of the way back. */
+    @Test
+    fun codeStartSheetTurn() =
+        startSheet(
+            "code-01c-depart",
+            minutes = 265,
+            turn = turnUi(TurnaroundPhase.LARGE, tue(9, 7), tue(9, 7), homeViaTarget = tue(17, 0)).state,
+        )
 
     /** 1d, code: the real start sheet (the figures at the learned pace come from GoTo, WalkTimeAgreementTest). */
     @Test
@@ -1264,6 +1364,7 @@ class OutingSceneRenderTest {
         name: String,
         minutes: Long,
         night: Boolean = false,
+        turn: TurnaroundState? = null,
     ) {
         val out = folder()
         val file = if (night) "$name-nuit" else name
@@ -1282,6 +1383,7 @@ class OutingSceneRenderTest {
                     onChoose = { _, _, _ -> },
                     onGo = {},
                     onDismiss = {},
+                    turn = turn,
                 )
             }
         }

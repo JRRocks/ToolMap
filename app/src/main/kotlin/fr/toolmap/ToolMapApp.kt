@@ -16,6 +16,7 @@ import fr.toolmap.data.tiles.TileLocation
 import fr.toolmap.engine.NativeEngine
 import fr.toolmap.eventlog.AppEventLog
 import fr.toolmap.eventlog.SystemEvents
+import fr.toolmap.navigate.TurnaroundController
 import fr.toolmap.perf.EngineBench
 import fr.toolmap.problem.AppProblems
 import fr.toolmap.problem.ProblemUpload
@@ -49,6 +50,9 @@ class ToolMapApp : Application() {
     /** The walking pace of the screens, today's rhythm included (P41.6.5). */
     @Inject
     lateinit var walkPace: Lazy<WalkPace>
+
+    @Inject
+    lateinit var turnaround: Lazy<TurnaroundController>
 
     private var mapLibreReady = false
 
@@ -85,6 +89,7 @@ class ToolMapApp : Application() {
         if (CrashReporter.isMainProcess(this)) {
             paceController.get().start()
             walkPace.get().start()
+            turnaround.get().start()
         }
     }
 

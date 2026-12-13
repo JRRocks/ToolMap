@@ -3,9 +3,11 @@ package fr.toolmap.navigate
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.toolmap.alert.AlertController
 import fr.toolmap.core.geo.Guidance
 import fr.toolmap.core.geo.NavTarget
 import fr.toolmap.core.record.Fix
+import fr.toolmap.core.sortie.TurnaroundState
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -21,7 +23,27 @@ class NavigationViewModel
     @Inject
     constructor(
         private val goTo: GoToController,
+        private val turnaround: TurnaroundController,
+        private val alerts: AlertController,
     ) : ViewModel() {
+        /** « Heure de demi-tour » during the walk (P41.6.6); `null` while it is off. */
+        val turn: StateFlow<TurnaroundUi?> = turnaround.ui
+
+        /** The line of the start sheet (image 1c); `null` while the alert is off. */
+        val turnPreview: StateFlow<TurnaroundState?> = turnaround.preview
+
+        /** « Continuer » of the banner « Il est 13:00 : faites demi-tour ». */
+        fun continueOuting() = turnaround.silence()
+
+        /**
+         * « Revenir par le même chemin » of the banner: « Aller vers » stops and the track being recorded is followed
+         * back to its start (P41.7).
+         */
+        fun returnSameWay(trackId: Long) {
+            goTo.stop()
+            alerts.followBack(trackId)
+        }
+
         /** The whole state of « Aller vers un point »: the way, what remains of it, the start sheet. */
         val ui: StateFlow<GoToUi> = goTo.ui
 
