@@ -672,6 +672,15 @@ class MapController(
         }
     }
 
+    /** Testing tools only (`ReliefMarksCheck`): the camera on [lat], [lon] at [zoom] at once, no animation to stop. */
+    fun centreNow(
+        lat: Double,
+        lon: Double,
+        zoom: Double,
+    ) {
+        map?.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(lat, lon), zoom))
+    }
+
     /**
      * Testing tools only (`ReliefMarksCheck`): the layers of the style, bottom to top, and for each layer of « Soleil et
      * vue » its visibility and the features MapLibre has drawn on screen, and where ([lat], [lon]) is on screen.

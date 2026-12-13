@@ -29,7 +29,6 @@ object ReliefMarksCheck {
         val steps =
             listOf<Pair<String, () -> Unit>>(
                 "open" to {
-                    MapControllerDev.current?.get()?.flyTo(LAT, LON, ZOOM)
                     vm.open(ReliefOrigin(LAT, LON))
                 },
                 "sun" to { vm.closeSheet() },
@@ -44,6 +43,8 @@ object ReliefMarksCheck {
             main.postDelayed({
                 // What the previous step left on the map, then the next step.
                 if (i > 0) report(steps[i - 1].first)
+                // The camera on the Tour before each step: an animation of the map may have taken it elsewhere.
+                MapControllerDev.current?.get()?.centreNow(LAT, LON, ZOOM)
                 action()
                 Log.i(TAG, "step $name")
                 if (i == steps.lastIndex) {
@@ -51,6 +52,8 @@ object ReliefMarksCheck {
                     running = false
                 }
             }, i * STEP_MS)
+            // Again halfway, so that the map has drawn the Tour when the next report reads it.
+            main.postDelayed({ MapControllerDev.current?.get()?.centreNow(LAT, LON, ZOOM) }, i * STEP_MS + STEP_MS / 2)
         }
         return true
     }
