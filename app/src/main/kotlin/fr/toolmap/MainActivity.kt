@@ -99,6 +99,7 @@ import fr.toolmap.navigate.NavigationViewModel
 import fr.toolmap.navigate.TurnaroundController
 import fr.toolmap.operation.OperationFeature
 import fr.toolmap.operation.OperationRequest
+import fr.toolmap.outing.OutingController
 import fr.toolmap.p2p.FileAuthStore
 import fr.toolmap.p2p.FirebaseRelayFactory
 import fr.toolmap.perf.EngineBench
@@ -192,6 +193,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var altitudeController: AltitudeController
+
+    @Inject
+    lateinit var outingController: OutingController
 
     @Inject
     lateinit var updateController: UpdateController
@@ -491,6 +495,7 @@ class MainActivity : ComponentActivity() {
                                     },
                                     alerts = alertController,
                                     altitude = altitudeController,
+                                    outing = outingController,
                                     updates = updateController,
                                     onOpenSearch = {
                                         val camera = viewModel.state.value.camera

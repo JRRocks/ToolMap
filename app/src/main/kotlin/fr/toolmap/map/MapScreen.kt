@@ -184,6 +184,11 @@ import fr.toolmap.navigate.TurnBand
 import fr.toolmap.navigate.TurnChoices
 import fr.toolmap.navigate.TurnaroundSheet
 import fr.toolmap.navigate.TurnaroundTexts
+import fr.toolmap.outing.EntrustDraft
+import fr.toolmap.outing.EntrustSheet
+import fr.toolmap.outing.MyOutingSheet
+import fr.toolmap.outing.OutingController
+import fr.toolmap.outing.outingLine
 import fr.toolmap.perf.MapPerfLog
 import fr.toolmap.print.PrintActions
 import fr.toolmap.print.PrintConfirmSheet
@@ -283,6 +288,8 @@ fun MapScreen(
     onOpenSearch: () -> Unit,
     alerts: AlertController,
     altitude: AltitudeController,
+    /** « Confier ma sortie » (P41.8.2). */
+    outing: OutingController,
     /** The update of the app from GitHub (P31): banner, menu row, dialogs. */
     updates: UpdateController,
     /** A full screen is open over the map: it is kept alive and stopped, not rebuilt on return (PF1). */
@@ -313,6 +320,15 @@ fun MapScreen(
     val turnUi by navigation.turn.collectAsStateWithLifecycle()
     val turnPreview by navigation.turnPreview.collectAsStateWithLifecycle()
     val returnTurn by navigation.returnTurn.collectAsStateWithLifecycle()
+    val myOuting by outing.mine.collectAsStateWithLifecycle()
+    var entrustDraft by remember { mutableStateOf<EntrustDraft?>(null) }
+    var outingSheet by remember { mutableStateOf(false) }
+    val outingScope = rememberCoroutineScope()
+    val openEntrust: () -> Unit = {
+        outingScope.launch {
+            entrustDraft = outing.draft(navPosition?.let { LonLat(it.lon, it.lat) })
+        }
+    }
     val turnSheetRequested by navigation.turnSheetRequested.collectAsStateWithLifecycle()
     var turnSheet by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(turnSheetRequested) {
@@ -2086,6 +2102,7 @@ fun MapScreen(
                     recordedMeters = recordingUi.live.distanceMeters,
                     recordedMillis = recordingUi.live.elapsedMillis,
                     returnLine = returnLine(recordingUi, LocalWalkPace.current),
+                    outingLine = outingLine(myOuting, outing.canEntrust(shareUi)),
                     sharing = shareUi.sharing,
                     groupMembers = if (shareUi.inGroup) shareUi.members.size else 0,
                     barometerAvailable = altitudeStatus.barometerAvailable,
@@ -2122,6 +2139,10 @@ fun MapScreen(
                     onReturn = {
                         showPositioning = false
                         recordingUi.trackId?.let(navigation::returnSameWay)
+                    },
+                    onOuting = {
+                        showPositioning = false
+                        if (myOuting != null) outingSheet = true else openEntrust()
                     },
                     maxHeight = menuMaxHeight,
                     modifier =
@@ -2470,6 +2491,40 @@ fun MapScreen(
         }
         // « Aller vers ce point » of a waypoint: the start sheet, the way drawn behind it (P30.3, variant C).
         // « Heure de demi-tour » (P41.6.7): opened by the band or by « Détails » of a notification.
+        entrustDraft?.let { draft ->
+            EntrustSheet(
+                initial = draft,
+                watchers = outing.watchers(shareUi),
+                nowMs = System.currentTimeMillis(),
+                serverUp = serverUp(shareUi),
+                withReturn = outing::withReturn,
+                onSend = {
+                    outing.entrust(it)
+                    entrustDraft = null
+                },
+                onDismiss = { entrustDraft = null },
+            )
+        }
+        val mineShown = myOuting
+        if (outingSheet && mineShown != null) {
+            MyOutingSheet(
+                mine = mineShown,
+                onFinish = {
+                    outing.finish()
+                    outingSheet = false
+                },
+                onChangeReturn = outing::changeReturn,
+                onCancel = {
+                    outing.cancel()
+                    outingSheet = false
+                },
+                onOtherWatcher = {
+                    outingSheet = false
+                    openEntrust()
+                },
+                onDismiss = { outingSheet = false },
+            )
+        }
         val turnShown = turnUi ?: returnTurn
         if (turnSheet && turnShown != null) {
             TurnaroundSheet(

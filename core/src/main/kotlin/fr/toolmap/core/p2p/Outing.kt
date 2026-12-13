@@ -148,7 +148,13 @@ data class Outing(
         w.u32(watcherRev).u32(alarmSec).u8(alarmKind.code).u8(watcherState.code).u32(watcherStateSec)
     }
 
+    /** The outing alone, as the frame carries it, to keep it between launches ([fromBytes] reads it back). */
+    fun toBytes(): ByteArray = ByteWriter().also(::write).toByteArray()
+
     companion object {
+        /** Reads what [toBytes] wrote; throws [WireException] on damaged bytes. */
+        fun fromBytes(bytes: ByteArray): Outing = read(ByteReader(bytes))
+
         const val MAX_WAY_TEXT = 500
         const val MAX_RESCUE_TEXT = 300
         const val CLOSED_KEEP_S = 24 * 3600L

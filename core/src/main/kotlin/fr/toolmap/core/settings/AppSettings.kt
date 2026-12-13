@@ -366,6 +366,29 @@ data class AppSettings(
     val positioning: PositionSettings = PositionSettings(),
     val recorder: RecorderSettings = RecorderSettings(),
     val library: LibraryViewSettings = LibraryViewSettings(),
+    val outing: OutingSettings = OutingSettings(),
+)
+
+/**
+ * The choices of « Confier ma sortie » kept from one outing to the next (P41.8.2, docs/specs/sortie.md § 4.2): « Pour
+ * les secours » is optional and stays on this phone (and in the outing, forgotten 24 h after its end).
+ */
+@Serializable
+data class OutingSettings(
+    /** The member chosen last time, offered first while still in the group. */
+    val watcher: Long? = null,
+    val marginMinutes: Int = 30,
+    /** 0 when not said. */
+    val persons: Int = 1,
+    /** `TrackActivity` name, `null` when not said. */
+    val activity: String? = "HIKE",
+    val phone: String = "",
+    val vehicle: String = "",
+    val equipment: String = "",
+    /** Choice 9 A: the position every 5 min to the group during the outing, even with the sharing off. */
+    val sendPosition: Boolean = true,
+    /** Choice 11 A: the other members ring 15 min after the watcher unless someone answered. */
+    val warnGroup: Boolean = true,
 )
 
 object AppSettingsCodec {

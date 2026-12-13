@@ -17,6 +17,7 @@ import fr.toolmap.engine.NativeEngine
 import fr.toolmap.eventlog.AppEventLog
 import fr.toolmap.eventlog.SystemEvents
 import fr.toolmap.navigate.TurnaroundController
+import fr.toolmap.outing.OutingController
 import fr.toolmap.perf.EngineBench
 import fr.toolmap.problem.AppProblems
 import fr.toolmap.problem.ProblemUpload
@@ -54,6 +55,10 @@ class ToolMapApp : Application() {
     @Inject
     lateinit var turnaround: Lazy<TurnaroundController>
 
+    /** The walker's side of « Confier ma sortie » (P41.8.2). */
+    @Inject
+    lateinit var outing: Lazy<OutingController>
+
     private var mapLibreReady = false
 
     override fun attachBaseContext(base: Context) {
@@ -90,6 +95,7 @@ class ToolMapApp : Application() {
             paceController.get().start()
             walkPace.get().start()
             turnaround.get().start()
+            outing.get().start()
         }
     }
 

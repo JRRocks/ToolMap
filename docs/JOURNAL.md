@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-13 — Session code p41-sortie — [P41.8.2] « Confier ma sortie » : ligne du menu Position et feuilles
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : confier sa sortie à un membre du groupe depuis le menu Position (heure de retour, marge, itinéraire, informations pour les secours), puis la suivre, la terminer, changer l'heure ou l'annuler, selon les aperçus 17, 19, 20, 21a et 21b validés.
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.706 (c82acd1d) ; pas de Drive ni de poste local.
+- **Réalisé** : `OutingPlan`, `RescueInfo`, `WalkerView` (`:core`) : heure proposée au quart d'heure, nuit du jour de retour, champs pour les secours une ligne chacun, état de la ligne « Ma sortie » ; `Outing.toBytes`/`fromBytes` et `ShareStore.readOutings`/`writeOutings` (sorties gardées entre deux lancements) ; `ShareController.sendOuting` et `ShareUi.outings` ; `OutingSettings` (choix gardés d'une sortie à l'autre) ; `OutingController` (proposition, envoi, « Terminer la sortie », « Changer l'heure », « Annuler la sortie », refus puis autre veilleur, « pas de réponse » après 2 min en ligne) ; ligne « Confier ma sortie » / « Ma sortie » du menu Position, feuilles « Confier ma sortie » et « Ma sortie » (`OutingSheets.kt`).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `OutingPlanTest` (4), `OutingControllerTest` (3, faux groupe : rien ne part vers le serveur), rendus `codeEntrust`, `codeEntrustEnd`, `codeMyOutingSheet`, `codePositionEntrust`, `codePositionMyOuting` à côté des aperçus 19, 20, 21b, 17 et 21a (`docs/previews/p41-sortie/code/`). Build et CI : rapport § 26.
+- **Problèmes / dette technique** : petite image de l'itinéraire dessinée sans fond de carte ; sans « Aller vers », 4 h proposées ; la trace suivie n'est pas encore envoyée comme itinéraire ; notification d'arrière-plan et rappels locaux à venir (suite de P41.8.2).
+- **Prochaine étape recommandée** : suite de P41.8.2 (notification « Sortie confiée · retour 17:00 », rappels), puis P41.8.3.
+
 ## 2026-12-13 — Session code p41-sortie — [P41.7.2] « Revenir par le même chemin » dans le menu Position
 - **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
 - **Objectif** : pendant un enregistrement, revenir au départ par la trace en cours, à l'envers, depuis le menu Position, avec la pastille « Retour au départ » et l'heure d'arrivée au départ, selon les aperçus 11 et 14 validés.

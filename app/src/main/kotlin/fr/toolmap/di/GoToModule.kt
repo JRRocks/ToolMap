@@ -14,9 +14,11 @@ import fr.toolmap.navigate.AndroidGoToPlatform
 import fr.toolmap.navigate.GoToController
 import fr.toolmap.navigate.GoToPlatform
 import fr.toolmap.navigate.TurnaroundController
+import fr.toolmap.outing.OutingController
 import fr.toolmap.record.LocationSource
 import fr.toolmap.record.RecordingController
 import fr.toolmap.record.WalkPace
+import fr.toolmap.share.ShareController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -62,5 +64,26 @@ object GoToModule {
             firstPoint = { id -> tracks.loadTrack(id)?.segments?.firstOrNull { it.isNotEmpty() }?.first() },
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
             alerts = alerts.ui,
+        )
+
+    @Provides
+    @Singleton
+    fun outingController(
+        share: ShareController,
+        goTo: GoToController,
+        recording: RecordingController,
+        tracks: TrackRepository,
+        settings: SettingsStore,
+        walkPace: WalkPace,
+    ): OutingController =
+        OutingController(
+            share = share.state,
+            send = share::sendOuting,
+            goTo = goTo.ui,
+            recording = recording.state,
+            settings = settings,
+            pace = { walkPace.model.value },
+            firstPoint = { id -> tracks.loadTrack(id)?.segments?.firstOrNull { it.isNotEmpty() }?.first() },
+            scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
         )
 }

@@ -18,8 +18,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -92,6 +94,7 @@ import fr.toolmap.core.maps.AreaSelection
 import fr.toolmap.core.p2p.MemberLook
 import fr.toolmap.core.p2p.MemberStatus
 import fr.toolmap.core.p2p.MemberView
+import fr.toolmap.core.p2p.Outing
 import fr.toolmap.core.p2p.PeerFix
 import fr.toolmap.core.p2p.ServerState
 import fr.toolmap.core.p2p.ShareSettings
@@ -103,18 +106,22 @@ import fr.toolmap.core.record.TrackActivity
 import fr.toolmap.core.route.GoToProgress
 import fr.toolmap.core.route.RoutingProfiles
 import fr.toolmap.core.settings.AppSettings
+import fr.toolmap.core.sortie.Leg
 import fr.toolmap.core.sortie.LimitFallback
 import fr.toolmap.core.sortie.LimitSource
 import fr.toolmap.core.sortie.Pace
 import fr.toolmap.core.sortie.PaceModel
+import fr.toolmap.core.sortie.RescueInfo
 import fr.toolmap.core.sortie.ReturnLimitResult
 import fr.toolmap.core.sortie.ReturnMode
 import fr.toolmap.core.sortie.TurnaroundPhase
 import fr.toolmap.core.sortie.TurnaroundResult
 import fr.toolmap.core.sortie.TurnaroundState
+import fr.toolmap.core.sortie.WalkerView
 import fr.toolmap.core.state.CameraState
 import fr.toolmap.core.tiles.DownloadArea
 import fr.toolmap.core.tiles.TilePlanner
+import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.data.altitude.AltitudeStatus
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.download.SourceEstimate
@@ -135,6 +142,11 @@ import fr.toolmap.navigate.TurnChoices
 import fr.toolmap.navigate.TurnaroundSheetContent
 import fr.toolmap.navigate.TurnaroundTexts
 import fr.toolmap.navigate.TurnaroundUi
+import fr.toolmap.outing.EntrustDraft
+import fr.toolmap.outing.EntrustSheetContent
+import fr.toolmap.outing.MyOuting
+import fr.toolmap.outing.MyOutingSheetContent
+import fr.toolmap.outing.outingLine
 import fr.toolmap.record.RecordStartDialog
 import fr.toolmap.record.RecordingUi
 import fr.toolmap.settings.SettingRow
@@ -1224,6 +1236,217 @@ class OutingSceneRenderTest {
                 GestureStrip(MaterialTheme.colorScheme.surfaceContainerLow)
             }
         }
+    }
+
+    // ---- P41.8.2, code ----------------------------------------------------------------------------------------------
+
+    private val galaxy =
+        MemberView(
+            id = 22L,
+            name = "Galaxy A54",
+            color = MemberLook.pack(MemberLook.ICONS.indexOf("octopus"), 0xFFEF6C00.toInt()),
+            status = MemberStatus.DIRECT,
+            isSelf = false,
+            lastHeardMs = sat(9, 4),
+            fix = PeerFix(45.92, 6.87, timeSec = sat(9, 4) / 1000),
+            trail = emptyList(),
+        )
+
+    private fun entrustDraft() =
+        EntrustDraft(
+            watcher = 22L,
+            returnMs = sat(17, 0),
+            proposedFrom = "Pointe de la Combe",
+            proposed = true,
+            marginMinutes = 30,
+            wayTitle = "Pointe de la Combe",
+            wayLeg = Leg(8_260.0, 941.0, 0.0),
+            wayPoints = Trace.trailPoints(),
+            target = null,
+            wayText = "Par le Lac Vert ; voiture grise au parking des Granges",
+            persons = 1,
+            activity = TrackActivity.HIKE,
+            rescue = RescueInfo("", "Voiture grise, parking des Granges", "Lampe frontale, couverture de survie"),
+            sendPosition = true,
+            warnGroup = true,
+            startLat = 45.9237,
+            startLon = 6.8694,
+            nightMs = sat(17, 22),
+        )
+
+    /** 19 and 20, code: the real sheet « Confier ma sortie », at its top and scrolled to its end (P41.8.2). */
+    @Test
+    fun codeEntrust() = codeEntrust(top = true, "code-19-confier-feuille")
+
+    @Test
+    fun codeEntrustEnd() = codeEntrust(top = false, "code-20-confier-feuille-suite")
+
+    private fun codeEntrust(
+        top: Boolean,
+        name: String,
+    ) = shot(name, night = false) {
+        Box(Modifier.fillMaxSize()) {
+            MapScene(map("start"), CAMERA_START, gps(1041.0), recording = null, topInset = 24.dp) {
+                TargetHud(goTo(sat(9, 5), "depart", 8_260.0, 941.0, 265), 0.0, onStop = {}, onProfile = {})
+            }
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = SCRIM)))
+            StatusStrip("09:05", light = false, color = Color.Transparent)
+            Column(Modifier.align(Alignment.BottomCenter).padding(top = if (top) 140.dp else 300.dp)) {
+                CodeSheet(Modifier.weight(1f, fill = false)) {
+                    EntrustSheetContent(
+                        draft = entrustDraft(),
+                        watchers = listOf(galaxy),
+                        nowMs = sat(9, 5),
+                        serverUp = true,
+                        onChange = {},
+                        onReturn = {},
+                        onSend = {},
+                        scroll = rememberScrollState(if (top) 0 else 100_000),
+                    )
+                }
+                GestureStrip(MaterialTheme.colorScheme.surfaceContainerLow)
+            }
+        }
+    }
+
+    /** The surface of a ModalBottomSheet as Material draws it: 28 dp corners, the handle. */
+    @Composable
+    private fun CodeSheet(
+        modifier: Modifier = Modifier,
+        content: @Composable ColumnScope.() -> Unit,
+    ) {
+        Surface(
+            modifier = modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            shadowElevation = 6.dp,
+        ) {
+            Column {
+                Box(
+                    Modifier
+                        .padding(top = 22.dp, bottom = 22.dp)
+                        .size(width = 32.dp, height = 4.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
+                        .align(Alignment.CenterHorizontally),
+                )
+                content()
+            }
+        }
+    }
+
+    private fun myOuting(view: WalkerView) =
+        MyOuting(
+            Outing(
+                id = 1L,
+                walker = 11L,
+                watcher = 22L,
+                walkerRev = 1,
+                createdSec = sat(9, 7) / 1000,
+                startSec = sat(9, 7) / 1000,
+                returnSec = sat(17, 0) / 1000,
+                marginMin = 30,
+                startLat = 45.9237,
+                startLon = 6.8694,
+            ),
+            "Galaxy A54",
+            view,
+        )
+
+    private val confirmed = WalkerView.Confirmed(sat(17, 30) / 1000, sat(9, 8) / 1000, approximate = false)
+
+    /** 21b, code: the real sheet « Ma sortie » at 12:05 (P41.8.2). */
+    @Test
+    fun codeMyOutingSheet() =
+        shot("code-21b-ma-sortie-feuille", night = false) {
+            Box(Modifier.fillMaxSize()) {
+                MapScene(
+                    map("noon"),
+                    CAMERA,
+                    gps(1511.0),
+                    recording(178, 5_200.0),
+                    topInset = 24.dp,
+                    mapShift = (-10).dp,
+                ) {
+                    TargetHud(goTo(sat(12, 5), "midi", 3_060.0, 421.0, 127), 0.0, onStop = {}, onProfile = {})
+                }
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = SCRIM)))
+                StatusStrip("12:05", light = false, color = Color.Transparent)
+                Column(Modifier.align(Alignment.BottomCenter)) {
+                    CodeSheet { MyOutingSheetContent(myOuting(confirmed), sat(12, 5), {}, {}, {}, {}) }
+                    GestureStrip(MaterialTheme.colorScheme.surfaceContainerLow)
+                }
+            }
+        }
+
+    /** 17 and 21a, code: the real Position menu with « Confier ma sortie », then « Ma sortie » (P41.8.2). */
+    @Test
+    fun codePositionEntrust() = codePositionOuting("code-17-position", mine = null)
+
+    @Test
+    fun codePositionMyOuting() = codePositionOuting("code-21a-position", mine = myOuting(confirmed))
+
+    private fun codePositionOuting(
+        name: String,
+        mine: MyOuting?,
+    ) {
+        val out = folder()
+        rule.setContent {
+            Themed(night = false) {
+                val during = mine != null
+                Box(Modifier.fillMaxSize()) {
+                    if (during) {
+                        MapScene(map("noon"), CAMERA, gps(1511.0), recording(178, 5_200.0), positionOpen = true) {
+                            TargetHud(goTo(sat(12, 5), "midi", 3_060.0, 421.0, 127), 0.0, onStop = {}, onProfile = {})
+                        }
+                    } else {
+                        MapScene(map("start"), CAMERA_START, gps(1041.0), recording = null, positionOpen = true) {
+                            TargetHud(goTo(sat(9, 5), "depart", 8_260.0, 941.0, 265), 0.0, onStop = {}, onProfile = {})
+                        }
+                    }
+                    Box(Modifier.fillMaxSize().padding(12.dp)) {
+                        PositionMenuPanel(
+                            state =
+                                PositionMenuState(
+                                    realTime = true,
+                                    follow = FollowChoice.FREE,
+                                    recording = during,
+                                    recordedMeters = if (during) 5_200.0 else 0.0,
+                                    recordedMillis = if (during) 178 * MIN else 0,
+                                    returnLine =
+                                        if (during) {
+                                            LocalResources.current.getString(
+                                                R.string.position_return_sub,
+                                                "5,20\u00a0km",
+                                                "2\u00a0h\u00a023",
+                                            )
+                                        } else {
+                                            null
+                                        },
+                                    outingLine = outingLine(mine, canEntrust = true),
+                                    sharing = true,
+                                    groupMembers = 3,
+                                    barometerAvailable = true,
+                                    barometer = true,
+                                    accuracyMeters = 4.0,
+                                    altitudeMeters = if (during) 1511.0 else 1041.0,
+                                    altitudeFromBarometer = true,
+                                    barometerCalibrated = true,
+                                ),
+                            onFollow = {},
+                            onRealTime = {},
+                            onRecorder = {},
+                            onShare = {},
+                            onHelp = {},
+                            maxHeight = 914.dp - BAR - 96.dp,
+                            modifier = Modifier.align(Alignment.BottomStart).padding(bottom = BAR + 12.dp),
+                        )
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        save(rule.onRoot().captureToImage(), out, name)
     }
 
     /** 21: the hiker's sharing screen at 12:05, the outing entrusted. */
@@ -2360,6 +2583,16 @@ private object Trace {
     }
 
     val centre: Mark get() = json.getJSONObject("centre").let { Mark(it.getDouble("lat"), it.getDouble("lon")) }
+
+    /** The trail of the map, in dp, made a line of points of the same shape (for the small picture of a way). */
+    fun trailPoints(): List<TrackPoint> {
+        val t = json.getJSONArray("trail")
+        val k = 1e-5 / Math.cos(Math.toRadians(45.9))
+        return List(t.length()) { i ->
+            val p = t.getJSONArray(i)
+            TrackPoint(45.9 - p.getDouble(1) * 1e-5, 6.9 + p.getDouble(0) * k)
+        }
+    }
 
     fun mark(name: String): Mark =
         json.getJSONObject("marks").getJSONObject(name).let {
