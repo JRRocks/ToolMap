@@ -21,6 +21,8 @@ data class WatchMemory(
     val declinedAtRev: Map<Long, Long> = emptyMap(),
     /** « Reporter 30 min » (P41.8.4): the second the alarm of each outing was put off to. */
     val postponedToSec: Map<Long, Long> = emptyMap(),
+    /** The other members (P41.8.6): the time each outing last rang here, so that it rings once after a restart. */
+    val groupRungSec: Map<Long, Long> = emptyMap(),
 )
 
 /** What the platform does for the watcher: the alarms, the notifications, the memory. The tests give a fake one. */
@@ -101,6 +103,13 @@ class WatchController(
     /** The outings this phone watches, for the sharing screen. */
     val watched: StateFlow<List<Watched>> = mutableWatched.asStateFlow()
 
+    /** The outings of other watchers this phone rings for, 15 min after them (choice 11 A, P41.8.6). */
+    private val mutableGroup = MutableStateFlow<List<Watched>>(emptyList())
+    private val mutableAll = MutableStateFlow<List<Watched>>(emptyList())
+
+    /** Every outing this phone rings for: its own watches and the group's (choice 11 A). */
+    val alarms: StateFlow<List<Watched>> = mutableAll.asStateFlow()
+
     private val lock = Any()
     private var memory: WatchMemory? = null
 
@@ -136,11 +145,14 @@ class WatchController(
                 set.keys.toList().forEach(platform::cancel)
                 set.clear()
                 mutableWatched.value = emptyList()
+                mutableGroup.value = emptyList()
+                mutableAll.value = emptyList()
                 return
             }
             val mem = memory()
             val list = WatchPlan.watched(ui.outings, ui.selfId, mem.declinedAtRev)
-            val ids = list.map { it.id }.toSet()
+            val group = WatchPlan.groupWatched(ui.outings, ui.selfId)
+            val ids = (list + group).map { it.id }.toSet()
             for (id in set.keys - ids) {
                 platform.cancel(id)
                 set.remove(id)
@@ -155,8 +167,11 @@ class WatchController(
                     val kind =
                         when {
                             kept != null -> kept
+
                             ringMs > nowMs -> platform.set(o, ringMs).also { set[o.id] = ringSec to it }
-                            else -> set[o.id]?.second ?: AlarmKind.EXACT
+
+                            // Its time passed: kept, so that its ring is taken away with it.
+                            else -> (set[o.id]?.second ?: AlarmKind.EXACT).also { set[o.id] = ringSec to it }
                         }
                     WatchPlan.answer(o, kind, nowSec)?.let(answers::add)
                     val name = nameOf(ui, o.walker)
@@ -176,6 +191,34 @@ class WatchController(
                         if (ringMs <= nowMs + EARLY_MS && rings(o, ringSec) && rung.add(o.id to ringSec)) due += w
                     }
                 }
+            mutableGroup.value =
+                group.map { o ->
+                    val ringSec = WatchPlan.groupRingSec(o, mem.postponedToSec[o.id])
+                    val ringMs = ringSec * MS_PER_S
+                    val kind =
+                        set[o.id]?.takeIf { it.first == ringSec }?.second
+                            ?: if (ringMs > nowMs) {
+                                platform.set(o, ringMs)
+                            } else {
+                                set[o.id]?.second ?: AlarmKind.EXACT
+                            }.also { set[o.id] = ringSec to it }
+                    Watched(
+                        outing = o,
+                        walkerName = nameOf(ui, o.walker),
+                        alarm = kind,
+                        ringSec = ringSec,
+                        declineSent = false,
+                        lastFix = ui.members.firstOrNull { it.id == o.walker }?.fix,
+                    ).also { w ->
+                        // Nothing told at the reception, nothing answered: only the ring, once for each time.
+                        val time = ringMs <= nowMs + EARLY_MS
+                        if (time && (mem.groupRungSec[o.id] ?: 0L) < ringSec && rung.add(o.id to ringSec)) {
+                            due += w
+                            remember { it.copy(groupRungSec = it.groupRungSec + (o.id to ringSec)) }
+                        }
+                    }
+                }
+            mutableAll.value = mutableWatched.value + mutableGroup.value
             // Forget what was remembered of outings no longer in the group (none while the group is not read yet).
             val known = ui.outings.map { it.id }.toSet()
             if (known.isNotEmpty()) {
@@ -184,6 +227,7 @@ class WatchController(
                         told = it.told intersect known,
                         declinedAtRev = it.declinedAtRev.filterKeys(known::contains),
                         postponedToSec = it.postponedToSec.filterKeys(known::contains),
+                        groupRungSec = it.groupRungSec.filterKeys(known::contains),
                     )
                 }
             }
@@ -193,7 +237,10 @@ class WatchController(
         for (w in due) {
             platform.ring(w.outing, w.walkerName, w.lastFix)
             val o = share.value.outings.firstOrNull { it.id == w.outing.id } ?: w.outing
-            if (o.watcherState == WatcherState.NONE) send(WatchPlan.rang(o, clock() / MS_PER_S))
+            // « A sonné » is the watcher's to say; the other members only ring.
+            if (o.watcher == share.value.selfId && o.watcherState == WatcherState.NONE) {
+                send(WatchPlan.rang(o, clock() / MS_PER_S))
+            }
         }
     }
 
@@ -238,8 +285,8 @@ class WatchController(
         update(share.value)
     }
 
-    /** The outing [id] as this phone watches it, for the screen of the alarm. */
-    fun watchedOf(id: Long): Watched? = mutableWatched.value.firstOrNull { it.outing.id == id }
+    /** The outing [id] as this phone watches it, or rings for it, for the screen of the alarm. */
+    fun watchedOf(id: Long): Watched? = (mutableWatched.value + mutableGroup.value).firstOrNull { it.outing.id == id }
 
     /** The plain notification of the return time, if the outing is still on. */
     fun onReturnTime(id: Long) {

@@ -94,4 +94,30 @@ object WatchPlan {
 
     /** « Reporter 30 min ». */
     const val POSTPONE_S = 30 * 60L
+
+    /** Choice 11 A: the other members ring this long after the watcher. */
+    const val GROUP_DELAY_S = 15 * 60L
+
+    /**
+     * The outings this phone does not watch but rings for, [GROUP_DELAY_S] after the watcher, when the walker asked
+     * it (« Si … ne réagit pas », choice 11 A) and nobody answered « Je m'en occupe » or « Sortie terminée » meanwhile.
+     */
+    fun groupWatched(
+        outings: List<Outing>,
+        selfId: Long,
+    ): List<Outing> =
+        outings.filter { o ->
+            o.warnGroup &&
+                o.walker != selfId &&
+                o.watcher != selfId &&
+                !o.closed &&
+                o.walkerState == WalkerState.ONGOING &&
+                o.watcherState != WatcherState.HANDLING
+        }
+
+    /** When the other members ring: the watcher's alarm plus [GROUP_DELAY_S], or later when put off here. */
+    fun groupRingSec(
+        o: Outing,
+        postponedToSec: Long?,
+    ): Long = maxOf(o.alarmDueSec + GROUP_DELAY_S, postponedToSec ?: 0L)
 }

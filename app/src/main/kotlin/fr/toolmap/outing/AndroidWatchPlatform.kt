@@ -219,6 +219,7 @@ class AndroidWatchPlatform(
             told = p.getStringSet(KEY_TOLD, emptySet()).orEmpty().mapNotNull(::id).toSet(),
             declinedAtRev = pairs(p.getStringSet(KEY_DECLINED, emptySet()).orEmpty()),
             postponedToSec = pairs(p.getStringSet(KEY_POSTPONED, emptySet()).orEmpty()),
+            groupRungSec = pairs(p.getStringSet(KEY_GROUP_RUNG, emptySet()).orEmpty()),
         )
     }
 
@@ -227,6 +228,7 @@ class AndroidWatchPlatform(
             putStringSet(KEY_TOLD, memory.told.map(MeshNode::hex).toSet())
             putStringSet(KEY_DECLINED, memory.declinedAtRev.map { (k, v) -> "${MeshNode.hex(k)}=$v" }.toSet())
             putStringSet(KEY_POSTPONED, memory.postponedToSec.map { (k, v) -> "${MeshNode.hex(k)}=$v" }.toSet())
+            putStringSet(KEY_GROUP_RUNG, memory.groupRungSec.map { (k, v) -> "${MeshNode.hex(k)}=$v" }.toSet())
         }
     }
 
@@ -307,6 +309,7 @@ class AndroidWatchPlatform(
         const val KEY_TOLD = "told"
         const val KEY_DECLINED = "declined"
         const val KEY_POSTPONED = "postponed"
+        const val KEY_GROUP_RUNG = "group-rung"
         const val CHANNEL_ID = "outing-watch"
         const val RECEIVED_ID = 4310
         const val RETURN_ID = 4311

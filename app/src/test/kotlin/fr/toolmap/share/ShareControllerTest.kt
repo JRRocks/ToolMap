@@ -469,6 +469,35 @@ class ShareControllerTest {
         }
 
     @Test
+    fun `an outing sends one position every 5 min while the sharing is off`() =
+        runTest {
+            val c = controller()
+            c.load()
+            c.createGroup()
+            val remote = connectRemote(c)
+            assertFalse(c.state.value.sharing)
+            c.setOutingPosition(true)
+            runCurrent()
+            assertEquals(listOf(300_000L), gps.intervals)
+            gps.flow.tryEmit(fix(BASE_MS / 1000))
+            runCurrent()
+            assertEquals(1, remote.positions.size)
+
+            // Sharing on takes over at its own interval; off again, the outing request comes back.
+            c.setSharing(true)
+            runCurrent()
+            c.setSharing(false)
+            runCurrent()
+            assertEquals(300_000L, gps.intervals.last())
+
+            c.setOutingPosition(false)
+            runCurrent()
+            gps.flow.tryEmit(fix(BASE_MS / 1000 + 600))
+            runCurrent()
+            assertEquals(1, remote.positions.size)
+        }
+
+    @Test
     fun `positions follow the interval, the distance and the keep-alive`() =
         runTest {
             val c = controller()

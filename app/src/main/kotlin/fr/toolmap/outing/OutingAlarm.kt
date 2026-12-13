@@ -181,7 +181,7 @@ class OutingAlarmActivity : ComponentActivity() {
         if (handledAtStart && savedInstanceState == null) watch.handle(id)
         EventLog.event("outing.alarm.screen", "handle" to handledAtStart)
         setContent {
-            val all by watch.watched.collectAsStateWithLifecycle()
+            val all by watch.alarms.collectAsStateWithLifecycle()
             val app by settings.settings.collectAsStateWithLifecycle()
             val w = all.firstOrNull { it.outing.id == id }
             var handled by rememberSaveable { mutableStateOf(handledAtStart) }

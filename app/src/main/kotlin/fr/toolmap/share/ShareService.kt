@@ -57,6 +57,9 @@ class ShareService : Service() {
 
     /** The position is shared (types `location` and `specialUse`), not only listened to (`specialUse`). */
     private var sharingNow = false
+
+    /** The service has the type `location`: the sharing, or the position of an outing (P41.8.6). */
+    private var locatedNow = false
     private val notifiedSos = HashSet<Long>()
     private val prefs by lazy { getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
 
@@ -100,10 +103,12 @@ class ShareService : Service() {
                 action == ACTION_LISTEN -> controller.state.value.sharing
                 else -> true
             }
-        if (!goForeground(share)) {
+        // An outing of this phone sends its position every 5 min (P41.8.6): the type `location` without sharing.
+        val located = share || controller.state.value.outingPosition
+        if (!goForeground(share, located)) {
             // Android 12+ may refuse the type `location` from the background (no permission "while in use", or
             // revoked): the device keeps listening and the user turns the sharing on again from the app.
-            if (!share || !goForeground(false)) return finish()
+            if (!located || !goForeground(false)) return finish()
             share = false
         }
         // Started for nothing (the group was left, or none after a restart of the phone): the notification goes.
@@ -119,17 +124,24 @@ class ShareService : Service() {
         return START_STICKY
     }
 
-    /** Puts the service in the foreground for listening or sharing; `false` when Android refuses it. */
-    private fun goForeground(share: Boolean): Boolean {
+    /**
+     * Puts the service in the foreground for listening or sharing, with the type `location` when [located] (the
+     * sharing, or the position of an outing); `false` when Android refuses it.
+     */
+    private fun goForeground(
+        share: Boolean,
+        located: Boolean = share,
+    ): Boolean {
         val ui = controller.state.value
         return try {
             ServiceCompat.startForeground(
                 this,
                 BackgroundNotification.NOTIFICATION_ID,
                 BackgroundNotification.put(this, BackgroundNotification.Part.SHARING, line(ui, share)),
-                foregroundTypes(share),
+                foregroundTypes(located),
             )
             sharingNow = share
+            locatedNow = located
             true
         } catch (e: SecurityException) {
             EventLog.event(
@@ -182,10 +194,15 @@ class ShareService : Service() {
                     // device goes back to listening (P22.3), without the type `location`.
                     if (sharingNow && !ui.sharing) {
                         prefs.edit().putBoolean(KEY_ACTIVE, false).apply()
-                        if (!goForeground(false)) {
+                        if (!goForeground(false, located = ui.outingPosition) && !goForeground(false)) {
                             finish()
                             return@collect
                         }
+                    }
+                    // The outing is over: no more type `location` without sharing.
+                    if (locatedNow && !sharingNow && !ui.outingPosition && !goForeground(false)) {
+                        finish()
+                        return@collect
                     }
                     updateWakeLock(true)
                     notifySos(ui)
@@ -337,6 +354,18 @@ class ShareService : Service() {
         private const val NOTIFY_EVERY_MILLIS = 10_000L
         private const val ACTION_STOP = "fr.toolmap.share.STOP"
         private const val ACTION_LISTEN = "fr.toolmap.share.LISTEN"
+
+        /**
+         * The position of an outing of this phone (P41.8.6): from the app on screen, the type `location` is added to
+         * the listening; refused by Android, the position waits for the app to come on screen.
+         */
+        fun outing(context: Context): Boolean =
+            catchExpected("share.outing.service", IllegalStateException::class, SecurityException::class) {
+                ContextCompat.startForegroundService(
+                    context,
+                    Intent(context, ShareService::class.java).setAction(ACTION_LISTEN),
+                )
+            }.isSuccess
 
         /** Opens the sharing screen, from the notification (P22.3). */
         const val ACTION_OPEN = "fr.toolmap.share.OPEN"

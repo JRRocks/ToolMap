@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-13 — Session code p41-sortie — [P41.8.6] Les autres membres sonnent 15 min après le veilleur ; position toutes les 5 min pendant la sortie
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : si le veilleur ne réagit pas, faire sonner les autres membres du groupe 15 min après lui, sauf « Je m'en occupe » ou « Sortie terminée » reçu entre-temps (choix 11 A) ; envoyer la position du randonneur toutes les 5 min pendant la sortie, même si « Partager ma position » est coupé (choix 9 A).
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.712 (P41.8.5, db85c3b7) ; pas de Drive ni de poste local.
+- **Réalisé** : `WatchPlan.groupWatched` et `groupRingSec` ; `WatchController` arme aussi l'alarme des autres membres (heure du veilleur + 15 min, « Reporter 30 min » compris), annulée dès que « Je m'en occupe » ou « Sortie terminée » arrive, et retenue après un redémarrage ; l'écran d'alarme sert aux deux. Position : `ShareController.setOutingPosition` demande un point toutes les 5 min quand le partage est coupé (le partage reprend la main quand il est allumé) ; `OutingController` l'allume au départ de la sortie si « Ma position pendant la sortie » est cochée et l'éteint à la fin ; `ShareService` garde le service au premier plan (type `location`) pendant la sortie.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `WatchControllerTest` (3 nouveaux : les autres sonnent 15 min après, pas après « Je m'en occupe », reporté), `OutingControllerTest` (position allumée puis éteinte), `ShareControllerTest` (un point toutes les 5 min partage coupé, rien après la fin). Build et CI : rapport § 31.
+- **Problèmes / dette technique** : après un redémarrage du processus en arrière-plan, Android ne rend pas le type `location` au service : la position reprend à la prochaine ouverture de l'application (rapport § 31) ; un membre « Je m'en occupe » écrit la moitié du veilleur.
+- **Prochaine étape recommandée** : P41.6.8 (après la session relief) et P41.7.0 (essai sur émulateur, session maître).
+
 ## 2026-12-13 — Session code p41-sortie — [P41.8.5] Écran « Que faire » : dernière position, appels, « Quoi dire au 112 »
 - **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
 - **Objectif** : après « Je m'en occupe », ouvrir l'écran « Que faire » : la dernière position reçue et l'itinéraire prévu, « Appeler le 112 », « Appeler Pixel 7 » et le texte à lire au 112 avec « Copier », selon l'aperçu 25 validé ; ToolMap n'appelle personne lui-même.

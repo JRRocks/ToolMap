@@ -178,6 +178,8 @@ data class ShareUi(
     val pointAlerts: List<GroupPoint> = emptyList(),
     /** The outings entrusted to a watcher that this phone knows (P41.8), closed ones included until forgotten. */
     val outings: List<Outing> = emptyList(),
+    /** An outing of this phone is on with « Ma position pendant la sortie »: a position every 5 min (P41.8.6). */
+    val outingPosition: Boolean = false,
 ) {
     val self: MemberView? get() = members.firstOrNull { it.isSelf }
     val others: List<MemberView> get() = members.filter { !it.isSelf }
@@ -217,6 +219,9 @@ class ShareController(
     private var invitation: PairingTransport.Invitation? = null
     private var ticker: Job? = null
     private var gps: Job? = null
+
+    /** The position of an outing (choice 9 A), while the sharing is off: one fix every [OUTING_FIX_MS]. */
+    private var outingGps: Job? = null
     private var lastSent: SentPosition? = null
     private var lastFix: PeerFix? = null
     private var pairingSince = 0L
@@ -680,10 +685,14 @@ class ShareController(
                 gps = null
                 mutableState.update { it.copy(sharing = false) }
                 node?.setSharing(false)
+                // An outing goes on sending its position every 5 min (choice 9 A).
+                if (state.value.outingPosition) startOutingFixes()
                 return
             }
             if (group == null) createGroup()
             if (gps != null) return
+            outingGps?.cancel()
+            outingGps = null
             lastSent = null
             mutableState.update { it.copy(sharing = true, gpsUnavailable = false) }
             node?.setSharing(true)
@@ -709,6 +718,47 @@ class ShareController(
                         mutableState.update { s -> s.copy(sharing = false, gpsUnavailable = true) }
                         node?.setSharing(false)
                     }.collect { fix -> onFix(fix) }
+            }
+    }
+
+    /**
+     * « Ma position pendant la sortie » (P41.8.6, choice 9 A): while an outing of this phone is on, its position goes
+     * to the group every 5 min even with « Partager ma position » off; the sharing, when on, sends it more often.
+     */
+    fun setOutingPosition(on: Boolean) {
+        synchronized(lock) {
+            if (state.value.outingPosition == on) return
+            EventLog.event("share.outing.position", "on" to on, "sharing" to (gps != null))
+            mutableState.update { it.copy(outingPosition = on) }
+            if (!on) {
+                outingGps?.cancel()
+                outingGps = null
+            } else if (gps == null) {
+                startOutingFixes()
+            }
+        }
+    }
+
+    /** Called under [lock]. */
+    private fun startOutingFixes() {
+        if (outingGps != null || group == null) return
+        outingGps =
+            scope.launch {
+                location
+                    .fixes(OUTING_FIX_MS, 0f)
+                    .catch { e ->
+                        if (e.isGpsRefusal()) {
+                            Problems.expected("share.outing.fixes", e)
+                        } else {
+                            Problems.report("share.outing.fixes", e)
+                        }
+                        outingGps = null
+                    }.collect { fix ->
+                        val peerFix = toPeerFix(fix)
+                        lastFix = peerFix
+                        EventLog.event("share.outing.fix", "acc" to peerFix.accuracyM)
+                        node?.publish(peerFix)
+                    }
             }
     }
 
@@ -1276,6 +1326,10 @@ class ShareController(
         const val SEQ_KEEP_MS = 10_000L
         const val PHONE_CHECK_MS = 5_000L
         const val MS_PER_S = 1_000L
+
+        /** « Ma position pendant la sortie »: every 5 min (choice 9 A). */
+        const val OUTING_FIX_MS = 5 * 60_000L
+
         const val MAX_MESSAGES = 50
         const val SOS_STALE_MS = 120_000L
 

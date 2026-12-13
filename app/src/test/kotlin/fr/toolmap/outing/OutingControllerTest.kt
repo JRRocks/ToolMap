@@ -119,7 +119,11 @@ class OutingControllerTest {
             zone = { zone },
             random = { ++ids },
             notifier = notifier,
+            outingPosition = { positions += it },
         )
+
+    /** What the controller asked of the outing position (P41.8.6), in order. */
+    private val positions = ArrayList<Boolean>()
 
     private val carPark = LonLat(6.8694, 45.9237)
 
@@ -154,6 +158,8 @@ class OutingControllerTest {
             assertEquals(2L, settings.settings.value.outing.watcher)
             assertEquals(WalkerView.Waiting, controller.mine.value?.view)
             assertEquals("Galaxy A54", controller.mine.value?.watcherName)
+            // The position every 5 min starts with the outing (choice 9 A).
+            assertEquals(listOf(true), positions)
 
             // Linked for 2 min without « alarme réglée »: an older version, probably.
             now += 120_000L
@@ -172,6 +178,7 @@ class OutingControllerTest {
             assertNull(controller.mine.value)
             assertEquals(WalkerState.FINISHED, sent.last().walkerState)
             assertEquals(3L, sent.last().walkerRev)
+            assertEquals(listOf(true, false), positions)
         }
 
     @Test

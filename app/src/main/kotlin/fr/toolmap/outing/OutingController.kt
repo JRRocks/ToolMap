@@ -122,6 +122,8 @@ class OutingController(
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     private val random: () -> Long = { SecureRandom().nextLong() },
     private val notifier: OutingNotifier = OutingNotifier.NONE,
+    /** « Ma position pendant la sortie » (P41.8.6): on while an outing of this phone asks it. */
+    private val outingPosition: (Boolean) -> Unit = {},
 ) {
     private val mutableMine = MutableStateFlow<MyOuting?>(null)
 
@@ -148,7 +150,14 @@ class OutingController(
     /** The refusals this phone answered by a new revision, which tells the watcher's phone it was received. */
     private val ackedDeclines = HashSet<Long>()
 
+    private var positionOn = false
+
     private fun tell(mine: MyOuting?) {
+        val position = mine != null && settings.settings.value.outing.sendPosition
+        if (position != positionOn) {
+            positionOn = position
+            outingPosition(position)
+        }
         val returnMs = mine?.outing?.returnSec?.times(MS_PER_S)
         if (returnMs == shownReturnMs) return
         shownReturnMs = returnMs

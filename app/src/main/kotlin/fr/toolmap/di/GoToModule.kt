@@ -22,6 +22,7 @@ import fr.toolmap.record.LocationSource
 import fr.toolmap.record.RecordingController
 import fr.toolmap.record.WalkPace
 import fr.toolmap.share.ShareController
+import fr.toolmap.share.ShareService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -90,6 +91,10 @@ object GoToModule {
             firstPoint = { id -> tracks.loadTrack(id)?.segments?.firstOrNull { it.isNotEmpty() }?.first() },
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
             notifier = AndroidOutingNotifier(context, settings),
+            outingPosition = { on ->
+                share.setOutingPosition(on)
+                if (on) ShareService.outing(context)
+            },
         )
 
     @Provides

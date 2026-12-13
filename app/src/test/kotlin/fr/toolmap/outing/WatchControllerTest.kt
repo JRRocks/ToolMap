@@ -247,4 +247,64 @@ class WatchControllerTest {
         assertEquals(listOf("stop"), did)
         assertEquals(1, c.watched.value.size)
     }
+
+    /** A member who is neither the walker nor the watcher: Galaxy A54 here, the watcher is 3. */
+    private fun asOther() = share.update { it.copy(members = it.members + member(3L, "Moto G")) }
+
+    @Test
+    fun `the other members ring 15 min after the watcher, told of nothing before`() {
+        asOther()
+        val c = controller().also { it.start() }
+        arrive(outing.copy(watcher = 3L))
+        // Set for the watcher's alarm plus 15 min; nothing told, nothing answered, no block.
+        assertEquals(listOf("set 2700"), did)
+        assertEquals(emptyList(), sent)
+        assertEquals(emptyList(), c.watched.value)
+        did.clear()
+
+        now = (outing.alarmDueSec + 15 * 60) * 1_000
+        c.onAlarm(outing.id)
+        assertEquals(listOf("ring Pixel 7 1000000"), did)
+        // « A sonné » is the watcher's to say.
+        assertEquals(emptyList(), sent)
+        c.onAlarm(outing.id)
+        assertEquals(1, did.count { it.startsWith("ring") })
+
+        // Then the watcher answers « Je m'en occupe »: the ring goes.
+        did.clear()
+        arrive(share.value.outings.single().copy(watcherRev = 1, watcherState = WatcherState.HANDLING))
+        assertEquals(listOf("cancel"), did)
+    }
+
+    @Test
+    fun `no ring for the others when someone answered before, or when the walker did not ask it`() {
+        asOther()
+        val c = controller().also { it.start() }
+        arrive(outing.copy(watcher = 3L))
+        arrive(share.value.outings.single().copy(watcherRev = 1, watcherState = WatcherState.HANDLING))
+        did.clear()
+        now = (outing.alarmDueSec + 20 * 60) * 1_000
+        c.rearm()
+        assertEquals(emptyList(), did)
+
+        arrive(outing.copy(id = 0x52, watcher = 3L, warnGroup = false))
+        c.rearm()
+        assertEquals(emptyList(), did)
+
+        arrive(outing.copy(id = 0x53, watcher = 3L, watcherRev = 1, watcherState = WatcherState.FINISHED))
+        c.rearm()
+        assertEquals(emptyList(), did)
+    }
+
+    @Test
+    fun `a member who rang does not ring again after a restart`() {
+        asOther()
+        arrive(outing.copy(watcher = 3L))
+        now = (outing.alarmDueSec + 16 * 60) * 1_000
+        controller().rearm()
+        assertEquals(listOf("ring Pixel 7 1000000"), did)
+        did.clear()
+        controller().rearm()
+        assertEquals(emptyList(), did)
+    }
 }
