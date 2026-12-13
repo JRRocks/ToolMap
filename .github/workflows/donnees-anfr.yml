@@ -66,7 +66,18 @@ jobs:
             exit 1
           fi
 
+      # Private design work (ADR-124): a branch that carries the file .conception-privee publishes nothing; the file
+      # stays in the artifacts of the run, and the release comes once the work is merged.
+      - name: Keep the file of a private branch in the artifacts
+        if: hashFiles('.conception-privee') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: donnees-anfr
+          path: work/antennes-france.tsv.gz
+          retention-days: 7
+
       - name: Publish the release donnees-anfr-<date>
+        if: hashFiles('.conception-privee') == ''
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

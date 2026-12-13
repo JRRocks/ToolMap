@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.12.2] Rien n'est publié depuis une branche privée
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `b5a3c341`. Commit de cette entrée.
+- **Objectif** : les workflows de données respectent ADR-124 : sur une branche qui porte `.conception-privee`, le fichier reste dans les artefacts du run, sans release.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : `donnees-anfr.yml` et `donnees-arcep.yml` : étape « Keep the file of a private branch in the artifacts » (artefacts `donnees-anfr` et `donnees-arcep`, 7 jours), publication seulement sans `.conception-privee` ; ADR-172 et ADR-173 précisés. Le run « Données ANFR » 49116139549 a lu les 808 835 lignes de l'observatoire (18 min) : 719 277 émetteurs gardés, 66 942 supports, 3 464 441 octets ; sa publication a été refusée (HTTP 403), d'où ce changement.
+- **Écarts (dans le rapport)** : 3,46 Mo au lieu de 3 Mo au plus ; la première release attend la fusion du travail.
+- **Décisions (ADR)** : ADR-172 et ADR-173 précisés.
+- **Tests / vérifications** : YAML relu (`yaml.safe_load`) ; aucune source de l'application changée depuis le build vert 0.4.509.
+- **Problèmes / dette technique** : aucune.
+- **Prochaine étape recommandée** : relire le nouveau run « Données ANFR » (artefact) et le run « Données ARCEP », puis le rapport § 21.4.
+
+---
+
 ## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.12.7] Les tuiles de l'ARCEP d'une zone, téléchargées par plages
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `69bd6b9c`. Commit de cette entrée.
 - **Objectif** : télécharger l'index du trimestre de l'ARCEP, puis les tuiles d'une zone par des requêtes `Range` sur la release, et les garder sur le téléphone.
