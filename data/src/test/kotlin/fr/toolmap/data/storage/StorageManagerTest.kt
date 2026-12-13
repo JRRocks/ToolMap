@@ -11,6 +11,7 @@ import fr.toolmap.data.tiles.MbTilesFile
 import fr.toolmap.data.tiles.MbTilesStore
 import fr.toolmap.data.tiles.StoredTile
 import fr.toolmap.data.tiles.TileKey
+import fr.toolmap.data.tiles.TileSet
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -147,6 +148,68 @@ class StorageManagerTest {
         val removed = manager.purgeArea("osm", everything, 5..5)
         assertEquals(10, removed)
         assertEquals(0L, store.fileFor("osm").tileCount())
+    }
+
+    @Test
+    fun `a zone is counted then erased with its progress, and the file compacted when there is room`() {
+        fill("osm", 5, 0..9)
+        fill("osm", 6, 0..3)
+        // The north-west quarter of the world at zoom 5: columns and rows 0 to 15 hold all ten tiles of the diagonal.
+        val quarter = Bounds(-180.0, 0.0, 0.0, 85.0)
+        assertEquals(setOf(5, 6), manager.storedZooms("osm"))
+        val figures = manager.areaFigures("osm", quarter, 5..5)
+        assertEquals(10L, figures.tiles)
+        assertEquals((0..9).sumOf { png.size + 1 }.toLong(), figures.bytes)
+        val steps = mutableListOf<Pair<Int, Int>>()
+        var compacting = false
+        val outcome =
+            manager.purgeArea("osm", quarter, 5..5, { done, total -> steps += done to total }, { compacting = true })
+        assertEquals(PurgeOutcome(10, figures.bytes, compacted = true), outcome)
+        assertTrue(compacting)
+        assertEquals(0 to 10, steps.first())
+        assertEquals(10 to 10, steps.last())
+        // Several bands of columns, so several steps between.
+        assertTrue(steps.size > 2)
+        // The tiles of zoom 6 stay.
+        assertEquals(4L, store.fileFor("osm").tileCount())
+    }
+
+    @Test
+    fun `without room for its copy the file is not compacted`() {
+        fill("osm", 5, 0..3)
+        var compacting = false
+        val outcome =
+            manager.purgeArea(
+                "osm",
+                Bounds(-180.0, -85.0, 180.0, 85.0),
+                5..5,
+                { _, _ -> },
+                { compacting = true },
+                freeBytes = { 0L },
+            )
+        assertEquals(4, outcome.removed)
+        assertFalse(outcome.compacted)
+        assertFalse(compacting)
+    }
+
+    @Test
+    fun `a list of tiles is erased and the others stay`() {
+        fill("osm", 7, 0..4)
+        val outcome =
+            manager.purgeTiles(
+                "osm",
+                mapOf(7 to listOf(TileSet.pack(1, 1), TileSet.pack(3, 3), TileSet.pack(100, 100))),
+                { _, _ -> },
+            )
+        assertEquals(2, outcome.removed)
+        assertEquals((png.size + 1) * 2L, outcome.bytes)
+        assertEquals(3L, store.fileFor("osm").tileCount())
+    }
+
+    @Test
+    fun `a storage that does not exist counts and erases nothing`() {
+        assertEquals(AreaFigures.NONE, manager.areaFigures("none", Bounds(0.0, 0.0, 1.0, 1.0), 0..18))
+        assertEquals(PurgeOutcome.NONE, manager.purgeArea("none", Bounds(0.0, 0.0, 1.0, 1.0), 0..18, { _, _ -> }))
     }
 
     @Test

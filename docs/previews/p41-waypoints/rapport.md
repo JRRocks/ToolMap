@@ -1635,3 +1635,41 @@ d'un waypoint nouveau attend « Enregistrer », comme c'était codé : l'écart 
   assembleDebug` vert.
 - À essayer sur l'émulateur (session maître) : tourner le cône d'un doigt, toucher « Réglée à la main » ; capteurs
   virtuels en précision basse : ligne jaune ; visionneuse ▸ ⋮ ▸ Régler la direction.
+
+### P41.15.2 — Effacer une zone depuis le stockage
+
+- « Stockage hors ligne », ⋮ d'une carte : « Effacer une zone… » entre « Effacer les tuiles de plus de 30 j » et « Tout
+  effacer ». La carte s'ouvre avec le cadre d'« Enregistrer une zone » (mêmes poignées, extérieur voilé) et la feuille
+  « Effacer une zone » : poids en grand, place libre, « 36 tuiles à effacer » (recompté quand le cadre bouge), « Zooms
+  13 à 17 » sur un curseur à deux bouts (par défaut du premier zoom stocké où le cadre couvre 2 × 2 tuiles jusqu'au
+  plus grand zoom stocké, `PurgeZooms`), « Cartes » pliée (les stockages qui ont des tuiles dans le cadre, celui d'où
+  l'on vient coché ; un stockage partagé le dit), « Effacer la zone » en pétrole.
+- Confirmation « OpenStreetMap » · « Effacer 36 tuiles (1,0 Mo) de « OpenStreetMap » dans le cadre, zooms 13 à 17 ?
+  Elles ne seront plus disponibles hors ligne. », plus « Les 2 cartes qui partagent ces tuiles les perdent aussi. »
+  pour un stockage partagé ; Annuler · Confirmer.
+- L'effacement tourne dans un `CoroutineWorker` (`TilePurgeWorker`) : bande de 4 colonnes de tuiles par transaction,
+  le bouton devient la progression (« Effacement… 24 sur 36 tuiles », qui se remplit), puis « Compactage du
+  fichier… » (barre sans fin) ; sans place libre au moins égale au fichier, le compactage est sauté. Un téléchargement
+  en cours dans le même stockage est mis en pause, puis repris. Fin : retour au stockage, « Tuiles effacées : 36 ·
+  1,0 Mo libérés » (ou « … · La place sera rendue au prochain compactage »).
+- Rendus `code/purge-sheet.png`, `code/purge-sheet-unfolded.png`, `code/purge-erasing.png`,
+  `code/purge-compacting.png`, `code/purge-confirmation.png`, `code/purge-confirmation-shared.png` à côté de
+  `img/12-purge-A.png`, `img/12-purge-effacement.png`, `img/12-purge-compactage.png`, `img/12-purge-confirmation.png` :
+  conformes (la carte du rendu est un fond uni).
+- Vérifié : `PurgeZoomsTest` (2 × 2 tuiles, zooms stockés, cadre minuscule), `StorageManagerTest` (compte et poids
+  d'un cadre, effacement avec sa progression, compactage sauté sans place, liste de tuiles, stockage absent),
+  `PurgeAreaRenderTest` (zooms par défaut, compte, carte voisine proposée non cochée, moins de zooms, rien de coché),
+  `StorageScreenTest` (place de « Effacer une zone… » dans le menu, stockage transmis), `./gradlew check
+  assembleDebug` vert.
+- Écarts, faits ainsi en attendant :
+  - Le cadre s'ouvre sur la vue de la carte, comme « Enregistrer une zone » (la spec ne dit pas où) : on va vers la
+    zone avant de régler le cadre.
+  - « Cartes » liste des stockages (une ligne par fichier de tuiles, nommée par les cartes qui le montrent), comme
+    l'écran du stockage.
+  - Si la feuille est fermée pendant l'effacement, il continue ; le message attend l'écran du stockage.
+  - Pas de notification pendant l'effacement (la spec n'en montre pas).
+- `MapScreen` dépassait la taille maximale d'une méthode Java : la feuille « Enregistrer une zone » et la liste de
+  la fenêtre « Quitter » sont sorties dans leurs propres fonctions (aucun changement visible).
+- À essayer sur l'émulateur (session maître) : une zone enregistrée, Stockage ▸ ⋮ ▸ Effacer une zone…, déplacer le
+  cadre (le compte suit), régler les zooms, Effacer la zone ▸ Confirmer : progression, compactage, retour au stockage
+  et son message ; la carte n'affiche plus ces tuiles hors ligne.

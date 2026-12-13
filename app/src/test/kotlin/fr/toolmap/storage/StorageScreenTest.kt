@@ -41,6 +41,7 @@ class StorageScreenTest {
     private val app = RuntimeEnvironment.getApplication()
     private lateinit var vm: StorageViewModel
     private var zoneAsked = 0
+    private val purgeAsked = mutableListOf<String>()
 
     @After
     fun tearDown() {
@@ -57,9 +58,22 @@ class StorageScreenTest {
             for (x in 0 until 20) store.put(TileKey("ign-maps", 14, x, x), StoredTile(png, "image/png", 1L))
             for (x in 0 until 5) store.put(TileKey("osm", 12, x, x), StoredTile(png, "image/png", 1L))
         }
-        vm = StorageViewModel(app, StorageManager(store, repository), repository)
+        vm =
+            StorageViewModel(
+                app,
+                StorageManager(store, repository),
+                repository,
+                TilePurgeScheduler {
+                    error("no WorkManager")
+                },
+            )
         rule.setContent {
-            ToolMapTheme { StorageScreen(vm = vm, onBack = {}, onSelectZone = { zoneAsked++ }) }
+            ToolMapTheme {
+                StorageScreen(vm = vm, onBack = {}, onSelectZone = { zoneAsked++ }, onPurgeArea = {
+                    purgeAsked +=
+                        it
+                })
+            }
         }
         val end = System.currentTimeMillis() + 10_000
         while (vm.state.value.busy || vm.state.value.spaceTotal == 0L) {
@@ -87,5 +101,16 @@ class StorageScreenTest {
         rule.onNodeWithText("Aucune tuile stockée pour l'instant.").assertExists()
         rule.onNodeWithText("Sélectionner et enregistrer une zone").performClick()
         assertEquals(1, zoneAsked)
+    }
+
+    @Test
+    fun `the menu of a map offers to erase a zone of its storage, between the old tiles and all of them`() {
+        setContent(tiles = true)
+        rule.onNodeWithContentDescription("Actions sur « OpenStreetMap »").performClick()
+        val top = { text: String -> rule.onNodeWithText(text).fetchSemanticsNode().boundsInRoot.top }
+        assertEquals(true, top("Effacer les tuiles de plus de 30 j") < top("Effacer une zone…"))
+        assertEquals(true, top("Effacer une zone…") < top("Tout effacer"))
+        rule.onNodeWithText("Effacer une zone…").performClick()
+        assertEquals(store.storageIdsOf("osm").toList(), purgeAsked)
     }
 }

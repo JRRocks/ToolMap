@@ -26,6 +26,7 @@ import fr.toolmap.maps.MapsPanelFixture
 import fr.toolmap.maps.SaveAreaPanel
 import fr.toolmap.storage.StorageScreen
 import fr.toolmap.storage.StorageViewModel
+import fr.toolmap.storage.TilePurgeScheduler
 import fr.toolmap.testing.stopTurningLooper
 import fr.toolmap.ui.theme.ToolMapTheme
 import org.junit.After
@@ -155,7 +156,13 @@ class OfflineRenderTest {
         for ((id, tiles) in listOf("ign-maps" to 60, "ign-scan25" to 30, "opentopomap" to 20, "osm" to 8)) {
             for (x in 0 until tiles) store.put(TileKey(id, 14, x, x), StoredTile(png, "image/png", 1L))
         }
-        val vm = StorageViewModel(app, StorageManager(store, fixture.repository), fixture.repository)
+        val vm =
+            StorageViewModel(
+                app,
+                StorageManager(store, fixture.repository),
+                fixture.repository,
+                TilePurgeScheduler { error("no WorkManager") },
+            )
         closing += {
             vm.stopTurningLooper()
             store.close()

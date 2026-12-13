@@ -83,7 +83,8 @@ class DownloadScheduler
 
         private fun workName(jobId: String) = "zone-$jobId"
 
-        private companion object {
-            val ACTIVE = setOf(ZoneStatus.QUEUED, ZoneStatus.RUNNING, ZoneStatus.INTERRUPTED)
+        companion object {
+            /** The jobs that run or will run again by themselves (paused by an erasing of their tiles, P41.15.2). */
+            internal val ACTIVE = setOf(ZoneStatus.QUEUED, ZoneStatus.RUNNING, ZoneStatus.INTERRUPTED)
         }
     }

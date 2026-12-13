@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- « Effacer une zone » et « Effacer ses tuiles » (P41.15.2, P41.15.3 ; docs/specs/library-create-purge.md § 2) -->
+<resources>
+  <string name="storage_purge_area">Effacer une zone…</string>
+  <string name="purge_band">Effacer une zone</string>
+  <string name="purge_to_erase">%1$s à effacer</string>
+  <string name="purge_counting">Calcul…</string>
+  <string name="purge_nothing">Aucune tuile stockée dans le cadre à ces zooms</string>
+  <string name="purge_zooms">Zooms</string>
+  <string name="purge_zoom_range">%1$d à %2$d</string>
+  <string name="purge_erase">Effacer la zone</string>
+  <string name="purge_erasing">Effacement… %1$d sur %2$d tuiles</string>
+  <string name="purge_compacting">Compactage du fichier…</string>
+  <string name="purge_close">Quitter l\'effacement de zone</string>
+  <string name="purge_row">%1$s · %2$s</string>
+  <string name="purge_row_none">Aucune tuile dans le cadre</string>
+  <string name="purge_confirm">Effacer %1$s (%2$s) de %3$s dans le cadre, zooms %4$d à %5$d ? Elles ne seront plus disponibles hors ligne.</string>
+  <plurals name="purge_confirm_shared">
+    <item quantity="one">La carte qui partage ces tuiles les perd aussi.</item>
+    <item quantity="many">Les %1$d cartes qui partagent ces tuiles les perdent aussi.</item>
+    <item quantity="other">Les %1$d cartes qui partagent ces tuiles les perdent aussi.</item>
+  </plurals>
+  <string name="purge_help_text">Déplacez les quatre poignées pour entourer la zone à effacer, réglez les zooms, puis touchez « Cartes » pour cocher les cartes. Seules les tuiles déjà stockées dans le cadre sont effacées ; aux petits zooms, une tuile déborde largement du cadre : elle est gardée. L\'effacement continue si vous fermez la feuille.</string>
+  <string name="storage_purged_freed">Tuiles effacées : %1$d · %2$s libérés</string>
+  <string name="storage_purged_later">Tuiles effacées : %1$d · La place sera rendue au prochain compactage</string>
+</resources>

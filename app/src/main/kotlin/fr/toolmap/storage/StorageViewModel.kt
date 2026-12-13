@@ -15,6 +15,7 @@ import fr.toolmap.data.sources.SourceRepository
 import fr.toolmap.data.storage.ImportTarget
 import fr.toolmap.data.storage.PackageException
 import fr.toolmap.data.storage.PackageInfo
+import fr.toolmap.data.storage.PurgeOutcome
 import fr.toolmap.data.storage.SourceUsage
 import fr.toolmap.data.storage.StagedPackage
 import fr.toolmap.data.storage.StorageManager
@@ -52,6 +53,11 @@ sealed interface StorageMessage {
         val count: Int,
     ) : StorageMessage
 
+    /** A zone erased (P41.15.2): « Tuiles effacées : 36 · 1,0 Mo libérés », or the place given back later. */
+    data class PurgedArea(
+        val outcome: PurgeOutcome,
+    ) : StorageMessage
+
     data object MapDeleted : StorageMessage
 
     data class Refused(
@@ -81,6 +87,7 @@ class StorageViewModel
         @ApplicationContext private val context: Context,
         private val manager: StorageManager,
         private val repository: SourceRepository,
+        purges: TilePurgeScheduler,
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(StorageUiState())
         val state: StateFlow<StorageUiState> = mutableState.asStateFlow()
@@ -90,6 +97,12 @@ class StorageViewModel
 
         init {
             refresh()
+            // An erasing of a zone finished, the sheet closed or not: the list and its message (P41.15.2).
+            viewModelScope.launch {
+                purges.results.collect { outcome ->
+                    launchBusy { StorageMessage.PurgedArea(outcome) }
+                }
+            }
         }
 
         fun refresh() {

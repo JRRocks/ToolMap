@@ -20,6 +20,23 @@
 
 ---
 
+## 2026-12-13 — Session 129 (suite) — [P41.15.2] Stockage : effacer les tuiles d'une zone
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : effacer les tuiles stockées dans un cadre choisi sur la carte, depuis l'écran du stockage.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - « Effacer une zone… » dans le ⋮ d'une carte du stockage ; cadre d'« Enregistrer une zone » sur la carte.
+  - Feuille « Effacer une zone » : poids, « N tuiles à effacer », zooms à deux bouts (2 × 2 tuiles par défaut), cartes.
+  - Confirmation, effacement en arrière-plan avec sa progression, compactage si la place le permet.
+  - Téléchargement du même stockage mis en pause puis repris ; retour au stockage avec « Tuiles effacées : N · X libérés ».
+- **Aperçus validés** : `11-stockage-menu.png`, `12-purge-A.png`, `12-purge-confirmation.png`, `12-purge-effacement.png`, `12-purge-compactage.png`, `12-purge-fin.png` (2026-12-09) ; rendus `code/purge-*.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `PurgeZoomsTest`, `StorageManagerTest`, `PurgeAreaRenderTest`, `StorageScreenTest` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : `MapScreen` au bord de la taille maximale d'une méthode Java ; deux blocs sortis en fonctions.
+- **Prochaine étape recommandée** : P41.15.3 (« Effacer ses tuiles » d'un téléchargement).
+
+---
+
 ## 2026-12-13 — Session 129 (suite) — [P41.14.3] Direction de la photo : réglée à la main, boussole à calibrer, lue dans la photo
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : coder les trois états de « Direction de la photo » validés par l'utilisateur.

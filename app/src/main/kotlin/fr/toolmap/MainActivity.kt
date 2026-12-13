@@ -616,6 +616,10 @@ class MainActivity : ComponentActivity() {
                                                     mapsViewModel.askSaveArea()
                                                     toMap()
                                                 },
+                                                onPurgeArea = { storageId ->
+                                                    mapsViewModel.purge.ask(storageId)
+                                                    toMap()
+                                                },
                                             )
                                         }
 

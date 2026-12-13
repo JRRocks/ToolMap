@@ -95,6 +95,7 @@ import fr.toolmap.BuildConfig
 import fr.toolmap.R
 import fr.toolmap.about.HelpSection
 import fr.toolmap.alert.AlertController
+import fr.toolmap.alert.AlertUi
 import fr.toolmap.alert.FollowHud
 import fr.toolmap.alert.WatchDialog
 import fr.toolmap.altitude.AltitudeController
@@ -169,6 +170,9 @@ import fr.toolmap.maps.MapsPage
 import fr.toolmap.maps.MapsRootActions
 import fr.toolmap.maps.MapsRootPanel
 import fr.toolmap.maps.MapsViewModel
+import fr.toolmap.maps.PurgeAreaPanel
+import fr.toolmap.maps.PurgeAreaUi
+import fr.toolmap.maps.PurgeConfirmDialog
 import fr.toolmap.maps.SaveAreaOverlay
 import fr.toolmap.maps.SaveAreaPanel
 import fr.toolmap.maps.SaveAreaUi
@@ -206,11 +210,13 @@ import fr.toolmap.print.pageCorners
 import fr.toolmap.record.RecordStartDialog
 import fr.toolmap.record.RecordingChip
 import fr.toolmap.record.RecordingRecoveryDialog
+import fr.toolmap.record.RecordingUi
 import fr.toolmap.record.RecordingViewModel
 import fr.toolmap.record.SatelliteCount
 import fr.toolmap.record.labelRes
 import fr.toolmap.share.MemberSheet
 import fr.toolmap.share.ShareHud
+import fr.toolmap.share.ShareUi
 import fr.toolmap.share.ShareViewModel
 import fr.toolmap.share.serverUp
 import fr.toolmap.sketch.SketchLayers
@@ -414,6 +420,10 @@ fun MapScreen(
     val saveArea by maps.area.collectAsStateWithLifecycle()
     var showAreaHelp by remember { mutableStateOf(false) }
     var saveAreaPanelHeight by remember { mutableIntStateOf(0) }
+    // « Effacer une zone » (P41.15.2): the frame of « Enregistrer une zone » over the map, its own sheet.
+    val purgeArea by maps.purge.ui.collectAsStateWithLifecycle()
+    var purgePanelHeight by remember { mutableIntStateOf(0) }
+    val zoneMode = mapsPage == MapsPage.SAVE_AREA || purgeArea != null
     val conditionsLayerId by maps.conditionsLayer.collectAsStateWithLifecycle()
     val conditionsLayer = conditionsLayerId?.let { state.stack[it] }?.takeIf { mapsPage == MapsPage.CONDITIONS }
     var conditionsPanelHeight by remember { mutableIntStateOf(0) }
@@ -478,6 +488,10 @@ fun MapScreen(
         when {
             mapsPage == MapsPage.SAVE_AREA -> {
                 with(density) { saveAreaPanelHeight.toDp() }
+            }
+
+            purgeArea != null -> {
+                with(density) { purgePanelHeight.toDp() }
             }
 
             directionPhoto != null -> {
@@ -816,6 +830,7 @@ fun MapScreen(
         }
     }
     BackHandler(enabled = mapsPage == MapsPage.SAVE_AREA) { maps.close() }
+    BackHandler(enabled = purgeArea != null) { maps.purge.close() }
     BackHandler(enabled = directionPhoto != null) { directionPhoto?.let(photos::closeDirection) }
     // Back from the conditions comes back to the maps panel, the line of the layer still unfolded (P29.3).
     BackHandler(enabled = mapsPage == MapsPage.CONDITIONS) { maps.closeConditions() }
@@ -1162,7 +1177,7 @@ fun MapScreen(
     // The quick menu of the centre point works where the map is only looked at: not while drawing, measuring,
     // printing, saving an area, or while the screen is locked.
     val pointMenuAllowed =
-        !locked && !drawUi.active && !measureUi.active && !printUi.active && mapsPage != MapsPage.SAVE_AREA &&
+        !locked && !drawUi.active && !measureUi.active && !printUi.active && !zoneMode &&
             directionPhoto == null
     val pointShareTitle = stringResource(R.string.point_share)
     val pointCopiedText = stringResource(R.string.point_copied)
@@ -1333,7 +1348,7 @@ fun MapScreen(
         enabled =
             appSettings.confirmExit && !exitAsked && !showMenu && !showPositioning && !showTracks && !showSketches &&
                 !sketchUi.active &&
-                !printUi.active && mapsPage != MapsPage.SAVE_AREA && mapsPage != MapsPage.ROOT &&
+                !printUi.active && !zoneMode && mapsPage != MapsPage.ROOT &&
                 mapsPage != MapsPage.CONDITIONS && !locked &&
                 !chromeHidden && directionPhoto == null &&
                 !drawUi.active && !measureUi.active,
@@ -1341,60 +1356,7 @@ fun MapScreen(
     if (exitAsked) {
         val activity = context as? Activity
         // Built only while the dialog shows: its figures change with each fix of a recording (P36 review).
-        // What the exit dialog names, with the figures and the stop button of ToolMap's notification (P29.2).
-        val runningServices =
-            buildList {
-                if (recordingOn) {
-                    val paused = (recordingUi.phase == RecorderState.PAUSED)
-                    add(
-                        RunningService(
-                            if (paused) RunningService.Kind.RECORDING_PAUSED else RunningService.Kind.RECORDING,
-                            stringResource(if (paused) R.string.exit_recording_paused else R.string.exit_recording),
-                            TrackFormat.duration(recordingUi.live.elapsedMillis) + " · " +
-                                formats.distance(recordingUi.live.distanceMeters),
-                            stringResource(R.string.background_stop_recording),
-                        ),
-                    )
-                }
-                if (shareUi.sharing) {
-                    val linked = shareUi.others.count { it.status == MemberStatus.DIRECT }
-                    add(
-                        RunningService(
-                            RunningService.Kind.SHARING,
-                            stringResource(R.string.exit_sharing),
-                            pluralStringResource(R.plurals.share_notification_members, linked, linked),
-                            stringResource(R.string.background_stop_sharing),
-                        ),
-                    )
-                }
-                val follow = alertUi.follow
-                if (follow != null) {
-                    val name = follow.name ?: stringResource(R.string.tracks_unnamed)
-                    add(
-                        RunningService(
-                            RunningService.Kind.ALERTS,
-                            stringResource(R.string.exit_following),
-                            follow.status?.let {
-                                stringResource(R.string.exit_following_left, name, formats.distance(it.remainingMeters))
-                            } ?: name,
-                            stringResource(R.string.background_stop_following),
-                        ),
-                    )
-                } else if (alertUi.watches.isNotEmpty()) {
-                    add(
-                        RunningService(
-                            RunningService.Kind.ALERTS,
-                            stringResource(R.string.exit_alerts),
-                            pluralStringResource(
-                                R.plurals.alert_service_watching,
-                                alertUi.watches.size,
-                                alertUi.watches.size,
-                            ),
-                            stringResource(R.string.background_stop_alerts),
-                        ),
-                    )
-                }
-            }
+        val runningServices = runningServices(recordingUi, shareUi, alertUi)
         ExitDialog(running = runningServices, onExit = { activity?.finish() }, onDismiss = { exitAsked = false })
     }
 
@@ -1544,6 +1506,11 @@ fun MapScreen(
                 },
             )
         }
+    PurgeAreaEffects(maps, controller.isReady && rootSize.width > 0, purgeArea != null, onOpenStorage) {
+        val boxesEnd = if (boxesShown) infoBoxesEnd else IntOffset.Zero
+        val free = ChromePlacement.freeOfBoxes(rootSize.width, rootSize.height, boxesEnd.x, boxesEnd.y)
+        controller.screenArea(free.left, free.top, free.right, free.bottom) ?: controller.visibleArea()
+    }
     // « Sélectionner une zone » of an empty « Cartes hors ligne » screen: start the selection once the map is laid out.
     val saveAreaAsked by maps.saveAreaAsked.collectAsStateWithLifecycle()
     LaunchedEffect(saveAreaAsked, controller.isReady, rootSize) {
@@ -1649,7 +1616,7 @@ fun MapScreen(
             },
         )
         val figureLines = gridPlan?.figureLines.orEmpty()
-        if (figureLines.isNotEmpty() && !framing && mapsPage != MapsPage.SAVE_AREA) {
+        if (figureLines.isNotEmpty() && !framing && !zoneMode) {
             // The boxes, the bar and the buttons are measured in the root; the map view starts at rootTop.
             val shift = Offset(0f, -rootTop.toFloat())
             val leftZoomShown = chromeShown && appSettings.canvas.zoomButtons && appSettings.canvas.menusLeftHanded
@@ -1754,6 +1721,7 @@ fun MapScreen(
         saveArea?.takeIf { mapsPage == MapsPage.SAVE_AREA }?.let { area ->
             SaveAreaLayer(controller, area, maps, handles = false)
         }
+        purgeArea?.let { area -> PurgeAreaLayer(controller, area, maps, handles = false) }
 
         Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
             // The parts of the map push each other instead of covering each other (V2, MapChromeLayout).
@@ -1886,7 +1854,7 @@ fun MapScreen(
                         framing -> {}
 
                         // A framing too (P29.7, « Poids »): the bar comes back with ✕ or Back.
-                        mapsPage == MapsPage.SAVE_AREA -> {}
+                        zoneMode -> {}
 
                         // « Direction de la photo » is a tool on the map like « Enregistrer une zone » (§ 5).
                         directionPhoto != null -> {}
@@ -1977,6 +1945,7 @@ fun MapScreen(
         saveArea?.takeIf { mapsPage == MapsPage.SAVE_AREA }?.let { area ->
             SaveAreaLayer(controller, area, maps, shade = false)
         }
+        purgeArea?.let { area -> PurgeAreaLayer(controller, area, maps, shade = false) }
         if (showMenu) {
             Box(
                 modifier =
@@ -2174,42 +2143,28 @@ fun MapScreen(
             }
         }
         saveArea?.takeIf { mapsPage == MapsPage.SAVE_AREA }?.let { area ->
-            SaveAreaPanel(
-                ui = area,
-                currentTileZoom = liveTileZoom,
-                maps = maps,
-                onSave = {
-                    val name =
-                        area.corridor?.let { resources.getString(R.string.sa_job_corridor, it.name) }
-                            ?: resources.getString(R.string.sa_job_name, NameDates.format(System.currentTimeMillis()))
-                    when (maps.saveArea(name)) {
-                        null -> {
-                            val ready = area.estimate as? ZoneEstimate.Ready
-                            vm.notify(
-                                R.string.sa_started,
-                                tilesText(resources, ready?.missing ?: 0L),
-                                formatBytes(ready?.bytes ?: 0L),
-                            )
-                            maps.close()
-                        }
-
-                        SaveRefusal.OFFLINE -> {
-                            vm.notify(R.string.download_offline_warning)
-                        }
-
-                        SaveRefusal.NOTHING -> {
-                            vm.notify(R.string.sa_no_maps)
-                        }
-                    }
-                },
-                onClose = maps::close,
+            SaveAreaSheet(
+                area,
+                liveTileZoom,
+                maps,
+                vm,
                 onHelp = { showAreaHelp = true },
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomCenter)
-                        .windowInsetsPadding(
-                            WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
-                        ).onSizeChanged { saveAreaPanelHeight = it.height },
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(
+                        WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                    ).onSizeChanged { saveAreaPanelHeight = it.height },
+            )
+        }
+        purgeArea?.let { area ->
+            PurgeAreaSheet(
+                maps,
+                area,
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .windowInsetsPadding(
+                        WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                    ).onSizeChanged { purgePanelHeight = it.height },
             )
         }
         PhotoMapLayers(
@@ -2789,6 +2744,204 @@ private fun SaveAreaLayer(
         onDrag = maps::dragCorner,
         shade = shade,
         handles = handles,
+    )
+}
+
+/** What the exit dialog names, with the figures and the stop button of ToolMap's notification (P29.2). */
+@Composable
+private fun runningServices(
+    recordingUi: RecordingUi,
+    shareUi: ShareUi,
+    alertUi: AlertUi,
+): List<RunningService> {
+    val formats = LocalFormats.current
+    val recordingOn = recordingUi.phase != RecorderState.IDLE
+    return buildList {
+        if (recordingOn) {
+            val paused = (recordingUi.phase == RecorderState.PAUSED)
+            add(
+                RunningService(
+                    if (paused) RunningService.Kind.RECORDING_PAUSED else RunningService.Kind.RECORDING,
+                    stringResource(if (paused) R.string.exit_recording_paused else R.string.exit_recording),
+                    TrackFormat.duration(recordingUi.live.elapsedMillis) + " · " +
+                        formats.distance(recordingUi.live.distanceMeters),
+                    stringResource(R.string.background_stop_recording),
+                ),
+            )
+        }
+        if (shareUi.sharing) {
+            val linked = shareUi.others.count { it.status == MemberStatus.DIRECT }
+            add(
+                RunningService(
+                    RunningService.Kind.SHARING,
+                    stringResource(R.string.exit_sharing),
+                    pluralStringResource(R.plurals.share_notification_members, linked, linked),
+                    stringResource(R.string.background_stop_sharing),
+                ),
+            )
+        }
+        val follow = alertUi.follow
+        if (follow != null) {
+            val name = follow.name ?: stringResource(R.string.tracks_unnamed)
+            add(
+                RunningService(
+                    RunningService.Kind.ALERTS,
+                    stringResource(R.string.exit_following),
+                    follow.status?.let {
+                        stringResource(R.string.exit_following_left, name, formats.distance(it.remainingMeters))
+                    } ?: name,
+                    stringResource(R.string.background_stop_following),
+                ),
+            )
+        } else if (alertUi.watches.isNotEmpty()) {
+            add(
+                RunningService(
+                    RunningService.Kind.ALERTS,
+                    stringResource(R.string.exit_alerts),
+                    pluralStringResource(
+                        R.plurals.alert_service_watching,
+                        alertUi.watches.size,
+                        alertUi.watches.size,
+                    ),
+                    stringResource(R.string.background_stop_alerts),
+                ),
+            )
+        }
+    }
+}
+
+/** The sheet of « Enregistrer une zone »: « Enregistrer la zone » queues the download and says so. */
+@Composable
+private fun SaveAreaSheet(
+    area: SaveAreaUi,
+    liveTileZoom: Double,
+    maps: MapsViewModel,
+    vm: MapViewModel,
+    onHelp: () -> Unit,
+    modifier: Modifier,
+) {
+    val resources = LocalResources.current
+    SaveAreaPanel(
+        ui = area,
+        currentTileZoom = liveTileZoom,
+        maps = maps,
+        onSave = {
+            val name =
+                area.corridor?.let { resources.getString(R.string.sa_job_corridor, it.name) }
+                    ?: resources.getString(R.string.sa_job_name, NameDates.format(System.currentTimeMillis()))
+            when (maps.saveArea(name)) {
+                null -> {
+                    val ready = area.estimate as? ZoneEstimate.Ready
+                    vm.notify(
+                        R.string.sa_started,
+                        tilesText(resources, ready?.missing ?: 0L),
+                        formatBytes(ready?.bytes ?: 0L),
+                    )
+                    maps.close()
+                }
+
+                SaveRefusal.OFFLINE -> {
+                    vm.notify(R.string.download_offline_warning)
+                }
+
+                SaveRefusal.NOTHING -> {
+                    vm.notify(R.string.sa_no_maps)
+                }
+            }
+        },
+        onClose = maps::close,
+        onHelp = onHelp,
+        modifier = modifier,
+    )
+}
+
+/**
+ * « Effacer une zone… » of the storage screen: the frame opens once the map is laid out ([ready]), over [visible], as for
+ * a save; the erasing done, back to the storage screen, which says what was erased (§ 2, `12-purge-fin.png`).
+ */
+@Composable
+private fun PurgeAreaEffects(
+    maps: MapsViewModel,
+    ready: Boolean,
+    open: Boolean,
+    onOpenStorage: () -> Unit,
+    visible: () -> ZoneShape.Rectangle?,
+) {
+    val asked by maps.purge.asked.collectAsStateWithLifecycle()
+    val latestVisible by rememberUpdatedState(visible)
+    LaunchedEffect(asked, ready) {
+        if (asked != null && ready) {
+            maps.close()
+            latestVisible()?.let { maps.purge.open(it) }
+            maps.refreshStorage()
+        }
+    }
+    val latestOpen by rememberUpdatedState(open)
+    val latestOnOpenStorage by rememberUpdatedState(onOpenStorage)
+    LaunchedEffect(maps) {
+        maps.purge.results.collect {
+            if (latestOpen) {
+                maps.purge.close()
+                latestOnOpenStorage()
+            }
+        }
+    }
+}
+
+/** The sheet of « Effacer une zone », its confirmation and its help. */
+@Composable
+private fun PurgeAreaSheet(
+    maps: MapsViewModel,
+    area: PurgeAreaUi,
+    modifier: Modifier,
+) {
+    val figures by maps.storageFigures.collectAsStateWithLifecycle()
+    var confirm by remember { mutableStateOf(false) }
+    var help by remember { mutableStateOf(false) }
+    PurgeAreaPanel(
+        ui = area,
+        freeBytes = figures?.freeBytes,
+        onZooms = maps.purge::setZooms,
+        onChecked = maps.purge::setChecked,
+        onErase = { confirm = true },
+        onClose = maps.purge::close,
+        onHelp = { help = true },
+        modifier = modifier,
+    )
+    if (confirm) {
+        PurgeConfirmDialog(
+            ui = area,
+            onDismiss = { confirm = false },
+            onConfirm = {
+                confirm = false
+                maps.purge.erase()
+            },
+        )
+    }
+    if (help) {
+        HelpDialog(stringResource(R.string.purge_help_text), title = stringResource(R.string.purge_band)) {
+            help = false
+        }
+    }
+}
+
+/** The frame of « Effacer une zone » (P41.15.2): the same overlay and handles as a save. */
+@Composable
+private fun PurgeAreaLayer(
+    controller: MapController,
+    area: PurgeAreaUi,
+    maps: MapsViewModel,
+    shade: Boolean = true,
+    handles: Boolean = true,
+) {
+    SaveAreaOverlay(
+        selection = area.selection,
+        camera = controller.liveCamera,
+        project = controller::latLonToScreen,
+        unproject = controller::screenToLatLon,
+        onDrag = maps.purge::dragCorner,
+        shade = shade,
+        handles = handles && area.progress == null,
     )
 }
 

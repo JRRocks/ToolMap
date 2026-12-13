@@ -24,6 +24,7 @@ import fr.toolmap.data.tiles.StoredTile
 import fr.toolmap.data.tiles.TileEntry
 import fr.toolmap.download.ZoneEstimate
 import fr.toolmap.download.ZoneEstimator
+import fr.toolmap.storage.TilePurgeScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -103,6 +104,7 @@ class MapsViewModelTest {
                 thumbnails = MapThumbnails(OkHttpClient(), repository),
                 settingsStore = settings,
                 jobStore = ZoneJobStore(File(root, "jobs")),
+                purges = TilePurgeScheduler { error("no WorkManager in this test") },
             )
     }
 
