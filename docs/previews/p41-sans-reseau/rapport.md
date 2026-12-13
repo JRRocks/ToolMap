@@ -1186,3 +1186,63 @@ Plus aucune question n'est ouverte. Non vérifié, comme au § 19 : la place des
 le code.
 
 Conception prête, choix reçus
+
+## 21. Code, 2026-12-13 (session de codage « sans réseau »)
+
+Branche `claude/sleepy-edison-ss1iyy`, versions 0.4.801 à 0.4.810. Détail et commandes : `docs/JOURNAL.md`, entrées
+« Session P41 « sans réseau » (code…) » du 2026-12-13.
+
+Ce qui marche (CI verte, contrôle sur émulateur compris, au commit `9164518`, puis `45ad9d8` pour P41.9.4 et P41.9.5) :
+- **P41.10.1 à P41.10.3** : les positions sont trouvées dans un texte (liens Google Maps, Apple Plans, OpenStreetMap,
+  `geo:`, page ToolMap, degrés décimaux, degrés minutes secondes, UTM, MGRS, Plus Codes complets), en recherche aussi
+  (« Coller une position »), et un waypoint se remplit d'un texte collé.
+- **P41.10.4 et P41.10.5** : « Ouvrir avec » d'un lien `geo:`, le bouton de la page ToolMap, « Partager » d'un texte
+  (« Voir la position ») et le texte sélectionné (« Voir dans ToolMap ») ouvrent la carte et la fiche « Position
+  reçue » (`a4-3a`), la liste de plusieurs positions (`a4-4a`) ou « Aucune position dans ce texte » (`a4-4b`, `n12-5`).
+  Vérifié sur l'émulateur de la CI par `tools/emulator/received-intents.sh` (les quatre intentions, puis le lien
+  rejoué depuis les applications récentes, qui n'ouvre rien) ; textes de chaque écran dans le journal du job.
+- **P41.9.1 et P41.9.2** : le lien `https://jrrocks.github.io/ToolMap/p#…` et sa page `pages/p.html` (sans aucune
+  requête ; `tools/pages/page-test.cjs`, 24 contrôles verts ; `img/code-page.png`).
+- **P41.9.3** : « Partager ma position », seule entrée (question 23 A), ouvre l'écran du lien par SMS
+  (`img/code-partager-ma-position.png`, `-sombre.png`, à comparer à `n12-2b`) ; « Partager » a quitté le menu du point
+  central.
+- **P41.9.4** : la carte « Serveur injoignable depuis 7 min » (`img/code-serveur-injoignable.png`, `-sombre.png`, à
+  comparer à `n12-7e`), après une minute sans serveur, quand ce téléphone partage.
+- **P41.9.5** : le réglage « Alerte au groupe aussi par SMS » (`img/code-alerte-sms-reglage.png`, `-sombre.png`, à
+  comparer à `n12-8`), les fenêtres de l'autorisation (`n12-8a`, `n12-8b`), la ligne de la feuille d'envoi (`n12-8c`),
+  celles de la carte de l'alerte (`img/code-alerte-sms-carte.png`, `n12-8e`) et de « Annuler l'alerte ? » (`n12-8f`) ;
+  l'envoi par `SmsManager` et ses règles (100 m, 15 min, 8 h, une position en attente, nouveaux essais, fin seulement à
+  qui a reçu l'alerte) sont couverts par les tests JVM de `SmsAlertPlan`.
+- **P41.11.1** : `MeshCoreCodec`, trames du protocole compagnon de MeshCore, sans radio.
+
+Choix faits faute de précision dans la spec (sans effet sur les écrans dessinés) :
+- la carte « Serveur injoignable » paraît après **une minute** sans serveur (une coupure plus courte peut n'être qu'un
+  changement de réseau) ;
+- sans réseau mobile, un SMS de l'alerte est **retenté chaque minute** (rien ne part sans service ; écouter l'état du
+  réseau mobile demanderait une autorisation de plus) ; un autre échec est réessayé après 1 min, 5 min, puis **toutes
+  les 15 min** tant que l'alerte dure ;
+- sans position connue au départ, l'alerte par SMS part avec la **première position** reçue.
+
+Ce qui reste :
+- comparer sur l'émulateur les fenêtres que Robolectric ne dessine pas (fiches, liste, `n12-8a`, `n12-8b`, `n12-8c`,
+  `n12-8f`) avec les aperçus (session maître, `tools/emulator/branch-check.sh`) ;
+- l'essai de P41.9.5 sur le modem de l'émulateur (un SMS par contact choisi, rien réglage éteint) : à écrire ;
+- GitHub Pages à activer par l'utilisateur (Settings ▸ Pages ▸ Source : GitHub Actions) une fois le code dans `main` ;
+- la ligne « Radio LoRa (MeshCore) » du bloc « Sans réseau » et P41.11.2 et suivantes attendent les radios.
+
+À valider (non dessiné, non codé ou codé à l'identique d'un état voisin) :
+- deux états de la page ToolMap ajoutés : « Ce lien ne contient pas de position. » et « Coordonnées copiées » pendant
+  2 s (`img/code-page-sans-position.png`) ;
+- l'état « Position désactivée » de l'écran « Partager ma position », avec « Activer la position » (même carte que
+  « Position en attente… » de `n12-2b`) ;
+- **« Ouvrir par défaut »** : pour que la page ToolMap s'ouvre dans ToolMap sans passer par le navigateur, Android
+  demande d'ajouter le lien à la main (Infos sur l'appli ▸ Ouvrir par défaut ▸ Ajouter un lien), le lien n'étant pas
+  vérifié (question 5 A). Deux façons de le proposer, non codées : A, une fenêtre au premier lien reçu
+  (`img/q-ouvrir-defaut-a.png`) ; B, une carte au-dessus de la fiche « Position reçue », fermable
+  (`img/q-ouvrir-defaut-b.png`). Recommandé : **B**, discrète et à l'endroit où le besoin se voit.
+
+Questions, non bloquantes (le reste du code avance sans elles) : « Ouvrir par défaut » : A (fenêtre au premier lien
+reçu) ou B (carte au-dessus de la fiche, recommandé) ? Et les deux états ajoutés de la page (« Ce lien ne contient pas
+de position. », « Coordonnées copiées ») et « Position désactivée » vous conviennent-ils ?
+
+Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (45ad9d8)
