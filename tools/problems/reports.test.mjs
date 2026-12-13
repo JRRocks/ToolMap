@@ -102,3 +102,111 @@ test('a version no build has cannot reopen an issue nor hide later reports', () 
   // Without a ceiling, a closed issue stays closed this run.
   assert.equal(decide(mixed, { state: 'closed', body: marker('0.4.210') }, null), 'drop');
 });
+
+// Update failures (P41.18.12, docs/specs/app-update.md § 3.10).
+import { KINDS, updateFingerprint, updateGate, scrubPackages } from './reports.mjs';
+
+function updateReport(over = {}, block = {}) {
+  const update = {
+    versions: ['0.5.0'],
+    cause: 'ANDROID_TOO_OLD',
+    minSdk: 28,
+    android: '9',
+    versionAbis: ['arm64-v8a', 'armeabi-v7a', 'x86_64'],
+    phoneAbis: ['armeabi-v7a', 'armeabi'],
+    status: null,
+    code: null,
+    codeName: null,
+    ...block,
+  };
+  return {
+    v: 1,
+    fp: updateFingerprint(update),
+    kind: 'UPDATE',
+    where: 'update',
+    error: update.cause,
+    message: '',
+    stack: '',
+    thread: 'update',
+    device: { app: '0.4.293 (400293)', commit: 'abc1234', android: '8.1.0', api: 27, device: 'samsung SM-J530F', abi: 'armeabi-v7a' },
+    context: {},
+    update,
+    count: 1,
+    firstMs: 1_765_000_000_000,
+    lastMs: 1_765_000_000_000,
+    ...over,
+  };
+}
+const refusal = (code, codeName = null, message = '') =>
+  updateReport({ message }, { cause: 'REFUSED_OTHER', minSdk: 26, android: '8', status: 'STATUS_FAILURE', code, codeName });
+const fpOf = (r) => `${r.fp}-abcdefghij`;
+
+test('UPDATE ranks with the errors and has its label', () => {
+  assert.equal(KINDS.UPDATE.tag, 'echec-mise-a-jour');
+  const a = parseEntry(fpOf(updateReport()), entry(updateReport()));
+  const g = group([a])[0];
+  assert.equal(g.sample.kind, 'UPDATE');
+});
+
+test('a valid UPDATE report is accepted, its code named or a number', () => {
+  assert.ok(parseEntry(fpOf(updateReport()), entry(updateReport())));
+  const named = updateReport({}, { cause: 'REFUSED_INCOMPATIBLE', status: 'STATUS_FAILURE_INCOMPATIBLE', code: 'INSTALL_FAILED_OLDER_SDK' });
+  assert.ok(parseEntry(fpOf(named), entry(named)));
+  const number = refusal('-126', 'INSTALL_FAILED_DUPLICATE_PERMISSION_GROUP');
+  assert.ok(parseEntry(fpOf(number), entry(number)));
+});
+
+test('a malformed UPDATE report is refused', () => {
+  const bad = [
+    updateReport({}, { cause: 'SPAM' }),
+    updateReport({}, { cause: 'REFUSED_OTHER', status: 'STATUS_NOPE', code: 'INSTALL_FAILED_X' }),
+    refusal('rm -rf'),
+    refusal('-12345'),
+    updateReport({}, { phoneAbis: ['mips'] }),
+    updateReport({}, { versions: ['0.5.0-beta'] }),
+    updateReport({ stack: 'x' }),
+  ];
+  for (const r of bad) assert.equal(parseEntry(fpOf(r), entry(r)), null, JSON.stringify(r.update));
+  const forged = { ...updateReport(), fp: '0123456789abcdef' };
+  assert.equal(parseEntry(`${forged.fp}-abcdefghij`, entry(forged)), null, 'fingerprint not from the fields');
+});
+
+test('names of other apps left in the message become <paquet>', () => {
+  const r = refusal('INSTALL_FAILED_CONFLICTING_PROVIDER', null, "provider fr.toolmap.files (in package fr.toolmap) is already used by com.example.other");
+  const parsed = parseEntry(fpOf(r), entry(r));
+  assert.equal(parsed.message, 'provider fr.toolmap.files (in package fr.toolmap) is already used by <paquet>');
+  assert.equal(scrubPackages('owned by org.x.y'), 'owned by <paquet>');
+});
+
+test('the ceiling gates UPDATE reports only', () => {
+  const r = parseEntry(fpOf(updateReport()), entry(updateReport()));
+  assert.equal(updateGate(r, null), 'keep', 'kept on the server when the ceiling is unknown');
+  assert.equal(updateGate(r, '0.5.0'), 'ok');
+  assert.equal(updateGate(r, '0.4.999'), 'refuse', 'above the newest release');
+  const err = parseEntry(`${FP}-abcdefghij`, entry(report()));
+  assert.equal(updateGate(err, null), 'ok', 'other kinds as before');
+});
+
+test('UPDATE issue: title, body without stack, comment per phone and version, never reopened', () => {
+  const a = parseEntry(fpOf(updateReport()), entry(updateReport()));
+  const b2 = updateReport({ device: { ...updateReport().device, device: 'motorola moto e5' } }, { versions: ['0.5.1'] });
+  const b = parseEntry(`${b2.fp}-bbbbbbbbbb`, entry(b2));
+  const g = group([a, b])[0];
+  assert.equal(title(g), '[auto] échec de mise à jour : Android 9 demandé (ANDROID_TOO_OLD)');
+  const text = body(g, '0.5.1');
+  assert.ok(!text.includes("Pile d'appels"));
+  assert.ok(text.includes('samsung SM-J530F'));
+  const c = comment(g, false, '0.5.1');
+  assert.ok(c.startsWith('Vu de nouveau.'));
+  assert.ok(c.includes('motorola moto e5 · Android 8.1.0 · 0.4.293 → 0.5.1'));
+  assert.ok(c.includes('samsung SM-J530F · Android 8.1.0 · 0.4.293 → 0.5.0'));
+  assert.equal(decide(g, { state: 'closed', body: `<!-- toolmap-problem fp=${g.fp} max=0.0.0 -->` }, '0.5.1'), 'comment');
+  const n = refusal('-126', 'INSTALL_FAILED_DUPLICATE_PERMISSION_GROUP');
+  const gn = group([parseEntry(fpOf(n), entry(n))])[0];
+  assert.equal(title(gn), '[auto] échec de mise à jour : refusée par Android, -126 INSTALL_FAILED_DUPLICATE_PERMISSION_GROUP (REFUSED_OTHER)');
+});
+
+test('same requirement, same fingerprint; another requirement, another', () => {
+  assert.equal(updateFingerprint(updateReport().update), updateFingerprint(updateReport({}, { versions: ['0.5.1'] }).update));
+  assert.notEqual(updateFingerprint(updateReport().update), updateFingerprint(updateReport({}, { minSdk: 29, android: '10' }).update));
+});
