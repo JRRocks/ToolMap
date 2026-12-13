@@ -541,7 +541,7 @@ Tuiles **Terrarium** (AWS open data `elevation-tiles-prod`) traitées comme une 
 | P41.18.4 | 🔄 | Mise à jour : installation sans confirmation (Android 12 et plus), sauf enregistrement, partage ou guidage (aperçus 37, 26, 23) | Codé (2026-12-13), essai sur l'émulateur à faire |
 | P41.18.5 | 🔄 | Mise à jour : notification « ToolMap est à jour », puis bandeau à la réouverture (aperçus 24, 25) | Codé (2026-12-13), essai sur l'émulateur à faire |
 | P41.18.6 | 🔄 | « Nouveautés » écrites pour l'utilisateur (`nouveautes.md`), en page ; le journal hors de l'APK et de l'empreinte (aperçus 20, 33) | Codé (2026-12-13), capture de l'émulateur à faire |
-| P41.18.7 | 🔄 | Note de release (bloc « nouveautes ») et « Ce qui change » ; les 3 autres états de « Mises à jour » | Note et « Ce qui change » codés ; 3 états : aperçu `img/50-etats-avant-apres.png` en attente de validation |
+| P41.18.7 | 🔄 | Note de release (bloc « nouveautes ») et « Ce qui change » ; les 3 autres états de « Mises à jour » | Codé (2026-12-13) ; 3 états validés le 2026-12-13 (aperçus 45, 47, 49) ; captures de l'émulateur à faire |
 | P41.18.8 | 🔄 | Essais sur téléphone de la mise à jour (`docs/RECETTE.md`) | R76 à R84 écrits (2026-12-13), à essayer |
 | P41.18.9 | 🔄 | Vérifier qu'une version va sur le téléphone (ligne `<!-- toolmap: minSdk=… abis=… -->`, aperçus 27, 28, 29) | Codé (2026-12-13), essai sur l'émulateur à faire |
 | P41.18.10 | 🔄 | « Partager l'app » dit pour quels téléphones ; « Envoyer ma version » (aperçus 30, 31) | Codé (2026-12-13), essai sur l'émulateur à faire ; R82 |

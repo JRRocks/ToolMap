@@ -2059,9 +2059,13 @@
   <string name="update_action">Mettre à jour</string>
   <string name="updates_title">Mises à jour</string>
   <string name="updates_installed">Version installée :</string>
-  <string name="updates_latest">Dernière version :</string>
-  <string name="updates_latest_checking">Dernière version : recherche…</string>
-  <string name="updates_latest_unreachable">Dernière version : GitHub injoignable</string>
+  <!-- Les trois autres états de « Mises à jour » (P41.18.7, aperçus 45, 47 et 49, validés le 2026-12-13 : « a, tels quels »). -->
+  <string name="update_emoji_searching">🔎</string>
+  <string name="updates_searching">Recherche de la dernière version…</string>
+  <string name="update_emoji_unreachable">📡</string>
+  <string name="updates_unreachable">GitHub ne répond pas</string>
+  <string name="update_emoji_latest">✅</string>
+  <string name="updates_is_latest">C\'est la dernière version</string>
   <string name="updates_on_launch">Rechercher au lancement</string>
   <string name="updates_check">Rechercher</string>
   <string name="update_progress_title">Téléchargement de la %1$s</string>

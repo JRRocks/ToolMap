@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import fr.toolmap.R
 import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.core.update.AndroidVersions
+import fr.toolmap.core.update.AppVersion
 import fr.toolmap.core.update.OfferChanges
 import fr.toolmap.core.update.PublishedApk
 import fr.toolmap.core.update.UnfitCause
@@ -155,12 +156,12 @@ fun UpdatesDialog(
                 val available = ui.available
                 val unfit = ui.unfit
                 when {
+                    // The three states of the aperçus 45, 47 and 49 (P41.18.7, validated on 2026-12-13).
                     ui.checking -> {
-                        Text(stringResource(R.string.updates_latest_checking))
-                    }
-
-                    ui.unreachable && latest == null -> {
-                        Text(stringResource(R.string.updates_latest_unreachable))
+                        EmojiLine(
+                            stringResource(R.string.update_emoji_searching),
+                            AnnotatedString(stringResource(R.string.updates_searching)),
+                        )
                     }
 
                     available != null -> {
@@ -181,8 +182,19 @@ fun UpdatesDialog(
                         EmojiLine(stringResource(R.string.update_emoji_unfit), AnnotatedString(unfitLine(ui, unfit)))
                     }
 
-                    latest != null -> {
-                        Text(labelled(stringResource(R.string.updates_latest), latest.version.toString(), day(latest)))
+                    ui.unreachable -> {
+                        EmojiLine(
+                            stringResource(R.string.update_emoji_unreachable),
+                            AnnotatedString(stringResource(R.string.updates_unreachable)),
+                        )
+                    }
+
+                    // The newest version is the one installed (a newer one left out, without its line, says nothing).
+                    latest != null && AppVersion.parse(ui.installed)?.let { latest.version <= it } != false -> {
+                        EmojiLine(
+                            stringResource(R.string.update_emoji_latest),
+                            AnnotatedString(stringResource(R.string.updates_is_latest)),
+                        )
                     }
                 }
                 Row(
