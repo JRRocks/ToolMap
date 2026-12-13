@@ -48,6 +48,10 @@ jobs:
           # data.anfr.fr is a CKAN portal (Data4Citizen): its resources say where the CSV is, and their id.
           curl -fsSL --retry 3 'https://data.anfr.fr/d4c/api/3/action/package_search?q=observatoire&rows=20' \
             -o work/package.json || echo '{}' > work/package.json
+          echo "package_search: $(head -c 400 work/package.json)"
+          echo "search: $(curl -sSL --max-time 60 'https://data.anfr.fr/d4c/api/records/1.0/search/?dataset=observatoire_2g_3g_4g&rows=1' | head -c 1200)"
+          echo "api/3: $(curl -sSL --max-time 60 'https://data.anfr.fr/api/3/action/package_show?id=observatoire_2g_3g_4g' | head -c 600)"
+          echo "d4c/api/3 show: $(curl -sSL --max-time 60 'https://data.anfr.fr/d4c/api/3/action/package_show?id=observatoire_2g_3g_4g' | head -c 600)"
           jq -r '.result.results[]? | "ANFR data set: \(.name) · \(.title)"' work/package.json || true
           jq -r '.result.results[]? | select((.name + " " + .title) | test("observatoire"; "i")) | .resources[]?
             | "ANFR resource: \(.id) · \(.format) · \(.name) · \(.url)"' work/package.json || true
