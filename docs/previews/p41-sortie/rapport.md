@@ -1123,3 +1123,37 @@ Code prêt pour l'essai : P41.8.2, ligne et feuilles (a7a5dbdf)
 **Pour l'essai** : sur l'émulateur, confier une sortie dont l'heure de retour est dans 2 minutes, puis attendre la question (essai laissé à la session maître).
 
 Code prêt pour l'essai : P41.8.2, notification et rappels (165dcaa0)
+
+
+### 28. P41.8.3 codé : chez le veilleur, l'alarme réglée dès la réception (2026-12-13)
+
+**Ce qui marche** :
+- dès que la sortie arrive chez le veilleur, son téléphone règle l'alarme à l'heure de retour plus la marge, sans que le veilleur ouvre quoi que ce soit (`setAlarmClock`), et répond « alarme réglée pour 17:30 » au randonneur ;
+- la notification « Pixel 7 vous confie sa sortie », « Retour prévu 17:00. Sans nouvelles à 17:30, ce téléphone sonnera. » (image 22b), sur le canal « Veille des sorties » ; la toucher ouvre l'écran du partage ;
+- dans l'écran du partage, sous « Envoyer une alerte au groupe », le bloc « Vous veillez sur Pixel 7 » (image 22), avec **Sortie terminée**, **Voir sur la carte** et ⋮ **Je ne peux pas** ;
+- « Je ne peux pas » demande d'abord confirmation (« Prévenir Pixel 7 que vous ne pouvez pas veiller ? ») :
+  - ensuite le bloc dit, en ambre, « Refus envoyé · votre alarme reste réglée tant que Pixel 7 ne l'a pas reçu » ;
+  - le téléphone du randonneur répond au refus, puis l'alarme et le bloc disparaissent ;
+  - chez le randonneur : la ligne « Ma sortie » passe en ambre, avec la notification « Galaxy A54 ne peut pas veiller sur votre sortie » ;
+- une nouvelle heure de retour déplace l'alarme ;
+- à l'heure de retour, la notification « Pixel 7 devait être de retour à 17:00 · alarme à 17:30 » ;
+- l'alarme est réglée de nouveau après un redémarrage, une mise à jour de ToolMap, ou un changement d'heure ou de fuseau. Une échéance passée téléphone éteint sonne au démarrage, une seule fois ;
+- sans « Alarmes et rappels » (Android 14 et plus), l'alarme est approchée et le randonneur le voit ; la notification du veilleur le dit et ouvre ce réglage.
+
+**Vérifié** :
+- tests :
+  - `WatchPlanTest` ;
+  - `WatchControllerTest` (faux groupe et fausse plateforme : rien ne part vers le serveur) ;
+  - `OutingAlarmTest` (Robolectric, `ShadowAlarmManager` : alarme exacte à l'heure de retour plus la marge, réglée de nouveau sans doublon, alarme approchée sans l'autorisation, mémoire gardée entre deux lancements) ;
+  - `OutingControllerTest` (refus reçu, puis répondu) ;
+- rendu du vrai code à côté de l'aperçu validé : `code/22-apercu-code.png` ;
+- `./gradlew check assembleDebug` vert (0.4.709) ;
+- CI 49137202952 (b2775b29) verte, contrôle sur émulateur compris.
+
+**Écarts** :
+- **Une alarme approchée se dit dans le bloc** (« Alarme approchée sur ce téléphone (quelques minutes de retard possibles) ») et dans la notification de réception (« Alarme approchée : touchez pour autoriser les alarmes exactes. »). Ni l'une ni l'autre n'a d'aperçu. Recommandation : garder.
+- La confirmation avant de quitter le groupe pendant une veille (§ 4.6 de la spec) n'est pas faite.
+
+**Pour l'essai** : sur deux émulateurs du même groupe, confier une sortie de l'un à l'autre, avec un retour dans 3 min et une marge de 15 min. Voir chez le veilleur la notification, le bloc, puis le réveil dans la barre d'état. Ensuite, redémarrer le veilleur et vérifier que l'alarme est toujours réglée (essai laissé à la session maître).
+
+Code prêt pour l'essai : P41.8.3 (b2775b29)
