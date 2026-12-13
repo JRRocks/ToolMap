@@ -1463,3 +1463,41 @@ Question : les trois états proposés (images 45, 47 et 49) vous conviennent-ils
 quels ; autre choix possible : garder la date dans l'état à jour (« ✅ C'est la dernière version (15 déc.) »).
 
 Question pour l'utilisateur
+
+## 2026-12-13 (suite) — Code : P41.19.2, P41.18.10, P41.18.11, P41.18.8
+
+**Ce qui marche.**
+- P41.19.2 : R8 sans renommage pour `release` (`-dontobfuscate`, propriété `toolmap.minify` retirée, ADR-234) : APK de
+  release de 34 308 638 octets (0.4.1104 en local), les classes de `fr.toolmap` gardent leur nom dans `classes.dex`.
+  Le run « CI » 49109739352 (b7a1154) a lancé l'APK de release 0.4.1107 sur l'émulateur : « OK: ToolMap started, in
+  front, no crash, no ANR […], native engine in charge » ; même résultat pour l'APK de debug (45 Mo). `release.md` § 4
+  réécrit.
+- P41.18.10 : « Partager l'app » montre « 📱 Pour Android 8 ou plus » sous le lien (aperçu 30) et envoie
+  « 🗺️ ToolMap (Android 8 ou plus) : <lien> » ; sur un téléphone où la dernière version ne va pas, « 📱 Ce lien donne la
+  0.5.0, pour Android 9 ou plus » et la carte « 📲 Envoyer ma version (…) » (aperçu 31), qui partage l'APK installé par
+  un fournisseur non exporté, en lecture seule, sans copie (`ApkProvider`, `ToolMap-<version>.apk`). Exigence inconnue
+  (aucune recherche, release sans ligne) : pas de ligne, le message d'avant.
+- P41.18.11 : écran d'essai « Textes de la mise à jour » (Menu ▸ Plus, APK de debug seulement) : les trois bandeaux,
+  les onze fenêtres (boutons), les quatre notifications (postées pour de vrai) et les lignes de `nouveautes.md` ;
+  `UpdateEmojiTest` vérifie que chaque émoji des textes de la mise à jour est dans la liste qu'Android 8 affiche.
+- P41.18.8 : essais R77 à R84 de `docs/RECETTE.md` (R76, les émojis, avait été écrit par la conception).
+- La note de release : écrite à chaque push (étape « Write the release note ») ; dans le journal du job, le bloc
+  `<!-- nouveautes -->` (5 dates) et la ligne `minSdk=26 abis=arm64-v8a,armeabi-v7a,x86_64` (GitHub masque le mot
+  « toolmap » du journal par `***`, la note elle-même n'est pas touchée). Rien n'est publié : `.conception-privee`.
+
+**Comment c'est vérifié.** Tests JVM `ShareTargetTest`, `ShareAppScreenTest` (5), `MainMenuPanelTest`,
+`UpdateEmojiTest`, `WhatsNewFileTest` ; `./gradlew check assembleDebug` vert en 0.4.1106 et 0.4.1107 ; runs « CI »
+49106388982 (22c008a) et 49109739352 (b7a1154) verts, contrôle sur émulateur compris (textes de l'écran : la carte, puis
+le partage, sans plantage).
+
+**Ce qui reste.** Les captures de l'émulateur à côté des aperçus (20 à 37, 30, 31) : par la session principale, pas
+d'émulateur ici. La fin de P41.18.7 (les trois états, question ci-dessous, toujours ouverte). Sur le téléphone : R76
+(émojis, avant toute release), puis R77 à R84.
+
+Code prêt pour l'essai : P41.19.1, P41.19.2, P41.18.1 à P41.18.6, P41.18.7 (sauf les trois états), P41.18.9 à P41.18.12 (b7a1154)
+
+Question : les trois états proposés de « Mises à jour » (images 45, 47 et 49, côte à côte dans
+`img/50-etats-avant-apres.png`) vous conviennent-ils tels quels ? Recommandation : oui ; autre choix : garder la date
+dans l'état à jour (« ✅ C'est la dernière version (15 déc.) »).
+
+Question pour l'utilisateur

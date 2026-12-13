@@ -542,15 +542,15 @@ Tuiles **Terrarium** (AWS open data `elevation-tiles-prod`) traitées comme une 
 | P41.18.5 | 🔄 | Mise à jour : notification « ToolMap est à jour », puis bandeau à la réouverture (aperçus 24, 25) | Codé (2026-12-13), essai sur l'émulateur à faire |
 | P41.18.6 | 🔄 | « Nouveautés » écrites pour l'utilisateur (`nouveautes.md`), en page ; le journal hors de l'APK et de l'empreinte (aperçus 20, 33) | Codé (2026-12-13), capture de l'émulateur à faire |
 | P41.18.7 | 🔄 | Note de release (bloc « nouveautes ») et « Ce qui change » ; les 3 autres états de « Mises à jour » | Note et « Ce qui change » codés ; 3 états : aperçu `img/50-etats-avant-apres.png` en attente de validation |
-| P41.18.8 | ⬜ | Essais sur téléphone de la mise à jour (`docs/RECETTE.md`) | Après P41.18.11 |
+| P41.18.8 | 🔄 | Essais sur téléphone de la mise à jour (`docs/RECETTE.md`) | R76 à R84 écrits (2026-12-13), à essayer |
 | P41.18.9 | 🔄 | Vérifier qu'une version va sur le téléphone (ligne `<!-- toolmap: minSdk=… abis=… -->`, aperçus 27, 28, 29) | Codé (2026-12-13), essai sur l'émulateur à faire |
-| P41.18.10 | ⬜ | « Partager l'app » dit pour quels téléphones ; « Envoyer ma version » (aperçus 30, 31) | — |
-| P41.18.11 | ⬜ | Écran de debug « Textes de la mise à jour » : émojis à faire valider avant la release | — |
+| P41.18.10 | 🔄 | « Partager l'app » dit pour quels téléphones ; « Envoyer ma version » (aperçus 30, 31) | Codé (2026-12-13), essai sur l'émulateur à faire ; R82 |
+| P41.18.11 | 🔄 | Écran de debug « Textes de la mise à jour » : émojis à faire valider avant la release | Codé (2026-12-13) ; R76 à faire valider par l'utilisateur |
 | P41.18.12 | 🔄 | Échecs de mise à jour suivis dans GitHub (rapport `UPDATE`, un ticket par cause) | Codé (2026-12-13) |
 | P41.19 | 🔄 | **APK plus léger** (A2) : un APK par famille de processeurs, code compacté ; la mise à jour intégrée prend le bon, le lien de « Partager l'app » reste valable | Conception : session `p41-mise-a-jour`, tailles mesurées |
 | P41.19.1 | ✅ | Bibliothèques natives compressées dans l'APK (`useLegacyPackaging`) : APK de debug de 83 à 47 Mo | 2026-12-13, CI verte |
-| P41.19.2 | ⬜ | APK de release : R8 sans renommage | — |
-| P41.19.4 | ⬜ | Essai sur téléphone de l'APK plus léger | — |
+| P41.19.2 | 🔄 | APK de release : R8 sans renommage | Codé (2026-12-13) : 34,3 Mo, noms gardés ; CI à confirmer |
+| P41.19.4 | ⬜ | Essai sur téléphone de l'APK plus léger | R84 |
 | P41.20 | 🔄 | **Entretien de la documentation** (A14, sans effet visible) : `docs/specs/ui-index.md` remis d'accord avec le code et le plan ; les 56 vérifications sur téléphone de P1 à P16 reprises dans `docs/RECETTE.md` | Les deux fichiers à jour, relus par le Master (session `p41-mise-a-jour`) |
 
 ## 4. Stratégie de test
