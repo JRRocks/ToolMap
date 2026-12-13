@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-13 — Session P41 « sans réseau » (code, suite 6) — [P41.10.5] Robolectric par le miroir de Maven Central en CI
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : rendre vert le run CI de `c08c7d8` (carte « Ouvrir par défaut »).
+- **Copies** : suite de l'entrée précédente (0.4.811, inchangée : `scripts/` n'entre pas dans l'empreinte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : le run 49119031304 a échoué avant les tests de `:data` : tous les caches de la CI étaient vidés (NDK, Rust, jars Robolectric) et repo1.maven.org a répondu « 429 » au téléchargement de `android-all-instrumented` 15, que Robolectric fait lui-même, hors du miroir de Gradle (ADR-147). `scripts/gradle-init/cloud-mirror.init.gradle` donne maintenant aussi le miroir de Google aux tâches de test (`robolectric.dependency.repo.url`). Aucun code de l'application changé.
+- **Décisions (ADR)** : aucune nouvelle (prolonge ADR-147).
+- **Tests / vérifications** : jar Robolectric 15 retiré de `~/.m2`, puis `./gradlew :data:testDebugUnitTest --tests '*StorageManagerTest*' --rerun` : vert, jar retéléchargé par le miroir.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : essai du modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
+
 ## 2026-12-13 — Session P41 « sans réseau » (code, suite 5) — [P41.10.5] Carte « Ouvrir ces liens directement dans ToolMap », une seule fois
 - **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
 - **Objectif** : réponses de l'utilisateur du 2026-12-13 (sixième page de choix), transmises par la session maître, mot pour mot : « Sans réseau 24. « Ouvrir par défaut » : b, carte sur la fiche » et « Sans réseau 25. trois états ajoutés : a, oui, les trois ». Preview validée : `docs/previews/p41-sans-reseau/img/q-ouvrir-defaut-b.png`, le 2026-12-13.
