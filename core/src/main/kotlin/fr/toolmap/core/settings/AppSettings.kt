@@ -362,6 +362,11 @@ data class AppSettings(
     val alerts: AlertSettings = AlertSettings(),
     val maps: MapDisplaySettings = MapDisplaySettings(),
     val canvas: MapCanvasSettings = MapCanvasSettings(),
+    /**
+     * The welcome of the tutorial was shown (P41.17, `docs/specs/first-launch.md` § 3.5): true as soon as it shows,
+     * so that an interrupted tutorial does not come back; the guide stays in « Plus ».
+     */
+    val welcomeSeen: Boolean = false,
     val placemarks: PlacemarkSettings = PlacemarkSettings(),
     val positioning: PositionSettings = PositionSettings(),
     val recorder: RecorderSettings = RecorderSettings(),
