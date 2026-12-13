@@ -11,7 +11,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** A tiny network: links deliver frames through a queue pumped by the test, so everything is deterministic. */
-private class Net {
+internal class Net {
     var nowMs = 1_790_000_000_000L
     val peers = HashMap<Long, Peer>()
     private val queue = ArrayDeque<() -> Unit>()
@@ -77,7 +77,7 @@ private class Net {
     }
 }
 
-private class NetLink(
+internal class NetLink(
     private val net: Net,
     private val from: Long,
     private val to: Long,
@@ -100,7 +100,7 @@ private class NetLink(
     }
 }
 
-private class Peer(
+internal class Peer(
     val net: Net,
     val id: Long,
     val name: String,
@@ -118,6 +118,7 @@ private class Peer(
     val lifted = ArrayList<Long>()
     val diags = ArrayList<Pair<Long, ByteArray>>()
     val pointAlerts = ArrayList<GroupPoint>()
+    val outings = ArrayList<Pair<Outing, Boolean>>()
 
     /** What the server keeps for this device ([MeshTransport.keep]): key to frame, `null` once taken off. */
     val kept = LinkedHashMap<String, ByteArray?>()
@@ -201,6 +202,13 @@ private class Peer(
 
     override fun onPointAlert(point: GroupPoint) {
         pointAlerts += point
+    }
+
+    override fun onOuting(
+        outing: Outing,
+        fromOther: Boolean,
+    ) {
+        outings += outing to fromOther
     }
 
     override fun onChanged() {

@@ -81,6 +81,9 @@ enum class MsgType(
 
     /** A point of the group (P27): created, changed or removed; unknown to older versions too. */
     POINT(16),
+
+    /** An outing entrusted to a watcher (P41.8, docs/specs/sortie.md § 4.5); unknown to older versions too. */
+    OUTING(17),
     ;
 
     companion object {
@@ -206,6 +209,16 @@ sealed interface Msg {
         override val type get() = MsgType.POINT
     }
 
+    /** An outing entrusted to a watcher (P41.8): sent by the walker or the watcher, replayed like a point. */
+    class OutingMsg(
+        val memberId: Long,
+        val seq: Long,
+        val outing: Outing,
+        val replay: Boolean = false,
+    ) : Msg {
+        override val type get() = MsgType.OUTING
+    }
+
     /** A new group key, sent when [excluded] (0 for nobody) leaves the group. */
     class Rekey(
         val memberId: Long,
@@ -316,7 +329,7 @@ object Wire {
         return frame.copyOf().also { it[1] = (ttl - 1).toByte() }
     }
 
-    private fun payload(msg: Msg): ByteArray {
+    internal fun payload(msg: Msg): ByteArray {
         val w = ByteWriter()
         when (msg) {
             is Msg.Hello -> {
@@ -370,6 +383,11 @@ object Wire {
             is Msg.Point -> {
                 w.u64(msg.memberId).u32(msg.seq).u8(if (msg.replay) POINT_REPLAY else 0)
                 msg.point.write(w)
+            }
+
+            is Msg.OutingMsg -> {
+                w.u64(msg.memberId).u32(msg.seq).u8(if (msg.replay) POINT_REPLAY else 0)
+                msg.outing.write(w)
             }
 
             is Msg.Rekey -> {
@@ -461,6 +479,14 @@ object Wire {
                     // Unknown bits are left for later versions.
                     val replay = r.u8() and POINT_REPLAY != 0
                     Msg.Point(member, seq, GroupPoint.read(r), replay)
+                }
+
+                MsgType.OUTING -> {
+                    val member = r.u64()
+                    val seq = r.u32()
+                    // Unknown bits are left for later versions.
+                    val replay = r.u8() and POINT_REPLAY != 0
+                    Msg.OutingMsg(member, seq, Outing.read(r), replay)
                 }
 
                 MsgType.REKEY -> {
