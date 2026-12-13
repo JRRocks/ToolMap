@@ -3,6 +3,7 @@ package fr.toolmap.data.avalanche
 import fr.toolmap.core.avalanche.AvalancheBulletin
 import fr.toolmap.core.avalanche.AvalancheSettings
 import fr.toolmap.core.avalanche.BulletinTargets
+import fr.toolmap.core.avalanche.MassifLabels
 import fr.toolmap.core.avalanche.MassifMap
 import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.download.ZoneShape
@@ -134,6 +135,25 @@ class RiskBulletinsTest {
         assertEquals(emptyList(), asked.toList())
         avalanche = AvalancheSettings(apiKey = KEY)
         assertEquals(chamonixMassifs, runBlocking { bulletins.daily() }.updated)
+    }
+
+    @Test
+    fun `below the pixel zoom the massifs with a bulletin get their number`() {
+        // Zoom 11 around Chamonix: 411 × 800 dp at density 1, about 0.56° by 0.43°.
+        val screen =
+            MassifLabels.Screen(
+                411f,
+                800f,
+                doubleArrayOf(6.60, 46.13),
+                doubleArrayOf(7.16, 46.13),
+                doubleArrayOf(6.60, 45.70),
+            )
+        val free = MassifLabels.Free(6f, 264f, 405f, 780f)
+        assertEquals(MassifLabels.EMPTY_GEOJSON, bulletins.labels(screen, free, 1f))
+        chamonix()
+        val json = bulletins.labels(screen, free, 1f)
+        assertTrue("\"level\":3" in json, json)
+        assertTrue("\"massif\":3}" in json, "Mont-Blanc numbered: $json")
     }
 
     private companion object {

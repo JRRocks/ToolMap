@@ -102,6 +102,8 @@ import fr.toolmap.avalanche.AvalancheMapViewModel
 import fr.toolmap.core.alert.AlertGeoJson
 import fr.toolmap.core.altitude.AltitudeSource
 import fr.toolmap.core.avalanche.BulletinTargets
+import fr.toolmap.core.avalanche.MassifLabels
+import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.geo.Bounds
 import fr.toolmap.core.geo.GridFigureLine
@@ -1603,6 +1605,52 @@ fun MapScreen(
     LaunchedEffect(insetTop, insetBottom, controller.isReady) {
         if (controller.isReady) controller.setCentreInsets(insetTop, insetBottom)
     }
+    // Below the risk layer's pixel zoom, the number of each massif (P41.1.7.4.2, aperçu `10-massifs`), where neither
+    // the boxes and the banner of the top, nor the buttons, nor the bar cover it; again when the camera stops.
+    val riskNumbers = followsBulletin && mapping.requestedTileZoom(state.camera.zoom) < RiskLayer.PIXEL_ZOOM
+    val riskLeftZoom = chromeShown && appSettings.canvas.zoomButtons && appSettings.canvas.menusLeftHanded
+    LaunchedEffect(
+        controller.isReady,
+        riskNumbers,
+        state.camera,
+        riskStamp,
+        rootSize,
+        topChromeBottom,
+        barTop,
+        endButtons,
+        leftZoom,
+        riskLeftZoom,
+    ) {
+        if (!controller.isReady) return@LaunchedEffect
+        val width = rootSize.width.toFloat()
+        val height = rootSize.height.toFloat()
+        val corners =
+            listOf(0f to 0f, width to 0f, 0f to height).map { (x, y) -> controller.screenToLatLon(x, y) }
+        if (!riskNumbers || width <= 0f || height <= 0f || corners.any { it == null }) {
+            controller.showRiskLabels(MassifLabels.EMPTY_GEOJSON)
+            return@LaunchedEffect
+        }
+        val (tl, tr, bl) = corners.map { doubleArrayOf(it!!.lon, it.lat) }
+        val shift = Offset(0f, -rootTop.toFloat())
+        val free =
+            with(density) {
+                val margin = RISK_NUMBER_MARGIN.toPx()
+                val bottom =
+                    if (barTop > 0) (barTop - rootTop).toFloat() else height - safe.calculateBottomPadding().toPx()
+                MassifLabels.Free(
+                    left = safe.calculateStartPadding(layoutDirection).toPx() + margin,
+                    top = (topChromeBottom - rootTop) + margin,
+                    right = width - safe.calculateEndPadding(layoutDirection).toPx() - margin,
+                    bottom = bottom - margin,
+                    blocked =
+                        listOfNotNull(endButtons, leftZoom.takeIf { riskLeftZoom })
+                            .filter { it != Rect.Zero }
+                            .map { r -> r.translate(shift).let { floatArrayOf(it.left, it.top, it.right, it.bottom) } },
+                )
+            }
+        val screen = MassifLabels.Screen(width, height, tl, tr, bl)
+        controller.showRiskLabels(avalanche.labels(screen, free, density.density))
+    }
     val centreOffset by animateIntAsState((insetTop - insetBottom) / 2, tween(CENTRE_SHIFT_MILLIS), label = "centre")
     Box(
         modifier =
@@ -2771,5 +2819,8 @@ private val CENTRE_MIN_ROOM = 96.dp
 
 /** The figures of the UTM grid keep this far from the edge of the screen and from the boxes (variant A, 2026-10-28). */
 private val FIGURE_MARGIN = 5.dp
+
+/** The margin of the numbers of the massifs at the edges of the free map (6 dp in aperçu `10-massifs`). */
+private val RISK_NUMBER_MARGIN = 6.dp
 
 private const val METERS_PER_DEGREE_OF_LATITUDE = 111_320.0

@@ -309,6 +309,18 @@ de l'altitude, tous versants ; gris sans bulletin valable), et ses limites, avec
 sont tracées en gris sombre (40, 40, 48) à 200 / 255 sur deux pixels, comme dans l'aperçu `10-massifs`
 (`MassifTint`). Calcul en Kotlin : une table par zone, sans calcul par pixel qui vaille le moteur natif.
 
+**Codé (P41.1.7.4.2, 2026-12-13)** : sous le zoom 12 (zoom des tuiles demandé par la carte, `ZoomMapping`), chaque
+massif dont le bulletin est valable porte son chiffre, le niveau le plus fort de la journée (`RiskLevels.highest`),
+dans une case de 24 dp à coins de 6 dp, à la couleur de son niveau (échelle B), filet intérieur noir à 28 %, ombre
+légère, chiffre gras de 14 sp : #122027, blanc sur le 4 et le 5 (règle du § 5.10 ; l'aperçu ne montre que des 2 et
+des 3). Un massif sans bulletin valable (gris) n'a pas de chiffre. La case va au point du massif le plus loin de son
+bord, dans la partie de l'écran que ni le haut (pastilles, bientôt le bandeau), ni + − ⇄ (et les boutons de zoom à
+gauche s'ils y sont), ni la barre ne couvrent, à 6 dp des bords ; à égalité (massif allongé), le plus près du milieu
+de cette partie ; pas de chiffre quand moins d'un disque de 30 dp du massif y est libre (`MassifLabels`, la règle du
+générateur de l'aperçu, sur une grille de 5 dp et une distance de chanfrein). Recalculé quand la caméra s'arrête,
+quand les bulletins changent et quand le haut ou le bas de l'écran change ; couche de symboles `RiskLabelLayers`,
+sous les traces et les points.
+
 Les favoris n'ont pas de lieu (`Workspace` : un nom et des calques) : « ceux des favoris qui en ont » (§ 5.4) ne
 peut pas se faire tel quel ; seuls les massifs à l'écran et ceux des zones hors ligne sont demandés.
 

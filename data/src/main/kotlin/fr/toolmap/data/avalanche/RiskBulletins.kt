@@ -2,7 +2,9 @@ package fr.toolmap.data.avalanche
 
 import fr.toolmap.core.avalanche.AvalancheSettings
 import fr.toolmap.core.avalanche.BulletinTargets
+import fr.toolmap.core.avalanche.MassifLabels
 import fr.toolmap.core.avalanche.MassifMap
+import fr.toolmap.core.avalanche.RiskLevels
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.layers.LayerStack
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -66,6 +68,26 @@ class RiskBulletins(
         if (!settings().dailyDownload) return BulletinRepository.Refresh()
         val map = massifs()
         return refresh(zones().flatMap { BulletinTargets.ofZone(map, it) }.toSortedSet())
+    }
+
+    /**
+     * The numbers of the massifs on [screen] below the layer's pixel zoom (P41.1.7.4.2, aperçu `10-massifs`): the
+     * highest level of the day of each massif with a valid bulletin, placed in the [free] part of the screen, as
+     * GeoJSON. Reads the kept bulletins: not on the main thread.
+     */
+    fun labels(
+        screen: MassifLabels.Screen,
+        free: MassifLabels.Free,
+        density: Float,
+    ): String {
+        val map = massifs()
+        val levels =
+            map.massifs
+                .mapNotNull { m ->
+                    val level = repository.forMapNow(m.number)?.let(RiskLevels::highest) ?: 0
+                    if (level > 0) m.number to level else null
+                }.toMap()
+        return MassifLabels.geoJson(MassifLabels.place(map, levels, screen, free, density))
     }
 
     private suspend fun refresh(massifs: Collection<Int>): BulletinRepository.Refresh {

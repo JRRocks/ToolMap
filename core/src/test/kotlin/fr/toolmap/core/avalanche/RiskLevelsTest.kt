@@ -48,6 +48,13 @@ class RiskLevelsTest {
     private fun all(level: Int) = IntArray(8) { level }
 
     @Test
+    fun `the highest level of the day, above or below, with its change`() {
+        assertEquals(3, RiskLevels.highest(bulletin(risk(2, 3, 2200, "<2200", ">2200"))))
+        assertEquals(4, RiskLevels.highest(bulletin(risk(2, null, change1 = 4))))
+        assertEquals(0, RiskLevels.highest(bulletin(risk(null, null))))
+    }
+
+    @Test
     fun `an altitude split gives one level above and one below`() {
         val split = RiskLevels.of(bulletin(risk(3, 2, 2200)))
         assertEquals(2200, split.altitude)

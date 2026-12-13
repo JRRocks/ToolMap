@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.4.2] Sous le zoom 12, le chiffre de chaque massif
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.7.4.1 en ce74518 (poussé avec P41.1.7.3.2 et P41.1.7.3.3 après le run vert de fa05fc5, 49113854076).
+- **Objectif** : lire le niveau de chaque massif sur la vue d'ensemble, comme sur la carte du bulletin.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `MassifLabels` (point du massif le plus loin de son bord dans la partie libre de l'écran, disque de 30 dp au moins, GeoJSON) ; `RiskLevels.highest`.
+  - `:data` : `RiskBulletins.labels` (niveaux des bulletins gardés, placement).
+  - `:app` : `RiskLabelLayers` (cases de 24 dp aux couleurs B, chiffre #122027 ou blanc), `MapController.showRiskLabels`, recalcul dans `MapScreen` quand la caméra s'arrête, sous le zoom 12 des tuiles.
+- **Aperçu validé** : `docs/previews/p41-pente-zone/10-massifs` (exemple de la spécification, couleurs B retenues le 2026-12-09) ; comparaison des cases : `rendus/40-chiffres-massifs.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `MassifLabelsTest` (6), `RiskLevelsTest` (niveau le plus fort), `RiskBulletinsTest` (chiffres autour de Chamonix après une tournée), `RiskLabelLayersTest` (cases, couleurs, chiffres) ; `./gradlew check assembleDebug` : rapport § 40.
+- **Problèmes / dette technique** : pas d'émulateur dans le conteneur ; la carte avec ses chiffres se compare sur l'émulateur avec le bandeau (P41.1.7.4.3).
+- **Prochaine étape recommandée** : P41.1.7.4.3 (bandeau de la couche sous les pastilles).
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.7.4.1] Sous le zoom 12, chaque massif teinté de son niveau
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.7.3.3 en a273138.
 - **Objectif** : montrer la couche de risque aux petits zooms, où le relief est trop grossier pour colorer les pentes.

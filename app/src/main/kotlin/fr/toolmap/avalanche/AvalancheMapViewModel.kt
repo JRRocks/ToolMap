@@ -5,14 +5,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import fr.toolmap.core.avalanche.MassifLabels
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.layers.LayerStack
 import fr.toolmap.data.avalanche.RiskBulletins
 import fr.toolmap.data.settings.SettingsStore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /**
@@ -47,6 +50,13 @@ class AvalancheMapViewModel
             bulletins.forget()
             onScreen(stack, area)
         }
+
+        /** The numbers of the massifs on [screen] (P41.1.7.4.2), as GeoJSON; read off the main thread. */
+        suspend fun labels(
+            screen: MassifLabels.Screen,
+            free: MassifLabels.Free,
+            density: Float,
+        ): String = withContext(Dispatchers.IO) { bulletins.labels(screen, free, density) }
 
         /** The camera stopped, or the stack changed: the massifs on screen not asked yet, if the risk layer shows. */
         fun onScreen(

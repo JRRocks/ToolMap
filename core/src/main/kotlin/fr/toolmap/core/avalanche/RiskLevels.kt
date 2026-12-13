@@ -40,6 +40,12 @@ object RiskLevels {
         val below: IntArray,
     )
 
+    /** The highest level of the day of [bulletin], above and below its altitude, every aspect; 0 for none given. */
+    fun highest(bulletin: AvalancheBulletin): Int {
+        val split = of(bulletin)
+        return maxOf(split.above.max(), split.below.max())
+    }
+
     fun of(bulletin: AvalancheBulletin): Split {
         val risk = bulletin.risk
         val first = dayHighest(risk.level1, risk.change1)

@@ -1951,3 +1951,38 @@ Sans eux, la teinte est déjà celle de l'aperçu ; la comparaison sur capture s
 **Reste** : P41.1.7.4.2 à P41.1.7.4.4, P41.1.7.5, P41.1.8, P41.2, P41.1.9.
 
 Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1 à P41.1.7.3, P41.1.7.4.1 (commit de cette section)
+
+## 40. Code, 2026-12-13 : P41.1.7.4.2, sous le zoom 12 le chiffre de chaque massif
+
+**Fait** : sous le zoom 12, chaque massif dont le bulletin est valable porte son chiffre (le niveau le plus fort de la
+journée) dans une case de 24 dp à coins de 6 dp, à la couleur de son niveau, filet intérieur sombre et ombre légère,
+chiffre gras de 14 sp, comme les cases de l'aperçu `10-massifs`. La case va au point du massif le plus loin de son
+bord dans la partie libre de l'écran (ni le haut, ni + − ⇄, ni la barre), à 6 dp des bords ; pas de chiffre quand
+moins d'un disque de 30 dp du massif y est libre : la règle du générateur de l'aperçu. Recalculé quand la caméra
+s'arrête et quand les bulletins changent.
+
+Comparaison des cases, aperçu à gauche, code à droite à la même échelle : `rendus/40-chiffres-massifs.png`.
+
+**Écarts, sans question** :
+
+- Le chiffre du 4 et du 5 est blanc (règle des cases du § 5.10 : #122027 n'y fait que 3,27:1 et moins) ; l'aperçu ne
+  montre que des 2 et des 3, en #122027.
+- Un massif sans bulletin valable, teinté de gris, n'a pas de chiffre.
+- En haut, la partie libre commence pour l'instant sous les pastilles : le bandeau vient avec P41.1.7.4.3, et le
+  chiffre l'évitera de la même façon.
+- Le point est cherché sur une grille de 5 dp (environ 10 000 points sur un téléphone), là où l'aperçu le cherchait au
+  pixel : le chiffre peut se trouver jusqu'à 2,5 dp de là.
+
+**Vérifié** :
+
+- `MassifLabelsTest` (6) : chiffre au milieu de chaque massif, rien sans bulletin ni pour un massif trop petit,
+  déplacé hors d'une partie couverte puis hors d'un bouton, GeoJSON, distance de chanfrein.
+- `RiskBulletinsTest` : autour de Chamonix au zoom 11, rien avant la tournée ; après, le Mont-Blanc et son voisin
+  portent un 3.
+- `RiskLabelLayersTest` : les cinq cases, leur couleur, chiffre sombre du 1 au 3 et blanc sur le 4 et le 5.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert (`ToolMap-debug-0.4.413.apk`) ;
+  `CI=true ./gradlew help` sans erreur de version.
+
+**Reste** : P41.1.7.4.3 et P41.1.7.4.4, P41.1.7.5, P41.1.8, P41.2, P41.1.9.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1 à P41.1.7.3, P41.1.7.4.1, P41.1.7.4.2 (commit de cette section)
