@@ -463,6 +463,14 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
   cette heure, la couche ne colore plus le massif : pentes dès la pente minimale (30° d'office) en gris uni et
   bandeau gris « Bulletin du 7 déc. expiré » (aperçu `06-sans-bulletin`, § 5.11).
   Un bulletin modifié (`AMENDEMENT`) remplace le précédent.
+- **Codé (P41.1.6, 2026-12-13)** : `BulletinSchedule` (`:core` : redemande après la publication de 16 h ou à
+  l'expiration, 10 min de 15 h 30 à 18 h 30 et 1 h sinon, une fois par jour hors saison, heure légale française ;
+  `usableOnMap` : jamais après la fin de validité, et pour un bulletin qui n'en donne pas, jamais après la fin du
+  lendemain de son émission) ; `BraClient.bulletin` (`/massif/BRA?id-massif=<n>&format=xml`, 404 = pas de bulletin,
+  401 / 403 = clé refusée, qui arrête la tournée) ; `BulletinStore` (`filesDir/bulletins/<massif>/<reçu en ms>.xml` et
+  la dernière demande, le plus récent gagne, gardé `keepDays`, le plus récent toujours gardé) ; `BulletinRepository`
+  (tournée sous un verrou, rien sans clé ni bulletins). Les déclencheurs (ouverture de la carte, premier plan, zone
+  hors ligne, chaque jour) viennent avec la couche (P41.1.7) et les contours des massifs (P41.2.2).
 
 ### 5.6 La couche « Risque d'avalanche »
 

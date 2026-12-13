@@ -47,7 +47,78 @@ class BraClient(
             }.getOrNull()
         }
 
+    /**
+     * The bulletin of [massif] as Météo-France sends it (XML), asked with [key]. 404 is « no bulletin » (out of season),
+     * like an answer made of a lone `<message>`, which the reader tells; 401 and 403 say the key is refused.
+     */
+    suspend fun bulletin(
+        key: String,
+        massif: Int,
+    ): Fetch =
+        withContext(Dispatchers.IO) {
+            if (key.isEmpty() || key.any { it !in '!'..'~' }) return@withContext Fetch.KeyRefused(KeyStatus.REFUSED)
+            val request =
+                Request
+                    .Builder()
+                    .url(
+                        base
+                            .newBuilder()
+                            .addPathSegments("massif/BRA")
+                            .addQueryParameter("id-massif", massif.toString())
+                            .addQueryParameter("format", "xml")
+                            .build(),
+                    ).header(KEY_HEADER, key)
+                    .build()
+            catchExpected("bera.fetch", IOException::class) {
+                client.newCall(request).execute().use { response ->
+                    when {
+                        response.isSuccessful -> {
+                            Fetch.Xml(response.body?.bytes() ?: ByteArray(0))
+                        }
+
+                        response.code == HTTP_NOT_FOUND -> {
+                            Fetch.NoBulletin
+                        }
+
+                        else -> {
+                            val status = KeyStatus.ofHttp(response.code)
+                            if (status != null && status != KeyStatus.VALID) {
+                                Fetch.KeyRefused(status)
+                            } else {
+                                Problems.expected(
+                                    "bera.fetch",
+                                    IOException("HTTP ${response.code}"),
+                                    "massif" to massif,
+                                )
+                                Fetch.Failed
+                            }
+                        }
+                    }
+                }
+            }.getOrDefault(Fetch.Failed)
+        }
+
+    /** What a request for a bulletin gave. */
+    sealed interface Fetch {
+        /** The XML of the answer, to be read ([fr.toolmap.core.avalanche.BulletinReader]). */
+        class Xml(
+            val bytes: ByteArray,
+        ) : Fetch
+
+        /** 404: no bulletin for this massif now (out of season). */
+        data object NoBulletin : Fetch
+
+        /** 401 or 403: the key, not the massif, is at fault; no other massif is asked. */
+        data class KeyRefused(
+            val status: KeyStatus,
+        ) : Fetch
+
+        /** No network, server down or another answer: logged, tried again later. */
+        data object Failed : Fetch
+    }
+
     companion object {
+        private const val HTTP_NOT_FOUND = 404
         const val BASE = "https://public-api.meteofrance.fr/public/DPBRA/v1/"
         const val KEY_HEADER = "apikey"
     }

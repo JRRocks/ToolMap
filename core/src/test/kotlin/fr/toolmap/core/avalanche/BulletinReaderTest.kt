@@ -59,7 +59,7 @@ class BulletinReaderTest {
     }
 
     @Test
-    fun `validity follows the French time and a bulletin without one never expires`() {
+    fun `validity follows the French time and a bulletin without one ends with the day after its issue`() {
         val b = assertIs<BulletinRead.Read>(read(MONT_BLANC)).bulletin
         // 16:00 in Paris in winter is 15:00 UTC.
         assertFalse(b.isExpiredAt(ZonedDateTime.parse("2026-12-09T14:59:00Z")))
@@ -71,7 +71,9 @@ class BulletinReaderTest {
             ).replace(" DATEECHEANCE=\"2026-12-09T16:00:00\"", "")
         val open = assertIs<BulletinRead.Read>(read(undated)).bulletin
         assertNull(open.validUntil)
-        assertFalse(open.isExpiredAt(ZonedDateTime.parse("2030-01-01T00:00:00Z")))
+        // Issued on 8 December at 16:00: usable until the end of 9 December in Paris (23:00 UTC), never after.
+        assertFalse(open.isExpiredAt(ZonedDateTime.parse("2026-12-09T22:59:00Z")))
+        assertTrue(open.isExpiredAt(ZonedDateTime.parse("2026-12-09T23:00:00Z")))
     }
 
     @Test

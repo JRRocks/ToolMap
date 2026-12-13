@@ -39,8 +39,11 @@ data class AvalancheBulletin(
     /** The EAWS region of the massif, « FR-01 » to « FR-74 ». */
     val eawsRegion: String get() = "FR-%02d".format(massif)
 
-    /** True when [at] is past the end of validity (a bulletin without one never expires here). */
-    fun isExpiredAt(at: ZonedDateTime): Boolean = validUntil?.let { zoned(it).isBefore(at) } ?: false
+    /**
+     * True when [at] is past the end of validity; for a bulletin that gives none, past the end of the day after its
+     * issue ([BulletinSchedule.usableOnMap]). An expired bulletin never colours the map.
+     */
+    fun isExpiredAt(at: ZonedDateTime): Boolean = !BulletinSchedule.usableOnMap(this, at)
 
     companion object {
         val FRENCH_TIME: ZoneId = ZoneId.of("Europe/Paris")

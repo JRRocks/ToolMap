@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.6] Téléchargement et magasin des bulletins d'avalanche
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.5 en e1a2310.
+- **Objectif** : télécharger les bulletins quand il le faut (jamais plus d'une demande par massif toutes les 10 min autour de 16 h, toutes les heures sinon), les garder 7 jours hors ligne, et ne jamais en donner un d'expiré à la carte.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `BulletinSchedule` (règle de redemande, dernière publication de 16 h, hors saison une fois par jour, `usableOnMap`) ; `AvalancheBulletin.isExpiredAt` s'appuie dessus (un bulletin sans fin de validité n'est plus éternel : fin du lendemain de son émission).
+  - `:data` : `BraClient.bulletin` (XML d'un massif, 404, 401, 403, autre réponse notée) ; `BulletinStore` (un dossier par massif, XML tel quel nommé par l'heure de réception, dernière demande, purge après `keepDays` en gardant le plus récent) ; `BulletinRepository` (tournée sous verrou, rien sans clé ou bulletins coupés, arrêt sur une clé refusée).
+  - `:app` : `AvalancheModule` fournit le magasin (`filesDir/bulletins`, hors des sauvegardes).
+- **Décisions (ADR)** : aucune nouvelle (spec § 5.4, 5.5).
+- **Tests / vérifications** : `BulletinScheduleTest` (7), `BulletinRepositoryTest` (6 : sans clé, un téléchargement puis rien avant la publication suivante, bulletin expiré jamais rendu même sans nouveau, clé refusée, hors saison une fois par jour, purge), `BraClientTest`, `BulletinReaderTest` (bulletin sans validité) ; `./gradlew check assembleDebug` : rapport § 33.
+- **Problèmes / dette technique** : les déclencheurs (ouverture de la carte, premier plan, zone hors ligne, chaque jour vers 16:30) attendent la couche (P41.1.7) et les contours des massifs (P41.2.2) : ajoutés aux critères de P41.1.7.
+- **Prochaine étape recommandée** : P41.1.7 (couche « Risque d'avalanche »).
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.5] Onglet « Avalanche » des Réglages et clé Météo-France
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.4 en b4e24bb.
 - **Objectif** : un onglet « Avalanche » dans les Réglages, entre Alertes et Stockage, où chacun saisit et vérifie sa propre clé de l'API « Données Publiques BRA » de Météo-France (aperçu `07` validé, réponse a de la question 9 du 2026-12-08).

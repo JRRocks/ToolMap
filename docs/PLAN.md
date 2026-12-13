@@ -523,8 +523,8 @@ Tuiles **Terrarium** (AWS open data `elevation-tiles-prod`) traitées comme une 
 | P41.1.3 | 🔄 | Panneau et fiche du calque : lignes Pente et Orientation, résumé de la fiche, menu rapide du centre | Aperçus `02` à `04`, `15-fiche`, `18`, `19` ; capture de l'émulateur à côté ; favoris et partage gardent les conditions |
 | P41.1.4 | ✅ | Lecteur du bulletin (XML de Météo-France) dans `:core` | Tests sur des XML d'exemple ; XML illisible → `Problems.report` |
 | P41.1.5 | 🔄 | Réglages « Avalanche » et clé de l'utilisateur | Aperçus `07` et `16` ; 200 / 401 / 403 distingués ; clé absente des journaux et partages |
-| P41.1.6 | ⬜ | Téléchargement et magasin des bulletins | Règle 10 min / 1 h testée ; bulletin expiré jamais sur la carte |
-| P41.1.7 | ⬜ | Couche « Risque d'avalanche » (`riskPixels` Kotlin et Rust, contours, légende, première activation) | Aperçus `05`, `06`, `10`, `17`, `20` ; parité au bit près ; capture comparée |
+| P41.1.6 | ✅ | Téléchargement et magasin des bulletins | Règle 10 min / 1 h testée ; bulletin expiré jamais sur la carte |
+| P41.1.7 | ⬜ | Couche « Risque d'avalanche » (`riskPixels` Kotlin et Rust, contours, légende, première activation et passage sans clé ▸ Réglages ▸ Avalanche, déclencheurs du téléchargement : ouverture de la carte, retour au premier plan, zone hors ligne, chaque jour vers 16:30) | Aperçus `05`, `06`, `10`, `16`, `17`, `20` ; parité au bit près ; capture comparée |
 | P41.1.8 | ⬜ | IGN Pentes et SnowBase Map selon le bulletin | Aperçus `08`, `09`, `15` ; sans bulletin, les réglages d'aujourd'hui |
 | P41.1.9 | ⬜ | Autres pays (CAAML v6) | Licences consignées ; lecteur testé |
 | P41.2 | 🔄 | **Carte selon la zone, le pays ou la saison** (N2, priorité 2) : un calque ne s'affiche que dans un pays ou une zone dessinée (une seule carte continue de part et d'autre d'une frontière) ; en option, seulement à une saison | Conception : session `p41-pente-zone` |

@@ -1676,3 +1676,40 @@ La clé n'a pas pu être essayée contre Météo-France (hôte fermé à la sess
 **Reste** : P41.1.6 à P41.1.8, P41.2, P41.1.9.
 
 Code prêt pour l'essai : P41.1.1, P41.1.2, P41.1.3, P41.1.4, P41.1.5 (commit de cette section)
+
+## 33. Code, 2026-12-13 : P41.1.6, téléchargement et magasin des bulletins
+
+**CI** : le run de ef2c197 (P41.1.3) est vert, contrôle sur émulateur compris : l'application démarre, sans plantage
+ni ANR, avec le moteur natif aux commandes. Le moteur mesuré sur l'émulateur de la CI (médiane, tuile de 256 px) :
+le masque de pente et d'orientation coûte **1,43 ms** avec le moteur natif contre 3,69 ms en Kotlin (gain 2,6),
+contre 0,54 ms pour le masque d'altitude seul. P41.1.4 et P41.1.5 sont poussés ensemble (b4e24bb, e1a2310) ; leur CI
+tournait quand cette section a été écrite.
+
+**Fait** (sans effet visible) :
+
+- `BulletinSchedule` (`:core`) : un bulletin est redemandé une fois passée la publication de 16 h (heure de Paris)
+  ou son expiration ; jamais plus d'une demande par massif toutes les 10 minutes de 15 h 30 à 18 h 30, toutes les
+  heures sinon ; hors saison, une demande par jour. Un bulletin n'est **jamais** rendu à la carte après sa fin de
+  validité ; un bulletin qui n'en donne pas s'arrête à la fin du lendemain de son émission (avant, il ne finissait
+  jamais).
+- `BraClient.bulletin`, `BulletinStore`, `BulletinRepository` (`:data`) : le XML de chaque massif tel que reçu, nommé
+  par son heure de réception (`filesDir/bulletins`, hors des sauvegardes), gardé 7 jours, le plus récent toujours ;
+  une tournée sous un verrou, rien sans clé ou bulletins coupés, arrêtée dès que Météo-France refuse la clé.
+
+**Écart d'ordre, non bloquant** : rien ne lance encore une tournée. Les déclencheurs (ouverture de la carte, retour
+au premier plan, zone hors ligne, « Télécharger chaque jour » vers 16:30) ont besoin de savoir quels massifs sont
+visibles : ils viennent avec la couche et les contours des massifs (P41.1.7, dont les critères les nomment
+maintenant). Les contours EAWS des massifs français sont joignables depuis cette session (gitlab.com, CC0 1.0
+vérifiée dans le `LICENSE` du dépôt) : 35 massifs, 1 913 points, comme relevé par la spec § 5.7.
+
+**Vérifié** : `BulletinScheduleTest` (7 : premier appel, 10 min et 1 h lues à l'heure de Paris, bulletin frais
+jusqu'à la publication suivante, bulletin du matin redemandé après 16 h, hors saison, bulletin expiré, passage à
+l'heure d'été), `BulletinRepositoryTest` (6, serveur simulé : sans clé ni bulletins, un seul téléchargement jusqu'à
+la publication suivante, bulletin expiré jamais rendu même quand le suivant ne vient pas, clé refusée qui arrête la
+tournée, hors saison une fois par jour, purge), `BraClientTest`, `BulletinReaderTest` ; `./gradlew spotlessApply`
+seul, puis `./gradlew check assembleDebug` vert (`ToolMap-debug-0.4.405.apk`) ; `CI=true ./gradlew help` sans erreur
+de version.
+
+**Reste** : P41.1.7, P41.1.8, P41.2, P41.1.9.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.6 (commit de cette section)
