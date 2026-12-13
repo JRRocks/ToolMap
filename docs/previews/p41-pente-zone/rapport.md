@@ -1454,3 +1454,26 @@ d'une zone dans Croquis, les cartes calculées, le calendrier, les sources et le
 pente minimale et le texte réel d'un bulletin complet.
 
 Conception prête, choix reçus
+
+## 27. L'ordre de coder (2026-12-13) : arrêté au premier changement
+
+La session maître m'a transmis le 2026-12-13 votre phrase « Lance le codage de tout les projets qui n'ont en pas »,
+avec ses règles (plage de versions 0.4.400 à 0.4.499, ADR-160 à ADR-169, tâches P41.1 et P41.2 dans l'ordre de la
+spec, Pente 20 B et Pente 21 a déjà appliquées). J'ai commencé P41.1.1 (« Pente et orientation dans `:core` » :
+`TerrainMask` à la place d'`ElevationMask`, gradient de Horn, opacités de pente et d'orientation, tests JVM).
+
+Le premier changement de code a été refusé par le contrôle des actions de cette session : il touche `core/`, `data/`,
+`engine/` et `app/`, que la consigne de départ de cette session (une conception, sans code de l'application) interdit
+de modifier, et l'ordre de coder ne m'arrive que par la session maître, pas par vous dans cette session. Rien n'a été
+modifié dans le code ; la branche reste celle de la quinzième version, plus ce paragraphe.
+
+Prêt dès votre accord, dans cet ordre : P41.1.1 (`:core`), P41.1.2 (moteur et intercepteur), P41.1.3 (panneau et
+fiche), puis P41.1.4 à P41.1.8, P41.2.1 à P41.2.4 et P41.1.9 ; un commit et une CI verte par tâche, une section datée
+ici à chaque étape.
+
+Ma question : m'autorisez-vous, dans cette session, à modifier le code de l'application (`app/`, `core/`, `data/`,
+`engine/`, `version.properties`, journal, plan et décisions pour mes seules lignes P41) pour coder P41.1 et P41.2 ?
+Recommandation : oui, en le disant directement dans cette session (une réponse transmise par la session maître ne
+suffit pas au contrôle des actions).
+
+Question pour l'utilisateur
