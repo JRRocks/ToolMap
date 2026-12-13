@@ -1713,3 +1713,35 @@ de version.
 **Reste** : P41.1.7, P41.1.8, P41.2, P41.1.9.
 
 Code prêt pour l'essai : P41.1.1 à P41.1.6 (commit de cette section)
+
+## 34. Code, 2026-12-13 : P41.1.7.1, contours des massifs français dans l'APK
+
+P41.1.7 est découpée en cinq sous-tâches, un commit chacune (PLAN) : contours (7.1), couleurs par pixel en Kotlin et
+en Rust (7.2), couche intégrée, groupe « Données ouvertes » et déclencheurs du téléchargement (7.3), bandeau et
+massifs teintés sous le zoom 12 (7.4), feuille et page du bulletin, fiche, pente minimale, première activation (7.5).
+La CI de P41.1.5 (e1a2310) tournait quand cette section a été écrite ; P41.1.6 (9838cdd) part avec ce commit.
+
+**Fait** (sans effet visible) :
+
+- `tools/p41-pente/eaws_massifs.py` : les contours en vigueur des régions EAWS françaises (CC0 1.0) →
+  `core/src/main/resources/massifs-fr.bin` : 35 massifs, 1 878 points, **8,5 Ko** (8 537 octets, gzip de différences
+  en millionièmes de degré).
+- `MassifMap` (`:core`) : massif d'un point (règle pair-impair, en entiers), massifs dont la boîte touche un écran,
+  point d'étiquette à l'intérieur de chaque massif (pour son chiffre sous le zoom 12) ; un fichier abîmé ne donne
+  aucun massif et se signale comme bogue.
+
+**Constat sur les données, non bloquant** : une bande d'environ 440 m, sur la frontière espagnole, est décrite par
+`FR-65` et `FR-66` à la fois (deux arêtes parcourues dans le même sens). Un point de cette bande va au premier des
+deux ; le test refuse tout autre recouvrement et tout trou le long des limites communes. CC0 ne demande aucune
+mention ; la fiche de la couche dira « Contours des massifs : EAWS » (P41.1.7.5), par correction.
+
+**Vérifié** : `MassifsTest` (7 : numéros et nombre de points ; Chamonix → Mont-Blanc, Abriès → Queyras,
+Saint-Pierre-de-Chartreuse → Chartreuse, Val Thorens → Vanoise, Cauterets → Haute-Bigorre ; Paris, Lyon, Sydney
+hors de tout massif ; aucun point dans deux massifs sur une grille de 301 × 301 points des Alpes, et le long de
+chaque limite commune un massif de chaque côté ; massifs d'un écran ; point d'étiquette ; fichier abîmé) ;
+`./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert (`ToolMap-debug-0.4.406.apk`) ;
+`CI=true ./gradlew help` sans erreur de version.
+
+**Reste** : P41.1.7.2 à P41.1.7.5, P41.1.8, P41.2, P41.1.9.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1 (commit de cette section)

@@ -603,6 +603,15 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
 - Garder seulement les contours en vigueur (les fichiers ont aussi les anciens, `start_date` / `end_date`).
 - Les contours EAWS sont simples (63 points pour le massif du Mont-Blanc) : la limite entre deux massifs peut passer à
   quelques centaines de mètres de la vraie ; deux bulletins voisins se touchent sans trou ni recouvrement.
+- **Codé (P41.1.7.1, 2026-12-13)** : `tools/p41-pente/eaws_massifs.py` convertit `FR_micro-regions.geojson.json` (EAWS,
+  CC0 1.0, fichier `LICENSE` du dépôt lu) en `core/src/main/resources/massifs-fr.bin` : 35 massifs en vigueur
+  (`FR-01` à `FR-23`, `FR-40`, `FR-41`, `FR-64` à `FR-70`, `FR-72` à `FR-74`), 1 878 points (sans le point qui ferme
+  chaque anneau), différences en millionièmes de degré, **8,5 Ko** compressés (8 537 octets). `fr.toolmap.core.avalanche.MassifMap` :
+  massif d'un point (pair-impair), massifs d'un écran par leur boîte, point d'étiquette à l'intérieur de chaque massif ;
+  un fichier abîmé ne donne aucun massif et se signale (`avalanche.massifs.read`). Un seul défaut des données : une
+  bande d'environ 440 m sur la frontière espagnole que `FR-65` et `FR-66` décrivent tous deux ; un point de cette bande
+  va au premier des deux (`MassifsTest` le vérifie et refuse tout autre recouvrement). CC0 ne demande aucune mention ;
+  « Contours des massifs : EAWS » sera écrit dans la fiche de la couche (P41.1.7.5) par correction.
 
 ### 5.8 Autres pays (après la France)
 

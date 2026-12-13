@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.1] Contours des massifs français dans l'APK
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.6 en 9838cdd.
+- **Objectif** : savoir hors ligne dans quel massif de Météo-France tombe chaque point de la carte, pour colorer la couche « Risque d'avalanche » avec le bon bulletin.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `tools/p41-pente/eaws_massifs.py` : contours EAWS en vigueur (CC0 1.0) → `core/src/main/resources/massifs-fr.bin` (35 massifs, 1 878 points, 8,5 Ko).
+  - `:core` : `Massif` (boîte, `contains` pair-impair en entiers, point d'étiquette) et `MassifMap` (`massifAt`, `massifsIn`, `FRANCE` lu à la demande, fichier abîmé signalé par `Problems.report`).
+  - P41.1.7 découpée en cinq sous-tâches (PLAN), un commit chacune.
+- **Décisions (ADR)** : aucune nouvelle (spec § 5.7).
+- **Tests / vérifications** : `MassifsTest` (7 : numéros et points, Chamonix, Abriès, Saint-Pierre-de-Chartreuse, Val Thorens, Cauterets ; Paris, Lyon, Sydney hors de tout massif ; aucun recouvrement sur une grille de 301 × 301 points des Alpes et, le long de chaque limite commune, un massif de chaque côté ; massifs d'un écran ; point d'étiquette ; fichier abîmé) ; `./gradlew check assembleDebug` : rapport § 34.
+- **Problèmes / dette technique** : une bande d'environ 440 m que `FR-65` et `FR-66` décrivent tous deux (données EAWS) ; elle va au premier des deux, le test refuse tout autre recouvrement.
+- **Prochaine étape recommandée** : P41.1.7.2 (`riskPixels` Kotlin et Rust).
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.6] Téléchargement et magasin des bulletins d'avalanche
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.5 en e1a2310.
 - **Objectif** : télécharger les bulletins quand il le faut (jamais plus d'une demande par massif toutes les 10 min autour de 16 h, toutes les heures sinon), les garder 7 jours hors ligne, et ne jamais en donner un d'expiré à la carte.
