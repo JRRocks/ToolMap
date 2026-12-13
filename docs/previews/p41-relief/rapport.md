@@ -1323,5 +1323,11 @@ Session de code `p41-relief` (consigne `docs/BRIEF-code-p41-relief.md`), branche
 - **Ce qui reste** : la case cochée aussi quand « Heure de demi-tour » est allumée (réponse 17 a de `p41-sortie`, code
   absent de cette branche) ; à l'essai sur l'émulateur : taille annoncée contre taille téléchargée, puis l'outil en
   mode hors ligne sur la zone (« Altitudes manquantes » ailleurs).
+- **CI** : le run du commit `2db5b69` a échoué avant les tests de `:data` et `:app` : Robolectric n'a pas pu télécharger
+  son jar Android depuis Maven Central, sans cache ce jour-là (même cause que le 2026-10-28). Corrigé à la source :
+  la CI le fait télécharger par le miroir Google de Maven Central, comme Gradle
+  (`scripts/gradle-init/robolectric-mirror.init.gradle`, commit `38426e4`). Run 49112314038 du commit `38426e4` vert,
+  contrôle sur émulateur compris (APK de release puis de debug lancés, sans plantage ni ANR, moteur natif aux
+  commandes) ; temps : ombre 58,5 ms en Kotlin, 52,6 ms par le moteur ; champ de vision de 5 km 59,1 ms et 63,1 ms.
 
-Code prêt pour l'essai : P41.4.1 à P41.4.3, P41.5.1 (96a27f9)
+Code prêt pour l'essai : P41.4.1 à P41.4.6, P41.5.1 à P41.5.3 (38426e4)
