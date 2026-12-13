@@ -24,6 +24,7 @@
 | État jugé impossible, sans exception | `Problems.unexpected("zone.action", "message")` | idem, la pile dit où |
 | Exception non attrapée (plantage Java ou Kotlin) | rien : `CrashReporter` | rapport à l'écran (existant) et **ticket** |
 | Plantage natif, blocage (ANR) | rien : lus au lancement suivant (Android 11+) | **ticket** |
+| Échec d'une mise à jour sur un téléphone : version écartée (Android trop ancien, processeur) ou refusée par Android (P41.18.12, `docs/specs/app-update.md` § 3.10) | rien : `UpdateController` le fait (`UpdateReports`, une fois par version et par cause) | **ticket**, un par cause, une ligne par téléphone et par version |
 
 - `catchReported` et `catchExpected` remplacent `runCatching` : même `Result`, mêmes `.getOrNull()` /
   `.getOrElse { }`. `catchExpected` traite comme un bogue (ticket) toute exception d'un autre type que ceux listés. Les
@@ -60,7 +61,7 @@
 ## 4. Ce que contient un rapport (dépôt public)
 
 `ProblemReport` (format 1, JSON de 16 000 caractères au plus) : empreinte, genre (`ERROR`, `CRASH`, `NATIVE_CRASH`,
-`ANR`), lieu, classe de la cause première, message **nettoyé**, pile d'appels (40 appels par exception, 6 causes,
+`ANR`, `UPDATE`), lieu, classe de la cause première, message **nettoyé**, pile d'appels (40 appels par exception, 6 causes,
 9 000 caractères, messages nettoyés), nom du fil nettoyé, version et commit de l'APK, version d'Android, modèle du
 téléphone, première ABI, compte, premier et dernier instant.
 
@@ -71,6 +72,13 @@ téléphone, première ABI, compte, premier et dernier instant.
 - **Plantage natif** : du tombstone ne restent que les chemins des bibliothèques (`.so`, répertoire d'installation
   aléatoire remplacé par `…`) et les noms de fonctions ; jamais le message d'abandon ni les chaînes de la mémoire.
 - **ANR** : les appels du fil principal (`at …`, `- waiting to lock …`) de la trace d'Android.
+- **Échec de mise à jour** (`UPDATE`, P41.18.12) : pas de pile d'appels ; un bloc `update` (versions écartées ou
+  refusées, cause, Android et familles de processeur demandés par la version, familles du téléphone, statut et code
+  de l'installateur, tous tirés de listes fixes ; le message d'Android nettoyé, les noms d'autres applications
+  remplacés par `<paquet>`). Empreinte : SHA-256 de `UPDATE|<cause>|` suivi de `minSdk=<n>`, des familles triées ou du
+  statut et du code, la même en Kotlin (`ProblemFingerprint.update`) et en JavaScript (`updateFingerprint`). Deux
+  rapports de même empreinte se fusionnent dans la file en gardant leurs versions (10 au plus). Un APK de debug ou un
+  réglage d'essai écrit dans une file séparée (`problems/test`), jamais envoyée.
 - Jamais : journal d'événements, logcat, coordonnées, noms de traces ou de cartes, invitation, contenu des fichiers.
 - **Empreinte** (`ProblemFingerprint`, 16 hexadécimaux) : SHA-256 du genre (les plantages Java et les erreurs
   attrapées partagent le leur), du lieu, de la classe de la cause et des 6 premiers appels du code de l'appli
@@ -86,7 +94,10 @@ téléphone, première ABI, compte, premier et dernier instant.
   `reports`, refuse ce qui ne ressemble pas exactement à un rapport de l'appli, regroupe par empreinte puis, pour
   chaque bogue :
   - pas de ticket → **ouvre** un ticket (au plus 10 par passage, le reste attend le suivant), étiquettes `rapport-auto`
-    et `plantage` / `plantage-natif` / `anr` / `erreur-inattendue` ;
+    et `plantage` / `plantage-natif` / `anr` / `erreur-inattendue` / `echec-mise-a-jour` ;
+  - un échec de mise à jour (`UPDATE`) n'est jamais rouvert ni fermé par le script : chaque passage ajoute au ticket
+    de sa cause un commentaire avec une ligne par téléphone et par version ; un rapport qui dit une version plus haute
+    que la dernière release publiée est refusé (`updateGate`) ;
   - ticket ouvert → **commentaire** « Vu de nouveau » (compte, versions, appareils ; au plus 20 par passage) ;
   - ticket fermé et version plus récente que toutes celles vues → **rouvert** avec « Réapparu en … » ; sinon le
     rapport (version ancienne, déjà corrigée) est simplement retiré. Seule compte une version que la CI a publiée
@@ -119,7 +130,8 @@ sur le téléphone (30 jours au plus).
 ## 6. Vérification
 
 - JVM : `ProblemsTest` (classement, annulation relancée, récepteur défaillant sans boucle), `ProblemReportTest`
-  (nettoyage, empreinte, natif, ANR, aller-retour JSON), `SilentFailureTest` (le vérificateur et tout le code).
+  (nettoyage, empreinte, natif, ANR, aller-retour JSON), `UpdateReportTest` et `ProblemQueueTest` (échecs de mise à
+  jour : empreinte, fusion des versions, file d'essai), `SilentFailureTest` (le vérificateur et tout le code).
 - Node : `tools/problems/reports.test.mjs` (validation, regroupement, texte inerte, décisions), lancé par la CI.
 - **Non vérifié dans la session du 2026-11-08** : l'envoi réel vers Firebase et l'ouverture d'un ticket (règles à
   publier, compte lecteur et secret à créer, workflow sur `main`).
