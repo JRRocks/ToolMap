@@ -6,6 +6,7 @@ import fr.toolmap.core.p2p.MemberView
 import fr.toolmap.core.p2p.Outing
 import fr.toolmap.core.p2p.OutingWay
 import fr.toolmap.core.p2p.WalkerState
+import fr.toolmap.core.p2p.WatcherState
 import fr.toolmap.core.problem.catchReported
 import fr.toolmap.core.record.TrackActivity
 import fr.toolmap.core.settings.OutingSettings
@@ -84,6 +85,9 @@ interface OutingNotifier {
 
     fun clearAsk() {}
 
+    /** « Galaxy A54 ne peut pas veiller sur votre sortie ». */
+    fun declined(watcherName: String) {}
+
     companion object {
         val NONE = object : OutingNotifier {}
     }
@@ -140,6 +144,9 @@ class OutingController(
     private var shownReturnMs: Long? = null
     private var watch: Pair<Long, StartReturnWatch>? = null
     private var recordingBefore: Boolean = false
+
+    /** The refusals this phone answered by a new revision, which tells the watcher's phone it was received. */
+    private val ackedDeclines = HashSet<Long>()
 
     private fun tell(mine: MyOuting?) {
         val returnMs = mine?.outing?.returnSec?.times(MS_PER_S)
@@ -198,6 +205,11 @@ class OutingController(
             ui.outings
                 .filter { it.walker == ui.selfId && it.walkerState == WalkerState.ONGOING && !it.closed }
                 .maxByOrNull { it.createdSec }
+        // « Je ne peux pas » received: a new revision tells the watcher's phone, which then takes its alarm away (§ 4.4).
+        if (own != null && own.watcherState == WatcherState.DECLINED && ackedDeclines.add(own.id)) {
+            notifier.declined(nameOf(ui, own.watcher))
+            send(next(own))
+        }
         mutableMine.value =
             own?.let { o ->
                 val since = onlineSince[o.watcher]?.let { it / MS_PER_S }

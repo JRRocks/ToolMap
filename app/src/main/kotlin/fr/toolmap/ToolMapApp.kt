@@ -18,6 +18,7 @@ import fr.toolmap.eventlog.AppEventLog
 import fr.toolmap.eventlog.SystemEvents
 import fr.toolmap.navigate.TurnaroundController
 import fr.toolmap.outing.OutingController
+import fr.toolmap.outing.WatchController
 import fr.toolmap.perf.EngineBench
 import fr.toolmap.problem.AppProblems
 import fr.toolmap.problem.ProblemUpload
@@ -59,6 +60,10 @@ class ToolMapApp : Application() {
     @Inject
     lateinit var outing: Lazy<OutingController>
 
+    /** The watcher's side of an outing (P41.8.3): its alarms are set as soon as the outing arrives. */
+    @Inject
+    lateinit var watch: Lazy<WatchController>
+
     private var mapLibreReady = false
 
     override fun attachBaseContext(base: Context) {
@@ -96,6 +101,7 @@ class ToolMapApp : Application() {
             walkPace.get().start()
             turnaround.get().start()
             outing.get().start()
+            watch.get().start()
         }
     }
 

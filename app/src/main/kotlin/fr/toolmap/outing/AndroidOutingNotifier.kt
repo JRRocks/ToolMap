@@ -91,6 +91,10 @@ class AndroidOutingNotifier(
 
     override fun clearAsk() = alerts.clearOuting()
 
+    override fun declined(watcherName: String) {
+        alerts.raiseOuting(context.getString(R.string.outing_declined_notify, watcherName), "", emptyList())
+    }
+
     private fun action(name: String): PendingIntent =
         PendingIntent.getBroadcast(
             context,

@@ -15,7 +15,9 @@ import fr.toolmap.navigate.GoToController
 import fr.toolmap.navigate.GoToPlatform
 import fr.toolmap.navigate.TurnaroundController
 import fr.toolmap.outing.AndroidOutingNotifier
+import fr.toolmap.outing.AndroidWatchPlatform
 import fr.toolmap.outing.OutingController
+import fr.toolmap.outing.WatchController
 import fr.toolmap.record.LocationSource
 import fr.toolmap.record.RecordingController
 import fr.toolmap.record.WalkPace
@@ -88,5 +90,18 @@ object GoToModule {
             firstPoint = { id -> tracks.loadTrack(id)?.segments?.firstOrNull { it.isNotEmpty() }?.first() },
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
             notifier = AndroidOutingNotifier(context, settings),
+        )
+
+    @Provides
+    @Singleton
+    fun watchController(
+        @ApplicationContext context: Context,
+        share: ShareController,
+    ): WatchController =
+        WatchController(
+            share = share.state,
+            send = share::sendOuting,
+            platform = AndroidWatchPlatform(context),
+            scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
         )
 }

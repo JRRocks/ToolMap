@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-13 — Session code p41-sortie — [P41.8.3] Chez le veilleur : alarme réglée à la réception, bloc « Vous veillez sur … », « Je ne peux pas »
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : chez le veilleur, régler l'alarme dès que la sortie arrive, sans rien ouvrir, le dire au randonneur et par une notification, et montrer le bloc « Vous veillez sur … » avec « Sortie terminée », « Voir sur la carte » et « Je ne peux pas », selon les aperçus 22 et 22b validés.
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.708 (165dcaa0) ; pas de Drive ni de poste local.
+- **Réalisé** : `WatchPlan` (`:core`) : sorties surveillées, heure de l'alarme, réponse « alarme réglée », refus, « a sonné », « Sortie terminée » ; `WatchController` : alarme réglée et réponse envoyée à la réception, nouvelle heure suivie, refus gardé jusqu'à ce que le téléphone du randonneur l'ait reçu (il répond par une nouvelle révision), alarme d'une échéance passée téléphone éteint qui sonne au démarrage, une seule fois ; `AndroidWatchPlatform` : `setAlarmClock`, repli `setAndAllowWhileIdle` sans « Alarmes et rappels » (la notification ouvre alors ce réglage), notification à l'heure de retour, canal « Veille des sorties », mémoire dans un petit fichier de préférences ; `WatchActionReceiver` : alarmes, démarrage, mise à jour, changement d'heure ou de fuseau ; bloc `WatchBlock` dans l'écran du partage ; chez le randonneur, notification « … ne peut pas veiller sur votre sortie ».
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `WatchPlanTest` (4), `WatchControllerTest` (6, faux groupe et fausse plateforme : rien ne part vers le serveur), `OutingAlarmTest` (3, Robolectric, `ShadowAlarmManager` : alarme exacte à retour + marge, notification à l'heure de retour, alarme approchée sans l'autorisation, mémoire), `OutingControllerTest` (refus reçu puis répondu), rendu `codeWatcherReceives` à côté de l'aperçu 22 (`docs/previews/p41-sortie/code/22-apercu-code.png`). Build et CI : rapport § 28.
+- **Problèmes / dette technique** : à l'échéance, une notification seulement (l'alarme qui sonne est P41.8.4) ; la confirmation avant de quitter le groupe pendant une veille n'est pas faite ; l'essai sur l'émulateur, écran verrouillé, reste à faire (session maître).
+- **Prochaine étape recommandée** : P41.8.4 (l'alarme : sonnerie, plein écran ou notification insistante, « Je m'en occupe », « Sortie terminée », « Reporter 30 min »).
+
 ## 2026-12-13 — Session code p41-sortie — [P41.8.2] Sortie confiée : notification d'arrière-plan et rappels locaux
 - **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
 - **Objectif** : pendant une sortie confiée, garder la ligne « Sortie confiée · retour 17:00 » avec « Terminer la sortie » dans la notification d'arrière-plan, et faire demander par le téléphone, sans rien terminer seul, « la sortie est-elle terminée ? » à l'heure de retour (« +1 h ») et de retour au départ.

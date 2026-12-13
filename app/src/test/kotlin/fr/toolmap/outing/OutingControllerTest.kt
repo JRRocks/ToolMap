@@ -99,6 +99,10 @@ class OutingControllerTest {
             override fun clearAsk() {
                 told += "clear"
             }
+
+            override fun declined(watcherName: String) {
+                told += "declined $watcherName"
+            }
         }
 
     private val controller =
@@ -243,5 +247,21 @@ class OutingControllerTest {
             told.clear()
             controller.finish()
             assertTrue("line null" in told && "alarm false" in told)
+        }
+
+    @Test
+    fun `a refusal is answered, which tells the watcher's phone it was received`() =
+        runBlocking {
+            controller.start()
+            val draft = assertNotNull(controller.draft(carPark))
+            val own = assertNotNull(controller.entrust(draft))
+            told.clear()
+            send(own.copy(watcherRev = 1, watcherState = WatcherState.DECLINED, watcherStateSec = 1))
+            assertEquals(listOf("declined Galaxy A54"), told)
+            assertEquals(own.walkerRev + 1, sent.last().walkerRev)
+            assertEquals(WalkerView.Declined, controller.mine.value?.view)
+            // Once only.
+            controller.refresh()
+            assertEquals(own.walkerRev + 1, share.value.outings.single().walkerRev)
         }
 }

@@ -91,6 +91,7 @@ import fr.toolmap.core.geo.ZoomMapping
 import fr.toolmap.core.layers.RangeLogic
 import fr.toolmap.core.maps.AreaCorner
 import fr.toolmap.core.maps.AreaSelection
+import fr.toolmap.core.p2p.AlarmKind
 import fr.toolmap.core.p2p.MemberLook
 import fr.toolmap.core.p2p.MemberStatus
 import fr.toolmap.core.p2p.MemberView
@@ -1706,6 +1707,36 @@ class OutingSceneRenderTest {
     @Test
     fun watcherCard() = outingCard("22-carte", night = false, watcher = true)
 
+    /** 22, code: the real block « Vous veillez sur Pixel 7 » in the sharing screen (P41.8.3). */
+    @Test
+    fun codeWatcherReceives() {
+        val out = folder()
+        val outing =
+            Outing(
+                id = 0x51L,
+                walker = 1L,
+                watcher = 2L,
+                walkerRev = 1,
+                createdSec = sat(9, 7) / 1000,
+                startSec = sat(9, 7) / 1000,
+                returnSec = sat(17, 0) / 1000,
+                marginMin = 30,
+                startLat = 45.9237,
+                startLon = 6.8694,
+            )
+        val watched =
+            Watched(outing, "Pixel 7", AlarmKind.EXACT, sat(17, 30) / 1000, false, lastFixSec = sat(9, 8) / 1000)
+        rule.setContent {
+            Themed(night = false) {
+                Page("09:08") {
+                    SharePage(watcher(sat(9, 8))) { WatchBlock(watched, onFinish = {}, onShow = {}, onDecline = {}) }
+                }
+            }
+        }
+        rule.waitForIdle()
+        save(rule.onRoot().captureToImage(), out, "code-22-veilleur")
+    }
+
     @Test
     fun watcherCardNight() = outingCard("22-carte", night = true, watcher = true)
 
@@ -1970,8 +2001,12 @@ class OutingSceneRenderTest {
     }
 
     @Composable
-    private fun SharePage(ui: ShareUi) {
+    private fun SharePage(
+        ui: ShareUi,
+        watchBlocks: @Composable () -> Unit = {},
+    ) {
         MainPage(
+            watchBlocks = watchBlocks,
             ui = ui,
             snackbar = SnackbarHostState(),
             onBack = {},
