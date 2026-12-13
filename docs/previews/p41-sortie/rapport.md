@@ -920,3 +920,24 @@ celle de la règle DIN, « tracks=0 »), l'arrêter, puis lancer la commande : l
 vitesses « learned », et la ligne `turnaround learned` différer de `turnaround din`.
 
 Code prêt pour l'essai : P41.6.1, P41.6.2, P41.6.3, P41.6.4, P41.7.1, P41.7.3, P41.8.1, P41.8.5, outil `dumpsys … sortie` (80fabca)
+
+### 21 bis. Essai de la session maître sur 80fabca (2026-12-13)
+
+Conforme, sans défaut (émulateur du poste, outil `dumpsys … sortie`) : sans trace, règle DIN partout ; deux traces
+importées (allers-retours de 6 km, +500 m) : trace lente apprise à 362 m/h en montée et 747 m/h en descente pour 364
+et 750 attendus par un calcul indépendant (0,5 % d'écart, critère : 2 %) ; trace rapide aux bornes (600 et 1000 m/h,
+deux fois la règle DIN) ; temps recalculés à 1 ou 2 min près ; coucher 16:47, nuit 17:21 ; allure réapprise 5 s
+après un import, revenue à la règle DIN après la suppression de la trace ; aucune coordonnée écrite.
+
+Remarques, sans changement de code :
+- Dans l'outil, l'objectif est le dernier point de la trace : sur un aller-retour enregistré, c'est le départ, et le
+  « chemin à faire » couvre toute la boucle. C'est un essai : dans l'application, l'objectif sera celui d'« Aller
+  vers » ou de la trace suivie (P41.6.5 et suivantes).
+- Une trace importée ne reçoit pas d'activité (registered=0) : elle compte pour la randonnée si sa vitesse moyenne ne
+  dépasse pas 7 km/h. C'est la règle d'ADR-194 (`PaceSelection`) ; le registre ne note que les traces enregistrées
+  par ToolMap.
+
+Reste à essayer : un enregistrement en direct avec une activité choisie, la médiane sur plusieurs traces, les autres
+groupes, le relief (P41.6.8).
+
+Code prêt pour l'essai : P41.6.1, P41.6.2, P41.6.3, P41.6.4, P41.7.1, P41.7.3, P41.8.1, P41.8.5, outil `dumpsys … sortie` (80fabca)
