@@ -142,6 +142,8 @@ dessine d'abord en aperçu.
 **Choix de l'utilisateur sur les aperçus, 2026-12-12** (4e page de choix, mot pour mot ; transmis à la session le jour même) :
 « Pente 17. le réglage de la pente minimale : a, oui, le curseur convient » ; « Pente 18. le lien vers le bulletin : a, oui, les deux — Rajoute quelque icône pour guidé le regard mais le text doit rester defacto au bulletin » ; « Pente 19. le nom de l’action du bandeau : a, nommée « Bulletin » ». Les icônes du 18 sont à montrer en aperçu.
 
+Réponses de l'utilisateur à la 5e page (2026-12-12), mot pour mot : « Pente 20. icônes autour du lien bulletin : b, la phrase dans un cadre » ; « Pente 21. bandeau d’IGN Pentes et légende : a, oui, comme le risque ». Transmises le 2026-12-13.
+
 ### 3.2 `p41-barometre` : P41.3 (N7, priorité 3)
 
 Mots de l'utilisateur : « Ce sera ma P3, le rythm de prise de mesure devra se calé sur le rythm GPS pour la
@@ -388,6 +390,8 @@ session le jour même) : « 10. l’alerte par SMS, à qui : a, aux contacts cho
 **Choix de l'utilisateur sur les aperçus, 2026-12-12** (3e page de choix, mot pour mot ; transmis à la session le jour même) :
 « 18. la carte « Serveur injoignable » : a, elle dit où trouver l’envoi » ; « 19. les deux « Partager » d’aujourd’hui : pas de choix — intégré à "partager ma position" » ; « 21. par où passent les positions radio : a, positions sans relais, alerte par relais » ; « 20. un relais pour essayer la radio : a, deux T1000-E, sans relais » ; « 22. la position par SMS pendant l’alerte : a, nouvelle position si tu as bougé » ; « V. images refaites après le 9 décembre : a, oui, c’est bon ». La 19 est à dessiner selon la note, puis à valider en aperçu.
 
+Réponse de l'utilisateur à la 5e page (2026-12-12), mot pour mot : « Sans réseau 19. un seul « Partager ma position » : a, un seul point d’entrée ». Transmise le 2026-12-13.
+
 ### 3.6 `p41-couches` : P41.12 (N15) et P41.13 (N16)
 
 Mots de l'utilisateur sur N15 : « 1 mode calculé selon la position des antennes, 1 mode calque des carte déjà créé par
@@ -499,6 +503,8 @@ La 4 est restée « sans réponse » avec une note : les notes des 4 et 5 se des
 
 **Choix de l'utilisateur sur les aperçus, 2026-12-12** (3e page de choix, mot pour mot ; transmis à la session le jour même) :
 « 17. ce que ToolMap garde : b, rien que le lien » ; « 17 bis. dossier dans la galerie : a, album « ToolMap » » ; « 18. cônes à partir du zoom 17 : a, au toucher, dès le zoom 17 » ; « 19. ce qu’écrit ToolMap dans la galerie : a, rien d’autre que la photo » ; « 20. écran « Direction de la photo » : a, l’écran après chaque photo » ; « V. images refaites après le 9 décembre : a, oui, c’est bon ».
+
+Réponse de l'utilisateur à la 5e page (2026-12-12), mot pour mot : « Waypoints V2. images redessinées pour 17 b : a, oui, c’est bon ». Transmise le 2026-12-13.
 
 ### 3.8 `p41-interface` : P41.16 (A7) et P41.17 (A12)
 
