@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.4] Aperçus de l'itinéraire et de l'alerte refaits sur les captures
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `41cf4a6d`. Commit de cette entrée.
+- **Objectif** : refaire les aperçus 09-itineraire-A, -A-evite et 12 sur les deux captures envoyées par la session principale, pour validation avant le code de P41.13.4 et P41.13.5.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : captures `couches-15.4-*.jpg` (branche `conception/groupes-hierarchiques`, commit 063f239) reprises dans `docs/previews/p41-captures/` ; `tools/p41-couches/reprise_15_4.py` (helpers de `make_pages.py` lus dans sa source) écrit `docs/previews/p41-couches/reprise-15-4.html`, ses fonds dans `assets/`, et les PNG `img/09-itineraire-A.png`, `-A-evite.png`, `12-alerte-entree-A.png` et `-B.png` (bandeau teal ou rose) ; rapport § 21.5 avec les questions. Aucun code de l'application.
+- **Écarts (dans le rapport)** : calque caché sur l'aperçu 12 ; chiffres du détour dessinés (pas de BRouter dans le conteneur).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : rendu Playwright relu image par image ; `shrink.py --check` : 0 pixel changé dans les couleurs gardées ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (BUILD SUCCESSFUL, 0.4.511).
+- **Problèmes / dette technique** : aucune.
+- **Prochaine étape recommandée** : attendre la validation des aperçus (P41.13.4, P41.13.5) et la réponse sur la brique d'horizon (P41.12.3).
+
+---
+
 ## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.12.2] Rien n'est publié depuis une branche privée
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `b5a3c341`. Commit de cette entrée.
 - **Objectif** : les workflows de données respectent ADR-124 : sur une branche qui porte `.conception-privee`, le fichier reste dans les artefacts du run, sans release.

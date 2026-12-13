@@ -1444,10 +1444,45 @@ Code prêt pour l'essai : P41.13.3 (`1940a4e`)
 `OperationScreensTest` : le premier état stable d'un téléphone sert de départ et n'est jamais annoncé, le membre 7
 n'avait pas eu le temps de se stabiliser avant le changement de fréquence).
 
-La suite du réseau mobile (P41.12.3 à P41.12.11) attend la brique d'horizon de la session `p41-relief` : faut-il
-fusionner sa branche d'abord (recommandé), ou que cette session écrive sa propre brique ?
-
 Code prêt pour l'essai : P41.12.2, P41.12.4, P41.12.7 (`81cb2c5b`), sans rien de visible à l'écran (téléchargements et
 calculs que P41.12.5 dessinera)
+
+### 21.5 Aperçus 09 et 12 refaits sur les captures du 13/12/2026 (P41.13.4 et P41.13.5, à valider avant le code)
+
+La session principale a envoyé les deux captures du § 15.4 (émulateur, release 0.4.292, OpenStreetMap à Chamonix ;
+`docs/previews/p41-captures/couches-15.4-1-itineraire-brouter-osm.jpg` et `couches-15.4-2-bandeau-hors-trace-osm.jpg`).
+Les aperçus sont refaits dessus (page `reprise-15-4.html`, script `tools/p41-couches/reprise_15_4.py`, qui reprend
+l'encart, la pastille et les chiffres de `make_pages.py` ; PNG réduits par `shrink.py`, 0 pixel changé dans les
+couleurs gardées). Ce que la capture ne montre pas est inventé et le dit sous chaque image.
+
+| Image | Ce qu'elle montre |
+|---|---|
+| `img/09-itineraire-A.png` | L'itinéraire de la capture (1,81 km) traverse une zone de chamois inventée sur **378 m** (comptés sur le tracé de la capture) ; sous « Suivre les chemins », l'encart sable « Traverse 1 zone de quiétude active », « Chamois, à préserver jusqu'au 31 mars (378 m). », **Éviter** et **Voir** ; le panneau grandit de la hauteur de l'encart et les boutons de la carte montent avec lui ; la pastille **Légende** sous les chiffres (réponse 9) |
+| `img/09-itineraire-A-evite.png` | Après « Éviter » : la zone en zone à éviter de l'éditeur (rouge pâle, bord pointillé, sens interdit), le détour par la route Henriette d'Angeville et la rue de la Mollard, dessiné à la main : **2,13 km**, « détour de 318 m, 5 min de plus », « 2 étapes · 1 zone évitée » ; l'ancien tracé dans la zone est effacé de la capture (pixels reconstitués depuis leurs voisins) |
+| `img/12-alerte-entree-A.png` | Pendant le suivi, le bandeau des alertes de la capture devient « Zone de quiétude », « Vous entrez dans « Tétras-lyre · Les Plans », à préserver jusqu'au 30 juin. » (spec § 5.4), **aux couleurs du bandeau « Arrivée »** (une information) ; il prend une ligne de plus, la carte du suivi descend d'autant |
+| `img/12-alerte-entree-B.png` | Le même, **aux couleurs du bandeau « Hors de la trace »** (un avertissement) |
+
+**Écarts, à confirmer :**
+
+- **Calque caché sur l'aperçu 12** : l'alerte ne demande que les données sur le téléphone ; calque affiché, la
+  pastille « Légende » viendrait sous les boîtes et le bandeau sous elle. La carte sous le bandeau d'origine, qu'il
+  faudrait alors montrer, n'est pas sur la capture. Recommandation : valider sur cet aperçu.
+- **Couleur du bandeau** : la spec dit « le bandeau des alertes existant » sans couleur ; la capture en montre deux
+  (« Arrivée » teal, « Hors de la trace » rose). Recommandation : **A** (une zone de quiétude est une information, pas
+  une faute de l'utilisateur ; le rose reste aux écarts de trace).
+- **Chiffres de 09-itineraire-A-evite** : dessinés, pas calculés par BRouter (le conteneur n'a pas BRouter) : longueur
+  mesurée à l'échelle de la capture, dénivelé laissé à celui de la capture.
+- La page des aperçus `index.html` garde ses anciennes images 09 (son script demande les données de la conception,
+  absentes de ce conteneur) ; les images à valider sont celles de `img/` ci-dessus et de `reprise-15-4.html`.
+
+**Pour la session principale :** la session de la mise à jour corrige aussi `MeasureViewModelTest` ; les deux
+corrections du même test se croiseront à la fusion (la mienne : `waitFor("tool closed") { !vm.ui.value.active }` à la
+place de `assertFalse(vm.ui.value.active)`, commit `7457e5d1`).
+
+1. Les aperçus 09-itineraire-A et -A-evite (P41.13.4) sont-ils validés ?
+2. Pour l'alerte d'entrée (P41.13.5) : bandeau **A** (teal, comme « Arrivée », recommandé) ou **B** (rose, comme
+   « Hors de la trace ») ?
+3. La suite du réseau mobile (P41.12.3 à P41.12.11) attend la brique d'horizon de la session `p41-relief` : faut-il
+   fusionner sa branche d'abord (recommandé), ou que cette session écrive sa propre brique ?
 
 Question pour l'utilisateur
