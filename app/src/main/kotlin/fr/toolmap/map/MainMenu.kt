@@ -91,6 +91,7 @@ enum class MenuAction {
     WAYPOINT,
     SHARE,
     DIAGNOSTICS,
+    UPDATE_TEXTS,
     WHATS_NEW,
     REPORT_ERROR,
     UPDATES,
@@ -172,6 +173,16 @@ fun MainMenuPanel(
                     trailing = { PanelChevron() },
                 ) {
                     onAction(MenuAction.DIAGNOSTICS)
+                }
+                // The texts of the update with their emojis, to look at on the phone (P41.18.11, debug only).
+                MenuRow(
+                    stringResource(R.string.menu_update_texts),
+                    icon = MenuIcons.CloudDownload,
+                    subtitle = stringResource(R.string.menu_diagnostics_sub),
+                    indented = true,
+                    trailing = { PanelChevron() },
+                ) {
+                    onAction(MenuAction.UPDATE_TEXTS)
                 }
             }
         }

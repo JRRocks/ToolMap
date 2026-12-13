@@ -252,6 +252,7 @@ import kotlin.math.roundToInt
 fun MapScreen(
     vm: MapViewModel,
     onOpenDiagnostics: () -> Unit,
+    onOpenUpdateTexts: () -> Unit,
     onOpenDownloads: () -> Unit,
     onOpenStorage: () -> Unit,
     /** The download form for a zone drawn on the map (the surface of the measure tool, F10). */
@@ -1243,6 +1244,10 @@ fun MapScreen(
 
             MenuAction.DIAGNOSTICS -> {
                 onOpenDiagnostics()
+            }
+
+            MenuAction.UPDATE_TEXTS -> {
+                onOpenUpdateTexts()
             }
 
             MenuAction.IMPORT_TRACKS -> {

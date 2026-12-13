@@ -50,7 +50,7 @@ class WhatsNewFileTest {
                     assertTrue(count <= MAX_LINES, "$where: more than $MAX_LINES lines for ${dates.last()}")
                     val emoji = line.removePrefix("- ").substringBefore(' ')
                     val text = line.removePrefix("- ").substringAfter(' ')
-                    assertTrue(emoji in ALLOWED, "$where: emoji $emoji is not in the list Android 8 shows")
+                    assertTrue(emoji in ANDROID_8_EMOJIS, "$where: emoji $emoji is not in the list Android 8 shows")
                     assertTrue(text.length <= MAX_TEXT, "$where: ${text.length} characters")
                     assertTrue(text.isNotBlank() && text.last() !in ".!?", "$where: final punctuation")
                     FORBIDDEN.forEach { assertTrue(!it.containsMatchIn(text), "$where: « ${it.pattern} »") }
@@ -73,37 +73,6 @@ class WhatsNewFileTest {
         const val MAX_TEXT = 70
         val DATE = Regex("""\d{4}-\d{2}-\d{2}""")
 
-        /**
-         * Emojis checked one by one in Unicode's `emoji-test.txt` 15.1: all Emoji 1.0 (2015) or older, under the
-         * Emoji 5.0 that Android 8 shows. Adding one asks the same check (§ 3.5).
-         */
-        val ALLOWED =
-            setOf(
-                "👥",
-                "🗺️",
-                "📍",
-                "🚶",
-                "🖨️",
-                "📦",
-                "🔧", // the closed list of recurring subjects
-                "⏯️",
-                "📲",
-                "🛡️",
-                "📤",
-                "↩️",
-                "🎨",
-                "🎁",
-                "📱",
-                "📶",
-                "🔓",
-                "🎉",
-                "📵",
-                "🔍",
-                "🔎",
-                "📡",
-                "✅",
-            )
-
         val FORBIDDEN =
             listOf(
                 Regex("""\[P"""),
@@ -113,3 +82,35 @@ class WhatsNewFileTest {
             )
     }
 }
+
+/**
+ * Emojis checked one by one in Unicode's `emoji-test.txt` 15.1: all Emoji 1.0 (2015) or older, under the Emoji 5.0 that
+ * Android 8 shows (docs/specs/app-update.md § 3.5). Adding one asks the same check.
+ */
+internal val ANDROID_8_EMOJIS =
+    setOf(
+        "👥",
+        "🗺️",
+        "📍",
+        "🚶",
+        "🖨️",
+        "📦",
+        "🔧", // the closed list of recurring subjects
+        "⏯️",
+        "📲",
+        "🛡️",
+        "📤",
+        "↩️",
+        "🎨",
+        "🎁",
+        "📱",
+        "📶",
+        "🔓",
+        "🎉",
+        "📵",
+        "🔍",
+        "🔎",
+        "📡",
+        "✅",
+        "⏸️",
+    )

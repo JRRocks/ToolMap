@@ -2126,6 +2126,7 @@
   <string name="update_not_for_phone_title">Pas pour ce téléphone</string>
   <string name="update_not_for_phone">Android a refusé la %1$s : elle ne va pas sur ce téléphone. Vous gardez la %2$s, qui marche toujours.</string>
   <string name="menu_diagnostics_sub">APK de debug seulement</string>
+  <string name="menu_update_texts">Textes de la mise à jour</string>
   <string name="menu_night_mode_sub_off">Assombrit la carte à %1$d %%</string>
   <string name="exit_running">Ceci continue en arrière-plan :</string>
   <string name="exit_recording">Enregistrement de trace</string>

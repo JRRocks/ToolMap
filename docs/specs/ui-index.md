@@ -25,6 +25,7 @@ MAP : la carte, écran principal ; panneaux et outils posés dessus (tableau « 
  │
  ├─ Menu ▸ « ? » ................................ ABOUT (« Aide et à propos »)
  ├─ Menu ▸ Plus ▸ Diagnostic des tuiles ......... DIAGNOSTICS (APK de debug seulement)
+ ├─ Menu ▸ Plus ▸ Textes de la mise à jour ...... UPDATE_TEXTS (APK de debug seulement, P41.18.11)
  ├─ Menu ▸ Partager l'app ....................... SHARE_APP
  ├─ Menu ▸ Réglages… ............................ SETTINGS ───┬─► BACKUP
  │                                                             └─► MULTI_ZOOM (liste, puis éditeur)
@@ -68,6 +69,7 @@ Depuis P29.0 (2026-10-26), le haut des écrans plein écran est le bandeau pétr
 | SHARE_FAVORITES | Cartes ▸ icône « Partager des favoris » du bandeau (favori appliqué coché) ; fiche d'un favori ▸ « Partager… » ; Partage, en groupe ▸ « Partager dans le groupe » ▸ « Un favori… » (rien de coché) | ✕ (« Fermer ») : écran d'origine ; une fois envoyé au groupe, l'écran se ferme | idem | ✅ (P25.2, P25.4) |
 | OPERATION_NEW | Partage, hors groupe ▸ carte « Opération » ▸ « Créer une opération » (tous les APK depuis le 2026-11-25, ADR-146 ; avant : APK de debug seulement, ADR-130) | ✕ (« Fermer ») : SHARE ; « Créer l'opération et inviter » : SHARE, qui montre l'écran de l'opération avec la feuille « Invitation » ouverte | idem | ✅ (P39.19) ; détail au §7.1 |
 | DIAGNOSTICS | Menu ▸ Plus (dépliée) ▸ « Diagnostic des tuiles » ; **APK de debug seulement** (`MainMenuState.diagnostics = BuildConfig.DEV_TOOLS`) | écran d'origine (la carte) | idem | ✅ `[N4]` |
+| UPDATE_TEXTS | Menu ▸ Plus (dépliée) ▸ « Textes de la mise à jour » ; **APK de debug seulement** (`BuildConfig.DEV_TOOLS`, P41.18.11) : chaque bandeau, fenêtre et notification de la mise à jour avec son émoji, et les lignes de `nouveautes.md`, à regarder sur le téléphone (R76) | écran d'origine (la carte) | idem | 🔄 |
 
 **Pile de retour (P14.1, 2026-10-15)** : `BackStack.open` empile l'écran demandé ; un écran déjà ouvert n'est pas empilé deux fois (la pile est coupée à lui) et la carte vide la pile ; `BackStack.back` ferme l'écran du haut. ←, ✕, « Fermer » et la touche Retour reviennent donc à l'écran d'origine. Par-dessus tous les écrans, sans changer la pile : la feuille « Ajouter N favoris ? » (fichier `.toolmap`), la fenêtre « Clé d'API : … », les fenêtres de l'alerte du groupe (« Alerte de … », « Alerte levée ») et « Départ non reçu » (opération, §7.1). Un plantage non encore vu ouvre d'abord l'écran « ToolMap s'est arrêté », un déplacement des cartes demandé ouvre « Déplacement des cartes » (§7). Constat d'origine, corrigé : **`[N1]`** : seuls la carte, l'assistant et le diagnostic déclaraient un `BackHandler` ; sur les onze autres écrans, la touche ou le geste Retour d'Android **quittait l'application** au lieu de revenir à l'écran précédent.
 

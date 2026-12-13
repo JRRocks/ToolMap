@@ -127,6 +127,7 @@ import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.theme.ToolMapTheme
 import fr.toolmap.update.ShareAppScreen
 import fr.toolmap.update.UpdateController
+import fr.toolmap.update.UpdateTextsScreen
 import fr.toolmap.update.WhatsNewScreen
 import fr.toolmap.wizard.SourceWizardScreen
 import fr.toolmap.wizard.SourceWizardViewModel
@@ -145,6 +146,7 @@ private enum class Screen {
     DOWNLOADS,
     STORAGE,
     DIAGNOSTICS,
+    UPDATE_TEXTS,
     WIZARD,
     TRACKS,
     TRACK_DETAIL,
@@ -421,6 +423,7 @@ class MainActivity : ComponentActivity() {
                                 MapScreen(
                                     vm = viewModel,
                                     onOpenDiagnostics = { open(Screen.DIAGNOSTICS) },
+                                    onOpenUpdateTexts = { open(Screen.UPDATE_TEXTS) },
                                     onOpenDownloads = {
                                         downloadViewModel.clearPending()
                                         open(Screen.DOWNLOADS)
@@ -589,6 +592,10 @@ class MainActivity : ComponentActivity() {
                                         Screen.SHARE_APP -> {
                                             val updateUi by updateController.ui.collectAsStateWithLifecycle()
                                             ShareAppScreen(onBack = ::back, line = updateController.shareLine(updateUi))
+                                        }
+
+                                        Screen.UPDATE_TEXTS -> {
+                                            UpdateTextsScreen(onBack = ::back)
                                         }
 
                                         Screen.WHATS_NEW -> {
