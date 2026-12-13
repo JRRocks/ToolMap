@@ -20,6 +20,26 @@
 
 ---
 
+## 2026-12-13 — Session code-p41-relief (5) — [P41.4.5] [P41.5.3] Second essai : repères de la carte vérifiés par la CI, obstacle sur la carte, vue confirmée par la ligne de vue
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5][P41.5.3]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : ce que le second essai de la session maître (c1df083, 0.4.607) a laissé : repères de la carte absents, B à trancher, petits écarts ; API de l'horizon documentée pour la session des couches.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` 0.4.607 (référence, cette session).
+- **Réalisé** :
+  - Repères : calques ajoutés seulement s'ils manquent (plus retirés puis remis : un symbole remis repart transparent) ; outil d'essai `ReliefMarksCheck` (`dumpsys … relief-marks`, `BuildConfig.DEV_TOOLS` seulement) et `tools/emulator/relief-marks.sh`, appelé par `smoke.sh` : calques, images et repères dessinés par MapLibre, onglet par onglet, dans le journal du job et des captures dans `emulator-check/relief/`.
+  - Repère de l'obstacle sur la carte (aperçu 14) ; épingle du profil et œil barré en orange, comme l'aperçu.
+  - B : pas de défaut. Vraies altitudes, trois points autour du Tour, 2 km : pas de coupure aux rangées de tuiles ; le champ de vision et la ligne de vue (autre code) sont d'accord sur 308 à 309 points sur 311.
+  - « 8 h » ne touche plus « 30° » ; l'altitude de A au-dessus du profil sur toute sa largeur.
+  - Rapport § 29 : API de l'horizon (point d'entrée, unités, rayon, parité Rust) pour la session des couches.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :core:test --tests '*Horizon*'` : graduations et heures sans contact.
+  - `./gradlew :app:testDebugUnitTest --tests '*ReliefToolTest*'` : repère de l'obstacle dans les repères de la ligne de vue ; GeoJSON des repères lisible (`JSONObject`) ; rendus de la fiche et du profil revus.
+  - Essai de B sur de vraies altitudes : test jetable sous Robolectric (tuiles Terrarium publiques), non gardé.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : les repères ne se voient que sur l'émulateur ; le journal de la CI le dira.
+- **Prochaine étape recommandée** : lire « Marks of « Soleil et vue » on the map » dans le journal du job « CI » ; nouvel essai de la session maître ; P41.5.4 avec P41.12.
+
 ## 2026-12-13 — Session code-p41-relief (4) — [P41.4.5] [P41.5.3] Corrections après l'essai sur l'émulateur : altitudes « manquantes » à tort, fiche hors zone, repères de la carte, fiche et profil fidèles aux aperçus
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5][P41.5.3]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : corriger ce que l'essai de la session maître (APK 0.4.606, commit `38426e4`, Le Tour, OSM et IGN Pentes) a trouvé : défauts A, B, C et écarts aux aperçus 9, 14 et 21.

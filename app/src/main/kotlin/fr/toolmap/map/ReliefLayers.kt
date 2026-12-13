@@ -55,6 +55,7 @@ object ReliefLayers {
     const val EYE_IMAGE = "tm-relief-eye"
     const val A_IMAGE = "tm-relief-a"
     const val B_IMAGE = "tm-relief-b"
+    const val OBSTACLE_IMAGE = "tm-relief-obstacle"
     private const val EMPTY = """{"type":"FeatureCollection","features":[]}"""
     private const val TILEJSON_VERSION = "2.2.0"
     private const val TILE_PIXELS = 256
@@ -66,6 +67,7 @@ object ReliefLayers {
     private const val TEAL = "#14918C"
     private const val PIN_RED = 0xFFD23F31.toInt()
     private const val WHITE = 0xFFFFFFFF.toInt()
+    private const val OBSTACLE_RED = 0xFFD2643C.toInt()
 
     /** Shows [overlay]; [previous] is what the style already has, `null` for a new style (everything is rebuilt). */
     fun show(
@@ -115,8 +117,7 @@ object ReliefLayers {
         style: Style,
         geoJson: String?,
     ) {
-        // Each piece is checked on its own: one missing (a style rebuilt, a call that failed half way) is added again,
-        // and the marks always end on top of everything the map draws.
+        // Each piece is checked on its own: one missing (a style rebuilt, a call that failed half way) is added again.
         images(style)
         if (style.getSource(MARKS_SOURCE) == null) style.addSource(GeoJsonSource(MARKS_SOURCE, EMPTY))
         val kind = Expression.get("kind")
@@ -162,13 +163,15 @@ object ReliefLayers {
         style.getSourceAs<GeoJsonSource>(MARKS_SOURCE)?.setGeoJson(geoJson ?: EMPTY)
     }
 
-    /** [layer] on top of the map, unless the style has it already (and it is moved on top again). */
+    /**
+     * [layer] on top of the map when the style does not have it. Never removed and added again: a symbol layer added
+     * anew fades in from transparent (essai du 2026-12-13: the eye seen almost transparent).
+     */
     private fun top(
         style: Style,
         layer: Layer,
     ) {
-        if (style.getLayer(layer.id) != null) style.removeLayer(layer.id)
-        style.addLayer(layer)
+        if (style.getLayer(layer.id) == null) style.addLayer(layer)
     }
 
     /** Above the maps and their coverage, under the tracks: the shadow, then the visible, then the night. */
@@ -192,6 +195,7 @@ object ReliefLayers {
         if (style.getImage(EYE_IMAGE) == null) style.addImage(EYE_IMAGE, disc(density, null))
         if (style.getImage(A_IMAGE) == null) style.addImage(A_IMAGE, disc(density, "A"))
         if (style.getImage(B_IMAGE) == null) style.addImage(B_IMAGE, disc(density, "B"))
+        if (style.getImage(OBSTACLE_IMAGE) == null) style.addImage(OBSTACLE_IMAGE, obstacle(density))
     }
 
     /** The red pin of the point of the sheet (aperçu 9), its tip at the bottom. */
@@ -221,6 +225,24 @@ object ReliefLayers {
         canvas.drawPath(inner, paint)
         paint.color = WHITE
         canvas.drawCircle(r, r, 5f * density, paint)
+        return bitmap
+    }
+
+    /** The obstacle of the line of sight (aperçu 14): a red-orange head on a short stem, its foot at the centre. */
+    private fun obstacle(density: Float): Bitmap {
+        val w = (14 * density).roundToInt()
+        val h = (36 * density).roundToInt()
+        val bitmap = createBitmap(w, h)
+        val canvas = Canvas(bitmap)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val r = w / 2f
+        paint.color = OBSTACLE_RED
+        paint.strokeWidth = 2.5f * density
+        canvas.drawLine(r, r, r, h / 2f, paint)
+        paint.color = WHITE
+        canvas.drawCircle(r, r, r, paint)
+        paint.color = OBSTACLE_RED
+        canvas.drawCircle(r, r, r - 1.5f * density, paint)
         return bitmap
     }
 

@@ -209,7 +209,13 @@ class HorizonBand(
                         lineLabels += BandText(text, BandPoint(box[0], box[1]), overGround)
                         // Over the relief a line's label gives way to the hours (below); over the sky it is kept.
                         lineBoxes += box
-                        if (!overGround) taken += box
+                        // A little room around it, so that an hour does not touch it (essai du 2026-12-13: « 8 h »
+                        // against « 30° »).
+                        val room = CLEAR_MARK_DP * density
+                        if (!overGround) {
+                            taken +=
+                                floatArrayOf(box[0] - room, box[1] - room, box[2] + room, box[3] + room)
+                        }
                     }
                 }
                 e += LINE_STEP_DEG

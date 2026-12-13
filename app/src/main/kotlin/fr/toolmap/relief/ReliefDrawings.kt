@@ -57,7 +57,7 @@ private val SUN_LINE = Color(0xFFF0A81A)
 private val LABEL = Color(0xFF4A5560)
 private val PROFILE_FILL = Color(0xFFB7CBAE)
 private val PROFILE_EDGE = Color(0xFF6C8C5E)
-private val OBSTACLE = Color(0xFFC62828)
+private val OBSTACLE = Color(0xFFD2643C)
 
 /** The colour of the slider at a height of the sun: night, the golden of sunrise and sunset, the pale of the day. */
 internal fun skyColour(elevationDeg: Double): Color =
@@ -358,7 +358,29 @@ internal fun LineProfileView(
             if (!altA.isNaN()) {
                 // Above A and clear of the line of sight, as « 2525 m » in aperçu 14.
                 val t = measurer.measure(fmt.elevation(altA), label)
-                drawText(t, topLeft = Offset(a.x + 12.dp.toPx(), max(0f, a.y - 22.dp.toPx() - t.size.height)))
+                // Above the ground and the line wherever the text stands, never crossed by them (essai du 2026-12-13).
+                val left = a.x + 12.dp.toPx()
+                val right = left + t.size.width
+                var highest = a.y
+                for (k in result.distancesM.indices) {
+                    val x = xOf(result.distancesM[k])
+                    if (x < left || x > right) continue
+                    val g = result.groundM[k]
+                    val l = result.lineM[k]
+                    if (!g.isNaN()) highest = min(highest, yOf(g))
+                    if (!l.isNaN()) highest = min(highest, yOf(l))
+                }
+                drawText(
+                    t,
+                    topLeft =
+                        Offset(
+                            left,
+                            max(
+                                0f,
+                                min(a.y - 22.dp.toPx(), highest - 6.dp.toPx()) - t.size.height,
+                            ),
+                        ),
+                )
             }
             for ((p, letter) in listOf(a to "A", b to "B")) {
                 drawCircle(Color.White, 11.dp.toPx(), p)

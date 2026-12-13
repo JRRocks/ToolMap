@@ -101,6 +101,7 @@ import fr.toolmap.perf.EngineBench
 import fr.toolmap.perf.PerfIntent
 import fr.toolmap.print.PrintViewModel
 import fr.toolmap.record.RecordingViewModel
+import fr.toolmap.relief.ReliefMarksCheck
 import fr.toolmap.relief.ReliefViewModel
 import fr.toolmap.search.SearchScreen
 import fr.toolmap.search.SearchViewModel
@@ -875,6 +876,11 @@ class MainActivity : ComponentActivity() {
         if (BuildConfig.PERF_LOG && args?.contains(EngineBench.DUMP_ARGUMENT) == true) {
             val started = EngineBench.start()
             writer.println("$prefix${EngineBench.DUMP_ARGUMENT} ${if (started) "started" else "already running"}")
+        }
+        // `… relief-marks`: the marks of « Soleil et vue » drawn on the map, checked on the emulator (essai du 2026-12-13).
+        if (BuildConfig.DEV_TOOLS && args?.contains(ReliefMarksCheck.DUMP_ARGUMENT) == true) {
+            val started = ReliefMarksCheck.start(reliefViewModel)
+            writer.println("$prefix${ReliefMarksCheck.DUMP_ARGUMENT} ${if (started) "started" else "already running"}")
         }
         // `… hierarchy-keys`: the check of the Keystore keys of the « Opération » mode (P39.6, ADR-128), debug only.
         if (BuildConfig.DEV_TOOLS && args?.contains(HierarchyKeysCheck.DUMP_ARGUMENT) == true) {

@@ -157,6 +157,7 @@ class ReliefToolTest {
         vm.setTab(ReliefTab.VIEW)
         assertTrue("\"img\":\"tm-relief-eye\"" in vm.overlay.value.marksGeoJson.orEmpty())
         assertTrue("\"kind\":\"radius\"" in vm.overlay.value.marksGeoJson.orEmpty())
+        org.json.JSONObject(vm.overlay.value.marksGeoJson!!)
     }
 
     @Test
@@ -195,6 +196,8 @@ class ReliefToolTest {
         waitFor { !vm.ui.value.line.computing && vm.ui.value.line.b?.lat == LAT - 0.05 }
         assertTrue(!vm.ui.value.line.result!!.visible)
         assertTrue("\"kind\":\"ab\"" in vm.overlay.value.marksGeoJson.orEmpty())
+        // The obstacle on the map, as in aperçu 14.
+        assertTrue("\"img\":\"tm-relief-obstacle\"" in vm.overlay.value.marksGeoJson.orEmpty())
     }
 
     @Test

@@ -680,7 +680,7 @@ private fun VerdictCard(
         Icon(
             if (visible) MenuIcons.Visibility else MenuIcons.VisibilityOff,
             contentDescription = null,
-            tint = if (visible) Color(0xFF14918C) else Color(0xFFC62828),
+            tint = if (visible) Color(0xFF14918C) else Color(0xFFD2643C),
             modifier = Modifier.size(32.dp),
         )
         Spacer(Modifier.width(16.dp))

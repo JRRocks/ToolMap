@@ -404,6 +404,7 @@ class ReliefViewModel
                             )
                         }
                     mutableUi.update { it.copy(line = it.line.copy(result = result, computing = false)) }
+                    publish()
                 }
         }
 
@@ -432,6 +433,15 @@ class ReliefViewModel
                     val a = ui.line.a
                     val b = ui.line.b
                     if (a != null && b != null) features += segment(a, b)
+                    val result = ui.line.result
+                    if (a != null && b != null && result != null && !result.visible && result.lengthM > 0.0) {
+                        // The obstacle on the line, as in aperçu 14 (a straight line between the two: a few metres
+                        // off the great circle at most, at these distances).
+                        val t = result.obstacleDistanceM / result.lengthM
+                        if (!t.isNaN()) {
+                            features += point("obstacle", a.lat + (b.lat - a.lat) * t, a.lon + (b.lon - a.lon) * t)
+                        }
+                    }
                     a?.let { features += point("a", it.lat, it.lon) }
                     b?.let { features += point("b", it.lat, it.lon) }
                 }
@@ -462,6 +472,7 @@ class ReliefViewModel
                     "pin" -> ReliefLayers.PIN_IMAGE
                     "eye" -> ReliefLayers.EYE_IMAGE
                     "a" -> ReliefLayers.A_IMAGE
+                    "obstacle" -> ReliefLayers.OBSTACLE_IMAGE
                     else -> ReliefLayers.B_IMAGE
                 }
             return """{"type":"Feature","properties":{"kind":"$kind","img":"$image"},""" +

@@ -1385,3 +1385,59 @@ Pentes. Réponse point par point.
   `toolmap-debug-apk` du run.
 
 Code prêt pour l'essai : P41.4.1 à P41.4.6, P41.5.1 à P41.5.3, corrections de l'essai du 2026-12-13 (c1df083)
+
+## 29. Code : second essai de la session maître, repères de la carte, API de l'horizon (2026-12-13)
+
+Second essai de la session maître sur l'émulateur du poste (c1df083, 0.4.607) : A, C, la fiche, « 2378 m » et le texte
+de la vue sont bons. Ce qui restait :
+
+- **Repères de la carte** (épingle de la fiche, cercle du rayon, A, B et obstacle ; l'œil presque transparent ; le
+  trait A–B tracé ; rien dans le journal) : la cause ne se voit pas sans MapLibre. Deux changements :
+  - les calques des repères ne sont plus retirés puis remis à chaque affichage (un calque de symboles remis repart
+    transparent : l'œil presque transparent), seulement ajoutés s'ils manquent ;
+  - un outil d'essai (outils d'essai seulement, `ReliefMarksCheck`, `tools/emulator/relief-marks.sh`, appelé par
+    `smoke.sh` dans la CI) ouvre l'outil au Tour, passe ses onglets et écrit dans le journal du job, pour chaque
+    onglet, les calques du style dans l'ordre, les images des repères et le nombre de repères que MapLibre a
+    réellement dessinés (« Marks of « Soleil et vue » on the map » dans le journal de la CI). Si un repère manque
+    encore, ce journal dira lequel et pourquoi (calque absent, image absente, rien dessiné).
+- **Repère de l'obstacle sur la carte** (aperçu 14) : ajouté (tête rouge-orangé sur une tige, au point de la ligne où le
+  relief dépasse) ; l'épingle du profil et l'œil barré de l'encadré prennent la même couleur que l'aperçu (orange au
+  lieu de rouge).
+- **B tranché : pas de défaut, c'est le relief.** Trois points autour du Tour, rayon de 2 km, vraies altitudes : aucune
+  coupure aux rangées de tuiles (le visible a des bords irréguliers des deux côtés de la limite z13/z14) ; et le champ
+  de vision est d'accord avec la ligne de vue, calculée par un autre code (`LineOfSight`, profil point par point) : 309
+  points sur 311, 140 sur 141 au nord de 300 m, pour le premier point (308 et 139 pour les deux autres). Le
+  pourcentage identique avant et après la correction A le confirme : le calcul ne dépend pas des annulations. Pour le
+  vérifier à l'essai : viser B, dans l'onglet Ligne de vue, au-delà de la ligne vue au nord : la ligne de vue doit
+  dire « B n'est pas visible depuis A ».
+- **Petits écarts** : « 8 h » ne touche plus « 30° » (une marge autour des graduations) ; « 1854 m » se place
+  au-dessus du profil et de la ligne de vue sur toute sa largeur.
+- **42,78, 0,14 hors ligne** : l'altitude du point (1913 m) vient des tuiles d'altitude déjà lues ou enregistrées à
+  cet endroit (tuiles `terrarium` du stockage, ou cache mémoire du décodage) ; le reste manque, d'où « relief pris en
+  compte jusqu'à 1 km ». L'horizon plat à 0° puis le saut à 12° au bord du graphique : les rayons sans altitude sont à
+  l'horizon de la mer (correction C), le saut est l'endroit où commencent des altitudes connues. Voulu tant que des
+  altitudes manquent (la fiche le dit) ; rien changé.
+
+**API de l'horizon, pour la session des couches (couverture du réseau mobile)** : stable, aucun changement prévu.
+
+- Point d'entrée : `fr.toolmap.core.relief.Horizon.of(relief: ReliefGrid, lat, lon, eyeM = 1.7, knownAltitudeM = null,
+  maxDistanceM = 60_000.0, stepDeg = 0.5, bands = DistanceBands.VIEW, refraction = Refraction.LIGHT)`, module `:core`
+  (Kotlin pur). `ReliefGrid(sampler)` lit les tuiles Terrarium 256 px par un `ReliefSampler` ; dans l'application,
+  celui de Hilt (`ReliefModule`, `DemReliefSampler` : stockage d'abord, mode hors ligne, cache mémoire partagé avec
+  les cartes selon l'altitude).
+- Unités : degrés (latitude, longitude, azimut depuis le nord, sens horaire ; angles d'horizon au-dessus de
+  l'horizontale), mètres (altitudes, distances, hauteur d'œil).
+- Résultat `Horizon` : `anglesDeg` (un angle par rayon, `stepDeg` = 0,5° : 720 rayons), `distancesM` et `elevationsM`
+  (le point qui fait l'horizon), `complete` et `readToM` (rayon sans altitude manquante, distance lue), `groundM`,
+  `eyeAltitudeM`, `reachM`, `angleAt(azimutDeg)` (interpolé, jamais sous l'horizon de la mer depuis cette session),
+  `completeAt(azimutDeg)`.
+- Rayon : 60 km par défaut, lus à zoom 13 jusqu'à 2,5 km, 12 jusqu'à 6 km, 11 jusqu'à 12 km, 10 jusqu'à 25 km, 9
+  jusqu'à 60 km (`DistanceBands.VIEW`) ; courbure de la Terre et réfraction légère (k = 0,13) comprises.
+- Parité Rust : l'horizon d'un point n'a pas de code Rust (calcul Kotlin seul, quelques ms). Le moteur natif ne fait
+  que l'ombre (`ShadowSweep`) et le champ de vision (`Viewshed.rays`, `Viewshed.clearances`), au bit près avec le
+  Kotlin (`EngineParityTest`). Pour une couverture radio, le champ de vision (`Viewshed.compute`, mêmes unités, hauteur
+  de l'antenne en `observerHeightM`) est sans doute plus proche du besoin que l'horizon.
+- Garder ou transmettre un horizon : `HorizonCodec.encode` / `decode` (1 553 octets pour un horizon complet).
+- Changement de cette session qui touche l'API : `angleAt` ne descend plus sous `floorDeg` (horizon de la mer vu de
+  l'œil, 0° si l'œil est inconnu) ; `anglesDeg` garde les valeurs brutes (−90 pour un rayon où rien n'a été lu).
+
