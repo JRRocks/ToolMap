@@ -45,6 +45,16 @@ jobs:
           mkdir -p work
           candidates=()
           [ -n "${ANFR_CSV_URL:-}" ] && candidates+=("$ANFR_CSV_URL")
+          # data.anfr.fr is a CKAN portal (Data4Citizen): its resources say where the CSV is, and their id.
+          curl -fsSL --retry 3 'https://data.anfr.fr/d4c/api/3/action/package_show?id=observatoire_2g_3g_4g' \
+            -o work/package.json || echo '{}' > work/package.json
+          jq -r '.result.resources[]? | "ANFR resource: \(.id) · \(.format) · \(.name) · \(.url)"' work/package.json || true
+          for id in $(jq -r '.result.resources[]? | select((.format // "" | ascii_downcase) | test("csv|7z|zip")) | .id' work/package.json); do
+            candidates+=("https://data.anfr.fr/d4c/api/records/1.0/download/?resource_id=$id&format=csv")
+          done
+          for url in $(jq -r '.result.resources[]? | select((.format // "" | ascii_downcase) | test("csv|7z|zip")) | .url' work/package.json); do
+            candidates+=("$url")
+          done
           candidates+=(
             "https://data.anfr.fr/d4c/api/records/1.0/download/?dataset=observatoire_2g_3g_4g&format=csv"
             "https://data.anfr.fr/api/explore/v2.1/catalog/datasets/observatoire_2g_3g_4g/exports/csv?delimiter=%3B"
