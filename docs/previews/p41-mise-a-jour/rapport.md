@@ -1544,4 +1544,4 @@ vient du système, pas du code.
 « téléchargement » créent le canal et s'affichent ; la petite icône de « à jour » est la silhouette) ;
 `./gradlew check assembleDebug` vert (0.4.1109) ; run « CI » 49143494659 (009845e) vert, contrôle sur émulateur compris.
 
-Code prêt pour l'essai : P41.18.11 (009845e), avec P41.19.1, P41.19.2, P41.18.1 à P41.18.7, P41.18.9 et P41.18.10 (93d8c6d)
+Code prêt pour l'essai : P41.18.11 (009845e), avec P41.19.1, P41.19.2, P41.18.1 à P41.18.7, P41.18.9, P41.18.10 et P41.18.12 (93d8c6d)
