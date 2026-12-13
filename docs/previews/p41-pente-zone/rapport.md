@@ -2100,4 +2100,54 @@ Proposition rendue avec le code du bandeau (`rendus/43-proposition-jamais-recu.p
 - Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert (`ToolMap-debug-0.4.416.apk`) ;
   `CI=true ./gradlew help` sans erreur de version.
 
-Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1 à P41.1.7.4, réponse « Pente 22 » (commit de cette section)
+## 44. Code, 2026-12-13 : P41.1.7.5.1, la feuille du bulletin du massif
+
+P41.1.7.5 est découpée en cinq sous-tâches, un commit chacune : feuille du bulletin (celle-ci), page du bulletin
+complet, fiche de la couche, pente minimale, première activation et passage sans clé.
+
+**Fait** : « Bulletin » du bandeau, ou un toucher sur un massif quand la couche est affichée, ouvre la feuille de
+l'aperçu `06-bulletin`, posée au-dessus de la barre comme les panneaux de la barre, son haut à 370 dp au plus (le
+bandeau reste visible au-dessus) : bande « Bulletin du Mont-Blanc » / « Météo-France · risque d'avalanche », ← et ✕ ;
+« Publié le 8 déc. à 16:00 · valable jusqu'au 9 déc. à 16:00 » ; la rose des versants (ceux du bulletin foncés) ; les
+cases des niveaux (30 × 22 dp, cerclées) avec « au-dessus de 2200 m » et « en dessous » ; « Pentes les plus
+exposées : NW à E » ; « Dans la journée : 2 le matin, 3 l'après-midi au-dessus de 2200 m. La carte montre le plus
+fort de la journée, 3. » ; « Neige : dès 1400 m au nord, 1800 m au sud. » ; « Demain : 3, stable. » ; « Bulletin
+complet » et « Mettre à jour » (« Reçu le 8 déc. à 16:12 »), qui redemande le bulletin aussitôt. Toucher la carte
+autour de la feuille la ferme.
+
+Comparaison, aperçu à gauche, code en clair puis en sombre, à la même échelle (2 px par dp) :
+`rendus/44-feuille-bulletin.png`. Mêmes lignes, mêmes coupures, même hauteur.
+
+**Écarts, sans question** :
+
+- « Bulletin complet » ne mène encore nulle part : sa page vient avec P41.1.7.5.2. ← ferme la feuille (ouverte depuis
+  la carte, elle y revient) ; ← vers la fiche de la couche vient avec P41.1.7.5.3.
+- Les sous-titres des deux lignes du bas sont ceux des lignes des panneaux de l'application (`MenuRow`, style `bodySmall`,
+  espacement des lettres du thème), un peu plus serrés que dans l'aperçu ; même place, même nombre de lignes.
+- Thème sombre (pas d'aperçu de la feuille en sombre) : les secteurs marqués de la rose prennent `primary` (le pétrole
+  des bandes en clair, comme l'aperçu ; un bleu-vert clair en sombre, où le pétrole se confondait avec le gris des
+  autres secteurs).
+- Phrases que l'aperçu ne montre pas, sur le modèle des siennes : « à toutes les altitudes » et « sur les versants N »
+  (un seul niveau, niveaux par moitié du compas, comme le bandeau, § 42) ; « en dessous de 2200 m » et « sur les
+  versants S » quand le niveau d'en dessous ou d'une moitié change dans la journée ; « dès 1400 m au nord. »,
+  « dès 1800 m au sud. » ou « dès 1400 m. » quand le bulletin ne donne qu'une limite ou la même ; « 4, en hausse. »,
+  « 2, en baisse. ». Une ligne sans donnée (pas de changement dans la journée, pas de limite, pas de lendemain) ne
+  s'écrit pas.
+- Le titre met l'article du massif : « Bulletin des Aravis », « de la Chartreuse », « de l'Oisans », « de
+  Belledonne ».
+- Un toucher qui ferme la fiche d'un objet (trace, waypoint) n'ouvre pas de bulletin ; un massif sans bulletin gardé
+  n'ouvre rien.
+
+**Vérifié** :
+
+- `BulletinDetailsTest` (3) : l'exemple de l'aperçu, zone d'en dessous ou par moitié, lendemain en hausse ou en
+  baisse, sans limite d'enneigement.
+- `RiskSummaryTest` : l'article de huit massifs.
+- `RiskBulletinsTest` : le massif touché (Chamonix, rien sur le Léman) et la feuille du bulletin gardé, avec son heure
+  de réception.
+- `BulletinSheetTest` : les lignes de l'aperçu, la description de la rose, ←, ✕, « Bulletin complet », « Mettre à
+  jour » ; rendus clair et sombre.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert (`ToolMap-debug-0.4.417.apk`) ;
+  `CI=true ./gradlew help` sans erreur de version.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1 à P41.1.7.4, P41.1.7.5.1, réponse « Pente 22 » (commit de cette section)

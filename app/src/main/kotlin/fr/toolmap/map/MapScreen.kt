@@ -16,6 +16,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -99,6 +100,7 @@ import fr.toolmap.alert.WatchDialog
 import fr.toolmap.altitude.AltitudeController
 import fr.toolmap.altitude.AltitudeDialog
 import fr.toolmap.avalanche.AvalancheMapViewModel
+import fr.toolmap.avalanche.BulletinSheet
 import fr.toolmap.avalanche.RiskBanner
 import fr.toolmap.avalanche.RiskBannerExpired
 import fr.toolmap.core.alert.AlertGeoJson
@@ -1677,6 +1679,12 @@ fun MapScreen(
                 }
                 controller.onItemTap = tracks::onMapTap
                 controller.onMemberTap = share::select
+                controller.onEmptyTap = { lat, lon ->
+                    // A tap that only closes the sheet of an item does not open a bulletin.
+                    if (tracks.tapped.value == null && BulletinTargets.follows(vm.state.value.stack)) {
+                        avalanche.openBulletinAt(lat, lon)
+                    }
+                }
                 mapView.also {
                     controller.attach(it, vm.state.value.camera)
                     // Timing lines for the measures of P15 (debug and benchmark builds only).
@@ -2031,6 +2039,29 @@ fun MapScreen(
         // The handles of the zone stand over the info boxes, so that a corner taken under them can still be moved (V2).
         saveArea?.takeIf { mapsPage == MapsPage.SAVE_AREA }?.let { area ->
             SaveAreaLayer(controller, area, maps, shade = false)
+        }
+        // P41.1.7.5.1: the sheet of a massif's bulletin, above the bar like its panels, its top at 370 dp at most.
+        val bulletinSheet by avalanche.sheet.collectAsStateWithLifecycle()
+        bulletinSheet?.let { sheet ->
+            Box(
+                modifier =
+                    Modifier.fillMaxSize().clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                    ) { avalanche.closeBulletin() },
+            )
+            BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
+                val bottom = bottomClearance + barDp + 12.dp
+                BulletinSheet(
+                    sheet = sheet,
+                    maxHeight = (maxHeight - bottom - BULLETIN_SHEET_TOP + 12.dp).coerceAtLeast(BULLETIN_SHEET_MIN),
+                    onBack = avalanche::closeBulletin,
+                    onClose = avalanche::closeBulletin,
+                    onFull = {},
+                    onUpdate = { avalanche.updateBulletin(sheet.details.summary.massif) },
+                    modifier = Modifier.align(Alignment.BottomStart).padding(bottom = bottom),
+                )
+            }
         }
         if (showMenu) {
             Box(
@@ -2839,6 +2870,10 @@ private const val PRINT_CONFIRM_BOTTOM_DP = 110.0
 private const val PRINT_CONFIRM_SIDE_DP = 72.0
 private const val PRINT_CONFIRM_SETTLE_MS = 150L
 private const val PRINT_CONFIRM_GAP_DP = 12.0
+
+/** The highest top of the bulletin sheet, under the banner of the risk layer (spec P41 § 5.6, aperçu `06-bulletin`). */
+private val BULLETIN_SHEET_TOP = 370.dp
+private val BULLETIN_SHEET_MIN = 200.dp
 
 /** Room left over a tool panel at the top of the screen, for the pill of the route figures (P29.10). */
 private val TOOL_PANEL_TOP_ROOM = 140.dp

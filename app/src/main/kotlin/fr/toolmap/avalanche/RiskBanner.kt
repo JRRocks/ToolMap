@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.toolmap.R
@@ -76,7 +77,7 @@ fun RiskBannerExpired(
     modifier: Modifier = Modifier,
 ) {
     RiskBannerGrey(
-        title = stringResource(R.string.risk_banner_expired_title, DAY.format(issued)),
+        title = stringResource(R.string.risk_banner_expired_title, RISK_DAY.format(issued)),
         line = stringResource(R.string.risk_banner_expired_grey, minSlope),
         source = stringResource(R.string.risk_banner_expired_connect),
         action = stringResource(R.string.risk_banner_retry),
@@ -198,32 +199,41 @@ internal fun LevelCases(
     present: Set<Int>,
     modifier: Modifier = Modifier,
 ) {
-    val ring = MaterialTheme.colorScheme.onSurface
     val description = stringResource(R.string.risk_banner_levels_desc, present.sorted().joinToString(", "))
     Row(
         modifier.clearAndSetSemantics { contentDescription = description },
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        for (level in 1..LEVELS) {
-            val on = level in present
-            val shape = RoundedCornerShape(4.dp)
-            val base = Color(0xFF000000.toInt() or RiskStyle.B.colors[level])
-            Box(
-                Modifier
-                    .size(34.dp, 19.dp)
-                    .background(if (on) base else faded(base), shape)
-                    .border(if (on) 2.dp else 1.dp, if (on) ring else DIM_EDGE, shape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    level.toString(),
-                    fontSize = 12.5.sp,
-                    letterSpacing = 0.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (on && level >= FIRST_WHITE_LEVEL) Color.White else INK,
-                )
-            }
-        }
+        for (level in 1..LEVELS) LevelCase(level, on = level in present, Modifier.size(34.dp, 19.dp), 12.5.sp)
+    }
+}
+
+/**
+ * One case of a level (§ 5.10): full and ringed by the text colour when the bulletin gives it ([on]), faded with a thin
+ * edge otherwise; its digit white on 4 and 5. In the banner (34 × 19 dp), the sheet and the full page (30 × 22 dp).
+ */
+@Composable
+internal fun LevelCase(
+    level: Int,
+    on: Boolean,
+    modifier: Modifier,
+    fontSize: TextUnit,
+) {
+    val shape = RoundedCornerShape(4.dp)
+    val base = Color(0xFF000000.toInt() or RiskStyle.B.colors[level])
+    Box(
+        modifier
+            .background(if (on) base else faded(base), shape)
+            .border(if (on) 2.dp else 1.dp, if (on) MaterialTheme.colorScheme.onSurface else DIM_EDGE, shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            level.toString(),
+            fontSize = fontSize,
+            letterSpacing = 0.sp,
+            fontWeight = FontWeight.Bold,
+            color = if (on && level >= FIRST_WHITE_LEVEL) Color.White else INK,
+        )
     }
 }
 
@@ -269,8 +279,8 @@ private fun sourceLine(
 ): String =
     stringResource(
         R.string.risk_banner_source,
-        DAY.format(summary.issued),
-        TIME.format(summary.issued),
+        RISK_DAY.format(summary.issued),
+        RISK_TIME.format(summary.issued),
         minSlope,
     )
 
@@ -285,8 +295,8 @@ private fun faded(color: Color): Color =
 private val ACTION_ROOM = 80.dp
 private val INK = Color(0xFF122027)
 private val DIM_EDGE = Color(0x1F000000) // black at 12 %
-private val DAY = DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)
-private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.FRENCH)
+internal val RISK_DAY = DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)
+internal val RISK_TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.FRENCH)
 private const val FADE = 0.62f
 private const val LEVELS = 5
 

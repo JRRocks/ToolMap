@@ -609,6 +609,10 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
   allume aucun (aperçu `06-bulletin`) ; aujourd'hui Cartes ne s'allume que pendant la liste et les fiches
   (`MapBottomBar`, `mapsOpen = mapsPage == MapsPage.ROOT`), et le bulletin n'en est pas une page. Ouvert depuis la
   fiche, il passe par-dessus elle : Cartes reste allumé, et ← ramène à la fiche.
+  Codé (P41.1.7.5.1) : `BulletinSheet` (`BulletinDetails` dans `:core`, `RiskBulletins.sheet` dans `:data`), ouverte
+  par « Bulletin » et en touchant un massif hors de tout objet (un toucher qui ferme la fiche d'un objet n'ouvre pas de
+  bulletin) ; le nom du massif prend son article (« du Mont-Blanc », « de la Chartreuse », « de l'Oisans »,
+  `RiskSummary.ofMassif`). La feuille montre le bulletin le plus récent gardé, valable ou non (ses dates le disent).
 - **Légende** : un bandeau **sous les trois pastilles** (haut à 128,4 dp), à la place et dans le style du bandeau
   d'alerte (« Arrivée … Compris », capture `alerte-bandeau`) : « Risque d'avalanche · Mont-Blanc », les chiffres 1 à 5
   (ceux du massif cerclés), « 3 au-dessus de 2200 m, 2 en dessous · surtout NW à E », « Météo-France, 8 déc. à 16:00 ·

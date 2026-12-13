@@ -167,6 +167,9 @@ class MapController(
     /** Called with the id of the group member whose disc was tapped. */
     var onMemberTap: (Long) -> Unit = {}
 
+    /** A tap on the map that finds no item: the bulletin of the massif under the finger (P41.1.7.5.1). */
+    var onEmptyTap: (lat: Double, lon: Double) -> Unit = { _, _ -> }
+
     /** While set (drawing mode) taps go here, with the latitude and longitude, instead of selecting items. */
     var onDrawTap: ((lat: Double, lon: Double) -> Unit)? = null
 
@@ -589,6 +592,8 @@ class MapController(
                 return@addOnMapClickListener true
             }
             val ref = itemAt(m, point)
+            // Before onItemTap, which closes the sheet of an item: the callee can tell a tap that only closes it.
+            if (ref == null) onEmptyTap(point.latitude, point.longitude)
             onItemTap(ref)
             ref != null
         }

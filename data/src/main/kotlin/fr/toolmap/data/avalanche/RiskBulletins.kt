@@ -1,6 +1,8 @@
 package fr.toolmap.data.avalanche
 
+import fr.toolmap.core.avalanche.AvalancheBulletin
 import fr.toolmap.core.avalanche.AvalancheSettings
+import fr.toolmap.core.avalanche.BulletinDetails
 import fr.toolmap.core.avalanche.BulletinTargets
 import fr.toolmap.core.avalanche.MassifLabels
 import fr.toolmap.core.avalanche.MassifMap
@@ -114,6 +116,25 @@ class RiskBulletins(
         val summary = repository.forMapNow(massif.number)?.let(RiskSummary::of)
         val expired = if (summary == null) repository.newestNow(massif.number)?.issued else null
         return Centre(massif.number, summary, expired)
+    }
+
+    /** The massif under [lat], [lon] (a tap on the map opens its bulletin), null outside every massif. */
+    fun massifAt(
+        lat: Double,
+        lon: Double,
+    ): Int? = massifs().massifAt(lat, lon)?.number
+
+    /** What the sheet of a bulletin shows: its [details] and when the phone received it. */
+    data class Sheet(
+        val details: BulletinDetails,
+        val received: LocalDateTime,
+    )
+
+    /** The sheet of the newest bulletin kept of [massif] (valid or not: it says until when), null without one. */
+    suspend fun sheet(massif: Int): Sheet? {
+        val kept = repository.history(massif).firstOrNull() ?: return null
+        val details = BulletinDetails.of(kept.bulletin) ?: return null
+        return Sheet(details, LocalDateTime.ofInstant(kept.receivedAt, AvalancheBulletin.FRENCH_TIME))
     }
 
     /** « Réessayer » of the banner without a valid bulletin: [massif] asked now, whatever the schedule says. */

@@ -181,6 +181,19 @@ class RiskBulletinsTest {
         assertEquals(listOf(3), asked.toList())
     }
 
+    @Test
+    fun `a tap finds the massif, and its sheet says the bulletin kept and when it was received`() {
+        assertEquals(3, bulletins.massifAt(45.9237, 6.8694))
+        assertEquals(null, bulletins.massifAt(46.45, 6.55))
+        assertEquals(null, runBlocking { bulletins.sheet(3) })
+        chamonix()
+        now = paris("2026-12-14T09:00")
+        val sheet = requireNotNull(runBlocking { bulletins.sheet(3) })
+        assertEquals(LocalDateTime.parse("2026-12-13T16:00"), sheet.details.validUntil)
+        assertEquals(setOf(3), sheet.details.summary.levels)
+        assertEquals(LocalDateTime.parse("2026-12-13T09:00"), sheet.received)
+    }
+
     private companion object {
         /** A made-up key, of the shape of the real ones. */
         const val KEY = "eyJ0ZXN0IjoidG9vbG1hcCJ9.c2FtcGxlS2V5Rm9yVGVzdHM3ZjlhMTIz"

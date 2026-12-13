@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.5.1] La feuille du bulletin du massif
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : montrer le bulletin d'un massif en clair : dates, versants, niveaux, journée, neige, lendemain.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `BulletinDetails` (validité, versants marqués, changements dans la journée, neige, lendemain) ; `RiskSummary.ofMassif` (« du Mont-Blanc », « de la Chartreuse », « de l'Oisans »).
+  - `:data` : `RiskBulletins.massifAt` et `sheet` (bulletin le plus récent gardé, heure de réception).
+  - `:app` : `BulletinSheet` (bande, rose des versants, cases, lignes, « Bulletin complet », « Mettre à jour »), ouverte par « Bulletin » et en touchant un massif ; `MapController.onEmptyTap`.
+- **Aperçu validé** : `06-bulletin` (Q5 a et Q18 a, retenues) ; comparaison `rendus/44-feuille-bulletin.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `BulletinDetailsTest` (3), `RiskSummaryTest` (article du massif), `RiskBulletinsTest` (massif touché, feuille), `BulletinSheetTest` (lignes de l'aperçu, quatre actions, rendus) ; `./gradlew check assembleDebug` : rapport § 44.
+- **Problèmes / dette technique** : « Bulletin complet » ne mène nulle part jusqu'à P41.1.7.5.2 ; ← ferme la feuille (la fiche de la couche vient avec P41.1.7.5.3).
+- **Prochaine étape recommandée** : P41.1.7.5.2 (page du bulletin complet).
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.7.4.4] Le bandeau sans bulletin valable
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : quand le bulletin du massif du centre a expiré, le dire en gris et proposer « Réessayer ».

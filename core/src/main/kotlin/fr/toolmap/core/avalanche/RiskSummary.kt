@@ -91,6 +91,29 @@ data class RiskSummary(
                 }
             }
 
+        /**
+         * « du Mont-Blanc », « des Aravis », « de la Chartreuse », « de l'Oisans », « de Belledonne »: the name of a
+         * massif ([displayName]) after « de », for the title of its bulletin (« Bulletin du Mont-Blanc »).
+         */
+        fun ofMassif(name: String): String {
+            val article =
+                ARTICLES[name.lowercase()] ?: if (name.firstOrNull()?.lowercaseChar() in VOWELS) "d'" else "de "
+            return article + name
+        }
+
+        /** The article of the French massifs that is not a plain « de » (or « d' » before a vowel). */
+        private val ARTICLES: Map<String, String> =
+            listOf(
+                "du " to "chablais mont-blanc beaufortain thabor vercors pelvoux queyras dévoluy champsaur " +
+                    "haut-var/haut-verdon mercantour cinto-rotondo renoso-incudine pays-basque luchonnais couserans " +
+                    "capcir-puymorens",
+                "des " to "aravis bauges grandes-rousses",
+                "de la " to "haute-tarentaise chartreuse maurienne vanoise haute-maurienne haute-bigorre haute-ariège",
+                "de l'" to "oisans embrunais-parpaillon ubaye",
+            ).flatMap { (article, names) -> names.split(' ').map { it to article } }.toMap()
+
+        private val VOWELS = "aeiouyéèêàâîôû".toSet()
+
         /** The words of the French massifs' names that the bulletins write without their accents. */
         private val ACCENTS =
             mapOf(

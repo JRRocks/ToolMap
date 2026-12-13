@@ -73,15 +73,47 @@ class AvalancheMapViewModel
 
         private val mutableBulletinOf = MutableStateFlow<Int?>(null)
 
-        /** The massif whose bulletin « Bulletin » asked for; its sheet comes with P41.1.7.5. */
+        /** The massif whose bulletin sheet is open (« Bulletin », a tap on a massif), null when none is. */
         val bulletinOf: StateFlow<Int?> = mutableBulletinOf.asStateFlow()
+
+        private val mutableSheet = MutableStateFlow<RiskBulletins.Sheet?>(null)
+
+        /** What the open sheet shows (P41.1.7.5.1); null while it is read or when the massif has no bulletin kept. */
+        val sheet: StateFlow<RiskBulletins.Sheet?> = mutableSheet.asStateFlow()
 
         fun openBulletin(massif: Int) {
             mutableBulletinOf.value = massif
+            mutableSheet.value = null
+            viewModelScope.launch { readSheet(massif) }
+        }
+
+        /** A tap on the map, out of every item: the bulletin of the massif under the finger, if any. */
+        fun openBulletinAt(
+            lat: Double,
+            lon: Double,
+        ) {
+            viewModelScope.launch {
+                val massif = withContext(Dispatchers.IO) { bulletins.massifAt(lat, lon) } ?: return@launch
+                openBulletin(massif)
+            }
+        }
+
+        /** « Mettre à jour » of the sheet: the bulletin asked now, then the sheet read again. */
+        fun updateBulletin(massif: Int) {
+            viewModelScope.launch {
+                bulletins.retry(massif)
+                readSheet(massif)
+            }
         }
 
         fun closeBulletin() {
             mutableBulletinOf.value = null
+            mutableSheet.value = null
+        }
+
+        private suspend fun readSheet(massif: Int) {
+            val sheet = withContext(Dispatchers.IO) { bulletins.sheet(massif) }
+            if (mutableBulletinOf.value == massif) mutableSheet.value = sheet
         }
 
         /** The camera stopped, or the stack changed: the massifs on screen not asked yet, if the risk layer shows. */

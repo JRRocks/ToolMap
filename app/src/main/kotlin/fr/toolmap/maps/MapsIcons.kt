@@ -247,6 +247,15 @@ object MapsIcons {
         )
     }
 
+    /** Material « article »: the full bulletin, a text kept on the phone (P41.1.7.5.1, aperçu `06-bulletin`). */
+    val Article: ImageVector by lazy {
+        icon(
+            "Article",
+            "M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z" +
+                "m-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z",
+        )
+    }
+
     /** Material « description »: the `.toolmap` file of « Partager des favoris » (P25.2). */
     val Description: ImageVector by lazy {
         icon(

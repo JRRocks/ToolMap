@@ -83,4 +83,16 @@ class RiskSummaryTest {
         assertEquals("Orlu St-Barthélemy", RiskSummary.displayName("ORLU ST-BARTHELEMY"))
         assertEquals("Haut-Var Haut-Verdon", RiskSummary.displayName("HAUT-VAR HAUT-VERDON"))
     }
+
+    @Test
+    fun `the name of a massif after « de »`() {
+        assertEquals("du Mont-Blanc", RiskSummary.ofMassif("Mont-Blanc"))
+        assertEquals("des Aravis", RiskSummary.ofMassif("Aravis"))
+        assertEquals("de la Haute-Ariège", RiskSummary.ofMassif(RiskSummary.displayName("HAUTE-ARIEGE")))
+        assertEquals("de l'Oisans", RiskSummary.ofMassif("Oisans"))
+        assertEquals("de Belledonne", RiskSummary.ofMassif("Belledonne"))
+        assertEquals("d'Aspe-Ossau", RiskSummary.ofMassif("Aspe-Ossau"))
+        assertEquals("d'Andorre", RiskSummary.ofMassif("Andorre"))
+        assertEquals("du Haut-Var/Haut-Verdon", RiskSummary.ofMassif(RiskSummary.displayName("HAUT-VAR/HAUT-VERDON")))
+    }
 }

@@ -536,7 +536,12 @@ Tuiles **Terrarium** (AWS open data `elevation-tiles-prod`) traitées comme une 
 | P41.1.7.4.2 | ✅ | Sous le zoom 12 : le chiffre du niveau de chaque massif en son centre, dans sa case de couleur | Aperçu `10-massifs` ; capture comparée (rendu des cases, `rendus/40-chiffres-massifs.png` ; la carte sur l'émulateur avec le bandeau, P41.1.7.4.3) |
 | P41.1.7.4.3 | ✅ | Bandeau de la couche sous les pastilles : massif du centre, cases des niveaux, phrase du bulletin, source et pente minimale, action « Bulletin » ; caché quand la pastille « Légende » est là | Aperçus `05-B-couleurs`, `10-massifs` ; capture comparée |
 | P41.1.7.4.4 | ✅ | Bandeau sans bulletin valable (absent, expiré, illisible ; « Réessayer »), de nuit et en thème sombre | Aperçus `06-sans-bulletin`, `20-nuit`, `20-sombre` ; capture comparée |
-| P41.1.7.5 | ⬜ | Feuille du bulletin, page du bulletin complet, fiche de la couche, pente minimale, première activation et passage sans clé ▸ Réglages ▸ Avalanche | Aperçus `06-bulletin`, `06-bulletin-complet`, `06-fiche-risque`, `06-pente-minimale`, `16-icones-B` ; capture comparée |
+| P41.1.7.5 | 🔄 | Feuille du bulletin, page du bulletin complet, fiche de la couche, pente minimale, première activation et passage sans clé ▸ Réglages ▸ Avalanche | Aperçus `06-bulletin`, `06-bulletin-complet`, `06-fiche-risque`, `06-pente-minimale`, `16-icones-B` ; capture comparée ; découpée le 2026-12-13 en P41.1.7.5.1 à P41.1.7.5.5, un commit chacune |
+| P41.1.7.5.1 | ✅ | Feuille du bulletin : dates, rose des versants, niveaux, journée, neige, lendemain, « Bulletin complet », « Mettre à jour » ; ouverte par « Bulletin » du bandeau et en touchant un massif | Aperçu `06-bulletin` ; capture comparée |
+| P41.1.7.5.2 | ⬜ | Page du bulletin complet (textes du bulletin gardé, lisible hors ligne, « Sur meteofrance.com ») | Aperçu `06-bulletin-complet` ; capture comparée |
+| P41.1.7.5.3 | ⬜ | Fiche de la couche (ligne « Bulletin du Mont-Blanc », ← de la feuille qui y revient) | Aperçu `06-fiche-risque` ; capture comparée |
+| P41.1.7.5.4 | ⬜ | Réglage de la pente minimale (25° à 35°) | Aperçu `06-pente-minimale` ; capture comparée |
+| P41.1.7.5.5 | ⬜ | Première activation et passage sans clé ▸ Réglages ▸ Avalanche | Aperçu `16-icones-B` ; capture comparée |
 | P41.1.8 | ⬜ | IGN Pentes et SnowBase Map selon le bulletin | Aperçus `08`, `09`, `15` ; sans bulletin, les réglages d'aujourd'hui |
 | P41.1.9 | ⬜ | Autres pays (CAAML v6) | Licences consignées ; lecteur testé |
 | P41.2 | 🔄 | **Carte selon la zone, le pays ou la saison** (N2, priorité 2) : un calque ne s'affiche que dans un pays ou une zone dessinée (une seule carte continue de part et d'autre d'une frontière) ; en option, seulement à une saison | Conception : session `p41-pente-zone` |
