@@ -517,6 +517,42 @@ object SettingsIcons {
         )
     }
 
+    val VpnKey: ImageVector by lazy {
+        icon(
+            "VpnKey",
+            listOf(
+                "M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z",
+            ),
+        )
+    }
+
+    val FileDownload: ImageVector by lazy {
+        icon(
+            "FileDownload",
+            listOf(
+                "M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z",
+            ),
+        )
+    }
+
+    val History: ImageVector by lazy {
+        icon(
+            "History",
+            listOf(
+                "M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z",
+            ),
+        )
+    }
+
+    val Check: ImageVector by lazy {
+        icon(
+            "Check",
+            listOf(
+                "M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
+            ),
+        )
+    }
+
     val Close: ImageVector by lazy {
         icon(
             "Close",

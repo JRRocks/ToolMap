@@ -17,12 +17,15 @@ import androidx.compose.ui.test.performTextInput
 import fr.toolmap.backup.BackupPage
 import fr.toolmap.backup.BackupUi
 import fr.toolmap.backup.OfflineMapFile
+import fr.toolmap.core.avalanche.KeyCheck
+import fr.toolmap.core.avalanche.KeyStatus
 import fr.toolmap.core.backup.BackupArea
 import fr.toolmap.core.backup.BackupEntry
 import fr.toolmap.core.backup.BackupManifest
 import fr.toolmap.core.geo.CoordinateSystem
 import fr.toolmap.core.print.GridKind
 import fr.toolmap.core.settings.AppSettings
+import fr.toolmap.data.avalanche.BraClient
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.sources.SourceRepository
 import fr.toolmap.maps.MapThumbnails
@@ -45,6 +48,7 @@ import java.io.FileOutputStream
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Locale
+import java.util.TimeZone
 
 /**
  * PNG renders of « Réglages » and « Sauvegarde et restauration » (P29.9, « Loupe »): the search « cap », the page of
@@ -63,7 +67,10 @@ class SettingsRenderTest {
 
     // The data set of the preview: MGRS, the MGRS grid, the screen kept on, the rest by default.
     private val vm =
-        SettingsViewModel(SettingsStore(File.createTempFile("settings", ".json").apply { delete() })).apply {
+        SettingsViewModel(
+            SettingsStore(File.createTempFile("settings", ".json").apply { delete() }),
+            BraClient(OkHttpClient()),
+        ).apply {
             update {
                 it.copy(coordinates = CoordinateSystem.MGRS, screenGrid = GridKind.MGRS, keepScreenOn = true)
             }
@@ -96,6 +103,15 @@ class SettingsRenderTest {
     @Test
     fun restorePendingDay() = renderBackup(night = false, "restore-pending-day", pending = true)
 
+    // « Avalanche » at the size of the preview 07 (411 × 914 dp), a key checked on 8 December at 16:12 (P41.1.5).
+    @Test
+    @Config(qualifiers = "w411dp-h914dp-xxhdpi")
+    fun avalancheDay() = renderAvalanche(night = false, "avalanche-day")
+
+    @Test
+    @Config(qualifiers = "w411dp-h914dp-xxhdpi")
+    fun avalancheNight() = renderAvalanche(night = true, "avalanche-night")
+
     private fun folder(): File {
         val folder = System.getProperty("toolmap.renders").orEmpty()
         assumeTrue("Renders are made with -Ptoolmap.renders=<folder>", folder.isNotEmpty())
@@ -122,6 +138,28 @@ class SettingsRenderTest {
         rule.setContent { Settings(vm, night) }
         rule.waitForIdle()
         save(out, name)
+    }
+
+    private fun renderAvalanche(
+        night: Boolean,
+        name: String,
+    ) {
+        val out = folder()
+        val zone = TimeZone.getDefault()
+        TimeZone.setDefault(TimeZone.getTimeZone("Europe/Paris"))
+        try {
+            val checked = LocalDateTime.parse("2026-12-08T16:12").atZone(ZoneId.of("Europe/Paris")).toInstant()
+            vm.setAvalancheKey(SAMPLE_KEY)
+            vm.update {
+                it.copy(avalanche = it.avalanche.copy(keyCheck = KeyCheck(KeyStatus.VALID, checked.toEpochMilli())))
+            }
+            vm.category = SettingsCategory.AVALANCHE
+            rule.setContent { Settings(vm, night) }
+            rule.waitForIdle()
+            save(out, name)
+        } finally {
+            TimeZone.setDefault(zone)
+        }
     }
 
     private fun renderBackup(
@@ -177,6 +215,9 @@ class SettingsRenderTest {
         const val SETTINGS_BYTES = 12_000L
         const val FILES = 214
         const val SIZE = 4_200_000L
+
+        /** A made-up key ending as the one of the preview. */
+        const val SAMPLE_KEY = "eyJ0ZXN0IjoidG9vbG1hcCJ9.c2FtcGxlS2V5Rm9yVGVzdHM3f9a"
     }
 }
 

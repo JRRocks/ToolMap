@@ -1849,6 +1849,26 @@
   <string name="settings_tab_recorder">Enregistreur</string>
   <string name="settings_tab_alerts">Alertes</string>
   <string name="settings_tab_data">Stockage</string>
+  <string name="settings_tab_avalanche">Avalanche</string>
+  <!-- « Avalanche » tab of the settings: bulletins of Météo-France and the user's own key (P41.1.5, aperçu 07) -->
+  <string name="settings_avalanche">Avalanche</string>
+  <string name="settings_avalanche_bulletins">Bulletins d\'avalanche</string>
+  <string name="settings_avalanche_bulletins_hint">Pour la couche « Risque d\'avalanche » et les calques qui suivent le bulletin</string>
+  <string name="settings_avalanche_source">Source</string>
+  <string name="settings_avalanche_source_value">Météo-France · massifs français</string>
+  <string name="settings_avalanche_key">Clé d\'API Météo-France</string>
+  <string name="settings_avalanche_key_hint">Gratuite : un compte sur portail-api.meteofrance.fr, l\'abonnement « Données Publiques BRA », puis la clé ici. Elle reste sur ce téléphone.</string>
+  <string name="settings_avalanche_key_label">Clé</string>
+  <string name="settings_avalanche_check">Vérifier</string>
+  <string name="settings_avalanche_key_valid">Valable · vérifiée le %1$s</string>
+  <string name="settings_avalanche_key_refused">Clé refusée</string>
+  <string name="settings_avalanche_key_no_subscription">Abonnement manquant</string>
+  <string name="settings_avalanche_daily">Télécharger chaque jour</string>
+  <string name="settings_avalanche_daily_hint">Les bulletins des massifs de vos zones hors ligne, vers 16:30</string>
+  <string name="settings_avalanche_keep">Garder</string>
+  <string name="settings_avalanche_keep_value">%1$d jours · un bulletin expiré n\'est jamais affiché</string>
+  <string name="settings_avalanche_other">Autres pays</string>
+  <string name="settings_avalanche_other_value">Suisse, Italie, Autriche… : dans une 2e étape</string>
   <string name="settings_search">Rechercher un réglage</string>
   <string name="settings_search_clear">Effacer la recherche</string>
   <string name="settings_search_empty">Aucun réglage ne contient ce mot.</string>

@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.5] Onglet « Avalanche » des Réglages et clé Météo-France
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.4 en b4e24bb.
+- **Objectif** : un onglet « Avalanche » dans les Réglages, entre Alertes et Stockage, où chacun saisit et vérifie sa propre clé de l'API « Données Publiques BRA » de Météo-France (aperçu `07` validé, réponse a de la question 9 du 2026-12-08).
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `AvalancheSettings` (interrupteur, clé, réponse de « Vérifier » avec l'heure, téléchargement quotidien, 7 jours) dans `AppSettings` ; `KeyStatus.ofHttp` (200, 401, 403) ; `AppSettings.defaults()` garde la clé ; le texte de l'objet ne montre jamais la clé.
+  - `:data` : `BraClient.checkKey` (`/liste-massifs`, clé dans l'en-tête `apikey`, jamais dans l'adresse ; une clé hors ASCII est refusée sans appel ; autre réponse ou réseau absent : `Problems.expected`, rien de changé à l'écran).
+  - `:app` : catégorie `AVALANCHE` et `AvalancheEntries.kt` (rangées de l'aperçu `07`, clé en 16 points et ses 4 derniers caractères, lue comme un mot de passe, « Valable · vérifiée le 8 déc. à 16:12 » en vert, « Clé refusée », « Abonnement manquant ») ; `SettingsViewModel.setAvalancheKey`, `checkAvalancheKey`, `open(catégorie)` ; icônes VpnKey, FileDownload, History, Check ; `AvalancheModule`.
+- **Décisions (ADR)** : ADR-161 (clé rangée dans les réglages).
+- **Tests / vérifications** : `AvalancheSettingsTest` (7), `BraClientTest` (5), `SettingsScreenTest` (dix catégories, clé masquée, 403 / 401 / 200 à l'écran, nouvelle clé qui efface la réponse, clé gardée par les défauts), rendus `SettingsRenderTest` jour et nuit à 411 × 914 dp à côté de l'aperçu `07` ; `./gradlew check assembleDebug` : rapport § 32.
+- **Problèmes / dette technique** : le dialogue de première activation (aperçu `16`) et le chemin « Afficher » sans clé ▸ Réglages ▸ Avalanche se branchent avec la couche « Risque d'avalanche » (P41.1.7) ; la clé n'a pas pu être essayée contre Météo-France (hôte fermé à la session).
+- **Prochaine étape recommandée** : P41.1.6 (téléchargement et magasin des bulletins).
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.4] Lecteur du bulletin d'avalanche de Météo-France
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.3 en ef2c197.
 - **Objectif** : lire dans `:core` le bulletin XML d'un massif (niveaux, zones, versants signalés, textes, enneigement, validité), base de la couche « Risque d'avalanche » et des calques qui suivent le bulletin.

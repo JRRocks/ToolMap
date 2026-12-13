@@ -1633,3 +1633,46 @@ niveau « fort » ou 6, date mal formée, DOCTYPE à entités refusé) ; `./grad
 **Reste** : P41.1.5 à P41.1.8, P41.2, P41.1.9.
 
 Code prêt pour l'essai : P41.1.1, P41.1.2, P41.1.3, P41.1.4 (commit de cette section)
+
+## 32. Code, 2026-12-13 : P41.1.5, onglet « Avalanche » des Réglages et clé Météo-France
+
+**Fait** (aperçu `07`, réponse a de la question 9) : un onglet **Avalanche** entre Alertes et Stockage, dans la liste
+des catégories comme dans les onglets (dix au lieu de neuf), et ses rangées dans l'ordre de l'aperçu : « Bulletins
+d'avalanche », « Source », « Clé d'API Météo-France » et ses étapes, le champ « Clé » (16 points et les 4 derniers
+caractères, lu comme un mot de passe par l'accessibilité), « Vérifier » et la réponse (« Valable · vérifiée le
+8 déc. à 16:12 » en vert, « Clé refusée » pour 401, « Abonnement manquant » pour 403), « Télécharger chaque jour »,
+« Garder », « Autres pays » grisé. La clé est enregistrée dès qu'elle est tapée ou collée (espaces et retours à la
+ligne d'un collage retirés) ; une autre clé efface la réponse de l'ancienne. Elle est rangée avec les réglages
+(`settings.json`, donc dans la sauvegarde de ToolMap, pas dans celle d'Android), jamais dans une adresse, un journal,
+un ticket ou un favori ; « Rétablir les réglages par défaut » la garde (ADR-161).
+
+**Rendus du code** (Robolectric, à 411 × 914 dp, sans barre d'état) : `code/p41.1.5-avalanche-day.png` à côté de
+`07-cle.png`, et `code/p41.1.5-avalanche-night.png`. Le premier rendu centrait l'icône de la clé sur le champ et
+coupait la date sur deux lignes : corrigé pour suivre l'aperçu (icône centrée sur le nom et les étapes, texte de la
+réponse sans l'espacement des lettres de Material, comme l'aperçu). La capture de l'émulateur reste à faire sur le
+poste : Réglages ▸ Avalanche.
+
+**Écarts, sans aperçu nouveau, non bloquants** :
+
+- « Clé refusée » et « Abonnement manquant » portent le triangle d'avertissement en rouge, à la place de la coche
+  verte de « Valable » (l'aperçu ne montre que la clé valable ; la spec donne les trois textes). De nuit, le vert est
+  plus clair (#7DD3A2) pour rester lisible sur le fond sombre.
+- Sans réponse sur la clé (pas de réseau, serveur en panne, autre code), rien ne change à l'écran : la dernière
+  réponse reste, l'échec est noté pour qui débogue (`bera.key.check`). « Vérifier » est grisé pendant l'attente.
+  Aucun texte nouveau n'a été inventé pour ce cas. Si vous en voulez un, recommandé : « Météo-France injoignable ·
+  réessayez plus tard », dans le gris des explications.
+- Le dialogue de première activation (aperçu `16`) et le passage « Afficher » sans clé ▸ Réglages ▸ Avalanche
+  (`SettingsViewModel.open`, prêt) se branchent avec la couche « Risque d'avalanche » (P41.1.7) : la couche n'existe
+  pas encore.
+
+**Vérifié** : `AvalancheSettingsTest` (7 : 200 / 401 / 403 et les autres codes, nouvelle clé, texte sans la clé,
+clé retirée des tickets par `ProblemScrubber`, aller-retour de `settings.json`, réglages d'avant les bulletins,
+défauts qui gardent la clé), `BraClientTest` (5 : statuts, clé dans l'en-tête et pas dans l'adresse, autres réponses
+et réseau absent notés comme prévus, clé impossible refusée sans appel), `SettingsScreenTest` (dix catégories ; à
+l'écran : clé masquée, 403 puis 401 puis 200, nouvelle clé) ; `./gradlew spotlessApply` seul, puis
+`./gradlew check assembleDebug` vert (`ToolMap-debug-0.4.404.apk`) ; `CI=true ./gradlew help` sans erreur de version.
+La clé n'a pas pu être essayée contre Météo-France (hôte fermé à la session).
+
+**Reste** : P41.1.6 à P41.1.8, P41.2, P41.1.9.
+
+Code prêt pour l'essai : P41.1.1, P41.1.2, P41.1.3, P41.1.4, P41.1.5 (commit de cette section)

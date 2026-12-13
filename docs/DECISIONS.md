@@ -2138,3 +2138,15 @@
 - **Conséquences** : la pente et l'orientation sont calculables et testées dans `:core` ; le moteur natif, l'intercepteur (fenêtre d'altitudes avec ses 8 voisines, tri rapide) et le panneau viennent avec P41.1.2 et P41.1.3. Tant que l'intercepteur ne lit pas la pente, une tuile avec une condition de pente seule est dessinée entière (aucun écran ne permet encore d'en régler une).
 - **Alternatives rejetées** : un second masque à côté d'`ElevationMask` (deux requêtes à lire et deux passes par pixel pour un même relief) ; un alias de type (les classes imbriquées comme `Coverage` ne se lisent pas par un alias) ; garder des pentes en millièmes de tangente (variante A de la question 2, non retenue).
 
+
+## ADR-161 — La clé Météo-France de l'utilisateur rangée dans ses réglages
+
+- **Date / statut** : 2026-12-13 — Accepté (session de codage de P41.1, P41.1.5 ; spec `docs/specs/slope-zone-maps.md` § 5.3, réponse a de la question 9).
+- **Contexte** : les bulletins d'avalanche demandent une clé de l'API « Données Publiques BRA ». Chacun saisit la sienne (aucune clé dans le dépôt, aucun serveur de ToolMap) ; la spec veut qu'elle soit sauvegardée et restaurée comme les clés des cartes, jamais dans un journal, un ticket ou un favori partagé. Les clés des cartes vivent dans leur source ; la clé des bulletins n'appartient à aucune carte.
+- **Décision** :
+  1. La clé, la réponse de « Vérifier » (statut et heure) et les réglages des bulletins forment `AvalancheSettings` (`:core`), rangé dans `AppSettings` donc dans `settings.json` : la sauvegarde de ToolMap l'emporte (zone `settings`), la sauvegarde d'Android ne l'emporte pas (`allowBackup="false"`).
+  2. Le texte de l'objet (`toString`) ne montre jamais la clé (« <clé> ») ; `ProblemScrubber` retire déjà d'un message ce qui a la forme d'une clé (test) ; la clé part dans l'en-tête `apikey`, jamais dans une adresse ; le champ la montre en 16 points et ses 4 derniers caractères, lu comme un mot de passe par l'accessibilité.
+  3. « Rétablir les réglages par défaut » garde la clé et sa vérification (`AppSettings.defaults()`), comme les clés des cartes, qui ne sont pas des réglages.
+  4. 200, 401 et 403 donnent « Valable », « Clé refusée », « Abonnement manquant » ; toute autre réponse (réseau absent, serveur en panne) ne dit rien de la clé : la dernière réponse reste affichée, l'échec est noté pour qui débogue (`bera.key.check`, `Problems.expected`).
+- **Conséquences** : un favori ou un partage, qui ne portent pas les réglages, ne portent pas la clé. Un téléphone restauré depuis une archive de ToolMap retrouve la clé.
+- **Alternatives rejetées** : un fichier à part chiffré par le Keystore d'Android (la clé ne passerait plus par la sauvegarde de ToolMap, que la spec demande ; elle ne protège que des droits Météo-France gratuits) ; la clé dans une source de carte fictive (mélange des notions).

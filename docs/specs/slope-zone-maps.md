@@ -438,6 +438,11 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
 - Sans clé : la couche de risque, la ligne « Selon le bulletin » et la condition « Neige du bulletin » restent
   proposées ; les activer mène d'abord à Réglages ▸ Avalanche (depuis la première activation, aperçu `16`, ou le
   bandeau « clé absente »).
+- **Codé (P41.1.5, 2026-12-13, ADR-161)** : `AvalancheSettings` dans `AppSettings` (`settings.json`, sauvegardé ;
+  « Rétablir les réglages par défaut » garde la clé), `BraClient.checkKey` (`/liste-massifs`, en-tête `apikey`,
+  200 / 401 / 403 ; autre réponse ou réseau absent : rien de changé à l'écran, `bera.key.check` noté pour qui débogue),
+  onglet « Avalanche » (`AvalancheEntries.kt`). Le chemin « Afficher » sans clé ▸ Réglages ▸ Avalanche
+  (`SettingsViewModel.open`) se branche avec la couche (P41.1.7).
 
 ### 5.4 Quand l'application télécharge
 

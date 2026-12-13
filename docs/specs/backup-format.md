@@ -30,7 +30,7 @@ Le manifeste est en premier pour qu'une lecture séquentielle (le fichier vient 
 | Rubrique (`areas`) | Chemins | Emplacement sur le téléphone |
 |---|---|---|
 | `database` | `tracks.db` | base Room (copie cohérente : journal replié, écritures suspendues pendant la copie) |
-| `settings` | `settings.json` | `filesDir/settings.json` |
+| `settings` | `settings.json` | `filesDir/settings.json` (avec la clé Météo-France de l'utilisateur depuis P41.1.5, ADR-161) |
 | `alerts` | `alerts.json` | `filesDir/alerts.json` |
 | `state` | `state/*.json` | `filesDir/state/` (caméra et calques) |
 | `sources` | `sources/*.aqx` | `filesDir/sources/` (cartes importées ou créées) |
