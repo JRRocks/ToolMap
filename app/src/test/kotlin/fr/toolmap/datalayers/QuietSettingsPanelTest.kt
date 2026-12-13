@@ -83,4 +83,14 @@ class QuietSettingsPanelTest {
         // The current month is the default: nothing kept, it follows the calendar.
         assertNull(QuietParams.month(params()))
     }
+
+    @Test
+    fun `a touch on the words of the alert turns it on and off, as on its switch`() {
+        val params = show()
+        rule.onNodeWithText("Alerte à l'entrée d'une zone").performClick()
+        assertEquals(true, QuietParams.alert(params()))
+        rule.onNodeWithText("Toutes les pratiques · décembre · alerte allumée").assertExists()
+        rule.onNodeWithText("Vibration et son : Réglages ▸ Alertes").performClick()
+        assertEquals(false, QuietParams.alert(params()))
+    }
 }

@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.1] Biodiv'Sports refusait la demande des zones (HTTP 406)
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `d614ed85`. Commit de cette entrée.
+- **Objectif** : corriger les défauts relevés par la session principale à l'essai de `d28864b5` (0.4.513) sur l'émulateur du poste.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : `BiodivSportsClient` demande les zones avec `Accept: application/geo+json` (le service répond 406 à `application/json` sur `sensitivearea/?format=geojson`, 200 sans Accept ou en `geo+json` : relevé de la session principale au curl), les pratiques restent en JSON ; la ligne « Alerte à l'entrée d'une zone » de « Zones affichées » s'allume et s'éteint d'un appui n'importe où sur elle (`toggleable`, rôle d'interrupteur), plus seulement sur l'interrupteur.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : test nouveau `QuietZonesTest` : un faux serveur qui refuse comme Biodiv'Sports un Accept JSON pour le GeoJSON (il échoue avec l'ancien en-tête) ; test nouveau `QuietSettingsPanelTest` : appui sur le libellé et sur la phrase du dessous ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (BUILD SUCCESSFUL, 0.4.514).
+- **Problèmes / dette technique** : les tests du client passaient par un faux serveur trop permissif : c'est l'essai sur l'émulateur, avec le vrai service, qui l'a montré.
+- **Prochaine étape recommandée** : nouvel essai de P41.13.4 et P41.13.5 sur l'émulateur.
+
+---
+
 ## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.5] Alerte à l'entrée d'une zone de quiétude
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `9330714d`. Commit de cette entrée.
 - **Objectif** : prévenir, interrupteur allumé, à l'entrée dans une zone de quiétude active pendant un enregistrement ou le suivi d'une trace, par le bandeau des alertes (celui de « Arrivée »), fidèle à l'aperçu 12-alerte-entree-A (validé le 2026-12-13 : « 2a »).

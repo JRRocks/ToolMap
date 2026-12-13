@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -34,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import fr.toolmap.R
 import fr.toolmap.core.datalayer.DataParams
@@ -118,7 +120,16 @@ fun QuietSettingsPanel(
                         }
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                // The whole row turns the alert on or off, its words as well as the switch (essai du 2026-12-13).
+                val alert = QuietParams.alert(params)
+                val toggleAlert = { on: Boolean -> onParams(params.with(QuietParams.ALERT, if (on) "1" else null)) }
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .toggleable(value = alert, role = Role.Switch, onValueChange = toggleAlert)
+                        .padding(top = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Column(Modifier.weight(1f)) {
                         Text(
                             stringResource(R.string.quiet_settings_alert),
@@ -130,11 +141,8 @@ fun QuietSettingsPanel(
                             color = muted,
                         )
                     }
-                    val alert = QuietParams.alert(params)
-                    Switch(
-                        checked = alert,
-                        onCheckedChange = { onParams(params.with(QuietParams.ALERT, if (it) "1" else null)) },
-                    )
+                    // The row takes the touch: the switch only shows the state.
+                    Switch(checked = alert, onCheckedChange = null)
                 }
                 val dark = MaterialTheme.toolMap.panel.luminance() < HALF
                 FlowRow(

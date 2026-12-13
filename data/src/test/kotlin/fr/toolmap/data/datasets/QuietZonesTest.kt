@@ -8,8 +8,10 @@ import fr.toolmap.core.quiet.ParsedZone
 import fr.toolmap.core.quiet.QuietFormatException
 import fr.toolmap.core.quiet.QuietPractice
 import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.RecordedRequest
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -29,6 +31,8 @@ class QuietZonesTest {
 
     // Around Chamonix: one zone, a square with a hole, in the cell of the index under it.
     private val area = LonLatBox(6.86, 45.92, 6.88, 45.94)
+    private val practicesJson = """{"count":1,"next":null,"results":[{"id":1,"name":"Terrestre"}]}"""
+
     private val zoneJson =
         """{"type":"FeatureCollection","count":1,"next":null,"features":[{"type":"Feature","id":101,""" +
             """"geometry":{"type":"Polygon","coordinates":[[[6.86,45.92],[6.88,45.92],[6.88,45.94],[6.86,45.94],""" +
@@ -178,6 +182,39 @@ class QuietZonesTest {
             assertEquals("1000", url.queryParameter("page_size"))
             assertEquals(4, url.queryParameter("in_bbox")?.split(",")?.size)
             assertEquals("2", server.takeRequest().requestUrl?.queryParameter("page"))
+        }
+    }
+
+    /**
+     * The service as it answers (curl, 2026-12-13): the GeoJSON of the zones is refused with 406 to
+     * `Accept: application/json`, given without Accept or with `application/geo+json`; the practices take JSON.
+     */
+    @Test
+    fun `the zones are asked as GeoJSON, which the service refuses to a JSON Accept`() {
+        MockWebServer().use { server ->
+            server.dispatcher =
+                object : Dispatcher() {
+                    override fun dispatch(request: RecordedRequest): MockResponse {
+                        val accept = request.getHeader("Accept")
+                        val geojson = request.requestUrl?.queryParameter("format") == "geojson"
+                        return when {
+                            geojson && accept != null && "application/geo+json" !in accept && "*/*" !in accept -> {
+                                MockResponse().setResponseCode(406)
+                            }
+
+                            geojson -> {
+                                MockResponse().setBody(zoneJson)
+                            }
+
+                            else -> {
+                                MockResponse().setBody(practicesJson)
+                            }
+                        }
+                    }
+                }
+            val client = BiodivSportsClient(OkHttpClient(), server.url("/").toString().trimEnd('/'))
+            assertEquals(listOf(101L), client.zonesOf(DataGrid.cellAt(6.87, 45.93)).map { it.zone.id })
+            assertTrue(client.practices().isNotEmpty())
         }
     }
 

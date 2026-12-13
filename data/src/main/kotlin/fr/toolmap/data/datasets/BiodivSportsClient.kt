@@ -60,7 +60,7 @@ class BiodivSportsClient(
         val zones = mutableListOf<ParsedZone>()
         var pages = 0
         while (url != null && pages < MAX_PAGES) {
-            val page = BiodivSportsParser.parseZones(get(url))
+            val page = BiodivSportsParser.parseZones(get(url, GEOJSON))
             zones += page.zones
             pages++
             // Only the pages of the same service are followed.
@@ -76,14 +76,21 @@ class BiodivSportsClient(
                 .addQueryParameter("language", "fr")
                 .addQueryParameter("page_size", PAGE_SIZE.toString())
                 .build()
-        return BiodivSportsParser.parsePractices(get(url))
+        return BiodivSportsParser.parsePractices(get(url, JSON))
     }
 
-    private fun get(url: HttpUrl): String {
+    /**
+     * [accept]: the type asked. The service refuses `application/json` for a GeoJSON answer (HTTP 406, seen on the
+     * emulator on 2026-12-13): the zones are asked as `application/geo+json`, the practices as JSON.
+     */
+    private fun get(
+        url: HttpUrl,
+        accept: String,
+    ): String {
         val request =
             Request.Builder().url(url).get()
                 .header("User-Agent", userAgent)
-                .header("Accept", "application/json")
+                .header("Accept", accept)
                 .build()
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw QuietServiceException("HTTP ${response.code}")
@@ -93,6 +100,8 @@ class BiodivSportsClient(
 
     companion object {
         const val BASE_URL = "https://biodiv-sports.fr"
+        private const val GEOJSON = "application/geo+json"
+        private const val JSON = "application/json"
         private const val PAGE_SIZE = 1000
         private const val MAX_PAGES = 20
         private const val MAX_BYTES = 16L * 1024 * 1024
