@@ -263,17 +263,21 @@ class SettingsScreenTest {
         rule.waitUntil(WAIT_MS) { vm.settings.value.avalanche.keyCheck != null }
         assertEquals(KeyStatus.NO_SUBSCRIPTION, vm.settings.value.avalanche.keyCheck?.status)
         assertEquals(KEY, server.takeRequest().getHeader("apikey"))
-        rule.onAllNodesWithText("Abonnement manquant").assertCountEquals(1)
+        // The state is set before the screen shows it: wait for the text, not only for the state.
+        rule.waitUntil(WAIT_MS) { rule.onAllNodesWithText("Abonnement manquant").fetchSemanticsNodes().size == 1 }
 
         server.enqueue(MockResponse().setResponseCode(401))
         rule.onNodeWithText("Vérifier").performClick()
         rule.waitUntil(WAIT_MS) { vm.settings.value.avalanche.keyCheck?.status == KeyStatus.REFUSED }
-        rule.onAllNodesWithText("Clé refusée").assertCountEquals(1)
+        // The state is set before the screen shows it: wait for the text, not only for the state.
+        rule.waitUntil(WAIT_MS) { rule.onAllNodesWithText("Clé refusée").fetchSemanticsNodes().size == 1 }
 
         server.enqueue(MockResponse().setResponseCode(200))
         rule.onNodeWithText("Vérifier").performClick()
         rule.waitUntil(WAIT_MS) { vm.settings.value.avalanche.keyCheck?.status == KeyStatus.VALID }
-        rule.onAllNodesWithText("Valable · vérifiée le ", substring = true).assertCountEquals(1)
+        rule.waitUntil(WAIT_MS) {
+            rule.onAllNodesWithText("Valable · vérifiée le ", substring = true).fetchSemanticsNodes().size == 1
+        }
 
         // A new key forgets the answer about the old one.
         rule.onNode(hasSetTextAction()).performTextReplacement(KEY + "z")

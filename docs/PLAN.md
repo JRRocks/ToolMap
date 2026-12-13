@@ -546,7 +546,7 @@ Tuiles **Terrarium** (AWS open data `elevation-tiles-prod`) traitées comme une 
 | P41.1.8.1 | ✅ | Modèle et URL : `displaySnowLine`, `bulletinOpacity` (calque et favori), `snow=`, `bop=`, `bra=` des tuiles | Tests JVM (requête, lecture, source du style, favori) |
 | P41.1.8.2 | ✅ | Intercepteur : limite de neige du bulletin et opacité selon le bulletin, par pixel (Kotlin et moteur natif) | Parité au bit près ; sans bulletin, les réglages d'aujourd'hui (tests JVM) ; fait le 2026-12-13 en Kotlin seul, moteur natif en question (rapport § 50) |
 | P41.1.8.3 | ✅ | Fiche : ligne « Selon le bulletin » ; panneau : condition « Neige du bulletin » | Aperçus `15-fiche`, `09-neige-propose` ; capture comparée ; rendus comparés le 2026-12-13 (rapport § 51), capture de l'émulateur à l'essai |
-| P41.1.8.4 | ⬜ | Bandeau « IGN Pentes · bulletin Mont-Blanc » | Aperçus `08-ign-bulletin`, `15-fiche` ; capture comparée |
+| P41.1.8.4 | ✅ | Bandeau « IGN Pentes · bulletin Mont-Blanc » | Aperçus `08-ign-bulletin`, `15-fiche` ; capture comparée ; rendu comparé le 2026-12-13 (rapport § 52), capture de l'émulateur à l'essai |
 | P41.1.8.5 | ⬜ | Favori « Rando Hiver » : IGN Pentes et SnowBase Map suivent le bulletin quand les bulletins sont réglés | Aperçus `15-calques-A`, `15-calques-A-modifie` ; tests JVM |
 | P41.1.9 | ⬜ | Autres pays (CAAML v6) | Licences consignées ; lecteur testé |
 | P41.2 | 🔄 | **Carte selon la zone, le pays ou la saison** (N2, priorité 2) : un calque ne s'affiche que dans un pays ou une zone dessinée (une seule carte continue de part et d'autre d'une frontière) ; en option, seulement à une saison | Conception : session `p41-pente-zone` |

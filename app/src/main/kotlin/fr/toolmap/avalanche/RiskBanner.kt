@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -30,13 +32,19 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.toolmap.R
+import fr.toolmap.core.avalanche.BulletinTargets
+import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.avalanche.RiskSummary
+import fr.toolmap.core.layers.LayerStack
+import fr.toolmap.core.terrain.BulletinOpacity
 import fr.toolmap.core.terrain.RiskStyle
+import fr.toolmap.data.avalanche.RiskBulletins
 import fr.toolmap.maps.aspectShort
 import fr.toolmap.ui.LocalFormats
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * The banner of the risk layer under the three pills (P41.1.7.4.3, spec § 5.6 and § 5.12, aperçu `05-B-couleurs`), at
@@ -62,6 +70,137 @@ fun RiskBanner(
         BannerLine(levelsLine(summary))
         SourceLine(sourceLine(summary, minSlope))
     }
+}
+
+/**
+ * The banner under the pills, 8 dp below the third (spec § 5.6, § 5.9): one only, that of the highest visible layer of
+ * the stack that has one (aperçu `15-calques-A-modifie`): the risk layer (with a valid bulletin at the centre, or the
+ * grey one of an expired bulletin) or IGN Pentes « selon le bulletin » (P41.1.8.4, aperçu `08-ign-bulletin`); nothing
+ * outside every massif, nor for IGN Pentes without a valid bulletin.
+ */
+@Composable
+fun BulletinBanner(
+    stack: LayerStack,
+    centre: RiskBulletins.Centre?,
+    minSlope: Int,
+    onBulletin: (massif: Int) -> Unit,
+    onRetry: (massif: Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val summary = centre?.summary
+    // The last layer of the stack is drawn on top.
+    val top =
+        stack.layers.lastOrNull {
+            val slopes = it.bulletinOpacity && it.sourceId == BulletinTargets.IGN_SLOPES
+            it.visible && (it.sourceId == RiskLayer.SOURCE_ID || slopes)
+        } ?: return
+    if (top.sourceId == RiskLayer.SOURCE_ID) {
+        val expired = centre?.expired
+        when {
+            summary != null -> RiskBanner(summary, minSlope, { onBulletin(summary.massif) }, modifier)
+
+            // P41.1.7.4.4: the newest bulletin kept has expired; its slopes are grey.
+            expired != null -> RiskBannerExpired(expired, minSlope, { onRetry(centre.massif) }, modifier)
+        }
+    } else if (summary != null) {
+        SlopesBanner(summary, (top.opacity * PERCENT).roundToInt(), { onBulletin(summary.massif) }, modifier)
+    }
+}
+
+/**
+ * The banner of IGN Pentes « selon le bulletin » (P41.1.8.4, spec § 5.9, aperçu `08-ign-bulletin`): « IGN Pentes ·
+ * bulletin Mont-Blanc », the four slope classes of IGN in their colours, the opacities the bulletin gives (the layer
+ * keeps its colours: they say the slope), the source, and « Bulletin ».
+ */
+@Composable
+fun SlopesBanner(
+    summary: RiskSummary,
+    /** The layer's own opacity (%), that of the slopes the bulletin does not mark. */
+    opacity: Int,
+    onBulletin: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BannerShell(
+        container = MaterialTheme.colorScheme.secondaryContainer,
+        title = stringResource(R.string.slopes_banner_title, summary.name),
+        action = stringResource(R.string.risk_banner_action),
+        onAction = onBulletin,
+        modifier = modifier,
+    ) {
+        SlopeCases(Modifier.padding(top = 5.dp, bottom = 4.dp))
+        BannerLine(slopesLine(summary, opacity))
+        SourceLine(
+            stringResource(
+                R.string.slopes_banner_source,
+                RISK_DAY.format(summary.issued),
+                RISK_TIME.format(summary.issued),
+            ),
+        )
+    }
+}
+
+/** The four slope classes of IGN Pentes (aperçu `08-ign-bulletin`): their colours, ringed, in degrees (Q2). */
+@Composable
+private fun SlopeCases(modifier: Modifier = Modifier) {
+    val labels = stringArrayResource(R.array.slopes_banner_classes)
+    val description = stringResource(R.string.slopes_banner_classes_desc, labels.joinToString(", "))
+    val shape = RoundedCornerShape(4.dp)
+    Row(
+        modifier.clearAndSetSemantics { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        labels.forEachIndexed { k, label ->
+            Box(
+                Modifier
+                    .height(19.dp)
+                    .background(SLOPE_CLASSES[k], shape)
+                    .border(2.dp, MaterialTheme.colorScheme.onSurface, shape)
+                    .padding(horizontal = 7.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    label,
+                    fontSize = 12.5.sp,
+                    letterSpacing = 0.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (k >= FIRST_WHITE_CLASS) Color.White else INK,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * « Opacité : 75 % sur les versants NW à E au-dessus de 2200 m (niveau 3), 55 % en dessous ; 30 % ailleurs »: where
+ * the bulletin puts each opacity, as `BulletinRaster` draws it.
+ */
+@Composable
+private fun slopesLine(
+    summary: RiskSummary,
+    opacity: Int,
+): String {
+    val aspects =
+        if (summary.aspects == 0) {
+            stringResource(R.string.slopes_banner_all_aspects)
+        } else {
+            stringResource(R.string.slopes_banner_aspects, aspectShort(summary.aspects))
+        }
+    val marked = BulletinOpacity.MARKED
+    val split = summary.split
+    if (split is RiskSummary.Split.Altitude && split.above != split.below) {
+        val altitude = LocalFormats.current.elevation(split.altitude.toDouble())
+        val above = split.above > split.below
+        return stringResource(
+            if (above) R.string.slopes_banner_above else R.string.slopes_banner_below,
+            marked,
+            aspects,
+            altitude,
+            if (above) split.above else split.below,
+            BulletinOpacity.OTHER,
+            opacity,
+        )
+    }
+    return stringResource(R.string.slopes_banner_one, marked, aspects, summary.levels.maxOrNull() ?: 0, opacity)
 }
 
 /**
@@ -303,6 +442,13 @@ private val DIM_EDGE = Color(0x1F000000) // black at 12 %
 internal val RISK_DAY = DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)
 internal val RISK_TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.FRENCH)
 private const val FADE = 0.62f
+private const val PERCENT = 100f
+
+/** The classes of IGN Pentes (aperçu `08-ign-bulletin`): 30-35°, 35-40°, 40-45°, 45° and more. */
+private val SLOPE_CLASSES = listOf(Color(0xFFFAE128), Color(0xFFF0A523), Color(0xFFCD2323), Color(0xFFA02878))
+
+/** 40-45° and 45° and more: white digits, as in the aperçu. */
+private const val FIRST_WHITE_CLASS = 2
 private const val LEVELS = 5
 
 /** Level 4 and 5 of scale B: white digit (#122027 makes 3.27:1 and less there, § 5.10). */

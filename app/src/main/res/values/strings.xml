@@ -1886,6 +1886,22 @@
   <string name="risk_banner_expired_grey">Pentes de %1$d° et plus en gris : aucun niveau sans bulletin valable.</string>
   <string name="risk_banner_expired_connect">Connectez-vous pour le mettre à jour.</string>
   <string name="risk_banner_retry">Réessayer</string>
+  <!-- P41.1.8.4: the banner of IGN Pentes « selon le bulletin » (aperçu 08-ign-bulletin). -->
+  <string name="slopes_banner_title">IGN Pentes · bulletin %1$s</string>
+  <string-array name="slopes_banner_classes">
+    <item>30-35°</item>
+    <item>35-40°</item>
+    <item>40-45°</item>
+    <item>45° et +</item>
+  </string-array>
+  <string name="slopes_banner_classes_desc">Classes de pente d\'IGN : %1$s</string>
+  <string name="slopes_banner_aspects">sur les versants %1$s</string>
+  <string name="slopes_banner_all_aspects">sur tous les versants</string>
+  <!-- %1$d 75, %2$s the aspects, %3$s the altitude, %4$d the level, %5$d 55, %6$d the layer's opacity. -->
+  <string name="slopes_banner_above">Opacité\u00A0: %1$d\u00A0%% %2$s au-dessus de %3$s (niveau %4$d), %5$d\u00A0%% en dessous\u00A0; %6$d\u00A0%% ailleurs</string>
+  <string name="slopes_banner_below">Opacité\u00A0: %1$d\u00A0%% %2$s en dessous de %3$s (niveau %4$d), %5$d\u00A0%% au-dessus\u00A0; %6$d\u00A0%% ailleurs</string>
+  <string name="slopes_banner_one">Opacité\u00A0: %1$d\u00A0%% %2$s (niveau %3$d)\u00A0; %4$d\u00A0%% ailleurs</string>
+  <string name="slopes_banner_source">Météo-France, %1$s à %2$s · les couleurs disent la pente</string>
   <string name="bulletin_sheet_title">Bulletin %1$s</string>
   <string name="bulletin_sheet_subtitle">Météo-France · risque d\'avalanche</string>
   <string name="bulletin_sheet_published">Publié le %1$s à %2$s · valable jusqu\'au %3$s à %4$s</string>

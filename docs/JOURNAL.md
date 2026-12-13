@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.8.4] Bandeau « IGN Pentes · bulletin Mont-Blanc »
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : dire sur la carte ce que le bulletin fait d'IGN Pentes « selon le bulletin ».
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `SlopesBanner` : titre, quatre classes d'IGN (30-35°, 35-40°, 40-45°, 45° et +), ligne des opacités, source, « Bulletin » ; `BulletinBanner` montre le bandeau du calque le plus haut de la pile qui en a un (aperçu `15-calques-A-modifie`) et sort ce choix de `MapScreen`.
+  - `SettingsScreenTest` : le test de la clé attendait l'état, pas le texte à l'écran (échec intermittent du build) ; il attend le texte.
+  - Correction de P41.1.8.3 (pas encore poussée) : la ligne « Neige du bulletin » écrivait « du Mont-Blanc » au lieu de « Mont-Blanc ».
+- **Aperçu validé** : `08-ign-bulletin` (conception, rapport § 26) ; rendu comparé : `rendus/52-bandeau-ign.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `SlopesBannerTest` (8/0), `RiskBannerTest` (13/0), `BulletinLayersTest` (8/0), `SettingsScreenTest` (14/0) ; `./gradlew check assembleDebug` : rapport § 52.
+- **Problèmes / dette technique** : capture de l'émulateur à faire à l'essai.
+- **Prochaine étape recommandée** : P41.1.8.5.
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.8.3] « Selon le bulletin » et « Neige du bulletin » à l'écran
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : régler à l'écran les calques qui suivent le bulletin : ligne de la fiche d'IGN Pentes, condition du panneau.

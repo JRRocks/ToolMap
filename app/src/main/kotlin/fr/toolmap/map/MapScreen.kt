@@ -101,11 +101,10 @@ import fr.toolmap.alert.WatchDialog
 import fr.toolmap.altitude.AltitudeController
 import fr.toolmap.altitude.AltitudeDialog
 import fr.toolmap.avalanche.AvalancheMapViewModel
+import fr.toolmap.avalanche.BulletinBanner
 import fr.toolmap.avalanche.BulletinSheet
 import fr.toolmap.avalanche.RISK_DAY
 import fr.toolmap.avalanche.RISK_TIME
-import fr.toolmap.avalanche.RiskBanner
-import fr.toolmap.avalanche.RiskBannerExpired
 import fr.toolmap.avalanche.riskLevelsText
 import fr.toolmap.core.alert.AlertGeoJson
 import fr.toolmap.core.altitude.AltitudeSource
@@ -1906,25 +1905,13 @@ fun MapScreen(
                             )
                             // Under the pills, 8 dp below the third (spec § 5.6). Hidden under the « Légende » pill of the
                             // session of the layers (§ 5.12), not in this branch yet.
-                            val riskSummary = riskCentre?.summary
-                            if (followsBulletin && riskSummary != null) {
-                                RiskBanner(
-                                    summary = riskSummary,
-                                    minSlope = minSlope,
-                                    onBulletin = { avalanche.openBulletin(riskSummary.massif) },
-                                )
-                            } else {
-                                // P41.1.7.4.4: the newest bulletin kept has expired; its slopes are grey.
-                                val expired = riskCentre?.expired
-                                val massif = riskCentre?.massif
-                                if (followsBulletin && expired != null && massif != null) {
-                                    RiskBannerExpired(
-                                        issued = expired,
-                                        minSlope = minSlope,
-                                        onRetry = { avalanche.retry(massif) },
-                                    )
-                                }
-                            }
+                            BulletinBanner(
+                                stack = state.stack,
+                                centre = riskCentre,
+                                minSlope = minSlope,
+                                onBulletin = { avalanche.openBulletin(it) },
+                                onRetry = avalanche::retry,
+                            )
                         }
                     }
                 },
@@ -2835,7 +2822,7 @@ private fun BoxScope.ConditionsPanelLayer(
         value =
             summary?.let {
                 SnowBulletin(
-                    massif = RiskSummary.ofMassif(it.name),
+                    massif = it.name,
                     day = RISK_DAY.format(it.issued),
                     north = centre.snow?.northLimit,
                     south = centre.snow?.southLimit,

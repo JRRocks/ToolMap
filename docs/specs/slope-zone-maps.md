@@ -761,6 +761,12 @@ CC BY 4.0), Autriche et Bavière (`static.lawinen-warnung.eu`), Italie AINEVA (`
   (§ 5.3 ; sans clé, les allumer ouvre aussi Réglages ▸ Avalanche). La ligne du panneau dit le bulletin du massif du
   centre de la carte. Tout calque visible qui suit le bulletin fait télécharger les bulletins des massifs à l'écran,
   comme la couche de risque (`BulletinTargets.needs`).
+- Codé (P41.1.8.4) : bandeau « IGN Pentes · bulletin Mont-Blanc » (`SlopesBanner`, choisi par `BulletinBanner`) :
+  les quatre classes d'IGN, « Opacité : 75 % sur les versants NW à E au-dessus de 2200 m (niveau 3), 55 % en
+  dessous ; 30 % ailleurs » (en dessous quand le niveau le plus fort y est ; « (niveau 2) ; 30 % ailleurs » avec un
+  seul niveau ; « sur tous les versants » sans versant marqué), la source et « Bulletin ». Un seul bandeau, celui du
+  calque le plus haut de la pile qui en a un ; hors massif ou sans bulletin valable au centre, pas de bandeau d'IGN
+  Pentes.
 
 ### 5.10 Les couleurs (Q3)
 

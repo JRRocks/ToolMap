@@ -2379,4 +2379,36 @@ le texte de la neige passe à la ligne un mot plus tôt (polices plus larges dan
 - Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
   erreur de version. Capture de l'émulateur : à faire à l'essai (pas d'émulateur dans la session cloud).
 
-Code prêt pour l'essai : P41.1.1 à P41.1.7, P41.1.8.1 à P41.1.8.3, réponse « Pente 22 » (commit de cette section)
+## 52. Code, 2026-12-13 : P41.1.8.4, bandeau « IGN Pentes · bulletin Mont-Blanc »
+
+**Fait** : sous les pastilles, à la place du bandeau de la couche de risque, IGN Pentes « selon le bulletin » a son
+bandeau (aperçu `08-ign-bulletin`) : « IGN Pentes · bulletin Mont-Blanc », les quatre classes d'IGN dans leurs couleurs
+(30-35°, 35-40°, 40-45°, 45° et +), « Opacité : 75 % sur les versants NW à E au-dessus de 2200 m (niveau 3), 55 % en
+dessous ; 30 % ailleurs » (le dernier chiffre est l'opacité du calque), « Météo-France, 8 déc. à 16:00 · les couleurs
+disent la pente », et « Bulletin », qui ouvre la feuille du bulletin du massif.
+
+Comparaison, aperçu en haut, code en bas : `rendus/52-bandeau-ign.png`. Mêmes textes, mêmes cases, même place.
+
+**Écarts, sans question** (cas absents de l'aperçu, sur le modèle de sa phrase) :
+
+- Niveau le plus fort sous l'altitude : « 75 % sur les versants NW à E en dessous de 2200 m (niveau 3), 55 %
+  au-dessus ; 30 % ailleurs » ; un seul niveau : « 75 % sur les versants NW à E (niveau 2) ; 30 % ailleurs » ;
+  aucun versant marqué : « sur tous les versants ».
+- Un seul bandeau, celui du calque le plus haut de la pile qui en a un, comme le dit l'aperçu `15-calques-A-modifie`
+  (la couche de risque, ajoutée en tête, montre le sien) ; hors massif ou sans bulletin valable au centre, IGN Pentes
+  n'a pas de bandeau (il est alors à son opacité partout).
+- Correction de P41.1.8.3 : la ligne « Neige du bulletin » écrivait « du Mont-Blanc, 8 déc. : » ; elle écrit
+  « Mont-Blanc, 8 déc. : » comme l'aperçu.
+
+**Vérifié** :
+
+- `SlopesBannerTest` (8/0) : lignes de l'aperçu et « Bulletin », niveau plus fort en dessous, un seul niveau sans
+  versant marqué, le bandeau du calque le plus haut (couche de risque au-dessus, ou IGN Pentes au-dessus), pas de
+  bandeau sans « Selon le bulletin » ni hors massif.
+- `SettingsScreenTest` (14/0) : le test de la clé Météo-France échouait une fois sur deux ; il vérifiait le texte
+  à l'écran dès que l'état changeait, avant que l'écran ne l'affiche. Il attend maintenant le texte lui-même.
+- `RiskBannerTest` (13/0), `BulletinLayersTest` (8/0) inchangés.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
+  erreur de version. Capture de l'émulateur : à faire à l'essai.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.7, P41.1.8.1 à P41.1.8.4, réponse « Pente 22 » (commit de cette section)

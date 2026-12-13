@@ -125,7 +125,7 @@ class BulletinLayersTest {
         val changes = mutableListOf<Boolean>()
         sheet(on = false) { changes += it }
         rule
-            .onNodeWithText("Opacité 75 % ou 55 % sur les versants du bulletin, 30 % ailleurs")
+            .onNodeWithText("Opacité 75\u00A0% ou 55\u00A0% sur les versants du bulletin, 30\u00A0% ailleurs")
             .assertExists()
         rule.onNodeWithText("Selon le bulletin").performClick()
         assertEquals(listOf(true), changes)
@@ -160,8 +160,8 @@ class BulletinLayersTest {
         panel(snowBase.copy(displaySnowLine = true), offered = true, bulletin = montBlanc) { changes += it }
         rule
             .onNodeWithText(
-                "Mont-Blanc, 8 déc. : dès 1400 m au nord, 1800 m au sud, 1600 m à l'est et à " +
-                    "l'ouest. Sans bulletin valable : l'altitude ci-dessus, dès 1550 m.",
+                "Mont-Blanc, 8 déc.\u00A0: dès 1400\u00A0m au nord, 1800\u00A0m au sud, 1600\u00A0m à l'est et à " +
+                    "l'ouest. Sans bulletin valable\u00A0: l'altitude ci-dessus, dès 1550\u00A0m.",
             ).assertExists()
         rule.onNodeWithContentDescription("limite du jour", substring = true).assertExists()
         rule.onNodeWithContentDescription("Retirer la condition Neige du bulletin").performClick()
@@ -173,8 +173,8 @@ class BulletinLayersTest {
         panel(snowBase.copy(displaySnowLine = true), offered = true, bulletin = null)
         rule
             .onNodeWithText(
-                "Pas de bulletin valable au centre de la carte. Sans bulletin valable : l'altitude ci-dessus, " +
-                    "dès 1550 m.",
+                "Pas de bulletin valable au centre de la carte. Sans bulletin valable\u00A0: l'altitude ci-dessus, " +
+                    "dès 1550\u00A0m.",
             ).assertExists()
     }
 
