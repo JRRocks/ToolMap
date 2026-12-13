@@ -30,6 +30,17 @@ interface QuietZoneSource {
     fun practices(): List<QuietPractice>
 }
 
+/** The quiet zones stored on the device over an area: what the route panel checks a route against (P41.13.4). */
+fun interface QuietZoneLookup {
+    /** The zones stored whose rectangle meets [area]. Blocking: called off the main thread. */
+    fun zonesIn(area: LonLatBox): List<QuietZone>
+
+    companion object {
+        /** No zone anywhere: a test, or a device without the data. */
+        val NONE: QuietZoneLookup = QuietZoneLookup { emptyList() }
+    }
+}
+
 /**
  * The quiet zones for wildlife of ToolMap (P41.13.1, spec § 3.3 and § 3.5): what the store holds, and the zones of the
  * screen asked to the service while the layer is visible and the app online, by cells of the index, **at most one
@@ -44,7 +55,7 @@ class QuietZones(
     private val now: () -> Long = System::currentTimeMillis,
     /** The cells of the saved zones that keep the zones (P41.13.3, spec § 6): never forgotten after 7 days. */
     private val keptCells: () -> Set<DataCell> = { emptySet() },
-) {
+) : QuietZoneLookup {
     private val failedAt = ConcurrentHashMap<DataCell, Long>()
     private val changes = MutableStateFlow(0L)
     private var practicesAt = 0L
@@ -108,7 +119,7 @@ class QuietZones(
     }
 
     /** The zones stored whose rectangle meets [area]. */
-    fun zonesIn(area: LonLatBox): List<QuietZone> = store().zonesIn(area)
+    override fun zonesIn(area: LonLatBox): List<QuietZone> = store().zonesIn(area)
 
     /** The date of the data of [area] (spec § 3.3 and § 5.5): the oldest of its cells, `null` when one has none. */
     fun dataTime(area: LonLatBox): Long? = store().dataTime(DataGrid.cellsOf(area))

@@ -17,6 +17,7 @@ import fr.toolmap.data.datasets.AntennaStore
 import fr.toolmap.data.datasets.ArcepFiles
 import fr.toolmap.data.datasets.ArcepStore
 import fr.toolmap.data.datasets.BiodivSportsClient
+import fr.toolmap.data.datasets.QuietZoneLookup
 import fr.toolmap.data.datasets.QuietZoneStore
 import fr.toolmap.data.datasets.QuietZones
 import fr.toolmap.data.download.ZoneJobStore
@@ -46,6 +47,10 @@ object DataLayerModule {
             keptCells = { keptCells(jobs.jobs.value, DataSet.QUIET_ZONES) },
         )
     }
+
+    /** The zones the route panel checks a route against (P41.13.4): those of [zones], read in their store. */
+    @Provides
+    fun quietZoneLookup(zones: QuietZones): QuietZoneLookup = zones
 
     @Provides
     @Singleton

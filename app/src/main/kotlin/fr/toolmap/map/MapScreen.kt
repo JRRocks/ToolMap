@@ -692,7 +692,8 @@ fun MapScreen(
     val routePlan = drawUi.route?.plan
     val hoveredZone by remember(routePlan, drawUi.active, drawUi.routed, drawUi.taken, drawUi.zoneRadius) {
         derivedStateOf {
-            if (!drawUi.active || !drawUi.routed || routePlan == null || routePlan.zones.isEmpty() ||
+            if (!drawUi.active || !drawUi.routed || routePlan == null ||
+                (routePlan.zones.isEmpty() && routePlan.areas.isEmpty()) ||
                 drawUi.taken != null || drawUi.zoneRadius != null
             ) {
                 null
@@ -2338,6 +2339,17 @@ fun MapScreen(
                                 position = { navPosition?.let { it.lat to it.lon } ?: controller.lastPosition() },
                                 onCenter = { lat, lon -> controller.flyTo(lat, lon) },
                                 onInstall = { installBRouter(context) },
+                                // « Voir » (P41.13.4): the zones in the room the boxes and the panel leave.
+                                onFrame = { box ->
+                                    controller.fitBoundsInside(
+                                        box.south,
+                                        box.west,
+                                        box.north,
+                                        box.east,
+                                        top = centreTop,
+                                        bottom = toolPanelHeight,
+                                    )
+                                },
                             ),
                     )
                 }

@@ -1,5 +1,6 @@
 package fr.toolmap.draw
 
+import fr.toolmap.core.route.AvoidArea
 import fr.toolmap.core.route.AvoidZone
 import fr.toolmap.core.route.LegKey
 import fr.toolmap.core.route.LegResult
@@ -34,6 +35,7 @@ class RoutingQueueTest {
             to: RouteStop,
             profile: String,
             zones: List<AvoidZone>,
+            areas: List<AvoidArea>,
         ): LegResult {
             calls += from to to
             val answer = CompletableDeferred<LegResult>()

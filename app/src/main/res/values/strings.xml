@@ -585,6 +585,35 @@
   <string name="route_zone_hint">Placez le réticule au centre de la zone.</string>
   <string name="route_zone_place">Éviter cette zone</string>
   <string name="route_zone_remove">Retirer la zone</string>
+  <plurals name="route_quiet_crosses">
+    <item quantity="one">Traverse %1$d zone de quiétude active</item>
+    <item quantity="other">Traverse %1$d zones de quiétude actives</item>
+  </plurals>
+  <plurals name="route_quiet_avoids">
+    <item quantity="one">Évite %1$d zone de quiétude</item>
+    <item quantity="other">Évite %1$d zones de quiétude</item>
+  </plurals>
+  <plurals name="route_quiet_rules">
+    <item quantity="one">Entre dans %1$d zone réglementée</item>
+    <item quantity="other">Entre dans %1$d zones réglementées</item>
+  </plurals>
+  <plurals name="route_quiet_rules_text">
+    <item quantity="one">%1$d m du trajet : ses règles sont dans sa fiche.</item>
+    <item quantity="other">%1$d m du trajet : leurs règles sont dans leurs fiches.</item>
+  </plurals>
+  <plurals name="route_quiet_rules_also">
+    <item quantity="one">Entre aussi dans %1$d zone réglementée (%2$d m).</item>
+    <item quantity="other">Entre aussi dans %1$d zones réglementées (%2$d m).</item>
+  </plurals>
+  <string name="route_quiet_pass">%1$s, à préserver jusqu\'au %2$s (%3$d\u00A0m).</string>
+  <string name="route_quiet_pass_all_year">%1$s, à préserver toute l\'année (%2$d\u00A0m).</string>
+  <string name="route_quiet_no_other_way">Pas d\'autre chemin : %1$s</string>
+  <string name="route_quiet_detour">%1$s : détour de %2$d m, %3$d min de plus.</string>
+  <string name="route_quiet_detour_short">%1$s : détour de %2$d m.</string>
+  <string name="route_quiet_no_detour">%1$s : sans détour.</string>
+  <string name="route_quiet_avoided">%1$s : contournée par l\'itinéraire.</string>
+  <string name="route_quiet_avoid">Éviter</string>
+  <string name="route_quiet_show">Voir</string>
   <plurals name="route_zone_count">
     <item quantity="one">%1$d zone évitée</item>
     <item quantity="other">%1$d zones évitées</item>

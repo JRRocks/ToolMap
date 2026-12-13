@@ -4,7 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.toolmap.R
+import fr.toolmap.core.datalayer.LonLatBox
 import fr.toolmap.core.geo.LonLat
+import fr.toolmap.core.quiet.QuietPeriod
+import fr.toolmap.core.quiet.QuietZone
+import fr.toolmap.core.route.AvoidArea
 import fr.toolmap.core.route.AvoidZone
 import fr.toolmap.core.route.HandLegElevations
 import fr.toolmap.core.route.LegKey
@@ -12,6 +16,7 @@ import fr.toolmap.core.route.LegMode
 import fr.toolmap.core.route.LegResult
 import fr.toolmap.core.route.LegState
 import fr.toolmap.core.route.PoiPlace
+import fr.toolmap.core.route.QuietCrossing
 import fr.toolmap.core.route.RouteLeg
 import fr.toolmap.core.route.RoutePlan
 import fr.toolmap.core.route.RoutePlanEditor
@@ -23,6 +28,7 @@ import fr.toolmap.core.route.RouteSummary
 import fr.toolmap.core.route.RoutingError
 import fr.toolmap.core.route.RoutingProfiles
 import fr.toolmap.core.route.StopKind
+import fr.toolmap.core.route.ZoneCrossing
 import fr.toolmap.core.settings.RoutingNoData
 import fr.toolmap.core.track.EditorGeoJson
 import fr.toolmap.core.track.EditorGeoJson.TapAction
@@ -34,6 +40,7 @@ import fr.toolmap.core.track.TrackOps
 import fr.toolmap.core.track.TrackPath
 import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.core.track.Waypoint
+import fr.toolmap.data.datasets.QuietZoneLookup
 import fr.toolmap.data.elevation.ElevationCompleter
 import fr.toolmap.data.routing.BRouterEngine
 import fr.toolmap.data.settings.SettingsStore
@@ -52,6 +59,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
 import javax.inject.Inject
 
 /** What the editor works on. */
@@ -95,6 +103,37 @@ data class RouteUi(
     val summary: RouteSummary,
 )
 
+/** A quiet zone the route meets, as the route panel writes it (P41.13.4). */
+data class QuietPass(
+    /** The species or the area (« Chamois »). */
+    val name: String,
+    /** The last month of the period in force (« à préserver jusqu'au 31 mars »); `null` all year round. */
+    val untilMonth: Int?,
+    val meters: Double,
+)
+
+/**
+ * What the route panel says of the quiet zones of the route (P41.13.4, spec `calques-donnees.md` § 5.4, aperçus
+ * 09-itineraire-A and 09-itineraire-A-evite); shown when one of its lists is not empty.
+ */
+data class RouteQuiet(
+    /** Zones in force crossed and not avoided: « Traverse 1 zone de quiétude active », with « Éviter ». */
+    val crossed: List<QuietPass> = emptyList(),
+    /** Avoided zones the way still goes through: BRouter found no other way. */
+    val stillCrossed: List<QuietPass> = emptyList(),
+    /** Regulated areas crossed: their rules are in their sheet, no « Éviter ». */
+    val rules: List<QuietPass> = emptyList(),
+    /** The names of the avoided zones the way keeps out of: « Évite 1 zone de quiétude ». */
+    val avoided: List<String> = emptyList(),
+    /** Meters and milliseconds the avoided zones add, against the ways without them; `null` when not known. */
+    val detourMeters: Double? = null,
+    val detourMillis: Long? = null,
+    /** What « Voir » frames: the zones named in the card. */
+    val frame: LonLatBox? = null,
+) {
+    val isEmpty: Boolean get() = crossed.isEmpty() && stillCrossed.isEmpty() && rules.isEmpty() && avoided.isEmpty()
+}
+
 /** What the screen shows of the editor. */
 data class DrawUi(
     val active: Boolean = false,
@@ -118,6 +157,8 @@ data class DrawUi(
     val poiMode: Boolean = false,
     /** The point of interest taken at the crosshair (« Déplacer »), which follows it until « Poser ici ». */
     val movingPoi: Int? = null,
+    /** The quiet zones the route meets (P41.13.4); `null` while it meets none. */
+    val quiet: RouteQuiet? = null,
 ) {
     val isRoute: Boolean get() = target is DrawTarget.NewRoute || target is DrawTarget.Route
 
@@ -168,6 +209,7 @@ class DrawViewModel
         private val brouter: BRouterEngine,
         private val settings: SettingsStore,
         private val completer: ElevationCompleter,
+        private val quietZones: QuietZoneLookup,
     ) : ViewModel() {
         private var editor = PolylineEditor()
         private var pendingTrack: DrawTarget.Track? = null
@@ -204,6 +246,13 @@ class DrawViewModel
         private var movingPoiAt: TrackPoint? = null
 
         private val queue = RoutingQueue(viewModelScope, brouter, ::onLegResult)
+
+        /** The check of the route against the quiet zones (P41.13.4): the way and the areas it was made for. */
+        private var quietJob: Job? = null
+        private var quietFor: Pair<List<TrackPoint>, List<AvoidArea>>? = null
+
+        /** The zones in force the route crosses and does not avoid yet: what « Éviter » avoids. */
+        private var quietToAvoid: List<QuietZone> = emptyList()
 
         /** Terrain elevations of the legs drawn by hand (`docs/specs/routing.md` §5.6), asked one batch at a time. */
         private val elevations = HandLegElevations()
@@ -340,6 +389,7 @@ class DrawViewModel
             movingPoiAt = null
             pendingTrack = null
             mutableCursor.value = null
+            forgetQuiet()
             mutableUi.value = DrawUi(active = true, target = target)
             publish()
         }
@@ -570,8 +620,11 @@ class DrawViewModel
             lon: Double,
         ): Int? = route?.plan?.zoneAt(lat, lon)
 
+        /** Removes zone [index]: a circle, or an avoided quiet zone numbered after them ([RoutePlan.zoneAt]). */
         fun removeZone(index: Int) {
-            edited(route?.removeZone(index) == true)
+            val e = route ?: return
+            val circles = e.plan.zones.size
+            edited(if (index < circles) e.removeZone(index) else e.removeArea(index - circles))
         }
 
         // ---- Size of a zone, at its handle (P30.4, variant C of `docs/previews/p30-itineraires.html`) ----
@@ -1101,7 +1154,7 @@ class DrawViewModel
             val plan = e.plan
             queue.submit(
                 plan.pending.map { i ->
-                    RoutingQueue.Request(plan.key(i), plan.stops[i], plan.stops[i + 1], plan.legZones(i))
+                    RoutingQueue.Request(plan.key(i), plan.stops[i], plan.stops[i + 1], plan.legZones(i), plan.areas)
                 },
             )
         }
@@ -1210,7 +1263,7 @@ class DrawViewModel
             }
             // A route wholly by hand keeps no plan, unless it has zones to avoid (P19.8) for when it follows the ways, or
             // points of interest (P30.1).
-            val manual = plan.isManual && plan.zones.isEmpty() && plan.pois.isEmpty()
+            val manual = plan.isManual && plan.zones.isEmpty() && plan.pois.isEmpty() && plan.areas.isEmpty()
             val original = (target as? DrawTarget.Route)?.points.orEmpty()
             val points =
                 keepKnown(if (manual) RoutePlanGpx.stopPoints(plan) else RoutePlanGpx.routePoints(plan), original)
@@ -1268,6 +1321,7 @@ class DrawViewModel
             movingPoiAt = null
             editor = PolylineEditor()
             pendingTrack = null
+            forgetQuiet()
             mutableUi.value = DrawUi()
             mutableOverlay.value = null
             mutableCursor.value = null
@@ -1310,7 +1364,7 @@ class DrawViewModel
             // (a test that waits on [ui] while an answer of BRouter or of the terrain is published from its thread).
             val t = taken
             val at = takenAt?.takeIf { t != null }
-            if (hovered?.let { it !in plan.zones.indices } == true) hovered = null
+            if (hovered?.let { it !in 0 until plan.zones.size + plan.areas.size } == true) hovered = null
             mutableOverlay.value =
                 EditOverlay(
                     RoutePlanGeoJson.lines(plan, legLabels.first, if (e.routing) legLabels.second else "", t),
@@ -1351,6 +1405,128 @@ class DrawViewModel
                 )
             schedule()
             elevate()
+            checkQuiet(e)
+        }
+
+        // ---- Quiet zones on the way (P41.13.4, aperçus 09-itineraire-A and 09-itineraire-A-evite) ----
+
+        /**
+         * Checks the way against the quiet zones stored on the device (their layer need not be shown), off the main
+         * thread, once the legs are computed: a way still waiting for BRouter keeps the card it had.
+         */
+        private fun checkQuiet(e: RoutePlanEditor) {
+            val plan = e.plan
+            if (plan.pending.isNotEmpty()) return
+            val geometry = plan.geometry
+            val key = geometry to plan.areas
+            if (key == quietFor) return
+            quietFor = key
+            quietJob?.cancel()
+            if (geometry.size < 2) {
+                showQuiet(null, emptyList())
+                return
+            }
+            // The way without the avoided zones, from the ways already computed: what the detour is measured against.
+            val before = e.withoutAreas()
+            val profile = e.profile
+            val month = LocalDate.now().monthValue
+            quietJob =
+                viewModelScope.launch {
+                    val (quiet, toAvoid) =
+                        withContext(Dispatchers.IO) { quietOf(plan, before, profile, month) }
+                    if (route === e && quietFor == key) showQuiet(quiet, toAvoid)
+                }
+        }
+
+        private fun quietOf(
+            plan: RoutePlan,
+            before: RoutePlan?,
+            profile: String,
+            month: Int,
+        ): Pair<RouteQuiet?, List<QuietZone>> {
+            val geometry = plan.geometry
+            val box =
+                LonLatBox(
+                    geometry.minOf { it.lon },
+                    geometry.minOf { it.lat },
+                    geometry.maxOf { it.lon },
+                    geometry.maxOf { it.lat },
+                )
+            val crossings = ZoneCrossing.crossings(geometry, quietZones.zonesIn(box), month)
+            val avoidedIds = plan.areas.map { it.zoneId }.toSet()
+
+            fun pass(c: QuietCrossing) =
+                QuietPass(
+                    c.zone.name,
+                    ZoneCrossing.untilMonth(c.zone, month)?.takeIf { c.zone.months != QuietPeriod.ALL_MONTHS },
+                    c.meters,
+                )
+            val rules = crossings.filter { it.zone.isRegulatory }
+            val species = crossings.filter { !it.zone.isRegulatory }
+            val crossed = species.filter { it.zone.id !in avoidedIds }
+            val still = species.filter { it.zone.id in avoidedIds }
+            val stillIds = still.map { it.zone.id }.toSet()
+            val kept = plan.areas.filter { it.zoneId !in stillIds }
+            var detourMeters: Double? = null
+            var detourMillis: Long? = null
+            if (kept.isNotEmpty() && before != null) {
+                val now = RouteSummary.of(plan, profile)
+                val then = RouteSummary.of(before, profile)
+                detourMeters = (now.lengthMeters - then.lengthMeters).coerceAtLeast(0.0)
+                val a = now.durationMillis
+                val b = then.durationMillis
+                if (a != null && b != null) detourMillis = (a - b).coerceAtLeast(0L)
+            }
+            val quiet =
+                RouteQuiet(
+                    crossed = crossed.map(::pass),
+                    stillCrossed = still.map(::pass),
+                    rules = rules.map(::pass),
+                    avoided = kept.map { it.name },
+                    detourMeters = detourMeters,
+                    detourMillis = detourMillis,
+                    frame = frameOf(crossed.ifEmpty { still }.ifEmpty { rules }.map { it.zone.shape.box }, kept),
+                )
+            return (if (quiet.isEmpty) null else quiet) to crossed.map { it.zone }
+        }
+
+        /** The box of the zones named in the card: those crossed first, else the avoided ones. */
+        private fun frameOf(
+            boxes: List<LonLatBox>,
+            avoided: List<AvoidArea>,
+        ): LonLatBox? {
+            val all = boxes.ifEmpty { avoided.map { it.shape.box } }
+            if (all.isEmpty()) return null
+            return LonLatBox(
+                all.minOf {
+                    it.west
+                },
+                all.minOf { it.south },
+                all.maxOf { it.east },
+                all.maxOf { it.north },
+            )
+        }
+
+        private fun showQuiet(
+            quiet: RouteQuiet?,
+            toAvoid: List<QuietZone>,
+        ) {
+            quietToAvoid = toAvoid
+            if (mutableUi.value.quiet != quiet) mutableUi.value = mutableUi.value.copy(quiet = quiet)
+        }
+
+        private fun forgetQuiet() {
+            quietJob?.cancel()
+            quietJob = null
+            quietFor = null
+            quietToAvoid = emptyList()
+        }
+
+        /** « Éviter »: the zones in force the way crosses become zones to avoid of the route (one « Annuler »). */
+        fun avoidQuietZones() {
+            val e = route ?: return
+            val areas = quietToAvoid.mapNotNull { AvoidArea.of(it) }
+            edited(e.addAreas(areas))
         }
 
         /**

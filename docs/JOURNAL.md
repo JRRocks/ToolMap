@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.4] Zones de quiétude sur l'itinéraire : encart, « Éviter » et « Voir »
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `70ab6629`. Commit de cette entrée.
+- **Objectif** : prévenir quand un itinéraire traverse une zone de quiétude active, et la faire contourner par BRouter d'un appui, fidèle aux aperçus 09-itineraire-A et 09-itineraire-A-evite (validés le 2026-12-13 : « 1 oui »).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : `:core` : `ZoneCrossing` (mètres d'un tracé dans une zone, zones traversées au mois, fin de la période), `AvoidArea` (zone évitée, anneaux extérieurs, `polygons` pesés de BRouter), `RoutePlan.areas`, `LegKey.polygons`, `RoutePlanEditor.addAreas` / `removeArea` / `withoutAreas`, `<tm:area>` dans le plan GPX, zones évitées dessinées et trouvées au viseur ; `:data` : `QuietZoneLookup`, `polygons` dans `BRouterEngine` ; `:app` : `RouteQuietCard` (encart sable sous « Suivre les chemins » : « Traverse 1 zone de quiétude active », « Chamois, à préserver jusqu'au 31 mars (378 m). », Éviter, Voir ; puis « Évite 1 zone de quiétude », « Chamois : détour de 318 m, 5 min de plus. », Voir), « 1 zone évitée » dans les chiffres du haut, « Voir » cadre la carte entre les boîtes et le panneau, « Retirer la zone » au viseur sans poignée.
+- **Écarts (dans le rapport)** : textes non dessinés (zone réglementaire, pas d'autre chemin, détour inconnu) ; mois en cours plutôt que le mois du calque ; boutons au rayon des cartes d'alerte de Partage.
+- **Décisions (ADR)** : ADR-174 (zones évitées en polygones pesés, poids 100, détour mesuré sur le cache des tronçons).
+- **Tests / vérifications** : `./gradlew :core:test --tests '*ZoneCrossingTest*' --tests '*RoutePlan*' --tests '*AvoidZone*'` vert (6 tests nouveaux) ; `./gradlew :app:testDebugUnitTest --tests '*DrawViewModelTest*' --tests '*RoutingQueueTest*' --tests '*ToolPanelsTest*' --tests '*ToolsRenderTest*'` vert (test nouveau : zone traversée, évitée, retirée) ; rendus Robolectric `route-quiet-day`, `route-quiet-avoided-day`, `route-quiet-night` comparés aux aperçus ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (BUILD SUCCESSFUL, 0.4.512).
+- **Problèmes / dette technique** : poids 100 à vérifier avec BRouter sur l'émulateur.
+- **Prochaine étape recommandée** : essai sur l'émulateur (BRouter installé, zone de quiétude sur le trajet) ; puis P41.13.5 (alerte à l'entrée d'une zone).
+
+---
+
 ## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.4] Aperçus de l'itinéraire et de l'alerte refaits sur les captures
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `41cf4a6d`. Commit de cette entrée.
 - **Objectif** : refaire les aperçus 09-itineraire-A, -A-evite et 12 sur les deux captures envoyées par la session principale, pour validation avant le code de P41.13.4 et P41.13.5.

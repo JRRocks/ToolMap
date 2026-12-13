@@ -12,6 +12,7 @@ import android.util.Base64
 import btools.routingapp.IBRouterService
 import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.problem.catchExpected
+import fr.toolmap.core.route.AvoidArea
 import fr.toolmap.core.route.AvoidZone
 import fr.toolmap.core.route.BRouterErrors
 import fr.toolmap.core.route.BRouterJson
@@ -63,6 +64,7 @@ class BRouterEngine(
         to: RouteStop,
         profile: String,
         zones: List<AvoidZone>,
+        areas: List<AvoidArea>,
     ): LegResult =
         withContext(Dispatchers.IO) {
             if (!isInstalled()) return@withContext LegResult.Failed(RoutingError.NOT_INSTALLED, "not installed")
@@ -77,6 +79,8 @@ class BRouterEngine(
                         putString("maxRunningTime", MAX_RUNNING_SECONDS.toString())
                         // Circles the way must not enter (P19.8): `lon,lat,radius|…`.
                         if (zones.isNotEmpty()) putString("nogos", AvoidZone.nogos(zones))
+                        // Quiet zones avoided (P41.13.4, ADR-174): weighted polygons `lon,lat,…,weight|…`.
+                        if (areas.isNotEmpty()) putString("polygons", AvoidArea.polygons(areas))
                         // Gzipped and in Base64: a long way stays far below the 1 MB of a Binder call.
                         putString("acceptCompressedResult", "true")
                     }
