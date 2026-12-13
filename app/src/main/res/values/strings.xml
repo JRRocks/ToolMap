@@ -2537,4 +2537,31 @@
     <item>rouges</item><item>orange</item><item>jaunes</item><item>vertes</item>
     <item>bleues</item><item>violettes</item><item>noires</item><item>blanches</item>
   </string-array>
+  <!-- P41.10: a position received from another app (docs/specs/sans-reseau.md § 2.3) -->
+  <string name="received_share_label">Voir la position</string>
+  <string name="received_process_label">Voir dans ToolMap</string>
+  <string name="received_title">Position reçue</string>
+  <string name="received_taken">relevée à %1$s</string>
+  <string name="received_taken_day">relevée le %1$s à %2$s</string>
+  <string name="received_accuracy">± %1$s</string>
+  <string name="received_open_other">Ouvrir avec une autre application</string>
+  <string name="received_save">Enregistrer comme waypoint</string>
+  <plurals name="received_list_title">
+    <item quantity="one">%1$d position dans ce texte</item>
+    <item quantity="many">%1$d positions dans ce texte</item>
+    <item quantity="other">%1$d positions dans ce texte</item>
+  </plurals>
+  <string name="received_list_distance">%1$s · à %2$s</string>
+  <string name="received_numbered">Position %1$d</string>
+  <string name="received_save_all">Tout enregistrer</string>
+  <plurals name="received_saved_all">
+    <item quantity="one">%1$d waypoint enregistré.</item>
+    <item quantity="many">%1$d waypoints enregistrés.</item>
+    <item quantity="other">%1$d waypoints enregistrés.</item>
+  </plurals>
+  <string name="received_none_title">Aucune position dans ce texte</string>
+  <string name="received_short_link">Ce lien de %1$s est raccourci : il ne contient pas la position. Il faut Internet pour l\'ouvrir.</string>
+  <string name="received_short_link_any">Ce lien est raccourci : il ne contient pas la position. Il faut Internet pour l\'ouvrir.</string>
+  <string name="received_open_link">Ouvrir le lien</string>
+  <string name="received_search">Chercher « %1$s »</string>
 </resources>

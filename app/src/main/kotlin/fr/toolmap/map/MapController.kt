@@ -136,6 +136,7 @@ class MapController(
     private var measure: Triple<String, String, String>? = null
     private var grid: Pair<String, String>? = null
     private var watches: String? = null
+    private var received: String? = null
     private var sketches: String? = null
 
     /** True once the style is loaded and layers can be synchronised. */
@@ -449,6 +450,13 @@ class MapController(
         catchReported("map.overlay.watches") { AlertLayers.show(s, geoJson) }
     }
 
+    /** The provisional markers of a received position (P41.10), as [ReceivedLayers.geoJson]. */
+    fun showReceived(geoJson: String) {
+        received = geoJson
+        val s = style ?: return
+        catchReported("map.overlay.received") { ReceivedLayers.show(s, geoJson) }
+    }
+
     /** The coordinate grid as GeoJSON lines, and its names as points; applied as soon as the style exists. */
     fun showGrid(
         geoJson: String,
@@ -554,6 +562,7 @@ class MapController(
         catchReported("map.install.measure") { MeasureLayers.install(s) }
         catchReported("map.install.grid") { GridLayers.install(s) }
         catchReported("map.install.watches") { AlertLayers.install(s) }
+        catchReported("map.install.received") { ReceivedLayers.install(s) }
         tracks?.let(::showTracks)
         showCursor(cursor)
         edit?.let { drawEdit(s, it, keepLine = false) }
@@ -565,6 +574,7 @@ class MapController(
         TrailLayers.install(s)
         TrailLayers.show(s, trail)
         watches?.let(::showWatches)
+        received?.let(::showReceived)
         m.addOnMapClickListener { point ->
             val drawing = onDrawTap
             if (drawing != null) {

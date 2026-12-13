@@ -195,6 +195,9 @@ import fr.toolmap.print.PrintTrackActions
 import fr.toolmap.print.PrintUi
 import fr.toolmap.print.PrintViewModel
 import fr.toolmap.print.pageCorners
+import fr.toolmap.received.ReceivedOverlay
+import fr.toolmap.received.ReceivedViewModel
+import fr.toolmap.received.WaypointPrefillFromText
 import fr.toolmap.record.RecordStartDialog
 import fr.toolmap.record.RecordingChip
 import fr.toolmap.record.RecordingRecoveryDialog
@@ -230,6 +233,7 @@ import fr.toolmap.update.updateMenuSubtitle
 import fr.toolmap.waypoints.WaypointDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -280,6 +284,10 @@ fun MapScreen(
     updates: UpdateController,
     /** A full screen is open over the map: it is kept alive and stopped, not rebuilt on return (PF1). */
     covered: Boolean = false,
+    /** The position received from another app (P41.10): marker, sheet, list or « Aucune position ». */
+    received: ReceivedViewModel? = null,
+    /** « Chercher « mots » » of a text without position: « Recherche » with those words, nothing sent yet. */
+    onSearchWords: (String) -> Unit = {},
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -312,6 +320,8 @@ fun MapScreen(
     val selectedMember by share.selected.collectAsStateWithLifecycle()
     val measureUi by measure.ui.collectAsStateWithLifecycle()
     val measureOverlay by measure.overlay.collectAsStateWithLifecycle()
+    val receivedFlow = remember(received) { received?.state ?: MutableStateFlow(null) }
+    val receivedText by receivedFlow.collectAsStateWithLifecycle()
     val appSettings = LocalAppSettings.current
     val formats = LocalFormats.current
     val targetPointName = stringResource(R.string.target_point_name)
@@ -553,6 +563,27 @@ fun MapScreen(
     }
     LaunchedEffect(controller.isReady, trackCursor, drawCursor) {
         if (controller.isReady) controller.showCursor(drawCursor ?: trackCursor)
+    }
+    // The provisional markers of a received text, and the map on them (P41.10.4); the selected one when chosen in the list.
+    LaunchedEffect(controller.isReady, receivedText?.serial) {
+        if (!controller.isReady) return@LaunchedEffect
+        val positions = receivedText?.found?.positions.orEmpty()
+        controller.showReceived(ReceivedLayers.geoJson(positions))
+        if (positions.isNotEmpty()) {
+            controller.fitBounds(
+                positions.minOf { it.lat },
+                positions.minOf { it.lon },
+                positions.maxOf { it.lat },
+                positions.maxOf { it.lon },
+            )
+        }
+    }
+    LaunchedEffect(controller.isReady, receivedText?.serial, receivedText?.selected) {
+        val text = receivedText ?: return@LaunchedEffect
+        val p = text.selected?.let { text.found.positions.getOrNull(it) }
+        if (controller.isReady && p != null && text.found.positions.size > 1) {
+            controller.fitBounds(p.lat, p.lon, p.lat, p.lon)
+        }
     }
     LaunchedEffect(controller.isReady, mapRequest) {
         val request = mapRequest
@@ -2406,6 +2437,47 @@ fun MapScreen(
                 profileOf = tracks::profileOf,
             )
         }
+        val receivedNow = receivedText
+        if (receivedNow != null && received != null && waypointDraft == null && !goToUi.previewing) {
+            ReceivedOverlay(
+                received = receivedNow,
+                from = navPosition?.let { it.lat to it.lon } ?: controller.lastPosition(),
+                terrainElevation = tracks::terrainElevation,
+                onSelect = received::select,
+                onGoTo = { target ->
+                    received.dismiss()
+                    navigation.askTarget(target)
+                },
+                onSave = { prefill ->
+                    waypointDraft = WaypointDraft(null, prefill.lat to prefill.lon, prefill)
+                },
+                onSaveAll = { waypoints ->
+                    received.dismiss()
+                    waypoints.forEach { tracks.saveWaypoint(null, it) }
+                    scope.launch {
+                        snackbar.showSnackbar(
+                            resources.getQuantityString(R.plurals.received_saved_all, waypoints.size, waypoints.size),
+                        )
+                    }
+                },
+                onCopy = { p ->
+                    copyToClipboard(context, formats.position(p.lat, p.lon).text)
+                    scope.launch { snackbar.showSnackbar(pointCopiedText) }
+                },
+                onOpenWith = { p ->
+                    openPoint(context, p.lat, p.lon, null, pointChooserTitle, pointNoAppMessage)
+                },
+                onOpenLink = { link ->
+                    received.dismiss()
+                    openLink(context, link)
+                },
+                onSearch = { words ->
+                    received.dismiss()
+                    onSearchWords(words)
+                },
+                onDismiss = received::dismiss,
+            )
+        }
         if (showAltitude) {
             AltitudeDialog(
                 status = altitudeStatus,
@@ -2450,20 +2522,24 @@ fun MapScreen(
             WaypointDialog(
                 initial = draft.existing?.second,
                 start = draft.at,
-                defaultName = defaultName,
+                defaultName = draft.received?.name ?: defaultName,
                 center = { controller.liveCamera.let { it.lat to it.lon } },
                 terrainElevation = tracks::terrainElevation,
                 onSave = { waypoint ->
                     waypointDraft = null
                     tracks.saveWaypoint(draft.existing?.first, waypoint)
+                    if (draft.received != null) received?.dismiss()
                     scope.launch { snackbar.showSnackbar(resources.getString(R.string.waypoint_saved)) }
                 },
                 onSaveAndGo = { waypoint ->
                     waypointDraft = null
                     tracks.saveWaypoint(draft.existing?.first, waypoint)
+                    if (draft.received != null) received?.dismiss()
                     navigation.setTarget(NavTarget(waypoint.lat, waypoint.lon, waypoint.name, waypoint.sym))
                 },
                 onDismiss = { waypointDraft = null },
+                initialDescription = draft.received?.description.orEmpty(),
+                initialAltitude = draft.received?.altitude,
             )
         }
         if (showRecordStart) {
@@ -2674,6 +2750,8 @@ private fun SaveAreaLayer(
 private class WaypointDraft(
     val existing: Pair<Long, Waypoint>?,
     val at: Pair<Double, Double>,
+    /** Filled from a received text (P41.10.5): its label, the text, its altitude; saved, the marker goes. */
+    val received: WaypointPrefillFromText? = null,
 )
 
 /** The banner of a new version stays this long over the map (P31, variant D). */

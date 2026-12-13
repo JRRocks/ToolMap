@@ -60,6 +60,7 @@ import fr.toolmap.core.p2p.RelayConfig
 import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.core.settings.ThemeMode
+import fr.toolmap.core.sms.SmsText
 import fr.toolmap.core.track.NameDates
 import fr.toolmap.core.track.TrackImporter
 import fr.toolmap.crash.CrashActivity
@@ -100,6 +101,7 @@ import fr.toolmap.p2p.FirebaseRelayFactory
 import fr.toolmap.perf.EngineBench
 import fr.toolmap.perf.PerfIntent
 import fr.toolmap.print.PrintViewModel
+import fr.toolmap.received.ReceivedViewModel
 import fr.toolmap.record.RecordingViewModel
 import fr.toolmap.search.SearchScreen
 import fr.toolmap.search.SearchViewModel
@@ -196,6 +198,7 @@ class MainActivity : ComponentActivity() {
     private val wizardViewModel: SourceWizardViewModel by viewModels()
     private val mapsViewModel: MapsViewModel by viewModels()
     private val tracksViewModel: TracksViewModel by viewModels()
+    private val receivedViewModel: ReceivedViewModel by viewModels()
     private val drawViewModel: DrawViewModel by viewModels()
     private val sketchViewModel: SketchViewModel by viewModels()
     private val recordingViewModel: RecordingViewModel by viewModels()
@@ -350,6 +353,10 @@ class MainActivity : ComponentActivity() {
                             tracksViewModel.imported.collect { open(Screen.TRACKS) }
                         }
                         LaunchedEffect(Unit) {
+                            // A position received from another app shows the map, where its sheet opens (P41.10.4).
+                            receivedViewModel.state.collect { if (it != null) toMap() }
+                        }
+                        LaunchedEffect(Unit) {
                             // A pairing link opened from a message or a browser shows the sharing screen.
                             shareViewModel.openRequests.collect { open(Screen.SHARE) }
                         }
@@ -471,6 +478,13 @@ class MainActivity : ComponentActivity() {
                                         open(Screen.SEARCH)
                                     },
                                     covered = covered,
+                                    received = receivedViewModel,
+                                    onSearchWords = { words ->
+                                        val camera = viewModel.state.value.camera
+                                        searchViewModel.open(camera.lat, camera.lon)
+                                        searchViewModel.onQueryChange(words)
+                                        open(Screen.SEARCH)
+                                    },
                                 )
                             }
                             if (covered) {
@@ -920,6 +934,12 @@ class MainActivity : ComponentActivity() {
         }
         val data = intent?.data
         EventLog.event("app.intent", "action" to intent?.action, "scheme" to data?.scheme)
+        // A position received from another app (P41.10.4): a `geo:` link, the ToolMap page or its button, a shared or a
+        // selected text. Before the other links: `toolmap://p` shares the scheme of the pairing links.
+        receivedText(intent)?.let {
+            receivedViewModel.receive(it)
+            return
+        }
         // An invitation to an operation (`toolmap://operation?d=…`, P39.8).
         if (intent?.action == Intent.ACTION_VIEW && data?.scheme == PAIR_SCHEME &&
             operation.onLink(data.toString())
@@ -941,6 +961,31 @@ class MainActivity : ComponentActivity() {
                 else -> null
             }
         if (uri != null) lifecycleScope.launch(Dispatchers.IO) { readForImport(uri, tracksOnly = false) }
+    }
+
+    /** The text that carries a received position, or `null` when [intent] is not one (docs/specs/sans-reseau.md § 2.1). */
+    private fun receivedText(intent: Intent?): String? {
+        intent ?: return null
+        val data = intent.data
+        return when (intent.action) {
+            Intent.ACTION_VIEW -> {
+                data?.toString()?.takeIf { ReceivedLinks.isPositionLink(it) }
+            }
+
+            Intent.ACTION_SEND, ACTION_RECEIVED_TEXT -> {
+                if (intent.type?.startsWith("text/") == true || intent.action == ACTION_RECEIVED_TEXT) {
+                    catchExpected("intent.position", BadParcelableException::class, ClassCastException::class) {
+                        intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
+                    }.getOrNull()?.takeIf { it.isNotBlank() }
+                } else {
+                    null
+                }
+            }
+
+            else -> {
+                null
+            }
+        }
     }
 
     /**
@@ -1063,6 +1108,22 @@ class MainActivity : ComponentActivity() {
         catchExpected("import.intent.extra", BadParcelableException::class) {
             IntentCompat.getParcelableExtra(this, Intent.EXTRA_STREAM, Uri::class.java)
         }.getOrNull()
+
+    companion object {
+        /** A text selected in another app, handed over by [fr.toolmap.received.ProcessTextActivity] (P41.10.4). */
+        const val ACTION_RECEIVED_TEXT = "fr.toolmap.action.RECEIVED_TEXT"
+    }
+}
+
+/** The links that open a received position rather than a file or an invitation (P41.10.4). */
+internal object ReceivedLinks {
+    fun isPositionLink(link: String): Boolean {
+        val lower = link.lowercase()
+        return lower.startsWith("geo:") ||
+            lower.startsWith("toolmap://p?") ||
+            lower == "toolmap://p" ||
+            lower.startsWith(SmsText.PAGE.lowercase())
+    }
 }
 
 /** What an intent given to [MainActivity] says about its own delivery. */

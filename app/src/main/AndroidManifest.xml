@@ -125,6 +125,33 @@
                 <data android:mimeType="text/xml" />
             </intent-filter>
 
+            <!-- A position received from another app (P41.10.4, docs/specs/sans-reseau.md § 2.1): « Ouvrir avec » a geo:
+                 link, the « Ouvrir dans ToolMap » button of the ToolMap page (toolmap://p) and the page itself when the
+                 user adds it to « Ouvrir par défaut » (not verified, question 5 A), and « Partager » of a text. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="geo" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="toolmap" android:host="p" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="jrrocks.github.io" android:pathPrefix="/ToolMap/p" />
+            </intent-filter>
+            <intent-filter android:label="@string/received_share_label">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+
             <!-- "Open with" for track files, by extension (senders rarely give a precise type)... -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -166,6 +193,21 @@
                 <data android:mimeType="application/vnd.google-earth.kml+xml" />
                 <data android:mimeType="application/vnd.google-earth.kmz" />
                 <data android:mimeType="application/geo+json" />
+            </intent-filter>
+        </activity>
+
+        <!-- « Voir dans ToolMap » of a selected text (P41.10.4): hands the text to MainActivity and closes. -->
+        <activity
+            android:name=".received.ProcessTextActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:label="@string/received_process_label"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
 

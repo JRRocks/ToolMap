@@ -295,7 +295,7 @@ fun TappedItemSheet(
  * that the sheet answers « c'est où, par rapport à moi ? ». TalkBack reads it as one sentence.
  */
 @Composable
-private fun BearingReading(guide: Guidance) {
+internal fun BearingReading(guide: Guidance) {
     val fmt = LocalFormats.current
     val distance = fmt.distance(guide.distanceMeters)
     val bearing = fmt.bearing(guide.bearingDegrees)
@@ -351,7 +351,7 @@ private fun FollowAction(
 
 /** The one action the sheet puts forward, the width of the sheet. */
 @Composable
-private fun PrimaryAction(
+internal fun PrimaryAction(
     icon: ImageVector,
     label: String,
     tonal: Boolean,

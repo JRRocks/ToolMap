@@ -1,0 +1,104 @@
+package fr.toolmap.map
+
+import fr.toolmap.core.geo.FoundPosition
+import fr.toolmap.data.text.GlyphInterceptor
+import org.maplibre.android.maps.Style
+import org.maplibre.android.style.expressions.Expression
+import org.maplibre.android.style.layers.CircleLayer
+import org.maplibre.android.style.layers.PropertyFactory
+import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.sources.GeoJsonSource
+import java.util.Locale
+
+/**
+ * The provisional marker of a received position (P41.10, docs/specs/sans-reseau.md § 2.3): a teal disc ringed with
+ * white in a light halo, not yet a waypoint; numbered like the list when the text has several positions.
+ */
+object ReceivedLayers {
+    private const val SOURCE = "tm-r-points"
+    private const val HALO_LAYER = "tm-r-halo"
+    private const val DISC_LAYER = "tm-r-disc"
+    private const val DOT_LAYER = "tm-r-dot"
+    private const val NUMBER_LAYER = "tm-r-number"
+    private const val EMPTY = """{"type":"FeatureCollection","features":[]}"""
+    private const val TEAL = "#168f8b"
+    private const val HALO_RADIUS = 24f
+    private const val HALO_OPACITY = 0.35f
+    private const val DISC_RADIUS = 13f
+    private const val NUMBERED_RADIUS = 15f
+    private const val RING_WIDTH = 3f
+    private const val DOT_RADIUS = 5f
+    private const val DOT_RING = 2.5f
+    private const val NUMBER_SIZE = 15f
+
+    fun install(style: Style) {
+        if (style.getSource(SOURCE) != null) return
+        style.addSource(GeoJsonSource(SOURCE, EMPTY))
+        val numbered = Expression.neq(Expression.get("n"), Expression.literal(""))
+        style.addLayer(
+            CircleLayer(HALO_LAYER, SOURCE).withProperties(
+                PropertyFactory.circleRadius(HALO_RADIUS),
+                PropertyFactory.circleColor("#ffffff"),
+                PropertyFactory.circleOpacity(HALO_OPACITY),
+            ),
+        )
+        style.addLayer(
+            CircleLayer(DISC_LAYER, SOURCE).withProperties(
+                PropertyFactory.circleRadius(
+                    Expression.switchCase(
+                        numbered,
+                        Expression.literal(NUMBERED_RADIUS),
+                        Expression.literal(DISC_RADIUS),
+                    ),
+                ),
+                PropertyFactory.circleColor(TEAL),
+                PropertyFactory.circleStrokeColor("#ffffff"),
+                PropertyFactory.circleStrokeWidth(RING_WIDTH),
+            ),
+        )
+        // A single position: a white ring around a teal centre, as in the preview a4-3a.
+        style.addLayer(
+            CircleLayer(DOT_LAYER, SOURCE)
+                .withProperties(
+                    PropertyFactory.circleRadius(DOT_RADIUS),
+                    PropertyFactory.circleColor(TEAL),
+                    PropertyFactory.circleStrokeColor("#ffffff"),
+                    PropertyFactory.circleStrokeWidth(DOT_RING),
+                ).withFilter(Expression.not(numbered)),
+        )
+        style.addLayer(
+            SymbolLayer(NUMBER_LAYER, SOURCE)
+                .withProperties(
+                    PropertyFactory.textField(Expression.get("n")),
+                    PropertyFactory.textFont(arrayOf(GlyphInterceptor.FONT)),
+                    PropertyFactory.textSize(NUMBER_SIZE),
+                    PropertyFactory.textColor("#ffffff"),
+                    PropertyFactory.textAllowOverlap(true),
+                    PropertyFactory.textIgnorePlacement(true),
+                ).withFilter(numbered),
+        )
+    }
+
+    fun show(
+        style: Style,
+        geoJson: String,
+    ) {
+        style.getSourceAs<GeoJsonSource>(SOURCE)?.setGeoJson(geoJson)
+    }
+
+    /** The points as GeoJSON: numbered from 1 when there are several, unnumbered when alone. */
+    fun geoJson(positions: List<FoundPosition>): String {
+        val numbered = positions.size > 1
+        return positions
+            .mapIndexed { i, p ->
+                val n = if (numbered) (i + 1).toString() else ""
+                String.format(
+                    Locale.ROOT,
+                    """{"type":"Feature","geometry":{"type":"Point","coordinates":[%.7f,%.7f]},"properties":{"n":"%s"}}""",
+                    p.lon,
+                    p.lat,
+                    n,
+                )
+            }.joinToString(",", prefix = """{"type":"FeatureCollection","features":[""", postfix = "]}")
+    }
+}
