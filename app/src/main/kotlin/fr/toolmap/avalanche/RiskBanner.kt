@@ -239,36 +239,41 @@ internal fun LevelCase(
 
 @Composable
 private fun levelsLine(summary: RiskSummary): String {
-    val fmt = LocalFormats.current
-    val levels =
-        when (val split = summary.split) {
-            is RiskSummary.Split.Altitude -> {
-                stringResource(
-                    R.string.risk_banner_altitude,
-                    split.above,
-                    fmt.elevation(split.altitude.toDouble()),
-                    split.below,
-                )
-            }
-
-            is RiskSummary.Split.Halves -> {
-                stringResource(
-                    R.string.risk_banner_halves,
-                    split.first,
-                    split.firstHalf.toString(),
-                    split.second,
-                    split.secondHalf.toString(),
-                )
-            }
-
-            is RiskSummary.Split.One -> {
-                stringResource(R.string.risk_banner_one, split.level)
-            }
-        }
+    val levels = riskLevelsText(summary.split)
     return if (summary.aspects == 0) {
         levels
     } else {
         stringResource(R.string.risk_banner_aspects, levels, aspectShort(summary.aspects))
+    }
+}
+
+/** « 3 au-dessus de 2200 m, 2 en dessous », « 2 à toutes les altitudes »: the levels of the day in words. */
+@Composable
+internal fun riskLevelsText(split: RiskSummary.Split): String {
+    val fmt = LocalFormats.current
+    return when (split) {
+        is RiskSummary.Split.Altitude -> {
+            stringResource(
+                R.string.risk_banner_altitude,
+                split.above,
+                fmt.elevation(split.altitude.toDouble()),
+                split.below,
+            )
+        }
+
+        is RiskSummary.Split.Halves -> {
+            stringResource(
+                R.string.risk_banner_halves,
+                split.first,
+                split.firstHalf.toString(),
+                split.second,
+                split.secondHalf.toString(),
+            )
+        }
+
+        is RiskSummary.Split.One -> {
+            stringResource(R.string.risk_banner_one, split.level)
+        }
     }
 }
 

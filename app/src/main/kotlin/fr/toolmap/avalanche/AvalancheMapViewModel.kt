@@ -81,8 +81,17 @@ class AvalancheMapViewModel
         /** What the open sheet shows (P41.1.7.5.1); null while it is read or when the massif has no bulletin kept. */
         val sheet: StateFlow<RiskBulletins.Sheet?> = mutableSheet.asStateFlow()
 
-        fun openBulletin(massif: Int) {
+        private val mutableFromSheet = MutableStateFlow(false)
+
+        /** The open sheet came from the line « Bulletin du … » of the sheet of the layer: ← goes back to it. */
+        val bulletinFromSheet: StateFlow<Boolean> = mutableFromSheet.asStateFlow()
+
+        fun openBulletin(
+            massif: Int,
+            fromSheet: Boolean = false,
+        ) {
             mutableBulletinOf.value = massif
+            mutableFromSheet.value = fromSheet
             mutableSheet.value = null
             viewModelScope.launch { readSheet(massif) }
         }
@@ -108,6 +117,7 @@ class AvalancheMapViewModel
 
         fun closeBulletin() {
             mutableBulletinOf.value = null
+            mutableFromSheet.value = false
             mutableSheet.value = null
         }
 

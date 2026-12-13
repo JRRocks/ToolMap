@@ -1,0 +1,115 @@
+package fr.toolmap.maps
+
+import android.app.Application
+import android.graphics.Bitmap
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import fr.toolmap.core.avalanche.RiskLayer
+import fr.toolmap.core.layers.LayerConfig
+import fr.toolmap.data.sources.SourceRepository
+import fr.toolmap.map.BarPanel
+import fr.toolmap.ui.theme.ToolMapTheme
+import okhttp3.OkHttpClient
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.io.FileOutputStream
+import kotlin.io.path.createTempDirectory
+import kotlin.test.assertEquals
+
+/**
+ * The sheet of the risk layer (P41.1.7.5.3, aperçu `06-fiche-risque`): the line « Bulletin du Mont-Blanc » and the
+ * colours of the layer; with `-Ptoolmap.renders=<folder>`, its render at 2 px per dp.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], application = Application::class, qualifiers = "w411dp-h914dp-xhdpi")
+class RiskLayerSheetTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private val thumbnails =
+        MapThumbnails(OkHttpClient(), SourceRepository(File(createTempDirectory("risk-sheet").toFile(), "s"), listOf()))
+
+    private fun show(onBulletin: () -> Unit = {}) {
+        val noop = {}
+        rule.setContent {
+            ToolMapTheme {
+                Box(Modifier.width(411.dp).background(MAP).padding(12.dp)) {
+                    BarPanel(
+                        maxHeight = 900.dp,
+                        header = {
+                            LayerSheetBand("Risque d'avalanche", "Rando Hiver (modifié)", 1, 6, noop, noop)
+                        },
+                    ) {
+                        LayerSheet(
+                            layer = LayerConfig("risk", RiskLayer.SOURCE_ID),
+                            name = "Risque d'avalanche",
+                            rank = 1,
+                            count = 6,
+                            thumbnails = thumbnails,
+                            currentZoom = 14.0,
+                            fade = PanelFade(null, null, 1f) { _, _ -> },
+                            onVisible = {},
+                            onOpacity = {},
+                            onTypeOpacity = noop,
+                            onConditions = noop,
+                            onColors = noop,
+                            onUp = noop,
+                            onDown = noop,
+                            more = MoreActions(false, noop, noop, noop, noop),
+                            riskLine =
+                                RiskSheetLine(
+                                    "Bulletin du Mont-Blanc",
+                                    "3 au-dessus de 2200 m, 2 en dessous · 8 déc. à 16:00",
+                                    onBulletin,
+                                ),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `the line of the bulletin opens it, the colours say the scale`() {
+        var opened = 0
+        show { opened++ }
+        rule.onNodeWithText("3 au-dessus de 2200 m, 2 en dessous · 8 déc. à 16:00").assertExists()
+        rule.onNodeWithText("Échelle chaude, sans vert · normal").assertExists()
+        rule.onNodeWithText("Bulletin du Mont-Blanc").performClick()
+        assertEquals(1, opened)
+    }
+
+    @Test
+    fun render() {
+        val folder = System.getProperty("toolmap.renders").orEmpty()
+        if (folder.isEmpty()) return
+        show()
+        rule.waitForIdle()
+        val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
+        File(folder).mkdirs()
+        FileOutputStream(File(folder, "46-fiche-risque.png")).use {
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+    }
+
+    private companion object {
+        val MAP = Color(0xFFF3EEE4)
+    }
+}

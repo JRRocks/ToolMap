@@ -662,6 +662,10 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
   ligne **« Pente minimale »** (Q4, réponse c) : « 30° · les pentes plus douces restent sans couleur ». Séparateurs
   de la fiche d'aujourd'hui (aperçu `01-actuel-fiche`) : d'un bord à l'autre de la carte au-dessus du premier bloc
   de lignes et sous l'opacité, à 16 dp du bord entre deux lignes d'un même bloc.
+  Codé (P41.1.7.5.3) : `RiskSheetLine`, ligne de `LayerSheet` sous le bloc du haut quand la couche suit un bulletin
+  (titre « Bulletin du Mont-Blanc », sous-titre des niveaux, date et heure de publication) ; « Couleurs » dit
+  « Échelle chaude, sans vert · normal ». Elle ouvre la feuille du bulletin par-dessus la fiche : ← y revient, ✕
+  ferme les deux. « Pente minimale » vient avec P41.1.7.5.4.
 - **Dialogue « Pente minimale »** (question 17, réponse de l'utilisateur le 2026-12-12 : « a, oui, le curseur
   convient » ; aperçu `06-pente-minimale`), ouvert par cette ligne : centré, sous le voile noir à 60 %, comme les
   dialogues de l'application ; texte « Les pentes plus douces restent sans couleur, quel que soit le bulletin. » ; la

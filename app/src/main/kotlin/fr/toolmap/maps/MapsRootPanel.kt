@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.toolmap.R
+import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.layers.FavoriteChange
 import fr.toolmap.core.layers.FavoriteChanges
 import fr.toolmap.core.layers.Favorites
@@ -97,6 +98,16 @@ class MapsRootActions(
     val onFavoriteRenamed: (previous: Workspace, name: String) -> Unit = { _, _ -> },
 )
 
+/**
+ * The line « Bulletin du Mont-Blanc » of the sheet of the risk layer (P41.1.7.5.3, aperçu `06-fiche-risque`): the
+ * bulletin of the massif at the centre of the map, which [onClick] opens over the sheet.
+ */
+class RiskSheetLine(
+    val title: String,
+    val subtitle: String,
+    val onClick: () -> Unit,
+)
+
 /*
  * « Cartes et calques » since P29.3 (« Strates »), lightened by P34 (style 4 « Fiche du calque », docs/previews/
  * p34-cartes-onglets.html, band 4): the layer stack is the panel itself. The band says what is shown and how many maps
@@ -117,6 +128,8 @@ fun MapsRootPanel(
     currentZoom: Double,
     maxHeight: Dp,
     modifier: Modifier = Modifier,
+    /** The bulletin line of the sheet of the risk layer, when the massif at the centre has a valid bulletin. */
+    riskLine: RiskSheetLine? = null,
 ) {
     val favorites by vm.favorites.collectAsStateWithLifecycle()
     val hiddenBuiltins by vm.hiddenBuiltins.collectAsStateWithLifecycle()
@@ -211,6 +224,7 @@ fun MapsRootPanel(
                 vm = vm,
                 currentZoom = currentZoom,
                 fade = fade,
+                riskLine = riskLine?.takeIf { layers[sheet].sourceId == RiskLayer.SOURCE_ID },
             )
         } else if (offlinePage) {
             val jobs by maps.jobs.collectAsStateWithLifecycle()
@@ -415,6 +429,7 @@ private fun LayerSheetContent(
     vm: MapViewModel,
     currentZoom: Double,
     fade: PanelFade,
+    riskLine: RiskSheetLine?,
 ) {
     var typing by remember(layer.id) { mutableStateOf(false) }
     var details by remember(layer.id) { mutableStateOf(false) }
@@ -435,6 +450,7 @@ private fun LayerSheetContent(
         onColors = { maps.show(RootView(layer.id, RootPage.COLORS)) },
         onUp = { vm.moveLayerUp(layer.id) },
         onDown = { vm.moveLayerDown(layer.id) },
+        riskLine = riskLine,
         more =
             MoreActions(
                 forced = isForced,

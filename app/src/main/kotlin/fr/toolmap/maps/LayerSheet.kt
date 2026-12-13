@@ -14,6 +14,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -36,6 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.toolmap.R
+import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.LayerElevation
 import fr.toolmap.core.layers.LayerZoom
@@ -114,10 +116,24 @@ internal fun LayerSheet(
     onUp: () -> Unit,
     onDown: () -> Unit,
     more: MoreActions,
+    /** « Bulletin du Mont-Blanc », on the sheet of the risk layer only (P41.1.7.5.3). */
+    riskLine: RiskSheetLine? = null,
 ) {
     val rest = Modifier.alpha(fade.shown)
     StateBlock(layer, name, thumbnails, currentZoom, onVisible, rest)
     HorizontalDivider(rest, color = MaterialTheme.colorScheme.outlineVariant)
+    if (riskLine != null) {
+        Column(rest) {
+            MenuRow(
+                label = riskLine.title,
+                icon = Icons.Filled.Warning,
+                subtitle = riskLine.subtitle,
+                trailing = { PanelChevron() },
+                onClick = riskLine.onClick,
+            )
+            RowDivider()
+        }
+    }
     Box(Modifier.padding(vertical = 6.dp)) {
         AdjustSlider(
             key = "opacity",
@@ -145,7 +161,7 @@ internal fun LayerSheet(
         MenuRow(
             label = stringResource(R.string.maps_cmd_colors),
             icon = SettingsIcons.Palette,
-            subtitle = colorsSummary(layer),
+            subtitle = if (layer.sourceId == RiskLayer.SOURCE_ID) riskColorsSummary(layer) else colorsSummary(layer),
             trailing = { PanelChevron() },
             onClick = onColors,
         )
@@ -340,6 +356,19 @@ internal fun conditionsSummary(layer: LayerConfig): String {
             "$band · " + zoomLineText(null, null)
         }
     }
+}
+
+/** « Échelle chaude, sans vert · normal »: the colours of the risk layer, its scale first (aperçu `06-fiche-risque`). */
+@Composable
+private fun riskColorsSummary(layer: LayerConfig): String {
+    val adjusted = layer.contrast != 0f || layer.brightness != 0f || layer.saturation != 0f || layer.hue != 0f
+    return listOfNotNull(
+        stringResource(R.string.maps_risk_scale),
+        stringResource(layer.blend.label()).lowercase(),
+        stringResource(R.string.maps_layer_tinted).takeIf { layer.tint != null },
+        stringResource(R.string.maps_colors_inverted).takeIf { layer.inverted },
+        stringResource(R.string.maps_colors_adjusted).takeIf { adjusted },
+    ).joinToString(" · ")
 }
 
 /** « Normal · couleurs d'origine », « Produit · teinté · couleurs retouchées ». */

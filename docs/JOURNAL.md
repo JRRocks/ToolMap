@@ -20,6 +20,18 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.5.3] La fiche de la couche du risque
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : retrouver le bulletin du massif depuis la fiche de la couche « Risque d'avalanche ».
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:app` : ligne « Bulletin du Mont-Blanc » de la fiche de la couche (`RiskSheetLine`, niveaux, publication), qui ouvre la feuille du bulletin par-dessus la fiche ; ← de la feuille revient à la fiche, ✕ ferme les deux ; « Couleurs » dit « Échelle chaude, sans vert · normal ».
+- **Aperçu validé** : `06-fiche-risque` (Q3 et Q13, retenues) ; comparaison `rendus/46-fiche-risque.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `RiskLayerSheetTest` (textes, toucher, rendu) ; `./gradlew check assembleDebug` : rapport § 46.
+- **Problèmes / dette technique** : aucun nouveau.
+- **Prochaine étape recommandée** : P41.1.7.5.4 (pente minimale).
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.7.5.2] La page du bulletin complet
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : lire le bulletin entier gardé sur le téléphone, hors ligne, et ouvrir la page de Météo-France.

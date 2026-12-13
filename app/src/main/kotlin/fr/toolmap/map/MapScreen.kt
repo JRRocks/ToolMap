@@ -101,13 +101,17 @@ import fr.toolmap.altitude.AltitudeController
 import fr.toolmap.altitude.AltitudeDialog
 import fr.toolmap.avalanche.AvalancheMapViewModel
 import fr.toolmap.avalanche.BulletinSheet
+import fr.toolmap.avalanche.RISK_DAY
+import fr.toolmap.avalanche.RISK_TIME
 import fr.toolmap.avalanche.RiskBanner
 import fr.toolmap.avalanche.RiskBannerExpired
+import fr.toolmap.avalanche.riskLevelsText
 import fr.toolmap.core.alert.AlertGeoJson
 import fr.toolmap.core.altitude.AltitudeSource
 import fr.toolmap.core.avalanche.BulletinTargets
 import fr.toolmap.core.avalanche.MassifLabels
 import fr.toolmap.core.avalanche.RiskLayer
+import fr.toolmap.core.avalanche.RiskSummary
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.geo.Bounds
 import fr.toolmap.core.geo.GridFigureLine
@@ -179,6 +183,7 @@ import fr.toolmap.maps.MapsPage
 import fr.toolmap.maps.MapsRootActions
 import fr.toolmap.maps.MapsRootPanel
 import fr.toolmap.maps.MapsViewModel
+import fr.toolmap.maps.RiskSheetLine
 import fr.toolmap.maps.SaveAreaOverlay
 import fr.toolmap.maps.SaveAreaPanel
 import fr.toolmap.maps.SaveAreaUi
@@ -2042,29 +2047,6 @@ fun MapScreen(
         saveArea?.takeIf { mapsPage == MapsPage.SAVE_AREA }?.let { area ->
             SaveAreaLayer(controller, area, maps, shade = false)
         }
-        // P41.1.7.5.1: the sheet of a massif's bulletin, above the bar like its panels, its top at 370 dp at most.
-        val bulletinSheet by avalanche.sheet.collectAsStateWithLifecycle()
-        bulletinSheet?.let { sheet ->
-            Box(
-                modifier =
-                    Modifier.fillMaxSize().clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                    ) { avalanche.closeBulletin() },
-            )
-            BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
-                val bottom = bottomClearance + barDp + 12.dp
-                BulletinSheet(
-                    sheet = sheet,
-                    maxHeight = (maxHeight - bottom - BULLETIN_SHEET_TOP + 12.dp).coerceAtLeast(BULLETIN_SHEET_MIN),
-                    onBack = avalanche::closeBulletin,
-                    onClose = avalanche::closeBulletin,
-                    onFull = onOpenFullBulletin,
-                    onUpdate = { avalanche.updateBulletin(sheet.details.summary.massif) },
-                    modifier = Modifier.align(Alignment.BottomStart).padding(bottom = bottom),
-                )
-            }
-        }
         if (showMenu) {
             Box(
                 modifier =
@@ -2253,11 +2235,58 @@ fun MapScreen(
                     actions = rootActions,
                     currentZoom = liveTileZoom,
                     maxHeight = menuMaxHeight,
+                    riskLine =
+                        riskCentre?.summary?.let { summary ->
+                            RiskSheetLine(
+                                title =
+                                    stringResource(
+                                        R.string.bulletin_sheet_title,
+                                        RiskSummary.ofMassif(summary.name),
+                                    ),
+                                subtitle =
+                                    stringResource(
+                                        R.string.risk_sheet_line_sub,
+                                        riskLevelsText(summary.split),
+                                        RISK_DAY.format(summary.issued),
+                                        RISK_TIME.format(summary.issued),
+                                    ),
+                                onClick = { avalanche.openBulletin(summary.massif, fromSheet = true) },
+                            )
+                        },
                     modifier =
                         Modifier
                             .align(Alignment.BottomStart)
                             .padding(bottom = bottomClearance + barDp + 12.dp)
                             .onSizeChanged { barPanelHeight = it.height },
+                )
+            }
+        }
+        // P41.1.7.5.1: the sheet of a massif's bulletin, above the bar like its panels (and over the sheet of the risk
+        // layer, P41.1.7.5.3), its top at 370 dp at most.
+        val bulletinSheet by avalanche.sheet.collectAsStateWithLifecycle()
+        BackHandler(enabled = bulletinSheet != null && !covered) { avalanche.closeBulletin() }
+        bulletinSheet?.takeIf { !covered }?.let { sheet ->
+            Box(
+                modifier =
+                    Modifier.fillMaxSize().clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                    ) { avalanche.closeBulletin() },
+            )
+            BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
+                val bottom = bottomClearance + barDp + 12.dp
+                BulletinSheet(
+                    sheet = sheet,
+                    maxHeight = (maxHeight - bottom - BULLETIN_SHEET_TOP + 12.dp).coerceAtLeast(BULLETIN_SHEET_MIN),
+                    // ← back to where it was opened from: the map, or the sheet of the layer still open under it.
+                    onBack = avalanche::closeBulletin,
+                    onClose = {
+                        if (avalanche.bulletinFromSheet.value) maps.close()
+                        avalanche.closeBulletin()
+                    },
+                    onFull = onOpenFullBulletin,
+                    onUpdate = { avalanche.updateBulletin(sheet.details.summary.massif) },
+                    modifier = Modifier.align(Alignment.BottomStart).padding(bottom = bottom),
                 )
             }
         }

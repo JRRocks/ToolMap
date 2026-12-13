@@ -2180,4 +2180,29 @@ Comparaison, aperçu à gauche, code à droite (sans la barre d'état du télép
 - Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert (`ToolMap-debug-0.4.418.apk`) ;
   `CI=true ./gradlew help` sans erreur de version.
 
-Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1 à P41.1.7.4, P41.1.7.5.1 et P41.1.7.5.2, réponse « Pente 22 » (commit de cette section)
+## 46. Code, 2026-12-13 : P41.1.7.5.3, la fiche de la couche
+
+**Fait** : la fiche de la couche « Risque d'avalanche » (aperçu `06-fiche-risque`) a, sous le bloc du haut, la ligne
+« Bulletin du Mont-Blanc » (triangle, chevron) avec « 3 au-dessus de 2200 m, 2 en dessous · 8 déc. à 16:00 ». Elle
+ouvre la feuille du bulletin par-dessus la fiche : ← de la feuille revient à la fiche, ✕ ferme la feuille et la fiche,
+le retour du téléphone fait comme ←. « Couleurs » dit « Échelle chaude, sans vert · normal » (puis « teintée »,
+« inversée », « ajustée » quand on y touche). La ligne ne vient que pour la couche du risque, quand un bulletin du
+massif est gardé.
+
+Comparaison, aperçu à gauche, code à droite, à la même échelle : `rendus/46-fiche-risque.png`. Même ordre de lignes,
+mêmes séparateurs (d'un bord à l'autre sous le bloc du haut et sous l'opacité, à 16 dp du bord ailleurs). Les fonds
+verts de l'aperçu marquent les lignes nouvelles : ils ne sont pas dans l'application.
+
+**Écarts, sans question** :
+
+- « Pente minimale » manque encore : elle vient avec son dialogue (P41.1.7.5.4).
+- La vignette de la couche reste celle de toutes les fiches (dessinée à partir de la couche) ; dans le rendu du test,
+  sans réseau ni bulletin, elle montre l'icône de carte.
+
+**Vérifié** :
+
+- `RiskLayerSheetTest` : la ligne et son sous-titre, « Échelle chaude, sans vert · normal », le toucher ; rendu.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
+  erreur de version.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1 à P41.1.7.4, P41.1.7.5.1 à P41.1.7.5.3, réponse « Pente 22 » (commit de cette section)
