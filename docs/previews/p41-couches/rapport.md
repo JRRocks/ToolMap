@@ -1487,7 +1487,7 @@ place de `assertFalse(vm.ui.value.active)`, commit `7457e5d1`).
 
 Question pour l'utilisateur
 
-### 21.6 P41.13.4 et P41.13.5 (commits `9330714d` et suivant)
+### 21.6 P41.13.4 et P41.13.5 (commits `9330714d` et `d28864b5`, run CI 49139023002 de `d28864b5` vert du 2026-12-13 : émulateur API 34, release et debug, sans plantage ni ANR, moteur natif aux commandes)
 
 **Réponses de l'utilisateur (13/12/2026, par la session principale)** : « 1 oui, 2a » : aperçus 09-itineraire-A et
 -A-evite validés, bandeau A (teal, comme « Arrivée ») pour l'alerte d'entrée ; puis à la question 3 : « a, reprendre
@@ -1532,7 +1532,7 @@ principale après son essai vert ; cette session n'écrit pas la sienne et ne fu
 - `:app` : `DrawViewModelTest` (zone traversée, évitée, toujours traversée sans BRouter, retirée au viseur) ;
   `AlertControllerTest` (interrupteur éteint : pas de GPS ; entrée annoncée une fois ; nouvel enregistrement,
   nouvelle annonce ; trois passages de suite verts).
-- `./gradlew check assembleDebug` vert à 0.4.512, run CI 49137809634 de `9330714d` (résultat à la ligne de fin).
+- `./gradlew check assembleDebug` vert à 0.4.512 et 0.4.513 ; le run CI de `9330714d` (49137809634) a été annulé par le push suivant ; run CI 49139023002 de `d28864b5`, qui contient les deux, vert, contrôle sur émulateur compris.
 
 **Écarts, à confirmer**
 
@@ -1559,3 +1559,4 @@ principale après son essai vert ; cette session n'écrit pas la sienne et ne fu
   zone pendant un enregistrement, interrupteur allumé.
 - P41.12.3, .5, .6, .8 à .11 : attendent la brique d'horizon de `p41-relief` (réunion par la session principale).
 
+Code prêt pour l'essai : P41.13.4, P41.13.5 (`d28864b5`)
