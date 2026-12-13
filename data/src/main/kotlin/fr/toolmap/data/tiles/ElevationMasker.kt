@@ -9,6 +9,8 @@ import fr.toolmap.core.elevation.DemWindow
 import fr.toolmap.core.elevation.MaskRaster
 import fr.toolmap.core.elevation.TerrariumTile
 import fr.toolmap.core.problem.Problems
+import fr.toolmap.core.terrain.BulletinRaster
+import fr.toolmap.core.terrain.BulletinTable
 import fr.toolmap.core.terrain.Horn
 import fr.toolmap.core.terrain.TerrainMask
 import fr.toolmap.core.terrain.TerrainRaster
@@ -83,7 +85,8 @@ interface ElevationMasker {
 
     /**
      * [tile] (PNG or JPEG bytes) with its pixels outside [mask] made transparent, as a PNG; `null` if undecodable.
-     * Slopes and aspects are read on [terrain]; without it, only the elevation band is drawn.
+     * Slopes and aspects are read on [terrain]; without it, only the elevation band is drawn. A layer that follows
+     * the bulletin (P41.1.8) gets the massifs of the tile and their bulletins from [bulletin].
      */
     fun mask(
         tile: ByteArray,
@@ -91,6 +94,7 @@ interface ElevationMasker {
         window: DemWindow,
         mask: TerrainMask,
         terrain: TerrainGrid? = null,
+        bulletin: BulletinZones? = null,
     ): ByteArray?
 
     /**
@@ -165,6 +169,7 @@ class BitmapElevationMasker(
         window: DemWindow,
         mask: TerrainMask,
         terrain: TerrainGrid?,
+        bulletin: BulletinZones?,
     ): ByteArray? {
         val start = SystemClock.elapsedRealtimeNanos()
         val options =
@@ -177,12 +182,7 @@ class BitmapElevationMasker(
         try {
             if (bitmap.width != bitmap.height) return null
             val size = bitmap.width
-            val alphas =
-                if (terrain != null && (mask.hasSlope || mask.hasAspects)) {
-                    TerrainRaster.tileAlphas(terrain.padded, dem.size, terrain.spans, window, size, mask)
-                } else {
-                    MaskRaster.tileAlphas(dem.elevations, dem.size, window, size, mask)
-                }
+            val alphas = MaskedAlphas.of(dem, window, size, mask, terrain, bulletin)
             val computed = SystemClock.elapsedRealtimeNanos()
             // Each pixel's own opacity scaled by the mask's (colours unpremultiplied, as getPixels gives them).
             val pixels = IntArray(size * size)
@@ -275,4 +275,53 @@ class BitmapElevationMasker(
         /** A waiting request looks at its cancellation this often (a few wake-ups a second, nothing when loaded). */
         const val WAIT_STEP_MS = 50L
     }
+}
+
+/** The massifs of a map tile of [size] pixels and what their bulletins say (P41.1.8): its zones and their table. */
+fun interface BulletinZones {
+    fun of(size: Int): Pair<ByteArray, BulletinTable>
+}
+
+/** The opacity of each pixel of a masked tile: its terrain conditions, times what the bulletin says (P41.1.8). */
+internal object MaskedAlphas {
+    fun of(
+        dem: DemGrid,
+        window: DemWindow,
+        size: Int,
+        mask: TerrainMask,
+        terrain: TerrainGrid?,
+        bulletin: BulletinZones?,
+    ): ByteArray {
+        val zonesOf = bulletin.takeIf { mask.snow || mask.bop != null }
+        val grid = terrain
+        val follows = zonesOf != null && grid != null
+        // With the snow line of the bulletin, the lower bound is its own, the layer's being only its fallback.
+        val base = mask.copy(min = if (mask.snow && follows) null else mask.min, snow = false, bop = null)
+        val alphas =
+            when {
+                !base.hasConditions -> {
+                    null
+                }
+
+                terrain != null && (base.hasSlope || base.hasAspects) -> {
+                    TerrainRaster.tileAlphas(terrain.padded, dem.size, terrain.spans, window, size, base)
+                }
+
+                else -> {
+                    MaskRaster.tileAlphas(dem.elevations, dem.size, window, size, base)
+                }
+            }
+        if (zonesOf == null || grid == null) return alphas ?: ByteArray(size * size) { OPAQUE }
+        val (zones, table) = zonesOf.of(size)
+        val factors = BulletinRaster.tileAlphas(grid.padded, dem.size, grid.spans, window, size, zones, table, mask)
+        if (alphas == null) return factors
+        for (i in alphas.indices) {
+            alphas[i] = (((alphas[i].toInt() and BYTE) * (factors[i].toInt() and BYTE) + HALF) / BYTE).toByte()
+        }
+        return alphas
+    }
+
+    private const val OPAQUE: Byte = -1
+    private const val BYTE = 0xFF
+    private const val HALF = 127
 }

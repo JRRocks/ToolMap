@@ -2300,4 +2300,37 @@ dernière valeur étant l'opacité du calque), avec `bra=` pour que de nouveaux 
 - Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
   erreur de version.
 
-Code prêt pour l'essai : P41.1.1 à P41.1.7, P41.1.8.1, réponse « Pente 22 » (commit de cette section)
+## 50. Code, 2026-12-13 : P41.1.8.2, calques selon le bulletin, dessin des tuiles
+
+**Fait** (sans effet visible tant que rien ne se règle à l'écran, P41.1.8.3) : les tuiles d'un calque qui suit le
+bulletin se dessinent pixel par pixel. Avec « Neige du bulletin », rien sous la limite de neige du massif du pixel :
+celle des versants nord sur NW, N et NE, celle des versants sud sur SE, S et SW, à mi-chemin sur E et W, la plus haute
+des deux sur le plat ; une seule donnée sert partout ; sans bulletin valable, l'altitude basse du calque (« dès
+1550 m » pour SnowBase Map). Avec « Selon le bulletin », 75 % sur les versants marqués dans la bande du niveau le
+plus fort, 55 % sur ces versants dans l'autre bande, l'opacité du calque ailleurs (hors massif et sur le plat
+compris) ; un bulletin qui ne marque aucun versant les marque tous, comme la couche de risque.
+
+**Écart, question non bloquante** : le plan demande ce calcul « en Kotlin et dans le moteur natif, parité au bit
+près ». Il n'est pour l'instant qu'en Kotlin : le moteur natif fait déjà le masque d'altitude, de pente et de versant,
+le facteur du bulletin s'y ajoute en Kotlin (une boucle par pixel de plus, sur les seules tuiles des calques qui
+suivent le bulletin).
+
+- Recommandé : le porter en Rust après P41.1.8.5, quand l'essai sur téléphone aura validé le rendu (une formule qui
+  change encore se change alors des deux côtés), avec sa mesure sur l'émulateur (`tools/perf/E-engine.sh`).
+- Autre choix : le porter tout de suite, avant la fiche et le bandeau.
+
+**Écart, sans question** : un calque en « Selon le bulletin » lit les huit tuiles d'altitude voisines même aux zooms
+où il serait dessiné entier, puisque l'opacité dépend du versant ; ce sont les tuiles que lit déjà un calque à
+condition de pente.
+
+**Vérifié** :
+
+- `BulletinRasterTest` (7/0) : limite de neige selon le versant, une seule limite donnée, repli sur l'altitude basse,
+  les trois opacités, tous les versants sans versant marqué, neige et opacité multipliées, table d'une tuile.
+- `RiskTileInterceptorTest` (8/0) : un calque en `bop=75,55,30&bra=1` sur Chamonix passe par le masqueur avec le
+  voisinage et les massifs de sa tuile (Mont-Blanc marqué au nord) ; un calque à condition de pente seule, sans eux.
+- `TerrainTileInterceptorTest` (5/0), `TileInterceptorTest` (35/0) : inchangés.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
+  erreur de version.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.7, P41.1.8.1 et P41.1.8.2, réponse « Pente 22 » (commit de cette section)

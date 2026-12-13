@@ -56,6 +56,7 @@ class TerrainTileInterceptorTest {
             window: DemWindow,
             mask: TerrainMask,
             terrain: TerrainGrid?,
+            bulletin: BulletinZones?,
         ): ByteArray {
             masked++
             this.terrain = terrain

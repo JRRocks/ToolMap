@@ -544,7 +544,7 @@ Tuiles **Terrarium** (AWS open data `elevation-tiles-prod`) traitées comme une 
 | P41.1.7.5.5 | ✅ | Première activation et passage sans clé ▸ Réglages ▸ Avalanche | Aperçu `16-icones-B` ; capture comparée |
 | P41.1.8 | 🔄 | IGN Pentes et SnowBase Map selon le bulletin | Aperçus `08`, `09`, `15` ; sans bulletin, les réglages d'aujourd'hui ; découpée le 2026-12-13 en P41.1.8.1 à P41.1.8.5, un commit chacune |
 | P41.1.8.1 | ✅ | Modèle et URL : `displaySnowLine`, `bulletinOpacity` (calque et favori), `snow=`, `bop=`, `bra=` des tuiles | Tests JVM (requête, lecture, source du style, favori) |
-| P41.1.8.2 | ⬜ | Intercepteur : limite de neige du bulletin et opacité selon le bulletin, par pixel (Kotlin et moteur natif) | Parité au bit près ; sans bulletin, les réglages d'aujourd'hui (tests JVM) |
+| P41.1.8.2 | ✅ | Intercepteur : limite de neige du bulletin et opacité selon le bulletin, par pixel (Kotlin et moteur natif) | Parité au bit près ; sans bulletin, les réglages d'aujourd'hui (tests JVM) ; fait le 2026-12-13 en Kotlin seul, moteur natif en question (rapport § 50) |
 | P41.1.8.3 | ⬜ | Fiche : ligne « Selon le bulletin » ; panneau : condition « Neige du bulletin » | Aperçus `15-fiche`, `09-neige-propose` ; capture comparée |
 | P41.1.8.4 | ⬜ | Bandeau « IGN Pentes · bulletin Mont-Blanc » | Aperçus `08-ign-bulletin`, `15-fiche` ; capture comparée |
 | P41.1.8.5 | ⬜ | Favori « Rando Hiver » : IGN Pentes et SnowBase Map suivent le bulletin quand les bulletins sont réglés | Aperçus `15-calques-A`, `15-calques-A-modifie` ; tests JVM |

@@ -11,6 +11,7 @@ import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.source.LevelDef
 import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.source.UpdateDelay
+import fr.toolmap.core.terrain.BulletinTable
 import fr.toolmap.core.terrain.Horn
 import fr.toolmap.core.terrain.MassifTint
 import fr.toolmap.core.terrain.RiskRaster
@@ -126,7 +127,8 @@ class TileInterceptor(
             // Under a blended layer, the risk layer is drawn as on its own: it has no server to ask (P41.1.7).
             source.isComputed -> riskTile(chain, request, key)
 
-            mask != null && !mask.isWholeAt(key.z) -> masked(chain, request, key, source, mask)
+            // « Selon le bulletin » sets the opacity of each pixel, at every zoom (P41.1.8).
+            mask != null && (!mask.isWholeAt(key.z) || mask.bop != null) -> masked(chain, request, key, source, mask)
 
             else -> plain(chain, request, key, source)
         }
@@ -210,9 +212,12 @@ class TileInterceptor(
         request: Request,
         key: TileKey,
         source: TileSource,
-        mask: TerrainMask,
+        layerMask: TerrainMask,
     ): Response {
         val start = System.nanoTime()
+        // At a zoom where the layer is drawn whole (« OU »), only the opacity of the bulletin is left (P41.1.8).
+        val mask = if (layerMask.isWholeAt(key.z)) TerrainMask(null, null, bop = layerMask.bop) else layerMask
+        val follows = mask.snow || mask.bop != null
         val demSource = sources.find(demSourceId) ?: return plain(chain, request, key, source)
         val window = DemWindow.of(key.z, key.x, key.y)
         var failure: Response? = null
@@ -221,14 +226,21 @@ class TileInterceptor(
                 ?: return failure ?: reply(request, HTTP_NOT_FOUND, "no elevation here")
         val demReady = System.nanoTime()
         var coverage = TerrainRaster.coverage(mask, dem.elevations, dem.size, window)
+        // The opacity of the bulletin is drawn on every pixel: never the tile as it is.
+        if (mask.bop != null && coverage == TerrainMask.Coverage.ALL) coverage = TerrainMask.Coverage.PART
         // Slopes and aspects read the 8 neighbouring elevation tiles too (the border of the gradient); a neighbour
         // that is missing (offline and not stored, or a failure) leaves the tile's own edge repeated (spec § 3.2).
         val terrain =
-            if (coverage != TerrainMask.Coverage.NONE && (mask.hasSlope || mask.hasAspects)) {
+            if (coverage != TerrainMask.Coverage.NONE && (mask.hasSlope || mask.hasAspects || follows)) {
                 TerrainGrid.of(window, dem) { x, y ->
                     demTile(chain, request, demSource, window.demZ, x, y) { }
                 }.also {
-                    coverage = TerrainRaster.coverage(mask, dem.elevations, dem.size, window, it.padded, it.spans)
+                    if (mask.hasSlope) {
+                        coverage = TerrainRaster.coverage(mask, dem.elevations, dem.size, window, it.padded, it.spans)
+                        if (mask.bop != null && coverage == TerrainMask.Coverage.ALL) {
+                            coverage = TerrainMask.Coverage.PART
+                        }
+                    }
                 }
             } else {
                 null
@@ -250,7 +262,16 @@ class TileInterceptor(
         val bytes = tile.use { it.body?.bytes() }?.takeIf { it.isNotEmpty() }
         val tileReady = System.nanoTime()
         chain.throwIfCanceled()
-        val image = bytes?.let { masker.mask(it, dem, window, mask, terrain) }
+        val zones =
+            if (follows) {
+                BulletinZones { size ->
+                    val tile = massifs().zones(key.z, key.x, key.y, size)
+                    tile.zones to BulletinTable.of(tile.massifs.map { bulletins(it.number) })
+                }
+            } else {
+                null
+            }
+        val image = bytes?.let { masker.mask(it, dem, window, mask, terrain, zones) }
         val demMs = millis(demReady - start)
         val tileMs = millis(tileReady - demReady)
         log?.invoke(

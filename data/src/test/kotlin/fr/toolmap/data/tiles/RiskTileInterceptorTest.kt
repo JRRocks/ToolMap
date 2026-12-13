@@ -13,7 +13,9 @@ import fr.toolmap.core.terrain.MassifTint
 import fr.toolmap.core.terrain.TerrainMask
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okio.Buffer
 import java.time.LocalDateTime
 import kotlin.math.tan
 import kotlin.test.AfterTest
@@ -40,6 +42,8 @@ class RiskTileInterceptorTest {
         private val side = 8
         val asked = mutableListOf<String>()
         var written: IntArray? = null
+        var bulletin: BulletinZones? = null
+        var terrain: TerrainGrid? = null
         private val drop = tan(Math.toRadians(degrees)).toFloat()
 
         override fun dem(
@@ -65,7 +69,12 @@ class RiskTileInterceptorTest {
             window: DemWindow,
             mask: TerrainMask,
             terrain: TerrainGrid?,
-        ): ByteArray? = null
+            bulletin: BulletinZones?,
+        ): ByteArray {
+            this.bulletin = bulletin
+            this.terrain = terrain
+            return byteArrayOf(1)
+        }
 
         override fun png(
             pixels: IntArray,
@@ -85,6 +94,19 @@ class RiskTileInterceptorTest {
                     LevelDef(
                         ZoomSet.range(0, 15),
                         listOf("http://${server.hostName}:${server.port}/t/{\$z}/{\$x}/{\$y}.png"),
+                    ),
+                ),
+        )
+
+    private val layer get() =
+        TileSource(
+            id = "s",
+            name = "s",
+            levels =
+                listOf(
+                    LevelDef(
+                        ZoomSet.range(0, 18),
+                        listOf("http://${server.hostName}:${server.port}/s/{\$z}/{\$x}/{\$y}.png"),
                     ),
                 ),
         )
@@ -116,12 +138,13 @@ class RiskTileInterceptorTest {
         tile: String,
         query: String = "bra=1&pal=B&min=30",
         bulletins: (Int) -> AvalancheBulletin? = { null },
+        source: String = "bera",
     ): Int =
         OkHttpClient
             .Builder()
             .addInterceptor(
                 TileInterceptor(
-                    StaticSourceLookup(listOf(terrarium)),
+                    StaticSourceLookup(listOf(terrarium, layer)),
                     InMemoryTileStore(),
                     TileStats(),
                     OfflineMode(),
@@ -129,7 +152,7 @@ class RiskTileInterceptorTest {
                     bulletins = bulletins,
                 ),
             ).build()
-            .newCall(Request.Builder().url("https://${TileHost.HOST}/bera/$tile?$query").build())
+            .newCall(Request.Builder().url("https://${TileHost.HOST}/$source/$tile?$query").build())
             .execute()
             .use { it.code }
 
@@ -204,6 +227,34 @@ class RiskTileInterceptorTest {
     fun `the minimum slope of the url decides what is coloured`() {
         assertEquals(404, code(PlaneMasker(32.0), CHAMONIX, "bra=1&pal=B&min=35"))
         assertEquals(200, code(PlaneMasker(32.0), CHAMONIX, "bra=1&pal=B&min=30"))
+    }
+
+    @Test
+    fun `a layer that follows the bulletin is cut out on the massifs of its tile`() {
+        server.enqueue(
+            MockResponse().setBody(Buffer().write(byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47))).addHeader(
+                "Content-Type",
+                "image/png",
+            ),
+        )
+        val masker = PlaneMasker(40.0)
+        val query = "bop=75,55,30&bra=1"
+        assertEquals(200, code(masker, CHAMONIX, query, { if (it == 3) bulletin(4) else null }, source = "s"))
+        // No terrain condition of its own: the whole tile, the gradient and the zones of the massifs all the same.
+        assertNotNull(masker.terrain)
+        val (zones, table) = assertNotNull(masker.bulletin).of(256)
+        assertEquals(256 * 256, zones.size)
+        val mont = zones.map { it.toInt() and 0xFF }.filter { it != 0 }.distinct()
+        assertTrue(mont.isNotEmpty())
+        assertTrue(mont.any { table.exposed[it] == TerrainMask.N && table.strongest[it].toInt() != 0 })
+    }
+
+    @Test
+    fun `a layer without the bulletin is not cut out on the massifs`() {
+        server.enqueue(MockResponse().setBody(Buffer().write(byteArrayOf(1))).addHeader("Content-Type", "image/png"))
+        val masker = PlaneMasker(40.0)
+        assertEquals(200, code(masker, CHAMONIX, "slope=30,", source = "s"))
+        assertEquals(null, masker.bulletin)
     }
 
     private companion object {

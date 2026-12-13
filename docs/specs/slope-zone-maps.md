@@ -751,6 +751,11 @@ CC BY 4.0), Autriche et Bavière (`static.lawinen-warnung.eu`), Italie AINEVA (`
   à sa source (de nouveaux bulletins, de nouvelles tuiles) et, avec « Selon le bulletin », se dessine à 100 % dans le
   style : l'opacité est dans ses pixels. Sous un calque fusionné, ces deux réglages ne passent pas encore dans la
   recette.
+- Codé (P41.1.8.2) : `BulletinTable` (par zone de la tuile : limites de neige nord et sud, altitude du bulletin,
+  bande du niveau le plus fort, versants marqués, tous quand il n'en marque aucun) et `BulletinRaster` (facteur 0 à
+  255 par pixel, multiplié dans le masque du calque). L'intercepteur lit le voisinage (gradient de Horn) et les
+  massifs de la tuile pour tout calque qui suit le bulletin, même sans autre condition et aux zooms où il serait
+  entier. En Kotlin seul pour l'instant (pas encore dans le moteur natif).
 
 ### 5.10 Les couleurs (Q3)
 

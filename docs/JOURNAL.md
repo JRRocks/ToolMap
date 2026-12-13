@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.8.2] Calques selon le bulletin : dessin des tuiles
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : dessiner les tuiles d'un calque qui suit le bulletin : limite de neige selon le versant, opacités selon les versants marqués.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `BulletinTable` (ce que dit le bulletin de chaque massif d'une tuile) et `BulletinRaster` (limite de neige nord, sud, mi-chemin à l'est et à l'ouest, la plus haute sur le plat, repli sur l'altitude basse du calque ; opacités 75, 55 et celle du calque).
+  - `:data` : l'intercepteur lit le voisinage et les massifs de la tuile pour un calque en `snow=` ou `bop=` ; le masqueur multiplie ce facteur dans le masque d'altitude, de pente et de versant.
+- **Aperçu validé** : aperçus `08-ign-bulletin` et `09-neige-propose` (conception validée, rapport § 26) ; rien ne se règle encore à l'écran (P41.1.8.3).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `BulletinRasterTest` (7/0), `RiskTileInterceptorTest` (8/0), `TerrainTileInterceptorTest` (5/0), `TileInterceptorTest` (35/0) ; `./gradlew check assembleDebug` : rapport § 50.
+- **Problèmes / dette technique** : `BulletinRaster` en Kotlin seul, pas encore dans le moteur natif (question non bloquante, rapport § 50).
+- **Prochaine étape recommandée** : P41.1.8.3.
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.8.1] Calques selon le bulletin : modèle et adresse des tuiles
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : faire porter à un calque « Neige du bulletin » et « Selon le bulletin », jusque dans l'adresse de ses tuiles.
