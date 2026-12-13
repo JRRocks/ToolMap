@@ -8,6 +8,7 @@ import fr.toolmap.core.source.BuiltinSources
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -108,5 +109,17 @@ class TutorialTest {
         assertFalse(AppSettingsCodec.decodeOrDefault("""{"theme":"DARK"}""").welcomeSeen)
         val seen = AppSettings(welcomeSeen = true)
         assertEquals(seen, AppSettingsCodec.decodeOrDefault(AppSettingsCodec.encode(seen)))
+    }
+
+    @Test
+    fun `each country of Changer but the last has a box around it`() {
+        for (country in WelcomeCountry.entries - WelcomeCountry.OTHER) {
+            val area = assertNotNull(RecommendedMaps.area(country), country.name)
+            assertTrue(area.south < area.north && area.west < area.east, country.name)
+        }
+        assertNull(RecommendedMaps.area(WelcomeCountry.OTHER))
+        // Bern is in the box of Switzerland.
+        val ch = assertNotNull(RecommendedMaps.area(WelcomeCountry.SWITZERLAND))
+        assertTrue(46.95 in ch.south..ch.north && 7.45 in ch.west..ch.east)
     }
 }

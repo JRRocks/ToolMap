@@ -34,6 +34,8 @@ internal class WelcomeState(
     val chosen: WelcomeMap,
     val onChoose: (WelcomeMap) -> Unit,
     val onChangeCountry: () -> Unit,
+    /** The top of the card in the window, in pixels: the map frames a chosen country above it. */
+    val onTop: (Float) -> Unit = {},
 )
 
 /** How long a step waits for its targets (panel opened, animation over) before it shows without them (§ 3.2). */
@@ -75,15 +77,17 @@ internal fun TutorialLayer(
             Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp).padding(bottom = bottomPadding),
             contentAlignment = Alignment.BottomCenter,
         ) {
-            WelcomeCard(
-                steps = flow.count,
-                country = welcome.country,
-                chosen = welcome.chosen,
-                onChoose = welcome.onChoose,
-                onChangeCountry = welcome.onChangeCountry,
-                onSkip = { onFlow(null) },
-                onTour = { onFlow(flow.next()) },
-            )
+            Box(Modifier.onGloballyPositioned { welcome.onTop(it.boundsInWindow().top) }) {
+                WelcomeCard(
+                    steps = flow.count,
+                    country = welcome.country,
+                    chosen = welcome.chosen,
+                    onChoose = welcome.onChoose,
+                    onChangeCountry = welcome.onChangeCountry,
+                    onSkip = { onFlow(null) },
+                    onTour = { onFlow(flow.next()) },
+                )
+            }
         }
         return
     }

@@ -116,6 +116,9 @@ class TutorialLayerTest {
         }
         assertEquals(1, heights.size, "the bubble keeps its height: $heights")
         rule.onNodeWithText("C'est tout !", useUnmergedTree = true).assertExists()
+        // The end has no next step: its bubble fits its text, shorter than the bubble of the steps.
+        val end = rule.onNodeWithTag(BUBBLE_TAG).getBoundsInRoot().height.value
+        assertTrue(end < heights.single(), "end $end, steps $heights")
         rule.onNodeWithText("Terminer").performClick()
         assertNull(flow)
         assertEquals(1, closed)

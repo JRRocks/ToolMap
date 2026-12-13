@@ -5,6 +5,14 @@ import fr.toolmap.core.layers.Workspaces
 /** The countries of the welcome's « Changer » (P41.17, `docs/specs/first-launch.md` § 3.3): France first, by default. */
 enum class WelcomeCountry { FRANCE, SWITZERLAND, GERMANY, USA, UK, OTHER }
 
+/** The box a country of « Changer » fills on the map, in degrees. */
+data class CountryArea(
+    val south: Double,
+    val west: Double,
+    val north: Double,
+    val east: Double,
+)
+
 /** A map offered by the welcome: a favorite of the app, or a map of the provided or online catalogue. */
 sealed interface WelcomeMap {
     /** Stable key of the map, for its name and its line in the app's texts. */
@@ -51,6 +59,20 @@ object RecommendedMaps {
             WelcomeCountry.USA -> listOf(USGS_TOPO, OPENTOPOMAP, OSM)
             WelcomeCountry.UK -> listOf(OPENTOPOMAP, OS_OUTDOOR, OSM)
             WelcomeCountry.OTHER -> listOf(OPENTOPOMAP, OSM, CYCLOSM)
+        }
+
+    /**
+     * Where the map goes when [country] is chosen under « Changer », so that its maps show behind the welcome;
+     * `null` for « un autre pays », which keeps the view.
+     */
+    fun area(country: WelcomeCountry): CountryArea? =
+        when (country) {
+            WelcomeCountry.FRANCE -> CountryArea(41.3, -5.2, 51.1, 9.6)
+            WelcomeCountry.SWITZERLAND -> CountryArea(45.8, 5.9, 47.8, 10.5)
+            WelcomeCountry.GERMANY -> CountryArea(47.3, 5.9, 55.1, 15.0)
+            WelcomeCountry.USA -> CountryArea(24.5, -125.0, 49.4, -66.9)
+            WelcomeCountry.UK -> CountryArea(49.9, -8.2, 58.7, 1.8)
+            WelcomeCountry.OTHER -> null
         }
 
     /** The recommended map of [country], chosen and shown as soon as the welcome opens. */

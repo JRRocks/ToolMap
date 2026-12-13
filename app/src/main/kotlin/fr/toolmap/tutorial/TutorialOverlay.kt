@@ -14,12 +14,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -56,6 +58,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -65,6 +68,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogProperties
 import fr.toolmap.R
 import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.core.tutorial.RecommendedMaps
@@ -73,7 +77,7 @@ import fr.toolmap.core.tutorial.TutorialStep
 import fr.toolmap.core.tutorial.WelcomeCountry
 import fr.toolmap.core.tutorial.WelcomeMap
 import fr.toolmap.map.TutorialTexts
-import fr.toolmap.ui.theme.AlertDialog
+import fr.toolmap.ui.theme.Dialog
 import fr.toolmap.ui.theme.toolMap
 import java.io.File
 import java.io.IOException
@@ -205,11 +209,13 @@ internal fun TutorialBubble(
     val number = flow.number
     val head = if (number != null) stringResource(R.string.tuto_step_of, number, flow.count, path) else path
     val spokenPath = path.replace(" ▸ ", stringResource(R.string.tuto_a11y_then))
+    // « C'est tout ! » already ends a sentence: no full stop after it.
+    val spokenTitle = spokenSentence(title)
     val spoken =
         if (number != null) {
-            stringResource(R.string.tuto_a11y_step, number, flow.count, spokenPath, title, text)
+            stringResource(R.string.tuto_a11y_step, number, flow.count, spokenPath, spokenTitle, text)
         } else {
-            stringResource(R.string.tuto_a11y_line, spokenPath, title, text)
+            stringResource(R.string.tuto_a11y_line, spokenPath, spokenTitle, text)
         }
     Surface(
         modifier = modifier.widthIn(max = BUBBLE_MAX_WIDTH).fillMaxWidth(),
@@ -233,7 +239,10 @@ internal fun TutorialBubble(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(Modifier.size(6.dp))
-                Text(text, fontSize = 14.sp, minLines = 3, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // Three lines kept from step to step so that the buttons stay put (§ 3.2); the end and a line of the
+                // guide have no next step: their bubble fits its text.
+                val lines = if (number != null) STEP_TEXT_LINES else 1
+                Text(text, fontSize = 14.sp, minLines = lines, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Row(
                 Modifier.fillMaxWidth().padding(start = 4.dp, end = 12.dp, top = 4.dp, bottom = 12.dp),
@@ -261,6 +270,17 @@ internal fun TutorialBubble(
         }
     }
 }
+
+/** A title read by TalkBack as a sentence: a full stop after it, unless it already ends with one, « ! », « ? » or « … ». */
+internal fun spokenSentence(title: String): String {
+    val trimmed = title.trimEnd()
+    return if (trimmed.lastOrNull() in SENTENCE_ENDS) trimmed else "$trimmed."
+}
+
+private val SENTENCE_ENDS = setOf('.', '!', '?', '…')
+
+/** The lines the text of a numbered step keeps, whatever its length (§ 3.2). */
+private const val STEP_TEXT_LINES = 3
 
 /** The bubble is 12 dp from the edges, 420 dp at most (§ 3.2). */
 internal val BUBBLE_MAX_WIDTH = 420.dp
@@ -458,35 +478,50 @@ internal fun CountryDialog(
     onChoose: (WelcomeCountry) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.tuto_welcome_for)) },
-        text = {
-            Column {
-                for (country in WelcomeCountry.entries) {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .selectable(
-                                selected = country == current,
-                                role = Role.RadioButton,
-                                onClick = { onChoose(country) },
-                            ).padding(vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(20.dp),
-                    ) {
-                        RadioButton(selected = country == current, onClick = null)
-                        Text(
-                            stringResource(countryName(country)),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
+    // As in `code-pays`: 24 dp from the edges of the screen, 48 dp rows, « Annuler » right under the list.
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(
+            modifier = Modifier.padding(horizontal = 24.dp).fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.toolMap.popup,
+        ) {
+            Column(Modifier.padding(top = 24.dp, bottom = 8.dp)) {
+                Text(
+                    stringResource(R.string.tuto_welcome_for),
+                    modifier = Modifier.padding(horizontal = 24.dp).semantics { heading() },
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(Modifier.size(16.dp))
+                Column(Modifier.selectableGroup()) {
+                    for (country in WelcomeCountry.entries) {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .selectable(
+                                    selected = country == current,
+                                    role = Role.RadioButton,
+                                    onClick = { onChoose(country) },
+                                ).padding(horizontal = 24.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            RadioButton(selected = country == current, onClick = null)
+                            Text(
+                                stringResource(countryName(country)),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
                     }
                 }
+                Row(Modifier.fillMaxWidth().padding(end = 16.dp), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+                }
             }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
-    )
+        }
+    }
 }
 
 internal fun countryName(country: WelcomeCountry): Int =

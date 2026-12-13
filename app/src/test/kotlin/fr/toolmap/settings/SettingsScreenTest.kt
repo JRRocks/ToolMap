@@ -29,6 +29,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -195,6 +196,21 @@ class SettingsScreenTest {
         rule.onNodeWithText("Annuler").performClick()
         rule.waitForIdle()
         assertEquals(ThemeMode.DARK, vm.settings.value.theme)
+    }
+
+    @Test
+    fun `Annuler after Rétablir brings back the red night and leaves the lock screen as it was`() {
+        vm.update { it.copy(maps = it.maps.copy(nightMode = true), showOverLockScreen = false) }
+        assertTrue(vm.settings.value.maps.redNight)
+        setContent()
+        rule.onNodeWithContentDescription("Plus d'options").performClick()
+        rule.onNodeWithText("Rétablir les réglages par défaut").performClick()
+        rule.waitForIdle()
+        assertFalse(vm.settings.value.maps.redNight)
+        rule.onNodeWithText("Annuler").performClick()
+        rule.waitForIdle()
+        assertTrue(vm.settings.value.maps.redNight)
+        assertFalse(vm.settings.value.showOverLockScreen)
     }
 
     @Test

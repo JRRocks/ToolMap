@@ -2390,6 +2390,7 @@ fun MapScreen(
             bottomPadding = bottomClearance + barDp + 12.dp,
             showPanel = ::showTutorialPanel,
             onGuide = { showGuide = true },
+            showArea = { a, bottom -> controller.fitBoundsInside(a.south, a.west, a.north, a.east, 0, bottom) },
         )
     }
     drawUi.chooseSegment?.let { sizes ->

@@ -20,6 +20,25 @@
 
 ---
 
+## 2026-12-13 — Session code P41 interface (4) — [P41.16][P41.17] Corrections après l'essai sur l'émulateur : « 20 % », liste des pays, bulle de fin, pays centré
+- **Branche / commit** : `claude/amazing-wright-zbaqpk` (suite des entrées précédentes) ; `.conception-privee` gardé.
+- **Objectif** : corriger les défauts relevés par la session maître sur l'émulateur (c24ce5c, 0.4.1003).
+- **Agent** : Claude (session cloud de codage lancée par la session maître).
+- **Copies** : 0.4.1003 et suivantes sur la branche de session, seule copie en avance.
+- **Réalisé** :
+  - P41.16.5 : « texte agrandi de 20 % » avec une espace insécable : le « % » ne passe plus seul à la ligne.
+  - Liste des pays : 24 dp des bords de l'écran (88 %), lignes de 48 dp, « Annuler » juste sous la liste, comme `code-pays`.
+  - Bulle : trois lignes gardées pour les étapes numérotées (spécification § 3.2 : les boutons ne bougent pas) ; la fin et une ligne du guide s'ajustent à leur texte.
+  - « Changer » : la carte cadre le pays choisi au-dessus de l'accueil (`RecommendedMaps.area`, `MapController.fitBoundsInside`).
+  - TalkBack : plus de point après un titre qui finit déjà une phrase (« C'est tout ! »).
+  - « Rétablir » puis « Annuler » : test ajouté (le rouge revient, « Afficher par-dessus l'écran verrouillé » reste éteint) ; la logique est juste.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : voir le rapport (`docs/previews/p41-interface/rapport.md`, § 26).
+- **Problèmes / dette technique** : deux points attendent l'utilisateur : la barre du bas sous l'accueil en thème sombre (voilée comme `t0`, ou vive comme `code-t0-sombre`), et le bouton plein dans le mode nuit rouge (contraste 3,0 : 1, aperçu `img/code-rouge-bouton.png`).
+- **Prochaine étape recommandée** : nouvel essai sur l'émulateur (liste des pays, Suisse, bulle de fin, « 20 % », « Rétablir » puis « Annuler » en lisant l'écran avant de toucher) ; réponses de l'utilisateur sur les deux questions.
+
+---
+
 ## 2026-12-13 — Session code P41 interface (3) — [P41.17] Tuto du premier lancement : accueil, six étapes, guide qui montre où toucher
 - **Branche / commit** : `claude/amazing-wright-zbaqpk` (suite des entrées précédentes) ; `.conception-privee` gardé.
 - **Objectif** : à la première installation, une carte d'accueil puis six étapes qui montrent sur les vrais écrans où toucher ; une ligne du « Guide des fonctions » montre de même où se trouve sa fonction.

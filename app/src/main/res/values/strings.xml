@@ -1279,7 +1279,7 @@
   <string name="settings_theme_dark">Sombre</string>
   <string name="settings_dynamic_color">Couleurs du fond d\'écran (Android 12 et plus)</string>
   <string name="settings_gloves">Mode gants</string>
-  <string name="settings_gloves_hint">Boutons plus grands et texte agrandi de 20 %</string>
+  <string name="settings_gloves_hint">Boutons plus grands et texte agrandi de 20\u00A0%</string>
   <string name="settings_night_mode">Mode nuit</string>
   <string name="settings_night_mode_hint">Ce que fait «\u00A0Mode nuit\u00A0» du menu.</string>
   <string name="settings_night_dark_map">Carte sombre</string>
@@ -1544,8 +1544,8 @@
   <string name="tuto_ok">OK</string>
   <string name="tuto_step_of">%1$d\u00A0sur\u00A0%2$d · %3$s</string>
   <string name="tuto_a11y_then">", puis "</string>
-  <string name="tuto_a11y_step">Étape %1$d sur %2$d, %3$s\u00A0: %4$s. %5$s</string>
-  <string name="tuto_a11y_line">%1$s\u00A0: %2$s. %3$s</string>
+  <string name="tuto_a11y_step">Étape %1$d sur %2$d, %3$s\u00A0: %4$s %5$s</string>
+  <string name="tuto_a11y_line">%1$s\u00A0: %2$s %3$s</string>
   <string name="tuto_a11y_zone">Zone mise en avant, touchez pour continuer</string>
   <string name="tuto_a11y_illustration">Illustration\u00A0: %1$s</string>
   <string name="menu_night_mode">Mode nuit</string>

@@ -6,6 +6,7 @@ import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -15,10 +16,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
 import fr.toolmap.core.layers.Workspaces
 import fr.toolmap.core.maps.CatalogEntry
 import fr.toolmap.core.problem.Problems
+import fr.toolmap.core.tutorial.CountryArea
 import fr.toolmap.core.tutorial.RecommendedMaps
 import fr.toolmap.core.tutorial.TutorialAssets
 import fr.toolmap.core.tutorial.TutorialFlow
@@ -112,11 +115,14 @@ fun MapTutorial(
     bottomPadding: Dp,
     showPanel: (TutorialPanel) -> Unit,
     onGuide: () -> Unit,
+    showArea: (area: CountryArea, bottomPx: Int) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val targets = LocalTutorialTargets.current ?: remember { TutorialTargets() }
     var askCountry by remember { mutableStateOf(false) }
+    val windowHeight = LocalView.current.rootView.height
+    var welcomeTop by remember { mutableFloatStateOf(0f) }
     var keyEntry by remember { mutableStateOf<Pair<CatalogEntry, WelcomeMap>?>(null) }
 
     // « Terminer », « Passer le tuto », « OK », Back from the welcome: what the tutorial opened closes, and its pictures
@@ -201,6 +207,7 @@ fun MapTutorial(
                         } ?: RecommendedMaps.RANDO_ETE,
                     onChoose = ::choose,
                     onChangeCountry = { askCountry = true },
+                    onTop = { welcomeTop = it },
                 ),
             pictureOf = { step ->
                 val asset = step.illustration?.let(TutorialAssets.published::get)
@@ -227,6 +234,10 @@ fun MapTutorial(
                 askCountry = false
                 state.country = country
                 choose(RecommendedMaps.recommended(country))
+                // The maps of the country show behind the welcome, in the part of the map left above it.
+                RecommendedMaps.area(country)?.let {
+                    showArea(it, (windowHeight - welcomeTop).toInt().coerceAtLeast(0))
+                }
             },
             onDismiss = { askCountry = false },
         )
