@@ -1281,6 +1281,12 @@ Session de code `p41-relief` (consigne `docs/BRIEF-code-p41-relief.md`), branche
   `img/code-1-menu.png`, `img/code-2-soleil.png`, `img/code-3-fiche.png`, `img/code-4-vue.png`,
   `img/code-5-ligne-de-vue.png`. Écarts vus : aucun de disposition ; quelques tailles de texte un peu plus grandes que
   l'aperçu (polices de l'application).
+- **CI** : run 49107273452 du commit `3726201` vert, contrôle sur émulateur compris : écran de carte en premier plan,
+  sans plantage ni ANR, moteur natif aux commandes (textes de l'écran relevés dans le journal du job : « Point central
+  de la carte : menu rapide », Menu, Cartes, Traces et waypoints, Ma position). Temps de ce run : ombre 138,9 ms en
+  Kotlin, 124,3 ms par le moteur ; champ de vision de 5 km 129,9 ms en Kotlin, 167,1 ms par le moteur (au run
+  précédent, 189,5 et 161,9 ms) : sur l'émulateur de la CI les deux sont du même ordre, l'écart change d'un run à
+  l'autre ; à remesurer sur le poste (`tools/perf/E-engine.sh`).
 - **Textes que les aperçus ne montraient pas** (écrits dans le ton des autres) : « B est visible depuis A » et son
   détail « La ligne de vue passe à 43 m au-dessus du relief. » ; « B : le sol » ; « Visez B avec la croix, puis « Viser
   B ici ». » ; « Pas de soleil direct ici ce jour-là » ; « Soleil levé tout le jour » et « Soleil couché tout le jour »
