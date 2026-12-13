@@ -1,0 +1,62 @@
+package fr.toolmap.update
+
+import android.Manifest
+import android.app.Application
+import android.app.Notification
+import android.app.NotificationManager
+import android.content.Context
+import fr.toolmap.R
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+
+/**
+ * On a fresh install, the « app-update » channel does not exist yet: each notification makes it itself, whatever was
+ * called before (seen on the emulator with the debug screen « Textes de la mise à jour », 2026-12-13).
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], application = Application::class)
+class UpdateNotificationsTest {
+    private val app: Application = RuntimeEnvironment.getApplication()
+    private val manager = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+    @Before
+    fun grant() = shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+
+    private fun posted(): List<Notification> = shadowOf(manager).allNotifications
+
+    @Test
+    fun readyMakesItsChannel() {
+        assertNull(manager.getNotificationChannel("app-update"))
+        UpdateNotifications.ready(app, "0.4.293")
+        assertNotNull(manager.getNotificationChannel("app-update"))
+        assertEquals("app-update", posted().single().channelId)
+    }
+
+    @Test
+    fun waitingMakesItsChannel() {
+        UpdateNotifications.waiting(app, 21_000_000, 34_000_000)
+        assertNotNull(manager.getNotificationChannel("app-update"))
+        assertEquals(1, posted().size)
+    }
+
+    @Test
+    fun progressMakesItsChannel() {
+        UpdateNotifications.progress(app, "0.4.293", 21_000_000, 34_000_000)
+        assertNotNull(manager.getNotificationChannel("app-update"))
+        assertEquals(1, posted().size)
+    }
+
+    @Test
+    fun doneHasTheMonochromeSmallIcon() {
+        UpdateNotifications.done(app, "0.4.293")
+        assertEquals(R.drawable.ic_stat_toolmap, posted().single().smallIcon.resId)
+    }
+}

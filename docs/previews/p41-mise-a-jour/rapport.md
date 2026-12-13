@@ -1523,3 +1523,23 @@ session principale. Sur le téléphone : R76 (émojis) avant toute release, puis
 
 Code prêt pour l'essai : P41.19.1, P41.19.2, P41.18.1 à P41.18.7, P41.18.9 à P41.18.12 (93d8c6d)
 
+
+## 2026-12-13 (suite) — P41.18.11 : essai sur l'émulateur, notifications de l'écran de debug
+
+**Retour de la session principale** (essai de 93d8c6d, APK de debug 0.4.1108, Android 16, thème sombre) : les trois états
+45, 47 et 49, les écrans 20 et 30, les bandeaux et fenêtres 21, 22, 25 à 29, 34, 35 et 37 et la notification 24 sont
+conformes. Seules diffèrent les valeurs d'exemple. Défaut : les notifications 23 « prête », 36 « attente du réseau » et
+« téléchargement » ne s'affichaient pas depuis l'écran « Textes de la mise à jour » (`No Channel found …
+channelId=app-update`). Le canal n'était créé que par le contrôleur et le travail de téléchargement, avant eux.
+
+**Corrigé.** Chaque notification du canal `app-update` (`progressNotification`, `waiting`, `ready`) crée elle-même le
+canal s'il manque : ni l'écran de debug ni le vrai parcours ne dépendent plus de l'ordre des appels.
+
+**Petite icône de la notification 24.** `setSmallIcon` reçoit bien `ic_stat_toolmap`, la silhouette blanche des deux
+sommets (vecteur d'une seule couleur), vérifiée par un test. L'icône de l'application en couleur est la grande icône
+(`setLargeIcon`), voulue par l'aperçu 24. Si Android 16 montre l'icône en couleur à la place de la silhouette, cela
+vient du système, pas du code.
+
+**Comment c'est vérifié.** `UpdateNotificationsTest` (4 tests : sur une installation neuve, « prête », « attente » et
+« téléchargement » créent le canal et s'affichent ; la petite icône de « à jour » est la silhouette) ;
+`./gradlew check assembleDebug` vert (0.4.1109) ; run « CI » de ce commit (contrôle sur émulateur compris).

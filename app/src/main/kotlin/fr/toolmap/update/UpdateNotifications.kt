@@ -33,6 +33,7 @@ object UpdateNotifications {
     private const val PERCENT = 100
     private const val LARGE_ICON_PX = 192
 
+    /** Also called by each notification below: none depends on an earlier call having made the channel. */
     fun ensureChannel(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL_ID) != null) return
@@ -51,6 +52,7 @@ object UpdateNotifications {
         done: Long,
         total: Long,
     ): Notification {
+        ensureChannel(context)
         val percent = if (total > 0) (done * PERCENT / total).toInt() else 0
         return NotificationCompat
             .Builder(context, CHANNEL_ID)
@@ -81,40 +83,46 @@ object UpdateNotifications {
         context: Context,
         done: Long,
         total: Long,
-    ) = notify(
-        context,
-        NOTIFICATION_ID,
-        NotificationCompat
-            .Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle(context.getString(R.string.update_waiting_title))
-            .setContentText(
-                context.getString(
-                    R.string.update_progress_bytes,
-                    Formatter.formatShortFileSize(context, done),
-                    Formatter.formatShortFileSize(context, total),
-                ),
-            ).setOnlyAlertOnce(true)
-            .setContentIntent(openApp(context))
-            .addAction(0, context.getString(R.string.action_cancel), cancelUpdate(context))
-            .build(),
-    )
+    ) {
+        ensureChannel(context)
+        notify(
+            context,
+            NOTIFICATION_ID,
+            NotificationCompat
+                .Builder(context, CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.stat_sys_download)
+                .setContentTitle(context.getString(R.string.update_waiting_title))
+                .setContentText(
+                    context.getString(
+                        R.string.update_progress_bytes,
+                        Formatter.formatShortFileSize(context, done),
+                        Formatter.formatShortFileSize(context, total),
+                    ),
+                ).setOnlyAlertOnce(true)
+                .setContentIntent(openApp(context))
+                .addAction(0, context.getString(R.string.action_cancel), cancelUpdate(context))
+                .build(),
+        )
+    }
 
     fun ready(
         context: Context,
         version: String,
-    ) = notify(
-        context,
-        NOTIFICATION_ID,
-        NotificationCompat
-            .Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_sys_download_done)
-            .setContentTitle(context.getString(R.string.update_ready_title, version))
-            .setContentText(context.getString(R.string.update_ready_text))
-            .setAutoCancel(true)
-            .setContentIntent(openApp(context))
-            .build(),
-    )
+    ) {
+        ensureChannel(context)
+        notify(
+            context,
+            NOTIFICATION_ID,
+            NotificationCompat
+                .Builder(context, CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.stat_sys_download_done)
+                .setContentTitle(context.getString(R.string.update_ready_title, version))
+                .setContentText(context.getString(R.string.update_ready_text))
+                .setAutoCancel(true)
+                .setContentIntent(openApp(context))
+                .build(),
+        )
+    }
 
     /**
      * « ✅ ToolMap est à jour · Version 0.4.293 · touchez pour ouvrir », with « Ouvrir » (aperçu 24): its own channel,
