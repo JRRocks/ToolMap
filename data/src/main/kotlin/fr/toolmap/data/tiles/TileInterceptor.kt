@@ -14,6 +14,11 @@ import fr.toolmap.core.tiles.TileRecipe
 import fr.toolmap.core.tiles.TileResolver
 import fr.toolmap.core.tiles.TileUrlBuilder
 import fr.toolmap.core.tiles.TileUrlException
+import fr.toolmap.data.relief.AndroidPng
+import fr.toolmap.data.relief.DemReliefSampler
+import fr.toolmap.data.relief.ReliefTiles
+import fr.toolmap.data.relief.SunParam
+import fr.toolmap.data.relief.ViewParam
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Interceptor
@@ -61,6 +66,8 @@ class TileInterceptor(
     private val log: ((String) -> Unit)? = null,
     /** The size an image announces ([ImageBounds.of] in the app); by default nothing is known of it. */
     private val imageSize: (ByteArray) -> Pair<Int, Int>? = { null },
+    /** The sun and view layers (P41.4.4, P41.5.2), computed here from the elevations. */
+    private val relief: ReliefTiles = ReliefTiles(encode = AndroidPng::encode),
 ) : Interceptor {
     private val rotation = ConcurrentHashMap<String, AtomicInteger>()
     private val gates = ConcurrentHashMap<String, RecentFirstGate>()
@@ -91,6 +98,9 @@ class TileInterceptor(
                 stats.record(TileOutcome.REJECTED, error = "malformed tile url ${request.url}")
                 return reply(request, 400, "malformed tile url")
             }
+        if (key.sourceId == ReliefTiles.SHADOW_SOURCE_ID || key.sourceId == ReliefTiles.VIEW_SOURCE_ID) {
+            return reliefTile(chain, request, key)
+        }
         val source =
             sources.find(key.sourceId) ?: run {
                 stats.record(TileOutcome.REJECTED, key.z, error = "unknown source ${key.sourceId}")
@@ -246,6 +256,55 @@ class TileInterceptor(
         if (image == null) return reply(request, HTTP_NOT_FOUND, "undecodable tile")
         stats.record(TileOutcome.MASKED, key.z)
         return ok(request, image, COMPOSED_CONTENT_TYPE)
+    }
+
+    /**
+     * A tile of the sun or view layer (spec § 6.2, § 7.1): computed from the elevation tiles (`terrarium`), each read
+     * like any tile (store, offline mode, server) and decoded once into the masker's memory. Never stored.
+     */
+    private fun reliefTile(
+        chain: Interceptor.Chain,
+        request: Request,
+        key: TileKey,
+    ): Response {
+        val start = System.nanoTime()
+        val demSource = sources.find(demSourceId) ?: return reply(request, HTTP_NOT_FOUND, "no elevation source")
+        val sampler =
+            DemReliefSampler(masker) { z, x, y ->
+                chain.throwIfCanceled()
+                val leaf = resolver.resolve(demSource, z, x, y, ScalingPolicy.OFF)
+                if (leaf !is TileRecipe.Direct) {
+                    null
+                } else {
+                    serve(chain, request, leaf).use { response ->
+                        if (response.isSuccessful) response.body?.bytes()?.takeIf { it.isNotEmpty() } else null
+                    }
+                }
+            }
+        val result =
+            if (key.sourceId == ReliefTiles.SHADOW_SOURCE_ID) {
+                val sun =
+                    SunParam.parse(request.url.queryParameter("sun")) ?: return reply(request, 400, "malformed sun")
+                relief.shadow(key.z, key.x, key.y, sun, sampler)
+            } else {
+                val param = ViewParam.parse(request.url) ?: return reply(request, 400, "malformed view")
+                relief.view(key.z, key.x, key.y, param, sampler)
+            }
+        log?.invoke("relief ${key.sourceId} z=${key.z} total_ms=${millis(System.nanoTime() - start)}")
+        return when (result) {
+            is ReliefTiles.Result.Png -> {
+                stats.record(TileOutcome.COMPOSED, key.z)
+                ok(request, result.bytes, COMPOSED_CONTENT_TYPE)
+            }
+
+            ReliefTiles.Result.Empty -> {
+                reply(request, HTTP_NOT_FOUND, "nothing to draw")
+            }
+
+            ReliefTiles.Result.Missing -> {
+                reply(request, HTTP_NOT_FOUND, "elevations missing")
+            }
+        }
     }
 
     private fun millis(nanos: Long): String = "%.1f".format(java.util.Locale.ROOT, nanos / 1_000_000.0)
