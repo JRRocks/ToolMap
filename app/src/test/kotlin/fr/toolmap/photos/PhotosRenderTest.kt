@@ -20,7 +20,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import fr.toolmap.alert.AlertUi
 import fr.toolmap.backup.BackupPage
 import fr.toolmap.backup.BackupUi
@@ -48,6 +50,7 @@ import fr.toolmap.ui.theme.ToolMapTheme
 import fr.toolmap.waypoints.WaypointDialog
 import okhttp3.OkHttpClient
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -243,24 +246,56 @@ class PhotosRenderTest {
     }
 
     @Test
-    fun direction() {
+    fun direction() = renderDirection("photos-direction", 45.0, DirectionState.COMPASS)
+
+    /** The three states validated on 2026-12-13 (`02-direction-etats.png`, A, B, C). */
+    @Test
+    fun directionByHand() = renderDirection("photos-direction-hand", 52.0, DirectionState.BY_HAND)
+
+    @Test
+    fun directionRough() = renderDirection("photos-direction-rough", 47.0, DirectionState.COMPASS_ROUGH)
+
+    @Test
+    fun directionFromExif() = renderDirection("photos-direction-exif", 120.0, DirectionState.FROM_EXIF)
+
+    private fun renderDirection(
+        name: String,
+        bearing: Double,
+        state: DirectionState,
+    ) {
         val out = folder()
+        var compass = false
         rule.setContent {
             Themed(false) {
                 Box(Modifier.fillMaxSize().background(Color(0xFFE4EBCF))) {
                     PhotoDirectionPanel(
                         photo = photo(4, null),
-                        bearingDeg = 45.0,
+                        bearingDeg = bearing,
                         onKeep = {},
                         onClose = {},
                         onHelp = {},
                         modifier = Modifier.align(Alignment.BottomCenter),
+                        state = state,
+                        onCompass = { compass = true },
                     )
                 }
             }
         }
         rule.waitForIdle()
-        save(out, "photos-direction")
+        save(out, name)
+        if (state == DirectionState.BY_HAND || state == DirectionState.FROM_EXIF) {
+            // The line of state puts the cone back on the compass.
+            rule.onNodeWithText(
+                if (state ==
+                    DirectionState.BY_HAND
+                ) {
+                    "Réglée à la main"
+                } else {
+                    "Lue dans la photo"
+                },
+            ).performClick()
+            assertTrue(compass)
+        }
     }
 
     /** The « Sauvegarder » page with the photos (P41.14.7), to set beside `08-sauvegarde-A.png`. */

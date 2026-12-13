@@ -1607,10 +1607,31 @@ Code prêt pour l'essai : P41.14.5 (bcda10a)
   dans ce dossier… ▸ Nouveau tracé, dessiner, enregistrer : la trace est dans le dossier ; Nouveau waypoint avec et
   sans position, puce touchée, Enregistrer ▸ Voir sur la carte.
 
-Les trois états de « Direction de la photo » dessinés dans `img/02-direction-etats.png` : A « Réglée à la main »
-(icône de main, gris), B « Boussole à calibrer : faites des huit avec le téléphone » (icône `compass_calibration`,
-jaune foncé, comme le dit le § 5), C « Lue dans la photo » (icône d'image, gris) ; le reste du panneau ne change pas.
-Recommandation : les trois tels quels (« oui »). Et pour un waypoint nouveau, garder la photo jusqu'à « Enregistrer »
-(fait ainsi), plutôt qu'enregistrer le waypoint au retour de l'appareil photo ?
-Question pour l'utilisateur
+CI verte du 412e719 (2026-12-13).
 
+Code prêt pour l'essai : P41.14.6 (412e719)
+
+### P41.14.3 (suite) — Les trois états de « Direction de la photo »
+
+Réponses de l'utilisateur transmises par la session maître (2026-12-13) : « Waypoints 21. trois états de « Direction
+de la photo » : a, oui, tels quels » ; « Waypoints 22. photo d'un waypoint nouveau : a, à « Enregistrer » » (la photo
+d'un waypoint nouveau attend « Enregistrer », comme c'était codé : l'écart du § 5 devient la règle).
+
+- A « Réglée à la main » : un doigt posé dans un cercle de 176 dp autour du lieu de la prise de vue tourne le cône
+  (direction du lieu vers le doigt, plus la rotation de la carte) ; icône de main, gris ; « Garder la direction » note
+  `SET_BY_HAND`. Le reste de la carte se déplace comme avant.
+- B « Boussole à calibrer : faites des huit avec le téléphone » : boussole imprécise, icône `compass_calibration` et
+  texte jaune foncé (#9A6A00, clair en thème sombre) ; gardée ainsi, `AIMED_ROUGH` (déjà codé).
+- C « Lue dans la photo » : une photo de l'appareil photo dont l'EXIF porte une direction ouvre maintenant l'écran sur
+  elle, cône fixe, icône d'image ; « Garder la direction » garde `FROM_EXIF`.
+- Toucher la ligne d'état en A ou en C remet le cône sur la boussole.
+- « Régler la direction » du ⋮ de la visionneuse ouvre l'écran pour une photo déjà gardée, réglé à la main à sa
+  direction (ou sur la boussole si elle n'en a pas, ou « Lue dans la photo » si elle vient de l'EXIF) ; ✕ laisse la
+  direction qu'elle avait.
+- Rendus `code/photos-direction-hand.png`, `code/photos-direction-rough.png`, `code/photos-direction-exif.png` à côté
+  de `img/02-direction-etats.png` : conformes. Écart : la direction s'écrit avec les 8 points cardinaux de
+  l'application (« 120° SE »), l'aperçu montrait « 120° ESE ».
+- Vérifié : `PhotosRenderTest` (les trois états ; toucher la ligne d'état en A et en C), `./gradlew check
+  assembleDebug` vert.
+- À essayer sur l'émulateur (session maître) : tourner le cône d'un doigt, toucher « Réglée à la main » ; capteurs
+  virtuels en précision basse : ligne jaune ; visionneuse ▸ ⋮ ▸ Régler la direction.

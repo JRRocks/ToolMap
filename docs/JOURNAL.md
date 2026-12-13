@@ -20,6 +20,23 @@
 
 ---
 
+## 2026-12-13 — Session 129 (suite) — [P41.14.3] Direction de la photo : réglée à la main, boussole à calibrer, lue dans la photo
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : coder les trois états de « Direction de la photo » validés par l'utilisateur.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Cône tourné d'un doigt autour du lieu de la prise de vue : « Réglée à la main », gardé `SET_BY_HAND`.
+  - « Boussole à calibrer : faites des huit avec le téléphone », en jaune foncé, quand la boussole est imprécise.
+  - Photo dont l'EXIF porte une direction : l'écran s'ouvre sur elle, « Lue dans la photo », cône fixe.
+  - La ligne d'état touchée remet le cône sur la boussole ; « Régler la direction » de la visionneuse ouvre l'écran.
+- **Aperçus validés** : `img/02-direction-etats.png` (A, B, C), réponse « Waypoints 21 : a, oui, tels quels » du 2026-12-13 ; rendus `code/photos-direction-hand.png`, `-rough.png`, `-exif.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `PhotosRenderTest` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : la direction s'écrit avec 8 points cardinaux (« SE »), l'aperçu montrait « ESE ».
+- **Prochaine étape recommandée** : P41.15.2 (effacer les tuiles d'une zone du stockage).
+
+---
+
 ## 2026-12-13 — Session 129 (suite) — [P41.15.1] Bibliothèque : créer un waypoint, un tracé, un itinéraire ou un dossier depuis la liste
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : créer depuis « Traces et waypoints » sans passer par la carte, au besoin dans un dossier.

@@ -251,6 +251,11 @@ class PhotosViewModel
             }
         }
 
+        /** « Régler la direction » of the viewer (§ 5): the screen, set by hand at the bearing the photo has. */
+        fun openDirection(photo: WaypointPhoto) {
+            directionQueue.value = listOf(photo.id) + directionQueue.value.filterNot { it == photo.id }
+        }
+
         /** ✕ or Back: the photo stays without a bearing. */
         fun closeDirection(photo: WaypointPhoto) = nextDirection(photo.id)
 
@@ -292,9 +297,8 @@ class PhotosViewModel
                 Problems.expected("photos.capture.full", IllegalStateException("photo not joined"))
                 return
             }
-            // A photo whose EXIF gives a bearing keeps it (« Lue dans la photo ») : the screen's state for it waits for
-            // its preview (rapport, § 20).
-            if (photo.bearingDeg == null) directionQueue.value = directionQueue.value + id
+            // A photo whose EXIF gives a bearing opens the screen on it (« Lue dans la photo », the cone fixed).
+            directionQueue.value = directionQueue.value + id
         }
 
         private fun discard(target: CaptureTarget) {

@@ -252,6 +252,11 @@ fun PhotoHostWindows(
                         host.viewer = null
                         onShowOnMap(it, waypoint)
                     },
+                    onSetDirection = {
+                        host.viewer = null
+                        vm.openDirection(it)
+                        onShowOnMap(it, waypoint)
+                    },
                 ),
             onDismiss = { host.viewer = null },
         )

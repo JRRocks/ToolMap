@@ -2,6 +2,7 @@ package fr.toolmap.photos
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,9 +29,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.toolmap.R
@@ -41,10 +46,26 @@ import fr.toolmap.map.PanelBand
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.theme.toolMap
 
+/** Where the bearing of « Direction de la photo » comes from (§ 5, preview `02-direction-etats.png`). */
+enum class DirectionState {
+    /** « Suit la boussole du téléphone ». */
+    COMPASS,
+
+    /** « Boussole à calibrer : faites des huit avec le téléphone »: following a compass that is not precise. */
+    COMPASS_ROUGH,
+
+    /** « Réglée à la main »: a finger turned the cone; a touch puts it back on the compass. */
+    BY_HAND,
+
+    /** « Lue dans la photo »: the bearing of the EXIF, the cone fixed; a touch puts it on the compass. */
+    FROM_EXIF,
+}
+
 /**
- * The panel of « Direction de la photo » (`docs/specs/waypoint-photos.md` § 5, preview `02-direction.png`, Q20 A): the
- * petrol band with ? and ✕, the thumbnail (96 × 72 dp), the bearing in large, « Suit la boussole du téléphone », the help and
- * « Garder la direction ». [bearingDeg] is `null` while the compass has not answered yet.
+ * The panel of « Direction de la photo » (`docs/specs/waypoint-photos.md` § 5, previews `02-direction.png` and
+ * `02-direction-etats.png`, Q20 A): the petrol band with ? and ✕, the thumbnail (96 × 72 dp), the bearing in large, the
+ * line of [state], the help and « Garder la direction ». [bearingDeg] is `null` while the compass has not answered yet.
+ * [onCompass] is the touch of the line of state when it is not on the compass.
  */
 @Composable
 fun PhotoDirectionPanel(
@@ -54,6 +75,8 @@ fun PhotoDirectionPanel(
     onClose: () -> Unit,
     onHelp: () -> Unit,
     modifier: Modifier = Modifier,
+    state: DirectionState = DirectionState.COMPASS,
+    onCompass: () -> Unit = {},
 ) {
     val fmt = LocalFormats.current
     Surface(
@@ -84,21 +107,7 @@ fun PhotoDirectionPanel(
                         } ?: "—",
                         style = MaterialTheme.typography.headlineLarge.copy(fontSize = 36.sp, lineHeight = 44.sp),
                     )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        // A turquoise disc whose needle lets the panel show through (preview `02-direction.png`).
-                        Icon(
-                            PhotoIcons.Explore,
-                            contentDescription = null,
-                            tint = MaterialTheme.toolMap.accent,
-                            modifier = Modifier.size(24.dp),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            stringResource(R.string.photo_follows_compass),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    StateLine(state, onCompass)
                 }
             }
             Text(
@@ -121,6 +130,60 @@ fun PhotoDirectionPanel(
         }
     }
 }
+
+/** The line of state under the bearing: its icon, its text, and for the hand and the EXIF a touch to the compass. */
+@Composable
+private fun StateLine(
+    state: DirectionState,
+    onCompass: () -> Unit,
+) {
+    val grey = MaterialTheme.colorScheme.onSurfaceVariant
+    val rough = if (MaterialTheme.colorScheme.surface.luminance() < HALF) ROUGH_DARK else ROUGH_LIGHT
+    val (icon: ImageVector, tint: Color) =
+        when (state) {
+            // A turquoise disc whose needle lets the panel show through (preview `02-direction.png`).
+            DirectionState.COMPASS -> PhotoIcons.Explore to MaterialTheme.toolMap.accent
+
+            DirectionState.COMPASS_ROUGH -> PhotoIcons.CompassCalibration to rough
+
+            DirectionState.BY_HAND -> PhotoIcons.TouchApp to grey
+
+            DirectionState.FROM_EXIF -> PhotoIcons.Image to grey
+        }
+    val text =
+        stringResource(
+            when (state) {
+                DirectionState.COMPASS -> R.string.photo_follows_compass
+                DirectionState.COMPASS_ROUGH -> R.string.photo_compass_rough
+                DirectionState.BY_HAND -> R.string.photo_set_by_hand
+                DirectionState.FROM_EXIF -> R.string.photo_from_exif
+            },
+        )
+    val touchable = state == DirectionState.BY_HAND || state == DirectionState.FROM_EXIF
+    val back = stringResource(R.string.photo_back_to_compass)
+    Row(
+        modifier =
+            if (touchable) {
+                Modifier.clickable(onClickLabel = back, role = Role.Button, onClick = onCompass)
+            } else {
+                Modifier
+            },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (state == DirectionState.COMPASS_ROUGH) rough else grey,
+        )
+    }
+}
+
+/** The dark yellow of « Boussole à calibrer » (preview `02-direction-etats.png`), and its light form in dark theme. */
+private val ROUGH_LIGHT = Color(0xFF9A6A00)
+private val ROUGH_DARK = Color(0xFFE6BC5C)
+private const val HALF = 0.5f
 
 @Composable
 private fun Thumbnail(photo: WaypointPhoto) {
