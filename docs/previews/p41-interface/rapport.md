@@ -1651,3 +1651,48 @@ validés (2026-12-13) ; le code les suit, avec `t0`, `t1-a`, `t7` et `g-b` pour 
 - P41.17.6 : essai par l'utilisateur ; P41.16.7 : mesures.
 
 Code prêt pour l'essai : P41.16.1 à P41.16.5, P41.17.1, P41.17.2, P41.17.3, P41.17.5 et la partie sans image de P41.17.4 (c24ce5c)
+
+## 26. 2026-12-13 — Corrections après l'essai sur l'émulateur de c24ce5c
+
+La session maître a passé c24ce5c (0.4.1003) sur l'émulateur du poste : tuto clair et sombre, liste des pays, mode
+nuit rouge et comportements conformes ; huit défauts relevés. Ce qui en est fait :
+
+1. **« … texte agrandi de 20 % »** (Réglages ▸ Affichage, P41.16.5) : espace insécable avant « % », qui ne passe plus
+   seul à la ligne, en clair comme en rouge.
+2. **« Rétablir » puis « Annuler »** : la logique est juste. Un test (`SettingsScreenTest`) éteint le rouge par
+   « Rétablir », touche « Annuler » : le rouge revient et « Afficher par-dessus l'écran verrouillé » reste éteint.
+   Cause probable de ce qui a été vu : le bandeau ne reste que 4 s, et éteindre le rouge fait revenir les barres du
+   système, ce qui déplace l'écran ; un toucher aux coordonnées relevées avant tombe alors sur la ligne d'en dessous
+   (l'interrupteur de l'écran verrouillé), sans toucher « Annuler ». À refaire en lisant l'écran (`uiautomator dump`)
+   juste avant de toucher.
+3. **Liste des pays** : 24 dp des bords de l'écran (88 % de la largeur sur 411 dp), lignes de 48 dp, « Annuler » juste
+   sous la liste, comme `img/code-pays.png`.
+4. **Hauteur de la bulle** : la spécification (§ 3.2) demande que la bulle des étapes garde la même hauteur
+   (`minLines = 3`) pour que les boutons ne bougent pas d'une étape à l'autre : le vide sous un texte de deux lignes
+   (t1) en vient, il reste. La bulle de fin et celle d'une ligne du guide, qui n'ont pas d'étape suivante, s'ajustent
+   maintenant à leur texte (t7) ; test : la bulle de fin est plus basse que celle des étapes.
+5. **Barre du bas sous l'accueil en thème sombre** : question ci-dessous.
+6. **« Changer » ▸ un pays** : la carte cadre le pays choisi dans la partie laissée au-dessus de l'accueil (Suisse,
+   Allemagne, États-Unis, Royaume-Uni, France ; « un autre pays » garde la vue). Test : `TutorialTest`.
+7. **« OK » en rouge** : vrai pour tout bouton plein dans le mode nuit rouge (« Suivant », « Terminer », « OK »…) : le
+   filtre ne garde que la luminance, en rouge ; #7FD6D1 sur #003734 donne 3,0 : 1. Aperçu `img/code-rouge-bouton.png`
+   (a actuel, b fond presque noir et texte blanc avec contour, 5,1 : 1, c texte blanc seul, 4,8 : 1) : question
+   ci-dessous.
+8. **TalkBack** : « C'est tout ! » est lu sans point en plus (pas de point après un titre qui finit déjà une phrase).
+
+Vérifications : `TutorialTest`, `TutorialFlowTest`, `TutorialLayerTest`, `TutorialRenderTest`, `SettingsScreenTest` ;
+`./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : vert ; CI « CI » de 60e3ca3 (49156900605) : verte, contrôle
+sur l'émulateur compris.
+
+À refaire sur l'émulateur : la liste des pays (largeur, « Annuler »), Suisse (Swisstopo cadré), la bulle de fin, « 20 % »,
+« Rétablir » puis « Annuler ».
+
+Code prêt pour l'essai : corrections 1, 3, 4, 6 et 8 de l'essai de c24ce5c (60e3ca3)
+
+Deux choix : 5) sous l'accueil en thème sombre, la barre du bas doit-elle être voilée comme dans `img/t0.png` (ce que
+fait l'application : l'accueil occupe l'écran, les onglets ne répondent pas pendant qu'il est ouvert) ou vive comme
+dans `img/code-t0-sombre.png` ? Ma recommandation : voilée, comme `t0`. 7) Dans le mode nuit rouge, les boutons pleins
+prennent-ils la variante b de `img/code-rouge-bouton.png` (fond presque noir, texte blanc, contour) ? Ma recommandation :
+b, seul choix au-dessus de 4,5 : 1 qui garde la forme d'un bouton, appliqué à tous les boutons pleins en rouge.
+
+Question pour l'utilisateur
