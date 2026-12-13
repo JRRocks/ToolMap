@@ -274,6 +274,13 @@ versants entre les deux moitiés au plus fort ; deux niveaux sans partage connu 
 bulletin qui ne marque aucun versant colore toutes les pentes à 78 % (prudence ; le § 5.6 ne dit rien de ce cas).
 Moteur : `riskPixels` (`engine/src/main/rust/src/risk.rs`, porte version 3), au bit près (`RiskParityTest`).
 
+**Codé (P41.1.7.3.1, 2026-12-13)** : `TileInterceptor.riskTile` sert `bera/{z}/{x}/{y}` sans source ni serveur
+(`RiskLayer` : identifiant, zoom 12, `min=` de 25° à 35°, `bra=` qui change avec les bulletins). Dans l'ordre : sous le
+zoom 12, rien (P41.1.7.4) ; aucun pixel dans un massif, rien de lu ; la tuile d'altitudes et ses 8 voisines lues
+comme pour les conditions de pente ; la pente la plus forte sous le minimum, rien de calculé ; sinon `RiskRaster`
+avec le bulletin gardé de chaque massif (`BulletinRepository.forMapNow`, le plus récent gardé en mémoire jusqu'à la
+tournée ou la purge suivante, jamais un expiré), écrit en PNG rapide, jamais stocké.
+
 ## 4. Conditions d'affichage : modèle, URL, panneau
 
 ### 4.1 Champs de `LayerConfig`

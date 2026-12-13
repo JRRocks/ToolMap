@@ -1,0 +1,186 @@
+package fr.toolmap.data.tiles
+
+import fr.toolmap.core.avalanche.AvalancheBulletin
+import fr.toolmap.core.avalanche.Risk
+import fr.toolmap.core.elevation.DemWindow
+import fr.toolmap.core.source.LevelDef
+import fr.toolmap.core.source.TileSource
+import fr.toolmap.core.source.ZoomSet
+import fr.toolmap.core.terrain.Horn
+import fr.toolmap.core.terrain.TerrainMask
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.mockwebserver.MockWebServer
+import java.time.LocalDateTime
+import kotlin.math.tan
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+/** The avalanche risk layer drawn by the interceptor (P41.1.7.3): what is read, computed and coloured. */
+class RiskTileInterceptorTest {
+    private val server = MockWebServer()
+
+    @BeforeTest
+    fun startServer() = server.start()
+
+    @AfterTest
+    fun stopServer() = server.shutdown()
+
+    /** Elevation tiles of 8 px over a plane of [degrees] falling northwards; keeps the pixels it is asked to write. */
+    private class PlaneMasker(
+        degrees: Double,
+    ) : ElevationMasker {
+        private val side = 8
+        val asked = mutableListOf<String>()
+        var written: IntArray? = null
+        private val drop = tan(Math.toRadians(degrees)).toFloat()
+
+        override fun dem(
+            key: String,
+            isCancelled: () -> Boolean,
+            load: () -> ByteArray?,
+        ): DemGrid {
+            asked += key
+            val (z, _, y) = key.split('/').map { it.toInt() }
+            val metres = Horn.rowSpans(z, y, side)[0] / 8f
+            // Rising southwards: the way down points north, the slope faces north.
+            return DemGrid(
+                side,
+                FloatArray(side * side) { k ->
+                    2000f + ((y * side + k / side) % 1000) * drop * metres
+                },
+            )
+        }
+
+        override fun mask(
+            tile: ByteArray,
+            dem: DemGrid,
+            window: DemWindow,
+            mask: TerrainMask,
+            terrain: TerrainGrid?,
+        ): ByteArray? = null
+
+        override fun png(
+            pixels: IntArray,
+            size: Int,
+        ): ByteArray {
+            written = pixels
+            return byteArrayOf(1)
+        }
+    }
+
+    private val terrarium get() =
+        TileSource(
+            id = "terrarium",
+            name = "terrarium",
+            levels =
+                listOf(
+                    LevelDef(
+                        ZoomSet.range(0, 15),
+                        listOf("http://${server.hostName}:${server.port}/t/{\$z}/{\$x}/{\$y}.png"),
+                    ),
+                ),
+        )
+
+    private fun bulletin(level: Int) =
+        AvalancheBulletin(
+            massif = 3,
+            massifName = "MONT-BLANC",
+            issued = LocalDateTime.of(2026, 12, 8, 16, 0),
+            validUntil = LocalDateTime.of(2026, 12, 9, 16, 0),
+            nextIssue = null,
+            published = null,
+            amended = false,
+            risk = Risk(level, null, "", null, null, "", null, level, "", null, null),
+            aspects = TerrainMask.N,
+            aspectsComment = "",
+            natural = "",
+            accidental = "",
+            summary = "",
+            notice = "",
+            stabilityTitle = "",
+            stabilityText = "",
+            situations = emptyList(),
+            snow = null,
+        )
+
+    private fun code(
+        masker: ElevationMasker,
+        tile: String,
+        query: String = "bra=1&pal=B&min=30",
+        bulletins: (Int) -> AvalancheBulletin? = { null },
+    ): Int =
+        OkHttpClient
+            .Builder()
+            .addInterceptor(
+                TileInterceptor(
+                    StaticSourceLookup(listOf(terrarium)),
+                    InMemoryTileStore(),
+                    TileStats(),
+                    OfflineMode(),
+                    masker = masker,
+                    bulletins = bulletins,
+                ),
+            ).build()
+            .newCall(Request.Builder().url("https://${TileHost.HOST}/bera/$tile?$query").build())
+            .execute()
+            .use { it.code }
+
+    @Test
+    fun `a tile outside every massif reads nothing`() {
+        val masker = PlaneMasker(40.0)
+        assertEquals(404, code(masker, PARIS))
+        assertTrue(masker.asked.isEmpty())
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun `below zoom 12 nothing is drawn pixel by pixel`() {
+        val masker = PlaneMasker(40.0)
+        assertEquals(404, code(masker, "11/1063/729"))
+        assertTrue(masker.asked.isEmpty())
+    }
+
+    @Test
+    fun `a massif without steep slopes is read but not computed`() {
+        val masker = PlaneMasker(20.0)
+        assertEquals(404, code(masker, CHAMONIX))
+        assertEquals(9, masker.asked.distinct().size)
+        assertEquals(null, masker.written)
+    }
+
+    @Test
+    fun `steep slopes of a massif without a bulletin are grey`() {
+        val masker = PlaneMasker(40.0)
+        assertEquals(200, code(masker, CHAMONIX))
+        val pixels = assertNotNull(masker.written)
+        val coloured = pixels.filter { it != 0 }
+        assertTrue(coloured.size > 1000)
+        assertTrue(coloured.all { it and 0xFFFFFF == 0x6B737A })
+    }
+
+    @Test
+    fun `steep slopes take the colour of the bulletin of their massif`() {
+        val masker = PlaneMasker(40.0)
+        assertEquals(200, code(masker, CHAMONIX, bulletins = { if (it == 3) bulletin(4) else null }))
+        val pixels = assertNotNull(masker.written)
+        // Facing north, marked by the bulletin: red at 78 % in the Mont-Blanc.
+        assertTrue(pixels.any { it == ((0.78f * 255f + 0.5f).toInt() shl 24 or 0xD62418) })
+    }
+
+    @Test
+    fun `the minimum slope of the url decides what is coloured`() {
+        assertEquals(404, code(PlaneMasker(32.0), CHAMONIX, "bra=1&pal=B&min=35"))
+        assertEquals(200, code(PlaneMasker(32.0), CHAMONIX, "bra=1&pal=B&min=30"))
+    }
+
+    private companion object {
+        /** Zoom 13 over Chamonix (Mont-Blanc, massif 3) and over Paris. */
+        const val CHAMONIX = "13/4252/2917"
+        const val PARIS = "13/4149/2818"
+    }
+}

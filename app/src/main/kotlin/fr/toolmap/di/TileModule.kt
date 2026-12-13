@@ -10,6 +10,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import fr.toolmap.BuildConfig
 import fr.toolmap.core.problem.Problems
+import fr.toolmap.data.avalanche.BulletinRepository
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.sources.SourceRepository
 import fr.toolmap.data.state.WorkStateStore
@@ -31,6 +32,7 @@ import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import java.io.File
 import java.util.concurrent.TimeUnit
+import javax.inject.Provider
 import javax.inject.Singleton
 
 /** Wiring of the tile pipeline: sources, local store, statistics and the OkHttp client given to MapLibre. */
@@ -99,6 +101,8 @@ object TileModule {
         offline: OfflineMode,
         forcedRefresh: ForcedRefresh,
         settings: SettingsStore,
+        // Through a provider: the bulletins are downloaded with this same client.
+        bulletins: Provider<BulletinRepository>,
     ): OkHttpClient =
         OkHttpClient
             .Builder()
@@ -119,6 +123,7 @@ object TileModule {
                     blender = BitmapTileBlender(log = perfLog()),
                     log = perfLog(),
                     imageSize = ImageBounds::of,
+                    bulletins = { massif -> bulletins.get().forMapNow(massif) },
                 ),
             )
             // All tile calls share the fake host: room for a whole screen of tiles (40 to 60) plus the stored ones, which must

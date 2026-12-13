@@ -1795,3 +1795,47 @@ vrai contour demanderait un nouvel aperçu validé par l'utilisateur.
 **Reste** : P41.1.7.3 à P41.1.7.5, P41.1.8, P41.2, P41.1.9.
 
 Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1, P41.1.7.2 (commit de cette section)
+
+## 36. Code, 2026-12-13 : P41.1.7.3.1, tuiles de la couche de risque dessinées sur le téléphone
+
+P41.1.7.3 est découpée en trois commits (PLAN) : les tuiles calculées (7.3.1, ici), la place au catalogue (7.3.2),
+les déclencheurs du téléchargement (7.3.3). La CI de P41.1.7.2 (4c3928f) tournait quand cette section a été écrite.
+
+**Fait** (sans effet visible : la couche n'est pas encore au catalogue) :
+
+- `TileInterceptor` sert `bera/{z}/{x}/{y}` sans source ni serveur, dans cet ordre :
+  - sous le zoom 12, rien (les massifs teintés viennent avec P41.1.7.4) ;
+  - aucun pixel dans un massif : rien n'est lu ;
+  - sinon la tuile d'altitudes et ses 8 voisines sont lues ; si la pente la plus forte reste sous la pente minimale
+    (`min=` de l'URL), rien n'est calculé ;
+  - sinon les couleurs de P41.1.7.2, avec le bulletin gardé de chaque massif, écrites en PNG rapide et jamais
+    stockées.
+- `BulletinRepository.forMapNow` lit le bulletin le plus récent de chaque massif, le garde en mémoire jusqu'à la
+  tournée ou la purge suivante, et ne rend jamais un bulletin expiré. Il ne lit pas le XML à chaque tuile.
+- **Test réparé** (sans lien avec la couche) : `DrawViewModelTest`, « a new track is saved… ». Il a échoué une fois
+  au build local. Cause : le message « Enregistré » est émis par la coroutine de sauvegarde, et avec les dispatchers
+  Unconfined des tests, son collecteur peut ne le recevoir qu'une fois cette coroutine finie, donc après la fermeture
+  de l'éditeur que le test attendait. Le test attend maintenant le message, comme il attend la fermeture.
+
+**Le bouton « + Ajouter une condition »** : la session maître demande de nouveau la pilule à contour vert (essai de
+e1a2310, par ailleurs conforme : onglet Avalanche comme `07-cle`, de jour et de nuit). La réponse du § 35 tient :
+`questions.md` réserve ce vert à l'aperçu (« l'application ne dessine pas ce vert », « contour vert pour un bouton
+(« Ajouter une condition ») »). Coder ce contour serait s'écarter de l'aperçu validé, pas le suivre. Rien n'est changé
+sans l'avis de l'utilisateur (question en bas de cette section).
+
+**Vérifié** :
+
+- `RiskTileInterceptorTest` (6) : hors des massifs, rien de lu ; sous le zoom 12, rien ; sans pente raide, lu mais
+  pas calculé ; gris sans bulletin ; rouge du niveau 4 à 78 % sur le versant marqué ; la pente minimale de l'URL
+  décide.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert (`ToolMap-debug-0.4.408.apk`) ;
+  `CI=true ./gradlew help` sans erreur de version.
+
+**Reste** : P41.1.7.3.2 et P41.1.7.3.3, P41.1.7.4, P41.1.7.5, P41.1.8, P41.2, P41.1.9.
+
+**Question pour l'utilisateur, non bloquante** : « + Ajouter une condition » doit-il garder le contour vert des
+aperçus ? Les aperçus marquent en vert ce qui est nouveau, et ce vert n'est pas dessiné dans l'application
+(`questions.md`). Recommandé : non, le bouton texte en pilule actuel, sans contour, comme pour les lignes nouvelles,
+elles aussi vertes dans les aperçus. Si oui, un aperçu du bouton à contour sera fait d'abord.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1, P41.1.7.2, P41.1.7.3.1 (commit de cette section)

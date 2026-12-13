@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.3.1] Tuiles de la couche de risque dessinées sur le téléphone
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.7.2 en 4c3928f.
+- **Objectif** : servir les tuiles de la couche « Risque d'avalanche » sans serveur, à partir des massifs, des altitudes et des bulletins gardés.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `RiskLayer` (identifiant `bera`, zoom des pixels, URL, pente minimale lue dans l'URL).
+  - `:data` : `TileInterceptor.riskTile` (tri rapide sans massif, puis sans pente, puis couleurs ; PNG par `ElevationMasker.png`) ; `BulletinRepository.forMapNow` (bulletin gardé en mémoire, sans attendre une tournée).
+  - `:app` : `TileModule` donne les bulletins à l'intercepteur (par un `Provider` : les bulletins passent par le même client).
+  - P41.1.7.3 découpée en trois sous-tâches (PLAN).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `RiskTileInterceptorTest` (6 : hors des massifs rien de lu, sous le zoom 12, sans pente raide lu mais pas calculé, gris sans bulletin, rouge du niveau 4 au versant marqué, pente minimale de l'URL) ; `./gradlew check assembleDebug` : rapport § 36.
+- **Problèmes / dette technique** : la couche n'est pas encore au catalogue (P41.1.7.3.2) ; aucune tournée ne se lance encore (P41.1.7.3.3).
+- **Prochaine étape recommandée** : P41.1.7.3.2 (catalogue, aperçu `17` page A).
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.7.2] Couleurs du risque d'avalanche par pixel
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.7.1 en 5d90553.
 - **Objectif** : colorer chaque pixel d'une tuile selon le massif, l'altitude, la pente, le versant et le bulletin, en Kotlin (référence) et dans le moteur Rust, au bit près.

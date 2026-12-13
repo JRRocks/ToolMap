@@ -1,5 +1,9 @@
 package fr.toolmap.data.tiles
 
+import fr.toolmap.core.avalanche.AvalancheBulletin
+import fr.toolmap.core.avalanche.MassifMap
+import fr.toolmap.core.avalanche.RiskLayer
+import fr.toolmap.core.avalanche.RiskLevels
 import fr.toolmap.core.elevation.DemWindow
 import fr.toolmap.core.layers.BlendRecipe
 import fr.toolmap.core.layers.LayerElevation
@@ -7,6 +11,10 @@ import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.source.LevelDef
 import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.source.UpdateDelay
+import fr.toolmap.core.terrain.Horn
+import fr.toolmap.core.terrain.RiskRaster
+import fr.toolmap.core.terrain.RiskStyle
+import fr.toolmap.core.terrain.TerrainLimits
 import fr.toolmap.core.terrain.TerrainMask
 import fr.toolmap.core.terrain.TerrainRaster
 import fr.toolmap.core.tiles.ScalingPolicy
@@ -61,6 +69,10 @@ class TileInterceptor(
     private val log: ((String) -> Unit)? = null,
     /** The size an image announces ([ImageBounds.of] in the app); by default nothing is known of it. */
     private val imageSize: (ByteArray) -> Pair<Int, Int>? = { null },
+    /** The massifs of the avalanche bulletins (P41.1.7). */
+    private val massifs: () -> MassifMap = { MassifMap.FRANCE },
+    /** The bulletin of a massif that may colour the map now (never an expired one); `null`: none, drawn grey. */
+    private val bulletins: (Int) -> AvalancheBulletin? = { null },
 ) : Interceptor {
     private val rotation = ConcurrentHashMap<String, AtomicInteger>()
     private val gates = ConcurrentHashMap<String, RecentFirstGate>()
@@ -91,6 +103,7 @@ class TileInterceptor(
                 stats.record(TileOutcome.REJECTED, error = "malformed tile url ${request.url}")
                 return reply(request, 400, "malformed tile url")
             }
+        if (key.sourceId == RiskLayer.SOURCE_ID) return riskTile(chain, request, key)
         val source =
             sources.find(key.sourceId) ?: run {
                 stats.record(TileOutcome.REJECTED, key.z, error = "unknown source ${key.sourceId}")
@@ -241,6 +254,62 @@ class TileInterceptor(
         )
         if (image == null) return reply(request, HTTP_NOT_FOUND, "undecodable tile")
         stats.record(TileOutcome.MASKED, key.z)
+        return ok(request, image, COMPOSED_CONTENT_TYPE)
+    }
+
+    /**
+     * A tile of the avalanche risk layer (P41.1.7.3, spec § 5.6), drawn here and never stored. A tile outside every
+     * massif reads nothing; one whose steepest slope stays under the minimum slope is read (its elevations and their 8
+     * neighbours) but not computed. Without the elevations (offline and not stored), nothing is drawn.
+     */
+    private fun riskTile(
+        chain: Interceptor.Chain,
+        request: Request,
+        key: TileKey,
+    ): Response {
+        val start = System.nanoTime()
+        if (key.z < RiskLayer.PIXEL_ZOOM) return reply(request, HTTP_NOT_FOUND, "below the zoom of the risk pixels")
+        val size = RiskLayer.TILE_SIZE
+        val tile = massifs().zones(key.z, key.x, key.y, size)
+        if (tile.zones.all { it.toInt() == 0 }) {
+            stats.record(TileOutcome.MASKED, key.z)
+            return reply(request, HTTP_NOT_FOUND, "outside the massifs")
+        }
+        val demSource = sources.find(demSourceId) ?: return reply(request, HTTP_NOT_FOUND, "no elevation map")
+        val window = DemWindow.of(key.z, key.x, key.y)
+        var failure: Response? = null
+        val dem =
+            demTile(chain, request, demSource, window.demZ, window.demX, window.demY) { failure = it }
+                ?: return failure ?: reply(request, HTTP_NOT_FOUND, "no elevation here")
+        val terrain = TerrainGrid.of(window, dem) { x, y -> demTile(chain, request, demSource, window.demZ, x, y) { } }
+        val minSlope = RiskLayer.minSlopeOf(request.url.query)
+        val minTan = TerrainLimits.tangent(minSlope)
+        val minWidth = TerrainLimits.rampWidth(minSlope)
+        if (Horn.maxTangent(terrain.padded, dem.size, terrain.spans, window) <= minTan - minWidth * HALF) {
+            stats.record(TileOutcome.MASKED, key.z)
+            return reply(request, HTTP_NOT_FOUND, "no slope steep enough")
+        }
+        chain.throwIfCanceled()
+        val table = RiskLevels.table(tile.massifs.map { bulletins(it.number) })
+        val pixels =
+            RiskRaster.tilePixels(
+                terrain.padded,
+                dem.size,
+                terrain.spans,
+                window,
+                size,
+                tile.zones,
+                table,
+                RiskStyle.B,
+                minSlope,
+            )
+        if (pixels.all { it == 0 }) {
+            stats.record(TileOutcome.MASKED, key.z)
+            return reply(request, HTTP_NOT_FOUND, "no coloured pixel")
+        }
+        val image = masker.png(pixels, size) ?: return reply(request, HTTP_NOT_FOUND, "unwritable tile")
+        log?.invoke("risk z=${key.z} massifs=${tile.massifs.size} total_ms=${millis(System.nanoTime() - start)}")
+        stats.record(TileOutcome.COMPOSED, key.z)
         return ok(request, image, COMPOSED_CONTENT_TYPE)
     }
 
@@ -560,6 +629,7 @@ class TileInterceptor(
         private const val MAX_ZOOM = 30
         private const val GATE_TIMEOUT_SECONDS = 30L
         private const val HTTP_NOT_FOUND = 404
+        private const val HALF = 0.5f
         private const val HTTP_BAD_GATEWAY = 502
 
         /** More than any tile weighs (the largest ones, 512 px photos, are a few hundred kilobytes). */

@@ -168,7 +168,9 @@ class DrawViewModelTest {
         assertEquals(2, track.pointCount)
         // The editor closes after the track is written (finish() comes last): waited for, not read at once.
         waitFor("editor closed") { !vm.ui.value.active && vm.overlay.value == null }
-        assertTrue(messages.any { it.resId == R.string.draw_saved })
+        // Emitted from the saving coroutine: under the unconfined dispatchers its collector may run only once that
+        // coroutine has finished (after the editor closed), so it is waited for too.
+        waitFor("saved message") { messages.any { it.resId == R.string.draw_saved } }
     }
 
     @Test

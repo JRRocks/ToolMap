@@ -92,6 +92,15 @@ interface ElevationMasker {
         mask: TerrainMask,
         terrain: TerrainGrid? = null,
     ): ByteArray?
+
+    /**
+     * The PNG of a [size] × [size] tile of ARGB [pixels] (straight colours) drawn by the app, shown and never stored:
+     * written by the native engine when it is there (ADR-119); `null` when it cannot be written.
+     */
+    fun png(
+        pixels: IntArray,
+        size: Int,
+    ): ByteArray? = Compute.fastPng(pixels, size, size)
 }
 
 /** [ElevationMasker] on Android bitmaps. [log] receives one timing line per masked tile (measures only). */
@@ -201,6 +210,22 @@ class BitmapElevationMasker(
             bitmap.recycle()
         }
     }
+
+    override fun png(
+        pixels: IntArray,
+        size: Int,
+    ): ByteArray? =
+        Compute.fastPng(pixels, size, size) ?: run {
+            val bitmap = Bitmap.createBitmap(pixels, size, size, Bitmap.Config.ARGB_8888)
+            try {
+                ByteArrayOutputStream(ENCODE_BUFFER).use { out ->
+                    bitmap.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, out)
+                    out.toByteArray()
+                }
+            } finally {
+                bitmap.recycle()
+            }
+        }
 
     private fun decodeDem(bytes: ByteArray): DemGrid? {
         val options = BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.ARGB_8888 }
