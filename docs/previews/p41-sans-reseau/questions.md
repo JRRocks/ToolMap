@@ -26,6 +26,20 @@ Détails : `docs/specs/sans-reseau.md`. Pour chaque question, la réponse **A** 
 est possible. Les questions 16 et 17, ajoutées après l'essai sur émulateur, puis 18 à 22, nées des choix du 2026-12-09
 (la 21 posée avant la 20), sont à la fin ; la question 23, née de la réponse 19 du 2026-12-12, après elles.
 
+## Votre réponse du 2026-12-12 (cinquième page)
+
+Transmise par la session maître, telle quelle (la page numérotait 19 la question 23 de ce fichier) :
+
+Sans réseau
+- 19. un seul « Partager ma position » : a, un seul point d’entrée
+
+**Ce qu'elle fixe** (question 23, A) : un seul « Partager ma position », dans le menu de la boîte des coordonnées, à la
+place de « Partager cette position » et de « Ma position par SMS » (`n12-1f`) ; il ouvre l'écran « Partager ma
+position », qui envoie la position du GPS par SMS ou par une autre application (`n12-2b`, `n12-1h`) ; « Partager »
+quitte le menu du point central (`n12-1g`) et le ⋮ de la fiche d'une position reçue (`a4-3a`). Non retenues : la lecture
+B (« Partager » du point central gardé, ouvrant le même écran pour le point) et la troisième (l'envoi rangé dans l'écran
+du partage avec le groupe). Aucune question n'est plus ouverte.
+
 ## Vos réponses du 2026-12-12
 
 Transmises par la session maître (troisième page de choix), telles quelles :
@@ -42,12 +56,12 @@ Sans réseau (A4, N12, I1)
 - **18 A** : la carte « Serveur injoignable » du partage dit où trouver l'envoi, sans bouton : « Pour l'envoyer par
   SMS : touchez les coordonnées en haut à gauche de la carte. » (`n12-7e`). Sa phrase ne nomme pas la ligne du menu :
   elle vaut aussi avec la réponse 19. La C (`n12-7f`) n'est pas retenue.
-- **19** : aucune des trois réponses ; la note dit « intégré à "partager ma position" ». **Lecture dessinée, à
-  valider** : un seul point d'entrée. Le menu de la boîte des coordonnées n'a plus qu'une ligne pour partager,
+- **19** : aucune des trois réponses ; la note dit « intégré à "partager ma position" ». **Lecture dessinée, retenue
+  (question 23, A)** : un seul point d'entrée. Le menu de la boîte des coordonnées n'a plus qu'une ligne pour partager,
   « Partager ma position » (`n12-1f`), à la place de « Partager cette position » et de « Ma position par SMS » ; elle
   ouvre l'écran 6, renommé « Partager ma position », qui envoie la position du GPS par SMS ou par une autre application
-  (`n12-2b`, `n12-1h`) ; « Partager » quitte le menu du point central (`n12-1g`). La note se lit aussi d'une autre
-  façon : question 23, à la fin.
+  (`n12-2b`, `n12-1h`) ; « Partager » quitte le menu du point central (`n12-1g`). L'autre lecture (question 23, B) n'est
+  pas retenue.
 - **21 A** : les positions automatiques de la radio partent sans relais ; l'alerte, sa fin et « Envoyer par les relais »
   passent par les relais.
 - **20 A** : deux T1000-E « for MeshCore », sans relais pour commencer ; un relais public proche, s'il y en a un, sert à
@@ -55,8 +69,9 @@ Sans réseau (A4, N12, I1)
 - **22 A** : pendant l'alerte, une nouvelle position par SMS si vous avez bougé de plus de 100 m depuis le dernier SMS,
   au plus toutes les 15 min, pendant 8 h au plus ; immobile, rien ne part.
 - **V** : les images refaites après le 2026-12-09 sont validées (`rapport.md`, §§ 16 à 18). Celles que la lecture de la
-  réponse 19 ajoute ou change le sont de nouveau à valider : les quatre écrans nouveaux et la dernière phrase de
-  `n12-8b` et de `n12-8b-sombre`, qui nomme « Partager ma position » au lieu de « Ma position par SMS » (question 23).
+  réponse 19 ajoute ou change étaient de nouveau à valider : les quatre écrans nouveaux et la dernière phrase de
+  `n12-8b` et de `n12-8b-sombre`, qui nomme « Partager ma position » au lieu de « Ma position par SMS » ; la réponse A à
+  la question 23 les retient.
 
 ## Choix de l'utilisateur du 2026-12-09
 
@@ -493,8 +508,8 @@ du partage s'ouvre depuis le panneau « Positionnement ». Garder le bouton (l'a
 
 ### 19. (N12) Les deux « Partager » d'aujourd'hui
 
-**Réponse du 2026-12-12 : pas de choix — intégré à "partager ma position"** ; la lecture dessinée et
-l'autre : question 23.
+**Réponse du 2026-12-12 : pas de choix — intégré à "partager ma position"** ; lue par la question 23 : A, un seul point
+d'entrée.
 
 Images : aujourd'hui, identique à A : `img/actuel-pastille-coordonnees.png` (le menu de la boîte),
 `img/actuel-menu-point-central.png` (le menu du point central), `img/actuel-partage-android.png` (ce qu'ils envoient) ;
@@ -584,6 +599,9 @@ la fin à 15:40.
 
 ### 23. (N12) La réponse 19 : « intégré à "partager ma position" »
 
+**Réponse du 2026-12-12 (cinquième page) : A** (« a, un seul point d’entrée ») ; B et la troisième lecture ne sont pas
+retenues.
+
 Images : aujourd'hui : `img/actuel-pastille-coordonnees.png` (le menu de la boîte), `img/actuel-menu-point-central.png`
 (le menu du point central), `img/actuel-partage-android.png` (ce qu'ils envoient) ; lecture A : `img/n12-1f.png` (le
 menu de la boîte), `img/n12-1g.png` (le menu du point central), `img/n12-2b.png` (l'écran « Partager ma position »),
@@ -596,21 +614,21 @@ Elle ouvre l'écran 6, renommé « Partager ma position » : la position du GPS,
 sous « Envoyer par SMS à », puis « Ouvrir l'application SMS » et, nouveau, « Autre application », qui donne le même lien
 au partage d'Android (`n12-2b`, `n12-1h`). « Copier les coordonnées » copie toujours le centre de la carte, comme
 aujourd'hui.
-- **A (recommandé, dessiné)** : un seul point d'entrée : « Partager » quitte aussi le menu du point central, où restent
-  « Copier » et « Ouvrir avec » (`n12-1g`). On ne partage plus un point de la carte, seulement sa position ; pour
-  envoyer un point, « Copier », puis le coller dans un message. C'est la lecture qui suit aussi la note de la question 6
-  (le partage depuis la boîte des coordonnées « uniquement »). Le ⋮ de la fiche d'une position reçue (question 1, A,
-  `a4-3a`) perd aussi « Partager » et garde « Ouvrir avec ».
-- **B** : « Partager » du point central reste et ouvre le même écran pour le point touché (titre « Partager ce
-  point ») : ses coordonnées, dans un lien de 52 caractères, sans altitude, heure ni précision, puisque ce n'est pas un
-  relevé du GPS. Deux portes, un seul écran. « Partager » du ⋮ de la fiche d'une position reçue (`a4-3a`) ouvre le même
-  écran pour la position reçue. L'écran du point n'est pas dessiné : il le serait avant le code.
+- **A (recommandé, dessiné ; retenu)** : un seul point d'entrée : « Partager » quitte aussi le menu du point central, où
+  restent « Copier » et « Ouvrir avec » (`n12-1g`). On ne partage plus un point de la carte, seulement sa position ;
+  pour envoyer un point, « Copier », puis le coller dans un message. C'est la lecture qui suit aussi la note de la
+  question 6 (le partage depuis la boîte des coordonnées « uniquement »). Le ⋮ de la fiche d'une position reçue
+  (question 1, A, `a4-3a`) perd aussi « Partager » et garde « Ouvrir avec ».
+- **B (non retenu)** : « Partager » du point central reste et ouvre le même écran pour le point touché (titre « Partager
+  ce point ») : ses coordonnées, dans un lien de 52 caractères, sans altitude, heure ni précision, puisque ce n'est pas
+  un relevé du GPS. Deux portes, un seul écran. « Partager » du ⋮ de la fiche d'une position reçue (`a4-3a`) ouvre le
+  même écran pour la position reçue. L'écran du point n'est pas dessiné : il le serait avant le code.
 
 « Partager ma position » est aussi, aujourd'hui, le nom de la ligne du partage avec le groupe (écran « Partage de
 position », avec son interrupteur) : deux lignes du même nom feraient deux choses différentes, l'une envoyer sa position
 une fois, l'autre la partager en continu avec le groupe. Si votre note visait cette ligne-là (l'envoi rangé dans l'écran
-du groupe), c'est une troisième lecture, non dessinée : la note de la question 6 met l'envoi dans la boîte des
-coordonnées « uniquement ».
+du groupe), c'est une troisième lecture, non dessinée et non retenue : la note de la question 6 met l'envoi dans la
+boîte des coordonnées « uniquement ».
 
 ## Thème sombre (pas une question)
 

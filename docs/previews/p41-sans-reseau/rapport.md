@@ -10,8 +10,8 @@ Corrigé le même jour après l'essai des aperçus sur émulateur par la session
 2026-12-09, radio refaite pour MeshCore et questions 18 à 21 : § 15 ; images du SCAN 25 retirées et alerte par SMS aux
 contacts choisis (question 22) : § 16 ; relecture de la session maître du 2026-12-09 (variantes dessinées, alerte par
 SMS accordée à 22 A, ses états et son thème sombre, questions 18 à 22 pour la page de choix) : § 17 ; suite : § 18 ;
-réponses du 2026-12-12 et lecture de la réponse 19 (question 23) : § 19. Les §§ 3, 4.2, 6 et 7 décrivent la conception
-du 2026-12-08, la spec est à jour.
+réponses du 2026-12-12 et lecture de la réponse 19 (question 23) : § 19 ; réponse à la question 23 : § 20. Les §§ 3,
+4.2, 6 et 7 décrivent la conception du 2026-12-08, la spec est à jour.
 
 ## 1. Ce que j'ai fait
 
@@ -41,7 +41,7 @@ version), ni journal, plan, décisions, `version.properties` ou fichiers Gradle.
 
 ## 2. Fichiers livrés
 
-État du 2026-12-12 (§ 19).
+État du 2026-12-13 (§ 20).
 
 | Fichier | Contenu |
 |---|---|
@@ -49,7 +49,7 @@ version), ni journal, plan, décisions, `version.properties` ou fichiers Gradle.
 | `docs/previews/p41-sans-reseau/index.html` | les aperçus et leurs explications |
 | `docs/previews/p41-sans-reseau/img/` | 80 PNG de 822 × 1828 px, un par écran de `index.html` : `actuel-*` (15 : aujourd'hui, captures de l'émulateur et de P22, dont une en thème sombre ; `actuel-partage-android`, la feuille de partage d'Android, en schéma), `a4-*` (9), `n12-*` (39), `i1-*` (8) (proposés, variantes et non retenus), `*-sombre` (9 de plus, thème sombre) |
 | `docs/previews/p41-sans-reseau/fonds/` | les fonds tirés des captures par `fonds.py` : la barre d'état sous le voile d'une fenêtre, sans son heure, et ses deux icônes de notification à part ; la barre d'état de la fiche d'un waypoint sans son heure, en clair et en sombre, et son bouclier noir et blanc (les captures centrées sur le point, `p41-captures/alpe-*.jpg`, servent telles quelles) ; la barre d'état du thème sombre, seule, sous le voile d'une fenêtre et sous celui d'une feuille ; la barre d'état sous le voile d'une feuille, en clair ; les heures repeintes (`heure-*.png`) ; les trois captures de l'alerte de P22 (`p22-alerte-*.jpg`) |
-| `docs/previews/p41-sans-reseau/questions.md` | 23 questions : 1 à 17, avec les choix de l'utilisateur du 2026-12-09 ; 18 à 22, avec ses réponses du 2026-12-12 (la 21 posée avant la 20) ; 23, la lecture de la réponse 19, ouverte ; choix en lettres, recommandation en premier, images à regarder pour aujourd'hui et chaque variante |
+| `docs/previews/p41-sans-reseau/questions.md` | 23 questions : 1 à 17, avec les choix de l'utilisateur du 2026-12-09 ; 18 à 22, avec ses réponses du 2026-12-12 (la 21 posée avant la 20) ; 23, la lecture de la réponse 19, avec la réponse du 2026-12-12 (A) ; aucune question ouverte ; choix en lettres, recommandation en premier, images à regarder pour aujourd'hui et chaque variante |
 | `docs/previews/p41-sans-reseau/rapport.md` | ce rapport |
 | `tools/sans-reseau/longueurs.py` | longueur des SMS proposés, taille des trames scellées, coût d'une sortie |
 | `tools/sans-reseau/temps-antenne.py` | temps d'antenne LoRa et rythme possible d'un groupe de radios |
@@ -337,14 +337,13 @@ les numérote.
 
 ## 9. Pour la session principale
 
-État du 2026-12-12 (§ 19 ; les états précédents sont dans l'historique du dépôt).
-- Réponse attendue : la question 23, la lecture de la réponse 19 : A, dessinée (`n12-1f`, `n12-1g`, `n12-1h`, `n12-2b`,
-  et la dernière phrase de `n12-8b` et de `n12-8b-sombre`), à valider, ou B (le point central garde « Partager », écran
-  du point à dessiner). Gestes de l'utilisateur : activer GitHub Pages sur le dépôt (5 A, retenu) ; acheter deux T1000-E
-  « for MeshCore » (12 A et 20 A, retenus).
+État du 2026-12-13 (§ 20 ; les états précédents sont dans l'historique du dépôt).
+- Aucune réponse attendue : les 23 questions ont leur réponse (1 à 17 le 2026-12-09, 18 à 23 le 2026-12-12). Gestes de
+  l'utilisateur : activer GitHub Pages sur le dépôt (5 A, retenu) ; acheter deux T1000-E « for MeshCore » (12 A et 20 A,
+  retenus).
 - Décisions proposées : spec § 8 (la 4 et la 5 retirées le 2026-12-09), à numéroter dans `docs/DECISIONS.md` ;
-  découpage : spec § 6, à reporter dans `docs/PLAN.md`, une fois la question 23 tranchée. Aucun code avant l'ordre de la
-  session maître.
+  découpage : spec § 6, à reporter dans `docs/PLAN.md`. Aucun code avant l'ordre de la session maître ; avant le code,
+  les écrans touchés se comparent aux images retenues (CLAUDE.md).
 - Rien de privé : les noms et numéros des aperçus et des exemples sont inventés (numéros masqués) ; les positions sont
   des lieux publics, celles des captures de l'émulateur.
 - `docs/BRIEF-p41-sans-reseau.md` est à supprimer à la fin de la conception P41 (il le dit).
@@ -1145,4 +1144,45 @@ Non vérifié, à ne pas lire comme vérifié : la place des deux icônes de `n1
 égaux), pas vue sur l'émulateur ; l'écran « Partager ce point » de la lecture B n'est pas dessiné. Le reste est listé au
 § 17.
 
-Conception prête, en attente des choix
+## 20. Onzième tour : réponse à la question 23 (2026-12-13)
+
+La session maître a transmis la réponse de l'utilisateur sur la cinquième page de choix (2026-12-12), telle quelle :
+« Sans réseau 19. un seul « Partager ma position » : a, un seul point d’entrée ». La page numérotait 19 la question 23
+de `questions.md` : c'est la lecture A, celle qui était dessinée.
+
+Ce qu'elle fixe :
+- un seul « Partager ma position », dans le menu de la boîte des coordonnées, à la place de « Partager cette position »
+  et de « Ma position par SMS » (`n12-1f`) ;
+- il ouvre l'écran « Partager ma position » : SMS aux contacts, ou « Autre application », avec le lien de la position du
+  GPS (`n12-2b`, `n12-1h`) ;
+- « Partager » quitte le menu du point central (`n12-1g`) et le ⋮ de la fiche d'une position reçue (`a4-3a`) ;
+- non retenues : la lecture B (« Partager » du point central gardé, ouvrant l'écran pour le point) et la troisième
+  (l'envoi rangé dans l'écran du partage avec le groupe). Le nom « Partager ma position », qui est aussi celui de la
+  ligne du partage avec le groupe, était dit dans la question 23 : aucun changement n'est proposé.
+
+Reporté :
+- `questions.md` : « Votre réponse du 2026-12-12 (cinquième page) », telle quelle, puis ce qu'elle fixe ; la réponse en
+  tête de la question 23, A « retenu », B « non retenu », la troisième lecture « non retenue » ; les renvois des
+  questions 19 et V.
+- Spec : § 0 (tableau), § 2.3 (le ⋮ de la fiche : « Ouvrir avec » seul), § 3.2 (un seul point d'entrée retenu, B et la
+  troisième lecture non retenues, le nom), § 6 (titre de P41.9 ; P41.9.3 : « Partager » retiré du point central et de la
+  fiche, critères sur les images retenues).
+- `index.html` : les quatre écrans de la réponse 19 passent de « Proposé · réponse 19, à valider » à « Retenu · 23 A » ;
+  en-têtes des écrans 5 et 6, encadré de l'écran 5 et légende de `a4-3a` accordés. Aucune image ne change.
+
+Corrigé : au tour 10, en remettant en forme la spec, trois éléments de liste s'étaient collés au paragraphe d'avant
+(« Délai » et « Messages » au § 4.3, la décision 7 au § 8). Ils sont de nouveau séparés ; les mots sont les mêmes (seuls
+les blancs changent, vérifié en comparant les deux textes sans blancs).
+
+Contrôles :
+- `python3 tools/sans-reseau/fonds.py && node tools/sans-reseau/apercus.cjs` : les 80 images sont identiques à l'octet
+  près à celles du tour 10 ; la page charge ses 23 fonds sans erreur ; `gen/build.sh` (outil de la session) refait la
+  page à l'identique.
+- Plus aucun « à valider » dans `index.html` ; la capture de l'écran 5 relue (étiquette « Retenu · 23 A »).
+- Rien de privé ; `.conception-privee` gardé ; ni `version.properties`, ni le code de l'application, ni le journal, le
+  plan ou les décisions. Commit marqué `[skip ci]` à la demande de la session maître (documents seuls).
+
+Plus aucune question n'est ouverte. Non vérifié, comme au § 19 : la place des deux icônes de `n12-1g`, calculée d'après
+le code.
+
+Conception prête, choix reçus

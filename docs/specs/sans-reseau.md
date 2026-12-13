@@ -15,7 +15,7 @@
 | Proposition | Ce que fait ToolMap | Autorisation | Effort |
 |---|---|---|---|
 | **A4** (P41.10) | Une position reçue (SMS, message, lien de carte, texte) s'ouvre dans ToolMap : « Partager », « Ouvrir avec » un lien `geo:`, menu d'un texte sélectionné, et « Recherche » qui lit une phrase. Fiche du point reçu : « Aller vers ce point », « Enregistrer comme waypoint » (fenêtre remplie). Retenu le 2026-12-09 : 1 A, 2 A, 3 A, 16 A. | aucune | petit |
-| **N12 simple** (P41.9) | « Partager ma position », dans le menu de la boîte des coordonnées (note de la question 6 ; réponse 19 du 2026-12-12, lecture à valider, question 23 ; « Ma position par SMS » jusque-là) : ToolMap écrit le message, **le lien de la page seul** (70 caractères, note de la question 17) ; l'application SMS du téléphone l'envoie à des contacts choisis, ou une autre application (partage d'Android). Retenu le 2026-12-09 : 4 A, 5 A, 8 B, 9 B ; le 2026-12-12 : 18 A. | aucune | petit |
+| **N12 simple** (P41.9) | « Partager ma position », dans le menu de la boîte des coordonnées (note de la question 6 ; réponse 19 du 2026-12-12, lue par la question 23 : A, un seul point d'entrée ; « Ma position par SMS » jusque-là) : ToolMap écrit le message, **le lien de la page seul** (70 caractères, note de la question 17) ; l'application SMS du téléphone l'envoie à des contacts choisis, ou une autre application (partage d'Android). Retenu le 2026-12-09 : 4 A, 5 A, 8 B, 9 B ; le 2026-12-12 : 18 A. | aucune | petit |
 | ~~N12 automatique~~ | « Secours par SMS » d'un groupe : **non retenu** le 2026-12-09 (question 7, C). | — | — |
 | **Alerte par SMS** (P41.9) | L'alerte au groupe part aussi par SMS, tout de suite, même si le serveur répond, vers des **contacts choisis** du téléphone, en clair, puis sa fin (question 10, A, et réponse du 2026-12-09 : « aux contacts choisis ») ; pendant l'alerte, une nouvelle position par SMS si l'on a bougé de plus de 100 m, au plus toutes les 15 min (question 22, A, 2026-12-12). Réglage éteint par défaut. | SMS (bloquée par défaut depuis Android 15 pour un APK installé à la main) | petit |
 | **I1** (P41.11) | Une petite radio LoRa **MeshCore** (question 11, C), reliée en Bluetooth, porte les positions du groupe à quelques kilomètres sans aucun réseau ; au-delà de la portée directe, il faut un **relais fixe** (§ 4). Retenu le 2026-12-12 : les positions automatiques sans relais, l'alerte par les relais (question 21, A) ; pour essayer, deux T1000-E sans relais (question 20, A). | Bluetooth (« Appareils à proximité ») | gros |
@@ -151,9 +151,9 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
   « relief »), extrait du texte, distance et cap depuis ma position (« 112,0 km », « cap 211° SW », dans les unités de
   Réglages ▸ Unités, comme la fiche d'un waypoint), « Aller vers ce point » (le même guidage que pour un waypoint),
   « Enregistrer comme waypoint » (ouvre « Nouveau waypoint » rempli : nom tiré du texte, altitude, le texte en
-  description), « Copier les coordonnées » ; ⋮ : Partager (question 23 : retiré avec la lecture A, « Partager ce point »
-  avec la B), Ouvrir avec une autre application (`PointLinks.geo`). Glisser la fiche vers le bas retire le repère. Le
-  repère provisoire est un disque sarcelle cerclé de blanc avec un halo clair (pas encore un waypoint).
+  description), « Copier les coordonnées » ; ⋮ : Ouvrir avec une autre application (`PointLinks.geo`) ; pas de
+  « Partager » (question 23, A : un seul point d'entrée, « Partager ma position »). Glisser la fiche vers le bas retire
+  le repère. Le repère provisoire est un disque sarcelle cerclé de blanc avec un halo clair (pas encore un waypoint).
 - **Plusieurs positions** : liste numérotée comme les repères de la carte ; un appui ouvre la fiche du point ; « Tout
   enregistrer » crée un waypoint par position, nommé par son étiquette (`img/a4-4a.png` ; question 3, choix du
   2026-12-09 : A).
@@ -208,18 +208,20 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
   sa taille d'aujourd'hui (`img/n12-1f.png` ; aujourd'hui `img/actuel-pastille-coordonnees.png`) : même icône de
   partage, mêmes marges, même police et mêmes couleurs (`PositionMenu`, `MapInfoBoxes.kt`). La ligne ouvre l'écran
   « Partager ma position » avec la position du **GPS**, pas le centre de la carte qu'affiche la boîte ; « Copier les
-  coordonnées » copie toujours le centre de la carte. **Lecture dessinée, à valider** (question 23, A, recommandée) : un
-  seul point d'entrée ; « Partager » quitte aussi le menu du point central (`CenterQuickMenu.kt`), où « Copier » et
-  « Ouvrir avec » se partagent la rangée (`img/n12-1g.png`) : on ne partage plus un point de la carte, seulement sa
-  position. Autre lecture (question 23, B) : « Partager » du point central reste et ouvre le même écran pour le point
-  touché (« Partager ce point » : ses coordonnées, dans un lien de 52 caractères sans altitude, heure ni précision ;
-  écran à dessiner). Le panneau « Positionnement » (le menu « position ») ne change pas
-  (`img/actuel-positionnement.png`). La carte « Serveur injoignable » dit où trouver l'envoi (question 18, A, retenue le
-  2026-12-12 ; § 3.4). Non retenus : la ligne du panneau (`img/n12-1.png`), les deux « Partager » qui envoyaient le
-  message (`img/n12-1b.png`), et les réponses proposées à la question 19 (A, inchangés,
+  coordonnées » copie toujours le centre de la carte. **Un seul point d'entrée** (question 23, A, retenue le
+  2026-12-12) : « Partager » quitte aussi le menu du point central (`CenterQuickMenu.kt`), où « Copier » et « Ouvrir
+  avec » se partagent la rangée (`img/n12-1g.png`) : on ne partage plus un point de la carte, seulement sa position. La
+  fiche d'une position reçue n'a pas de « Partager » non plus (§ 2.3). Non retenues (question 23) : la lecture B, où
+  « Partager » du point central restait et ouvrait le même écran pour le point touché (« Partager ce point », écran non
+  dessiné), et la troisième, l'envoi rangé dans l'écran du partage avec le groupe. « Partager ma position » reste aussi
+  le nom de la ligne du partage avec le groupe (écran « Partage de position », chaîne `share_sharing`) : c'était dit
+  dans la question 23, aucun changement n'est proposé. Le panneau « Positionnement » (le menu « position ») ne change
+  pas (`img/actuel-positionnement.png`). La carte « Serveur injoignable » dit où trouver l'envoi (question 18, A,
+  retenue le 2026-12-12 ; § 3.4). Non retenus : la ligne du panneau (`img/n12-1.png`), les deux « Partager » qui
+  envoyaient le message (`img/n12-1b.png`), et les réponses proposées à la question 19 (A, inchangés,
   `img/actuel-partage-android.png` ; B, le lien du point seul, `img/n12-1e.png` ; C, « Ma position par SMS » à la place
   de « Partager cette position », `img/n12-1d.png`).
-- **Écran « Partager ma position »** (`img/n12-2b.png`, lecture de la réponse 19, à valider ; « Ma position par SMS »,
+- **Écran « Partager ma position »** (`img/n12-2b.png`, retenu le 2026-12-12, question 23, A ; « Ma position par SMS »,
   validé le 2026-12-12 : `img/n12-2.png` ; proposé le 2026-12-08 : `img/n12-2-avant.png`) : la position du moment
   (« 45.09210, 6.07030 », « ± 5 m · alt. 1824 m · GPS + baromètre · il y a 20 s ») ; le message tel qu'il partira, **le
   lien seul**, avec « Position, altitude, précision et heure sont dans le lien : le destinataire le touche pour les
@@ -548,10 +550,11 @@ wiki de Seeed ; quelques pages seulement par les extraits du moteur de recherche
 
   Par les relais (l'alerte, sa fin et « Envoyer par les relais » en A), le « flood » va ensuite de relais en relais,
   sans limite fixée par l'expéditeur (64 sauts au plus), sauf portée (« scope ») réglée sur la radio et reconnue par les
-  relais. - **Délai** : un relais attend au hasard jusqu'à 2,5 fois le temps d'antenne avant de répéter
-  (`getRetransmitDelay`) : au plus 2,2 s par relais en CR 4/5 (3,2 s en CR 4/8), plus le temps de lire la file de la
-  radio. - **Messages** : 165 octets de données au plus, soit environ 120 octets de texte une fois la trame `MSG`
-  scellée (44 octets de plus que le texte) ; moins avec des accents (2 octets en UTF-8).
+  relais.
+- **Délai** : un relais attend au hasard jusqu'à 2,5 fois le temps d'antenne avant de répéter (`getRetransmitDelay`) :
+  au plus 2,2 s par relais en CR 4/5 (3,2 s en CR 4/8), plus le temps de lire la file de la radio.
+- **Messages** : 165 octets de données au plus, soit environ 120 octets de texte une fois la trame `MSG` scellée (44
+  octets de plus que le texte) ; moins avec des accents (2 octets en UTF-8).
 
 ### 4.4 Relais et terrain (question 21)
 
@@ -697,13 +700,13 @@ du code, plus tard, sur ordre de la session maître.
 | P41.10.5 | Fiche du point reçu (1 A), plusieurs positions (3 A), aucune position, lien raccourci | rendus Robolectric conformes aux aperçus validés ; captures de l'émulateur à côté des aperçus |
 
 **P41.9 — ma position par SMS** (choix du 2026-12-09 : 4 A, 5 A, notes 6 et 17, 7 C, 8 B, 9 B, 10 A aux contacts
-choisis ; du 2026-12-12 : 18 A, 22 A, note 19, lecture à valider, question 23)
+choisis ; du 2026-12-12 : 18 A, 22 A, note 19 lue par la question 23 : A)
 
 | Tâche | Contenu | Critères d'acceptation |
 |---|---|---|
 | P41.9.1 | `SmsText` (`:core`) : table GSM 03.38, compte des unités et des SMS, le lien seul (forme A) | longueurs identiques à `tools/sans-reseau/longueurs.py` sur ses cas (70 et 76 unités) ; champs vides et omis justes ; aucun caractère hors table dans un message produit (test sur des positions tirées au hasard) |
 | P41.9.2 | Page `p` (GitHub Pages), lien `toolmap://p?d=…`, proposition « Ouvrir par défaut » (5 A) | test Playwright de la page : fragment lu, aucune requête ne contient la position (journal réseau), boutons `geo:` et `intent://` justes ; émulateur : `am start -d "toolmap://p?d=45.09210,6.07030,1824,5,1796736720"` ouvre la fiche (altitude, heure, précision) |
-| P41.9.3 | Version simple : ligne « Partager ma position » du menu de la boîte des coordonnées (notes 6 et 19), écran « Partager ma position » (SMS et « Autre application »), sélecteur de contacts, destinataires récents ; selon la question 23, « Partager » retiré du menu du point central (A) ou ouvrant l'écran pour le point (B) | émulateur : « Ouvrir l'application SMS » ouvre la messagerie avec le lien (capture) ; « Autre application » ouvre le partage d'Android avec le même lien ; aucune autorisation demandée ; rendus conformes aux images validées (lecture A : `img/n12-1f.png`, `img/n12-1g.png`, `img/n12-2b.png`, `img/n12-1h.png`) |
+| P41.9.3 | Version simple : ligne « Partager ma position » du menu de la boîte des coordonnées (notes 6 et 19), écran « Partager ma position » (SMS et « Autre application »), sélecteur de contacts, destinataires récents ; « Partager » retiré du menu du point central et de la fiche d'une position reçue (question 23, A) | émulateur : « Ouvrir l'application SMS » ouvre la messagerie avec le lien (capture) ; « Autre application » ouvre le partage d'Android avec le même lien ; aucune autorisation demandée ; rendus conformes aux images retenues (question 23, A : `img/n12-1f.png`, `img/n12-1g.png`, `img/n12-2b.png`, `img/n12-1h.png`) |
 | P41.9.4 | Carte « Serveur injoignable » du partage (question 18, A) | rendu conforme à `img/n12-7e.png` ; tests de `ShareService` : la carte paraît après N minutes sans serveur et disparaît quand il répond |
 | P41.9.5 | Alerte par SMS aux contacts choisis (question 10, A ; § 3.4) : réglage « Alerte au groupe aussi par SMS », contacts par le sélecteur d'Android, autorisation `SEND_SMS` et déblocage d'Android 15+, envoi par `SmsManager` depuis le service du partage, lettres ramenées à l'alphabet GSM, attente du réseau mobile, lignes de la feuille, de la carte et de la fenêtre d'annulation ; pendant l'alerte, une nouvelle position par SMS si l'on a bougé de plus de 100 m (question 22, A) | tests JVM : textes et longueurs identiques à `tools/sans-reseau/longueurs.py` (87, 128, 106 et 21 unités au cas courant), une seule position en attente, une nouvelle position seulement après 100 m, au plus toutes les 15 min, pendant 8 h au plus, aucun caractère hors de l'alphabet GSM dans un SMS produit, une alerte annulée avant l'envoi n'envoie rien, et après un envoi en partie refusé, sa fin ne part qu'aux contacts qui l'ont reçue ; émulateur : alerte avec le réglage allumé, un SMS par contact choisi dans le journal du modem (`adb emu`), aucun SMS réglage éteint ; aucune autorisation demandée tant que l'interrupteur reste éteint ; rendus conformes aux images, dessinées pour 22 A : `img/n12-8.png`, `img/n12-8a.png`, `img/n12-8b.png`, `img/n12-8c.png`, `img/n12-8e.png`, `img/n12-8f.png`, les états `img/n12-8-sans-contact.png`, `img/n12-8e-attente.png`, `img/n12-8e-echec.png`, `img/n12-8f-attente.png`, `img/n12-8f-echec.png`, chez le contact `img/n12-8d.png` et, en thème sombre, les six `img/n12-8*-sombre.png` |
 
@@ -761,9 +764,9 @@ choisis ; du 2026-12-12 : 18 A, 22 A, note 19, lecture à valider, question 23)
 6. **Radios LoRa : ToolMap parle lui-même aux radios MeshCore** (protocole compagnon, licence MIT) en Bluetooth, avec
    son propre codec ; un canal « ToolMap » tiré de la clé du groupe ; la trame scellée du groupe dans des données de
    canal (`GRP_DATA`), la couche AES-GCM du groupe gardée ; positions automatiques sans relais, alerte par les relais
-   (question 21, A) ; type de données inscrit chez MeshCore. 7. **Association d'un appareil Bluetooth par
-   `CompanionDeviceManager`** : liste du système, pas d'autorisation de localisation, connexion tenue en arrière-plan
-   par le service du partage.
+   (question 21, A) ; type de données inscrit chez MeshCore.
+7. **Association d'un appareil Bluetooth par `CompanionDeviceManager`** : liste du système, pas d'autorisation de
+   localisation, connexion tenue en arrière-plan par le service du partage.
 
 ## 9. Sources
 
