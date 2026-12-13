@@ -210,6 +210,14 @@ class MapViewModel
             }
         }
 
+        /** The settings of the data layer [id] (P41.12, P41.13): the defaults leave nothing in the stack. */
+        fun setDataParams(
+            id: String,
+            params: DataParams,
+        ) = mutableState.update { state ->
+            state.withStack(state.stack.update(id) { it.copy(dataParams = params.encode()) })
+        }
+
         fun removeLayer(id: String) = mutableState.update { it.withStack(it.stack.remove(id)) }
 
         /** Puts back a stack taken before a change: « Annuler » of « Carte affichée » (P29.6). */

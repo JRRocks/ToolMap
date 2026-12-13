@@ -20,6 +20,24 @@
 
 ---
 
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.2] « Zones affichées » : la ligne de la fiche du calque et son panneau
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `9dcea2b` (fiche d'une zone). Commit de cette entrée (fin de P41.13.2).
+- **Objectif** : régler ce que montre le calque des zones de quiétude, comme les aperçus 08-fiche-calque-quietude et 08-zones-affichees : mois, pratiques, alerte ; légende et source ; crédit complet dans « Plus ▸ Détails ».
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - Fiche du calque : ligne « Zones affichées » (pictogramme « pets ») au-dessus de « Conditions d'affichage », « Toutes les pratiques · décembre · alerte éteinte » puis « Données Biodiv'Sports du <date> » (date de la case sous le centre de la carte) ; elle ouvre le panneau.
+  - `QuietSettingsPanel` (page `MapsPage.DATA`, en bas de la carte comme « Conditions d'affichage », retour à la fiche par ✕ ou Retour) : « Mois » (« Décembre (ce mois-ci) » et les douze mois ; le mois en cours n'est pas gardé, il suit le calendrier), « Pratiques » (« Toutes », puis les pratiques de Biodiv'Sports), « Alerte à l'entrée d'une zone » (interrupteur gardé dans les réglages du calque ; l'alerte elle-même : P41.13.5), légende (en vigueur, autre saison, règle) et source. Les réglages vont dans `LayerConfig.dataParams` (`MapViewModel.setDataParams`) : la carte se redessine, le favori devient modifié.
+  - « Plus ▸ Détails » d'un calque de zones : le crédit complet de la spec § 5.5, avec la date des données.
+  - `MapScreen` : la fiche d'une zone et le panneau sortis dans leurs propres composables (`QuietZoneTaps`, `DataSettingsLayer`), la fonction dépassant sinon la taille d'une méthode JVM.
+- **Écarts (dans le rapport)** : la source du panneau et de « Détails » ne parle pas des réserves de l'INPN (« et réserves de l'INPN », « Réserves et arrêtés de protection : INPN (PatriNat), Licence Ouverte 2.0. ») : ToolMap ne les télécharge pas (spec § 5.1 : complément possible, non vérifié). « Forcer la mise à jour » d'un calque de données reste celui des cartes : le nouveau téléchargement des zones vient avec P41.13.3.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew :app:testDebugUnitTest --tests '*QuietSettingsPanelTest*' --tests '*QuietZoneSheetTest*'` vert (réglages d'office, légende et source, résumé de la ligne ; une pratique, un autre mois, « Toutes », retour au mois en cours non gardé). `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (BUILD SUCCESSFUL, 0.4.504).
+- **Problèmes / dette technique** : la date de la ligne est celle de la case sous le centre de la carte, pas la plus ancienne de l'écran (la fiche du calque ne connaît pas le cadre de la carte).
+- **Prochaine étape recommandée** : P41.13.3 (zones avec « Enregistrer une zone », mise à jour), puis P41.13.4.
+
+---
+
 ## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.2] Fiche d'une zone de quiétude
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `c49a2c7` (zones dessinées). Commit de cette entrée (deuxième partie de P41.13.2).
 - **Objectif** : un appui sur une zone dessinée ouvre sa fiche, comme les aperçus 08-fiche-zone et 08-fiche-zone-menu.

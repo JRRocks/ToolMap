@@ -65,7 +65,7 @@ import javax.inject.Inject
  * The panel of the map screen that is open (`NONE` = only the map). `CONDITIONS` is the « Conditions d'affichage »
  * panel of the layer [MapsViewModel.conditionsLayer] (P20).
  */
-enum class MapsPage { NONE, ROOT, SAVE_AREA, CONDITIONS }
+enum class MapsPage { NONE, ROOT, SAVE_AREA, CONDITIONS, DATA }
 
 /**
  * What the panel `ROOT` shows (P34): the list of the maps ([layerId] `null`, [page] `MAIN`), the « Hors ligne » page,
@@ -347,6 +347,16 @@ class MapsViewModel
             mutableConditionsLayer.value = layerId
             mutableView.value = RootView(layerId)
             open(MapsPage.CONDITIONS)
+        }
+
+        /**
+         * Opens the settings of a data layer (« Zones affichées », P41.13.2; « Réseau affiché », P41.12.5): a panel at the
+         * bottom of the map like the conditions; closed, back to the sheet of the layer.
+         */
+        fun openDataSettings(layerId: String) {
+            mutableConditionsLayer.value = layerId
+            mutableView.value = RootView(layerId)
+            open(MapsPage.DATA)
         }
 
         /** Closes the conditions: back to the maps panel, at the sheet of the layer (P34). */

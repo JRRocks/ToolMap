@@ -103,6 +103,7 @@ import fr.toolmap.core.alert.AlertGeoJson
 import fr.toolmap.core.altitude.AltitudeSource
 import fr.toolmap.core.datalayer.DataLayers
 import fr.toolmap.core.datalayer.DataLegend
+import fr.toolmap.core.datalayer.DataParams
 import fr.toolmap.core.datalayer.DataSet
 import fr.toolmap.core.datalayer.LonLatBox
 import fr.toolmap.core.datalayer.NetworkParams
@@ -130,6 +131,7 @@ import fr.toolmap.core.print.PrintViewport
 import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.core.problem.catchReported
+import fr.toolmap.core.quiet.QuietPractice
 import fr.toolmap.core.quiet.QuietZone
 import fr.toolmap.core.record.PositionTrail
 import fr.toolmap.core.record.RecorderProfile
@@ -159,6 +161,7 @@ import fr.toolmap.data.tracks.SavedSketch
 import fr.toolmap.data.tracks.TrackSelection
 import fr.toolmap.datalayers.LegendFacts
 import fr.toolmap.datalayers.LegendPanel
+import fr.toolmap.datalayers.QuietSettingsPanel
 import fr.toolmap.datalayers.QuietZoneFacts
 import fr.toolmap.datalayers.QuietZoneSheet
 import fr.toolmap.datalayers.simOperator
@@ -398,6 +401,9 @@ fun MapScreen(
     var saveAreaPanelHeight by remember { mutableIntStateOf(0) }
     val conditionsLayerId by maps.conditionsLayer.collectAsStateWithLifecycle()
     val conditionsLayer = conditionsLayerId?.let { state.stack[it] }?.takeIf { mapsPage == MapsPage.CONDITIONS }
+    // The settings of a data layer (« Zones affichées », P41.13.2), at the bottom of the map like the conditions.
+    val dataLayer = conditionsLayerId?.let { state.stack[it] }?.takeIf { mapsPage == MapsPage.DATA }
+    var dataPanelHeight by remember { mutableIntStateOf(0) }
     var conditionsPanelHeight by remember { mutableIntStateOf(0) }
     // The « Légende » panel of the data layers (P41.12, spec § 3.6): opened by its pill under the boxes.
     var legendOpen by rememberSaveable { mutableStateOf(false) }
@@ -464,6 +470,10 @@ fun MapScreen(
                 with(density) { conditionsPanelHeight.toDp() }
             }
 
+            dataLayer != null -> {
+                with(density) { dataPanelHeight.toDp() }
+            }
+
             legendOpen -> {
                 with(density) { legendPanelHeight.toDp() }
             }
@@ -505,22 +515,8 @@ fun MapScreen(
         if (quietShown) controller.visibleArea()?.let { vm.refreshQuietZones(it.toBox()) }
     }
     // A tap on a quiet zone opens its sheet (spec § 3.4, § 5.3), with the settings of the top quiet layer.
-    var tappedZone by remember { mutableStateOf<Pair<QuietZone, QuietZoneFacts>?>(null) }
     val quietParams = legendSections.firstOrNull { it.dataSet == DataSet.QUIET_ZONES }?.params
-    SideEffect {
-        controller.onDataTap = { lat, lon ->
-            if (quietParams != null) {
-                scope.launch {
-                    val zone = vm.quietZoneAt(lat, lon, quietParams) ?: return@launch
-                    val (names, time) = vm.quietFacts(lat, lon)
-                    val from = navPosition?.let { it.lat to it.lon } ?: controller.lastPosition()
-                    val month = QuietParams.month(quietParams) ?: LocalDate.now().monthValue
-                    val day = time?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() }
-                    tappedZone = zone to QuietZoneFacts(month, names, day, from)
-                }
-            }
-        }
-    }
+    QuietZoneTaps(controller, vm, quietParams) { navPosition?.let { it.lat to it.lon } ?: controller.lastPosition() }
 
     // The style is rebuilt incrementally from the layer stack whenever the stack or the catalogue changes.
     // The night mode darkens the maps alone (F14): the tracks, the waypoints and the menus keep their colours.
@@ -830,7 +826,7 @@ fun MapScreen(
     }
     BackHandler(enabled = mapsPage == MapsPage.SAVE_AREA) { maps.close() }
     // Back from the conditions comes back to the maps panel, the line of the layer still unfolded (P29.3).
-    BackHandler(enabled = mapsPage == MapsPage.CONDITIONS) { maps.closeConditions() }
+    BackHandler(enabled = mapsPage == MapsPage.CONDITIONS || mapsPage == MapsPage.DATA) { maps.closeConditions() }
     BackHandler(enabled = legendOpen) { legendOpen = false }
     SideEffect {
         maps.thumbnails.around =
@@ -1343,7 +1339,7 @@ fun MapScreen(
             appSettings.confirmExit && !exitAsked && !showMenu && !showPositioning && !showTracks && !showSketches &&
                 !sketchUi.active &&
                 !printUi.active && mapsPage != MapsPage.SAVE_AREA && mapsPage != MapsPage.ROOT &&
-                mapsPage != MapsPage.CONDITIONS && !locked &&
+                mapsPage != MapsPage.CONDITIONS && mapsPage != MapsPage.DATA && !locked &&
                 !chromeHidden &&
                 !drawUi.active && !measureUi.active,
     ) { exitAsked = true }
@@ -2222,21 +2218,6 @@ fun MapScreen(
                         ).onSizeChanged { saveAreaPanelHeight = it.height },
             )
         }
-        tappedZone?.let { (zone, facts) ->
-            QuietZoneSheet(
-                zone = zone,
-                facts = facts,
-                onOpenPage = { page ->
-                    try {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(page)))
-                    } catch (e: ActivityNotFoundException) {
-                        // No browser on the phone: the menu does nothing.
-                        Problems.expected("donnees.quietude.page", e)
-                    }
-                },
-                onDismiss = { tappedZone = null },
-            )
-        }
         if (legendOpen && conditionsLayer == null && mapsPage != MapsPage.SAVE_AREA) {
             val favorites by vm.favorites.collectAsStateWithLifecycle()
             val sim = remember { NetworkParams.operatorOfSim(simOperator(context)) }
@@ -2260,6 +2241,9 @@ fun MapScreen(
                             WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
                         ).onSizeChanged { legendPanelHeight = it.height },
             )
+        }
+        dataLayer?.let { layer ->
+            DataSettingsLayer(layer, vm, maps, state.camera, quietGeneration) { dataPanelHeight = it }
         }
         conditionsLayer?.let { layer ->
             ConditionsPanelLayer(
@@ -2840,3 +2824,74 @@ private const val METERS_PER_DEGREE_OF_LATITUDE = 111_320.0
 
 /** The screen as a rectangle of the index of the data layers. */
 private fun ZoneShape.Rectangle.toBox() = LonLatBox(west, south, east, north)
+
+/**
+ * A tap on a quiet zone drawn with the settings [params] of the top quiet layer opens its sheet (P41.13.2, spec § 3.4,
+ * § 5.3); [from] gives the position of the user, when known.
+ */
+@Composable
+private fun QuietZoneTaps(
+    controller: MapController,
+    vm: MapViewModel,
+    params: DataParams?,
+    from: () -> Pair<Double, Double>?,
+) {
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var tapped by remember { mutableStateOf<Pair<QuietZone, QuietZoneFacts>?>(null) }
+    SideEffect {
+        controller.onDataTap = { lat, lon ->
+            if (params != null) {
+                scope.launch {
+                    val zone = vm.quietZoneAt(lat, lon, params) ?: return@launch
+                    val (names, time) = vm.quietFacts(lat, lon)
+                    val month = QuietParams.month(params) ?: LocalDate.now().monthValue
+                    val day = time?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() }
+                    tapped = zone to QuietZoneFacts(month, names, day, from())
+                }
+            }
+        }
+    }
+    tapped?.let { (zone, facts) ->
+        QuietZoneSheet(
+            zone = zone,
+            facts = facts,
+            onOpenPage = { page ->
+                try {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(page)))
+                } catch (e: ActivityNotFoundException) {
+                    // No browser on the phone: the menu does nothing.
+                    Problems.expected("donnees.quietude.page", e)
+                }
+            },
+            onDismiss = { tapped = null },
+        )
+    }
+}
+
+/** « Zones affichées » of a quiet zones [layer] (P41.13.2, aperçu 08-zones-affichees), at the bottom of the map. */
+@Composable
+private fun BoxScope.DataSettingsLayer(
+    layer: LayerConfig,
+    vm: MapViewModel,
+    maps: MapsViewModel,
+    camera: CameraState,
+    generation: Long,
+    onHeight: (Int) -> Unit,
+) {
+    var facts by remember { mutableStateOf<Pair<Map<Int, String>, Long?>>(emptyMap<Int, String>() to null) }
+    LaunchedEffect(generation, camera) { facts = vm.quietFacts(camera.lat, camera.lon) }
+    QuietSettingsPanel(
+        params = DataParams.parse(layer.dataParams),
+        practices = facts.first.map { (id, name) -> QuietPractice(id, name) },
+        dataDate = facts.second?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() },
+        onParams = { vm.setDataParams(layer.id, it) },
+        onClose = maps::closeConditions,
+        modifier =
+            Modifier
+                .align(Alignment.BottomCenter)
+                .windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                ).onSizeChanged { onHeight(it.height) },
+    )
+}

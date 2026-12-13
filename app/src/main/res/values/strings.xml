@@ -2582,5 +2582,19 @@
   <string name="quiet_zone_updated">Mise à jour le %1$s</string>
   <string name="quiet_zone_page">Page de la zone</string>
   <string name="quiet_zone_current_month">%1$s, le mois affiché</string>
+  <string name="quiet_settings_title">Zones affichées</string>
+  <string name="quiet_settings_subtitle">Zones de quiétude de la faune</string>
+  <string name="quiet_settings_month">Mois</string>
+  <string name="quiet_settings_this_month">%1$s (ce mois-ci)</string>
+  <string name="quiet_settings_practices">Pratiques</string>
+  <string name="quiet_settings_all">Toutes</string>
+  <string name="quiet_settings_all_practices">Toutes les pratiques</string>
+  <string name="quiet_settings_alert">Alerte à l\'entrée d\'une zone</string>
+  <string name="quiet_settings_alert_sound">Vibration et son : Réglages ▸ Alertes</string>
+  <string name="quiet_settings_alert_on">alerte allumée</string>
+  <string name="quiet_settings_alert_off">alerte éteinte</string>
+  <string name="quiet_settings_source">Données Biodiv\'Sports du %1$s (LPO Auvergne-Rhône-Alpes) ; enregistrées avec les zones hors ligne.</string>
+  <string name="quiet_details_credit">Zones de quiétude : Biodiv\'Sports (biodiv-sports.fr), dispositif animé par la LPO Auvergne-Rhône-Alpes et ses partenaires ; zones saisies par les structures qui les gèrent. Données du %1$s.</string>
+  <string name="quiet_details_credit_undated">Zones de quiétude : Biodiv\'Sports (biodiv-sports.fr), dispositif animé par la LPO Auvergne-Rhône-Alpes et ses partenaires ; zones saisies par les structures qui les gèrent.</string>
   <string name="quiet_source">Données Biodiv\'Sports du %1$s</string>
 </resources>

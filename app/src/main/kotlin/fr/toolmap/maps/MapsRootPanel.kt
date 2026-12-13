@@ -34,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -58,6 +59,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.toolmap.R
+import fr.toolmap.core.datalayer.DataLayers
+import fr.toolmap.core.datalayer.DataParams
+import fr.toolmap.core.datalayer.DataSet
 import fr.toolmap.core.layers.FavoriteChange
 import fr.toolmap.core.layers.FavoriteChanges
 import fr.toolmap.core.layers.Favorites
@@ -66,18 +70,26 @@ import fr.toolmap.core.layers.LayerElevation
 import fr.toolmap.core.layers.LayerField
 import fr.toolmap.core.layers.LayerZoom
 import fr.toolmap.core.layers.Workspace
+import fr.toolmap.core.quiet.QuietPractice
 import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.state.WorkState
+import fr.toolmap.datalayers.DataLayerIcons
+import fr.toolmap.datalayers.date
+import fr.toolmap.datalayers.quietSummary
 import fr.toolmap.map.BarPanel
 import fr.toolmap.map.MapViewModel
 import fr.toolmap.map.MenuIcons
+import fr.toolmap.map.MenuRow
 import fr.toolmap.map.PANEL_INSET
 import fr.toolmap.map.PanelBand
 import fr.toolmap.map.PanelCaption
+import fr.toolmap.map.PanelChevron
 import fr.toolmap.ui.theme.AlertDialog
 import fr.toolmap.ui.theme.FilledTonalButton
 import fr.toolmap.ui.theme.TextButton
 import fr.toolmap.ui.theme.toolMap
+import java.time.Instant
+import java.time.ZoneId
 
 /** What the root panel can ask the map screen to do (screens it cannot open itself). */
 class MapsRootActions(
@@ -420,6 +432,7 @@ private fun LayerSheetContent(
     var details by remember(layer.id) { mutableStateOf(false) }
     val forced by maps.forced.collectAsStateWithLifecycle()
     val isForced = layer.sourceId in forced
+    val dataSet = source?.let(DataLayers::dataSetOf)
     LayerSheet(
         layer = layer,
         name = name,
@@ -444,9 +457,24 @@ private fun LayerSheetContent(
                 // The layer gone, the panel comes back to the list.
                 onRemove = { vm.removeLayer(layer.id) },
             ),
+        dataRow =
+            if (dataSet == DataSet.QUIET_ZONES) {
+                { QuietZonesRow(layer, vm) { maps.openDataSettings(layer.id) } }
+            } else {
+                null
+            },
     )
     if (typing) AdjustDialog(Adjust.OPACITY, layer, vm) { typing = false }
-    if (details) DetailsDialog(layer, source, maps, isForced) { details = false }
+    if (details) {
+        DetailsDialog(
+            layer,
+            source,
+            maps,
+            isForced,
+            onDismiss = { details = false },
+            extra = { if (dataSet == DataSet.QUIET_ZONES) QuietCredit(vm) },
+        )
+    }
 }
 
 /**
@@ -810,5 +838,44 @@ private fun SaveFavoriteDialog(
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+/**
+ * « Zones affichées » on the sheet of a quiet zones layer (aperçu 08-fiche-calque-quietude): what it shows, then the
+ * date of the data under the centre of the map (spec § 3.3, § 5.5).
+ */
+@Composable
+private fun QuietZonesRow(
+    layer: LayerConfig,
+    vm: MapViewModel,
+    onClick: () -> Unit,
+) {
+    val camera = vm.state.collectAsStateWithLifecycle().value.camera
+    val generation by vm.quietZonesVersion.collectAsStateWithLifecycle()
+    val facts by produceState<Pair<Map<Int, String>, Long?>>(emptyMap<Int, String>() to null, generation, camera) {
+        value = vm.quietFacts(camera.lat, camera.lon)
+    }
+    val practices = facts.first.map { (id, name) -> QuietPractice(id, name) }
+    val summary = quietSummary(DataParams.parse(layer.dataParams), practices)
+    val day = facts.second?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() }
+    MenuRow(
+        label = stringResource(R.string.quiet_settings_title),
+        icon = DataLayerIcons.Pets,
+        subtitle = day?.let { summary + "\n" + stringResource(R.string.quiet_source, date(it)) } ?: summary,
+        trailing = { PanelChevron() },
+        onClick = onClick,
+    )
+}
+
+/** The full credit of the quiet zones in « Plus ▸ Détails » (spec § 5.5), with the date of the data at the centre. */
+@Composable
+private fun QuietCredit(vm: MapViewModel) {
+    val camera = vm.state.collectAsStateWithLifecycle().value.camera
+    val time by produceState<Long?>(null, camera) { value = vm.quietFacts(camera.lat, camera.lon).second }
+    val day = time?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() }
+    Text(
+        day?.let { stringResource(R.string.quiet_details_credit, date(it)) }
+            ?: stringResource(R.string.quiet_details_credit_undated),
     )
 }
