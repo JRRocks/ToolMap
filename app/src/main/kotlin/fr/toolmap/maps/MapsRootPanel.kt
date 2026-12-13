@@ -558,6 +558,10 @@ internal fun changeLines(
                             LayerField.COLOURS -> {
                                 stringResource(R.string.fav_change_colours)
                             }
+
+                            LayerField.DATA -> {
+                                stringResource(R.string.fav_change_data)
+                            }
                         }
                     }
                 stringResource(R.string.fav_change_line, nameOf(change.sourceId), what.joinToString(", "))

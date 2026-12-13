@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.toolmap.R
+import fr.toolmap.core.datalayer.DataLayers
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.download.ZoomLimit
 import fr.toolmap.core.layers.BlendMode
@@ -147,7 +148,12 @@ class MapViewModel
 
         fun addLayer(sourceId: String) {
             val source = repository.find(sourceId) ?: return
-            mutableState.update { it.withStack(it.stack.add(sourceId, opacity = source.opacity / PERCENT)) }
+            mutableState.update { state ->
+                val stack = state.stack.add(sourceId, opacity = source.opacity / PERCENT)
+                // A data layer starts with the settings of its data set (P41.12: the network in « Produit »).
+                val added = stack.layers.last()
+                state.withStack(stack.update(added.id) { DataLayers.initial(it, source) })
+            }
         }
 
         fun removeLayer(id: String) = mutableState.update { it.withStack(it.stack.remove(id)) }

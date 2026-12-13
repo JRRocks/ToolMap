@@ -1,10 +1,14 @@
 package fr.toolmap.data.tiles
 
+import fr.toolmap.core.datalayer.DataLayers
+import fr.toolmap.core.datalayer.DataParams
+import fr.toolmap.core.datalayer.DataSet
 import fr.toolmap.core.elevation.DemWindow
 import fr.toolmap.core.elevation.ElevationMask
 import fr.toolmap.core.elevation.MaskRaster
 import fr.toolmap.core.layers.BlendRecipe
 import fr.toolmap.core.layers.LayerElevation
+import fr.toolmap.core.layers.StyleSources
 import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.source.LevelDef
 import fr.toolmap.core.source.TileSource
@@ -14,6 +18,8 @@ import fr.toolmap.core.tiles.TileRecipe
 import fr.toolmap.core.tiles.TileResolver
 import fr.toolmap.core.tiles.TileUrlBuilder
 import fr.toolmap.core.tiles.TileUrlException
+import fr.toolmap.data.datasets.DataTileRenderer
+import fr.toolmap.data.datasets.DataTiles
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Interceptor
@@ -61,6 +67,8 @@ class TileInterceptor(
     private val log: ((String) -> Unit)? = null,
     /** The size an image announces ([ImageBounds.of] in the app); by default nothing is known of it. */
     private val imageSize: (ByteArray) -> Pair<Int, Int>? = { null },
+    /** Draws the tiles of the data layers (P41.12, ADR-171); by default they have none. */
+    private val dataTiles: DataTileRenderer = DataTiles(),
 ) : Interceptor {
     private val rotation = ConcurrentHashMap<String, AtomicInteger>()
     private val gates = ConcurrentHashMap<String, RecentFirstGate>()
@@ -96,8 +104,9 @@ class TileInterceptor(
                 stats.record(TileOutcome.REJECTED, key.z, error = "unknown source ${key.sourceId}")
                 return reply(request, 404, "unknown source")
             }
-        BlendRecipe.parse(request.url.encodedQuery)?.let { return blended(chain, request, key, it) }
-        return layerTile(chain, request, key, source, ElevationMask.parse(request.url.query))
+        val query = request.url.encodedQuery
+        BlendRecipe.parse(query)?.let { return blended(chain, request, key, it) }
+        return layerTile(chain, request, key, source, ElevationMask.parse(query), StyleSources.dataParamsOf(query))
     }
 
     /** The tile of [source] in its elevation band [mask] (`null`: none), as a plain layer shows it. */
@@ -107,11 +116,12 @@ class TileInterceptor(
         key: TileKey,
         source: TileSource,
         mask: ElevationMask?,
+        dataParams: String? = null,
     ): Response =
         if (mask != null && !mask.isWholeAt(key.z)) {
-            masked(chain, request, key, source, mask)
+            masked(chain, request, key, source, mask, dataParams)
         } else {
-            plain(chain, request, key, source)
+            plain(chain, request, key, source, dataParams)
         }
 
     /**
@@ -132,7 +142,14 @@ class TileInterceptor(
                 chain.throwIfCanceled()
                 val source = sources.find(part.sourceId) ?: return@mapNotNull null
                 val bytes =
-                    layerTile(chain, request, key.copy(sourceId = part.sourceId), source, LayerElevation.maskOf(part))
+                    layerTile(
+                        chain,
+                        request,
+                        key.copy(sourceId = part.sourceId),
+                        source,
+                        LayerElevation.maskOf(part),
+                        part.dataParams,
+                    )
                         .use { response ->
                             if (response.isSuccessful) {
                                 response.body?.bytes()?.takeIf { it.isNotEmpty() }
@@ -165,8 +182,10 @@ class TileInterceptor(
         request: Request,
         key: TileKey,
         source: TileSource,
-    ): Response =
-        when (val recipe = resolver.resolve(source, key.z, key.x, key.y, scaling())) {
+        dataParams: String? = null,
+    ): Response {
+        DataLayers.dataSetOf(source)?.let { return dataTile(request, key, source, it, dataParams) }
+        return when (val recipe = resolver.resolve(source, key.z, key.x, key.y, scaling())) {
             TileRecipe.None -> {
                 stats.record(TileOutcome.OUT_OF_RANGE, key.z)
                 reply(request, 404, "zoom outside source levels")
@@ -180,6 +199,29 @@ class TileInterceptor(
                 compose(chain, request, key, recipe)
             }
         }
+    }
+
+    /**
+     * A tile of a data layer (P41.12, ADR-171): drawn by [dataTiles] from the data on the device, in or out of the
+     * offline mode, never stored. Nothing to draw: no tile (the map under it shows through).
+     */
+    private fun dataTile(
+        request: Request,
+        key: TileKey,
+        source: TileSource,
+        set: DataSet,
+        dataParams: String?,
+    ): Response {
+        if (source.levelFor(key.z) == null) {
+            stats.record(TileOutcome.OUT_OF_RANGE, key.z)
+            return reply(request, HTTP_NOT_FOUND, "zoom outside source levels")
+        }
+        val image =
+            dataTiles.render(set, key.z, key.x, key.y, DataParams.parse(dataParams))
+                ?: return reply(request, HTTP_NOT_FOUND, "no data here")
+        stats.record(TileOutcome.COMPOSED, key.z)
+        return ok(request, image, COMPOSED_CONTENT_TYPE)
+    }
 
     /**
      * A tile of a layer drawn in an elevation band (P20). The elevation tile under it (`terrarium`, at most zoom
@@ -193,9 +235,10 @@ class TileInterceptor(
         key: TileKey,
         source: TileSource,
         mask: ElevationMask,
+        dataParams: String? = null,
     ): Response {
         val start = System.nanoTime()
-        val demSource = sources.find(demSourceId) ?: return plain(chain, request, key, source)
+        val demSource = sources.find(demSourceId) ?: return plain(chain, request, key, source, dataParams)
         val window = DemWindow.of(key.z, key.x, key.y)
         var failure: Response? = null
         val dem =
@@ -227,7 +270,7 @@ class TileInterceptor(
             return reply(request, HTTP_NOT_FOUND, "outside the elevation band")
         }
         chain.throwIfCanceled()
-        val tile = plain(chain, request, key, source)
+        val tile = plain(chain, request, key, source, dataParams)
         if (coverage == ElevationMask.Coverage.ALL || !tile.isSuccessful) {
             log?.invoke(
                 "mask z=${key.z} coverage=${coverage.name.lowercase()} total_ms=${millis(System.nanoTime() - start)}",

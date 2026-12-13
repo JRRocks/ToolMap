@@ -1,0 +1,240 @@
+package fr.toolmap.datalayers
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CornerSize
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import fr.toolmap.R
+import fr.toolmap.core.datalayer.DataSet
+import fr.toolmap.core.datalayer.LegendSection
+import fr.toolmap.core.datalayer.NetworkParams
+import fr.toolmap.core.datalayer.QuietParams
+import fr.toolmap.map.PanelBand
+import fr.toolmap.ui.theme.toolMap
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
+import java.util.Locale
+
+/**
+ * What the data on the device says for the legend (dates of the data, whether the network is computed here). Until the
+ * data sets are downloaded (P41.12.2 and the following tasks), nothing is known: the network says « Pas encore calculé
+ * ici » and the zones have no source line.
+ */
+data class LegendFacts(
+    val antennasDate: LocalDate? = null,
+    val arcepDate: LocalDate? = null,
+    /** True when the centre of the screen is computed (or has an ARCEP map in the ARCEP mode). */
+    val networkHere: Boolean = false,
+    /** True when what is drawn at the centre of the screen comes from the ARCEP map (Auto mode). */
+    val arcepHere: Boolean = false,
+    val quietDate: LocalDate? = null,
+    /** The operator of the SIM card: the network shown by default (choice 3 a). */
+    val sim: NetworkParams.Operator = NetworkParams.Operator.ALL,
+    /** The current month, 1 to 12: the zones shown by default (choice 5 a). */
+    val month: Int = LocalDate.now().monthValue,
+)
+
+/**
+ * The « Légende » panel (spec § 3.6, aperçus 15-legende and 15-legende-sombre, validated on 2026-12-12): at the bottom
+ * of the map like « Conditions d'affichage », one section per data layer drawn, from the top of the stack down. It sets
+ * nothing: the settings stay in the sheet of each layer.
+ */
+@Composable
+fun LegendPanel(
+    sections: List<LegendSection>,
+    favoriteName: String?,
+    facts: LegendFacts,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val count = pluralStringResource(R.plurals.legend_layers, sections.size, sections.size)
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge.copy(bottomStart = CornerSize(0.dp), bottomEnd = CornerSize(0.dp)),
+        color = MaterialTheme.toolMap.panel,
+        shadowElevation = 8.dp,
+    ) {
+        Column {
+            PanelBand(
+                title = stringResource(R.string.legend_title),
+                subtitle = favoriteName?.let { stringResource(R.string.legend_subtitle_favorite, it, count) } ?: count,
+            ) {
+                IconButton(onClick = onClose) {
+                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_close))
+                }
+            }
+            Column(
+                Modifier
+                    .heightIn(max = MAX_BODY)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+            ) {
+                sections.forEachIndexed { index, section ->
+                    if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    LegendSectionView(section, facts)
+                }
+            }
+        }
+    }
+}
+
+private val MAX_BODY = 420.dp
+private const val HALF = 0.5f
+
+/** The words and squares of one data layer. */
+private data class SectionText(
+    val title: String,
+    val entries: List<Pair<Swatch, String>>,
+    val source: String?,
+)
+
+@Composable
+private fun sectionText(
+    section: LegendSection,
+    facts: LegendFacts,
+): SectionText =
+    when (section.dataSet) {
+        DataSet.NETWORK -> networkText(section, facts)
+        DataSet.QUIET_ZONES -> quietText(section, facts)
+    }
+
+@Composable
+private fun networkText(
+    section: LegendSection,
+    facts: LegendFacts,
+): SectionText {
+    val params = section.params
+    val use =
+        stringResource(
+            if (NetworkParams.use(params) == NetworkParams.Use.CALLS) {
+                R.string.network_use_calls
+            } else {
+                R.string.network_use_internet
+            },
+        )
+    val operator = NetworkParams.operatorShown(params, facts.sim)
+    val title =
+        if (operator == NetworkParams.Operator.ALL) {
+            stringResource(R.string.legend_network_all_title, use)
+        } else {
+            stringResource(R.string.legend_network_title, operatorName(operator), use)
+        }
+    val mode = NetworkParams.mode(params)
+    val arcep = mode == NetworkParams.Mode.ARCEP || (mode == NetworkParams.Mode.AUTO && facts.arcepHere)
+    val words =
+        if (arcep) {
+            listOf(
+                R.string.network_arcep_very_good,
+                R.string.network_arcep_good,
+                R.string.network_arcep_limited,
+                R.string.network_arcep_none,
+            )
+        } else {
+            listOf(
+                R.string.network_class_good,
+                R.string.network_class_medium,
+                R.string.network_class_weak,
+                R.string.network_class_none,
+            )
+        }
+    val swatches =
+        listOf(
+            Swatch.Solid(SwatchColors.NETWORK_GOOD),
+            Swatch.Solid(SwatchColors.NETWORK_MEDIUM),
+            Swatch.Solid(SwatchColors.NETWORK_WEAK),
+            Swatch.Hatched(SwatchColors.NETWORK_NONE, SwatchColors.NETWORK_NONE_HATCH),
+        )
+    val source =
+        when {
+            !facts.networkHere -> stringResource(R.string.network_not_computed)
+            arcep && facts.arcepDate != null -> stringResource(R.string.network_source_arcep, date(facts.arcepDate))
+            facts.antennasDate != null -> stringResource(R.string.network_source_calculated, date(facts.antennasDate))
+            else -> stringResource(R.string.network_not_computed)
+        }
+    return SectionText(title, swatches.zip(words.map { stringResource(it) }), source)
+}
+
+@Composable
+private fun quietText(
+    section: LegendSection,
+    facts: LegendFacts,
+): SectionText {
+    val month = QuietParams.month(section.params) ?: facts.month
+    val monthName = java.time.Month.of(month).getDisplayName(TextStyle.FULL, Locale.FRENCH)
+    return SectionText(
+        title = stringResource(R.string.legend_quiet_title, monthName),
+        entries =
+            listOf(
+                Swatch.Dots to stringResource(R.string.quiet_class_active),
+                Swatch.Dashed to stringResource(R.string.quiet_class_off),
+                Swatch.Rule to stringResource(R.string.quiet_class_rule),
+            ),
+        source = facts.quietDate?.let { stringResource(R.string.quiet_source, date(it)) },
+    )
+}
+
+@Composable
+fun operatorName(operator: NetworkParams.Operator): String =
+    stringResource(
+        when (operator) {
+            NetworkParams.Operator.ORANGE -> R.string.network_op_orange
+            NetworkParams.Operator.SFR -> R.string.network_op_sfr
+            NetworkParams.Operator.BOUYGUES -> R.string.network_op_bouygues
+            NetworkParams.Operator.FREE -> R.string.network_op_free
+            NetworkParams.Operator.ALL -> R.string.legend_network_all_short
+        },
+    )
+
+private val DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.FRENCH)
+
+/** A date of the data, as the legend writes it: « 03/12/2026 ». */
+fun date(day: LocalDate): String = day.format(DATE)
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LegendSectionView(
+    section: LegendSection,
+    facts: LegendFacts,
+) {
+    val text = sectionText(section, facts)
+    val dark = MaterialTheme.toolMap.panel.luminance() < HALF
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(text.title, style = MaterialTheme.typography.titleMedium)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            text.entries.forEach { (swatch, word) ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    LegendSwatch(swatch, dark)
+                    Text(word, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+        text.source?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = muted) }
+    }
+}

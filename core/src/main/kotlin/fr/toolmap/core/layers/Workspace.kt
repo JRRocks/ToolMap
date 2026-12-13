@@ -25,6 +25,8 @@ data class WorkspaceLayer(
     val blend: BlendMode = BlendMode.NORMAL,
     val tint: Int? = null,
     val tintStrength: Float = LayerConfig.DEFAULT_TINT_STRENGTH,
+    /** Settings of a data layer (P41.12), see [LayerConfig.dataParams]. */
+    val dataParams: String? = null,
 ) {
     /** True when both a zoom range and an elevation band are set: only then does [rangeLogic] change the drawing. */
     val combinesRanges: Boolean
@@ -75,6 +77,7 @@ data class Workspace(
                     blend = layer.blend,
                     tint = layer.tint,
                     tintStrength = layer.tintStrength,
+                    dataParams = layer.dataParams,
                 )
             }
         return AppliedWorkspace(
@@ -134,6 +137,7 @@ data class Workspace(
                 ) {
                     add(LayerField.COLOURS)
                 }
+                if (want.dataParams.orEmpty() != have.dataParams.orEmpty()) add(LayerField.DATA)
             }
 
         fun of(
@@ -162,6 +166,7 @@ data class Workspace(
                         it.blend,
                         it.tint,
                         it.tintStrength,
+                        it.dataParams,
                     )
                 },
             )

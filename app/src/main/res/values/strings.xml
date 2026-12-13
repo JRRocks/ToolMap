@@ -1603,6 +1603,9 @@
   <string name="am_group_imported">Mes cartes</string>
   <string name="am_group_local">Cartes locales (paquets .mbtiles)</string>
   <string name="am_group_other">Autres cartes</string>
+  <!-- « Données ouvertes »: the layers ToolMap draws itself (P41.12, choices 8 a and 21 a) -->
+  <string name="am_group_data">Données ouvertes</string>
+  <string name="am_group_data_credit">ANFR · ARCEP · Biodiv\'Sports · dessinées par ToolMap</string>
   <string name="am_group_size">%1$s</string>
   <string name="am_expand">Déplier le groupe</string>
   <string name="am_collapse">Replier le groupe</string>
@@ -2330,6 +2333,7 @@
   <string name="fav_change_hidden">masquée</string>
   <string name="fav_change_elevation">altitudes changées</string>
   <string name="fav_change_colours">couleurs changées</string>
+  <string name="fav_change_data">réglages changés</string>
   <string name="fav_change_added">ajoutée</string>
   <string name="fav_change_removed">retirée</string>
   <string name="fav_change_order">Ordre des cartes changé</string>
@@ -2534,4 +2538,37 @@
     <item>rouges</item><item>orange</item><item>jaunes</item><item>vertes</item>
     <item>bleues</item><item>violettes</item><item>noires</item><item>blanches</item>
   </string-array>
+  <!-- « Légende »: one pill under the boxes and one panel for every data layer (P41.12, spec § 3.6, note 9) -->
+  <string name="legend_pill">Légende</string>
+  <string name="legend_title">Légende</string>
+  <plurals name="legend_layers">
+    <item quantity="one">%d calque de données</item>
+    <item quantity="other">%d calques de données</item>
+  </plurals>
+  <string name="legend_subtitle_favorite">%1$s · %2$s</string>
+  <string name="legend_network_title">Réseau %1$s · %2$s</string>
+  <string name="legend_network_all_title">Tous les réseaux · %1$s</string>
+  <string name="network_use_calls">appels et SMS</string>
+  <string name="network_use_internet">internet</string>
+  <string name="network_op_orange">Orange</string>
+  <string name="network_op_sfr">SFR</string>
+  <string name="network_op_bouygues">Bouygues Telecom</string>
+  <string name="network_op_free">Free</string>
+  <string name="legend_network_all_short">tous les réseaux</string>
+  <string name="network_class_good">bon</string>
+  <string name="network_class_medium">moyen</string>
+  <string name="network_class_weak">faible</string>
+  <string name="network_class_none">aucun</string>
+  <string name="network_arcep_very_good">très bonne</string>
+  <string name="network_arcep_good">bonne</string>
+  <string name="network_arcep_limited">limitée</string>
+  <string name="network_arcep_none">aucune</string>
+  <string name="network_not_computed">Pas encore calculé ici</string>
+  <string name="network_source_calculated">Calculé ici d\'après les antennes de l\'ANFR (fichier du %1$s) et le relief : une estimation, pas une mesure.</string>
+  <string name="network_source_arcep">Carte de l\'ARCEP du %1$s (Mon Réseau Mobile), simulée par les opérateurs.</string>
+  <string name="legend_quiet_title">Zones de quiétude · %1$s</string>
+  <string name="quiet_class_active">en vigueur</string>
+  <string name="quiet_class_off">autre saison</string>
+  <string name="quiet_class_rule">règle</string>
+  <string name="quiet_source">Données Biodiv\'Sports du %1$s</string>
 </resources>

@@ -491,14 +491,14 @@ class MapsViewModel
          * row follows them when maps are drawn in an elevation band.
          */
         private fun areaRows(stack: LayerStack): Pair<List<AreaRow>, Int> {
-            val only = onlyMap?.let(repository::find)?.takeIf { it.isSupported && !it.isLocalOnly }
+            val only = onlyMap?.let(repository::find)?.takeIf { it.isSupported && !it.isLocalOnly && !it.isDataLayer }
             onlyMap = null
             val shown =
                 stack.layers
                     .distinctBy { it.sourceId }
                     .mapNotNull { layer ->
                         val source = repository.find(layer.sourceId) ?: return@mapNotNull null
-                        if (!source.isSupported || source.isLocalOnly) return@mapNotNull null
+                        if (!source.isSupported || source.isLocalOnly || source.isDataLayer) return@mapNotNull null
                         AreaRow(source, checked = layer.visible && only == null)
                     }.asReversed()
             val rows =

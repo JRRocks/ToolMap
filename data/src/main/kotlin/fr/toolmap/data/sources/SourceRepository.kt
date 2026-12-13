@@ -4,6 +4,7 @@ import fr.toolmap.core.aqx.AqxParseException
 import fr.toolmap.core.aqx.AqxParser
 import fr.toolmap.core.aqx.AqxWarning
 import fr.toolmap.core.aqx.AqxWriter
+import fr.toolmap.core.datalayer.DataLayers
 import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.core.source.BuiltinSources
 import fr.toolmap.core.source.DuplicateInfo
@@ -65,7 +66,8 @@ class SourceImportException(
  */
 class SourceRepository(
     private val dir: File,
-    private val builtin: List<TileSource> = BuiltinSources.load(),
+    // The data layers the app draws itself (« Données ouvertes », P41.12) are built-in sources like the others.
+    private val builtin: List<TileSource> = BuiltinSources.load() + DataLayers.sources,
 ) : SourceLookup {
     private data class Snapshot(
         val imported: List<TileSource>,

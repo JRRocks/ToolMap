@@ -100,6 +100,9 @@ import fr.toolmap.altitude.AltitudeController
 import fr.toolmap.altitude.AltitudeDialog
 import fr.toolmap.core.alert.AlertGeoJson
 import fr.toolmap.core.altitude.AltitudeSource
+import fr.toolmap.core.datalayer.DataLayers
+import fr.toolmap.core.datalayer.DataLegend
+import fr.toolmap.core.datalayer.NetworkParams
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.geo.Bounds
 import fr.toolmap.core.geo.GridFigureLine
@@ -148,6 +151,9 @@ import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
 import fr.toolmap.data.tracks.SavedSketch
 import fr.toolmap.data.tracks.TrackSelection
+import fr.toolmap.datalayers.LegendFacts
+import fr.toolmap.datalayers.LegendPanel
+import fr.toolmap.datalayers.simOperator
 import fr.toolmap.download.ZoneEstimate
 import fr.toolmap.download.formatBytes
 import fr.toolmap.draw.DrawBar
@@ -382,6 +388,9 @@ fun MapScreen(
     val conditionsLayerId by maps.conditionsLayer.collectAsStateWithLifecycle()
     val conditionsLayer = conditionsLayerId?.let { state.stack[it] }?.takeIf { mapsPage == MapsPage.CONDITIONS }
     var conditionsPanelHeight by remember { mutableIntStateOf(0) }
+    // The « Légende » panel of the data layers (P41.12, spec § 3.6): opened by its pill under the boxes.
+    var legendOpen by rememberSaveable { mutableStateOf(false) }
+    var legendPanelHeight by remember { mutableIntStateOf(0) }
     var showMenu by remember { mutableStateOf(false) }
     // The positioning panel of the position button (P11.9): it closes like the main menu does.
     var showPositioning by remember { mutableStateOf(false) }
@@ -444,6 +453,10 @@ fun MapScreen(
                 with(density) { conditionsPanelHeight.toDp() }
             }
 
+            legendOpen -> {
+                with(density) { legendPanelHeight.toDp() }
+            }
+
             // While the sheet is chosen and the frame placed the bar is hidden: their panel stands at the bottom (P29.10,
             // P17.8).
             printUi.stage == PrintStage.FRAME || printUi.stage == PrintStage.SETUP -> {
@@ -467,6 +480,13 @@ fun MapScreen(
     val liveTileZoom by remember(controller, mapping) {
         derivedStateOf { mapping.toTileZoom(controller.liveCamera.zoom) }
     }
+    // The data layers drawn at the zoom of the map, from the top of the stack down: the sections of the legend, and
+    // whether its pill shows (P41.12, spec § 3.6). Recomputed when the zoom changes, kept when the list does not.
+    val legendSections by remember(state.stack, sources) {
+        derivedStateOf { DataLegend.sections(state.stack, liveTileZoom) { id -> sources.firstOrNull { it.id == id } } }
+    }
+    val legendPill = DataLegend.showsPill(legendSections)
+    if (legendOpen && legendSections.isEmpty()) legendOpen = false
 
     // The style is rebuilt incrementally from the layer stack whenever the stack or the catalogue changes.
     // The night mode darkens the maps alone (F14): the tracks, the waypoints and the menus keep their colours.
@@ -774,6 +794,7 @@ fun MapScreen(
     BackHandler(enabled = mapsPage == MapsPage.SAVE_AREA) { maps.close() }
     // Back from the conditions comes back to the maps panel, the line of the layer still unfolded (P29.3).
     BackHandler(enabled = mapsPage == MapsPage.CONDITIONS) { maps.closeConditions() }
+    BackHandler(enabled = legendOpen) { legendOpen = false }
     SideEffect {
         maps.thumbnails.around =
             state.camera.let { LonLatZoom(it.lon, it.lat, mapping.toTileZoom(it.zoom).toInt().coerceAtLeast(0)) }
@@ -1079,7 +1100,9 @@ fun MapScreen(
             Credits.short(
                 state.stack.layers
                     .filter { it.visible && it.opacity > 0f }
-                    .mapNotNull { layer -> sources.firstOrNull { it.id == layer.sourceId }?.copyright },
+                    .mapNotNull { layer ->
+                        sources.firstOrNull { it.id == layer.sourceId }?.let { DataLayers.copyright(layer, it) }
+                    },
             )
         }
 
@@ -1708,46 +1731,50 @@ fun MapScreen(
             // The parts of the map push each other instead of covering each other (V2, MapChromeLayout).
             MapTopChrome(
                 boxes = {
-                    val route = drawUi.route
-                    if (drawUi.active && drawUi.routed && route != null && route.plan.stops.size >= 2) {
-                        // Variant A of P19: the length, climb and time of the route take the place of the boxes.
-                        RouteStatsCard(route = route, modifier = Modifier.fillMaxWidth())
-                    } else if (appSettings.showCoordinates && !framing) {
-                        MapInfoBoxes(
-                            camera = controller.liveCamera,
-                            grid = gridPlan,
-                            mapping = mapping,
-                            baseMaxZoom = baseMaxZoom,
-                            gps = altitudeStatus.takeIf { controller.locationOn },
-                            satellites = satellites?.used,
-                            targetMeters =
-                                if (navTarget != null) {
-                                    goToUi.progress?.takeIf { goToUi.routed }?.remainingMeters
-                                        ?: navGuidance?.distanceMeters
-                                } else {
-                                    null
-                                },
-                            heading = headingText,
-                            onAltitudeClick = { showAltitude = true },
-                            positionActions =
-                                PositionBoxActions(
-                                    onCopy = { text ->
-                                        copyToClipboard(context, text)
-                                        scope.launch { snackbar.showSnackbar(pointCopiedText) }
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        val route = drawUi.route
+                        if (drawUi.active && drawUi.routed && route != null && route.plan.stops.size >= 2) {
+                            // Variant A of P19: the length, climb and time of the route take the place of the boxes.
+                            RouteStatsCard(route = route, modifier = Modifier.fillMaxWidth())
+                        } else if (appSettings.showCoordinates && !framing) {
+                            MapInfoBoxes(
+                                camera = controller.liveCamera,
+                                grid = gridPlan,
+                                mapping = mapping,
+                                baseMaxZoom = baseMaxZoom,
+                                gps = altitudeStatus.takeIf { controller.locationOn },
+                                satellites = satellites?.used,
+                                targetMeters =
+                                    if (navTarget != null) {
+                                        goToUi.progress?.takeIf { goToUi.routed }?.remainingMeters
+                                            ?: navGuidance?.distanceMeters
+                                    } else {
+                                        null
                                     },
-                                    onShare = { text -> shareText(context, positionShareTitle, text) },
-                                    onNextFormat = {
-                                        vm.updateSettings {
-                                            it.copy(coordinates = nextCoordinateSystem(it.coordinates))
-                                        }
+                                heading = headingText,
+                                onAltitudeClick = { showAltitude = true },
+                                positionActions =
+                                    PositionBoxActions(
+                                        onCopy = { text ->
+                                            copyToClipboard(context, text)
+                                            scope.launch { snackbar.showSnackbar(pointCopiedText) }
+                                        },
+                                        onShare = { text -> shareText(context, positionShareTitle, text) },
+                                        onNextFormat = {
+                                            vm.updateSettings {
+                                                it.copy(coordinates = nextCoordinateSystem(it.coordinates))
+                                            }
+                                        },
+                                    ),
+                                modifier =
+                                    Modifier.onGloballyPositioned {
+                                        val end = it.boundsInRoot().bottomRight
+                                        infoBoxesEnd = IntOffset(end.x.roundToInt(), end.y.roundToInt())
                                     },
-                                ),
-                            modifier =
-                                Modifier.onGloballyPositioned {
-                                    val end = it.boundsInRoot().bottomRight
-                                    infoBoxesEnd = IntOffset(end.x.roundToInt(), end.y.roundToInt())
-                                },
-                        )
+                            )
+                        }
+                        // Under the boxes (or the figures of a route), one box more (P41.12, spec § 3.6).
+                        if (legendPill && !framing) LegendPill(onClick = { legendOpen = true })
                     }
                 },
                 panels = {
@@ -2156,6 +2183,22 @@ fun MapScreen(
                         .windowInsetsPadding(
                             WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
                         ).onSizeChanged { saveAreaPanelHeight = it.height },
+            )
+        }
+        if (legendOpen && conditionsLayer == null && mapsPage != MapsPage.SAVE_AREA) {
+            val favorites by vm.favorites.collectAsStateWithLifecycle()
+            val facts = remember { LegendFacts(sim = NetworkParams.operatorOfSim(simOperator(context))) }
+            LegendPanel(
+                sections = legendSections,
+                favoriteName = favorites.firstOrNull { it.matches(state.stack) }?.name,
+                facts = facts,
+                onClose = { legendOpen = false },
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .windowInsetsPadding(
+                            WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                        ).onSizeChanged { legendPanelHeight = it.height },
             )
         }
         conditionsLayer?.let { layer ->
