@@ -1342,3 +1342,43 @@ plantage ni ANR, moteur natif aux commandes ; textes de l'écran lus dans le jou
 dessin conforme à l'aperçu 07, fiche conforme à l'aperçu 08.
 
 Code prêt pour l'essai : P41.13.2 (`13d5f91`)
+
+### 21.3 P41.13.3 (commit `1940a4e`, run CI 49111460335 vert du 2026-12-13)
+
+- **« Enregistrer une zone »** (aperçu 10-enregistrer-zone-A) : sous « Cartes », la ligne repliable « Données »
+  (« Zones de quiétude de la faune · 1 sur 1 ») et une ligne cochée d'office par calque de données de la pile, sans
+  barre de zooms : « 4 zones · 9 Ko · Biodiv'Sports du 08/12/2026 » ou « Aucune zone ici · Biodiv'Sports du … ». Les
+  zones du cadre sont demandées à Biodiv'Sports pendant le calcul du poids (cases non demandées depuis un jour, jusqu'à
+  36 cases, ≈ 150 km de côté), puis comptées.
+- **Gardées avec la zone** : la demande de téléchargement porte les jeux cochés ; les cases de la zone ne sont plus
+  oubliées après 7 jours tant que la zone existe ; supprimer la zone les rend au cache. Une zone dont les cartes sont
+  déjà toutes stockées s'enregistre encore quand une donnée est cochée.
+
+**Vérifié :** tests JVM et Robolectric (`DataAreaTest` : cadre d'un rectangle, d'un polygone, d'une bande ;
+`QuietZonesTest` : cases gardées après 7 jours, zone plus large que l'écran, nombre, poids et date ; `SaveAreaDataTest` :
+ligne repliée et dépliée, « 4 zones · 9 Ko · … », « Aucune zone ici · … », « Non cochée », « 0 sur 1 », calcul en
+cours ; `MapsViewModelTest` : jeux gardés à l'enregistrement, décochés) ; `./gradlew check assembleDebug` vert ; run CI
+49111460335 vert : contrôle sur émulateur (API 34), ToolMap au premier plan sans plantage ni ANR, moteur natif aux
+commandes ; écran de départ inchangé.
+
+**Écarts, sans aperçu, à confirmer :**
+
+- États de la ligne non dessinés : « Biodiv'Sports · calcul… », « Zone trop étendue pour Biodiv'Sports : zones non
+  gardées », « Biodiv'Sports n'a pas répondu : nouvel essai à l'enregistrement ». Recommandation : les garder.
+- La ligne « Données » est repliée d'office, comme « Cartes » (l'aperçu la montre dépliée). Recommandation : repliée.
+- Le cadre compté est le rectangle autour de la zone ou de la bande, pas la forme exacte : quelques zones de plus au
+  bord. Recommandation : le garder (le poids reste juste à quelques Ko près).
+
+**Non codé, aperçus à valider** (spec § 3.5 et § 6, non dessinés par la conception) :
+
+- 21-mise-a-jour-6-mois (`img/21-mise-a-jour-6-mois.png`) : au-delà de 6 mois, la date de « Zones affichées » en
+  rouge, suivie de l'âge, et « Mettre à jour » à la place du chevron ; hors ligne, le bouton grisé.
+- 21-hors-ligne-pas-de-donnees (`img/21-hors-ligne-pas-de-donnees.png`) : hors ligne, « Pas de données ici :
+  enregistrez la zone » pour une case jamais demandée, distincte d'« Aucune zone ici ».
+- 21-stockage-donnees (`img/21-stockage-donnees.png`) : ligne « Données ouvertes » de « Stockage », poids par jeu et
+  « Mettre à jour ».
+
+Recommandation : les trois comme dessinés. Ces aperçus sont schématiques (pictogrammes approchés) : leur mise en page
+est celle des lignes existantes de la fiche du calque et de « Stockage ».
+
+Code prêt pour l'essai : P41.13.3 (`1940a4e`)
