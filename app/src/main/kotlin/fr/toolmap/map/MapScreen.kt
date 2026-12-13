@@ -102,6 +102,8 @@ import fr.toolmap.core.alert.AlertGeoJson
 import fr.toolmap.core.altitude.AltitudeSource
 import fr.toolmap.core.datalayer.DataLayers
 import fr.toolmap.core.datalayer.DataLegend
+import fr.toolmap.core.datalayer.DataSet
+import fr.toolmap.core.datalayer.LonLatBox
 import fr.toolmap.core.datalayer.NetworkParams
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.geo.Bounds
@@ -242,6 +244,9 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.ln
@@ -487,6 +492,12 @@ fun MapScreen(
     }
     val legendPill = DataLegend.showsPill(legendSections)
     if (legendOpen && legendSections.isEmpty()) legendOpen = false
+    // The quiet zones of the screen are asked while their layer is drawn (P41.13.1, spec § 3.5), at each stop of the
+    // camera; the service is asked at most once a day for each cell of the index.
+    val quietShown = legendSections.any { it.dataSet == DataSet.QUIET_ZONES }
+    LaunchedEffect(quietShown, state.camera) {
+        if (quietShown) controller.visibleArea()?.let { vm.refreshQuietZones(it.toBox()) }
+    }
 
     // The style is rebuilt incrementally from the layer stack whenever the stack or the catalogue changes.
     // The night mode darkens the maps alone (F14): the tracks, the waypoints and the menus keep their colours.
@@ -2187,7 +2198,16 @@ fun MapScreen(
         }
         if (legendOpen && conditionsLayer == null && mapsPage != MapsPage.SAVE_AREA) {
             val favorites by vm.favorites.collectAsStateWithLifecycle()
-            val facts = remember { LegendFacts(sim = NetworkParams.operatorOfSim(simOperator(context))) }
+            val sim = remember { NetworkParams.operatorOfSim(simOperator(context)) }
+            val quietVersion by vm.quietZonesVersion.collectAsStateWithLifecycle()
+            // The date of the zones of the screen (spec § 5.5): read again when zones are stored or the camera stops.
+            val quietDate by produceState<LocalDate?>(null, quietVersion, state.camera) {
+                value =
+                    controller.visibleArea()?.let { vm.quietDataTime(it.toBox()) }?.let {
+                        Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate()
+                    }
+            }
+            val facts = LegendFacts(quietDate = quietDate, sim = sim)
             LegendPanel(
                 sections = legendSections,
                 favoriteName = favorites.firstOrNull { it.matches(state.stack) }?.name,
@@ -2777,3 +2797,6 @@ private val CENTRE_MIN_ROOM = 96.dp
 private val FIGURE_MARGIN = 5.dp
 
 private const val METERS_PER_DEGREE_OF_LATITUDE = 111_320.0
+
+/** The screen as a rectangle of the index of the data layers. */
+private fun ZoneShape.Rectangle.toBox() = LonLatBox(west, south, east, north)

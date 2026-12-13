@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.toolmap.R
 import fr.toolmap.core.datalayer.DataLayers
+import fr.toolmap.core.datalayer.LonLatBox
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.download.ZoomLimit
 import fr.toolmap.core.layers.BlendMode
@@ -22,6 +23,7 @@ import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.state.CameraState
 import fr.toolmap.core.state.WorkState
 import fr.toolmap.core.tiles.ScalingPolicy
+import fr.toolmap.data.datasets.QuietZones
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.sources.DuplicatePolicy
 import fr.toolmap.data.sources.ImportPreview
@@ -72,6 +74,7 @@ class MapViewModel
         private val workspaceStore: WorkspaceStore,
         private val settingsStore: SettingsStore,
         private val gnss: GnssSatellites,
+        private val quietZones: QuietZones,
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(store.load().withoutRetiredMaps())
         val state: StateFlow<WorkState> = mutableState.asStateFlow()
@@ -145,6 +148,20 @@ class MapViewModel
         }
 
         fun setCamera(camera: CameraState) = mutableState.update { it.withCamera(camera) }
+
+        /** Changes each time quiet zones are stored (P41.13.1): the legend reads its date again. */
+        val quietZonesVersion: StateFlow<Long> = quietZones.version
+
+        /**
+         * Asks Biodiv'Sports for the quiet zones of [area], the screen, while the layer is visible (spec § 3.5: the only
+         * download that happens alone; at most one request per cell and per day, nothing offline).
+         */
+        fun refreshQuietZones(area: LonLatBox) {
+            viewModelScope.launch(Dispatchers.IO) { quietZones.refresh(area) }
+        }
+
+        /** The date of the quiet zones of [area] (spec § 5.5), or `null` when there is no data there. */
+        suspend fun quietDataTime(area: LonLatBox): Long? = withContext(Dispatchers.IO) { quietZones.dataTime(area) }
 
         fun addLayer(sourceId: String) {
             val source = repository.find(sourceId) ?: return

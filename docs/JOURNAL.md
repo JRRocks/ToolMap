@@ -20,6 +20,23 @@
 
 ---
 
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.1] Zones de quiétude : client Biodiv'Sports et zones gardées sur le téléphone
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `3a3292f` (P41.12.1). Commit de cette entrée.
+- **Objectif** : quand le calque « Zones de quiétude de la faune » est dessiné, ToolMap demande à Biodiv'Sports les zones de l'écran et les garde dans `datasets/quietude.db` ; la légende dit la date des données. Rien n'est encore dessiné : le dessin et les fiches viennent avec P41.13.2.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session à 0.4.500 (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - `:core` `fr.toolmap.core.quiet` : `QuietZone` (forme en polygones avec trous et multipolygones, point dans la zone pair-impair, période en masque de 12 mois, suites de mois à cheval sur l'année), `BiodivSportsParser` (GeoJSON de l'API v2 de Geotrek-admin : nom traduit ou non, description HTML rendue en texte, pratiques en identifiants ou en objets, règles, structure ; une zone sans géométrie ou sans ses 12 mois est écartée et comptée, une réponse qui n'est pas une `FeatureCollection` lève `QuietFormatException`), pratiques ; `DataGrid` (index par cases du zoom 10, spec § 3.3).
+  - `:data` `datasets` : `BiodivSportsClient` (OkHttp, `sensitivearea/?format=geojson&language=fr&in_bbox=…&period=ignore&page_size=1000`, toutes les pages du même hôte, `User-Agent` de ToolMap, seul le rectangle est envoyé), `QuietZoneStore` (SQLite : zones telles que reçues, cases et leur date, une case vide gardée), `QuietZones` (au plus une requête par case et par jour, une heure d'attente après un échec, rien hors ligne ni dézoomé sur tout un pays, cache de 7 jours, pratiques tous les 30 jours ; échecs par `Problems.expected("donnees.quietude.…")`).
+  - Application : `DataLayerModule` (Hilt) ; la carte demande les zones de l'écran à chaque arrêt de la caméra tant que le calque est dessiné ; la section des zones de la légende dit « Données Biodiv'Sports du <date> » (date la plus ancienne des cases de l'écran) ; « Aide et à propos ▸ Vie privée et données » a la phrase de la spec § 5.5.
+  - Écart sans effet visible : la mise à jour redemande toute la case plutôt que `updated_after`, qui ne dirait pas les zones retirées par Biodiv'Sports (une case pèse quelques Ko).
+- **Décisions (ADR)** : aucune (dans ADR-171).
+- **Tests / vérifications** : `./gradlew :core:test --tests '*Quiet*' :data:testDebugUnitTest --tests '*QuietZones*'` vert (réponse d'exemple de `src/test/resources`, zones écartées, trous et multipolygones, périodes à cheval sur l'année, cases de l'index ; une requête par case et par jour, rien hors ligne ni trop dézoomé, case vide gardée, échec sans rien garder puis nouvel essai une heure après, oubli après 7 jours ; client sur `MockWebServer` : paramètres, pages, `User-Agent`, erreur HTTP). `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert (BUILD SUCCESSFUL, 0.4.501). Le run CI de `3a3292f` (P41.12.1) a échoué avant tout test du code : Robolectric n'a pas pu télécharger `android-all-instrumented` depuis Maven Central (pas de cache sur cette branche neuve) ; ce commit refait le contrôle.
+- **Problèmes / dette technique** : le crédit de la spec § 5.5 est en place dans les crédits de la carte (P41.12.1), la légende et « Vie privée et données » ; la fiche du calque, le panneau « Zones affichées », la fiche d'une zone et « Plus ▸ Détails » l'auront avec P41.13.2, l'impression avec P41.12.5. L'API de Biodiv'Sports n'est pas joignable depuis le conteneur cloud : la forme des réponses suit la documentation de Geotrek-admin, à vérifier sur l'émulateur ou le téléphone.
+- **Prochaine étape recommandée** : P41.13.2 (dessin des zones et fiches).
+
+---
+
 ## 2026-12-13 — Session 129 (codage `p41-couches`) — [P41.12.1] Calques de données : le groupe « Données ouvertes » et la pastille « Légende »
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, partie de `origin/claude/zealous-johnson-lidpin` (conception validée) ; `.conception-privee` gardé (rien n'est publié, ADR-124). Commit de cette entrée.
 - **Objectif** : premier pas du codage de P41.12 et P41.13 (consigne `docs/BRIEF-code-p41-couches.md`, ordre de l'utilisateur relayé par la session maître) : « Réseau mobile » et « Zones de quiétude de la faune » apparaissent dans « Cartes disponibles ▸ Calques », sous « Données ouvertes », s'ajoutent à la pile comme tout calque, et une seule pastille « Légende » sous les boîtes ouvre leur légende. Rien n'est encore dessiné sur la carte : les données (antennes, zones) arrivent avec les tâches suivantes.

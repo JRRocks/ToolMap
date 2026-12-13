@@ -1,9 +1,15 @@
 package fr.toolmap.maps
 
+import fr.toolmap.core.datalayer.DataCell
+import fr.toolmap.core.quiet.ParsedZone
+import fr.toolmap.core.quiet.QuietPractice
 import fr.toolmap.core.source.BuiltinSources
 import fr.toolmap.core.source.LevelDef
 import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.source.ZoomSet
+import fr.toolmap.data.datasets.QuietZoneSource
+import fr.toolmap.data.datasets.QuietZoneStore
+import fr.toolmap.data.datasets.QuietZones
 import fr.toolmap.data.download.ZoneDownloader
 import fr.toolmap.data.download.ZoneJobStore
 import fr.toolmap.data.settings.SettingsStore
@@ -90,6 +96,7 @@ class MapsPanelFixture(
             workspaceStore = WorkspaceStore(File(root, "workspaces")),
             settingsStore = settings,
             gnss = GnssSatellites(RuntimeEnvironment.getApplication()),
+            quietZones = offlineQuietZones(File(root, "datasets")),
         ).apply {
             for (layer in state.value.stack.topToBottom()) removeLayer(layer.id)
             if (builtin) {
@@ -113,3 +120,16 @@ class MapsPanelFixture(
         root.deleteRecursively()
     }
 }
+
+/** Quiet zones that never reach a service: the tests of the panels draw no zone. */
+fun offlineQuietZones(dir: File): QuietZones =
+    QuietZones(
+        store = { QuietZoneStore(File(dir, QuietZoneStore.FILE)) },
+        source =
+            object : QuietZoneSource {
+                override fun zonesOf(cell: DataCell): List<ParsedZone> = emptyList()
+
+                override fun practices(): List<QuietPractice> = emptyList()
+            },
+        isOffline = { true },
+    )

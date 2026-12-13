@@ -1356,6 +1356,7 @@
   <string name="about_privacy_tiles">Pour afficher une carte en ligne, l\'application demande les tuiles aux serveurs de cette carte, avec l\'adresse IP du téléphone et les en-têtes que sa définition prévoit (Referer, User-Agent, clé d\'API). Les cartes en http ne sont pas chiffrées.</string>
   <string name="about_privacy_search">La recherche de lieux n\'envoie le texte tapé aux services (Géoplateforme IGN, Nominatim) qu\'à la validation, et jamais en mode hors ligne.</string>
   <string name="about_privacy_elevation">Le calage de l\'altimètre peut demander des tuiles d\'altitude (Terrarium) autour de votre position.</string>
+  <string name="about_privacy_quiet">Les zones de quiétude de la faune viennent de Biodiv\'Sports (biodiv-sports.fr) : l\'application lui demande celles de l\'écran ou de la zone enregistrée, sans rien envoyer d\'autre que ce rectangle.</string>
   <string name="about_privacy_share">Le partage est direct entre téléphones : ni serveur de ToolMap, ni compte. Tant que l\'option STUN est active, l\'adresse IP publique du téléphone est révélée au serveur STUN de Google pour établir la liaison ; vous pouvez la désactiver dans l\'écran Partage (la liaison directe est alors plus difficile).</string>
   <string name="about_privacy_backup">Le fichier de sauvegarde n\'est pas chiffré et contient vos traces : gardez-le en lieu sûr. La clé du partage de position n\'y figure jamais.</string>
   <string name="about_limits_title">Limites connues</string>
