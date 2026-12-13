@@ -20,6 +20,18 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.9] Autres pays : bloqué, réseau
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : lire les bulletins d'avalanche des autres pays (CAAML v6 : Suisse, Euregio, Autriche et Bavière, Italie, Val d'Aran).
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** : rien dans le code. Services de bulletins, schéma CAAML v6 et pages de licence injoignables depuis la session (réseau refusé par le mandataire, HTTP 403) ; la spec (§ 5.8) demande la licence de chaque service avant le lecteur, et le critère demande un lecteur testé : tâche ⛔, question pour l'utilisateur au rapport § 58.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `curl` vers `aws.slf.ch`, `static.avalanche.report`, `static.lawinen-warnung.eu`, `www.caaml.org`, `bollettini.aineva.it`, `static.lauegi.report` : 403 du mandataire (« this session's network settings don't allow this host ») ; recherche npm et PyPI : aucun schéma ni exemple.
+- **Problèmes / dette technique** : P41.1.9 bloquée (accès réseau ou fichiers à fournir).
+- **Prochaine étape recommandée** : réponse à la question du rapport § 58 (recommandé : autoriser les hôtes listés, puis reprendre P41.1.9).
+
+---
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.2.4] Saison du calque
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : une carte ne s'affiche qu'à une saison choisie, du 1er décembre au 30 avril par exemple, chaque année.

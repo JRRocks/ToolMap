@@ -2644,3 +2644,36 @@ tel quel (le corriger touche aux messages de P39).
   erreur de version.
 
 Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4 sans la mention de « À propos », réponse « Pente 22 » (commit de cette section)
+
+## 58. Code, 2026-12-13 : P41.1.9, autres pays (CAAML v6), bloquée
+
+**Pas fait** : le lecteur des bulletins des autres pays. La spec (§ 5.8) demande de lire la licence de chaque service
+avant d'écrire le lecteur, et le critère de la tâche est « Licences consignées ; lecteur testé ». Depuis cette session,
+rien de cela n'est lisible :
+
+- services de bulletins : `aws.slf.ch` (Suisse), `static.avalanche.report` (Euregio), `static.lawinen-warnung.eu`
+  (Autriche et Bavière), `bollettini.aineva.it` (Italie), `static.lauegi.report` (Val d'Aran) : refusés par le réseau
+  de la session (HTTP 403 du mandataire, « this session's network settings don't allow this host ») ;
+- schéma et exemples CAAML v6 (`www.caaml.org`) : refusé de même ;
+- pages de licence (`www.slf.ch`, `avalanche.report`, `lawinen-warnung.eu`, `www.aineva.it`, `lauegi.report`,
+  `www.avalanches.org`) : introuvables depuis la session ;
+- aucun paquet npm ni PyPI ne fournit le schéma ou des exemples.
+
+Écrire le lecteur d'après les seuls noms de champs connus, sans un vrai bulletin pour le tester ni la licence de chaque
+service, irait contre la spec : pas fait. Rien n'est changé dans le code ; le modèle du bulletin (`AvalancheBulletin`)
+et la couche de risque sont prêts à recevoir un second lecteur (même modèle une fois lu, § 5.8).
+
+**Ce qui est prêt pour l'essai** : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4 sans la mention de « À propos », réponse
+« Pente 22 » (§ 57).
+
+Question pour l'utilisateur : pour P41.1.9, comment accéder aux bulletins des autres pays ?
+
+- **a (recommandé)** : autoriser dans le réseau de l'environnement cloud les hôtes `aws.slf.ch`, `www.slf.ch`,
+  `static.avalanche.report`, `avalanche.report`, `static.lawinen-warnung.eu`, `lawinen-warnung.eu`,
+  `bollettini.aineva.it`, `www.aineva.it`, `static.lauegi.report`, `lauegi.report`, `www.caaml.org` et
+  `www.avalanches.org`, puis relancer la tâche : licences lues et consignées, vrais bulletins en fixtures, lecteur testé ;
+- **b** : faire la tâche dans une session sur le poste Windows (réseau ouvert) ;
+- **c** : fournir dans `fixtures/caaml/` un bulletin CAAML v6 (JSON) de chaque service et le texte de leur licence ;
+- **d** : laisser les autres pays pour plus tard (France seule).
+
+Question pour l'utilisateur
