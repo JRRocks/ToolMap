@@ -20,6 +20,22 @@
 
 ---
 
+## 2026-12-13 — Session P41 « sans réseau » (code, suite 5) — [P41.10.5] Carte « Ouvrir ces liens directement dans ToolMap », une seule fois
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : réponses de l'utilisateur du 2026-12-13 (sixième page de choix), transmises par la session maître, mot pour mot : « Sans réseau 24. « Ouvrir par défaut » : b, carte sur la fiche » et « Sans réseau 25. trois états ajoutés : a, oui, les trois ». Preview validée : `docs/previews/p41-sans-reseau/img/q-ouvrir-defaut-b.png`, le 2026-12-13.
+- **Copies** : suite de l'entrée précédente (0.4.810 poussée, CI verte) ; Drive et poste local hors d'atteinte d'une session cloud.
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** :
+  - Carte « Ouvrir ces liens directement dans ToolMap » (« Les liens de position par SMS passent par le navigateur. Android peut les ouvrir ici : « Ajouter un lien » dans les réglages. », « Plus tard », « Réglages ») au-dessus de la fiche « Position reçue », hors du voile de la carte, comme sur l'aperçu : la fenêtre de la fiche porte la carte puis la fiche. Offerte une seule fois (comptée dès qu'elle paraît), pour une position venue de la page ToolMap (son lien ou son bouton « Ouvrir dans ToolMap »), sur Android 12 et plus, tant que le lien n'est pas déjà à ToolMap (`DomainVerificationManager`). « Réglages » ouvre « Ouvrir par défaut » de ToolMap (sinon ses infos).
+  - Les trois états ajoutés (« Ce lien ne contient pas de position. », « Coordonnées copiées », « Position désactivée ») sont validés par la réponse 25 A : rien à changer.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** :
+  - `./gradlew :app:testDebugUnitTest --tests '*OpenByDefaultTest*' --tests '*ReceivedOverlayTest*'` : verts (lien de la page ou bouton seulement, offerte une fois, rien avant Android 12, « Plus tard » et « Réglages ») ; rendu de la carte `img/code-ouvrir-defaut.png`, comparé à `q-ouvrir-defaut-b.png`.
+  - `tools/emulator/received-intents.sh` : le bouton de la page dit si la carte paraît (installation neuve) ; le même lien une seconde fois ne la montre plus, sinon l'essai échoue.
+  - `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : Robolectric ne dessine pas la fenêtre de la fiche : la carte posée sur la fiche se compare sur l'émulateur.
+- **Prochaine étape recommandée** : essai du modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
+
 ## 2026-12-13 — Session P41 « sans réseau » (code, suite 4) — [P41.9.5] L'alerte au groupe aussi par SMS aux contacts choisis
 - **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
 - **Objectif** : l'alerte part aussi par SMS, envoyés par ToolMap lui-même, aux contacts choisis (`docs/specs/sans-reseau.md` § 3.4, questions 10 A et 22 A ; aperçus validés `n12-8`, `n12-8a`, `n12-8b`, `n12-8c`, `n12-8e`, `n12-8f` et leurs états).

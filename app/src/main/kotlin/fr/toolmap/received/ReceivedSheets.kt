@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -35,6 +36,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
@@ -88,6 +91,8 @@ fun ReceivedOverlay(
     onOpenLink: (String) -> Unit,
     onSearch: (String) -> Unit,
     onDismiss: () -> Unit,
+    /** The card « Ouvrir par défaut » over the sheet of a position (question 24 B), when it is offered. */
+    banner: (@Composable () -> Unit)? = null,
 ) {
     val positions = received.found.positions
     val selected = received.selected
@@ -99,6 +104,7 @@ fun ReceivedOverlay(
         selected != null && selected in positions.indices -> {
             val title = positions[selected].label ?: stringResource(R.string.received_title)
             ReceivedPositionSheet(
+                banner = banner,
                 text = received.text,
                 position = positions[selected],
                 title = title,
@@ -115,6 +121,44 @@ fun ReceivedOverlay(
 
         else -> {
             ReceivedListSheet(received, from, onSelect, onSaveAll, onDismiss)
+        }
+    }
+}
+
+/**
+ * The sheet, with [banner] over it when there is one (« Ouvrir par défaut », `img/q-ouvrir-defaut-b.png`): the sheet's
+ * window then shows a card above the sheet itself, out of the scrim, and both go together.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SheetWithBanner(
+    banner: (@Composable () -> Unit)?,
+    onDismiss: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    if (banner == null) {
+        ModalBottomSheet(onDismissRequest = onDismiss) { content() }
+        return
+    }
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = Color.Transparent,
+        tonalElevation = 0.dp,
+        shape = RectangleShape,
+        dragHandle = null,
+    ) {
+        Column {
+            Box(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp)) { banner() }
+            Surface(
+                shape = BottomSheetDefaults.ExpandedShape,
+                color = BottomSheetDefaults.ContainerColor,
+                tonalElevation = BottomSheetDefaults.Elevation,
+            ) {
+                Column {
+                    BottomSheetDefaults.DragHandle(Modifier.align(Alignment.CenterHorizontally))
+                    content()
+                }
+            }
         }
     }
 }
@@ -142,6 +186,7 @@ private fun ReceivedPositionSheet(
     onCopy: (FoundPosition) -> Unit,
     onOpenWith: (FoundPosition) -> Unit,
     onDismiss: () -> Unit,
+    banner: (@Composable () -> Unit)? = null,
 ) {
     val fmt = LocalFormats.current
     var menu by remember { mutableStateOf(false) }
@@ -151,7 +196,7 @@ private fun ReceivedPositionSheet(
     }
     val figures = listOfNotNull(altitude?.let(fmt::elevation), fmt.position(position.lat, position.lon).text)
     val guide = from?.let { Navigation.guide(it.first, it.second, NavTarget(position.lat, position.lon)) }
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    SheetWithBanner(banner, onDismiss) {
         Column(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),

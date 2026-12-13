@@ -64,6 +64,21 @@ sleep 2
 adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE \
   -d 'toolmap://p?d=45.09210,6.07030,1824,5,1796736720' "$pkg" > /dev/null || fail "the toolmap://p link does not open ToolMap"
 wait_for toolmap-p 'text="Position reçue"' '1824 m · 45.09210, 6.07030' 'relevée le 08/12 à ' '± 5 m'
+# « Ouvrir par défaut » (question 24 B): offered once over this sheet, on a fresh install (the APK installed over the
+# previous one keeps its answer). The same link again: the card never comes back.
+if grep -F 'Ouvrir ces liens directement dans ToolMap' "$out/toolmap-p.xml" > /dev/null; then
+  echo "The card « Ouvrir par défaut » is over the sheet of the page's position."
+else
+  echo "The card « Ouvrir par défaut » was offered before (APK installed over the previous one)."
+fi
+adb shell input keyevent KEYCODE_BACK
+sleep 2
+adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE \
+  -d 'toolmap://p?d=45.09210,6.07030,1824,5,1796736720' "$pkg" > /dev/null || fail "the toolmap://p link does not open ToolMap"
+wait_for toolmap-p-again 'text="Position reçue"' '± 5 m'
+if grep -F 'Ouvrir ces liens directement dans ToolMap' "$out/toolmap-p-again.xml" > /dev/null; then
+  fail "the card « Ouvrir par défaut » came back on the second link of the page"
+fi
 adb shell input keyevent KEYCODE_BACK
 sleep 2
 

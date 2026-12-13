@@ -2581,6 +2581,10 @@
     <item quantity="other">%1$d SMS</item>
   </plurals>
   <string name="sms_share_to">Envoyer par SMS à</string>
+  <string name="received_default_title">Ouvrir ces liens directement dans ToolMap</string>
+  <string name="received_default_text">Les liens de position par SMS passent par le navigateur. Android peut les ouvrir ici : « Ajouter un lien » dans les réglages.</string>
+  <string name="received_default_later">Plus tard</string>
+  <string name="received_default_settings">Réglages</string>
   <string name="sms_alert_section">Sans réseau</string>
   <string name="sms_alert_title">Alerte au groupe aussi par SMS</string>
   <string name="sms_alert_summary_off">Désactivé</string>

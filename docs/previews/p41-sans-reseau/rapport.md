@@ -1246,3 +1246,19 @@ reçu) ou B (carte au-dessus de la fiche, recommandé) ? Et les deux états ajou
 de position. », « Coordonnées copiées ») et « Position désactivée » vous conviennent-ils ?
 
 Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (45ad9d8)
+
+## 22. Code, 2026-12-13 : réponses 24 et 25
+
+Réponses de l'utilisateur (sixième page de choix, transmises par la session maître, mot pour mot) : « Sans réseau 24.
+« Ouvrir par défaut » : b, carte sur la fiche » ; « Sans réseau 25. trois états ajoutés : a, oui, les trois ».
+
+- Codé : la carte « Ouvrir ces liens directement dans ToolMap » au-dessus de la fiche « Position reçue », fidèle à
+  `img/q-ouvrir-defaut-b.png` (rendu de la carte : `img/code-ouvrir-defaut.png`). Une seule fois, pour une position
+  venue de la page ToolMap, sur Android 12 et plus, tant que le lien n'est pas à ToolMap ; « Plus tard » la ferme,
+  « Réglages » ouvre « Ouvrir par défaut » de ToolMap.
+- Validés sans changement : « Ce lien ne contient pas de position. », « Coordonnées copiées », « Position désactivée ».
+- Vérifié : tests Robolectric ; sur l'émulateur de la CI, le même lien de la page une seconde fois ne montre plus la
+  carte (`received-intents.sh`). Reste : la carte posée sur la fiche, à comparer sur l'émulateur (Robolectric ne dessine
+  pas la fenêtre).
+
+Code prêt pour l'essai : P41.10.5 (carte « Ouvrir par défaut »), avec P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (COMMIT)

@@ -3,7 +3,11 @@ package fr.toolmap.map
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -13,6 +17,8 @@ import fr.toolmap.altitude.AltitudeController
 import fr.toolmap.core.altitude.AltitudeSource
 import fr.toolmap.data.altitude.AltitudeStatus
 import fr.toolmap.navigate.NavigationViewModel
+import fr.toolmap.received.OpenByDefault
+import fr.toolmap.received.OpenByDefaultCard
 import fr.toolmap.received.ReceivedOverlay
 import fr.toolmap.received.ReceivedText
 import fr.toolmap.received.ReceivedViewModel
@@ -111,6 +117,8 @@ internal fun ReceivedHost(
     val copied = stringResource(R.string.point_copied)
     val chooserTitle = stringResource(R.string.point_open_title)
     val noApp = stringResource(R.string.point_open_none)
+    // « Ouvrir par défaut » (question 24 B): once, over the sheet of a position that came through the page.
+    var openByDefault by remember(text.serial) { mutableStateOf(OpenByDefault.offer(context, text.text)) }
     ReceivedOverlay(
         received = text,
         from = from,
@@ -144,6 +152,20 @@ internal fun ReceivedHost(
             onSearchWords(words)
         },
         onDismiss = received::dismiss,
+        banner =
+            if (openByDefault) {
+                {
+                    OpenByDefaultCard(
+                        onLater = { openByDefault = false },
+                        onSettings = {
+                            openByDefault = false
+                            OpenByDefault.openSettings(context)
+                        },
+                    )
+                }
+            } else {
+                null
+            },
     )
 }
 
