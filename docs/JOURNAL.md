@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.4] Lecteur du bulletin d'avalanche de Météo-France
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.3 en ef2c197.
+- **Objectif** : lire dans `:core` le bulletin XML d'un massif (niveaux, zones, versants signalés, textes, enneigement, validité), base de la couche « Risque d'avalanche » et des calques qui suivent le bulletin.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `fr.toolmap.core.avalanche` : `AvalancheBulletin` (massif et région EAWS, dates en heure légale française, validité, bulletin modifié, `Risk` à deux zones par altitude ou par versant, versants en 8 bits comme les conditions du terrain, textes, situations typiques, `SnowCover`) et `BulletinReader` (lecture par `SafeSax` : ni DTD ni entité ; `<message>` seul = pas de bulletin ; le reste signalé par `Problems.report`).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `BulletinReaderTest` (bulletin à deux zones par altitude, validité à l'heure de Paris, niveaux vides, bulletin modifié, pas de manteau continu, `<message>` hors saison sans signalement, XML illisible, page HTML, niveau « fort » ou 6, date mal formée, DOCTYPE à entités refusé) ; `./gradlew check assembleDebug` : rapport § 31.
+- **Problèmes / dette technique** : les hôtes de Météo-France et de data.gouv.fr sont fermés à cette session : aucun bulletin réel ni la description officielle du format n'ont été lus ; les noms viennent des lecteurs libres cités par la spec § 5.1. À vérifier sur le premier vrai bulletin.
+- **Prochaine étape recommandée** : P41.1.5 (réglages « Avalanche » et clé de l'utilisateur).
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.3] Pente et orientation dans le panneau, la fiche et le menu rapide
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.2 en 95a91ff.
 - **Objectif** : régler la pente et l'orientation d'un calque dans « Conditions d'affichage », les relire sur la fiche du calque, et lire la pente et le versant du centre dans son menu rapide.

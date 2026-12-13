@@ -392,6 +392,14 @@ en CAAML v6). **La description officielle du format** (`descriptif_bulletinrisqu
 | `ENNEIGEMENT` : `LimiteNord`, `LimiteSud`, `NIVEAU` (`ALTI`, `N`, `S`) | limite de l'enneigement (m ; −1 sans manteau continu, à vérifier), hauteurs de neige par altitude |
 | `NEIGEFRAICHE`, `METEO` (vent, isotherme 0 °C, pluie-neige), `BSH` (7 derniers jours) | pour la fiche seulement |
 
+**Codé (P41.1.4)** : `fr.toolmap.core.avalanche.BulletinReader` lit ces noms (racine : numéro du massif dans `ID`, son
+nom dans `MASSIF`), saute les éléments inconnus, rend « pas de bulletin » pour un `<message>` seul et signale tout le
+reste (`Problems.report` : `avalanche.bulletin.xml`, XML illisible ; `avalanche.bulletin.format`, massif ou date
+absents, niveau hors de 1 à 5, nombre ou date mal formés). Une limite d'enneigement négative devient « pas de limite ».
+Les hôtes de Météo-France et de data.gouv.fr restaient fermés à la session de codage : **aucun bulletin réel ni la
+description officielle n'ont pu être lus**, les tests portent sur des bulletins écrits d'après ce tableau. À vérifier
+sur le premier bulletin reçu (P41.1.5, clé de l'utilisateur) ou sur la description officielle.
+
 ### 5.2 Accès : l'API « Données Publiques BRA » (DPBRA)
 
 - Base `https://public-api.meteofrance.fr/public/DPBRA/v1` ; `GET /liste-massifs` (massifs, GeoJSON avec `code`,

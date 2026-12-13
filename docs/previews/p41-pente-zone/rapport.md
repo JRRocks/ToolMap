@@ -1600,3 +1600,36 @@ de version. La CI du commit suit.
 **Reste** : P41.1.4 (lecteur du bulletin), P41.1.5 à P41.1.8, P41.2, P41.1.9.
 
 Code prêt pour l'essai : P41.1.1, P41.1.2, P41.1.3 (commit de cette section)
+
+## 31. Code, 2026-12-13 : P41.1.4, lecteur du bulletin d'avalanche
+
+**CI de P41.1.3** : le run de ef2c197 tournait encore quand cette section a été écrite (les runs de f696f56 et
+95a91ff avaient été annulés par le push suivant) ; ce commit n'est poussé qu'une fois ce run fini, pour ne pas
+l'annuler. Son résultat est dans la section suivante.
+
+**Fait** (sans effet visible) : `fr.toolmap.core.avalanche`, dans `:core`.
+
+- `AvalancheBulletin` : massif (et sa région EAWS, « FR-04 »), nom, émission, validité, prochaine émission, bulletin
+  modifié, risque (niveaux 1 à 5, deux zones par altitude ou par versant, évolution, niveau le plus haut, lendemain),
+  versants signalés en 8 bits (les mêmes que la condition d'orientation), départs naturels et provoqués, résumé,
+  stabilité, situations typiques, enneigement par altitude au nord et au sud. Heures en heure légale française ; un
+  bulletin dont la validité est passée se dit expiré (`isExpiredAt`), pour qu'il ne soit jamais dessiné.
+- `BulletinReader` : lecture par `SafeSax` (ni DTD ni entité externe) ; une réponse faite d'un seul `<message>` (hors
+  saison) donne « pas de bulletin » sans signalement ; un XML illisible ou un bulletin sans massif, sans date ou à un
+  niveau hors de 1 à 5 est signalé (`Problems.report`, `avalanche.bulletin.xml` et `avalanche.bulletin.format`).
+
+**Écart de méthode, non bloquant** : les hôtes de Météo-France (`public-api.meteofrance.fr`,
+`donneespubliques.meteofrance.fr`) et de data.gouv.fr sont fermés à cette session (refus du proxy) : ni un vrai
+bulletin ni la description officielle du XML n'ont pu être lus. Les noms d'éléments et d'attributs suivent la spec
+§ 5.1 (relevés dans des lecteurs libres) ; les tests portent sur des bulletins écrits d'après eux. Recommandé :
+vérifier sur le premier vrai bulletin, avec la clé de l'utilisateur (P41.1.5) ; un nom qui ne correspond pas se
+verra au premier essai, car le bulletin est alors signalé comme illisible (ticket automatique, sans rien de privé).
+
+**Vérifié** : `BulletinReaderTest`, 6 tests (bulletin à deux zones par altitude, validité à l'heure de Paris, niveaux
+vides, bulletin modifié, pas de manteau continu, `<message>` hors saison sans signalement, XML illisible, page HTML,
+niveau « fort » ou 6, date mal formée, DOCTYPE à entités refusé) ; `./gradlew spotlessApply` seul, puis
+`./gradlew check assembleDebug` vert (`ToolMap-debug-0.4.403.apk`) ; `CI=true ./gradlew help` sans erreur de version.
+
+**Reste** : P41.1.5 à P41.1.8, P41.2, P41.1.9.
+
+Code prêt pour l'essai : P41.1.1, P41.1.2, P41.1.3, P41.1.4 (commit de cette section)
