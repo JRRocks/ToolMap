@@ -13,6 +13,11 @@
 # native), freezes (ANR), shows its crash report or leaves the front. An APK that does not answer (a release) is
 # skipped. Called by smoke.sh for the debug APK.
 set -euo pipefail
+# Git Bash (the Windows workstation) rewrites the paths of the device (/sdcard/…) given to adb into paths of Windows:
+# the dump of the screen went to « C:/Program Files/Git/sdcard/… » and came back empty. Arguments are left as written;
+# a local path given to adb is written for Windows by winpath, as brouter-setup.sh does. Nothing changes on Linux (CI).
+export MSYS_NO_PATHCONV=1
+winpath() { if command -v cygpath > /dev/null; then cygpath -w "$1"; else echo "$1"; fi; }
 
 out="${1:-emulator-check}"
 pkg="fr.toolmap"
@@ -84,7 +89,7 @@ capture() {
   fi
   adb exec-out screencap -p > "$dir/$file.png" || fail "no screenshot of $scene"
   rm -f "$dir/ui.xml"
-  adb shell uiautomator dump /sdcard/toolmap-op.xml > /dev/null 2>&1 && adb pull /sdcard/toolmap-op.xml "$dir/ui.xml" > /dev/null 2>&1 || true
+  adb shell uiautomator dump /sdcard/toolmap-op.xml > /dev/null 2>&1 && adb pull /sdcard/toolmap-op.xml "$(winpath "$dir/ui.xml")" > /dev/null 2>&1 || true
   echo "== $file.png"
   if [ -s "$dir/ui.xml" ]; then
     grep -oE '(text|content-desc)="[^"]+"' "$dir/ui.xml" | sed -E 's/^[a-z-]+="//; s/"$//' | awk '!seen[$0]++' |

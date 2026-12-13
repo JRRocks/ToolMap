@@ -21,6 +21,11 @@
 # texts of the values and the taps in the shade are reported, not checked: they are for the person who compares. An APK
 # that does not answer (a release) is skipped. Called by smoke.sh for the debug APK.
 set -euo pipefail
+# Git Bash (the Windows workstation) rewrites the paths of the device (/sdcard/…) given to adb into paths of Windows:
+# the dump of the screen went to « C:/Program Files/Git/sdcard/… » and came back empty. Arguments are left as written;
+# a local path given to adb is written for Windows by winpath, as brouter-setup.sh does. Nothing changes on Linux (CI).
+export MSYS_NO_PATHCONV=1
+winpath() { if command -v cygpath > /dev/null; then cygpath -w "$1"; else echo "$1"; fi; }
 
 out="${1:-emulator-check}"
 pkg="fr.toolmap"
@@ -90,7 +95,7 @@ healthy() {
 dump_ui() {
   rm -f "$dir/ui.xml"
   adb shell uiautomator dump /sdcard/toolmap-baro.xml > /dev/null 2>&1 &&
-    adb pull /sdcard/toolmap-baro.xml "$dir/ui.xml" > /dev/null 2>&1 || true
+    adb pull /sdcard/toolmap-baro.xml "$(winpath "$dir/ui.xml")" > /dev/null 2>&1 || true
   [ -s "$dir/ui.xml" ] || : > "$dir/ui.xml"
   # « Seuil d'alerte » as it is written, whatever the escaping of the dump.
   sed -i "s/&apos;/'/g; s/&#39;/'/g; s/&amp;/\&/g" "$dir/ui.xml"
