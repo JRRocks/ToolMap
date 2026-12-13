@@ -1,5 +1,6 @@
 package fr.toolmap.core.problem
 
+import fr.toolmap.core.update.UpdateFailureCause
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.security.MessageDigest
@@ -19,6 +20,12 @@ enum class ProblemKind(
 
     /** The main thread was blocked and Android stopped the app (Application Not Responding). */
     ANR("blocage (ANR)"),
+
+    /**
+     * An update of the app that failed on a phone, a version left out or refused by Android (P41.18.12,
+     * docs/specs/app-update.md § 3.10): an expected failure that still makes a ticket, one per cause, without a stack.
+     */
+    UPDATE("échec de mise à jour"),
 }
 
 /** The phone and the build of a report: nothing that names the user. */
@@ -55,6 +62,8 @@ data class ProblemReport(
     val device: ProblemDevice,
     /** Context values that cannot name anything: numbers, booleans, enum values. */
     val context: Map<String, String> = emptyMap(),
+    /** The block of a report [ProblemKind.UPDATE]; `null` for the other kinds. */
+    val update: UpdateFailureBlock? = null,
     val count: Int = 1,
     val firstMs: Long,
     val lastMs: Long = firstMs,
@@ -290,6 +299,29 @@ object ProblemFingerprint {
         val calls = frames.map { it.removePrefix("at ").substringBefore('(') }
         val own = calls.filter { it.startsWith(APP_PACKAGE) }.take(FRAMES)
         return hash(listOf("anr") + own.ifEmpty { calls.take(FRAMES) })
+    }
+
+    /**
+     * The fingerprint of an update failure (§ 3.10): the kind, the cause and what is not met (the Android asked for,
+     * the processor families of the version, or the status and code of Android's refusal), never the version: one
+     * ticket per cause, every phone and version added to it. tools/problems/reports.mjs computes the same.
+     */
+    fun update(block: UpdateFailureBlock): String {
+        val parts = mutableListOf("UPDATE", block.cause.name)
+        when (block.cause) {
+            UpdateFailureCause.ANDROID_TOO_OLD -> {
+                parts += "minSdk=${block.minSdk ?: ""}"
+            }
+
+            UpdateFailureCause.NO_MATCHING_ABI -> {
+                parts += "abis=${block.versionAbis.sorted().joinToString(",")}"
+            }
+
+            else -> {
+                parts += listOf(block.status.orEmpty(), block.code.orEmpty())
+            }
+        }
+        return hash(parts)
     }
 
     private fun hash(parts: List<String>): String {
