@@ -45,7 +45,8 @@ class QuietZonesTest {
         override fun zonesOf(cell: DataCell): List<ParsedZone> {
             asked++
             fail?.let { throw it }
-            return zones
+            // Like the service: only the zones in the rectangle of the cell.
+            return zones.filter { it.zone.shape.box.intersects(DataGrid.boxOf(cell)) }
         }
 
         override fun practices() = listOf(QuietPractice(1, "Terrestre"))

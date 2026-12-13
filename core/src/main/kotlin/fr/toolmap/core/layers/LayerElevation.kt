@@ -108,6 +108,23 @@ object StyleSources {
         recipe: BlendRecipe,
     ): String = "$sourceId$QUERY${recipe.query()}"
 
+    /**
+     * [styleId] with the [generation] of the data it draws (P41.13): a new generation is a new style source, whose
+     * tiles MapLibre asks again instead of showing those of its cache (the previous drawing stays under it while they
+     * load, [BandSwap]). The interceptor ignores `g`.
+     */
+    fun withGeneration(
+        styleId: String,
+        generation: Long,
+    ): String =
+        when {
+            generation <= 0L -> styleId
+            QUERY in styleId -> "$styleId&$GENERATION=$generation"
+            else -> "$styleId$QUERY$GENERATION=$generation"
+        }
+
+    private const val GENERATION = "g"
+
     /** The map a style source shows. */
     fun sourceOf(styleId: String): String = styleId.substringBefore(QUERY)
 

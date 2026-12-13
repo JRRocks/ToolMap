@@ -114,18 +114,14 @@ class QuietZoneStore(
         }
     }
 
-    /** The zones whose rectangle meets [box], each once, read from the cells under it. */
+    /** The zones whose rectangle meets [box], each once (a whole country at a small zoom: a few thousand at most). */
     fun zonesIn(box: LonLatBox): List<QuietZone> {
-        val ids = LinkedHashSet<Long>()
-        for (cell in DataGrid.cellsOf(box)) {
-            db.rawQuery(
-                "SELECT zc.id FROM zone_cells zc JOIN zones z ON z.id = zc.id WHERE zc.x = ? AND zc.y = ? " +
-                    "AND z.west <= ? AND z.east >= ? AND z.south <= ? AND z.north >= ?",
-                arrayOf<Any>(cell.x, cell.y, box.east, box.west, box.north, box.south).map {
-                    it.toString()
-                }.toTypedArray(),
+        val ids = ArrayList<Long>()
+        db
+            .rawQuery(
+                "SELECT id FROM zones WHERE west <= ? AND east >= ? AND south <= ? AND north >= ?",
+                arrayOf(box.east, box.west, box.north, box.south).map { it.toString() }.toTypedArray(),
             ).use { c -> while (c.moveToNext()) ids += c.getLong(0) }
-        }
         return ids.mapNotNull(::zone)
     }
 

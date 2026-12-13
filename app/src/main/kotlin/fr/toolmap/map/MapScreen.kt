@@ -502,9 +502,12 @@ fun MapScreen(
     // The style is rebuilt incrementally from the layer stack whenever the stack or the catalogue changes.
     // The night mode darkens the maps alone (F14): the tracks, the waypoints and the menus keep their colours.
     val darkening = appSettings.maps.darkening
+    // New quiet zones on the device: the layers that draw them ask their tiles again (P41.13.2).
+    val quietGeneration by vm.quietZonesVersion.collectAsStateWithLifecycle()
     val desired =
-        remember(state.stack, sources, mapping, darkening) {
-            StackToStyle.desired(state.stack, mapping, darkening) { id -> sources.any { it.id == id } }
+        remember(state.stack, sources, mapping, darkening, quietGeneration) {
+            val generation = { id: String -> if (id == DataSet.QUIET_ZONES.sourceId) quietGeneration else 0L }
+            StackToStyle.desired(state.stack, mapping, darkening, generation) { id -> sources.any { it.id == id } }
         }
     val scaling by vm.scaling.collectAsStateWithLifecycle()
     LaunchedEffect(controller.isReady, desired, sources, scaling, mapping) {
@@ -2199,9 +2202,8 @@ fun MapScreen(
         if (legendOpen && conditionsLayer == null && mapsPage != MapsPage.SAVE_AREA) {
             val favorites by vm.favorites.collectAsStateWithLifecycle()
             val sim = remember { NetworkParams.operatorOfSim(simOperator(context)) }
-            val quietVersion by vm.quietZonesVersion.collectAsStateWithLifecycle()
             // The date of the zones of the screen (spec § 5.5): read again when zones are stored or the camera stops.
-            val quietDate by produceState<LocalDate?>(null, quietVersion, state.camera) {
+            val quietDate by produceState<LocalDate?>(null, quietGeneration, state.camera) {
                 value =
                     controller.visibleArea()?.let { vm.quietDataTime(it.toBox()) }?.let {
                         Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate()

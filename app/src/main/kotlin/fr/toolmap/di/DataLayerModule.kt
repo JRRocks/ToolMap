@@ -22,12 +22,14 @@ object DataLayerModule {
     @Singleton
     fun quietZones(
         @ApplicationContext context: Context,
-        client: OkHttpClient,
         offline: OfflineMode,
     ): QuietZones {
         // Opened at the first use, off the main thread.
         val store by lazy { QuietZoneStore.open(File(context.filesDir, DATASETS)) }
-        return QuietZones(store = { store }, source = BiodivSportsClient(client), isOffline = offline::isOffline)
+        // Its own client: the tile client draws the zones (TileModule), it cannot be the one that fetches them.
+        return QuietZones(store = {
+            store
+        }, source = BiodivSportsClient(OkHttpClient()), isOffline = offline::isOffline)
     }
 
     const val DATASETS = "datasets"

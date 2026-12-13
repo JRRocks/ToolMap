@@ -164,3 +164,34 @@ data class MonthRun(
     val first: Int,
     val last: Int,
 )
+
+/** How a zone is drawn (spec § 5.2, choice 4 a). */
+enum class QuietLook {
+    /** In force in the month shown: light green fill, solid outline, dots. */
+    ACTIVE,
+
+    /** Out of its period: grey dashed outline, no fill. */
+    OTHER_SEASON,
+
+    /** A regulated area: violet outline and hatches, always drawn. */
+    RULE,
+
+    /** Not one of the practices kept: not drawn. */
+    HIDDEN,
+    ;
+
+    companion object {
+        /** The look of [zone] in [month] (1 to 12) for the [practices] kept (empty: « Toutes »). */
+        fun of(
+            zone: QuietZone,
+            month: Int,
+            practices: Set<Int>,
+        ): QuietLook =
+            when {
+                zone.isRegulatory -> RULE
+                !zone.concerns(practices) -> HIDDEN
+                zone.inForce(month) -> ACTIVE
+                else -> OTHER_SEASON
+            }
+    }
+}

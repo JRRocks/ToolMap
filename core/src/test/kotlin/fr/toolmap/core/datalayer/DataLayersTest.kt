@@ -177,4 +177,30 @@ class DataLayersTest {
         assertFalse(favorite.matches(changed))
         assertEquals(setOf(LayerField.DATA), Workspace.changedFields(favorite.layers[1], changed.layers[1]))
     }
+
+    @Test
+    fun `new data makes a new source for the layers that draw it, alone or blended`() {
+        val stack =
+            LayerStack(
+                listOf(
+                    LayerConfig("l1", "osm"),
+                    LayerConfig("l2", quiet, dataParams = "mois=6"),
+                    LayerConfig("l3", "ign-pentes", blend = BlendMode.MULTIPLY),
+                ),
+            )
+        val before = StackToStyle.desired(stack) { true }
+        val after = StackToStyle.desired(stack, dataGeneration = { if (it == quiet) 7L else 0L }) { true }
+        assertEquals(before[0].sourceId, after[0].sourceId)
+        assertEquals(StyleSources.sourceOf(before[1].sourceId), StyleSources.sourceOf(after[1].sourceId))
+        assertTrue(after[1].sourceId.endsWith("&g=7"))
+        assertEquals("mois=6", StyleSources.dataParamsOf(StyleSources.queryOf(after[1].sourceId)))
+        // The slopes blended over the zones are drawn again too, with the same recipe.
+        assertTrue(after[2].sourceId != before[2].sourceId)
+        assertEquals(
+            BlendRecipe.parse(StyleSources.queryOf(before[2].sourceId)),
+            BlendRecipe.parse(StyleSources.queryOf(after[2].sourceId)),
+        )
+        assertEquals("osm?g=3", StyleSources.withGeneration("osm", 3))
+        assertEquals("osm", StyleSources.withGeneration("osm", 0))
+    }
 }

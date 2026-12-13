@@ -20,6 +20,23 @@
 
 ---
 
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.2] Zones de quiétude dessinées sur la carte
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `9ef173d` (P41.13.1). Commit de cette entrée (première partie de P41.13.2 ; les fiches suivent).
+- **Objectif** : le calque « Zones de quiétude de la faune » dessine les zones comme l'aperçu 07-quietude-carte-A : en vigueur au mois affiché, vert léger à points et contour plein ; hors période, contour gris pointillé ; zones réglementaires, hachures et contour violets, toujours.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - `QuietLook` (`:core`) : l'aspect d'une zone selon le mois (le mois en cours d'office, choix 5 a) et les pratiques gardées (« Toutes » d'office) ; une zone réglementaire est toujours dessinée.
+  - `QuietTileRenderer` (`:data`) : tuiles de 256 px dessinées sur le téléphone (`Canvas`, trous des polygones en pair-impair), motifs ancrés sur le monde pour qu'ils se raccordent d'une tuile à l'autre ; branché sur `TileInterceptor` par `DataTiles` (`TileModule`).
+  - Nouvelles zones sur le téléphone : leur génération entre dans l'adresse des tuiles (`StyleSources.withGeneration`, `g=`), donc une source nouvelle que MapLibre redemande, l'ancien dessin restant dessous le temps du chargement (`BandSwap`) ; les calques fondus au-dessus suivent.
+  - `QuietZoneStore.zonesIn` lit les zones par leur rectangle (sans parcourir les cases : un pays entier à petit zoom reste rapide).
+- **Décisions (ADR)** : aucune (dans ADR-171).
+- **Tests / vérifications** : `./gradlew :core:test --tests '*DataLayersTest*' :data:testDebugUnitTest --tests '*Quiet*'` vert (zone en vigueur verte, hors période sans remplissage avec son contour gris, réserve violette en toute saison, pratiques non gardées absentes, tuile vide sans dessin ; génération dans la source du calque et dans celle d'un calque fondu au-dessus, recette inchangée). `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert (BUILD SUCCESSFUL, 0.4.502).
+- **Problèmes / dette technique** : épaisseurs des traits et pas des motifs fixés en pixels de tuile (3 px, points tous les 12 px, hachures tous les 14 px), à comparer à l'aperçu sur l'émulateur ; la fiche d'une zone, la ligne « Zones affichées » et son panneau viennent avec la suite de P41.13.2.
+- **Prochaine étape recommandée** : suite de P41.13.2 (fiche d'une zone, puis ligne et panneau « Zones affichées »).
+
+---
+
 ## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.1] Zones de quiétude : client Biodiv'Sports et zones gardées sur le téléphone
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `3a3292f` (P41.12.1). Commit de cette entrée.
 - **Objectif** : quand le calque « Zones de quiétude de la faune » est dessiné, ToolMap demande à Biodiv'Sports les zones de l'écran et les garde dans `datasets/quietude.db` ; la légende dit la date des données. Rien n'est encore dessiné : le dessin et les fiches viennent avec P41.13.2.
