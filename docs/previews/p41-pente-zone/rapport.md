@@ -2013,3 +2013,51 @@ nouveau et l'application ne le dessine pas. Rien n'est changé avant la réponse
   `CI=true ./gradlew help` sans erreur de version.
 
 Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1 à P41.1.7.3, P41.1.7.4.1, P41.1.7.4.2, réponse « Pente 22 » (commit de cette section)
+
+## 42. Code, 2026-12-13 : P41.1.7.4.3, le bandeau de la couche sous les pastilles
+
+**Fait** : quand la couche « Risque d'avalanche » est affichée et que le massif du centre de la carte a un bulletin
+valable, le bandeau de l'aperçu `05-B-couleurs` se place sous les pastilles (8 dp), sur toute la largeur de leurs
+marges : « Risque d'avalanche · Mont-Blanc », les cinq cases (celles du bulletin pleines et cerclées, les autres
+pâlies), « 3 au-dessus de 2200 m, 2 en dessous · surtout NW à E », « Météo-France, 8 déc. à 16:00 · Pentes de 30° et
+plus. Une pente sans couleur n'est pas sûre. » et l'action « Bulletin ». Il change quand la caméra s'arrête sur un
+autre massif et quand un bulletin arrive. Ses couleurs sont celles du thème : les mêmes que l'aperçu en clair, et
+celles de `20-sombre` en sombre. Les chiffres des massifs (§ 40) l'évitent : il fait partie du haut de l'écran.
+
+Comparaison, aperçu en haut, code en dessous, à la même échelle (2 px par dp), et le thème sombre :
+`rendus/42-bandeau.png`. Mêmes coupures de lignes que l'aperçu.
+
+**Écarts, sans question** :
+
+- « Bulletin » retient le massif demandé ; la feuille du bulletin qu'il ouvre vient avec P41.1.7.5 (d'ici là, le
+  toucher ne montre rien).
+- La pente minimale est celle d'office, 30° ; son réglage vient avec P41.1.7.5.
+- Hors de tout massif, pas de bandeau ; massif sans bulletin valable : pas de bandeau jusqu'à P41.1.7.4.4, qui
+  ajoute le bandeau gris de `06-sans-bulletin`.
+- La pastille « Légende » de la session des couches n'est pas dans cette branche : le bandeau se cachera derrière elle
+  à la fusion des deux travaux (§ 5.12).
+
+**Question pour l'utilisateur, non bloquante** (le code suit la recommandation en attendant) : les aperçus ne montrent
+que l'exemple « 3 au-dessus de 2200 m, 2 en dessous ». Pour les deux autres formes du bulletin, le bandeau dit
+(`rendus/42-bandeau-lignes.png`) :
+
+- un seul niveau : « 2 à toutes les altitudes » (suivi de « · surtout NW à E » quand le bulletin marque des
+  versants) ;
+- deux niveaux selon le versant (bulletin coupé nord / sud ou est / ouest) : « 3 sur les versants N, 2 sur les
+  versants S ».
+
+A (recommandé, codé) : ces deux phrases. B : « Niveau 2 partout » et « 3 au nord, 2 au sud ». C : d'autres mots, à
+dire.
+
+**Vérifié** :
+
+- `RiskSummaryTest` (5) : l'exemple de l'aperçu, un seul niveau (le plus fort de la journée), deux niveaux par
+  moitié du compas, bulletin sans niveau, noms des massifs (« Haute-Ariège », « Dévoluy », « Orlu St-Barthélemy »).
+- `RiskBulletinsTest` : le massif du centre (Chamonix dans le Mont-Blanc, rien sur le Léman), son bulletin après une
+  tournée.
+- `RiskBannerTest` : les lignes de l'aperçu, les cases (« Niveaux du bulletin : 2, 3 »), « Bulletin », les deux
+  autres phrases ; rendus clair, sombre et des deux phrases.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert (`ToolMap-debug-0.4.415.apk`) ;
+  `CI=true ./gradlew help` sans erreur de version.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.6, P41.1.7.1 à P41.1.7.3, P41.1.7.4.1 à P41.1.7.4.3, réponse « Pente 22 » (commit de cette section)

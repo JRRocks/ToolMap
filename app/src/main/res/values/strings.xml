@@ -1873,6 +1873,15 @@
   <string name="settings_avalanche_keep_value">%1$d jours · un bulletin expiré n\'est jamais affiché</string>
   <string name="settings_avalanche_other">Autres pays</string>
   <string name="settings_avalanche_other_value">Suisse, Italie, Autriche… : dans une 2e étape</string>
+  <!-- Banner of the risk layer under the three pills (P41.1.7.4.3, aperçu 05-B-couleurs) -->
+  <string name="risk_banner_title">Risque d\'avalanche · %1$s</string>
+  <string name="risk_banner_action">Bulletin</string>
+  <string name="risk_banner_altitude">%1$d au-dessus de %2$s, %3$d en dessous</string>
+  <string name="risk_banner_one">%1$d à toutes les altitudes</string>
+  <string name="risk_banner_halves">%1$d sur les versants %2$s, %3$d sur les versants %4$s</string>
+  <string name="risk_banner_aspects">%1$s · surtout %2$s</string>
+  <string name="risk_banner_source">Météo-France, %1$s à %2$s · Pentes de %3$d° et plus. Une pente sans couleur n\'est pas sûre.</string>
+  <string name="risk_banner_levels_desc">Niveaux du bulletin : %1$s</string>
   <string name="settings_search">Rechercher un réglage</string>
   <string name="settings_search_clear">Effacer la recherche</string>
   <string name="settings_search_empty">Aucun réglage ne contient ce mot.</string>

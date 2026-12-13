@@ -156,6 +156,18 @@ class RiskBulletinsTest {
         assertTrue("\"massif\":3}" in json, "Mont-Blanc numbered: $json")
     }
 
+    @Test
+    fun `the banner says the bulletin of the massif at the centre`() {
+        // Chamonix is in the Mont-Blanc massif (3); the Lake of Geneva in none.
+        assertEquals(RiskBulletins.Centre(3, null), bulletins.centre(45.9237, 6.8694))
+        assertEquals(null, bulletins.centre(46.45, 6.55))
+        chamonix()
+        val centre = requireNotNull(bulletins.centre(45.9237, 6.8694))
+        assertEquals(3, centre.massif)
+        assertEquals("M3", centre.summary?.name)
+        assertEquals(setOf(3), centre.summary?.levels)
+    }
+
     private companion object {
         /** A made-up key, of the shape of the real ones. */
         const val KEY = "eyJ0ZXN0IjoidG9vbG1hcCJ9.c2FtcGxlS2V5Rm9yVGVzdHM3ZjlhMTIz"

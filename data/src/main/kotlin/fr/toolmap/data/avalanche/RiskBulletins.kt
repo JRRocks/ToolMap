@@ -5,6 +5,7 @@ import fr.toolmap.core.avalanche.BulletinTargets
 import fr.toolmap.core.avalanche.MassifLabels
 import fr.toolmap.core.avalanche.MassifMap
 import fr.toolmap.core.avalanche.RiskLevels
+import fr.toolmap.core.avalanche.RiskSummary
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.layers.LayerStack
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -88,6 +89,24 @@ class RiskBulletins(
                     if (level > 0) m.number to level else null
                 }.toMap()
         return MassifLabels.geoJson(MassifLabels.place(map, levels, screen, free, density))
+    }
+
+    /** The massif at the centre of the map and the summary of its valid bulletin (`null`: none valid). */
+    data class Centre(
+        val massif: Int,
+        val summary: RiskSummary?,
+    )
+
+    /**
+     * What the banner of the risk layer says at ([lat], [lon]), the centre of the map (P41.1.7.4.3): `null` outside
+     * every massif. Reads the kept bulletins: not on the main thread.
+     */
+    fun centre(
+        lat: Double,
+        lon: Double,
+    ): Centre? {
+        val massif = massifs().massifAt(lat, lon) ?: return null
+        return Centre(massif.number, repository.forMapNow(massif.number)?.let(RiskSummary::of))
     }
 
     private suspend fun refresh(massifs: Collection<Int>): BulletinRepository.Refresh {

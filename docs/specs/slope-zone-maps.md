@@ -321,6 +321,19 @@ générateur de l'aperçu, sur une grille de 5 dp et une distance de chanfrein).
 quand les bulletins changent et quand le haut ou le bas de l'écran change ; couche de symboles `RiskLabelLayers`,
 sous les traces et les points.
 
+**Codé (P41.1.7.4.3, 2026-12-13)** : le bandeau (`RiskBanner`) se place dans la colonne des panneaux du haut, sous
+les pastilles (8 dp), sur toute la largeur de leurs marges, quand la couche de risque est affichée et que le massif
+du centre de la carte a un bulletin valable (`RiskBulletins.centre`, `RiskSummary`) ; recalculé quand la caméra
+s'arrête et quand les bulletins changent. Ses couleurs sont celles du thème (fond `secondaryContainer`, texte
+`onSurface`, ligne de la source `onSurfaceVariant`, action `primary`) : celles de l'aperçu en clair et en sombre.
+Tailles de l'aperçu (16,5 / 14,5 / 13,5 sp, espacement des lettres nul), lignes sur deux lignes au plus, coupées par
+« … ». Le nom du massif vient du bulletin, en minuscules avec majuscules et accents (« HAUTE-ARIEGE » → « Haute-Ariège »).
+Lignes des niveaux hors de l'exemple de l'aperçu (textes sans aperçu, rapport § 42) : « 2 à toutes les altitudes »
+(un seul niveau), « 3 sur les versants N, 2 sur les versants S » (deux niveaux par moitié du compas). Pente minimale :
+30°, le réglage vient avec P41.1.7.5 ; « Bulletin » retient le massif demandé, sa feuille vient avec P41.1.7.5. Hors de
+tout massif, ou sans bulletin valable, pas de bandeau (le bandeau sans bulletin vient avec P41.1.7.4.4). La pastille
+« Légende » de la session des couches n'est pas dans cette branche : le bandeau se cachera derrière elle à la fusion.
+
 Les favoris n'ont pas de lieu (`Workspace` : un nom et des calques) : « ceux des favoris qui en ont » (§ 5.4) ne
 peut pas se faire tel quel ; seuls les massifs à l'écran et ceux des zones hors ligne sont demandés.
 

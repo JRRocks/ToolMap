@@ -99,6 +99,7 @@ import fr.toolmap.alert.WatchDialog
 import fr.toolmap.altitude.AltitudeController
 import fr.toolmap.altitude.AltitudeDialog
 import fr.toolmap.avalanche.AvalancheMapViewModel
+import fr.toolmap.avalanche.RiskBanner
 import fr.toolmap.core.alert.AlertGeoJson
 import fr.toolmap.core.altitude.AltitudeSource
 import fr.toolmap.core.avalanche.BulletinTargets
@@ -149,6 +150,7 @@ import fr.toolmap.core.track.TrackFormat
 import fr.toolmap.core.track.Waypoint
 import fr.toolmap.core.track.WaypointNames
 import fr.toolmap.crash.CrashReporter
+import fr.toolmap.data.avalanche.RiskBulletins
 import fr.toolmap.data.tiles.TileOutcome
 import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
@@ -491,6 +493,12 @@ fun MapScreen(
     val followsBulletin = remember(state.stack) { BulletinTargets.follows(state.stack) }
     LaunchedEffect(controller.isReady, followsBulletin) {
         if (controller.isReady && followsBulletin) avalanche.onScreen(vm.state.value.stack, controller.visibleArea())
+    }
+    // The banner of the risk layer says the bulletin of the massif at the centre (P41.1.7.4.3), again when the camera
+    // stops and when the bulletins change.
+    var riskCentre by remember { mutableStateOf<RiskBulletins.Centre?>(null) }
+    LaunchedEffect(followsBulletin, state.camera, riskStamp) {
+        riskCentre = if (followsBulletin) avalanche.centre(state.camera.lat, state.camera.lon) else null
     }
     DisposableEffect(lifecycleOwner, controller) {
         val observer =
@@ -1871,6 +1879,16 @@ fun MapScreen(
                                 onStop = alerts::stopFollowing,
                                 onDismissBanner = alerts::dismissBanner,
                             )
+                            // Under the pills, 8 dp below the third (spec § 5.6). Hidden under the « Légende » pill of the
+                            // session of the layers (§ 5.12), not in this branch yet.
+                            val riskSummary = riskCentre?.summary
+                            if (followsBulletin && riskSummary != null) {
+                                RiskBanner(
+                                    summary = riskSummary,
+                                    minSlope = RiskLayer.DEFAULT_MIN_SLOPE,
+                                    onBulletin = { avalanche.openBulletin(riskSummary.massif) },
+                                )
+                            }
                         }
                     }
                 },

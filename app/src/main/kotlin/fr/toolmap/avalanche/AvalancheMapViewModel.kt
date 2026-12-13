@@ -11,7 +11,9 @@ import fr.toolmap.core.layers.LayerStack
 import fr.toolmap.data.avalanche.RiskBulletins
 import fr.toolmap.data.settings.SettingsStore
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -57,6 +59,25 @@ class AvalancheMapViewModel
             free: MassifLabels.Free,
             density: Float,
         ): String = withContext(Dispatchers.IO) { bulletins.labels(screen, free, density) }
+
+        /** The massif at the centre of the map and its bulletin, for the banner (P41.1.7.4.3); read off the main thread. */
+        suspend fun centre(
+            lat: Double,
+            lon: Double,
+        ): RiskBulletins.Centre? = withContext(Dispatchers.IO) { bulletins.centre(lat, lon) }
+
+        private val mutableBulletinOf = MutableStateFlow<Int?>(null)
+
+        /** The massif whose bulletin « Bulletin » asked for; its sheet comes with P41.1.7.5. */
+        val bulletinOf: StateFlow<Int?> = mutableBulletinOf.asStateFlow()
+
+        fun openBulletin(massif: Int) {
+            mutableBulletinOf.value = massif
+        }
+
+        fun closeBulletin() {
+            mutableBulletinOf.value = null
+        }
 
         /** The camera stopped, or the stack changed: the massifs on screen not asked yet, if the risk layer shows. */
         fun onScreen(

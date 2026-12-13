@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.4.3] Le bandeau de la couche de risque
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; réponse « Pente 22 » en bc7faa9.
+- **Objectif** : dire sous les pastilles le bulletin du massif du centre : niveaux, pentes exposées, source, pente minimale.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `RiskSummary` (niveaux du jour, partage par altitude ou par moitié du compas, versants, date ; nom du massif avec ses accents).
+  - `:data` : `RiskBulletins.centre` (massif du centre et son bulletin valable).
+  - `:app` : `RiskBanner` (titre, cinq cases cerclées ou pâlies, lignes, « Bulletin »), dans la colonne des panneaux du haut de `MapScreen` ; `AvalancheMapViewModel.centre` et `openBulletin`.
+- **Aperçu validé** : `05-B-couleurs` (couleurs B, 2026-12-09 ; action « Bulletin », question 19, 2026-12-12) ; comparaison `rendus/42-bandeau.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `RiskSummaryTest` (5), `RiskBulletinsTest` (massif du centre), `RiskBannerTest` (lignes, action, rendus clair et sombre) ; `./gradlew check assembleDebug` : rapport § 42.
+- **Problèmes / dette technique** : deux lignes des niveaux sans aperçu (rapport § 42, question) ; pas de pastille « Légende » dans cette branche.
+- **Prochaine étape recommandée** : P41.1.7.4.4 (bandeau sans bulletin valable, nuit et thème sombre).
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.3] La pastille d'orientation sans crayon
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.7.4.2 en e2d3f24.
 - **Objectif** : appliquer la réponse de l'utilisateur à la question du rapport § 30 (« Pente 22. crayon de la pastille d'orientation : a, sans crayon », 6e page de choix, 2026-12-13, transmise par la session maître).
