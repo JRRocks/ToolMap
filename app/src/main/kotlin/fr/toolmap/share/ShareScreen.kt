@@ -618,6 +618,7 @@ internal fun MainPage(
                 if (ui.gpsUnavailable) {
                     Text(stringResource(R.string.share_gps_unavailable), color = MaterialTheme.colorScheme.error)
                 }
+                serverDownMinutes(ui, now)?.let { ServerDownCard(it) }
                 ShareAlertCards(ui.alerts, onBack = onAlertBack)
                 Column {
                     Row(

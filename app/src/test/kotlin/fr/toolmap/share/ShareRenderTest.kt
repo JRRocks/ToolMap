@@ -15,6 +15,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import fr.toolmap.core.p2p.PeerState
+import fr.toolmap.core.p2p.ServerState
 import fr.toolmap.ui.Formats
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.theme.ToolMapTheme
@@ -56,6 +57,12 @@ class ShareRenderTest {
     fun groupNight() = renderMain(night = true, "group-night", inGroup = true)
 
     @Test
+    fun serverDownDay() = renderMain(night = false, "server-down-day", inGroup = true, serverDown = true)
+
+    @Test
+    fun serverDownNight() = renderMain(night = true, "server-down-night", inGroup = true, serverDown = true)
+
+    @Test
     fun inviteDay() = renderMain(night = false, "invite-day", inGroup = true, invite = true)
 
     @Test
@@ -75,12 +82,27 @@ class ShareRenderTest {
         name: String,
         inGroup: Boolean,
         invite: Boolean = false,
+        serverDown: Boolean = false,
     ) {
         val out = folder()
+        val sample = ShareSamples.ui(now, inGroup)
+        // P41.9.4 (n12-7e): the server silent for 7 min, with the card of the battery under it.
+        val ui =
+            if (serverDown) {
+                sample.copy(
+                    sharing = true,
+                    onServer = true,
+                    server = ServerState.UNREACHABLE,
+                    serverDownSinceMs = now - 7 * 60_000L,
+                    alerts = listOf(ShareAlert.BATTERY_OPTIMIZED),
+                )
+            } else {
+                sample
+            }
         rule.setContent {
             Themed(night) {
                 MainPage(
-                    ui = ShareSamples.ui(now, inGroup),
+                    ui = ui,
                     snackbar = SnackbarHostState(),
                     onBack = {},
                     onToggle = {},

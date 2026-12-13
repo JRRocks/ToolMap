@@ -163,6 +163,8 @@ data class ShareUi(
     val alerts: List<ShareAlert> = emptyList(),
     /** How the connection to the coordination server is doing; [ServerState.NONE] without a server group. */
     val server: ServerState = ServerState.NONE,
+    /** Since when the server has not answered (P41.9.4); `null` while it answers, and without a server group. */
+    val serverDownSinceMs: Long? = null,
     /** The server new groups are made on: the one chosen in the settings, else the one built into the app. */
     val serverForNewGroups: RelayConfig? = null,
     /** [serverForNewGroups] comes from the build, not from the user. */
@@ -978,6 +980,12 @@ class ShareController(
     private fun save() =
         catchExpected("share.store.write", IOException::class) { store.write(ShareState(settings, group)) }
 
+    /** When the server stopped answering: kept while it stays [ServerState.UNREACHABLE], cleared once it is not. */
+    private fun downSince(
+        state: ServerState,
+        was: Long?,
+    ): Long? = if (state == ServerState.UNREACHABLE) was ?: clockMs() else null
+
     private fun startNode(g: GroupRecord) {
         val server = g.server
         EventLog.event(
@@ -989,7 +997,11 @@ class ShareController(
         if (server != null && relays != null) {
             val r = relays.create(server, g.groupId, links)
             r.identity = identity(g)
-            r.onState = { state -> mutableState.update { it.copy(server = state) } }
+            r.onState = { state ->
+                mutableState.update {
+                    it.copy(server = state, serverDownSinceMs = downSince(state, it.serverDownSinceMs))
+                }
+            }
             relay = r
             transport = null
             medium = r
@@ -1144,6 +1156,7 @@ class ShareController(
                 settings = settings,
                 onServer = relay != null,
                 server = relay?.state ?: ServerState.NONE,
+                serverDownSinceMs = downSince(relay?.state ?: ServerState.NONE, it.serverDownSinceMs),
                 serverForNewGroups = serverForNewGroups(),
                 serverIsBuiltIn = settings.server == null && serverForNewGroups() != null,
                 myName = displayName(),

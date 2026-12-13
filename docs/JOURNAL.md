@@ -20,6 +20,22 @@
 
 ---
 
+## 2026-12-13 — Session P41 « sans réseau » (code, suite 3) — [P41.9.4] Carte « Serveur injoignable » du partage
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : dire en grand que le serveur ne répond plus et où trouver l'envoi par SMS (`docs/specs/sans-reseau.md` § 3.3, question 18 A, aperçu validé `n12-7e`).
+- **Copies** : suite de l'entrée précédente (0.4.807 poussée) ; Drive et poste local hors d'atteinte d'une session cloud.
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** :
+  - `ShareController` note depuis quand le serveur est injoignable (`ShareUi.serverDownSinceMs`, gardé tant qu'il le reste, effacé dès qu'il répond, en quittant le groupe aussi).
+  - Carte orange « Serveur injoignable depuis 7 min » (`ServerDownCard`, nuage barré, sans bouton) : « Les autres membres ne reçoivent plus votre position. Pour l'envoyer par SMS : touchez les coordonnées en haut à gauche de la carte. », première des cartes d'alerte du partage, aux couleurs de la carte « Batterie » (brun et ambre la nuit). Elle paraît après une minute sans serveur (une coupure plus courte peut n'être qu'un changement de réseau ; la spec ne fixe pas ce délai), seulement quand ce téléphone partage sa position dans un groupe du serveur ; les minutes avancent avec l'horloge de l'écran (15 s).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** :
+  - `./gradlew :app:testDebugUnitTest --tests '*ShareControllerRelayTest*'` : vert, dont « the card « Serveur injoignable » shows after a minute without the server and goes when it answers » (rien à 59 s, 1 min à 60 s, 7 min à 7 min 30 s, rien sans partage, rien dès que le serveur répond).
+  - Rendus Robolectric jour et nuit comparés à `n12-7e` : `img/code-serveur-injoignable.png`, `img/code-serveur-injoignable-sombre.png` (les « seconds ago » viennent de la langue de Robolectric).
+  - `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : P41.9.5 (alerte par SMS aux contacts choisis).
+
 ## 2026-12-13 — Session P41 « sans réseau » (code, suite 2) — [P41.9.3] « Partager ma position » : le lien par l'application SMS
 - **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
 - **Objectif** : un seul « Partager ma position » dans la boîte de position, qui prépare le SMS (`docs/specs/sans-reseau.md` § 3.1, aperçu validé `n12-2b`, question 19/23 A).

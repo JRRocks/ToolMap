@@ -1113,6 +1113,8 @@
   <string name="share_alert_battery_text">Android peut arrêter le partage en arrière-plan. Choisissez « Sans restriction ».</string>
   <string name="share_alert_battery_action">Mettre sans restriction</string>
   <string name="share_alert_battery_item">batterie de ToolMap optimisée : Android peut arrêter le partage</string>
+  <string name="share_alert_server_title">Serveur injoignable depuis %1$d min</string>
+  <string name="share_alert_server_text">Les autres membres ne reçoivent plus votre position. Pour l\'envoyer par SMS : touchez les coordonnées en haut à gauche de la carte.</string>
   <string name="share_alert_battery_line">Batterie de ToolMap optimisée : Android peut arrêter le partage</string>
   <string name="share_alert_dialog_title">Le partage risque de s\'arrêter</string>
   <string name="share_alert_dialog_lead_one">Un réglage du téléphone peut couper votre position :</string>
