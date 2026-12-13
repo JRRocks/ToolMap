@@ -147,7 +147,7 @@ class AndroidWatchPlatform(
                 .addAction(
                     0,
                     context.getString(R.string.outing_alarm_handle),
-                    broadcast(WatchActionReceiver.ACTION_HANDLE, o.id),
+                    alarmScreen(o.id, handle = true),
                 ).addAction(
                     0,
                     context.getString(R.string.outing_watch_finished),
@@ -198,12 +198,17 @@ class AndroidWatchPlatform(
         )
     }
 
-    private fun alarmScreen(id: Long): PendingIntent =
+    /** The screen of the alarm, or with [handle] « Que faire » at once (« Je m'en occupe » of the notification). */
+    private fun alarmScreen(
+        id: Long,
+        handle: Boolean = false,
+    ): PendingIntent =
         PendingIntent.getActivity(
             context,
-            ("alarm" + id).hashCode(),
+            ("alarm$handle" + id).hashCode(),
             Intent(context, OutingAlarmActivity::class.java)
                 .putExtra(WatchActionReceiver.EXTRA_OUTING, id)
+                .putExtra(OutingAlarmActivity.EXTRA_HANDLE, handle)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )

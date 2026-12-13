@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-13 — Session code p41-sortie — [P41.8.5] Écran « Que faire » : dernière position, appels, « Quoi dire au 112 »
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : après « Je m'en occupe », ouvrir l'écran « Que faire » : la dernière position reçue et l'itinéraire prévu, « Appeler le 112 », « Appeler Pixel 7 » et le texte à lire au 112 avec « Copier », selon l'aperçu 25 validé ; ToolMap n'appelle personne lui-même.
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.711 (P41.8.4, 0333c591) ; pas de Drive ni de poste local.
+- **Réalisé** : `WhatToDoScreen` et `whatToDoTexts` (dernière position, son âge, précision, altitude, batterie ; « Prévu : … » ; texte de `RescueScript` rempli avec ce que le téléphone a reçu) ; petite image de l'itinéraire, du départ et de la dernière position, sans fond de carte ; « Appeler le 112 » et « Appeler … » ouvrent le composeur (`ACTION_DIAL`) ; « Copier » ; « Je m'en occupe » de l'écran d'alarme et de la notification ouvre « Que faire ».
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `WhatToDoTest` (3, Robolectric : textes avec et sans position ni numéro ; le manifeste demande l'alarme exacte et le plein écran, ni `CALL_PHONE`, ni contacts, ni `USE_EXACT_ALARM`), rendu `codeWhatToDo` à côté de l'aperçu 25 (`docs/previews/p41-sortie/code/25-apercu-code.png`). Build et CI : rapport § 30.
+- **Problèmes / dette technique** : pas de fond de carte dans la petite image ; le nom de la cible (« la Pointe de la Combe ») ne voyage pas dans la sortie : la cible s'écrit en coordonnées ; le départ s'écrit aussi en coordonnées (question « au départ » / « au parking » du rapport § 23).
+- **Prochaine étape recommandée** : P41.8.6 (les autres membres sonnent 15 min après le veilleur ; position toutes les 5 min pendant la sortie).
+
 ## 2026-12-13 — Session code p41-sortie — [P41.8.4] L'alarme du veilleur : sonnerie, plein écran, « Je m'en occupe », « Reporter 30 min »
 - **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
 - **Objectif** : à l'heure de retour plus la marge, faire sonner le téléphone du veilleur comme un réveil, en plein écran même verrouillé quand Android l'accorde, sinon par une notification insistante, avec « Je m'en occupe », « Sortie terminée » et « Reporter 30 min », selon les aperçus 23 et 24 validés.

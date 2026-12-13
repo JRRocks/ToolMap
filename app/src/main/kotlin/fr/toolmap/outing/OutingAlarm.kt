@@ -1,6 +1,5 @@
 package fr.toolmap.outing
 
-import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -22,12 +21,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,14 +40,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
-import fr.toolmap.MainActivity
 import fr.toolmap.R
 import fr.toolmap.core.eventlog.EventLog
 import fr.toolmap.core.track.Geodesy
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.settings.SettingsIcons
-import fr.toolmap.share.ShareService
 import fr.toolmap.ui.Formats
+import fr.toolmap.ui.ToolMapTopBar
 import fr.toolmap.ui.theme.Button
 import fr.toolmap.ui.theme.OutlinedButton
 import fr.toolmap.ui.theme.ToolMapTheme
@@ -175,11 +176,15 @@ class OutingAlarmActivity : ComponentActivity() {
             )
         }
         val id = intent.getLongExtra(WatchActionReceiver.EXTRA_OUTING, 0L)
-        EventLog.event("outing.alarm.screen")
+        // « Je m'en occupe » of the notification opens « Que faire » at once.
+        val handledAtStart = intent.getBooleanExtra(EXTRA_HANDLE, false)
+        if (handledAtStart && savedInstanceState == null) watch.handle(id)
+        EventLog.event("outing.alarm.screen", "handle" to handledAtStart)
         setContent {
             val all by watch.watched.collectAsStateWithLifecycle()
             val app by settings.settings.collectAsStateWithLifecycle()
             val w = all.firstOrNull { it.outing.id == id }
+            var handled by rememberSaveable { mutableStateOf(handledAtStart) }
             var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
             LaunchedEffect(Unit) {
                 while (true) {
@@ -190,19 +195,31 @@ class OutingAlarmActivity : ComponentActivity() {
             // Closed meanwhile (the walker ended it, or another phone): nothing to show.
             LaunchedEffect(w == null) { if (w == null) finish() }
             ToolMapTheme {
-                if (w != null) {
+                if (w != null && handled) {
+                    Scaffold(
+                        topBar = {
+                            ToolMapTopBar(
+                                title = stringResource(R.string.outing_watch_ring_title, w.walkerName),
+                                subtitle = whatToDoTexts(resources, w, now).subtitle,
+                                onBack = ::finish,
+                            )
+                        },
+                    ) { inner ->
+                        WhatToDoScreen(
+                            w = w,
+                            texts = whatToDoTexts(resources, w, now),
+                            onCall = { dial(this, it) },
+                            onCopy = { copy(this, it) },
+                            modifier = Modifier.padding(inner),
+                        )
+                    }
+                } else if (w != null) {
                     OutingAlarmScreen(
                         nowMs = now,
                         texts = alarmTexts(resources, w, Formats(app)),
                         onHandle = {
                             watch.handle(id)
-                            // « Que faire » (image 25) comes with the next step: the group's screen meanwhile.
-                            startActivity(
-                                Intent(this, MainActivity::class.java)
-                                    .setAction(ShareService.ACTION_OPEN)
-                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                            )
-                            finish()
+                            handled = true
                         },
                         onFinished = {
                             watch.finish(id)
@@ -219,8 +236,10 @@ class OutingAlarmActivity : ComponentActivity() {
         }
     }
 
-    private companion object {
-        const val TICK_MS = 10_000L
+    companion object {
+        /** Opens « Que faire » at once: « Je m'en occupe » touched in the notification. */
+        const val EXTRA_HANDLE = "handle"
+        private const val TICK_MS = 10_000L
     }
 }
 

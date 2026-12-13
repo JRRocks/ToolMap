@@ -1809,6 +1809,44 @@ class OutingSceneRenderTest {
             }
         }
 
+    /** 25, code: the real « Que faire » (P41.8.4), 17:31, drawn without a map behind the way. */
+    @Test
+    fun codeWhatToDo() =
+        shot("code-25-que-faire", night = false) {
+            val outing =
+                Outing(
+                    id = 0x51L,
+                    walker = 1L,
+                    watcher = 2L,
+                    walkerRev = 1,
+                    createdSec = sat(9, 7) / 1000,
+                    startSec = sat(9, 7) / 1000,
+                    returnSec = sat(17, 0) / 1000,
+                    marginMin = 30,
+                    startLat = 45.9237,
+                    startLon = 6.8694,
+                    persons = 1,
+                    wayText = "Par le Lac Vert ; voiture grise au parking des Granges",
+                    way = fr.toolmap.core.p2p.OutingWay.Target(fr.toolmap.core.geo.LonLat(6.8813, 45.9381)),
+                    rescueText =
+                        RescueInfo("06 00 00 00 00", "Voiture grise au parking", "lampe frontale, couverture de survie")
+                            .pack(),
+                )
+            val fix = PeerFix(45.92824, 6.87491, altM = 1108, accuracyM = 8, timeSec = sat(16, 42) / 1000, battery = 4)
+            val w = Watched(outing, "Pixel 7", AlarmKind.EXACT, sat(17, 30) / 1000, false, fix)
+            val texts = whatToDoTexts(LocalResources.current, w, sat(17, 31))
+            Page("17:31") {
+                Column(Modifier.fillMaxSize()) {
+                    fr.toolmap.ui.ToolMapTopBar(
+                        title = "Pixel 7 n'est pas de retour",
+                        subtitle = texts.subtitle,
+                        onBack = {},
+                    )
+                    WhatToDoScreen(w, texts, onCall = {}, onCopy = {})
+                }
+            }
+        }
+
     /** 24: when Android does not let the alarm take the whole screen: the notification on the locked phone. */
     @Test
     fun alarmNotification() =
