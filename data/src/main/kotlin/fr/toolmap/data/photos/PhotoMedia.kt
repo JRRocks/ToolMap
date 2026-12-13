@@ -27,6 +27,12 @@ interface PhotoMedia {
      */
     fun deleteAbandonedPending(olderThanMillis: Long): Int
 
+    /** Whether ToolMap can read this original now (after a restore: owned or granted still, § 11). */
+    fun originalReadable(uri: String): Boolean = originalExists(uri)
+
+    /** `MediaStore.getVersion` of the gallery; `null` before Android 10 (§ 11). */
+    fun galleryVersion(): String? = null
+
     /** No files and no gallery: the tests of the library, and a repository built without Android. */
     object None : PhotoMedia {
         override fun deleteFile(name: String) = Unit

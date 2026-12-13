@@ -34,6 +34,7 @@ class FakePhotoMedia : PhotoMedia {
     val existing = mutableSetOf<String>()
     val grants = mutableSetOf<String>()
     var pendingSwept = 0
+    var gallery: String? = null
 
     override fun deleteFile(name: String) {
         deleted += name
@@ -52,6 +53,8 @@ class FakePhotoMedia : PhotoMedia {
     override fun heldGrants(): Set<String> = grants.toSet()
 
     override fun deleteAbandonedPending(olderThanMillis: Long): Int = pendingSwept
+
+    override fun galleryVersion(): String? = gallery
 }
 
 /** The photos of the waypoints in the library (P41.14.1): migration 3 → 4, add, order, remove, delete, sweep. */
@@ -216,7 +219,7 @@ class WaypointPhotoRepositoryTest {
             val day = WaypointPhotos.ABANDONED_AFTER_MILLIS
             media.files += mapOf("kept.webp" to 0L, "old.jpg" to clock - day - 1, "young.jpg" to clock - 1000)
             media.pendingSwept = 1
-            val sweep = PhotoHousekeeping(repo, media) { clock }.sweep()
+            val sweep = PhotoHousekeeping(repo, media, now = { clock }).sweep()
             assertEquals(PhotoSweep(filesDeleted = 1, pendingDeleted = 1, gone = 1, lost = 1), sweep)
             assertEquals(listOf("old.jpg"), media.deleted)
             val access = repo.photos(w).associate { it.id to it.galleryAccess }
@@ -224,6 +227,70 @@ class WaypointPhotoRepositoryTest {
             assertEquals(GalleryAccess.GONE, access[gone])
             assertEquals(GalleryAccess.GRANTED, access[granted])
             assertEquals(GalleryAccess.LOST, access[lost])
+        }
+
+    private fun marker(text: String?) =
+        File.createTempFile("photos-restored", ".txt").apply {
+            if (text == null) delete() else writeText(text)
+        }
+
+    @Test
+    fun `after a restore on the same gallery, a readable original stays and an unreadable one shows the saved copy`() =
+        run {
+            val w = waypoint()
+            val readable = assertNotNull(repo.photo(assertNotNull(repo.addPhoto(gallery(w, 1)))))
+            val unreadable = assertNotNull(repo.photo(assertNotNull(repo.addPhoto(gallery(w, 2)))))
+            val missing = assertNotNull(repo.addPhoto(kept(w, "group.webp")))
+            media.existing += "content://media/external/images/media/1"
+            media.files +=
+                mapOf(WaypointPhotos.backupName(readable) to clock, WaypointPhotos.backupName(unreadable) to clock)
+            media.gallery = "g1"
+            val marker = marker("g1")
+            val sweep = PhotoHousekeeping(repo, media, now = { clock }, restoreMarker = marker).sweep()
+            assertEquals(2, sweep.restored)
+            assertTrue(!marker.exists())
+            val photos = repo.photos(w).associateBy { it.id }
+            assertEquals(readable, photos[readable.id])
+            assertEquals(listOf(WaypointPhotos.backupName(readable)), media.deleted)
+            assertEquals(GalleryAccess.LOST, photos[unreadable.id]?.galleryAccess)
+            assertEquals(WaypointPhotos.backupName(unreadable), photos[unreadable.id]?.file)
+            assertEquals(unreadable.galleryUri, photos[unreadable.id]?.galleryUri)
+            assertNull(photos[missing]?.file)
+            assertEquals(GalleryAccess.NONE, photos[missing]?.galleryAccess)
+        }
+
+    @Test
+    fun `after a restore on another gallery, or one the backup did not note, the gallery links go`() =
+        run {
+            for (noted in listOf("g0", "")) {
+                val w = waypoint("Lac $noted")
+                val withCopy = assertNotNull(repo.photo(assertNotNull(repo.addPhoto(gallery(w, 1)))))
+                val without = assertNotNull(repo.addPhoto(gallery(w, 2)))
+                media.existing += "content://media/external/images/media/1"
+                media.files.clear()
+                media.files += WaypointPhotos.backupName(withCopy) to clock
+                media.gallery = ""
+                val sweep = PhotoHousekeeping(repo, media, now = { clock }, restoreMarker = marker(noted)).sweep()
+                // The second round also sorts again the photos of the first, whose copies were cleared.
+                if (noted == "g0") assertEquals(2, sweep.restored)
+                val photos = repo.photos(w).associateBy { it.id }
+                assertNull(photos[withCopy.id]?.galleryUri)
+                assertEquals(WaypointPhotos.backupName(withCopy), photos[withCopy.id]?.file)
+                assertNull(photos[without]?.galleryUri)
+                assertNull(photos[without]?.file)
+                assertEquals(GalleryAccess.NONE, photos[without]?.galleryAccess)
+            }
+        }
+
+    @Test
+    fun `without a restore marker, the sweep leaves the gallery links alone`() =
+        run {
+            val w = waypoint()
+            repo.addPhoto(gallery(w, 1))
+            media.existing += "content://media/external/images/media/1"
+            val sweep = PhotoHousekeeping(repo, media, now = { clock }, restoreMarker = marker(null)).sweep()
+            assertEquals(0, sweep.restored)
+            assertNotNull(repo.photos(w).single().galleryUri)
         }
 
     @Test

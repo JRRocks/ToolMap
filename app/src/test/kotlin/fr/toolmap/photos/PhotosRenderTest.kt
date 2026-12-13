@@ -10,8 +10,10 @@ import android.graphics.Shader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -20,6 +22,10 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import fr.toolmap.alert.AlertUi
+import fr.toolmap.backup.BackupPage
+import fr.toolmap.backup.BackupUi
+import fr.toolmap.backup.OfflineMapFile
+import fr.toolmap.core.backup.BackupArea
 import fr.toolmap.core.track.BearingQuality
 import fr.toolmap.core.track.GalleryAccess
 import fr.toolmap.core.track.GpxLink
@@ -27,15 +33,18 @@ import fr.toolmap.core.track.PhotoSource
 import fr.toolmap.core.track.TrackJson
 import fr.toolmap.core.track.Waypoint
 import fr.toolmap.core.track.WaypointPhoto
+import fr.toolmap.data.sources.SourceRepository
 import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
 import fr.toolmap.data.tracks.TrackLibrary
 import fr.toolmap.data.tracks.WaypointEntity
+import fr.toolmap.maps.MapThumbnails
 import fr.toolmap.tracks.TappedItemSheet
 import fr.toolmap.ui.Formats
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.theme.ToolMapTheme
 import fr.toolmap.waypoints.WaypointDialog
+import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -47,6 +56,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.io.FileOutputStream
+import kotlin.io.path.createTempDirectory
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
@@ -219,6 +229,53 @@ class PhotosRenderTest {
         }
         rule.waitForIdle()
         save(out, "photos-direction")
+    }
+
+    /** The « Sauvegarder » page with the photos (P41.14.7), to set beside `08-sauvegarde-A.png`. */
+    @Test
+    fun backup() {
+        val out = folder()
+        val thumbnails =
+            MapThumbnails(
+                OkHttpClient(),
+                SourceRepository(File(createTempDirectory("sources").toFile(), "s"), emptyList()),
+            )
+        val ui =
+            BackupUi(
+                areaBytes =
+                    mapOf(
+                        BackupArea.DATABASE to 148_000L,
+                        BackupArea.PHOTOS to 14_400_000L,
+                        BackupArea.STATE to 897L,
+                    ),
+                photoCount = 4,
+                offlineMaps =
+                    listOf(
+                        OfflineMapFile("osm.mbtiles", "OpenStreetMap", "osm", 7_200_000L),
+                        OfflineMapFile("terrarium.mbtiles", "Terrarium (altitudes)", "terrarium", 296_000L),
+                        OfflineMapFile("snow.mbtiles", "SnowBase Map", "snow", 192_000L),
+                    ),
+                tiles = setOf("osm.mbtiles"),
+            )
+        rule.setContent {
+            Themed(false) {
+                BackupPage(
+                    ui = ui,
+                    thumbnails = thumbnails,
+                    snackbar = remember { SnackbarHostState() },
+                    onBack = {},
+                    onToggleAreas = {},
+                    onToggleTiles = {},
+                    onCreate = {},
+                    onChoose = {},
+                    onRestart = {},
+                    onCancelPending = {},
+                    onHideReport = {},
+                )
+            }
+        }
+        rule.waitForIdle()
+        save(out, "photos-backup")
     }
 
     @Test

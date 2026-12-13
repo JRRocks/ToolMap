@@ -59,6 +59,14 @@
   <string name="photo_camera_denied">Sans l\'appareil photo, ajoutez une photo de la galerie.</string>
   <string name="photo_camera_empty">L\'appareil photo n\'a pas enregistré de photo.</string>
 
+  <string name="backup_area_photos">Photos</string>
+  <plurals name="backup_photos_subtitle">
+    <item quantity="one">%d photo des waypoints</item>
+    <item quantity="many">%d photos des waypoints</item>
+    <item quantity="other">%d photos des waypoints</item>
+  </plurals>
+  <string name="backup_gauge_photos">Photos %1$s</string>
+
   <string name="photo_unreadable">Cette image n\'a pas pu être lue.</string>
   <plurals name="photo_delete_waypoint_title">
     <item quantity="one">Supprimer « %1$s » et sa photo (elle reste dans la galerie) ?</item>

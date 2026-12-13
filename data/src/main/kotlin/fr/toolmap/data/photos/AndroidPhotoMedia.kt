@@ -6,8 +6,12 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
+import fr.toolmap.core.backup.BackupPaths
 import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.problem.catchExpected
+import fr.toolmap.core.track.WaypointPhoto
+import fr.toolmap.core.track.WaypointPhotos
+import fr.toolmap.data.backup.PhotoSource
 import java.io.File
 import java.io.IOException
 
@@ -16,7 +20,7 @@ import java.io.IOException
  * album « ToolMap » of the gallery (`DCIM/ToolMap`, choice Q17 bis A).
  */
 class AndroidPhotoMedia(
-    context: Context,
+    private val context: Context,
     private val now: () -> Long = System::currentTimeMillis,
 ) : PhotoMedia {
     private val resolver: ContentResolver = context.applicationContext.contentResolver
@@ -49,6 +53,54 @@ class AndroidPhotoMedia(
                 it.moveToFirst()
             } ?: false
         }.getOrDefault(true)
+
+    override fun originalReadable(uri: String): Boolean =
+        catchExpected(
+            "photos.original.read",
+            SecurityException::class,
+            IllegalArgumentException::class,
+            java.io.IOException::class,
+        ) {
+            // After a reinstallation ToolMap neither owns its entries nor holds its rights any more: opening says so.
+            resolver.openAssetFileDescriptor(Uri.parse(uri), "r")?.use { true } ?: false
+        }.getOrDefault(false)
+
+    override fun galleryVersion(): String? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            catchExpected("photos.gallery.version", SecurityException::class, IllegalStateException::class) {
+                MediaStore.getVersion(context, MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            }.getOrNull()
+        } else {
+            null
+        }
+
+    /**
+     * What a backup holds of [photos] (§ 11): the original of each photo ToolMap reads in the gallery, the image of
+     * each it keeps, under `photos/` and the name of its row ([WaypointPhotos.backupName]).
+     */
+    fun backupSources(photos: List<WaypointPhoto>): List<PhotoSource> =
+        photos.filter { WaypointPhotos.backedUp(it) }.map { photo ->
+            val path = BackupPaths.PHOTOS_FOLDER + "/" + WaypointPhotos.backupName(photo)
+            val file = photo.file?.takeIf { PhotoFiles.isSafeName(it) }?.let { File(folder, it) }
+            val uri = photo.galleryUri?.takeIf { photo.galleryAccess.readsOriginal }
+            PhotoSource(path) {
+                when {
+                    uri != null -> {
+                        catchExpected("photos.backup.open", SecurityException::class, java.io.IOException::class) {
+                            resolver.openInputStream(Uri.parse(uri))
+                        }.getOrNull()
+                    }
+
+                    file != null && file.isFile -> {
+                        file.inputStream()
+                    }
+
+                    else -> {
+                        null
+                    }
+                }
+            }
+        }
 
     override fun heldGrants(): Set<String> =
         resolver.persistedUriPermissions.filter { it.isReadPermission }.map { it.uri.toString() }.toSet()

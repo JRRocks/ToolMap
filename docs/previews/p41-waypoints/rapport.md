@@ -1482,6 +1482,22 @@ Consigne : `docs/BRIEF-code-p41-waypoints.md` de `conception/groupes-hierarchiqu
 - Reste : la pastille sur l'icône du waypoint dans la liste de la bibliothèque (aucun aperçu ne la dessine : à
   montrer) ; la carte qui glisse pour garder le waypoint et ses cônes au-dessus de la fiche (§ 7).
 
+### P41.14.7 — Sauvegarde format 3 avec les photos
+
+- Ce qui marche : ligne « Photos » (« 4 photos des waypoints ») sous « Traces et waypoints », jauge en trois parts
+  (données, photos, cartes hors ligne) ; les originaux de la galerie que ToolMap lit encore et les images qu'il garde
+  vont dans `photos/` de l'archive, non compressés ; manifeste au format 3 avec la version de la galerie. Sans aucune
+  photo, la rubrique n'est pas couverte et le format reste 1 ou 2 (§ 11). À la restauration, « Photos » est grisée sans
+  « Traces et waypoints » ; au démarrage suivant, chaque photo de la galerie est relue (même galerie et lisible : rien
+  ne change ; illisible : « Dans la galerie », montrée depuis la copie de la sauvegarde ; autre galerie : lien effacé).
+- Vérifié : `BackupServiceTest` (format 3, version de la galerie, entrées non compressées, photo disparue sautée,
+  chemin hors de `photos/` refusé, photos jamais sans la base), `WaypointPhotoRepositoryTest` (tri après
+  restauration : même galerie, autre galerie, version non notée, sans marqueur), `BackupModelTest`,
+  `WaypointPhotoRestoreTest` ; rendu `code/photos-backup.png` à côté de `img/08-sauvegarde-A.png` : conforme (21,7 Mo
+  au lieu de 21,8 : les données du rendu pèsent 148 Ko au lieu de 149).
+- À essayer sur l'émulateur (session maître) : sauvegarde avec deux photos (une prise, une de la galerie), puis
+  restauration ; restauration avec « Traces et waypoints » décochée : « Photos » grisée.
+
 Les trois états de « Direction de la photo » dessinés dans `img/02-direction-etats.png` : A « Réglée à la main »
 (icône de main, gris), B « Boussole à calibrer : faites des huit avec le téléphone » (icône `compass_calibration`,
 jaune foncé, comme le dit le § 5), C « Lue dans la photo » (icône d'image, gris) ; le reste du panneau ne change pas.

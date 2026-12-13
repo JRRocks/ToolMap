@@ -45,9 +45,15 @@ object TrackModule {
     @Provides
     @Singleton
     fun photoHousekeeping(
+        @ApplicationContext context: Context,
         repository: TrackRepository,
         media: AndroidPhotoMedia,
-    ): PhotoHousekeeping = PhotoHousekeeping(repository, media)
+    ): PhotoHousekeeping =
+        PhotoHousekeeping(
+            repository,
+            media,
+            restoreMarker = java.io.File(context.filesDir, fr.toolmap.data.backup.BackupLocations.PHOTOS_RESTORED),
+        )
 
     // The sketches of P28, in the same database: saved and restored with the library.
     @Provides

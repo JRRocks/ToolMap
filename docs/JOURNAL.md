@@ -20,6 +20,23 @@
 
 ---
 
+## 2026-12-13 — Session 129 (suite) — [P41.14.7] Photos des waypoints : sauvegarde au format 3
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : garder les photos des waypoints dans la sauvegarde, et les retrouver après une restauration.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Rubrique `photos` (`BackupArea.PHOTOS`) : images gardées par ToolMap et originaux de la galerie encore lisibles, sous `photos/` de l'archive, non compressés ; format 3 et `galleryVersion` dans le manifeste quand elle est couverte ; sans photo, non couverte (format 1 ou 2).
+  - Restauration : `photos` seulement avec `database` (écran grisé, `stage` la retire) ; `photos-restored.txt` laissé par `PendingRestore`, lu par `PhotoHousekeeping` au démarrage (même galerie, autre galerie, image absente : spec § 11).
+  - Écran « Sauvegarder » : ligne « Photos » et jauge en trois parts, comme l'aperçu `08-sauvegarde-A.png` (rendu `docs/previews/p41-waypoints/code/photos-backup.png`).
+  - `docs/specs/backup-format.md` complété (rubrique, format 3, version de la galerie, tri après restauration).
+- **Aperçus validés** : `08-sauvegarde-A.png`, `14-sauvegarde-originaux.png` (2026-12-09 et 2026-12-12).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `BackupServiceTest`, `WaypointPhotoRepositoryTest`, `BackupModelTest`, `WaypointPhotoRestoreTest`, `BackupViewModelTest`, `BackupPageTest` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : la sauvegarde et la restauration réelles (sélecteur de documents, galerie) sont à essayer sur l'émulateur.
+- **Prochaine étape recommandée** : P41.14.5 (partage et KMZ).
+
+---
+
 ## 2026-12-13 — Session 129 (suite) — [P41.14.4] Photos des waypoints : pastille et cônes sur la carte
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : voir sur la carte quels waypoints ont des photos, et la direction de leurs photos quand on en touche un.

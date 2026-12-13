@@ -12,6 +12,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -82,6 +83,7 @@ import fr.toolmap.map.MenuIcons
 import fr.toolmap.maps.MapThumbnail
 import fr.toolmap.maps.MapThumbnails
 import fr.toolmap.maps.MapsIcons
+import fr.toolmap.photos.PhotoIcons
 import fr.toolmap.settings.SettingsIcons
 import fr.toolmap.ui.GroupBlock
 import fr.toolmap.ui.GroupCaption
@@ -102,6 +104,7 @@ private const val MIME_ZIP = "application/zip"
 private val SAVE_ORDER =
     listOf(
         BackupArea.DATABASE,
+        BackupArea.PHOTOS,
         BackupArea.WORKSPACES,
         BackupArea.SOURCES,
         BackupArea.SETTINGS,
@@ -118,6 +121,9 @@ private enum class RestoreGroup(
     val areas: Set<BackupArea>,
 ) {
     TRACKS(setOf(BackupArea.DATABASE)),
+
+    /** Only with the tracks and waypoints, whose rows they need (§ 11). */
+    PHOTOS(setOf(BackupArea.PHOTOS)),
     FAVORITES(setOf(BackupArea.WORKSPACES, BackupArea.SOURCES)),
     SETTINGS(setOf(BackupArea.SETTINGS, BackupArea.ALERTS, BackupArea.PRINT, BackupArea.STATE)),
     TILES(setOf(BackupArea.TILES)),
@@ -368,13 +374,15 @@ private fun SaveHalf(
 ) {
     var unfolded by rememberSaveable { mutableStateOf(false) }
     Spacer(Modifier.height(12.dp))
-    WeightGauge(dataBytes = ui.dataBytes, tilesBytes = ui.tilesBytes)
+    WeightGauge(dataBytes = ui.dataBytes - ui.photosBytes, photosBytes = ui.photosBytes, tilesBytes = ui.tilesBytes)
     GroupCaption(stringResource(R.string.backup_data_caption))
     val bytes = { area: BackupArea -> ui.areaBytes[area] ?: 0L }
     // The lightest share one line; on a tie, the later in the list.
+    // The photos keep their own line (P41.14.7, preview `08-sauvegarde-A.png`).
     val merged =
         SAVE_ORDER
             .withIndex()
+            .filterNot { it.value == BackupArea.PHOTOS }
             .sortedWith(compareBy({ bytes(it.value) }, { -it.index }))
             .take(MERGED)
             .map { it.value }
@@ -386,6 +394,12 @@ private fun SaveHalf(
             AreaRow(
                 icon = areaIcon(area),
                 title = stringResource(areaLabel(area)),
+                subtitle =
+                    if (area == BackupArea.PHOTOS) {
+                        pluralStringResource(R.plurals.backup_photos_subtitle, ui.photoCount, ui.photoCount)
+                    } else {
+                        null
+                    },
                 bytes = bytes(area),
                 state = ToggleableState(area in ui.areas),
                 enabled = !busy,
@@ -462,11 +476,13 @@ private fun SaveHalf(
 @Composable
 private fun WeightGauge(
     dataBytes: Long,
+    photosBytes: Long,
     tilesBytes: Long,
 ) {
     val tm = MaterialTheme.toolMap
     val dataColor = MaterialTheme.colorScheme.primary
-    val total = dataBytes + tilesBytes
+    val photosColor = MaterialTheme.colorScheme.tertiary
+    val total = dataBytes + photosBytes + tilesBytes
     Column(
         Modifier
             .padding(horizontal = 16.dp)
@@ -504,13 +520,31 @@ private fun WeightGauge(
                         .coerceAtLeast(GAUGE_MIN_PART.toPx())
                         .coerceAtMost(size.width)
                 drawRect(dataColor, size = Size(data, size.height))
+                // The photos between the data and the offline maps (§ 11, three parts).
+                val photos =
+                    if (photosBytes > 0) {
+                        (size.width * photosBytes / total).coerceAtMost(size.width - data)
+                    } else {
+                        0f
+                    }
+                if (photos > 0f) drawRect(photosColor, topLeft = Offset(data, 0f), size = Size(photos, size.height))
                 if (tilesBytes > 0) {
-                    drawRect(tm.accent, topLeft = Offset(data, 0f), size = Size(size.width - data, size.height))
+                    drawRect(
+                        tm.accent,
+                        topLeft = Offset(data + photos, 0f),
+                        size = Size(size.width - data - photos, size.height),
+                    )
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             GaugeLegend(dataColor, stringResource(R.string.backup_gauge_data, formatBytes(dataBytes)))
+            if (photosBytes > 0) {
+                GaugeLegend(photosColor, stringResource(R.string.backup_gauge_photos, formatBytes(photosBytes)))
+            }
             if (tilesBytes > 0) {
                 GaugeLegend(tm.accent, stringResource(R.string.backup_gauge_tiles, formatBytes(tilesBytes)))
             }
@@ -746,6 +780,8 @@ internal fun RestoreDialog(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
+    // The photos never without their rows (§ 11): greyed, they count as unticked.
+    val effective = if (BackupManifest.restorable(chosen)) chosen else chosen - BackupArea.PHOTOS
     AlertDialog(
         onDismissRequest = onDismiss,
         // As wide as the screen but 16 dp on each side, as in the preview: a line keeps its name and weight.
@@ -775,13 +811,20 @@ internal fun RestoreDialog(
                 for (group in RestoreGroup.entries) {
                     val held = group.areas.filterTo(HashSet()) { manifest.covers(it) }
                     if (held.isEmpty()) continue
-                    val checked = chosen.containsAll(held)
+                    val checked = effective.containsAll(held)
+                    // The photos need the tracks and waypoints: their box is greyed without them (§ 11).
+                    val enabled = group != RestoreGroup.PHOTOS || BackupArea.DATABASE in chosen
                     Row(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 44.dp)
-                                .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle(held) }),
+                                .toggleable(
+                                    value = checked,
+                                    enabled = enabled,
+                                    role = Role.Checkbox,
+                                    onValueChange = { onToggle(held) },
+                                ),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
@@ -799,10 +842,15 @@ internal fun RestoreDialog(
                             modifier = Modifier.weight(1f),
                         )
                         Weight(held.sumOf { manifest.bytes(it) })
-                        Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.padding(start = 12.dp))
+                        Checkbox(
+                            checked = checked,
+                            onCheckedChange = null,
+                            enabled = enabled,
+                            modifier = Modifier.padding(start = 12.dp),
+                        )
                     }
                 }
-                val total = chosen.filter { manifest.covers(it) }.sumOf { manifest.bytes(it) }
+                val total = effective.filter { manifest.covers(it) }.sumOf { manifest.bytes(it) }
                 Text(
                     stringResource(R.string.backup_restore_total, formatBytes(total)),
                     style = MaterialTheme.typography.bodySmall,
@@ -812,7 +860,7 @@ internal fun RestoreDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onConfirm, enabled = chosen.isNotEmpty()) {
+            TextButton(onClick = onConfirm, enabled = effective.isNotEmpty()) {
                 Text(stringResource(R.string.backup_preview_confirm))
             }
         },
@@ -829,6 +877,7 @@ private fun groupLabel(
 ): String =
     when (group) {
         RestoreGroup.TRACKS -> stringResource(R.string.backup_area_database)
+        RestoreGroup.PHOTOS -> stringResource(R.string.backup_area_photos)
         RestoreGroup.FAVORITES -> stringResource(R.string.backup_group_favorites)
         RestoreGroup.SETTINGS -> stringResource(R.string.backup_group_settings)
         RestoreGroup.TILES -> stringResource(R.string.backup_group_tiles, manifest.fileCount(BackupArea.TILES))
@@ -837,6 +886,7 @@ private fun groupLabel(
 private fun groupIcon(group: RestoreGroup): ImageVector =
     when (group) {
         RestoreGroup.TRACKS -> SettingsIcons.Route
+        RestoreGroup.PHOTOS -> PhotoIcons.PhotoLibrary
         RestoreGroup.FAVORITES -> MapsIcons.Workspaces
         RestoreGroup.SETTINGS -> Icons.Filled.Settings
         RestoreGroup.TILES -> SettingsIcons.OfflinePin
@@ -853,6 +903,7 @@ private fun areaLabel(area: BackupArea): Int =
         BackupArea.WORKSPACES -> R.string.backup_area_workspaces
         BackupArea.PRINT -> R.string.backup_area_print
         BackupArea.TILES -> R.string.backup_area_tiles
+        BackupArea.PHOTOS -> R.string.backup_area_photos
     }
 
 private fun areaIcon(area: BackupArea): ImageVector =
@@ -865,6 +916,7 @@ private fun areaIcon(area: BackupArea): ImageVector =
         BackupArea.PRINT -> MenuIcons.Print
         BackupArea.STATE -> SettingsIcons.Layers
         BackupArea.TILES -> SettingsIcons.OfflinePin
+        BackupArea.PHOTOS -> PhotoIcons.PhotoLibrary
     }
 
 private val GAUGE_MIN_PART = 6.dp

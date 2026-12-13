@@ -44,6 +44,15 @@ data class OfflineMapFile(
     val bytes: Long,
 )
 
+/** The number of photos a backup would hold and what their originals weigh (P41.14.7, § 11). */
+fun interface PhotoBackupFigures {
+    suspend fun countAndBytes(): Pair<Int, Long>
+
+    companion object {
+        val NONE = PhotoBackupFigures { 0 to 0L }
+    }
+}
+
 /** The offline maps' names, apart so that the view model is tested without the tile store. */
 fun interface OfflineMapLabels {
     /** By file name in the tiles folder: the map's name and the map whose picture stands for it. */
@@ -71,14 +80,23 @@ data class BackupUi(
     val pending: BackupManifest? = null,
     /** How the last restore went, until the user has seen it. */
     val report: RestoreReport? = null,
+    /** How many photos of the waypoints a backup would hold (P41.14.7). */
+    val photoCount: Int = 0,
 ) {
-    /** What the ticked areas of data weigh: the backup without its offline maps. */
+    /** What the ticked areas of data weigh, the photos included: the backup without its offline maps. */
     val dataBytes: Long get() = areas.sumOf { areaBytes[it] ?: 0L }
+
+    /** What the photos weigh when their line is ticked (§ 11: their own part of the gauge). */
+    val photosBytes: Long get() = if (BackupArea.PHOTOS in areas) areaBytes[BackupArea.PHOTOS] ?: 0L else 0L
 
     /** What the ticked offline maps weigh. */
     val tilesBytes: Long get() = offlineMaps.filter { it.file in tiles }.sumOf { it.bytes }
 
-    val canCreate: Boolean get() = areas.isNotEmpty() || tiles.isNotEmpty()
+    /** Something to save: the photos alone count only when there are some. */
+    val canCreate: Boolean
+        get() =
+            (areas - BackupArea.PHOTOS).isNotEmpty() || tiles.isNotEmpty() ||
+                (BackupArea.PHOTOS in areas && photoCount > 0)
 }
 
 /** Ticks all of [these] when one of them is not, unticks them all otherwise: a line that stands for several. */
@@ -95,6 +113,7 @@ class BackupViewModel
     constructor(
         private val service: BackupService,
         private val labels: OfflineMapLabels,
+        private val photoFigures: PhotoBackupFigures,
     ) : ViewModel() {
         private val mutableUi = MutableStateFlow(BackupUi())
         val ui: StateFlow<BackupUi> = mutableUi.asStateFlow()
@@ -110,6 +129,7 @@ class BackupViewModel
         }
 
         private class OnDisk(
+            val photos: Pair<Int, Long>,
             val areaBytes: Map<BackupArea, Long>,
             val maps: List<OfflineMapFile>,
             val pending: BackupManifest?,
@@ -131,11 +151,20 @@ class BackupViewModel
                                     val (name, picture) = names[file] ?: (bare to bare)
                                     OfflineMapFile(file, name, picture, bytes)
                                 }.sortedByDescending { it.bytes }
-                        OnDisk(service.areaBytes(), maps, service.pending(), service.report())
+                        // The photos weigh what their originals weigh, not only the images of ToolMap's folder.
+                        val photos = photoFigures.countAndBytes()
+                        OnDisk(
+                            photos,
+                            service.areaBytes() + (BackupArea.PHOTOS to photos.second),
+                            maps,
+                            service.pending(),
+                            service.report(),
+                        )
                     }
                 mutableUi.update { ui ->
                     ui.copy(
                         areaBytes = disk.areaBytes,
+                        photoCount = disk.photos.first,
                         offlineMaps = disk.maps,
                         tiles = ui.tiles.filterTo(HashSet()) { file -> disk.maps.any { it.file == file } },
                         pending = disk.pending,
@@ -153,7 +182,11 @@ class BackupViewModel
 
         /** Ticks or unticks [areas] of the backup chosen for the restore. */
         fun toggleRestore(areas: Set<BackupArea>) =
-            mutableUi.update { it.copy(restoreAreas = it.restoreAreas.flip(areas)) }
+            mutableUi.update {
+                val flipped = it.restoreAreas.flip(areas)
+                // The photos never without their rows (§ 11): unticking the tracks unticks them.
+                it.copy(restoreAreas = if (BackupManifest.restorable(flipped)) flipped else flipped - BackupArea.PHOTOS)
+            }
 
         /**
          * Writes a backup to the stream [open] gives. [discard] removes the document when it fails, so that a broken

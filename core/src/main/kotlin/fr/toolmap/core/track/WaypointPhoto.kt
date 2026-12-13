@@ -191,4 +191,57 @@ object WaypointPhotos {
         ordered.add(to.coerceIn(0, ordered.size), photo)
         return ordered.mapIndexed { i, p -> if (p.order == i) p else p.copy(order = i) }
     }
+
+    /**
+     * The name of [photo]'s image in a backup and in the private folder once restored (§ 11): the file it keeps, or, for
+     * an original of the gallery, a UUID drawn from its row (the same at the backup and at the restore, the rows coming
+     * back with the database) and the extension of its name.
+     */
+    fun backupName(photo: WaypointPhoto): String {
+        photo.file?.let { return it }
+        val ext =
+            photo.galleryName
+                ?.substringAfterLast('.', "")
+                ?.lowercase()
+                ?.let { if (it == "jpeg") "jpg" else it }
+                ?.takeIf { it in BACKUP_EXTENSIONS } ?: "jpg"
+        return java.util.UUID.nameUUIDFromBytes("toolmap-photo-${photo.id}".toByteArray()).toString() + "." + ext
+    }
+
+    private val BACKUP_EXTENSIONS = setOf("jpg", "png", "webp")
+
+    /** Whether [photo] goes into a backup that covers the photos: an image ToolMap reads (§ 11). */
+    fun backedUp(photo: WaypointPhoto): Boolean = photo.availability == PhotoAvailability.READABLE
+
+    /**
+     * [photo] after a restore (§ 11), or `null` when it stays as it is. [originalReadable]: its original of the gallery
+     * can be read now; [sameGallery]: the gallery is the one of the backup ([galleryVersion][fr.toolmap.core.backup]
+     * equal); [restoredFile]: the name of the image the backup brought back into the private folder, if any;
+     * [fileExists]: the file it keeps is there.
+     */
+    fun afterRestore(
+        photo: WaypointPhoto,
+        originalReadable: Boolean,
+        sameGallery: Boolean,
+        restoredFile: String?,
+        fileExists: Boolean,
+    ): WaypointPhoto? {
+        val uri = photo.galleryUri
+        if (uri == null) {
+            // An image ToolMap keeps (received, imported, restored): « Absente » when its file did not come back.
+            return if (photo.file != null &&
+                !fileExists
+            ) {
+                photo.copy(file = null, galleryAccess = GalleryAccess.NONE)
+            } else {
+                null
+            }
+        }
+        val kept = photo.file?.takeIf { fileExists } ?: restoredFile
+        return when {
+            !sameGallery -> photo.copy(galleryUri = null, galleryAccess = GalleryAccess.NONE, file = kept)
+            originalReadable -> null
+            else -> photo.copy(galleryAccess = GalleryAccess.LOST, file = kept)
+        }
+    }
 }

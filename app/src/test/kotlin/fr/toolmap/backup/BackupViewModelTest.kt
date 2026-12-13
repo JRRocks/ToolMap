@@ -83,7 +83,7 @@ class BackupViewModelTest {
                 workDir = File(root, "cache"),
                 clock = { 1_700_000_000_000L },
             )
-        vm = BackupViewModel(service) { mapOf("osm.mbtiles" to ("OpenStreetMap" to "osm")) }
+        vm = BackupViewModel(service, { mapOf("osm.mbtiles" to ("OpenStreetMap" to "osm")) }, PhotoBackupFigures.NONE)
         scope.launch { vm.messages.collect { messages += it } }
     }
 
@@ -179,7 +179,8 @@ class BackupViewModelTest {
         val bytes = archive()
         vm.choose { ByteArrayInputStream(bytes) }
         waitFor("preview") { vm.ui.value.preview != null }
-        assertEquals(DATA_AREAS, vm.ui.value.restoreAreas, "all it holds, ticked")
+        // A backup without a photo does not cover them (P41.14.7).
+        assertEquals(DATA_AREAS - BackupArea.PHOTOS, vm.ui.value.restoreAreas, "all it holds, ticked")
         vm.toggleRestore(setOf(BackupArea.SOURCES))
         vm.confirm()
         waitFor("pending") { vm.ui.value.pending != null }

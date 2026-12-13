@@ -56,6 +56,12 @@ enum class BackupArea(
 
     /** The offline maps (`.mbtiles`). */
     TILES("tiles", optional = true),
+
+    /**
+     * The photos of the waypoints (P41.14.7, `docs/specs/waypoint-photos.md` § 11): the originals ToolMap reads in the
+     * gallery and the images it keeps itself. Restored only with [DATABASE], which holds their rows.
+     */
+    PHOTOS("photos"),
     ;
 
     companion object {
@@ -76,6 +82,10 @@ object BackupPaths {
 
     /** The built-in favorites the user deleted (ADR-052), kept beside the saved ones in `workspaces/`. */
     const val HIDDEN_BUILTINS_FILE = "hidden-builtins.txt"
+
+    /** The photos of the waypoints, one level as the other folders (§ 11). */
+    const val PHOTOS_FOLDER = "photos"
+    private val PHOTO_EXTENSIONS = listOf(".jpg", ".png", ".webp")
     private const val MAX_NAME = 200
 
     /** The area of an allowed path, `null` for any other. */
@@ -113,6 +123,10 @@ object BackupPaths {
 
                     folder == "tiles" && name.endsWith(".mbtiles") -> {
                         BackupArea.TILES
+                    }
+
+                    folder == PHOTOS_FOLDER && PHOTO_EXTENSIONS.any { name.endsWith(it) } -> {
+                        BackupArea.PHOTOS
                     }
 
                     else -> {
@@ -164,6 +178,11 @@ data class BackupManifest(
     /** The [BackupArea.id]s the backup covers, empty ones included. */
     val areas: List<String> = emptyList(),
     val entries: List<BackupEntry> = emptyList(),
+    /**
+     * `MediaStore.getVersion` of the phone's gallery when the backup was made (§ 11): the same after a reinstallation of
+     * ToolMap, another one on another phone. `null` before Android 10 or without photos.
+     */
+    val galleryVersion: String? = null,
 ) {
     val totalBytes: Long get() = entries.sumOf { it.size }
 
@@ -188,13 +207,31 @@ data class BackupManifest(
 
     companion object {
         /**
-         * 2 since the offline maps are chosen one by one and merged on restore (ADR-106): written only when a backup
-         * holds offline maps, which an older version would put in place of all of its own. 1 otherwise.
+         * 3 since a backup may cover the photos of the waypoints (P41.14.7): an older version would call the unknown
+         * area « not a ToolMap backup » instead of asking for an update. Written only then; see [formatFor].
          */
-        const val FORMAT = 2
+        const val FORMAT = 3
 
-        /** The format of a backup without offline maps, which any version reads. */
+        /** Since the offline maps are chosen one by one and merged on restore (ADR-106). */
+        const val FORMAT_WITH_TILES = 2
+
+        /** The format of a backup without offline maps nor photos, which any version reads. */
         const val FORMAT_WITHOUT_TILES = 1
+
+        /** The lowest format that reads a backup covering [areas]: 3 with photos, 2 with offline maps, 1 otherwise. */
+        fun formatFor(areas: Collection<BackupArea>): Int =
+            when {
+                BackupArea.PHOTOS in areas -> FORMAT
+                BackupArea.TILES in areas -> FORMAT_WITH_TILES
+                else -> FORMAT_WITHOUT_TILES
+            }
+
+        /**
+         * Whether the areas [chosen] for a restore can go together: the photos need their rows, so [BackupArea.PHOTOS]
+         * only with [BackupArea.DATABASE] (§ 11; files without rows would be deleted).
+         */
+        fun restorable(chosen: Set<BackupArea>): Boolean = BackupArea.PHOTOS !in chosen || BackupArea.DATABASE in chosen
+
         const val APP = "ToolMap"
     }
 }

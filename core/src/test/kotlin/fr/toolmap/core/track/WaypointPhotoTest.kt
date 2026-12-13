@@ -111,3 +111,66 @@ class WaypointPhotoTest {
         assertNull(PhotoExif.parseDate("  ", null, paris))
     }
 }
+
+class WaypointPhotoRestoreTest {
+    private val gallery =
+        WaypointPhoto(
+            id = 12,
+            waypointId = 3,
+            order = 0,
+            galleryUri = "content://media/external/images/media/77",
+            galleryName = "ToolMap_20261208_104200.JPEG",
+            galleryAccess = GalleryAccess.OWNED,
+            bearingDeg = 240.0,
+            source = PhotoSource.PHONE_CAMERA,
+        )
+
+    @Test
+    fun `backup name is stable and keeps the extension`() {
+        val name = WaypointPhotos.backupName(gallery)
+        kotlin.test.assertTrue(name.endsWith(".jpg"))
+        assertEquals(36 + 4, name.length)
+        assertEquals(name, WaypointPhotos.backupName(gallery.copy(galleryAccess = GalleryAccess.LOST)))
+        assertEquals("f.png", WaypointPhotos.backupName(gallery.copy(galleryUri = null, file = "f.png")))
+    }
+
+    @Test
+    fun `readable original stays as it is`() {
+        kotlin.test.assertNull(WaypointPhotos.afterRestore(gallery, true, true, "x.jpg", false))
+    }
+
+    @Test
+    fun `same gallery, unreadable, with the photos line`() {
+        val restored = WaypointPhotos.afterRestore(gallery, false, true, "x.jpg", false)!!
+        assertEquals(GalleryAccess.LOST, restored.galleryAccess)
+        assertEquals("x.jpg", restored.file)
+        assertEquals(PhotoAvailability.READABLE, restored.availability)
+        assertEquals(240.0, restored.bearingDeg)
+    }
+
+    @Test
+    fun `same gallery, unreadable, without the photos line`() {
+        val restored = WaypointPhotos.afterRestore(gallery, false, true, null, false)!!
+        assertEquals(PhotoAvailability.IN_GALLERY, restored.availability)
+        kotlin.test.assertTrue(restored.hasCone)
+    }
+
+    @Test
+    fun `other gallery`() {
+        val with = WaypointPhotos.afterRestore(gallery, true, false, "x.jpg", false)!!
+        kotlin.test.assertNull(with.galleryUri)
+        assertEquals(PhotoAvailability.READABLE, with.availability)
+        val without = WaypointPhotos.afterRestore(gallery, false, false, null, false)!!
+        assertEquals(PhotoAvailability.MISSING, without.availability)
+    }
+
+    @Test
+    fun `kept image without its file is missing`() {
+        val kept = gallery.copy(galleryUri = null, galleryAccess = GalleryAccess.NONE, file = "f.webp")
+        assertEquals(
+            PhotoAvailability.MISSING,
+            WaypointPhotos.afterRestore(kept, false, true, null, false)!!.availability,
+        )
+        kotlin.test.assertNull(WaypointPhotos.afterRestore(kept, false, true, null, true))
+    }
+}
