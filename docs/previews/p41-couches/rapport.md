@@ -1560,3 +1560,27 @@ principale après son essai vert ; cette session n'écrit pas la sienne et ne fu
 - P41.12.3, .5, .6, .8 à .11 : attendent la brique d'horizon de `p41-relief` (réunion par la session principale).
 
 Code prêt pour l'essai : P41.13.4, P41.13.5 (`d28864b5`)
+
+### 21.7 Correction après l'essai de `d28864b5` (commit `2ae02150`, run CI 49149662288 vert du 2026-12-13 : émulateur API 34, release et debug, sans plantage ni ANR)
+
+**Défauts relevés par la session principale** et ce qui en est fait :
+
+- **Biodiv'Sports répondait HTTP 406** à la demande des zones (`sensitivearea/?format=geojson`) : le client envoyait
+  `Accept: application/json`, que le service refuse pour du GeoJSON (200 sans Accept ou en `application/geo+json`,
+  relevé au curl par la session principale). Corrigé : les zones sont demandées en `application/geo+json`, les
+  pratiques restent en JSON. Test nouveau dans `QuietZonesTest` : un faux serveur qui refuse comme le vrai un Accept
+  JSON pour le GeoJSON (il échouait avec l'ancien en-tête).
+- **« Alerte à l'entrée d'une zone »** ne répondait qu'à l'interrupteur : toute la ligne (libellé, phrase du dessous,
+  interrupteur) l'allume et l'éteint maintenant (`toggleable`, rôle d'interrupteur ; rien de changé à l'écran). Test
+  nouveau dans `QuietSettingsPanelTest`.
+
+**Vérifié** : `./gradlew check assembleDebug` vert à 0.4.514 ; run CI 49149662288 de `2ae02150` vert, contrôle sur
+émulateur compris.
+
+**Reste à essayer** (bloqué jusqu'ici par le 406) : l'encart de l'itinéraire, « Éviter », « Voir », « Retirer la
+zone », le poids 100 avec BRouter, le bandeau d'entrée, le thème sombre et les textes des « Écarts, à confirmer » du
+§ 21.6. La zone réelle « Tétras lyre - hiver » près de Chamonix (45,9450–45,9481 N, 6,8625–6,8674 E) convient : en
+vigueur de décembre à juin, elle doit donner l'encart en décembre.
+
+Code prêt pour l'essai : P41.13.1 (correction), P41.13.4, P41.13.5 (`2ae02150`)
+
