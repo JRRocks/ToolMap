@@ -1383,7 +1383,7 @@ est celle des lignes existantes de la fiche du calque et de « Stockage ».
 
 Code prêt pour l'essai : P41.13.3 (`1940a4e`)
 
-### 21.4 P41.12.2, P41.12.4 et P41.12.7 (commits `7a224ea0` à `81cb2c5b`, run CI 49119538369 du 2026-12-13)
+### 21.4 P41.12.2, P41.12.4 et P41.12.7 (commits `7a224ea0` à `81cb2c5b`, run CI 49122611209 de `178df515` vert du 2026-12-13 : émulateur API 34, release et debug, sans plantage ni ANR, moteur natif aux commandes)
 
 **Codé :**
 
