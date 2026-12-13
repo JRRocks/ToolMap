@@ -1261,4 +1261,8 @@ Réponses de l'utilisateur (sixième page de choix, transmises par la session ma
   carte (`received-intents.sh`). Reste : la carte posée sur la fiche, à comparer sur l'émulateur (Robolectric ne dessine
   pas la fenêtre).
 
-Code prêt pour l'essai : P41.10.5 (carte « Ouvrir par défaut »), avec P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (c08c7d8)
+- CI verte (run 49120961028, `aec82b5`), après le passage des jars Robolectric par le miroir de Maven Central (le run de
+  `c08c7d8` avait échoué sur un « 429 », caches de la CI vidés). Texte de l'écran sur l'émulateur : la carte (titre,
+  texte, « Plus tard », « Réglages ») au-dessus de « Position reçue » au premier lien de la page, plus au second.
+
+Code prêt pour l'essai : P41.10.5 (carte « Ouvrir par défaut »), avec P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (aec82b5)
