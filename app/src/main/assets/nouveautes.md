@@ -6,7 +6,7 @@
 - ⏯️ Une mise à jour coupée reprend où elle s'était arrêtée
 - 📲 Android 12 et plus ne demande plus de confirmer chaque mise à jour
 - 🛡️ Une mise à jour que votre téléphone refuse n'est plus proposée
-- 📦 Une application presque deux fois plus légère à télécharger
+- 📦 34 Mo à télécharger au lieu de 83
 
 ## 2026-11-25
 - 👥 Nouveau mode Opération : allez le tester en groupe

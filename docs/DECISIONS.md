@@ -2299,3 +2299,34 @@
   (réponses 11 B et 11 bis B : une cause fausse, et une invitation à réessayer pour un refus de même après 34 Mo) ;
   « Installation refusée » pour les autres conflits (réponse 11 bis C : une cause fausse, et un conseil qui n'est pas
   sûr de les régler).
+
+## ADR-234 — APK de release : R8 sans renommage et bibliothèques natives compressées, un seul APK pour tous (34 Mo)
+
+- **Date / statut** : 2026-12-08 — Accepté le 2026-12-13 (codé sur la branche privée de la session de code P41 mise à jour, pas encore publié ; bibliothèques compressées en P41.19.1, R8 en P41.19.2) (P41.19 ; spec § 4, aperçu 19), réponse 7 : A ; essais sur téléphone avant
+  la première version publiée ainsi. Remplace le point 3 d'ADR-027 (« R8 désactivé par défaut ») et
+  `docs/specs/release.md` § 4.
+- **Contexte** : A2, « Un APK deux fois plus léger ». L'APK publié de la 0.4.292 fait 83,2 Mo : 62,3 Mo de
+  bibliothèques natives non compressées (trois familles de processeurs) et 16,4 Mo de code non compacté. R8 tourne déjà
+  dans le type de build `benchmark` (ADR-057). Contraintes : le lien fixe de « Partager l'app » (ADR-137), la version
+  passerelle 0.4.231 (ADR-122), le contrôle sur émulateur de ce qui est publié (ADR-117), l'archive du Drive.
+- **Décision** :
+  1. Type de build `release` : `isMinifyEnabled` et `isShrinkResources` à vrai, `-dontobfuscate` dans
+     `app/proguard-rules.pro` ; la propriété `toolmap.minify` disparaît.
+  2. Tous les types de build : `packaging.jniLibs.useLegacyPackaging = true` (bibliothèques compressées dans l'APK,
+     décompressées à l'installation).
+  3. Un seul APK publié pour tous les téléphones (`ToolMap-release-<version>.apk` et sa copie `ToolMap.apk`), x86_64
+     compris pour que l'émulateur de la CI lance l'APK publié lui-même, et armeabi-v7a pour les vieux téléphones
+     32 bits (remarque de l'utilisateur à la réponse 7).
+  4. La mise à jour demande deux fois la taille de l'APK en place libre (les bibliothèques sont décompressées à
+     l'installation).
+- **Conséquences** : 34,3 Mo à télécharger au lieu de 83,2 (−59 %), par la mise à jour comme par le lien de « Partager
+  l'app » ; 57 Mo occupés sur le téléphone au lieu de 83 ; l'APK de debug passe à environ 47 Mo ; les traces de pile
+  gardent les noms (des numéros de ligne peuvent être décalés), le fichier de correspondance n'est pas gardé ; le risque
+  propre à R8 porte sur ce que l'émulateur ne fait pas : essais sur téléphone avant de publier ; pour la taille, rien
+  ne change dans `ci.yml`, `smoke.sh`, `drive-mirror.ps1` ni `GitHubReleases`.
+- **Alternatives rejetées** : en plus, un APK par famille pour la mise à jour intégrée (réponse 7 B : 17 Mo de moins
+  par mise à jour, mais trois fichiers de plus par release et un APK jamais lancé par l'émulateur) ; l'idée d'origine,
+  un APK arm64 et un autre pour les anciens téléphones et les émulateurs (réponse 7 C : le lien fixe devrait choisir, l'APK le plus téléchargé ne serait jamais lancé par l'émulateur, et les
+  versions installées ne lisent que le nom actuel) ; retirer x86_64 de l'APK publié (9,5 Mo de moins, mais plus de
+  contrôle sur émulateur de l'APK publié) ; un AAB (pas de magasin) ; R8 avec renommage (65 Ko de moins, traces
+  illisibles sans un fichier de 107 Mo par build).

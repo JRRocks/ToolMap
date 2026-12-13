@@ -192,10 +192,10 @@ android {
             buildConfigField("boolean", "NATIVE_ENGINE", "true")
         }
         release {
-            // Off unless asked (-Ptoolmap.minify=true): R8 has never run the app on a phone yet (ADR-027).
-            val minify = providers.gradleProperty("toolmap.minify").map { it == "true" }.getOrElse(false)
-            isMinifyEnabled = minify
-            isShrinkResources = minify
+            // R8 without renaming (P41.19.2, ADR-234, docs/specs/app-update.md § 4.3): the code compacted, the names kept
+            // (-dontobfuscate in proguard-rules.pro) so that the problem reports and the crashes read without a mapping.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Unsigned when no keystore is configured: the build still works and Play can sign an uploaded bundle.
             signingConfigs.findByName("release")?.let { signingConfig = it }

@@ -4,11 +4,6 @@ name: Release
 # unsigned (Play can sign an uploaded bundle; an unsigned APK cannot be installed). See docs/specs/release.md.
 on:
   workflow_dispatch:
-    inputs:
-      minify:
-        description: "Enable R8 (never tried on a phone yet)"
-        type: boolean
-        default: false
   push:
     tags:
       - "v*"
@@ -85,7 +80,6 @@ jobs:
           TOOLMAP_FIREBASE_API_KEY: ${{ secrets.TOOLMAP_FIREBASE_API_KEY }}
         run: >
           ./gradlew assembleRelease bundleRelease
-          -Ptoolmap.minify=${{ inputs.minify || 'false' }}
 
       # No version is published before it ran on an emulator (CLAUDE.md, ADR-117); an unsigned APK does not install,
       # so a release without its key is not published either.
@@ -141,10 +135,3 @@ jobs:
           path: app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
 
-      - name: Upload the R8 mapping (needed to read crash traces)
-        if: ${{ inputs.minify }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: toolmap-r8-mapping
-          path: app/build/outputs/mapping/release/mapping.txt
-          if-no-files-found: warn

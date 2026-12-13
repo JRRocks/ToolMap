@@ -9,7 +9,7 @@
 | APK de debug de la CI (`toolmap-debug-apk`) | 114,9 MB avant le filtre d'architectures (4 ABI) | installation par l'utilisateur, signé par la clé de publication quand son secret existe, sinon par la clé de debug publique (ADR-047) |
 | APK de release non réduit (`assembleRelease`) | 82,3 MB (3 ABI : `arm64-v8a`, `armeabi-v7a`, `x86_64`) | installation directe une fois signé |
 | Bundle de release (`bundleRelease`, `.aab`) | 42,5 MB | dépôt sur Google Play, qui livre à chaque téléphone sa seule architecture |
-| APK de release réduit par R8 (`-Ptoolmap.minify=true`) | 70,7 MB | **jamais lancé sur un téléphone** : à essayer avant de s'y fier |
+| APK de release depuis P41.19 (R8 sans renommage, bibliothèques natives compressées, ADR-234) | ≈ 34 MB | essai sur téléphone avant publication (P41.19.4) |
 
 Les bibliothèques natives de MapLibre (≈ 13 MB par architecture) et de WebRTC (≈ 12 MB par architecture) font l'essentiel du poids ; celle du moteur de calcul (Rust, ADR-119) pèse 0,3 à 0,5 MB par architecture. Le filtre `abiFilters` retire le x86 32 bits ; l'AAB supprime en plus les architectures inutiles pour chaque téléphone.
 
@@ -135,9 +135,19 @@ Actions ▸ Release ▸ Run workflow (ou pousser une étiquette `v<version>`, pa
 
 En local : `ANDROID_HOME=… TOOLMAP_KEYSTORE_FILE=… … ./gradlew assembleRelease bundleRelease`.
 
-## 4. Pourquoi R8 est désactivé par défaut
+## 4. R8 dans l'APK de release, sans renommage (P41.19.2, ADR-234)
 
-R8 renomme et retire du code : toute bibliothèque qui passe par la réflexion ou le JNI (MapLibre, WebRTC) peut planter **au démarrage ou à l'usage** d'une manière que les tests JVM ne voient pas. Les bibliothèques fournissent leurs règles, mais sans téléphone pour lancer la carte, un appel WebRTC et un scan de QR sur un build réduit, activer R8 par défaut serait parier. La compilation du build réduit est vérifiée (voir le journal), pas son exécution. Quand l'utilisateur aura essayé `-Ptoolmap.minify=true` sur son téléphone (carte, enregistrement, partage avec QR, impression PDF, sauvegarde), il suffira de changer la valeur par défaut dans `app/build.gradle.kts`.
+Depuis P41.19.2 (2026-12-13), le type de build `release` passe par R8 (`isMinifyEnabled`, `isShrinkResources`) **sans
+renommage** (`-dontobfuscate` dans `app/proguard-rules.pro`) ; la propriété `-Ptoolmap.minify` n'existe plus. Avec les
+bibliothèques natives compressées (P41.19.1), l'APK de release passe d'environ 83 à 34 Mo (mesures :
+`docs/specs/app-update.md` § 4.1). Les tickets des bogues (ADR-116) et les plantages gardent les vrais noms de classes et
+de méthodes : le fichier de correspondance (`mapping.txt`) n'est ni gardé ni envoyé. Les bibliothèques fournissent leurs
+règles (MapLibre, WebRTC, Room, Hilt, kotlinx.serialization, CameraX, OkHttp) ; le JNI du moteur natif est couvert par la
+règle `native` de `proguard-android-optimize.txt` et par l'absence de renommage. Ce que le contrôle sur émulateur de la CI
+voit à chaque push : lancement, carte, moteur natif aux commandes et mesuré. Ce qu'il ne voit pas, à essayer sur le
+téléphone avant de publier ainsi (P41.19.4, `docs/RECETTE.md`) : scan d'un QR code, partage de position (WebRTC et
+serveur), itinéraire (BRouter), impression PDF, sauvegarde et restauration, GPX, et la mise à jour elle-même. Une règle
+qu'un plantage demande s'ajoute à `app/proguard-rules.pro` avec la trace qui la justifie.
 
 ## 5. Licence du code
 
