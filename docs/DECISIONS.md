@@ -2179,3 +2179,17 @@
 - **Date / statut** : 2026-12-13 — Accepté (P41.17.5, § 4 et § 8.5, réponses 15 a et 16 a).
 - **Décision** : `GuidePanel` (`:app`, `map/GuidePanel.kt`) reprend le panneau du menu (`ToolPanel`, lignes `MenuRow`, chevron) ; ses lignes viennent de `TutorialSteps.guide` (sans l'étape du rouge quand l'appareil ne l'a pas) et ses textes des chaînes `tuto_*` partagées avec le tuto ; il s'ouvre par la ligne « Guide des fonctions » de « Plus ». Toucher une ligne ferme le guide et ouvre le panneau de la fonction par l'état de navigation existant ; la mise en avant et la bulle viendront avec le tuto (P41.17.3, après l'aperçu en thème sombre).
 
+
+## ADR-229 — Le tuto dessiné par Compose au-dessus des vrais écrans
+
+- **Date / statut** : 2026-12-13 — Accepté (P41.17.2, P41.17.3, mise en avant d'une ligne du guide ; aperçus `code-t0-sombre`, `code-t1-sombre` et `code-pays` validés le 2026-12-13, « Tuto 20 » a).
+- **Contexte** : la spécification (`docs/specs/first-launch.md` § 3) demande un voile percé sur les boutons à toucher, des pastilles numérotées, une bulle passable d'un geste, et le même rendu pour une ligne du guide ; les boutons sont dans plusieurs panneaux (menu, cartes, positionnement, traces, calque).
+- **Décision** :
+  - l'ordre des étapes est dans `:core` (`TutorialFlow` : accueil, six étapes ou cinq, mode « une seule ligne » pour le guide), testé sur la JVM ;
+  - chaque bouton visé porte `Modifier.tutorialTarget(cible, retrait)`, qui note sa place dans la fenêtre dans un registre (`TutorialTargets`) fourni par l'activité (`LocalTutorialTargets`) ; le tuto ouvre lui-même le panneau de l'étape par l'état de navigation existant ;
+  - le voile (`TutorialVeil`) est un `Canvas` dessiné hors écran, trous effacés (`BlendMode.Clear`), anneaux et pastilles aux couleurs des aperçus ; un toucher dans un trou passe à l'étape suivante, les autres sont absorbés ; la bulle (`TutorialBubble`) se place en haut, en bas pour la fin ;
+  - une cible absente au bout de 2 s : l'étape s'affiche quand même et c'est signalé (`Problems.unexpected("tutorial.target")`) ;
+  - le tuto vit dans `tutorial/MapTutorial.kt`, appelé à la fin de `MapScreen` : la fonction `MapScreen` atteignait la limite de taille d'une méthode de la JVM (« Method too large ») ;
+  - la carte d'accueil défile quand l'écran est trop petit (mode paysage, grande police).
+- **Alternatives écartées** : `TapTargetView` ou une autre bibliothèque de mise en avant (dépendance, rendu loin des aperçus, une vue Android par cible) ; un écran à part avec des captures (ne montre pas les vrais boutons, contraire à la réponse de l'utilisateur) ; des coordonnées écrites en dur (fausses selon la taille d'écran et la police).
+- **Conséquences** : un nouveau bouton du tuto ou du guide ne demande qu'une cible et une ligne de `TutorialSteps` ; les tests Robolectric (`TutorialLayerTest`, `TutorialRenderTest`) vérifient l'enchaînement et rendent les écrans pour les comparer aux aperçus.

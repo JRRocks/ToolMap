@@ -20,6 +20,25 @@
 
 ---
 
+## 2026-12-13 — Session code P41 interface (3) — [P41.17] Tuto du premier lancement : accueil, six étapes, guide qui montre où toucher
+- **Branche / commit** : `claude/amazing-wright-zbaqpk` (suite des entrées précédentes) ; `.conception-privee` gardé.
+- **Objectif** : à la première installation, une carte d'accueil puis six étapes qui montrent sur les vrais écrans où toucher ; une ligne du « Guide des fonctions » montre de même où se trouve sa fonction.
+- **Agent** : Claude (session cloud de codage lancée par la session maître).
+- **Copies** : 0.4.1001 et suivantes sur la branche de session, seule copie en avance.
+- **Réponse de l'utilisateur** (relayée par la session maître, mot pour mot) : « Tuto 20. accueil, bulle et liste des pays : a, oui pour les trois » ; aperçus `img/code-t0-sombre.png`, `img/code-t1-sombre.png` et `img/code-pays.png` validés le 2026-12-13.
+- **Réalisé** :
+  - `:core` : `TutorialFlow` (accueil, étapes, retour, numéro « n sur 6 », mode « une seule ligne » pour le guide) ; tests `TutorialFlowTest`.
+  - P41.17.2 : carte d'accueil (pays, cartes conseillées cochées, « Changer » et sa liste des pays, « Faire le tour », « Passer »), qui défile sur un petit écran ; les cartes cochées s'affichent seules au départ.
+  - P41.17.3 : voile percé (`TutorialVeil`), anneaux et pastilles numérotées, bulle (`TutorialBubble`) avec « Passer le tuto » / « Suivant », « Terminer » à la fin ; chaque bouton visé porte `tutorialTarget` (menu, Plus, Mode nuit, Imprimer, Partage de position, Croquis, conditions d'affichage et couleurs du calque, onglets) ; le tuto ouvre le panneau de chaque étape.
+  - Guide : une ligne touchée ouvre son panneau et le même voile, avec une bulle « Guide » / « OK ».
+  - Tests Robolectric `TutorialLayerTest` (enchaînement, passer, retour, guide) et `TutorialRenderTest` (rendus de l'accueil et d'une étape, jour et nuit, et de la fin), copiés en `docs/previews/p41-interface/img/code-rendu-tuto-*.png`.
+- **Décisions (ADR)** : ADR-229 (tuto dessiné par Compose au-dessus des vrais écrans, registre des cibles, code hors de `MapScreen`).
+- **Tests / vérifications** : voir le rapport (`docs/previews/p41-interface/rapport.md`, § 25).
+- **Problèmes / dette technique** : `MapScreen` atteignait la limite de taille d'une méthode de la JVM (« Method too large ») : le tuto est dans `tutorial/MapTutorial.kt`. Les sous-titres des cartes hors de France (Suisse, Allemagne, États-Unis, Royaume-Uni, autre pays) n'avaient pas d'aperçu : écrits ici sur le modèle de ceux de la France (liste au rapport). Les tests de l'application entière (`NavigationBackTest`, `TracksFoldersScreenTest`) démarrent comme une première installation : l'accueil couvrait la carte, ils touchent d'abord « Passer le tuto » (`SkipWelcome.kt`). Un redémarrage du conteneur a effacé le travail non poussé : refait à l'identique, puis vérifié de nouveau.
+- **Prochaine étape recommandée** : essai sur l'émulateur par la session maître, sur une installation neuve (`adb uninstall fr.toolmap` puis installation) : accueil, six étapes, retour, guide ; images `tuto-1` (P41.17.4) seulement après l'accord de l'utilisateur.
+
+---
+
 ## 2026-12-13 — Session code P41 interface (2) — [P41.17] Guide des fonctions dans « Plus », base du tuto du premier lancement
 - **Branche / commit** : `claude/amazing-wright-zbaqpk` (suite de l'entrée précédente) ; `.conception-privee` gardé.
 - **Objectif** : « Guide des fonctions », dans « Plus », montre où trouver l'impression, le partage, les cartes selon l'altitude, les couleurs, le croquis et le mode nuit rouge, et ouvre le bon panneau.

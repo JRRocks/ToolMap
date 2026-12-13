@@ -219,8 +219,14 @@ class MapViewModel
             logic: RangeLogic,
         ) = mutableState.update { it.withStack(it.stack.setElevationRange(id, min, max, logic)) }
 
-        /** Replaces the layer stack with [workspace]; layers whose map is not available here are left out. */
-        fun applyWorkspace(workspace: Workspace) {
+        /**
+         * Replaces the layer stack with [workspace]; layers whose map is not available here are left out. The welcome
+         * of the tutorial applies it without saying so ([announce] false, P41.17.2): the map shows at once behind.
+         */
+        fun applyWorkspace(
+            workspace: Workspace,
+            announce: Boolean = true,
+        ) {
             // A map hidden from the list (F3) is left out like a missing one: « Cartes indisponibles ignorées ».
             val hidden = settingsStore.settings.value.maps.hiddenMaps
             val applied =
@@ -231,7 +237,7 @@ class MapViewModel
                 val next = current.withStack(applied.stack).withFavorite(workspace.id)
                 applied.stack.baseLayer(::isBase)?.let { next.withBaseUsed(it.sourceId) } ?: next
             }
-            mutableMessages.tryEmit(UiMessage(R.string.workspace_applied, listOf(workspace.name)))
+            if (announce) mutableMessages.tryEmit(UiMessage(R.string.workspace_applied, listOf(workspace.name)))
             if (applied.skipped.isNotEmpty()) {
                 mutableMessages.tryEmit(UiMessage(R.string.workspace_skipped, listOf(applied.skipped.size)))
             }
@@ -300,6 +306,12 @@ class MapViewModel
             brightness: Float,
             saturation: Float,
         ) = mutableState.update { it.withStack(it.stack.setAdjustments(id, contrast, brightness, saturation)) }
+
+        /** Shows [sourceId] alone, as the map of a first launch (the welcome of the tutorial, P41.17.2). */
+        fun showOnlyMap(sourceId: String) =
+            mutableState.update { current ->
+                current.withStack(LayerStack().add(sourceId)).withFavorite(null).withBaseUsed(sourceId)
+            }
 
         /** Puts [sourceId] in place of the current base map and remembers the previous one for the quick swap. */
         fun replaceBase(sourceId: String) {

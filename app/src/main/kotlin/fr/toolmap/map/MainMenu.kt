@@ -32,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -60,8 +61,11 @@ import androidx.compose.ui.unit.dp
 import fr.toolmap.BuildConfig
 import fr.toolmap.R
 import fr.toolmap.core.settings.NightKind
+import fr.toolmap.core.tutorial.TutorialTarget
 import fr.toolmap.maps.MapsIcons
 import fr.toolmap.settings.SettingsIcons
+import fr.toolmap.tutorial.ROW_HOLE_INSET
+import fr.toolmap.tutorial.tutorialTarget
 import fr.toolmap.ui.theme.toolMap
 
 /*
@@ -127,10 +131,13 @@ fun MainMenuPanel(
     maxHeight: Dp,
     modifier: Modifier = Modifier,
     onNightMode: (Boolean) -> Unit = {},
+    /** The end of the tutorial unfolds « Plus » itself (P41.17.3, `t7`). */
+    unfoldMore: Boolean = false,
 ) {
     var moreOpen by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(unfoldMore) { if (unfoldMore) moreOpen = true }
     // Registered after the screen's own handler, so that it comes first: the row folds, then the menu closes.
-    BackHandler(enabled = moreOpen) { moreOpen = false }
+    BackHandler(enabled = moreOpen && !unfoldMore) { moreOpen = false }
     BarPanel(
         maxHeight = maxHeight,
         modifier = modifier,
@@ -155,6 +162,7 @@ fun MainMenuPanel(
                 icon = MenuIcons.MenuBook,
                 subtitle = stringResource(R.string.menu_guide_sub),
                 indented = true,
+                modifier = Modifier.tutorialTarget(TutorialTarget.MORE_GUIDE, inset = ROW_HOLE_INSET),
             ) {
                 onAction(MenuAction.GUIDE)
             }
@@ -235,6 +243,7 @@ fun MainMenuPanel(
                     }
                 },
             switchOn = state.nightMode,
+            modifier = Modifier.tutorialTarget(TutorialTarget.MENU_NIGHT, inset = ROW_HOLE_INSET),
         ) {
             onNightMode(!state.nightMode)
         }
@@ -283,6 +292,7 @@ private fun MenuTiles(
                     stringResource(R.string.menu_tile_print),
                     enabled = state.printAllowed,
                     minHeight = FOOT_TILE,
+                    modifier = Modifier.tutorialTarget(TutorialTarget.MENU_PRINT),
                 ) {
                     onAction(MenuAction.PRINT)
                 }
@@ -313,6 +323,7 @@ private fun MoreRow(
         minHeight = if (open) SHORT_ROW else 56.dp,
         clickLabel = stringResource(if (open) R.string.menu_more_fold else R.string.menu_more_unfold),
         stateText = stringResource(if (open) R.string.menu_more_shown else R.string.menu_more_hidden),
+        modifier = Modifier.tutorialTarget(TutorialTarget.MENU_MORE, inset = ROW_HOLE_INSET),
         onClick = onClick,
     )
 }
@@ -376,11 +387,26 @@ fun MapBottomBar(
             R.string.menu,
             selected = menuOpen,
             badge = if (menuBadge) stringResource(R.string.a11y_update_waiting) else null,
+            target = TutorialTarget.TAB_MENU,
             onClick = onMenu,
         )
         // A map, as AlpineQuest (P16.7); the panel keeps its title « Cartes et calques ».
-        NavItem(MapsIcons.Map, R.string.maps_open, R.string.maps_open, selected = mapsOpen, onClick = onMaps)
-        NavItem(MenuIcons.Flag, R.string.bar_tracks, R.string.menu_tracks, selected = tracksOpen, onClick = onTracks)
+        NavItem(
+            MapsIcons.Map,
+            R.string.maps_open,
+            R.string.maps_open,
+            selected = mapsOpen,
+            target = TutorialTarget.TAB_MAPS,
+            onClick = onMaps,
+        )
+        NavItem(
+            MenuIcons.Flag,
+            R.string.bar_tracks,
+            R.string.menu_tracks,
+            selected = tracksOpen,
+            target = TutorialTarget.TAB_TRACKS,
+            onClick = onTracks,
+        )
         NavItem(
             MenuIcons.MyLocation,
             R.string.bar_position,
@@ -390,6 +416,7 @@ fun MapBottomBar(
             tintOnPill = locateOnPill,
             onLongClick = onPositionLongPress,
             longClickLabel = stringResource(R.string.position_long_press),
+            target = TutorialTarget.TAB_POSITION,
             onClick = onPosition,
         )
     }
@@ -412,6 +439,8 @@ private fun RowScope.NavItem(
     longClickLabel: String? = null,
     /** A red dot at the corner of the icon, read out as this text (`null`: no dot). */
     badge: String? = null,
+    /** What the tutorial shows of the bar (P41.17.3). */
+    target: TutorialTarget,
     onClick: () -> Unit,
 ) {
     val tm = MaterialTheme.toolMap
@@ -419,6 +448,7 @@ private fun RowScope.NavItem(
     Column(
         Modifier
             .weight(1f)
+            .tutorialTarget(target, inset = TAB_HOLE_INSET)
             .fillMaxHeight()
             .combinedClickable(
                 onClick = onClick,
@@ -910,3 +940,6 @@ object MenuIcons {
             .addPath(pathData = addPathNodes(pathData), fill = SolidColor(Color.Black))
             .build()
 }
+
+/** The hole of a tab stands inside the item, which fills the bar from edge to edge (P41.17.3, `t1-a`). */
+private val TAB_HOLE_INSET = 10.dp

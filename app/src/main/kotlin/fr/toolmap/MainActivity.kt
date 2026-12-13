@@ -25,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -121,7 +122,9 @@ import fr.toolmap.tracks.MapRequest
 import fr.toolmap.tracks.TrackDetailScreen
 import fr.toolmap.tracks.TracksScreen
 import fr.toolmap.tracks.TracksViewModel
+import fr.toolmap.tutorial.LocalTutorialTargets
 import fr.toolmap.tutorial.TutorialLaunch
+import fr.toolmap.tutorial.TutorialTargets
 import fr.toolmap.ui.BackStack
 import fr.toolmap.ui.Formats
 import fr.toolmap.ui.LocalAppSettings
@@ -242,8 +245,8 @@ class MainActivity : ComponentActivity() {
         (application as ToolMapApp).ensureMapLibre()
         // A new start of the app asks GitHub for a newer version (P31); a turned screen is not a start.
         if (savedInstanceState == null) updateController.checkAtLaunch()
-        // A start that does not show the tutorial deletes the pictures an interrupted one left (P41.17, § 3.4). The
-        // welcome itself waits for its preview in the dark theme (P41.17.2, P41.17.3).
+        // A start that does not show the tutorial deletes the pictures an interrupted one left (P41.17, § 3.4); the
+        // welcome and the steps are drawn over the map screen (`MapTutorial`, ADR-229).
         if (savedInstanceState == null &&
             !TutorialLaunch.showTutorial(this, settingsViewModel.settings.value.welcomeSeen)
         ) {
@@ -284,7 +287,13 @@ class MainActivity : ComponentActivity() {
                 gloves = settings.gloves,
                 redNight = redNight,
             ) {
-                CompositionLocalProvider(LocalFormats provides formats, LocalAppSettings provides settings) {
+                // Where the elements the tutorial shows are on the screen (P41.17.3).
+                val tutorialTargets = remember { TutorialTargets() }
+                CompositionLocalProvider(
+                    LocalFormats provides formats,
+                    LocalAppSettings provides settings,
+                    LocalTutorialTargets provides tutorialTargets,
+                ) {
                     RedNightWindow()
                     // The brightness of the window while red: the phone's, or lower (§ 3.6).
                     val brightness = if (redNight) RedNight.windowBrightness(settings.maps.redBrightness) else null

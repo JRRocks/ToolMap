@@ -39,10 +39,13 @@ import fr.toolmap.R
 import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.LayerElevation
 import fr.toolmap.core.layers.LayerZoom
+import fr.toolmap.core.tutorial.TutorialTarget
 import fr.toolmap.map.MenuRow
 import fr.toolmap.map.PanelBand
 import fr.toolmap.map.PanelChevron
 import fr.toolmap.settings.SettingsIcons
+import fr.toolmap.tutorial.ROW_HOLE_INSET
+import fr.toolmap.tutorial.tutorialTarget
 import fr.toolmap.ui.theme.DropdownMenu
 import fr.toolmap.ui.theme.Switch
 import fr.toolmap.ui.theme.toolMap
@@ -137,6 +140,7 @@ internal fun LayerSheet(
             icon = MapsIcons.Tune,
             subtitle = conditionsSummary(layer),
             trailing = { PanelChevron() },
+            modifier = Modifier.tutorialTarget(TutorialTarget.LAYER_CONDITIONS, inset = ROW_HOLE_INSET),
             onClick = onConditions,
         )
         RowDivider()
@@ -145,6 +149,7 @@ internal fun LayerSheet(
             icon = SettingsIcons.Palette,
             subtitle = colorsSummary(layer),
             trailing = { PanelChevron() },
+            modifier = Modifier.tutorialTarget(TutorialTarget.LAYER_COLOURS, inset = ROW_HOLE_INSET),
             onClick = onColors,
         )
         RowDivider()

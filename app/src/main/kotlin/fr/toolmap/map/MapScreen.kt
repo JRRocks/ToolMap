@@ -143,6 +143,7 @@ import fr.toolmap.core.track.NameDates
 import fr.toolmap.core.track.TrackFormat
 import fr.toolmap.core.track.Waypoint
 import fr.toolmap.core.track.WaypointNames
+import fr.toolmap.core.tutorial.TutorialFlow
 import fr.toolmap.core.tutorial.TutorialPanel
 import fr.toolmap.crash.CrashReporter
 import fr.toolmap.data.tiles.TileOutcome
@@ -218,6 +219,8 @@ import fr.toolmap.sources.ImportDialog
 import fr.toolmap.tracks.TappedItemSheet
 import fr.toolmap.tracks.TrackSharing
 import fr.toolmap.tracks.TracksViewModel
+import fr.toolmap.tutorial.MapTutorial
+import fr.toolmap.tutorial.rememberTutorialState
 import fr.toolmap.ui.LocalAppSettings
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.rememberNotificationAsk
@@ -391,6 +394,8 @@ fun MapScreen(
     var showMenu by remember { mutableStateOf(false) }
     // « Guide », the page « Où est quoi » of « Plus » (P41.17.5), in the place of the menu.
     var showGuide by remember { mutableStateOf(false) }
+    // The tutorial of a first installation, and a line of the guide played alone (P41.17.2, P41.17.3).
+    val tutorial = rememberTutorialState(appSettings.welcomeSeen)
     // The positioning panel of the position button (P11.9): it closes like the main menu does.
     var showPositioning by remember { mutableStateOf(false) }
     // The tracks and waypoints panel of the flag (P14.3), and the quick menu of the centre point (F1, ADR-043).
@@ -1276,6 +1281,23 @@ fun MapScreen(
                 rootSize.height.toDp()
             } - bottomClearance - barDp - 96.dp
         ).coerceAtLeast(160.dp)
+
+    // The tutorial opens the panel of each step itself, by the navigation state that exists, and closes what it opened
+    // (P41.17.3, § 3.1).
+    fun showTutorialPanel(panel: TutorialPanel) {
+        showGuide = false
+        showSketches = false
+        showMenu = panel == TutorialPanel.MENU || panel == TutorialPanel.MENU_MORE
+        showPositioning = panel == TutorialPanel.POSITION
+        showTracks = panel == TutorialPanel.TRACKS
+        if (panel == TutorialPanel.FIRST_LAYER) {
+            maps.open(MapsPage.ROOT)
+            // The first map of the stack, counted from the top (§ 3.1).
+            state.stack.layers.lastOrNull()?.let { maps.show(RootView(it.id)) }
+        } else if (mapsPage == MapsPage.ROOT) {
+            maps.close()
+        }
+    }
     BackHandler(enabled = showMenu) { showMenu = false }
     BackHandler(enabled = showGuide) { showGuide = false }
     BackHandler(enabled = showPositioning) { showPositioning = false }
@@ -1971,6 +1993,7 @@ fun MapScreen(
                     onAction = runMenuAction,
                     onCoordinates = onCoordinates,
                     onNightMode = { on -> vm.updateSettings { it.copy(maps = it.maps.copy(nightMode = on)) } },
+                    unfoldMore = tutorial.flow?.step?.panel == TutorialPanel.MENU_MORE,
                     maxHeight = menuMaxHeight,
                     modifier =
                         Modifier
@@ -1991,30 +2014,10 @@ fun MapScreen(
             Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
                 GuidePanel(
                     maxHeight = menuMaxHeight,
-                    // The line's panel opens (P41.17.5); its highlight and its bubble come with the tutorial (P41.17.3).
+                    // The line closes the guide and plays its step alone: panel, highlight, bubble (§ 4).
                     onStep = { step ->
                         showGuide = false
-                        when (step.panel) {
-                            TutorialPanel.MENU, TutorialPanel.MENU_MORE -> {
-                                showMenu = true
-                            }
-
-                            TutorialPanel.POSITION -> {
-                                showPositioning = true
-                            }
-
-                            TutorialPanel.TRACKS -> {
-                                showTracks = true
-                            }
-
-                            TutorialPanel.FIRST_LAYER -> {
-                                maps.open(MapsPage.ROOT)
-                                // The first map of the stack, counted from the top (§ 3.1).
-                                state.stack.layers.lastOrNull()?.let { maps.show(RootView(it.id)) }
-                            }
-
-                            TutorialPanel.NONE -> {}
-                        }
+                        tutorial.set(TutorialFlow.line(step))
                     },
                     onClose = { showGuide = false },
                     modifier =
@@ -2379,6 +2382,15 @@ fun MapScreen(
                 }
             }
         }
+        MapTutorial(
+            state = tutorial,
+            vm = vm,
+            maps = maps,
+            covered = covered,
+            bottomPadding = bottomClearance + barDp + 12.dp,
+            showPanel = ::showTutorialPanel,
+            onGuide = { showGuide = true },
+        )
     }
     drawUi.chooseSegment?.let { sizes ->
         SegmentChooser(sizes = sizes, onPick = draw::chooseSegment, onCancel = draw::cancel)
