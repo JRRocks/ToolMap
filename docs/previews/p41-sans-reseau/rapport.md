@@ -1261,4 +1261,4 @@ Réponses de l'utilisateur (sixième page de choix, transmises par la session ma
   carte (`received-intents.sh`). Reste : la carte posée sur la fiche, à comparer sur l'émulateur (Robolectric ne dessine
   pas la fenêtre).
 
-Code prêt pour l'essai : P41.10.5 (carte « Ouvrir par défaut »), avec P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (COMMIT)
+Code prêt pour l'essai : P41.10.5 (carte « Ouvrir par défaut »), avec P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (c08c7d8)
