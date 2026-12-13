@@ -5,6 +5,7 @@ import fr.toolmap.core.alert.AlertEngine
 import fr.toolmap.core.alert.AlertEvent
 import fr.toolmap.core.alert.AlertState
 import fr.toolmap.core.alert.FollowKind
+import fr.toolmap.core.alert.FollowLine
 import fr.toolmap.core.alert.FollowRef
 import fr.toolmap.core.alert.FollowStatus
 import fr.toolmap.core.alert.TrackFollower
@@ -132,6 +133,15 @@ class AlertController(
         store.update { it.copy(follow = FollowRef(kind, ref.id)) }
     }
 
+    /**
+     * Goes back along the track being recorded (P41.7): followed backwards, frozen at [nowMillis] while the
+     * recording goes on, with a fresh arrival state (the engine starts anew on a new [FollowRef]).
+     */
+    fun followBack(
+        trackId: Long,
+        nowMillis: Long = clock(),
+    ) = store.update { it.copy(follow = FollowRef(FollowKind.TRACK, trackId, reversed = true, untilMillis = nowMillis)) }
+
     fun stopFollowing() = store.update { it.copy(follow = null) }
 
     /** Follows the same line the other way round. */
@@ -238,10 +248,7 @@ class AlertController(
         val loaded =
             when (ref.kind) {
                 FollowKind.TRACK -> {
-                    repository.loadTrack(ref.id)?.let { t ->
-                        t.name to
-                            t.segments.flatten().map { LonLat(it.lon, it.lat) }
-                    }
+                    repository.loadTrack(ref.id)?.let { t -> t.name to FollowLine.of(ref, t.segments) }
                 }
 
                 FollowKind.ROUTE -> {
