@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.toolmap.R
@@ -169,22 +170,29 @@ private fun StateLabel(
 fun BearingChip(
     bearingDeg: Double,
     modifier: Modifier = Modifier,
+    fontSize: TextUnit = 11.sp,
 ) {
     Row(
         modifier
             .clip(RoundedCornerShape(50))
             .background(Color(0xCC1F2A30))
-            .padding(horizontal = 6.dp, vertical = 1.dp),
+            .padding(horizontal = (fontSize.value * 6 / 11).dp, vertical = (fontSize.value / 11).dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             TracksIcons.Arrow,
             contentDescription = null,
             tint = Color.White,
-            modifier = Modifier.size(11.dp).rotate(bearingDeg.toFloat()),
+            modifier = Modifier.size(fontSize.value.dp).rotate(bearingDeg.toFloat()),
         )
         Spacer(Modifier.width(2.dp))
-        Text("${bearingDeg.roundToInt() % 360}°", color = Color.White, fontSize = 11.sp, maxLines = 1, softWrap = false)
+        Text(
+            "${bearingDeg.roundToInt() % 360}°",
+            color = Color.White,
+            fontSize = fontSize,
+            maxLines = 1,
+            softWrap = false,
+        )
     }
 }
 

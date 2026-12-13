@@ -44,6 +44,9 @@ import fr.toolmap.download.formatBytes
 import fr.toolmap.maps.MapsIcons
 import fr.toolmap.photos.PhotoIcons
 import fr.toolmap.settings.SettingsIcons
+import fr.toolmap.share.ShareIcons
+import fr.toolmap.share.ShareViewModel
+import fr.toolmap.share.WaypointGroupSendDialog
 import fr.toolmap.ui.Formats
 import fr.toolmap.ui.LocalFormats
 import kotlinx.coroutines.launch
@@ -58,11 +61,17 @@ class WaypointSharing internal constructor(
     private val photoCounts: () -> Map<Long, Int>,
     private val gpxShare: (ItemRef, String?) -> Unit,
     private val gpxExport: (ItemRef, String?) -> Unit,
+    private val inGroup: () -> Boolean = { false },
 ) {
+    /** In a group, a waypoint always opens the sheet: « Envoyer au groupe » is one of its rows (P41.14.6). */
     fun share(
         ref: ItemRef,
         name: String?,
-    ) = if (hasPhotos(ref)) ask(Request(ref, name, export = false)) else gpxShare(ref, name)
+    ) = if (hasPhotos(ref) || (ref.kind == ItemKind.WAYPOINT && inGroup())) {
+        ask(Request(ref, name, export = false))
+    } else {
+        gpxShare(ref, name)
+    }
 
     fun export(
         ref: ItemRef,
@@ -78,13 +87,20 @@ class WaypointSharing internal constructor(
     )
 }
 
-/** The sheets of [WaypointSharing], drawn where it is remembered; [onGpxShare] and [onGpxExport] are the GPX gestures. */
+/**
+ * The sheets of [WaypointSharing], drawn where it is remembered; [onGpxShare] and [onGpxExport] are the GPX gestures.
+ * With [group], the sheet « Partager » has « Envoyer au groupe » while the device is in a group.
+ */
 @Composable
 fun rememberWaypointSharing(
     vm: TracksViewModel,
     onGpxShare: (ItemRef, String?) -> Unit,
     onGpxExport: (ItemRef, String?) -> Unit,
+    group: ShareViewModel? = null,
 ): WaypointSharing {
+    val inGroup = group?.ui?.collectAsStateWithLifecycle()?.value?.inGroup == true
+    val groupNow by rememberUpdatedState(inGroup)
+    var sending by remember { mutableStateOf<WaypointSharing.Request?>(null) }
     val context = LocalContext.current
     val resources = LocalResources.current
     val formats = LocalFormats.current
@@ -106,8 +122,8 @@ fun rememberWaypointSharing(
         photos = null
         if (current == null) return@LaunchedEffect
         val found = vm.kmzPhotos(TrackSelection(waypointIds = listOf(current.ref.id)))
-        // Photos that ToolMap no longer reads: the GPX of before.
-        if (found.first == 0) {
+        // Photos that ToolMap no longer reads: the GPX of before (outside a group, where the sheet has no other row).
+        if (found.first == 0 && (current.export || !groupNow)) {
             request = null
             if (current.export) export(current.ref, current.name) else share(current.ref, current.name)
         } else {
@@ -140,6 +156,15 @@ fun rememberWaypointSharing(
                 name = current.name.orEmpty(),
                 photoCount = found.first,
                 photoBytes = found.second,
+                onGroup =
+                    if (inGroup) {
+                        {
+                            close()
+                            sending = current
+                        }
+                    } else {
+                        null
+                    },
                 onPhotos = {
                     close()
                     scope.launch {
@@ -166,12 +191,17 @@ fun rememberWaypointSharing(
             )
         }
     }
+    val toSend = sending
+    if (group != null && toSend != null) {
+        WaypointGroupSendDialog(group, toSend.ref.id, toSend.name.orEmpty(), onDone = { sending = null })
+    }
     return remember(vm) {
         WaypointSharing(
             ask = { request = it },
             photoCounts = { counts },
             gpxShare = { ref, name -> share(ref, name) },
             gpxExport = { ref, name -> export(ref, name) },
+            inGroup = { groupNow },
         )
     }
 }
@@ -199,30 +229,51 @@ internal fun WaypointShareSheet(
     onKmz: () -> Unit,
     onGpx: () -> Unit,
     onDismiss: () -> Unit,
+    onGroup: (() -> Unit)? = null,
 ) {
+    // Without a photo ToolMap reads, only in a group: « Fichier GPX » and « Envoyer au groupe » (§ 9).
+    val photos = photoCount > 0
     ModalBottomSheet(onDismissRequest = onDismiss) {
         SheetContent(
             title = stringResource(R.string.waypoint_share_title, name),
-            subtitle = pluralStringResource(R.plurals.waypoint_share_subtitle, photoCount, photoCount),
+            subtitle =
+                if (photos) {
+                    pluralStringResource(R.plurals.waypoint_share_subtitle, photoCount, photoCount)
+                } else {
+                    stringResource(R.string.waypoint_share_subtitle_none)
+                },
         ) {
-            ShareRow(
-                icon = PhotoIcons.PhotoLibrary,
-                title = stringResource(R.string.waypoint_share_photos),
-                summary = pluralStringResource(R.plurals.waypoint_share_photos_detail, photoCount, photoCount),
-                onClick = onPhotos,
-            )
-            ShareRow(
-                icon = MapsIcons.Map,
-                title = stringResource(R.string.waypoint_share_kmz),
-                summary = stringResource(R.string.waypoint_share_kmz_detail, formatBytes(photoBytes)),
-                onClick = onKmz,
-            )
+            if (photos) {
+                ShareRow(
+                    icon = PhotoIcons.PhotoLibrary,
+                    title = stringResource(R.string.waypoint_share_photos),
+                    summary = pluralStringResource(R.plurals.waypoint_share_photos_detail, photoCount, photoCount),
+                    onClick = onPhotos,
+                )
+                ShareRow(
+                    icon = MapsIcons.Map,
+                    title = stringResource(R.string.waypoint_share_kmz),
+                    summary = stringResource(R.string.waypoint_share_kmz_detail, formatBytes(photoBytes)),
+                    onClick = onKmz,
+                )
+            }
             ShareRow(
                 icon = SettingsIcons.Route,
                 title = stringResource(R.string.waypoint_share_gpx),
                 summary = stringResource(R.string.waypoint_share_gpx_detail),
                 onClick = onGpx,
             )
+            if (onGroup != null) {
+                ShareRow(
+                    icon = ShareIcons.Groups,
+                    title = stringResource(R.string.waypoint_share_group),
+                    summary =
+                        stringResource(
+                            if (photos) R.string.waypoint_share_group_detail else R.string.waypoint_share_group_none,
+                        ),
+                    onClick = onGroup,
+                )
+            }
         }
     }
 }

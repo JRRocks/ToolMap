@@ -100,4 +100,17 @@
     <item quantity="other">Avec les %1$d photos · %2$s</item>
   </plurals>
   <string name="waypoint_export_gpx_detail">Sans les photos</string>
+  <!-- P41.14.6: photo of a waypoint sent to the group (previews 06-groupe-A.png, 06-groupe-recu.png) -->
+  <string name="group_photo_attach">Joindre une photo</string>
+  <string name="group_photo_attach_sub">Réduite, dans le point lui-même</string>
+  <string name="group_photo_rank">Photo %1$d sur %2$d</string>
+  <string name="group_photo_size">%1$d × %2$d · %3$d Ko</string>
+  <string name="group_photo_other">Autre photo…</string>
+  <string name="group_photo_limit">Déjà 10 photos dans le groupe : retirez-en une, ou envoyez sans photo.</string>
+  <string name="group_photo_received">Photo du point</string>
+  <string name="group_item_keep_photo_sub">Une copie à vous, avec sa photo, qui reste après le groupe</string>
+  <string name="waypoint_share_subtitle_none">Waypoint</string>
+  <string name="waypoint_share_group">Envoyer au groupe</string>
+  <string name="waypoint_share_group_detail">Avec une photo réduite (10 Ko) ; dans un groupe seulement</string>
+  <string name="waypoint_share_group_none">Le point seul ; dans un groupe seulement</string>
 </resources>

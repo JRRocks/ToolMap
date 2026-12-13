@@ -20,6 +20,24 @@
 
 ---
 
+## 2026-12-13 — Session 129 (suite) — [P41.14.6] Photos des waypoints : la photo part avec le point du groupe
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : envoyer au groupe un waypoint avec une photo réduite, la voir sur les autres téléphones et la garder.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Bloc photo dans la forme du point (`GroupPhoto`, `GroupPhotos`, `GroupPoint.photo()`) : direction, angle, origine, date et WebP de 11 776 octets au plus ; une version d'avant montre le waypoint sans photo.
+  - Image réduite tirée de l'original (`GroupPhotoImages`) : WebP avec perte sans EXIF, 480 px puis 400, 320, 240, qualité 60 à 20.
+  - Dialogue « Envoyer au groupe » d'un waypoint : « Joindre une photo », vignette, « Photo 1 sur 3 », taille, « Autre photo… » ; limite de 10 points avec photo par membre.
+  - Feuille d'un point reçu avec sa photo et sa direction ; « Garder dans mes waypoints » garde la photo (`GROUP`) et le symbole.
+  - Ligne « Envoyer au groupe » de la feuille « Partager » d'un waypoint, dans un groupe (fiche et bibliothèque).
+- **Aperçus validés** : `06-groupe-A.png`, `06-groupe-recu.png`, `05-partage-A.png` (2026-12-09) ; rendus `code/group-send.png`, `code/group-send-full.png`, `code/group-received.png`, `code/photos-share.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `GroupPhotoTest`, `GroupPhotoRenderTest` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : sous Robolectric, le dialogue « Envoyer au groupe » entier ne se stabilise pas (rendu de la partie photo seule) ; « Autre photo… » passe à la suivante.
+- **Prochaine étape recommandée** : P41.15.1 (créer depuis la bibliothèque : bouton « Nouveau », feuille « Créer »).
+
+---
+
 ## 2026-12-13 — Session 129 (suite) — [P41.14.5] Photos des waypoints : KMZ avec les photos
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : exporter un waypoint, une trace ou un dossier en KMZ avec les photos, et retrouver ces photos à l'import.

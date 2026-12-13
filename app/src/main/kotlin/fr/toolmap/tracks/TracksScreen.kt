@@ -113,6 +113,7 @@ import fr.toolmap.map.libraryCounts
 import fr.toolmap.maps.MapsIcons
 import fr.toolmap.photos.PhotoIcons
 import fr.toolmap.settings.SettingsIcons
+import fr.toolmap.share.ShareViewModel
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.ToolMapTopBar
 import fr.toolmap.ui.groupedShape
@@ -350,6 +351,8 @@ fun TracksScreen(
     mapCenter: () -> Pair<Double, Double> = { 0.0 to 0.0 },
     /** « Y aller » of « Modifier… »: the waypoint becomes the target, on the map. */
     onGoTo: (Waypoint) -> Unit = {},
+    /** The sharing with the group, for « Envoyer au groupe » of the sheet « Partager » of a waypoint (P41.14.6). */
+    group: ShareViewModel? = null,
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -422,6 +425,7 @@ fun TracksScreen(
             vm,
             onGpxShare = { ref, name -> shareGpx(TrackSelection(waypointIds = listOf(ref.id)), name) },
             onGpxExport = { ref, name -> export(TrackSelection(waypointIds = listOf(ref.id)), name) },
+            group = group,
         )
     val share: (TrackSelection, String?) -> Unit = { selection, name ->
         val waypoint = selection.waypointIds.singleOrNull()

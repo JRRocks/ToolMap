@@ -656,6 +656,7 @@ class MainActivity : ComponentActivity() {
                                                     toMap()
                                                 },
                                                 mapCenter = { viewModel.state.value.camera.let { it.lat to it.lon } },
+                                                group = shareViewModel,
                                                 onGoTo = { w ->
                                                     // « Aller vers ce point »: the start sheet on the map (P30.3).
                                                     navigationViewModel.askTarget(

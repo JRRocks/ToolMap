@@ -1537,6 +1537,48 @@ CI verte du 9162b3f (2026-12-13), qui porte aussi les commits c87a5db et 39dba94
 
 Code prêt pour l'essai : P41.14.1, P41.14.2, P41.14.3, P41.14.4, P41.14.7 (9162b3f)
 
+CI verte du bcda10a (2026-12-13).
+
+Code prêt pour l'essai : P41.14.5 (bcda10a)
+
+### P41.14.6 — Photo des waypoints envoyés au groupe
+
+- Bloc photo dans la forme du point (`GroupPhoto`, `GroupPhotos` de `:core`, § 10) : version, drapeaux, direction en
+  dixièmes de degré, angle de champ, origine × 1e7, prise de vue, puis le WebP ; le genre reste `WAYPOINT`, une
+  version d'avant montre le waypoint sans photo ; un bloc illisible donne un waypoint sans photo
+  (`Problems.expected("group.point.photo", e)`).
+- Image tirée de l'original ou de l'image gardée, droite (EXIF d'orientation lu), WebP avec perte sans EXIF
+  (`WEBP_LOSSY` dès Android 11, `WEBP` avant), 480 px puis 400, 320, 240, qualité 60 à 20, jusqu'à 11 776 octets.
+- Dialogue « Envoyer au groupe » d'un seul waypoint (écran du partage ▸ « Partager un des miens… », et la nouvelle
+  ligne « Envoyer au groupe » de la feuille « Partager ») : « Joindre une photo · Réduite, dans le point lui-même »,
+  vignette avec sa direction, « Photo 1 sur 3 », « 480 × 360 · 10 Ko » (mesuré sur l'image réduite qui partira),
+  « Autre photo… ». Seules les photos lisibles sont proposées ; sans photo lisible, l'interrupteur est éteint et
+  grisé. Rendu `code/group-send.png` à côté de `img/06-groupe-A.png` : conforme.
+- Limite de 10 points avec photo par membre : la phrase du § 10 s'écrit sous l'interrupteur et « Envoyer » attend
+  qu'on l'éteigne (rendu `code/group-send-full.png`).
+- Feuille d'un point reçu : la photo en haut, sous la ligne du point, sa direction écrite dessus ; « Garder dans mes
+  waypoints · Une copie à vous, avec sa photo, qui reste après le groupe » garde la photo (`.webp` du dossier privé,
+  `source = GROUP`, direction, angle, origine et date) et le symbole. Rendu `code/group-received.png` à côté de
+  `img/06-groupe-recu.png` : conforme.
+- Feuille « Partager » : ligne « Envoyer au groupe · Avec une photo réduite (10 Ko) ; dans un groupe seulement »
+  (dans un groupe seulement), rendu `code/photos-share.png` à côté de `img/05-partage-A.png`.
+- Vérifié : `GroupPhotoTest` (aller-retour du bloc, refus d'une autre version, d'une direction hors plage, d'une
+  image qui n'est pas un WebP, d'une origine hors plage ; ajustement côté et qualité ; compte des 10 par membre),
+  `GroupPhotoRenderTest` (WebP sous 11 776 octets, 480 px de grand côté, direction, angle et date gardés, image
+  relue de même taille ; petite image non agrandie ; interrupteur et limite), `./gradlew check assembleDebug` vert.
+- Écarts, faits ainsi en attendant :
+  - « Autre photo… » passe à la photo lisible suivante (puis revient à la première) : le § 10 ne dit pas comment
+    choisir ; un sélecteur de vignettes demanderait un aperçu.
+  - Waypoint sans photo, dans un groupe : la feuille « Partager » a « Fichier GPX » et « Envoyer au groupe » comme le
+    dit le § 9 ; son sous-titre est « Waypoint » et celui de « Envoyer au groupe » est « Le point seul ; dans un
+    groupe seulement » (textes que les aperçus ne montrent pas).
+  - Le rendu du dialogue montre la partie photo dans une carte de la taille du dialogue : sous Robolectric, le
+    dialogue entier ne se stabilise pas (son champ « Nom » relance sans fin la mise en page de la fenêtre). L'essai
+    sur l'émulateur montrera le dialogue entier.
+- À essayer sur l'émulateur (session maître), deux appareils dans un même groupe : un waypoint à photos ▸ Partager ▸
+  Envoyer au groupe ▸ Envoyer ; sur l'autre, toucher le point : la photo et sa direction ; « Garder dans mes
+  waypoints » : le waypoint garde la photo (fiche) et son symbole.
+
 Les trois états de « Direction de la photo » dessinés dans `img/02-direction-etats.png` : A « Réglée à la main »
 (icône de main, gris), B « Boussole à calibrer : faites des huit avec le téléphone » (icône `compass_calibration`,
 jaune foncé, comme le dit le § 5), C « Lue dans la photo » (icône d'image, gris) ; le reste du panneau ne change pas.

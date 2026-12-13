@@ -4,6 +4,8 @@ import fr.toolmap.core.eventlog.EventLog
 import fr.toolmap.core.geo.LonLat
 import fr.toolmap.core.p2p.DiagChannel
 import fr.toolmap.core.p2p.GroupItemKind
+import fr.toolmap.core.p2p.GroupPhoto
+import fr.toolmap.core.p2p.GroupPhotos
 import fr.toolmap.core.p2p.GroupPoint
 import fr.toolmap.core.p2p.GroupRecord
 import fr.toolmap.core.p2p.GroupShape
@@ -797,6 +799,7 @@ class ShareController(
         altM: Int? = null,
         duration: PointDuration = PointDuration.WhileGroup,
         alert: Boolean = false,
+        photo: GroupPhoto? = null,
     ): GroupPoint? {
         val n = node ?: return null
         val p =
@@ -808,10 +811,23 @@ class ShareController(
                 altM,
                 duration.expiresSec(clockMs() / MS_PER_S),
                 alert,
+                shape = photo?.let { Base64.getEncoder().encodeToString(GroupPhotos.pack(it)) }.orEmpty(),
             )
-        EventLog.event("share.point.create", "point" to MeshNode.hex(p.id), "alert" to alert, "end" to p.expiresSec)
+        EventLog.event(
+            "share.point.create",
+            "point" to MeshNode.hex(p.id),
+            "alert" to alert,
+            "end" to p.expiresSec,
+            "photo" to (photo?.image?.size ?: 0),
+        )
         refresh()
         return p
+    }
+
+    /** Points with a photo this device has in the group now, against [GroupPhotos.MAX_PER_MEMBER] (P41.14.6). */
+    fun photoPointCount(): Int {
+        val n = node ?: return 0
+        return GroupPhotos.countOf(n.points(), n.selfId, clockMs() / MS_PER_S)
     }
 
     /**

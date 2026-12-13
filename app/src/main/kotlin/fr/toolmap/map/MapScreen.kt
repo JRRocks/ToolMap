@@ -2391,6 +2391,7 @@ fun MapScreen(
                 pendingGpx = ref.selection()
                 saveGpx.launch(TrackSharing.fileName(name))
             },
+            group = share,
         )
     // The sheets and dialogs are windows of their own: they would stay on top of the screen that covers the map.
     if (!covered) {

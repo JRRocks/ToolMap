@@ -177,7 +177,7 @@ class PhotosRenderTest {
             Themed(false) {
                 OnMap {
                     WaypointShareSheet("Aiguille du Midi", 3, 10_800_000L, onPhotos = {
-                    }, onKmz = {}, onGpx = {}, onDismiss = {})
+                    }, onKmz = {}, onGpx = {}, onDismiss = {}, onGroup = {})
                 }
             }
         }
