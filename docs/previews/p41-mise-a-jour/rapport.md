@@ -1501,3 +1501,25 @@ Question : les trois états proposés de « Mises à jour » (images 45, 47 et 4
 dans l'état à jour (« ✅ C'est la dernière version (15 déc.) »).
 
 Question pour l'utilisateur
+
+## 2026-12-13 (suite) — P41.18.7 : les trois états de « Mises à jour »
+
+**Réponse de l'utilisateur** (relayée par la session principale, 6e page de choix, 2026-12-13), mot pour mot :
+« Mise à jour 12. trois états de « Mises à jour » : a, tels quels ». Les images 45, 47 et 49 sont validées telles
+quelles, sans la date dans l'état à jour. Le cas « processeur » reste sans bandeau (recommandation gardée ; la session
+principale le signalera à l'essai).
+
+**Ce qui marche.** Sous « 📱 Vous avez la … » : « 🔎 Recherche de la dernière version… » pendant la recherche
+(« Rechercher » grisé), « 📡 GitHub ne répond pas » (« Rechercher » réessaie), « ✅ C'est la dernière version » quand
+la version installée est la plus récente publiée ; une version plus récente écartée faute de ligne `toolmap:` ne dit
+pas « C'est la dernière version ». Les anciens textes (« Dernière version : … ») sont retirés.
+
+**Comment c'est vérifié.** `UpdatesDialogTest` (4 tests) ; `./gradlew check assembleDebug` vert (0.4.1108) ; run
+« CI » 49118525465 (93d8c6d) vert, contrôle sur émulateur compris (APK de release puis de debug lancés, sans plantage ni
+blocage).
+
+**Ce qui reste.** Les captures de l'émulateur à côté des aperçus 45, 47 et 49 (et des autres, 20 à 37, 30, 31) : par la
+session principale. Sur le téléphone : R76 (émojis) avant toute release, puis R77 à R84.
+
+Code prêt pour l'essai : P41.19.1, P41.19.2, P41.18.1 à P41.18.7, P41.18.9 à P41.18.12 (93d8c6d)
+
