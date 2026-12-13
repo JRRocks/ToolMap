@@ -343,7 +343,7 @@ internal fun layerStateLine(
             stringResource(R.string.maps_layer_hidden)
         }
 
-        !layer.hasZoomRange && !layer.hasElevationRange -> {
+        !layer.hasZoomRange && !layer.hasTerrainConditions -> {
             look
         }
 

@@ -8,6 +8,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.toolmap.R
 import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.settings.LibraryViewSettings
+import fr.toolmap.core.terrain.TerrainPoint
 import fr.toolmap.core.track.ElevationProfile
 import fr.toolmap.core.track.GpxWriter
 import fr.toolmap.core.track.LibraryFilter
@@ -21,6 +22,7 @@ import fr.toolmap.core.track.TrackStats
 import fr.toolmap.core.track.TrackStatsCalculator
 import fr.toolmap.core.track.Waypoint
 import fr.toolmap.core.track.WaypointSymbols
+import fr.toolmap.data.altitude.TerrainSlopes
 import fr.toolmap.data.elevation.ElevationCompleter
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.tracks.DisplayData
@@ -90,6 +92,7 @@ class TracksViewModel
         private val repository: TrackRepository,
         private val display: TrackDisplay,
         private val completer: ElevationCompleter,
+        private val slopes: TerrainSlopes,
         private val settings: SettingsStore,
     ) : ViewModel() {
         val library: StateFlow<TrackLibrary?> =
@@ -358,6 +361,12 @@ class TracksViewModel
             lat: Double,
             lon: Double,
         ): Double? = completer.fill(listOf(listOf(TrackPoint(lat, lon)))).segments[0][0].ele
+
+        /** The slope and aspect of the ground at a point, from the same relief (P41.1); `null` offline. */
+        suspend fun terrainSlope(
+            lat: Double,
+            lon: Double,
+        ): TerrainPoint? = slopes.at(lat, lon)
 
         /**
          * « Waypoint ici » in one tap (P29.4, « Repère »): the waypoint is recorded at once at [lat], [lon] under

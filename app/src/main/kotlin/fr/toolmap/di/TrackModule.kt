@@ -6,6 +6,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import fr.toolmap.data.altitude.TerrainSlopes
 import fr.toolmap.data.elevation.ElevationCompleter
 import fr.toolmap.data.elevation.SourceElevationTiles
 import fr.toolmap.data.routing.BRouterEngine
@@ -43,6 +44,11 @@ object TrackModule {
     @Provides
     @Singleton
     fun elevationCompleter(client: OkHttpClient): ElevationCompleter = ElevationCompleter(SourceElevationTiles(client))
+
+    // The slope and aspect of a point (P41.1), from the same elevation tiles.
+    @Provides
+    @Singleton
+    fun terrainSlopes(client: OkHttpClient): TerrainSlopes = TerrainSlopes(SourceElevationTiles(client))
 
     // Routing through the BRouter app (P19, ADR-064): bound on the first computed leg.
     @Provides

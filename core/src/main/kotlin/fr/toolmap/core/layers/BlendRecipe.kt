@@ -1,5 +1,6 @@
 package fr.toolmap.core.layers
 
+import fr.toolmap.core.terrain.TerrainMask
 import java.util.Locale
 
 /**
@@ -27,9 +28,12 @@ data class BlendRecipe(
         const val PARAM = "blend"
         private const val PART_SEPARATOR = ';'
         private const val FIELD_SEPARATOR = ','
-        private const val FIELDS = 15
+        private const val FIELDS = 18
         private const val ZOOM_MIN_FIELD = 8
         private const val ELEVATION_MAX_FIELD = 11
+        private const val SLOPE_MIN_FIELD = 15
+        private const val SLOPE_MAX_FIELD = 16
+        private const val ASPECTS_FIELD = 17
 
         /**
          * The recipe of [layer] in [stack], or `null` when it is drawn by MapLibre alone (no blend mode, no tint).
@@ -61,7 +65,8 @@ data class BlendRecipe(
         /**
          * One part: map (with `%XX` for anything but letters, digits, `-`, `_` and `.`), mode, opacity, contrast,
          * brightness, saturation, hue, inverted (`1` / empty), zoom range, elevation band, `or` / empty, tint
-         * (`rrggbb`), tint strength. An empty field is the default value.
+         * (`rrggbb`), tint strength, then slope band (whole degrees) and aspects (hexadecimal, P41.1). An empty field is
+         * the default value, so a recipe without slope nor aspect is written as before.
          */
         private fun encode(part: LayerConfig): String =
             listOf(
@@ -80,6 +85,15 @@ data class BlendRecipe(
                 if (part.rangeLogic == RangeLogic.OR) "or" else "",
                 part.tint?.let { "%06x".format(Locale.ROOT, it and RGB) } ?: "",
                 number(part.tintStrength, LayerConfig.DEFAULT_TINT_STRENGTH),
+                part.displayMinSlope?.toString() ?: "",
+                part.displayMaxSlope?.toString() ?: "",
+                if (part.displayAspects !=
+                    0
+                ) {
+                    Integer.toHexString(part.displayAspects and TerrainMask.ALL_ASPECTS)
+                } else {
+                    ""
+                },
             ).joinToString(FIELD_SEPARATOR.toString()).trimEnd(FIELD_SEPARATOR)
 
         private fun decode(text: String): LayerConfig? {
@@ -89,6 +103,11 @@ data class BlendRecipe(
             if ((ZOOM_MIN_FIELD..ELEVATION_MAX_FIELD).any { f[it].isNotEmpty() && f[it].toIntOrNull() == null }) {
                 return null
             }
+            // Slope band: whole degrees in 0..60; aspects: one or two hexadecimal digits.
+            val slopes = listOf(f[SLOPE_MIN_FIELD], f[SLOPE_MAX_FIELD])
+            if (slopes.any { it.isNotEmpty() && it.toIntOrNull() !in 0..TerrainMask.MAX_SLOPE }) return null
+            val aspects = f[ASPECTS_FIELD]
+            if (aspects.length > 2 || (aspects.isNotEmpty() && aspects.toIntOrNull(HEX) == null)) return null
             val source = unescape(f[0])?.takeIf { it.isNotEmpty() } ?: return null
             return LayerConfig(
                 id = "",
@@ -107,6 +126,9 @@ data class BlendRecipe(
                 rangeLogic = if (f[12] == "or") RangeLogic.OR else RangeLogic.AND,
                 tint = if (f[13].isEmpty()) null else f[13].toIntOrNull(HEX) ?: return null,
                 tintStrength = float(f[14], LayerConfig.DEFAULT_TINT_STRENGTH) ?: return null,
+                displayMinSlope = f[SLOPE_MIN_FIELD].toIntOrNull(),
+                displayMaxSlope = f[SLOPE_MAX_FIELD].toIntOrNull(),
+                displayAspects = aspects.toIntOrNull(HEX) ?: 0,
             )
         }
 

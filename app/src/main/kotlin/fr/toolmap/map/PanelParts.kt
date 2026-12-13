@@ -341,6 +341,8 @@ internal fun MenuRow(
     stateText: String? = null,
     /** A dot before the [subtitle] (the red dot of a running recording, P29.5). */
     subtitleDot: Color? = null,
+    /** The [subtitle] on one line, cut by « … » (the conditions of a layer, P41.1). */
+    subtitleOneLine: Boolean = false,
     onClick: () -> Unit,
 ) {
     val color =
@@ -401,6 +403,8 @@ internal fun MenuRow(
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = DISABLED_ALPHA)
                             },
+                        maxLines = if (subtitleOneLine) 1 else Int.MAX_VALUE,
+                        overflow = if (subtitleOneLine) TextOverflow.Ellipsis else TextOverflow.Clip,
                     )
                 }
             }

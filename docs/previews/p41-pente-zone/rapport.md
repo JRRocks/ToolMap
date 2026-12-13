@@ -1545,3 +1545,58 @@ l'émulateur seront reprises dans la section suivante.
 **Reste** : P41.1.3 (panneau, fiche du calque, menu rapide du centre), puis P41.1.4 à P41.1.8, P41.2 et P41.1.9.
 
 Code prêt pour l'essai : P41.1.1, P41.1.2 (commit de cette section)
+
+## 30. Code, 2026-12-13 : P41.1.3, pente et orientation dans le panneau, la fiche et le menu rapide
+
+**CI de la section 29** : le run de f696f56 (P41.1.1) a été annulé par le push de 95a91ff (même branche, un run
+chasse l'autre) ; le run de 95a91ff contrôle P41.1.1 et P41.1.2 ensemble.
+
+**Ce qui marche**, fidèle aux aperçus validés (variante A de la question 1, 2026-12-09 ; degrés, question 2 ; lettres de
+l'application, question 14 ; menu rapide, question 15) :
+
+- **Panneau** (`02-A-panneau`, `02-A-ajout`, `02-A-dialogue`) : « + Ajouter une condition » ouvre son menu ancré sur
+  le bouton (Pente « de 0° à 60° et + », Orientation « les 8 versants ») ; ligne **Pente** : pastille « dès 35° », fenêtre
+  « Pente du calque » (De / À, « 0 à 60° · vide = sans limite », champs sans unité comme l'aperçu), barre à deux
+  poignées de 0 à « 60° et + » par degré, repère brun « centre 35° », phrase « Pentes adoucies en dessous du zoom 12 »
+  sous le zoom 12 ; ligne **Orientation** : pastille « NW à E » (secteurs voisins) ou « N, S », « centre SW » en brun,
+  rose de 8 secteurs à toucher (allumé = dessiné), contour brun sur le versant du centre ; ✕ retire la ligne et sa
+  condition ; ET / OU et la phrase dès que la plage de zoom et une autre condition sont posées : « Visible à partir du
+  zoom 13, sur les pentes dès 35° des versants NW à E seulement. ».
+- **Fiche du calque** : « À partir du zoom 13 · pentes dès 35° · NW à E », sur une ligne coupée par « … » ; la ligne
+  du calque dans la liste et le bloc d'état suivent (« Au-dessus de 1550 m · pentes dès 35° · zooms… »).
+- **Menu rapide du centre** (`19-menu-rapide`) : « 1844 m · pente 5° S · relief », pente et versant tirés des mêmes
+  tuiles Terrarium que l'altitude (gradient de Horn des 3 × 3 pixels du point, comme les masques) ; « pente 3° » sans
+  versant sur un terrain plat (sous 5°) ; rien de plus si le relief manque (hors ligne).
+- **Favoris et partage** : les trois champs sont dans le favori depuis P41.1.1 (un favori modifié se signale) ; la
+  recette des calques composés (modes de fusion) les porte aussi maintenant, sans changer l'adresse des tuiles d'un
+  calque sans pente ni orientation. La zone à télécharger propose les altitudes pour un calque à pente ou orientation.
+
+**Rendus du code** (Robolectric, pas d'émulateur dans le conteneur ; même fond uni que les rendus des tâches
+précédentes) : `code/p41.1.3-slope-aspect-day.png` à côté de `02-A-panneau.png`, `code/p41.1.3-add-condition-day.png` à
+côté de `02-A-ajout.png`, `code/p41.1.3-slope-dialog-day.png` à côté de `02-A-dialogue.png` (Robolectric ne pose ni
+voile ni centrage sous une fenêtre : sur le téléphone, c'est la fenêtre de « Zoom du calque », inchangée),
+`code/p41.1.3-slope-aspect-night.png` de nuit. La capture de l'émulateur à côté des aperçus reste à faire sur le poste
+(session maître) : Cartes ▸ fiche d'un calque ▸ Conditions d'affichage, puis l'anneau du centre.
+
+**Écarts, dus à l'ordre des tâches, sans aperçu nouveau** :
+
+- Le menu « Ajouter une condition » n'a que Pente et Orientation : Zone et Saison viennent avec P41.2, Neige du
+  bulletin avec P41.1.6. Quand les deux sont posées, il ne reste rien à ajouter et le bouton n'est pas montré
+  (l'aperçu `02-A-panneau` le montre sous elles, pour les trois autres).
+- Le dernier secteur allumé de la rose ne s'éteint pas (un calque sur aucun versant serait vide) ; les huit allumés
+  reviennent à « pas de condition », la ligne restant ouverte.
+
+**Question, non bloquante** (le code suit l'aperçu en attendant) : la pastille d'orientation porte un crayon sur
+l'aperçu `02-A-panneau`, mais aucun aperçu ne dit ce qu'elle ouvre ; la rose sert à choisir. Aujourd'hui, la toucher ne
+fait rien. A (recommandé) : la pastille sans crayon et sans effet, la rose seule sert à choisir ; B : la pastille ouvre
+une fenêtre « Orientation du calque » avec les 8 versants en cases à cocher ; C : la toucher rallume les 8 versants.
+
+**Vérifié** : `TerrainPointTest` (plans inclinés de 30°, 35°, 12°, versant SW, plat sous 5°, tour du monde, pôle,
+barre, rose, pastille), `TerrainSlopesTest` (tuile en pente connue, tuile absente ou illisible), `BlendRecipeTest`
+(aller-retour, recette d'avant, champs refusés), tests de rendu et de saisie du panneau ; `./gradlew spotlessApply`
+seul, puis `./gradlew check assembleDebug` vert (`ToolMap-debug-0.4.402.apk`) ; `CI=true ./gradlew help` sans erreur
+de version. La CI du commit suit.
+
+**Reste** : P41.1.4 (lecteur du bulletin), P41.1.5 à P41.1.8, P41.2, P41.1.9.
+
+Code prêt pour l'essai : P41.1.1, P41.1.2, P41.1.3 (commit de cette section)

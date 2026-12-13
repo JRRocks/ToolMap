@@ -138,6 +138,7 @@ import fr.toolmap.core.sketch.SketchScale
 import fr.toolmap.core.sketch.XY
 import fr.toolmap.core.source.Credits
 import fr.toolmap.core.state.CameraState
+import fr.toolmap.core.terrain.TerrainPoint
 import fr.toolmap.core.track.NameDates
 import fr.toolmap.core.track.TrackFormat
 import fr.toolmap.core.track.Waypoint
@@ -1644,6 +1645,7 @@ fun MapScreen(
                         lat = centre.lat,
                         lon = centre.lon,
                         terrainElevation = tracks::terrainElevation,
+                        terrainSlope = tracks::terrainSlope,
                         onTarget = {
                             pointMenu = false
                             val c = controller.liveCamera
@@ -2593,6 +2595,11 @@ private fun BoxScope.ConditionsPanelLayer(
         delay(CENTER_ELEVATION_DELAY_MS)
         value = tracks.terrainElevation(camera.lat, camera.lon)
     }
+    // Its slope and aspect, marked on the slope bar and the rose (P41.1), from the same elevation tiles.
+    val centerTerrain by produceState<TerrainPoint?>(null, camera.lat, camera.lon) {
+        delay(CENTER_ELEVATION_DELAY_MS)
+        value = tracks.terrainSlope(camera.lat, camera.lon)
+    }
     DisplayConditionsPanel(
         layer = layer,
         name =
@@ -2600,8 +2607,11 @@ private fun BoxScope.ConditionsPanelLayer(
                 ?: stringResource(R.string.layers_missing_source, layer.sourceId),
         currentZoom = mapping.toTileZoom(camera.zoom),
         centerElevation = centerElevation,
+        centerTerrain = centerTerrain,
         onZoomRange = { min, max -> vm.setZoomRange(layer.id, min, max) },
         onElevationRange = { min, max, logic -> vm.setElevationRange(layer.id, min, max, logic) },
+        onSlopeRange = { min, max -> vm.setSlopeRange(layer.id, min, max) },
+        onAspects = { aspects -> vm.setAspects(layer.id, aspects) },
         onClose = maps::closeConditions,
         modifier =
             Modifier

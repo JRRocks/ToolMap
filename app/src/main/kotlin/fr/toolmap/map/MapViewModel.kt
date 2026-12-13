@@ -219,6 +219,19 @@ class MapViewModel
             logic: RangeLogic,
         ) = mutableState.update { it.withStack(it.stack.setElevationRange(id, min, max, logic)) }
 
+        /** Slope band of a layer in whole degrees, inclusive; `null` = no limit (P41.1). */
+        fun setSlopeRange(
+            id: String,
+            min: Int?,
+            max: Int?,
+        ) = mutableState.update { it.withStack(it.stack.setSlopeRange(id, min, max)) }
+
+        /** Aspects a layer is drawn on (8 bits, N = 1 … NW = 128, 0 = all, P41.1). */
+        fun setAspects(
+            id: String,
+            aspects: Int,
+        ) = mutableState.update { it.withStack(it.stack.setAspects(id, aspects)) }
+
         /** Replaces the layer stack with [workspace]; layers whose map is not available here are left out. */
         fun applyWorkspace(workspace: Workspace) {
             // A map hidden from the list (F3) is left out like a missing one: « Cartes indisponibles ignorées ».

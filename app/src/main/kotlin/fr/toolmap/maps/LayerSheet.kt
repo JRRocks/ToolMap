@@ -39,6 +39,7 @@ import fr.toolmap.R
 import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.LayerElevation
 import fr.toolmap.core.layers.LayerZoom
+import fr.toolmap.core.layers.RangeLogic
 import fr.toolmap.map.MenuRow
 import fr.toolmap.map.PanelBand
 import fr.toolmap.map.PanelChevron
@@ -136,6 +137,7 @@ internal fun LayerSheet(
             label = stringResource(R.string.maps_layer_conditions),
             icon = MapsIcons.Tune,
             subtitle = conditionsSummary(layer),
+            subtitleOneLine = true,
             trailing = { PanelChevron() },
             onClick = onConditions,
         )
@@ -312,11 +314,19 @@ internal fun RowDivider() {
 private fun rankText(rank: Int): String =
     if (rank == 1) stringResource(R.string.maps_rank_first) else stringResource(R.string.maps_rank, rank)
 
-/** « À partir du zoom 13 · toutes altitudes », « Au-dessus de 1500 m · zooms 8 à 16 ». */
+/**
+ * « À partir du zoom 13 · toutes altitudes », « Au-dessus de 1500 m · zooms 8 à 16 », « À partir du zoom 13 · pentes
+ * dès 35° · NW à E » (P41.1: without an elevation band, the zoom range first, in the order of the panel).
+ */
 @Composable
 internal fun conditionsSummary(layer: LayerConfig): String {
     val band = conditionsLineText(layer)
     return when {
+        band != null && !layer.hasElevationRange && layer.rangeLogic == RangeLogic.AND -> {
+            zoomSummary(layer.displayMinZoom, layer.displayMaxZoom) + " · " +
+                (terrainLineText(layer, capitalize = false) ?: "")
+        }
+
         band == null -> {
             zoomSummary(layer.displayMinZoom, layer.displayMaxZoom) + " · " +
                 stringResource(R.string.maps_cond_any_altitude)

@@ -48,8 +48,11 @@ class DisplayConditionsTypingTest {
                     name = "OpenStreetMap",
                     currentZoom = 12.0,
                     centerElevation = 2158.0,
+                    centerTerrain = null,
                     onZoomRange = { low, high -> zooms += low to high },
                     onElevationRange = { low, high, _: RangeLogic -> bands += low to high },
+                    onSlopeRange = { _, _ -> },
+                    onAspects = {},
                     onClose = {},
                 )
             }

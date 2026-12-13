@@ -9,6 +9,7 @@ import fr.toolmap.core.track.Track
 import fr.toolmap.core.track.TrackDocument
 import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.core.track.Waypoint
+import fr.toolmap.data.altitude.TerrainSlopes
 import fr.toolmap.data.elevation.ElevationCompleter
 import fr.toolmap.data.elevation.ElevationTiles
 import fr.toolmap.data.settings.SettingsStore
@@ -120,6 +121,7 @@ class TracksViewModelTest {
             repository,
             TrackDisplay(repository),
             ElevationCompleter(ElevationTiles { _, _, _ -> flatTile }),
+            TerrainSlopes(ElevationTiles { _, _, _ -> flatTile }),
             SettingsStore(File(dir, "settings.json")),
         )
 

@@ -59,6 +59,24 @@ class BlendRecipeTest {
     }
 
     @Test
+    fun slopeAndAspectsTravelAfterTheOtherFieldsAndOldRecipesReadAsBefore() {
+        val steep =
+            LayerConfig("", "ign-maps", displayMinSlope = 35, displayAspects = 0x87, blend = BlendMode.MULTIPLY)
+        val recipe = BlendRecipe(listOf(LayerConfig("", "osm"), steep))
+        val query = recipe.query()
+        assertEquals("blend=osm;ign-maps,multiply,,,,,,,,,,,,,,35,,87", query)
+        assertEquals(recipe, BlendRecipe.parse(query))
+        // A recipe written before P41.1 has no slope nor aspect.
+        val old = assertNotNull(BlendRecipe.parse("blend=osm;ign-maps,multiply"))
+        assertEquals(null, old.parts.last().displayMinSlope)
+        assertEquals(0, old.parts.last().displayAspects)
+        // A slope beyond 60° or an aspect field that is not one byte of hexadecimal is rejected.
+        assertNull(BlendRecipe.parse("blend=osm;ign-maps,multiply,,,,,,,,,,,,,,61"))
+        assertNull(BlendRecipe.parse("blend=osm;ign-maps,multiply,,,,,,,,,,,,,,,,1ff"))
+        assertNull(BlendRecipe.parse("blend=osm;ign-maps,multiply,,,,,,,,,,,,,,,,zz"))
+    }
+
+    @Test
     fun oddSourceIdsAreEscaped() {
         val recipe =
             BlendRecipe(listOf(LayerConfig("", "ma carte;été,1%"), LayerConfig("", "b", blend = BlendMode.HUE)))

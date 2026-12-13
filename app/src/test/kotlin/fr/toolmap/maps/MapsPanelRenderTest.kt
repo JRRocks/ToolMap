@@ -25,6 +25,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import fr.toolmap.core.terrain.TerrainMask
+import fr.toolmap.core.terrain.TerrainPoint
 import fr.toolmap.map.LocationMode
 import fr.toolmap.map.MapBottomBar
 import fr.toolmap.ui.theme.ToolMapTheme
@@ -81,6 +83,31 @@ class MapsPanelRenderTest {
     @Test
     fun conditionsNight() = renderConditions(night = true, "conditions-night")
 
+    /** P41.1.3, preview `02-A-panneau`: zoom from 13, slope from 35°, aspects NW to E, centre 35° SW, at zoom 14. */
+    @Test
+    @Config(qualifiers = "w411dp-h914dp-xxhdpi")
+    fun slopeAspectDay() = renderConditions(night = false, "slope-aspect-day", terrain = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h914dp-xxhdpi")
+    fun slopeAspectNight() = renderConditions(night = true, "slope-aspect-night", terrain = true)
+
+    /** P41.1.3, preview `02-A-ajout`: « Ajouter une condition » open, nothing added yet. */
+    @Test
+    @Config(qualifiers = "w411dp-h914dp-xxhdpi")
+    fun addConditionDay() =
+        renderConditions(night = false, "add-condition-day", zoomFrom = 13, then = {
+            rule.onNodeWithText("Ajouter une condition").performClick()
+        })
+
+    /** P41.1.3, preview `02-A-dialogue`: the slope window, 35 typed. */
+    @Test
+    @Config(qualifiers = "w411dp-h914dp-xxhdpi")
+    fun slopeDialogDay() =
+        renderConditions(night = false, "slope-dialog-day", terrain = true, then = {
+            rule.onNodeWithText("dès 35°").performClick()
+        })
+
     private fun folder(): File {
         val folder = System.getProperty("toolmap.renders").orEmpty()
         assumeTrue("Renders are made with -Ptoolmap.renders=<folder>", folder.isNotEmpty())
@@ -130,9 +157,26 @@ class MapsPanelRenderTest {
     private fun renderConditions(
         night: Boolean,
         name: String,
+        terrain: Boolean = false,
+        zoomFrom: Int? = null,
+        then: () -> Unit = {},
     ) {
         val out = folder()
-        val layer = fixture.vm.state.value.stack.topToBottom().first { it.sourceId == "osm" }
+        val base = fixture.vm.state.value.stack.topToBottom().first { it.sourceId == "osm" }
+        val layer =
+            if (terrain) {
+                base.copy(
+                    displayMinZoom = 13,
+                    displayMaxZoom = null,
+                    displayMinSlope = 35,
+                    displayAspects = TerrainMask.NW or TerrainMask.N or TerrainMask.NE or TerrainMask.E,
+                )
+            } else {
+                base.copy(
+                    displayMinZoom = zoomFrom ?: base.displayMinZoom,
+                    displayMaxZoom = if (zoomFrom != null) null else base.displayMaxZoom,
+                )
+            }
         rule.setContent {
             ToolMapTheme(darkTheme = night) {
                 Box(Modifier.fillMaxSize().background(MAP)) {
@@ -141,16 +185,21 @@ class MapsPanelRenderTest {
                         DisplayConditionsPanel(
                             layer = layer,
                             name = "OpenStreetMap",
-                            currentZoom = 12.0,
-                            centerElevation = 290.0,
+                            currentZoom = if (terrain || zoomFrom != null) 14.0 else 12.0,
+                            centerElevation = if (terrain || zoomFrom != null) 1854.0 else 290.0,
+                            centerTerrain = if (terrain) TerrainPoint(35, TerrainMask.SW) else null,
                             onZoomRange = { _, _ -> },
                             onElevationRange = { _, _, _ -> },
+                            onSlopeRange = { _, _ -> },
+                            onAspects = {},
                             onClose = {},
                         )
                     }
                 }
             }
         }
+        rule.waitForIdle()
+        then()
         rule.waitForIdle()
         save(out, name)
     }

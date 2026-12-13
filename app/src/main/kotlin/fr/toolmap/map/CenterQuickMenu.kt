@@ -43,6 +43,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.toolmap.R
 import fr.toolmap.core.geo.CoordinateFormat
+import fr.toolmap.core.geo.Navigation
+import fr.toolmap.core.terrain.AspectRose
+import fr.toolmap.core.terrain.TerrainPoint
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.theme.toolMap
 import fr.toolmap.waypoints.FormatButton
@@ -59,6 +62,8 @@ fun CenterQuickMenu(
     lat: Double,
     lon: Double,
     terrainElevation: suspend (lat: Double, lon: Double) -> Double?,
+    /** The slope and aspect there, from the same relief (P41.1, Q15): « 1844 m · pente 5° S · relief ». */
+    terrainSlope: suspend (lat: Double, lon: Double) -> TerrainPoint?,
     onTarget: () -> Unit,
     onWaypoint: () -> Unit,
     onMeasure: () -> Unit,
@@ -74,6 +79,7 @@ fun CenterQuickMenu(
     val relief by produceState<Pair<Boolean, Double?>>(false to null, lat, lon) {
         value = true to terrainElevation(lat, lon)
     }
+    val slope by produceState<TerrainPoint?>(null, lat, lon) { value = terrainSlope(lat, lon) }
     val color = MaterialTheme.toolMap.panel
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Surface(
@@ -125,8 +131,11 @@ fun CenterQuickMenu(
                                 }
 
                                 else -> {
-                                    fmt.elevation(meters) + " · " +
-                                        stringResource(R.string.waypoint_altitude_terrain)
+                                    listOfNotNull(
+                                        fmt.elevation(meters),
+                                        slope?.let { slopeText(it) },
+                                        stringResource(R.string.waypoint_altitude_terrain),
+                                    ).joinToString(" · ")
                                 }
                             },
                             style = MaterialTheme.typography.bodyMedium,
@@ -191,4 +200,18 @@ internal fun shareText(
 ) {
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
     context.startActivity(Intent.createChooser(send, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}
+
+/**
+ * « pente 5° S »: the slope of the ground in whole degrees, without a sign (not the format of the elevation profile,
+ * spec P41 § 4.1), and its aspect; « pente 2° » on flat ground (under 5°, no aspect).
+ */
+@Composable
+private fun slopeText(point: TerrainPoint): String {
+    val index = AspectRose.indexOf(point.aspect)
+    return if (index < 0) {
+        stringResource(R.string.point_slope, point.slope)
+    } else {
+        stringResource(R.string.point_slope_aspect, point.slope, Navigation.POINTS[index])
+    }
 }

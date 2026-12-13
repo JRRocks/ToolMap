@@ -118,6 +118,7 @@ class CenterPointTest {
                         lat = 45.0,
                         lon = 6.0,
                         terrainElevation = { _, _ -> 282.0 },
+                        terrainSlope = { _, _ -> null },
                         onTarget = { commands += "target" },
                         onWaypoint = { commands += "waypoint" },
                         onMeasure = { commands += "measure" },

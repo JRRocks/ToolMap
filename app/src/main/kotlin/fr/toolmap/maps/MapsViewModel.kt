@@ -526,7 +526,8 @@ class MapsViewModel
                     .find(SourceElevationTiles.TERRARIUM_SOURCE_ID)
                     ?.takeIf { it.isSupported && !it.isLocalOnly && rows.none { row -> row.source.id == it.id } }
                     ?: return null
-            val banded = stack.layers.filter { it.hasElevationRange }.map { it.sourceId }.toSet()
+            // Elevation, slope and aspect conditions all read the elevation tiles (P41.1).
+            val banded = stack.layers.filter { it.hasTerrainConditions }.map { it.sourceId }.toSet()
             val maps = rows.filter { it.source.id in banded }.takeIf { it.isNotEmpty() } ?: return null
             val deepest = minOf(DemWindow.MAX_DEM_ZOOM, dem.maxZoom)
             return AreaRow(

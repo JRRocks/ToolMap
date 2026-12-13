@@ -91,7 +91,8 @@ fun ValuePill(
 /**
  * One field of a [ValueDialog] ([label] `null` when the title already names it): [min]..[max] in the field's base
  * unit (seconds for a duration), [initial] `null` for an empty field. [optional] lets it stay empty (« sans limite »);
- * [timeUnit] shows the s / min / h choice under it.
+ * [timeUnit] shows the s / min / h choice under it. [limitsUnit] is a unit written against the limits under the field
+ * only (« 0 à 60° »), for a field without [suffix].
  */
 class EntryField(
     val label: String?,
@@ -101,6 +102,7 @@ class EntryField(
     val suffix: String? = null,
     val optional: Boolean = false,
     val timeUnit: ValueEntry.TimeUnit? = null,
+    val limitsUnit: String? = null,
 )
 
 /**
@@ -249,7 +251,7 @@ private fun limitsText(
         if (unit != null) {
             stringResource(R.string.value_limits, durationText(field.min), durationText(field.max))
         } else {
-            val suffix = field.suffix?.let { " $it" }.orEmpty()
+            val suffix = field.suffix?.let { " $it" } ?: field.limitsUnit.orEmpty()
             stringResource(R.string.value_limits, numberText(field.min), numberText(field.max) + suffix)
         }
     return when (result) {

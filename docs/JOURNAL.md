@@ -20,6 +20,22 @@
 
 ---
 
+## 2026-12-13 — Session de codage P41 pente — [P41.1.3] Pente et orientation dans le panneau, la fiche et le menu rapide
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.2 en 95a91ff.
+- **Objectif** : régler la pente et l'orientation d'un calque dans « Conditions d'affichage », les relire sur la fiche du calque, et lire la pente et le versant du centre dans son menu rapide.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - Panneau (aperçus `02-A-panneau`, `02-A-ajout`, `02-A-dialogue`, variante A validée le 2026-12-09) : « + Ajouter une condition » et son menu (Pente, Orientation) ; ligne Pente (pastille « dès 35° », fenêtre « Pente du calque » avec « 0 à 60° · vide = sans limite », barre 0 à « 60° et + », repère brun « centre 35° », « Pentes adoucies en dessous du zoom 12 ») ; ligne Orientation (pastille « NW à E », « centre SW », rose de 8 secteurs, lettres de Q14 A) ; ✕ retire la ligne ; ET / OU et la phrase « Visible à partir du zoom 13, sur les pentes dès 35° des versants NW à E seulement. ».
+  - Fiche du calque : « À partir du zoom 13 · pentes dès 35° · NW à E » sur une ligne coupée par « … » ; liste « Cartes affichées » et favori modifié suivent.
+  - Menu rapide du centre (aperçu `19`, Q15 A) : « 1844 m · pente 5° S · relief ».
+  - `:core` : `TerrainPoint` (pente et versant d'un point, gradient de Horn des 3 × 3 pixels), `SlopeBar`, `AspectRose` ; `:data` : `TerrainSlopes` (tuiles Terrarium, cache de 4 tuiles).
+  - Calques composés (modes de fusion) : la recette des tuiles (`BlendRecipe`) porte aussi la pente et l'orientation (3 champs en fin, vides sinon : les adresses d'aujourd'hui ne changent pas).
+  - Zone de téléchargement : les tuiles d'altitudes sont proposées aussi pour un calque à condition de pente ou d'orientation.
+- **Décisions (ADR)** : aucune nouvelle (ADR-160).
+- **Tests / vérifications** : `TerrainPointTest` (plans inclinés connus, plat, tour du monde, pôle, barre, rose, pastille), `TerrainSlopesTest`, `BlendRecipeTest` (aller-retour, ancienne recette, champs refusés) ; rendus Robolectric du panneau comparés aux aperçus (`MapsPanelRenderTest` : `slope-aspect-day`, `slope-aspect-night`, `add-condition-day`, `slope-dialog-day`) ; `./gradlew check assembleDebug` : rapport § 30.
+- **Problèmes / dette technique** : Zone, Saison et Neige du bulletin ne sont pas encore dans le menu « Ajouter une condition » (P41.2, P41.1.6) : avec Pente et Orientation posées, le bouton disparaît. La pastille d'orientation n'ouvre rien (la rose sert à choisir) : question dans le rapport § 30.
+- **Prochaine étape recommandée** : P41.1.4 (lecteur du bulletin de Météo-France dans `:core`).
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.2] Pente et orientation dessinées par le moteur natif et l'intercepteur
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.1 en f696f56.
 - **Objectif** : les tuiles d'un calque avec une condition de pente ou d'orientation sont découpées sur le relief, par le moteur natif quand il est là, et une tuile sans aucun pixel gardé n'est ni lue ni téléchargée.

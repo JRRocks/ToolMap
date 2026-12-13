@@ -14,7 +14,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +26,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,13 +38,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.toolmap.R
+import fr.toolmap.core.geo.Navigation
 import fr.toolmap.core.layers.ElevationBar
 import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.LayerElevation
+import fr.toolmap.core.layers.LayerZoom
 import fr.toolmap.core.layers.RangeLogic
 import fr.toolmap.core.layers.ZoomBar
+import fr.toolmap.core.terrain.AspectRose
+import fr.toolmap.core.terrain.SlopeBar
+import fr.toolmap.core.terrain.TerrainPoint
 import fr.toolmap.layers.RangeBar
 import fr.toolmap.map.PanelBand
+import fr.toolmap.settings.SettingsIcons
 import fr.toolmap.ui.EntryField
 import fr.toolmap.ui.ValueDialog
 import fr.toolmap.ui.ValuePill
@@ -55,7 +65,9 @@ private val LABEL_WIDTH = 116.dp
  * panel at the bottom of the map, which stays visible and usable above it, under the petrol band (its ✕ and Back come
  * back to the maps panel, the line of the layer still unfolded). The zoom range and the elevation band are bars in line
  * with their label; ET / OU and its sentence show only when both are set. A bar applies its range when the finger lifts
- * (the map is redrawn then); the choice ET / OU and the resets apply at once.
+ * (the map is redrawn then); the choice ET / OU and the resets apply at once. Since P41.1 (variant A, preview
+ * `02-A-panneau`), « Ajouter une condition » adds a slope line (bar 0 to « 60° et + ») or an aspect line (rose of 8
+ * sectors), each with ✕ to take it away; ET / OU then joins the zoom range to all the other conditions.
  */
 @Composable
 fun DisplayConditionsPanel(
@@ -64,8 +76,12 @@ fun DisplayConditionsPanel(
     currentZoom: Double,
     /** Ground elevation at the centre of the map, marked on the elevation bar; `null` while unknown. */
     centerElevation: Double?,
+    /** Slope and aspect of the ground at the centre, marked on the slope bar and the rose; `null` while unknown. */
+    centerTerrain: TerrainPoint?,
     onZoomRange: (min: Int?, max: Int?) -> Unit,
     onElevationRange: (min: Int?, max: Int?, logic: RangeLogic) -> Unit,
+    onSlopeRange: (min: Int?, max: Int?) -> Unit,
+    onAspects: (aspects: Int) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -84,13 +100,23 @@ fun DisplayConditionsPanel(
             bandDraft,
             ElevationBar::toBounds,
         )
+    val slopeBar = SlopeBar.rangeOf(layer.displayMinSlope, layer.displayMaxSlope)
+    var slopeDraft by remember(layer.displayMinSlope, layer.displayMaxSlope) { mutableStateOf(slopeBar) }
+    val (slopeMin, slopeMax) =
+        ZoomBar.keptBounds(layer.displayMinSlope to layer.displayMaxSlope, slopeBar, slopeDraft, SlopeBar::toBounds)
     var typing by remember { mutableStateOf<Typed?>(null) }
+    // Lines added by « Ajouter une condition » and not set yet (full range, all 8 aspects): kept while the panel is open.
+    var added by remember(layer.id) { mutableStateOf(emptySet<Added>()) }
+    val showSlope = layer.hasSlopeRange || Added.SLOPE in added
+    val showAspects = layer.hasAspects || Added.ASPECTS in added
     val draft =
         layer.copy(
             displayMinZoom = zoomMin,
             displayMaxZoom = zoomMax,
             displayMinElevation = bandMin,
             displayMaxElevation = bandMax,
+            displayMinSlope = slopeMin,
+            displayMaxSlope = slopeMax,
         )
     val drawnNow = LayerElevation.isDrawnAt(draft, currentZoom)
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -172,30 +198,104 @@ fun DisplayConditionsPanel(
                 }
                 if (ElevationBar.isBelow(bandMin)) BeyondLine(stringResource(R.string.cond_below_alt, bandMin ?: 0))
                 if (ElevationBar.isBeyond(bandMax)) BeyondLine(stringResource(R.string.cond_beyond_alt, bandMax ?: 0))
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(start = LABEL_WIDTH + 27.dp, end = 59.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(
-                        stringResource(R.string.cond_alt_start),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = muted,
-                    )
-                    if (centerElevation != null) {
-                        Text(
-                            stringResource(R.string.cond_alt_center, centerElevation.roundToInt()),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.tertiary,
+                EndsRow(
+                    start = stringResource(R.string.cond_alt_start),
+                    centre = centerElevation?.let { stringResource(R.string.cond_alt_center, it.roundToInt()) },
+                    end = stringResource(R.string.cond_alt_end, ElevationBar.MAX_METERS),
+                )
+                if (showSlope) {
+                    val slopeLabel = stringResource(R.string.cond_section_slope)
+                    BarRow(
+                        label = slopeLabel,
+                        value = {
+                            ValuePill(slopeShort(slopeMin, slopeMax), slopeLabel, onClick = { typing = Typed.SLOPE })
+                        },
+                        onReset = null,
+                        onRemove = {
+                            added = added - Added.SLOPE
+                            if (layer.displayMinSlope != null || layer.displayMaxSlope != null) onSlopeRange(null, null)
+                        },
+                        removeLabel = slopeLabel,
+                    ) {
+                        RangeBar(
+                            range = slopeDraft,
+                            max = SlopeBar.MAX,
+                            cursor = centerTerrain?.slope?.toDouble(),
+                            activeNow = drawnNow,
+                            description = stringResource(R.string.cond_slope_bar),
+                            stateText = slopeSummary(slopeMin, slopeMax),
+                            onChange = { slopeDraft = it },
+                            onRelease = {
+                                val (low, high) =
+                                    ZoomBar.keptBounds(
+                                        layer.displayMinSlope to layer.displayMaxSlope,
+                                        slopeBar,
+                                        slopeDraft,
+                                        SlopeBar::toBounds,
+                                    )
+                                if (low != layer.displayMinSlope || high != layer.displayMaxSlope) {
+                                    onSlopeRange(low, high)
+                                }
+                            },
                         )
                     }
-                    Text(
-                        stringResource(R.string.cond_alt_end, ElevationBar.MAX_METERS),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = muted,
+                    EndsRow(
+                        start = stringResource(R.string.cond_slope_start),
+                        centre = centerTerrain?.let { stringResource(R.string.cond_slope_center, it.slope) },
+                        end = stringResource(R.string.cond_slope_end, SlopeBar.MAX),
+                    )
+                    if (LayerZoom.shownZoom(currentZoom) < SlopeBar.SHARP_ZOOM) {
+                        Text(
+                            stringResource(R.string.cond_slope_soft, SlopeBar.SHARP_ZOOM),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = muted,
+                            modifier = Modifier.padding(start = 16.dp + LABEL_WIDTH + 4.dp + 18.dp, bottom = 2.dp),
+                        )
+                    }
+                }
+                if (showAspects) {
+                    val aspectLabel = stringResource(R.string.cond_section_aspect)
+                    val aspectText = aspectShort(layer.displayAspects)
+                    val centreIndex = centerTerrain?.let { AspectRose.indexOf(it.aspect) } ?: -1
+                    BarRow(
+                        label = aspectLabel,
+                        value = {
+                            // The rose is the way to change the aspects: the pill names them (no window behind it).
+                            ValuePill(aspectText, aspectLabel, onClick = {})
+                            if (centreIndex >= 0) {
+                                Text(
+                                    stringResource(R.string.cond_aspect_center, Navigation.POINTS[centreIndex]),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.tertiary,
+                                )
+                            }
+                        },
+                        onReset = null,
+                        onRemove = {
+                            added = added - Added.ASPECTS
+                            if (layer.displayAspects != 0) onAspects(0)
+                        },
+                        removeLabel = aspectLabel,
+                    ) {
+                        Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+                            AspectRoseView(
+                                aspects = layer.displayAspects,
+                                centre = centreIndex,
+                                stateText = aspectText,
+                                onToggle = { onAspects(AspectRose.toggled(layer.displayAspects, it)) },
+                            )
+                        }
+                    }
+                }
+                if (!showSlope || !showAspects) {
+                    AddCondition(
+                        slope = !showSlope,
+                        aspects = !showAspects,
+                        onAdd = { added = added + it },
                     )
                 }
-                // ET / OU changes the drawing only when both a zoom range and an elevation band are set.
-                if (layer.hasZoomRange && layer.hasElevationRange) {
+                // ET / OU changes the drawing only when both a zoom range and another condition are set.
+                if (layer.hasZoomRange && layer.hasTerrainConditions) {
                     LogicChoice(
                         selected = layer.rangeLogic,
                         onSelect = { onElevationRange(layer.displayMinElevation, layer.displayMaxElevation, it) },
@@ -239,6 +339,20 @@ fun DisplayConditionsPanel(
             )
         }
 
+        Typed.SLOPE -> {
+            RangeDialog(
+                title = stringResource(R.string.cond_slope_title),
+                low = layer.displayMinSlope,
+                high = layer.displayMaxSlope,
+                min = 0,
+                max = SlopeBar.MAX,
+                suffix = null,
+                limitsUnit = stringResource(R.string.cond_slope_unit),
+                onDone = { low, high -> onSlopeRange(low, high) },
+                onDismiss = { typing = null },
+            )
+        }
+
         null -> {
             Unit
         }
@@ -246,7 +360,95 @@ fun DisplayConditionsPanel(
 }
 
 /** Which value window of the panel is open. */
-private enum class Typed { ZOOM, ELEVATION }
+private enum class Typed { ZOOM, ELEVATION, SLOPE }
+
+/** A condition line added by « Ajouter une condition » (P41.1). */
+private enum class Added { SLOPE, ASPECTS }
+
+/**
+ * « Ajouter une condition » and its menu anchored on it (preview `02-A-ajout`): the conditions not shown yet. Zone,
+ * Saison and Neige du bulletin join it with their own tasks (P41.2, P41.1.6).
+ */
+@Composable
+private fun AddCondition(
+    slope: Boolean,
+    aspects: Boolean,
+    onAdd: (Added) -> Unit,
+) {
+    var open by remember { mutableStateOf(false) }
+    Box(Modifier.padding(start = 8.dp, top = 4.dp)) {
+        TextButton(onClick = { open = true }) {
+            Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.cond_add))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            if (slope) {
+                AddItem(
+                    title = stringResource(R.string.cond_section_slope),
+                    subtitle = stringResource(R.string.cond_add_slope_sub),
+                    icon = { Icon(SettingsIcons.Terrain, contentDescription = null) },
+                ) {
+                    open = false
+                    onAdd(Added.SLOPE)
+                }
+            }
+            if (aspects) {
+                AddItem(
+                    title = stringResource(R.string.cond_section_aspect),
+                    subtitle = stringResource(R.string.cond_add_aspect_sub),
+                    icon = { Icon(SettingsIcons.Explore, contentDescription = null) },
+                ) {
+                    open = false
+                    onAdd(Added.ASPECTS)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AddItem(
+    title: String,
+    subtitle: String,
+    icon: @Composable () -> Unit,
+    onClick: () -> Unit,
+) {
+    DropdownMenuItem(
+        text = {
+            Column(Modifier.padding(vertical = 6.dp)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        leadingIcon = icon,
+        onClick = onClick,
+    )
+}
+
+/** Under a bar: its two ends and, between them, the brown mark of the centre when it is known. */
+@Composable
+private fun EndsRow(
+    start: String,
+    centre: String?,
+    end: String,
+) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = LABEL_WIDTH + 27.dp, end = 59.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(start, style = MaterialTheme.typography.labelSmall, color = muted)
+        if (centre != null) {
+            Text(centre, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
+        }
+        Text(end, style = MaterialTheme.typography.labelSmall, color = muted)
+    }
+}
 
 /** « De » and « À », each optional (empty = no limit), within [min]..[max]. */
 @Composable
@@ -259,13 +461,30 @@ private fun RangeDialog(
     suffix: String?,
     onDone: (Int?, Int?) -> Unit,
     onDismiss: () -> Unit,
+    limitsUnit: String? = null,
 ) {
     ValueDialog(
         title = title,
         fields =
             listOf(
-                EntryField(stringResource(R.string.value_from), low, min, max, suffix, optional = true),
-                EntryField(stringResource(R.string.value_to), high, min, max, suffix, optional = true),
+                EntryField(
+                    stringResource(R.string.value_from),
+                    low,
+                    min,
+                    max,
+                    suffix,
+                    optional = true,
+                    limitsUnit = limitsUnit,
+                ),
+                EntryField(
+                    stringResource(R.string.value_to),
+                    high,
+                    min,
+                    max,
+                    suffix,
+                    optional = true,
+                    limitsUnit = limitsUnit,
+                ),
             ),
         onDone = { values ->
             onDone(values[0], values[1])
@@ -287,12 +506,17 @@ private fun BeyondLine(text: String) {
     )
 }
 
-/** A condition in one line: its name and value on the left, its bar, « Réinitialiser » as an icon at the end. */
+/**
+ * A condition in one line: its name and value on the left, its bar, « Réinitialiser » as an icon at the end, or ✕ for
+ * a line that « Ajouter une condition » added ([onRemove], named by [removeLabel]).
+ */
 @Composable
 private fun BarRow(
     label: String,
     value: @Composable () -> Unit,
     onReset: (() -> Unit)?,
+    onRemove: (() -> Unit)? = null,
+    removeLabel: String = label,
     bar: @Composable () -> Unit,
 ) {
     Row(
@@ -308,7 +532,15 @@ private fun BarRow(
             value()
         }
         Box(Modifier.weight(1f).padding(start = 4.dp)) { bar() }
-        if (onReset != null) {
+        if (onRemove != null) {
+            IconButton(onClick = onRemove) {
+                Icon(
+                    Icons.Filled.Close,
+                    contentDescription = stringResource(R.string.cond_remove, removeLabel),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else if (onReset != null) {
             IconButton(onClick = onReset) {
                 Icon(
                     MapsIcons.RestartAlt,
@@ -444,21 +676,115 @@ private fun bandPhrase(
         else -> stringResource(R.string.cond_band_between, min, max)
     }
 
-/** The sentence under ET / OU saying where the layer is drawn, whole or in its band. */
+/** « dès 35° », « toutes »: the slope band in its pill (whole degrees, spec § 4.1). */
+@Composable
+private fun slopeShort(
+    min: Int?,
+    max: Int?,
+): String {
+    val low = min?.takeIf { it > 0 }
+    return when {
+        low == null && max == null -> stringResource(R.string.cond_short_slope_all)
+        max == null -> stringResource(R.string.cond_short_slope_from, low ?: 0)
+        low == null -> stringResource(R.string.cond_short_slope_until, max)
+        else -> stringResource(R.string.cond_short_slope_between, low, max)
+    }
+}
+
+/** « Pentes dès 35° »: the slope band as the bar says it to TalkBack. */
+@Composable
+private fun slopeSummary(
+    min: Int?,
+    max: Int?,
+): String {
+    val low = min?.takeIf { it > 0 }
+    return when {
+        low == null && max == null -> stringResource(R.string.cond_slope_all)
+        max == null -> stringResource(R.string.cond_slope_from, low ?: 0)
+        low == null -> stringResource(R.string.cond_slope_until, max)
+        else -> stringResource(R.string.cond_slope_between, low, max)
+    }
+}
+
+/** « sur les pentes dès 35° », inside a sentence; `null` without a slope band. */
+@Composable
+private fun slopePhrase(layer: LayerConfig): String? {
+    if (!layer.hasSlopeRange) return null
+    val low = layer.displayMinSlope?.takeIf { it > 0 }
+    val high = layer.displayMaxSlope
+    return when {
+        high == null -> stringResource(R.string.cond_terrain_slope_from, low ?: 0)
+        low == null -> stringResource(R.string.cond_terrain_slope_until, high)
+        else -> stringResource(R.string.cond_terrain_slope_between, low, high)
+    }
+}
+
+/** « pentes dès 35° », in the line of the layer sheet; `null` without a slope band. */
+@Composable
+private fun slopeLine(layer: LayerConfig): String? {
+    if (!layer.hasSlopeRange) return null
+    val low = layer.displayMinSlope?.takeIf { it > 0 }
+    val high = layer.displayMaxSlope
+    return when {
+        high == null -> stringResource(R.string.cond_line_slope_from, low ?: 0)
+        low == null -> stringResource(R.string.cond_line_slope_until, high)
+        else -> stringResource(R.string.cond_line_slope_between, low, high)
+    }
+}
+
+/** « NW à E » for neighbouring aspects, « N, S » otherwise, « tous » for all 8 (letters of Q14, preview `18`). */
+@Composable
+internal fun aspectShort(aspects: Int): String =
+    when (val text = AspectRose.text(aspects)) {
+        AspectRose.Text.All -> {
+            stringResource(R.string.cond_short_aspect_all)
+        }
+
+        is AspectRose.Text.Run -> {
+            stringResource(R.string.cond_aspect_run, Navigation.POINTS[text.from], Navigation.POINTS[text.to])
+        }
+
+        is AspectRose.Text.Each -> {
+            text.indices.joinToString(", ") { Navigation.POINTS[it] }
+        }
+    }
+
+/**
+ * Where the layer is drawn besides its zoom range, inside a sentence: « au-dessus de 1500 m, sur les pentes dès 35°
+ * des versants NW à E »; `null` without any such condition.
+ */
+@Composable
+private fun terrainPhrase(layer: LayerConfig): String? {
+    val band =
+        if (layer.hasElevationRange) bandPhrase(layer.displayMinElevation, layer.displayMaxElevation) else null
+    val slope = slopePhrase(layer)
+    val aspects = if (layer.hasAspects) aspectShort(layer.displayAspects) else null
+    val ground =
+        when {
+            slope != null && aspects != null -> stringResource(R.string.cond_terrain_slope_aspect, slope, aspects)
+            slope != null -> slope
+            aspects != null -> stringResource(R.string.cond_terrain_aspect, aspects)
+            else -> null
+        }
+    return when {
+        band != null && ground != null -> stringResource(R.string.cond_join, band, ground)
+        else -> band ?: ground
+    }
+}
+
+/** The sentence under ET / OU saying where the layer is drawn, whole or under its other conditions. */
 @Composable
 private fun explanation(layer: LayerConfig): String {
     val zoomMin = layer.displayMinZoom
     val zoomMax = layer.displayMaxZoom
-    if (!layer.hasElevationRange) {
-        return stringResource(
+    val terrain =
+        terrainPhrase(layer) ?: return stringResource(
             R.string.cond_explain_zoom_only,
             zoomRangeText(zoomMin, zoomMax),
         )
-    }
-    val band = bandPhrase(layer.displayMinElevation, layer.displayMaxElevation)
     return when {
         layer.rangeLogic == RangeLogic.AND -> {
-            stringResource(R.string.cond_explain_and, zoomRangeText(zoomMin, zoomMax), band)
+            stringResource(R.string.cond_explain_and, zoomRangeText(zoomMin, zoomMax), terrain)
         }
 
         !layer.hasZoomRange -> {
@@ -473,26 +799,44 @@ private fun explanation(layer: LayerConfig): String {
                     zoomMin == zoomMax -> stringResource(R.string.cond_at_single, zoomMin)
                     else -> stringResource(R.string.cond_at_between, zoomMin, zoomMax)
                 }
-            stringResource(R.string.cond_explain_or, zooms, band)
+            stringResource(R.string.cond_explain_or, zooms, terrain)
         }
     }
 }
 
 /**
+ * The conditions other than the zoom range, in the order of the panel: « Au-dessus de 1500 m · pentes dès 35° · NW à
+ * E » (the first one capitalised unless [capitalize] is false); `null` without any.
+ */
+@Composable
+internal fun terrainLineText(
+    layer: LayerConfig,
+    capitalize: Boolean = true,
+): String? {
+    val parts =
+        listOfNotNull(
+            if (layer.hasElevationRange) bandSummary(layer.displayMinElevation, layer.displayMaxElevation) else null,
+            slopeLine(layer),
+            if (layer.hasAspects) aspectShort(layer.displayAspects) else null,
+        )
+    if (parts.isEmpty()) return null
+    val line = parts.joinToString(" · ")
+    return if (capitalize) line.replaceFirstChar { it.titlecase() } else line
+}
+
+/**
  * The conditions part of a layer line in « Cartes affichées »: "Au-dessus de 1500 m · zooms 8 à 16" (ET) or
- * "Au-dessus de 1500 m ou zooms 8 à 16" (OU); `null` for a layer without elevation band (its line is unchanged).
+ * "Au-dessus de 1500 m ou zooms 8 à 16" (OU), with the slope and the aspects after the elevation (P41.1); `null` for a
+ * layer without any condition but its zoom range (its line is unchanged).
  */
 @Composable
 fun conditionsLineText(layer: LayerConfig): String? {
-    if (!layer.hasElevationRange) return null
-    val band = bandSummary(layer.displayMinElevation, layer.displayMaxElevation)
-    if (!layer.hasZoomRange) return band
+    val terrain = terrainLineText(layer) ?: return null
+    if (!layer.hasZoomRange) return terrain
     val zooms = zoomLineText(layer.displayMinZoom, layer.displayMaxZoom)
-    return if (layer.rangeLogic ==
-        RangeLogic.OR
-    ) {
-        stringResource(R.string.cond_line_or, band, zooms)
+    return if (layer.rangeLogic == RangeLogic.OR) {
+        stringResource(R.string.cond_line_or, terrain, zooms)
     } else {
-        "$band · $zooms"
+        "$terrain · $zooms"
     }
 }
