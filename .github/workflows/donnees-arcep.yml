@@ -1,0 +1,83 @@
+name: Données ARCEP
+
+# The maps of the ARCEP for the « Carte ARCEP » mode of the « Réseau mobile » layer (P41.12.7, spec
+# docs/specs/calques-donnees.md § 4.5). First step: find the newest quarter of the « couvertures théoriques », download
+# the GeoPackage of the four operators (2G/3G voice for « Appels et SMS », 4G data for « Internet »), and write in the
+# log what they hold (layers, fields, levels, size) and how long it took. The rasterisation into tiles of classes and
+# their publication come once these figures are known (rapport § 21). Nothing is published by this step.
+
+on:
+  schedule:
+    # The 20th of the months after a quarter (the ARCEP publishes a few weeks after the end of the quarter).
+    - cron: "41 3 20 1,4,7,10 *"
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/donnees-arcep.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: donnees-arcep
+  cancel-in-progress: false
+
+jobs:
+  arcep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gdal-bin p7zip-full > /dev/null
+          ogrinfo --version
+
+      - name: Newest quarter
+        run: |
+          base=https://data.arcep.fr/mobile/couvertures_theoriques
+          year=$(date -u +%Y)
+          found=
+          for y in $year $((year - 1)); do
+            for t in 4 3 2 1; do
+              q="${y}_T${t}"
+              url="$base/$q/Metropole/00_Metropole/${q}_couv_Metropole_OF_4G_DATA.gpkg.7z"
+              code=$(curl -s -o /dev/null -L -I -w '%{http_code}' --max-time 60 "$url" || true)
+              echo "$q: HTTP $code"
+              if [ "$code" = "200" ]; then found=$q; break 2; fi
+            done
+          done
+          if [ -z "$found" ]; then
+            echo "Listing of $base/last/:"
+            curl -s -L --max-time 60 "$base/last/Metropole/00_Metropole/" | head -c 3000 || true
+            echo "::error::No quarter of the ARCEP maps found"
+            exit 1
+          fi
+          echo "QUARTER=$found" >> "$GITHUB_ENV"
+
+      - name: Download and describe the GeoPackage
+        run: |
+          set -u
+          base="https://data.arcep.fr/mobile/couvertures_theoriques/$QUARTER/Metropole/00_Metropole"
+          mkdir -p work && cd work
+          for op in OF SFR0 BOUY FREE; do
+            for kind in 2G3G_VOIX 4G_DATA; do
+              name="${QUARTER}_couv_Metropole_${op}_${kind}"
+              start=$(date +%s)
+              if ! curl -fsSL --retry 3 --max-time 3600 -o "$name.gpkg.7z" "$base/$name.gpkg.7z"; then
+                echo "$name: not downloaded"
+                continue
+              fi
+              7z e -y "$name.gpkg.7z" > /dev/null
+              rm -f "$name.gpkg.7z"
+              gpkg="$(ls -S *.gpkg | head -1)"
+              echo "== $name: $(stat -c %s "$gpkg") bytes, $(( $(date +%s) - start )) s"
+              ogrinfo -ro -so -al "$gpkg" | grep -v '^  *[A-Z_]*=' | head -40
+              layer="$(ogrinfo -ro -q "$gpkg" | head -1 | sed -E 's/^[0-9]+: ([^ ]+).*/\1/')"
+              for field in niveau NIVEAU niveau_couv; do
+                ogrinfo -ro -q -sql "SELECT \"$field\", COUNT(*) FROM \"$layer\" GROUP BY \"$field\"" "$gpkg" 2>/dev/null \
+                  | grep -E '=|Feature' | head -12 && break
+              done
+              rm -f "$gpkg"
+            done
+          done
