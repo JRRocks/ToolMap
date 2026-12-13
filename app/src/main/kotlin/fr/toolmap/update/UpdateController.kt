@@ -163,7 +163,8 @@ class UpdateController(
                 var sessionId = NO_SESSION
                 try {
                     withContext(Dispatchers.IO) {
-                        if (lacksRoomFor(apk.sizeBytes)) throw IOException("no room for ${apk.sizeBytes} bytes")
+                        val needed = UpdateDecision.neededBytes(apk.sizeBytes)
+                        if (lacksRoomFor(needed)) throw IOException("no room for $needed bytes")
                         sessionId = installer.createSession(sessionParams())
                         install(installer, sessionId, apk)
                     }
@@ -173,7 +174,8 @@ class UpdateController(
                 } catch (e: IOException) {
                     abandon(installer, sessionId)
                     // Read once the session is dropped, so that its own room does not count: a cut connection stays one.
-                    val noSpace = withContext(Dispatchers.IO) { lacksRoomFor(apk.sizeBytes) }
+                    val noSpace =
+                        withContext(Dispatchers.IO) { lacksRoomFor(UpdateDecision.neededBytes(apk.sizeBytes)) }
                     EventLog.event("update.failed", "version" to version, "error" to e.toString(), "noSpace" to noSpace)
                     Problems.expected("update.download", e, "version" to version, "noSpace" to noSpace)
                     UpdateNotifications.cancel(context)

@@ -200,7 +200,11 @@ fun UpdateProgressDialog(
         },
         text = {
             if (failed && noSpace) {
-                val room = fileSize(context, UpdateDecision.roomFor(download.totalBytes))
+                val room =
+                    fileSize(
+                        context,
+                        UpdateDecision.roomFor(UpdateDecision.neededBytes(download.totalBytes, download.doneBytes)),
+                    )
                 Text(stringResource(R.string.update_no_space, room, download.version))
             } else if (failed) {
                 Text(stringResource(R.string.update_failed))

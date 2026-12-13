@@ -112,7 +112,20 @@ object UpdateDecision {
         return published?.takeIf { it.version > own && it.url.startsWith("https://") }
     }
 
-    /** The room « Pas assez de place » asks for an APK of [bytes]: rounded up to 10 MB (« environ 90 Mo » for 87). */
+    /**
+     * The room an update of an APK of [apkBytes] needs once [writtenBytes] are already in the installer's session
+     * (P41.19.1, docs/specs/app-update.md § 4.4): what is left to download, plus as much again for the native
+     * libraries Android extracts from the APK at install (compressed in it). Twice the APK for a new download.
+     */
+    fun neededBytes(
+        apkBytes: Long,
+        writtenBytes: Long = 0,
+    ): Long {
+        if (apkBytes <= 0) return 0
+        return (apkBytes - writtenBytes.coerceIn(0, apkBytes)) + apkBytes
+    }
+
+    /** The room « Pas assez de place » asks for [bytes]: rounded up to 10 MB (« environ 90 Mo » for 87). */
     fun roomFor(bytes: Long): Long = (bytes.coerceAtLeast(1) + ROOM_STEP - 1) / ROOM_STEP * ROOM_STEP
 
     private const val ROOM_STEP = 10_000_000L

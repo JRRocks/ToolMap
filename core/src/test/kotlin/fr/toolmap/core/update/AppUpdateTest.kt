@@ -162,4 +162,13 @@ class AppUpdateTest {
             ]
             """.trimIndent()
     }
+
+    @Test
+    fun `an update needs twice the APK, or what is left plus the APK once part of it is written`() {
+        assertEquals(68_600_000L, UpdateDecision.neededBytes(34_300_000))
+        assertEquals(34_300_000L + 13_300_000L, UpdateDecision.neededBytes(34_300_000, 21_000_000))
+        assertEquals(34_300_000L, UpdateDecision.neededBytes(34_300_000, 40_000_000))
+        assertEquals(0L, UpdateDecision.neededBytes(0))
+        assertEquals(70_000_000L, UpdateDecision.roomFor(UpdateDecision.neededBytes(34_300_000)))
+    }
 }

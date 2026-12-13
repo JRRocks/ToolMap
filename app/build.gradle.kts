@@ -226,6 +226,15 @@ android {
         }
     }
 
+    // The native libraries are compressed in the APK and extracted at install (P41.19.1, docs/specs/app-update.md
+    // § 4.4): 83 → 47 MB without R8, and less room on the phone (APK + one family extracted). They used to be stored
+    // uncompressed, read in place from the APK, three families of them (62 MB of 83).
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildFeatures {
         buildConfig = true
     }
