@@ -386,10 +386,14 @@ class TracksViewModel
         fun saveWaypoint(
             id: Long?,
             waypoint: Waypoint,
+            /** Called on the main thread with the id of the saved waypoint (the photos picked before it had one). */
+            then: (Long) -> Unit = {},
         ) {
             viewModelScope.launch(Dispatchers.IO) {
-                if (id == null) repository.createWaypoint(waypoint) else repository.updateWaypoint(id, waypoint)
+                val saved = id ?: repository.createWaypoint(waypoint)
+                if (id != null) repository.updateWaypoint(id, waypoint)
                 mutableMessages.tryEmit(UiMessage(R.string.waypoint_saved))
+                withContext(Dispatchers.Main) { then(saved) }
             }
         }
 

@@ -180,6 +180,12 @@ import fr.toolmap.navigate.GoToStartSheet
 import fr.toolmap.navigate.NavigationViewModel
 import fr.toolmap.navigate.TargetHud
 import fr.toolmap.perf.MapPerfLog
+import fr.toolmap.photos.PhotoHost
+import fr.toolmap.photos.PhotoHostWindows
+import fr.toolmap.photos.PhotoWaypoint
+import fr.toolmap.photos.PhotosViewModel
+import fr.toolmap.photos.SheetPhotos
+import fr.toolmap.photos.rememberPhotoHost
 import fr.toolmap.print.PrintActions
 import fr.toolmap.print.PrintConfirmSheet
 import fr.toolmap.print.PrintFrameActions
@@ -233,6 +239,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -255,6 +262,8 @@ fun MapScreen(
     /** « Partager des favoris » (P25.2), with the favorite on the map ticked. */
     onShareFavorites: (applied: String?) -> Unit = {},
     tracks: TracksViewModel,
+    /** The photos of the waypoints (P41.14.2): the strip of the sheet, the picker, the viewer. */
+    photos: PhotosViewModel,
     onOpenTracks: () -> Unit,
     onOpenTrackDetail: (Long) -> Unit,
     /** « Importer un fichier… » of the tracks panel: the picker of track files (GPX, KML, GeoJSON). */
@@ -293,6 +302,12 @@ fun MapScreen(
     val mapRequest by tracks.mapRequest.collectAsStateWithLifecycle()
     val tapped by tracks.tapped.collectAsStateWithLifecycle()
     val library by tracks.library.collectAsStateWithLifecycle()
+    val photoHost = rememberPhotoHost(photos)
+    val tappedWaypointId = tapped?.takeIf { it.kind == ItemKind.WAYPOINT }?.id
+    val tappedPhotos by remember(tappedWaypointId) {
+        tappedWaypointId?.let { photos.photos(it) } ?: flowOf(emptyList())
+    }.collectAsStateWithLifecycle(emptyList())
+    LaunchedEffect(tappedWaypointId, tappedPhotos.isEmpty()) { photos.verify(tappedPhotos) }
     val drawUi by draw.ui.collectAsStateWithLifecycle()
     val editOverlay by draw.overlay.collectAsStateWithLifecycle()
     val drawCursor by draw.cursor.collectAsStateWithLifecycle()
@@ -907,6 +922,11 @@ fun MapScreen(
     LaunchedEffect(tracks, covered) {
         if (covered) return@LaunchedEffect
         tracks.messages.collect { message ->
+            snackbar.showSnackbar(resources.getString(message.resId, *message.args.toTypedArray()))
+        }
+    }
+    LaunchedEffect(photos) {
+        photos.messages.collect { message ->
             snackbar.showSnackbar(resources.getString(message.resId, *message.args.toTypedArray()))
         }
     }
@@ -2404,6 +2424,14 @@ fun MapScreen(
                 },
                 onDismiss = { tracks.onMapTap(null) },
                 profileOf = tracks::profileOf,
+                photos =
+                    tappedWaypointId?.let { id ->
+                        SheetPhotos(
+                            photos = tappedPhotos,
+                            onOpen = { index -> photoHost.open(id, index) },
+                            onAdd = { photoHost.add(id) },
+                        )
+                    },
             )
         }
         if (showAltitude) {
@@ -2441,6 +2469,11 @@ fun MapScreen(
             )
         }
         waypointDraft?.let { draft ->
+            val existingId = draft.existing?.first
+            val savedPhotos by remember(existingId) {
+                existingId?.let { photos.photos(it) } ?: flowOf(emptyList())
+            }.collectAsStateWithLifecycle(emptyList())
+            val draftPhotos = if (existingId == null) photoHost.pendingPhotos() else savedPhotos
             val defaultName =
                 remember(draft) {
                     val prefix = resources.getString(R.string.waypoint_default_prefix)
@@ -2455,17 +2488,40 @@ fun MapScreen(
                 terrainElevation = tracks::terrainElevation,
                 onSave = { waypoint ->
                     waypointDraft = null
-                    tracks.saveWaypoint(draft.existing?.first, waypoint)
+                    tracks.saveWaypoint(draft.existing?.first, waypoint) { id -> photoHost.settlePending(photos, id) }
                     scope.launch { snackbar.showSnackbar(resources.getString(R.string.waypoint_saved)) }
                 },
                 onSaveAndGo = { waypoint ->
                     waypointDraft = null
-                    tracks.saveWaypoint(draft.existing?.first, waypoint)
+                    tracks.saveWaypoint(draft.existing?.first, waypoint) { id -> photoHost.settlePending(photos, id) }
                     navigation.setTarget(NavTarget(waypoint.lat, waypoint.lon, waypoint.name, waypoint.sym))
                 },
-                onDismiss = { waypointDraft = null },
+                onDismiss = {
+                    waypointDraft = null
+                    photoHost.settlePending(photos, null)
+                },
+                photos = draftPhotos,
+                onAddPhoto = { photoHost.add(draft.existing?.first ?: PhotoHost.NEW) },
+                onOpenPhoto = { index -> draft.existing?.first?.let { photoHost.open(it, index) } },
             )
         }
+        PhotoHostWindows(
+            host = photoHost,
+            vm = photos,
+            waypointOf = { id ->
+                library?.waypoints?.firstOrNull { it.id == id }?.let { w ->
+                    PhotoWaypoint(w.name ?: resources.getString(R.string.tracks_unnamed), w.lat, w.lon)
+                }
+            },
+            onShowOnMap = { photo, waypoint ->
+                // The cone of the photo, the map saying 17 at least (§ 7, § 8).
+                val lat = photo.originLat ?: waypoint.lat
+                val lon = photo.originLon ?: waypoint.lon
+                val minZoom = mapping.toCameraZoom(CONE_SHOWN_ZOOM)
+                controller.flyTo(lat, lon, maxOf(controller.liveCamera.zoom, minZoom))
+            },
+            newWaypointName = { resources.getString(R.string.waypoint_title_new) },
+        )
         if (showRecordStart) {
             // One dialog (P29.5): the activity (« Demander l'activité »), the name and the precision of the points.
             RecordStartDialog(
@@ -2669,6 +2725,9 @@ private fun SaveAreaLayer(
         handles = handles,
     )
 }
+
+/** « Voir sur la carte » of a photo moves the map to this zoom at least, where the cones show (§ 8). */
+private const val CONE_SHOWN_ZOOM = 17.0
 
 /** A waypoint being created at [at] or edited ([existing] = id and value). */
 private class WaypointDraft(

@@ -99,6 +99,7 @@ import fr.toolmap.p2p.FileAuthStore
 import fr.toolmap.p2p.FirebaseRelayFactory
 import fr.toolmap.perf.EngineBench
 import fr.toolmap.perf.PerfIntent
+import fr.toolmap.photos.PhotosViewModel
 import fr.toolmap.print.PrintViewModel
 import fr.toolmap.record.RecordingViewModel
 import fr.toolmap.search.SearchScreen
@@ -196,6 +197,7 @@ class MainActivity : ComponentActivity() {
     private val wizardViewModel: SourceWizardViewModel by viewModels()
     private val mapsViewModel: MapsViewModel by viewModels()
     private val tracksViewModel: TracksViewModel by viewModels()
+    private val photosViewModel: PhotosViewModel by viewModels()
     private val drawViewModel: DrawViewModel by viewModels()
     private val sketchViewModel: SketchViewModel by viewModels()
     private val recordingViewModel: RecordingViewModel by viewModels()
@@ -439,6 +441,7 @@ class MainActivity : ComponentActivity() {
                                         open(Screen.SHARE_FAVORITES)
                                     },
                                     tracks = tracksViewModel,
+                                    photos = photosViewModel,
                                     onOpenTracks = { open(Screen.TRACKS) },
                                     onImportTracks = { trackPicker.launch(arrayOf("*/*")) },
                                     onOpenTrackDetail = { id ->

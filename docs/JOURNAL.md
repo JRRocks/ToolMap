@@ -20,6 +20,24 @@
 
 ---
 
+## 2026-12-13 — Session 129 (suite) — [P41.14.2] Photos des waypoints : galerie, fiche, dialogue, visionneuse
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : joindre à un waypoint des photos choisies dans la galerie, les voir dans sa fiche (bande de vignettes) et en grand dans une visionneuse, sans que ToolMap en garde de copie.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Fiche du waypoint (aperçus validés `01-fiche-A.png`, `01-fiche-A-sans-photo.png`, `14-galerie-effacee-B.png`) : bande de vignettes de 72 dp (direction en petit, liseré pétrole sur la photo dont le cône sera foncé, « Ajouter » en dernier) ; sans photo, 3e tuile « Photo » ; liens `http(s)` d'un GPX (texte, domaine, ouverture dans le navigateur) ; suppression : « Supprimer « … » et ses 3 photos (elles restent dans la galerie) ? ».
+  - Feuille « Ajouter une photo » (`02-ajout.png`) avec « Choisir dans la galerie » : sélecteur de photos d'Android, 10 au plus, droit de relire gardé (`takePersistableUriPermission`), EXIF lu (date, lieu, direction, focale). « Prendre une photo » viendra avec P41.14.3.
+  - Dialogue du waypoint (`02-dialogue.png`) : bloc « Photos » (vignettes de 56 dp et case d'ajout), ou ligne « Ajouter une photo » ; un waypoint nouveau garde les photos choisies jusqu'à son enregistrement.
+  - Visionneuse (`03-visionneuse.png`, `03-visionneuse-menu.png`, `14-galerie-effacee-B-visionneuse.png`, `14-reinstallee-visionneuse.png`) : fond noir, glisser, pincer ; date et source, direction et sa provenance, lieu de la prise de vue au-delà de 30 m, place de l'original ; « Voir sur la carte » ; ⋮ en texte seul (Partager cette photo, Ouvrir dans la galerie, Mettre en premier, Retirer du waypoint avec confirmation ; « Régler la direction » avec P41.14.3) ; photo « Effacée », « Dans la galerie », « Absente » avec ses gestes (« Choisir de nouveau dans la galerie… »).
+  - Originaux revérifiés à l'affichage (`GONE`, et retour de la corbeille) ; vignettes lues par `loadThumbnail` (cache mémoire de 8 Mo).
+- **Aperçus validés** : ceux de `docs/previews/p41-waypoints/img/` cités ci-dessus, validés par l'utilisateur les 2026-12-09 et 2026-12-12 (V et V2) ; rendus Robolectric du code dans `docs/previews/p41-waypoints/code/` (photos dessinées par le test).
+- **Décisions (ADR)** : aucune nouvelle (ADR-210).
+- **Tests / vérifications** : `PhotosRenderTest` (rendus en `fr-FR`, comparés un à un aux aperçus ; tests de `shownPhotoIndex` et `domainOf`) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert (0.4.901).
+- **Problèmes / dette technique** : la carte ne glisse pas encore à l'ouverture de la fiche (§ 7) ; le dialogue « Modifier… » ouvert depuis la bibliothèque ne montre pas encore les photos (avec P41.15.1).
+- **Prochaine étape recommandée** : P41.14.3 (appareil photo du téléphone, écran « Direction de la photo »).
+
+---
+
 ## 2026-12-13 — Session 129 (code des photos des waypoints) — [P41.14.1] Photos des waypoints : le modèle et la base
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, partie de `origin/claude/adoring-brown-uijdij` (conception validée, 0.4.293) ; `.conception-privee` gardé : rien n'est publié (ADR-124). Version 0.4.900 (plage 0.4.900 à 0.4.999 donnée par la session maître, `sourceHash` vidé).
 - **Objectif** : préparer les photos des waypoints : chaque photo garde le lien vers l'original de la galerie, sans copie (choix Q17 B), et le ménage se fait au démarrage. Rien de visible encore.

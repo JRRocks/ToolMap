@@ -1397,3 +1397,41 @@ d'autres sujets). Pas fusionnés : ils ne touchent aucun fichier de cette concep
   `docs/previews/p41-waypoints/` et `docs/specs/waypoint-photos.md` changent.
 
 Conception prête, choix reçus
+
+## 20. Code, 2026-12-13 (session de code, branche `claude/brave-lamport-0fusmm`)
+
+Consigne : `docs/BRIEF-code-p41-waypoints.md` de `conception/groupes-hierarchiques`. Branche partie de
+`origin/claude/adoring-brown-uijdij` ; versions 0.4.900 et plus, ADR-210 à 219 ; `.conception-privee` gardé.
+
+### P41.14.1 — Modèle, liens, base (commit 6047602)
+
+- Ce qui marche : `WaypointPhoto` (`:core`), table `waypoint_photos`, base version 4 (`AutoMigration(3, 4)`) ;
+  ajouter (20 au plus), ordonner, retirer (image gardée effacée, droit rendu, jamais l'original), suppression d'un
+  waypoint ou d'un dossier ; ménage au démarrage (fichiers orphelins de plus de 24 h, entrées en attente de l'album
+  « ToolMap », `GONE`, `LOST`) ; lecture de l'EXIF. ADR-210.
+- Vérifié : 8 tests JVM (`WaypointPhotoTest`) et 9 tests Robolectric (`WaypointPhotoRepositoryTest`, dont la migration
+  d'une base version 3 bâtie sur `3.json`) ; `./gradlew check assembleDebug` vert.
+- Reste : rien de visible dans cette tâche.
+
+### P41.14.2 — Galerie, fiche, dialogue, visionneuse
+
+- Ce qui marche : bande de vignettes de la fiche et tuile « Photo » ; liens du GPX ; feuille « Ajouter une photo »
+  (« Choisir dans la galerie » seulement) ; sélecteur de photos (10 au plus, droit gardé) ; bloc « Photos » du
+  dialogue (aussi pour un waypoint nouveau) ; visionneuse et son ⋮ (sans « Régler la direction ») ; états « Effacée »,
+  « Dans la galerie », « Absente » ; question de suppression avec le nombre de photos.
+- Vérifié : rendus Robolectric en `fr-FR` (`PhotosRenderTest`, photos dessinées par le test), comparés aux aperçus
+  validés : `code/photos-sheet-day.png` ↔ `img/01-fiche-A.png`, `code/photos-sheet-none.png` ↔
+  `img/01-fiche-A-sans-photo.png`, `code/photos-dialog-day.png` ↔ `img/02-dialogue.png`, `code/photos-viewer.png` ↔
+  `img/03-visionneuse.png`, `code/photos-viewer-deleted.png` ↔ `img/14-galerie-effacee-B-visionneuse.png`,
+  `code/photos-viewer-lost.png` ↔ `img/14-reinstallee-visionneuse.png`, `code/photos-add.png` ↔ `img/02-ajout.png`
+  (sans la ligne « Prendre une photo »). Écarts relevés : le liseré et les cônes de la carte attendent P41.14.4.
+- À essayer sur l'émulateur (session maître) : 3 photos choisies dans la galerie apparaissent dans l'ordre ; « Mettre
+  en premier » ; « Ouvrir dans la galerie » ; « Retirer du waypoint » laisse la photo dans la galerie ; un lien d'un
+  GPX importé s'ouvre dans le navigateur ; la photo effacée dans la galerie devient « Effacée » à la réouverture de la
+  fiche.
+- Reste : « Prendre une photo » et « Régler la direction » (P41.14.3) ; la carte qui glisse à l'ouverture de la fiche
+  (§ 7) ; les photos dans le dialogue « Modifier… » de la bibliothèque.
+- Choix faits sans aperçu, à confirmer : la question de suppression d'un waypoint à photos devient « Supprimer
+  « Aiguille du Midi » et ses 3 photos (elles restent dans la galerie) ? » (titre de la question d'aujourd'hui, la
+  ligne « Cette action est définitive. » reste dessous) ; une photo gardée par ToolMap (reçue, importée) n'a pas
+  encore de ligne « place de l'original » dans la visionneuse (elle n'existe qu'avec P41.14.5 à 7).

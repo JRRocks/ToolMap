@@ -54,7 +54,10 @@ import fr.toolmap.core.geo.CoordinateParser
 import fr.toolmap.core.geo.CoordinateSystem
 import fr.toolmap.core.geo.ParsedCoordinate
 import fr.toolmap.core.track.Waypoint
+import fr.toolmap.core.track.WaypointPhoto
 import fr.toolmap.core.track.WaypointSymbols
+import fr.toolmap.photos.DialogPhotoBlock
+import fr.toolmap.photos.PhotoIcons
 import fr.toolmap.settings.SettingsIcons
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.theme.AlertDialog
@@ -123,6 +126,10 @@ fun WaypointDialog(
     onSave: (Waypoint) -> Unit,
     onSaveAndGo: (Waypoint) -> Unit,
     onDismiss: () -> Unit,
+    /** Its photos (P41.14.2), `null` where the dialog does not show them; touching one opens the viewer. */
+    photos: List<WaypointPhoto>? = null,
+    onAddPhoto: () -> Unit = {},
+    onOpenPhoto: (Int) -> Unit = {},
 ) {
     val creating = initial == null
     val fmt = LocalFormats.current
@@ -297,6 +304,15 @@ fun WaypointDialog(
                         },
                         onEdit = { editing = true },
                     )
+                }
+                if (photos != null && photos.isNotEmpty()) {
+                    DialogPhotoBlock(photos, onOpen = onOpenPhoto, onAdd = onAddPhoto)
+                } else if (photos != null) {
+                    TextButton(onClick = onAddPhoto) {
+                        Icon(PhotoIcons.AddAPhoto, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.photo_dialog_add))
+                    }
                 }
                 if (describing) {
                     val descriptionFocus = remember { FocusRequester() }
