@@ -55,6 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
@@ -78,6 +79,7 @@ import fr.toolmap.ui.CheckRow
 import fr.toolmap.ui.GROUP_RADIUS
 import fr.toolmap.ui.GroupBlock
 import fr.toolmap.ui.ToolMapTopBar
+import fr.toolmap.ui.theme.AlertDialog
 import fr.toolmap.ui.theme.Button
 import fr.toolmap.ui.theme.DropdownMenu
 import fr.toolmap.ui.theme.FilledTonalButton
@@ -111,6 +113,28 @@ fun DownloadScreen(
     val scope = rememberCoroutineScope()
     val resources = LocalResources.current
     val names = remember(sources) { sources.associate { it.id to it.name } }
+    var erasing by remember { mutableStateOf<ZoneJob?>(null) }
+    LaunchedEffect(vm) {
+        vm.erased.collect { outcome ->
+            val text =
+                if (outcome.compacted) {
+                    resources.getString(R.string.storage_purged_freed, outcome.removed, formatBytes(outcome.bytes))
+                } else {
+                    resources.getString(R.string.storage_purged_later, outcome.removed)
+                }
+            snackbar.showSnackbar(text)
+        }
+    }
+    erasing?.let { job ->
+        EraseTilesDialog(
+            job,
+            onDismiss = { erasing = null },
+            onConfirm = {
+                erasing = null
+                vm.eraseTiles(job.request.id)
+            },
+        )
+    }
 
     fun remove(job: ZoneJob) {
         vm.remove(job.request.id)
@@ -193,7 +217,12 @@ fun DownloadScreen(
             }
             if (done.isNotEmpty()) {
                 Section(stringResource(R.string.download_section_done))
-                GroupBlock(rows = done.map { job -> { JobLine(job, names, vm, onRemove = { remove(job) }) } })
+                GroupBlock(
+                    rows =
+                        done.map { job ->
+                            { JobLine(job, names, vm, onRemove = { remove(job) }, onErase = { erasing = job }) }
+                        },
+                )
             }
         }
     }
@@ -249,6 +278,52 @@ private fun progressLine(job: ZoneJob): String {
         formatBytes(p.bytes).takeIf { p.bytes > 0 },
         if (failed > 0) pluralStringResource(R.plurals.download_errors, failed, failed) else null,
     ).joinToString(" · ")
+}
+
+/** « Effacer ses tuiles » under « Retirer de la liste », with the weight of the zone (P41.15.3). */
+@Composable
+private fun EraseTilesItem(
+    job: ZoneJob,
+    muted: Color,
+    onClick: () -> Unit,
+) {
+    val bytes = job.progress.bytes
+    DropdownMenuItem(
+        text = {
+            Column {
+                Text(stringResource(R.string.download_erase_tiles))
+                Text(
+                    if (bytes > 0) {
+                        stringResource(R.string.download_erase_tiles_hint, formatBytes(bytes))
+                    } else {
+                        stringResource(R.string.download_erase_tiles_hint_short)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = muted,
+                )
+            }
+        },
+        leadingIcon = { Icon(DownloadIcons.LayersClear, contentDescription = null) },
+        onClick = onClick,
+    )
+}
+
+/** The confirmation of « Effacer ses tuiles »: the zone in title, as the confirmations of the storage screen. */
+@Composable
+private fun EraseTilesDialog(
+    job: ZoneJob,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(job.request.name) },
+        text = {
+            Text(stringResource(R.string.download_erase_confirm, job.request.name, formatBytes(job.progress.bytes)))
+        },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.storage_confirm)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
 }
 
 /** The job going, in large on the colour of the tiles: its map, its percentage, its bar, Pause and Retirer. */
@@ -326,6 +401,8 @@ private fun JobLine(
     names: Map<String, String>,
     vm: DownloadViewModel,
     onRemove: () -> Unit,
+    /** « Effacer ses tuiles », for a finished zone (P41.15.3). */
+    onErase: (() -> Unit)? = null,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     var menu by remember { mutableStateOf(false) }
@@ -390,6 +467,12 @@ private fun JobLine(
                             onRemove()
                         },
                     )
+                    if (onErase != null) {
+                        EraseTilesItem(job, muted) {
+                            menu = false
+                            onErase()
+                        }
+                    }
                 }
             }
         }

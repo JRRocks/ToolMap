@@ -1636,6 +1636,11 @@ d'un waypoint nouveau attend « Enregistrer », comme c'était codé : l'écart 
 - À essayer sur l'émulateur (session maître) : tourner le cône d'un doigt, toucher « Réglée à la main » ; capteurs
   virtuels en précision basse : ligne jaune ; visionneuse ▸ ⋮ ▸ Régler la direction.
 
+CI verte du 9aab819 (2026-12-13), qui porte aussi le commit 51bcbd9 (son propre run a été annulé par le push
+suivant) ; contrôle sur émulateur : écran de carte, moteur natif aux commandes.
+
+Code prêt pour l'essai : P41.15.1, P41.14.3 (9aab819)
+
 ### P41.15.2 — Effacer une zone depuis le stockage
 
 - « Stockage hors ligne », ⋮ d'une carte : « Effacer une zone… » entre « Effacer les tuiles de plus de 30 j » et « Tout
@@ -1673,3 +1678,30 @@ d'un waypoint nouveau attend « Enregistrer », comme c'était codé : l'écart 
 - À essayer sur l'émulateur (session maître) : une zone enregistrée, Stockage ▸ ⋮ ▸ Effacer une zone…, déplacer le
   cadre (le compte suit), régler les zooms, Effacer la zone ▸ Confirmer : progression, compactage, retour au stockage
   et son message ; la carte n'affiche plus ces tuiles hors ligne.
+
+### P41.15.3 — « Effacer ses tuiles » d'un téléchargement
+
+- « Téléchargements », ⋮ d'une zone terminée : « Effacer ses tuiles » sous « Retirer de la liste », icône
+  `layers_clear`, « 299 Ko ; les autres zones restent » (le poids de la ligne de la zone ; « Les autres zones
+  restent » seul si elle n'a rien téléchargé). Absent des zones en cours, en attente ou en pause.
+- Confirmation au style du stockage : le nom de la zone en titre, « Effacer les tuiles de « Zone du 8 déc. 2026 à
+  18:11 » (299 Ko) ? Celles qu'une autre zone de la liste utilise restent. Elles ne seront plus disponibles hors ligne,
+  et la zone quitte la liste. », Annuler · Confirmer.
+- Les tuiles sont recalculées par le planificateur du téléchargement (`ZoneDownloader.tilesOnlyIn` : mêmes cartes,
+  mêmes zooms, rectangle, polygone ou couloir), moins celles de chaque autre zone terminée de la liste. L'effacement
+  passe par le même `TilePurgeWorker` que « Effacer une zone » (pause du téléchargement du même stockage, compactage
+  si la place le permet) ; la zone quitte ensuite la liste et l'écran dit « Tuiles effacées : 19 · 299 Ko libérés ».
+- Rendus `code/downloads-erase-menu.png` (à côté de `img/13-telechargements-menu.png` : conforme) et
+  `code/downloads-erase-confirmation.png`.
+- Vérifié : `ZoneDownloaderTest` (tuiles d'un téléchargement moins celles d'une autre zone, en rectangle, polygone et
+  couloir ; un zoom absent de l'autre zone part en entier ; sans autre zone, tout part), `DownloadScreenTest` (le menu
+  d'une zone en pause n'a pas l'entrée ; poids dans le sous-titre ; Annuler ne lance rien ; Confirmer lance
+  l'effacement), `./gradlew check assembleDebug` vert.
+- Écarts, faits ainsi en attendant :
+  - La confirmation n'était pas dessinée (« comme ci-dessus ») : son texte est celui-ci, à valider.
+  - Le poids montré est celui du téléchargement ; les tuiles gardées pour une autre zone le réduisent, le message de
+    fin donne le poids réellement libéré.
+  - Pendant l'effacement, la zone reste dans la liste sans indication ; elle disparaît à la fin.
+- À essayer sur l'émulateur (session maître) : deux zones qui se chevauchent, « Effacer ses tuiles » de l'une : la
+  zone quitte la liste, le message s'affiche, l'autre zone s'affiche toujours hors ligne en entier.
+

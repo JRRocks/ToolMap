@@ -3,6 +3,7 @@ package fr.toolmap.storage
 import android.content.Context
 import android.database.sqlite.SQLiteException
 import androidx.work.CoroutineWorker
+import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
@@ -16,6 +17,8 @@ import dagger.hilt.components.SingletonComponent
 import fr.toolmap.core.download.ZoneStatus
 import fr.toolmap.core.geo.Bounds
 import fr.toolmap.core.problem.Problems
+import fr.toolmap.core.tiles.TooManyTilesException
+import fr.toolmap.data.download.ZoneDownloader
 import fr.toolmap.data.download.ZoneJobStore
 import fr.toolmap.data.storage.PurgeOutcome
 import fr.toolmap.data.storage.StorageManager
@@ -75,6 +78,19 @@ class TilePurgeScheduler
                     TilePurgeWorker.KEY_MIN_ZOOM to purge.zooms.first,
                     TilePurgeWorker.KEY_MAX_ZOOM to purge.zooms.last,
                 )
+            enqueue(data)
+        }
+
+        /**
+         * Erases the tiles of the finished download [jobId] that no other finished zone of the list needs, then takes
+         * the zone off the list (« Effacer ses tuiles », P41.15.3).
+         */
+        fun startDownload(jobId: String) {
+            mutableProgress.value = PurgeProgress(0, 0)
+            enqueue(workDataOf(TilePurgeWorker.KEY_JOB to jobId))
+        }
+
+        private fun enqueue(data: Data) {
             val work = OneTimeWorkRequestBuilder<TilePurgeWorker>().setInputData(data).build()
             workManagerProvider.get().enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, work)
         }
@@ -105,6 +121,8 @@ interface TilePurgeEntryPoint {
     fun downloads(): DownloadScheduler
 
     fun purges(): TilePurgeScheduler
+
+    fun downloader(): ZoneDownloader
 }
 
 /**
@@ -118,29 +136,26 @@ class TilePurgeWorker(
     override suspend fun doWork(): Result {
         val entry = EntryPointAccessors.fromApplication(applicationContext, TilePurgeEntryPoint::class.java)
         val purges = entry.purges()
-        val purge = readPurge()
-        if (purge == null) {
+        val jobId = inputData.getString(KEY_JOB)
+        val plan = if (jobId != null) planOfDownload(entry, jobId) else readPurge()?.let { planOfArea(entry, it) }
+        if (plan == null) {
             purges.finished(null)
             return Result.failure()
         }
-        val paused = pauseDownloads(entry, purge.storageIds.toSet())
+        val paused = pauseDownloads(entry, plan.storages)
         var outcome = PurgeOutcome.NONE
+        var erased = false
         try {
-            val counts = purge.storageIds.associateWith { entry.storage().areaFigures(it, purge.area, purge.zooms) }
-            val total = counts.values.sumOf { it.tiles }.toInt()
+            val total = plan.total
             var before = 0
-            for (id in purge.storageIds) {
-                val one =
-                    entry.storage().purgeArea(
-                        id,
-                        purge.area,
-                        purge.zooms,
-                        onProgress = { done, _ -> purges.report(PurgeProgress(before + done, total)) },
-                        onCompacting = { purges.report(PurgeProgress(total, total, compacting = true)) },
-                    )
+            for (storage in plan.storages) {
+                val onProgress = { done: Int, _: Int -> purges.report(PurgeProgress(before + done, total)) }
+                val onCompacting = { purges.report(PurgeProgress(total, total, compacting = true)) }
+                val one = plan.erase(storage, onProgress, onCompacting)
                 before += one.removed
                 outcome += one
             }
+            erased = true
         } catch (e: IOException) {
             // The tile folder went (card out) while erasing: what was erased stays erased.
             Problems.expected("storage.purge.area", e)
@@ -150,8 +165,51 @@ class TilePurgeWorker(
         } finally {
             paused.forEach { entry.downloads().resume(it) }
         }
+        // « Effacer ses tuiles »: the zone then leaves the downloads list (§ 2).
+        if (erased && jobId != null) entry.downloads().remove(jobId)
         purges.finished(outcome)
         return Result.success()
+    }
+
+    // What one erasing does: the storages it touches, its tile count, and how it erases in one storage.
+    private class Plan(
+        val storages: List<String>,
+        val total: Int,
+        val erase: (storage: String, onProgress: (Int, Int) -> Unit, onCompacting: () -> Unit) -> PurgeOutcome,
+    )
+
+    private fun planOfArea(
+        entry: TilePurgeEntryPoint,
+        purge: AreaPurge,
+    ): Plan {
+        val storage = entry.storage()
+        val total = purge.storageIds.sumOf { storage.areaFigures(it, purge.area, purge.zooms).tiles }.toInt()
+        return Plan(purge.storageIds, total) { id, onProgress, onCompacting ->
+            storage.purgeArea(id, purge.area, purge.zooms, onProgress, onCompacting)
+        }
+    }
+
+    // The tiles of the download [jobId] that no other finished zone of the list needs (P41.15.3).
+    private fun planOfDownload(
+        entry: TilePurgeEntryPoint,
+        jobId: String,
+    ): Plan? {
+        val jobs = entry.jobs().jobs.value
+        val job = jobs.firstOrNull { it.request.id == jobId } ?: return null
+        val others = jobs.filter { it.status == ZoneStatus.DONE && it.request.id != jobId }.map { it.request }
+        val tiles =
+            try {
+                entry.downloader().tilesOnlyIn(job.request, others)
+            } catch (e: TooManyTilesException) {
+                // A zone too big to plan was never downloaded: nothing of it to erase.
+                Problems.expected("storage.purge.download", e)
+                return null
+            }
+        val total = tiles.values.sumOf { zooms -> zooms.values.sumOf { it.size } }
+        val storage = entry.storage()
+        return Plan(tiles.keys.toList(), total) { id, onProgress, onCompacting ->
+            storage.purgeTiles(id, tiles.getValue(id), onProgress, onCompacting)
+        }
     }
 
     private fun readPurge(): AreaPurge? {
@@ -166,7 +224,7 @@ class TilePurgeWorker(
     // The downloads of these storages that run or wait: paused while their file is erased (§ 2).
     private fun pauseDownloads(
         entry: TilePurgeEntryPoint,
-        storages: Set<String>,
+        storages: Collection<String>,
     ): List<String> {
         val running =
             entry.jobs().jobs.value.filter { job ->
@@ -178,6 +236,7 @@ class TilePurgeWorker(
     }
 
     companion object {
+        const val KEY_JOB = "job"
         const val KEY_STORAGES = "storages"
         const val KEY_BOUNDS = "bounds"
         const val KEY_MIN_ZOOM = "minZoom"

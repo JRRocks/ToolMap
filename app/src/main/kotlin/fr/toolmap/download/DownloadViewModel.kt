@@ -9,9 +9,12 @@ import fr.toolmap.core.download.ZoomLimit
 import fr.toolmap.core.source.TileSource
 import fr.toolmap.data.download.ZoneJobStore
 import fr.toolmap.data.sources.SourceRepository
+import fr.toolmap.data.storage.PurgeOutcome
 import fr.toolmap.data.tiles.OfflineMode
 import fr.toolmap.maps.MapThumbnails
+import fr.toolmap.storage.TilePurgeScheduler
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.UUID
@@ -69,7 +72,11 @@ class DownloadViewModel
         jobStore: ZoneJobStore,
         /** The image of the first map of a job, in the block of the job going (P29.7). */
         val thumbnails: MapThumbnails,
+        private val purges: TilePurgeScheduler,
     ) : ViewModel() {
+        /** Each « Effacer ses tuiles » finished: « Tuiles effacées : 19 · 299 Ko libérés » (P41.15.3). */
+        val erased: SharedFlow<PurgeOutcome> = purges.results
+
         val jobs: StateFlow<List<ZoneJob>> = jobStore.jobs
         val sources: StateFlow<List<TileSource>> = repository.sources
         val offline: StateFlow<Boolean> = offlineMode.enabled
@@ -113,6 +120,9 @@ class DownloadViewModel
         fun resume(id: String) = scheduler.resume(id)
 
         fun remove(id: String) = scheduler.remove(id)
+
+        /** « Effacer ses tuiles »: the tiles of [id] that no other finished zone needs, then the zone leaves the list. */
+        fun eraseTiles(id: String) = purges.startDownload(id)
 
         /** « Annuler » after « Retirer »: the job as it was before. */
         fun restore(job: ZoneJob) = scheduler.restore(job)

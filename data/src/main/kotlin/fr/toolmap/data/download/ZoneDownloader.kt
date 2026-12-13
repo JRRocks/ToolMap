@@ -200,6 +200,60 @@ class ZoneDownloader(
         return null
     }
 
+    /**
+     * The tiles a download of [request] stores, as storage → tile zoom → packed tiles ([TileSet.pack]), from the same
+     * plan as [run]. Throws [TooManyTilesException] like [plan].
+     */
+    fun storedTiles(request: ZoneRequest): Map<String, Map<Int, Set<Long>>> = collectTiles(request)
+
+    private fun collectTiles(request: ZoneRequest): MutableMap<String, MutableMap<Int, MutableSet<Long>>> {
+        val out = LinkedHashMap<String, MutableMap<Int, MutableSet<Long>>>()
+        forEachZoom(request) { storage, zoom, tiles ->
+            val set = out.getOrPut(storage) { sortedMapOf() }.getOrPut(zoom) { HashSet() }
+            tiles.forEach { set += TileSet.pack(it.x, it.y) }
+        }
+        return out
+    }
+
+    /**
+     * The tiles of [request] that none of [others] needs: what « Effacer ses tuiles » erases in the downloads list
+     * (`docs/specs/library-create-purge.md` § 2, P41.15.3). Storages and zooms left empty are dropped.
+     */
+    fun tilesOnlyIn(
+        request: ZoneRequest,
+        others: List<ZoneRequest>,
+    ): Map<String, Map<Int, Set<Long>>> {
+        val own = collectTiles(request)
+        for (other in others) {
+            forEachZoom(other, wanted = { storage, zoom -> own[storage]?.get(zoom)?.isNotEmpty() == true }) {
+                storage,
+                zoom,
+                tiles,
+                ->
+                val mine = own.getValue(storage).getValue(zoom)
+                tiles.forEach { mine -= TileSet.pack(it.x, it.y) }
+            }
+        }
+        return own
+            .mapValues { (_, zooms) -> zooms.filterValues { it.isNotEmpty() } }
+            .filterValues { it.isNotEmpty() }
+    }
+
+    // Each storage and tile zoom the plan of [request] fetches, with the tiles of the zone there.
+    private fun forEachZoom(
+        request: ZoneRequest,
+        wanted: (storage: String, zoom: Int) -> Boolean = { _, _ -> true },
+        action: (storage: String, zoom: Int, tiles: Sequence<TileId>) -> Unit,
+    ) {
+        val area = request.shape.toArea()
+        for ((id, zooms) in plan(request).fetches) {
+            for (zoom in zooms) {
+                val storage = store.storageIdOf(TileKey(id, zoom, 0, 0)) ?: continue
+                if (wanted(storage, zoom)) action(storage, zoom, TilePlanner.tiles(area, zoom..zoom))
+            }
+        }
+    }
+
     suspend fun run(
         request: ZoneRequest,
         onProgress: (ZoneProgress) -> Unit = {},

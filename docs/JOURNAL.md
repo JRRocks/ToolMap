@@ -20,6 +20,22 @@
 
 ---
 
+## 2026-12-13 — Session 129 (suite) — [P41.15.3] Téléchargements : effacer les tuiles d'une zone
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : effacer les tuiles d'une zone terminée depuis la liste des téléchargements.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - « Effacer ses tuiles » dans le ⋮ d'une zone terminée, sous « Retirer de la liste » : « 299 Ko ; les autres zones restent ».
+  - Confirmation, effacement en arrière-plan (`TilePurgeWorker`, mode téléchargement), puis la zone quitte la liste.
+  - Tuiles recalculées par le planificateur, moins celles des autres zones terminées (`ZoneDownloader.tilesOnlyIn`).
+- **Aperçus validés** : `13-telechargements-menu.png` (2026-12-09) ; rendus `code/downloads-erase-*.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `ZoneDownloaderTest` (rectangle, polygone, couloir), `DownloadScreenTest` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : texte de la confirmation non dessiné dans les aperçus (rapport). `MeasureViewModelTest` instable (une fois rouge) : la bibliothèque annonçait l'itinéraire avant que le modèle ferme l'outil, sur le fil qui l'enregistre ; le test attend maintenant les deux.
+- **Prochaine étape recommandée** : essai sur l'émulateur de P41.15 par la session maître ; P41.14.4 (la carte qui glisse sous la feuille).
+
+---
+
 ## 2026-12-13 — Session 129 (suite) — [P41.15.2] Stockage : effacer les tuiles d'une zone
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : effacer les tuiles stockées dans un cadre choisi sur la carte, depuis l'écran du stockage.

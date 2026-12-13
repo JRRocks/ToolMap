@@ -23,4 +23,8 @@
   <string name="purge_help_text">Déplacez les quatre poignées pour entourer la zone à effacer, réglez les zooms, puis touchez « Cartes » pour cocher les cartes. Seules les tuiles déjà stockées dans le cadre sont effacées ; aux petits zooms, une tuile déborde largement du cadre : elle est gardée. L\'effacement continue si vous fermez la feuille.</string>
   <string name="storage_purged_freed">Tuiles effacées : %1$d · %2$s libérés</string>
   <string name="storage_purged_later">Tuiles effacées : %1$d · La place sera rendue au prochain compactage</string>
+  <string name="download_erase_tiles">Effacer ses tuiles</string>
+  <string name="download_erase_tiles_hint">%1$s ; les autres zones restent</string>
+  <string name="download_erase_tiles_hint_short">Les autres zones restent</string>
+  <string name="download_erase_confirm">Effacer les tuiles de « %1$s » (%2$s) ? Celles qu\'une autre zone de la liste utilise restent. Elles ne seront plus disponibles hors ligne, et la zone quitte la liste.</string>
 </resources>

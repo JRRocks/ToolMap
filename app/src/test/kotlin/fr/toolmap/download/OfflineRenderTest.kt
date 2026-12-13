@@ -13,7 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -80,6 +82,36 @@ class OfflineRenderTest {
 
     @Test
     fun storageNight() = renderStorage(night = true, "storage-night")
+
+    @Test
+    @Config(qualifiers = "fr-rFR-w411dp-h891dp-xhdpi")
+    fun downloadsEraseMenu() = renderErase("downloads-erase-menu", confirm = false)
+
+    @Test
+    @Config(qualifiers = "fr-rFR-w411dp-h891dp-xhdpi")
+    fun downloadsEraseConfirmation() = renderErase("downloads-erase-confirmation", confirm = true)
+
+    // « Effacer ses tuiles » of a finished zone (P41.15.3), beside `img/13-telechargements-menu.png`.
+    private fun renderErase(
+        name: String,
+        confirm: Boolean,
+    ) {
+        val out = folder()
+        val fixture = DownloadFixture()
+        closing += { fixture.close() }
+        fixture.fillDone()
+        rule.setContent { Themed(night = false) { DownloadScreen(vm = fixture.vm, onBack = {}, onSelectZone = {}) } }
+        rule.onNodeWithContentDescription("Actions sur « Zone du 8 déc. 2026 à 18:11 »").performClick()
+        rule.waitForIdle()
+        if (!confirm) {
+            save(out, name)
+            return
+        }
+        rule.onNodeWithText("Effacer ses tuiles").performClick()
+        rule.waitForIdle()
+        val bitmap = rule.onNode(isDialog()).captureToImage().asAndroidBitmap()
+        FileOutputStream(File(out, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
 
     private fun folder(): File {
         val folder = System.getProperty("toolmap.renders").orEmpty()
