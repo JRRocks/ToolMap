@@ -2124,3 +2124,19 @@
   - relancer le run : le 429 revient tant que plusieurs branches compilent ensemble ;
   - les réglages de reprise de Gradle : plusieurs minutes d'attente par artefact (ADR-009) ;
   - écrire le cache Gradle depuis chaque branche : le stockage des caches est limité à 10 Go et déjà partagé avec le NDK, Rust et l'émulateur, et les branches `claude/…` n'en profiteraient pas.
+
+## ADR-200 — Positions venues d'ailleurs : une seule analyse, dans `:core`, sans réseau
+
+- **Date / statut** : 2026-12-13 — Accepté (session de codage P41 « sans réseau », P41.10 ; décision 1 du § 8 de `docs/specs/sans-reseau.md`, conception validée le 2026-12-09, questions 1, 2, 3 et 16 : A).
+- **Contexte** : une position reçue (SMS, message, lien d'une autre application de cartes, texte sélectionné, phrase collée dans « Recherche ») doit s'ouvrir dans ToolMap. `CoordinateParser` et `GridReference` exigent que tout le texte soit une coordonnée.
+- **Décision** : `PositionExtractor` (`fr.toolmap.core.geo`) lit d'abord les liens de cartes (`MapLinks` : `geo:`, Google Maps, Apple Plans, OpenStreetMap et ses liens courts, OsmAnd, Organic Maps et MAPS.ME par le code ge0, Waze, page ToolMap, `toolmap://p`), décodés hors ligne ; puis, dans le texte où les liens sont blanchis, des expressions régulières trouvent des candidats que `CoordinateParser` et `GridReference` valident (une seule façon de lire une position dans l'application). Une paire décimale nue demande 4 décimales de chaque côté ; 10 000 caractères lus au plus, 20 positions au plus ; deux positions à moins de 2 m n'en font qu'une. Un lien raccourci (Google, Apple) et `geo:0,0?q=<adresse>` ne donnent pas de position : ils sont rendus comme tels, pour une ouverture dans le navigateur ou une recherche sur demande. Aucune classe de ces deux fichiers ne touche au réseau (vérifié par `PositionExtractorTest`).
+- **Conséquences** : les portes d'entrée (P41.10.4) et la recherche (P41.10.3) partagent la même analyse ; le corpus `fixtures/positions/` (positifs et négatifs) est la référence.
+- **Alternatives rejetées** : résoudre les liens raccourcis en ligne (la position partirait chez Google ou Apple sans qu'on le demande) ; une bibliothèque de reconnaissance d'adresses (lourde, et réseau pour la plupart).
+
+## ADR-201 — Position envoyée par SMS : le lien de la page, seul, la position dans le fragment
+
+- **Date / statut** : 2026-12-13 — Accepté (session de codage P41 « sans réseau », P41.9 ; décision 2 du § 8 de `docs/specs/sans-reseau.md`, questions 4 A, 5 A et note de la question 17).
+- **Contexte** : seul un lien `https://` est cliquable dans un SMS ; un SMS GSM-7 tient en 160 unités, 70 seulement dès qu'un caractère sort de la table GSM 03.38.
+- **Décision** : `SmsText` (`fr.toolmap.core.sms`) écrit `https://jrrocks.github.io/ToolMap/p#lat,lon,alt,précision,heure` (5 décimales, mètres entiers, secondes Unix ; champ manquant vide, derniers vides omis) : 70 unités au cas courant, 76 au pire, 1 SMS, le même quels que soient les réglages de l'expéditeur. Le fragment n'est jamais envoyé au serveur. Les textes de l'alerte par SMS passent par `gsmPlain` (lettres hors de l'alphabet ramenées à leur forme simple, le reste en « ? »). `SmsText.cost` compte les unités et les SMS avec les tables de `tools/sans-reseau/longueurs.py`.
+- **Conséquences** : la page `p` (P41.9.2) et `toolmap://p?d=…` portent les mêmes champs ; `MapLinks` les relit (aller-retour testé sur 2 000 positions tirées au hasard).
+- **Alternatives rejetées** : une phrase avec le lien (140 unités), le lien sans « https:// » (pas toujours cliquable), un lien `geo:` (pas cliquable dans les messageries).
