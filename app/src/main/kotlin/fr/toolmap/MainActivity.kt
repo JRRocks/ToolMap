@@ -587,7 +587,8 @@ class MainActivity : ComponentActivity() {
                                         }
 
                                         Screen.SHARE_APP -> {
-                                            ShareAppScreen(onBack = ::back)
+                                            val updateUi by updateController.ui.collectAsStateWithLifecycle()
+                                            ShareAppScreen(onBack = ::back, line = updateController.shareLine(updateUi))
                                         }
 
                                         Screen.WHATS_NEW -> {

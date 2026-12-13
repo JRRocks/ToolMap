@@ -188,6 +188,13 @@
             android:process=":storage" />
 
         <!-- Files handed to other apps by the "share" action (GPX written in the cache). -->
+        <!-- « Envoyer ma version » (P41.18.10): the installed APK, read only, to the app chosen for the sending. -->
+        <provider
+            android:name=".update.ApkProvider"
+            android:authorities="${applicationId}.apk"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

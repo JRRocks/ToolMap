@@ -1,6 +1,9 @@
 package fr.toolmap.update
 
+import android.text.format.Formatter
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -25,23 +28,29 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.toolmap.BuildConfig
 import fr.toolmap.R
+import fr.toolmap.core.update.AndroidVersions
 import fr.toolmap.core.update.GitHubReleases
+import fr.toolmap.core.update.ShareLine
 import fr.toolmap.map.shareText
 import fr.toolmap.share.QrImage
 import fr.toolmap.ui.ToolMapTopBar
 import fr.toolmap.ui.screenInsets
+import java.io.File
 
 /*
  * « Partager l'app » (P40.1, ADR-137), the row of the main menu that took the place of « Quitter »: a full page, as
@@ -50,12 +59,25 @@ import fr.toolmap.ui.screenInsets
  * round button that hands « ToolMap pour Android : <link> » to the share sheet. Nothing here needs the network.
  */
 
-/** The page « Partager l'app »; ← and Back come back to the main menu (the map opens it again). */
+/**
+ * The page « Partager l'app »; ← and Back come back to the main menu (the map opens it again). Under the link, for which
+ * phones it is ([line], P41.18.10, aperçus 30 et 31); when the newest version does not go on this phone, the card
+ * « 📲 Envoyer ma version » shares the installed APK ([ApkProvider]).
+ */
 @Composable
-fun ShareAppScreen(onBack: () -> Unit) {
+fun ShareAppScreen(
+    onBack: () -> Unit,
+    line: ShareLine? = null,
+) {
     val context = LocalContext.current
     val title = stringResource(R.string.menu_share_app)
-    val message = stringResource(R.string.share_app_message, GitHubReleases.LATEST_APK_LINK)
+    val link = GitHubReleases.LATEST_APK_LINK
+    val message =
+        if (line != null) {
+            stringResource(R.string.share_app_message_for, AndroidVersions.name(line.minSdk), link)
+        } else {
+            stringResource(R.string.share_app_message, link)
+        }
     Scaffold(
         modifier = Modifier.windowInsetsPadding(screenInsets()),
         topBar = { ToolMapTopBar(title = title, onBack = onBack) },
@@ -93,6 +115,26 @@ fun ShareAppScreen(onBack: () -> Unit) {
                 link = GitHubReleases.LATEST_APK_LINK,
                 onShare = { shareText(context, title, message) },
             )
+            if (line != null) {
+                Spacer(Modifier.height(18.dp))
+                val other = line.otherVersion
+                val text =
+                    if (other == null) {
+                        stringResource(R.string.share_app_for, AndroidVersions.name(line.minSdk))
+                    } else {
+                        stringResource(R.string.share_app_link_gives, other, AndroidVersions.name(line.minSdk))
+                    }
+                Text(
+                    "${stringResource(R.string.update_emoji_yours)} $text",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+                if (other != null) {
+                    Spacer(Modifier.height(24.dp))
+                    MineCard(onClick = { ApkProvider.share(context, title) })
+                }
+            }
         }
     }
 }
@@ -141,6 +183,42 @@ private fun LinkBox(
                 Icons.Filled.Share,
                 contentDescription = stringResource(R.string.share_app_send),
                 modifier = Modifier.size(22.dp),
+            )
+        }
+    }
+}
+
+/** « 📲 Envoyer ma version (0.4.293) · Le fichier de l'app pour Android 8 ou plus, 34 Mo, par Quick Share ou Bluetooth ». */
+@Composable
+private fun MineCard(onClick: () -> Unit) {
+    val context = LocalContext.current
+    val size =
+        remember {
+            Formatter.formatShortFileSize(context, context.applicationInfo.sourceDir?.let { File(it).length() } ?: 0L)
+        }
+    val android = AndroidVersions.name(context.applicationInfo.minSdkVersion)
+    val shape = RoundedCornerShape(16.dp)
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .border(1.dp, MaterialTheme.colorScheme.outline, shape)
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        EmojiIcon(stringResource(R.string.share_app_emoji_mine))
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.share_app_mine_title, BuildConfig.VERSION_NAME),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                stringResource(R.string.share_app_mine_text, android, size),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

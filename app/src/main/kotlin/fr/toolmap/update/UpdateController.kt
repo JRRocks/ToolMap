@@ -31,6 +31,8 @@ import fr.toolmap.core.update.PhoneSpec
 import fr.toolmap.core.update.PublishedApk
 import fr.toolmap.core.update.RefusalScreen
 import fr.toolmap.core.update.ReportedFailure
+import fr.toolmap.core.update.ShareLine
+import fr.toolmap.core.update.ShareTarget
 import fr.toolmap.core.update.UnfitCause
 import fr.toolmap.core.update.UnfitVersion
 import fr.toolmap.core.update.UpdateCheck
@@ -124,6 +126,8 @@ data class UpdateUi(
     val confirm: Intent? = null,
     /** What the newest release asks for (API level), for « Partager l'app » (P41.18.10); `null`: unknown. */
     val latestMinSdk: Int? = null,
+    /** The newest version seen at the last check, kept between launches (P41.18.10). */
+    val latestSeen: String? = null,
 )
 
 /**
@@ -156,6 +160,7 @@ class UpdateController(
                 installed = installedVersion(),
                 checkOnLaunch = prefs.getBoolean(KEY_CHECK_ON_LAUNCH, true),
                 latestMinSdk = prefs.getInt(KEY_LATEST_MIN_SDK, 0).takeIf { it > 0 },
+                latestSeen = prefs.getString(KEY_LATEST_SEEN, null),
             ),
         )
     val ui: StateFlow<UpdateUi> = mutableUi.asStateFlow()
@@ -222,14 +227,12 @@ class UpdateController(
         val unfitVersion = unfit?.apk?.version?.toString()
         val unfitBanner = atLaunch && unfitVersion != null && prefs.getString(KEY_UNFIT_BANNER, null) != unfitVersion
         if (unfitBanner) prefs.edit { putString(KEY_UNFIT_BANNER, unfitVersion) }
-        val latestMinSdk =
-            published
-                .filter { it.requirements != null }
-                .maxByOrNull { it.version }
-                ?.requirements
-                ?.minSdk
+        // What the link of « Partager l'app » gives: the newest release, and what it asks for (§ 3.9).
+        val latestMinSdk = latest?.requirements?.minSdk
+        val latestSeen = latest?.version?.toString()
         prefs.edit {
             if (latestMinSdk != null) putInt(KEY_LATEST_MIN_SDK, latestMinSdk) else remove(KEY_LATEST_MIN_SDK)
+            if (latestSeen != null) putString(KEY_LATEST_SEEN, latestSeen) else remove(KEY_LATEST_SEEN)
         }
         val offer = choice.offer
         mutableUi.update {
@@ -244,6 +247,7 @@ class UpdateController(
                 checkedAtMillis = clock(),
                 banner = it.banner || (atLaunch && offer != null && it.held == null),
                 latestMinSdk = latestMinSdk,
+                latestSeen = latestSeen,
             )
         }
         // A newer version than the one being downloaded: the old one is not finished (§ 3.7).
@@ -1027,6 +1031,14 @@ class UpdateController(
         message: String,
     ) : IOException(message)
 
+    /** The line of « Partager l'app » (P41.18.10, § 3.9): what the link gives, and for which phones. */
+    fun shareLine(ui: UpdateUi): ShareLine? {
+        val latest = ui.latestSeen
+        val minSdk = ui.latestMinSdk
+        val fits = (minSdk == null || minSdk <= Build.VERSION.SDK_INT) && ui.unfit?.apk?.version?.toString() != latest
+        return ShareTarget.line(latest, minSdk, fits, ui.installed, context.applicationInfo.minSdkVersion)
+    }
+
     companion object {
         const val PREFS = "updates"
         const val KEY_STARTED_VERSION = "update_started_version"
@@ -1050,6 +1062,7 @@ class UpdateController(
         private const val KEY_UNFIT_BANNER = "unfit_banner_shown"
         private const val KEY_LAST_SEEN = "last_seen_version"
         private const val KEY_LATEST_MIN_SDK = "latest_min_sdk"
+        private const val KEY_LATEST_SEEN = "latest_seen"
         private const val NO_SESSION = -1
         private const val TIMEOUT_SECONDS = 30L
         private const val BACKOFF_SECONDS = 10L

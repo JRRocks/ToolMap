@@ -1934,6 +1934,13 @@
   <string name="share_app_hint">À scanner avec l\'appareil photo\nde l\'autre téléphone</string>
   <string name="share_app_message">ToolMap pour Android : %1$s</string>
   <string name="share_app_send">Envoyer le lien</string>
+  <!-- « Partager l'app », pour quels téléphones (P41.18.10, docs/specs/app-update.md § 3.9 et § 6, aperçus 30 et 31). -->
+  <string name="share_app_for">Pour Android %1$s ou plus</string>
+  <string name="share_app_link_gives">Ce lien donne la %1$s, pour Android %2$s ou plus</string>
+  <string name="share_app_message_for">🗺️ ToolMap (Android %1$s ou plus) : %2$s</string>
+  <string name="share_app_emoji_mine">📲</string>
+  <string name="share_app_mine_title">Envoyer ma version (%1$s)</string>
+  <string name="share_app_mine_text">Le fichier de l\'app pour Android %1$s ou plus, %2$s, par Quick Share ou Bluetooth</string>
 
   <string name="settings_map_resolution">Résolution d\'affichage de la carte</string>
   <string name="settings_map_resolution_hint">Taille d\'affichage de la carte à l\'écran.</string>
