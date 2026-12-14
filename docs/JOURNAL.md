@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-14 — Session code P41 interface (5) — [P41.16] Boutons pleins du mode nuit rouge : fond presque noir, texte blanc, contour
+- **Branche / commit** : `claude/amazing-wright-zbaqpk` (suite des entrées précédentes) ; `.conception-privee` gardé.
+- **Objectif** : dans le mode nuit rouge, des boutons pleins lisibles (contraste 3,0 : 1 relevé à l'essai).
+- **Agent** : Claude (session cloud de codage lancée par la session maître).
+- **Copies** : 0.4.1004 et suivantes sur la branche de session, seule copie en avance.
+- **Réponse de l'utilisateur** (relayée par la session maître, 2026-12-14, mot pour mot) : « Recommandations » : 5 a (la barre du bas reste voilée sous l'accueil en thème sombre, rien à changer), 7 b (`img/code-rouge-bouton.png`, variante b, validée le 2026-12-14).
+- **Réalisé** : `Button` de `ui/theme` prend, dans le mode nuit rouge, un fond #0B1A20, un texte blanc et un contour de 1,5 dp à la couleur principale ; `PillButton` (forme de Material) fait de même pour la bulle du tuto et les écrans « Opération », qui gardent leur forme. Tests `RedNightButtonTest` ; rendu `img/code-rendu-rouge-bouton.png`.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : voir le rapport (`docs/previews/p41-interface/rapport.md`, § 28).
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : essai sur l'émulateur, mode nuit rouge : bulle du tuto et du guide, un dialogue, l'écran « Opération ».
+
+---
+
 ## 2026-12-13 — Session code P41 interface (4) — [P41.16][P41.17] Corrections après l'essai sur l'émulateur : « 20 % », liste des pays, bulle de fin, pays centré
 - **Branche / commit** : `claude/amazing-wright-zbaqpk` (suite des entrées précédentes) ; `.conception-privee` gardé.
 - **Objectif** : corriger les défauts relevés par la session maître sur l'émulateur (c24ce5c, 0.4.1003).

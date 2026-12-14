@@ -25,7 +25,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -82,6 +81,7 @@ import fr.toolmap.ui.theme.toolMap
 import java.io.File
 import java.io.IOException
 import kotlin.math.roundToInt
+import fr.toolmap.ui.theme.PillButton as Button
 
 /** The veil of the welcome (§ 3.1, 40 %) and of the steps (§ 3.2, 60 %). */
 internal const val WELCOME_VEIL = 0.4f

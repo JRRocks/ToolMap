@@ -48,20 +48,53 @@ fun Button(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) = M3Button(
-    onClick,
-    modifier,
-    enabled,
-    shape,
-    colors,
-    elevation,
-    border,
-    contentPadding,
-    interactionSource,
-    content,
-)
+) {
+    val red = LocalRedNight.current
+    M3Button(
+        onClick,
+        modifier,
+        enabled,
+        shape,
+        if (red) redNightButtonColors() else colors,
+        elevation,
+        if (red && enabled) redNightButtonBorder() else border,
+        contentPadding,
+        interactionSource,
+        content,
+    )
+}
 
-/** The secondary button: a 1.5 dp outline in the primary colour. */
+/** Material's filled button with its pill shape (the tutorial's bubble, « Opération »), red-night aware as [Button]. */
+@Composable
+fun PillButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    shape: Shape = ButtonDefaults.shape,
+    colors: ButtonColors = ButtonDefaults.buttonColors(),
+    elevation: ButtonElevation? = ButtonDefaults.buttonElevation(),
+    border: BorderStroke? = null,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    interactionSource: MutableInteractionSource? = null,
+    content: @Composable RowScope.() -> Unit,
+) = Button(onClick, modifier, enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
+
+/**
+ * A filled button in the red night (P41.16, answer 7 b, `img/code-rouge-bouton.png`): the filter keeps only the
+ * luminance, so a light fill under dark text gives 3.0 : 1; an almost black fill, white text and an outline in the
+ * primary colour give 5.1 : 1.
+ */
+@Composable
+private fun redNightButtonColors(): ButtonColors =
+    ButtonDefaults.buttonColors(containerColor = RED_NIGHT_BUTTON_FILL, contentColor = Color.White)
+
+@Composable
+private fun redNightButtonBorder(): BorderStroke =
+    BorderStroke(RED_NIGHT_BUTTON_OUTLINE, MaterialTheme.colorScheme.primary)
+
+private val RED_NIGHT_BUTTON_FILL = Color(0xFF0B1A20)
+private val RED_NIGHT_BUTTON_OUTLINE = 1.5.dp
+
 @Composable
 fun OutlinedButton(
     onClick: () -> Unit,

@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -68,6 +67,7 @@ import fr.toolmap.ui.screenInsets
 import fr.toolmap.ui.theme.AlertDialog
 import fr.toolmap.ui.theme.ModalBottomSheet
 import fr.toolmap.ui.theme.toolMap
+import fr.toolmap.ui.theme.PillButton as Button
 
 /** « Administrer » (`tour2/04-admin-sommaire`, `04-admin-limites`; `tour3/06-supprimer-groupe-apres`). */
 @Composable

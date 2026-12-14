@@ -29,7 +29,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -79,6 +78,7 @@ import fr.toolmap.ui.theme.AlertDialog
 import fr.toolmap.ui.theme.ModalBottomSheet
 import fr.toolmap.ui.theme.toolMap
 import kotlinx.coroutines.launch
+import fr.toolmap.ui.theme.PillButton as Button
 
 /** The card « Opération » under the buttons that join (`tour2/01-entree-A`). */
 @Composable

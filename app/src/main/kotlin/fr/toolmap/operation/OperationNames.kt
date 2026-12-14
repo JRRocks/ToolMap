@@ -13,7 +13,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +44,7 @@ import fr.toolmap.core.hierarchy.Names
 import fr.toolmap.data.hierarchy.NameRequestView
 import fr.toolmap.share.ageText
 import fr.toolmap.ui.GroupBlock
+import fr.toolmap.ui.theme.PillButton as Button
 
 // Renaming during the operation (P39.13): the answers of 2026-11-16 to `docs/previews/p39-groupes/tour5`
 // (N2 A, N3 A, N5 B, N6 A, N7 A, N8 A, N9 B, N10 A, N11 B, N12 A, N13 A, N14 A).

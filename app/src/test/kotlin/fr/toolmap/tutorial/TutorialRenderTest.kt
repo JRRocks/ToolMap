@@ -60,6 +60,9 @@ class TutorialRenderTest {
     fun printNight() = render(night = true, TutorialFlow.tour().copy(index = 0), "tuto-step1-night")
 
     @Test
+    fun printRed() = render(night = true, TutorialFlow.tour().copy(index = 0), "tuto-step1-red", red = true)
+
+    @Test
     fun endDay() = render(night = false, TutorialFlow.tour().copy(index = 6), "tuto-end-day")
 
     private fun folder(): File {
@@ -72,11 +75,12 @@ class TutorialRenderTest {
         night: Boolean,
         flow: TutorialFlow,
         name: String,
+        red: Boolean = false,
     ) {
         val out = folder()
         val targets = TutorialTargets()
         rule.setContent {
-            ToolMapTheme(darkTheme = night) {
+            ToolMapTheme(darkTheme = night, redNight = red) {
                 CompositionLocalProvider(LocalTutorialTargets provides targets) {
                     Box(Modifier.fillMaxSize().background(Color(0xFFE4EBCF))) {
                         val panel = flow.step?.panel
