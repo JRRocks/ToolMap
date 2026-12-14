@@ -9,6 +9,7 @@ import fr.toolmap.core.record.Fix
 import fr.toolmap.core.record.LiveStats
 import fr.toolmap.core.route.GoToWay
 import fr.toolmap.core.route.RoutingProfiles
+import fr.toolmap.core.sortie.Leg
 import fr.toolmap.core.sortie.LimitSource
 import fr.toolmap.core.sortie.PaceModel
 import fr.toolmap.core.sortie.ReturnMode
@@ -112,7 +113,7 @@ class TurnaroundControllerTest {
     }
 
     @Test
-    fun `after a gap of the GPS, the way back counts the whole recording and not the new segment`() {
+    fun `after a gap of the GPS, the way back is the one followed back, not the new segment`() {
         settings.update { it.copy(alerts = it.alerts.copy(turnaroundEnabled = true)) }
         controller.start()
         // 5 km done since the start; the GPS was lost for 9 min, and « Réinitialiser les statistiques du segment »
@@ -122,6 +123,7 @@ class TurnaroundControllerTest {
                 trackId = 7L,
                 live = LiveStats(pointCount = 12, distanceMeters = 185.0, ascentMeters = 20.0),
                 whole = LiveStats(pointCount = 50, distanceMeters = 5_000.0, ascentMeters = 560.0),
+                wayBack = Leg(5_000.0, 560.0, 0.0),
             )
         goTo.value = ui(previewing = false)
         val walk = assertNotNull(controller.ui.value)
@@ -137,6 +139,7 @@ class TurnaroundControllerTest {
             RecordingUi(
                 trackId = 7L,
                 whole = LiveStats(pointCount = 50, distanceMeters = 5_000.0, ascentMeters = 560.0),
+                wayBack = Leg(5_000.0, 560.0, 0.0),
             )
         alerts.value = AlertUi(follow = back.copy(status = FollowStatus(5.0, 0.0, 5_000.0, 5_000.0, false, false)))
         // Off: nothing.

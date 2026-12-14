@@ -2,7 +2,7 @@ package fr.toolmap.core.alert
 
 import fr.toolmap.core.geo.LonLat
 import fr.toolmap.core.problem.catchReported
-import fr.toolmap.core.sortie.SpurCutter
+import fr.toolmap.core.sortie.ReturnWay
 import fr.toolmap.core.track.TrackPoint
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -29,12 +29,8 @@ object FollowLine {
         ref: FollowRef,
         segments: List<List<TrackPoint>>,
     ): List<LonLat> {
-        val all = segments.flatten()
-        val until = ref.untilMillis ?: return all.map { LonLat(it.lon, it.lat) }
-        // The recording grows at its end: keep up to the last point recorded by then (an untimed point in between
-        // stays where it is).
-        val last = all.indexOfLast { it.timeMillis != null && it.timeMillis <= until }
-        return SpurCutter.cut(all.subList(0, last + 1)).map { LonLat(it.lon, it.lat) }
+        if (ref.untilMillis == null) return segments.flatten().map { LonLat(it.lon, it.lat) }
+        return ReturnWay.points(segments, ref.untilMillis).map { LonLat(it.lon, it.lat) }
     }
 }
 

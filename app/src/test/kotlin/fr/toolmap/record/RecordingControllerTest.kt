@@ -5,6 +5,7 @@ import fr.toolmap.core.record.Fix
 import fr.toolmap.core.record.RecorderProfile
 import fr.toolmap.core.record.RecorderState
 import fr.toolmap.core.settings.RecorderSettings
+import fr.toolmap.core.sortie.ReturnWay
 import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
 import fr.toolmap.data.tracks.RecordingSessionStore
@@ -237,6 +238,11 @@ class RecordingControllerTest {
         assertEquals(2, ui.live.segmentCount)
         // A pause the user makes still starts them again, as before.
         runBlocking { c.pause() }
+        // The way back is the line « Retour au départ » follows, the stretch over the gap included (essai of 0.4.717,
+        // point 1): the Position menu and the panel of the way back give one distance.
+        val paused = c.state.value
+        assertEquals(ReturnWay.leg(stored(id)).meters, paused.wayBack.meters, 1e-6)
+        assertTrue(paused.wayBack.meters > paused.whole.distanceMeters + 1.0, "the gap is walked back too")
         eventually("receiver stopped") { gps.collectors == 0 }
         now += 60_000
         runBlocking { c.resume() }

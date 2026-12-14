@@ -95,6 +95,7 @@ import fr.toolmap.R
 import fr.toolmap.about.HelpSection
 import fr.toolmap.alert.AlertController
 import fr.toolmap.alert.FollowHud
+import fr.toolmap.alert.FollowUi
 import fr.toolmap.alert.WatchDialog
 import fr.toolmap.altitude.AltitudeController
 import fr.toolmap.altitude.AltitudeDialog
@@ -137,6 +138,7 @@ import fr.toolmap.core.sketch.Sketch
 import fr.toolmap.core.sketch.SketchScale
 import fr.toolmap.core.sketch.XY
 import fr.toolmap.core.sortie.PaceModel
+import fr.toolmap.core.sortie.ReturnLeft
 import fr.toolmap.core.source.Credits
 import fr.toolmap.core.state.CameraState
 import fr.toolmap.core.track.NameDates
@@ -2102,7 +2104,7 @@ fun MapScreen(
                     recordingPaused = recordingUi.phase == RecorderState.PAUSED,
                     recordedMeters = recordingUi.live.distanceMeters,
                     recordedMillis = recordingUi.live.elapsedMillis,
-                    returnLine = returnLine(recordingUi, LocalWalkPace.current),
+                    returnLine = returnLine(recordingUi, alertUi.follow, LocalWalkPace.current),
                     outingLine = outingLine(myOuting, outing.canEntrust(shareUi)),
                     sharing = shareUi.sharing,
                     groupMembers = if (shareUi.inGroup) shareUi.members.size else 0,
@@ -2842,24 +2844,22 @@ private val FIGURE_MARGIN = 5.dp
 private const val METERS_PER_DEGREE_OF_LATITUDE = 111_320.0
 
 /**
- * « Vers le départ · 5,20 km · 2 h 23 » of « Revenir par le même chemin » (P41.7): what was recorded, walked back at the
- * pace of the times on foot (its climbs become descents); `null` before 2 points and 50 m.
+ * « Vers le départ · 5,20 km · 2 h 23 » of « Revenir par le même chemin » (P41.7): the way back that « Retour au
+ * départ » follows ([RecordingUi.wayBack]), walked back at the pace of the times on foot (its climbs become descents);
+ * while it is followed, what is left of it, as its panel says. `null` before 2 points and 50 m.
  */
 @Composable
 private fun returnLine(
     ui: RecordingUi,
+    follow: FollowUi?,
     pace: PaceModel,
 ): String? {
-    // The whole recording: a new segment after a gap of the GPS must not shorten the way back.
-    val live = ui.whole
-    if (ui.phase == RecorderState.IDLE || live.pointCount < 2 || live.distanceMeters < RETURN_MIN_METERS) return null
-    val back = pace.walkMillis(live.distanceMeters, live.descentMeters, live.ascentMeters)
+    if (ui.phase == RecorderState.IDLE || ui.whole.pointCount < 2) return null
+    val left = ReturnLeft.of(ui.wayBack, follow?.takeIf { it.returning }?.status) ?: return null
+    val back = pace.walkMillis(left.meters, left.descent, left.ascent)
     return stringResource(
         R.string.position_return_sub,
-        LocalFormats.current.distance(live.distanceMeters),
+        LocalFormats.current.distance(left.meters),
         TrackFormat.duration(back),
     )
 }
-
-/** Below this, there is no way back to speak of (spec § 3.1). */
-private const val RETURN_MIN_METERS = 50.0
