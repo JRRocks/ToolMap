@@ -61,6 +61,7 @@ import fr.toolmap.core.sms.SmsRecipient
 import fr.toolmap.core.sms.SmsRecipients
 import fr.toolmap.core.sms.SmsText
 import fr.toolmap.share.FoldCard
+import fr.toolmap.share.alertColors
 import fr.toolmap.ui.theme.AlertDialog
 import fr.toolmap.ui.theme.Button
 import fr.toolmap.ui.theme.Switch
@@ -363,13 +364,15 @@ private fun BlockedDialog(
             ).takeIf { restricted },
             stringResource(R.string.sms_alert_blocked_step3) to stringResource(R.string.sms_alert_blocked_step3_bold),
         )
+    // Amber disc and lock of the theme: light on `n12-8b.png`, dark on `n12-8b-sombre.png`.
+    val amber = alertColors(now = false)
     AlertDialog(
         onDismissRequest = onClose,
         title = {
             DialogHead(
                 SettingsLock,
-                Color(AMBER_ICON),
-                Color(AMBER_BG),
+                amber.button,
+                amber.container,
                 stringResource(if (restricted) R.string.sms_alert_blocked_title else R.string.sms_alert_refused_title),
             )
         },
@@ -467,5 +470,3 @@ private val EXAMPLE_LINK = SmsText.link(45.0921, 6.0703, 1824.0, 5.0, 1_796_736_
 private val ROW_GAP = 20.dp
 private const val ICON_BG_ALPHA = 0.16f
 private const val RESTRICTED_SDK = 35
-private const val AMBER_BG = 0xFFFDF0D5
-private const val AMBER_ICON = 0xFF7A5600

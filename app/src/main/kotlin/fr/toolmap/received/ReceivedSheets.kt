@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -36,6 +37,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -132,6 +134,34 @@ fun ReceivedOverlay(
 }
 
 /**
+ * The sheets drawn in the screen instead of their own window: Robolectric does not draw the window of a sheet, and the
+ * renders of the tests need it (`DarkLargeFontRenderTest`). Never set by the app.
+ */
+internal val LocalSheetsInPlace = staticCompositionLocalOf { false }
+
+/** A sheet at the bottom of the screen, as [ModalBottomSheet] draws it, under its [banner]. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun InPlaceSheet(
+    banner: (@Composable () -> Unit)?,
+    content: @Composable () -> Unit,
+) {
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
+        banner?.let { Box(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp)) { it() } }
+        Surface(
+            shape = BottomSheetDefaults.ExpandedShape,
+            color = BottomSheetDefaults.ContainerColor,
+            tonalElevation = BottomSheetDefaults.Elevation,
+        ) {
+            Column {
+                BottomSheetDefaults.DragHandle(Modifier.align(Alignment.CenterHorizontally))
+                content()
+            }
+        }
+    }
+}
+
+/**
  * The sheet, with [banner] over it when there is one (« Ouvrir par défaut », `img/q-ouvrir-defaut-b.png`): the sheet's
  * window then shows a card above the sheet itself, out of the scrim, and both go together.
  */
@@ -143,6 +173,10 @@ private fun SheetWithBanner(
     onSheetHeight: (Int) -> Unit,
     content: @Composable () -> Unit,
 ) {
+    if (LocalSheetsInPlace.current) {
+        InPlaceSheet(banner) { Column(Modifier.onSizeChanged { onSheetHeight(it.height) }) { content() } }
+        return
+    }
     if (banner == null) {
         ModalBottomSheet(onDismissRequest = onDismiss, scrimColor = Color.Transparent) {
             Column(Modifier.onSizeChanged { onSheetHeight(it.height) }) { content() }
@@ -300,11 +334,12 @@ private fun ReadingChip(
                         )
                     }
                 },
-                position.accuracy?.let { stringResource(R.string.received_accuracy, fmt.distance(it)) },
+                position.accuracy?.let { stringResource(R.string.received_accuracy, fmt.distance(it)).unbroken() },
             ).joinToString(" · ")
         }
     if (reading != null) {
-        Chip(DownloadIcons.Schedule, reading, Modifier.padding(horizontal = PANEL_INSET + 4.dp))
+        // On two lines with a large font, rather than an accuracy cut.
+        Chip(DownloadIcons.Schedule, reading, Modifier.padding(horizontal = PANEL_INSET + 4.dp), maxLines = 2)
     } else {
         Chip(ReceivedIcons.FormatQuote, oneLine(text), Modifier.padding(horizontal = PANEL_INSET + 4.dp), maxLines = 2)
     }
@@ -372,11 +407,19 @@ private fun ReceivedListSheet(
     val positions = received.found.positions
     // Open in full, as drawn (a4-4a): half open, a short screen hides « Tout enregistrer » under the fold. The map is
     // dimmed under its markers instead of by a scrim, which would dim them too (ReceivedLayers).
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        scrimColor = Color.Transparent,
-    ) {
+    val sheet: @Composable (@Composable () -> Unit) -> Unit =
+        if (LocalSheetsInPlace.current) {
+            { InPlaceSheet(null, it) }
+        } else {
+            {
+                ModalBottomSheet(
+                    onDismissRequest = onDismiss,
+                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                    scrimColor = Color.Transparent,
+                ) { it() }
+            }
+        }
+    sheet {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -404,7 +447,8 @@ private fun ReceivedListSheet(
                     val subtitle =
                         from?.let {
                             val d = Geodesy.distance(it.first, it.second, p.lat, p.lon)
-                            stringResource(R.string.received_list_distance, coordinates, fmt.distance(d))
+                            // « 1,57 km » on one line, even with a large font.
+                            stringResource(R.string.received_list_distance, coordinates, fmt.distance(d).unbroken())
                         } ?: coordinates
                     Row(
                         Modifier
@@ -501,6 +545,9 @@ private fun NoPositionDialog(
         },
     )
 }
+
+/** No line break inside « 1,57 km » or « ± 5 m ». */
+private fun String.unbroken(): String = replace(' ', '\u00A0')
 
 /** The text on one line, for a subtitle or a quote. */
 private fun oneLine(text: String): String = text.trim().replace(Regex("""\s+"""), " ")

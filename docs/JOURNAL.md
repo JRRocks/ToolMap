@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-14 — Session P41 « sans réseau » (code, suite 13) — [P41.9.5] Thème sombre et grande police
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : le téléphone de l'utilisateur est en thème sombre ; vérifier chaque écran de P41.9 et P41.10 en sombre avec une police à 1,3 et corriger ce qui est illisible ou coupé, sans toucher à la place des panneaux.
+- **Copies** : suite de l'entrée précédente (0.4.819 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : test de rendu `DarkLargeFontRenderTest` (sombre, police 1,3, 360 dp de large) : « Partager ma position » (position, en attente, désactivée), réglage « Alerte au groupe aussi par SMS » (activé, désactivé), cartes « Serveur injoignable », « Ouvrir par défaut » et « Alerte en cours » (quatre états du SMS), panneaux « Position reçue » (lien ToolMap avec la carte « Ouvrir par défaut », texte) et liste. Corrigé : la tête de la fenêtre « Autorisation SMS » (bloquée ou refusée) gardait le disque ambre clair en sombre, elle prend les couleurs ambre du thème (`n12-8b-sombre.png`) ; « ± 5 m » coupé sur le panneau d'une page ToolMap (la ligne passe sur deux lignes) ; « km » seul à la ligne dans la liste (espace insécable). Les panneaux se dessinent en place pour les tests seulement (`LocalSheetsInPlace`).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `./gradlew :app:testDebugUnitTest --tests '*DarkLargeFontRenderTest*' -Ptoolmap.renders=<dossier>` (images regardées) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : les fenêtres (AlertDialog) ne se rendent pas sous Robolectric : vérifiées par lecture du code (couleurs du thème).
+- **Prochaine étape recommandée** : essai en thème sombre sur l'émulateur du poste ; modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
+
 ## 2026-12-14 — Session P41 « sans réseau » (code, suite 12) — [P41.9.5] Test : contacts proposés, aucun coché
 - **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
 - **Objectif** : essai de `2fea0d4` (0.4.818) conforme sur l'émulateur du poste (halo à 3,0 dp de l'anneau, « Choisissez au moins un contact » sans contact) ; le cas « contacts proposés, aucun coché » n'y a pas été essayé.

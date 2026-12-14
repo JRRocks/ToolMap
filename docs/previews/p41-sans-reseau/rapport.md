@@ -1400,3 +1400,29 @@ position (points). Hors de ces lignes, faute de place : les Plus Codes lus dans 
 `docs/specs/ui-index.md`, ligne G12 : la rangée d'icônes du point central est « Copier · Ouvrir avec ».
 
 Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (0ff400d)
+
+## 29. Code, 2026-12-14 : thème sombre et police à 1,3
+
+Demande : le téléphone de l'utilisateur est en thème sombre ; chaque écran de cette session rendu en sombre avec une
+police à 1,3 (360 dp de large), et ce qui est illisible ou coupé est corrigé sans changer l'aperçu validé ni la place
+des panneaux. Test de rendu `DarkLargeFontRenderTest`
+(`./gradlew :app:testDebugUnitTest --tests '*DarkLargeFontRenderTest*' -Ptoolmap.renders=<dossier>`), images dans
+`img/sombre/`.
+
+**Écrans vérifiés** (couleurs du thème partout, contraste lisible) :
+
+- « Partager ma position » : position connue, « Position en attente… », « Position désactivée » (`share-fix-sombre-1-3.png`, `share-off-sombre-1-3.png`) ;
+- réglage « Alerte au groupe aussi par SMS », activé et désactivé (`sms-setting-sombre-1-3.png`) ;
+- cartes « Serveur injoignable » (ambre sombre du thème), « Ouvrir ces liens directement dans ToolMap », « Alerte en cours » avec les quatre états du SMS : envoyé, en attente du réseau, non envoyé, position envoyée (`cards-sombre-1-3.png`) ;
+- panneau « Position reçue » d'une page ToolMap avec la carte « Ouvrir par défaut » au-dessus, panneau d'un texte, liste numérotée (`sheet-page-sombre-1-3.png`, `sheet-list-sombre-1-3.png`) ;
+- fenêtres « Envoyer l'alerte aussi par SMS ? » et « Autorisation SMS bloquée / refusée » : Robolectric ne dessine pas les fenêtres, vérifiées par lecture du code.
+
+**Corrigé** :
+
+1. Fenêtre « Autorisation SMS bloquée » ou « refusée » : le disque ambre clair et le cadenas brun restaient tels quels en sombre. Ils prennent les couleurs ambre du thème, comme la carte « Serveur injoignable » : disque ambre sombre, cadenas ambre clair, ce que montre `img/n12-8b-sombre.png`. Rien ne change en clair.
+2. Panneau d'une page ToolMap : « relevée le 08/12 à 13:32 · ± 5 m » était coupé après « · » ; la ligne passe sur deux lignes quand la police est grande (une seule à la taille normale, comme l'aperçu).
+3. Liste des positions : « km » partait seul à la ligne ; distance et précision ne se coupent plus (espace insécable).
+
+**À choisir** : rien ; aucune couleur nouvelle n'a été nécessaire.
+
+Les panneaux se dessinent dans l'écran pour les tests seulement (`LocalSheetsInPlace`, jamais mis par l'application).
