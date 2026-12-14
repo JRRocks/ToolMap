@@ -1872,4 +1872,4 @@ Restent sur Material, non pleins : le bouton à contour de la visionneuse (« Ou
 `OutlinedButton` à forme de pilule, sur fond noir) et le bouton texte de la section photo du groupe. La progression
 « Effacement… » est une boîte dessinée (couleurs `secondaryContainer` et `primary` du thème), pas un `Button`.
 
-Code prêt pour l'essai : boutons pleins par le thème (<commit>)
+Code prêt pour l'essai : boutons pleins par le thème (f22213d, CI 49394343846 verte)
