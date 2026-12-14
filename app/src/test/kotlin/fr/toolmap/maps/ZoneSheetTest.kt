@@ -29,6 +29,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import fr.toolmap.DarkLargeText
 import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.RangeLogic
 import fr.toolmap.core.sketch.SketchFill
@@ -264,6 +265,24 @@ class ZoneSheetTest {
         assertEquals(1, opened)
         rule.onNodeWithContentDescription("Retirer la condition Zone").performClick()
         assertEquals(listOf<ZoneCondition?>(null), zones)
+    }
+
+    /** Dark theme, text 1.3 times larger (the user's phone, 2026-12-14). */
+    @Test
+    @Config(qualifiers = "+night")
+    fun darkLargeCountries() {
+        DarkLargeText.largeText()
+        sheet(ZoneCondition(ZoneKind.COUNTRY, listOf("CHE")))
+        DarkLargeText.save(rule, "zone-pays")
+    }
+
+    /** Dark theme, text 1.3 times larger (the user's phone, 2026-12-14). */
+    @Test
+    @Config(qualifiers = "+night")
+    fun darkLargeMassifs() {
+        DarkLargeText.largeText()
+        sheet(ZoneCondition(ZoneKind.MASSIF, listOf("FR-03")))
+        DarkLargeText.save(rule, "zone-massif")
     }
 
     private companion object {

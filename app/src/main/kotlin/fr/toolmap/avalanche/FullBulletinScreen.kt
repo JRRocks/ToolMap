@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -134,7 +135,7 @@ private fun LevelsLine(summary: RiskSummary) {
     ) {
         for ((level, where) in levelRows(summary.split)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                LevelCase(level, on = true, Modifier.size(30.dp, 22.dp), 14.sp)
+                LevelCase(level, on = true, Modifier.sizeIn(minWidth = 30.dp, minHeight = 22.dp), 14.sp)
                 Text(
                     where,
                     fontSize = 15.sp,

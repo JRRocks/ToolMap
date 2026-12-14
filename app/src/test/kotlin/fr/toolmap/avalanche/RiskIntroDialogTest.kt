@@ -8,6 +8,7 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import fr.toolmap.DarkLargeText
 import fr.toolmap.ui.theme.ToolMapTheme
 import org.junit.Rule
 import org.junit.Test
@@ -80,5 +81,14 @@ class RiskIntroDialogTest {
         FileOutputStream(File(folder, "48-premiere-activation.png")).use {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
+    }
+
+    /** Dark theme, text 1.3 times larger (the user's phone, 2026-12-14). */
+    @Test
+    @Config(qualifiers = "w320dp-h914dp-night-xhdpi")
+    fun darkLargeIntro() {
+        DarkLargeText.largeText()
+        show()
+        DarkLargeText.save(rule, "premiere-activation", dialog = true)
     }
 }

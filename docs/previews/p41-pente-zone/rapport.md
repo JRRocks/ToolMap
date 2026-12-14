@@ -2850,5 +2850,67 @@ saison, 30 a, 31 a, le lien vers meteofrance.com.
 - Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
   erreur de version.
 
+
+## 63. Code, 2026-12-14 : thème sombre et texte agrandi à 1,3 (demande de la session principale)
+
+Le téléphone de l'utilisateur est en thème sombre, avec un texte plus grand que celui de l'émulateur. Les essais et les
+rendus étaient en thème clair (et en nuit rouge). Chaque écran de cette branche est maintenant rendu par le code en
+thème sombre, avec le texte 1,3 fois plus grand : nouveaux tests `darkLarge…` (qualificatif `night`, échelle de police
+1,3 par `DarkLargeText`, dialogues à 320 dp de large), rendus dans `<dossier>/sombre-13/` avec
+`-Ptoolmap.renders=<dossier>`. Planche de tous les écrans : `rendus/63-sombre-13-ecrans.png`.
+
+**Écrans vérifiés** (20) : bandeau de la couche de risque, bandeaux « Bulletin … expiré », « Pas de clé Météo-France »,
+« Pas de bulletin (hors saison) », bandeau « IGN Pentes · bulletin » ; feuille du bulletin, bulletin complet ; fiche
+de la couche de risque, fiche d'IGN Pentes (« Selon le bulletin ») ; panneau « Conditions d'affichage » avec Pente et
+Orientation, avec Neige du bulletin, avec Saison ; menu « Ajouter une condition » ; fenêtres « Pente du calque »,
+« Pente minimale », « Risque d'avalanche » (première activation), « Saison du calque » ; feuille « Zone du calque »,
+onglets Pays et Massif ; Réglages ▸ Avalanche.
+
+**Couleurs** : aucun fond clair écrit en dur sous un texte qui suit le thème, ni l'inverse. Les seules couleurs écrites
+en dur sont celles des cases des niveaux et des classes de pente d'IGN : leur fond et leur chiffre sont fixés tous les
+deux (encre #122027, blanc sur 4 et 5, et sur 40-45° et 45° et +). Elles se lisent de la même façon en clair et en
+sombre. Contrastes du thème sombre mesurés (WCAG) :
+- texte du bandeau sur son fond (`onSurface` sur `secondaryContainer`) : 7,5 ;
+- ligne grise de la source : 4,7 ;
+- action « Bulletin » : 5,6 ;
+- bandeau gris sans bulletin : 6,1 pour le texte gris, 7,3 pour l'action ;
+- « centre » brun (`tertiary`) : 10,0 ;
+- « Valable » des Réglages : 9,9.
+
+Tout est au-dessus de AA (4,5).
+
+**Corrigé** (coupé ou collé avec le texte à 1,3 ; `rendus/63-sombre-13-avant-apres.png`) :
+
+- **Chiffres des cases des niveaux** (bandeau, feuille du bulletin, bulletin complet) et **classes de pente d'IGN**
+  (« 30-35° »…) : coupés en haut et en bas. Leur taille (34 × 19 dp, 30 × 22 dp) est maintenant une taille minimale,
+  et la hauteur de ligne de leur chiffre est serrée (1,2 fois sa taille). À la taille normale, les cases gardent leur
+  taille ; le chiffre y est un peu mieux centré qu'avant (il était un peu bas). Avec un texte plus grand, la case
+  grandit au lieu de couper le chiffre.
+- **Titre des bandeaux** (« Risque d'avalanche · Mont-B… ») : le nom du massif était coupé. Le titre a maintenant deux
+  lignes au plus : une seule à la taille normale, comme l'aperçu.
+- **Bornes sous les barres du panneau** (« 0 mcentre 1854 m4800 m et + ») : les mots se touchaient. Le centre est au
+  milieu de la place laissée par les deux bornes, comme avant, avec 6 dp au moins de chaque côté. S'il ne tient pas,
+  il passe sur deux lignes (« centre / 1854 m »). Vu aussi : sur un écran de 360 dp, ces mots se touchaient déjà à la
+  taille normale (rendu `conditions-day`) ; ils passent maintenant sur deux lignes.
+
+**Vu, sans correction** :
+
+- « Saison du calque » à 320 dp avec le texte à 1,3 : les puces passent sur trois rangées, sans rien couper.
+- Feuille « Zone du calque » : la liste défile, la mention des contours reste visible.
+- Bandeau de la fiche (« Rando Hiver (modifié) · 1re carte » au lieu de « … · 1re carte sur 6 » à 1,3) : code commun
+  de la fiche (P34), pas de cette branche ; signalé à la session de la version d'essai.
+
+**À choisir** : rien. Aucune couleur nouvelle à décider.
+
+**Vérifié** :
+
+- 20 rendus en sombre et à 1,3 (`sombre-13`), regardés un par un.
+- Les rendus à la taille normale d'avant et d'après, comparés pixel à pixel. Seuls changent les chiffres des cases
+  (légèrement mieux centrés) et le centre des bornes (au même endroit, et sur deux lignes sur l'écran de 360 dp).
+- `RiskBannerTest`, `SlopesBannerTest`, `BulletinSheetTest`, `FullBulletinScreenTest`, `MapsPanelRenderTest`,
+  `SeasonDialogTest`, `BulletinLayersTest`, `RiskLayerSheetTest` verts.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
+  erreur de version.
+
 Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « Pente 22 » à « Pente 31 », retours de
-l'essai de 0.4.434 et de la version d'essai 0.4.1201 (commit de cette section).
+l'essai de 0.4.434 et de la version d'essai 0.4.1201, thème sombre et texte à 1,3 (commit de cette section).

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -109,7 +110,7 @@ fun BulletinSheet(
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     for ((level, where) in levelRows(summary.split)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            LevelCase(level, on = true, Modifier.size(30.dp, 22.dp), 14.sp)
+                            LevelCase(level, on = true, Modifier.sizeIn(minWidth = 30.dp, minHeight = 22.dp), 14.sp)
                             Text(
                                 where,
                                 fontSize = 17.sp,

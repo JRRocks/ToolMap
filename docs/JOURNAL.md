@@ -20,6 +20,22 @@
 
 ---
 
+## 2026-12-14 — Session de codage P41 pente — [P41.1.7, P41.1.3] Thème sombre et texte agrandi à 1,3 : chiffres des cases, titre des bandeaux, bornes des barres
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : vérifier chaque écran de la branche en thème sombre et avec le texte à 1,3, comme sur le téléphone de l'utilisateur (demande de la session principale), et corriger ce qui est coupé ou illisible.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - 20 écrans rendus par le code en sombre et à 1,3 (tests `darkLarge…`, `DarkLargeText`) ; aucun fond clair écrit en dur sous un texte qui suit le thème ; contrastes du thème sombre tous au-dessus de AA.
+  - Chiffres des cases des niveaux et classes de pente d'IGN : plus coupés (taille minimale, la case grandit avec le texte).
+  - Titre des bandeaux sur deux lignes au plus : le nom du massif n'est plus coupé.
+  - Bornes sous les barres du panneau : les mots ne se touchent plus, le centre passe sur deux lignes s'il le faut.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : rendus `rendus/63-sombre-13-ecrans.png` et `rendus/63-sombre-13-avant-apres.png` ; rendus à la taille normale comparés pixel à pixel ; `./gradlew check assembleDebug` : rapport § 63.
+- **Problèmes / dette technique** : bandeau commun de la fiche (P34) coupé à 1,3, hors de cette branche, signalé.
+- **Prochaine étape recommandée** : essai en thème sombre sur l'émulateur, texte agrandi.
+
+---
+
 ## 2026-12-14 — Session de codage P41 pente — [P41.2.4, P41.1.3] Essai de la version 0.4.1201 : puces de « Saison du calque » à 320 dp, menu « Ajouter une condition »
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : corriger les deux écarts relevés par la session principale sur l'émulateur, dans la version d'essai 0.4.1201.

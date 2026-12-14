@@ -25,6 +25,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import fr.toolmap.DarkLargeText
 import fr.toolmap.core.terrain.TerrainMask
 import fr.toolmap.core.terrain.TerrainPoint
 import fr.toolmap.map.LocationMode
@@ -107,6 +108,32 @@ class MapsPanelRenderTest {
         renderConditions(night = false, "slope-dialog-day", terrain = true, then = {
             rule.onNodeWithText("dès 35°").performClick()
         })
+
+    /** Dark theme, text 1.3 times larger (the user's phone, 2026-12-14): slope and aspect, the menu, the window. */
+    @Test
+    @Config(qualifiers = "w411dp-h914dp-night-xxhdpi")
+    fun darkLargeSlopeAspect() {
+        DarkLargeText.largeText()
+        renderConditions(night = true, "sombre-13-pente-orientation", terrain = true)
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h914dp-night-xxhdpi")
+    fun darkLargeAdd() {
+        DarkLargeText.largeText()
+        renderConditions(night = true, "sombre-13-ajout", zoomFrom = 13, then = {
+            rule.onNodeWithText("Ajouter une condition").performClick()
+        })
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h914dp-night-xxhdpi")
+    fun darkLargeSlopeDialog() {
+        DarkLargeText.largeText()
+        renderConditions(night = true, "sombre-13-pente-dialogue", terrain = true, then = {
+            rule.onNodeWithText("dès 35°").performClick()
+        })
+    }
 
     private fun folder(): File {
         val folder = System.getProperty("toolmap.renders").orEmpty()

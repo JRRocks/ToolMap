@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import fr.toolmap.DarkLargeText
 import fr.toolmap.core.avalanche.BulletinTargets
 import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.avalanche.RiskSummary
@@ -150,6 +151,15 @@ class SlopesBannerTest {
         val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
         File(folder).mkdirs()
         FileOutputStream(File(folder, "52-bandeau-ign.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** Dark theme, text 1.3 times larger (the user's phone, 2026-12-14). */
+    @Test
+    @Config(qualifiers = "+night")
+    fun darkLargeSlopes() {
+        DarkLargeText.largeText()
+        show(slopes, RiskBulletins.Centre(3, example))
+        DarkLargeText.save(rule, "bandeau-ign")
     }
 
     private companion object {

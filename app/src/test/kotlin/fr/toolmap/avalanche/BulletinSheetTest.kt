@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import fr.toolmap.DarkLargeText
 import fr.toolmap.core.avalanche.AvalancheBulletin
 import fr.toolmap.core.avalanche.BulletinDetails
 import fr.toolmap.core.avalanche.Risk
@@ -139,6 +140,15 @@ class BulletinSheetTest {
         val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
         File(folder).mkdirs()
         FileOutputStream(File(folder, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** Dark theme, text 1.3 times larger (the user's phone, 2026-12-14). */
+    @Test
+    @Config(qualifiers = "+night")
+    fun darkLargeSheet() {
+        DarkLargeText.largeText()
+        show(dark = true)
+        DarkLargeText.save(rule, "feuille-bulletin")
     }
 
     private companion object {
