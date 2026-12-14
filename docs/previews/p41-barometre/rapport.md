@@ -1357,3 +1357,10 @@ sans baromètre : c, interrupteur seul grisé ». Ce n'était pas ma recommandat
 - **Tests** : `SettingsScreenTest` (la ligne sans baromètre reste désactivée, sa raison affichée) inchangé et vert ;
   `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : vert en 5 min 19 s, 2 555 tests, 0 échec,
   119 ignorés ; 0.4.305 → **0.4.306**, moteur natif compris ; `CI=true ./gradlew help` vert.
+
+**CI** : run 49388474408 de 50dea634, vert en 31 min : compilation, tests, puis contrôle sur émulateur (API 34) :
+ToolMap lancé (APK de release, puis de debug), ni plantage ni ANR, moteur natif aux commandes ; `baro.sh` : 17 écrans
+du baromètre, l'alerte vérifiée, aucun avertissement. L'émulateur a un baromètre : la ligne sans baromètre ne s'y
+montre pas ; elle se vérifie par les rendus ci-dessus (image 16) et `SettingsScreenTest`.
+
+Code prêt pour l'essai : la ligne sans baromètre, variante C de Q9 (50dea634)
