@@ -1979,3 +1979,57 @@ Le changement de couleur n'a servi qu'à ce rendu ; le code garde #8F9A9E.
 
 Question pour l'utilisateur : bord du bouton de l'opérateur, garder #8F9A9E de l'aperçu (2,9 : 1) ou passer à #8B969A
 (3,0 : 1, à peine plus foncé) ? (`img/bord-operateur-avant-apres.png`)
+
+### 21.19 — 2026-12-14 : « Calculer ici » et « Télécharger » du réseau mobile (P41.12.6, commit `2df59f78`, 0.4.532)
+
+**Ce qui marche**
+- **Fiche du calque « Réseau mobile »** (aperçu 04-fiche-reseau-calculer-ici) : là où rien n'est dessiné au centre
+  (mode Auto sans carte de l'ARCEP ni calcul, ou mode Calculé sans calcul), l'encart « Réseau pas encore calculé
+  ici » s'affiche sous l'état du calque. Il donne le poids des altitudes (« ≈ 5,3 Mo » pour l'écran de Chamonix :
+  37 tuiles, 1 au zoom 12 et 36 au zoom 11) et propose « Calculer ici ». La ligne « Réseau affiché » dit « Auto · pas
+  encore calculé ici · … ». Rendus : `img/code-04-fiche-reseau-calculer-ici.png`,
+  `img/sombre-04-fiche-reseau-calculer-ici.png`.
+- **Calcul** : il tourne en arrière-plan sur l'écran, avec le fichier des antennes (téléchargé d'abord s'il manque).
+  Les altitudes sont demandées comme pour une zone et ne sont pas écrites dans le cache des tuiles : elles ne restent
+  qu'en mémoire (« effacées après le calcul »). Une altitude déjà enregistrée avec une zone est lue sur place. Une fois
+  fini, la carte redessine le calque et la fiche dit « calculé ici ».
+- **Panneau « Réseau affiché » en mode Carte ARCEP** (aperçu 04-reseau-affiche-arcep) : sans carte ici, l'encart
+  « Pas de carte de l'ARCEP ici » s'affiche sous la légende et au-dessus de la source. Il dit « Elle s'enregistre avec
+  les zones hors ligne ; pour cet écran : 1 tuile, ≈ 40 Ko. » et propose « Télécharger ». Le poids est celui des
+  tuiles qui manquent, lu dans l'index ; avant l'index, 40 Ko par tuile. Une région sans carte de l'ARCEP n'a pas
+  d'encart. Rendus : `img/code-04-reseau-affiche-arcep.png`, `img/sombre-04-reseau-affiche-arcep.png`.
+- **Hors ligne** : « Calculer ici » et « Télécharger » sont grisés (spec § 3.5 ; état non dessiné dans les aperçus,
+  rendu : `img/code-04-fiche-reseau-hors-ligne.png`).
+- **En thème sombre**, l'encart prend le sable sombre des alertes du partage (texte #FAC775 sur #3D2E00).
+
+**Ajout hors aperçu, à valider** : pendant le calcul, une barre d'avancement sous le texte (tuiles faites sur le
+total) ; « Calculer ici » attend, grisé (`img/code-04-calcul-en-cours.png`). Sans elle, rien ne dirait que le calcul
+tourne. Recommandation : la garder.
+
+**Comment c'est vérifié** : `CoverageScanTest` (37 tuiles et 5,3 Mo pour l'écran de Chamonix, à ± 20 %) ;
+`ArcepFilesTest` (poids avant l'index, octets exacts ensuite, 0 une fois téléchargé) ; `DemReliefSamplerTest` (une
+altitude enregistrée est lue sur place, les autres partent sans être écrites) ; `NetworkNoticeTest` (fiche, hors
+ligne, mode ARCEP, calcul en cours, clair et sombre). `./gradlew check assembleDebug` vert.
+
+**Ce qui reste de P41.12.6** : ligne « Données » d'« Enregistrer une zone », étape « Calcul du réseau mobile » des
+Téléchargements, ligne « Données ouvertes » de « Stockage », « Mettre à jour » et âge des données (3 et 6 mois), et
+« Calculer ici » au point central (avec P41.12.8). Le temps du calcul sur un téléphone reste à mesurer sur l'émulateur.
+
+### 21.20 — 2026-12-14 : points 11 et 12 de la version d'essai (commit `5cc79269`, 0.4.533)
+
+Relevés par la session de la version d'essai (rapport `p41-integration`, § 5), transmis par la session maître.
+- **Point 9, « Carte AR… » à 130 %** : déjà corrigé par `95d2e200` (libellé sur deux lignes). Rien de plus.
+- **Point 11, « Zones affichées » à 130 %** : « Vibration et son : Réglages ▸ Alertes » arrivait contre
+  l'interrupteur. Un écart de 16 dp sépare maintenant le texte de l'interrupteur, comme dans l'aperçu ; de même pour
+  « Antennes sur la carte » de « Réseau affiché ». Rendu : `img/sombre-08-zones-affichees-ecart.png`.
+- **Point 12, « Légende » sous un panneau de calque** : la légende se cache tant que « Réseau affiché » ou « Zones
+  affichées » est ouvert, et revient à leur fermeture, comme pour « Conditions d'affichage ». La place des panneaux ne
+  change pas.
+
+**Comment c'est vérifié** : `DarkScreensRenderTest` ; `./gradlew check assembleDebug` vert. Le point 12 se voit sur
+l'émulateur : ouvrir « Légende », puis « Réseau affiché » depuis la fiche du calque, puis le fermer.
+
+Code prêt pour l'essai : P41.12.6 « Calculer ici » et « Télécharger », points 11 et 12 de la version d'essai (`2df59f78`, `5cc79269`)
+
+Question pour l'utilisateur : pendant « Calculer ici », garder la barre d'avancement sous le texte de l'encart
+(`img/code-04-calcul-en-cours.png`, recommandé) ou ne rien montrer d'autre que le bouton grisé ?
