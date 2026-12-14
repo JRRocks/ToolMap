@@ -685,6 +685,47 @@
 - **Problèmes / dette technique** : texte « réglages changés » de la fenêtre « Mettre à jour le favori » suivant le modèle de « couleurs changées », sans aperçu (question dans le rapport) ; la fiche du calque n'a pas encore sa ligne « Réseau affiché » / « Zones affichées » (P41.12.5, P41.13.2) ; l'impression refuse encore un niveau sans serveur (P41.12.5).
 - **Prochaine étape recommandée** : P41.13.1 (client Biodiv'Sports et `datasets/quietude.db`), puis P41.13.2 (dessin et fiches des zones).
 
+## 2026-12-14 — Session de codage P41 pente — [P41.2.4, P41.1.3] Essai de la version 0.4.1201 : puces de « Saison du calque » à 320 dp, menu « Ajouter une condition »
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : corriger les deux écarts relevés par la session principale sur l'émulateur, dans la version d'essai 0.4.1201.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - « Saison du calque » : sur un téléphone, le dialogue fait 320 dp ; « Toute l'année » passait seule sur une troisième ligne. Les puces sont maintenant faites comme l'aperçu (12 dp de chaque côté du texte au lieu de 16) : deux rangées, comme l'aperçu `14-saison`.
+  - Le menu « Ajouter une condition » s'ouvre à 16 dp du bord, comme l'aperçu `02-A-ajout` (il était à 8 dp).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `SeasonDialogTest` 6/0, avec un test rendu à 320 dp ; comparaisons `rendus/62-saison-320.png` et `rendus/62-menu-ajout.png` ; `./gradlew check assembleDebug` vert (2 618 tests, 0 échec), rapport § 62.
+- **Problèmes / dette technique** : le rendu du § 59 avait vérifié les puces à 411 dp (le dialogue de Robolectric prend toute la largeur) ; les rendus de dialogue se font maintenant aussi à 320 dp.
+- **Prochaine étape recommandée** : nouvel essai sur l'émulateur.
+
+---
+
+## 2026-12-14 — Session de codage P41 pente — [P41.1.7] CI de 028e44c : Maven Central refuse Robolectric (HTTP 429)
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : comprendre le run rouge de 028e44c (run 49322368647) et le noter.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** : cause trouvée dans le journal du job. 20 classes de tests Robolectric échouent au téléchargement de `android-all-instrumented` : Maven Central répond HTTP 429, sans cache Robolectric, pendant que sept branches lancent leur CI. Aucune erreur de code (commit de documentation seule, build local vert). Note et piste de correction dans `ci.yml`, hors de cette session, au rapport § 61.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew check assembleDebug` vert en local, `CI=true ./gradlew help` sans erreur de version ; la CI de ce commit refait le run.
+- **Problèmes / dette technique** : cache Robolectric de la CI absent quand plusieurs branches tournent ensemble (à voir par la session principale).
+- **Prochaine étape recommandée** : écarts du mode nuit rouge relevés par la session principale.
+
+---
+
+## 2026-12-14 — Session de codage P41 pente — [P41.1.7] Retours de la version d'essai 0.4.1200 : légende, Nouveautés
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : suivre les trois points de la session principale sur la version d'essai qui réunit les branches P41.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - Plan : P41.1.7.4.3 ne promet plus le bandeau caché derrière la pastille « Légende ». Cette pastille n'existe pas dans cette branche ; la session de la version d'essai code ce lien et les sections de la légende.
+  - Rapport § 61 : les quatre lignes « Nouveautés » des changements visibles, au format de `docs/specs/app-update.md` § 3.5 ; le fichier `nouveautes.md` n'est pas créé ici.
+  - Mode nuit rouge des dialogues : la session principale compare sur l'émulateur, rien à faire en attendant.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : aucun code changé ; `./gradlew check assembleDebug` vert, `CI=true ./gradlew help` sans erreur de version.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : écarts du mode nuit rouge relevés par la session principale sur l'émulateur.
+
+---
+
 ## 2026-12-14 — Session de codage P41 pente — [P41.1.7, P41.2.2] Réponses de la septième page de choix (Pente 23 à 31)
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : appliquer les réponses de l'utilisateur aux questions Pente 23 à 31, transmises par la session principale.

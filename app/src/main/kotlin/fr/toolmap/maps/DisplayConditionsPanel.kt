@@ -40,6 +40,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.toolmap.R
@@ -564,7 +565,8 @@ private fun AddCondition(
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.cond_add))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        // The menu opens 16 dp from the edge, as in the preview: the button sits 8 dp in, the menu 8 dp further.
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, offset = DpOffset(8.dp, 0.dp)) {
             if (slope) {
                 AddItem(
                     title = stringResource(R.string.cond_section_slope),

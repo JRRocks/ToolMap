@@ -2780,5 +2780,75 @@ Détail réponse par réponse : `questions.md`, « Vos réponses du 2026-12-14 �
 - Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
   erreur de version.
 
+
+## 61. 2026-12-14 : retours de la version d'essai 0.4.1200 (session principale)
+
+- **Légende** : la pastille « Légende » n'existe pas dans cette branche. Le bandeau caché derrière elle, et les sections
+  « Risque d'avalanche » et « Ombre du soleil » de la légende, sont codés par la session de la version d'essai, où les
+  branches se rejoignent. Rien n'est codé ici. Le critère de P41.1.7.4.3 dans le plan le dit maintenant, comme la
+  ligne de P41.1.7.
+- **Mode nuit rouge** : dans la version d'essai, les dialogues et menus de cette branche passent par les enveloppes
+  du mode nuit rouge. La session principale les comparera aux aperçus sur l'émulateur et donnera les écarts.
+
+### Nouveautés
+
+Lignes pour `app/src/main/assets/nouveautes.md` (format de `docs/specs/app-update.md` § 3.5, branche
+`claude/eager-fermi-sh7zkz`). Le fichier n'est pas créé dans cette branche : la version d'essai réunit les lignes.
+
+```markdown
+## 2026-12-14
+- 🗺️ Risque d'avalanche sur la carte : à activer dans Réglages ▸ Avalanche
+- 🗺️ Conditions d'affichage : pente, versant, pays, massif ou saison
+- 🗺️ IGN Pentes et SnowBase Map peuvent suivre le bulletin d'avalanche
+- 🗺️ « Rando Hiver » suit le bulletin, une fois les bulletins activés
+```
+
+Quatre lignes, la limite d'une date. Tout porte sur les cartes et calques, donc 🗺️ partout. Chaque ligne fait
+70 caractères au plus, sans ponctuation finale. La couche et les bulletins sont éteints au départ, d'où « à activer »
+et « une fois les bulletins activés ».
+
+Aucun code changé dans cette section.
+
+**CI du commit 028e44c (run 49322368647) : rouge sans erreur de code.** 20 classes de tests Robolectric de `:data`
+échouent avant leur premier test. Robolectric télécharge `android-all-instrumented` (15-robolectric-13954326-i7) et
+Maven Central répond « HTTP 429 » (trop de demandes). Le cache Robolectric du run était absent (« Cache not found »),
+et sept branches lançaient leur CI dans les mêmes minutes. Le commit ne change que la documentation, et le build local
+est vert. La correction serait dans `.github/workflows/ci.yml` (cache partagé, ou téléchargement repris après un 429),
+hors des dossiers de cette session : **à voir par la session principale**. Le run suivant (commit de cette note)
+refait la CI.
+
+
+## 62. Code, 2026-12-14 : essai de la version 0.4.1201 sur l'émulateur (session principale)
+
+Conforme à l'essai de la session principale : 24 a, 27 a (« Pas de clé Météo-France », « Réglages » vers l'onglet
+Avalanche), 28 a, 29 a, couleurs de 20 b ; avec le bulletin d'essai : chiffres des massifs, feuille du bulletin et son
+lien dans le cadre gris, « Selon le bulletin » d'IGN Pentes, « Neige du bulletin ». Non essayé : 25 b, 26 a, hors
+saison, 30 a, 31 a, le lien vers meteofrance.com.
+
+**Corrigé** :
+
+- **« Saison du calque » à 320 dp** : sur le téléphone, le dialogue fait 320 dp de large, et « Toute l'année » passait
+  seule sur une troisième ligne. Le § 59 le donnait pour corrigé, mais son rendu faisait 411 dp de large (Robolectric
+  donne au dialogue toute la largeur de l'écran). La puce de Material (`FilterChip`) a 16 dp de chaque côté du texte ;
+  l'aperçu, 12 dp. Les puces sont maintenant faites comme l'aperçu : 32 dp de haut, 12 dp de chaque côté, coins de
+  8 dp, lettres sans espacement ajouté, contour gris, fond `secondaryContainer` pour la puce choisie. Rendu à 320 dp :
+  « Hiver » « Été », puis « Saison des bulletins » « Toute l'année », comme l'aperçu (`rendus/62-saison-320.png`,
+  l'aperçu et le code à la même échelle).
+  **Écart, sans question** : 16 dp entre les contours des deux rangées, contre 8 dp dans l'aperçu. Chaque puce garde
+  sa zone de toucher de 48 dp (règle d'accessibilité de Material), et les deux rangées se touchent déjà.
+- **Menu « Ajouter une condition »** : il s'ouvre maintenant à 16 dp du bord, comme l'aperçu, au lieu de 8 dp. Le
+  bouton est à 8 dp du bord, et le menu est décalé de 8 dp de plus (`rendus/62-menu-ajout.png`, trait rouge à 16 dp).
+- **Calendrier « Du » / « Au » en mode nuit rouge** : rien à faire dans cette branche ; la session de la version
+  d'essai l'enveloppe.
+
+**Vérifié** :
+
+- `SeasonDialogTest` (6/0) : nouveau test, rendu par le code à 320 dp de large (qualificatif `w320dp`) : « Hiver » et
+  « Été » sur une même rangée, « Saison des bulletins » et « Toute l'année » sur la suivante ; les tests qui
+  choisissent une puce passent toujours (puce choisie, Été puis OK, Toute l'année).
+- `MapsPanelRenderTest.addConditionDay` : rendu du menu ouvert, bord du menu à 16 dp.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
+  erreur de version.
+
 Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « Pente 22 » à « Pente 31 », retours de
-l'essai de 0.4.434 (commit de cette section).
+l'essai de 0.4.434 et de la version d'essai 0.4.1201 (commit de cette section).
