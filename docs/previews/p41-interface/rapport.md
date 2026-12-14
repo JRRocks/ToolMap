@@ -1912,3 +1912,67 @@ garde contre le cas le plus courant, pas une preuve de contraste. Je peux l'écr
 - CI « CI » de edabc4e (49381759175) : verte, contrôle sur l'émulateur compris.
 
 Code prêt pour l'essai : thème sombre et police à 1,3 (« Changer » de la liste des pays, chiffre des pastilles, noms des tuiles du menu) ; aucune couleur changée, rien à choisir (edabc4e)
+
+## 33. Garde contre les fonds clairs écrits en dur (2026-12-14)
+
+Demande de la session maître, en réponse au § 32.4 : écrire la garde, avec sa liste d'exceptions et sa limite, puis la
+passer sur la version d'essai sans rien y committer. C'est un outil de vérification : rien ne change à l'écran.
+
+### 33.1 Le test
+
+`LightBackgroundsTest` (`core/src/test/kotlin/fr/toolmap/core/night/`), sur le modèle de `WindowWrappersTest`, lit le
+code de l'application hors de `ui/theme`. Il relève :
+
+- les couleurs claires écrites en dur, si leur luminance relative (WCAG) dépasse 0,5, c'est-à-dire plus clair que
+  #BDBDBD ;
+  - `Color(0xAARRGGBB)` ;
+  - `Color.White`, `LightGray`, `Yellow` et `Cyan` ;
+  - les constantes `val Nom = Color(…)` de tous les fichiers (nom à majuscule), puisque d'autres branches nomment leurs
+    couleurs ;
+- employées comme fond : `.background(…)`, `containerColor = …` ou le `color = …` d'une `Surface(…)`.
+
+Il laisse passer :
+
+- les voiles : un alpha sous un demi, ou un `.copy(alpha = …)` dont l'alpha n'est pas un nombre d'au moins un demi ;
+- `Color(0xRRGGBB)` à six chiffres, d'alpha nul dans Compose ;
+- les exceptions voulues, chacune avec sa raison :
+  - les points blancs de la carte (`OperationComponents.kt`, `RouteControls.kt`) et l'anneau blanc du point
+    d'enregistrement (`RecordingPanel.kt`) : rien n'y est écrit ;
+  - le QR code (`ShareComponents.kt`) : noir sur blanc dans tous les thèmes, sinon un appareil photo ne le lit pas ;
+  - le papier de la vignette d'un croquis (`SketchPanel.kt`, `THUMB_PAPER`) : traits de leurs propres couleurs, sans
+    texte.
+
+Sa limite, écrite dans le test : il ne voit ni une couleur calculée (`lerp`, paramètre, fonction, `Color(CONSTANTE_INT)`),
+ni un fond dessiné sur un `Canvas`, ni la couleur du texte posé sur le fond. Un fond clair sous un texte de couleur fixe
+sombre est juste, et seule la liste des exceptions le dit. Le test garde le cas le plus courant ; il ne prouve pas un
+contraste.
+
+Sur cette branche, il passe vert.
+
+### 33.2 Ce qu'il relève sur la version d'essai
+
+Branche `claude/determined-bell-eysbyw`, commit e9bfd7e9 (0.4.1205). Le test a été copié dans une copie de travail à
+part et passé là, puis la copie a été supprimée : rien n'a été committé ni poussé sur cette branche.
+
+| Fichier : ligne | Couleur | Emploi | Thème sombre | Branche d'origine probable |
+|---|---|---|---|---|
+| `relief/ReliefPanel.kt:328` | `Color(0xFFD4EEEC)` | fond de la pastille de durée de la fiche du point (« Soleil et vue »), sous un texte `toolMap.onTile` | **illisible** : #CDEBF3 sur #D4EEEC, 1,03:1 | P41.4.5 / P41.5.3, outil « Soleil et vue » |
+| `relief/ReliefPanel.kt:676` | `Color(0xFFDDF1EF)` | fond de la carte du verdict « visible » (onglet Ligne de vue), sous des textes de la couleur du contenu | **illisible** : #DDE7EA sur #DDF1EF, 1,07:1 | même session |
+| `relief/ReliefPanel.kt:676` | `Color(0xFFFBE5E3)` | fond de la même carte, verdict « caché » | **illisible** : #DDE7EA sur #FBE5E3, 1,04:1 | même session |
+| `tracks/TracksScreen.kt:1363` | `Color.White` | anneau blanc de la pastille « photos » d'une icône de waypoint, sans texte | juste : exception à ajouter | P41.14.5, photos des waypoints |
+| `photos/PhotoViewer.kt:197` | `Color.White` | point de la page en cours, sous la visionneuse, sans texte | juste : exception à ajouter | P41.14.2, photos des waypoints |
+
+Pour les trois premiers, les couleurs du texte viennent de `Theme.kt` (`onTile` sombre #CDEBF3 ; `onSurface` sombre
+#DDE7EA). En thème clair, les mêmes fonds sont lisibles : c'est le cas que la session maître a vu sur le téléphone de
+l'utilisateur. La correction revient à la session de « Soleil et vue » : couleur du thème, ou deux couleurs par thème
+avec un aperçu si c'est un vrai choix.
+
+### 33.3 Vérifications
+
+- `LightBackgroundsTest` : vert sur cette branche. Son test du détecteur couvre un fond clair, `Color.White`,
+  `containerColor`, une `Surface` sur plusieurs lignes, un `if`, une constante, le thème, les voiles et les couleurs
+  sombres.
+- Sur la version d'essai (e9bfd7e9) : 5 relevés, ci-dessus. Je les ai vérifiés à la main dans le code, contrastes
+  calculés.
+- `docs/specs/red-night-mode.md` § 3.4 : le sélecteur de photos et l'appareil photo des waypoints sont ajoutés aux écrans
+  du système qui restent hors du rouge (f3d6aa0).

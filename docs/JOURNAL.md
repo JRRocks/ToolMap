@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-14 — Session code P41 interface (9) — [P41.17] Garde contre les fonds clairs écrits en dur
+- **Branche / commit** : `claude/amazing-wright-zbaqpk` (suite des entrées précédentes) ; `.conception-privee` gardé.
+- **Objectif** : demande de la session maître (réponse au § 32.4 du rapport) : un test de source qui refuse un fond clair écrit en dur hors de `ui/theme`, avec sa liste d'exceptions et sa limite ; le passer aussi sur la version d'essai sans rien y committer.
+- **Agent** : Claude (session cloud de codage lancée par la session maître).
+- **Copies** : 0.4.1008 et suivantes sur la branche de session, seule copie en avance.
+- **Réalisé** :
+  - `LightBackgroundsTest` (`:core`, à côté de `WindowWrappersTest`) : couleurs `Color(0xAARRGGBB)`, couleurs nommées claires de Compose et constantes `val Nom = Color(…)` de tous les fichiers, de luminance relative au-dessus de 0,5, employées en `.background(…)`, `containerColor =` ou `color =` d'une `Surface` ; voiles (alpha sous un demi) laissés ; exceptions voulues listées avec leur raison (points blancs de la carte, anneau de l'enregistrement, QR code, papier des croquis) ; limite écrite dans le test.
+  - Passé sur la version d'essai (`claude/determined-bell-eysbyw`, e9bfd7e9, dans un dossier à part, rien de committé) : 5 relevés, dont 3 illisibles en thème sombre (outil « Soleil et vue »), liste dans le rapport § 33.
+  - `docs/specs/red-night-mode.md` § 3.4 : sélecteur de photos et appareil photo hors du rouge (demande de la session maître).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : voir le rapport (`docs/previews/p41-interface/rapport.md`, § 33).
+- **Problèmes / dette technique** : aucun nouveau sur cette branche.
+- **Prochaine étape recommandée** : la session maître transmet les relevés de la version d'essai aux sessions concernées ; la version d'essai reprend `LightBackgroundsTest`.
+
 ## 2026-12-14 — Session code P41 interface (8) — [P41.16][P41.17] Thème sombre et texte à 1,3 : « Changer », pastilles, noms des tuiles
 - **Branche / commit** : `claude/amazing-wright-zbaqpk` (suite des entrées précédentes) ; `.conception-privee` gardé.
 - **Objectif** : demande de la session maître : le téléphone de l'utilisateur est en thème sombre ; rendre chaque écran de cette branche en thème sombre et à une police de 1,3, corriger ce qui est illisible ou coupé.
