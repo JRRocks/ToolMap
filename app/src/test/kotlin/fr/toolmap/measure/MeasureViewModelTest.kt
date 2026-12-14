@@ -155,6 +155,7 @@ class MeasureViewModelTest {
         vm.addAt(45.002, 6.0)
         vm.save(ItemKind.TRACK, "Passage")
         waitFor("track stored") { repo.library.first().tracks.size == 1 }
+        waitFor("tool closed") { !vm.ui.value.active }
         val track = runBlocking { repo.library.first().tracks.single() }
         assertEquals("Passage", track.name)
         assertEquals(2, track.pointCount)

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>P41 baromètre · thème sombre et police 1,3 : la ligne grisée sans baromètre</title>
+<style>
+body{font-family:Roboto,"Segoe UI",sans-serif;background:#ECF0F2;color:#122027;margin:24px;max-width:1300px}
+h1{font-size:22px}h2{font-size:18px;margin-top:28px}
+img{width:100%;border:1px solid #9FB1B8;border-radius:8px}
+table{border-collapse:collapse;margin-top:12px}td,th{border:1px solid #B7C6CC;padding:6px 10px;text-align:left}
+th{background:#E2ECEF}.ko{color:#B3261E;font-weight:600}.ok{color:#0B5B57;font-weight:600}
+</style>
+</head>
+<body>
+<h1>Réglages ▸ Alertes, téléphone sans baromètre : la ligne grisée (aperçu 13)</h1>
+<p>Rendus de l'application (Robolectric, 411 × 914 dp), retouchés seulement pour B et C : l'opacité de 38 % est
+retirée des parties dites lisibles, au pixel près (même texte, même place, mêmes couleurs du thème). En haut le thème
+clair à la taille de police normale, en bas le thème sombre à une échelle de police de 1,3.</p>
+<img src="img/15-sombre-ligne-grisee.png" alt="Trois variantes de la ligne grisée, en clair et en sombre">
+<h2>Contrastes mesurés sur les rendus (AA : 4,5:1 pour ce texte)</h2>
+<table>
+<tr><th></th><th>Titre, clair</th><th>Explication, clair</th><th>Titre, sombre</th><th>Explication, sombre</th></tr>
+<tr><td>A · actuel (aperçu 13 validé) : toute la ligne à 38 %</td><td class="ko">2,35:1</td><td class="ko">2,35:1</td><td class="ko">3,00:1</td><td class="ko">2,31:1</td></tr>
+<tr><td>B · recommandé : titre, icône et interrupteur à 38 %, l'explication en couleur normale</td><td>2,35:1 (inactif)</td><td class="ok">6,47:1</td><td>3,00:1 (inactif)</td><td class="ok">7,98:1</td></tr>
+<tr><td>C : seul l'interrupteur à 38 %</td><td class="ok">16,79:1</td><td class="ok">6,47:1</td><td class="ok">12,76:1</td><td class="ok">7,98:1</td></tr>
+</table>
+<p>Les règles d'accessibilité (WCAG 1.4.3) ne demandent pas de contraste au texte d'une commande inactive : A est
+permis, mais l'explication, la seule chose que la ligne apprend, y est à peine lisible en plein jour comme de nuit.
+B garde l'aspect « inactif » de Material 3 (titre et interrupteur grisés) et rend la raison lisible. C se lit le mieux
+mais la ligne ressemble à un réglage actif dont seul l'interrupteur serait bloqué.</p>
+</body>
+</html>

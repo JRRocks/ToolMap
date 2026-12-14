@@ -1140,18 +1140,227 @@ quels.
 
 ### 20.4 Ce qui est poussé
 
-- **Les scripts** (commit `[P41.3.7]`, sans changement de version : les scripts ne sont pas dans l'APK) : `baro.sh`,
-  `smoke.sh`, `operation-screens.sh`.
-- **Le baromètre** (commit `[P41.3.2]`, 0.4.304) : `WeatherBarometer` (le premier point après la reprise de l'écoute),
-  `WeatherBarometerStartTest`, les tests adaptés, la spec, le journal, le plan et ce rapport.
+- **Les scripts** (2dd880f, `[P41.3.7]`, sans changement de version : les scripts ne sont pas dans l'APK) :
+  `baro.sh`, `smoke.sh`, `operation-screens.sh`.
+- **Le baromètre** (18f47ff, `[P41.3.2]`, 0.4.304) : `WeatherBarometer` (le premier point après la reprise de
+  l'écoute), `WeatherBarometerStartTest`, les tests adaptés, la spec, le journal, le plan et ce rapport.
 - **Tests** : ceux du baromètre de `:core`, `:data` et `:app` sont verts (`:core` 85 dont `WeatherBarometerStartTest`
   5 et `WeatherBarometerPauseTest` 10, `:data` 47 dont `WeatherServiceTest` 9, `:app` 42) ; build complet
   (`./gradlew check assembleDebug`) vert : 2 540 tests, 0 échec, 105 ignorés ; 0.4.303 → 0.4.304, moteur natif
   compris ; `CI=true ./gradlew help` vert.
+
+**CI** : run 49056327128 de 18f47ff, vert en 31 min : compilation, tests, puis contrôle sur émulateur (API 34) :
+ToolMap lancé (APK de release, puis de debug), ni plantage ni ANR, moteur natif aux commandes ; `baro.sh` : 17 écrans
+du baromètre pris, l'alerte vérifiée, aucun avertissement. Avant l'histoire, `weather status` donne 2 points,
+`state=rest`, `level=1016.79`, comme au run de 03ecd3b ; le premier 4 min après le lancement de l'APK de debug (au
+run de 03ecd3b : 1 min 30 après) : il attend que l'état soit connu. « Opération, bout en bout » (run 49056327139) :
+vert, 101 écrans. L'APK de debug 0.4.304 est l'artefact `toolmap-debug-apk` du run 49056327128 (aucune release :
+`.conception-privee`).
 
 **À essayer sur l'émulateur du poste** : baromètre virtuel constant (875,50 hPa), position constante (1200 m, toutes
 les 2 s), téléphone immobile, même après un état pris ailleurs : le premier point 3 min après la première position,
 « au repos » (`state=rest`), aucun point « en marche » ; `level=` ne bouge pas de plus de 0,1 hPa en 10 min. Puis
 `bash tools/emulator/baro.sh` sous Git Bash, et le § 18.3.
 
-En attente de la CI : les deux corrections du § 20
+Code prêt pour l'essai : les deux corrections du § 20 (18f47ff)
+
+## 21. Essai de 18f47ff par la session principale (2026-12-13) : conforme
+
+### 21.1 Résultats
+
+- **Conforme**, sur l'émulateur du poste, 18f47ff (0.4.304) : `smoke.sh` passe en entier sous Git Bash (§ 20.3).
+  Avec un étalonnage venu d'ailleurs (1016,78 hPa), le premier point vient environ 3 min après la reprise, au repos,
+  à 1004,76 hPa ; `level=` reste immobile tant que le capteur et la position sont constants ; il baisse de 0,26 hPa
+  après une baisse lue du capteur de 0,25 hPa, et les points d'environ 0,3 hPa. Ni point « en marche », ni point
+  avant la première position, ni plantage, ni ANR. La bulle et la notification sont conformes aux aperçus.
+- **Un écart, sans gravité** : `baro.sh` a pris 15 écrans du baromètre sur le poste, sans avertissement, contre 17 sur
+  la CI (§ 20.4).
+- **Reste** : l'essai sur un vrai téléphone (P41.3.8).
+
+### 21.2 15 écrans au lieu de 17 : d'où vient l'écart
+
+Ce n'est un défaut ni de ToolMap ni du compte. Deux captures ne se prennent que sur un écran court, quand la première
+capture ne montre pas tout : `06-barometre-24h-bas.png` quand « Seuil d'alerte » n'est pas sur la première capture de
+l'écran « Baromètre », `12-reglages-alertes-bas.png` quand « Mesurer aussi GPS éteint » n'est pas sur celle de
+Réglages ▸ Alertes. L'émulateur de la CI a un écran de 320 × 640 dp : il faut les deux, d'où 17. Celui du poste a
+411 × 914 dp, comme les aperçus : tout tient sans défiler, d'où 15. C'était annoncé au § 18.4 (« sur la CI : 17
+captures désormais ; sur un écran comme celui des aperçus : 15 ») ; l'essai à blanc du § 18, avec un faux `adb` et un
+écran de 1080 × 2400 px à 420 dpi, en prenait aussi 15.
+
+Un défaut du script empêchait pourtant de le prouver par le seul compte : l'écran « 3 jours » de nuit
+(`09-barometre-3-jours-nuit.png`) manquait sans avertissement quand l'appui sur « 3 jours » échouait. « 15 écrans,
+0 avertissement » pouvait donc aussi vouloir dire un bas d'écran pris et cet écran-là manquant. Corrigé dans
+`tools/emulator/baro.sh` seulement (`[skip ci]`) :
+
+- « 3 jours » introuvable de nuit : un avertissement, comme pour les autres écrans qui peuvent manquer (07, 10) ;
+- le résultat nomme les bas d'écran qui n'ont pas servi : « OK: 15 screens of the barometer taken in barometer/ (not
+  needed, the screen shows it all: 06-barometre-24h-bas 12-reglages-alertes-bas), the alert checked (0 warnings). »
+
+Vérifié : `bash -n` ; essai à blanc avec le faux `adb` du § 18 : écran de 1080 × 2400 px, 15 écrans et les deux bas
+d'écran nommés ; écran court, 16 écrans et un nommé (ce faux `adb` montre tout Réglages ▸ Alertes après un
+défilement) ; « 3 jours » retiré de la fenêtre de nuit, 14 écrans et un avertissement. La CI fera tourner le script à
+la prochaine poussée de code.
+
+Pour le vérifier sur le poste sans rien relancer : le dossier `barometer/` du dernier `smoke.sh` n'a ni
+`06-barometre-24h-bas.png` ni `12-reglages-alertes-bas.png`, et il a `09-barometre-3-jours-nuit.png`.
+
+### 21.3 Statut
+
+P41.3.5, P41.3.6 et P41.3.7 passent à ✅ dans `docs/PLAN.md` : leurs critères sont tenus (§ 18.4, § 18.5, § 19.1,
+§ 20, ci-dessus) ; P41.3.2 l'était déjà, avec ses corrections (§ 19.4, § 20.2). Ce qui reste (l'écran verrouillé, le
+son, la vibration ressentie, le coût de la veille sur deux nuits) se fait sur un téléphone (P41.3.8), avec l'APK de
+debug de 18f47ff (0.4.304) : l'artefact `toolmap-debug-apk` du run 49056327128 tant qu'il existe (chaque run de CI,
+de toute branche, efface les plus anciens), sinon un build de la branche à 18f47ff.
+
+Code prêt pour l'essai : P41.3.8 sur téléphone, avec l'APK de debug de 18f47ff (0.4.304)
+
+## 22. Version d'essai 0.4.1200 : numéro de notification et « Nouveautés » (2026-12-14)
+
+La session principale a réuni les neuf branches P41 dans une version d'essai (0.4.1200, cette branche à 18f47ff) et
+relevé deux points.
+
+### 22.1 Numéro de la notification
+
+Dans la version d'essai, la baisse de pression et l'heure de demi-tour de la sortie prenaient le même numéro de
+notification, 4302 : l'une aurait remplacé l'autre (corrigé là-bas). Dans cette branche, la notification de baisse
+passe sous **l'étiquette `fr.toolmap.pressure`, numéro 5302**. Android distingue une notification par son étiquette et
+son numéro : sous une étiquette à elle, aucune notification d'une autre fonction ne peut la remplacer, quel que soit
+son numéro, ni elle en remplacer une autre. Le numéro 5302 est en plus hors de toutes les plages relevées dans les
+branches : 4100 (notification des services), 4200 à 4455 (SOS), 4300 à 4312 (alertes de la trace, de la sortie, du
+partage), 4400 à 4655 (proximité), 4700 à 4955, 0x7031 à 0x7033 (mises à jour). Ce qui suit : `clearPressureDrop`
+(« Compris »), `weather status` (outil de debug) et `baro.sh`. Aucun texte ni écran ne change. Test ajouté
+(`AndroidAlertNotifierTest`) : une baisse, une arrivée et deux notifications d'une autre fonction sous 5302 et 4302,
+sans étiquette, restent quatre ; « Compris » ne retire que la baisse.
+
+### 22.2 Nouveautés
+
+Quatre lignes, au format de `docs/specs/app-update.md` § 3.5 (branche `claude/eager-fermi-sh7zkz`), pour
+`app/src/main/assets/nouveautes.md` que la version d'essai réunit (pas créé ici) :
+
+```markdown
+- ⛅ Courbe de la pression sur 24 h : « Pression » dans « Ma position »
+- 🔔 Alerte quand la pression chute vite : le temps peut se dégrader
+- 🔔 Seuil de l'alerte de pression à régler dans Réglages ▸ Alertes
+- 🌡️ La courbe continue GPS éteint, à couper dans Réglages ▸ Alertes
+```
+
+- Ce que chaque ligne dit : l'écran « Baromètre » (24 h et 3 jours), ouvert par la ligne « Pression » du panneau
+  Positionnement, sur un téléphone avec baromètre (aperçus 01, 06, 09) ; l'alerte de chute rapide, allumée au départ
+  (notification et bandeau, aperçus 10 et 11) ; son seuil (aperçu 12) ; la veille GPS éteint, « Mesurer aussi GPS
+  éteint », allumée au départ (option B, aperçu 13).
+- 66, 63, 62 et 63 caractères après l'émoji ; ni point final, ni nom de tâche ou de fichier.
+- **Émojis** : le baromètre est un sujet nouveau, hors de la liste fermée ; chaque ligne prend l'émoji de ce qui
+  change (⛅ la pression et le temps, 🔔 l'alerte, 🌡️ la mesure). Aucun des trois n'est encore dans la liste de
+  `WhatsNewFileTest` : vérifiés dans `emoji-test.txt` 15.1 d'Unicode, ⛅ E0.6, 🔔 E0.6, 🌡️ E0.7, tous sous
+  l'Emoji 5.0 qu'Android 8 affiche ; à ajouter à la liste avec les lignes.
+
+### 22.3 Ce qui est poussé
+
+- **Le commit `[P41.3.6]`** (6b17af4, 0.4.305) : `AndroidAlertNotifier` (étiquette et numéro), `WeatherTestTool`,
+  `baro.sh`, `AndroidAlertNotifierTest`, la spec § 9.4, le journal et ce rapport.
+- **Un test instable corrigé**, sans lien avec le baromètre : `MeasureViewModelTest` a échoué au premier build
+  complet, parce qu'il vérifiait que l'outil de mesure était fermé dès la route rangée, alors que `save()` range,
+  prévient, puis ferme. Il attend désormais la fermeture ; rien ne change dans l'application.
+- **Tests** : `./gradlew check assembleDebug` vert, 2 541 tests, 0 échec, 105 ignorés ; 0.4.304 → 0.4.305, moteur
+  natif compris ; `CI=true ./gradlew help` vert.
+
+**CI** : run 49324200947 de 6b17af4, vert en 33 min : compilation, tests, puis contrôle sur émulateur (API 34) :
+ToolMap lancé (APK de release, puis de debug), ni plantage ni ANR, moteur natif aux commandes ; `baro.sh` : 17 écrans
+du baromètre, l'alerte vérifiée, aucun avertissement. Le volet d'Android montre la notification sous la nouvelle clé :
+`id=5302 tag=fr.toolmap.pressure`, canal `pressure`. « Opération, bout en bout » (run 49324200924) : vert. L'APK de
+debug 0.4.305 a été envoyé en artefact, mais un run d'une autre branche, parti pendant ce temps, l'a déjà effacé
+(chaque run efface les plus anciens) : pour l'essayer, un build de la branche à 6b17af4.
+
+Code prêt pour l'essai : le numéro de notification du § 22.1 (6b17af4)
+
+## 23. Thème sombre et police 1,3 : écrans du baromètre vérifiés (2026-12-14)
+
+La session principale a trouvé, dans la version d'essai, des écrans illisibles sur un téléphone en thème sombre (fonds
+clairs écrits en dur sous un texte qui suit le thème) et un bouton coupé à cause d'une police agrandie. Elle a demandé
+de rendre chacun de mes écrans en sombre et à une échelle de police de 1,3, de corriger ce qui est illisible ou coupé
+en gardant l'aperçu validé, et de dessiner ce qui demande un vrai choix de couleur.
+
+### 23.1 Comment
+
+`BarometerRenderTest` (Robolectric, 411 × 914 dp, xxhdpi, rendu natif) prend une échelle de police (`LocalDensity`) ;
+quatorze rendus de plus, en sombre à 1,3 (et trois en clair à 1,3) : écran « Baromètre » en hPa et mmHg, « 3 jours »,
+bulle sous le doigt, écran vide, panneau Positionnement (ligne « Pression »), Réglages ▸ Alertes avec et sans
+baromètre, bandeau d'alerte sur la carte en hPa et mmHg, et le cadre GPS à trois lignes de la carte avec la ligne du
+baromètre (nouveau rendu : `MapInfoBoxes`, « ± » appuyé). Les rendus ne tournent qu'avec `-Ptoolmap.renders=<dossier>`
+(sautés en CI). Le contraste de chaque texte a été **mesuré sur les pixels** des rendus (couleur du fond et du texte
+relevées, formule de WCAG 2.1), et les couleurs écrites en dur du code relues une à une.
+
+### 23.2 Écrans vérifiés : rien d'illisible, rien de coupé
+
+| Écran, sombre à police 1,3 | Ce qui est écrit en dur | Contraste le plus bas mesuré |
+|---|---|---|
+| Baromètre (06), 24 h et 3 jours (09), hPa et mmHg | courbe : grille, axe, bande « 3 h » et sa légende, un jeu par thème | 7,2:1 (pastille « baisse rapide » : texte `onErrorContainer` sur `errorContainer`) ; légende « 3 h » 7,6:1 ; axes 8,2:1 |
+| Bulle sous le doigt (07) | fond clair voulu en sombre (bulle inversée, aperçu 07 sombre), texte foncé, « −4,3 hPa en 3 h » rouge | 5,2:1 (rouge `#B3261E` sur `#DDE7EA`) ; en clair 7,1:1 |
+| Écran vide (« Pas encore de mesure ») | rien | 8,2:1 |
+| Panneau Positionnement, ligne « Pression » (01) | rien : couleurs du thème | « Baisse rapide » 9,6:1 |
+| Réglages ▸ Alertes, avec baromètre (12) | rien | 8,2:1 |
+| Bandeau d'alerte sur la carte (11), hPa et mmHg | rien : `secondaryContainer` du thème | « Compris » 5,6:1, 2e ligne 7,5:1 |
+| Cadre GPS à trois lignes + ligne du baromètre | rien | 8,2:1 en sombre, 6,3:1 en clair à 1,3 |
+
+- **Aucun fond clair écrit en dur sous un texte qui suit le thème**, ni l'inverse : les couleurs écrites en dur de
+  `PressureChart` vont toujours par paires choisies selon le thème (`panel.luminance()`), et la pastille, le bandeau,
+  la ligne du panneau et le cadre GPS ne prennent que des couleurs du thème.
+- **Aucun texte coupé** à 1,3 : la valeur et la pastille tiennent sur une ligne (« −3,3 mmHg en 3 h · baisse rapide »
+  compris), les sous-titres passent à la ligne, le bandeau garde « Compris » entier, le cadre GPS s'élargit
+  (« 572,58 mmHg ↑ 2300 m »).
+- Hors de mes écrans, vu au passage dans le rendu du panneau Positionnement à 1,3 : les boutons « La carte suit » se
+  coupent en « Bouss… » et « Explor… ». Ce n'est pas du code de cette branche ; à signaler à la session de la mise en
+  page commune.
+
+### 23.3 Corrigé
+
+Rien : aucun écran du baromètre n'était illisible ni coupé ; aucun code de l'application ne change (pas de nouvelle
+version). Seul `BarometerRenderTest` gagne l'échelle de police et les rendus ci-dessus.
+
+### 23.4 À choisir : la ligne grisée sans baromètre (question Q9)
+
+Sur un téléphone sans baromètre, la ligne « Alerte de chute de pression » est grisée à 38 % (aperçu 13, validé, codé
+tel quel) : son explication « Ce téléphone n'a pas de baromètre » tombe à **2,3:1** en sombre comme en clair, sous
+AA. Les règles d'accessibilité ne demandent pas de contraste à une commande inactive, mais la raison est la seule chose
+que la ligne apprend : c'est un choix pour l'utilisateur, dessiné sans coder. Image `img/15-sombre-ligne-grisee.png`,
+page `sombre.html` (rendus de l'application, retouchés seulement en retirant l'opacité des parties dites lisibles) :
+**A** rien ne change ; **B (recommandé)** l'explication en couleur normale, titre et interrupteur grisés (6,5:1 en
+clair, 8,0:1 en sombre) ; **C** seul l'interrupteur grisé. Le changement de B ou C tient dans `DisabledSwitchRow`,
+utilisé seulement par cette ligne.
+
+### 23.5 Ce qui est poussé
+
+`BarometerRenderTest` (échelle de police, quatorze rendus de plus, cadre GPS), Q9, l'image 15, `sombre.html` et ce
+paragraphe, en un commit `[skip ci]` : aucun fichier de l'application ne change, et les rendus sont sautés en CI ;
+compilés et lancés ici (`./gradlew :app:testDebugUnitTest --tests '*BarometerRenderTest*' -Ptoolmap.renders=…`,
+vert). La place des panneaux sous la barre des menus n'est pas touchée.
+
+(Question Q9 posée ; réponse et code au § 24.)
+
+## 24. Q9 : variante C codée, la ligne sans baromètre lisible (2026-12-14)
+
+Réponse de l'utilisateur (8e page, transmise par la session principale), mot pour mot : « Baromètre 9. ligne grisée
+sans baromètre : c, interrupteur seul grisé ». Ce n'était pas ma recommandation (B) ; c'est la variante C de l'image
+15 qui est codée.
+
+- **Ce qui change** : `DisabledSwitchRow` (`settings/SettingsRows.kt`), qui ne sert qu'à cette ligne : l'icône, le
+  titre « Alerte de chute de pression » et l'explication « Ce téléphone n'a pas de baromètre » dans leurs couleurs
+  normales du thème, en clair comme en sombre ; seul l'interrupteur, éteint, reste à 38 %. La ligne reste désactivée
+  pour TalkBack et au toucher (`toggleable(enabled = false)`), et les deux lignes qui dépendent de l'alerte ne se
+  montrent toujours pas. Aucun texte ne change.
+- **Contrastes** (mesurés sur les rendus) : titre 16,8:1 en clair, 12,8:1 en sombre ; explication 6,5:1 et 8,0:1.
+- **Fidèle à l'aperçu** : les rendus de l'application après le code (clair à police 1,0, sombre à 1,3) sont
+  identiques à la variante C de l'image 15, au pixel près (aucun pixel ne diffère de plus de 6 niveaux, sur 288 522
+  et 367 434). Image `img/16-variante-C-apercu-et-code.png` : à gauche l'aperçu validé, à droite l'application.
+- **Docs** : spec § 8 (sans baromètre) et § 11, `ui-index.md` (Réglages ▸ Alertes), Q9 et sa
+  réponse dans `questions.md`, journal.
+- **Tests** : `SettingsScreenTest` (la ligne sans baromètre reste désactivée, sa raison affichée) inchangé et vert ;
+  `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : vert en 5 min 19 s, 2 555 tests, 0 échec,
+  119 ignorés ; 0.4.305 → **0.4.306**, moteur natif compris ; `CI=true ./gradlew help` vert.
+
+**CI** : run 49388474408 de 50dea634, vert en 31 min : compilation, tests, puis contrôle sur émulateur (API 34) :
+ToolMap lancé (APK de release, puis de debug), ni plantage ni ANR, moteur natif aux commandes ; `baro.sh` : 17 écrans
+du baromètre, l'alerte vérifiée, aucun avertissement. L'émulateur a un baromètre : la ligne sans baromètre ne s'y
+montre pas ; elle se vérifie par les rendus ci-dessus (image 16) et `SettingsScreenTest`.
+
+Code prêt pour l'essai : la ligne sans baromètre, variante C de Q9 (50dea634)

@@ -183,6 +183,38 @@
 
 **Prochaine étape recommandée** : relayer les réponses de l'utilisateur, essayer la mise à jour (icône) et la pente dès leurs annonces, puis la réunion du secteur chez les couches.
 
+## 2026-12-14 — Session 129 (suite) — [P41.3.5] Baromètre : la ligne d'un téléphone sans baromètre lisible, interrupteur seul grisé
+- **Branche / commit** : `claude/laughing-babbage-4z941r` (session cloud `p41-barometre`, `.conception-privee` gardé : la CI ne publie rien), après 12295c0d (0.4.305). Copies : GitHub `claude/laughing-babbage-4z941r` 0.4.305 (12295c0d) = local, de référence pour cette branche ; Drive pas joignable depuis le conteneur cloud.
+- **Objectif** : que la raison « Ce téléphone n'a pas de baromètre » se lise en thème clair comme en sombre : seul l'interrupteur reste grisé.
+- **Agent** : Claude (session cloud `p41-barometre`, à la demande de la session principale « ToolMap (Master) »).
+- **Réalisé** :
+  - Vérification en thème sombre et à une police de 1,3 de tous les écrans du baromètre (rapport § 23, 12295c0d) : contrastes mesurés sur les rendus, rien d'illisible ni de coupé, sauf la ligne grisée d'un téléphone sans baromètre (aperçu 13 : toute la ligne à 38 %, explication à 2,3:1, sous AA). Question Q9, trois variantes dessinées sans code (`docs/previews/p41-barometre/sombre.html`, image 15).
+  - Réponse de l'utilisateur du 2026-12-14, transmise par la session principale, mot pour mot : « Baromètre 9. ligne grisée sans baromètre : c, interrupteur seul grisé ». **Aperçu validé** : variante C de l'image 15 (`docs/previews/p41-barometre/img/15-sombre-ligne-grisee.png`, page `sombre.html`), validée le 2026-12-14.
+  - `DisabledSwitchRow` (utilisée seulement par cette ligne) : l'icône, le titre et l'explication dans leurs couleurs normales ; l'interrupteur seul à 38 % ; la ligne reste désactivée pour l'accessibilité (`toggleable(enabled = false)`). Spec § 8 et § 11, `ui-index.md` (Réglages ▸ Alertes), rapport § 24.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : voir le rapport de conception, § 24 (rendus clair et sombre à 1,0 et 1,3 comparés à l'aperçu, build complet, CI).
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : la session principale reprend ce commit dans la version d'essai et repasse les écrans en thème sombre sur l'émulateur ; P41.3.8 sur un téléphone (utilisateur).
+
+## 2026-12-14 — Session 129 (suite) — [P41.3.6] Baromètre : la notification de baisse de pression sous une étiquette à elle
+- **Branche / commit** : `claude/laughing-babbage-4z941r` (session cloud `p41-barometre`, `.conception-privee` gardé : la CI ne publie rien), après a263b24 (0.4.304). Copies : GitHub `claude/laughing-babbage-4z941r` 0.4.304 (a263b24) = local, la plus haute de cette branche, de référence ; la version d'essai qui réunit les neuf branches P41, `claude/determined-bell-eysbyw`, 0.4.1200 ; `conception/groupes-hierarchiques` 0.4.293, `main` 0.4.292 ; Drive pas joignable depuis le conteneur cloud.
+- **Objectif** : qu'aucune notification d'une autre fonction ne puisse remplacer celle de la baisse de pression, ni elle une autre ; et écrire les lignes « Nouveautés » du baromètre.
+- **Agent** : Claude (session cloud `p41-barometre`, à la demande de la session principale « ToolMap (Master) », après la version d'essai 0.4.1200).
+- **Réalisé** :
+  - Point 1 de la session principale : dans la version d'essai, la baisse de pression et l'heure de demi-tour de la sortie prenaient le même numéro de notification (4302) : l'une aurait remplacé l'autre. `AndroidAlertNotifier` : la notification de baisse passe sous l'étiquette `fr.toolmap.pressure`, numéro 5302 (hors de toutes les plages des branches : 4100, 4200 à 4455, 4300 à 4312, 4400 à 4655, 4700 à 4955, 0x7031 à 0x7033). Android distingue une notification par son étiquette et son numéro : aucune autre fonction ne peut la remplacer, ni elle une autre. `WeatherTestTool` (`weather status`) et `baro.sh` suivent. Aucun texte ni écran ne change.
+  - Point 2 : section « Nouveautés » du rapport de conception (§ 22.2), quatre lignes au format de `docs/specs/app-update.md` § 3.5 (branche `claude/eager-fermi-sh7zkz`) ; `app/src/main/assets/nouveautes.md` pas créé ici : la version d'essai réunit les lignes.
+  - Spec § 9.4 ; rapport de conception, § 22.
+  - Test instable corrigé (sa cause, sans le relancer) : `MeasureViewModelTest` « a line is kept as a route or as a track and the tool closes » a échoué au premier build complet (`assertFalse(active)`) : `save()` range la route, prévient, puis ferme l'outil, dans la même coroutine ; le test vérifiait la fermeture dès la route visible dans la bibliothèque. Il attend désormais la fermeture (route et trace). Rien ne change dans l'application.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - Premier `./gradlew check assembleDebug` : rouge, 1 échec sur 639 tests de `:app`, `MeasureViewModelTest` (ci-dessus) ; corrigé, `MeasureViewModelTest`, `AndroidAlertNotifierTest` et `WeatherTestTool*` lancés cinq fois (`--rerun`) : verts.
+  - `AndroidAlertNotifierTest` : un test de plus, la baisse et les notifications d'autres fonctions sous 5302 et 4302 (sans étiquette) ne se remplacent pas ; « Compris » ne retire que la baisse.
+  - Second `./gradlew spotlessApply` seul, puis `LC_ALL=C.UTF-8 ./gradlew check assembleDebug` : **BUILD SUCCESSFUL in 4m 12s**, 2 541 tests, 105 ignorés, 0 échec (`:core` 1 428, `:data` 430, `:app` 639, `:p2p` 34, `:engine` 10) ; moteur natif compris ; 0.4.304 → **0.4.305** ; `ToolMap-debug-0.4.305.apk` (APK de debug, outil de conception, non publié). `CI=true ./gradlew help` : vert.
+  - CI de 6b17af4 (run 49324200947) : verte en 33 min ; contrôle sur émulateur (API 34) : ni plantage ni ANR, moteur natif aux commandes ; `baro.sh` : 17 écrans, l'alerte vérifiée, aucun avertissement ; la notification est dans le volet sous `id=5302 tag=fr.toolmap.pressure`. « Opération, bout en bout » (run 49324200924) : vert. L'artefact `toolmap-debug-apk` (0.4.305) a été effacé aussitôt par le run d'une autre branche.
+- **Problèmes / dette technique** :
+  - Les trois émojis des lignes « Nouveautés » (⛅, 🔔, 🌡️) ne sont pas dans la liste de `WhatsNewFileTest` : vérifiés dans `emoji-test.txt` 15.1 (E0.6, E0.6, E0.7), à y ajouter quand les lignes entrent dans le fichier.
+- **Prochaine étape recommandée** : la session principale reprend 6b17af4 dans la version d'essai et y ajoute les lignes « Nouveautés » (rapport § 22.2) ; P41.3.8 sur un téléphone (utilisateur).
+
 ## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] Bouton de l'opérateur comme dans l'aperçu
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `d83baf39`. Commit de cette entrée.
 - **Objectif** : le détail relevé par la session maître à l'essai de `c4014b05` (0.4.528).
@@ -1300,7 +1332,7 @@
 - **Prochaine étape recommandée** : P41.1.2 (moteur natif `terrainAlphas`, fenêtre d'altitudes avec ses 8 voisines dans l'intercepteur, tri rapide).
 
 ## 2026-12-13 — Session 129 (suite) — [P41.3.2, P41.3.7] Baromètre : courbe immobile au démarrage, téléphone immobile ; scripts de l'émulateur sous Git Bash
-- **Branche / commit** : `claude/laughing-babbage-4z941r` (session cloud `p41-barometre`, `.conception-privee` gardé : la CI ne publie rien), après d3db83c (0.4.303). Copies : GitHub `claude/laughing-babbage-4z941r` 0.4.303 (d3db83c) = local, la plus haute, de référence ; `conception/groupes-hierarchiques` 0.4.293 (2429e6e), `main` 0.4.292 ; Drive pas joignable depuis le conteneur cloud.
+- **Branche / commit** : `claude/laughing-babbage-4z941r` (session cloud `p41-barometre`, `.conception-privee` gardé : la CI ne publie rien), après d3db83c (0.4.303) : 2dd880f (les scripts), puis 18f47ff (0.4.304, le baromètre). Copies : GitHub `claude/laughing-babbage-4z941r` 0.4.303 (d3db83c) = local, la plus haute, de référence ; `conception/groupes-hierarchiques` 0.4.293 (2429e6e), `main` 0.4.292 ; Drive pas joignable depuis le conteneur cloud.
 - **Objectif** : avec le capteur et la position constants, garder immobile la pression au niveau de la mer de la courbe : au retour sur la carte, le premier point attend que l'état soit connu ; et faire tourner les scripts de l'émulateur sous Git Bash.
 - **Agent** : Claude (session cloud `p41-barometre`, à la demande de la session principale « ToolMap (Master) », après son essai de 0.4.303 sur l'émulateur du poste).
 - **Réalisé** :
@@ -1308,6 +1340,7 @@
   - Correction, `:core` : `WeatherBarometer` ; à la reprise de l'écoute, le premier point attend que l'état soit connu : au repos (continué dès la première position, ou établi par 3 min de positions), aveugle, ou décidé par une position 3 min après la première ; les 3 min se comptent sur les positions. Aucun texte ni écran ne change.
   - Défaut 2 (rapport, § 20.3) : `export MSYS_NO_PATHCONV=1` en tête de `tools/emulator/baro.sh`, `smoke.sh` et `operation-screens.sh` (Git Bash réécrivait `/sdcard/…`) ; les chemins locaux donnés à `adb` (APK, `ui.xml`) passent par `winpath` (`cygpath -w`), comme dans `brouter-setup.sh`.
   - Spec § 4.3 (« Premier point après la reprise »), § 5.1, § 11.2 (`level=` expliqué ; essai à la main) ; rapport de conception, § 20.
+  - Suite, même jour : essai de 18f47ff par la session principale sur l'émulateur du poste, **conforme** (rapport de conception, § 21) : `smoke.sh` passe en entier sous Git Bash ; avec un étalonnage venu d'ailleurs (1016,78 hPa), premier point environ 3 min après la reprise, au repos, à 1004,76 hPa ; `level=` immobile, capteur et position constants, puis 0,26 hPa de moins après une baisse du capteur de 0,25 hPa ; ni point « en marche », ni point avant la première position, ni plantage, ni ANR ; bulle et notification conformes aux aperçus. Ses 15 écrans du baromètre contre 17 sur la CI : les deux bas d'écran ne se prennent que sur un écran court (la CI : 320 × 640 dp ; le poste : 411 × 914 dp, comme les aperçus), comme annoncé au § 18.4. `baro.sh` les nomme désormais dans son résultat, et signale « 3 jours » introuvable de nuit, le seul écran qui pouvait manquer sans avertissement (`tools/` seulement, `[skip ci]`). P41.3.5, P41.3.6 et P41.3.7 passent à ✅ ; reste P41.3.8, sur téléphone.
 - **Décisions (ADR)** : aucune nouvelle (règle de la spec § 4.3 précisée, à la demande de la session principale).
 - **Tests / vérifications** :
   - Avant la correction, sur la JVM : état d'avant à 1016,28 hPa, 875,50 hPa et 1146,4 m constants, une position toutes les 2 s : premier point à 1016,28 hPa (« en marche ») à la première position, filtre à 1004,757 hPa à 9 s, points suivants à 1004,757 (« au repos ») ; leurs médianes donnent 1016,28, 1010,52 et 1004,76, la séquence de l'essai.
@@ -1315,9 +1348,11 @@
   - `./gradlew :core:test --tests 'fr.toolmap.core.weather.*' :data:testDebugUnitTest --tests 'fr.toolmap.data.weather.*' --tests '*AltitudeServiceTest*' :app:testDebugUnitTest --tests '*Weather*' --tests '*Barometer*' --tests '*Pressure*'` : vert (`:core` 85, `:data` 47, `:app` 42).
   - Scripts : `bash -n` sur les trois ; `winpath` sans `cygpath` (Linux) rend le chemin tel quel.
   - `./gradlew spotlessApply` seul, puis `LC_ALL=C.UTF-8 ./gradlew check assembleDebug` : **BUILD SUCCESSFUL in 7m 12s**, 2 540 tests, 105 ignorés (dont les 19 rendus, sans `-Ptoolmap.renders`), 0 échec (`:core` 1 428, `:data` 430, `:app` 638, `:p2p` 34, `:engine` 10) ; moteur natif compris ; 0.4.303 → **0.4.304** ; `ToolMap-debug-0.4.304.apk` (APK de debug, outil de conception, non publié). `CI=true ./gradlew help` : vert.
+  - CI de 18f47ff (run 49056327128) : verte en 31 min ; contrôle sur émulateur (API 34) : ni plantage ni ANR, moteur natif aux commandes ; `baro.sh` : 17 écrans du baromètre, l'alerte vérifiée, aucun avertissement ; avant l'histoire, `weather status` donne 2 points, `state=rest`, `level=1016.79` (comme au run de 03ecd3b), le premier 4 min après le lancement de l'APK de debug (1 min 30 au run de 03ecd3b). « Opération, bout en bout » (run 49056327139) : vert. APK de debug 0.4.304 : artefact `toolmap-debug-apk` du run.
+  - `baro.sh` (suite) : `bash -n` ; essai à blanc avec le faux `adb` du rapport § 18 : écran de 1080 × 2400 px à 420 dpi, 15 écrans et les deux bas d'écran nommés ; écran court, 16 et un nommé ; « 3 jours » retiré de la fenêtre de nuit, 14 et un avertissement. La CI le fera tourner à la prochaine poussée de code.
 - **Problèmes / dette technique** :
   - Pas essayé sur l'émulateur du poste : l'écran verrouillé, le dépliage de la notification avec « Voir la courbe », le son et la vibration (P41.3.8, sur téléphone).
-- **Prochaine étape recommandée** : CI de cette poussée ; nouvel essai de la session principale sur l'émulateur du poste (rapport § 20.4 : `level=` immobile, `baro.sh` sous Git Bash, § 18.3) ; P41.3.8 sur un téléphone (utilisateur).
+- **Prochaine étape recommandée** : P41.3.8 sur un téléphone (utilisateur), avec l'APK de debug de 18f47ff (0.4.304) : protocole du § 3.4 du rapport de conception et du § 11.3 de la spec (écran verrouillé, son, vibration, coût de la veille sur deux nuits).
 
 ## 2026-12-09 — Session 129 (suite) — [P41.3.2] Baromètre : au retour sur la carte, un téléphone immobile reste « au repos »
 - **Branche / commit** : `claude/laughing-babbage-4z941r` (session cloud `p41-barometre`, `.conception-privee` gardé : la CI ne publie rien), après 7902b46 (0.4.302) ; fusion 8d3b597 de `conception/groupes-hierarchiques` (bb88484), puis 03ecd3b (0.4.303), la correction.

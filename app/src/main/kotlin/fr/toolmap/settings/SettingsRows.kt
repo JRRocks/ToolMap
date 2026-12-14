@@ -212,8 +212,9 @@ internal fun SwitchRow(
 }
 
 /**
- * A yes-or-no that this phone cannot have (the pressure alert without a barometer, P41.3.5): the whole row at 38 %,
- * the opacity of a disabled element of Material 3, its switch off; [reason] in place of the explanation.
+ * A yes-or-no that this phone cannot have (the pressure alert without a barometer, P41.3.5): icon, title and [reason]
+ * (in place of the explanation) in their usual colours, readable in light and dark; only the switch, off, at 38 %, the
+ * opacity of a disabled element of Material 3 (variant C of preview 15, chosen on 2026-12-14).
  */
 @Composable
 internal fun DisabledSwitchRow(
@@ -226,12 +227,10 @@ internal fun DisabledSwitchRow(
         title = title,
         subtitle = reason,
         modifier =
-            Modifier
-                .alpha(DISABLED_ALPHA)
-                .toggleable(value = false, enabled = false, role = Role.Switch, onValueChange = {}),
+            Modifier.toggleable(value = false, enabled = false, role = Role.Switch, onValueChange = {}),
         trailing = {
             Spacer(Modifier.width(8.dp))
-            Switch(checked = false, onCheckedChange = null)
+            Switch(checked = false, onCheckedChange = null, modifier = Modifier.alpha(DISABLED_ALPHA))
         },
     )
 }

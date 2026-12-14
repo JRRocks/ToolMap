@@ -139,7 +139,8 @@ class WeatherTestTool
                 ?.activeNotifications
                 .orEmpty()
                 .any {
-                    it.id == AndroidAlertNotifier.PRESSURE_ID &&
+                    it.tag == AndroidAlertNotifier.PRESSURE_TAG &&
+                        it.id == AndroidAlertNotifier.PRESSURE_ID &&
                         it.notification.channelId == AndroidAlertNotifier.PRESSURE_CHANNEL_ID
                 }
 

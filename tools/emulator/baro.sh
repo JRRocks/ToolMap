@@ -135,6 +135,10 @@ tap() {
 
 # Takes the screen as $1.png, with its texts in the log.
 captured=0
+# The bottoms of the screens are taken only when the first capture does not show it all (the CI: 320 × 640 dp; a
+# screen like the previews', 411 × 914 dp, shows it all): 17 captures on the CI, 15 on such a screen. The ones not
+# needed are named in the result, so that the count explains itself.
+unneeded=""
 capture() {
   local file="$1"
   sleep 1.5
@@ -273,6 +277,8 @@ if ! grep -F -- "Seuil d'alerte" "$dir/ui-06.xml" > /dev/null; then
   capture 06-barometre-24h-bas
   cat "$dir/ui.xml" >> "$dir/ui-06.xml"
   scroll up
+else
+  unneeded="$unneeded 06-barometre-24h-bas"
 fi
 for value in '1010' '4,4 hPa en 3 h' 'Dernière mesure' '763,38 hPa à 2300 m' "Seuil d'alerte"; do
   grep -F -- "$value" "$dir/ui-06.xml" > /dev/null || warn "« $value » is not on the « Baromètre » screen"
@@ -289,7 +295,11 @@ adb shell cmd uimode night yes > /dev/null 2>&1 || fail "the emulator does not s
 sleep 4
 capture 06-barometre-24h-nuit
 healthy "the « Baromètre » screen by night"
-tap '3 jours' && capture 09-barometre-3-jours-nuit
+if tap '3 jours'; then
+  capture 09-barometre-3-jours-nuit
+else
+  warn "no « 3 jours » on the « Baromètre » screen by night: 09-barometre-3-jours-nuit not taken"
+fi
 tap '24 h' || true
 adb shell cmd uimode night no > /dev/null 2>&1 || true
 sleep 4
@@ -327,7 +337,7 @@ sleep 2
 status="$(ask status)"
 [ "$(field notification "$status")" = yes ] || fail "no notification in the shade after the drop: $status"
 [ "$(field banner "$status")" = yes ] || fail "no banner after the drop, ToolMap on screen: $status"
-adb shell dumpsys notification --noredact | tr -d '\r' | grep -E "pkg=$pkg .*id=4302" | head -n 2 |
+adb shell dumpsys notification --noredact | tr -d '\r' | grep -E "pkg=$pkg .*id=5302" | head -n 2 |
   sed 's/^ */  /' || true
 capture 11-bandeau
 shows 'Pression en baisse rapide' || fail "the banner « Pression en baisse rapide » is not on the map"
@@ -426,6 +436,8 @@ capture 12-reglages-alertes
 if ! shows 'Mesurer aussi GPS'; then
   scroll down
   capture 12-reglages-alertes-bas
+else
+  unneeded="$unneeded 12-reglages-alertes-bas"
 fi
 for value in 'Alerte de chute de pression' 'Mesurer aussi GPS éteint'; do
   shows "$value" || warn "« $value » is not in Réglages ▸ Alertes"
@@ -452,6 +464,7 @@ healthy "the settings of the watch"
 # The history left empty, the settings by default.
 echo "$(ask clear)"
 restore
-echo "OK: $captured screens of the barometer taken in barometer/, the alert checked ($warnings warnings)." |
+shown="${unneeded:+ (not needed, the screen shows it all:$unneeded)}"
+echo "OK: $captured screens of the barometer taken in barometer/$shown, the alert checked ($warnings warnings)." |
   tee "$dir/result.txt"
 rm -f "$dir/ui.xml" "$dir/ui-06.xml" "$dir/logcat-last.txt"

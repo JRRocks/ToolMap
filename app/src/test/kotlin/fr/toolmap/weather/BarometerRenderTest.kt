@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -29,22 +30,29 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import fr.toolmap.alert.AlertBanner
 import fr.toolmap.alert.AlertUi
 import fr.toolmap.alert.FollowHud
 import fr.toolmap.core.alert.AlertEvent
+import fr.toolmap.core.altitude.Altitude
+import fr.toolmap.core.altitude.AltitudeSource
+import fr.toolmap.core.geo.ZoomMapping
 import fr.toolmap.core.settings.AppSettings
 import fr.toolmap.core.settings.PressureUnit
+import fr.toolmap.core.state.CameraState
 import fr.toolmap.core.weather.PressurePoint
 import fr.toolmap.core.weather.WeatherReading
 import fr.toolmap.core.weather.WeatherState
+import fr.toolmap.data.altitude.AltitudeStatus
 import fr.toolmap.data.avalanche.BraClient
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.weather.WeatherStatus
 import fr.toolmap.map.FollowChoice
 import fr.toolmap.map.LocationMode
 import fr.toolmap.map.MapBottomBar
+import fr.toolmap.map.MapInfoBoxes
 import fr.toolmap.map.PositionMenuPanel
 import fr.toolmap.map.PositionMenuState
 import fr.toolmap.settings.FakePressureSource
@@ -172,8 +180,112 @@ class BarometerRenderTest {
     fun bannerMmHg() = renderBanner("11-banner-mmhg", night = false, AppSettings(pressure = PressureUnit.MMHG))
 
     // The banner of a followed line, now drawn by the same code: as it was (« Actuel » of preview 11).
+    // The phone of the user: the dark theme and a larger text (font scale 1.3, docs/plan-design-2026-10.md § 3).
+    @Test
+    fun largeScreenNight() = large { renderScreen("large-06-night", night = true) }
+
+    @Test
+    fun largeScreenDay() = large { renderScreen("large-06-day", night = false) }
+
+    @Test
+    fun largeScreenMmHgNight() =
+        large { renderScreen("large-06-mmhg-night", night = true, AppSettings(pressure = PressureUnit.MMHG)) }
+
+    @Test
+    fun largeThreeDaysNight() =
+        large {
+            renderScreen("large-09-three-days-night", night = true) { rule.onNodeWithText("3 jours").performClick() }
+        }
+
+    @Test
+    fun largeBubbleNight() =
+        large {
+            renderScreen("large-07-bubble-night", night = true) {
+                rule.onNodeWithContentDescription("Courbe des dernières 24 h", substring = true).performTouchInput {
+                    val left = 16.dp.toPx()
+                    val right = width - 59.dp.toPx()
+                    click(Offset(left + (right - left) * BUBBLE_MINUTE / DAY_MINUTES, height / 2f))
+                }
+            }
+        }
+
+    @Test
+    fun largeEmptyNight() =
+        large { renderScreen("large-state-empty-night", night = true, status = WeatherStatus(loaded = true)) }
+
+    @Test
+    fun largePanelNight() = large { renderPanel("large-01-panel-night", night = true) }
+
+    @Test
+    fun largeAlertsNight() = large { renderAlerts("large-12-alerts-night", night = true, barometer = true) }
+
+    @Test
+    fun largeAlertsNoBarometerNight() =
+        large { renderAlerts("large-13-no-barometer-night", night = true, barometer = false) }
+
+    @Test
+    fun largeBannerNight() = large { renderBanner("large-11-banner-night", night = true) }
+
+    @Test
+    fun largeBannerMmHgNight() =
+        large { renderBanner("large-11-banner-mmhg-night", night = true, AppSettings(pressure = PressureUnit.MMHG)) }
+
+    @Test
+    fun gpsBoxNight() = renderGpsBox("gps-box-night", night = true)
+
+    @Test
+    fun largeGpsBoxNight() = large { renderGpsBox("large-gps-box-night", night = true) }
+
+    @Test
+    fun largeGpsBoxMmHgDay() =
+        large { renderGpsBox("large-gps-box-mmhg-day", night = false, AppSettings(pressure = PressureUnit.MMHG)) }
+
     @Test
     fun bannerFollowed() = renderBanner("11-follow-arrived", night = false, followed = true)
+
+    private var scale = 1f
+
+    private fun large(render: () -> Unit) {
+        scale = LARGE_FONT
+        render()
+    }
+
+    /** The GPS box of the map, opened: accuracy and altitude, satellites, the barometer's line (pressure, altitude). */
+    private fun renderGpsBox(
+        name: String,
+        night: Boolean,
+        settings: AppSettings = AppSettings(),
+    ) {
+        val out = folder()
+        val gps =
+            AltitudeStatus(
+                altitude = Altitude(2300.0, AltitudeSource.BAROMETER, 3.0),
+                barometerAvailable = true,
+                calibrated = true,
+                accuracyMeters = 4.0,
+                pressureHpa = WeatherStory.READ_HPA,
+            )
+        rule.setContent {
+            Themed(night, settings, scale) {
+                Box(Modifier.fillMaxSize().background(if (night) MAP_DARK else MAP)) {
+                    MapInfoBoxes(
+                        camera = CameraState(zoom = 15.0),
+                        grid = null,
+                        mapping = ZoomMapping.STANDARD,
+                        baseMaxZoom = 17,
+                        gps = gps,
+                        satellites = 9,
+                        targetMeters = 1250.0,
+                        onAltitudeClick = {},
+                        modifier = Modifier.padding(12.dp),
+                    )
+                }
+            }
+        }
+        rule.onNodeWithText("±", substring = true).performClick()
+        rule.waitForIdle()
+        save(out, name)
+    }
 
     private fun folder(): File {
         val folder = System.getProperty("toolmap.renders").orEmpty()
@@ -190,7 +302,7 @@ class BarometerRenderTest {
     ) {
         val out = folder()
         rule.setContent {
-            Themed(night, settings) {
+            Themed(night, settings, scale) {
                 BarometerScreen(
                     status = status,
                     thresholdHpa = settings.alerts.pressureDropHpa,
@@ -213,7 +325,7 @@ class BarometerRenderTest {
         val out = folder()
         val status = previewStatus()
         rule.setContent {
-            Themed(night, AppSettings()) {
+            Themed(night, AppSettings(), scale) {
                 Box(Modifier.fillMaxSize().background(MAP)) {
                     Column(Modifier.align(Alignment.BottomCenter)) {
                         Box(Modifier.padding(bottom = 10.dp)) {
@@ -275,7 +387,7 @@ class BarometerRenderTest {
         vm.openPage(SettingsCategory.ALERTS)
         rule.setContent {
             val settings: AppSettings by vm.settings.collectAsState()
-            Themed(night, settings) {
+            Themed(night, settings, scale) {
                 SettingsScreen(vm = vm, onBack = {}, onOpenBackup = {}, onOpenMultiZoom = {})
             }
         }
@@ -298,7 +410,7 @@ class BarometerRenderTest {
                 ?.let { BitmapFactory.decodeFile(it.path) }
                 ?.asImageBitmap()
         rule.setContent {
-            Themed(night, settings) {
+            Themed(night, settings, scale) {
                 Box(Modifier.fillMaxSize().background(MAP)) {
                     if (map != null) {
                         Image(map, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
@@ -376,6 +488,8 @@ class BarometerRenderTest {
         const val BUBBLE_MINUTE = 1380f
         const val DAY_MINUTES = 1440f
         val MAP = Color(0xFFE4EBCF)
+        val MAP_DARK = Color(0xFF1E2A22)
+        const val LARGE_FONT = 1.3f
     }
 }
 
@@ -383,12 +497,14 @@ class BarometerRenderTest {
 private fun Themed(
     night: Boolean,
     settings: AppSettings,
+    fontScale: Float,
     content: @Composable () -> Unit,
 ) {
     ToolMapTheme(darkTheme = night) {
         CompositionLocalProvider(
             LocalFormats provides Formats(settings),
             LocalAppSettings provides settings,
+            LocalDensity provides Density(LocalDensity.current.density, fontScale),
             content = content,
         )
     }

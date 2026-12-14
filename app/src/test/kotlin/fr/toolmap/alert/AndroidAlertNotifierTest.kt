@@ -72,7 +72,10 @@ class AndroidAlertNotifierTest {
     @Test
     fun `the notification of preview 10`() {
         notifier.raise(DROP)
-        val notification = shadowOf(manager).getNotification(AndroidAlertNotifier.PRESSURE_ID)
+        val notification =
+            shadowOf(
+                manager,
+            ).getNotification(AndroidAlertNotifier.PRESSURE_TAG, AndroidAlertNotifier.PRESSURE_ID)
         assertNotNull(notification)
         assertEquals(AndroidAlertNotifier.PRESSURE_CHANNEL_ID, notification.channelId)
         assertEquals(R.drawable.ic_stat_toolmap, notification.smallIcon.resId)
@@ -106,7 +109,27 @@ class AndroidAlertNotifierTest {
             shown.single().extras.getCharSequence(Notification.EXTRA_BIG_TEXT).toString(),
         )
         notifier.clearPressureDrop()
-        assertNull(shadowOf(manager).getNotification(AndroidAlertNotifier.PRESSURE_ID))
+        assertNull(
+            shadowOf(manager).getNotification(AndroidAlertNotifier.PRESSURE_TAG, AndroidAlertNotifier.PRESSURE_ID),
+        )
+    }
+
+    @Test
+    fun `the notification of a drop and those of the other functions never replace one another`() {
+        // Another function under the same number, and under 4302, the number the time to turn back had too.
+        for (id in listOf(AndroidAlertNotifier.PRESSURE_ID, 4302)) {
+            manager.notify(id, Notification.Builder(context, "other").setContentTitle("other $id").build())
+        }
+        notifier.raise(DROP)
+        notifier.raise(AlertEvent.Arrived)
+        assertEquals(4, shadowOf(manager).allNotifications.size)
+        notifier.clearPressureDrop()
+        assertNull(
+            shadowOf(manager).getNotification(AndroidAlertNotifier.PRESSURE_TAG, AndroidAlertNotifier.PRESSURE_ID),
+        )
+        assertEquals(3, shadowOf(manager).allNotifications.size)
+        assertNotNull(shadowOf(manager).getNotification(AndroidAlertNotifier.PRESSURE_ID))
+        assertNotNull(shadowOf(manager).getNotification(4302))
     }
 
     @Test
@@ -114,7 +137,9 @@ class AndroidAlertNotifierTest {
         val vibrator = context.getSystemService(Vibrator::class.java)
         manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
         notifier.raise(DROP)
-        assertNotNull(shadowOf(manager).getNotification(AndroidAlertNotifier.PRESSURE_ID))
+        assertNotNull(
+            shadowOf(manager).getNotification(AndroidAlertNotifier.PRESSURE_TAG, AndroidAlertNotifier.PRESSURE_ID),
+        )
         assertFalse(shadowOf(vibrator).isVibrating)
         manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
         notifier.raise(DROP)

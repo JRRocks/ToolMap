@@ -63,13 +63,13 @@ class AndroidAlertNotifier(
 
     override fun clearPressureDrop() {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        manager.cancel(PRESSURE_ID)
+        manager.cancel(PRESSURE_TAG, PRESSURE_ID)
     }
 
     /**
      * A drop of the weather barometer (P41.3.6, `docs/specs/barometer-weather.md` § 9.4): a channel of its own,
      * ToolMap's icon, no « alarm » category (« Ne pas déranger » lets alarms through, and this is not one), readable
-     * on the locked screen (nothing private in it), one at a time (the same number). Touched, or « Voir la courbe »,
+     * on the locked screen (nothing private in it), one at a time (the same tag and number). Touched, or « Voir la courbe »,
      * it opens the « Baromètre » screen. Sound and vibration as Réglages ▸ Alertes say, never in « Ne pas déranger »
      * nor for a notification Android does not show (ToolMap's notifications, or « Chute de pression », switched off):
      * the channel being silent, Android would not hush them by itself.
@@ -103,7 +103,7 @@ class AndroidAlertNotifier(
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .build()
-        manager.notify(PRESSURE_ID, notification)
+        manager.notify(PRESSURE_TAG, PRESSURE_ID, notification)
         if (!pressureShown(manager) || !soundAllowed(manager.currentInterruptionFilter)) return
         if (vibrate) vibrate(PRESSURE_PATTERN)
         if (sound) sound()
@@ -272,8 +272,13 @@ class AndroidAlertNotifier(
         /** The channel of the drops of the weather barometer, « Chute de pression ». */
         const val PRESSURE_CHANNEL_ID = "pressure"
 
-        /** The number of the notification of a drop: a new drop replaces it. */
-        const val PRESSURE_ID = 4302
+        /**
+         * The tag and the number of the notification of a drop: a new drop replaces it. Android tells notifications
+         * apart by both: under a tag of its own, no number of another function can replace it (the branches of P41,
+         * put together, had given 4302 to the time to turn back too), nor can it replace theirs.
+         */
+        const val PRESSURE_TAG = "fr.toolmap.pressure"
+        const val PRESSURE_ID = 5302
         private val PRESSURE_PATTERN = longArrayOf(0, 500, 250, 500)
         private const val CHANNEL_ID = "alerts"
         private const val OFF_TRACK_ID = 4300
