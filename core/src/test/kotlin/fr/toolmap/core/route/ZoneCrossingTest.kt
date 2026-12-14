@@ -8,6 +8,7 @@ import fr.toolmap.core.quiet.ZoneShape
 import fr.toolmap.core.track.Geodesy
 import fr.toolmap.core.track.TrackOps
 import fr.toolmap.core.track.TrackPoint
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -199,5 +200,21 @@ class ZoneCrossingTest {
         val square = AvoidArea.of(zone(9, square(6.0, 45.0, 0.01)))!!
         assertEquals(45.005, square.signPoint.lat, 1e-9)
         assertEquals(6.005, square.signPoint.lon, 1e-9)
+    }
+
+    @Test
+    fun `the sign moves aside from the position dot that would hide it, and stays inside`() {
+        val square = AvoidArea.of(zone(9, square(6.0, 45.0, 0.01)))!!
+        val first = square.signPoint
+        // Far from the dot: the sign stays at the middle.
+        assertEquals(first, square.signPoint(45.0, 6.0, 30.0))
+        // The dot on the sign: another parallel, inside, at least 30 m away.
+        val moved = square.signPoint(first.lat, first.lon, 30.0)
+        assertTrue(moved != first)
+        assertTrue(square.contains(moved.lat, moved.lon), "$moved")
+        assertTrue(abs(moved.lat - first.lat) * 111_000 >= 30.0, "$moved")
+        // The dot wider than the zone: the farthest spot tried, still inside.
+        val far = square.signPoint(first.lat, first.lon, 5_000.0)
+        assertTrue(square.contains(far.lat, far.lon), "$far")
     }
 }

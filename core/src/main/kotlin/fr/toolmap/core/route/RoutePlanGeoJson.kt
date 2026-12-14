@@ -200,13 +200,15 @@ object RoutePlanGeoJson {
      * centre (`z` = `sign`, the no-entry sign); [placing], the circle that follows the crosshair before it is placed
      * (`z` = `ring`); zone [hovered], the one under the crosshair, with a solid edge (`z` = `hover`, P30.4), drawn with
      * the radius [hoverRadius] while its handle is pulled. The avoided quiet zones (P41.13.4) follow, one polygon per
-     * ring and a sign each, numbered after the circles as in [RoutePlan.zoneAt].
+     * ring and a sign each, numbered after the circles as in [RoutePlan.zoneAt]; their sign kept clear of the position
+     * dot when [away] is given.
      */
     fun zones(
         plan: RoutePlan,
         placing: AvoidZone? = null,
         hovered: Int? = null,
         hoverRadius: Int? = null,
+        away: SignAway? = null,
     ): String {
         if (plan.zones.isEmpty() && plan.areas.isEmpty() && placing == null) return EMPTY
         val out = StringBuilder((plan.zones.size + 1) * (CIRCLE_SIDES * 24 + 160))
@@ -253,7 +255,8 @@ object RoutePlanGeoJson {
             }
             out.append(",{\"type\":\"Feature\",\"properties\":{\"z\":\"sign\"}")
             out.append(",\"geometry\":{\"type\":\"Point\",\"coordinates\":")
-            position(out, area.signPoint.lat, area.signPoint.lon)
+            val sign = away?.let { area.signPoint(it.lat, it.lon, it.meters) } ?: area.signPoint
+            position(out, sign.lat, sign.lon)
             out.append("}}")
         }
         return out.append("]}").toString()
@@ -303,3 +306,10 @@ object RoutePlanGeoJson {
 
     private fun hex(argb: Int): String = "#%06x".format(argb and 0xFFFFFF)
 }
+
+/** The position dot, [meters] wide on the ground, that the signs of the avoided zones keep clear of (P41.13.4). */
+data class SignAway(
+    val lat: Double,
+    val lon: Double,
+    val meters: Double,
+)

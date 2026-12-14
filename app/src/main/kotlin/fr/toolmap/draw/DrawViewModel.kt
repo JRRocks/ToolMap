@@ -27,6 +27,7 @@ import fr.toolmap.core.route.RouteStop
 import fr.toolmap.core.route.RouteSummary
 import fr.toolmap.core.route.RoutingError
 import fr.toolmap.core.route.RoutingProfiles
+import fr.toolmap.core.route.SignAway
 import fr.toolmap.core.route.StopKind
 import fr.toolmap.core.route.ZoneCrossing
 import fr.toolmap.core.settings.RoutingNoData
@@ -590,7 +591,7 @@ class DrawViewModel
                     shown.handlesGeoJson,
                     shown.icons,
                     shown.elasticGeoJson,
-                    RoutePlanGeoJson.zones(e.plan, AvoidZone(lat, lon, r)),
+                    RoutePlanGeoJson.zones(e.plan, AvoidZone(lat, lon, r), away = signAway),
                 )
         }
 
@@ -641,7 +642,7 @@ class DrawViewModel
                     shown.handlesGeoJson,
                     shown.icons,
                     shown.elasticGeoJson,
-                    RoutePlanGeoJson.zones(e.plan, placingRing(), hovered),
+                    RoutePlanGeoJson.zones(e.plan, placingRing(), hovered, away = signAway),
                 )
         }
 
@@ -664,7 +665,7 @@ class DrawViewModel
                     shown.handlesGeoJson,
                     shown.icons,
                     shown.elasticGeoJson,
-                    RoutePlanGeoJson.zones(e.plan, placingRing(), index, radius),
+                    RoutePlanGeoJson.zones(e.plan, placingRing(), index, radius, signAway),
                 )
         }
 
@@ -684,6 +685,33 @@ class DrawViewModel
             }
             settings.update { s -> s.copy(placemarks = s.placemarks.copy(routingAvoidRadius = radius)) }
             if (!edited(e.replaceZone(index, zone.copy(radiusMeters = radius)))) publish()
+        }
+
+        /** The position dot the signs of the avoided zones keep clear of, and the places it gave them. */
+        private var signAway: SignAway? = null
+        private var signPlaces: List<TrackPoint> = emptyList()
+
+        /**
+         * The position dot moved, or the zoom changed its size on the ground ([meters], `null` without position): a sign
+         * of an avoided zone it would hide goes to another spot of its zone (P41.13.4). Drawn again only when a sign
+         * moves.
+         */
+        fun keepSignsClear(away: SignAway?) {
+            val e = route
+            val areas = e?.plan?.areas.orEmpty()
+            val places = areas.map { a -> away?.let { a.signPoint(it.lat, it.lon, it.meters) } ?: a.signPoint }
+            signAway = away
+            if (e == null || places == signPlaces) return
+            signPlaces = places
+            val shown = mutableOverlay.value ?: return
+            mutableOverlay.value =
+                EditOverlay(
+                    shown.lineGeoJson,
+                    shown.handlesGeoJson,
+                    shown.icons,
+                    shown.elasticGeoJson,
+                    RoutePlanGeoJson.zones(e.plan, placingRing(), hovered, away = away),
+                )
         }
 
         private fun placingRing(): AvoidZone? = placing?.let { r -> placingAt?.let { AvoidZone(it.lat, it.lon, r) } }
@@ -1378,7 +1406,7 @@ class DrawViewModel
                     ),
                     RoutePlanGeoJson.icons(plan),
                     if (t != null && at != null) RoutePlanGeoJson.elastic(plan, t, at) else null,
-                    RoutePlanGeoJson.zones(plan, placingRing(), hovered),
+                    RoutePlanGeoJson.zones(plan, placingRing(), hovered, away = signAway),
                 )
             mutableUi.value =
                 mutableUi.value.copy(

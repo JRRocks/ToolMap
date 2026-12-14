@@ -140,6 +140,7 @@ import fr.toolmap.core.record.RecorderProfile
 import fr.toolmap.core.record.RecorderState
 import fr.toolmap.core.relief.Eye
 import fr.toolmap.core.route.AvoidZone
+import fr.toolmap.core.route.SignAway
 import fr.toolmap.core.settings.BearingFormat
 import fr.toolmap.core.settings.GridStyle
 import fr.toolmap.core.settings.HeadingDisplay
@@ -686,6 +687,16 @@ fun MapScreen(
                 editOverlay?.elasticGeoJson,
                 editOverlay?.zonesGeoJson,
             )
+        }
+    }
+    // The sign of an avoided zone keeps clear of the position dot (P41.13.4): read every second, and at each zoom.
+    val hasAreas = drawUi.route?.plan?.areas?.isNotEmpty() == true
+    LaunchedEffect(hasAreas, controller.isReady) {
+        if (!hasAreas || !controller.isReady) return@LaunchedEffect
+        while (true) {
+            val at = controller.lastPosition()
+            draw.keepSignsClear(at?.let { SignAway(it.first, it.second, controller.metersFor(SIGN_CLEAR_DP)) })
+            delay(SIGN_CLEAR_MS)
         }
     }
     // A point of interest taken at the crosshair (« Déplacer », P30.1) follows the camera until it is put down.
@@ -2370,7 +2381,8 @@ fun MapScreen(
                                 position = { navPosition?.let { it.lat to it.lon } ?: controller.lastPosition() },
                                 onCenter = { lat, lon -> controller.flyTo(lat, lon) },
                                 onInstall = { installBRouter(context) },
-                                // « Voir » (P41.13.4): the zones in the room the boxes and the panel leave.
+                                // « Voir » (P41.13.4): the zones in the room the boxes and the panel leave, measured
+                                // from the top of the panel (its lift and the system bar below it included).
                                 onFrame = { box ->
                                     controller.fitBoundsInside(
                                         box.south,
@@ -2378,7 +2390,7 @@ fun MapScreen(
                                         box.north,
                                         box.east,
                                         top = centreTop,
-                                        bottom = toolPanelHeight,
+                                        bottom = maxOf(centreBottom, toolPanelHeight),
                                     )
                                 },
                             ),
@@ -2821,6 +2833,12 @@ private const val UPDATE_BANNER_MILLIS = 15_000L
 
 /** A tap selects a vertex when it falls within this distance of it. */
 private const val TAP_REACH_DP = 24f
+
+/** Half the sign of an avoided zone and half the position dot, with a little room: closer, the dot hides the sign. */
+private const val SIGN_CLEAR_DP = 28f
+
+/** How often the position is read to keep the signs of the avoided zones clear of it. */
+private const val SIGN_CLEAR_MS = 1_000L
 
 /** The elevation of the map centre is looked up once the map has stood still this long (P20 panel). */
 private const val CENTER_ELEVATION_DELAY_MS = 300L

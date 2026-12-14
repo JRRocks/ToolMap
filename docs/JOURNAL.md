@@ -20,6 +20,29 @@
 
 ---
 
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.13.4] Sens interdit à l'écart de la position, « Voir » au-dessus du panneau
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `4131cb5c`. Commit de cette entrée.
+- **Objectif** : petits points de l'essai de `fd782f3c` par la session maître (émulateur du poste en `-gpu host`).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : le point de la position ne cache plus le sens interdit d'une zone évitée : à moins de 28 dp du point,
+  le panneau passe au milieu de la plus large traversée d'un autre parallèle de la zone (quart, trois quarts, puis
+  huitièmes de sa hauteur), toujours dedans (`AvoidArea.signPoint(lat, lon, mètres)`, position relue chaque seconde,
+  carte redessinée seulement quand un panneau bouge) ; « Voir » cadre la zone au-dessus du haut du panneau, son
+  décalage et la barre du système compris (plus seulement sa hauteur). L'appui long n'a pas changé avec la réunion :
+  code identique à celui de la branche du relief (`f4475e8`) ; sans outil ouvert, il fait ce que dit le réglage
+  (« Nouveau waypoint » par défaut) ; dans l'onglet Soleil de « Soleil et vue », c'est un appui simple qui ouvre la
+  fiche du point.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `ZoneCrossingTest` (panneau loin de la position : au milieu ; sous la position : déplacé
+  d'au moins 30 m, dans la zone ; position plus large que la zone : le point essayé le plus loin, dans la zone) ;
+  `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : l'état « Évite 1 zone · détour de … m » n'a pas pu être obtenu à l'essai (BRouter
+  n'a pas trouvé de variante sur les tracés essayés) ; il est couvert par les tests de `RouteQuietCard`.
+- **Prochaine étape recommandée** : dessin des niveaux et du mode Auto (P41.12.5).
+
+---
+
 ## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.4] Niveaux d'une zone calculés et gardés sur le téléphone
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `e1e94d5c`. Commit de cette entrée.
 - **Objectif** : calculer les tuiles de niveaux qui couvrent une zone et les garder (spec § 4.4), pour le dessin (P41.12.5) et le téléchargement avec la zone (P41.12.6).
