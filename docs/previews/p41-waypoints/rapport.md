@@ -1744,3 +1744,6 @@ Code prêt pour l'essai : P41.15.2, P41.15.3, P41.14.4 (ba4fccf)
   par la tuile « Photo » et par « Modifier » ; puis ce qui n'avait pu être essayé : « Direction de la photo » et ses
   trois états, pastille, cônes au zoom 17, visionneuse, album « ToolMap », sauvegarde et restauration avec photos.
 
+CI verte du a7e1802 (2026-12-14) ; contrôle sur émulateur compris.
+
+Code prêt pour l'essai : P41.14.3, P41.14.2 (photos de la galerie et de l'appareil photo) (a7e1802)
