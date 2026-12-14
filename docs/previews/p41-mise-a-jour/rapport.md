@@ -1613,3 +1613,60 @@ la montagne ; `./gradlew check assembleDebug` vert (0.4.1111).
 Run « CI » 49291692606 (327926b) vert, contrôle sur émulateur compris.
 
 Code prêt pour l'essai : P41.18.11 (327926b), avec P41.19.1, P41.19.2, P41.18.1 à P41.18.7, P41.18.9, P41.18.10 et P41.18.12 (93d8c6d)
+
+## 2026-12-14 (suite) — Essai de 327926b et aperçu 23 refait
+
+**Retour de la session principale** (essai de 327926b, 0.4.1111, émulateur du poste) : les quatre points sont conformes.
+« prête » est dans le canal `app-update-ready`, en importance par défaut, avec la montagne dans la barre d'état ; elle ne
+surgit pas et n'a ni son ni vibration. Le téléchargement et l'attente ont la flèche d'Android en importance basse, jamais
+affichés ensemble. Les trois états de « Mises à jour » suivent les aperçus 45, 47 et 49. Aucun plantage ni blocage.
+
+**Aperçu 23 refait** avec la montagne (`#i-mountain`, celle de la 24), pour suivre la réponse « Mise à jour 13 : a » ;
+légende : « Montagne : réponse 13 a ». Image `img/23-notification-prete-apres.png` rendue par Playwright depuis
+`index.html`, à la même taille (824 × 1912). Pas de changement de code.
+
+Non essayé : une vraie mise à jour téléchargée puis installée, et le rendu sur un vrai téléphone (R76 à R84).
+
+Code prêt pour l'essai : P41.18.11 (327926b), avec P41.19.1, P41.19.2, P41.18.1 à P41.18.7, P41.18.9, P41.18.10 et P41.18.12 (93d8c6d)
+
+## 2026-12-14 (suite) — Thème sombre et police à 1,3 : mes écrans vérifiés
+
+**Demande de la session principale** : le téléphone de l'utilisateur est en thème sombre, et des écrans d'autres
+sessions y étaient illisibles (fonds clairs écrits en dur sous un texte qui suit le thème, bouton coupé à grande
+police). Vérifier ses écrans en thème sombre, à une échelle de police de 1,3.
+
+**Comment.** Nouveau test de rendu `UpdateRenderTest` (Robolectric, rendu natif, 360 × 760 dp, `night`, échelle de
+police 1,3 réglée sur toute la configuration pour que les fenêtres la suivent aussi). Il écrit des PNG à la demande :
+`./gradlew :app:testDebugUnitTest --tests '*UpdateRenderTest*' -Ptoolmap.renders=<dossier>` (sauté sinon). Pour rendre
+chaque fenêtre seule, l'écran de debug « Textes de la mise à jour » prend la fenêtre à ouvrir (`shown`, debug seulement).
+
+**Vérifiés, 16 rendus** :
+- les trois états de « Mises à jour » (recherche, GitHub ne répond pas, dernière version), l'offre avec « Ce qui
+  change », la ligne « Pas pour ce téléphone » (version qui ne va pas) ;
+- les fenêtres : autorisation, coupure, installation, installation retenue, « Pas pour ce téléphone », installation
+  refusée ;
+- les trois bandeaux (offre, « ne va pas sur ce téléphone », installée) ;
+- les pages « Nouveautés » et « Partager l'app » (avec « Ce lien donne la 0.5.0 » et « Envoyer ma version »).
+
+**Constat.** Aucun fond clair écrit en dur sous un texte qui suit le thème : tous mes écrans prennent leurs couleurs du
+thème (`surface`, `surfaceContainerHigh`, `primaryContainer`, `primary`). Seul le fond blanc du QR code est écrit en dur,
+voulu (le QR doit rester noir sur blanc), sans texte dessus. La seule couleur écrite en dur, l'orange `#B26A00` de
+l'icône d'alerte de « Installation refusée », reste au-dessus de 3:1 sur la surface sombre (icône, pas texte). Aucun
+texte ni bouton coupé : à 1,3, les fenêtres empilent leurs boutons quand ils ne tiennent pas sur une ligne
+(« Ouvrir les réglages » au-dessus de « Plus tard », « Installer » au-dessus de « Après l'enregistrement »),
+comportement normal de Material. Le bouton « Rechercher » grisé pendant la recherche est sous AA, comme tout bouton
+désactivé (exempté par la règle AA).
+
+**Corrigé : rien.** Pas de changement visible.
+
+**À signaler, sans le coder.** À 1,3 sur un écran de 360 dp, les bandeaux de l'offre et de l'installation gardent le
+bouton (« Mettre à jour », « Nouveautés ») à droite du texte : le titre passe sur trois lignes (« ToolMap / 0.4.293 /
+est là »). C'est lisible et rien n'est coupé, mais serré. Passer le bouton sous le texte quand la police est grande
+changerait la mise en page : aperçu validé par l'utilisateur d'abord, s'il le souhaite. Recommandation : laisser ainsi.
+
+Les dates en anglais des rendus (« 13 December 2026 », « 34 MB ») viennent de la langue du test (Robolectric), pas de
+l'application.
+
+`./gradlew check assembleDebug` vert (0.4.1112).
+
+Code prêt pour l'essai : P41.18.11 (thème sombre : rien à corriger ; test de rendu `UpdateRenderTest`), avec P41.19.1, P41.19.2, P41.18.1 à P41.18.7, P41.18.9, P41.18.10 et P41.18.12
