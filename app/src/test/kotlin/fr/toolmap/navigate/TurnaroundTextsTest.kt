@@ -178,4 +178,13 @@ class TurnaroundTextsTest {
             )?.startsWith("Sans les altitudes autour de « Parking des Granges »,"),
         )
     }
+
+    @Test
+    fun `a band too long for one line breaks before its dot, which goes`() {
+        assertEquals(
+            "À « Parking des Granges » vers 16:12\ncoucher 16:47",
+            bandLines("À « Parking des Granges » vers 16:12 · coucher 16:47"),
+        )
+        assertEquals("Au départ vers 16:12", bandLines("Au départ vers 16:12"))
+    }
 }

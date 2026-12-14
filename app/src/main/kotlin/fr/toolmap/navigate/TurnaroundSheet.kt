@@ -277,6 +277,7 @@ private fun TurnChart(
             val nightX = night?.let(::x) ?: size.width
             shadeFrom?.let { drawRect(shadeColor, Offset(x(it), 0f), Size(nightX - x(it), axisY)) }
             if (night != null) drawRect(nightColor, Offset(nightX, 0f), Size(size.width - nightX, axisY))
+            val shadedX = shadeFrom?.let(::x) ?: nightX
             drawLine(
                 scheme.outline,
                 Offset(x(nowMs), 0f),
@@ -308,10 +309,19 @@ private fun TurnChart(
                 )
                 drawCircle(Color.White, h * 0.45f, Offset(x(bar.turn), y + h / 2))
                 val t = measurer.measure(bar.title, strong)
-                drawText(
-                    t,
-                    topLeft = Offset(x0.coerceAtMost(size.width - t.size.width), y - t.size.height - 3.dp.toPx()),
-                )
+                val title = Offset(x0.coerceAtMost(size.width - t.size.width), y - t.size.height - 3.dp.toPx())
+                // Choice Demi-tour 25 B (2026-12-14): a title over the time after the limit or over the night sits on
+                // the colour of the sheet, as the « au départ … » labels, by day, in red night and in the dark theme.
+                if (title.x + t.size.width > shadedX) {
+                    val pad = 3.dp.toPx()
+                    drawRoundRect(
+                        sheet,
+                        Offset(title.x - pad, title.y - 1.dp.toPx()),
+                        Size(t.size.width + 2 * pad, t.size.height + 2.dp.toPx()),
+                        CornerRadius(4.dp.toPx()),
+                    )
+                }
+                drawText(t, topLeft = title)
                 val probe = measurer.measure(bar.end, label)
                 val ex =
                     (

@@ -539,6 +539,20 @@ class OutingSceneRenderTest {
             CodeTurnSheetScreen(turnUi(TurnaroundPhase.LARGE, tue(12, 5), tue(14, 28)))
         }
 
+    /** 7n, code: leaving at night, the titles of the chart over the night on the colour of the sheet (Demi-tour 25 B). */
+    @Test
+    fun codeTurnSheetAtNight() =
+        shot("code-07n-feuille-de-nuit", night = false) {
+            val base = turnUi(TurnaroundPhase.TOO_LATE, tue(17, 45), tue(19, 40), homeViaTarget = tue(23, 35))
+            val late =
+                TurnaroundResult.TooLate(
+                    targetArrival = tue(21, 0),
+                    homeIfNow = tue(19, 40),
+                    homeViaTarget = tue(23, 35),
+                )
+            CodeTurnSheetScreen(base.copy(state = base.state.copy(result = late)))
+        }
+
     /** 7b, code: without the altitudes around the start, the sunset and its note. */
     @Test
     fun codeTurnSheetWithoutRelief() =
@@ -1002,6 +1016,45 @@ class OutingSceneRenderTest {
         shot("code-14-retour-pastille", night = false) {
             MapScene(map("return"), CAMERA, gps(1467.0), recording(288, 8_350.0, ascent = 707.0, descent = 282.0)) {
                 val turn = turnUi(TurnaroundPhase.RETURNING, tue(13, 55), tue(16, 5))
+                FollowHud(
+                    ui =
+                        AlertUi(
+                            follow =
+                                FollowUi(
+                                    kind = FollowKind.TRACK,
+                                    id = 7L,
+                                    name = "Sortie",
+                                    reversed = true,
+                                    status =
+                                        FollowStatus(
+                                            6.0,
+                                            1_820.0,
+                                            4_710.0,
+                                            6_530.0,
+                                            offTrack = false,
+                                            arrived = false,
+                                        ),
+                                    returning = true,
+                                ),
+                        ),
+                    onReverse = {},
+                    onStop = {},
+                    onDismissBanner = {},
+                    band = {
+                        val texts = TurnaroundTexts(LocalResources.current)
+                        CodeTurnBand(texts.tone(turn.state), texts.band(turn.state), onClick = {})
+                    },
+                )
+            }
+        }
+
+    /** 14c, code: the band of the way back with a named start, too long for one line: cut before its « · » (Demi-tour 21 C). */
+    @Test
+    fun codeReturnNamed() =
+        shot("code-14c-retour-nomme", night = false) {
+            MapScene(map("return"), CAMERA, gps(1467.0), recording(288, 8_350.0, ascent = 707.0, descent = 282.0)) {
+                val base = turnUi(TurnaroundPhase.RETURNING, tue(13, 55), tue(16, 5))
+                val turn = base.copy(state = base.state.copy(startName = "Parking des Granges"))
                 FollowHud(
                     ui =
                         AlertUi(

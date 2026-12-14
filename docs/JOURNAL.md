@@ -20,6 +20,21 @@
 
 ---
 
+## 2026-12-14 — Session code p41-sortie — [P41.6] Réponses de la 8e page : bande sur deux lignes, frise de nuit, distance d'un waypoint, compteur après une coupure
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : coder les réponses de l'utilisateur du 14/12 (8e page) transmises par la session maître : Demi-tour 21 C (bande du retour coupée avant « · »), Demi-tour 25 B (fond clair sous les titres de la frise sur la nuit), Défaut 1 A (distance et cap figés sur la fiche d'un waypoint après un « Aller vers » arrêté), Enregistrement 1 A (une coupure du GPS ne remet plus le compteur à zéro).
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.718 (00fafe5e, rapport 13d109fd) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - **Demi-tour 21 C** : `TurnBand` mesure le texte sur une ligne ; s'il ne tient pas, il le coupe avant son dernier « · », qui disparaît (`bandLines`). Sans nom, la bande reste celle de l'aperçu 14. Une mise en page simple plutôt que `BoxWithConstraints`, qui plantait dans un parent à mesure intrinsèque.
+  - **Demi-tour 25 B** : un titre de la courbe qui passe sur la zone après la limite ou sur la nuit a sous lui la couleur de la feuille, comme les « au départ … ». De jour, en nuit rouge et en thème sombre.
+  - **Défaut 1** : après « Arrêter », `GoToUi.position` gardait la dernière position du guidage, et la fiche d'un waypoint la préférait à la position de la carte jusqu'au redémarrage. `GoToUi.livePosition` (nulle sans cible) la remplace pour l'écran, « Confier ma sortie » et le brouillon de la sortie ; la position gardée sert encore au prochain « Aller vers ».
+  - **Enregistrement 1** : `FixDecision.Accepted.afterPause` (reprise après une pause ou « Reprendre ») ; seule elle remet à zéro les chiffres de l'enregistrement (pastille, panneau, notification lisent `live`), quand « Réinitialiser les statistiques du segment » est allumé. Une coupure de plus de 5 min ouvre toujours une partie de trace, sans remise à zéro.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `RecorderCoreTest` (coupure : pas `afterPause` ; reprise : `afterPause`), `RecordingControllerTest` (coupure : 7 points comptés ; pause ensuite : 2), `GoToControllerTest` (plus de position après « Arrêter »), `TurnaroundTextsTest` (`bandLines`) ; rendus `code-07n-feuille-de-nuit` et `code-14c-retour-nomme` (image `docs/previews/p41-sortie/code/21-25-code.png`). Build et CI : rapport § 39.
+- **Problèmes / dette technique** : le texte du réglage « Réinitialiser les statistiques du segment » dit encore « Au nouveau segment » ; le changer demande un aperçu.
+- **Prochaine étape recommandée** : essai de la session maître sur l'émulateur ; P41.6.8 après la session du relief.
+
 ## 2026-12-14 — Session code p41-sortie — [P41.6.7] Thème sombre et grand texte : la légende de la courbe passe entière à la ligne
 - **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
 - **Objectif** : à la demande de la session maître, relire chaque écran de la sortie en thème sombre avec un texte 1,3 fois plus grand (fonds clairs écrits en dur, textes coupés, contrastes sous AA) et corriger ce qui est illisible ou coupé sans s'écarter des aperçus validés.
