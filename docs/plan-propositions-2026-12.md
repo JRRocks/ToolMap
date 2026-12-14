@@ -638,6 +638,8 @@ Réponses de l'utilisateur, mot pour mot :
 - « Sans réseau 24. « Ouvrir par défaut » : b, carte sur la fiche »
 - « Sans réseau 25. trois états ajoutés : a, oui, les trois »
 - Couches, 13/12/2026 : « 1 oui, 2a » (aperçus 09-itineraire-A et -A-evite validés ; alerte d'entrée A, teal) ; question 3 (brique d'horizon) : « a, reprendre l'outil »
+- Veilleur, 13/12/2026 : « Non, sur téléphone » (essai sur deux téléphones, pas de groupe d'essai entre émulateurs)
+- 14/12/2026 : « Recommandations » : tuto 5 a (barre du bas voilée sous l'accueil sombre), 7 b (boutons pleins en rouge : fond presque noir, texte vif, contour) ; sans réseau B (« ouvert dans Messages aujourd'hui ») et fenêtre « Autorisation SMS refusée » (oui)
 
 ## 4. Après la conception
 
