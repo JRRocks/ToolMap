@@ -31,6 +31,7 @@
   - `./gradlew :core:test --tests '*LightBackgroundsTest*'` : 2 tests, 0 échec.
   - `./gradlew check assembleDebug` vert avant le push.
 - **Problèmes / dette technique** : aucun.
+- **Résultat de la CI (run 49403863491, 9100012a)** : vert, contrôle sur émulateur compris. Rapport § 38 clos par « Code prêt pour l'essai ».
 - **Prochaine étape recommandée** : l'essai sur l'émulateur en thème clair et sombre ; le raccord du calque « Ombre du soleil » (rapport § 37).
 
 ## 2026-12-14 — Session code-p41-relief (13) — [P41.4.4] Ombre de maintenant prête pour la pile ; bande réduite commune

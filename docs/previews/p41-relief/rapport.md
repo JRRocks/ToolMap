@@ -1731,3 +1731,8 @@ relevait dans la version d'essai (e9bfd7e9, ancienne version de cette branche) �
 
 De jour, ces fonds clairs restent ceux des aperçus validés. Le texte posé dessus a une couleur foncée fixe
 (`#122027`, ou le pétrole des puces), comme le veut la règle du test. Le thème clair n'a pas changé.
+
+**CI** : run 49403863491 (9100012a) vert, contrôle sur émulateur compris (APK de release puis de debug : au premier
+plan, aucun plantage ni ANR, moteur natif aux commandes).
+
+Code prêt pour l'essai : P41.5.2 (garde des fonds clairs, `LightBackgroundsTest` vert), avec P41.4.5 et P41.4.4 de Soleil 12 à 16 (9100012a)
