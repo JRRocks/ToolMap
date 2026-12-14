@@ -1522,3 +1522,51 @@ Réponses de l'utilisateur du 14/12, transmises par la session maître : Demi-to
 4. Feuille « Heure de demi-tour » ouverte après la nuit : les titres de la courbe restent lisibles.
 
 Code prêt pour l'essai : Demi-tour 21 C et 25 B, Défaut 1, Enregistrement 1 (cf2397cc)
+
+## 40. 2026-12-14 — Essai de 0.4.717 : les cinq défauts
+
+Relevés par la session maître sur l'émulateur avec 91622a8c : coupure des positions de 9 min, heure choisie 16:05. Corrigés par-dessus cf2397cc.
+
+**1. Deux distances pour le même retour (corrigé).**
+- **Cause** : ce n'était pas le même chemin.
+  - « Retour au départ » suit la trace bout à bout. Il parcourt aussi le trait droit au-dessus de la coupure (9 m ici), et retire les culs-de-sac.
+  - Le menu Position additionnait les deux parties enregistrées sans ce trait : 116 + 203 = 319 m, contre 328 m.
+- **Correction** : un seul chemin du retour, `ReturnWay` (`:core`). C'est la ligne que suit « Retour au départ » (`FollowLine`). L'enregistrement le mesure toutes les 30 s et ajoute les mètres marchés depuis (`RecordingUi.wayBack`).
+- Il est lu par trois écrans : le menu Position, l'heure de demi-tour (« Revenir par le même chemin ») et l'heure proposée de « Confier ma sortie ».
+- **Test** : `ReturnWayTest`. Le cas 116 + 9 + 203 m donne la même longueur que la ligne suivie, au millionième de mètre près. `RecordingControllerTest` : après une coupure, le chemin du retour égale la ligne suivie et dépasse les parties enregistrées.
+- **Reste** : entre deux mesures (30 s), un cul-de-sac tout juste parcouru reste compté dans le menu jusqu'à la mesure suivante.
+
+**2. Étiquettes de la courbe (déjà corrigé dans cf2397cc).**
+- C'est la réponse Demi-tour 25 B, validée par l'utilisateur : un titre qui passe sur la zone après la limite ou sur la nuit a sous lui le fond de la feuille, comme « au départ 16:06 ».
+- Cela vaut en clair (#122027 sur la couleur de la feuille, au lieu de 1,47:1 sur #2E3B4E), en sombre (au lieu de 3,96:1 sur #637183) et avec un texte × 1,3.
+- Sur la partie claire de la courbe, rien ne change. Image : `code/21-25-code.png`.
+
+**3. Notification restée à l'ancienne heure (corrigé).**
+- Chaque nouvel état sonne une fois, comme avant.
+- Entre deux états, l'heure recalculée remplace le texte de la notification encore affichée : « Demi-tour à 15:50 » devient « Demi-tour à 15:55 ». Il n'y a ni son ni vibration (`setSilent`).
+- Une notification balayée par l'utilisateur ne revient pas. Si l'état n'a plus rien à dire (heure repartie à plus de 30 min), la notification est retirée.
+- **Test** : `TurnNoticeTest`.
+
+**4. Menu Position pendant le retour (corrigé).**
+- « Vers le départ » dit ce qui reste le long du chemin suivi, comme le panneau du retour : 249 m dans le cas relevé, et non 397 m. Le temps compte les montées en proportion.
+- **Test** : `ReturnWayTest`.
+
+**5. « Par le sommet (16:02) » pendant le retour (corrigé).**
+- Pendant le retour, la courbe ne montre que l'arrivée au départ, depuis maintenant : « Arrivée (16:08) » et « au départ 16:08 ». L'objectif, derrière, n'y est plus.
+- La tête de la feuille dit la ligne de la bande du retour (« Au départ vers 16:08, après le dernier soleil (16:06) ») au lieu de l'heure de demi-tour de l'aller.
+- **Rendu** : `code-07r-feuille-retour`. **Test** : `TurnaroundTextsTest`.
+
+**Aussi dans cette version** : à la demande de la session maître, les boutons de `OutingSheets.kt` (« Confier à … », « Terminer la sortie », « Changer l'heure », « Changer ») passent par les boutons du thème (`fr.toolmap.ui.theme`), avec la forme et le bord de Material. Les rendus 19, 20 et 21b restent identiques au pixel près.
+
+**Non touché** : la place des feuilles par rapport à la barre des quatre menus (choix en cours chez l'utilisateur).
+
+**Vérifié** :
+- `./gradlew check assembleDebug` vert (0.4.721) ;
+- CI 49397564501 (5c7b89f3) verte, contrôle sur émulateur compris.
+
+**Pour l'essai** : refaire la coupure de 9 min.
+- Le menu Position et « Retour au départ » donnent la même distance.
+- La notification passe à la nouvelle heure sans sonner.
+- Pendant le retour : le menu dit ce qui reste, et la feuille ne montre que l'arrivée au départ.
+
+Code prêt pour l'essai : les cinq défauts de l'essai de 0.4.717 et les boutons du thème (5c7b89f3)
