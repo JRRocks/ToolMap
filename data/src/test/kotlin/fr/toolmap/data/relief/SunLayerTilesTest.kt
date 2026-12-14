@@ -30,7 +30,8 @@ class SunLayerTilesTest {
         val stack = LayerStack(listOf(LayerConfig("sun", DataLegend.SUN_SOURCE_ID)))
         val styleId = StackToStyle.desired(stack, sunQuery = query) { true }.single().sourceId
         val template =
-            TileHost.templateFor(StyleSources.sourceOf(styleId)) + StyleSources.queryOf(styleId)?.let { "?$it" }.orEmpty()
+            TileHost.templateFor(StyleSources.sourceOf(styleId)) +
+                StyleSources.queryOf(styleId)?.let { "?$it" }.orEmpty()
         assertEquals(ReliefTiles.shadowTemplate(ReliefTiles.sunAt(noon, lat, lon)), template)
     }
 
