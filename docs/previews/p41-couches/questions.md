@@ -2,7 +2,8 @@
 
 Conception du 2026-12-08 (session cloud `p41-couches`), reprise le 2026-12-09 sur vos réponses aux questions 1 à 15 et
 aux licences des cartes (question 16), puis le 2026-12-12 sur vos réponses aux questions 17 à 21 et aux trois écrans
-nouveaux nés de vos notes 8, 9 et 10, transmises mot pour mot par la session principale. **Aucune question n'attend
+nouveaux nés de vos notes 8, 9 et 10, transmises mot pour mot par la session principale, et le 2026-12-14 sur vos
+réponses aux questions 22 à 27 (textes de l'itinéraire, mois et pratiques). **Aucune question n'attend
 plus de réponse** : ci-dessous, vos réponses, les plus récentes d'abord, ce qui en a été fait et les variantes non
 retenues.
 
@@ -15,6 +16,21 @@ relief, avec les couleurs et le bulletin d'exemple des sessions p41-relief et p4
 l'itinéraire et les membres du groupe sont inventés. Sous chaque image, en italique, la source de la carte et des
 données. Spec : `docs/specs/calques-donnees.md` ; sources, mesures et tâches : `rapport.md` (§ 15 à § 19 pour la
 reprise du 2026-12-09, § 20 pour celle du 2026-12-12).
+
+## Vos réponses du 2026-12-14 (questions 22 à 27, planche `img/questions-textes-itineraire.png`)
+
+Transmises mot pour mot par la session principale :
+
+| Question | Votre réponse | Ce qui en est fait |
+|---|---|---|
+| 22. Zone réglementée seule (cas 1) | a, garder | Texte de l'encart gardé tel quel |
+| 23. Zone d'espèce et zone réglementée (cas 2) | a, garder | Texte gardé tel quel |
+| 24. « Éviter » n'a rien changé (cas 3) | a, garder | Texte gardé tel quel |
+| 25. Zone évitée, détour pas encore mesuré (cas 4) | a, garder | Texte gardé tel quel |
+| 26. Le mois qui compte | a, le mois en cours | Déjà ainsi : l'itinéraire est comparé aux zones en vigueur au mois du jour (`DrawViewModel`, `LocalDate.now().monthValue`), pas au mois choisi dans le calque |
+| 27. Les pratiques qui comptent | a, Terrestre | Déjà ainsi : seules les zones de la pratique « Terrestre » de Biodiv'Sports (ou sans pratique donnée) comptent, les zones réglementaires toujours (`ZoneCrossing.PRACTICE_LAND`, ADR-174, point 4) |
+
+Aucun code à changer : les six réponses gardent ce qui était codé dans `1ee6ff02`.
 
 ## Vos réponses du 2026-12-12 (questions 17 à 21, notes 8, 9 et 10)
 
