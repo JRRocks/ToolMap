@@ -10,7 +10,8 @@ n'ajoute aucune fusion : elle code le liant que seule cette branche réunit, la 
 des sélecteurs de date et d'heure, et sa garde étendue), qui remplace l'enveloppe de la 0.4.1202 (§ 3.10). La
 0.4.1204 réunit, à la demande de la session maître (« Refais la version d'essai »), les corrections vertes de la pente
 (`fd589a10`) et de la couverture (`70d48916`) et le rapport de l'interface (`a503e10a`), avec les premières
-« Nouveautés » des sessions (§ 3.11).
+« Nouveautés » des sessions (§ 3.11). La 0.4.1205 pose au-dessus de la barre des quatre menus les panneaux de la
+carte qui s'ouvraient dessous, à la demande de l'utilisateur (§ 3.12).
 
 ## 1. Ce que contient la version 0.4.1200
 
@@ -319,6 +320,80 @@ réunir les lignes « Nouveautés ».
   Leurs émojis hors de la liste permise (🔔, 🌡️, ☀️, 🌄, 👁️, 🔭, ⏰, 🔙, 👋, 📖) sont tous de E0.6 à E1.0 dans le même
   fichier : à ajouter à la liste du test quand leur ligne entre dans la page.
 
+### 3.12 Les panneaux au-dessus de la barre des quatre menus (0.4.1205)
+
+Règle de l'utilisateur du 2026-12-14, relayée par la session maître avec sa capture (« Légende » ouverte en bas de
+l'écran, la barre Menu · Cartes · Traces · Position remontée au-dessus) : « Plusieur onglet passe sous la barre des 4
+menu. À proscrire totalement, c'est visuellement dérangeant. Remet tout onglet au dessus des menus. Sauf cas
+particulier à me re-montrer ». Le modèle voulu : les panneaux des menus (« Positionnement »…), qui s'ouvrent déjà
+au-dessus de la barre, la barre restant en bas.
+
+**Relevé : les panneaux qui s'ouvraient sous la barre dans la 0.4.1204.** Tous dans `app/src/main/kotlin/fr/toolmap/
+map/MapScreen.kt`, posés au bord bas de l'écran (`align(Alignment.BottomCenter)` et marges du système en bas), et chacun
+avait son cas dans `bottomClearance`, la place gardée sous la barre, qui remontait la barre de sa hauteur.
+
+| Panneau à l'écran | Branche | Où dans le code (0.4.1204) |
+|---|---|---|
+| « Conditions d'affichage » | 0.4.292 publique (P20), étendu par la pente (P41.2) | cas `conditionsLayer` de `bottomClearance`, `ConditionsPanelLayer` ; panneau `maps/DisplayConditionsPanel.kt` |
+| « Zone du calque » | pente (P41.2.3) | dans `ConditionsPanelLayer`, à la place du panneau ; `maps/ZoneSheet.kt` (`LayerZoneSheet`) |
+| « Réseau affiché » | couverture (P41.12.5) | cas `dataLayer`, `DataSettingsLayer` ; `datalayers/NetworkSettingsPanel.kt` |
+| « Zones affichées » | couverture (P41.13.2) | cas `dataLayer`, `DataSettingsLayer` ; `datalayers/QuietSettingsPanel.kt` |
+| « Légende » | couverture (P41.12.1), commune depuis la 0.4.1201 (§ 3.9) | cas `legendOpen`, `LegendLayer` ; `datalayers/LegendPanel.kt` |
+
+Non concernés :
+
+- la barre est cachée tant qu'ils sont ouverts, rien ne passe dessous : « Enregistrer une zone », le cadre et la
+  feuille de l'impression, le croquis (0.4.292 publique) ; « Effacer les tuiles d'une zone » et « Direction de la
+  photo » (photos des waypoints) ;
+- les panneaux des menus, ceux des outils (mesure, dessin…) et la fiche du bulletin d'un massif (pente) : déjà
+  au-dessus de la barre ;
+- les feuilles qui couvrent tout l'écran, barre comprise, sans la faire bouger (fenêtres d'Android, fermées d'un geste
+  vers le bas) : fiche d'un point touché, fiche d'un point d'intérêt (0.4.292 publique), feuilles d'une position
+  reçue (SMS), fiche d'une antenne et d'une zone de quiétude (couverture), « Heure de demi-tour », « Retour au
+  départ », « Confier ma sortie » (sortie), « Ajouter une photo » (photos)… : question 6.
+
+**Le changement, commun aux cinq** (`MapScreen.kt` et `map/MapChromeLayout.kt` seulement ; les panneaux des branches
+ne changent pas, elles n'ont rien à refaire) :
+
+- `bottomClearance` ne garde plus de place sous la barre que pour les panneaux qui la cachent : la barre ne bouge plus ;
+- les cinq panneaux prennent une place commune, `mapPanelPlace`, faite par `aboveBarPanel` : au-dessus de la barre (et
+  du panneau d'un outil ouvert), à 12 dp des bords, avec les coins arrondis et l'ombre des panneaux des menus, au plus
+  aussi haut qu'eux (le contenu défile dedans) ; leurs coins du bas, carrés pour le bord de l'écran, s'arrondissent ;
+- l'attribution, les boutons de droite (+ −…) et les messages du bas remontent au-dessus du panneau ouvert, comme
+  au-dessus du panneau d'un outil ; les numéros des massifs et les chiffres de la grille UTM s'arrêtent au haut du
+  panneau, comme au haut de la barre remontée avant ;
+- un panneau des menus, ou la fiche du bulletin d'un massif, ouvert pendant ce temps couvre le panneau de la carte, qui
+  revient tel quel à sa fermeture (`placedIf` : mesuré et gardé, ni posé ni dessiné) : la règle du panneau d'un outil
+  (P29.10, « Équerre »). Avant, le panneau restait en bas, la barre et le panneau des menus au-dessus.
+
+Images (téléphone de 411 dp, 2 px par dp, thème clair) : `img/barre-legende-avant-apres.png`,
+`img/barre-reseau-avant-apres.png`.
+
+**Cas particuliers : aucun parmi les cinq.** Chacun défile dans une hauteur bornée ; la carte qui reste visible
+au-dessus perd 12 dp de haut (l'écart entre le panneau et la barre), pas plus : la barre est dessous au lieu d'être
+dessus, et la carte se voit sur les côtés du panneau.
+
+**« La carte suit » quand le texte est plus grand** (demande de la session maître, cas montré, pas codé). Relevé par la
+session du baromètre : à l'échelle de police 1,3 du téléphone de l'utilisateur, les boutons « Boussole » et
+« Explorer » du panneau « Positionnement » se coupent (« Bouss… », « Explor… ») ; code déjà dans la 0.4.292 publique
+(`map/PositionMenu.kt`, `FollowChoices`). Rendus du vrai panneau (thème sombre, comme le téléphone ; le rendu « Actuel »
+reproduit la capture) et de deux variantes, dessinées par le même code que le panneau (sauf la rangée), identiques au
+pixel près au panneau actuel à l'échelle 1 : `img/la-carte-suit-130-sombre.png`, et au plus grand texte d'Android
+(× 2) : `img/la-carte-suit-200-sombre.png`. Choix : question 7.
+
+**Thème sombre et texte × 1,3** (demande de la session maître). Les cinq panneaux, rendus dans le thème sombre au
+texte × 1,3 (`img/barre-sombre-130.png`), restent au-dessus de la barre, qui garde ses quatre noms entiers ; la
+légende commune n'a rien de coupé. Trois choses se coupent ou se serrent à × 1,3, venues chacune d'une seule branche
+ou de la version publique (`img/police-130-defauts.png`) : § 5, points 9 à 11.
+
+**Les tests.** `PanelsAboveBarTest` (JVM, lit `MapScreen.kt`) : seuls les panneaux qui cachent la barre gardent un cas
+dans `bottomClearance` et se posent au bord bas de l'écran ; les trois couches reçoivent `mapPanelPlace`, qui passe
+par `aboveBarPanel`. Essai à rebours sur le `MapScreen.kt` de la 0.4.1204 : 3 tests sur 4 rouges (les cas
+`conditionsLayer`, `dataLayer` et `legendOpen` de `bottomClearance`, les panneaux posés au bord bas, `LegendLayer` sans
+`mapPanelPlace`). `PanelsAboveBarRenderTest` (Robolectric, 411 × 914 dp) : la légende et « Réseau affiché » avant et
+après, et les cinq panneaux dans le thème sombre au texte × 1,3 ; il mesure que la barre reste en bas et que le
+panneau finit au-dessus d'elle (12 dp d'écart).
+
 ## 4. Questions pour l'utilisateur
 
 La version d'essai n'attend pas les réponses : elle suit à chaque fois le choix recommandé.
@@ -372,6 +447,30 @@ la page n'en montre que quatre par date, et les cinq dernières dates (règle va
 3. Plus de quatre lignes par date (règle du § 3.5 de la spec de la mise à jour et `WhatsNewFileTest` à changer) :
    toutes les lignes des sessions sur la page.
 
+**Question 6 : les feuilles qui couvrent tout l'écran** (§ 3.12). La fiche d'un point touché, celles d'une position
+reçue, d'une antenne ou d'une zone de quiétude, les feuilles de la sortie, « Ajouter une photo »… s'ouvrent en feuille
+d'Android : elles couvrent la barre tant qu'elles sont ouvertes, sans la faire bouger, et se ferment d'un geste vers le
+bas ou par Retour.
+1. (recommandé, dans la version d'essai) Les laisser ainsi : rien ne passe sous la barre, la feuille passe devant tout
+   le temps d'un choix.
+2. Les poser elles aussi au-dessus de la barre, comme les panneaux : aperçus à faire d'abord, feuille par feuille.
+
+**Question 7 : « La carte suit » quand le texte est plus grand** (panneau « Positionnement », déjà dans la 0.4.292
+publique, § 3.12). À l'échelle de police 1,3 de votre téléphone, « Boussole » et « Explorer » se coupent
+(« Bouss… », « Explor… ») : `img/la-carte-suit-130-sombre.png` ; au plus grand texte d'Android (× 2) :
+`img/la-carte-suit-200-sombre.png`. À l'échelle 1 (l'émulateur, les aperçus), aucune des deux variantes ne change
+rien.
+1. (recommandé) A : la rangée de quatre tant que les quatre mots y tiennent ; sinon deux rangées de deux (Libre ·
+   Suivi, Boussole · Explorer), les mots entiers à la taille de texte que vous avez choisie. Le panneau grandit d'une
+   rangée (48 dp à × 1,3) seulement quand il le faut, et les mots tiennent jusqu'à × 2.
+2. B : une seule rangée ; le texte de ces quatre boutons rapetisse juste ce qu'il faut pour que le plus long tienne,
+   le même pour les quatre : à × 1,3, 12 sp au lieu de 14 (un cran plus petit que le reste du panneau) ; à × 2, deux
+   fois plus petit que le reste.
+
+Écartées : les mots sur deux lignes (un mot seul ne se coupe qu'en son milieu, « Bous-sole ») ; une icône au-dessus du
+mot (quatre icônes nouvelles à dessiner, des boutons plus hauts, et le mot doit tenir quand même dans la largeur). La
+même réponse vaudrait pour les trois boutons « Mode » de « Réseau affiché » (§ 5, point 9).
+
 ## 5. À transmettre aux sessions
 
 Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à une session.
@@ -412,6 +511,23 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
    `rendus/62-saison-320.png` de la pente montre le même écart). Le champ (`OutlinedTextField`, style par défaut)
    prend sans doute le style du texte du dialogue (`bodyMedium`, 14 sp) au lieu de celui d'un champ (`bodyLarge`,
    16 sp). Non corrigé ici : défaut d'une seule branche.
+
+9. **Couverture** (`claude/epic-cannon-mlnbm6`), « Réseau affiché » : au texte × 1,3, le troisième bouton « Mode » se
+   coupe en « Carte AR… » ; à × 1, « Carte ARCEP » tient (`img/police-130-defauts.png`). Déjà coupé à pleine largeur,
+   la place de la 0.4.1204 (« Carte ARC… », rendu fait pour le vérifier) : les marges de 12 dp de la 0.4.1205 en
+   ôtent une lettre de plus. Même défaut que « La carte suit » : la réponse à la question 7 vaudrait pour ses trois
+   boutons.
+10. **Pente** (`claude/modest-albattani-z1ltvt`), « Conditions d'affichage » : au texte × 1,3, les trois repères sous
+    la barre d'altitude se collent (« 0 mcentre 1854 m4800 m », « et + » à la ligne) ; à × 1, ils tiennent avec de
+    l'espace (`img/police-130-defauts.png`). Déjà collés à pleine largeur, la place de la 0.4.1204 (rendu fait pour le
+    vérifier) : les marges de la 0.4.1205 ne font que passer « et + » à la ligne. La même rangée de trois textes est
+    dans la 0.4.292 publique (P20) : vraisemblablement le même défaut sur le téléphone de l'utilisateur, aujourd'hui.
+11. **Couverture**, « Zones affichées » : au texte × 1,3, le sous-titre « Vibration et son : Réglages ▸ Alertes » arrive
+    contre l'interrupteur, sans écart (rien de coupé : il passerait à la ligne). Léger.
+12. **Couverture**, d'après le code : « Légende » et « Réseau affiché » (ou « Zones affichées ») ouverts ensemble se
+    posent à la même place, l'un sur l'autre : la légende ne se cache que pour « Conditions d'affichage »
+    (`legendOpen && conditionsLayer == null`, P41.12.1). Déjà ainsi dans la branche et dans la 0.4.1204 (les deux en
+    bas de l'écran) ; la 0.4.1205 garde ce comportement.
 
 ## 6. Vérifications
 
@@ -539,5 +655,22 @@ Version 0.4.1204 sur GitHub :
   barometer taken in barometer/, the alert checked (0 warnings) ». Aucune release publiée (« publish: skipped »,
   `.conception-privee`). La fiche d'une antenne, les puces de la saison et les « Nouveautés » ne paraissent pas dans ce
   contrôle (écrans non ouverts) : leur essai à l'écran revient à `branch-check.sh`.
+
+Version 0.4.1205 (panneaux au-dessus de la barre, « La carte suit » montré, § 3.12), en local :
+
+- `./gradlew :app:testDebugUnitTest --tests '*PanelsAboveBarTest*' --tests '*LegendPanelTest*' --tests
+  '*NetworkSettingsPanelTest*'` : vert (`PanelsAboveBarTest` 4) ; essai à rebours, le `MapScreen.kt` de la 0.4.1204
+  remis un moment (puis restauré, vérifié par `cmp`) : 3 tests sur 4 rouges, messages attendus.
+- `./gradlew :app:testDebugUnitTest --tests '*PanelsAboveBarRenderTest*' -Ptoolmap.renders=…` : vert (9), rendus
+  regardés (§ 3.12) ; « La carte suit » rendu par un test provisoire, hors de la branche (le rendu de la rangée
+  actuelle par son code identique au pixel près au vrai panneau, à × 1 et × 1,3 ; les deux variantes identiques au
+  panneau actuel à × 1) ; « Réseau affiché » et « Conditions d'affichage » rendus aussi à pleine largeur, la place de
+  la 0.4.1204, au texte × 1,3 (§ 5, points 9 et 10).
+- `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : **vert** en 6 min 47 s (« version 0.4.1204 →
+  0.4.1205 »). Tests : `:core` 1898 (4 sautés, dont `WindowWrappersTest` 3 et `SilentFailureTest` 2), `:app` 1038
+  (270 rendus sautés ; dont `PanelsAboveBarTest` 4, `PanelsAboveBarRenderTest` 9, `LegendPanelTest` 12,
+  `WhatsNewFileTest` 1), `:data` 558 (1 sauté), `:p2p` 35 (3 sautés), `:engine` 24 dont `EngineParityTest` 16 (moteur
+  natif inchangé) ; aucun échec ; lint vert ; APK `ToolMap-debug-0.4.1205.apk`.
+- `CI=true ./gradlew help` : vert.
 
 Code prêt pour l'essai : version 0.4.1204, commit 2211fa7a, run « CI » n° 674 vert (contrôle sur émulateur compris).

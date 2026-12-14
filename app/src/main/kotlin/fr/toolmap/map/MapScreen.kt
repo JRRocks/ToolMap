@@ -640,6 +640,8 @@ fun MapScreen(
     // point goes while a drawing or measuring tool is open (`docs/previews/p19-reticule.html`).
     var topChromeBottom by remember { mutableIntStateOf(0) }
     var toolPanelTop by remember { mutableIntStateOf(0) }
+    // The top of the open panel of the map (« Légende », « Conditions d'affichage »...), in the root, in pixels.
+    var mapPanelTop by remember { mutableIntStateOf(0) }
     // The top of the bar and the buttons over the map, in the root: the figures of the UTM grid keep clear of them.
     var barTop by remember { mutableIntStateOf(0) }
     var endButtons by remember { mutableStateOf(Rect.Zero) }
@@ -666,17 +668,8 @@ fun MapScreen(
                 with(density) { directionPanelHeight.toDp() }
             }
 
-            conditionsLayer != null -> {
-                with(density) { conditionsPanelHeight.toDp() }
-            }
-
-            dataLayer != null -> {
-                with(density) { dataPanelHeight.toDp() }
-            }
-
-            legendOpen -> {
-                with(density) { legendPanelHeight.toDp() }
-            }
+            // No other panel stands under the place of the bar: the panels of the map open above it (rule of the user,
+            // 2026-12-14, [aboveBarPanel]). Those above hide the bar while they are open.
 
             // While the sheet is chosen and the frame placed the bar is hidden: their panel stands at the bottom (P29.10,
             // P17.8).
@@ -1901,6 +1894,25 @@ fun MapScreen(
             printUi.stage == PrintStage.CONFIRM
     val toolShown = toolOpen && !barPanelOpen
     val toolLift = if (toolShown) with(density) { toolPanelHeight.toDp() } + 12.dp else 0.dp
+    // The panels of the map (« Conditions d'affichage » and « Zone du calque », « Réseau affiché », « Zones affichées »,
+    // « Légende ») open above the bar and the panel of a tool, never under the bar, which stays at the bottom (rule of
+    // the user, 2026-12-14: « Remet tout onglet au dessus des menus »). As the panel of a tool, a panel of the bar or the
+    // sheet of a bulletin opened meanwhile covers them, and they come back as they were when it closes.
+    val bulletinSheet by avalanche.sheet.collectAsStateWithLifecycle()
+    val legendShown = legendOpen && conditionsLayer == null && mapsPage != MapsPage.SAVE_AREA
+    val mapPanelShown =
+        (conditionsLayer != null || dataLayer != null || legendShown) && !barPanelOpen && bulletinSheet == null &&
+            !framing && !zoneMode && directionPhoto == null
+    val mapPanelHeight =
+        when {
+            conditionsLayer != null -> conditionsPanelHeight
+            dataLayer != null -> dataPanelHeight
+            else -> legendPanelHeight
+        }
+    val mapPanelLift = if (mapPanelShown) with(density) { mapPanelHeight.toDp() } + 12.dp else 0.dp
+    val mapPanelMaxHeight = (menuMaxHeight - toolLift).coerceAtLeast(MAP_PANEL_MIN_HEIGHT)
+    // The massif numbers and the figures of the grid stop at the top of that panel, as they did when the bar stood on it.
+    val chromeTop = if (mapPanelShown && mapPanelTop > 0) mapPanelTop else barTop
     val toolMaxHeight =
         (with(density) { rootSize.height.toDp() } - barDp - TOOL_PANEL_TOP_ROOM).coerceAtLeast(TOOL_PANEL_MIN_HEIGHT)
     // While a drawing or measuring panel is open, the centre point and the camera target go to the middle of the map
@@ -1952,7 +1964,7 @@ fun MapScreen(
         riskStamp,
         rootSize,
         topChromeBottom,
-        barTop,
+        chromeTop,
         endButtons,
         leftZoom,
         riskLeftZoom,
@@ -1971,8 +1983,8 @@ fun MapScreen(
         val free =
             with(density) {
                 val margin = RISK_NUMBER_MARGIN.toPx()
-                val bottom =
-                    if (barTop > 0) (barTop - rootTop).toFloat() else height - safe.calculateBottomPadding().toPx()
+                val clear = chromeTop.takeIf { it > 0 }?.let { (it - rootTop).toFloat() }
+                val bottom = clear ?: (height - safe.calculateBottomPadding().toPx())
                 MassifLabels.Free(
                     left = safe.calculateStartPadding(layoutDirection).toPx() + margin,
                     top = (topChromeBottom - rootTop) + margin,
@@ -2035,8 +2047,8 @@ fun MapScreen(
                                     layoutDirection,
                                 ).toPx() - FIGURE_MARGIN.toPx(),
                         bottom =
-                            if (barTop > 0) {
-                                (barTop - rootTop).toFloat()
+                            if (chromeTop > 0) {
+                                (chromeTop - rootTop).toFloat()
                             } else {
                                 rootSize.height - safe.calculateBottomPadding().toPx()
                             },
@@ -2332,7 +2344,7 @@ fun MapScreen(
                 }
                 MapBottomChrome(
                     modifier = Modifier.padding(bottom = bottomClearance),
-                    lift = toolLift,
+                    lift = toolLift + mapPanelLift,
                     attribution = { if (!framing) AttributionText(attribution) },
                     bar = {
                         when {
@@ -2679,7 +2691,6 @@ fun MapScreen(
             }
             // P41.1.7.5.1: the sheet of a massif's bulletin, above the bar like its panels (and over the sheet of the risk
             // layer, P41.1.7.5.3), its top at 370 dp at most.
-            val bulletinSheet by avalanche.sheet.collectAsStateWithLifecycle()
             BackHandler(enabled = bulletinSheet != null && !covered) { avalanche.closeBulletin() }
             bulletinSheet?.takeIf { !covered }?.let { sheet ->
                 Box(
@@ -2755,7 +2766,17 @@ fun MapScreen(
                             ).onSizeChanged { directionPanelHeight = it.height },
                 )
             }
-            if (legendOpen && conditionsLayer == null && mapsPage != MapsPage.SAVE_AREA) {
+            // Above the bar and the panel of a tool (rule of the user, 2026-12-14), measured even while covered.
+            val mapPanelPlace =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .placedIf(mapPanelShown)
+                    .aboveBarPanel(
+                        bottom = barDp + 12.dp + toolLift,
+                        maxHeight = mapPanelMaxHeight,
+                        shape = MaterialTheme.shapes.extraLarge,
+                    ).onGloballyPositioned { mapPanelTop = it.boundsInRoot().top.roundToInt() }
+            if (legendShown) {
                 LegendLayer(
                     controller,
                     vm,
@@ -2772,10 +2793,13 @@ fun MapScreen(
                         ),
                     ),
                     { legendOpen = false },
+                    mapPanelPlace,
                 ) { legendPanelHeight = it }
             }
             dataLayer?.let { layer ->
-                DataSettingsLayer(layer, vm, maps, state.camera, quietGeneration) { dataPanelHeight = it }
+                DataSettingsLayer(layer, vm, maps, state.camera, quietGeneration, mapPanelPlace) {
+                    dataPanelHeight = it
+                }
             }
             conditionsLayer?.let { layer ->
                 ConditionsPanelLayer(
@@ -2788,6 +2812,7 @@ fun MapScreen(
                     avalanche = avalanche,
                     sketch = sketch,
                     onOpenAvalancheSettings = onOpenAvalancheSettings,
+                    place = mapPanelPlace,
                     onHeight = { conditionsPanelHeight = it },
                 )
             }
@@ -2824,7 +2849,7 @@ fun MapScreen(
                                         0.dp
                                     },
                             )
-                            .padding(bottom = toolLift),
+                            .padding(bottom = toolLift + mapPanelLift),
                 ) { data ->
                     val visuals = data.visuals
                     if (visuals is RouteNoticeVisuals) {
@@ -3419,6 +3444,8 @@ private fun BoxScope.ConditionsPanelLayer(
     avalanche: AvalancheMapViewModel,
     sketch: SketchViewModel,
     onOpenAvalancheSettings: () -> Unit,
+    /** Where the panel stands: above the bar ([aboveBarPanel]). */
+    place: Modifier,
     onHeight: (Int) -> Unit,
 ) {
     val sources by maps.sources.collectAsStateWithLifecycle()
@@ -3426,11 +3453,7 @@ private fun BoxScope.ConditionsPanelLayer(
     val name =
         sources.firstOrNull { it.id == layer.sourceId }?.name
             ?: stringResource(R.string.layers_missing_source, layer.sourceId)
-    val panelModifier =
-        Modifier
-            .align(Alignment.BottomCenter)
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
-            .onSizeChanged { onHeight(it.height) }
+    val panelModifier = place.onSizeChanged { onHeight(it.height) }
     // « Zone du calque » in place of the panel (P41.2.3): ← comes back to it.
     var zoneOpen by rememberSaveable(layer.id) { mutableStateOf(false) }
     if (zoneOpen) {
@@ -3885,6 +3908,9 @@ private val BULLETIN_SHEET_MIN = 200.dp
 private val TOOL_PANEL_TOP_ROOM = 140.dp
 private val TOOL_PANEL_MIN_HEIGHT = 200.dp
 
+/** The least height of a panel of the map above the bar (that of the panels of the bar, [menuMaxHeight]). */
+private val MAP_PANEL_MIN_HEIGHT = 160.dp
+
 /** Below this much map between the top boxes and a tool panel, the centre point stays in the middle of the screen. */
 private val CENTRE_MIN_ROOM = 96.dp
 
@@ -4057,6 +4083,8 @@ private fun BoxScope.LegendLayer(
     quietGeneration: Long,
     risk: RiskFacts,
     onClose: () -> Unit,
+    /** Where the panel stands: above the bar ([aboveBarPanel]). */
+    place: Modifier,
     onHeight: (Int) -> Unit,
 ) {
     val context = LocalContext.current
@@ -4092,12 +4120,7 @@ private fun BoxScope.LegendLayer(
         facts = facts,
         onClose = onClose,
         actions = risk.actions,
-        modifier =
-            Modifier
-                .align(Alignment.BottomCenter)
-                .windowInsetsPadding(
-                    WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
-                ).onSizeChanged { onHeight(it.height) },
+        modifier = place.onSizeChanged { onHeight(it.height) },
     )
 }
 
@@ -4109,14 +4132,11 @@ private fun BoxScope.DataSettingsLayer(
     maps: MapsViewModel,
     camera: CameraState,
     generation: Long,
+    /** Where the panel stands: above the bar ([aboveBarPanel]). */
+    place: Modifier,
     onHeight: (Int) -> Unit,
 ) {
-    val panelModifier =
-        Modifier
-            .align(Alignment.BottomCenter)
-            .windowInsetsPadding(
-                WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
-            ).onSizeChanged { onHeight(it.height) }
+    val panelModifier = place.onSizeChanged { onHeight(it.height) }
     val sources by vm.sources.collectAsStateWithLifecycle()
     if (DataLayers.dataSetOf(sources.firstOrNull { it.id == layer.sourceId }) == DataSet.NETWORK) {
         val context = LocalContext.current

@@ -1,8 +1,13 @@
 package fr.toolmap.map
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
@@ -115,6 +120,46 @@ fun Modifier.bleed(
         val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width, maxHeight = maxHeight))
         layout(constraints.maxWidth, (placeable.height - b).coerceAtLeast(0)) { placeable.placeRelative(-s, 0) }
     }
+
+/**
+ * The place and the frame of a panel of the map that opens neither from the bar nor for a tool (« Conditions
+ * d'affichage » and « Zone du calque », « Réseau affiché », « Zones affichées », « Légende »): above the bar and what
+ * stands on it ([bottom], the room they take), never under the bar, which stays at the bottom of the screen without
+ * moving (rule of the user, 2026-12-14: « Remet tout onglet au dessus des menus »). Like the panels of the bar
+ * ([BarPanel]): 12 dp from the edges of the screen, the corners of [shape] and their shadow all around, at most
+ * [maxHeight] high (the panels scroll inside). The panel's own bottom corners, square for the bottom edge where it used
+ * to stand, are rounded off by the clip of the shadow.
+ */
+internal fun Modifier.aboveBarPanel(
+    bottom: Dp,
+    maxHeight: Dp,
+    shape: Shape,
+): Modifier =
+    safeDrawingPadding()
+        .padding(PANEL_MARGIN)
+        .padding(bottom = bottom)
+        .heightIn(max = maxHeight)
+        .shadow(PANEL_ELEVATION, shape)
+
+/**
+ * Measured and kept, but neither placed, drawn nor touched unless [placed]: a panel covered by another (a panel of the
+ * bar opened meanwhile) keeps what it shows, and comes back as it was when that one closes.
+ */
+internal fun Modifier.placedIf(placed: Boolean): Modifier =
+    if (placed) {
+        this
+    } else {
+        layout { measurable, constraints ->
+            measurable.measure(constraints)
+            layout(0, 0) {}
+        }
+    }
+
+/** The margin of the panels of the map, from the edges of the screen (that of the panels of the bar). */
+private val PANEL_MARGIN = 12.dp
+
+/** The shadow of the panels of the map, that of the panels of the bar. */
+private val PANEL_ELEVATION = 8.dp
 
 /** The gap between two floating parts of the map. */
 private val CHROME_GAP = 8.dp

@@ -51,7 +51,7 @@ Le masque se calcule dans l'intercepteur de tuiles (`TileInterceptor.masked`), p
 
 ## 3. Panneau « Conditions d'affichage »
 
-Menu ⋮ d'un calque de Cartes affichées ▸ **Conditions d'affichage** (remplace « Plage de zoom »). Panneau posé en bas de la carte, non modal (`MapsPage.CONDITIONS`, `maps/DisplayConditionsPanel.kt`) : la carte reste visible au-dessus et les commandes du bas remontent de sa hauteur. Retour ou ✕ le ferment.
+Menu ⋮ d'un calque de Cartes affichées ▸ **Conditions d'affichage** (remplace « Plage de zoom »). Panneau non modal (`MapsPage.CONDITIONS`, `maps/DisplayConditionsPanel.kt`), posé au-dessus de la barre des quatre menus, qui reste en bas de l'écran (règle de l'utilisateur du 2026-12-14, version d'essai 0.4.1205 ; avant, posé en bas de la carte, la barre et les commandes du bas remontaient de sa hauteur) : la carte reste visible au-dessus ; l'attribution et les boutons de droite remontent au-dessus du panneau. Retour ou ✕ le ferment.
 
 - **En-tête** : « Conditions d'affichage », ✕, nom de la carte.
 - **Zoom** : résumé (« Zooms 8 à 16 », « Tous les zooms »…), « · inactif à ce zoom » quand le calque n'est pas dessiné au zoom affiché, « Réinitialiser » ; barre à deux poignées 0-20 avec le repère du zoom affiché.

@@ -107,9 +107,10 @@ directement à son API.
   ordre, favoris, partage d'un favori (les réglages voyagent avec), impression (§ 7).
 - **Ce qui change dans la fiche du calque** (P34, ADR-076) : une ligne de plus, propre au jeu, entre l'opacité et
   « Conditions d'affichage » : « Réseau affiché » (§ 4.6) ou « Zones affichées » (§ 5.2), qui ouvre un panneau sur le
-  modèle de « Conditions d'affichage » (barre de l'application et + − au-dessus, en-tête, ×). Les autres lignes ne
-  changent pas (état et vignette, « Opacité » et sa pastille, « Conditions d'affichage », « Couleurs », « Ordre »,
-  « Plus »). « Plus » garde ses quatre entrées : « Détails » montre, pour un calque de données, les sources, leurs
+  modèle de « Conditions d'affichage » (en-tête, × ; au-dessus de la barre de l'application, qui reste en bas de
+  l'écran depuis la règle de l'utilisateur du 2026-12-14, version d'essai 0.4.1205, et + − au-dessus du panneau). Les
+  autres lignes ne changent pas (état et vignette, « Opacité » et sa pastille, « Conditions d'affichage », « Couleurs »,
+  « Ordre », « Plus »). « Plus » garde ses quatre entrées : « Détails » montre, pour un calque de données, les sources, leurs
   dates et leurs licences (pas d'AQX) ; « Forcer la mise à jour » retélécharge les données (et refait le calcul du
   réseau) ; « Ne plus afficher les autres », « Ne plus afficher » comme pour une carte.
 - **Où on les ajoute** (choix 8 a) : « Cartes disponibles ▸ Calques », dans un groupe nouveau **« Données ouvertes »**
