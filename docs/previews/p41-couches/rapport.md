@@ -1626,3 +1626,32 @@ contrôle sur émulateur compris.
 .6, .8 à .11.
 
 Code prêt pour l'essai : P41.13.4 (corrections), P41.13.1 (HTML, pratiques) (`1ee6ff02`)
+
+### 21.9 Réunion de la brique d'horizon et P41.12.3 (commits `03b448ee` et `fd782f3c`, 0.4.518, run CI 49266455080 vert du 2026-12-14 : émulateur API 34, release et debug, sans plantage ni ANR, moteur natif aux commandes)
+
+**Réunion** de `f4475e8` (`claude/loving-wright-hqyz7u`), faite ici à la demande de la session principale, sans rebase :
+conflits gardés des deux côtés (`ZoneRequest` : `dataSets` et `margins` ; `TileInterceptor` et `TileModule` : calques
+de données et relief ; `strings.xml` ; ADR-174 et ADR-180 ; journal) ; version de cette branche, recalculée (0.4.517).
+Code du relief inchangé. Après la réunion, la fonction `MapScreen` dépassait la taille d'une méthode Java (« Method
+too large ») : les effets des zones de quiétude en sortent (`QuietZoneEffects`), sans rien changer à l'écran.
+
+**P41.12.3, horizon d'une antenne** (`fr.toolmap.core.network.RadioHorizon`), lu sur la brique de la vue sans la
+modifier : rayons par `Viewshed.compute` avec la réfraction `RADIO` (k = 4/3), l'antenne au-dessus de son sol et le
+téléphone à 1,5 m ; par case, l'**angle manquant** (−marge / distance de `Viewshed.clearancesReference`, 0 si vue) et
+la **distance de l'obstacle** (premier échantillon du rayon où le maximum courant des pentes atteint celle qui cache la
+case) ; perte de diffraction en lame (`RadioModel.knifeEdgeDb`). Tests `RadioHorizonTest` : plateau, mur de 100 m
+(angle de son sommet, mur comme obstacle, plus de 20 dB de perte derrière, rien devant), au-delà du rayon.
+
+**Ce que la brique n'a pas** (à demander à la session du relief) :
+
+- **Secteur** (spec § 4.3, point 3) : une antenne loin de la zone lance aujourd'hui tous ses rayons (de l'ordre de
+  3 500 pour 30 km) ; un secteur limité aux rayons qui traversent la zone divise le travail par 3 à 10 (prototype).
+  Proposition : un paramètre facultatif `rays: IntRange` (ou azimuts de début et de fin) de `Viewshed.compute`.
+- Le reste suffit : hauteur d'observateur et de cible, réfraction en paramètre, bandes de distance, moteur natif pour
+  les rayons. La boucle par case du réseau passe au moteur natif avec le budget radio (P41.12.4), parité comprise.
+
+**Ce qui reste** : P41.12.4 (balayage des sites, tuiles de niveaux, moteur natif), puis P41.12.5, .6, .8 à .11. Rien
+de visible à l'écran dans cette étape : l'essai sur l'émulateur porte sur la réunion (outil du relief, calques de
+données et zones de quiétude toujours là).
+
+Code prêt pour l'essai : réunion de la brique d'horizon, P41.12.3 (`fd782f3c`)
