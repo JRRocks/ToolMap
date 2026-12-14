@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.4] Balayage des antennes : niveaux d'une tuile de calcul
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `3f90c1ce`. Commit de cette entrée.
+- **Objectif** : calculer les niveaux du mode « Calculé » d'une tuile de calcul (zoom 12, 256 × 256 cases, dix couches) à partir des antennes de l'ANFR et du relief (spec § 4.2 à § 4.4).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : `CoverageScan` (référence Kotlin) : pour chaque site qui atteint la tuile (portée de sa bande la plus longue), l'horizon de son antenne (`RadioHorizon`, rayon limité au coin le plus loin de la tuile), puis pour chaque système en service et chaque case le budget de `RadioModel` (diagramme, perte de trajet, diffraction en lame, corps) ; chaque couche (`CoverageLayers` : quatre opérateurs et « Tous les réseaux », appels et Internet) garde le meilleur **écart au seuil « bon »** de ses technologies, rangé comme le niveau 4G qu'il représente (dBm + 160, pas de 2 dB, 0 sans antenne) : une 2G et une 4G se comparent par leur écart, la classe se décide au dessin.
+- **Décisions (ADR)** : aucune ; l'écart rangé comme niveau 4G est un détail du format de la spec § 4.4 (dit au rapport).
+- **Tests / vérifications** : `CoverageScanTest` : une 4G remplit son opérateur et « Tous les réseaux », appels et Internet, et rien d'autre ; une 2G donne les appels sans Internet ; une antenne pas encore en service est laissée ; une crête de 150 m entre l'antenne et la case baisse le niveau de plus de 15 dB ; pas de 2 dB ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : boucle par case en Kotlin : le moteur natif et sa parité restent à faire, avec la mesure du temps sur l'émulateur ; pas encore de travail en arrière-plan ni de stockage des tuiles (avec P41.12.5 et P41.12.6).
+- **Prochaine étape recommandée** : moteur natif du budget, puis stockage et dessin (P41.12.5).
+
+---
+
 ## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.3] Horizon d'une antenne lu sur la brique de la vue
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `03b448ee`. Commit de cette entrée.
 - **Objectif** : donner au réseau mobile ce que la spec § 4.3 demande à la brique d'horizon (angle manquant, distance de l'obstacle, k = 4/3, hauteurs d'antenne et de téléphone), en reprenant la brique de la vue de `p41-relief` sans la modifier.
