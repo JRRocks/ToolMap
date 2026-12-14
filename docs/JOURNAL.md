@@ -20,6 +20,25 @@
 
 ---
 
+## 2026-12-14 — Session code-p41-relief (11) — [P41.5.2] Soleil et vue lisibles en thème sombre et en grand texte
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.5.2]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : l'altitude de l'obstacle ne recouvre plus celle de A, et l'outil se lit en thème sombre et en grand texte.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** :
+  - Profil de « Ligne de vue » : l'altitude de A est placée d'abord ; celle de l'obstacle prend la première place libre (au-dessus de l'épingle comme l'aperçu 14, à côté, dessous, puis la plus proche), jamais sur A ni sur les pastilles A et B.
+  - Thème sombre : « 0 » et la longueur sous le profil en texte secondaire du thème ; puces choisies et pastille « h de soleil » en sarcelle foncée sous un texte clair ; contour du carré « Ombre du relief ».
+  - Texte agrandi (1,3) : boutons, onglets et date sur deux lignes au lieu d'être coupés ; « Voir » et « Rayon » gardent leur mot, les puces vont à la ligne ; « Heure dorée » passe le soir sous le matin.
+  - Aperçus à choisir (rapport § 35, sections 38 à 42) : couleurs de la carte d'alerte la nuit, réduction du panneau sans le fermer. Aucune couleur d'alerte codée avant la réponse.
+- **Aperçus** : corrections d'écarts aux aperçus validés (aperçus 9, 11 et 14) ; avant/après : `docs/previews/p41-relief/img/38-sombre-avant.png`, `39-sombre-apres.png`, `40-sombre-apres-suite.png`.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :app:testDebugUnitTest --tests '*ObstacleLabelPlace*'` : au-dessus de l'épingle quand c'est libre ; jamais sur l'altitude de A ni sur une pastille.
+  - `./gradlew :app:testDebugUnitTest --tests '*ReliefToolTest*' -Ptoolmap.renders=<dossier>` : rendus clair, sombre, sombre ×1,3 de chaque onglet, et le bas de « Ligne de vue » défilé.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : la carte d'alerte reste illisible la nuit jusqu'au choix de l'utilisateur.
+- **Prochaine étape recommandée** : coder les choix de l'utilisateur (couleurs de l'alerte, réduction du panneau, repère au sol).
+
 ## 2026-12-14 — Session code-p41-relief (10) — [P41.4.4] [P41.5.1] « 40° » sur la crête ; secteur de rayons pour les couches
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commits `[P41.4.4]` et `[P41.5.1]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : le détail du cinquième essai (7b9630a, conforme), puis l'ajout demandé par la session des couches au champ de vision.

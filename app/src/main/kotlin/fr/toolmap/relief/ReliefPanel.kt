@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -134,8 +135,9 @@ fun ReliefPanel(
                     label = {
                         Text(
                             stringResource(label),
-                            maxLines = 1,
-                            softWrap = false,
+                            // Two lines at a large text size rather than a cut word (essai du 2026-12-14).
+                            maxLines = 2,
+                            textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, letterSpacing = 0.sp),
                         )
                     },
@@ -183,7 +185,7 @@ private fun SunTab(
             style = MaterialTheme.typography.titleMedium.copy(letterSpacing = 0.sp),
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f),
-            maxLines = 1,
+            maxLines = 2,
         )
         IconButton(
             onClick = { vm.shiftDay(1) },
@@ -244,7 +246,25 @@ private fun SunTab(
 
 @Composable
 internal fun LegendSquare(color: Color) {
-    Box(Modifier.size(16.dp).clip(RoundedCornerShape(4.dp)).background(color))
+    // By night the dark shadow square gets the outline of the theme, else it melts into the panel (essai du 2026-12-14).
+    val night = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    Box(
+        Modifier
+            .size(16.dp)
+            .clip(RoundedCornerShape(4.dp))
+            .background(color)
+            .then(
+                if (night) {
+                    Modifier.border(
+                        1.dp,
+                        MaterialTheme.colorScheme.outline,
+                        RoundedCornerShape(4.dp),
+                    )
+                } else {
+                    Modifier
+                },
+            ),
+    )
     Spacer(Modifier.width(10.dp))
 }
 
@@ -321,11 +341,11 @@ private fun SunSheetPanel(
                     Text(
                         stringResource(R.string.relief_sheet_total, TrackFormat.duration(facts.directMs)),
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.toolMap.onTile,
+                        color = onChosenTint(),
                         modifier =
                             Modifier
                                 .clip(RoundedCornerShape(16.dp))
-                                .background(Color(0xFFD4EEEC))
+                                .background(chosenTint())
                                 .padding(horizontal = 12.dp, vertical = 4.dp),
                     )
                 }
@@ -391,10 +411,15 @@ private fun SpanRow(
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         // On one line, as aperçu 9: the hours take the room they need, the label keeps its words together.
         Text(label, style = SHEET_TEXT, maxLines = 1, softWrap = false)
-        Spacer(Modifier.weight(1f).widthIn(min = 8.dp))
-        listOfNotNull(morning, evening).forEachIndexed { index, span ->
-            if (index > 0) Text(" · ", style = SHEET_TEXT)
-            SpanText(span)
+        // At a large text size the evening goes under the morning, at the end, never cut (essai du 2026-12-14).
+        FlowRow(
+            Modifier.weight(1f).padding(start = 8.dp),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            listOfNotNull(morning, evening).forEachIndexed { index, span ->
+                if (index > 0) Text(" · ", style = SHEET_TEXT)
+                SpanText(span)
+            }
         }
     }
 }
@@ -476,21 +501,11 @@ private fun ViewTab(
                 colors = IconButtonDefaults.iconButtonColors(containerColor = tile),
             ) { Icon(Icons.Filled.Add, stringResource(R.string.relief_eye_more)) }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                stringResource(R.string.relief_see),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f),
-            )
+        ChoiceRow(stringResource(R.string.relief_see), 8.dp) {
             Choice(stringResource(R.string.relief_see_ground), view.seeGround) { vm.setSeeGround(true) }
             Choice(stringResource(R.string.relief_see_person), !view.seeGround) { vm.setSeeGround(false) }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                stringResource(R.string.relief_radius),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f),
-            )
+        ChoiceRow(stringResource(R.string.relief_radius), 6.dp) {
             for (r in Viewshed.RADII_M) {
                 Choice(fmt.size(r.toInt()), view.radiusM == r) { vm.setRadius(r) }
             }
@@ -523,6 +538,35 @@ private fun ViewTab(
     }
 }
 
+/**
+ * A label and its choices on one line as aperçu 11; at a large text size the label keeps its word whole and the
+ * choices go on a second line, at the end (essai du 2026-12-14).
+ */
+@Composable
+private fun ChoiceRow(
+    label: String,
+    spacing: Dp,
+    choices: @Composable () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, maxLines = 1, softWrap = false)
+        FlowRow(
+            Modifier.weight(1f).padding(start = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(spacing, Alignment.End),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) { choices() }
+    }
+}
+
+/** The light teal of a chosen item (aperçu 11) by day; by night a deep teal, under light text (essai du 2026-12-14). */
+@Composable
+private fun chosenTint(): Color =
+    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFF1E4A48) else Color(0xFFD4EEEC)
+
+@Composable
+private fun onChosenTint(): Color =
+    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFFD4EEEC) else MaterialTheme.toolMap.onTile
+
 /** A compact choice of the View tab (aperçu 11): outlined, or tinted with a check when chosen. */
 @Composable
 private fun Choice(
@@ -530,7 +574,8 @@ private fun Choice(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val tint = Color(0xFFD4EEEC)
+    val tint = chosenTint()
+    val onTint = onChosenTint()
     Row(
         Modifier
             .height(40.dp)
@@ -550,14 +595,14 @@ private fun Choice(
                 Icons.Filled.Check,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.toolMap.onTile,
+                tint = onTint,
             )
             Spacer(Modifier.width(4.dp))
         }
         Text(
             label,
             style = MaterialTheme.typography.labelLarge,
-            color = if (selected) MaterialTheme.toolMap.onTile else MaterialTheme.colorScheme.onSurface,
+            color = if (selected) onTint else MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
         )
     }
@@ -641,7 +686,8 @@ private fun LineTab(
                 Spacer(Modifier.width(6.dp))
                 Text(
                     stringResource(R.string.relief_line_aim),
-                    maxLines = 1,
+                    maxLines = 2,
+                    textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.labelLarge,
                 )
             }
@@ -655,7 +701,8 @@ private fun LineTab(
                 Spacer(Modifier.width(6.dp))
                 Text(
                     stringResource(R.string.relief_line_swap),
-                    maxLines = 1,
+                    maxLines = 2,
+                    textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.labelLarge,
                 )
             }

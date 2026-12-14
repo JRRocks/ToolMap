@@ -1599,3 +1599,44 @@ de Ligne de vue, qui restent au point d'ouverture. Je recommande de les garder a
 calculée pour le point d'ouverture. Faire suivre le point touché partout est l'autre choix possible.
 
 Question pour l'utilisateur : quel repère au sol pour le point étudié de l'onglet Soleil : A l'épingle rouge qui reste (recommandée), B un petit soleil au sol, ou C une croix fine ? Et un point touché dans l'onglet Soleil doit-il aussi devenir le point de Vue et de Ligne de vue (aujourd'hui non) ?
+
+## 35. Thème sombre et grand texte : corrections ; couleurs de l'alerte et réduction du panneau à choisir (2026-12-14)
+
+Demandes de l'utilisateur relayées par la session maître (téléphone en thème sombre, onglet « Ligne de vue ») :
+« Change les couleurs du message d'alerte qui est totalement illisibles pour moi » et « Permet moi de diminuer cette
+onglet sans fermer le menu, afin que je puisse apprécier plus d'espace d'écran ». Tous les écrans de l'outil ont été
+rendus en clair, en sombre, puis en sombre avec un texte 1,3 fois plus grand (`ReliefToolTest.renders`).
+
+**Corrigé sans attendre** (écarts avec les aperçus validés ; avant : `img/38-sombre-avant.png`, après :
+`img/39-sombre-apres.png` et `img/40-sombre-apres-suite.png`, sections 38 et 39 de la page) :
+
+- Profil de « Ligne de vue » : l'altitude de l'obstacle ne recouvre plus jamais celle de A ni les pastilles A et B. Elle
+  reste au-dessus de son épingle comme l'aperçu 14 quand la place est libre ; sinon, à côté vers le milieu, puis de
+  l'autre côté, puis sous le point, puis la place libre la plus proche (`ObstacleLabelPlaceTest`).
+- « 0 » et la longueur sous le profil : couleur de texte secondaire du thème, lisible la nuit.
+- Puces choisies (« une personne », « 5 km ») et pastille « 4 h 01 de soleil » : le sarcelle clair de jour, une sarcelle
+  foncée sous un texte clair la nuit (contraste 8,1:1 ; 10,0:1 de jour, inchangé).
+- Carré « Ombre du relief » de la légende : contour du thème la nuit, sinon il se fondait dans le panneau.
+- Texte agrandi : « Viser B ici » et « Échanger A et B » passent sur deux lignes au lieu d'être coupés ; « Ligne de vue »
+  des onglets aussi ; la date (« mardi 8 décembre ») passe à la ligne ; « Voir » et « Rayon » gardent leur mot entier et
+  les puces vont à la ligne, à droite ; « Heure dorée » garde son libellé et le soir passe sous le matin, à droite.
+- Le thème clair à la taille normale est inchangé (trois rendus de droite de `img/40-sombre-apres-suite.png`).
+
+**À choisir** (aucun code avant la réponse) :
+
+1. **Couleurs de la carte d'alerte la nuit** (`img/41-alerte-sombre.png`, section 41) : aujourd'hui le fond clair du
+   jour porte le texte clair de la nuit (contraste 1,0:1). **A, recommandée** : fond brique ou sarcelle foncé, filet et
+   icône de couleur, texte clair teinté (titre 11,4:1 et 9,7:1). B : fond du panneau et filet de couleur à gauche
+   (13,0:1). C : la carte claire du jour avec un texte foncé (13,2:1), une tache claire dans le panneau sombre. La carte
+   « B est visible » a le même défaut et suit le même choix. L'onglet Vue n'a pas de carte d'alerte : son seul message
+   (« altitudes manquantes ») est dans la couleur d'erreur du thème, lisible. De jour, rien ne change.
+2. **Réduire le panneau sans le fermer** (`img/42-reduire-panneau.png`, section 42), avec pour chaque variante comment
+   réduire et rouvrir, ce qui reste sur la carte, et ce que font un changement d'onglet et un toucher de la carte.
+   **A, recommandée** : un chevron dans la bande replie le panneau sur sa bande, qui dit l'heure ou l'onglet ; la bande
+   se touche pour rouvrir. B : un bandeau fin de 40 dp au-dessus de la barre. C : une poignée pour glisser le panneau à
+   une hauteur basse (onglets et curseur de l'heure). Dans les trois, tout reste dessiné sur la carte (ombre, épingle,
+   œil et cercle, A et B). La place du panneau au-dessus de la barre ne change pas (la session de la version d'essai
+   refait la mise en page commune).
+3. Le repère au sol du point étudié (§ 34, sections 33 à 37) attend toujours sa réponse.
+
+Question pour l'utilisateur : la nuit, quelles couleurs pour la carte d'alerte de « Ligne de vue » : A fond foncé teinté (recommandée), B filet de couleur sur le fond du panneau, ou C la carte claire du jour avec un texte foncé ? Pour réduire le panneau sans le fermer : A la bande seule avec un chevron (recommandée), B un bandeau fin au-dessus de la barre, ou C glisser le panneau vers le bas ; et ce geste doit-il valoir pour tous les panneaux de l'application ? Enfin, quel repère au sol pour le point étudié (§ 34 : A l'épingle, B le petit soleil, C la croix) ?
