@@ -20,6 +20,21 @@
 
 ---
 
+## 2026-12-14 — Version d'essai P41 (0.4.1202) — [P41] Mode nuit rouge : le calendrier de « Saison du calque » (Claude, session cloud « version d'essai »)
+- **Branche / commit** : `claude/determined-bell-eysbyw` ; le commit et le run vert sont sur la dernière ligne de `docs/previews/p41-integration/rapport.md`.
+- **Objectif** : demande de la session maître, le 2026-12-14, après l'essai de la 0.4.1201 sur l'émulateur du poste (le reste conforme) : en mode nuit, le calendrier ouvert par « Du » ou « Au » dans « Saison du calque » (pente) n'était pas rouge, il gardait les couleurs du thème sombre (`DatePickerDialog` de Material appelé directement, que `WindowWrappersTest` ne contrôle pas) ; le faire passer par les enveloppes du mode nuit rouge comme les 13 autres fenêtres, et chercher les autres sélecteurs de date et d'heure des branches réunies.
+- **Copies** : aucune nouvelle fusion depuis la 0.4.1200 (la session maître demande d'attendre « Refais la version d'essai ») ; la version passe à 0.4.1202 (sources changées).
+- **Aperçu validé (`CLAUDE.md`, modifications UI/UX, point 5)** : aucun nouveau. Le calendrier prend le rouge du mode nuit validé (P41.16, `docs/specs/red-night-mode.md` § 3.3 : chaque fenêtre de l'application prend le filtre) ; hors du mode nuit, rien ne change (mêmes mots, disposition et couleurs, valeurs par défaut de Material).
+- **Réalisé** :
+  - `ui/theme/Windows.kt` : enveloppe `DatePickerDialog`, signature et valeurs par défaut de Material 1.4.0 (relevées dans la bibliothèque), qui pose le filtre rouge sur la fenêtre du calendrier (`RedNightWindow()`), comme celles de la feuille, du dialogue nu et du menu ;
+  - `maps/SeasonDialog.kt` : le calendrier de « Du » et « Au » passe par elle (son import seul change) ;
+  - autres sélecteurs des branches réunies : un seul, l'horloge de « Heure choisie » (Réglages ▸ Alertes, `TimePicker` de la sortie), déjà dans l'`AlertDialog` enveloppé : sa fenêtre prend le filtre. Aucun autre calendrier ni horloge, aucun sélecteur d'Android (`android.app.DatePickerDialog`, `TimePickerDialog`), et aucune autre fenêtre de Material hors du test de garde (`TimePickerDialog`, `DateRangePicker`, `BasicAlertDialog`, `ExposedDropdownMenu`, `TooltipBox`, `SearchBar` : aucun ; le `SearchBar` des cartes est une barre de l'application, pas une fenêtre) ;
+  - `WindowWrappersTest` (session de l'interface) n'est pas touché : la session maître lui demande de l'étendre à ces sélecteurs.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `SeasonCalendarRedNightTest` (nouveau, 2 tests : en mode nuit rouge, après « Du », la fenêtre de la saison et celle du calendrier portent le filtre ; hors du mode, aucune) vert ; essai à rebours : le calendrier repassé par la fonction de Material, le test échoue (« expected [2, 2] but was [2, 0] » : la saison rouge, le calendrier non, le défaut vu sur l'émulateur), puis correction remise ; `SeasonDialogTest` (5) et `RedNightButtonTest` (3) verts. Build complet, CI et contrôle sur émulateur : rapport, § 6.
+- **Problèmes / dette technique** : à la prochaine fusion de la branche de l'interface, si elle ajoute sa propre enveloppe du calendrier dans `Windows.kt`, garder la sienne (conflit attendu sur la même fonction) et vérifier l'import de `SeasonDialog.kt`.
+- **Prochaine étape recommandée** : la session maître repasse le calendrier de la saison en mode nuit sur l'émulateur du poste ; à « Refais la version d'essai », refusion du dernier commit vert de chaque branche, « Nouveautés » des rapports réunies, numéro suivant.
+
 ## 2026-12-14 — Version d'essai P41 (0.4.1201) — [P41] Légende commune : risque d'avalanche, IGN Pentes, ombre du soleil (Claude, session cloud « version d'essai »)
 - **Branche / commit** : `claude/determined-bell-eysbyw` ; le commit et le run vert sont sur la dernière ligne de `docs/previews/p41-integration/rapport.md`.
 - **Objectif** : demande de la session maître, le 2026-12-14 : coder dans la version d'essai, seule branche qui réunit la légende des couches, le risque de la pente et l'ombre du relief, le « liant » entre elles : la légende validée en entier, sections « Ombre du soleil » et « Risque d'avalanche », et le bandeau du risque qui cède la place à la légende quand la pastille « Légende » est à l'écran ; fidèle aux aperçus, tout écart en question dans le rapport.

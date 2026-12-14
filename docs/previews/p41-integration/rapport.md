@@ -4,7 +4,8 @@ Branche `claude/determined-bell-eysbyw`, partie de `conception/groupes-hierarchi
 session maître, le 2026-12-14 : « Me coder des versions testable sur mon propre téléphone, même si des
 questions/changement sont à venir ». Une seule version d'essai qui réunit le dernier commit vert en CI des neuf branches
 de codage P41, refaite à la demande (« Refais la version d'essai »), numéros 0.4.1200 et suivants. La 0.4.1201
-n'ajoute aucune fusion : elle code le liant que seule cette branche réunit, la légende commune des couches (§ 3.9).
+n'ajoute aucune fusion : elle code le liant que seule cette branche réunit, la légende commune des couches (§ 3.9). La
+0.4.1202 n'en ajoute pas non plus : elle rend rouge, en mode nuit, le calendrier de « Saison du calque » (§ 3.10).
 
 ## 1. Ce que contient la version 0.4.1200
 
@@ -176,6 +177,31 @@ bon », 2026-12-12) : les sections « Ombre du soleil » (spec du relief § 13) 
 - **Nouveautés** : aucune ligne ajoutée ; la pastille et sa légende ont la leur dans celles de la couverture, à
   réunir à la prochaine version d'essai (§ 5.4).
 
+### 3.10 Le calendrier de la saison en mode nuit rouge (0.4.1202)
+
+Essai de la 0.4.1201 par la session maître sur l'émulateur du poste (2026-12-14) : en mode nuit, le calendrier ouvert
+par « Du » ou « Au » dans « Saison du calque » (pente) gardait les couleurs du thème sombre. C'était le
+`DatePickerDialog` de Material appelé directement : une fenêtre de plus, que le test de garde `WindowWrappersTest` ne
+connaît pas (défaut de la seule réunion : la saison et le mode nuit viennent de deux branches).
+
+- **Correction** : une enveloppe `DatePickerDialog` dans `ui/theme/Windows.kt`, signature et valeurs par défaut de
+  Material 1.4.0, qui pose le filtre rouge sur la fenêtre du calendrier (`RedNightWindow()`) comme les autres
+  enveloppes ; `SeasonDialog.kt` ne change que son import. Hors du mode nuit, le calendrier reste le même.
+- **Autres sélecteurs** de date ou d'heure dans les branches réunies : un seul, l'horloge de « Heure choisie »
+  (Réglages ▸ Alertes, sortie), déjà dans l'`AlertDialog` enveloppé (§ 3.6) : sa fenêtre prend le filtre. Aucun autre
+  calendrier ni horloge, aucun sélecteur d'Android (`android.app.DatePickerDialog`, `TimePickerDialog`), et aucune
+  autre fenêtre de Material hors du test de garde (`TimePickerDialog`, `BasicAlertDialog`, `ExposedDropdownMenu`,
+  `TooltipBox`, `SearchBar` de Material : aucun ; le `SearchBar` des cartes est une barre de l'application). Le
+  sélecteur de photos d'Android et l'appareil photo (photos des waypoints, `photos/PhotoHost.kt`) sont des écrans du
+  système, hors du rouge comme ceux du § 3.4 de la spec du mode nuit, qui ne les nomme pas encore (§ 5.6).
+- **Vérification** : `SeasonCalendarRedNightTest` (nouveau) ouvre « Saison du calque » en mode nuit rouge, touche
+  « Du » et vérifie que la fenêtre de la saison et celle du calendrier portent le filtre (aucune hors du mode). Avec le
+  calendrier de Material appelé directement, il échoue comme l'émulateur l'a montré : la saison rouge, le calendrier
+  non (« expected [2, 2] but was [2, 0] »).
+- **Test de garde** : non touché ici ; la session maître demande à la session de l'interface de l'étendre à ces
+  sélecteurs. Si sa branche ajoute sa propre enveloppe du calendrier dans `Windows.kt`, la prochaine version d'essai
+  gardera la sienne.
+
 ## 4. Questions pour l'utilisateur
 
 La version d'essai n'attend pas les réponses : elle suit à chaque fois le choix recommandé.
@@ -246,6 +272,10 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
    la session maître, 2026-12-14) ; la version d'essai les réunira à la prochaine refonte (déjà écrites : relief § 33,
    SMS § 28) et n'en invente aucune.
 5. **Dialogues et menus de la pente et de la sortie en style « Crête »** (§ 3.6) : à comparer à leurs aperçus validés.
+6. **Mode nuit rouge** (`claude/amazing-wright-zbaqpk`) : outre le test de garde étendu aux calendriers et horloges
+   (demandé par la session maître ; l'enveloppe du calendrier est dans la version d'essai, § 3.10), le § 3.4 de
+   `docs/specs/red-night-mode.md` peut nommer le sélecteur de photos d'Android et l'appareil photo des photos des
+   waypoints, écrans du système qui restent hors du rouge.
 
 ## 6. Vérifications
 
@@ -303,5 +333,16 @@ Version 0.4.1201 sur GitHub :
   screens of the barometer taken in barometer/, the alert checked (0 warnings) ». La pile de départ n'a pas de calque
   de données : la pastille et la légende ne paraissent pas dans ce contrôle ; leur essai à l'écran revient à
   `branch-check.sh` (risque d'avalanche et un calque de la couverture dans la pile). Aucune release publiée.
+
+Version 0.4.1202 (le calendrier de la saison en mode nuit rouge, § 3.10), en local :
+
+- Tests ciblés : `SeasonCalendarRedNightTest` (2, nouveau), `SeasonDialogTest` (5), `RedNightButtonTest` (3) : verts ;
+  essai à rebours, le calendrier repassé par la fonction de Material : `SeasonCalendarRedNightTest` rouge (« expected
+  [2, 2] but was [2, 0] »), puis correction remise.
+- `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : **vert** en 7 min 25 s (« version 0.4.1201 →
+  0.4.1202 »). Tests : `:core` 1893 (4 sautés), `:app` 1019 (270 rendus sautés), `:data` 558 (1 sauté), `:p2p` 35
+  (3 sautés), `:engine` 24 dont `EngineParityTest` 16 (moteur natif inchangé) ; aucun échec ; lint vert ; APK
+  `ToolMap-debug-0.4.1202.apk`.
+- `CI=true ./gradlew help` : vert.
 
 Code prêt pour l'essai : version 0.4.1201, commit a9d1b8f6, run « CI » n° 663 vert (contrôle sur émulateur compris).

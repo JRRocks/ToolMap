@@ -3,6 +3,8 @@ package fr.toolmap.ui.theme
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.DatePickerColors
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -15,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import androidx.compose.material3.DatePickerDialog as M3DatePickerDialog
 import androidx.compose.material3.ModalBottomSheet as M3ModalBottomSheet
 import androidx.compose.ui.window.Dialog as UiDialog
 import androidx.compose.ui.window.Popup as UiPopup
@@ -79,6 +82,36 @@ fun Popup(
 ) = UiPopup(
     popupPositionProvider = popupPositionProvider,
     onDismissRequest = onDismissRequest,
+    properties = properties,
+) {
+    RedNightWindow()
+    content()
+}
+
+/**
+ * Material's calendar in its dialog (the « Du » and « Au » of « Saison du calque »), which takes the red filter of
+ * the red night: called directly, it kept the colours of the dark theme (P41 test version 0.4.1201). Material's
+ * signature and defaults.
+ */
+@Composable
+fun DatePickerDialog(
+    onDismissRequest: () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    dismissButton: @Composable (() -> Unit)? = null,
+    shape: Shape = DatePickerDefaults.shape,
+    tonalElevation: Dp = DatePickerDefaults.TonalElevation,
+    colors: DatePickerColors = DatePickerDefaults.colors(),
+    properties: DialogProperties = DialogProperties(usePlatformDefaultWidth = false),
+    content: @Composable ColumnScope.() -> Unit,
+) = M3DatePickerDialog(
+    onDismissRequest = onDismissRequest,
+    confirmButton = confirmButton,
+    modifier = modifier,
+    dismissButton = dismissButton,
+    shape = shape,
+    tonalElevation = tonalElevation,
+    colors = colors,
     properties = properties,
 ) {
     RedNightWindow()

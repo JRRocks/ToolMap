@@ -11,7 +11,6 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -39,6 +38,7 @@ import fr.toolmap.R
 import fr.toolmap.core.layers.Season
 import fr.toolmap.settings.SettingsIcons
 import fr.toolmap.ui.theme.AlertDialog
+import fr.toolmap.ui.theme.DatePickerDialog
 import java.time.Instant
 import java.time.LocalDate
 import java.time.MonthDay
