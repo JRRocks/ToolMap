@@ -31,6 +31,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import kotlin.io.path.createTempDirectory
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -118,12 +119,25 @@ class PhotosSaveTest {
         assertEquals(0, host.pendingCount)
     }
 
+    // One test for the camera: FileProvider keeps its folders in a static cache, from the data folder of the first test
+    // of the JVM, which Robolectric changes for each test.
     @Test
-    fun `the camera writes into a file of ToolMap, not into a pending gallery entry`() {
-        val uri = assertNotNull(vm.prepareCapture(waypoint()))
-        assertEquals("content", uri.scheme)
+    fun `the camera writes into a file of ToolMap, kept for a new waypoint until saved, gone when given up`() {
+        val uri = assertNotNull(vm.prepareCapture(PhotoHost.NEW))
+        // Never into a pending entry of the gallery (essai du 2026-12-13).
         assertTrue(uri.authority!!.startsWith(app.packageName), "authority ${uri.authority}")
         assertTrue(uri.path!!.startsWith("/camera/"), "path ${uri.path}")
+        val file = File(File(app.cacheDir, "camera"), uri.lastPathSegment!!)
+        val bitmap = Bitmap.createBitmap(64, 48, Bitmap.Config.ARGB_8888)
+        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+        val waiting = ArrayList<Uri>()
+        vm.finishCapture(taken = true, fix = null) { waiting += it }
+        assertEquals(listOf(uri), waiting)
+        assertTrue(file.isFile, "kept until « Enregistrer »")
+        val host = PhotoHost()
+        host.pendingTaken = waiting
+        host.settlePending(vm, null)
+        assertFalse(file.exists(), "« Annuler » leaves no photo")
     }
 
     private companion object {

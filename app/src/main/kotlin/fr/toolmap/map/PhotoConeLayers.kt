@@ -47,7 +47,8 @@ object PhotoConeLayers {
     /** The three prepared angles of view (§ 8): the nearest is drawn. */
     private val ANGLES = intArrayOf(40, 60, 80)
 
-    private const val CONE_LENGTH_DP = 64f
+    /** The length of a cone on the screen, from the place of the shot. */
+    const val CONE_LENGTH_DP = 64f
     private const val EDGE_WIDTH_DP = 1.5f
     private const val ORIGIN_DP = 15f
     private const val ORIGIN_BORDER_DP = 1.5f

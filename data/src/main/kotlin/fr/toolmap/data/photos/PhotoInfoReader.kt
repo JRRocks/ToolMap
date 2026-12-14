@@ -81,8 +81,14 @@ class PhotoInfoReader(
 
                 else -> false
             }
-        val latLon = FloatArray(2).takeIf { exif.getLatLong(it) }
-        val direction = exif.getAttributeDouble(ExifInterface.TAG_GPS_IMG_DIRECTION, Double.NaN)
+        // Android blanks the GPS tags of a photo for an app without ACCESS_MEDIA_LOCATION: position 0, 0 and direction 0
+        // with no reference. Both then count as unknown, not as true north at the Gulf of Guinea.
+        val latLon = FloatArray(2).takeIf { exif.getLatLong(it) && !(it[0] == 0f && it[1] == 0f) }
+        val reference = exif.getAttribute(ExifInterface.TAG_GPS_IMG_DIRECTION_REF)?.trim().orEmpty()
+        val direction =
+            exif
+                .getAttributeDouble(ExifInterface.TAG_GPS_IMG_DIRECTION, Double.NaN)
+                .takeUnless { PhotoExif.isBlankedDirection(it, reference) } ?: Double.NaN
         val focal = exif.getAttributeInt(ExifInterface.TAG_FOCAL_LENGTH_IN_35MM_FILM, 0)
         return PhotoExifData(
             widthPx = if (rotated) height else width,
@@ -100,7 +106,7 @@ class PhotoInfoReader(
             lat = latLon?.get(0)?.toDouble(),
             lon = latLon?.get(1)?.toDouble(),
             bearingDeg = direction.takeIf { !it.isNaN() }?.let { PhotoExif.normalized(it) },
-            bearingMagnetic = exif.getAttribute(ExifInterface.TAG_GPS_IMG_DIRECTION_REF) == "M",
+            bearingMagnetic = reference == "M",
             focal35mm = focal.takeIf { it > 0 },
         )
     }

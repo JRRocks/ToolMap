@@ -208,8 +208,9 @@ comme B, avec la direction et le lieu écrits dans l'original (aperçu `15-ecrit
 
 Entrées : vignette « Ajouter » de la fiche, tuile « Photo » d'une fiche sans photo, bloc « Photos » ou ligne « Ajouter
 une photo » du dialogue du waypoint (création ou modification), « **Prendre une photo** · Appareil photo du téléphone,
-puis la direction » de la feuille « Ajouter une photo » (aperçu `02-ajout.png`). Un waypoint nouveau créé avec une photo
-est enregistré au retour.
+puis la direction » de la feuille « Ajouter une photo » (aperçu `02-ajout.png`). La photo d'un waypoint nouveau attend
+« Enregistrer » (réponse de l'utilisateur du 2026-12-13, « Waypoints 22 : a ») : elle reste dans le fichier de ToolMap
+et n'est versée dans l'album qu'à « Enregistrer » ; « Annuler » l'efface, rien ne reste dans la galerie.
 
 1. **Permission** : ToolMap déclare déjà `CAMERA` (QR codes) ; Android refuse alors `ACTION_IMAGE_CAPTURE` tant qu'elle
    n'est pas accordée. ToolMap la demande d'abord, comme pour les QR codes ; refusée : « Sans l'appareil photo, ajoutez
@@ -299,7 +300,8 @@ la donne à la main.
 - **La carte sous la fiche** : aujourd'hui, toucher un waypoint ne bouge pas la carte (`TracksViewModel.onMapTap`) ; une
   fiche plus haute cacherait plus souvent le waypoint et ses cônes. À l'ouverture de la fiche, la carte glisse donc
   (animation courte, même zoom) pour mettre le waypoint au milieu de la bande visible entre les boîtes du haut et le
-  haut de la fiche ; la boîte des coordonnées suit le centre de la carte, comme aujourd'hui. Les aperçus `01-fiche-*`,
+  haut de la fiche ; quand ses cônes sont dessinés (zoom 17), c'est le cadre du waypoint et de ses cônes, lieu de la
+  prise compris, qui se met au milieu de la bande, s'il y tient (sinon le waypoint seul) ; la boîte des coordonnées suit le centre de la carte, comme aujourd'hui. Les aperçus `01-fiche-*`,
   `02-retour-B.png`, `04-cone-A-choisi.png`, `04-cone-17-toucher.png` et `04-origine-A.png` sont dessinés ainsi.
 - **Liens** (GPX) : sous la description, une ligne par lien `http(s)` : icône de lien, texte du lien (sinon adresse) en
   pétrole, domaine en petit, icône `open_in_new` (« Fiche de l'abri · refuges.info » sur l'aperçu) ; le toucher ouvre le

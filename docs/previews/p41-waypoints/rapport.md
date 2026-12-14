@@ -1747,3 +1747,47 @@ Code prêt pour l'essai : P41.15.2, P41.15.3, P41.14.4 (ba4fccf)
 CI verte du a7e1802 (2026-12-14) ; contrôle sur émulateur compris.
 
 Code prêt pour l'essai : P41.14.3, P41.14.2 (photos de la galerie et de l'appareil photo) (a7e1802)
+
+### Corrections après le second essai sur l'émulateur (2026-12-14, session maître, a7e1802)
+
+Conformes à l'essai : prendre une photo (waypoint nouveau et existant), photos de la galerie, « Direction de la photo »
+(boussole, état A, aide), pastille et cônes à partir du zoom 17, visionneuse et son menu, album DCIM/ToolMap,
+sauvegarde et restauration avec photos. Non essayés faute de moyen sur l'émulateur : état B (boussole à calibrer),
+état C par l'appareil photo.
+
+1. **Annuler un waypoint nouveau laissait la photo dans l'album.** La photo d'un waypoint nouveau reste maintenant dans
+   le fichier de ToolMap (`cache/camera/`) jusqu'à « Enregistrer », qui la verse dans l'album et la joint ; « Annuler »
+   efface le fichier (réponse 22 du 2026-12-13). Spec § 5 mise à jour. Un arrêt brutal pendant le dialogue laisse le
+   fichier dans le cache, qu'Android vide de lui-même.
+2. **Direction EXIF d'une photo de la galerie lue à 0°.** Android efface les balises GPS d'une photo choisie par une
+   application sans `ACCESS_MEDIA_LOCATION` : direction 0 sans référence, position 0, 0. Une direction 0 sans
+   référence « T » ou « M » compte maintenant comme absente, une position 0, 0 aussi (`PhotoExif.isBlankedDirection`,
+   `PhotoInfoReader`). La photo n'a alors pas de cône tant qu'on ne règle pas sa direction.
+3. **« 102.jpg » sous « Dans la galerie » après une restauration.** Le sélecteur de photos nomme une photo par son
+   numéro de la galerie ; la visionneuse montre maintenant la taille et le poids (« 1200 × 900 · 21 Ko ») quand elle
+   les connaît, et le nom seulement sinon.
+4. **« Voir sur la carte » sortait de l'écran avec quatre lignes d'informations.** Le bouton est sorti de la partie
+   qui défile : il reste en bas de l'écran, les informations défilent au-dessus (comme sur `img/03-visionneuse.png`).
+5. **Un cône éloigné restait sous la fiche.** Le glissement cadre maintenant le waypoint et ses cônes (64 dp autour de
+   chaque lieu de la prise), au milieu de la bande visible quand le cadre y tient, sinon le waypoint seul comme avant ;
+   il se refait quand les cônes arrivent (`SlideFrame` dans `:core`).
+
+- Vérifié : `SlideFrameTest`, `WaypointPhotoTest` (direction effacée), `PhotosSaveTest` (photo d'un waypoint nouveau
+  gardée dans le fichier puis effacée à « Annuler »), `PhotosRenderTest`, `./gradlew check assembleDebug` vert.
+- À refaire sur l'émulateur (session maître) : waypoint nouveau, Prendre une photo, Annuler (rien dans DCIM/ToolMap),
+  puis Enregistrer (la photo y est) ; photo de la galerie à `GPSImgDirection` = 135° (pas de « 0° N », pas de cône) ;
+  visionneuse d'une photo restaurée et d'une photo d'appareil photo (bouton visible) ; fiche d'un waypoint à photo prise
+  à 127 m (cône entier au-dessus de la fiche).
+
+**`ACCESS_MEDIA_LOCATION`, à décider par l'utilisateur.** Sans elle, ToolMap ne lit ni la position ni la direction
+écrites dans une photo choisie dans la galerie (Android les efface) ; la photo reste au waypoint, sans cône, jusqu'au
+réglage de sa direction à la main. Avec elle, ToolMap lirait la position et la direction de la photo (état C « Lue dans
+la photo » pour une photo de la galerie). C'est une autorisation de plus : Android la demande par sa propre fenêtre,
+dont le texte et le moment (à l'installation, ou au premier choix d'une photo) restent à vérifier sur l'émulateur avant
+d'en faire un aperçu ; on ne sait pas non plus si le sélecteur de photos d'Android rend les balises GPS même avec elle.
+Choix proposés : a) ne pas la demander (état actuel : direction à régler à la main pour les photos de la galerie) ;
+b) la demander au premier choix d'une photo dans la galerie, après un aperçu de la fenêtre d'Android pris sur
+l'émulateur. En attendant, a) est en place.
+
+Question pour l'utilisateur : Waypoints 23. photos de la galerie : a) ne pas demander l'autorisation de lire leur position et leur direction (direction à régler à la main), ou b) la demander au premier choix d'une photo, après un aperçu de la fenêtre d'Android ?
+

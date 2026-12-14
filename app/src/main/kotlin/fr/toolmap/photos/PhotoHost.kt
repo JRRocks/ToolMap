@@ -42,7 +42,7 @@ class PhotoHost internal constructor() {
     var pending by mutableStateOf<List<Uri>>(emptyList())
         internal set
 
-    /** The photos taken with the camera for the waypoint being created (entries of the album « ToolMap »). */
+    /** The photos taken with the camera for the waypoint being created (files of ToolMap, in the album once saved). */
     var pendingTaken by mutableStateOf<List<Uri>>(emptyList())
         internal set
 
@@ -89,8 +89,10 @@ class PhotoHost internal constructor() {
         if (id != null) {
             vm.addCapturedToNew(id, pendingTaken, fix())
             vm.addFromGallery(id, pending)
+        } else {
+            // A waypoint given up: the photos taken for it are not kept (answer 22 of 2026-12-13, « à Enregistrer »).
+            vm.discardCapturedForNew(pendingTaken)
         }
-        // A waypoint given up: the photos taken for it stay in the gallery (§ 4.1).
         pending = emptyList()
         pendingTaken = emptyList()
     }

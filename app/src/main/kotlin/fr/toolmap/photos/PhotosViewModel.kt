@@ -195,20 +195,28 @@ class PhotosViewModel
                 return
             }
             if (!taken) Problems.expected("photos.capture.cancelled", IllegalStateException("photo written, cancelled"))
-            viewModelScope.launch(Dispatchers.IO) {
-                val uri = capture.publish(target.file)
-                if (uri == null) {
-                    // The album refused the photo (no room, gallery refusing): said, the file is gone.
-                    Problems.expected("photos.capture.publish", IllegalStateException("photo not published"))
-                    mutableMessages.tryEmit(UiMessage(R.string.photo_camera_empty))
-                    return@launch
-                }
-                if (waypointId == PhotoHost.NEW) {
-                    withContext(Dispatchers.Main) { onNew(uri) }
-                } else {
-                    addCaptured(waypointId, uri, fix)
-                }
+            if (waypointId == PhotoHost.NEW) {
+                // Kept in the file of ToolMap until « Enregistrer »: « Annuler » leaves nothing in the album.
+                onNew(target.uri)
+                return
             }
+            viewModelScope.launch(Dispatchers.IO) { publishAndAdd(waypointId, target.file, fix) }
+        }
+
+        // Pours a photo of the camera into the album, then joins it to [waypointId].
+        private suspend fun publishAndAdd(
+            waypointId: Long,
+            file: File,
+            fix: PhotoFix?,
+        ) {
+            val uri = capture.publish(file)
+            if (uri == null) {
+                // The album refused the photo (no room, gallery refusing): said, the file is gone.
+                Problems.expected("photos.capture.publish", IllegalStateException("photo not published"))
+                mutableMessages.tryEmit(UiMessage(R.string.photo_camera_empty))
+                return
+            }
+            addCaptured(waypointId, uri, fix)
         }
 
         /** The camera permission was refused (§ 5, point 1). */
@@ -225,14 +233,36 @@ class PhotosViewModel
             mutableMessages.tryEmit(UiMessage(R.string.photo_camera_empty))
         }
 
-        /** Photos taken with the camera for the waypoint being created, now saved as [waypointId]. */
+        /**
+         * Photos taken with the camera for the waypoint being created ([uris]: links to the files of ToolMap), now saved
+         * as [waypointId]: poured into the album, then joined.
+         */
         fun addCapturedToNew(
             waypointId: Long,
             uris: List<Uri>,
             fix: PhotoFix?,
         ) {
             if (uris.isEmpty()) return
-            viewModelScope.launch(Dispatchers.IO) { uris.forEach { addCaptured(waypointId, it, fix) } }
+            viewModelScope.launch(Dispatchers.IO) {
+                for (uri in uris) {
+                    val file = capture.cacheFile(uri.lastPathSegment)
+                    if (file == null) {
+                        // The file went (cache cleared while the dialog was open): said, nothing to join.
+                        Problems.expected("photos.capture.lost", IllegalStateException("camera file gone"))
+                        mutableMessages.tryEmit(UiMessage(R.string.photo_camera_empty))
+                        continue
+                    }
+                    publishAndAdd(waypointId, file, fix)
+                }
+            }
+        }
+
+        /** The waypoint being created was given up: the photos taken for it go, nothing reaches the album. */
+        fun discardCapturedForNew(uris: List<Uri>) {
+            for (uri in uris) {
+                val file = capture.cacheFile(uri.lastPathSegment) ?: continue
+                if (!file.delete()) Problems.expected("photos.capture.cache", java.io.IOException("camera file kept"))
+            }
         }
 
         /** « Garder la direction » (§ 5): the bearing, aimed with the phone, kept by ToolMap only. */

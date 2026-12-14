@@ -210,20 +210,21 @@ fun PhotoViewer(
                     Spacer(Modifier.height(16.dp))
                 }
                 PhotoFacts(current, waypointLat, waypointLon)
-                if (current.availability == PhotoAvailability.READABLE ||
-                    current.availability == PhotoAvailability.IN_GALLERY
+            }
+            // Out of the scrolled facts: « Voir sur la carte » stays on screen whatever their number.
+            if (current.availability == PhotoAvailability.READABLE ||
+                current.availability == PhotoAvailability.IN_GALLERY
+            ) {
+                FilledTonalButton(
+                    onClick = { actions.onShowOnMap(current) },
+                    modifier =
+                        Modifier.fillMaxWidth().padding(
+                            horizontal = 20.dp,
+                            vertical = 16.dp,
+                        ).heightIn(min = 48.dp),
                 ) {
-                    FilledTonalButton(
-                        onClick = { actions.onShowOnMap(current) },
-                        modifier =
-                            Modifier.fillMaxWidth().padding(
-                                horizontal = 20.dp,
-                                vertical = 16.dp,
-                            ).heightIn(min = 48.dp),
-                    ) {
-                        Icon(MapsIcons.Map, contentDescription = null, modifier = Modifier.size(20.dp))
-                        Text(stringResource(R.string.photo_show_on_map), modifier = Modifier.padding(start = 8.dp))
-                    }
+                    Icon(MapsIcons.Map, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Text(stringResource(R.string.photo_show_on_map), modifier = Modifier.padding(start = 8.dp))
                 }
             }
         }
@@ -420,7 +421,9 @@ private fun PhotoFacts(
             }
 
             GalleryAccess.LOST -> {
-                Fact(PhotoIcons.PhotoLibrary, stringResource(R.string.photo_in_gallery), photo.galleryName)
+                // The size once known (a restored photo): the name the photo picker gives is only a number (« 102.jpg »).
+                val detail = if (photo.widthPx > 0) size else photo.galleryName
+                Fact(PhotoIcons.PhotoLibrary, stringResource(R.string.photo_in_gallery), detail)
             }
 
             GalleryAccess.GONE -> {

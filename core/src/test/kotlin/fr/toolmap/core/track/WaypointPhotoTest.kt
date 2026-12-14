@@ -173,4 +173,14 @@ class WaypointPhotoRestoreTest {
         )
         kotlin.test.assertNull(WaypointPhotos.afterRestore(kept, false, true, null, true))
     }
+
+    @Test
+    fun `a direction blanked by Android is unknown, a real north is kept`() {
+        assertTrue(PhotoExif.isBlankedDirection(0.0, null))
+        assertTrue(PhotoExif.isBlankedDirection(0.0, ""))
+        assertFalse(PhotoExif.isBlankedDirection(0.0, "T"))
+        assertFalse(PhotoExif.isBlankedDirection(0.0, "M "))
+        assertFalse(PhotoExif.isBlankedDirection(135.0, null))
+        assertFalse(PhotoExif.isBlankedDirection(135.0, "T"))
+    }
 }

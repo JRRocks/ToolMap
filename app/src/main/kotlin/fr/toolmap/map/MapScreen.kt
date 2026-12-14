@@ -3004,7 +3004,8 @@ private const val METERS_PER_DEGREE_OF_LATITUDE = 111_320.0
 /**
  * At the opening of the sheet of a waypoint, the map slides (short animation, same zoom) to put the waypoint in the
  * middle of the band between the boxes at the top and the top of the sheet ([top] to [bottom] px of the view), so that
- * the sheet hides neither it nor its cones (`docs/specs/waypoint-photos.md` § 7, P41.14.4). Once per waypoint.
+ * the sheet hides neither it nor its cones (`docs/specs/waypoint-photos.md` § 7, P41.14.4). Once per waypoint, and
+ * again when its cones come, so that they are framed with it.
  */
 @Composable
 private fun TappedSlideEffect(
@@ -3017,10 +3018,9 @@ private fun TappedSlideEffect(
 ) {
     val bottom = size.height - sheetHeight
     val ready = point != null && sheetHeight > 0 && size.width > 0 && bottom > top && controller.isReady
-    LaunchedEffect(id, ready) {
-        if (point != null && ready) {
-            controller.slidePointTo(point.first, point.second, size.width / 2f, (top + bottom) / 2f)
-        }
+    // Again when the cones of the waypoint come, so that they are framed too.
+    LaunchedEffect(id, ready, controller.coneCount) {
+        if (point != null && ready) controller.slideToShow(point.first, point.second, top, bottom, size.width)
     }
 }
 

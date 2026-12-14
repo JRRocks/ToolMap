@@ -95,6 +95,15 @@ class CameraCapture(
         return File(cacheFolder, "${UUID.randomUUID()}.jpg")
     }
 
+    /**
+     * The file of the camera named [name] (the last segment of its `FileProvider` link), or `null`: a photo taken for a
+     * waypoint being created waits there until the waypoint is saved (« Enregistrer », answer 22 of 2026-12-13).
+     */
+    fun cacheFile(name: String?): File? {
+        if (name.isNullOrEmpty() || name.contains('/') || name.startsWith(".")) return null
+        return File(cacheFolder, name).takeIf { it.isFile }
+    }
+
     /** Pours [file] into a new entry of the album, then deletes it; the entry, or `null` when [file] is empty. */
     fun publish(file: File): Uri? {
         if (!file.isFile || file.length() <= 0L) {

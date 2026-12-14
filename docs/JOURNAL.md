@@ -20,6 +20,23 @@
 
 ---
 
+## 2026-12-14 — Session 129 (suite) — [P41.14.4] Photos : corrections du second essai sur l'émulateur
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : corriger les cinq défauts du second essai de la session maître (a7e1802).
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Photo d'un waypoint nouveau : gardée dans le fichier de ToolMap jusqu'à « Enregistrer », effacée à « Annuler ».
+  - Direction et position EXIF effacées par Android (sans `ACCESS_MEDIA_LOCATION`) comptées comme absentes.
+  - Visionneuse : taille et poids au lieu du numéro de la galerie après une restauration ; « Voir sur la carte » fixe en bas.
+  - Glissement de la carte : cadre le waypoint et ses cônes (`SlideFrame`).
+- **Aperçus validés** : `03-visionneuse.png`, `01-fiche-A.png`, `04-cone-17-toucher.png` (2026-12-09).
+- **Décisions (ADR)** : aucune nouvelle ; spec `waypoint-photos.md` § 5 et § 7 mise à jour.
+- **Tests / vérifications** : `SlideFrameTest`, `WaypointPhotoTest`, `PhotosSaveTest`, `PhotosRenderTest` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : question à l'utilisateur sur `ACCESS_MEDIA_LOCATION` (rapport).
+- **Prochaine étape recommandée** : troisième essai des photos sur l'émulateur par la session maître.
+
+---
+
 ## 2026-12-14 — Session 129 (suite) — [P41.14.3] Photos : galerie et appareil photo corrigés après l'essai sur l'émulateur
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : corriger les deux défauts bloquants trouvés par la session maître sur l'émulateur (ba4fccf).

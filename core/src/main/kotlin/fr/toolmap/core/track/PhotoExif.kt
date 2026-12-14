@@ -70,4 +70,14 @@ object PhotoExif {
 
     /** A bearing in [0, 360). */
     fun normalized(deg: Double): Double = ((deg % 360.0) + 360.0) % 360.0
+
+    /**
+     * Whether `GPSImgDirection` [deg] with `GPSImgDirectionRef` [reference] is the blank Android leaves when it hides the
+     * GPS tags of a photo from an app without `ACCESS_MEDIA_LOCATION`: 0 with no reference ("T" true, "M" magnetic). A
+     * camera that writes a direction also writes its reference; a real 0° keeps « T » or « M ».
+     */
+    fun isBlankedDirection(
+        deg: Double,
+        reference: String?,
+    ): Boolean = deg == 0.0 && reference?.trim() != "T" && reference?.trim() != "M"
 }

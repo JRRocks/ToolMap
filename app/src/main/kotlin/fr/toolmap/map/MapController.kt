@@ -6,11 +6,14 @@ import android.graphics.RectF
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.geo.ScaleBar
+import fr.toolmap.core.geo.ScreenDisc
+import fr.toolmap.core.geo.SlideFrame
 import fr.toolmap.core.geo.ZoomMapping
 import fr.toolmap.core.layers.AppliedLayer
 import fr.toolmap.core.layers.BandSwap
@@ -138,6 +141,10 @@ class MapController(
     private var watches: String? = null
     private var photoTool: PhotoCone? = null
     private var photoCones: Pair<List<PhotoCone>, Float> = emptyList<PhotoCone>() to 0f
+
+    /** Number of cones drawn for the waypoint of the sheet: the slide above the sheet frames them once they come. */
+    var coneCount by mutableIntStateOf(0)
+        private set
     private var photoBadges: Set<Long> = emptySet()
     private var sketches: String? = null
 
@@ -458,6 +465,7 @@ class MapController(
         minZoom: Float,
     ) {
         photoCones = cones to minZoom
+        coneCount = cones.size
         val s = style ?: return
         catchReported("map.overlay.cones") { PhotoConeLayers.showCones(s, cones, minZoom) }
     }
@@ -741,22 +749,34 @@ class MapController(
     }
 
     /**
-     * Slides the map, at the same zoom, so that [lat], [lon] comes under the pixel [x], [y] of the view: the waypoint
-     * of the sheet in the band its sheet leaves visible (`docs/specs/waypoint-photos.md` § 7, P41.14.4).
+     * Slides the map, at the same zoom, so that the waypoint at [lat], [lon] and the cones drawn for it show in the band
+     * from [top] to [bottom] px of the view, [width] px wide (`docs/specs/waypoint-photos.md` § 7, P41.14.4): the box
+     * of the waypoint and of its cones is centred there, or the waypoint alone when the box does not fit.
      */
-    fun slidePointTo(
+    fun slideToShow(
         lat: Double,
         lon: Double,
-        x: Float,
-        y: Float,
+        top: Int,
+        bottom: Int,
+        width: Int,
     ) {
         val m = map ?: return
+        val density = appContext.resources.displayMetrics.density.toDouble()
         val now = m.projection.toScreenLocation(LatLng(lat, lon))
+        val (cones, minZoom) = photoCones
+        val shown = cones.takeIf { m.cameraPosition.zoom >= minZoom }.orEmpty()
+        val discs =
+            shown.map { cone ->
+                val at = m.projection.toScreenLocation(LatLng(cone.originLat, cone.originLon))
+                ScreenDisc(at.x.toDouble(), at.y.toDouble(), PhotoConeLayers.CONE_LENGTH_DP * density)
+            }
+        val anchor = ScreenDisc(now.x.toDouble(), now.y.toDouble(), WAYPOINT_ROOM_DP * density)
+        val (x, y) = SlideFrame.target(anchor, discs, top.toDouble(), bottom.toDouble(), width.toDouble())
         val camera = m.cameraPosition.target ?: return
         val centre = m.projection.toScreenLocation(camera)
         val target =
             m.projection.fromScreenLocation(
-                android.graphics.PointF(centre.x + now.x - x, centre.y + now.y - y),
+                android.graphics.PointF(centre.x + now.x - x.toFloat(), centre.y + now.y - y.toFloat()),
             )
         m.animateCamera(CameraUpdateFactory.newLatLng(target), SLIDE_MILLIS)
     }
@@ -1003,3 +1023,6 @@ internal const val CENTRE_SHIFT_MILLIS = 300
 
 // The short slide of the map under the sheet of a waypoint (P41.14.4).
 private const val SLIDE_MILLIS = 250
+
+// The room a waypoint icon takes around its point, for the slide above its sheet.
+private const val WAYPOINT_ROOM_DP = 24.0
