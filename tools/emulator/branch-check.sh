@@ -59,8 +59,10 @@ case "${1:-}" in
       exit 1
     fi
     # Started by Windows, hidden and detached: it outlives this shell, and opens no console nor emulator window.
+    # -gpu host stays windowless (headless qemu) and renders MapLibre symbol layers; swiftshader_indirect drops
+    # every symbol layer (icons, labels, position arrow), seen 2026-12-14. TOOLMAP_GPU overrides it.
     powershell -NoProfile -Command "Start-Process -WindowStyle Hidden -FilePath '$(cygpath -w "$sdk/emulator/emulator.exe")' \
-      -ArgumentList '-avd $avd -port ${serial#emulator-} -no-window -no-audio -no-boot-anim -no-snapshot-save -gpu swiftshader_indirect'"
+      -ArgumentList '-avd $avd -port ${serial#emulator-} -no-window -no-audio -no-boot-anim -no-snapshot-save -gpu ${TOOLMAP_GPU:-host}'"
     timeout 180 adb -s "$serial" wait-for-device || { echo "$serial did not appear"; exit 1; }
     for _ in $(seq 1 150); do
       if [ "$(adb -s "$serial" shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = "1" ]; then
