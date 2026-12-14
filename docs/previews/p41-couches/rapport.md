@@ -1584,3 +1584,45 @@ vigueur de décembre à juin, elle doit donner l'encart en décembre.
 
 Code prêt pour l'essai : P41.13.1 (correction), P41.13.4, P41.13.5 (`2ae02150`)
 
+
+### 21.8 Corrections après l'essai de `2ae02150` (commit `1ee6ff02`, 0.4.515, run CI 49161339757 vert du 2026-12-13 : émulateur API 34, release et debug, sans plantage ni ANR, moteur natif aux commandes)
+
+**Défauts relevés par la session principale** et ce qui en est fait :
+
+1. **Boutons en pilule** : « Éviter » et « Voir » de l'encart sont des pilules (`CircleShape`), comme l'aperçu validé.
+2. **Hauteur de l'encart** : polices, marges et boutons repris de l'aperçu (titre `titleSmall` sur une ligne, phrases
+   `bodySmall` sans espacement des lettres et sur trois lignes au plus, icône de 20 dp, pilules de 34 dp). Encart avec
+   une ligne : ≈ 111 dp au lieu de 139 dp (≈ 95 dp sur l'aperçu ; l'écart restant est la zone d'appui de 48 dp que
+   Material garde autour des boutons, gardée pour l'accessibilité). La carte n'est pas recadrée d'office quand l'encart
+   paraît (ce serait bouger la carte sans geste) ; « Voir » la recadre au-dessus du panneau.
+3. **Zone évitée sans bord pointillé ni panneau** : cause non trouvée ici. Le GeoJSON de la zone est juste (polygone
+   `z = zone` et point `z = sign`, imprimés au test), les couches de l'itinéraire sont posées au-dessus de l'ancre
+   `tm-top` sous laquelle vont tous les calques (quiétude comprise), et les mêmes couches dessinent les zones rondes.
+   Fait : le panneau se pose toujours **dans** la zone (au milieu de sa boîte, ou du plus large passage intérieur pour
+   une zone courbée ; avant, il pouvait tomber hors d'une zone en U ou loin hors de l'écran pour une grande zone),
+   angles arrondis du pointillé comme sur l'aperçu. Piste : la session principale note que la CI ne montre aucun
+   symbole de MapLibre dans ses captures ; si l'essai de `2ae02150` tournait avant le passage du poste en
+   `-gpu host`, le rendu logiciel peut être en cause (panneau = symbole). À revoir sur l'émulateur en `-gpu host`.
+4. **Fiche de la zone** : toutes les entités HTML de Biodiv'Sports sont lues (Latin-1, typographie, décimales,
+   hexadécimales), y compris celles encodées deux fois (`o&amp;ugrave;` donne « où »), dans la description, le nom, les
+   règles et la structure. Les pratiques prennent leur libellé français par une table (« Aerien » donne « Aérien ») ;
+   les noms déjà enregistrés sur le téléphone aussi (lecture de la base).
+
+**Planche** `img/questions-textes-itineraire.png` : les textes de l'encart pas encore validés (zone réglementée seule,
+zone et zone réglementée, pas d'autre chemin, zone contournée avant la mesure du détour) dans l'encart, plus le mois et
+les pratiques comptés, chacun avec la recommandation (garder) et une autre proposition. Textes inchangés en attendant.
+
+![Textes à valider](img/questions-textes-itineraire.png)
+
+**Zone traversée par un sentier avec une variante** : je n'en connais pas de sûre. La zone « Tétras lyre - hiver » près
+de Chamonix (§ 21.7) est en vigueur en décembre ; un tracé qui la traverse avec les cases BRouter `E5_N45` doit donner
+l'encart ; s'il existe une variante hors de la zone, « Éviter » la prend.
+
+**Vérifié** : tests nouveaux `QuietZonesTest` (entités, libellés), `ZoneCrossingTest` (panneau dans une zone en U),
+rendu `ToolsRenderTest.routeQuietTexts` ; `./gradlew check assembleDebug` vert à 0.4.515 ; run CI 49161339757 vert,
+contrôle sur émulateur compris.
+
+**Ce qui reste** : réunion de la brique d'horizon du relief (demandée par la session principale), puis P41.12.3, .5,
+.6, .8 à .11.
+
+Code prêt pour l'essai : P41.13.4 (corrections), P41.13.1 (HTML, pratiques) (`1ee6ff02`)
