@@ -96,6 +96,11 @@ class LightBackgroundsTest {
                 "ShareComponents.kt" to "Color.White",
                 // The paper of a sketch's thumbnail, under strokes of their own colours; no text on it.
                 "SketchPanel.kt" to "THUMB_PAPER",
+                // The white ring of the « photos » badge of a waypoint's icon, around its coloured disc; no text on it
+                // (P41 test version, relieved by the session of the interface).
+                "TracksScreen.kt" to "Color.White",
+                // The dot of the current page under the photo viewer, on its black background; no text on it (same).
+                "PhotoViewer.kt" to "Color.White",
             )
     }
 }

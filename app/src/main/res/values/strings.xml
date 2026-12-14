@@ -1941,8 +1941,6 @@
   <string name="am_group_other">Autres cartes</string>
   <!-- « Données ouvertes »: the layers ToolMap draws itself (P41.12, choices 8 a and 21 a) -->
   <string name="am_group_data">Données ouvertes</string>
-  <string name="am_group_data_credit">ANFR · ARCEP · Biodiv\'Sports · dessinées par ToolMap</string>
-  <string name="am_group_open_data">Données ouvertes</string>
   <string name="am_group_open_data_credit">ANFR · ARCEP · Biodiv\'Sports · Météo-France · relief Mapzen</string>
   <string name="am_group_open_data_drawn">dessinées par ToolMap</string>
   <string name="am_computed">Calculée sur le téléphone</string>
