@@ -3306,6 +3306,7 @@
   <string name="quiet_source">Données Biodiv\'Sports du %1$s</string>
   <!-- « Soleil et vue » (P41.4.5, P41.5.3, docs/specs/relief-soleil-vue.md) -->
   <string name="relief_title">Soleil et vue</string>
+  <string name="relief_folded">%1$s · %2$s</string>
   <string name="relief_tab_sun">Soleil</string>
   <string name="relief_tab_view">Vue</string>
   <string name="relief_tab_line">Ligne de vue</string>
@@ -3465,4 +3466,6 @@
   <string name="sms_share_sent_today">ouvert dans Messages aujourd\'hui</string>
   <string name="sms_share_sent_yesterday">ouvert dans Messages hier</string>
   <string name="sms_share_sent_day">ouvert dans Messages le %1$s</string>
+  <string name="panel_fold">Réduire le panneau</string>
+  <string name="panel_unfold">Rouvrir le panneau</string>
 </resources>

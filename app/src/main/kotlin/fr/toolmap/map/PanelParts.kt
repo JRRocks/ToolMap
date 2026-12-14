@@ -26,6 +26,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -84,6 +86,8 @@ internal fun BarPanel(
     footer: (@Composable () -> Unit)? = null,
     /** How much of the panel's own background and shadow shows, 0 to 1 (a panel that fades away, P26.6). */
     containerAlpha: Float = 1f,
+    /** False for a panel reduced to its band ([PanelFold]): neither content nor footer. */
+    showContent: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
@@ -99,11 +103,13 @@ internal fun BarPanel(
     ) {
         Column {
             header?.invoke()
-            Column(
-                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
-                content = content,
-            )
-            footer?.invoke()
+            if (showContent) {
+                Column(
+                    Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
+                    content = content,
+                )
+                footer?.invoke()
+            }
         }
     }
 }
@@ -119,12 +125,23 @@ internal fun PanelBand(
     leading: (@Composable () -> Unit)? = null,
     /** Two lines for a subtitle that says two things (« Rando Multi-Zoom · 5 cartes », « 1 dessinée au zoom 14 »). */
     subtitleLines: Int = 1,
+    /**
+     * The chevron that reduces the panel to this band ([PanelFold]): placed before [actions] (« ? », ✕), the band's
+     * title, subtitle and lines become the fold's while reduced, and a touch on the band opens it again.
+     */
+    fold: PanelFold? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val tm = MaterialTheme.toolMap
+    val folded = fold?.folded == true
+    val shownTitle = if (folded) fold.title ?: title else title
+    val shownSubtitle = if (folded) fold.subtitle ?: subtitle else subtitle
+    val lines = if (folded) fold.subtitleLines ?: subtitleLines else subtitleLines
+    val reopen = stringResource(R.string.panel_unfold)
     Row(
         Modifier
             .fillMaxWidth()
+            .then(if (folded) Modifier.clickable(onClickLabel = reopen) { fold.onFold(false) } else Modifier)
             .background(tm.shell)
             .heightIn(min = BAND_HEIGHT)
             .padding(start = if (leading == null) 16.dp else 4.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
@@ -133,22 +150,27 @@ internal fun PanelBand(
         leading?.invoke()
         Column(Modifier.weight(1f).padding(start = if (leading == null) 0.dp else 8.dp, end = 8.dp)) {
             Text(
-                title,
+                shownTitle,
                 style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 24.sp),
                 color = tm.onShell,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (subtitle != null) {
+            if (shownSubtitle != null) {
                 Text(
-                    subtitle,
+                    shownSubtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = tm.onShellVariant,
-                    maxLines = subtitleLines,
+                    maxLines = lines,
+                    // A subtitle that does not hold says so (« … ») rather than losing its end unseen.
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
-        CompositionLocalProvider(LocalContentColor provides tm.onShell) { actions() }
+        CompositionLocalProvider(LocalContentColor provides tm.onShell) {
+            if (fold != null) FoldButton(fold)
+            actions()
+        }
     }
 }
 
@@ -157,8 +179,10 @@ internal fun PanelBand(
 internal fun PanelHeader(
     title: String,
     onHelp: () -> Unit,
+    /** The chevron that reduces the panel to this band, before the « ? » ([PanelFold]). */
+    fold: PanelFold? = null,
 ) {
-    PanelBand(title = title) {
+    PanelBand(title = title, fold = fold) {
         IconButton(onClick = onHelp) {
             Icon(MenuIcons.Help, contentDescription = stringResource(R.string.menu_help))
         }
@@ -491,14 +515,23 @@ internal fun ToolPanel(
     tag: (@Composable () -> Unit)? = null,
     /** Two lines for a long subtitle (the reach of the relief of the sheet of a point, P41.4.5). */
     subtitleLines: Int = 1,
+    /** A chevron that reduces the panel to its band without closing it ([PanelFold]); none when null. */
+    fold: PanelFold? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     BarPanel(
         maxHeight = maxHeight,
         modifier = modifier,
         footer = footer,
+        showContent = fold?.folded != true,
         header = {
-            PanelBand(title = title, subtitle = subtitle, leading = leading, subtitleLines = subtitleLines) {
+            PanelBand(
+                title = title,
+                subtitle = subtitle,
+                leading = leading,
+                subtitleLines = subtitleLines,
+                fold = fold,
+            ) {
                 tag?.invoke()
                 if (onClose != null) {
                     IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = closeDescription) }
@@ -507,6 +540,32 @@ internal fun ToolPanel(
         },
         content = content,
     )
+}
+
+/**
+ * A panel of the bar reduced to its band to leave the map free (P41, aperçu 42, variant A, chosen on 2026-12-14 for
+ * all the panels that let the map show): the chevron of the band, or a touch on the band once reduced, reduces or opens
+ * it again; nothing changes on the map. Given to [PanelBand] (its « ? » and back arrow stay) or to [ToolPanel], with
+ * `BarPanel(showContent = !folded)` around it. [title] and [subtitle] replace those of the band while it is reduced, to say
+ * the state that matters (« Soleil · 10:30 »); null keeps the panel's own.
+ */
+internal data class PanelFold(
+    val folded: Boolean,
+    val onFold: (Boolean) -> Unit,
+    val title: String? = null,
+    val subtitle: String? = null,
+    /** The lines of the subtitle while reduced; null keeps the band's. */
+    val subtitleLines: Int? = null,
+)
+
+@Composable
+private fun FoldButton(fold: PanelFold) {
+    IconButton(onClick = { fold.onFold(!fold.folded) }) {
+        Icon(
+            if (fold.folded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+            contentDescription = stringResource(if (fold.folded) R.string.panel_unfold else R.string.panel_fold),
+        )
+    }
 }
 
 /**

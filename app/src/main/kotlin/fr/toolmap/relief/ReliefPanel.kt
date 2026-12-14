@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -56,6 +57,7 @@ import fr.toolmap.core.sun.SunDay
 import fr.toolmap.core.track.TrackFormat
 import fr.toolmap.map.MenuIcons
 import fr.toolmap.map.PANEL_INSET
+import fr.toolmap.map.PanelFold
 import fr.toolmap.map.ToolPanel
 import fr.toolmap.ui.Formats
 import fr.toolmap.ui.LocalFormats
@@ -111,11 +113,42 @@ fun ReliefPanel(
                     ?: stringResource(R.string.relief_band_line_empty)
             }
         }
+    // Reduced, the band says the tab and what matters in it (aperçu 42, variant A).
+    val foldedTitle =
+        when (ui.tab) {
+            ReliefTab.SUN -> {
+                stringResource(
+                    R.string.relief_folded,
+                    stringResource(R.string.relief_tab_sun),
+                    String.format(Locale.ROOT, "%02d:%02d", ui.shownMinute / 60, ui.shownMinute % 60),
+                )
+            }
+
+            ReliefTab.VIEW -> {
+                val share = ui.view.share
+                if (share == null) {
+                    stringResource(R.string.relief_tab_view)
+                } else {
+                    stringResource(
+                        R.string.relief_folded,
+                        stringResource(R.string.relief_tab_view),
+                        stringResource(R.string.relief_visible_share, "${(share * 100).roundToInt()} %"),
+                    )
+                }
+            }
+
+            ReliefTab.LINE -> {
+                stringResource(R.string.relief_tab_line)
+            }
+        }
     ToolPanel(
         title = stringResource(R.string.relief_title),
         subtitle = subtitle,
         maxHeight = maxHeight,
         modifier = modifier,
+        fold = PanelFold(ui.folded, vm::fold, title = foldedTitle),
+        // With the chevron, at a large text size the date goes to a second line rather than losing its year.
+        subtitleLines = 2,
         leading = { Icon(MenuIcons.SunMountain, contentDescription = null, tint = MaterialTheme.toolMap.onShell) },
         onClose = vm::close,
     ) {
@@ -134,8 +167,9 @@ fun ReliefPanel(
                     label = {
                         Text(
                             stringResource(label),
-                            maxLines = 1,
-                            softWrap = false,
+                            // Two lines at a large text size rather than a cut word (essai du 2026-12-14).
+                            maxLines = 2,
+                            textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, letterSpacing = 0.sp),
                         )
                     },
@@ -183,7 +217,7 @@ private fun SunTab(
             style = MaterialTheme.typography.titleMedium.copy(letterSpacing = 0.sp),
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f),
-            maxLines = 1,
+            maxLines = 2,
         )
         IconButton(
             onClick = { vm.shiftDay(1) },
@@ -244,7 +278,25 @@ private fun SunTab(
 
 @Composable
 internal fun LegendSquare(color: Color) {
-    Box(Modifier.size(16.dp).clip(RoundedCornerShape(4.dp)).background(color))
+    // By night the dark shadow square gets the outline of the theme, else it melts into the panel (essai du 2026-12-14).
+    val night = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    Box(
+        Modifier
+            .size(16.dp)
+            .clip(RoundedCornerShape(4.dp))
+            .background(color)
+            .then(
+                if (night) {
+                    Modifier.border(
+                        1.dp,
+                        MaterialTheme.colorScheme.outline,
+                        RoundedCornerShape(4.dp),
+                    )
+                } else {
+                    Modifier
+                },
+            ),
+    )
     Spacer(Modifier.width(10.dp))
 }
 
@@ -289,6 +341,8 @@ private fun SunSheetPanel(
         leading = { Icon(MenuIcons.Sun, contentDescription = null, tint = MaterialTheme.toolMap.onShell) },
         onClose = vm::closeSheet,
         subtitleLines = 2,
+        // Reduced with the panel: a touch on the map opens the sheet without opening the panel again.
+        fold = PanelFold(ui.folded, vm::fold),
     ) {
         if (unknown) {
             Text(
@@ -321,11 +375,11 @@ private fun SunSheetPanel(
                     Text(
                         stringResource(R.string.relief_sheet_total, TrackFormat.duration(facts.directMs)),
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.toolMap.onTile,
+                        color = onChosenTint(),
                         modifier =
                             Modifier
                                 .clip(RoundedCornerShape(16.dp))
-                                .background(Color(0xFFD4EEEC))
+                                .background(chosenTint())
                                 .padding(horizontal = 12.dp, vertical = 4.dp),
                     )
                 }
@@ -391,10 +445,15 @@ private fun SpanRow(
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         // On one line, as aperçu 9: the hours take the room they need, the label keeps its words together.
         Text(label, style = SHEET_TEXT, maxLines = 1, softWrap = false)
-        Spacer(Modifier.weight(1f).widthIn(min = 8.dp))
-        listOfNotNull(morning, evening).forEachIndexed { index, span ->
-            if (index > 0) Text(" · ", style = SHEET_TEXT)
-            SpanText(span)
+        // At a large text size the evening goes under the morning, at the end, never cut (essai du 2026-12-14).
+        FlowRow(
+            Modifier.weight(1f).padding(start = 8.dp),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            listOfNotNull(morning, evening).forEachIndexed { index, span ->
+                if (index > 0) Text(" · ", style = SHEET_TEXT)
+                SpanText(span)
+            }
         }
     }
 }
@@ -476,21 +535,11 @@ private fun ViewTab(
                 colors = IconButtonDefaults.iconButtonColors(containerColor = tile),
             ) { Icon(Icons.Filled.Add, stringResource(R.string.relief_eye_more)) }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                stringResource(R.string.relief_see),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f),
-            )
+        ChoiceRow(stringResource(R.string.relief_see), 8.dp) {
             Choice(stringResource(R.string.relief_see_ground), view.seeGround) { vm.setSeeGround(true) }
             Choice(stringResource(R.string.relief_see_person), !view.seeGround) { vm.setSeeGround(false) }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                stringResource(R.string.relief_radius),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f),
-            )
+        ChoiceRow(stringResource(R.string.relief_radius), 6.dp) {
             for (r in Viewshed.RADII_M) {
                 Choice(fmt.size(r.toInt()), view.radiusM == r) { vm.setRadius(r) }
             }
@@ -523,6 +572,35 @@ private fun ViewTab(
     }
 }
 
+/**
+ * A label and its choices on one line as aperçu 11; at a large text size the label keeps its word whole and the
+ * choices go on a second line, at the end (essai du 2026-12-14).
+ */
+@Composable
+private fun ChoiceRow(
+    label: String,
+    spacing: Dp,
+    choices: @Composable () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, maxLines = 1, softWrap = false)
+        FlowRow(
+            Modifier.weight(1f).padding(start = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(spacing, Alignment.End),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) { choices() }
+    }
+}
+
+/** The light teal of a chosen item (aperçu 11) by day; by night a deep teal, under light text (essai du 2026-12-14). */
+@Composable
+private fun chosenTint(): Color =
+    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFF1E4A48) else Color(0xFFD4EEEC)
+
+@Composable
+private fun onChosenTint(): Color =
+    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFFD4EEEC) else MaterialTheme.toolMap.onTile
+
 /** A compact choice of the View tab (aperçu 11): outlined, or tinted with a check when chosen. */
 @Composable
 private fun Choice(
@@ -530,7 +608,8 @@ private fun Choice(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val tint = Color(0xFFD4EEEC)
+    val tint = chosenTint()
+    val onTint = onChosenTint()
     Row(
         Modifier
             .height(40.dp)
@@ -550,14 +629,14 @@ private fun Choice(
                 Icons.Filled.Check,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.toolMap.onTile,
+                tint = onTint,
             )
             Spacer(Modifier.width(4.dp))
         }
         Text(
             label,
             style = MaterialTheme.typography.labelLarge,
-            color = if (selected) MaterialTheme.toolMap.onTile else MaterialTheme.colorScheme.onSurface,
+            color = if (selected) onTint else MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
         )
     }
@@ -641,7 +720,8 @@ private fun LineTab(
                 Spacer(Modifier.width(6.dp))
                 Text(
                     stringResource(R.string.relief_line_aim),
-                    maxLines = 1,
+                    maxLines = 2,
+                    textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.labelLarge,
                 )
             }
@@ -655,7 +735,8 @@ private fun LineTab(
                 Spacer(Modifier.width(6.dp))
                 Text(
                     stringResource(R.string.relief_line_swap),
-                    maxLines = 1,
+                    maxLines = 2,
+                    textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.labelLarge,
                 )
             }
@@ -669,18 +750,21 @@ private fun VerdictCard(
     fmt: Formats,
 ) {
     val visible = result.visible
+    val colours = verdictColours(visible, MaterialTheme.colorScheme.surface.luminance() < 0.5f)
     Row(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(if (visible) Color(0xFFDDF1EF) else Color(0xFFFBE5E3))
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .background(colours.background)
+            .then(
+                colours.border?.let { Modifier.border(1.dp, it, RoundedCornerShape(16.dp)) } ?: Modifier,
+            ).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             if (visible) MenuIcons.Visibility else MenuIcons.VisibilityOff,
             contentDescription = null,
-            tint = if (visible) Color(0xFF14918C) else Color(0xFFD2643C),
+            tint = colours.icon,
             modifier = Modifier.size(32.dp),
         )
         Spacer(Modifier.width(16.dp))
@@ -688,6 +772,7 @@ private fun VerdictCard(
             Text(
                 stringResource(if (visible) R.string.relief_line_visible else R.string.relief_line_hidden),
                 style = MaterialTheme.typography.titleMedium,
+                color = colours.title,
             )
             Text(
                 if (visible) {
@@ -702,10 +787,61 @@ private fun VerdictCard(
                     )
                 },
                 style = MaterialTheme.typography.bodyMedium,
+                color = colours.detail,
             )
         }
     }
 }
+
+/** The colours of the verdict of the line of sight. */
+internal data class VerdictColours(
+    val background: Color,
+    val border: Color?,
+    val icon: Color,
+    val title: Color,
+    val detail: Color,
+)
+
+/**
+ * By day the light cards of aperçu 14; by night a dark tinted card, its outline and icon in colour, its text light
+ * (aperçu 41, variant A, chosen on 2026-12-14: title 11,4:1 and 9,7:1, detail 9,4:1 and 7,8:1).
+ */
+internal fun verdictColours(
+    visible: Boolean,
+    night: Boolean,
+): VerdictColours =
+    when {
+        night && visible -> {
+            VerdictColours(
+                Color(0xFF103E3B),
+                Color(0xFF5CC9C2),
+                Color(0xFF5CC9C2),
+                Color(0xFFCDEFEA),
+                Color(0xFFA9DCD6),
+            )
+        }
+
+        night -> {
+            VerdictColours(
+                Color(0xFF3D201C),
+                Color(0xFFFF8F70),
+                Color(0xFFFF8F70),
+                Color(0xFFFFDAD4),
+                Color(0xFFF3C3BB),
+            )
+        }
+
+        visible -> {
+            VerdictColours(Color(0xFFDDF1EF), null, Color(0xFF14918C), DAY_TEXT, DAY_TEXT)
+        }
+
+        else -> {
+            VerdictColours(Color(0xFFFBE5E3), null, Color(0xFFD2643C), DAY_TEXT, DAY_TEXT)
+        }
+    }
+
+/** The text of the light cards: the theme's text by day (onSurface of the light theme). */
+private val DAY_TEXT = Color(0xFF122027)
 
 /** The rows of the sheet: 13 sp, as aperçu 9, so that « Heure dorée » and its two spans hold on one line. */
 private val SHEET_TEXT = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, letterSpacing = 0.sp)

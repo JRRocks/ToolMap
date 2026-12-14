@@ -97,6 +97,8 @@ data class ReliefUi(
     val line: LineUi = LineUi(),
     /** Tiles not drawn for want of elevations since the tool opened (« Altitudes manquantes ici »). */
     val missing: Boolean = false,
+    /** The panel reduced to its band, the map left free (aperçu 42, variant A, chosen on 2026-12-14). */
+    val folded: Boolean = false,
 ) {
     val shownMinute: Int get() = dragMinute ?: minute
 }
@@ -180,7 +182,9 @@ class ReliefViewModel
         }
 
         fun setTab(tab: ReliefTab) {
-            mutableUi.update { it.copy(tab = tab, sheet = if (tab == ReliefTab.SUN) it.sheet else null) }
+            mutableUi.update {
+                it.copy(tab = tab, sheet = if (tab == ReliefTab.SUN) it.sheet else null, folded = false)
+            }
             when (tab) {
                 ReliefTab.VIEW -> computeView()
                 ReliefTab.LINE -> computeLine()
@@ -243,6 +247,34 @@ class ReliefViewModel
                     }
                     refreshSheet()
                 }
+        }
+
+        /**
+         * A touch on the map in the Sun tab (choices of 2026-12-14): the point touched becomes the point of the tool,
+         * the eye of Vue and A of Ligne de vue; its sheet opens and the red pin stays on it.
+         */
+        fun touch(
+            lat: Double,
+            lon: Double,
+        ) {
+            val ui = mutableUi.value
+            if (lat != ui.origin.lat || lon != ui.origin.lon) {
+                val point = ReliefOrigin(lat, lon)
+                mutableUi.update {
+                    it.copy(
+                        origin = point,
+                        line = it.line.copy(a = point, result = null),
+                        view = it.view.copy(share = null, reliefM = null),
+                    )
+                }
+                refreshDay()
+            }
+            openSheet(lat, lon)
+        }
+
+        /** Reduces the panel to its band, or opens it again; what the map shows does not change. */
+        fun fold(folded: Boolean) {
+            mutableUi.update { it.copy(folded = folded) }
         }
 
         fun closeSheet() {
@@ -422,7 +454,10 @@ class ReliefViewModel
             var radius: String? = null
             when (ui.tab) {
                 ReliefTab.SUN -> {
-                    ui.sheet?.let { features += point("pin", it.lat, it.lon) }
+                    // The studied point keeps its red pin, sheet open or closed (aperçus 34 and 35, chosen on
+                    // 2026-12-14): the sheet's point, else the point of the tool.
+                    val pin = ui.sheet?.let { it.lat to it.lon } ?: (ui.origin.lat to ui.origin.lon)
+                    features += point("pin", pin.first, pin.second)
                 }
 
                 ReliefTab.VIEW -> {

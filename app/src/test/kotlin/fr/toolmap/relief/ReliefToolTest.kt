@@ -8,15 +8,22 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import fr.toolmap.core.relief.ReliefSampler
 import fr.toolmap.data.relief.ReliefTiles
@@ -162,6 +169,31 @@ class ReliefToolTest {
     }
 
     @Test
+    fun theTouchedPointStaysPinnedAndBecomesTheEyeAndA() {
+        // Choices of 2026-12-14: the pin stays with the sheet closed; the point touched is also the eye and A.
+        openAtChamonix()
+        vm.closeSheet()
+        assertTrue("\"kind\":\"pin\"" in vm.overlay.value.marksGeoJson.orEmpty())
+        val lat = LAT + 0.01
+        val lon = LON + 0.01
+        vm.touch(lat, lon)
+        assertEquals(lat, vm.ui.value.origin.lat)
+        assertEquals(lat, vm.ui.value.line.a?.lat)
+        assertEquals(lat, vm.ui.value.sheet?.lat)
+        vm.closeSheet()
+        assertTrue("[$lon,$lat]" in vm.overlay.value.marksGeoJson.orEmpty().replace(" ", ""))
+        vm.setTab(ReliefTab.VIEW)
+        assertTrue("\"kind\":\"pin\"" !in vm.overlay.value.marksGeoJson.orEmpty())
+        assertTrue("[$lon,$lat]" in vm.overlay.value.marksGeoJson.orEmpty().replace(" ", ""))
+        // Folded, then a tab chosen: the panel opens again; the map keeps its marks while folded.
+        vm.fold(true)
+        assertTrue(vm.ui.value.folded)
+        assertTrue("tm-relief-eye" in vm.overlay.value.marksGeoJson.orEmpty())
+        vm.setTab(ReliefTab.LINE)
+        assertTrue(!vm.ui.value.folded)
+    }
+
+    @Test
     fun sheetSaysTheSunBehindTheRidges() {
         openAtChamonix()
         val sheet = assertNotNull(vm.ui.value.sheet?.sheet)
@@ -210,6 +242,9 @@ class ReliefToolTest {
         openAtChamonix()
         vm.closeSheet()
         render(out, "relief-sun")
+        vm.fold(true)
+        render(out, "relief-sun-reduit")
+        vm.fold(false)
         vm.openSheet(LAT, LON)
         waitFor { vm.ui.value.sheet?.sheet != null }
         render(out, "relief-sheet")
@@ -220,9 +255,26 @@ class ReliefToolTest {
         vm.aimB(LAT - 0.02, LON + 0.04)
         waitFor { vm.ui.value.line.result != null && !vm.ui.value.line.computing }
         render(out, "relief-line")
+        // The panel reduced to its band (aperçu 42, variant A).
+        vm.fold(true)
+        render(out, "relief-reduit")
+        vm.fold(false)
+        // The buttons at the foot of the Line tab, scrolled to, with the large text.
+        night = true
+        fontScale = 1.3f
+        rule.waitForIdle()
+        rule.onNodeWithText("Échanger A et B").performScrollTo()
+        rule.waitForIdle()
+        save(out, "relief-line-sombre-1.3-bas")
+        night = false
+        fontScale = 1f
     }
 
     private var content = false
+
+    /** Light, then dark, then dark with the text 1.3 times larger (essai du 2026-12-14 on a phone in dark theme). */
+    private var night by mutableStateOf(false)
+    private var fontScale by mutableStateOf(1f)
 
     private fun render(
         out: File,
@@ -231,12 +283,28 @@ class ReliefToolTest {
         if (!content) {
             rule.setContent {
                 val ui by vm.ui.collectAsState()
-                ToolMapTheme { OnMap { ReliefPanel(ui = ui, vm = vm, center = { LAT to LON }, maxHeight = 600.dp) } }
+                val density = LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+                    ToolMapTheme(darkTheme = night) {
+                        OnMap { ReliefPanel(ui = ui, vm = vm, center = { LAT to LON }, maxHeight = 600.dp) }
+                    }
+                }
             }
             content = true
         }
+        for ((suffix, dark, scale) in listOf(
+            Triple("", false, 1f),
+            Triple("-sombre", true, 1f),
+            Triple("-sombre-1.3", true, 1.3f),
+        )) {
+            night = dark
+            fontScale = scale
+            rule.waitForIdle()
+            save(out, name + suffix)
+        }
+        night = false
+        fontScale = 1f
         rule.waitForIdle()
-        save(out, name)
     }
 
     private fun waitFor(condition: () -> Boolean) {

@@ -67,8 +67,14 @@ class ReliefTilesTest {
         val before = tiles.missing.value
         assertEquals(ReliefTiles.Result.Missing, tiles.shadow(13, x13, y13, SunParam.of(180.0, 20.0), none))
         assertEquals(before + 1, tiles.missing.value)
+        // The sun layer's legend says « Altitudes manquantes ici » under that tile, at that zoom only.
+        val lon = (x13 + 0.5) / (1 shl 13) * 360.0 - 180.0
+        val lat = Math.toDegrees(kotlin.math.atan(kotlin.math.sinh(Math.PI * (1 - 2 * (y13 + 0.5) / (1 shl 13)))))
+        assertTrue(tiles.missingAt(lat, lon, 13))
+        assertTrue(!tiles.missingAt(lat, lon, 12))
         // Nothing of it is kept: once the elevations are there (online again, a request not cancelled), it is drawn.
         assertIs<ReliefTiles.Result.Png>(tiles.shadow(13, x13, y13, SunParam.of(180.0, 20.0), mountains))
+        assertTrue(!tiles.missingAt(lat, lon, 13))
     }
 
     @Test
@@ -115,6 +121,9 @@ class ReliefTilesTest {
         assertTrue(sun != ReliefTiles.sunAt(t + 5 * 60_000L, 45.9786, 6.9567))
         assertEquals(152.6, sun.azimuthDeg, 0.5)
         assertEquals(16.7, sun.elevationDeg, 0.3)
+        // The sun layer's query: that sun, new every 5 minutes; none at night.
+        assertEquals("sun=${sun.query()}", ReliefTiles.nowQuery(t, 45.9786, 6.9567))
+        assertEquals(null, ReliefTiles.nowQuery(t + 9 * 3_600_000L, 45.9786, 6.9567))
     }
 
     @Test

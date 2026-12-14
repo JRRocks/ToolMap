@@ -1537,3 +1537,182 @@ Cinquième essai de la session maître (7b9630a, 0.4.619, `-gpu host`) : conform
   - Le gain vient des lectures d'altitudes, ce qui coûte le plus ; le balayage des rayons, rapide, reste fait sur tous.
 
 Code prêt pour l'essai : P41.4.1 à P41.4.6, P41.5.1 à P41.5.3, secteur du champ de vision (59acca7)
+
+## 33. Nouveautés (2026-12-14)
+
+Lignes pour `app/src/main/assets/nouveautes.md`, à réunir par la version d'essai (format de `docs/specs/app-update.md`
+§ 3.5 de `claude/eager-fermi-sh7zkz` ; fichier non créé ici). Une ligne par changement visible de « Soleil et vue » ;
+sujets hors de la liste fermée, donc l'émoji de ce qui change, tous d'Emoji 1.0 :
+
+```markdown
+## 2026-12-14
+- ☀️ Ombre des montagnes heure par heure : menu d'un point ▸ Soleil et vue
+- 🌄 Heures de soleil d'un point, crêtes comprises : touchez la carte
+- 👁️ Ce qui se voit d'un point, en couleur sur la carte : onglet Vue
+- 🔭 Voyez si B se voit depuis A, et ce qui le cache : onglet Ligne de vue
+```
+
+La section « Ombre du soleil » de la légende (aperçu `15-legende` des couches) n'est pas codée ici : la version d'essai
+la code là où la légende et l'ombre se rejoignent.
+
+## 34. Repère au sol du point étudié : état actuel et variantes (2026-12-14)
+
+Demande de l'utilisateur (2026-12-14, onglet Soleil de la version d'essai) : « Je peux bouger depuis ce menu, c'est
+bien mais je perd mon point d'intérêt. Laisse un marqueurs au sol pour que je garde mon point d'intérêt en tête ».
+Aperçus seulement : aucun code avant son accord.
+
+**Le point de chaque onglet aujourd'hui** (code de 9320541) :
+
+| Onglet | Le point | Ce qui le marque sur la carte |
+|---|---|---|
+| Soleil | L'ombre et la position du soleil sont celles du **point d'ouverture** (le centre de la carte quand on choisit « Soleil et vue d'ici », ou le waypoint) ; la fiche, elle, est celle du **dernier point touché** (au départ, le point d'ouverture). | L'**épingle rouge**, seulement **tant que la fiche est ouverte**. Fiche fermée (pour voir l'ombre et l'heure, la capture de l'utilisateur), **rien** : c'est le défaut signalé. |
+| Vue | Le **point d'ouverture**, jamais un point touché. | L'**œil** et le **cercle du rayon** en pointillés, tant que l'onglet est ouvert. |
+| Ligne de vue | **A** = le point d'ouverture ; **B** = le centre de la carte quand on touche « Viser B ici » ; « ⇄ » les échange. | **A** et **B**, le trait sarcelle puis rouge après l'obstacle, et l'obstacle. |
+
+Ce n'est jamais la position GPS. Tous ces repères sont posés au sol : ils restent à leur place quand on déplace la carte,
+et ils disparaissent quand on ferme le panneau.
+
+**Variantes** (onglet Soleil, fiche fermée, sur OpenStreetMap avec l'ombre ; le point est le centre de Chamonix, pas
+une position réelle) :
+
+| Aperçu | Variante |
+|---|---|
+| `img/33-repere-actuel.jpg` | Aujourd'hui : rien ne marque le point une fois la fiche fermée. |
+| `img/34-repere-A-epingle.jpg`, `img/35-repere-A-carte-deplacee.jpg` | **A, recommandée : l'épingle rouge reste au sol.** C'est le même signe que la fiche, donc rien de nouveau à apprendre : l'épingle désigne toujours le point dont la fiche donne les heures. |
+| `img/36-repere-B-soleil.jpg` | **B : un petit soleil posé au sol**, disque bleu nuit avec un soleil blanc de 30 dp, de la même famille que l'œil, A et B. |
+| `img/37-repere-C-croix.jpg` | **C : une croix fine** bleu nuit de 24 dp. C'est elle qui cache le moins l'ombre autour du point, mais elle se confond avec la croix du centre de la carte. |
+
+**Comportement, le même pour les trois variantes :**
+
+- **Apparition** : à l'ouverture de l'outil, sur le point d'ouverture ; puis sur chaque point touché dans l'onglet
+  Soleil.
+- **Fiche fermée ou carte déplacée** : le repère reste au sol, sur son point (aperçu 35). Il ne suit pas le centre de
+  l'écran.
+- **Déplacement** : toucher ailleurs dans l'onglet Soleil le déplace et ouvre la fiche de ce nouveau point, comme
+  aujourd'hui.
+- **Onglets Vue et Ligne de vue** : il s'efface, puisque l'œil et A marquent déjà leur point. Il revient au retour sur
+  l'onglet Soleil.
+- **Disparition** : à la fermeture du panneau (×).
+
+**Point lié, à trancher en même temps** : un point touché dans l'onglet Soleil ne change aujourd'hui ni l'œil de Vue ni A
+de Ligne de vue, qui restent au point d'ouverture. Je recommande de les garder ainsi : l'ombre de l'onglet Soleil reste
+calculée pour le point d'ouverture. Faire suivre le point touché partout est l'autre choix possible.
+
+Question pour l'utilisateur : quel repère au sol pour le point étudié de l'onglet Soleil : A l'épingle rouge qui reste (recommandée), B un petit soleil au sol, ou C une croix fine ? Et un point touché dans l'onglet Soleil doit-il aussi devenir le point de Vue et de Ligne de vue (aujourd'hui non) ?
+
+## 35. Thème sombre et grand texte : corrections ; couleurs de l'alerte et réduction du panneau à choisir (2026-12-14)
+
+Demandes de l'utilisateur relayées par la session maître (téléphone en thème sombre, onglet « Ligne de vue ») :
+« Change les couleurs du message d'alerte qui est totalement illisibles pour moi » et « Permet moi de diminuer cette
+onglet sans fermer le menu, afin que je puisse apprécier plus d'espace d'écran ». Tous les écrans de l'outil ont été
+rendus en clair, en sombre, puis en sombre avec un texte 1,3 fois plus grand (`ReliefToolTest.renders`).
+
+**Corrigé sans attendre** (écarts avec les aperçus validés ; avant : `img/38-sombre-avant.png`, après :
+`img/39-sombre-apres.png` et `img/40-sombre-apres-suite.png`, sections 38 et 39 de la page) :
+
+- Profil de « Ligne de vue » : l'altitude de l'obstacle ne recouvre plus jamais celle de A ni les pastilles A et B. Elle
+  reste au-dessus de son épingle comme l'aperçu 14 quand la place est libre ; sinon, à côté vers le milieu, puis de
+  l'autre côté, puis sous le point, puis la place libre la plus proche (`ObstacleLabelPlaceTest`).
+- « 0 » et la longueur sous le profil : couleur de texte secondaire du thème, lisible la nuit.
+- Puces choisies (« une personne », « 5 km ») et pastille « 4 h 01 de soleil » : le sarcelle clair de jour, une sarcelle
+  foncée sous un texte clair la nuit (contraste 8,1:1 ; 10,0:1 de jour, inchangé).
+- Carré « Ombre du relief » de la légende : contour du thème la nuit, sinon il se fondait dans le panneau.
+- Texte agrandi : « Viser B ici » et « Échanger A et B » passent sur deux lignes au lieu d'être coupés ; « Ligne de vue »
+  des onglets aussi ; la date (« mardi 8 décembre ») passe à la ligne ; « Voir » et « Rayon » gardent leur mot entier et
+  les puces vont à la ligne, à droite ; « Heure dorée » garde son libellé et le soir passe sous le matin, à droite.
+- Le thème clair à la taille normale est inchangé (trois rendus de droite de `img/40-sombre-apres-suite.png`).
+
+**À choisir** (aucun code avant la réponse) :
+
+1. **Couleurs de la carte d'alerte la nuit** (`img/41-alerte-sombre.png`, section 41) : aujourd'hui le fond clair du
+   jour porte le texte clair de la nuit (contraste 1,0:1). **A, recommandée** : fond brique ou sarcelle foncé, filet et
+   icône de couleur, texte clair teinté (titre 11,4:1 et 9,7:1). B : fond du panneau et filet de couleur à gauche
+   (13,0:1). C : la carte claire du jour avec un texte foncé (13,2:1), une tache claire dans le panneau sombre. La carte
+   « B est visible » a le même défaut et suit le même choix. L'onglet Vue n'a pas de carte d'alerte : son seul message
+   (« altitudes manquantes ») est dans la couleur d'erreur du thème, lisible. De jour, rien ne change.
+2. **Réduire le panneau sans le fermer** (`img/42-reduire-panneau.png`, section 42), avec pour chaque variante comment
+   réduire et rouvrir, ce qui reste sur la carte, et ce que font un changement d'onglet et un toucher de la carte.
+   **A, recommandée** : un chevron dans la bande replie le panneau sur sa bande, qui dit l'heure ou l'onglet ; la bande
+   se touche pour rouvrir. B : un bandeau fin de 40 dp au-dessus de la barre. C : une poignée pour glisser le panneau à
+   une hauteur basse (onglets et curseur de l'heure). Dans les trois, tout reste dessiné sur la carte (ombre, épingle,
+   œil et cercle, A et B). La place du panneau au-dessus de la barre ne change pas (la session de la version d'essai
+   refait la mise en page commune).
+3. Le repère au sol du point étudié (§ 34, sections 33 à 37) attend toujours sa réponse.
+
+Question pour l'utilisateur : la nuit, quelles couleurs pour la carte d'alerte de « Ligne de vue » : A fond foncé teinté (recommandée), B filet de couleur sur le fond du panneau, ou C la carte claire du jour avec un texte foncé ? Pour réduire le panneau sans le fermer : A la bande seule avec un chevron (recommandée), B un bandeau fin au-dessus de la barre, ou C glisser le panneau vers le bas ; et ce geste doit-il valoir pour tous les panneaux de l'application ? Enfin, quel repère au sol pour le point étudié (§ 34 : A l'épingle, B le petit soleil, C la croix) ?
+
+## 36. Code : les choix du 2026-12-14 (épingle, point touché partout, alerte de nuit, panneau réduit) (2026-12-14)
+
+Réponses de l'utilisateur (8e page, relayées par la session maître) : Soleil 12 a, 13 b, 14 a, 15 a, 16 a. Codé :
+
+- **Soleil 12 a, l'épingle rouge reste au sol** (aperçus 34 et 35, § 34) : dans l'onglet Soleil, l'épingle marque le
+  point étudié, fiche ouverte ou fermée ; elle reste à sa place quand la carte bouge, s'efface dans Vue et Ligne de vue
+  (l'œil et A y marquent le point), revient dans Soleil, disparaît avec le panneau.
+- **Soleil 13 b, le point touché vaut partout** : un toucher de la carte dans l'onglet Soleil fait du point touché le
+  point de l'outil : l'œil de Vue (et son cercle de rayon, centré sur l'œil comme l'aperçu 11) et A de Ligne de vue ; B
+  ne bouge pas. Rien d'autre ne change à l'écran par rapport aux aperçus validés : l'ombre de l'onglet Soleil ne dépend
+  que de la direction du soleil, la même sur toute la carte à ces distances, et les heures du curseur ne glissent que de
+  quelques secondes. Un point touché n'a ni nom ni altitude connue : Vue et Ligne de vue disent « ce point » et
+  l'altitude du relief, comme pour le centre de la carte.
+- **Soleil 14 a, alerte de nuit** (aperçu 41, variante A) : en thème sombre, « B n'est pas visible depuis A » sur fond
+  brique foncé, « B est visible depuis A » sur fond sarcelle foncé, filet et icône de couleur, texte clair teinté ;
+  thème clair inchangé.
+- **Soleil 15 a et 16 a, la bande et un chevron** (aperçu 42, variante A) : ⌄ à côté de × réduit le panneau à sa bande,
+  qui dit l'onglet et l'essentiel (« Soleil · 10:30 », « Vue · 66 % visible », « Ligne de vue ») ; ⌃ ou un toucher de
+  la bande le rouvre. Tout reste dessiné sur la carte. Choisir un onglet rouvre le panneau ; un toucher de la carte dans
+  Soleil ouvre la fiche du point déjà réduite. La pièce est commune, pour tous les panneaux (16 a) :
+  `ToolPanel(…, fold = PanelFold(folded, onFold, title, subtitle))` dans `map/PanelParts.kt` (`BarPanel(showContent =
+  false)` une fois réduit) ; le résumé est fourni par le panneau. La place du panneau par rapport à la barre n'a pas
+  changé : la session de la version d'essai la reprend en réunissant cette branche.
+
+Rendus : `img/code-13-reduit-alerte.png` (Soleil réduit en clair et en sombre, Ligne de vue réduite, alerte de nuit à
+taille normale et ×1,3). Le moteur natif n'est pas touché (version 4 inchangée).
+
+## 37. Calque « Ombre du soleil » de la pile ; bande réduite pour tous les panneaux (2026-12-14)
+
+Deux points relevés par la session de la version d'essai (son rapport, § 5, points 3 et 13), relayés par la session
+maître.
+
+**1. Le calque « Ombre du soleil » de la pile n'est pas encore branché, et ne peut pas l'être sur cette branche.**
+Jusqu'ici, seul l'outil dessine l'ombre (`ReliefOverlay`, hors de la pile). Le brief interdit de fusionner une autre
+branche (« Ne fusionne aucune autre branche »). Or tout ce dont ce calque a besoin dans la pile n'existe que sur les
+branches des couches, du risque d'avalanche et de la version d'essai :
+
+- une source calculée sur le téléphone (`toolmap-computed:`, `TileSource.isComputed`), jamais téléchargée ;
+- le groupe « Données ouvertes » du catalogue ;
+- `DataLegend.SUN_SOURCE_ID`, `SunFacts` et `rememberSunFacts` ;
+- le `StackToStyle` qui donne aux tuiles leurs paramètres.
+
+Écrire ici des copies de ces pièces ferait des conflits à chaque réunion de branches. Ce qui est propre à l'ombre est
+donc prêt ici, et le raccord tient en quatre points sur la branche qui réunit le reste :
+
+| Pièce | Où | État |
+|---|---|---|
+| L'ombre de maintenant, au pas de 5 minutes, le soleil vu du centre de la carte ; rien la nuit | `ReliefTiles.nowQuery(epochMs, lat, lon)` : `sun=<azimut>,<hauteur>` ou `null` ; `ReliefTiles.sunAt` et `STEP_MS` existaient déjà | **Prêt** (`ReliefTilesTest`) |
+| « Altitudes manquantes ici » sous le centre de la carte | `ReliefTiles.missingAt(lat, lon, zoom)` : vrai quand la tuile d'ombre sous ce point, à ce zoom, n'a pas été dessinée faute d'altitudes ; oublié dès qu'elle l'est. `ReliefTiles` est un singleton (`TileModule.reliefTiles`), le même que lit l'intercepteur | **Prêt** (`ReliefTilesTest`) |
+| Les tuiles `relief-shadow/{z}/{x}/{y}?sun=…` | `TileInterceptor` les sert déjà par leur id, avant toute recherche au catalogue (`ReliefTiles.SHADOW_SOURCE_ID = "relief-shadow"`, égal à `DataLegend.SUN_SOURCE_ID`) | **Prêt** (outil) |
+| Raccord, à faire là où les autres pièces existent | (a) `builtin-sources.aqx` : `<source id="relief-shadow" layer="true" opacity="100">`, nom « Ombre du soleil », copyright « Mapzen », `<zoom-levels z="8-20"><server>toolmap-computed:relief-shadow</server></zoom-levels>`, dans le groupe « Données ouvertes », troisième ligne « Calculée sur le téléphone » (§ 13 de la spec) ; (b) `StackToStyle` : pour ce calque, la source `StyleSources.id("relief-shadow", ReliefTiles.nowQuery(maintenant, centre))`, calque caché quand c'est `null`, recalculée à chaque pas de 5 minutes (le même minuteur que `rememberSunFacts`) ; outil ouvert, l'outil garde sa propre ombre à l'heure du curseur, comme aujourd'hui ; (c) `rememberSunFacts` : `missing = reliefTiles.missingAt(lat, lon, floor(zoom))` ; (d) le favori « Couverture » (P41.12.11) y met ce calque | **À faire** |
+
+Je peux faire (a) à (d) moi-même si la session maître lève pour cette tâche la règle « ne fusionne aucune autre
+branche » (en partant de la branche de la version d'essai, ou en y fusionnant celle des couches) ; sinon, la session
+de la version d'essai les fait en réunissant cette branche. Rien d'autre ne bloque.
+
+**2. La bande réduite, pièce commune.** `PanelFold` se donne maintenant à la bande elle-même :
+
+- `PanelBand(…, fold = PanelFold(folded, onFold, title, subtitle, subtitleLines))` et `PanelHeader(title, onHelp, fold)`
+  ont le chevron, placé avant leurs boutons : « ? », ✕, et la flèche de retour (`leading`) reste à gauche.
+- Réduite, la bande prend le titre, le sous-titre et le nombre de lignes du `PanelFold` (ceux de la bande s'ils sont
+  `null`) ; un toucher sur la bande la rouvre.
+- Le panneau garde son cadre, avec `BarPanel(showContent = !folded)`. `ToolPanel(…, fold = …)` passe par la même
+  bande.
+- Un sous-titre trop long finit maintenant par « … » au lieu de perdre son dernier mot sans le dire. C'est valable pour
+  toutes les bandes.
+- « Soleil et vue » donne deux lignes à son sous-titre : au texte agrandi, « Ombre du relief · mar. 8 déc. 2026 » passe
+  à la ligne avec son année.
+- La place du panneau par rapport à la barre n'a pas changé.
+
+**CI** : run 49395502097 (cf5035a0) vert, contrôle sur émulateur compris (application au premier plan, aucun plantage ni
+ANR, moteur natif aux commandes) ; il contient aussi e52ab52 (§ 36), dont le run a été remplacé par ce push. Le calque
+de la pile (point 1) reste au raccord décrit plus haut.
+
+Code prêt pour l'essai : P41.5.2 (thème sombre et grand texte, 84d96ec), P41.4.5 (épingle qui reste, point touché partout, alerte de nuit, panneau réduit, e52ab52), P41.4.4 (ombre de maintenant et altitudes manquantes pour la pile, bande réduite commune) (cf5035a0)

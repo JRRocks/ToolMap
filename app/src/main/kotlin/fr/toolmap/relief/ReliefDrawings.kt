@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -301,6 +302,8 @@ internal fun LineProfileView(
 ) {
     val measurer = rememberTextMeasurer()
     val label = TextStyle(fontSize = 13.sp, color = LABEL)
+    // Under the profile, on the panel itself: the theme's text colour, readable by night (essai du 2026-12-14).
+    val axis = TextStyle(fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     val red = TextStyle(fontSize = 13.sp, color = OBSTACLE)
     val badge = TextStyle(fontSize = 12.sp, color = Color.White, fontWeight = FontWeight.Bold)
     Box(modifier) {
@@ -341,28 +344,9 @@ internal fun LineProfileView(
                 2.dp.toPx(),
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx())),
             )
-            val i = result.obstacleIndex
-            if (!result.visible && i >= 0) {
-                val o = Offset(xOf(result.distancesM[i]), yOf(result.groundM[i]))
-                drawLine(OBSTACLE, o, o.copy(y = o.y - 10.dp.toPx()), 2.dp.toPx())
-                drawCircle(OBSTACLE, 5.dp.toPx(), o.copy(y = o.y - 12.dp.toPx()))
-                val t = measurer.measure(fmt.elevation(result.groundM[i]), red)
-                val head = o.copy(y = o.y - 12.dp.toPx())
-                val above = head.y - 9.dp.toPx() - t.size.height
-                val topLeft =
-                    if (above >= 0f) {
-                        // Above the pin, as aperçu 14, when there is room.
-                        Offset(min(max(0f, head.x - t.size.width / 2), size.width - t.size.width), above)
-                    } else {
-                        // Else beside the pin, never under it nor cut by the top (essai du 2026-12-13).
-                        // Towards the middle of the profile, away from the A and B badges at its ends.
-                        val right = head.x + 9.dp.toPx()
-                        val x = if (head.x < size.width / 2) right else head.x - 9.dp.toPx() - t.size.width
-                        Offset(x, max(0f, head.y - t.size.height / 2))
-                    }
-                drawText(t, topLeft = topLeft)
-            }
+            // A's altitude first: the obstacle's label then takes a place that never covers it (essai du 2026-12-14).
             val altA = result.eyeA.baseM
+            var aBox: Rect? = null
             if (!altA.isNaN()) {
                 // Above A and clear of the line of sight, as « 2525 m » in aperçu 14.
                 val t = measurer.measure(fmt.elevation(altA), label)
@@ -378,17 +362,36 @@ internal fun LineProfileView(
                     if (!g.isNaN()) highest = min(highest, yOf(g))
                     if (!l.isNaN()) highest = min(highest, yOf(l))
                 }
-                drawText(
-                    t,
-                    topLeft =
-                        Offset(
-                            left,
-                            max(
-                                0f,
-                                min(a.y - 22.dp.toPx(), highest - 6.dp.toPx()) - t.size.height,
-                            ),
-                        ),
-                )
+                val top = max(0f, min(a.y - 22.dp.toPx(), highest - 6.dp.toPx()) - t.size.height)
+                drawText(t, topLeft = Offset(left, top))
+                aBox = Rect(Offset(left, top), Size(t.size.width.toFloat(), t.size.height.toFloat()))
+            }
+            val i = result.obstacleIndex
+            if (!result.visible && i >= 0) {
+                val o = Offset(xOf(result.distancesM[i]), yOf(result.groundM[i]))
+                drawLine(OBSTACLE, o, o.copy(y = o.y - 10.dp.toPx()), 2.dp.toPx())
+                drawCircle(OBSTACLE, 5.dp.toPx(), o.copy(y = o.y - 12.dp.toPx()))
+                val t = measurer.measure(fmt.elevation(result.groundM[i]), red)
+                val head = o.copy(y = o.y - 12.dp.toPx())
+                val badgeR = 12.dp.toPx()
+                val gap = 4.dp.toPx()
+                val avoid =
+                    listOfNotNull(
+                        aBox?.inflate(gap),
+                        Rect(a, badgeR),
+                        Rect(b, badgeR),
+                    )
+                val placed =
+                    obstacleLabelPlace(
+                        head = head,
+                        foot = o,
+                        width = t.size.width.toFloat(),
+                        height = t.size.height.toFloat(),
+                        side = 9.dp.toPx(),
+                        canvas = Size(size.width, plotBottom),
+                        avoid = avoid,
+                    )
+                drawText(t, topLeft = placed)
             }
             for ((p, letter) in listOf(a to "A", b to "B")) {
                 drawCircle(Color.White, 11.dp.toPx(), p)
@@ -396,9 +399,71 @@ internal fun LineProfileView(
                 val t = measurer.measure(letter, badge)
                 drawText(t, topLeft = Offset(p.x - t.size.width / 2, p.y - t.size.height / 2))
             }
-            drawText(measurer, "0", Offset(pad, plotBottom + 2.dp.toPx()), label)
-            val len = measurer.measure(fmt.distance(result.lengthM), label)
+            drawText(measurer, "0", Offset(pad, plotBottom + 2.dp.toPx()), axis)
+            val len = measurer.measure(fmt.distance(result.lengthM), axis)
             drawText(len, topLeft = Offset(size.width - pad - len.size.width, plotBottom + 2.dp.toPx()))
         }
     }
+}
+
+/**
+ * Where the obstacle's altitude goes: above its pin as aperçu 14, else beside it towards the middle, then the other
+ * side, then under the ground point; the first place inside the canvas that touches none of [avoid] (A's altitude,
+ * the A and B badges). With none free, the place that covers them least.
+ */
+internal fun obstacleLabelPlace(
+    head: Offset,
+    foot: Offset,
+    width: Float,
+    height: Float,
+    side: Float,
+    canvas: Size,
+    avoid: List<Rect>,
+): Offset {
+    val above = head.y - side - height
+    val centred = min(max(0f, head.x - width / 2), canvas.width - width)
+    val right = head.x + side
+    val left = head.x - side - width
+    val besideY = max(0f, head.y - height / 2)
+    val towardsMiddle = if (head.x < canvas.width / 2) listOf(right, left) else listOf(left, right)
+    val candidates =
+        buildList {
+            add(Offset(centred, above))
+            // Above, slid clear of whatever stands there.
+            for (r in avoid) {
+                add(Offset(r.right, above))
+                add(Offset(r.left - width, above))
+            }
+            for (x in towardsMiddle) add(Offset(x, besideY))
+            for (x in towardsMiddle) add(Offset(x, max(0f, above)))
+            add(Offset(centred, foot.y + side / 2))
+        }
+
+    fun inside(p: Offset) = p.x >= 0f && p.y >= 0f && p.x + width <= canvas.width && p.y + height <= canvas.height
+
+    fun overlap(p: Offset): Float {
+        val box = Rect(p, Size(width, height))
+        return avoid.sumOf { r ->
+            val o = box.intersect(r)
+            if (o.width > 0f && o.height > 0f) (o.width * o.height).toDouble() else 0.0
+        }.toFloat()
+    }
+
+    // None of the usual places: the free place nearest the pin, in steps of half a line.
+    fun nearest(): Offset? {
+        val step = max(1f, height / 2)
+        val xs =
+            (listOf(centred, right, left) + avoid.flatMap { listOf(it.right, it.left - width) })
+                .map { min(max(0f, it), canvas.width - width) }
+        val ys = generateSequence(0f) { it + step }.takeWhile { it + height <= canvas.height }.toList()
+        val centre = Offset(head.x - width / 2, head.y - height / 2)
+        return xs
+            .flatMap { x -> ys.map { y -> Offset(x, y) } }
+            .filter { overlap(it) == 0f }
+            .minByOrNull { (it - centre).getDistanceSquared() }
+    }
+    return candidates.firstOrNull { inside(it) && overlap(it) == 0f }
+        ?: nearest()
+        ?: candidates.filter(::inside).minByOrNull(::overlap)
+        ?: Offset(centred, max(0f, besideY))
 }

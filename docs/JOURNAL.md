@@ -418,6 +418,64 @@
 - **Problèmes / dette technique** : aucun.
 - **Prochaine étape recommandée** : écarts de la version d'essai au mode nuit rouge, quand la session maître les donne ; P41.6.8 après la session relief.
 
+## 2026-12-14 — Session code-p41-relief (13) — [P41.4.4] Ombre de maintenant prête pour la pile ; bande réduite commune
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.4]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : les deux points de la session de la version d'essai : le calque « Ombre du soleil » de la pile, et la bande réduite reprise par une douzaine de panneaux.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** :
+  - `ReliefTiles.nowQuery` (l'ombre de maintenant au pas de 5 minutes, rien la nuit) et `ReliefTiles.missingAt` (altitudes manquantes sous un point, pour `SunFacts.missing`).
+  - Le raccord du calque dans la pile (source calculée au catalogue, « Données ouvertes », `StackToStyle`, favori « Couverture ») n'est pas fait : ses pièces n'existent que sur d'autres branches, et le brief interdit de les fusionner. Le raccord est décrit point par point au rapport § 37.
+  - `PanelFold` donné à `PanelBand` et `PanelHeader` : chevron avant « ? » ou ✕, titre, sous-titre et lignes de la bande réduite, toucher pour rouvrir. Un sous-titre trop long finit par « … ». « Soleil et vue » donne deux lignes à son sous-titre, et l'année reste au texte ×1,3.
+- **Aperçus** : aperçu 42 variante A (validé le 2026-12-14), inchangé à la taille normale.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :data:testDebugUnitTest --tests '*ReliefTilesTest*'` : la requête change tous les 5 minutes, aucune la nuit ; « manquant » sous la tuile non dessinée, à ce zoom seulement, oublié une fois dessinée.
+  - `./gradlew :app:testDebugUnitTest --tests '*Relief*'` : rendus de la bande ouverte et réduite à ×1,3.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : le calque de la pile attend la levée de la règle « ne fusionne aucune autre branche » ou la réunion des branches par la version d'essai (rapport § 37).
+- **Résultat de la CI (run 49395502097, cf5035a0)** : vert, contrôle sur émulateur compris. Rapport § 37 clos par « Code prêt pour l'essai ».
+- **Prochaine étape recommandée** : le raccord du calque (rapport § 37, points a à d), là où les sources calculées existent.
+
+## 2026-12-14 — Session code-p41-relief (12) — [P41.4.5] Épingle qui reste, point touché partout, alerte de nuit, panneau réduit
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : coder les réponses de l'utilisateur à la 8e page (Soleil 12 a, 13 b, 14 a, 15 a, 16 a).
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** :
+  - L'épingle rouge marque le point étudié de l'onglet Soleil, fiche ouverte ou fermée.
+  - Un toucher dans l'onglet Soleil fait du point touché l'œil de Vue et A de Ligne de vue (`ReliefViewModel.touch`).
+  - Carte d'alerte de nuit : fond foncé teinté, filet et icône de couleur, texte clair (`verdictColours`).
+  - Panneau réduit à sa bande par un chevron, rouvert par le chevron ou la bande : pièce commune `PanelFold` de `ToolPanel`, utilisée par « Soleil et vue » et sa fiche.
+- **Aperçus** : validés le 2026-12-14 (8e page) : aperçus 34 et 35 (épingle), 41 variante A (alerte), 42 variante A (panneau réduit) ; rendus du code : `docs/previews/p41-relief/img/code-13-reduit-alerte.png`.
+- **Décisions (ADR)** : aucune (la pièce `PanelFold` est facultative ; la mise en page commune reste à la session de la version d'essai).
+- **Tests / vérifications** :
+  - `./gradlew :app:testDebugUnitTest --tests '*ReliefToolTest*'` : l'épingle reste fiche fermée, le point touché devient l'œil et A, pas d'épingle dans Vue, panneau réduit puis rouvert par un onglet ; rendus réduits et alerte de nuit.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : aucun.
+- **Résultat de la CI** : le run de e52ab52 a été annulé par le push suivant ; vérifié par le run 49395502097 (cf5035a0), vert.
+- **Prochaine étape recommandée** : l'essai sur l'émulateur par la session maître, en thème clair et sombre.
+
+## 2026-12-14 — Session code-p41-relief (11) — [P41.5.2] Soleil et vue lisibles en thème sombre et en grand texte
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.5.2]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : l'altitude de l'obstacle ne recouvre plus celle de A, et l'outil se lit en thème sombre et en grand texte.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** :
+  - Profil de « Ligne de vue » : l'altitude de A est placée d'abord ; celle de l'obstacle prend la première place libre (au-dessus de l'épingle comme l'aperçu 14, à côté, dessous, puis la plus proche), jamais sur A ni sur les pastilles A et B.
+  - Thème sombre : « 0 » et la longueur sous le profil en texte secondaire du thème ; puces choisies et pastille « h de soleil » en sarcelle foncée sous un texte clair ; contour du carré « Ombre du relief ».
+  - Texte agrandi (1,3) : boutons, onglets et date sur deux lignes au lieu d'être coupés ; « Voir » et « Rayon » gardent leur mot, les puces vont à la ligne ; « Heure dorée » passe le soir sous le matin.
+  - Aperçus à choisir (rapport § 35, sections 38 à 42) : couleurs de la carte d'alerte la nuit, réduction du panneau sans le fermer. Aucune couleur d'alerte codée avant la réponse.
+- **Aperçus** : corrections d'écarts aux aperçus validés (aperçus 9, 11 et 14) ; avant/après : `docs/previews/p41-relief/img/38-sombre-avant.png`, `39-sombre-apres.png`, `40-sombre-apres-suite.png`.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :app:testDebugUnitTest --tests '*ObstacleLabelPlace*'` : au-dessus de l'épingle quand c'est libre ; jamais sur l'altitude de A ni sur une pastille.
+  - `./gradlew :app:testDebugUnitTest --tests '*ReliefToolTest*' -Ptoolmap.renders=<dossier>` : rendus clair, sombre, sombre ×1,3 de chaque onglet, et le bas de « Ligne de vue » défilé.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : la carte d'alerte reste illisible la nuit jusqu'au choix de l'utilisateur.
+- **Résultat de la CI (run 49382575840, 84d96ec)** : vert, contrôle sur émulateur compris.
+- **Prochaine étape recommandée** : coder les choix de l'utilisateur (couleurs de l'alerte, réduction du panneau, repère au sol).
+
 ## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] Bouton de l'opérateur comme dans l'aperçu
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `d83baf39`. Commit de cette entrée.
 - **Objectif** : le détail relevé par la session maître à l'essai de `c4014b05` (0.4.528).
