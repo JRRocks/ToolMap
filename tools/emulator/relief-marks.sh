@@ -20,7 +20,7 @@ fi
 seen=""
 for _ in $(seq 1 90); do
   sleep 1
-  for step in open sun view line; do
+  for step in open sun view line view-nofade; do
     if [[ "$seen" != *"$step"* ]] && adb logcat -d -s ToolMapRelief:I | grep -q "step $step"; then
       sleep 5
       adb exec-out screencap -p > "$out/relief/$step.png" 2>/dev/null || true

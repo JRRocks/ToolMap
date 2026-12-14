@@ -19,6 +19,7 @@ import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.RasterLayer
 import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.layers.TransitionOptions
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.android.style.sources.RasterSource
 import org.maplibre.android.style.sources.TileSet
@@ -185,81 +186,71 @@ object ReliefLayers {
     val PROBES =
         linkedMapOf(
             "circle-layer" to 0xFF00FF,
-            "icon-literal" to 0x00FFFF,
-            "icon-of-feature" to 0xFFFF00,
-            "dashed-ring" to 0xFF8000,
-            "solid-ring" to 0x00FF00,
+            "icon-top" to 0x00FFFF,
+            "icon-below" to 0xFFFF00,
+            "dashed-top" to 0xFF8000,
+            "dashed-below" to 0x00FF00,
         )
-    private const val PROBE_IMAGE = "tm-relief-probe-image"
 
     fun probes(
         style: Style,
         remove: Boolean,
     ) {
-        for (name in PROBES.keys) style.removeLayer("tm-relief-probe-$name")
-        if (remove) {
-            style.removeImage(PROBE_IMAGE)
-            return
+        for (name in PROBES.keys) {
+            style.removeLayer("tm-relief-probe-$name")
+            style.removeImage("tm-relief-probe-$name")
         }
+        if (remove) return
+        val hasImg = Expression.has("img")
 
         fun hex(name: String) = "#%06X".format(PROBES.getValue(name))
-        if (style.getImage(PROBE_IMAGE) == null) {
-            style.addImage(
-                PROBE_IMAGE,
-                createBitmap(16, 16).apply {
-                    eraseColor(0xFF000000.toInt() or PROBES.getValue("icon-literal"))
-                },
-            )
+
+        fun image(name: String): String {
+            val id = "tm-relief-probe-$name"
+            style.addImage(id, createBitmap(16, 16).apply { eraseColor(0xFF000000.toInt() or PROBES.getValue(name)) })
+            return id
         }
-        if (style.getImage("tm-relief-probe-yellow") == null) {
-            style.addImage(
-                "tm-relief-probe-yellow",
-                createBitmap(16, 16).apply {
-                    eraseColor(0xFF000000.toInt() or PROBES.getValue("icon-of-feature"))
-                },
-            )
-        }
-        val hasImg = Expression.has("img")
-        style.addLayer(
+        // Under the tracks, the lowest layer of the app over the maps: a place where icons and dashes are known to work.
+        val low = TrackOverlay.CASING_LAYER.takeIf { style.getLayer(it) != null }
+
+        fun add(
+            layer: Layer,
+            below: Boolean,
+        ) = if (below && low != null) style.addLayerBelow(layer, low) else style.addLayer(layer)
+        add(
             CircleLayer("tm-relief-probe-circle-layer", MARKS_SOURCE)
                 .withProperties(PropertyFactory.circleRadius(6f), PropertyFactory.circleColor(hex("circle-layer")))
                 .withFilter(hasImg),
+            below = false,
         )
-        style.addLayer(
-            SymbolLayer("tm-relief-probe-icon-literal", MARKS_SOURCE)
-                .withProperties(
-                    PropertyFactory.iconImage(PROBE_IMAGE),
-                    PropertyFactory.iconAllowOverlap(true),
-                    PropertyFactory.iconIgnorePlacement(true),
-                    PropertyFactory.iconOffset(arrayOf(-20f, 0f)),
-                ).withFilter(hasImg),
-        )
-        style.addLayer(
-            SymbolLayer("tm-relief-probe-icon-of-feature", MARKS_SOURCE)
-                .withProperties(
-                    PropertyFactory.iconImage(
-                        Expression.concat(Expression.literal("tm-relief-probe-"), Expression.literal("yellow")),
-                    ),
-                    PropertyFactory.iconAllowOverlap(true),
-                    PropertyFactory.iconIgnorePlacement(true),
-                    PropertyFactory.iconOffset(arrayOf(20f, 0f)),
-                ).withFilter(hasImg),
-        )
-        style.addLayer(
-            LineLayer("tm-relief-probe-dashed-ring", RADIUS_SOURCE).withProperties(
-                PropertyFactory.lineColor(hex("dashed-ring")),
-                PropertyFactory.lineWidth(4f),
-                PropertyFactory.lineOffset(-6f),
-                PropertyFactory.lineDasharray(arrayOf(3f, 2f)),
-            ),
-        )
-        style.addLayer(
-            LineLayer("tm-relief-probe-solid-ring", RADIUS_SOURCE).withProperties(
-                PropertyFactory.lineColor(hex("solid-ring")),
-                PropertyFactory.lineWidth(4f),
-                PropertyFactory.lineOffset(6f),
-            ),
-        )
+        for ((name, below, dx) in listOf(Triple("icon-top", false, -20f), Triple("icon-below", true, 20f))) {
+            add(
+                SymbolLayer("tm-relief-probe-$name", MARKS_SOURCE)
+                    .withProperties(
+                        PropertyFactory.iconImage(image(name)),
+                        PropertyFactory.iconAllowOverlap(true),
+                        PropertyFactory.iconIgnorePlacement(true),
+                        PropertyFactory.iconOffset(arrayOf(dx, 0f)),
+                    ).withFilter(hasImg),
+                below,
+            )
+        }
+        for ((name, below, offset) in listOf(Triple("dashed-top", false, -6f), Triple("dashed-below", true, 6f))) {
+            add(
+                LineLayer("tm-relief-probe-$name", RADIUS_SOURCE).withProperties(
+                    PropertyFactory.lineColor(hex(name)),
+                    PropertyFactory.lineWidth(4f),
+                    PropertyFactory.lineOffset(offset),
+                    PropertyFactory.lineDasharray(arrayOf(3f, 2f)),
+                ),
+                below,
+            )
+        }
+    }
+
+    /** Testing tools only (`ReliefMarksCheck`): no fading in of the symbols, to see whether a fade never ends. */
+    fun noFade(style: Style) {
+        style.transition = TransitionOptions(0, 0, false)
     }
 
     /**

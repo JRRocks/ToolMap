@@ -49,9 +49,14 @@ object ReliefMarksCheck {
                     vm.setTab(ReliefTab.LINE)
                     vm.aimB(LAT + 0.01, LON + 0.012)
                 },
+                // The view again, with no fading in of the symbols (the last step: it changes the whole map).
+                "view-nofade" to {
+                    MapControllerDev.current?.get()?.reliefNoFade()
+                    vm.setTab(ReliefTab.VIEW)
+                },
             )
         steps.forEachIndexed { i, (name, action) ->
-            val zoom = if (name == "view") VIEW_ZOOM else ZOOM
+            val zoom = if (name.startsWith("view")) VIEW_ZOOM else ZOOM
             val start = i * STEP_MS
             main.postDelayed({
                 // The camera on the Tour before each step: an animation of the map may have taken it elsewhere.

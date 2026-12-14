@@ -682,6 +682,12 @@ class MapController(
         }
     }
 
+    /** Testing tools only (`ReliefMarksCheck`): [ReliefLayers.noFade]. */
+    fun reliefNoFade() {
+        val s = style ?: return
+        catchReported("map.overlay.relief.fade") { ReliefLayers.noFade(s) }
+    }
+
     /** Testing tools only (`ReliefMarksCheck`): the probes of [ReliefLayers.probes], added or [remove]d. */
     fun reliefProbes(remove: Boolean) {
         val s = style ?: return
