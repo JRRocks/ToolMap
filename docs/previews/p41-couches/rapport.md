@@ -1950,6 +1950,9 @@ blanc sur #43A047 l'atteint.
 **À noter** : le bord du bouton de l'opérateur, #8F9A9E (aperçu), fait 2,9 : 1 sur le fond clair, juste sous les 3 : 1
 d'un contour. Il passe en sombre (5,6 : 1). Je l'ai gardé, puisqu'il vient de l'aperçu validé.
 
+**Réponse de l'utilisateur, 2026-12-14** (question 28, `questions.md`) : « a, garder les trois » pour les trois écarts
+de la fiche d'une antenne (§ 21.14). Ils restent tels que codés.
+
 **En passant** : `ToolPanelsTest` (zone à éviter) a échoué une fois dans la suite complète et passait seul. Le test
 dessinait le panneau avant que la zone posée n'arrive dans l'état de l'écran. Il attend maintenant la zone : la cause
 est corrigée, le test n'a pas été relancé jusqu'au vert.
