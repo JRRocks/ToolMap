@@ -20,6 +20,22 @@
 
 ---
 
+## 2026-12-14 — Session code P41 interface (8) — [P41.16][P41.17] Thème sombre et texte à 1,3 : « Changer », pastilles, noms des tuiles
+- **Branche / commit** : `claude/amazing-wright-zbaqpk` (suite des entrées précédentes) ; `.conception-privee` gardé.
+- **Objectif** : demande de la session maître : le téléphone de l'utilisateur est en thème sombre ; rendre chaque écran de cette branche en thème sombre et à une police de 1,3, corriger ce qui est illisible ou coupé.
+- **Agent** : Claude (session cloud de codage lancée par la session maître).
+- **Copies** : 0.4.1007 et suivantes sur la branche de session, seule copie en avance.
+- **Réalisé** :
+  - Rendus en sombre à 1,3 (Robolectric, `DarkLargeRenderTest`, nouveaux cas de `TutorialRenderTest`) : accueil du tour, bulle d'une étape, fin, ligne du guide, liste des pays, panneau du guide, réglages Affichage et Carte.
+  - Liste des pays : le nom du pays laisse sa place à « Changer », qui ne s'écrasait plus en lettres empilées (contenu extrait en `CountryList` pour le rendu).
+  - Pastilles numérotées : chiffre de taille fixe (13 dp) ; à 1,3 il débordait du rond de 22 dp.
+  - Tuiles du menu principal : le nom se réduit juste assez pour qu'aucun mot ne soit coupé (« Verrouille / r » à 1,3) ; aucune couleur ni place changée.
+  - Aucun fond clair écrit en dur sous un texte du thème dans le code de cette branche ; les deux couleurs fixes (anneau, chiffre) gardent un contraste d'environ 6:1 dans les deux thèmes.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : voir le rapport (`docs/previews/p41-interface/rapport.md`, § 32).
+- **Problèmes / dette technique** : aucun nouveau.
+- **Prochaine étape recommandée** : la session maître repasse ces écrans en thème sombre sur l'émulateur.
+
 ## 2026-12-14 — Session code P41 interface (7) — [P41.16] Garde du rouge étendue aux sélecteurs de date et d'heure ; correction de l'entrée (6)
 - **Branche / commit** : `claude/amazing-wright-zbaqpk` (suite des entrées précédentes) ; `.conception-privee` gardé.
 - **Objectif** : demande de la session maître : la version d'essai 0.4.1201 a montré le calendrier de « Saison du calque » (`DatePickerDialog` de Material appelé directement) hors du rouge ; le test de garde doit le voir.

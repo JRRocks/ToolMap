@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import fr.toolmap.core.tutorial.RecommendedMaps
 import fr.toolmap.core.tutorial.TutorialFlow
 import fr.toolmap.core.tutorial.TutorialPanel
+import fr.toolmap.core.tutorial.TutorialSteps
 import fr.toolmap.core.tutorial.WelcomeCountry
 import fr.toolmap.map.LocationMode
 import fr.toolmap.map.MainMenuPanel
@@ -30,6 +31,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -65,6 +67,21 @@ class TutorialRenderTest {
     @Test
     fun endDay() = render(night = false, TutorialFlow.tour().copy(index = 6), "tuto-end-day")
 
+    // The phone of the user is in the dark theme with a larger text (2026-12-14): the same screens at 1.3.
+    @Test
+    fun welcomeNightLarge() = render(night = true, TutorialFlow.tour(), "dark13-tuto-welcome", scale = LARGE)
+
+    @Test
+    fun printNightLarge() =
+        render(night = true, TutorialFlow.tour().copy(index = 0), "dark13-tuto-step1", scale = LARGE)
+
+    @Test
+    fun endNightLarge() = render(night = true, TutorialFlow.tour().copy(index = 6), "dark13-tuto-end", scale = LARGE)
+
+    @Test
+    fun guideLineNightLarge() =
+        render(night = true, TutorialFlow.line(TutorialSteps.all().first()), "dark13-tuto-guide-line", scale = LARGE)
+
     private fun folder(): File {
         val folder = System.getProperty("toolmap.renders").orEmpty()
         assumeTrue("Renders are made with -Ptoolmap.renders=<folder>", folder.isNotEmpty())
@@ -76,8 +93,10 @@ class TutorialRenderTest {
         flow: TutorialFlow,
         name: String,
         red: Boolean = false,
+        scale: Float = 1f,
     ) {
         val out = folder()
+        RuntimeEnvironment.setFontScale(scale)
         val targets = TutorialTargets()
         rule.setContent {
             ToolMapTheme(darkTheme = night, redNight = red) {
@@ -135,5 +154,10 @@ class TutorialRenderTest {
         rule.waitForIdle()
         val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
         FileOutputStream(File(out, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private companion object {
+        /** The font scale of the user's phone, larger than the emulator's (2026-12-14). */
+        const val LARGE = 1.3f
     }
 }
