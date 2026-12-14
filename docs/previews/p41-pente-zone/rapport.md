@@ -2914,3 +2914,48 @@ Tout est au-dessus de AA (4,5).
 
 Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « Pente 22 » à « Pente 31 », retours de
 l'essai de 0.4.434 et de la version d'essai 0.4.1201, thème sombre et texte à 1,3 (commit de cette section).
+
+## 64. Code, 2026-12-14 : champs « Du » et « Au », repères sous les barres (version d'essai, § 5, points 8 et 10)
+
+Demande de la session principale : deux défauts relevés par la session de la version d'essai (son rapport
+`docs/previews/p41-integration/rapport.md`, § 5, points 8 et 10), et deux relevés de son essai de fd589a1 sur
+l'émulateur.
+
+**Corrigé : texte des champs « Du » et « Au »** (point 8). « 1 déc. » était plus petit que dans l'aperçu validé
+`14-saison`. Le champ prenait le style du texte du dialogue (14 sp) au lieu de celui d'un champ (16 sp). Il a
+maintenant le style d'un champ, comme l'aperçu (`rendus/64-saison-champs.png` : aperçu, avant, après). Rien d'autre
+ne bouge dans le dialogue.
+
+**À choisir : repères sous les barres** (point 10, question 32). Le code d'aujourd'hui (3de1532) ne suffit pas.
+Mesuré au texte × 1, 1,3 et 2, sur des écrans de 411 dp (avec les marges de 12 dp de la version d'essai), 360 et 320 dp :
+
+- × 1 sur 411 dp : les trois repères tiennent sur une ligne, comme l'aperçu ;
+- × 1,3 sur 411 dp, et déjà × 1 sur 360 dp : « 0 m », « centre 1854 m » et « 4800 m et + » ne tiennent plus
+  ensemble sous la barre (174 dp de texte pour 158 dp sur 360 dp) ;
+- × 2 : « 4800 m et + » seul ne tient plus entre les deux bouts de la barre ; la 0.4.292 le coupe lettre par lettre
+  (comme le relevé à 320 dp : « 480 / 0 m / et + »), et 3de1532 coupe le centre de la même façon.
+
+Garder les bornes entières demande donc une place pour le centre, quand il ne tient pas : c'est un choix visible, dessiné
+avec le vrai panneau rendu par le code (prototype, non commité) et non codé : `rendus/64-reperes-411.png`,
+`rendus/64-reperes-etroits.png`, variantes A, B et C de la question 32. La règle commune aux trois choix : les bornes
+restent entières sur une ligne, sous leur bout de la barre, poussées vers le bord seulement s'il le faut.
+
+**Vu, laissé ainsi** : à × 1,3 dans « Saison du calque », « Toute l'année » part seule sur une troisième rangée ;
+rien n'est coupé. Je ne vois pas de disposition plus nette : deux puces par rangée sur trois rangées allongeraient le
+dialogue à toutes les tailles. Le panneau « Conditions d'affichage » garde sa place dans la branche (la version
+d'essai l'a placé au-dessus de la barre des menus).
+
+**Vérifié** :
+
+- `SeasonDialogTest` vert ; rendu du dialogue à 320 dp regardé à côté de l'aperçu (`rendus/64-saison-champs.png`).
+- Les mesures des repères : textes du panneau rendus par le code (Robolectric, graphisme natif), largeur et nombre de
+  lignes de chaque repère.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
+  erreur de version.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « Pente 22 » à « Pente 31 », retours de
+l'essai de 0.4.434 et des versions d'essai 0.4.1201 et 0.4.1204 (champs « Du » et « Au »), thème sombre et texte à 1,3.
+
+Question pour l'utilisateur : « Pente 32 », où va « centre 1854 m » sous les barres quand les trois repères ne tiennent
+pas sur une ligne (A au milieu, B sous le repère brun, recommandé, ou C sous la valeur) ; images
+`rendus/64-reperes-411.png` et `rendus/64-reperes-etroits.png`, questions.md, question 32.

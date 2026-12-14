@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-14 — Session de codage P41 pente — [P41.2.4, P41.1.3] Champs « Du » et « Au » de la saison à la taille de l'aperçu ; repères sous les barres à choisir
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : corriger les deux défauts de la branche relevés par la version d'essai (rapport de `claude/determined-bell-eysbyw`, § 5, points 8 et 10), demande de la session principale.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - « Saison du calque » : le texte des champs « Du » et « Au » prend le style d'un champ (16 sp), comme l'aperçu validé `14-saison`, au lieu de celui du dialogue (14 sp).
+  - Repères sous les barres d'altitude et de pente : mesurés au texte × 1, 1,3 et 2 sur 411, 360 et 320 dp ; ils ne tiennent pas sur une ligne dès × 1,3 (ou × 1 sur 360 dp). La place du centre est un choix visible : trois variantes rendues par le code (prototype non commité), question « Pente 32 », sans code.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `SeasonDialogTest` vert, rendu comparé à l'aperçu (`rendus/64-saison-champs.png`) ; planches `rendus/64-reperes-411.png` et `rendus/64-reperes-etroits.png` ; `./gradlew check assembleDebug` : rapport § 64.
+- **Problèmes / dette technique** : repères sous les barres collés ou coupés au texte agrandi tant que la question 32 n'a pas de réponse (déjà ainsi dans la 0.4.292).
+- **Prochaine étape recommandée** : coder la réponse à « Pente 32 ».
+
+---
+
 ## 2026-12-14 — Session de codage P41 pente — [P41.1.7, P41.1.3] Thème sombre et texte agrandi à 1,3 : chiffres des cases, titre des bandeaux, bornes des barres
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : vérifier chaque écran de la branche en thème sombre et avec le texte à 1,3, comme sur le téléphone de l'utilisateur (demande de la session principale), et corriger ce qui est coupé ou illisible.

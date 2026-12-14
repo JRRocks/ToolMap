@@ -487,3 +487,24 @@ Mot pour mot, telles que la session principale me les a transmises, et ce que ch
   2026-12-14) ; rien ne change.
 
 Toutes les questions ont maintenant leur réponse.
+
+## Question 32, après l'essai de la version d'essai au texte agrandi (2026-12-14)
+
+**32. Sous les barres d'altitude et de pente, où va « centre 1854 m » quand les trois repères ne tiennent pas sur une
+ligne ?** Images `rendus/64-reperes-411.png` (écran de 411 dp, avec les marges de 12 dp de la version d'essai) et
+`rendus/64-reperes-etroits.png` (360 et 320 dp). Chaque planche montre d'abord la version d'essai et la 0.4.292 publique
+(fd589a1) : les mots se collent, « 4800 m et + » se coupe lettre par lettre à × 2. Puis la branche d'aujourd'hui
+(3de1532) : le centre se coupe à son tour. Avec le texte à × 1 sur un écran de 411 dp, rien ne change dans aucun choix :
+les trois repères tiennent sur une ligne, comme dans l'aperçu validé. Dans les trois choix, quand la place manque :
+
+- « 0 m » et « 4800 m et + » restent entiers sur une ligne, chacun sous son bout de la barre, poussé vers le bord
+  seulement s'il le faut (à × 2 sur 320 dp, « 0 m » passe sous la colonne du nom) ;
+- les deux repères de la barre de pente (« 0° », « centre 35° », « 70° et + ») suivent la même règle.
+
+Les trois choix :
+
+- **A. Le centre sur une deuxième ligne, au milieu** : sous les deux bornes, centré sous la barre.
+- **B. Le centre sur une deuxième ligne, sous le repère brun** (recommandé) : sous les deux bornes, centré sous le
+  trait brun de la barre, qu'il nomme (sans dépasser le panneau). Le lien entre le chiffre et le trait reste visible.
+- **C. Le centre sous la valeur, à gauche** : sous la pastille « toutes », comme « centre SO » sous la pastille de
+  l'orientation. La ligne grandit vers le haut ; à × 2, le centre y passe sur deux lignes.
