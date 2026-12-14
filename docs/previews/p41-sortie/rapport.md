@@ -1570,3 +1570,34 @@ Relevés par la session maître sur l'émulateur avec 91622a8c : coupure des pos
 - Pendant le retour : le menu dit ce qui reste, et la feuille ne montre que l'arrivée au départ.
 
 Code prêt pour l'essai : les cinq défauts de l'essai de 0.4.717 et les boutons du thème (5c7b89f3)
+
+## 41. 2026-12-14 — Deux aperçus pour l'utilisateur (sans code)
+
+Demandés par la session maître pour la prochaine page de choix. Rien n'est codé : seuls les rendus ont été faits, avec une copie temporaire du test de rendu, retirée ensuite.
+
+**Enregistrement 2. Texte du réglage « Réinitialiser les statistiques du segment ».**
+- **Ce qui change** : depuis Enregistrement 1 A, une coupure du GPS ne remet plus le compteur à zéro. Le texte d'aujourd'hui, « Au nouveau segment, les statistiques « fait jusqu'ici » repartent de zéro. », n'est donc plus exact : une coupure ouvre aussi un nouveau segment.
+- **Image** : `code/enr1-reglage-variantes.png`, Réglages ▸ Enregistreur. En haut le thème clair, en bas le thème sombre avec un texte × 1,3.
+
+| Variante | Titre | Texte |
+|---|---|---|
+| Actuel | Réinitialiser les statistiques du segment | Au nouveau segment, les statistiques « fait jusqu'ici » repartent de zéro. |
+| **A (recommandée)** | Réinitialiser les statistiques du segment | Après une pause, les statistiques « fait jusqu'ici » repartent de zéro (pas après une coupure du GPS). |
+| B | Remettre à zéro après une pause | Les statistiques « fait jusqu'ici » repartent de zéro à la reprise ; une coupure du GPS ne les remet pas à zéro. |
+| C | Réinitialiser les statistiques du segment | À la reprise après une pause, les statistiques « fait jusqu'ici » repartent de zéro. |
+
+- **A** garde le titre d'AlpineQuest (« Reset stats on new segment ») et dit les deux cas.
+- **B** change le titre : il dit mieux ce que fait le réglage, mais il s'écarte d'AlpineQuest. C'est le texte le plus long (quatre lignes à 1,3).
+- **C** est la plus courte, mais ne parle pas de la coupure.
+
+**Demi-tour 26. La feuille « Heure de demi-tour » pendant le retour.**
+- **Contexte** : cet état est nouveau, l'utilisateur ne l'a pas encore vu (§ 40, point 5). Avant, pendant « Retour au départ », la feuille gardait la courbe de l'aller : « Par le sommet (16:02) », une heure déjà passée.
+- **Image** : `code/07r-retour-variantes.png`. À gauche, la feuille de l'aller validée (aperçu 7) ; puis les deux présentations du retour.
+- **Ce qui change dans les deux** :
+  - la tête dit la ligne de la bande du retour, « Au départ vers 16:08, après le dernier soleil (16:06) » ;
+  - la courbe n'a plus qu'une ligne, de maintenant à l'arrivée au départ ;
+  - le reste de la feuille (« Rentrer avant », « Marge », « Compter le retour ») ne change pas.
+- **B (recommandée)** : la ligne s'appelle « Retour au départ », comme le panneau du retour ; l'heure n'est dite qu'une fois, dans « au départ 16:08 ».
+- **A (codé dans 5c7b89f3)** : la ligne s'appelle « Arrivée (16:08) », titre déjà validé pour la fin d'une boucle ; l'heure est dite deux fois.
+
+Question pour l'utilisateur : Enregistrement 2, le texte du réglage « Réinitialiser les statistiques du segment » : A (recommandé : titre gardé, « Après une pause, … (pas après une coupure du GPS) »), B (titre « Remettre à zéro après une pause ») ou C (« À la reprise après une pause, … ») ? Demi-tour 26, la feuille « Heure de demi-tour » pendant le retour : B (recommandé : une ligne « Retour au départ ») ou A (une ligne « Arrivée (16:08) », comme codé) ?
