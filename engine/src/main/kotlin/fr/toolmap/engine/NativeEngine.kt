@@ -363,6 +363,17 @@ object NativeEngine {
                 ),
             )
 
+        override fun networkPaint(
+            levels: ByteArray,
+            classes: ByteArray,
+            width: Int,
+            height: Int,
+            params: IntArray,
+            palette: IntArray,
+            out: IntArray,
+        ): Boolean =
+            done("networkPaint", NativeBridge.networkPaint(levels, classes, width, height, params, palette, out))
+
         override fun coverageBudget(
             grounds: FloatArray,
             angles: DoubleArray,

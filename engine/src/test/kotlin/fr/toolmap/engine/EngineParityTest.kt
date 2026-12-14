@@ -12,6 +12,7 @@ import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.RasterAdjust
 import fr.toolmap.core.network.CoverageBudget
 import fr.toolmap.core.network.CoverageLayers
+import fr.toolmap.core.network.NetworkPaint
 import fr.toolmap.core.network.RadioSystem
 import fr.toolmap.core.network.Technology
 import fr.toolmap.core.relief.ReliefGrid
@@ -494,6 +495,74 @@ class EngineParityTest {
             )
             for (i in want.indices) assertEquals(want[i].toBits(), got[i].toBits(), "clearance $i, round $round")
         }
+    }
+
+    @Test
+    fun `the drawing of the mobile network gives the pixels of the Kotlin code`() {
+        val tiles =
+            listOf(Triple(12, 2120, 1460), Triple(14, 8483, 5843), Triple(10, 530, 365), Triple(17, 67871, 46751))
+        for ((round, tile) in tiles.withIndex()) {
+            val at = NetworkPaint.placement(tile.first, tile.second, tile.third)
+            val n = at.width * at.height
+            val levels =
+                when (round) {
+                    3 -> {
+                        ByteArray(0)
+                    }
+
+                    else -> {
+                        ByteArray(n) {
+                            when (random.nextInt(8)) {
+                                0 -> NetworkPaint.NO_LEVEL
+                                1 -> 0
+                                else -> (2 * (1 + random.nextInt(127))).toByte()
+                            }
+                        }
+                    }
+                }
+            val classes =
+                when (round) {
+                    0 -> {
+                        ByteArray(0)
+                    }
+
+                    else -> {
+                        ByteArray(n) {
+                            if (random.nextInt(3) ==
+                                0
+                            ) {
+                                random.nextInt(4).toByte()
+                            } else {
+                                NetworkPaint.NO_CLASS
+                            }
+                        }
+                    }
+                }
+            val params = NetworkPaint.params(at, NetworkPaint.THRESHOLDS)
+            val expected = IntArray(NetworkPaint.SIZE * NetworkPaint.SIZE)
+            NetworkPaint.paintReference(levels, classes, at.width, at.height, params, NetworkPaint.PALETTE, expected)
+            val actual = IntArray(expected.size)
+            assertEquals(
+                NativeBridge.OK,
+                NativeBridge.networkPaint(levels, classes, at.width, at.height, params, NetworkPaint.PALETTE, actual),
+            )
+            assertTrue(expected.contentEquals(actual), "tile $tile")
+        }
+        // A window too small for its step is refused rather than read past.
+        val at = NetworkPaint.placement(12, 2120, 1460)
+        val small = ByteArray(4)
+        assertEquals(
+            NativeBridge.REFUSED,
+            NativeBridge.networkPaint(
+                small,
+                ByteArray(0),
+                2,
+                2,
+                NetworkPaint.params(at, NetworkPaint.THRESHOLDS),
+                NetworkPaint.PALETTE,
+                IntArray(NetworkPaint.SIZE * NetworkPaint.SIZE),
+            ),
+        )
     }
 
     @Test

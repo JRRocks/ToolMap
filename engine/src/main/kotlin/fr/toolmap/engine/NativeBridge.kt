@@ -11,7 +11,7 @@ package fr.toolmap.engine
  */
 internal object NativeBridge {
     /** The version of the door this code was written for (`ABI_VERSION` in `lib.rs`). */
-    const val ABI_VERSION = 3
+    const val ABI_VERSION = 4
 
     const val OK = 0
     const val REFUSED = -1
@@ -138,6 +138,17 @@ internal object NativeBridge {
         dropCoefficient: Double,
         radius: Double,
         out: DoubleArray,
+    ): Int
+
+    @JvmStatic
+    external fun networkPaint(
+        levels: ByteArray,
+        classes: ByteArray,
+        width: Int,
+        height: Int,
+        params: IntArray,
+        palette: IntArray,
+        out: IntArray,
     ): Int
 
     @JvmStatic

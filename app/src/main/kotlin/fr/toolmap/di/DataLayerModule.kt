@@ -11,17 +11,21 @@ import fr.toolmap.core.datalayer.DataArea
 import fr.toolmap.core.datalayer.DataCell
 import fr.toolmap.core.datalayer.DataGrid
 import fr.toolmap.core.datalayer.DataSet
+import fr.toolmap.core.datalayer.NetworkParams
 import fr.toolmap.core.download.ZoneJob
 import fr.toolmap.data.datasets.AntennaFiles
 import fr.toolmap.data.datasets.AntennaStore
 import fr.toolmap.data.datasets.ArcepFiles
 import fr.toolmap.data.datasets.ArcepStore
 import fr.toolmap.data.datasets.BiodivSportsClient
+import fr.toolmap.data.datasets.NetworkLevelStore
+import fr.toolmap.data.datasets.NetworkTileRenderer
 import fr.toolmap.data.datasets.QuietZoneLookup
 import fr.toolmap.data.datasets.QuietZoneStore
 import fr.toolmap.data.datasets.QuietZones
 import fr.toolmap.data.download.ZoneJobStore
 import fr.toolmap.data.tiles.OfflineMode
+import fr.toolmap.datalayers.simOperator
 import okhttp3.OkHttpClient
 import java.io.File
 import javax.inject.Singleton
@@ -83,6 +87,30 @@ object DataLayerModule {
             client = OkHttpClient(),
             isOffline = offline::isOffline,
             isMetered = { connectivity?.isActiveNetworkMetered ?: true },
+        )
+    }
+
+    /** The levels of the « Calculé » mode computed on the device (P41.12.4), in `datasets/reseau/`. */
+    @Provides
+    @Singleton
+    fun networkLevels(
+        @ApplicationContext context: Context,
+    ): NetworkLevelStore = NetworkLevelStore(File(context.filesDir, DATASETS))
+
+    /** The tiles of « Réseau mobile » (P41.12.5): computed levels and ARCEP maps, the operator of the SIM card. */
+    @Provides
+    @Singleton
+    fun networkTiles(
+        @ApplicationContext context: Context,
+        levels: NetworkLevelStore,
+        arcep: ArcepFiles,
+    ): NetworkTileRenderer {
+        val sim by lazy { NetworkParams.operatorOfSim(simOperator(context)) }
+        return NetworkTileRenderer(
+            levels = levels::get,
+            arcep = arcep::tile,
+            arcepLayer = { arcep.index()?.layerIndex(it) ?: -1 },
+            sim = { sim },
         )
     }
 

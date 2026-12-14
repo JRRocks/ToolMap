@@ -107,6 +107,17 @@ interface Accelerator {
         best: DoubleArray,
     ): Boolean = false
 
+    /** [fr.toolmap.core.network.NetworkPaint.paintReference]; `false` (the default) leaves the work to Kotlin. */
+    fun networkPaint(
+        levels: ByteArray,
+        classes: ByteArray,
+        width: Int,
+        height: Int,
+        params: IntArray,
+        palette: IntArray,
+        out: IntArray,
+    ): Boolean = false
+
     /** [fr.toolmap.core.relief.Viewshed.raysReference]; `false` (the default) leaves the work to Kotlin. */
     fun viewshedRays(
         elevations: FloatArray,

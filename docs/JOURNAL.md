@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] Dessin du réseau mobile : niveaux calculés et carte de l'ARCEP
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `e98c4e15`. Commit de cette entrée.
+- **Objectif** : dessiner les tuiles du calque « Réseau mobile » (spec § 4.1, § 4.4, § 4.7 ; aperçus 03 validés).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : `NetworkPaint` (`:core`) : fenêtre de cases au zoom 12 sous la tuile (une case de marge), classe de la carte de l'ARCEP sous le pixel s'il y en a une (mode Auto ; seule en Carte ARCEP), sinon niveaux interpolés (bilinéaire) et seuils (écart à « bon » 0, −10, −20 dB), palette de la spec (#BDD9FA, #D6EAFC, #EBF5FE ; « aucun » #FCEBEB haché de #EA6161, hachures ancrées sur le monde, raccordées d'une tuile à l'autre), pas de dessin là où rien n'est enregistré ; calcul en entiers (virgule fixe 16.16). Même noyau dans le moteur natif (`paint.rs`, porte `networkPaint`, ABI 4). `NetworkTileRenderer` (`:data`) lit les tuiles calculées (`NetworkLevelStore`) et celles de l'ARCEP (`ArcepFiles`), avec l'opérateur choisi ou celui de la carte SIM et l'usage du calque, du zoom 10 au zoom 22 ; branché sur l'intercepteur des tuiles (calque en « Produit », ADR-111).
+- **Décisions (ADR)** : aucune (ADR-119 : noyau par pixel en Rust, au bit près).
+- **Tests / vérifications** : `NetworkPaintTest` (seuils, tuile au zoom 12 lue case pour case, interpolation au zoom 14 qui passe par « moyen », hachures raccordées, carte de l'ARCEP prioritaire, rien sans données, marge à tous les zooms) ; `NetworkTileRendererTest` (opérateur de la carte SIM, autre opérateur, « Tous les réseaux », rien sans données, hors zooms ou en Carte ARCEP sans carte) ; `cargoTest` (23 tests) ; `EngineParityTest` (16 tests, aucun sauté : quatre tuiles de zooms 10 à 17, refus d'une fenêtre trop petite) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : la ligne « Réseau affiché » de la fiche, son panneau (mode, opérateur, usage), les antennes à partir du zoom 13 et leur fiche, et les mots de la légende viennent dans les étapes suivantes de P41.12.5. Le cache des tuiles lues s'oublie par `forget()`, à appeler à la fin d'un calcul (P41.12.6).
+- **Prochaine étape recommandée** : panneau « Réseau affiché » et ligne de la fiche (P41.12.5, aperçus 04).
+
+---
+
 ## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12] Réunion du secteur de rayons du relief
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `64d6755c` ; réunion de `9320541f` (branche du relief, secteur de rayons `59acca7f`). Commit de cette entrée.
 - **Objectif** : prendre le secteur de rayons du champ de vision (`Viewshed.compute`, paramètre `sector`), demandé au § 21.9 du rapport, à la demande de la session maître.

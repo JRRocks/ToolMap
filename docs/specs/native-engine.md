@@ -52,6 +52,7 @@ Une bibliothèque Rust, `libtoolmap_engine.so` (0,3 à 0,5 Mo par architecture, 
 | `encodePng` | `Bitmap.compress(PNG)` pour les tuiles dessinées | tuiles fusionnées, découpées, complétées (zoom forcé, zoom manquant) |
 | `keptIndices` | `PathSimplifier.keptIndicesReference` (à partir de 256 points) | tracés affichés, couloirs de téléchargement, croquis |
 | `coverageBudget` | `CoverageBudget.budgetReference` (P41.12.4, porte en version 3) | niveaux du réseau mobile calculé : budget radio de chaque case pour chaque système d'un site ; logarithmes et arcs tangents lus dans des tables que Kotlin calcule et passe au moteur (`calques-donnees.md` § 4.3, point 4) |
+| `networkPaint` | `NetworkPaint.paintReference` (P41.12.5, porte en version 4) | tuiles du réseau mobile : classe de la carte de l'ARCEP sous le pixel, sinon niveaux interpolés (bilinéaire) puis seuils, couleurs et hachures ; entiers seuls (virgule fixe 16.16), `calques-donnees.md` § 4.4 et § 4.7 |
 
 **Mêmes résultats, au bit près.** Chaque fonction refait les mêmes opérations en virgule flottante, dans le même
 ordre, que le code Kotlin (y compris les règles de Java pour `min`, `max`, la racine carrée et les arrondis) : les
