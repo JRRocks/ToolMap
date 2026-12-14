@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-14 — Session code-p41-relief (14) — [P41.5.2] Garde des fonds clairs écrits en dur, copiée de la session de l'interface
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.5.2]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : copier `LightBackgroundsTest` de la session de l'interface (b47f676), même chemin et même contenu, et le faire passer.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** : test copié ; vert sans autre changement : les trois fonds relevés dans la version d'essai sont déjà corrigés (84d96ec, e52ab52 ; rapport § 38).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :core:test --tests '*LightBackgroundsTest*'` : 2 tests, 0 échec.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : l'essai sur l'émulateur en thème clair et sombre ; le raccord du calque « Ombre du soleil » (rapport § 37).
+
 ## 2026-12-14 — Session code-p41-relief (13) — [P41.4.4] Ombre de maintenant prête pour la pile ; bande réduite commune
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.4]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : les deux points de la session de la version d'essai : le calque « Ombre du soleil » de la pile, et la bande réduite reprise par une douzaine de panneaux.
