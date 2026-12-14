@@ -393,6 +393,12 @@ class TracksViewModel
             }
         }
 
+        /** Saves the new [waypoint] and returns its id (the alert of an antenna, P41.12.5). */
+        suspend fun createWaypoint(waypoint: Waypoint): Long =
+            withContext(Dispatchers.IO) { repository.createWaypoint(waypoint) }.also {
+                mutableMessages.tryEmit(UiMessage(R.string.waypoint_saved))
+            }
+
         /** The track walked the other way. */
         fun reverse(trackId: Long) {
             viewModelScope.launch(Dispatchers.Default) {

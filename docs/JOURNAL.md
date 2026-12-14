@@ -20,6 +20,39 @@
 
 ---
 
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] Antennes sur la carte à partir du zoom 13 et leur fiche
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `aa431881`. Commit de cette entrée.
+- **Objectif** : les antennes du calque « Réseau mobile » (spec § 4.7, aperçu 06-fiche-antenne).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - À partir du zoom 13, un petit pylône par support de l'ANFR à l'écran : disque turquoise s'il porte l'opérateur
+    dessiné, gris sinon. Les supports sont relus quand la carte s'arrête.
+  - Les antennes se cachent par l'interrupteur de « Réseau affiché », et d'office en mode Carte ARCEP.
+  - Un appui ouvre la fiche (aperçu 06) :
+    - « Antenne · <lieu-dit> » et les coordonnées ;
+    - une ligne par groupe d'opérateurs qui ont les mêmes générations, l'opérateur dessiné d'abord ;
+    - la hauteur et les secteurs ;
+    - en petit, les dates de mise en service, le numéro du support et la date du fichier ;
+    - la distance et le cap ;
+    - « Aller vers ce point », « Alerte de proximité » et « Créer un waypoint ».
+  - « Créer un waypoint » ouvre la fenêtre d'un nouveau waypoint, déjà remplie : nom de la fiche et texte de l'ANFR en
+    description.
+  - « Alerte de proximité » demande le rayon, puis enregistre l'antenne en waypoint et le surveille (les alertes
+    suivent des waypoints).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `AntennaSummaryTest` (`:core`) : groupes d'opérateurs, secteurs, dates, points de la carte ;
+  - `AntennaSheetTest` (fiche complète et support nu) ;
+  - rendu `img/code-06-fiche-antenne.png` ;
+  - `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** :
+  - le calque des antennes et l'appui ne se vérifient que sur l'émulateur ;
+  - l'alerte d'une antenne crée un waypoint (consigné dans le rapport).
+- **Prochaine étape recommandée** : P41.12.6, calcul d'une zone, encarts « Calculer ici » et « Télécharger ».
+
+---
+
 ## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] [P41.13.4] Corrections de l'essai de `3e3299e2`
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `29bd25f1`. Commit de cette entrée.
 - **Objectif** : les quatre points et le petit point de l'essai de `3a35287c` et `3e3299e2` par la session maître (émulateur du poste).

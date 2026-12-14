@@ -1,7 +1,9 @@
 package fr.toolmap.data.datasets
 
 import android.database.sqlite.SQLiteException
+import fr.toolmap.core.datalayer.LonLatBox
 import fr.toolmap.core.network.AntennaFormatException
+import fr.toolmap.core.network.AntennaSite
 import fr.toolmap.core.network.DataReleases
 import fr.toolmap.core.problem.Problems
 import fr.toolmap.data.tiles.TileInterceptor
@@ -40,6 +42,9 @@ class AntennaFiles(
 
     /** The date of the file of the ANFR on the device, or `null` before the first download. */
     fun fileDate(): LocalDate? = store().fileDate()
+
+    /** The supports of the file in [box] (none before the first download). */
+    fun sitesIn(box: LonLatBox): List<AntennaSite> = store().sitesIn(box)
 
     /** Downloads the file when it is missing or due; returns true when a new one is in place. */
     @Synchronized

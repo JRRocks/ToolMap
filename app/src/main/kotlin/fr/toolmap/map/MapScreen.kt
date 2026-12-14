@@ -124,6 +124,8 @@ import fr.toolmap.core.layers.CoverageSpans
 import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.LayerStack
 import fr.toolmap.core.layers.StackToStyle
+import fr.toolmap.core.network.AntennaSite
+import fr.toolmap.core.network.AntennaSummary
 import fr.toolmap.core.p2p.GroupItemKind
 import fr.toolmap.core.p2p.MemberStatus
 import fr.toolmap.core.p2p.PeerState
@@ -164,6 +166,7 @@ import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
 import fr.toolmap.data.tracks.SavedSketch
 import fr.toolmap.data.tracks.TrackSelection
+import fr.toolmap.datalayers.AntennaSheet
 import fr.toolmap.datalayers.LegendFacts
 import fr.toolmap.datalayers.LegendPanel
 import fr.toolmap.datalayers.NetworkFacts
@@ -171,6 +174,7 @@ import fr.toolmap.datalayers.NetworkSettingsPanel
 import fr.toolmap.datalayers.QuietSettingsPanel
 import fr.toolmap.datalayers.QuietZoneFacts
 import fr.toolmap.datalayers.QuietZoneSheet
+import fr.toolmap.datalayers.antennaText
 import fr.toolmap.datalayers.simOperator
 import fr.toolmap.download.ZoneEstimate
 import fr.toolmap.download.formatBytes
@@ -528,6 +532,17 @@ fun MapScreen(
     QuietZoneEffects(controller, vm, alerts, state.stack, legendSections, state.camera) {
         navPosition?.let { it.lat to it.lon } ?: controller.lastPosition()
     }
+    // The antennas of the network layer (P41.12.5): from zoom 13, a tap opens the sheet of the support.
+    AntennaEffects(
+        controller = controller,
+        vm = vm,
+        params = legendSections.firstOrNull { it.dataSet == DataSet.NETWORK }?.params,
+        camera = state.camera,
+        from = { navPosition?.let { it.lat to it.lon } ?: controller.lastPosition() },
+        navigation = navigation,
+        alerts = alerts,
+        tracks = tracks,
+    ) { waypointDraft = WaypointDraft(null, it.lat to it.lon, prefill = it) }
 
     // The style is rebuilt incrementally from the layer stack whenever the stack or the catalogue changes.
     // The night mode darkens the maps alone (F14): the tracks, the waypoints and the menus keep their colours.
@@ -2600,6 +2615,7 @@ fun MapScreen(
                     navigation.setTarget(NavTarget(waypoint.lat, waypoint.lon, waypoint.name, waypoint.sym))
                 },
                 onDismiss = { waypointDraft = null },
+                prefill = draft.prefill,
             )
         }
         if (showRecordStart) {
@@ -2810,6 +2826,8 @@ private fun SaveAreaLayer(
 private class WaypointDraft(
     val existing: Pair<Long, Waypoint>?,
     val at: Pair<Double, Double>,
+    /** The fields of a new waypoint made from an antenna (P41.12.5). */
+    val prefill: Waypoint? = null,
 )
 
 /** The banner of a new version stays this long over the map (P31, variant D). */
@@ -2949,6 +2967,73 @@ private fun QuietZoneTaps(
             onDismiss = { tapped = null },
         )
     }
+}
+
+/**
+ * The antennas of the « Réseau mobile » layer drawn with [params] (P41.12.5, spec § 4.7): from zoom 13, those of the
+ * screen, again when the camera stops; hidden by the switch of « Réseau affiché » and in the ARCEP mode. A tap opens
+ * the sheet of the support (aperçu 06-fiche-antenne).
+ */
+@Composable
+private fun AntennaEffects(
+    controller: MapController,
+    vm: MapViewModel,
+    params: DataParams?,
+    camera: CameraState,
+    from: () -> Pair<Double, Double>?,
+    navigation: NavigationViewModel,
+    alerts: AlertController,
+    tracks: TracksViewModel,
+    onCreateWaypoint: (Waypoint) -> Unit,
+) {
+    val context = LocalContext.current
+    val sim = remember { NetworkParams.operatorOfSim(simOperator(context)) }
+    val shown = params?.takeIf { NetworkParams.antennas(it) }?.let { NetworkParams.operatorShown(it, sim) }
+    val near = camera.zoom >= AntennaLayers.MIN_ZOOM
+    LaunchedEffect(shown, near, camera) {
+        val area = controller.visibleArea()
+        val sites = if (shown != null && near && area != null) vm.antennasIn(area.toBox()) else emptyList()
+        controller.showAntennas(AntennaSummary.geoJson(sites, shown ?: NetworkParams.Operator.ALL))
+    }
+    val scope = rememberCoroutineScope()
+    var tapped by remember { mutableStateOf<Pair<AntennaSite, LocalDate?>?>(null) }
+    SideEffect { controller.onAntennaTap = { id -> scope.launch { tapped = vm.antennaSite(id) } } }
+    // « Alerte de proximité »: alerts follow waypoints, so the antenna becomes one once the radius is confirmed.
+    var watching by remember { mutableStateOf<Waypoint?>(null) }
+    watching?.let { waypoint ->
+        WatchDialog(
+            name = waypoint.name,
+            currentRadius = null,
+            watched = false,
+            onConfirm = { radius ->
+                watching = null
+                scope.launch { alerts.watch(tracks.createWaypoint(waypoint), radius) }
+            },
+            onDisable = { watching = null },
+            onDismiss = { watching = null },
+        )
+    }
+    val (site, fileDate) = tapped ?: return
+    val text = antennaText(site, shown ?: NetworkParams.Operator.ALL, fileDate)
+    val waypoint = Waypoint(site.lat, site.lon, name = text.title, desc = text.description)
+    AntennaSheet(
+        site = site,
+        text = text,
+        from = from(),
+        onGoTo = {
+            tapped = null
+            navigation.askTarget(NavTarget(site.lat, site.lon, text.title, null))
+        },
+        onWatch = {
+            tapped = null
+            watching = waypoint
+        },
+        onCreateWaypoint = {
+            tapped = null
+            onCreateWaypoint(waypoint)
+        },
+        onDismiss = { tapped = null },
+    )
 }
 
 /** The « Légende » panel (spec § 3.6), with the dates and the network of the centre of the screen. */
