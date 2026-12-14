@@ -4,6 +4,7 @@ import java.util.Random
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.exp
+import kotlin.math.floor
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.test.Test
@@ -127,6 +128,38 @@ class ViewshedTest {
             }
             assertTrue(same >= total * 0.97, "from $oe/$on: $same of $total")
         }
+    }
+
+    @Test
+    fun aSectorReadsOnlyItsRaysAndGivesTheSameInside() {
+        // The tiles south of the eye's tile are missing: only rays going south read them.
+        val southOf = { z: Int, y: Int -> y > floor(ReliefMath.pixelY(lat, z) / 256.0).toInt() }
+        val holed = ReliefGrid(SyntheticRelief(lat, lon, missing = { z, _, y -> southOf(z, y) }, elevation = massif))
+        assertTrue(Viewshed.compute(holed, lat, lon, radiusM = 5_000.0).anyMissing)
+        // Across the north, 60° wide: the south is not read.
+        assertTrue(!Viewshed.compute(holed, lat, lon, radiusM = 5_000.0, sector = Sector(330.0, 30.0)).anyMissing)
+        val relief = ReliefGrid(SyntheticRelief(lat, lon, elevation = massif))
+        val all = Viewshed.compute(relief, lat, lon, radiusM = 5_000.0)
+        val part = Viewshed.compute(relief, lat, lon, radiusM = 5_000.0, sector = Sector(330.0, 30.0))
+        val random = Random(3)
+        var inside = 0
+        repeat(500) {
+            val az = random.nextDouble() * 360.0
+            val d = 150.0 + random.nextDouble() * 4_800.0
+            val e = d * sin(Math.toRadians(az))
+            val n = d * cos(Math.toRadians(az))
+            val ground = massif(e, n)
+            if (Sector(330.0, 30.0).contains(az)) {
+                assertEquals(all.clearance(e, n, ground), part.clearance(e, n, ground), "inside, $az")
+                inside++
+            } else if (!Sector(325.0, 35.0).contains(az)) {
+                assertTrue(part.clearance(e, n, ground) < 0.0, "outside, $az: hidden")
+            }
+        }
+        assertTrue(inside > 50)
+        // No sector: all around, as before.
+        assertTrue(Sector(10.0, 10.0).contains(10.0) && !Sector(10.0, 20.0).contains(25.0))
+        assertTrue(Sector(350.0, 10.0).contains(0.0) && Sector(350.0, 10.0).contains(355.0))
     }
 
     @Test

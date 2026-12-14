@@ -20,6 +20,23 @@
 
 ---
 
+## 2026-12-14 — Session code-p41-relief (10) — [P41.4.4] [P41.5.1] « 40° » sur la crête ; secteur de rayons pour les couches
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commits `[P41.4.4]` et `[P41.5.1]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : le détail du cinquième essai (7b9630a, conforme), puis l'ajout demandé par la session des couches au champ de vision.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` 0.4.619 (référence, cette session).
+- **Réalisé** :
+  - Bandeau de la fiche : une graduation ne s'écrit en clair que si tout son texte est sur le relief, comme les heures ; à cheval sur une crête (« 40° »), elle reste foncée.
+  - `Viewshed.compute(…, sector: Sector? = null)` : avec `Sector(fromDeg, toDeg)` (azimuts depuis le nord, sens horaire, à travers le nord si `fromDeg > toDeg`), seuls les rayons du secteur sont lus, plus un rayon de marge de chaque côté ; hors du secteur, tout est caché. Sans secteur, rien ne change pour « Vue d'ici ». Les rayons hors secteur reçoivent un mur infini au premier échantillon, la même entrée pour le Kotlin et le Rust : la parité au bit près est gardée sans toucher au moteur.
+- **Décisions (ADR)** : aucune (ajout facultatif, API existante inchangée).
+- **Tests / vérifications** :
+  - `./gradlew :core:test --tests '*HorizonBand*'` : une étiquette claire est sur le relief sur toute sa largeur.
+  - `./gradlew :core:test --tests '*Viewshed*'` : un secteur de 60° au nord ne lit pas les tuiles du sud (absentes : rien ne manque avec le secteur, il en manque sans) ; dans le secteur, les mêmes dégagements que le calcul complet ; hors du secteur, tout caché.
+  - `./gradlew :engine:testDebugUnitTest --tests '*EngineParity*'` : parité au bit près, avec des rayons « mur infini » une fois sur deux.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : la session des couches réunit le commit du secteur ; P41.5.4 avec P41.12.
+
 ## 2026-12-14 — Session code-p41-relief (9) — [P41.4.4] [P41.5.3] Quatrième essai : graduations gardées, trait caché en rouge
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.4][P41.5.3]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : les écarts du quatrième essai de la session maître (f6309a0, 0.4.618, émulateur en `-gpu host`), dont tous les repères sont conformes.
