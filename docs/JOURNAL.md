@@ -20,6 +20,23 @@
 
 ---
 
+## 2026-12-14 — P41, suite 24 : réponses de la 7e page, version d'essai pour le téléphone, sessions « A sup » (Claude, session maître sur le poste)
+
+**Objectif** : transmettre les réponses de la 7e page, lancer une version d'essai qui réunit tout P41 pour le téléphone de l'utilisateur, et repérer les sessions qui ne servent plus.
+
+**Réponses de la 7e page** (mot pour mot dans `docs/plan-propositions-2026-12.md` § 3.11) : 21 réponses, toutes la recommandation sauf Pente 23 « c, plus tard » et Pente 25 « b, partout / au nord, au sud ». Transmises mot pour mot par message aux sessions de la pente, des couches, des photos des waypoints, de la sortie et de la mise à jour (lecture non confirmée par l'application pour une session cloud). Remarque de la session « P41 · Code : pente », arrêtée le 13/12 et jamais transmise jusqu'ici, envoyée à la session de la pente : le tri rapide d'une tuile par la pente minimale ne peut conclure que « rien à dessiner », jamais « toute la tuile » (vallon étroit).
+
+**Version d'essai** : demande de l'utilisateur « Me coder des versions testable sur mon propre téléphone, même si des questions/changement sont à venir ». Session cloud « P41 · Version d'essai pour le téléphone » demandée (task_98e09516) : elle part de `conception/groupes-hierarchiques`, fusionne le dernier commit vert des neuf branches P41 (pente, baromètre, couches, relief, sortie, sans réseau, photos des waypoints, interface, mise à jour ; jamais `claude/peaceful-brahmagupta-xv1a4h`), versions 0.4.1200 et suivantes, `.conception-privee` gardé, rapport `docs/previews/p41-integration/rapport.md`. L'APK de debug de la CI est signé avec la clé de publication (`app/build.gradle.kts`, type `debug`) et garde `fr.toolmap` : il s'installe par-dessus la 0.4.292, données gardées. Une fois l'essai sur l'émulateur passé, le Master le copie dans le dossier Drive « APK debug ». Conséquence dite à l'utilisateur : la prochaine version publique devra porter un numéro plus haut que la version d'essai installée.
+
+**Sessions « A sup »** :
+- Locales, renommées par le Master (`set_session_title`) : « P39.14 : réponses du 16/11… », « P39.13 : « Groupe » retiré… », « Local » (P19.8) ; toutes inactives depuis novembre, leur travail est dans `conception/groupes-hierarchiques`.
+- Cloud : l'application ne permet pas de les renommer depuis le poste (« Session … not found ») ; liste donnée à l'utilisateur. Les huit sessions de conception P41 remplacées par les sessions de codage (leur branche est entière dans la branche de codage ; seul `d71fd94d` de la conception des couches n'y est pas, refait dans `3a3292f6` avec les mêmes ADR-170 et 171), la session « P41 · Code : pente » arrêtée le 13/12 (la session de conception de la pente code à sa place), et P39.8 à P39.12 (branches entières dans `conception/groupes-hierarchiques` ; P39 reprendra avec de nouvelles sessions, à partir des notes du dépôt).
+- Gardées : les neuf sessions qui codent (dont « P41 · Pente, avalanche, zone et saison », la session de conception de la pente qui code), le baromètre (essai sur téléphone à faire) et la session de la version d'essai. Douze anciennes sessions cloud (P39.1 à P39.7, logo, P22) sont déjà archivées ; « Portage iOS de ToolMap » n'existe plus.
+
+**Tests / vérifications** : `git rev-list --count origin/claude/<conception>..origin/claude/<codage>` pour chaque paire (0 commit manquant sauf `d71fd94d`, contenu retrouvé par `git grep DataTileRenderer|toolmap-data` dans la branche des couches) ; `git rev-list --count origin/conception/groupes-hierarchiques..origin/claude/<branche>` = 0 pour `kind-lamport-kw07cf` (P39.8), `clever-edison-pi03p9` (P39.9, réunie le 16/11), `clever-babbage-9g4a0d` (P39.10), `gallant-bardeen-mgn1jy` (P39.11), `wizardly-noether-wcttgl` (P39.12) ; état de chaque session cloud lu par `read_cloud_session`. Aucun code, aucun build ; rien n'est publié (dernière version publique 0.4.292).
+
+**Prochaine étape recommandée** : à la dernière ligne « Code prêt pour l'essai » de la version d'essai, la passer sur l'émulateur du poste (`tools/emulator/branch-check.sh`, `-gpu host`), copier son APK de debug dans le dossier Drive « APK debug » et donner le lien à l'utilisateur ; continuer les essais des étapes annoncées par les sessions de codage.
+
 ## 2026-12-14 — P41, suite 23 : contre-essais sur l'émulateur en `-gpu host` (Claude, session maître sur le poste)
 
 **Objectif** : passer sur l'émulateur du poste, sans fenêtre, chaque étape annoncée prête par les sessions de codage, et renvoyer les défauts.

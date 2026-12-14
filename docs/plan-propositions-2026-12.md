@@ -641,8 +641,37 @@ Réponses de l'utilisateur, mot pour mot :
 - Veilleur, 13/12/2026 : « Non, sur téléphone » (essai sur deux téléphones, pas de groupe d'essai entre émulateurs)
 - 14/12/2026 : « Recommandations » : tuto 5 a (barre du bas voilée sous l'accueil sombre), 7 b (boutons pleins en rouge : fond presque noir, texte vif, contour) ; sans réseau B (« ouvert dans Messages aujourd'hui ») et fenêtre « Autorisation SMS refusée » (oui)
 
+### 3.11 Choix pendant le codage (7e page, 14/12/2026)
+
+Réponses de l'utilisateur, mot pour mot :
+
+- « Pente 23. bulletins des autres pays : c, plus tard »
+- « Pente 24. contour de « + Ajouter une condition » : a, sans contour »
+- « Pente 25. bandeau, deux autres formes du bulletin : b, partout / au nord, au sud »
+- « Pente 26. massif sans aucun bulletin reçu : a, pas de bulletin valable »
+- « Pente 27. bandeau sans clé et hors saison : a, les deux bandeaux »
+- « Pente 28. pastille « limite du jour » : a, sans crayon »
+- « Pente 29. sources dans « Aide et à propos » : a, les deux lignes »
+- « Pente 30. ordre des pays de « Zone du calque » : a, cochés, proches, puis alphabétique »
+- « Pente 31. ligne « Zone » du panneau : a, ainsi »
+- « Couches 22. zone réglementée seule (cas 1) : a, garder »
+- « Couches 23. zone d’espèce et zone réglementée (cas 2) : a, garder »
+- « Couches 24. « Éviter » n’a rien changé (cas 3) : a, garder »
+- « Couches 25. zone évitée, détour pas encore mesuré (cas 4) : a, garder »
+- « Couches 26. le mois qui compte : a, le mois en cours »
+- « Couches 27. les pratiques qui comptent : a, Terrestre »
+- « Waypoints 23. autorisation « position des photos » : a, ne pas demander »
+- « Demi-tour 18. nom du lieu de départ : a, waypoint proche »
+- « Demi-tour 19. phrase sur la vie privée : a, oui »
+- « Demi-tour 20. trois écarts de « Confier ma sortie » : a, garder les trois »
+- « Mise à jour 13. petite icône des notifications : a, montagne pour « prête » »
+- « Mise à jour 14. « prête » dans la barre d’état : a, dans la barre d’état »
+
+Toutes sont la recommandation, sauf Pente 23 (c) et Pente 25 (b). Transmises mot pour mot le 14/12 aux sessions de la pente, des couches, des photos des waypoints, de la sortie et de la mise à jour.
+
 ## 4. Après la conception
 
+- Demande de l'utilisateur, 2026-12-14 : « Me coder des versions testable sur mon propre téléphone, même si des questions/changement sont à venir ». Une session cloud d'intégration (« P41 · Version d'essai pour le téléphone ») réunit dans sa propre branche le dernier commit vert des neuf branches P41, versions 0.4.1200 et suivantes, marqueur `.conception-privee` gardé ; son APK de debug (clé de publication, `fr.toolmap`) s'installe par-dessus la version publique, données gardées. Le Master le passe sur l'émulateur, le copie dans le dossier Drive « APK debug » et le refait à la demande (« Refais la version d'essai »).
 - Le Master lit `questions.md`, `rapport.md` et les aperçus de chaque branche, les montre à l'utilisateur et transmet
   ses réponses mot pour mot à la session, par message.
 - Demande de l'utilisateur, 2026-12-08 : « Lorsque les sessions cloud ont fini une tâche, passe les tests sur emulateur
