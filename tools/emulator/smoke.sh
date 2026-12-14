@@ -145,6 +145,8 @@ bash "$(dirname "$0")/hierarchy-keys.sh" "$out" || fail "the check of the keys o
 bash "$(dirname "$0")/hierarchy-operation.sh" "$out" || fail "the check of the « Opération » controller failed"
 # The « Opération » mode in this APK, a release included (P39.19, ADR-146): its link, its service, its card.
 bash "$(dirname "$0")/operation-release.sh" "$out" || fail "the « Opération » mode is not in this APK"
+# A position received from another app (P41.10.4): geo: link, shared and selected text, no position, a replayed link.
+bash "$(dirname "$0")/received-intents.sh" "$out" || fail "the check of a received position failed"
 # The screens of the « Opération » mode (P39.8), then those of the weather barometer with its alert checked (P41.3.7):
 # the debug APK only, one capture per screen in operation/ and in barometer/.
 if [[ "$(basename "$apk")" == *debug* ]]; then

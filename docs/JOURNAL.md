@@ -1347,6 +1347,212 @@
 - **Problèmes / dette technique** : le seuil « en mouvement » de 0,3 m/s est horizontal ; une montée très raide (plus de 35 % à 300 m/h) passe dessous et compte en pause. Sans effet sur les sentiers ordinaires (20 à 25 %) ; noté pour l'essai.
 - **Prochaine étape recommandée** : P41.6.2 (allure rangée dans `files/pace.json`, recalculée en arrière-plan), puis P41.6.3 et P41.6.4 (`ReturnLimit`, `Turnaround`).
 
+## 2026-12-14 — Session P41 « sans réseau » (code, suite 12) — [P41.9.5] Test : contacts proposés, aucun coché
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : essai de `2fea0d4` (0.4.818) conforme sur l'émulateur du poste (halo à 3,0 dp de l'anneau, « Choisissez au moins un contact » sans contact) ; le cas « contacts proposés, aucun coché » n'y a pas été essayé.
+- **Copies** : suite de l'entrée précédente (0.4.818 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : test JVM ajouté à `SmsAlertSettingsTest` : avec un destinataire récent proposé et aucun contact coché, l'interrupteur reste éteint et « Choisissez au moins un contact » s'affiche ; cocher le destinataire l'ajoute. Aucun code de l'application changé.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `./gradlew :app:testDebugUnitTest --tests '*SmsAlertSettingsTest*'` vert ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : essai du modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
+
+## 2026-12-14 — Session P41 « sans réseau » (code, suite 11) — [P41.10.5] Halo plus fin autour des repères numérotés
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : essai de `bb055b8` (0.4.817) par la session maître en `-gpu host` : tout conforme ; détail : le halo des repères numérotés est plus large que sur `a4-4a`.
+- **Copies** : suite de l'entrée précédente (0.4.817 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : halo des repères numérotés ramené à 21 dp (3 dp hors de l'anneau blanc, comme la légère lueur de `a4-4a`) ; celui d'une position seule reste à 24 dp (`a4-3a`). L'interrupteur « Alerte au groupe aussi par SMS » sans contact coché : voulu (spec § 3.4), la ligne « Choisissez au moins un contact » s'écrit sous lui (`img/n12-8-sans-contact.png`).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : aucun nouveau.
+- **Prochaine étape recommandée** : essai du modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
+
+## 2026-12-14 — Session P41 « sans réseau » (code, suite 10) — [P41.10.5] Repères numérotés : retour à la couche d'images de la carte
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : la session maître a trouvé la cause des symboles absents : le rendu logiciel de l'émulateur (`-gpu swiftshader_indirect`), où l'APK public 0.4.292 perd aussi ses pictogrammes et ses noms ; en `-gpu host`, tout s'affiche. Elle laisse choisir entre les repères dessinés par Compose (`5242cca`) et la couche de symboles.
+- **Copies** : suite de l'entrée précédente (0.4.816 poussée).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : retour à la couche de symboles en images de `b378ff1` (disque, anneau blanc, chiffre blanc en gras, dessinés par Android) : elle bouge avec la carte dans la même image, comme les autres repères, sans le retard d'une image du dessin par Compose, qui suit la caméra. `ReceivedNumbers` retiré. La poignée de la feuille reste comptée dans le cadrage. En CI (swiftshader), les captures ne montrent pas ces repères.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : aucun nouveau.
+- **Prochaine étape recommandée** : essai du modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
+
+## 2026-12-14 — Session P41 « sans réseau » (code, suite 9) — [P41.10.5, P41.9.3, P41.9.5] Repères numérotés dessinés par Compose, « ouvert dans Messages », refus définitif
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : troisième essai de la session maître sur `b378ff1` (0.4.814) : les repères de la liste (`a4-4a`) ne montrent plus que leurs halos, et le repère 1 touche la feuille.
+- **Copies** : suite de l'entrée précédente (0.4.814 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** :
+  - Les couches de symboles de MapLibre n'ont rien montré sur l'émulateur du poste, ni en texte (0.4.813) ni en images (0.4.814) ; les symboles en images du relief ont le même défaut en ce moment. Sans émulateur dans le conteneur pour en trouver la cause, les repères numérotés sont dessinés par Compose au-dessus de la carte (`ReceivedNumbers`), projetés à chaque mouvement de la caméra comme les chiffres de la grille (`GridFigures`) : disque bleu-vert, anneau blanc, chiffre blanc en gras. Le halo reste une couche de cercles de la carte. Couche de symboles des repères retirée.
+  - Cadrage : la poignée de la feuille (48 dp), au-dessus de ce que la feuille mesure, compte dans la marge du bas.
+  - Réponses de l'utilisateur du 2026-12-14 (« Recommandations », transmises par la session maître) : la ligne d'un destinataire dit « ouvert dans Messages aujourd'hui » (« hier », « le 12/12 ») au lieu de « dernier envoi … » ; refusée deux fois hors des paramètres restreints, l'autorisation SMS ouvre la fenêtre « Autorisation SMS refusée » de `img/q-sms-refus-definitif.png` (preview validée le 2026-12-14), retenue d'une fois sur l'autre.
+  - Question de la session maître : « Partager ma position » s'ouvre par un appui simple sur la boîte des coordonnées, puis la ligne du menu (`MapInfoBoxes.kt`) ; aucun appui long n'est codé.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : cause de l'absence des symboles de MapLibre sur l'émulateur du poste non trouvée (même défaut pour le relief) : à chercher sur un émulateur, en lisant les pixels d'une capture.
+- **Prochaine étape recommandée** : essai du modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
+
+## 2026-12-13 — Session P41 « sans réseau » (code, suite 8) — [P41.10.5, P41.9.3] Repères numérotés, cadrage au-dessus de la fiche, « Position désactivée »
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : second essai de la session maître sur `564df03` (0.4.813) : défaut 5 non corrigé pour `a4-4a`, écart A.
+- **Copies** : suite de l'entrée précédente (0.4.813 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** :
+  - Repères d'une liste : chaque numéro est une image dessinée par Android (disque, anneau blanc, chiffre blanc en gras), plus un texte de MapLibre, qui ne s'affichait pas sur l'émulateur.
+  - Cadrage : `MapController.fitBoundsBetween` calcule le zoom qui loge les repères entre les boîtes du haut et la fiche, puis déplace le centre de la carte (`MapShift`, `:core`) au lieu de laisser une marge sur la caméra, qui restait après la fermeture de la fiche ; le haut tient compte des boîtes de coordonnées et de précision.
+  - « Partager ma position », localisation coupée juste après une position : le titre dit « Position désactivée », la dernière position reste dessous.
+  - Aperçu proposé pour le refus définitif de l'autorisation SMS : `docs/previews/p41-sans-reseau/img/q-sms-refus-definitif.png` (non codé, rapport § 24).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `MapShiftTest` ; tests de `:app` des écrans touchés ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : aucun nouveau.
+- **Prochaine étape recommandée** : essai du modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
+
+## 2026-12-13 — Session P41 « sans réseau » (code, suite 7) — [P41.9.3, P41.9.5, P41.10] Défauts relevés sur l'émulateur du poste
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : corriger les sept défauts que la session maître a relevés sur `aec82b5` (0.4.812), sur l'émulateur du poste.
+- **Copies** : suite de l'entrée précédente (0.4.812 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** :
+  1. « Ouvrir l'application SMS » grisé partout depuis Android 11 : `SENDTO smsto:` ajouté aux `<queries>` du manifeste.
+  2. Plus Codes : `PlusCode` (`:core`) décode un Plus Code complet (`8FQ833RC+R4`, sans réseau, écrit d'après la spécification publiée) ; `PositionExtractor` le lit (forme `PLUS_CODE`), donc aussi « Recherche » et un texte partagé. Un code court (`33RC+R4 Grenoble`) demande un lieu et n'est pas lu. Mon § 21 du rapport annonçait les Plus Codes à tort : la spec ne les avait pas, elle les a maintenant (§ 2.2). « Chercher » ne prend plus les lettres collées à des chiffres (« FQ RC R »).
+  3. « Activer la position » : la carte est arrêtée sous un écran plein, son GPS aussi ; l'écran a maintenant son propre GPS (`AndroidLocationSource`) tant que la position est allumée. Localisation du téléphone coupée : comptée comme « GPS coupé » (« Activer la position »), et le bouton ouvre ensuite les réglages de localisation d'Android.
+  4. Carte « Ouvrir par défaut » : la fiche s'ouvre entière (plus à mi-hauteur), les marges du système dans la fiche.
+  5. Repères : le voile des fiches de position reçue est remplacé par une couche sombre de la carte, posée sous les repères (noir 32 %, comme le voile de Material 3) : les repères restent vifs, numérotés, comme sur `a4-4a` et `a4-3a`. La carte cadre les repères au-dessus de la fiche, une fois sa hauteur mesurée.
+  6. n12-8b ne paraît que pour un APK installé depuis le navigateur ou un fichier (`getInstallSourceInfo().packageSource`, Android 13+) ; refusé deux fois par l'utilisateur, ou installé autrement (boutique, `adb`), l'interrupteur reste éteint, comme après un premier refus. Espace rendue après « ▸ » (Android retirait l'espace finale de la chaîne).
+  7. « Recherche » : une position tapée ou trouvée dans un texte est mesurée depuis ma position (« à 112,0 km », a4-2d), les lieux et la bibliothèque toujours depuis le centre de la carte.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `PlusCodeTest` (valeurs de `decoding.csv` d'Open Location Code), corpus `fixtures/positions` (Plus Codes complets, minuscules, sans chiffres après « + » ; codes courts et impossibles refusés), `ReceivedWordsTest` ; tests de `:app` des écrans touchés verts ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : les boîtes de la carte (coordonnées, échelle) ne sont plus voilées sous une fiche de position reçue, contrairement aux aperçus (le voile de la carte est une couche de MapLibre) ; à voir sur l'émulateur.
+- **Prochaine étape recommandée** : essai du modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
+
+## 2026-12-13 — Session P41 « sans réseau » (code, suite 6) — [P41.10.5] Robolectric par le miroir de Maven Central en CI
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : rendre vert le run CI de `c08c7d8` (carte « Ouvrir par défaut »).
+- **Copies** : suite de l'entrée précédente (0.4.811, inchangée : `scripts/` n'entre pas dans l'empreinte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : le run 49119031304 a échoué avant les tests de `:data` : tous les caches de la CI étaient vidés (NDK, Rust, jars Robolectric) et repo1.maven.org a répondu « 429 » au téléchargement de `android-all-instrumented` 15, que Robolectric fait lui-même, hors du miroir de Gradle (ADR-147). `scripts/gradle-init/cloud-mirror.init.gradle` donne maintenant aussi le miroir de Google aux tâches de test (`robolectric.dependency.repo.url`). Aucun code de l'application changé.
+- **Décisions (ADR)** : aucune nouvelle (prolonge ADR-147).
+- **Tests / vérifications** : jar Robolectric 15 retiré de `~/.m2`, puis `./gradlew :data:testDebugUnitTest --tests '*StorageManagerTest*' --rerun` : vert, jar retéléchargé par le miroir.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : essai du modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
+
+## 2026-12-13 — Session P41 « sans réseau » (code, suite 5) — [P41.10.5] Carte « Ouvrir ces liens directement dans ToolMap », une seule fois
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : réponses de l'utilisateur du 2026-12-13 (sixième page de choix), transmises par la session maître, mot pour mot : « Sans réseau 24. « Ouvrir par défaut » : b, carte sur la fiche » et « Sans réseau 25. trois états ajoutés : a, oui, les trois ». Preview validée : `docs/previews/p41-sans-reseau/img/q-ouvrir-defaut-b.png`, le 2026-12-13.
+- **Copies** : suite de l'entrée précédente (0.4.810 poussée, CI verte) ; Drive et poste local hors d'atteinte d'une session cloud.
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** :
+  - Carte « Ouvrir ces liens directement dans ToolMap » (« Les liens de position par SMS passent par le navigateur. Android peut les ouvrir ici : « Ajouter un lien » dans les réglages. », « Plus tard », « Réglages ») au-dessus de la fiche « Position reçue », hors du voile de la carte, comme sur l'aperçu : la fenêtre de la fiche porte la carte puis la fiche. Offerte une seule fois (comptée dès qu'elle paraît), pour une position venue de la page ToolMap (son lien ou son bouton « Ouvrir dans ToolMap »), sur Android 12 et plus, tant que le lien n'est pas déjà à ToolMap (`DomainVerificationManager`). « Réglages » ouvre « Ouvrir par défaut » de ToolMap (sinon ses infos).
+  - Les trois états ajoutés (« Ce lien ne contient pas de position. », « Coordonnées copiées », « Position désactivée ») sont validés par la réponse 25 A : rien à changer.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** :
+  - `./gradlew :app:testDebugUnitTest --tests '*OpenByDefaultTest*' --tests '*ReceivedOverlayTest*'` : verts (lien de la page ou bouton seulement, offerte une fois, rien avant Android 12, « Plus tard » et « Réglages ») ; rendu de la carte `img/code-ouvrir-defaut.png`, comparé à `q-ouvrir-defaut-b.png`.
+  - `tools/emulator/received-intents.sh` : le bouton de la page dit si la carte paraît (installation neuve) ; le même lien une seconde fois ne la montre plus, sinon l'essai échoue.
+  - `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : Robolectric ne dessine pas la fenêtre de la fiche : la carte posée sur la fiche se compare sur l'émulateur.
+- **Prochaine étape recommandée** : essai du modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
+
+## 2026-12-13 — Session P41 « sans réseau » (code, suite 4) — [P41.9.5] L'alerte au groupe aussi par SMS aux contacts choisis
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : l'alerte part aussi par SMS, envoyés par ToolMap lui-même, aux contacts choisis (`docs/specs/sans-reseau.md` § 3.4, questions 10 A et 22 A ; aperçus validés `n12-8`, `n12-8a`, `n12-8b`, `n12-8c`, `n12-8e`, `n12-8f` et leurs états).
+- **Copies** : suite de l'entrée précédente (0.4.808, commit local poussé avec celui-ci) ; Drive et poste local hors d'atteinte d'une session cloud.
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** :
+  - `SmsAlertPlan` (`:core`, sans Android) : un SMS par contact au départ de l'alerte (même si le serveur répond), le message ramené à l'alphabet GSM (`SmsText`) ; une nouvelle position après plus de 100 m depuis la dernière envoyée, au plus toutes les 15 min, pendant 8 h au plus ; une seule position en attente par contact, la plus récente (un contact dont l'alerte n'est pas partie la reçoit dans son alerte) ; sans réseau mobile, le SMS attend ; un autre échec est réessayé après 1 min, 5 min, puis toutes les 15 min tant que l'alerte dure ; à l'annulation, rien de ce qui attend ne part, la fin ne va qu'aux contacts qui ont reçu l'alerte (et à celui dont l'alerte partait à ce moment, si elle arrive) ; ce que disent la carte et « Annuler l'alerte ? ».
+  - `AndroidSmsAlerts` : envoi par `SmsManager` (`sendMultipartTextMessage`, un envoi par numéro), résultat de chaque partie par son `sentIntent` (récepteur non exporté), nouvel essai programmé ; branché sur `ShareController` (`startSos`, positions pendant l'alerte, `cancelSos`). Sans réseau mobile, le SMS est retenté chaque minute (rien ne part sans service ; la spec dit « dès que le téléphone retrouve le réseau » : pas d'écoute de l'état du réseau mobile, qui demanderait une autorisation de plus). Sans position connue au départ, l'alerte par SMS part avec la première position.
+  - Réglage (Réglages du partage ▸ « Sans réseau » ▸ « Alerte au groupe aussi par SMS », `n12-8`) : texte, interrupteur éteint par défaut, « Choisissez au moins un contact » sans contact (`n12-8-sans-contact`), contacts cochés (numéros masqués), destinataires récents de « Partager ma position » proposés décochés, « Choisir dans les contacts » (sélecteur d'Android, sans `READ_CONTACTS`), exemple du SMS et coût. Réglage du téléphone, gardé hors de la sauvegarde. La ligne « Radio LoRa (MeshCore) » du même bloc attend P41.11 (radios).
+  - Autorisation `SEND_SMS` (manifeste, `android.hardware.telephony` facultatif) demandée après la fenêtre « Alerte aussi par SMS » (`n12-8a`) ; refusée sans fenêtre sur Android 15 et plus : « Android a bloqué l'autorisation » et « Ouvrir les infos » (`n12-8b`).
+  - Feuille d'envoi : « Aussi par SMS à Maison et Gardien du refuge » (`n12-8c`) ; carte de l'alerte : « SMS envoyé à … », « Position envoyée par SMS à 14:47 », « SMS en attente du réseau mobile », « SMS non envoyé à … · nouvel essai » (`n12-8e*`) ; « Annuler l'alerte ? » : « … recevra/recevront « Alerte ToolMap levée. » par SMS. » et « Le SMS de l'alerte (à …) n'est pas encore parti : il ne partira pas. » (`n12-8f*`).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** :
+  - `./gradlew :core:test --tests '*SmsAlertPlanTest*'` : 10 tests verts (longueurs 87, 128, 106 et 21 unités de `longueurs.py`, aucun caractère hors de l'alphabet GSM, 100 m / 15 min / 8 h, une seule position en attente, attente du réseau, nouveaux essais 1, 5, 15, 15 min, alerte annulée avant l'envoi : rien, alerte en partie refusée : la fin seulement à qui l'a reçue, annulation pendant l'envoi, contact choisi deux fois).
+  - `./gradlew :app:testDebugUnitTest --tests '*SmsAlertSettingsTest*'` : verts (éteint par défaut, interrupteur sans contact, contacts cochés et récents, ligne de la carte) ; rendus comparés à `n12-8`, `n12-8-sombre` et `n12-8e` : `img/code-alerte-sms-reglage.png`, `img/code-alerte-sms-reglage-sombre.png`, `img/code-alerte-sms-carte.png`. Robolectric ne dessine pas les fenêtres (feuille, fenêtres `n12-8a`, `n12-8b`, `n12-8f`) : à comparer sur l'émulateur.
+  - `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : reste du critère de P41.9.5, l'essai sur l'émulateur (un SMS par contact dans le journal du modem, `adb emu`, aucun réglage éteint) : il faut accorder `SEND_SMS` et déclencher une alerte dans un groupe, à écrire dans `tools/emulator/`. Aucun SMS réel envoyé.
+- **Prochaine étape recommandée** : essai du modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
+
+## 2026-12-13 — Session P41 « sans réseau » (code, suite 3) — [P41.9.4] Carte « Serveur injoignable » du partage
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : dire en grand que le serveur ne répond plus et où trouver l'envoi par SMS (`docs/specs/sans-reseau.md` § 3.3, question 18 A, aperçu validé `n12-7e`).
+- **Copies** : suite de l'entrée précédente (0.4.807 poussée) ; Drive et poste local hors d'atteinte d'une session cloud.
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** :
+  - `ShareController` note depuis quand le serveur est injoignable (`ShareUi.serverDownSinceMs`, gardé tant qu'il le reste, effacé dès qu'il répond, en quittant le groupe aussi).
+  - Carte orange « Serveur injoignable depuis 7 min » (`ServerDownCard`, nuage barré, sans bouton) : « Les autres membres ne reçoivent plus votre position. Pour l'envoyer par SMS : touchez les coordonnées en haut à gauche de la carte. », première des cartes d'alerte du partage, aux couleurs de la carte « Batterie » (brun et ambre la nuit). Elle paraît après une minute sans serveur (une coupure plus courte peut n'être qu'un changement de réseau ; la spec ne fixe pas ce délai), seulement quand ce téléphone partage sa position dans un groupe du serveur ; les minutes avancent avec l'horloge de l'écran (15 s).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** :
+  - `./gradlew :app:testDebugUnitTest --tests '*ShareControllerRelayTest*'` : vert, dont « the card « Serveur injoignable » shows after a minute without the server and goes when it answers » (rien à 59 s, 1 min à 60 s, 7 min à 7 min 30 s, rien sans partage, rien dès que le serveur répond).
+  - Rendus Robolectric jour et nuit comparés à `n12-7e` : `img/code-serveur-injoignable.png`, `img/code-serveur-injoignable-sombre.png` (les « seconds ago » viennent de la langue de Robolectric).
+  - `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : P41.9.5 (alerte par SMS aux contacts choisis).
+
+## 2026-12-13 — Session P41 « sans réseau » (code, suite 2) — [P41.9.3] « Partager ma position » : le lien par l'application SMS
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : un seul « Partager ma position » dans la boîte de position, qui prépare le SMS (`docs/specs/sans-reseau.md` § 3.1, aperçu validé `n12-2b`, question 19/23 A).
+- **Copies** : suite de l'entrée précédente (0.4.803 poussée) ; Drive et poste local hors d'atteinte d'une session cloud.
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** :
+  - Écran « Partager ma position » (`smsshare/`) : carte de la position (coordonnées, « ± 5 m · alt. 1824 m · GPS + baromètre · il y a 20 s », « Position en attente… » après 2 min, « Position désactivée » et « Activer la position »), « Message » (le lien de la page, 70 caractères · 1 SMS), « Envoyer par SMS à » : destinataires récents cochables (numéro masqué « 06 •• •• •• 78 », dernier envoi ; appui long : oublier), « Choisir dans les contacts » (sélecteur du système, aucune permission de lecture des contacts) ; « Ouvrir l'application SMS » (texte prêt, rien ne part sans l'utilisateur ; « Envoyer la dernière position connue (il y a 12 min) » quand la position est ancienne), coût du SMS, « Autre application ».
+  - `SmsRecipients` (`:core`) : 8 destinataires au plus, gardés sur le téléphone seulement, plus récent en tête.
+  - « Partager » retiré du menu du point central (une seule entrée, question 19 A).
+  - Correction de P41.10.5 : la CI du commit `840beb7` était rouge, la liste de trois positions s'ouvrait à mi-hauteur sur l'émulateur et cachait « Tout enregistrer » (`received-intents.sh`) ; elle s'ouvre maintenant en entier, comme sur `a4-4a`.
+  - Code du partage et de la position reçue sorti de `MapScreen` vers `map/MapReceived.kt` (limite de taille d'une méthode de la JVM).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** :
+  - `./gradlew :core:test --tests '*SmsRecipientsTest*'` : vert (masque, ajout, ordre, limite, aller-retour du format, `smsto:`).
+  - `./gradlew :app:testDebugUnitTest --tests '*SharePositionScreenTest*' --tests '*CenterPointTest*' --tests '*CenterQuickMenuRenderTest*'` : verts.
+  - Rendus Robolectric jour et nuit comparés à `n12-2b` : `img/code-partager-ma-position.png`, `img/code-partager-ma-position-sombre.png` (bouton SMS grisé : pas d'application SMS dans Robolectric).
+  - `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : aucun SMS réel envoyé pendant les essais.
+- **Prochaine étape recommandée** : P41.9.4 (« Serveur injoignable »), P41.9.5 (alerte par SMS).
+
+## 2026-12-13 — Session P41 « sans réseau » (code, suite) — [P41.10.4, P41.10.5, P41.9.2, P41.11.1] Une position reçue ouvre la carte et sa fiche, page du lien par SMS, codec MeshCore
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commits de cette entrée.
+- **Objectif** : les portes d'entrée d'une position venue d'une autre application et ce qu'elle montre sur la carte (`docs/specs/sans-reseau.md` § 2.1, § 2.3, aperçus validés `a4-3a`, `n12-5`, `a4-4a`, `a4-4b`).
+- **Copies** : suite de l'entrée précédente (0.4.801 poussée) ; Drive et poste local hors d'atteinte d'une session cloud.
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** :
+  - P41.10.4 : `MainActivity` reçoit « Ouvrir avec » d'un lien `geo:`, le bouton `toolmap://p` et la page `https://jrrocks.github.io/ToolMap/p` (filtre non vérifié, à ajouter par l'utilisateur dans « Ouvrir par défaut », question 5 A), « Partager » d'un texte (« Voir la position ») ; `ProcessTextActivity`, transparente, passe le texte sélectionné (« Voir dans ToolMap ») et se ferme. `ReceivedViewModel` lit le texte hors du fil principal (10 000 caractères), note au journal d'événements le nombre de positions (jamais le texte) ; une intention rejouée depuis les applications récentes reste ignorée (`isReplay`, avant tout). Repère provisoire sur la carte (`ReceivedLayers` : disque sarcelle cerclé de blanc dans un halo clair, numéroté quand le texte en a plusieurs), carte cadrée sur les points.
+  - P41.10.5 : fiche « Position reçue » ou étiquette (question 1 A) : altitude du texte ou du relief sans le mot « relief », coordonnées au format choisi, texte entre guillemets ou « relevée à 14:32 · ± 5 m » pour la page ToolMap, distance et cap, « Aller vers ce point » (même feuille de départ que pour un waypoint), « Enregistrer comme waypoint » (« Nouveau waypoint » rempli, le repère part une fois enregistré), « Copier les coordonnées », ⋮ « Ouvrir avec une autre application » seul (pas de « Partager », question 23 A) ; glisser la fiche la ferme avec son repère. Plusieurs positions : liste numérotée, un appui ouvre la fiche (Retour revient à la liste), « Tout enregistrer » crée un waypoint par position nommé par son étiquette (question 3 A). Aucune position : « Aucune position dans ce texte », le texte, l'explication du lien raccourci (Google Maps, Plans), « Ouvrir le lien », « Chercher « Pic Blanc » » (`ReceivedWords` : l'adresse d'un `geo:0,0?q=`, sinon les mots en capitales qui n'ouvrent pas la phrase ; « Recherche » s'ouvre avec ces mots, rien ne part en ligne avant « Valider »), « Fermer ».
+  - « Ouvrir avec » (`openPoint`) ne propose plus ToolMap parmi les autres applications, maintenant que ToolMap ouvre les liens `geo:`.
+  - P41.9.2 : la page du lien par SMS, `pages/p.html` (`img/n12-4.png`) : lit le fragment `#lat,lon,alt,préc,heure` en JavaScript, sans aucune requête (ni police, ni icône, ni carte), « 1824 m · relevée à 14:32 · ± 5 m » (« relevée le 08/12 à … » si ce n'est pas du jour, aussi dans la fiche), « Ouvrir dans une application de cartes » (`geo:`), « Ouvrir dans ToolMap » (`intent://p?d=…;scheme=toolmap;package=fr.toolmap`, repli sur la dernière release), « Copier les coordonnées », « Voir sur OpenStreetMap », thème sombre du navigateur. Publiée par `.github/workflows/pages.yml` (dossier `pages/` seul, depuis `main`, jamais une branche `.conception-privee`) une fois GitHub Pages activé par l'utilisateur. `toolmap://p?d=…` ouvre la fiche (altitude, heure, précision). Deux ajouts non dessinés (« Ce lien ne contient pas de position. », « Coordonnées copiées ») et la proposition « Ouvrir par défaut », non dessinée non plus, sont dans `docs/previews/p41-sans-reseau/rapport.md` avec leurs aperçus ; la proposition n'est pas codée.
+  - P41.11.1 : `MeshCoreCodec` (`:core`, écrit à neuf d'après `companion_protocol.md` et `MyMesh.cpp` de MeshCore, MIT, lus le 2026-12-13) : commandes `APP_START`, `DEVICE_QUERY`, `SET_DEVICE_TIME`, `GET_BATT_AND_STORAGE`, `SYNC_NEXT_MESSAGE`, `GET_CHANNEL`, `SET_CHANNEL` (clé de zéros refusée), vidage d'un emplacement, `SEND_CHANNEL_DATA` sans relais (chemin vide) ou par les relais ; réponses `OK`, `ERROR`, `SELF_INFO`, `DEVICE_INFO`, `BATTERY`, `CHANNEL_INFO`, `CHANNEL_DATA_RECV` (sans relais ou nombre de relais), `NO_MORE_MSGS`, `MESSAGES_WAITING` ; tout le reste ignoré, jamais d'erreur. Type de données de développement 0xFF54 en attendant l'inscription.
+- **Décisions (ADR)** : aucune nouvelle (ADR-200).
+- **Tests / vérifications** :
+  - `./gradlew :core:test --tests '*ReceivedWordsTest*'` : vert (« Pic Blanc », adresse de `geo:0,0?q=`, « Google Maps », « Plans »).
+  - `./gradlew :app:testDebugUnitTest --tests '*ReceivedOverlayTest*'` : 6 tests verts (fiche : « parking », « 1824 m · 45.09210, 6.07030 », le texte, « Enregistrer comme waypoint » rempli, « Aller vers ce point » ; page ToolMap « ± 5 m » ; liste « 3 positions dans ce texte », appui, « Tout enregistrer » nommé ; aucune position : « Chercher « Pic Blanc » », « Ouvrir le lien », « Fermer » ; liens reconnus, `toolmap://join` exclu ; `ReceivedViewModel`).
+  - Émulateur : `tools/emulator/received-intents.sh`, appelé par `smoke.sh` pour chaque APK de la CI : les quatre intentions du § 2.4 (lien `geo:`, texte partagé, texte sélectionné à trois positions, texte sans position), puis le lien rejoué depuis les récentes, qui ne doit rien ouvrir ; captures dans `emulator-check/received/`, textes de chaque écran dans le journal du job.
+  - `node tools/pages/page-test.cjs` (Playwright du conteneur, page servie à son adresse réelle, aucune requête vers l'extérieur) : 24 contrôles verts (coordonnées, « 1824 m · relevée le 08/12 à 14:32 · ± 5 m », liens `geo:`, `intent://` et OpenStreetMap, copie, une seule requête, la page elle-même, sans la position ; sept liens sans position valable, dont un essai d'injection, montrent « Ce lien ne contient pas de position. » sans erreur de script). Captures `img/code-page.png`, `img/code-page-sans-position.png`.
+  - `./gradlew :core:test --tests '*MeshCoreCodecTest*'` : 5 tests verts (exemples d'octets de `companion_protocol.md`, suite de réponses, trames courtes, 20 000 trames au hasard sans erreur, aller-retour des données reçues de 0 à 165 octets).
+  - `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : voir le commit (vert avant le push).
+- **Problèmes / dette technique** : Robolectric ne dessine pas les fenêtres (fiche, dialogue) : la comparaison aux aperçus se fait sur les captures de l'émulateur.
+- **Prochaine étape recommandée** : P41.9.3 (« Partager ma position »), P41.9.4, P41.9.5 ; P41.11.2 et suivantes attendent les radios.
+
+## 2026-12-13 — Session P41 « sans réseau » (code) — [P41.10.1, P41.10.2, P41.10.3, P41.9.1] Positions dans un texte, liens de cartes hors ligne, « Recherche » lit une phrase, texte du SMS
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy`, partie de `origin/claude/nifty-fermi-ho7om1` (conception validée) ; `.conception-privee` gardé : la CI ne publie rien (ADR-124). Commits de cette entrée.
+- **Objectif** : coder P41.9 et P41.10 (et le premier pas sans matériel de P41.11) d'après `docs/specs/sans-reseau.md`, sur ordre de l'utilisateur transmis par la session maître (`docs/BRIEF-code-p41-sans-reseau.md` de `conception/groupes-hierarchiques`). Plage de versions 0.4.800 à 0.4.899, ADR-200 à ADR-209.
+- **Copies** : branche de départ `claude/nifty-fermi-ho7om1` à la 0.4.293 (conception, sans code) ; version passée à 0.4.800, `sourceHash` vidé (décision de la session maître). Drive et poste local : hors d'atteinte d'une session cloud.
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** :
+  - P41.10.1 : `PositionExtractor` (`:core`) trouve les positions écrites dans un texte : degrés décimaux (point ou virgule), degrés-minutes-secondes et degrés-minutes avec ° ′ ″ et lettres d'hémisphère, paires étiquetées « lat … lon … », UTM, MGRS, Lambert 93 ; candidats validés par `CoordinateParser` et `GridReference` ; 4 décimales exigées pour une paire nue ; étiquette (jusqu'à trois mots avant, arrêt sur un petit mot ou une ponctuation) ; doublons à moins de 2 m fusionnés ; 10 000 caractères, 20 positions au plus.
+  - P41.10.2 : `MapLinks` décode hors ligne `geo:` (RFC 5870, `q=lat,lon(étiquette)`, `q=adresse` à chercher), Google Maps (épingle `!3d!4d` avant `@`), Apple Plans, OpenStreetMap (`mlat`, `#map=`, liens courts `osm.org/go/` décodés), OsmAnd, Organic Maps et MAPS.ME (code ge0), Waze, la page ToolMap et `toolmap://p?d=` ; liens raccourcis (Google, Apple) rendus comme tels.
+  - P41.10.3 : « Recherche » lit une phrase collée (`CoordinateQuery.resolveAll`) : « 45.09210, 6.07030 », sous-titre « Dans le texte : parking · à … » (`img/a4-2d.png`) ; le ⋮ « Enregistrer comme waypoint… » ouvre « Nouveau waypoint » rempli (nom tiré du texte ou du résultat, sinon « Waypoint N » ; le texte, ou les mots du résultat en ligne, en description ; altitude du texte, sinon du relief, « 1824 m · relief ») au lieu d'enregistrer tout de suite (question 16 A, `img/a4-3c.png`). `WaypointDialog` prend une description et une altitude de départ.
+  - P41.9.1 : `SmsText` (`:core`) : le lien seul de la page (`https://jrrocks.github.io/ToolMap/p#lat,lon,alt,préc,heure`), table GSM 03.38, unités et nombre de SMS, textes de l'alerte par SMS et lettres ramenées à l'alphabet GSM.
+- **Décisions (ADR)** : ADR-200 (une seule analyse des positions venues d'ailleurs, dans `:core`, sans réseau), ADR-201 (le lien de la page seul, position dans le fragment).
+- **Tests / vérifications** :
+  - `./gradlew :core:test --tests '*PositionExtractorTest*' --tests '*SmsTextTest*' --tests '*RegexPortabilityTest*'` : vert. Corpus `fixtures/positions/` : 54 textes positifs (chaque position à 10⁻⁶ ° près, à 1,5 m pour un quadrillage arrondi au mètre), 29 négatifs (heures, prix, dates, versions, IP, téléphones, routes « N7 », liens sans position) sans aucune position ; toutes les formes de `PositionForm` présentes ; 10 000 caractères lus en moins de 50 ms ; aucun accès réseau dans les deux fichiers.
+  - Liens courts : l'algorithme d'OpenStreetMap redonne Londres pour `osm.org/go/0EEQjE--` (exemple du wiki) et celui de ge0 Zurich pour `omaps.app/o4B4pYZsRs` ; vérifiés aussi par un codeur Python indépendant (scratchpad de la session).
+  - `SmsTextTest` : 70 et 76 unités pour le lien, 87 / 128 / 106 / 21 (et 93 / 134 / 112 au pire) pour l'alerte, comme `tools/sans-reseau/longueurs.py` ; 2 000 positions au hasard : aucun caractère hors table, relues par `PositionExtractor`.
+  - `./gradlew :app:testDebugUnitTest --tests '*Search*'` : vert (`SearchScreenTest` : la phrase donne « Dans le texte : parking », le ⋮ ouvre « Nouveau waypoint » avec « parking » et le texte ; `SearchViewModelTest` : nom, description, « Waypoint 1 » pour une position tapée). Rendu Robolectric `ReceivedTextRenderTest` (`-Ptoolmap.renders=…`) relu : la ligne est celle de `a4-2d` ; les fenêtres (menu, dialogue) ne sont pas dessinées par Robolectric, à comparer sur l'émulateur.
+  - Bac à sable : Robolectric télécharge ses jars Android sur `repo1.maven.org`, qui répond 429 ; le script d'init local de Gradle (`~/.gradle/init.d/`, hors dépôt) lui donne le miroir de Google (`robolectric.dependency.repo.url`).
+  - `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert, `ToolMap-debug-0.4.801.apk` (avec `LC_ALL=C.UTF-8` : sans elle, le rapport HTML des tests n'arrive pas à écrire les noms de tests accentués du projet, tests verts pourtant). `CI=true ./gradlew help` : version et sources d'accord.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : P41.10.4 (portes d'entrée) et P41.10.5 (fiche du point reçu).
+
 ## 2026-12-08 — Session 128 — [P41] Prochaines fonctions choisies : leur conception commence
 - **Branche / commit** : `conception/groupes-hierarchiques` (`.conception-privee` présent : la CI ne publie rien), commit de cette entrée.
 - **Objectif** : parmi 33 propositions, retenir les fonctions qui viendront dans ToolMap (en tête : la carte selon la pente et le risque d'avalanche du jour, la carte selon la zone ou la saison, le baromètre qui annonce la dégradation du temps) et lancer leur conception ; chaque écran sera montré en aperçu avant d'être codé.

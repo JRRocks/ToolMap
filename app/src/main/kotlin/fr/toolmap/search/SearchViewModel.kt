@@ -11,7 +11,11 @@ import fr.toolmap.core.search.LibraryItem
 import fr.toolmap.core.search.LibraryKind
 import fr.toolmap.core.search.LocalSearch
 import fr.toolmap.core.search.SearchResult
+import fr.toolmap.core.search.SearchSource
+import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.core.track.Waypoint
+import fr.toolmap.core.track.WaypointNames
+import fr.toolmap.data.elevation.ElevationCompleter
 import fr.toolmap.data.search.Geocoder
 import fr.toolmap.data.search.ProviderFailure
 import fr.toolmap.data.tiles.OfflineMode
@@ -29,6 +33,16 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Locale
 import javax.inject.Inject
+
+/** What « Nouveau waypoint » opens with, for a place found by the search or received in a text (P41.10). */
+data class WaypointPrefill(
+    val lat: Double,
+    val lon: Double,
+    val name: String,
+    val description: String,
+    /** Metres, when the text gave it; otherwise the dialog asks the terrain. */
+    val altitude: Double?,
+)
 
 /** What the search screen shows. */
 data class SearchUi(
@@ -56,6 +70,7 @@ class SearchViewModel
         private val repository: TrackRepository,
         private val geocoder: Geocoder,
         private val offline: OfflineMode,
+        private val completer: ElevationCompleter,
     ) : ViewModel() {
         private val mutableUi = MutableStateFlow(SearchUi())
         val ui: StateFlow<SearchUi> = mutableUi.asStateFlow()
@@ -67,6 +82,11 @@ class SearchViewModel
 
         /** The map centre when the screen opened (latitude, longitude), for the distance shown on each result. */
         val center: StateFlow<Pair<Double, Double>?> = mutableCenter.asStateFlow()
+
+        private val mutableHere = MutableStateFlow<Pair<Double, Double>?>(null)
+
+        /** The user's position when the screen opened, if known: the distance of a position typed or pasted (a4-2d). */
+        val here: StateFlow<Pair<Double, Double>?> = mutableHere.asStateFlow()
 
         private var items: List<LibraryItem> = emptyList()
         private var near: LonLat? = null
@@ -85,9 +105,11 @@ class SearchViewModel
         fun open(
             lat: Double,
             lon: Double,
+            here: Pair<Double, Double>? = null,
         ) {
             near = LonLat(lon, lat)
             mutableCenter.value = lat to lon
+            mutableHere.value = here
         }
 
         fun onQueryChange(text: String) {
@@ -134,27 +156,55 @@ class SearchViewModel
                 }
         }
 
-        /** Keeps a found place as a waypoint of the library. */
-        fun saveAsWaypoint(result: SearchResult) {
+        /**
+         * What « Enregistrer comme waypoint… » fills in « Nouveau waypoint » (P41.10.3, question 16 A): the name from
+         * the text (« parking ») or from the result, else the next « Waypoint N »; the text in the description for a
+         * position found in a sentence, the result's own words for a place; the altitude the text gives, if any.
+         */
+        fun draftFor(
+            result: SearchResult,
+            prefix: String,
+            numbered: (prefix: String, number: Int) -> String,
+        ): WaypointPrefill {
+            val name =
+                result.title.takeIf { it.isNotBlank() }
+                    ?: numbered(
+                        prefix,
+                        WaypointNames.nextNumber(
+                            items.filter {
+                                it.kind == LibraryKind.WAYPOINT
+                            }.map { it.name },
+                            prefix,
+                        ),
+                    )
+            val description =
+                when {
+                    result.inText != null -> mutableUi.value.query.trim()
+                    result.source == SearchSource.COORDINATES -> ""
+                    else -> result.subtitle
+                }
+            return WaypointPrefill(result.lat, result.lon, name, description, result.inText?.altitude)
+        }
+
+        suspend fun terrainElevation(
+            lat: Double,
+            lon: Double,
+        ): Double? = completer.fill(listOf(listOf(TrackPoint(lat, lon)))).segments[0][0].ele
+
+        /** Keeps the waypoint filled in « Nouveau waypoint » in the library. */
+        fun saveWaypoint(waypoint: Waypoint) {
             viewModelScope.launch {
-                repository.createWaypoint(
-                    Waypoint(
-                        lat = result.lat,
-                        lon = result.lon,
-                        name = result.title.takeIf { it.isNotBlank() },
-                        desc = result.subtitle.takeIf { it.isNotBlank() },
-                    ),
-                )
+                repository.createWaypoint(waypoint)
                 mutableMessages.tryEmit(UiMessage(R.string.waypoint_saved))
             }
         }
 
         private fun refreshHere() {
             val query = mutableUi.value.query
-            val position = CoordinateQuery.resolve(query)
+            val positions = CoordinateQuery.resolveAll(query)
             val found = LocalSearch.search(query, items)
             // The library may answer from another thread: what was found for a text since changed is dropped.
-            mutableUi.update { if (it.query == query) it.copy(here = listOfNotNull(position) + found) else it }
+            mutableUi.update { if (it.query == query) it.copy(here = positions + found) else it }
         }
 
         private fun TrackLibrary.toItems(): List<LibraryItem> =

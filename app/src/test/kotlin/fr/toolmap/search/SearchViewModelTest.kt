@@ -7,6 +7,8 @@ import fr.toolmap.core.search.LibraryKind
 import fr.toolmap.core.search.SearchResult
 import fr.toolmap.core.search.SearchSource
 import fr.toolmap.core.track.Waypoint
+import fr.toolmap.data.elevation.ElevationCompleter
+import fr.toolmap.data.elevation.ElevationTiles
 import fr.toolmap.data.search.GeocodeFailure
 import fr.toolmap.data.search.GeocodeOutcome
 import fr.toolmap.data.search.Geocoder
@@ -82,7 +84,7 @@ class SearchViewModelTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         db = TrackDatabase.inMemory(RuntimeEnvironment.getApplication())
         repo = TrackRepository(db)
-        vm = SearchViewModel(repo, geocoder, offline)
+        vm = SearchViewModel(repo, geocoder, offline, ElevationCompleter(ElevationTiles { _, _, _ -> null }))
         scope.launch { vm.messages.collect { messages += it } }
     }
 
@@ -212,8 +214,12 @@ class SearchViewModelTest {
     }
 
     @Test
-    fun `a found place is kept as a waypoint with its name and where it is`() {
-        vm.saveAsWaypoint(found)
+    fun `a found place opens a filled waypoint, kept with its name and where it is`() {
+        val prefill = vm.draftFor(found, "Waypoint") { p, n -> "$p $n" }
+        assertEquals("Grand Veymont", prefill.name)
+        assertEquals("Isère", prefill.description)
+        assertNull(prefill.altitude)
+        vm.saveWaypoint(Waypoint(prefill.lat, prefill.lon, name = prefill.name, desc = prefill.description))
         waitFor("waypoint stored") { runBlocking { repo.library.first().waypoints.size } == 1 }
         val waypoint = runBlocking { repo.library.first().waypoints.single() }
         assertEquals("Grand Veymont", waypoint.name)
@@ -222,6 +228,21 @@ class SearchViewModelTest {
         // The message follows the write: the library may show the waypoint before the view model has said so.
         waitFor("message shown") { messages.any { it.resId == R.string.waypoint_saved } }
         assertNull(vm.ui.value.online.firstOrNull())
+    }
+
+    @Test
+    fun `a sentence pasted in the box gives its position, and the waypoint takes its label and the text`() {
+        vm.onQueryChange("Rdv au parking 45.0921, 6.0703 à 8h")
+        val here = vm.ui.value.here.first()
+        assertEquals(45.0921, here.lat, 1e-9)
+        assertEquals("parking", here.inText?.label)
+        val prefill = vm.draftFor(here, "Waypoint") { p, n -> "$p $n" }
+        assertEquals("parking", prefill.name)
+        assertEquals("Rdv au parking 45.0921, 6.0703 à 8h", prefill.description)
+        vm.onQueryChange("45.0921, 6.0703")
+        val typed = vm.draftFor(vm.ui.value.here.first(), "Waypoint") { p, n -> "$p $n" }
+        assertEquals("Waypoint 1", typed.name, "a typed position takes the next numbered name")
+        assertEquals("", typed.description)
     }
 
     private companion object {

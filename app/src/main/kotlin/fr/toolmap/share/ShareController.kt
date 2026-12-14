@@ -164,6 +164,8 @@ data class ShareUi(
     val alerts: List<ShareAlert> = emptyList(),
     /** How the connection to the coordination server is doing; [ServerState.NONE] without a server group. */
     val server: ServerState = ServerState.NONE,
+    /** Since when the server has not answered (P41.9.4); `null` while it answers, and without a server group. */
+    val serverDownSinceMs: Long? = null,
     /** The server new groups are made on: the one chosen in the settings, else the one built into the app. */
     val serverForNewGroups: RelayConfig? = null,
     /** [serverForNewGroups] comes from the build, not from the user. */
@@ -203,6 +205,8 @@ class ShareController(
     private val deviceName: () -> String = { "ToolMap" },
     private val batteryPercent: () -> Int? = { null },
     private val clockMs: () -> Long = System::currentTimeMillis,
+    /** The alert also by SMS to the chosen contacts (P41.9.5); `null`: the group only. */
+    private val smsAlerts: SmsAlertChannel? = null,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
     /** Follows the default network for the server connection (P21.5 f, h); `null` in the tests that need none. */
     private val network: NetworkWatch? = null,
@@ -771,6 +775,7 @@ class ShareController(
     private fun onFix(fix: Fix) {
         val peerFix = toPeerFix(fix)
         lastFix = peerFix
+        if (state.value.ownSos) smsAlerts?.position(peerFix)
         val now = clockMs()
         lastFixAtMs = now
         val cadence = settings.cadence()
@@ -820,6 +825,7 @@ class ShareController(
     fun startSos(text: String) {
         EventLog.event("share.sos.start", "fix" to (lastFix != null))
         node?.startSos(lastFix, text.trim())
+        smsAlerts?.start(text.trim(), lastFix)
         mutableState.update { it.copy(ownSos = true, ownSosAtMs = clockMs()) }
     }
 
@@ -827,6 +833,7 @@ class ShareController(
     fun cancelSos() {
         EventLog.event("share.sos.cancel")
         node?.cancelSos()
+        smsAlerts?.cancel()
         mutableState.update { it.copy(ownSos = false) }
     }
 
@@ -1062,6 +1069,12 @@ class ShareController(
     private fun save() =
         catchExpected("share.store.write", IOException::class) { store.write(ShareState(settings, group)) }
 
+    /** When the server stopped answering: kept while it stays [ServerState.UNREACHABLE], cleared once it is not. */
+    private fun downSince(
+        state: ServerState,
+        was: Long?,
+    ): Long? = if (state == ServerState.UNREACHABLE) was ?: clockMs() else null
+
     private fun startNode(g: GroupRecord) {
         val server = g.server
         EventLog.event(
@@ -1073,7 +1086,11 @@ class ShareController(
         if (server != null && relays != null) {
             val r = relays.create(server, g.groupId, links)
             r.identity = identity(g)
-            r.onState = { state -> mutableState.update { it.copy(server = state) } }
+            r.onState = { state ->
+                mutableState.update {
+                    it.copy(server = state, serverDownSinceMs = downSince(state, it.serverDownSinceMs))
+                }
+            }
             relay = r
             transport = null
             medium = r
@@ -1233,6 +1250,7 @@ class ShareController(
                 settings = settings,
                 onServer = relay != null,
                 server = relay?.state ?: ServerState.NONE,
+                serverDownSinceMs = downSince(relay?.state ?: ServerState.NONE, it.serverDownSinceMs),
                 serverForNewGroups = serverForNewGroups(),
                 serverIsBuiltIn = settings.server == null && serverForNewGroups() != null,
                 myName = displayName(),

@@ -354,7 +354,7 @@ private fun FollowAction(
 
 /** The one action the sheet puts forward, the width of the sheet. */
 @Composable
-private fun PrimaryAction(
+internal fun PrimaryAction(
     icon: ImageVector,
     label: String,
     tonal: Boolean,

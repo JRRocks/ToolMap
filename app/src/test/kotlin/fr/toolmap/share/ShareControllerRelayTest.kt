@@ -168,6 +168,32 @@ class ShareControllerRelayTest {
         }
 
     @Test
+    fun `the card « Serveur injoignable » shows after a minute without the server and goes when it answers`() =
+        runTest {
+            val c = controller()
+            c.load()
+            c.createGroup()
+            val relay = relays.single()
+            relay.report(ServerState.ONLINE)
+            assertNull(c.state.value.serverDownSinceMs)
+            relay.report(ServerState.UNREACHABLE)
+            val since = assertNotNull(c.state.value.serverDownSinceMs)
+            assertEquals(NOW_MS + currentTime, since)
+            // Still unreachable: the time it stopped answering stays.
+            relay.report(ServerState.UNREACHABLE)
+            assertEquals(since, c.state.value.serverDownSinceMs)
+            val sharing = c.state.value.copy(sharing = true)
+            assertNull(serverDownMinutes(sharing, since + SERVER_CARD_AFTER_MS - 1))
+            assertEquals(1L, serverDownMinutes(sharing, since + SERVER_CARD_AFTER_MS))
+            assertEquals(7L, serverDownMinutes(sharing, since + 7 * 60_000L + 30_000L))
+            // Not sharing: the others do not wait for this position.
+            assertNull(serverDownMinutes(sharing.copy(sharing = false), since + 7 * 60_000L))
+            relay.report(ServerState.ONLINE)
+            assertNull(c.state.value.serverDownSinceMs)
+            assertNull(serverDownMinutes(c.state.value.copy(sharing = true), since + 7 * 60_000L))
+        }
+
+    @Test
     fun `an invitation of the server joins the group without an answer`() =
         runTest {
             val c = controller(builtIn = null)

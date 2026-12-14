@@ -1,0 +1,506 @@
+package fr.toolmap.received
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import fr.toolmap.R
+import fr.toolmap.core.geo.FoundPosition
+import fr.toolmap.core.geo.NavTarget
+import fr.toolmap.core.geo.Navigation
+import fr.toolmap.core.geo.ReceivedWords
+import fr.toolmap.core.geo.UnresolvedLink
+import fr.toolmap.core.track.Geodesy
+import fr.toolmap.core.track.Waypoint
+import fr.toolmap.download.DownloadIcons
+import fr.toolmap.draw.RouteIcons
+import fr.toolmap.map.ActionTile
+import fr.toolmap.map.ActionTiles
+import fr.toolmap.map.MenuIcons
+import fr.toolmap.map.PANEL_INSET
+import fr.toolmap.settings.SettingsIcons
+import fr.toolmap.tracks.BearingReading
+import fr.toolmap.tracks.PrimaryAction
+import fr.toolmap.ui.LocalFormats
+import fr.toolmap.ui.theme.AlertDialog
+import fr.toolmap.ui.theme.DropdownMenu
+import fr.toolmap.ui.theme.TextButton
+import fr.toolmap.ui.theme.toolMap
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+/**
+ * What a received text shows over the map (P41.10.5, docs/specs/sans-reseau.md § 2.3): the sheet of one position
+ * (question 1 A, `img/a4-3a.png`, `img/n12-5.png`), the numbered list of several (question 3 A, `img/a4-4a.png`), or
+ * « Aucune position dans ce texte » (`img/a4-4b.png`).
+ */
+@Composable
+fun ReceivedOverlay(
+    received: ReceivedText,
+    /** The position of the user, when known: distance and bearing. */
+    from: Pair<Double, Double>?,
+    terrainElevation: suspend (lat: Double, lon: Double) -> Double?,
+    onSelect: (Int?) -> Unit,
+    onGoTo: (NavTarget) -> Unit,
+    onSave: (WaypointPrefillFromText) -> Unit,
+    onSaveAll: (List<Waypoint>) -> Unit,
+    onCopy: (FoundPosition) -> Unit,
+    onOpenWith: (FoundPosition) -> Unit,
+    onOpenLink: (String) -> Unit,
+    onSearch: (String) -> Unit,
+    onDismiss: () -> Unit,
+    /** The card « Ouvrir par défaut » over the sheet of a position (question 24 B), when it is offered. */
+    banner: (@Composable () -> Unit)? = null,
+    /** The height of the open sheet, in pixels, for the framing of the markers above it. */
+    onSheetHeight: (Int) -> Unit = {},
+) {
+    val positions = received.found.positions
+    val selected = received.selected
+    when {
+        positions.isEmpty() -> {
+            NoPositionDialog(received.text, received.found.unresolved, onOpenLink, onSearch, onDismiss)
+        }
+
+        selected != null && selected in positions.indices -> {
+            val title = positions[selected].label ?: stringResource(R.string.received_title)
+            ReceivedPositionSheet(
+                banner = banner,
+                onSheetHeight = onSheetHeight,
+                text = received.text,
+                position = positions[selected],
+                title = title,
+                from = from,
+                terrainElevation = terrainElevation,
+                onGoTo = onGoTo,
+                onSave = onSave,
+                onCopy = onCopy,
+                onOpenWith = onOpenWith,
+                // From the list, the sheet goes back to it; a single position closes with its marker.
+                onDismiss = if (positions.size > 1) ({ onSelect(null) }) else onDismiss,
+            )
+        }
+
+        else -> {
+            ReceivedListSheet(received, from, onSelect, onSaveAll, onDismiss, onSheetHeight)
+        }
+    }
+}
+
+/**
+ * The sheet, with [banner] over it when there is one (« Ouvrir par défaut », `img/q-ouvrir-defaut-b.png`): the sheet's
+ * window then shows a card above the sheet itself, out of the scrim, and both go together.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SheetWithBanner(
+    banner: (@Composable () -> Unit)?,
+    onDismiss: () -> Unit,
+    onSheetHeight: (Int) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    if (banner == null) {
+        ModalBottomSheet(onDismissRequest = onDismiss, scrimColor = Color.Transparent) {
+            Column(Modifier.onSizeChanged { onSheetHeight(it.height) }) { content() }
+        }
+        return
+    }
+    // The whole sheet under its card, as on `q-ouvrir-defaut-b.png`: never half open. The insets go inside the sheet,
+    // whose window is transparent, so that no gap shows the map under it.
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = Color.Transparent,
+        tonalElevation = 0.dp,
+        shape = RectangleShape,
+        dragHandle = null,
+        scrimColor = Color.Transparent,
+        contentWindowInsets = { WindowInsets(0) },
+    ) {
+        Column(Modifier.onSizeChanged { onSheetHeight(it.height) }) {
+            Box(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp)) { banner() }
+            Surface(
+                shape = BottomSheetDefaults.ExpandedShape,
+                color = BottomSheetDefaults.ContainerColor,
+                tonalElevation = BottomSheetDefaults.Elevation,
+            ) {
+                Column(Modifier.windowInsetsPadding(BottomSheetDefaults.windowInsets)) {
+                    BottomSheetDefaults.DragHandle(Modifier.align(Alignment.CenterHorizontally))
+                    content()
+                }
+            }
+        }
+    }
+}
+
+/** What « Enregistrer comme waypoint » of the sheet fills in « Nouveau waypoint ». */
+data class WaypointPrefillFromText(
+    val lat: Double,
+    val lon: Double,
+    /** The label of the position, or `null` for the next « Waypoint N ». */
+    val name: String?,
+    val description: String,
+    val altitude: Double?,
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ReceivedPositionSheet(
+    text: String,
+    position: FoundPosition,
+    title: String,
+    from: Pair<Double, Double>?,
+    terrainElevation: suspend (lat: Double, lon: Double) -> Double?,
+    onGoTo: (NavTarget) -> Unit,
+    onSave: (WaypointPrefillFromText) -> Unit,
+    onCopy: (FoundPosition) -> Unit,
+    onOpenWith: (FoundPosition) -> Unit,
+    onDismiss: () -> Unit,
+    banner: (@Composable () -> Unit)? = null,
+    onSheetHeight: (Int) -> Unit = {},
+) {
+    val fmt = LocalFormats.current
+    var menu by remember { mutableStateOf(false) }
+    // The altitude of the text, else of the offline relief, without the word « relief » (§ 2.2, point 6).
+    val altitude by produceState(position.altitude, position) {
+        if (position.altitude == null) value = terrainElevation(position.lat, position.lon)
+    }
+    val figures = listOfNotNull(altitude?.let(fmt::elevation), fmt.position(position.lat, position.lon).text)
+    val guide = from?.let { Navigation.guide(it.first, it.second, NavTarget(position.lat, position.lon)) }
+    SheetWithBanner(banner, onDismiss, onSheetHeight) {
+        Column(
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = PANEL_INSET + 4.dp, end = 4.dp, top = 2.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Disc { Icon(Icons.Filled.Place, contentDescription = null, modifier = Modifier.size(22.dp)) }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleLarge,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        figures.joinToString(" · "),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Box {
+                    IconButton(onClick = { menu = true }) {
+                        Icon(
+                            Icons.Filled.MoreVert,
+                            contentDescription = stringResource(R.string.menu),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    // No « Partager » (question 23 A): « Partager ma position » is the one way in.
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.received_open_other)) },
+                            onClick = {
+                                menu = false
+                                onOpenWith(position)
+                            },
+                        )
+                    }
+                }
+            }
+            ReadingChip(text, position)
+            guide?.let { BearingReading(it) } ?: Spacer(Modifier.size(8.dp))
+            PrimaryAction(SettingsIcons.NearMe, stringResource(R.string.tracks_go_to), tonal = false) {
+                onGoTo(NavTarget(position.lat, position.lon, position.label))
+            }
+            ActionTiles {
+                ActionTile(RouteIcons.AddLocationAlt, stringResource(R.string.received_save)) {
+                    onSave(WaypointPrefillFromText(position.lat, position.lon, position.label, text, altitude))
+                }
+                ActionTile(MenuIcons.Copy, stringResource(R.string.position_box_copy)) { onCopy(position) }
+            }
+        }
+    }
+}
+
+/**
+ * Under the title: « relevée à 14:32 · ± 5 m » for a position of a ToolMap page (`img/n12-5.png`), else the received
+ * text in quotes (`img/a4-3a.png`).
+ */
+@Composable
+private fun ReadingChip(
+    text: String,
+    position: FoundPosition,
+) {
+    val fmt = LocalFormats.current
+    val reading =
+        if (position.time == null && position.accuracy == null) {
+            null
+        } else {
+            listOfNotNull(
+                position.time?.let {
+                    // « relevée à 14:32 », or « relevée le 08/12 à 14:32 » when not of today (§ 3.2, « Heures »).
+                    val zone = ZoneId.systemDefault()
+                    val at = Instant.ofEpochSecond(it).atZone(zone)
+                    val clock = at.format(DateTimeFormatter.ofPattern("HH:mm"))
+                    if (at.toLocalDate() == LocalDate.now(zone)) {
+                        stringResource(R.string.received_taken, clock)
+                    } else {
+                        stringResource(
+                            R.string.received_taken_day,
+                            at.format(DateTimeFormatter.ofPattern("dd/MM")),
+                            clock,
+                        )
+                    }
+                },
+                position.accuracy?.let { stringResource(R.string.received_accuracy, fmt.distance(it)) },
+            ).joinToString(" · ")
+        }
+    if (reading != null) {
+        Chip(DownloadIcons.Schedule, reading, Modifier.padding(horizontal = PANEL_INSET + 4.dp))
+    } else {
+        Chip(ReceivedIcons.FormatQuote, oneLine(text), Modifier.padding(horizontal = PANEL_INSET + 4.dp), maxLines = 2)
+    }
+}
+
+@Composable
+private fun Chip(
+    icon: ImageVector,
+    text: String,
+    modifier: Modifier = Modifier,
+    maxLines: Int = 1,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.toolMap.tile,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = maxLines,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** The teal disc of a received position: the icon of its sheet, the numbers of the list. */
+@Composable
+private fun Disc(
+    size: Int = 40,
+    content: @Composable () -> Unit,
+) {
+    Surface(
+        modifier = Modifier.size(size.dp),
+        shape = CircleShape,
+        color = MaterialTheme.toolMap.accent,
+        contentColor = MaterialTheme.toolMap.onAccent,
+    ) {
+        Box(contentAlignment = Alignment.Center) { content() }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ReceivedListSheet(
+    received: ReceivedText,
+    from: Pair<Double, Double>?,
+    onSelect: (Int?) -> Unit,
+    onSaveAll: (List<Waypoint>) -> Unit,
+    onDismiss: () -> Unit,
+    onSheetHeight: (Int) -> Unit,
+) {
+    val fmt = LocalFormats.current
+    val resources = LocalResources.current
+    val positions = received.found.positions
+    // Open in full, as drawn (a4-4a): half open, a short screen hides « Tout enregistrer » under the fold. The map is
+    // dimmed under its markers instead of by a scrim, which would dim them too (ReceivedLayers).
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        scrimColor = Color.Transparent,
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .onSizeChanged { onSheetHeight(it.height) }
+                .navigationBarsPadding()
+                .padding(bottom = 12.dp),
+        ) {
+            Column(Modifier.padding(horizontal = PANEL_INSET + 4.dp)) {
+                Text(
+                    pluralStringResource(R.plurals.received_list_title, positions.size, positions.size),
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                Text(
+                    oneLine(received.text),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.size(8.dp))
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                positions.forEachIndexed { i, p ->
+                    val coordinates = fmt.position(p.lat, p.lon).text
+                    val subtitle =
+                        from?.let {
+                            val d = Geodesy.distance(it.first, it.second, p.lat, p.lon)
+                            stringResource(R.string.received_list_distance, coordinates, fmt.distance(d))
+                        } ?: coordinates
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 64.dp)
+                            .clickable { onSelect(i) }
+                            .padding(horizontal = PANEL_INSET + 4.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Disc { Text((i + 1).toString(), style = MaterialTheme.typography.titleMedium) }
+                        Spacer(Modifier.width(16.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                p.label ?: stringResource(R.string.received_numbered, i + 1),
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                subtitle,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Icon(
+                            RouteIcons.ChevronRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.size(8.dp))
+            PrimaryAction(RouteIcons.AddLocationAlt, stringResource(R.string.received_save_all), tonal = true) {
+                // One waypoint a position, named by its label (question 3 A); the text as description.
+                onSaveAll(
+                    positions.mapIndexed { i, p ->
+                        Waypoint(
+                            lat = p.lat,
+                            lon = p.lon,
+                            ele = p.altitude,
+                            name = p.label ?: resources.getString(R.string.received_numbered, i + 1),
+                            desc = received.text,
+                        )
+                    },
+                )
+            }
+        }
+    }
+}
+
+/**
+ * « Aucune position dans ce texte » (`img/a4-4b.png`): the text in quotes, why a shortened link cannot be read, and what
+ * is left: open the link in the browser, search the words of the text (nothing goes online before « Valider »), close.
+ */
+@Composable
+private fun NoPositionDialog(
+    text: String,
+    unresolved: UnresolvedLink?,
+    onOpenLink: (String) -> Unit,
+    onSearch: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val words = remember(text, unresolved) { ReceivedWords.of(text, unresolved) }
+    val shortLink = unresolved?.takeIf { it.query == null }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.received_none_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                if (text.isNotBlank()) Chip(ReceivedIcons.FormatQuote, text.trim(), maxLines = 4)
+                shortLink?.let {
+                    val app = ReceivedWords.shortLinkApp(it.text)
+                    Text(
+                        if (app != null) {
+                            stringResource(R.string.received_short_link, app)
+                        } else {
+                            stringResource(R.string.received_short_link_any)
+                        },
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Column(horizontalAlignment = Alignment.End) {
+                shortLink?.let {
+                    TextButton(onClick = { onOpenLink(it.text) }) { Text(stringResource(R.string.received_open_link)) }
+                }
+                words?.let {
+                    TextButton(onClick = { onSearch(it) }) { Text(stringResource(R.string.received_search, it)) }
+                }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
+            }
+        },
+    )
+}
+
+/** The text on one line, for a subtitle or a quote. */
+private fun oneLine(text: String): String = text.trim().replace(Regex("""\s+"""), " ")

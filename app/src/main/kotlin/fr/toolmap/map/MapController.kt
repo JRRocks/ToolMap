@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import fr.toolmap.BuildConfig
 import fr.toolmap.core.download.ZoneShape
+import fr.toolmap.core.geo.MapShift
 import fr.toolmap.core.geo.ScaleBar
 import fr.toolmap.core.geo.ZoomMapping
 import fr.toolmap.core.layers.AppliedLayer
@@ -142,6 +143,7 @@ class MapController(
     private var grid: Pair<String, String>? = null
     private var watches: String? = null
     private var riskLabels: String? = null
+    private var received: String? = null
     private var sketches: String? = null
 
     /** True once the style is loaded and layers can be synchronised. */
@@ -473,6 +475,13 @@ class MapController(
         catchReported("map.overlay.risk_labels") { RiskLabelLayers.show(s, geoJson) }
     }
 
+    /** The provisional markers of a received position (P41.10), as [ReceivedLayers.geoJson]. */
+    fun showReceived(geoJson: String) {
+        received = geoJson
+        val s = style ?: return
+        catchReported("map.overlay.received") { ReceivedLayers.show(s, geoJson) }
+    }
+
     /** The coordinate grid as GeoJSON lines, and its names as points; applied as soon as the style exists. */
     fun showGrid(
         geoJson: String,
@@ -546,6 +555,43 @@ class MapController(
     }
 
     /**
+     * Frames a box between [top] and [bottom] pixels of the view (the boxes above, a sheet below), without leaving a
+     * padding on the camera: the zoom that fits the box in that room, then the camera target moved so that the box sits
+     * in its middle (received positions, a4-4a). The camera keeps its bearing.
+     */
+    fun fitBoundsBetween(
+        south: Double,
+        west: Double,
+        north: Double,
+        east: Double,
+        top: Int,
+        bottom: Int,
+    ) {
+        val m = map ?: return
+        val density = appContext.resources.displayMetrics.density
+        val pad = (FIT_PADDING_DP * density).toInt()
+        val bounds = LatLngBounds.Builder().include(LatLng(south, west)).include(LatLng(north, east)).build()
+        val zoom =
+            m.getCameraForLatLngBounds(bounds, intArrayOf(pad, top + pad, pad, bottom + pad))?.zoom ?: return
+        val bearing = m.cameraPosition.bearing
+        val target =
+            MapShift.down(
+                (south + north) / 2,
+                (west + east) / 2,
+                zoom,
+                (bottom - top) / 2.0 / density,
+                bearing,
+            )
+        m.animateCamera(
+            CameraUpdateFactory.newCameraPosition(
+                CameraPosition.Builder().target(
+                    LatLng(target.first, target.second),
+                ).zoom(zoom).bearing(bearing).build(),
+            ),
+        )
+    }
+
+    /**
      * Frames a box in the part of the map left between [top] and [bottom] pixels of the view (the boxes above, a panel
      * below): the band of « Télécharger autour » over « Enregistrer une zone » (P30.2).
      */
@@ -583,6 +629,7 @@ class MapController(
         catchReported("map.install.measure") { MeasureLayers.install(s) }
         catchReported("map.install.grid") { GridLayers.install(s) }
         catchReported("map.install.watches") { AlertLayers.install(s) }
+        catchReported("map.install.received") { ReceivedLayers.install(s) }
         tracks?.let(::showTracks)
         showCursor(cursor)
         edit?.let { drawEdit(s, it, keepLine = false) }
@@ -594,6 +641,7 @@ class MapController(
         TrailLayers.install(s)
         TrailLayers.show(s, trail)
         watches?.let(::showWatches)
+        received?.let(::showReceived)
         m.addOnMapClickListener { point ->
             val drawing = onDrawTap
             if (drawing != null) {
@@ -901,6 +949,13 @@ class MapController(
     fun lastPosition(): Pair<Double, Double>? {
         if (!locationOn || !locationActivated) return null
         return map?.locationComponent?.lastKnownLocation?.let { it.latitude to it.longitude }
+    }
+
+    /** The last fix of the marker while the real-time position is on (accuracy, time), or null (P41.9.3). */
+    @SuppressLint("MissingPermission")
+    fun lastLocation(): android.location.Location? {
+        if (!locationOn || !locationActivated) return null
+        return map?.locationComponent?.lastKnownLocation
     }
 
     /**

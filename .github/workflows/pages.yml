@@ -1,0 +1,49 @@
+# The page of the SMS link (P41.9.2, docs/specs/sans-reseau.md § 3.3): pages/ alone, never docs/, published by GitHub
+# Pages at https://jrrocks.github.io/ToolMap/p. GitHub Pages must be turned on once in the settings of the repository
+# (Settings ▸ Pages ▸ Source « GitHub Actions »). The page is tested first, without network (tools/pages/page-test.cjs).
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["pages/**", "tools/pages/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      # A private design branch publishes nothing (ADR-124): its page is tested, never deployed.
+      - id: guard
+        run: |
+          if [ -e .conception-privee ]; then echo "publish=no" >> "$GITHUB_OUTPUT"; else echo "publish=yes" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test the page
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+          node tools/pages/page-test.cjs pages-check
+      - uses: actions/configure-pages@v5
+        if: steps.guard.outputs.publish == 'yes'
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.guard.outputs.publish == 'yes'
+        with:
+          path: pages
+      - id: deployment
+        if: steps.guard.outputs.publish == 'yes'
+        uses: actions/deploy-pages@v4

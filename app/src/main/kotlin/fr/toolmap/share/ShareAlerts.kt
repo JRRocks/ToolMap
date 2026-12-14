@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.location.LocationManagerCompat
 import fr.toolmap.R
 import fr.toolmap.core.problem.catchExpected
+import fr.toolmap.maps.MapsIcons
 import fr.toolmap.ui.theme.AlertDialog
 import fr.toolmap.ui.theme.Button
 import fr.toolmap.ui.theme.TextButton
@@ -183,6 +184,43 @@ fun ShareAlertCards(
     }
 }
 
+/**
+ * The minutes the coordination server has not answered for, once it is [SERVER_CARD_AFTER_MS] and while this device
+ * shares its position on a server group (P41.9.4, question 18 A); `null`: no card.
+ */
+fun serverDownMinutes(
+    ui: ShareUi,
+    nowMs: Long,
+): Long? {
+    val since = ui.serverDownSinceMs ?: return null
+    val down = nowMs - since
+    return if (ui.onServer && ui.sharing && down >= SERVER_CARD_AFTER_MS) down / MS_PER_MINUTE else null
+}
+
+/**
+ * « Serveur injoignable depuis 7 min » (`docs/previews/p41-sans-reseau/img/n12-7e.png`): first of the alert cards,
+ * amber, without a button; its text says where the position goes by SMS.
+ */
+@Composable
+fun ServerDownCard(minutes: Long) {
+    val colors = alertColors(now = false)
+    Card(
+        colors = CardDefaults.cardColors(containerColor = colors.container, contentColor = colors.content),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(MapsIcons.CloudOff, contentDescription = null, modifier = Modifier.size(24.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    stringResource(R.string.share_alert_server_title, minutes.toInt()),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(stringResource(R.string.share_alert_server_text), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
 /** Shown as the sharing starts when [alerts] may cut it; the sharing goes on whatever the answer. */
 @Composable
 fun ShareStartAlertDialog(
@@ -236,6 +274,10 @@ internal fun alertColors(now: Boolean): AlertColors {
 }
 
 private const val HALF = 0.5f
+
+/** A server silent for less long may be a change of network: no card yet. */
+const val SERVER_CARD_AFTER_MS = 60_000L
+private const val MS_PER_MINUTE = 60_000L
 private const val AMBER_BG = 0xFFFDF0D5
 private const val AMBER_TEXT = 0xFF5C4100
 private const val AMBER_BUTTON = 0xFF7A5600

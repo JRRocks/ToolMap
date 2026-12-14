@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -58,7 +59,11 @@ import androidx.compose.ui.unit.dp
 import fr.toolmap.R
 import fr.toolmap.core.p2p.MeshNode
 import fr.toolmap.core.p2p.PeerFix
+import fr.toolmap.core.sms.SmsAlertCancel
+import fr.toolmap.core.sms.SmsAlertLine
 import fr.toolmap.core.track.Geodesy
+import fr.toolmap.smsshare.SmsShareIcons
+import fr.toolmap.smsshare.namesList
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.theme.AlertDialog
 import fr.toolmap.ui.theme.OutlinedButton
@@ -101,6 +106,7 @@ internal fun SendAlertLine(onOpen: () -> Unit) {
 internal fun AlertSendSheet(
     onSend: (String) -> Unit,
     onClose: () -> Unit,
+    smsTo: List<String> = emptyList(),
 ) {
     var text by rememberSaveable { mutableStateOf("") }
     ModalBottomSheet(onDismissRequest = onClose) {
@@ -124,6 +130,23 @@ internal fun AlertSendSheet(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            // P41.9.5 (n12-8c): the setting « Alerte au groupe aussi par SMS » is on.
+            if (smsTo.isNotEmpty()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        SmsShareIcons.Sms,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        stringResource(R.string.sms_alert_sheet, namesList(smsTo)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             HoldToSend(onSend = { onSend(text) }, modifier = Modifier.padding(top = 8.dp))
             TextButton(
                 onClick = onClose,
@@ -204,6 +227,8 @@ internal fun OwnAlertCard(
     sinceMs: Long,
     myName: String,
     onCancel: () -> Unit,
+    smsLine: SmsAlertLine? = null,
+    smsCancel: () -> SmsAlertCancel? = { null },
 ) {
     var confirm by remember { mutableStateOf(false) }
     val now = tickingNow()
@@ -260,6 +285,13 @@ internal fun OwnAlertCard(
                         color = MaterialTheme.colorScheme.onErrorContainer,
                     )
                 }
+                smsLine?.let {
+                    Text(
+                        smsLineText(it, time),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                }
             }
         }
         OutlinedButton(
@@ -273,10 +305,21 @@ internal fun OwnAlertCard(
         ) { Text(stringResource(R.string.group_alert_cancel)) }
     }
     if (confirm) {
+        val sms = remember { smsCancel() }
         AlertDialog(
             onDismissRequest = { confirm = false },
             title = { Text(stringResource(R.string.group_alert_cancel_title)) },
-            text = { Text(stringResource(R.string.group_alert_cancel_text, myName)) },
+            text = {
+                Text(
+                    listOfNotNull(
+                        stringResource(R.string.group_alert_cancel_text, myName),
+                        sms?.let {
+                            smsCancelText(it)
+                        },
+                    )
+                        .joinToString(" "),
+                )
+            },
             confirmButton = {
                 TextButton(onClick = {
                     confirm = false
@@ -288,6 +331,49 @@ internal fun OwnAlertCard(
             },
         )
     }
+}
+
+/** What the card of the alert says of the SMS (P41.9.5, `img/n12-8e*.png`, `img/n12-8f.png`). */
+@Composable
+private fun smsLineText(
+    line: SmsAlertLine,
+    time: DateTimeFormatter,
+): String =
+    when (line) {
+        is SmsAlertLine.Sent -> {
+            stringResource(R.string.sms_alert_line_sent, namesList(line.names))
+        }
+
+        is SmsAlertLine.PositionSent -> {
+            stringResource(
+                R.string.sms_alert_line_position,
+                time.format(Instant.ofEpochMilli(line.atMs).atZone(ZoneId.systemDefault())),
+            )
+        }
+
+        SmsAlertLine.WaitingNetwork -> {
+            stringResource(R.string.sms_alert_line_waiting)
+        }
+
+        is SmsAlertLine.Failed -> {
+            stringResource(R.string.sms_alert_line_failed, namesList(line.names))
+        }
+    }
+
+/** The sentence of « Annuler l'alerte ? » on the SMS (`img/n12-8f.png`, `img/n12-8f-attente.png`, `-echec.png`). */
+@Composable
+private fun smsCancelText(cancel: SmsAlertCancel): String? {
+    val end =
+        cancel.endTo.takeIf { it.isNotEmpty() }?.let {
+            pluralStringResource(R.plurals.sms_alert_cancel_end, it.size, namesList(it))
+        }
+    val notSent =
+        when {
+            cancel.notSent.isEmpty() -> null
+            cancel.endTo.isEmpty() -> stringResource(R.string.sms_alert_cancel_none)
+            else -> stringResource(R.string.sms_alert_cancel_some, namesList(cancel.notSent))
+        }
+    return listOfNotNull(end, notSent).joinToString(" ").ifEmpty { null }
 }
 
 /**

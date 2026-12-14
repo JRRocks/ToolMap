@@ -36,9 +36,10 @@ class CenterPointTest {
         rule.onNodeWithText("Mesurer depuis ici").performClick()
         rule.onNodeWithText("Soleil et vue d'ici").performClick()
         rule.onNodeWithText("Copier").performClick()
-        rule.onNodeWithText("Partager").performClick()
+        // No « Partager » since P41.9.3 (question 23 A): « Partager ma position » is the one way in.
+        rule.onNodeWithText("Partager").assertDoesNotExist()
         rule.onNodeWithText("Ouvrir avec").performClick()
-        assertEquals(listOf("target", "waypoint", "measure", "relief", "copy", "share", "open"), commands)
+        assertEquals(listOf("target", "waypoint", "measure", "relief", "copy", "open"), commands)
     }
 
     @Test
@@ -128,7 +129,6 @@ class CenterPointTest {
                             commands += "copy"
                             copied += it
                         },
-                        onShare = { commands += "share" },
                         onOpenWith = { commands += "open" },
                     )
                 },

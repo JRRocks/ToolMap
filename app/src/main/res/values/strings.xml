@@ -1243,6 +1243,8 @@
   <string name="share_alert_battery_text">Android peut arrêter le partage en arrière-plan. Choisissez « Sans restriction ».</string>
   <string name="share_alert_battery_action">Mettre sans restriction</string>
   <string name="share_alert_battery_item">batterie de ToolMap optimisée : Android peut arrêter le partage</string>
+  <string name="share_alert_server_title">Serveur injoignable depuis %1$d min</string>
+  <string name="share_alert_server_text">Les autres membres ne reçoivent plus votre position. Pour l\'envoyer par SMS : touchez les coordonnées en haut à gauche de la carte.</string>
   <string name="share_alert_battery_line">Batterie de ToolMap optimisée : Android peut arrêter le partage</string>
   <string name="share_alert_dialog_title">Le partage risque de s\'arrêter</string>
   <string name="share_alert_dialog_lead_one">Un réglage du téléphone peut couper votre position :</string>
@@ -1627,6 +1629,9 @@
   <string name="search_offline">Mode hors ligne : la recherche en ligne n\'est pas envoyée. Seuls mes éléments et les coordonnées sont cherchés.</string>
   <string name="search_none">Aucun résultat.</string>
   <string name="search_kind_position">Position</string>
+  <!-- P41.10.3: a position found in a sentence pasted in the box, with the word before it (« parking »). -->
+  <string name="search_kind_in_text">Dans le texte</string>
+  <string name="search_kind_in_text_label">Dans le texte : %1$s</string>
   <string name="search_kind_track">Trace</string>
   <string name="search_kind_route">Itinéraire</string>
   <string name="search_kind_waypoint">Waypoint</string>
@@ -1634,7 +1639,7 @@
   <string name="search_actions">Actions</string>
   <string name="search_action_show">Voir sur la carte</string>
   <string name="search_action_go">Aller vers</string>
-  <string name="search_action_save">Enregistrer comme waypoint</string>
+  <string name="search_action_save">Enregistrer comme waypoint…</string>
   <string name="search_service_ign">IGN Géoplateforme</string>
   <string name="search_service_osm">OpenStreetMap</string>
   <string name="search_failure_network">%1$s : pas de réponse (réseau ?).</string>
@@ -2514,7 +2519,7 @@
   <!-- F6 : menu de la boîte Position (aperçu validé le 2026-10-20) -->
   <string name="position_box_menu">Ouvrir le menu de la position</string>
   <string name="position_box_copy">Copier les coordonnées</string>
-  <string name="position_box_share">Partager cette position</string>
+  <string name="position_box_share">Partager ma position</string>
   <string name="position_box_next_format">Format suivant</string>
   <string name="position_box_format_step">%1$s ▸ %2$s</string>
   <string name="position_off">Désactivée</string>
@@ -3156,4 +3161,104 @@
   <string name="relief_line_aim">Viser B ici</string>
   <string name="relief_line_swap">Échanger A et B</string>
   <string name="relief_line_hint">Visez B avec la croix, puis « Viser B ici ».</string>
+  <!-- P41.10: a position received from another app (docs/specs/sans-reseau.md § 2.3) -->
+  <string name="received_share_label">Voir la position</string>
+  <string name="received_process_label">Voir dans ToolMap</string>
+  <string name="received_title">Position reçue</string>
+  <string name="received_taken">relevée à %1$s</string>
+  <string name="received_taken_day">relevée le %1$s à %2$s</string>
+  <string name="received_accuracy">± %1$s</string>
+  <string name="received_open_other">Ouvrir avec une autre application</string>
+  <string name="received_save">Enregistrer comme waypoint</string>
+  <plurals name="received_list_title">
+    <item quantity="one">%1$d position dans ce texte</item>
+    <item quantity="many">%1$d positions dans ce texte</item>
+    <item quantity="other">%1$d positions dans ce texte</item>
+  </plurals>
+  <string name="received_list_distance">%1$s · à %2$s</string>
+  <string name="received_numbered">Position %1$d</string>
+  <string name="received_save_all">Tout enregistrer</string>
+  <plurals name="received_saved_all">
+    <item quantity="one">%1$d waypoint enregistré.</item>
+    <item quantity="many">%1$d waypoints enregistrés.</item>
+    <item quantity="other">%1$d waypoints enregistrés.</item>
+  </plurals>
+  <string name="received_none_title">Aucune position dans ce texte</string>
+  <string name="received_short_link">Ce lien de %1$s est raccourci : il ne contient pas la position. Il faut Internet pour l\'ouvrir.</string>
+  <string name="received_short_link_any">Ce lien est raccourci : il ne contient pas la position. Il faut Internet pour l\'ouvrir.</string>
+  <string name="received_open_link">Ouvrir le lien</string>
+  <string name="received_search">Chercher « %1$s »</string>
+  <!-- P41.9.3: « Partager ma position » (docs/specs/sans-reseau.md § 3.2) -->
+  <string name="sms_share_title">Partager ma position</string>
+  <string name="sms_share_message">Message</string>
+  <string name="sms_share_link_hint">Position, altitude, précision et heure sont dans le lien : le destinataire le touche pour les voir.</string>
+  <plurals name="sms_share_length">
+    <item quantity="one">%1$d caractère</item>
+    <item quantity="many">%1$d caractères</item>
+    <item quantity="other">%1$d caractères</item>
+  </plurals>
+  <plurals name="sms_share_count">
+    <item quantity="one">%1$d SMS</item>
+    <item quantity="many">%1$d SMS</item>
+    <item quantity="other">%1$d SMS</item>
+  </plurals>
+  <string name="sms_share_to">Envoyer par SMS à</string>
+  <string name="received_default_title">Ouvrir ces liens directement dans ToolMap</string>
+  <string name="received_default_text">Les liens de position par SMS passent par le navigateur. Android peut les ouvrir ici : « Ajouter un lien » dans les réglages.</string>
+  <string name="received_default_later">Plus tard</string>
+  <string name="received_default_settings">Réglages</string>
+  <string name="sms_alert_section">Sans réseau</string>
+  <string name="sms_alert_title">Alerte au groupe aussi par SMS</string>
+  <string name="sms_alert_summary_off">Désactivé</string>
+  <string name="sms_alert_summary_on">À %1$s</string>
+  <string name="sms_alert_and">et</string>
+  <string name="sms_alert_text">Quand vous envoyez une alerte au groupe, ToolMap envoie aussi lui-même un SMS aux contacts choisis, tout de suite, même si le serveur répond.</string>
+  <string name="sms_alert_switch">Envoyer aussi l\'alerte par SMS</string>
+  <string name="sms_alert_need_contact">Choisissez au moins un contact</string>
+  <string name="sms_alert_to">Envoyer à</string>
+  <string name="sms_alert_example">Le SMS, par exemple</string>
+  <string name="sms_alert_example_message">votre message</string>
+  <string name="sms_alert_cost">Par contact : 1 SMS pour l\'alerte (2 si le message est long), 1 par nouvelle position si vous bougez (au plus toutes les 15 min), 1 pour la fin. Coût selon votre forfait.</string>
+  <string name="sms_alert_ask_title">Alerte aussi par SMS</string>
+  <string name="sms_alert_ask_text">Quand vous enverrez une alerte au groupe, ToolMap enverra lui-même un SMS à %1$s, sans ouvrir l\'application SMS : votre position et votre message, puis votre position si vous bougez, et la fin de l\'alerte.</string>
+  <string name="sms_alert_ask_note">Aucun autre SMS ne part tout seul. Les SMS envoyés restent visibles dans votre application SMS. Android va vous demander l\'autorisation « SMS ».</string>
+  <string name="sms_alert_later">Plus tard</string>
+  <string name="sms_alert_continue">Continuer</string>
+  <string name="sms_alert_blocked_title">Android a bloqué l\'autorisation</string>
+  <string name="sms_alert_blocked_text">ToolMap ne vient pas d\'une boutique d\'applications : Android demande de lever d\'abord cette protection.</string>
+  <string name="sms_alert_blocked_step1">« Ouvrir les infos » ci-dessous</string>
+  <string name="sms_alert_blocked_step2">⋮  en haut à droite ▸\u0020</string>
+  <string name="sms_alert_blocked_step2_bold">Autoriser les paramètres restreints</string>
+  <string name="sms_alert_blocked_step3">Autorisations ▸ SMS ▸\u0020</string>
+  <string name="sms_alert_blocked_step3_bold">Autoriser</string>
+  <string name="sms_alert_refused_title">Autorisation SMS refusée</string>
+  <string name="sms_alert_refused_text">Android ne la demande plus après deux refus. Pour l\'accorder :</string>
+  <string name="sms_alert_refused_note">Sans elle, l\'alerte part au groupe seulement ; « Partager ma position » marche toujours.</string>
+  <string name="sms_alert_blocked_note">Sur certains téléphones, le menu ⋮ n\'a pas cette ligne : l\'alerte part alors au groupe seulement ; « Partager ma position » marche toujours.</string>
+  <string name="sms_alert_open_info">Ouvrir les infos</string>
+  <string name="sms_alert_sheet">Aussi par SMS à %1$s</string>
+  <string name="sms_alert_line_sent">SMS envoyé à %1$s</string>
+  <string name="sms_alert_line_position">Position envoyée par SMS à %1$s</string>
+  <string name="sms_alert_line_waiting">SMS en attente du réseau mobile</string>
+  <string name="sms_alert_line_failed">SMS non envoyé à %1$s · nouvel essai</string>
+  <plurals name="sms_alert_cancel_end">
+    <item quantity="one">%1$s recevra « Alerte ToolMap levée. » par SMS.</item>
+    <item quantity="many">%1$s recevront « Alerte ToolMap levée. » par SMS.</item>
+    <item quantity="other">%1$s recevront « Alerte ToolMap levée. » par SMS.</item>
+  </plurals>
+  <string name="sms_alert_cancel_none">Le SMS de l\'alerte n\'est pas encore parti : il ne partira pas.</string>
+  <string name="sms_alert_cancel_some">Le SMS de l\'alerte à %1$s n\'est pas encore parti : il ne partira pas.</string>
+  <string name="sms_share_pick">Choisir dans les contacts</string>
+  <string name="sms_share_open_sms">Ouvrir l\'application SMS</string>
+  <string name="sms_share_send_last">Envoyer la dernière position connue (%1$s)</string>
+  <string name="sms_share_cost">Coût d\'un SMS selon votre forfait (souvent compris, sauf à l\'étranger).</string>
+  <string name="sms_share_other_app">Autre application</string>
+  <string name="sms_share_waiting">Position en attente…</string>
+  <string name="sms_share_location_off">Position désactivée</string>
+  <string name="sms_share_enable">Activer la position</string>
+  <string name="sms_share_age_seconds">il y a %1$d s</string>
+  <string name="sms_share_age_minutes">il y a %1$d min</string>
+  <string name="sms_share_sent_today">ouvert dans Messages aujourd\'hui</string>
+  <string name="sms_share_sent_yesterday">ouvert dans Messages hier</string>
+  <string name="sms_share_sent_day">ouvert dans Messages le %1$s</string>
 </resources>

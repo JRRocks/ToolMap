@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -71,7 +70,6 @@ fun CenterQuickMenu(
     /** « Soleil et vue d'ici » (P41.4.5, question 1 b): the tool on this point. */
     onRelief: () -> Unit,
     onCopy: (String) -> Unit,
-    onShare: (String) -> Unit,
     onOpenWith: () -> Unit,
 ) {
     val fmt = LocalFormats.current
@@ -164,7 +162,6 @@ fun CenterQuickMenu(
                 HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
                     PointIcon(MenuIcons.Copy, stringResource(R.string.point_copy)) { onCopy(coordinates) }
-                    PointIcon(Icons.Filled.Share, stringResource(R.string.point_share_short)) { onShare(coordinates) }
                     PointIcon(MenuIcons.OpenWith, stringResource(R.string.point_open_with), onOpenWith)
                 }
             }

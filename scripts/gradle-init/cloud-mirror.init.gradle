@@ -17,3 +17,13 @@ beforeSettings { settings ->
     redirect(settings.pluginManagement.repositories)
     redirect(settings.dependencyResolutionManagement.repositories)
 }
+
+// Robolectric fetches its Android jars itself, outside Gradle and its repositories (ADR-013), from repo1.maven.org:
+// on 2026-12-13, with every CI cache evicted, a 429 there failed the test classes of :data before they ran. The same
+// mirror serves them.
+allprojects {
+    tasks.withType(Test).configureEach {
+        systemProperty 'robolectric.dependency.repo.url', mirror
+        systemProperty 'robolectric.dependency.repo.id', 'google-maven-central'
+    }
+}

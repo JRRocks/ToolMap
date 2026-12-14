@@ -58,7 +58,6 @@ class CenterQuickMenuRenderTest {
                         onMeasure = {},
                         onRelief = {},
                         onCopy = {},
-                        onShare = {},
                         onOpenWith = {},
                     )
                 }

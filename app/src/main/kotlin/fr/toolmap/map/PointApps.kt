@@ -1,13 +1,17 @@
 package fr.toolmap.map
 
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Parcelable
 import android.widget.Toast
+import fr.toolmap.MainActivity
 import fr.toolmap.core.geo.PointLinks
 import fr.toolmap.core.geo.PointTarget
+import fr.toolmap.core.problem.Problems
 
 /** An app that can open a position, offered as the default of « Ouvrir avec » in the settings (ADR-044). */
 data class PointApp(
@@ -51,11 +55,17 @@ fun openPoint(
     }
     val generic = pointIntent(null, lat, lon)
     val waze = pointIntent(PointLinks.WAZE_PACKAGE, lat, lon).takeIf { it.resolveActivity(pm) != null }
-    if (generic.resolveActivity(pm) == null && waze == null) {
+    val others =
+        pm.queryIntentActivities(generic, PackageManager.MATCH_DEFAULT_ONLY).any {
+            it.activityInfo.packageName != context.packageName
+        }
+    if (!others && waze == null) {
         Toast.makeText(context, noAppMessage, Toast.LENGTH_LONG).show()
         return
     }
     val chooser = Intent.createChooser(generic, chooserTitle)
+    // ToolMap opens `geo:` links itself since P41.10.4: it is not among the « other » apps.
+    chooser.putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(context, MainActivity::class.java)))
     if (waze != null) chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf<Parcelable>(waze))
     context.startActivity(chooser)
 }
@@ -68,4 +78,17 @@ private fun pointIntent(
 ): Intent {
     val target: PointTarget = PointLinks.target(app, lat, lon)
     return Intent(Intent.ACTION_VIEW, Uri.parse(target.uri)).apply { target.packageName?.let { setPackage(it) } }
+}
+
+/** « Ouvrir le lien » of a shortened map link (P41.10.5): the browser or the app of the link resolves it, online. */
+fun openLink(
+    context: Context,
+    link: String,
+) {
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (e: ActivityNotFoundException) {
+        // No browser on the phone: nothing opens (never the link in the log: it is private).
+        Problems.expected("intent.position.link", e)
+    }
 }
