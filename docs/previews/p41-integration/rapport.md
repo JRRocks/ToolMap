@@ -45,17 +45,18 @@ d'essai ».
 
 ## 2. Pour l'installer (session maître)
 
-- APK : l'APK de debug du run vert 663 (artefact `toolmap-debug-apk` n° 16781571412,
-  `https://github.com/JRRocks/ToolMap/actions/runs/49326756616/artifacts/16781571412`, connecté à GitHub ; zip qui
-  contient `ToolMap-debug-0.4.1201.apk`), identifiant `fr.toolmap`, numéro de build 401201, signé par la CI avec la clé
+- APK : l'APK de debug du run vert 669 (artefact `toolmap-debug-apk` n° 16798108525,
+  `https://github.com/JRRocks/ToolMap/actions/runs/49360951121/artifacts/16798108525`, connecté à GitHub ; zip qui
+  contient `ToolMap-debug-0.4.1203.apk`), identifiant `fr.toolmap`, numéro de build 401203, signé par la CI avec la clé
   de publication (`app/build.gradle.kts`, type `debug`, ADR-047 ; étape « Show the signer of the APKs » du run,
-  « CN=ToolMap ») : il s'installe par-dessus la 0.4.292 du téléphone, et par-dessus la 0.4.1200, données gardées.
-  Aucune release : le marqueur `.conception-privee` est gardé à la racine, la CI ne publie rien. (L'artefact de la
-  0.4.1200, run 652, a été effacé par les runs suivants.)
+  « CN=ToolMap ») : il s'installe par-dessus la 0.4.292 du téléphone, et par-dessus les 0.4.1200 et 0.4.1201, données
+  gardées. Aucune release : le marqueur `.conception-privee` est gardé à la racine, la CI ne publie rien. (Les
+  artefacts des runs 652 et 663, 0.4.1200 et 0.4.1201, ont été effacés par les runs suivants ; la 0.4.1202 n'a pas eu
+  de run à elle, § 6.)
 - L'étape « Delete old artifacts » de chaque run de la CI, toutes branches, efface les artefacts `toolmap-debug-apk`,
   `reports` et `emulator-check` des autres runs du dépôt (seul le dernier reste, `docs/specs/release.md` § 1) : le run
   653 de la couverture, en cours quand ce rapport est écrit, effacera celui du run 652 en arrivant à cette étape. Le
-  télécharger tout de suite ; sinon, le repli du point suivant. Il en va de même de celui du run 663 au prochain run
+  télécharger tout de suite ; sinon, le repli du point suivant. Il en va de même de celui du run 669 au prochain run
   d'une autre branche.
 - Le repli de `tools/emulator/branch-check.sh` (compiler la branche dans un `git worktree` du poste) bute sur le
   fichier au nom invalide sous Windows du § 5.1, tant qu'il est dans la branche des photos des waypoints.
@@ -381,4 +382,18 @@ Version 0.4.1203 (fusion de `7288c5b7` de l'interface, boutons pleins de la sort
   `EngineParityTest` 16 (moteur natif inchangé) ; aucun échec ; lint vert ; APK `ToolMap-debug-0.4.1203.apk`.
 - `CI=true ./gradlew help` : vert.
 
-Code prêt pour l'essai : version 0.4.1201, commit a9d1b8f6, run « CI » n° 663 vert (contrôle sur émulateur compris).
+Version 0.4.1203 sur GitHub :
+
+- Le run « CI » n° 667 (49355467670) de `7288c5b7` (interface) était vert avant la fusion poussée (18:29 UTC).
+- Commits `a4511496` (0.4.1202), `f55d72c2` (fusion de `7288c5b7`) et `e62db371` (0.4.1203) poussés sur
+  `claude/determined-bell-eysbyw` ; run « CI » n° 669 (49360951121) **vert** : style, lint, tests (dont
+  `WindowWrappersTest` de l'interface et `SeasonCalendarRedNightTest`), APK de debug et de release signés
+  « CN=ToolMap, OU=JRRocks », puis contrôle sur émulateur (API 34, `tools/emulator/smoke.sh`) de l'APK de release
+  puis de debug : démarrés devant, sans plantage ni ANR, moteur natif aux commandes (`abi=4`, x86_64) ; textes à
+  l'écran : carte, barre du bas, accueil du tuto guidé (« Bienvenue dans ToolMap »), écrans du partage ; moteur mesuré
+  contre le code Kotlin ; « OK: 101 screens of the « Opération » mode » ; « OK: 17 screens of the barometer taken in
+  barometer/, the alert checked (0 warnings) ». Aucune release publiée (« publish: skipped », `.conception-privee`).
+  Le calendrier de la saison et les boutons pleins de la sortie et des photos ne paraissent pas dans ce contrôle (mode
+  nuit éteint, écrans non ouverts) : leur essai à l'écran revient à `branch-check.sh`.
+
+Code prêt pour l'essai : version 0.4.1203, commit e62db371, run « CI » n° 669 vert (contrôle sur émulateur compris).
