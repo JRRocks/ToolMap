@@ -1883,3 +1883,17 @@ pas de ligne (quatre lignes au plus par date) ; si une place se libère : « �
 quiétude, à activer dans « Zones affichées » ».
 
 Code prêt pour l'essai : P41.12.5 (antennes à partir du zoom 13 et leur fiche) (`f13a8a14`, CI de `c4014b05`)
+
+### 21.15 — 2026-12-14 : bouton de l'opérateur (essai de `c4014b05`)
+
+**Ce qui marche** : le bouton de l'opérateur du panneau « Réseau affiché » suit l'aperçu 04-reseau-affiche. Le
+libellé est noir et en demi-gras (avant : gris, graisse normale) et le bord est net (avant : très clair). Les trois
+écarts de la fiche d'antenne (§ 21.14) restent en l'état en attendant la réponse de l'utilisateur.
+
+**Comment c'est vérifié** : `NetworkSettingsPanelTest`, rendu `img/code-04-reseau-affiche.png` refait,
+`./gradlew check assembleDebug` vert, CI verte, émulateur compris (run 49355330590).
+
+**À l'essai sur l'émulateur** : Cartes ▸ calque « Réseau mobile » ▸ fiche ▸ « Réseau affiché », bouton sous
+« Opérateur ».
+
+Code prêt pour l'essai : P41.12.5 (bouton de l'opérateur) (`735bf084`)
