@@ -13,6 +13,7 @@ import okhttp3.Request
 import okhttp3.Response
 import java.io.IOException
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 
@@ -36,6 +37,9 @@ class AntennaFiles(
 
     /** Goes up each time a new file is in place: the layer redraws, the sheet reads its date again. */
     val version: StateFlow<Long> = changes.asStateFlow()
+
+    /** The date of the file of the ANFR on the device, or `null` before the first download. */
+    fun fileDate(): LocalDate? = store().fileDate()
 
     /** Downloads the file when it is missing or due; returns true when a new one is in place. */
     @Synchronized

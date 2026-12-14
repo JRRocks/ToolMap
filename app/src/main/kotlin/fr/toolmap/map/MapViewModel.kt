@@ -20,10 +20,12 @@ import fr.toolmap.core.layers.Season
 import fr.toolmap.core.layers.Workspace
 import fr.toolmap.core.layers.Workspaces
 import fr.toolmap.core.maps.MapCatalog
+import fr.toolmap.core.network.CoverageScan
 import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.core.quiet.QuietLook
 import fr.toolmap.core.quiet.QuietZone
+import fr.toolmap.core.relief.ReliefMath
 import fr.toolmap.core.settings.AppSettings
 import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.state.CameraState
@@ -31,6 +33,8 @@ import fr.toolmap.core.state.WorkState
 import fr.toolmap.core.tiles.ScalingPolicy
 import fr.toolmap.core.zone.ZoneCondition
 import fr.toolmap.data.datasets.AntennaFiles
+import fr.toolmap.data.datasets.ArcepFiles
+import fr.toolmap.data.datasets.NetworkLevelStore
 import fr.toolmap.data.datasets.QuietZones
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.sources.DuplicatePolicy
@@ -41,6 +45,7 @@ import fr.toolmap.data.state.WorkStateStore
 import fr.toolmap.data.tiles.OfflineMode
 import fr.toolmap.data.tiles.TileStats
 import fr.toolmap.data.workspaces.WorkspaceStore
+import fr.toolmap.datalayers.NetworkFacts
 import fr.toolmap.download.PendingZone
 import fr.toolmap.photos.PhotoFix
 import fr.toolmap.record.GnssSatellites
@@ -66,6 +71,7 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlin.math.floor
 
 /** A short message for the snackbar: a string resource and its arguments. */
 class UiMessage(
@@ -88,6 +94,8 @@ class MapViewModel
         private val gnss: GnssSatellites,
         private val quietZones: QuietZones,
         private val antennas: AntennaFiles,
+        private val networkLevels: NetworkLevelStore,
+        private val arcep: ArcepFiles,
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(store.load().withoutRetiredMaps())
         val state: StateFlow<WorkState> = mutableState.asStateFlow()
@@ -234,6 +242,25 @@ class MapViewModel
         ): Pair<Map<Int, String>, Long?> =
             withContext(Dispatchers.IO) {
                 quietZones.practices().associate { it.id to it.name } to quietZones.dataTimeAt(lon, lat)
+            }
+
+        /**
+         * What the network layer has at ([lat], [lon]) (spec § 4.1): computed levels, an ARCEP map, and the dates of
+         * the antennas and of the ARCEP maps.
+         */
+        suspend fun networkFacts(
+            lat: Double,
+            lon: Double,
+        ): NetworkFacts =
+            withContext(Dispatchers.IO) {
+                val x = floor(ReliefMath.pixelX(lon, CoverageScan.ZOOM) / CoverageScan.SIZE).toInt()
+                val y = floor(ReliefMath.pixelY(lat, CoverageScan.ZOOM) / CoverageScan.SIZE).toInt()
+                NetworkFacts(
+                    computedHere = networkLevels.has(x, y),
+                    arcepHere = arcep.hasTile(x, y),
+                    antennasDate = networkLevels.fileDate() ?: antennas.fileDate(),
+                    arcepDate = arcep.index()?.date,
+                )
             }
 
         /** The date of the quiet zones of [area] (spec § 5.5), or `null` when there is no data there. */

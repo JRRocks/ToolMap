@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.inset
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
@@ -64,6 +65,7 @@ import fr.toolmap.core.datalayer.DataParams
 import fr.toolmap.core.datalayer.DataSet
 import fr.toolmap.core.avalanche.BulletinTargets
 import fr.toolmap.core.avalanche.RiskLayer
+import fr.toolmap.core.datalayer.NetworkParams
 import fr.toolmap.core.layers.FavoriteChange
 import fr.toolmap.core.layers.FavoriteChanges
 import fr.toolmap.core.layers.Favorites
@@ -76,8 +78,11 @@ import fr.toolmap.core.quiet.QuietPractice
 import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.state.WorkState
 import fr.toolmap.datalayers.DataLayerIcons
+import fr.toolmap.datalayers.NetworkFacts
 import fr.toolmap.datalayers.date
+import fr.toolmap.datalayers.networkSummary
 import fr.toolmap.datalayers.quietSummary
+import fr.toolmap.datalayers.simOperator
 import fr.toolmap.map.BarPanel
 import fr.toolmap.map.MapViewModel
 import fr.toolmap.map.MenuIcons
@@ -494,10 +499,18 @@ private fun LayerSheetContent(
                 onRemove = { vm.removeLayer(layer.id) },
             ),
         dataRow =
-            if (dataSet == DataSet.QUIET_ZONES) {
-                { QuietZonesRow(layer, vm) { maps.openDataSettings(layer.id) } }
-            } else {
-                null
+            when (dataSet) {
+                DataSet.QUIET_ZONES -> {
+                    { QuietZonesRow(layer, vm) { maps.openDataSettings(layer.id) } }
+                }
+
+                DataSet.NETWORK -> {
+                    { NetworkRow(layer, vm) { maps.openDataSettings(layer.id) } }
+                }
+
+                else -> {
+                    null
+                }
             },
     )
     if (typing) AdjustDialog(Adjust.OPACITY, layer, vm) { typing = false }
@@ -899,6 +912,26 @@ private fun QuietZonesRow(
         label = stringResource(R.string.quiet_settings_title),
         icon = DataLayerIcons.Pets,
         subtitle = day?.let { summary + "\n" + stringResource(R.string.quiet_source, date(it)) } ?: summary,
+        trailing = { PanelChevron() },
+        onClick = onClick,
+    )
+}
+
+/** « Réseau affiché » of a mobile network [layer] (P41.12.5, aperçu 04-fiche-reseau-A): mode, here, operator, use. */
+@Composable
+private fun NetworkRow(
+    layer: LayerConfig,
+    vm: MapViewModel,
+    onClick: () -> Unit,
+) {
+    val context = LocalContext.current
+    val sim = remember { NetworkParams.operatorOfSim(simOperator(context)) }
+    val camera = vm.state.collectAsStateWithLifecycle().value.camera
+    val facts by produceState(NetworkFacts(), camera) { value = vm.networkFacts(camera.lat, camera.lon) }
+    MenuRow(
+        label = stringResource(R.string.network_settings_title),
+        icon = DataLayerIcons.Antenna,
+        subtitle = networkSummary(DataParams.parse(layer.dataParams), sim, facts),
         trailing = { PanelChevron() },
         onClick = onClick,
     )

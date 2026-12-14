@@ -42,6 +42,26 @@ object DataLayerIcons {
         )
     }
 
+    /** « sim_card »: the operator of the SIM card in « Réseau affiché » (aperçu 04-reseau-affiche). */
+    val SimCard: ImageVector by lazy {
+        icon(
+            "SimCard",
+            "M19.99,4c0,-1.1 -0.89,-2 -1.99,-2h-8L4,8v12c0,1.1 0.9,2 2,2h12.01c1.1,0 1.99,-0.9 1.99,-2l-0.01,-16z" +
+                "M9,19H7v-2h2v2zM17,19h-2v-2h2v2zM9,15H7v-4h2v4zM13,19h-2v-4h2v4zM13,13h-2v-2h2v2zM17,15h-2v-4h2v4z",
+        )
+    }
+
+    /** « settings_input_antenna »: the line « Réseau affiché » of the sheet of the layer (aperçu 04-fiche-reseau-A). */
+    val Antenna: ImageVector by lazy {
+        icon(
+            "Antenna",
+            "M12,5c-3.87,0 -7,3.13 -7,7h2c0,-2.76 2.24,-5 5,-5s5,2.24 5,5h2c0,-3.87 -3.13,-7 -7,-7z" +
+                "M13,14.29c0.88,-0.39 1.5,-1.26 1.5,-2.29 0,-1.38 -1.12,-2.5 -2.5,-2.5S9.5,10.62 9.5,12" +
+                "c0,1.02 0.62,1.9 1.5,2.29v3.3L7.59,21 9,22.41l3,-3 3,3L16.41,21 13,17.59v-3.3z" +
+                "M12,1C5.93,1 1,5.93 1,12h2c0,-4.97 4.03,-9 9,-9s9,4.03 9,9h2c0,-6.07 -4.93,-11 -11,-11z",
+        )
+    }
+
     private fun icon(
         name: String,
         pathData: String,
