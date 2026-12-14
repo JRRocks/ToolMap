@@ -1640,3 +1640,30 @@ rendus en clair, en sombre, puis en sombre avec un texte 1,3 fois plus grand (`R
 3. Le repère au sol du point étudié (§ 34, sections 33 à 37) attend toujours sa réponse.
 
 Question pour l'utilisateur : la nuit, quelles couleurs pour la carte d'alerte de « Ligne de vue » : A fond foncé teinté (recommandée), B filet de couleur sur le fond du panneau, ou C la carte claire du jour avec un texte foncé ? Pour réduire le panneau sans le fermer : A la bande seule avec un chevron (recommandée), B un bandeau fin au-dessus de la barre, ou C glisser le panneau vers le bas ; et ce geste doit-il valoir pour tous les panneaux de l'application ? Enfin, quel repère au sol pour le point étudié (§ 34 : A l'épingle, B le petit soleil, C la croix) ?
+
+## 36. Code : les choix du 2026-12-14 (épingle, point touché partout, alerte de nuit, panneau réduit) (2026-12-14)
+
+Réponses de l'utilisateur (8e page, relayées par la session maître) : Soleil 12 a, 13 b, 14 a, 15 a, 16 a. Codé :
+
+- **Soleil 12 a, l'épingle rouge reste au sol** (aperçus 34 et 35, § 34) : dans l'onglet Soleil, l'épingle marque le
+  point étudié, fiche ouverte ou fermée ; elle reste à sa place quand la carte bouge, s'efface dans Vue et Ligne de vue
+  (l'œil et A y marquent le point), revient dans Soleil, disparaît avec le panneau.
+- **Soleil 13 b, le point touché vaut partout** : un toucher de la carte dans l'onglet Soleil fait du point touché le
+  point de l'outil : l'œil de Vue (et son cercle de rayon, centré sur l'œil comme l'aperçu 11) et A de Ligne de vue ; B
+  ne bouge pas. Rien d'autre ne change à l'écran par rapport aux aperçus validés : l'ombre de l'onglet Soleil ne dépend
+  que de la direction du soleil, la même sur toute la carte à ces distances, et les heures du curseur ne glissent que de
+  quelques secondes. Un point touché n'a ni nom ni altitude connue : Vue et Ligne de vue disent « ce point » et
+  l'altitude du relief, comme pour le centre de la carte.
+- **Soleil 14 a, alerte de nuit** (aperçu 41, variante A) : en thème sombre, « B n'est pas visible depuis A » sur fond
+  brique foncé, « B est visible depuis A » sur fond sarcelle foncé, filet et icône de couleur, texte clair teinté ;
+  thème clair inchangé.
+- **Soleil 15 a et 16 a, la bande et un chevron** (aperçu 42, variante A) : ⌄ à côté de × réduit le panneau à sa bande,
+  qui dit l'onglet et l'essentiel (« Soleil · 10:30 », « Vue · 66 % visible », « Ligne de vue ») ; ⌃ ou un toucher de
+  la bande le rouvre. Tout reste dessiné sur la carte. Choisir un onglet rouvre le panneau ; un toucher de la carte dans
+  Soleil ouvre la fiche du point déjà réduite. La pièce est commune, pour tous les panneaux (16 a) :
+  `ToolPanel(…, fold = PanelFold(folded, onFold, title, subtitle))` dans `map/PanelParts.kt` (`BarPanel(showContent =
+  false)` une fois réduit) ; le résumé est fourni par le panneau. La place du panneau par rapport à la barre n'a pas
+  changé : la session de la version d'essai la reprend en réunissant cette branche.
+
+Rendus : `img/code-13-reduit-alerte.png` (Soleil réduit en clair et en sombre, Ligne de vue réduite, alerte de nuit à
+taille normale et ×1,3). Le moteur natif n'est pas touché (version 4 inchangée).

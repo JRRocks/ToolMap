@@ -169,6 +169,31 @@ class ReliefToolTest {
     }
 
     @Test
+    fun theTouchedPointStaysPinnedAndBecomesTheEyeAndA() {
+        // Choices of 2026-12-14: the pin stays with the sheet closed; the point touched is also the eye and A.
+        openAtChamonix()
+        vm.closeSheet()
+        assertTrue("\"kind\":\"pin\"" in vm.overlay.value.marksGeoJson.orEmpty())
+        val lat = LAT + 0.01
+        val lon = LON + 0.01
+        vm.touch(lat, lon)
+        assertEquals(lat, vm.ui.value.origin.lat)
+        assertEquals(lat, vm.ui.value.line.a?.lat)
+        assertEquals(lat, vm.ui.value.sheet?.lat)
+        vm.closeSheet()
+        assertTrue("[$lon,$lat]" in vm.overlay.value.marksGeoJson.orEmpty().replace(" ", ""))
+        vm.setTab(ReliefTab.VIEW)
+        assertTrue("\"kind\":\"pin\"" !in vm.overlay.value.marksGeoJson.orEmpty())
+        assertTrue("[$lon,$lat]" in vm.overlay.value.marksGeoJson.orEmpty().replace(" ", ""))
+        // Folded, then a tab chosen: the panel opens again; the map keeps its marks while folded.
+        vm.fold(true)
+        assertTrue(vm.ui.value.folded)
+        assertTrue("tm-relief-eye" in vm.overlay.value.marksGeoJson.orEmpty())
+        vm.setTab(ReliefTab.LINE)
+        assertTrue(!vm.ui.value.folded)
+    }
+
+    @Test
     fun sheetSaysTheSunBehindTheRidges() {
         openAtChamonix()
         val sheet = assertNotNull(vm.ui.value.sheet?.sheet)
@@ -217,6 +242,9 @@ class ReliefToolTest {
         openAtChamonix()
         vm.closeSheet()
         render(out, "relief-sun")
+        vm.fold(true)
+        render(out, "relief-sun-reduit")
+        vm.fold(false)
         vm.openSheet(LAT, LON)
         waitFor { vm.ui.value.sheet?.sheet != null }
         render(out, "relief-sheet")
@@ -227,6 +255,10 @@ class ReliefToolTest {
         vm.aimB(LAT - 0.02, LON + 0.04)
         waitFor { vm.ui.value.line.result != null && !vm.ui.value.line.computing }
         render(out, "relief-line")
+        // The panel reduced to its band (aperçu 42, variant A).
+        vm.fold(true)
+        render(out, "relief-reduit")
+        vm.fold(false)
         // The buttons at the foot of the Line tab, scrolled to, with the large text.
         night = true
         fontScale = 1.3f

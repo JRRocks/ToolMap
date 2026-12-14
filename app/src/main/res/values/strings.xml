@@ -2539,6 +2539,7 @@
   </string-array>
   <!-- « Soleil et vue » (P41.4.5, P41.5.3, docs/specs/relief-soleil-vue.md) -->
   <string name="relief_title">Soleil et vue</string>
+  <string name="relief_folded">%1$s · %2$s</string>
   <string name="relief_tab_sun">Soleil</string>
   <string name="relief_tab_view">Vue</string>
   <string name="relief_tab_line">Ligne de vue</string>
@@ -2598,4 +2599,6 @@
   <string name="relief_line_aim">Viser B ici</string>
   <string name="relief_line_swap">Échanger A et B</string>
   <string name="relief_line_hint">Visez B avec la croix, puis « Viser B ici ».</string>
+  <string name="panel_fold">Réduire le panneau</string>
+  <string name="panel_unfold">Rouvrir le panneau</string>
 </resources>

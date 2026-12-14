@@ -57,6 +57,7 @@ import fr.toolmap.core.sun.SunDay
 import fr.toolmap.core.track.TrackFormat
 import fr.toolmap.map.MenuIcons
 import fr.toolmap.map.PANEL_INSET
+import fr.toolmap.map.PanelFold
 import fr.toolmap.map.ToolPanel
 import fr.toolmap.ui.Formats
 import fr.toolmap.ui.LocalFormats
@@ -112,11 +113,40 @@ fun ReliefPanel(
                     ?: stringResource(R.string.relief_band_line_empty)
             }
         }
+    // Reduced, the band says the tab and what matters in it (aperçu 42, variant A).
+    val foldedTitle =
+        when (ui.tab) {
+            ReliefTab.SUN -> {
+                stringResource(
+                    R.string.relief_folded,
+                    stringResource(R.string.relief_tab_sun),
+                    String.format(Locale.ROOT, "%02d:%02d", ui.shownMinute / 60, ui.shownMinute % 60),
+                )
+            }
+
+            ReliefTab.VIEW -> {
+                val share = ui.view.share
+                if (share == null) {
+                    stringResource(R.string.relief_tab_view)
+                } else {
+                    stringResource(
+                        R.string.relief_folded,
+                        stringResource(R.string.relief_tab_view),
+                        stringResource(R.string.relief_visible_share, "${(share * 100).roundToInt()} %"),
+                    )
+                }
+            }
+
+            ReliefTab.LINE -> {
+                stringResource(R.string.relief_tab_line)
+            }
+        }
     ToolPanel(
         title = stringResource(R.string.relief_title),
         subtitle = subtitle,
         maxHeight = maxHeight,
         modifier = modifier,
+        fold = PanelFold(ui.folded, vm::fold, title = foldedTitle),
         leading = { Icon(MenuIcons.SunMountain, contentDescription = null, tint = MaterialTheme.toolMap.onShell) },
         onClose = vm::close,
     ) {
@@ -309,6 +339,8 @@ private fun SunSheetPanel(
         leading = { Icon(MenuIcons.Sun, contentDescription = null, tint = MaterialTheme.toolMap.onShell) },
         onClose = vm::closeSheet,
         subtitleLines = 2,
+        // Reduced with the panel: a touch on the map opens the sheet without opening the panel again.
+        fold = PanelFold(ui.folded, vm::fold),
     ) {
         if (unknown) {
             Text(
@@ -716,18 +748,21 @@ private fun VerdictCard(
     fmt: Formats,
 ) {
     val visible = result.visible
+    val colours = verdictColours(visible, MaterialTheme.colorScheme.surface.luminance() < 0.5f)
     Row(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(if (visible) Color(0xFFDDF1EF) else Color(0xFFFBE5E3))
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .background(colours.background)
+            .then(
+                colours.border?.let { Modifier.border(1.dp, it, RoundedCornerShape(16.dp)) } ?: Modifier,
+            ).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             if (visible) MenuIcons.Visibility else MenuIcons.VisibilityOff,
             contentDescription = null,
-            tint = if (visible) Color(0xFF14918C) else Color(0xFFD2643C),
+            tint = colours.icon,
             modifier = Modifier.size(32.dp),
         )
         Spacer(Modifier.width(16.dp))
@@ -735,6 +770,7 @@ private fun VerdictCard(
             Text(
                 stringResource(if (visible) R.string.relief_line_visible else R.string.relief_line_hidden),
                 style = MaterialTheme.typography.titleMedium,
+                color = colours.title,
             )
             Text(
                 if (visible) {
@@ -749,10 +785,61 @@ private fun VerdictCard(
                     )
                 },
                 style = MaterialTheme.typography.bodyMedium,
+                color = colours.detail,
             )
         }
     }
 }
+
+/** The colours of the verdict of the line of sight. */
+internal data class VerdictColours(
+    val background: Color,
+    val border: Color?,
+    val icon: Color,
+    val title: Color,
+    val detail: Color,
+)
+
+/**
+ * By day the light cards of aperçu 14; by night a dark tinted card, its outline and icon in colour, its text light
+ * (aperçu 41, variant A, chosen on 2026-12-14: title 11,4:1 and 9,7:1, detail 9,4:1 and 7,8:1).
+ */
+internal fun verdictColours(
+    visible: Boolean,
+    night: Boolean,
+): VerdictColours =
+    when {
+        night && visible -> {
+            VerdictColours(
+                Color(0xFF103E3B),
+                Color(0xFF5CC9C2),
+                Color(0xFF5CC9C2),
+                Color(0xFFCDEFEA),
+                Color(0xFFA9DCD6),
+            )
+        }
+
+        night -> {
+            VerdictColours(
+                Color(0xFF3D201C),
+                Color(0xFFFF8F70),
+                Color(0xFFFF8F70),
+                Color(0xFFFFDAD4),
+                Color(0xFFF3C3BB),
+            )
+        }
+
+        visible -> {
+            VerdictColours(Color(0xFFDDF1EF), null, Color(0xFF14918C), DAY_TEXT, DAY_TEXT)
+        }
+
+        else -> {
+            VerdictColours(Color(0xFFFBE5E3), null, Color(0xFFD2643C), DAY_TEXT, DAY_TEXT)
+        }
+    }
+
+/** The text of the light cards: the theme's text by day (onSurface of the light theme). */
+private val DAY_TEXT = Color(0xFF122027)
 
 /** The rows of the sheet: 13 sp, as aperçu 9, so that « Heure dorée » and its two spans hold on one line. */
 private val SHEET_TEXT = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, letterSpacing = 0.sp)

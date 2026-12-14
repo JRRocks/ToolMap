@@ -20,6 +20,24 @@
 
 ---
 
+## 2026-12-14 — Session code-p41-relief (12) — [P41.4.5] Épingle qui reste, point touché partout, alerte de nuit, panneau réduit
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : coder les réponses de l'utilisateur à la 8e page (Soleil 12 a, 13 b, 14 a, 15 a, 16 a).
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` (référence, cette session).
+- **Réalisé** :
+  - L'épingle rouge marque le point étudié de l'onglet Soleil, fiche ouverte ou fermée.
+  - Un toucher dans l'onglet Soleil fait du point touché l'œil de Vue et A de Ligne de vue (`ReliefViewModel.touch`).
+  - Carte d'alerte de nuit : fond foncé teinté, filet et icône de couleur, texte clair (`verdictColours`).
+  - Panneau réduit à sa bande par un chevron, rouvert par le chevron ou la bande : pièce commune `PanelFold` de `ToolPanel`, utilisée par « Soleil et vue » et sa fiche.
+- **Aperçus** : validés le 2026-12-14 (8e page) : aperçus 34 et 35 (épingle), 41 variante A (alerte), 42 variante A (panneau réduit) ; rendus du code : `docs/previews/p41-relief/img/code-13-reduit-alerte.png`.
+- **Décisions (ADR)** : aucune (la pièce `PanelFold` est facultative ; la mise en page commune reste à la session de la version d'essai).
+- **Tests / vérifications** :
+  - `./gradlew :app:testDebugUnitTest --tests '*ReliefToolTest*'` : l'épingle reste fiche fermée, le point touché devient l'œil et A, pas d'épingle dans Vue, panneau réduit puis rouvert par un onglet ; rendus réduits et alerte de nuit.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : l'essai sur l'émulateur par la session maître, en thème clair et sombre.
+
 ## 2026-12-14 — Session code-p41-relief (11) — [P41.5.2] Soleil et vue lisibles en thème sombre et en grand texte
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.5.2]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : l'altitude de l'obstacle ne recouvre plus celle de A, et l'outil se lit en thème sombre et en grand texte.
@@ -37,6 +55,7 @@
   - `./gradlew :app:testDebugUnitTest --tests '*ReliefToolTest*' -Ptoolmap.renders=<dossier>` : rendus clair, sombre, sombre ×1,3 de chaque onglet, et le bas de « Ligne de vue » défilé.
   - `./gradlew check assembleDebug` vert avant le push.
 - **Problèmes / dette technique** : la carte d'alerte reste illisible la nuit jusqu'au choix de l'utilisateur.
+- **Résultat de la CI (run 49382575840, 84d96ec)** : vert, contrôle sur émulateur compris.
 - **Prochaine étape recommandée** : coder les choix de l'utilisateur (couleurs de l'alerte, réduction du panneau, repère au sol).
 
 ## 2026-12-14 — Session code-p41-relief (10) — [P41.4.4] [P41.5.1] « 40° » sur la crête ; secteur de rayons pour les couches

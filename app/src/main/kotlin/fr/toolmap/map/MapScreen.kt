@@ -732,9 +732,9 @@ fun MapScreen(
                     { lat, lon -> measure.addAt(lat, lon) }
                 }
 
-                // In the Sun tab, a touch opens the sheet of the point touched (spec § 1).
+                // In the Sun tab, a touch makes the point touched the point of the tool and opens its sheet (spec § 1).
                 reliefUi.active && reliefUi.tab == ReliefTab.SUN -> {
-                    { lat, lon -> relief.openSheet(lat, lon) }
+                    { lat, lon -> relief.touch(lat, lon) }
                 }
 
                 else -> {
