@@ -1442,3 +1442,37 @@ La session maître a essayé 4c05423c (0.4.716) sur l'émulateur : les cinq poin
 - « Faites demi-tour », « trop tard » et « Vers le départ · … » comptent le chemin depuis le départ : la même distance que « Retour au départ ».
 
 Code prêt pour l'essai : retour après une coupure du GPS et courbe de la feuille (91622a8c)
+
+## 38. 2026-12-14 — Thème sombre et texte 1,3 : relecture de mes écrans
+
+**Demande de la session maître** : rendre chaque écran en thème sombre avec un texte 1,3 fois plus grand, chercher les fonds clairs écrits en dur, les textes coupés, les contrastes sous AA, et corriger sans s'écarter des aperçus validés.
+
+**Écrans relus** (27 rendus, thème sombre forcé, texte × 1,3) :
+- départ « Aller vers » avec la ligne de demi-tour ;
+- bande du retour (calme, bientôt, maintenant), pastille, ligne de retour et bandeau ;
+- feuille « Heure de demi-tour », avec et sans altitudes (note ambre, courbe, puces de « Rentrer avant ») ;
+- Réglages ▸ Alertes (coupé et allumé) et Réglages ▸ Repères ;
+- panneau Positionnement, avec et sans sortie confiée ;
+- « Confier ma sortie » (haut et bas), « Ma sortie », écran du veilleur, alarme, « Que faire ».
+
+**Constats** :
+- **Aucun fond clair écrit en dur.** Toutes les couleurs propres à la sortie ont leur variante sombre : note ambre (texte sur fond 8,3:1), bande « bientôt » (8,3:1), nuit de la courbe sur la feuille (10,4:1), zone après la limite (3,3:1, une surface sans texte : le seuil de 3:1 suffit).
+- **Un seul texte coupé, corrigé** : sous la courbe de la feuille « Heure de demi-tour », « nuit (17:22) » se coupait sur deux lignes à côté de sa pastille. La légende passe maintenant entière à la ligne. À la taille normale, le rendu reste identique au pixel près. Image avant / après : `code/07s-sombre-legende.png`.
+- **Rien d'autre de coupé** :
+  - « Voiture », coupé au bord de la feuille de départ, est dans une rangée qui défile (comme avant) ;
+  - à 1,3, les boutons « Changer l'heure », « Appeler le 112 », « Sortie terminée » et « Reporter 30 min » passent sur deux lignes, lisibles en entier.
+- **Hors de mon code** :
+  - dans le rendu, la date de l'alarme sort en anglais (« Saturday 12 December »). Seul le rendu est en cause : la date suit la langue du téléphone ;
+  - à 1,3, le panneau Positionnement recouvre en partie les pastilles du haut. C'est la place du panneau d'avant P41 : je ne l'ai pas déplacé.
+
+**Aussi touchés en sombre, toujours en attente** :
+- **Bande du retour (Demi-tour 21)** : en sombre à 1,3 elle passe sur deux lignes, lisibles. La question ne change pas.
+- **Titres de la frise de nuit (Demi-tour 25)** : les titres des lignes de la courbe n'ont pas de fond. Sur la nuit, ils deviennent illisibles en clair comme en sombre (en sombre, texte clair sur nuit claire, environ 1,2:1). Les variantes B, C et D de `code/07n-variantes-nuit.png` règlent les deux thèmes.
+
+**Vérifié** :
+- `./gradlew check assembleDebug` vert (0.4.718) ;
+- CI 49381802786 (00fafe5e) verte, contrôle sur émulateur compris.
+
+**Pour l'essai** : téléphone en thème sombre, taille du texte au plus grand, ouvrir la feuille « Heure de demi-tour » : la légende sous la courbe ne se coupe plus loin de sa pastille.
+
+Code prêt pour l'essai : thème sombre et grand texte, légende de la courbe (00fafe5e)
