@@ -57,6 +57,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -180,6 +181,8 @@ import fr.toolmap.core.zone.CountryMap
 import fr.toolmap.core.zone.CountryNames
 import fr.toolmap.core.zone.ZoneKind
 import fr.toolmap.core.weather.WeatherReading
+import fr.toolmap.core.tutorial.TutorialFlow
+import fr.toolmap.core.tutorial.TutorialPanel
 import fr.toolmap.crash.CrashReporter
 import fr.toolmap.data.avalanche.RiskBulletins
 import fr.toolmap.data.tiles.TileOutcome
@@ -222,6 +225,7 @@ import fr.toolmap.maps.RiskSheetLine
 import fr.toolmap.maps.PurgeAreaPanel
 import fr.toolmap.maps.PurgeAreaUi
 import fr.toolmap.maps.PurgeConfirmDialog
+import fr.toolmap.maps.RootView
 import fr.toolmap.maps.SaveAreaOverlay
 import fr.toolmap.maps.SaveAreaPanel
 import fr.toolmap.maps.SaveAreaUi
@@ -301,6 +305,8 @@ import fr.toolmap.tracks.TappedItemSheet
 import fr.toolmap.tracks.TrackSharing
 import fr.toolmap.tracks.TracksViewModel
 import fr.toolmap.tracks.rememberWaypointSharing
+import fr.toolmap.tutorial.MapTutorial
+import fr.toolmap.tutorial.rememberTutorialState
 import fr.toolmap.ui.LocalAppSettings
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.rememberNotificationAsk
@@ -469,7 +475,10 @@ fun MapScreen(
     val formats = LocalFormats.current
     val targetPointName = stringResource(R.string.target_point_name)
 
-    val controller = remember { MapController(context.applicationContext) }
+    // The red night draws the map in a TextureView (P41.16): another view, so another controller, the camera and the
+    // position kept by the view model and by `keptLocation` below.
+    val redMap = appSettings.maps.redNight
+    val controller = remember(redMap) { MapController(context.applicationContext, redNight = redMap) }
     val lastFix =
         remember(controller) {
             {
@@ -534,7 +543,7 @@ fun MapScreen(
     // The zoom of the base map, the "/18" after the zoom shown in the top left corner.
     val baseMaxZoom =
         state.stack.baseLayer(vm::isBase)?.sourceId?.let { id -> sources.firstOrNull { it.id == id }?.maxZoom }
-    val mapView = rememberMapViewWithLifecycle(covered)
+    val mapView = rememberMapViewWithLifecycle(covered, textureMode = redMap)
     // Timing of the return to the map after a full screen (debug and benchmark builds only).
     val perfLog = remember { arrayOfNulls<MapPerfLog>(1) }
     var wasCovered by remember { mutableStateOf(false) }
@@ -564,6 +573,10 @@ fun MapScreen(
     var legendOpen by rememberSaveable { mutableStateOf(false) }
     var legendPanelHeight by remember { mutableIntStateOf(0) }
     var showMenu by remember { mutableStateOf(false) }
+    // « Guide », the page « Où est quoi » of « Plus » (P41.17.5), in the place of the menu.
+    var showGuide by remember { mutableStateOf(false) }
+    // The tutorial of a first installation, and a line of the guide played alone (P41.17.2, P41.17.3).
+    val tutorial = rememberTutorialState(appSettings.welcomeSeen)
     // The positioning panel of the position button (P11.9): it closes like the main menu does.
     var showPositioning by remember { mutableStateOf(false) }
     // The tracks and waypoints panel of the flag (P14.3), and the quick menu of the centre point (F1, ADR-043).
@@ -577,6 +590,7 @@ fun MapScreen(
     LaunchedEffect(covered) {
         if (covered) {
             showMenu = false
+            showGuide = false
             showPositioning = false
             showTracks = false
             showSketches = false
@@ -682,7 +696,7 @@ fun MapScreen(
     }
 
     // The style is rebuilt incrementally from the layer stack whenever the stack or the catalogue changes.
-    // The night mode darkens the maps alone (F14): the tracks, the waypoints and the menus keep their colours.
+    // « Carte sombre » darkens the maps alone (F14); « Tout en rouge » draws them in negative (P41.16).
     val darkening = appSettings.maps.darkening
     // New quiet zones on the device: the layers that draw them ask their tiles again (P41.13.2).
     val quietGeneration by vm.quietZonesVersion.collectAsStateWithLifecycle()
@@ -690,8 +704,9 @@ fun MapScreen(
     val minSlope by avalanche.minSlope.collectAsStateWithLifecycle()
     // The seasons of the layers (P41.2.4) are read on the date of the phone: a new day can turn a layer on or off.
     val today = LocalToday.current
+    val negative = appSettings.maps.redNight
     val desired =
-        remember(state.stack, sources, mapping, darkening, quietGeneration, riskStamp, minSlope, today) {
+        remember(state.stack, sources, mapping, darkening, quietGeneration, riskStamp, minSlope, today, negative) {
             val generation = { id: String -> if (id == DataSet.QUIET_ZONES.sourceId) quietGeneration else 0L }
             StackToStyle.desired(
                 state.stack,
@@ -700,6 +715,7 @@ fun MapScreen(
                 generation,
                 RiskTiles(riskStamp, minSlope),
                 today,
+                negative,
             ) { id -> sources.any { it.id == id } }
         }
     // The bulletins of the massifs on screen (spec P41, § 5.4): when the risk layer comes on, and at each return to
@@ -1384,6 +1400,7 @@ fun MapScreen(
             showCoordinates = appSettings.showCoordinates,
             nightMode = appSettings.maps.nightMode,
             nightPercent = appSettings.maps.nightPercent,
+            nightKind = appSettings.maps.nightKind,
             measureAllowed = !drawUi.active && !measureUi.active && !reliefUi.active && !printUi.active,
             printAllowed = !drawUi.active && !measureUi.active && !reliefUi.active && !printUi.active,
             diagnostics = BuildConfig.DEV_TOOLS,
@@ -1425,6 +1442,10 @@ fun MapScreen(
     val runMenuAction: (MenuAction) -> Unit = { action ->
         showMenu = false
         when (action) {
+            MenuAction.GUIDE -> {
+                showGuide = true
+            }
+
             MenuAction.WHATS_NEW -> {
                 whatsNew =
                     catchReported("map.whats_new.read") {
@@ -1555,7 +1576,25 @@ fun MapScreen(
                 rootSize.height.toDp()
             } - bottomClearance - barDp - 96.dp
         ).coerceAtLeast(160.dp)
+
+    // The tutorial opens the panel of each step itself, by the navigation state that exists, and closes what it opened
+    // (P41.17.3, § 3.1).
+    fun showTutorialPanel(panel: TutorialPanel) {
+        showGuide = false
+        showSketches = false
+        showMenu = panel == TutorialPanel.MENU || panel == TutorialPanel.MENU_MORE
+        showPositioning = panel == TutorialPanel.POSITION
+        showTracks = panel == TutorialPanel.TRACKS
+        if (panel == TutorialPanel.FIRST_LAYER) {
+            maps.open(MapsPage.ROOT)
+            // The first map of the stack, counted from the top (§ 3.1).
+            state.stack.layers.lastOrNull()?.let { maps.show(RootView(it.id)) }
+        } else if (mapsPage == MapsPage.ROOT) {
+            maps.close()
+        }
+    }
     BackHandler(enabled = showMenu) { showMenu = false }
+    BackHandler(enabled = showGuide) { showGuide = false }
     BackHandler(enabled = showPositioning) { showPositioning = false }
     BackHandler(enabled = showTracks) { showTracks = false }
     BackHandler(enabled = showSketches) {
@@ -1574,7 +1613,8 @@ fun MapScreen(
     // were registered does not matter.
     BackHandler(
         enabled =
-            appSettings.confirmExit && !exitAsked && !showMenu && !showPositioning && !showTracks && !showSketches &&
+            appSettings.confirmExit && !exitAsked && !showMenu && !showGuide && !showPositioning && !showTracks &&
+                !showSketches &&
                 !sketchUi.active &&
                 !printUi.active && !zoneMode && mapsPage != MapsPage.ROOT &&
                 mapsPage != MapsPage.CONDITIONS && mapsPage != MapsPage.DATA && !locked &&
@@ -1748,7 +1788,8 @@ fun MapScreen(
         }
     }
     val barPanelOpen =
-        showMenu || showTracks || showSketches || showPositioning || (mapsPage == MapsPage.ROOT && !covered)
+        showMenu || showGuide || showTracks || showSketches || showPositioning ||
+            (mapsPage == MapsPage.ROOT && !covered)
     // The saved sketches on the map, again when the zoom makes one appear or disappear (thinner than a pixel, ADR-110).
     val sketchesThick by remember(savedSketches) {
         derivedStateOf {
@@ -1887,28 +1928,30 @@ fun MapScreen(
                 .onSizeChanged { rootSize = it }
                 .onGloballyPositioned { rootTop = it.positionInRoot().y.roundToInt() },
     ) {
-        AndroidView(
-            modifier = Modifier.fillMaxSize(),
-            factory = {
-                controller.onCameraIdle = { camera ->
-                    vm.setCamera(camera)
-                    avalanche.onScreen(vm.state.value.stack, controller.visibleArea())
-                }
-                controller.onItemTap = tracks::onMapTap
-                controller.onMemberTap = share::select
-                controller.onEmptyTap = { lat, lon ->
-                    // A tap that only closes the sheet of an item does not open a bulletin.
-                    if (tracks.tapped.value == null && BulletinTargets.follows(vm.state.value.stack)) {
-                        avalanche.openBulletinAt(lat, lon)
+        key(mapView) {
+            AndroidView(
+                modifier = Modifier.fillMaxSize(),
+                factory = {
+                    controller.onCameraIdle = { camera ->
+                        vm.setCamera(camera)
+                        avalanche.onScreen(vm.state.value.stack, controller.visibleArea())
                     }
-                }
-                mapView.also {
-                    controller.attach(it, vm.state.value.camera)
-                    // Timing lines for the measures of P15 (debug and benchmark builds only).
-                    if (BuildConfig.PERF_LOG) perfLog[0] = MapPerfLog.watch(it, vm.tileStats)
-                }
-            },
-        )
+                    controller.onItemTap = tracks::onMapTap
+                    controller.onMemberTap = share::select
+                    controller.onEmptyTap = { lat, lon ->
+                        // A tap that only closes the sheet of an item does not open a bulletin.
+                        if (tracks.tapped.value == null && BulletinTargets.follows(vm.state.value.stack)) {
+                            avalanche.openBulletinAt(lat, lon)
+                        }
+                    }
+                    mapView.also {
+                        controller.attach(it, vm.state.value.camera)
+                        // Timing lines for the measures of P15 (debug and benchmark builds only).
+                        if (BuildConfig.PERF_LOG) perfLog[0] = MapPerfLog.watch(it, vm.tileStats)
+                    }
+                },
+            )
+        }
         val figureLines = gridPlan?.figureLines.orEmpty()
         if (figureLines.isNotEmpty() && !framing && !zoneMode) {
             // The boxes, the bar and the buttons are measured in the root; the map view starts at rootTop.
@@ -1994,7 +2037,21 @@ fun MapScreen(
                         onOpenWith = {
                             pointMenu = false
                             val c = controller.liveCamera
-                            openPoint(context, c.lat, c.lon, appSettings.pointApp, pointChooserTitle, pointNoAppMessage)
+                            val inApp: ((String) -> Unit)? =
+                                if (appSettings.maps.redNight) {
+                                    { message -> scope.launch { snackbar.showSnackbar(message) } }
+                                } else {
+                                    null
+                                }
+                            openPoint(
+                                context,
+                                c.lat,
+                                c.lon,
+                                appSettings.pointApp,
+                                pointChooserTitle,
+                                pointNoAppMessage,
+                                inApp,
+                            )
                         },
                     )
                 },
@@ -2220,7 +2277,7 @@ fun MapScreen(
                                 tracksOpen = showTracks,
                                 positionOpen = showPositioning,
                                 mapsOpen = mapsPage == MapsPage.ROOT,
-                                menuOpen = showMenu,
+                                menuOpen = showMenu || showGuide,
                                 menuBadge = updateUi.available != null,
                                 onMenu = { showMenu = true },
                                 onMaps = {
@@ -2301,7 +2358,33 @@ fun MapScreen(
                     onAction = runMenuAction,
                     onCoordinates = onCoordinates,
                     onNightMode = { on -> vm.updateSettings { it.copy(maps = it.maps.copy(nightMode = on)) } },
+                    unfoldMore = tutorial.flow?.step?.panel == TutorialPanel.MENU_MORE,
                     maxHeight = menuMaxHeight,
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(bottom = bottomClearance + barDp + 12.dp)
+                            .onSizeChanged { barPanelHeight = it.height },
+                )
+            }
+        }
+        if (showGuide) {
+            Box(
+                modifier =
+                    Modifier.fillMaxSize().clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                    ) { showGuide = false },
+            )
+            Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
+                GuidePanel(
+                    maxHeight = menuMaxHeight,
+                    // The line closes the guide and plays its step alone: panel, highlight, bubble (§ 4).
+                    onStep = { step ->
+                        showGuide = false
+                        tutorial.set(TutorialFlow.line(step))
+                    },
+                    onClose = { showGuide = false },
                     modifier =
                         Modifier
                             .align(Alignment.BottomStart)
@@ -2767,6 +2850,16 @@ fun MapScreen(
                 }
             }
         }
+        MapTutorial(
+            state = tutorial,
+            vm = vm,
+            maps = maps,
+            covered = covered,
+            bottomPadding = bottomClearance + barDp + 12.dp,
+            showPanel = ::showTutorialPanel,
+            onGuide = { showGuide = true },
+            showArea = { a, bottom -> controller.fitBoundsInside(a.south, a.west, a.north, a.east, 0, bottom) },
+        )
     }
     drawUi.chooseSegment?.let { sizes ->
         SegmentChooser(sizes = sizes, onPick = draw::chooseSegment, onCancel = draw::cancel)

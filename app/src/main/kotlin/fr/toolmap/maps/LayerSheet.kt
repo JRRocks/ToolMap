@@ -42,10 +42,13 @@ import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.LayerSeason
 import fr.toolmap.core.layers.LayerZoom
 import fr.toolmap.core.layers.RangeLogic
+import fr.toolmap.core.tutorial.TutorialTarget
 import fr.toolmap.map.MenuRow
 import fr.toolmap.map.PanelBand
 import fr.toolmap.map.PanelChevron
 import fr.toolmap.settings.SettingsIcons
+import fr.toolmap.tutorial.ROW_HOLE_INSET
+import fr.toolmap.tutorial.tutorialTarget
 import fr.toolmap.ui.theme.DropdownMenu
 import fr.toolmap.ui.theme.Switch
 import fr.toolmap.ui.theme.toolMap
@@ -178,6 +181,7 @@ internal fun LayerSheet(
             subtitle = conditionsSummary(layer),
             subtitleOneLine = true,
             trailing = { PanelChevron() },
+            modifier = Modifier.tutorialTarget(TutorialTarget.LAYER_CONDITIONS, inset = ROW_HOLE_INSET),
             onClick = onConditions,
         )
         RowDivider()
@@ -186,6 +190,7 @@ internal fun LayerSheet(
             icon = SettingsIcons.Palette,
             subtitle = if (layer.sourceId == RiskLayer.SOURCE_ID) riskColorsSummary(layer) else colorsSummary(layer),
             trailing = { PanelChevron() },
+            modifier = Modifier.tutorialTarget(TutorialTarget.LAYER_COLOURS, inset = ROW_HOLE_INSET),
             onClick = onColors,
         )
         RowDivider()

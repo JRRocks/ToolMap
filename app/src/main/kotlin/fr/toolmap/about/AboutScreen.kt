@@ -205,6 +205,7 @@ fun AboutScreen(
                 R.string.about_limits_background,
                 R.string.about_limits_altitude,
                 R.string.about_limits_labels,
+                R.string.about_limits_red_night,
             )
 
             Heading(R.string.about_data_title)

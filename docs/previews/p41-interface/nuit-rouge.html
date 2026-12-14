@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P41.16 · Mode nuit rouge — aperçus</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<!--
+  Previews of the red night mode (P41.16, A7). One section = one image (img/<id>.png, 411 CSS px wide, rendered at 2x).
+  Every screen is built on a capture of the real app (0.4.293, emulator 1080 x 2400 px at 420 dpi = 411 x 914 dp, so
+  1 dp = 1 CSS px here): docs/previews/p41-captures/ of the branch conception/groupes-hierarchiques. What changes is laid
+  over the capture: bands of the capture moved up or down (class cb), new texts placed on their measured baseline
+  (Roboto, M3 sizes, letter spacing calibrated on the captures; in the colours the code gives them, read in Theme.kt,
+  not the ones measured on the JPEG captures, which are a few units off), and a few pieces made by tools of the session from
+  carte-mode-nuit-60: img/z11-dessus.png (what the app draws over the map: boxes, ring and arrow, + -, bar; edges
+  anti-aliased from the fitted shapes, in the element's own colour), img/z11-ombres.png (the shadow of + and -, measured
+  on premier-lancement-sombre, where they sit on a plain sea) and img/z11-carte.jpg (the map alone at full brightness:
+  capture x 2.5, the shadow divided out, the map under the cut-out and 1 dp around it filled in from the map nearby,
+  except in the hole of the ring, where the capture's own map is kept); img/q12-textes-a.png and img/q12-textes-b.png
+  (the texts and icons of menu-mode-nuit-sombre laid again in exact colours, lifted for 12 a, the theme's own for 12 b,
+  at 2 px per dp, opaque only around them); img/barre-etat.png and img/barre-gestes.png (the system's status icons and gesture handle, unblended from
+  reglages-affichage-sombre). Layers of a map screen: map, track, shadow, what the app draws.
+  Choices of the user, 2026-12-08: 1 b, 2 a, 3 d, 4 a, 5 a, 12 b. The images of the retained design show the map in
+  negative: q1-b, and under the menu (q2-a, q12-b) img/menu-carte.jpg inverted: the map of premier-lancement-sombre,
+  the same view as menu-mode-nuit-sombre at full brightness (that capture's map is it x 0.4, checked: scale 2.499,
+  mean residual 4.5), with its + and - painted over by the plain sea they sit on and its two boxes, with 1.5 dp around
+  them, filled in from the map nearby, and its bar replaced by the map mirrored (else the inverted bar bleeds into the
+  last row of map when the image is scaled down: the light seam of version 5); over it, not inverted, img/menu-dessus.png
+  (2 px per dp): what the app draws on the map under the menu, i.e. the shadow of the panel (two blurred copies of the
+  panel shifted down, a 0.058, 0.08 dp, sigma 2.05 dp and a 0.201, 10.95 dp, sigma 6.77 dp, fitted on the capture's
+  map: 0.80 just under the panel, 0.92 at the bar, 0.88 beside it), the - button (shape of z11-dessus, colour #11222A of
+  the captures) and its shadow (z11-ombres), so the bottom of the - shows under the panel's corner as on the capture;
+  both clipped to what the menu screen shows of the map (class negmenu: the two boxes, the panel and the bar measured on
+  the capture, cut out with 0.25 dp to spare, corners 12.25 and 16 dp).
+  How the phone does it, and how this page imitates it:
+  - today's night mode multiplies the raster layers by 1 - 60 % (raster-brightness-max): the capture carte-mode-nuit-60
+    is that map; img/z11-carte.jpg is the map at full brightness, invert(1) gives its negative (CSS filters work on
+    sRGB values in Chromium, checked);
+  - the red mode puts a colour matrix on the whole window (Android ColorMatrixColorFilter, sRGB values):
+    R' = 0.2126 R + 0.7152 G + 0.0722 B, G' = B' = 0 = the SVG filter #rouge below (color-interpolation-filters sRGB);
+  - what the system draws itself (status bar icons, gesture handle) is outside the app's windows and stays in its
+    colours: drawn outside the filtered layer.
+  The example track (Chamonix, Plan de l'Aiguille, Montenvers) is drawn as TrackOverlay draws a track: line 4 dp in
+  PathStyle.DEFAULT_COLOR #E53935 over a white casing of 7 dp at 55 %, round caps and joins.
+  Answers of 2026-12-09: 18 a, q2-reglages and q2-reglages-carte-sombre validated as they are (captions only changed).
+  No image of this page shows the SCAN 25 of the IGN (rule 11 of the plan): its maps are OpenStreetMap.
+-->
+<style>
+  body { margin: 0; background: #F2F5F6; font-family: Roboto, "Segoe UI", Arial, sans-serif; }
+  section { width: 411px; margin: 0 auto 28px; }
+  .cap { height: 78px; box-sizing: border-box; padding: 9px 4px 0; color: #122027; font-size: 15px; font-weight: 500; line-height: 1.3; }
+  .cap small { display: block; font-size: 12.5px; font-weight: 400; color: #506169; }
+  .screen { width: 411px; height: 914px; position: relative; overflow: hidden; background: #000; }
+  .layer { position: absolute; left: 0; top: 0; width: 411px; height: 914px; }
+  .red { filter: url(#rouge); }
+  /* A capture, whole (.full) or a band of it (.cb: left/top/width/height where it goes, background-position where it comes from). */
+  .full, .cb { position: absolute; background-size: 411.43px 914.29px; background-repeat: no-repeat; }
+  .full { left: 0; top: 0; width: 411.43px; height: 914.29px; }
+  /* An overlay at 2 px per dp, drawn 1:1 at 2x (no resampling): the texts of question 12. */
+  .ov { position: absolute; left: 0; top: 0; width: 411px; height: 914px; background-size: 411px 914px; background-repeat: no-repeat; }
+  .inv { filter: invert(1); }
+  .negmenu { clip-path: path(evenodd, "M0 0H411.43V825.9H0Z M24.2 11.95H151.2A12.25 12.25 0 0 1 163.45 24.2V31.8A12.25 12.25 0 0 1 151.2 44.05H24.2A12.25 12.25 0 0 1 11.95 31.8V24.2A12.25 12.25 0 0 1 24.2 11.95Z M24.2 50.05H233.3A12.25 12.25 0 0 1 245.55 62.3V69.9A12.25 12.25 0 0 1 233.3 82.15H24.2A12.25 12.25 0 0 1 11.95 69.9V62.3A12.25 12.25 0 0 1 24.2 50.05Z M27.75 363.35H383.25A16 16 0 0 1 399.25 379.35V797.75A16 16 0 0 1 383.25 813.75H27.75A16 16 0 0 1 11.75 797.75V379.35A16 16 0 0 1 27.75 363.35Z"); }
+  .fill { position: absolute; }
+  img.pc { position: absolute; }
+  svg.ov { position: absolute; left: 0; top: 0; width: 411px; height: 914px; }
+  /* Text placed on its baseline (--b): top = baseline - 0.8418 x font size with line-height 1 (Roboto's ascent and descent). */
+  .tx { position: absolute; top: calc(var(--b) - var(--k)); line-height: 1; white-space: nowrap; }
+  .b16 { font-size: 16px; letter-spacing: .5px; --k: 13.469px; }
+  .s16 { font-size: 16px; letter-spacing: .35px; --k: 13.469px; }
+  .b14 { font-size: 14px; letter-spacing: 0; --k: 11.785px; }
+  .b12 { font-size: 12px; letter-spacing: .4px; --k: 10.102px; }
+  .l14 { font-size: 14px; font-weight: 500; letter-spacing: .1px; --k: 11.785px; }
+  /* M3 segmented buttons, without the check mark (the app has none: Réglages ▸ Affichage ▸ Thème). */
+  .seg { position: absolute; display: flex; height: 40px; box-sizing: border-box; border-radius: 20px; overflow: hidden; }
+  .seg span { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; letter-spacing: .1px; }
+  .seg.dark { border: 1px solid #6F8790; color: #DDE7EA; }
+  .seg.dark span + span { border-left: 1px solid #6F8790; }
+  .seg.dark span.sel { background: #0E4F4B; color: #BFEFEB; }
+  .seg.light { border: 1px solid #B7C6CC; color: #122027; }
+  .seg.light span + span { border-left: 1px solid #B7C6CC; }
+  .seg.light span.sel { background: #D3EEEC; color: #0B5B57; }
+  .new { position: absolute; box-sizing: border-box; border: 2px dashed #F0B784; border-radius: 10px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+  <!-- The colour matrix of the red mode: the brightness of each pixel goes to the red channel only. -->
+  <filter id="rouge" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+    <feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/>
+  </filter>
+</svg>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M16.95 10.23l1.41-1.41 2.12 2.12-1.41 1.41-2.12-2.12zM18 15h4v2h-4v-2zM11 6h2v4h-2V6zM2 15h4v2H2v-2zm1.52-4.07l2.12-2.12 1.41 1.41-2.12 2.12-1.41-1.41zM2 18h20v2H2v-2zm10-6c-2.76 0-5 2.24-5 5h10c0-2.76-2.24-5-5-5z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M17.66 7.93L12 2.27 6.34 7.93c-3.12 3.12-3.12 8.19 0 11.31C7.9 20.8 9.95 21.58 12 21.58c2.05 0 4.1-.78 5.66-2.34 3.12-3.12 3.12-8.19 0-11.31zM12 19.59c-1.6 0-3.11-.62-4.24-1.76C6.62 16.69 6 15.19 6 13.59s.62-3.11 1.76-4.24L12 5.1v14.49z"/></symbol>
+</svg>
+
+<!-- The example track, as the app draws it today (casing white at 55 %), and as the red mode would (white line on a black casing at 55 %). -->
+<template id="track">
+  <svg class="ov" viewBox="0 0 411 914"><g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M216 480 L221 489 L226 497 L224 505 L231 512 L236 521 L234 529 L241 537 L247 544 L252 551 L260 549 L268 543 L275 537 L281 530 L287 522 L292 513 L298 505 L303 497 L309 489 L314 482" stroke="#fff" stroke-opacity=".55" stroke-width="7"/>
+    <path d="M216 480 L221 489 L226 497 L224 505 L231 512 L236 521 L234 529 L241 537 L247 544 L252 551 L260 549 L268 543 L275 537 L281 530 L287 522 L292 513 L298 505 L303 497 L309 489 L314 482" stroke="#E53935" stroke-width="4"/>
+  </g></svg>
+</template>
+<template id="track-light">
+  <svg class="ov" viewBox="0 0 411 914"><g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M216 480 L221 489 L226 497 L224 505 L231 512 L236 521 L234 529 L241 537 L247 544 L252 551 L260 549 L268 543 L275 537 L281 530 L287 522 L292 513 L298 505 L303 497 L309 489 L314 482" stroke="#000" stroke-opacity=".55" stroke-width="7"/>
+    <path d="M216 480 L221 489 L226 497 L224 505 L231 512 L236 521 L234 529 L241 537 L247 544 L252 551 L260 549 L268 543 L275 537 L281 530 L287 522 L292 513 L298 505 L303 497 L309 489 L314 482" stroke="#fff" stroke-width="4"/>
+  </g></svg>
+</template>
+
+<!-- Réglages ▸ Affichage with the retained « Mode nuit » block (answers 2 a, 3 d, 5 a, 1 b; dark theme), without the
+     gesture band: rows 0-258.67 of the capture (down to the end of « Thème »), the new block (258.67-452.67), then rows
+     386.67-890 of the capture moved down by 66 dp. The block is laid out the way SettingsRows.kt lays out its rows
+     (positions in dp):
+     - SettingRow as in SegmentedRow (top padding 8, min height 44, bottom padding 6): icon centred on the two lines,
+       title baseline 284.1, second line 305.5, texts from x 56 (16 + icon 24 + 16), like every row of the page;
+     - the segmented buttons as in SegmentedRow: the width of the row (x 16 to 395.43), 40 dp in a 48 dp row, 12 below;
+     - one slider in the text column, with its value under it, as in SliderRow (Slider 48 dp, then a line of 20 dp),
+       then the bottom padding (8). Which slider depends on the choice above it: with « Tout en rouge » (reglages-rouge),
+       the brightness of the screen in red, at its maximum (« celle du téléphone »): its thumb centred on the last stop
+       of the capture's slider (x 385.1: that slider's thumb sits on a stop, and the stops are every 45.6 dp from 65.9
+       to 385.1, so at its maximum it would stand there), 6 dp of gap before it; with « Carte sombre »
+       (reglages-carte-sombre), the capture's own slider (60 %). In red the map is in negative and is not darkened
+       (answer 1 b), so the darkening slider has nothing to do there; the brightness of the screen only acts in red. -->
+<template id="reglages-rouge">
+  <div class="full" style="background-image:url(../p41-captures/reglages-affichage-sombre.jpg)"></div>
+  <div class="cb" style="left:0;top:452.67px;width:411.43px;height:503.3px;background-image:url(../p41-captures/reglages-affichage-sombre.jpg);background-position:0 -386.67px"></div>
+  <div class="fill" style="left:0;top:256px;width:411px;height:196.67px;background:#11222A"></div>
+  <div class="cb" style="left:12px;top:274px;width:32px;height:30px;background-image:url(../p41-captures/reglages-affichage-sombre.jpg);background-position:-12px -264px"></div>
+  <span class="tx s16" style="left:56px;--b:284.1px;color:#DDE7EA">Mode nuit</span>
+  <span class="tx b14" style="left:56px;--b:305.5px;color:#A9BAC1">Ce que fait « Mode nuit » du menu.</span>
+  <div class="seg dark" style="left:16px;top:320.67px;width:379.43px"><span>Carte sombre</span><span class="sel">Tout en rouge</span></div>
+  <div class="fill" style="left:57.9px;top:393.1px;width:319.3px;height:16px;border-radius:8px 2px 2px 8px;background:#7FD6D1"></div>
+  <div class="fill" style="left:383.1px;top:378.67px;width:4px;height:44px;border-radius:2px;background:#7FD6D1"></div>
+  <span class="tx b14" style="left:56px;--b:439.5px;color:#A9BAC1">Luminosité de l'écran en rouge : celle du téléphone</span>
+</template>
+<template id="reglages-carte-sombre">
+  <div class="full" style="background-image:url(../p41-captures/reglages-affichage-sombre.jpg)"></div>
+  <div class="cb" style="left:0;top:452.67px;width:411.43px;height:503.3px;background-image:url(../p41-captures/reglages-affichage-sombre.jpg);background-position:0 -386.67px"></div>
+  <div class="fill" style="left:0;top:256px;width:411px;height:196.67px;background:#11222A"></div>
+  <div class="cb" style="left:12px;top:274px;width:32px;height:30px;background-image:url(../p41-captures/reglages-affichage-sombre.jpg);background-position:-12px -264px"></div>
+  <span class="tx s16" style="left:56px;--b:284.1px;color:#DDE7EA">Mode nuit</span>
+  <span class="tx b14" style="left:56px;--b:305.5px;color:#A9BAC1">Ce que fait « Mode nuit » du menu.</span>
+  <div class="seg dark" style="left:16px;top:320.67px;width:379.43px"><span class="sel">Carte sombre</span><span>Tout en rouge</span></div>
+  <div class="cb" style="left:50px;top:376.67px;width:350px;height:48px;background-image:url(../p41-captures/reglages-affichage-sombre.jpg);background-position:-50px -310.67px"></div>
+  <span class="tx b14" style="left:56px;--b:439.5px;color:#A9BAC1">Carte assombrie à 60 %</span>
+</template>
+<!-- The capture's gesture band (the app's own bottom inset, darker) and the system's status icons and gesture handle. -->
+<template id="gesture-band">
+  <div class="cb" style="left:0;top:890.3px;width:411.43px;height:24px;background-image:url(../p41-captures/reglages-affichage-sombre.jpg);background-position:0 -890.3px"></div>
+</template>
+<template id="system-icons">
+  <img class="pc" src="img/barre-etat.png" style="left:0;top:0;width:411.43px">
+  <img class="pc" src="img/barre-gestes.png" style="left:149.333px;top:898.3px;width:112.76px">
+</template>
+
+<!-- ================================================== Question 1: how the map turns red ================================================== -->
+
+<section id="q1-actuel">
+  <div class="cap">Actuel · « Mode nuit » à 60 % (thème sombre)<small>Capture de l'émulateur (0.4.293, Chamonix, zoom 11) et trace d'exemple tracée comme dans l'application. Seules les cartes s'assombrissent : trace, boîtes, anneau, + − et barre gardent leur éclat.</small></div>
+  <div class="screen"><div class="full" style="background-image:url(../p41-captures/carte-mode-nuit-60.jpg)"></div><div data-use="track"></div></div>
+</section>
+
+<section id="q1-a">
+  <div class="cap">1 a · non retenu · carte assombrie sous le rouge<small>La même image passée par la matrice du rouge. La carte reste assombrie à 60 % (réglage actuel) ; la trace passe en trait clair bordé de noir pour rester visible.</small></div>
+  <div class="screen"><div class="layer red"><div class="full" style="background-image:url(../p41-captures/carte-mode-nuit-60.jpg)"></div><div data-use="track-light"></div></div></div>
+</section>
+
+<section id="q1-b">
+  <div class="cap">1 b · choisi le 2026-12-08 · carte en négatif<small>Fond sombre et traits clairs, comme une carte du ciel ; la trace en trait clair bordé de noir. Sur une carte ombrée (IGN, OpenTopoMap), l'ombrage du relief s'inverse.</small></div>
+  <div class="screen"><div class="layer red"><img class="pc inv" src="img/z11-carte.jpg" style="left:0;top:0;width:411.43px"><div data-use="track-light"></div><img class="pc" src="img/z11-ombres.png" style="left:0;top:0;width:411.43px"><img class="pc" src="img/z11-dessus.png" style="left:0;top:0;width:411.43px"></div></div>
+</section>
+
+<section id="q1-c">
+  <div class="cap">1 c · non retenu · carte pleine sous le rouge<small>La carte garde son éclat : la plus lisible, mais c'est elle qui éclaire le plus les yeux. La trace reste comme aujourd'hui.</small></div>
+  <div class="screen"><div class="layer red"><img class="pc" src="img/z11-carte.jpg" style="left:0;top:0;width:411.43px"><div data-use="track"></div><img class="pc" src="img/z11-ombres.png" style="left:0;top:0;width:411.43px"><img class="pc" src="img/z11-dessus.png" style="left:0;top:0;width:411.43px"></div></div>
+</section>
+
+<section id="q1-piege">
+  <div class="cap">Pourquoi éclaircir les traces (montré sur 1 a)<small>La trace rouge par défaut (#E53935, luminosité 93 sur 255) devient aussi sombre que la carte assombrie (102 au plus). Sur le négatif (1 b), le trait clair reste le plus net.</small></div>
+  <div class="screen"><div class="layer red"><div class="full" style="background-image:url(../p41-captures/carte-mode-nuit-60.jpg)"></div><div data-use="track"></div></div></div>
+</section>
+
+<!-- ================================================== Question 2: how to turn it on and off ================================================== -->
+
+<section id="q2-actuel">
+  <div class="cap">Actuel · le menu, « Mode nuit » allumé (thème sombre)<small>Capture de l'émulateur. Un interrupteur ; l'intensité se règle dans Réglages ▸ Affichage. Le menu garde ses couleurs.</small></div>
+  <div class="screen"><div class="full" style="background-image:url(../p41-captures/menu-mode-nuit-sombre.jpg)"></div></div>
+</section>
+
+<section id="q2-actuel-clair">
+  <div class="cap">Actuel · le même menu, thème clair<small>Capture de l'émulateur. Le thème par défaut est « Système » : sur un téléphone en clair, le menu, les boîtes et Réglages sont blancs.</small></div>
+  <div class="screen"><div class="full" style="background-image:url(../p41-captures/menu-mode-nuit-clair.jpg)"></div></div>
+</section>
+
+<section id="q2-piege-clair">
+  <div class="cap">Le piège du thème clair<small>La matrice seule sur le thème clair : le blanc devient le rouge le plus vif (255, 0, 0). D'où la règle proposée : pendant le rouge, l'application prend la palette sombre, quel que soit le thème.</small></div>
+  <div class="screen"><div class="layer red"><div class="full" style="background-image:url(../p41-captures/menu-mode-nuit-clair.jpg)"></div></div></div>
+</section>
+
+<section id="q2-a">
+  <div class="cap">2 a · choisi le 2026-12-08 · le même interrupteur, en rouge<small>Thème clair ou sombre, le rouge prend la palette sombre ; la carte, au-dessus, en négatif (1 b). Seul le sous-titre change (cadre orange) : ce que fait « Mode nuit » se choisit dans Réglages.</small></div>
+  <div class="screen"><div class="layer red">
+    <div class="full" style="background-image:url(../p41-captures/menu-mode-nuit-sombre.jpg)"></div>
+    <div class="layer negmenu"><img class="pc inv" src="img/menu-carte.jpg" style="left:0;top:0;width:411.43px"><div class="ov" style="background-image:url(img/menu-dessus.png)"></div></div>
+    <div class="fill" style="left:75px;top:686px;width:150px;height:15px;background:#11222A"></div>
+    <span class="tx b12" style="left:76.5px;--b:697.2px;color:#A9BAC1">Tout l'écran en rouge</span>
+  </div>
+  <div class="new" style="left:14px;top:655px;width:383px;height:53px"></div></div>
+</section>
+
+<section id="q2-a-off">
+  <div class="cap">2 a · choisi · le même menu, rouge éteint (thème clair)<small>Capture de l'émulateur ; seul le sous-titre change (cadre orange) : il dit ce que fera l'interrupteur.</small></div>
+  <div class="screen">
+    <div class="full" style="background-image:url(../p41-captures/menu.jpg)"></div>
+    <div class="fill" style="left:75px;top:686px;width:160px;height:15px;background:#FFFFFF"></div>
+    <span class="tx b12" style="left:76.5px;--b:697.2px;color:#506169">Met tout l'écran en rouge</span>
+    <div class="new" style="left:14px;top:655px;width:383px;height:53px"></div>
+  </div>
+</section>
+
+<!-- 2 b: the « Mode nuit » row grows from 56 to 84 dp; what is above it in the panel moves up by 28 dp (the panel grows
+     upward, like « Plus » unfolded). -->
+<section id="q2-b">
+  <div class="cap">2 b · non retenu · trois choix dans la ligne du menu<small>Non · Rouge · Carte sombre, d'un toucher, sans passer par Réglages. La ligne passe de 56 à 84 dp : le menu grandit de 28 dp vers le haut.</small></div>
+  <div class="screen">
+    <div class="full" style="background-image:url(../p41-captures/menu.jpg)"></div>
+    <div class="cb" style="left:12.2px;top:335.8px;width:387px;height:289.9px;border-radius:28px 28px 0 0;background-image:url(../p41-captures/menu.jpg);background-position:-12.2px -363.8px"></div>
+    <div class="fill" style="left:12.2px;top:625.7px;width:387px;height:84px;background:#FFFFFF"></div>
+    <div class="cb" style="left:22px;top:625.7px;width:36px;height:36px;background-image:url(../p41-captures/menu.jpg);background-position:-22px -663.7px"></div>
+    <span class="tx b16" style="left:76.17px;--b:649.4px;color:#122027">Mode nuit</span>
+    <div class="seg light" style="left:76.2px;top:658.7px;width:311px"><span class="sel">Non</span><span>Rouge</span><span>Carte sombre</span></div>
+    <div class="new" style="left:14px;top:627px;width:383px;height:81px"></div>
+  </div>
+</section>
+
+<!-- 2 c: a new row under « Mode nuit »; the panel grows upward by one row (56 dp). -->
+<section id="q2-c">
+  <div class="cap">2 c · non retenu · une deuxième ligne « Écran rouge »<small>Deux interrupteurs indépendants : le rouge et la carte assombrie se cumulent. Le menu grandit d'une ligne (56 dp) vers le haut.</small></div>
+  <div class="screen">
+    <div class="full" style="background-image:url(../p41-captures/menu.jpg)"></div>
+    <div class="cb" style="left:12.2px;top:307.8px;width:387px;height:345.9px;border-radius:28px 28px 0 0;background-image:url(../p41-captures/menu.jpg);background-position:-12.2px -363.8px"></div>
+    <div class="fill" style="left:22px;top:660px;width:300px;height:44px;background:#FFFFFF"></div>
+    <svg class="fill" style="left:28.2px;top:669.7px;width:24px;height:24px;fill:#122027"><use href="#i-drop"/></svg>
+    <span class="tx b16" style="left:76.17px;--b:679.4px;color:#122027">Écran rouge</span>
+    <span class="tx b12" style="left:76.5px;--b:697.2px;color:#506169">Garde la vision de nuit</span>
+    <div class="new" style="left:14px;top:655px;width:383px;height:53px"></div>
+  </div>
+</section>
+
+<section id="q2-reglages-actuel">
+  <div class="cap">Actuel · Réglages ▸ Affichage (thème sombre)<small>Capture de l'émulateur, barre d'état et trait de navigation visibles. La page continue : barre de navigation, écran verrouillé, écran allumé, sortie.</small></div>
+  <div class="screen"><div class="full" style="background-image:url(../p41-captures/reglages-affichage-sombre.jpg)"></div></div>
+</section>
+
+<section id="q2-reglages">
+  <div class="cap">2 a, 5 a, 18 a · choisi · « Tout en rouge »<small>Réglages ▸ Affichage, refait après vos réponses 1 b et 3 d, validé le 2026-12-09 (18 a) : plus de sortie au lever du soleil ; en rouge, la carte en négatif n'est pas assombrie, seul reste le curseur de la luminosité.</small></div>
+  <div class="screen"><div data-use="reglages-rouge"></div><div data-use="gesture-band"></div>
+    <div class="new" style="left:5px;top:259px;width:401px;height:192px"></div></div>
+</section>
+
+<section id="q2-reglages-carte-sombre">
+  <div class="cap">2 a, 18 a · choisi · « Carte sombre »<small>Le même bloc, validé le 2026-12-09. Sans le rouge, le menu assombrit la carte, comme aujourd'hui : le curseur de l'assombrissement (réglage actuel, 60 %) remplace celui de la luminosité.</small></div>
+  <div class="screen"><div data-use="reglages-carte-sombre"></div><div data-use="gesture-band"></div>
+    <div class="new" style="left:5px;top:259px;width:401px;height:192px"></div></div>
+</section>
+
+<!-- ================================================== Question 4: the phone's bars ================================================== -->
+
+<section id="q4-a">
+  <div class="cap">4 a · choisi le 2026-12-08 · barres masquées en rouge<small>Sur tous les écrans tant que le rouge est allumé (aujourd'hui : sur la carte seulement, au choix) ; un balayage les rappelle un instant.</small></div>
+  <div class="screen"><div class="layer red"><div class="layer" style="top:-24.4px;height:938.4px"><div data-use="reglages-rouge"></div></div></div></div>
+</section>
+
+<section id="q4-b">
+  <div class="cap">4 b · non retenu · barres laissées comme aujourd'hui<small>Hors de la carte, l'heure, les icônes et le trait du bas gardent leurs couleurs (batterie verte comprise) : ToolMap ne peut pas les teinter.</small></div>
+  <div class="screen"><div class="layer red"><div data-use="reglages-rouge"></div><div data-use="gesture-band"></div>
+    <div class="fill" style="left:0;top:0;width:411px;height:24.4px;background:#133442"></div></div>
+    <div data-use="system-icons"></div></div>
+</section>
+
+<!-- ================================================== Question 12: the texts in red ================================================== -->
+
+<!-- Question 12. Both images are menu-mode-nuit-sombre with an overlay (img/q12-textes-a.png, img/q12-textes-b.png,
+     made by a tool of the session) where each text and icon is laid again in one zone, on its plain background (panel,
+     band, tile, box), in the colour its code gives it (MenuRow: title and icon onSurface, second line and chevron
+     onSurfaceVariant; PanelBand: version onShellVariant; ActionTile: onTile; InfoChip: value onSurface, chipText
+     onSurfaceVariant): each capture pixel is « background + a x (ink - background) », a its projection on the ink,
+     clipped to 0..1 (no JPEG overshoot), averaged down to 2 px per dp, then « background + a x (new ink - background) ».
+     12 b: the theme's own inks. 12 a: titles, icons and tiles in white, second lines in #F2F2F2. Turquoise, switches,
+     dividers, the bar and the map are the capture's. The two images are saved without a palette (all 256 levels of
+     red), so that the contrasts can be measured on them. -->
+<section id="q12-a">
+  <div class="cap">12 a · non retenu · textes éclaircis pendant le rouge<small>Avant la matrice, titres et icônes en blanc, deuxièmes lignes en #F2F2F2 : 4,96:1 et 4,51:1 sur le fond du menu ; « Version », sur le bandeau plus clair : 4,28:1. Fonds, turquoise et carte ne changent pas.</small></div>
+  <div class="screen"><div class="layer red">
+    <div class="full" style="background-image:url(../p41-captures/menu-mode-nuit-sombre.jpg)"></div>
+    <div class="ov" style="background-image:url(img/q12-textes-a.png)"></div>
+    <div class="fill" style="left:75px;top:686px;width:150px;height:15px;background:#11222A"></div>
+    <span class="tx b12" style="left:76.5px;--b:697.2px;color:#F2F2F2">Tout l'écran en rouge</span>
+  </div></div>
+</section>
+
+<section id="q12-b">
+  <div class="cap">12 b · choisi le 2026-12-08 · couleurs telles quelles<small>La matrice seule, comme sur les autres images en rouge ; la carte en négatif (1 b). Sur le fond du menu : titres à 4,10:1, deuxièmes lignes à 2,85:1 (repère d'un texte courant : 4,5:1).</small></div>
+  <div class="screen"><div class="layer red">
+    <div class="full" style="background-image:url(../p41-captures/menu-mode-nuit-sombre.jpg)"></div>
+    <div class="layer negmenu"><img class="pc inv" src="img/menu-carte.jpg" style="left:0;top:0;width:411.43px"><div class="ov" style="background-image:url(img/menu-dessus.png)"></div></div>
+    <div class="ov" style="background-image:url(img/q12-textes-b.png)"></div>
+    <div class="fill" style="left:75px;top:686px;width:150px;height:15px;background:#11222A"></div>
+    <span class="tx b12" style="left:76.5px;--b:697.2px;color:#A9BAC1">Tout l'écran en rouge</span>
+  </div></div>
+</section>
+
+<script>
+  // Fill the placeholders from the templates, French typography (no line may start with « : », « ; », « » » or « % »;
+  // no-break space on both sides of ▸ in a path, between a number and its unit and inside « 25 000 », as in tuto.html),
+  // then keep only the section named by the hash (one image per section).
+  document.querySelectorAll("[data-use]").forEach((slot) => {
+    slot.replaceWith(document.getElementById(slot.dataset.use).content.cloneNode(true));
+  });
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    n.nodeValue = n.nodeValue.replace(/ ([:;?!»%])/g, " $1").replace(/« /g, "« ").replace(/ ▸ /g, "\u00A0▸\u00A0")
+      .replace(/(\d) (\d{3})(?!\d)/g, "$1\u00A0$2")
+      .replace(/(\d) (m|km|dp|sp|px|Ko|Mo|Go)(?![\p{L}\d])/gu, "$1\u00A0$2");
+  }
+  // A date never breaks at its hyphens (« 2026-12-09 » stays on one line).
+  const dated = [];
+  const dateWalk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = dateWalk.nextNode(); n; n = dateWalk.nextNode())
+    if (/\d{4}-\d{2}-\d{2}/.test(n.nodeValue) && !n.parentElement.closest("script, style")) dated.push(n);
+  for (const n of dated) {
+    n.replaceWith(...n.nodeValue.split(/(\d{4}-\d{2}-\d{2})/).map((t, i) => {
+      if (i % 2 === 0) return document.createTextNode(t);
+      const s = document.createElement("span");
+      s.style.whiteSpace = "nowrap";
+      s.textContent = t;
+      return s;
+    }));
+  }
+  const only = location.hash.slice(1);
+  if (only) document.querySelectorAll("section").forEach((s) => { if (s.id !== only) s.remove(); else s.style.margin = "0"; });
+</script>
+</body>
+</html>

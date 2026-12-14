@@ -26,7 +26,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -50,6 +49,7 @@ import fr.toolmap.core.layers.Blend
 import fr.toolmap.core.layers.BlendMode
 import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.RasterAdjust
+import fr.toolmap.ui.theme.ModalBottomSheet
 import fr.toolmap.ui.theme.toolMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

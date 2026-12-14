@@ -2359,3 +2359,72 @@
   4. Ménage au démarrage (`PhotoHousekeeping`, fil de basse priorité de `ToolMapApp`) : fichiers sans ligne de plus de 24 h, entrées de l'album « ToolMap » restées en attente plus de 24 h, originaux partis (`GONE`), droits perdus (`LOST`).
 - **Conséquences** : une sauvegarde de la base version 4 n'est pas lue par une version d'avant (refus déjà prévu par `SqliteHeader`) ; une base version 3 restaurée est migrée à l'ouverture. Les écrans (P41.14.2 et suivantes) lisent les photos par `TrackRepository.photos` / `observePhotos` et le nombre par waypoint par `photoCounts`.
 - **Alternatives rejetées** : une copie réduite de 2048 px (Q17 A, non retenue par l'utilisateur) ; les photos dans le modèle `Waypoint` (GPX, partage et tests existants changés pour rien) ; `androidx.exifinterface` (nouvelle dépendance) : l'`ExifInterface` d'Android suffit dès l'API 24.
+
+## ADR-220 — Mode nuit rouge : un filtre de couleur sur chaque fenêtre, la carte en TextureView pendant le rouge
+
+- **Date / statut** : 2026-12-13 — Accepté (session de codage P41 interface, P41.16 ; conception validée par l'utilisateur, `docs/specs/red-night-mode.md` § 3.2 et § 5.1, plage d'ADR 220 à 229 donnée par la session maître).
+- **Contexte** : le rouge doit toucher chaque pixel que dessine ToolMap (carte, traces, icônes, 49 couleurs écrites en dur, 367 dessins vectoriels) : un oubli suffit à défaire la vision de nuit.
+- **Décision** : `RedNightWindow()` (`ui/theme/RedNightWindow.kt`) pose sur la vue racine de sa fenêtre une couche matérielle dont le `Paint` porte la matrice `RedNight.MATRIX` de `:core` (`R' = 0,2126 R + 0,7152 G + 0,0722 B`, `G' = B' = 0`). Elle est appelée dans l'activité et dans chaque enveloppe de fenêtre (ADR-221). La `MapView` est créée avec `MapLibreMapOptions.textureMode(true)` pendant le rouge seulement (elle est dessinée avec les autres vues et prend le filtre) ; changer de mode recrée la vue et son `MapController` (caméra gardée par le modèle de vue, position par `keptLocation`). L'aperçu de l'appareil photo du scanner passe en `ImplementationMode.COMPATIBLE` pendant le rouge.
+- **Conséquences** : la carte se recharge (≈ 1 s) à l'allumage et à l'extinction du rouge ; le coût de la TextureView et de la couche hors écran reste à mesurer (P41.16.7). Ce que dessine le système (barres, clavier, feuille de partage, choix de fichiers, notifications, `Toast`) reste hors du rouge (dit dans l'aide).
+- **Alternatives rejetées** : un thème rouge avec tuiles, style et icônes recolorés (T2 : oublis inévitables) ; un post-traitement OpenGL dans MapLibre (T4 : code natif de plus). Repli prévu si la TextureView coûte trop : T3 (tuiles recolorées par le moteur natif), par un nouvel ADR.
+
+## ADR-221 — Les fenêtres de Compose ne s'ouvrent que par les enveloppes de `ui/theme`
+
+- **Date / statut** : 2026-12-13 — Accepté (P41.16.3, `red-night-mode.md` § 3.3 et § 5.2).
+- **Décision** : `AlertDialog`, `DropdownMenu` (`Controls.kt`), `ModalBottomSheet`, `Dialog` et `Popup` (`Windows.kt`) ont des enveloppes de même signature que Material et Compose, qui appellent `RedNightWindow()` dans le contenu de leur fenêtre. Les 17 fichiers à feuilles, les 4 écrans du mode « Opération » (qui importaient l'`AlertDialog` et le `DropdownMenu` de Material), `ShareScreen` et `MapOverlays` passent par elles. `WindowWrappersTest` (`:core`, dans `./gradlew check`) refuse tout import ou appel qualifié des fonctions de Material ou de Compose hors de `ui/theme`, et vérifie que chaque enveloppe appelle `RedNightWindow()`.
+- **Conséquences** : les dialogues et menus du mode « Opération » prennent le style « Crête » des autres (fond `popup`, sans teinte d'élévation).
+- **Alternatives rejetées** : poser le filtre à la main dans chaque écran (oublis) ; un `WindowManager` intercepté (API cachée).
+
+## ADR-222 — Pendant le rouge, les cartes raster en négatif et les traces en trait clair
+
+- **Date / statut** : 2026-12-13 — Accepté (P41.16.1 et P41.16.4, réponse 1 b de l'utilisateur, § 3.5 et § 5.3).
+- **Décision** : `StackToStyle.desired(…, negative = true)` retourne la plage de luminosité de chaque calque (`1 − min`, `1 − max` : `raster-brightness-min` 1 et `-max` 0 pour une carte ordinaire, quel que soit `nightPercent`) ; une tuile composée par les modes de fusion reçoit 1 et 0 comme les autres ; le fond du style (`bg`) passe en noir ; `TrackOverlay.applyRed` dessine les traces en blanc sur une bordure noire à 55 %. MapLibre accepte une plage inversée (déjà utilisée par « Inverser » d'un calque) : pas besoin du repli par l'intercepteur.
+- **Conséquences** : l'ombrage du relief s'inverse ; les couleurs des traces ne se lisent plus (voulu, A7) ; un calque déjà inversé par l'utilisateur revient à son positif.
+
+## ADR-223 — Pendant le rouge, la palette sombre, sans retouche de couleur
+
+- **Date / statut** : 2026-12-13 — Accepté (P41.16.2, réponse 12 b, § 3.8 et § 5.4).
+- **Décision** : `ToolMapTheme(darkTheme = thème sombre || rouge)`, sans recréer l'activité ; les couleurs du thème sombre ne changent pas ; la luminosité de la fenêtre suit `redBrightness` (`null` = celle du téléphone) ; les barres du téléphone sont masquées sur tous les écrans pendant le rouge (réponse 4 a).
+
+## ADR-224 — Le rouge ne change jamais seul
+
+- **Date / statut** : 2026-12-13 — Accepté (réponse 3 d, § 3.7 et § 5.5).
+- **Décision** : ni l'heure ni le soleil n'allument ou n'éteignent le rouge : il reste tel que l'interrupteur « Mode nuit » du menu l'a laissé, d'un lancement à l'autre (`MapDisplaySettings.nightMode` et `nightKind`, « Tout en rouge » par défaut).
+
+## ADR-225 — Les illustrations du tuto hors de l'APK, publication fixe `tuto-1`, effacées après le tuto
+
+- **Date / statut** : 2026-12-13 — Accepté (P41.17.4, `docs/specs/first-launch.md` § 3.4 et § 8.2, réponse 10 c de l'utilisateur).
+- **Décision** : `TutorialAssets` (`:core`) donne le tag `tuto-1`, et pour chaque image son nom, sa taille et son SHA-256, écrits dans le code ; `TutorialDownloader` (`:data`) les prend dans l'ordre des étapes dans `cacheDir/tuto`, refuse une empreinte fausse (signalée comme bogue, `Problems.unexpected`), ne dit rien à l'utilisateur d'un échec réseau ou d'un fichier tronqué (signalés comme prévus), et efface le dossier à la fin du tuto, à « Passer le tuto » et à tout lancement qui ne montre pas le tuto (`TutorialLaunch.clearLeftovers`). La liste `TutorialAssets.published` reste vide tant que l'utilisateur n'a pas accepté les images refaites et donné son feu vert à la publication (pré-publication, `--latest=false`) : sans elle, le tuto passe à la bulle sans image (§ 3.4).
+- **Conséquences** : l'APK ne grossit pas ; un APK installé ne pouvant pas être modifié, seuls ces fichiers téléchargés peuvent s'effacer.
+- **Alternatives rejetées** : images dans l'APK (impossibles à effacer, réponse de l'utilisateur « auto suppressions ») ; téléchargement depuis la dernière publication (la recherche de mises à jour et `releases/latest` doivent garder l'APK).
+
+## ADR-226 — Le tuto après une première installation seulement
+
+- **Date / statut** : 2026-12-13 — Accepté (P41.17.1 et P41.17.2, § 3.5 et § 8.3, réponse 11 a).
+- **Décision** : `FirstLaunch.showTutorial(firstInstallTime, lastUpdateTime, welcomeSeen)` (`:core`) : vrai seulement quand les deux dates du paquet sont égales (une mise à jour change la seconde) et que `AppSettings.welcomeSeen` est faux ; `welcomeSeen` passe à vrai dès l'accueil. `TutorialLaunch` (`:app`) lit les dates par le `PackageManager` ; un paquet introuvable se signale comme prévu et ne montre pas le tuto.
+- **Conséquences** : un ancien fichier de réglages se relit avec `welcomeSeen = false`, mais ses dates de paquet diffèrent : aucun utilisateur existant ne voit le tuto ; une restauration de sauvegarde sur une installation neuve le montre une fois.
+
+## ADR-227 — Les cartes conseillées partent de la France, sans détection du pays
+
+- **Date / statut** : 2026-12-13 — Accepté (P41.17.1, § 3.3 et § 8.4, réponse 9 c).
+- **Décision** : `RecommendedMaps` (`:core`) donne la France d'office (« Rando été » d'abord) et une carte conseillée par pays de la liste « Changer » ; ni le réseau, ni la SIM, ni la langue ne choisissent le pays.
+
+## ADR-228 — Le guide « Où est quoi » dessiné par le code, avec les textes du tuto
+
+- **Date / statut** : 2026-12-13 — Accepté (P41.17.5, § 4 et § 8.5, réponses 15 a et 16 a).
+- **Décision** : `GuidePanel` (`:app`, `map/GuidePanel.kt`) reprend le panneau du menu (`ToolPanel`, lignes `MenuRow`, chevron) ; ses lignes viennent de `TutorialSteps.guide` (sans l'étape du rouge quand l'appareil ne l'a pas) et ses textes des chaînes `tuto_*` partagées avec le tuto ; il s'ouvre par la ligne « Guide des fonctions » de « Plus ». Toucher une ligne ferme le guide et ouvre le panneau de la fonction par l'état de navigation existant ; la mise en avant et la bulle viendront avec le tuto (P41.17.3, après l'aperçu en thème sombre).
+
+
+## ADR-229 — Le tuto dessiné par Compose au-dessus des vrais écrans
+
+- **Date / statut** : 2026-12-13 — Accepté (P41.17.2, P41.17.3, mise en avant d'une ligne du guide ; aperçus `code-t0-sombre`, `code-t1-sombre` et `code-pays` validés le 2026-12-13, « Tuto 20 » a).
+- **Contexte** : la spécification (`docs/specs/first-launch.md` § 3) demande un voile percé sur les boutons à toucher, des pastilles numérotées, une bulle passable d'un geste, et le même rendu pour une ligne du guide ; les boutons sont dans plusieurs panneaux (menu, cartes, positionnement, traces, calque).
+- **Décision** :
+  - l'ordre des étapes est dans `:core` (`TutorialFlow` : accueil, six étapes ou cinq, mode « une seule ligne » pour le guide), testé sur la JVM ;
+  - chaque bouton visé porte `Modifier.tutorialTarget(cible, retrait)`, qui note sa place dans la fenêtre dans un registre (`TutorialTargets`) fourni par l'activité (`LocalTutorialTargets`) ; le tuto ouvre lui-même le panneau de l'étape par l'état de navigation existant ;
+  - le voile (`TutorialVeil`) est un `Canvas` dessiné hors écran, trous effacés (`BlendMode.Clear`), anneaux et pastilles aux couleurs des aperçus ; un toucher dans un trou passe à l'étape suivante, les autres sont absorbés ; la bulle (`TutorialBubble`) se place en haut, en bas pour la fin ;
+  - une cible absente au bout de 2 s : l'étape s'affiche quand même et c'est signalé (`Problems.unexpected("tutorial.target")`) ;
+  - le tuto vit dans `tutorial/MapTutorial.kt`, appelé à la fin de `MapScreen` : la fonction `MapScreen` atteignait la limite de taille d'une méthode de la JVM (« Method too large ») ;
+  - la carte d'accueil défile quand l'écran est trop petit (mode paysage, grande police).
+- **Alternatives écartées** : `TapTargetView` ou une autre bibliothèque de mise en avant (dépendance, rendu loin des aperçus, une vue Android par cible) ; un écran à part avec des captures (ne montre pas les vrais boutons, contraire à la réponse de l'utilisateur) ; des coordonnées écrites en dur (fausses selon la taille d'écran et la police).
+- **Conséquences** : un nouveau bouton du tuto ou du guide ne demande qu'une cible et une ligne de `TutorialSteps` ; les tests Robolectric (`TutorialLayerTest`, `TutorialRenderTest`) vérifient l'enchaînement et rendent les écrans pour les comparer aux aperçus.

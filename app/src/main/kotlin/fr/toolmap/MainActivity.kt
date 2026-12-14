@@ -26,6 +26,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -62,6 +63,7 @@ import fr.toolmap.core.geo.ZoomMapping
 import fr.toolmap.core.layers.FavoritesExport
 import fr.toolmap.core.layers.FavoritesFileCodec
 import fr.toolmap.core.maps.OnlineCatalog
+import fr.toolmap.core.night.RedNight
 import fr.toolmap.core.p2p.RelayConfig
 import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.problem.catchExpected
@@ -147,10 +149,14 @@ import fr.toolmap.tracks.MapRequest
 import fr.toolmap.tracks.TrackDetailScreen
 import fr.toolmap.tracks.TracksScreen
 import fr.toolmap.tracks.TracksViewModel
+import fr.toolmap.tutorial.LocalTutorialTargets
+import fr.toolmap.tutorial.TutorialLaunch
+import fr.toolmap.tutorial.TutorialTargets
 import fr.toolmap.ui.BackStack
 import fr.toolmap.ui.Formats
 import fr.toolmap.ui.LocalAppSettings
 import fr.toolmap.ui.LocalFormats
+import fr.toolmap.ui.theme.RedNightWindow
 import fr.toolmap.ui.theme.ToolMapTheme
 import fr.toolmap.update.ShareAppScreen
 import fr.toolmap.update.UpdateController
@@ -319,16 +325,27 @@ class MainActivity : ComponentActivity() {
         (application as ToolMapApp).ensureMapLibre()
         // A new start of the app asks GitHub for a newer version (P31); a turned screen is not a start.
         if (savedInstanceState == null) updateController.checkAtLaunch()
+        // A start that does not show the tutorial deletes the pictures an interrupted one left (P41.17, § 3.4); the
+        // welcome and the steps are drawn over the map screen (`MapTutorial`, ADR-229).
+        if (savedInstanceState == null &&
+            !TutorialLaunch.showTutorial(this, settingsViewModel.settings.value.welcomeSeen)
+        ) {
+            TutorialLaunch.clearLeftovers(this)
+        }
         enableEdgeToEdge()
         setContent {
             val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
             val systemDark = isSystemInDarkTheme()
+            // The red night takes the dark palette whatever the theme: under the filter, the white of the light
+            // theme would become the brightest red (P41.16, `docs/specs/red-night-mode.md` § 3.8).
+            val redNight = settings.maps.redNight
             val dark =
-                when (settings.theme) {
-                    ThemeMode.SYSTEM -> systemDark
-                    ThemeMode.LIGHT -> false
-                    ThemeMode.DARK -> true
-                }
+                redNight ||
+                    when (settings.theme) {
+                        ThemeMode.SYSTEM -> systemDark
+                        ThemeMode.LIGHT -> false
+                        ThemeMode.DARK -> true
+                    }
             // The bars follow the theme the user chose, not only the system's.
             DisposableEffect(dark) {
                 enableEdgeToEdge(
@@ -345,13 +362,31 @@ class MainActivity : ComponentActivity() {
             }
             val formats = Formats(settings)
             val pace by walkPace.model.collectAsState()
-            ToolMapTheme(darkTheme = dark, wallpaperColors = settings.wallpaperColors, gloves = settings.gloves) {
+            ToolMapTheme(
+                darkTheme = dark,
+                wallpaperColors = settings.wallpaperColors,
+                gloves = settings.gloves,
+                redNight = redNight,
+            ) {
+                // Where the elements the tutorial shows are on the screen (P41.17.3).
+                val tutorialTargets = remember { TutorialTargets() }
                 CompositionLocalProvider(
                     LocalFormats provides formats,
                     LocalAppSettings provides settings,
                     LocalToday provides rememberToday(),
                     LocalWalkPace provides pace,
+                    LocalTutorialTargets provides tutorialTargets,
                 ) {
+                    RedNightWindow()
+                    // The brightness of the window while red: the phone's, or lower (§ 3.6).
+                    val brightness = if (redNight) RedNight.windowBrightness(settings.maps.redBrightness) else null
+                    DisposableEffect(brightness) {
+                        window.attributes =
+                            window.attributes.apply {
+                                screenBrightness = brightness ?: WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                            }
+                        onDispose {}
+                    }
                     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         // The screens opened from the map, the shown one last: Back shows the one it was opened from.
                         var stack by rememberSaveable(stateSaver = ScreenStackSaver) {
@@ -478,8 +513,9 @@ class MainActivity : ComponentActivity() {
                             onDispose { view.keepScreenOn = false }
                         }
                         // The bars are hidden on the map only. A swipe from an edge shows them for a moment.
-                        val hideStatus = settings.hideStatusBar && screen == Screen.MAP
-                        val hideNavigation = settings.hideNavigationBar && screen == Screen.MAP
+                        // While red, on every screen: the system draws them out of the red (§ 3.4, answer 4 a).
+                        val hideStatus = redNight || (settings.hideStatusBar && screen == Screen.MAP)
+                        val hideNavigation = redNight || (settings.hideNavigationBar && screen == Screen.MAP)
                         DisposableEffect(hideStatus, hideNavigation) {
                             val insets = WindowCompat.getInsetsController(window, view)
                             insets.systemBarsBehavior =

@@ -316,6 +316,66 @@ internal fun SliderRow(
     )
 }
 
+/**
+ * « Mode nuit » (P41.16, aperçus `q2-reglages` et `q2-reglages-carte-sombre`): the title as in [SegmentedRow], a fixed
+ * second line, the two kinds on a segmented button the width of the row, then, in the column of the texts as in
+ * [SliderRow], the one slider of the chosen kind with its value under it.
+ */
+@Composable
+internal fun NightModeRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    kinds: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    slider: @Composable ColumnScope.() -> Unit,
+) {
+    val gloves = LocalAppSettings.current.gloves
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SettingRow(icon = icon, title = title, subtitle = subtitle, minHeight = 44.dp, bottomPadding = 6.dp)
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 4.dp)) {
+            kinds.forEachIndexed { index, label ->
+                SegmentedButton(
+                    selected = index == selected,
+                    onClick = { onSelect(index) },
+                    shape = SegmentedButtonDefaults.itemShape(index, kinds.size),
+                    icon = {},
+                    label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    modifier = if (gloves) Modifier.heightIn(min = 48.dp) else Modifier,
+                )
+            }
+        }
+        Column(modifier = Modifier.fillMaxWidth().padding(start = 56.dp, end = 16.dp, bottom = 8.dp), content = slider)
+    }
+}
+
+/** The slider of [SliderRow] alone, with its value under it: saved when the finger leaves it, rounded to [step]. */
+@Composable
+internal fun StepSlider(
+    value: Int,
+    range: IntRange,
+    step: Int,
+    label: @Composable (Int) -> String,
+    onChange: (Int) -> Unit,
+) {
+    var current by remember(value) { mutableFloatStateOf(value.coerceIn(range).toFloat()) }
+    val snap = { v: Float -> ((v / step).roundToInt() * step).coerceIn(range) }
+    val intervals = (range.last - range.first) / step
+    Slider(
+        value = current,
+        onValueChange = { current = it },
+        onValueChangeFinished = { onChange(snap(current)) },
+        valueRange = range.first.toFloat()..range.last.toFloat(),
+        steps = if (intervals <= MAX_TICKS) intervals - 1 else 0,
+    )
+    Text(
+        label(snap(current)),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
 /** A choice that keeps its dialog (formats with their examples, apps, altitude…): the row shows the value. */
 @Composable
 internal fun <T> ChoiceRow(

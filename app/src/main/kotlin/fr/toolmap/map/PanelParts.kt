@@ -280,6 +280,8 @@ internal fun RowScope.ActionTile(
     danger: Boolean = false,
     /** The colour of [icon] when it differs from the text's (the red sign of « Éviter cette zone »). */
     iconTint: Color? = null,
+    /** Where the tile stands for the tutorial (`tutorialTarget`, P41.17.3). */
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val lit = highlighted || selected == true
@@ -300,7 +302,7 @@ internal fun RowScope.ActionTile(
                 else -> MaterialTheme.toolMap.onTile
             },
         modifier =
-            Modifier
+            modifier
                 .weight(weight)
                 .heightIn(min = minHeight)
                 .alpha(if (enabled) 1f else DISABLED_ALPHA)
@@ -347,6 +349,8 @@ internal fun MenuRow(
     switchEnd: Dp = 0.dp,
     /** The colour of the [subtitle] when it warns (a fast drop of the pressure, P41.3.5); grey otherwise. */
     subtitleColor: Color? = null,
+    /** Where the row stands for the tutorial (`tutorialTarget`, P41.17.3). */
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val color =
@@ -356,7 +360,7 @@ internal fun MenuRow(
             MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_ALPHA)
         }
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .heightIn(min = minHeight)
             .then(

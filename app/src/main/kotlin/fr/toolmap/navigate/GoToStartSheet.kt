@@ -16,7 +16,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -43,6 +42,7 @@ import fr.toolmap.draw.profileLabel
 import fr.toolmap.settings.SettingsIcons
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.theme.Button
+import fr.toolmap.ui.theme.ModalBottomSheet
 import fr.toolmap.ui.theme.TextButton
 import fr.toolmap.waypoints.WaypointIconBadge
 

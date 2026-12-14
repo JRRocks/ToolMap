@@ -18,7 +18,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -35,6 +34,7 @@ import fr.toolmap.R
 import fr.toolmap.core.layers.FavoriteImport
 import fr.toolmap.core.source.TileSource
 import fr.toolmap.ui.theme.Button
+import fr.toolmap.ui.theme.ModalBottomSheet
 import fr.toolmap.ui.theme.TextButton
 
 /**

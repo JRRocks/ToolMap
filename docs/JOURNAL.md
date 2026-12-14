@@ -1815,6 +1815,91 @@
 - **Problèmes / dette technique** : aucun écran encore ; le contrôle des originaux (`GONE`) et des droits (`LOST`) ne se voit qu'avec P41.14.2.
 - **Prochaine étape recommandée** : P41.14.2 (galerie, fiche, dialogue, visionneuse).
 
+## 2026-12-14 — Session code P41 interface (5) — [P41.16] Boutons pleins du mode nuit rouge : fond presque noir, texte blanc, contour
+- **Branche / commit** : `claude/amazing-wright-zbaqpk` (suite des entrées précédentes) ; `.conception-privee` gardé.
+- **Objectif** : dans le mode nuit rouge, des boutons pleins lisibles (contraste 3,0 : 1 relevé à l'essai).
+- **Agent** : Claude (session cloud de codage lancée par la session maître).
+- **Copies** : 0.4.1004 et suivantes sur la branche de session, seule copie en avance.
+- **Réponse de l'utilisateur** (relayée par la session maître, 2026-12-14, mot pour mot) : « Recommandations » : 5 a (la barre du bas reste voilée sous l'accueil en thème sombre, rien à changer), 7 b (`img/code-rouge-bouton.png`, variante b, validée le 2026-12-14).
+- **Réalisé** : `Button` de `ui/theme` prend, dans le mode nuit rouge, un fond #0B1A20, un texte blanc et un contour de 1,5 dp à la couleur principale ; `PillButton` (forme de Material) fait de même pour la bulle du tuto et les écrans « Opération », qui gardent leur forme. Tests `RedNightButtonTest` ; rendu `img/code-rendu-rouge-bouton.png`.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : voir le rapport (`docs/previews/p41-interface/rapport.md`, § 28).
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : essai sur l'émulateur, mode nuit rouge : bulle du tuto et du guide, un dialogue, l'écran « Opération ».
+
+---
+
+## 2026-12-13 — Session code P41 interface (4) — [P41.16][P41.17] Corrections après l'essai sur l'émulateur : « 20 % », liste des pays, bulle de fin, pays centré
+- **Branche / commit** : `claude/amazing-wright-zbaqpk` (suite des entrées précédentes) ; `.conception-privee` gardé.
+- **Objectif** : corriger les défauts relevés par la session maître sur l'émulateur (c24ce5c, 0.4.1003).
+- **Agent** : Claude (session cloud de codage lancée par la session maître).
+- **Copies** : 0.4.1003 et suivantes sur la branche de session, seule copie en avance.
+- **Réalisé** :
+  - P41.16.5 : « texte agrandi de 20 % » avec une espace insécable : le « % » ne passe plus seul à la ligne.
+  - Liste des pays : 24 dp des bords de l'écran (88 %), lignes de 48 dp, « Annuler » juste sous la liste, comme `code-pays`.
+  - Bulle : trois lignes gardées pour les étapes numérotées (spécification § 3.2 : les boutons ne bougent pas) ; la fin et une ligne du guide s'ajustent à leur texte.
+  - « Changer » : la carte cadre le pays choisi au-dessus de l'accueil (`RecommendedMaps.area`, `MapController.fitBoundsInside`).
+  - TalkBack : plus de point après un titre qui finit déjà une phrase (« C'est tout ! »).
+  - « Rétablir » puis « Annuler » : test ajouté (le rouge revient, « Afficher par-dessus l'écran verrouillé » reste éteint) ; la logique est juste.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : voir le rapport (`docs/previews/p41-interface/rapport.md`, § 26).
+- **Problèmes / dette technique** : deux points attendent l'utilisateur : la barre du bas sous l'accueil en thème sombre (voilée comme `t0`, ou vive comme `code-t0-sombre`), et le bouton plein dans le mode nuit rouge (contraste 3,0 : 1, aperçu `img/code-rouge-bouton.png`).
+- **Prochaine étape recommandée** : nouvel essai sur l'émulateur (liste des pays, Suisse, bulle de fin, « 20 % », « Rétablir » puis « Annuler » en lisant l'écran avant de toucher) ; réponses de l'utilisateur sur les deux questions.
+
+---
+
+## 2026-12-13 — Session code P41 interface (3) — [P41.17] Tuto du premier lancement : accueil, six étapes, guide qui montre où toucher
+- **Branche / commit** : `claude/amazing-wright-zbaqpk` (suite des entrées précédentes) ; `.conception-privee` gardé.
+- **Objectif** : à la première installation, une carte d'accueil puis six étapes qui montrent sur les vrais écrans où toucher ; une ligne du « Guide des fonctions » montre de même où se trouve sa fonction.
+- **Agent** : Claude (session cloud de codage lancée par la session maître).
+- **Copies** : 0.4.1001 et suivantes sur la branche de session, seule copie en avance.
+- **Réponse de l'utilisateur** (relayée par la session maître, mot pour mot) : « Tuto 20. accueil, bulle et liste des pays : a, oui pour les trois » ; aperçus `img/code-t0-sombre.png`, `img/code-t1-sombre.png` et `img/code-pays.png` validés le 2026-12-13.
+- **Réalisé** :
+  - `:core` : `TutorialFlow` (accueil, étapes, retour, numéro « n sur 6 », mode « une seule ligne » pour le guide) ; tests `TutorialFlowTest`.
+  - P41.17.2 : carte d'accueil (pays, cartes conseillées cochées, « Changer » et sa liste des pays, « Faire le tour », « Passer »), qui défile sur un petit écran ; les cartes cochées s'affichent seules au départ.
+  - P41.17.3 : voile percé (`TutorialVeil`), anneaux et pastilles numérotées, bulle (`TutorialBubble`) avec « Passer le tuto » / « Suivant », « Terminer » à la fin ; chaque bouton visé porte `tutorialTarget` (menu, Plus, Mode nuit, Imprimer, Partage de position, Croquis, conditions d'affichage et couleurs du calque, onglets) ; le tuto ouvre le panneau de chaque étape.
+  - Guide : une ligne touchée ouvre son panneau et le même voile, avec une bulle « Guide » / « OK ».
+  - Tests Robolectric `TutorialLayerTest` (enchaînement, passer, retour, guide) et `TutorialRenderTest` (rendus de l'accueil et d'une étape, jour et nuit, et de la fin), copiés en `docs/previews/p41-interface/img/code-rendu-tuto-*.png`.
+- **Décisions (ADR)** : ADR-229 (tuto dessiné par Compose au-dessus des vrais écrans, registre des cibles, code hors de `MapScreen`).
+- **Tests / vérifications** : voir le rapport (`docs/previews/p41-interface/rapport.md`, § 25).
+- **Problèmes / dette technique** : `MapScreen` atteignait la limite de taille d'une méthode de la JVM (« Method too large ») : le tuto est dans `tutorial/MapTutorial.kt`. Les sous-titres des cartes hors de France (Suisse, Allemagne, États-Unis, Royaume-Uni, autre pays) n'avaient pas d'aperçu : écrits ici sur le modèle de ceux de la France (liste au rapport). Les tests de l'application entière (`NavigationBackTest`, `TracksFoldersScreenTest`) démarrent comme une première installation : l'accueil couvrait la carte, ils touchent d'abord « Passer le tuto » (`SkipWelcome.kt`). Un redémarrage du conteneur a effacé le travail non poussé : refait à l'identique, puis vérifié de nouveau.
+- **Prochaine étape recommandée** : essai sur l'émulateur par la session maître, sur une installation neuve (`adb uninstall fr.toolmap` puis installation) : accueil, six étapes, retour, guide ; images `tuto-1` (P41.17.4) seulement après l'accord de l'utilisateur.
+
+---
+
+## 2026-12-13 — Session code P41 interface (2) — [P41.17] Guide des fonctions dans « Plus », base du tuto du premier lancement
+- **Branche / commit** : `claude/amazing-wright-zbaqpk` (suite de l'entrée précédente) ; `.conception-privee` gardé.
+- **Objectif** : « Guide des fonctions », dans « Plus », montre où trouver l'impression, le partage, les cartes selon l'altitude, les couleurs, le croquis et le mode nuit rouge, et ouvre le bon panneau.
+- **Agent** : Claude (session cloud de codage lancée par la session maître).
+- **Copies** : 0.4.1000 et suivantes sur la branche de session, seule copie en avance.
+- **Réalisé** :
+  - P41.17.1 (`:core`) : `RecommendedMaps` (France d'office), `TutorialSteps` (six étapes, cinq sans le rouge, panneaux, cibles, illustrations), `TutorialAssets` (tag `tuto-1`, liste vide tant que les images ne sont pas acceptées), `FirstLaunch`, drapeau `AppSettings.welcomeSeen` ; tests `TutorialTest`.
+  - P41.17.2 (partie sans écran) : `TutorialLaunch` (première installation selon les dates du paquet, effacement au lancement de ce qu'un tuto interrompu a laissé) ; test Robolectric `TutorialLaunchTest`.
+  - P41.17.4 (partie sans image) : `TutorialDownloader` (`:data`) : fichiers pris dans l'ordre, taille et SHA-256 contrôlés, échecs signalés, dossier effacé ; tests `TutorialDownloaderTest` (`MockWebServer`).
+  - P41.17.5 : ligne « Guide des fonctions » sous « Nouveautés » dans « Plus », panneau « Guide » (aperçus `g-a`, `g-a-2`) ; une ligne ouvre le panneau de sa fonction ; textes `tuto_*` (espaces insécables) ; `ui-index.md` (P12) ; tests `GuidePanelTest`, `MainMenuPanelTest`.
+- **Décisions (ADR)** : ADR-225 (illustrations hors de l'APK, `tuto-1`), ADR-226 (première installation), ADR-227 (France d'office), ADR-228 (guide dessiné par le code).
+- **Tests / vérifications** : voir le rapport (`docs/previews/p41-interface/rapport.md`, § 24).
+- **Problèmes / dette technique** : l'accueil, la bulle et la mise en avant (P41.17.2, P41.17.3, et la mise en avant d'une ligne du guide) attendent l'aperçu en thème sombre demandé par la spécification (§ 3.2) ; la liste des pays de « Changer » n'a pas d'aperçu validé : question au rapport. Images et publication `tuto-1` : émulateur et accord de l'utilisateur.
+- **Prochaine étape recommandée** : réponse de l'utilisateur sur les aperçus sombres et la liste des pays, puis P41.17.3 ; essai du guide sur l'émulateur.
+
+---
+
+## 2026-12-13 — Session code P41 interface (1) — [P41.16] Mode nuit rouge : tout l'écran en rouge, cartes en négatif
+- **Branche / commit** : `claude/amazing-wright-zbaqpk`, partie de `origin/claude/wonderful-sagan-hkhxqz` (conception validée) ; `.conception-privee` gardé (rien n'est publié). Plage de versions 0.4.1000 à 0.4.1099, ADR-220 à ADR-229 (consigne `docs/BRIEF-code-p41-interface.md` de la branche `conception/groupes-hierarchiques`).
+- **Objectif** : « Mode nuit » peut mettre tout l'écran en rouge sombre, cartes et menus compris, pour garder la vision de nuit ; « Carte sombre » reste au choix dans Réglages ▸ Affichage.
+- **Agent** : Claude (session cloud de codage lancée par la session maître, ordre de l'utilisateur du 2026-12-13).
+- **Copies** : version de départ 0.4.293 (branche de conception, à jour) ; la branche de session ne portait que `main` (0.4.292) ; référence : `claude/wonderful-sagan-hkhxqz`. Drive : non joignable depuis le conteneur cloud.
+- **Réalisé** :
+  - P41.16.1 (`:core`) : `NightKind` (`DARK_MAP`, `RED`, défaut `RED`), `redBrightness` (`null` = celle du téléphone), `MapDisplaySettings.redNight` ; `darkening` seulement avec « Carte sombre » ; `RedNight` (matrice, luminosité de la fenêtre, couleurs des traces et du fond) ; `StackToStyle.desired(…, negative)` (cartes en négatif) ; tests `RedNightTest`.
+  - P41.16.2 : filtre rouge sur la fenêtre de l'activité (`RedNightWindow`), palette sombre imposée pendant le rouge, luminosité de la fenêtre, barres masquées sur tous les écrans ; `MapView` en TextureView pendant le rouge, recréée avec son contrôleur au changement.
+  - P41.16.3 : enveloppes `ModalBottomSheet`, `Dialog`, `Popup` (`ui/theme/Windows.kt`) ; `AlertDialog` et `DropdownMenu` posent aussi le filtre ; 17 fichiers à feuilles et 4 écrans du mode « Opération » passés aux enveloppes ; `WindowWrappersTest` ; aperçu de l'appareil photo en mode compatible ; le `Toast` de « Ouvrir avec » remplacé par le message de bas d'écran pendant le rouge.
+  - P41.16.4 : fond du style noir et traces en blanc sur bordure noire à 55 % pendant le rouge.
+  - P41.16.5 : menu (« Met tout l'écran en rouge » / « Tout l'écran en rouge ») ; bloc « Mode nuit » de Réglages ▸ Affichage selon `q2-reglages` et `q2-reglages-carte-sombre` (aperçus validés le 2026-12-09, réponse 18 a) : boutons « Carte sombre · Tout en rouge », un seul curseur, celui du choix ; aide du mode (À propos ▸ Limites) ; espaces insécables des textes du § 3.9 ; `ui-index.md`.
+- **Décisions (ADR)** : ADR-220 (filtre par fenêtre, TextureView), ADR-221 (enveloppes des fenêtres), ADR-222 (négatif, traces claires), ADR-223 (palette sombre), ADR-224 (jamais d'automatisme).
+- **Tests / vérifications** : `./gradlew :core:test` vert (dont `RedNightTest`, `WindowWrappersTest`) ; `./gradlew :app:testDebugUnitTest --tests '*MainMenuPanelTest*' --tests '*Settings*'` vert ; `./gradlew check assembleDebug` : voir le rapport (`docs/previews/p41-interface/rapport.md`, § 23) ; pas d'émulateur dans le conteneur : le contrôle sur émulateur est celui de la CI, l'essai des écrans par la session maître.
+- **Problèmes / dette technique** : en local, Robolectric recevait « 429 » de Maven Central pour `android-all-instrumented` : jar pris au miroir de Google dans `~/.m2` (conteneur seulement). Captures de l'émulateur à côté des aperçus et mesures des pixels (critères de P41.16.2 à P41.16.5) : à faire par la session maître sur le PC.
+- **Prochaine étape recommandée** : essai sur l'émulateur du PC (captures en rouge, thème clair et sombre, 20 allers-retours) ; puis P41.17 (tuto du premier lancement).
+
 ---
 
 ## 2026-12-08 — Session 128 — [P41] Prochaines fonctions choisies : leur conception commence

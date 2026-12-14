@@ -19,6 +19,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import fr.toolmap.core.problem.Problems
 import fr.toolmap.p2p.QrCodes
+import fr.toolmap.ui.theme.LocalRedNight
 import java.util.concurrent.Executor
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -40,7 +41,14 @@ fun QrScanner(
     val currentOnUnavailable by rememberUpdatedState(onUnavailable)
     val executor = remember { Executors.newSingleThreadExecutor() }
     val found = remember { AtomicBoolean(false) }
-    val view = remember { PreviewView(context) }
+    // In the red night, the preview is drawn in a TextureView that takes the red filter of its window (P41.16).
+    val red = LocalRedNight.current
+    val view =
+        remember {
+            PreviewView(context).apply {
+                if (red) implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+            }
+        }
     val mainExecutor = remember { ContextCompat.getMainExecutor(context) }
 
     DisposableEffect(lifecycleOwner) {

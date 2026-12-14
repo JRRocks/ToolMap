@@ -23,6 +23,7 @@ import fr.toolmap.core.layers.CoverageSpan
 import fr.toolmap.core.layers.StyleDiff
 import fr.toolmap.core.layers.StyleOp
 import fr.toolmap.core.layers.StyleSources
+import fr.toolmap.core.night.RedNight
 import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.problem.catchReported
 import fr.toolmap.core.settings.CourseDisplay
@@ -92,6 +93,8 @@ private class NavShown(
  */
 class MapController(
     private val appContext: Context,
+    /** The red night (P41.16): black background where no tile is drawn, tracks as a light line on a dark border. */
+    private val redNight: Boolean = false,
 ) {
     private var map: MapLibreMap? = null
     private var style: Style? = null
@@ -657,6 +660,12 @@ class MapController(
         riskLabels?.let { RiskLabelLayers.show(s, it) }
         catchReported("map.install.tracks") { TrackOverlay.install(s) }
         TrackOverlay.applyStyle(s, placemarks)
+        if (redNight) {
+            catchReported("map.install.red") {
+                StyleApplier.setBackground(s, RedNight.MAP_BACKGROUND)
+                TrackOverlay.applyRed(s)
+            }
+        }
         catchReported("map.install.edit") { EditLayers.install(s) }
         catchReported("map.install.target") { NavLayers.install(s) }
         catchReported("map.install.share") { ShareLayers.install(s) }

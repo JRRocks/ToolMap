@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
+import fr.toolmap.core.settings.NightKind
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -97,15 +98,27 @@ class MainMenuPanelTest {
     }
 
     @Test
+    fun `the red night line says what the switch does`() {
+        setContent(night = false, kind = NightKind.RED)
+        rule.onNodeWithText("Met tout l'écran en rouge").assertExists()
+    }
+
+    @Test
+    fun `the red night line, switched on`() {
+        setContent(night = true, kind = NightKind.RED)
+        rule.onNodeWithText("Tout l'écran en rouge").assertExists()
+    }
+
+    @Test
     fun `the night mode line says what the switch does, then what it did`() {
-        setContent(night = false)
-        rule.onNodeWithText("Assombrit la carte à 60 %").assertExists()
+        setContent(night = false, kind = NightKind.DARK_MAP)
+        rule.onNodeWithText("Assombrit la carte à 60\u00A0%").assertExists()
     }
 
     @Test
     fun `the night mode line, switched on`() {
-        setContent(night = true)
-        rule.onNodeWithText("Carte assombrie à 60 %").assertExists()
+        setContent(night = true, kind = NightKind.DARK_MAP)
+        rule.onNodeWithText("Carte assombrie à 60\u00A0%").assertExists()
         val switch = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)
         rule.onNode(switch and hasText("Mode nuit", substring = true)).assertIsOn()
     }
@@ -129,6 +142,18 @@ class MainMenuPanelTest {
         rule.onAllNodesWithText("Sauvegarde et restauration…").assertCountEquals(0)
         // The rest of the menu is still there, under the unfolded row.
         rule.onNodeWithText("Réglages…").assertExists()
+    }
+
+    @Test
+    fun `Guide des fonctions stands under Nouveautes in Plus and opens the guide`() {
+        setContent()
+        rule.onNodeWithText("Plus").performClick()
+        val top = { text: String -> rule.onNodeWithText(text).fetchSemanticsNode().boundsInRoot.top }
+        assertTrue(top("Nouveautés") < top("Guide des fonctions"))
+        assertTrue(top("Guide des fonctions") < top("Signaler une erreur"))
+        rule.onNodeWithText("Impression, partage, altitude, croquis…").assertExists()
+        rule.onNodeWithText("Guide des fonctions").performScrollTo().performClick()
+        assertEquals(listOf(MenuAction.GUIDE), actions)
     }
 
     @Test
@@ -177,6 +202,7 @@ class MainMenuPanelTest {
         diagnostics: Boolean = false,
         toolsAllowed: Boolean = true,
         night: Boolean = false,
+        kind: NightKind = NightKind.RED,
         maxHeight: Int = 2000,
         onCoordinates: (Boolean) -> Unit = {},
     ) {
@@ -186,6 +212,7 @@ class MainMenuPanelTest {
                     MainMenuState(
                         showCoordinates = false,
                         nightMode = night,
+                        nightKind = kind,
                         measureAllowed = toolsAllowed,
                         printAllowed = toolsAllowed,
                         diagnostics = diagnostics,

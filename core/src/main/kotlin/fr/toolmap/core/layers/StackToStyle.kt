@@ -23,6 +23,8 @@ object StackToStyle {
      * [dataGeneration] gives, for a data layer's map, the generation of its data (P41.13): it goes into the sources of
      * the layers that draw it, alone or blended, so that new data is drawn at once.
      * [today] turns off the layers out of their season (P41.2.4, [LayerSeason]); `null` = every layer in season.
+     * [negative] draws every map in negative for the red night (P41.16, `docs/specs/red-night-mode.md` § 3.5): its
+     * brightness range turned over (`1 − c` for a plain map), in place of the darkening.
      */
     fun desired(
         stack: LayerStack,
@@ -31,9 +33,10 @@ object StackToStyle {
         dataGeneration: (String) -> Long = { 0L },
         risk: RiskTiles = RiskTiles(),
         today: LocalDate? = null,
+        negative: Boolean = false,
         isKnownSource: (String) -> Boolean,
     ): List<AppliedLayer> {
-        val keep = 1f - darkening.coerceIn(0f, 1f)
+        val keep = if (negative) 1f else 1f - darkening.coerceIn(0f, 1f)
         // Out of season, a layer is off like a hidden one: blended layers above it no longer draw it either.
         val known =
             LayerStack(
@@ -46,10 +49,11 @@ object StackToStyle {
                 val recipe = BlendRecipe.of(known, layer)
                 if (recipe != null) {
                     val generation = recipe.parts.maxOf { dataGeneration(it.sourceId) }
-                    val applied = blended(layer, recipe, keep, mapping, today)
+                    val applied = blended(layer, recipe, keep, negative, mapping, today)
                     return@map applied.copy(sourceId = StyleSources.withGeneration(applied.sourceId, generation))
                 }
-                val brightness = RasterAdjust.brightnessRange(layer.brightness, layer.inverted)
+                val own = RasterAdjust.brightnessRange(layer.brightness, layer.inverted)
+                val brightness = if (negative) BrightnessRange(1f - own.min, 1f - own.max) else own
                 val range =
                     if (LayerSeason.limitsZoom(layer, today)) {
                         LayerZoom.cameraRange(layer.displayMinZoom, layer.displayMaxZoom, mapping)
@@ -102,6 +106,7 @@ object StackToStyle {
         layer: LayerConfig,
         recipe: BlendRecipe,
         keep: Float,
+        negative: Boolean,
         mapping: ZoomMapping,
         today: LocalDate?,
     ): AppliedLayer {
@@ -117,7 +122,8 @@ object StackToStyle {
             props =
                 LayerProps(
                     visible = layer.visible,
-                    brightnessMax = keep,
+                    brightnessMin = if (negative) 1f else 0f,
+                    brightnessMax = if (negative) 0f else keep,
                     minZoom = range.minZoom,
                     maxZoom = range.maxZoom,
                 ),

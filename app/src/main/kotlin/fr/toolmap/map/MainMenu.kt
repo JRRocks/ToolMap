@@ -32,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -59,8 +60,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.toolmap.BuildConfig
 import fr.toolmap.R
+import fr.toolmap.core.settings.NightKind
+import fr.toolmap.core.tutorial.TutorialTarget
 import fr.toolmap.maps.MapsIcons
 import fr.toolmap.settings.SettingsIcons
+import fr.toolmap.tutorial.ROW_HOLE_INSET
+import fr.toolmap.tutorial.tutorialTarget
 import fr.toolmap.ui.theme.toolMap
 
 /*
@@ -93,6 +98,7 @@ enum class MenuAction {
     DIAGNOSTICS,
     WHATS_NEW,
     REPORT_ERROR,
+    GUIDE,
     UPDATES,
     IMPORT_TRACKS,
 }
@@ -100,9 +106,10 @@ enum class MenuAction {
 /** What the menu shows, read from the screen each time it is composed. */
 data class MainMenuState(
     val showCoordinates: Boolean,
-    /** « Mode nuit » (F14): the maps darkened by [nightPercent]. */
+    /** « Mode nuit » (F14): the maps darkened by [nightPercent], or the whole screen in red ([nightKind], P41.16). */
     val nightMode: Boolean = false,
     val nightPercent: Int = 60,
+    val nightKind: NightKind = NightKind.RED,
     val measureAllowed: Boolean,
     val printAllowed: Boolean,
     /** « Diagnostic des tuiles », a tool for developers: shown in debug builds only (N4). */
@@ -124,10 +131,13 @@ fun MainMenuPanel(
     maxHeight: Dp,
     modifier: Modifier = Modifier,
     onNightMode: (Boolean) -> Unit = {},
+    /** The end of the tutorial unfolds « Plus » itself (P41.17.3, `t7`). */
+    unfoldMore: Boolean = false,
 ) {
     var moreOpen by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(unfoldMore) { if (unfoldMore) moreOpen = true }
     // Registered after the screen's own handler, so that it comes first: the row folds, then the menu closes.
-    BackHandler(enabled = moreOpen) { moreOpen = false }
+    BackHandler(enabled = moreOpen && !unfoldMore) { moreOpen = false }
     BarPanel(
         maxHeight = maxHeight,
         modifier = modifier,
@@ -145,6 +155,16 @@ fun MainMenuPanel(
                 indented = true,
             ) {
                 onAction(MenuAction.WHATS_NEW)
+            }
+            // « Guide des fonctions » (P41.17.5, answers 11 a and 16 a, aperçu `q16-a`): the page « Où est quoi ».
+            MenuRow(
+                stringResource(R.string.menu_guide),
+                icon = MenuIcons.MenuBook,
+                subtitle = stringResource(R.string.menu_guide_sub),
+                indented = true,
+                modifier = Modifier.tutorialTarget(TutorialTarget.MORE_GUIDE, inset = ROW_HOLE_INSET),
+            ) {
+                onAction(MenuAction.GUIDE)
             }
             MenuRow(
                 stringResource(R.string.menu_report_error),
@@ -206,11 +226,24 @@ fun MainMenuPanel(
             stringResource(R.string.menu_night_mode),
             icon = SettingsIcons.Bedtime,
             subtitle =
-                stringResource(
-                    if (state.nightMode) R.string.menu_night_mode_sub else R.string.menu_night_mode_sub_off,
-                    state.nightPercent,
-                ),
+                when {
+                    state.nightKind == NightKind.RED && state.nightMode -> {
+                        stringResource(R.string.menu_night_mode_red_sub)
+                    }
+
+                    state.nightKind == NightKind.RED -> {
+                        stringResource(R.string.menu_night_mode_red_sub_off)
+                    }
+
+                    else -> {
+                        stringResource(
+                            if (state.nightMode) R.string.menu_night_mode_sub else R.string.menu_night_mode_sub_off,
+                            state.nightPercent,
+                        )
+                    }
+                },
             switchOn = state.nightMode,
+            modifier = Modifier.tutorialTarget(TutorialTarget.MENU_NIGHT, inset = ROW_HOLE_INSET),
         ) {
             onNightMode(!state.nightMode)
         }
@@ -259,6 +292,7 @@ private fun MenuTiles(
                     stringResource(R.string.menu_tile_print),
                     enabled = state.printAllowed,
                     minHeight = FOOT_TILE,
+                    modifier = Modifier.tutorialTarget(TutorialTarget.MENU_PRINT),
                 ) {
                     onAction(MenuAction.PRINT)
                 }
@@ -289,6 +323,7 @@ private fun MoreRow(
         minHeight = if (open) SHORT_ROW else 56.dp,
         clickLabel = stringResource(if (open) R.string.menu_more_fold else R.string.menu_more_unfold),
         stateText = stringResource(if (open) R.string.menu_more_shown else R.string.menu_more_hidden),
+        modifier = Modifier.tutorialTarget(TutorialTarget.MENU_MORE, inset = ROW_HOLE_INSET),
         onClick = onClick,
     )
 }
@@ -352,11 +387,26 @@ fun MapBottomBar(
             R.string.menu,
             selected = menuOpen,
             badge = if (menuBadge) stringResource(R.string.a11y_update_waiting) else null,
+            target = TutorialTarget.TAB_MENU,
             onClick = onMenu,
         )
         // A map, as AlpineQuest (P16.7); the panel keeps its title « Cartes et calques ».
-        NavItem(MapsIcons.Map, R.string.maps_open, R.string.maps_open, selected = mapsOpen, onClick = onMaps)
-        NavItem(MenuIcons.Flag, R.string.bar_tracks, R.string.menu_tracks, selected = tracksOpen, onClick = onTracks)
+        NavItem(
+            MapsIcons.Map,
+            R.string.maps_open,
+            R.string.maps_open,
+            selected = mapsOpen,
+            target = TutorialTarget.TAB_MAPS,
+            onClick = onMaps,
+        )
+        NavItem(
+            MenuIcons.Flag,
+            R.string.bar_tracks,
+            R.string.menu_tracks,
+            selected = tracksOpen,
+            target = TutorialTarget.TAB_TRACKS,
+            onClick = onTracks,
+        )
         NavItem(
             MenuIcons.MyLocation,
             R.string.bar_position,
@@ -366,6 +416,7 @@ fun MapBottomBar(
             tintOnPill = locateOnPill,
             onLongClick = onPositionLongPress,
             longClickLabel = stringResource(R.string.position_long_press),
+            target = TutorialTarget.TAB_POSITION,
             onClick = onPosition,
         )
     }
@@ -388,6 +439,8 @@ private fun RowScope.NavItem(
     longClickLabel: String? = null,
     /** A red dot at the corner of the icon, read out as this text (`null`: no dot). */
     badge: String? = null,
+    /** What the tutorial shows of the bar (P41.17.3). */
+    target: TutorialTarget,
     onClick: () -> Unit,
 ) {
     val tm = MaterialTheme.toolMap
@@ -395,6 +448,7 @@ private fun RowScope.NavItem(
     Column(
         Modifier
             .weight(1f)
+            .tutorialTarget(target, inset = TAB_HOLE_INSET)
             .fillMaxHeight()
             .combinedClickable(
                 onClick = onClick,
@@ -592,6 +646,24 @@ object MenuIcons {
     }
 
     val Remove: ImageVector by lazy { icon("Remove", "M19,13H5v-2h14v2z") }
+
+    /** An open book: « Guide des fonctions » (P41.17.5), Material's « menu_book », filled. */
+    val MenuBook: ImageVector by lazy {
+        icon(
+            "MenuBook",
+            "M21,5c-1.11,-0.35 -2.33,-0.5 -3.5,-0.5c-1.95,0 -4.05,0.4 -5.5,1.5c-1.45,-1.1 -3.55,-1.5 -5.5,-1.5" +
+                "S2.45,4.9 1,6v14.65c0,0.25 0.25,0.5 0.5,0.5c0.1,0 0.15,-0.05 0.25,-0.05C3.1,20.45 5.05,20 6.5,20" +
+                "c1.95,0 4.05,0.4 5.5,1.5c1.35,-0.85 3.8,-1.5 5.5,-1.5c1.65,0 3.35,0.3 4.75,1.05c0.1,0.05 0.15,0.05 " +
+                "0.25,0.05c0.25,0 0.5,-0.25 0.5,-0.5V6C22.4,5.55 21.75,5.25 21,5zM21,18.5c-1.1,-0.35 -2.3,-0.5 " +
+                "-3.5,-0.5c-1.7,0 -4.15,0.65 -5.5,1.5V8c1.35,-0.85 3.8,-1.5 5.5,-1.5c1.2,0 2.4,0.15 3.5,0.5V18.5z" +
+                "M17.5,10.5c0.88,0 1.73,0.09 2.5,0.26V9.24C19.21,9.09 18.36,9 17.5,9c-1.7,0 -3.24,0.29 -4.5,0.83" +
+                "v1.66C14.13,10.85 15.7,10.5 17.5,10.5z" +
+                "M13,12.49v1.66c1.13,-0.64 2.7,-0.99 4.5,-0.99c0.88,0 1.73,0.09 2.5,0.26V11.9c-0.79,-0.15 -1.64," +
+                "-0.24 -2.5,-0.24C15.8,11.66 14.26,11.96 13,12.49z" +
+                "M17.5,14.33c-1.7,0 -3.24,0.29 -4.5,0.83v1.66c1.13,-0.64 2.7,-0.99 4.5,-0.99c0.88,0 1.73,0.09 2.5," +
+                "0.26v-1.52C19.21,14.41 18.36,14.33 17.5,14.33z",
+        )
+    }
 
     /** A loudspeaker that announces: « Nouveautés » (P29.2). */
     val Campaign: ImageVector by lazy {
@@ -901,3 +973,6 @@ object MenuIcons {
             .addPath(pathData = addPathNodes(pathData), fill = SolidColor(Color.Black))
             .build()
 }
+
+/** The hole of a tab stands inside the item, which fills the bar from edge to edge (P41.17.3, `t1-a`). */
+private val TAB_HOLE_INSET = 10.dp

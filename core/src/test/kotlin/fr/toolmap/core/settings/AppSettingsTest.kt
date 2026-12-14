@@ -188,10 +188,18 @@ class AppSettingsTest {
     @Test
     fun `the night mode darkens by its intensity, kept in its range, and not at all when off`() {
         assertEquals(0f, MapDisplaySettings().darkening)
-        assertEquals(0.6f, MapDisplaySettings(nightMode = true).darkening, 1e-6f)
+        assertEquals(0.6f, MapDisplaySettings(nightMode = true, nightKind = NightKind.DARK_MAP).darkening, 1e-6f)
         assertEquals(0f, MapDisplaySettings(nightMode = false, nightPercent = 80).darkening)
-        assertEquals(0.9f, MapDisplaySettings(nightMode = true, nightPercent = 150).darkening, 1e-6f)
-        assertEquals(0.2f, MapDisplaySettings(nightMode = true, nightPercent = 0).darkening, 1e-6f)
+        assertEquals(
+            0.9f,
+            MapDisplaySettings(nightMode = true, nightKind = NightKind.DARK_MAP, nightPercent = 150).darkening,
+            1e-6f,
+        )
+        assertEquals(
+            0.2f,
+            MapDisplaySettings(nightMode = true, nightKind = NightKind.DARK_MAP, nightPercent = 0).darkening,
+            1e-6f,
+        )
         val s = AppSettings(maps = MapDisplaySettings(nightMode = true, nightPercent = 40))
         assertEquals(s, AppSettingsCodec.decodeOrDefault(AppSettingsCodec.encode(s)))
     }

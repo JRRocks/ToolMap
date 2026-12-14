@@ -24,6 +24,10 @@ enum class UnitSystem { METRIC, IMPERIAL }
 @Serializable
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
+/** What « Mode nuit » of the menu does (P41.16): the maps darkened, or the whole screen in red. */
+@Serializable
+enum class NightKind { DARK_MAP, RED }
+
 /** Angles as a compass reads them: degrees, NATO mils (6 400 per turn) or gradians (400 per turn). */
 @Serializable
 enum class BearingUnit { DEGREES, MILS, GRADIANS }
@@ -191,10 +195,17 @@ data class MapDisplaySettings(
      * « N cartes masquées · Afficher » brings them back. See [fr.toolmap.core.maps.MapCatalog.isHidden].
      */
     val hiddenMaps: Set<String> = emptySet(),
-    /** « Mode nuit » of the main menu (F14): the maps darkened by [nightPercent]; the tracks and the menus stay. */
+    /** « Mode nuit » of the main menu (F14); what it does is [nightKind]. */
     val nightMode: Boolean = false,
-    /** « Intensité » of « Mode nuit de la carte » (Réglages ▸ Affichage): how much darker, in percent. */
+    /** « Carte sombre » or « Tout en rouge » (P41.16, `docs/specs/red-night-mode.md` § 3.7): what « Mode nuit » does. */
+    val nightKind: NightKind = NightKind.RED,
+    /** « Carte assombrie à N % » (Réglages ▸ Affichage): how much darker the maps are with [NightKind.DARK_MAP]. */
     val nightPercent: Int = DEFAULT_NIGHT_PERCENT,
+    /**
+     * Brightness of the app's windows while the screen is red, from 0 (the lowest the phone allows) to 100; `null`
+     * keeps the phone's own brightness (P41.16, § 3.6). No effect outside the red.
+     */
+    val redBrightness: Int? = null,
     /** Width in meters on each side of the last band saved around a track or a route (P30.2), offered again. */
     val corridorRadius: Int = CorridorWidth.DEFAULT,
     /**
@@ -205,9 +216,20 @@ data class MapDisplaySettings(
 ) {
     val scaling: ScalingPolicy get() = ScalingPolicy(overscalingLevels.coerceIn(0, ScalingPolicy.MAX_LEVELS))
 
-    /** How much the maps are darkened, from 0 (not at all, night mode off) to 1 (black). */
+    /** The whole screen in red (« Tout en rouge » chosen and « Mode nuit » on): maps in negative, red filter. */
+    val redNight: Boolean get() = nightMode && nightKind == NightKind.RED
+
+    /**
+     * How much the maps are darkened, from 0 (not at all) to 1 (black): only with « Carte sombre »; in red the maps
+     * are drawn in negative instead ([redNight]).
+     */
     val darkening: Float
-        get() = if (nightMode) nightPercent.coerceIn(MIN_NIGHT_PERCENT, MAX_NIGHT_PERCENT) / PERCENT else 0f
+        get() =
+            if (nightMode && nightKind == NightKind.DARK_MAP) {
+                nightPercent.coerceIn(MIN_NIGHT_PERCENT, MAX_NIGHT_PERCENT) / PERCENT
+            } else {
+                0f
+            }
 
     /** Camera / tile zoom relation on a screen of [density] physical pixels per dp. */
     fun zoomMapping(density: Double): ZoomMapping = ZoomMapping.forScreen(density, tileMagnification)
@@ -380,6 +402,11 @@ data class AppSettings(
     val alerts: AlertSettings = AlertSettings(),
     val maps: MapDisplaySettings = MapDisplaySettings(),
     val canvas: MapCanvasSettings = MapCanvasSettings(),
+    /**
+     * The welcome of the tutorial was shown (P41.17, `docs/specs/first-launch.md` § 3.5): true as soon as it shows,
+     * so that an interrupted tutorial does not come back; the guide stays in « Plus ».
+     */
+    val welcomeSeen: Boolean = false,
     val placemarks: PlacemarkSettings = PlacemarkSettings(),
     val positioning: PositionSettings = PositionSettings(),
     val recorder: RecorderSettings = RecorderSettings(),
