@@ -215,6 +215,17 @@
   - Les trois émojis des lignes « Nouveautés » (⛅, 🔔, 🌡️) ne sont pas dans la liste de `WhatsNewFileTest` : vérifiés dans `emoji-test.txt` 15.1 (E0.6, E0.6, E0.7), à y ajouter quand les lignes entrent dans le fichier.
 - **Prochaine étape recommandée** : la session principale reprend 6b17af4 dans la version d'essai et y ajoute les lignes « Nouveautés » (rapport § 22.2) ; P41.3.8 sur un téléphone (utilisateur).
 
+## 2026-12-14 — Session P41 « sans réseau » (code, suite 13) — [P41.9.5] Thème sombre et grande police
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : le téléphone de l'utilisateur est en thème sombre ; vérifier chaque écran de P41.9 et P41.10 en sombre avec une police à 1,3 et corriger ce qui est illisible ou coupé, sans toucher à la place des panneaux.
+- **Copies** : suite de l'entrée précédente (0.4.819 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : test de rendu `DarkLargeFontRenderTest` (sombre, police 1,3, 360 dp de large) : « Partager ma position » (position, en attente, désactivée), réglage « Alerte au groupe aussi par SMS » (activé, désactivé), cartes « Serveur injoignable », « Ouvrir par défaut » et « Alerte en cours » (quatre états du SMS), panneaux « Position reçue » (lien ToolMap avec la carte « Ouvrir par défaut », texte) et liste. Corrigé : la tête de la fenêtre « Autorisation SMS » (bloquée ou refusée) gardait le disque ambre clair en sombre, elle prend les couleurs ambre du thème (`n12-8b-sombre.png`) ; « ± 5 m » coupé sur le panneau d'une page ToolMap (la ligne passe sur deux lignes) ; « km » seul à la ligne dans la liste (espace insécable). Les panneaux se dessinent en place pour les tests seulement (`LocalSheetsInPlace`).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `./gradlew :app:testDebugUnitTest --tests '*DarkLargeFontRenderTest*' -Ptoolmap.renders=<dossier>` (images regardées) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : les fenêtres (AlertDialog) ne se rendent pas sous Robolectric : vérifiées par lecture du code (couleurs du thème).
+- **Prochaine étape recommandée** : essai en thème sombre sur l'émulateur du poste ; modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
+
 ## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] Bouton de l'opérateur comme dans l'aperçu
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `d83baf39`. Commit de cette entrée.
 - **Objectif** : le détail relevé par la session maître à l'essai de `c4014b05` (0.4.528).

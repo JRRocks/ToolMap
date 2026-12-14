@@ -118,7 +118,7 @@ class ReceivedOverlayTest {
         rule.onNodeWithText("1824 m · 45.09210, 6.07030").assertExists()
         // Not of today: the day comes before the hour (2026-12-08, 13:32 UTC).
         rule.onNodeWithText("relevée le 08/12 à ", substring = true).assertExists()
-        rule.onNodeWithText(" · ± 5 m", substring = true).assertExists()
+        rule.onNodeWithText(" · ±\u00A05\u00A0m", substring = true).assertExists()
     }
 
     @Test

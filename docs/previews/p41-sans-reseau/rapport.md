@@ -1370,3 +1370,66 @@ Reste aussi de P41.9.5 : l'essai du modem de l'émulateur (un SMS par contact ch
 `adb emu` sur un émulateur.
 
 Code prêt pour l'essai : halo des repères numérotés, avec P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (2fea0d4)
+
+## 27. Code, 2026-12-14 : essai de `2fea0d4` conforme, test des contacts non cochés
+
+L'essai de `2fea0d4` sur l'émulateur du poste est conforme : le halo dépasse de 3,0 dp l'anneau blanc, `a4-3a` n'a pas
+changé, « Choisissez au moins un contact » s'affiche sans contact, sans plantage. Le cas « contacts proposés, aucun
+coché », non essayé sur l'émulateur, est couvert par un test JVM (`SmsAlertSettingsTest`) dans `0ff400d` (0.4.819), CI
+verte (run 49276917353) : l'interrupteur reste éteint, la ligne d'aide s'affiche, et cocher le contact l'ajoute. Aucun
+code de l'application n'a changé.
+
+Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (0ff400d)
+
+## 28. Nouveautés (2026-12-14)
+
+Lignes pour `app/src/main/assets/nouveautes.md` (format de `docs/specs/app-update.md` § 3.5 de la branche
+`claude/eager-fermi-sh7zkz`), à réunir avec celles des autres branches ; fichier non créé sur cette branche :
+
+```markdown
+- 📤 Envoyez votre position par SMS depuis la boîte des coordonnées
+- 📍 Une position reçue par SMS, lien ou texte collé s'ouvre sur la carte
+- 👥 L'alerte au groupe part aussi par SMS, à activer dans les réglages
+- 👥 Le partage vous dit quand le serveur ne répond plus
+```
+
+Quatre lignes, 51 à 68 caractères. 📤 : « Partager ma position » n'est pas le partage de groupe (👥), c'est un envoi ; 📍 : une
+position (points). Hors de ces lignes, faute de place : les Plus Codes lus dans un texte ou en recherche, la carte
+« Ouvrir ces liens directement dans ToolMap ».
+
+`docs/specs/ui-index.md`, ligne G12 : la rangée d'icônes du point central est « Copier · Ouvrir avec ».
+
+Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (0ff400d)
+
+## 29. Code, 2026-12-14 : thème sombre et police à 1,3
+
+Demande : le téléphone de l'utilisateur est en thème sombre ; chaque écran de cette session rendu en sombre avec une
+police à 1,3 (360 dp de large), et ce qui est illisible ou coupé est corrigé sans changer l'aperçu validé ni la place
+des panneaux. Test de rendu `DarkLargeFontRenderTest`
+(`./gradlew :app:testDebugUnitTest --tests '*DarkLargeFontRenderTest*' -Ptoolmap.renders=<dossier>`), images dans
+`img/sombre/`.
+
+**Écrans vérifiés** (couleurs du thème partout, contraste lisible) :
+
+- « Partager ma position » : position connue, « Position en attente… », « Position désactivée » (`share-fix-sombre-1-3.png`, `share-off-sombre-1-3.png`) ;
+- réglage « Alerte au groupe aussi par SMS », activé et désactivé (`sms-setting-sombre-1-3.png`) ;
+- cartes « Serveur injoignable » (ambre sombre du thème), « Ouvrir ces liens directement dans ToolMap », « Alerte en cours » avec les quatre états du SMS : envoyé, en attente du réseau, non envoyé, position envoyée (`cards-sombre-1-3.png`) ;
+- panneau « Position reçue » d'une page ToolMap avec la carte « Ouvrir par défaut » au-dessus, panneau d'un texte, liste numérotée (`sheet-page-sombre-1-3.png`, `sheet-list-sombre-1-3.png`) ;
+- fenêtres « Envoyer l'alerte aussi par SMS ? » et « Autorisation SMS bloquée / refusée » : Robolectric ne dessine pas les fenêtres, vérifiées par lecture du code.
+
+**Corrigé** :
+
+1. Fenêtre « Autorisation SMS bloquée » ou « refusée » : le disque ambre clair et le cadenas brun restaient tels quels en sombre. Ils prennent les couleurs ambre du thème, comme la carte « Serveur injoignable » : disque ambre sombre, cadenas ambre clair, ce que montre `img/n12-8b-sombre.png`. Rien ne change en clair.
+2. Panneau d'une page ToolMap : « relevée le 08/12 à 13:32 · ± 5 m » était coupé après « · » ; la ligne passe sur deux lignes quand la police est grande (une seule à la taille normale, comme l'aperçu).
+3. Liste des positions : « km » partait seul à la ligne ; distance et précision ne se coupent plus (espace insécable).
+
+**À choisir** : rien ; aucune couleur nouvelle n'a été nécessaire.
+
+Les panneaux se dessinent dans l'écran pour les tests seulement (`LocalSheetsInPlace`, jamais mis par l'application).
+
+Essai sur émulateur de la CI (run 49386562992, vert) : le panneau d'une page ToolMap affiche « relevée le 08/12 à 13:32 ·
+± 5 m » ; `received-intents.sh` lit désormais les espaces insécables comme des espaces (premier run, 49382503275, rouge
+pour cette seule raison). Ligne G12 de `docs/specs/ui-index.md` : déjà à jour depuis `e7c7880` (« Copier · Ouvrir
+avec », « Partager » retiré le 2026-12-13).
+
+Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, thème sombre et police 1,3 (878061a)

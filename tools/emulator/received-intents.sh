@@ -34,6 +34,8 @@ wait_for() {
     sleep 1
     adb shell uiautomator dump /sdcard/toolmap-rcv.xml > /dev/null 2>&1 || continue
     adb pull /sdcard/toolmap-rcv.xml "$out/$name.xml" > /dev/null 2>&1 || continue
+    # Non-breaking spaces (« 1,57 km », « ± 5 m » on one line) are read as spaces.
+    sed -i 's/\xc2\xa0/ /g; s/&#160;/ /g' "$out/$name.xml"
     found="yes"
     for text in "$@"; do
       if ! grep -F -- "$text" "$out/$name.xml" > /dev/null; then
