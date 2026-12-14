@@ -26,7 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -36,9 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -77,7 +75,10 @@ import fr.toolmap.share.MemberBadge
 import fr.toolmap.share.ageText
 import fr.toolmap.share.peerStateLabel
 import fr.toolmap.ui.LocalFormats
+import fr.toolmap.ui.theme.Button
+import fr.toolmap.ui.theme.OutlinedButton
 import fr.toolmap.ui.theme.Switch
+import fr.toolmap.ui.theme.TextButton
 import fr.toolmap.ui.theme.toolMap
 import java.time.Instant
 import java.time.ZoneId
@@ -252,7 +253,9 @@ fun EntrustSheetContent(
                 subtitle = subtitle,
                 iconTint = if (late) amber else MaterialTheme.colorScheme.onSurfaceVariant,
                 trailing = {
-                    TextButton(onClick = { pickTime = true }) { Text(stringResource(R.string.outing_change)) }
+                    TextButton(onClick = {
+                        pickTime = true
+                    }, shape = ButtonDefaults.textShape) { Text(stringResource(R.string.outing_change)) }
                 },
             )
             if (late) Warning(stringResource(R.string.outing_night_note))
@@ -376,6 +379,7 @@ fun EntrustSheetContent(
         }
         Button(
             onClick = onSend,
+            shape = ButtonDefaults.shape,
             enabled = watcher != null,
             modifier =
                 Modifier
@@ -442,7 +446,7 @@ private fun WatcherRow(
             )
         }
         Box {
-            TextButton(onClick = { open = true }) {
+            TextButton(onClick = { open = true }, shape = ButtonDefaults.textShape) {
                 Text(stringResource(R.string.outing_change))
             }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -653,10 +657,18 @@ fun MyOutingSheetContent(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (declined) {
-                Button(onClick = onOtherWatcher) { Text(stringResource(R.string.outing_other_watcher)) }
+                Button(onClick = onOtherWatcher, shape = ButtonDefaults.shape) {
+                    Text(stringResource(R.string.outing_other_watcher))
+                }
             } else {
-                Button(onClick = onFinish) { Text(stringResource(R.string.outing_finish)) }
-                OutlinedButton(onClick = { pickTime = true }) { Text(stringResource(R.string.outing_change_time)) }
+                Button(onClick = onFinish, shape = ButtonDefaults.shape) {
+                    Text(stringResource(R.string.outing_finish))
+                }
+                OutlinedButton(
+                    onClick = { pickTime = true },
+                    shape = ButtonDefaults.outlinedShape,
+                    border = ButtonDefaults.outlinedButtonBorder(enabled = true),
+                ) { Text(stringResource(R.string.outing_change_time)) }
             }
         }
     }
