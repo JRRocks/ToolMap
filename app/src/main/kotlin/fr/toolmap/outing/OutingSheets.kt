@@ -26,7 +26,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -77,6 +76,7 @@ import fr.toolmap.share.peerStateLabel
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.theme.DropdownMenu
 import fr.toolmap.ui.theme.ModalBottomSheet
+import fr.toolmap.ui.theme.PillButton
 import fr.toolmap.ui.theme.Switch
 import fr.toolmap.ui.theme.toolMap
 import java.time.Instant
@@ -374,7 +374,7 @@ fun EntrustSheetContent(
                 modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp),
             )
         }
-        Button(
+        PillButton(
             onClick = onSend,
             enabled = watcher != null,
             modifier =
@@ -653,9 +653,9 @@ fun MyOutingSheetContent(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (declined) {
-                Button(onClick = onOtherWatcher) { Text(stringResource(R.string.outing_other_watcher)) }
+                PillButton(onClick = onOtherWatcher) { Text(stringResource(R.string.outing_other_watcher)) }
             } else {
-                Button(onClick = onFinish) { Text(stringResource(R.string.outing_finish)) }
+                PillButton(onClick = onFinish) { Text(stringResource(R.string.outing_finish)) }
                 OutlinedButton(onClick = { pickTime = true }) { Text(stringResource(R.string.outing_change_time)) }
             }
         }

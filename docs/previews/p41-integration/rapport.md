@@ -5,7 +5,9 @@ session maître, le 2026-12-14 : « Me coder des versions testable sur mon propr
 questions/changement sont à venir ». Une seule version d'essai qui réunit le dernier commit vert en CI des neuf branches
 de codage P41, refaite à la demande (« Refais la version d'essai »), numéros 0.4.1200 et suivants. La 0.4.1201
 n'ajoute aucune fusion : elle code le liant que seule cette branche réunit, la légende commune des couches (§ 3.9). La
-0.4.1202 n'en ajoute pas non plus : elle rend rouge, en mode nuit, le calendrier de « Saison du calque » (§ 3.10).
+0.4.1202 n'en ajoute pas non plus : elle rend rouge, en mode nuit, le calendrier de « Saison du calque » (§ 3.10). La
+0.4.1203 réunit, à la demande de la session maître, le dernier commit vert de l'interface (`7288c5b7` : ses enveloppes
+des sélecteurs de date et d'heure, et sa garde étendue), qui remplace l'enveloppe de la 0.4.1202 (§ 3.10).
 
 ## 1. Ce que contient la version 0.4.1200
 
@@ -36,6 +38,10 @@ Pas pris, faute de run vert : les derniers commits du baromètre (`6ca357f3`, `a
 `[skip ci]`, qui ne touchent pas au code de l'application ; celui de la couverture, `aa431881` (corrections de
 l'essai de la session maître), avait son run en cours au dernier build. La prochaine version d'essai les reprendra.
 Jamais `claude/peaceful-brahmagupta-xv1a4h`.
+
+Depuis : la 0.4.1203 a réuni `claude/amazing-wright-zbaqpk` à `7288c5b7` (0.4.1007, run « CI » n° 667 vert), à la
+demande de la session maître (§ 3.10) ; les autres branches restent au commit du tableau jusqu'à « Refais la version
+d'essai ».
 
 ## 2. Pour l'installer (session maître)
 
@@ -177,7 +183,7 @@ bon », 2026-12-12) : les sections « Ombre du soleil » (spec du relief § 13) 
 - **Nouveautés** : aucune ligne ajoutée ; la pastille et sa légende ont la leur dans celles de la couverture, à
   réunir à la prochaine version d'essai (§ 5.4).
 
-### 3.10 Le calendrier de la saison en mode nuit rouge (0.4.1202)
+### 3.10 Le calendrier de la saison en mode nuit rouge (0.4.1202, 0.4.1203)
 
 Essai de la 0.4.1201 par la session maître sur l'émulateur du poste (2026-12-14) : en mode nuit, le calendrier ouvert
 par « Du » ou « Au » dans « Saison du calque » (pente) gardait les couleurs du thème sombre. C'était le
@@ -198,9 +204,24 @@ connaît pas (défaut de la seule réunion : la saison et le mode nuit viennent 
   « Du » et vérifie que la fenêtre de la saison et celle du calendrier portent le filtre (aucune hors du mode). Avec le
   calendrier de Material appelé directement, il échoue comme l'émulateur l'a montré : la saison rouge, le calendrier
   non (« expected [2, 2] but was [2, 0] »).
-- **Test de garde** : non touché ici ; la session maître demande à la session de l'interface de l'étendre à ces
-  sélecteurs. Si sa branche ajoute sa propre enveloppe du calendrier dans `Windows.kt`, la prochaine version d'essai
-  gardera la sienne.
+- **Test de garde** : non touché dans la 0.4.1202 ; la session maître a demandé à la session de l'interface de
+  l'étendre à ces sélecteurs.
+- **0.4.1203, une seule enveloppe** : la session de l'interface a poussé les siennes (`7288c5b7`, `DatePickerDialog`
+  et `TimePickerDialog` dans `ui/theme/Windows.kt`, mêmes signature et valeurs par défaut que celle de la 0.4.1202) et
+  sa garde étendue (`WindowWrappersTest` refuse aussi, hors de `ui/theme`, les sélecteurs, `BasicAlertDialog`,
+  `TooltipBox`, les barres de recherche et le rail de Material, le `Button` de Material, les imports `*` et
+  `ExposedDropdownMenu`). Fusion à la demande de la session maître : conflit dans `Windows.kt`, résolu en gardant
+  l'enveloppe de la feuille élargie à la 0.4.1200 (§ 3.6) et en prenant les deux enveloppes de l'interface à la place
+  de celle de la 0.4.1202 ; `SeasonDialog.kt` passe par celle de l'interface sans rien changer (même nom), et sa garde
+  couvre maintenant « Saison du calque ». `SeasonCalendarRedNightTest` reste : il vérifie l'écran, quelle que soit
+  l'enveloppe.
+- **Ce que la garde de l'interface a signalé dans la version d'essai** : aucun autre sélecteur de date ou d'heure ;
+  deux fichiers qui importaient le `Button` de Material (bouton plein, réponse 7 b du mode nuit : fond presque noir,
+  texte blanc et contour dans le rouge, au lieu du fond clair sous un texte sombre à 3,0 : 1) : « Confier à … »,
+  « Choisir un autre veilleur » et « Terminer la sortie » (`outing/OutingSheets.kt`, sortie), « Garder la direction »
+  (`photos/PhotoDirectionPanel.kt`, photos). Défaut de la seule réunion (le mode nuit et ces écrans viennent de
+  branches différentes), corrigé ici : ces boutons passent par `PillButton` du thème, la pilule de Material qui suit le
+  mode nuit ; hors du mode nuit, rien ne change (même forme, mêmes couleurs, mêmes marges).
 
 ## 4. Questions pour l'utilisateur
 
@@ -272,10 +293,13 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
    la session maître, 2026-12-14) ; la version d'essai les réunira à la prochaine refonte (déjà écrites : relief § 33,
    SMS § 28) et n'en invente aucune.
 5. **Dialogues et menus de la pente et de la sortie en style « Crête »** (§ 3.6) : à comparer à leurs aperçus validés.
-6. **Mode nuit rouge** (`claude/amazing-wright-zbaqpk`) : outre le test de garde étendu aux calendriers et horloges
-   (demandé par la session maître ; l'enveloppe du calendrier est dans la version d'essai, § 3.10), le § 3.4 de
-   `docs/specs/red-night-mode.md` peut nommer le sélecteur de photos d'Android et l'appareil photo des photos des
-   waypoints, écrans du système qui restent hors du rouge.
+6. **Mode nuit rouge** (`claude/amazing-wright-zbaqpk`) : sa garde étendue et ses enveloppes des sélecteurs sont dans
+   la version d'essai (0.4.1203, § 3.10). Le § 3.4 de `docs/specs/red-night-mode.md` peut nommer le sélecteur de
+   photos d'Android et l'appareil photo des photos des waypoints, écrans du système qui restent hors du rouge.
+7. **Sortie et photos des waypoints** (`claude/charming-albattani-nkz5by`, `claude/brave-lamport-0fusmm`) : leurs
+   boutons pleins appellent le `Button` de Material, que la garde du mode nuit refuse dans la version d'essai ; ils y
+   passent par `PillButton` (§ 3.10). Pour information : un nouveau bouton plein dans ces branches gagnera à passer par
+   les boutons du thème (`fr.toolmap.ui.theme`), sinon chaque version d'essai le reprendra.
 
 ## 6. Vérifications
 
@@ -343,6 +367,18 @@ Version 0.4.1202 (le calendrier de la saison en mode nuit rouge, § 3.10), en lo
   0.4.1202 »). Tests : `:core` 1893 (4 sautés), `:app` 1019 (270 rendus sautés), `:data` 558 (1 sauté), `:p2p` 35
   (3 sautés), `:engine` 24 dont `EngineParityTest` 16 (moteur natif inchangé) ; aucun échec ; lint vert ; APK
   `ToolMap-debug-0.4.1202.apk`.
+- `CI=true ./gradlew help` : vert.
+
+Version 0.4.1203 (fusion de `7288c5b7` de l'interface, boutons pleins de la sortie et des photos, § 3.10), en local :
+
+- La 0.4.1202 (`a4511496`) n'a pas été poussée seule : la fusion demandée par la session maître l'a remplacée avant.
+- `./gradlew :core:test --tests '*WindowWrappersTest*'` sur la fusion : rouge, « 2 windows outside the red »
+  (`outing/OutingSheets.kt:29` et `photos/PhotoDirectionPanel.kt:21`, `androidx.compose.material3.Button`) ; vert après
+  le passage à `PillButton`.
+- `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : **vert** en 6 min 51 s (« version 0.4.1202 →
+  0.4.1203 »). Tests : `:core` 1893 (4 sautés, dont `WindowWrappersTest` 3 de l'interface, verts), `:app` 1019 (270
+  rendus sautés, dont `SeasonCalendarRedNightTest` 2), `:data` 558 (1 sauté), `:p2p` 35 (3 sautés), `:engine` 24 dont
+  `EngineParityTest` 16 (moteur natif inchangé) ; aucun échec ; lint vert ; APK `ToolMap-debug-0.4.1203.apk`.
 - `CI=true ./gradlew help` : vert.
 
 Code prêt pour l'essai : version 0.4.1201, commit a9d1b8f6, run « CI » n° 663 vert (contrôle sur émulateur compris).
