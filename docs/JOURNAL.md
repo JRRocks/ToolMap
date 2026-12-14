@@ -20,6 +20,31 @@
 
 ---
 
+## 2026-12-14 — Session 130 (codage `p41-couches`, suite) — [P41.12.6] « Calculer ici » et « Télécharger » du réseau mobile
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `7c16d43b`. Commit de cette entrée.
+- **Objectif** : demande de la session maître du 2026-12-14 : continuer P41.12.6 comme le prévoient les aperçus validés
+  04-fiche-reseau-calculer-ici et 04-reseau-affiche-arcep, en thème clair et sombre.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - la fiche du calque « Réseau mobile » montre, sous son état, l'encart « Réseau pas encore calculé ici » avec le
+    poids des altitudes de l'écran et de 30 km autour, et « Calculer ici » (grisé hors ligne) ;
+  - le panneau « Réseau affiché », en mode Carte ARCEP sans carte ici, montre l'encart « Pas de carte de l'ARCEP ici »
+    avec le nombre de tuiles, leur poids et « Télécharger » ;
+  - le calcul et le téléchargement tournent en arrière-plan, un à la fois (`NetworkWork`). Les altitudes passent par
+    l'intercepteur comme pour une zone, sans être écrites dans le cache. La carte redessine ensuite le calque ;
+  - poids : 37 tuiles d'altitudes et 5,3 Mo pour l'écran de Chamonix (`CoverageScan.reliefTiles`). Pour l'ARCEP, les
+    octets exacts des tuiles manquantes, lus dans l'index (40 Ko par tuile avant l'index) ;
+  - ajout hors aperçu : une barre d'avancement pendant le calcul ; le bouton attend.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `CoverageScanTest` (poids de l'écran de Chamonix), `ArcepFilesTest` (poids de
+  « Télécharger »), `DemReliefSamplerTest` (altitudes non gardées), `NetworkNoticeTest` (fiche, hors ligne, mode
+  ARCEP, calcul en cours, clair et sombre) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : `MapScreen` frôlait la taille maximale d'une méthode : le style voulu est sorti
+  dans `desiredStyle`.
+- **Prochaine étape recommandée** : P41.12.6, ligne « Données » d'« Enregistrer une zone » et étape « Calcul du réseau
+  mobile » des Téléchargements.
+
 ## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] [P41.13.2] Écrans en thème sombre et en grand texte
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `2b035efa`. Commit de cette entrée.
 - **Objectif** : demande de la session maître du 2026-12-14 : vérifier chaque écran des calques de données en thème

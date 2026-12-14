@@ -139,4 +139,15 @@ class ArcepFilesTest {
         assertNull(files.fetch(boxOf(2001, 1400)))
         assertEquals(0, store.tileCount())
     }
+
+    @Test
+    fun `the weight of « Télécharger » is that of the tiles still missing`() {
+        // Before the index: every tile of the screen at the measured weight (spec § 4.5).
+        assertEquals(1 to ArcepFiles.TILE_BYTES, files.estimate(boxOf(2001, 1400)))
+        assertTrue(files.ensureIndex())
+        val range = assertNotNull(files.index()!!.range(2001, 1400))
+        assertEquals(1 to range.last - range.first + 1, files.estimate(boxOf(2001, 1400)))
+        assertEquals(1, files.fetch(boxOf(2001, 1400)))
+        assertEquals(0 to 0L, files.estimate(boxOf(2001, 1400)))
+    }
 }

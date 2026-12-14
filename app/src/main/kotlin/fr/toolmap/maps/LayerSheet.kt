@@ -115,10 +115,16 @@ internal fun LayerSheet(
     more: MoreActions,
     /** The line of a data layer's own settings (« Zones affichées »), above the conditions (spec § 3.1). */
     dataRow: (@Composable () -> Unit)? = null,
+    /** A card under the state of the layer (« Réseau pas encore calculé ici », aperçu 04-fiche-reseau-calculer-ici). */
+    notice: (@Composable () -> Unit)? = null,
 ) {
     val rest = Modifier.alpha(fade.shown)
     StateBlock(layer, name, thumbnails, currentZoom, onVisible, rest)
     HorizontalDivider(rest, color = MaterialTheme.colorScheme.outlineVariant)
+    if (notice != null) {
+        Box(rest.padding(horizontal = 12.dp, vertical = 8.dp)) { notice() }
+        HorizontalDivider(rest, color = MaterialTheme.colorScheme.outlineVariant)
+    }
     Box(Modifier.padding(vertical = 6.dp)) {
         AdjustSlider(
             key = "opacity",

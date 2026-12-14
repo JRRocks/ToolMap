@@ -4,8 +4,10 @@ import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.relief.MissingElevationException
 import fr.toolmap.core.relief.ReliefSampler
 import fr.toolmap.data.elevation.SourceElevationTiles
+import fr.toolmap.data.tiles.BulkFetch
 import fr.toolmap.data.tiles.ElevationMasker
 import fr.toolmap.data.tiles.TileHost
+import fr.toolmap.data.tiles.TileKey
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -47,12 +49,28 @@ class DemReliefSampler(
 
     companion object {
         /**
+         * The tile bytes for a computation whose elevations are not kept (« Calculer ici » of the mobile network,
+         * spec § 3.5: « effacées après le calcul »): a tile already [stored] (a saved zone) is read there, any other is
+         * fetched as a zone download does ([BulkFetch]), without being written to the store.
+         */
+        fun transientFetcher(
+            client: OkHttpClient,
+            stored: (TileKey) -> ByteArray?,
+            sourceId: String = SourceElevationTiles.TERRARIUM_SOURCE_ID,
+        ): (Int, Int, Int) -> ByteArray? {
+            val fetch = fetcher(client, sourceId) { BulkFetch { _, _ -> } }
+            return { z, x, y -> stored(TileKey(sourceId, z, x, y)) ?: fetch(z, x, y) }
+        }
+
+        /**
          * The tile bytes through the app's tile client: the source `terrarium` goes through the interceptor (stored
          * tiles first, offline mode, User-Agent), as [SourceElevationTiles] does, but blocking (background threads).
+         * A [bulk] tag sends the tile to its sink instead of the store.
          */
         fun fetcher(
             client: OkHttpClient,
             sourceId: String = SourceElevationTiles.TERRARIUM_SOURCE_ID,
+            bulk: (() -> BulkFetch)? = null,
         ): (Int, Int, Int) -> ByteArray? =
             { z, x, y ->
                 val url =
@@ -66,7 +84,14 @@ class DemReliefSampler(
                         .addPathSegment(y.toString())
                         .build()
                 try {
-                    client.newCall(Request.Builder().url(url).get().build()).execute().use { response ->
+                    client.newCall(
+                        Request
+                            .Builder()
+                            .url(url)
+                            .get()
+                            .apply { bulk?.let { tag(BulkFetch::class.java, it()) } }
+                            .build(),
+                    ).execute().use { response ->
                         if (response.isSuccessful) response.body?.bytes() else null
                     }
                 } catch (e: IOException) {

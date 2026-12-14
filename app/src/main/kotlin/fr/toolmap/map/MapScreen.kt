@@ -120,6 +120,7 @@ import fr.toolmap.core.geo.ScaleBar
 import fr.toolmap.core.geo.ScreenGrid
 import fr.toolmap.core.geo.ScreenGridPlan
 import fr.toolmap.core.geo.ZoomMapping
+import fr.toolmap.core.layers.AppliedLayer
 import fr.toolmap.core.layers.CoverageSpans
 import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.LayerStack
@@ -153,6 +154,7 @@ import fr.toolmap.core.sketch.Sketch
 import fr.toolmap.core.sketch.SketchScale
 import fr.toolmap.core.sketch.XY
 import fr.toolmap.core.source.Credits
+import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.state.CameraState
 import fr.toolmap.core.state.WorkState
 import fr.toolmap.core.track.NameDates
@@ -167,6 +169,7 @@ import fr.toolmap.data.tracks.ItemRef
 import fr.toolmap.data.tracks.SavedSketch
 import fr.toolmap.data.tracks.TrackSelection
 import fr.toolmap.datalayers.AntennaSheet
+import fr.toolmap.datalayers.ArcepDownloadNotice
 import fr.toolmap.datalayers.LegendFacts
 import fr.toolmap.datalayers.LegendPanel
 import fr.toolmap.datalayers.NetworkFacts
@@ -549,11 +552,7 @@ fun MapScreen(
     val darkening = appSettings.maps.darkening
     // New quiet zones on the device: the layers that draw them ask their tiles again (P41.13.2).
     val quietGeneration by vm.quietZonesVersion.collectAsStateWithLifecycle()
-    val desired =
-        remember(state.stack, sources, mapping, darkening, quietGeneration) {
-            val generation = { id: String -> if (id == DataSet.QUIET_ZONES.sourceId) quietGeneration else 0L }
-            StackToStyle.desired(state.stack, mapping, darkening, generation) { id -> sources.any { it.id == id } }
-        }
+    val desired = desiredStyle(vm, state.stack, sources, mapping, darkening, quietGeneration)
     val scaling by vm.scaling.collectAsStateWithLifecycle()
     LaunchedEffect(controller.isReady, desired, sources, scaling, mapping) {
         if (controller.isReady) {
@@ -1561,6 +1560,7 @@ fun MapScreen(
                 onOpenStorage = onOpenStorage,
                 onHelp = { onOpenAbout(HelpSection.MAPS) },
                 onShareFavorites = onShareFavorites,
+                visibleArea = { controller.visibleArea()?.toBox() },
                 onFavoriteDeleted = { favorite ->
                     scope.launch {
                         val answer =
@@ -2285,7 +2285,7 @@ fun MapScreen(
             }
         }
         dataLayer?.let { layer ->
-            DataSettingsLayer(layer, vm, maps, state.camera, quietGeneration) { dataPanelHeight = it }
+            DataSettingsLayer(layer, vm, maps, state.camera, quietGeneration, controller) { dataPanelHeight = it }
         }
         conditionsLayer?.let { layer ->
             ConditionsPanelLayer(
@@ -2899,6 +2899,32 @@ private const val METERS_PER_DEGREE_OF_LATITUDE = 111_320.0
 private fun ZoneShape.Rectangle.toBox() = LonLatBox(west, south, east, north)
 
 /**
+ * The style wanted for [stack]: data layers carry the generation of their data, so that new quiet zones, levels
+ * computed or ARCEP tiles downloaded on demand are asked again (P41.13.2, P41.12.6).
+ */
+@Composable
+private fun desiredStyle(
+    vm: MapViewModel,
+    stack: LayerStack,
+    sources: List<TileSource>,
+    mapping: ZoomMapping,
+    darkening: Float,
+    quietGeneration: Long,
+): List<AppliedLayer> {
+    val networkGeneration = vm.networkWork.state.collectAsStateWithLifecycle().value.generation
+    return remember(stack, sources, mapping, darkening, quietGeneration, networkGeneration) {
+        val generation = { id: String ->
+            when (id) {
+                DataSet.QUIET_ZONES.sourceId -> quietGeneration
+                DataSet.NETWORK.sourceId -> networkGeneration
+                else -> 0L
+            }
+        }
+        StackToStyle.desired(stack, mapping, darkening, generation) { id -> sources.any { it.id == id } }
+    }
+}
+
+/**
  * The quiet zones of the screen (P41.13): asked while their layer is drawn (P41.13.1, spec § 3.5), at each stop of the
  * [camera], the service being asked at most once a day for each cell of the index; the alert on entry follows the
  * switch of the top quiet layer of the [stack], shown or not (P41.13.5); a tap on a zone opens its sheet.
@@ -3057,7 +3083,8 @@ private fun BoxScope.LegendLayer(
                 Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate()
             }
     }
-    val network by produceState(NetworkFacts(), state.camera) {
+    val networkGeneration = vm.networkWork.state.collectAsStateWithLifecycle().value.generation
+    val network by produceState(NetworkFacts(), state.camera, networkGeneration) {
         value = vm.networkFacts(state.camera.lat, state.camera.lon)
     }
     val facts =
@@ -3091,6 +3118,7 @@ private fun BoxScope.DataSettingsLayer(
     maps: MapsViewModel,
     camera: CameraState,
     generation: Long,
+    controller: MapController,
     onHeight: (Int) -> Unit,
 ) {
     val panelModifier =
@@ -3103,11 +3131,37 @@ private fun BoxScope.DataSettingsLayer(
     if (DataLayers.dataSetOf(sources.firstOrNull { it.id == layer.sourceId }) == DataSet.NETWORK) {
         val context = LocalContext.current
         val sim = remember { NetworkParams.operatorOfSim(simOperator(context)) }
-        val network by produceState(NetworkFacts(), camera) { value = vm.networkFacts(camera.lat, camera.lon) }
+        val work by vm.networkWork.state.collectAsStateWithLifecycle()
+        val offline by vm.networkWork.offlineMode.collectAsStateWithLifecycle()
+        val network by produceState(NetworkFacts(), camera, work.generation) {
+            value = vm.networkFacts(camera.lat, camera.lon)
+        }
+        val params = DataParams.parse(layer.dataParams)
+        // « Pas de carte de l'ARCEP ici » and its weight, in the ARCEP mode only (aperçu 04-reseau-affiche-arcep).
+        val arcepMode = NetworkParams.mode(params) == NetworkParams.Mode.ARCEP
+        val area = remember(camera) { controller.visibleArea()?.toBox() }
+        val estimate by produceState<Pair<Int, Long>?>(null, area, arcepMode, work.generation) {
+            value =
+                area?.takeIf { arcepMode }?.let {
+                    withContext(Dispatchers.IO) { vm.networkWork.arcepEstimate(it) }
+                }
+        }
         NetworkSettingsPanel(
-            params = DataParams.parse(layer.dataParams),
+            params = params,
             sim = sim,
             facts = network,
+            arcepNotice =
+                estimate?.takeIf { (!network.arcepHere || work.running != null) && it.first > 0 }?.let { (n, bytes) ->
+                    {
+                        ArcepDownloadNotice(
+                            tiles = n,
+                            bytes = bytes,
+                            offline = offline,
+                            running = work.running,
+                            onDownload = { area?.let(vm.networkWork::downloadArcep) },
+                        )
+                    }
+                },
             onParams = { vm.setDataParams(layer.id, it) },
             onClose = maps::closeConditions,
             modifier = panelModifier,

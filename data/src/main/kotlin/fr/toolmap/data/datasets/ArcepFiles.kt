@@ -5,6 +5,7 @@ import fr.toolmap.core.datalayer.LonLatBox
 import fr.toolmap.core.network.ArcepFormatException
 import fr.toolmap.core.network.ArcepIndex
 import fr.toolmap.core.network.ArcepTile
+import fr.toolmap.core.network.CoverageScan
 import fr.toolmap.core.network.DataReleases
 import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.tiles.TileMath
@@ -132,6 +133,23 @@ class ArcepFiles(
         }
     }
 
+    /**
+     * What « Télécharger » would add for [box] (spec § 4.6, aperçu 04-reseau-affiche-arcep): the tiles with coverage
+     * not on the device yet, with their 10 layers, and their bytes; before the index, every tile of [box] at the
+     * measured weight (§ 4.5: ≈ 40 Ko).
+     */
+    fun estimate(box: LonLatBox): Pair<Int, Long> {
+        val index = index()
+        if (index == null) {
+            val (xs, ys) = CoverageScan.tilesOf(box)
+            val n = xs.count() * ys.count()
+            return n to n * TILE_BYTES
+        }
+        val s = store()
+        val missing = tilesIn(index, box).mapNotNull { (x, y) -> index.range(x, y)?.takeIf { !s.hasTile(x, y) } }
+        return missing.size to missing.sumOf { it.last - it.first + 1 }
+    }
+
     /** Whether the tile ([x], [y]) at zoom 12 is on the device (« Ici : carte de l'ARCEP », spec § 4.1). */
     fun hasTile(
         x: Int,
@@ -185,6 +203,9 @@ class ArcepFiles(
         /** A quarter and the weeks the ARCEP takes to publish it. */
         const val MAX_AGE_DAYS = 120L
         const val MAX_TILES = 64
+
+        /** A tile and its 10 layers, measured on the classes of the computation (spec § 4.5). */
+        const val TILE_BYTES = 40_000L
         private const val PARTIAL = 206
         private const val DAY_MILLIS = 24L * 3600 * 1000
         private const val RETRY_MILLIS = 3600L * 1000

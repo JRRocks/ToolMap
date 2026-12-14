@@ -63,6 +63,7 @@ import fr.toolmap.R
 import fr.toolmap.core.datalayer.DataLayers
 import fr.toolmap.core.datalayer.DataParams
 import fr.toolmap.core.datalayer.DataSet
+import fr.toolmap.core.datalayer.LonLatBox
 import fr.toolmap.core.datalayer.NetworkParams
 import fr.toolmap.core.layers.FavoriteChange
 import fr.toolmap.core.layers.FavoriteChanges
@@ -75,6 +76,7 @@ import fr.toolmap.core.layers.Workspace
 import fr.toolmap.core.quiet.QuietPractice
 import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.state.WorkState
+import fr.toolmap.datalayers.ComputeHereNotice
 import fr.toolmap.datalayers.DataLayerIcons
 import fr.toolmap.datalayers.NetworkFacts
 import fr.toolmap.datalayers.date
@@ -112,6 +114,8 @@ class MapsRootActions(
     val onFavoriteUpdated: (previous: Workspace) -> Unit = {},
     /** A favourite was just renamed [name]: the screen offers « Annuler », which puts back [previous] (P25.5). */
     val onFavoriteRenamed: (previous: Workspace, name: String) -> Unit = { _, _ -> },
+    /** The part of the map on screen: what « Calculer ici » computes (P41.12.6). */
+    val visibleArea: () -> LonLatBox? = { null },
 )
 
 /*
@@ -228,6 +232,7 @@ fun MapsRootPanel(
                 vm = vm,
                 currentZoom = currentZoom,
                 fade = fade,
+                visibleArea = actions.visibleArea,
             )
         } else if (offlinePage) {
             val jobs by maps.jobs.collectAsStateWithLifecycle()
@@ -432,6 +437,7 @@ private fun LayerSheetContent(
     vm: MapViewModel,
     currentZoom: Double,
     fade: PanelFade,
+    visibleArea: () -> LonLatBox?,
 ) {
     var typing by remember(layer.id) { mutableStateOf(false) }
     var details by remember(layer.id) { mutableStateOf(false) }
@@ -476,6 +482,7 @@ private fun LayerSheetContent(
                     null
                 }
             },
+        notice = if (dataSet == DataSet.NETWORK) computeNotice(layer, vm, visibleArea) else null,
     )
     if (typing) AdjustDialog(Adjust.OPACITY, layer, vm) { typing = false }
     if (details) {
@@ -891,7 +898,8 @@ private fun NetworkRow(
     val context = LocalContext.current
     val sim = remember { NetworkParams.operatorOfSim(simOperator(context)) }
     val camera = vm.state.collectAsStateWithLifecycle().value.camera
-    val facts by produceState(NetworkFacts(), camera) { value = vm.networkFacts(camera.lat, camera.lon) }
+    val generation = vm.networkWork.state.collectAsStateWithLifecycle().value.generation
+    val facts by produceState(NetworkFacts(), camera, generation) { value = vm.networkFacts(camera.lat, camera.lon) }
     MenuRow(
         label = stringResource(R.string.network_settings_title),
         icon = DataLayerIcons.Antenna,
@@ -899,6 +907,36 @@ private fun NetworkRow(
         trailing = { PanelChevron() },
         onClick = onClick,
     )
+}
+
+/**
+ * « Réseau pas encore calculé ici » with « Calculer ici » (P41.12.6, aperçu 04-fiche-reseau-calculer-ici), when the
+ * layer would draw the computation at the centre and nothing is computed there; `null` otherwise.
+ */
+@Composable
+private fun computeNotice(
+    layer: LayerConfig,
+    vm: MapViewModel,
+    visibleArea: () -> LonLatBox?,
+): (@Composable () -> Unit)? {
+    val camera = vm.state.collectAsStateWithLifecycle().value.camera
+    val work by vm.networkWork.state.collectAsStateWithLifecycle()
+    val offline by vm.networkWork.offlineMode.collectAsStateWithLifecycle()
+    val facts by produceState(NetworkFacts(), camera, work.generation) {
+        value = vm.networkFacts(camera.lat, camera.lon)
+    }
+    val mode = NetworkParams.mode(DataParams.parse(layer.dataParams))
+    val shown = facts.shownHere(mode)
+    if (mode == NetworkParams.Mode.ARCEP || (shown != NetworkFacts.Shown.NOTHING && work.running == null)) return null
+    val area = remember(camera) { visibleArea() } ?: return null
+    return {
+        ComputeHereNotice(
+            bytes = vm.networkWork.reliefEstimate(area).second,
+            offline = offline,
+            running = work.running,
+            onCompute = { vm.networkWork.computeHere(area) },
+        )
+    }
 }
 
 /** The full credit of the quiet zones in « Plus ▸ Détails » (spec § 5.5), with the date of the data at the centre. */

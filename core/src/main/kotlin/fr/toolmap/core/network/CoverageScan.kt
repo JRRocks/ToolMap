@@ -85,6 +85,25 @@ object CoverageScan {
 
     private const val METERS_PER_DEGREE = 111_320.0
 
+    /**
+     * The elevation tiles a computation of [box] asks (spec § 4.4, « Poids d'une zone »): those of [ZOOM] over [box],
+     * and those of the zoom below over [sitesBox], the 30 km where the antennas stand (37 for a screen of 1 km at
+     * Chamonix: 1 and 36).
+     */
+    fun reliefTiles(box: LonLatBox): Int {
+        val (xs, ys) = tilesOf(box)
+        val around = sitesBox(box)
+        val z = ZOOM - 1
+        val x0 = floor(ReliefMath.pixelX(around.west, z) / SIZE).toInt()
+        val x1 = floor(ReliefMath.pixelX(around.east, z) / SIZE).toInt()
+        val y0 = floor(ReliefMath.pixelY(around.north, z) / SIZE).toInt()
+        val y1 = floor(ReliefMath.pixelY(around.south, z) / SIZE).toInt()
+        return xs.count() * ys.count() + (x1 - x0 + 1) * (y1 - y0 + 1)
+    }
+
+    /** The bytes of a Terrarium tile of the mountains, on average (spec § 4.4: 37 tiles, 5,3 Mo). */
+    const val RELIEF_TILE_BYTES = 143_000L
+
     fun encode(gapDb: Double): Byte {
         val u = (gapDb + GOOD + OFFSET) / STEP_DB
         return (u.roundToInt() * STEP_DB).coerceIn(STEP_DB, 254).toByte()

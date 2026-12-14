@@ -108,6 +108,8 @@ fun NetworkSettingsPanel(
     onParams: (DataParams) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    /** « Pas de carte de l'ARCEP ici » and « Télécharger », above the source (aperçu 04-reseau-affiche-arcep). */
+    arcepNotice: (@Composable () -> Unit)? = null,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val mode = NetworkParams.mode(params)
@@ -157,6 +159,9 @@ fun NetworkSettingsPanel(
                 ) { onParams(params.with(NetworkParams.USE, it.key.takeIf { _ -> it != NetworkParams.Use.CALLS })) }
                 AntennasRow(params, mode, onParams)
                 LegendRow(arcep = facts.shownHere(mode) == NetworkFacts.Shown.ARCEP)
+                if (arcepNotice != null && mode == NetworkParams.Mode.ARCEP) {
+                    Box(Modifier.padding(top = 8.dp)) { arcepNotice() }
+                }
                 sourceText(mode, facts)?.let {
                     Text(
                         it,
@@ -387,7 +392,8 @@ private fun sourceText(
         NetworkFacts.Shown.NOTHING,
         -> {
             if (mode == NetworkParams.Mode.ARCEP) {
-                null
+                // The source under « Télécharger » (aperçu 04-reseau-affiche-arcep), once the index is on the device.
+                facts.arcepDate?.let { stringResource(R.string.network_source_arcep, date(it)) }
             } else {
                 facts.antennasDate?.let { stringResource(R.string.network_settings_source, date(it)) }
             }
