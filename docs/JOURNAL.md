@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-14 — Session code-p41-relief (8) — [P41.4.5] [P41.5.3] Repères invisibles : le rendu logiciel de l'émulateur, pas le code
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5][P41.5.3]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : clore la recherche des repères invisibles, et garder la meilleure version du code pour l'essai.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` 0.4.617 (référence, cette session).
+- **Réalisé** :
+  - Cause (session maître, 2026-12-14) : le rendu logiciel de l'émulateur (`-gpu swiftshader_indirect`) ne dessine aucune couche de symboles de MapLibre. L'APK public 0.4.292 n'y montre ni les pictogrammes ni les noms des waypoints, ni la flèche de position ; en `-gpu host`, l'épingle de la fiche de 0.4.613 se voit au Tour. C'est concordant avec les témoins de la CI (runs de 3b74fdc et 3f956f7) : les ronds et les traits pleins se dessinent, les icônes et les pointillés jamais, quelle que soit la place du calque et avec ou sans fondu. Le code des repères n'était pas en cause.
+  - Retiré de l'outil d'essai ce qui ne servait qu'à cette recherche : calques témoins, essai sans fondu, lecture des pixels (`ReliefPixels`), compteur d'envois. L'outil garde les calques et le compte des repères placés, et dit dans son en-tête que « placé » n'est pas « vu » en CI.
+  - Gardé : le cercle du rayon sur une source à lui (un calque sans filtre, plus simple), les calques des repères ajoutés seulement s'ils manquent, les heures écartées des graduations.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : en CI, aucune capture ne montre un symbole de la carte (pas de carte graphique sur GitHub) ; les repères se vérifient sur l'émulateur du poste en `-gpu host`.
+- **Prochaine étape recommandée** : essai de tous les repères par la session maître en `-gpu host`.
+
 ## 2026-12-14 — Session code-p41-relief (7) — [P41.4.5] [P41.5.3] Repères de la carte : l'outil d'essai lit les pixels
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5][P41.5.3]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : troisième essai de la session maître (1d2b542, 0.4.613) : A, B, C et l'altitude de A au-dessus du profil sont bons. En revanche, aucun repère ne se voit à l'écran (épingle, œil, cercle, A, B, obstacle), alors que l'outil d'essai les compte comme dessinés. Il reste aussi « 8 h » contre « 30° ».

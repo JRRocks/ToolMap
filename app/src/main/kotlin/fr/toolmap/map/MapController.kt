@@ -2,17 +2,13 @@ package fr.toolmap.map
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.PointF
 import android.graphics.RectF
 import android.os.Handler
 import android.os.Looper
-import android.view.PixelCopy
-import android.view.Window
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
-import androidx.core.graphics.createBitmap
 import fr.toolmap.BuildConfig
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.geo.ScaleBar
@@ -94,9 +90,6 @@ class MapController(
     private val appContext: Context,
 ) {
     private var map: MapLibreMap? = null
-
-    /** Testing tools only (`ReliefMarksCheck`): the view of the map, to read its pixels where the window shows it. */
-    private var devView: WeakReference<MapView>? = null
     private var style: Style? = null
     private var applied: List<AppliedLayer> = emptyList()
     private var appliedSignatures: Map<String, String?> = emptyMap()
@@ -193,10 +186,7 @@ class MapController(
         mapView.addOnDidBecomeIdleListener { if (ghostFrameSeen) dropGhosts() }
         mapView.getMapAsync { m ->
             map = m
-            if (BuildConfig.DEV_TOOLS) {
-                MapControllerDev.current = WeakReference(this)
-                devView = WeakReference(mapView)
-            }
+            if (BuildConfig.DEV_TOOLS) MapControllerDev.current = WeakReference(this)
             m.uiSettings.apply {
                 // The app draws its own compass, attribution and scale bar.
                 isCompassEnabled = false
@@ -682,18 +672,6 @@ class MapController(
         }
     }
 
-    /** Testing tools only (`ReliefMarksCheck`): [ReliefLayers.noFade]. */
-    fun reliefNoFade() {
-        val s = style ?: return
-        catchReported("map.overlay.relief.fade") { ReliefLayers.noFade(s) }
-    }
-
-    /** Testing tools only (`ReliefMarksCheck`): the probes of [ReliefLayers.probes], added or [remove]d. */
-    fun reliefProbes(remove: Boolean) {
-        val s = style ?: return
-        catchReported("map.overlay.relief.probes") { ReliefLayers.probes(s, remove) }
-    }
-
     /** Testing tools only (`ReliefMarksCheck`): the camera on [lat], [lon] at [zoom] at once, no animation to stop. */
     fun centreNow(
         lat: Double,
@@ -728,7 +706,6 @@ class MapController(
                 "$it=" + (s.getImage(it)?.let { b -> "${b.width}x${b.height}" } ?: "none")
             }
         out += "marks " + (relief.marksGeoJson?.take(MARKS_SHOWN) ?: "null")
-        out += "marks given to MapLibre ${ReliefLayers.marksSet} times since the start"
         val screen = RectF(0f, 0f, m.width, m.height)
         for (layer in s.layers.filter { it.id.startsWith("tm-relief") }) {
             val drawn = m.queryRenderedFeatures(screen, layer.id).size
@@ -736,50 +713,6 @@ class MapController(
         }
         out += "point on screen " + m.projection.toScreenLocation(LatLng(lat, lon)) + " of " + m.width + "x" + m.height
         return out
-    }
-
-    /**
-     * Testing tools only (`ReliefMarksCheck`): whether each mark of « Soleil et vue » can be seen, in the pixels of the
-     * map as MapLibre draws it (`snapshot`) and of [window] as the screen shows it (`PixelCopy`, map view and
-     * everything over it); [done] gets one line per mark and per picture, on the main thread.
-     */
-    fun reliefPixels(
-        window: Window,
-        done: (List<String>) -> Unit,
-    ) {
-        val m = map ?: return done(listOf("no map"))
-        val view = devView?.get() ?: return done(listOf("no map view"))
-        val density = appContext.resources.displayMetrics.density
-        val probes =
-            ReliefPixels.probes(relief.marksGeoJson, relief.radiusGeoJson, density) { lat, lon ->
-                m.projection.toScreenLocation(LatLng(lat, lon))
-            }
-        val origin = IntArray(2).also { view.getLocationInWindow(it) }
-        val out = ArrayList<String>()
-        m.snapshot { snapshot ->
-            out += "map ${snapshot.width}x${snapshot.height}, view at ${origin[0]},${origin[1]}, density $density"
-            ReliefPixels.read(snapshot, probes).forEach { out += "map pixels: $it" }
-            out += "map probes: " + ReliefPixels.colours(snapshot, ReliefLayers.PROBES)
-            val decor = window.decorView
-            val screen = createBitmap(decor.width.coerceAtLeast(1), decor.height.coerceAtLeast(1))
-            PixelCopy.request(
-                window,
-                screen,
-                { result ->
-                    if (result == PixelCopy.SUCCESS) {
-                        val shifted =
-                            probes.map { p ->
-                                p.copy(at = p.at.map { PointF(it.x + origin[0], it.y + origin[1]) })
-                            }
-                        ReliefPixels.read(screen, shifted).forEach { out += "screen pixels: $it" }
-                    } else {
-                        out += "screen pixels: copy refused ($result)"
-                    }
-                    done(out)
-                },
-                Handler(Looper.getMainLooper()),
-            )
-        }
     }
 
     /** The waypoint drawn under the centre point, where a touch would open it (spec § 1), or `null`. */

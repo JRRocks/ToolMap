@@ -9,19 +9,15 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import androidx.core.graphics.createBitmap
 import fr.toolmap.core.geo.ZoomMapping
-import fr.toolmap.data.text.GlyphInterceptor
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.BackgroundLayer
-import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.Layer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
-import org.maplibre.android.style.layers.PropertyValue
 import org.maplibre.android.style.layers.RasterLayer
 import org.maplibre.android.style.layers.SymbolLayer
-import org.maplibre.android.style.layers.TransitionOptions
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.android.style.sources.RasterSource
 import org.maplibre.android.style.sources.TileSet
@@ -38,7 +34,7 @@ data class ReliefOverlay(
     val night: Boolean = false,
     val viewTemplate: String? = null,
     val marksGeoJson: String? = null,
-    /** The circle of the radius, on a source of its own (a filter on it matched nothing in MapLibre, CI 2026-12-13). */
+    /** The circle of the radius, on a source of its own: one line layer draws it, with no filter. */
     val radiusGeoJson: String? = null,
 )
 
@@ -75,11 +71,6 @@ object ReliefLayers {
     private const val PIN_RED = 0xFFD23F31.toInt()
     private const val WHITE = 0xFFFFFFFF.toInt()
     private const val OBSTACLE_RED = 0xFFD2643C.toInt()
-
-    /** Testing tools only (`ReliefMarksCheck`): how many times the marks were given to MapLibre. */
-    @Volatile
-    var marksSet = 0
-        private set
 
     /** Shows [overlay]; [previous] is what the style already has, `null` for a new style (everything is rebuilt). */
     fun show(
@@ -137,8 +128,6 @@ object ReliefLayers {
         val kind = Expression.get("kind")
         top(
             style,
-            // No filter: on the marks' source, a filter on the circle (its kind, its geometry type) matched nothing in
-            // MapLibre on the emulator of the CI, while an unfiltered line drew it (ReliefMarksCheck, 2026-12-13).
             LineLayer(CIRCLE_LAYER, RADIUS_SOURCE).withProperties(
                 PropertyFactory.lineColor("#16303F"),
                 PropertyFactory.lineWidth(2f),
@@ -175,102 +164,8 @@ object ReliefLayers {
                     PropertyFactory.iconAnchor(Property.ICON_ANCHOR_BOTTOM),
                 ).withFilter(Expression.all(Expression.has("img"), Expression.eq(kind, Expression.literal("pin")))),
         )
-        marksSet++
         style.getSourceAs<GeoJsonSource>(MARKS_SOURCE)?.setGeoJson(geoJson ?: EMPTY)
         style.getSourceAs<GeoJsonSource>(RADIUS_SOURCE)?.setGeoJson(radiusGeoJson ?: EMPTY)
-    }
-
-    /**
-     * Testing tools only (`ReliefMarksCheck`): the same marks drawn other ways, each in a colour of its own, to tell
-     * which way MapLibre really draws (essai du 2026-12-14: the A–B line seen, no icon and no dashed circle in the
-     * pixels of the map). Name of each probe to its colour; [remove] takes them away.
-     */
-    val PROBES =
-        linkedMapOf(
-            "circle-layer" to 0xFF00FF,
-            "icon" to 0x00FFFF,
-            "icon-sdf" to 0xFFFF00,
-            "text" to 0xFF8000,
-            "dashed" to 0x00FF00,
-        )
-
-    fun probes(
-        style: Style,
-        remove: Boolean,
-    ) {
-        for (name in PROBES.keys) {
-            style.removeLayer("tm-relief-probe-$name")
-            style.removeImage("tm-relief-probe-$name")
-        }
-        if (remove) return
-        val hasImg = Expression.has("img")
-
-        fun hex(name: String) = "#%06X".format(PROBES.getValue(name))
-
-        fun image(
-            name: String,
-            sdf: Boolean,
-        ): String {
-            val id = "tm-relief-probe-$name"
-            val colour = if (sdf) 0xFFFFFF else PROBES.getValue(name)
-            style.addImage(id, createBitmap(16, 16).apply { eraseColor(0xFF000000.toInt() or colour) }, sdf)
-            return id
-        }
-
-        fun symbol(
-            name: String,
-            vararg properties: PropertyValue<*>,
-        ) = SymbolLayer("tm-relief-probe-$name", MARKS_SOURCE)
-            .withProperties(
-                PropertyFactory.iconAllowOverlap(true),
-                PropertyFactory.iconIgnorePlacement(true),
-                PropertyFactory.textAllowOverlap(true),
-                PropertyFactory.textIgnorePlacement(true),
-                *properties,
-            ).withFilter(hasImg)
-        style.addLayer(
-            CircleLayer("tm-relief-probe-circle-layer", MARKS_SOURCE)
-                .withProperties(PropertyFactory.circleRadius(6f), PropertyFactory.circleColor(hex("circle-layer")))
-                .withFilter(hasImg),
-        )
-        style.addLayer(
-            symbol(
-                "icon",
-                PropertyFactory.iconImage(image("icon", false)),
-                PropertyFactory.iconOffset(arrayOf(-20f, 0f)),
-            ),
-        )
-        style.addLayer(
-            symbol(
-                "icon-sdf",
-                PropertyFactory.iconImage(image("icon-sdf", true)),
-                PropertyFactory.iconColor(hex("icon-sdf")),
-                PropertyFactory.iconOffset(arrayOf(20f, 0f)),
-            ),
-        )
-        style.addLayer(
-            symbol(
-                "text",
-                PropertyFactory.textField("WWW"),
-                PropertyFactory.textFont(arrayOf(GlyphInterceptor.FONT)),
-                PropertyFactory.textSize(24f),
-                PropertyFactory.textColor(hex("text")),
-                PropertyFactory.textOffset(arrayOf(0f, 2f)),
-            ),
-        )
-        style.addLayer(
-            LineLayer("tm-relief-probe-dashed", RADIUS_SOURCE).withProperties(
-                PropertyFactory.lineColor(hex("dashed")),
-                PropertyFactory.lineWidth(4f),
-                PropertyFactory.lineOffset(-6f),
-                PropertyFactory.lineDasharray(arrayOf(3f, 2f)),
-            ),
-        )
-    }
-
-    /** Testing tools only (`ReliefMarksCheck`): no fading in of the symbols, to see whether a fade never ends. */
-    fun noFade(style: Style) {
-        style.transition = TransitionOptions(0, 0, false)
     }
 
     /**

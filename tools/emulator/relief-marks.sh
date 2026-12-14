@@ -3,6 +3,8 @@
 # the emulator). Asks the running app (`dumpsys activity`, only adb and the system may) to open the tool at the Tour
 # and go through its tabs; prints, for each tab, the layers of the style and how many marks MapLibre has drawn
 # (ReliefMarksCheck, tag ToolMapRelief), with a capture of each tab. A measure, not a check: it never fails the job.
+# With `-gpu swiftshader_indirect` (the CI) MapLibre draws no symbol (icons, text, dashes): placed is not seen, and the
+# captures show none; what is seen is checked with `-gpu host`.
 # An APK without the testing tools (a release) does not answer and is skipped.
 #
 #   bash tools/emulator/relief-marks.sh [output folder]
@@ -20,7 +22,7 @@ fi
 seen=""
 for _ in $(seq 1 90); do
   sleep 1
-  for step in open sun view line view-nofade; do
+  for step in open sun view line; do
     if [[ "$seen" != *"$step"* ]] && adb logcat -d -s ToolMapRelief:I | grep -q "step $step"; then
       sleep 5
       adb exec-out screencap -p > "$out/relief/$step.png" 2>/dev/null || true
