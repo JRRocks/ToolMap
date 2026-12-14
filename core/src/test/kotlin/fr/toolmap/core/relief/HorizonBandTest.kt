@@ -106,6 +106,28 @@ class HorizonBandTest {
                     assertTrue(apart, "label ${m.hour} h on $date against ${t.text}")
                 }
             }
+            // A label written light is over the relief all along (fifth essai: « 40° » astride a ridge).
+            for (t in b.lineLabels.filter { it.overGround } +
+                b.marks.mapNotNull { m ->
+                    m.label?.takeIf { m.overGround }?.let { BandText("${m.hour} h", it, true) }
+                }) {
+                val w = t.text.length * 14f
+                for (x in listOf(t.at.x, t.at.x + w / 2, t.at.x + w)) {
+                    val i =
+                        b.horizon.indices.filter { b.horizon[it].y < 259f }.minBy {
+                            kotlin.math.abs(b.horizon[it].x - x)
+                        }
+                    assertTrue(
+                        t.at.y >= b.horizon[i].y - 3f,
+                        "${t.text} on $date light but not over the relief at x=$x",
+                    )
+                }
+            }
+            // Every line inside the band keeps its label (third essai, summer: 40° to 10° gone).
+            assertTrue(
+                b.lineLabels.size >= b.lines.size - 1,
+                "labels of the lines on $date: " + b.lineLabels.map { it.text },
+            )
             assertTrue(
                 b.marks.count { it.label != null } >= b.marks.size - 1,
                 "most hours written on $date: " + b.marks.map { "${it.hour}:${it.at}:${it.label}" } +

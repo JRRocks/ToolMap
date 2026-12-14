@@ -3,6 +3,7 @@ package fr.toolmap.core.relief
 import fr.toolmap.core.compute.Compute
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
@@ -106,6 +107,27 @@ class PolarViewshed(
     fun dropCoefficient(): Double = (1.0 - refraction.k) / (2.0 * ReliefMath.EARTH_RADIUS_M)
 }
 
+/**
+ * The directions a viewshed looks in, from [fromDeg] to [toDeg] clockwise, azimuths from the north (both included;
+ * across the north when [fromDeg] > [toDeg], e.g. 350 to 10). For a source whose effect is wanted only on one side,
+ * such as an antenna far from the area shown (layers, P41): the other rays are not read at all.
+ */
+data class Sector(
+    val fromDeg: Double,
+    val toDeg: Double,
+) {
+    /** Whether [azimuthDeg] is inside, widened by [marginDeg] on each side. */
+    fun contains(
+        azimuthDeg: Double,
+        marginDeg: Double = 0.0,
+    ): Boolean {
+        val width = ((toDeg - fromDeg) % 360.0 + 360.0) % 360.0
+        if (width + 2 * marginDeg >= 360.0) return true
+        val offset = ((azimuthDeg - (fromDeg - marginDeg)) % 360.0 + 360.0) % 360.0
+        return offset <= width + 2 * marginDeg
+    }
+}
+
 /** The viewshed of a point (spec § 7.1) and its cut into map tiles (§ 7.1, P41.5.2). */
 object Viewshed {
     /** Near the eye, the ground every metre up to this distance: a few decimetres there decide what is seen far away. */
@@ -173,6 +195,11 @@ object Viewshed {
         radiusM: Double = DEFAULT_RADIUS_M,
         refraction: Refraction = Refraction.LIGHT,
         bands: DistanceBands = DistanceBands.VIEW,
+        /**
+         * Only the rays of these directions are read; the others see nothing (every point there is hidden). `null`,
+         * the default: all around, as « Vue d'ici ».
+         */
+        sector: Sector? = null,
     ): PolarViewshed {
         val eye = Eye.of(relief.elevation(lat, lon), knownAltitudeM, knownSource)
         val h0 = eye.baseM + observerHeightM
@@ -187,8 +214,15 @@ object Viewshed {
                 doubleArrayOf(ReliefMath.pixelX(lon, z), ReliefMath.pixelY(lat, z), ReliefMath.metresPerPixel(lat, z))
         }
         var missing = false
+        // A ray covers 360 / rays degrees: one ray of margin, so that the edge of the sector is computed too.
+        val margin = 360.0 / rays
         for (r in 0 until rays) {
             val (pe, pn) = perimeter(r, half)
+            if (sector != null && !sector.contains(Math.toDegrees(atan2(pe, pn)), margin)) {
+                // Outside the sector: an endless wall at the first sample, the same input for Kotlin and Rust.
+                elevations.fill(Float.POSITIVE_INFINITY, r * samples, (r + 1) * samples)
+                continue
+            }
             val norm = sqrt(pe * pe + pn * pn)
             val ue = pe / norm
             val un = pn / norm

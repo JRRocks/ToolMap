@@ -424,6 +424,13 @@ class EngineParityTest {
                         900f + random.nextFloat() * 1_500f
                     }
                 }
+            // The rays outside a sector (Viewshed.compute): an endless wall, same input for both.
+            if (round % 2 == 1) {
+                val first = random.nextInt(rays)
+                for (r in first until minOf(rays, first + rays / 3)) {
+                    elevations.fill(Float.POSITIVE_INFINITY, r * samples, (r + 1) * samples)
+                }
+            }
             val eye = 1_500.0 + random.nextDouble() * 500.0
             val expected = FloatArray(rays * samples)
             Viewshed.raysReference(elevations, rays, samples, distances, drops, eye, expected)

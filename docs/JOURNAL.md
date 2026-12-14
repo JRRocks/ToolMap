@@ -20,6 +20,54 @@
 
 ---
 
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12] Réunion du secteur de rayons du relief
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `64d6755c` ; réunion de `9320541f` (branche du relief, secteur de rayons `59acca7f`). Commit de cette entrée.
+- **Objectif** : prendre le secteur de rayons du champ de vision (`Viewshed.compute`, paramètre `sector`), demandé au § 21.9 du rapport, à la demande de la session maître.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : merge sans rebase ni changement du code du relief ; conflits du journal (les deux entrées gardées) et de `version.properties` (numéro de la plage 0.4.5xx de cette session). La porte native reste à l'ABI 3 des deux côtés.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (tests du relief et `EngineParityTest` compris).
+- **Problèmes / dette technique** : le balayage des antennes (`CoverageScan`) ne se sert pas encore du secteur : il viendra avec la mesure du temps de calcul (P41.12.6).
+- **Prochaine étape recommandée** : dessin des niveaux et du mode Auto (P41.12.5).
+
+---
+
+## 2026-12-14 — Session code-p41-relief (10) — [P41.4.4] [P41.5.1] « 40° » sur la crête ; secteur de rayons pour les couches
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commits `[P41.4.4]` et `[P41.5.1]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : le détail du cinquième essai (7b9630a, conforme), puis l'ajout demandé par la session des couches au champ de vision.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` 0.4.619 (référence, cette session).
+- **Réalisé** :
+  - Bandeau de la fiche : une graduation ne s'écrit en clair que si tout son texte est sur le relief, comme les heures ; à cheval sur une crête (« 40° »), elle reste foncée.
+  - `Viewshed.compute(…, sector: Sector? = null)` : avec `Sector(fromDeg, toDeg)` (azimuts depuis le nord, sens horaire, à travers le nord si `fromDeg > toDeg`), seuls les rayons du secteur sont lus, plus un rayon de marge de chaque côté ; hors du secteur, tout est caché. Sans secteur, rien ne change pour « Vue d'ici ». Les rayons hors secteur reçoivent un mur infini au premier échantillon, la même entrée pour le Kotlin et le Rust : la parité au bit près est gardée sans toucher au moteur.
+- **Décisions (ADR)** : aucune (ajout facultatif, API existante inchangée).
+- **Tests / vérifications** :
+  - `./gradlew :core:test --tests '*HorizonBand*'` : une étiquette claire est sur le relief sur toute sa largeur.
+  - `./gradlew :core:test --tests '*Viewshed*'` : un secteur de 60° au nord ne lit pas les tuiles du sud (absentes : rien ne manque avec le secteur, il en manque sans) ; dans le secteur, les mêmes dégagements que le calcul complet ; hors du secteur, tout caché.
+  - `./gradlew :engine:testDebugUnitTest --tests '*EngineParity*'` : parité au bit près, avec des rayons « mur infini » une fois sur deux.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : aucun.
+- **Résultat de la CI (run 49277327898, 59acca7)** : vert, contrôle sur émulateur compris. Rapport § 32 clos par « Code prêt pour l'essai ».
+- **Prochaine étape recommandée** : la session des couches réunit le commit du secteur ; P41.5.4 avec P41.12.
+
+## 2026-12-14 — Session code-p41-relief (9) — [P41.4.4] [P41.5.3] Quatrième essai : graduations gardées, trait caché en rouge
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.4][P41.5.3]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : les écarts du quatrième essai de la session maître (f6309a0, 0.4.618, émulateur en `-gpu host`), dont tous les repères sont conformes.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` 0.4.618 (référence, cette session).
+- **Réalisé** :
+  - Fiche d'été : les graduations 40° à 10° disparaissaient. Elles cédaient la place aux heures quand elles étaient sur le relief ; elles restent maintenant toutes, et ce sont les heures qui s'écartent. Ce n'était pas MapLibre : le bandeau est dessiné par l'application.
+  - Une heure posée tout entière sur le relief s'écrit en clair, comme les graduations (« 8 h » était gris sur le relief gris). À cheval sur une crête, elle reste foncée.
+  - Ligne de vue sur la carte : après l'obstacle, le trait est rouge en pointillés (`#C8423B`, traits de 6 px et blancs de 5 px pour 4 px de large), comme l'aperçu 14 ; avant, il reste sarcelle.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :core:test --tests '*HorizonBand*'` : chaque ligne du bandeau garde son étiquette, en hiver, en été et à l'équinoxe ; les heures restent à l'écart.
+  - `./gradlew :app:testDebugUnitTest --tests '*ReliefToolTest*'` : trait « ab » jusqu'à l'obstacle, puis « ab-hidden » ; rendu de la fiche (`img/code-12-fiche-graduations.png`).
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : aucun.
+- **Résultat de la CI (run 49264463826, 7b9630a)** : vert, contrôle sur émulateur compris. Rapport § 31 clos par « Code prêt pour l'essai ».
+- **Prochaine étape recommandée** : nouvel essai de la session maître en `-gpu host` ; P41.5.4 avec P41.12.
 ## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.13.4] Sens interdit à l'écart de la position, « Voir » au-dessus du panneau
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `4131cb5c`. Commit de cette entrée.
 - **Objectif** : petits points de l'essai de `fd782f3c` par la session maître (émulateur du poste en `-gpu host`).
