@@ -126,6 +126,67 @@
 
 **Prochaine étape recommandée** : relayer les réponses de l'utilisateur, essayer la mise à jour (icône) et la pente dès leurs annonces, puis la réunion du secteur chez les couches.
 
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] Bouton de l'opérateur comme dans l'aperçu
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `d83baf39`. Commit de cette entrée.
+- **Objectif** : le détail relevé par la session maître à l'essai de `c4014b05` (0.4.528).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : le bouton de l'opérateur du panneau « Réseau affiché » suit l'aperçu 04-reseau-affiche : libellé noir
+  en demi-gras (il était gris et en graisse normale) et bord net (il était très clair).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `NetworkSettingsPanelTest` ; rendu `img/code-04-reseau-affiche.png` refait ;
+  `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : P41.12.6, calcul d'une zone, encarts « Calculer ici » et « Télécharger ».
+
+---
+
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] Antennes sur la carte à partir du zoom 13 et leur fiche
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `aa431881`. Commit de cette entrée.
+- **Objectif** : les antennes du calque « Réseau mobile » (spec § 4.7, aperçu 06-fiche-antenne).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - À partir du zoom 13, un petit pylône par support de l'ANFR à l'écran : disque turquoise s'il porte l'opérateur
+    dessiné, gris sinon. Les supports sont relus quand la carte s'arrête.
+  - Les antennes se cachent par l'interrupteur de « Réseau affiché », et d'office en mode Carte ARCEP.
+  - Un appui ouvre la fiche (aperçu 06) :
+    - « Antenne · <lieu-dit> » et les coordonnées ;
+    - une ligne par groupe d'opérateurs qui ont les mêmes générations, l'opérateur dessiné d'abord ;
+    - la hauteur et les secteurs ;
+    - en petit, les dates de mise en service, le numéro du support et la date du fichier ;
+    - la distance et le cap ;
+    - « Aller vers ce point », « Alerte de proximité » et « Créer un waypoint ».
+  - « Créer un waypoint » ouvre la fenêtre d'un nouveau waypoint, déjà remplie : nom de la fiche et texte de l'ANFR en
+    description.
+  - « Alerte de proximité » demande le rayon, puis enregistre l'antenne en waypoint et le surveille (les alertes
+    suivent des waypoints).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `AntennaSummaryTest` (`:core`) : groupes d'opérateurs, secteurs, dates, points de la carte ;
+  - `AntennaSheetTest` (fiche complète et support nu) ;
+  - rendu `img/code-06-fiche-antenne.png` ;
+  - `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** :
+  - le calque des antennes et l'appui ne se vérifient que sur l'émulateur ;
+  - l'alerte d'une antenne crée un waypoint (consigné dans le rapport).
+- **Prochaine étape recommandée** : P41.12.6, calcul d'une zone, encarts « Calculer ici » et « Télécharger ».
+
+---
+
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] [P41.13.4] Corrections de l'essai de `3e3299e2`
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `29bd25f1`. Commit de cette entrée.
+- **Objectif** : les quatre points et le petit point de l'essai de `3a35287c` et `3e3299e2` par la session maître (émulateur du poste).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : (1) légende du réseau : les mots de l'ARCEP seulement là où sa carte est enregistrée ; en « Carte ARCEP » sans carte ici, « Pas de carte de l'ARCEP ici » et les classes du calcul, comme le panneau ; (2) panneau « Réseau affiché » resserré sur l'aperçu 04-reseau-affiche (libellés plus petits, espacements de 4 dp, bouton de l'opérateur de 32 dp, « Antennes sur la carte » en poids normal ; ≈ 423 dp de haut contre ≈ 488 avant et ≈ 428 dans l'aperçu), ligne cochée du menu des opérateurs en gras comme dans 04-reseau-operateur ; (3) la ligne de la fiche ne parle pas des antennes, comme l'aperçu 04-fiche-reseau-A : le code est gardé, le rapport est corrigé ; (4) « Voir » cadre les zones du titre de l'encart, dans l'ordre de ses états (traversées, encore traversées, évitées, puis réserves seules) : une réserve traversée à côté d'une zone évitée n'est qu'une ligne sous le titre ; petit point : le sens interdit s'écarte aussi des étapes de l'itinéraire, pas seulement de la position.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `LegendPanelTest` (nouveau : carte de l'ARCEP forcée sans carte ici, carte enregistrée ici, calcul forcé sans calcul ici) ; `DrawViewModelTest` (réserve autour de la zone : « Voir » cadre la zone, traversée puis encore traversée) ; `ZoneCrossingTest` (panneau écarté d'une étape et de la position) ; `NetworkSettingsPanelTest` ; rendus `img/code-04-reseau-affiche.png` et `img/code-04-reseau-operateur.png` refaits ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : l'état « Évite 1 zone » avec une réserve n'est pas reproduit par un test (il faut un détour de BRouter) ; la règle de « Voir » est la même pour les quatre états.
+- **Prochaine étape recommandée** : antennes à partir du zoom 13 et leur fiche (P41.12.5, aperçu 06).
+
+---
+
 ## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] Panneau « Réseau affiché » et ligne de la fiche du calque
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `b42edd5b`. Commit de cette entrée.
 - **Objectif** : régler le calque « Réseau mobile » (spec § 4.1, § 4.6 ; aperçus validés 04-fiche-reseau-A, 04-reseau-affiche, 04-reseau-operateur).

@@ -138,18 +138,21 @@ fun WaypointDialog(
     onOpenPhoto: (Int) -> Unit = {},
     /** A new waypoint of the library (P41.15.1, Q14 A): the chip under the position, which swaps it for the other. */
     origin: WaypointOrigin? = null,
+    /** The fields of a new waypoint made from something on the map (an antenna, P41.12.5); `null`: empty. */
+    prefill: Waypoint? = null,
 ) {
     val creating = initial == null
+    val seed = initial ?: prefill
     val fmt = LocalFormats.current
     var name by remember {
-        val text = initial?.name ?: defaultName
+        val text = seed?.name ?: defaultName
         mutableStateOf(
             TextFieldValue(text, selection = if (creating) TextRange(0, text.length) else TextRange(text.length)),
         )
     }
-    var description by remember { mutableStateOf(initial?.desc ?: initialDescription) }
+    var description by remember { mutableStateOf(seed?.desc ?: initialDescription) }
     var describing by remember { mutableStateOf(description.isNotEmpty()) }
-    var symbol by remember { mutableStateOf(WaypointSymbols.canonical(initial?.sym)) }
+    var symbol by remember { mutableStateOf(WaypointSymbols.canonical(seed?.sym)) }
     var picking by remember { mutableStateOf(false) }
     var system by remember { mutableStateOf(fmt.coordinates) }
     var formatMenu by remember { mutableStateOf(false) }

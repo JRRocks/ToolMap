@@ -62,27 +62,40 @@ data class AvoidArea(
     }
 
     /**
-     * The sign kept [meters] away from the position ([lat], [lon]) whose dot would hide it: [signPoint] when it is far
-     * enough, otherwise the middle of the widest stretch inside on another parallel of the largest ring (a quarter,
-     * three quarters, then the eighths of its height), the first far enough, or else the farthest of them.
+     * The sign kept [meters] away from the position ([lat], [lon]) whose dot would hide it: see the overload that takes
+     * a list of points.
      */
     fun signPoint(
         lat: Double,
         lon: Double,
         meters: Double,
+    ): TrackPoint = signPoint(listOf(TrackPoint(lat, lon)), meters)
+
+    /**
+     * The sign kept [meters] away from the [marks] drawn over it (the position dot, the stops of the route): [signPoint]
+     * when it is far enough from all of them, otherwise the middle of the widest stretch inside on another parallel of
+     * the largest ring (a quarter, three quarters, then the eighths of its height), the first far enough from all, or
+     * else the one farthest from the nearest mark.
+     */
+    fun signPoint(
+        marks: List<TrackPoint>,
+        meters: Double,
     ): TrackPoint {
         val first = signPoint
-        if (flatMeters(first, lat, lon) >= meters) return first
+        if (marks.isEmpty()) return first
+
+        fun clearance(p: TrackPoint) = marks.minOf { flatMeters(p, it.lat, it.lon) }
+        var bestMeters = clearance(first)
+        if (bestMeters >= meters) return first
         val ring = rings.maxBy { it.size }
         val south = ring.minOf { it.lat }
         val height = ring.maxOf { it.lat } - south
         var best = first
-        var bestMeters = flatMeters(first, lat, lon)
         for (share in SIGN_SHARES) {
             val at = south + height * share
             val middle = middleOn(ring, at) ?: continue
             val p = TrackPoint(at, middle)
-            val d = flatMeters(p, lat, lon)
+            val d = clearance(p)
             if (d >= meters) return p
             if (d > bestMeters) {
                 best = p

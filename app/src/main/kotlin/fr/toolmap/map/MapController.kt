@@ -157,6 +157,7 @@ class MapController(
     var coneCount by mutableIntStateOf(0)
         private set
     private var photoBadges: Set<Long> = emptySet()
+    private var antennas: String? = null
     private var sketches: String? = null
 
     /** True once the style is loaded and layers can be synchronised. */
@@ -186,6 +187,9 @@ class MapController(
 
     /** A tap on no waypoint, track or member: the data layers say what is there (P41.13.2, spec § 3.4). */
     var onDataTap: (lat: Double, lon: Double) -> Unit = { _, _ -> }
+
+    /** A tap on an antenna of the « Réseau mobile » layer (P41.12.5): the number of its support. */
+    var onAntennaTap: (Long) -> Unit = {}
 
     /** Called with the id of the group member whose disc was tapped. */
     var onMemberTap: (Long) -> Unit = {}
@@ -522,6 +526,13 @@ class MapController(
         catchReported("map.overlay.received") { ReceivedLayers.show(s, geoJson) }
     }
 
+    /** The antennas of the « Réseau mobile » layer, as GeoJSON (P41.12.5); applied as soon as the style exists. */
+    fun showAntennas(geoJson: String) {
+        antennas = geoJson
+        val s = style ?: return
+        catchReported("map.overlay.antennas") { AntennaLayers.show(s, geoJson) }
+    }
+
     /** The coordinate grid as GeoJSON lines, and its names as points; applied as soon as the style exists. */
     fun showGrid(
         geoJson: String,
@@ -675,6 +686,7 @@ class MapController(
         catchReported("map.install.measure") { MeasureLayers.install(s) }
         catchReported("map.install.grid") { GridLayers.install(s) }
         catchReported("map.install.watches") { AlertLayers.install(s) }
+        catchReported("map.install.antennas") { AntennaLayers.install(s) }
         catchReported("map.install.received") { ReceivedLayers.install(s) }
         catchReported("map.install.photos") { PhotoConeLayers.install(s) }
         photoTool?.let(::showPhotoTool)
@@ -692,6 +704,7 @@ class MapController(
         TrailLayers.show(s, trail)
         watches?.let(::showWatches)
         received?.let(::showReceived)
+        antennas?.let(::showAntennas)
         m.addOnMapClickListener { point ->
             val drawing = onDrawTap
             if (drawing != null) {
@@ -706,8 +719,13 @@ class MapController(
             // Before onItemTap, which closes the sheet of an item: the callee can tell a tap that only closes it.
             if (ref == null) onEmptyTap(point.latitude, point.longitude)
             onItemTap(ref)
-            if (ref == null) onDataTap(point.latitude, point.longitude)
-            ref != null
+            if (ref != null) return@addOnMapClickListener true
+            antennaAt(m, point)?.let {
+                onAntennaTap(it)
+                return@addOnMapClickListener true
+            }
+            onDataTap(point.latitude, point.longitude)
+            false
         }
         m.addOnMapLongClickListener { point ->
             onLongPress(point.latitude, point.longitude)
@@ -765,6 +783,16 @@ class MapController(
             TrackOverlay.refOf(layer, id)?.let { return it }
         }
         return null
+    }
+
+    private fun antennaAt(
+        m: MapLibreMap,
+        point: LatLng,
+    ): Long? {
+        val screen = m.projection.toScreenLocation(point)
+        val reach = TAP_REACH_DP * appContext.resources.displayMetrics.density
+        val box = RectF(screen.x - reach, screen.y - reach, screen.x + reach, screen.y + reach)
+        return m.queryRenderedFeatures(box, AntennaLayers.LAYER).firstOrNull()?.getNumberProperty("id")?.toLong()
     }
 
     /** The area currently on screen, or `null` before the map is ready. */

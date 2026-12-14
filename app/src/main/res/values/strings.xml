@@ -3226,6 +3226,7 @@
   <string name="network_arcep_limited">limitée</string>
   <string name="network_arcep_none">aucune</string>
   <string name="network_not_computed">Pas encore calculé ici</string>
+  <string name="network_no_arcep">Pas de carte de l\'ARCEP ici</string>
   <string name="network_source_calculated">Calculé ici d\'après les antennes de l\'ANFR (fichier du %1$s) et le relief : une estimation, pas une mesure.</string>
   <string name="network_source_arcep">Carte de l\'ARCEP du %1$s (Mon Réseau Mobile), simulée par les opérateurs.</string>
   <string name="network_settings_title">Réseau affiché</string>
@@ -3241,6 +3242,21 @@
   <string name="network_settings_operator">Opérateur</string>
   <string name="network_operator_sim">%1$s · votre carte SIM</string>
   <string name="network_op_all">Tous les réseaux</string>
+  <string name="antenna">Antenne</string>
+  <string name="antenna_title">Antenne · %1$s</string>
+  <string name="antenna_and">et</string>
+  <string name="antenna_generations">%1$s : %2$s</string>
+  <string name="antenna_generation" formatted="false">%dG</string>
+  <string name="antenna_height">Hauteur %1$s</string>
+  <plurals name="antenna_sectors">
+    <item quantity="one">%1$d secteur : %2$s</item>
+    <item quantity="other">%1$d secteurs : %2$s</item>
+  </plurals>
+  <string name="antenna_since_first">%1$s en service depuis le %2$s</string>
+  <string name="antenna_since_next">%1$s depuis le %2$s</string>
+  <string name="antenna_support">Support ANFR n° %1$d</string>
+  <string name="antenna_file">fichier du %1$s</string>
+  <string name="antenna_create_waypoint">Créer un waypoint</string>
   <string name="network_settings_use">Usage</string>
   <string name="network_settings_calls">Appels et SMS</string>
   <string name="network_settings_internet">Internet</string>

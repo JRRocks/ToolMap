@@ -42,7 +42,8 @@ import kotlin.test.assertTrue
  * The « Légende » panel with the layers of the other designs (layers spec § 3.6, aperçus `15-legende` and
  * `15-legende-sombre` validated on 2026-12-12; slope spec § 5.12; relief spec § 13): the shadow of the sun, the risk of
  * avalanche and IGN Pentes « selon le bulletin ». With `-Ptoolmap.renders=<folder>`, its renders by day and in the dark
- * theme, at 2 px per dp like the aperçus.
+ * theme, at 2 px per dp like the aperçus. The network section's words and source follow what is drawn here (the
+ * coverage's own tests, spec § 3.6, § 4.5).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -206,6 +207,52 @@ class LegendPanelTest {
         val facts = sunFacts(1_765_281_780_000L, 45.92, 6.87) // 2025-12-09 12:03 UTC
         assertEquals(0, facts.time.minute % 5)
         assertTrue(facts.up)
+    }
+
+    /** The network section alone, as in the coverage's own test (spec § 3.6, § 4.5). */
+    private fun showNetwork(
+        mode: NetworkParams.Mode,
+        facts: LegendFacts,
+    ) {
+        val params = DataParams.EMPTY.with(NetworkParams.MODE, mode.key)
+        rule.setContent {
+            ToolMapTheme {
+                LegendPanel(
+                    sections = listOf(LegendSection("reseau", LegendKind.NETWORK, params)),
+                    favoriteName = null,
+                    facts = facts.copy(sim = NetworkParams.Operator.FREE),
+                    onClose = {},
+                )
+            }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h2400dp")
+    fun `the ARCEP map forced where none is stored keeps the classes of the computation`() {
+        showNetwork(NetworkParams.Mode.ARCEP, LegendFacts(networkHere = true, antennasDate = LocalDate.of(2026, 12, 3)))
+        rule.onNodeWithText("Pas de carte de l'ARCEP ici").assertExists()
+        rule.onNodeWithText("bon").assertExists()
+        rule.onNodeWithText("aucun").assertExists()
+        rule.onNodeWithText("très bonne").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h2400dp")
+    fun `the ARCEP map stored here gives its words and its date`() {
+        showNetwork(NetworkParams.Mode.AUTO, LegendFacts(arcepHere = true, arcepDate = LocalDate.of(2026, 6, 30)))
+        rule.onNodeWithText("très bonne").assertExists()
+        rule
+            .onNodeWithText("Carte de l'ARCEP du 30/06/2026 (Mon Réseau Mobile), simulée par les opérateurs.")
+            .assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h2400dp")
+    fun `the computation forced where nothing is computed`() {
+        showNetwork(NetworkParams.Mode.CALCULATED, LegendFacts(arcepHere = true))
+        rule.onNodeWithText("Pas encore calculé ici").assertExists()
+        rule.onNodeWithText("moyen").assertExists()
     }
 
     private fun renderTo(name: String) {

@@ -20,6 +20,7 @@ import fr.toolmap.core.layers.Season
 import fr.toolmap.core.layers.Workspace
 import fr.toolmap.core.layers.Workspaces
 import fr.toolmap.core.maps.MapCatalog
+import fr.toolmap.core.network.AntennaSite
 import fr.toolmap.core.network.CoverageScan
 import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.problem.catchExpected
@@ -262,6 +263,19 @@ class MapViewModel
                     arcepDate = arcep.index()?.date,
                 )
             }
+
+        /** The supports of the ANFR in [area] (P41.12.5), kept for the sheet of the one tapped. */
+        suspend fun antennasIn(area: LonLatBox): List<AntennaSite> =
+            withContext(Dispatchers.IO) { antennas.sitesIn(area) }.also { sites ->
+                shownSites =
+                    sites.associateBy { it.supportId }
+            }
+
+        @Volatile private var shownSites: Map<Long, AntennaSite> = emptyMap()
+
+        /** The support [id] drawn on the map, and the date of the file of the ANFR. */
+        suspend fun antennaSite(id: Long): Pair<AntennaSite, LocalDate?>? =
+            shownSites[id]?.let { site -> site to withContext(Dispatchers.IO) { antennas.fileDate() } }
 
         /** The date of the quiet zones of [area] (spec § 5.5), or `null` when there is no data there. */
         suspend fun quietDataTime(area: LonLatBox): Long? = withContext(Dispatchers.IO) { quietZones.dataTime(area) }

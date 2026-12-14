@@ -1775,3 +1775,125 @@ pas de carte de l'ARCEP enregistrée ». Mode, opérateur, usage et antennes cha
 zoom 13 et leur fiche (aperçu 06).
 
 Code prêt pour l'essai : P41.12.5 (panneau « Réseau affiché », ligne de la fiche) (`3e3299e2`)
+
+### 21.13 — 2026-12-14 : corrections de l'essai de `3a35287c` et `3e3299e2`
+
+**Ce qui marche**, point par point :
+
+1. **Légende en « Carte ARCEP » sans carte ici** : la légende ne prend les mots de l'ARCEP que là où sa carte est
+   enregistrée. En « Carte ARCEP » sans carte ici, elle dit « Pas de carte de l'ARCEP ici » et montre les classes du
+   calcul, comme le panneau « Réseau affiché ». En « Calculé » sans calcul ici, elle dit « pas encore calculé ici ».
+2. **Panneau « Réseau affiché » trop haut** : resserré sur l'aperçu 04-reseau-affiche. Les libellés sont plus petits,
+   les espacements font 4 dp, le bouton de l'opérateur fait 32 dp et « Antennes sur la carte » n'est plus en gras.
+   Le panneau mesure ≈ 423 dp de haut, contre ≈ 488 dp avant et ≈ 428 dp dans l'aperçu. Dans le menu des opérateurs,
+   la ligne cochée est en gras, comme dans 04-reseau-operateur.
+3. **Interrupteur des antennes et ligne de la fiche** : c'est le rapport qui était faux. Le § 21.12 disait que les
+   antennes changent la ligne de la fiche, ce n'est pas le cas. L'aperçu 04-fiche-reseau-A ne met pas les antennes dans
+   la ligne et le code le suit : mode, opérateur et usage changent la ligne, pas l'interrupteur des antennes.
+   Le code n'a pas changé sur ce point.
+4. **« Voir » avec une réserve dans « Évite »** : « Voir » cadre maintenant ce que nomme le titre de l'encart. Dans
+   l'ordre : les zones traversées, puis celles encore traversées, puis les zones évitées, et les réserves seulement
+   quand le titre parle d'elles. Une réserve traversée à côté d'une zone évitée n'est qu'une ligne sous le titre :
+   elle n'entre plus dans le cadre. La règle découle de votre consigne (« montrer ce dont parle l'encart »), elle ne
+   demande donc pas de choix de l'utilisateur.
+
+**Petit point** : le sens interdit s'écartait de la position mais pas des étapes. Il se place maintenant à l'écart de
+la position et de toutes les étapes de l'itinéraire (le départ, B, …). Quand aucune place n'est libre, il prend celle
+qui est la plus loin de toutes.
+
+**Comment c'est vérifié** :
+
+- `LegendPanelTest`, nouveau, 3 cas : carte de l'ARCEP choisie sans carte ici, carte enregistrée ici, calcul choisi
+  sans calcul ici.
+- `DrawViewModelTest` : une réserve autour de la zone ; « Voir » cadre la zone, traversée puis encore traversée.
+- `ZoneCrossingTest` : le sens interdit s'écarte d'une étape et de la position.
+- `NetworkSettingsPanelTest`.
+- Rendus refaits : `img/code-04-reseau-affiche.png` et `img/code-04-reseau-operateur.png`.
+- `./gradlew check assembleDebug` vert, CI verte, émulateur compris.
+
+**Non testé** : l'état « Évite 1 zone » avec une réserve n'est couvert par aucun test, parce qu'il demande un détour de
+BRouter. Il suit la même règle que les trois autres états.
+
+**À l'essai sur l'émulateur** :
+
+- les quatre points ci-dessus ;
+- un itinéraire A → B qui passe près d'une zone de quiétude, avec B près du sens interdit.
+
+**Ce qui reste de P41.12.5** : les encarts « Pas de carte de l'ARCEP ici » et « Réseau pas encore calculé ici » (avec
+P41.12.6), puis les antennes à partir du zoom 13 et leur fiche (aperçu 06).
+
+Code prêt pour l'essai : corrections de l'essai de `3e3299e2` (légende en Carte ARCEP, panneau compact, « Voir » des
+zones évitées, sens interdit écarté des étapes) (`aa431881`)
+
+### 21.14 — 2026-12-14 : antennes à partir du zoom 13 et leur fiche (P41.12.5)
+
+**Ce qui marche** :
+- À partir du zoom 13, un petit pylône par support de l'ANFR à l'écran, sur un disque turquoise s'il porte
+  l'opérateur dessiné, gris sinon. Les supports sont relus quand la carte s'arrête. Ils se cachent par l'interrupteur
+  « Antennes sur la carte », et d'office en mode Carte ARCEP.
+- Un appui ouvre la fiche (aperçu 06-fiche-antenne) :
+  - « Antenne · <lieu-dit> » et les coordonnées ;
+  - une ligne par groupe d'opérateurs ayant les mêmes générations, l'opérateur dessiné d'abord (« Free : 4G, 5G »,
+    « Bouygues Telecom et SFR : 2G, 3G, 4G, 5G ») ;
+  - « Hauteur 21 m · 3 secteurs : 200°, 240°, 340° » ;
+  - en petit, les dates de mise en service, le numéro du support et la date du fichier ;
+  - la distance et le cap depuis la position ;
+  - « Aller vers ce point », « Alerte de proximité » et « Créer un waypoint ».
+- « Créer un waypoint » ouvre la fenêtre d'un nouveau waypoint, remplie du nom de la fiche et, en description, du texte
+  de l'ANFR.
+
+**Écarts avec l'aperçu 06** (petits, sans question bloquante) :
+1. « Aller vers ce point » a la forme de pilule du bouton de la fiche d'un waypoint de l'application, au lieu du
+   rectangle arrondi de l'aperçu. L'aperçu dit « la fiche d'un waypoint » : j'ai suivi la fiche réelle.
+2. Le disque porte l'icône d'antenne déjà utilisée dans le panneau « Réseau affiché ». Elle est proche du pylône à
+   ondes de l'aperçu, sans être la même.
+3. « Alerte de proximité » : les alertes de ToolMap suivent des waypoints. Le bouton demande donc le rayon, puis
+   enregistre l'antenne en waypoint et le surveille. Rien n'est enregistré si la fenêtre est fermée sans confirmer.
+   Recommandation : garder ce fonctionnement. L'autre choix, une alerte sur un point sans waypoint, demanderait de
+   changer le moteur des alertes.
+
+**Comment c'est vérifié** :
+- `AntennaSummaryTest` (`:core`) : groupes d'opérateurs, secteurs, dates, points de la carte ;
+- `AntennaSheetTest` : fiche complète, et support sans lieu, sans hauteur ni azimut ;
+- rendu `img/code-06-fiche-antenne.png`, à comparer à `img/06-fiche-antenne.png` ;
+- `./gradlew check assembleDebug` vert, CI verte, émulateur compris (`c4014b05`).
+
+**À l'essai sur l'émulateur** : il faut le fichier des antennes, que l'application télécharge avec le calque « Réseau
+mobile » quand la release `donnees-anfr-<date>` existe. Sans cette release, aucun pylône ne s'affiche. Sur le
+téléphone, à Chamonix au zoom 13 : pylônes, appui, fiche et ses trois actions.
+
+**Légende (point 1 de la session maître)** : je n'y code ni « Ombre du soleil » ni « Risque d'avalanche », ni le
+bandeau du risque. `LegendPanel` reste une liste de sections (`LegendSection`), à laquelle on ajoute une section par
+un cas de plus dans `DataLegend.sections` (`:core`, `DataLayers.kt`) et son rendu dans `LegendPanel`.
+
+### Nouveautés
+
+Lignes au format de `docs/specs/app-update.md` § 3.5, pour `nouveautes.md` de la version d'essai :
+
+```markdown
+- 🗺️ Calque « Réseau mobile » : où votre opérateur passe, selon le relief
+- 🗺️ Antennes sur la carte dès le zoom 13 : touchez-en une pour sa fiche
+- 🗺️ Calque « Zones de quiétude » : la faune à préserver ce mois-ci
+- 🚶 Un itinéraire signale les zones de quiétude et peut les éviter
+```
+
+La première ligne ne sera tout à fait vraie qu'avec le calcul d'une zone (P41.12.6, pas encore codé). D'ici là, le
+calque montre la carte de l'ARCEP là où elle est enregistrée. L'alerte à l'entrée d'une zone, éteinte au départ, n'a
+pas de ligne (quatre lignes au plus par date) ; si une place se libère : « 🗺️ Alerte à l'entrée d'une zone de
+quiétude, à activer dans « Zones affichées » ».
+
+Code prêt pour l'essai : P41.12.5 (antennes à partir du zoom 13 et leur fiche) (`f13a8a14`, CI de `c4014b05`)
+
+### 21.15 — 2026-12-14 : bouton de l'opérateur (essai de `c4014b05`)
+
+**Ce qui marche** : le bouton de l'opérateur du panneau « Réseau affiché » suit l'aperçu 04-reseau-affiche. Le
+libellé est noir et en demi-gras (avant : gris, graisse normale) et le bord est net (avant : très clair). Les trois
+écarts de la fiche d'antenne (§ 21.14) restent en l'état en attendant la réponse de l'utilisateur.
+
+**Comment c'est vérifié** : `NetworkSettingsPanelTest`, rendu `img/code-04-reseau-affiche.png` refait,
+`./gradlew check assembleDebug` vert, CI verte, émulateur compris (run 49355330590).
+
+**À l'essai sur l'émulateur** : Cartes ▸ calque « Réseau mobile » ▸ fiche ▸ « Réseau affiché », bouton sous
+« Opérateur ».
+
+Code prêt pour l'essai : P41.12.5 (bouton de l'opérateur) (`735bf084`)
