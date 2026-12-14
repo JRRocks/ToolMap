@@ -35,6 +35,7 @@
   - `./gradlew :app:testDebugUnitTest --tests '*ReliefToolTest*'` : trait « ab » jusqu'à l'obstacle, puis « ab-hidden » ; rendu de la fiche (`img/code-12-fiche-graduations.png`).
   - `./gradlew check assembleDebug` vert avant le push.
 - **Problèmes / dette technique** : aucun.
+- **Résultat de la CI (run 49264463826, 7b9630a)** : vert, contrôle sur émulateur compris. Rapport § 31 clos par « Code prêt pour l'essai ».
 - **Prochaine étape recommandée** : nouvel essai de la session maître en `-gpu host` ; P41.5.4 avec P41.12.
 
 ## 2026-12-14 — Session code-p41-relief (8) — [P41.4.5] [P41.5.3] Repères invisibles : le rendu logiciel de l'émulateur, pas le code

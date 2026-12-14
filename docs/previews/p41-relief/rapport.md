@@ -1492,3 +1492,24 @@ restait :
 5 km entier), A, B et obstacle (Ligne de vue).
 
 Code prêt pour l'essai : P41.4.1 à P41.4.6, P41.5.1 à P41.5.3, corrections des trois essais des 2026-12-13 et 14 (f6309a0)
+
+## 31. Code : quatrième essai, graduations et trait caché (2026-12-14)
+
+Quatrième essai de la session maître (f6309a0, 0.4.618, émulateur en `-gpu host`) : l'épingle, l'œil, le cercle en
+pointillés, A, B, l'obstacle, les altitudes du profil, l'ombre avec IGN Pentes et l'absence de bandeau en ligne sont
+conformes. Ce qui restait :
+
+- **Fiche d'été, graduations 40° à 10° absentes** : ce n'était pas MapLibre, le bandeau est dessiné par l'application.
+  Une graduation posée sur le relief cédait la place aux heures. Elles restent maintenant toutes, et ce sont les heures
+  qui s'écartent (12 dp sur les côtés, comme au § 30). Rendu : `img/code-12-fiche-graduations.png`.
+- **« 8 h » gris sur le relief gris** : une heure posée tout entière sur le relief s'écrit en clair, comme les
+  graduations ; à cheval sur une crête, elle reste foncée. Pas de halo : l'aperçu n'en a pas, et le clair est déjà la
+  règle des graduations sur le relief.
+- **Trait de la ligne de vue sur la carte** : après l'obstacle, il est rouge en pointillés (`#C8423B`), comme l'aperçu
+  14 ; jusqu'à l'obstacle, il reste sarcelle.
+- **Anneau de la croix du centre sur l'œil** : la croix du centre est celle de toute la carte ; l'outil ne la cache pas.
+  Rien de voulu en particulier, rien changé.
+- **API de l'horizon** : inchangée. `Horizon.of`, ses unités et son rayon sont ceux du § 29. Rien de prévu qui la
+  touche ; si cela change, je l'écrirai ici avant de le pousser.
+
+Code prêt pour l'essai : P41.4.1 à P41.4.6, P41.5.1 à P41.5.3, corrections des quatre essais des 2026-12-13 et 14 (7b9630a)
