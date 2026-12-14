@@ -20,6 +20,27 @@
 
 ---
 
+## 2026-12-14 — P41, suite 27 : thème sombre et « Soleil et vue » (Claude, session maître sur le poste)
+
+**Objectif** : relayer les demandes faites par l'utilisateur sur son téléphone avec la version d'essai, et faire vérifier toutes les branches en thème sombre.
+
+**Demandes de l'utilisateur** (captures de son téléphone, panneau « Soleil et vue ») :
+- onglet Soleil : « Je peux bouger depuis ce menu, c'est bien mais je perd mon point d'intérêt. Laisse un marqueurs au sol pour que je garde mon point d'intérêt en tête » ;
+- onglet Ligne de vue : « Change les couleurs du message d'alerte qui est totalement illisibles pour moi » ;
+- onglet Vue : « Permet moi de diminuer cette onglet sans fermer le menu, afin que je puisse apprécier plus d'espace d'écran ».
+
+Relayées mot pour mot à la session du relief, aperçus d'abord. Elle a dessiné l'état actuel et trois variantes de chacune (rapport § 34 et § 35, aperçus 33 à 42) et corrigé sans attendre, en `84d96ec4`, ce qui s'écartait de l'aperçu validé : altitudes de A et de l'obstacle l'une sur l'autre, « Échanger A et B » coupé à grande taille de texte, « 0 » et longueur sous le profil peu lisibles, puces choisies illisibles en thème sombre.
+
+**Thème sombre** : les captures montrent que le téléphone de l'utilisateur affiche l'application en thème sombre, avec un texte plus grand que l'émulateur ; nos essais et les rendus des sessions étaient en thème clair. Les neuf sessions vérifient leurs écrans en thème sombre et à une police de 1,3 (fonds clairs écrits en dur sous un texte qui suit le thème, textes coupés, contraste AA) ; les essais sur l'émulateur passent désormais aussi en thème sombre et à 1,3 (consigne commune des essais). Retours : baromètre `12295c0d`, rien à corriger, une question (« Baromètre 9 », ligne grisée sans baromètre) ; mise à jour `28e7b066`, rien à corriger (avec P41.19.1 et P41.19.2, réponses de la 7e page) ; photos des waypoints `f4be4211`, corrections prêtes ; sortie et « Sans réseau », CI en cours. Relevé par le baromètre : à 1,3, les boutons « Boussole » et « Explorer » du panneau Positionnement sont coupés (déjà dans la 0.4.292 publique) : la session de la version d'essai en dessine les variantes.
+
+**Version d'essai** : 0.4.1204 prête (`2211fa7a`, run « CI » 674 vert) : pente `fd589a10`, couverture `735bf084` et enveloppes de l'interface ; à essayer sur l'émulateur avant le Drive.
+
+**8e page de choix** (https://claude.ai/artifact/6kxar6A6iPjP3KvaYwWyoM) : 18 questions ; ajoutées « Soleil 12 » à « Soleil 16 » (repère au sol, point touché, couleurs de l'alerte, réduire le panneau, le même geste pour les autres panneaux) et « Baromètre 9 ».
+
+**Versions** : rien de publié ; la dernière version publique reste 0.4.292.
+
+**Prochaine étape recommandée** : lire l'essai de la pente et de la sortie ; essayer la version d'essai 0.4.1204 (thème sombre compris) et la copier dans le Drive ; puis les branches annoncées prêtes (couverture `2b035efa`, photos des waypoints `f4be4211`, mise à jour `28e7b066`, relief `84d96ec4`) ; relayer les réponses de la 8e page.
+
 ## 2026-12-14 — P41, suite 26 : essais de la soirée, panneaux au-dessus de la barre des menus (Claude, session maître sur le poste)
 
 **Objectif** : passer sur l'émulateur les corrections annoncées prêtes, relayer les défauts, appliquer la nouvelle règle de l'utilisateur sur les panneaux.
