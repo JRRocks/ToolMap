@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -50,6 +51,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -315,8 +317,32 @@ internal fun RowScope.ActionTile(
         ) {
             Icon(icon, contentDescription = null, tint = iconTint ?: LocalContentColor.current)
             Spacer(Modifier.height(5.dp))
-            Text(label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 2)
+            TileLabel(label)
         }
+    }
+}
+
+/** What [TileLabel] keeps of the room it computes, for the rounding of the layout. */
+private const val FIT_MARGIN = 0.95f
+
+/**
+ * The name of a tile, two lines at most, never cut inside a word: with a larger text (the user's phone, 1.3,
+ * 2026-12-14) « Verrouiller » became « Verrouille / r »; the text then gets just small enough for its longest word.
+ */
+@Composable
+private fun TileLabel(label: String) {
+    val style = MaterialTheme.typography.labelMedium
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(contentAlignment = Alignment.Center) {
+        val room = constraints.maxWidth
+        val width =
+            remember(label, style) {
+                label.split(' ').maxOf { measurer.measure(it, style, softWrap = false, maxLines = 1).size.width }
+            }
+        // A small margin: at exactly its width, the word still broke at the rounding of the layout.
+        val scale = if (room in 1 until width) room.toFloat() / width * FIT_MARGIN else 1f
+        val fitted = style.copy(fontSize = style.fontSize * scale)
+        Text(label, style = fitted, textAlign = TextAlign.Center, maxLines = 2)
     }
 }
 

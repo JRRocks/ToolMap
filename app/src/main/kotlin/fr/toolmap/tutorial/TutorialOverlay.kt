@@ -95,6 +95,9 @@ private val HOLE_MARGIN = 4.dp
 private val HOLE_CORNER = 18.dp
 private val BADGE = 22.dp
 
+/** 13 sp at the normal text size. */
+private val BADGE_DIGIT_SIZE = 13.dp
+
 /** The badge stands on the top edge of a hole, its centre 28 dp from the hole's left side (`t1-a`, `t7`). */
 private val BADGE_X = 28.dp
 
@@ -151,7 +154,9 @@ internal fun TutorialVeil(
                 Text(
                     "${index + 1}",
                     color = BADGE_DIGIT,
-                    fontSize = 13.sp,
+                    // The badge keeps its 22 dp: its digit does not follow the text size of the phone (at 1.3 it
+                    // overflowed, 2026-12-14); the bubble says the step in full.
+                    fontSize = with(density) { BADGE_DIGIT_SIZE.toSp() },
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.clearAndSetSemantics { },
                 )
@@ -413,6 +418,8 @@ private fun CountryLine(
                 withStyle(SpanStyle(color = variant)) { append(" · ") }
             },
             style = MaterialTheme.typography.bodyLarge,
+            // With a larger text the line wraps here: « Changer » keeps its width (seen at 1.3, 2026-12-14).
+            modifier = Modifier.weight(1f, fill = false),
         )
         Text(
             stringResource(R.string.tuto_change),
@@ -480,45 +487,55 @@ internal fun CountryDialog(
 ) {
     // As in `code-pays`: 24 dp from the edges of the screen, 48 dp rows, « Annuler » right under the list.
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(
-            modifier = Modifier.padding(horizontal = 24.dp).fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge,
-            color = MaterialTheme.toolMap.popup,
-        ) {
-            Column(Modifier.padding(top = 24.dp, bottom = 8.dp)) {
-                Text(
-                    stringResource(R.string.tuto_welcome_for),
-                    modifier = Modifier.padding(horizontal = 24.dp).semantics { heading() },
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Spacer(Modifier.size(16.dp))
-                Column(Modifier.selectableGroup()) {
-                    for (country in WelcomeCountry.entries) {
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .selectable(
-                                    selected = country == current,
-                                    role = Role.RadioButton,
-                                    onClick = { onChoose(country) },
-                                ).padding(horizontal = 24.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        ) {
-                            RadioButton(selected = country == current, onClick = null)
-                            Text(
-                                stringResource(countryName(country)),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
+        CountryList(current, onChoose, onDismiss)
+    }
+}
+
+/** The content of [CountryDialog], drawn apart for the renders (a dialog's window is not in the captures). */
+@Composable
+internal fun CountryList(
+    current: WelcomeCountry,
+    onChoose: (WelcomeCountry) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier.padding(horizontal = 24.dp).fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.toolMap.popup,
+    ) {
+        Column(Modifier.padding(top = 24.dp, bottom = 8.dp)) {
+            Text(
+                stringResource(R.string.tuto_welcome_for),
+                modifier = Modifier.padding(horizontal = 24.dp).semantics { heading() },
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(Modifier.size(16.dp))
+            Column(Modifier.selectableGroup()) {
+                for (country in WelcomeCountry.entries) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .selectable(
+                                selected = country == current,
+                                role = Role.RadioButton,
+                                onClick = { onChoose(country) },
+                            ).padding(horizontal = 24.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        RadioButton(selected = country == current, onClick = null)
+                        Text(
+                            stringResource(countryName(country)),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(end = 16.dp), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
-                }
+            }
+            Row(Modifier.fillMaxWidth().padding(end = 16.dp), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
             }
         }
     }

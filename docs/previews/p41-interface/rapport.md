@@ -1850,3 +1850,133 @@ Les neuf enveloppes sont décrites dans la spécification (`docs/specs/red-night
 - CI « CI » de 7288c5b (49355467670) : verte, contrôle sur l'émulateur compris.
 
 Code prêt pour l'essai : rien de nouveau à l'écran ; `WindowWrappersTest` et les enveloppes `DatePickerDialog` et `TimePickerDialog` à reprendre dans la version d'essai (7288c5b)
+
+## 32. Thème sombre et police à 1,3 (2026-12-14)
+
+Demande de la session maître : le téléphone de l'utilisateur est en thème sombre ; rendre chaque écran de cette branche
+en thème sombre et avec une police à 1,3, et corriger ce qui est illisible ou coupé. Aucune place de panneau n'a été
+touchée par rapport à la barre des menus.
+
+### 32.1 Écrans vérifiés (sombre, police à 1,3)
+
+Rendus Robolectric (`DarkLargeRenderTest`, et des cas `…NightLarge` dans `TutorialRenderTest`) :
+
+| Écran | Rendu | État |
+|---|---|---|
+| Accueil du tour | `img/dark13-tuto-welcome.png` | lisible |
+| Bulle d'une étape (anneau, pastille, tuiles du menu) | `img/dark13-tuto-step1.png` | corrigé (pastilles, « Verrouiller ») |
+| Fin du tour | `img/dark13-tuto-end.png` | lisible |
+| Ligne du guide (Guide / OK) | `img/dark13-tuto-guide-line.png` | lisible |
+| Liste des pays | `img/dark13-country-list.png` | corrigé (« Changer ») |
+| Panneau « Guide des fonctions » | `img/dark13-guide.png` | lisible |
+| Réglages ▸ Affichage (mode nuit, luminosité, conseil des gants) | `img/dark13-settings-display.png` | lisible |
+| Réglages ▸ Carte | `img/dark13-settings-canvas.png` | lisible |
+
+J'ai aussi relu les enveloppes de `ui/theme` avec le thème sombre et le rouge éteint : le bouton plein garde les couleurs
+du thème (#7FD6D1 sur #003734), et les fenêtres prennent `toolMap.popup`. Les contrastes passent AA.
+
+### 32.2 Corrigé
+
+- **Liste des pays** : à 1,3, un nom de pays long écrasait « Changer » en lettres empilées. Le nom prend maintenant la
+  place qui reste, et « Changer » reste sur sa ligne.
+- **Pastilles numérotées** : le chiffre a une taille fixe (13 dp), qui ne suit plus la police. À 1,3, il débordait du
+  rond de 22 dp.
+- **Noms des tuiles du menu principal** : à 1,3, « Verrouiller » se coupait en « Verrouille / r ». Le nom se réduit
+  maintenant juste assez pour que son mot le plus long tienne dans la tuile, et seulement quand il ne tient pas :
+  rien ne change à une police normale.
+
+Aucune couleur n'a changé. Les seules couleurs écrites en dur dans le code de cette branche sont celles de l'anneau
+(#5CC9C2) et du chiffre de la pastille (#163A4A), à environ 6:1 dans les deux thèmes. Aucun fond clair écrit en dur ne
+se trouve sous un texte qui suit le thème.
+
+### 32.3 À choisir
+
+Rien : aucun défaut de cette branche ne demande un choix de couleur.
+
+### 32.4 Une garde automatique contre les fonds clairs écrits en dur ?
+
+Oui, c'est faisable : un test de source dans `:core`, sur le modèle de `WindowWrappersTest`. Il ferait trois choses :
+
+- relever les couleurs écrites en dur (`Color(0x…)`, constantes `val NOM = Color(0x…)` comprises, puisque d'autres
+  branches nomment leurs couleurs) dont la luminance dépasse 0,5 ;
+- signaler leur emploi comme fond (`background(`, `containerColor =`, `color =` d'une `Surface`) hors de `ui/theme` ;
+- garder une liste des exceptions voulues (fond clair avec un texte à couleur fixe).
+
+Sa limite : il ne voit pas une couleur calculée ni un texte posé ailleurs que là où le fond est déclaré. C'est une
+garde contre le cas le plus courant, pas une preuve de contraste. Je peux l'écrire si la session maître le veut.
+
+### 32.5 Vérifications
+
+- Rendus en sombre à 1,3 refaits après chaque correction (lus un par un).
+- `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : vert ; `CI=true ./gradlew help` : vert.
+- CI « CI » de edabc4e (49381759175) : verte, contrôle sur l'émulateur compris.
+
+Code prêt pour l'essai : thème sombre et police à 1,3 (« Changer » de la liste des pays, chiffre des pastilles, noms des tuiles du menu) ; aucune couleur changée, rien à choisir (edabc4e)
+
+## 33. Garde contre les fonds clairs écrits en dur (2026-12-14)
+
+Demande de la session maître, en réponse au § 32.4 : écrire la garde, avec sa liste d'exceptions et sa limite, puis la
+passer sur la version d'essai sans rien y committer. C'est un outil de vérification : rien ne change à l'écran.
+
+### 33.1 Le test
+
+`LightBackgroundsTest` (`core/src/test/kotlin/fr/toolmap/core/night/`), sur le modèle de `WindowWrappersTest`, lit le
+code de l'application hors de `ui/theme`. Il relève :
+
+- les couleurs claires écrites en dur, si leur luminance relative (WCAG) dépasse 0,5, c'est-à-dire plus clair que
+  #BDBDBD ;
+  - `Color(0xAARRGGBB)` ;
+  - `Color.White`, `LightGray`, `Yellow` et `Cyan` ;
+  - les constantes `val Nom = Color(…)` de tous les fichiers (nom à majuscule), puisque d'autres branches nomment leurs
+    couleurs ;
+- employées comme fond : `.background(…)`, `containerColor = …` ou le `color = …` d'une `Surface(…)`.
+
+Il laisse passer :
+
+- les voiles : un alpha sous un demi, ou un `.copy(alpha = …)` dont l'alpha n'est pas un nombre d'au moins un demi ;
+- `Color(0xRRGGBB)` à six chiffres, d'alpha nul dans Compose ;
+- les exceptions voulues, chacune avec sa raison :
+  - les points blancs de la carte (`OperationComponents.kt`, `RouteControls.kt`) et l'anneau blanc du point
+    d'enregistrement (`RecordingPanel.kt`) : rien n'y est écrit ;
+  - le QR code (`ShareComponents.kt`) : noir sur blanc dans tous les thèmes, sinon un appareil photo ne le lit pas ;
+  - le papier de la vignette d'un croquis (`SketchPanel.kt`, `THUMB_PAPER`) : traits de leurs propres couleurs, sans
+    texte.
+
+Sa limite, écrite dans le test : il ne voit ni une couleur calculée (`lerp`, paramètre, fonction, `Color(CONSTANTE_INT)`),
+ni un fond dessiné sur un `Canvas`, ni la couleur du texte posé sur le fond. Un fond clair sous un texte de couleur fixe
+sombre est juste, et seule la liste des exceptions le dit. Le test garde le cas le plus courant ; il ne prouve pas un
+contraste.
+
+Sur cette branche, il passe vert.
+
+### 33.2 Ce qu'il relève sur la version d'essai
+
+Branche `claude/determined-bell-eysbyw`, commit e9bfd7e9 (0.4.1205). Le test a été copié dans une copie de travail à
+part et passé là, puis la copie a été supprimée : rien n'a été committé ni poussé sur cette branche.
+
+| Fichier : ligne | Couleur | Emploi | Thème sombre | Branche d'origine probable |
+|---|---|---|---|---|
+| `relief/ReliefPanel.kt:328` | `Color(0xFFD4EEEC)` | fond de la pastille de durée de la fiche du point (« Soleil et vue »), sous un texte `toolMap.onTile` | **illisible** : #CDEBF3 sur #D4EEEC, 1,03:1 | P41.4.5 / P41.5.3, outil « Soleil et vue » |
+| `relief/ReliefPanel.kt:676` | `Color(0xFFDDF1EF)` | fond de la carte du verdict « visible » (onglet Ligne de vue), sous des textes de la couleur du contenu | **illisible** : #DDE7EA sur #DDF1EF, 1,07:1 | même session |
+| `relief/ReliefPanel.kt:676` | `Color(0xFFFBE5E3)` | fond de la même carte, verdict « caché » | **illisible** : #DDE7EA sur #FBE5E3, 1,04:1 | même session |
+| `tracks/TracksScreen.kt:1363` | `Color.White` | anneau blanc de la pastille « photos » d'une icône de waypoint, sans texte | juste : exception à ajouter | P41.14.5, photos des waypoints |
+| `photos/PhotoViewer.kt:197` | `Color.White` | point de la page en cours, sous la visionneuse, sans texte | juste : exception à ajouter | P41.14.2, photos des waypoints |
+
+Pour les trois premiers, les couleurs du texte viennent de `Theme.kt` (`onTile` sombre #CDEBF3 ; `onSurface` sombre
+#DDE7EA). En thème clair, les mêmes fonds sont lisibles : c'est le cas que la session maître a vu sur le téléphone de
+l'utilisateur. La correction revient à la session de « Soleil et vue » : couleur du thème, ou deux couleurs par thème
+avec un aperçu si c'est un vrai choix.
+
+### 33.3 Vérifications
+
+- `LightBackgroundsTest` : vert sur cette branche. Son test du détecteur couvre un fond clair, `Color.White`,
+  `containerColor`, une `Surface` sur plusieurs lignes, un `if`, une constante, le thème, les voiles et les couleurs
+  sombres.
+- Sur la version d'essai (e9bfd7e9) : 5 relevés, ci-dessus. Je les ai vérifiés à la main dans le code, contrastes
+  calculés.
+- `docs/specs/red-night-mode.md` § 3.4 : le sélecteur de photos et l'appareil photo des waypoints sont ajoutés aux écrans
+  du système qui restent hors du rouge (f3d6aa0).
+- `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : vert ; `CI=true ./gradlew help` : vert.
+- CI « CI » de b47f676 (49396317253) : verte, contrôle sur l'émulateur compris.
+
+Code prêt pour l'essai : rien de nouveau à l'écran ; `LightBackgroundsTest` à reprendre dans la version d'essai, avec ses 5 relevés (3 à corriger dans « Soleil et vue », 2 exceptions à ajouter) (b47f676)

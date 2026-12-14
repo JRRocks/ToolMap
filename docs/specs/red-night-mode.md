@@ -141,7 +141,8 @@ Ce que le système dessine hors des fenêtres de ToolMap : la barre d'état (heu
 clavier, les notifications, les fenêtres d'autorisation du système, la feuille de partage d'Android (« Partager l'app »,
 partage d'une trace, d'une position ou d'un fichier : 8 appels à `Intent.createChooser` dans 8 fichiers), le choix des
 fichiers du système (importer, exporter, sauvegarder : 13 appels `OpenDocument`, `CreateDocument`, `GetContent`… dans 8
-fichiers), l'écran de verrouillage lui-même (heure, code) quand ToolMap s'affiche par-dessus, les messages courts `Toast`
+fichiers), le sélecteur de photos d'Android et l'appareil photo (photos des waypoints), l'écran de verrouillage lui-même (heure,
+code) quand ToolMap s'affiche par-dessus, les messages courts `Toast`
 (dessinés par le système depuis Android 11 : 3 appels, dont un seul dans l'usage normal, `map/PointApps.kt:55`), l'écran
 de rapport de plantage (autre processus).
 
