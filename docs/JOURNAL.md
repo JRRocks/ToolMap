@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-12-14 — P41, suite 28 : réponses de la 8e page (Claude, session maître sur le poste)
+
+**Objectif** : transmettre les 18 réponses de la 8e page.
+
+**Réponses** : mot pour mot dans `docs/plan-propositions-2026-12.md` § 3.13. Toutes sont la recommandation, sauf « Soleil 13 : b, oui, partout » (le point touché dans l'onglet Soleil devient aussi celui de Vue et de Ligne de vue) et « Baromètre 9 : c, interrupteur seul grisé ». « Soleil 16 : a, tous les panneaux » : la session de la version d'essai étend la bande repliée à tous les panneaux qui laissent voir la carte, après un aperçu ; la session du relief code celle de « Soleil et vue » comme une pièce réutilisable.
+
+**Transmises** le 14/12 : relief (Soleil 12 à 16), version d'essai (Version d'essai 1 à 4, Soleil 16), sortie (Demi-tour 21 à 25, Défaut 1, Enregistrement 1), couches (Couches 28), baromètre (Baromètre 9).
+
+**Clé Météo-France** : l'utilisateur a demandé de la récupérer sur le portail par Claude dans Chrome ; refusé (une session ne lit ni ne saisit une clé d'API) ; étapes données pour qu'il la colle lui-même dans Réglages ▸ Avalanche sur son téléphone. L'émulateur se sert du bulletin d'essai de la session de la pente.
+
+**Versions** : rien de publié ; la dernière version publique reste 0.4.292.
+
+**Prochaine étape recommandée** : lire l'essai de la pente et de la sortie ; essayer la version d'essai (0.4.1204, ou 0.4.1205 si elle est prête) en thème clair et sombre, puis la copier dans le Drive ; essayer les branches annoncées prêtes ; poser la question des couches (couleur de la barre des mois) dans la page suivante.
+
 ## 2026-12-14 — P41, suite 27 : thème sombre et « Soleil et vue » (Claude, session maître sur le poste)
 
 **Objectif** : relayer les demandes faites par l'utilisateur sur son téléphone avec la version d'essai, et faire vérifier toutes les branches en thème sombre.

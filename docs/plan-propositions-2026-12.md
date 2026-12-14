@@ -676,6 +676,33 @@ Sur une capture de son téléphone (version d'essai 0.4.1201 : le panneau « Lé
 - Règle ajoutée aux règles communes de l'interface (`docs/plan-design-2026-10.md` § 3). Elle prime sur les aperçus validés plus anciens qui plaçaient un panneau sous la barre (couches, aperçu 04 « Réseau affiché »).
 - Confiée le 14/12 à la session « P41 · Version d'essai pour le téléphone » : relevé des panneaux concernés, changement de la mise en page commune, aperçus des seuls cas particuliers (à montrer à l'utilisateur avant tout code).
 
+### 3.13 Choix pendant le codage (8e page, 14/12/2026)
+
+Demandes de l'utilisateur sur son téléphone (version d'essai, thème sombre), mot pour mot : « Je peux bouger depuis ce menu, c'est bien mais je perd mon point d'intérêt. Laisse un marqueurs au sol pour que je garde mon point d'intérêt en tête » ; « Change les couleurs du message d'alerte qui est totalement illisibles pour moi » ; « Permet moi de diminuer cette onglet sans fermer le menu, afin que je puisse apprécier plus d'espace d'écran ». Dessinées par la session du relief (aperçus 33 à 42), puis posées dans la 8e page.
+
+Réponses de l'utilisateur, mot pour mot :
+
+- « Soleil 12. repère au sol du point étudié : a, épingle »
+- « Soleil 13. point touché et onglets Vue, Ligne de vue : b, oui, partout »
+- « Soleil 14. couleurs de l’alerte en thème sombre : a, fond foncé teinté »
+- « Soleil 15. réduire le panneau sans le fermer : a, la bande et un chevron »
+- « Soleil 16. le même geste pour les autres panneaux : a, tous les panneaux »
+- « Version d’essai 1. en-tête « Données ouvertes » : a, deux lignes »
+- « Version d’essai 2. ordre de Réglages ▸ Alertes : a, demi-tour d’abord »
+- « Version d’essai 3. risque d’avalanche dans la légende, sans bulletin valable : a, nom du calque »
+- « Version d’essai 4. IGN Pentes « selon le bulletin » dans la légende : a, comme le risque »
+- « Demi-tour 21. bandeau du retour sur deux lignes : c, coupure avant « · » »
+- « Demi-tour 22. nom entre guillemets : a, guillemets »
+- « Demi-tour 23. texte pour le 112 : a, nom et coordonnées »
+- « Demi-tour 24. petite courbe de la feuille : a, garder »
+- « Demi-tour 25. frise quand on part de nuit : b, fond clair sous le titre »
+- « Couches 28. fiche d’une antenne : trois écarts : a, garder les trois »
+- « Baromètre 9. ligne grisée sans baromètre : c, interrupteur seul grisé »
+- « Défaut 1. distance figée sur la fiche d’un waypoint : a, corriger maintenant »
+- « Enregistrement 1. compteur de l’enregistrement après une coupure du GPS : a, pas après une coupure »
+
+Toutes sont la recommandation, sauf Soleil 13 (b) et Baromètre 9 (c). Soleil 16 : le geste de Soleil 15 vaut pour tous les panneaux qui laissent voir la carte ; la session de la version d'essai montre d'abord la liste des panneaux et un aperçu. Transmises mot pour mot le 14/12 aux sessions du relief, de la version d'essai, de la sortie, des couches et du baromètre. Défaut 1 et Enregistrement 1 touchent du code déjà publié (0.4.292) : ils entreront dans la prochaine version publique, avec le feu vert de l'utilisateur.
+
 ## 4. Après la conception
 
 - Demande de l'utilisateur, 2026-12-14 : « Me coder des versions testable sur mon propre téléphone, même si des questions/changement sont à venir ». Une session cloud d'intégration (« P41 · Version d'essai pour le téléphone ») réunit dans sa propre branche le dernier commit vert des neuf branches P41, versions 0.4.1200 et suivantes, marqueur `.conception-privee` gardé ; son APK de debug (clé de publication, `fr.toolmap`) s'installe par-dessus la version publique, données gardées. Le Master le passe sur l'émulateur, le copie dans le dossier Drive « APK debug » et le refait à la demande (« Refais la version d'essai »).
