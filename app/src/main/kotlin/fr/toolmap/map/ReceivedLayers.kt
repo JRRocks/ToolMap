@@ -1,5 +1,11 @@
 package fr.toolmap.map
 
+import android.content.res.Resources
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Typeface
 import fr.toolmap.core.geo.FoundPosition
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
@@ -7,6 +13,7 @@ import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
+import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
 import java.util.Locale
 
@@ -29,14 +36,18 @@ object ReceivedLayers {
     private const val HALO_LAYER = "tm-r-halo"
     private const val DISC_LAYER = "tm-r-disc"
     private const val DOT_LAYER = "tm-r-dot"
+    private const val NUMBER_LAYER = "tm-r-number"
     private const val EMPTY = """{"type":"FeatureCollection","features":[]}"""
     private const val TEAL = "#168f8b"
     private const val HALO_RADIUS = 24f
     private const val HALO_OPACITY = 0.35f
     private const val DISC_RADIUS = 13f
+    private const val NUMBERED_RADIUS = 15f
     private const val RING_WIDTH = 3f
     private const val DOT_RADIUS = 5f
     private const val DOT_RING = 2.5f
+    private const val NUMBER_SIZE = 15f
+    private const val IMAGE_PREFIX = "tm-r-n"
 
     fun install(style: Style) {
         if (style.getSource(SOURCE) != null) return
@@ -59,7 +70,13 @@ object ReceivedLayers {
         )
         style.addLayer(
             CircleLayer(DISC_LAYER, SOURCE).withProperties(
-                PropertyFactory.circleRadius(DISC_RADIUS),
+                PropertyFactory.circleRadius(
+                    Expression.switchCase(
+                        numbered,
+                        Expression.literal(NUMBERED_RADIUS),
+                        Expression.literal(DISC_RADIUS),
+                    ),
+                ),
                 PropertyFactory.circleColor(TEAL),
                 PropertyFactory.circleStrokeColor("#ffffff"),
                 PropertyFactory.circleStrokeWidth(RING_WIDTH),
@@ -75,18 +92,53 @@ object ReceivedLayers {
                     PropertyFactory.circleStrokeWidth(DOT_RING),
                 ).withFilter(Expression.not(numbered)),
         )
-        // Several positions: their numbered discs are drawn over the map by ReceivedNumbers.
+        // Several positions: a picture per number (teal disc, white ring, white figure), drawn by Android rather than
+        // by the glyphs of the map style, so that the figure always shows (a4-4a).
+        style.addLayer(
+            SymbolLayer(NUMBER_LAYER, SOURCE)
+                .withProperties(
+                    PropertyFactory.iconImage(Expression.concat(Expression.literal(IMAGE_PREFIX), Expression.get("n"))),
+                    PropertyFactory.iconAllowOverlap(true),
+                    PropertyFactory.iconIgnorePlacement(true),
+                ).withFilter(numbered),
+        )
     }
 
     fun show(
         style: Style,
         geoJson: String,
     ) {
+        val count = Regex("\"n\":\"(\\d+)\"").findAll(geoJson).count()
+        for (n in 1..count) {
+            if (style.getImage("$IMAGE_PREFIX$n") == null) style.addImage("$IMAGE_PREFIX$n", numbered(n))
+        }
         style.getSourceAs<GeoJsonSource>(SOURCE)?.setGeoJson(geoJson)
         val shown = "\"Feature\"" in geoJson
         style.getLayer(
             DIM_LAYER,
         )?.setProperties(PropertyFactory.visibility(if (shown) Property.VISIBLE else Property.NONE))
+    }
+
+    /** The marker of position [n] of a list, at the density of the screen. */
+    private fun numbered(n: Int): Bitmap {
+        val density = Resources.getSystem().displayMetrics.density
+        val radius = NUMBERED_RADIUS * density
+        val ring = RING_WIDTH * density
+        val side = ((radius + ring) * 2).toInt() + 2
+        val bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val c = side / 2f
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        paint.color = Color.WHITE
+        canvas.drawCircle(c, c, radius + ring, paint)
+        paint.color = Color.parseColor(TEAL)
+        canvas.drawCircle(c, c, radius, paint)
+        paint.color = Color.WHITE
+        paint.textSize = NUMBER_SIZE * density
+        paint.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        paint.textAlign = Paint.Align.CENTER
+        canvas.drawText(n.toString(), c, c - (paint.descent() + paint.ascent()) / 2, paint)
+        return bitmap
     }
 
     /** The points as GeoJSON: numbered from 1 when there are several, unnumbered when alone. */

@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-14 — Session P41 « sans réseau » (code, suite 10) — [P41.10.5] Repères numérotés : retour à la couche d'images de la carte
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : la session maître a trouvé la cause des symboles absents : le rendu logiciel de l'émulateur (`-gpu swiftshader_indirect`), où l'APK public 0.4.292 perd aussi ses pictogrammes et ses noms ; en `-gpu host`, tout s'affiche. Elle laisse choisir entre les repères dessinés par Compose (`5242cca`) et la couche de symboles.
+- **Copies** : suite de l'entrée précédente (0.4.816 poussée).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : retour à la couche de symboles en images de `b378ff1` (disque, anneau blanc, chiffre blanc en gras, dessinés par Android) : elle bouge avec la carte dans la même image, comme les autres repères, sans le retard d'une image du dessin par Compose, qui suit la caméra. `ReceivedNumbers` retiré. La poignée de la feuille reste comptée dans le cadrage. En CI (swiftshader), les captures ne montrent pas ces repères.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : aucun nouveau.
+- **Prochaine étape recommandée** : essai du modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
+
 ## 2026-12-14 — Session P41 « sans réseau » (code, suite 9) — [P41.10.5, P41.9.3, P41.9.5] Repères numérotés dessinés par Compose, « ouvert dans Messages », refus définitif
 - **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
 - **Objectif** : troisième essai de la session maître sur `b378ff1` (0.4.814) : les repères de la liste (`a4-4a`) ne montrent plus que leurs halos, et le repère 1 touche la feuille.
