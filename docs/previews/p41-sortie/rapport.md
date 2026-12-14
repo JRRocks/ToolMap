@@ -1255,3 +1255,28 @@ Code prêt pour l'essai : P41.8.4 (0ed92220), P41.8.5 (b1c20c75), P41.8.6 (af24e
 - **Point connu** (rapport § 31) : si Android ferme ToolMap en arrière-plan sur R, la position toutes les 5 min ne reprend qu'à la réouverture de ToolMap. Le noter si l'âge de la dernière position dépasse nettement 5 min chez V.
 
 À relever pour chaque étape : ce qui s'est vu, l'heure, et une capture en cas d'écart. Retirer des captures les positions réelles et les métadonnées avant de les mettre dans le dépôt.
+
+### 33. Réponses du 2026-12-14 appliquées : départ nommé, phrase sur la vie privée, écarts gardés (2026-12-14)
+
+Réponses de l'utilisateur à la 7e page de choix, transmises par la session maître le 2026-12-14 :
+- **Demi-tour 18. Nom du lieu de départ : a, waypoint proche.**
+- **Demi-tour 19. Phrase sur la vie privée : a, oui.**
+- **Demi-tour 20. Les trois écarts de « Confier ma sortie » : a, garder les trois.** Ce sont la petite image sans fond de carte, les 4 h proposées sans « Aller vers » et la petite liste de « Changer » (§ 26). Ils restent tels quels.
+
+**Ce qui marche** :
+- **Départ nommé (18)** : le waypoint de l'utilisateur le plus proche du départ, à 200 m au plus, nomme le départ. Sans waypoint à cette distance, rien ne change (« au départ »). Il n'y a pas de recherche en ligne.
+  - Heure de demi-tour : « À « Parking des Granges » vers 16:05 · dernier soleil 16:06 », « En revenant maintenant, à « Parking des Granges » vers 16:05. », de même dans la feuille de départ, les notifications, la tête de la feuille « Heure de demi-tour » et la bande du retour (P41.7.2).
+  - Sortie confiée : le nom part avec la sortie (nouveau champ de la trame `OUTING`, 60 octets au plus, spec § 4.5). Chez le veilleur, l'alarme dit « Dernière position reçue à 16:42, à 740 m de « Parking des Granges ». ». Le texte du 112 dit « Elle devait être de retour à 17:00 à « Parking des Granges ». », puis toujours « Son point de départ : » et ses coordonnées.
+- **Vie privée (19)** : « Les membres du groupe peuvent lire cette sortie. » sous « Si Galaxy A54 ne réagit pas », dans la feuille « Confier ma sortie » (rendu à côté de l'aperçu 20 : `code/20-apercu-code.png`).
+
+**Vérifié** :
+- tests : `StartPlaceTest` (le plus proche à 200 m au plus, rien au-delà, nom coupé à 60 caractères), `OutingWireTest` (268 octets pour l'exemple, nom compris), `RescueScriptTest` (départ nommé, coordonnées gardées), `TurnaroundTextsTest` (départ nommé, rien sans nom), `OutingControllerTest` (le nom part avec la sortie) ;
+- `./gradlew check assembleDebug` vert (0.4.714) ;
+- CI 49293548320 (661964d1) verte, contrôle sur émulateur compris.
+
+**Écarts** :
+- **Le nom s'écrit entre guillemets** (« à « Parking des Granges » ») et non avec son article (« au parking des Granges ») : l'article dépend du nom (« au », « à la », « aux »…) et ToolMap ne peut pas le deviner pour un nom choisi par l'utilisateur. Recommandation : garder les guillemets.
+- **Le texte du 112 garde les coordonnées du départ** même quand il est nommé : un nom de waypoint de l'utilisateur (« Voiture », « P1 ») peut ne rien dire aux secours. Recommandation : garder.
+- La petite courbe de la feuille « Heure de demi-tour » garde « au départ 16:05 », faute de place.
+
+Code prêt pour l'essai : départ nommé et phrase sur la vie privée (661964d1)
