@@ -1692,3 +1692,52 @@ du job).
 téléchargement avec la zone avec P41.12.6). L'essai sur l'émulateur porte sur l'absence de régression.
 
 Code prêt pour l'essai : P41.12.4 (`b44d9616`)
+
+### 21.11 Petits points de l'essai de `fd782f3c`, réunion du secteur de rayons, premier pas du dessin du réseau, réponses 22 à 27 (commits `64d6755c`, `e98c4e15`, `3a35287c` et `f991ed5b`, 0.4.524, run CI 49287604843 de `3a35287c` vert du 2026-12-14 : émulateur API 34, release et debug, sans plantage ni ANR, moteur natif aux commandes, ABI 4)
+
+**Petits points de l'essai** (P41.13.4, `64d6755c`) :
+1. *Le point de la position cachait le sens interdit* : à moins de 28 dp du point, le panneau passe au milieu de la
+   plus large traversée d'un autre parallèle de la zone (quart, trois quarts, puis huitièmes de sa hauteur), toujours
+   dans la zone (`AvoidArea.signPoint(lat, lon, mètres)`). La position est relue chaque seconde, et la carte n'est
+   redessinée que quand un panneau bouge. `ZoneCrossingTest` vérifie qu'il reste au milieu quand le point est loin,
+   qu'il bouge d'au moins 30 m dans la zone quand le point est dessus, et qu'il reste dans la zone quand le point est
+   plus large qu'elle.
+2. *« Voir » cadrait la zone en partie sous le panneau* : le cadre se mesure maintenant depuis le haut du panneau, son
+   décalage et la barre du système compris (avant : sa hauteur seule).
+3. *Appui long* : la réunion ne l'a pas changé. Le code est le même que sur la branche du relief (`f4475e8`). Sans
+   outil ouvert, l'appui long fait ce que dit le réglage (« Nouveau waypoint » par défaut). Dans l'onglet Soleil de
+   « Soleil et vue », c'est un appui simple qui ouvre la fiche du point. La comparaison avec 0.4.292 n'a pas été faite
+   ici (pas d'émulateur dans le conteneur).
+4. *« Évite 1 zone · détour de … m »* : cet état n'a pas pu être obtenu à l'essai (BRouter n'a pas trouvé de variante).
+   Il reste couvert par `RouteQuietCard` et `ToolsRenderTest.routeQuietTexts`.
+
+**Réunion du secteur de rayons** (`e98c4e15`, merge de `9320541f`) : sans rebase. Le code du relief est identique à
+celui de `9320541f` (`git diff 9320541f HEAD` vide sur ses fichiers). Conflits du journal (les deux entrées gardées) et
+de `version.properties` (numéro de cette session). Le secteur (`Viewshed.compute`, paramètre `sector`) servira au
+balayage des antennes lointaines avec la mesure du temps de calcul (P41.12.6).
+
+**Dessin du réseau, premier pas de P41.12.5** (`3a35287c`, spec § 4.1, § 4.4, § 4.7, aperçus 03) :
+- `NetworkPaint` (`:core`) et son portage natif (`paint.rs`, porte `networkPaint`). Pour chaque pixel : la classe de
+  la carte de l'ARCEP sous le pixel s'il y en a une (mode Auto ; elle seule en Carte ARCEP), sinon les niveaux calculés
+  interpolés (bilinéaire) puis les seuils (écart à « bon » 0, −10, −20 dB). Palette de la spec : #BDD9FA, #D6EAFC,
+  #EBF5FE ; « aucun » #FCEBEB haché de #EA6161, hachures ancrées sur le monde, raccordées d'une tuile à l'autre. Rien
+  n'est dessiné là où rien n'est enregistré. Calcul en entiers seulement (virgule fixe 16.16), identique au bit près
+  en Rust (`EngineParityTest` : quatre tuiles des zooms 10 à 17 et le refus d'une fenêtre trop petite).
+- `NetworkTileRenderer` (`:data`) lit les tuiles calculées et celles de l'ARCEP, avec l'opérateur choisi ou celui de
+  la carte SIM et l'usage du calque, du zoom 10 au zoom 22. Il est branché sur l'intercepteur des tuiles (calque en
+  « Produit »).
+- **La porte native passe à l'ABI 4.** Si la session du relief change aussi l'ABI, la prochaine réunion devra prendre
+  le numéro le plus haut et garder les fonctions des deux côtés.
+- Ce qu'on peut regarder à l'essai : rien encore sans calcul ni carte de l'ARCEP enregistrée (le calcul d'une zone
+  vient avec P41.12.6, le téléchargement des cartes de l'ARCEP avec la zone est fait depuis P41.12.7 mais leur release
+  n'est publiée qu'à la fusion, ADR-124). Le dessin est vérifié par `NetworkPaintTest` et `NetworkTileRendererTest`.
+
+**Réponses de l'utilisateur du 14/12/2026 aux questions 22 à 27** (`questions.md`) : textes de l'encart gardés (cas
+1 à 4), mois en cours, pratique « Terrestre ». C'était déjà le comportement codé (`DrawViewModel` lit le mois du jour ;
+`ZoneCrossing.PRACTICE_LAND`, ADR-174, point 4). Aucun code n'a changé.
+
+**Ce qui reste de P41.12.5** : ligne « Réseau affiché » de la fiche et son panneau (mode, opérateur, usage, « Ici :
+… »), encarts « Pas de carte de l'ARCEP ici » et « Réseau pas encore calculé ici », antennes à partir du zoom 13 et
+leur fiche, mots de la légende (aperçus 04 et 06). Puis P41.12.6, .8 à .11.
+
+Code prêt pour l'essai : corrections de l'essai de `fd782f3c` (P41.13.4), réunion du secteur de rayons du relief, P41.12.5 (dessin des tuiles) (`3a35287c`)
