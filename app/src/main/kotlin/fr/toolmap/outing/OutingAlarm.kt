@@ -79,12 +79,22 @@ fun alarmTexts(
             returnLine
         } else {
             val meters = Geodesy.distance(fix.lat, fix.lon, o.startLat, o.startLon)
+            val name = o.startName.takeIf { it.isNotBlank() }
             returnLine + "\n" +
-                resources.getString(
-                    R.string.outing_alarm_last_fix,
-                    clock(fix.timeSec * MS_PER_S),
-                    formats.distance(meters),
-                )
+                if (name == null) {
+                    resources.getString(
+                        R.string.outing_alarm_last_fix,
+                        clock(fix.timeSec * MS_PER_S),
+                        formats.distance(meters),
+                    )
+                } else {
+                    resources.getString(
+                        R.string.outing_alarm_last_fix_named,
+                        clock(fix.timeSec * MS_PER_S),
+                        formats.distance(meters),
+                        name,
+                    )
+                }
         }
     return AlarmTexts(resources.getString(R.string.outing_watch_ring_title, w.walkerName), body)
 }

@@ -52,6 +52,20 @@ class RescueScriptTest {
     }
 
     @Test
+    fun `a start named by a waypoint keeps its coordinates`() {
+        val text =
+            RescueScript.write(
+                RescueFacts(
+                    returnAt = "17:00",
+                    startPlace = "à « Parking des Granges »",
+                    startLat = 45.9237,
+                    startLon = 6.8694,
+                ),
+            )
+        assertTrue("de retour à 17:00 à « Parking des Granges ». Son point de départ : 45.92370, 6.86940" in text)
+    }
+
+    @Test
     fun `several people`() {
         val text = RescueScript.write(example.copy(persons = 3, activity = TrackActivity.SNOWSHOE))
         assertTrue(text.startsWith("Trois personnes ne sont pas rentrées d'une sortie en raquettes. Elles devaient"))

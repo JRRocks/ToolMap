@@ -7,6 +7,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import fr.toolmap.alert.AlertController
+import fr.toolmap.core.problem.catchReported
 import fr.toolmap.data.routing.BRouterEngine
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.tracks.TrackRepository
@@ -68,6 +69,12 @@ object GoToModule {
             firstPoint = { id -> tracks.loadTrack(id)?.segments?.firstOrNull { it.isNotEmpty() }?.first() },
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
             alerts = alerts.ui,
+            startPlace = {
+                lat,
+                lon,
+                ->
+                catchReported("turnaround.start.place") { tracks.startPlace(lat, lon) }.getOrNull()
+            },
         )
 
     @Provides
@@ -94,6 +101,12 @@ object GoToModule {
             outingPosition = { on ->
                 share.setOutingPosition(on)
                 if (on) ShareService.outing(context)
+            },
+            startPlace = {
+                lat,
+                lon,
+                ->
+                catchReported("outing.start.place") { tracks.startPlace(lat, lon) }.getOrNull()
             },
         )
 

@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-14 — Session code p41-sortie — [P41.6.6] Le départ nommé par le waypoint le plus proche ; phrase sur la vie privée dans « Confier ma sortie »
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : appliquer les réponses de l'utilisateur du 2026-12-14 (7e page de choix, transmise par la session maître) : le départ nommé par le waypoint le plus proche à 200 m au plus (question 18, a) ; la phrase « Les membres du groupe peuvent lire cette sortie. » sous « Si … ne réagit pas » (question 19, a) ; les trois écarts de « Confier ma sortie » gardés (question 20, a).
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.713 (P41.8.6, af24ed02, rapport fc0a7ae0) ; pas de Drive ni de poste local.
+- **Réalisé** : `StartPlace` (`:core`) et `TrackRepository.startPlace` (waypoints d'une petite boîte autour du départ, le plus proche à 200 m au plus) ; l'heure de demi-tour dit « à « Parking des Granges » » au lieu de « au départ » (bande, ligne de la feuille de départ, bandeau, notifications, tête de la feuille, bande du retour) ; la sortie confiée emporte le nom (champ « nom du départ » de la trame `OUTING`, 60 octets au plus, spec § 4.5) ; chez le veilleur, l'alarme dit « à 740 m de « … » » et le texte du 112 « de retour à 17:00 à « … » », en gardant les coordonnées du départ ; la phrase sur la vie privée dans la feuille.
+- **Décisions (ADR)** : aucune nouvelle (la trame `OUTING` n'a jamais été publiée : champ ajouté sans changer de version).
+- **Tests / vérifications** : `StartPlaceTest` (3), `OutingWireTest` (268 octets pour l'exemple), `RescueScriptTest` (départ nommé avec ses coordonnées), `TurnaroundTextsTest` (départ nommé), `OutingControllerTest` (le nom part avec la sortie) ; rendu `codeEntrustEnd` à côté de l'aperçu 20. Build et CI : rapport § 33.
+- **Problèmes / dette technique** : la petite courbe de la feuille « Heure de demi-tour » garde « au départ » (place) ; un nom de waypoint se met entre guillemets (« à « … » ») plutôt qu'avec son article (« au parking des Granges ») : rapport § 33.
+- **Prochaine étape recommandée** : P41.6.8 (après la session relief) ; essai du veilleur sur les téléphones (rapport § 32).
+
 ## 2026-12-13 — Session code p41-sortie — [P41.8.6] Les autres membres sonnent 15 min après le veilleur ; position toutes les 5 min pendant la sortie
 - **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
 - **Objectif** : si le veilleur ne réagit pas, faire sonner les autres membres du groupe 15 min après lui, sauf « Je m'en occupe » ou « Sortie terminée » reçu entre-temps (choix 11 A) ; envoyer la position du randonneur toutes les 5 min pendant la sortie, même si « Partager ma position » est coupé (choix 9 A).

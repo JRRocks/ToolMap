@@ -2,6 +2,7 @@ package fr.toolmap.data.tracks
 
 import androidx.room.withTransaction
 import fr.toolmap.core.route.RoutePlanGpx
+import fr.toolmap.core.sortie.StartPlace
 import fr.toolmap.core.track.Geodesy
 import fr.toolmap.core.track.GpxLink
 import fr.toolmap.core.track.PathStyle
@@ -100,6 +101,16 @@ class TrackRepository(
             val contiguous = wanted.size == current - revision && wanted.firstOrNull()?.revision == revision + 1
             return if (contiguous) AppendedSince(current, wanted) else null
         }
+    }
+
+    /** The name of the start of an outing: the nearest waypoint within 200 m ([StartPlace]), or null. */
+    suspend fun startPlace(
+        lat: Double,
+        lon: Double,
+    ): String? {
+        val (s, n, w, e) = StartPlace.box(lat, lon).toList()
+        val near = dao.waypointsIn(s, n, w, e).map { StartPlace.Named(it.name, it.lat, it.lon) }
+        return StartPlace.nearest(lat, lon, near)
     }
 
     val library: Flow<TrackLibrary> =

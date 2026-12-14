@@ -92,6 +92,8 @@ data class Outing(
     val wayText: String = "",
     val way: OutingWay = OutingWay.None,
     val rescueText: String = "",
+    /** The name of the start, read from the walker's nearest waypoint (`StartPlace`); empty when none. */
+    val startName: String = "",
     val watcherRev: Long = 0,
     /** Epoch seconds the watcher's alarm is set for, 0 while it is not. */
     val alarmSec: Long = 0,
@@ -145,6 +147,7 @@ data class Outing(
             }
         }
         w.longStr(rescueText, MAX_RESCUE_TEXT)
+        w.longStr(startName, MAX_START_NAME)
         w.u32(watcherRev).u32(alarmSec).u8(alarmKind.code).u8(watcherState.code).u32(watcherStateSec)
     }
 
@@ -157,6 +160,7 @@ data class Outing(
 
         const val MAX_WAY_TEXT = 500
         const val MAX_RESCUE_TEXT = 300
+        const val MAX_START_NAME = 60
         const val CLOSED_KEEP_S = 24 * 3600L
         const val RANG_KEEP_S = 7 * 24 * 3600L
         private const val COORD_SCALE = 1e7
@@ -201,6 +205,7 @@ data class Outing(
                     }
                 }
             val rescue = r.longStr()
+            val startName = r.longStr()
             return Outing(
                 id = id,
                 walker = walker,
@@ -219,6 +224,7 @@ data class Outing(
                 wayText = wayText,
                 way = way,
                 rescueText = rescue,
+                startName = startName,
                 watcherRev = r.u32(),
                 alarmSec = r.u32(),
                 alarmKind = AlarmKind.of(r.u8()),

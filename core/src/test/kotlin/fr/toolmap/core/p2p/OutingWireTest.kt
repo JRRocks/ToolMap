@@ -25,6 +25,7 @@ class OutingWireTest {
             wayText = "Par le Lac Vert ; voiture grise au parking des Granges",
             way = OutingWay.Target(LonLat(6.8551, 45.9412)),
             rescueText = "1 personne · randonnée · tél. 06 00 00 00 00 · voiture grise · lampe, couverture de survie ·",
+            startName = "Parking des Granges",
         )
 
     private val crypto = GroupCrypto(GroupCrypto.randomKey())
@@ -32,11 +33,12 @@ class OutingWireTest {
     private fun roundTrip(msg: Msg): Msg = Wire.decode(Wire.encode(msg, crypto), crypto).msg
 
     @Test
-    fun `the example takes 247 bytes before sealing`() {
+    fun `the example takes 268 bytes before sealing`() {
         assertEquals(54, example.wayText.toByteArray().size)
         assertEquals(99, example.rescueText.toByteArray().size)
+        assertEquals(19, example.startName.toByteArray().size)
         val payload = Wire.payload(Msg.OutingMsg(33L, 7L, example)).size
-        assertEquals(247, payload)
+        assertEquals(268, payload)
     }
 
     @Test

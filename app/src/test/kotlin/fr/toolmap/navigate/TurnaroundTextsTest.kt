@@ -76,6 +76,21 @@ class TurnaroundTextsTest {
     }
 
     @Test
+    fun `a waypoint near the start names it`() {
+        val named = state(TurnaroundPhase.NOW, tue(16, 5), silenced = true).copy(startName = "Parking des Granges")
+        assertEquals("Par le sommet : à « Parking des Granges » vers 18:11, de nuit (17:22)", texts.band(named))
+        assertEquals(
+            "Il est 13:00 : faites demi-tour" to "En revenant maintenant, à « Parking des Granges » vers 16:05.",
+            texts.nowBanner(named, tue(13, 0)),
+        )
+        assertEquals(
+            "À « Parking des Granges » vers 16:05 · dernier soleil 16:06",
+            texts.named("Au départ vers 16:05 · dernier soleil 16:06", "Parking des Granges"),
+        )
+        assertEquals("Au départ vers 16:05", texts.named("Au départ vers 16:05", null))
+    }
+
+    @Test
     fun `the start sheet says the round trip, and the sunset when the relief is missing`() {
         val (tone, line) = texts.sheetLine(state(TurnaroundPhase.LARGE, tue(9, 7), homeViaTarget = tue(17, 0)))
         assertEquals(TurnTone.SOON, tone)

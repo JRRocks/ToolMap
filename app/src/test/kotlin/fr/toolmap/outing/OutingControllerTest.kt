@@ -120,6 +120,7 @@ class OutingControllerTest {
             random = { ++ids },
             notifier = notifier,
             outingPosition = { positions += it },
+            startPlace = { _, _ -> "Parking des Granges" },
         )
 
     /** What the controller asked of the outing position (P41.8.6), in order. */
@@ -154,6 +155,8 @@ class OutingControllerTest {
             val outing = assertNotNull(controller.entrust(draft.copy(wayText = " Par le Lac Vert ")))
             assertEquals(1L, outing.walker)
             assertEquals("Par le Lac Vert", outing.wayText)
+            // The nearest waypoint names the start (question 18).
+            assertEquals("Parking des Granges", outing.startName)
             assertEquals(OutingWay.None, outing.way)
             assertEquals(2L, settings.settings.value.outing.watcher)
             assertEquals(WalkerView.Waiting, controller.mine.value?.view)

@@ -646,14 +646,15 @@ décider avec la reproduction.
 | itinéraire : texte | u16 + UTF-8, 500 octets au plus | randonneur |
 | itinéraire : tracé | u8 genre (0 aucun, 1 point, 2 ligne) ; un point : i32 × 2, 1e-7 ° ; une ligne : u16 + octets de `GroupShape.packTrack` (comme une trace du groupe) | randonneur |
 | pour les secours | u16 + UTF-8, 300 octets au plus | randonneur |
+| nom du départ | u16 + UTF-8, 60 octets au plus (le waypoint du randonneur le plus proche du départ, à 200 m au plus ; vide sinon : réponse de l'utilisateur du 2026-12-14) | randonneur |
 | révision du veilleur | u32 | veilleur |
 | alarme réglée pour | u32, secondes (0 = pas encore) ; u8 : 1 exacte, 2 approchée | veilleur |
 | état du veilleur | u8 : 0 rien, 1 a sonné, 2 « je m'en occupe », 3 « sortie terminée », 4 « je ne peux pas » | veilleur |
 | heure de l'état du veilleur | u32, secondes | veilleur |
 
-  86 octets de champs fixes (longueurs et genre du tracé compris), plus les textes et le tracé : **247 octets** avant
-  scellement pour la sortie de l'exemple (86 + 54 de description + 99 d'informations pour les secours + 8 pour la
-  cible d'« Aller vers », un point), 894 au plus avec un point ; une trace suivie ajoute quelques kilo-octets, et une
+  88 octets de champs fixes (longueurs et genre du tracé compris), plus les textes et le tracé : **268 octets** avant
+  scellement pour la sortie de l'exemple (88 + 54 de description + 99 d'informations pour les secours + 19 pour le nom
+  du départ, « Parking des Granges », + 8 pour la cible d'« Aller vers », un point), 956 au plus avec un point ; une trace suivie ajoute quelques kilo-octets, et une
   ligne trop longue est simplifiée par `GroupShape` jusqu'à tenir dans la case (17000 caractères).
 - **Deux auteurs, une fusion** : chacun ne réécrit que ses champs et augmente sa révision ; à la réception, chaque
   moitié est prise à la plus grande révision (pas de conflit possible entre eux). « Terminée » (de l'un ou de

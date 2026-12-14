@@ -100,6 +100,10 @@ fun whatToDoTexts(
                 persons = o.persons.takeIf { it > 0 },
                 activity = activity,
                 returnAt = clock(o.returnSec * MS_PER_S),
+                startPlace =
+                    o.startName.takeIf {
+                        it.isNotBlank()
+                    }?.let { resources.getString(R.string.turn_at_named, it) },
                 startLat = o.startLat,
                 startLon = o.startLon,
                 lastAt = fix?.let { clock(it.timeSec * MS_PER_S) },

@@ -50,6 +50,8 @@ class TurnaroundController(
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     /** The followed line: « Retour au départ » gets the arrival of the way back (P41.7, image 14). */
     private val alerts: StateFlow<AlertUi> = MutableStateFlow(AlertUi()),
+    /** The name of the start (`TrackRepository.startPlace`): the nearest waypoint within 200 m, or null. */
+    private val startPlace: suspend (Double, Double) -> String? = { _, _ -> null },
 ) {
     private val mutableReturn = MutableStateFlow<TurnaroundUi?>(null)
 
@@ -83,6 +85,18 @@ class TurnaroundController(
     }
 
     private var outing: TurnaroundOuting? = null
+
+    /** The last start looked up and its name: the start sheet asks again at each change of « Aller vers ». */
+    private var lastPlace: Pair<TrackPoint, String?>? = null
+
+    /** The name of [start], looked up again only when it moved more than [PLACE_MOVE_M]. */
+    private suspend fun placeOf(start: TrackPoint): String? {
+        lastPlace?.let { (at, name) -> if (Geodesy.distance(at, start) < PLACE_MOVE_M) return name }
+        val name = startPlace(start.lat, start.lon)
+        lastPlace = start to name
+        return name
+    }
+
     private var outingTarget: Any? = null
 
     /** The first way of the outing: what was walked, without a recording (§ 2.1). */
@@ -135,8 +149,11 @@ class TurnaroundController(
         val ahead = listOfNotNull(position) + (ui.remaining ?: way.points)
         val mode = if (s.alerts.turnaroundOneWay) ReturnMode.ONE_WAY else ReturnMode.ROUND_TRIP
         if (ui.previewing) {
+            val name = ahead.firstOrNull()?.let { placeOf(it) }
             mutablePreview.value =
-                TurnaroundOuting.preview(now, ahead, mode, pace(), s.alerts.turnaroundChoice, zone())
+                TurnaroundOuting
+                    .preview(now, ahead, mode, pace(), s.alerts.turnaroundChoice, zone())
+                    ?.copy(startName = name)
             mutableUi.value = null
             return
         }
@@ -153,7 +170,10 @@ class TurnaroundController(
                     val start = recordingId?.let { firstPoint(it) } ?: position ?: way.points.first()
                     firstWay = way.points
                     outingTarget = target
-                    TurnaroundOuting(start, now, mode, zone()).also { outing = it }
+                    TurnaroundOuting(start, now, mode, zone()).also {
+                        it.startName = placeOf(start)
+                        outing = it
+                    }
                 }
         val walked =
             if (recordingId != null) {
@@ -187,7 +207,8 @@ class TurnaroundController(
             val start = firstPoint(follow.id) ?: return
             val live = recording.value.live
             returnOut = Leg(live.distanceMeters, live.ascentMeters, live.descentMeters)
-            returnOuting = TurnaroundOuting(start, now, ReturnMode.ROUND_TRIP, zone())
+            returnOuting =
+                TurnaroundOuting(start, now, ReturnMode.ROUND_TRIP, zone()).also { it.startName = placeOf(start) }
             returnId = follow.id
             returnAt = 0L
         }
@@ -219,6 +240,9 @@ class TurnaroundController(
 
     companion object {
         const val RECOMPUTE_MILLIS = 30_000L
+
+        /** A start that moved less than this keeps its name (the start sheet follows the position). */
+        const val PLACE_MOVE_M = 50.0
 
         /** The extra of the intent of « Détails »: open the sheet of the turnaround time. */
         const val EXTRA_DETAILS = "fr.toolmap.TURN_DETAILS"
