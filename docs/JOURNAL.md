@@ -20,6 +20,21 @@
 
 ---
 
+## 2026-12-14 — Session P41 « sans réseau » (code, suite 9) — [P41.10.5, P41.9.3, P41.9.5] Repères numérotés dessinés par Compose, « ouvert dans Messages », refus définitif
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : troisième essai de la session maître sur `b378ff1` (0.4.814) : les repères de la liste (`a4-4a`) ne montrent plus que leurs halos, et le repère 1 touche la feuille.
+- **Copies** : suite de l'entrée précédente (0.4.814 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** :
+  - Les couches de symboles de MapLibre n'ont rien montré sur l'émulateur du poste, ni en texte (0.4.813) ni en images (0.4.814) ; les symboles en images du relief ont le même défaut en ce moment. Sans émulateur dans le conteneur pour en trouver la cause, les repères numérotés sont dessinés par Compose au-dessus de la carte (`ReceivedNumbers`), projetés à chaque mouvement de la caméra comme les chiffres de la grille (`GridFigures`) : disque bleu-vert, anneau blanc, chiffre blanc en gras. Le halo reste une couche de cercles de la carte. Couche de symboles des repères retirée.
+  - Cadrage : la poignée de la feuille (48 dp), au-dessus de ce que la feuille mesure, compte dans la marge du bas.
+  - Réponses de l'utilisateur du 2026-12-14 (« Recommandations », transmises par la session maître) : la ligne d'un destinataire dit « ouvert dans Messages aujourd'hui » (« hier », « le 12/12 ») au lieu de « dernier envoi … » ; refusée deux fois hors des paramètres restreints, l'autorisation SMS ouvre la fenêtre « Autorisation SMS refusée » de `img/q-sms-refus-definitif.png` (preview validée le 2026-12-14), retenue d'une fois sur l'autre.
+  - Question de la session maître : « Partager ma position » s'ouvre par un appui simple sur la boîte des coordonnées, puis la ligne du menu (`MapInfoBoxes.kt`) ; aucun appui long n'est codé.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : cause de l'absence des symboles de MapLibre sur l'émulateur du poste non trouvée (même défaut pour le relief) : à chercher sur un émulateur, en lisant les pixels d'une capture.
+- **Prochaine étape recommandée** : essai du modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
+
 ## 2026-12-13 — Session P41 « sans réseau » (code, suite 8) — [P41.10.5, P41.9.3] Repères numérotés, cadrage au-dessus de la fiche, « Position désactivée »
 - **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
 - **Objectif** : second essai de la session maître sur `564df03` (0.4.813) : défaut 5 non corrigé pour `a4-4a`, écart A.

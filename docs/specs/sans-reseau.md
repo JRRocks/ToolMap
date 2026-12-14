@@ -227,7 +227,8 @@ et une étiquette (le mot qui la précède ou le nom porté par le lien). Plus u
   (« 45.09210, 6.07030 », « ± 5 m · alt. 1824 m · GPS + baromètre · il y a 20 s ») ; le message tel qu'il partira, **le
   lien seul**, avec « Position, altitude, précision et heure sont dans le lien : le destinataire le touche pour les
   voir. » et « 70 caractères · 1 SMS » ; sous « Envoyer par SMS à », les destinataires déjà utilisés (nom, numéro masqué
-  « 06 •• •• •• 78 », gardés sur ce téléphone seulement, oubliables par appui long) et « Choisir dans les contacts » ;
+  « 06 •• •• •• 78 », gardés sur ce téléphone seulement, oubliables par appui long ; « ouvert dans Messages
+  aujourd'hui », « hier », « le 12/12 » : ToolMap ne sait pas si le SMS est parti, réponse du 2026-12-14) et « Choisir dans les contacts » ;
   « Ouvrir l'application SMS » ; le rappel du coût ; puis **« Autre application »** (bouton à contour, icône de
   partage), qui donne le même lien au partage d'Android (`img/n12-1h.png`) : ce que faisaient les deux « Partager ».
   « Ouvrir l'application SMS » monte de 64 dp pour lui faire place. « Lien ToolMap ▾ » disparaît (forme A retenue,
@@ -366,7 +367,9 @@ donne : à la question de la session maître, le même jour, « a, aux contacts 
   vers la page d'Android (`img/n12-8b.png`). Sans elle, l'interrupteur reste éteint, l'alerte part au groupe seulement,
   et « Partager ma position » (§ 3.2, sans autorisation) marche toujours (dernière phrase de `img/n12-8b.png`, « Ma
   position par SMS » jusqu'au 2026-12-12). Inconnu : si une mise à jour de ToolMap par lui-même (session de
-  `PackageInstaller`) lève la restriction (§ 7). C'est la seule fonction de ToolMap qui demande cette autorisation ;
+  `PackageInstaller`) lève la restriction (§ 7). Refusée deux fois par l'utilisateur hors de ce cas (boutique, `adb`), Android ne la
+  demande plus : « Autorisation SMS refusée », « Ouvrir les infos » puis Autorisations ▸ SMS ▸ **Autoriser**
+  (`img/q-sms-refus-definitif.png`, validé le 2026-12-14). C'est la seule fonction de ToolMap qui demande cette autorisation ;
   ToolMap ne lit jamais les SMS (9 B).
 - **L'envoi** : ToolMap envoie lui-même (`SmsManager`, sans toucher : c'est ce qui la distingue de la version simple),
   au moment où l'alerte part au groupe, même si le serveur répond, un SMS à chaque contact choisi (un envoi par numéro,

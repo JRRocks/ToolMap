@@ -1625,6 +1625,7 @@ fun MapScreen(
                 }
             },
         )
+        ReceivedNumbers(controller, receivedText?.found?.positions.orEmpty())
         val figureLines = gridPlan?.figureLines.orEmpty()
         if (figureLines.isNotEmpty() && !framing && mapsPage != MapsPage.SAVE_AREA) {
             // The boxes, the bar and the buttons are measured in the root; the map view starts at rootTop.

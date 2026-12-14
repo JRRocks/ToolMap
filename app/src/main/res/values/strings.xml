@@ -2609,6 +2609,9 @@
   <string name="sms_alert_blocked_step2_bold">Autoriser les paramètres restreints</string>
   <string name="sms_alert_blocked_step3">Autorisations ▸ SMS ▸\u0020</string>
   <string name="sms_alert_blocked_step3_bold">Autoriser</string>
+  <string name="sms_alert_refused_title">Autorisation SMS refusée</string>
+  <string name="sms_alert_refused_text">Android ne la demande plus après deux refus. Pour l\'accorder :</string>
+  <string name="sms_alert_refused_note">Sans elle, l\'alerte part au groupe seulement ; « Partager ma position » marche toujours.</string>
   <string name="sms_alert_blocked_note">Sur certains téléphones, le menu ⋮ n\'a pas cette ligne : l\'alerte part alors au groupe seulement ; « Partager ma position » marche toujours.</string>
   <string name="sms_alert_open_info">Ouvrir les infos</string>
   <string name="sms_alert_sheet">Aussi par SMS à %1$s</string>
@@ -2633,7 +2636,7 @@
   <string name="sms_share_enable">Activer la position</string>
   <string name="sms_share_age_seconds">il y a %1$d s</string>
   <string name="sms_share_age_minutes">il y a %1$d min</string>
-  <string name="sms_share_sent_today">dernier envoi aujourd\'hui</string>
-  <string name="sms_share_sent_yesterday">dernier envoi hier</string>
-  <string name="sms_share_sent_day">dernier envoi le %1$s</string>
+  <string name="sms_share_sent_today">ouvert dans Messages aujourd\'hui</string>
+  <string name="sms_share_sent_yesterday">ouvert dans Messages hier</string>
+  <string name="sms_share_sent_day">ouvert dans Messages le %1$s</string>
 </resources>

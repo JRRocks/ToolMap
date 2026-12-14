@@ -54,6 +54,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import fr.toolmap.R
 import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.core.sms.SmsRecipient
@@ -96,16 +97,23 @@ fun SmsAlertCard(
     var needContact by rememberSaveable { mutableStateOf(false) }
     var asking by rememberSaveable { mutableStateOf(false) }
     var blocked by rememberSaveable { mutableStateOf(false) }
+    var refused by rememberSaveable { mutableStateOf(false) }
+    // Whether the user had already refused once when the window was asked for (Android then shows it once more).
+    var refusedBefore by rememberSaveable { mutableStateOf(false) }
     val recent = remember(settings) { actions.recent() }
     val permission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) {
+                RefusedForever.set(context, false)
                 actions.setOn(true)
             } else if (Build.VERSION.SDK_INT >= RESTRICTED_SDK && !rationale(context) && restrictedInstall(context)) {
                 // Refused without a window, for an app installed from the browser or a file: Android blocks it
-                // (restricted setting). Refused twice by the user, or installed otherwise (a store, adb), it is not
-                // that: the switch stays off, as after a first refusal.
+                // (restricted setting).
                 blocked = true
+            } else if (!rationale(context) && refusedBefore) {
+                // Refused twice: Android no longer asks (`img/q-sms-refus-definitif.png`, validated 2026-12-14).
+                RefusedForever.set(context, true)
+                refused = true
             }
         }
     val picker =
@@ -215,15 +223,21 @@ fun SmsAlertCard(
             onLater = { asking = false },
             onContinue = {
                 asking = false
+                refusedBefore = rationale(context) || RefusedForever.get(context)
                 permission.launch(Manifest.permission.SEND_SMS)
             },
         )
     }
-    if (blocked) {
+    if (blocked || refused) {
         BlockedDialog(
-            onClose = { blocked = false },
+            restricted = blocked,
+            onClose = {
+                blocked = false
+                refused = false
+            },
             onOpen = {
                 blocked = false
+                refused = false
                 catchExpected("sms.alert.app.info", ActivityNotFoundException::class) {
                     context.startActivity(
                         Intent(
@@ -330,16 +344,23 @@ private fun AskDialog(
     )
 }
 
-/** `img/n12-8b.png`: Android blocked the permission; the three gestures that lift the protection. */
+/**
+ * `img/n12-8b.png`: Android blocked the permission ([restricted]); the three gestures that lift the protection. Else
+ * `img/q-sms-refus-definitif.png`: the user refused it twice, Android no longer asks; the two gestures that grant it.
+ */
 @Composable
 private fun BlockedDialog(
+    restricted: Boolean,
     onClose: () -> Unit,
     onOpen: () -> Unit,
 ) {
     val steps =
-        listOf(
+        listOfNotNull(
             stringResource(R.string.sms_alert_blocked_step1) to null,
-            stringResource(R.string.sms_alert_blocked_step2) to stringResource(R.string.sms_alert_blocked_step2_bold),
+            (
+                stringResource(R.string.sms_alert_blocked_step2) to
+                    stringResource(R.string.sms_alert_blocked_step2_bold)
+            ).takeIf { restricted },
             stringResource(R.string.sms_alert_blocked_step3) to stringResource(R.string.sms_alert_blocked_step3_bold),
         )
     AlertDialog(
@@ -349,12 +370,17 @@ private fun BlockedDialog(
                 SettingsLock,
                 Color(AMBER_ICON),
                 Color(AMBER_BG),
-                stringResource(R.string.sms_alert_blocked_title),
+                stringResource(if (restricted) R.string.sms_alert_blocked_title else R.string.sms_alert_refused_title),
             )
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.sms_alert_blocked_text), color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    stringResource(
+                        if (restricted) R.string.sms_alert_blocked_text else R.string.sms_alert_refused_text,
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
                 Column(Modifier.padding(start = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     steps.forEachIndexed { i, (plain, bold) ->
                         Row {
@@ -373,7 +399,12 @@ private fun BlockedDialog(
                         }
                     }
                 }
-                Text(stringResource(R.string.sms_alert_blocked_note), style = MaterialTheme.typography.bodySmall)
+                Text(
+                    stringResource(
+                        if (restricted) R.string.sms_alert_blocked_note else R.string.sms_alert_refused_note,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
         },
         confirmButton = {
@@ -385,6 +416,22 @@ private fun BlockedDialog(
         },
         dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.action_close)) } },
     )
+}
+
+/** Whether the user refused the permission twice, kept so that a later try shows the window again at once. */
+private object RefusedForever {
+    private const val PREFS = "toolmap_sms_alert"
+    private const val KEY = "refused_forever"
+
+    fun get(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY, false)
+
+    fun set(
+        context: Context,
+        on: Boolean,
+    ) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean(KEY, on) }
+    }
 }
 
 private val SettingsLock: ImageVector get() = fr.toolmap.settings.SettingsIcons.Lock
