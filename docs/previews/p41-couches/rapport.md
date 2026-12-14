@@ -2029,7 +2029,11 @@ Relevés par la session de la version d'essai (rapport `p41-integration`, § 5),
 **Comment c'est vérifié** : `DarkScreensRenderTest` ; `./gradlew check assembleDebug` vert. Le point 12 se voit sur
 l'émulateur : ouvrir « Légende », puis « Réseau affiché » depuis la fiche du calque, puis le fermer.
 
-Code prêt pour l'essai : P41.12.6 « Calculer ici » et « Télécharger », points 11 et 12 de la version d'essai (`2df59f78`, `5cc79269`)
+**Rendus en français** (remarque de la session maître) : « ≈ 5.3 Mo » ne venait que de la langue des tests ; le
+téléphone écrit « ≈ 5,3 Mo » (`formatBytes`, langue du téléphone). `NetworkNoticeTest` tourne en français et le
+vérifie mot pour mot ; les rendus `code-04-*` et `sombre-04-*` sont refaits.
+
+Code prêt pour l'essai : P41.12.6 « Calculer ici » et « Télécharger », points 11 et 12 de la version d'essai (`2df59f78`, `5cc79269`, rendus en français dans le commit suivant)
 
 Question pour l'utilisateur : pendant « Calculer ici », garder la barre d'avancement sous le texte de l'encart
 (`img/code-04-calcul-en-cours.png`, recommandé) ou ne rien montrer d'autre que le bouton grisé ?
