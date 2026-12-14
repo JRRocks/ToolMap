@@ -207,9 +207,14 @@ class HorizonBand(
                     val box = floatArrayOf(pad, y - h / 2, pad + w, y + h / 2)
                     // Not cut by an edge; over the relief it is written light (essai du 2026-12-13: the lines of
                     // 10° to 40° were all hidden under high ridges).
-                    val groundY = yOf(horizon.angleAt(from + (box[2] / widthPx) * (to - from)).coerceAtLeast(bottom))
+                    val groundAt = { x: Float ->
+                        yOf(horizon.angleAt(from + (x / widthPx) * (to - from)).coerceAtLeast(bottom))
+                    }
                     if (box[1] >= 0f && box[3] <= heightPx) {
-                        val overGround = box[3] >= groundY || box[3] >= yOf(horizon.angleAt(from))
+                        // Light only when the whole text is over the relief; astride a ridge it stays dark (fifth
+                        // essai: the upper half of « 40° », white on the light sky).
+                        val overGround =
+                            box[1] >= maxOf(groundAt(box[0]), groundAt((box[0] + box[2]) / 2), groundAt(box[2]))
                         lineLabels += BandText(text, BandPoint(box[0], box[1]), overGround)
                         // A little room around it, so that an hour does not touch it (essai du 2026-12-13: « 8 h »
                         // against « 30° »).
