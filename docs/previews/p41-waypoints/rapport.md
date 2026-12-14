@@ -1779,6 +1779,10 @@ sauvegarde et restauration avec photos. Non essayés faute de moyen sur l'émula
   visionneuse d'une photo restaurée et d'une photo d'appareil photo (bouton visible) ; fiche d'un waypoint à photo prise
   à 127 m (cône entier au-dessus de la fiche).
 
+CI verte du 37f31f9 (2026-12-14) ; contrôle sur émulateur compris.
+
+Code prêt pour l'essai : P41.14.3, P41.14.4 (37f31f9)
+
 **`ACCESS_MEDIA_LOCATION`, à décider par l'utilisateur.** Sans elle, ToolMap ne lit ni la position ni la direction
 écrites dans une photo choisie dans la galerie (Android les efface) ; la photo reste au waypoint, sans cône, jusqu'au
 réglage de sa direction à la main. Avec elle, ToolMap lirait la position et la direction de la photo (état C « Lue dans
