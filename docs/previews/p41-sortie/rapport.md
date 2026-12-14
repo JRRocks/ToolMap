@@ -1398,3 +1398,47 @@ Le rouge seul ne peut pas dépasser 5,25:1 (rouge pur sur noir) : les contrastes
 - D affaiblit la zone « nuit », qui doit rester bien visible, et sa légende devrait suivre.
 
 Question pour l'utilisateur : pour les titres de la frise « Heure de demi-tour » quand on part de nuit : B (fond clair sous le titre, comme les pastilles, recommandé), C (titre clair sur la nuit) ou D (zone « nuit » plus claire) ?
+
+### 37. Après l'essai de 4c05423c : coupure du GPS et courbe de la feuille (2026-12-14)
+
+La session maître a essayé 4c05423c (0.4.716) sur l'émulateur : les cinq points du § 35 sont conformes. Elle a relevé un défaut important et un écart mineur.
+
+**B. Défaut important corrigé : après une coupure du GPS, le retour ne comptait que la fin du chemin.**
+- **Ce qui se passait** : après une coupure d'environ 9 min, l'heure de demi-tour ne comptait que les 185 m d'après la coupure, au lieu d'environ 301 m. « Faites demi-tour … vers 15:55 » arrivait alors qu'il restait environ 2 min 25 de marche, et « trop tard » arrivait environ 2 min 20 après le vrai moment. Le menu Position disait de même « Vers le départ · 185 m » quand « Retour au départ » en comptait 309.
+- **Cause** :
+  - une coupure de plus de 5 min ouvre un nouveau segment de la trace (`RecorderCore.gapNewSegmentMillis`) ;
+  - le réglage « Réinitialiser les statistiques du segment » (Réglages ▸ Enregistreur, allumé d'office) remet alors à zéro les chiffres de l'enregistrement (`RecordingUi.live`) ;
+  - l'heure de demi-tour, sa bande du retour, la ligne « Vers le départ » et l'heure de retour proposée par « Confier ma sortie » lisaient ces chiffres-là.
+  - « Retour au départ » était juste : il mesure la trace elle-même, tous segments compris.
+- **Correction** :
+  - `RecordingUi.whole` donne tout l'enregistrement depuis le départ, jamais remis à zéro ;
+  - les quatre calculs le lisent ;
+  - ce que montre l'enregistrement (pastille, panneau, notification) ne change pas.
+- **Tests** :
+  - `RecordingControllerTest` : une coupure de 9 min au milieu de la sortie remet à zéro les chiffres du segment, mais tout l'enregistrement garde chaque mètre ;
+  - `TurnaroundControllerTest` : après une coupure, l'arrivée au départ compte les 5 km faits depuis le départ et non les 185 m du nouveau segment.
+
+**Question 2, la remise à zéro de la pastille après une coupure** : je ne l'ai pas changée.
+- **Elle existe dans la 0.4.292 publique** (branche `main`) : même code (`RecordingController.segmentBase`), même réglage allumé d'office (`RecorderSettings.resetStatsOnSegment = true`). La pastille, le panneau et la notification de l'enregistrement y lisent les mêmes chiffres.
+- **Elle est voulue** :
+  - c'est l'option « Reset stats on new segment » d'AlpineQuest, cochée d'office chez lui, reprise telle quelle (`docs/comparaison-alpinequest-toolmap.md`, ligne « Enregistreur ») ;
+  - elle est dans Réglages ▸ Enregistreur, « Réinitialiser les statistiques du segment » : « Au nouveau segment, les statistiques « fait jusqu'ici » repartent de zéro. » ;
+  - elle vaut aussi après une pause, voulu de même.
+- **Ce qui surprend** : une coupure du GPS (tunnel, forêt dense, téléphone en poche) ouvre un segment comme une pause, sans que l'utilisateur l'ait demandé. La remise à zéro de la pastille passe alors pour une perte.
+
+**A. Écart mineur corrigé : la courbe de la feuille.**
+- Elle écrit une arrivée en retard comme la tête de la feuille, « au départ 16:06 » à côté de « après 16:05 », par `TurnaroundTexts.chartTime`, qui passe par `lateTime`.
+- Test : `TurnaroundTextsTest`.
+- Le nom dans la courbe reste « au départ » (question Demi-tour 24).
+
+**Non touchés** : la bande du retour (Demi-tour 21) et les titres de la frise de nuit (Demi-tour 25), en attente des réponses.
+
+**Vérifié** :
+- `./gradlew check assembleDebug` vert (0.4.717) ;
+- CI 49368439604 (91622a8c) verte, contrôle sur émulateur compris.
+
+**Pour l'essai** : refaire la coupure du GPS d'environ 9 min.
+- La pastille repart de zéro, comme avant.
+- « Faites demi-tour », « trop tard » et « Vers le départ · … » comptent le chemin depuis le départ : la même distance que « Retour au départ ».
+
+Code prêt pour l'essai : retour après une coupure du GPS et courbe de la feuille (91622a8c)
