@@ -20,6 +20,21 @@
 
 ---
 
+## 2026-12-14 — Session de codage P41 pente — [P41.1.7] Retours de la version d'essai 0.4.1200 : légende, Nouveautés
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : suivre les trois points de la session principale sur la version d'essai qui réunit les branches P41.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - Plan : P41.1.7.4.3 ne promet plus le bandeau caché derrière la pastille « Légende ». Cette pastille n'existe pas dans cette branche ; la session de la version d'essai code ce lien et les sections de la légende.
+  - Rapport § 61 : les quatre lignes « Nouveautés » des changements visibles, au format de `docs/specs/app-update.md` § 3.5 ; le fichier `nouveautes.md` n'est pas créé ici.
+  - Mode nuit rouge des dialogues : la session principale compare sur l'émulateur, rien à faire en attendant.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : aucun code changé ; `./gradlew check assembleDebug` vert, `CI=true ./gradlew help` sans erreur de version.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : écarts du mode nuit rouge relevés par la session principale sur l'émulateur.
+
+---
+
 ## 2026-12-14 — Session de codage P41 pente — [P41.1.7, P41.2.2] Réponses de la septième page de choix (Pente 23 à 31)
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : appliquer les réponses de l'utilisateur aux questions Pente 23 à 31, transmises par la session principale.

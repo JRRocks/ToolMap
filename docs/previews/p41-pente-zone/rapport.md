@@ -2780,5 +2780,34 @@ Détail réponse par réponse : `questions.md`, « Vos réponses du 2026-12-14 �
 - Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
   erreur de version.
 
+
+## 61. 2026-12-14 : retours de la version d'essai 0.4.1200 (session principale)
+
+- **Légende** : la pastille « Légende » n'existe pas dans cette branche. Le bandeau caché derrière elle, et les sections
+  « Risque d'avalanche » et « Ombre du soleil » de la légende, sont codés par la session de la version d'essai, où les
+  branches se rejoignent. Rien n'est codé ici. Le critère de P41.1.7.4.3 dans le plan le dit maintenant, comme la
+  ligne de P41.1.7.
+- **Mode nuit rouge** : dans la version d'essai, les dialogues et menus de cette branche passent par les enveloppes
+  du mode nuit rouge. La session principale les comparera aux aperçus sur l'émulateur et donnera les écarts.
+
+### Nouveautés
+
+Lignes pour `app/src/main/assets/nouveautes.md` (format de `docs/specs/app-update.md` § 3.5, branche
+`claude/eager-fermi-sh7zkz`). Le fichier n'est pas créé dans cette branche : la version d'essai réunit les lignes.
+
+```markdown
+## 2026-12-14
+- 🗺️ Risque d'avalanche sur la carte : à activer dans Réglages ▸ Avalanche
+- 🗺️ Conditions d'affichage : pente, versant, pays, massif ou saison
+- 🗺️ IGN Pentes et SnowBase Map peuvent suivre le bulletin d'avalanche
+- 🗺️ « Rando Hiver » suit le bulletin, une fois les bulletins activés
+```
+
+Quatre lignes, la limite d'une date. Tout porte sur les cartes et calques, donc 🗺️ partout. Chaque ligne fait
+70 caractères au plus, sans ponctuation finale. La couche et les bulletins sont éteints au départ, d'où « à activer »
+et « une fois les bulletins activés ».
+
+Aucun code changé dans cette section.
+
 Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « Pente 22 » à « Pente 31 », retours de
-l'essai de 0.4.434 (commit de cette section).
+l'essai de 0.4.434 (commit b0f7076).
