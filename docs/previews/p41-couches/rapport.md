@@ -1965,3 +1965,17 @@ Code prêt pour l'essai : thème sombre et texte à 130 % des calques de donnée
 Question pour l'utilisateur : dans la fiche d'une zone de quiétude, la barre des mois (lettres blanches sur vert,
 3,3 : 1) passe sous le contraste AA. A garder tel quel, B vert foncé #2E7D32 avec lettres blanches (recommandé), ou C
 même vert avec lettres vert très foncé ? (`img/sombre-mois-variantes.png`)
+
+### 21.18 — 2026-12-14 : bord du bouton de l'opérateur, le gris qui atteint 3 : 1
+
+Demande de la session maître : le bord #8F9A9E (aperçu 04-reseau-affiche) fait 2,88 : 1 sur le fond blanc du panneau,
+sous les 3 : 1 d'un contour.
+
+**Le gris à peine plus foncé** : #8B969A, chaque canal baissé de 4. Il fait 3,03 : 1 sur le blanc et 5,4 : 1 sur le
+fond sombre. C'est le premier gris de cette teinte qui atteint 3 : 1 (#8C979B fait 2,99 : 1).
+
+**Rendu avant et après** : `img/bord-operateur-avant-apres.png`, fait avec le vrai panneau (`NetworkSettingsPanelTest`).
+Le changement de couleur n'a servi qu'à ce rendu ; le code garde #8F9A9E.
+
+Question pour l'utilisateur : bord du bouton de l'opérateur, garder #8F9A9E de l'aperçu (2,9 : 1) ou passer à #8B969A
+(3,0 : 1, à peine plus foncé) ? (`img/bord-operateur-avant-apres.png`)
