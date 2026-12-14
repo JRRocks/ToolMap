@@ -64,7 +64,15 @@ class AndroidAlertNotifier(
         title: String,
         body: String,
         actions: List<NotificationCompat.Action>,
-    ) = raiseOn(TURNAROUND_ID, title, body, actions)
+        /** The same state, its time computed again: the text changes without the vibration and the sound. */
+        quiet: Boolean = false,
+    ) = raiseOn(TURNAROUND_ID, title, body, actions, quiet)
+
+    /** The notification of the turnaround time is still on the screen (not swiped away). */
+    fun turnaroundShown(): Boolean {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        return manager.activeNotifications.any { it.id == TURNAROUND_ID }
+    }
 
     /** A question of the walker's outing (P41.8.2): « Il est 17:00 : la sortie est-elle terminée ? ». */
     fun raiseOuting(
@@ -83,6 +91,7 @@ class AndroidAlertNotifier(
         title: String,
         body: String,
         actions: List<NotificationCompat.Action>,
+        quiet: Boolean = false,
     ) {
         val alerts = settings.settings.value.alerts
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -105,8 +114,10 @@ class AndroidAlertNotifier(
                 .setAutoCancel(true)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setSilent(quiet)
         actions.forEach(builder::addAction)
         manager.notify(id, builder.build())
+        if (quiet) return
         if (alerts.vibrate) vibrate(TURNAROUND_PATTERN)
         if (alerts.sound) sound()
     }
