@@ -44,7 +44,7 @@ import java.io.IOException
 
 private const val SAMPLE_BYTES = 34_308_638L
 
-private enum class SampleDialog {
+internal enum class SampleDialog {
     OFFER,
     CHECKING,
     UNREACHABLE,
@@ -59,7 +59,10 @@ private enum class SampleDialog {
 }
 
 @Composable
-fun UpdateTextsScreen(onBack: () -> Unit) {
+internal fun UpdateTextsScreen(
+    onBack: () -> Unit,
+    shown: SampleDialog? = null,
+) {
     val context = LocalContext.current
     val installed = "0.4.292"
     val offer = remember { sample("0.4.293", 26) }
@@ -82,7 +85,7 @@ fun UpdateTextsScreen(onBack: () -> Unit) {
             changes = OfferChanges(lines.firstOrNull()?.lines.orEmpty(), more = false),
         )
     val unfitUi = base.copy(latest = newer, unfit = UnfitVersion(newer, UnfitCause.ANDROID_TOO_OLD))
-    var dialog by rememberSaveable { mutableStateOf<SampleDialog?>(null) }
+    var dialog by rememberSaveable { mutableStateOf(shown) }
     Scaffold(
         modifier = Modifier.windowInsetsPadding(screenInsets()),
         topBar = { ToolMapTopBar(title = "Textes de la mise à jour", onBack = onBack) },
