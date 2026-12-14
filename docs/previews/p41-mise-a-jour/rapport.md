@@ -1545,3 +1545,23 @@ vient du système, pas du code.
 `./gradlew check assembleDebug` vert (0.4.1109) ; run « CI » 49143494659 (009845e) vert, contrôle sur émulateur compris.
 
 Code prêt pour l'essai : P41.18.11 (009845e), avec P41.19.1, P41.19.2, P41.18.1 à P41.18.7, P41.18.9, P41.18.10 et P41.18.12 (93d8c6d)
+
+## 2026-12-14 — P41.18.11 : deuxième essai, l'attente remplace le téléchargement
+
+**Retour de la session principale** (essai de 009845e, 0.4.1109) : « prête », « attente du réseau » et « téléchargement »
+s'affichent avec les textes des aperçus ; la petite icône de « à jour » est `ic_stat_toolmap` dans la barre d'état.
+Restes : « attente » et « téléchargement » restaient affichées ensemble, groupées par Android, et la 36 groupée ne se
+dépliait pas (ni barre ni « Annuler » visibles) ; les trois utilisent une icône d'Android, pas `ic_stat_toolmap`.
+
+**Corrigé.** « En attente du réseau » efface la notification du téléchargement, et le téléchargement qui reprend efface
+l'attente : une seule des deux à la fois. « prête » efface aussi le téléchargement. L'attente a maintenant la barre en
+pause de l'aperçu 36 (21 Mo sur 34 : 61 %), qui manquait.
+
+**Gardé tel quel : les petites icônes.** La spécification validée (`docs/specs/app-update.md`, tableau des textes) les
+fixe : l'attente garde « la petite icône de la progression d'aujourd'hui (`stat_sys_download`) », « prête » une
+« petite icône inchangée (`stat_sys_download_done`) », et seule « à jour » prend `ic_stat_toolmap`. Mettre
+`ic_stat_toolmap` partout change ce qui se voit : il faudrait un aperçu validé par l'utilisateur avant de le coder.
+
+**Comment c'est vérifié.** `UpdateNotificationsTest` (6 tests : en plus, l'attente remplace le téléchargement avec sa
+barre et « Annuler », le téléchargement qui reprend remplace l'attente, « prête » remplace le téléchargement).
+`./gradlew check assembleDebug` vert (0.4.1110).

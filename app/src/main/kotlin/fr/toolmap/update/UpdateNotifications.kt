@@ -76,15 +76,24 @@ object UpdateNotifications {
         version: String,
         done: Long,
         total: Long,
-    ) = notify(context, PROGRESS_ID, progressNotification(context, version, done, total))
+    ) {
+        // The download goes on again: it replaces « En attente du réseau ».
+        NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+        notify(context, PROGRESS_ID, progressNotification(context, version, done, total))
+    }
 
-    /** « ⏸️ En attente du réseau · 21 Mo / 34 Mo » with « Annuler » (aperçu 36). */
+    /**
+     * « ⏸️ En attente du réseau · 21 Mo / 34 Mo », its paused bar and « Annuler » (aperçu 36). It replaces the progress, so
+     * that Android does not group the two (seen on the emulator, 2026-12-14).
+     */
     fun waiting(
         context: Context,
         done: Long,
         total: Long,
     ) {
         ensureChannel(context)
+        cancelProgress(context)
+        val percent = if (total > 0) (done * PERCENT / total).toInt() else 0
         notify(
             context,
             NOTIFICATION_ID,
@@ -98,7 +107,8 @@ object UpdateNotifications {
                         Formatter.formatShortFileSize(context, done),
                         Formatter.formatShortFileSize(context, total),
                     ),
-                ).setOnlyAlertOnce(true)
+                ).setProgress(PERCENT, percent, total <= 0)
+                .setOnlyAlertOnce(true)
                 .setContentIntent(openApp(context))
                 .addAction(0, context.getString(R.string.action_cancel), cancelUpdate(context))
                 .build(),
@@ -110,6 +120,7 @@ object UpdateNotifications {
         version: String,
     ) {
         ensureChannel(context)
+        cancelProgress(context)
         notify(
             context,
             NOTIFICATION_ID,

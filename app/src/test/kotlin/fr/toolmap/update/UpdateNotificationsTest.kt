@@ -55,6 +55,24 @@ class UpdateNotificationsTest {
     }
 
     @Test
+    fun waitingReplacesTheProgressAndShowsItsBar() {
+        UpdateNotifications.progress(app, "0.4.293", 12_000_000, 34_000_000)
+        UpdateNotifications.waiting(app, 21_000_000, 34_000_000)
+        val waiting = posted().single()
+        assertEquals(61, waiting.extras.getInt(Notification.EXTRA_PROGRESS))
+        assertEquals(1, waiting.actions.size)
+        UpdateNotifications.progress(app, "0.4.293", 22_000_000, 34_000_000)
+        assertEquals(UpdateNotifications.PROGRESS_ID, shadowOf(manager).activeNotifications.single().id)
+    }
+
+    @Test
+    fun readyReplacesTheProgress() {
+        UpdateNotifications.progress(app, "0.4.293", 34_000_000, 34_000_000)
+        UpdateNotifications.ready(app, "0.4.293")
+        assertEquals(1, posted().size)
+    }
+
+    @Test
     fun doneHasTheMonochromeSmallIcon() {
         UpdateNotifications.done(app, "0.4.293")
         assertEquals(R.drawable.ic_stat_toolmap, posted().single().smallIcon.resId)
