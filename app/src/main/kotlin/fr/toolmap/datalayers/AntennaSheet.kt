@@ -13,11 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -43,6 +41,8 @@ import fr.toolmap.map.PANEL_INSET
 import fr.toolmap.settings.SettingsIcons
 import fr.toolmap.tracks.BearingReading
 import fr.toolmap.ui.LocalFormats
+import fr.toolmap.ui.theme.ModalBottomSheet
+import fr.toolmap.ui.theme.PillButton
 import java.time.LocalDate
 
 /** What the sheet of an antenna says (aperçu 06-fiche-antenne), also the description of a waypoint made from it. */
@@ -208,7 +208,7 @@ internal fun AntennaSheetContent(
             Spacer(Modifier.size(4.dp))
             BearingReading(Navigation.guide(from.first, from.second, NavTarget(site.lat, site.lon)))
         }
-        Button(
+        PillButton(
             onClick = onGoTo,
             modifier =
                 Modifier.fillMaxWidth().padding(
