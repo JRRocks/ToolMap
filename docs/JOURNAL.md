@@ -20,6 +20,33 @@
 
 ---
 
+## 2026-12-14 — P41, suite 25 : version d'essai 0.4.1201 sur le téléphone, essais sur l'émulateur, 8e page de choix (Claude, session maître sur le poste)
+
+**Objectif** : mettre la version d'essai entre les mains de l'utilisateur, passer sur l'émulateur chaque étape annoncée prête et renvoyer les défauts à leurs sessions.
+
+**Version d'essai** (session « P41 · Version d'essai pour le téléphone », branche `claude/determined-bell-eysbyw`) :
+- 0.4.1200 (`4dd89d50`, run 652 vert) : les neuf branches réunies ; écran de la carte découpé (« Method too large »), numéro de notification en double (baisse de pression et demi-tour), 13 fenêtres passées dans les enveloppes du mode nuit rouge.
+- 0.4.1201 (`a9d1b8f6`, run 663 vert) : la légende commune (sections « Risque d'avalanche » et « IGN Pentes · bulletin », bandeau caché quand la pastille « Légende » est là), codée dans cette branche à la demande du Master, seule branche où les trois morceaux se rejoignent.
+- APK de debug signé avec la clé de publication : certificat identique à celui de la 0.4.292 (`apksigner verify --print-certs`, empreinte SHA-256 comparée), `fr.toolmap`, versionCode 401201 ; il s'installe par-dessus la version publique.
+- Copiés dans le dossier Drive « APK debug » (`ToolMap-debug-0.4.1200.apk`, puis `-0.4.1201.apk`, SHA-256 identiques à l'original ; arrivée de la 0.4.1200 vue par le connecteur Google Drive). Google Drive pour ordinateur ne tournait pas : lancé avec l'accord de l'utilisateur (« Oui, lance-le »), depuis le terminal du poste.
+
+**Remarques de la réunion transmises** : lignes « Nouveautés » écrites par chaque session dans son rapport (la version d'essai les réunit dans `nouveautes.md`) ; fichier au nom interdit sous Windows retiré par les photos des waypoints (`91f6214`) ; ligne G12 de l'index corrigée par « Sans réseau » (`e7c7880`) ; numéros de notification propres à la sortie (41600 à 41699, `2cc41a74`) et au baromètre (`6b17af4`, 0.4.305).
+
+**Essais sur l'émulateur** (ToolMap_Essai, `-gpu host`, sans fenêtre ; `adb devices` vide après chaque essai) :
+- Mise à jour `327926b2` (0.4.1111) : conforme (notification « prête » avec la montagne, dans la barre d'état, sans surgir ni sonner ; téléchargement et attente avec la flèche d'Android ; trois états de « Mises à jour »). L'aperçu 23 a été redessiné avec la montagne (`682fd47c`).
+- Sortie `661964d1` (0.4.714) : départ nommé conforme (« à « Parking des Granges » » à 74 m du waypoint, « au départ » à 387 m), non-régression conforme ; renvoyés : « vers 16:10, après 16:10 » au passage à « trop tard », note sans altitudes qui disait « départ », bandeau du retour sur deux lignes. Corrigés dans `4c05423c` (0.4.716) sauf le bandeau, posé à l'utilisateur ; nouvel essai en cours.
+- Couches `c4014b05` (0.4.528) : conforme (légende « Pas de carte de l'ARCEP ici » et « Pas encore calculé ici », panneau « Réseau affiché », « Voir », sens interdit, antennes sans données) ; renvoyé : libellé du bouton de l'opérateur gris en graisse normale au lieu de noir demi-gras.
+- Version d'essai 0.4.1201 : conforme (mise à jour par-dessus la 0.4.292 avec waypoint et trace gardés, groupe « Données ouvertes », Réglages ▸ Alertes, mode nuit rouge, légende commune sans clé puis avec le bulletin d'essai de la pente, réponses Pente 24, 27, 28, 29) ; renvoyés : calendrier de « Saison du calque » pas rouge en mode nuit (`DatePickerDialog` hors des enveloppes : version d'essai, et test de garde à étendre par l'interface), « Toute l'année » seule sur une troisième ligne à 320 dp et menu « Ajouter une condition » à 8 dp du bord (pente), étiquettes de la frise illisibles quand on part de nuit, contraste 1,47:1 (sortie, variantes à montrer).
+- Défaut déjà dans la 0.4.292 publique : après un « Aller vers » arrêté, la fiche d'un waypoint garde la distance et le cap du lieu de l'arrêt jusqu'au redémarrage (cause lue dans le code : `GoToController.stop()` garde la dernière position, `MapScreen` prend `navPosition ?: controller.lastPosition()`). Correction posée à l'utilisateur.
+
+**8e page de choix** (page privée de l'utilisateur, même adresse que les pages 5 à 7) : 10 questions, Version d'essai 1 à 4, Demi-tour 21 à 24, Couches 28, Défaut 1 ; recommandation en premier, captures de l'émulateur.
+
+**Non vérifiable sur l'émulateur** : 25 b, 26 a et « hors saison » de la pente (le bulletin d'essai est coupé par l'altitude, et il faut une clé), la phrase sur la vie privée et le veilleur (groupe), les antennes (aucune release ANFR), une vraie mise à jour téléchargée, tout ce qui demande le téléphone.
+
+**Versions** : rien de publié ; la dernière version publique reste 0.4.292.
+
+**Prochaine étape recommandée** : relayer les réponses de la 8e page ; lire l'essai de la sortie `4c05423c` ; à « Refais la version d'essai », la refaire avec les corrections, la passer sur l'émulateur et la copier dans le Drive.
+
 ## 2026-12-14 — P41, suite 24 : réponses de la 7e page, version d'essai pour le téléphone, sessions « A sup » (Claude, session maître sur le poste)
 
 **Objectif** : transmettre les réponses de la 7e page, lancer une version d'essai qui réunit tout P41 pour le téléphone de l'utilisateur, et repérer les sessions qui ne servent plus.
