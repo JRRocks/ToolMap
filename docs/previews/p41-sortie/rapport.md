@@ -1280,3 +1280,89 @@ Réponses de l'utilisateur à la 7e page de choix, transmises par la session ma�
 - La petite courbe de la feuille « Heure de demi-tour » garde « au départ 16:05 », faute de place.
 
 Code prêt pour l'essai : départ nommé et phrase sur la vie privée (661964d1)
+
+### 34. Numéros de notification et « Nouveautés » (2026-12-14)
+
+Demandes de la session maître du 2026-12-14, après la version d'essai 0.4.1200 qui réunit les neuf branches P41.
+
+**1. Numéros de notification.** Avant, l'heure de demi-tour (4302) avait le même numéro que la baisse de pression du baromètre. Les notifications de P41 « sortie » ont maintenant la plage **41600 à 41699**, qu'aucune autre fonction ne prend :
+
+| Notification | Avant | Maintenant |
+|---|---|---|
+| Heure de demi-tour (`AndroidAlertNotifier.TURNAROUND_ID`) | 4302 | **41601** |
+| Ma sortie : rappels, refus du veilleur (`AndroidAlertNotifier.OUTING_ID`) | 4303 | **41602** |
+| Veilleur : sortie reçue (`AndroidWatchPlatform.RECEIVED_ID`) | 4310 | **41610** |
+| Veilleur : heure de retour passée (`RETURN_ID`) | 4311 | **41611** |
+| Veilleur : alarme (`RING_ID`) | 4312 | **41612** |
+
+Les notifications du veilleur portent aussi une étiquette par sortie (`outing-<id>`). La notification de fond « Sortie confiée · retour … » passe par celle de ToolMap (`BackgroundNotification`, 4100), comme l'enregistrement : elle n'a pas de numéro à elle.
+
+**2. Mode nuit rouge.** J'attends les écarts relevés sur l'émulateur par la session maître.
+
+**3. « Nouveautés »** : lignes proposées, au format de `docs/specs/app-update.md` § 3.5 (branche `claude/eager-fermi-sh7zkz`). Le fichier `nouveautes.md` n'est pas créé sur cette branche.
+
+```markdown
+## 2026-12-14
+- 🚶 Les temps de marche suivent votre allure, apprise de vos traces
+- ⏰ Heure de demi-tour avec « Aller vers » : à activer dans Alertes
+- 🔙 « Revenir par le même chemin » dans le menu Position
+- 👥 « Confier ma sortie » : un membre est alerté si vous ne rentrez pas
+```
+
+Choix des émojis :
+- 🚶 traces, liste fermée : l'allure est apprise des traces enregistrées ;
+- 👥 groupes, liste fermée : la sortie se confie à un membre du groupe ;
+- ⏰ et 🔙 : sujets hors de la liste, l'émoji montre ce qui change.
+
+Les quatre émojis sont d'Emoji 1.0 ou plus anciens. Chaque texte fait 70 caractères au plus, sans ponctuation finale.
+
+L'heure de demi-tour est coupée d'office (choix 14 B) : d'où « à activer dans Alertes », c'est-à-dire Réglages ▸ Alertes.
+
+**Vérifié** :
+- `./gradlew check assembleDebug` vert (0.4.715) ;
+- CI 49326570508 (4c05423c, qui contient 2cc41a74 ; le run de 2cc41a74 a été annulé par le push suivant) verte, contrôle sur émulateur compris.
+
+Code prêt pour l'essai : numéros de notification 41601 à 41612 (2cc41a74)
+
+### 35. Après l'essai de 661964d1 sur l'émulateur : « trop tard », note sans altitudes, bande du retour (2026-12-14)
+
+La session maître a essayé 661964d1 (0.4.714) sur l'émulateur du PC.
+- **Conforme** : le départ nommé à 74 m du waypoint, « au départ » partout à 387 m de tout waypoint, et la non-régression.
+- **Relevé** : deux défauts et un écart.
+
+**1. « Trop tard » qui se contredisait (corrigé).**
+- **Le défaut** : au moment où l'état passait à « trop tard », l'arrivée tombait dans la minute de la limite. La notification, envoyée une seule fois, disait « … vers 16:10, après 16:10. ». L'heure s'écrit sans les secondes.
+- **Correction** :
+  - une arrivée dite en retard qui tombe dans la minute de la limite (ou de la nuit, pour « de nuit ») s'écrit à la minute suivante : « vers 16:11, après 16:10 » ;
+  - cela vaut pour la bande, la feuille de départ, la notification et le bandeau « trop tard », et la tête de la feuille ;
+  - une arrivée plus tardive garde son heure ; les textes validés ne changent pas.
+- **Pourquoi l'affichage et pas l'état** : j'ai arrondi l'affichage plutôt que de retarder l'état d'une minute. L'état reste juste à la seconde, et la notification part à temps.
+- **Test** : `TurnaroundTextsTest`, cas « trop tard » 20 s après la limite, qui lit 16:07 et non 16:06.
+
+**2. Bande du retour sur deux lignes avec un nom long (non codé, choix à faire).**
+- « À « Parking des Granges » vers 16:12 · coucher 16:47 » ne tient pas sur une ligne ; l'aperçu 14 en tient une.
+- Variantes rendues avec le vrai code, à côté de l'aperçu 14 : `code/14-variantes-bande.png`.
+
+| Variante | Bande | Pour | Contre |
+|---|---|---|---|
+| A | actuel : le texte passe à la ligne où il peut, « 16:47 » seul en bas | rien à changer | coupure au hasard, l'heure de la limite séparée de son mot |
+| B | nom raccourci par « … » pour tenir sur une ligne : « À « Parking des… » vers 16:12 · coucher 16:47 » | une ligne, comme l'aperçu | le nom tronqué ; la coupe dépend de la largeur de l'écran et de la taille du texte |
+| C | coupure avant « · » : « À « Parking des Granges » vers 16:12 » puis « coucher 16:47 » | nom entier, deux morceaux qui se lisent chacun ; tient avec un grand texte | deux lignes, la bande plus haute que dans l'aperçu |
+| D | « Au départ vers 16:12 · coucher 16:47 » dans la bande seulement ; le nom reste dans la feuille, le bandeau et les notifications | une ligne, comme l'aperçu | le nom manque là où l'on regarde le plus |
+
+Recommandation : **C**. Elle garde le nom entier et coupe à un endroit qui a du sens. Elle tient aussi avec la plus grande taille de texte, où même B passerait sur deux lignes. La coupure ne se ferait que si le texte ne tient pas sur une ligne : sans nom, la bande reste celle de l'aperçu 14.
+
+**3. « départ » qui restait.**
+- **Note sans altitudes (corrigée)** : l'aperçu 07b et la spec disent « Sans les altitudes autour du parking ». La note passe maintenant par le nom du départ : « Sans les altitudes autour de « Parking des Granges », … ». Sans waypoint, elle reste « autour du départ ».
+- **Laissés tels quels** : ce sont des titres qui disent où va le suivi, pas un lieu.
+  - « Retour au départ » (titre de la pastille) : l'aperçu 14, validé, l'écrit ainsi ;
+  - « Vers le départ · 116 m · 2 min » (menu Position) : l'image 11, validée, l'écrit ainsi.
+- **Relu dans les aperçus validés** : chaque « au parking » d'une heure de retour (images 1b, 1c, 3 à 7b, 14 à 14b) passe par le nom, et rien d'autre.
+
+**Vérifié** :
+- `./gradlew check assembleDebug` vert (0.4.716) ;
+- CI 49326570508 (4c05423c) verte, contrôle sur émulateur compris.
+
+Question pour l'utilisateur : la bande du retour, quand le nom du départ la fait passer sur deux lignes : A (laisser couper), B (nom raccourci par « … »), C (coupure avant « · », recommandé) ou D (« Au départ » dans la bande seulement) ?
+
+Code prêt pour l'essai : « trop tard » et note sans altitudes (4c05423c)
