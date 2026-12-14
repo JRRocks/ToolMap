@@ -20,6 +20,18 @@
 
 ---
 
+## 2026-12-14 — Session de codage P41 pente — [P41.1.7] CI de 028e44c : Maven Central refuse Robolectric (HTTP 429)
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : comprendre le run rouge de 028e44c (run 49322368647) et le noter.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** : cause trouvée dans le journal du job. 20 classes de tests Robolectric échouent au téléchargement de `android-all-instrumented` : Maven Central répond HTTP 429, sans cache Robolectric, pendant que sept branches lancent leur CI. Aucune erreur de code (commit de documentation seule, build local vert). Note et piste de correction dans `ci.yml`, hors de cette session, au rapport § 61.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew check assembleDebug` vert en local, `CI=true ./gradlew help` sans erreur de version ; la CI de ce commit refait le run.
+- **Problèmes / dette technique** : cache Robolectric de la CI absent quand plusieurs branches tournent ensemble (à voir par la session principale).
+- **Prochaine étape recommandée** : écarts du mode nuit rouge relevés par la session principale.
+
+---
+
 ## 2026-12-14 — Session de codage P41 pente — [P41.1.7] Retours de la version d'essai 0.4.1200 : légende, Nouveautés
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : suivre les trois points de la session principale sur la version d'essai qui réunit les branches P41.

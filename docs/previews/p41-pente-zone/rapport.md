@@ -2809,5 +2809,13 @@ et « une fois les bulletins activés ».
 
 Aucun code changé dans cette section.
 
+**CI du commit 028e44c (run 49322368647) : rouge sans erreur de code.** 20 classes de tests Robolectric de `:data`
+échouent avant leur premier test. Robolectric télécharge `android-all-instrumented` (15-robolectric-13954326-i7) et
+Maven Central répond « HTTP 429 » (trop de demandes). Le cache Robolectric du run était absent (« Cache not found »),
+et sept branches lançaient leur CI dans les mêmes minutes. Le commit ne change que la documentation, et le build local
+est vert. La correction serait dans `.github/workflows/ci.yml` (cache partagé, ou téléchargement repris après un 429),
+hors des dossiers de cette session : **à voir par la session principale**. Le run suivant (commit de cette note)
+refait la CI.
+
 Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « Pente 22 » à « Pente 31 », retours de
 l'essai de 0.4.434 (commit b0f7076).
