@@ -20,6 +20,28 @@
 
 ---
 
+## 2026-12-14 — P41, suite 23 : contre-essais sur l'émulateur en `-gpu host` (Claude, session maître sur le poste)
+
+**Objectif** : passer sur l'émulateur du poste, sans fenêtre, chaque étape annoncée prête par les sessions de codage, et renvoyer les défauts.
+
+**Rendu des symboles** : avec `-gpu swiftshader_indirect`, MapLibre ne dessine aucun calque de symboles (icônes, étiquettes, flèche de position), même dans la 0.4.292 publique ; `-gpu host` (carte graphique, toujours sans fenêtre) les dessine. `tools/emulator/branch-check.sh` passe à `-gpu host` (0fd07ac0). Les émulateurs de la CI restent en rendu logiciel : leurs captures ne montrent aucun symbole.
+
+**Essais (APK de debug de la CI, `adb devices` vide à la fin de chacun)** :
+- Photos des waypoints : a7e1802 (0.4.916) photos et galerie réparées, cinq écarts renvoyés ; 37f31f9 (0.4.917) les cinq conformes (annuler n'écrit rien dans DCIM/ToolMap, direction effacée par Android traitée comme absente, taille affichée, « Voir sur la carte » visible, cône au-dessus de la fiche).
+- Tuto : e1674ce (0.4.1005) boutons rouges 7 b conformes ; la visite et le guide partagent la bulle ; pas de « Refaire le tour » (refusé par l'utilisateur, réponses 11 a et 16 a).
+- Relief : f6309a0 (0.4.618) repères conformes, deux écarts ; 7b9630a (0.4.619) conforme (degrés 10° à 60°, trait rouge après l'obstacle).
+- Sans réseau : bb055b8 (0.4.817) conforme ; 2fea0d4 (0.4.818) halo à 3 dp, « Choisissez au moins un contact » conforme.
+- Mise à jour : 03192f4 (0.4.1110) regroupement corrigé ; petite icône de 23, 36 et téléchargement encore celle d'Android, renvoyée.
+- Couches : fd782f3c (0.4.518), après la réunion de la brique d'horizon du relief (décision de l'utilisateur du 13/12 « a, reprendre l'outil », faite par la session des couches) : quatre corrections conformes, outil du relief et calques en place ; trois petits points renvoyés. Le relief a ajouté un secteur de rayons demandé par les couches (59acca7).
+
+**Questions posées à l'utilisateur, sans réponse à cette heure** : Waypoints 23 (autorisation `ACCESS_MEDIA_LOCATION`, recommandé : a, ne pas la demander) ; couches, six textes de l'encart de l'itinéraire (`img/questions-textes-itineraire.png` de 67cb98e3, recommandé : a partout).
+
+**Non vérifiable sur l'émulateur** : veilleur (deux téléphones, liste du rapport de la sortie § 32), radios LoRa (matériel), états B et C de « Direction de la photo » (boussole basse, caméra réelle).
+
+**Versions** : rien de publié ; la dernière version publique reste 0.4.292.
+
+**Prochaine étape recommandée** : relayer les réponses de l'utilisateur, essayer la mise à jour (icône) et la pente dès leurs annonces, puis la réunion du secteur chez les couches.
+
 ## 2026-12-08 — Session 128 — [P41] Prochaines fonctions choisies : leur conception commence
 - **Branche / commit** : `conception/groupes-hierarchiques` (`.conception-privee` présent : la CI ne publie rien), commit de cette entrée.
 - **Objectif** : parmi 33 propositions, retenir les fonctions qui viendront dans ToolMap (en tête : la carte selon la pente et le risque d'avalanche du jour, la carte selon la zone ou la saison, le baromètre qui annonce la dégradation du temps) et lancer leur conception ; chaque écran sera montré en aperçu avant d'être codé.
