@@ -104,6 +104,17 @@ class SmsAlertSettingsTest {
     }
 
     @Test
+    fun `recent contacts offered but none ticked keep the switch off, then a tick clears the line`() {
+        val calls = Calls()
+        content(SmsAlertSettings(), calls, recent = listOf(hut))
+        rule.onNode(isToggleable()).performClick()
+        rule.onNodeWithText("Choisissez au moins un contact").assertIsDisplayed()
+        assertTrue(calls.on.isEmpty())
+        rule.onNodeWithText("Gardien du refuge").performClick()
+        assertEquals(listOf("0400000080"), calls.added)
+    }
+
+    @Test
     fun `the chosen contacts are ticked, masked, and the recent ones offered unticked`() {
         val calls = Calls()
         content(SmsAlertSettings(on = true, contacts = listOf(home)), calls, recent = listOf(hut))

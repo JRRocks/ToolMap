@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-14 — Session P41 « sans réseau » (code, suite 12) — [P41.9.5] Test : contacts proposés, aucun coché
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : essai de `2fea0d4` (0.4.818) conforme sur l'émulateur du poste (halo à 3,0 dp de l'anneau, « Choisissez au moins un contact » sans contact) ; le cas « contacts proposés, aucun coché » n'y a pas été essayé.
+- **Copies** : suite de l'entrée précédente (0.4.818 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : test JVM ajouté à `SmsAlertSettingsTest` : avec un destinataire récent proposé et aucun contact coché, l'interrupteur reste éteint et « Choisissez au moins un contact » s'affiche ; cocher le destinataire l'ajoute. Aucun code de l'application changé.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `./gradlew :app:testDebugUnitTest --tests '*SmsAlertSettingsTest*'` vert ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : essai du modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
+
 ## 2026-12-14 — Session P41 « sans réseau » (code, suite 11) — [P41.10.5] Halo plus fin autour des repères numérotés
 - **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
 - **Objectif** : essai de `bb055b8` (0.4.817) par la session maître en `-gpu host` : tout conforme ; détail : le halo des repères numérotés est plus large que sur `a4-4a`.
