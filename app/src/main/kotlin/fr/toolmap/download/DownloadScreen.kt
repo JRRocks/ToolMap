@@ -174,7 +174,7 @@ fun DownloadScreen(
                     zone,
                     sources.filter {
                         it.type != "dem" && it.isSupported && !it.isLocalOnly &&
-                            !it.isDataLayer
+                            !it.isDataLayer && !it.isComputed
                     },
                 )
             }

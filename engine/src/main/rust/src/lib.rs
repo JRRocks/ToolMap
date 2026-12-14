@@ -13,7 +13,9 @@ pub mod coverage;
 pub mod mask;
 pub mod paint;
 pub mod relief;
+pub mod risk;
 pub mod simplify;
+pub mod terrain;
 pub mod tile_png;
 pub mod view;
 
@@ -113,6 +115,20 @@ impl Env {
             ptr::null_mut()
         } else {
             array
+        }
+    }
+
+    /// A new `int[]` holding `values`, or null (an exception is then pending: out of memory).
+    unsafe fn new_ints(self, values: &[i32]) -> jintArray {
+        let Ok(len) = jsize::try_from(values.len()) else { return ptr::null_mut() };
+        let array = jni!(self, NewIntArray, len);
+        if array.is_null() {
+            return ptr::null_mut();
+        }
+        if self.set_ints(array, 0, values) {
+            array
+        } else {
+            ptr::null_mut()
         }
     }
 
@@ -284,6 +300,157 @@ pub unsafe extern "system" fn Java_fr_toolmap_engine_NativeBridge_maskAlphas(
         let bound = |v: jfloat| if v.is_nan() { None } else { Some(v) };
         let heights = mask::elevations(&elevations, dem_size, depth, col, row, size);
         env.new_bytes(&mask::alphas(&heights, size, bound(low), bound(high)))
+    })
+}
+
+/// `TerrainRaster.tileAlphasReference`: the opacity of each pixel of a map tile for an elevation band, slope bounds and
+/// aspects, from the padded elevation tile and its row spans. `low` and `high` are the band in metres, NaN for none;
+/// `limits` holds the tangent and width of the lower and upper slope bounds (NaN for none), tan 22.5° and tan² 5°.
+/// Null when the arguments are refused.
+///
+/// # Safety
+/// Called by the JVM with its own environment and array references.
+#[no_mangle]
+pub unsafe extern "system" fn Java_fr_toolmap_engine_NativeBridge_terrainAlphas(
+    env: *mut JNIEnv,
+    _class: jclass,
+    padded: jfloatArray,
+    dem_size: jint,
+    spans: jfloatArray,
+    depth: jint,
+    col: jint,
+    row: jint,
+    size: jint,
+    low: jfloat,
+    high: jfloat,
+    limits: jfloatArray,
+    aspects: jint,
+) -> jbyteArray {
+    guarded_array(|| {
+        let env = Env(env);
+        let (Ok(dem_size), Ok(size)) = (usize::try_from(dem_size), usize::try_from(size)) else {
+            return ptr::null_mut();
+        };
+        let sides_ok = (1..=mask::MAX_SIDE).contains(&dem_size) && (1..=mask::MAX_SIDE).contains(&size);
+        if !sides_ok
+            || !(0..=mask::MAX_DEPTH).contains(&depth)
+            || !(0..=0xFF).contains(&aspects)
+            || env.len(padded) != Some((dem_size + 2) * (dem_size + 2))
+            || env.len(spans) != Some(dem_size)
+            || env.len(limits) != Some(6)
+        {
+            return ptr::null_mut();
+        }
+        let mut grid = vec![0f32; (dem_size + 2) * (dem_size + 2)];
+        let mut row_spans = vec![0f32; dem_size];
+        let mut values = [0f32; 6];
+        let read = env.get_floats(padded, &mut grid)
+            && env.get_floats(spans, &mut row_spans)
+            && env.get_floats(limits, &mut values);
+        if !read {
+            return ptr::null_mut();
+        }
+        let bound = |v: jfloat| if v.is_nan() { None } else { Some(v) };
+        let l = terrain::Limits {
+            low_tan: values[0],
+            low_width: values[1],
+            high_tan: values[2],
+            high_width: values[3],
+            aspects: aspects as u32,
+            sector_tan: values[4],
+            flat_tan2: values[5],
+        };
+        let out = terrain::tile_alphas(&grid, dem_size, &row_spans, depth, col, row, size, bound(low), bound(high), &l);
+        env.new_bytes(&out)
+    })
+}
+
+/// `RiskRaster.tilePixelsReference`: the colour (ARGB, straight) of each pixel of a map tile of the avalanche risk
+/// layer, from the padded elevation tile and its row spans, the zone of each pixel (`zones`, 0 outside every massif)
+/// and the table of their bulletins (`altitudes`, 16 `levels` and the `exposed` aspects of each zone), the 6
+/// `colors` and 12 `alphas` of the style; `slope` holds the tangent and width of the minimum slope, tan 22.5° and
+/// tan² 5°. Null when the arguments are refused.
+///
+/// # Safety
+/// Called by the JVM with its own environment and array references.
+#[no_mangle]
+pub unsafe extern "system" fn Java_fr_toolmap_engine_NativeBridge_riskPixels(
+    env: *mut JNIEnv,
+    _class: jclass,
+    padded: jfloatArray,
+    dem_size: jint,
+    spans: jfloatArray,
+    depth: jint,
+    col: jint,
+    row: jint,
+    size: jint,
+    zones: jbyteArray,
+    altitudes: jfloatArray,
+    levels: jbyteArray,
+    exposed: jintArray,
+    colors: jintArray,
+    alphas: jfloatArray,
+    slope: jfloatArray,
+) -> jintArray {
+    guarded_array(|| {
+        let env = Env(env);
+        let (Ok(dem_size), Ok(size)) = (usize::try_from(dem_size), usize::try_from(size)) else {
+            return ptr::null_mut();
+        };
+        let sides_ok = (1..=mask::MAX_SIDE).contains(&dem_size) && (1..=mask::MAX_SIDE).contains(&size);
+        let Some(zone_count) = env.len(altitudes) else { return ptr::null_mut() };
+        if !sides_ok
+            || !(0..=mask::MAX_DEPTH).contains(&depth)
+            || env.len(padded) != Some((dem_size + 2) * (dem_size + 2))
+            || env.len(spans) != Some(dem_size)
+            || env.len(zones) != Some(size * size)
+            || zone_count > risk::MAX_ZONES
+            || env.len(levels) != Some(zone_count * risk::PER_ZONE)
+            || env.len(exposed) != Some(zone_count)
+            || env.len(colors) != Some(risk::LEVELS)
+            || env.len(alphas) != Some(2 * risk::LEVELS)
+            || env.len(slope) != Some(4)
+        {
+            return ptr::null_mut();
+        }
+        let mut grid = vec![0f32; (dem_size + 2) * (dem_size + 2)];
+        let mut row_spans = vec![0f32; dem_size];
+        let mut zone_of = vec![0u8; size * size];
+        let mut alts = vec![0f32; zone_count];
+        let mut lv = vec![0u8; zone_count * risk::PER_ZONE];
+        let mut exp = vec![0i32; zone_count];
+        let mut col_rgb = [0i32; risk::LEVELS];
+        let mut alp = [0f32; 2 * risk::LEVELS];
+        let mut values = [0f32; 4];
+        let read = env.get_floats(padded, &mut grid)
+            && env.get_floats(spans, &mut row_spans)
+            && env.get_bytes(zones, 0, &mut zone_of)
+            && env.get_floats(altitudes, &mut alts)
+            && env.get_bytes(levels, 0, &mut lv)
+            && env.get_ints(exposed, 0, &mut exp)
+            && env.get_ints(colors, 0, &mut col_rgb)
+            && env.get_floats(alphas, &mut alp)
+            && env.get_floats(slope, &mut values);
+        if !read {
+            return ptr::null_mut();
+        }
+        let table = risk::Table { altitudes: &alts, levels: &lv, exposed: &exp, colors: &col_rgb, alphas: &alp };
+        if !table.fits(&zone_of) {
+            return ptr::null_mut();
+        }
+        let l = terrain::Limits {
+            low_tan: f32::NAN,
+            low_width: f32::NAN,
+            high_tan: f32::NAN,
+            high_width: f32::NAN,
+            aspects: 0,
+            sector_tan: values[2],
+            flat_tan2: values[3],
+        };
+        let out = risk::tile_pixels(
+            &grid, dem_size, &row_spans, depth, col, row, size, &zone_of, &table, values[0], values[1], &l,
+        );
+        env.new_ints(&out)
     })
 }
 

@@ -59,6 +59,39 @@ internal object NativeBridge {
     ): ByteArray?
 
     @JvmStatic
+    external fun terrainAlphas(
+        padded: FloatArray,
+        demSize: Int,
+        spans: FloatArray,
+        depth: Int,
+        col: Int,
+        row: Int,
+        size: Int,
+        low: Float,
+        high: Float,
+        limits: FloatArray,
+        aspects: Int,
+    ): ByteArray?
+
+    @JvmStatic
+    external fun riskPixels(
+        padded: FloatArray,
+        demSize: Int,
+        spans: FloatArray,
+        depth: Int,
+        col: Int,
+        row: Int,
+        size: Int,
+        zones: ByteArray,
+        altitudes: FloatArray,
+        levels: ByteArray,
+        exposed: IntArray,
+        colors: IntArray,
+        alphas: FloatArray,
+        slope: FloatArray,
+    ): IntArray?
+
+    @JvmStatic
     external fun applyAlphas(
         pixels: IntArray,
         alphas: ByteArray,

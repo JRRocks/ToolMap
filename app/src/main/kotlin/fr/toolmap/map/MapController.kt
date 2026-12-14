@@ -141,6 +141,7 @@ class MapController(
     private var measure: Triple<String, String, String>? = null
     private var grid: Pair<String, String>? = null
     private var watches: String? = null
+    private var riskLabels: String? = null
     private var sketches: String? = null
 
     /** True once the style is loaded and layers can be synchronised. */
@@ -173,6 +174,9 @@ class MapController(
 
     /** Called with the id of the group member whose disc was tapped. */
     var onMemberTap: (Long) -> Unit = {}
+
+    /** A tap on the map that finds no item: the bulletin of the massif under the finger (P41.1.7.5.1). */
+    var onEmptyTap: (lat: Double, lon: Double) -> Unit = { _, _ -> }
 
     /** While set (drawing mode) taps go here, with the latitude and longitude, instead of selecting items. */
     var onDrawTap: ((lat: Double, lon: Double) -> Unit)? = null
@@ -462,6 +466,13 @@ class MapController(
         catchReported("map.overlay.watches") { AlertLayers.show(s, geoJson) }
     }
 
+    /** The numbers of the massifs below the risk layer's pixel zoom (P41.1.7.4.2), as GeoJSON points. */
+    fun showRiskLabels(geoJson: String) {
+        riskLabels = geoJson
+        val s = style ?: return
+        catchReported("map.overlay.risk_labels") { RiskLabelLayers.show(s, geoJson) }
+    }
+
     /** The coordinate grid as GeoJSON lines, and its names as points; applied as soon as the style exists. */
     fun showGrid(
         geoJson: String,
@@ -556,6 +567,11 @@ class MapController(
         m: MapLibreMap,
         s: Style,
     ) {
+        // Below the tracks and the points: the numbers belong to the risk layer.
+        catchReported("map.install.risk_labels") {
+            RiskLabelLayers.install(s, appContext.resources.displayMetrics.density)
+        }
+        riskLabels?.let { RiskLabelLayers.show(s, it) }
         catchReported("map.install.tracks") { TrackOverlay.install(s) }
         TrackOverlay.applyStyle(s, placemarks)
         catchReported("map.install.edit") { EditLayers.install(s) }
@@ -589,6 +605,8 @@ class MapController(
                 return@addOnMapClickListener true
             }
             val ref = itemAt(m, point)
+            // Before onItemTap, which closes the sheet of an item: the callee can tell a tap that only closes it.
+            if (ref == null) onEmptyTap(point.latitude, point.longitude)
             onItemTap(ref)
             if (ref == null) onDataTap(point.latitude, point.longitude)
             ref != null

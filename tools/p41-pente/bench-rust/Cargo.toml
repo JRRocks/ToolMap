@@ -1,0 +1,15 @@
+# P41.1 design prototype (not the engine, docs/specs/slope-zone-maps.md): the per-tile work of the slope and risk
+# layers in Rust, to time it and check that it gives the same bits as ../bench-java/SlopeBench.java. No dependency.
+[package]
+name = "p41-slope-bench"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "slope-bench"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+debug = false

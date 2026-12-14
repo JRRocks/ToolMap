@@ -269,6 +269,10 @@ val cargoBuildHost =
     }
 
 tasks.withType<Test>().configureEach {
+    // Real elevation tiles (fixtures/terrarium) for the parity of the slope masks.
+    val fixturesDir = rootProject.file("fixtures")
+    systemProperty("fixtures.dir", fixturesDir.absolutePath)
+    inputs.dir(fixturesDir).withPropertyName("fixtures").withPathSensitivity(PathSensitivity.RELATIVE)
     val hostDir = cargoBuildHost.flatMap { it.outputDir }
     inputs.dir(hostDir).withPropertyName("nativeEngine").withPathSensitivity(PathSensitivity.RELATIVE)
     val required = engineRequired

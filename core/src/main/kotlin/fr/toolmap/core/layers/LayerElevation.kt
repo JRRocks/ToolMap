@@ -1,7 +1,9 @@
 package fr.toolmap.core.layers
 
 import fr.toolmap.core.datalayer.DataParams
-import fr.toolmap.core.elevation.ElevationMask
+import fr.toolmap.core.terrain.BulletinOpacity
+import fr.toolmap.core.terrain.TerrainMask
+import fr.toolmap.core.zone.ZoneForms
 
 /** A layer's elevation band (P20) as the map draws it. */
 object LayerElevation {
@@ -11,23 +13,50 @@ object LayerElevation {
     /** Highest tile zoom an open zoom range stands for in a mask. */
     private const val MAX_TILE_ZOOM = 30
 
-    /** The mask of [layer]'s tiles, or `null` when they are drawn whole (no elevation band). */
-    fun maskOf(layer: LayerConfig): ElevationMask? {
-        if (!layer.hasElevationRange) return null
+    /**
+     * The mask of [layer]'s tiles, or `null` when they are drawn whole (no elevation band, slope, aspect, snow line of
+     * the bulletin nor opacity set by the bulletin).
+     */
+    fun maskOf(layer: LayerConfig): TerrainMask? {
+        if (!layer.hasTerrainConditions && !layer.bulletinOpacity && layer.displayZone == null) return null
         val whole =
             if (layer.rangeLogic == RangeLogic.OR && layer.hasZoomRange) {
                 (layer.displayMinZoom ?: 0)..(layer.displayMaxZoom ?: MAX_TILE_ZOOM)
             } else {
                 null
             }
-        return ElevationMask(layer.displayMinElevation, layer.displayMaxElevation, whole)
+        return TerrainMask(
+            layer.displayMinElevation,
+            layer.displayMaxElevation,
+            whole,
+            layer.displayMinSlope?.takeIf { it > 0 },
+            layer.displayMaxSlope,
+            if (layer.hasAspects) layer.displayAspects else 0,
+            layer.displaySnowLine,
+            if (layer.bulletinOpacity) bulletinOpacityOf(layer) else null,
+            layer.displayZone?.let {
+                // The URL names a Croquis zone by id and version: its contour must be found again (P41.2).
+                ZoneForms.remember(it)
+                it.ref()
+            },
+        )
     }
 
+    /** « Selon le bulletin »: 75 % and 55 % on the aspects of the bulletin, the layer's own opacity elsewhere. */
+    fun bulletinOpacityOf(layer: LayerConfig): BulletinOpacity =
+        BulletinOpacity(
+            BulletinOpacity.MARKED,
+            BulletinOpacity.OTHER,
+            Math.round(layer.opacity.coerceIn(0f, 1f) * PERCENT),
+        )
+
+    private const val PERCENT = 100
+
     /**
-     * Whether the layer is hidden outside its zoom range: always, except when « OU » joins the range to an elevation
-     * band (the band is then drawn at the other zooms).
+     * Whether the layer is hidden outside its zoom range: always, except when « OU » joins the range to terrain
+     * conditions (they are then drawn at the other zooms).
      */
-    fun limitsZoom(layer: LayerConfig): Boolean = !(layer.hasElevationRange && layer.rangeLogic == RangeLogic.OR)
+    fun limitsZoom(layer: LayerConfig): Boolean = !(layer.hasDisplayConditions && layer.rangeLogic == RangeLogic.OR)
 
     /** True when [layer] is drawn (whole or in its band) at the displayed zoom [displayedZoom]. */
     fun isDrawnAt(
@@ -80,7 +109,7 @@ object StyleSources {
 
     fun id(
         sourceId: String,
-        mask: ElevationMask?,
+        mask: TerrainMask?,
         dataParams: String? = null,
     ): String {
         val query = listOfNotNull(mask?.query(), dataQuery(dataParams)).joinToString("&")
@@ -124,6 +153,12 @@ object StyleSources {
         }
 
     private const val GENERATION = "g"
+
+    /** A layer whose tiles carry their own [query] (the avalanche risk layer, P41.1.7). */
+    fun id(
+        sourceId: String,
+        query: String,
+    ): String = "$sourceId$QUERY$query"
 
     /** The map a style source shows. */
     fun sourceOf(styleId: String): String = styleId.substringBefore(QUERY)

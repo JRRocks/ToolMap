@@ -33,7 +33,7 @@ class MapCatalogTest {
     fun `the shipped maps fall into the OpenStreetMap and IGN groups and the elevation data is hidden`() {
         val groups = MapCatalog.groups(BuiltinSources.load()) { false }
         assertEquals(
-            listOf(GroupKind.OPENSTREETMAP, GroupKind.IGN, GroupKind.MULTI_ZOOM, GroupKind.OTHER),
+            listOf(GroupKind.OPENSTREETMAP, GroupKind.IGN, GroupKind.MULTI_ZOOM, GroupKind.DATA, GroupKind.OTHER),
             groups.map { it.kind },
         )
         // OpenSnowMap is OpenStreetMap data; its pistes overlay comes after the base maps.
@@ -45,9 +45,27 @@ class MapCatalogTest {
         )
         assertEquals(listOf("ign-topo25k"), groups[2].sources.map { it.id })
         assertNull(groups[2].credit)
+        // The avalanche risk layer is drawn on the phone: « Données ouvertes », just before « Autres cartes » (P41.1.7).
+        assertEquals(listOf("bera"), groups[3].sources.map { it.id })
+        assertNull(groups[3].credit)
         // The Yeti winter tracks (Petzl, ENSG) come from neither provider.
-        assertEquals(listOf("TRACESHIVERNALES"), groups[3].sources.map { it.id })
+        assertEquals(listOf("TRACESHIVERNALES"), groups[4].sources.map { it.id })
         assertTrue(groups.flatMap { it.sources }.none { it.id == "terrarium" })
+    }
+
+    @Test
+    fun `the avalanche risk layer is a computed layer with no server, nothing to store or export`() {
+        val risk = BuiltinSources.load().single { it.id == "bera" }
+        assertTrue(risk.isSupported)
+        assertTrue(risk.isLayer)
+        assertTrue(risk.isComputed)
+        assertFalse(risk.isLocalOnly)
+        assertFalse(risk.isMultiZoom)
+        assertEquals(0..20, risk.minZoom..risk.maxZoom)
+        assertTrue(risk.levels.none { it.hasServer })
+        assertNull(fr.toolmap.core.source.TileSetIdentity.of(risk, risk.levels.single()))
+        assertNull(fr.toolmap.core.wizard.SourceDraft.fromSource(risk))
+        assertEquals(GroupKind.DATA, MapCatalog.kindOf(risk) { false })
     }
 
     @Test
@@ -116,6 +134,7 @@ class MapCatalogTest {
                 GroupKind.OPENSTREETMAP to "Cartes OpenStreetMap",
                 GroupKind.IGN to "France · Cartes officielles IGN",
                 GroupKind.MULTI_ZOOM to "Cartes multi-zoom",
+                GroupKind.DATA to "Données ouvertes",
                 GroupKind.OTHER to "Autres cartes",
             )
 

@@ -48,6 +48,11 @@ class BuiltinSourcesTest {
                 }
                 continue
             }
+            if (source.isComputed) {
+                // Drawn on the phone (avalanche risk, P41.1.7): no URL at all, the interceptor draws its tiles.
+                assertTrue(source.levels.none { it.hasServer }, source.id)
+                continue
+            }
             val tile = TileMath.tileAt(preview.lon, preview.lat, z)
             val url = requireNotNull(TileUrlBuilder(source).build(z, tile.x, tile.y)) { source.id }
             assertTrue("{" !in url && "}" !in url, "${source.id}: unresolved placeholder in $url")
@@ -117,12 +122,13 @@ class BuiltinSourcesTest {
                 "OSMSNOWM",
                 "OSMSKIM",
                 "TRACESHIVERNALES",
+                "bera",
                 "terrarium",
             )
         assertEquals(expected, sources.map { it.id }.toSet())
         assertEquals("dem", sources.first { it.id == "terrarium" }.type)
         assertEquals(
-            listOf("ign-pentes", "OSMSKIM", "TRACESHIVERNALES"),
+            listOf("ign-pentes", "OSMSKIM", "TRACESHIVERNALES", "bera"),
             sources.filter { it.isLayer }.map { it.id },
         )
     }

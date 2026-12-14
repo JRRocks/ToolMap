@@ -62,12 +62,14 @@ import fr.toolmap.R
 import fr.toolmap.core.datalayer.DataLayers
 import fr.toolmap.core.datalayer.DataParams
 import fr.toolmap.core.datalayer.DataSet
+import fr.toolmap.core.avalanche.BulletinTargets
+import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.layers.FavoriteChange
 import fr.toolmap.core.layers.FavoriteChanges
 import fr.toolmap.core.layers.Favorites
 import fr.toolmap.core.layers.LayerConfig
-import fr.toolmap.core.layers.LayerElevation
 import fr.toolmap.core.layers.LayerField
+import fr.toolmap.core.layers.LayerSeason
 import fr.toolmap.core.layers.LayerZoom
 import fr.toolmap.core.layers.Workspace
 import fr.toolmap.core.quiet.QuietPractice
@@ -109,6 +111,22 @@ class MapsRootActions(
     val onFavoriteRenamed: (previous: Workspace, name: String) -> Unit = { _, _ -> },
 )
 
+/**
+ * The line « Bulletin du Mont-Blanc » of the sheet of the risk layer (P41.1.7.5.3, aperçu `06-fiche-risque`): the
+ * bulletin of the massif at the centre of the map, which [onClick] opens over the sheet.
+ */
+class RiskSheetLine(
+    val title: String,
+    val subtitle: String,
+    val onClick: () -> Unit,
+)
+
+/** « Pente minimale » of the sheet of the risk layer (P41.1.7.5.4): [degrees] now, [onChange] with OK of its window. */
+class MinSlopeLine(
+    val degrees: Int,
+    val onChange: (Int) -> Unit,
+)
+
 /*
  * « Cartes et calques » since P29.3 (« Strates »), lightened by P34 (style 4 « Fiche du calque », docs/previews/
  * p34-cartes-onglets.html, band 4): the layer stack is the panel itself. The band says what is shown and how many maps
@@ -129,6 +147,11 @@ fun MapsRootPanel(
     currentZoom: Double,
     maxHeight: Dp,
     modifier: Modifier = Modifier,
+    /** The bulletin line of the sheet of the risk layer, when the massif at the centre has a valid bulletin. */
+    riskLine: RiskSheetLine? = null,
+    minSlopeLine: MinSlopeLine? = null,
+    /** « Selon le bulletin » of the sheet of IGN Pentes (P41.1.8.3); null while the bulletins are off. */
+    onBulletinOpacity: ((layerId: String, on: Boolean) -> Unit)? = null,
 ) {
     val favorites by vm.favorites.collectAsStateWithLifecycle()
     val hiddenBuiltins by vm.hiddenBuiltins.collectAsStateWithLifecycle()
@@ -147,7 +170,8 @@ fun MapsRootPanel(
     // The favourite the stack came from, changed since: « Mettre à jour » replaces it (P25.9, variant B).
     val modified = Favorites.modified(favorites, state.favorite, state.stack)
     val changes = remember(modified, state.stack) { modified?.let { FavoriteChanges.of(it, state.stack) }.orEmpty() }
-    val drawn = layers.count { it.visible && it.opacity > 0f && LayerElevation.isDrawnAt(it, currentZoom) }
+    val today = LocalToday.current
+    val drawn = layers.count { it.visible && it.opacity > 0f && LayerSeason.isDrawnAt(it, currentZoom, today) }
     val fade = rememberPanelFade()
     val favoriteName = applied?.name ?: modified?.let { stringResource(R.string.maps_band_modified, it.name) }
     // The layer whose sheet is open (P34); gone from the stack, the list comes back.
@@ -223,6 +247,12 @@ fun MapsRootPanel(
                 vm = vm,
                 currentZoom = currentZoom,
                 fade = fade,
+                riskLine = riskLine?.takeIf { layers[sheet].sourceId == RiskLayer.SOURCE_ID },
+                minSlopeLine = minSlopeLine?.takeIf { layers[sheet].sourceId == RiskLayer.SOURCE_ID },
+                onBulletinOpacity =
+                    onBulletinOpacity
+                        ?.takeIf { layers[sheet].sourceId == BulletinTargets.IGN_SLOPES }
+                        ?.let { change -> { on: Boolean -> change(layers[sheet].id, on) } },
             )
         } else if (offlinePage) {
             val jobs by maps.jobs.collectAsStateWithLifecycle()
@@ -427,6 +457,9 @@ private fun LayerSheetContent(
     vm: MapViewModel,
     currentZoom: Double,
     fade: PanelFade,
+    riskLine: RiskSheetLine?,
+    minSlopeLine: MinSlopeLine?,
+    onBulletinOpacity: ((Boolean) -> Unit)?,
 ) {
     var typing by remember(layer.id) { mutableStateOf(false) }
     var details by remember(layer.id) { mutableStateOf(false) }
@@ -448,6 +481,9 @@ private fun LayerSheetContent(
         onColors = { maps.show(RootView(layer.id, RootPage.COLORS)) },
         onUp = { vm.moveLayerUp(layer.id) },
         onDown = { vm.moveLayerDown(layer.id) },
+        riskLine = riskLine,
+        minSlopeLine = minSlopeLine,
+        onBulletinOpacity = onBulletinOpacity,
         more =
             MoreActions(
                 forced = isForced,

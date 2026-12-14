@@ -83,6 +83,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.toolmap.R
+import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.maps.CatalogEntry
 import fr.toolmap.core.maps.GroupKind
 import fr.toolmap.core.maps.MapCatalog
@@ -121,6 +122,8 @@ class AvailableMapsActions(
     val onSaveZone: (sourceId: String) -> Unit = {},
     /** A new map of the kind chosen in the sheet « Ajouter une carte » (P29.6): the wizard starts at its address. */
     val onNewMap: (WizardKind) -> Unit = {},
+    /** The risk layer is being turned on (P41.1.7.5.5): true when the window of its first activation opens instead. */
+    val onShowRisk: () -> Boolean = { false },
 )
 
 /** `.aqx` files have no registered type: the picker is asked for plain bytes, as in the wizard. */
@@ -376,10 +379,12 @@ private fun AvailableMapsContent(
                                                 asBase && source.id == bottomBase -> Unit
                                                 asBase -> showWithUndo(source)
                                                 displayed -> vm.hideSource(source.id)
+                                                source.id == RiskLayer.SOURCE_ID && actions.onShowRisk() -> Unit
                                                 else -> showWithUndo(source)
                                             }
                                         },
-                                        onAddLayer = {
+                                        onAddLayer = add@{
+                                            if (source.id == RiskLayer.SOURCE_ID && actions.onShowRisk()) return@add
                                             vm.addLayer(source.id)
                                             scope.launch {
                                                 snackbar.showSnackbar(
@@ -695,17 +700,23 @@ private fun GroupHeader(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            // « Données ouvertes » names its sources, then who draws them (P41.12, aperçu 02).
-            val credit =
-                if (group.kind ==
-                    GroupKind.DATA
-                ) {
-                    stringResource(R.string.am_group_data_credit)
-                } else {
-                    group.credit
-                }
-            credit?.let {
+            group.credit?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = muted)
+            }
+            if (group.kind == GroupKind.DATA) {
+                // Where the data comes from, then who draws it (P41, Q21 A of the layers): no size, nothing is stored.
+                // One group for the data layers (P41.12, aperçu 02) and the maps computed on the phone (P41.1.7), as
+                // the slope's preview Q20 A shows it: its two lines name the sources of both (P41 test version).
+                Text(
+                    stringResource(R.string.am_group_open_data_credit),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = muted,
+                )
+                Text(
+                    stringResource(R.string.am_group_open_data_drawn),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = muted,
+                )
             }
         }
         if (bytes > 0) {
@@ -834,7 +845,14 @@ private fun MapRow(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (!hidden && stored != null && stored.first > 0) {
+                if (!hidden && source.isComputed) {
+                    // In place of the stored size, which a layer drawn on the phone does not have (spec P41, § 5.6).
+                    Text(
+                        stringResource(R.string.am_computed),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else if (!hidden && stored != null && stored.first > 0) {
                     Text(
                         stringResource(R.string.am_stored, formatBytes(stored.second)),
                         style = MaterialTheme.typography.bodySmall,
@@ -930,7 +948,7 @@ private fun RowMenu(
                         action = actions.onEdit,
                     )
                 }
-                if (supported) {
+                if (supported && !source.isComputed) {
                     item(
                         R.string.am_derive_multizoom,
                         icon = SettingsIcons.StackedChart,
@@ -939,10 +957,11 @@ private fun RowMenu(
                 }
             }
             // F4: the zone, the stored tiles and the file of this map.
-            // A data layer is not downloaded as tiles: its data goes with the zones (P41.12.6).
-            val canSave = supported && !source.isLocalOnly && !source.isDataLayer
-            val storedTiles = stored?.takeIf { it.first > 0 && !source.isMultiZoom }?.first
-            val canExport = !source.isMultiZoom && !source.isLocalOnly && !source.isDataLayer
+            // A data layer is not downloaded as tiles: its data goes with the zones (P41.12.6). A layer drawn on the
+            // phone has nothing to save, store or export (P41.1.7).
+            val canSave = supported && !source.isLocalOnly && !source.isDataLayer && !source.isComputed
+            val storedTiles = stored?.takeIf { it.first > 0 && !source.isMultiZoom && !source.isComputed }?.first
+            val canExport = !source.isMultiZoom && !source.isLocalOnly && !source.isDataLayer && !source.isComputed
             if (canSave || storedTiles != null || canExport) {
                 HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                 if (canSave) {

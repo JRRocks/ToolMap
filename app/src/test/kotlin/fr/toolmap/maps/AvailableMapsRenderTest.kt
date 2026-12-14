@@ -6,11 +6,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import fr.toolmap.core.source.ZoomBand
 import fr.toolmap.data.storage.StorageManager
 import fr.toolmap.data.tiles.MbTilesStore
@@ -68,6 +71,15 @@ class AvailableMapsRenderTest {
     @Test
     fun layersDay() = renderAvailable(night = false, "layers-day", segment = "Calques")
 
+    /** The group « Données ouvertes » and the avalanche risk layer (P41.1.7.3.2), for page 16 of the P41 previews. */
+    @Test
+    fun openDataDay() =
+        renderAvailable(night = false, "open-data-day", segment = "Calques", scrollTo = "Risque d'avalanche")
+
+    @Test
+    fun openDataNight() =
+        renderAvailable(night = true, "open-data-night", segment = "Calques", scrollTo = "Risque d'avalanche")
+
     @Test
     fun addSheetDay() = renderAvailable(night = false, "add-day", tap = "Ajouter une carte")
 
@@ -100,6 +112,7 @@ class AvailableMapsRenderTest {
         name: String,
         segment: String? = null,
         tap: String? = null,
+        scrollTo: String? = null,
     ) {
         val out = folder()
         rule.setContent {
@@ -113,6 +126,7 @@ class AvailableMapsRenderTest {
         }
         segment?.let { rule.onNodeWithText(it).performClick() }
         tap?.let { rule.onNodeWithText(it, useUnmergedTree = true).performClick() }
+        scrollTo?.let { rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(it)) }
         rule.waitForIdle()
         save(out, name)
     }

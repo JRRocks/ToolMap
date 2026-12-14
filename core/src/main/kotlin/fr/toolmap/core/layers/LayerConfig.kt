@@ -1,5 +1,6 @@
 package fr.toolmap.core.layers
 
+import fr.toolmap.core.zone.ZoneCondition
 import kotlinx.serialization.Serializable
 import kotlin.math.cos
 import kotlin.math.sin
@@ -10,7 +11,9 @@ import kotlin.math.sqrt
  * [displayMinZoom] / [displayMaxZoom] (inclusive, in tile zoom, `null` = unbounded) are the per-layer
  * display range of feature N3 (phase P3). [displayMinElevation] / [displayMaxElevation] (inclusive, metres, `null` =
  * unbounded) are the elevation band the layer is drawn in (P20); [rangeLogic] says how the two combine when both are
- * set. [hue] turns the colours round the colour wheel (P26.6).
+ * set. [hue] turns the colours round the colour wheel (P26.6). [displayMinSlope] / [displayMaxSlope] (inclusive, whole
+ * degrees 0 to 60, `null` = unbounded) are its slope band and [displayAspects] the slopes it is drawn on (8 bits, N = 1 …
+ * NW = 128, 0 = all) (P41.1).
  */
 @Serializable
 data class LayerConfig(
@@ -44,6 +47,20 @@ data class LayerConfig(
      * its data set; always `null` for a map ([fr.toolmap.core.datalayer.DataParams]).
      */
     val dataParams: String? = null,
+    val displayMinSlope: Int? = null,
+    val displayMaxSlope: Int? = null,
+    val displayAspects: Int = 0,
+    /**
+     * « Neige du bulletin » (P41.1.8, spec § 5.9): the lower elevation bound is the snow line of the bulletin of the
+     * day, north and south; [displayMinElevation] is the fallback without a valid bulletin.
+     */
+    val displaySnowLine: Boolean = false,
+    /** « Selon le bulletin » (P41.1.8, spec § 5.9): the bulletin sets the layer's opacity on the aspects it marks. */
+    val bulletinOpacity: Boolean = false,
+    /** The zone the layer is drawn in or out of (P41.2, spec § 6): countries, massifs or a Croquis zone. */
+    val displayZone: ZoneCondition? = null,
+    /** The days of the year the layer is drawn on (P41.2.4, spec § 7), `null` = all year. */
+    val displaySeason: Season? = null,
 ) {
     /** True when a color adjustment differs from the neutral value. */
     val hasAdjustments: Boolean
@@ -53,16 +70,35 @@ data class LayerConfig(
 
     val hasElevationRange: Boolean get() = displayMinElevation != null || displayMaxElevation != null
 
+    /** A slope band: a lower bound of 0° keeps every pixel and is none. */
+    val hasSlopeRange: Boolean get() = (displayMinSlope ?: 0) > 0 || displayMaxSlope != null
+
+    /** Some aspects but not all eight. */
+    val hasAspects: Boolean get() = displayAspects and ALL_ASPECTS != 0 && displayAspects and ALL_ASPECTS != ALL_ASPECTS
+
+    /** True when a terrain condition (elevation, slope or aspect) clears some of the layer's pixels. */
+    val hasTerrainConditions: Boolean get() = hasElevationRange || hasSlopeRange || hasAspects || displaySnowLine
+
+    /**
+     * True when a condition besides the zoom range is set: a terrain condition, a zone or a season (P41.2), joined by
+     * ET / OU.
+     */
+    val hasDisplayConditions: Boolean get() = hasTerrainConditions || displayZone != null || displaySeason != null
+
+    /** True when the bulletins change the layer's tiles (P41.1.8): new bulletins, new tiles. */
+    val followsBulletin: Boolean get() = displaySnowLine || bulletinOpacity
+
     /** True when the layer's tiles are drawn with the ones under it: a blend mode or a tint (P26). */
     val isBlended: Boolean get() = blend != BlendMode.NORMAL || (tint != null && tintStrength > 0f)
 
     companion object {
         const val DEFAULT_TINT_STRENGTH = 0.5f
+        private const val ALL_ASPECTS = 0xFF
     }
 }
 
 /**
- * How a layer's zoom range and elevation band combine when both are set (P20): [AND] draws it where both hold (the
+ * How a layer's zoom range and its terrain conditions (elevation band, slopes, aspects) combine when both are set (P20): [AND] draws it where both hold (the
  * band, at the zooms of the range), [OR] where either holds (whole at the zooms of the range, the band elsewhere).
  */
 @Serializable

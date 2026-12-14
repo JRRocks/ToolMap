@@ -160,6 +160,17 @@
     <zoom-levels z="17-18"><server>toolmap-map:ign-maps?z=16</server></zoom-levels>
   </source>
 
+  <!-- Avalanche risk (P41.1.7, ToolMap extension): no server, its tiles are drawn on the phone by the tile interceptor
+       from the elevations, the massif outlines (EAWS) and the kept bulletins (Météo-France). Nothing to download. -->
+  <source id="bera" type="avalanche" layer="true" opacity="100">
+    <name>Risque d'avalanche</name>
+    <copyright>Météo-France, EAWS, Mapzen</copyright>
+    <data-source>https://portail-api.meteofrance.fr</data-source>
+    <region>FR</region>
+    <preview-location>6.87,45.92,13</preview-location>
+    <zoom-levels z="0-20"><server>toolmap-computed:bera</server></zoom-levels>
+  </source>
+
   <!-- Elevation data (Terrarium encoding), used later by hillshade and profiles; hidden from the map picker. -->
   <source id="terrarium" type="dem">
     <name>Terrarium (altitudes)</name>

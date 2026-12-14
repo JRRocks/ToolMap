@@ -56,17 +56,20 @@ import fr.toolmap.ui.theme.toolMap
 fun ValuePill(
     text: String,
     label: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     small: Boolean = false,
 ) {
     val accent = MaterialTheme.toolMap.accent
-    val description = stringResource(R.string.value_edit_desc, label, text)
+    // Without [onClick] the pill only names a value set elsewhere (the aspects, by the rose: « Pente 22 », answer a):
+    // no pencil, nothing to touch.
+    val description =
+        stringResource(if (onClick == null) R.string.value_desc else R.string.value_edit_desc, label, text)
     Row(
         modifier
             .minimumInteractiveComponentSize()
             .border(BorderStroke(1.dp, accent), RoundedCornerShape(50))
-            .clickable(role = Role.Button, onClick = onClick)
+            .then(if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick))
             .semantics(mergeDescendants = true) { contentDescription = description }
             .padding(horizontal = if (small) 8.dp else 10.dp, vertical = if (small) 1.dp else 3.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -79,19 +82,22 @@ fun ValuePill(
             style = if (small) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium,
             maxLines = 1,
         )
-        Icon(
-            Icons.Filled.Edit,
-            contentDescription = null,
-            tint = accent,
-            modifier = Modifier.size(if (small) 12.dp else 14.dp),
-        )
+        if (onClick != null) {
+            Icon(
+                Icons.Filled.Edit,
+                contentDescription = null,
+                tint = accent,
+                modifier = Modifier.size(if (small) 12.dp else 14.dp),
+            )
+        }
     }
 }
 
 /**
  * One field of a [ValueDialog] ([label] `null` when the title already names it): [min]..[max] in the field's base
  * unit (seconds for a duration), [initial] `null` for an empty field. [optional] lets it stay empty (« sans limite »);
- * [timeUnit] shows the s / min / h choice under it.
+ * [timeUnit] shows the s / min / h choice under it. [limitsUnit] is a unit written against the limits under the field
+ * only (« 0 à 60° »), for a field without [suffix].
  */
 class EntryField(
     val label: String?,
@@ -101,6 +107,7 @@ class EntryField(
     val suffix: String? = null,
     val optional: Boolean = false,
     val timeUnit: ValueEntry.TimeUnit? = null,
+    val limitsUnit: String? = null,
 )
 
 /**
@@ -249,7 +256,7 @@ private fun limitsText(
         if (unit != null) {
             stringResource(R.string.value_limits, durationText(field.min), durationText(field.max))
         } else {
-            val suffix = field.suffix?.let { " $it" }.orEmpty()
+            val suffix = field.suffix?.let { " $it" } ?: field.limitsUnit.orEmpty()
             stringResource(R.string.value_limits, numberText(field.min), numberText(field.max) + suffix)
         }
     return when (result) {

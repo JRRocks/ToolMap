@@ -4,10 +4,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.toolmap.core.avalanche.KeyCheck
 import fr.toolmap.core.settings.AppSettings
+import fr.toolmap.data.avalanche.BraClient
 import fr.toolmap.data.settings.SettingsStore
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /** The settings and the way to change them; the store saves and publishes every change. */
@@ -16,6 +20,7 @@ class SettingsViewModel
     @Inject
     constructor(
         private val store: SettingsStore,
+        private val bra: BraClient,
     ) : ViewModel() {
         val settings: StateFlow<AppSettings> = store.settings
 
@@ -25,14 +30,65 @@ class SettingsViewModel
          */
         var category by mutableStateOf<SettingsCategory?>(null)
 
+        /**
+         * True when [category] was opened from the map (« Afficher » of a layer that needs the key, P41.1.5): one Back
+         * then goes back to where it was opened, not to the list of the categories.
+         */
+        var direct by mutableStateOf(false)
+
         /** What is typed in « Rechercher un réglage ». */
         var query by mutableStateOf("")
+
+        /** True while « Vérifier » waits for Météo-France (P41.1.5): the button is then disabled. */
+        var checkingKey by mutableStateOf(false)
+            private set
 
         fun update(transform: (AppSettings) -> AppSettings) = store.update(transform)
 
         /** The list of the categories, with no search: where « Réglages… » of the menu opens. */
         fun openList() {
             category = null
+            direct = false
             query = ""
+        }
+
+        /** The page of [category], with no search: where « Afficher » of a layer that needs the key leads (P41.1.5). */
+        fun open(category: SettingsCategory) {
+            query = ""
+            this.category = category
+            direct = true
+        }
+
+        /** The Météo-France key, as typed or pasted (spaces and line breaks of a paste dropped). */
+        fun setAvalancheKey(key: String) {
+            val clean = key.filterNot { it.isWhitespace() }
+            update { it.copy(avalanche = it.avalanche.withKey(clean)) }
+        }
+
+        /**
+         * « Vérifier »: asks Météo-France about the key and keeps its answer with the time. No answer about the key (no
+         * network, server down) leaves the last one shown; the client logged why.
+         */
+        fun checkAvalancheKey(now: () -> Long = System::currentTimeMillis) {
+            val key = settings.value.avalanche.apiKey
+            if (checkingKey || key.isEmpty()) return
+            checkingKey = true
+            viewModelScope.launch {
+                try {
+                    val status = bra.checkKey(key) ?: return@launch
+                    // The key may have changed while waiting: the answer belongs to the key that was sent.
+                    update {
+                        if (it.avalanche.apiKey !=
+                            key
+                        ) {
+                            it
+                        } else {
+                            it.copy(avalanche = it.avalanche.copy(keyCheck = KeyCheck(status, now())))
+                        }
+                    }
+                } finally {
+                    checkingKey = false
+                }
+            }
         }
     }

@@ -62,6 +62,7 @@ enum class SettingsCategory(
     POSITIONING(R.string.settings_section_positioning, R.string.settings_tab_positioning),
     RECORDER(R.string.settings_section_recorder, R.string.settings_tab_recorder),
     ALERTS(R.string.settings_alerts, R.string.settings_tab_alerts),
+    AVALANCHE(R.string.settings_avalanche, R.string.settings_tab_avalanche),
     DATA(R.string.settings_section_data, R.string.settings_tab_data),
     ;
 
@@ -77,6 +78,7 @@ enum class SettingsCategory(
                 POSITIONING -> SettingsIcons.MyLocation
                 RECORDER -> SettingsIcons.DirectionsRun
                 ALERTS -> SettingsIcons.NotificationsActive
+                AVALANCHE -> SettingsIcons.Warning
                 DATA -> SettingsIcons.Storage
             }
 }
@@ -115,6 +117,7 @@ internal fun categoryEntries(
         SettingsCategory.POSITIONING -> positionEntries(settings, vm)
         SettingsCategory.RECORDER -> recorderEntries(settings, vm)
         SettingsCategory.ALERTS -> alertEntries(settings, vm)
+        SettingsCategory.AVALANCHE -> avalancheEntries(settings, vm)
         SettingsCategory.DATA -> dataEntries(links)
     }
 

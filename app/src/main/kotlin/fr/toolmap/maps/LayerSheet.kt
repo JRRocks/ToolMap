@@ -14,6 +14,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -36,9 +37,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.toolmap.R
+import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.layers.LayerConfig
-import fr.toolmap.core.layers.LayerElevation
+import fr.toolmap.core.layers.LayerSeason
 import fr.toolmap.core.layers.LayerZoom
+import fr.toolmap.core.layers.RangeLogic
 import fr.toolmap.map.MenuRow
 import fr.toolmap.map.PanelBand
 import fr.toolmap.map.PanelChevron
@@ -115,10 +118,28 @@ internal fun LayerSheet(
     more: MoreActions,
     /** The line of a data layer's own settings (« Zones affichées »), above the conditions (spec § 3.1). */
     dataRow: (@Composable () -> Unit)? = null,
+    /** « Bulletin du Mont-Blanc », on the sheet of the risk layer only (P41.1.7.5.3). */
+    riskLine: RiskSheetLine? = null,
+    /** « Pente minimale », on the sheet of the risk layer only (P41.1.7.5.4). */
+    minSlopeLine: MinSlopeLine? = null,
+    /** « Selon le bulletin », on the sheet of IGN Pentes while the bulletins are on (P41.1.8.3). */
+    onBulletinOpacity: ((Boolean) -> Unit)? = null,
 ) {
     val rest = Modifier.alpha(fade.shown)
     StateBlock(layer, name, thumbnails, currentZoom, onVisible, rest)
     HorizontalDivider(rest, color = MaterialTheme.colorScheme.outlineVariant)
+    if (riskLine != null) {
+        Column(rest) {
+            MenuRow(
+                label = riskLine.title,
+                icon = Icons.Filled.Warning,
+                subtitle = riskLine.subtitle,
+                trailing = { PanelChevron() },
+                onClick = riskLine.onClick,
+            )
+            RowDivider()
+        }
+    }
     Box(Modifier.padding(vertical = 6.dp)) {
         AdjustSlider(
             key = "opacity",
@@ -138,10 +159,24 @@ internal fun LayerSheet(
             dataRow()
             RowDivider()
         }
+        if (onBulletinOpacity != null) {
+            // Under the opacity it changes (aperçu `15-fiche`): 75 % or 55 % on the aspects of the bulletin, the
+            // layer's own opacity elsewhere.
+            MenuRow(
+                label = stringResource(R.string.maps_follow_bulletin),
+                icon = Icons.Filled.Warning,
+                subtitle = stringResource(R.string.maps_follow_bulletin_sub, percentOf(layer.opacity)),
+                switchOn = layer.bulletinOpacity,
+                switchEnd = 8.dp,
+                onClick = { onBulletinOpacity(!layer.bulletinOpacity) },
+            )
+            RowDivider()
+        }
         MenuRow(
             label = stringResource(R.string.maps_layer_conditions),
             icon = MapsIcons.Tune,
             subtitle = conditionsSummary(layer),
+            subtitleOneLine = true,
             trailing = { PanelChevron() },
             onClick = onConditions,
         )
@@ -149,11 +184,32 @@ internal fun LayerSheet(
         MenuRow(
             label = stringResource(R.string.maps_cmd_colors),
             icon = SettingsIcons.Palette,
-            subtitle = colorsSummary(layer),
+            subtitle = if (layer.sourceId == RiskLayer.SOURCE_ID) riskColorsSummary(layer) else colorsSummary(layer),
             trailing = { PanelChevron() },
             onClick = onColors,
         )
         RowDivider()
+        if (minSlopeLine != null) {
+            var choosing by remember { mutableStateOf(false) }
+            MenuRow(
+                label = stringResource(R.string.maps_min_slope),
+                icon = SettingsIcons.Terrain,
+                subtitle = stringResource(R.string.maps_min_slope_sub, minSlopeLine.degrees),
+                trailing = { PanelChevron() },
+                onClick = { choosing = true },
+            )
+            RowDivider()
+            if (choosing) {
+                MinSlopeDialog(
+                    degrees = minSlopeLine.degrees,
+                    onDone = {
+                        choosing = false
+                        minSlopeLine.onChange(it)
+                    },
+                    onDismiss = { choosing = false },
+                )
+            }
+        }
         OrderRow(rank, count, onUp, onDown)
         RowDivider()
         MoreRow(more)
@@ -242,10 +298,12 @@ private fun StateBlock(
     modifier: Modifier,
 ) {
     val zoom = LayerZoom.shownZoom(currentZoom)
+    val today = LocalToday.current
     val title =
         when {
             !layer.visible -> stringResource(R.string.maps_sheet_hidden)
-            LayerElevation.isDrawnAt(layer, currentZoom) -> stringResource(R.string.maps_sheet_active, zoom)
+            LayerSeason.isDrawnAt(layer, currentZoom, today) -> stringResource(R.string.maps_sheet_active, zoom)
+            LayerSeason.hidden(layer, today) -> stringResource(R.string.maps_sheet_inactive_season)
             else -> stringResource(R.string.maps_sheet_inactive, zoom)
         }
     val subtitle =
@@ -318,11 +376,19 @@ internal fun RowDivider() {
 private fun rankText(rank: Int): String =
     if (rank == 1) stringResource(R.string.maps_rank_first) else stringResource(R.string.maps_rank, rank)
 
-/** « À partir du zoom 13 · toutes altitudes », « Au-dessus de 1500 m · zooms 8 à 16 ». */
+/**
+ * « À partir du zoom 13 · toutes altitudes », « Au-dessus de 1500 m · zooms 8 à 16 », « À partir du zoom 13 · pentes
+ * dès 35° · NW à E » (P41.1: without an elevation band, the zoom range first, in the order of the panel).
+ */
 @Composable
 internal fun conditionsSummary(layer: LayerConfig): String {
     val band = conditionsLineText(layer)
     return when {
+        band != null && !layer.hasElevationRange && layer.rangeLogic == RangeLogic.AND -> {
+            zoomSummary(layer.displayMinZoom, layer.displayMaxZoom) + " · " +
+                (terrainLineText(layer, capitalize = false) ?: "")
+        }
+
         band == null -> {
             zoomSummary(layer.displayMinZoom, layer.displayMaxZoom) + " · " +
                 stringResource(R.string.maps_cond_any_altitude)
@@ -336,6 +402,19 @@ internal fun conditionsSummary(layer: LayerConfig): String {
             "$band · " + zoomLineText(null, null)
         }
     }
+}
+
+/** « Échelle chaude, sans vert · normal »: the colours of the risk layer, its scale first (aperçu `06-fiche-risque`). */
+@Composable
+private fun riskColorsSummary(layer: LayerConfig): String {
+    val adjusted = layer.contrast != 0f || layer.brightness != 0f || layer.saturation != 0f || layer.hue != 0f
+    return listOfNotNull(
+        stringResource(R.string.maps_risk_scale),
+        stringResource(layer.blend.label()).lowercase(),
+        stringResource(R.string.maps_layer_tinted).takeIf { layer.tint != null },
+        stringResource(R.string.maps_colors_inverted).takeIf { layer.inverted },
+        stringResource(R.string.maps_colors_adjusted).takeIf { adjusted },
+    ).joinToString(" · ")
 }
 
 /** « Normal · couleurs d'origine », « Produit · teinté · couleurs retouchées ». */

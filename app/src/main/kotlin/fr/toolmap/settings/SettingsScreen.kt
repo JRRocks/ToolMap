@@ -74,7 +74,7 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 /**
- * The settings (P29.9, « Loupe »). The list opens with « Rechercher un réglage » over the nine categories: what is
+ * The settings (P29.9, « Loupe »). The list opens with « Rechercher un réglage » over the ten categories: what is
  * typed shows the matching categories and the settings themselves, usable there, the category at the start of their
  * second line and the words found in bold. A category opens on a page whose tabs, in the band of the bar, lead to the
  * neighbouring categories; the loupe of the bar goes back to the search. Every change is saved at once; « Rétablir les
@@ -104,6 +104,7 @@ fun SettingsScreen(
 
     fun back() {
         when {
+            vm.category != null && vm.direct -> onBack()
             vm.category != null -> vm.category = null
             vm.query.isNotEmpty() -> vm.query = ""
             else -> onBack()
@@ -112,7 +113,7 @@ fun SettingsScreen(
 
     fun reset() {
         val before = settings
-        vm.update { AppSettings() }
+        vm.update { it.defaults() }
         scope.launch {
             val answer =
                 snackbar.showSnackbar(
@@ -138,6 +139,7 @@ fun SettingsScreen(
                             IconButton(
                                 onClick = {
                                     vm.category = null
+                                    vm.direct = false
                                     focusSearch = true
                                 },
                             ) {
@@ -187,7 +189,7 @@ private fun MoreMenu(onReset: () -> Unit) {
 }
 
 /**
- * The tabs of the pages, in the band of the bar: the short names of the nine categories, scrolled so that the one open
+ * The tabs of the pages, in the band of the bar: the short names of the ten categories, scrolled so that the one open
  * is in view. No swipe between the pages: it would fight the sliders.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -249,7 +251,7 @@ private fun CategoryPage(
     }
 }
 
-/** The list: the search field, then the nine categories, or what the search found. */
+/** The list: the search field, then the ten categories, or what the search found. */
 @Composable
 private fun ListPage(
     padding: PaddingValues,

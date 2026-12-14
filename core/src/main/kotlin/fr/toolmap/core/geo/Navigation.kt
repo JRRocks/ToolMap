@@ -22,7 +22,8 @@ object Navigation {
     /** Arrival radius: closer than this and the target counts as reached. */
     const val ARRIVED_METERS = 15.0
 
-    private val POINTS = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
+    /** The 8 compass points, N first, clockwise: the letters of the cap and of the slope aspects (P41.1, Q14). */
+    val POINTS = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
 
     fun guide(
         fromLat: Double,

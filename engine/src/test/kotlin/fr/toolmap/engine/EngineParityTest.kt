@@ -3,7 +3,6 @@ package fr.toolmap.engine
 import fr.toolmap.core.compute.Compute
 import fr.toolmap.core.datalayer.NetworkParams.Operator
 import fr.toolmap.core.elevation.DemWindow
-import fr.toolmap.core.elevation.ElevationMask
 import fr.toolmap.core.elevation.MaskRaster
 import fr.toolmap.core.elevation.PngDecoder
 import fr.toolmap.core.layers.Blend
@@ -19,6 +18,7 @@ import fr.toolmap.core.relief.ReliefGrid
 import fr.toolmap.core.relief.ReliefSampler
 import fr.toolmap.core.relief.ShadowSweep
 import fr.toolmap.core.relief.Viewshed
+import fr.toolmap.core.terrain.TerrainMask
 import fr.toolmap.core.track.PathSimplifier
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -150,11 +150,11 @@ class EngineParityTest {
         val dem = dem()
         val masks =
             listOf(
-                ElevationMask(1500, null),
-                ElevationMask(null, 1200),
-                ElevationMask(1000, 1600),
-                ElevationMask(-50, 9000),
-                ElevationMask(1500, 1500),
+                TerrainMask(1500, null),
+                TerrainMask(null, 1200),
+                TerrainMask(1000, 1600),
+                TerrainMask(-50, 9000),
+                TerrainMask(1500, 1500),
             )
         // A tile as fine as the elevations, finer ones (a part of the elevation tile), and other tile sizes.
         val cases =

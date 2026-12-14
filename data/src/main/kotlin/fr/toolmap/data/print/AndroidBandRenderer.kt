@@ -9,22 +9,25 @@ import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.graphics.Rect
 import fr.toolmap.core.elevation.DemWindow
-import fr.toolmap.core.elevation.ElevationMask
-import fr.toolmap.core.elevation.MaskRaster
 import fr.toolmap.core.layers.Blend
 import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.RasterAdjust
 import fr.toolmap.core.pdf.PdfImage
 import fr.toolmap.core.print.Band
 import fr.toolmap.core.print.BandRenderer
+import fr.toolmap.core.print.PrintBand
 import fr.toolmap.core.print.PrintLayer
 import fr.toolmap.core.print.PrintPagePlan
 import fr.toolmap.core.print.RenderedBand
 import fr.toolmap.core.print.TilePlacement
+import fr.toolmap.core.terrain.TerrainMask
+import fr.toolmap.core.terrain.TerrainRaster
 import fr.toolmap.core.tiles.TileId
 import fr.toolmap.data.download.BulkPolicy
 import fr.toolmap.data.tiles.BitmapElevationMasker
+import fr.toolmap.data.tiles.DemGrid
 import fr.toolmap.data.tiles.ElevationMasker
+import fr.toolmap.data.tiles.TerrainGrid
 import java.io.ByteArrayOutputStream
 import java.io.Closeable
 import java.util.concurrent.Callable
@@ -159,24 +162,37 @@ class AndroidBandRenderer(
     ): TileFetch {
         val band = layer.band ?: return fetcher.fetch(layer.source, tile)
         val window = DemWindow.of(tile.z, tile.x, tile.y)
-        val dem =
-            masker.dem("${window.demZ}/${window.demX}/${window.demY}") {
-                (fetcher.fetch(band.dem, TileId(window.demZ, window.demX, window.demY)) as? TileFetch.Found)?.bytes
-            } ?: return TileFetch.Unavailable
-        val (low, high) = MaskRaster.range(dem.elevations, dem.size, window)
-        return when (band.mask.coverage(low, high)) {
-            ElevationMask.Coverage.NONE -> {
+        val dem = demTile(band, window.demZ, window.demX, window.demY) ?: return TileFetch.Unavailable
+        // Slopes and aspects read the neighbouring elevation tiles too, as the screen does.
+        val terrain =
+            if (band.mask.hasSlope || band.mask.hasAspects) {
+                TerrainGrid.of(window, dem) { x, y -> demTile(band, window.demZ, x, y) }
+            } else {
+                null
+            }
+        return when (
+            TerrainRaster.coverage(
+                band.mask,
+                dem.elevations,
+                dem.size,
+                window,
+                terrain?.padded,
+                terrain?.spans,
+            )
+        ) {
+            TerrainMask.Coverage.NONE -> {
                 TileFetch.Empty
             }
 
-            ElevationMask.Coverage.ALL -> {
+            TerrainMask.Coverage.ALL -> {
                 fetcher.fetch(layer.source, tile)
             }
 
-            ElevationMask.Coverage.PART -> {
+            TerrainMask.Coverage.PART -> {
                 when (val plain = fetcher.fetch(layer.source, tile)) {
                     is TileFetch.Found -> {
-                        masker.mask(plain.bytes, dem, window, band.mask)?.let(TileFetch::Found) ?: TileFetch.Unavailable
+                        masker.mask(plain.bytes, dem, window, band.mask, terrain)?.let(TileFetch::Found)
+                            ?: TileFetch.Unavailable
                     }
 
                     else -> {
@@ -186,6 +202,17 @@ class AndroidBandRenderer(
             }
         }
     }
+
+    /** The elevation tile ([z], [x], [y]) of [band], decoded; `null` when not available. */
+    private fun demTile(
+        band: PrintBand,
+        z: Int,
+        x: Int,
+        y: Int,
+    ): DemGrid? =
+        masker.dem("$z/$x/$y") {
+            (fetcher.fetch(band.dem, TileId(z, x, y)) as? TileFetch.Found)?.bytes
+        }
 
     /** The paint of [layer]: its colours, and its opacity unless it is [opaque] (a blended layer gets it in [mix]). */
     private fun paintOf(

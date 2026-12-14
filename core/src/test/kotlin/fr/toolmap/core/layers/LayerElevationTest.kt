@@ -1,9 +1,10 @@
 package fr.toolmap.core.layers
 
-import fr.toolmap.core.elevation.ElevationMask
+import fr.toolmap.core.terrain.TerrainMask
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -31,21 +32,21 @@ class LayerElevationTest {
     @Test
     fun `with ET the band holds at every zoom of the range`() {
         val mask = LayerElevation.maskOf(layer(zooms = 8 to 16, band = 1500 to null))
-        assertEquals(ElevationMask(1500, null), mask)
+        assertEquals(TerrainMask(1500, null), mask)
         assertTrue(LayerElevation.limitsZoom(layer(zooms = 8 to 16, band = 1500 to null)))
     }
 
     @Test
     fun `with OU the zoom range is drawn whole and the band elsewhere`() {
         val or = layer(zooms = 8 to 16, band = 1500 to null, logic = RangeLogic.OR)
-        assertEquals(ElevationMask(1500, null, 8..16), LayerElevation.maskOf(or))
+        assertEquals(TerrainMask(1500, null, 8..16), LayerElevation.maskOf(or))
         assertFalse(LayerElevation.limitsZoom(or))
         // An open end of the range stands for every deeper zoom.
         val from14 = layer(zooms = 14 to null, band = null to 1200, logic = RangeLogic.OR)
         assertEquals(14..30, LayerElevation.maskOf(from14)?.whole)
         // Without a zoom range, OU is the band alone.
         assertEquals(
-            ElevationMask(1500, null),
+            TerrainMask(1500, null),
             LayerElevation.maskOf(layer(band = 1500 to null, logic = RangeLogic.OR)),
         )
     }
@@ -84,14 +85,14 @@ class LayerElevationTest {
 
     @Test
     fun `a banded layer has its own style source named after the band`() {
-        val mask = ElevationMask(1500, null)
+        val mask = TerrainMask(1500, null)
         assertEquals("osm", StyleSources.id("osm", null))
         assertEquals("osm?alt=1500,", StyleSources.id("osm", mask))
         assertEquals("osm", StyleSources.sourceOf("osm?alt=1500,"))
         assertEquals("osm", StyleSources.sourceOf("osm"))
         assertEquals("alt=1500,", StyleSources.queryOf("osm?alt=1500,"))
         assertNull(StyleSources.queryOf("osm"))
-        assertEquals(mask, ElevationMask.parse(StyleSources.queryOf(StyleSources.id("osm", mask))))
+        assertEquals(mask, TerrainMask.parse(StyleSources.queryOf(StyleSources.id("osm", mask))))
     }
 
     @Test
@@ -143,5 +144,25 @@ class LayerElevationTest {
         assertNull(or.props.maxZoom)
         // Unknown maps are left out by their own id, not by the band's.
         assertEquals(listOf("l1"), StackToStyle.desired(stack) { it == "opentopomap" }.map { it.id })
+    }
+
+    @Test
+    fun `a layer that follows the bulletin carries its snow line, its opacities and the bulletins in its source`() {
+        val stack =
+            LayerStack()
+                .add("opentopomap")
+                .add("ign-slopes")
+                .add("snowbase")
+                .update("l2") { it.copy(opacity = 0.3f, bulletinOpacity = true) }
+                .update("l3") { it.copy(displayMinElevation = 1550, displaySnowLine = true) }
+        val layers = StackToStyle.desired(stack, risk = RiskTiles(stamp = 42)) { true }
+        assertEquals("ign-slopes?bop=75,55,30&bra=42", layers[1].sourceId)
+        // The opacity is in the pixels: the style draws them as they are.
+        assertEquals(1f, layers[1].props.opacity)
+        assertEquals("snowbase?alt=1550,&snow=1&bra=42", layers[2].sourceId)
+        val ign = assertNotNull(LayerElevation.maskOf(stack.layers[1]))
+        assertFalse(ign.hasConditions)
+        assertTrue(ign.needsTerrain)
+        assertTrue(assertNotNull(LayerElevation.maskOf(stack.layers[2])).hasConditions)
     }
 }

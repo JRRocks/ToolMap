@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.toolmap.core.aqx.AqxWriter
+import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.datalayer.DataArea
 import fr.toolmap.core.datalayer.DataGrid
 import fr.toolmap.core.datalayer.DataLayers
@@ -617,14 +618,19 @@ class MapsViewModel
          * row follows them when maps are drawn in an elevation band.
          */
         private fun areaRows(stack: LayerStack): Pair<List<AreaRow>, Int> {
-            val only = onlyMap?.let(repository::find)?.takeIf { it.isSupported && !it.isLocalOnly && !it.isDataLayer }
+            val only =
+                onlyMap?.let(repository::find)?.takeIf {
+                    it.isSupported && !it.isLocalOnly && !it.isDataLayer && !it.isComputed
+                }
             onlyMap = null
             val shown =
                 stack.layers
                     .distinctBy { it.sourceId }
                     .mapNotNull { layer ->
                         val source = repository.find(layer.sourceId) ?: return@mapNotNull null
-                        if (!source.isSupported || source.isLocalOnly || source.isDataLayer) return@mapNotNull null
+                        if (!source.isSupported || source.isLocalOnly || source.isDataLayer || source.isComputed) {
+                            return@mapNotNull null
+                        }
                         AreaRow(source, checked = layer.visible && only == null)
                     }.asReversed()
             val rows =
@@ -636,7 +642,7 @@ class MapsViewModel
                     listOf(AreaRow(only, checked = true)) + shown.filter { it.source.id != only.id }
                 }
             val sliderMax = ZoneStrips.sliderMax(rows.map { it.source.maxZoom })
-            return rows + listOfNotNull(elevationRow(stack, rows), reliefRow(rows)) to sliderMax
+            return rows + listOfNotNull(elevationRow(stack, rows, only == null), reliefRow(rows)) to sliderMax
         }
 
         /**
@@ -667,20 +673,35 @@ class MapsViewModel
         private fun elevationRow(
             stack: LayerStack,
             rows: List<AreaRow>,
+            stackChecked: Boolean,
         ): AreaRow? {
             val dem =
                 repository
                     .find(SourceElevationTiles.TERRARIUM_SOURCE_ID)
                     ?.takeIf { it.isSupported && !it.isLocalOnly && rows.none { row -> row.source.id == it.id } }
                     ?: return null
-            val banded = stack.layers.filter { it.hasElevationRange }.map { it.sourceId }.toSet()
-            val maps = rows.filter { it.source.id in banded }.takeIf { it.isNotEmpty() } ?: return null
+            // Elevation, slope and aspect conditions all read the elevation tiles (P41.1).
+            val banded = stack.layers.filter { it.hasTerrainConditions }.map { it.sourceId }.toSet()
+            // A layer drawn on the phone (avalanche risk) is not saved, but it reads the elevations from its pixel zoom.
+            val computed =
+                stack.layers
+                    .distinctBy { it.sourceId }
+                    .mapNotNull { layer ->
+                        repository
+                            .find(layer.sourceId)
+                            ?.takeIf { it.isComputed && it.isSupported }
+                            ?.let { AreaRow(it, checked = layer.visible && stackChecked) }
+                    }.asReversed()
+            val maps = (rows.filter { it.source.id in banded } + computed).takeIf { it.isNotEmpty() } ?: return null
             val deepest = minOf(DemWindow.MAX_DEM_ZOOM, dem.maxZoom)
             return AreaRow(
                 source = dem,
                 checked = maps.any { it.checked },
                 forMaps = maps.map { it.source.name },
-                minZoom = maps.minOf { it.source.minZoom }.coerceIn(dem.minZoom, deepest),
+                minZoom =
+                    maps
+                        .minOf { if (it.source.isComputed) RiskLayer.PIXEL_ZOOM else it.source.minZoom }
+                        .coerceIn(dem.minZoom, deepest),
                 maxZoom = deepest,
             )
         }

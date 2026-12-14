@@ -1,6 +1,19 @@
 package fr.toolmap.core.layers
 
+import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.geo.ZoomMapping
+import java.time.LocalDate
+
+/** What the tiles of the avalanche risk layer depend on: the kept bulletins ([stamp]) and the minimum slope. */
+data class RiskTiles(
+    val stamp: Long = 0L,
+    val minSlope: Int = RiskLayer.DEFAULT_MIN_SLOPE,
+) {
+    fun query(): String = RiskLayer.query(stamp, minSlope)
+
+    /** `bra=…`: the bulletins the tiles of a layer that follows them were drawn from (P41.1.8). */
+    fun bulletins(): String = RiskLayer.bulletins(stamp)
+}
 
 /** Translation of the user's [LayerStack] into the [AppliedLayer]s the style should hold. */
 object StackToStyle {
@@ -9,27 +22,36 @@ object StackToStyle {
      * to 1, lowers the brightness of every map for the night mode (F14): the maps only, the tracks are other layers.
      * [dataGeneration] gives, for a data layer's map, the generation of its data (P41.13): it goes into the sources of
      * the layers that draw it, alone or blended, so that new data is drawn at once.
+     * [today] turns off the layers out of their season (P41.2.4, [LayerSeason]); `null` = every layer in season.
      */
     fun desired(
         stack: LayerStack,
         mapping: ZoomMapping = ZoomMapping.STANDARD,
         darkening: Float = 0f,
         dataGeneration: (String) -> Long = { 0L },
+        risk: RiskTiles = RiskTiles(),
+        today: LocalDate? = null,
         isKnownSource: (String) -> Boolean,
     ): List<AppliedLayer> {
         val keep = 1f - darkening.coerceIn(0f, 1f)
-        val known = LayerStack(stack.layers.filter { isKnownSource(it.sourceId) })
+        // Out of season, a layer is off like a hidden one: blended layers above it no longer draw it either.
+        val known =
+            LayerStack(
+                stack.layers
+                    .filter { isKnownSource(it.sourceId) }
+                    .map { if (it.visible && LayerSeason.hidden(it, today)) it.copy(visible = false) else it },
+            )
         return known.layers
             .map { layer ->
                 val recipe = BlendRecipe.of(known, layer)
                 if (recipe != null) {
                     val generation = recipe.parts.maxOf { dataGeneration(it.sourceId) }
-                    val applied = blended(layer, recipe, keep, mapping)
+                    val applied = blended(layer, recipe, keep, mapping, today)
                     return@map applied.copy(sourceId = StyleSources.withGeneration(applied.sourceId, generation))
                 }
                 val brightness = RasterAdjust.brightnessRange(layer.brightness, layer.inverted)
                 val range =
-                    if (LayerElevation.limitsZoom(layer)) {
+                    if (LayerSeason.limitsZoom(layer, today)) {
                         LayerZoom.cameraRange(layer.displayMinZoom, layer.displayMaxZoom, mapping)
                     } else {
                         LayerZoom.CameraRange(null, null)
@@ -39,13 +61,27 @@ object StackToStyle {
                     // A layer drawn in an elevation band has its own source: its tiles carry the band (P20).
                     sourceId =
                         StyleSources.withGeneration(
-                            StyleSources.id(layer.sourceId, LayerElevation.maskOf(layer), layer.dataParams),
+                            if (layer.sourceId == RiskLayer.SOURCE_ID) {
+                                // Its tiles carry the bulletins and the minimum slope (P41.1.7): new ones, new tiles.
+                                StyleSources.id(layer.sourceId, risk.query())
+                            } else if (layer.followsBulletin) {
+                                // Its tiles read the bulletins too (P41.1.8): new bulletins, new tiles. A data layer
+                                // keeps its settings (P41.12).
+                                StyleSources.id(
+                                    layer.sourceId,
+                                    "${LayerElevation.maskOf(layer)?.query().orEmpty()}&${risk.bulletins()}" +
+                                        StyleSources.dataQuery(layer.dataParams)?.let { "&$it" }.orEmpty(),
+                                )
+                            } else {
+                                StyleSources.id(layer.sourceId, LayerElevation.maskOf(layer), layer.dataParams)
+                            },
                             dataGeneration(layer.sourceId),
                         ),
                     props =
                         LayerProps(
                             visible = layer.visible,
-                            opacity = layer.opacity.coerceIn(0f, 1f),
+                            // « Selon le bulletin »: the opacity is in the pixels of its tiles (P41.1.8).
+                            opacity = if (layer.bulletinOpacity) 1f else layer.opacity.coerceIn(0f, 1f),
                             contrast = layer.contrast.coerceIn(-1f, 1f),
                             brightnessMin = brightness.min * keep,
                             brightnessMax = brightness.max * keep,
@@ -67,9 +103,10 @@ object StackToStyle {
         recipe: BlendRecipe,
         keep: Float,
         mapping: ZoomMapping,
+        today: LocalDate?,
     ): AppliedLayer {
         val range =
-            if (LayerElevation.limitsZoom(layer)) {
+            if (LayerSeason.limitsZoom(layer, today)) {
                 LayerZoom.cameraRange(layer.displayMinZoom, layer.displayMaxZoom, mapping)
             } else {
                 LayerZoom.CameraRange(null, null)

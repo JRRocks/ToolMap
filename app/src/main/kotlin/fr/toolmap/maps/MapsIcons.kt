@@ -247,6 +247,24 @@ object MapsIcons {
         )
     }
 
+    /** Material « article »: the full bulletin, a text kept on the phone (P41.1.7.5.1, aperçu `06-bulletin`). */
+    val Article: ImageVector by lazy {
+        icon(
+            "Article",
+            "M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z" +
+                "m-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z",
+        )
+    }
+
+    /** Material « open_in_new »: a page that opens in the browser (« Sur meteofrance.com », P41.1.7.5.2). */
+    val OpenInNew: ImageVector by lazy {
+        icon(
+            "OpenInNew",
+            "M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7z" +
+                "M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z",
+        )
+    }
+
     /** Material « description »: the `.toolmap` file of « Partager des favoris » (P25.2). */
     val Description: ImageVector by lazy {
         icon(

@@ -1,11 +1,13 @@
 package fr.toolmap.data.tiles
 
+import fr.toolmap.core.avalanche.AvalancheBulletin
+import fr.toolmap.core.avalanche.MassifMap
+import fr.toolmap.core.avalanche.RiskLayer
+import fr.toolmap.core.avalanche.RiskLevels
 import fr.toolmap.core.datalayer.DataLayers
 import fr.toolmap.core.datalayer.DataParams
 import fr.toolmap.core.datalayer.DataSet
 import fr.toolmap.core.elevation.DemWindow
-import fr.toolmap.core.elevation.ElevationMask
-import fr.toolmap.core.elevation.MaskRaster
 import fr.toolmap.core.layers.BlendRecipe
 import fr.toolmap.core.layers.LayerElevation
 import fr.toolmap.core.layers.StyleSources
@@ -13,6 +15,14 @@ import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.source.LevelDef
 import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.source.UpdateDelay
+import fr.toolmap.core.terrain.BulletinTable
+import fr.toolmap.core.terrain.Horn
+import fr.toolmap.core.terrain.MassifTint
+import fr.toolmap.core.terrain.RiskRaster
+import fr.toolmap.core.terrain.RiskStyle
+import fr.toolmap.core.terrain.TerrainLimits
+import fr.toolmap.core.terrain.TerrainMask
+import fr.toolmap.core.terrain.TerrainRaster
 import fr.toolmap.core.tiles.ScalingPolicy
 import fr.toolmap.core.tiles.TileRecipe
 import fr.toolmap.core.tiles.TileResolver
@@ -76,6 +86,12 @@ class TileInterceptor(
     private val dataTiles: DataTileRenderer = DataTiles(),
     /** The sun and view layers (P41.4.4, P41.5.2), computed here from the elevations. */
     private val relief: ReliefTiles = ReliefTiles(encode = AndroidPng::encode),
+    /** The massifs of the avalanche bulletins (P41.1.7). */
+    private val massifs: () -> MassifMap = { MassifMap.FRANCE },
+    /** The bulletin of a massif that may colour the map now (never an expired one); `null`: none, drawn grey. */
+    private val bulletins: (Int) -> AvalancheBulletin? = { null },
+    /** The contours of the zones the layers are drawn in or out of (P41.2). */
+    private val zones: ZoneAreas = ZoneAreas(massifs),
 ) : Interceptor {
     private val rotation = ConcurrentHashMap<String, AtomicInteger>()
     private val gates = ConcurrentHashMap<String, RecentFirstGate>()
@@ -109,6 +125,7 @@ class TileInterceptor(
         if (key.sourceId == ReliefTiles.SHADOW_SOURCE_ID || key.sourceId == ReliefTiles.VIEW_SOURCE_ID) {
             return reliefTile(chain, request, key)
         }
+        if (key.sourceId == RiskLayer.SOURCE_ID) return riskTile(chain, request, key)
         val source =
             sources.find(key.sourceId) ?: run {
                 stats.record(TileOutcome.REJECTED, key.z, error = "unknown source ${key.sourceId}")
@@ -116,7 +133,14 @@ class TileInterceptor(
             }
         val query = request.url.encodedQuery
         BlendRecipe.parse(query)?.let { return blended(chain, request, key, it) }
-        return layerTile(chain, request, key, source, ElevationMask.parse(query), StyleSources.dataParamsOf(query))
+        return layerTile(
+            chain,
+            request,
+            key,
+            source,
+            TerrainMask.parse(request.url.query),
+            StyleSources.dataParamsOf(query),
+        )
     }
 
     /** The tile of [source] in its elevation band [mask] (`null`: none), as a plain layer shows it. */
@@ -125,13 +149,19 @@ class TileInterceptor(
         request: Request,
         key: TileKey,
         source: TileSource,
-        mask: ElevationMask?,
+        mask: TerrainMask?,
         dataParams: String? = null,
     ): Response =
-        if (mask != null && !mask.isWholeAt(key.z)) {
-            masked(chain, request, key, source, mask, dataParams)
-        } else {
-            plain(chain, request, key, source, dataParams)
+        when {
+            // Under a blended layer, the risk layer is drawn as on its own: it has no server to ask (P41.1.7).
+            source.isComputed -> riskTile(chain, request, key)
+
+            // « Selon le bulletin » sets the opacity of each pixel, at every zoom (P41.1.8).
+            mask != null && (!mask.isWholeAt(key.z) || mask.bop != null) -> {
+                masked(chain, request, key, source, mask, dataParams)
+            }
+
+            else -> plain(chain, request, key, source, dataParams)
         }
 
     /**
@@ -234,54 +264,74 @@ class TileInterceptor(
     }
 
     /**
-     * A tile of a layer drawn in an elevation band (P20). The elevation tile under it (`terrarium`, at most zoom
-     * [DemWindow.MAX_DEM_ZOOM], read like any tile: store, offline mode, server) says whether the band covers none of
-     * it (no tile: nothing to read), all of it (the plain tile, untouched) or part of it (the plain tile cut out along
-     * the contour, never stored). Without the elevations (offline and not stored), the layer shows nothing here.
+     * A tile of a layer drawn under terrain conditions (P20, P41.1: elevation band, slopes, aspects). The elevation
+     * tile under it (`terrarium`, at most zoom [DemWindow.MAX_DEM_ZOOM], read like any tile: store, offline mode,
+     * server), with its 8 neighbours for slopes and aspects, says whether the conditions keep none of it (no tile:
+     * nothing to read), all of it (the plain tile, untouched) or part of it (the plain tile cut out, never stored).
+     * Without the elevations (offline and not stored), the layer shows nothing here.
      */
     private fun masked(
         chain: Interceptor.Chain,
         request: Request,
         key: TileKey,
         source: TileSource,
-        mask: ElevationMask,
+        layerMask: TerrainMask,
         dataParams: String? = null,
     ): Response {
         val start = System.nanoTime()
+        // At a zoom where the layer is drawn whole (« OU »), only the opacity of the bulletin is left (P41.1.8).
+        val mask = if (layerMask.isWholeAt(key.z)) TerrainMask(null, null, bop = layerMask.bop) else layerMask
+        // The zone first (P41.2): it needs nothing read, and a tile outside it reads nothing at all (spec § 4.3).
+        val area = mask.zone?.let(zones::area)
+        val inZone = area?.coverage(key.z, key.x, key.y) ?: TerrainMask.Coverage.ALL
+        if (inZone == TerrainMask.Coverage.NONE) {
+            stats.record(TileOutcome.MASKED, key.z)
+            log?.invoke("mask z=${key.z} zone=none")
+            return reply(request, HTTP_NOT_FOUND, "outside the zone")
+        }
+        val zoneAlphas =
+            area?.takeIf { inZone == TerrainMask.Coverage.PART }?.let { a ->
+                { size: Int -> a.alphas(key.z, key.x, key.y, size) }
+            }
+        if (!mask.needsTerrain) return zoned(chain, request, key, source, zoneAlphas, dataParams)
+        val follows = mask.snow || mask.bop != null
         val demSource = sources.find(demSourceId) ?: return plain(chain, request, key, source, dataParams)
         val window = DemWindow.of(key.z, key.x, key.y)
         var failure: Response? = null
         val dem =
-            masker.dem("${window.demZ}/${window.demX}/${window.demY}", isCancelled = { chain.call().isCanceled() }) {
-                val leaf = resolver.resolve(demSource, window.demZ, window.demX, window.demY, ScalingPolicy.OFF)
-                if (leaf !is TileRecipe.Direct) {
-                    null
-                } else {
-                    serve(chain, request, leaf).use { response ->
-                        if (response.isSuccessful) {
-                            response.body?.bytes()?.takeIf { it.isNotEmpty() }
-                        } else {
-                            if (response.code !=
-                                HTTP_NOT_FOUND
-                            ) {
-                                failure = reply(request, response.code, response.message)
-                            }
-                            null
+            demTile(chain, request, demSource, window.demZ, window.demX, window.demY) { failure = it }
+                ?: return failure ?: reply(request, HTTP_NOT_FOUND, "no elevation here")
+        val demReady = System.nanoTime()
+        var coverage = TerrainRaster.coverage(mask, dem.elevations, dem.size, window)
+        // The opacity of the bulletin is drawn on every pixel, the edge of a zone on some: never the tile as it is.
+        val cut = mask.bop != null || zoneAlphas != null
+        if (cut && coverage == TerrainMask.Coverage.ALL) coverage = TerrainMask.Coverage.PART
+        // Slopes and aspects read the 8 neighbouring elevation tiles too (the border of the gradient); a neighbour
+        // that is missing (offline and not stored, or a failure) leaves the tile's own edge repeated (spec § 3.2).
+        val terrain =
+            if (coverage != TerrainMask.Coverage.NONE && (mask.hasSlope || mask.hasAspects || follows)) {
+                TerrainGrid.of(window, dem) { x, y ->
+                    demTile(chain, request, demSource, window.demZ, x, y) { }
+                }.also {
+                    if (mask.hasSlope) {
+                        coverage = TerrainRaster.coverage(mask, dem.elevations, dem.size, window, it.padded, it.spans)
+                        if (cut && coverage == TerrainMask.Coverage.ALL) {
+                            coverage = TerrainMask.Coverage.PART
                         }
                     }
                 }
-            } ?: return failure ?: reply(request, HTTP_NOT_FOUND, "no elevation here")
-        val demReady = System.nanoTime()
-        val (low, high) = MaskRaster.range(dem.elevations, dem.size, window)
-        val coverage = mask.coverage(low, high)
-        if (coverage == ElevationMask.Coverage.NONE) {
+            } else {
+                null
+            }
+        if (coverage == TerrainMask.Coverage.NONE) {
+            // The map tile is neither read nor downloaded (spec § 4.3).
             stats.record(TileOutcome.MASKED, key.z)
             log?.invoke("mask z=${key.z} coverage=none dem_ms=${millis(demReady - start)}")
-            return reply(request, HTTP_NOT_FOUND, "outside the elevation band")
+            return reply(request, HTTP_NOT_FOUND, "outside the terrain conditions")
         }
         chain.throwIfCanceled()
         val tile = plain(chain, request, key, source, dataParams)
-        if (coverage == ElevationMask.Coverage.ALL || !tile.isSuccessful) {
+        if (coverage == TerrainMask.Coverage.ALL || !tile.isSuccessful) {
             log?.invoke(
                 "mask z=${key.z} coverage=${coverage.name.lowercase()} total_ms=${millis(System.nanoTime() - start)}",
             )
@@ -290,7 +340,16 @@ class TileInterceptor(
         val bytes = tile.use { it.body?.bytes() }?.takeIf { it.isNotEmpty() }
         val tileReady = System.nanoTime()
         chain.throwIfCanceled()
-        val image = bytes?.let { masker.mask(it, dem, window, mask) }
+        val bulletinZones =
+            if (follows) {
+                BulletinZones { size ->
+                    val tile = massifs().zones(key.z, key.x, key.y, size)
+                    tile.zones to BulletinTable.of(tile.massifs.map { bulletins(it.number) })
+                }
+            } else {
+                null
+            }
+        val image = bytes?.let { masker.mask(it, dem, window, mask, terrain, bulletinZones, zoneAlphas) }
         val demMs = millis(demReady - start)
         val tileMs = millis(tileReady - demReady)
         log?.invoke(
@@ -349,6 +408,121 @@ class TileInterceptor(
             }
         }
     }
+
+    /**
+     * A tile of a layer with a zone and no terrain condition (P41.2): the plain tile, cut along the edge of the zone
+     * when [alphas] are given (the tile crosses it), else as it is (wholly inside). No elevation is read.
+     */
+    private fun zoned(
+        chain: Interceptor.Chain,
+        request: Request,
+        key: TileKey,
+        source: TileSource,
+        alphas: ((Int) -> ByteArray)?,
+        dataParams: String? = null,
+    ): Response {
+        val tile = plain(chain, request, key, source, dataParams)
+        if (alphas == null || !tile.isSuccessful) return tile
+        val bytes = tile.use { it.body?.bytes() }?.takeIf { it.isNotEmpty() }
+        chain.throwIfCanceled()
+        val image = bytes?.let { masker.cut(it, alphas) } ?: return reply(request, HTTP_NOT_FOUND, "undecodable tile")
+        stats.record(TileOutcome.MASKED, key.z)
+        log?.invoke("mask z=${key.z} zone=part")
+        return ok(request, image, COMPOSED_CONTENT_TYPE)
+    }
+
+    /**
+     * A tile of the avalanche risk layer (P41.1.7.3, spec § 5.6), drawn here and never stored. A tile outside every
+     * massif reads nothing; one whose steepest slope stays under the minimum slope is read (its elevations and their 8
+     * neighbours) but not computed. Without the elevations (offline and not stored), nothing is drawn.
+     */
+    private fun riskTile(
+        chain: Interceptor.Chain,
+        request: Request,
+        key: TileKey,
+    ): Response {
+        val start = System.nanoTime()
+        val size = RiskLayer.TILE_SIZE
+        val tile = massifs().zones(key.z, key.x, key.y, size)
+        if (tile.zones.all { it.toInt() == 0 }) {
+            stats.record(TileOutcome.MASKED, key.z)
+            return reply(request, HTTP_NOT_FOUND, "outside the massifs")
+        }
+        // Below the pixel zoom the relief is too coarse: each massif tinted whole, no elevation read (P41.1.7.4).
+        if (key.z < RiskLayer.PIXEL_ZOOM) {
+            val highest = MassifTint.highest(RiskLevels.table(tile.massifs.map { bulletins(it.number) }))
+            val image =
+                masker.png(MassifTint.pixels(tile.zones, size, highest), size)
+                    ?: return reply(request, HTTP_NOT_FOUND, "unwritable tile")
+            stats.record(TileOutcome.COMPOSED, key.z)
+            return ok(request, image, COMPOSED_CONTENT_TYPE)
+        }
+        val demSource = sources.find(demSourceId) ?: return reply(request, HTTP_NOT_FOUND, "no elevation map")
+        val window = DemWindow.of(key.z, key.x, key.y)
+        var failure: Response? = null
+        val dem =
+            demTile(chain, request, demSource, window.demZ, window.demX, window.demY) { failure = it }
+                ?: return failure ?: reply(request, HTTP_NOT_FOUND, "no elevation here")
+        val terrain = TerrainGrid.of(window, dem) { x, y -> demTile(chain, request, demSource, window.demZ, x, y) { } }
+        val minSlope = RiskLayer.minSlopeOf(request.url.query)
+        val minTan = TerrainLimits.tangent(minSlope)
+        val minWidth = TerrainLimits.rampWidth(minSlope)
+        if (Horn.maxTangent(terrain.padded, dem.size, terrain.spans, window) <= minTan - minWidth * HALF) {
+            stats.record(TileOutcome.MASKED, key.z)
+            return reply(request, HTTP_NOT_FOUND, "no slope steep enough")
+        }
+        chain.throwIfCanceled()
+        val table = RiskLevels.table(tile.massifs.map { bulletins(it.number) })
+        val pixels =
+            RiskRaster.tilePixels(
+                terrain.padded,
+                dem.size,
+                terrain.spans,
+                window,
+                size,
+                tile.zones,
+                table,
+                RiskStyle.B,
+                minSlope,
+            )
+        if (pixels.all { it == 0 }) {
+            stats.record(TileOutcome.MASKED, key.z)
+            return reply(request, HTTP_NOT_FOUND, "no coloured pixel")
+        }
+        val image = masker.png(pixels, size) ?: return reply(request, HTTP_NOT_FOUND, "unwritable tile")
+        log?.invoke("risk z=${key.z} massifs=${tile.massifs.size} total_ms=${millis(System.nanoTime() - start)}")
+        stats.record(TileOutcome.COMPOSED, key.z)
+        return ok(request, image, COMPOSED_CONTENT_TYPE)
+    }
+
+    /**
+     * The elevation tile ([z], [x], [y]) decoded, read like any tile (memory, store, offline mode, server); `null` when
+     * not available. A failure other than « no tile here » goes to [onFailure] (the response to give MapLibre).
+     */
+    private fun demTile(
+        chain: Interceptor.Chain,
+        request: Request,
+        demSource: TileSource,
+        z: Int,
+        x: Int,
+        y: Int,
+        onFailure: (Response) -> Unit,
+    ): DemGrid? =
+        masker.dem("$z/$x/$y", isCancelled = { chain.call().isCanceled() }) {
+            val leaf = resolver.resolve(demSource, z, x, y, ScalingPolicy.OFF)
+            if (leaf !is TileRecipe.Direct) {
+                null
+            } else {
+                serve(chain, request, leaf).use { response ->
+                    if (response.isSuccessful) {
+                        response.body?.bytes()?.takeIf { it.isNotEmpty() }
+                    } else {
+                        if (response.code != HTTP_NOT_FOUND) onFailure(reply(request, response.code, response.message))
+                        null
+                    }
+                }
+            }
+        }
 
     private fun millis(nanos: Long): String = "%.1f".format(java.util.Locale.ROOT, nanos / 1_000_000.0)
 
@@ -637,6 +811,7 @@ class TileInterceptor(
         private const val MAX_ZOOM = 30
         private const val GATE_TIMEOUT_SECONDS = 30L
         private const val HTTP_NOT_FOUND = 404
+        private const val HALF = 0.5f
         private const val HTTP_BAD_GATEWAY = 502
 
         /** More than any tile weighs (the largest ones, 512 px photos, are a few hundred kilobytes). */

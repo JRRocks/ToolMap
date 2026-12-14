@@ -17,6 +17,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -81,6 +82,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -99,8 +101,18 @@ import fr.toolmap.alert.FollowHud
 import fr.toolmap.alert.WatchDialog
 import fr.toolmap.altitude.AltitudeController
 import fr.toolmap.altitude.AltitudeDialog
+import fr.toolmap.avalanche.AvalancheMapViewModel
+import fr.toolmap.avalanche.BulletinBanner
+import fr.toolmap.avalanche.BulletinSheet
+import fr.toolmap.avalanche.RISK_DAY
+import fr.toolmap.avalanche.RISK_TIME
+import fr.toolmap.avalanche.riskLevelsText
 import fr.toolmap.core.alert.AlertGeoJson
 import fr.toolmap.core.altitude.AltitudeSource
+import fr.toolmap.core.avalanche.BulletinTargets
+import fr.toolmap.core.avalanche.MassifLabels
+import fr.toolmap.core.avalanche.RiskLayer
+import fr.toolmap.core.avalanche.RiskSummary
 import fr.toolmap.core.datalayer.DataLayers
 import fr.toolmap.core.datalayer.DataLegend
 import fr.toolmap.core.datalayer.DataParams
@@ -123,6 +135,7 @@ import fr.toolmap.core.geo.ZoomMapping
 import fr.toolmap.core.layers.CoverageSpans
 import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.LayerStack
+import fr.toolmap.core.layers.RiskTiles
 import fr.toolmap.core.layers.StackToStyle
 import fr.toolmap.core.p2p.GroupItemKind
 import fr.toolmap.core.p2p.MemberStatus
@@ -153,11 +166,17 @@ import fr.toolmap.core.sketch.SketchScale
 import fr.toolmap.core.sketch.XY
 import fr.toolmap.core.source.Credits
 import fr.toolmap.core.state.CameraState
+import fr.toolmap.core.state.WorkState
+import fr.toolmap.core.terrain.TerrainPoint
 import fr.toolmap.core.track.NameDates
 import fr.toolmap.core.track.TrackFormat
 import fr.toolmap.core.track.Waypoint
 import fr.toolmap.core.track.WaypointNames
+import fr.toolmap.core.zone.CountryMap
+import fr.toolmap.core.zone.CountryNames
+import fr.toolmap.core.zone.ZoneKind
 import fr.toolmap.crash.CrashReporter
+import fr.toolmap.data.avalanche.RiskBulletins
 import fr.toolmap.data.tiles.TileOutcome
 import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
@@ -184,16 +203,23 @@ import fr.toolmap.draw.installBRouter
 import fr.toolmap.draw.openBRouter
 import fr.toolmap.maps.DisplayConditionsPanel
 import fr.toolmap.maps.HelpDialog
+import fr.toolmap.maps.LayerZoneSheet
+import fr.toolmap.maps.LocalToday
 import fr.toolmap.maps.MapsIcons
 import fr.toolmap.maps.MapsPage
 import fr.toolmap.maps.MapsRootActions
 import fr.toolmap.maps.MapsRootPanel
 import fr.toolmap.maps.MapsViewModel
+import fr.toolmap.maps.MinSlopeLine
+import fr.toolmap.maps.RiskSheetLine
 import fr.toolmap.maps.SaveAreaOverlay
 import fr.toolmap.maps.SaveAreaPanel
 import fr.toolmap.maps.SaveAreaUi
 import fr.toolmap.maps.SaveCorridorOverlay
 import fr.toolmap.maps.SaveRefusal
+import fr.toolmap.maps.SketchZones
+import fr.toolmap.maps.SnowBulletin
+import fr.toolmap.maps.ZoneFormOverlay
 import fr.toolmap.maps.tilesText
 import fr.toolmap.measure.MeasureBar
 import fr.toolmap.measure.MeasureViewModel
@@ -300,6 +326,8 @@ fun MapScreen(
     /** « Soleil et vue » (P41.4.5): the sun, the shadow of the relief, the view and the line of sight. */
     relief: ReliefViewModel,
     onOpenSettings: () -> Unit,
+    /** Réglages ▸ Avalanche: a setting that follows the bulletin turned on without a key (P41.1.8.3, spec § 5.3). */
+    onOpenAvalancheSettings: () -> Unit,
     /** « Partager l'app » (P40.1): the page of the link and QR code of the newest release. */
     onOpenShareApp: () -> Unit,
     /** The help page, at the section of the panel whose « ? » was touched (`null`: the main menu, at the top). */
@@ -309,6 +337,10 @@ fun MapScreen(
     altitude: AltitudeController,
     /** The update of the app from GitHub (P31): banner, menu row, dialogs. */
     updates: UpdateController,
+    /** The avalanche bulletins of the risk layer (P41.1.7): rounds and the `bra=` of its tiles. */
+    avalanche: AvalancheMapViewModel,
+    /** « Bulletin complet » of the bulletin sheet: its full page (P41.1.7.5.2). */
+    onOpenFullBulletin: () -> Unit = {},
     /** A full screen is open over the map: it is kept alive and stopped, not rebuilt on return (PF1). */
     covered: Boolean = false,
 ) {
@@ -531,11 +563,48 @@ fun MapScreen(
     val darkening = appSettings.maps.darkening
     // New quiet zones on the device: the layers that draw them ask their tiles again (P41.13.2).
     val quietGeneration by vm.quietZonesVersion.collectAsStateWithLifecycle()
+    val riskStamp by avalanche.stamp.collectAsStateWithLifecycle()
+    val minSlope by avalanche.minSlope.collectAsStateWithLifecycle()
+    // The seasons of the layers (P41.2.4) are read on the date of the phone: a new day can turn a layer on or off.
+    val today = LocalToday.current
     val desired =
-        remember(state.stack, sources, mapping, darkening, quietGeneration) {
+        remember(state.stack, sources, mapping, darkening, quietGeneration, riskStamp, minSlope, today) {
             val generation = { id: String -> if (id == DataSet.QUIET_ZONES.sourceId) quietGeneration else 0L }
-            StackToStyle.desired(state.stack, mapping, darkening, generation) { id -> sources.any { it.id == id } }
+            StackToStyle.desired(
+                state.stack,
+                mapping,
+                darkening,
+                generation,
+                RiskTiles(riskStamp, minSlope),
+                today,
+            ) { id -> sources.any { it.id == id } }
         }
+    // The bulletins of the massifs on screen (spec P41, § 5.4): when the risk layer comes on, and at each return to
+    // the foreground; the camera asks for the massifs that come on screen ([MapController.onCameraIdle] below).
+    val followsBulletin = remember(state.stack) { BulletinTargets.follows(state.stack) }
+    // The layers of the user that follow the bulletin need it too (P41.1.8.3), without the banner of the risk layer.
+    val needsBulletins = remember(state.stack) { BulletinTargets.needs(state.stack) }
+    LaunchedEffect(controller.isReady, needsBulletins) {
+        if (controller.isReady && needsBulletins) avalanche.onScreen(vm.state.value.stack, controller.visibleArea())
+    }
+    // The banner of the risk layer says the bulletin of the massif at the centre (P41.1.7.4.3), again when the camera
+    // stops and when the bulletins change.
+    var riskCentre by remember { mutableStateOf<RiskBulletins.Centre?>(null) }
+    LaunchedEffect(needsBulletins, state.camera, riskStamp) {
+        riskCentre = if (needsBulletins) avalanche.centre(state.camera.lat, state.camera.lon) else null
+    }
+    DisposableEffect(lifecycleOwner, controller) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event ==
+                    Lifecycle.Event.ON_START
+                ) {
+                    avalanche.foreground(vm.state.value.stack, controller.visibleArea())
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     val scaling by vm.scaling.collectAsStateWithLifecycle()
     LaunchedEffect(controller.isReady, desired, sources, scaling, mapping) {
         if (controller.isReady) {
@@ -1662,6 +1731,52 @@ fun MapScreen(
     LaunchedEffect(insetTop, insetBottom, controller.isReady) {
         if (controller.isReady) controller.setCentreInsets(insetTop, insetBottom)
     }
+    // Below the risk layer's pixel zoom, the number of each massif (P41.1.7.4.2, aperçu `10-massifs`), where neither
+    // the boxes and the banner of the top, nor the buttons, nor the bar cover it; again when the camera stops.
+    val riskNumbers = followsBulletin && mapping.requestedTileZoom(state.camera.zoom) < RiskLayer.PIXEL_ZOOM
+    val riskLeftZoom = chromeShown && appSettings.canvas.zoomButtons && appSettings.canvas.menusLeftHanded
+    LaunchedEffect(
+        controller.isReady,
+        riskNumbers,
+        state.camera,
+        riskStamp,
+        rootSize,
+        topChromeBottom,
+        barTop,
+        endButtons,
+        leftZoom,
+        riskLeftZoom,
+    ) {
+        if (!controller.isReady) return@LaunchedEffect
+        val width = rootSize.width.toFloat()
+        val height = rootSize.height.toFloat()
+        val corners =
+            listOf(0f to 0f, width to 0f, 0f to height).map { (x, y) -> controller.screenToLatLon(x, y) }
+        if (!riskNumbers || width <= 0f || height <= 0f || corners.any { it == null }) {
+            controller.showRiskLabels(MassifLabels.EMPTY_GEOJSON)
+            return@LaunchedEffect
+        }
+        val (tl, tr, bl) = corners.map { doubleArrayOf(it!!.lon, it.lat) }
+        val shift = Offset(0f, -rootTop.toFloat())
+        val free =
+            with(density) {
+                val margin = RISK_NUMBER_MARGIN.toPx()
+                val bottom =
+                    if (barTop > 0) (barTop - rootTop).toFloat() else height - safe.calculateBottomPadding().toPx()
+                MassifLabels.Free(
+                    left = safe.calculateStartPadding(layoutDirection).toPx() + margin,
+                    top = (topChromeBottom - rootTop) + margin,
+                    right = width - safe.calculateEndPadding(layoutDirection).toPx() - margin,
+                    bottom = bottom - margin,
+                    blocked =
+                        listOfNotNull(endButtons, leftZoom.takeIf { riskLeftZoom })
+                            .filter { it != Rect.Zero }
+                            .map { r -> r.translate(shift).let { floatArrayOf(it.left, it.top, it.right, it.bottom) } },
+                )
+            }
+        val screen = MassifLabels.Screen(width, height, tl, tr, bl)
+        controller.showRiskLabels(avalanche.labels(screen, free, density.density))
+    }
     val centreOffset by animateIntAsState((insetTop - insetBottom) / 2, tween(CENTRE_SHIFT_MILLIS), label = "centre")
     Box(
         modifier =
@@ -1673,9 +1788,18 @@ fun MapScreen(
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = {
-                controller.onCameraIdle = vm::setCamera
+                controller.onCameraIdle = { camera ->
+                    vm.setCamera(camera)
+                    avalanche.onScreen(vm.state.value.stack, controller.visibleArea())
+                }
                 controller.onItemTap = tracks::onMapTap
                 controller.onMemberTap = share::select
+                controller.onEmptyTap = { lat, lon ->
+                    // A tap that only closes the sheet of an item does not open a bulletin.
+                    if (tracks.tapped.value == null && BulletinTargets.follows(vm.state.value.stack)) {
+                        avalanche.openBulletinAt(lat, lon)
+                    }
+                }
                 mapView.also {
                     controller.attach(it, vm.state.value.camera)
                     // Timing lines for the measures of P15 (debug and benchmark builds only).
@@ -1730,6 +1854,7 @@ fun MapScreen(
                         lat = centre.lat,
                         lon = centre.lon,
                         terrainElevation = tracks::terrainElevation,
+                        terrainSlope = tracks::terrainSlope,
                         onTarget = {
                             pointMenu = false
                             val c = controller.liveCamera
@@ -1894,6 +2019,15 @@ fun MapScreen(
                                 onReverse = alerts::reverseFollow,
                                 onStop = alerts::stopFollowing,
                                 onDismissBanner = alerts::dismissBanner,
+                            )
+                            // Under the pills, 8 dp below the third (spec § 5.6). Hidden under the « Légende » pill of the
+                            // session of the layers (§ 5.12), not in this branch yet.
+                            BulletinBanner(
+                                stack = state.stack,
+                                centre = riskCentre,
+                                minSlope = minSlope,
+                                onBulletin = { avalanche.openBulletin(it) },
+                                onRetry = avalanche::retry,
                             )
                         }
                     }
@@ -2199,26 +2333,46 @@ fun MapScreen(
             }
         }
         if (mapsPage == MapsPage.ROOT && !covered) {
+            MapsRootLayer(
+                state = state,
+                maps = maps,
+                vm = vm,
+                actions = rootActions,
+                currentZoom = liveTileZoom,
+                maxHeight = menuMaxHeight,
+                riskCentre = riskCentre,
+                avalanche = avalanche,
+                onOpenAvalancheSettings = onOpenAvalancheSettings,
+                bottom = bottomClearance + barDp + 12.dp,
+                onPanelHeight = { barPanelHeight = it },
+            )
+        }
+        // P41.1.7.5.1: the sheet of a massif's bulletin, above the bar like its panels (and over the sheet of the risk
+        // layer, P41.1.7.5.3), its top at 370 dp at most.
+        val bulletinSheet by avalanche.sheet.collectAsStateWithLifecycle()
+        BackHandler(enabled = bulletinSheet != null && !covered) { avalanche.closeBulletin() }
+        bulletinSheet?.takeIf { !covered }?.let { sheet ->
             Box(
                 modifier =
                     Modifier.fillMaxSize().clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
-                    ) { maps.close() },
+                    ) { avalanche.closeBulletin() },
             )
-            Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
-                MapsRootPanel(
-                    state = state,
-                    maps = maps,
-                    vm = vm,
-                    actions = rootActions,
-                    currentZoom = liveTileZoom,
-                    maxHeight = menuMaxHeight,
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(bottom = bottomClearance + barDp + 12.dp)
-                            .onSizeChanged { barPanelHeight = it.height },
+            BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
+                val bottom = bottomClearance + barDp + 12.dp
+                BulletinSheet(
+                    sheet = sheet,
+                    maxHeight = (maxHeight - bottom - BULLETIN_SHEET_TOP + 12.dp).coerceAtLeast(BULLETIN_SHEET_MIN),
+                    // ← back to where it was opened from: the map, or the sheet of the layer still open under it.
+                    onBack = avalanche::closeBulletin,
+                    onClose = {
+                        if (avalanche.bulletinFromSheet.value) maps.close()
+                        avalanche.closeBulletin()
+                    },
+                    onFull = onOpenFullBulletin,
+                    onUpdate = { avalanche.updateBulletin(sheet.details.summary.massif) },
+                    modifier = Modifier.align(Alignment.BottomStart).padding(bottom = bottom),
                 )
             }
         }
@@ -2296,6 +2450,9 @@ fun MapScreen(
                 maps = maps,
                 vm = vm,
                 tracks = tracks,
+                avalanche = avalanche,
+                sketch = sketch,
+                onOpenAvalancheSettings = onOpenAvalancheSettings,
                 onHeight = { conditionsPanelHeight = it },
             )
         }
@@ -2725,6 +2882,76 @@ private fun LiveZoneSizeHandle(
 }
 
 /**
+ * « Cartes et calques » over the map (P34), out of [MapScreen] whose method had grown past the size the JVM allows: the
+ * lines of the risk layer's sheet (P41.1.7.5) and « Selon le bulletin » of IGN Pentes (P41.1.8.3).
+ */
+@Composable
+private fun MapsRootLayer(
+    state: WorkState,
+    maps: MapsViewModel,
+    vm: MapViewModel,
+    actions: MapsRootActions,
+    currentZoom: Double,
+    maxHeight: Dp,
+    riskCentre: RiskBulletins.Centre?,
+    avalanche: AvalancheMapViewModel,
+    onOpenAvalancheSettings: () -> Unit,
+    /** Above the bar: where the panel ends. */
+    bottom: Dp,
+    onPanelHeight: (Int) -> Unit,
+) {
+    val minSlope by avalanche.minSlope.collectAsStateWithLifecycle()
+    val bulletinsOn by avalanche.enabled.collectAsStateWithLifecycle()
+    Box(
+        modifier =
+            Modifier.fillMaxSize().clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+            ) { maps.close() },
+    )
+    Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
+        MapsRootPanel(
+            state = state,
+            maps = maps,
+            vm = vm,
+            actions = actions,
+            currentZoom = currentZoom,
+            maxHeight = maxHeight,
+            riskLine =
+                riskCentre?.summary?.let { summary ->
+                    RiskSheetLine(
+                        title =
+                            stringResource(
+                                R.string.bulletin_sheet_title,
+                                RiskSummary.ofMassif(summary.name),
+                            ),
+                        subtitle =
+                            stringResource(
+                                R.string.risk_sheet_line_sub,
+                                riskLevelsText(summary.split),
+                                RISK_DAY.format(summary.issued),
+                                RISK_TIME.format(summary.issued),
+                            ),
+                        onClick = { avalanche.openBulletin(summary.massif, fromSheet = true) },
+                    )
+                },
+            minSlopeLine = MinSlopeLine(minSlope, avalanche::setMinSlope),
+            onBulletinOpacity =
+                { id: String, on: Boolean ->
+                    vm.setBulletinOpacity(id, on)
+                    // Without a key, Réglages ▸ Avalanche first (spec § 5.3).
+                    if (on && !avalanche.hasKey) onOpenAvalancheSettings()
+                }.takeIf { bulletinsOn },
+            modifier =
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(bottom = bottom)
+                    .onSizeChanged { onPanelHeight(it.height) },
+        )
+    }
+}
+
+/**
  * « Conditions d'affichage » of [layer] (P20): the zoom and the ground under the centre follow the camera, read here so
  * that a pan recomposes the panel alone (P15.7, P36 review).
  */
@@ -2736,33 +2963,144 @@ private fun BoxScope.ConditionsPanelLayer(
     maps: MapsViewModel,
     vm: MapViewModel,
     tracks: TracksViewModel,
+    avalanche: AvalancheMapViewModel,
+    sketch: SketchViewModel,
+    onOpenAvalancheSettings: () -> Unit,
     onHeight: (Int) -> Unit,
 ) {
     val sources by maps.sources.collectAsStateWithLifecycle()
     val camera = controller.liveCamera
+    val name =
+        sources.firstOrNull { it.id == layer.sourceId }?.name
+            ?: stringResource(R.string.layers_missing_source, layer.sourceId)
+    val panelModifier =
+        Modifier
+            .align(Alignment.BottomCenter)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+            .onSizeChanged { onHeight(it.height) }
+    // « Zone du calque » in place of the panel (P41.2.3): ← comes back to it.
+    var zoneOpen by rememberSaveable(layer.id) { mutableStateOf(false) }
+    if (zoneOpen) {
+        ZoneSheetLayer(controller, layer, name, vm, sketch, onBack = {
+            zoneOpen = false
+        }, onClose = maps::closeConditions, modifier = panelModifier)
+        return
+    }
+    val bulletinsOn by avalanche.enabled.collectAsStateWithLifecycle()
+    val riskStamp by avalanche.stamp.collectAsStateWithLifecycle()
+    // What the bulletin of the massif at the centre says of the snow, under « Neige du bulletin » (P41.1.8.3).
+    val snowBulletin by produceState<SnowBulletin?>(
+        null,
+        camera.lat,
+        camera.lon,
+        layer.displaySnowLine,
+        riskStamp,
+    ) {
+        if (!layer.displaySnowLine) {
+            value = null
+            return@produceState
+        }
+        delay(CENTER_ELEVATION_DELAY_MS)
+        val centre = avalanche.centre(camera.lat, camera.lon)
+        val summary = centre?.summary
+        value =
+            summary?.let {
+                SnowBulletin(
+                    massif = it.name,
+                    day = RISK_DAY.format(it.issued),
+                    north = centre.snow?.northLimit,
+                    south = centre.snow?.southLimit,
+                )
+            }
+    }
     // The ground under the centre of the map, marked on the elevation bar once the map stops moving.
     val centerElevation by produceState<Double?>(null, camera.lat, camera.lon) {
         delay(CENTER_ELEVATION_DELAY_MS)
         value = tracks.terrainElevation(camera.lat, camera.lon)
     }
+    // Its slope and aspect, marked on the slope bar and the rose (P41.1), from the same elevation tiles.
+    val centerTerrain by produceState<TerrainPoint?>(null, camera.lat, camera.lon) {
+        delay(CENTER_ELEVATION_DELAY_MS)
+        value = tracks.terrainSlope(camera.lat, camera.lon)
+    }
     DisplayConditionsPanel(
         layer = layer,
-        name =
-            sources.firstOrNull { it.id == layer.sourceId }?.name
-                ?: stringResource(R.string.layers_missing_source, layer.sourceId),
+        name = name,
         currentZoom = mapping.toTileZoom(camera.zoom),
         centerElevation = centerElevation,
+        centerTerrain = centerTerrain,
         onZoomRange = { min, max -> vm.setZoomRange(layer.id, min, max) },
         onElevationRange = { min, max, logic -> vm.setElevationRange(layer.id, min, max, logic) },
+        onSlopeRange = { min, max -> vm.setSlopeRange(layer.id, min, max) },
+        onAspects = { aspects -> vm.setAspects(layer.id, aspects) },
         onClose = maps::closeConditions,
-        modifier =
-            Modifier
-                .align(Alignment.BottomCenter)
-                .windowInsetsPadding(
-                    WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
-                ).onSizeChanged { onHeight(it.height) },
+        snowOffered = bulletinsOn,
+        snowBulletin = snowBulletin,
+        onSnowLine = { on ->
+            vm.setSnowLine(layer.id, on)
+            // Without a key, Réglages ▸ Avalanche first (spec § 5.3).
+            if (on && !avalanche.hasKey) onOpenAvalancheSettings()
+        },
+        onOpenZone = { zoneOpen = true },
+        onZone = { vm.setZone(layer.id, it) },
+        onSeason = { vm.setSeason(layer.id, it) },
+        modifier = panelModifier,
     )
 }
+
+/**
+ * « Zone du calque » of [layer] (P41.2.3): the countries near the centre of the map when it opens first, then all of
+ * them in alphabetical order; the zones of Croquis; and over the map, the contour of the Croquis zone chosen.
+ */
+@Composable
+private fun BoxScope.ZoneSheetLayer(
+    controller: MapController,
+    layer: LayerConfig,
+    name: String,
+    vm: MapViewModel,
+    sketch: SketchViewModel,
+    onBack: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier,
+) {
+    val countryNames = remember { CountryNames() }
+    val countries by produceState(emptyList<String>(), layer.id) {
+        val centre = controller.liveCamera
+        val ticked = layer.displayZone?.takeIf { it.kind == ZoneKind.COUNTRY }?.ids.orEmpty()
+        value =
+            withContext(Dispatchers.Default) {
+                val world = CountryMap.WORLD
+                val near = world.nearby(centre.lat, centre.lon, ZONE_NEAR_KM).map { it.first }
+                (ticked + near + countryNames.sorted(world.codes)).distinct()
+            }
+    }
+    val sketches by sketch.sketches.collectAsStateWithLifecycle()
+    val sketchZones = remember(sketches) { SketchZones.of(sketches) }
+    val zone = layer.displayZone
+    val form = zone?.form?.takeIf { zone.kind == ZoneKind.FORM }
+    if (form != null) {
+        ZoneFormOverlay(
+            form = form,
+            style = sketchZones.firstOrNull { it.form == form },
+            camera = controller.liveCamera,
+            project = controller::latLonToScreen,
+        )
+    }
+    LayerZoneSheet(
+        zone = zone,
+        name = name,
+        countries = countries,
+        countryNames = countryNames,
+        sketchZones = sketchZones,
+        onZone = { vm.setZone(layer.id, it) },
+        onBack = onBack,
+        onClose = onClose,
+        modifier = modifier,
+    )
+}
+
+/** The countries this near the centre of the map come first in the tab Pays (P41.2.3). */
+private const val ZONE_NEAR_KM = 300.0
 
 /**
  * The frame of the print, fixed on the ground: it reads the camera itself, so a move recomposes it alone (P15.7). While
@@ -2881,6 +3219,10 @@ private const val PRINT_CONFIRM_SIDE_DP = 72.0
 private const val PRINT_CONFIRM_SETTLE_MS = 150L
 private const val PRINT_CONFIRM_GAP_DP = 12.0
 
+/** The highest top of the bulletin sheet, under the banner of the risk layer (spec P41 § 5.6, aperçu `06-bulletin`). */
+private val BULLETIN_SHEET_TOP = 370.dp
+private val BULLETIN_SHEET_MIN = 200.dp
+
 /** Room left over a tool panel at the top of the screen, for the pill of the route figures (P29.10). */
 private val TOOL_PANEL_TOP_ROOM = 140.dp
 private val TOOL_PANEL_MIN_HEIGHT = 200.dp
@@ -2890,6 +3232,9 @@ private val CENTRE_MIN_ROOM = 96.dp
 
 /** The figures of the UTM grid keep this far from the edge of the screen and from the boxes (variant A, 2026-10-28). */
 private val FIGURE_MARGIN = 5.dp
+
+/** The margin of the numbers of the massifs at the edges of the free map (6 dp in aperçu `10-massifs`). */
+private val RISK_NUMBER_MARGIN = 6.dp
 
 private const val METERS_PER_DEGREE_OF_LATITUDE = 111_320.0
 

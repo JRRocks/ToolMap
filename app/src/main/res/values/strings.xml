@@ -33,6 +33,7 @@
   <string name="layers_display_single">Visible au zoom %1$d</string>
   <string name="layers_display_bar">Plage de zoom du calque</string>
   <string name="layers_inactive_here">inactif à ce zoom</string>
+  <string name="layers_inactive_season">inactif en cette saison</string>
 
   <!-- « Conditions d'affichage » of a layer: zoom range and elevation band joined by ET / OU (P20) -->
   <string name="cond_section_zoom">Zoom</string>
@@ -1640,6 +1641,10 @@
   <!-- « Données ouvertes »: the layers ToolMap draws itself (P41.12, choices 8 a and 21 a) -->
   <string name="am_group_data">Données ouvertes</string>
   <string name="am_group_data_credit">ANFR · ARCEP · Biodiv\'Sports · dessinées par ToolMap</string>
+  <string name="am_group_open_data">Données ouvertes</string>
+  <string name="am_group_open_data_credit">ANFR · ARCEP · Biodiv\'Sports · Météo-France · relief Mapzen</string>
+  <string name="am_group_open_data_drawn">dessinées par ToolMap</string>
+  <string name="am_computed">Calculée sur le téléphone</string>
   <string name="am_group_size">%1$s</string>
   <string name="am_expand">Déplier le groupe</string>
   <string name="am_collapse">Replier le groupe</string>
@@ -1899,6 +1904,117 @@
   <string name="settings_tab_recorder">Enregistreur</string>
   <string name="settings_tab_alerts">Alertes</string>
   <string name="settings_tab_data">Stockage</string>
+  <string name="settings_tab_avalanche">Avalanche</string>
+  <!-- « Avalanche » tab of the settings: bulletins of Météo-France and the user's own key (P41.1.5, aperçu 07) -->
+  <string name="settings_avalanche">Avalanche</string>
+  <string name="settings_avalanche_bulletins">Bulletins d\'avalanche</string>
+  <string name="settings_avalanche_bulletins_hint">Pour la couche « Risque d\'avalanche » et les calques qui suivent le bulletin</string>
+  <string name="settings_avalanche_source">Source</string>
+  <string name="settings_avalanche_source_value">Météo-France · massifs français</string>
+  <string name="settings_avalanche_key">Clé d\'API Météo-France</string>
+  <string name="settings_avalanche_key_hint">Gratuite : un compte sur portail-api.meteofrance.fr, l\'abonnement « Données Publiques BRA », puis la clé ici. Elle reste sur ce téléphone.</string>
+  <string name="settings_avalanche_key_label">Clé</string>
+  <string name="settings_avalanche_check">Vérifier</string>
+  <string name="settings_avalanche_key_valid">Valable · vérifiée le %1$s</string>
+  <string name="settings_avalanche_key_refused">Clé refusée</string>
+  <string name="settings_avalanche_key_no_subscription">Abonnement manquant</string>
+  <string name="settings_avalanche_daily">Télécharger chaque jour</string>
+  <string name="settings_avalanche_daily_hint">Les bulletins des massifs de vos zones hors ligne, vers 16:30</string>
+  <string name="settings_avalanche_keep">Garder</string>
+  <string name="settings_avalanche_keep_value">%1$d jours · un bulletin expiré n\'est jamais affiché</string>
+  <string name="settings_avalanche_other">Autres pays</string>
+  <string name="settings_avalanche_other_value">Suisse, Italie, Autriche… : dans une 2e étape</string>
+  <!-- Banner of the risk layer under the three pills (P41.1.7.4.3, aperçu 05-B-couleurs) -->
+  <string name="risk_banner_title">Risque d\'avalanche · %1$s</string>
+  <string name="risk_banner_action">Bulletin</string>
+  <string name="risk_banner_altitude">%1$d au-dessus de %2$s, %3$d en dessous</string>
+  <string name="risk_banner_one">%1$d à toutes les altitudes</string>
+  <string name="risk_banner_halves">%1$d sur les versants %2$s, %3$d sur les versants %4$s</string>
+  <string name="risk_banner_aspects">%1$s · surtout %2$s</string>
+  <string name="risk_banner_source">Météo-France, %1$s à %2$s · Pentes de %3$d° et plus. Une pente sans couleur n\'est pas sûre.</string>
+  <string name="risk_banner_levels_desc">Niveaux du bulletin : %1$s</string>
+  <string name="risk_banner_expired_title">Bulletin du %1$s expiré</string>
+  <string name="risk_banner_expired_grey">Pentes de %1$d° et plus en gris : aucun niveau sans bulletin valable.</string>
+  <string name="risk_banner_expired_connect">Connectez-vous pour le mettre à jour.</string>
+  <string name="risk_banner_retry">Réessayer</string>
+  <!-- P41.1.8.4: the banner of IGN Pentes « selon le bulletin » (aperçu 08-ign-bulletin). -->
+  <string name="slopes_banner_title">IGN Pentes · bulletin %1$s</string>
+  <string-array name="slopes_banner_classes">
+    <item>30-35°</item>
+    <item>35-40°</item>
+    <item>40-45°</item>
+    <item>45° et +</item>
+  </string-array>
+  <string name="slopes_banner_classes_desc">Classes de pente d\'IGN : %1$s</string>
+  <string name="slopes_banner_aspects">sur les versants %1$s</string>
+  <string name="slopes_banner_all_aspects">sur tous les versants</string>
+  <!-- %1$d 75, %2$s the aspects, %3$s the altitude, %4$d the level, %5$d 55, %6$d the layer's opacity. -->
+  <string name="slopes_banner_above">Opacité\u00A0: %1$d\u00A0%% %2$s au-dessus de %3$s (niveau %4$d), %5$d\u00A0%% en dessous\u00A0; %6$d\u00A0%% ailleurs</string>
+  <string name="slopes_banner_below">Opacité\u00A0: %1$d\u00A0%% %2$s en dessous de %3$s (niveau %4$d), %5$d\u00A0%% au-dessus\u00A0; %6$d\u00A0%% ailleurs</string>
+  <string name="slopes_banner_one">Opacité\u00A0: %1$d\u00A0%% %2$s (niveau %3$d)\u00A0; %4$d\u00A0%% ailleurs</string>
+  <string name="slopes_banner_source">Météo-France, %1$s à %2$s · les couleurs disent la pente</string>
+  <string name="bulletin_sheet_title">Bulletin %1$s</string>
+  <string name="bulletin_sheet_subtitle">Météo-France · risque d\'avalanche</string>
+  <string name="bulletin_sheet_published">Publié le %1$s à %2$s · valable jusqu\'au %3$s à %4$s</string>
+  <string name="bulletin_sheet_published_only">Publié le %1$s à %2$s</string>
+  <string name="bulletin_sheet_above">au-dessus de %1$s</string>
+  <string name="bulletin_sheet_below">en dessous</string>
+  <string name="bulletin_sheet_everywhere">à toutes les altitudes</string>
+  <string name="bulletin_sheet_half">sur les versants %1$s</string>
+  <string name="bulletin_sheet_exposed">Pentes les plus exposées : %1$s</string>
+  <string name="bulletin_sheet_rose_desc">Pentes les plus exposées : %1$s</string>
+  <string name="bulletin_sheet_rose_none">Aucun versant signalé</string>
+  <string name="bulletin_sheet_day_label">Dans la journée :</string>
+  <string name="bulletin_sheet_day_change">%1$d le matin, %2$d l\'après-midi</string>
+  <string name="bulletin_sheet_day_above">%1$s au-dessus de %2$s</string>
+  <string name="bulletin_sheet_day_below">%1$s en dessous de %2$s</string>
+  <string name="bulletin_sheet_day_half">%1$s sur les versants %2$s</string>
+  <string name="bulletin_sheet_day_map">La carte montre le plus fort de la journée, %1$d.</string>
+  <string name="bulletin_sheet_snow_label">Neige :</string>
+  <string name="bulletin_sheet_snow_both">dès %1$s au nord, %2$s au sud.</string>
+  <string name="bulletin_sheet_snow_north">dès %1$s au nord.</string>
+  <string name="bulletin_sheet_snow_south">dès %1$s au sud.</string>
+  <string name="bulletin_sheet_snow_same">dès %1$s.</string>
+  <string name="bulletin_sheet_tomorrow_label">Demain :</string>
+  <string name="bulletin_sheet_tomorrow_same">%1$d, stable.</string>
+  <string name="bulletin_sheet_tomorrow_up">%1$d, en hausse.</string>
+  <string name="bulletin_sheet_tomorrow_down">%1$d, en baisse.</string>
+  <string name="bulletin_sheet_full">Bulletin complet</string>
+  <string name="bulletin_sheet_full_sub">Le texte de Météo-France, gardé sur ce téléphone</string>
+  <string name="bulletin_sheet_update">Mettre à jour</string>
+  <string name="bulletin_sheet_received">Reçu le %1$s à %2$s</string>
+  <string name="risk_sheet_line_sub">%1$s · %2$s à %3$s</string>
+  <string name="maps_risk_scale">Échelle chaude, sans vert</string>
+  <string name="maps_min_slope">Pente minimale</string>
+  <string name="risk_intro_title">Risque d\'avalanche</string>
+  <string name="risk_intro_colours" formatted="false">Cette couche colore les pentes de %1$s selon le bulletin de Météo-France de leur massif et de leur altitude.</string>
+  <string name="risk_intro_colours_bold">%1$d° et plus</string>
+  <string name="risk_intro_unsafe" formatted="false">Une pente sans couleur %1$s : le bulletin ne voit ni les plaques locales ni la neige du jour, et le relief est calculé au pas de 30 m.</string>
+  <string name="risk_intro_unsafe_bold">n\'est pas sûre</string>
+  <string name="risk_intro_read" formatted="false">Lisez le %1$s avant de partir.</string>
+  <string name="risk_intro_link">bulletin complet</string>
+  <string name="risk_intro_show">Afficher</string>
+  <string name="maps_min_slope_sub">%1$d° · les pentes plus douces restent sans couleur</string>
+  <!-- P41.1.8.3: « Selon le bulletin » on the sheet of IGN Pentes (aperçu 15-fiche); %1$d is the layer's opacity. -->
+  <string name="maps_follow_bulletin">Selon le bulletin</string>
+  <string name="maps_follow_bulletin_sub">Opacité 75\u00A0%% ou 55\u00A0%% sur les versants du bulletin, %1$d\u00A0%% ailleurs</string>
+  <string name="min_slope_text">Les pentes plus douces restent sans couleur, quel que soit le bulletin.</string>
+  <string name="min_slope_value">%1$d°</string>
+  <string name="min_slope_help">Un pas de 1° · %1$d° par défaut</string>
+  <string name="bulletin_full_subtitle">Météo-France · bulletin complet</string>
+  <string name="bulletin_full_day_highest">le plus fort de la journée : %1$d, %2$s</string>
+  <string name="bulletin_full_morning">le matin</string>
+  <string name="bulletin_full_afternoon">l\'après-midi</string>
+  <string name="bulletin_full_natural">Départs spontanés</string>
+  <string name="bulletin_full_accidental">Déclenchements provoqués</string>
+  <string name="bulletin_full_stability">Stabilité du manteau</string>
+  <string name="bulletin_full_snow">Enneigement</string>
+  <string name="bulletin_full_trend">Tendance</string>
+  <string name="bulletin_full_trend_date">Le %1$s : %2$s</string>
+  <string name="bulletin_full_site">Sur meteofrance.com</string>
+  <string name="bulletin_full_site_sub">La page du bulletin chez Météo-France · réseau nécessaire</string>
+  <string name="bulletin_full_source">Bulletin : Météo-France · publié le %1$s à %2$s, reçu à %3$s · gardé %4$d jours sur ce téléphone, lisible hors ligne</string>
+  <string name="bulletin_full_source_later">Bulletin : Météo-France · publié le %1$s à %2$s, reçu le %3$s à %4$s · gardé %5$d jours sur ce téléphone, lisible hors ligne</string>
   <string name="settings_search">Rechercher un réglage</string>
   <string name="settings_search_clear">Effacer la recherche</string>
   <string name="settings_search_empty">Aucun réglage ne contient ce mot.</string>
@@ -2347,6 +2463,8 @@
   <string name="maps_layer_line_opacity_was">Opacité %1$d %% (%2$d %% dans le favori)</string>
   <string name="maps_layer_line_zoom_was">%1$s (%2$s dans le favori)</string>
   <string name="maps_layer_line_added">Ajoutée depuis le favori</string>
+  <string name="maps_layer_line_bulletin">selon le bulletin</string>
+  <string name="maps_layer_line_snow">au-dessus de la neige du bulletin</string>
   <string name="maps_layer_open">ouvrir sa fiche</string>
   <string name="maps_offline_link">Hors ligne…</string>
   <string name="maps_rank_first">1re</string>
@@ -2355,6 +2473,7 @@
   <string name="maps_sheet_hidden">Masquée</string>
   <string name="maps_sheet_hidden_sub">Non dessinée sur la carte</string>
   <string name="maps_sheet_inactive">Inactif au zoom %1$d</string>
+  <string name="maps_sheet_inactive_season">Inactif en cette saison</string>
   <string name="maps_sheet_active">Actif au zoom %1$d</string>
   <string name="maps_order">Ordre</string>
   <string name="maps_order_rank">%1$s sur %2$d</string>
@@ -2399,7 +2518,96 @@
   <string name="cond_beyond_zoom">Zoom %1$d · au-delà de la barre</string>
   <string name="cond_beyond_alt">%1$d m · au-delà de la barre</string>
   <string name="cond_below_alt">%1$d m · en dessous de la barre</string>
+  <!-- P41.1: slope and aspect conditions (spec slope-zone-maps.md § 4.4, previews 02-A, 15, 18, 19) -->
+  <string name="cond_section_slope">Pente</string>
+  <string name="cond_section_aspect">Orientation</string>
+  <string name="cond_add">Ajouter une condition</string>
+  <string name="cond_add_slope_sub">de 0° à 60° et +</string>
+  <string name="cond_add_aspect_sub">les 8 versants</string>
+  <!-- P41.1.8.3: « Neige du bulletin » of the panel (aperçus 02-A-ajout, 09-neige-propose). -->
+  <string name="cond_section_snow">Neige du bulletin</string>
+  <string name="cond_add_snow_sub">au-dessus de la limite du jour</string>
+  <string name="cond_snow_pill">limite du jour</string>
+  <!-- %1$s massif, %2$s day (« 8 déc. »): the bold head of the line. -->
+  <string name="cond_snow_head">%1$s, %2$s\u00A0:</string>
+  <string name="cond_snow_both">dès %1$d\u00A0m au nord, %2$d\u00A0m au sud, %3$d\u00A0m à l\'est et à l\'ouest.</string>
+  <string name="cond_snow_one">dès %1$d\u00A0m sur tous les versants.</string>
+  <string name="cond_snow_none">Pas de limite de neige dans le bulletin.</string>
+  <string name="cond_snow_no_bulletin">Pas de bulletin valable au centre de la carte.</string>
+  <string name="cond_snow_fallback">Sans bulletin valable\u00A0: l\'altitude ci-dessus, dès %1$d\u00A0m.</string>
+  <string name="cond_snow_fallback_all">Sans bulletin valable\u00A0: l\'altitude ci-dessus, toutes altitudes.</string>
+  <!-- P41.2.3: zone of a layer (spec slope-zone-maps.md § 4.4, 6.1, previews 12-zone-pays, 12-zone-massif, 13-zone-forme) -->
+  <string name="cond_section_season">Saison</string>
+  <string name="cond_add_season_sub">d\'une date à l\'autre</string>
+  <string name="cond_season_title">Saison du calque</string>
+  <string name="cond_season_from">Du</string>
+  <string name="cond_season_to">Au</string>
+  <string name="cond_season_hint">chaque année · vide = toute l\'année</string>
+  <string name="cond_season_winter">Hiver</string>
+  <string name="cond_season_summer">Été</string>
+  <string name="cond_season_bulletins">Saison des bulletins</string>
+  <string name="cond_season_all">Toute l\'année</string>
+  <string name="cond_season_day_spoken">%1$s : %2$s</string>
+  <string name="cond_season_day_none">aucun jour</string>
+  <string name="cond_season_pill">%1$s au %2$s</string>
+  <string name="cond_terrain_season">du %1$s au %2$s</string>
+  <string name="cond_section_zone">Zone</string>
+  <string name="cond_add_zone_sub">pays, massif ou zone de Croquis</string>
+  <string name="cond_zone_out">Hors de %1$s</string>
+  <string name="cond_zone_out_vowel">Hors d\'%1$s</string>
+  <string name="cond_zone_out_massif">Hors %1$s</string>
+  <string name="cond_terrain_zone_in">dans la zone %1$s</string>
+  <string name="cond_terrain_zone_out">hors de la zone %1$s</string>
+  <string name="zone_title">Zone du calque</string>
+  <string name="zone_inside">Dedans</string>
+  <string name="zone_outside">Dehors</string>
+  <string name="zone_applied">appliqué tout de suite</string>
+  <string name="zone_tab_countries">Pays</string>
+  <string name="zone_tab_massifs">Massif</string>
+  <string name="zone_tab_forms">Croquis</string>
+  <string name="zone_search_country">Rechercher un pays</string>
+  <string name="zone_search_massif">Rechercher un massif</string>
+  <string name="zone_countries_credit">Contours des pays\u00A0: © contributeurs OpenStreetMap (ODbL)</string>
+  <string name="zone_massifs_credit">Contours des massifs\u00A0: EAWS (CC0)</string>
+  <string name="zone_group_france">France · Météo-France</string>
+  <string name="zone_group_swiss">Suisse · SLF (2e étape)</string>
+  <string name="zone_form_title">%1$s · zone %2$d</string>
+  <string name="zone_forms_note">La zone garde une copie du contour\u00A0: la supprimer de Croquis ne change pas le calque. Nouvelle zone\u00A0: Traces ▸ Croquis, outil Forme ▸ Zone.</string>
+  <string name="cond_remove">Retirer la condition %1$s</string>
+  <string name="cond_short_slope_all">toutes</string>
+  <string name="cond_short_slope_from">dès %1$d°</string>
+  <string name="cond_short_slope_until">jusqu\'à %1$d°</string>
+  <string name="cond_short_slope_between">%1$d à %2$d°</string>
+  <string name="cond_slope_all">Toutes les pentes</string>
+  <string name="cond_slope_from">Pentes dès %1$d°</string>
+  <string name="cond_slope_until">Pentes jusqu\'à %1$d°</string>
+  <string name="cond_slope_between">Pentes de %1$d à %2$d°</string>
+  <string name="cond_slope_bar">Plage de pente du calque</string>
+  <string name="cond_slope_title">Pente du calque</string>
+  <string name="cond_slope_start">0°</string>
+  <string name="cond_slope_end">%1$d° et +</string>
+  <string name="cond_slope_center">centre %1$d°</string>
+  <string name="cond_slope_soft">Pentes adoucies en dessous du zoom %1$d</string>
+  <string name="cond_slope_unit">°</string>
+  <string name="cond_short_aspect_all">tous</string>
+  <string name="cond_aspect_run">%1$s à %2$s</string>
+  <string name="cond_aspect_center">centre %1$s</string>
+  <string name="cond_aspect_rose">Versants du calque</string>
+  <string name="cond_aspect_on">%1$s : dessiné</string>
+  <string name="cond_aspect_off">%1$s : non dessiné</string>
+  <string name="cond_terrain_slope_from">sur les pentes dès %1$d°</string>
+  <string name="cond_terrain_slope_until">sur les pentes jusqu\'à %1$d°</string>
+  <string name="cond_terrain_slope_between">sur les pentes de %1$d à %2$d°</string>
+  <string name="cond_terrain_slope_aspect">%1$s des versants %2$s</string>
+  <string name="cond_terrain_aspect">sur les versants %1$s</string>
+  <string name="cond_join">%1$s, %2$s</string>
+  <string name="cond_line_slope_from">pentes dès %1$d°</string>
+  <string name="cond_line_slope_until">pentes jusqu\'à %1$d°</string>
+  <string name="cond_line_slope_between">pentes de %1$d à %2$d°</string>
+  <string name="point_slope">pente %1$d°</string>
+  <string name="point_slope_aspect">pente %1$d° %2$s</string>
   <string name="value_edit_desc">Modifier %1$s : %2$s</string>
+  <string name="value_desc">%1$s : %2$s</string>
   <string name="value_from">De</string>
   <string name="value_to">À</string>
   <string name="value_limits">%1$s à %2$s</string>

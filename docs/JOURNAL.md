@@ -607,6 +607,444 @@
 
 ---
 
+## 2026-12-14 — Session de codage P41 pente — [P41.2.3, P41.2.4, P41.1.5, P41.1.8.3] Retours de l'essai de 0.4.434
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : corriger ce que l'essai de 0.4.434 sur l'émulateur a relevé (session maître), et donner un bulletin d'essai pour essayer sans clé les écrans qui en demandent un.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - ✕ de la ligne Zone au bout de la ligne comme les autres (il était décalé d'environ 45 dp) ; pays cochés en tête de la feuille Zone, rangés par la feuille elle-même.
+  - « Saison du calque » : puces sur deux rangées comme l'aperçu `14-saison` ; champs « Du » / « Au » lus en entier par un lecteur d'écran.
+  - Réglages ▸ Avalanche ouvert depuis la carte : un seul Retour.
+  - Résumé des conditions de la fiche : « au-dessus de la neige du bulletin ».
+  - Outils d'essai : `dumpsys activity fr.toolmap/.MainActivity avalanche-trial` écrit un bulletin inventé du Mont-Blanc, valable maintenant (APK de debug seulement).
+  - Tri rapide des tuiles sous une pente minimale (remarque transmise) : vérifié qu'il ne conclut que « rien » ; test du vallon étroit ajouté.
+  - Un seul commit pour ces retours (quatre tâches touchées, un essai) : un build et une CI au lieu de cinq.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `ZoneSheetTest` 7/0, `SeasonDialogTest` 5/0, `SettingsScreenTest` 15/0, `BulletinTrialTest` 1/0, `TerrainRasterTest` 10/0 ; comparaisons `rendus/56-ligne-zone.png` et `rendus/57-saison.png` refaites ; `./gradlew check assembleDebug` : rapport § 59.
+- **Problèmes / dette technique** : la cause exacte de l'ordre des pays vu à l'essai n'a pas été reproduite (l'ordre est maintenant fait et testé dans la feuille) ; « Rando Hiver » ne suit le bulletin d'essai qu'avec une clé réglée.
+- **Prochaine étape recommandée** : nouvel essai sur l'émulateur (bulletin d'essai compris), puis réponse à la question du rapport § 58 (P41.1.9).
+
+---
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.9] Autres pays : bloqué, réseau
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : lire les bulletins d'avalanche des autres pays (CAAML v6 : Suisse, Euregio, Autriche et Bavière, Italie, Val d'Aran).
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** : rien dans le code. Services de bulletins, schéma CAAML v6 et pages de licence injoignables depuis la session (réseau refusé par le mandataire, HTTP 403) ; la spec (§ 5.8) demande la licence de chaque service avant le lecteur, et le critère demande un lecteur testé : tâche ⛔, question pour l'utilisateur au rapport § 58.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `curl` vers `aws.slf.ch`, `static.avalanche.report`, `static.lawinen-warnung.eu`, `www.caaml.org`, `bollettini.aineva.it`, `static.lauegi.report` : 403 du mandataire (« this session's network settings don't allow this host ») ; recherche npm et PyPI : aucun schéma ni exemple.
+- **Problèmes / dette technique** : P41.1.9 bloquée (accès réseau ou fichiers à fournir).
+- **Prochaine étape recommandée** : réponse à la question du rapport § 58 (recommandé : autoriser les hôtes listés, puis reprendre P41.1.9).
+
+---
+
+## 2026-12-13 — Session de codage P41 pente — [P41.2.4] Saison du calque
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : une carte ne s'affiche qu'à une saison choisie, du 1er décembre au 30 avril par exemple, chaque année.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - Condition « Saison » des « Conditions d'affichage » (aperçu `14-saison`, validé) : ligne Saison, dialogue « Saison du calque » (Du / Au par le calendrier, puces Hiver, Été, Saison des bulletins, Toute l'année), phrase « … du 1er décembre au 30 avril seulement ».
+  - Hors saison, la carte est éteinte comme hors de sa plage de zoom (avec OU, seule sa plage de zoom la montre) ; « Inactif en cette saison » sur la fiche, « inactif en cette saison » dans la liste ; date relue au retour dans l'application et à minuit.
+  - La saison est gardée avec la carte, dans les favoris et la sauvegarde.
+  - Test instable réparé : `OperationScreensTest` (rythme des positions, P39.15) a échoué dans un build complet après 120 s d'attente. Cause trouvée : un téléphone de la démonstration dit ce qui a changé depuis sa vue « posée » (1,2 s sans changement) ; un changement arrivé avant ce premier repos devient sa vue de départ et n'est dit à personne. Reproduit à coup sûr par un test d'essai (changement aussitôt après avoir montré le Membre 7 : aucun message en 20 s) ; le test laisse maintenant la vue se poser (2 s d'horloge) avant « Appliquer ». Le même cas existe dans l'application pour un changement reçu dans la seconde qui suit l'ouverture : noté au rapport § 57.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `LayerSeasonTest` (7/0 : saison qui passe le 1er janvier, 29 février les années bissextiles et les autres, style éteint hors saison, OU, favoris), `SeasonDialogTest` (5/0) ; comparaison `docs/previews/p41-pente-zone/rendus/57-saison.png` ; `./gradlew check assembleDebug` : rapport § 57.
+- **Problèmes / dette technique** : sous un calque en mode de fusion, une carte hors saison avec OU reste comptée dans tout son dessin (cas rare) ; l'impression ne lit pas la saison.
+- **Prochaine étape recommandée** : P41.1.9.
+
+---
+
+## 2026-12-13 — Session de codage P41 pente — [P41.2.3] Feuille « Zone du calque »
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : dans « Conditions d'affichage », une carte se limite à des pays, à des massifs des bulletins ou à une zone tracée dans Croquis, ou se montre partout sauf là.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - Feuille « Zone du calque » (aperçus `12-zone-pays`, `12-zone-massif`, `13-zone-forme`, validés le 2026-12-12) : Dedans | Dehors, onglets Pays, Massif, Croquis, choix appliqué tout de suite ; contour de la zone de Croquis dessiné sur la carte tant que la feuille est ouverte.
+  - Ligne « Zone » du panneau et entrée « Zone » de « + Ajouter une condition » ; pastille « Hors de Suisse », phrase « … hors de la zone Suisse ».
+  - `:core` : pays proches (`CountryMap.nearby`, rectangles dans l'index du fichier des pays, version 2), noms français des pays (`CountryNames`) et des massifs (`MassifNames`), nom de la zone de Croquis gardé avec la condition.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `ZoneSheetTest` (6/0 : cases, Dehors, dernier choix retiré ; recherche sans accents ; massifs groupés ; zone de Croquis copiée avec son nom ; pastilles ; ligne Zone du panneau), `CountryMapTest` (7/0, dont les pays proches de Sion et de Chamonix) ; comparaisons `docs/previews/p41-pente-zone/rendus/56-*.png` ; `./gradlew check assembleDebug` : rapport § 56.
+- **Problèmes / dette technique** : la zone ne s'applique pas encore sous un calque en mode de fusion ni à l'impression (comme la pente) ; écarts aux aperçus relevés au rapport § 56.
+- **Prochaine étape recommandée** : P41.2.4.
+
+---
+
+## 2026-12-13 — Session de codage P41 pente — [P41.2.2] Contours des pays dans l'APK
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : une carte peut être limitée à un pays (ou à plusieurs), ou montrée partout sauf là, sans téléchargement ni serveur.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `core/src/main/resources/countries-100m.bin` : 250 pays à 100 m dérivés d'OpenStreetMap (ODbL), 1 980 044 octets, un bloc gzip par pays ; écrit par `tools/p41-pente/countries.py`.
+  - `:core` `CountryMap` : l'index lu une fois, le contour d'un pays lu la première fois qu'une zone le nomme ; `ZoneAreas` s'en sert par défaut.
+  - Mention « © contributeurs OpenStreetMap (ODbL) » dans « À propos » : aperçu `docs/previews/p41-pente-zone/rendus/55-a-propos-credits.png`, en attente de validation (rien de visible n'est codé).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `CountryMapTest` (5/0 : 250 pays ; Berne dans la Suisse, Chamonix et Paris dehors, Genève traversée ; France et Italie sans couture le long du Mont-Blanc ; fichier absent ou abîmé ; pays des Alpes lus en ≈ 4 ms), `TerrainTileInterceptorTest` (10/0, dont Chamonix hors de la Suisse et dans la France avec les vrais contours) ; `./gradlew check assembleDebug` : rapport § 55.
+- **Problèmes / dette technique** : la mention dans « À propos » attend la réponse à la question du rapport § 55.
+- **Prochaine étape recommandée** : P41.2.3.
+
+## 2026-12-13 — Session de codage P41 pente — [P41.2.1] Zone d'un calque dans le moteur des tuiles
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : un calque ne s'affiche que dans une zone (pays, massif, zone de Croquis) ou en dehors ; rien n'est téléchargé hors de sa zone.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` `fr.toolmap.core.zone` : `ZoneCondition` (dans `LayerConfig` et les favoris), `ZoneRef` (`zone=` de l'adresse des tuiles), `ZoneShape` (cases de zoom 8), `ZoneArea` (tri rapide, remplissage à quatre sous-rangées, union sans couture), `ZoneForms`.
+  - `:data` : `ZoneAreas` (massifs, formes, pays branchés en P41.2.2) ; `TileInterceptor` : la zone d'abord (hors zone : rien lu, 404), découpe d'une tuile traversée, avec ou sans conditions de terrain (`ElevationMasker.cut`).
+  - Rien de visible : la feuille « Zone du calque » vient en P41.2.3.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `ZoneRasterTest` (10/0, dont le remplissage d'une tuile traversée en 0,3 à 0,6 ms), `TerrainTileInterceptorTest` (9/0 : carte limitée à la Suisse sur une tuile française, ni tuile ni altitude lues), `TileInterceptorTest` (35/0), `RiskTileInterceptorTest` (8/0) ; `./gradlew check assembleDebug` : rapport § 54.
+- **Problèmes / dette technique** : la zone ne passe pas encore sous un calque fusionné ni à l'impression ; pays inconnus jusqu'à P41.2.2.
+- **Prochaine étape recommandée** : P41.2.2.
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.8.5] « Rando Hiver » suit le bulletin
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : bulletins réglés, IGN Pentes et SnowBase Map du favori « Rando Hiver » suivent le bulletin ; la liste des calques le dit.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `Workspaces.randoHiverWithBulletin`, `Favorites.followingBulletins`, `Favorites.isShipped` (les deux formes du favori livré), `AvalancheSettings.bulletinsSet` (interrupteur et clé).
+  - `WorkspaceStore.setBulletins` (appelé par `MapViewModel` quand les réglages changent) recalcule la liste sur place ; `WorkspaceStore.save` remet l'original quand on enregistre l'une des deux formes livrées. Un premier essai par `combine` dans `MapViewModel` mettait la liste à jour en différé : quatre tests de `MapsRootPanelTest` échouaient, corrigé avant le commit.
+  - « Cartes et calques » : deuxième ligne grise « selon le bulletin » et « au-dessus de la neige du bulletin ».
+  - P41.1.8 terminée.
+- **Aperçus validés** : `15-calques-A`, `15-calques-A-modifie` (conception, rapport § 26) ; rendu comparé : `rendus/53-rando-hiver-modifie.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `RandoHiverBulletinTest` (6/0), `FavoriteChangesTest` (10/0), `WorkspaceStoreTest` (11/0), `MapsRootPanelTest` (20/0), `RandoHiverPanelTest` (3/0) ; `./gradlew check assembleDebug` : rapport § 53.
+- **Problèmes / dette technique** : capture de l'émulateur à faire à l'essai ; bulletins éteints après coup, la pile garde les deux réglages et le favori se dit « modifié » (rapport § 53, question non bloquante).
+- **Prochaine étape recommandée** : P41.2.1.
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.8.4] Bandeau « IGN Pentes · bulletin Mont-Blanc »
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : dire sur la carte ce que le bulletin fait d'IGN Pentes « selon le bulletin ».
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `SlopesBanner` : titre, quatre classes d'IGN (30-35°, 35-40°, 40-45°, 45° et +), ligne des opacités, source, « Bulletin » ; `BulletinBanner` montre le bandeau du calque le plus haut de la pile qui en a un (aperçu `15-calques-A-modifie`) et sort ce choix de `MapScreen`.
+  - `SettingsScreenTest` : le test de la clé attendait l'état, pas le texte à l'écran (échec intermittent du build) ; il attend le texte.
+  - Correction de P41.1.8.3 (pas encore poussée) : la ligne « Neige du bulletin » écrivait « du Mont-Blanc » au lieu de « Mont-Blanc ».
+- **Aperçu validé** : `08-ign-bulletin` (conception, rapport § 26) ; rendu comparé : `rendus/52-bandeau-ign.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `SlopesBannerTest` (8/0), `RiskBannerTest` (13/0), `BulletinLayersTest` (8/0), `SettingsScreenTest` (14/0) ; `./gradlew check assembleDebug` : rapport § 52.
+- **Problèmes / dette technique** : capture de l'émulateur à faire à l'essai.
+- **Prochaine étape recommandée** : P41.1.8.5.
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.8.3] « Selon le bulletin » et « Neige du bulletin » à l'écran
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : régler à l'écran les calques qui suivent le bulletin : ligne de la fiche d'IGN Pentes, condition du panneau.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - Fiche d'IGN Pentes : « Selon le bulletin » sous l'opacité, interrupteur ; panneau des conditions : « Neige du bulletin » dans « Ajouter une condition », ligne avec « limite du jour », ✕ et le bulletin du massif du centre.
+  - Proposées tant que « Bulletins d'avalanche » est allumé ; sans clé, les allumer ouvre aussi Réglages ▸ Avalanche. Tout calque qui suit le bulletin fait télécharger les bulletins à l'écran (`BulletinTargets.needs`).
+  - `MapScreen` : le bloc « Cartes et calques » sorti dans `MapsRootLayer` (la méthode dépassait la taille permise par la JVM).
+- **Aperçu validé** : `15-fiche` et `09-neige-propose` (conception, rapport § 26) ; rendus comparés : `rendus/51-fiche-selon-bulletin.png`, `rendus/51-neige-du-bulletin.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `BulletinLayersTest` (8/0), `BulletinTargetsTest` (5/0), `RiskLayerSheetTest` (4/0), `DisplayConditionsTypingTest` (4/0) ; `./gradlew check assembleDebug` : rapport § 51.
+- **Problèmes / dette technique** : pastille « limite du jour » sans crayon (question non bloquante, rapport § 51) ; capture de l'émulateur à faire à l'essai.
+- **Prochaine étape recommandée** : P41.1.8.4.
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.8.2] Calques selon le bulletin : dessin des tuiles
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : dessiner les tuiles d'un calque qui suit le bulletin : limite de neige selon le versant, opacités selon les versants marqués.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `BulletinTable` (ce que dit le bulletin de chaque massif d'une tuile) et `BulletinRaster` (limite de neige nord, sud, mi-chemin à l'est et à l'ouest, la plus haute sur le plat, repli sur l'altitude basse du calque ; opacités 75, 55 et celle du calque).
+  - `:data` : l'intercepteur lit le voisinage et les massifs de la tuile pour un calque en `snow=` ou `bop=` ; le masqueur multiplie ce facteur dans le masque d'altitude, de pente et de versant.
+- **Aperçu validé** : aperçus `08-ign-bulletin` et `09-neige-propose` (conception validée, rapport § 26) ; rien ne se règle encore à l'écran (P41.1.8.3).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `BulletinRasterTest` (7/0), `RiskTileInterceptorTest` (8/0), `TerrainTileInterceptorTest` (5/0), `TileInterceptorTest` (35/0) ; `./gradlew check assembleDebug` : rapport § 50.
+- **Problèmes / dette technique** : `BulletinRaster` en Kotlin seul, pas encore dans le moteur natif (question non bloquante, rapport § 50).
+- **Prochaine étape recommandée** : P41.1.8.3.
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.8.1] Calques selon le bulletin : modèle et adresse des tuiles
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : faire porter à un calque « Neige du bulletin » et « Selon le bulletin », jusque dans l'adresse de ses tuiles.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `LayerConfig.displaySnowLine` et `bulletinOpacity`, aussi dans les favoris (`WorkspaceLayer`) ; `TerrainMask.snow` et `bop` (`BulletinOpacity`), `snow=1` et `bop=75,55,30` dans la requête, lus et refusés quand ils sont mal formés ; `bra=` ajouté à la source d'un calque qui suit le bulletin, opacité à 100 % dans le style avec « Selon le bulletin ». P41.1.8 découpée en cinq sous-tâches.
+- **Aperçu validé** : sans effet visible (aucun réglage ne s'y touche encore).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `TerrainMaskTest`, `LayerElevationTest`, `WorkspaceTest` ; `./gradlew check assembleDebug` : rapport § 49.
+- **Problèmes / dette technique** : l'intercepteur ne lit pas encore `snow` ni `bop` (P41.1.8.2) ; calque fusionné : pas encore dans la recette.
+- **Prochaine étape recommandée** : P41.1.8.2.
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.5.5] Première activation de la couche du risque
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : dire, la première fois qu'on allume la couche « Risque d'avalanche », ce qu'elle colore et qu'une pente sans couleur n'est pas sûre ; sans clé, mener à Réglages ▸ Avalanche.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `AvalancheSettings.introSeen`, `BulletinPage.GENERAL`.
+  - `:app` : `RiskIntroDialog` (deux phrases, cadre « Lisez le bulletin complet avant de partir. », Annuler / Afficher) ouvert par l'interrupteur du catalogue ; le cadre ouvre le bulletin complet du massif du centre de la carte, sinon la page de Météo-France ; ← y revient ; « Afficher » sans clé ouvre Réglages ▸ Avalanche. P41.1.7 terminée.
+- **Aperçu validé** : `16-icones-B` (questions 18 a et 20 b, retenues) ; comparaison `rendus/48-premiere-activation.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `RiskIntroDialogTest` (phrases avec la pente réglée, cadre, boutons, rendu), `AvalancheSettingsTest` ; `./gradlew check assembleDebug` : rapport § 48.
+- **Problèmes / dette technique** : bandeaux « clé absente » et « hors saison » non codés, textes proposés au rapport (§ 48) en attente de l'aperçu validé.
+- **Prochaine étape recommandée** : P41.1.8.
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.5.4] La pente minimale de la couche du risque
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : choisir de 25° à 35° la pente dès laquelle la couche « Risque d'avalanche » colore.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `AvalancheSettings.minSlope` (30° d'office, ramenée à 25°–35°).
+  - `:app` : ligne « Pente minimale » de la fiche de la couche, fenêtre `MinSlopeDialog` (valeur en grand, curseur à une coche par degré, Annuler / OK) ; la valeur suit dans le `min=` des tuiles, le bandeau et le bandeau sans bulletin.
+- **Aperçu validé** : `06-pente-minimale` et `06-fiche-risque` (Q4 c et question 17 a, retenues) ; comparaisons `rendus/47-pente-minimale.png`, `rendus/47-fiche-pente-minimale.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `AvalancheSettingsTest` (bornes, défaut, relecture), `RiskLayerSheetTest` (fenêtre, OK, Annuler, rendus) ; `./gradlew check assembleDebug` : rapport § 47.
+- **Problèmes / dette technique** : l'impression suivra la pente minimale avec P41.2.
+- **Prochaine étape recommandée** : P41.1.7.5.5 (première activation et passage sans clé).
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.5.3] La fiche de la couche du risque
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : retrouver le bulletin du massif depuis la fiche de la couche « Risque d'avalanche ».
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:app` : ligne « Bulletin du Mont-Blanc » de la fiche de la couche (`RiskSheetLine`, niveaux, publication), qui ouvre la feuille du bulletin par-dessus la fiche ; ← de la feuille revient à la fiche, ✕ ferme les deux ; « Couleurs » dit « Échelle chaude, sans vert · normal ».
+- **Aperçu validé** : `06-fiche-risque` (Q3 et Q13, retenues) ; comparaison `rendus/46-fiche-risque.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `RiskLayerSheetTest` (textes, toucher, rendu) ; `./gradlew check assembleDebug` : rapport § 46.
+- **Problèmes / dette technique** : aucun nouveau.
+- **Prochaine étape recommandée** : P41.1.7.5.4 (pente minimale).
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.5.2] La page du bulletin complet
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : lire le bulletin entier gardé sur le téléphone, hors ligne, et ouvrir la page de Météo-France.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `BulletinPage` (page de Météo-France de la région du massif).
+  - `:data` : `RiskBulletins.Sheet.bulletin` (le bulletin entier, pour ses textes).
+  - `:app` : `FullBulletinScreen` (niveaux, versants et plus fort de la journée, Départs spontanés, Déclenchements provoqués, Stabilité du manteau, Enneigement, Tendance, « Sur meteofrance.com », source) ; écran `BULLETIN` de `MainActivity`, ouvert par « Bulletin complet ».
+- **Aperçu validé** : `06-bulletin-complet` (Q13 et question 18 a, retenues) ; comparaison `rendus/45-bulletin-complet.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `BulletinPageTest`, `FullBulletinScreenTest` (sections, source, ←, rendu) ; `./gradlew check assembleDebug` : rapport § 45.
+- **Problèmes / dette technique** : « Neige fraîche » et « Météo » pas encore lues dans le XML (format inconnu sans bulletin réel) ; adresses des pages de Météo-France à vérifier.
+- **Prochaine étape recommandée** : P41.1.7.5.3 (fiche de la couche).
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.5.1] La feuille du bulletin du massif
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : montrer le bulletin d'un massif en clair : dates, versants, niveaux, journée, neige, lendemain.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `BulletinDetails` (validité, versants marqués, changements dans la journée, neige, lendemain) ; `RiskSummary.ofMassif` (« du Mont-Blanc », « de la Chartreuse », « de l'Oisans »).
+  - `:data` : `RiskBulletins.massifAt` et `sheet` (bulletin le plus récent gardé, heure de réception).
+  - `:app` : `BulletinSheet` (bande, rose des versants, cases, lignes, « Bulletin complet », « Mettre à jour »), ouverte par « Bulletin » et en touchant un massif ; `MapController.onEmptyTap`.
+- **Aperçu validé** : `06-bulletin` (Q5 a et Q18 a, retenues) ; comparaison `rendus/44-feuille-bulletin.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `BulletinDetailsTest` (3), `RiskSummaryTest` (article du massif), `RiskBulletinsTest` (massif touché, feuille), `BulletinSheetTest` (lignes de l'aperçu, quatre actions, rendus) ; `./gradlew check assembleDebug` : rapport § 44.
+- **Problèmes / dette technique** : « Bulletin complet » ne mène nulle part jusqu'à P41.1.7.5.2 ; ← ferme la feuille (la fiche de la couche vient avec P41.1.7.5.3).
+- **Prochaine étape recommandée** : P41.1.7.5.2 (page du bulletin complet).
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.4.4] Le bandeau sans bulletin valable
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : quand le bulletin du massif du centre a expiré, le dire en gris et proposer « Réessayer ».
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:data` : `BulletinRepository.refresh(force)` (hors du calendrier) et `newestNow` (bulletin le plus récent gardé, valable ou non) ; `RiskBulletins.Centre.expired` et `retry`.
+  - `:app` : `RiskBannerExpired` (« Bulletin du 7 déc. expiré », pentes en gris, « Connectez-vous pour le mettre à jour. », « Réessayer ») sur `surfaceVariant`, même cadre que le bandeau des niveaux ; `AvalancheMapViewModel.retry`.
+- **Aperçu validé** : `06-sans-bulletin` (question 13, réponse A, retenue), `20-nuit` et `20-sombre` ; comparaison `rendus/43-sans-bulletin.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `RiskBulletinsTest` (bulletin expiré, « Réessayer »), `RiskBannerTest` (lignes de l'aperçu 06, « Réessayer », rendus clair et sombre) ; `./gradlew check assembleDebug` : rapport § 43.
+- **Problèmes / dette technique** : massif dont aucun bulletin n'a été reçu : pas de bandeau, texte proposé (rapport § 43, question).
+- **Prochaine étape recommandée** : P41.1.7.5 (feuille du bulletin, page complète, réglage de la pente minimale, première activation).
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.4.3] Le bandeau de la couche de risque
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; réponse « Pente 22 » en bc7faa9.
+- **Objectif** : dire sous les pastilles le bulletin du massif du centre : niveaux, pentes exposées, source, pente minimale.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `RiskSummary` (niveaux du jour, partage par altitude ou par moitié du compas, versants, date ; nom du massif avec ses accents).
+  - `:data` : `RiskBulletins.centre` (massif du centre et son bulletin valable).
+  - `:app` : `RiskBanner` (titre, cinq cases cerclées ou pâlies, lignes, « Bulletin »), dans la colonne des panneaux du haut de `MapScreen` ; `AvalancheMapViewModel.centre` et `openBulletin`.
+- **Aperçu validé** : `05-B-couleurs` (couleurs B, 2026-12-09 ; action « Bulletin », question 19, 2026-12-12) ; comparaison `rendus/42-bandeau.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `RiskSummaryTest` (5), `RiskBulletinsTest` (massif du centre), `RiskBannerTest` (lignes, action, rendus clair et sombre) ; `./gradlew check assembleDebug` : rapport § 42.
+- **Problèmes / dette technique** : deux lignes des niveaux sans aperçu (rapport § 42, question) ; pas de pastille « Légende » dans cette branche.
+- **Prochaine étape recommandée** : P41.1.7.4.4 (bandeau sans bulletin valable, nuit et thème sombre).
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.3] La pastille d'orientation sans crayon
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.7.4.2 en e2d3f24.
+- **Objectif** : appliquer la réponse de l'utilisateur à la question du rapport § 30 (« Pente 22. crayon de la pastille d'orientation : a, sans crayon », 6e page de choix, 2026-12-13, transmise par la session maître).
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** : `ValuePill` sans `onClick` : ni crayon, ni toucher, description « Orientation : NW à E » ; la pastille d'orientation du panneau « Conditions d'affichage » l'utilise.
+- **Aperçu validé** : `02-A-panneau` (2026-12-09), crayon retiré par la réponse a de « Pente 22 » (2026-12-13) ; rendus `rendus/41-orientation-sans-crayon-{jour,nuit}.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `DisplayConditionsTypingTest` (pastille sans action de clic), `MapsPanelRenderTest` (11) ; `./gradlew check assembleDebug` : rapport § 41.
+- **Problèmes / dette technique** : le contour vert de « + Ajouter une condition » (question du rapport § 36) attend toujours la réponse de l'utilisateur.
+- **Prochaine étape recommandée** : P41.1.7.4.3 (bandeau de la couche sous les pastilles).
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.4.2] Sous le zoom 12, le chiffre de chaque massif
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.7.4.1 en ce74518 (poussé avec P41.1.7.3.2 et P41.1.7.3.3 après le run vert de fa05fc5, 49113854076).
+- **Objectif** : lire le niveau de chaque massif sur la vue d'ensemble, comme sur la carte du bulletin.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `MassifLabels` (point du massif le plus loin de son bord dans la partie libre de l'écran, disque de 30 dp au moins, GeoJSON) ; `RiskLevels.highest`.
+  - `:data` : `RiskBulletins.labels` (niveaux des bulletins gardés, placement).
+  - `:app` : `RiskLabelLayers` (cases de 24 dp aux couleurs B, chiffre #122027 ou blanc), `MapController.showRiskLabels`, recalcul dans `MapScreen` quand la caméra s'arrête, sous le zoom 12 des tuiles.
+- **Aperçu validé** : `docs/previews/p41-pente-zone/10-massifs` (exemple de la spécification, couleurs B retenues le 2026-12-09) ; comparaison des cases : `rendus/40-chiffres-massifs.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `MassifLabelsTest` (6), `RiskLevelsTest` (niveau le plus fort), `RiskBulletinsTest` (chiffres autour de Chamonix après une tournée), `RiskLabelLayersTest` (cases, couleurs, chiffres) ; `./gradlew check assembleDebug` : rapport § 40.
+- **Problèmes / dette technique** : pas d'émulateur dans le conteneur ; la carte avec ses chiffres se compare sur l'émulateur avec le bandeau (P41.1.7.4.3).
+- **Prochaine étape recommandée** : P41.1.7.4.3 (bandeau de la couche sous les pastilles).
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.4.1] Sous le zoom 12, chaque massif teinté de son niveau
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.7.3.3 en a273138.
+- **Objectif** : montrer la couche de risque aux petits zooms, où le relief est trop grossier pour colorer les pentes.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `MassifTint` (teinte à 25 % du niveau le plus fort de chaque massif, gris sans bulletin, limites en gris sombre sur deux pixels).
+  - `:data` : `TileInterceptor.riskTile` dessine cette teinte sous le zoom 12, sans lire les altitudes.
+  - P41.1.7.4 découpée en quatre sous-tâches (PLAN).
+- **Aperçu validé** : `docs/previews/p41-pente-zone/10-massifs` (exemple de la spécification, couleurs B retenues le 2026-12-09).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `MassifTintTest` (2), `RiskTileInterceptorTest` (zoom 10 autour de Chamonix : rouge du niveau 4 à 25 %, gris sans bulletin, limites, rien de lu) ; `./gradlew check assembleDebug` : rapport § 39.
+- **Problèmes / dette technique** : les chiffres des massifs viennent avec P41.1.7.4.2.
+- **Prochaine étape recommandée** : P41.1.7.4.2 (chiffres des massifs sous le zoom 12).
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.3.3] Bulletins demandés à l'ouverture de la carte, avec une zone hors ligne et chaque jour
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.7.3.2 en e0cf2bf.
+- **Objectif** : demander les bulletins des massifs utiles sans que l'utilisateur ait rien à faire, et redessiner la couche de risque quand un bulletin nouveau arrive.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `BulletinTargets` (couche qui suit le bulletin, massifs d'un écran et d'une zone hors ligne, prochaine tournée de 16:30 heure française).
+  - `:data` : `RiskBulletins` (tournée à l'écran, d'une zone, du jour ; `bra=` des tuiles changé quand un bulletin nouveau arrive).
+  - `:app` : `AvalancheMapViewModel` (retour au premier plan, caméra arrêtée, couche allumée ; `bra=` dans le style) ; `BulletinDaily` (travail quotidien de WorkManager vers 16:30, suivant les réglages) ; `ZoneDownloadWorker` demande les bulletins de la zone une fois terminée.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `BulletinTargetsTest` (4), `RiskBulletinsTest` (4 : écran avec et sans couche, une fois jusqu'au retour puis selon le calendrier, sans clé, zone et tournée du jour) ; `./gradlew check assembleDebug` : rapport § 38.
+- **Problèmes / dette technique** : les favoris n'ont pas de lieu, leurs massifs ne peuvent pas être demandés (spec § 5.4, rapport) ; la tournée du jour n'est pas essayée sur l'émulateur (WorkManager, réseau et clé réels).
+- **Prochaine étape recommandée** : P41.1.7.4 (bandeau, teinte sous le zoom 12, sans bulletin).
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.3.2] La couche « Risque d'avalanche » au catalogue, groupe « Données ouvertes »
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.7.3.1 en fa05fc5.
+- **Objectif** : montrer la couche « Risque d'avalanche » dans « Cartes disponibles ▸ Calques », dans le groupe « Données ouvertes », juste avant « Autres cartes ».
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : source intégrée `bera` (serveur `toolmap-computed:bera`) ; `LevelDef.isComputed` / `TileSource.isComputed` (pas de serveur) ; `GroupKind.OPEN_DATA` ; `RiskTiles` et source de style `bera?bra=…&pal=B&min=…` dans `StackToStyle`.
+  - `:data` : sous un calque fusionné, la couche se dessine comme seule (`layerTile`).
+  - `:app` : en-tête du groupe sur deux lignes, sans taille ; ligne « Calculée sur le téléphone » ; menu ⋮ sans téléchargement, effacement, export, copie ni multi-zoom ; absente des listes de téléchargement et du stockage ; « Altitudes » proposée dans la zone hors ligne quand elle est affichée.
+- **Aperçu validé** : `docs/previews/p41-pente-zone/16-icones-B` (page sous le dialogue, Q21 A des couches, validée le 2026-12-12) ; rendu Robolectric comparé (rapport).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `MapCatalogTest` (groupe, couche calculée), `BuiltinSourcesTest`, `StyleDiffTest` (source de style), `AvailableMapsScreenTest` (groupe, lignes, menu) ; rendus `open-data-day` / `open-data-night` ; `./gradlew check assembleDebug` : rapport § 37.
+- **Problèmes / dette technique** : l'en-tête nomme ANFR, ARCEP et Biodiv'Sports, dont les calques viennent d'autres sessions (texte de l'aperçu retenu) ; le `bra=` reste à 0 jusqu'aux déclencheurs (P41.1.7.3.3).
+- **Prochaine étape recommandée** : P41.1.7.3.3 (déclencheurs du téléchargement, `bra=` changé avec les bulletins).
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.3.1] Tuiles de la couche de risque dessinées sur le téléphone
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.7.2 en 4c3928f.
+- **Objectif** : servir les tuiles de la couche « Risque d'avalanche » sans serveur, à partir des massifs, des altitudes et des bulletins gardés.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `RiskLayer` (identifiant `bera`, zoom des pixels, URL, pente minimale lue dans l'URL).
+  - `:data` : `TileInterceptor.riskTile` (tri rapide sans massif, puis sans pente, puis couleurs ; PNG par `ElevationMasker.png`) ; `BulletinRepository.forMapNow` (bulletin gardé en mémoire, sans attendre une tournée).
+  - `:app` : `TileModule` donne les bulletins à l'intercepteur (par un `Provider` : les bulletins passent par le même client).
+  - P41.1.7.3 découpée en trois sous-tâches (PLAN).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `RiskTileInterceptorTest` (6 : hors des massifs rien de lu, sous le zoom 12, sans pente raide lu mais pas calculé, gris sans bulletin, rouge du niveau 4 au versant marqué, pente minimale de l'URL) ; `./gradlew check assembleDebug` : rapport § 36.
+- **Problèmes / dette technique** : la couche n'est pas encore au catalogue (P41.1.7.3.2) ; aucune tournée ne se lance encore (P41.1.7.3.3).
+- **Prochaine étape recommandée** : P41.1.7.3.2 (catalogue, aperçu `17` page A).
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.2] Couleurs du risque d'avalanche par pixel
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.7.1 en 5d90553.
+- **Objectif** : colorer chaque pixel d'une tuile selon le massif, l'altitude, la pente, le versant et le bulletin, en Kotlin (référence) et dans le moteur Rust, au bit près.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `RiskRaster`, `RiskStyle.B`, `RiskTable` (terrain) ; `RiskLevels` et `MassifMap.zones` (avalanche) ; `TerrainLimits.tangent` et `rampWidth` publiques.
+  - `:engine` : `risk.rs`, porte JNI `riskPixels` (version 3), accélérateur, contrôle au chargement « risk ».
+  - `:app` : mesure `risk_pixels` dans `EngineBench` (Kotlin contre Rust sur l'émulateur de la CI).
+- **Décisions (ADR)** : aucune nouvelle (spec § 3.6, 5.6 ; ADR-119).
+- **Tests / vérifications** : `RiskRasterTest` (6), `RiskLevelsTest` (6), `MassifsTest` (zones d'une tuile = `massifAt` aux centres des pixels, 4 tuiles), `RiskParityTest` (3 : tuiles réelles en trois découpes et trois pentes minimales, cas limites, arguments refusés), `cargo test` (21) ; `./gradlew check assembleDebug` : rapport § 35.
+- **Problèmes / dette technique** : un bulletin sans versant marqué colore tout à 78 % ; ordre de `RISQUE1` et `RISQUE2` lu aussi dans les `LOC` (aucun vrai bulletin n'a pu être téléchargé, rapport § 31).
+- **Prochaine étape recommandée** : P41.1.7.3 (hôte `bera`, couche intégrée, déclencheurs).
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.7.1] Contours des massifs français dans l'APK
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.6 en 9838cdd.
+- **Objectif** : savoir hors ligne dans quel massif de Météo-France tombe chaque point de la carte, pour colorer la couche « Risque d'avalanche » avec le bon bulletin.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `tools/p41-pente/eaws_massifs.py` : contours EAWS en vigueur (CC0 1.0) → `core/src/main/resources/massifs-fr.bin` (35 massifs, 1 878 points, 8,5 Ko).
+  - `:core` : `Massif` (boîte, `contains` pair-impair en entiers, point d'étiquette) et `MassifMap` (`massifAt`, `massifsIn`, `FRANCE` lu à la demande, fichier abîmé signalé par `Problems.report`).
+  - P41.1.7 découpée en cinq sous-tâches (PLAN), un commit chacune.
+- **Décisions (ADR)** : aucune nouvelle (spec § 5.7).
+- **Tests / vérifications** : `MassifsTest` (7 : numéros et points, Chamonix, Abriès, Saint-Pierre-de-Chartreuse, Val Thorens, Cauterets ; Paris, Lyon, Sydney hors de tout massif ; aucun recouvrement sur une grille de 301 × 301 points des Alpes et, le long de chaque limite commune, un massif de chaque côté ; massifs d'un écran ; point d'étiquette ; fichier abîmé) ; `./gradlew check assembleDebug` : rapport § 34.
+- **Problèmes / dette technique** : une bande d'environ 440 m que `FR-65` et `FR-66` décrivent tous deux (données EAWS) ; elle va au premier des deux, le test refuse tout autre recouvrement.
+- **Prochaine étape recommandée** : P41.1.7.2 (`riskPixels` Kotlin et Rust).
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.6] Téléchargement et magasin des bulletins d'avalanche
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.5 en e1a2310.
+- **Objectif** : télécharger les bulletins quand il le faut (jamais plus d'une demande par massif toutes les 10 min autour de 16 h, toutes les heures sinon), les garder 7 jours hors ligne, et ne jamais en donner un d'expiré à la carte.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `BulletinSchedule` (règle de redemande, dernière publication de 16 h, hors saison une fois par jour, `usableOnMap`) ; `AvalancheBulletin.isExpiredAt` s'appuie dessus (un bulletin sans fin de validité n'est plus éternel : fin du lendemain de son émission).
+  - `:data` : `BraClient.bulletin` (XML d'un massif, 404, 401, 403, autre réponse notée) ; `BulletinStore` (un dossier par massif, XML tel quel nommé par l'heure de réception, dernière demande, purge après `keepDays` en gardant le plus récent) ; `BulletinRepository` (tournée sous verrou, rien sans clé ou bulletins coupés, arrêt sur une clé refusée).
+  - `:app` : `AvalancheModule` fournit le magasin (`filesDir/bulletins`, hors des sauvegardes).
+- **Décisions (ADR)** : aucune nouvelle (spec § 5.4, 5.5).
+- **Tests / vérifications** : `BulletinScheduleTest` (7), `BulletinRepositoryTest` (6 : sans clé, un téléchargement puis rien avant la publication suivante, bulletin expiré jamais rendu même sans nouveau, clé refusée, hors saison une fois par jour, purge), `BraClientTest`, `BulletinReaderTest` (bulletin sans validité) ; `./gradlew check assembleDebug` : rapport § 33.
+- **Problèmes / dette technique** : les déclencheurs (ouverture de la carte, premier plan, zone hors ligne, chaque jour vers 16:30) attendent la couche (P41.1.7) et les contours des massifs (P41.2.2) : ajoutés aux critères de P41.1.7.
+- **Prochaine étape recommandée** : P41.1.7 (couche « Risque d'avalanche »).
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.5] Onglet « Avalanche » des Réglages et clé Météo-France
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.4 en b4e24bb.
+- **Objectif** : un onglet « Avalanche » dans les Réglages, entre Alertes et Stockage, où chacun saisit et vérifie sa propre clé de l'API « Données Publiques BRA » de Météo-France (aperçu `07` validé, réponse a de la question 9 du 2026-12-08).
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:core` : `AvalancheSettings` (interrupteur, clé, réponse de « Vérifier » avec l'heure, téléchargement quotidien, 7 jours) dans `AppSettings` ; `KeyStatus.ofHttp` (200, 401, 403) ; `AppSettings.defaults()` garde la clé ; le texte de l'objet ne montre jamais la clé.
+  - `:data` : `BraClient.checkKey` (`/liste-massifs`, clé dans l'en-tête `apikey`, jamais dans l'adresse ; une clé hors ASCII est refusée sans appel ; autre réponse ou réseau absent : `Problems.expected`, rien de changé à l'écran).
+  - `:app` : catégorie `AVALANCHE` et `AvalancheEntries.kt` (rangées de l'aperçu `07`, clé en 16 points et ses 4 derniers caractères, lue comme un mot de passe, « Valable · vérifiée le 8 déc. à 16:12 » en vert, « Clé refusée », « Abonnement manquant ») ; `SettingsViewModel.setAvalancheKey`, `checkAvalancheKey`, `open(catégorie)` ; icônes VpnKey, FileDownload, History, Check ; `AvalancheModule`.
+- **Décisions (ADR)** : ADR-161 (clé rangée dans les réglages).
+- **Tests / vérifications** : `AvalancheSettingsTest` (7), `BraClientTest` (5), `SettingsScreenTest` (dix catégories, clé masquée, 403 / 401 / 200 à l'écran, nouvelle clé qui efface la réponse, clé gardée par les défauts), rendus `SettingsRenderTest` jour et nuit à 411 × 914 dp à côté de l'aperçu `07` ; `./gradlew check assembleDebug` : rapport § 32.
+- **Problèmes / dette technique** : le dialogue de première activation (aperçu `16`) et le chemin « Afficher » sans clé ▸ Réglages ▸ Avalanche se branchent avec la couche « Risque d'avalanche » (P41.1.7) ; la clé n'a pas pu être essayée contre Météo-France (hôte fermé à la session).
+- **Prochaine étape recommandée** : P41.1.6 (téléchargement et magasin des bulletins).
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.4] Lecteur du bulletin d'avalanche de Météo-France
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.3 en ef2c197.
+- **Objectif** : lire dans `:core` le bulletin XML d'un massif (niveaux, zones, versants signalés, textes, enneigement, validité), base de la couche « Risque d'avalanche » et des calques qui suivent le bulletin.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `fr.toolmap.core.avalanche` : `AvalancheBulletin` (massif et région EAWS, dates en heure légale française, validité, bulletin modifié, `Risk` à deux zones par altitude ou par versant, versants en 8 bits comme les conditions du terrain, textes, situations typiques, `SnowCover`) et `BulletinReader` (lecture par `SafeSax` : ni DTD ni entité ; `<message>` seul = pas de bulletin ; le reste signalé par `Problems.report`).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `BulletinReaderTest` (bulletin à deux zones par altitude, validité à l'heure de Paris, niveaux vides, bulletin modifié, pas de manteau continu, `<message>` hors saison sans signalement, XML illisible, page HTML, niveau « fort » ou 6, date mal formée, DOCTYPE à entités refusé) ; `./gradlew check assembleDebug` : rapport § 31.
+- **Problèmes / dette technique** : les hôtes de Météo-France et de data.gouv.fr sont fermés à cette session : aucun bulletin réel ni la description officielle du format n'ont été lus ; les noms viennent des lecteurs libres cités par la spec § 5.1. À vérifier sur le premier vrai bulletin.
+- **Prochaine étape recommandée** : P41.1.5 (réglages « Avalanche » et clé de l'utilisateur).
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.3] Pente et orientation dans le panneau, la fiche et le menu rapide
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.2 en 95a91ff.
+- **Objectif** : régler la pente et l'orientation d'un calque dans « Conditions d'affichage », les relire sur la fiche du calque, et lire la pente et le versant du centre dans son menu rapide.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - Panneau (aperçus `02-A-panneau`, `02-A-ajout`, `02-A-dialogue`, variante A validée le 2026-12-09) : « + Ajouter une condition » et son menu (Pente, Orientation) ; ligne Pente (pastille « dès 35° », fenêtre « Pente du calque » avec « 0 à 60° · vide = sans limite », barre 0 à « 60° et + », repère brun « centre 35° », « Pentes adoucies en dessous du zoom 12 ») ; ligne Orientation (pastille « NW à E », « centre SW », rose de 8 secteurs, lettres de Q14 A) ; ✕ retire la ligne ; ET / OU et la phrase « Visible à partir du zoom 13, sur les pentes dès 35° des versants NW à E seulement. ».
+  - Fiche du calque : « À partir du zoom 13 · pentes dès 35° · NW à E » sur une ligne coupée par « … » ; liste « Cartes affichées » et favori modifié suivent.
+  - Menu rapide du centre (aperçu `19`, Q15 A) : « 1844 m · pente 5° S · relief ».
+  - `:core` : `TerrainPoint` (pente et versant d'un point, gradient de Horn des 3 × 3 pixels), `SlopeBar`, `AspectRose` ; `:data` : `TerrainSlopes` (tuiles Terrarium, cache de 4 tuiles).
+  - Calques composés (modes de fusion) : la recette des tuiles (`BlendRecipe`) porte aussi la pente et l'orientation (3 champs en fin, vides sinon : les adresses d'aujourd'hui ne changent pas).
+  - Zone de téléchargement : les tuiles d'altitudes sont proposées aussi pour un calque à condition de pente ou d'orientation.
+- **Décisions (ADR)** : aucune nouvelle (ADR-160).
+- **Tests / vérifications** : `TerrainPointTest` (plans inclinés connus, plat, tour du monde, pôle, barre, rose, pastille), `TerrainSlopesTest`, `BlendRecipeTest` (aller-retour, ancienne recette, champs refusés) ; rendus Robolectric du panneau comparés aux aperçus (`MapsPanelRenderTest` : `slope-aspect-day`, `slope-aspect-night`, `add-condition-day`, `slope-dialog-day`) ; `./gradlew check assembleDebug` : rapport § 30.
+- **Problèmes / dette technique** : Zone, Saison et Neige du bulletin ne sont pas encore dans le menu « Ajouter une condition » (P41.2, P41.1.6) : avec Pente et Orientation posées, le bouton disparaît. La pastille d'orientation n'ouvre rien (la rose sert à choisir) : question dans le rapport § 30.
+- **Prochaine étape recommandée** : P41.1.4 (lecteur du bulletin de Météo-France dans `:core`).
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.2] Pente et orientation dessinées par le moteur natif et l'intercepteur
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée ; P41.1.1 en f696f56.
+- **Objectif** : les tuiles d'un calque avec une condition de pente ou d'orientation sont découpées sur le relief, par le moteur natif quand il est là, et une tuile sans aucun pixel gardé n'est ni lue ni téléchargée.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - `:engine` : `terrain.rs` (gradient de Horn, interpolation ou copie, opacités de pente et d'orientation), porte JNI `terrainAlphas` (version de la porte 2), autocontrôle au chargement sur une cuvette (tous les versants, du plat au raide), `Compute.Accelerator.terrainAlphas` ; un refus retombe sur le code Kotlin et se signale (`engine.declined`).
+  - `:core` : `TerrainRaster.tileAlphas` (moteur ou référence `tileAlphasReference`), `TerrainRaster.coverage` (altitudes et plus forte tangente sous la tuile), `Horn.maxTangent`, `Horn.center`.
+  - `:data` : `TerrainGrid` (tuile d'altitudes avec le bord pris aux 8 voisines, x qui fait le tour du monde, rien au-delà des pôles) ; `TileInterceptor.masked` lit les voisines seulement si la tuile n'est pas déjà hors de la bande d'altitude ; tri rapide aucune / toute / en partie ; l'impression (`AndroidBandRenderer`) fait de même.
+  - Mesure sur l'émulateur de la CI : `terrain_mask` (une tuile, Kotlin contre Rust) et `tile=slope_aspect` (octets reçus → PNG) dans la mesure du moteur que lance `smoke.sh`.
+  - `fixtures/terrarium/` : trois tuiles d'altitudes réelles (Mapzen, AWS Terrain Tiles, attribution dans le README) pour la parité.
+- **Décisions (ADR)** : aucune nouvelle (ADR-160, ADR-119).
+- **Tests / vérifications** : `TerrainParityTest` (3 tuiles réelles × 4 fenêtres × 7 masques, plat, pentes de part et d'autre des bornes, limites des secteurs, voisines, arguments refusés) au bit près dès le premier passage ; `TerrainTileInterceptorTest` (tuile trop douce : 404, aucune demande au serveur de la carte ; hors de la bande : aucune voisine lue ; tuile raide : téléchargée et découpée avec ses voisines ; borne haute partout tenue : tuile entière ; orientations : toujours découpées) ; `./gradlew check assembleDebug` : rapport § 29.
+- **Problèmes / dette technique** : le tri rapide de la pente prend 0 comme plus faible tangente (seule la plus forte est bornée sans interpoler) : une tuile n'est écartée que par une borne basse, et gardée entière que par une borne haute.
+- **Prochaine étape recommandée** : P41.1.3 (panneau et fiche du calque), d'après les aperçus validés `02-A`, `15-fiche`, `18`, `19`.
+
+## 2026-12-13 — Session de codage P41 pente — [P41.1.1] Pente et orientation calculées dans `:core`
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée. Copies : la branche partait de 36a29f7 (fin de la conception, 0.4.293) ; plage de versions de cette session 0.4.400 à 0.4.499 (consigne `docs/BRIEF-code-p41-pente.md` de la session maître).
+- **Objectif** : première étape du codage de la carte selon la pente et l'orientation : le calcul, sans rien changer à l'écran.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2 ; ordre de l'utilisateur dans cette session : « Exécute docs/BRIEF-code-p41-pente.md de la branche conception/groupes-hierarchiques »).
+- **Réalisé** :
+  - `ElevationMask` devient `fr.toolmap.core.terrain.TerrainMask` (ADR-160) : bande d'altitude d'aujourd'hui, plus `minSlope`, `maxSlope` (degrés entiers, 0 à 60) et `aspects` (8 bits, N = 1 … NW = 128) ; requête `alt=` inchangée, `slope=` et `asp=` seulement quand la condition existe ; paramètre mal formé = requête rejetée ; `coverage()` dit aucune / toute / en partie à partir des altitudes et des tangentes de pente (spec § 4.3).
+  - `Horn` : gradient de Horn en `Float` dans l'ordre exact de la spec (§ 3.2), tailles de pixel par rangée calculées en Kotlin, bord d'un pixel pris aux 8 voisines (bord répété quand une voisine manque).
+  - `TerrainRaster` : rampe d'un degré autour des bornes de pente (tangentes calculées une fois par calque), huit secteurs d'orientation (tan 22,5°), terrain plat sous 5° sans orientation, combinaison ET ; sans pente ni orientation, au bit près les octets du masque d'altitude ; interpolation du gradient (copie au zoom des altitudes) ; étendue des tangentes d'une grille.
+  - `LayerConfig`, `WorkspaceLayer` (favoris) et `LayerStack` : `displayMinSlope`, `displayMaxSlope`, `displayAspects` (bornes ramenées dans 0 à 60) ; « OU » joint la plage de zoom à toute condition du terrain ; un favori enregistré avant se lit comme avant.
+  - `MaskRaster` et `DemWindow` restent dans `fr.toolmap.core.elevation` (fichier `MaskRaster.kt`, tests `MaskRasterTest`).
+- **Décisions (ADR)** : ADR-160.
+- **Tests / vérifications** : `./gradlew :core:test` vert (nouveaux `TerrainMaskTest`, `HornTest`, `TerrainRasterTest`, `TerrainConditionsTest`) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : résultat ci-dessous dans le rapport (§ 28) et la CI du commit.
+- **Problèmes / dette technique** : tant que l'intercepteur ne lit pas la pente (P41.1.2), une tuile avec une condition de pente seule est dessinée entière ; aucun écran ne permet encore d'en régler une.
+- **Prochaine étape recommandée** : P41.1.2 (moteur natif `terrainAlphas`, fenêtre d'altitudes avec ses 8 voisines dans l'intercepteur, tri rapide).
+
 ## 2026-12-08 — Session 128 — [P41] Prochaines fonctions choisies : leur conception commence
 - **Branche / commit** : `conception/groupes-hierarchiques` (`.conception-privee` présent : la CI ne publie rien), commit de cette entrée.
 - **Objectif** : parmi 33 propositions, retenir les fonctions qui viendront dans ToolMap (en tête : la carte selon la pente et le risque d'avalanche du jour, la carte selon la zone ou la saison, le baromètre qui annonce la dégradation du temps) et lancer leur conception ; chaque écran sera montré en aperçu avant d'être codé.

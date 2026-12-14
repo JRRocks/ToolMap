@@ -1,5 +1,6 @@
 package fr.toolmap.core.settings
 
+import fr.toolmap.core.avalanche.AvalancheSettings
 import fr.toolmap.core.geo.CoordinateSystem
 import fr.toolmap.core.geo.TileSharpness
 import fr.toolmap.core.geo.ZoomMapping
@@ -349,7 +350,16 @@ data class AppSettings(
     val positioning: PositionSettings = PositionSettings(),
     val recorder: RecorderSettings = RecorderSettings(),
     val library: LibraryViewSettings = LibraryViewSettings(),
-)
+    /** The avalanche bulletins and the user's Météo-France key (P41.1.5). */
+    val avalanche: AvalancheSettings = AvalancheSettings(),
+) {
+    /**
+     * « Rétablir les réglages par défaut »: every setting back to its default but the user's Météo-France key and the
+     * answer of its last check, which are not a preference (the keys of the maps, kept in their sources, stay as well).
+     */
+    fun defaults(): AppSettings =
+        AppSettings(avalanche = AvalancheSettings(apiKey = avalanche.apiKey, keyCheck = avalanche.keyCheck))
+}
 
 object AppSettingsCodec {
     private val json =

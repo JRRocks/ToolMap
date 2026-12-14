@@ -17,6 +17,7 @@ import fr.toolmap.data.datasets.QuietTileRenderer
 import fr.toolmap.data.datasets.QuietZones
 import fr.toolmap.data.relief.AndroidPng
 import fr.toolmap.data.relief.ReliefTiles
+import fr.toolmap.data.avalanche.BulletinRepository
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.sources.SourceRepository
 import fr.toolmap.data.state.WorkStateStore
@@ -38,6 +39,7 @@ import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import java.io.File
 import java.util.concurrent.TimeUnit
+import javax.inject.Provider
 import javax.inject.Singleton
 
 /** Wiring of the tile pipeline: sources, local store, statistics and the OkHttp client given to MapLibre. */
@@ -120,6 +122,8 @@ object TileModule {
         settings: SettingsStore,
         quietZones: QuietZones,
         network: NetworkTileRenderer,
+        // Through a provider: the bulletins are downloaded with this same client.
+        bulletins: Provider<BulletinRepository>,
     ): OkHttpClient =
         OkHttpClient
             .Builder()
@@ -149,6 +153,7 @@ object TileModule {
                             ),
                         ),
                     relief = relief,
+                    bulletins = { massif -> bulletins.get().forMapNow(massif) },
                 ),
             )
             // All tile calls share the fake host: room for a whole screen of tiles (40 to 60) plus the stored ones, which must

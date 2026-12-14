@@ -223,7 +223,10 @@ fun StorageScreen(
     state.pendingImport?.let { pending ->
         ImportPackageDialog(
             pending = pending,
-            sources = sources.filter { it.type != "dem" && it.isSupported && !it.isLocalOnly && !it.isDataLayer },
+            sources =
+                sources.filter {
+                    it.type != "dem" && it.isSupported && !it.isLocalOnly && !it.isDataLayer && !it.isComputed
+                },
             onCancel = vm::cancelImport,
             onConfirm = vm::commitImport,
         )

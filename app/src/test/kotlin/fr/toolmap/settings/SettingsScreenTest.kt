@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -14,14 +15,27 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import fr.toolmap.core.avalanche.KeyStatus
 import fr.toolmap.core.settings.AppSettings
 import fr.toolmap.core.settings.BearingUnit
 import fr.toolmap.core.settings.ThemeMode
+import fr.toolmap.data.avalanche.BraClient
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.ui.Formats
 import fr.toolmap.ui.LocalAppSettings
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.theme.ToolMapTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import org.junit.After
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -33,19 +47,36 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * « Réglages » since P29.9 (« Loupe »): the search over the nine categories, whose results are the settings themselves;
+ * « Réglages » since P29.9 (« Loupe »): the search over the ten categories, whose results are the settings themselves;
  * the pages of the categories with their tabs; switches, segmented choices and sliders in the rows; « Rétablir » with
  * « Annuler »; Back closing the page, then the search.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class, qualifiers = "w412dp-h2400dp")
 class SettingsScreenTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
-    private val vm = SettingsViewModel(SettingsStore(File.createTempFile("settings", ".json").apply { delete() }))
+    private val server = MockWebServer().apply { start() }
 
-    private fun setContent() {
+    private val vm =
+        SettingsViewModel(
+            SettingsStore(File.createTempFile("settings", ".json").apply { delete() }),
+            BraClient(OkHttpClient(), server.url("/public/DPBRA/v1/")),
+        )
+
+    // « Vérifier » runs in the scope of the view model: on the test's thread, so that its answer is seen at once.
+    @Before
+    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+        server.shutdown()
+    }
+
+    private fun setContent(onBack: () -> Unit = {}) {
         rule.setContent {
             val settings: AppSettings by vm.settings.collectAsState()
             ToolMapTheme(darkTheme = false, gloves = settings.gloves) {
@@ -53,7 +84,7 @@ class SettingsScreenTest {
                     LocalAppSettings provides settings,
                     LocalFormats provides Formats(settings),
                 ) {
-                    SettingsScreen(vm = vm, onBack = {}, onOpenBackup = {}, onOpenMultiZoom = {})
+                    SettingsScreen(vm = vm, onBack = onBack, onOpenBackup = {}, onOpenMultiZoom = {})
                 }
             }
         }
@@ -70,7 +101,24 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `the list shows the search field and the nine categories, closed`() {
+    fun `a page opened from the map goes back to the map with one Back, from the list to the list`() {
+        var backs = 0
+        vm.open(SettingsCategory.AVALANCHE)
+        setContent(onBack = { backs++ })
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForIdle()
+        assertEquals(1, backs)
+        // From « Réglages… » of the menu: the page goes back to the list first, as before.
+        vm.openList()
+        vm.category = SettingsCategory.AVALANCHE
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForIdle()
+        assertNull(vm.category)
+        assertEquals(1, backs)
+    }
+
+    @Test
+    fun `the list shows the search field and the ten categories, closed`() {
         setContent()
         rule.onAllNodesWithText("Rechercher un réglage").assertCountEquals(1)
         CATEGORIES.forEach { rule.onAllNodesWithText(it).assertCountEquals(1) }
@@ -212,7 +260,62 @@ class SettingsScreenTest {
         assertEquals(1, opened)
     }
 
+    @Test
+    fun `the avalanche key is masked, saved as typed and checked against Météo-France`() {
+        setContent()
+        rule.onNodeWithText("Avalanche").performClick()
+        rule.onAllNodesWithText("Bulletins d'avalanche").assertCountEquals(1)
+        rule.onAllNodesWithText("Météo-France · massifs français").assertCountEquals(1)
+        rule.onNode(hasSetTextAction()).performTextReplacement(" $KEY\n")
+        rule.waitForIdle()
+        // Spaces and line breaks of a paste dropped; only the last 4 characters shown.
+        assertEquals(KEY, vm.settings.value.avalanche.apiKey)
+        rule.onAllNodesWithText("••••••••••••••••" + KEY.takeLast(4)).assertCountEquals(1)
+        val field = rule.onNode(hasSetTextAction()).fetchSemanticsNode().config
+        assertEquals("••••••••••••••••" + KEY.takeLast(4), field[SemanticsProperties.EditableText].text)
+        assertTrue(SemanticsProperties.Password in field)
+
+        server.enqueue(MockResponse().setResponseCode(403))
+        rule.onNodeWithText("Vérifier").performClick()
+        rule.waitUntil(WAIT_MS) { vm.settings.value.avalanche.keyCheck != null }
+        assertEquals(KeyStatus.NO_SUBSCRIPTION, vm.settings.value.avalanche.keyCheck?.status)
+        assertEquals(KEY, server.takeRequest().getHeader("apikey"))
+        // The state is set before the screen shows it: wait for the text, not only for the state.
+        rule.waitUntil(WAIT_MS) { rule.onAllNodesWithText("Abonnement manquant").fetchSemanticsNodes().size == 1 }
+
+        server.enqueue(MockResponse().setResponseCode(401))
+        rule.onNodeWithText("Vérifier").performClick()
+        rule.waitUntil(WAIT_MS) { vm.settings.value.avalanche.keyCheck?.status == KeyStatus.REFUSED }
+        // The state is set before the screen shows it: wait for the text, not only for the state.
+        rule.waitUntil(WAIT_MS) { rule.onAllNodesWithText("Clé refusée").fetchSemanticsNodes().size == 1 }
+
+        server.enqueue(MockResponse().setResponseCode(200))
+        rule.onNodeWithText("Vérifier").performClick()
+        rule.waitUntil(WAIT_MS) { vm.settings.value.avalanche.keyCheck?.status == KeyStatus.VALID }
+        rule.waitUntil(WAIT_MS) {
+            rule.onAllNodesWithText("Valable · vérifiée le ", substring = true).fetchSemanticsNodes().size == 1
+        }
+
+        // A new key forgets the answer about the old one.
+        rule.onNode(hasSetTextAction()).performTextReplacement(KEY + "z")
+        rule.waitForIdle()
+        assertNull(vm.settings.value.avalanche.keyCheck)
+        rule.onAllNodesWithText("Valable · vérifiée le ", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun `the defaults keep the avalanche key`() {
+        vm.setAvalancheKey(KEY)
+        vm.update { it.copy(gloves = true) }
+        vm.update { it.defaults() }
+        assertEquals(KEY, vm.settings.value.avalanche.apiKey)
+        assertEquals(false, vm.settings.value.gloves)
+    }
+
     private companion object {
+        /** A made-up key, of the shape of the real ones. */
+        const val KEY = "eyJ0ZXN0IjoidG9vbG1hcCJ9.c2FtcGxlS2V5Rm9yVGVzdHM3ZjlhMTIz"
+        const val WAIT_MS = 5_000L
         val CATEGORIES =
             listOf(
                 "Unités et coordonnées",
@@ -223,6 +326,7 @@ class SettingsScreenTest {
                 "Position et cap",
                 "Enregistreur de trace",
                 "Alertes",
+                "Avalanche",
                 "Stockage et sauvegarde",
             )
     }

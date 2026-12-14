@@ -45,8 +45,13 @@ import fr.toolmap.about.AboutScreen
 import fr.toolmap.about.HelpSection
 import fr.toolmap.alert.AlertController
 import fr.toolmap.altitude.AltitudeController
+import fr.toolmap.avalanche.AvalancheMapViewModel
+import fr.toolmap.avalanche.FullBulletinScreen
+import fr.toolmap.avalanche.RiskIntroDialog
+import fr.toolmap.avalanche.openPage
 import fr.toolmap.backup.BackupScreen
 import fr.toolmap.backup.BackupViewModel
+import fr.toolmap.core.avalanche.RiskLayer
 import fr.toolmap.core.eventlog.EventLog
 import fr.toolmap.core.geo.CoordinateSystem
 import fr.toolmap.core.geo.LonLat
@@ -64,6 +69,8 @@ import fr.toolmap.core.track.NameDates
 import fr.toolmap.core.track.TrackImporter
 import fr.toolmap.crash.CrashActivity
 import fr.toolmap.crash.CrashReporter
+import fr.toolmap.data.avalanche.BulletinTrial
+import fr.toolmap.data.avalanche.RiskBulletins
 import fr.toolmap.data.hierarchy.HierarchyKeysCheck
 import fr.toolmap.data.hierarchy.HierarchyOperationCheck
 import fr.toolmap.data.hierarchy.OperationEndToEnd
@@ -85,10 +92,12 @@ import fr.toolmap.maps.AvailableMapsScreen
 import fr.toolmap.maps.FavoritesImportViewModel
 import fr.toolmap.maps.FavoritesShareViewModel
 import fr.toolmap.maps.FavoritesToGroup
+import fr.toolmap.maps.LocalToday
 import fr.toolmap.maps.MapKeyDialog
 import fr.toolmap.maps.MapsViewModel
 import fr.toolmap.maps.ReceiveFavoritesSheet
 import fr.toolmap.maps.ShareFavoritesScreen
+import fr.toolmap.maps.rememberToday
 import fr.toolmap.measure.MeasureViewModel
 import fr.toolmap.multizoom.MultiZoomScreen
 import fr.toolmap.multizoom.MultiZoomViewModel
@@ -105,6 +114,7 @@ import fr.toolmap.relief.ReliefMarksCheck
 import fr.toolmap.relief.ReliefViewModel
 import fr.toolmap.search.SearchScreen
 import fr.toolmap.search.SearchViewModel
+import fr.toolmap.settings.SettingsCategory
 import fr.toolmap.settings.SettingsScreen
 import fr.toolmap.settings.SettingsViewModel
 import fr.toolmap.share.AlertLiftedDialog
@@ -162,6 +172,9 @@ private enum class Screen {
 
     /** « Nouvelle opération » (P39.8). */
     OPERATION_NEW,
+
+    /** The full bulletin of a massif (P41.1.7.5.2). */
+    BULLETIN,
 }
 
 @AndroidEntryPoint
@@ -192,7 +205,12 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var operation: OperationFeature
 
+    // The rounds of bulletins: here for the testing tools' bulletin (`… avalanche-trial`, debug only).
+    @Inject
+    lateinit var riskBulletins: RiskBulletins
+
     private val viewModel: MapViewModel by viewModels()
+    private val avalancheViewModel: AvalancheMapViewModel by viewModels()
     private val downloadViewModel: DownloadViewModel by viewModels()
     private val storageViewModel: StorageViewModel by viewModels()
     private val wizardViewModel: SourceWizardViewModel by viewModels()
@@ -268,7 +286,11 @@ class MainActivity : ComponentActivity() {
             }
             val formats = Formats(settings)
             ToolMapTheme(darkTheme = dark, wallpaperColors = settings.wallpaperColors, gloves = settings.gloves) {
-                CompositionLocalProvider(LocalFormats provides formats, LocalAppSettings provides settings) {
+                CompositionLocalProvider(
+                    LocalFormats provides formats,
+                    LocalAppSettings provides settings,
+                    LocalToday provides rememberToday(),
+                ) {
                     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         // The screens opened from the map, the shown one last: Back shows the one it was opened from.
                         var stack by rememberSaveable(stateSaver = ScreenStackSaver) {
@@ -461,6 +483,10 @@ class MainActivity : ComponentActivity() {
                                         settingsViewModel.openList()
                                         open(Screen.SETTINGS)
                                     },
+                                    onOpenAvalancheSettings = {
+                                        settingsViewModel.open(SettingsCategory.AVALANCHE)
+                                        open(Screen.SETTINGS)
+                                    },
                                     onOpenShareApp = { open(Screen.SHARE_APP) },
                                     onOpenAbout = { section ->
                                         helpSection = section
@@ -469,6 +495,8 @@ class MainActivity : ComponentActivity() {
                                     alerts = alertController,
                                     altitude = altitudeController,
                                     updates = updateController,
+                                    avalanche = avalancheViewModel,
+                                    onOpenFullBulletin = { open(Screen.BULLETIN) },
                                     onOpenSearch = {
                                         val camera = viewModel.state.value.camera
                                         searchViewModel.open(camera.lat, camera.lon)
@@ -583,6 +611,23 @@ class MainActivity : ComponentActivity() {
 
                                         Screen.ABOUT -> {
                                             AboutScreen(onBack = ::back, section = helpSection)
+                                        }
+
+                                        Screen.BULLETIN -> {
+                                            val sheet by avalancheViewModel.sheet.collectAsStateWithLifecycle()
+                                            sheet?.let {
+                                                FullBulletinScreen(
+                                                    it,
+                                                    onBack = {
+                                                        // Opened by the window of the first activation: back to it,
+                                                        // and the map keeps no sheet of the bulletin.
+                                                        if (avalancheViewModel.bulletinFromIntro.value) {
+                                                            avalancheViewModel.closeBulletin()
+                                                        }
+                                                        back()
+                                                    },
+                                                )
+                                            }
                                         }
 
                                         Screen.SHARE_APP -> {
@@ -790,8 +835,37 @@ class MainActivity : ComponentActivity() {
                                                             openWizard(null)
                                                             wizardViewModel.chooseKind(kind)
                                                         },
+                                                        onShowRisk = avalancheViewModel::askIntro,
                                                     ),
                                             )
+                                            val intro by avalancheViewModel.intro.collectAsStateWithLifecycle()
+                                            val minSlope by avalancheViewModel.minSlope.collectAsStateWithLifecycle()
+                                            if (intro) {
+                                                RiskIntroDialog(
+                                                    minSlope = minSlope,
+                                                    onBulletin = {
+                                                        val camera = viewModel.state.value.camera
+                                                        scope.launch {
+                                                            val found =
+                                                                avalancheViewModel.introBulletin(camera.lat, camera.lon)
+                                                            if (found.shown) {
+                                                                open(Screen.BULLETIN)
+                                                            } else {
+                                                                openPage(this@MainActivity, found.page)
+                                                            }
+                                                        }
+                                                    },
+                                                    onShow = {
+                                                        viewModel.addLayer(RiskLayer.SOURCE_ID)
+                                                        // Without a key, Réglages ▸ Avalanche first (spec § 5.3).
+                                                        if (!avalancheViewModel.acceptIntro()) {
+                                                            settingsViewModel.open(SettingsCategory.AVALANCHE)
+                                                            open(Screen.SETTINGS)
+                                                        }
+                                                    },
+                                                    onDismiss = avalancheViewModel::cancelIntro,
+                                                )
+                                            }
                                         }
 
                                         Screen.MAP -> {
@@ -895,6 +969,16 @@ class MainActivity : ComponentActivity() {
             writer.println(
                 "$prefix${HierarchyOperationCheck.DUMP_ARGUMENT} ${if (started) "started" else "already running"}",
             )
+        }
+        // `… avalanche-trial`: a made-up bulletin of the Mont-Blanc, valid now, kept as just received (P41, testing tools
+        // only): the screens that need a bulletin can be tried without a key or a network.
+        if (BuildConfig.DEV_TOOLS && args?.contains(BulletinTrial.DUMP_ARGUMENT) == true) {
+            // On the main thread: written in the background, the answer in the event log (« avalanche.trial »).
+            lifecycleScope.launch {
+                val kept = withContext(Dispatchers.IO) { riskBulletins.trial() }
+                EventLog.event("avalanche.trial", "kept" to kept)
+            }
+            writer.println("$prefix${BulletinTrial.DUMP_ARGUMENT} started")
         }
         // `… operation-screens …`: the demonstration and the screens of the « Opération » mode, for the captures of
         // the CI (P39.8, tools/emulator/operation-screens.sh); testing tools only (ADR-146).

@@ -1,6 +1,8 @@
 package fr.toolmap.core.layers
 
+import fr.toolmap.core.avalanche.BulletinTargets
 import fr.toolmap.core.problem.catchReported
+import fr.toolmap.core.zone.ZoneCondition
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -27,12 +29,32 @@ data class WorkspaceLayer(
     val tintStrength: Float = LayerConfig.DEFAULT_TINT_STRENGTH,
     /** Settings of a data layer (P41.12), see [LayerConfig.dataParams]. */
     val dataParams: String? = null,
+    /** Slope band and aspects (P41.1), see [LayerConfig.displayMinSlope] and [LayerConfig.displayAspects]. */
+    val displayMinSlope: Int? = null,
+    val displayMaxSlope: Int? = null,
+    val displayAspects: Int = 0,
+    /** « Neige du bulletin » and « Selon le bulletin » (P41.1.8), see [LayerConfig.displaySnowLine]. */
+    val displaySnowLine: Boolean = false,
+    val bulletinOpacity: Boolean = false,
+    /** The zone (P41.2), see [LayerConfig.displayZone]: a Croquis zone travels with its copy of the contour. */
+    val displayZone: ZoneCondition? = null,
+    /** The season (P41.2.4), see [LayerConfig.displaySeason]. */
+    val displaySeason: Season? = null,
 ) {
-    /** True when both a zoom range and an elevation band are set: only then does [rangeLogic] change the drawing. */
+    /** True when both a zoom range and a terrain condition are set: only then does [rangeLogic] change the drawing. */
     val combinesRanges: Boolean
         get() =
             (displayMinZoom != null || displayMaxZoom != null) &&
-                (displayMinElevation != null || displayMaxElevation != null)
+                (
+                    displayMinElevation != null || displayMaxElevation != null ||
+                        (displayMinSlope ?: 0) > 0 || displayMaxSlope != null || displaySnowLine ||
+                        displayZone != null || displaySeason != null ||
+                        (displayAspects and ALL_ASPECTS).let { it != 0 && it != ALL_ASPECTS }
+                )
+
+    private companion object {
+        const val ALL_ASPECTS = 0xFF
+    }
 }
 
 /** The result of putting a workspace on the map. */
@@ -78,6 +100,13 @@ data class Workspace(
                     tint = layer.tint,
                     tintStrength = layer.tintStrength,
                     dataParams = layer.dataParams,
+                    displayMinSlope = layer.displayMinSlope,
+                    displayMaxSlope = layer.displayMaxSlope,
+                    displayAspects = layer.displayAspects,
+                    displaySnowLine = layer.displaySnowLine,
+                    bulletinOpacity = layer.bulletinOpacity,
+                    displayZone = layer.displayZone,
+                    displaySeason = layer.displaySeason,
                 )
             }
         return AppliedWorkspace(
@@ -116,12 +145,20 @@ data class Workspace(
         ): Set<LayerField> =
             buildSet {
                 if (want.visible != have.visible) add(LayerField.VISIBILITY)
-                if (!near(want.opacity, have.opacity)) add(LayerField.OPACITY)
+                if (!near(want.opacity, have.opacity) || want.bulletinOpacity != have.bulletinOpacity) {
+                    add(LayerField.OPACITY)
+                }
                 if (want.displayMinZoom != have.displayMinZoom || want.displayMaxZoom != have.displayMaxZoom) {
                     add(LayerField.ZOOM)
                 }
                 if (want.displayMinElevation != have.displayMinElevation ||
                     want.displayMaxElevation != have.displayMaxElevation ||
+                    want.displayMinSlope != have.displayMinSlope ||
+                    want.displayMaxSlope != have.displayMaxSlope ||
+                    want.displayAspects != have.displayAspects ||
+                    want.displaySnowLine != have.displaySnowLine ||
+                    want.displayZone != have.displayZone ||
+                    want.displaySeason != have.displaySeason ||
                     (want.combinesRanges && want.rangeLogic != have.rangeLogic)
                 ) {
                     add(LayerField.ELEVATION)
@@ -167,6 +204,13 @@ data class Workspace(
                         it.tint,
                         it.tintStrength,
                         it.dataParams,
+                        it.displayMinSlope,
+                        it.displayMaxSlope,
+                        it.displayAspects,
+                        it.displaySnowLine,
+                        it.bulletinOpacity,
+                        it.displayZone,
+                        it.displaySeason,
                     )
                 },
             )
@@ -225,6 +269,22 @@ object Workspaces {
                     ),
                     WorkspaceLayer("ign-pentes", opacity = 0.3f, displayMinZoom = 13),
                 ),
+        )
+
+    /**
+     * [randoHiver] while the bulletins are set (spec § 5.9, Q8 answer a): IGN Pentes « selon le bulletin » and SnowBase
+     * Map above the snow line of the bulletin. Without a valid bulletin both draw as [randoHiver] does.
+     */
+    val randoHiverWithBulletin =
+        randoHiver.copy(
+            layers =
+                randoHiver.layers.map {
+                    when (it.sourceId) {
+                        BulletinTargets.IGN_SLOPES -> it.copy(bulletinOpacity = true)
+                        BulletinTargets.SNOWBASE -> it.copy(displaySnowLine = true)
+                        else -> it
+                    }
+                },
         )
 
     /** Id of the built-in multi-zoom map that [randoEte] showed until it became a stack of maps (ADR-063). */

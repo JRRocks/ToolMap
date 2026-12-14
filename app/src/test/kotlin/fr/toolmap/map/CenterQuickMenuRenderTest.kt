@@ -52,6 +52,7 @@ class CenterQuickMenuRenderTest {
                         lat = 45.832,
                         lon = 6.865,
                         terrainElevation = { _, _ -> 282.0 },
+                        terrainSlope = { _, _ -> null },
                         onTarget = {},
                         onWaypoint = {},
                         onMeasure = {},

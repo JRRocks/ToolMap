@@ -16,6 +16,7 @@ import fr.toolmap.core.layers.BlendMode
 import fr.toolmap.core.layers.Favorites
 import fr.toolmap.core.layers.LayerStack
 import fr.toolmap.core.layers.RangeLogic
+import fr.toolmap.core.layers.Season
 import fr.toolmap.core.layers.Workspace
 import fr.toolmap.core.layers.Workspaces
 import fr.toolmap.core.maps.MapCatalog
@@ -28,6 +29,7 @@ import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.state.CameraState
 import fr.toolmap.core.state.WorkState
 import fr.toolmap.core.tiles.ScalingPolicy
+import fr.toolmap.core.zone.ZoneCondition
 import fr.toolmap.data.datasets.AntennaFiles
 import fr.toolmap.data.datasets.QuietZones
 import fr.toolmap.data.settings.SettingsStore
@@ -109,7 +111,10 @@ class MapViewModel
         /** Workspaces saved by the user (the built-in presets are `Workspaces.builtin`). */
         val savedWorkspaces: StateFlow<List<Workspace>> = workspaceStore.workspaces
 
-        /** The favorites: built-in presets the user kept, then the saved workspaces. */
+        /**
+         * The favorites: built-in presets the user kept, then the saved workspaces; « Rando Hiver » follows the
+         * bulletin while the bulletins are set (spec § 5.9).
+         */
         val favorites: StateFlow<List<Workspace>> = workspaceStore.favorites
 
         /** Ids of the built-in presets the user deleted (they can be shown again). */
@@ -154,6 +159,13 @@ class MapViewModel
                     ->
                     network && !offline
                 }.distinctUntilChanged().collect { due -> if (due) withContext(Dispatchers.IO) { antennas.ensure() } }
+            }
+            // « Rando Hiver » follows the bulletin while the bulletins are set (P41.1.8.5, spec § 5.9).
+            viewModelScope.launch {
+                settingsStore.settings
+                    .map { it.avalanche.bulletinsSet }
+                    .distinctUntilChanged()
+                    .collect(workspaceStore::setBulletins)
             }
         }
 
@@ -306,6 +318,40 @@ class MapViewModel
             max: Int?,
             logic: RangeLogic,
         ) = mutableState.update { it.withStack(it.stack.setElevationRange(id, min, max, logic)) }
+
+        /** Slope band of a layer in whole degrees, inclusive; `null` = no limit (P41.1). */
+        fun setSlopeRange(
+            id: String,
+            min: Int?,
+            max: Int?,
+        ) = mutableState.update { it.withStack(it.stack.setSlopeRange(id, min, max)) }
+
+        /** Aspects a layer is drawn on (8 bits, N = 1 … NW = 128, 0 = all, P41.1). */
+        fun setAspects(
+            id: String,
+            aspects: Int,
+        ) = mutableState.update { it.withStack(it.stack.setAspects(id, aspects)) }
+
+        fun setSnowLine(
+            id: String,
+            on: Boolean,
+        ) = mutableState.update { it.withStack(it.stack.setSnowLine(id, on)) }
+
+        /** The zone a layer is drawn in or out of (P41.2.3), `null` to take it away. */
+        fun setZone(
+            id: String,
+            zone: ZoneCondition?,
+        ) = mutableState.update { it.withStack(it.stack.setZone(id, zone)) }
+
+        fun setSeason(
+            id: String,
+            season: Season?,
+        ) = mutableState.update { it.withStack(it.stack.setSeason(id, season)) }
+
+        fun setBulletinOpacity(
+            id: String,
+            on: Boolean,
+        ) = mutableState.update { it.withStack(it.stack.setBulletinOpacity(id, on)) }
 
         /** Replaces the layer stack with [workspace]; layers whose map is not available here are left out. */
         fun applyWorkspace(workspace: Workspace) {
