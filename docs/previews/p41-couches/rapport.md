@@ -1741,3 +1741,37 @@ balayage des antennes lointaines avec la mesure du temps de calcul (P41.12.6).
 leur fiche, mots de la légende (aperçus 04 et 06). Puis P41.12.6, .8 à .11.
 
 Code prêt pour l'essai : corrections de l'essai de `fd782f3c` (P41.13.4), réunion du secteur de rayons du relief, P41.12.5 (dessin des tuiles) (`3a35287c`)
+
+### 21.12 P41.12.5 : panneau « Réseau affiché » et ligne de la fiche du calque (commit `3e3299e2`, 0.4.526, run CI 49296780770 vert du 2026-12-14 : émulateur API 34, release et debug, sans plantage ni ANR, moteur natif aux commandes)
+
+**Ce qui marche** (spec § 4.1 et § 4.6, aperçus validés 04-fiche-reseau-A, 04-reseau-affiche et 04-reseau-operateur) :
+- Dans la fiche du calque « Réseau mobile », la ligne « Réseau affiché » dit par exemple « Auto · calculé ici · Free ·
+  appels et SMS », puis « Antennes ANFR du 03/12/2026 ». Quand rien n'est encore là : « pas encore calculé ici ».
+- La ligne ouvre le panneau du bas, fait comme « Zones affichées ». Il contient :
+  - le mode (Auto, Calculé, Carte ARCEP), avec sous Auto ce qui est montré ici (« Ici : calculé, pas de carte de
+    l'ARCEP enregistrée », « Ici : carte de l'ARCEP du 30/06/2026 ») ;
+  - l'opérateur, dans un menu où celui de la carte SIM vient d'abord, coché quand il est choisi ;
+  - l'usage ;
+  - « Antennes sur la carte · À partir du zoom 13 » (sans effet en Carte ARCEP) ;
+  - les quatre classes, avec les mots de l'ARCEP quand sa carte est montrée ici ;
+  - la source.
+
+  Revenir à l'opérateur de la carte SIM ou à Auto rétablit la valeur par défaut au lieu de garder une valeur.
+- Le panneau « Légende » dit maintenant d'où vient ce qui est dessiné au centre de l'écran (calcul ou carte de l'ARCEP,
+  et leurs dates).
+
+**Comment c'est vérifié** : `NetworkSettingsPanelTest` (4 tests). Rendus du code à comparer aux aperçus :
+`img/code-04-reseau-affiche.png` (avec 04-reseau-affiche) et `img/code-04-reseau-operateur.png` (avec
+04-reseau-operateur ; le menu s'ouvre sous le bouton dans le rendu parce qu'il y a la place, au-dessus dans l'aperçu).
+Un écart a été corrigé avant le commit : le bouton de l'opérateur était une pilule large, c'est maintenant un petit
+rectangle arrondi comme dans l'aperçu. `./gradlew check assembleDebug` vert, CI verte, émulateur compris.
+
+**À l'essai sur l'émulateur** : Cartes ▸ Données ouvertes ▸ « Réseau mobile », fiche du calque, ligne « Réseau
+affiché ». Sans zone calculée, la ligne dit « pas encore calculé ici » et le panneau dit « Ici : pas encore calculé,
+pas de carte de l'ARCEP enregistrée ». Mode, opérateur, usage et antennes changent la ligne de la fiche.
+
+**Ce qui reste de P41.12.5** : les encarts « Pas de carte de l'ARCEP ici » et « Réseau pas encore calculé ici », avec
+« Télécharger » et « Calculer ici » (ils ont besoin du calcul d'une zone, P41.12.6), puis les antennes à partir du
+zoom 13 et leur fiche (aperçu 06).
+
+Code prêt pour l'essai : P41.12.5 (panneau « Réseau affiché », ligne de la fiche) (`3e3299e2`)
