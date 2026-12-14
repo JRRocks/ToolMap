@@ -11,7 +11,7 @@ package fr.toolmap.engine
  */
 internal object NativeBridge {
     /** The version of the door this code was written for (`ABI_VERSION` in `lib.rs`). */
-    const val ABI_VERSION = 1
+    const val ABI_VERSION = 2
 
     const val OK = 0
     const val REFUSED = -1
@@ -78,4 +78,65 @@ internal object NativeBridge {
         ys: DoubleArray,
         tolerance: Double,
     ): BooleanArray?
+
+    @JvmStatic
+    external fun reliefShadow(
+        grid: FloatArray,
+        rows: Int,
+        cols: Int,
+        uLo: Int,
+        vLo: Int,
+        curvature: Double,
+        rise: Double,
+        ux: Double,
+        uy: Double,
+        dem: FloatArray,
+        size: Int,
+        cell: Double,
+        sunX: Double,
+        sunY: Double,
+        sunZ: Double,
+        depthOut: FloatArray,
+        cosOut: FloatArray,
+    ): Int
+
+    @JvmStatic
+    external fun reliefShade(
+        depths: FloatArray,
+        cosines: FloatArray,
+        size: Int,
+        levels: Int,
+        col: Int,
+        row: Int,
+        outSize: Int,
+        out: IntArray,
+    ): Int
+
+    @JvmStatic
+    external fun viewshedRays(
+        elevations: FloatArray,
+        rays: Int,
+        samples: Int,
+        distances: DoubleArray,
+        drops: DoubleArray,
+        eyeAltitude: Double,
+        out: FloatArray,
+    ): Int
+
+    @JvmStatic
+    external fun viewshedClearances(
+        grounds: FloatArray,
+        size: Int,
+        east0: Double,
+        north0: Double,
+        pixelM: Double,
+        half: Int,
+        distances: DoubleArray,
+        runningMax: FloatArray,
+        eyeAltitude: Double,
+        target: Double,
+        dropCoefficient: Double,
+        radius: Double,
+        out: DoubleArray,
+    ): Int
 }

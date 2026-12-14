@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import fr.toolmap.BuildConfig
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.geo.ScaleBar
 import fr.toolmap.core.geo.ZoomMapping
@@ -31,6 +32,7 @@ import fr.toolmap.core.tiles.ScalingPolicy
 import fr.toolmap.core.track.TrackGeoJson
 import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.data.tracks.DisplayData
+import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
 import fr.toolmap.share.ShareMapData
 import fr.toolmap.sketch.SketchLayers
@@ -48,6 +50,7 @@ import org.maplibre.android.location.modes.RenderMode
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
+import java.lang.ref.WeakReference
 
 /** How the camera behaves with respect to the user's position. */
 enum class LocationMode {
@@ -123,6 +126,8 @@ class MapController(
             }
         }
     private var coverage: List<CoverageSpan> = emptyList()
+    private var relief = ReliefOverlay()
+    private var reliefShown: ReliefOverlay? = null
     private var findSource: (String) -> TileSource? = { null }
     private var tracks: DisplayData? = null
 
@@ -181,6 +186,7 @@ class MapController(
         mapView.addOnDidBecomeIdleListener { if (ghostFrameSeen) dropGhosts() }
         mapView.getMapAsync { m ->
             map = m
+            if (BuildConfig.DEV_TOOLS) MapControllerDev.current = WeakReference(this)
             m.uiSettings.apply {
                 // The app draws its own compass, attribution and scale bar.
                 isCompassEnabled = false
@@ -221,6 +227,8 @@ class MapController(
                 }
                 liveCamera = readCamera(m)
                 installTracks(m, loaded)
+                reliefShown = null
+                showRelief(relief)
                 isReady = true
             }
         }
@@ -277,6 +285,8 @@ class MapController(
             appliedSignatures = signatures
         }
         showCoverage(coverage)
+        reliefShown = null
+        showRelief(relief)
     }
 
     /**
@@ -652,6 +662,66 @@ class MapController(
         }
     }
 
+    /** The layers of the « Soleil et vue » tool (P41.4.5): computed tiles, night and marks. */
+    fun showRelief(overlay: ReliefOverlay) {
+        relief = overlay
+        val s = style ?: return
+        catchReported("map.overlay.relief") {
+            ReliefLayers.show(s, overlay, reliefShown, mapping)
+            reliefShown = overlay
+        }
+    }
+
+    /** Testing tools only (`ReliefMarksCheck`): the camera on [lat], [lon] at [zoom] at once, no animation to stop. */
+    fun centreNow(
+        lat: Double,
+        lon: Double,
+        zoom: Double,
+    ) {
+        map?.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(lat, lon), zoom))
+    }
+
+    /**
+     * Testing tools only (`ReliefMarksCheck`): the layers of the style, bottom to top, and for each layer of « Soleil et
+     * vue » its visibility and the features MapLibre has drawn on screen, and where ([lat], [lon]) is on screen.
+     */
+    fun reliefReport(
+        lat: Double,
+        lon: Double,
+    ): List<String> {
+        val m = map ?: return listOf("no map")
+        val s = style ?: return listOf("no style")
+        val out = ArrayList<String>()
+        out += "camera " + m.cameraPosition.target + " zoom " + m.cameraPosition.zoom
+        out += "layers " + s.layers.joinToString(" ") { it.id }
+        out +=
+            "images " +
+            listOf(
+                ReliefLayers.PIN_IMAGE,
+                ReliefLayers.EYE_IMAGE,
+                ReliefLayers.A_IMAGE,
+                ReliefLayers.B_IMAGE,
+                ReliefLayers.OBSTACLE_IMAGE,
+            ).joinToString(" ") {
+                "$it=" + (s.getImage(it)?.let { b -> "${b.width}x${b.height}" } ?: "none")
+            }
+        out += "marks " + (relief.marksGeoJson?.take(MARKS_SHOWN) ?: "null")
+        val screen = RectF(0f, 0f, m.width, m.height)
+        for (layer in s.layers.filter { it.id.startsWith("tm-relief") }) {
+            val drawn = m.queryRenderedFeatures(screen, layer.id).size
+            out += "layer ${layer.id} visibility=${layer.visibility.value} drawn=$drawn"
+        }
+        out += "point on screen " + m.projection.toScreenLocation(LatLng(lat, lon)) + " of " + m.width + "x" + m.height
+        return out
+    }
+
+    /** The waypoint drawn under the centre point, where a touch would open it (spec § 1), or `null`. */
+    fun waypointAtCentre(): Long? {
+        val m = map ?: return null
+        val camera = liveCamera
+        return itemAt(m, LatLng(camera.lat, camera.lon))?.takeIf { it.kind == ItemKind.WAYPOINT }?.id
+    }
+
     fun moveTo(camera: CameraState) {
         map?.moveCamera(CameraUpdateFactory.newCameraPosition(position(camera)))
     }
@@ -911,6 +981,8 @@ class MapController(
             .build()
 
     private companion object {
+        const val MARKS_SHOWN = 300
+
         const val MAX_CAMERA_ZOOM = 22.0
         const val MIN_FIT_SPAN = 1e-4
         const val POINT_ZOOM = 15.0
@@ -935,3 +1007,9 @@ class MapController(
 
 /** The slide of the map when a tool panel opens or closes; the centre point moves as long. */
 internal const val CENTRE_SHIFT_MILLIS = 300
+
+/** The map controller shown, for the testing tools only (`BuildConfig.DEV_TOOLS`, `ReliefMarksCheck`). */
+object MapControllerDev {
+    @Volatile
+    var current: WeakReference<MapController>? = null
+}

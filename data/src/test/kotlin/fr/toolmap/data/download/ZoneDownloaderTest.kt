@@ -1,5 +1,6 @@
 package fr.toolmap.data.download
 
+import fr.toolmap.core.download.ZoneMargin
 import fr.toolmap.core.download.ZoneProgress
 import fr.toolmap.core.download.ZoneRequest
 import fr.toolmap.core.download.ZoneShape
@@ -298,6 +299,42 @@ class ZoneDownloaderTest {
             setOf(8, 9, 10, 11),
             d.plan(open.copy(zoomLimits = mapOf("other" to ZoomLimit(1, 2)))).perSource.getValue("s").keys,
         )
+    }
+
+    @Test
+    fun `a margin adds the tiles around the zone once, the zone's own tiles left to the zone`() {
+        val d = downloader(sourceOf("s", ZoomSet.range(5, 12)))
+        val zone = ZoneShape.Rectangle(2.30, 48.80, 2.34, 48.84)
+        val margin = ZoneMargin("relief", "s", mapOf(9 to 6_000.0, 10 to 3_000.0))
+        // The source for the zone at zooms 9 to 10, and the margin around it: two rows of the panel, one source.
+        val both = request(minZoom = 9, maxZoom = 10, shape = zone).copy(margins = listOf(margin))
+        val plan = d.plan(both)
+
+        fun count(
+            shape: ZoneShape,
+            z: Int,
+        ) = TilePlanner.tiles(shape.toArea(), z..z).toSet()
+        for (z in 9..10) {
+            val grown = margin.areaAt(zone, z)!!
+            val all = TilePlanner.tiles(grown, z..z).toSet()
+            assertTrue(count(zone, z).all { it in all })
+            assertEquals((all - count(zone, z)).size.toLong(), plan.perMargin.getValue("relief").getValue(z))
+        }
+        // Alone, the margin counts the zone's tiles too.
+        val alone = ZoneRequest("job", "test", emptyList(), 9, 10, zone, margins = listOf(margin))
+        assertEquals(
+            TilePlanner.tiles(margin.areaAt(zone, 9)!!, 9..9).count().toLong(),
+            d.plan(alone).perMargin.getValue("relief").getValue(9),
+        )
+        // Each tile fetched once: as many requests as the plan counts, the zone's tiles never asked twice.
+        val result = assertIs<ZoneResult.Completed>(run(d, both))
+        assertEquals(plan.total, result.progress.total)
+        assertEquals(plan.total, result.progress.downloaded)
+        assertEquals(plan.total.toInt(), requests.get())
+        assertEquals(plan.total, stored("s").tileCount())
+        // With the stored tiles counted, nothing is left to fetch.
+        val again = d.plan(both, withStored = true)
+        assertEquals(again.perMargin.getValue("relief").values.sum(), again.storedMargin.getValue("relief"))
     }
 
     @Test

@@ -5,6 +5,7 @@ import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.tiles.TilePlanner
 import fr.toolmap.core.tiles.TooManyTilesException
 import fr.toolmap.data.download.ZoneDownloader
+import fr.toolmap.data.elevation.SourceElevationTiles
 import fr.toolmap.data.sources.SourceRepository
 import fr.toolmap.data.tiles.MbTilesStore
 import kotlinx.coroutines.Dispatchers
@@ -25,7 +26,10 @@ data class SourceEstimate(
     val missing: Long get() = (tiles - stored).coerceAtLeast(0L)
 }
 
-/** What a [ZoneRequest] would cost, map by map. */
+/**
+ * What a [ZoneRequest] would cost, row by row of « Enregistrer une zone »: [perSource] is keyed by the map id for a map,
+ * and by [fr.toolmap.core.download.ZoneMargin.key] for the tiles a margin adds (P41.4.6).
+ */
 sealed interface ZoneEstimate {
     data class Ready(
         val perSource: Map<String, SourceEstimate>,
@@ -88,6 +92,13 @@ class ZoneEstimator
                     val bytes = TilePlanner.estimateBytes(tiles - stored, averageTileBytes(id))
                     perSource[id] = SourceEstimate(tiles, bytes, perZoom, stored)
                 }
+                for (margin in request.margins) {
+                    val counts = plan.perMargin[margin.key] ?: continue
+                    val tiles = counts.values.sum()
+                    val stored = (plan.storedMargin[margin.key] ?: 0L).coerceAtMost(tiles)
+                    val bytes = TilePlanner.estimateBytes(tiles - stored, averageTileBytes(margin.sourceId))
+                    perSource[margin.key] = SourceEstimate(tiles, bytes, counts.filterValues { it > 0 }, stored)
+                }
                 if (plan.total == 0L) ZoneEstimate.Empty else ZoneEstimate.Ready(perSource)
             }
 
@@ -101,14 +112,27 @@ class ZoneEstimator
                     val samples =
                         store.storageIdsOf(sourceId).mapNotNull(store::peek).map { it.payloadSample(SAMPLE_TILES) }
                     val count = samples.sumOf { it.first }
-                    if (count >= MIN_SAMPLE) samples.sumOf { it.second } / count else TilePlanner.DEFAULT_TILE_BYTES
+                    when {
+                        count >= MIN_SAMPLE -> samples.sumOf { it.second } / count
+
+                        // An elevation tile weighs far more than a map tile (spec relief-soleil-vue § 9).
+                        sourceId == SourceElevationTiles.TERRARIUM_SOURCE_ID -> ELEVATION_TILE_BYTES
+
+                        else -> TilePlanner.DEFAULT_TILE_BYTES
+                    }
                 }
             }
 
-        private companion object {
-            const val MIN_SAMPLE = 20L
+        companion object {
+            private const val MIN_SAMPLE = 20L
+
+            /**
+             * Guessed size of an elevation tile while fewer than [MIN_SAMPLE] are stored: 124 Kio, the smallest of the
+             * mountain tiles measured (124 to 149 Kio, spec relief-soleil-vue § 9).
+             */
+            const val ELEVATION_TILE_BYTES = 124L * 1024
 
             /** Tiles read per file: a few megabytes of pages at most, whatever the file holds. */
-            const val SAMPLE_TILES = 2_000
+            private const val SAMPLE_TILES = 2_000
         }
     }

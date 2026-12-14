@@ -261,6 +261,108 @@ object NativeEngine {
             tolerance: Double,
         ): BooleanArray? = NativeBridge.keptIndices(xs, ys, tolerance) ?: declined("keptIndices", null)
 
+        override fun reliefShadow(
+            grid: FloatArray,
+            rows: Int,
+            cols: Int,
+            uLo: Int,
+            vLo: Int,
+            curvature: Double,
+            rise: Double,
+            ux: Double,
+            uy: Double,
+            dem: FloatArray,
+            size: Int,
+            cell: Double,
+            sunX: Double,
+            sunY: Double,
+            sunZ: Double,
+            depthOut: FloatArray,
+            cosOut: FloatArray,
+        ): Boolean =
+            done(
+                "reliefShadow",
+                NativeBridge.reliefShadow(
+                    grid,
+                    rows,
+                    cols,
+                    uLo,
+                    vLo,
+                    curvature,
+                    rise,
+                    ux,
+                    uy,
+                    dem,
+                    size,
+                    cell,
+                    sunX,
+                    sunY,
+                    sunZ,
+                    depthOut,
+                    cosOut,
+                ),
+            )
+
+        override fun reliefShade(
+            depths: FloatArray,
+            cosines: FloatArray,
+            size: Int,
+            levels: Int,
+            col: Int,
+            row: Int,
+            outSize: Int,
+            out: IntArray,
+        ): Boolean =
+            done("reliefShade", NativeBridge.reliefShade(depths, cosines, size, levels, col, row, outSize, out))
+
+        override fun viewshedRays(
+            elevations: FloatArray,
+            rays: Int,
+            samples: Int,
+            distances: DoubleArray,
+            drops: DoubleArray,
+            eyeAltitude: Double,
+            out: FloatArray,
+        ): Boolean =
+            done(
+                "viewshedRays",
+                NativeBridge.viewshedRays(elevations, rays, samples, distances, drops, eyeAltitude, out),
+            )
+
+        override fun viewshedClearances(
+            grounds: FloatArray,
+            size: Int,
+            east0: Double,
+            north0: Double,
+            pixelM: Double,
+            half: Int,
+            distances: DoubleArray,
+            runningMax: FloatArray,
+            eyeAltitude: Double,
+            target: Double,
+            dropCoefficient: Double,
+            radius: Double,
+            out: DoubleArray,
+        ): Boolean =
+            done(
+                "viewshedClearances",
+                NativeBridge.viewshedClearances(
+                    grounds,
+                    size,
+                    east0,
+                    north0,
+                    pixelM,
+                    half,
+                    distances,
+                    runningMax,
+                    eyeAltitude,
+                    target,
+                    dropCoefficient,
+                    radius,
+                    out,
+                ),
+            )
+
         private fun done(
             function: String,
             code: Int,

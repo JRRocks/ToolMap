@@ -59,6 +59,195 @@
 
 **Prochaine étape recommandée** : relayer les réponses de l'utilisateur, essayer la mise à jour (icône) et la pente dès leurs annonces, puis la réunion du secteur chez les couches.
 
+## 2026-12-14 — Session code-p41-relief (10) — [P41.4.4] [P41.5.1] « 40° » sur la crête ; secteur de rayons pour les couches
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commits `[P41.4.4]` et `[P41.5.1]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : le détail du cinquième essai (7b9630a, conforme), puis l'ajout demandé par la session des couches au champ de vision.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` 0.4.619 (référence, cette session).
+- **Réalisé** :
+  - Bandeau de la fiche : une graduation ne s'écrit en clair que si tout son texte est sur le relief, comme les heures ; à cheval sur une crête (« 40° »), elle reste foncée.
+  - `Viewshed.compute(…, sector: Sector? = null)` : avec `Sector(fromDeg, toDeg)` (azimuts depuis le nord, sens horaire, à travers le nord si `fromDeg > toDeg`), seuls les rayons du secteur sont lus, plus un rayon de marge de chaque côté ; hors du secteur, tout est caché. Sans secteur, rien ne change pour « Vue d'ici ». Les rayons hors secteur reçoivent un mur infini au premier échantillon, la même entrée pour le Kotlin et le Rust : la parité au bit près est gardée sans toucher au moteur.
+- **Décisions (ADR)** : aucune (ajout facultatif, API existante inchangée).
+- **Tests / vérifications** :
+  - `./gradlew :core:test --tests '*HorizonBand*'` : une étiquette claire est sur le relief sur toute sa largeur.
+  - `./gradlew :core:test --tests '*Viewshed*'` : un secteur de 60° au nord ne lit pas les tuiles du sud (absentes : rien ne manque avec le secteur, il en manque sans) ; dans le secteur, les mêmes dégagements que le calcul complet ; hors du secteur, tout caché.
+  - `./gradlew :engine:testDebugUnitTest --tests '*EngineParity*'` : parité au bit près, avec des rayons « mur infini » une fois sur deux.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : aucun.
+- **Résultat de la CI (run 49277327898, 59acca7)** : vert, contrôle sur émulateur compris. Rapport § 32 clos par « Code prêt pour l'essai ».
+- **Prochaine étape recommandée** : la session des couches réunit le commit du secteur ; P41.5.4 avec P41.12.
+
+## 2026-12-14 — Session code-p41-relief (9) — [P41.4.4] [P41.5.3] Quatrième essai : graduations gardées, trait caché en rouge
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.4][P41.5.3]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : les écarts du quatrième essai de la session maître (f6309a0, 0.4.618, émulateur en `-gpu host`), dont tous les repères sont conformes.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` 0.4.618 (référence, cette session).
+- **Réalisé** :
+  - Fiche d'été : les graduations 40° à 10° disparaissaient. Elles cédaient la place aux heures quand elles étaient sur le relief ; elles restent maintenant toutes, et ce sont les heures qui s'écartent. Ce n'était pas MapLibre : le bandeau est dessiné par l'application.
+  - Une heure posée tout entière sur le relief s'écrit en clair, comme les graduations (« 8 h » était gris sur le relief gris). À cheval sur une crête, elle reste foncée.
+  - Ligne de vue sur la carte : après l'obstacle, le trait est rouge en pointillés (`#C8423B`, traits de 6 px et blancs de 5 px pour 4 px de large), comme l'aperçu 14 ; avant, il reste sarcelle.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :core:test --tests '*HorizonBand*'` : chaque ligne du bandeau garde son étiquette, en hiver, en été et à l'équinoxe ; les heures restent à l'écart.
+  - `./gradlew :app:testDebugUnitTest --tests '*ReliefToolTest*'` : trait « ab » jusqu'à l'obstacle, puis « ab-hidden » ; rendu de la fiche (`img/code-12-fiche-graduations.png`).
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : aucun.
+- **Résultat de la CI (run 49264463826, 7b9630a)** : vert, contrôle sur émulateur compris. Rapport § 31 clos par « Code prêt pour l'essai ».
+- **Prochaine étape recommandée** : nouvel essai de la session maître en `-gpu host` ; P41.5.4 avec P41.12.
+
+## 2026-12-14 — Session code-p41-relief (8) — [P41.4.5] [P41.5.3] Repères invisibles : le rendu logiciel de l'émulateur, pas le code
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5][P41.5.3]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : clore la recherche des repères invisibles, et garder la meilleure version du code pour l'essai.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` 0.4.617 (référence, cette session).
+- **Réalisé** :
+  - Cause (session maître, 2026-12-14) : le rendu logiciel de l'émulateur (`-gpu swiftshader_indirect`) ne dessine aucune couche de symboles de MapLibre. L'APK public 0.4.292 n'y montre ni les pictogrammes ni les noms des waypoints, ni la flèche de position ; en `-gpu host`, l'épingle de la fiche de 0.4.613 se voit au Tour. C'est concordant avec les témoins de la CI (runs de 3b74fdc et 3f956f7) : les ronds et les traits pleins se dessinent, les icônes et les pointillés jamais, quelle que soit la place du calque et avec ou sans fondu. Le code des repères n'était pas en cause.
+  - Retiré de l'outil d'essai ce qui ne servait qu'à cette recherche : calques témoins, essai sans fondu, lecture des pixels (`ReliefPixels`), compteur d'envois. L'outil garde les calques et le compte des repères placés, et dit dans son en-tête que « placé » n'est pas « vu » en CI.
+  - Gardé : le cercle du rayon sur une source à lui (un calque sans filtre, plus simple), les calques des repères ajoutés seulement s'ils manquent, les heures écartées des graduations.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : en CI, aucune capture ne montre un symbole de la carte (pas de carte graphique sur GitHub) ; les repères se vérifient sur l'émulateur du poste en `-gpu host`.
+- **Résultat de la CI (run 49246009401, f6309a0)** : vert, contrôle sur émulateur compris ; repères placés : épingle 1, œil 1, cercle 1, trait A–B 2, A et obstacle 2. Dernier run des témoins (3b4548c, annulé par ce push après l'outil d'essai) : texte, icône SDF et pointillés à 0 pixel, icône ordinaire vue dans un seul onglet. Rapport § 30 clos par « Code prêt pour l'essai ».
+- **Prochaine étape recommandée** : essai de tous les repères par la session maître en `-gpu host`.
+
+## 2026-12-14 — Session code-p41-relief (7) — [P41.4.5] [P41.5.3] Repères de la carte : l'outil d'essai lit les pixels
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5][P41.5.3]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : troisième essai de la session maître (1d2b542, 0.4.613) : A, B, C et l'altitude de A au-dessus du profil sont bons. En revanche, aucun repère ne se voit à l'écran (épingle, œil, cercle, A, B, obstacle), alors que l'outil d'essai les compte comme dessinés. Il reste aussi « 8 h » contre « 30° ».
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` 0.4.613 (référence, cette session).
+- **Réalisé** :
+  - Outil d'essai probant (`ReliefPixels`, outils d'essai seulement). À chaque onglet, il lit les pixels à la place de chaque repère, dans la couleur du repère : d'abord dans l'image de la carte (`snapshot` de MapLibre), puis dans celle de l'écran (`PixelCopy` de la fenêtre : la carte et tout ce qui la couvre). Il relit après un léger déplacement de la carte, et compte combien de fois les repères ont été redonnés à MapLibre. Les cinq images figurent maintenant dans le journal (la ligne « images » n'en citait que trois : c'était l'outil, pas un manque).
+  - Graduations du bandeau : 12 dp de chaque côté, qu'une heure laisse libres (« 8 h » était encore à 8 px de « 30° »).
+  - « Altitude du relief : aucun waypoint à ce point » : voulu. 1854 m est l'altitude du relief, lue sur les tuiles ; le texte dit qu'aucun waypoint à cet endroit ne donne une altitude plus juste (aperçu 21, `index.html`, panneau de la vue).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :core:test --tests '*HorizonBand*'` : les heures restent à 12 dp des graduations, en hiver, en été et à l'équinoxe.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : la cause des repères invisibles reste à trouver ; les pixels lus par la CI la diront.
+- **Résultat de la CI (run 49226476913, bd0dd35)** : vert. Les pixels de la carte (`snapshot`) donnent le trait A–B (sarcelle, à la place de A et de l'obstacle), mais aucune icône (épingle, œil, A, obstacle) et aucun pixel du cercle en pointillés (0 sur 63 points de l'anneau), même après un déplacement de la carte. Les repères ont été redonnés à MapLibre 3 à 7 fois en tout : ce ne sont donc pas des envois répétés qui les effaceraient. MapLibre les compte placés, mais ne les dessine pas. Ajout à l'outil d'essai de cinq calques témoins, chacun dans une couleur vive à lui : un rond (`CircleLayer`), une icône nommée en dur, une icône nommée par expression, un anneau en pointillés et un anneau plein. Leurs pixels diront ce que MapLibre refuse de dessiner.
+- **Résultat de la CI (run 49231726107, 3b74fdc)** : vert. Le rond (`CircleLayer`) se voit (84 à 175 pixels magenta) et l'anneau plein aussi (2567 pixels). En revanche, rien des deux icônes (0 pixel), ni de l'anneau en pointillés (0 pixel), alors que MapLibre les compte tous placés. Ce que MapLibre ne dessine pas, ce sont donc les icônes et les pointillés de ces calques. Deux pistes à départager dans le même run : la place du calque (témoins mis tout en haut, comme les repères, ou sous les traces, là où les icônes et les pointillés de l'application se voient) et le fondu des symboles (dernier onglet repassé sans fondu).
+- **Résultat de la CI (run 49236943939, 3f956f7)** : vert. Les icônes et les pointillés restent à 0 pixel, que le calque soit tout en haut ou sous les traces, avec ou sans fondu des symboles. Ni la place des calques ni le fondu n'y sont pour rien : sur l'émulateur, la carte ne dessine aucune icône ni aucun pointillé ajoutés à l'exécution, alors que les ronds, les traits pleins et les tuiles se voient. La session « Sans réseau » a le même symptôme (message de la session maître). Nouveaux témoins : icône ordinaire, icône SDF teintée, texte (glyphes de l'application) et pointillés ; version d'OpenGL de l'émulateur écrite dans le journal.
+- **Prochaine étape recommandée** : lire « map probes » dans le journal du job « CI ».
+
+## 2026-12-13 — Session code-p41-relief (6) — [P41.5.3] Cercle du rayon tracé sur la carte
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.5.3]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : le cercle en pointillés du rayon, que MapLibre ne dessinait pas (CI de b80d975 et e21f37b).
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` 0.4.610 (référence, cette session).
+- **Réalisé** :
+  - Les calques témoins de l'outil d'essai (CI de e21f37b) l'ont dit : un trait en pointillés sans filtre dessine le cercle (1), mais aucun filtre (sorte « radius », type de géométrie) ne le retrouve dans la source des repères (0), alors que les mêmes filtres trouvent le trait A–B. Le cercle passe sur une source à lui (`tm-relief-radius`), tracé par un calque sans filtre.
+  - Calques témoins retirés de l'outil d'essai.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :app:testDebugUnitTest --tests '*ReliefToolTest*'` : le cercle est dans le GeoJSON du rayon, lisible (`JSONObject`).
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Résultat de la CI (run 49148361185, f00ea61)** : vert ; le cercle toujours compté 0. La cause est l'outil d'essai, pas le cercle : à zoom 13,5, l'écran de l'émulateur (320 × 640 px, ≈ 1,5 × 3 km) tient tout entier dans le cercle de 5 km, et MapLibre ne rend que ce qui est à l'écran (le « 1 » du calque témoin sans filtre était l'œil). L'onglet Vue de l'outil d'essai passe à zoom 11.
+- **Résultat de la CI (run 49152340628, 1d2b542)** : vert, contrôle sur émulateur compris ; cercle 1 (onglet Vue, zoom 11), épingle 1, œil 1, trait A–B 2, A et obstacle 2. Rapport § 29 clos par « Code prêt pour l'essai ».
+- **Problèmes / dette technique** : le cercle ne se voit que sur l'émulateur ; le journal de la CI (« Marks of « Soleil et vue » on the map », onglet Vue) le dira.
+- **Prochaine étape recommandée** : nouvel essai de la session maître ; P41.5.4 avec P41.12.
+
+## 2026-12-13 — Session code-p41-relief (5) — [P41.4.5] [P41.5.3] Second essai : repères de la carte vérifiés par la CI, obstacle sur la carte, vue confirmée par la ligne de vue
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5][P41.5.3]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : ce que le second essai de la session maître (c1df083, 0.4.607) a laissé : repères de la carte absents, B à trancher, petits écarts ; API de l'horizon documentée pour la session des couches.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` 0.4.607 (référence, cette session).
+- **Réalisé** :
+  - Repères : calques ajoutés seulement s'ils manquent (plus retirés puis remis : un symbole remis repart transparent) ; outil d'essai `ReliefMarksCheck` (`dumpsys … relief-marks`, `BuildConfig.DEV_TOOLS` seulement) et `tools/emulator/relief-marks.sh`, appelé par `smoke.sh` : calques, images et repères dessinés par MapLibre, onglet par onglet, dans le journal du job et des captures dans `emulator-check/relief/`.
+  - Repère de l'obstacle sur la carte (aperçu 14) ; épingle du profil et œil barré en orange, comme l'aperçu.
+  - B : pas de défaut. Vraies altitudes, trois points autour du Tour, 2 km : pas de coupure aux rangées de tuiles ; le champ de vision et la ligne de vue (autre code) sont d'accord sur 308 à 309 points sur 311.
+  - « 8 h » ne touche plus « 30° » ; l'altitude de A au-dessus du profil sur toute sa largeur.
+  - Rapport § 29 : API de l'horizon (point d'entrée, unités, rayon, parité Rust) pour la session des couches.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :core:test --tests '*Horizon*'` : graduations et heures sans contact.
+  - `./gradlew :app:testDebugUnitTest --tests '*ReliefToolTest*'` : repère de l'obstacle dans les repères de la ligne de vue ; GeoJSON des repères lisible (`JSONObject`) ; rendus de la fiche et du profil revus.
+  - Essai de B sur de vraies altitudes : test jetable sous Robolectric (tuiles Terrarium publiques), non gardé.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Résultat de la CI (run 49136944513, b80d975)** : l'épingle, l'œil, A, B et l'obstacle sont dessinés par MapLibre (1 à 3 repères par onglet) ; le cercle du rayon ne l'est pas (0, son tracé présent dans la source). Trois calques témoins ajoutés à l'outil d'essai (sans pointillés, sans filtre, filtre par géométrie) pour dire lequel des deux, du filtre ou des pointillés, MapLibre refuse.
+- **Problèmes / dette technique** : les repères ne se voient que sur l'émulateur ; le journal de la CI le dira.
+- **Prochaine étape recommandée** : lire « Marks of « Soleil et vue » on the map » dans le journal du job « CI » ; nouvel essai de la session maître ; P41.5.4 avec P41.12.
+
+## 2026-12-13 — Session code-p41-relief (4) — [P41.4.5] [P41.5.3] Corrections après l'essai sur l'émulateur : altitudes « manquantes » à tort, fiche hors zone, repères de la carte, fiche et profil fidèles aux aperçus
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5][P41.5.3]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : corriger ce que l'essai de la session maître (APK 0.4.606, commit `38426e4`, Le Tour, OSM et IGN Pentes) a trouvé : défauts A, B, C et écarts aux aperçus 9, 14 et 21.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` 0.4.606 (référence, cette session).
+- **Réalisé** :
+  - A (« Altitudes manquantes ici » en ligne, pour toujours) : une tuile que MapLibre annule pendant son calcul était comptée comme des altitudes manquantes (`relief.dem.load … Canceled` puis `relief.dem.missing`). `DemReliefSampler` reçoit `isCancelled` (l'appel de l'intercepteur) et laisse passer l'`IOException` de l'annulation : rien n'est compté ni gardé. `ReliefTiles` ne garde plus un champ d'ombre ni une vue à qui il manque des altitudes (recalculés quand elles sont là). Le panneau remet le message à zéro quand les tuiles changent (heure, jour, « Maintenant », onglet, réglages de la vue).
+  - B (vue coupée au nord) : pas reproduit sur de vraies altitudes du Tour (tuiles Terrarium, calcul Kotlin, 25 tuiles autour du point : du visible au nord comme au sud) ; la cause la plus probable est A (calcul annulé gardé en mémoire), corrigée. Repères de la carte refaits pour qu'aucun ne puisse manquer : chaque image et chaque calque vérifié à part et remis au-dessus à chaque affichage, image nommée par le repère (comme les membres du groupe), épingle sur son propre calque.
+  - C (hors ligne hors zone : « 00:00 → 00:00 », « 24 h 00 de soleil ») : l'horizon ne descend jamais sous l'horizon de la mer vu de l'œil (`Horizon.floorDeg`, 0° quand l'œil est inconnu) ; sans altitude au point, la fiche dit « Altitudes manquantes ici : enregistrez la zone » au lieu de « Calcul de l'horizon… » et de chiffres faux.
+  - Fiche (aperçu 9) : lignes 10° à 40° prolongées en clair par-dessus le relief, avec leur graduation ; plus de place au-dessus du relief et du soleil ; lignes du tableau en 13 sp, « Heure dorée » sur une ligne.
+  - Profil (aperçu 14) : place au-dessus du relief pour l'épingle de l'obstacle et son altitude, à côté de l'épingle s'il en manque encore.
+  - Vue (aperçu 21) : « Altitude du relief : aucun waypoint à ce point » quand le point n'a pas d'altitude connue.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :core:test --tests '*Horizon*'` : sans altitude, jamais de soleil à minuit, moins de 10 h de soleil le 8 décembre ; de 2 000 m, l'horizon de la mer à −1,43° ; graduations sur le relief qui laissent la place aux heures.
+  - `./gradlew :data:testDebugUnitTest --tests '*Relief*' --tests '*DemRelief*'` : une demande annulée s'arrête par une `IOException` sans compter de manque ; la même tuile se lit ensuite ; un champ ou une vue incomplets ne sont pas gardés ; vue d'une cuvette visible tout autour (nord, sud, est, ouest).
+  - `./gradlew :app:testDebugUnitTest --tests '*ReliefToolTest*'` : le message disparaît au changement de jour ; repères nommés par leur image (épingle, œil, cercle) ; rendus côte à côte : `docs/previews/p41-relief/img/code-9-fiche-corrigee.png`, `code-10-ligne-corrigee.png`, `code-11-vue-corrigee.png`.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : les repères de la carte ne se voient que sur l'émulateur (MapLibre ne tourne pas sous Robolectric) : à revoir à l'essai. Écart de taille de la zone (27,5 Mo annoncés, 16,4 Mo téléchargés) : expliqué dans le rapport, chiffres par ligne demandés à l'essai.
+- **Prochaine étape recommandée** : nouvel essai de la session maître sur l'émulateur (en ligne, puis mode avion sur la zone et hors de la zone) ; P41.5.4 avec P41.12.
+
+## 2026-12-13 — Session code-p41-relief (3) — [P41.4.6] « Enregistrer une zone » garde les altitudes de « Soleil et vue » : une ligne de plus, comptée une fois, nommée dans le résumé
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.6]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : que l'ombre et la vue marchent hors ligne sur une zone enregistrée (spécification `relief-soleil-vue.md` § 9, questions 7 a, 10 a, 11 a).
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` 0.4.604 (référence, cette session).
+- **Réalisé** :
+  - `:core` : `ZoneMargin` (tuiles d'une source autour de la zone, une marge par zoom, repérée par la ligne du panneau) et `ZoneBox` (boîte d'une zone, agrandie comme `tools/relief/zone_tiles.py`) ; `ZoneRequest.margins` ; `DistanceBands.OFFLINE_MARGINS` (13 et 3 km, 12 et 6 km, 11 et 12 km, 10 et 30 km, 9 et 60 km) ; réglage `reliefUsed`, mis par l'ouverture de l'outil.
+  - `:data` : `ZoneDownloader.plan` compte ce que la marge ajoute aux tuiles de la zone (une tuile une fois), et ses tuiles déjà enregistrées ; `run` les télécharge sans redemander celles de la zone.
+  - `:app` : `AreaRow.key` (une ligne n'est plus repérée par sa source : `setAreaChecked`, `rowFigures`, `ZoneEstimate.perSource`) ; ligne « Altitudes (soleil, vue) » sous « Altitudes (pour …) », cochée quand l'outil a servi, jusqu'au « Zoom maximal » comme les autres lignes ; 124 Kio la tuile d'altitude tant que moins de 20 sont enregistrées (`ZoneEstimator.ELEVATION_TILE_BYTES`) ; résumé de « Cartes » repliée qui nomme les altitudes et coupe d'abord les noms des cartes (mesure du texte, « 2 sur 2 » et la mention d'un bloc).
+  - Pour la session `p41-sortie` (spécification § 11.1) : `HorizonCodec` (`:core`, commit `[P41.4.2]` à part), l'horizon gardé avec une sortie : 720 angles au centième de degré et l'état de chaque rayon, 1 553 octets pour un horizon complet, moins de 3 Ko ; refuse un format inconnu (`null` : l'horizon se recalcule).
+  - Rendus comparés aux images 28, 30 et 32 : `docs/previews/p41-relief/img/code-6-zone-deux-lignes.png`, `code-7-zone-replie.png`, `code-8-zone-noms-coupes.png` ; `docs/specs/ui-index.md` (T5).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :data:testDebugUnitTest --tests '*ZoneDownloader*'` : la marge compte la boîte agrandie moins la zone à chaque zoom partagé, toute la boîte seule ; chaque tuile téléchargée une fois (requêtes = tuiles du plan) ; tout compté comme enregistré au second calcul.
+  - `./gradlew :app:testDebugUnitTest --tests '*MapsViewModelTest*' --tests '*ReliefToolTest*' --tests '*OfflineRenderTest*'` : ligne décochée tant que l'outil n'a pas servi, cochée ensuite ; rien au-dessous du zoom 9 ; zooms 9 à 12 avec un zoom maximal de 12 ; 124 Kio la tuile ; demande avec la marge ; décochée par sa clé, l'autre ligne d'altitudes reste cochée ; l'ouverture de l'outil met le réglage. Rendus sur la zone de la session `sortie` : 36 tuiles et 4,6 Mo, 62 tuiles et 7,9 Mo, total 607 tuiles et 22,6 Mo ; repliée « altitudes 12,4 Mo » ; quatre cartes : 1117 tuiles, 32,8 Mo, le dernier nom coupé, « 4 sur 4 » et la mention entiers, comme la spécification § 9.
+  - `./gradlew :core:test --tests '*HorizonCodecTest*'` : moins de 3 Ko avec des rayons incomplets, angles à 0,005° près, états et portées gardés, dernier soleil direct identique à 10 s près ; octets étrangers ou coupés refusés.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : la ligne cochée aussi quand « Heure de demi-tour » est allumée attend le code de la session `p41-sortie` (absent de cette branche) ; la taille annoncée contre la taille téléchargée (20 %) et l'outil hors ligne sur la zone se vérifient à l'essai sur l'émulateur (réseau).
+- **Prochaine étape recommandée** : essai sur l'émulateur du poste (outil ouvert, zone enregistrée puis mode hors ligne) ; P41.5.4 avec P41.12.
+
+## 2026-12-13 — Session code-p41-relief (2) — [P41.4.4, P41.5.2, P41.4.5, P41.5.3] L'outil « Soleil et vue » : ombre du relief à l'heure choisie, heures du soleil d'un point, ce qu'on voit d'ici et ligne de vue
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commits `b756847` (P41.4.4, P41.5.2) et `[P41.4.5][P41.5.3]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : servir l'ombre et la vue en calques de tuiles, puis l'outil de l'application qui les montre, fidèle aux aperçus validés (consigne `docs/BRIEF-code-p41-relief.md`, ordre de l'utilisateur du 2026-12-13).
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` 0.4.602 (référence, cette session) ; Drive et poste Windows non joignables depuis le conteneur.
+- **Réalisé** :
+  - Mesure de la CI 49102650826 (commit `96a27f9`, émulateur API 34, moteur natif actif) : tuile d'ombre au zoom 13 et ses couleurs 155,5 ms en Kotlin, 150,1 ms par le moteur ; champ de vision de 5 km 189,5 ms en Kotlin, 161,9 ms par le moteur. P41.4.3 et P41.5.1 passent à ✅.
+  - P41.4.4 et P41.5.2 (`b756847`) : `ReliefTiles` (`:data`) sert `relief-shadow` (`?sun=az,el` en dixièmes de degré) et `relief-view` (`?from=&eye=&target=&radius=&known=`) par `TileInterceptor` : ombre calculée par tuile d'altitude gardée en mémoire et découpée aux zooms 14 à 17, champ de vision polaire gardé par observateur et réglages, tuile non dessinée et `Problems.expected` quand les altitudes manquent ; part visible (`visibleShare`).
+  - P41.4.5 : `:core` `SunSheet` (premier et dernier soleil, soleil direct, heures dorées coupées au soleil direct, heures bleues) et `HorizonBand` (mise en page de la bande d'horizon de la fiche : course du soleil, marques toutes les 2 h, étiquettes qui évitent les traits) ; `:app` `relief/ReliefViewModel.kt`, `relief/ReliefPanel.kt`, `relief/ReliefDrawings.kt` (curseur du ciel au pas de 5 min, bande d'horizon, profil), `map/ReliefLayers.kt` (calques raster sous les traces, carte grisée la nuit, marques du point, du cercle et du segment A–B), `di/ReliefModule.kt` ; ligne « Soleil et vue d'ici › » du menu du point central sous « Mesurer depuis ici » (aperçu 3) ; l'outil part de la position suivie (altitude moins son incertitude), sinon du waypoint sous le point central ou du centre ; ombre recalculée au lâcher du curseur ; un appui sur la carte ouvre la fiche de ce point (aperçu 9).
+  - P41.5.3 : onglet Vue (hauteur de l'œil ± au pas de 0,1 m, sol ou haut des objets, rayon, part visible ; aperçu 11) et onglet Ligne de vue (A et B, viser B au centre, échanger, verdict, profil avec l'obstacle ; aperçu 14) ; le panneau dit l'altitude de départ et sa source.
+  - `docs/specs/ui-index.md` : G12 et nouvelle ligne T6. Rendus comparés aux aperçus : `docs/previews/p41-relief/img/code-1-menu.png` à `code-5-ligne-de-vue.png`.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :core:test --tests '*HorizonBandTest*' --tests '*SunSheetTest*'` : 5 tests verts (heures de la fiche à la minute sur l'exemple de la spécification § 3.3 ; bande d'hiver et d'été : étiquettes sans chevauchement ni trait dessous).
+  - `./gradlew :app:testDebugUnitTest --tests '*ReliefToolTest*' --tests '*CenterPointTest*' --tests '*CenterQuickMenuRenderTest*'` (Robolectric, vallée synthétique orientée SO-NE) : ombre de l'heure choisie dans l'adresse du calque, fiche « derrière les crêtes » (matin caché, dernier soleil avant le coucher sans relief), vue et ligne de vue (verdict, obstacle, dégagement), rendus des quatre écrans ; ligne du menu.
+  - `./gradlew check assembleDebug` vert avant le push ; CI « CI » du commit poussé : voir le rapport.
+- **Problèmes / dette technique** : l'ombre de maintenant dans le favori « Couverture » et la ligne « Ombre du soleil » du groupe « Données ouvertes » attendent le code de la session `p41-couches` (absent de cette branche) ; capture de l'émulateur de l'outil ouvert à faire à l'essai (la CI ne lance que l'écran de carte) ; ombre et vue par-dessus une couche de pentes (aperçus 18, 21, 25) et bande d'été (aperçu 15) à regarder à l'essai.
+- **Prochaine étape recommandée** : P41.4.6 (ligne « Altitudes (soleil, vue) » d'« Enregistrer une zone »).
+
+## 2026-12-13 — Session code-p41-relief (1) — [P41.4.1 à P41.4.3, P41.5.1] Soleil, horizon, ombre du relief et champ de vision dans le cœur de l'application
+- **Branche / commit** : `claude/loving-wright-hqyz7u`, partie de `claude/wizardly-curie-wtp8y9` (conception validée) ; `.conception-privee` gardé, rien n'est publié. Commits `93fca25` (P41.4.1), `2e11e80` (P41.4.2), `646325f` (P41.4.3, P41.5.1) et celui de cette entrée.
+- **Objectif** : calculer hors ligne le soleil, l'horizon d'un point, l'ombre du relief et ce qu'on voit d'un point (consigne `docs/BRIEF-code-p41-relief.md` de la session maître, ordre de l'utilisateur du 2026-12-13).
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/wizardly-curie-wtp8y9` 0.4.293 (référence, point de départ imposé par la consigne) ; `main` 0.4.292 ; Drive et poste Windows non joignables depuis le conteneur. Version passée à 0.4.600 (plage 0.4.600 à 0.4.699 de la consigne, `sourceHash` vidé).
+- **Réalisé** :
+  - P41.4.1 : `fr.toolmap.core.sun` : `Sun.position` (hauteur apparente, azimut), `Sun.refractionDeg` (NOAA), `SunDay` (midi, lever, coucher, crépuscules, heure bleue, heure dorée, jour et nuit polaires) par itération sur la déclinaison ; table de référence SPA du NREL (pvlib, 6 lieux, 2026–2030) écrite par `tools/relief/spa_reference.py` dans `core/src/test/resources/sun/`.
+  - P41.4.2 : `fr.toolmap.core.relief` : `ReliefSampler`, `ReliefGrid` (bilinéaire, chaque tuile demandée une fois), `DistanceBands` (vue, ombre), `ReliefMath` (courbure et réfraction, k = 0,13 ou 0,25), `Horizon` (720 rayons, rayon incomplet signalé, portée lue), `TerrainSun` (soleil direct à 5 s, premier et dernier soleil, horizon complet ou non dans les directions utiles) ; `:data` : `DemReliefSampler`, tuiles décodées dans le cache du masque d'altitude (`ElevationMasker.dem`), `Problems.expected("relief.dem.missing")` pour une tuile absente.
+  - P41.4.3 : `ShadowSweep` (balayage sur grille tournée, profondeur d'ombre, incidence du soleil sur la pente, couleurs de la question 2 b : `#23395B` à 46 % dès 6 m, `#F5B041` jusqu'à 34 %, découpe aux zooms 14 à 17) ; noyaux Rust `reliefShadow` et `reliefShade` (`engine/src/main/rust/src/relief.rs`).
+  - P41.5.1 : `Viewshed` (résultat polaire, rayons vers le bord d'un carré, premier hectomètre au mètre, dégagement en mètres, œil sur `max(relief, altitude connue)`, altitude de la position moins son incertitude), `LineOfSight` (renflement de la Terre, obstacle, dégagement) ; noyaux Rust `viewshedRays` et `viewshedClearances` (`view.rs`) ; porte JNI en version 2.
+  - Banc du moteur (`EngineBench`) : lignes `relief_shadow_tile` (tuile d'ombre au zoom 13 et ses couleurs) et `relief_viewshed_5km`, Kotlin contre moteur, relevées par `smoke.sh` dans le journal du job de la CI.
+- **Décisions (ADR)** : ADR-180 (les noyaux natifs reçoivent des grilles déjà lues ; la lecture des tuiles reste en Kotlin).
+- **Tests / vérifications** :
+  - `./gradlew :core:test --tests 'fr.toolmap.core.sun.*'` : 5 tests verts (hauteur ≤ 0,02°, azimut ≤ 0,1° contre le SPA ; lever, coucher, crépuscules, heures bleue et dorée ≤ 10 s à Chamonix, Paris, Quito, Ushuaia ; nuits et jours polaires `null` et `polar` justes à Longyearbyen ; exemple de la spécification § 3.3 à la minute : 06:13, 06:49, 07:27, 07:40, 08:01, 08:51, 12:24 à 21,4°, 15:58, 16:48, 17:09, 17:22, 17:59, 18:36).
+  - `./gradlew :core:test --tests 'fr.toolmap.core.relief.*'` : 20 tests verts : crête à l'angle attendu à 0,01° dans six directions ; chute de 6,8 m à 10 km ; rayon incomplet dit rayon par rayon, jamais relevé ; soleil direct à 5 s d'un calcul seconde par seconde ; dernier soleil jamais plus tôt avec des tuiles retirées, et dit incomplet ; aucune tuile lue deux fois ; ombre identique au lancer de rayons sur ≥ 99,5 % des pixels pour cinq soleils ; plan face au soleil : cos i et orange attendus ; horizon visible sur un plan à √(2Rh / (1 − k)) à 1 % ; mur caché dans six directions ; ligne de vue symétrique ; champ de vision et ligne de vue d'accord loin de la limite (≥ 97 % depuis un sommet, une pente, un replat) ; bandes contre zoom 13 partout ≥ 98 %.
+  - `./gradlew :data:testDebugUnitTest --tests '*DemReliefSamplerTest*'` : 2 tests verts (tuiles décodées une fois, partagées avec le masque).
+  - `./gradlew :engine:cargoTest :engine:testDebugUnitTest` : 14 tests de parité verts, dont l'ombre (profondeurs, incidences, couleurs à quatre découpes, sur 12 tirages avec des altitudes inconnues), la vue (pentes et dégagements sur 6 tirages), une tuile d'ombre entière par la porte de `:core`, et les refus.
+  - `./gradlew check assembleDebug` vert (8 min 10 s). Dans ce conteneur, la locale vide faisait échouer l'écriture des rapports de test aux noms accentués : `LC_ALL=C.UTF-8` (environnement, pas le code) ; et Robolectric pointé sur le miroir de Maven Central par un script d'init local.
+- **Problèmes / dette technique** : temps par tuile sur l'émulateur à relever dans le journal du job « CI » (P41.4.3 reste 🔄 jusque-là) ; horizon à garder avec une sortie (format de moins de 3 Ko, § 11.1) pas encore écrit ; le groupe « Données ouvertes » du catalogue et le favori « Couverture » viennent de la session `p41-couches`, qui code en parallèle sur sa branche.
+- **Prochaine étape recommandée** : relever les temps de l'émulateur, puis P41.4.4 (calque `relief-shadow` servi par l'intercepteur) et P41.5.2 (calque `relief-view`).
+
 ## 2026-12-08 — Session 128 — [P41] Prochaines fonctions choisies : leur conception commence
 - **Branche / commit** : `conception/groupes-hierarchiques` (`.conception-privee` présent : la CI ne publie rien), commit de cette entrée.
 - **Objectif** : parmi 33 propositions, retenir les fonctions qui viendront dans ToolMap (en tête : la carte selon la pente et le risque d'avalanche du jour, la carte selon la zone ou la saison, le baromètre qui annonce la dégradation du temps) et lancer leur conception ; chaque écran sera montré en aperçu avant d'être codé.

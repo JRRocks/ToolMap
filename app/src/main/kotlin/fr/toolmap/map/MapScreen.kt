@@ -125,6 +125,7 @@ import fr.toolmap.core.problem.catchReported
 import fr.toolmap.core.record.PositionTrail
 import fr.toolmap.core.record.RecorderProfile
 import fr.toolmap.core.record.RecorderState
+import fr.toolmap.core.relief.Eye
 import fr.toolmap.core.route.AvoidZone
 import fr.toolmap.core.settings.BearingFormat
 import fr.toolmap.core.settings.GridStyle
@@ -201,6 +202,10 @@ import fr.toolmap.record.RecordingRecoveryDialog
 import fr.toolmap.record.RecordingViewModel
 import fr.toolmap.record.SatelliteCount
 import fr.toolmap.record.labelRes
+import fr.toolmap.relief.ReliefOrigin
+import fr.toolmap.relief.ReliefPanel
+import fr.toolmap.relief.ReliefTab
+import fr.toolmap.relief.ReliefViewModel
 import fr.toolmap.share.MemberSheet
 import fr.toolmap.share.ShareHud
 import fr.toolmap.share.ShareViewModel
@@ -240,6 +245,7 @@ import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.ln
 import kotlin.math.roundToInt
+import fr.toolmap.core.relief.AltitudeSource as EyeAltitude
 
 /** The main screen: the map and its controls (position, compass, scale, layers, menu). */
 @Composable
@@ -268,6 +274,8 @@ fun MapScreen(
     share: ShareViewModel,
     onOpenShare: () -> Unit,
     measure: MeasureViewModel,
+    /** « Soleil et vue » (P41.4.5): the sun, the shadow of the relief, the view and the line of sight. */
+    relief: ReliefViewModel,
     onOpenSettings: () -> Unit,
     /** « Partager l'app » (P40.1): the page of the link and QR code of the newest release. */
     onOpenShareApp: () -> Unit,
@@ -312,6 +320,8 @@ fun MapScreen(
     val selectedMember by share.selected.collectAsStateWithLifecycle()
     val measureUi by measure.ui.collectAsStateWithLifecycle()
     val measureOverlay by measure.overlay.collectAsStateWithLifecycle()
+    val reliefUi by relief.ui.collectAsStateWithLifecycle()
+    val reliefOverlay by relief.overlay.collectAsStateWithLifecycle()
     val appSettings = LocalAppSettings.current
     val formats = LocalFormats.current
     val targetPointName = stringResource(R.string.target_point_name)
@@ -572,6 +582,10 @@ fun MapScreen(
             )
         }
     }
+    // The layers of « Soleil et vue »: the shadow or the visible, the night, the marks (P41.4.5).
+    LaunchedEffect(controller.isReady, reliefOverlay) {
+        if (controller.isReady) controller.showRelief(reliefOverlay)
+    }
     // The altitude chip follows the position, but only while the screen is on: the sensor and the GPS stop with it.
     LaunchedEffect(controller.locationOn, lifecycleOwner, appSettings.positioning.disableInBackground, covered) {
         if (controller.locationOn && !covered) {
@@ -718,13 +732,18 @@ fun MapScreen(
                     { lat, lon -> measure.addAt(lat, lon) }
                 }
 
+                // In the Sun tab, a touch opens the sheet of the point touched (spec § 1).
+                reliefUi.active && reliefUi.tab == ReliefTab.SUN -> {
+                    { lat, lon -> relief.openSheet(lat, lon) }
+                }
+
                 else -> {
                     null
                 }
             }
         // A locked screen takes no gesture at all: a long press in a pocket must not add a waypoint.
         controller.onLongPress = { lat, lon ->
-            if (!locked && !drawUi.active && !measureUi.active && !sketchUi.active) {
+            if (!locked && !drawUi.active && !measureUi.active && !reliefUi.active && !sketchUi.active) {
                 when (appSettings.canvas.longPress) {
                     LongPressAction.NONE -> {
                         Unit
@@ -1089,15 +1108,15 @@ fun MapScreen(
             showCoordinates = appSettings.showCoordinates,
             nightMode = appSettings.maps.nightMode,
             nightPercent = appSettings.maps.nightPercent,
-            measureAllowed = !drawUi.active && !measureUi.active && !printUi.active,
-            printAllowed = !drawUi.active && !measureUi.active && !printUi.active,
+            measureAllowed = !drawUi.active && !measureUi.active && !reliefUi.active && !printUi.active,
+            printAllowed = !drawUi.active && !measureUi.active && !reliefUi.active && !printUi.active,
             diagnostics = BuildConfig.DEV_TOOLS,
             updateSubtitle = updateMenuSubtitle(updateUi),
         )
     val trackLibrary = library
     val tracksState =
         TracksMenuState(
-            drawAllowed = !drawUi.active && !measureUi.active && !sketchUi.active,
+            drawAllowed = !drawUi.active && !measureUi.active && !reliefUi.active && !sketchUi.active,
             waypointAllowed = !drawUi.active && !sketchUi.active,
             tracks = trackLibrary?.tracks?.size ?: 0,
             routes = trackLibrary?.routes?.size ?: 0,
@@ -1112,7 +1131,8 @@ fun MapScreen(
     // The quick menu of the centre point works where the map is only looked at: not while drawing, measuring,
     // printing, saving an area, or while the screen is locked.
     val pointMenuAllowed =
-        !locked && !drawUi.active && !measureUi.active && !printUi.active && mapsPage != MapsPage.SAVE_AREA
+        !locked && !drawUi.active && !measureUi.active && !reliefUi.active && !printUi.active &&
+            mapsPage != MapsPage.SAVE_AREA
     val pointShareTitle = stringResource(R.string.point_share)
     val pointCopiedText = stringResource(R.string.point_copied)
     val positionShareTitle = stringResource(R.string.position_box_share)
@@ -1285,7 +1305,7 @@ fun MapScreen(
                 !printUi.active && mapsPage != MapsPage.SAVE_AREA && mapsPage != MapsPage.ROOT &&
                 mapsPage != MapsPage.CONDITIONS && !locked &&
                 !chromeHidden &&
-                !drawUi.active && !measureUi.active,
+                !drawUi.active && !measureUi.active && !reliefUi.active,
     ) { exitAsked = true }
     if (exitAsked) {
         val activity = context as? Activity
@@ -1543,7 +1563,8 @@ fun MapScreen(
     // The panel of a tool floats above the bar as the panels of the bar do (P29.10, « Équerre »); a panel of the bar
     // opened meanwhile covers it, and it comes back when that one closes.
     val toolOpen =
-        (drawUi.active && drawUi.chooseSegment == null) || measureUi.active || printUi.stage == PrintStage.CONFIRM
+        (drawUi.active && drawUi.chooseSegment == null) || measureUi.active || reliefUi.active ||
+            printUi.stage == PrintStage.CONFIRM
     val toolShown = toolOpen && !barPanelOpen
     val toolLift = if (toolShown) with(density) { toolPanelHeight.toDp() } + 12.dp else 0.dp
     val toolMaxHeight =
@@ -1569,7 +1590,7 @@ fun MapScreen(
     }
     val centreBottom = (rootSize.height - (toolPanelTop - rootTop)).coerceAtLeast(0)
     val centreShifted =
-        toolShown && (drawUi.active || measureUi.active) && toolPanelTop > 0 &&
+        toolShown && (drawUi.active || measureUi.active || reliefUi.active) && toolPanelTop > 0 &&
             rootSize.height - centreTop - centreBottom >= with(density) { CENTRE_MIN_ROOM.roundToPx() }
     val insetTop = if (centreShifted) centreTop else 0
     val insetBottom = if (centreShifted) centreBottom else 0
@@ -1659,6 +1680,19 @@ fun MapScreen(
                             val c = controller.liveCamera
                             measure.open()
                             measure.addAt(c.lat, c.lon)
+                        },
+                        onRelief = {
+                            pointMenu = false
+                            // The point of the tool (spec § 1): the position the map follows, a waypoint under the
+                            // centre, or the centre.
+                            val c = controller.liveCamera
+                            val fix = navPosition
+                            if (fix != null && controller.locationOn && controller.locationMode != LocationMode.FREE) {
+                                val altitude = Eye.positionAltitude(fix.ele, fix.verticalAccuracyMeters)
+                                relief.open(ReliefOrigin(fix.lat, fix.lon, null, altitude, EyeAltitude.POSITION))
+                            } else {
+                                relief.open(ReliefOrigin(c.lat, c.lon), controller.waypointAtCentre())
+                            }
                         },
                         onCopy = { text ->
                             pointMenu = false
@@ -2252,6 +2286,16 @@ fun MapScreen(
                                 onCenter = { lat, lon -> controller.flyTo(lat, lon) },
                                 onInstall = { installBRouter(context) },
                             ),
+                    )
+                }
+                if (reliefUi.active) {
+                    ReliefPanel(
+                        ui = reliefUi,
+                        vm = relief,
+                        center = { controller.liveCamera.let { it.lat to it.lon } },
+                        maxHeight = toolMaxHeight,
+                        modifier = toolModifier,
+                        backEnabled = !locked,
                     )
                 }
                 if (measureUi.active) {

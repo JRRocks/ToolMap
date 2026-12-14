@@ -9,6 +9,10 @@ import fr.toolmap.core.layers.Blend
 import fr.toolmap.core.layers.BlendMode
 import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.RasterAdjust
+import fr.toolmap.core.relief.ReliefGrid
+import fr.toolmap.core.relief.ReliefSampler
+import fr.toolmap.core.relief.ShadowSweep
+import fr.toolmap.core.relief.Viewshed
 import fr.toolmap.core.track.PathSimplifier
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -275,6 +279,247 @@ class EngineParityTest {
         NativeEngine.uninstall()
         assertEquals(null, Compute.accelerator)
         assertEquals(null, Compute.fastPng(below, 200, 100))
+    }
+
+    /** Float arrays equal bit for bit, NaNs counted equal whatever their payload. */
+    private fun assertSameFloats(
+        expected: FloatArray,
+        actual: FloatArray,
+        what: String,
+    ) {
+        assertEquals(expected.size, actual.size, what)
+        for (i in expected.indices) {
+            assertEquals(expected[i].toBits(), actual[i].toBits(), "$what at $i: ${expected[i]} vs ${actual[i]}")
+        }
+    }
+
+    @Test
+    fun `the relief shadow gives the depths and incidences of the Kotlin code`() {
+        repeat(12) { round ->
+            val size = if (round % 3 == 0) 256 else 8 + random.nextInt(40)
+            val az = random.nextDouble() * 2 * Math.PI
+            val ux = kotlin.math.sin(az)
+            val uy = -kotlin.math.cos(az)
+            val half = size / 2.0
+            val reach = random.nextInt(300)
+            val uLo = kotlin.math.floor(-half * (kotlin.math.abs(ux) + kotlin.math.abs(uy))).toInt() - 1
+            val vLo = uLo
+            val rows = -2 * uLo + reach + 2
+            val cols = -2 * vLo + 2
+            val grid =
+                FloatArray(rows * cols) {
+                    if (random.nextInt(97) == 0) Float.NaN else 800f + random.nextFloat() * 2_500f
+                }
+            val dem =
+                FloatArray((size + 2) * (size + 2)) {
+                    if (random.nextInt(211) == 0) Float.NaN else 1_000f + random.nextFloat() * 900f
+                }
+            val el = 0.02 + random.nextDouble() * 1.2
+            val cell = 5.0 + random.nextDouble() * 200.0
+            val args = doubleArrayOf(1e-8 * random.nextDouble(), cell * kotlin.math.tan(el), cell)
+            val sun = doubleArrayOf(ux * kotlin.math.cos(el), -uy * kotlin.math.cos(el), kotlin.math.sin(el))
+            val expectedDepth = FloatArray(size * size)
+            val expectedCos = FloatArray(size * size)
+            ShadowSweep.sweepReference(
+                grid,
+                rows,
+                cols,
+                uLo,
+                vLo,
+                args[0],
+                args[1],
+                ux,
+                uy,
+                dem,
+                size,
+                args[2],
+                sun[0],
+                sun[1],
+                sun[2],
+                expectedDepth,
+                expectedCos,
+            )
+            val depth = FloatArray(size * size)
+            val cos = FloatArray(size * size)
+            assertEquals(
+                NativeBridge.OK,
+                NativeBridge.reliefShadow(
+                    grid,
+                    rows,
+                    cols,
+                    uLo,
+                    vLo,
+                    args[0],
+                    args[1],
+                    ux,
+                    uy,
+                    dem,
+                    size,
+                    args[2],
+                    sun[0],
+                    sun[1],
+                    sun[2],
+                    depth,
+                    cos,
+                ),
+            )
+            assertSameFloats(expectedDepth, depth, "depth, round $round")
+            assertSameFloats(expectedCos, cos, "incidence, round $round")
+            for ((levels, col, row) in listOf(Triple(0, 0, 0), Triple(1, 1, 0), Triple(3, 5, 2), Triple(4, 15, 15))) {
+                val outSize = if (levels == 0) size else 256
+                val expected = IntArray(outSize * outSize)
+                ShadowSweep.shadeReference(expectedDepth, expectedCos, size, levels, col, row, outSize, expected)
+                val actual = IntArray(outSize * outSize)
+                assertEquals(
+                    NativeBridge.OK,
+                    NativeBridge.reliefShade(expectedDepth, expectedCos, size, levels, col, row, outSize, actual),
+                )
+                assertContentEquals(expected, actual, "shade $levels/$col/$row, round $round")
+            }
+        }
+    }
+
+    @Test
+    fun `the relief shadow of a synthetic tile is the same through the door of the core`() {
+        val sampler =
+            ReliefSampler { _, x, y ->
+                FloatArray(ReliefSampler.TILE_SIZE * ReliefSampler.TILE_SIZE) { i ->
+                    val gx = (x * 256 + i % 256).toDouble()
+                    val gy = (y * 256 + i / 256).toDouble()
+                    (1_500.0 + 900.0 * kotlin.math.sin(gx / 37.0) * kotlin.math.cos(gy / 53.0)).toFloat()
+                }
+            }
+        val native = assertNotNull(ShadowSweep.tile(ReliefGrid(sampler), 13, 4252, 2930, 152.6, 16.7))
+        NativeEngine.uninstall()
+        val kotlin = assertNotNull(ShadowSweep.tile(ReliefGrid(sampler), 13, 4252, 2930, 152.6, 16.7))
+        assertSameFloats(kotlin.depth, native.depth, "depth")
+        assertSameFloats(kotlin.cosIncidence, native.cosIncidence, "incidence")
+        assertTrue(kotlin.depth.count { it > 0f } > 1_000)
+    }
+
+    @Test
+    fun `the viewshed gives the slopes and clearances of the Kotlin code`() {
+        repeat(6) { round ->
+            val rays = 8 * (5 + random.nextInt(200))
+            val samples = 10 + random.nextInt(500)
+            var d = 0.0
+            val distances =
+                DoubleArray(samples) {
+                    d += 0.5 + random.nextDouble() * 30.0
+                    d
+                }
+            val drops = DoubleArray(samples) { distances[it] * distances[it] * 6.8e-8 }
+            val elevations =
+                FloatArray(rays * samples) {
+                    if (random.nextInt(53) ==
+                        0
+                    ) {
+                        Float.NaN
+                    } else {
+                        900f + random.nextFloat() * 1_500f
+                    }
+                }
+            // The rays outside a sector (Viewshed.compute): an endless wall, same input for both.
+            if (round % 2 == 1) {
+                val first = random.nextInt(rays)
+                for (r in first until minOf(rays, first + rays / 3)) {
+                    elevations.fill(Float.POSITIVE_INFINITY, r * samples, (r + 1) * samples)
+                }
+            }
+            val eye = 1_500.0 + random.nextDouble() * 500.0
+            val expected = FloatArray(rays * samples)
+            Viewshed.raysReference(elevations, rays, samples, distances, drops, eye, expected)
+            val actual = FloatArray(rays * samples)
+            assertEquals(
+                NativeBridge.OK,
+                NativeBridge.viewshedRays(elevations, rays, samples, distances, drops, eye, actual),
+            )
+            assertSameFloats(expected, actual, "rays, round $round")
+            val size = if (round == 0) 256 else 17 + random.nextInt(60)
+            val grounds =
+                FloatArray(size * size) {
+                    if (random.nextInt(97) ==
+                        0
+                    ) {
+                        Float.NaN
+                    } else {
+                        900f + random.nextFloat() * 1_500f
+                    }
+                }
+            val pixel = 1.0 + random.nextDouble() * 40.0
+            val east0 = -size * pixel * random.nextDouble()
+            val north0 = size * pixel * random.nextDouble()
+            val radius = d * 0.9
+            val half = rays / 8
+            val target = if (round % 2 == 0) 1.7 else 0.0
+            val want = DoubleArray(size * size)
+            Viewshed.clearancesReference(
+                grounds,
+                size,
+                east0,
+                north0,
+                pixel,
+                half,
+                distances,
+                expected,
+                eye,
+                target,
+                6.8e-8,
+                radius,
+                want,
+            )
+            val got = DoubleArray(size * size)
+            assertEquals(
+                NativeBridge.OK,
+                NativeBridge.viewshedClearances(
+                    grounds,
+                    size,
+                    east0,
+                    north0,
+                    pixel,
+                    half,
+                    distances,
+                    expected,
+                    eye,
+                    target,
+                    6.8e-8,
+                    radius,
+                    got,
+                ),
+            )
+            for (i in want.indices) assertEquals(want[i].toBits(), got[i].toBits(), "clearance $i, round $round")
+        }
+    }
+
+    @Test
+    fun `the relief kernels refuse what they cannot read`() {
+        val out = FloatArray(16)
+        assertEquals(
+            NativeBridge.REFUSED,
+            NativeBridge.reliefShadow(
+                FloatArray(10),
+                5,
+                3,
+                -1,
+                -1,
+                0.0,
+                1.0,
+                0.0,
+                -1.0,
+                FloatArray(36),
+                4,
+                1.0,
+                0.0,
+                0.0,
+                1.0,
+                out,
+                out,
+            ),
+        )
+        assertEquals(
+            NativeBridge.REFUSED,
+            NativeBridge.reliefShade(FloatArray(16), FloatArray(15), 4, 0, 0, 0, 4, IntArray(16)),
+        )
     }
 
     private companion object {

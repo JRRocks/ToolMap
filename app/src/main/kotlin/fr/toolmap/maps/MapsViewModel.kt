@@ -10,6 +10,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.toolmap.core.aqx.AqxWriter
 import fr.toolmap.core.download.ZoneJob
+import fr.toolmap.core.download.ZoneMargin
 import fr.toolmap.core.download.ZoneRequest
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.download.ZoomLimit
@@ -27,6 +28,7 @@ import fr.toolmap.core.maps.OnlineCatalog
 import fr.toolmap.core.maps.ZoneStrips
 import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.core.problem.catchReported
+import fr.toolmap.core.relief.DistanceBands
 import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.core.wizard.SourceIds
@@ -91,9 +93,11 @@ data class StorageFigures(
 )
 
 /**
- * One map of the "Select and save an area" list, saved at the zooms [minZoom]..[maxZoom] it serves. The « Altitudes »
- * row (P20) has [forMaps]: the maps drawn in an elevation band, whose masks need these elevation tiles offline; it
- * saves only the zooms the masks read.
+ * One row of the "Select and save an area" list, named by [key] (a map's id, or [RELIEF_ROW]): two rows can read the
+ * same source (P41.4.6). A map is saved at the zooms [minZoom]..[maxZoom] it serves. The « Altitudes (pour …) » row
+ * (P20) has [forMaps]: the maps drawn in an elevation band, whose masks need these elevation tiles offline; it saves
+ * only the zooms the masks read. The « Altitudes (soleil, vue) » row has [margins]: the zone grown around it at each
+ * zoom, for the relief tools (spec relief-soleil-vue § 9); it counts only the tiles it adds to the rows above.
  */
 data class AreaRow(
     val source: TileSource,
@@ -101,8 +105,22 @@ data class AreaRow(
     val forMaps: List<String> = emptyList(),
     val minZoom: Int = source.minZoom,
     val maxZoom: Int = source.maxZoom,
+    val margins: Map<Int, Double> = emptyMap(),
+    val key: String = if (margins.isEmpty()) source.id else RELIEF_ROW,
 ) {
+    /** « Altitudes (pour …) » (P20). */
     val isElevation: Boolean get() = forMaps.isNotEmpty()
+
+    /** « Altitudes (soleil, vue) » (P41.4.6). */
+    val isRelief: Boolean get() = margins.isNotEmpty()
+
+    /** A map, named and counted in the summary of « Cartes »; the two elevation rows are not. */
+    val isMap: Boolean get() = !isElevation && !isRelief
+
+    companion object {
+        /** Key of « Altitudes (soleil, vue) ». */
+        const val RELIEF_ROW = "relief-tools"
+    }
 }
 
 /**
@@ -510,7 +528,28 @@ class MapsViewModel
                     listOf(AreaRow(only, checked = true)) + shown.filter { it.source.id != only.id }
                 }
             val sliderMax = ZoneStrips.sliderMax(rows.map { it.source.maxZoom })
-            return listOfNotNull(elevationRow(stack, rows)).let { rows + it } to sliderMax
+            return rows + listOfNotNull(elevationRow(stack, rows), reliefRow(rows)) to sliderMax
+        }
+
+        /**
+         * « Altitudes (soleil, vue) » (P41.4.6, spec relief-soleil-vue § 9): the elevation tiles the shadow and the view
+         * read around the zone, checked once « Soleil et vue » has been opened, always unchecked by hand.
+         */
+        private fun reliefRow(rows: List<AreaRow>): AreaRow? {
+            val dem =
+                repository
+                    .find(SourceElevationTiles.TERRARIUM_SOURCE_ID)
+                    ?.takeIf { it.isSupported && !it.isLocalOnly && rows.none { row -> row.source.id == it.id } }
+                    ?: return null
+            val margins = DistanceBands.OFFLINE_MARGINS.filterKeys { it in dem.minZoom..dem.maxZoom }
+            if (margins.isEmpty()) return null
+            return AreaRow(
+                source = dem,
+                checked = settingsStore.settings.value.maps.reliefUsed,
+                minZoom = margins.keys.min(),
+                maxZoom = margins.keys.max(),
+                margins = margins,
+            )
         }
 
         /**
@@ -548,10 +587,10 @@ class MapsViewModel
         }
 
         fun setAreaChecked(
-            sourceId: String,
+            key: String,
             checked: Boolean,
         ) = mutableArea.update { ui ->
-            val rows = ui?.rows?.map { if (it.source.id == sourceId) it.copy(checked = checked) else it }
+            val rows = ui?.rows?.map { if (it.key == key) it.copy(checked = checked) else it }
             if (ui == null || rows == ui.rows) ui else ui.copy(rows = rows!!, estimating = true)
         }
 
@@ -571,14 +610,16 @@ class MapsViewModel
             return null
         }
 
-        /** Figures of the last estimate for one map, or `null` when it has none (not checked, nothing to fetch). */
+        /** Figures of the last estimate for one row, or `null` when it has none (not checked, nothing to fetch). */
         fun rowFigures(
             ui: SaveAreaUi,
-            sourceId: String,
-        ) = (ui.estimate as? ZoneEstimate.Ready)?.perSource?.get(sourceId)
+            key: String,
+        ) = (ui.estimate as? ZoneEstimate.Ready)?.perSource?.get(key)
 
         private suspend fun recompute(input: EstimateInput) {
-            if (input.rows.isEmpty()) {
+            // Only « Altitudes (soleil, vue) » checked, with a « Zoom maximal » below its zooms: nothing to count.
+            val nothing = input.rows.all { it.isRelief && it.margins.keys.none { z -> z <= input.maxZoom } }
+            if (input.rows.isEmpty() || nothing) {
                 mutableArea.update { it?.copy(estimate = ZoneEstimate.Empty, estimating = false) }
                 return
             }
@@ -601,7 +642,7 @@ class MapsViewModel
         ) = ZoneRequest(
             id = UUID.randomUUID().toString(),
             name = name,
-            sourceIds = rows.map { it.source.id },
+            sourceIds = rows.filterNot(AreaRow::isRelief).map { it.source.id },
             minZoom = 0,
             maxZoom = maxZoom.coerceIn(0, ZoneRequest.MAX_ZOOM),
             shape = corridor?.toShape() ?: selection.toShape(),
@@ -609,8 +650,13 @@ class MapsViewModel
             // The « Altitudes » row keeps to the zooms the masks read.
             zoomLimits =
                 rows
-                    .filter { it.minZoom != it.source.minZoom || it.maxZoom != it.source.maxZoom }
+                    .filter { !it.isRelief && (it.minZoom != it.source.minZoom || it.maxZoom != it.source.maxZoom) }
                     .associate { it.source.id to ZoomLimit(it.minZoom, it.maxZoom) },
+            // « Altitudes (soleil, vue) »: the zone grown at each zoom, up to the « Zoom maximal » as every row.
+            margins =
+                rows.filter(AreaRow::isRelief).map { row ->
+                    ZoneMargin(row.key, row.source.id, row.margins.filterKeys { it <= maxZoom })
+                },
         )
 
         private data class EstimateInput(

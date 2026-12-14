@@ -17,7 +17,10 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import fr.toolmap.core.download.ZoneShape
+import fr.toolmap.core.layers.RangeLogic
+import fr.toolmap.core.maps.AreaCorner
 import fr.toolmap.data.storage.StorageManager
 import fr.toolmap.data.tiles.MbTilesStore
 import fr.toolmap.data.tiles.StoredTile
@@ -40,6 +43,7 @@ import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowStatFs
 import java.io.File
 import java.io.FileOutputStream
+import kotlin.test.assertTrue
 
 /**
  * PNG renders of « Téléchargements et stockage » (P29.7, « Poids »): the sheet of the zone (folded and unfolded), the
@@ -67,6 +71,18 @@ class OfflineRenderTest {
 
     @Test
     fun zoneUnfoldedDay() = renderZone(night = false, "zone-unfolded-day", unfold = true)
+
+    /** P41.4.6, image 28 (question 10 a): « Altitudes (soleil, vue) » under « Altitudes (pour IGN Pentes (montagne)) ». */
+    @Test
+    fun zoneReliefUnfolded() = renderRelief("zone-relief-unfolded", unfold = true)
+
+    /** P41.4.6, image 30 (question 11 a): folded, the summary names the elevation tiles and their weight. */
+    @Test
+    fun zoneReliefFolded() = renderRelief("zone-relief-folded", unfold = false)
+
+    /** P41.4.6, image 32: four maps, the last name cut, « 4 sur 4 » and the mention whole. */
+    @Test
+    fun zoneReliefCut() = renderRelief("zone-relief-cut", unfold = false, under = listOf("ign-ortho", "osm"))
 
     @Test
     fun downloadsDay() = renderDownloads(night = false, "downloads-day")
@@ -128,6 +144,71 @@ class OfflineRenderTest {
         save(out, name)
     }
 
+    private fun renderRelief(
+        name: String,
+        unfold: Boolean,
+        under: List<String> = emptyList(),
+    ) {
+        val out = folder()
+        val fixture = MapsPanelFixture(builtin = true)
+        closing += { fixture.close() }
+        ShadowStatFs.registerStats(RuntimeEnvironment.getApplication().filesDir, 1_250_000, 1_220_000, 1_220_000)
+        // The maps of images 26 to 32: IGN Pentes (montagne) above 1500 m over OpenTopoMap, « Soleil et vue » used.
+        val vm = fixture.vm
+        for (layer in vm.state.value.stack.topToBottom()) vm.removeLayer(layer.id)
+        for (id in under) vm.addLayer(id)
+        vm.addLayer("opentopomap")
+        vm.addLayer("ign-pentes")
+        val slopes = vm.state.value.stack.topToBottom().first { it.sourceId == "ign-pentes" }
+        vm.setElevationRange(slopes.id, SLOPES_FROM, null, RangeLogic.AND)
+        fixture.settings.update { it.copy(maps = it.maps.copy(reliefUsed = true)) }
+        // The zone of the renders of the session « sortie » (10 x 10 km, tools/relief/zone_tiles.py).
+        fixture.maps.openSaveArea(ZoneShape.Rectangle(6.70, 45.80, 7.10, 46.10), 13, vm.state.value.stack)
+        fixture.maps.dragCorner(AreaCorner.NORTH_WEST, 45.999432, 6.826288)
+        fixture.maps.dragCorner(AreaCorner.SOUTH_EAST, 45.909449, 6.955427)
+        fixture.maps.setAreaMaxZoom(15)
+        rule.setContent {
+            Themed(false) {
+                Box(Modifier.fillMaxSize().background(MAP)) {
+                    val area by fixture.maps.area.collectAsState()
+                    area?.let { ui ->
+                        SaveAreaPanel(
+                            ui = ui,
+                            currentTileZoom = 13.3,
+                            maps = fixture.maps,
+                            onSave = {},
+                            onClose = {},
+                            onHelp = {},
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                        )
+                    }
+                }
+            }
+        }
+        val end = System.currentTimeMillis() + TIMEOUT_MS
+        while (fixture.maps.area.value?.estimating != false || fixture.maps.storageFigures.value == null) {
+            check(System.currentTimeMillis() < end) { "Timed out waiting for the estimate" }
+            rule.waitForIdle()
+            Thread.sleep(POLL_MS)
+        }
+        val ui = checkNotNull(fixture.maps.area.value)
+        assertTrue(ui.rows.single { it.isRelief }.checked)
+        if (unfold) {
+            rule.onNodeWithText("Cartes").performClick()
+            rule.waitForIdle()
+            rule.onNodeWithText("Altitudes (soleil, vue)").performScrollTo()
+        } else {
+            // The mention is whole, whatever the names cut before it.
+            rule.onNodeWithText("altitudes", substring = true).assertExists()
+            rule.onNodeWithText(
+                if (under.isEmpty()) "2\u00A0sur\u00A02" else "4\u00A0sur\u00A04",
+                substring = true,
+            ).assertExists()
+        }
+        rule.waitForIdle()
+        save(out, name)
+    }
+
     private fun renderDownloads(
         night: Boolean,
         name: String,
@@ -184,6 +265,7 @@ class OfflineRenderTest {
 private val MAP = Color(0xFFE4EBCF)
 private const val TIMEOUT_MS = 10_000L
 private const val POLL_MS = 50L
+private const val SLOPES_FROM = 1500
 private const val TILE_BYTES = 20_000
 
 @Composable

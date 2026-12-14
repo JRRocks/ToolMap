@@ -104,7 +104,8 @@ class SaveAreaPanelTest {
     @Test
     fun `the maps are one line that unfolds their rows, in words and with the ends of the strips`() {
         open()
-        rule.onNodeWithText("3 sur 3", substring = true).assertExists()
+        // The count is one block (no line break inside): « 3 sur 3 » with no-break spaces (P41.4.6).
+        rule.onNodeWithText("3\u00A0sur\u00A03", substring = true).assertExists()
         rule.onAllNodesWithText("Zooms 1 à", substring = true).assertCountEquals(0)
         rule.onNodeWithText("Cartes").performClick()
         rule.onNodeWithText("Zooms 1 à 15 (sur 18)", substring = true).assertExists()
@@ -112,7 +113,7 @@ class SaveAreaPanelTest {
         // The third row is below the fold of the list: scrolled to, as a finger would.
         rule.onNodeWithText("IGN Cartes").performScrollTo().performClick()
         await { fixture.maps.area.value?.estimating == false }
-        rule.onNodeWithText("2 sur 3", substring = true).assertExists()
+        rule.onNodeWithText("2\u00A0sur\u00A03", substring = true).assertExists()
         rule.onNodeWithText("Non cochée").assertExists()
     }
 }
