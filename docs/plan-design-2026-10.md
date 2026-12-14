@@ -32,6 +32,7 @@
 - Pas de surtitre au-dessus d'un titre : l'information passe dans la ligne sous le titre.
 - Listes groupées pour des éléments de même type ; cibles de 48 dp (64 en mode gants) ; texte en sp ; contraste AA vérifié en clair et en sombre.
 - Icônes Material d'un seul style ; jamais d'emoji ni de lettres à la place d'une icône.
+- Demande de l'utilisateur, 2026-12-14 : aucun panneau ni feuille ne s'ouvre sous la barre des quatre menus (Menu, Cartes, Traces, Position) ; la barre reste collée en bas de l'écran et tout panneau s'ouvre au-dessus d'elle. Ses mots : « Plusieur onglet passe sous la barre des 4 menu. À proscrire totalement, c'est visuellement dérangeant. Remet tout onglet au dessus des menus. Sauf cas particulier à me re-montrer ». Un cas particulier lui est d'abord montré en aperçu.
 
 ## 4. Étapes
 

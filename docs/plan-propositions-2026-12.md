@@ -669,6 +669,13 @@ Réponses de l'utilisateur, mot pour mot :
 
 Toutes sont la recommandation, sauf Pente 23 (c) et Pente 25 (b). Transmises mot pour mot le 14/12 aux sessions de la pente, des couches, des photos des waypoints, de la sortie et de la mise à jour.
 
+### 3.12 Règle de l'interface pendant l'essai (14/12/2026)
+
+Sur une capture de son téléphone (version d'essai 0.4.1201 : le panneau « Légende » s'ouvre en bas de l'écran et la barre des quatre menus remonte au-dessus de lui), l'utilisateur, mot pour mot : « Plusieur onglet passe sous la barre des 4 menu. À proscrire totalement, c'est visuellement dérangeant. Remet tout onglet au dessus des menus. Sauf cas particulier à me re-montrer ».
+
+- Règle ajoutée aux règles communes de l'interface (`docs/plan-design-2026-10.md` § 3). Elle prime sur les aperçus validés plus anciens qui plaçaient un panneau sous la barre (couches, aperçu 04 « Réseau affiché »).
+- Confiée le 14/12 à la session « P41 · Version d'essai pour le téléphone » : relevé des panneaux concernés, changement de la mise en page commune, aperçus des seuls cas particuliers (à montrer à l'utilisateur avant tout code).
+
 ## 4. Après la conception
 
 - Demande de l'utilisateur, 2026-12-14 : « Me coder des versions testable sur mon propre téléphone, même si des questions/changement sont à venir ». Une session cloud d'intégration (« P41 · Version d'essai pour le téléphone ») réunit dans sa propre branche le dernier commit vert des neuf branches P41, versions 0.4.1200 et suivantes, marqueur `.conception-privee` gardé ; son APK de debug (clé de publication, `fr.toolmap`) s'installe par-dessus la version publique, données gardées. Le Master le passe sur l'émulateur, le copie dans le dossier Drive « APK debug » et le refait à la demande (« Refais la version d'essai »).

@@ -20,6 +20,26 @@
 
 ---
 
+## 2026-12-14 — P41, suite 26 : essais de la soirée, panneaux au-dessus de la barre des menus (Claude, session maître sur le poste)
+
+**Objectif** : passer sur l'émulateur les corrections annoncées prêtes, relayer les défauts, appliquer la nouvelle règle de l'utilisateur sur les panneaux.
+
+**Règle de l'utilisateur** (capture de son téléphone, version d'essai) : « Plusieur onglet passe sous la barre des 4 menu. À proscrire totalement, c'est visuellement dérangeant. Remet tout onglet au dessus des menus. Sauf cas particulier à me re-montrer ». Notée dans `docs/plan-design-2026-10.md` § 3 et `docs/plan-propositions-2026-12.md` § 3.12 ; confiée à la session de la version d'essai (relevé, mise en page commune, aperçus des cas particuliers).
+
+**Essais sur l'émulateur** (ToolMap_Essai, `-gpu host`, sans fenêtre ; `adb devices` vide après chaque essai) :
+- Sortie `4c05423c` (0.4.716) : les cinq points conformes (« trop tard » à la transition « vers 16:06, après 16:05 », note sans altitudes nommée, titres inchangés, non-régression, smoke.sh). Trouvés : la petite courbe de la feuille disait encore 16:05 ; après une coupure du GPS d'environ 9 min, l'heure de demi-tour ne comptait que le chemin d'après la coupure (185 m pour environ 301 m, « trop tard » environ 2 min 20 trop tard ; « Retour au départ » juste, 309 m). Corrigés par la sortie dans `91622a8c` (0.4.717, tout l'enregistrement depuis le départ ; trois tests) ; la remise à zéro de la pastille après une coupure existe dans la 0.4.292 (réglage « Réinitialiser les statistiques du segment », repris d'AlpineQuest) : question posée à l'utilisateur (« Enregistrement 1 »).
+- Couverture `735bf084` (0.4.529) : bouton de l'opérateur noir en demi-gras, bord net, 32 dp, conformes ; libellé passé à environ 16 sp (aperçu 14 sp), bord #506169 (aperçu #8F9A9E), lignes du menu à 14 sp (aperçu 16 sp, déjà en 0.4.528) : renvoyés, corrigés dans `2b035efa`.
+- Pente `fd589a10` (0.4.441) : essai interrompu, la mémoire du poste a dépassé 90 % (un programme de l'utilisateur ouvert pendant l'essai) ; émulateur arrêté proprement, repris quand la mémoire est redescendue (44 %).
+- Garde de mémoire du poste : elle a coupé la commande du haut (code 99) mais laissé `smoke.sh` tourner seul environ 3 min (arrêté par son numéro de processus) ; à corriger dans la Library, non touchée.
+
+**Version d'essai** : 0.4.1203 (`e62db371`, run 669 vert) : enveloppes des sélecteurs de date et d'heure de l'interface (`7288c5b7`, garde étendue), calendrier de « Saison du calque » et quatre boutons pleins en rouge la nuit. 0.4.1204 demandée (« Refais la version d'essai ») avec la pente `fd589a10` et la couverture `735bf084`. Non copiées dans le Drive avant leur essai sur l'émulateur.
+
+**8e page de choix** : 12 questions (ajoutées depuis la suite 25 : « Demi-tour 25 », titres de la frise quand on part de nuit, variantes de la sortie ; « Enregistrement 1 », compteur après une coupure du GPS).
+
+**Versions** : rien de publié ; la dernière version publique reste 0.4.292.
+
+**Prochaine étape recommandée** : lire l'essai de la pente et de la sortie (coupure du GPS) ; essayer la couverture `2b035efa` et la version d'essai 0.4.1204, puis celle qui met les panneaux au-dessus de la barre, et la copier dans le Drive ; montrer à l'utilisateur les cas particuliers des panneaux.
+
 ## 2026-12-14 — P41, suite 25 : version d'essai 0.4.1201 sur le téléphone, essais sur l'émulateur, 8e page de choix (Claude, session maître sur le poste)
 
 **Objectif** : mettre la version d'essai entre les mains de l'utilisateur, passer sur l'émulateur chaque étape annoncée prête et renvoyer les défauts à leurs sessions.
