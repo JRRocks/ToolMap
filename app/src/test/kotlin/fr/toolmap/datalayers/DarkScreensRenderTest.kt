@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import fr.toolmap.core.datalayer.DataParams
 import fr.toolmap.core.datalayer.DataSet
+import fr.toolmap.core.datalayer.LegendKind
 import fr.toolmap.core.datalayer.LegendSection
 import fr.toolmap.core.datalayer.LonLatBox
 import fr.toolmap.core.datalayer.NetworkParams
@@ -96,8 +97,8 @@ class DarkScreensRenderTest {
             LegendPanel(
                 sections =
                     listOf(
-                        LegendSection("reseau", DataSet.NETWORK, DataParams.EMPTY),
-                        LegendSection("quietude", DataSet.QUIET_ZONES, DataParams.EMPTY),
+                        LegendSection("reseau", LegendKind.NETWORK, DataParams.EMPTY),
+                        LegendSection("quietude", LegendKind.QUIET_ZONES, DataParams.EMPTY),
                     ),
                 favoriteName = null,
                 facts =

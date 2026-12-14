@@ -20,8 +20,10 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import fr.toolmap.core.settings.AppSettings
 import fr.toolmap.core.tutorial.WelcomeCountry
+import fr.toolmap.data.avalanche.BraClient
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.map.GuidePanel
+import fr.toolmap.settings.FakePressureSource
 import fr.toolmap.settings.SettingsCategory
 import fr.toolmap.settings.SettingsScreen
 import fr.toolmap.settings.SettingsViewModel
@@ -30,6 +32,7 @@ import fr.toolmap.ui.Formats
 import fr.toolmap.ui.LocalAppSettings
 import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.theme.ToolMapTheme
+import okhttp3.OkHttpClient
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
@@ -85,7 +88,14 @@ class DarkLargeRenderTest {
         name: String,
         category: SettingsCategory,
     ) {
-        val vm = SettingsViewModel(SettingsStore(File.createTempFile("settings", ".json").apply { delete() }))
+        // The settings with what the other functions of P41 gave them (bulletins of the slope, the barometer): the
+        // version for the phone joins them all (P41, version d'essai).
+        val vm =
+            SettingsViewModel(
+                SettingsStore(File.createTempFile("settings", ".json").apply { delete() }),
+                BraClient(OkHttpClient()),
+                FakePressureSource(available = true),
+            )
         // The night on, so that the settings of the red show.
         vm.update { it.copy(maps = it.maps.copy(nightMode = true)) }
         vm.category = category
