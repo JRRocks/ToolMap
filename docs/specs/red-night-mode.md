@@ -92,6 +92,34 @@ contenu de chaque fenêtre ; elle trouve la vue racine de sa fenêtre (`LocalVie
 `DialogWindowProvider`) et lui pose ou retire la couche filtrée. Un test vérifie que chaque enveloppe l'appelle, un autre,
 du même genre que `SilentFailureTest`, qu'aucun `ModalBottomSheet`, `Dialog` ou `Popup` n'est appelé hors des enveloppes.
 
+### 3.3.1 Les enveloppes, à garder stables (2026-12-14)
+
+Toute fenêtre et tout bouton plein d'une fonction, de cette branche comme des autres, passe par ces enveloppes de
+`fr.toolmap.ui.theme` ; elles gardent la signature de Material ou de Compose, si bien qu'un écran s'y branche en ne
+changeant que ses imports. À la réunion des branches P41 (version d'essai 0.4.1200), 13 feuilles, dialogues et menus
+d'autres branches y ont été passés : leurs noms et leur usage ne changent pas sans un nouvel ADR.
+
+| Enveloppe | Fichier | Remplace | Ce qu'elle fait dans le rouge |
+|---|---|---|---|
+| `ModalBottomSheet` | `ui/theme/Windows.kt` | `androidx.compose.material3.ModalBottomSheet` | filtre sur la fenêtre de la feuille |
+| `Dialog` | `ui/theme/Windows.kt` | `androidx.compose.ui.window.Dialog` | filtre sur la fenêtre du dialogue |
+| `Popup` | `ui/theme/Windows.kt` | `androidx.compose.ui.window.Popup` | filtre sur la fenêtre de la bulle |
+| `AlertDialog` | `ui/theme/Controls.kt` | `androidx.compose.material3.AlertDialog` | filtre sur la fenêtre ; fond `toolMap.popup`, coins du thème |
+| `DropdownMenu` | `ui/theme/Controls.kt` | `androidx.compose.material3.DropdownMenu` | filtre sur la fenêtre du menu ; style « Crête » |
+| `Button` | `ui/theme/Controls.kt` | `androidx.compose.material3.Button` | coins de 12 dp ; dans le rouge, fond #0B1A20, texte blanc, contour de 1,5 dp (réponse 7 b) |
+| `PillButton` | `ui/theme/Controls.kt` | `androidx.compose.material3.Button`, quand la forme ronde de Material doit rester | comme `Button`, forme de Material (bulle du tuto, écrans « Opération ») |
+
+Briques, pour une fenêtre d'un autre genre : `LocalRedNight` (vrai pendant le rouge, fourni par `ToolMapTheme`),
+`RedNightWindow()` (à appeler une fois dans le contenu de la fenêtre : il pose ou retire le filtre sur sa vue racine)
+et `RedNightFilter.apply(vue, allumé)` (pour une vue Android). `OutlinedButton`, `FilledTonalButton`, `TextButton` et
+`Switch` de `ui/theme` n'ont rien de propre au rouge : sous le filtre, ils restent lisibles sans couleurs à part.
+
+**Vérification** : `RedNightWindowsTest` (`:app`, dans `./gradlew check`) refuse, hors de `ui/theme`, tout import ou
+appel complet de `ModalBottomSheet`, `AlertDialog`, `BasicAlertDialog`, `DropdownMenu`, `Button`, `DatePickerDialog`,
+`TimePickerDialog` et `TooltipBox` de Material, et de `Dialog` et `Popup` de Compose ; il vérifie aussi que chaque
+enveloppe de fenêtre appelle `RedNightWindow()` et que `Button` lit `LocalRedNight`. Une réunion de branches qui
+apporte une fenêtre hors des enveloppes échoue donc à `check`, avec le fichier et la ligne.
+
 ### 3.4 Ce qui reste hors du rouge (limites)
 
 Ce que le système dessine hors des fenêtres de ToolMap : la barre d'état (heure, icônes), la barre de navigation, le

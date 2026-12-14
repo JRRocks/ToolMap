@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-14 — Session code P41 interface (6) — [P41.16] Enveloppes du mode nuit rouge documentées et gardées par un test ; lignes « Nouveautés »
+- **Branche / commit** : `claude/amazing-wright-zbaqpk` (suite des entrées précédentes) ; `.conception-privee` gardé.
+- **Objectif** : demande de la session maître après la version d'essai 0.4.1200 (réunion des neuf branches P41) : 13 fenêtres d'autres branches échappaient au rouge ; garder les enveloppes stables et documentées, et donner les lignes « Nouveautés » de cette branche.
+- **Agent** : Claude (session cloud de codage lancée par la session maître).
+- **Copies** : 0.4.1005 et suivantes sur la branche de session, seule copie en avance.
+- **Réalisé** : `docs/specs/red-night-mode.md` § 3.3.1 (les sept enveloppes, leur fichier, ce qu'elles remplacent et font dans le rouge, les briques `LocalRedNight`, `RedNightWindow()`, `RedNightFilter`) ; `RedNightWindowsTest` (`:app`), promis par le § 3.3 et jamais écrit : refuse toute fenêtre ou tout bouton plein de Material ou de Compose hors de `ui/theme`, et vérifie que chaque enveloppe pose le filtre (essayé avec une fenêtre ajoutée exprès : le test échoue et donne le fichier et la ligne) ; lignes « Nouveautés » au rapport (§ 30), sans créer `nouveautes.md`.
+- **Décisions (ADR)** : aucune (les enveloppes suivent le § 3.3 de la spécification).
+- **Tests / vérifications** : voir le rapport (`docs/previews/p41-interface/rapport.md`, § 30).
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : la version d'essai reprend `RedNightWindowsTest` à la prochaine réunion des branches.
+
+---
+
 ## 2026-12-14 — Session code P41 interface (5) — [P41.16] Boutons pleins du mode nuit rouge : fond presque noir, texte blanc, contour
 - **Branche / commit** : `claude/amazing-wright-zbaqpk` (suite des entrées précédentes) ; `.conception-privee` gardé.
 - **Objectif** : dans le mode nuit rouge, des boutons pleins lisibles (contraste 3,0 : 1 relevé à l'essai).
