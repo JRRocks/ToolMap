@@ -89,6 +89,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -261,15 +262,29 @@ fun Themed(
     night: Boolean,
     content: @Composable () -> Unit,
 ) {
-    ToolMapTheme(darkTheme = night) {
+    // A check of the dark theme and of a larger text (asked by the master session, 2026-12-14): a file `theme.txt` in
+    // the folder of the renders, « dark 1.3 », renders every screen dark with the text 1.3 times larger.
+    val forced = renderTheme()
+    ToolMapTheme(darkTheme = night || forced.first) {
+        val density = LocalDensity.current
         // As inside the Scaffold or Surface of a screen of the app: text without a colour of its own takes the colour
         // of the theme, not the black of Compose (dark text on the dark pages otherwise).
         CompositionLocalProvider(
             LocalFormats provides Formats(),
             LocalContentColor provides MaterialTheme.colorScheme.onSurface,
+            LocalDensity provides Density(density.density, density.fontScale * forced.second),
             content = content,
         )
     }
+}
+
+/** The theme forced by `theme.txt` in the folder of the renders: dark or not, and the scale of the text. */
+private fun renderTheme(): Pair<Boolean, Float> {
+    val folder = System.getProperty("toolmap.renders").orEmpty()
+    val file = File(folder, "theme.txt")
+    if (folder.isEmpty() || !file.exists()) return false to 1f
+    val words = file.readText().trim().split(" ")
+    return (words.firstOrNull() == "dark") to (words.getOrNull(1)?.toFloatOrNull() ?: 1f)
 }
 
 /** A picture read from the folder of the renders (the maps of tools/sortie/scenes.py). */

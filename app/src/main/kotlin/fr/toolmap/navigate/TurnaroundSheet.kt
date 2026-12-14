@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -241,6 +240,7 @@ private fun paceDetail(pace: PaceModel): String {
  * The time line of the sheet: now, the two ways back (turning at the time, or by the objective), the time after the
  * limit and the night (from the end of the civil dusk), named by the key under the axis.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TurnChart(
     state: TurnaroundState,
@@ -357,10 +357,10 @@ private fun TurnChart(
                 }
             }
         }
-        Row(
+        // A key goes whole to the next line when the text is large, never its words away from its square.
+        FlowRow(
             Modifier.padding(top = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             val keys =
                 listOfNotNull(
@@ -368,15 +368,19 @@ private fun TurnChart(
                     night?.let { nightColor to stringResource(R.string.turn_chart_night, texts.time(it)) },
                 )
             for ((color, text) in keys) {
-                Box(
-                    Modifier
-                        .size(12.dp)
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(color)
-                        .border(1.dp, scheme.outline.copy(alpha = 0.5f), RoundedCornerShape(3.dp)),
-                )
-                Text(text, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
-                Spacer(Modifier.width(6.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Box(
+                        Modifier
+                            .size(12.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(color)
+                            .border(1.dp, scheme.outline.copy(alpha = 0.5f), RoundedCornerShape(3.dp)),
+                    )
+                    Text(text, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
+                }
             }
         }
     }

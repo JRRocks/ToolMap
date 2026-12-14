@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-14 — Session code p41-sortie — [P41.6.7] Thème sombre et grand texte : la légende de la courbe passe entière à la ligne
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : à la demande de la session maître, relire chaque écran de la sortie en thème sombre avec un texte 1,3 fois plus grand (fonds clairs écrits en dur, textes coupés, contrastes sous AA) et corriger ce qui est illisible ou coupé sans s'écarter des aperçus validés.
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.717 (91622a8c, rapport dfaa0620) ; pas de Drive ni de poste local.
+- **Réalisé** : rendus de 27 écrans en sombre à 1,3 (fichier `theme.txt` du dossier des rendus, lu par `Themed` dans les tests ; les rendus des Réglages passent aussi par `Themed`). Aucun fond clair écrit en dur : toutes les couleurs propres à la sortie ont leur variante sombre. Un seul défaut : sous la courbe de la feuille « Heure de demi-tour », « nuit (17:22) » se coupait sur deux lignes à côté de sa pastille ; la légende passe maintenant entière à la ligne (`FlowRow`), rendu à la taille normale identique au pixel près. Image : `docs/previews/p41-sortie/code/07s-sombre-legende.png`.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : contrastes calculés (note ambre 8,3:1, nuit de la courbe sur la feuille 10,4:1, zone après la limite 3,3:1 pour une surface sans texte) ; rendus avant / après. Build et CI : rapport § 38.
+- **Problèmes / dette technique** : les titres des lignes de la courbe, sans fond, deviennent illisibles s'ils passent sur la nuit, en clair comme en sombre : c'est la question Demi-tour 25, toujours en attente.
+- **Prochaine étape recommandée** : réponses de l'utilisateur sur la bande du retour (Demi-tour 21) et la frise de nuit (Demi-tour 25).
+
 ## 2026-12-14 — Session code p41-sortie — [P41.6.6] Après une coupure du GPS, le retour compte tout le chemin depuis le départ
 - **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
 - **Objectif** : corriger ce que la session maître a relevé sur l'émulateur avec 4c05423c (0.4.716) : après une coupure du GPS d'environ 9 min, l'heure de demi-tour et « Vers le départ » ne comptaient que le chemin d'après la coupure (retour sous-estimé) ; la petite courbe de la feuille écrivait encore « au départ 16:05 » à côté de « après 16:05 ».

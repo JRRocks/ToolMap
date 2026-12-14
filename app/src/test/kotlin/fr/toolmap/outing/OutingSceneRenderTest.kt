@@ -165,7 +165,6 @@ import fr.toolmap.ui.LocalFormats
 import fr.toolmap.ui.theme.Button
 import fr.toolmap.ui.theme.OutlinedButton
 import fr.toolmap.ui.theme.TextButton
-import fr.toolmap.ui.theme.ToolMapTheme
 import fr.toolmap.ui.theme.toolMap
 import org.json.JSONArray
 import org.json.JSONObject
@@ -634,7 +633,7 @@ class OutingSceneRenderTest {
         vm.category = SettingsCategory.ALERTS
         rule.setContent {
             val settings: AppSettings by vm.settings.collectAsState()
-            ToolMapTheme(darkTheme = false) {
+            Themed(false) {
                 CompositionLocalProvider(LocalAppSettings provides settings, LocalFormats provides Formats(settings)) {
                     Page("12:05") { SettingsScreen(vm = vm, onBack = {}, onOpenBackup = {}, onOpenMultiZoom = {}) }
                 }
@@ -652,7 +651,7 @@ class OutingSceneRenderTest {
         vm.category = SettingsCategory.ALERTS
         rule.setContent {
             val settings: AppSettings by vm.settings.collectAsState()
-            ToolMapTheme(darkTheme = false) {
+            Themed(false) {
                 CompositionLocalProvider(LocalAppSettings provides settings, LocalFormats provides Formats(settings)) {
                     Page("12:05") { SettingsScreen(vm = vm, onBack = {}, onOpenBackup = {}, onOpenMultiZoom = {}) }
                 }
@@ -709,7 +708,7 @@ class OutingSceneRenderTest {
         vm.category = SettingsCategory.PLACEMARKS
         rule.setContent {
             val settings: AppSettings by vm.settings.collectAsState()
-            ToolMapTheme(darkTheme = false) {
+            Themed(false) {
                 CompositionLocalProvider(LocalAppSettings provides settings, LocalFormats provides Formats(settings)) {
                     Page("12:05") { SettingsScreen(vm = vm, onBack = {}, onOpenBackup = {}, onOpenMultiZoom = {}) }
                 }
@@ -859,7 +858,7 @@ class OutingSceneRenderTest {
         vm.category = SettingsCategory.PLACEMARKS
         rule.setContent {
             val settings: AppSettings by vm.settings.collectAsState()
-            ToolMapTheme(darkTheme = false) {
+            Themed(false) {
                 CompositionLocalProvider(LocalAppSettings provides settings, LocalFormats provides Formats(settings)) {
                     Page("12:05") { SettingsScreen(vm = vm, onBack = {}, onOpenBackup = {}, onOpenMultiZoom = {}) }
                 }
