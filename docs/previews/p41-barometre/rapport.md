@@ -1256,7 +1256,7 @@ Quatre lignes, au format de `docs/specs/app-update.md` § 3.5 (branche `claude/e
 
 ### 22.3 Ce qui est poussé
 
-- **Le commit `[P41.3.6]`** (0.4.305) : `AndroidAlertNotifier` (étiquette et numéro), `WeatherTestTool`, `baro.sh`,
+- **Le commit `[P41.3.6]`** (6b17af4, 0.4.305) : `AndroidAlertNotifier` (étiquette et numéro), `WeatherTestTool`, `baro.sh`,
   `AndroidAlertNotifierTest`, la spec § 9.4, le journal et ce rapport.
 - **Un test instable corrigé**, sans lien avec le baromètre : `MeasureViewModelTest` a échoué au premier build
   complet, parce qu'il vérifiait que l'outil de mesure était fermé dès la route rangée, alors que `save()` range,
@@ -1264,4 +1264,11 @@ Quatre lignes, au format de `docs/specs/app-update.md` § 3.5 (branche `claude/e
 - **Tests** : `./gradlew check assembleDebug` vert, 2 541 tests, 0 échec, 105 ignorés ; 0.4.304 → 0.4.305, moteur
   natif compris ; `CI=true ./gradlew help` vert.
 
-En attente de la CI : le numéro de notification du § 22.1
+**CI** : run 49324200947 de 6b17af4, vert en 33 min : compilation, tests, puis contrôle sur émulateur (API 34) :
+ToolMap lancé (APK de release, puis de debug), ni plantage ni ANR, moteur natif aux commandes ; `baro.sh` : 17 écrans
+du baromètre, l'alerte vérifiée, aucun avertissement. Le volet d'Android montre la notification sous la nouvelle clé :
+`id=5302 tag=fr.toolmap.pressure`, canal `pressure`. « Opération, bout en bout » (run 49324200924) : vert. L'APK de
+debug 0.4.305 a été envoyé en artefact, mais un run d'une autre branche, parti pendant ce temps, l'a déjà effacé
+(chaque run efface les plus anciens) : pour l'essayer, un build de la branche à 6b17af4.
+
+Code prêt pour l'essai : le numéro de notification du § 22.1 (6b17af4)

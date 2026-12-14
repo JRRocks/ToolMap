@@ -34,9 +34,10 @@
   - Premier `./gradlew check assembleDebug` : rouge, 1 échec sur 639 tests de `:app`, `MeasureViewModelTest` (ci-dessus) ; corrigé, `MeasureViewModelTest`, `AndroidAlertNotifierTest` et `WeatherTestTool*` lancés cinq fois (`--rerun`) : verts.
   - `AndroidAlertNotifierTest` : un test de plus, la baisse et les notifications d'autres fonctions sous 5302 et 4302 (sans étiquette) ne se remplacent pas ; « Compris » ne retire que la baisse.
   - Second `./gradlew spotlessApply` seul, puis `LC_ALL=C.UTF-8 ./gradlew check assembleDebug` : **BUILD SUCCESSFUL in 4m 12s**, 2 541 tests, 105 ignorés, 0 échec (`:core` 1 428, `:data` 430, `:app` 639, `:p2p` 34, `:engine` 10) ; moteur natif compris ; 0.4.304 → **0.4.305** ; `ToolMap-debug-0.4.305.apk` (APK de debug, outil de conception, non publié). `CI=true ./gradlew help` : vert.
+  - CI de 6b17af4 (run 49324200947) : verte en 33 min ; contrôle sur émulateur (API 34) : ni plantage ni ANR, moteur natif aux commandes ; `baro.sh` : 17 écrans, l'alerte vérifiée, aucun avertissement ; la notification est dans le volet sous `id=5302 tag=fr.toolmap.pressure`. « Opération, bout en bout » (run 49324200924) : vert. L'artefact `toolmap-debug-apk` (0.4.305) a été effacé aussitôt par le run d'une autre branche.
 - **Problèmes / dette technique** :
   - Les trois émojis des lignes « Nouveautés » (⛅, 🔔, 🌡️) ne sont pas dans la liste de `WhatsNewFileTest` : vérifiés dans `emoji-test.txt` 15.1 (E0.6, E0.6, E0.7), à y ajouter quand les lignes entrent dans le fichier.
-- **Prochaine étape recommandée** : CI de cette poussée ; P41.3.8 sur un téléphone (utilisateur).
+- **Prochaine étape recommandée** : la session principale reprend 6b17af4 dans la version d'essai et y ajoute les lignes « Nouveautés » (rapport § 22.2) ; P41.3.8 sur un téléphone (utilisateur).
 
 ---
 
