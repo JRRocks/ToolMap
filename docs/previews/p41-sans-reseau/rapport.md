@@ -1380,3 +1380,23 @@ verte (run 49276917353) : l'interrupteur reste éteint, la ligne d'aide s'affich
 code de l'application n'a changé.
 
 Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (0ff400d)
+
+## 28. Nouveautés (2026-12-14)
+
+Lignes pour `app/src/main/assets/nouveautes.md` (format de `docs/specs/app-update.md` § 3.5 de la branche
+`claude/eager-fermi-sh7zkz`), à réunir avec celles des autres branches ; fichier non créé sur cette branche :
+
+```markdown
+- 📤 Envoyez votre position par SMS depuis la boîte des coordonnées
+- 📍 Une position reçue par SMS, lien ou texte collé s'ouvre sur la carte
+- 👥 L'alerte au groupe part aussi par SMS, à activer dans les réglages
+- 👥 Le partage vous dit quand le serveur ne répond plus
+```
+
+Quatre lignes, 51 à 68 caractères. 📤 : « Partager ma position » n'est pas le partage de groupe (👥), c'est un envoi ; 📍 : une
+position (points). Hors de ces lignes, faute de place : les Plus Codes lus dans un texte ou en recherche, la carte
+« Ouvrir ces liens directement dans ToolMap ».
+
+`docs/specs/ui-index.md`, ligne G12 : la rangée d'icônes du point central est « Copier · Ouvrir avec ».
+
+Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (0ff400d)
