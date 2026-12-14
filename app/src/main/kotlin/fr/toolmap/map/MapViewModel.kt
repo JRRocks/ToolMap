@@ -47,6 +47,7 @@ import fr.toolmap.data.tiles.OfflineMode
 import fr.toolmap.data.tiles.TileStats
 import fr.toolmap.data.workspaces.WorkspaceStore
 import fr.toolmap.datalayers.NetworkFacts
+import fr.toolmap.datalayers.NetworkWork
 import fr.toolmap.download.PendingZone
 import fr.toolmap.photos.PhotoFix
 import fr.toolmap.record.GnssSatellites
@@ -97,6 +98,8 @@ class MapViewModel
         private val antennas: AntennaFiles,
         private val networkLevels: NetworkLevelStore,
         private val arcep: ArcepFiles,
+        /** « Calculer ici » and « Télécharger » of the mobile network layer (P41.12.6). */
+        val networkWork: NetworkWork,
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(store.load().withoutRetiredMaps())
         val state: StateFlow<WorkState> = mutableState.asStateFlow()

@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import fr.toolmap.core.relief.Horizon
 import fr.toolmap.core.relief.ReliefGrid
 import fr.toolmap.data.tiles.BitmapElevationMasker
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -70,5 +71,33 @@ class DemReliefSamplerTest {
         // The same tile, asked again by a request still shown, is loaded: nothing of the cancelled one was kept.
         val again = DemReliefSampler(masker) { _, _, _ -> flat }
         assertNotNull(again.tile(13, 4252, 2930))
+    }
+
+    @Test
+    fun aComputationOnDemandKeepsNoElevation() {
+        // « Calculer ici » (P41.12.6): a stored tile is read in the store, any other is asked as a zone download does,
+        // so that the interceptor hands it to a sink instead of writing it (« effacées après le calcul »).
+        val tags = ArrayList<Any?>()
+        val client =
+            okhttp3.OkHttpClient
+                .Builder()
+                .addInterceptor { chain ->
+                    tags += chain.request().tag(fr.toolmap.data.tiles.BulkFetch::class.java)
+                    okhttp3.Response
+                        .Builder()
+                        .request(chain.request())
+                        .protocol(okhttp3.Protocol.HTTP_1_1)
+                        .code(200)
+                        .message("OK")
+                        .body(flat.toResponseBody())
+                        .build()
+                }.build()
+        val stored = fr.toolmap.data.tiles.TileKey("terrarium", 11, 1063, 730)
+        val fetch = DemReliefSampler.transientFetcher(client, stored = { if (it == stored) flat else null })
+        assertNotNull(fetch(11, 1063, 730))
+        assertTrue(tags.isEmpty(), "a stored tile is not asked")
+        assertNotNull(fetch(11, 1064, 730))
+        assertEquals(1, tags.size)
+        assertNotNull(tags.single())
     }
 }

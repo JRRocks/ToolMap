@@ -127,10 +127,16 @@ internal fun LayerSheet(
     minSlopeLine: MinSlopeLine? = null,
     /** « Selon le bulletin », on the sheet of IGN Pentes while the bulletins are on (P41.1.8.3). */
     onBulletinOpacity: ((Boolean) -> Unit)? = null,
+    /** A card under the state of the layer (« Réseau pas encore calculé ici », aperçu 04-fiche-reseau-calculer-ici). */
+    notice: (@Composable () -> Unit)? = null,
 ) {
     val rest = Modifier.alpha(fade.shown)
     StateBlock(layer, name, thumbnails, currentZoom, onVisible, rest)
     HorizontalDivider(rest, color = MaterialTheme.colorScheme.outlineVariant)
+    if (notice != null) {
+        Box(rest.padding(horizontal = 12.dp, vertical = 8.dp)) { notice() }
+        HorizontalDivider(rest, color = MaterialTheme.colorScheme.outlineVariant)
+    }
     if (riskLine != null) {
         Column(rest) {
             MenuRow(

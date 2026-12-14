@@ -17,6 +17,19 @@ l'itinéraire et les membres du groupe sont inventés. Sous chaque image, en ita
 données. Spec : `docs/specs/calques-donnees.md` ; sources, mesures et tâches : `rapport.md` (§ 15 à § 19 pour la
 reprise du 2026-12-09, § 20 pour celle du 2026-12-12).
 
+## Votre réponse du 2026-12-14 (question 28, fiche d'une antenne)
+
+Transmise mot pour mot par la session principale : « Couches 28. fiche d'une antenne : trois écarts : a, garder les
+trois ».
+
+| Écart (rapport § 21.14) | Ce qui en est fait |
+|---|---|
+| « Aller vers ce point » en pilule, comme la fiche d'un waypoint | Gardé tel que codé (`f13a8a14`) |
+| Icône d'antenne du panneau « Réseau affiché » dans le disque | Gardé tel que codé |
+| « Alerte de proximité » qui enregistre l'antenne comme waypoint une fois le rayon confirmé | Gardé tel que codé |
+
+La question de la couleur de la barre des mois (rapport § 21.17) attend la prochaine page de choix.
+
 ## Vos réponses du 2026-12-14 (questions 22 à 27, planche `img/questions-textes-itineraire.png`)
 
 Transmises mot pour mot par la session principale :

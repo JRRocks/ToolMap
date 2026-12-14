@@ -86,4 +86,14 @@ class CoverageScanTest {
         assertNull(CoverageScan.decode(0))
         assertEquals(NetworkParams.Operator.entries.size * 2, CoverageLayers.COUNT)
     }
+
+    @Test
+    fun reliefOfAScreenAtChamonix() {
+        // The frame of aperçu 10 (0,96 × 1,05 km): one tile of zoom 12, 36 of zoom 11 for the 30 km (spec § 4.4).
+        val box = fr.toolmap.core.datalayer.LonLatBox(6.8632, 45.9190, 6.8756, 45.9284)
+        val tiles = CoverageScan.reliefTiles(box)
+        assertTrue(tiles in 30..42, "tiles: $tiles")
+        val bytes = tiles * CoverageScan.RELIEF_TILE_BYTES
+        assertTrue(bytes in 4_240_000L..6_360_000L, "bytes: $bytes")
+    }
 }

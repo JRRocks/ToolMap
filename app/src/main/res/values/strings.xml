@@ -3229,6 +3229,14 @@
   <string name="network_arcep_none">aucune</string>
   <string name="network_not_computed">Pas encore calculé ici</string>
   <string name="network_no_arcep">Pas de carte de l\'ARCEP ici</string>
+  <string name="network_compute_title">Réseau pas encore calculé ici</string>
+  <string name="network_compute_text">Altitudes de l\'écran et de 30 km autour : ≈ %1$s, effacées après le calcul.</string>
+  <string name="network_compute_action">Calculer ici</string>
+  <plurals name="network_arcep_download_text">
+    <item quantity="one">Elle s\'enregistre avec les zones hors ligne ; pour cet écran : %1$d tuile, ≈ %2$s.</item>
+    <item quantity="other">Elle s\'enregistre avec les zones hors ligne ; pour cet écran : %1$d tuiles, ≈ %2$s.</item>
+  </plurals>
+  <string name="network_arcep_download_action">Télécharger</string>
   <string name="network_source_calculated">Calculé ici d\'après les antennes de l\'ANFR (fichier du %1$s) et le relief : une estimation, pas une mesure.</string>
   <string name="network_source_arcep">Carte de l\'ARCEP du %1$s (Mon Réseau Mobile), simulée par les opérateurs.</string>
   <string name="network_settings_title">Réseau affiché</string>

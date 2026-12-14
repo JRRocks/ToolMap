@@ -1897,3 +1897,139 @@ libellé est noir et en demi-gras (avant : gris, graisse normale) et le bord est
 « Opérateur ».
 
 Code prêt pour l'essai : P41.12.5 (bouton de l'opérateur) (`735bf084`)
+
+### 21.16 — 2026-12-14 : tailles du bouton et du menu de l'opérateur (essai de `735bf084`)
+
+**Ce qui marche** : comme les aperçus 04-reseau-affiche et 04-reseau-operateur, rien d'autre ne change :
+- le libellé du bouton de l'opérateur est à 14 sp en graisse 500 ;
+- son bord est #8F9A9E ;
+- les lignes du menu des opérateurs sont à 16 sp.
+
+**« Tous les réseaux » en tête du menu sans carte SIM française** : c'est voulu. Le menu commence toujours par
+l'opérateur de la carte SIM. Sans carte SIM française, cet opérateur est « Tous les réseaux » (choix 3 a), qui passe
+donc en tête au lieu de la fin.
+
+**Comment c'est vérifié** : `NetworkSettingsPanelTest`, rendus `img/code-04-reseau-affiche.png` et
+`img/code-04-reseau-operateur.png` refaits, `./gradlew check assembleDebug` vert, CI verte, émulateur compris
+(`2b035efa`, run 49374133077).
+
+Code prêt pour l'essai : P41.12.5 (tailles du bouton et du menu de l'opérateur) (`2b035efa`)
+
+### 21.17 — 2026-12-14 : thème sombre et texte à 130 %
+
+**Écrans vérifiés**, en thème sombre et à 130 % (`DarkScreensRenderTest`, rendus `img/sombre-*.png`) :
+- panneau « Réseau affiché » et menu de l'opérateur ;
+- « Légende » (réseau et zones de quiétude) ;
+- fiche d'une antenne et fiche d'une zone ;
+- « Zones affichées » ;
+- les trois encarts de l'itinéraire (traverse, évite, réserve en plus) ;
+- ligne « Données » d'« Enregistrer une zone ».
+
+L'alerte d'entrée dans une zone passe par le bandeau commun des alertes (`FollowHud`), qui prend les couleurs du thème :
+aucun code de cette branche n'y écrit une couleur.
+
+**Constats** :
+- aucun fond clair écrit en dur sous un texte qui suit le thème, ni l'inverse ;
+- les encarts de l'itinéraire prennent les couleurs sombres des alertes (sable sombre, texte ambre clair) ;
+- les fiches prennent la couleur de la feuille du bas.
+
+**Corrigé** : à 130 %, le segment « Carte ARCEP » du mode était coupé (« Carte AR… »). Le libellé d'un segment passe
+maintenant sur deux lignes, et les trois segments gardent la même hauteur (`img/sombre-04-reseau-affiche.png`). À la
+taille normale, rien ne change.
+
+**À choisir par l'utilisateur** (sans code) : dans la fiche d'une zone, les lettres blanches de la barre des mois
+sur le vert #43A047 de l'aperçu 08 validé font 3,3 : 1, sous AA (4,5 : 1). C'est le cas dans les deux thèmes. La page
+`sombre/mois-variantes.html` (`img/sombre-mois-variantes.png`) montre l'état actuel et deux variantes :
+- **A** : aujourd'hui, #43A047 et lettres blanches, 3,3 : 1 ;
+- **B** : vert foncé #2E7D32, celui du bord des zones sur la carte, et lettres blanches, 5,1 : 1 ;
+- **C** : même vert, lettres vert très foncé #0B2E0E, 4,5 : 1.
+
+Recommandation : B. Le disque vert de la fiche et la légende restent comme ils sont : une icône demande 3 : 1, et le
+blanc sur #43A047 l'atteint.
+
+**À noter** : le bord du bouton de l'opérateur, #8F9A9E (aperçu), fait 2,9 : 1 sur le fond clair, juste sous les 3 : 1
+d'un contour. Il passe en sombre (5,6 : 1). Je l'ai gardé, puisqu'il vient de l'aperçu validé.
+
+**Réponse de l'utilisateur, 2026-12-14** (question 28, `questions.md`) : « a, garder les trois » pour les trois écarts
+de la fiche d'une antenne (§ 21.14). Ils restent tels que codés.
+
+**En passant** : `ToolPanelsTest` (zone à éviter) a échoué une fois dans la suite complète et passait seul. Le test
+dessinait le panneau avant que la zone posée n'arrive dans l'état de l'écran. Il attend maintenant la zone : la cause
+est corrigée, le test n'a pas été relancé jusqu'au vert.
+
+**Comment c'est vérifié** : `DarkScreensRenderTest` (8 rendus), `NetworkSettingsPanelTest`,
+`./gradlew check assembleDebug` vert, CI verte, émulateur compris (`95d2e200`).
+
+Code prêt pour l'essai : thème sombre et texte à 130 % des calques de données (`95d2e200`)
+
+Question pour l'utilisateur : dans la fiche d'une zone de quiétude, la barre des mois (lettres blanches sur vert,
+3,3 : 1) passe sous le contraste AA. A garder tel quel, B vert foncé #2E7D32 avec lettres blanches (recommandé), ou C
+même vert avec lettres vert très foncé ? (`img/sombre-mois-variantes.png`)
+
+### 21.18 — 2026-12-14 : bord du bouton de l'opérateur, le gris qui atteint 3 : 1
+
+Demande de la session maître : le bord #8F9A9E (aperçu 04-reseau-affiche) fait 2,88 : 1 sur le fond blanc du panneau,
+sous les 3 : 1 d'un contour.
+
+**Le gris à peine plus foncé** : #8B969A, chaque canal baissé de 4. Il fait 3,03 : 1 sur le blanc et 5,4 : 1 sur le
+fond sombre. C'est le premier gris de cette teinte qui atteint 3 : 1 (#8C979B fait 2,99 : 1).
+
+**Rendu avant et après** : `img/bord-operateur-avant-apres.png`, fait avec le vrai panneau (`NetworkSettingsPanelTest`).
+Le changement de couleur n'a servi qu'à ce rendu ; le code garde #8F9A9E.
+
+Question pour l'utilisateur : bord du bouton de l'opérateur, garder #8F9A9E de l'aperçu (2,9 : 1) ou passer à #8B969A
+(3,0 : 1, à peine plus foncé) ? (`img/bord-operateur-avant-apres.png`)
+
+### 21.19 — 2026-12-14 : « Calculer ici » et « Télécharger » du réseau mobile (P41.12.6, commit `2df59f78`, 0.4.532)
+
+**Ce qui marche**
+- **Fiche du calque « Réseau mobile »** (aperçu 04-fiche-reseau-calculer-ici) : là où rien n'est dessiné au centre
+  (mode Auto sans carte de l'ARCEP ni calcul, ou mode Calculé sans calcul), l'encart « Réseau pas encore calculé
+  ici » s'affiche sous l'état du calque. Il donne le poids des altitudes (« ≈ 5,3 Mo » pour l'écran de Chamonix :
+  37 tuiles, 1 au zoom 12 et 36 au zoom 11) et propose « Calculer ici ». La ligne « Réseau affiché » dit « Auto · pas
+  encore calculé ici · … ». Rendus : `img/code-04-fiche-reseau-calculer-ici.png`,
+  `img/sombre-04-fiche-reseau-calculer-ici.png`.
+- **Calcul** : il tourne en arrière-plan sur l'écran, avec le fichier des antennes (téléchargé d'abord s'il manque).
+  Les altitudes sont demandées comme pour une zone et ne sont pas écrites dans le cache des tuiles : elles ne restent
+  qu'en mémoire (« effacées après le calcul »). Une altitude déjà enregistrée avec une zone est lue sur place. Une fois
+  fini, la carte redessine le calque et la fiche dit « calculé ici ».
+- **Panneau « Réseau affiché » en mode Carte ARCEP** (aperçu 04-reseau-affiche-arcep) : sans carte ici, l'encart
+  « Pas de carte de l'ARCEP ici » s'affiche sous la légende et au-dessus de la source. Il dit « Elle s'enregistre avec
+  les zones hors ligne ; pour cet écran : 1 tuile, ≈ 40 Ko. » et propose « Télécharger ». Le poids est celui des
+  tuiles qui manquent, lu dans l'index ; avant l'index, 40 Ko par tuile. Une région sans carte de l'ARCEP n'a pas
+  d'encart. Rendus : `img/code-04-reseau-affiche-arcep.png`, `img/sombre-04-reseau-affiche-arcep.png`.
+- **Hors ligne** : « Calculer ici » et « Télécharger » sont grisés (spec § 3.5 ; état non dessiné dans les aperçus,
+  rendu : `img/code-04-fiche-reseau-hors-ligne.png`).
+- **En thème sombre**, l'encart prend le sable sombre des alertes du partage (texte #FAC775 sur #3D2E00).
+
+**Ajout hors aperçu, à valider** : pendant le calcul, une barre d'avancement sous le texte (tuiles faites sur le
+total) ; « Calculer ici » attend, grisé (`img/code-04-calcul-en-cours.png`). Sans elle, rien ne dirait que le calcul
+tourne. Recommandation : la garder.
+
+**Comment c'est vérifié** : `CoverageScanTest` (37 tuiles et 5,3 Mo pour l'écran de Chamonix, à ± 20 %) ;
+`ArcepFilesTest` (poids avant l'index, octets exacts ensuite, 0 une fois téléchargé) ; `DemReliefSamplerTest` (une
+altitude enregistrée est lue sur place, les autres partent sans être écrites) ; `NetworkNoticeTest` (fiche, hors
+ligne, mode ARCEP, calcul en cours, clair et sombre). `./gradlew check assembleDebug` vert.
+
+**Ce qui reste de P41.12.6** : ligne « Données » d'« Enregistrer une zone », étape « Calcul du réseau mobile » des
+Téléchargements, ligne « Données ouvertes » de « Stockage », « Mettre à jour » et âge des données (3 et 6 mois), et
+« Calculer ici » au point central (avec P41.12.8). Le temps du calcul sur un téléphone reste à mesurer sur l'émulateur.
+
+### 21.20 — 2026-12-14 : points 11 et 12 de la version d'essai (commit `5cc79269`, 0.4.533)
+
+Relevés par la session de la version d'essai (rapport `p41-integration`, § 5), transmis par la session maître.
+- **Point 9, « Carte AR… » à 130 %** : déjà corrigé par `95d2e200` (libellé sur deux lignes). Rien de plus.
+- **Point 11, « Zones affichées » à 130 %** : « Vibration et son : Réglages ▸ Alertes » arrivait contre
+  l'interrupteur. Un écart de 16 dp sépare maintenant le texte de l'interrupteur, comme dans l'aperçu ; de même pour
+  « Antennes sur la carte » de « Réseau affiché ». Rendu : `img/sombre-08-zones-affichees-ecart.png`.
+- **Point 12, « Légende » sous un panneau de calque** : la légende se cache tant que « Réseau affiché » ou « Zones
+  affichées » est ouvert, et revient à leur fermeture, comme pour « Conditions d'affichage ». La place des panneaux ne
+  change pas.
+
+**Comment c'est vérifié** : `DarkScreensRenderTest` ; `./gradlew check assembleDebug` vert. Le point 12 se voit sur
+l'émulateur : ouvrir « Légende », puis « Réseau affiché » depuis la fiche du calque, puis le fermer.
+
+Code prêt pour l'essai : P41.12.6 « Calculer ici » et « Télécharger », points 11 et 12 de la version d'essai (`2df59f78`, `5cc79269`)
+
+Question pour l'utilisateur : pendant « Calculer ici », garder la barre d'avancement sous le texte de l'encart
+(`img/code-04-calcul-en-cours.png`, recommandé) ou ne rien montrer d'autre que le bouton grisé ?

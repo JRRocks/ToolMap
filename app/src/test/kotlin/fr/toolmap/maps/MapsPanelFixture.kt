@@ -1,6 +1,8 @@
 package fr.toolmap.maps
 
 import fr.toolmap.core.datalayer.DataCell
+import fr.toolmap.core.datalayer.DataLayers
+import fr.toolmap.core.datalayer.NetworkParams
 import fr.toolmap.core.quiet.ParsedZone
 import fr.toolmap.core.quiet.QuietPractice
 import fr.toolmap.core.source.BuiltinSources
@@ -12,6 +14,7 @@ import fr.toolmap.data.datasets.AntennaStore
 import fr.toolmap.data.datasets.ArcepFiles
 import fr.toolmap.data.datasets.ArcepStore
 import fr.toolmap.data.datasets.NetworkLevelStore
+import fr.toolmap.data.datasets.NetworkTileRenderer
 import fr.toolmap.data.datasets.QuietZoneSource
 import fr.toolmap.data.datasets.QuietZoneStore
 import fr.toolmap.data.datasets.QuietZones
@@ -21,11 +24,14 @@ import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.sources.SourceRepository
 import fr.toolmap.data.state.WorkStateStore
 import fr.toolmap.data.storage.StorageManager
+import fr.toolmap.data.tiles.BitmapElevationMasker
 import fr.toolmap.data.tiles.ForcedRefresh
 import fr.toolmap.data.tiles.MbTilesStore
 import fr.toolmap.data.tiles.OfflineMode
 import fr.toolmap.data.tiles.TileStats
+import fr.toolmap.data.tiles.TileStore
 import fr.toolmap.data.workspaces.WorkspaceStore
+import fr.toolmap.datalayers.NetworkWork
 import fr.toolmap.download.ZoneEstimator
 import fr.toolmap.map.MapViewModel
 import fr.toolmap.record.GnssSatellites
@@ -44,6 +50,8 @@ import kotlin.io.path.createTempDirectory
  */
 class MapsPanelFixture(
     private val builtin: Boolean = false,
+    /** The data layers of « Données ouvertes » too (P41.12.6). */
+    private val dataLayers: Boolean = false,
 ) {
     val root: File = createTempDirectory("maps-panel").toFile()
 
@@ -70,7 +78,7 @@ class MapsPanelFixture(
                     source("osm", "OpenStreetMap", ZoomSet.range(0, 19)),
                     source("ign-slopes", "IGN Pentes montagne", ZoomSet.range(8, 17), isLayer = true),
                 )
-            },
+            } + if (dataLayers) DataLayers.sources else emptyList(),
         )
     val store = MbTilesStore(File(root, "tiles"), repository)
     private val offline = OfflineMode()
@@ -110,6 +118,7 @@ class MapsPanelFixture(
             antennas = offlineAntennas(File(root, "datasets")),
             networkLevels = NetworkLevelStore(File(root, "datasets")),
             arcep = offlineArcep(File(root, "datasets")),
+            networkWork = offlineNetworkWork(File(root, "datasets"), store, offline),
         ).apply {
             for (layer in state.value.stack.topToBottom()) removeLayer(layer.id)
             if (builtin) {
@@ -138,6 +147,26 @@ class MapsPanelFixture(
 fun offlineAntennas(dir: File): AntennaFiles = AntennaFiles({ AntennaStore(dir) }, OkHttpClient(), { true }, { true })
 
 fun offlineArcep(dir: File): ArcepFiles = ArcepFiles({ ArcepStore(dir) }, OkHttpClient(), { true }, { true })
+
+/** « Calculer ici » and « Télécharger » on stores that never reach a service. */
+fun offlineNetworkWork(
+    dir: File,
+    store: TileStore,
+    offline: OfflineMode,
+): NetworkWork {
+    val levels = NetworkLevelStore(dir)
+    val arcep = offlineArcep(dir)
+    return NetworkWork(
+        antennas = offlineAntennas(dir),
+        arcep = arcep,
+        levels = levels,
+        tiles = NetworkTileRenderer(levels::get, arcep::tile, { -1 }, { NetworkParams.Operator.ALL }),
+        masker = BitmapElevationMasker(),
+        client = OkHttpClient(),
+        store = store,
+        offline = offline,
+    )
+}
 
 /** Quiet zones that never reach a service: the tests of the panels draw no zone. */
 fun offlineQuietZones(dir: File): QuietZones =

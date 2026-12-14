@@ -138,6 +138,7 @@ import fr.toolmap.core.geo.ScaleBar
 import fr.toolmap.core.geo.ScreenGrid
 import fr.toolmap.core.geo.ScreenGridPlan
 import fr.toolmap.core.geo.ZoomMapping
+import fr.toolmap.core.layers.AppliedLayer
 import fr.toolmap.core.layers.CoverageSpans
 import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.LayerStack
@@ -174,6 +175,7 @@ import fr.toolmap.core.sketch.XY
 import fr.toolmap.core.sortie.PaceModel
 import fr.toolmap.core.sortie.ReturnLeft
 import fr.toolmap.core.source.Credits
+import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.state.CameraState
 import fr.toolmap.core.state.WorkState
 import fr.toolmap.core.terrain.TerrainPoint
@@ -198,6 +200,7 @@ import fr.toolmap.data.tracks.TrackLibrary
 import fr.toolmap.data.tracks.TrackSelection
 import fr.toolmap.data.weather.WeatherStatus
 import fr.toolmap.datalayers.AntennaSheet
+import fr.toolmap.datalayers.ArcepDownloadNotice
 import fr.toolmap.datalayers.LegendActions
 import fr.toolmap.datalayers.LegendFacts
 import fr.toolmap.datalayers.LegendPanel
@@ -736,18 +739,7 @@ fun MapScreen(
     val today = LocalToday.current
     val negative = appSettings.maps.redNight
     val desired =
-        remember(state.stack, sources, mapping, darkening, quietGeneration, riskStamp, minSlope, today, negative) {
-            val generation = { id: String -> if (id == DataSet.QUIET_ZONES.sourceId) quietGeneration else 0L }
-            StackToStyle.desired(
-                state.stack,
-                mapping,
-                darkening,
-                generation,
-                RiskTiles(riskStamp, minSlope),
-                today,
-                negative,
-            ) { id -> sources.any { it.id == id } }
-        }
+        desiredStyle(vm, state.stack, sources, mapping, darkening, quietGeneration, RiskTiles(riskStamp, minSlope), today, negative)
     // The bulletins of the massifs on screen (spec P41, § 5.4): when the risk layer comes on, and at each return to
     // the foreground; the camera asks for the massifs that come on screen ([MapController.onCameraIdle] below).
     val followsBulletin = remember(state.stack) { BulletinTargets.follows(state.stack) }
@@ -1802,6 +1794,7 @@ fun MapScreen(
                 onOpenStorage = onOpenStorage,
                 onHelp = { onOpenAbout(HelpSection.MAPS) },
                 onShareFavorites = onShareFavorites,
+                visibleArea = { controller.visibleArea()?.toBox() },
                 onFavoriteDeleted = { favorite ->
                     scope.launch {
                         val answer =
@@ -1902,7 +1895,8 @@ fun MapScreen(
     // the user, 2026-12-14: « Remet tout onglet au dessus des menus »). As the panel of a tool, a panel of the bar or the
     // sheet of a bulletin opened meanwhile covers them, and they come back as they were when it closes.
     val bulletinSheet by avalanche.sheet.collectAsStateWithLifecycle()
-    val legendShown = legendOpen && conditionsLayer == null && mapsPage != MapsPage.SAVE_AREA
+    // Hidden under « Conditions d'affichage », « Réseau affiché » and « Zones affichées », back when they close.
+    val legendShown = legendOpen && conditionsLayer == null && dataLayer == null && mapsPage != MapsPage.SAVE_AREA
     val mapPanelShown =
         (conditionsLayer != null || dataLayer != null || legendShown) && !barPanelOpen && bulletinSheet == null &&
             !framing && !zoneMode && directionPhoto == null
@@ -2800,7 +2794,7 @@ fun MapScreen(
                 ) { legendPanelHeight = it }
             }
             dataLayer?.let { layer ->
-                DataSettingsLayer(layer, vm, maps, state.camera, quietGeneration, mapPanelPlace) {
+                DataSettingsLayer(layer, vm, maps, state.camera, quietGeneration, mapPanelPlace, controller) {
                     dataPanelHeight = it
                 }
             }
@@ -3929,6 +3923,39 @@ private const val METERS_PER_DEGREE_OF_LATITUDE = 111_320.0
 private fun ZoneShape.Rectangle.toBox() = LonLatBox(west, south, east, north)
 
 /**
+ * The style wanted for [stack]: data layers carry the generation of their data, so that new quiet zones, levels
+ * computed or ARCEP tiles downloaded on demand are asked again (P41.13.2, P41.12.6). The avalanche risk follows its
+ * bulletins ([risk], P41.1.7), the layers their season ([today], P41.2.4), and « Tout en rouge » draws every map in
+ * negative ([negative], P41.16).
+ */
+@Composable
+private fun desiredStyle(
+    vm: MapViewModel,
+    stack: LayerStack,
+    sources: List<TileSource>,
+    mapping: ZoomMapping,
+    darkening: Float,
+    quietGeneration: Long,
+    risk: RiskTiles,
+    today: LocalDate?,
+    negative: Boolean,
+): List<AppliedLayer> {
+    val networkGeneration = vm.networkWork.state.collectAsStateWithLifecycle().value.generation
+    return remember(stack, sources, mapping, darkening, quietGeneration, networkGeneration, risk, today, negative) {
+        val generation = { id: String ->
+            when (id) {
+                DataSet.QUIET_ZONES.sourceId -> quietGeneration
+                DataSet.NETWORK.sourceId -> networkGeneration
+                else -> 0L
+            }
+        }
+        StackToStyle.desired(stack, mapping, darkening, generation, risk, today, negative) { id ->
+            sources.any { it.id == id }
+        }
+    }
+}
+
+/**
  * The quiet zones of the screen (P41.13): asked while their layer is drawn (P41.13.1, spec § 3.5), at each stop of the
  * [camera], the service being asked at most once a day for each cell of the index; the alert on entry follows the
  * switch of the top quiet layer of the [stack], shown or not (P41.13.5); a tap on a zone opens its sheet.
@@ -4100,7 +4127,8 @@ private fun BoxScope.LegendLayer(
                 Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate()
             }
     }
-    val network by produceState(NetworkFacts(), state.camera) {
+    val networkGeneration = vm.networkWork.state.collectAsStateWithLifecycle().value.generation
+    val network by produceState(NetworkFacts(), state.camera, networkGeneration) {
         value = vm.networkFacts(state.camera.lat, state.camera.lon)
     }
     val sun =
@@ -4137,6 +4165,7 @@ private fun BoxScope.DataSettingsLayer(
     generation: Long,
     /** Where the panel stands: above the bar ([aboveBarPanel]). */
     place: Modifier,
+    controller: MapController,
     onHeight: (Int) -> Unit,
 ) {
     val panelModifier = place.onSizeChanged { onHeight(it.height) }
@@ -4144,11 +4173,37 @@ private fun BoxScope.DataSettingsLayer(
     if (DataLayers.dataSetOf(sources.firstOrNull { it.id == layer.sourceId }) == DataSet.NETWORK) {
         val context = LocalContext.current
         val sim = remember { NetworkParams.operatorOfSim(simOperator(context)) }
-        val network by produceState(NetworkFacts(), camera) { value = vm.networkFacts(camera.lat, camera.lon) }
+        val work by vm.networkWork.state.collectAsStateWithLifecycle()
+        val offline by vm.networkWork.offlineMode.collectAsStateWithLifecycle()
+        val network by produceState(NetworkFacts(), camera, work.generation) {
+            value = vm.networkFacts(camera.lat, camera.lon)
+        }
+        val params = DataParams.parse(layer.dataParams)
+        // « Pas de carte de l'ARCEP ici » and its weight, in the ARCEP mode only (aperçu 04-reseau-affiche-arcep).
+        val arcepMode = NetworkParams.mode(params) == NetworkParams.Mode.ARCEP
+        val area = remember(camera) { controller.visibleArea()?.toBox() }
+        val estimate by produceState<Pair<Int, Long>?>(null, area, arcepMode, work.generation) {
+            value =
+                area?.takeIf { arcepMode }?.let {
+                    withContext(Dispatchers.IO) { vm.networkWork.arcepEstimate(it) }
+                }
+        }
         NetworkSettingsPanel(
-            params = DataParams.parse(layer.dataParams),
+            params = params,
             sim = sim,
             facts = network,
+            arcepNotice =
+                estimate?.takeIf { (!network.arcepHere || work.running != null) && it.first > 0 }?.let { (n, bytes) ->
+                    {
+                        ArcepDownloadNotice(
+                            tiles = n,
+                            bytes = bytes,
+                            offline = offline,
+                            running = work.running,
+                            onDownload = { area?.let(vm.networkWork::downloadArcep) },
+                        )
+                    }
+                },
             onParams = { vm.setDataParams(layer.id, it) },
             onClose = maps::closeConditions,
             modifier = panelModifier,
