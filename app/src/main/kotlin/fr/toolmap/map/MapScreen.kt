@@ -2128,769 +2128,775 @@ fun MapScreen(
         }
         purgeArea?.let { area -> PurgeAreaLayer(controller, area, maps, handles = false) }
 
-        Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
-            // The parts of the map push each other instead of covering each other (V2, MapChromeLayout).
-            MapTopChrome(
-                boxes = {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        val route = drawUi.route
-                        if (drawUi.active && drawUi.routed && route != null && route.plan.stops.size >= 2) {
-                            // Variant A of P19: the length, climb and time of the route take the place of the boxes.
-                            RouteStatsCard(route = route, modifier = Modifier.fillMaxWidth())
-                        } else if (appSettings.showCoordinates && !framing) {
-                            MapInfoBoxes(
-                                camera = controller.liveCamera,
-                                grid = gridPlan,
-                                mapping = mapping,
-                                baseMaxZoom = baseMaxZoom,
-                                gps = altitudeStatus.takeIf { controller.locationOn },
-                                satellites = satellites?.used,
-                                targetMeters =
-                                    if (navTarget != null) {
-                                        goToUi.progress?.takeIf { goToUi.routed }?.remainingMeters
-                                            ?: navGuidance?.distanceMeters
-                                    } else {
-                                        null
-                                    },
-                                heading = headingText,
-                                onAltitudeClick = { showAltitude = true },
-                                positionActions =
-                                    PositionBoxActions(
-                                        onCopy = { text ->
-                                            copyToClipboard(context, text)
-                                            scope.launch { snackbar.showSnackbar(pointCopiedText) }
+        BoxPart {
+            Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
+                // The parts of the map push each other instead of covering each other (V2, MapChromeLayout).
+                MapTopChrome(
+                    boxes = {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            val route = drawUi.route
+                            if (drawUi.active && drawUi.routed && route != null && route.plan.stops.size >= 2) {
+                                // Variant A of P19: the length, climb and time of the route take the place of the boxes.
+                                RouteStatsCard(route = route, modifier = Modifier.fillMaxWidth())
+                            } else if (appSettings.showCoordinates && !framing) {
+                                MapInfoBoxes(
+                                    camera = controller.liveCamera,
+                                    grid = gridPlan,
+                                    mapping = mapping,
+                                    baseMaxZoom = baseMaxZoom,
+                                    gps = altitudeStatus.takeIf { controller.locationOn },
+                                    satellites = satellites?.used,
+                                    targetMeters =
+                                        if (navTarget != null) {
+                                            goToUi.progress?.takeIf { goToUi.routed }?.remainingMeters
+                                                ?: navGuidance?.distanceMeters
+                                        } else {
+                                            null
                                         },
-                                        // « Partager ma position » (P41.9.3): the GPS position, not the centre shown.
-                                        onShare = { _ ->
-                                            sharePosition?.update(
-                                                sharedFix(controller, altitudeStatus),
-                                                locationOff = !controller.locationOn,
-                                            )
-                                            onOpenSharePosition()
+                                    heading = headingText,
+                                    onAltitudeClick = { showAltitude = true },
+                                    positionActions =
+                                        PositionBoxActions(
+                                            onCopy = { text ->
+                                                copyToClipboard(context, text)
+                                                scope.launch { snackbar.showSnackbar(pointCopiedText) }
+                                            },
+                                            // « Partager ma position » (P41.9.3): the GPS position, not the centre shown.
+                                            onShare = { _ ->
+                                                sharePosition?.update(
+                                                    sharedFix(controller, altitudeStatus),
+                                                    locationOff = !controller.locationOn,
+                                                )
+                                                onOpenSharePosition()
+                                            },
+                                            onNextFormat = {
+                                                vm.updateSettings {
+                                                    it.copy(coordinates = nextCoordinateSystem(it.coordinates))
+                                                }
+                                            },
+                                        ),
+                                    modifier =
+                                        Modifier.onGloballyPositioned {
+                                            val end = it.boundsInRoot().bottomRight
+                                            infoBoxesEnd = IntOffset(end.x.roundToInt(), end.y.roundToInt())
                                         },
-                                        onNextFormat = {
-                                            vm.updateSettings {
-                                                it.copy(coordinates = nextCoordinateSystem(it.coordinates))
-                                            }
-                                        },
-                                    ),
-                                modifier =
-                                    Modifier.onGloballyPositioned {
-                                        val end = it.boundsInRoot().bottomRight
-                                        infoBoxesEnd = IntOffset(end.x.roundToInt(), end.y.roundToInt())
-                                    },
-                            )
-                        }
-                        // Under the boxes (or the figures of a route), one box more (P41.12, spec § 3.6).
-                        if (legendPill && !framing) LegendPill(onClick = { legendOpen = true })
-                    }
-                },
-                panels = {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        if (printUi.stage == PrintStage.FRAME) {
-                            PrintFrameBar(ui = printUi, onUpdate = print::update, onRotate = print::rotate)
-                        }
-                        if (updateUi.banner && !framing) {
-                            UpdateBanner(
-                                ui = updateUi,
-                                onUpdate = updates::startDownload,
-                                onDismiss = updates::dismissBanner,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                        }
-                        val installedVersion = updateUi.installedBanner
-                        if (installedVersion != null && !framing) {
-                            UpdateInstalledBanner(
-                                version = installedVersion,
-                                onWhatsNew = {
-                                    updates.dismissInstalledBanner()
-                                    onOpenWhatsNew()
-                                },
-                                onDismiss = updates::dismissInstalledBanner,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                        }
-                        if (updateUi.unfitBanner && !framing) {
-                            UpdateUnfitBanner(
-                                ui = updateUi,
-                                onDismiss = updates::dismissUnfitBanner,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                        }
-                        ShareHud(
-                            ui = shareUi,
-                            onOpen = onOpenShare,
-                            onShowSos = { alert ->
-                                alert.fix?.let { controller.fitBounds(it.lat, it.lon, it.lat, it.lon) }
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            sosOnly = framing,
-                        )
-                        if (!framing) {
-                            pressureDrop?.let { drop ->
-                                PressureAlertBanner(drop, onDismiss = onDismissPressureAlert, onOpen = onOpenBarometer)
-                            }
-                            if (navTarget != null && !goToUi.previewing) {
-                                TargetHud(
-                                    ui = goToUi,
-                                    mapBearing = controller.liveCamera.bearing,
-                                    onStop = navigation::clearTarget,
-                                    onProfile = { profile ->
-                                        navigation.choose(true, profile, goToUi.intervalMinutes)
-                                    },
-                                    turn = turnUi,
-                                    onTurnDetails = { turnSheet = true },
-                                    onContinue = navigation::continueOuting,
-                                    onReturn = { recordingUi.trackId?.let(navigation::returnSameWay) },
                                 )
                             }
-                            FollowHud(
-                                ui = alertUi,
-                                onReverse = alerts::reverseFollow,
-                                onStop = alerts::stopFollowing,
-                                onDismissBanner = alerts::dismissBanner,
-                                band =
-                                    returnTurn?.let { turn ->
-                                        {
-                                            val texts = TurnaroundTexts(LocalResources.current)
-                                            TurnBand(texts.tone(turn.state), texts.band(turn.state), onClick = {
-                                                turnSheet =
-                                                    true
-                                            })
-                                        }
-                                    },
-                            )
-                            // Under the pills, 8 dp below the third (spec § 5.6). Hidden under the « Légende » pill of the
-                            // session of the layers (§ 5.12), not in this branch yet.
-                            BulletinBanner(
-                                stack = state.stack,
-                                centre = riskCentre,
-                                minSlope = minSlope,
-                                onBulletin = { avalanche.openBulletin(it) },
-                                onRetry = avalanche::retry,
-                                onSettings = onOpenAvalancheSettings,
-                            )
+                            // Under the boxes (or the figures of a route), one box more (P41.12, spec § 3.6).
+                            if (legendPill && !framing) LegendPill(onClick = { legendOpen = true })
                         }
-                    }
-                },
-                // P29.1, « Pastilles »: the recording is a chip of the top right corner, its figures under a tap.
-                corner = {
-                    if (!framing) {
-                        RecordingChip(
-                            ui = recordingUi,
-                            onPause = recording::pause,
-                            onResume = recording::resume,
-                            onStop = recording::stop,
-                        )
-                    }
-                },
-                modifier = Modifier.onGloballyPositioned { topChromeBottom = it.boundsInRoot().bottom.roundToInt() },
-            )
-            if (chromeShown && !framing && appSettings.canvas.zoomButtons && appSettings.canvas.menusLeftHanded) {
-                MapZoomButtons(
-                    onZoomIn = { controller.zoomBy(appSettings.canvas.zoomStep.levels) },
-                    onZoomOut = { controller.zoomBy(-appSettings.canvas.zoomStep.levels) },
-                    modifier =
-                        Modifier.align(Alignment.CenterStart).onGloballyPositioned { leftZoom = it.boundsInRoot() },
-                )
-            }
-            MapBottomChrome(
-                modifier = Modifier.padding(bottom = bottomClearance),
-                lift = toolLift,
-                attribution = { if (!framing) AttributionText(attribution) },
-                bar = {
-                    when {
-                        locked -> {
-                            LockedPill(
-                                onUnlock = { locked = false },
-                                modifier =
-                                    Modifier.onGloballyPositioned {
-                                        barTop = it.boundsInRoot().top.roundToInt()
+                    },
+                    panels = {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            if (printUi.stage == PrintStage.FRAME) {
+                                PrintFrameBar(ui = printUi, onUpdate = print::update, onRotate = print::rotate)
+                            }
+                            if (updateUi.banner && !framing) {
+                                UpdateBanner(
+                                    ui = updateUi,
+                                    onUpdate = updates::startDownload,
+                                    onDismiss = updates::dismissBanner,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+                            val installedVersion = updateUi.installedBanner
+                            if (installedVersion != null && !framing) {
+                                UpdateInstalledBanner(
+                                    version = installedVersion,
+                                    onWhatsNew = {
+                                        updates.dismissInstalledBanner()
+                                        onOpenWhatsNew()
                                     },
-                            )
-                        }
-
-                        framing -> {}
-
-                        // A framing too (P29.7, « Poids »): the bar comes back with ✕ or Back.
-                        zoneMode -> {}
-
-                        // « Direction de la photo » is a tool on the map like « Enregistrer une zone » (§ 5).
-                        directionPhoto != null -> {}
-
-                        chromeHidden -> {
-                            MenuLogoButton(
-                                onClick = { chromeHidden = false },
-                                modifier =
-                                    Modifier.onSizeChanged { barHeight = it.height }.onGloballyPositioned {
-                                        barTop = it.boundsInRoot().top.roundToInt()
-                                    },
-                            )
-                        }
-
-                        else -> {
-                            // The width of the screen and down to its bottom edge (P29.0, « Crête »), through the
-                            // margin of the chrome; it stops at the panel under it (drawing, measure, print...).
-                            val bottomBleed =
-                                if (bottomClearance > 0.dp) 0.dp else safe.calculateBottomPadding() + 12.dp
-                            MapBottomBar(
-                                locationMode = controller.locationMode,
-                                tracksOpen = showTracks,
-                                positionOpen = showPositioning,
-                                mapsOpen = mapsPage == MapsPage.ROOT,
-                                menuOpen = showMenu || showGuide,
-                                menuBadge = updateUi.available != null,
-                                onMenu = { showMenu = true },
-                                onMaps = {
-                                    if (mapsPage == MapsPage.ROOT) maps.close() else maps.open(MapsPage.ROOT)
+                                    onDismiss = updates::dismissInstalledBanner,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+                            if (updateUi.unfitBanner && !framing) {
+                                UpdateUnfitBanner(
+                                    ui = updateUi,
+                                    onDismiss = updates::dismissUnfitBanner,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+                            ShareHud(
+                                ui = shareUi,
+                                onOpen = onOpenShare,
+                                onShowSos = { alert ->
+                                    alert.fix?.let { controller.fitBounds(it.lat, it.lon, it.lat, it.lon) }
                                 },
-                                onTracks = { showTracks = !showTracks },
-                                onPosition = { showPositioning = !showPositioning },
-                                onPositionLongPress = onPositionLongPress,
-                                bottomBleed = bottomBleed,
-                                modifier =
-                                    Modifier
-                                        .onSizeChanged { barHeight = it.height }
-                                        .onGloballyPositioned { barTop = it.boundsInRoot().top.roundToInt() }
-                                        .bleed(
-                                            start = safe.calculateStartPadding(layoutDirection) + 12.dp,
-                                            end = safe.calculateEndPadding(layoutDirection) + 12.dp,
-                                            bottom = bottomBleed,
-                                        ),
+                                modifier = Modifier.fillMaxWidth(),
+                                sosOnly = framing,
+                            )
+                            if (!framing) {
+                                pressureDrop?.let { drop ->
+                                    PressureAlertBanner(drop, onDismiss = onDismissPressureAlert, onOpen = onOpenBarometer)
+                                }
+                                if (navTarget != null && !goToUi.previewing) {
+                                    TargetHud(
+                                        ui = goToUi,
+                                        mapBearing = controller.liveCamera.bearing,
+                                        onStop = navigation::clearTarget,
+                                        onProfile = { profile ->
+                                            navigation.choose(true, profile, goToUi.intervalMinutes)
+                                        },
+                                        turn = turnUi,
+                                        onTurnDetails = { turnSheet = true },
+                                        onContinue = navigation::continueOuting,
+                                        onReturn = { recordingUi.trackId?.let(navigation::returnSameWay) },
+                                    )
+                                }
+                                FollowHud(
+                                    ui = alertUi,
+                                    onReverse = alerts::reverseFollow,
+                                    onStop = alerts::stopFollowing,
+                                    onDismissBanner = alerts::dismissBanner,
+                                    band =
+                                        returnTurn?.let { turn ->
+                                            {
+                                                val texts = TurnaroundTexts(LocalResources.current)
+                                                TurnBand(texts.tone(turn.state), texts.band(turn.state), onClick = {
+                                                    turnSheet =
+                                                        true
+                                                })
+                                            }
+                                        },
+                                )
+                                // Under the pills, 8 dp below the third (spec § 5.6). Hidden under the « Légende » pill of the
+                                // session of the layers (§ 5.12), not in this branch yet.
+                                BulletinBanner(
+                                    stack = state.stack,
+                                    centre = riskCentre,
+                                    minSlope = minSlope,
+                                    onBulletin = { avalanche.openBulletin(it) },
+                                    onRetry = avalanche::retry,
+                                    onSettings = onOpenAvalancheSettings,
+                                )
+                            }
+                        }
+                    },
+                    // P29.1, « Pastilles »: the recording is a chip of the top right corner, its figures under a tap.
+                    corner = {
+                        if (!framing) {
+                            RecordingChip(
+                                ui = recordingUi,
+                                onPause = recording::pause,
+                                onResume = recording::resume,
+                                onStop = recording::stop,
                             )
                         }
-                    }
-                },
-                end = {
-                    Column(
-                        modifier = Modifier.onGloballyPositioned { endButtons = it.boundsInRoot() },
-                        horizontalAlignment = Alignment.End,
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        if (chromeShown && !framing) {
-                            // Out of the bar since P29.0; shown only while the map does not point north.
-                            CompassButton(
-                                bearing = controller.liveCamera.bearing - northOffset,
-                                onClick = { controller.resetNorth(northOffset) },
-                            )
-                            if (state.swapTarget() != null) {
-                                val swapLabel = stringResource(R.string.a11y_swap_base)
-                                SmallFloatingActionButton(
-                                    onClick = vm::swapBase,
+                    },
+                    modifier = Modifier.onGloballyPositioned { topChromeBottom = it.boundsInRoot().bottom.roundToInt() },
+                )
+                if (chromeShown && !framing && appSettings.canvas.zoomButtons && appSettings.canvas.menusLeftHanded) {
+                    MapZoomButtons(
+                        onZoomIn = { controller.zoomBy(appSettings.canvas.zoomStep.levels) },
+                        onZoomOut = { controller.zoomBy(-appSettings.canvas.zoomStep.levels) },
+                        modifier =
+                            Modifier.align(Alignment.CenterStart).onGloballyPositioned { leftZoom = it.boundsInRoot() },
+                    )
+                }
+                MapBottomChrome(
+                    modifier = Modifier.padding(bottom = bottomClearance),
+                    lift = toolLift,
+                    attribution = { if (!framing) AttributionText(attribution) },
+                    bar = {
+                        when {
+                            locked -> {
+                                LockedPill(
+                                    onUnlock = { locked = false },
                                     modifier =
-                                        Modifier.minimumInteractiveComponentSize().semantics {
-                                            contentDescription = swapLabel
+                                        Modifier.onGloballyPositioned {
+                                            barTop = it.boundsInRoot().top.roundToInt()
                                         },
-                                ) {
-                                    Text(
-                                        stringResource(R.string.swap_base_short),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        modifier = Modifier.clearAndSetSemantics { },
+                                )
+                            }
+
+                            framing -> {}
+
+                            // A framing too (P29.7, « Poids »): the bar comes back with ✕ or Back.
+                            zoneMode -> {}
+
+                            // « Direction de la photo » is a tool on the map like « Enregistrer une zone » (§ 5).
+                            directionPhoto != null -> {}
+
+                            chromeHidden -> {
+                                MenuLogoButton(
+                                    onClick = { chromeHidden = false },
+                                    modifier =
+                                        Modifier.onSizeChanged { barHeight = it.height }.onGloballyPositioned {
+                                            barTop = it.boundsInRoot().top.roundToInt()
+                                        },
+                                )
+                            }
+
+                            else -> {
+                                // The width of the screen and down to its bottom edge (P29.0, « Crête »), through the
+                                // margin of the chrome; it stops at the panel under it (drawing, measure, print...).
+                                val bottomBleed =
+                                    if (bottomClearance > 0.dp) 0.dp else safe.calculateBottomPadding() + 12.dp
+                                MapBottomBar(
+                                    locationMode = controller.locationMode,
+                                    tracksOpen = showTracks,
+                                    positionOpen = showPositioning,
+                                    mapsOpen = mapsPage == MapsPage.ROOT,
+                                    menuOpen = showMenu || showGuide,
+                                    menuBadge = updateUi.available != null,
+                                    onMenu = { showMenu = true },
+                                    onMaps = {
+                                        if (mapsPage == MapsPage.ROOT) maps.close() else maps.open(MapsPage.ROOT)
+                                    },
+                                    onTracks = { showTracks = !showTracks },
+                                    onPosition = { showPositioning = !showPositioning },
+                                    onPositionLongPress = onPositionLongPress,
+                                    bottomBleed = bottomBleed,
+                                    modifier =
+                                        Modifier
+                                            .onSizeChanged { barHeight = it.height }
+                                            .onGloballyPositioned { barTop = it.boundsInRoot().top.roundToInt() }
+                                            .bleed(
+                                                start = safe.calculateStartPadding(layoutDirection) + 12.dp,
+                                                end = safe.calculateEndPadding(layoutDirection) + 12.dp,
+                                                bottom = bottomBleed,
+                                            ),
+                                )
+                            }
+                        }
+                    },
+                    end = {
+                        Column(
+                            modifier = Modifier.onGloballyPositioned { endButtons = it.boundsInRoot() },
+                            horizontalAlignment = Alignment.End,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            if (chromeShown && !framing) {
+                                // Out of the bar since P29.0; shown only while the map does not point north.
+                                CompassButton(
+                                    bearing = controller.liveCamera.bearing - northOffset,
+                                    onClick = { controller.resetNorth(northOffset) },
+                                )
+                                if (state.swapTarget() != null) {
+                                    val swapLabel = stringResource(R.string.a11y_swap_base)
+                                    SmallFloatingActionButton(
+                                        onClick = vm::swapBase,
+                                        modifier =
+                                            Modifier.minimumInteractiveComponentSize().semantics {
+                                                contentDescription = swapLabel
+                                            },
+                                    ) {
+                                        Text(
+                                            stringResource(R.string.swap_base_short),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            modifier = Modifier.clearAndSetSemantics { },
+                                        )
+                                    }
+                                }
+                                if (appSettings.canvas.zoomButtons && !appSettings.canvas.menusLeftHanded) {
+                                    MapZoomButtons(
+                                        onZoomIn = { controller.zoomBy(appSettings.canvas.zoomStep.levels) },
+                                        onZoomOut = { controller.zoomBy(-appSettings.canvas.zoomStep.levels) },
                                     )
                                 }
                             }
-                            if (appSettings.canvas.zoomButtons && !appSettings.canvas.menusLeftHanded) {
-                                MapZoomButtons(
-                                    onZoomIn = { controller.zoomBy(appSettings.canvas.zoomStep.levels) },
-                                    onZoomOut = { controller.zoomBy(-appSettings.canvas.zoomStep.levels) },
-                                )
-                            }
                         }
-                    }
-                },
-            )
+                    },
+                )
+            }
         }
         // The handles of the zone stand over the info boxes, so that a corner taken under them can still be moved (V2).
         saveArea?.takeIf { mapsPage == MapsPage.SAVE_AREA }?.let { area ->
             SaveAreaLayer(controller, area, maps, shade = false)
         }
         purgeArea?.let { area -> PurgeAreaLayer(controller, area, maps, shade = false) }
-        if (showMenu) {
-            Box(
-                modifier =
-                    Modifier.fillMaxSize().clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                    ) { showMenu = false },
-            )
-            Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
-                MainMenuPanel(
-                    state = menuState,
-                    onAction = runMenuAction,
-                    onCoordinates = onCoordinates,
-                    onNightMode = { on -> vm.updateSettings { it.copy(maps = it.maps.copy(nightMode = on)) } },
-                    unfoldMore = tutorial.flow?.step?.panel == TutorialPanel.MENU_MORE,
-                    maxHeight = menuMaxHeight,
+        BoxPart {
+            if (showMenu) {
+                Box(
                     modifier =
-                        Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(bottom = bottomClearance + barDp + 12.dp)
-                            .onSizeChanged { barPanelHeight = it.height },
+                        Modifier.fillMaxSize().clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        ) { showMenu = false },
                 )
+                Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
+                    MainMenuPanel(
+                        state = menuState,
+                        onAction = runMenuAction,
+                        onCoordinates = onCoordinates,
+                        onNightMode = { on -> vm.updateSettings { it.copy(maps = it.maps.copy(nightMode = on)) } },
+                        unfoldMore = tutorial.flow?.step?.panel == TutorialPanel.MENU_MORE,
+                        maxHeight = menuMaxHeight,
+                        modifier =
+                            Modifier
+                                .align(Alignment.BottomStart)
+                                .padding(bottom = bottomClearance + barDp + 12.dp)
+                                .onSizeChanged { barPanelHeight = it.height },
+                    )
+                }
             }
-        }
-        if (showGuide) {
-            Box(
-                modifier =
-                    Modifier.fillMaxSize().clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                    ) { showGuide = false },
-            )
-            Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
-                GuidePanel(
-                    maxHeight = menuMaxHeight,
-                    // The line closes the guide and plays its step alone: panel, highlight, bubble (§ 4).
-                    onStep = { step ->
-                        showGuide = false
-                        tutorial.set(TutorialFlow.line(step))
-                    },
-                    onClose = { showGuide = false },
+            if (showGuide) {
+                Box(
                     modifier =
-                        Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(bottom = bottomClearance + barDp + 12.dp)
-                            .onSizeChanged { barPanelHeight = it.height },
+                        Modifier.fillMaxSize().clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        ) { showGuide = false },
                 )
+                Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
+                    GuidePanel(
+                        maxHeight = menuMaxHeight,
+                        // The line closes the guide and plays its step alone: panel, highlight, bubble (§ 4).
+                        onStep = { step ->
+                            showGuide = false
+                            tutorial.set(TutorialFlow.line(step))
+                        },
+                        onClose = { showGuide = false },
+                        modifier =
+                            Modifier
+                                .align(Alignment.BottomStart)
+                                .padding(bottom = bottomClearance + barDp + 12.dp)
+                                .onSizeChanged { barPanelHeight = it.height },
+                    )
+                }
             }
-        }
-        if (showTracks) {
-            Box(
-                modifier =
-                    Modifier.fillMaxSize().clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                    ) { showTracks = false },
-            )
-            Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
-                TracksMenuPanel(
-                    state = tracksState,
-                    // The commands run from the panel, which closes like the menu does.
-                    onAction = { action ->
-                        showTracks = false
-                        runMenuAction(action)
-                    },
-                    onExplorer = {
-                        showTracks = false
-                        onOpenTracks()
-                    },
-                    onShowAll = tracks::setAllVisible,
-                    onHelp = {
-                        showTracks = false
-                        onOpenAbout(HelpSection.TRACKS)
-                    },
-                    maxHeight = menuMaxHeight,
+            if (showTracks) {
+                Box(
                     modifier =
-                        Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(bottom = bottomClearance + barDp + 12.dp)
-                            .onSizeChanged { barPanelHeight = it.height },
+                        Modifier.fillMaxSize().clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        ) { showTracks = false },
                 )
+                Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
+                    TracksMenuPanel(
+                        state = tracksState,
+                        // The commands run from the panel, which closes like the menu does.
+                        onAction = { action ->
+                            showTracks = false
+                            runMenuAction(action)
+                        },
+                        onExplorer = {
+                            showTracks = false
+                            onOpenTracks()
+                        },
+                        onShowAll = tracks::setAllVisible,
+                        onHelp = {
+                            showTracks = false
+                            onOpenAbout(HelpSection.TRACKS)
+                        },
+                        maxHeight = menuMaxHeight,
+                        modifier =
+                            Modifier
+                                .align(Alignment.BottomStart)
+                                .padding(bottom = bottomClearance + barDp + 12.dp)
+                                .onSizeChanged { barPanelHeight = it.height },
+                    )
+                }
             }
-        }
-        if (showSketches) {
-            Box(
-                modifier =
-                    Modifier.fillMaxSize().clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                    ) { showSketches = false },
-            )
-            Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
-                SketchSpacePanel(
-                    rows =
-                        savedSketches.map { s ->
-                            val from = s.sketch.minVisibleZoom()
-                            SketchRow(
-                                s,
-                                hiddenHere = s.id !in sketchesThick,
-                                visibleFromZoom =
-                                    from?.let {
-                                        ceil(it).toInt()
-                                    },
+            if (showSketches) {
+                Box(
+                    modifier =
+                        Modifier.fillMaxSize().clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        ) { showSketches = false },
+                )
+                Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
+                    SketchSpacePanel(
+                        rows =
+                            savedSketches.map { s ->
+                                val from = s.sketch.minVisibleZoom()
+                                SketchRow(
+                                    s,
+                                    hiddenHere = s.id !in sketchesThick,
+                                    visibleFromZoom =
+                                        from?.let {
+                                            ceil(it).toInt()
+                                        },
+                                )
+                            },
+                        onBack = {
+                            showSketches = false
+                            showTracks = true
+                        },
+                        onHelp = {
+                            showSketches = false
+                            onOpenAbout(HelpSection.TRACKS)
+                        },
+                        onNew = {
+                            showSketches = false
+                            sketch.startNew(
+                                resources.getString(
+                                    R.string.sketch_default_name,
+                                    NameDates.formatDay(System.currentTimeMillis()),
+                                ),
                             )
                         },
-                    onBack = {
-                        showSketches = false
-                        showTracks = true
-                    },
-                    onHelp = {
-                        showSketches = false
-                        onOpenAbout(HelpSection.TRACKS)
-                    },
-                    onNew = {
-                        showSketches = false
-                        sketch.startNew(
-                            resources.getString(
-                                R.string.sketch_default_name,
-                                NameDates.formatDay(System.currentTimeMillis()),
-                            ),
-                        )
-                    },
-                    onOpen = { id ->
-                        showSketches = false
-                        sketch.open(id)
-                    },
-                    onShow = sketch::setVisible,
-                    onRename = sketch::rename,
-                    onDelete = sketch::delete,
-                    maxHeight = menuMaxHeight,
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(bottom = bottomClearance + barDp + 12.dp)
-                            .onSizeChanged { barPanelHeight = it.height },
-                )
-            }
-        }
-        if (showPositioning) {
-            // Read only while the panel is open: the satellites and the barometer change several times a second,
-            // and each change recomposed the whole screen for a panel that was closed (P36 review).
-            val weatherStatus = weather?.collectAsStateWithLifecycle()?.value
-            val threshold = appSettings.alerts.pressureDropHpa
-            val weatherReading =
-                remember(weatherStatus?.points, threshold) {
-                    weatherStatus?.let { WeatherReading.of(it.points, threshold) }
-                }
-            val positionState =
-                PositionMenuState(
-                    realTime = controller.locationOn,
-                    follow =
-                        when {
-                            !controller.locationOn -> null
-                            controller.locationMode == LocationMode.FREE -> FollowChoice.FREE
-                            controller.locationMode == LocationMode.FOLLOW -> FollowChoice.FOLLOW
-                            controller.tilted -> FollowChoice.EXPLORER
-                            else -> FollowChoice.COMPASS
+                        onOpen = { id ->
+                            showSketches = false
+                            sketch.open(id)
                         },
-                    recording = recordingUi.phase != RecorderState.IDLE,
-                    recordingPaused = recordingUi.phase == RecorderState.PAUSED,
-                    recordedMeters = recordingUi.live.distanceMeters,
-                    recordedMillis = recordingUi.live.elapsedMillis,
-                    returnLine = returnLine(recordingUi, LocalWalkPace.current),
-                    outingLine = outingLine(myOuting, outing.canEntrust(shareUi)),
-                    sharing = shareUi.sharing,
-                    groupMembers = if (shareUi.inGroup) shareUi.members.size else 0,
-                    barometerAvailable = altitudeStatus.barometerAvailable,
-                    barometer = appSettings.altitude.barometerOn(),
-                    accuracyMeters = altitudeStatus.accuracyMeters.takeIf { controller.locationOn },
-                    altitudeMeters = altitudeStatus.altitude?.meters.takeIf { controller.locationOn },
-                    altitudeFromBarometer = altitudeStatus.altitude?.source == AltitudeSource.BAROMETER,
-                    satellitesSeen = satellites?.seen,
-                    barometerCalibrated = altitudeStatus.calibrated,
-                    weather = weatherReading,
-                )
-            Box(
-                modifier =
-                    Modifier.fillMaxSize().clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                    ) { showPositioning = false },
-            )
-            Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
-                PositionMenuPanel(
-                    state = positionState,
-                    onFollow = onFollow,
-                    onRealTime = onRealTime,
-                    onRecorder = onRecorder,
-                    onBarometer = { on -> vm.updateSettings { it.copy(altitude = it.altitude.withBarometer(on)) } },
-                    onShare = {
-                        showPositioning = false
-                        onOpenShare()
-                    },
-                    onHelp = {
-                        showPositioning = false
-                        onOpenAbout(HelpSection.POSITIONING)
-                    },
-                    onCalibrate = { showAltitude = true },
-                    onOpenBarometer = {
-                        showPositioning = false
-                        onOpenBarometer()
-                    },
-                    onReturn = {
-                        showPositioning = false
-                        recordingUi.trackId?.let(navigation::returnSameWay)
-                    },
-                    onOuting = {
-                        showPositioning = false
-                        if (myOuting != null) outingSheet = true else openEntrust()
-                    },
-                    maxHeight = menuMaxHeight,
+                        onShow = sketch::setVisible,
+                        onRename = sketch::rename,
+                        onDelete = sketch::delete,
+                        maxHeight = menuMaxHeight,
+                        modifier =
+                            Modifier
+                                .align(Alignment.BottomStart)
+                                .padding(bottom = bottomClearance + barDp + 12.dp)
+                                .onSizeChanged { barPanelHeight = it.height },
+                    )
+                }
+            }
+            if (showPositioning) {
+                // Read only while the panel is open: the satellites and the barometer change several times a second,
+                // and each change recomposed the whole screen for a panel that was closed (P36 review).
+                val weatherStatus = weather?.collectAsStateWithLifecycle()?.value
+                val threshold = appSettings.alerts.pressureDropHpa
+                val weatherReading =
+                    remember(weatherStatus?.points, threshold) {
+                        weatherStatus?.let { WeatherReading.of(it.points, threshold) }
+                    }
+                val positionState =
+                    PositionMenuState(
+                        realTime = controller.locationOn,
+                        follow =
+                            when {
+                                !controller.locationOn -> null
+                                controller.locationMode == LocationMode.FREE -> FollowChoice.FREE
+                                controller.locationMode == LocationMode.FOLLOW -> FollowChoice.FOLLOW
+                                controller.tilted -> FollowChoice.EXPLORER
+                                else -> FollowChoice.COMPASS
+                            },
+                        recording = recordingUi.phase != RecorderState.IDLE,
+                        recordingPaused = recordingUi.phase == RecorderState.PAUSED,
+                        recordedMeters = recordingUi.live.distanceMeters,
+                        recordedMillis = recordingUi.live.elapsedMillis,
+                        returnLine = returnLine(recordingUi, LocalWalkPace.current),
+                        outingLine = outingLine(myOuting, outing.canEntrust(shareUi)),
+                        sharing = shareUi.sharing,
+                        groupMembers = if (shareUi.inGroup) shareUi.members.size else 0,
+                        barometerAvailable = altitudeStatus.barometerAvailable,
+                        barometer = appSettings.altitude.barometerOn(),
+                        accuracyMeters = altitudeStatus.accuracyMeters.takeIf { controller.locationOn },
+                        altitudeMeters = altitudeStatus.altitude?.meters.takeIf { controller.locationOn },
+                        altitudeFromBarometer = altitudeStatus.altitude?.source == AltitudeSource.BAROMETER,
+                        satellitesSeen = satellites?.seen,
+                        barometerCalibrated = altitudeStatus.calibrated,
+                        weather = weatherReading,
+                    )
+                Box(
                     modifier =
-                        Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(bottom = bottomClearance + barDp + 12.dp)
-                            .onSizeChanged { barPanelHeight = it.height },
+                        Modifier.fillMaxSize().clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        ) { showPositioning = false },
+                )
+                Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
+                    PositionMenuPanel(
+                        state = positionState,
+                        onFollow = onFollow,
+                        onRealTime = onRealTime,
+                        onRecorder = onRecorder,
+                        onBarometer = { on -> vm.updateSettings { it.copy(altitude = it.altitude.withBarometer(on)) } },
+                        onShare = {
+                            showPositioning = false
+                            onOpenShare()
+                        },
+                        onHelp = {
+                            showPositioning = false
+                            onOpenAbout(HelpSection.POSITIONING)
+                        },
+                        onCalibrate = { showAltitude = true },
+                        onOpenBarometer = {
+                            showPositioning = false
+                            onOpenBarometer()
+                        },
+                        onReturn = {
+                            showPositioning = false
+                            recordingUi.trackId?.let(navigation::returnSameWay)
+                        },
+                        onOuting = {
+                            showPositioning = false
+                            if (myOuting != null) outingSheet = true else openEntrust()
+                        },
+                        maxHeight = menuMaxHeight,
+                        modifier =
+                            Modifier
+                                .align(Alignment.BottomStart)
+                                .padding(bottom = bottomClearance + barDp + 12.dp)
+                                .onSizeChanged { barPanelHeight = it.height },
+                    )
+                }
+            }
+            if (mapsPage == MapsPage.ROOT && !covered) {
+                MapsRootLayer(
+                    state = state,
+                    maps = maps,
+                    vm = vm,
+                    actions = rootActions,
+                    currentZoom = liveTileZoom,
+                    maxHeight = menuMaxHeight,
+                    riskCentre = riskCentre,
+                    avalanche = avalanche,
+                    onOpenAvalancheSettings = onOpenAvalancheSettings,
+                    bottom = bottomClearance + barDp + 12.dp,
+                    onPanelHeight = { barPanelHeight = it },
                 )
             }
-        }
-        if (mapsPage == MapsPage.ROOT && !covered) {
-            MapsRootLayer(
-                state = state,
-                maps = maps,
-                vm = vm,
-                actions = rootActions,
-                currentZoom = liveTileZoom,
-                maxHeight = menuMaxHeight,
-                riskCentre = riskCentre,
-                avalanche = avalanche,
-                onOpenAvalancheSettings = onOpenAvalancheSettings,
-                bottom = bottomClearance + barDp + 12.dp,
-                onPanelHeight = { barPanelHeight = it },
-            )
-        }
-        // P41.1.7.5.1: the sheet of a massif's bulletin, above the bar like its panels (and over the sheet of the risk
-        // layer, P41.1.7.5.3), its top at 370 dp at most.
-        val bulletinSheet by avalanche.sheet.collectAsStateWithLifecycle()
-        BackHandler(enabled = bulletinSheet != null && !covered) { avalanche.closeBulletin() }
-        bulletinSheet?.takeIf { !covered }?.let { sheet ->
-            Box(
-                modifier =
-                    Modifier.fillMaxSize().clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                    ) { avalanche.closeBulletin() },
-            )
-            BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
-                val bottom = bottomClearance + barDp + 12.dp
-                BulletinSheet(
-                    sheet = sheet,
-                    maxHeight = (maxHeight - bottom - BULLETIN_SHEET_TOP + 12.dp).coerceAtLeast(BULLETIN_SHEET_MIN),
-                    // ← back to where it was opened from: the map, or the sheet of the layer still open under it.
-                    onBack = avalanche::closeBulletin,
-                    onClose = {
-                        if (avalanche.bulletinFromSheet.value) maps.close()
-                        avalanche.closeBulletin()
-                    },
-                    onFull = onOpenFullBulletin,
-                    onUpdate = { avalanche.updateBulletin(sheet.details.summary.massif) },
-                    modifier = Modifier.align(Alignment.BottomStart).padding(bottom = bottom),
+            // P41.1.7.5.1: the sheet of a massif's bulletin, above the bar like its panels (and over the sheet of the risk
+            // layer, P41.1.7.5.3), its top at 370 dp at most.
+            val bulletinSheet by avalanche.sheet.collectAsStateWithLifecycle()
+            BackHandler(enabled = bulletinSheet != null && !covered) { avalanche.closeBulletin() }
+            bulletinSheet?.takeIf { !covered }?.let { sheet ->
+                Box(
+                    modifier =
+                        Modifier.fillMaxSize().clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        ) { avalanche.closeBulletin() },
                 )
+                BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
+                    val bottom = bottomClearance + barDp + 12.dp
+                    BulletinSheet(
+                        sheet = sheet,
+                        maxHeight = (maxHeight - bottom - BULLETIN_SHEET_TOP + 12.dp).coerceAtLeast(BULLETIN_SHEET_MIN),
+                        // ← back to where it was opened from: the map, or the sheet of the layer still open under it.
+                        onBack = avalanche::closeBulletin,
+                        onClose = {
+                            if (avalanche.bulletinFromSheet.value) maps.close()
+                            avalanche.closeBulletin()
+                        },
+                        onFull = onOpenFullBulletin,
+                        onUpdate = { avalanche.updateBulletin(sheet.details.summary.massif) },
+                        modifier = Modifier.align(Alignment.BottomStart).padding(bottom = bottom),
+                    )
+                }
             }
-        }
-        saveArea?.takeIf { mapsPage == MapsPage.SAVE_AREA }?.let { area ->
-            SaveAreaSheet(
-                area,
-                liveTileZoom,
-                maps,
-                vm,
-                onHelp = { showAreaHelp = true },
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .windowInsetsPadding(
-                        WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
-                    ).onSizeChanged { saveAreaPanelHeight = it.height },
-            )
-        }
-        purgeArea?.let { area ->
-            PurgeAreaSheet(
-                maps,
-                area,
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .windowInsetsPadding(
-                        WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
-                    ).onSizeChanged { purgePanelHeight = it.height },
-            )
-        }
-        PhotoMapLayers(
-            controller = controller,
-            mapping = mapping,
-            photos = photos,
-            waypoints = library?.waypoints,
-            waypointId = tappedWaypointId,
-            waypointPhotos = tappedPhotos,
-            toolOpen = directionPhoto != null,
-        )
-        directionPhoto?.let { photo ->
-            PhotoDirectionTool(
-                photo = photo,
-                waypoints = library?.waypoints,
-                controller = controller,
-                mapping = mapping,
-                photos = photos,
-                modifier =
+            saveArea?.takeIf { mapsPage == MapsPage.SAVE_AREA }?.let { area ->
+                SaveAreaSheet(
+                    area,
+                    liveTileZoom,
+                    maps,
+                    vm,
+                    onHelp = { showAreaHelp = true },
                     Modifier
                         .align(Alignment.BottomCenter)
                         .windowInsetsPadding(
                             WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
-                        ).onSizeChanged { directionPanelHeight = it.height },
-            )
-        }
-        if (legendOpen && conditionsLayer == null && mapsPage != MapsPage.SAVE_AREA) {
-            LegendLayer(controller, vm, legendSections, state, quietGeneration, { legendOpen = false }) {
-                legendPanelHeight = it
+                        ).onSizeChanged { saveAreaPanelHeight = it.height },
+                )
             }
-        }
-        dataLayer?.let { layer ->
-            DataSettingsLayer(layer, vm, maps, state.camera, quietGeneration) { dataPanelHeight = it }
-        }
-        conditionsLayer?.let { layer ->
-            ConditionsPanelLayer(
+            purgeArea?.let { area ->
+                PurgeAreaSheet(
+                    maps,
+                    area,
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .windowInsetsPadding(
+                            WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                        ).onSizeChanged { purgePanelHeight = it.height },
+                )
+            }
+            PhotoMapLayers(
                 controller = controller,
-                layer = layer,
                 mapping = mapping,
-                maps = maps,
-                vm = vm,
-                tracks = tracks,
-                avalanche = avalanche,
-                sketch = sketch,
-                onOpenAvalancheSettings = onOpenAvalancheSettings,
-                onHeight = { conditionsPanelHeight = it },
+                photos = photos,
+                waypoints = library?.waypoints,
+                waypointId = tappedWaypointId,
+                waypointPhotos = tappedPhotos,
+                toolOpen = directionPhoto != null,
             )
-        }
-        if (sketchUi.active) {
-            SketchTool(
-                ui = sketchUi,
-                vm = sketch,
-                controller = controller,
-                onSaved = { id ->
-                    if (id != null) scope.launch { snackbar.showSnackbar(resources.getString(R.string.sketch_saved)) }
-                },
-                groupColor = shareUi.self?.argb,
-                onSendToGroup = share::shareSketch,
-            )
-        }
-        // The messages stand over the panels (P29.5): « Enregistrement terminé » and its « Reprendre » stay in sight when
-        // the recording is stopped from the positioning panel; drawing, measure and print controls stay over them.
-        Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
-            SnackbarHost(
-                snackbar,
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = bottomClearance + if (chromeShown) barDp else 0.dp)
-                        .padding(bottom = if (barPanelOpen) with(density) { barPanelHeight.toDp() } + 12.dp else 0.dp)
-                        .padding(bottom = toolLift),
-            ) { data ->
-                val visuals = data.visuals
-                if (visuals is RouteNoticeVisuals) {
-                    RouteNoticeSnackbar(
-                        visuals = visuals,
-                        onAllByHand = {
-                            data.dismiss()
-                            draw.setRouting(false)
-                        },
-                        onOpenBRouter = {
-                            data.dismiss()
-                            openBRouter(context)
-                        },
-                    )
-                } else {
-                    Snackbar(data)
+            directionPhoto?.let { photo ->
+                PhotoDirectionTool(
+                    photo = photo,
+                    waypoints = library?.waypoints,
+                    controller = controller,
+                    mapping = mapping,
+                    photos = photos,
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .windowInsetsPadding(
+                                WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                            ).onSizeChanged { directionPanelHeight = it.height },
+                )
+            }
+            if (legendOpen && conditionsLayer == null && mapsPage != MapsPage.SAVE_AREA) {
+                LegendLayer(controller, vm, legendSections, state, quietGeneration, { legendOpen = false }) {
+                    legendPanelHeight = it
                 }
             }
-        }
-        if (toolShown || framing) {
+            dataLayer?.let { layer ->
+                DataSettingsLayer(layer, vm, maps, state.camera, quietGeneration) { dataPanelHeight = it }
+            }
+            conditionsLayer?.let { layer ->
+                ConditionsPanelLayer(
+                    controller = controller,
+                    layer = layer,
+                    mapping = mapping,
+                    maps = maps,
+                    vm = vm,
+                    tracks = tracks,
+                    avalanche = avalanche,
+                    sketch = sketch,
+                    onOpenAvalancheSettings = onOpenAvalancheSettings,
+                    onHeight = { conditionsPanelHeight = it },
+                )
+            }
+            if (sketchUi.active) {
+                SketchTool(
+                    ui = sketchUi,
+                    vm = sketch,
+                    controller = controller,
+                    onSaved = { id ->
+                        if (id != null) scope.launch { snackbar.showSnackbar(resources.getString(R.string.sketch_saved)) }
+                    },
+                    groupColor = shareUi.self?.argb,
+                    onSendToGroup = share::shareSketch,
+                )
+            }
+            // The messages stand over the panels (P29.5): « Enregistrement terminé » and its « Reprendre » stay in sight when
+            // the recording is stopped from the positioning panel; drawing, measure and print controls stay over them.
             Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
-                val toolModifier =
-                    Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = if (framing) 0.dp else barDp + 12.dp)
-                        .onSizeChanged { toolPanelHeight = it.height }
-                        .onGloballyPositioned { toolPanelTop = it.boundsInRoot().top.roundToInt() }
-                if (drawUi.active && drawUi.chooseSegment == null) {
-                    DrawBar(
-                        ui = drawUi,
-                        vm = draw,
-                        groupColor = shareUi.self?.argb,
-                        onSendToGroup = share::shareTrack,
-                        center = { controller.liveCamera.let { it.lat to it.lon } },
-                        maxHeight = toolMaxHeight,
-                        modifier = toolModifier,
-                        backEnabled = !locked,
-                        hooks =
-                            RouteHooks(
-                                insertLegAt = {
-                                    val camera = controller.liveCamera
-                                    draw.insertLegAt(camera.lat, camera.lon, controller.metersFor(TAP_REACH_DP))
-                                },
-                                stopUnder = {
-                                    val camera = controller.liveCamera
-                                    draw.stopUnder(camera.lat, camera.lon, controller.metersFor(TAP_REACH_DP))
-                                },
-                                zoneUnder = {
-                                    val camera = controller.liveCamera
-                                    draw.zoneUnder(camera.lat, camera.lon)
-                                },
-                                poiUnder = {
-                                    val camera = controller.liveCamera
-                                    draw.poiUnder(camera.lat, camera.lon, controller.metersFor(TAP_REACH_DP))
-                                },
-                                reachMeters = { controller.metersFor(TAP_REACH_DP) },
-                                position = { navPosition?.let { it.lat to it.lon } ?: controller.lastPosition() },
-                                onCenter = { lat, lon -> controller.flyTo(lat, lon) },
-                                onInstall = { installBRouter(context) },
-                                // « Voir » (P41.13.4): the zones in the room the boxes and the panel leave, measured
-                                // from the top of the panel (its lift and the system bar below it included).
-                                onFrame = { box ->
-                                    controller.fitBoundsInside(
-                                        box.south,
-                                        box.west,
-                                        box.north,
-                                        box.east,
-                                        top = centreTop,
-                                        bottom = maxOf(centreBottom, toolPanelHeight),
-                                    )
-                                },
-                            ),
-                    )
-                }
-                if (reliefUi.active) {
-                    ReliefPanel(
-                        ui = reliefUi,
-                        vm = relief,
-                        center = { controller.liveCamera.let { it.lat to it.lon } },
-                        maxHeight = toolMaxHeight,
-                        modifier = toolModifier,
-                        backEnabled = !locked,
-                    )
-                }
-                if (measureUi.active) {
-                    MeasureBar(
-                        ui = measureUi,
-                        vm = measure,
-                        center = { controller.liveCamera.let { it.lat to it.lon } },
-                        maxHeight = toolMaxHeight,
-                        modifier = toolModifier,
-                        backEnabled = !locked,
-                        onDownloadArea = onDownloadZone,
-                    )
-                }
-                if (printUi.active) {
-                    val printModifier = toolModifier.onSizeChanged { printPanelHeight = it.height }
-                    if (printUi.stage == PrintStage.SETUP) {
-                        PrintSetupPanel(
-                            ui = printUi,
-                            actions = printActions,
-                            maxHeight = toolMaxHeight,
-                            modifier = printModifier,
-                        )
-                    } else if (printUi.stage == PrintStage.FRAME && printUi.alongTrack) {
-                        PrintTrackActions(
-                            ui = printUi,
-                            onCancel = cancelPrint,
-                            onNext = print::confirm,
-                            maxHeight = toolMaxHeight,
-                            modifier = printModifier,
-                        )
-                    } else if (printUi.stage == PrintStage.FRAME) {
-                        PrintFrameActions(
-                            onCancel = cancelPrint,
-                            onNext = print::confirm,
-                            maxHeight = toolMaxHeight,
-                            modifier = printModifier,
+                SnackbarHost(
+                    snackbar,
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = bottomClearance + if (chromeShown) barDp else 0.dp)
+                            .padding(bottom = if (barPanelOpen) with(density) { barPanelHeight.toDp() } + 12.dp else 0.dp)
+                            .padding(bottom = toolLift),
+                ) { data ->
+                    val visuals = data.visuals
+                    if (visuals is RouteNoticeVisuals) {
+                        RouteNoticeSnackbar(
+                            visuals = visuals,
+                            onAllByHand = {
+                                data.dismiss()
+                                draw.setRouting(false)
+                            },
+                            onOpenBRouter = {
+                                data.dismiss()
+                                openBRouter(context)
+                            },
                         )
                     } else {
-                        PrintConfirmSheet(
-                            ui = printUi,
-                            actions = printActions,
+                        Snackbar(data)
+                    }
+                }
+            }
+        }
+        BoxPart {
+            if (toolShown || framing) {
+                Box(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) {
+                    val toolModifier =
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = if (framing) 0.dp else barDp + 12.dp)
+                            .onSizeChanged { toolPanelHeight = it.height }
+                            .onGloballyPositioned { toolPanelTop = it.boundsInRoot().top.roundToInt() }
+                    if (drawUi.active && drawUi.chooseSegment == null) {
+                        DrawBar(
+                            ui = drawUi,
+                            vm = draw,
+                            groupColor = shareUi.self?.argb,
+                            onSendToGroup = share::shareTrack,
+                            center = { controller.liveCamera.let { it.lat to it.lon } },
                             maxHeight = toolMaxHeight,
-                            modifier = printModifier,
+                            modifier = toolModifier,
+                            backEnabled = !locked,
+                            hooks =
+                                RouteHooks(
+                                    insertLegAt = {
+                                        val camera = controller.liveCamera
+                                        draw.insertLegAt(camera.lat, camera.lon, controller.metersFor(TAP_REACH_DP))
+                                    },
+                                    stopUnder = {
+                                        val camera = controller.liveCamera
+                                        draw.stopUnder(camera.lat, camera.lon, controller.metersFor(TAP_REACH_DP))
+                                    },
+                                    zoneUnder = {
+                                        val camera = controller.liveCamera
+                                        draw.zoneUnder(camera.lat, camera.lon)
+                                    },
+                                    poiUnder = {
+                                        val camera = controller.liveCamera
+                                        draw.poiUnder(camera.lat, camera.lon, controller.metersFor(TAP_REACH_DP))
+                                    },
+                                    reachMeters = { controller.metersFor(TAP_REACH_DP) },
+                                    position = { navPosition?.let { it.lat to it.lon } ?: controller.lastPosition() },
+                                    onCenter = { lat, lon -> controller.flyTo(lat, lon) },
+                                    onInstall = { installBRouter(context) },
+                                    // « Voir » (P41.13.4): the zones in the room the boxes and the panel leave, measured
+                                    // from the top of the panel (its lift and the system bar below it included).
+                                    onFrame = { box ->
+                                        controller.fitBoundsInside(
+                                            box.south,
+                                            box.west,
+                                            box.north,
+                                            box.east,
+                                            top = centreTop,
+                                            bottom = maxOf(centreBottom, toolPanelHeight),
+                                        )
+                                    },
+                                ),
                         )
+                    }
+                    if (reliefUi.active) {
+                        ReliefPanel(
+                            ui = reliefUi,
+                            vm = relief,
+                            center = { controller.liveCamera.let { it.lat to it.lon } },
+                            maxHeight = toolMaxHeight,
+                            modifier = toolModifier,
+                            backEnabled = !locked,
+                        )
+                    }
+                    if (measureUi.active) {
+                        MeasureBar(
+                            ui = measureUi,
+                            vm = measure,
+                            center = { controller.liveCamera.let { it.lat to it.lon } },
+                            maxHeight = toolMaxHeight,
+                            modifier = toolModifier,
+                            backEnabled = !locked,
+                            onDownloadArea = onDownloadZone,
+                        )
+                    }
+                    if (printUi.active) {
+                        val printModifier = toolModifier.onSizeChanged { printPanelHeight = it.height }
+                        if (printUi.stage == PrintStage.SETUP) {
+                            PrintSetupPanel(
+                                ui = printUi,
+                                actions = printActions,
+                                maxHeight = toolMaxHeight,
+                                modifier = printModifier,
+                            )
+                        } else if (printUi.stage == PrintStage.FRAME && printUi.alongTrack) {
+                            PrintTrackActions(
+                                ui = printUi,
+                                onCancel = cancelPrint,
+                                onNext = print::confirm,
+                                maxHeight = toolMaxHeight,
+                                modifier = printModifier,
+                            )
+                        } else if (printUi.stage == PrintStage.FRAME) {
+                            PrintFrameActions(
+                                onCancel = cancelPrint,
+                                onNext = print::confirm,
+                                maxHeight = toolMaxHeight,
+                                modifier = printModifier,
+                            )
+                        } else {
+                            PrintConfirmSheet(
+                                ui = printUi,
+                                actions = printActions,
+                                maxHeight = toolMaxHeight,
+                                modifier = printModifier,
+                            )
+                        }
                     }
                 }
             }
@@ -2928,307 +2934,321 @@ fun MapScreen(
             group = share,
         )
     // The sheets and dialogs are windows of their own: they would stay on top of the screen that covers the map.
-    if (!covered) {
-        if (showAreaHelp) {
-            HelpDialog(stringResource(R.string.sa_help_text), title = stringResource(R.string.sa_band)) {
-                showAreaHelp = false
+    Part {
+        if (!covered) {
+            if (showAreaHelp) {
+                HelpDialog(stringResource(R.string.sa_help_text), title = stringResource(R.string.sa_band)) {
+                    showAreaHelp = false
+                }
             }
-        }
-        val tappedRef = tapped
-        val lib = library
-        if (tappedRef != null && lib != null && directionPhoto == null) {
-            TappedItemSheet(
-                ref = tappedRef,
-                library = lib,
-                from = navPosition?.let { it.lat to it.lon } ?: controller.lastPosition(),
-                onShare = { ref, name ->
-                    tracks.onMapTap(null)
-                    sharing.share(ref, name)
-                },
-                onExport = { ref, name ->
-                    tracks.onMapTap(null)
-                    sharing.export(ref, name)
-                },
-                onDelete = { ref -> tracks.delete(ref) },
-                onDetails = { id ->
-                    tracks.onMapTap(null)
-                    onOpenTrackDetail(id)
-                },
-                onHide = { ref ->
-                    tracks.setVisible(ref, false)
-                    tracks.onMapTap(null)
-                },
-                onEdit = { ref ->
-                    tracks.onMapTap(null)
-                    when (ref.kind) {
-                        ItemKind.TRACK -> {
-                            draw.startEditTrack(ref.id)
-                        }
+            val tappedRef = tapped
+            val lib = library
+            if (tappedRef != null && lib != null && directionPhoto == null) {
+                TappedItemSheet(
+                    ref = tappedRef,
+                    library = lib,
+                    from = navPosition?.let { it.lat to it.lon } ?: controller.lastPosition(),
+                    onShare = { ref, name ->
+                        tracks.onMapTap(null)
+                        sharing.share(ref, name)
+                    },
+                    onExport = { ref, name ->
+                        tracks.onMapTap(null)
+                        sharing.export(ref, name)
+                    },
+                    onDelete = { ref -> tracks.delete(ref) },
+                    onDetails = { id ->
+                        tracks.onMapTap(null)
+                        onOpenTrackDetail(id)
+                    },
+                    onHide = { ref ->
+                        tracks.setVisible(ref, false)
+                        tracks.onMapTap(null)
+                    },
+                    onEdit = { ref ->
+                        tracks.onMapTap(null)
+                        when (ref.kind) {
+                            ItemKind.TRACK -> {
+                                draw.startEditTrack(ref.id)
+                            }
 
-                        ItemKind.ROUTE -> {
-                            draw.startEditRoute(ref.id)
-                        }
+                            ItemKind.ROUTE -> {
+                                draw.startEditRoute(ref.id)
+                            }
 
-                        ItemKind.WAYPOINT -> {
-                            scope.launch {
-                                tracks.waypoint(ref.id)?.let { w ->
-                                    waypointDraft = WaypointDraft(ref.id to w, w.lat to w.lon)
+                            ItemKind.WAYPOINT -> {
+                                scope.launch {
+                                    tracks.waypoint(ref.id)?.let { w ->
+                                        waypointDraft = WaypointDraft(ref.id to w, w.lat to w.lon)
+                                    }
                                 }
                             }
                         }
-                    }
-                },
-                onGoTo = { ref ->
-                    tracks.onMapTap(null)
-                    scope.launch {
-                        // « Aller vers ce point »: the start sheet first (P30.3, variant C).
-                        tracks.waypoint(ref.id)?.let {
-                            navigation.askTarget(NavTarget(it.lat, it.lon, it.name, it.sym))
-                        }
-                    }
-                },
-                alerts = alertUi,
-                onFollow = { ref ->
-                    tracks.onMapTap(null)
-                    alerts.follow(ref)
-                },
-                onStopFollowing = {
-                    tracks.onMapTap(null)
-                    alerts.stopFollowing()
-                },
-                onWatch = { ref ->
-                    tracks.onMapTap(null)
-                    watchDraft = ref
-                },
-                onConvert = { ref, label ->
-                    tracks.onMapTap(null)
-                    scope.launch {
-                        if (tracks.convertRouteToTrack(ref.id)) {
-                            snackbar.showSnackbar(resources.getString(R.string.route_converted, label))
-                        }
-                    }
-                },
-                onDownloadAround = { ref, label ->
-                    tracks.onMapTap(null)
-                    scope.launch {
-                        val path = tracks.corridorPath(ref)
-                        if (path.size >= 2) maps.openCorridor(label, path, vm.state.value.stack)
-                    }
-                },
-                onDismiss = { tracks.onMapTap(null) },
-                profileOf = tracks::profileOf,
-                onHeight = { tappedSheetHeight = it },
-                photos =
-                    tappedWaypointId?.let { id ->
-                        SheetPhotos(
-                            photos = tappedPhotos,
-                            onOpen = { index -> photoHost.open(id, index) },
-                            onAdd = { photoHost.add(id) },
-                        )
                     },
-            )
-        }
-        if (received != null && waypointDraft == null && !goToUi.previewing) {
-            ReceivedHost(
-                received = received,
-                text = receivedText,
-                from = navPosition?.let { it.lat to it.lon } ?: controller.lastPosition(),
-                tracks = tracks,
-                navigation = navigation,
-                snackbar = snackbar,
-                onSave = { prefill -> waypointDraft = WaypointDraft(null, prefill.lat to prefill.lon, prefill) },
-                onSearchWords = onSearchWords,
-            )
-        }
-        if (showAltitude) {
-            AltitudeDialog(
-                status = altitudeStatus,
-                onCalibrate = altitude::calibrate,
-                onDismiss = { showAltitude = false },
-            )
-        }
-        watchDraft?.let { ref ->
-            val waypoint = library?.waypoints?.firstOrNull { it.id == ref.id }
-            val current = alertUi.watches.firstOrNull { it.waypointId == ref.id }
-            WatchDialog(
-                name = waypoint?.name,
-                currentRadius = current?.radiusMeters,
-                watched = current != null,
-                onConfirm = { radius ->
-                    watchDraft = null
-                    alerts.watch(ref.id, radius)
-                },
-                onDisable = {
-                    watchDraft = null
-                    alerts.unwatch(ref.id)
-                },
-                onDismiss = { watchDraft = null },
-            )
-        }
-        // « Aller vers ce point » of a waypoint: the start sheet, the way drawn behind it (P30.3, variant C).
-        // « Heure de demi-tour » (P41.6.7): opened by the band or by « Détails » of a notification.
-        entrustDraft?.let { draft ->
-            EntrustSheet(
-                initial = draft,
-                watchers = outing.watchers(shareUi),
-                nowMs = System.currentTimeMillis(),
-                serverUp = serverUp(shareUi),
-                withReturn = outing::withReturn,
-                onSend = {
-                    outing.entrust(it)
-                    entrustDraft = null
-                },
-                onDismiss = { entrustDraft = null },
-            )
-        }
-        val mineShown = myOuting
-        if (outingSheet && mineShown != null) {
-            MyOutingSheet(
-                mine = mineShown,
-                onFinish = {
-                    outing.finish()
-                    outingSheet = false
-                },
-                onChangeReturn = outing::changeReturn,
-                onCancel = {
-                    outing.cancel()
-                    outingSheet = false
-                },
-                onOtherWatcher = {
-                    outingSheet = false
-                    openEntrust()
-                },
-                onDismiss = { outingSheet = false },
-            )
-        }
-        val turnShown = turnUi ?: returnTurn
-        if (turnSheet && turnShown != null) {
-            TurnaroundSheet(
-                turn = turnShown,
-                choices = TurnChoices.of(appSettings.alerts),
-                pace = LocalWalkPace.current,
-                onChange = navigation::setTurnChoices,
-                onDismiss = { turnSheet = false },
-            )
-        }
-        if (goToUi.previewing) {
-            GoToStartSheet(
-                ui = goToUi,
-                onChoose = navigation::choose,
-                onGo = navigation::go,
-                onDismiss = navigation::cancelStart,
-                turn = turnPreview,
-            )
-        }
-        waypointDraft?.let { draft ->
-            WaypointDraftWindow(
-                draft = draft,
-                library = library,
-                photos = photos,
-                photoHost = photoHost,
-                controller = controller,
-                tracks = tracks,
-                navigation = navigation,
-                onSaved = { scope.launch { snackbar.showSnackbar(resources.getString(R.string.waypoint_saved)) } },
-                onClose = { waypointDraft = null },
-                onReceivedSaved = { received?.dismiss() },
-            )
-        }
-        PhotoHostWindows(
-            host = photoHost,
-            vm = photos,
-            waypointOf = { id ->
-                library?.waypoints?.firstOrNull { it.id == id }?.let { w ->
-                    PhotoWaypoint(w.name ?: resources.getString(R.string.tracks_unnamed), w.lat, w.lon)
-                }
-            },
-            onShowOnMap = { photo, waypoint ->
-                // The cone of the photo, the map saying 17 at least (§ 7, § 8).
-                val lat = photo.originLat ?: waypoint.lat
-                val lon = photo.originLon ?: waypoint.lon
-                val minZoom = mapping.toCameraZoom(CONE_SHOWN_ZOOM)
-                controller.flyTo(lat, lon, maxOf(controller.liveCamera.zoom, minZoom))
-            },
-            newWaypointName = { resources.getString(R.string.waypoint_title_new) },
-        )
-        if (showRecordStart) {
-            // One dialog (P29.5): the activity (« Demander l'activité »), the name and the precision of the points.
-            RecordStartDialog(
-                initialProfile = remember { recording.lastProfile() },
-                askActivity = appSettings.recorder.askActivity,
-                recentActivities = remember { recording.recentActivities() },
-                initialActivity =
-                    remember {
-                        recording.recentActivities().first().takeIf { recording.hasRecentActivity() }
-                    },
-                onStart = { name, profile, activity ->
-                    showRecordStart = false
-                    activity?.let(recording::rememberActivity)
-                    recording.startingFor(activity, profile)
-                    val named =
-                        activity?.let {
-                            resources.getString(R.string.record_named, resources.getString(it.labelRes()), name)
-                        }
-                    startWithPermission(named ?: name, profile)
-                },
-                onDismiss = { showRecordStart = false },
-            )
-        }
-        val recoverable = recordingUi.recoverable
-        if (recoverable != null && !recoveryDismissed) {
-            RecordingRecoveryDialog(
-                onResume = recording::resumeRecovered,
-                onKeep = recording::finishRecovered,
-                onDismiss = { recoveryDismissed = true },
-            )
-        }
-        printUi.outcome?.let { outcome ->
-            PrintOutcomeDialog(
-                outcome = outcome,
-                onDismiss = {
-                    print.dismissOutcome()
-                    // A saved PDF ends the print; after a failure the sheet stays to try again.
-                    if (outcome is PrintOutcome.Exported) print.close()
-                },
-            )
-        }
-        selectedMember?.let { id ->
-            val member = shareUi.members.firstOrNull { it.id == id }
-            if (member == null) {
-                share.select(null)
-            } else {
-                val fix = member.fix
-                MemberSheet(
-                    member = member,
-                    state = PeerState.of(member, System.currentTimeMillis(), serverUp(shareUi)),
-                    onShowOnMap =
-                        fix?.let { f ->
-                            {
-                                share.select(null)
-                                controller.fitBounds(f.lat, f.lon, f.lat, f.lon)
+                    onGoTo = { ref ->
+                        tracks.onMapTap(null)
+                        scope.launch {
+                            // « Aller vers ce point »: the start sheet first (P30.3, variant C).
+                            tracks.waypoint(ref.id)?.let {
+                                navigation.askTarget(NavTarget(it.lat, it.lon, it.name, it.sym))
                             }
-                        },
-                    onGoTo =
-                        fix?.takeIf { !member.isSelf }?.let { f ->
-                            {
-                                share.select(null)
-                                navigation.setTarget(NavTarget(f.lat, f.lon, member.name))
-                            }
-                        },
-                    onSaveTrail = {
-                        share.saveTrail(member)
-                        share.select(null)
+                        }
                     },
-                    onRemove = { share.removeMember(member.id) },
-                    onDismiss = { share.select(null) },
+                    alerts = alertUi,
+                    onFollow = { ref ->
+                        tracks.onMapTap(null)
+                        alerts.follow(ref)
+                    },
+                    onStopFollowing = {
+                        tracks.onMapTap(null)
+                        alerts.stopFollowing()
+                    },
+                    onWatch = { ref ->
+                        tracks.onMapTap(null)
+                        watchDraft = ref
+                    },
+                    onConvert = { ref, label ->
+                        tracks.onMapTap(null)
+                        scope.launch {
+                            if (tracks.convertRouteToTrack(ref.id)) {
+                                snackbar.showSnackbar(resources.getString(R.string.route_converted, label))
+                            }
+                        }
+                    },
+                    onDownloadAround = { ref, label ->
+                        tracks.onMapTap(null)
+                        scope.launch {
+                            val path = tracks.corridorPath(ref)
+                            if (path.size >= 2) maps.openCorridor(label, path, vm.state.value.stack)
+                        }
+                    },
+                    onDismiss = { tracks.onMapTap(null) },
+                    profileOf = tracks::profileOf,
+                    onHeight = { tappedSheetHeight = it },
+                    photos =
+                        tappedWaypointId?.let { id ->
+                            SheetPhotos(
+                                photos = tappedPhotos,
+                                onOpen = { index -> photoHost.open(id, index) },
+                                onAdd = { photoHost.add(id) },
+                            )
+                        },
                 )
             }
-        }
-        importPreview?.let { preview ->
-            ImportDialog(preview = preview, onConfirm = vm::confirmImport, onDismiss = vm::dismissImport)
+            if (received != null && waypointDraft == null && !goToUi.previewing) {
+                ReceivedHost(
+                    received = received,
+                    text = receivedText,
+                    from = navPosition?.let { it.lat to it.lon } ?: controller.lastPosition(),
+                    tracks = tracks,
+                    navigation = navigation,
+                    snackbar = snackbar,
+                    onSave = { prefill -> waypointDraft = WaypointDraft(null, prefill.lat to prefill.lon, prefill) },
+                    onSearchWords = onSearchWords,
+                )
+            }
+            if (showAltitude) {
+                AltitudeDialog(
+                    status = altitudeStatus,
+                    onCalibrate = altitude::calibrate,
+                    onDismiss = { showAltitude = false },
+                )
+            }
+            watchDraft?.let { ref ->
+                val waypoint = library?.waypoints?.firstOrNull { it.id == ref.id }
+                val current = alertUi.watches.firstOrNull { it.waypointId == ref.id }
+                WatchDialog(
+                    name = waypoint?.name,
+                    currentRadius = current?.radiusMeters,
+                    watched = current != null,
+                    onConfirm = { radius ->
+                        watchDraft = null
+                        alerts.watch(ref.id, radius)
+                    },
+                    onDisable = {
+                        watchDraft = null
+                        alerts.unwatch(ref.id)
+                    },
+                    onDismiss = { watchDraft = null },
+                )
+            }
+            // « Aller vers ce point » of a waypoint: the start sheet, the way drawn behind it (P30.3, variant C).
+            // « Heure de demi-tour » (P41.6.7): opened by the band or by « Détails » of a notification.
+            entrustDraft?.let { draft ->
+                EntrustSheet(
+                    initial = draft,
+                    watchers = outing.watchers(shareUi),
+                    nowMs = System.currentTimeMillis(),
+                    serverUp = serverUp(shareUi),
+                    withReturn = outing::withReturn,
+                    onSend = {
+                        outing.entrust(it)
+                        entrustDraft = null
+                    },
+                    onDismiss = { entrustDraft = null },
+                )
+            }
+            val mineShown = myOuting
+            if (outingSheet && mineShown != null) {
+                MyOutingSheet(
+                    mine = mineShown,
+                    onFinish = {
+                        outing.finish()
+                        outingSheet = false
+                    },
+                    onChangeReturn = outing::changeReturn,
+                    onCancel = {
+                        outing.cancel()
+                        outingSheet = false
+                    },
+                    onOtherWatcher = {
+                        outingSheet = false
+                        openEntrust()
+                    },
+                    onDismiss = { outingSheet = false },
+                )
+            }
+            val turnShown = turnUi ?: returnTurn
+            if (turnSheet && turnShown != null) {
+                TurnaroundSheet(
+                    turn = turnShown,
+                    choices = TurnChoices.of(appSettings.alerts),
+                    pace = LocalWalkPace.current,
+                    onChange = navigation::setTurnChoices,
+                    onDismiss = { turnSheet = false },
+                )
+            }
+            if (goToUi.previewing) {
+                GoToStartSheet(
+                    ui = goToUi,
+                    onChoose = navigation::choose,
+                    onGo = navigation::go,
+                    onDismiss = navigation::cancelStart,
+                    turn = turnPreview,
+                )
+            }
+            waypointDraft?.let { draft ->
+                WaypointDraftWindow(
+                    draft = draft,
+                    library = library,
+                    photos = photos,
+                    photoHost = photoHost,
+                    controller = controller,
+                    tracks = tracks,
+                    navigation = navigation,
+                    onSaved = { scope.launch { snackbar.showSnackbar(resources.getString(R.string.waypoint_saved)) } },
+                    onClose = { waypointDraft = null },
+                    onReceivedSaved = { received?.dismiss() },
+                )
+            }
+            PhotoHostWindows(
+                host = photoHost,
+                vm = photos,
+                waypointOf = { id ->
+                    library?.waypoints?.firstOrNull { it.id == id }?.let { w ->
+                        PhotoWaypoint(w.name ?: resources.getString(R.string.tracks_unnamed), w.lat, w.lon)
+                    }
+                },
+                onShowOnMap = { photo, waypoint ->
+                    // The cone of the photo, the map saying 17 at least (§ 7, § 8).
+                    val lat = photo.originLat ?: waypoint.lat
+                    val lon = photo.originLon ?: waypoint.lon
+                    val minZoom = mapping.toCameraZoom(CONE_SHOWN_ZOOM)
+                    controller.flyTo(lat, lon, maxOf(controller.liveCamera.zoom, minZoom))
+                },
+                newWaypointName = { resources.getString(R.string.waypoint_title_new) },
+            )
+            if (showRecordStart) {
+                // One dialog (P29.5): the activity (« Demander l'activité »), the name and the precision of the points.
+                RecordStartDialog(
+                    initialProfile = remember { recording.lastProfile() },
+                    askActivity = appSettings.recorder.askActivity,
+                    recentActivities = remember { recording.recentActivities() },
+                    initialActivity =
+                        remember {
+                            recording.recentActivities().first().takeIf { recording.hasRecentActivity() }
+                        },
+                    onStart = { name, profile, activity ->
+                        showRecordStart = false
+                        activity?.let(recording::rememberActivity)
+                        recording.startingFor(activity, profile)
+                        val named =
+                            activity?.let {
+                                resources.getString(R.string.record_named, resources.getString(it.labelRes()), name)
+                            }
+                        startWithPermission(named ?: name, profile)
+                    },
+                    onDismiss = { showRecordStart = false },
+                )
+            }
+            val recoverable = recordingUi.recoverable
+            if (recoverable != null && !recoveryDismissed) {
+                RecordingRecoveryDialog(
+                    onResume = recording::resumeRecovered,
+                    onKeep = recording::finishRecovered,
+                    onDismiss = { recoveryDismissed = true },
+                )
+            }
+            printUi.outcome?.let { outcome ->
+                PrintOutcomeDialog(
+                    outcome = outcome,
+                    onDismiss = {
+                        print.dismissOutcome()
+                        // A saved PDF ends the print; after a failure the sheet stays to try again.
+                        if (outcome is PrintOutcome.Exported) print.close()
+                    },
+                )
+            }
+            selectedMember?.let { id ->
+                val member = shareUi.members.firstOrNull { it.id == id }
+                if (member == null) {
+                    share.select(null)
+                } else {
+                    val fix = member.fix
+                    MemberSheet(
+                        member = member,
+                        state = PeerState.of(member, System.currentTimeMillis(), serverUp(shareUi)),
+                        onShowOnMap =
+                            fix?.let { f ->
+                                {
+                                    share.select(null)
+                                    controller.fitBounds(f.lat, f.lon, f.lat, f.lon)
+                                }
+                            },
+                        onGoTo =
+                            fix?.takeIf { !member.isSelf }?.let { f ->
+                                {
+                                    share.select(null)
+                                    navigation.setTarget(NavTarget(f.lat, f.lon, member.name))
+                                }
+                            },
+                        onSaveTrail = {
+                            share.saveTrail(member)
+                            share.select(null)
+                        },
+                        onRemove = { share.removeMember(member.id) },
+                        onDismiss = { share.select(null) },
+                    )
+                }
+            }
+            importPreview?.let { preview ->
+                ImportDialog(preview = preview, onConfirm = vm::confirmImport, onDismiss = vm::dismissImport)
+            }
         }
     }
 }
+
+/**
+ * Composes [content] in a method of its own. With every function of P41 together, MapScreen passed the 64 KB of
+ * bytecode a JVM method may hold (« Method too large »): its biggest blocks run in these, nothing changes on screen.
+ */
+@Composable
+private fun Part(content: @Composable () -> Unit) = content()
+
+/** [Part] for a block of the map's [Box] that places its children in it. */
+@Composable
+private fun BoxScope.BoxPart(content: @Composable BoxScope.() -> Unit) = content()
+
 
 /** The figures of the screen grid, projected at each camera move: it reads the camera itself (P15.7, P36 review). */
 @Composable

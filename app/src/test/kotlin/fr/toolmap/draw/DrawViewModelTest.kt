@@ -373,9 +373,8 @@ class DrawViewModelTest {
                         tilePng
                     },
                 ),
-            ) {
-                listOf(zone)
-            }
+                { listOf(zone) },
+            ) { PaceModel.DIN }
         newRouteOfTwoStops()
         waitFor("the zone crossed") { vm.ui.value.quiet != null }
         val quiet = vm.ui.value.quiet!!

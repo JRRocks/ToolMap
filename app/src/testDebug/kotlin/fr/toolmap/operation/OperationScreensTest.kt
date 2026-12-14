@@ -240,7 +240,7 @@ class OperationScreensTest {
         // The phones first settle their view (1.2 s without change): a phone tells what changed since its settled view,
         // so a change that comes before would be its first view, told to no one. Without this, the test depended on
         // how far the clock of the main thread had moved since Membre 7 was shown (failed in a full build).
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SETTLE_WAIT_MS))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(SETTLE_IDLE_MS))
         // « Appliquer » with 45 s: the line of every phone says so, and a message at its bottom (F4 B, `06-f4` B).
         // A phone compares each settled view (1.2 s without change) with the one before, the first being only where it
         // starts: on a loaded machine member 7 may not have settled yet, and a change made now would be that start,
@@ -281,7 +281,10 @@ class OperationScreensTest {
         const val POLL_MS = 100L
         const val MESSAGE_SHOWN_MS = 1_000L
 
-        /** More than the 1.2 s a phone of the demonstration waits for its view to settle. */
-        const val SETTLE_WAIT_MS = 2_000L
+        /**
+         * More than the 1.2 s a phone of the demonstration waits for its view to settle. Two branches of P41 made this
+         * test steady each in its own way (this clock moved at once, the loop below in real time): both are kept.
+         */
+        const val SETTLE_IDLE_MS = 2_000L
     }
 }

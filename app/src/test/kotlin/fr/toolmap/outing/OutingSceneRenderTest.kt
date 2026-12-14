@@ -124,6 +124,7 @@ import fr.toolmap.core.tiles.DownloadArea
 import fr.toolmap.core.tiles.TilePlanner
 import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.data.altitude.AltitudeStatus
+import fr.toolmap.data.avalanche.BraClient
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.download.SourceEstimate
 import fr.toolmap.download.ZoneEstimate
@@ -139,6 +140,7 @@ import fr.toolmap.maps.SaveAreaUi
 import fr.toolmap.navigate.GoToStartSheet
 import fr.toolmap.navigate.GoToUi
 import fr.toolmap.navigate.TargetHud
+import fr.toolmap.navigate.TurnBand as CodeTurnBand
 import fr.toolmap.navigate.TurnChoices
 import fr.toolmap.navigate.TurnaroundSheetContent
 import fr.toolmap.navigate.TurnaroundTexts
@@ -150,6 +152,7 @@ import fr.toolmap.outing.MyOutingSheetContent
 import fr.toolmap.outing.outingLine
 import fr.toolmap.record.RecordStartDialog
 import fr.toolmap.record.RecordingUi
+import fr.toolmap.settings.FakePressureSource
 import fr.toolmap.settings.SettingRow
 import fr.toolmap.settings.SettingsCategory
 import fr.toolmap.settings.SettingsIcons
@@ -167,6 +170,7 @@ import fr.toolmap.ui.theme.OutlinedButton
 import fr.toolmap.ui.theme.TextButton
 import fr.toolmap.ui.theme.ToolMapTheme
 import fr.toolmap.ui.theme.toolMap
+import okhttp3.OkHttpClient
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
@@ -189,7 +193,6 @@ import java.time.ZonedDateTime
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.math.cos
-import fr.toolmap.navigate.TurnBand as CodeTurnBand
 
 /**
  * The screens of the previews of P41.6 to P41.8 (`docs/previews/p41-sortie/`), at the size of the phone of the
@@ -630,7 +633,7 @@ class OutingSceneRenderTest {
         val out = folder()
         val store = SettingsStore(File.createTempFile("settings", ".json").apply { delete() })
         if (on) store.update { it.copy(alerts = it.alerts.copy(turnaroundEnabled = true)) }
-        val vm = SettingsViewModel(store)
+        val vm = settingsViewModel(store)
         vm.category = SettingsCategory.ALERTS
         rule.setContent {
             val settings: AppSettings by vm.settings.collectAsState()
@@ -648,7 +651,7 @@ class OutingSceneRenderTest {
     @Test
     fun alertsToday() {
         val out = folder()
-        val vm = SettingsViewModel(SettingsStore(File.createTempFile("settings", ".json").apply { delete() }))
+        val vm = settingsViewModel(SettingsStore(File.createTempFile("settings", ".json").apply { delete() }))
         vm.category = SettingsCategory.ALERTS
         rule.setContent {
             val settings: AppSettings by vm.settings.collectAsState()
@@ -705,7 +708,7 @@ class OutingSceneRenderTest {
     @Test
     fun marksToday() {
         val out = folder()
-        val vm = SettingsViewModel(SettingsStore(File.createTempFile("settings", ".json").apply { delete() }))
+        val vm = settingsViewModel(SettingsStore(File.createTempFile("settings", ".json").apply { delete() }))
         vm.category = SettingsCategory.PLACEMARKS
         rule.setContent {
             val settings: AppSettings by vm.settings.collectAsState()
@@ -855,7 +858,7 @@ class OutingSceneRenderTest {
     @Test
     fun codeMarks() {
         val out = folder()
-        val vm = SettingsViewModel(SettingsStore(File.createTempFile("settings", ".json").apply { delete() }))
+        val vm = settingsViewModel(SettingsStore(File.createTempFile("settings", ".json").apply { delete() }))
         vm.category = SettingsCategory.PLACEMARKS
         rule.setContent {
             val settings: AppSettings by vm.settings.collectAsState()
@@ -2275,6 +2278,13 @@ class OutingSceneRenderTest {
         val margin = with(rule.density) { listOf(side.roundToPx(), ROOM.roundToPx()) }
         File(out, "$name.room.json").writeText(JSONArray(margin).toString())
     }
+
+    /**
+     * The settings with what the other functions of P41 gave them (bulletins of the slope, the barometer): the version
+     * for the phone joins them all (P41, version d'essai).
+     */
+    private fun settingsViewModel(store: SettingsStore) =
+        SettingsViewModel(store, BraClient(OkHttpClient()), FakePressureSource(available = true))
 
     private fun folder(): File {
         val folder = System.getProperty("toolmap.renders").orEmpty()
