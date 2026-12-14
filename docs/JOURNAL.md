@@ -20,6 +20,22 @@
 
 ---
 
+## 2026-12-14 — Session code p41-sortie — [P41.7] Un seul chemin du retour ; la notification et la feuille suivent l'heure recalculée
+- **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
+- **Objectif** : corriger les cinq défauts relevés par la session maître sur l'émulateur avec 91622a8c (0.4.717, coupure des positions de 9 min) : deux distances pour le même retour, étiquettes de la courbe peu lisibles, notification 41601 restée à l'ancienne heure, menu Position qui compte aussi le chemin du retour, « Par le sommet » déjà passé pendant le retour.
+- **Agent** : Claude (session cloud de codage).
+- **Copies** : GitHub, cette branche à 0.4.719 (cf2397cc), 9f65dcab (0.4.720) en attente de push ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - **1. Un seul chemin du retour** : « Retour au départ » suit la trace bout à bout (le trait au-dessus de la coupure compris, culs-de-sac retirés), le menu Position comptait les parties enregistrées sans ce trait : 319 m contre 328 m (9 m au-dessus de la coupure). `ReturnWay` (`:core`) est ce chemin, pour `FollowLine` comme pour `RecordingUi.wayBack` (mesuré toutes les 30 s par `RecordingController`, les mètres marchés depuis ajoutés), lu par le menu Position, l'heure de demi-tour (« Revenir par le même chemin ») et « Confier ma sortie ».
+  - **2. Étiquettes de la courbe** : déjà réglé par la réponse Demi-tour 25 B (cf2397cc) : un titre qui passe sur la zone après la limite ou sur la nuit a le fond de la feuille, en clair, en sombre et à 1,3.
+  - **3. Notification** : `TurnNotice` : chaque nouvel état sonne une fois ; entre deux, l'heure recalculée remplace le texte de la notification encore affichée, sans son ni vibration (`setSilent`) ; un état sans notification la retire.
+  - **4. Menu Position pendant le retour** : « Vers le départ » dit ce qui reste le long du chemin suivi (`ReturnLeft`), comme le panneau du retour.
+  - **5. Feuille pendant le retour** : la courbe ne montre que l'arrivée au départ depuis maintenant, et la tête dit la ligne de la bande du retour.
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `ReturnWayTest` (116 + 9 + 203 m ; même longueur que la ligne suivie, au millionième de mètre ; ce qui reste pendant le suivi), `RecordingControllerTest` (après une coupure, `wayBack` égale la longueur de la ligne suivie et dépasse les parties enregistrées), `TurnNoticeTest`, `TurnaroundTextsTest` (tête pendant le retour) ; rendu `code-07r-feuille-retour`. Build et CI : rapport § 40.
+- **Problèmes / dette technique** : entre deux mesures (30 s), un cul-de-sac tout juste parcouru n'est retiré du menu qu'à la mesure suivante.
+- **Prochaine étape recommandée** : essai de la session maître sur l'émulateur ; P41.6.8 après la session du relief.
+
 ## 2026-12-14 — Session code p41-sortie — [P41.6] Réponses de la 8e page : bande sur deux lignes, frise de nuit, distance d'un waypoint, compteur après une coupure
 - **Branche / commit** : `claude/charming-albattani-nkz5by` (`.conception-privee` présent : rien n'est publié).
 - **Objectif** : coder les réponses de l'utilisateur du 14/12 (8e page) transmises par la session maître : Demi-tour 21 C (bande du retour coupée avant « · »), Demi-tour 25 B (fond clair sous les titres de la frise sur la nuit), Défaut 1 A (distance et cap figés sur la fiche d'un waypoint après un « Aller vers » arrêté), Enregistrement 1 A (une coupure du GPS ne remet plus le compteur à zéro).

@@ -16,6 +16,7 @@ import org.robolectric.annotation.Config
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** The words of the turnaround time (docs/specs/sortie.md § 2.5, § 2.6), on the example of § 2.4. */
 @RunWith(RobolectricTestRunner::class)
@@ -186,5 +187,12 @@ class TurnaroundTextsTest {
             bandLines("À « Parking des Granges » vers 16:12 · coucher 16:47"),
         )
         assertEquals("Au départ vers 16:12", bandLines("Au départ vers 16:12"))
+    }
+
+    @Test
+    fun `on the way back the head of the sheet says the arrival at the start, not the objective behind`() {
+        val back = state(TurnaroundPhase.RETURNING, tue(16, 8))
+        assertEquals(texts.band(back), texts.header(back))
+        assertTrue(!texts.header(back).contains("13:00"))
     }
 }

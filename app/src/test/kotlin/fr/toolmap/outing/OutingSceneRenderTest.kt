@@ -553,6 +553,13 @@ class OutingSceneRenderTest {
             CodeTurnSheetScreen(base.copy(state = base.state.copy(result = late)))
         }
 
+    /** 7r, code: the sheet on the way back: only the arrival at the start, no objective behind (essai of 0.4.717). */
+    @Test
+    fun codeTurnSheetReturning() =
+        shot("code-07r-feuille-retour", night = false) {
+            CodeTurnSheetScreen(turnUi(TurnaroundPhase.RETURNING, tue(16, 3), tue(16, 8), homeViaTarget = tue(16, 2)))
+        }
+
     /** 7b, code: without the altitudes around the start, the sunset and its note. */
     @Test
     fun codeTurnSheetWithoutRelief() =

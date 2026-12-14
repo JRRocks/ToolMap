@@ -49,6 +49,7 @@ import fr.toolmap.core.settings.AlertSettings
 import fr.toolmap.core.sortie.LimitSource
 import fr.toolmap.core.sortie.PaceModel
 import fr.toolmap.core.sortie.ReturnMode
+import fr.toolmap.core.sortie.TurnaroundPhase
 import fr.toolmap.core.sortie.TurnaroundResult
 import fr.toolmap.core.sortie.TurnaroundState
 import fr.toolmap.operation.OperationIcons
@@ -426,6 +427,19 @@ private fun bars(
             home(via),
             via > deadline,
         )
+    // On the way back the objective is behind: only the arrival at the start, from now (essai of 0.4.717, point 5).
+    if (state.phase == TurnaroundPhase.RETURNING) {
+        val back = state.homeIfNow
+        return listOf(
+            Bar(
+                stringResource(R.string.turn_chart_arrival, texts.chartTime(state.limit, back)),
+                nowMs,
+                back,
+                home(back),
+                back > deadline,
+            ),
+        )
+    }
     return when (r) {
         is TurnaroundResult.TurnBefore -> {
             listOf(

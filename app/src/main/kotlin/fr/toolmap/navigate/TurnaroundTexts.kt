@@ -333,6 +333,8 @@ class TurnaroundTexts(
     fun header(state: TurnaroundState): String = named(headerText(state), state.startName)
 
     private fun headerText(state: TurnaroundState): String {
+        // On the way back, what the band of « Retour au départ » says: the objective is behind.
+        if (state.phase == TurnaroundPhase.RETURNING) return bandText(state)
         val r = state.result
         val goal = reason(state.limit).trimEnd('.').replaceFirstChar { it.lowercase() }
         return when (r) {
