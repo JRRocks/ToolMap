@@ -1744,3 +1744,25 @@ Vérifications :
 plein, l'écran « Opération ».
 
 Code prêt pour l'essai : boutons pleins du mode nuit rouge, réponse 7 b (e1674ce)
+
+## 29. 2026-12-14 — Réponses après l'essai de e1674ce
+
+La session maître a essayé e1674ce (0.4.1005) en mode nuit rouge : la bulle du guide et un dialogue à bouton plein
+sont conformes à la variante 7 b, et le thème normal ne change pas. Réponses à ses questions :
+
+- **La bulle de la visite et celle du guide sont un seul composant** (`TutorialBubble`, `tutorial/TutorialOverlay.kt`).
+  Seuls les boutons changent : « Passer le tuto » et « Suivant » pour la visite, « Terminer » à la fin, « Guide » et
+  « OK » pour une ligne du guide. Tous sont des `PillButton`. « Suivant » et « Terminer » en rouge sont donc couverts
+  par l'essai du « OK », et `RedNightButtonTest` les vérifie aussi.
+- **Relancer la visite pour un essai** : `adb shell pm clear fr.toolmap`. Les réglages sont effacés, `welcomeSeen`
+  avec eux, et les dates d'installation ne changent pas : l'accueil revient au lancement suivant. Une désinstallation
+  suivie d'une installation fait de même.
+- **Une ligne « Refaire le tour »** : je n'en propose pas. L'utilisateur l'a déjà écartée : réponses 11 a et 16 a
+  (spécification `docs/specs/first-launch.md` § 3.5). La ligne retenue est « Guide des fonctions » ; « Revoir
+  l'accueil » (16 c, `q11-a`) et « Revoir le guide » (16 b, `q16-b`) n'ont pas été retenus, et la fin du tuto renvoie
+  au guide. Si l'utilisateur veut revenir sur ce choix, l'aperçu `q11-a` existe déjà.
+- **Étape 6 : toucher « Mode nuit » avance sans allumer le mode** : c'est ce que demande la spécification (§ 3.2,
+  « Gestes ») : un toucher dans une zone mise en avant passe à l'étape suivante, sans lancer la fonction. La visite
+  montre où sont les choses, elle ne change aucun réglage.
+
+Aucun code nouveau.
