@@ -35,6 +35,7 @@
   - `./gradlew :engine:testDebugUnitTest --tests '*EngineParity*'` : parité au bit près, avec des rayons « mur infini » une fois sur deux.
   - `./gradlew check assembleDebug` vert avant le push.
 - **Problèmes / dette technique** : aucun.
+- **Résultat de la CI (run 49277327898, 59acca7)** : vert, contrôle sur émulateur compris. Rapport § 32 clos par « Code prêt pour l'essai ».
 - **Prochaine étape recommandée** : la session des couches réunit le commit du secteur ; P41.5.4 avec P41.12.
 
 ## 2026-12-14 — Session code-p41-relief (9) — [P41.4.4] [P41.5.3] Quatrième essai : graduations gardées, trait caché en rouge
