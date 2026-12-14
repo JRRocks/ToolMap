@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -49,7 +48,7 @@ import kotlin.test.assertEquals
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [35], application = Application::class, qualifiers = "w400dp-h900dp-xxhdpi")
+@Config(sdk = [35], application = Application::class, qualifiers = "fr-rFR-w400dp-h900dp-xxhdpi")
 class NetworkNoticeTest {
     @get:Rule
     val rule = createComposeRule()
@@ -84,10 +83,10 @@ class NetworkNoticeTest {
     fun `nothing computed here, the sheet offers Calculer ici with the weight of the elevations`() {
         showSheet()
         rule.onNodeWithText("Réseau pas encore calculé ici").assertExists()
-        // « 5,3 Mo » on a French phone: the separator follows the language of the machine (formatBytes).
+        // In French, as on the phone: « 5,3 Mo », with a comma (formatBytes follows the language of the phone).
         rule
-            .onNodeWithText("Altitudes de l'écran et de 30 km autour : ≈ 5", substring = true)
-            .assertTextContains("Mo, effacées après le calcul.", substring = true)
+            .onNodeWithText("Altitudes de l'écran et de 30 km autour : ≈ 5,3 Mo, effacées après le calcul.")
+            .assertExists()
         rule.onNodeWithText("Auto · pas encore calculé ici · ", substring = true).assertExists()
         render("code-04-fiche-reseau-calculer-ici")
         // Without the file of the antennas (the test reaches no service), the computation stops and says so.
@@ -118,7 +117,7 @@ class NetworkNoticeTest {
     }
 
     @Test
-    @Config(qualifiers = "w400dp-h900dp-night-xxhdpi")
+    @Config(qualifiers = "fr-rFR-w400dp-h900dp-night-xxhdpi")
     fun dark() {
         showPanel(dark = true) {}
         rule.onNodeWithText("Télécharger").assertExists()
@@ -126,7 +125,7 @@ class NetworkNoticeTest {
     }
 
     @Test
-    @Config(qualifiers = "w400dp-h900dp-night-xxhdpi")
+    @Config(qualifiers = "fr-rFR-w400dp-h900dp-night-xxhdpi")
     fun darkSheet() {
         showSheet(dark = true)
         rule.onNodeWithText("Calculer ici").assertExists()

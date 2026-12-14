@@ -20,6 +20,21 @@
 
 ---
 
+## 2026-12-14 — Session 132 (codage `p41-couches`, suite) — [P41.12.6] Rendus en français : « ≈ 5,3 Mo »
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `5d008f9e`. Commit de cette entrée.
+- **Objectif** : remarque de la session maître du 2026-12-14 : le rendu `code-04-calcul-en-cours` disait « ≈ 5.3 Mo ».
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : le point venait de la langue des tests (anglais). L'application écrit le poids dans la langue du
+  téléphone (`formatBytes`), comme « Enregistrer une zone » et « Stockage ». `NetworkNoticeTest` tourne maintenant en
+  français et vérifie « ≈ 5,3 Mo » mot pour mot. Les six rendus `code-04-*` et `sombre-04-*` sont refaits. Les autres
+  nombres de ces écrans (hauteur d'une antenne, distance au bord d'une zone) passent déjà par les formats de
+  l'application.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `NetworkNoticeTest` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : P41.12.6, ligne « Données » d'« Enregistrer une zone ».
+
 ## 2026-12-14 — Session 131 (codage `p41-couches`, suite) — [P41.12.6] [P41.13.2] Légende cachée sous les panneaux des calques, écart avant l'interrupteur
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `2df59f78`. Commit de cette entrée.
 - **Objectif** : points 11 et 12 relevés par la session de la version d'essai (rapport `p41-integration`, § 5), transmis
