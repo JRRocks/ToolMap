@@ -32,6 +32,7 @@
 - **Décisions (ADR)** : aucune.
 - **Tests / vérifications** : `./gradlew check assembleDebug` vert avant le push.
 - **Problèmes / dette technique** : en CI, aucune capture ne montre un symbole de la carte (pas de carte graphique sur GitHub) ; les repères se vérifient sur l'émulateur du poste en `-gpu host`.
+- **Résultat de la CI (run 49246009401, f6309a0)** : vert, contrôle sur émulateur compris ; repères placés : épingle 1, œil 1, cercle 1, trait A–B 2, A et obstacle 2. Dernier run des témoins (3b4548c, annulé par ce push après l'outil d'essai) : texte, icône SDF et pointillés à 0 pixel, icône ordinaire vue dans un seul onglet. Rapport § 30 clos par « Code prêt pour l'essai ».
 - **Prochaine étape recommandée** : essai de tous les repères par la session maître en `-gpu host`.
 
 ## 2026-12-14 — Session code-p41-relief (7) — [P41.4.5] [P41.5.3] Repères de la carte : l'outil d'essai lit les pixels

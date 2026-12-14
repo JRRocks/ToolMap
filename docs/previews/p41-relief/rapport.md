@@ -1457,3 +1457,38 @@ de l'émulateur (320 × 640 px) tient entier dans le cercle de 5 km. Il passe au
 L'horizon n'a pas changé depuis la description ci-dessus.
 
 Code prêt pour l'essai : P41.4.1 à P41.4.6, P41.5.1 à P41.5.3, corrections des deux essais du 2026-12-13 (1d2b542)
+
+## 30. Code : troisième essai, repères invisibles expliqués (2026-12-14)
+
+Troisième essai de la session maître (1d2b542, 0.4.613) : A, B, C et « 1854 m » au-dessus du profil sont bons. Ce qui
+restait :
+
+- **Repères invisibles à l'écran : cause trouvée, ce n'est pas le code.** Le rendu logiciel de l'émulateur
+  (`-gpu swiftshader_indirect`, celui de la CI et, jusqu'ici, de l'émulateur du poste) ne dessine pas les symboles de
+  MapLibre. La session maître l'a vérifié sur l'APK public 0.4.292 : sans pictogrammes, sans noms de waypoints et sans
+  flèche de position en swiftshader, tous visibles en `-gpu host`. Avec 0.4.613 en `-gpu host`, l'épingle de la fiche se
+  voit au Tour. Les calques témoins de la CI (pixels lus dans l'image de la carte, runs de 3b74fdc, 3f956f7 et 3b4548c)
+  disent la même chose plus précisément :
+  - les ronds (`CircleLayer`), les traits pleins et les tuiles se dessinent ;
+  - le texte, les icônes SDF et les pointillés ne se dessinent jamais (0 pixel), que le calque soit tout en haut ou sous
+    les traces, avec ou sans fondu des symboles ;
+  - les icônes ordinaires ne se dessinent que par moments (un témoin de 16 px vu dans un onglet, pas dans les autres).
+
+  **Pour la session « Sans réseau » (halos pâles, sans disque ni chiffre)** : même cause. Ses disques et ses chiffres
+  sont des icônes ou du texte, ses halos des ronds ou des traits. L'essai des repères se fait en `-gpu host`.
+- **L'outil d'essai** (`ReliefMarksCheck`, `relief-marks.sh`) compte les repères que MapLibre a placés, pas ceux qui
+  se voient. En CI, aucune capture ne montre un symbole de la carte : il ne faut pas s'y fier pour ce qui se voit. Les
+  calques témoins, la lecture des pixels et l'essai sans fondu ont été retirés (f6309a0) ; rien du code de l'application
+  n'avait changé pour contourner le défaut, hormis le cercle du rayon, passé sur une source à lui avec un calque sans
+  filtre, ce qui est plus simple et gardé.
+- **« 8 h » contre « 30° » en été** : une heure laisse maintenant 12 dp libres de chaque côté d'une graduation (test
+  en hiver, en été et à l'équinoxe).
+- **« Altitude du relief : aucun waypoint à ce point » sur un point à 1854 m** : voulu. 1854 m est l'altitude du
+  relief, lue sur les tuiles. Le texte dit qu'aucun waypoint à cet endroit ne donne une altitude plus juste : avec un
+  waypoint, la ligne prend son altitude (aperçu 21, panneau de la vue).
+- **API de l'horizon** : inchangée depuis le § 29.
+
+À l'essai, en `-gpu host` : épingle (fiche), œil et cercle en pointillés (onglet Vue ; dézoomer pour voir le cercle de
+5 km entier), A, B et obstacle (Ligne de vue).
+
+Code prêt pour l'essai : P41.4.1 à P41.4.6, P41.5.1 à P41.5.3, corrections des trois essais des 2026-12-13 et 14 (f6309a0)
