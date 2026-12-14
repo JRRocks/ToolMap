@@ -1716,3 +1716,18 @@ ANR, moteur natif aux commandes) ; il contient aussi e52ab52 (§ 36), dont le ru
 de la pile (point 1) reste au raccord décrit plus haut.
 
 Code prêt pour l'essai : P41.5.2 (thème sombre et grand texte, 84d96ec), P41.4.5 (épingle qui reste, point touché partout, alerte de nuit, panneau réduit, e52ab52), P41.4.4 (ombre de maintenant et altitudes manquantes pour la pile, bande réduite commune) (cf5035a0)
+
+## 38. Garde contre les fonds clairs écrits en dur (2026-12-14)
+
+La session de l'interface a écrit `LightBackgroundsTest` (`core/src/test/kotlin/fr/toolmap/core/night/`, sa branche à
+b47f676). Copié ici tel quel, même chemin et même contenu : **vert sans autre changement**. Les trois fonds qu'il
+relevait dans la version d'essai (e9bfd7e9, ancienne version de cette branche) étaient déjà corrigés :
+
+| Fond | Corrigé | En thème sombre |
+|---|---|---|
+| Pastille de durée de la fiche (`#D4EEEC`) | 84d96ec (§ 35) | sarcelle foncée `#1E4A48` sous `#D4EEEC`, 8,1:1 |
+| Carte « B est visible depuis A » (`#DDF1EF`) | e52ab52 (§ 36, Soleil 14 a) | `#103E3B`, filet `#5CC9C2`, titre `#CDEFEA`, 9,7:1 |
+| Carte « B n'est pas visible depuis A » (`#FBE5E3`) | e52ab52 (§ 36, Soleil 14 a) | `#3D201C`, filet `#FF8F70`, titre `#FFDAD4`, 11,4:1 |
+
+De jour, ces fonds clairs restent ceux des aperçus validés. Le texte posé dessus a une couleur foncée fixe
+(`#122027`, ou le pétrole des puces), comme le veut la règle du test. Le thème clair n'a pas changé.
