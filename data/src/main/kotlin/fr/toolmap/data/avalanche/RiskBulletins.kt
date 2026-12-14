@@ -105,7 +105,15 @@ class RiskBulletins(
         val expired: LocalDateTime? = null,
         /** The snow cover of the valid bulletin (« Neige du bulletin », P41.1.8.3); null without one. */
         val snow: SnowCover? = null,
+        /** Why there is no bulletin to show, when there is neither a valid nor an expired one (§ 5.11). */
+        val missing: Missing? = null,
     )
+
+    /**
+     * The grey banners without any bulletin (answers « Pente 26 » and « Pente 27 », a): no key set, Météo-France said
+     * it has none (out of season), or none ever received.
+     */
+    enum class Missing { NO_KEY, OUT_OF_SEASON, NEVER }
 
     /**
      * What the banner of the risk layer says at ([lat], [lon]), the centre of the map (P41.1.7.4.3): `null` outside
@@ -118,8 +126,12 @@ class RiskBulletins(
         val massif = massifs().massifAt(lat, lon) ?: return null
         val bulletin = repository.forMapNow(massif.number)
         val summary = bulletin?.let(RiskSummary::of)
-        val expired = if (summary == null) repository.newestNow(massif.number)?.issued else null
-        return Centre(massif.number, summary, expired, bulletin?.snow)
+        if (summary != null) return Centre(massif.number, summary, null, bulletin.snow)
+        // Without a key nothing can come: its banner says so first, even over an expired bulletin.
+        if (!settings().hasKey) return Centre(massif.number, null, missing = Missing.NO_KEY)
+        if (repository.foundNoneNow(massif.number)) return Centre(massif.number, null, missing = Missing.OUT_OF_SEASON)
+        val expired = repository.newestNow(massif.number)?.issued
+        return Centre(massif.number, null, expired, missing = if (expired == null) Missing.NEVER else null)
     }
 
     /** The massif under [lat], [lon] (a tap on the map opens its bulletin), null outside every massif. */

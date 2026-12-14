@@ -159,13 +159,31 @@ class RiskBulletinsTest {
     @Test
     fun `the banner says the bulletin of the massif at the centre`() {
         // Chamonix is in the Mont-Blanc massif (3); the Lake of Geneva in none.
-        assertEquals(RiskBulletins.Centre(3, null), bulletins.centre(45.9237, 6.8694))
+        assertEquals(
+            RiskBulletins.Centre(3, null, missing = RiskBulletins.Missing.NEVER),
+            bulletins.centre(45.9237, 6.8694),
+        )
         assertEquals(null, bulletins.centre(46.45, 6.55))
         chamonix()
         val centre = requireNotNull(bulletins.centre(45.9237, 6.8694))
         assertEquals(3, centre.massif)
         assertEquals("M3", centre.summary?.name)
         assertEquals(setOf(3), centre.summary?.levels)
+    }
+
+    @Test
+    fun `without any bulletin the banner says why - no key, out of season, or none received yet`() {
+        avalanche = AvalancheSettings()
+        assertEquals(RiskBulletins.Missing.NO_KEY, bulletins.centre(45.9237, 6.8694)?.missing)
+        avalanche = AvalancheSettings(apiKey = KEY)
+        assertEquals(RiskBulletins.Missing.NEVER, bulletins.centre(45.9237, 6.8694)?.missing)
+        // Météo-France has no bulletin for the massif (404): out of season.
+        server.dispatcher =
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse = MockResponse().setResponseCode(404)
+            }
+        chamonix()
+        assertEquals(RiskBulletins.Missing.OUT_OF_SEASON, bulletins.centre(45.9237, 6.8694)?.missing)
     }
 
     @Test

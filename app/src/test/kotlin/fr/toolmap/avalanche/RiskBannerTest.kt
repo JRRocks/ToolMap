@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import fr.toolmap.core.avalanche.RiskSummary
 import fr.toolmap.core.terrain.TerrainMask
+import fr.toolmap.data.avalanche.RiskBulletins
 import fr.toolmap.ui.theme.ToolMapTheme
 import org.junit.Rule
 import org.junit.Test
@@ -83,13 +84,13 @@ class RiskBannerTest {
     @Test
     fun `one level, or one by half of the compass`() {
         show(example.copy(levels = setOf(2), split = RiskSummary.Split.One(2), aspects = 0))
-        rule.onNodeWithText("2 à toutes les altitudes").assertExists()
+        rule.onNodeWithText("Niveau 2 partout").assertExists()
     }
 
     @Test
     fun `two levels by half`() {
         show(example.copy(split = RiskSummary.Split.Halves(3, 'N', 2, 'S'), aspects = 0))
-        rule.onNodeWithText("3 sur les versants N, 2 sur les versants S").assertExists()
+        rule.onNodeWithText("3 au nord, 2 au sud").assertExists()
     }
 
     private fun showExpired(
@@ -123,61 +124,57 @@ class RiskBannerTest {
     @Test
     fun renderExpiredDark() = renderWith("43-sans-bulletin-sombre") { showExpired(dark = true) }
 
-    /** Not coded: the proposal of rapport § 43 for a massif of which no bulletin was ever received. */
-    @Test
-    fun renderNeverReceivedProposal() =
-        renderWith("43-proposition-jamais-recu") {
-            rule.setContent {
-                ToolMapTheme {
-                    Box(Modifier.width(411.dp).background(MAP).padding(horizontal = 12.2.dp, vertical = 8.dp)) {
-                        RiskBannerGrey(
-                            title = "Pas de bulletin valable",
-                            line = "Pentes de 30° et plus en gris : aucun niveau sans bulletin valable.",
-                            source = "Connectez-vous pour le recevoir.",
-                            action = "Réessayer",
-                            onAction = {},
-                        )
-                    }
+    private fun showMissing(
+        missing: RiskBulletins.Missing,
+        onRetry: () -> Unit = {},
+        onSettings: () -> Unit = {},
+    ) {
+        rule.setContent {
+            ToolMapTheme {
+                Box(Modifier.width(411.dp).background(MAP).padding(horizontal = 12.2.dp, vertical = 8.dp)) {
+                    RiskBannerMissing(missing, 30, onRetry, onSettings)
                 }
             }
         }
-
-    /** Not coded: the proposals of rapport § 48, without a key and out of season (spec § 5.11 asks for a preview). */
-    @Test
-    fun renderNoKeyProposal() =
-        renderWith("48-proposition-sans-cle") {
-            rule.setContent {
-                ToolMapTheme {
-                    Box(Modifier.width(411.dp).background(MAP).padding(horizontal = 12.2.dp, vertical = 8.dp)) {
-                        RiskBannerGrey(
-                            title = "Pas de clé Météo-France",
-                            line = "Pentes de 30° et plus en gris : aucun niveau sans bulletin.",
-                            source = "Ajoutez votre clé dans Réglages ▸ Avalanche.",
-                            action = "Réglages",
-                            onAction = {},
-                        )
-                    }
-                }
-            }
-        }
+    }
 
     @Test
-    fun renderOutOfSeasonProposal() =
-        renderWith("48-proposition-hors-saison") {
-            rule.setContent {
-                ToolMapTheme {
-                    Box(Modifier.width(411.dp).background(MAP).padding(horizontal = 12.2.dp, vertical = 8.dp)) {
-                        RiskBannerGrey(
-                            title = "Pas de bulletin (hors saison)",
-                            line = "Pentes de 30° et plus en gris : aucun niveau sans bulletin valable.",
-                            source = "Météo-France publie les bulletins pendant la saison de ski.",
-                            action = "Réessayer",
-                            onAction = {},
-                        )
-                    }
-                }
-            }
-        }
+    fun `without any bulletin the grey banners of the answers « Pente 26 » and « Pente 27 »`() {
+        var settings = 0
+        showMissing(RiskBulletins.Missing.NO_KEY, onSettings = { settings++ })
+        rule.onNodeWithText("Pas de clé Météo-France").assertExists()
+        rule.onNodeWithText("Pentes de 30° et plus en gris : aucun niveau sans bulletin.").assertExists()
+        rule.onNodeWithText("Ajoutez votre clé dans Réglages ▸ Avalanche.").assertExists()
+        rule.onNodeWithText("Réglages").performClick()
+        assertEquals(1, settings)
+    }
+
+    @Test
+    fun `out of season and never received say so and try again`() {
+        var retried = 0
+        showMissing(RiskBulletins.Missing.OUT_OF_SEASON, onRetry = { retried++ })
+        rule.onNodeWithText("Pas de bulletin (hors saison)").assertExists()
+        rule.onNodeWithText("Météo-France publie les bulletins pendant la saison de ski.").assertExists()
+        rule.onNodeWithText("Réessayer").performClick()
+        assertEquals(1, retried)
+    }
+
+    @Test
+    fun `a massif without any bulletin received`() {
+        showMissing(RiskBulletins.Missing.NEVER)
+        rule.onNodeWithText("Pas de bulletin valable").assertExists()
+        rule.onNodeWithText("Pentes de 30° et plus en gris : aucun niveau sans bulletin valable.").assertExists()
+        rule.onNodeWithText("Connectez-vous pour le recevoir.").assertExists()
+    }
+
+    @Test
+    fun renderNeverReceived() = renderWith("60-jamais-recu") { showMissing(RiskBulletins.Missing.NEVER) }
+
+    @Test
+    fun renderNoKey() = renderWith("60-sans-cle") { showMissing(RiskBulletins.Missing.NO_KEY) }
+
+    @Test
+    fun renderOutOfSeason() = renderWith("60-hors-saison") { showMissing(RiskBulletins.Missing.OUT_OF_SEASON) }
 
     @Test
     fun renderDay() = render(dark = false, "42-bandeau-jour")

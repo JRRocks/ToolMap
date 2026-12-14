@@ -51,4 +51,6 @@ internal val DATA_CREDITS: List<Pair<String, String>> =
         "IGN Géoplateforme" to "© IGN, selon les conditions d'utilisation de la Géoplateforme",
         "Altitudes (tuiles Terrarium)" to "Mapzen, AWS Open Data Terrain Tiles",
         "Recherche de lieux" to "Nominatim (OpenStreetMap) et Géoplateforme IGN",
+        "Contours des pays" to "© contributeurs OpenStreetMap (ODbL), paquet geo-maps à 100 m",
+        "Massifs des bulletins" to "EAWS (CC0)",
     )

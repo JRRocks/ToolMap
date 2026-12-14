@@ -96,6 +96,9 @@ class BulletinRepository(
     fun newestNow(massif: Int): AvalancheBulletin? =
         newest.getOrPut(massif) { listOfNotNull(store.history(massif).firstOrNull()) }.firstOrNull()?.bulletin
 
+    /** Whether the last request of [massif] found no bulletin (out of season, spec § 5.4); read without the lock. */
+    fun foundNoneNow(massif: Int): Boolean = store.known(massif).lastFoundNone
+
     /** The bulletins of [massif] kept, newest first, for the sheet and the full page (« Bulletin d'hier »). */
     suspend fun history(massif: Int): List<BulletinStore.Kept> =
         lock.withLock { withContext(Dispatchers.IO) { store.history(massif) } }

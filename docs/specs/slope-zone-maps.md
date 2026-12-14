@@ -328,10 +328,12 @@ s'arrête et quand les bulletins changent. Ses couleurs sont celles du thème (f
 `onSurface`, ligne de la source `onSurfaceVariant`, action `primary`) : celles de l'aperçu en clair et en sombre.
 Tailles de l'aperçu (16,5 / 14,5 / 13,5 sp, espacement des lettres nul), lignes sur deux lignes au plus, coupées par
 « … ». Le nom du massif vient du bulletin, en minuscules avec majuscules et accents (« HAUTE-ARIEGE » → « Haute-Ariège »).
-Lignes des niveaux hors de l'exemple de l'aperçu (textes sans aperçu, rapport § 42) : « 2 à toutes les altitudes »
-(un seul niveau), « 3 sur les versants N, 2 sur les versants S » (deux niveaux par moitié du compas). Pente minimale :
+Lignes des niveaux hors de l'exemple de l'aperçu (rapport § 42, réponse « Pente 25 » du 2026-12-14 : b) : « Niveau 2
+partout » (un seul niveau, suivi de « · surtout NW à E » quand le bulletin marque des versants), « 3 au nord, 2 au
+sud » (deux niveaux par moitié du compas ; « à l'est », « à l'ouest » pour un bulletin coupé est / ouest). Pente minimale :
 30°, le réglage vient avec P41.1.7.5 ; « Bulletin » retient le massif demandé, sa feuille vient avec P41.1.7.5. Hors de
-tout massif, ou sans bulletin valable, pas de bandeau (le bandeau sans bulletin vient avec P41.1.7.4.4). La pastille
+tout massif, pas de bandeau ; sans bulletin valable, le bandeau gris (§ 5.11, P41.1.7.4.4 ; jamais reçu, sans clé et
+hors saison depuis les réponses Pente 26 et 27 du 2026-12-14). La pastille
 « Légende » de la session des couches n'est pas dans cette branche : le bandeau se cachera derrière elle à la fusion.
 
 Les favoris n'ont pas de lieu (`Workspace` : un nom et des calques) : « ceux des favoris qui en ont » (§ 5.4) ne
@@ -718,8 +720,9 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
 Services EAWS publiant du **CAAML v6** (JSON), sans clé, relevés par camptocamp : Suisse (SLF,
 `aws.slf.ch/api/bulletin/caaml/{lang}/json`), Euregio Tyrol – Haut-Adige – Trentin (`static.avalanche.report`,
 CC BY 4.0), Autriche et Bavière (`static.lawinen-warnung.eu`), Italie AINEVA (`bollettini.aineva.it`), Val d'Aran
-(`static.lauegi.report`). Même modèle une fois lu (niveau par bande d'altitude, orientations, problèmes). Tâche à part
-(P41.1.9), licences de chaque service à lire avant.
+(`static.lauegi.report`). Même modèle une fois lu (niveau par bande d'altitude, orientations, problèmes). Licences de
+chaque service à lire avant. **Plus tard** (réponse Pente 23 c, 2026-12-14) : rien sur les bulletins des autres pays
+pour l'instant ; l'idée est dans `docs/idees-futur.md` et l'ancienne tâche P41.1.9 sort du plan.
 
 ### 5.9 Le bulletin sur les calques de l'utilisateur
 
@@ -914,8 +917,14 @@ bulletin :
   dit pourquoi (« Pas de bulletin (hors saison) », § 5.4 ; clé absente, § 5.3) : textes à montrer en aperçu avant le
   code.
   Codé (P41.1.7.4.4) : le bulletin le plus récent gardé a expiré (`RiskBannerExpired`, « Réessayer » redemande le
-  massif aussitôt, hors du calendrier). Massif dont aucun bulletin n'a jamais été reçu : pas encore de bandeau, texte
-  proposé dans le rapport (§ 43) ; de nuit, le bandeau garde le thème clair (la nuit n'assombrit que les cartes).
+  massif aussitôt, hors du calendrier) ; de nuit, le bandeau garde le thème clair (la nuit n'assombrit que les cartes).
+  Codé le 2026-12-14 (réponses Pente 26 a et 27 a, `RiskBannerMissing`, `RiskBulletins.Missing`), dans cet ordre :
+  sans clé, « Pas de clé Météo-France » ; « Pentes de 30° et plus en gris : aucun niveau sans bulletin. » ;
+  « Ajoutez votre clé dans Réglages ▸ Avalanche. » ; action « Réglages » (ouvre cet onglet). Hors saison (la dernière
+  demande du massif n'a rien trouvé), « Pas de bulletin (hors saison) » ; « Météo-France publie les bulletins pendant
+  la saison de ski. » ; « Réessayer ». Bulletin expiré : ci-dessus. Aucun bulletin jamais reçu, « Pas de bulletin
+  valable » ; « Connectez-vous pour le recevoir. » ; « Réessayer ». La deuxième ligne des deux derniers est celle du
+  bulletin expiré (rapport § 60, rendus `rendus/60-*.png`).
 
 **IGN Pentes selon le bulletin** (Q6, réponse a ; aperçu `08-ign-bulletin`) : ses quatre classes, dans l'ordre de la
 pente, en degrés (Q2) : 30-35° #FAE128, 35-40° #F0A523, 40-45° #CD2323, 45° et + #A02878 ; puis « Opacité : 75 % sur
@@ -975,7 +984,7 @@ panneau : pas d'Annuler / OK.
 - Onglet **Pays** : « Rechercher un pays », cases à cocher (plusieurs pays possibles) ; en bas « Contours des pays :
   © contributeurs OpenStreetMap (ODbL) », la forme que l'application écrit déjà (`strings.xml`).
 - Onglet **Massif** : « Rechercher un massif », massifs des bulletins groupés par service (« France · Météo-France » ;
-  « Suisse · SLF (2e étape) » grisé jusqu'à P41.1.9) ; en bas « Contours des massifs : EAWS (CC0) ».
+  « Suisse · SLF (2e étape) » grisé tant que les autres pays sont à faire, § 5.8) ; en bas « Contours des massifs : EAWS (CC0) ».
 - Onglet **Croquis** : les zones tracées avec l'outil Forme ▸ Zone de Traces ▸ Croquis (« Croquis du 8 déc. · zone 1 »,
   sous-titre : le motif et la couleur comme Croquis les écrit, et le nombre de points : « Contour bleu · 6 points »,
   « Hachures rouges : Interdit · 9 points »), une seule à la fois ; le contour s'affiche avec son motif tant que la
@@ -991,8 +1000,8 @@ panneau : pas d'Annuler / OK.
 > zoom sont posées (`LayerConfig.hasDisplayConditions`). Pays dans l'ordre : cochés, puis ceux à moins de 300 km du
 > centre de la carte du plus proche au plus loin (`CountryMap.nearby`), puis les autres par ordre alphabétique ;
 > recherche sans accents (`CountryNames`, noms français du système, `XKX` → Kosovo). Massifs : les 35 de Météo-France
-> par numéro (`MassifNames`, noms d'EAWS) ; « Suisse · SLF (2e étape) » : titre grisé seul, sans lignes, jusqu'à
-> P41.1.9. Croquis : `SketchZones` (formes fermées de Croquis, une zone par forme, numérotées dans leur croquis) ; la
+> par numéro (`MassifNames`, noms d'EAWS) ; « Suisse · SLF (2e étape) » : titre grisé seul, sans lignes, tant que
+> les autres pays sont à faire (§ 5.8). Croquis : `SketchZones` (formes fermées de Croquis, une zone par forme, numérotées dans leur croquis) ; la
 > condition garde le nom (« Croquis du 8 déc. · zone 1 ») avec la copie du contour ; contour tracé sur la carte
 > avec le motif et la couleur de Croquis, ou en turquoise quand la zone n'est plus dans Croquis. Comparaisons :
 > `docs/previews/p41-pente-zone/rendus/56-*.png` (rapport § 56).
@@ -1013,9 +1022,10 @@ La partie maritime des pays (eaux territoriales) est sans effet en montagne.
 > `tools/p41-pente/countries.py`) : 250 pays, 556 886 points, **1 980 044 octets** (déjà compressés : autant dans
 > l'APK), un bloc gzip par pays ; `CountryMap` lit l'index, puis le seul contour d'un pays qu'une zone nomme (les
 > quatre pays des Alpes en ≈ 4 ms sur la machine de build). France et Italie se raccordent sans couture le long du
-> Mont-Blanc. La mention dans « À propos » attend la validation de l'aperçu
-> `docs/previews/p41-pente-zone/rendus/55-a-propos-credits.png` (rapport, § 55) ; celle de l'onglet Pays vient avec
-> la feuille (P41.2.3). Depuis P41.2.3, le fichier est en version 2 : l'index donne aussi le rectangle de chaque pays
+> Mont-Blanc. Mention dans « Aide et à propos » ▸ « Cartes et données » (2026-12-14, réponse Pente 29 a, aperçu
+> `docs/previews/p41-pente-zone/rendus/55-a-propos-credits.png`) : « Contours des pays » (« © contributeurs
+> OpenStreetMap (ODbL), paquet geo-maps à 100 m ») et « Massifs des bulletins » (« EAWS (CC0) ») ; celle de l'onglet
+> Pays vient avec la feuille (P41.2.3). Depuis P41.2.3, le fichier est en version 2 : l'index donne aussi le rectangle de chaque pays
 > (pays proches sans lire leurs contours), **1 984 090 octets**.
 
 ### 6.3 Le calcul
