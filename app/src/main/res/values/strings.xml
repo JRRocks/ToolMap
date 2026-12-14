@@ -2119,6 +2119,7 @@
   <string name="update_held_guiding_later">Après le guidage</string>
   <string name="update_install">Installer</string>
   <string name="update_done_channel">ToolMap mis à jour</string>
+  <string name="update_ready_channel">Mise à jour prête</string>
   <string name="update_done_title">✅ ToolMap est à jour</string>
   <string name="update_done_text">Version %1$s · touchez pour ouvrir</string>
   <string name="update_done_open">Ouvrir</string>

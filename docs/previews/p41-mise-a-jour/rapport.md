@@ -1594,3 +1594,18 @@ aperçu si besoin. Recommandation : importance par défaut (icône dans la barre
 ni son), parce que l'installation attend un geste de l'utilisateur.
 
 Question pour l'utilisateur
+
+## 2026-12-14 (suite) — P41.18.11 : « prête » avec la montagne, dans la barre d'état
+
+**Réponses de l'utilisateur** (7ᵉ page de choix, 2026-12-14, relayées par la session principale), mot pour mot :
+« Mise à jour 13. petite icône des notifications : a, montagne pour « prête » » ; « Mise à jour 14. « prête » dans la
+barre d’état : a, dans la barre d’état ».
+
+**Appliqué.** La notification « 📦 ToolMap 0.4.293 est prête » (23) a la petite icône `ic_stat_toolmap`, la montagne de
+la 24. Elle passe dans un nouveau canal « Mise à jour prête » (`app-update-ready`), en importance par défaut et sans
+son : son icône paraît dans la barre d'état, sans passage en haut de l'écran. Un canal créé ne peut pas changer
+d'importance, d'où le nouveau canal. Le téléchargement et l'attente gardent la flèche animée d'Android, en importance
+basse. `docs/specs/app-update.md` (tableau des textes et § « à vérifier sur le téléphone ») est mis à jour.
+
+**Comment c'est vérifié.** `UpdateNotificationsTest` : « prête » crée son canal en importance par défaut, sans son, avec
+la montagne ; `./gradlew check assembleDebug` vert (0.4.1111).

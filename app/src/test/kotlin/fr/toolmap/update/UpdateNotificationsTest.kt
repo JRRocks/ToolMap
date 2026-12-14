@@ -33,11 +33,15 @@ class UpdateNotificationsTest {
     private fun posted(): List<Notification> = shadowOf(manager).allNotifications
 
     @Test
-    fun readyMakesItsChannel() {
-        assertNull(manager.getNotificationChannel("app-update"))
+    fun readyMakesItsChannelWithTheMountainInTheStatusBar() {
+        assertNull(manager.getNotificationChannel("app-update-ready"))
         UpdateNotifications.ready(app, "0.4.293")
-        assertNotNull(manager.getNotificationChannel("app-update"))
-        assertEquals("app-update", posted().single().channelId)
+        val channel = assertNotNull(manager.getNotificationChannel("app-update-ready"))
+        assertEquals(NotificationManager.IMPORTANCE_DEFAULT, channel.importance)
+        assertNull(channel.sound)
+        val ready = posted().single()
+        assertEquals("app-update-ready", ready.channelId)
+        assertEquals(R.drawable.ic_stat_toolmap, ready.smallIcon.resId)
     }
 
     @Test

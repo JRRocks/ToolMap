@@ -781,6 +781,8 @@ après.
 - L'en-tête et la petite icône des notifications de la mise à jour : déduits du code, « ToolMap · maintenant » sans le
   nom du canal (aucun sous-texte n'est posé) et la flèche de téléchargement d'Android (`stat_sys_download`,
   `stat_sys_download_done`) ; les aperçus `09`, `23`, `36` et `38` les dessinent ainsi, avec la mention « Schéma ».
+  Depuis le 2026-12-14 (réponse 13 a), « prête » a la montagne `ic_stat_toolmap` ; la flèche reste pour le
+  téléchargement et l'attente.
 - « Envoyer ma version » (réponse 10, A) : l'envoi par Quick Share et par Bluetooth (certains téléphones refusent de
   recevoir un `.apk` par Bluetooth) et l'installation sur le téléphone de l'ami.
 
@@ -842,7 +844,7 @@ thème) ; les aperçus les dessinent à l'échelle, 1 px pour 1 dp et 1 sp, « a
 | Notification d'attente | « ⏸️ En attente du réseau » ; « 21 Mo / 34 Mo » ; « Annuler » ; petite icône de la progression d'aujourd'hui (`stat_sys_download`) | `36` (`09`) |
 | Installation | « 📦 Installation… » ; « ToolMap va se fermer pour s'installer. Rouvrez-le ensuite. » | `37` (`10`) |
 | Installation retenue | « 📦 La 0.4.293 est prête » ; « Vous enregistrez une trace : l'installation va l'arrêter. Rouvrez ToolMap ensuite pour la reprendre. » ; « Après l'enregistrement » ; « Installer ». Partage : « Vous partagez votre position : l'installation va la couper. Rouvrez ToolMap ensuite pour la reprendre. » ; « Après le partage ». Guidage : « Vous suivez un itinéraire : l'installation va l'arrêter. Rouvrez ToolMap ensuite pour le reprendre. » ; « Après le guidage ». Activité finie : « ToolMap va se fermer pour s'installer. Rouvrez-le ensuite. » ; « Plus tard » ; « Installer » | `26` (`11`) |
-| Notification « prête » (confirmation d'Android, ou ToolMap pas à l'écran) | « 📦 ToolMap 0.4.293 est prête » ; « Touchez pour l'installer » ; petite icône inchangée (`stat_sys_download_done`) ; aujourd'hui : « ToolMap 0.4.293 prête à installer » ; « Touchez pour installer la mise à jour » | `23` (`38`) |
+| Notification « prête » (confirmation d'Android, ou ToolMap pas à l'écran) | « 📦 ToolMap 0.4.293 est prête » ; « Touchez pour l'installer » ; petite icône `ic_stat_toolmap`, la montagne (réponse 13 a, 2026-12-14) ; canal « Mise à jour prête », importance par défaut sans son : dans la barre d'état (réponse 14 a, 2026-12-14) ; aujourd'hui : « ToolMap 0.4.293 prête à installer » ; « Touchez pour installer la mise à jour » | `23` (`38`) |
 | Notification d'après | « ✅ ToolMap est à jour » ; « Version 0.4.293 · touchez pour ouvrir » ; « Ouvrir » ; canal « ToolMap mis à jour » ; petite icône `ic_stat_toolmap` | `24` (`12`) |
 | Bandeau de réouverture | 🎉 à la place de l'icône (la coche de `13`) ; « ToolMap 0.4.293 installée » ; « Voir ce qui a changé » ; « Nouveautés » | `25` (`13`) |
 | Page « Nouveautés » | « Nouveautés » ; « 📱 Vous avez la 0.4.293 » ; dates en clair ; lignes de `nouveautes.md` | `20` (`15` ; côte à côte : `33`) |

@@ -25,6 +25,9 @@ import fr.toolmap.R
 object UpdateNotifications {
     private const val CHANNEL_ID = "app-update"
     private const val DONE_CHANNEL_ID = "app-updated"
+
+    /** « prête »: default importance without sound, so that it shows in the status bar (answer 14 a, 2026-12-14). */
+    private const val READY_CHANNEL_ID = "app-update-ready"
     private const val NOTIFICATION_ID = 0x7031
 
     /** The progress, also the notification of the foreground task: WorkManager removes it when the task ends. */
@@ -115,18 +118,28 @@ object UpdateNotifications {
         )
     }
 
+    /** « 📦 ToolMap 0.4.293 est prête » (aperçu 23), with the mountain icon (answer 13 a, 2026-12-14). */
     fun ready(
         context: Context,
         version: String,
     ) {
-        ensureChannel(context)
         cancelProgress(context)
+        val manager = context.getSystemService(NotificationManager::class.java)
+        if (manager.getNotificationChannel(READY_CHANNEL_ID) == null) {
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    READY_CHANNEL_ID,
+                    context.getString(R.string.update_ready_channel),
+                    NotificationManager.IMPORTANCE_DEFAULT,
+                ).apply { setSound(null, null) },
+            )
+        }
         notify(
             context,
             NOTIFICATION_ID,
             NotificationCompat
-                .Builder(context, CHANNEL_ID)
-                .setSmallIcon(android.R.drawable.stat_sys_download_done)
+                .Builder(context, READY_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_toolmap)
                 .setContentTitle(context.getString(R.string.update_ready_title, version))
                 .setContentText(context.getString(R.string.update_ready_text))
                 .setAutoCancel(true)
