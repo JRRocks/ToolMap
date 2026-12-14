@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -40,10 +42,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.toolmap.R
@@ -185,15 +189,18 @@ private fun <T> Segments(
     selected: T,
     onChoose: (T) -> Unit,
 ) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+    // The segments keep one height when one of them goes on two lines.
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
         choices.forEachIndexed { index, (value, label) ->
             SegmentedButton(
                 selected = value == selected,
                 onClick = { onChoose(value) },
                 shape = SegmentedButtonDefaults.itemShape(index, choices.size),
+                modifier = Modifier.fillMaxHeight(),
                 icon = {},
             ) {
-                Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // On two lines rather than cut when the text of the phone is larger (« Carte ARCEP » at 130 %).
+                Text(label, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             }
         }
     }
@@ -217,12 +224,12 @@ private fun OperatorChoice(
             contentPadding = PaddingValues(start = 10.dp, end = 4.dp, top = 0.dp, bottom = 0.dp),
             // Black text in semi-bold and a sharp edge (aperçu 04-reseau-affiche).
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurfaceVariant),
+            border = BorderStroke(1.dp, OPERATOR_EDGE),
         ) {
             Icon(DataLayerIcons.SimCard, contentDescription = null, modifier = Modifier.size(18.dp))
             Text(
                 operatorLabel(shown, sim),
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(horizontal = 8.dp),
             )
@@ -234,6 +241,7 @@ private fun OperatorChoice(
                     text = {
                         Text(
                             operatorLabel(operator, sim),
+                            style = MaterialTheme.typography.bodyLarge,
                             fontWeight = if (operator == shown) FontWeight.Bold else null,
                         )
                     },
@@ -441,3 +449,6 @@ fun networkSummary(
 
 private const val HALF = 0.5f
 private val OPERATOR_HEIGHT = 32.dp
+
+/** The edge of the operator button (aperçu 04-reseau-affiche). */
+private val OPERATOR_EDGE = Color(0xFF8F9A9E)

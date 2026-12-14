@@ -151,6 +151,9 @@ class ToolPanelsTest {
         rule.waitUntil(TIMEOUT_MS) { vm.ui.value.route?.plan?.stops?.size == 2 }
         vm.startZone()
         vm.placeZone(45.005, 6.0)
+        // The zone reaches the state of the screen once the plan is published, off the test thread: wait for it,
+        // or the panel is drawn before it and shows the switch (failed under the load of the whole suite).
+        rule.waitUntil(TIMEOUT_MS) { vm.ui.value.route?.plan?.zones?.size == 1 }
         var inZone by mutableStateOf<Int?>(0)
         val hooks =
             RouteHooks(
