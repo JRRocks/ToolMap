@@ -168,6 +168,9 @@ class MapController(
     /** Called with the track, route or waypoint under a tap, or `null` for a tap on the bare map. */
     var onItemTap: (ItemRef?) -> Unit = {}
 
+    /** A tap on no waypoint, track or member: the data layers say what is there (P41.13.2, spec § 3.4). */
+    var onDataTap: (lat: Double, lon: Double) -> Unit = { _, _ -> }
+
     /** Called with the id of the group member whose disc was tapped. */
     var onMemberTap: (Long) -> Unit = {}
 
@@ -587,6 +590,7 @@ class MapController(
             }
             val ref = itemAt(m, point)
             onItemTap(ref)
+            if (ref == null) onDataTap(point.latitude, point.longitude)
             ref != null
         }
         m.addOnMapLongClickListener { point ->

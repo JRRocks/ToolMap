@@ -586,6 +586,35 @@
   <string name="route_zone_hint">Placez le réticule au centre de la zone.</string>
   <string name="route_zone_place">Éviter cette zone</string>
   <string name="route_zone_remove">Retirer la zone</string>
+  <plurals name="route_quiet_crosses">
+    <item quantity="one">Traverse %1$d zone de quiétude active</item>
+    <item quantity="other">Traverse %1$d zones de quiétude actives</item>
+  </plurals>
+  <plurals name="route_quiet_avoids">
+    <item quantity="one">Évite %1$d zone de quiétude</item>
+    <item quantity="other">Évite %1$d zones de quiétude</item>
+  </plurals>
+  <plurals name="route_quiet_rules">
+    <item quantity="one">Entre dans %1$d zone réglementée</item>
+    <item quantity="other">Entre dans %1$d zones réglementées</item>
+  </plurals>
+  <plurals name="route_quiet_rules_text">
+    <item quantity="one">%1$d m du trajet : ses règles sont dans sa fiche.</item>
+    <item quantity="other">%1$d m du trajet : leurs règles sont dans leurs fiches.</item>
+  </plurals>
+  <plurals name="route_quiet_rules_also">
+    <item quantity="one">Entre aussi dans %1$d zone réglementée (%2$d m).</item>
+    <item quantity="other">Entre aussi dans %1$d zones réglementées (%2$d m).</item>
+  </plurals>
+  <string name="route_quiet_pass">%1$s, à préserver jusqu\'au %2$s (%3$d\u00A0m).</string>
+  <string name="route_quiet_pass_all_year">%1$s, à préserver toute l\'année (%2$d\u00A0m).</string>
+  <string name="route_quiet_no_other_way">Pas d\'autre chemin : %1$s</string>
+  <string name="route_quiet_detour">%1$s : détour de %2$d m, %3$d min de plus.</string>
+  <string name="route_quiet_detour_short">%1$s : détour de %2$d m.</string>
+  <string name="route_quiet_no_detour">%1$s : sans détour.</string>
+  <string name="route_quiet_avoided">%1$s : contournée par l\'itinéraire.</string>
+  <string name="route_quiet_avoid">Éviter</string>
+  <string name="route_quiet_show">Voir</string>
   <plurals name="route_zone_count">
     <item quantity="one">%1$d zone évitée</item>
     <item quantity="other">%1$d zones évitées</item>
@@ -1357,6 +1386,7 @@
   <string name="about_privacy_tiles">Pour afficher une carte en ligne, l\'application demande les tuiles aux serveurs de cette carte, avec l\'adresse IP du téléphone et les en-têtes que sa définition prévoit (Referer, User-Agent, clé d\'API). Les cartes en http ne sont pas chiffrées.</string>
   <string name="about_privacy_search">La recherche de lieux n\'envoie le texte tapé aux services (Géoplateforme IGN, Nominatim) qu\'à la validation, et jamais en mode hors ligne.</string>
   <string name="about_privacy_elevation">Le calage de l\'altimètre peut demander des tuiles d\'altitude (Terrarium) autour de votre position.</string>
+  <string name="about_privacy_quiet">Les zones de quiétude de la faune viennent de Biodiv\'Sports (biodiv-sports.fr) : l\'application lui demande celles de l\'écran ou de la zone enregistrée, sans rien envoyer d\'autre que ce rectangle.</string>
   <string name="about_privacy_share">Le partage est direct entre téléphones : ni serveur de ToolMap, ni compte. Tant que l\'option STUN est active, l\'adresse IP publique du téléphone est révélée au serveur STUN de Google pour établir la liaison ; vous pouvez la désactiver dans l\'écran Partage (la liaison directe est alors plus difficile).</string>
   <string name="about_privacy_backup">Le fichier de sauvegarde n\'est pas chiffré et contient vos traces : gardez-le en lieu sûr. La clé du partage de position n\'y figure jamais.</string>
   <string name="about_limits_title">Limites connues</string>
@@ -1523,6 +1553,9 @@
   <string name="alert_back_text">Vous êtes à nouveau sur le tracé.</string>
   <string name="alert_arrived_title">Arrivée</string>
   <string name="alert_arrived_text">Vous avez atteint la fin de la trace.</string>
+  <string name="alert_quiet_title">Zone de quiétude</string>
+  <string name="alert_quiet_text">Vous entrez dans « %1$s », à préserver jusqu\'au %2$s.</string>
+  <string name="alert_quiet_text_all_year">Vous entrez dans « %1$s », à préserver toute l\'année.</string>
   <string name="follow_title">Suivi : %1$s</string>
   <string name="follow_progress">%1$s parcourus · %2$s restants</string>
   <string name="follow_off">Écart : %1$s</string>
@@ -1604,6 +1637,9 @@
   <string name="am_group_imported">Mes cartes</string>
   <string name="am_group_local">Cartes locales (paquets .mbtiles)</string>
   <string name="am_group_other">Autres cartes</string>
+  <!-- « Données ouvertes »: the layers ToolMap draws itself (P41.12, choices 8 a and 21 a) -->
+  <string name="am_group_data">Données ouvertes</string>
+  <string name="am_group_data_credit">ANFR · ARCEP · Biodiv\'Sports · dessinées par ToolMap</string>
   <string name="am_group_size">%1$s</string>
   <string name="am_expand">Déplier le groupe</string>
   <string name="am_collapse">Replier le groupe</string>
@@ -1731,6 +1767,17 @@
   <string name="sa_row_none">Aucune tuile à ces zooms</string>
   <string name="sa_row_waiting">Zooms %1$d à %2$d (sur %3$d) · calcul…</string>
   <string name="sa_row_unchecked">Non cochée</string>
+  <!-- « Données » of « Enregistrer une zone »: the data layers kept with the zone (P41.13.3, aperçu 10) -->
+  <string name="sa_data">Données</string>
+  <plurals name="sa_data_quiet">
+    <item quantity="one">%1$d zone · %2$s · Biodiv\'Sports du %3$s</item>
+    <item quantity="many">%1$d zones · %2$s · Biodiv\'Sports du %3$s</item>
+    <item quantity="other">%1$d zones · %2$s · Biodiv\'Sports du %3$s</item>
+  </plurals>
+  <string name="sa_data_quiet_none">Aucune zone ici · Biodiv\'Sports du %1$s</string>
+  <string name="sa_data_computing">Biodiv\'Sports · calcul…</string>
+  <string name="sa_data_too_wide">Zone trop étendue pour Biodiv\'Sports : zones non gardées</string>
+  <string name="sa_data_no_answer">Biodiv\'Sports n\'a pas répondu : nouvel essai à l\'enregistrement</string>
   <string name="sa_row_stored">Zooms %1$d à %2$d (sur %3$d) · %4$s à télécharger · %5$s · %6$s</string>
   <string name="sa_row_all_stored">Zooms %1$d à %2$d (sur %3$d) · déjà enregistrée</string>
   <!-- The elevation tiles the maps drawn in an elevation band need offline (P20) -->
@@ -2333,6 +2380,7 @@
   <string name="fav_change_hidden">masquée</string>
   <string name="fav_change_elevation">altitudes changées</string>
   <string name="fav_change_colours">couleurs changées</string>
+  <string name="fav_change_data">réglages changés</string>
   <string name="fav_change_added">ajoutée</string>
   <string name="fav_change_removed">retirée</string>
   <string name="fav_change_order">Ordre des cartes changé</string>
@@ -2537,6 +2585,64 @@
     <item>rouges</item><item>orange</item><item>jaunes</item><item>vertes</item>
     <item>bleues</item><item>violettes</item><item>noires</item><item>blanches</item>
   </string-array>
+  <!-- « Légende »: one pill under the boxes and one panel for every data layer (P41.12, spec § 3.6, note 9) -->
+  <string name="legend_pill">Légende</string>
+  <string name="legend_title">Légende</string>
+  <plurals name="legend_layers">
+    <item quantity="one">%d calque de données</item>
+    <item quantity="other">%d calques de données</item>
+  </plurals>
+  <string name="legend_subtitle_favorite">%1$s · %2$s</string>
+  <string name="legend_network_title">Réseau %1$s · %2$s</string>
+  <string name="legend_network_all_title">Tous les réseaux · %1$s</string>
+  <string name="network_use_calls">appels et SMS</string>
+  <string name="network_use_internet">internet</string>
+  <string name="network_op_orange">Orange</string>
+  <string name="network_op_sfr">SFR</string>
+  <string name="network_op_bouygues">Bouygues Telecom</string>
+  <string name="network_op_free">Free</string>
+  <string name="legend_network_all_short">tous les réseaux</string>
+  <string name="network_class_good">bon</string>
+  <string name="network_class_medium">moyen</string>
+  <string name="network_class_weak">faible</string>
+  <string name="network_class_none">aucun</string>
+  <string name="network_arcep_very_good">très bonne</string>
+  <string name="network_arcep_good">bonne</string>
+  <string name="network_arcep_limited">limitée</string>
+  <string name="network_arcep_none">aucune</string>
+  <string name="network_not_computed">Pas encore calculé ici</string>
+  <string name="network_source_calculated">Calculé ici d\'après les antennes de l\'ANFR (fichier du %1$s) et le relief : une estimation, pas une mesure.</string>
+  <string name="network_source_arcep">Carte de l\'ARCEP du %1$s (Mon Réseau Mobile), simulée par les opérateurs.</string>
+  <string name="legend_quiet_title">Zones de quiétude · %1$s</string>
+  <string name="quiet_class_active">en vigueur</string>
+  <string name="quiet_class_off">autre saison</string>
+  <string name="quiet_class_rule">règle</string>
+  <string name="quiet_zone_kind">Zone de quiétude · %1$s</string>
+  <string name="quiet_zone_kind_rule">Zone de quiétude · règle</string>
+  <string name="quiet_zone_inside">Vous êtes dans cette zone</string>
+  <string name="quiet_zone_period">À préserver du %1$s au %2$s</string>
+  <string name="quiet_zone_period_and">%1$s et du %2$s au %3$s</string>
+  <string name="quiet_zone_all_year">À préserver toute l\'année</string>
+  <string name="quiet_zone_first_day">1er %1$s</string>
+  <string name="quiet_zone_entered_by">Saisie par %1$s, mise à jour le %2$s</string>
+  <string name="quiet_zone_updated">Mise à jour le %1$s</string>
+  <string name="quiet_zone_page">Page de la zone</string>
+  <string name="quiet_zone_current_month">%1$s, le mois affiché</string>
+  <string name="quiet_settings_title">Zones affichées</string>
+  <string name="quiet_settings_subtitle">Zones de quiétude de la faune</string>
+  <string name="quiet_settings_month">Mois</string>
+  <string name="quiet_settings_this_month">%1$s (ce mois-ci)</string>
+  <string name="quiet_settings_practices">Pratiques</string>
+  <string name="quiet_settings_all">Toutes</string>
+  <string name="quiet_settings_all_practices">Toutes les pratiques</string>
+  <string name="quiet_settings_alert">Alerte à l\'entrée d\'une zone</string>
+  <string name="quiet_settings_alert_sound">Vibration et son : Réglages ▸ Alertes</string>
+  <string name="quiet_settings_alert_on">alerte allumée</string>
+  <string name="quiet_settings_alert_off">alerte éteinte</string>
+  <string name="quiet_settings_source">Données Biodiv\'Sports du %1$s (LPO Auvergne-Rhône-Alpes) ; enregistrées avec les zones hors ligne.</string>
+  <string name="quiet_details_credit">Zones de quiétude : Biodiv\'Sports (biodiv-sports.fr), dispositif animé par la LPO Auvergne-Rhône-Alpes et ses partenaires ; zones saisies par les structures qui les gèrent. Données du %1$s.</string>
+  <string name="quiet_details_credit_undated">Zones de quiétude : Biodiv\'Sports (biodiv-sports.fr), dispositif animé par la LPO Auvergne-Rhône-Alpes et ses partenaires ; zones saisies par les structures qui les gèrent.</string>
+  <string name="quiet_source">Données Biodiv\'Sports du %1$s</string>
   <!-- « Soleil et vue » (P41.4.5, P41.5.3, docs/specs/relief-soleil-vue.md) -->
   <string name="relief_title">Soleil et vue</string>
   <string name="relief_tab_sun">Soleil</string>

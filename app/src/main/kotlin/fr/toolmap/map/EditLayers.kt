@@ -283,6 +283,8 @@ object EditLayers {
                     PropertyFactory.lineColor(ZONE_HEX),
                     PropertyFactory.lineWidth(ZONE_EDGE_WIDTH),
                     PropertyFactory.lineDasharray(arrayOf(2.5f, 2f)),
+                    // The outline of a quiet zone has many short sides (P41.13.4): round joins, as in the aperçu.
+                    PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
                 ),
         )
         // The zone under the crosshair, whose handle changes its size (P30.4): a solid edge.

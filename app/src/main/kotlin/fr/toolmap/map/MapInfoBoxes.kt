@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Share
@@ -433,3 +434,35 @@ private fun InfoChip(
 }
 
 private const val CHIP_SHADOW_ALPHA = 0.9f
+
+/**
+ * The « Légende » pill (P41.12, spec § 3.6, validated on 2026-12-12): one box more under the boxes, 32 dp high and
+ * 114 dp wide, the « legend_toggle » icon in the colour of the icons of the boxes, then « Légende »; no number, no
+ * colour of its own. A tap opens the panel of the legend of every data layer.
+ */
+@Composable
+fun LegendPill(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val label = stringResource(R.string.legend_pill)
+    InfoChip(modifier.clickable(onClickLabel = label, role = Role.Button, onClick = onClick)) {
+        Row(
+            Modifier.widthIn(min = LEGEND_PILL_WIDTH - 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            ChipIcon {
+                Icon(
+                    fr.toolmap.datalayers.DataLayerIcons.LegendToggle,
+                    contentDescription = null,
+                    modifier = Modifier.size(LEGEND_ICON),
+                )
+            }
+            Text(label, style = chipValue())
+        }
+    }
+}
+
+private val LEGEND_PILL_WIDTH = 114.dp
+private val LEGEND_ICON = 20.dp

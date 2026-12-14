@@ -113,6 +113,8 @@ internal fun LayerSheet(
     onUp: () -> Unit,
     onDown: () -> Unit,
     more: MoreActions,
+    /** The line of a data layer's own settings (« Zones affichées »), above the conditions (spec § 3.1). */
+    dataRow: (@Composable () -> Unit)? = null,
 ) {
     val rest = Modifier.alpha(fade.shown)
     StateBlock(layer, name, thumbnails, currentZoom, onVisible, rest)
@@ -132,6 +134,10 @@ internal fun LayerSheet(
     }
     HorizontalDivider(rest, color = MaterialTheme.colorScheme.outlineVariant)
     Column(rest) {
+        if (dataRow != null) {
+            dataRow()
+            RowDivider()
+        }
         MenuRow(
             label = stringResource(R.string.maps_layer_conditions),
             icon = MapsIcons.Tune,

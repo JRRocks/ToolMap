@@ -18,19 +18,21 @@ import fr.toolmap.core.xml.XmlText
  *   <tm:stop lat="45.8" lon="6.9" kind="passage"/>
  *   <tm:zone lat="45.85" lon="6.86" r="250"/>
  *   <tm:poi lat="45.86" lon="6.85" name="Source" sym="Drinking Water"/>
+ *   <tm:area id="1234" name="Chamois" pts="6.86,45.92 6.87,45.92 6.865,45.93"/>
  * </tm:plan></extensions>
  * ```
  *
  * `n` is the number of points of the leg, both stops included: the geometry is cut back into legs with it. `tm:zone`
  * are the zones to avoid (P19.8), their radius in meters; `tm:poi` the points of interest (P30.1), which the export also
- * writes as `<wpt>` for the other apps ([poiWaypoints]). The plan is kept in the route's extras, so the library, the
+ * writes as `<wpt>` for the other apps ([poiWaypoints]); `tm:area` the quiet zones avoided (P41.13.4), their outer
+ * rings as `lon,lat` pairs joined by spaces, the rings joined by `|`. The plan is kept in the route's extras, so the library, the
  * backups and the exports carry it with no change.
  */
 object RoutePlanGpx {
     const val NAMESPACE = "https://toolmap.app/gpx/1"
 
     private val PLAN = Regex("""<(?:[\w.-]+:)?plan\b[^>]*>[\s\S]*?</(?:[\w.-]+:)?plan>""")
-    private val CHILD = Regex("""<(?:[\w.-]+:)?(stop|leg|zone|poi)\b([^>]*?)/?>""")
+    private val CHILD = Regex("""<(?:[\w.-]+:)?(stop|leg|zone|poi|area)\b([^>]*?)/?>""")
     private val ATTR = Regex("""([\w.:-]+)\s*=\s*"([^"]*)"""")
     private val EMPTY_EXTENSIONS =
         Regex("""^<(?:[\w.-]+:)?extensions\b[^>]*>\s*</(?:[\w.-]+:)?extensions>$|^<(?:[\w.-]+:)?extensions\b[^>]*/>$""")
@@ -61,6 +63,19 @@ object RoutePlanGpx {
         for (z in plan.zones) {
             out.append("<tm:zone lat=\"").append(z.lat).append("\" lon=\"").append(z.lon).append('"')
             out.append(" r=\"").append(z.radiusMeters).append("\"/>")
+        }
+        for (area in plan.areas) {
+            out.append("<tm:area id=\"").append(area.zoneId).append('"')
+            out.append(" name=\"").append(XmlText.attribute(area.name)).append('"')
+            out.append(" pts=\"")
+            area.rings.forEachIndexed { i, ring ->
+                if (i > 0) out.append('|')
+                ring.forEachIndexed { k, pt ->
+                    if (k > 0) out.append(' ')
+                    out.append(pt.lon).append(',').append(pt.lat)
+                }
+            }
+            out.append("\"/>")
         }
         for (p in plan.pois) {
             out.append("<tm:poi lat=\"").append(p.lat).append("\" lon=\"").append(p.lon).append('"')
@@ -108,9 +123,12 @@ object RoutePlanGpx {
         val legs = ArrayList<Triple<Map<String, String>, Int, Long?>>()
         val zones = ArrayList<AvoidZone>()
         val pois = ArrayList<RoutePoi>()
+        val areas = ArrayList<AvoidArea>()
         for (m in CHILD.findAll(body)) {
             val a = ATTR.findAll(m.groupValues[2]).associate { it.groupValues[1] to unescape(it.groupValues[2]) }
-            if (m.groupValues[1] == "poi") {
+            if (m.groupValues[1] == "area") {
+                areas += areaOf(a) ?: return null
+            } else if (m.groupValues[1] == "poi") {
                 val lat = a["lat"]?.toDoubleOrNull() ?: return null
                 val lon = a["lon"]?.toDoubleOrNull() ?: return null
                 pois += RoutePoi(lat, lon, a["name"], a["sym"])
@@ -136,7 +154,7 @@ object RoutePlanGpx {
             return if (geometry.size == 1 &&
                 matches(geometry[0], stops[0])
             ) {
-                RoutePlan(stops, zones = zones, pois = pois)
+                RoutePlan(stops, zones = zones, pois = pois, areas = areas)
             } else {
                 null
             }
@@ -156,7 +174,22 @@ object RoutePlanGpx {
                     timeMillis = time,
                 )
             }
-        return RoutePlan(stops, built, zones, pois)
+        return RoutePlan(stops, built, zones, pois, areas)
+    }
+
+    /** An avoided quiet zone read back; `null` when one of its numbers is not one. */
+    private fun areaOf(a: Map<String, String>): AvoidArea? {
+        val id = a["id"]?.toLongOrNull() ?: return null
+        val rings =
+            a["pts"].orEmpty().split('|').map { ring ->
+                ring.trim().split(' ').map { pair ->
+                    val lon = pair.substringBefore(',').toDoubleOrNull() ?: return null
+                    val lat = pair.substringAfter(',', "").toDoubleOrNull() ?: return null
+                    TrackPoint(lat, lon)
+                }
+            }
+        if (rings.isEmpty() || rings.any { it.size < 3 }) return null
+        return AvoidArea(id, a["name"].orEmpty(), rings)
     }
 
     /**

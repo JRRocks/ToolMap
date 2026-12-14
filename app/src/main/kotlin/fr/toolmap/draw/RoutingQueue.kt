@@ -1,5 +1,6 @@
 package fr.toolmap.draw
 
+import fr.toolmap.core.route.AvoidArea
 import fr.toolmap.core.route.AvoidZone
 import fr.toolmap.core.route.LegKey
 import fr.toolmap.core.route.LegResult
@@ -28,6 +29,8 @@ class RoutingQueue(
         val to: RouteStop,
         /** The zones of the plan, all sent with every leg (`nogos`). */
         val zones: List<AvoidZone> = emptyList(),
+        /** The quiet zones avoided (`polygons`, P41.13.4). */
+        val areas: List<AvoidArea> = emptyList(),
     )
 
     private var wanted: List<Request> = emptyList()
@@ -63,7 +66,7 @@ class RoutingQueue(
             scope.launch(start = CoroutineStart.LAZY) {
                 val result =
                     withTimeoutOrNull(TIMEOUT_MILLIS) {
-                        engine.route(request.from, request.to, request.key.profile, request.zones)
+                        engine.route(request.from, request.to, request.key.profile, request.zones, request.areas)
                     }
                         ?: LegResult.Failed(RoutingError.TIMEOUT, "timeout")
                 job = null

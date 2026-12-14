@@ -88,6 +88,36 @@ interface Accelerator {
         cosOut: FloatArray,
     ): Boolean = false
 
+    /** [fr.toolmap.core.network.CoverageBudget.budgetReference]; `false` (the default) leaves the work to Kotlin. */
+    fun coverageBudget(
+        grounds: FloatArray,
+        angles: DoubleArray,
+        obstacles: DoubleArray,
+        size: Int,
+        east0: Double,
+        north0: Double,
+        pixelM: Double,
+        antennaAlt: Double,
+        values: DoubleArray,
+        layers: IntArray,
+        azimuthStarts: IntArray,
+        azimuths: DoubleArray,
+        log10: DoubleArray,
+        atan: DoubleArray,
+        best: DoubleArray,
+    ): Boolean = false
+
+    /** [fr.toolmap.core.network.NetworkPaint.paintReference]; `false` (the default) leaves the work to Kotlin. */
+    fun networkPaint(
+        levels: ByteArray,
+        classes: ByteArray,
+        width: Int,
+        height: Int,
+        params: IntArray,
+        palette: IntArray,
+        out: IntArray,
+    ): Boolean = false
+
     /** [fr.toolmap.core.relief.Viewshed.raysReference]; `false` (the default) leaves the work to Kotlin. */
     fun viewshedRays(
         elevations: FloatArray,

@@ -367,7 +367,11 @@ class RoutePlanEditor(
     }
 
     fun clear(): Boolean =
-        if (plan.stops.isEmpty() && plan.zones.isEmpty() && plan.pois.isEmpty()) false else change(RoutePlan(), null)
+        if (plan.stops.isEmpty() && plan.zones.isEmpty() && plan.pois.isEmpty() && plan.areas.isEmpty()) {
+            false
+        } else {
+            change(RoutePlan(), null)
+        }
 
     // ---- Points of interest (P30.1, variant B of `docs/previews/p30-itineraires.html`): no leg changes ----
 
@@ -421,11 +425,51 @@ class RoutePlanEditor(
     }
 
     /**
-     * The plan with [zones]: legs drawn by hand do not change, routed legs that are [affected] or still waiting are asked
-     * again (with the new zones), the others keep their way.
+     * Quiet zones avoided (« Éviter », P41.13.4): only the legs whose way goes through one of them are computed again.
+     * An area already avoided is not added twice.
+     */
+    fun addAreas(areas: List<AvoidArea>): Boolean {
+        val known = plan.areas.map { it.zoneId }.toSet()
+        val added = areas.filter { it.zoneId !in known }.distinctBy { it.zoneId }
+        if (added.isEmpty()) return false
+        return changeZones(plan.zones, plan.areas + added) { leg ->
+            leg.state == LegState.OK && added.any { it.crosses(leg.points) }
+        }
+    }
+
+    /** Removes area [index] (« Retirer la zone »): every routed leg is computed again (known ways come from [cache]). */
+    fun removeArea(index: Int): Boolean {
+        if (index !in plan.areas.indices) return false
+        return changeZones(plan.zones, plan.areas.toMutableList().apply { removeAt(index) }) { true }
+    }
+
+    /**
+     * The plan as it would be without its avoided quiet zones, from the ways already computed ([cache]): what « détour
+     * de 318 m » is measured against. `null` while a routed leg has no such way known, or when nothing is avoided.
+     */
+    fun withoutAreas(): RoutePlan? {
+        if (plan.areas.isEmpty()) return null
+        val legs =
+            plan.legs.mapIndexed { i, leg ->
+                if (leg.mode != LegMode.ROUTED || leg.state != LegState.OK) {
+                    leg
+                } else {
+                    val from = plan.stops[i]
+                    val to = plan.stops[i + 1]
+                    val hit = cache.get(LegKey.of(from, to, leg.profile, plan.zones)) ?: return null
+                    legOf(from, to, leg.profile, hit)
+                }
+            }
+        return plan.with(plan.stops, legs, plan.zones, emptyList())
+    }
+
+    /**
+     * The plan with [zones] and [areas]: legs drawn by hand do not change, routed legs that are [affected] or still
+     * waiting are asked again (with the new zones), the others keep their way.
      */
     private fun changeZones(
         zones: List<AvoidZone>,
+        areas: List<AvoidArea> = plan.areas,
         affected: (RouteLeg) -> Boolean,
     ): Boolean {
         val legs =
@@ -433,10 +477,10 @@ class RoutePlanEditor(
                 if (leg.mode != LegMode.ROUTED || (leg.state != LegState.PENDING && !affected(leg))) {
                     leg
                 } else {
-                    newLeg(plan.stops[i], plan.stops[i + 1], leg.profile, LegMode.ROUTED, zones)
+                    newLeg(plan.stops[i], plan.stops[i + 1], leg.profile, LegMode.ROUTED, zones, areas)
                 }
             }
-        return change(plan.with(plan.stops, legs, zones), selected)
+        return change(plan.with(plan.stops, legs, zones, areas), selected)
     }
 
     /**
@@ -541,9 +585,10 @@ class RoutePlanEditor(
         profile: String = this.profile,
         mode: LegMode = if (routing) LegMode.ROUTED else LegMode.STRAIGHT,
         zones: List<AvoidZone> = plan.zones,
+        areas: List<AvoidArea> = plan.areas,
     ): RouteLeg {
         if (mode == LegMode.STRAIGHT) return RouteLeg.straight(from, to, profile)
-        val hit = cache.get(LegKey.of(from, to, profile, zones))
+        val hit = cache.get(LegKey.of(from, to, profile, zones, areas))
         return if (hit != null) {
             legOf(from, to, profile, hit)
         } else {

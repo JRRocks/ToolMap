@@ -2,11 +2,18 @@ package fr.toolmap.draw
 
 import android.app.Application
 import fr.toolmap.R
+import fr.toolmap.core.datalayer.LonLatBox
+import fr.toolmap.core.quiet.Polygon
+import fr.toolmap.core.quiet.QuietPeriod
+import fr.toolmap.core.quiet.QuietZone
+import fr.toolmap.core.quiet.Ring
+import fr.toolmap.core.quiet.ZoneShape
 import fr.toolmap.core.route.RoutePlanGpx
 import fr.toolmap.core.route.RoutePoi
 import fr.toolmap.core.track.PathStyle
 import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.core.track.Waypoint
+import fr.toolmap.data.datasets.QuietZoneLookup
 import fr.toolmap.data.elevation.ElevationCompleter
 import fr.toolmap.data.elevation.ElevationTiles
 import fr.toolmap.data.routing.BRouterEngine
@@ -71,7 +78,7 @@ class DrawViewModelTest {
         // BRouter is not installed under Robolectric: routes are drawn by hand, as before P19.
         val terrain = ElevationCompleter(ElevationTiles { _, _, _ -> tilePng })
         settings = SettingsStore(File(app.filesDir, "settings.json"))
-        vm = DrawViewModel(repo, BRouterEngine(app), settings, terrain)
+        vm = DrawViewModel(repo, BRouterEngine(app), settings, terrain, QuietZoneLookup.NONE)
         scope.launch { vm.messages.collect { messages += it } }
     }
 
@@ -302,6 +309,65 @@ class DrawViewModelTest {
         assertEquals(250, vm.ui.value.route!!.plan.zones.single().radiusMeters)
         vm.hoverZone(null)
         assertFalse("\"hover\"" in vm.overlay.value!!.zonesGeoJson!!)
+    }
+
+    @Test
+    fun `a quiet zone on the way is told in the panel, avoided at once and taken off at the crosshair`() {
+        // A zone of chamois, all year round, on the way from 45.0 to 45.01: 45.004 to 45.006, about 222 m of it.
+        val ring = doubleArrayOf(5.999, 45.004, 6.001, 45.004, 6.001, 45.006, 5.999, 45.006)
+        val zone =
+            QuietZone(
+                42,
+                "Chamois",
+                "",
+                QuietPeriod.ALL_MONTHS,
+                listOf(1),
+                7,
+                null,
+                null,
+                null,
+                emptyList(),
+                ZoneShape(listOf(Polygon(listOf(Ring(ring))))),
+            )
+        val app = RuntimeEnvironment.getApplication()
+        vm =
+            DrawViewModel(
+                repo,
+                BRouterEngine(app),
+                settings,
+                ElevationCompleter(
+                    ElevationTiles {
+                        _,
+                        _,
+                        _,
+                        ->
+                        tilePng
+                    },
+                ),
+            ) {
+                listOf(zone)
+            }
+        newRouteOfTwoStops()
+        waitFor("the zone crossed") { vm.ui.value.quiet != null }
+        val quiet = vm.ui.value.quiet!!
+        val pass = quiet.crossed.single()
+        assertEquals("Chamois", pass.name)
+        assertNull(pass.untilMonth, "all year round")
+        assertTrue(pass.meters in 215.0..230.0, "${pass.meters} m inside")
+        assertEquals(LonLatBox(5.999, 45.004, 6.001, 45.006), quiet.frame)
+
+        // Drawn by hand, the way cannot go round it: the zone is avoided but still crossed.
+        vm.avoidQuietZones()
+        assertEquals(listOf(42L), vm.ui.value.route!!.plan.areas.map { it.zoneId })
+        waitFor("the zone still crossed") { vm.ui.value.quiet?.stillCrossed?.size == 1 }
+        assertTrue(vm.ui.value.quiet!!.crossed.isEmpty())
+        assertTrue("\"sign\"" in vm.overlay.value!!.zonesGeoJson!!)
+
+        // The crosshair in it: « Retirer la zone » takes it off, numbered after the circles.
+        assertEquals(0, vm.zoneUnder(45.005, 6.0))
+        vm.removeZone(0)
+        assertTrue(vm.ui.value.route!!.plan.areas.isEmpty())
+        waitFor("the zone crossed again") { vm.ui.value.quiet?.crossed?.size == 1 }
     }
 
     @Test

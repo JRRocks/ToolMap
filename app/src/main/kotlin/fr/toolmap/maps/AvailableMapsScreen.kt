@@ -695,7 +695,16 @@ private fun GroupHeader(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            group.credit?.let {
+            // « Données ouvertes » names its sources, then who draws them (P41.12, aperçu 02).
+            val credit =
+                if (group.kind ==
+                    GroupKind.DATA
+                ) {
+                    stringResource(R.string.am_group_data_credit)
+                } else {
+                    group.credit
+                }
+            credit?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = muted)
             }
         }
@@ -723,6 +732,7 @@ private fun groupTitle(kind: GroupKind): Int =
         GroupKind.MULTI_ZOOM -> R.string.am_group_multizoom
         GroupKind.IMPORTED -> R.string.am_group_imported
         GroupKind.LOCAL -> R.string.am_group_local
+        GroupKind.DATA -> R.string.am_group_data
         GroupKind.OTHER -> R.string.am_group_other
     }
 
@@ -929,9 +939,10 @@ private fun RowMenu(
                 }
             }
             // F4: the zone, the stored tiles and the file of this map.
-            val canSave = supported && !source.isLocalOnly
+            // A data layer is not downloaded as tiles: its data goes with the zones (P41.12.6).
+            val canSave = supported && !source.isLocalOnly && !source.isDataLayer
             val storedTiles = stored?.takeIf { it.first > 0 && !source.isMultiZoom }?.first
-            val canExport = !source.isMultiZoom && !source.isLocalOnly
+            val canExport = !source.isMultiZoom && !source.isLocalOnly && !source.isDataLayer
             if (canSave || storedTiles != null || canExport) {
                 HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                 if (canSave) {

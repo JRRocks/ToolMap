@@ -9,7 +9,9 @@
 //! - a panic never crosses the door: it becomes [PANICKED].
 
 pub mod blend;
+pub mod coverage;
 pub mod mask;
+pub mod paint;
 pub mod relief;
 pub mod simplify;
 pub mod tile_png;
@@ -24,7 +26,7 @@ use std::ptr;
 
 /// Raised whenever a function of the door changes its arguments or its results: the Kotlin side refuses a library
 /// that does not announce the version it was written for (a stale file left by an earlier build).
-const ABI_VERSION: jint = 2;
+const ABI_VERSION: jint = 4;
 
 const OK: jint = 0;
 /// The arguments are not ones the engine works on; nothing was written.
@@ -583,3 +585,163 @@ pub unsafe extern "system" fn Java_fr_toolmap_engine_NativeBridge_viewshedCleara
         OK
     })
 }
+
+/// `CoverageBudget.budgetReference` (P41.12.4): the levels of one site over a grid, kept in `best` when higher.
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "system" fn Java_fr_toolmap_engine_NativeBridge_coverageBudget(
+    env: *mut JNIEnv,
+    _class: jclass,
+    grounds: jfloatArray,
+    angles: jdoubleArray,
+    obstacles: jdoubleArray,
+    size: jint,
+    east0: jdouble,
+    north0: jdouble,
+    pixel_m: jdouble,
+    antenna_alt: jdouble,
+    values: jdoubleArray,
+    layers: jintArray,
+    azimuth_starts: jintArray,
+    azimuths: jdoubleArray,
+    log10: jdoubleArray,
+    atan: jdoubleArray,
+    best: jdoubleArray,
+) -> jint {
+    guarded(|| {
+        let env = Env(env);
+        let Ok(size) = usize::try_from(size) else { return REFUSED };
+        let n = size * size;
+        let (Some(v_len), Some(l_len), Some(s_len), Some(a_len), Some(log_len), Some(atan_len), Some(b_len)) = (
+            env.len(values),
+            env.len(layers),
+            env.len(azimuth_starts),
+            env.len(azimuths),
+            env.len(log10),
+            env.len(atan),
+            env.len(best),
+        ) else {
+            return REFUSED;
+        };
+        let count = l_len / coverage::LAYERS;
+        if !(1..=mask::MAX_SIDE).contains(&size)
+            || env.len(grounds) != Some(n)
+            || env.len(angles) != Some(n)
+            || env.len(obstacles) != Some(n)
+            || l_len % coverage::LAYERS != 0
+            || v_len != count * coverage::STRIDE
+            || s_len != count + 1
+            || log_len != 4097
+            || atan_len != 4097
+            || b_len == 0
+            || b_len % n != 0
+            || !antenna_alt.is_finite()
+        {
+            return REFUSED;
+        }
+        let mut g = vec![0f32; n];
+        let mut an = vec![0f64; n];
+        let mut ob = vec![0f64; n];
+        let mut v = vec![0f64; v_len];
+        let mut l = vec![0i32; l_len];
+        let mut s = vec![0i32; s_len];
+        let mut a = vec![0f64; a_len];
+        let mut lg = vec![0f64; log_len];
+        let mut at = vec![0f64; atan_len];
+        let mut b = vec![0f64; b_len];
+        if !env.get_floats(grounds, &mut g)
+            || !env.get_doubles(angles, &mut an)
+            || !env.get_doubles(obstacles, &mut ob)
+            || !env.get_doubles(values, &mut v)
+            || !env.get_ints(layers, 0, &mut l)
+            || !env.get_ints(azimuth_starts, 0, &mut s)
+            || !env.get_doubles(azimuths, &mut a)
+            || !env.get_doubles(log10, &mut lg)
+            || !env.get_doubles(atan, &mut at)
+            || !env.get_doubles(best, &mut b)
+        {
+            return JNI_FAILED;
+        }
+        let layer_count = (b_len / n) as i32;
+        let starts_ok = s.first() == Some(&0)
+            && s.last().map(|&e| e as usize) == Some(a_len)
+            && s.windows(2).all(|w| w[0] <= w[1]);
+        if !starts_ok || l.iter().any(|&x| x < -1 || x >= layer_count) {
+            return REFUSED;
+        }
+        let site = coverage::Site {
+            antenna_alt,
+            values: &v,
+            layers: &l,
+            azimuth_starts: &s,
+            azimuths: &a,
+            log10: &lg,
+            atan: &at,
+        };
+        coverage::budget(&g, &an, &ob, size, east0, north0, pixel_m, &site, &mut b);
+        if !env.set_doubles(best, &b) {
+            return BROKEN;
+        }
+        OK
+    })
+}
+
+/// `NetworkPaint.paintReference` (P41.12.5): the pixels of a tile of the mobile network, written in `out`.
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "system" fn Java_fr_toolmap_engine_NativeBridge_networkPaint(
+    env: *mut JNIEnv,
+    _class: jclass,
+    levels: jbyteArray,
+    classes: jbyteArray,
+    width: jint,
+    height: jint,
+    params: jintArray,
+    palette: jintArray,
+    out: jintArray,
+) -> jint {
+    guarded(|| {
+        let env = Env(env);
+        let (Ok(width), Ok(height)) = (usize::try_from(width), usize::try_from(height)) else { return REFUSED };
+        let n = width * height;
+        let (Some(l_len), Some(c_len)) = (env.len(levels), env.len(classes)) else { return REFUSED };
+        if !(1..=mask::MAX_SIDE).contains(&width)
+            || !(1..=mask::MAX_SIDE).contains(&height)
+            || (l_len != 0 && l_len != n)
+            || (c_len != 0 && c_len != n)
+            || env.len(params) != Some(paint::PARAMS)
+            || env.len(palette) != Some(paint::COLORS)
+            || env.len(out) != Some(paint::SIZE * paint::SIZE)
+        {
+            return REFUSED;
+        }
+        let mut l = vec![0u8; l_len];
+        let mut c = vec![0u8; c_len];
+        let mut p = [0i32; paint::PARAMS];
+        let mut colors = [0i32; paint::COLORS];
+        if !env.get_bytes(levels, 0, &mut l)
+            || !env.get_bytes(classes, 0, &mut c)
+            || !env.get_ints(params, 0, &mut p)
+            || !env.get_ints(palette, 0, &mut colors)
+        {
+            return JNI_FAILED;
+        }
+        // A step that reads past the window, or a pixel offset out of it, is refused: the Kotlin code clamps the same
+        // cells, but a caller that sends them is wrong.
+        let span = |start: i32, step: i32, size: usize| {
+            let last = start as i64 + step as i64 * (paint::SIZE as i64 - 1);
+            start >= 0 && step > 0 && (last >> 16) < size as i64 + 1
+        };
+        if !span(p[0], p[2], width) || !span(p[1], p[2], height) || p[3] < 0 {
+            return REFUSED;
+        }
+        let classes: Vec<i8> = c.iter().map(|&b| b as i8).collect();
+        let mut pixels = vec![0i32; paint::SIZE * paint::SIZE];
+        paint::paint(&l, &classes, width, height, &p, &colors, &mut pixels);
+        if !env.set_ints(out, 0, &pixels) {
+            return JNI_FAILED;
+        }
+        OK
+    })
+}
+

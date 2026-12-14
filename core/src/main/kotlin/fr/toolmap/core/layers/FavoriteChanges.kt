@@ -1,7 +1,7 @@
 package fr.toolmap.core.layers
 
 /** A setting of a layer that a favorite records (P25.8): what « Mettre à jour » would change. */
-enum class LayerField { VISIBILITY, OPACITY, ZOOM, ELEVATION, COLOURS }
+enum class LayerField { VISIBILITY, OPACITY, ZOOM, ELEVATION, COLOURS, DATA }
 
 /** One difference between the stack on screen and the favorite it came from (P25.8). */
 sealed interface FavoriteChange {

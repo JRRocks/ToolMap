@@ -1,6 +1,7 @@
 package fr.toolmap.engine
 
 import fr.toolmap.core.compute.Compute
+import fr.toolmap.core.datalayer.NetworkParams.Operator
 import fr.toolmap.core.elevation.DemWindow
 import fr.toolmap.core.elevation.ElevationMask
 import fr.toolmap.core.elevation.MaskRaster
@@ -9,6 +10,11 @@ import fr.toolmap.core.layers.Blend
 import fr.toolmap.core.layers.BlendMode
 import fr.toolmap.core.layers.LayerConfig
 import fr.toolmap.core.layers.RasterAdjust
+import fr.toolmap.core.network.CoverageBudget
+import fr.toolmap.core.network.CoverageLayers
+import fr.toolmap.core.network.NetworkPaint
+import fr.toolmap.core.network.RadioSystem
+import fr.toolmap.core.network.Technology
 import fr.toolmap.core.relief.ReliefGrid
 import fr.toolmap.core.relief.ReliefSampler
 import fr.toolmap.core.relief.ShadowSweep
@@ -489,6 +495,188 @@ class EngineParityTest {
             )
             for (i in want.indices) assertEquals(want[i].toBits(), got[i].toBits(), "clearance $i, round $round")
         }
+    }
+
+    @Test
+    fun `the drawing of the mobile network gives the pixels of the Kotlin code`() {
+        val tiles =
+            listOf(Triple(12, 2120, 1460), Triple(14, 8483, 5843), Triple(10, 530, 365), Triple(17, 67871, 46751))
+        for ((round, tile) in tiles.withIndex()) {
+            val at = NetworkPaint.placement(tile.first, tile.second, tile.third)
+            val n = at.width * at.height
+            val levels =
+                when (round) {
+                    3 -> {
+                        ByteArray(0)
+                    }
+
+                    else -> {
+                        ByteArray(n) {
+                            when (random.nextInt(8)) {
+                                0 -> NetworkPaint.NO_LEVEL
+                                1 -> 0
+                                else -> (2 * (1 + random.nextInt(127))).toByte()
+                            }
+                        }
+                    }
+                }
+            val classes =
+                when (round) {
+                    0 -> {
+                        ByteArray(0)
+                    }
+
+                    else -> {
+                        ByteArray(n) {
+                            if (random.nextInt(3) ==
+                                0
+                            ) {
+                                random.nextInt(4).toByte()
+                            } else {
+                                NetworkPaint.NO_CLASS
+                            }
+                        }
+                    }
+                }
+            val params = NetworkPaint.params(at, NetworkPaint.THRESHOLDS)
+            val expected = IntArray(NetworkPaint.SIZE * NetworkPaint.SIZE)
+            NetworkPaint.paintReference(levels, classes, at.width, at.height, params, NetworkPaint.PALETTE, expected)
+            val actual = IntArray(expected.size)
+            assertEquals(
+                NativeBridge.OK,
+                NativeBridge.networkPaint(levels, classes, at.width, at.height, params, NetworkPaint.PALETTE, actual),
+            )
+            assertTrue(expected.contentEquals(actual), "tile $tile")
+        }
+        // A window too small for its step is refused rather than read past.
+        val at = NetworkPaint.placement(12, 2120, 1460)
+        val small = ByteArray(4)
+        assertEquals(
+            NativeBridge.REFUSED,
+            NativeBridge.networkPaint(
+                small,
+                ByteArray(0),
+                2,
+                2,
+                NetworkPaint.params(at, NetworkPaint.THRESHOLDS),
+                NetworkPaint.PALETTE,
+                IntArray(NetworkPaint.SIZE * NetworkPaint.SIZE),
+            ),
+        )
+    }
+
+    @Test
+    fun `the budget of the mobile network gives the levels of the Kotlin code`() {
+        val technologies = Technology.entries
+        val operators = listOf(Operator.ORANGE, Operator.SFR, Operator.BOUYGUES, Operator.FREE)
+        val bands = intArrayOf(700, 800, 900, 1800, 2100, 2600, 3500)
+        repeat(6) { round ->
+            val size = if (round == 0) 256 else 9 + random.nextInt(60)
+            val n = size * size
+            val systems =
+                List(1 + random.nextInt(8)) {
+                    val azimuths = List(random.nextInt(4)) { random.nextInt(360) }
+                    operators[random.nextInt(4)] to
+                        RadioSystem(
+                            technologies[random.nextInt(technologies.size)],
+                            bands[random.nextInt(bands.size)],
+                            azimuths,
+                        )
+                }
+            val table = CoverageBudget.systemsOf(systems)
+            val grounds = FloatArray(n) { 800f + random.nextFloat() * 1_200f }
+            val angles =
+                DoubleArray(n) {
+                    when (random.nextInt(5)) {
+                        0 -> Double.NaN
+                        1, 2 -> 0.0
+                        else -> random.nextDouble() * 0.08
+                    }
+                }
+            val obstacles =
+                DoubleArray(n) {
+                    if (angles[it] >
+                        0.0
+                    ) {
+                        20.0 + random.nextDouble() * 4_000.0
+                    } else {
+                        Double.NaN
+                    }
+                }
+            val pixel = 10.0 + random.nextDouble() * 30.0
+            val east0 = (random.nextDouble() - 0.5) * 20_000.0
+            val north0 = (random.nextDouble() - 0.5) * 20_000.0
+            val antenna = 900.0 + random.nextDouble() * 1_500.0
+            val expected = DoubleArray(CoverageLayers.COUNT * n) { Double.NEGATIVE_INFINITY }
+            CoverageBudget.budgetReference(
+                grounds,
+                angles,
+                obstacles,
+                size,
+                east0,
+                north0,
+                pixel,
+                antenna,
+                table.values,
+                table.layers,
+                table.azimuthStarts,
+                table.azimuths,
+                CoverageBudget.LOG10,
+                CoverageBudget.ATAN,
+                expected,
+            )
+            val actual = DoubleArray(CoverageLayers.COUNT * n) { Double.NEGATIVE_INFINITY }
+            assertEquals(
+                NativeBridge.OK,
+                NativeBridge.coverageBudget(
+                    grounds,
+                    angles,
+                    obstacles,
+                    size,
+                    east0,
+                    north0,
+                    pixel,
+                    antenna,
+                    table.values,
+                    table.layers,
+                    table.azimuthStarts,
+                    table.azimuths,
+                    CoverageBudget.LOG10,
+                    CoverageBudget.ATAN,
+                    actual,
+                ),
+            )
+            for (k in expected.indices) {
+                assertEquals(
+                    expected[k].toRawBits(),
+                    actual[k].toRawBits(),
+                    "round $round at $k: ${expected[k]} vs ${actual[k]}",
+                )
+            }
+        }
+        // What the engine cannot read is declined, nothing written.
+        val best = DoubleArray(CoverageLayers.COUNT) { Double.NEGATIVE_INFINITY }
+        assertEquals(
+            NativeBridge.REFUSED,
+            NativeBridge.coverageBudget(
+                floatArrayOf(1f),
+                doubleArrayOf(0.0),
+                doubleArrayOf(Double.NaN),
+                1,
+                0.0,
+                0.0,
+                1.0,
+                1_000.0,
+                DoubleArray(5),
+                IntArray(4),
+                intArrayOf(0, 0),
+                DoubleArray(0),
+                CoverageBudget.LOG10,
+                CoverageBudget.ATAN,
+                best,
+            ),
+        )
+        assertTrue(best.all { it == Double.NEGATIVE_INFINITY })
     }
 
     @Test

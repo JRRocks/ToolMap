@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -100,6 +101,14 @@ import fr.toolmap.altitude.AltitudeController
 import fr.toolmap.altitude.AltitudeDialog
 import fr.toolmap.core.alert.AlertGeoJson
 import fr.toolmap.core.altitude.AltitudeSource
+import fr.toolmap.core.datalayer.DataLayers
+import fr.toolmap.core.datalayer.DataLegend
+import fr.toolmap.core.datalayer.DataParams
+import fr.toolmap.core.datalayer.DataSet
+import fr.toolmap.core.datalayer.LegendSection
+import fr.toolmap.core.datalayer.LonLatBox
+import fr.toolmap.core.datalayer.NetworkParams
+import fr.toolmap.core.datalayer.QuietParams
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.geo.Bounds
 import fr.toolmap.core.geo.GridFigureLine
@@ -113,6 +122,7 @@ import fr.toolmap.core.geo.ScreenGridPlan
 import fr.toolmap.core.geo.ZoomMapping
 import fr.toolmap.core.layers.CoverageSpans
 import fr.toolmap.core.layers.LayerConfig
+import fr.toolmap.core.layers.LayerStack
 import fr.toolmap.core.layers.StackToStyle
 import fr.toolmap.core.p2p.GroupItemKind
 import fr.toolmap.core.p2p.MemberStatus
@@ -120,13 +130,17 @@ import fr.toolmap.core.p2p.PeerState
 import fr.toolmap.core.p2p.ShareGeoJson
 import fr.toolmap.core.print.CameraFit
 import fr.toolmap.core.print.PrintViewport
+import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.core.problem.catchReported
+import fr.toolmap.core.quiet.QuietPractice
+import fr.toolmap.core.quiet.QuietZone
 import fr.toolmap.core.record.PositionTrail
 import fr.toolmap.core.record.RecorderProfile
 import fr.toolmap.core.record.RecorderState
 import fr.toolmap.core.relief.Eye
 import fr.toolmap.core.route.AvoidZone
+import fr.toolmap.core.route.SignAway
 import fr.toolmap.core.settings.BearingFormat
 import fr.toolmap.core.settings.GridStyle
 import fr.toolmap.core.settings.HeadingDisplay
@@ -149,6 +163,12 @@ import fr.toolmap.data.tracks.ItemKind
 import fr.toolmap.data.tracks.ItemRef
 import fr.toolmap.data.tracks.SavedSketch
 import fr.toolmap.data.tracks.TrackSelection
+import fr.toolmap.datalayers.LegendFacts
+import fr.toolmap.datalayers.LegendPanel
+import fr.toolmap.datalayers.QuietSettingsPanel
+import fr.toolmap.datalayers.QuietZoneFacts
+import fr.toolmap.datalayers.QuietZoneSheet
+import fr.toolmap.datalayers.simOperator
 import fr.toolmap.download.ZoneEstimate
 import fr.toolmap.download.formatBytes
 import fr.toolmap.draw.DrawBar
@@ -241,6 +261,9 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.ln
@@ -391,7 +414,13 @@ fun MapScreen(
     var saveAreaPanelHeight by remember { mutableIntStateOf(0) }
     val conditionsLayerId by maps.conditionsLayer.collectAsStateWithLifecycle()
     val conditionsLayer = conditionsLayerId?.let { state.stack[it] }?.takeIf { mapsPage == MapsPage.CONDITIONS }
+    // The settings of a data layer (« Zones affichées », P41.13.2), at the bottom of the map like the conditions.
+    val dataLayer = conditionsLayerId?.let { state.stack[it] }?.takeIf { mapsPage == MapsPage.DATA }
+    var dataPanelHeight by remember { mutableIntStateOf(0) }
     var conditionsPanelHeight by remember { mutableIntStateOf(0) }
+    // The « Légende » panel of the data layers (P41.12, spec § 3.6): opened by its pill under the boxes.
+    var legendOpen by rememberSaveable { mutableStateOf(false) }
+    var legendPanelHeight by remember { mutableIntStateOf(0) }
     var showMenu by remember { mutableStateOf(false) }
     // The positioning panel of the position button (P11.9): it closes like the main menu does.
     var showPositioning by remember { mutableStateOf(false) }
@@ -454,6 +483,14 @@ fun MapScreen(
                 with(density) { conditionsPanelHeight.toDp() }
             }
 
+            dataLayer != null -> {
+                with(density) { dataPanelHeight.toDp() }
+            }
+
+            legendOpen -> {
+                with(density) { legendPanelHeight.toDp() }
+            }
+
             // While the sheet is chosen and the frame placed the bar is hidden: their panel stands at the bottom (P29.10,
             // P17.8).
             printUi.stage == PrintStage.FRAME || printUi.stage == PrintStage.SETUP -> {
@@ -477,13 +514,27 @@ fun MapScreen(
     val liveTileZoom by remember(controller, mapping) {
         derivedStateOf { mapping.toTileZoom(controller.liveCamera.zoom) }
     }
+    // The data layers drawn at the zoom of the map, from the top of the stack down: the sections of the legend, and
+    // whether its pill shows (P41.12, spec § 3.6). Recomputed when the zoom changes, kept when the list does not.
+    val legendSections by remember(state.stack, sources) {
+        derivedStateOf { DataLegend.sections(state.stack, liveTileZoom) { id -> sources.firstOrNull { it.id == id } } }
+    }
+    val legendPill = DataLegend.showsPill(legendSections)
+    if (legendOpen && legendSections.isEmpty()) legendOpen = false
+    // The quiet zones (P41.13): asked for the screen, alert on entry, taps on a zone; out of this (too long) function.
+    QuietZoneEffects(controller, vm, alerts, state.stack, legendSections, state.camera) {
+        navPosition?.let { it.lat to it.lon } ?: controller.lastPosition()
+    }
 
     // The style is rebuilt incrementally from the layer stack whenever the stack or the catalogue changes.
     // The night mode darkens the maps alone (F14): the tracks, the waypoints and the menus keep their colours.
     val darkening = appSettings.maps.darkening
+    // New quiet zones on the device: the layers that draw them ask their tiles again (P41.13.2).
+    val quietGeneration by vm.quietZonesVersion.collectAsStateWithLifecycle()
     val desired =
-        remember(state.stack, sources, mapping, darkening) {
-            StackToStyle.desired(state.stack, mapping, darkening) { id -> sources.any { it.id == id } }
+        remember(state.stack, sources, mapping, darkening, quietGeneration) {
+            val generation = { id: String -> if (id == DataSet.QUIET_ZONES.sourceId) quietGeneration else 0L }
+            StackToStyle.desired(state.stack, mapping, darkening, generation) { id -> sources.any { it.id == id } }
         }
     val scaling by vm.scaling.collectAsStateWithLifecycle()
     LaunchedEffect(controller.isReady, desired, sources, scaling, mapping) {
@@ -638,6 +689,16 @@ fun MapScreen(
             )
         }
     }
+    // The sign of an avoided zone keeps clear of the position dot (P41.13.4): read every second, and at each zoom.
+    val hasAreas = drawUi.route?.plan?.areas?.isNotEmpty() == true
+    LaunchedEffect(hasAreas, controller.isReady) {
+        if (!hasAreas || !controller.isReady) return@LaunchedEffect
+        while (true) {
+            val at = controller.lastPosition()
+            draw.keepSignsClear(at?.let { SignAway(it.first, it.second, controller.metersFor(SIGN_CLEAR_DP)) })
+            delay(SIGN_CLEAR_MS)
+        }
+    }
     // A point of interest taken at the crosshair (« Déplacer », P30.1) follows the camera until it is put down.
     LaunchedEffect(drawUi.movingPoi) {
         if (drawUi.movingPoi == null) return@LaunchedEffect
@@ -653,7 +714,8 @@ fun MapScreen(
     val routePlan = drawUi.route?.plan
     val hoveredZone by remember(routePlan, drawUi.active, drawUi.routed, drawUi.taken, drawUi.zoneRadius) {
         derivedStateOf {
-            if (!drawUi.active || !drawUi.routed || routePlan == null || routePlan.zones.isEmpty() ||
+            if (!drawUi.active || !drawUi.routed || routePlan == null ||
+                (routePlan.zones.isEmpty() && routePlan.areas.isEmpty()) ||
                 drawUi.taken != null || drawUi.zoneRadius != null
             ) {
                 null
@@ -792,7 +854,8 @@ fun MapScreen(
     }
     BackHandler(enabled = mapsPage == MapsPage.SAVE_AREA) { maps.close() }
     // Back from the conditions comes back to the maps panel, the line of the layer still unfolded (P29.3).
-    BackHandler(enabled = mapsPage == MapsPage.CONDITIONS) { maps.closeConditions() }
+    BackHandler(enabled = mapsPage == MapsPage.CONDITIONS || mapsPage == MapsPage.DATA) { maps.closeConditions() }
+    BackHandler(enabled = legendOpen) { legendOpen = false }
     SideEffect {
         maps.thumbnails.around =
             state.camera.let { LonLatZoom(it.lon, it.lat, mapping.toTileZoom(it.zoom).toInt().coerceAtLeast(0)) }
@@ -1098,7 +1161,9 @@ fun MapScreen(
             Credits.short(
                 state.stack.layers
                     .filter { it.visible && it.opacity > 0f }
-                    .mapNotNull { layer -> sources.firstOrNull { it.id == layer.sourceId }?.copyright },
+                    .mapNotNull { layer ->
+                        sources.firstOrNull { it.id == layer.sourceId }?.let { DataLayers.copyright(layer, it) }
+                    },
             )
         }
 
@@ -1303,7 +1368,7 @@ fun MapScreen(
             appSettings.confirmExit && !exitAsked && !showMenu && !showPositioning && !showTracks && !showSketches &&
                 !sketchUi.active &&
                 !printUi.active && mapsPage != MapsPage.SAVE_AREA && mapsPage != MapsPage.ROOT &&
-                mapsPage != MapsPage.CONDITIONS && !locked &&
+                mapsPage != MapsPage.CONDITIONS && mapsPage != MapsPage.DATA && !locked &&
                 !chromeHidden &&
                 !drawUi.active && !measureUi.active && !reliefUi.active,
     ) { exitAsked = true }
@@ -1742,46 +1807,50 @@ fun MapScreen(
             // The parts of the map push each other instead of covering each other (V2, MapChromeLayout).
             MapTopChrome(
                 boxes = {
-                    val route = drawUi.route
-                    if (drawUi.active && drawUi.routed && route != null && route.plan.stops.size >= 2) {
-                        // Variant A of P19: the length, climb and time of the route take the place of the boxes.
-                        RouteStatsCard(route = route, modifier = Modifier.fillMaxWidth())
-                    } else if (appSettings.showCoordinates && !framing) {
-                        MapInfoBoxes(
-                            camera = controller.liveCamera,
-                            grid = gridPlan,
-                            mapping = mapping,
-                            baseMaxZoom = baseMaxZoom,
-                            gps = altitudeStatus.takeIf { controller.locationOn },
-                            satellites = satellites?.used,
-                            targetMeters =
-                                if (navTarget != null) {
-                                    goToUi.progress?.takeIf { goToUi.routed }?.remainingMeters
-                                        ?: navGuidance?.distanceMeters
-                                } else {
-                                    null
-                                },
-                            heading = headingText,
-                            onAltitudeClick = { showAltitude = true },
-                            positionActions =
-                                PositionBoxActions(
-                                    onCopy = { text ->
-                                        copyToClipboard(context, text)
-                                        scope.launch { snackbar.showSnackbar(pointCopiedText) }
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        val route = drawUi.route
+                        if (drawUi.active && drawUi.routed && route != null && route.plan.stops.size >= 2) {
+                            // Variant A of P19: the length, climb and time of the route take the place of the boxes.
+                            RouteStatsCard(route = route, modifier = Modifier.fillMaxWidth())
+                        } else if (appSettings.showCoordinates && !framing) {
+                            MapInfoBoxes(
+                                camera = controller.liveCamera,
+                                grid = gridPlan,
+                                mapping = mapping,
+                                baseMaxZoom = baseMaxZoom,
+                                gps = altitudeStatus.takeIf { controller.locationOn },
+                                satellites = satellites?.used,
+                                targetMeters =
+                                    if (navTarget != null) {
+                                        goToUi.progress?.takeIf { goToUi.routed }?.remainingMeters
+                                            ?: navGuidance?.distanceMeters
+                                    } else {
+                                        null
                                     },
-                                    onShare = { text -> shareText(context, positionShareTitle, text) },
-                                    onNextFormat = {
-                                        vm.updateSettings {
-                                            it.copy(coordinates = nextCoordinateSystem(it.coordinates))
-                                        }
+                                heading = headingText,
+                                onAltitudeClick = { showAltitude = true },
+                                positionActions =
+                                    PositionBoxActions(
+                                        onCopy = { text ->
+                                            copyToClipboard(context, text)
+                                            scope.launch { snackbar.showSnackbar(pointCopiedText) }
+                                        },
+                                        onShare = { text -> shareText(context, positionShareTitle, text) },
+                                        onNextFormat = {
+                                            vm.updateSettings {
+                                                it.copy(coordinates = nextCoordinateSystem(it.coordinates))
+                                            }
+                                        },
+                                    ),
+                                modifier =
+                                    Modifier.onGloballyPositioned {
+                                        val end = it.boundsInRoot().bottomRight
+                                        infoBoxesEnd = IntOffset(end.x.roundToInt(), end.y.roundToInt())
                                     },
-                                ),
-                            modifier =
-                                Modifier.onGloballyPositioned {
-                                    val end = it.boundsInRoot().bottomRight
-                                    infoBoxesEnd = IntOffset(end.x.roundToInt(), end.y.roundToInt())
-                                },
-                        )
+                            )
+                        }
+                        // Under the boxes (or the figures of a route), one box more (P41.12, spec § 3.6).
+                        if (legendPill && !framing) LegendPill(onClick = { legendOpen = true })
                     }
                 },
                 panels = {
@@ -2192,6 +2261,33 @@ fun MapScreen(
                         ).onSizeChanged { saveAreaPanelHeight = it.height },
             )
         }
+        if (legendOpen && conditionsLayer == null && mapsPage != MapsPage.SAVE_AREA) {
+            val favorites by vm.favorites.collectAsStateWithLifecycle()
+            val sim = remember { NetworkParams.operatorOfSim(simOperator(context)) }
+            // The date of the zones of the screen (spec § 5.5): read again when zones are stored or the camera stops.
+            val quietDate by produceState<LocalDate?>(null, quietGeneration, state.camera) {
+                value =
+                    controller.visibleArea()?.let { vm.quietDataTime(it.toBox()) }?.let {
+                        Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate()
+                    }
+            }
+            val facts = LegendFacts(quietDate = quietDate, sim = sim)
+            LegendPanel(
+                sections = legendSections,
+                favoriteName = favorites.firstOrNull { it.matches(state.stack) }?.name,
+                facts = facts,
+                onClose = { legendOpen = false },
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .windowInsetsPadding(
+                            WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                        ).onSizeChanged { legendPanelHeight = it.height },
+            )
+        }
+        dataLayer?.let { layer ->
+            DataSettingsLayer(layer, vm, maps, state.camera, quietGeneration) { dataPanelHeight = it }
+        }
         conditionsLayer?.let { layer ->
             ConditionsPanelLayer(
                 controller = controller,
@@ -2285,6 +2381,18 @@ fun MapScreen(
                                 position = { navPosition?.let { it.lat to it.lon } ?: controller.lastPosition() },
                                 onCenter = { lat, lon -> controller.flyTo(lat, lon) },
                                 onInstall = { installBRouter(context) },
+                                // « Voir » (P41.13.4): the zones in the room the boxes and the panel leave, measured
+                                // from the top of the panel (its lift and the system bar below it included).
+                                onFrame = { box ->
+                                    controller.fitBoundsInside(
+                                        box.south,
+                                        box.west,
+                                        box.north,
+                                        box.east,
+                                        top = centreTop,
+                                        bottom = maxOf(centreBottom, toolPanelHeight),
+                                    )
+                                },
                             ),
                     )
                 }
@@ -2726,6 +2834,12 @@ private const val UPDATE_BANNER_MILLIS = 15_000L
 /** A tap selects a vertex when it falls within this distance of it. */
 private const val TAP_REACH_DP = 24f
 
+/** Half the sign of an avoided zone and half the position dot, with a little room: closer, the dot hides the sign. */
+private const val SIGN_CLEAR_DP = 28f
+
+/** How often the position is read to keep the signs of the avoided zones clear of it. */
+private const val SIGN_CLEAR_MS = 1_000L
+
 /** The elevation of the map centre is looked up once the map has stood still this long (P20 panel). */
 private const val CENTER_ELEVATION_DELAY_MS = 300L
 
@@ -2778,3 +2892,104 @@ private val CENTRE_MIN_ROOM = 96.dp
 private val FIGURE_MARGIN = 5.dp
 
 private const val METERS_PER_DEGREE_OF_LATITUDE = 111_320.0
+
+/** The screen as a rectangle of the index of the data layers. */
+private fun ZoneShape.Rectangle.toBox() = LonLatBox(west, south, east, north)
+
+/**
+ * The quiet zones of the screen (P41.13): asked while their layer is drawn (P41.13.1, spec § 3.5), at each stop of the
+ * [camera], the service being asked at most once a day for each cell of the index; the alert on entry follows the
+ * switch of the top quiet layer of the [stack], shown or not (P41.13.5); a tap on a zone opens its sheet.
+ */
+@Composable
+private fun QuietZoneEffects(
+    controller: MapController,
+    vm: MapViewModel,
+    alerts: AlertController,
+    stack: LayerStack,
+    sections: List<LegendSection>,
+    camera: Any?,
+    from: () -> Pair<Double, Double>?,
+) {
+    val quietShown = sections.any { it.dataSet == DataSet.QUIET_ZONES }
+    LaunchedEffect(quietShown, camera) {
+        if (quietShown) controller.visibleArea()?.let { vm.refreshQuietZones(it.toBox()) }
+    }
+    val quietAlertOn =
+        stack.layers
+            .firstOrNull { it.sourceId == DataSet.QUIET_ZONES.sourceId }
+            ?.let { QuietParams.alert(DataParams.parse(it.dataParams)) } == true
+    LaunchedEffect(quietAlertOn) { alerts.setQuietAlert(quietAlertOn) }
+    QuietZoneTaps(controller, vm, sections.firstOrNull { it.dataSet == DataSet.QUIET_ZONES }?.params, from)
+}
+
+/**
+ * A tap on a quiet zone drawn with the settings [params] of the top quiet layer opens its sheet (P41.13.2, spec § 3.4,
+ * § 5.3); [from] gives the position of the user, when known.
+ */
+@Composable
+private fun QuietZoneTaps(
+    controller: MapController,
+    vm: MapViewModel,
+    params: DataParams?,
+    from: () -> Pair<Double, Double>?,
+) {
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var tapped by remember { mutableStateOf<Pair<QuietZone, QuietZoneFacts>?>(null) }
+    SideEffect {
+        controller.onDataTap = { lat, lon ->
+            if (params != null) {
+                scope.launch {
+                    val zone = vm.quietZoneAt(lat, lon, params) ?: return@launch
+                    val (names, time) = vm.quietFacts(lat, lon)
+                    val month = QuietParams.month(params) ?: LocalDate.now().monthValue
+                    val day = time?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() }
+                    tapped = zone to QuietZoneFacts(month, names, day, from())
+                }
+            }
+        }
+    }
+    tapped?.let { (zone, facts) ->
+        QuietZoneSheet(
+            zone = zone,
+            facts = facts,
+            onOpenPage = { page ->
+                try {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(page)))
+                } catch (e: ActivityNotFoundException) {
+                    // No browser on the phone: the menu does nothing.
+                    Problems.expected("donnees.quietude.page", e)
+                }
+            },
+            onDismiss = { tapped = null },
+        )
+    }
+}
+
+/** « Zones affichées » of a quiet zones [layer] (P41.13.2, aperçu 08-zones-affichees), at the bottom of the map. */
+@Composable
+private fun BoxScope.DataSettingsLayer(
+    layer: LayerConfig,
+    vm: MapViewModel,
+    maps: MapsViewModel,
+    camera: CameraState,
+    generation: Long,
+    onHeight: (Int) -> Unit,
+) {
+    var facts by remember { mutableStateOf<Pair<Map<Int, String>, Long?>>(emptyMap<Int, String>() to null) }
+    LaunchedEffect(generation, camera) { facts = vm.quietFacts(camera.lat, camera.lon) }
+    QuietSettingsPanel(
+        params = DataParams.parse(layer.dataParams),
+        practices = facts.first.map { (id, name) -> QuietPractice(id, name) },
+        dataDate = facts.second?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() },
+        onParams = { vm.setDataParams(layer.id, it) },
+        onClose = maps::closeConditions,
+        modifier =
+            Modifier
+                .align(Alignment.BottomCenter)
+                .windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                ).onSizeChanged { onHeight(it.height) },
+    )
+}

@@ -161,6 +161,11 @@ data class ZoneRequest(
     val createdAtMillis: Long = 0L,
     /** Per-source zoom limits (layer display ranges), when the user chose to respect them. */
     val zoomLimits: Map<String, ZoomLimit> = emptyMap(),
+    /**
+     * The data sets kept with the zone (`DataSet.key`, P41.13.3, spec § 6): their data over the zone stays on the
+     * phone as long as the zone, instead of being forgotten after a few days.
+     */
+    val dataSets: List<String> = emptyList(),
     /** More tiles around the zone (P41.4.6): the elevation tiles of « Soleil et vue ». */
     val margins: List<ZoneMargin> = emptyList(),
 ) {

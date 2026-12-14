@@ -77,7 +77,8 @@ data class RouteLeg(
 
 /**
  * What identifies the computation of a leg: its ends to a millionth of a degree (about 10 cm), the profile and the zones
- * it goes round (the `nogos` sent to BRouter, empty without zone; [AvoidZone.around]).
+ * it goes round (the `nogos` sent to BRouter, empty without zone; [AvoidZone.around]) and the quiet zones it avoids
+ * (the `polygons`, empty without area; P41.13.4).
  */
 data class LegKey(
     val fromLat: Long,
@@ -86,6 +87,7 @@ data class LegKey(
     val toLon: Long,
     val profile: String,
     val nogos: String = "",
+    val polygons: String = "",
 ) {
     companion object {
         private const val SCALE = 1e6
@@ -95,6 +97,7 @@ data class LegKey(
             to: RouteStop,
             profile: String,
             zones: List<AvoidZone> = emptyList(),
+            areas: List<AvoidArea> = emptyList(),
         ): LegKey =
             LegKey(
                 (from.lat * SCALE).roundToLong(),
@@ -103,6 +106,7 @@ data class LegKey(
                 (to.lon * SCALE).roundToLong(),
                 profile,
                 AvoidZone.nogos(AvoidZone.around(zones, from, to)),
+                AvoidArea.polygons(areas),
             )
     }
 }
@@ -118,6 +122,8 @@ data class RoutePlan(
     val zones: List<AvoidZone> = emptyList(),
     /** The points of interest of the route (P30.1): never sent to BRouter, they do not change the way. */
     val pois: List<RoutePoi> = emptyList(),
+    /** The quiet zones avoided (P41.13.4): weighted polygons sent with every routed leg. */
+    val areas: List<AvoidArea> = emptyList(),
 ) {
     init {
         require(legs.size == maxOf(0, stops.size - 1)) { "${stops.size} stops need ${stops.size - 1} legs" }
@@ -128,7 +134,8 @@ data class RoutePlan(
         stops: List<RouteStop>,
         legs: List<RouteLeg>,
         zones: List<AvoidZone> = this.zones,
-    ): RoutePlan = RoutePlan(stops, legs, zones, pois)
+        areas: List<AvoidArea> = this.areas,
+    ): RoutePlan = RoutePlan(stops, legs, zones, pois, areas)
 
     /** The legs end to end; the point shared by two legs is kept once. One stop alone is a single point. */
     val geometry: List<TrackPoint> by lazy {
@@ -160,7 +167,7 @@ data class RoutePlan(
         out
     }
 
-    fun key(leg: Int): LegKey = LegKey.of(stops[leg], stops[leg + 1], legs[leg].profile, zones)
+    fun key(leg: Int): LegKey = LegKey.of(stops[leg], stops[leg + 1], legs[leg].profile, zones, areas)
 
     /** The zones leg [leg] goes round: those that hold neither of its stops (P19.8). */
     fun legZones(leg: Int): List<AvoidZone> = AvoidZone.around(zones, stops[leg], stops[leg + 1])
@@ -264,7 +271,11 @@ data class RoutePlan(
         return PoiPlace(bestAlong, bestOff)
     }
 
-    /** The zone a position lies in, the one whose centre is nearest when several overlap; `null` outside them all. */
+    /**
+     * The zone a position lies in, the one whose centre is nearest when several circles overlap; `null` outside them
+     * all. A circle comes first; then an avoided quiet zone (P41.13.4), numbered after the circles: [zones] size + its
+     * index in [areas].
+     */
     fun zoneAt(
         lat: Double,
         lon: Double,
@@ -272,6 +283,7 @@ data class RoutePlan(
         zones.indices
             .filter { zones[it].contains(lat, lon) }
             .minByOrNull { Geodesy.distance(lat, lon, zones[it].lat, zones[it].lon) }
+            ?: areas.indexOfFirst { it.contains(lat, lon) }.takeIf { it >= 0 }?.let { zones.size + it }
 
     /** A loop: the last stop is back on the first. */
     val isLoop: Boolean

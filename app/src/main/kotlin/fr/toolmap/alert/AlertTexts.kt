@@ -12,6 +12,13 @@ data class AlertText(
 )
 
 object AlertTexts {
+    /** « 30 juin »: the last day of [month] (1 to 12). */
+    private fun lastDay(month: Int): String =
+        "${java.time.YearMonth.of(NON_LEAP_YEAR, month).lengthOfMonth()} " +
+            java.time.Month.of(month).getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.FRENCH)
+
+    private const val NON_LEAP_YEAR = 2025
+
     fun of(
         resources: Resources,
         formats: Formats,
@@ -46,6 +53,18 @@ object AlertTexts {
                 AlertText(
                     resources.getString(R.string.alert_arrived_title),
                     resources.getString(R.string.alert_arrived_text),
+                )
+            }
+
+            is AlertEvent.QuietZoneEntered -> {
+                val until = event.untilMonth
+                AlertText(
+                    resources.getString(R.string.alert_quiet_title),
+                    if (until == null) {
+                        resources.getString(R.string.alert_quiet_text_all_year, event.name)
+                    } else {
+                        resources.getString(R.string.alert_quiet_text, event.name, lastDay(until))
+                    },
                 )
             }
         }

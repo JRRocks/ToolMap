@@ -9,7 +9,12 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import fr.toolmap.BuildConfig
+import fr.toolmap.core.datalayer.DataSet
 import fr.toolmap.core.problem.Problems
+import fr.toolmap.data.datasets.DataTiles
+import fr.toolmap.data.datasets.NetworkTileRenderer
+import fr.toolmap.data.datasets.QuietTileRenderer
+import fr.toolmap.data.datasets.QuietZones
 import fr.toolmap.data.relief.AndroidPng
 import fr.toolmap.data.relief.ReliefTiles
 import fr.toolmap.data.settings.SettingsStore
@@ -113,6 +118,8 @@ object TileModule {
         offline: OfflineMode,
         forcedRefresh: ForcedRefresh,
         settings: SettingsStore,
+        quietZones: QuietZones,
+        network: NetworkTileRenderer,
     ): OkHttpClient =
         OkHttpClient
             .Builder()
@@ -133,6 +140,14 @@ object TileModule {
                     blender = BitmapTileBlender(log = perfLog()),
                     log = perfLog(),
                     imageSize = ImageBounds::of,
+                    // The data layers drawn on the device (P41.12, P41.13, ADR-171).
+                    dataTiles =
+                        DataTiles(
+                            mapOf(
+                                DataSet.QUIET_ZONES to QuietTileRenderer(quietZones),
+                                DataSet.NETWORK to network,
+                            ),
+                        ),
                     relief = relief,
                 ),
             )

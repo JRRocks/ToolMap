@@ -5,6 +5,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.toolmap.R
+import fr.toolmap.core.datalayer.DataLayers
+import fr.toolmap.core.datalayer.DataParams
+import fr.toolmap.core.datalayer.DataSet
+import fr.toolmap.core.datalayer.LonLatBox
+import fr.toolmap.core.datalayer.QuietParams
 import fr.toolmap.core.download.ZoneShape
 import fr.toolmap.core.download.ZoomLimit
 import fr.toolmap.core.layers.BlendMode
@@ -16,11 +21,15 @@ import fr.toolmap.core.layers.Workspaces
 import fr.toolmap.core.maps.MapCatalog
 import fr.toolmap.core.problem.Problems
 import fr.toolmap.core.problem.catchExpected
+import fr.toolmap.core.quiet.QuietLook
+import fr.toolmap.core.quiet.QuietZone
 import fr.toolmap.core.settings.AppSettings
 import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.state.CameraState
 import fr.toolmap.core.state.WorkState
 import fr.toolmap.core.tiles.ScalingPolicy
+import fr.toolmap.data.datasets.AntennaFiles
+import fr.toolmap.data.datasets.QuietZones
 import fr.toolmap.data.settings.SettingsStore
 import fr.toolmap.data.sources.DuplicatePolicy
 import fr.toolmap.data.sources.ImportPreview
@@ -43,13 +52,16 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.time.LocalDate
 import javax.inject.Inject
 
 /** A short message for the snackbar: a string resource and its arguments. */
@@ -71,6 +83,8 @@ class MapViewModel
         private val workspaceStore: WorkspaceStore,
         private val settingsStore: SettingsStore,
         private val gnss: GnssSatellites,
+        private val quietZones: QuietZones,
+        private val antennas: AntennaFiles,
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(store.load().withoutRetiredMaps())
         val state: StateFlow<WorkState> = mutableState.asStateFlow()
@@ -126,6 +140,21 @@ class MapViewModel
             viewModelScope.launch {
                 offlineMode.enabled.collect { value -> mutableState.update { it.copy(offline = value) } }
             }
+            // The France file of the antennas, once the « Réseau mobile » layer is in the stack (P41.12.2, spec § 2.1):
+            // looked at again when the stack or the offline mode changes.
+            viewModelScope.launch {
+                combine(
+                    mutableState.map { s ->
+                        s.stack.layers.any { it.sourceId == DataSet.NETWORK.sourceId }
+                    },
+                    offlineMode.enabled,
+                ) {
+                    network,
+                    offline,
+                    ->
+                    network && !offline
+                }.distinctUntilChanged().collect { due -> if (due) withContext(Dispatchers.IO) { antennas.ensure() } }
+            }
         }
 
         /** A state saved before a built-in map was retired, with its maps put back (ADR-063). */
@@ -145,9 +174,68 @@ class MapViewModel
 
         fun setCamera(camera: CameraState) = mutableState.update { it.withCamera(camera) }
 
+        /** Changes each time quiet zones are stored (P41.13.1): the legend reads its date again. */
+        val quietZonesVersion: StateFlow<Long> = quietZones.version
+
+        /**
+         * Asks Biodiv'Sports for the quiet zones of [area], the screen, while the layer is visible (spec § 3.5: the only
+         * download that happens alone; at most one request per cell and per day, nothing offline).
+         */
+        fun refreshQuietZones(area: LonLatBox) {
+            viewModelScope.launch(Dispatchers.IO) { quietZones.refresh(area) }
+        }
+
+        /**
+         * The quiet zone drawn at [lat], [lon] with the settings [params] of its layer (spec § 3.4), or `null`: a zone in
+         * force first, then a regulated area, then a zone out of its period.
+         */
+        suspend fun quietZoneAt(
+            lat: Double,
+            lon: Double,
+            params: DataParams,
+        ): QuietZone? =
+            withContext(Dispatchers.IO) {
+                val month = QuietParams.month(params) ?: LocalDate.now().monthValue
+                val practices = QuietParams.practices(params).mapNotNull { it.toIntOrNull() }.toSet()
+                quietZones
+                    .zonesIn(LonLatBox(lon, lat, lon, lat))
+                    .filter { it.shape.contains(lon, lat) }
+                    .map { it to QuietLook.of(it, month, practices) }
+                    .filter { it.second != QuietLook.HIDDEN }
+                    .minByOrNull { (_, look) ->
+                        listOf(QuietLook.ACTIVE, QuietLook.RULE, QuietLook.OTHER_SEASON).indexOf(look)
+                    }
+                    ?.first
+            }
+
+        /** The names of the practices of Biodiv'Sports, by id, and the date of the data at [lat], [lon]. */
+        suspend fun quietFacts(
+            lat: Double,
+            lon: Double,
+        ): Pair<Map<Int, String>, Long?> =
+            withContext(Dispatchers.IO) {
+                quietZones.practices().associate { it.id to it.name } to quietZones.dataTimeAt(lon, lat)
+            }
+
+        /** The date of the quiet zones of [area] (spec § 5.5), or `null` when there is no data there. */
+        suspend fun quietDataTime(area: LonLatBox): Long? = withContext(Dispatchers.IO) { quietZones.dataTime(area) }
+
         fun addLayer(sourceId: String) {
             val source = repository.find(sourceId) ?: return
-            mutableState.update { it.withStack(it.stack.add(sourceId, opacity = source.opacity / PERCENT)) }
+            mutableState.update { state ->
+                val stack = state.stack.add(sourceId, opacity = source.opacity / PERCENT)
+                // A data layer starts with the settings of its data set (P41.12: the network in « Produit »).
+                val added = stack.layers.last()
+                state.withStack(stack.update(added.id) { DataLayers.initial(it, source) })
+            }
+        }
+
+        /** The settings of the data layer [id] (P41.12, P41.13): the defaults leave nothing in the stack. */
+        fun setDataParams(
+            id: String,
+            params: DataParams,
+        ) = mutableState.update { state ->
+            state.withStack(state.stack.update(id) { it.copy(dataParams = params.encode()) })
         }
 
         fun removeLayer(id: String) = mutableState.update { it.withStack(it.stack.remove(id)) }

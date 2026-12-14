@@ -32,6 +32,16 @@ sealed interface AlertEvent {
 
     /** The end of the followed line was reached. */
     data object Arrived : AlertEvent
+
+    /**
+     * A quiet zone in force was entered during an outing (P41.13.5, [QuietEntryWatch]): its [name] and the last month
+     * of its period ([untilMonth], `null` all year round).
+     */
+    data class QuietZoneEntered(
+        val zoneId: Long,
+        val name: String,
+        val untilMonth: Int?,
+    ) : AlertEvent
 }
 
 /** Where the walker stands on the followed line. */

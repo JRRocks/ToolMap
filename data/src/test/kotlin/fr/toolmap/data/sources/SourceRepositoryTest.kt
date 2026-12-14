@@ -1,5 +1,6 @@
 package fr.toolmap.data.sources
 
+import fr.toolmap.core.datalayer.DataLayers
 import fr.toolmap.core.maps.OnlineCatalog
 import fr.toolmap.core.source.BuiltinSources
 import java.io.File
@@ -18,10 +19,13 @@ class SourceRepositoryTest {
 
     private fun repo() = SourceRepository(dir)
 
+    /** The built-in maps, then the data layers (ADR-171). */
+    private fun builtin() = BuiltinSources.load() + DataLayers.sources
+
     @Test
     fun `a fresh repository serves the built-in catalogue`() {
         val repo = repo()
-        assertEquals(BuiltinSources.load().map { it.id }, repo.sources.value.map { it.id })
+        assertEquals(builtin().map { it.id }, repo.sources.value.map { it.id })
         assertNotNull(repo.find("osm"))
         assertTrue(repo.isBuiltin("ign-scan25"))
         assertNull(repo.find("IGN_MAPS"))
@@ -55,7 +59,7 @@ class SourceRepositoryTest {
         val second = repo()
         assertEquals(
             listOf("IGN_MAPS", "IGN_SCAN25TOUR"),
-            second.sources.value.drop(BuiltinSources.load().size).map {
+            second.sources.value.drop(builtin().size).map {
                 it.id
             },
         )
@@ -121,7 +125,7 @@ class SourceRepositoryTest {
         assertFailsWith<SourceImportException> { repo.preview("<html></html>") }
         assertFailsWith<SourceImportException> { repo.preview("<aqx version=\"11\"></aqx>") }
         assertFailsWith<SourceImportException> { repo.preview("<!DOCTYPE aqx [<!ENTITY x \"y\">]><aqx/>") }
-        assertEquals(BuiltinSources.load().size, repo.sources.value.size)
+        assertEquals(builtin().size, repo.sources.value.size)
     }
 
     @Test
@@ -129,7 +133,7 @@ class SourceRepositoryTest {
         dir.mkdirs()
         File(dir, "broken-1.aqx").writeText("<<<")
         val repo = repo()
-        assertEquals(BuiltinSources.load().size, repo.sources.value.size)
+        assertEquals(builtin().size, repo.sources.value.size)
     }
 
     @Test

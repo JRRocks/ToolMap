@@ -5,6 +5,11 @@ import fr.toolmap.R
 import fr.toolmap.core.alert.AlertEvent
 import fr.toolmap.core.alert.AlertState
 import fr.toolmap.core.alert.FollowKind
+import fr.toolmap.core.quiet.Polygon
+import fr.toolmap.core.quiet.QuietPeriod
+import fr.toolmap.core.quiet.QuietZone
+import fr.toolmap.core.quiet.Ring
+import fr.toolmap.core.quiet.ZoneShape
 import fr.toolmap.core.record.Fix
 import fr.toolmap.core.settings.AlertSettings
 import fr.toolmap.core.track.TrackPoint
@@ -26,6 +31,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -163,6 +169,78 @@ class AlertControllerTest {
     ) {
         waitFor("a listener on the GPS") { location.listeners.get() > 0 }
         location.shared.tryEmit(fixAt(x, y))
+    }
+
+    @Test
+    fun `a quiet zone is announced on entering it during a recording, once, and only with the switch on`() {
+        // A zone of chamois, all year round, from 100 m to 300 m east of the start.
+        val ring =
+            doubleArrayOf(
+                lon(100.0),
+                lat(-200.0),
+                lon(300.0),
+                lat(-200.0),
+                lon(300.0),
+                lat(200.0),
+                lon(100.0),
+                lat(200.0),
+            )
+        val zone =
+            QuietZone(
+                5,
+                "Chamois",
+                "",
+                QuietPeriod.ALL_MONTHS,
+                listOf(1),
+                7,
+                null,
+                null,
+                null,
+                emptyList(),
+                ZoneShape(listOf(Polygon(listOf(Ring(ring))))),
+            )
+        val recording = MutableStateFlow(false)
+        scope.cancel()
+        val own = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())
+        val c =
+            AlertController(
+                repo,
+                settings,
+                store,
+                location,
+                notifier,
+                service,
+                own,
+                quietZones = { listOf(zone) },
+                recording = recording,
+                month = { 7 },
+                clock = { clockMillis },
+            )
+        recording.value = true
+        // Off by default: nobody listens to the GPS for it.
+        Thread.sleep(SETTLE_MS)
+        assertEquals(0, location.listeners.get())
+        c.setQuietAlert(true)
+        send(0.0, 0.0)
+        send(150.0, 0.0)
+        send(200.0, 0.0)
+        waitFor("the zone announced") { notifier.raised.any { it is AlertEvent.QuietZoneEntered } }
+        assertEquals(AlertEvent.QuietZoneEntered(5, "Chamois", null), c.ui.value.banner?.event)
+        // Out and in again in the same outing: nothing more.
+        send(500.0, 0.0)
+        send(200.0, 0.0)
+        send(210.0, 0.0)
+        Thread.sleep(SETTLE_MS)
+        assertEquals(1, notifier.raised.count { it is AlertEvent.QuietZoneEntered })
+        // A new recording is a new outing.
+        recording.value = false
+        waitFor("the GPS let go") { location.listeners.get() == 0 }
+        recording.value = true
+        send(500.0, 0.0)
+        send(200.0, 0.0)
+        send(210.0, 0.0)
+        waitFor("announced again") { notifier.raised.count { it is AlertEvent.QuietZoneEntered } == 2 }
+        own.cancel()
     }
 
     private fun hut(radius: Int? = null): Long =
@@ -342,6 +420,7 @@ class AlertControllerTest {
 
     private companion object {
         const val METERS_PER_DEGREE = 111_194.9266
+        const val SETTLE_MS = 300L
         const val TIMEOUT_MS = 10_000L
         const val POLL_MS = 20L
     }

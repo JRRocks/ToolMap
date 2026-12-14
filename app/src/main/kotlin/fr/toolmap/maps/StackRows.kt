@@ -409,6 +409,8 @@ internal fun DetailsDialog(
     maps: MapsViewModel,
     forced: Boolean,
     onDismiss: () -> Unit,
+    /** What a data layer adds: the full credit of its data (spec § 5.5). */
+    extra: @Composable () -> Unit = {},
 ) {
     LaunchedEffect(Unit) { maps.refreshStorage() }
     val resources = LocalResources.current
@@ -442,6 +444,7 @@ internal fun DetailsDialog(
                     source.dataSource?.let(MapCatalog::hostOf)?.let {
                         Text(stringResource(R.string.maps_details_site, it))
                     }
+                    extra()
                     val stored = figures?.perSource?.get(source.id)
                     if (stored != null && stored.first > 0) {
                         Text(

@@ -27,7 +27,7 @@ data class BlendRecipe(
         const val PARAM = "blend"
         private const val PART_SEPARATOR = ';'
         private const val FIELD_SEPARATOR = ','
-        private const val FIELDS = 15
+        private const val FIELDS = 16
         private const val ZOOM_MIN_FIELD = 8
         private const val ELEVATION_MAX_FIELD = 11
 
@@ -61,7 +61,7 @@ data class BlendRecipe(
         /**
          * One part: map (with `%XX` for anything but letters, digits, `-`, `_` and `.`), mode, opacity, contrast,
          * brightness, saturation, hue, inverted (`1` / empty), zoom range, elevation band, `or` / empty, tint
-         * (`rrggbb`), tint strength. An empty field is the default value.
+         * (`rrggbb`), tint strength, settings of a data layer (P41.12). An empty field is the default value.
          */
         private fun encode(part: LayerConfig): String =
             listOf(
@@ -80,6 +80,7 @@ data class BlendRecipe(
                 if (part.rangeLogic == RangeLogic.OR) "or" else "",
                 part.tint?.let { "%06x".format(Locale.ROOT, it and RGB) } ?: "",
                 number(part.tintStrength, LayerConfig.DEFAULT_TINT_STRENGTH),
+                part.dataParams?.let(::escape) ?: "",
             ).joinToString(FIELD_SEPARATOR.toString()).trimEnd(FIELD_SEPARATOR)
 
         private fun decode(text: String): LayerConfig? {
@@ -107,6 +108,7 @@ data class BlendRecipe(
                 rangeLogic = if (f[12] == "or") RangeLogic.OR else RangeLogic.AND,
                 tint = if (f[13].isEmpty()) null else f[13].toIntOrNull(HEX) ?: return null,
                 tintStrength = float(f[14], LayerConfig.DEFAULT_TINT_STRENGTH) ?: return null,
+                dataParams = if (f[15].isEmpty()) null else unescape(f[15]) ?: return null,
             )
         }
 

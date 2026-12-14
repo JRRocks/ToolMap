@@ -3,10 +3,12 @@ package fr.toolmap.draw
 import android.app.Application
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -18,6 +20,10 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
+import fr.toolmap.core.datalayer.LonLatBox
+import fr.toolmap.core.route.AvoidArea
+import fr.toolmap.core.track.TrackPoint
+import fr.toolmap.data.datasets.QuietZoneLookup
 import fr.toolmap.data.elevation.ElevationCompleter
 import fr.toolmap.data.elevation.ElevationTiles
 import fr.toolmap.data.routing.BRouterEngine
@@ -86,6 +92,65 @@ class ToolsRenderTest {
     @Test
     fun routeNight() = renderRoute(night = true, "route-night")
 
+    /** The quiet zone crossed (P41.13.4), to compare with aperçu 09-itineraire-A. */
+    @Test
+    fun routeQuietDay() =
+        renderRoute(
+            night = false,
+            "route-quiet-day",
+            RouteQuiet(crossed = listOf(QuietPass("Chamois", 3, 378.0)), frame = LonLatBox(5.9, 45.4, 6.0, 45.5)),
+        )
+
+    /** After « Éviter », to compare with aperçu 09-itineraire-A-evite. */
+    @Test
+    fun routeQuietAvoidedDay() =
+        renderRoute(
+            night = false,
+            "route-quiet-avoided-day",
+            RouteQuiet(avoided = listOf("Chamois"), detourMeters = 318.0, detourMillis = 300_000L),
+            avoided = true,
+        )
+
+    @Test
+    fun routeQuietNight() =
+        renderRoute(
+            night = true,
+            "route-quiet-night",
+            RouteQuiet(crossed = listOf(QuietPass("Chamois", 3, 378.0)), frame = LonLatBox(5.9, 45.4, 6.0, 45.5)),
+        )
+
+    /**
+     * The texts of the card still to be validated, one card per case (planche questions-textes-itineraire): a regulated
+     * area only, a zone and a regulated area, no other way, gone round without a measured detour.
+     */
+    @Test
+    fun routeQuietTexts() {
+        val out = folder()
+        val chamois = QuietPass("Chamois", 3, 378.0)
+        val cases =
+            listOf(
+                RouteQuiet(rules = listOf(QuietPass("Réserve naturelle", null, 234.0))),
+                RouteQuiet(crossed = listOf(chamois), rules = listOf(QuietPass("Réserve naturelle", null, 756.0))),
+                RouteQuiet(stillCrossed = listOf(chamois)),
+                RouteQuiet(avoided = listOf("Chamois")),
+            )
+        rule.setContent {
+            ToolMapTheme(darkTheme = false) {
+                Column(
+                    Modifier.fillMaxSize().background(Color.White).padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    cases.forEachIndexed { i, quiet ->
+                        Text("${i + 1}")
+                        RouteQuietCard(quiet, routing = true, onAvoid = {}, onShow = {})
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        save(out, "route-quiet-texts")
+    }
+
     @Test
     fun frameDay() = renderFrame(night = false, "frame-day")
 
@@ -104,11 +169,20 @@ class ToolsRenderTest {
     private fun renderRoute(
         night: Boolean,
         name: String,
+        quiet: RouteQuiet? = null,
+        avoided: Boolean = false,
     ) {
         val out = folder()
         val app = RuntimeEnvironment.getApplication()
         val terrain = ElevationCompleter(ElevationTiles { _, _, _ -> null })
-        val vm = DrawViewModel(repo, BRouterEngine(app), SettingsStore(File(app.filesDir, "settings.json")), terrain)
+        val vm =
+            DrawViewModel(
+                repo,
+                BRouterEngine(app),
+                SettingsStore(File(app.filesDir, "settings.json")),
+                terrain,
+                QuietZoneLookup.NONE,
+            )
         vm.startNewRoute()
         // Five stops, by hand: BRouter is not installed under Robolectric.
         for (i in 0 until STOPS) {
@@ -133,7 +207,21 @@ class ToolsRenderTest {
         rule.setContent {
             val drawn by vm.ui.collectAsState()
             // As if BRouter followed the ways: the panel of the computed routes.
-            val ui = drawn.copy(route = drawn.route?.copy(routing = true, installed = true))
+            val area =
+                AvoidArea(
+                    42,
+                    "Chamois",
+                    listOf(listOf(TrackPoint(45.44, 5.93), TrackPoint(45.44, 5.94), TrackPoint(45.45, 5.935))),
+                )
+            val route =
+                drawn.route?.let { r ->
+                    r.copy(
+                        routing = true,
+                        installed = true,
+                        plan = if (avoided) r.plan.copy(areas = listOf(area)) else r.plan,
+                    )
+                }
+            val ui = drawn.copy(route = route, quiet = quiet)
             ToolMapTheme(darkTheme = night) {
                 OnMap(top = { ui.route?.let { RouteStatsCard(route = it) } }) {
                     DrawBar(ui = ui, vm = vm, center = { 45.45 to 5.95 }, maxHeight = 500.dp, hooks = hooks)

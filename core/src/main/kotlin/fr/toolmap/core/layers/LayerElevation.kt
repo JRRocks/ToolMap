@@ -1,5 +1,6 @@
 package fr.toolmap.core.layers
 
+import fr.toolmap.core.datalayer.DataParams
 import fr.toolmap.core.elevation.ElevationMask
 
 /** A layer's elevation band (P20) as the map draws it. */
@@ -80,13 +81,49 @@ object StyleSources {
     fun id(
         sourceId: String,
         mask: ElevationMask?,
-    ): String = if (mask == null) sourceId else "$sourceId$QUERY${mask.query()}"
+        dataParams: String? = null,
+    ): String {
+        val query = listOfNotNull(mask?.query(), dataQuery(dataParams)).joinToString("&")
+        return if (query.isEmpty()) sourceId else "$sourceId$QUERY$query"
+    }
+
+    /** The settings of a data layer in its tile URLs (P41.12): `data=<settings, escaped>`, or `null` for none. */
+    fun dataQuery(dataParams: String?): String? =
+        dataParams?.takeIf { it.isNotEmpty() }?.let { DATA + "=" + DataParams.escape(it) }
+
+    /** The settings of a data layer in a tile URL query (as sent, `%XX` kept), or `null` for none. */
+    fun dataParamsOf(encodedQuery: String?): String? =
+        encodedQuery
+            ?.split('&')
+            ?.firstOrNull { it.startsWith("$DATA=") }
+            ?.substring(DATA.length + 1)
+            ?.let(DataParams::unescape)
+            ?.takeIf { it.isNotEmpty() }
+
+    private const val DATA = "data"
 
     /** A blended layer's own source (P26): its tiles carry the whole [recipe], band included. */
     fun id(
         sourceId: String,
         recipe: BlendRecipe,
     ): String = "$sourceId$QUERY${recipe.query()}"
+
+    /**
+     * [styleId] with the [generation] of the data it draws (P41.13): a new generation is a new style source, whose
+     * tiles MapLibre asks again instead of showing those of its cache (the previous drawing stays under it while they
+     * load, [BandSwap]). The interceptor ignores `g`.
+     */
+    fun withGeneration(
+        styleId: String,
+        generation: Long,
+    ): String =
+        when {
+            generation <= 0L -> styleId
+            QUERY in styleId -> "$styleId&$GENERATION=$generation"
+            else -> "$styleId$QUERY$GENERATION=$generation"
+        }
+
+    private const val GENERATION = "g"
 
     /** The map a style source shows. */
     fun sourceOf(styleId: String): String = styleId.substringBefore(QUERY)

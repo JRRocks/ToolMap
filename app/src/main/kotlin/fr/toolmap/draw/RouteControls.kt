@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.toolmap.R
+import fr.toolmap.core.datalayer.LonLatBox
 import fr.toolmap.core.route.LegMode
 import fr.toolmap.core.route.LegState
 import fr.toolmap.core.route.RouteMarkers
@@ -87,6 +88,8 @@ class RouteHooks(
     val onInstall: () -> Unit,
     /** The point of interest « Modifier le point » would open at the crosshair: `null` when it is on none (P30.1). */
     val poiUnder: () -> Int? = { null },
+    /** Frames the map on a box (« Voir » of the quiet zones of the route, P41.13.4). */
+    val onFrame: (LonLatBox) -> Unit = {},
 )
 
 private val START_COLOR = Color(RouteMarkers.START_COLOR)
@@ -152,7 +155,8 @@ fun RouteStatsCard(
     sub += pluralStringResource(R.plurals.route_stop_count, route.plan.stops.size, route.plan.stops.size)
     val pois = route.plan.pois.size
     if (pois > 0) sub += pluralStringResource(R.plurals.route_poi_count, pois, pois)
-    val zones = route.plan.zones.size
+    // The circles and the avoided quiet zones (P41.13.4, aperçu 09-itineraire-A-evite: « 2 étapes · 1 zone évitée »).
+    val zones = route.plan.zones.size + route.plan.areas.size
     if (zones > 0) sub += pluralStringResource(R.plurals.route_zone_count, zones, zones)
     if (s.pendingLegs > 0) sub += pluralStringResource(R.plurals.route_pending_count, s.pendingLegs, s.pendingLegs)
     if (route.atStart) sub += stringResource(R.string.route_at_start_status)

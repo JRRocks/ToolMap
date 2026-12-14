@@ -3,6 +3,7 @@ package fr.toolmap.navigate
 import android.app.Application
 import fr.toolmap.core.geo.NavTarget
 import fr.toolmap.core.record.Fix
+import fr.toolmap.core.route.AvoidArea
 import fr.toolmap.core.route.AvoidZone
 import fr.toolmap.core.route.LegResult
 import fr.toolmap.core.route.RouteStop
@@ -57,6 +58,7 @@ class GoToControllerTest {
             to: RouteStop,
             profile: String,
             zones: List<AvoidZone>,
+            areas: List<AvoidArea>,
         ): LegResult {
             asked += from to profile
             error?.let { return LegResult.Failed(it, "test") }

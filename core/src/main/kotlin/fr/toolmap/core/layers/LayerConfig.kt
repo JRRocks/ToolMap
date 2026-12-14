@@ -39,6 +39,11 @@ data class LayerConfig(
     /** A colour (`0xRRGGBB`) the layer is tinted with, `null` = none (P26), at [tintStrength] (0..1). */
     val tint: Int? = null,
     val tintStrength: Float = DEFAULT_TINT_STRENGTH,
+    /**
+     * The settings of a data layer (P41.12, ADR-171: mode, operator, month…) as a URL query, `null` = the defaults of
+     * its data set; always `null` for a map ([fr.toolmap.core.datalayer.DataParams]).
+     */
+    val dataParams: String? = null,
 ) {
     /** True when a color adjustment differs from the neutral value. */
     val hasAdjustments: Boolean

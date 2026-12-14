@@ -169,7 +169,14 @@ fun DownloadScreen(
                 }
             }
             pending?.let { zone ->
-                NewDownloadForm(vm, zone, sources.filter { it.type != "dem" && it.isSupported && !it.isLocalOnly })
+                NewDownloadForm(
+                    vm,
+                    zone,
+                    sources.filter {
+                        it.type != "dem" && it.isSupported && !it.isLocalOnly &&
+                            !it.isDataLayer
+                    },
+                )
             }
             if (jobs.isEmpty() && pending == null) {
                 // Nothing yet: say how a zone is saved and lead there, rather than leave an empty page.

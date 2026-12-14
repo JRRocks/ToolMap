@@ -7,11 +7,14 @@ object StackToStyle {
     /**
      * [mapping] turns the displayed zoom ranges of the layers into camera zooms (ADR-016, ADR-032). [darkening], from 0
      * to 1, lowers the brightness of every map for the night mode (F14): the maps only, the tracks are other layers.
+     * [dataGeneration] gives, for a data layer's map, the generation of its data (P41.13): it goes into the sources of
+     * the layers that draw it, alone or blended, so that new data is drawn at once.
      */
     fun desired(
         stack: LayerStack,
         mapping: ZoomMapping = ZoomMapping.STANDARD,
         darkening: Float = 0f,
+        dataGeneration: (String) -> Long = { 0L },
         isKnownSource: (String) -> Boolean,
     ): List<AppliedLayer> {
         val keep = 1f - darkening.coerceIn(0f, 1f)
@@ -19,7 +22,11 @@ object StackToStyle {
         return known.layers
             .map { layer ->
                 val recipe = BlendRecipe.of(known, layer)
-                if (recipe != null) return@map blended(layer, recipe, keep, mapping)
+                if (recipe != null) {
+                    val generation = recipe.parts.maxOf { dataGeneration(it.sourceId) }
+                    val applied = blended(layer, recipe, keep, mapping)
+                    return@map applied.copy(sourceId = StyleSources.withGeneration(applied.sourceId, generation))
+                }
                 val brightness = RasterAdjust.brightnessRange(layer.brightness, layer.inverted)
                 val range =
                     if (LayerElevation.limitsZoom(layer)) {
@@ -30,7 +37,11 @@ object StackToStyle {
                 AppliedLayer(
                     id = layer.id,
                     // A layer drawn in an elevation band has its own source: its tiles carry the band (P20).
-                    sourceId = StyleSources.id(layer.sourceId, LayerElevation.maskOf(layer)),
+                    sourceId =
+                        StyleSources.withGeneration(
+                            StyleSources.id(layer.sourceId, LayerElevation.maskOf(layer), layer.dataParams),
+                            dataGeneration(layer.sourceId),
+                        ),
                     props =
                         LayerProps(
                             visible = layer.visible,

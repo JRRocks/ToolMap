@@ -252,6 +252,7 @@ fun DrawBar(
                         onInstall = { hooks?.onInstall?.invoke() },
                         modifier = Modifier.padding(start = PANEL_INSET, end = 6.dp),
                     )
+                    QuietCard(ui, route, vm, hooks)
                 }
                 if (ui.pointCount > 0 && ui.movingPoi == null) PoseToggle(ui.poiMode, vm::setPoiMode)
             }
@@ -549,9 +550,11 @@ private fun RoutedPanel(
             )
         }
     }
-    // The crosshair in a zone to avoid, on no stop: how to change its size takes the place of the switch (P30.4).
+    // The crosshair in a zone to avoid, on no stop: how to change its size takes the place of the switch (P30.4). An
+    // avoided quiet zone has no handle (P41.13.4): the switch stays.
     val inHand = taken != null || placing != null || movingPoi != null
-    val sizing = !empty && !inHand && under == null && poiHover == null && zone != null
+    val sizing =
+        !empty && !inHand && under == null && poiHover == null && (zone ?: Int.MAX_VALUE) < route.plan.zones.size
     if (sizing) {
         Text(
             stringResource(R.string.route_zone_resize_hint),
@@ -567,6 +570,7 @@ private fun RoutedPanel(
             onInstall = hooks.onInstall,
             modifier = Modifier.padding(start = PANEL_INSET, end = 6.dp),
         )
+        QuietCard(ui, route, vm, hooks)
     }
     // « Poser : Étape | Point d'intérêt » (P30.1, variant B of `docs/previews/p30-itineraires.html`).
     if (!empty && !inHand) PoseToggle(ui.poiMode, vm::setPoiMode)
@@ -1023,4 +1027,22 @@ fun FreehandLayer(
             }
         }
     }
+}
+
+/** The quiet zones the route meets, under « Suivre les chemins » (P41.13.4, aperçu 09-itineraire-A). */
+@Composable
+private fun QuietCard(
+    ui: DrawUi,
+    route: RouteUi,
+    vm: DrawViewModel,
+    hooks: RouteHooks?,
+) {
+    val quiet = ui.quiet ?: return
+    RouteQuietCard(
+        quiet = quiet,
+        routing = route.routing && route.installed,
+        onAvoid = vm::avoidQuietZones,
+        onShow = { quiet.frame?.let { hooks?.onFrame?.invoke(it) } },
+        modifier = Modifier.padding(horizontal = PANEL_INSET, vertical = 4.dp),
+    )
 }

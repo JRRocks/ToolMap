@@ -59,6 +59,32 @@
 
 **Prochaine étape recommandée** : relayer les réponses de l'utilisateur, essayer la mise à jour (icône) et la pente dès leurs annonces, puis la réunion du secteur chez les couches.
 
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] Dessin du réseau mobile : niveaux calculés et carte de l'ARCEP
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `e98c4e15`. Commit de cette entrée.
+- **Objectif** : dessiner les tuiles du calque « Réseau mobile » (spec § 4.1, § 4.4, § 4.7 ; aperçus 03 validés).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : `NetworkPaint` (`:core`) : fenêtre de cases au zoom 12 sous la tuile (une case de marge), classe de la carte de l'ARCEP sous le pixel s'il y en a une (mode Auto ; seule en Carte ARCEP), sinon niveaux interpolés (bilinéaire) et seuils (écart à « bon » 0, −10, −20 dB), palette de la spec (#BDD9FA, #D6EAFC, #EBF5FE ; « aucun » #FCEBEB haché de #EA6161, hachures ancrées sur le monde, raccordées d'une tuile à l'autre), pas de dessin là où rien n'est enregistré ; calcul en entiers (virgule fixe 16.16). Même noyau dans le moteur natif (`paint.rs`, porte `networkPaint`, ABI 4). `NetworkTileRenderer` (`:data`) lit les tuiles calculées (`NetworkLevelStore`) et celles de l'ARCEP (`ArcepFiles`), avec l'opérateur choisi ou celui de la carte SIM et l'usage du calque, du zoom 10 au zoom 22 ; branché sur l'intercepteur des tuiles (calque en « Produit », ADR-111).
+- **Décisions (ADR)** : aucune (ADR-119 : noyau par pixel en Rust, au bit près).
+- **Tests / vérifications** : `NetworkPaintTest` (seuils, tuile au zoom 12 lue case pour case, interpolation au zoom 14 qui passe par « moyen », hachures raccordées, carte de l'ARCEP prioritaire, rien sans données, marge à tous les zooms) ; `NetworkTileRendererTest` (opérateur de la carte SIM, autre opérateur, « Tous les réseaux », rien sans données, hors zooms ou en Carte ARCEP sans carte) ; `cargoTest` (23 tests) ; `EngineParityTest` (16 tests, aucun sauté : quatre tuiles de zooms 10 à 17, refus d'une fenêtre trop petite) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : la ligne « Réseau affiché » de la fiche, son panneau (mode, opérateur, usage), les antennes à partir du zoom 13 et leur fiche, et les mots de la légende viennent dans les étapes suivantes de P41.12.5. Le cache des tuiles lues s'oublie par `forget()`, à appeler à la fin d'un calcul (P41.12.6).
+- **Prochaine étape recommandée** : panneau « Réseau affiché » et ligne de la fiche (P41.12.5, aperçus 04).
+
+---
+
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12] Réunion du secteur de rayons du relief
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `64d6755c` ; réunion de `9320541f` (branche du relief, secteur de rayons `59acca7f`). Commit de cette entrée.
+- **Objectif** : prendre le secteur de rayons du champ de vision (`Viewshed.compute`, paramètre `sector`), demandé au § 21.9 du rapport, à la demande de la session maître.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : merge sans rebase ni changement du code du relief ; conflits du journal (les deux entrées gardées) et de `version.properties` (numéro de la plage 0.4.5xx de cette session). La porte native reste à l'ABI 3 des deux côtés.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (tests du relief et `EngineParityTest` compris).
+- **Problèmes / dette technique** : le balayage des antennes (`CoverageScan`) ne se sert pas encore du secteur : il viendra avec la mesure du temps de calcul (P41.12.6).
+- **Prochaine étape recommandée** : dessin des niveaux et du mode Auto (P41.12.5).
+
+---
+
 ## 2026-12-14 — Session code-p41-relief (10) — [P41.4.4] [P41.5.1] « 40° » sur la crête ; secteur de rayons pour les couches
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commits `[P41.4.4]` et `[P41.5.1]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : le détail du cinquième essai (7b9630a, conforme), puis l'ajout demandé par la session des couches au champ de vision.
@@ -94,6 +120,93 @@
 - **Problèmes / dette technique** : aucun.
 - **Résultat de la CI (run 49264463826, 7b9630a)** : vert, contrôle sur émulateur compris. Rapport § 31 clos par « Code prêt pour l'essai ».
 - **Prochaine étape recommandée** : nouvel essai de la session maître en `-gpu host` ; P41.5.4 avec P41.12.
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.13.4] Sens interdit à l'écart de la position, « Voir » au-dessus du panneau
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `4131cb5c`. Commit de cette entrée.
+- **Objectif** : petits points de l'essai de `fd782f3c` par la session maître (émulateur du poste en `-gpu host`).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : le point de la position ne cache plus le sens interdit d'une zone évitée : à moins de 28 dp du point,
+  le panneau passe au milieu de la plus large traversée d'un autre parallèle de la zone (quart, trois quarts, puis
+  huitièmes de sa hauteur), toujours dedans (`AvoidArea.signPoint(lat, lon, mètres)`, position relue chaque seconde,
+  carte redessinée seulement quand un panneau bouge) ; « Voir » cadre la zone au-dessus du haut du panneau, son
+  décalage et la barre du système compris (plus seulement sa hauteur). L'appui long n'a pas changé avec la réunion :
+  code identique à celui de la branche du relief (`f4475e8`) ; sans outil ouvert, il fait ce que dit le réglage
+  (« Nouveau waypoint » par défaut) ; dans l'onglet Soleil de « Soleil et vue », c'est un appui simple qui ouvre la
+  fiche du point.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `ZoneCrossingTest` (panneau loin de la position : au milieu ; sous la position : déplacé
+  d'au moins 30 m, dans la zone ; position plus large que la zone : le point essayé le plus loin, dans la zone) ;
+  `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : l'état « Évite 1 zone · détour de … m » n'a pas pu être obtenu à l'essai (BRouter
+  n'a pas trouvé de variante sur les tracés essayés) ; il est couvert par les tests de `RouteQuietCard`.
+- **Prochaine étape recommandée** : dessin des niveaux et du mode Auto (P41.12.5).
+
+---
+
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.4] Niveaux d'une zone calculés et gardés sur le téléphone
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `e1e94d5c`. Commit de cette entrée.
+- **Objectif** : calculer les tuiles de niveaux qui couvrent une zone et les garder (spec § 4.4), pour le dessin (P41.12.5) et le téléchargement avec la zone (P41.12.6).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : `LevelTileCodec` (`:core`) : en-tête `TMNL`, puis chaque couche en différences horizontales, le tout compressé (deflate) ; `CoverageScan.BANDS` (zoom 12 jusqu'à 6 km, zoom 11 jusqu'à 30 km, spec § 4.4), `tilesOf` (tuiles de calcul d'une zone) et `sitesBox` (zone et 30 km autour) ; `NetworkLevelStore` (`datasets/reseau/12/<x>/<y>.niv`, écriture entière ou rien, date du fichier de l'ANFR, poids ; une tuile illisible est signalée et oubliée) et `NetworkCompute` (tuiles de la zone pas encore calculées, ou toutes pour « Mettre à jour », avancement tuile par tuile, arrêt entre deux tuiles).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `LevelTileCodecTest` (relue telle quelle, quelques Ko par couche, fichier abîmé ou étranger refusé) ; `NetworkLevelsTest` (tuile d'une zone calculée une fois, gardée, relue, refaite sur demande ; antennes demandées sur 30 km autour ; tuile abîmée oubliée ; 0,4 s par tuile pour un site, en Kotlin sur la machine de build) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : pas encore appelé par l'application : le travail en arrière-plan et sa ligne de « Téléchargements » viennent avec P41.12.6.
+- **Prochaine étape recommandée** : dessin des niveaux et du mode Auto (P41.12.5).
+
+---
+
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.4] Budget radio par le moteur natif, au bit près
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `ba2d7eeb`. Commit de cette entrée.
+- **Objectif** : faire faire la boucle par case du balayage (budget de chaque case pour chaque système d'un site) au moteur natif, avec les mêmes niveaux au bit près (spec § 4.3, point 4 ; ADR-119).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : `CoverageBudget` (`:core`) : la boucle par case avec seulement +, −, ×, ÷, √ et des lectures de tables calculées une fois par Kotlin (log10 de la mantisse et arc tangente d'un rapport, 4 097 valeurs chacune), constantes de chaque système calculées par Kotlin (PIRE moins le corps, seuil, portée, termes de l'espace libre et de Hata, longueur d'onde) ; `CoverageScan` passe par elle ; `coverage.rs` du moteur la refait, appelée par `NativeBridge.coverageBudget` (porte en version 3), qui refuse ce qu'elle ne sait pas lire ; ligne `coverageBudget` dans `native-engine.md` § 2.
+- **Décisions (ADR)** : aucune (ADR-119, spec § 4.3).
+- **Tests / vérifications** : `CoverageBudgetTest` : tables à quelques millionièmes de `log10` et `atan2`, budget d'une case égal à celui de `RadioModel` au centième de dB près (200 cases, trois systèmes) ; `EngineParityTest` : niveaux de six grilles aléatoires (jusqu'à 256 × 256, systèmes, azimuts et ombres au hasard) identiques au bit près, refus sans rien écrire ; `./gradlew :engine:cargoTest :engine:testDebugUnitTest` (15 tests de parité, aucun sauté) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : la porte du moteur passe en version 3 : si la session du relief ajoute aussi une fonction, la version se règle à la réunion. Temps d'une tuile sur l'émulateur à mesurer avec le travail en arrière-plan.
+- **Prochaine étape recommandée** : stockage des tuiles de niveaux et travail en arrière-plan, puis dessin (P41.12.5).
+
+---
+
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.4] Balayage des antennes : niveaux d'une tuile de calcul
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `3f90c1ce`. Commit de cette entrée.
+- **Objectif** : calculer les niveaux du mode « Calculé » d'une tuile de calcul (zoom 12, 256 × 256 cases, dix couches) à partir des antennes de l'ANFR et du relief (spec § 4.2 à § 4.4).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : `CoverageScan` (référence Kotlin) : pour chaque site qui atteint la tuile (portée de sa bande la plus longue), l'horizon de son antenne (`RadioHorizon`, rayon limité au coin le plus loin de la tuile), puis pour chaque système en service et chaque case le budget de `RadioModel` (diagramme, perte de trajet, diffraction en lame, corps) ; chaque couche (`CoverageLayers` : quatre opérateurs et « Tous les réseaux », appels et Internet) garde le meilleur **écart au seuil « bon »** de ses technologies, rangé comme le niveau 4G qu'il représente (dBm + 160, pas de 2 dB, 0 sans antenne) : une 2G et une 4G se comparent par leur écart, la classe se décide au dessin.
+- **Décisions (ADR)** : aucune ; l'écart rangé comme niveau 4G est un détail du format de la spec § 4.4 (dit au rapport).
+- **Tests / vérifications** : `CoverageScanTest` : une 4G remplit son opérateur et « Tous les réseaux », appels et Internet, et rien d'autre ; une 2G donne les appels sans Internet ; une antenne pas encore en service est laissée ; une crête de 150 m entre l'antenne et la case baisse le niveau de plus de 15 dB ; pas de 2 dB ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : boucle par case en Kotlin : le moteur natif et sa parité restent à faire, avec la mesure du temps sur l'émulateur ; pas encore de travail en arrière-plan ni de stockage des tuiles (avec P41.12.5 et P41.12.6).
+- **Prochaine étape recommandée** : moteur natif du budget, puis stockage et dessin (P41.12.5).
+
+---
+
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.3] Horizon d'une antenne lu sur la brique de la vue
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `03b448ee`. Commit de cette entrée.
+- **Objectif** : donner au réseau mobile ce que la spec § 4.3 demande à la brique d'horizon (angle manquant, distance de l'obstacle, k = 4/3, hauteurs d'antenne et de téléphone), en reprenant la brique de la vue de `p41-relief` sans la modifier.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : `fr.toolmap.core.network.RadioHorizon` : les rayons d'une antenne par `Viewshed.compute` (réfraction `RADIO`, antenne au-dessus du sol, téléphone à 1,5 m) ; par case, la marge de `Viewshed.clearancesReference` donne l'angle manquant (−marge / distance, 0 si vue), et la distance de l'obstacle se lit dans le maximum courant des pentes du rayon (premier échantillon qui atteint la pente qui cache la case : le maximum ne baisse jamais) ; perte de diffraction en lame (`RadioModel.knifeEdgeDb`, obstacle à `angle × distance` au-dessus de la ligne directe).
+- **Décisions (ADR)** : aucune (spec § 4.3 et choix « a, reprendre l'outil »).
+- **Tests / vérifications** : `RadioHorizonTest` : plateau (tout vu), mur de 100 m (angle de son sommet à 1,5 mrad près, mur comme obstacle, perte de plus de 20 dB derrière, rien devant), au-delà du rayon (rien) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : la brique n'a pas de secteur (une antenne lointaine lance tous ses rayons ; spec § 4.3, point 3 : 3 à 10 fois moins de travail) : demandé à la session du relief par le rapport. La boucle par case est en Kotlin : elle passe au moteur natif avec le budget radio (P41.12.4), où se fait la parité.
+- **Prochaine étape recommandée** : P41.12.4 (balayage des sites et tuiles de niveaux, moteur natif).
+
+---
+
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12] Réunion de la brique d'horizon du relief
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `67cb98e3` ; réunion de `f4475e8` (`claude/loving-wright-hqyz7u`). Commit de cette entrée.
+- **Objectif** : reprendre la brique d'horizon du relief pour la couverture mobile hors ligne (choix de l'utilisateur du 13/12 « a, reprendre l'outil », réunion demandée par la session principale après l'essai vert de `f6309a0`).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub : `claude/epic-cannon-mlnbm6` 0.4.515 (référence de cette session), `claude/loving-wright-hqyz7u` 0.4.618 ; pas de Drive ni de poste local.
+- **Réalisé** : `git merge f4475e8`, sans rebase. Conflits gardés des deux côtés : `ZoneRequest` (`dataSets` et `margins`), `TileInterceptor` et `TileModule` (calques de données et relief), `strings.xml`, `DECISIONS.md` (ADR-174 et ADR-180), journal (toutes les entrées) ; version de cette branche (0.4.5xx), recalculée par le build. Code du relief inchangé. Après la réunion, la fonction `MapScreen` dépassait la taille d'une méthode Java (« Method too large ») : les effets des zones de quiétude en sortent (`QuietZoneEffects`), sans rien changer à l'écran.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : P41.12.3, .5, .6, .8 à .11 sur la brique d'horizon.
+
+---
 
 ## 2026-12-14 — Session code-p41-relief (8) — [P41.4.5] [P41.5.3] Repères invisibles : le rendu logiciel de l'émulateur, pas le code
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5][P41.5.3]` de cette entrée ; `.conception-privee` gardé.
@@ -247,6 +360,252 @@
   - `./gradlew check assembleDebug` vert (8 min 10 s). Dans ce conteneur, la locale vide faisait échouer l'écriture des rapports de test aux noms accentués : `LC_ALL=C.UTF-8` (environnement, pas le code) ; et Robolectric pointé sur le miroir de Maven Central par un script d'init local.
 - **Problèmes / dette technique** : temps par tuile sur l'émulateur à relever dans le journal du job « CI » (P41.4.3 reste 🔄 jusque-là) ; horizon à garder avec une sortie (format de moins de 3 Ko, § 11.1) pas encore écrit ; le groupe « Données ouvertes » du catalogue et le favori « Couverture » viennent de la session `p41-couches`, qui code en parallèle sur sa branche.
 - **Prochaine étape recommandée** : relever les temps de l'émulateur, puis P41.4.4 (calque `relief-shadow` servi par l'intercepteur) et P41.5.2 (calque `relief-view`).
+
+---
+
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.4] Encart de l'itinéraire plus bas, boutons en pilule, fiche sans entités HTML
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `410a65e0`. Commit de cette entrée.
+- **Objectif** : corriger les défauts relevés par la session principale à l'essai de `2ae02150` (0.4.514) sur l'émulateur du poste.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : l'encart des zones de quiétude de l'itinéraire a des boutons en pilule, comme l'aperçu validé, et il est plus bas (marges et espaces resserrés, boutons de 36 dp, titre sur une ligne, phrases sur trois lignes au plus) ; le panneau sens interdit d'une zone évitée se pose toujours dans la zone (au milieu de sa boîte, ou du plus large passage intérieur sur ce parallèle pour une zone courbée) ; le bord pointillé d'une zone évitée a des angles arrondis ; les textes de Biodiv'Sports lisent toutes les entités HTML, y compris celles encodées deux fois (`o&amp;ugrave;` devient « où »), dans la description, le nom, les règles et la structure ; les pratiques prennent leur libellé français (« Aerien » devient « Aérien »), aussi pour celles déjà enregistrées ; planche `img/questions-textes-itineraire.png` des textes de l'encart encore à valider.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : tests nouveaux `QuietZonesTest` (entités, libellés des pratiques) et `ZoneCrossingTest` (panneau dans une zone en U) ; rendu `ToolsRenderTest.routeQuietTexts` ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : bord pointillé absent de la zone évitée à l'essai : cause non trouvée ici (pas d'émulateur dans le conteneur), la couche est au-dessus des calques et le GeoJSON est juste ; à revoir à l'essai.
+- **Prochaine étape recommandée** : nouvel essai de P41.13.4 sur l'émulateur ; réponse de l'utilisateur sur les textes de l'encart.
+
+---
+
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.1] Biodiv'Sports refusait la demande des zones (HTTP 406)
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `d614ed85`. Commit de cette entrée.
+- **Objectif** : corriger les défauts relevés par la session principale à l'essai de `d28864b5` (0.4.513) sur l'émulateur du poste.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : `BiodivSportsClient` demande les zones avec `Accept: application/geo+json` (le service répond 406 à `application/json` sur `sensitivearea/?format=geojson`, 200 sans Accept ou en `geo+json` : relevé de la session principale au curl), les pratiques restent en JSON ; la ligne « Alerte à l'entrée d'une zone » de « Zones affichées » s'allume et s'éteint d'un appui n'importe où sur elle (`toggleable`, rôle d'interrupteur), plus seulement sur l'interrupteur.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : test nouveau `QuietZonesTest` : un faux serveur qui refuse comme Biodiv'Sports un Accept JSON pour le GeoJSON (il échoue avec l'ancien en-tête) ; test nouveau `QuietSettingsPanelTest` : appui sur le libellé et sur la phrase du dessous ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (BUILD SUCCESSFUL, 0.4.514).
+- **Problèmes / dette technique** : les tests du client passaient par un faux serveur trop permissif : c'est l'essai sur l'émulateur, avec le vrai service, qui l'a montré.
+- **Prochaine étape recommandée** : nouvel essai de P41.13.4 et P41.13.5 sur l'émulateur.
+
+---
+
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.5] Alerte à l'entrée d'une zone de quiétude
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `9330714d`. Commit de cette entrée.
+- **Objectif** : prévenir, interrupteur allumé, à l'entrée dans une zone de quiétude active pendant un enregistrement ou le suivi d'une trace, par le bandeau des alertes (celui de « Arrivée »), fidèle à l'aperçu 12-alerte-entree-A (validé le 2026-12-13 : « 2a »).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : `:core` : `QuietEntryWatch` (zones en vigueur au mois et à pratique terrestre, deux positions de suite dans la zone, une position dehors ne compte qu'à plus de 25 m du bord, une fois par zone et par sortie), `AlertEvent.QuietZoneEntered` ; `:app` : `AlertController` écoute le GPS tant que l'interrupteur « Alerte à l'entrée d'une zone » du calque est allumé et qu'une sortie a lieu (enregistrement en cours ou trace suivie), lit les zones d'un carré de 4 km autour de la position, et lève l'alerte (notification, vibration et son de Réglages ▸ Alertes, bandeau « Zone de quiétude » / « Vous entrez dans « Chamois », à préserver jusqu'au 31 mars. » / Compris) ; l'interrupteur est lu dans la pile par l'écran de la carte.
+- **Écarts (dans le rapport)** : le nom écrit est celui de la zone chez Biodiv'Sports (« Chamois ») : le service ne donne pas de lieu (« · Les Plans » de l'aperçu) ; un enregistrement en pause n'est pas une sortie en cours.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew :core:test --tests '*QuietEntryWatchTest*' --tests '*AlertEngineTest*'` vert (3 tests nouveaux) ; `./gradlew :app:testDebugUnitTest --tests '*AlertControllerTest*' --rerun` vert trois fois de suite (test nouveau : interrupteur, entrée, une fois par sortie, nouvelle sortie) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (BUILD SUCCESSFUL, 0.4.513).
+- **Problèmes / dette technique** : aucune.
+- **Prochaine étape recommandée** : essai sur l'émulateur (position simulée qui entre dans une zone pendant un enregistrement) ; puis les tâches de P41.12 qui attendent la brique d'horizon du relief.
+
+---
+
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.4] Zones de quiétude sur l'itinéraire : encart, « Éviter » et « Voir »
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `70ab6629`. Commit de cette entrée.
+- **Objectif** : prévenir quand un itinéraire traverse une zone de quiétude active, et la faire contourner par BRouter d'un appui, fidèle aux aperçus 09-itineraire-A et 09-itineraire-A-evite (validés le 2026-12-13 : « 1 oui »).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : `:core` : `ZoneCrossing` (mètres d'un tracé dans une zone, zones traversées au mois, fin de la période), `AvoidArea` (zone évitée, anneaux extérieurs, `polygons` pesés de BRouter), `RoutePlan.areas`, `LegKey.polygons`, `RoutePlanEditor.addAreas` / `removeArea` / `withoutAreas`, `<tm:area>` dans le plan GPX, zones évitées dessinées et trouvées au viseur ; `:data` : `QuietZoneLookup`, `polygons` dans `BRouterEngine` ; `:app` : `RouteQuietCard` (encart sable sous « Suivre les chemins » : « Traverse 1 zone de quiétude active », « Chamois, à préserver jusqu'au 31 mars (378 m). », Éviter, Voir ; puis « Évite 1 zone de quiétude », « Chamois : détour de 318 m, 5 min de plus. », Voir), « 1 zone évitée » dans les chiffres du haut, « Voir » cadre la carte entre les boîtes et le panneau, « Retirer la zone » au viseur sans poignée.
+- **Écarts (dans le rapport)** : textes non dessinés (zone réglementaire, pas d'autre chemin, détour inconnu) ; mois en cours plutôt que le mois du calque ; boutons au rayon des cartes d'alerte de Partage.
+- **Décisions (ADR)** : ADR-174 (zones évitées en polygones pesés, poids 100, détour mesuré sur le cache des tronçons).
+- **Tests / vérifications** : `./gradlew :core:test --tests '*ZoneCrossingTest*' --tests '*RoutePlan*' --tests '*AvoidZone*'` vert (6 tests nouveaux) ; `./gradlew :app:testDebugUnitTest --tests '*DrawViewModelTest*' --tests '*RoutingQueueTest*' --tests '*ToolPanelsTest*' --tests '*ToolsRenderTest*'` vert (test nouveau : zone traversée, évitée, retirée) ; rendus Robolectric `route-quiet-day`, `route-quiet-avoided-day`, `route-quiet-night` comparés aux aperçus ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (BUILD SUCCESSFUL, 0.4.512).
+- **Problèmes / dette technique** : poids 100 à vérifier avec BRouter sur l'émulateur.
+- **Prochaine étape recommandée** : essai sur l'émulateur (BRouter installé, zone de quiétude sur le trajet) ; puis P41.13.5 (alerte à l'entrée d'une zone).
+
+---
+
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.4] Aperçus de l'itinéraire et de l'alerte refaits sur les captures
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `41cf4a6d`. Commit de cette entrée.
+- **Objectif** : refaire les aperçus 09-itineraire-A, -A-evite et 12 sur les deux captures envoyées par la session principale, pour validation avant le code de P41.13.4 et P41.13.5.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : captures `couches-15.4-*.jpg` (branche `conception/groupes-hierarchiques`, commit 063f239) reprises dans `docs/previews/p41-captures/` ; `tools/p41-couches/reprise_15_4.py` (helpers de `make_pages.py` lus dans sa source) écrit `docs/previews/p41-couches/reprise-15-4.html`, ses fonds dans `assets/`, et les PNG `img/09-itineraire-A.png`, `-A-evite.png`, `12-alerte-entree-A.png` et `-B.png` (bandeau teal ou rose) ; rapport § 21.5 avec les questions. Aucun code de l'application.
+- **Écarts (dans le rapport)** : calque caché sur l'aperçu 12 ; chiffres du détour dessinés (pas de BRouter dans le conteneur).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : rendu Playwright relu image par image ; `shrink.py --check` : 0 pixel changé dans les couleurs gardées ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (BUILD SUCCESSFUL, 0.4.511).
+- **Problèmes / dette technique** : aucune.
+- **Prochaine étape recommandée** : attendre la validation des aperçus (P41.13.4, P41.13.5) et la réponse sur la brique d'horizon (P41.12.3).
+
+---
+
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.12.2] Rien n'est publié depuis une branche privée
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `b5a3c341`. Commit de cette entrée.
+- **Objectif** : les workflows de données respectent ADR-124 : sur une branche qui porte `.conception-privee`, le fichier reste dans les artefacts du run, sans release.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : `donnees-anfr.yml` et `donnees-arcep.yml` : étape « Keep the file of a private branch in the artifacts » (artefacts `donnees-anfr` et `donnees-arcep`, 7 jours), publication seulement sans `.conception-privee` ; ADR-172 et ADR-173 précisés. Le run « Données ANFR » 49116139549 a lu les 808 835 lignes de l'observatoire (18 min) : 719 277 émetteurs gardés, 66 942 supports, 3 464 441 octets ; sa publication a été refusée (HTTP 403), d'où ce changement ; le workflow de l'ANFR ne lance plus que ses tests (`test_anfr*`, ceux de l'ARCEP demandent numpy). Deux tests d'autres tâches, rouges une fois sur la machine de build chargée, corrigés à la cause : `MeasureViewModelTest` (l'outil se ferme sur le fil de la base, juste après que l'itinéraire est visible : le test attend la fermeture) et `OperationScreensTest` (le premier état stable d'un téléphone sert de départ et n'est jamais annoncé : le test laisse le membre 7 se stabiliser avant de changer la fréquence).
+- **Écarts (dans le rapport)** : 3,46 Mo au lieu de 3 Mo au plus ; la première release attend la fusion du travail.
+- **Décisions (ADR)** : ADR-172 et ADR-173 précisés.
+- **Tests / vérifications** : YAML relu (`yaml.safe_load`) ; `./gradlew :app:testDebugUnitTest --tests '*MeasureViewModelTest*' --tests '*OperationScreensTest*'` vert ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (BUILD SUCCESSFUL, 0.4.510).
+- **Problèmes / dette technique** : aucune.
+- **Prochaine étape recommandée** : relire le nouveau run « Données ANFR » (artefact) et le run « Données ARCEP », puis le rapport § 21.4.
+
+---
+
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.12.7] Les tuiles de l'ARCEP d'une zone, téléchargées par plages
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `69bd6b9c`. Commit de cette entrée.
+- **Objectif** : télécharger l'index du trimestre de l'ARCEP, puis les tuiles d'une zone par des requêtes `Range` sur la release, et les garder sur le téléphone.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : `ArcepStore` (`datasets/arcep.db` : index, release, lien du fichier des tuiles, tuiles ; un nouveau trimestre vide les tuiles) et `ArcepFiles` (index cherché quand il manque, puis une fois par jour au-delà de 120 jours, réseau non facturé seulement ; tuiles d'un cadre, une requête par tuile manquante, 64 au plus ; réponse sans plage refusée ; échecs signalés, nouvel essai après une heure), fournis par `DataLayerModule`. Rien ne les appelle encore : le dessin du mode Carte ARCEP (P41.12.5) et l'enregistrement avec la zone (P41.12.6) les liront.
+- **Écarts (dans le rapport)** : aucun nouveau.
+- **Décisions (ADR)** : aucune (ADR-173).
+- **Tests / vérifications** : `./gradlew :data:testDebugUnitTest --tests '*ArcepFilesTest*'` vert (index, tuiles d'un cadre une seule fois, hors de la grille, trimestre en cours, hors ligne, serveur sans plage). `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (BUILD SUCCESSFUL, 0.4.509).
+- **Problèmes / dette technique** : aucune.
+- **Prochaine étape recommandée** : relire les runs « Données ARCEP » et « Données ANFR », puis le rapport § 21.4.
+
+---
+
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.12.7] Les cartes de l'ARCEP en tuiles de classes
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `2f75ec4e`. Commit de cette entrée.
+- **Objectif** : préparer chaque trimestre les cartes de couverture de l'ARCEP en tuiles de classes au zoom 12 publiées en release, et les lire dans `:core`.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : workflow `donnees-arcep.yml` (dernier trimestre de data.arcep.fr, les 8 GeoPackage 2G/3G voix et 4G data des quatre opérateurs, reprojetés, niveaux brûlés sur la grille des tuiles au zoom 12, contrôle des surfaces d'un département à ± 1 %, `tools/data/arcep_pack.py`, release `donnees-arcep-<trimestre>`) ; format du paquet (ADR-173 : un index, un fichier de tuiles, un bloc zlib de 10 couches de 2 bits par tuile) ; lecture dans `fr.toolmap.core.network.ArcepIndex` et `ArcepTile`. Pour P41.12.2 : lecture de l'API de l'ANFR par département (le portail ne donne pas de facettes et répond 0 à `rows=0`), caches Python retirés du dépôt.
+- **Écarts (dans le rapport)** : un seul fichier de tuiles au lieu d'un par couche (une requête par tuile au lieu de dix). Le téléchargement des tuiles d'une zone et le dessin attendent P41.12.5.
+- **Décisions (ADR)** : ADR-173 ; ADR-172 précisé (requêtes de l'ANFR).
+- **Tests / vérifications** : `python3 -I -m unittest discover -s tools/data/test` vert (14 tests) ; `./gradlew :core:test --tests '*ArcepTilesTest*'` vert (paquet écrit par le script Python, lu en Kotlin). `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (BUILD SUCCESSFUL, 0.4.508).
+- **Problèmes / dette technique** : aucune.
+- **Prochaine étape recommandée** : relire les runs « Données ARCEP » et « Données ANFR » (temps, poids, surfaces), puis le rapport § 21.4.
+
+---
+
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.12.4] Le budget radio du mode Calculé (sans le balayage du relief)
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `7a224ea0`. Commit de cette entrée.
+- **Objectif** : écrire dans `:core` la référence Kotlin du budget radio du réseau mobile calculé (puissances, pertes, diffraction, diagramme d'antenne, classes), avec ses cas d'école.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : `fr.toolmap.core.network.RadioModel` (spec § 4.2, prototype `tools/p41-couches/reseau2.py`) : technologie et bande d'un système de l'ANFR (« LTE 800 », « 5G NR 3500 »…), PIRE et seuil « bon » par technologie, portée par bande, espace libre, Okumura-Hata en terrain dégagé (COST-231 au-dessus de 1 500 MHz), lame unique J(v) et paramètre v, diagramme de secteur (3GPP TR 36.814), niveau reçu et classe (bon, moyen, faible, aucun).
+- **Écarts (dans le rapport)** : le balayage du relief (P41.12.3), les tuiles de niveaux, le moteur Rust et sa parité attendent la brique d'horizon de la session `p41-relief`, déjà codée sur sa branche : question au rapport.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew :core:test --tests '*RadioModelTest*'` vert (espace libre, Hata publié à 900 MHz, COST-231, J(v) de l'UIT, v d'un obstacle, secteurs, classes). `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (BUILD SUCCESSFUL, 0.4.507).
+- **Problèmes / dette technique** : aucune.
+- **Prochaine étape recommandée** : P41.12.7 (cartes de l'ARCEP), indépendant du relief.
+
+---
+
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.12.2] Le fichier France des antennes, préparé chaque mois
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `c863062`. Commit de cette entrée.
+- **Objectif** : préparer chaque mois le fichier des antennes de téléphonie mobile de l'ANFR pour toute la France, et le télécharger dans l'application dès que le calque « Réseau mobile » est dans la pile.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - Workflow `donnees-anfr.yml` (le 3 de chaque mois, à la main, et à chaque changement du workflow ou du script) : CSV de l'observatoire de l'ANFR (data.anfr.fr, sinon data.gouv.fr, ou la variable `ANFR_CSV_URL`), réduit par `tools/data/anfr_compact.py` (un point par support des quatre opérateurs, sans les projets approuvés), publié en release `donnees-anfr-<date>`, jamais « latest », jamais effacée par le ménage de la CI. Tests du script (`tools/data/test`, extrait de CSV).
+  - `:core` : `AntennaFile` (format 1) et `DataReleases` (la release la plus récente d'un jeu).
+  - `:data` : `AntennaStore` (`datasets/reseau.db`, remplacé d'un coup : un fichier raté garde le précédent) et `AntennaFiles` (téléchargement dès que le calque est dans la pile et l'application en ligne ; au-delà d'un mois, une recherche par jour sur un réseau non facturé à l'usage ; une heure d'attente après un échec ; échecs par `Problems.expected`).
+- **Écarts (dans le rapport)** : un point par support (et non par support et opérateur) dans le fichier, même information. La mention « ANFR » et la date dans la fiche du calque viennent avec sa ligne « Réseau affiché » (P41.12.5, aperçu 04).
+- **Décisions (ADR)** : ADR-172 (fichier France des antennes, release `donnees-anfr-<date>`, format).
+- **Tests / vérifications** : `python3 -I -m unittest discover -s tools/data/test` (4 tests) ; `./gradlew :core:test --tests '*network.*'` (`AntennaFileTest`, `DataReleasesTest`) ; `:data:testDebugUnitTest --tests '*AntennaFilesTest*'` (téléchargement, un mois sans rien, réseau facturé, une recherche par jour, nouvelle release, fichier abîmé et erreur HTTP qui gardent le précédent, hors ligne) verts. `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (BUILD SUCCESSFUL, 0.4.506).
+- **Problèmes / dette technique** : l'adresse du CSV sur data.anfr.fr n'a pas pu être vérifiée (hôte fermé au conteneur) : le premier passage du workflow le dira.
+- **Prochaine étape recommandée** : P41.12.3 (brique d'horizon, avec P41.5), P41.12.4 (modèle radio).
+
+---
+
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.3] Les zones de quiétude gardées avec une zone enregistrée
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `13d5f91` (fin de P41.13.2). Commit de cette entrée.
+- **Objectif** : « Enregistrer une zone » garde aussi les zones de quiétude de la zone, avec leur ligne dans « Données » comme l'aperçu 10-enregistrer-zone-A, pour les avoir hors ligne.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - Panneau « Enregistrer une zone » : sous « Cartes », la ligne repliable « Données » (« Zones de quiétude de la faune · 1 sur 1 ») et une ligne cochée d'office par calque de données de la pile : « 4 zones · 9 Ko · Biodiv'Sports du 08/12/2026 » ou « Aucune zone ici · Biodiv'Sports du … ». Les zones de la zone sont demandées à Biodiv'Sports pendant le calcul (cases non demandées depuis un jour, jusqu'à 36 cases, ≈ 150 km de côté), puis comptées dans la base.
+  - Enregistrement : la demande de téléchargement garde les jeux cochés (`ZoneRequest.dataSets`) ; les cases de la zone ne sont plus oubliées après 7 jours tant que la zone existe (`QuietZones.keptCells`, tirées des téléchargements). Supprimer la zone les rend au cache.
+  - Le bouton « Enregistrer la zone » reste possible pour une zone dont les cartes sont déjà toutes stockées, quand une donnée est cochée.
+- **Écarts (dans le rapport)** : états non dessinés écrits sans aperçu : « Biodiv'Sports · calcul… », « Zone trop étendue pour Biodiv'Sports : zones non gardées », « Biodiv'Sports n'a pas répondu : nouvel essai à l'enregistrement ». La ligne « Données » est repliée d'office, comme « Cartes ». Le cadre compté est le rectangle autour de la zone (ou de la bande). Ne sont pas codés, faute d'aperçu validé : la date en couleur d'avertissement et « Mettre à jour » après 6 mois, « Pas de données ici : enregistrez la zone » hors ligne, la ligne « Données ouvertes » de « Stockage » (aperçus et questions dans le rapport).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew :core:test --tests '*DataAreaTest*'`, `:data:testDebugUnitTest --tests '*QuietZonesTest*'` (cases gardées après 7 jours, zone large, chiffres), `:app:testDebugUnitTest --tests '*SaveAreaDataTest*' --tests '*MapsViewModelTest*'` (ligne et états, jeux gardés à l'enregistrement, décochés) verts. `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (BUILD SUCCESSFUL, 0.4.505).
+- **Problèmes / dette technique** : réponse réelle de Biodiv'Sports toujours à voir sur l'émulateur (service injoignable du conteneur).
+- **Prochaine étape recommandée** : P41.12.2 (réseau mobile), P41.13.4 et P41.13.5 attendant leurs aperçus.
+
+---
+
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.2] « Zones affichées » : la ligne de la fiche du calque et son panneau
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `9dcea2b` (fiche d'une zone). Commit de cette entrée (fin de P41.13.2).
+- **Objectif** : régler ce que montre le calque des zones de quiétude, comme les aperçus 08-fiche-calque-quietude et 08-zones-affichees : mois, pratiques, alerte ; légende et source ; crédit complet dans « Plus ▸ Détails ».
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - Fiche du calque : ligne « Zones affichées » (pictogramme « pets ») au-dessus de « Conditions d'affichage », « Toutes les pratiques · décembre · alerte éteinte » puis « Données Biodiv'Sports du <date> » (date de la case sous le centre de la carte) ; elle ouvre le panneau.
+  - `QuietSettingsPanel` (page `MapsPage.DATA`, en bas de la carte comme « Conditions d'affichage », retour à la fiche par ✕ ou Retour) : « Mois » (« Décembre (ce mois-ci) » et les douze mois ; le mois en cours n'est pas gardé, il suit le calendrier), « Pratiques » (« Toutes », puis les pratiques de Biodiv'Sports), « Alerte à l'entrée d'une zone » (interrupteur gardé dans les réglages du calque ; l'alerte elle-même : P41.13.5), légende (en vigueur, autre saison, règle) et source. Les réglages vont dans `LayerConfig.dataParams` (`MapViewModel.setDataParams`) : la carte se redessine, le favori devient modifié.
+  - « Plus ▸ Détails » d'un calque de zones : le crédit complet de la spec § 5.5, avec la date des données.
+  - `MapScreen` : la fiche d'une zone et le panneau sortis dans leurs propres composables (`QuietZoneTaps`, `DataSettingsLayer`), la fonction dépassant sinon la taille d'une méthode JVM.
+- **Écarts (dans le rapport)** : la source du panneau et de « Détails » ne parle pas des réserves de l'INPN (« et réserves de l'INPN », « Réserves et arrêtés de protection : INPN (PatriNat), Licence Ouverte 2.0. ») : ToolMap ne les télécharge pas (spec § 5.1 : complément possible, non vérifié). « Forcer la mise à jour » d'un calque de données reste celui des cartes : le nouveau téléchargement des zones vient avec P41.13.3.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew :app:testDebugUnitTest --tests '*QuietSettingsPanelTest*' --tests '*QuietZoneSheetTest*'` vert (réglages d'office, légende et source, résumé de la ligne ; une pratique, un autre mois, « Toutes », retour au mois en cours non gardé). `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert (BUILD SUCCESSFUL, 0.4.504).
+- **Problèmes / dette technique** : la date de la ligne est celle de la case sous le centre de la carte, pas la plus ancienne de l'écran (la fiche du calque ne connaît pas le cadre de la carte).
+- **Prochaine étape recommandée** : P41.13.3 (zones avec « Enregistrer une zone », mise à jour), puis P41.13.4.
+
+---
+
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.2] Fiche d'une zone de quiétude
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `c49a2c7` (zones dessinées). Commit de cette entrée (deuxième partie de P41.13.2).
+- **Objectif** : un appui sur une zone dessinée ouvre sa fiche, comme les aperçus 08-fiche-zone et 08-fiche-zone-menu.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - `MapController.onDataTap` : un appui sur aucun waypoint, trace ou membre demande la zone sous le doigt au calque des zones le plus haut de la pile (une zone en vigueur d'abord, puis une règle, puis une zone hors période ; les pratiques non gardées ne répondent pas).
+  - `QuietGeometry.nearestEdge` (`:core`) : le point du bord le plus proche (trous compris), sur une projection plane locale.
+  - `QuietZoneSheet` : feuille du bas d'un waypoint ; pastille verte (violette pour une règle) et pictogramme « pets », nom, « Zone de quiétude · <espèce> » ; distance et cap jusqu'au bord (la lecture de la fiche d'un waypoint, `BearingReading`, rendue partageable) ou « Vous êtes dans cette zone » ; « À préserver du 1er décembre au 30 juin » et la barre des douze mois (période en vert, mois affiché souligné) ; pratiques ; règles et recommandations sans HTML ; « Saisie par <structure>, mise à jour le <date> » ; « Données Biodiv'Sports du <date> » ; ⋮ « Page de la zone ». Ni « Aller vers ce point » ni tuiles.
+- **Écarts (dans le rapport)** : « Page de la zone » ouvre le lien que donne Biodiv'Sports pour la zone (`info_url`) ; sans lien, pas de ⋮ (l'adresse d'une page de zone sur biodiv-sports.fr n'a pas pu être vérifiée depuis le conteneur). Textes sans aperçu, tirés de la spec : « Zone de quiétude · règle » pour une zone réglementaire, « À préserver toute l'année », « … et du … au … » pour deux périodes, « Mise à jour le <date> » quand la structure manque.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew :core:test --tests '*Quiet*' :app:testDebugUnitTest --tests '*QuietZoneSheetTest*'` vert (bord le plus proche depuis l'extérieur, depuis un trou, au-delà d'un coin ; fiche : nom, espèce, période, mois affiché, pratiques, recommandation, structure et date, date des données, lecture depuis la position, pas d'« Aller vers ce point » ; « Vous êtes dans cette zone » ; ⋮ « Page de la zone » ; zone réglementaire sans page). `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert (BUILD SUCCESSFUL, 0.4.503). Run CI de `9ef173d` (P41.12.1 et P41.13.1) vert, contrôle sur émulateur compris : rapport § 21.1.
+- **Problèmes / dette technique** : la ligne « Zones affichées » de la fiche du calque et son panneau restent à faire (fin de P41.13.2).
+- **Prochaine étape recommandée** : ligne et panneau « Zones affichées » (fin de P41.13.2).
+
+---
+
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.2] Zones de quiétude dessinées sur la carte
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `9ef173d` (P41.13.1). Commit de cette entrée (première partie de P41.13.2 ; les fiches suivent).
+- **Objectif** : le calque « Zones de quiétude de la faune » dessine les zones comme l'aperçu 07-quietude-carte-A : en vigueur au mois affiché, vert léger à points et contour plein ; hors période, contour gris pointillé ; zones réglementaires, hachures et contour violets, toujours.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - `QuietLook` (`:core`) : l'aspect d'une zone selon le mois (le mois en cours d'office, choix 5 a) et les pratiques gardées (« Toutes » d'office) ; une zone réglementaire est toujours dessinée.
+  - `QuietTileRenderer` (`:data`) : tuiles de 256 px dessinées sur le téléphone (`Canvas`, trous des polygones en pair-impair), motifs ancrés sur le monde pour qu'ils se raccordent d'une tuile à l'autre ; branché sur `TileInterceptor` par `DataTiles` (`TileModule`).
+  - Nouvelles zones sur le téléphone : leur génération entre dans l'adresse des tuiles (`StyleSources.withGeneration`, `g=`), donc une source nouvelle que MapLibre redemande, l'ancien dessin restant dessous le temps du chargement (`BandSwap`) ; les calques fondus au-dessus suivent.
+  - `QuietZoneStore.zonesIn` lit les zones par leur rectangle (sans parcourir les cases : un pays entier à petit zoom reste rapide).
+- **Décisions (ADR)** : aucune (dans ADR-171).
+- **Tests / vérifications** : `./gradlew :core:test --tests '*DataLayersTest*' :data:testDebugUnitTest --tests '*Quiet*'` vert (zone en vigueur verte, hors période sans remplissage avec son contour gris, réserve violette en toute saison, pratiques non gardées absentes, tuile vide sans dessin ; génération dans la source du calque et dans celle d'un calque fondu au-dessus, recette inchangée). `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert (BUILD SUCCESSFUL, 0.4.502).
+- **Problèmes / dette technique** : épaisseurs des traits et pas des motifs fixés en pixels de tuile (3 px, points tous les 12 px, hachures tous les 14 px), à comparer à l'aperçu sur l'émulateur ; la fiche d'une zone, la ligne « Zones affichées » et son panneau viennent avec la suite de P41.13.2.
+- **Prochaine étape recommandée** : suite de P41.13.2 (fiche d'une zone, puis ligne et panneau « Zones affichées »).
+
+---
+
+## 2026-12-13 — Session 129 (codage `p41-couches`, suite) — [P41.13.1] Zones de quiétude : client Biodiv'Sports et zones gardées sur le téléphone
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `3a3292f` (P41.12.1). Commit de cette entrée.
+- **Objectif** : quand le calque « Zones de quiétude de la faune » est dessiné, ToolMap demande à Biodiv'Sports les zones de l'écran et les garde dans `datasets/quietude.db` ; la légende dit la date des données. Rien n'est encore dessiné : le dessin et les fiches viennent avec P41.13.2.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session à 0.4.500 (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - `:core` `fr.toolmap.core.quiet` : `QuietZone` (forme en polygones avec trous et multipolygones, point dans la zone pair-impair, période en masque de 12 mois, suites de mois à cheval sur l'année), `BiodivSportsParser` (GeoJSON de l'API v2 de Geotrek-admin : nom traduit ou non, description HTML rendue en texte, pratiques en identifiants ou en objets, règles, structure ; une zone sans géométrie ou sans ses 12 mois est écartée et comptée, une réponse qui n'est pas une `FeatureCollection` lève `QuietFormatException`), pratiques ; `DataGrid` (index par cases du zoom 10, spec § 3.3).
+  - `:data` `datasets` : `BiodivSportsClient` (OkHttp, `sensitivearea/?format=geojson&language=fr&in_bbox=…&period=ignore&page_size=1000`, toutes les pages du même hôte, `User-Agent` de ToolMap, seul le rectangle est envoyé), `QuietZoneStore` (SQLite : zones telles que reçues, cases et leur date, une case vide gardée), `QuietZones` (au plus une requête par case et par jour, une heure d'attente après un échec, rien hors ligne ni dézoomé sur tout un pays, cache de 7 jours, pratiques tous les 30 jours ; échecs par `Problems.expected("donnees.quietude.…")`).
+  - Application : `DataLayerModule` (Hilt) ; la carte demande les zones de l'écran à chaque arrêt de la caméra tant que le calque est dessiné ; la section des zones de la légende dit « Données Biodiv'Sports du <date> » (date la plus ancienne des cases de l'écran) ; « Aide et à propos ▸ Vie privée et données » a la phrase de la spec § 5.5.
+  - Écart sans effet visible : la mise à jour redemande toute la case plutôt que `updated_after`, qui ne dirait pas les zones retirées par Biodiv'Sports (une case pèse quelques Ko).
+- **Décisions (ADR)** : aucune (dans ADR-171).
+- **Tests / vérifications** : `./gradlew :core:test --tests '*Quiet*' :data:testDebugUnitTest --tests '*QuietZones*'` vert (réponse d'exemple de `src/test/resources`, zones écartées, trous et multipolygones, périodes à cheval sur l'année, cases de l'index ; une requête par case et par jour, rien hors ligne ni trop dézoomé, case vide gardée, échec sans rien garder puis nouvel essai une heure après, oubli après 7 jours ; client sur `MockWebServer` : paramètres, pages, `User-Agent`, erreur HTTP). `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert (BUILD SUCCESSFUL, 0.4.501). Le run CI de `3a3292f` (P41.12.1) a échoué avant tout test du code : Robolectric n'a pas pu télécharger `android-all-instrumented` depuis Maven Central (pas de cache sur cette branche neuve) ; ce commit refait le contrôle.
+- **Problèmes / dette technique** : le crédit de la spec § 5.5 est en place dans les crédits de la carte (P41.12.1), la légende et « Vie privée et données » ; la fiche du calque, le panneau « Zones affichées », la fiche d'une zone et « Plus ▸ Détails » l'auront avec P41.13.2, l'impression avec P41.12.5. L'API de Biodiv'Sports n'est pas joignable depuis le conteneur cloud : la forme des réponses suit la documentation de Geotrek-admin, à vérifier sur l'émulateur ou le téléphone.
+- **Prochaine étape recommandée** : P41.13.2 (dessin des zones et fiches).
+
+---
+
+## 2026-12-13 — Session 129 (codage `p41-couches`) — [P41.12.1] Calques de données : le groupe « Données ouvertes » et la pastille « Légende »
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, partie de `origin/claude/zealous-johnson-lidpin` (conception validée) ; `.conception-privee` gardé (rien n'est publié, ADR-124). Commit de cette entrée.
+- **Objectif** : premier pas du codage de P41.12 et P41.13 (consigne `docs/BRIEF-code-p41-couches.md`, ordre de l'utilisateur relayé par la session maître) : « Réseau mobile » et « Zones de quiétude de la faune » apparaissent dans « Cartes disponibles ▸ Calques », sous « Données ouvertes », s'ajoutent à la pile comme tout calque, et une seule pastille « Légende » sous les boîtes ouvre leur légende. Rien n'est encore dessiné sur la carte : les données (antennes, zones) arrivent avec les tâches suivantes.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de départ `claude/zealous-johnson-lidpin` à `version=0.4.293` (référence, plus récente que `main` 0.4.292 pour cette fonction) ; pas de Drive ni de poste local dans une session cloud. Version passée à **0.4.500** (plage de la session : 0.4.500 à 0.4.599, décision de la session maître).
+- **Réalisé** :
+  - ADR-170 : troisième favori fourni « Couverture » (remplace ADR-069 sur le nombre de favoris fournis) ; crédits courts « Météo-France » (Licence Ouverte 2.0 des bulletins) et « Mapzen » (liste complète des fournisseurs d'altitudes dans « Détails ») confirmés d'après leurs licences.
+  - ADR-171 : calques de données. Sources intégrées `toolmap-data:<jeu>` (`DataLayers`, `DataSet`), groupe `GroupKind.DATA` « Données ouvertes » (juste avant « Autres cartes », sous-titre « ANFR · ARCEP · Biodiv'Sports · dessinées par ToolMap »), réglages `LayerConfig.dataParams` / `WorkspaceLayer.dataParams` (`DataParams`, `NetworkParams`, `QuietParams`), adresse des tuiles `data=…`, 16e champ de la recette de fusion, `LayerField.DATA` (« réglages changés »), tuiles dessinées par `TileInterceptor` via `DataTileRenderer` (404 sans données, jamais stockées), crédits par `DataLayers.copyright` (« ANFR », « ARCEP », « Biodiv'Sports »), réseau ajouté en « Produit ». Écart de mise en œuvre sans effet visible : même hôte que les cartes au lieu de `donnees.toolmap.local` (la fusion et le masque d'altitude passent par `TileInterceptor`).
+  - Pastille « Légende » (`LegendPill`, sous les boîtes, 6 dp) et panneau « Légende » (`LegendPanel`, sur le modèle de « Conditions d'affichage ») : une section par calque de données visible et dessiné au zoom, du haut vers le bas de la pile ; sous-titre « <favori> · n calques de données » ; carrés de 16 dp (bleus du réseau, hachures rouges « aucun », points verts « en vigueur », pointillés gris « autre saison », hachures violettes « règle ») ; opérateur de la carte SIM (`TelephonyManager`, sans permission). Sans données : « Pas encore calculé ici » pour le réseau.
+  - « Enregistrer une zone », « Téléchargements », « Stockage », l'export AQX et le téléchargement depuis le catalogue laissent les calques de données de côté (leur ligne « Données » : P41.12.6).
+- **Décisions (ADR)** : ADR-170, ADR-171.
+- **Tests / vérifications** : `./gradlew :core:test --tests '*DataLayersTest*' :data:testDebugUnitTest --tests '*DataTileInterceptorTest*'` vert (réglages aller-retour et échappés, opérateur de la carte SIM, sources sans serveur, groupe juste avant « Autres cartes », crédits du bas vers le haut, sections de la légende dans l'ordre de la pile, calque caché sans section, pas de pastille sans calque de données, réglages dans l'adresse, dans une bande et dans une recette de fusion, ancienne recette de 15 champs lue, favoris gardant les réglages, tuile dessinée non stockée, 404 sans données, hors zoom et hors ligne sans dessin). `SourceRepositoryTest` attend désormais le catalogue suivi des deux calques de données. `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert (BUILD SUCCESSFUL ; en session cloud, locale `C.UTF-8` nécessaire au rapport HTML des tests aux noms accentués, et Robolectric tiré du miroir Google de Maven Central). Contrôle sur émulateur : run CI de ce commit (rapport).
+- **Problèmes / dette technique** : texte « réglages changés » de la fenêtre « Mettre à jour le favori » suivant le modèle de « couleurs changées », sans aperçu (question dans le rapport) ; la fiche du calque n'a pas encore sa ligne « Réseau affiché » / « Zones affichées » (P41.12.5, P41.13.2) ; l'impression refuse encore un niveau sans serveur (P41.12.5).
+- **Prochaine étape recommandée** : P41.13.1 (client Biodiv'Sports et `datasets/quietude.db`), puis P41.13.2 (dessin et fiches des zones).
+
+---
 
 ## 2026-12-08 — Session 128 — [P41] Prochaines fonctions choisies : leur conception commence
 - **Branche / commit** : `conception/groupes-hierarchiques` (`.conception-privee` présent : la CI ne publie rien), commit de cette entrée.

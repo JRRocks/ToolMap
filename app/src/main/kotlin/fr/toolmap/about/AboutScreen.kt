@@ -190,6 +190,7 @@ fun AboutScreen(
                 R.string.about_privacy_tiles,
                 R.string.about_privacy_search,
                 R.string.about_privacy_elevation,
+                R.string.about_privacy_quiet,
                 R.string.about_privacy_share,
                 R.string.about_privacy_backup,
             )
