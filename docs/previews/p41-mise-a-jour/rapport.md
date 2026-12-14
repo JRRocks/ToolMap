@@ -1569,3 +1569,28 @@ barre et « Annuler », le téléchargement qui reprend remplace l'attente, « p
 Run « CI » 49239392304 (03192f4) vert, contrôle sur émulateur compris.
 
 Code prêt pour l'essai : P41.18.11 (03192f4), avec P41.19.1, P41.19.2, P41.18.1 à P41.18.7, P41.18.9, P41.18.10 et P41.18.12 (93d8c6d)
+
+## 2026-12-14 (suite) — P41.18.11 : troisième essai, petites icônes et importance de « prête »
+
+**Retour de la session principale** (essai de 03192f4, 0.4.1110) : « attente » remplace bien « téléchargement » (une
+seule notification, `dumpsys notification`) ; la 36 se déplie, avec sa barre 21 Mo / 34 Mo et « Annuler ». Elle demande
+`ic_stat_toolmap` comme petite icône de 23, 36 et « téléchargement », et si l'importance basse de « prête » est voulue.
+
+**Petites icônes : choisies exprès, non changées.** Ce n'est pas un oubli. Les flèches d'Android sont celles d'avant
+P41 (même code depuis P31), et la spécification validée les garde. Le tableau des textes de `docs/specs/app-update.md`
+dit, pour l'attente, « petite icône de la progression d'aujourd'hui (`stat_sys_download`) », et pour « prête », « petite
+icône inchangée (`stat_sys_download_done`) ». Le § « à vérifier sur le téléphone » le redit, et les aperçus 23 et 36
+dessinent la flèche. Seule « à jour » (24) prend `ic_stat_toolmap` (§ 3.4). Passer les trois à `ic_stat_toolmap` est un
+changement visible : il demande d'abord un aperçu validé par l'utilisateur (`CLAUDE.md`, « aperçu validé AVANT le
+code »). Je le prépare si l'utilisateur le veut. Recommandation : `ic_stat_toolmap` pour « prête » (l'application n'a
+plus de téléchargement en cours, la flèche « terminé » d'Android n'apporte rien) ; garder la flèche animée d'Android
+pour le téléchargement et l'attente.
+
+**Importance de « prête » : non fixée par la spécification.** Le canal « app-update » est en importance basse depuis
+P31 ; la spécification ne lui demande rien d'autre. Seule « à jour » a son propre canal en importance haute, sans son
+(§ 3.4). En importance basse, « prête » reste dans le volet, sans icône dans la barre d'état ni passage en haut de
+l'écran. La mettre dans un canal plus haut change aussi ce qui se voit : c'est à décider par l'utilisateur, avec le même
+aperçu si besoin. Recommandation : importance par défaut (icône dans la barre d'état, sans passage en haut de l'écran
+ni son), parce que l'installation attend un geste de l'utilisateur.
+
+Question pour l'utilisateur
