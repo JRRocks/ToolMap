@@ -407,9 +407,11 @@ n'en a pas besoin.
 
 - Détecté comme aujourd'hui (`PressureSource.available`, `getDefaultSensor(TYPE_PRESSURE) == null`).
 - Ni ligne dans le panneau, ni boîte, ni écran, ni veille, ni alerte. Dans Réglages ▸ Alertes, la ligne « Alerte de
-  chute de pression » reste, désactivée : **ses deux lignes** (le titre, et le texte « Ce téléphone n'a pas de
-  baromètre »), son icône et son interrupteur éteint grisés à 38 % (l'opacité d'un élément désactivé de Material 3) ; les
-  deux lignes qui en dépendent ne se montrent pas (aperçu 13).
+  chute de pression » reste, désactivée : le titre, le texte « Ce téléphone n'a pas de baromètre » et l'icône dans
+  leurs couleurs normales, lisibles en clair et en sombre ; **seul l'interrupteur**, éteint, est grisé à 38 % (l'opacité
+  d'un élément désactivé de Material 3) ; les deux lignes qui en dépendent ne se montrent pas. Variante C de l'aperçu 15
+  (`docs/previews/p41-barometre/sombre.html`), choisie par l'utilisateur le 2026-12-14 ; elle remplace l'aperçu 13, où
+  toute la ligne était à 38 % (explication à 2,3:1, sous AA).
 - Pas de pression venue d'Internet : ToolMap marche hors ligne et sans clé d'API.
 
 ## 9. Interface
@@ -731,4 +733,4 @@ marche » ; `level=` ne bouge pas de plus de 0,1 hPa en 10 min.
 - La justesse de la tendance sur une vraie sortie, contre une station météo proche.
 - La notification la nuit, sur l'écran verrouillé : son, vibration, et « Ne pas déranger » (le canal est muet et
   ToolMap joue le son lui-même : vérifier qu'il se tait bien).
-- Un téléphone sans baromètre (l'émulateur en a un) : la ligne grisée des réglages, rien d'autre.
+- Un téléphone sans baromètre (l'émulateur en a un) : la ligne des réglages à l'interrupteur grisé, rien d'autre.

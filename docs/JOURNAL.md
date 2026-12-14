@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-14 — Session 129 (suite) — [P41.3.5] Baromètre : la ligne d'un téléphone sans baromètre lisible, interrupteur seul grisé
+- **Branche / commit** : `claude/laughing-babbage-4z941r` (session cloud `p41-barometre`, `.conception-privee` gardé : la CI ne publie rien), après 12295c0d (0.4.305). Copies : GitHub `claude/laughing-babbage-4z941r` 0.4.305 (12295c0d) = local, de référence pour cette branche ; Drive pas joignable depuis le conteneur cloud.
+- **Objectif** : que la raison « Ce téléphone n'a pas de baromètre » se lise en thème clair comme en sombre : seul l'interrupteur reste grisé.
+- **Agent** : Claude (session cloud `p41-barometre`, à la demande de la session principale « ToolMap (Master) »).
+- **Réalisé** :
+  - Vérification en thème sombre et à une police de 1,3 de tous les écrans du baromètre (rapport § 23, 12295c0d) : contrastes mesurés sur les rendus, rien d'illisible ni de coupé, sauf la ligne grisée d'un téléphone sans baromètre (aperçu 13 : toute la ligne à 38 %, explication à 2,3:1, sous AA). Question Q9, trois variantes dessinées sans code (`docs/previews/p41-barometre/sombre.html`, image 15).
+  - Réponse de l'utilisateur du 2026-12-14, transmise par la session principale, mot pour mot : « Baromètre 9. ligne grisée sans baromètre : c, interrupteur seul grisé ». **Aperçu validé** : variante C de l'image 15 (`docs/previews/p41-barometre/img/15-sombre-ligne-grisee.png`, page `sombre.html`), validée le 2026-12-14.
+  - `DisabledSwitchRow` (utilisée seulement par cette ligne) : l'icône, le titre et l'explication dans leurs couleurs normales ; l'interrupteur seul à 38 % ; la ligne reste désactivée pour l'accessibilité (`toggleable(enabled = false)`). Spec § 8 et § 11, `ui-index.md` (Réglages ▸ Alertes), rapport § 24.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : voir le rapport de conception, § 24 (rendus clair et sombre à 1,0 et 1,3 comparés à l'aperçu, build complet, CI).
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : la session principale reprend ce commit dans la version d'essai et repasse les écrans en thème sombre sur l'émulateur ; P41.3.8 sur un téléphone (utilisateur).
+
 ## 2026-12-14 — Session 129 (suite) — [P41.3.6] Baromètre : la notification de baisse de pression sous une étiquette à elle
 - **Branche / commit** : `claude/laughing-babbage-4z941r` (session cloud `p41-barometre`, `.conception-privee` gardé : la CI ne publie rien), après a263b24 (0.4.304). Copies : GitHub `claude/laughing-babbage-4z941r` 0.4.304 (a263b24) = local, la plus haute de cette branche, de référence ; la version d'essai qui réunit les neuf branches P41, `claude/determined-bell-eysbyw`, 0.4.1200 ; `conception/groupes-hierarchiques` 0.4.293, `main` 0.4.292 ; Drive pas joignable depuis le conteneur cloud.
 - **Objectif** : qu'aucune notification d'une autre fonction ne puisse remplacer celle de la baisse de pression, ni elle une autre ; et écrire les lignes « Nouveautés » du baromètre.

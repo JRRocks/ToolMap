@@ -1335,4 +1335,25 @@ paragraphe, en un commit `[skip ci]` : aucun fichier de l'application ne change,
 compilés et lancés ici (`./gradlew :app:testDebugUnitTest --tests '*BarometerRenderTest*' -Ptoolmap.renders=…`,
 vert). La place des panneaux sous la barre des menus n'est pas touchée.
 
-Question pour l'utilisateur : Q9, la ligne grisée sans baromètre : A (rien ne change), B (recommandé) ou C ?
+(Question Q9 posée ; réponse et code au § 24.)
+
+## 24. Q9 : variante C codée, la ligne sans baromètre lisible (2026-12-14)
+
+Réponse de l'utilisateur (8e page, transmise par la session principale), mot pour mot : « Baromètre 9. ligne grisée
+sans baromètre : c, interrupteur seul grisé ». Ce n'était pas ma recommandation (B) ; c'est la variante C de l'image
+15 qui est codée.
+
+- **Ce qui change** : `DisabledSwitchRow` (`settings/SettingsRows.kt`), qui ne sert qu'à cette ligne : l'icône, le
+  titre « Alerte de chute de pression » et l'explication « Ce téléphone n'a pas de baromètre » dans leurs couleurs
+  normales du thème, en clair comme en sombre ; seul l'interrupteur, éteint, reste à 38 %. La ligne reste désactivée
+  pour TalkBack et au toucher (`toggleable(enabled = false)`), et les deux lignes qui dépendent de l'alerte ne se
+  montrent toujours pas. Aucun texte ne change.
+- **Contrastes** (mesurés sur les rendus) : titre 16,8:1 en clair, 12,8:1 en sombre ; explication 6,5:1 et 8,0:1.
+- **Fidèle à l'aperçu** : les rendus de l'application après le code (clair à police 1,0, sombre à 1,3) sont
+  identiques à la variante C de l'image 15, au pixel près (aucun pixel ne diffère de plus de 6 niveaux, sur 288 522
+  et 367 434). Image `img/16-variante-C-apercu-et-code.png` : à gauche l'aperçu validé, à droite l'application.
+- **Docs** : spec § 8 (sans baromètre) et § 11, `ui-index.md` (Réglages ▸ Alertes), Q9 et sa
+  réponse dans `questions.md`, journal.
+- **Tests** : `SettingsScreenTest` (la ligne sans baromètre reste désactivée, sa raison affichée) inchangé et vert ;
+  `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : vert en 5 min 19 s, 2 555 tests, 0 échec,
+  119 ignorés ; 0.4.305 → **0.4.306**, moteur natif compris ; `CI=true ./gradlew help` vert.

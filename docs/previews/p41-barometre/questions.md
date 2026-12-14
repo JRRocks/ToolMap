@@ -162,3 +162,5 @@ police 1,3) :
   en clair, 8,0:1 en sombre). La ligne garde l'air inactif et dit lisiblement pourquoi.
 - **C** : seul l'interrupteur est grisé ; titre, icône et explication en couleurs normales. Le plus lisible, mais la
   ligne ressemble à un réglage actif.
+
+> **Réponse de l'utilisateur, 2026-12-14** : « Baromètre 9. ligne grisée sans baromètre : c, interrupteur seul grisé »
