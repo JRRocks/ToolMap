@@ -550,6 +550,10 @@ saisit **sa** clé, comme celle d'une carte du catalogue qui en demande une.
   la dernière demande, le plus récent gagne, gardé `keepDays`, le plus récent toujours gardé) ; `BulletinRepository`
   (tournée sous un verrou, rien sans clé ni bulletins). Les déclencheurs (ouverture de la carte, premier plan, zone
   hors ligne, chaque jour) viennent avec la couche (P41.1.7) et les contours des massifs (P41.2.2).
+- Outils d'essai (2026-12-14, APK de debug seulement) : `adb shell dumpsys activity fr.toolmap/.MainActivity
+  avalanche-trial` garde un bulletin inventé du Mont-Blanc (`BulletinTrial`, émis une heure avant, valable 24 h, textes
+  « Bulletin d'essai ») comme s'il venait d'arriver, sans clé ni réseau, pour essayer sur un émulateur les écrans qui
+  demandent un bulletin.
 
 ### 5.6 La couche « Risque d'avalanche »
 

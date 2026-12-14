@@ -100,6 +100,12 @@ class BulletinRepository(
     suspend fun history(massif: Int): List<BulletinStore.Kept> =
         lock.withLock { withContext(Dispatchers.IO) { store.history(massif) } }
 
+    /** Keeps [bytes] as the newest bulletin of [massif], received now (the testing tools' [BulletinTrial]). */
+    suspend fun keepNow(
+        massif: Int,
+        bytes: ByteArray,
+    ): Boolean = lock.withLock { keep(massif, bytes, clock()) }
+
     /** Reads [bytes] and keeps them when they are a bulletin; true when kept. */
     private suspend fun keep(
         massif: Int,

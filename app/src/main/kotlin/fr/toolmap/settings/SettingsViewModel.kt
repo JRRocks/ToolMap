@@ -30,6 +30,12 @@ class SettingsViewModel
          */
         var category by mutableStateOf<SettingsCategory?>(null)
 
+        /**
+         * True when [category] was opened from the map (« Afficher » of a layer that needs the key, P41.1.5): one Back
+         * then goes back to where it was opened, not to the list of the categories.
+         */
+        var direct by mutableStateOf(false)
+
         /** What is typed in « Rechercher un réglage ». */
         var query by mutableStateOf("")
 
@@ -42,6 +48,7 @@ class SettingsViewModel
         /** The list of the categories, with no search: where « Réglages… » of the menu opens. */
         fun openList() {
             category = null
+            direct = false
             query = ""
         }
 
@@ -49,6 +56,7 @@ class SettingsViewModel
         fun open(category: SettingsCategory) {
             query = ""
             this.category = category
+            direct = true
         }
 
         /** The Météo-France key, as typed or pasted (spaces and line breaks of a paste dropped). */

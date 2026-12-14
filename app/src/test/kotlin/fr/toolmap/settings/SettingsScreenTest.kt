@@ -76,7 +76,7 @@ class SettingsScreenTest {
         server.shutdown()
     }
 
-    private fun setContent() {
+    private fun setContent(onBack: () -> Unit = {}) {
         rule.setContent {
             val settings: AppSettings by vm.settings.collectAsState()
             ToolMapTheme(darkTheme = false, gloves = settings.gloves) {
@@ -84,7 +84,7 @@ class SettingsScreenTest {
                     LocalAppSettings provides settings,
                     LocalFormats provides Formats(settings),
                 ) {
-                    SettingsScreen(vm = vm, onBack = {}, onOpenBackup = {}, onOpenMultiZoom = {})
+                    SettingsScreen(vm = vm, onBack = onBack, onOpenBackup = {}, onOpenMultiZoom = {})
                 }
             }
         }
@@ -98,6 +98,23 @@ class SettingsScreenTest {
     private fun pressBack() {
         rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
         rule.waitForIdle()
+    }
+
+    @Test
+    fun `a page opened from the map goes back to the map with one Back, from the list to the list`() {
+        var backs = 0
+        vm.open(SettingsCategory.AVALANCHE)
+        setContent(onBack = { backs++ })
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForIdle()
+        assertEquals(1, backs)
+        // From « Réglages… » of the menu: the page goes back to the list first, as before.
+        vm.openList()
+        vm.category = SettingsCategory.AVALANCHE
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForIdle()
+        assertNull(vm.category)
+        assertEquals(1, backs)
     }
 
     @Test

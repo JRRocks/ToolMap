@@ -31,6 +31,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.dp
 import fr.toolmap.R
 import fr.toolmap.core.layers.Season
@@ -75,29 +79,20 @@ internal fun SeasonDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                // Two rows, as in the preview: Hiver, Été, then Saison des bulletins, Toute l'année.
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier.padding(top = 4.dp),
                 ) {
-                    val colors = MaterialTheme.colorScheme
-                    PRESETS.forEach { (label, preset) ->
-                        val selected = from == preset?.from && to == preset?.to
-                        // As in the preview: the labels in the text colour, the outline of the fields around them.
-                        FilterChip(
-                            selected = selected,
-                            onClick = {
-                                from = preset?.from
-                                to = preset?.to
-                            },
-                            label = { Text(stringResource(label)) },
-                            colors = FilterChipDefaults.filterChipColors(labelColor = colors.onSurface),
-                            border =
-                                FilterChipDefaults.filterChipBorder(
-                                    enabled = true,
-                                    selected = selected,
-                                    borderColor = colors.outline,
-                                ),
-                        )
+                    PRESETS.chunked(2).forEach { row ->
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            row.forEach { (label, preset) ->
+                                PresetChip(stringResource(label), from == preset?.from && to == preset?.to) {
+                                    from = preset?.from
+                                    to = preset?.to
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -124,6 +119,23 @@ internal fun SeasonDialog(
 
 private enum class Bound { FROM, TO }
 
+/** A preset: as in the preview, the label in the text colour, the outline of the fields around it. */
+@Composable
+private fun PresetChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label) },
+        colors = FilterChipDefaults.filterChipColors(labelColor = colors.onSurface),
+        border = FilterChipDefaults.filterChipBorder(enabled = true, selected = selected, borderColor = colors.outline),
+    )
+}
+
 /** The presets, in the order of the preview: Hiver, Été, Saison des bulletins, Toute l'année (both fields empty). */
 private val PRESETS =
     listOf(
@@ -145,7 +157,23 @@ private fun DayField(
     val text = SeasonText.short(day).orEmpty()
     val state = rememberTextFieldState(text)
     LaunchedEffect(text) { state.setTextAndPlaceCursorAtEnd(text) }
-    Box(modifier) {
+    // A screen reader reads one button, « Du : 1er décembre » (« Du : aucun jour » when empty), not the field.
+    val spoken =
+        stringResource(
+            R.string.cond_season_day_spoken,
+            label,
+            day?.let(SeasonText::long) ?: stringResource(R.string.cond_season_day_none),
+        )
+    Box(
+        modifier.clearAndSetSemantics {
+            contentDescription = spoken
+            role = Role.Button
+            onClick(label = label) {
+                onPick()
+                true
+            }
+        },
+    ) {
         OutlinedTextField(
             state = state,
             readOnly = true,

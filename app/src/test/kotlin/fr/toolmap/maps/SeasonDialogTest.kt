@@ -15,12 +15,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -90,8 +92,9 @@ class SeasonDialogTest {
         rule.onNodeWithText("1 déc. au 30 avr.").performClick()
         rule.onNodeWithText("Saison du calque").assertExists()
         rule.onNodeWithText("chaque année · vide = toute l'année").assertExists()
-        rule.onNodeWithText("1 déc.").assertExists()
-        rule.onNodeWithText("30 avr.").assertExists()
+        // The fields are read as one button each, with the whole day (accessibility).
+        rule.onNodeWithContentDescription("Du : 1er décembre").assertHasClickAction()
+        rule.onNodeWithContentDescription("Au : 30 avril").assertHasClickAction()
         rule.onNodeWithText("Hiver").assertIsSelected()
         rule.onNodeWithText("Été").assertIsNotSelected()
         render("saison.png")
@@ -108,6 +111,7 @@ class SeasonDialogTest {
         rule.onNodeWithText("1 nov. au 31 mai").performClick()
         rule.onNodeWithText("Saison des bulletins").assertIsSelected()
         rule.onNodeWithText("Toute l'année").performClick()
+        rule.onNodeWithContentDescription("Du : aucun jour").assertExists()
         rule.onNodeWithText("OK").assertIsEnabled().performClick()
         assertEquals(listOf<Season?>(null), seasons)
         rule.onNodeWithText("Saison").assertDoesNotExist()

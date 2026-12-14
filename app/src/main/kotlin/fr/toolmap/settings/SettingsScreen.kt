@@ -104,6 +104,7 @@ fun SettingsScreen(
 
     fun back() {
         when {
+            vm.category != null && vm.direct -> onBack()
             vm.category != null -> vm.category = null
             vm.query.isNotEmpty() -> vm.query = ""
             else -> onBack()
@@ -138,6 +139,7 @@ fun SettingsScreen(
                             IconButton(
                                 onClick = {
                                     vm.category = null
+                                    vm.direct = false
                                     focusSearch = true
                                 },
                             ) {

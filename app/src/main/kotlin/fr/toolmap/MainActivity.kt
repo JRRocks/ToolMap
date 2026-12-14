@@ -69,6 +69,8 @@ import fr.toolmap.core.track.NameDates
 import fr.toolmap.core.track.TrackImporter
 import fr.toolmap.crash.CrashActivity
 import fr.toolmap.crash.CrashReporter
+import fr.toolmap.data.avalanche.BulletinTrial
+import fr.toolmap.data.avalanche.RiskBulletins
 import fr.toolmap.data.hierarchy.HierarchyKeysCheck
 import fr.toolmap.data.hierarchy.HierarchyOperationCheck
 import fr.toolmap.data.hierarchy.OperationEndToEnd
@@ -200,6 +202,10 @@ class MainActivity : ComponentActivity() {
     // The « Opération » mode (P39.8, ADR-146), in every build type.
     @Inject
     lateinit var operation: OperationFeature
+
+    // The rounds of bulletins: here for the testing tools' bulletin (`… avalanche-trial`, debug only).
+    @Inject
+    lateinit var riskBulletins: RiskBulletins
 
     private val viewModel: MapViewModel by viewModels()
     private val avalancheViewModel: AvalancheMapViewModel by viewModels()
@@ -954,6 +960,16 @@ class MainActivity : ComponentActivity() {
             writer.println(
                 "$prefix${HierarchyOperationCheck.DUMP_ARGUMENT} ${if (started) "started" else "already running"}",
             )
+        }
+        // `… avalanche-trial`: a made-up bulletin of the Mont-Blanc, valid now, kept as just received (P41, testing tools
+        // only): the screens that need a bulletin can be tried without a key or a network.
+        if (BuildConfig.DEV_TOOLS && args?.contains(BulletinTrial.DUMP_ARGUMENT) == true) {
+            // On the main thread: written in the background, the answer in the event log (« avalanche.trial »).
+            lifecycleScope.launch {
+                val kept = withContext(Dispatchers.IO) { riskBulletins.trial() }
+                EventLog.event("avalanche.trial", "kept" to kept)
+            }
+            writer.println("$prefix${BulletinTrial.DUMP_ARGUMENT} started")
         }
         // `… operation-screens …`: the demonstration and the screens of the « Opération » mode, for the captures of
         // the CI (P39.8, tools/emulator/operation-screens.sh); testing tools only (ADR-146).

@@ -432,8 +432,8 @@ private fun ZoneLine(
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = muted)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            ValuePill(zoneShort(zone), label, onClick = onOpen, modifier = Modifier.weight(1f, fill = false))
-            Spacer(Modifier.weight(1f))
+            // A long name takes the width up to ✕, which stays at the end like the ✕ of the other lines.
+            Box(Modifier.weight(1f)) { ValuePill(zoneShort(zone), label, onClick = onOpen) }
             IconButton(onClick = onRemove) {
                 Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.cond_remove, label), tint = muted)
             }
@@ -1038,6 +1038,8 @@ internal fun terrainLineText(
     val parts =
         listOfNotNull(
             if (layer.hasElevationRange) bandSummary(layer.displayMinElevation, layer.displayMaxElevation) else null,
+            // « Neige du bulletin » after the band it stands in for while a bulletin is valid (§ 5.9).
+            if (layer.displaySnowLine) stringResource(R.string.maps_layer_line_snow) else null,
             slopeLine(layer),
             if (layer.hasAspects) aspectShort(layer.displayAspects) else null,
             layer.displayZone?.let { zoneShort(it) },

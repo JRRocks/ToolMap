@@ -2496,6 +2496,8 @@
   <string name="cond_season_summer">Été</string>
   <string name="cond_season_bulletins">Saison des bulletins</string>
   <string name="cond_season_all">Toute l\'année</string>
+  <string name="cond_season_day_spoken">%1$s : %2$s</string>
+  <string name="cond_season_day_none">aucun jour</string>
   <string name="cond_season_pill">%1$s au %2$s</string>
   <string name="cond_terrain_season">du %1$s au %2$s</string>
   <string name="cond_section_zone">Zone</string>

@@ -9,6 +9,7 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class TerrainRasterTest {
     private fun tanOf(degrees: Double): Float = tan(Math.toRadians(degrees)).toFloat()
@@ -142,5 +143,44 @@ class TerrainRasterTest {
         val (low, high) = TerrainRaster.tangentRange(east, south)
         assertEquals(0.1f, low)
         assertEquals(0.5f, high)
+    }
+
+    /**
+     * The quick sort of a tile with a minimum slope may say « nothing », never « all » (remark of the P41 coding
+     * session, 2026-12-13): between the two steep sides of a narrow valley, the interpolated slope of a pixel is gentler
+     * than that of the elevation points around it. The highest tangent of the points bounds every pixel from above.
+     */
+    @Test
+    fun `in a narrow valley pixels are gentler than the points around, so a minimum slope never keeps all`() {
+        val size = 8
+        // A V valley running north-south, its bottom between columns 3 and 4: 45° on both sides (1 m down per metre,
+        // pixels of 10 m, Horn's spans 8 × 10 m).
+        val dem = FloatArray(size * size) { k -> kotlin.math.abs(k % size - 3.5f) * 10f }
+        val spans = FloatArray(size) { 80f }
+        val padded = Horn.pad(dem, size, List(8) { null })
+        val east = FloatArray(size * size)
+        val south = FloatArray(size * size)
+        Horn.gradient(padded, size, spans, east, south)
+        // The map tile one zoom finer, over the western half of the DEM tile: the valley bottom inside it.
+        val window = DemWindow.of(11, 0, 0, maxDemZoom = 10)
+        val (lowPixel, highPixel) =
+            TerrainRaster.tangentRange(
+                TerrainRaster.interpolate(east, size, window, size),
+                TerrainRaster.interpolate(south, size, window, size),
+            )
+        val bound = Horn.maxTangent(padded, size, spans, window)
+        assertEquals(tanOf(45.0), bound, 1e-6f)
+        // Pixels near the bottom are gentler than 30° though the points on both sides are at 45°…
+        assertTrue(lowPixel < tanOf(30.0))
+        // … and no pixel is steeper than the bound of the points.
+        assertTrue(highPixel <= bound)
+        // So « dès 30° » keeps part of the tile, never all of it; « dès 50° » none of it.
+        val from30 = TerrainMask(null, null, minSlope = 30)
+        assertEquals(TerrainMask.Coverage.PART, TerrainRaster.coverage(from30, dem, size, window, padded, spans))
+        val from50 = TerrainMask(null, null, minSlope = 50)
+        assertEquals(TerrainMask.Coverage.NONE, TerrainRaster.coverage(from50, dem, size, window, padded, spans))
+        // Even a tile whose points are all steep (the valley sides alone) is never « all » under a minimum slope.
+        val sides = TerrainMask(null, null, minSlope = 10)
+        assertEquals(TerrainMask.Coverage.PART, TerrainRaster.coverage(sides, dem, size, window, padded, spans))
     }
 }

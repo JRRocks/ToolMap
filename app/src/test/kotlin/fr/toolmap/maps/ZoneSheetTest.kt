@@ -14,12 +14,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -87,7 +91,10 @@ class ZoneSheetTest {
 
     private var zone: ZoneCondition? by mutableStateOf(null)
 
-    private fun sheet(initial: ZoneCondition?) {
+    private fun sheet(
+        initial: ZoneCondition?,
+        order: List<String>? = null,
+    ) {
         zone = initial
         rule.setContent {
             ToolMapTheme {
@@ -95,7 +102,7 @@ class ZoneSheetTest {
                     LayerZoneSheet(
                         zone = zone,
                         name = "Carte suisse (exemple)",
-                        countries = countries(initial?.takeIf { it.kind == ZoneKind.COUNTRY }?.ids.orEmpty()),
+                        countries = order ?: countries(initial?.takeIf { it.kind == ZoneKind.COUNTRY }?.ids.orEmpty()),
                         countryNames = names,
                         sketchZones = sketchZones,
                         onZone = { zone = it },
@@ -134,6 +141,17 @@ class ZoneSheetTest {
         // Dehors is kept for the next choice.
         rule.onNodeWithText("France").performClick()
         assertEquals(ZoneCondition(ZoneKind.COUNTRY, listOf("FRA"), inside = false), zone)
+    }
+
+    @Test
+    fun `the ticked countries come first, wherever the map gives them, and stay put while ticking`() {
+        // The order of the map, near the Valais, with the ticked country far down the list.
+        sheet(ZoneCondition(ZoneKind.COUNTRY, listOf("DEU")), order = countries(emptyList()))
+        rule.onAllNodes(isToggleable()).onFirst().assert(hasText("Allemagne"))
+        rule.onNodeWithText("Allemagne").assertIsOn()
+        rule.onNodeWithText("Italie").performClick()
+        rule.onAllNodes(isToggleable()).onFirst().assert(hasText("Allemagne"))
+        assertEquals(listOf("ITA", "CHE", "FRA"), tickedFirst(listOf("CHE", "FRA", "ITA"), listOf("ITA")))
     }
 
     @Test

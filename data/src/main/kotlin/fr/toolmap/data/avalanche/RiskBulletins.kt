@@ -150,6 +150,14 @@ class RiskBulletins(
         return round
     }
 
+    /** The testing tools' bulletin of the Mont-Blanc ([BulletinTrial]) kept as just received; true when kept. */
+    suspend fun trial(): Boolean {
+        val bytes = BulletinTrial.xml(LocalDateTime.now(AvalancheBulletin.FRENCH_TIME))
+        val kept = repository.keepNow(BulletinTrial.MASSIF, bytes)
+        if (kept) mutableStamp.value = maxOf(clock(), mutableStamp.value + 1)
+        return kept
+    }
+
     private suspend fun refresh(massifs: Collection<Int>): BulletinRepository.Refresh {
         if (massifs.isEmpty()) return BulletinRepository.Refresh()
         val round = repository.refresh(massifs)

@@ -175,9 +175,12 @@ fun LayerZoneSheet(
             when (tab) {
                 ZoneKind.COUNTRY -> {
                     val ticked = zone?.takeIf { it.kind == ZoneKind.COUNTRY }?.ids.orEmpty()
+                    // The countries ticked when the list arrives come first (answer a, rapport § 56); a country ticked
+                    // or unticked meanwhile stays where it is, under the finger.
+                    val ordered = remember(countries) { tickedFirst(countries, ticked) }
                     CheckList(
                         hint = stringResource(R.string.zone_search_country),
-                        entries = countries,
+                        entries = ordered,
                         label = countryNames::of,
                         matches = countryNames::matches,
                         ticked = ticked::contains,
@@ -480,6 +483,12 @@ fun ZoneFormOverlay(
 private const val MICRO = 1_000_000.0
 private const val OUTLINE_DP = 3f
 private const val MIN_POINTS = 3
+
+/** [entries] with the [ticked] ones first, in the order of their ticking, then the others in their order. */
+internal fun tickedFirst(
+    entries: List<String>,
+    ticked: List<String>,
+): List<String> = (ticked + entries).distinct()
 
 /** What a zone names, without Dedans / Dehors: « Suisse, Italie », « Mont-Blanc », « Croquis du 8 déc. · zone 1 ». */
 @Composable

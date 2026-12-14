@@ -20,6 +20,25 @@
 
 ---
 
+## 2026-12-14 — Session de codage P41 pente — [P41.2.3, P41.2.4, P41.1.5, P41.1.8.3] Retours de l'essai de 0.4.434
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : corriger ce que l'essai de 0.4.434 sur l'émulateur a relevé (session maître), et donner un bulletin d'essai pour essayer sans clé les écrans qui en demandent un.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - ✕ de la ligne Zone au bout de la ligne comme les autres (il était décalé d'environ 45 dp) ; pays cochés en tête de la feuille Zone, rangés par la feuille elle-même.
+  - « Saison du calque » : puces sur deux rangées comme l'aperçu `14-saison` ; champs « Du » / « Au » lus en entier par un lecteur d'écran.
+  - Réglages ▸ Avalanche ouvert depuis la carte : un seul Retour.
+  - Résumé des conditions de la fiche : « au-dessus de la neige du bulletin ».
+  - Outils d'essai : `dumpsys activity fr.toolmap/.MainActivity avalanche-trial` écrit un bulletin inventé du Mont-Blanc, valable maintenant (APK de debug seulement).
+  - Tri rapide des tuiles sous une pente minimale (remarque transmise) : vérifié qu'il ne conclut que « rien » ; test du vallon étroit ajouté.
+  - Un seul commit pour ces retours (quatre tâches touchées, un essai) : un build et une CI au lieu de cinq.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `ZoneSheetTest` 7/0, `SeasonDialogTest` 5/0, `SettingsScreenTest` 15/0, `BulletinTrialTest` 1/0, `TerrainRasterTest` 10/0 ; comparaisons `rendus/56-ligne-zone.png` et `rendus/57-saison.png` refaites ; `./gradlew check assembleDebug` : rapport § 59.
+- **Problèmes / dette technique** : la cause exacte de l'ordre des pays vu à l'essai n'a pas été reproduite (l'ordre est maintenant fait et testé dans la feuille) ; « Rando Hiver » ne suit le bulletin d'essai qu'avec une clé réglée.
+- **Prochaine étape recommandée** : nouvel essai sur l'émulateur (bulletin d'essai compris), puis réponse à la question du rapport § 58 (P41.1.9).
+
+---
+
 ## 2026-12-13 — Session de codage P41 pente — [P41.1.9] Autres pays : bloqué, réseau
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : lire les bulletins d'avalanche des autres pays (CAAML v6 : Suisse, Euregio, Autriche et Bavière, Italie, Val d'Aran).

@@ -2676,4 +2676,65 @@ Question pour l'utilisateur : pour P41.1.9, comment accéder aux bulletins des a
 - **c** : fournir dans `fixtures/caaml/` un bulletin CAAML v6 (JSON) de chaque service et le texte de leur licence ;
 - **d** : laisser les autres pays pour plus tard (France seule).
 
+## 59. Code, 2026-12-14 : retours de l'essai de 0.4.434 sur l'émulateur
+
+L'essai de la session maître (0.4.434, sans clé) : conforme partout, sauf un défaut et cinq écarts mineurs, tous
+corrigés ici.
+
+**Corrigé** :
+
+- **✕ de la ligne Zone** (défaut) : il était à environ 45 dp à gauche de ceux de Pente, Orientation, Saison et Neige
+  (la pastille et une réserve se partageaient la largeur). La pastille prend maintenant la largeur jusqu'à ✕, qui
+  est au bout de la ligne comme les autres : `rendus/56-ligne-zone.png` refait.
+- **Puces de « Saison du calque »** : sur deux rangées comme l'aperçu `14-saison` (Hiver, Été ; Saison des
+  bulletins, Toute l'année), au lieu de trois quand le dialogue est étroit : `rendus/57-saison.png` refait. Le fond
+  reste celui des autres dialogues de l'application (#E8EFF2, comme « Zoom du calque », dont l'aperçu dit reprendre
+  la forme) : écart déjà noté au § 57.
+- **Champs « Du » et « Au »** : un lecteur d'écran lit chacun comme un bouton, avec la date en entier (« Du : 1er
+  décembre », « Du : aucun jour » quand il est vide), sans rien changer à l'écran.
+- **Réglages ▸ Avalanche** ouvert depuis la carte (« Afficher » d'une couche, fiche, catalogue, panneau) : un seul
+  Retour ramène à la carte. Depuis « Réglages… » du menu, la page revient d'abord à la liste, comme avant.
+- **Résumé des conditions de la fiche** : il dit aussi « au-dessus de la neige du bulletin » (après l'altitude,
+  qu'elle remplace tant qu'un bulletin est valable) ; même texte que la deuxième ligne de « Cartes et calques ».
+- **Pays cochés d'abord** (réponse a, § 56) : la feuille elle-même met en tête les pays cochés à son ouverture,
+  quel que soit l'ordre reçu ; un pays coché ou décoché pendant qu'elle est ouverte reste à sa place (sous le doigt),
+  il monte à la réouverture. La cause exacte de l'essai n'a pas été reproduite ici : l'ordre était fait par l'écran
+  de la carte seul, il l'est maintenant par la feuille, et un test le vérifie avec un pays coché loin dans la liste.
+
+**Bulletin d'essai pour l'émulateur** (outils d'essai, APK de debug seulement, sans clé ni réseau) :
+
+```
+adb shell dumpsys activity fr.toolmap/.MainActivity avalanche-trial
+```
+
+écrit un bulletin inventé du Mont-Blanc (massif 3), émis une heure avant, valable 24 heures, comme s'il venait
+d'arriver : niveau 2 sous 2200 m et 3 au-dessus, versants NW à E, neige dès 1100 m au nord et 1400 m au sud ; ses
+textes disent « Bulletin d'essai ». Les tuiles se redessinent (`bra=`), la réponse est dans le journal d'événements
+(« avalanche.trial »). À essayer : la couche de risque (bandeau, chiffres des massifs, action « Bulletin », feuille),
+« Selon le bulletin » d'IGN Pentes et « Neige du bulletin ». « Rando Hiver » ne suit le bulletin qu'avec une clé
+réglée (§ 5.9) : cet outil n'en écrit pas.
+
+**Tri rapide des tuiles et pente minimale** (remarque transmise par la session maître) : vérifié, le tri ne conclut
+jamais « toute la tuile » sous une pente minimale. Il compare la plus forte pente des points d'altitude sous la tuile
+(et un point au-delà de ses bords) : c'est une borne haute des pixels, mélanges convexes (bilinéaires) des gradients
+de ces points ; la plus faible est prise à 0. Sous une pente minimale, il ne peut donc dire que « rien » (couche de
+risque : « no slope steep enough » ; calques à condition Pente : `TerrainRaster.coverage`) ou « en partie ». « Toute
+la tuile » n'existe qu'avec une pente maximale seule, où la borne haute suffit. Test ajouté (il manquait) :
+`TerrainRasterTest`, un vallon en V à 45° des deux côtés, où des pixels du fond sont sous 30° ; « dès 30° » donne
+« en partie », « dès 10° » aussi, « dès 50° » rien.
+
+**Vérifié** :
+
+- `ZoneSheetTest` (7/0) : un pays coché loin dans la liste est en tête et y reste quand on en coche un autre.
+- `SeasonDialogTest` (5/0) : « Du : 1er décembre », « Au : 30 avril », « Du : aucun jour » après « Toute l'année ».
+- `SettingsScreenTest` (15/0) : Avalanche ouvert depuis la carte, un Retour ; depuis la liste, retour à la liste.
+- `BulletinTrialTest` (1/0) : le bulletin d'essai se lit comme un bulletin du Mont-Blanc, valable maintenant et plus
+  le lendemain.
+- `TerrainRasterTest` (10/0), test du vallon.
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
+  erreur de version.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4 sans la mention de « À propos », réponse « Pente 22 »,
+retours de l'essai de 0.4.434 (commit de cette section). La question du § 58 (P41.1.9) attend toujours sa réponse.
+
 Question pour l'utilisateur
