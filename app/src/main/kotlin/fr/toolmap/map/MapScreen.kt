@@ -738,7 +738,9 @@ fun MapScreen(
     // The banner of the risk layer says the bulletin of the massif at the centre (P41.1.7.4.3), again when the camera
     // stops and when the bulletins change.
     var riskCentre by remember { mutableStateOf<RiskBulletins.Centre?>(null) }
-    LaunchedEffect(needsBulletins, state.camera, riskStamp) {
+    // A key set or taken away changes the banner without a bulletin (« Pas de clé Météo-France »).
+    val hasKey = LocalAppSettings.current.avalanche.hasKey
+    LaunchedEffect(needsBulletins, state.camera, riskStamp, hasKey) {
         riskCentre = if (needsBulletins) avalanche.centre(state.camera.lat, state.camera.lon) else null
     }
     DisposableEffect(lifecycleOwner, controller) {
@@ -2267,6 +2269,7 @@ fun MapScreen(
                                 minSlope = minSlope,
                                 onBulletin = { avalanche.openBulletin(it) },
                                 onRetry = avalanche::retry,
+                                onSettings = onOpenAvalancheSettings,
                             )
                         }
                     }

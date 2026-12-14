@@ -605,6 +605,21 @@
 - **Problèmes / dette technique** : texte « réglages changés » de la fenêtre « Mettre à jour le favori » suivant le modèle de « couleurs changées », sans aperçu (question dans le rapport) ; la fiche du calque n'a pas encore sa ligne « Réseau affiché » / « Zones affichées » (P41.12.5, P41.13.2) ; l'impression refuse encore un niveau sans serveur (P41.12.5).
 - **Prochaine étape recommandée** : P41.13.1 (client Biodiv'Sports et `datasets/quietude.db`), puis P41.13.2 (dessin et fiches des zones).
 
+## 2026-12-14 — Session de codage P41 pente — [P41.1.7, P41.2.2] Réponses de la septième page de choix (Pente 23 à 31)
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : appliquer les réponses de l'utilisateur aux questions Pente 23 à 31, transmises par la session principale.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - Bandeau de la couche de risque : « Niveau 2 partout » et « 3 au nord, 2 au sud » (réponse 25 b).
+  - Bandeaux sans bulletin : « Pas de bulletin valable » (massif jamais reçu, 26 a), « Pas de clé Météo-France » avec l'action « Réglages », « Pas de bulletin (hors saison) » (27 a).
+  - « Aide et à propos » ▸ « Cartes et données » : « Contours des pays » (OpenStreetMap, ODbL) et « Massifs des bulletins » (EAWS, CC0) (29 a) ; P41.2.2 terminée.
+  - Bulletins des autres pays : plus tard (23 c) ; P41.1.9 sort du plan, l'idée va dans `docs/idees-futur.md`.
+  - Réponses 24, 28, 30 et 31 : déjà codées ainsi.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `RiskBannerTest` 16/0, `RiskBulletinsTest` 9/0, `ThirdPartyTest` 2/0, `AboutRenderTest` 1/0 ; rendus `rendus/60-*.png` ; `./gradlew check assembleDebug` vert (2 617 tests, 0 échec) : rapport § 60.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : essai sur l'émulateur (bandeaux sans clé et hors saison, « Aide et à propos », bulletin d'essai).
+
 ---
 
 ## 2026-12-14 — Session de codage P41 pente — [P41.2.3, P41.2.4, P41.1.5, P41.1.8.3] Retours de l'essai de 0.4.434

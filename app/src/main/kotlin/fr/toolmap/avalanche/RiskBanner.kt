@@ -86,6 +86,7 @@ fun BulletinBanner(
     onBulletin: (massif: Int) -> Unit,
     onRetry: (massif: Int) -> Unit,
     modifier: Modifier = Modifier,
+    onSettings: () -> Unit = {},
 ) {
     val summary = centre?.summary
     // The last layer of the stack is drawn on top.
@@ -96,11 +97,21 @@ fun BulletinBanner(
         } ?: return
     if (top.sourceId == RiskLayer.SOURCE_ID) {
         val expired = centre?.expired
+        val missing = centre?.missing
         when {
-            summary != null -> RiskBanner(summary, minSlope, { onBulletin(summary.massif) }, modifier)
+            summary != null -> {
+                RiskBanner(summary, minSlope, { onBulletin(summary.massif) }, modifier)
+            }
 
             // P41.1.7.4.4: the newest bulletin kept has expired; its slopes are grey.
-            expired != null -> RiskBannerExpired(expired, minSlope, { onRetry(centre.massif) }, modifier)
+            expired != null -> {
+                RiskBannerExpired(expired, minSlope, { onRetry(centre.massif) }, modifier)
+            }
+
+            // No bulletin at all (answers « Pente 26 » and « Pente 27 », a): why, and what to do.
+            missing != null -> {
+                RiskBannerMissing(missing, minSlope, { onRetry(centre.massif) }, onSettings, modifier)
+            }
         }
     } else if (summary != null) {
         SlopesBanner(summary, (top.opacity * PERCENT).roundToInt(), { onBulletin(summary.massif) }, modifier)
@@ -226,9 +237,49 @@ fun RiskBannerExpired(
 }
 
 /**
- * The grey banner of the slopes without a level: the expired bulletin, and the texts still to show in an aperçu (no
- * bulletin received, out of season, no key: rapport § 43), rendered by the tests only.
+ * The grey banners without any bulletin (rapport § 43 and § 48, answers « Pente 26 » and « Pente 27 », a): « Pas de
+ * clé Météo-France » with « Réglages », « Pas de bulletin (hors saison) » and « Pas de bulletin valable » (none ever
+ * received) with « Réessayer ».
  */
+@Composable
+fun RiskBannerMissing(
+    missing: RiskBulletins.Missing,
+    minSlope: Int,
+    onRetry: () -> Unit,
+    onSettings: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val noKey = missing == RiskBulletins.Missing.NO_KEY
+    RiskBannerGrey(
+        title =
+            stringResource(
+                when (missing) {
+                    RiskBulletins.Missing.NO_KEY -> R.string.risk_banner_no_key_title
+                    RiskBulletins.Missing.OUT_OF_SEASON -> R.string.risk_banner_season_title
+                    RiskBulletins.Missing.NEVER -> R.string.risk_banner_never_title
+                },
+            ),
+        line =
+            if (noKey) {
+                stringResource(R.string.risk_banner_no_key_grey, minSlope)
+            } else {
+                stringResource(R.string.risk_banner_expired_grey, minSlope)
+            },
+        source =
+            stringResource(
+                when (missing) {
+                    RiskBulletins.Missing.NO_KEY -> R.string.risk_banner_no_key_hint
+                    RiskBulletins.Missing.OUT_OF_SEASON -> R.string.risk_banner_season_hint
+                    RiskBulletins.Missing.NEVER -> R.string.risk_banner_never_hint
+                },
+            ),
+        action = stringResource(if (noKey) R.string.risk_banner_settings else R.string.risk_banner_retry),
+        onAction = if (noKey) onSettings else onRetry,
+        modifier = modifier,
+    )
+}
+
+/** The grey banner of the slopes without a level: the expired bulletin, and those without any bulletin. */
 @Composable
 internal fun RiskBannerGrey(
     title: String,
@@ -386,7 +437,10 @@ private fun levelsLine(summary: RiskSummary): String {
     }
 }
 
-/** « 3 au-dessus de 2200 m, 2 en dessous », « 2 à toutes les altitudes »: the levels of the day in words. */
+/**
+ * « 3 au-dessus de 2200 m, 2 en dessous », « Niveau 2 partout », « 3 au nord, 2 au sud » (answer « Pente 25 », b): the
+ * levels of the day in words.
+ */
 @Composable
 internal fun riskLevelsText(split: RiskSummary.Split): String {
     val fmt = LocalFormats.current
@@ -404,9 +458,9 @@ internal fun riskLevelsText(split: RiskSummary.Split): String {
             stringResource(
                 R.string.risk_banner_halves,
                 split.first,
-                split.firstHalf.toString(),
+                halfText(split.firstHalf),
                 split.second,
-                split.secondHalf.toString(),
+                halfText(split.secondHalf),
             )
         }
 
@@ -415,6 +469,18 @@ internal fun riskLevelsText(split: RiskSummary.Split): String {
         }
     }
 }
+
+/** « au nord », « au sud », « à l'est », « à l'ouest »: a half of the compass ([RiskSummary.Split.Halves]). */
+@Composable
+private fun halfText(half: Char): String =
+    stringResource(
+        when (half) {
+            'N' -> R.string.risk_banner_half_n
+            'S' -> R.string.risk_banner_half_s
+            'E' -> R.string.risk_banner_half_e
+            else -> R.string.risk_banner_half_w
+        },
+    )
 
 @Composable
 private fun sourceLine(

@@ -2221,8 +2221,12 @@
   <string name="risk_banner_title">Risque d\'avalanche · %1$s</string>
   <string name="risk_banner_action">Bulletin</string>
   <string name="risk_banner_altitude">%1$d au-dessus de %2$s, %3$d en dessous</string>
-  <string name="risk_banner_one">%1$d à toutes les altitudes</string>
-  <string name="risk_banner_halves">%1$d sur les versants %2$s, %3$d sur les versants %4$s</string>
+  <string name="risk_banner_one">Niveau %1$d partout</string>
+  <string name="risk_banner_halves">%1$d %2$s, %3$d %4$s</string>
+  <string name="risk_banner_half_n">au nord</string>
+  <string name="risk_banner_half_s">au sud</string>
+  <string name="risk_banner_half_e">à l\'est</string>
+  <string name="risk_banner_half_w">à l\'ouest</string>
   <string name="risk_banner_aspects">%1$s · surtout %2$s</string>
   <string name="risk_banner_source">Météo-France, %1$s à %2$s · Pentes de %3$d° et plus. Une pente sans couleur n\'est pas sûre.</string>
   <string name="risk_banner_levels_desc">Niveaux du bulletin : %1$s</string>
@@ -2230,6 +2234,14 @@
   <string name="risk_banner_expired_grey">Pentes de %1$d° et plus en gris : aucun niveau sans bulletin valable.</string>
   <string name="risk_banner_expired_connect">Connectez-vous pour le mettre à jour.</string>
   <string name="risk_banner_retry">Réessayer</string>
+  <string name="risk_banner_never_title">Pas de bulletin valable</string>
+  <string name="risk_banner_never_hint">Connectez-vous pour le recevoir.</string>
+  <string name="risk_banner_no_key_title">Pas de clé Météo-France</string>
+  <string name="risk_banner_no_key_grey">Pentes de %1$d° et plus en gris : aucun niveau sans bulletin.</string>
+  <string name="risk_banner_no_key_hint">Ajoutez votre clé dans Réglages ▸ Avalanche.</string>
+  <string name="risk_banner_settings">Réglages</string>
+  <string name="risk_banner_season_title">Pas de bulletin (hors saison)</string>
+  <string name="risk_banner_season_hint">Météo-France publie les bulletins pendant la saison de ski.</string>
   <!-- P41.1.8.4: the banner of IGN Pentes « selon le bulletin » (aperçu 08-ign-bulletin). -->
   <string name="slopes_banner_title">IGN Pentes · bulletin %1$s</string>
   <string-array name="slopes_banner_classes">

@@ -2737,4 +2737,48 @@ la tuile » n'existe qu'avec une pente maximale seule, où la borne haute suffit
 Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4 sans la mention de « À propos », réponse « Pente 22 »,
 retours de l'essai de 0.4.434 (commit de cette section). La question du § 58 (P41.1.9) attend toujours sa réponse.
 
-Question pour l'utilisateur
+## 60. Code, 2026-12-14 : réponses de la septième page de choix (Pente 23 à 31)
+
+Réponses de l'utilisateur, mot pour mot, transmises par la session principale : « Pente 23. bulletins des autres
+pays : c, plus tard / Pente 24. contour de « + Ajouter une condition » : a, sans contour / Pente 25. bandeau, deux
+autres formes du bulletin : b, partout / au nord, au sud / Pente 26. massif sans aucun bulletin reçu : a, pas de
+bulletin valable / Pente 27. bandeau sans clé et hors saison : a, les deux bandeaux / Pente 28. pastille « limite du
+jour » : a, sans crayon / Pente 29. sources dans « Aide et à propos » : a, les deux lignes / Pente 30. ordre des pays
+de « Zone du calque » : a, cochés, proches, puis alphabétique / Pente 31. ligne « Zone » du panneau : a, ainsi ».
+Détail réponse par réponse : `questions.md`, « Vos réponses du 2026-12-14 ».
+
+**Ce qui change** :
+
+- **23 c** (question du § 58) : rien sur les bulletins des autres pays pour l'instant. La ligne P41.1.9 sort du
+  plan, l'idée va dans `docs/idees-futur.md` ; spécification § 5.8. Le titre grisé « Suisse · SLF (2e étape) » de
+  l'onglet Massif (aperçu `12-zone-massif` validé) reste tel quel.
+- **25 b** (ce n'était pas la recommandation, A) : le bandeau dit « Niveau 2 partout » (suivi de « · surtout NW
+  à E » quand le bulletin marque des versants) et « 3 au nord, 2 au sud » (« à l'est », « à l'ouest » pour un
+  bulletin coupé est / ouest). Spécification § 5.6 et code mis d'accord (`riskLevelsText`, `rendus/60-bandeau-lignes.png`).
+- **26 a** : massif dont aucun bulletin n'a jamais été reçu, bandeau gris « Pas de bulletin valable » ;
+  « Pentes de 30° et plus en gris : aucun niveau sans bulletin valable. » ; « Connectez-vous pour le recevoir. » ;
+  « Réessayer » (`rendus/60-jamais-recu.png`, rendu par le code, comme la proposition `43-proposition-jamais-recu`).
+- **27 a** : sans clé, « Pas de clé Météo-France » ; « Pentes de 30° et plus en gris : aucun niveau sans
+  bulletin. » ; « Ajoutez votre clé dans Réglages ▸ Avalanche. » ; action « Réglages », qui ouvre l'onglet Avalanche
+  (`rendus/60-sans-cle.png`). Hors saison (la dernière demande du massif n'a rien trouvé), « Pas de bulletin (hors
+  saison) » ; « … sans bulletin valable. » ; « Météo-France publie les bulletins pendant la saison de ski. » ;
+  « Réessayer » (`rendus/60-hors-saison.png`). Ordre des cas (`RiskBulletins.centre`) : bulletin valable, sans clé,
+  hors saison, expiré, jamais reçu.
+- **29 a** : « Aide et à propos » ▸ « Cartes et données » finit par « Contours des pays » (« © contributeurs
+  OpenStreetMap (ODbL), paquet geo-maps à 100 m ») et « Massifs des bulletins » (« EAWS (CC0) »), comme l'aperçu
+  `rendus/55-a-propos-credits.png` (rendu du code : `rendus/60-a-propos.png`). P41.2.2 passe à ✅.
+- **24 a, 28 a, 30 a, 31 a** : déjà codés ainsi ; rien ne change.
+
+**Vérifié** :
+
+- `RiskBannerTest` (16/0) : « Niveau 2 partout », « 3 au nord, 2 au sud » ; les trois bandeaux sans bulletin (lignes,
+  action, « Réglages » appelle l'ouverture des réglages) ; rendus `60-*`.
+- `RiskBulletinsTest` (9/0) : sans aucun bulletin, le centre dit « jamais reçu » ; sans clé, « sans clé » ; une demande
+  qui ne trouve rien, « hors saison ».
+- `ThirdPartyTest` (2/0) : chaque source a un nom et une mention ; `AboutRenderTest` : les deux lignes au rendu
+  (`rendus/60-a-propos.png`).
+- Build : `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` vert ; `CI=true ./gradlew help` sans
+  erreur de version.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « Pente 22 » à « Pente 31 », retours de
+l'essai de 0.4.434 (commit de cette section).

@@ -461,3 +461,29 @@ Mot pour mot, telles que la session principale me les a transmises, et ce que ch
   lignes sont dans la légende (spécification, § 5.9 et 5.12). Aucune image ne change : aucune ne montre la pastille.
 
 Toutes les questions ont maintenant leur réponse.
+
+## Vos réponses du 2026-12-14 (septième page de choix)
+
+Mot pour mot, telles que la session principale me les a transmises, et ce que chacune change (rapport, § 60).
+
+- « Pente 23. bulletins des autres pays : c, plus tard » : rien sur les bulletins des autres pays pour l'instant ;
+  l'ancienne tâche P41.1.9 sort du plan, l'idée va dans `docs/idees-futur.md` (spécification, § 5.8).
+- « Pente 24. contour de « + Ajouter une condition » : a, sans contour » : le bouton texte en pilule d'aujourd'hui,
+  déjà codé ; rien ne change.
+- « Pente 25. bandeau, deux autres formes du bulletin : b, partout / au nord, au sud » : « Niveau 2 partout » et
+  « 3 au nord, 2 au sud » (« à l'est », « à l'ouest » pour un bulletin coupé est / ouest) ; ce n'était pas ma
+  recommandation (A), la spécification (§ 5.6) et le code suivent B.
+- « Pente 26. massif sans aucun bulletin reçu : a, pas de bulletin valable » : bandeau gris « Pas de bulletin
+  valable » ; « Connectez-vous pour le recevoir. » ; « Réessayer » (`rendus/60-jamais-recu.png`).
+- « Pente 27. bandeau sans clé et hors saison : a, les deux bandeaux » : « Pas de clé Météo-France » avec l'action
+  « Réglages », et « Pas de bulletin (hors saison) » avec « Réessayer » (`rendus/60-sans-cle.png`,
+  `rendus/60-hors-saison.png`).
+- « Pente 28. pastille « limite du jour » : a, sans crayon » : déjà codé ainsi (P41.1.8.3) ; rien ne change.
+- « Pente 29. sources dans « Aide et à propos » : a, les deux lignes » : « Contours des pays » et « Massifs des
+  bulletins » en fin de « Cartes et données » (aperçu `rendus/55-a-propos-credits.png`).
+- « Pente 30. ordre des pays de « Zone du calque » : a, cochés, proches, puis alphabétique » : déjà codé ainsi
+  (P41.2.3) ; rien ne change.
+- « Pente 31. ligne « Zone » du panneau : a, ainsi » : déjà codée ainsi (P41.2.3, ✕ remis au bout de la ligne le
+  2026-12-14) ; rien ne change.
+
+Toutes les questions ont maintenant leur réponse.

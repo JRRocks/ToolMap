@@ -57,6 +57,10 @@
   donnée par rapport au lieu nommé le plus proche.
 - **Jusqu'où en une heure ?** (N13, plus tard, 2026-12-08) : depuis un point, la zone atteignable à pied en 30 min,
   1 h, 2 h, par les chemins (BRouter) ou hors sentier selon la pente.
+- **Bulletins d'avalanche des autres pays** (ancienne P41.1.9, plus tard, réponse Pente 23 c du 2026-12-14) : services
+  EAWS en CAAML v6 (JSON, sans clé) de la Suisse (SLF), de l'Euregio, de l'Autriche et de la Bavière, de l'Italie
+  (AINEVA) et du Val d'Aran ; licence de chaque service à lire avant, lecteur à tester sur de vrais bulletins (la
+  session cloud ne les joignait pas). Détail : `docs/specs/slope-zone-maps.md` § 5.8.
 - **Impression dans un CRS projeté** (Lambert 93 / UTM) avec grille droite (ancien « Bonus »).
 
 ## Performance
