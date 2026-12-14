@@ -20,6 +20,28 @@
 
 ---
 
+## 2026-12-14 — P41, suite 29 : 9e page, essai de la pente et de la sortie (Claude, session maître sur le poste)
+
+**Objectif** : relayer le rapport de la version d'essai 0.4.1205, poser ses questions, lire l'essai de la pente et de la sortie, préparer les essais suivants.
+
+**Version d'essai 0.4.1205** (`e9bfd7e9`, run « CI » 684 vert) : les cinq panneaux de la carte au-dessus de la barre des quatre menus (« Conditions d'affichage », « Zone du calque », « Réseau affiché », « Zones affichées », « Légende »), sans cas particulier. Son rapport (`93702776`, § 5) liste des points pour les autres sessions, transmis le 14/12 : pente (taille du texte « Du » / « Au » de « Saison du calque », repères d'altitude collés à × 1,3), couverture (sous-titre de « Zones affichées » contre l'interrupteur, légende posée sur « Réseau affiché »), relief (calque « Ombre du soleil » de la pile codé nulle part ; bande réduite qui perd l'année à × 1,3), sans réseau (ligne G12 de l'index : déjà à jour en `e7c78801`), interface (§ 3.4 de la spec du mode nuit : fait en `f3d6aa00`), sortie et photos (boutons pleins par les boutons du thème).
+
+**9e page de choix** (https://claude.ai/artifact/6kxar6A6iPjP3KvaYwWyoM, même adresse) : 6 questions, recommandation en premier : « Version d'essai 5 » (les quatre lignes de « Nouveautés »), « 6 » (feuilles qui couvrent tout l'écran), « 7 » (« La carte suit » à × 1,3), « 8 » (en-tête de « Traces et waypoints » à × 1,3), « 9 » (quels panneaux se réduisent), « Couches 29 » (barre des mois). Images des rapports de la version d'essai et de la couverture ; rendu vérifié à 412 px.
+
+**Garde contre les fonds clairs écrits en dur** (proposée par l'interface, § 32.4) : acceptée par la session maître (outil de vérification, sans effet à l'écran) ; la session la lance aussi sur la version d'essai et liste ce qu'elle relève, sans toucher aux autres branches.
+
+**Essai sur l'émulateur, run 5** (sous-agent, `ToolMap_Essai` sans fenêtre, mémoire au plus 80,7 %) :
+- pente `fd589a10` (0.4.441) : conforme (menu « + Ajouter une condition » à 16,0 dp, « Saison du calque » 320 dp sur deux rangées, aussi à 320 dp de large ; smoke.sh vert). Relevés transmis : « 4800 m et + » sur trois lignes à 320 dp ; « Toute l'année » seule sur une 3e rangée à × 1,3 (rien de coupé).
+- sortie `91622a8c` (0.4.717), coupure des positions de 9 min : la correction tient (tout le chemin compté, courbe « au départ 16:06 » comme la tête, smoke.sh vert, aucun plantage). Cinq défauts transmis : 319 m contre 328 m pour le même retour ; étiquettes de la courbe à 1,47:1 sur la bande nuit en clair et 3,96:1 en sombre ; notification « Demi-tour à 15:50 » pas mise à jour après la reprise ; menu Position qui compte aussi le chemin du retour (397 m contre 249 m restants) ; « Par le sommet (16:02) » affiché à 16:03.
+- Feuilles qui couvrent la barre (fiche d'un waypoint, « Aller vers », « Heure de demi-tour ») : question 6 de la 9e page.
+- Rapport : dossier de travail de la session maître (hors dépôt).
+
+**Prêts pour l'essai** : sans réseau `878061a` (0.4.821, thème sombre), photos `f4be421` (0.4.921), interface `edabc4e` (0.4.1008), couverture `95d2e200` (0.4.531), mise à jour `28e7b066` (0.4.1112) : un essai commun en thème sombre et à × 1,3 suivra celui de la version d'essai.
+
+**Versions** : rien de publié ; la dernière version publique reste 0.4.292.
+
+**Prochaine étape recommandée** : lire l'essai de la version d'essai 0.4.1205 et, s'il est conforme, la copier dans le Drive « APK debug » ; lancer l'essai commun des cinq branches en thème sombre ; relayer les réponses de la 9e page.
+
 ## 2026-12-14 — P41, suite 28 : réponses de la 8e page (Claude, session maître sur le poste)
 
 **Objectif** : transmettre les 18 réponses de la 8e page.
