@@ -20,6 +20,21 @@
 
 ---
 
+## 2026-12-14 — Session 129 (suite) — [P41.14] Fichier égaré retiré, lignes « Nouveautés » écrites
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : rendre la branche extractible sous Windows et donner les lignes « Nouveautés » de la session.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Fichier égaré de bcda10a retiré de la racine (nom avec `"`, `?` et `|`) ; aucun autre nom refusé par Windows.
+  - Section « Nouveautés » du rapport : quatre lignes au format de `app-update.md` § 3.5 (fichier non créé ici).
+- **Aperçus validés** : sans objet.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : relecture des lignes « Nouveautés » par le Master.
+
+---
+
 ## 2026-12-14 — Session 129 (suite) — [P41.14] Photos : réponse « Waypoints 23 » consignée
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : consigner la réponse de l'utilisateur sur l'autorisation « position des photos ».

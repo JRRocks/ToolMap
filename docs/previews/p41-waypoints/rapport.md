@@ -1805,3 +1805,25 @@ Réponse de l'utilisateur (2026-12-14, 7e page de choix, transmise par la sessio
 reste tel quel (direction et position effacées par Android comptées comme absentes, direction d'une photo de la galerie
 à régler à la main). Spec § 6 mise à jour.
 
+### Nouveautés
+
+Lignes pour `app/src/main/assets/nouveautes.md` (format de `docs/specs/app-update.md` § 3.5, branche
+`claude/eager-fermi-sh7zkz`), à réunir avec celles des autres branches ; fichier non créé ici. Émojis de la liste fermée :
+📍 points, 👥 partage et groupes, 🚶 traces, 🗺️ cartes ; 70 caractères au plus.
+
+```markdown
+## 2026-12-14
+- 📍 Ajoutez des photos à vos points, avec la direction de la prise de vue
+- 👥 Les photos de vos points partent aussi avec le groupe
+- 🚶 Créez trace, itinéraire ou point depuis « Traces et waypoints »
+- 🗺️ Effacez les tuiles d'une zone dans « Stockage » ou « Téléchargements »
+```
+
+Non retenus faute de place (quatre lignes au plus par date) : partage et export KMZ d'un point avec ses photos,
+sauvegarde des photos ; à ajouter si le Master préfère une autre répartition.
+
+Fichier égaré retiré (2026-12-14, demande de la session maître) : `` ebp)(\\.tmp)?""")|X| `` à la racine, venu de
+bcda10a (une ligne de Kotlin écrite hors de son fichier par une commande du shell ; le vrai `SAFE_NAME` de
+`PhotoFiles.kt` est intact). Son nom portait `"`, `?` et `|`, refusés par Windows. Aucun autre nom de ce genre dans la
+branche (caractères `"<>|?*:\`, espace ou point final, noms réservés de Windows).
+
