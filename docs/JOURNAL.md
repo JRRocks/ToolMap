@@ -20,6 +20,22 @@
 
 ---
 
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] Tailles du bouton et du menu de l'opérateur
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `70d48916`. Commit de cette entrée.
+- **Objectif** : les écarts relevés par la session maître à l'essai de `735bf084` (0.4.529).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : comme les aperçus 04-reseau-affiche et 04-reseau-operateur, le libellé du bouton de l'opérateur passe à
+  14 sp en graisse 500 (style `labelLarge`), son bord à #8F9A9E, et les lignes du menu des opérateurs à 16 sp
+  (`bodyLarge`). Rien d'autre ne change.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `NetworkSettingsPanelTest` ; rendus `img/code-04-reseau-affiche.png` et
+  `img/code-04-reseau-operateur.png` refaits ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : P41.12.6, calcul d'une zone, encarts « Calculer ici » et « Télécharger ».
+
+---
+
 ## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] Bouton de l'opérateur comme dans l'aperçu
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `d83baf39`. Commit de cette entrée.
 - **Objectif** : le détail relevé par la session maître à l'essai de `c4014b05` (0.4.528).
