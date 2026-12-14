@@ -1366,7 +1366,7 @@ Voulu : l'interrupteur « Alerte au groupe aussi par SMS » ne s'allume pas sans
 - P41.11.2 et les suivantes demandent les radios : appairage Bluetooth, envoi et réception réels, la ligne « Radio LoRa
   (MeshCore) » du bloc « Sans réseau », essais sur le terrain. Elles attendent que l'utilisateur ait ses radios.
 
-Reste aussi de P41.9.5 : l'essai du modem de l'émulateur (un SMS par contact choisi, aucun réglage éteint), qui demande
+Reste aussi de P41.9.5 : l'essai du modem de l'émulateur (un SMS par contact choisi, aucun SMS réglage éteint), qui demande
 `adb emu` sur un émulateur.
 
 Code prêt pour l'essai : halo des repères numérotés, avec P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (2fea0d4)
