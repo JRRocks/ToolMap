@@ -70,7 +70,11 @@ object MapCatalog {
             if (members.isEmpty()) {
                 null
             } else {
-                MapGroup(kind, members.filterNot { it.isLayer } + members.filter { it.isLayer })
+                // « Données ouvertes »: the data sets first, then the layers computed on the phone (avalanche risk,
+                // shadow of the sun), as the validated previews show them (02-cartes-disponibles-un-groupe of the
+                // layers, choice 21 a; 16-premiere-fois of the slope).
+                val ordered = if (kind == GroupKind.DATA) members.sortedBy { it.isComputed } else members
+                MapGroup(kind, ordered.filterNot { it.isLayer } + ordered.filter { it.isLayer })
             }
         }
     }

@@ -98,8 +98,9 @@ class DataLayersTest {
         assertEquals(GroupKind.OTHER, kinds.last())
         val data = MapCatalog.groups(all) { false }.first { it.kind == GroupKind.DATA }
         // With the slope (P41 test version), the avalanche risk the phone computes joins the group (its Q21 a), and the
-        // shadow of the sun after it (relief spec § 13, answer 21 a of the layers).
-        assertEquals(listOf(RiskLayer.SOURCE_ID, DataLegend.SUN_SOURCE_ID, network, quiet), data.sources.map { it.id })
+        // shadow of the sun after it (relief spec § 13, answer 21 a of the layers): the data sets first, then the
+        // computed layers, as the validated previews show them (02-cartes-disponibles-un-groupe, 16-premiere-fois).
+        assertEquals(listOf(network, quiet, RiskLayer.SOURCE_ID, DataLegend.SUN_SOURCE_ID), data.sources.map { it.id })
     }
 
     @Test

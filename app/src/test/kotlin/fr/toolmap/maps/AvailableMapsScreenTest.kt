@@ -143,7 +143,12 @@ class AvailableMapsScreenTest {
         rule.onNodeWithText("dessinées par ToolMap").assertExists()
         rule.onNode(switch and hasText("Risque d'avalanche", substring = true)).assertIsOff()
         rule.onNodeWithText("Zooms 0 à 20").assertExists()
-        rule.onNodeWithText("Calculée sur le téléphone").assertExists()
+        // « Calculée sur le téléphone » on its row (the shadow of the sun has its own, P41 test version).
+        rule
+            .onNode(
+                switch and hasText("Risque d'avalanche", substring = true) and
+                    hasText("Calculée sur le téléphone", substring = true),
+            ).assertExists()
         // Its own ⋮: « Autres cartes » comes after the group.
         rule
             .onNode(
@@ -154,6 +159,31 @@ class AvailableMapsScreenTest {
         rule.onAllNodesWithText("Télécharger une zone…").assertCountEquals(0)
         rule.onAllNodesWithText("Exporter en .aqx…").assertCountEquals(0)
         rule.onAllNodesWithText("Créer une carte multi-zoom", substring = true).assertCountEquals(0)
+        rule.onAllNodesWithText("Copier pour modifier").assertCountEquals(0)
+        rule.onNodeWithText("Masquer de la liste").assertExists()
+    }
+
+    @Test
+    fun `the shadow of the sun is in Donnees ouvertes from zoom 8, with nothing to save or export`() {
+        // Relief spec § 13, aperçu 02-cartes-disponibles-un-groupe (choice 21 a); zooms of the relief's report § 37 a.
+        fixture.close()
+        fixture = MapsPanelFixture(builtin = true)
+        setContent()
+        rule.onNodeWithText("Calques").performClick()
+        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Ombre du soleil"))
+        rule
+            .onNode(
+                switch and hasText("Ombre du soleil", substring = true) and
+                    hasText("Zooms 8 à 20", substring = true) and
+                    hasText("Calculée sur le téléphone", substring = true),
+            ).assertIsOff()
+        rule
+            .onNode(
+                hasContentDescription("Menu de la carte") and
+                    hasAnyAncestor(hasText("Ombre du soleil", substring = true)),
+            ).performClick()
+        rule.onAllNodesWithText("Télécharger une zone…").assertCountEquals(0)
+        rule.onAllNodesWithText("Exporter en .aqx…").assertCountEquals(0)
         rule.onAllNodesWithText("Copier pour modifier").assertCountEquals(0)
         rule.onNodeWithText("Masquer de la liste").assertExists()
     }

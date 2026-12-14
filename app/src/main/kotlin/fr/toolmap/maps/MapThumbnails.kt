@@ -8,6 +8,7 @@ import fr.toolmap.core.geo.LonLatZoom
 import fr.toolmap.core.problem.catchExpected
 import fr.toolmap.core.source.TileSource
 import fr.toolmap.core.tiles.TileMath
+import fr.toolmap.data.relief.ReliefTiles
 import fr.toolmap.data.sources.SourceRepository
 import fr.toolmap.data.tiles.TileHost
 import kotlinx.coroutines.Dispatchers
@@ -91,17 +92,7 @@ class MapThumbnails
             lat: Double,
             zoom: Int,
         ): Bitmap? {
-            val tile = TileMath.tileAt(lon, lat, zoom)
-            val url =
-                HttpUrl
-                    .Builder()
-                    .scheme("https")
-                    .host(TileHost.HOST)
-                    .addPathSegment(source.id)
-                    .addPathSegment(zoom.toString())
-                    .addPathSegment(tile.x.toString())
-                    .addPathSegment(tile.y.toString())
-                    .build()
+            val url = thumbnailUrl(source, lon, lat, zoom, System.currentTimeMillis()) ?: return null
             client.newCall(Request.Builder().url(url).build()).execute().use { response ->
                 if (!response.isSuccessful) return null
                 val bytes = response.body?.bytes() ?: return null
@@ -117,3 +108,31 @@ class MapThumbnails
             const val DEFAULT_LAT = 48.85
         }
     }
+
+/**
+ * The address of the tile of [source] at ([lon], [lat]) and [zoom], for its picture. The shadow of the sun (relief spec
+ * § 13) is that of a time: its picture is the shadow of [epochMs] there, as on the map (`ReliefTiles.nowQuery`), and
+ * there is none at night (`null`), when the layer draws nothing.
+ */
+internal fun thumbnailUrl(
+    source: TileSource,
+    lon: Double,
+    lat: Double,
+    zoom: Int,
+    epochMs: Long,
+): HttpUrl? {
+    val tile = TileMath.tileAt(lon, lat, zoom)
+    val builder =
+        HttpUrl
+            .Builder()
+            .scheme("https")
+            .host(TileHost.HOST)
+            .addPathSegment(source.id)
+            .addPathSegment(zoom.toString())
+            .addPathSegment(tile.x.toString())
+            .addPathSegment(tile.y.toString())
+    if (source.id == ReliefTiles.SHADOW_SOURCE_ID) {
+        builder.encodedQuery(ReliefTiles.nowQuery(epochMs, lat, lon) ?: return null)
+    }
+    return builder.build()
+}
