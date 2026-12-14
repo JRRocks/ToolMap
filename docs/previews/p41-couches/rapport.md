@@ -1775,3 +1775,52 @@ pas de carte de l'ARCEP enregistrée ». Mode, opérateur, usage et antennes cha
 zoom 13 et leur fiche (aperçu 06).
 
 Code prêt pour l'essai : P41.12.5 (panneau « Réseau affiché », ligne de la fiche) (`3e3299e2`)
+
+### 21.13 — 2026-12-14 : corrections de l'essai de `3a35287c` et `3e3299e2`
+
+**Ce qui marche**, point par point :
+
+1. **Légende en « Carte ARCEP » sans carte ici** : la légende ne prend les mots de l'ARCEP que là où sa carte est
+   enregistrée. En « Carte ARCEP » sans carte ici, elle dit « Pas de carte de l'ARCEP ici » et montre les classes du
+   calcul, comme le panneau « Réseau affiché ». En « Calculé » sans calcul ici, elle dit « pas encore calculé ici ».
+2. **Panneau « Réseau affiché » trop haut** : resserré sur l'aperçu 04-reseau-affiche. Les libellés sont plus petits,
+   les espacements font 4 dp, le bouton de l'opérateur fait 32 dp et « Antennes sur la carte » n'est plus en gras.
+   Le panneau mesure ≈ 423 dp de haut, contre ≈ 488 dp avant et ≈ 428 dp dans l'aperçu. Dans le menu des opérateurs,
+   la ligne cochée est en gras, comme dans 04-reseau-operateur.
+3. **Interrupteur des antennes et ligne de la fiche** : c'est le rapport qui était faux. Le § 21.12 disait que les
+   antennes changent la ligne de la fiche, ce n'est pas le cas. L'aperçu 04-fiche-reseau-A ne met pas les antennes dans
+   la ligne et le code le suit : mode, opérateur et usage changent la ligne, pas l'interrupteur des antennes.
+   Le code n'a pas changé sur ce point.
+4. **« Voir » avec une réserve dans « Évite »** : « Voir » cadre maintenant ce que nomme le titre de l'encart. Dans
+   l'ordre : les zones traversées, puis celles encore traversées, puis les zones évitées, et les réserves seulement
+   quand le titre parle d'elles. Une réserve traversée à côté d'une zone évitée n'est qu'une ligne sous le titre :
+   elle n'entre plus dans le cadre. La règle découle de votre consigne (« montrer ce dont parle l'encart »), elle ne
+   demande donc pas de choix de l'utilisateur.
+
+**Petit point** : le sens interdit s'écartait de la position mais pas des étapes. Il se place maintenant à l'écart de
+la position et de toutes les étapes de l'itinéraire (le départ, B, …). Quand aucune place n'est libre, il prend celle
+qui est la plus loin de toutes.
+
+**Comment c'est vérifié** :
+
+- `LegendPanelTest`, nouveau, 3 cas : carte de l'ARCEP choisie sans carte ici, carte enregistrée ici, calcul choisi
+  sans calcul ici.
+- `DrawViewModelTest` : une réserve autour de la zone ; « Voir » cadre la zone, traversée puis encore traversée.
+- `ZoneCrossingTest` : le sens interdit s'écarte d'une étape et de la position.
+- `NetworkSettingsPanelTest`.
+- Rendus refaits : `img/code-04-reseau-affiche.png` et `img/code-04-reseau-operateur.png`.
+- `./gradlew check assembleDebug` vert, CI verte, émulateur compris.
+
+**Non testé** : l'état « Évite 1 zone » avec une réserve n'est couvert par aucun test, parce qu'il demande un détour de
+BRouter. Il suit la même règle que les trois autres états.
+
+**À l'essai sur l'émulateur** :
+
+- les quatre points ci-dessus ;
+- un itinéraire A → B qui passe près d'une zone de quiétude, avec B près du sens interdit.
+
+**Ce qui reste de P41.12.5** : les encarts « Pas de carte de l'ARCEP ici » et « Réseau pas encore calculé ici » (avec
+P41.12.6), puis les antennes à partir du zoom 13 et leur fiche (aperçu 06).
+
+Code prêt pour l'essai : corrections de l'essai de `3e3299e2` (légende en Carte ARCEP, panneau compact, « Voir » des
+zones évitées, sens interdit écarté des étapes) (`aa431881`)
