@@ -71,19 +71,18 @@ coupure du GPS, run en cours) et ses rapports ; les photos à `91f62143` (vert :
 
 ## 2. Pour l'installer (session maître)
 
-- APK : l'APK de debug du run vert 674 (artefact `toolmap-debug-apk` n° 16803583440,
-  `https://github.com/JRRocks/ToolMap/actions/runs/49374231159/artifacts/16803583440`, connecté à GitHub ; zip qui
-  contient `ToolMap-debug-0.4.1204.apk`), identifiant `fr.toolmap`, numéro de build 401204, signé par la CI avec la clé
+- APK : l'APK de debug du run vert 684 (artefact `toolmap-debug-apk` n° 16810591199,
+  `https://github.com/JRRocks/ToolMap/actions/runs/49386209133/artifacts/16810591199`, connecté à GitHub ; zip qui
+  contient `ToolMap-debug-0.4.1205.apk`), identifiant `fr.toolmap`, numéro de build 401205, signé par la CI avec la clé
   de publication (`app/build.gradle.kts`, type `debug`, ADR-047 ; étape « Show the signer of the APKs » du run,
-  « CN=ToolMap ») : il s'installe par-dessus la 0.4.292 du téléphone, et par-dessus les 0.4.1200 à 0.4.1203, données
-  gardées. Aucune release : le marqueur `.conception-privee` est gardé à la racine, la CI ne publie rien. (Les
-  artefacts des runs 652, 663 et 669, 0.4.1200, 0.4.1201 et 0.4.1203, ont été effacés par les runs suivants ; la
-  0.4.1202 n'a pas eu de run à elle, § 6.)
+  « CN=ToolMap, OU=JRRocks ») : il s'installe par-dessus la 0.4.292 du téléphone, et par-dessus les 0.4.1200 à
+  0.4.1204, données gardées. Aucune release : le marqueur `.conception-privee` est gardé à la racine, la CI ne publie
+  rien (« publish: skipped »). (Les artefacts des runs 652, 663, 669 et 674, 0.4.1200, 0.4.1201, 0.4.1203 et 0.4.1204,
+  ont été effacés par les runs suivants ; la 0.4.1202 n'a pas eu de run à elle, § 6.)
 - L'étape « Delete old artifacts » de chaque run de la CI, toutes branches, efface les artefacts `toolmap-debug-apk`,
-  `reports` et `emulator-check` des autres runs du dépôt (seul le dernier reste, `docs/specs/release.md` § 1) : le run
-  653 de la couverture, en cours quand ce rapport est écrit, effacera celui du run 652 en arrivant à cette étape. Le
-  télécharger tout de suite ; sinon, le repli du point suivant. Il en va de même de celui du run 674 au prochain run
-  d'une autre branche.
+  `reports` et `emulator-check` des autres runs du dépôt (seul le dernier reste, `docs/specs/release.md` § 1) : celui
+  du run 684 sera effacé au prochain run d'une autre branche. Le télécharger tout de suite ; sinon, le repli du point
+  suivant.
 - Le repli de `tools/emulator/branch-check.sh` (compiler la branche dans un `git worktree` du poste) bute sur le
   fichier au nom invalide sous Windows du § 5.1, tant qu'il est dans la branche des photos des waypoints.
 - La prochaine version publique devra porter un numéro plus haut que la version d'essai installée pour être proposée
@@ -830,4 +829,27 @@ Version 0.4.1205 (panneaux au-dessus de la barre, « La carte suit » montré, �
   natif inchangé) ; aucun échec ; lint vert ; APK `ToolMap-debug-0.4.1205.apk`.
 - `CI=true ./gradlew help` : vert.
 
-Code prêt pour l'essai : version 0.4.1204, commit 2211fa7a, run « CI » n° 674 vert (contrôle sur émulateur compris).
+Version 0.4.1205 sur GitHub :
+
+- Commit `e9bfd7e9` (0.4.1205) poussé sur `claude/determined-bell-eysbyw` ; run « CI » n° 684 (49386209133) **vert** :
+  style, lint, tests, APK de debug et de release signés « CN=ToolMap, OU=JRRocks », puis contrôle sur émulateur (API
+  34, `tools/emulator/smoke.sh`) de l'APK de release puis de debug : démarrés devant, sans plantage ni ANR, moteur natif
+  aux commandes (`abi=4`, x86_64) ; textes à l'écran : carte, barre du bas, accueil du tuto guidé (« Bienvenue dans
+  ToolMap »), écrans du partage, feuille « Position reçue » ; moteur mesuré contre le code Kotlin ; marques de « Soleil
+  et vue » sur la carte ; « OK: 101 screens of the « Opération » mode » ; « OK: 17 screens of the barometer taken in
+  barometer/, the alert checked (0 warnings) ». Aucune release publiée (« publish: skipped », `.conception-privee`).
+  Les cinq panneaux de la carte ne s'ouvrent pas dans ce contrôle : leur essai à l'écran, avec un panneau des menus
+  ouvert puis refermé par-dessus, revient à `branch-check.sh` (journal, prochaine étape de la 0.4.1205).
+
+Après la 0.4.1205, documents seuls (§ 3.13 ; commit `93702776`, `[skip ci]`, sans run) :
+
+- rendus par des tests provisoires (Robolectric, `:app:testDebugUnitTest` avec `-Ptoolmap.renders=…`, 411 × 914 dp) :
+  la bande d'écran de « Traces et waypoints » et ses variantes A, B, C (thèmes clair et sombre, textes × 1, × 1,3 et
+  × 2), les cinq panneaux de la carte ouverts puis réduits et les bandes des douze panneaux (clair × 1, sombre × 1,3) ;
+  tests retirés ensuite, aucun fichier de code ni de ressource changé ;
+- comparaisons au pixel : la copie de la bande d'écran est identique à la vraie dans les huit rendus « actuel » ; A et
+  B sont identiques à la bande actuelle à × 1, en clair et en sombre ; une bande redessinée par `PanelBand` sans ⌄ est
+  identique à celle du vrai panneau hors de l'anticrénelage des coins ; images sans métadonnées ;
+- `CI=true ./gradlew help` : vert (la version reste 0.4.1205).
+
+Code prêt pour l'essai : version 0.4.1205, commit e9bfd7e9, run « CI » n° 684 vert (contrôle sur émulateur compris).
