@@ -18,9 +18,11 @@ const NAMES = {
   s23: "23-pentes30-actuel", s24: "24-pentes30-soleil-A", s25: "25-pentes30-soleil-B",
   s26: "26-zone-replie-actuel", s27: "27-zone-depliee-actuel", s28: "28-zone-deux-lignes", s29: "29-zone-une-ligne",
   s30: "30-zone-replie-altitudes", s31: "31-zone-replie-sans-mention", s32: "32-zone-replie-noms-coupes",
+  s33: "33-repere-actuel", s34: "34-repere-A-epingle", s35: "35-repere-A-carte-deplacee", s36: "36-repere-B-soleil",
+  s37: "37-repere-C-croix",
 };
 // Screens over the capture of the app (question 9) in JPEG: a photograph of a map weighs 2 to 3 MB in PNG.
-const JPEG = new Set(["s16", "s17", "s18", "s19", "s20", "s21", "s22", "s23", "s24", "s25"]);
+const JPEG = new Set(["s33", "s34", "s35", "s36", "s37", "s16", "s17", "s18", "s19", "s20", "s21", "s22", "s23", "s24", "s25"]);
 
 (async () => {
   const dir = path.resolve(process.argv[2]);

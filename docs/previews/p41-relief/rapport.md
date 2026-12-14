@@ -1554,3 +1554,48 @@ sujets hors de la liste fermée, donc l'émoji de ce qui change, tous d'Emoji 1.
 
 La section « Ombre du soleil » de la légende (aperçu `15-legende` des couches) n'est pas codée ici : la version d'essai
 la code là où la légende et l'ombre se rejoignent.
+
+## 34. Repère au sol du point étudié : état actuel et variantes (2026-12-14)
+
+Demande de l'utilisateur (2026-12-14, onglet Soleil de la version d'essai) : « Je peux bouger depuis ce menu, c'est
+bien mais je perd mon point d'intérêt. Laisse un marqueurs au sol pour que je garde mon point d'intérêt en tête ».
+Aperçus seulement : aucun code avant son accord.
+
+**Le point de chaque onglet aujourd'hui** (code de 9320541) :
+
+| Onglet | Le point | Ce qui le marque sur la carte |
+|---|---|---|
+| Soleil | L'ombre et la position du soleil sont celles du **point d'ouverture** (le centre de la carte quand on choisit « Soleil et vue d'ici », ou le waypoint) ; la fiche, elle, est celle du **dernier point touché** (au départ, le point d'ouverture). | L'**épingle rouge**, seulement **tant que la fiche est ouverte**. Fiche fermée (pour voir l'ombre et l'heure, la capture de l'utilisateur), **rien** : c'est le défaut signalé. |
+| Vue | Le **point d'ouverture**, jamais un point touché. | L'**œil** et le **cercle du rayon** en pointillés, tant que l'onglet est ouvert. |
+| Ligne de vue | **A** = le point d'ouverture ; **B** = le centre de la carte quand on touche « Viser B ici » ; « ⇄ » les échange. | **A** et **B**, le trait sarcelle puis rouge après l'obstacle, et l'obstacle. |
+
+Ce n'est jamais la position GPS. Tous ces repères sont posés au sol : ils restent à leur place quand on déplace la carte,
+et ils disparaissent quand on ferme le panneau.
+
+**Variantes** (onglet Soleil, fiche fermée, sur OpenStreetMap avec l'ombre ; le point est le centre de Chamonix, pas
+une position réelle) :
+
+| Aperçu | Variante |
+|---|---|
+| `img/33-repere-actuel.jpg` | Aujourd'hui : rien ne marque le point une fois la fiche fermée. |
+| `img/34-repere-A-epingle.jpg`, `img/35-repere-A-carte-deplacee.jpg` | **A, recommandée : l'épingle rouge reste au sol.** C'est le même signe que la fiche, donc rien de nouveau à apprendre : l'épingle désigne toujours le point dont la fiche donne les heures. |
+| `img/36-repere-B-soleil.jpg` | **B : un petit soleil posé au sol**, disque bleu nuit avec un soleil blanc de 30 dp, de la même famille que l'œil, A et B. |
+| `img/37-repere-C-croix.jpg` | **C : une croix fine** bleu nuit de 24 dp. C'est elle qui cache le moins l'ombre autour du point, mais elle se confond avec la croix du centre de la carte. |
+
+**Comportement, le même pour les trois variantes :**
+
+- **Apparition** : à l'ouverture de l'outil, sur le point d'ouverture ; puis sur chaque point touché dans l'onglet
+  Soleil.
+- **Fiche fermée ou carte déplacée** : le repère reste au sol, sur son point (aperçu 35). Il ne suit pas le centre de
+  l'écran.
+- **Déplacement** : toucher ailleurs dans l'onglet Soleil le déplace et ouvre la fiche de ce nouveau point, comme
+  aujourd'hui.
+- **Onglets Vue et Ligne de vue** : il s'efface, puisque l'œil et A marquent déjà leur point. Il revient au retour sur
+  l'onglet Soleil.
+- **Disparition** : à la fermeture du panneau (×).
+
+**Point lié, à trancher en même temps** : un point touché dans l'onglet Soleil ne change aujourd'hui ni l'œil de Vue ni A
+de Ligne de vue, qui restent au point d'ouverture. Je recommande de les garder ainsi : l'ombre de l'onglet Soleil reste
+calculée pour le point d'ouverture. Faire suivre le point touché partout est l'autre choix possible.
+
+Question pour l'utilisateur : quel repère au sol pour le point étudié de l'onglet Soleil : A l'épingle rouge qui reste (recommandée), B un petit soleil au sol, ou C une croix fine ? Et un point touché dans l'onglet Soleil doit-il aussi devenir le point de Vue et de Ligne de vue (aujourd'hui non) ?
