@@ -31,5 +31,6 @@ for _ in $(seq 1 90); do
 done
 adb logcat -d -s ToolMapRelief:I > "$out/relief/logcat.txt" || true
 echo "Marks of « Soleil et vue » on the map (layers, and features drawn by MapLibre):"
+echo "  OpenGL of the emulator: $(adb shell dumpsys SurfaceFlinger 2>/dev/null | grep -m1 -i 'GLES' | tr -d '\r')"
 grep -oE 'ToolMapRelief *: .*' "$out/relief/logcat.txt" | sed -E 's/^ToolMapRelief *: /  /' | cut -c1-2000
 exit 0

@@ -9,6 +9,7 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import androidx.core.graphics.createBitmap
 import fr.toolmap.core.geo.ZoomMapping
+import fr.toolmap.data.text.GlyphInterceptor
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.BackgroundLayer
@@ -17,6 +18,7 @@ import org.maplibre.android.style.layers.Layer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
+import org.maplibre.android.style.layers.PropertyValue
 import org.maplibre.android.style.layers.RasterLayer
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.layers.TransitionOptions
@@ -186,10 +188,10 @@ object ReliefLayers {
     val PROBES =
         linkedMapOf(
             "circle-layer" to 0xFF00FF,
-            "icon-top" to 0x00FFFF,
-            "icon-below" to 0xFFFF00,
-            "dashed-top" to 0xFF8000,
-            "dashed-below" to 0x00FF00,
+            "icon" to 0x00FFFF,
+            "icon-sdf" to 0xFFFF00,
+            "text" to 0xFF8000,
+            "dashed" to 0x00FF00,
         )
 
     fun probes(
@@ -205,47 +207,65 @@ object ReliefLayers {
 
         fun hex(name: String) = "#%06X".format(PROBES.getValue(name))
 
-        fun image(name: String): String {
+        fun image(
+            name: String,
+            sdf: Boolean,
+        ): String {
             val id = "tm-relief-probe-$name"
-            style.addImage(id, createBitmap(16, 16).apply { eraseColor(0xFF000000.toInt() or PROBES.getValue(name)) })
+            val colour = if (sdf) 0xFFFFFF else PROBES.getValue(name)
+            style.addImage(id, createBitmap(16, 16).apply { eraseColor(0xFF000000.toInt() or colour) }, sdf)
             return id
         }
-        // Under the tracks, the lowest layer of the app over the maps: a place where icons and dashes are known to work.
-        val low = TrackOverlay.CASING_LAYER.takeIf { style.getLayer(it) != null }
 
-        fun add(
-            layer: Layer,
-            below: Boolean,
-        ) = if (below && low != null) style.addLayerBelow(layer, low) else style.addLayer(layer)
-        add(
+        fun symbol(
+            name: String,
+            vararg properties: PropertyValue<*>,
+        ) = SymbolLayer("tm-relief-probe-$name", MARKS_SOURCE)
+            .withProperties(
+                PropertyFactory.iconAllowOverlap(true),
+                PropertyFactory.iconIgnorePlacement(true),
+                PropertyFactory.textAllowOverlap(true),
+                PropertyFactory.textIgnorePlacement(true),
+                *properties,
+            ).withFilter(hasImg)
+        style.addLayer(
             CircleLayer("tm-relief-probe-circle-layer", MARKS_SOURCE)
                 .withProperties(PropertyFactory.circleRadius(6f), PropertyFactory.circleColor(hex("circle-layer")))
                 .withFilter(hasImg),
-            below = false,
         )
-        for ((name, below, dx) in listOf(Triple("icon-top", false, -20f), Triple("icon-below", true, 20f))) {
-            add(
-                SymbolLayer("tm-relief-probe-$name", MARKS_SOURCE)
-                    .withProperties(
-                        PropertyFactory.iconImage(image(name)),
-                        PropertyFactory.iconAllowOverlap(true),
-                        PropertyFactory.iconIgnorePlacement(true),
-                        PropertyFactory.iconOffset(arrayOf(dx, 0f)),
-                    ).withFilter(hasImg),
-                below,
-            )
-        }
-        for ((name, below, offset) in listOf(Triple("dashed-top", false, -6f), Triple("dashed-below", true, 6f))) {
-            add(
-                LineLayer("tm-relief-probe-$name", RADIUS_SOURCE).withProperties(
-                    PropertyFactory.lineColor(hex(name)),
-                    PropertyFactory.lineWidth(4f),
-                    PropertyFactory.lineOffset(offset),
-                    PropertyFactory.lineDasharray(arrayOf(3f, 2f)),
-                ),
-                below,
-            )
-        }
+        style.addLayer(
+            symbol(
+                "icon",
+                PropertyFactory.iconImage(image("icon", false)),
+                PropertyFactory.iconOffset(arrayOf(-20f, 0f)),
+            ),
+        )
+        style.addLayer(
+            symbol(
+                "icon-sdf",
+                PropertyFactory.iconImage(image("icon-sdf", true)),
+                PropertyFactory.iconColor(hex("icon-sdf")),
+                PropertyFactory.iconOffset(arrayOf(20f, 0f)),
+            ),
+        )
+        style.addLayer(
+            symbol(
+                "text",
+                PropertyFactory.textField("WWW"),
+                PropertyFactory.textFont(arrayOf(GlyphInterceptor.FONT)),
+                PropertyFactory.textSize(24f),
+                PropertyFactory.textColor(hex("text")),
+                PropertyFactory.textOffset(arrayOf(0f, 2f)),
+            ),
+        )
+        style.addLayer(
+            LineLayer("tm-relief-probe-dashed", RADIUS_SOURCE).withProperties(
+                PropertyFactory.lineColor(hex("dashed")),
+                PropertyFactory.lineWidth(4f),
+                PropertyFactory.lineOffset(-6f),
+                PropertyFactory.lineDasharray(arrayOf(3f, 2f)),
+            ),
+        )
     }
 
     /** Testing tools only (`ReliefMarksCheck`): no fading in of the symbols, to see whether a fade never ends. */
