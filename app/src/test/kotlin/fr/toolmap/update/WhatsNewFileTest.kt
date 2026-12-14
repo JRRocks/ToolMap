@@ -113,4 +113,6 @@ internal val ANDROID_8_EMOJIS =
         "📡",
         "✅",
         "⏸️",
+        "⛅", // E0.6, the barometer (checked in emoji-test.txt 15.1 on 2026-12-14)
+        "🌙", // E0.6, the red night mode (same check)
     )
