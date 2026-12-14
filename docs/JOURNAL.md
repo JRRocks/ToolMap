@@ -20,6 +20,17 @@
 
 ---
 
+## 2026-12-14 — Session P41 « sans réseau » (code, suite 11) — [P41.10.5] Halo plus fin autour des repères numérotés
+- **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
+- **Objectif** : essai de `bb055b8` (0.4.817) par la session maître en `-gpu host` : tout conforme ; détail : le halo des repères numérotés est plus large que sur `a4-4a`.
+- **Copies** : suite de l'entrée précédente (0.4.817 poussée, CI verte).
+- **Agent** : Claude (session cloud de codage).
+- **Réalisé** : halo des repères numérotés ramené à 21 dp (3 dp hors de l'anneau blanc, comme la légère lueur de `a4-4a`) ; celui d'une position seule reste à 24 dp (`a4-3a`). L'interrupteur « Alerte au groupe aussi par SMS » sans contact coché : voulu (spec § 3.4), la ligne « Choisissez au moins un contact » s'écrit sous lui (`img/n12-8-sans-contact.png`).
+- **Décisions (ADR)** : aucune nouvelle.
+- **Tests / vérifications** : `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert avant le push.
+- **Problèmes / dette technique** : aucun nouveau.
+- **Prochaine étape recommandée** : essai du modem de l'émulateur pour P41.9.5 ; P41.11.2 et suivantes attendent les radios.
+
 ## 2026-12-14 — Session P41 « sans réseau » (code, suite 10) — [P41.10.5] Repères numérotés : retour à la couche d'images de la carte
 - **Branche / commit** : `claude/sleepy-edison-ss1iyy` ; `.conception-privee` gardé (ADR-124). Commit de cette entrée.
 - **Objectif** : la session maître a trouvé la cause des symboles absents : le rendu logiciel de l'émulateur (`-gpu swiftshader_indirect`), où l'APK public 0.4.292 perd aussi ses pictogrammes et ses noms ; en `-gpu host`, tout s'affiche. Elle laisse choisir entre les repères dessinés par Compose (`5242cca`) et la couche de symboles.

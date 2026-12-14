@@ -40,6 +40,7 @@ object ReceivedLayers {
     private const val EMPTY = """{"type":"FeatureCollection","features":[]}"""
     private const val TEAL = "#168f8b"
     private const val HALO_RADIUS = 24f
+    private const val NUMBERED_HALO_RADIUS = 21f
     private const val HALO_OPACITY = 0.35f
     private const val DISC_RADIUS = 13f
     private const val NUMBERED_RADIUS = 15f
@@ -61,9 +62,16 @@ object ReceivedLayers {
             ),
         )
         val numbered = Expression.neq(Expression.get("n"), Expression.literal(""))
+        // A wide halo around a single position (a4-3a), a thin glow just outside the ring of a numbered one (a4-4a).
         style.addLayer(
             CircleLayer(HALO_LAYER, SOURCE).withProperties(
-                PropertyFactory.circleRadius(HALO_RADIUS),
+                PropertyFactory.circleRadius(
+                    Expression.switchCase(
+                        numbered,
+                        Expression.literal(NUMBERED_HALO_RADIUS),
+                        Expression.literal(HALO_RADIUS),
+                    ),
+                ),
                 PropertyFactory.circleColor("#ffffff"),
                 PropertyFactory.circleOpacity(HALO_OPACITY),
             ),
