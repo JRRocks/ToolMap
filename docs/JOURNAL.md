@@ -20,6 +20,21 @@
 
 ---
 
+## 2026-12-14 — Session 129 (suite) — [P41.14] Bouton « Garder la direction » par le thème
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : faire passer les boutons pleins des photos par les boutons du thème, que le mode nuit rouge reconnaît.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - `PillButton` ajouté à `fr.toolmap.ui.theme` (même texte que dans la version d'essai) ; « Garder la direction » l'utilise au lieu du `Button` de Material.
+  - Les autres boutons pleins de P41.14 et P41.15 passaient déjà par le thème.
+- **Aperçus validés** : sans objet (rien ne change à l'écran).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : réunion avec la version d'essai par le Master.
+
+---
+
 ## 2026-12-14 — Session 129 (suite) — [P41.14] Écrans des photos vérifiés en thème sombre
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : rendre lisibles en thème sombre, avec une grande police, les écrans des photos et de la bibliothèque.

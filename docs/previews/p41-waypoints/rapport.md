@@ -1858,3 +1858,18 @@ Chaque écran de ce chantier est rendu de nuit à une échelle de police de 1,3 
   touché ici (la mise en page commune change dans la version d'essai).
 
 Code prêt pour l'essai : thème sombre et police à 1,3 des écrans de P41.14 et P41.15 (f4be421, CI 49382388281 verte)
+
+### Boutons pleins par le thème (2026-12-14, demande de la session maître)
+
+Relevé de la version d'essai (son rapport, § 5, point 7) : la garde du mode nuit rouge refuse le `Button` de Material.
+Seul bouton plein de ce chantier qui l'appelait encore : « Garder la direction » (« Direction de la photo »). Il passe
+par `PillButton` de `fr.toolmap.ui.theme`, ajouté ici à `Controls.kt` avec le même texte que dans la version d'essai
+(forme de pilule de Material, sans changement à l'écran). Les autres boutons pleins de P41.14 et P41.15 (« Effacer la
+zone », « Aller vers ce point », « Voir sur la carte », « Enregistrer », « Nouveau », « Créer une sauvegarde… »)
+passaient déjà par les boutons du thème. Tout nouveau bouton plein de ce chantier passera par eux.
+
+Restent sur Material, non pleins : le bouton à contour de la visionneuse (« Ouvrir dans la galerie »,
+`OutlinedButton` à forme de pilule, sur fond noir) et le bouton texte de la section photo du groupe. La progression
+« Effacement… » est une boîte dessinée (couleurs `secondaryContainer` et `primary` du thème), pas un `Button`.
+
+Code prêt pour l'essai : boutons pleins par le thème (<commit>)

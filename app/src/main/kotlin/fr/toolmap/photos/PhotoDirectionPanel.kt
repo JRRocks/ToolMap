@@ -18,7 +18,6 @@ import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +43,7 @@ import fr.toolmap.core.track.WaypointPhoto
 import fr.toolmap.map.MenuIcons
 import fr.toolmap.map.PanelBand
 import fr.toolmap.ui.LocalFormats
+import fr.toolmap.ui.theme.PillButton
 import fr.toolmap.ui.theme.toolMap
 
 /** Where the bearing of « Direction de la photo » comes from (§ 5, preview `02-direction-etats.png`). */
@@ -116,7 +116,7 @@ fun PhotoDirectionPanel(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
             )
-            Button(
+            PillButton(
                 onClick = onKeep,
                 enabled = bearingDeg != null,
                 modifier =

@@ -61,6 +61,21 @@ fun Button(
     content,
 )
 
+/** Material's filled button with its pill shape (the tutorial's bubble, « Opération »), red-night aware as [Button]. */
+@Composable
+fun PillButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    shape: Shape = ButtonDefaults.shape,
+    colors: ButtonColors = ButtonDefaults.buttonColors(),
+    elevation: ButtonElevation? = ButtonDefaults.buttonElevation(),
+    border: BorderStroke? = null,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    interactionSource: MutableInteractionSource? = null,
+    content: @Composable RowScope.() -> Unit,
+) = Button(onClick, modifier, enabled, shape, colors, elevation, border, contentPadding, interactionSource, content)
+
 /** The secondary button: a 1.5 dp outline in the primary colour. */
 @Composable
 fun OutlinedButton(
