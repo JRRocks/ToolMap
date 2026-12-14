@@ -1,5 +1,6 @@
 package fr.toolmap.datalayers
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -213,9 +215,17 @@ private fun OperatorChoice(
             modifier = Modifier.height(OPERATOR_HEIGHT),
             shape = RoundedCornerShape(8.dp),
             contentPadding = PaddingValues(start = 10.dp, end = 4.dp, top = 0.dp, bottom = 0.dp),
+            // Black text in semi-bold and a sharp edge (aperçu 04-reseau-affiche).
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurfaceVariant),
         ) {
             Icon(DataLayerIcons.SimCard, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(operatorLabel(shown, sim), modifier = Modifier.padding(horizontal = 8.dp))
+            Text(
+                operatorLabel(shown, sim),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(horizontal = 8.dp),
+            )
             Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {

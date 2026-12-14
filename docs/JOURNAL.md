@@ -20,6 +20,21 @@
 
 ---
 
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] Bouton de l'opérateur comme dans l'aperçu
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `d83baf39`. Commit de cette entrée.
+- **Objectif** : le détail relevé par la session maître à l'essai de `c4014b05` (0.4.528).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : le bouton de l'opérateur du panneau « Réseau affiché » suit l'aperçu 04-reseau-affiche : libellé noir
+  en demi-gras (il était gris et en graisse normale) et bord net (il était très clair).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `NetworkSettingsPanelTest` ; rendu `img/code-04-reseau-affiche.png` refait ;
+  `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : P41.12.6, calcul d'une zone, encarts « Calculer ici » et « Télécharger ».
+
+---
+
 ## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] Antennes sur la carte à partir du zoom 13 et leur fiche
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `aa431881`. Commit de cette entrée.
 - **Objectif** : les antennes du calque « Réseau mobile » (spec § 4.7, aperçu 06-fiche-antenne).
