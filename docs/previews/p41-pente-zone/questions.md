@@ -508,3 +508,28 @@ Les trois choix :
   trait brun de la barre, qu'il nomme (sans dépasser le panneau). Le lien entre le chiffre et le trait reste visible.
 - **C. Le centre sous la valeur, à gauche** : sous la pastille « toutes », comme « centre SO » sous la pastille de
   l'orientation. La ligne grandit vers le haut ; à × 2, le centre y passe sur deux lignes.
+
+## Questions 33 et 34, après l'essai de la version d'essai 0.4.1205 (2026-12-14)
+
+**33. « Saison du calque » sur un écran de 320 dp : garder la fenêtre d'un bord à l'autre ?** Image
+`rendus/65-saison-320-marges.png`. Sur un écran de 411 dp, la fenêtre fait 320 dp, avec une marge de 45 dp de chaque côté,
+comme dans l'aperçu validé `14-saison`. C'est Android qui choisit ces 320 dp, pour toute fenêtre de l'application dont le
+contenu prend toute la largeur. Sur un écran de 320 dp, la même règle donne une fenêtre d'un bord à l'autre, comme pour
+les autres fenêtres de valeurs de l'application (« Zoom du calque », « Altitude », « Pente »). L'aperçu ne dessinait pas
+d'écran de 320 dp.
+
+- **A. Ainsi** (recommandé) : comme les autres fenêtres de valeurs ; les puces tiennent sur deux rangées.
+- **B. Des marges de 16 dp** : la fenêtre fait 288 dp ; « Toute l'année » passe sur une troisième rangée, et « 30 avr. »
+  perd son point, faute de place dans le champ. Pour être cohérente, la règle irait aussi aux autres fenêtres de valeurs,
+  dont le code est commun à toute l'application.
+
+**34. La pastille de valeur (« toutes », « dès 13 », « dès 35° ») : quelle couleur en thème clair ?** Image
+`rendus/65-pastilles-contraste.png`. Aujourd'hui, son texte, son crayon et son contour sont du turquoise du thème
+(#14918C) : 3,85:1 sur blanc, sous le minimum de 4,5:1 pour un texte (WCAG AA). Déjà ainsi dans la 0.4.292. Le thème a un
+turquoise foncé, celui du texte d'une puce choisie (« Hiver ») : #0B5B57, 7,9:1. La pastille est commune à l'application
+(aussi dans « Partage » et dans l'opacité et les couleurs des calques de « Cartes et calques ») : le choix vaut pour toutes. En thème sombre, rien ne change.
+
+- **A. Ainsi** : tout en turquoise #14918C.
+- **B. Texte et crayon en #0B5B57, contour turquoise** (recommandé) : le texte se lit à 7,9:1 ; le contour garde la
+  couleur de l'application (3,85:1, au-dessus des 3:1 d'un contour).
+- **C. Tout en #0B5B57** : texte, crayon et contour foncés ; la pastille se distingue moins du reste du panneau.

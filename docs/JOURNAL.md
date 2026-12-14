@@ -20,6 +20,21 @@
 
 ---
 
+## 2026-12-14 — Session de codage P41 pente — [P41.2.4] Essai de la version d'essai 0.4.1205 : deux choix dessinés (fenêtre de la saison à 320 dp, couleur de la pastille de valeur)
+- **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
+- **Objectif** : répondre aux deux remarques de la session principale sur la 0.4.1205.
+- **Agent** : Claude (session cloud de codage de P41.1 et P41.2).
+- **Réalisé** :
+  - « Saison du calque » d'un bord à l'autre sur un écran de 320 dp : ce n'est pas un écart à l'aperçu (320 dp et 45 dp de marge sur 411 dp, choisis par Android, comme les autres fenêtres de valeurs) ; avec ou sans marges, dessiné, question « Pente 33 ».
+  - Pastille de valeur à 3,85:1 en thème clair : le turquoise foncé du thème (#0B5B57, 7,9:1) l'atteint ; avant et après dessinés, question « Pente 34 ».
+  - Rien de codé : deux prototypes de rendu, non commités.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : rendus `rendus/65-saison-320-marges.png` et `rendus/65-pastilles-contraste.png` ; contrastes WCAG calculés sur les couleurs du thème ; `./gradlew check assembleDebug` : rapport § 65.
+- **Problèmes / dette technique** : aucune nouvelle.
+- **Prochaine étape recommandée** : coder les réponses aux questions « Pente 32 » à « Pente 34 ».
+
+---
+
 ## 2026-12-14 — Session de codage P41 pente — [P41.2.4, P41.1.3] Champs « Du » et « Au » de la saison à la taille de l'aperçu ; repères sous les barres à choisir
 - **Branche / commit** : `claude/modest-albattani-z1ltvt` (`.conception-privee` présent : rien n'est publié), commit de cette entrée.
 - **Objectif** : corriger les deux défauts de la branche relevés par la version d'essai (rapport de `claude/determined-bell-eysbyw`, § 5, points 8 et 10), demande de la session principale.

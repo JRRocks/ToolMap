@@ -2959,3 +2959,33 @@ l'essai de 0.4.434 et des versions d'essai 0.4.1201 et 0.4.1204 (champs « Du »
 Question pour l'utilisateur : « Pente 32 », où va « centre 1854 m » sous les barres quand les trois repères ne tiennent
 pas sur une ligne (A au milieu, B sous le repère brun, recommandé, ou C sous la valeur) ; images
 `rendus/64-reperes-411.png` et `rendus/64-reperes-etroits.png`, questions.md, question 32.
+
+## 65. 2026-12-14 : essai de la version d'essai 0.4.1205 (session principale)
+
+L'essai sur l'émulateur ne trouve pas de défaut nouveau dans les écrans de cette branche. Deux remarques :
+
+**« Saison du calque » d'un bord à l'autre sur un écran de 320 dp** (question 33). Ce n'est pas un écart à l'aperçu.
+L'aperçu `14-saison` est dessiné sur un écran de 411 dp : une fenêtre de 320 dp, 45 dp de marge de chaque côté. Le code
+donne la même chose. Ces 320 dp viennent d'Android, qui donne d'abord 320 dp à une fenêtre dont le contenu prend toute
+la largeur ; sur un écran de 320 dp, cela fait une fenêtre sans marge. Les autres fenêtres de valeurs de l'application
+(« Zoom du calque », « Altitude », « Pente », code commun) font de même : leurs deux champs prennent toute la largeur.
+Une marge serait donc un choix nouveau, dessiné et non codé (`rendus/65-saison-320-marges.png`, rendu par le code avec
+un prototype non commité). Avec 16 dp de marge, « Toute l'année » passe sur une troisième rangée et « 30 avr. » perd
+son point. Je recommande de garder la fenêtre ainsi.
+
+**Pastille de valeur à 3,85:1 en thème clair** (question 34). La pastille (`ValuePill`, code commun : conditions
+d'affichage, « Partage », opacité et couleurs des calques) est en turquoise #14918C. Le thème a un turquoise foncé qui atteint
+4,5:1 : #0B5B57 (7,9:1), le texte d'une puce choisie. Avant et après rendus par le code (prototype non commité) :
+`rendus/65-pastilles-contraste.png`. Je recommande B : texte et crayon foncés, contour turquoise. En thème sombre, le
+turquoise clair (#5CC9C2) se lit déjà bien sur le panneau : rien n'y change.
+
+**Rien de codé** dans cette section : deux choix pour la prochaine page. Les repères sous les barres (question 32)
+attendent toujours leur réponse.
+
+Code prêt pour l'essai : P41.1.1 à P41.1.8, P41.2.1 à P41.2.4, réponses « Pente 22 » à « Pente 31 », retours de
+l'essai de 0.4.434 et des versions d'essai 0.4.1201 et 0.4.1204 (champs « Du » et « Au »), thème sombre et texte à 1,3.
+
+Question pour l'utilisateur : « Pente 32 » (où va « centre 1854 m » sous les barres quand les trois repères ne tiennent
+pas sur une ligne), « Pente 33 » (« Saison du calque » sur un écran de 320 dp) et « Pente 34 » (couleur de la pastille de
+valeur en thème clair) ; images `rendus/64-reperes-411.png`, `rendus/64-reperes-etroits.png`,
+`rendus/65-saison-320-marges.png` et `rendus/65-pastilles-contraste.png`, questions.md, questions 32 à 34.
