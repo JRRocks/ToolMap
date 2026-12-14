@@ -11,7 +11,10 @@ des sélecteurs de date et d'heure, et sa garde étendue), qui remplace l'envelo
 0.4.1204 réunit, à la demande de la session maître (« Refais la version d'essai »), les corrections vertes de la pente
 (`fd589a10`) et de la couverture (`70d48916`) et le rapport de l'interface (`a503e10a`), avec les premières
 « Nouveautés » des sessions (§ 3.11). La 0.4.1205 pose au-dessus de la barre des quatre menus les panneaux de la
-carte qui s'ouvraient dessous, à la demande de l'utilisateur (§ 3.12).
+carte qui s'ouvraient dessous, à la demande de l'utilisateur (§ 3.12). Après elle, deux cas sont seulement dessinés,
+sans code ni version nouvelle (§ 3.13) : l'en-tête de « Traces et waypoints » au texte × 1,3 (question 8), et le geste
+qui réduit les panneaux sans les fermer (question 9). Les réponses de l'utilisateur aux questions 1 à 4 sont notées au
+§ 4 : la version d'essai les suivait déjà.
 
 ## 1. Ce que contient la version 0.4.1200
 
@@ -394,9 +397,109 @@ par `aboveBarPanel`. Essai à rebours sur le `MapScreen.kt` de la 0.4.1204 : 3 t
 après, et les cinq panneaux dans le thème sombre au texte × 1,3 ; il mesure que la barre reste en bas et que le
 panneau finit au-dessus d'elle (12 dp d'écart).
 
+### 3.13 Montrés, pas codés : l'en-tête de « Traces et waypoints », réduire les panneaux (2026-12-14)
+
+Deux demandes de la session maître après la 0.4.1205 ; aucun code, aucune version nouvelle. Les rendus sont faits par
+le code de l'application (Robolectric, téléphone de 411 × 914 dp), avec des tests provisoires retirés ensuite.
+
+**L'en-tête de « Traces et waypoints » au texte × 1,3.** Relevé par la session des photos des waypoints : le
+sous-titre des nombres se coupe par « … » quand la liste est longue. Il est fait par la bande commune des écrans
+(`ui/TopBar.kt`, `ToolMapTopBar` : une ligne, coupée par « … ») avec les nombres de la bibliothèque
+(`map/TracksMenu.kt`, `libraryCounts`), appelés par `tracks/TracksScreen.kt` : rien ne vient d'une branche P41, c'est
+déjà ainsi dans la 0.4.292 publique. Rendus de la vraie bande, thème sombre :
+
+- à × 1, tout tient sur une ligne, même « 24 traces · 12 itinéraires · 156 waypoints » ;
+- à × 1,3, même l'exemple de l'aperçu validé (`docs/previews/design-04-traces.html`, P29.4 : « 3 traces · 1 itinéraire
+  · 5 waypoints ») se coupe (« … 5 waypoin… ») : la liste n'a pas besoin d'être longue. L'aperçu est dessiné à × 1 ;
+  y revenir ne suffit pas, il faut choisir (question 8).
+
+Les variantes sont dessinées par une copie de la bande, identique au pixel près à la vraie dans les huit rendus
+« actuel ». A et B sont identiques à la bande actuelle à × 1, en clair comme en sombre, quand tout tient sur une ligne.
+Images : `img/traces-sous-titre-130-sombre.png`, et au plus grand texte d'Android `img/traces-sous-titre-200-sombre.png`.
+
+Autour, deux constats :
+
+- le menu « Traces » montre les mêmes nombres sous « Explorer » (`MenuRow`) : ils y passent déjà à la ligne, rien
+  n'est coupé ;
+- au texte × 2, le titre « Traces et waypoints » se coupe aussi (« Traces et way… »), aujourd'hui comme dans les trois
+  variantes.
+
+**Réduire les panneaux sans les fermer (réponse Soleil 16 a, « tous les panneaux »).** La session maître transmet
+le choix de l'utilisateur pour « Soleil et vue » (Soleil 15 a, aperçu 42 A de la session du relief,
+`docs/previews/p41-relief/img/42-reduire-panneau.png` sur `claude/loving-wright-hqyz7u`). Le geste : un chevron à côté
+du × replie le panneau sur sa bande de titre, qui dit l'état utile ; toucher la bande le rouvre ; tout reste dessiné
+sur la carte. Ce geste vaut pour tous les panneaux qui laissent voir la carte. Le texte qu'il a validé : « La session de
+la version d'essai l'ajoute à la mise en page commune et vous montre d'abord la liste des panneaux et un aperçu. »
+
+Relevé des panneaux dans la 0.4.1205. Tous ont la même bande, `PanelBand` (`map/PanelParts.kt`) : celle des outils
+passe par `ToolPanel`, celle des cinq panneaux de la carte et des trois du bord bas par leur propre cadre.
+
+| # | Panneau à l'écran | Où il s'ouvre | Branche | Bande ouverte (aujourd'hui) | Bande réduite (proposée) |
+|---|---|---|---|---|---|
+| 1 | « Légende » | au-dessus de la barre | couverture, commune depuis la 0.4.1201 | Légende · 2 calques de données | même texte |
+| 2 | « Réseau affiché » | au-dessus de la barre | couverture | Réseau affiché · Réseau mobile | Réseau affiché · Réseau Free · appels et SMS (le titre de sa section dans la légende) |
+| 3 | « Zones affichées » | au-dessus de la barre | couverture | Zones affichées · Zones de quiétude de la faune | Zones affichées · Zones de quiétude · décembre (idem) |
+| 4 | « Conditions d'affichage » | au-dessus de la barre | 0.4.292 publique, étendu par la pente | Conditions d'affichage · OpenStreetMap | Conditions d'affichage · OpenStreetMap · À partir du zoom 13 · pentes dès 30° · N à E (la ligne « Conditions d'affichage » de la fiche du calque, `conditionsSummary`) |
+| 5 | « Zone du calque » | au-dessus de la barre, ← | pente | ← Zone du calque · OpenStreetMap | ← Zone du calque · OpenStreetMap · France, Suisse (la pastille « Zone », `zoneShort`) |
+| 6 | « Soleil et vue » | outil, au-dessus de la barre | relief | Soleil et vue · Ombre du relief · mar. 8 déc. 2026 | Soleil · 10:30 · Ombre du relief · mar. 8 déc. (aperçu 42 A) |
+| 7 | « Mesure » | outil, au-dessus de la barre | 0.4.292 publique | Mesure · 3 points · 2,83 km | même texte |
+| 8 | Dessin d'une trace ou d'un itinéraire | outil, au-dessus de la barre | 0.4.292 publique | Nouvelle trace (ou son nom) · Points : 5 · 1,20 km ; un itinéraire qui suit les chemins : « Itinéraire » seul, ses chiffres sont dans la pastille en haut de la carte | même texte |
+| 9 | « Imprimer à l'échelle », dernière étape | outil, au-dessus de la barre | 0.4.292 publique | Imprimer à l'échelle | Imprimer à l'échelle · A4 · Paysage · 1:25 000 (les choix de la feuille) |
+| 10 | « Enregistrer une zone » (et « autour du tracé ») | barre cachée, au bord bas | 0.4.292 publique (le relief y ajoute les altitudes, la couverture les zones de quiétude) | Enregistrer une zone, ?, × | Enregistrer une zone · 9,6 Mo · 481 tuiles à télécharger |
+| 11 | « Effacer une zone » | barre cachée, au bord bas | photos des waypoints | Effacer une zone, ?, × | Effacer une zone · 1,0 Mo · 36 tuiles à effacer |
+| 12 | « Direction de la photo » | barre cachée, au bord bas | photos des waypoints | Direction de la photo, ?, × | Direction de la photo · 45° NE · suit la boussole du téléphone |
+
+Non concernés, proposé :
+
+- les menus de la barre (Menu, Guide, Cartes et ses pages, Traces, Croquis, Position) et la fiche du bulletin d'un
+  massif : ils se ferment quand on touche la carte, ne gardent rien sur la carte, et leur bouton les rouvre (question
+  9, choix 3) ;
+- « Imprimer à l'échelle » pendant qu'on place le cadre : déjà une bande, une phrase et deux boutons ;
+- le croquis : sa bande est en haut de l'écran, et sa palette du bas est le crayon même ;
+- les feuilles d'Android (fiche d'un point, d'une antenne, d'une zone de quiétude, feuilles de la sortie, d'une
+  position reçue, « Ajouter une photo »…) : la carte est voilée derrière elles (question 6).
+
+Ce que fait le geste (d'après l'aperçu 42 A) :
+
+- ⌄ s'ajoute à côté du × de chaque bande (entre « ? » et × quand la bande a une aide) ;
+- réduit, le panneau ne garde que sa bande, à sa place (au-dessus de la barre, ou au bord bas quand la barre est
+  cachée). La bande dit l'état utile, sur deux lignes au plus ; « ? » s'efface de la bande réduite et revient avec le
+  panneau ;
+- ⌃, ou un toucher sur la bande, rouvre le panneau tel qu'il était (même onglet, même réglage) ; × le ferme comme
+  aujourd'hui, et un panneau rouvert après × s'ouvre déplié ;
+- tout reste dessiné sur la carte (couche, mesure, tracé, cadre de la zone, ombre, cône de la photo) ; l'attribution et
+  les boutons de droite descendent au-dessus de la bande ;
+- un menu de la barre ouvert pendant ce temps couvre la bande comme il couvre le panneau ; elle revient, réduite, à sa
+  fermeture. Un panneau de la carte ouvert pendant qu'un outil est réduit se pose au-dessus de la bande de l'outil.
+
+La carte regagnée (rendus, de l'ouverture à la bande) : de 217 dp (« Légende ») à 483 dp (« Conditions d'affichage »)
+au texte × 1, de 280 dp à 527 dp en sombre au texte × 1,3.
+
+Images :
+
+- `img/reduire-carte-clair.png` (clair, × 1) et `img/reduire-carte-sombre-130.png` (sombre, × 1,3) : les cinq panneaux
+  de la carte ouverts aujourd'hui, puis réduits, au-dessus de la barre ;
+- `img/reduire-bandes-clair.png` et `img/reduire-bandes-sombre-130.png` : les bandes des douze panneaux, ouvertes avec
+  ⌄ et réduites avec ⌃.
+
+Les panneaux ouverts sont les vrais. Une bande avec ⌄ est redessinée par la même pièce `PanelBand` par-dessus le vrai
+panneau ; sans ⌄, elle lui est identique au pixel près, hors de l'anticrénelage des coins.
+
+Deux constats pour le code à venir :
+
+- avec ⌄, la bande de « Soleil et vue » perd son année au texte × 1,3 (« mar. 8 déc. ») ;
+- `PanelBand` coupe un sous-titre trop long au dernier mot entier, sans « … » : la bande réduite de « Zone du calque »
+  perdait « Suisse » sur une ligne, d'où les deux lignes au plus.
+
+Après la réponse, pas de seconde pièce : fusionner la branche du relief, qui code la bande réduite de « Soleil et vue »
+comme une pièce réutilisable, puis la poser dans la mise en page commune (`ToolPanel`, la place `mapPanelPlace` des
+panneaux de la carte et le cadre des trois panneaux du bord bas) pour les panneaux retenus.
+
 ## 4. Questions pour l'utilisateur
 
-La version d'essai n'attend pas les réponses : elle suit à chaque fois le choix recommandé.
+La version d'essai n'attend pas les réponses aux questions 1 à 6 : elle suit à chaque fois le choix recommandé. Les
+questions 7 à 9 changent un écran qui existe déjà : rien n'en est codé avant la réponse, la version d'essai garde
+l'écran d'aujourd'hui.
 
 **Question 1 : l'en-tête du groupe « Données ouvertes » dans « Cartes disponibles ».** Les calques de données
 (couverture : réseau mobile, zones de quiétude) et les cartes calculées sur le téléphone (pente : risque
@@ -411,6 +514,9 @@ couches, question 20 A de la pente). Mais chaque aperçu écrit son en-tête aut
 Les textes de l'autre choix restent dans `strings.xml` (`am_group_data_credit` des couches, `am_group_open_data` de la
 pente, même titre que `am_group_data`) : inutilisés, lint le signale en avertissement ; à retirer après la réponse.
 
+Réponse de l'utilisateur (2026-12-14) : « a, deux lignes ». La version d'essai le fait déjà ; les deux textes
+inutilisés partiront à la prochaine version d'essai (sans effet visible).
+
 **Question 2 : l'ordre de « Réglages ▸ Alertes ».** Les aperçus du baromètre (`docs/previews/p41-barometre/img/
 12-reglages-alertes.png`) et de la sortie (`docs/previews/p41-sortie/img/09a-reglages-coupee.png`) placent chacun leurs
 lignes juste sous « Écart toléré ».
@@ -418,6 +524,8 @@ lignes juste sous « Écart toléré ».
    puis « Alerte de chute de pression », « Baisse qui déclenche l'alerte », « Mesurer aussi GPS éteint », puis
    « Vibration » et « Son » : les alertes de la sortie restent près de celles du trajet.
 2. Les trois lignes de la pression d'abord, puis « Heure de demi-tour » et « Rentrer avant ».
+
+Réponse de l'utilisateur (2026-12-14) : « a, demi-tour d'abord ». La version d'essai le fait déjà.
 
 **Question 3 : la section du risque d'avalanche dans la légende, sans bulletin valable.** L'aperçu `15-legende` montre
 un bulletin valable ; le bandeau gris a son aperçu (`06-sans-bulletin` de la pente), sa section dans la légende n'en a
@@ -430,6 +538,8 @@ pas.
 2. La section prend pour titre celui du bandeau gris (« Bulletin du 7 déc. expiré »), puis l'entrée grise et la
    dernière ligne : comme le bandeau, sans le nom du calque.
 
+Réponse de l'utilisateur (2026-12-14) : « a, nom du calque ». La version d'essai le fait déjà.
+
 **Question 4 : IGN Pentes « selon le bulletin » dans la légende.** Sa section n'a pas d'aperçu ; la réponse « Pente
 21 » dit « comme le risque ».
 1. (recommandé, dans la version d'essai) Comme le risque : « IGN Pentes · bulletin Mont-Blanc » et « Bulletin », les
@@ -437,6 +547,8 @@ pas.
    valable, pas de section, comme pas de bandeau (la couche garde partout l'opacité de sa fiche).
 2. Sans bulletin valable, la section grise que propose la spec de la pente (§ 5.12 : les quatre classes et « Opacité
    30 % partout : aucun bulletin valable » sur fond gris), à montrer d'abord en aperçu, comme le demande la spec.
+
+Réponse de l'utilisateur (2026-12-14) : « a, comme le risque ». La version d'essai le fait déjà.
 
 **Question 5 : les « Nouveautés » de la version d'essai.** Les sessions ont proposé 31 lignes, toutes au 2026-12-14 ;
 la page n'en montre que quatre par date, et les cinq dernières dates (règle validée, § 3.11).
@@ -470,6 +582,44 @@ rien.
 Écartées : les mots sur deux lignes (un mot seul ne se coupe qu'en son milieu, « Bous-sole ») ; une icône au-dessus du
 mot (quatre icônes nouvelles à dessiner, des boutons plus hauts, et le mot doit tenir quand même dans la largeur). La
 même réponse vaudrait pour les trois boutons « Mode » de « Réseau affiché » (§ 5, point 9).
+
+**Question 8 : l'en-tête de « Traces et waypoints » quand le texte est plus grand** (§ 3.13 ; bande commune des
+écrans, déjà dans la 0.4.292 publique). À l'échelle de police 1,3 de votre téléphone, les nombres sous le titre se
+coupent par « … », même « 3 traces · 1 itinéraire · 5 waypoints » de l'aperçu validé (« … 5 waypoin… ») :
+`img/traces-sous-titre-130-sombre.png` ; au plus grand texte d'Android (× 2) : `img/traces-sous-titre-200-sombre.png`.
+À l'échelle 1, A et B ne changent rien.
+1. (recommandé) A : les nombres passent à la ligne entre deux nombres, jamais au milieu d'un nombre (« 156 waypoints »
+   reste entier), à la taille de texte que vous avez choisie. La bande grandit d'une ligne (21 dp à × 1,3) seulement
+   quand il le faut ; à × 2, trois lignes.
+2. B : une seule ligne ; le texte des nombres rapetisse juste ce qu'il faut pour tenir : à × 1,3, 96 % de la taille
+   choisie pour la liste courte, 82 % pour la longue ; à × 2, 63 % et 54 %.
+3. C : la bande ne garde que le titre, même à × 1 ; les nombres passent en tête de la liste, sur une ligne à eux.
+
+Écartée : abréger (« 156 wpt », « 12 itin. ») : des mots que l'application n'écrit nulle part ailleurs. La réponse ne
+vaut que pour cet en-tête : les autres sous-titres d'écran (« Cartes disponibles », « Partage », détail d'une trace,
+bulletin complet…) gardent leur « … », sauf si vous l'étendez à eux. Au texte × 2, le titre lui-même se coupe
+(« Traces et way… »), aujourd'hui comme avec chacune des trois.
+
+**Question 9 : réduire les panneaux sans les fermer** (§ 3.13 ; votre réponse Soleil 16 a, « tous les panneaux »).
+Le chevron ⌄ à côté du × replie le panneau sur sa bande, qui dit l'état utile ; ⌃, ou un toucher sur la bande, le
+rouvre tel qu'il était ; × le ferme comme aujourd'hui ; tout reste dessiné sur la carte. Douze panneaux laissent voir la
+carte (tableau du § 3.13) :
+
+- `img/reduire-carte-clair.png` (clair, × 1) et `img/reduire-carte-sombre-130.png` (sombre, × 1,3) : les cinq
+  panneaux de la carte aujourd'hui, puis réduits au-dessus de la barre ;
+- `img/reduire-bandes-clair.png` et `img/reduire-bandes-sombre-130.png` : les bandes des douze, ouvertes avec ⌄ et
+  réduites avec ⌃ (ce que dit chacune).
+
+1. (recommandé) Les douze, avec les bandes réduites dessinées : les cinq panneaux de la carte, les quatre outils
+   au-dessus de la barre (« Soleil et vue », « Mesure », le dessin d'une trace ou d'un itinéraire, la dernière étape
+   d'« Imprimer à l'échelle ») et les trois du bord bas, barre cachée (« Enregistrer une zone », « Effacer une zone »,
+   « Direction de la photo »).
+2. Seulement les neuf au-dessus de la barre : les trois du bord bas restent sans chevron.
+3. Les douze, et aussi les menus de la barre et la fiche du bulletin d'un massif, qui se ferment aujourd'hui d'un
+   toucher sur la carte : leurs bandes réduites à dessiner d'abord.
+
+Après la réponse : fusion de la branche du relief pour sa pièce réutilisable (aucune seconde pièce), puis le geste dans
+la mise en page commune ; une capture de l'émulateur à côté de ces aperçus.
 
 ## 5. À transmettre aux sessions
 
@@ -528,6 +678,13 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
     posent à la même place, l'un sur l'autre : la légende ne se cache que pour « Conditions d'affichage »
     (`legendOpen && conditionsLayer == null`, P41.12.1). Déjà ainsi dans la branche et dans la 0.4.1204 (les deux en
     bas de l'écran) ; la 0.4.1205 garde ce comportement.
+13. **Soleil, ombre du relief, vue d'ici** (`claude/loving-wright-hqyz7u`), pour sa bande réduite de l'aperçu 42 A
+    (choix Soleil 15 a), qu'elle code comme une pièce réutilisable : avec le chevron ⌄ en plus du ×, la bande ouverte
+    de « Soleil et vue » perd son année au texte × 1,3 (« Ombre du relief · mar. 8 déc. » au lieu de « … 2026 »), et
+    `PanelBand` coupe un sous-titre au dernier mot entier, sans « … » (`img/reduire-bandes-sombre-130.png`, § 3.13).
+    Pour information aussi : la version d'essai reprendra sa pièce pour les panneaux retenus à la question 9 (réponse
+    Soleil 16 a, « tous les panneaux ») ; une pièce qui prend le titre, le sous-titre, le nombre de lignes et les
+    boutons de la bande (aide, retour) servira aux douze panneaux du § 3.13.
 
 ## 6. Vérifications
 
