@@ -20,6 +20,21 @@
 
 ---
 
+## 2026-12-14 — Session 129 (suite) — [P41.14] Photos : troisième essai sur l'émulateur conforme
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : consigner le résultat du troisième essai de la session maître (37f31f9, 0.4.917).
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Les cinq corrections de 37f31f9 sont conformes sur l'émulateur du poste (session maître), sans plantage ni ANR.
+  - Rapport mis à jour ; aucune modification de code.
+- **Aperçus validés** : sans objet.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : essai sur l'émulateur par la session maître ; `CI=true ./gradlew help` : vert.
+- **Problèmes / dette technique** : états B et C de « Direction de la photo » à voir sur un téléphone ; réponse « Waypoints 23 » (`ACCESS_MEDIA_LOCATION`) attendue, a) en place.
+- **Prochaine étape recommandée** : appliquer la réponse « Waypoints 23 » quand la session maître la transmet.
+
+---
+
 ## 2026-12-14 — Session 129 (suite) — [P41.14.4] Photos : corrections du second essai sur l'émulateur
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : corriger les cinq défauts du second essai de la session maître (a7e1802).

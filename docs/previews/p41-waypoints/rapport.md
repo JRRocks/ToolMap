@@ -1783,6 +1783,13 @@ CI verte du 37f31f9 (2026-12-14) ; contrôle sur émulateur compris.
 
 Code prêt pour l'essai : P41.14.3, P41.14.4 (37f31f9)
 
+Troisième essai sur l'émulateur (session maître, 2026-12-14, 37f31f9) : les cinq corrections sont conformes (rien dans
+DCIM/ToolMap après « Annuler », photo gardée à « Enregistrer » ; photo de la galerie à 135° sans « 0° N » ni cône,
+cône après réglage à la main ; « 1200 × 900 · 21 Ko » après restauration ; « Voir sur la carte » visible ; cône d'une
+photo prise à 128 m entier au-dessus de la fiche ; aucun plantage ni ANR). Restent non essayés : état B (boussole à
+calibrer) et état C par l'appareil photo, à voir sur un téléphone. La question « Waypoints 23 » est posée à
+l'utilisateur par la session maître ; a) reste en place d'ici sa réponse.
+
 **`ACCESS_MEDIA_LOCATION`, à décider par l'utilisateur.** Sans elle, ToolMap ne lit ni la position ni la direction
 écrites dans une photo choisie dans la galerie (Android les efface) ; la photo reste au waypoint, sans cône, jusqu'au
 réglage de sa direction à la main. Avec elle, ToolMap lirait la position et la direction de la photo (état C « Lue dans
