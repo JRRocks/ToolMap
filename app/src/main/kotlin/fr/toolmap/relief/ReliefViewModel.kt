@@ -124,6 +124,22 @@ class ReliefViewModel
         /** What the map draws for the tool; empty when it is closed. */
         val overlay: StateFlow<ReliefOverlay> = mutableOverlay.asStateFlow()
 
+        /**
+         * The shadow tiles left undrawn for want of elevations so far: the legend of the sun layer reads [missingAt]
+         * again when it moves (relief spec § 13).
+         */
+        val missingTiles: StateFlow<Int> get() = tiles.missing
+
+        /**
+         * Whether the shadow tile under ([lat], [lon]) at the tile [zoom] was left undrawn for want of elevations:
+         * « Altitudes manquantes ici » in the legend of the sun layer (relief spec § 13, `SunFacts.missing`).
+         */
+        fun missingAt(
+            lat: Double,
+            lon: Double,
+            zoom: Int,
+        ): Boolean = tiles.missingAt(lat, lon, zoom)
+
         private var missingAtOpen = 0
         private var sheetJob: Job? = null
         private var viewJob: Job? = null

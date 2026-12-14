@@ -171,6 +171,15 @@
     <zoom-levels z="0-20"><server>toolmap-computed:bera</server></zoom-levels>
   </source>
 
+  <!-- Shadow of the sun (relief spec § 13, P41.4.5): no server, its tiles are the shadow of « now » drawn on the phone
+       from the elevations (the sun of the current 5-minute step, seen from the centre of the map). Nothing to download. -->
+  <source id="relief-shadow" layer="true" opacity="100">
+    <name>Ombre du soleil</name>
+    <copyright>Mapzen</copyright>
+    <preview-location>6.87,45.92,13</preview-location>
+    <zoom-levels z="8-20"><server>toolmap-computed:relief-shadow</server></zoom-levels>
+  </source>
+
   <!-- Elevation data (Terrarium encoding), used later by hillshade and profiles; hidden from the map picker. -->
   <source id="terrarium" type="dem">
     <name>Terrarium (altitudes)</name>

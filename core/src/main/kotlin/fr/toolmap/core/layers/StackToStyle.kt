@@ -1,6 +1,7 @@
 package fr.toolmap.core.layers
 
 import fr.toolmap.core.avalanche.RiskLayer
+import fr.toolmap.core.datalayer.DataLegend
 import fr.toolmap.core.geo.ZoomMapping
 import java.time.LocalDate
 
@@ -25,6 +26,9 @@ object StackToStyle {
      * [today] turns off the layers out of their season (P41.2.4, [LayerSeason]); `null` = every layer in season.
      * [negative] draws every map in negative for the red night (P41.16, `docs/specs/red-night-mode.md` § 3.5): its
      * brightness range turned over (`1 − c` for a plain map), in place of the darkening.
+     * [sunQuery] is the query of the shadow of « now » drawn by the sun layer « Ombre du soleil » (relief spec § 13,
+     * `ReliefTiles.nowQuery`: the sun of the current 5-minute step); `null` hides that layer: at night, when it draws
+     * nothing, and while the « Soleil et vue » tool draws its own shadow, at the time of its slider.
      */
     fun desired(
         stack: LayerStack,
@@ -34,6 +38,7 @@ object StackToStyle {
         risk: RiskTiles = RiskTiles(),
         today: LocalDate? = null,
         negative: Boolean = false,
+        sunQuery: String? = null,
         isKnownSource: (String) -> Boolean,
     ): List<AppliedLayer> {
         val keep = if (negative) 1f else 1f - darkening.coerceIn(0f, 1f)
@@ -68,6 +73,10 @@ object StackToStyle {
                             if (layer.sourceId == RiskLayer.SOURCE_ID) {
                                 // Its tiles carry the bulletins and the minimum slope (P41.1.7): new ones, new tiles.
                                 StyleSources.id(layer.sourceId, risk.query())
+                            } else if (layer.sourceId == DataLegend.SUN_SOURCE_ID) {
+                                // Its tiles carry the sun of the 5-minute step (relief spec § 13): a new step, new
+                                // tiles. Without a sun the layer is hidden below, and asks for no tile.
+                                sunQuery?.let { StyleSources.id(layer.sourceId, it) } ?: layer.sourceId
                             } else if (layer.followsBulletin) {
                                 // Its tiles read the bulletins too (P41.1.8): new bulletins, new tiles. A data layer
                                 // keeps its settings (P41.12).
@@ -83,7 +92,7 @@ object StackToStyle {
                         ),
                     props =
                         LayerProps(
-                            visible = layer.visible,
+                            visible = layer.visible && (layer.sourceId != DataLegend.SUN_SOURCE_ID || sunQuery != null),
                             // « Selon le bulletin »: the opacity is in the pixels of its tiles (P41.1.8).
                             opacity = if (layer.bulletinOpacity) 1f else layer.opacity.coerceIn(0f, 1f),
                             contrast = layer.contrast.coerceIn(-1f, 1f),

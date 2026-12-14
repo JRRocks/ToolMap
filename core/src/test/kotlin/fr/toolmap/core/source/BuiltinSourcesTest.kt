@@ -49,7 +49,8 @@ class BuiltinSourcesTest {
                 continue
             }
             if (source.isComputed) {
-                // Drawn on the phone (avalanche risk, P41.1.7): no URL at all, the interceptor draws its tiles.
+                // Drawn on the phone (avalanche risk, P41.1.7; shadow of the sun, relief spec § 13): no URL at all, the
+                // interceptor draws its tiles.
                 assertTrue(source.levels.none { it.hasServer }, source.id)
                 continue
             }
@@ -123,12 +124,13 @@ class BuiltinSourcesTest {
                 "OSMSKIM",
                 "TRACESHIVERNALES",
                 "bera",
+                "relief-shadow",
                 "terrarium",
             )
         assertEquals(expected, sources.map { it.id }.toSet())
         assertEquals("dem", sources.first { it.id == "terrarium" }.type)
         assertEquals(
-            listOf("ign-pentes", "OSMSKIM", "TRACESHIVERNALES", "bera"),
+            listOf("ign-pentes", "OSMSKIM", "TRACESHIVERNALES", "bera", "relief-shadow"),
             sources.filter { it.isLayer }.map { it.id },
         )
     }

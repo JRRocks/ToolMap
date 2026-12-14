@@ -211,6 +211,7 @@ import fr.toolmap.datalayers.QuietZoneFacts
 import fr.toolmap.datalayers.QuietZoneSheet
 import fr.toolmap.datalayers.antennaText
 import fr.toolmap.datalayers.rememberSunFacts
+import fr.toolmap.datalayers.rememberSunQuery
 import fr.toolmap.datalayers.simOperator
 import fr.toolmap.download.ZoneEstimate
 import fr.toolmap.download.formatBytes
@@ -739,7 +740,19 @@ fun MapScreen(
     val today = LocalToday.current
     val negative = appSettings.maps.redNight
     val desired =
-        desiredStyle(vm, state.stack, sources, mapping, darkening, quietGeneration, RiskTiles(riskStamp, minSlope), today, negative)
+        desiredStyle(
+            vm,
+            state.stack,
+            sources,
+            mapping,
+            darkening,
+            quietGeneration,
+            RiskTiles(riskStamp, minSlope),
+            today,
+            negative,
+            state.camera,
+            reliefUi.active,
+        )
     // The bulletins of the massifs on screen (spec P41, § 5.4): when the risk layer comes on, and at each return to
     // the foreground; the camera asks for the massifs that come on screen ([MapController.onCameraIdle] below).
     val followsBulletin = remember(state.stack) { BulletinTargets.follows(state.stack) }
@@ -2791,6 +2804,8 @@ fun MapScreen(
                     ),
                     { legendOpen = false },
                     mapPanelPlace,
+                    relief,
+                    mapping,
                 ) { legendPanelHeight = it }
             }
             dataLayer?.let { layer ->
@@ -3926,7 +3941,9 @@ private fun ZoneShape.Rectangle.toBox() = LonLatBox(west, south, east, north)
  * The style wanted for [stack]: data layers carry the generation of their data, so that new quiet zones, levels
  * computed or ARCEP tiles downloaded on demand are asked again (P41.13.2, P41.12.6). The avalanche risk follows its
  * bulletins ([risk], P41.1.7), the layers their season ([today], P41.2.4), and « Tout en rouge » draws every map in
- * negative ([negative], P41.16).
+ * negative ([negative], P41.16). The sun layer « Ombre du soleil » draws the shadow of now, seen from the centre of
+ * the [camera] (relief spec § 13); while the « Soleil et vue » tool is open ([reliefOpen]) the tool draws its own, at
+ * the time of its slider, and the layer comes back to now when it closes.
  */
 @Composable
 private fun desiredStyle(
@@ -3939,9 +3956,24 @@ private fun desiredStyle(
     risk: RiskTiles,
     today: LocalDate?,
     negative: Boolean,
+    camera: CameraState,
+    reliefOpen: Boolean,
 ): List<AppliedLayer> {
     val networkGeneration = vm.networkWork.state.collectAsStateWithLifecycle().value.generation
-    return remember(stack, sources, mapping, darkening, quietGeneration, networkGeneration, risk, today, negative) {
+    val sunShown = !reliefOpen && stack.layers.any { it.sourceId == DataLegend.SUN_SOURCE_ID && it.visible }
+    val sunQuery = rememberSunQuery(sunShown, camera.lat, camera.lon)
+    return remember(
+        stack,
+        sources,
+        mapping,
+        darkening,
+        quietGeneration,
+        networkGeneration,
+        risk,
+        today,
+        negative,
+        sunQuery,
+    ) {
         val generation = { id: String ->
             when (id) {
                 DataSet.QUIET_ZONES.sourceId -> quietGeneration
@@ -3949,7 +3981,7 @@ private fun desiredStyle(
                 else -> 0L
             }
         }
-        StackToStyle.desired(stack, mapping, darkening, generation, risk, today, negative) { id ->
+        StackToStyle.desired(stack, mapping, darkening, generation, risk, today, negative, sunQuery) { id ->
             sources.any { it.id == id }
         }
     }
@@ -4115,6 +4147,9 @@ private fun BoxScope.LegendLayer(
     onClose: () -> Unit,
     /** Where the panel stands: above the bar ([aboveBarPanel]). */
     place: Modifier,
+    /** The tiles of the shadow: « Altitudes manquantes ici » of the sun layer (relief spec § 13). */
+    relief: ReliefViewModel,
+    mapping: ZoomMapping,
     onHeight: (Int) -> Unit,
 ) {
     val context = LocalContext.current
@@ -4131,8 +4166,18 @@ private fun BoxScope.LegendLayer(
     val network by produceState(NetworkFacts(), state.camera, networkGeneration) {
         value = vm.networkFacts(state.camera.lat, state.camera.lon)
     }
+    // The shadow tile at the centre, at the zoom MapLibre asks, read again when a tile is left undrawn.
+    val missingTiles by relief.missingTiles.collectAsStateWithLifecycle()
+    val sunMissing =
+        missingTiles > 0 &&
+            relief.missingAt(state.camera.lat, state.camera.lon, mapping.requestedTileZoom(state.camera.zoom))
     val sun =
-        rememberSunFacts(legendSections.any { it.kind == LegendKind.SUN }, state.camera.lat, state.camera.lon)
+        rememberSunFacts(
+            legendSections.any { it.kind == LegendKind.SUN },
+            state.camera.lat,
+            state.camera.lon,
+            sunMissing,
+        )
     val facts =
         LegendFacts(
             antennasDate = network.antennasDate,

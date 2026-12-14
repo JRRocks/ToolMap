@@ -199,13 +199,15 @@ private fun GreyEntry(text: String) {
 
 /**
  * The shadow of the sun layer while [shown]: that of now, on its step of 5 minutes, seen from ([lat], [lon]), the
- * centre of the map (relief spec § 13), again at each step.
+ * centre of the map (relief spec § 13), again at each step. [missingHere]: the shadow tile at the centre was left
+ * undrawn for want of elevations (`ReliefTiles.missingAt`), « Altitudes manquantes ici ».
  */
 @Composable
 internal fun rememberSunFacts(
     shown: Boolean,
     lat: Double,
     lon: Double,
+    missingHere: Boolean = false,
 ): SunFacts? {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(shown) {
@@ -214,7 +216,32 @@ internal fun rememberSunFacts(
             now = System.currentTimeMillis()
         }
     }
-    return if (shown) sunFacts(now, lat, lon) else null
+    return if (shown) sunFacts(now, lat, lon).copy(missing = missingHere) else null
+}
+
+/**
+ * The query of the shadow of « now » that the sun layer « Ombre du soleil » draws while [shown] (relief spec § 13,
+ * `ReliefTiles.nowQuery`): the sun of the current step of 5 minutes, seen from ([lat], [lon]), the centre of the map
+ * when the step began or the layer came on; read again at each step, with the timer of [rememberSunFacts], not at
+ * each move of the map, which would ask for all its tiles again. `null` at night, or while not [shown].
+ */
+@Composable
+internal fun rememberSunQuery(
+    shown: Boolean,
+    lat: Double,
+    lon: Double,
+): String? {
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(shown) {
+        // The layer may come on long after the map was opened: the shadow is that of now, not of then.
+        now = System.currentTimeMillis()
+        while (shown) {
+            delay(ReliefTiles.STEP_MS - Math.floorMod(System.currentTimeMillis(), ReliefTiles.STEP_MS))
+            now = System.currentTimeMillis()
+        }
+    }
+    val step = Math.floorDiv(now, ReliefTiles.STEP_MS)
+    return remember(shown, step) { if (shown) ReliefTiles.nowQuery(now, lat, lon) else null }
 }
 
 /** The shadow of the sun layer at [epochMs], seen from ([lat], [lon]): its time on the 5-minute step, the sun up. */

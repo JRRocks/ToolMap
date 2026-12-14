@@ -45,8 +45,9 @@ class MapCatalogTest {
         )
         assertEquals(listOf("ign-topo25k"), groups[2].sources.map { it.id })
         assertNull(groups[2].credit)
-        // The avalanche risk layer is drawn on the phone: « Données ouvertes », just before « Autres cartes » (P41.1.7).
-        assertEquals(listOf("bera"), groups[3].sources.map { it.id })
+        // The avalanche risk layer and the shadow of the sun are drawn on the phone: « Données ouvertes », just before
+        // « Autres cartes » (P41.1.7, relief spec § 13).
+        assertEquals(listOf("bera", "relief-shadow"), groups[3].sources.map { it.id })
         assertNull(groups[3].credit)
         // The Yeti winter tracks (Petzl, ENSG) come from neither provider.
         assertEquals(listOf("TRACESHIVERNALES"), groups[4].sources.map { it.id })
@@ -66,6 +67,26 @@ class MapCatalogTest {
         assertNull(fr.toolmap.core.source.TileSetIdentity.of(risk, risk.levels.single()))
         assertNull(fr.toolmap.core.wizard.SourceDraft.fromSource(risk))
         assertEquals(GroupKind.DATA, MapCatalog.kindOf(risk) { false })
+    }
+
+    @Test
+    fun `the shadow of the sun is a computed layer of the open data group, from zoom 8, nothing to store or export`() {
+        // Relief spec § 13 (answer 21 a of the layers, P41.4.5): its own line « Ombre du soleil » in « Données
+        // ouvertes », « Calculée sur le téléphone » as the risk, so that it can be put back in a stack.
+        val sun = BuiltinSources.load().single { it.id == "relief-shadow" }
+        assertEquals("Ombre du soleil", sun.name)
+        assertEquals("Mapzen", sun.copyright)
+        assertTrue(sun.isSupported)
+        assertTrue(sun.isLayer)
+        assertTrue(sun.isComputed)
+        assertEquals(100, sun.opacity)
+        assertEquals(8..20, sun.minZoom..sun.maxZoom)
+        assertTrue(sun.levels.none { it.hasServer })
+        assertNull(fr.toolmap.core.source.TileSetIdentity.of(sun, sun.levels.single()))
+        assertNull(fr.toolmap.core.wizard.SourceDraft.fromSource(sun))
+        assertEquals(GroupKind.DATA, MapCatalog.kindOf(sun) { false })
+        // The section « Ombre du soleil » of the legend is that of this layer.
+        assertEquals(fr.toolmap.core.datalayer.DataLegend.SUN_SOURCE_ID, sun.id)
     }
 
     @Test

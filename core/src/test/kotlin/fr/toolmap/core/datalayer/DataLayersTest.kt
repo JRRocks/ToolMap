@@ -97,8 +97,9 @@ class DataLayersTest {
         assertEquals(GroupKind.DATA, kinds[kinds.size - 2])
         assertEquals(GroupKind.OTHER, kinds.last())
         val data = MapCatalog.groups(all) { false }.first { it.kind == GroupKind.DATA }
-        // With the slope (P41 test version), the avalanche risk the phone computes joins the group (its Q21 a).
-        assertEquals(listOf(RiskLayer.SOURCE_ID, network, quiet), data.sources.map { it.id })
+        // With the slope (P41 test version), the avalanche risk the phone computes joins the group (its Q21 a), and the
+        // shadow of the sun after it (relief spec § 13, answer 21 a of the layers).
+        assertEquals(listOf(RiskLayer.SOURCE_ID, DataLegend.SUN_SOURCE_ID, network, quiet), data.sources.map { it.id })
     }
 
     @Test
@@ -180,9 +181,9 @@ class DataLayersTest {
         // IGN Pentes that does not follow the bulletin is a layer of the user: no section.
         val plain = LayerStack(listOf(LayerConfig("l2", BulletinTargets.IGN_SLOPES)))
         assertEquals(emptyList(), DataLegend.sections(plain, 14.0, withSun))
-        // While the sun is not in the catalogue, its layer has no section.
+        // The sun is in the catalogue (« Ombre du soleil », P41 test version): its layer has its section there too.
         assertEquals(
-            listOf(LegendKind.RISK, LegendKind.SLOPES),
+            listOf(LegendKind.SUN, LegendKind.RISK, LegendKind.SLOPES),
             DataLegend.sections(stack, 14.0, ::find).map {
                 it.kind
             },

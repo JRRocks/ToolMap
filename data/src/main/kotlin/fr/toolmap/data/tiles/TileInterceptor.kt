@@ -153,6 +153,12 @@ class TileInterceptor(
         dataParams: String? = null,
     ): Response =
         when {
+            // The shadow of the sun (relief spec § 13) is that of a time the tile of a blend does not carry: nothing
+            // drawn there, never the risk in its place.
+            source.id == ReliefTiles.SHADOW_SOURCE_ID -> {
+                reply(request, HTTP_NOT_FOUND, "nothing to draw")
+            }
+
             // Under a blended layer, the risk layer is drawn as on its own: it has no server to ask (P41.1.7).
             source.isComputed -> {
                 riskTile(chain, request, key)
