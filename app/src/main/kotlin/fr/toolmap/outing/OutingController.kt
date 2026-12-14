@@ -54,6 +54,8 @@ data class EntrustDraft(
     val startLon: Double,
     /** The night (end of the civil dusk) of the return day at the start: past it, the line is amber. */
     val nightMs: Long?,
+    /** The name of the start: the nearest waypoint within 200 m (`StartPlace`), or null. */
+    val startName: String? = null,
 ) {
     val alarmMs: Long get() = returnMs + marginMinutes * 60_000L
 }
@@ -124,6 +126,8 @@ class OutingController(
     private val notifier: OutingNotifier = OutingNotifier.NONE,
     /** « Ma position pendant la sortie » (P41.8.6): on while an outing of this phone asks it. */
     private val outingPosition: (Boolean) -> Unit = {},
+    /** The name of the start of an outing (`TrackRepository.startPlace`), or null. */
+    private val startPlace: suspend (Double, Double) -> String? = { _, _ -> null },
 ) {
     private val mutableMine = MutableStateFlow<MyOuting?>(null)
 
@@ -275,6 +279,7 @@ class OutingController(
             startLat = start.lat,
             startLon = start.lon,
             nightMs = OutingPlan.nightMs(returnMs, start.lat, start.lon, zone()),
+            startName = startPlace(start.lat, start.lon),
         )
     }
 
@@ -315,6 +320,7 @@ class OutingController(
                 wayText = draft.wayText.trim(),
                 way = draft.target?.let { OutingWay.Target(it) } ?: OutingWay.None,
                 rescueText = draft.rescue.pack(),
+                startName = draft.startName.orEmpty(),
             )
         settings.update {
             it.copy(

@@ -36,6 +36,14 @@ interface TrackDao {
     @Query("SELECT * FROM waypoints ORDER BY createdAt DESC, id ASC")
     fun observeWaypoints(): Flow<List<WaypointEntity>>
 
+    @Query("SELECT * FROM waypoints WHERE lat BETWEEN :south AND :north AND lon BETWEEN :west AND :east")
+    suspend fun waypointsIn(
+        south: Double,
+        north: Double,
+        west: Double,
+        east: Double,
+    ): List<WaypointEntity>
+
     @Query("SELECT * FROM folders WHERE id = :id")
     suspend fun folder(id: Long): FolderEntity?
 

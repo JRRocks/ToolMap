@@ -799,6 +799,10 @@
   <string name="turn_band_turn_by">Demi-tour avant %1$s · %2$s</string>
   <string name="turn_band_leave_by">Quitter le sommet avant %1$s · %2$s</string>
   <string name="turn_band_now">Demi-tour maintenant · %1$s</string>
+  <string name="turn_at_start">au départ</string>
+  <string name="turn_at_start_cap">Au départ</string>
+  <string name="turn_at_named">à « %1$s »</string>
+  <string name="turn_at_named_cap">À « %1$s »</string>
   <string name="turn_band_home_ok">Au départ vers %1$s · %2$s</string>
   <string name="turn_band_home_late">Au départ vers %1$s, %2$s</string>
   <string name="turn_band_arrival">Arrivée vers %1$s · %2$s</string>
@@ -1803,6 +1807,7 @@
   <string name="outing_send_position_sub">Envoyée toutes les 5 min au groupe, même si « Partager ma position » est coupé</string>
   <string name="outing_warn_group">Si %1$s ne réagit pas</string>
   <string name="outing_warn_group_sub">Les autres membres sonnent 15 min après lui, sauf si quelqu\'un a répondu</string>
+  <string name="outing_privacy">Les membres du groupe peuvent lire cette sortie.</string>
   <string name="outing_send">Confier à %1$s</string>
   <string name="outing_background_line">Sortie confiée · retour %1$s</string>
   <string name="outing_reminder_return">Il est %1$s : la sortie est-elle terminée ?</string>
@@ -1820,6 +1825,7 @@
   <string name="outing_alarm_channel">Alarme des sorties</string>
   <string name="outing_alarm_return">Retour prévu à %1$s (marge %2$d min).</string>
   <string name="outing_alarm_last_fix">Dernière position reçue à %1$s, à %2$s du départ.</string>
+  <string name="outing_alarm_last_fix_named">Dernière position reçue à %1$s, à %2$s de « %3$s ».</string>
   <string name="outing_alarm_handle">Je m\'en occupe</string>
   <string name="outing_alarm_postpone">Reporter 30 min</string>
   <string name="outing_todo_subtitle">Retour prévu %1$s · alarme %2$s</string>

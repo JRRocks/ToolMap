@@ -50,7 +50,9 @@ object RescueScript {
         out += "$who ${outing(f.activity)}."
         val must = if (plural) "devaient" else "devait"
         out += "$they $must être de retour à ${f.returnAt}${f.startPlace?.let { " $it" }.orEmpty()}."
-        if (f.startPlace == null && f.startLat != null && f.startLon != null) {
+        // Named or not, the start keeps its coordinates: a name from the walker's own waypoints may mean nothing to the
+        // rescuers (the start named by a waypoint, user's answer of 2026-12-14).
+        if (f.startLat != null && f.startLon != null) {
             out += "${if (plural) "Leur" else "Son"} point de départ : ${both(f.startLat, f.startLon)}."
         }
         if (f.lastLat != null && f.lastLon != null) {

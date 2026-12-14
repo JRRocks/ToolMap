@@ -1157,3 +1157,101 @@ Code prêt pour l'essai : P41.8.2, notification et rappels (165dcaa0)
 **Pour l'essai** : sur deux émulateurs du même groupe, confier une sortie de l'un à l'autre, avec un retour dans 3 min et une marge de 15 min. Voir chez le veilleur la notification, le bloc, puis le réveil dans la barre d'état. Ensuite, redémarrer le veilleur et vérifier que l'alarme est toujours réglée (essai laissé à la session maître).
 
 Code prêt pour l'essai : P41.8.3 (b2775b29)
+
+### 29. P41.8.4 codé : l'alarme du veilleur sonne, plein écran (2026-12-13)
+
+**Ce qui marche** :
+- à l'heure de retour plus la marge, sans « Je suis rentré » reçu, le téléphone du veilleur sonne : son d'alarme (canal « Alarme des sorties », usage alarme, vibration, passe le mode « Ne pas déranger » quand Android le permet), répété tant que personne n'y touche ;
+- écran verrouillé, l'écran d'alarme s'ouvre en plein écran (image 23) : « Pixel 7 n'est pas rentré », « Retour prévu 17:00 », la dernière position reçue et son âge, puis **Je m'en occupe** et **Reporter 30 min** ;
+- téléphone déverrouillé, la notification porte les mêmes boutons, plus **Sortie terminée** ;
+- « Je m'en occupe » coupe la sonnerie, dit au randonneur et aux autres que quelqu'un s'en occupe (état « s'en occupe »), et ouvre « Que faire » ;
+- « Reporter 30 min » coupe la sonnerie et la refait sonner 30 min plus tard ; rien n'est envoyé ;
+- « Sortie terminée », chez le randonneur ou chez le veilleur, coupe la sonnerie partout ;
+- sans l'autorisation du plein écran (Android 14 et plus), la notification sonne quand même, sans ouvrir l'écran.
+
+**Vérifié** :
+- tests : `WatchControllerTest` (sonne une fois à l'échéance, « Je m'en occupe », reporté) ; `OutingAlarmTest` (Robolectric : canal d'alarme, notification insistante avec ses actions, plein écran seulement s'il est permis) ;
+- rendu du vrai code à côté de l'aperçu validé : `code/23-apercu-code.png` ;
+- `./gradlew check assembleDebug` vert (0.4.711) ; CI : § 31.
+
+**Écarts** :
+- La carte de la dernière position, sur l'écran d'alarme, n'a pas de fond de carte : un point et l'itinéraire seulement. Recommandation : garder pour cette étape ; un fond de carte demanderait MapLibre dans un écran qui s'ouvre verrouillé.
+- Le mode silencieux et « Ne pas déranger » se vérifient sur un vrai téléphone : l'émulateur ne dit pas si le son passe.
+
+**Pour l'essai** : sur deux émulateurs, confier une sortie de 3 min avec 15 min de marge, verrouiller le veilleur et attendre l'alarme. Puis « Reporter 30 min », et « Je m'en occupe » à la sonnerie suivante.
+
+### 30. P41.8.5 codé : l'écran « Que faire » (2026-12-13)
+
+**Ce qui marche** :
+- après « Je m'en occupe », l'écran « Que faire » (image 25) : la dernière position reçue (âge, précision, altitude, batterie), « Prévu : … », une petite image de l'itinéraire, du départ et de la dernière position ;
+- « Appeler le 112 » et « Appeler Pixel 7 » ouvrent le composeur avec le numéro : ToolMap n'appelle personne lui-même, et ne demande ni `CALL_PHONE` ni l'accès aux contacts ;
+- « Quoi dire au 112 » : le texte de `RescueScript` rempli avec ce que le téléphone a reçu, et **Copier**.
+
+**Vérifié** :
+- tests : `WhatToDoTest` (3, Robolectric : textes avec et sans position ni numéro ; le manifeste ne demande ni `CALL_PHONE`, ni contacts, ni `USE_EXACT_ALARM`) ;
+- rendu du vrai code à côté de l'aperçu validé : `code/25-apercu-code.png` ;
+- `./gradlew check assembleDebug` vert (0.4.712) ; CI : § 31.
+
+**Écarts** :
+- Pas de fond de carte dans la petite image (même raison qu'au § 29).
+- Le nom de la cible (« la Pointe de la Combe ») ne voyage pas dans la sortie : le texte dit « le point 45.92370, 6.86940 ». Le départ s'écrit aussi en coordonnées (question « au départ » ou « au parking » du § 23).
+
+### 31. P41.8.6 codé : les autres membres sonnent 15 min après, position toutes les 5 min (2026-12-13)
+
+**Ce qui marche** :
+- quand « Si Galaxy A54 ne réagit pas » est allumé dans la feuille (image 20), les autres membres du groupe voient la sortie et leur téléphone sonne 15 min après celui du veilleur, avec le même écran d'alarme ;
+- « Je m'en occupe » ou « Sortie terminée » reçu avant annule leur alarme ; « Reporter 30 min » chez le veilleur la repousse d'autant ; elle est retenue après un redémarrage ;
+- quand « Ma position pendant la sortie » est allumé (choix 9 A), le téléphone du randonneur envoie sa position au groupe toutes les 5 min pendant la sortie, même si « Partager ma position » est coupé ; allumer le partage reprend son propre rythme ; la fin de la sortie arrête l'envoi.
+
+**Vérifié** :
+- tests : `WatchControllerTest` (les autres sonnent 15 min après ; pas après « Je m'en occupe » ; reporté) ; `OutingControllerTest` (position allumée au départ, éteinte à la fin) ; `ShareControllerTest` (un point toutes les 5 min partage coupé, rien après la fin) ;
+- `./gradlew check assembleDebug` vert (0.4.713) ;
+- CI 49140559456 (af24ed02) verte, contrôle sur émulateur compris (elle couvre P41.8.4, P41.8.5 et P41.8.6).
+
+**Écarts** :
+- **Un membre qui touche « Je m'en occupe »** écrit l'état « s'en occupe » à la place du veilleur (la trame n'a qu'une moitié pour la veille). Le randonneur voit « Galaxy A54 s'en occupe » même si c'est un autre membre. Recommandation : garder pour cette étape, et ajouter le nom de qui s'en occupe dans une prochaine version de la trame.
+- **Après un redémarrage du processus en arrière-plan** (Android a fermé ToolMap), Android ne rend pas au service le droit de position en arrière-plan : la position reprend à la prochaine ouverture de ToolMap. Le veilleur voit l'âge de la dernière position.
+- `MeshNodeOutingTest`, prévu au rapport § 6, est remplacé par `WatchControllerTest` et `ShareControllerTest`, qui passent par le même chemin.
+
+**Pour l'essai** : sur trois émulateurs du même groupe, confier une sortie avec « Si Galaxy A54 ne réagit pas » allumé, laisser sonner le veilleur sans toucher, et vérifier que le troisième sonne 15 min plus tard. Partage coupé chez le randonneur, vérifier qu'un point arrive chez le veilleur toutes les 5 min (essai laissé à la session maître).
+
+Code prêt pour l'essai : P41.8.4 (0ed92220), P41.8.5 (b1c20c75), P41.8.6 (af24ed02)
+
+### 32. Essai du veilleur sur les téléphones : points à vérifier (2026-12-13)
+
+À la demande de la session maître, l'utilisateur a choisi le 2026-12-13 d'essayer le veilleur (P41.8.3 à P41.8.6) sur ses téléphones, et non sur deux émulateurs. Voici la liste à reprendre dans la recette du téléphone. Pour l'essai, prendre l'APK de debug du run 49140559456 ou plus récent (0.4.713 et suite), le même sur chaque téléphone.
+
+**Ce qu'il faut** :
+- **R** (randonneur) et **V** (veilleur), deux téléphones du même groupe de partage, tous deux en ligne ;
+- pour l'étape 8 (relance des autres membres) seulement, un troisième téléphone **M** du même groupe. Avec deux téléphones, cette étape ne peut pas s'essayer : le randonneur et le veilleur ne sonnent jamais en « autre membre ».
+
+**Réglages avant l'essai** :
+1. Sur V, Android 14 et plus : Paramètres ▸ Applications ▸ ToolMap ▸ « Alarmes et rappels » **autorisé**. Sans ce droit, l'alarme est seulement approchée : le bloc et la notification de réception le disent, et l'étape 3 vérifie ce texte.
+2. Sur V (et M), Android 14 et plus : « Notifications en plein écran » **autorisé** pour ToolMap. Sans ce droit, l'alarme sonne quand même, mais sans ouvrir l'écran d'alarme.
+3. Notifications de ToolMap autorisées sur les trois téléphones, canaux « Veille des sorties » et « Alarme des sorties » laissés actifs.
+4. Économiseur de batterie : faire l'essai une fois sans, puis une fois avec sur R (la position toutes les 5 min peut alors partir en retard, rien ne change chez V).
+5. Sur R, « Partager ma position » **coupé**, pour vérifier que la position part quand même pendant la sortie.
+
+**Durées courtes** : dans la feuille, retour prévu dans 3 min (heure choisie à la minute, au moins une minute plus tard que l'heure actuelle, sinon elle passe au lendemain), marge **15 min**, la plus courte. L'alarme de V sonne donc environ 18 min après l'envoi ; celle de M environ 33 min après.
+
+**Étapes et ce qui doit se voir** (heures pour un envoi à 14:00, retour 14:03, alarme 14:18) :
+
+1. **Confier** : sur R, Position ▸ « Confier ma sortie ». La feuille montre V comme veilleur, « Retour prévu Aujourd'hui à 14:03 », « Marge avant l'alarme » 15 min, « Son téléphone sonnera à 14:18. », et les interrupteurs « Ma position pendant la sortie » et « Si V ne réagit pas » allumés. Toucher « Confier à V ».
+2. **Chez R** : la ligne « Ma sortie · retour prévu 14:03 » du menu Position dit d'abord « Envoyée · en attente de son téléphone », puis quelques secondes après « Confiée à V · alarme à 14:18 ». Une notification de fond « Sortie confiée · retour 14:03 » reste affichée. Après 2 min sans réponse, la ligne dit « Son téléphone ne répond pas : version de ToolMap trop ancienne ? » : c'est un défaut à signaler si V est bien en ligne avec la même version.
+3. **Chez V, sans rien ouvrir** : la notification « R vous confie sa sortie », « Retour prévu 14:03. Sans nouvelles à 14:18, ce téléphone sonnera. » ; l'icône du réveil apparaît dans la barre d'état (alarme exacte). La toucher ouvre l'écran du partage : sous « Envoyer une alerte au groupe », le bloc « Vous veillez sur R », « Retour prévu 14:03 · alarme à 14:18 », « Alarme réglée sur ce téléphone », avec « Sortie terminée », « Voir sur la carte » et ⋮.
+4. **Position toutes les 5 min** : dans le bloc de V, « Dernière position reçue à … » change environ toutes les 5 min, le partage de R restant coupé. « Voir sur la carte » montre R. Sur M, la sortie se voit aussi.
+5. **Heure de retour** (14:03) : sur R, la notification « Il est 14:03 : la sortie est-elle terminée ? » ; sur V, « R devait être de retour à 14:03 · alarme à 14:18 ». Ne rien toucher.
+6. **Alarme** (14:18), V **verrouillé** : l'écran s'allume et l'écran d'alarme s'ouvre en plein écran, son d'alarme répété et vibration : « R n'est pas de retour », « Retour prévu à 14:03 (marge 15 min). », « Dernière position reçue à …, à … du départ. », boutons « Je m'en occupe » et « Reporter 30 min ». À refaire V **déverrouillé** : une notification qui sonne sans s'arrêter, avec « Je m'en occupe » et « Sortie terminée ». À refaire en mode silencieux puis en « Ne pas déranger » : noter si le son passe (point laissé ouvert au rapport § 29).
+7. **« Reporter 30 min »** : la sonnerie s'arrête et revient 30 min plus tard. R ne voit rien changer.
+8. **Relance des autres membres** (avec M, sans toucher l'alarme de V) : 15 min après l'alarme de V (14:33), M sonne avec le même écran. À refaire en touchant « Je m'en occupe » sur V avant 14:33 : M ne doit **pas** sonner. Si V a reporté de 30 min, M sonne 15 min après la nouvelle heure.
+9. **« Je m'en occupe »** : la sonnerie s'arrête sur V (et sur M s'il sonnait) ; l'écran « Que faire » s'ouvre : dernière position reçue avec son âge, précision, altitude et batterie ; « Prévu : … » ; la petite image de l'itinéraire, du départ et de la dernière position (sans fond de carte, rapport § 30) ; « Appeler le 112 » et « Appeler R » ouvrent le composeur avec le numéro **sans appeler** ; « Quoi dire au 112 » avec « Copier » (coller le texte ailleurs pour vérifier). **Ne jamais appeler réellement le 112 pendant l'essai.**
+10. **Fin de la sortie** : sur R, « Terminer la sortie ». Chez V, le bloc disparaît, l'alarme et une sonnerie en cours s'arrêtent ; chez M aussi. L'icône du réveil disparaît de la barre d'état de V. Sur R, la notification de fond disparaît et la position ne part plus (partage toujours coupé).
+
+**Variantes à faire une fois** :
+- **« Je ne peux pas »** sur V (⋮ du bloc) : confirmation « Prévenir R que vous ne pouvez pas veiller ? », puis le bloc dit en ambre « Refus envoyé · votre alarme reste réglée tant que R ne l'a pas reçu », puis disparaît. Sur R, la notification « V ne peut pas veiller sur votre sortie » et la ligne en ambre « V ne peut pas veiller : choisir un autre veilleur ».
+- **« Changer l'heure »** sur R pendant la sortie : chez V, l'heure du bloc et le réveil de la barre d'état suivent la nouvelle heure.
+- **Redémarrage de V** pendant la sortie (avant l'alarme) : l'alarme est toujours réglée après le démarrage, sans ouvrir ToolMap. V éteint au moment de l'alarme : elle sonne une seule fois au démarrage.
+- **R hors réseau** (mode avion) au moment de l'alarme : V sonne quand même, à l'heure (l'alarme ne dépend pas du réseau).
+- **Point connu** (rapport § 31) : si Android ferme ToolMap en arrière-plan sur R, la position toutes les 5 min ne reprend qu'à la réouverture de ToolMap. Le noter si l'âge de la dernière position dépasse nettement 5 min chez V.
+
+À relever pour chaque étape : ce qui s'est vu, l'heure, et une capture en cas d'écart. Retirer des captures les positions réelles et les métadonnées avant de les mettre dans le dépôt.

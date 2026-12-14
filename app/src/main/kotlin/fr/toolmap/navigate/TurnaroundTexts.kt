@@ -79,8 +79,28 @@ class TurnaroundTexts(
         return state.homeIfNow > deadline
     }
 
-    /** The band at the bottom of the guidance pill (images 3, 5a and 6). */
-    fun band(state: TurnaroundState): String {
+    /** The band at the bottom of the guidance pill (images 3, 5a and 6), the start named by a near waypoint (question 18). */
+    fun band(state: TurnaroundState): String = named(bandText(state), state.startName)
+
+    /** The line of the start sheet, the start named as in [band]. */
+    fun sheetLine(state: TurnaroundState): Pair<TurnTone, String> =
+        sheetText(state).let { (tone, line) -> tone to named(line, state.startName) }
+
+    /**
+     * « au départ » becomes « à « Parking des Granges » » when the start has a name: the user's nearest waypoint within
+     * 200 m (user's answer of 2026-12-14 to question 18); unchanged otherwise.
+     */
+    fun named(
+        text: String,
+        startName: String?,
+    ): String {
+        if (startName.isNullOrBlank()) return text
+        return text
+            .replace(res.getString(R.string.turn_at_start_cap), res.getString(R.string.turn_at_named_cap, startName))
+            .replace(res.getString(R.string.turn_at_start), res.getString(R.string.turn_at_named, startName))
+    }
+
+    private fun bandText(state: TurnaroundState): String {
         val limit = state.limit
         val short = limitShort(limit)
         val r = state.result
@@ -150,7 +170,7 @@ class TurnaroundTexts(
      * The line of the start sheet (image 1c): grey when the outing ends before the limit, amber when it ends after,
      * with the turnaround time; without elevations around the start, the note of the sunset follows (§ 2.3).
      */
-    fun sheetLine(state: TurnaroundState): Pair<TurnTone, String> {
+    private fun sheetText(state: TurnaroundState): Pair<TurnTone, String> {
         val limit = state.limit
         val r = state.result
         val (tone, line) =
@@ -196,10 +216,16 @@ class TurnaroundTexts(
         nowMs: Long,
     ): Pair<String, String> =
         res.getString(R.string.turn_now_title, time(nowMs)) to
-            res.getString(R.string.turn_now_body, time(state.homeIfNow))
+            named(res.getString(R.string.turn_now_body, time(state.homeIfNow)), state.startName)
 
     /** A notification: its title and its text (§ 2.5, image 5b); `null` for a state that is not notified. */
     fun notification(
+        state: TurnaroundState,
+        phase: TurnaroundPhase,
+        nowMs: Long,
+    ): Pair<String, String>? = notificationText(state, phase, nowMs)?.let { (t, b) -> t to named(b, state.startName) }
+
+    private fun notificationText(
         state: TurnaroundState,
         phase: TurnaroundPhase,
         nowMs: Long,
@@ -266,7 +292,9 @@ class TurnaroundTexts(
         }
 
     /** The head of the sheet (image 7): « Demi-tour avant 13:00 pour rentrer au départ au soleil (jusqu'à 16:06), … ». */
-    fun header(state: TurnaroundState): String {
+    fun header(state: TurnaroundState): String = named(headerText(state), state.startName)
+
+    private fun headerText(state: TurnaroundState): String {
         val r = state.result
         val goal = reason(state.limit).trimEnd('.').replaceFirstChar { it.lowercase() }
         return when (r) {

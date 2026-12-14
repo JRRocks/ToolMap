@@ -17,6 +17,8 @@ data class TurnaroundState(
     val silenced: Boolean,
     /** False when the way carries no elevation: times on the distance alone. */
     val hasElevation: Boolean,
+    /** The name of the start (`StartPlace`): the texts say « à « … » » instead of « au départ »; null without one. */
+    val startName: String? = null,
 )
 
 /**
@@ -34,6 +36,9 @@ class TurnaroundOuting(
     private val zone: ZoneId,
 ) {
     private val alert = TurnaroundAlert()
+
+    /** The name of the start, set by the app once it has looked for a waypoint near [start]. */
+    var startName: String? = null
     private var lastLimit: ReturnLimitResult? = null
     private var lastKey: LimitKey? = null
 
@@ -98,6 +103,7 @@ class TurnaroundOuting(
             notify = update.notify,
             silenced = alert.silenced,
             hasElevation = way.hasElevation,
+            startName = startName,
         )
     }
 

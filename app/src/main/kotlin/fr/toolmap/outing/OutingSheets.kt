@@ -366,6 +366,13 @@ fun EntrustSheetContent(
                 stringResource(R.string.outing_warn_group_sub),
                 draft.warnGroup,
             ) { onChange(draft.copy(warnGroup = it)) }
+            // Who can read the outing (spec § 4.8, choice 11 A), said before sending (user's answer of 2026-12-14).
+            Text(
+                stringResource(R.string.outing_privacy),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp),
+            )
         }
         Button(
             onClick = onSend,
