@@ -1805,3 +1805,48 @@ crée pas : la version d'essai réunit les lignes.
   salue, 📖 livre ouvert.
 
 Code prêt pour l'essai : rien de nouveau à l'écran ; `RedNightWindowsTest` à reprendre dans la version d'essai (3290880)
+
+## 31. 2026-12-14 — Sélecteurs de date et d'heure gardés ; correction du § 30
+
+La session maître a signalé un défaut de la version d'essai 0.4.1201 : le calendrier de « Saison du calque » (pente)
+restait aux couleurs du thème sombre en plein rouge. C'est un `DatePickerDialog` de Material appelé directement, et le
+test de garde ne le voyait pas.
+
+**Correction du § 30.** Le § 30 dit que le test de garde du § 3.3 « n'avait jamais été écrit » : c'est faux. Il existe
+depuis P41.16.3 : `WindowWrappersTest`, dans `:core`, ADR-218 (§ 23 de ce rapport). `RedNightWindowsTest` le doublait :
+je l'ai retiré, et ses vérifications du bouton plein sont reprises dans `WindowWrappersTest`. La version d'essai n'a
+qu'un test à reprendre : `WindowWrappersTest`.
+
+### 31.1 Ce que le test refuse maintenant
+
+Hors de `ui/theme`, `WindowWrappersTest` refuse :
+
+- tout import, renommé ou non, et tout appel par le nom complet de ces fonctions de Material : `ModalBottomSheet`,
+  `AlertDialog`, `BasicAlertDialog`, `DropdownMenu`, `DatePickerDialog`, `TimePickerDialog`, `TooltipBox`,
+  `ModalWideNavigationRail`, `ExpandedFullScreenSearchBar`, `ExpandedDockedSearchBar` et `Button` ;
+- de même, `Dialog` et `Popup` de Compose ;
+- les imports en étoile de `androidx.compose.material3` et de `androidx.compose.ui.window`, qui les cacheraient ;
+- l'appel de `ExposedDropdownMenu(`, le menu d'une liste déroulante : il ouvre sa fenêtre sans qu'aucun import le montre.
+
+La liste vient des fonctions de Material 1.4 qui ouvrent leur propre fenêtre, relevées dans la bibliothèque.
+`DatePicker` et `TimePicker` restent permis : ils ne sont pas des fenêtres et se dessinent dans le dialogue qui les
+contient. Le test vérifie aussi que chaque enveloppe de fenêtre appelle `RedNightWindow()`, et que `Button` lit
+`LocalRedNight`.
+
+### 31.2 Les nouvelles enveloppes
+
+`DatePickerDialog` et `TimePickerDialog` (`ui/theme/Windows.kt`) reprennent la signature de Material 1.4 et posent le
+filtre sur leur fenêtre. Une branche y passe en ne changeant que son import. Aucun écran de cette branche ne s'en
+sert : rien ne change à l'écran. `ExposedDropdownMenu` n'a pas d'enveloppe, faute d'usage aujourd'hui : le test le
+refuse, et une fonction qui en a besoin en demandera une.
+
+Les neuf enveloppes sont décrites dans la spécification (`docs/specs/red-night-mode.md` § 3.3.1).
+
+### 31.3 Vérifications
+
+- `WindowWrappersTest`, essayé avec un `DatePickerDialog` de Material ajouté exprès : il échoue et donne le fichier
+  et la ligne.
+- `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : vert.
+- CI « CI » de 7288c5b (49355467670) : verte, contrôle sur l'émulateur compris.
+
+Code prêt pour l'essai : rien de nouveau à l'écran ; `WindowWrappersTest` et les enveloppes `DatePickerDialog` et `TimePickerDialog` à reprendre dans la version d'essai (7288c5b)
