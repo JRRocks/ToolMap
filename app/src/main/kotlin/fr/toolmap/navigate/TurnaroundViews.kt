@@ -20,10 +20,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import fr.toolmap.R
 import fr.toolmap.operation.OperationIcons
@@ -67,7 +74,22 @@ fun TurnBand(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Icon(OperationIcons.HourglassTop, contentDescription = null, tint = content, modifier = Modifier.size(18.dp))
-        Text(text, style = MaterialTheme.typography.labelLarge, color = content, modifier = Modifier.weight(1f))
+        val style = MaterialTheme.typography.labelLarge
+        // Choice Demi-tour 21 C (2026-12-14): a text too long for one line breaks before its « · », never at random.
+        Layout(
+            content = {
+                Text(text, style = style, color = content, maxLines = 1, softWrap = false)
+                Text(bandLines(text), style = style, color = content)
+            },
+            // One text for TalkBack and the tests, whichever of the two is shown.
+            modifier = Modifier.weight(1f).clearAndSetSemantics { this.text = AnnotatedString(text) },
+        ) { measurables, constraints ->
+            val line = measurables[0].measure(Constraints())
+            val shown = if (line.width <= constraints.maxWidth) line else measurables[1].measure(constraints)
+            layout(constraints.constrainWidth(shown.width), constraints.constrainHeight(shown.height)) {
+                shown.placeRelative(0, 0)
+            }
+        }
         Icon(
             Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
@@ -75,6 +97,12 @@ fun TurnBand(
             modifier = Modifier.size(20.dp),
         )
     }
+}
+
+/** [text] on two lines, cut before its last « · », which goes: « À « X » vers 16:12 », then « coucher 16:47 ». */
+fun bandLines(text: String): String {
+    val dot = text.lastIndexOf(" · ")
+    return if (dot < 0) text else text.substring(0, dot) + "\n" + text.substring(dot + 3)
 }
 
 /** The way back in the start sheet of « Aller vers » (image 1c): a flat line of the sheet, grey or amber. */
