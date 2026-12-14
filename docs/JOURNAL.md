@@ -20,6 +20,22 @@
 
 ---
 
+## 2026-12-14 — Session 129 (suite) — [P41.14.3] Photos : galerie et appareil photo corrigés après l'essai sur l'émulateur
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : corriger les deux défauts bloquants trouvés par la session maître sur l'émulateur (ba4fccf).
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - `PhotoInfoReader` : la lecture de la taille seule prenait l'absence d'image pour un échec ; toute photo était refusée en silence.
+  - Chaque photo refusée passe par `Problems` ; l'écran dit toujours « Cette image n'a pas pu être lue. ».
+  - Appareil photo : toujours dans un fichier de ToolMap, versé ensuite dans l'album ; plus d'entrée en attente confiée à l'appareil photo.
+- **Aperçus validés** : aucun changement visible.
+- **Décisions (ADR)** : aucune nouvelle ; spec `waypoint-photos.md` § 5 et § 14 mise à jour.
+- **Tests / vérifications** : `PhotosSaveTest` (bout en bout ; rouge avec l'ancien lecteur, vert avec la correction) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : le versement dans la galerie ne se joue pas sous Robolectric.
+- **Prochaine étape recommandée** : nouvel essai des photos sur l'émulateur par la session maître.
+
+---
+
 ## 2026-12-13 — Session 129 (suite) — [P41.14.4] La carte glisse au-dessus de la fiche d'un waypoint
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : garder le waypoint touché et ses cônes visibles au-dessus de sa fiche.

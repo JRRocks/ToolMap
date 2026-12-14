@@ -214,13 +214,16 @@ est enregistré au retour.
 1. **Permission** : ToolMap déclare déjà `CAMERA` (QR codes) ; Android refuse alors `ACTION_IMAGE_CAPTURE` tant qu'elle
    n'est pas accordée. ToolMap la demande d'abord, comme pour les QR codes ; refusée : « Sans l'appareil photo, ajoutez
    une photo de la galerie. » (`Problems.expected`).
-2. ToolMap crée l'entrée de la galerie (§ 4.1 ; `IS_PENDING = 1` dès Android 10 : risque et repli au § 14) et lance
-   l'appareil photo du téléphone (`ActivityResultContracts.TakePicture`, c'est-à-dire `MediaStore.ACTION_IMAGE_CAPTURE`
-   avec `EXTRA_OUTPUT` = cette entrée et le droit d'y écrire). L'application d'appareil photo est celle du téléphone :
-   ses réglages, son zoom, son flash, ses modes (choix de l'utilisateur : les meilleures photos du téléphone).
-3. Retour : réussi et fichier non vide, `IS_PENDING = 0` : la photo est dans la galerie. Annulé : l'entrée vide est
-   effacée, la fiche revient telle quelle. Réussi mais fichier vide (une application qui n'honore pas `EXTRA_OUTPUT`) :
-   l'entrée est effacée, « L'appareil photo n'a pas enregistré de photo. » (`Problems.expected`).
+2. ToolMap prépare un fichier à lui (`cache/camera/`, donné par un `FileProvider`) et lance l'appareil photo du
+   téléphone (`ActivityResultContracts.TakePicture`, c'est-à-dire `MediaStore.ACTION_IMAGE_CAPTURE` avec
+   `EXTRA_OUTPUT` = ce fichier et le droit d'y écrire). L'application d'appareil photo est celle du téléphone : ses
+   réglages, son zoom, son flash, ses modes (choix de l'utilisateur : les meilleures photos du téléphone). Une entrée
+   de la galerie en attente n'est jamais confiée à l'appareil photo (§ 14, essai du 2026-12-13).
+3. Retour : fichier non vide, ToolMap le verse dans la galerie (entrée de l'album « ToolMap » créée avec
+   `IS_PENDING = 1`, octets copiés, `IS_PENDING = 0`, fichier effacé) : la photo est dans la galerie ; un appareil
+   photo qui a écrit la photo mais répond « annulé » la donne quand même. Fichier vide et annulé : le fichier est
+   effacé, la fiche revient telle quelle. Réussi mais fichier vide (une application qui n'honore pas `EXTRA_OUTPUT`),
+   ou galerie qui refuse l'entrée : « L'appareil photo n'a pas enregistré de photo. » (`Problems.expected`).
 4. ToolMap lit l'EXIF (date, position, orientation, `FocalLengthIn35mmFilm`, `GPSImgDirection` s'il y est), lit la
    taille et le poids de l'original (Q17 B : pas de copie), puis ouvre « **Direction de la photo** » (Q20 A).
 
@@ -558,12 +561,9 @@ WebP d'Android (Skia) par rapport à Pillow ; position retirée ou non par le s�
 messageries avec plusieurs photos et un texte ; KMZ ouvert par d'autres applications de cartes (dont AlpineQuest) ;
 envoi et réception d'une photo dans un groupe réel.
 
-**Entrée en attente confiée à l'appareil photo** (risque, § 5, point 2). ToolMap crée l'entrée de la galerie avec
-`IS_PENDING = 1`, puis la confie à l'appareil photo du téléphone, une autre application ; or, tant que ce drapeau est
-mis, seul le propriétaire de l'entrée peut l'ouvrir (documentation de `MediaStore.MediaColumns.IS_PENDING`). Le droit
-d'écriture donné avec l'intention (Android ajoute `FLAG_GRANT_WRITE_URI_PERMISSION` à `ACTION_IMAGE_CAPTURE` :
-`Intent.migrateExtraStreamToClipData`) suffit peut-être : rien ne l'a vérifié. Repli, si l'appareil photo n'arrive pas à
-écrire : il écrit dans un fichier de ToolMap (`cache/camera/`, donné par un `FileProvider`), puis ToolMap verse la photo
-dans la galerie (entrée créée avec `IS_PENDING = 1`, octets copiés, `IS_PENDING = 0`, fichier effacé) ; le drapeau ne
-sert plus alors qu'à ToolMap, son usage prévu. À essayer sur l'émulateur au moment du code (la session maître s'en
-charge), puis avec des applications d'appareil photo de plusieurs marques.
+**Entrée en attente confiée à l'appareil photo** (risque vérifié, § 5, point 2). Essai sur l'émulateur du 2026-12-13 :
+l'appareil photo d'Android (`com.android.camera2`) plante en écrivant dans l'entrée `IS_PENDING = 1` créée par ToolMap
+(« Only owner is able to interact with pending/trashed item ») : le droit d'écriture donné avec l'intention ne suffit
+pas. Depuis, l'appareil photo écrit toujours dans un fichier de ToolMap, que ToolMap verse ensuite dans la galerie ; le
+drapeau ne sert plus qu'à ToolMap, son usage prévu. À essayer encore avec des applications d'appareil photo de
+plusieurs marques.

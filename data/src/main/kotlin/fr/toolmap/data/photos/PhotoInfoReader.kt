@@ -32,8 +32,17 @@ class PhotoInfoReader(
 
     private fun readOrNull(uri: Uri): PhotoInfo? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) } ?: return null
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        // Bounds only: decodeStream gives no bitmap then, only the size in [bounds].
+        val stream = resolver.openInputStream(uri)
+        if (stream == null) {
+            Problems.expected("photos.info.open", IOException("no stream for the image"))
+            return null
+        }
+        stream.use { BitmapFactory.decodeStream(it, null, bounds) }
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+            Problems.expected("photos.info.decode", IOException("not an image"), "mime" to bounds.outMimeType)
+            return null
+        }
         var name: String? = null
         var size = -1L
         resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->

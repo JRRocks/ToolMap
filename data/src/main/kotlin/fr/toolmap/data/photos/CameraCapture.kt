@@ -17,12 +17,11 @@ import java.util.Locale
 import java.util.UUID
 
 /**
- * The entry of the album « ToolMap » that the phone's camera app writes a photo into (`docs/specs/waypoint-photos.md`
- * § 4.1 and § 5): created by ToolMap before the camera opens (`IS_PENDING = 1` from Android 10), confirmed when the
- * camera came back with a photo, deleted otherwise. ToolMap owns the entry, so it can read it again later.
- *
- * The fallback of § 14 ([newCacheFile], [publish]): the camera writes into a file of ToolMap, which then pours it into a
- * new entry of the album; the pending flag is then only used by ToolMap.
+ * The photo of the phone's camera app, in the album « ToolMap » (`docs/specs/waypoint-photos.md` § 4.1, § 5, § 14): the
+ * camera writes into a file of ToolMap ([newCacheFile]), which ToolMap then pours into a new entry of the album
+ * ([publish]: `IS_PENDING = 1` from Android 10 while ToolMap writes, then 0). A pending entry is never handed to the
+ * camera: Android lets only its owner write into it (the camera of the emulator crashed on it, 2026-12-13). ToolMap
+ * owns the entry, so it can read it again later.
  */
 class CameraCapture(
     context: Context,

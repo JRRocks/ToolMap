@@ -56,7 +56,6 @@ class PhotosViewModel
     ) : ViewModel() {
         private val reader = PhotoInfoReader(context.contentResolver)
         private val capture = CameraCapture(context)
-        private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
         /** What the camera is writing into, for which waypoint; kept across a rotation of the screen. */
         private var captureFor: Pair<Long, CaptureTarget>? = null
@@ -91,6 +90,12 @@ class PhotosViewModel
                 for (uri in uris) {
                     val info = reader.read(uri)
                     if (info == null || !WaypointPhotos.acceptsSize(info.exif.widthPx, info.exif.heightPx)) {
+                        // Said on screen (« Cette image n'a pas pu être lue. ») and in the log.
+                        Problems.expected(
+                            "photos.add.unreadable",
+                            IllegalArgumentException("image not joined"),
+                            "read" to (info != null),
+                        )
                         unreadable = true
                         continue
                     }
@@ -151,16 +156,12 @@ class PhotosViewModel
          */
         fun prepareCapture(waypointId: Long): Uri? {
             captureFor?.let { (_, old) -> discard(old) }
+            // The camera writes into a file of ToolMap, poured into the album afterwards: a camera app may not write
+            // into an album entry ToolMap holds pending (`IS_PENDING`, refused by Android to any other app, seen on the
+            // camera of the emulator), so none is handed to it.
             val target =
-                if (prefs.getBoolean(KEY_VIA_FILE, false)) {
-                    capture.newCacheFile()?.let { file ->
-                        CaptureTarget(
-                            FileProvider.getUriForFile(context, TrackSharing.authority(context), file),
-                            file,
-                        )
-                    }
-                } else {
-                    capture.createEntry()?.let { CaptureTarget(it, null) }
+                capture.newCacheFile()?.let { file ->
+                    CaptureTarget(FileProvider.getUriForFile(context, TrackSharing.authority(context), file), file)
                 }
             if (target == null) {
                 mutableMessages.tryEmit(UiMessage(R.string.photo_camera_empty))
@@ -173,7 +174,8 @@ class PhotosViewModel
         /**
          * The camera came back ([taken]: a photo was taken). The photo is joined to its waypoint, then « Direction de
          * la photo » opens for it; for the waypoint being created ([PhotoHost.NEW]) it waits in [onNew] until the
-         * waypoint is saved. [fix] is the last position, for the place of the shot when the photo does not say it.
+         * waypoint is saved. [fix] is the last position, for the place of the shot when the photo does not say it. A
+         * camera that wrote the file but answered « cancelled » still gives its photo.
          */
         fun finishCapture(
             taken: Boolean,
@@ -182,26 +184,22 @@ class PhotosViewModel
         ) {
             val (waypointId, target) = captureFor ?: return
             captureFor = null
-            if (!taken) {
+            val written = target.file.isFile && target.file.length() > 0L
+            if (!written) {
                 discard(target)
+                if (taken) {
+                    // A camera app that does not honour EXTRA_OUTPUT (§ 14).
+                    Problems.expected("photos.capture.empty", IllegalStateException("camera wrote no photo"))
+                    mutableMessages.tryEmit(UiMessage(R.string.photo_camera_empty))
+                }
                 return
             }
+            if (!taken) Problems.expected("photos.capture.cancelled", IllegalStateException("photo written, cancelled"))
             viewModelScope.launch(Dispatchers.IO) {
-                val uri =
-                    if (target.file != null) {
-                        capture.publish(target.file)
-                    } else {
-                        target.uri.takeIf { capture.confirm(it) }
-                    }
+                val uri = capture.publish(target.file)
                 if (uri == null) {
-                    // A camera app that does not honour EXTRA_OUTPUT, or that cannot write a pending entry (§ 14):
-                    // the next photo goes through a file of ToolMap.
-                    Problems.expected(
-                        "photos.capture.empty",
-                        IllegalStateException("camera wrote no photo"),
-                        "viaFile" to (target.file != null),
-                    )
-                    prefs.edit().putBoolean(KEY_VIA_FILE, true).apply()
+                    // The album refused the photo (no room, gallery refusing): said, the file is gone.
+                    Problems.expected("photos.capture.publish", IllegalStateException("photo not published"))
                     mutableMessages.tryEmit(UiMessage(R.string.photo_camera_empty))
                     return@launch
                 }
@@ -302,12 +300,8 @@ class PhotosViewModel
         }
 
         private fun discard(target: CaptureTarget) {
-            if (target.file != null) {
-                if (target.file.exists() && !target.file.delete()) {
-                    Problems.expected("photos.capture.cache", java.io.IOException("camera file kept"))
-                }
-            } else {
-                capture.discard(target.uri)
+            if (target.file.exists() && !target.file.delete()) {
+                Problems.expected("photos.capture.cache", java.io.IOException("camera file kept"))
             }
         }
 
@@ -444,13 +438,6 @@ class PhotosViewModel
             )
         }
 
-        private companion object {
-            const val PREFS = "photos"
-
-            /** The camera of this phone could not write a pending album entry: it writes into a file (§ 14). */
-            const val KEY_VIA_FILE = "capture.viaFile"
-        }
-
         private fun trueBearing(
             magnetic: Double,
             lat: Double,
@@ -461,10 +448,10 @@ class PhotosViewModel
         }
     }
 
-/** What the camera writes into: an album entry, or a file of ToolMap shared by [uri] ([file], fallback of § 14). */
+/** What the camera writes into: a file of ToolMap ([file]) shared by [uri], poured into the album afterwards (§ 14). */
 class CaptureTarget(
     val uri: Uri,
-    val file: File?,
+    val file: File,
 )
 
 /** The last position of the phone when a photo was taken (§ 5): its place when the photo does not say it. */

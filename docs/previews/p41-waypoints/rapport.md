@@ -1722,3 +1722,25 @@ CI verte du ba4fccf (2026-12-13), qui porte aussi les commits 6e0b5bd et b933472
 push suivant) ; contrôle sur émulateur : écran de carte, moteur natif aux commandes.
 
 Code prêt pour l'essai : P41.15.2, P41.15.3, P41.14.4 (ba4fccf)
+
+### Corrections après l'essai sur l'émulateur du 2026-12-14 (session maître, ba4fccf)
+
+- **Les photos de la galerie n'étaient jamais gardées** (waypoint nouveau ou existant, sans message). Cause :
+  `PhotoInfoReader` lit la taille d'une image avec `BitmapFactory` en mode « taille seule », qui ne rend jamais
+  d'image ; le code prenait ce `null` pour un échec, et toute photo passait pour illisible. Le lecteur ne regarde plus
+  que la taille lue, et chaque refus passe par `Problems` (`photos.info.open`, `photos.info.decode`,
+  `photos.add.unreadable`). Les photos de l'appareil photo passaient par le même lecteur : elles en profitent.
+- **« Prendre une photo » échouait toujours** : l'appareil photo de l'émulateur plantait en écrivant dans l'entrée
+  `IS_PENDING = 1` de ToolMap. L'appareil photo écrit maintenant toujours dans un fichier de ToolMap (`cache/camera/`,
+  `FileProvider`), que ToolMap verse ensuite dans l'album « ToolMap » ; une entrée en attente n'est plus jamais
+  confiée à une autre application. Un appareil photo qui a écrit la photo mais répond « annulé » la donne quand même.
+  `docs/specs/waypoint-photos.md` § 5 et § 14 mis à jour.
+- Test de bout en bout `PhotosSaveTest` (Robolectric, vrai décodeur d'images, vrai `ContentResolver`, vraie base) :
+  photos choisies pour un waypoint enregistré (taille, ordre), photos d'un waypoint nouveau gardées à « Enregistrer »,
+  appareil photo lancé sur un fichier de ToolMap. Avec l'ancien lecteur, les deux premiers tests échouent (« 0 of 2 »,
+  « 0 of 1 ») ; avec la correction, ils passent. Le versement dans la galerie (MediaStore) ne se joue pas sous
+  Robolectric : à voir sur l'émulateur.
+- À refaire sur l'émulateur (session maître) : Prendre une photo (waypoint nouveau et existant), photos de la galerie
+  par la tuile « Photo » et par « Modifier » ; puis ce qui n'avait pu être essayé : « Direction de la photo » et ses
+  trois états, pastille, cônes au zoom 17, visionneuse, album « ToolMap », sauvegarde et restauration avec photos.
+
