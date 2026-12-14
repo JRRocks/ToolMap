@@ -1329,3 +1329,23 @@ Questions pour l'utilisateur (non codées) :
   et « Fermer », « Ouvrir les infos ». Recommandation : oui.
 
 Code prêt pour l'essai : a4-4a (numéros et cadrage) et « Position désactivée », avec P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (b378ff1)
+
+## 25. Code, 2026-12-14 : réponses « Recommandations » et repères de la liste
+
+CI verte sur `bb055b8` (0.4.817, run 49246127601, contrôle sur émulateur compris) :
+- **B** (réponse du 2026-12-14) : la ligne d'un destinataire de « Partager ma position » dit « ouvert dans Messages
+  aujourd'hui », « ouvert dans Messages hier », « ouvert dans Messages le 12/12 », à la place de « dernier envoi … ».
+- **Refus définitif de l'autorisation SMS** (réponse du 2026-12-14, `img/q-sms-refus-definitif.png`) : refusée une
+  deuxième fois hors des paramètres restreints, l'autorisation ouvre « Autorisation SMS refusée », « Android ne la demande
+  plus après deux refus. Pour l'accorder : », « 1. « Ouvrir les infos » ci-dessous », « 2. Autorisations ▸ SMS ▸
+  **Autoriser** », la note, « Fermer » et « Ouvrir les infos ». ToolMap s'en souvient : un essai suivant la rouvre aussitôt.
+  Un APK installé depuis le navigateur garde `n12-8b`.
+- **Repères de la liste (a4-4a)** : la cause des symboles absents était le rendu logiciel de l'émulateur (`-gpu
+  swiftshader_indirect`), trouvée par la session maître. Choix : la couche de symboles de la carte, en images (disque
+  bleu-vert, anneau blanc, chiffre blanc en gras, dessinés par Android), qui bouge avec la carte dans la même image,
+  comme les autres repères ; le dessin par Compose (`5242cca`) suivait la caméra avec une image de retard et est retiré.
+  Les captures de la CI (swiftshader) ne montrent pas ces repères : essai en `-gpu host`. Le cadrage compte la poignée
+  de la feuille (le repère 1 ne la touche plus).
+- « Partager ma position » : un appui simple sur la boîte des coordonnées ouvre son menu, dont la ligne ouvre l'écran.
+
+Code prêt pour l'essai : repères de la liste, « ouvert dans Messages », refus définitif, avec P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (bb055b8)
