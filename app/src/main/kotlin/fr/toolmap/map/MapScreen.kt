@@ -195,8 +195,8 @@ import fr.toolmap.data.tracks.SavedSketch
 import fr.toolmap.data.tracks.TrackLibrary
 import fr.toolmap.data.tracks.TrackSelection
 import fr.toolmap.data.weather.WeatherStatus
-import fr.toolmap.datalayers.LegendActions
 import fr.toolmap.datalayers.AntennaSheet
+import fr.toolmap.datalayers.LegendActions
 import fr.toolmap.datalayers.LegendFacts
 import fr.toolmap.datalayers.LegendPanel
 import fr.toolmap.datalayers.NetworkFacts
@@ -204,8 +204,8 @@ import fr.toolmap.datalayers.NetworkSettingsPanel
 import fr.toolmap.datalayers.QuietSettingsPanel
 import fr.toolmap.datalayers.QuietZoneFacts
 import fr.toolmap.datalayers.QuietZoneSheet
-import fr.toolmap.datalayers.rememberSunFacts
 import fr.toolmap.datalayers.antennaText
+import fr.toolmap.datalayers.rememberSunFacts
 import fr.toolmap.datalayers.simOperator
 import fr.toolmap.download.ZoneEstimate
 import fr.toolmap.download.formatBytes

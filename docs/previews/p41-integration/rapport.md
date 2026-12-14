@@ -7,7 +7,10 @@ de codage P41, refaite à la demande (« Refais la version d'essai »), numéros
 n'ajoute aucune fusion : elle code le liant que seule cette branche réunit, la légende commune des couches (§ 3.9). La
 0.4.1202 n'en ajoute pas non plus : elle rend rouge, en mode nuit, le calendrier de « Saison du calque » (§ 3.10). La
 0.4.1203 réunit, à la demande de la session maître, le dernier commit vert de l'interface (`7288c5b7` : ses enveloppes
-des sélecteurs de date et d'heure, et sa garde étendue), qui remplace l'enveloppe de la 0.4.1202 (§ 3.10).
+des sélecteurs de date et d'heure, et sa garde étendue), qui remplace l'enveloppe de la 0.4.1202 (§ 3.10). La
+0.4.1204 réunit, à la demande de la session maître (« Refais la version d'essai »), les corrections vertes de la pente
+(`fd589a10`) et de la couverture (`70d48916`) et le rapport de l'interface (`a503e10a`), avec les premières
+« Nouveautés » des sessions (§ 3.11).
 
 ## 1. Ce que contient la version 0.4.1200
 
@@ -40,8 +43,27 @@ l'essai de la session maître), avait son run en cours au dernier build. La proc
 Jamais `claude/peaceful-brahmagupta-xv1a4h`.
 
 Depuis : la 0.4.1203 a réuni `claude/amazing-wright-zbaqpk` à `7288c5b7` (0.4.1007, run « CI » n° 667 vert), à la
-demande de la session maître (§ 3.10) ; les autres branches restent au commit du tableau jusqu'à « Refais la version
-d'essai ».
+demande de la session maître (§ 3.10). La 0.4.1204 (§ 3.11) réunit, à sa demande, les branches marquées « nouveau » :
+
+| Fonction | Branche | Commit dans la 0.4.1204 | Version de la branche | Run CI vert |
+|---|---|---|---|---|
+| Pente, avalanche, zone et saison | `claude/modest-albattani-z1ltvt` | `fd589a10`, nouveau | 0.4.441 | 668 |
+| Baromètre | `claude/laughing-babbage-4z941r` | `18f47ff9` | 0.4.304 | 490 |
+| Couverture mobile, zones de quiétude, horizon | `claude/epic-cannon-mlnbm6` | `70d48916`, nouveau (code `735bf084`) | 0.4.529 | 666 et 671 |
+| Soleil, ombre du relief, vue d'ici | `claude/loving-wright-hqyz7u` | `9320541f` | 0.4.620 | 637 |
+| Demi-tour, même chemin, veilleur | `claude/charming-albattani-nkz5by` | `661964d1` | 0.4.714 | 646 |
+| SMS, position reçue, radios LoRa | `claude/sleepy-edison-ss1iyy` | `0ff400d6` | 0.4.819 | 633 |
+| Photos des waypoints | `claude/brave-lamport-0fusmm` | `fe2cd5d0` | 0.4.919 | 642 |
+| Mode nuit rouge, tuto guidé | `claude/amazing-wright-zbaqpk` | `a503e10a`, nouveau (rapport seul depuis `7288c5b7`) | 0.4.1007 | 670 |
+| Mise à jour, APK plus léger | `claude/eager-fermi-sh7zkz` | `c55aec51` | 0.4.1111 | 649 |
+
+Pas pris dans la 0.4.1204, hors du périmètre donné par la session maître (la pente, la couverture et l'interface ;
+« N'attends pas la sortie » ; numéros de notification inchangés) : le baromètre à `6b17af48` (vert : la baisse de
+pression sous une étiquette à elle) et ses rapports ; la sortie à `2cc41a74` et `4c05423c` (verts : ses numéros de
+notification 41600 à 41699, « trop tard », note sans altitudes, bande du retour), `91622a8c` (retour compté après une
+coupure du GPS, run en cours) et ses rapports ; les photos à `91f62143` (vert : le fichier égaré du § 5.1 retiré, lignes
+« Nouveautés ») ; les rapports du relief (`4ea5018c`), du sans réseau (`3a974827`, `e7c78801`) et de la mise à jour
+(`682fd47c`, aperçu 23). Les lignes « Nouveautés » de ces rapports sont lues quand même (§ 3.11).
 
 ## 2. Pour l'installer (session maître)
 
@@ -224,6 +246,79 @@ connaît pas (défaut de la seule réunion : la saison et le mode nuit viennent 
   branches différentes), corrigé ici : ces boutons passent par `PillButton` du thème, la pilule de Material qui suit le
   mode nuit ; hors du mode nuit, rien ne change (même forme, mêmes couleurs, mêmes marges).
 
+### 3.11 Pente, couverture et interface réunies ; « Nouveautés » (0.4.1204)
+
+Demande de la session maître, le 2026-12-14 (« Refais la version d'essai ») : réunir par-dessus la 0.4.1203 les
+corrections vertes de la pente et de la couverture, et le rapport de l'interface ; ne pas attendre les deux corrections
+en cours de la sortie ; garder les enveloppes de l'interface pour toute nouvelle fenêtre et les numéros de notification ;
+réunir les lignes « Nouveautés ».
+
+- **Fusions** (merge, chacune après le vert de sa CI) : la pente à `fd589a10` (run « CI » n° 668 : puces de « Saison du
+  calque » sur deux rangées à 320 dp, menu « + Ajouter une condition » à 16 dp du bord), la couverture à `70d48916`
+  (code `735bf084`, runs n° 666 et 671 : libellé du bouton de l'opérateur noir en demi-gras, antennes sur la carte à
+  partir du zoom 13 et leur fiche, corrections de l'essai de `3e3299e2`, panneau « Réseau affiché »), l'interface à
+  `a503e10a` (run n° 670 : son rapport, § 31, seul). Conflits résolus en gardant les deux côtés :
+  - `MapController.kt` : les couches des antennes s'installent après celles des alertes, avant celles des positions
+    reçues et des cônes des photos, et se rejouent comme elles après un changement de style ;
+  - `MapScreen.kt` : la fiche d'une antenne (`AntennaEffects`, avec les réglages du calque « Réseau mobile » pris dans la
+    légende commune) et le waypoint prérempli depuis une antenne (`WaypointDraft.prefill`), à côté de la légende, de la
+    position reçue et des photos ;
+  - `WaypointDialog.kt` : les paramètres des photos et de la position reçue, et le `prefill` de la couverture ;
+  - `LegendPanelTest.kt` : les 9 tests de la légende commune et les 3 du réseau mobile ; `DrawViewModelTest.kt` ;
+  - journal : les deux côtés ; `version.properties` : la plage de la version d'essai.
+- **Défaut de la seule réunion, corrigé ici** : la fiche d'une antenne (`datalayers/AntennaSheet.kt`, couverture)
+  ouvrait la feuille (`ModalBottomSheet`) et le bouton « Aller vers » (`Button`) de Material, que la garde de
+  l'interface refuse (`WindowWrappersTest`) : en mode nuit, la fiche serait restée hors du rouge. Elle passe par les
+  enveloppes du thème (`ModalBottomSheet`, `PillButton`) ; hors du mode nuit, rien ne change.
+- **Puces de « Saison du calque » à 320 dp** (demande de la session maître) : le test de la pente « in a 320 dp
+  dialog, as on a phone, the presets hold on two rows » passe dans la version d'essai, et le rendu du dialogue de la
+  version d'essai à 320 dp (`-Ptoolmap.renders`) montre deux rangées, « Hiver », « Été », puis « Saison des
+  bulletins », « Toute l'année » (la seconde finit vers 288 dp sur 320). Comparaison avec l'aperçu validé `14-saison`
+  de la pente : `img/comparaison-14-saison-320.png`. Écart connu, que la pente a écrit dans son rapport sans question :
+  16 dp entre les deux rangées au lieu de 8, pour garder 48 dp de toucher par puce. Autre écart, de la pente aussi
+  (son rendu `62-saison-320` le montre de même) : le texte des champs « Du » et « Au », plus petit que dans l'aperçu
+  (§ 5.8). Le dialogue de la version d'essai a le fond blanc de l'aperçu (style « Crête », § 3.6).
+- **Numéros de notification** : inchangés depuis la 0.4.1200 (4100 ; 4300 à 4304, dont 4302 la baisse de pression et
+  4304 l'heure de demi-tour ; 4310 à 4312 ; 4400 et 4700 et suivants ; 0x7031 à 0x7033).
+- **« Nouveautés »** : les sessions ont écrit 31 lignes dans leurs rapports, toutes au 2026-12-14. La page n'en montre
+  que quatre par date, et les cinq dernières dates (règle validée, § 3.5 de `docs/specs/app-update.md`, vérifiée par
+  `WhatsNewFileTest`). La version d'essai a donc une section du 2026-12-14 de quatre lignes, mot pour mot des
+  rapports : la première ligne de chacune des trois priorités de l'utilisateur (N1, risque d'avalanche ; N2,
+  conditions d'affichage ; N7, pression) et celle du mode nuit rouge, le seul changement qui touche tous les écrans
+  (question 5) :
+
+  ```markdown
+  ## 2026-12-14
+  - 🗺️ Risque d'avalanche sur la carte : à activer dans Réglages ▸ Avalanche
+  - 🗺️ Conditions d'affichage : pente, versant, pays, massif ou saison
+  - ⛅ Courbe de la pression sur 24 h : « Pression » dans « Ma position »
+  - 🌙 Mode nuit rouge : tout l'écran en rouge, dans Menu ▸ Mode nuit
+  ```
+
+  Chaque ligne est vraie dans le code réuni : section « Avalanche » des réglages et bulletins coupés au départ ;
+  conditions « Pente », « Orientation », « Zone » (pays, massif) et « Saison » ; « Pression » dans « Ma position » ;
+  « Mode nuit » dans le menu. ⛅ et 🌙 sont ajoutés aux émojis permis de `WhatsNewFileTest` : E0.6 dans
+  `emoji-test.txt` 15.1 (miroir `unicode-org/unicodetools`), sous l'Emoji 5.0 d'Android 8. La section du 2026-12-13
+  (mise à jour) ne change pas. Les émojis restent à faire valider par l'utilisateur avant une release (réponse 8 B de
+  la mise à jour).
+
+  Les 27 autres lignes, hors de la page, mot pour mot (non vérifiées une à une dans la version d'essai : à vérifier
+  quand l'une entre dans la page) :
+
+  | Session (rapport) | Lignes |
+  |---|---|
+  | Pente (`p41-pente-zone`) | 🗺️ IGN Pentes et SnowBase Map peuvent suivre le bulletin d'avalanche · 🗺️ « Rando Hiver » suit le bulletin, une fois les bulletins activés |
+  | Couverture (`p41-couches`) | 🗺️ Calque « Réseau mobile » : où votre opérateur passe, selon le relief (tout à fait vraie avec P41.12.6 seulement, d'après la session) · 🗺️ Antennes sur la carte dès le zoom 13 : touchez-en une pour sa fiche · 🗺️ Calque « Zones de quiétude » : la faune à préserver ce mois-ci · 🚶 Un itinéraire signale les zones de quiétude et peut les éviter |
+  | Baromètre (`p41-barometre`) | 🔔 Alerte quand la pression chute vite : le temps peut se dégrader · 🔔 Seuil de l'alerte de pression à régler dans Réglages ▸ Alertes · 🌡️ La courbe continue GPS éteint, à couper dans Réglages ▸ Alertes |
+  | Soleil et vue (`p41-relief`, § 33) | ☀️ Ombre des montagnes heure par heure : menu d'un point ▸ Soleil et vue · 🌄 Heures de soleil d'un point, crêtes comprises : touchez la carte · 👁️ Ce qui se voit d'un point, en couleur sur la carte : onglet Vue · 🔭 Voyez si B se voit depuis A, et ce qui le cache : onglet Ligne de vue |
+  | Sortie (`p41-sortie`, § 34) | 🚶 Les temps de marche suivent votre allure, apprise de vos traces · ⏰ Heure de demi-tour avec « Aller vers » : à activer dans Alertes · 🔙 « Revenir par le même chemin » dans le menu Position · 👥 « Confier ma sortie » : un membre est alerté si vous ne rentrez pas |
+  | Sans réseau (`p41-sans-reseau`, § 28) | 📤 Envoyez votre position par SMS depuis la boîte des coordonnées · 📍 Une position reçue par SMS, lien ou texte collé s'ouvre sur la carte · 👥 L'alerte au groupe part aussi par SMS, à activer dans les réglages · 👥 Le partage vous dit quand le serveur ne répond plus |
+  | Photos (`p41-waypoints`) | 📍 Ajoutez des photos à vos points, avec la direction de la prise de vue · 👥 Les photos de vos points partent aussi avec le groupe · 🚶 Créez trace, itinéraire ou point depuis « Traces et waypoints » · 🗺️ Effacez les tuiles d'une zone dans « Stockage » ou « Téléchargements » |
+  | Interface (`p41-interface`, § 30.2) | 👋 Un tour guidé de ToolMap au premier lancement, à passer d'un geste · 📖 Menu ▸ Plus ▸ Guide des fonctions : où trouver chaque outil |
+
+  Leurs émojis hors de la liste permise (🔔, 🌡️, ☀️, 🌄, 👁️, 🔭, ⏰, 🔙, 👋, 📖) sont tous de E0.6 à E1.0 dans le même
+  fichier : à ajouter à la liste du test quand leur ligne entre dans la page.
+
 ## 4. Questions pour l'utilisateur
 
 La version d'essai n'attend pas les réponses : elle suit à chaque fois le choix recommandé.
@@ -268,6 +363,15 @@ pas.
 2. Sans bulletin valable, la section grise que propose la spec de la pente (§ 5.12 : les quatre classes et « Opacité
    30 % partout : aucun bulletin valable » sur fond gris), à montrer d'abord en aperçu, comme le demande la spec.
 
+**Question 5 : les « Nouveautés » de la version d'essai.** Les sessions ont proposé 31 lignes, toutes au 2026-12-14 ;
+la page n'en montre que quatre par date, et les cinq dernières dates (règle validée, § 3.11).
+1. (recommandé, dans la version d'essai) Quatre lignes au 2026-12-14 : la première de chacune de vos trois priorités
+   (risque d'avalanche, conditions d'affichage, pression) et le mode nuit rouge ; les 27 autres restent dans ce rapport.
+   À la publication sur `main`, les fonctions sortent en plusieurs fois, quatre lignes par date.
+2. Quatre autres lignes, à choisir dans le tableau du § 3.11 (par exemple une par fonction, pour quatre fonctions).
+3. Plus de quatre lignes par date (règle du § 3.5 de la spec de la mise à jour et `WhatsNewFileTest` à changer) :
+   toutes les lignes des sessions sur la page.
+
 ## 5. À transmettre aux sessions
 
 Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à une session.
@@ -276,7 +380,8 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
    dépôt, nommé `` ebp)(\\.tmp)?""")|X| ``, ne contient qu'une ligne de Kotlin (`private val SAFE_NAME = …`) : une
    sortie égarée. Son nom contient `"`, `?` et `|`, interdits sous Windows : un checkout de la branche, ou de la
    version d'essai, échoue sur le poste (`git worktree add` de `branch-check.sh`). À retirer dans la branche ; la
-   version d'essai suivante le perdra avec la fusion.
+   version d'essai suivante le perdra avec la fusion. Retiré dans la branche par `91f62143` (vert), hors du périmètre
+   de la 0.4.1204 : il est encore dans cette version, et part à la prochaine.
 2. **SMS, position reçue, radios LoRa** (`claude/sleepy-edison-ss1iyy`, commit `91645187` [P41.9.3]) : « Partager »
    a quitté la rangée d'icônes du point central (`CenterPointTest`), mais la ligne G12 de `docs/specs/ui-index.md`
    dit toujours « Copier · Partager · Ouvrir avec ».
@@ -289,10 +394,9 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
    altitudes manquantes par `SunFacts.missing`. Le favori « Couverture » (P41.12.11, couverture) l'attend aussi. Le
    reste de la légende (risque, IGN Pentes, bandeau caché sous la pastille), qu'aucune branche n'avait codé, l'est dans
    la version d'essai (§ 3.9) : la pente et les couches n'ont rien à y refaire.
-4. **Nouveautés** : `app/src/main/assets/nouveautes.md` n'a que les lignes de la mise à jour (2026-12-13). Les
-   sessions écrivent leurs lignes dans une section « Nouveautés » de leur rapport, sans créer le fichier (consigne de
-   la session maître, 2026-12-14) ; la version d'essai les réunira à la prochaine refonte (déjà écrites : relief § 33,
-   SMS § 28) et n'en invente aucune.
+4. **Nouveautés** : réunies dans la 0.4.1204 (§ 3.11) : quatre lignes dans la page, les 27 autres dans ce rapport
+   (question 5). Aucune n'est inventée ni récrite. Une ligne qui entre dans la page avec un émoji nouveau demande sa
+   vérification dans `emoji-test.txt` et son ajout à la liste de `WhatsNewFileTest`.
 5. **Dialogues et menus de la pente et de la sortie en style « Crête »** (§ 3.6) : à comparer à leurs aperçus validés.
 6. **Mode nuit rouge** (`claude/amazing-wright-zbaqpk`) : sa garde étendue et ses enveloppes des sélecteurs sont dans
    la version d'essai (0.4.1203, § 3.10). Le § 3.4 de `docs/specs/red-night-mode.md` peut nommer le sélecteur de
@@ -301,6 +405,13 @@ Défauts venus d'une seule branche, non corrigés ici, et travail qui revient à
    boutons pleins appellent le `Button` de Material, que la garde du mode nuit refuse dans la version d'essai ; ils y
    passent par `PillButton` (§ 3.10). Pour information : un nouveau bouton plein dans ces branches gagnera à passer par
    les boutons du thème (`fr.toolmap.ui.theme`), sinon chaque version d'essai le reprendra.
+
+8. **Pente** (`claude/modest-albattani-z1ltvt`) : dans « Saison du calque », le texte des champs « Du » et « Au » est
+   plus petit que dans l'aperçu validé `14-saison` : « 1 déc. » fait 72 px de large contre 84 dans l'aperçu, à la même
+   échelle (le titre a la même largeur des deux côtés ; `img/comparaison-14-saison-320.png`, et le rendu
+   `rendus/62-saison-320.png` de la pente montre le même écart). Le champ (`OutlinedTextField`, style par défaut)
+   prend sans doute le style du texte du dialogue (`bodyMedium`, 14 sp) au lieu de celui d'un champ (`bodyLarge`,
+   16 sp). Non corrigé ici : défaut d'une seule branche.
 
 ## 6. Vérifications
 
@@ -395,5 +506,25 @@ Version 0.4.1203 sur GitHub :
   barometer/, the alert checked (0 warnings) ». Aucune release publiée (« publish: skipped », `.conception-privee`).
   Le calendrier de la saison et les boutons pleins de la sortie et des photos ne paraissent pas dans ce contrôle (mode
   nuit éteint, écrans non ouverts) : leur essai à l'écran revient à `branch-check.sh`.
+
+Version 0.4.1204 (pente, couverture et interface réunies, fiche d'une antenne, « Nouveautés », § 3.11), en local :
+
+- CI verte avant chaque fusion : `fd589a10` (pente, run « CI » n° 668, 49356295434), `735bf084` puis `70d48916`
+  (couverture, runs n° 666 et 671, 49361306549), `a503e10a` (interface, run n° 670, 49361032648).
+- `./gradlew :core:compileTestKotlin :data:compileDebugUnitTestKotlin :app:compileDebugUnitTestKotlin` après les trois
+  fusions : vert.
+- `./gradlew :core:test --tests '*WindowWrappersTest*' --tests '*SilentFailure*' :app:testDebugUnitTest --tests
+  '*SeasonDialogTest*' --tests '*LegendPanelTest*' --tests '*AntennaSheetTest*' --tests '*SeasonCalendarRedNightTest*'
+  --tests '*DrawViewModelTest*' --tests '*WaypointDialog*' -Ptoolmap.renders=…` : vert après le passage de la fiche
+  d'une antenne aux enveloppes (`SeasonDialogTest` 6, dont « 320 dp, deux rangées » de la pente ; `LegendPanelTest`
+  12 ; `AntennaSheetTest` 2 ; `SeasonCalendarRedNightTest` 2 ; `DrawViewModelTest` 17 ; `WindowWrappersTest` 3) ;
+  rendus de « Saison du calque » à 411 et 320 dp regardés (§ 3.11).
+- Numéros de notification relevés dans le code avant et après les fusions : identiques.
+- `./gradlew spotlessApply` seul (ordre de deux imports de `MapScreen.kt` venus de la fusion), puis `./gradlew check
+  assembleDebug` : **vert** en 8 min 48 s (« version 0.4.1203 → 0.4.1204 »). Tests : `:core` 1898 (4 sautés, dont
+  `WindowWrappersTest` 3), `:app` 1025 (270 rendus sautés, dont `WhatsNewFileTest`, `SeasonDialogTest` 6,
+  `AntennaSheetTest` 2, `LegendPanelTest` 12), `:data` 558 (1 sauté), `:p2p` 35 (3 sautés), `:engine` 24 dont
+  `EngineParityTest` 16 (moteur natif inchangé) ; aucun échec ; lint vert ; APK `ToolMap-debug-0.4.1204.apk`.
+- `CI=true ./gradlew help` : vert.
 
 Code prêt pour l'essai : version 0.4.1203, commit e62db371, run « CI » n° 669 vert (contrôle sur émulateur compris).

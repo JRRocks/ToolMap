@@ -20,6 +20,32 @@
 
 ---
 
+## 2026-12-14 — Version d'essai P41 (0.4.1204) — [P41] Pente, couverture et interface réunies ; fiche d'une antenne dans le rouge ; « Nouveautés » (Claude, session cloud « version d'essai »)
+- **Branche / commit** : `claude/determined-bell-eysbyw` ; le commit et le run vert sont sur la dernière ligne de `docs/previews/p41-integration/rapport.md`.
+- **Objectif** : demande de la session maître, le 2026-12-14 (« Refais la version d'essai ») : réunir par-dessus la 0.4.1203 les corrections vertes de la pente (`fd589a10`, 0.4.441, run « CI » n° 668) et de la couverture (`70d48916`, code `735bf084`, 0.4.529, runs n° 666 et 671), et le rapport de l'interface (`a503e10a`, run n° 670) ; vérifier qu'avec le dialogue de 320 dp de la version d'essai les puces de « Saison du calque » tiennent sur deux rangées ; garder les enveloppes de l'interface pour toute nouvelle fenêtre, les numéros de notification, et réunir les lignes « Nouveautés » des rapports. Ne pas attendre les deux corrections en cours de la sortie (version suivante).
+- **Copies** : les neuf branches dans cette version (commit, numéro de leur `version.properties`) :
+  - `claude/modest-albattani-z1ltvt` (pente, avalanche, zone, saison) : `fd589a10` (0.4.441), nouveau ;
+  - `claude/laughing-babbage-4z941r` (baromètre) : `18f47ff9` (0.4.304), inchangé ;
+  - `claude/epic-cannon-mlnbm6` (couverture, quiétude, horizon) : `70d48916` (0.4.529), nouveau ;
+  - `claude/loving-wright-hqyz7u` (soleil, relief, vue) : `9320541f` (0.4.620), inchangé ;
+  - `claude/charming-albattani-nkz5by` (demi-tour, même chemin, veilleur) : `661964d1` (0.4.714), inchangé ;
+  - `claude/sleepy-edison-ss1iyy` (SMS, position reçue, LoRa) : `0ff400d6` (0.4.819), inchangé ;
+  - `claude/brave-lamport-0fusmm` (photos des waypoints) : `fe2cd5d0` (0.4.919), inchangé ;
+  - `claude/amazing-wright-zbaqpk` (nuit rouge, tuto) : `a503e10a` (0.4.1007), nouveau ;
+  - `claude/eager-fermi-sh7zkz` (mise à jour, APK plus léger) : `c55aec51` (0.4.1111), inchangé.
+  La version passe à 0.4.1204.
+- **Aperçu validé (`CLAUDE.md`, modifications UI/UX, point 5)** : aucun nouveau ici ; ce qui change à l'écran vient des sessions et suit leurs aperçus validés, consignés dans leurs entrées réunies ci-dessous : `14-saison` et `02-A-ajout` (pente, `docs/previews/p41-pente-zone/`), `04-reseau-affiche` et `06-fiche-antenne` (couverture, `docs/previews/p41-couches/`). La fiche d'une antenne passe par les enveloppes du thème : hors du mode nuit, rien ne change à l'écran.
+- **Réalisé** :
+  - fusions (merge) de `fd589a10`, `70d48916` et `a503e10a` ; conflits : `MapController.kt` (couches des antennes installées et rejouées avec celles des alertes, des positions reçues et des cônes des photos), `MapScreen.kt` (fiche d'une antenne et préremplissage d'un waypoint depuis une antenne, à côté de la légende commune et des fenêtres des autres branches), `WaypointDialog.kt` (paramètres des photos et `prefill` de la couverture), `LegendPanelTest.kt` (tests des deux côtés), `DrawViewModelTest.kt` ; journal : les deux côtés ; `version.properties` : la plage de la version d'essai ;
+  - la fiche d'une antenne (`datalayers/AntennaSheet.kt`) ouvrait la feuille et le bouton « Aller vers » de Material, refusés par la garde de l'interface : `ModalBottomSheet` et `PillButton` du thème à la place ; défaut de la seule réunion, corrigé ici ;
+  - puces de « Saison du calque » : rendues à 320 dp dans le dialogue de la version d'essai, deux rangées (« Hiver », « Été » ; « Saison des bulletins », « Toute l'année ») ; comparaison avec l'aperçu `14-saison` : `docs/previews/p41-integration/img/comparaison-14-saison-320.png` ;
+  - numéros de notification inchangés (4100 ; 4300 à 4304, 4302 la baisse de pression et 4304 l'heure de demi-tour ; 4310 à 4312 ; 4400 et 4700 et suivants ; 0x7031 à 0x7033) ;
+  - « Nouveautés » : une section du 2026-12-14, quatre lignes au plus par date (règle de la page) : risque d'avalanche, conditions d'affichage, pression, mode nuit rouge, mot pour mot des rapports ; ⛅ et 🌙 ajoutés aux émojis permis de `WhatsNewFileTest` après vérification dans `emoji-test.txt` 15.1 (E0.6) ; les autres lignes et la question de leur répartition : rapport, § 3.11 et § 4.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : compilation des tests des trois modules après les fusions (vert) ; `./gradlew :core:test --tests '*WindowWrappersTest*' --tests '*SilentFailure*' :app:testDebugUnitTest --tests '*SeasonDialogTest*' --tests '*LegendPanelTest*' --tests '*AntennaSheetTest*' --tests '*SeasonCalendarRedNightTest*' --tests '*DrawViewModelTest*' --tests '*WaypointDialog*' -Ptoolmap.renders=…` vert (dont le test de la pente « 320 dp, deux rangées ») ; build complet, CI et contrôle sur émulateur : rapport, § 6.
+- **Problèmes / dette technique** : 27 lignes « Nouveautés » des sessions hors de la page faute de place (question, rapport § 4) ; entre les deux rangées de puces, 16 dp au lieu de 8 dans l'aperçu (écart écrit par la pente, rapport § 3.11) ; texte des champs « Du » et « Au » plus petit que dans l'aperçu `14-saison`, dans la pente comme ici (à transmettre, rapport § 5.8) ; les numéros de notification propres de la sortie (41600 à 41699) et l'étiquette de la pression du baromètre, verts dans leurs branches, ne sont pas encore réunis.
+- **Prochaine étape recommandée** : la session maître passe la 0.4.1204 sur l'émulateur du poste (mode nuit : calendrier de « Saison du calque », « Garder la direction », fiche d'une antenne) ; à « Refais la version d'essai », les corrections de la sortie et du baromètre, puis le numéro suivant.
+
 ## 2026-12-14 — Version d'essai P41 (0.4.1203) — [P41] Enveloppes des sélecteurs de l'interface réunies, boutons pleins de la sortie et des photos dans le rouge (Claude, session cloud « version d'essai »)
 - **Branche / commit** : `claude/determined-bell-eysbyw` ; le commit et le run vert sont sur la dernière ligne de `docs/previews/p41-integration/rapport.md`.
 - **Objectif** : demande de la session maître, le 2026-12-14 : la session de l'interface a poussé ses propres enveloppes des sélecteurs (`7288c5b7` de `claude/amazing-wright-zbaqpk`) ; dès son run vert, la réunir et remplacer l'enveloppe du calendrier de la 0.4.1202 par la sienne, pour qu'il n'y en ait qu'une et que sa garde couvre « Saison du calque » ; envelopper de même tout autre sélecteur que sa garde signalerait.
