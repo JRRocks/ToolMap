@@ -29,7 +29,7 @@
   - Réponse de l'utilisateur du 2026-12-14, transmise par la session principale, mot pour mot : « Baromètre 9. ligne grisée sans baromètre : c, interrupteur seul grisé ». **Aperçu validé** : variante C de l'image 15 (`docs/previews/p41-barometre/img/15-sombre-ligne-grisee.png`, page `sombre.html`), validée le 2026-12-14.
   - `DisabledSwitchRow` (utilisée seulement par cette ligne) : l'icône, le titre et l'explication dans leurs couleurs normales ; l'interrupteur seul à 38 % ; la ligne reste désactivée pour l'accessibilité (`toggleable(enabled = false)`). Spec § 8 et § 11, `ui-index.md` (Réglages ▸ Alertes), rapport § 24.
 - **Décisions (ADR)** : aucune.
-- **Tests / vérifications** : voir le rapport de conception, § 24 (rendus clair et sombre à 1,0 et 1,3 comparés à l'aperçu, build complet, CI).
+- **Tests / vérifications** : voir le rapport de conception, § 24 (rendus clair et sombre à 1,0 et 1,3 comparés à l'aperçu, build complet, CI). Essai de 50dea634 par la session principale sur l'émulateur, en clair, en sombre et à × 1,3 : conforme, aucun plantage (rapport § 25).
 - **Problèmes / dette technique** : aucun.
 - **Prochaine étape recommandée** : la session principale reprend ce commit dans la version d'essai et repasse les écrans en thème sombre sur l'émulateur ; P41.3.8 sur un téléphone (utilisateur).
 

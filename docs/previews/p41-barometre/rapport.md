@@ -1363,4 +1363,14 @@ ToolMap lancé (APK de release, puis de debug), ni plantage ni ANR, moteur natif
 du baromètre, l'alerte vérifiée, aucun avertissement. L'émulateur a un baromètre : la ligne sans baromètre ne s'y
 montre pas ; elle se vérifie par les rendus ci-dessus (image 16) et `SettingsScreenTest`.
 
-Code prêt pour l'essai : la ligne sans baromètre, variante C de Q9 (50dea634)
+(Code prêt pour l'essai à 50dea634 ; essai au § 25.)
+
+## 25. Essai de 50dea634 par la session principale (2026-12-14) : conforme
+
+Essai sur l'émulateur de 0.4.306, en clair, en sombre et à une police de 1,3 : conforme, aucun plantage, rien à
+corriger. Couvert : la ligne « Pression », les courbes sur 24 h et sur 3 jours, et le cadre GPS entier. Dans cette
+branche, les trois lignes de pression de Réglages ▸ Alertes viennent après « Écart toléré », parce que « Heure de
+demi-tour » n'y est pas ; l'ordre choisi par l'utilisateur (demi-tour d'abord) est tenu par la version d'essai. Il ne
+reste que l'essai sur le téléphone de l'utilisateur (P41.3.8).
+
+Code prêt pour l'essai : P41.3.8, sur le téléphone de l'utilisateur (50dea634)
