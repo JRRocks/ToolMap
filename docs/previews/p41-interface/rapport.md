@@ -1766,3 +1766,42 @@ sont conformes à la variante 7 b, et le thème normal ne change pas. Réponses 
   montre où sont les choses, elle ne change aucun réglage.
 
 Aucun code nouveau.
+
+## 30. 2026-12-14 — Enveloppes du mode nuit rouge, lignes « Nouveautés »
+
+Demande de la session maître après la version d'essai 0.4.1200, qui réunit les neuf branches P41 : 13 feuilles,
+dialogues et menus d'autres branches échappaient au rouge.
+
+### 30.1 Les enveloppes
+
+- Elles sont décrites dans `docs/specs/red-night-mode.md` § 3.3.1. Sept enveloppes de `fr.toolmap.ui.theme` :
+  `ModalBottomSheet`, `Dialog`, `Popup`, `AlertDialog`, `DropdownMenu`, `Button` et `PillButton`. Le tableau donne leur
+  fichier, ce qu'elles remplacent et ce qu'elles font dans le rouge, puis les briques pour une autre fenêtre
+  (`LocalRedNight`, `RedNightWindow()`, `RedNightFilter`). Leurs noms et leur signature ne changent pas sans un
+  nouvel ADR.
+- `RedNightWindowsTest` (`:app`, dans `./gradlew check`) : le § 3.3 de la spécification le promettait, il n'avait
+  jamais été écrit. Hors de `ui/theme`, il refuse tout import ou appel complet d'une fenêtre ou d'un bouton plein de
+  Material ou de Compose. Il vérifie aussi que chaque enveloppe pose le filtre. Essayé avec une feuille de Material
+  ajoutée exprès : le test échoue et donne le fichier et la ligne. Une réunion de branches qui apporte une fenêtre
+  hors des enveloppes échoue donc à `check`. À reprendre dans la version d'essai.
+- `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : vert.
+- CI « CI » de 3290880 (49321980289) : verte, contrôle sur l'émulateur compris.
+
+### 30.2 Nouveautés
+
+Au format de `docs/specs/app-update.md` § 3.5 (branche `claude/eager-fermi-sh7zkz`), pour `nouveautes.md`, que je ne
+crée pas : la version d'essai réunit les lignes.
+
+```markdown
+## 2026-12-14
+- 🌙 Mode nuit rouge : tout l'écran en rouge, dans Menu ▸ Mode nuit
+- 👋 Un tour guidé de ToolMap au premier lancement, à passer d'un geste
+- 📖 Menu ▸ Plus ▸ Guide des fonctions : où trouver chaque outil
+```
+
+- Longueurs : 62, 66 et 59 caractères après l'émoji.
+- Aucune ponctuation finale.
+- Émojis hors de la liste fermée des sujets qui reviennent, chacun d'Emoji 1.0 : 🌙 croissant de lune, 👋 main qui
+  salue, 📖 livre ouvert.
+
+Code prêt pour l'essai : rien de nouveau à l'écran ; `RedNightWindowsTest` à reprendre dans la version d'essai (3290880)
