@@ -1426,3 +1426,10 @@ des panneaux. Test de rendu `DarkLargeFontRenderTest`
 **À choisir** : rien ; aucune couleur nouvelle n'a été nécessaire.
 
 Les panneaux se dessinent dans l'écran pour les tests seulement (`LocalSheetsInPlace`, jamais mis par l'application).
+
+Essai sur émulateur de la CI (run 49386562992, vert) : le panneau d'une page ToolMap affiche « relevée le 08/12 à 13:32 ·
+± 5 m » ; `received-intents.sh` lit désormais les espaces insécables comme des espaces (premier run, 49382503275, rouge
+pour cette seule raison). Ligne G12 de `docs/specs/ui-index.md` : déjà à jour depuis `e7c7880` (« Copier · Ouvrir
+avec », « Partager » retiré le 2026-12-13).
+
+Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1, thème sombre et police 1,3 (878061a)
