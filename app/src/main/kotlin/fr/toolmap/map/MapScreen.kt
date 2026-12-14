@@ -324,11 +324,6 @@ fun MapScreen(
     var entrustDraft by remember { mutableStateOf<EntrustDraft?>(null) }
     var outingSheet by remember { mutableStateOf(false) }
     val outingScope = rememberCoroutineScope()
-    val openEntrust: () -> Unit = {
-        outingScope.launch {
-            entrustDraft = outing.draft(navPosition?.let { LonLat(it.lon, it.lat) })
-        }
-    }
     val turnSheetRequested by navigation.turnSheetRequested.collectAsStateWithLifecycle()
     var turnSheet by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(turnSheetRequested) {
@@ -351,6 +346,12 @@ fun MapScreen(
     val targetPointName = stringResource(R.string.target_point_name)
 
     val controller = remember { MapController(context.applicationContext) }
+    val openEntrust: () -> Unit = {
+        outingScope.launch {
+            val at = navPosition?.let { it.lat to it.lon } ?: controller.lastPosition()
+            entrustDraft = outing.draft(at?.let { LonLat(it.second, it.first) })
+        }
+    }
     // The reference north « Nord de référence »: the map and the compass turn with it (P11.8). It is read where it is
     // used (P15.7): read here, the whole screen would be composed again at every frame of a camera move.
     val northSetting by rememberUpdatedState(appSettings.north)

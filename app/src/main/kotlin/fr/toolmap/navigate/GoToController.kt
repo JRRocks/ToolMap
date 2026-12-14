@@ -38,7 +38,10 @@ data class GoToUi(
     val routed: Boolean = true,
     val profile: String = RoutingProfiles.HIKING,
     val intervalMillis: Long = GoToRules.DEFAULT_INTERVAL_MILLIS,
-    /** The last position received while a target was set. */
+    /**
+     * The last position received while a target was set; kept after « Arrêter » so that the next « Aller vers » can
+     * start from it at once. Not for showing a distance: see [livePosition].
+     */
     val position: Fix? = null,
     /** The straight line to the target; `null` before the first position. */
     val guidance: Guidance? = null,
@@ -60,6 +63,12 @@ data class GoToUi(
     val gpsFailed: Boolean = false,
 ) {
     val arrived: Boolean get() = progress?.arrived == true || guidance?.let(Navigation::arrived) == true
+
+    /**
+     * The position while « Aller vers » runs (its GPS each second), `null` once it stopped: the last [position] then
+     * froze the distance and the bearing of a waypoint's sheet until the app restarted (Défaut 1, 2026-12-14).
+     */
+    val livePosition: Fix? get() = position.takeIf { target != null }
 
     /** « Recalculer toutes les … min ». */
     val intervalMinutes: Int get() = (intervalMillis / MILLIS_PER_MINUTE).toInt()
