@@ -20,6 +20,34 @@
 
 ---
 
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] [P41.13.2] Écrans en thème sombre et en grand texte
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `2b035efa`. Commit de cette entrée.
+- **Objectif** : demande de la session maître du 2026-12-14 : vérifier chaque écran des calques de données en thème
+  sombre et à une taille de texte de 130 % (contraste AA, textes coupés).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** :
+  - nouveau `DarkScreensRenderTest` : panneau « Réseau affiché » et menu de l'opérateur, « Légende », fiche d'une
+    antenne, fiche d'une zone, « Zones affichées », encarts de l'itinéraire, ligne « Données » d'« Enregistrer une
+    zone », en thème sombre et à 130 % ;
+  - corrigé : « Carte ARCEP » était coupé (« Carte AR… ») à 130 %. Le libellé d'un segment passe maintenant sur deux
+    lignes, et les segments d'une même rangée gardent la même hauteur ;
+  - aucun fond clair écrit en dur sous un texte qui suit le thème. Les encarts de l'itinéraire prennent les couleurs
+    sombres des alertes ;
+  - à choisir par l'utilisateur, sans code : les lettres blanches sur le vert #43A047 de la barre des mois de la fiche
+    d'une zone font 3,3 : 1, sous AA (aperçu `sombre/mois-variantes.html`, `img/sombre-mois-variantes.png`) ;
+  - `QuietZoneSheetContent` est sorti de la feuille pour le rendu, sans changement d'affichage.
+  - `ToolPanelsTest` (zone à éviter) a échoué une fois dans la suite complète et passait seul : le test dessinait le
+    panneau avant que la zone posée n'arrive dans l'état de l'écran (publication hors du fil du test). Il attend
+    maintenant la zone avant de dessiner.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `DarkScreensRenderTest` (8 rendus, `img/sombre-*.png`) ; `NetworkSettingsPanelTest` ;
+  `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : la barre des mois attend le choix de l'utilisateur.
+- **Prochaine étape recommandée** : P41.12.6, calcul d'une zone, encarts « Calculer ici » et « Télécharger ».
+
+---
+
 ## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] Tailles du bouton et du menu de l'opérateur
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `70d48916`. Commit de cette entrée.
 - **Objectif** : les écarts relevés par la session maître à l'essai de `735bf084` (0.4.529).

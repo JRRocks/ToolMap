@@ -81,9 +81,19 @@ fun QuietZoneSheet(
     onOpenPage: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    ModalBottomSheet(onDismissRequest = onDismiss) { QuietZoneSheetContent(zone, facts, onOpenPage) }
+}
+
+/** What [QuietZoneSheet] holds, apart from the sheet itself (shown alone by the renders). */
+@Composable
+internal fun QuietZoneSheetContent(
+    zone: QuietZone,
+    facts: QuietZoneFacts,
+    onOpenPage: (String) -> Unit,
+) {
     var menu by remember { mutableStateOf(false) }
     val inset = Modifier.padding(horizontal = PANEL_INSET + 4.dp)
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    run {
         Column(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
