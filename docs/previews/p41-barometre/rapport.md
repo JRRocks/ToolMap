@@ -1256,8 +1256,8 @@ Quatre lignes, au format de `docs/specs/app-update.md` § 3.5 (branche `claude/e
 
 ### 22.3 Ce qui est poussé
 
-- **Le commit `[P41.3.6]`** (6b17af4, 0.4.305) : `AndroidAlertNotifier` (étiquette et numéro), `WeatherTestTool`, `baro.sh`,
-  `AndroidAlertNotifierTest`, la spec § 9.4, le journal et ce rapport.
+- **Le commit `[P41.3.6]`** (6b17af4, 0.4.305) : `AndroidAlertNotifier` (étiquette et numéro), `WeatherTestTool`,
+  `baro.sh`, `AndroidAlertNotifierTest`, la spec § 9.4, le journal et ce rapport.
 - **Un test instable corrigé**, sans lien avec le baromètre : `MeasureViewModelTest` a échoué au premier build
   complet, parce qu'il vérifiait que l'outil de mesure était fermé dès la route rangée, alors que `save()` range,
   prévient, puis ferme. Il attend désormais la fermeture ; rien ne change dans l'application.
