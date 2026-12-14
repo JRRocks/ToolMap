@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.3] Horizon d'une antenne lu sur la brique de la vue
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `03b448ee`. Commit de cette entrée.
+- **Objectif** : donner au réseau mobile ce que la spec § 4.3 demande à la brique d'horizon (angle manquant, distance de l'obstacle, k = 4/3, hauteurs d'antenne et de téléphone), en reprenant la brique de la vue de `p41-relief` sans la modifier.
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : `fr.toolmap.core.network.RadioHorizon` : les rayons d'une antenne par `Viewshed.compute` (réfraction `RADIO`, antenne au-dessus du sol, téléphone à 1,5 m) ; par case, la marge de `Viewshed.clearancesReference` donne l'angle manquant (−marge / distance, 0 si vue), et la distance de l'obstacle se lit dans le maximum courant des pentes du rayon (premier échantillon qui atteint la pente qui cache la case : le maximum ne baisse jamais) ; perte de diffraction en lame (`RadioModel.knifeEdgeDb`, obstacle à `angle × distance` au-dessus de la ligne directe).
+- **Décisions (ADR)** : aucune (spec § 4.3 et choix « a, reprendre l'outil »).
+- **Tests / vérifications** : `RadioHorizonTest` : plateau (tout vu), mur de 100 m (angle de son sommet à 1,5 mrad près, mur comme obstacle, perte de plus de 20 dB derrière, rien devant), au-delà du rayon (rien) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : la brique n'a pas de secteur (une antenne lointaine lance tous ses rayons ; spec § 4.3, point 3 : 3 à 10 fois moins de travail) : demandé à la session du relief par le rapport. La boucle par case est en Kotlin : elle passe au moteur natif avec le budget radio (P41.12.4), où se fait la parité.
+- **Prochaine étape recommandée** : P41.12.4 (balayage des sites et tuiles de niveaux, moteur natif).
+
+---
+
 ## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12] Réunion de la brique d'horizon du relief
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `67cb98e3` ; réunion de `f4475e8` (`claude/loving-wright-hqyz7u`). Commit de cette entrée.
 - **Objectif** : reprendre la brique d'horizon du relief pour la couverture mobile hors ligne (choix de l'utilisateur du 13/12 « a, reprendre l'outil », réunion demandée par la session principale après l'essai vert de `f6309a0`).
