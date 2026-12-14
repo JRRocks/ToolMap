@@ -591,7 +591,7 @@ class DrawViewModel
                     shown.handlesGeoJson,
                     shown.icons,
                     shown.elasticGeoJson,
-                    RoutePlanGeoJson.zones(e.plan, AvoidZone(lat, lon, r), away = signAway),
+                    RoutePlanGeoJson.zones(e.plan, AvoidZone(lat, lon, r), away = signAway(e.plan)),
                 )
         }
 
@@ -642,7 +642,7 @@ class DrawViewModel
                     shown.handlesGeoJson,
                     shown.icons,
                     shown.elasticGeoJson,
-                    RoutePlanGeoJson.zones(e.plan, placingRing(), hovered, away = signAway),
+                    RoutePlanGeoJson.zones(e.plan, placingRing(), hovered, away = signAway(e.plan)),
                 )
         }
 
@@ -665,7 +665,7 @@ class DrawViewModel
                     shown.handlesGeoJson,
                     shown.icons,
                     shown.elasticGeoJson,
-                    RoutePlanGeoJson.zones(e.plan, placingRing(), index, radius, signAway),
+                    RoutePlanGeoJson.zones(e.plan, placingRing(), index, radius, signAway(e.plan)),
                 )
         }
 
@@ -687,21 +687,32 @@ class DrawViewModel
             if (!edited(e.replaceZone(index, zone.copy(radiusMeters = radius)))) publish()
         }
 
-        /** The position dot the signs of the avoided zones keep clear of, and the places it gave them. */
-        private var signAway: SignAway? = null
+        /** The position (null without one) and the size of the marks on the ground, and the places of the signs. */
+        private var signPosition: TrackPoint? = null
+        private var signMeters: Double? = null
         private var signPlaces: List<TrackPoint> = emptyList()
 
+        /** What the signs of [plan]'s avoided zones keep clear of: the position dot and the stops. */
+        private fun signAway(plan: RoutePlan): SignAway? =
+            signMeters?.let { meters ->
+                SignAway(listOfNotNull(signPosition) + plan.stops.map { TrackPoint(it.lat, it.lon) }, meters)
+            }
+
         /**
-         * The position dot moved, or the zoom changed its size on the ground ([meters], `null` without position): a sign
-         * of an avoided zone it would hide goes to another spot of its zone (P41.13.4). Drawn again only when a sign
-         * moves.
+         * The position dot moved ([position], `null` without one), or the zoom changed the size of the marks on the
+         * ground ([meters]): a sign of an avoided zone that the dot or a stop would hide goes to another spot of its
+         * zone (P41.13.4). Drawn again only when a sign moves.
          */
-        fun keepSignsClear(away: SignAway?) {
-            val e = route
-            val areas = e?.plan?.areas.orEmpty()
-            val places = areas.map { a -> away?.let { a.signPoint(it.lat, it.lon, it.meters) } ?: a.signPoint }
-            signAway = away
-            if (e == null || places == signPlaces) return
+        fun keepSignsClear(
+            position: TrackPoint?,
+            meters: Double,
+        ) {
+            signPosition = position
+            signMeters = meters
+            val e = route ?: return
+            val away = signAway(e.plan)
+            val places = e.plan.areas.map { a -> away?.let { a.signPoint(it.marks, it.meters) } ?: a.signPoint }
+            if (places == signPlaces) return
             signPlaces = places
             val shown = mutableOverlay.value ?: return
             mutableOverlay.value =
@@ -1406,7 +1417,7 @@ class DrawViewModel
                     ),
                     RoutePlanGeoJson.icons(plan),
                     if (t != null && at != null) RoutePlanGeoJson.elastic(plan, t, at) else null,
-                    RoutePlanGeoJson.zones(plan, placingRing(), hovered, away = signAway),
+                    RoutePlanGeoJson.zones(plan, placingRing(), hovered, away = signAway(plan)),
                 )
             mutableUi.value =
                 mutableUi.value.copy(
@@ -1513,25 +1524,29 @@ class DrawViewModel
                     avoided = kept.map { it.name },
                     detourMeters = detourMeters,
                     detourMillis = detourMillis,
-                    frame = frameOf(crossed.ifEmpty { still }.ifEmpty { rules }.map { it.zone.shape.box }, kept),
+                    // « Voir » shows the zones of the card's title, in the order of its states (RouteQuietCard):
+                    // a reserve crossed besides avoided zones is only a line under the title (essai du 2026-12-14).
+                    frame =
+                        frameOf(
+                            when {
+                                crossed.isNotEmpty() -> crossed.map { it.zone.shape.box }
+                                still.isNotEmpty() -> still.map { it.zone.shape.box }
+                                kept.isNotEmpty() -> kept.map { it.shape.box }
+                                else -> rules.map { it.zone.shape.box }
+                            },
+                        ),
                 )
             return (if (quiet.isEmpty) null else quiet) to crossed.map { it.zone }
         }
 
-        /** The box of the zones named in the card: those crossed first, else the avoided ones. */
-        private fun frameOf(
-            boxes: List<LonLatBox>,
-            avoided: List<AvoidArea>,
-        ): LonLatBox? {
-            val all = boxes.ifEmpty { avoided.map { it.shape.box } }
-            if (all.isEmpty()) return null
+        /** The box around [boxes], or `null` without any. */
+        private fun frameOf(boxes: List<LonLatBox>): LonLatBox? {
+            if (boxes.isEmpty()) return null
             return LonLatBox(
-                all.minOf {
-                    it.west
-                },
-                all.minOf { it.south },
-                all.maxOf { it.east },
-                all.maxOf { it.north },
+                boxes.minOf { it.west },
+                boxes.minOf { it.south },
+                boxes.maxOf { it.east },
+                boxes.maxOf { it.north },
             )
         }
 

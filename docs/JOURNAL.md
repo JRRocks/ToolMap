@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] [P41.13.4] Corrections de l'essai de `3e3299e2`
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `29bd25f1`. Commit de cette entrée.
+- **Objectif** : les quatre points et le petit point de l'essai de `3a35287c` et `3e3299e2` par la session maître (émulateur du poste).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : (1) légende du réseau : les mots de l'ARCEP seulement là où sa carte est enregistrée ; en « Carte ARCEP » sans carte ici, « Pas de carte de l'ARCEP ici » et les classes du calcul, comme le panneau ; (2) panneau « Réseau affiché » resserré sur l'aperçu 04-reseau-affiche (libellés plus petits, espacements de 4 dp, bouton de l'opérateur de 32 dp, « Antennes sur la carte » en poids normal ; ≈ 423 dp de haut contre ≈ 488 avant et ≈ 428 dans l'aperçu), ligne cochée du menu des opérateurs en gras comme dans 04-reseau-operateur ; (3) la ligne de la fiche ne parle pas des antennes, comme l'aperçu 04-fiche-reseau-A : le code est gardé, le rapport est corrigé ; (4) « Voir » cadre les zones du titre de l'encart, dans l'ordre de ses états (traversées, encore traversées, évitées, puis réserves seules) : une réserve traversée à côté d'une zone évitée n'est qu'une ligne sous le titre ; petit point : le sens interdit s'écarte aussi des étapes de l'itinéraire, pas seulement de la position.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `LegendPanelTest` (nouveau : carte de l'ARCEP forcée sans carte ici, carte enregistrée ici, calcul forcé sans calcul ici) ; `DrawViewModelTest` (réserve autour de la zone : « Voir » cadre la zone, traversée puis encore traversée) ; `ZoneCrossingTest` (panneau écarté d'une étape et de la position) ; `NetworkSettingsPanelTest` ; rendus `img/code-04-reseau-affiche.png` et `img/code-04-reseau-operateur.png` refaits ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : l'état « Évite 1 zone » avec une réserve n'est pas reproduit par un test (il faut un détour de BRouter) ; la règle de « Voir » est la même pour les quatre états.
+- **Prochaine étape recommandée** : antennes à partir du zoom 13 et leur fiche (P41.12.5, aperçu 06).
+
+---
+
 ## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] Panneau « Réseau affiché » et ligne de la fiche du calque
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `b42edd5b`. Commit de cette entrée.
 - **Objectif** : régler le calque « Réseau mobile » (spec § 4.1, § 4.6 ; aperçus validés 04-fiche-reseau-A, 04-reseau-affiche, 04-reseau-operateur).

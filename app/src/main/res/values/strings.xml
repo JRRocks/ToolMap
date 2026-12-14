@@ -2611,6 +2611,7 @@
   <string name="network_arcep_limited">limitée</string>
   <string name="network_arcep_none">aucune</string>
   <string name="network_not_computed">Pas encore calculé ici</string>
+  <string name="network_no_arcep">Pas de carte de l\'ARCEP ici</string>
   <string name="network_source_calculated">Calculé ici d\'après les antennes de l\'ANFR (fichier du %1$s) et le relief : une estimation, pas une mesure.</string>
   <string name="network_source_arcep">Carte de l\'ARCEP du %1$s (Mon Réseau Mobile), simulée par les opérateurs.</string>
   <string name="network_settings_title">Réseau affiché</string>

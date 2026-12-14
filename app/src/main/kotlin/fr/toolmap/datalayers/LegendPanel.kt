@@ -143,7 +143,9 @@ private fun networkText(
             stringResource(R.string.legend_network_title, operatorName(operator), use)
         }
     val mode = NetworkParams.mode(params)
-    val arcep = mode == NetworkParams.Mode.ARCEP || (mode == NetworkParams.Mode.AUTO && facts.arcepHere)
+    // The words of the ARCEP only where its map is drawn: forced without a map here, nothing is drawn (spec § 4.6),
+    // and the classes keep the words of the panel « Réseau affiché » (essai du 2026-12-14).
+    val arcep = mode != NetworkParams.Mode.CALCULATED && facts.arcepHere
     val words =
         if (arcep) {
             listOf(
@@ -169,7 +171,8 @@ private fun networkText(
         )
     val source =
         when {
-            !(if (arcep) facts.arcepHere else facts.networkHere) -> stringResource(R.string.network_not_computed)
+            mode == NetworkParams.Mode.ARCEP && !facts.arcepHere -> stringResource(R.string.network_no_arcep)
+            !arcep && !facts.networkHere -> stringResource(R.string.network_not_computed)
             arcep && facts.arcepDate != null -> stringResource(R.string.network_source_arcep, date(facts.arcepDate))
             facts.antennasDate != null -> stringResource(R.string.network_source_calculated, date(facts.antennasDate))
             else -> stringResource(R.string.network_not_computed)

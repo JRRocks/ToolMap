@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -40,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.toolmap.R
@@ -120,7 +122,7 @@ fun NetworkSettingsPanel(
             }
             Column(
                 Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Label(R.string.network_settings_mode)
                 Segments(
@@ -134,12 +136,12 @@ fun NetworkSettingsPanel(
                 if (mode == NetworkParams.Mode.AUTO) {
                     Text(hereText(facts), style = MaterialTheme.typography.bodySmall, color = muted)
                 }
-                Label(R.string.network_settings_operator, top = 4)
+                Label(R.string.network_settings_operator, top = 6)
                 OperatorChoice(NetworkParams.operator(params), sim) { chosen ->
                     // The operator of the SIM card is the default: it follows the card, not an operator kept.
                     onParams(params.with(NetworkParams.OPERATOR, chosen?.takeIf { it != sim }?.key))
                 }
-                Label(R.string.network_settings_use, top = 4)
+                Label(R.string.network_settings_use, top = 6)
                 Segments(
                     listOf(
                         NetworkParams.Use.CALLS to stringResource(R.string.network_settings_calls),
@@ -169,7 +171,7 @@ private fun Label(
 ) {
     Text(
         stringResource(text),
-        style = MaterialTheme.typography.labelLarge,
+        style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = top.dp),
     )
@@ -208,8 +210,9 @@ private fun OperatorChoice(
     Box {
         OutlinedButton(
             onClick = { open = true },
+            modifier = Modifier.height(OPERATOR_HEIGHT),
             shape = RoundedCornerShape(8.dp),
-            contentPadding = PaddingValues(start = 10.dp, end = 4.dp),
+            contentPadding = PaddingValues(start = 10.dp, end = 4.dp, top = 0.dp, bottom = 0.dp),
         ) {
             Icon(DataLayerIcons.SimCard, contentDescription = null, modifier = Modifier.size(18.dp))
             Text(operatorLabel(shown, sim), modifier = Modifier.padding(horizontal = 8.dp))
@@ -218,7 +221,12 @@ private fun OperatorChoice(
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             order.forEach { operator ->
                 DropdownMenuItem(
-                    text = { Text(operatorLabel(operator, sim)) },
+                    text = {
+                        Text(
+                            operatorLabel(operator, sim),
+                            fontWeight = if (operator == shown) FontWeight.Bold else null,
+                        )
+                    },
                     leadingIcon = {
                         if (operator == shown) {
                             Icon(Icons.Filled.Check, contentDescription = null)
@@ -275,10 +283,10 @@ private fun AntennasRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.network_settings_antennas), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.network_settings_antennas), style = MaterialTheme.typography.bodyLarge)
             Text(
                 stringResource(R.string.network_settings_antennas_zoom),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -422,3 +430,4 @@ fun networkSummary(
 }
 
 private const val HALF = 0.5f
+private val OPERATOR_HEIGHT = 32.dp

@@ -329,6 +329,22 @@ class DrawViewModelTest {
                 emptyList(),
                 ZoneShape(listOf(Polygon(listOf(Ring(ring))))),
             )
+        // A reserve around it, wider: told on a line of its own, never what « Voir » frames (essai du 2026-12-14).
+        val reserveRing = doubleArrayOf(5.99, 45.002, 6.01, 45.002, 6.01, 45.008, 5.99, 45.008)
+        val reserve =
+            QuietZone(
+                43,
+                "Réserve",
+                "",
+                QuietPeriod.ALL_MONTHS,
+                emptyList(),
+                null,
+                null,
+                null,
+                null,
+                emptyList(),
+                ZoneShape(listOf(Polygon(listOf(Ring(reserveRing))))),
+            )
         val app = RuntimeEnvironment.getApplication()
         vm =
             DrawViewModel(
@@ -345,10 +361,10 @@ class DrawViewModelTest {
                     },
                 ),
             ) {
-                listOf(zone)
+                listOf(zone, reserve)
             }
         newRouteOfTwoStops()
-        waitFor("the zone crossed") { vm.ui.value.quiet != null }
+        waitFor("the zone crossed") { vm.ui.value.quiet?.rules?.size == 1 }
         val quiet = vm.ui.value.quiet!!
         val pass = quiet.crossed.single()
         assertEquals("Chamois", pass.name)
@@ -361,6 +377,7 @@ class DrawViewModelTest {
         assertEquals(listOf(42L), vm.ui.value.route!!.plan.areas.map { it.zoneId })
         waitFor("the zone still crossed") { vm.ui.value.quiet?.stillCrossed?.size == 1 }
         assertTrue(vm.ui.value.quiet!!.crossed.isEmpty())
+        assertEquals(LonLatBox(5.999, 45.004, 6.001, 45.006), vm.ui.value.quiet!!.frame)
         assertTrue("\"sign\"" in vm.overlay.value!!.zonesGeoJson!!)
 
         // The crosshair in it: « Retirer la zone » takes it off, numbered after the circles.

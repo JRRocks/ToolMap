@@ -140,7 +140,6 @@ import fr.toolmap.core.record.RecorderProfile
 import fr.toolmap.core.record.RecorderState
 import fr.toolmap.core.relief.Eye
 import fr.toolmap.core.route.AvoidZone
-import fr.toolmap.core.route.SignAway
 import fr.toolmap.core.settings.BearingFormat
 import fr.toolmap.core.settings.GridStyle
 import fr.toolmap.core.settings.HeadingDisplay
@@ -156,6 +155,7 @@ import fr.toolmap.core.state.CameraState
 import fr.toolmap.core.state.WorkState
 import fr.toolmap.core.track.NameDates
 import fr.toolmap.core.track.TrackFormat
+import fr.toolmap.core.track.TrackPoint
 import fr.toolmap.core.track.Waypoint
 import fr.toolmap.core.track.WaypointNames
 import fr.toolmap.crash.CrashReporter
@@ -692,13 +692,13 @@ fun MapScreen(
             )
         }
     }
-    // The sign of an avoided zone keeps clear of the position dot (P41.13.4): read every second, and at each zoom.
+    // The sign of an avoided zone keeps clear of the position dot and the stops (P41.13.4): read every second.
     val hasAreas = drawUi.route?.plan?.areas?.isNotEmpty() == true
     LaunchedEffect(hasAreas, controller.isReady) {
         if (!hasAreas || !controller.isReady) return@LaunchedEffect
         while (true) {
             val at = controller.lastPosition()
-            draw.keepSignsClear(at?.let { SignAway(it.first, it.second, controller.metersFor(SIGN_CLEAR_DP)) })
+            draw.keepSignsClear(at?.let { TrackPoint(it.first, it.second) }, controller.metersFor(SIGN_CLEAR_DP))
             delay(SIGN_CLEAR_MS)
         }
     }
@@ -2818,7 +2818,7 @@ private const val UPDATE_BANNER_MILLIS = 15_000L
 /** A tap selects a vertex when it falls within this distance of it. */
 private const val TAP_REACH_DP = 24f
 
-/** Half the sign of an avoided zone and half the position dot, with a little room: closer, the dot hides the sign. */
+/** Half the sign of an avoided zone and half the position dot or a stop, with a little room: closer, they hide it. */
 private const val SIGN_CLEAR_DP = 28f
 
 /** How often the position is read to keep the signs of the avoided zones clear of it. */

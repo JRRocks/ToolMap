@@ -217,4 +217,16 @@ class ZoneCrossingTest {
         val far = square.signPoint(first.lat, first.lon, 5_000.0)
         assertTrue(square.contains(far.lat, far.lon), "$far")
     }
+
+    @Test
+    fun `the sign keeps clear of every mark over it, the position and the stops`() {
+        val square = AvoidArea.of(zone(9, square(6.0, 45.0, 0.01)))!!
+        val first = square.signPoint
+        // A stop on the middle and the position on the first spot tried: the sign goes to the next one.
+        val quarter = square.signPoint(first.lat, first.lon, 30.0)
+        val moved = square.signPoint(listOf(first, quarter), 30.0)
+        assertTrue(moved != first && moved != quarter, "$moved")
+        assertTrue(square.contains(moved.lat, moved.lon), "$moved")
+        assertEquals(first, square.signPoint(emptyList(), 30.0))
+    }
 }
