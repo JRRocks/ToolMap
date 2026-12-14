@@ -507,7 +507,9 @@ Celles de `Theme.kt` ; le thème sombre suit le réglage de l'application (aper�
 
 - **Notification** : titre « Pression en baisse rapide » ; texte « −3,2 hPa en 3 h (1014 hPa). Le temps peut se
   dégrader : c'est une tendance, pas une prévision. » ; action « Voir la courbe » ; un appui ouvre l'écran
-  « Baromètre ». Une par épisode de baisse (§ 6.3), qui remplace la précédente (même numéro).
+  « Baromètre ». Une par épisode de baisse (§ 6.3), qui remplace la précédente (même étiquette `fr.toolmap.pressure`
+  et même numéro, 5302 : sous son étiquette, aucune notification d'une autre fonction ne la remplace, ni elle une
+  autre).
 - **Ce que montre Android 16** (aperçu 10, **dessin approché** : ni l'écran verrouillé ni le volet n'ont de capture,
   la disposition exacte reste à vérifier sur un téléphone) : sur la notification, l'**icône de l'application** (le
   logo de ToolMap), quelle que soit la petite icône, qui ne paraît que dans la barre d'état ; elle sera

@@ -337,7 +337,7 @@ sleep 2
 status="$(ask status)"
 [ "$(field notification "$status")" = yes ] || fail "no notification in the shade after the drop: $status"
 [ "$(field banner "$status")" = yes ] || fail "no banner after the drop, ToolMap on screen: $status"
-adb shell dumpsys notification --noredact | tr -d '\r' | grep -E "pkg=$pkg .*id=4302" | head -n 2 |
+adb shell dumpsys notification --noredact | tr -d '\r' | grep -E "pkg=$pkg .*id=5302" | head -n 2 |
   sed 's/^ */  /' || true
 capture 11-bandeau
 shows 'Pression en baisse rapide' || fail "the banner « Pression en baisse rapide » is not on the map"

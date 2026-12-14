@@ -20,6 +20,26 @@
 
 ---
 
+## 2026-12-14 — Session 129 (suite) — [P41.3.6] Baromètre : la notification de baisse de pression sous une étiquette à elle
+- **Branche / commit** : `claude/laughing-babbage-4z941r` (session cloud `p41-barometre`, `.conception-privee` gardé : la CI ne publie rien), après a263b24 (0.4.304). Copies : GitHub `claude/laughing-babbage-4z941r` 0.4.304 (a263b24) = local, la plus haute de cette branche, de référence ; la version d'essai qui réunit les neuf branches P41, `claude/determined-bell-eysbyw`, 0.4.1200 ; `conception/groupes-hierarchiques` 0.4.293, `main` 0.4.292 ; Drive pas joignable depuis le conteneur cloud.
+- **Objectif** : qu'aucune notification d'une autre fonction ne puisse remplacer celle de la baisse de pression, ni elle une autre ; et écrire les lignes « Nouveautés » du baromètre.
+- **Agent** : Claude (session cloud `p41-barometre`, à la demande de la session principale « ToolMap (Master) », après la version d'essai 0.4.1200).
+- **Réalisé** :
+  - Point 1 de la session principale : dans la version d'essai, la baisse de pression et l'heure de demi-tour de la sortie prenaient le même numéro de notification (4302) : l'une aurait remplacé l'autre. `AndroidAlertNotifier` : la notification de baisse passe sous l'étiquette `fr.toolmap.pressure`, numéro 5302 (hors de toutes les plages des branches : 4100, 4200 à 4455, 4300 à 4312, 4400 à 4655, 4700 à 4955, 0x7031 à 0x7033). Android distingue une notification par son étiquette et son numéro : aucune autre fonction ne peut la remplacer, ni elle une autre. `WeatherTestTool` (`weather status`) et `baro.sh` suivent. Aucun texte ni écran ne change.
+  - Point 2 : section « Nouveautés » du rapport de conception (§ 22.2), quatre lignes au format de `docs/specs/app-update.md` § 3.5 (branche `claude/eager-fermi-sh7zkz`) ; `app/src/main/assets/nouveautes.md` pas créé ici : la version d'essai réunit les lignes.
+  - Spec § 9.4 ; rapport de conception, § 22.
+  - Test instable corrigé (sa cause, sans le relancer) : `MeasureViewModelTest` « a line is kept as a route or as a track and the tool closes » a échoué au premier build complet (`assertFalse(active)`) : `save()` range la route, prévient, puis ferme l'outil, dans la même coroutine ; le test vérifiait la fermeture dès la route visible dans la bibliothèque. Il attend désormais la fermeture (route et trace). Rien ne change dans l'application.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - Premier `./gradlew check assembleDebug` : rouge, 1 échec sur 639 tests de `:app`, `MeasureViewModelTest` (ci-dessus) ; corrigé, `MeasureViewModelTest`, `AndroidAlertNotifierTest` et `WeatherTestTool*` lancés cinq fois (`--rerun`) : verts.
+  - `AndroidAlertNotifierTest` : un test de plus, la baisse et les notifications d'autres fonctions sous 5302 et 4302 (sans étiquette) ne se remplacent pas ; « Compris » ne retire que la baisse.
+  - Second `./gradlew spotlessApply` seul, puis `LC_ALL=C.UTF-8 ./gradlew check assembleDebug` : **BUILD SUCCESSFUL in 4m 12s**, 2 541 tests, 105 ignorés, 0 échec (`:core` 1 428, `:data` 430, `:app` 639, `:p2p` 34, `:engine` 10) ; moteur natif compris ; 0.4.304 → **0.4.305** ; `ToolMap-debug-0.4.305.apk` (APK de debug, outil de conception, non publié). `CI=true ./gradlew help` : vert.
+- **Problèmes / dette technique** :
+  - Les trois émojis des lignes « Nouveautés » (⛅, 🔔, 🌡️) ne sont pas dans la liste de `WhatsNewFileTest` : vérifiés dans `emoji-test.txt` 15.1 (E0.6, E0.6, E0.7), à y ajouter quand les lignes entrent dans le fichier.
+- **Prochaine étape recommandée** : CI de cette poussée ; P41.3.8 sur un téléphone (utilisateur).
+
+---
+
 ## 2026-12-13 — Session 129 (suite) — [P41.3.2, P41.3.7] Baromètre : courbe immobile au démarrage, téléphone immobile ; scripts de l'émulateur sous Git Bash
 - **Branche / commit** : `claude/laughing-babbage-4z941r` (session cloud `p41-barometre`, `.conception-privee` gardé : la CI ne publie rien), après d3db83c (0.4.303) : 2dd880f (les scripts), puis 18f47ff (0.4.304, le baromètre). Copies : GitHub `claude/laughing-babbage-4z941r` 0.4.303 (d3db83c) = local, la plus haute, de référence ; `conception/groupes-hierarchiques` 0.4.293 (2429e6e), `main` 0.4.292 ; Drive pas joignable depuis le conteneur cloud.
 - **Objectif** : avec le capteur et la position constants, garder immobile la pression au niveau de la mer de la courbe : au retour sur la carte, le premier point attend que l'état soit connu ; et faire tourner les scripts de l'émulateur sous Git Bash.

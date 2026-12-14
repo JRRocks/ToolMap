@@ -140,6 +140,8 @@ class MeasureViewModelTest {
         vm.addAt(45.001, 6.0)
         vm.save(ItemKind.ROUTE, "Plan du jour")
         waitFor("route stored") { repo.library.first().routes.size == 1 }
+        // The route is in the library before the tool closes: save() stores, then tells, then closes.
+        waitFor("tool closed") { !vm.ui.value.active }
         assertEquals("Plan du jour", runBlocking { repo.library.first().routes.single().name })
         assertFalse(vm.ui.value.active)
         assertNull(vm.overlay.value)
@@ -150,6 +152,7 @@ class MeasureViewModelTest {
         vm.addAt(45.002, 6.0)
         vm.save(ItemKind.TRACK, "Passage")
         waitFor("track stored") { repo.library.first().tracks.size == 1 }
+        waitFor("tool closed") { !vm.ui.value.active }
         val track = runBlocking { repo.library.first().tracks.single() }
         assertEquals("Passage", track.name)
         assertEquals(2, track.pointCount)

@@ -1213,3 +1213,55 @@ debug de 18f47ff (0.4.304) : l'artefact `toolmap-debug-apk` du run 49056327128 t
 de toute branche, efface les plus anciens), sinon un build de la branche à 18f47ff.
 
 Code prêt pour l'essai : P41.3.8 sur téléphone, avec l'APK de debug de 18f47ff (0.4.304)
+
+## 22. Version d'essai 0.4.1200 : numéro de notification et « Nouveautés » (2026-12-14)
+
+La session principale a réuni les neuf branches P41 dans une version d'essai (0.4.1200, cette branche à 18f47ff) et
+relevé deux points.
+
+### 22.1 Numéro de la notification
+
+Dans la version d'essai, la baisse de pression et l'heure de demi-tour de la sortie prenaient le même numéro de
+notification, 4302 : l'une aurait remplacé l'autre (corrigé là-bas). Dans cette branche, la notification de baisse
+passe sous **l'étiquette `fr.toolmap.pressure`, numéro 5302**. Android distingue une notification par son étiquette et
+son numéro : sous une étiquette à elle, aucune notification d'une autre fonction ne peut la remplacer, quel que soit
+son numéro, ni elle en remplacer une autre. Le numéro 5302 est en plus hors de toutes les plages relevées dans les
+branches : 4100 (notification des services), 4200 à 4455 (SOS), 4300 à 4312 (alertes de la trace, de la sortie, du
+partage), 4400 à 4655 (proximité), 4700 à 4955, 0x7031 à 0x7033 (mises à jour). Ce qui suit : `clearPressureDrop`
+(« Compris »), `weather status` (outil de debug) et `baro.sh`. Aucun texte ni écran ne change. Test ajouté
+(`AndroidAlertNotifierTest`) : une baisse, une arrivée et deux notifications d'une autre fonction sous 5302 et 4302,
+sans étiquette, restent quatre ; « Compris » ne retire que la baisse.
+
+### 22.2 Nouveautés
+
+Quatre lignes, au format de `docs/specs/app-update.md` § 3.5 (branche `claude/eager-fermi-sh7zkz`), pour
+`app/src/main/assets/nouveautes.md` que la version d'essai réunit (pas créé ici) :
+
+```markdown
+- ⛅ Courbe de la pression sur 24 h : « Pression » dans « Ma position »
+- 🔔 Alerte quand la pression chute vite : le temps peut se dégrader
+- 🔔 Seuil de l'alerte de pression à régler dans Réglages ▸ Alertes
+- 🌡️ La courbe continue GPS éteint, à couper dans Réglages ▸ Alertes
+```
+
+- Ce que chaque ligne dit : l'écran « Baromètre » (24 h et 3 jours), ouvert par la ligne « Pression » du panneau
+  Positionnement, sur un téléphone avec baromètre (aperçus 01, 06, 09) ; l'alerte de chute rapide, allumée au départ
+  (notification et bandeau, aperçus 10 et 11) ; son seuil (aperçu 12) ; la veille GPS éteint, « Mesurer aussi GPS
+  éteint », allumée au départ (option B, aperçu 13).
+- 66, 63, 62 et 63 caractères après l'émoji ; ni point final, ni nom de tâche ou de fichier.
+- **Émojis** : le baromètre est un sujet nouveau, hors de la liste fermée ; chaque ligne prend l'émoji de ce qui
+  change (⛅ la pression et le temps, 🔔 l'alerte, 🌡️ la mesure). Aucun des trois n'est encore dans la liste de
+  `WhatsNewFileTest` : vérifiés dans `emoji-test.txt` 15.1 d'Unicode, ⛅ E0.6, 🔔 E0.6, 🌡️ E0.7, tous sous
+  l'Emoji 5.0 qu'Android 8 affiche ; à ajouter à la liste avec les lignes.
+
+### 22.3 Ce qui est poussé
+
+- **Le commit `[P41.3.6]`** (0.4.305) : `AndroidAlertNotifier` (étiquette et numéro), `WeatherTestTool`, `baro.sh`,
+  `AndroidAlertNotifierTest`, la spec § 9.4, le journal et ce rapport.
+- **Un test instable corrigé**, sans lien avec le baromètre : `MeasureViewModelTest` a échoué au premier build
+  complet, parce qu'il vérifiait que l'outil de mesure était fermé dès la route rangée, alors que `save()` range,
+  prévient, puis ferme. Il attend désormais la fermeture ; rien ne change dans l'application.
+- **Tests** : `./gradlew check assembleDebug` vert, 2 541 tests, 0 échec, 105 ignorés ; 0.4.304 → 0.4.305, moteur
+  natif compris ; `CI=true ./gradlew help` vert.
+
+En attente de la CI : le numéro de notification du § 22.1
