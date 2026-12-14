@@ -29,8 +29,8 @@ import fr.toolmap.maps.SaveAreaPanel
 import fr.toolmap.storage.StorageScreen
 import fr.toolmap.storage.StorageViewModel
 import fr.toolmap.storage.TilePurgeScheduler
+import fr.toolmap.testing.RenderTheme
 import fr.toolmap.testing.stopTurningLooper
-import fr.toolmap.ui.theme.ToolMapTheme
 import org.junit.After
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
@@ -230,5 +230,5 @@ private fun Themed(
     night: Boolean,
     content: @Composable () -> Unit,
 ) {
-    ToolMapTheme(darkTheme = night, content = content)
+    RenderTheme(night = night, content = content)
 }

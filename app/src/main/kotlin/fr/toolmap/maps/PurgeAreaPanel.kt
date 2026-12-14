@@ -354,7 +354,7 @@ private fun PurgeProgressButton(
     }
 }
 
-private const val FILL_ALPHA = 0.22f
+private const val FILL_ALPHA = 0.18f
 
 /**
  * The confirmation (preview `12-purge-confirmation.png`): the map in title, « Effacer 36 tuiles (1,0 Mo) de

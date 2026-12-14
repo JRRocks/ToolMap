@@ -41,12 +41,12 @@ import fr.toolmap.data.tracks.ItemRef
 import fr.toolmap.data.tracks.TrackLibrary
 import fr.toolmap.data.tracks.WaypointEntity
 import fr.toolmap.maps.MapThumbnails
+import fr.toolmap.testing.RenderTheme
 import fr.toolmap.tracks.TappedItemSheet
 import fr.toolmap.tracks.WaypointExportSheet
 import fr.toolmap.tracks.WaypointShareSheet
 import fr.toolmap.ui.Formats
 import fr.toolmap.ui.LocalFormats
-import fr.toolmap.ui.theme.ToolMapTheme
 import fr.toolmap.waypoints.WaypointDialog
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -458,7 +458,7 @@ private fun Themed(
     night: Boolean,
     content: @Composable () -> Unit,
 ) {
-    ToolMapTheme(darkTheme = night) {
+    RenderTheme(night = night) {
         CompositionLocalProvider(LocalFormats provides Formats(), content = content)
     }
 }

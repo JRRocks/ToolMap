@@ -24,7 +24,7 @@ import fr.toolmap.data.storage.AreaFigures
 import fr.toolmap.data.tiles.StoredTile
 import fr.toolmap.data.tiles.TileKey
 import fr.toolmap.storage.PurgeProgress
-import fr.toolmap.ui.theme.ToolMapTheme
+import fr.toolmap.testing.RenderTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -248,5 +248,5 @@ private const val POLL_MS = 50L
 
 @Composable
 private fun Themed(content: @Composable () -> Unit) {
-    ToolMapTheme(darkTheme = false, content = content)
+    RenderTheme(night = false, content = content)
 }

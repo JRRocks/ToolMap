@@ -1827,3 +1827,34 @@ bcda10a (une ligne de Kotlin écrite hors de son fichier par une commande du she
 `PhotoFiles.kt` est intact). Son nom portait `"`, `?` et `|`, refusés par Windows. Aucun autre nom de ce genre dans la
 branche (caractères `"<>|?*:\`, espace ou point final, noms réservés de Windows).
 
+
+### Thème sombre et police à 1,3 (2026-12-14, demande de la session maître)
+
+Chaque écran de ce chantier est rendu de nuit à une échelle de police de 1,3 par les tests de rendu
+(`-Ptoolmap.renders=<dossier> -Ptoolmap.renders.dark=true`, nouveau `RenderTheme` des tests) ; extraits dans
+`code/sombre/` (moitié de la taille). Contrastes mesurés sur les pixels des rendus.
+
+- **Vérifiés, lisibles et entiers** :
+  - « Direction de la photo » dans ses quatre états (boussole, A « Réglée à la main », B « Boussole à calibrer »,
+    C « Lue dans la photo ») : tout suit le thème ; le jaune de « Boussole à calibrer » passe en `#E6BC5C` de nuit
+    (9,1:1 sur le fond du panneau ; `#9A6A00` de jour, 4,7:1) ; textes entiers à 1,3 (le texte d'état passe sur
+    deux ou trois lignes, rien n'est coupé).
+  - Fiche d'un waypoint avec photos (vignettes, « Effacée », « Ajouter »), feuille « Ajouter une photo »,
+    « Partager », « Exporter », fenêtre « Modifier le waypoint » avec ses photos, visionneuse (toujours sur fond noir,
+    dans les deux thèmes, comme l'aperçu validé ; états « effacée » et « dans la galerie »), page « Sauvegarder ».
+  - Bibliothèque : bouton « Nouveau », feuille « Créer », menu d'un dossier, « Nouveau waypoint » (position et centre
+    de la carte).
+  - Effacer une zone : feuille repliée et dépliée, confirmation, compactage ; « Téléchargements » : menu « Effacer ses
+    tuiles » et confirmation ; « Stockage hors ligne ».
+  - Vignettes et pastilles de direction : texte blanc sur fond sombre écrit en dur, le même dans les deux thèmes, voulu.
+  - Cônes sur la carte : dessinés dans la couleur du waypoint sur la carte, qui ne change pas avec le thème (rien à
+    rendre ici : MapLibre ne dessine pas sous Robolectric ; essai sur l'émulateur).
+- **Corrigé** : la progression « Effacement… 24 sur 36 tuiles » (bouton qui se remplit) passait juste sous AA de jour
+  (4,38:1 sur la partie remplie). Remplissage un peu plus léger (`primary` à 18 % au lieu de 22 %) : 4,72:1 de jour,
+  5,19:1 de nuit, la partie remplie reste visible. Même aspect que l'aperçu validé.
+- **À choisir** : rien.
+- **Hors de ce chantier, vu en passant** : à 1,3, le sous-titre de l'en-tête de « Traces et waypoints » (« 3 traces ·
+  1 itinéraire · 13 waypoi… ») est coupé par des points de suspension quand la liste est longue ; en-tête commun, non
+  touché ici (la mise en page commune change dans la version d'essai).
+
+Code prêt pour l'essai : thème sombre et police à 1,3 des écrans de P41.14 et P41.15 (<commit>)

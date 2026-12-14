@@ -20,6 +20,22 @@
 
 ---
 
+## 2026-12-14 — Session 129 (suite) — [P41.14] Écrans des photos vérifiés en thème sombre
+- **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : rendre lisibles en thème sombre, avec une grande police, les écrans des photos et de la bibliothèque.
+- **Agent** : Claude, session cloud de code des photos des waypoints.
+- **Réalisé** :
+  - Rendus de nuit à une police de 1,3 de tous les écrans de P41.14 et P41.15 (`-Ptoolmap.renders.dark=true`, `RenderTheme` des tests) ; extraits dans `docs/previews/p41-waypoints/code/sombre/`.
+  - Progression de l'effacement d'une zone : remplissage à 18 % au lieu de 22 %, contraste AA de jour (4,72:1) comme de nuit (5,19:1).
+  - Rien d'illisible ni de coupé ailleurs ; rien à choisir (rapport, section « Thème sombre et police à 1,3 »).
+- **Aperçus validés** : sans objet (même aspect que les aperçus validés).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : rendus Robolectric de nuit à 1,3 (`PhotosRenderTest`, `LibraryCreateRenderTest`, `PurgeAreaRenderTest`, `OfflineRenderTest`) ; contrastes mesurés sur les pixels ; `./gradlew check assembleDebug` : vert.
+- **Problèmes / dette technique** : sous-titre de l'en-tête de « Traces et waypoints » coupé à 1,3 quand la liste est longue (en-tête commun, hors de ce chantier).
+- **Prochaine étape recommandée** : essai sur l'émulateur en thème sombre par le Master.
+
+---
+
 ## 2026-12-14 — Session 129 (suite) — [P41.14] Fichier égaré retiré, lignes « Nouveautés » écrites
 - **Branche / commit** : `claude/brave-lamport-0fusmm`, commit de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : rendre la branche extractible sous Windows et donner les lignes « Nouveautés » de la session.
