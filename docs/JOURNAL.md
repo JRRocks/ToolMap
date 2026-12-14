@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.4] Budget radio par le moteur natif, au bit près
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `ba2d7eeb`. Commit de cette entrée.
+- **Objectif** : faire faire la boucle par case du balayage (budget de chaque case pour chaque système d'un site) au moteur natif, avec les mêmes niveaux au bit près (spec § 4.3, point 4 ; ADR-119).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : `CoverageBudget` (`:core`) : la boucle par case avec seulement +, −, ×, ÷, √ et des lectures de tables calculées une fois par Kotlin (log10 de la mantisse et arc tangente d'un rapport, 4 097 valeurs chacune), constantes de chaque système calculées par Kotlin (PIRE moins le corps, seuil, portée, termes de l'espace libre et de Hata, longueur d'onde) ; `CoverageScan` passe par elle ; `coverage.rs` du moteur la refait, appelée par `NativeBridge.coverageBudget` (porte en version 3), qui refuse ce qu'elle ne sait pas lire ; ligne `coverageBudget` dans `native-engine.md` § 2.
+- **Décisions (ADR)** : aucune (ADR-119, spec § 4.3).
+- **Tests / vérifications** : `CoverageBudgetTest` : tables à quelques millionièmes de `log10` et `atan2`, budget d'une case égal à celui de `RadioModel` au centième de dB près (200 cases, trois systèmes) ; `EngineParityTest` : niveaux de six grilles aléatoires (jusqu'à 256 × 256, systèmes, azimuts et ombres au hasard) identiques au bit près, refus sans rien écrire ; `./gradlew :engine:cargoTest :engine:testDebugUnitTest` (15 tests de parité, aucun sauté) ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : la porte du moteur passe en version 3 : si la session du relief ajoute aussi une fonction, la version se règle à la réunion. Temps d'une tuile sur l'émulateur à mesurer avec le travail en arrière-plan.
+- **Prochaine étape recommandée** : stockage des tuiles de niveaux et travail en arrière-plan, puis dessin (P41.12.5).
+
+---
+
 ## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.4] Balayage des antennes : niveaux d'une tuile de calcul
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `3f90c1ce`. Commit de cette entrée.
 - **Objectif** : calculer les niveaux du mode « Calculé » d'une tuile de calcul (zoom 12, 256 × 256 cases, dix couches) à partir des antennes de l'ANFR et du relief (spec § 4.2 à § 4.4).

@@ -6,7 +6,6 @@ import fr.toolmap.core.relief.ReliefGrid
 import fr.toolmap.core.relief.ReliefMath
 import java.time.LocalDate
 import kotlin.math.abs
-import kotlin.math.atan2
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -84,7 +83,7 @@ object CoverageScan {
         bands: DistanceBands = DistanceBands.VIEW,
     ): CoverageTile {
         val n = size * size
-        val best = Array(CoverageLayers.COUNT) { DoubleArray(n) { Double.NEGATIVE_INFINITY } }
+        val best = DoubleArray(CoverageLayers.COUNT * n) { Double.NEGATIVE_INFINITY }
         val grounds = FloatArray(n)
         for (i in 0 until size) {
             for (j in 0 until size) {
@@ -129,53 +128,24 @@ object CoverageScan {
             val antennaAlt = horizon.eyeAltitudeM
             if (antennaAlt.isNaN()) continue
             RadioHorizon.shadowsReference(horizon, grounds, size, east0, north0, mpp, angles, obstacles)
-            for (i in 0 until size) {
-                val north = north0 - i * mpp
-                for (j in 0 until size) {
-                    val k = i * size + j
-                    val angle = angles[k]
-                    if (angle.isNaN()) continue
-                    val east = east0 + j * mpp
-                    val ground = grounds[k].toDouble()
-                    val d = max(sqrt(east * east + north * north), 1.0)
-                    val dz = antennaAlt - (ground + RadioModel.PHONE_HEIGHT_M)
-                    val slant = sqrt(d * d + dz * dz)
-                    val bearing = Math.toDegrees(atan2(east, north))
-                    val elevation = Math.toDegrees(atan2(-dz, d))
-                    for ((operator, system) in systems) {
-                        if (d > system.rangeMeters) continue
-                        val level =
-                            RadioModel.levelDbm(
-                                system,
-                                RadioModel.patternDb(bearing, elevation, system.azimuths),
-                                RadioModel.pathLossDb(d, slant, system.mhz, antennaAlt - ground),
-                                RadioHorizon.diffractionDb(angle, obstacles[k], d, system.mhz),
-                            )
-                        val gap = level - system.technology.goodDbm
-                        keep(best, operator, NetworkParams.Use.CALLS, k, gap)
-                        if (system.technology.carriesData) keep(best, operator, NetworkParams.Use.INTERNET, k, gap)
-                    }
-                }
-            }
+            CoverageBudget.budget(
+                grounds,
+                angles,
+                obstacles,
+                size,
+                east0,
+                north0,
+                mpp,
+                antennaAlt,
+                CoverageBudget.systemsOf(systems),
+                best,
+            )
         }
         val levels =
             Array(CoverageLayers.COUNT) { layer ->
-                ByteArray(n) { k -> best[layer][k].let { if (it == Double.NEGATIVE_INFINITY) 0 else encode(it) } }
+                ByteArray(n) { k -> best[layer * n + k].let { if (it == Double.NEGATIVE_INFINITY) 0 else encode(it) } }
             }
         return CoverageTile(x, y, size, levels)
-    }
-
-    private fun keep(
-        best: Array<DoubleArray>,
-        operator: NetworkParams.Operator,
-        use: NetworkParams.Use,
-        k: Int,
-        gap: Double,
-    ) {
-        val own = best[CoverageLayers.index(operator, use)]
-        if (gap > own[k]) own[k] = gap
-        val all = best[CoverageLayers.index(NetworkParams.Operator.ALL, use)]
-        if (gap > all[k]) all[k] = gap
     }
 
     /** The systems of [site] drawn by the network layer, with their operator. */

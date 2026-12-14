@@ -11,7 +11,7 @@ package fr.toolmap.engine
  */
 internal object NativeBridge {
     /** The version of the door this code was written for (`ABI_VERSION` in `lib.rs`). */
-    const val ABI_VERSION = 2
+    const val ABI_VERSION = 3
 
     const val OK = 0
     const val REFUSED = -1
@@ -138,5 +138,24 @@ internal object NativeBridge {
         dropCoefficient: Double,
         radius: Double,
         out: DoubleArray,
+    ): Int
+
+    @JvmStatic
+    external fun coverageBudget(
+        grounds: FloatArray,
+        angles: DoubleArray,
+        obstacles: DoubleArray,
+        size: Int,
+        east0: Double,
+        north0: Double,
+        pixelM: Double,
+        antennaAlt: Double,
+        values: DoubleArray,
+        layers: IntArray,
+        azimuthStarts: IntArray,
+        azimuths: DoubleArray,
+        log10: DoubleArray,
+        atan: DoubleArray,
+        best: DoubleArray,
     ): Int
 }

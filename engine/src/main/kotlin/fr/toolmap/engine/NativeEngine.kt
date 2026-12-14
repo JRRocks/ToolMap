@@ -363,6 +363,44 @@ object NativeEngine {
                 ),
             )
 
+        override fun coverageBudget(
+            grounds: FloatArray,
+            angles: DoubleArray,
+            obstacles: DoubleArray,
+            size: Int,
+            east0: Double,
+            north0: Double,
+            pixelM: Double,
+            antennaAlt: Double,
+            values: DoubleArray,
+            layers: IntArray,
+            azimuthStarts: IntArray,
+            azimuths: DoubleArray,
+            log10: DoubleArray,
+            atan: DoubleArray,
+            best: DoubleArray,
+        ): Boolean =
+            done(
+                "coverageBudget",
+                NativeBridge.coverageBudget(
+                    grounds,
+                    angles,
+                    obstacles,
+                    size,
+                    east0,
+                    north0,
+                    pixelM,
+                    antennaAlt,
+                    values,
+                    layers,
+                    azimuthStarts,
+                    azimuths,
+                    log10,
+                    atan,
+                    best,
+                ),
+            )
+
         private fun done(
             function: String,
             code: Int,

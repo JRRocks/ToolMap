@@ -9,6 +9,7 @@
 //! - a panic never crosses the door: it becomes [PANICKED].
 
 pub mod blend;
+pub mod coverage;
 pub mod mask;
 pub mod relief;
 pub mod simplify;
@@ -24,7 +25,7 @@ use std::ptr;
 
 /// Raised whenever a function of the door changes its arguments or its results: the Kotlin side refuses a library
 /// that does not announce the version it was written for (a stale file left by an earlier build).
-const ABI_VERSION: jint = 2;
+const ABI_VERSION: jint = 3;
 
 const OK: jint = 0;
 /// The arguments are not ones the engine works on; nothing was written.
@@ -578,6 +579,106 @@ pub unsafe extern "system" fn Java_fr_toolmap_engine_NativeBridge_viewshedCleara
         let mut result = vec![0f64; size * size];
         view::clearances(&g, size, east0, north0, pixel_m, half, &d, &r, eye, target, drop_coefficient, radius, &mut result);
         if !env.set_doubles(out, &result) {
+            return BROKEN;
+        }
+        OK
+    })
+}
+
+/// `CoverageBudget.budgetReference` (P41.12.4): the levels of one site over a grid, kept in `best` when higher.
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "system" fn Java_fr_toolmap_engine_NativeBridge_coverageBudget(
+    env: *mut JNIEnv,
+    _class: jclass,
+    grounds: jfloatArray,
+    angles: jdoubleArray,
+    obstacles: jdoubleArray,
+    size: jint,
+    east0: jdouble,
+    north0: jdouble,
+    pixel_m: jdouble,
+    antenna_alt: jdouble,
+    values: jdoubleArray,
+    layers: jintArray,
+    azimuth_starts: jintArray,
+    azimuths: jdoubleArray,
+    log10: jdoubleArray,
+    atan: jdoubleArray,
+    best: jdoubleArray,
+) -> jint {
+    guarded(|| {
+        let env = Env(env);
+        let Ok(size) = usize::try_from(size) else { return REFUSED };
+        let n = size * size;
+        let (Some(v_len), Some(l_len), Some(s_len), Some(a_len), Some(log_len), Some(atan_len), Some(b_len)) = (
+            env.len(values),
+            env.len(layers),
+            env.len(azimuth_starts),
+            env.len(azimuths),
+            env.len(log10),
+            env.len(atan),
+            env.len(best),
+        ) else {
+            return REFUSED;
+        };
+        let count = l_len / coverage::LAYERS;
+        if !(1..=mask::MAX_SIDE).contains(&size)
+            || env.len(grounds) != Some(n)
+            || env.len(angles) != Some(n)
+            || env.len(obstacles) != Some(n)
+            || l_len % coverage::LAYERS != 0
+            || v_len != count * coverage::STRIDE
+            || s_len != count + 1
+            || log_len != 4097
+            || atan_len != 4097
+            || b_len == 0
+            || b_len % n != 0
+            || !antenna_alt.is_finite()
+        {
+            return REFUSED;
+        }
+        let mut g = vec![0f32; n];
+        let mut an = vec![0f64; n];
+        let mut ob = vec![0f64; n];
+        let mut v = vec![0f64; v_len];
+        let mut l = vec![0i32; l_len];
+        let mut s = vec![0i32; s_len];
+        let mut a = vec![0f64; a_len];
+        let mut lg = vec![0f64; log_len];
+        let mut at = vec![0f64; atan_len];
+        let mut b = vec![0f64; b_len];
+        if !env.get_floats(grounds, &mut g)
+            || !env.get_doubles(angles, &mut an)
+            || !env.get_doubles(obstacles, &mut ob)
+            || !env.get_doubles(values, &mut v)
+            || !env.get_ints(layers, 0, &mut l)
+            || !env.get_ints(azimuth_starts, 0, &mut s)
+            || !env.get_doubles(azimuths, &mut a)
+            || !env.get_doubles(log10, &mut lg)
+            || !env.get_doubles(atan, &mut at)
+            || !env.get_doubles(best, &mut b)
+        {
+            return JNI_FAILED;
+        }
+        let layer_count = (b_len / n) as i32;
+        let starts_ok = s.first() == Some(&0)
+            && s.last().map(|&e| e as usize) == Some(a_len)
+            && s.windows(2).all(|w| w[0] <= w[1]);
+        if !starts_ok || l.iter().any(|&x| x < -1 || x >= layer_count) {
+            return REFUSED;
+        }
+        let site = coverage::Site {
+            antenna_alt,
+            values: &v,
+            layers: &l,
+            azimuth_starts: &s,
+            azimuths: &a,
+            log10: &lg,
+            atan: &at,
+        };
+        coverage::budget(&g, &an, &ob, size, east0, north0, pixel_m, &site, &mut b);
+        if !env.set_doubles(best, &b) {
             return BROKEN;
         }
         OK
