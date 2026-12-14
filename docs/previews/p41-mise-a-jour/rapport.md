@@ -1613,3 +1613,18 @@ la montagne ; `./gradlew check assembleDebug` vert (0.4.1111).
 Run « CI » 49291692606 (327926b) vert, contrôle sur émulateur compris.
 
 Code prêt pour l'essai : P41.18.11 (327926b), avec P41.19.1, P41.19.2, P41.18.1 à P41.18.7, P41.18.9, P41.18.10 et P41.18.12 (93d8c6d)
+
+## 2026-12-14 (suite) — Essai de 327926b et aperçu 23 refait
+
+**Retour de la session principale** (essai de 327926b, 0.4.1111, émulateur du poste) : les quatre points sont conformes.
+« prête » est dans le canal `app-update-ready`, en importance par défaut, avec la montagne dans la barre d'état ; elle ne
+surgit pas et n'a ni son ni vibration. Le téléchargement et l'attente ont la flèche d'Android en importance basse, jamais
+affichés ensemble. Les trois états de « Mises à jour » suivent les aperçus 45, 47 et 49. Aucun plantage ni blocage.
+
+**Aperçu 23 refait** avec la montagne (`#i-mountain`, celle de la 24), pour suivre la réponse « Mise à jour 13 : a » ;
+légende : « Montagne : réponse 13 a ». Image `img/23-notification-prete-apres.png` rendue par Playwright depuis
+`index.html`, à la même taille (824 × 1912). Pas de changement de code.
+
+Non essayé : une vraie mise à jour téléchargée puis installée, et le rendu sur un vrai téléphone (R76 à R84).
+
+Code prêt pour l'essai : P41.18.11 (327926b), avec P41.19.1, P41.19.2, P41.18.1 à P41.18.7, P41.18.9, P41.18.10 et P41.18.12 (93d8c6d)
