@@ -1696,3 +1696,21 @@ prennent-ils la variante b de `img/code-rouge-bouton.png` (fond presque noir, te
 b, seul choix au-dessus de 4,5 : 1 qui garde la forme d'un bouton, appliqué à tous les boutons pleins en rouge.
 
 Question pour l'utilisateur
+
+## 27. 2026-12-14 — Retour du deuxième essai (60e3ca3)
+
+La session maître a essayé 60e3ca3 (0.4.1004) sur l'émulateur du poste : la liste des pays (88 %), la Suisse cadrée,
+la bulle de fin, « 20 % » et « Rétablir » puis « Annuler » sont conformes, sans plantage ni ANR. Pour « Annuler », la
+cause était bien le toucher fait après le déplacement de l'écran.
+
+Le rectangle gris en bas à gauche de la vue de la Suisse est sans doute une tuile hors de l'emprise de Swisstopo. La
+couche `ch.swisstopo.pixelkarte-farbe` ne couvre que les environs de la Suisse, et le catalogue (`online-catalog.aqx`,
+`cat-swisstopo-color`) ne lui donne pas de limites. La vue qui cadre le pays au-dessus de l'accueil prend aussi le
+sud-ouest (Lyon, Turin), où le serveur ne rend rien. C'est le rendu de Swisstopo partout dans l'application, pas
+celui du tuto. Ce conteneur ne joint pas `wmts.geo.admin.ch`, je n'ai donc pas pu le vérifier. Vérification sur
+l'émulateur : afficher Swisstopo seul hors du tuto, se déplacer vers Lyon au même zoom : le même gris doit apparaître.
+Je ne change rien sans réponse. Les choix possibles sont : laisser ainsi, ce que je recommande ; serrer le cadre sur la
+Suisse, au prix du pays entier ; ou donner à la favorite Swisstopo un fond OpenTopoMap, mais c'est un changement
+visible qui demande un aperçu.
+
+Code prêt pour l'essai : rien de nouveau (60e3ca3) ; les questions 5 et 7 du § 26 attendent l'utilisateur.
