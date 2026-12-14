@@ -83,6 +83,9 @@ class HorizonBand(
         const val CLEAR_DOTTED_DP = 2.5f
         const val CLEAR_MARK_DP = 4.5f
 
+        /** The room on each side of a scale label that an hour label keeps clear of. */
+        const val LINE_LABEL_SIDE_DP = 12f
+
         private val DIRECTIONS = listOf("N", "NE", "E", "SE", "S", "SO", "O", "NO")
 
         /**
@@ -192,6 +195,7 @@ class HorizonBand(
             val lineLabels = ArrayList<BandText>()
             val taken = ArrayList<FloatArray>()
             val lineBoxes = ArrayList<FloatArray>()
+            val lineRooms = ArrayList<FloatArray>()
             var e = ceil(bottom / LINE_STEP_DEG) * LINE_STEP_DEG
             while (e <= top) {
                 if (e > bottom) {
@@ -211,11 +215,12 @@ class HorizonBand(
                         lineBoxes += box
                         // A little room around it, so that an hour does not touch it (essai du 2026-12-13: « 8 h »
                         // against « 30° »).
+                        // Wider on the sides (second essai: « 8 h » still 8 px from « 30° » on the same line).
                         val room = CLEAR_MARK_DP * density
-                        if (!overGround) {
-                            taken +=
-                                floatArrayOf(box[0] - room, box[1] - room, box[2] + room, box[3] + room)
-                        }
+                        val side = LINE_LABEL_SIDE_DP * density
+                        val roomy = floatArrayOf(box[0] - side, box[1] - room, box[2] + side, box[3] + room)
+                        lineRooms += roomy
+                        if (!overGround) taken += roomy
                     }
                 }
                 e += LINE_STEP_DEG
@@ -259,7 +264,7 @@ class HorizonBand(
                     val box = lineBoxes[i]
                     !t.overGround ||
                         (
-                            taken.none { it !== box && overlaps(it, box) } &&
+                            taken.none { it !== lineRooms[i] && overlaps(it, lineRooms[i]) } &&
                                 clear(box, solid, CLEAR_SOLID_DP * density) &&
                                 clear(box, dotted, CLEAR_DOTTED_DP * density) &&
                                 clear(box, points, CLEAR_MARK_DP * density)

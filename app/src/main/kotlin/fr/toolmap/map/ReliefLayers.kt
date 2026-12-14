@@ -72,6 +72,11 @@ object ReliefLayers {
     private const val WHITE = 0xFFFFFFFF.toInt()
     private const val OBSTACLE_RED = 0xFFD2643C.toInt()
 
+    /** Testing tools only (`ReliefMarksCheck`): how many times the marks were given to MapLibre. */
+    @Volatile
+    var marksSet = 0
+        private set
+
     /** Shows [overlay]; [previous] is what the style already has, `null` for a new style (everything is rebuilt). */
     fun show(
         style: Style,
@@ -166,6 +171,7 @@ object ReliefLayers {
                     PropertyFactory.iconAnchor(Property.ICON_ANCHOR_BOTTOM),
                 ).withFilter(Expression.all(Expression.has("img"), Expression.eq(kind, Expression.literal("pin")))),
         )
+        marksSet++
         style.getSourceAs<GeoJsonSource>(MARKS_SOURCE)?.setGeoJson(geoJson ?: EMPTY)
         style.getSourceAs<GeoJsonSource>(RADIUS_SOURCE)?.setGeoJson(radiusGeoJson ?: EMPTY)
     }

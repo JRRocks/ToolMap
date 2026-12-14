@@ -18,11 +18,11 @@ if ! grep 'relief-marks started' "$out/relief/ask.txt" > /dev/null; then
   exit 0
 fi
 seen=""
-for _ in $(seq 1 60); do
+for _ in $(seq 1 90); do
   sleep 1
   for step in open sun view line; do
     if [[ "$seen" != *"$step"* ]] && adb logcat -d -s ToolMapRelief:I | grep -q "step $step"; then
-      sleep 4
+      sleep 5
       adb exec-out screencap -p > "$out/relief/$step.png" 2>/dev/null || true
       seen="$seen $step"
     fi

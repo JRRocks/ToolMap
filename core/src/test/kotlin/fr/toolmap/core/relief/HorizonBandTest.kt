@@ -96,6 +96,15 @@ class HorizonBandTest {
                     assertTrue(max(o[0], box[0]) >= min(o[2], box[2]) || max(o[1], box[1]) >= min(o[3], box[3]))
                 }
                 boxes += box
+                // Clear of the scale labels, with room on the sides (second essai: « 8 h » 8 px from « 30° »).
+                for (t in b.lineLabels) {
+                    val line = floatArrayOf(t.at.x, t.at.y, t.at.x + t.text.length * 14f, t.at.y + 30f)
+                    val side = 12f * 2.625f
+                    val apart =
+                        box[0] >= line[2] + side - 0.01f || box[2] <= line[0] - side + 0.01f ||
+                            box[1] >= line[3] || box[3] <= line[1]
+                    assertTrue(apart, "label ${m.hour} h on $date against ${t.text}")
+                }
             }
             assertTrue(
                 b.marks.count { it.label != null } >= b.marks.size - 1,

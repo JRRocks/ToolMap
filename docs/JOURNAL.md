@@ -20,6 +20,22 @@
 
 ---
 
+## 2026-12-14 — Session code-p41-relief (7) — [P41.4.5] [P41.5.3] Repères de la carte : l'outil d'essai lit les pixels
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5][P41.5.3]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : troisième essai de la session maître (1d2b542, 0.4.613) : A, B, C et l'altitude de A au-dessus du profil sont bons. En revanche, aucun repère ne se voit à l'écran (épingle, œil, cercle, A, B, obstacle), alors que l'outil d'essai les compte comme dessinés. Il reste aussi « 8 h » contre « 30° ».
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` 0.4.613 (référence, cette session).
+- **Réalisé** :
+  - Outil d'essai probant (`ReliefPixels`, outils d'essai seulement). À chaque onglet, il lit les pixels à la place de chaque repère, dans la couleur du repère : d'abord dans l'image de la carte (`snapshot` de MapLibre), puis dans celle de l'écran (`PixelCopy` de la fenêtre : la carte et tout ce qui la couvre). Il relit après un léger déplacement de la carte, et compte combien de fois les repères ont été redonnés à MapLibre. Les cinq images figurent maintenant dans le journal (la ligne « images » n'en citait que trois : c'était l'outil, pas un manque).
+  - Graduations du bandeau : 12 dp de chaque côté, qu'une heure laisse libres (« 8 h » était encore à 8 px de « 30° »).
+  - « Altitude du relief : aucun waypoint à ce point » : voulu. 1854 m est l'altitude du relief, lue sur les tuiles ; le texte dit qu'aucun waypoint à cet endroit ne donne une altitude plus juste (aperçu 21, `index.html`, panneau de la vue).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :core:test --tests '*HorizonBand*'` : les heures restent à 12 dp des graduations, en hiver, en été et à l'équinoxe.
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : la cause des repères invisibles reste à trouver ; les pixels lus par la CI la diront.
+- **Prochaine étape recommandée** : lire les lignes « map pixels » et « screen pixels » du journal du job « CI », puis corriger.
+
 ## 2026-12-13 — Session code-p41-relief (6) — [P41.5.3] Cercle du rayon tracé sur la carte
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.5.3]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : le cercle en pointillés du rayon, que MapLibre ne dessinait pas (CI de b80d975 et e21f37b).
