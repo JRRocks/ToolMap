@@ -38,6 +38,8 @@
     <!-- The alert to the group also by SMS to the chosen contacts (P41.9.5), asked only when its switch is turned on.
          ToolMap never reads SMS: no RECEIVE_SMS, no READ_SMS. -->
     <uses-permission android:name="android.permission.SEND_SMS" />
+    <!-- Android 12 and more install an update of ToolMap without asking again (P41.18.4, docs/specs/app-update.md § 3.3). -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <!-- Apps that open a geographic position, for « Ouvrir avec » of the centre point (ADR-044): from Android 11 the
          other apps are hidden unless they are declared here, the handlers of geo: links and Waze. -->
@@ -257,6 +259,13 @@
             android:process=":storage" />
 
         <!-- Files handed to other apps by the "share" action (GPX written in the cache). -->
+        <!-- « Envoyer ma version » (P41.18.10): the installed APK, read only, to the app chosen for the sending. -->
+        <provider
+            android:name=".update.ApkProvider"
+            android:authorities="${applicationId}.apk"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"
@@ -327,6 +336,15 @@
         <receiver
             android:name=".update.UpdateInstallReceiver"
             android:exported="false" />
+
+        <!-- « ✅ ToolMap est à jour », posted by the new version (P41.18.5). -->
+        <receiver
+            android:name=".update.AppUpdatedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <service
             android:name=".alert.AlertService"

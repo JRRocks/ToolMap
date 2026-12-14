@@ -315,8 +315,14 @@ import fr.toolmap.ui.theme.DropdownMenu
 import fr.toolmap.ui.theme.TextButton
 import fr.toolmap.update.UpdateBanner
 import fr.toolmap.update.UpdateController
+import fr.toolmap.update.UpdateHeldDialog
+import fr.toolmap.update.UpdateHold
+import fr.toolmap.update.UpdateInstalledBanner
+import fr.toolmap.update.UpdateNotForPhoneDialog
+import fr.toolmap.update.UpdatePermissionDialog
 import fr.toolmap.update.UpdateProgressDialog
 import fr.toolmap.update.UpdateRefusedDialog
+import fr.toolmap.update.UpdateUnfitBanner
 import fr.toolmap.update.UpdatesDialog
 import fr.toolmap.update.updateMenuSubtitle
 import fr.toolmap.waypoints.WaypointDialog
@@ -346,6 +352,7 @@ import fr.toolmap.core.relief.AltitudeSource as EyeAltitude
 fun MapScreen(
     vm: MapViewModel,
     onOpenDiagnostics: () -> Unit,
+    onOpenUpdateTexts: () -> Unit,
     onOpenDownloads: () -> Unit,
     onOpenStorage: () -> Unit,
     /** The download form for a zone drawn on the map (the surface of the measure tool, F10). */
@@ -377,6 +384,8 @@ fun MapScreen(
     onOpenAvalancheSettings: () -> Unit,
     /** « Partager l'app » (P40.1): the page of the link and QR code of the newest release. */
     onOpenShareApp: () -> Unit,
+    /** « Nouveautés », a full page (P41.18.6). */
+    onOpenWhatsNew: () -> Unit,
     /** The help page, at the section of the panel whose « ? » was touched (`null`: the main menu, at the top). */
     onOpenAbout: (HelpSection?) -> Unit,
     /** Opens « Recherche », with the user's position when known. */
@@ -1435,8 +1444,7 @@ fun MapScreen(
     // A recording goes on in the background when the screen is left (ADR-053): the exit dialog names it.
     val recordingOn = recordingUi.phase != RecorderState.IDLE
     var exitAsked by remember { mutableStateOf(false) }
-    // « Nouveautés » (the text, once read) and « Signaler une erreur » (asked, then built off the main thread) (P16.3).
-    var whatsNew by remember { mutableStateOf<String?>(null) }
+    // « Signaler une erreur » (asked, then built off the main thread) (P16.3).
     var reportAsked by remember { mutableStateOf(false) }
     var updatesShown by remember { mutableStateOf(false) }
     val runMenuAction: (MenuAction) -> Unit = { action ->
@@ -1447,10 +1455,8 @@ fun MapScreen(
             }
 
             MenuAction.WHATS_NEW -> {
-                whatsNew =
-                    catchReported("map.whats_new.read") {
-                        context.assets.open("whats-new.txt").bufferedReader(Charsets.UTF_8).use { it.readText() }
-                    }.getOrDefault("")
+                menuOnReturn = true
+                onOpenWhatsNew()
             }
 
             MenuAction.REPORT_ERROR -> {
@@ -1555,6 +1561,10 @@ fun MapScreen(
                 onOpenDiagnostics()
             }
 
+            MenuAction.UPDATE_TEXTS -> {
+                onOpenUpdateTexts()
+            }
+
             MenuAction.IMPORT_TRACKS -> {
                 onImportTracks()
             }
@@ -1635,6 +1645,19 @@ fun MapScreen(
             updates.dismissBanner()
         }
     }
+    // The banners « 🎉 … installée » and « 📵 … ne va pas » close by themselves too, as the one of the offer (§ 3.4).
+    LaunchedEffect(updateUi.installedBanner) {
+        if (updateUi.installedBanner != null) {
+            delay(UPDATE_BANNER_MILLIS)
+            updates.dismissInstalledBanner()
+        }
+    }
+    LaunchedEffect(updateUi.unfitBanner) {
+        if (updateUi.unfitBanner) {
+            delay(UPDATE_BANNER_MILLIS)
+            updates.dismissUnfitBanner()
+        }
+    }
     LaunchedEffect(updateUi.confirm) {
         val confirm = updateUi.confirm ?: return@LaunchedEffect
         catchExpected("map.update.confirm", ActivityNotFoundException::class) {
@@ -1659,10 +1682,42 @@ fun MapScreen(
             download = download,
             failed = updateUi.failed,
             noSpace = updateUi.noSpace,
+            interrupted = updateUi.interrupted,
+            installing = updateUi.installing,
             onHide = updates::hideProgress,
             onCancel = updates::cancelDownload,
             onRetry = updates::startDownload,
             onDismissFailed = updates::dismissFailed,
+        )
+    }
+    // What an installation would stop (P41.18.4): told to the update, whose held APK comes back at its end.
+    val updateHold =
+        when {
+            recordingOn -> UpdateHold.RECORDING
+            shareUi.sharing -> UpdateHold.SHARING
+            navTarget != null && !goToUi.previewing -> UpdateHold.GUIDING
+            else -> UpdateHold.NONE
+        }
+    LaunchedEffect(updateHold) { updates.setHold(updateHold) }
+    if (updateUi.permission) {
+        UpdatePermissionDialog(
+            onLater = updates::dismissPermission,
+            onSettings = {
+                val settings = updates.permissionSettings()
+                catchExpected("map.update.permission", ActivityNotFoundException::class) {
+                    context.startActivity(settings)
+                }
+            },
+        )
+    }
+    updateUi.held?.takeIf { it.shown }?.let { held ->
+        UpdateHeldDialog(held = held, onLater = updates::postponeHeld, onInstall = updates::installHeld)
+    }
+    updateUi.notForPhone?.let { version ->
+        UpdateNotForPhoneDialog(
+            version = version,
+            installed = updateUi.installed,
+            onDismiss = updates::dismissNotForPhone,
         )
     }
     if (updateUi.refused) {
@@ -1672,21 +1727,6 @@ fun MapScreen(
         )
     }
 
-    whatsNew?.let { text ->
-        AlertDialog(
-            onDismissRequest = { whatsNew = null },
-            title = { Text(stringResource(R.string.whats_new_title)) },
-            text = {
-                Text(
-                    text.ifBlank { stringResource(R.string.whats_new_empty) },
-                    modifier = Modifier.verticalScroll(rememberScrollState()),
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { whatsNew = null }) { Text(stringResource(R.string.action_close)) }
-            },
-        )
-    }
     if (reportAsked) {
         val subject = stringResource(R.string.report_subject)
         val chooser = stringResource(R.string.report_share)
@@ -2154,6 +2194,25 @@ fun MapScreen(
                                 ui = updateUi,
                                 onUpdate = updates::startDownload,
                                 onDismiss = updates::dismissBanner,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                        val installedVersion = updateUi.installedBanner
+                        if (installedVersion != null && !framing) {
+                            UpdateInstalledBanner(
+                                version = installedVersion,
+                                onWhatsNew = {
+                                    updates.dismissInstalledBanner()
+                                    onOpenWhatsNew()
+                                },
+                                onDismiss = updates::dismissInstalledBanner,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                        if (updateUi.unfitBanner && !framing) {
+                            UpdateUnfitBanner(
+                                ui = updateUi,
+                                onDismiss = updates::dismissUnfitBanner,
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         }

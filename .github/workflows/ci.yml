@@ -102,6 +102,10 @@ jobs:
       - name: Problem import tests
         run: node --test tools/problems/reports.test.mjs
 
+      # The note of a release (block of « Nouveautés », hidden line of what the APK asks of a phone): its script, offline.
+      - name: Test the release note
+        run: node --test tools/release/release-note.test.mjs
+
       # 8 to 17 min. Run 48080593879 (2026-12-08, commit without code) stayed in this step until the 45 min of the job
       # ran out, and left no log at all: the step now stops at 30 min, while the job can still keep its log, and a watch
       # writes memory, swap and the heaviest processes every 3 min (log, and build/reports/ci-watch.txt in "reports").
@@ -230,6 +234,22 @@ jobs:
       # Release assets are not counted in the Actions storage quota.
       # Private design work (ADR-124): a branch that carries the file .conception-privee at its root publishes nothing,
       # whatever its name. Its APKs stay in the artifacts of the run. The file is removed when the work is merged.
+      # The note of the release android-<version> (docs/specs/app-update.md § 3.3 and § 3.5): the 10 latest dates of
+      # nouveautes.md, the hidden line <!-- toolmap: minSdk=… abis=… --> read from the APK by aapt2, then the technical
+      # paragraph. Written on every push, private branches included, so a broken note fails the run before anything is
+      # published: without that line, an app could not tell whether the version goes on its phone.
+      - name: Write the release note
+        if: github.event_name == 'push' && !startsWith(github.ref_name, 'dependabot/') && env.APK_SIGNER == 'publication'
+        run: |
+          apk="$(ls app/build/outputs/apk/release/ToolMap-release-*.apk)"
+          version="$(basename "$apk" .apk)"
+          version="${version#ToolMap-release-}"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          node tools/release/release-note.mjs app/src/main/assets/nouveautes.md "$RUNNER_TEMP/badging.txt" \
+            "APK de release $version compilé par la CI depuis le commit ${GITHUB_SHA} (branche ${GITHUB_REF_NAME}), signé avec la clé de publication de ToolMap, contrôlé sur émulateur. Seules les deux dernières versions sont gardées ici, avec la version passerelle 0.4.231 ; toutes sont archivées sur le Drive." \
+            > "$RUNNER_TEMP/release-note.md"
+          cat "$RUNNER_TEMP/release-note.md"
+
       - name: Publish the Android release
         id: publish-apk
         if: github.event_name == 'push' && !startsWith(github.ref_name, 'dependabot/') && env.APK_SIGNER == 'publication' && hashFiles('.conception-privee') == ''
@@ -264,7 +284,7 @@ jobs:
           cp "$apk" "$copy"
           gh release create "$tag" "$apk" "$copy" --target "$GITHUB_SHA" --latest="$latest" \
             --title "ToolMap Android $version" \
-            --notes "APK de release $version compilé par la CI depuis le commit ${GITHUB_SHA} (branche ${GITHUB_REF_NAME}), signé avec la clé de publication de ToolMap, contrôlé sur émulateur. Seules les deux dernières versions sont gardées ici, avec la version passerelle 0.4.231 ; toutes sont archivées sur le Drive."
+            --notes-file "$RUNNER_TEMP/release-note.md"
           # android-0.4.231 is the bridge (ADR-122), never deleted: it also carries its release APK under the name
           # ToolMap-debug-0.4.231.apk, the only one the apps up to 0.4.230 read. They are offered 0.4.231, which reads
           # the releases above.

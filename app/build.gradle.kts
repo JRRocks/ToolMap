@@ -87,10 +87,6 @@ fun appSourceFingerprint(root: File): String {
             }
         }.filter { it.isFile && it.name !in ignored && it.extension !in setOf("iml", "apk", "aab", "log") }
     val digest = MessageDigest.getInstance("SHA-256")
-    // The journal lines that WhatsNewTask copies into the APK (entry titles and goals); its other fields stay out.
-    root.resolve("docs/JOURNAL.md").takeIf { it.isFile }?.readLines(Charsets.UTF_8)
-        ?.filter { it.startsWith("## ") || it.startsWith("- **Objectif** :") }
-        ?.forEach { digest.update((it.trimEnd() + "\n").toByteArray(Charsets.UTF_8)) }
     files.map { it.relativeTo(root).invariantSeparatorsPath to it }.sortedBy { it.first }.forEach { (path, f) ->
         digest.update(path.toByteArray(Charsets.UTF_8))
         digest.update(0)
@@ -196,10 +192,10 @@ android {
             buildConfigField("boolean", "NATIVE_ENGINE", "true")
         }
         release {
-            // Off unless asked (-Ptoolmap.minify=true): R8 has never run the app on a phone yet (ADR-027).
-            val minify = providers.gradleProperty("toolmap.minify").map { it == "true" }.getOrElse(false)
-            isMinifyEnabled = minify
-            isShrinkResources = minify
+            // R8 without renaming (P41.19.2, ADR-234, docs/specs/app-update.md § 4.3): the code compacted, the names kept
+            // (-dontobfuscate in proguard-rules.pro) so that the problem reports and the crashes read without a mapping.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Unsigned when no keystore is configured: the build still works and Play can sign an uploaded bundle.
             signingConfigs.findByName("release")?.let { signingConfig = it }
@@ -223,6 +219,15 @@ android {
             buildConfigField("boolean", "PERF_INTENT", "true")
             // Measured with the native engine, and against the Kotlin code by `perf.engine=kotlin` (PerfIntent).
             buildConfigField("boolean", "NATIVE_ENGINE", "true")
+        }
+    }
+
+    // The native libraries are compressed in the APK and extracted at install (P41.19.1, docs/specs/app-update.md
+    // § 4.4): 83 → 47 MB without R8, and less room on the phone (APK + one family extracted). They used to be stored
+    // uncompressed, read in place from the APK, three families of them (62 MB of 83).
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
         }
     }
 
@@ -300,65 +305,6 @@ dependencies {
     // View models that touch the tile store need a real android.database.sqlite on the JVM.
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.compose.ui.test.junit4)
-}
-
-// « Nouveautés » (P16.3): the last entries of the journal (title and objective), copied into the assets at build time.
-abstract class WhatsNewTask : DefaultTask() {
-    @get:InputFile
-    @get:Optional
-    abstract val journal: RegularFileProperty
-
-    @get:OutputDirectory
-    abstract val outputDir: DirectoryProperty
-
-    @TaskAction
-    fun generate() {
-        val lines = journal.orNull?.asFile?.takeIf { it.exists() }?.readLines(Charsets.UTF_8).orEmpty()
-        val entries = mutableListOf<Pair<String, String>>()
-        var title: String? = null
-        var goal = ""
-
-        fun close() {
-            title?.let { entries += it to goal }
-            title = null
-            goal = ""
-        }
-        for (line in lines) {
-            when {
-                line.startsWith("## ") -> {
-                    close()
-                    title = line.removePrefix("## ").replace(Regex("""Session \d+ — """), "")
-                }
-
-                title != null && goal.isEmpty() && line.startsWith("- **Objectif** :") -> {
-                    goal = line.removePrefix("- **Objectif** :").trim().take(MAX_GOAL)
-                }
-            }
-        }
-        close()
-        val text =
-            entries.take(MAX_ENTRIES).joinToString("\n\n") { (head, goal) ->
-                if (goal.isEmpty()) head else "$head\n$goal"
-            }
-        val target = outputDir.get().asFile
-        target.mkdirs()
-        File(target, "whats-new.txt").writeText(text, Charsets.UTF_8)
-    }
-
-    private companion object {
-        const val MAX_ENTRIES = 5
-        const val MAX_GOAL = 400
-    }
-}
-
-androidComponents {
-    onVariants { variant ->
-        val whatsNew =
-            tasks.register<WhatsNewTask>("generate${variant.name.replaceFirstChar { it.uppercase() }}WhatsNew") {
-                journal.set(rootProject.layout.projectDirectory.file("docs/JOURNAL.md"))
-            }
-        variant.sources.assets?.addGeneratedSourceDirectory(whatsNew, WhatsNewTask::outputDir)
-    }
 }
 
 // Baseline Profile (P15.5, ADR-057): generated on the emulator by :baselineprofile, versioned in the plugin's own

@@ -46,6 +46,12 @@ data class PublishedApk(
     val url: String,
     val sizeBytes: Long,
     val publishedAt: String?,
+    /** The SHA-256 GitHub gives for the file (`digest`, « sha256:… »), as 64 hex characters; `null` when absent. */
+    val sha256: String? = null,
+    /** What the version asks of the phone, from the hidden line of its release note (P41.18.9); `null`: unknown. */
+    val requirements: ApkRequirements? = null,
+    /** The note of its release (`body`): « Ce qui change » comes from its block (P41.18.7). */
+    val note: String? = null,
 )
 
 /** Reads the answer of the GitHub API (`GET /repos/<owner>/<repo>/releases`). */
@@ -64,23 +70,38 @@ object GitHubReleases {
     private val json = Json { ignoreUnknownKeys = true }
 
     /** The highest Android APK of [body], or `null` when there is none or the text is not a list of releases. */
-    fun latestApk(body: String): PublishedApk? {
+    fun latestApk(body: String): PublishedApk? = apks(body).maxByOrNull { it.version }
+
+    /** Every Android APK of [body] (one per release), in no order; empty when the text is not a list of releases. */
+    fun apks(body: String): List<PublishedApk> {
         val releases =
             catchExpected(
                 "update.releases.decode",
                 SerializationException::class,
                 IllegalArgumentException::class,
-            ) { json.decodeFromString<List<Release>>(body) }.getOrNull() ?: return null
+            ) { json.decodeFromString<List<Release>>(body) }.getOrNull() ?: return emptyList()
         return releases
             .asSequence()
             .filter { release -> !release.draft && APK_TAGS.any { release.tag.startsWith(it) } }
             .flatMap { release ->
                 release.assets.asSequence().mapNotNull { asset ->
                     val version = APK_NAME.matchEntire(asset.name)?.groupValues?.get(1)?.let(AppVersion::parse)
-                    version?.let { PublishedApk(it, asset.url, asset.size, release.publishedAt) }
+                    version?.let {
+                        PublishedApk(
+                            version = it,
+                            url = asset.url,
+                            sizeBytes = asset.size,
+                            publishedAt = release.publishedAt,
+                            sha256 = DIGEST.matchEntire(asset.digest.orEmpty())?.groupValues?.get(1)?.lowercase(),
+                            requirements = ApkRequirements.fromNote(release.body),
+                            note = release.body,
+                        )
+                    }
                 }
-            }.maxByOrNull { it.version }
+            }.toList()
     }
+
+    private val DIGEST = Regex("""sha256:([0-9a-fA-F]{64})""")
 
     /** `android-<version>` (every branch, ADR-099) and the former `debug-<sha7>`; `ios-<version>` carries no APK. */
     private val APK_TAGS = listOf("android-", "debug-")
@@ -90,6 +111,7 @@ object GitHubReleases {
         @SerialName("tag_name") val tag: String = "",
         val draft: Boolean = false,
         @SerialName("published_at") val publishedAt: String? = null,
+        val body: String? = null,
         val assets: List<Asset> = emptyList(),
     )
 
@@ -98,6 +120,7 @@ object GitHubReleases {
         val name: String = "",
         @SerialName("browser_download_url") val url: String = "",
         val size: Long = 0,
+        val digest: String? = null,
     )
 }
 
@@ -112,7 +135,20 @@ object UpdateDecision {
         return published?.takeIf { it.version > own && it.url.startsWith("https://") }
     }
 
-    /** The room « Pas assez de place » asks for an APK of [bytes]: rounded up to 10 MB (« environ 90 Mo » for 87). */
+    /**
+     * The room an update of an APK of [apkBytes] needs once [writtenBytes] are already in the installer's session
+     * (P41.19.1, docs/specs/app-update.md § 4.4): what is left to download, plus as much again for the native
+     * libraries Android extracts from the APK at install (compressed in it). Twice the APK for a new download.
+     */
+    fun neededBytes(
+        apkBytes: Long,
+        writtenBytes: Long = 0,
+    ): Long {
+        if (apkBytes <= 0) return 0
+        return (apkBytes - writtenBytes.coerceIn(0, apkBytes)) + apkBytes
+    }
+
+    /** The room « Pas assez de place » asks for [bytes]: rounded up to 10 MB (« environ 90 Mo » for 87). */
     fun roomFor(bytes: Long): Long = (bytes.coerceAtLeast(1) + ROOM_STEP - 1) / ROOM_STEP * ROOM_STEP
 
     private const val ROOM_STEP = 10_000_000L

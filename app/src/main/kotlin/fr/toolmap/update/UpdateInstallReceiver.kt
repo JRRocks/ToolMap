@@ -22,6 +22,12 @@ class UpdateInstallReceiver : BroadcastReceiver() {
         context: Context,
         intent: Intent,
     ) {
+        val controller = EntryPointAccessors.fromApplication(context, UpdateEntryPoint::class.java).updateController()
+        // « Annuler » of « ⏸️ En attente du réseau » (P41.18.3).
+        if (intent.action == ACTION_CANCEL) {
+            controller.cancelDownload()
+            return
+        }
         if (intent.action != ACTION) return
         val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
         val confirm =
@@ -31,13 +37,11 @@ class UpdateInstallReceiver : BroadcastReceiver() {
                 null
             }
         val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
-        EntryPointAccessors
-            .fromApplication(context, UpdateEntryPoint::class.java)
-            .updateController()
-            .onInstallStatus(status, confirm, message)
+        controller.onInstallStatus(status, confirm, message)
     }
 
     companion object {
         const val ACTION = "fr.toolmap.update.INSTALL_STATUS"
+        const val ACTION_CANCEL = "fr.toolmap.update.CANCEL"
     }
 }

@@ -186,6 +186,15 @@ class MainMenuPanelTest {
         setContent(diagnostics = false)
         rule.onNodeWithText("Plus").performClick()
         rule.onAllNodesWithText("Diagnostic des tuiles").assertCountEquals(0)
+        rule.onAllNodesWithText("Textes de la mise à jour").assertCountEquals(0)
+    }
+
+    @Test
+    fun `the texts of the update are in Plus in debug builds`() {
+        setContent(diagnostics = true)
+        rule.onNodeWithText("Plus").performClick()
+        rule.onNodeWithText("Textes de la mise à jour").performScrollTo().performClick()
+        assertEquals(listOf(MenuAction.UPDATE_TEXTS), actions)
     }
 
     @Test

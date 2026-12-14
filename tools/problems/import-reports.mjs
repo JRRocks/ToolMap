@@ -15,6 +15,7 @@ import {
   group,
   parseEntry,
   title,
+  updateGate,
   updatedBody,
 } from './reports.mjs';
 
@@ -132,9 +133,16 @@ async function main() {
   const ceiling = await newestRelease(repo);
   console.log(`Newest published version: ${ceiling ?? 'unknown'}.`);
   const done = [...invalid];
+  // Update failures (P41.18.12): kept on the server while the ceiling is unknown, refused above it.
+  const handled = [];
+  for (const r of reports) {
+    const gate = updateGate(r, ceiling);
+    if (gate === 'ok') handled.push(r);
+    else if (gate === 'refuse') done.push(r.id);
+  }
   let created = 0;
   let commented = 0;
-  for (const g of group(reports).sort((a, b) => b.count - a.count)) {
+  for (const g of group(handled).sort((a, b) => b.count - a.count)) {
     const issue = issues.get(g.fp);
     const action = decide(g, issue, ceiling);
     if (action === 'create') {
@@ -148,7 +156,7 @@ async function main() {
       console.log(`${action} #${issue.number} (${g.fp}): ${g.count} more`);
       if (!dry) {
         await gh('POST', `/repos/${repo}/issues/${issue.number}/comments`, { body: comment(g, action === 'reopen', ceiling) });
-        const next = updatedBody(issue.body, g, ceiling);
+        const next = g.sample.kind === 'UPDATE' ? null : updatedBody(issue.body, g, ceiling);
         const patch = {};
         if (next) patch.body = next;
         if (action === 'reopen') patch.state = 'open';

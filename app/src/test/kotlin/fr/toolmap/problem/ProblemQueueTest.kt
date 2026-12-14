@@ -5,6 +5,8 @@ import fr.toolmap.core.problem.ProblemDevice
 import fr.toolmap.core.problem.ProblemKind
 import fr.toolmap.core.problem.ProblemReport
 import fr.toolmap.core.problem.Problems
+import fr.toolmap.core.problem.UpdateReports
+import fr.toolmap.core.update.UpdateFailureCause
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -68,5 +70,37 @@ class ProblemQueueTest {
         File(folder.root, "problems/queue/$fp.json").writeText("{ not json")
         assertEquals(0, queue.all().size)
         assertEquals(listOf("problems.queue.read" to false), taken.map { it.where to it.expected })
+    }
+
+    private fun tooOld(version: String) =
+        UpdateReports.unfit(
+            version,
+            UpdateFailureCause.ANDROID_TOO_OLD,
+            28,
+            listOf("arm64-v8a"),
+            listOf("armeabi-v7a"),
+            device,
+            1_000L,
+        )
+
+    @Test
+    fun `two update failures of one fingerprint keep both refused versions and stay UPDATE`() {
+        val queue = ProblemQueue(folder.root)
+        queue.add(tooOld("0.5.0"))
+        queue.add(tooOld("0.5.1"))
+        val merged = queue.all(nowMs = 2_000L).single()
+        assertEquals(ProblemKind.UPDATE, merged.kind)
+        assertEquals(2, merged.count)
+        assertEquals(listOf("0.5.1", "0.5.0"), merged.update!!.versions)
+    }
+
+    @Test
+    fun `a report of a test is never in the queue that is sent`() {
+        val sent = ProblemQueue(folder.root)
+        val test = ProblemQueue(folder.root, ProblemQueue.TEST_FOLDER)
+        sent.add(tooOld("0.5.0"))
+        test.add(tooOld("0.5.9"))
+        assertEquals(listOf("0.5.0"), sent.all(nowMs = 2_000L).single().update!!.versions)
+        assertEquals(listOf("0.5.9"), test.all(nowMs = 2_000L).single().update!!.versions)
     }
 }
