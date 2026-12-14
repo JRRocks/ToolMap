@@ -153,6 +153,7 @@ import fr.toolmap.core.sketch.SketchScale
 import fr.toolmap.core.sketch.XY
 import fr.toolmap.core.source.Credits
 import fr.toolmap.core.state.CameraState
+import fr.toolmap.core.state.WorkState
 import fr.toolmap.core.track.NameDates
 import fr.toolmap.core.track.TrackFormat
 import fr.toolmap.core.track.Waypoint
@@ -165,6 +166,8 @@ import fr.toolmap.data.tracks.SavedSketch
 import fr.toolmap.data.tracks.TrackSelection
 import fr.toolmap.datalayers.LegendFacts
 import fr.toolmap.datalayers.LegendPanel
+import fr.toolmap.datalayers.NetworkFacts
+import fr.toolmap.datalayers.NetworkSettingsPanel
 import fr.toolmap.datalayers.QuietSettingsPanel
 import fr.toolmap.datalayers.QuietZoneFacts
 import fr.toolmap.datalayers.QuietZoneSheet
@@ -2262,28 +2265,9 @@ fun MapScreen(
             )
         }
         if (legendOpen && conditionsLayer == null && mapsPage != MapsPage.SAVE_AREA) {
-            val favorites by vm.favorites.collectAsStateWithLifecycle()
-            val sim = remember { NetworkParams.operatorOfSim(simOperator(context)) }
-            // The date of the zones of the screen (spec § 5.5): read again when zones are stored or the camera stops.
-            val quietDate by produceState<LocalDate?>(null, quietGeneration, state.camera) {
-                value =
-                    controller.visibleArea()?.let { vm.quietDataTime(it.toBox()) }?.let {
-                        Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate()
-                    }
+            LegendLayer(controller, vm, legendSections, state, quietGeneration, { legendOpen = false }) {
+                legendPanelHeight = it
             }
-            val facts = LegendFacts(quietDate = quietDate, sim = sim)
-            LegendPanel(
-                sections = legendSections,
-                favoriteName = favorites.firstOrNull { it.matches(state.stack) }?.name,
-                facts = facts,
-                onClose = { legendOpen = false },
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomCenter)
-                        .windowInsetsPadding(
-                            WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
-                        ).onSizeChanged { legendPanelHeight = it.height },
-            )
         }
         dataLayer?.let { layer ->
             DataSettingsLayer(layer, vm, maps, state.camera, quietGeneration) { dataPanelHeight = it }
@@ -2967,6 +2951,53 @@ private fun QuietZoneTaps(
     }
 }
 
+/** The « Légende » panel (spec § 3.6), with the dates and the network of the centre of the screen. */
+@Composable
+private fun BoxScope.LegendLayer(
+    controller: MapController,
+    vm: MapViewModel,
+    legendSections: List<LegendSection>,
+    state: WorkState,
+    quietGeneration: Long,
+    onClose: () -> Unit,
+    onHeight: (Int) -> Unit,
+) {
+    val context = LocalContext.current
+    val favorites by vm.favorites.collectAsStateWithLifecycle()
+    val sim = remember { NetworkParams.operatorOfSim(simOperator(context)) }
+    // The date of the zones of the screen (spec § 5.5): read again when zones are stored or the camera stops.
+    val quietDate by produceState<LocalDate?>(null, quietGeneration, state.camera) {
+        value =
+            controller.visibleArea()?.let { vm.quietDataTime(it.toBox()) }?.let {
+                Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate()
+            }
+    }
+    val network by produceState(NetworkFacts(), state.camera) {
+        value = vm.networkFacts(state.camera.lat, state.camera.lon)
+    }
+    val facts =
+        LegendFacts(
+            antennasDate = network.antennasDate,
+            arcepDate = network.arcepDate,
+            networkHere = network.computedHere,
+            arcepHere = network.arcepHere,
+            quietDate = quietDate,
+            sim = sim,
+        )
+    LegendPanel(
+        sections = legendSections,
+        favoriteName = favorites.firstOrNull { it.matches(state.stack) }?.name,
+        facts = facts,
+        onClose = onClose,
+        modifier =
+            Modifier
+                .align(Alignment.BottomCenter)
+                .windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                ).onSizeChanged { onHeight(it.height) },
+    )
+}
+
 /** « Zones affichées » of a quiet zones [layer] (P41.13.2, aperçu 08-zones-affichees), at the bottom of the map. */
 @Composable
 private fun BoxScope.DataSettingsLayer(
@@ -2977,6 +3008,27 @@ private fun BoxScope.DataSettingsLayer(
     generation: Long,
     onHeight: (Int) -> Unit,
 ) {
+    val panelModifier =
+        Modifier
+            .align(Alignment.BottomCenter)
+            .windowInsetsPadding(
+                WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+            ).onSizeChanged { onHeight(it.height) }
+    val sources by vm.sources.collectAsStateWithLifecycle()
+    if (DataLayers.dataSetOf(sources.firstOrNull { it.id == layer.sourceId }) == DataSet.NETWORK) {
+        val context = LocalContext.current
+        val sim = remember { NetworkParams.operatorOfSim(simOperator(context)) }
+        val network by produceState(NetworkFacts(), camera) { value = vm.networkFacts(camera.lat, camera.lon) }
+        NetworkSettingsPanel(
+            params = DataParams.parse(layer.dataParams),
+            sim = sim,
+            facts = network,
+            onParams = { vm.setDataParams(layer.id, it) },
+            onClose = maps::closeConditions,
+            modifier = panelModifier,
+        )
+        return
+    }
     var facts by remember { mutableStateOf<Pair<Map<Int, String>, Long?>>(emptyMap<Int, String>() to null) }
     LaunchedEffect(generation, camera) { facts = vm.quietFacts(camera.lat, camera.lon) }
     QuietSettingsPanel(
@@ -2985,11 +3037,6 @@ private fun BoxScope.DataSettingsLayer(
         dataDate = facts.second?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() },
         onParams = { vm.setDataParams(layer.id, it) },
         onClose = maps::closeConditions,
-        modifier =
-            Modifier
-                .align(Alignment.BottomCenter)
-                .windowInsetsPadding(
-                    WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
-                ).onSizeChanged { onHeight(it.height) },
+        modifier = panelModifier,
     )
 }

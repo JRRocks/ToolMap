@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] Panneau « Réseau affiché » et ligne de la fiche du calque
+- **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `b42edd5b`. Commit de cette entrée.
+- **Objectif** : régler le calque « Réseau mobile » (spec § 4.1, § 4.6 ; aperçus validés 04-fiche-reseau-A, 04-reseau-affiche, 04-reseau-operateur).
+- **Agent** : Claude (session cloud de codage `p41-couches`).
+- **Copies** : GitHub, branche de la session (référence) ; pas de Drive ni de poste local.
+- **Réalisé** : ligne « Réseau affiché » de la fiche du calque (« Auto · calculé ici · Free · appels et SMS », puis « Antennes ANFR du 03/12/2026 »), qui ouvre le panneau du bas, comme « Zones affichées » : mode (Auto, Calculé, Carte ARCEP ; sous Auto, « Ici : … »), opérateur (menu, celui de la carte SIM d'abord, coché), usage, « Antennes sur la carte » (sans effet en Carte ARCEP), légende (mots de l'ARCEP quand sa carte est montrée ici) et source. L'opérateur de la carte SIM et Auto restent les valeurs par défaut, pas des valeurs gardées. Ce qui est là au centre de l'écran (`MapViewModel.networkFacts` : tuile calculée, carte de l'ARCEP, dates) sert aussi au panneau « Légende ». Icônes « carte SIM » et « antenne » ajoutées à `DataLayerIcons`. Bloc « Légende » sorti de `MapScreen` (méthode trop grande).
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** : `NetworkSettingsPanelTest` (valeurs par défaut, « Ici », source, résumé de la fiche ; mode, opérateur, usage et antennes enregistrés dans le calque, retour aux valeurs par défaut ; carte de l'ARCEP ici ; rien ici) ; rendus `img/code-04-reseau-affiche.png` et `img/code-04-reseau-operateur.png` comparés aux aperçus ; `./gradlew spotlessApply` puis `./gradlew check assembleDebug` vert.
+- **Problèmes / dette technique** : les encarts « Pas de carte de l'ARCEP ici » et « Réseau pas encore calculé ici » (avec « Télécharger » et « Calculer ici ») viennent avec le calcul d'une zone (P41.12.6). Les antennes sur la carte et leur fiche restent à faire.
+- **Prochaine étape recommandée** : antennes à partir du zoom 13 et leur fiche (P41.12.5, aperçu 06).
+
+---
+
 ## 2026-12-14 — Session 129 (codage `p41-couches`, suite) — [P41.12.5] Dessin du réseau mobile : niveaux calculés et carte de l'ARCEP
 - **Branche / commit** : `claude/epic-cannon-mlnbm6`, après `e98c4e15`. Commit de cette entrée.
 - **Objectif** : dessiner les tuiles du calque « Réseau mobile » (spec § 4.1, § 4.4, § 4.7 ; aperçus 03 validés).

@@ -132,6 +132,12 @@ class ArcepFiles(
         }
     }
 
+    /** Whether the tile ([x], [y]) at zoom 12 is on the device (« Ici : carte de l'ARCEP », spec § 4.1). */
+    fun hasTile(
+        x: Int,
+        y: Int,
+    ): Boolean = store().hasTile(x, y)
+
     /** The tile ([x], [y]) at zoom 12 when it is on the device. */
     fun tile(
         x: Int,

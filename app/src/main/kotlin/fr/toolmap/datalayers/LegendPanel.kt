@@ -46,9 +46,9 @@ import java.util.Locale
 data class LegendFacts(
     val antennasDate: LocalDate? = null,
     val arcepDate: LocalDate? = null,
-    /** True when the centre of the screen is computed (or has an ARCEP map in the ARCEP mode). */
+    /** True when the centre of the screen is computed. */
     val networkHere: Boolean = false,
-    /** True when what is drawn at the centre of the screen comes from the ARCEP map (Auto mode). */
+    /** True when an ARCEP map is stored under the centre of the screen: drawn there in the Auto and ARCEP modes. */
     val arcepHere: Boolean = false,
     val quietDate: LocalDate? = null,
     /** The operator of the SIM card: the network shown by default (choice 3 a). */
@@ -169,7 +169,7 @@ private fun networkText(
         )
     val source =
         when {
-            !facts.networkHere -> stringResource(R.string.network_not_computed)
+            !(if (arcep) facts.arcepHere else facts.networkHere) -> stringResource(R.string.network_not_computed)
             arcep && facts.arcepDate != null -> stringResource(R.string.network_source_arcep, date(facts.arcepDate))
             facts.antennasDate != null -> stringResource(R.string.network_source_calculated, date(facts.antennasDate))
             else -> stringResource(R.string.network_not_computed)
