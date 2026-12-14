@@ -1714,3 +1714,33 @@ Suisse, au prix du pays entier ; ou donner à la favorite Swisstopo un fond Open
 visible qui demande un aperçu.
 
 Code prêt pour l'essai : rien de nouveau (60e3ca3) ; les questions 5 et 7 du § 26 attendent l'utilisateur.
+
+## 28. 2026-12-14 — Boutons pleins du mode nuit rouge (réponse 7 b)
+
+Réponse de l'utilisateur, relayée par la session maître le 2026-12-14, mot pour mot : « Recommandations ».
+
+- 5 a : sous l'accueil en thème sombre, la barre du bas reste voilée. Rien à changer.
+- 7 b : dans le mode nuit rouge, chaque bouton plein prend la variante b de `img/code-rouge-bouton.png` (validée le
+  2026-12-14).
+
+Ce qui est fait :
+
+- Dans le mode nuit rouge, `Button` (`ui/theme`) a un fond #0B1A20, un texte blanc et un contour de 1,5 dp à la
+  couleur principale. Sous le filtre, cela donne un fond presque noir, un texte et un contour rouge vif.
+- `PillButton` garde la forme ronde de Material. Il sert à la bulle du tuto et du guide (« Suivant », « Terminer »,
+  « OK ») et aux écrans « Opération », qui ne changent pas de forme.
+- Hors du rouge, rien ne change.
+
+Vérifications :
+
+- `RedNightButtonTest` : hors du rouge, le fond reste #7FD6D1 ; en rouge, il passe à #0B1A20, pour le bouton rond
+  comme pour le bouton carré.
+- Rendu de la bulle de l'étape 1 en rouge, filtre appliqué : `img/code-rendu-rouge-bouton.png`, conforme à la
+  variante b. L'aperçu écrivait « Suivant » en gras ; le code garde la police des boutons.
+- `./gradlew spotlessApply` seul, puis `./gradlew check assembleDebug` : vert.
+- CI « CI » de e1674ce (49240743880) : verte, contrôle sur l'émulateur compris.
+
+À essayer sur l'émulateur, dans le mode nuit rouge : la bulle du tuto et celle du guide, un dialogue avec un bouton
+plein, l'écran « Opération ».
+
+Code prêt pour l'essai : boutons pleins du mode nuit rouge, réponse 7 b (e1674ce)
