@@ -1537,3 +1537,20 @@ Cinquième essai de la session maître (7b9630a, 0.4.619, `-gpu host`) : conform
   - Le gain vient des lectures d'altitudes, ce qui coûte le plus ; le balayage des rayons, rapide, reste fait sur tous.
 
 Code prêt pour l'essai : P41.4.1 à P41.4.6, P41.5.1 à P41.5.3, secteur du champ de vision (59acca7)
+
+## 33. Nouveautés (2026-12-14)
+
+Lignes pour `app/src/main/assets/nouveautes.md`, à réunir par la version d'essai (format de `docs/specs/app-update.md`
+§ 3.5 de `claude/eager-fermi-sh7zkz` ; fichier non créé ici). Une ligne par changement visible de « Soleil et vue » ;
+sujets hors de la liste fermée, donc l'émoji de ce qui change, tous d'Emoji 1.0 :
+
+```markdown
+## 2026-12-14
+- ☀️ Ombre des montagnes heure par heure : menu d'un point ▸ Soleil et vue
+- 🌄 Heures de soleil d'un point, crêtes comprises : touchez la carte
+- 👁️ Ce qui se voit d'un point, en couleur sur la carte : onglet Vue
+- 🔭 Voyez si B se voit depuis A, et ce qui le cache : onglet Ligne de vue
+```
+
+La section « Ombre du soleil » de la légende (aperçu `15-legende` des couches) n'est pas codée ici : la version d'essai
+la code là où la légende et l'ombre se rejoignent.
