@@ -1370,3 +1370,13 @@ Reste aussi de P41.9.5 : l'essai du modem de l'émulateur (un SMS par contact ch
 `adb emu` sur un émulateur.
 
 Code prêt pour l'essai : halo des repères numérotés, avec P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (2fea0d4)
+
+## 27. Code, 2026-12-14 : essai de `2fea0d4` conforme, test des contacts non cochés
+
+L'essai de `2fea0d4` sur l'émulateur du poste est conforme : le halo dépasse de 3,0 dp l'anneau blanc, `a4-3a` n'a pas
+changé, « Choisissez au moins un contact » s'affiche sans contact, sans plantage. Le cas « contacts proposés, aucun
+coché », non essayé sur l'émulateur, est couvert par un test JVM (`SmsAlertSettingsTest`) dans `0ff400d` (0.4.819), CI
+verte (run 49276917353) : l'interrupteur reste éteint, la ligne d'aide s'affiche, et cocher le contact l'ajoute. Aucun
+code de l'application n'a changé.
+
+Code prêt pour l'essai : P41.10.1 à P41.10.5, P41.9.1 à P41.9.5, P41.11.1 (0ff400d)
