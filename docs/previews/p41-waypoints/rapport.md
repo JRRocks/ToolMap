@@ -1857,4 +1857,4 @@ Chaque écran de ce chantier est rendu de nuit à une échelle de police de 1,3 
   1 itinéraire · 13 waypoi… ») est coupé par des points de suspension quand la liste est longue ; en-tête commun, non
   touché ici (la mise en page commune change dans la version d'essai).
 
-Code prêt pour l'essai : thème sombre et police à 1,3 des écrans de P41.14 et P41.15 (<commit>)
+Code prêt pour l'essai : thème sombre et police à 1,3 des écrans de P41.14 et P41.15 (f4be421, CI 49382388281 verte)
