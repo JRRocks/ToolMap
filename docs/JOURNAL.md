@@ -20,6 +20,23 @@
 
 ---
 
+## 2026-12-14 — Session code-p41-relief (9) — [P41.4.4] [P41.5.3] Quatrième essai : graduations gardées, trait caché en rouge
+- **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.4][P41.5.3]` de cette entrée ; `.conception-privee` gardé.
+- **Objectif** : les écarts du quatrième essai de la session maître (f6309a0, 0.4.618, émulateur en `-gpu host`), dont tous les repères sont conformes.
+- **Agent** : Claude, session cloud de code `p41-relief`.
+- **Copies** : GitHub `origin/claude/loving-wright-hqyz7u` 0.4.618 (référence, cette session).
+- **Réalisé** :
+  - Fiche d'été : les graduations 40° à 10° disparaissaient. Elles cédaient la place aux heures quand elles étaient sur le relief ; elles restent maintenant toutes, et ce sont les heures qui s'écartent. Ce n'était pas MapLibre : le bandeau est dessiné par l'application.
+  - Une heure posée tout entière sur le relief s'écrit en clair, comme les graduations (« 8 h » était gris sur le relief gris). À cheval sur une crête, elle reste foncée.
+  - Ligne de vue sur la carte : après l'obstacle, le trait est rouge en pointillés (`#C8423B`, traits de 6 px et blancs de 5 px pour 4 px de large), comme l'aperçu 14 ; avant, il reste sarcelle.
+- **Décisions (ADR)** : aucune.
+- **Tests / vérifications** :
+  - `./gradlew :core:test --tests '*HorizonBand*'` : chaque ligne du bandeau garde son étiquette, en hiver, en été et à l'équinoxe ; les heures restent à l'écart.
+  - `./gradlew :app:testDebugUnitTest --tests '*ReliefToolTest*'` : trait « ab » jusqu'à l'obstacle, puis « ab-hidden » ; rendu de la fiche (`img/code-12-fiche-graduations.png`).
+  - `./gradlew check assembleDebug` vert avant le push.
+- **Problèmes / dette technique** : aucun.
+- **Prochaine étape recommandée** : nouvel essai de la session maître en `-gpu host` ; P41.5.4 avec P41.12.
+
 ## 2026-12-14 — Session code-p41-relief (8) — [P41.4.5] [P41.5.3] Repères invisibles : le rendu logiciel de l'émulateur, pas le code
 - **Branche / commit** : `claude/loving-wright-hqyz7u` ; commit `[P41.4.5][P41.5.3]` de cette entrée ; `.conception-privee` gardé.
 - **Objectif** : clore la recherche des repères invisibles, et garder la meilleure version du code pour l'essai.

@@ -52,6 +52,7 @@ object ReliefLayers {
     private const val NIGHT_LAYER = "tm-relief-night"
     private const val CIRCLE_LAYER = "tm-relief-circle"
     private const val LINE_LAYER = "tm-relief-line"
+    private const val HIDDEN_LAYER = "tm-relief-line-hidden"
     private const val POINT_LAYER = "tm-relief-points"
     private const val PIN_LAYER = "tm-relief-pin-layer"
     const val PIN_IMAGE = "tm-relief-pin"
@@ -68,6 +69,7 @@ object ReliefLayers {
     private const val NIGHT_OPACITY = 0.46f
     private const val NAVY = 0xFF16303F.toInt()
     private const val TEAL = "#14918C"
+    private const val HIDDEN_RED = "#C8423B"
     private const val PIN_RED = 0xFFD23F31.toInt()
     private const val WHITE = 0xFFFFFFFF.toInt()
     private const val OBSTACLE_RED = 0xFFD2643C.toInt()
@@ -142,6 +144,16 @@ object ReliefLayers {
                     PropertyFactory.lineWidth(4f),
                     PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
                 ).withFilter(Expression.eq(kind, Expression.literal("ab"))),
+        )
+        // After the obstacle (aperçu 14): red, dashes of 6 and gaps of 5 px at a width of 4.
+        top(
+            style,
+            LineLayer(HIDDEN_LAYER, MARKS_SOURCE)
+                .withProperties(
+                    PropertyFactory.lineColor(HIDDEN_RED),
+                    PropertyFactory.lineWidth(4f),
+                    PropertyFactory.lineDasharray(arrayOf(1.5f, 1.25f)),
+                ).withFilter(Expression.eq(kind, Expression.literal("ab-hidden"))),
         )
         // The image named by the feature, as the members of the group (ShareLayers); the pin stands on its tip.
         top(

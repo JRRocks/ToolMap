@@ -28,6 +28,8 @@ class BandMark(
     val at: BandPoint,
     /** Top left corner of the text, or `null` when it fits nowhere. */
     val label: BandPoint?,
+    /** The text is over the relief (written light there, as the labels of the lines). */
+    val overGround: Boolean = false,
 )
 
 /** A text under or in the band: a direction (« S ») or the height of a line (« 30° »). */
@@ -194,8 +196,6 @@ class HorizonBand(
             val lines = ArrayList<Float>()
             val lineLabels = ArrayList<BandText>()
             val taken = ArrayList<FloatArray>()
-            val lineBoxes = ArrayList<FloatArray>()
-            val lineRooms = ArrayList<FloatArray>()
             var e = ceil(bottom / LINE_STEP_DEG) * LINE_STEP_DEG
             while (e <= top) {
                 if (e > bottom) {
@@ -211,16 +211,14 @@ class HorizonBand(
                     if (box[1] >= 0f && box[3] <= heightPx) {
                         val overGround = box[3] >= groundY || box[3] >= yOf(horizon.angleAt(from))
                         lineLabels += BandText(text, BandPoint(box[0], box[1]), overGround)
-                        // Over the relief a line's label gives way to the hours (below); over the sky it is kept.
-                        lineBoxes += box
                         // A little room around it, so that an hour does not touch it (essai du 2026-12-13: « 8 h »
                         // against « 30° »).
                         // Wider on the sides (second essai: « 8 h » still 8 px from « 30° » on the same line).
                         val room = CLEAR_MARK_DP * density
                         val side = LINE_LABEL_SIDE_DP * density
                         val roomy = floatArrayOf(box[0] - side, box[1] - room, box[2] + side, box[3] + room)
-                        lineRooms += roomy
-                        if (!overGround) taken += roomy
+                        // Every label of a line stays (third essai, summer: 40° to 10° gone); the hours make room.
+                        taken += roomy
                     }
                 }
                 e += LINE_STEP_DEG
@@ -256,20 +254,13 @@ class HorizonBand(
                     }
                 val label = chosen?.let { BandPoint(it[0], it[1]) }
                 chosen?.let { taken += floatArrayOf(it[0], it[1], it[0] + w, it[1] + h) }
-                marks += BandMark(hour, isLit, at, label)
+                // Light only when the whole text is over the relief: astride a ridge it stays dark.
+                val groundAt = { x: Float -> yOf(horizon.angleAt(from + (x / widthPx) * (to - from))) }
+                val onGround =
+                    chosen != null &&
+                        chosen[1] >= maxOf(groundAt(chosen[0]), groundAt(chosen[0] + w / 2), groundAt(chosen[0] + w))
+                marks += BandMark(hour, isLit, at, label, onGround)
             }
-
-            val keptLineLabels =
-                lineLabels.filterIndexed { i, t ->
-                    val box = lineBoxes[i]
-                    !t.overGround ||
-                        (
-                            taken.none { it !== lineRooms[i] && overlaps(it, lineRooms[i]) } &&
-                                clear(box, solid, CLEAR_SOLID_DP * density) &&
-                                clear(box, dotted, CLEAR_DOTTED_DP * density) &&
-                                clear(box, points, CLEAR_MARK_DP * density)
-                        )
-                }
 
             val directions = ArrayList<BandText>()
             for (i in 0 until 8) {
@@ -289,7 +280,7 @@ class HorizonBand(
                 strokes,
                 marks,
                 lines,
-                keptLineLabels,
+                lineLabels,
                 directions,
             )
         }

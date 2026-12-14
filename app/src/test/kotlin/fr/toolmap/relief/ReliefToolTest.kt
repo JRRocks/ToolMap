@@ -199,6 +199,9 @@ class ReliefToolTest {
         assertTrue("\"kind\":\"ab\"" in vm.overlay.value.marksGeoJson.orEmpty())
         // The obstacle on the map, as in aperçu 14.
         assertTrue("\"img\":\"tm-relief-obstacle\"" in vm.overlay.value.marksGeoJson.orEmpty())
+        // Seen up to the obstacle, hidden after it (red, dashed).
+        assertTrue("\"kind\":\"ab\"" in vm.overlay.value.marksGeoJson.orEmpty())
+        assertTrue("\"kind\":\"ab-hidden\"" in vm.overlay.value.marksGeoJson.orEmpty())
     }
 
     @Test

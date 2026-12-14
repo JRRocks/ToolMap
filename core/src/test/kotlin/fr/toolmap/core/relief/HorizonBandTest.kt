@@ -106,6 +106,11 @@ class HorizonBandTest {
                     assertTrue(apart, "label ${m.hour} h on $date against ${t.text}")
                 }
             }
+            // Every line inside the band keeps its label (third essai, summer: 40° to 10° gone).
+            assertTrue(
+                b.lineLabels.size >= b.lines.size - 1,
+                "labels of the lines on $date: " + b.lineLabels.map { it.text },
+            )
             assertTrue(
                 b.marks.count { it.label != null } >= b.marks.size - 1,
                 "most hours written on $date: " + b.marks.map { "${it.hour}:${it.at}:${it.label}" } +

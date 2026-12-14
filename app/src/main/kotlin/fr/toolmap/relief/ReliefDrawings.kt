@@ -268,7 +268,15 @@ internal fun HorizonBandView(
             val c = Offset(mark.at.x, mark.at.y)
             drawCircle(if (mark.lit) SUN_LINE else Color.White, 4.dp.toPx(), c)
             drawCircle(Color(0xFFC07F00), 4.dp.toPx(), c, style = Stroke(1.2.dp.toPx()))
-            mark.label?.let { drawText(measurer, "${mark.hour} h", Offset(it.x, it.y), labelStyle) }
+            // Over the relief written light, as the labels of the lines (third essai: « 8 h » grey on the grey relief).
+            mark.label?.let {
+                drawText(
+                    measurer,
+                    "${mark.hour} h",
+                    Offset(it.x, it.y),
+                    if (mark.overGround) labelOnRelief else labelStyle,
+                )
+            }
         }
         for (d in band.directions) {
             val layout: TextLayoutResult = measurer.measure(d.text, directionStyle)
