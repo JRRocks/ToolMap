@@ -147,3 +147,18 @@ en bandeau sur la carte (« Compris »), comme les alertes de suivi.
 - **B** : 24 h seulement, sans les boutons ; le titre « Dernières 24 h » les remplace. Image **09**, à droite.
 
 > **Réponse de l'utilisateur, 2026-12-08** : « la durée de l’historique : A, 72 h avec « 3 jours » »
+
+## Q9. La ligne grisée d'un téléphone sans baromètre, en sombre et en clair (2026-12-14)
+
+Sur un téléphone sans baromètre, Réglages ▸ Alertes montre « Alerte de chute de pression » grisée, avec la raison
+« Ce téléphone n'a pas de baromètre » (aperçu 13, validé). Toute la ligne est à 38 % d'opacité, l'aspect « inactif »
+de Material 3 : l'explication tombe à 2,3:1 de contraste, en clair comme en sombre, sous le minimum AA (4,5:1) des
+règles de la refonte. Image **15** et page `sombre.html` (rendus de l'application, clair à police normale, sombre à
+police 1,3) :
+
+- **A** : rien ne change, toute la ligne à 38 % (ce qui est codé, fidèle à l'aperçu 13). Permis pour une commande
+  inactive, mais la raison se lit mal, au soleil comme de nuit.
+- **B (recommandé)** : titre, icône et interrupteur restent grisés ; l'explication passe en couleur normale (6,5:1
+  en clair, 8,0:1 en sombre). La ligne garde l'air inactif et dit lisiblement pourquoi.
+- **C** : seul l'interrupteur est grisé ; titre, icône et explication en couleurs normales. Le plus lisible, mais la
+  ligne ressemble à un réglage actif.

@@ -1272,3 +1272,67 @@ debug 0.4.305 a été envoyé en artefact, mais un run d'une autre branche, part
 (chaque run efface les plus anciens) : pour l'essayer, un build de la branche à 6b17af4.
 
 Code prêt pour l'essai : le numéro de notification du § 22.1 (6b17af4)
+
+## 23. Thème sombre et police 1,3 : écrans du baromètre vérifiés (2026-12-14)
+
+La session principale a trouvé, dans la version d'essai, des écrans illisibles sur un téléphone en thème sombre (fonds
+clairs écrits en dur sous un texte qui suit le thème) et un bouton coupé à cause d'une police agrandie. Elle a demandé
+de rendre chacun de mes écrans en sombre et à une échelle de police de 1,3, de corriger ce qui est illisible ou coupé
+en gardant l'aperçu validé, et de dessiner ce qui demande un vrai choix de couleur.
+
+### 23.1 Comment
+
+`BarometerRenderTest` (Robolectric, 411 × 914 dp, xxhdpi, rendu natif) prend une échelle de police (`LocalDensity`) ;
+quatorze rendus de plus, en sombre à 1,3 (et trois en clair à 1,3) : écran « Baromètre » en hPa et mmHg, « 3 jours »,
+bulle sous le doigt, écran vide, panneau Positionnement (ligne « Pression »), Réglages ▸ Alertes avec et sans
+baromètre, bandeau d'alerte sur la carte en hPa et mmHg, et le cadre GPS à trois lignes de la carte avec la ligne du
+baromètre (nouveau rendu : `MapInfoBoxes`, « ± » appuyé). Les rendus ne tournent qu'avec `-Ptoolmap.renders=<dossier>`
+(sautés en CI). Le contraste de chaque texte a été **mesuré sur les pixels** des rendus (couleur du fond et du texte
+relevées, formule de WCAG 2.1), et les couleurs écrites en dur du code relues une à une.
+
+### 23.2 Écrans vérifiés : rien d'illisible, rien de coupé
+
+| Écran, sombre à police 1,3 | Ce qui est écrit en dur | Contraste le plus bas mesuré |
+|---|---|---|
+| Baromètre (06), 24 h et 3 jours (09), hPa et mmHg | courbe : grille, axe, bande « 3 h » et sa légende, un jeu par thème | 7,2:1 (pastille « baisse rapide » : texte `onErrorContainer` sur `errorContainer`) ; légende « 3 h » 7,6:1 ; axes 8,2:1 |
+| Bulle sous le doigt (07) | fond clair voulu en sombre (bulle inversée, aperçu 07 sombre), texte foncé, « −4,3 hPa en 3 h » rouge | 5,2:1 (rouge `#B3261E` sur `#DDE7EA`) ; en clair 7,1:1 |
+| Écran vide (« Pas encore de mesure ») | rien | 8,2:1 |
+| Panneau Positionnement, ligne « Pression » (01) | rien : couleurs du thème | « Baisse rapide » 9,6:1 |
+| Réglages ▸ Alertes, avec baromètre (12) | rien | 8,2:1 |
+| Bandeau d'alerte sur la carte (11), hPa et mmHg | rien : `secondaryContainer` du thème | « Compris » 5,6:1, 2e ligne 7,5:1 |
+| Cadre GPS à trois lignes + ligne du baromètre | rien | 8,2:1 en sombre, 6,3:1 en clair à 1,3 |
+
+- **Aucun fond clair écrit en dur sous un texte qui suit le thème**, ni l'inverse : les couleurs écrites en dur de
+  `PressureChart` vont toujours par paires choisies selon le thème (`panel.luminance()`), et la pastille, le bandeau,
+  la ligne du panneau et le cadre GPS ne prennent que des couleurs du thème.
+- **Aucun texte coupé** à 1,3 : la valeur et la pastille tiennent sur une ligne (« −3,3 mmHg en 3 h · baisse rapide »
+  compris), les sous-titres passent à la ligne, le bandeau garde « Compris » entier, le cadre GPS s'élargit
+  (« 572,58 mmHg ↑ 2300 m »).
+- Hors de mes écrans, vu au passage dans le rendu du panneau Positionnement à 1,3 : les boutons « La carte suit » se
+  coupent en « Bouss… » et « Explor… ». Ce n'est pas du code de cette branche ; à signaler à la session de la mise en
+  page commune.
+
+### 23.3 Corrigé
+
+Rien : aucun écran du baromètre n'était illisible ni coupé ; aucun code de l'application ne change (pas de nouvelle
+version). Seul `BarometerRenderTest` gagne l'échelle de police et les rendus ci-dessus.
+
+### 23.4 À choisir : la ligne grisée sans baromètre (question Q9)
+
+Sur un téléphone sans baromètre, la ligne « Alerte de chute de pression » est grisée à 38 % (aperçu 13, validé, codé
+tel quel) : son explication « Ce téléphone n'a pas de baromètre » tombe à **2,3:1** en sombre comme en clair, sous
+AA. Les règles d'accessibilité ne demandent pas de contraste à une commande inactive, mais la raison est la seule chose
+que la ligne apprend : c'est un choix pour l'utilisateur, dessiné sans coder. Image `img/15-sombre-ligne-grisee.png`,
+page `sombre.html` (rendus de l'application, retouchés seulement en retirant l'opacité des parties dites lisibles) :
+**A** rien ne change ; **B (recommandé)** l'explication en couleur normale, titre et interrupteur grisés (6,5:1 en
+clair, 8,0:1 en sombre) ; **C** seul l'interrupteur grisé. Le changement de B ou C tient dans `DisabledSwitchRow`,
+utilisé seulement par cette ligne.
+
+### 23.5 Ce qui est poussé
+
+`BarometerRenderTest` (échelle de police, quatorze rendus de plus, cadre GPS), Q9, l'image 15, `sombre.html` et ce
+paragraphe, en un commit `[skip ci]` : aucun fichier de l'application ne change, et les rendus sont sautés en CI ;
+compilés et lancés ici (`./gradlew :app:testDebugUnitTest --tests '*BarometerRenderTest*' -Ptoolmap.renders=…`,
+vert). La place des panneaux sous la barre des menus n'est pas touchée.
+
+Question pour l'utilisateur : Q9, la ligne grisée sans baromètre : A (rien ne change), B (recommandé) ou C ?
