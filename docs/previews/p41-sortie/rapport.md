@@ -1366,3 +1366,35 @@ Recommandation : **C**. Elle garde le nom entier et coupe à un endroit qui a du
 Question pour l'utilisateur : la bande du retour, quand le nom du départ la fait passer sur deux lignes : A (laisser couper), B (nom raccourci par « … »), C (coupure avant « · », recommandé) ou D (« Au départ » dans la bande seulement) ?
 
 Code prêt pour l'essai : « trop tard » et note sans altitudes (4c05423c)
+
+### 36. Frise de la feuille « Heure de demi-tour » quand on part de nuit : variantes (2026-12-14)
+
+**Le défaut**, relevé par la session maître dans la version d'essai 0.4.1201 (cette branche à 661964d1) :
+- quand on part de nuit (exemple : départ 18:02, nuit 17:21), la frise est presque toute dans la zone « nuit » (#2E3B4E) ;
+- les titres des barres, « Demi-tour maintenant » et « Par le sommet (21:00) », restent en texte sombre (#122027) dessus : contraste 1,47:1 de jour, 1,2:1 en mode nuit rouge ;
+- les pastilles « au départ … » restent lisibles, car elles ont un fond clair.
+
+Aucun aperçu validé ne montre ce cas : les aperçus 07 et 07b partent de jour. **Rien n'est codé.**
+
+**Rendu** : `code/07n-variantes-nuit.png`.
+- Ce sont les vrais composants, avec une variante choisie par un réglage provisoire qui n'est pas dans le commit.
+- Le cas : départ 18:02, nuit 17:22, retour à 19:40 en revenant tout de suite, 23:35 par le sommet.
+- La colonne « nuit rouge » est une **simulation** : la luminance passe dans le canal rouge, inversée, réglée sur les couleurs relevées par la session maître (#E50000 sur #CE0000 pour la variante A). Le vrai mode nuit rouge est celui de la version d'essai : à vérifier sur l'émulateur une fois codé.
+
+| Variante | Ce qui change | Contraste du titre, jour | Nuit rouge (simulation) |
+|---|---|---|---|
+| A — actuel | rien | 1,5:1 | 1,2:1 |
+| B — fond clair sous le titre | le titre a le même fond arrondi que les pastilles « au départ … » | 15,8:1 | 3,9:1 |
+| C — titre clair sur la nuit | le titre passe en clair (#F4F6F8) quand il est sur la zone « nuit » | 10,5:1 | 3,2:1 |
+| D — nuit plus claire | la zone « nuit » est dessinée plus claire (30 %), le titre reste sombre | 9,1:1 | 3,0:1 |
+
+Le rouge seul ne peut pas dépasser 5,25:1 (rouge pur sur noir) : les contrastes de la nuit rouge se comparent entre eux.
+
+**Recommandation : B.**
+- Les titres prennent l'habit des pastilles « au départ … », déjà lisibles sur la nuit : un seul dessin pour toutes les étiquettes de la frise.
+- C'est la meilleure lecture, de jour comme en nuit rouge.
+- Une frise de jour ne change presque pas : un fond clair sur la feuille claire ne se voit pas.
+- C change de couleur selon l'endroit où tombe le titre. Un titre à cheval sur le bord de la nuit serait à moitié illisible.
+- D affaiblit la zone « nuit », qui doit rester bien visible, et sa légende devrait suivre.
+
+Question pour l'utilisateur : pour les titres de la frise « Heure de demi-tour » quand on part de nuit : B (fond clair sous le titre, comme les pastilles, recommandé), C (titre clair sur la nuit) ou D (zone « nuit » plus claire) ?
